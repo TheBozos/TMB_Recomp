@@ -2830,39 +2830,38 @@ vramTop:
         call.leave(s1, 0);
         call.leave(s4, s4Value2);
     }
-    if (call.reg64(s7) == 0)
-        goto scaleFree;
-    call.leave(a2, 1);
-    call.leave(a1, call.reg(s6) + 4);
-    call.move(a0, sp);
-oneBinEach:
-    call.leave(v0, call.read<uint32_t>(call.reg(a0)));
-    if (call.reg64(v0) == 0)
+    if (call.reg64(s7) != 0)
     {
-        call.write<uint32_t>(call.reg(a0), call.reg(a2));
-        goto binTaken;
+        call.leave(a2, 1);
+        call.leave(a1, call.reg(s6) + 4);
+        call.move(a0, sp);
+        while (true)
+        {
+    oneBinEach:
+            call.leave(v0, call.read<uint32_t>(call.reg(a0)));
+            if (call.reg64(v0) == 0)
+            {
+                call.write<uint32_t>(call.reg(a0), call.reg(a2));
+            }
+            {
+                const uint32_t texAllBins2 = element<&GameData::texAllBins>(call.reg(a1));
+                const uint32_t s1Value3 = call.reg(s1) + 1;
+                const uint32_t a1Value3 = call.reg(a1) + 8;
+                const uint32_t a0Value7 = call.reg(a0) + 8;
+                v0Value11 = wide(s1Value3) < call.reg64(s7);
+                const uint32_t s4Value3 = call.reg(s4) - texAllBins2;
+                call.leave(v0, v0Value11);
+                call.leave(v1, texAllBins2);
+                call.leave(a0, a0Value7);
+                call.leave(a1, a1Value3);
+                call.leave(s1, s1Value3);
+                call.leave(s4, s4Value3);
+            }
+            if (wide(v0Value11) == 0)
+                break;
+            if (call.checkpoint(32, kOneBinEach)) return;
+        }
     }
-binTaken:
-    {
-        const uint32_t texAllBins2 = element<&GameData::texAllBins>(call.reg(a1));
-        const uint32_t s1Value3 = call.reg(s1) + 1;
-        const uint32_t a1Value3 = call.reg(a1) + 8;
-        const uint32_t a0Value7 = call.reg(a0) + 8;
-        v0Value11 = wide(s1Value3) < call.reg64(s7);
-        const uint32_t s4Value3 = call.reg(s4) - texAllBins2;
-        call.leave(v0, v0Value11);
-        call.leave(v1, texAllBins2);
-        call.leave(a0, a0Value7);
-        call.leave(a1, a1Value3);
-        call.leave(s1, s1Value3);
-        call.leave(s4, s4Value3);
-    }
-    if (wide(v0Value11) != 0)
-    {
-        if (call.checkpoint(32, kOneBinEach)) return;
-        goto oneBinEach;
-    }
-scaleFree:
     call.leave64(v0, call.reg64(s4) & 0x1ull);
     if (static_cast<int64_t>(call.reg64(s4)) >= 0)
     {
@@ -2902,9 +2901,7 @@ scaleWanted:
     if (bozo::fcond(ctx))
     {
         f[20] = f[0];
-        goto shareStart;
     }
-shareStart:
     call.leave(s1, 0);
     if (call.reg64(s7) == 0)
         goto leftOverStart;

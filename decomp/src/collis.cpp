@@ -4352,27 +4352,27 @@ thisHit:
     if (hit == 0)
     {
         call.leave(t0, call.reg(t0) - 0x1);
-        goto nextThisHit;
     }
-    surface = as<Vehicle>(call.reg(a0) - 0x1150)->hitResults[25].surface;
-    call.leave(v1, surface);
-    vehicleKind = as<Vehicle>(other)->vehicleKind;
-    call.leave(v0, vehicleKind);
-    if (wide(surface) != wide(vehicleKind))
+    else
     {
+        surface = as<Vehicle>(call.reg(a0) - 0x1150)->hitResults[25].surface;
+        call.leave(v1, surface);
+        vehicleKind = as<Vehicle>(other)->vehicleKind;
+        call.leave(v0, vehicleKind);
+        if (wide(surface) != wide(vehicleKind))
+        {
+            call.leave(t0, call.reg(t0) - 0x1);
+            goto nextThisHit;
+        }
+        f[0] = as<Vehicle>(call.reg(a0) - 0x1150)->hitResults[25].depth;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
+        if (bozo::fcond(ctx))
+        {
+            f[20] = f[0];
+        }
+        as<Vehicle>(call.reg(a0) - 0x1150)->hitResults[25].hit = 0;
         call.leave(t0, call.reg(t0) - 0x1);
-        goto nextThisHit;
     }
-    f[0] = as<Vehicle>(call.reg(a0) - 0x1150)->hitResults[25].depth;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
-    if (bozo::fcond(ctx))
-    {
-        f[20] = f[0];
-        goto clearThis;
-    }
-clearThis:
-    as<Vehicle>(call.reg(a0) - 0x1150)->hitResults[25].hit = 0;
-    call.leave(t0, call.reg(t0) - 0x1);
 nextThisHit:
     call.leave(a0, call.reg(a0) + 0x40);
     if (call.reg64(t0) != 0)
@@ -4409,27 +4409,27 @@ otherHit:
     if (hit2 == 0)
     {
         call.leave(t0, call.reg(t0) - 0x1);
-        goto nextOtherHit;
     }
-    surface2 = as<Vehicle>(call.reg(a0) - 0x1150)->hitResults[25].surface;
-    call.leave(v1, surface2);
-    vehicleKind2 = as<Vehicle>(self)->vehicleKind;
-    call.leave(v0, vehicleKind2);
-    if (wide(surface2) != wide(vehicleKind2))
+    else
     {
+        surface2 = as<Vehicle>(call.reg(a0) - 0x1150)->hitResults[25].surface;
+        call.leave(v1, surface2);
+        vehicleKind2 = as<Vehicle>(self)->vehicleKind;
+        call.leave(v0, vehicleKind2);
+        if (wide(surface2) != wide(vehicleKind2))
+        {
+            call.leave(t0, call.reg(t0) - 0x1);
+            goto nextOtherHit;
+        }
+        f[0] = as<Vehicle>(call.reg(a0) - 0x1150)->hitResults[25].depth;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
+        if (bozo::fcond(ctx))
+        {
+            f[20] = f[0];
+        }
+        as<Vehicle>(call.reg(a0) - 0x1150)->hitResults[25].hit = 0;
         call.leave(t0, call.reg(t0) - 0x1);
-        goto nextOtherHit;
     }
-    f[0] = as<Vehicle>(call.reg(a0) - 0x1150)->hitResults[25].depth;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
-    if (bozo::fcond(ctx))
-    {
-        f[20] = f[0];
-        goto clearOther;
-    }
-clearOther:
-    as<Vehicle>(call.reg(a0) - 0x1150)->hitResults[25].hit = 0;
-    call.leave(t0, call.reg(t0) - 0x1);
 nextOtherHit:
     call.leave(a0, call.reg(a0) + 0x40);
     if (call.reg64(t0) != 0)
@@ -5039,53 +5039,53 @@ TMB_ROUTINE(0x11a488, "collisAxleSmash__7VehicleP7VehicleP9_hdResult", calls, no
     call.leave(s6, 1);
     call.leave(s0, vehicleSaved + 0x1ac0);
     call.leave(s3, 3);
+    while (true)
+    {
 tire:
-    call.move(a0, sp);
-    call.move(a1, s5);
-    call.move(a2, s0);
-    if (call.callGuest(8, kMathfSubVector, kTireOffset)) return;
-tireOffset:
-    call.move(a0, sp);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kMathfManhatDist, kTireDistance)) return;
-tireDistance:
-    f[5] = as<Vehicle>(other)->cornerLength;
-    f[6] = f[0];
-    f[0] = bozo::fadd(ctx, f[5], f[5]);
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[6], f[0]));
-    if (!bozo::fcond(ctx))
-    {
-        call.leave(s3, call.reg(s3) - 0x1);
-        goto nextTire;
-    }
-    f[2] = as<Vehicle>(other)->bottomZ;
-    f[1] = as<Vehicle>(other)->topHeightMid;
-    f[0] = as<Vehicle>(vehicleSaved)->bottomZ;
-    f[1] = bozo::fsub(ctx, f[1], f[2]);
-    f[3] = as<Vehicle>(other)->positionWord8;
-    f[2] = bozo::fsub(ctx, f[2], f[0]);
-    f[4] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
-    f[0] = bozo::fmul(ctx, f[1], f[6]);
-    f[3] = bozo::fadd(ctx, f[3], f[2]);
-    f[0] = bozo::fdiv(ctx, f[0], f[5]);
-    f[1] = bozo::fsub(ctx, f[1], f[0]);
-    f[0] = bozo::fadd(ctx, f[3], f[1]);
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[4], f[0]));
-    if (bozo::fcond(ctx))
-    {
-        as<FVector>(call.reg(s0))->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-        goto tireRaised;
-    }
-tireRaised:
-    call.write<uint32_t>(call.reg(s0) + 0xb0, call.reg(s6));
-    call.leave(s7, 1);
-    call.leave(s3, call.reg(s3) - 0x1);
-nextTire:
-    call.leave(s0, call.reg(s0) + 0xf0);
-    if (static_cast<int64_t>(call.reg64(s3)) >= 0)
-    {
+        call.move(a0, sp);
+        call.move(a1, s5);
+        call.move(a2, s0);
+        if (call.callGuest(8, kMathfSubVector, kTireOffset)) return;
+    tireOffset:
+        call.move(a0, sp);
+        call.leave(a1, 0);
+        if (call.callGuest(8, kMathfManhatDist, kTireDistance)) return;
+    tireDistance:
+        f[5] = as<Vehicle>(other)->cornerLength;
+        f[6] = f[0];
+        f[0] = bozo::fadd(ctx, f[5], f[5]);
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[6], f[0]));
+        if (!bozo::fcond(ctx))
+        {
+            call.leave(s3, call.reg(s3) - 0x1);
+        }
+        else
+        {
+            f[2] = as<Vehicle>(other)->bottomZ;
+            f[1] = as<Vehicle>(other)->topHeightMid;
+            f[0] = as<Vehicle>(vehicleSaved)->bottomZ;
+            f[1] = bozo::fsub(ctx, f[1], f[2]);
+            f[3] = as<Vehicle>(other)->positionWord8;
+            f[2] = bozo::fsub(ctx, f[2], f[0]);
+            f[4] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
+            f[0] = bozo::fmul(ctx, f[1], f[6]);
+            f[3] = bozo::fadd(ctx, f[3], f[2]);
+            f[0] = bozo::fdiv(ctx, f[0], f[5]);
+            f[1] = bozo::fsub(ctx, f[1], f[0]);
+            f[0] = bozo::fadd(ctx, f[3], f[1]);
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[4], f[0]));
+            if (bozo::fcond(ctx))
+            {
+                as<FVector>(call.reg(s0))->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+            }
+            call.write<uint32_t>(call.reg(s0) + 0xb0, call.reg(s6));
+            call.leave(s7, 1);
+            call.leave(s3, call.reg(s3) - 0x1);
+        }
+        call.leave(s0, call.reg(s0) + 0xf0);
+        if (static_cast<int64_t>(call.reg64(s3)) < 0)
+            break;
         if (call.checkpoint(32, kTire)) return;
-        goto tire;
     }
     call.move(v0, s7);
     if (call.reg64(s7) == 0)
@@ -5422,78 +5422,79 @@ carTested:
     if (call.callGuest(8, kCollisCheckForPuntFail, kPuntFailChecked)) return;
 puntFailChecked:
     call.move(a0, s1);
-    if (call.reg64(v0) == 0)
-        goto punt;
-    call.leave(a1, vehicleSaved + 0x270);
-    call.leave(a2, vehicleSaved + 0x90);
-    call.move(a3, s4);
-    if (call.callGuest(8, kHdCarTest, kRetested)) return;
-retested:
-    call.move(a0, s0);
-    if (call.callGuest(8, kCollisCheckForPuntFail, kPuntFailAgain)) return;
-puntFailAgain:
-    call.leave(a0, as<Vehicle>(vehicleSaved)->fieldsSinceSpawn);
-    if (call.reg64(v0) == 0)
-        goto clearHits;
-    call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 15);
-    call.leave(s2, 4);
-    if (call.reg64(v0) == 0)
-        goto testsDone;
-    {
-        const uint32_t testPointCount = as<Vehicle>(vehicleSaved)->testPointCount;
-        v0Value = static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(wide(testPointCount));
-        const uint32_t s2Value = testPointCount - 0x4;
-        call.leave(v0, v0Value);
-        call.leave(v1, testPointCount);
-        call.leave(s2, s2Value);
-    }
-    if (wide(v0Value) == 0)
-        goto clearHits;
-    call.leave(v1, vehicleSaved + 0x100);
-clearAfterFail:
-    hit = static_cast<uint64_t>(static_cast<int8_t>(as<HitResult>(call.reg(v1) + 0xb10)->hit));
-    call.leave64(v0, hit);
-    if (hit != 0)
-    {
-        as<HitResult>(call.reg(v1) + 0xb10)->hit = 0;
-        goto nextClearAfterFail;
-    }
-nextClearAfterFail:
-    call.leave(s2, call.reg(s2) - 0x1);
-    call.leave(v1, call.reg(v1) + 0x40);
-    if (call.reg64(s2) != 0)
-    {
-        if (call.checkpoint(32, kClearAfterFail)) return;
-        goto clearAfterFail;
-    }
-    call.leave(a0, as<Vehicle>(vehicleSaved)->fieldsSinceSpawn);
-    goto clearHits;
-punt:
-    call.move(a0, s0);
-    if (call.callGuest(8, kCollisCheckForPunt, kPuntChecked)) return;
-puntChecked:
-    call.move(a0, s1);
     if (call.reg64(v0) != 0)
     {
         call.leave(a1, vehicleSaved + 0x270);
         call.leave(a2, vehicleSaved + 0x90);
         call.move(a3, s4);
-        if (call.callGuest(8, kHdCarTest, kPuntTested)) return;
-    puntTested:
+        if (call.callGuest(8, kHdCarTest, kRetested)) return;
+    retested:
         call.move(a0, s0);
-        if (call.callGuest(8, kCollisCheckForPuntFail, kPuntTestFailChecked)) return;
-    puntTestFailChecked:
+        if (call.callGuest(8, kCollisCheckForPuntFail, kPuntFailAgain)) return;
+    puntFailAgain:
+        call.leave(a0, as<Vehicle>(vehicleSaved)->fieldsSinceSpawn);
+        if (call.reg64(v0) == 0)
+            goto clearHits;
+        call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 15);
+        call.leave(s2, 4);
+        if (call.reg64(v0) == 0)
+            goto testsDone;
+        {
+            const uint32_t testPointCount = as<Vehicle>(vehicleSaved)->testPointCount;
+            v0Value = static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(wide(testPointCount));
+            const uint32_t s2Value = testPointCount - 0x4;
+            call.leave(v0, v0Value);
+            call.leave(v1, testPointCount);
+            call.leave(s2, s2Value);
+        }
+        if (wide(v0Value) == 0)
+            goto clearHits;
+        call.leave(v1, vehicleSaved + 0x100);
+        while (true)
+        {
+    clearAfterFail:
+            hit = static_cast<uint64_t>(static_cast<int8_t>(as<HitResult>(call.reg(v1) + 0xb10)->hit));
+            call.leave64(v0, hit);
+            if (hit != 0)
+            {
+                as<HitResult>(call.reg(v1) + 0xb10)->hit = 0;
+            }
+            call.leave(s2, call.reg(s2) - 0x1);
+            call.leave(v1, call.reg(v1) + 0x40);
+            if (call.reg64(s2) == 0)
+                break;
+            if (call.checkpoint(32, kClearAfterFail)) return;
+        }
+        call.leave(a0, as<Vehicle>(vehicleSaved)->fieldsSinceSpawn);
+    }
+    else
+    {
+        call.move(a0, s0);
+        if (call.callGuest(8, kCollisCheckForPunt, kPuntChecked)) return;
+    puntChecked:
         call.move(a0, s1);
         if (call.reg64(v0) != 0)
         {
-            call.move(a2, s2);
-            call.move(a1, s5);
+            call.leave(a1, vehicleSaved + 0x270);
+            call.leave(a2, vehicleSaved + 0x90);
             call.move(a3, s4);
-            if (call.callGuest(8, kHdCarTest, kCarTestsDone)) return;
+            if (call.callGuest(8, kHdCarTest, kPuntTested)) return;
+        puntTested:
+            call.move(a0, s0);
+            if (call.callGuest(8, kCollisCheckForPuntFail, kPuntTestFailChecked)) return;
+        puntTestFailChecked:
+            call.move(a0, s1);
+            if (call.reg64(v0) != 0)
+            {
+                call.move(a2, s2);
+                call.move(a1, s5);
+                call.move(a3, s4);
+                if (call.callGuest(8, kHdCarTest, kCarTestsDone)) return;
+            }
         }
+    carTestsDone:
+        call.leave(a0, as<Vehicle>(vehicleSaved)->fieldsSinceSpawn);
     }
-carTestsDone:
-    call.leave(a0, as<Vehicle>(vehicleSaved)->fieldsSinceSpawn);
 clearHits:
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 15);
     call.leave(s2, 4);
@@ -5510,21 +5511,20 @@ clearHits:
     if (wide(v0Value2) == 0)
         goto testsDone;
     call.leave(v1, vehicleSaved + 0x100);
+    while (true)
+    {
 clearHit:
-    hit2 = static_cast<uint64_t>(static_cast<int8_t>(as<HitResult>(call.reg(v1) + 0xb10)->hit));
-    call.leave64(v0, hit2);
-    if (hit2 != 0)
-    {
-        as<HitResult>(call.reg(v1) + 0xb10)->hit = 0;
-        goto nextClear;
-    }
-nextClear:
-    call.leave(s2, call.reg(s2) - 0x1);
-    call.leave(v1, call.reg(v1) + 0x40);
-    if (call.reg64(s2) != 0)
-    {
+        hit2 = static_cast<uint64_t>(static_cast<int8_t>(as<HitResult>(call.reg(v1) + 0xb10)->hit));
+        call.leave64(v0, hit2);
+        if (hit2 != 0)
+        {
+            as<HitResult>(call.reg(v1) + 0xb10)->hit = 0;
+        }
+        call.leave(s2, call.reg(s2) - 0x1);
+        call.leave(v1, call.reg(v1) + 0x40);
+        if (call.reg64(s2) == 0)
+            break;
         if (call.checkpoint(32, kClearHit)) return;
-        goto clearHit;
     }
     call.leave(v0, sdata->game);
     goto gameMode;
@@ -5621,18 +5621,17 @@ kind40:
     if (call.reg64(v1) != call.reg64(s7))
     {
         as<HitResult>(call.reg(s1) + 0xb10)->surface = call.reg(s3);
-        goto hitCleared;
     }
-    launcherWeapon = as<Vehicle>(vehicleSaved)->launcherWeapon;
-    call.leave(v0, launcherWeapon);
-    if (wide(launcherWeapon) == call.reg64(s3))
+    else
     {
-        as<Vehicle>(vehicleSaved)->taxiForceFire = call.reg(s3);
-        goto hitDone;
+        launcherWeapon = as<Vehicle>(vehicleSaved)->launcherWeapon;
+        call.leave(v0, launcherWeapon);
+        if (wide(launcherWeapon) == call.reg64(s3))
+        {
+            as<Vehicle>(vehicleSaved)->taxiForceFire = call.reg(s3);
+        }
+        as<HitResult>(call.reg(s1) + 0xb10)->surface = call.reg(s3);
     }
-hitDone:
-    as<HitResult>(call.reg(s1) + 0xb10)->surface = call.reg(s3);
-hitCleared:
     as<HitResult>(call.reg(s1) + 0xb10)->handle = 0;
     call.leave(s2, call.reg(s2) - 0x1);
 nextRamHit:
@@ -6220,108 +6219,105 @@ morphed:
     padPort = as<Combo>(call.reg(a0))->padPort;
     call.leave(a3, padPort);
     call.leave(a2, 0xff);
-    if (static_cast<int64_t>(wide(padPort)) < 0)
-        goto rumbled;
-    {
-        f[2] = 0x42480000u;
-        f[0] = as<Vehicle>(vehicle)->carPushReceived;
-        f[1] = as<Vehicle>(self)->carPushReceived;
-        f[0] = bozo::fmul(ctx, f[0], f[2]);
-        padDriveByte = as<Vehicle>(self)->padDriveByte;
-        f[1] = bozo::fmul(ctx, f[1], f[2]);
-        f[2] = bozo::ps2f::toInt(f[0]);
-        a0Value2 = f[2];
-        f[0] = bozo::ps2f::toInt(f[1]);
-        const uint32_t s0Value = f[0];
-        v0Value = static_cast<int64_t>(wide(s0Value)) < static_cast<int64_t>(wide(a0Value2));
-        call.leave(at, 0x42480000);
-        call.leave(v0, v0Value);
-        call.leave(a0, a0Value2);
-        call.leave(a1, padDriveByte);
-        call.leave(s0, s0Value);
-    }
-    if (wide(v0Value) != 0)
-        call.leave64(s0, wide(a0Value2));
-    call.leave(v1, static_cast<int64_t>(call.reg64(s0)) < 256);
-    if (call.reg64(v1) == 0)
-        call.leave64(s0, call.reg64(a2));
-    if (wide(padDriveByte) != 0)
+    if (static_cast<int64_t>(wide(padPort)) >= 0)
     {
         {
-            v0Value2 = static_cast<int64_t>(0x13ull) < static_cast<int64_t>(call.reg64(s0));
-            call.leave(v0, v0Value2);
-            call.leave(v1, 0x14);
+            f[2] = 0x42480000u;
+            f[0] = as<Vehicle>(vehicle)->carPushReceived;
+            f[1] = as<Vehicle>(self)->carPushReceived;
+            f[0] = bozo::fmul(ctx, f[0], f[2]);
+            padDriveByte = as<Vehicle>(self)->padDriveByte;
+            f[1] = bozo::fmul(ctx, f[1], f[2]);
+            f[2] = bozo::ps2f::toInt(f[0]);
+            a0Value2 = f[2];
+            f[0] = bozo::ps2f::toInt(f[1]);
+            const uint32_t s0Value = f[0];
+            v0Value = static_cast<int64_t>(wide(s0Value)) < static_cast<int64_t>(wide(a0Value2));
+            call.leave(at, 0x42480000);
+            call.leave(v0, v0Value);
+            call.leave(a0, a0Value2);
+            call.leave(a1, padDriveByte);
+            call.leave(s0, s0Value);
         }
-        if (wide(v0Value2) == 0)
-            call.leave64(s0, 0x14ull);
+        if (wide(v0Value) != 0)
+            call.leave64(s0, wide(a0Value2));
+        call.leave(v1, static_cast<int64_t>(call.reg64(s0)) < 256);
+        if (call.reg64(v1) == 0)
+            call.leave64(s0, call.reg64(a2));
+        if (wide(padDriveByte) != 0)
+        {
+            {
+                v0Value2 = static_cast<int64_t>(0x13ull) < static_cast<int64_t>(call.reg64(s0));
+                call.leave(v0, v0Value2);
+                call.leave(v1, 0x14);
+            }
+            if (wide(v0Value2) == 0)
+                call.leave64(s0, 0x14ull);
+        }
+        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 11);
+        if (call.reg64(v0) != 0)
+        {
+            call.leave(v0, as<Vehicle>(vehicle)->vehicleKind);
+            goto record;
+        }
+        call.leave64(s2, call.reg64(s0) & 0xffull);
+        call.move(a0, a3);
+        call.leave(a1, 0);
+        call.move(a2, s2);
+        call.leave(a3, 0x3c);
+        if (call.callGuest(8, kInputSetActuator, kRumbleThis)) return;
+    rumbleThis:
+        call.leave(v0, 0xa);
+        call.leave(v1, as<Vehicle>(self)->controller);
+        bozo::div(ctx->hi, ctx->lo, call.reg(s0), 0xau);
+        if (0xaull == 0)
+        {
+            ctx->pc = 0x11b90c;
+            bozo_break(rdram, ctx, rt, 0x7);
+        }
+        call.leave(a0, as<Combo>(call.reg(v1))->padPort);
+        call.leave(a1, 1);
+        call.leave(a2, 0);
+        call.leave64(s0, ctx->lo);
+        call.move(a3, s0);
+        if (call.callGuest(8, kInputSetActuator, kRumbleThisLong)) return;
+    rumbleThisLong:
+        state3 = as<Vehicle>(vehicle)->state;
+        call.leave(v0, state3);
+        if (wide(state3) != call.reg64(s4))
+        {
+            call.leave(v0, as<Vehicle>(vehicle)->vehicleKind);
+            goto record;
+        }
+        controller2 = as<Vehicle>(vehicle)->controller;
+        call.leave(a0, controller2);
+        if (wide(controller2) == 0)
+        {
+            call.leave(v0, as<Vehicle>(vehicle)->vehicleKind);
+            goto record;
+        }
+        padPort2 = as<Combo>(call.reg(a0))->padPort;
+        call.leave(a0, padPort2);
+        call.move(a2, s2);
+        if (static_cast<int64_t>(wide(padPort2)) < 0)
+            goto rumbled;
+        call.leave(a1, 0);
+        call.leave(a3, 0x3c);
+        if (call.callGuest(8, kInputSetActuator, kRumbleOther)) return;
+    rumbleOther:
+        call.leave(v1, as<Vehicle>(vehicle)->controller);
+        call.leave(v0, 0xa);
+        if (0xaull == 0)
+        {
+            ctx->pc = 0x11b964;
+            bozo_break(rdram, ctx, rt, 0x7);
+        }
+        call.move(a3, s0);
+        call.leave(a0, as<Combo>(call.reg(v1))->padPort);
+        call.leave(a1, 1);
+        call.leave(a2, 0);
+        if (call.callGuest(8, kInputSetActuator, kRumbled)) return;
     }
-    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 11);
-    if (call.reg64(v0) != 0)
-    {
-        call.leave(v0, as<Vehicle>(vehicle)->vehicleKind);
-        goto record;
-    }
-    call.leave64(s2, call.reg64(s0) & 0xffull);
-    call.move(a0, a3);
-    call.leave(a1, 0);
-    call.move(a2, s2);
-    call.leave(a3, 0x3c);
-    if (call.callGuest(8, kInputSetActuator, kRumbleThis)) return;
-rumbleThis:
-    call.leave(v0, 0xa);
-    call.leave(v1, as<Vehicle>(self)->controller);
-    bozo::div(ctx->hi, ctx->lo, call.reg(s0), 0xau);
-    if (0xaull == 0)
-    {
-        ctx->pc = 0x11b90c;
-        bozo_break(rdram, ctx, rt, 0x7);
-        goto longRumble;
-    }
-longRumble:
-    call.leave(a0, as<Combo>(call.reg(v1))->padPort);
-    call.leave(a1, 1);
-    call.leave(a2, 0);
-    call.leave64(s0, ctx->lo);
-    call.move(a3, s0);
-    if (call.callGuest(8, kInputSetActuator, kRumbleThisLong)) return;
-rumbleThisLong:
-    state3 = as<Vehicle>(vehicle)->state;
-    call.leave(v0, state3);
-    if (wide(state3) != call.reg64(s4))
-    {
-        call.leave(v0, as<Vehicle>(vehicle)->vehicleKind);
-        goto record;
-    }
-    controller2 = as<Vehicle>(vehicle)->controller;
-    call.leave(a0, controller2);
-    if (wide(controller2) == 0)
-    {
-        call.leave(v0, as<Vehicle>(vehicle)->vehicleKind);
-        goto record;
-    }
-    padPort2 = as<Combo>(call.reg(a0))->padPort;
-    call.leave(a0, padPort2);
-    call.move(a2, s2);
-    if (static_cast<int64_t>(wide(padPort2)) < 0)
-        goto rumbled;
-    call.leave(a1, 0);
-    call.leave(a3, 0x3c);
-    if (call.callGuest(8, kInputSetActuator, kRumbleOther)) return;
-rumbleOther:
-    call.leave(v1, as<Vehicle>(vehicle)->controller);
-    call.leave(v0, 0xa);
-    if (0xaull == 0)
-    {
-        ctx->pc = 0x11b964;
-        bozo_break(rdram, ctx, rt, 0x7);
-        goto otherLongRumble;
-    }
-otherLongRumble:
-    call.move(a3, s0);
-    call.leave(a0, as<Combo>(call.reg(v1))->padPort);
-    call.leave(a1, 1);
-    call.leave(a2, 0);
-    if (call.callGuest(8, kInputSetActuator, kRumbled)) return;
 rumbled:
     call.leave(v0, as<Vehicle>(vehicle)->vehicleKind);
 record:
@@ -6900,7 +6896,6 @@ distanceFound:
     if (bozo::fcond(ctx))
     {
         as<HdResult>(result)->hit = 0;
-        goto checkLive;
     }
 checkLive:
     hit2 = static_cast<uint64_t>(static_cast<int8_t>(as<HdResult>(result)->hit));
@@ -7084,25 +7079,26 @@ code4800:
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, sdata->game);
-        if (c)
-            goto elevator;
-    }
-    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 4811);
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 4809);
-        if (c)
+        if (!c)
         {
-            if (call.checkpoint(32, kResultDropped)) return;
-            goto resultDropped;
+            call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 4811);
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 4809);
+                if (c)
+                {
+                    if (call.checkpoint(32, kResultDropped)) return;
+                    goto resultDropped;
+                }
+            }
+            if (call.reg64(v0) != 0)
+            {
+                as<HdResult>(result)->hit = 0;
+                goto restore;
+            }
+            call.leave(v0, sdata->game);
         }
     }
-    if (call.reg64(v0) != 0)
-    {
-        as<HdResult>(result)->hit = 0;
-        goto restore;
-    }
-    call.leave(v0, sdata->game);
 elevator:
     {
         const uint64_t s1Value = call.reg64(s1);
@@ -7258,14 +7254,13 @@ code7200:
     {
         const bool c = call.reg64(a0) == 0x2776ull;
         call.leave(v0, 0x2775);
-        if (c)
-            goto clapperGame;
-    }
-    {
-        const bool c = call.reg64(a0) != call.reg64(v0);
-        call.leave(v0, 0x271b);
-        if (c)
-            goto code10011;
+        if (!c)
+        {
+            const bool c = call.reg64(a0) != call.reg64(v0);
+            call.leave(v0, 0x271b);
+            if (c)
+                goto code10011;
+        }
     }
 clapperGame:
     call.leave(v0, sdata->game);
@@ -7369,19 +7364,20 @@ code10500:
     if (wide(state2) != 2ull)
     {
         call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<HdResult>(result)->hit)));
-        goto code10500Live;
     }
-    f[1] = as<Vehicle>(car)->nearestPlayerDist;
-    call.leave(at, 0x437a0000); // 250.0f
-    f[0] = 0x437a0000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    if (bozo::fcond(ctx))
+    else
     {
-        as<HdResult>(result)->hit = 0;
-        goto reloadLive;
+        f[1] = as<Vehicle>(car)->nearestPlayerDist;
+        call.leave(at, 0x437a0000); // 250.0f
+        f[0] = 0x437a0000u;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        if (bozo::fcond(ctx))
+        {
+            as<HdResult>(result)->hit = 0;
+        }
+    reloadLive:
+        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<HdResult>(result)->hit)));
     }
-reloadLive:
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<HdResult>(result)->hit)));
 code10500Live:
     {
         const bool c = call.reg64(v0) == 0;
@@ -8097,7 +8093,6 @@ headOnSlow:
     if (bozo::fcond(ctx))
     {
         f[21] = f[2];
-        goto headOnRumble;
     }
 headOnRumble:
     {
@@ -8114,18 +8109,19 @@ headOnRumble:
     {
         const bool c = wide(vehicleKind2) != 0x1a0ull;
         call.leave(v0, 1);
-        if (c)
-            goto headOnDone;
-    }
-    specialActive2 = as<Vehicle>(vehicleSaved)->specialActive;
-    {
-        const bool c = wide(specialActive2) == 0;
-        call.leave(v0, 1);
         if (!c)
         {
-            as<Vehicle>(vehicleSaved)->specialActive = 0;
-            as<Vehicle>(vehicleSaved)->specialTimer = 0;
-            as<Vehicle>(vehicleSaved)->launcherFireBackward = 0;
+            specialActive2 = as<Vehicle>(vehicleSaved)->specialActive;
+            {
+                const bool c = wide(specialActive2) == 0;
+                call.leave(v0, 1);
+                if (!c)
+                {
+                    as<Vehicle>(vehicleSaved)->specialActive = 0;
+                    as<Vehicle>(vehicleSaved)->specialTimer = 0;
+                    as<Vehicle>(vehicleSaved)->launcherFireBackward = 0;
+                }
+            }
         }
     }
 headOnDone:
@@ -8163,18 +8159,19 @@ limitSide:
         if (call.callGuest(8, kMathfCopyMatrix, kHeadingCopied)) return;
     headingCopied:
         f[5] = as<Vehicle>(vehicleSaved)->absSpeed;
-        goto sideSpeedFound;
     }
-sideNotSmall:
-    f[0] = call.read<uint32_t>(0x4f787c); // 0.9f
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
-    if (bozo::fcond(ctx))
+    else
     {
-        f[20] = f[0];
-        goto sideSpeed;
+    sideNotSmall:
+        f[0] = call.read<uint32_t>(0x4f787c); // 0.9f
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
+        if (bozo::fcond(ctx))
+        {
+            f[20] = f[0];
+        }
+    sideSpeed:
+        f[5] = as<Vehicle>(vehicleSaved)->absSpeed;
     }
-sideSpeed:
-    f[5] = as<Vehicle>(vehicleSaved)->absSpeed;
 sideSpeedFound:
     f[1] = as<Vehicle>(vehicleSaved)->brakeDecel;
     call.leave(at, 0x40400000); // 3.0f
@@ -8297,7 +8294,6 @@ pedalSpeed:
     if (bozo::fcond(ctx))
     {
         f[21] = f[5];
-        goto sideRumble;
     }
 sideRumble:
     {
@@ -8467,7 +8463,6 @@ spinFound:
     if (bozo::fcond(ctx))
     {
         as<Vehicle>(vehicleSaved)->spinFactor = f[0];
-        goto spinScale;
     }
 spinScale:
     f[12] = as<Vehicle>(vehicleSaved)->angularStepWord8;
@@ -8522,7 +8517,6 @@ spinDone:
     {
         ctx->pc = 0x119db0;
         bozo_break(rdram, ctx, rt, 0x7);
-        goto effectArgs;
     }
 effectArgs:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[12]));
@@ -9698,129 +9692,129 @@ finalResult:
         call.leave(v0, v0Value27);
         call.leave(v1, pointCounted2);
     }
-    if (wide(pointCounted2) == 0)
-        goto nextResult;
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(v0) - 0x19)->pointSkidPlate[25])));
+    if (wide(pointCounted2) != 0)
     {
-        const bool c = call.reg64(v1) != 0;
-        call.leave(v1, as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->endResult);
-        if (c)
-            goto checkFinalResult;
-    }
-    {
-        const uint32_t v0Value28 = call.reg(s3) << 6;
-        const uint32_t normalOut = as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->normalOut;
-        const uint32_t v0Value29 = v0Value28 + 0xb10;
-        const uint32_t s2Value3 = call.reg(s0) + v0Value29;
-        const uint32_t s1Value2 = s2Value3 + 0x10;
-        call.leave(v0, v0Value29);
-        call.leave(a0, normalOut);
-        call.leave(a1, s1Value2);
-        call.leave(s1, s1Value2);
-        call.leave(s2, s2Value3);
-    }
-    if (call.callGuest(8, kMathfDotProduct, kFacing)) return;
-facing:
-    f[1] = call.read<uint32_t>(0x4f7848); // -0.1f
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    call.leave(v0, 1);
-    if (bozo::fcond(ctx))
-    {
+        call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(v0) - 0x19)->pointSkidPlate[25])));
         {
-            f[0] = as<Vehicle>(call.reg(s0))->speed;
-            f[1] = 0x3e800000u;
-            const uint64_t s2Value4 = call.reg64(s2);
-            as<Vehicle>(call.reg(s0))->wallFacingHit = 1u;
-            const uint64_t a0Value2 = call.reg64(sp);
-            f[0] = bozo::fmul(ctx, f[0], f[1]);
-            const uint32_t a2Value2 = call.reg(s0) + 0x1d0;
-            as<Vehicle>(call.reg(s0))->speed = f[0];
-            call.leave(at, 0x3e800000);
-            call.leave64(a0, a0Value2);
-            call.leave64(a1, s2Value4);
-            call.leave(a2, a2Value2);
+            const bool c = call.reg64(v1) != 0;
+            call.leave(v1, as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->endResult);
+            if (c)
+                goto checkFinalResult;
         }
-        if (call.callGuest(8, kMathfSubVector, kSideOffset)) return;
-    sideOffset:
-        call.leave(a0, call.reg(s0) + 0xd0);
-        call.move(a1, sp);
-        call.leave(a2, call.sp() + offsetof(VehicleCollisAverageEnvironmentCollisionsFrame, projectionX));
-        if (call.callGuest(8, kTransform, kSideTurned)) return;
-    sideTurned:
-        f[1] = 0;
-        f[0] = as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->projectionX;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-        f[0] = as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->projectionY;
+        {
+            const uint32_t v0Value28 = call.reg(s3) << 6;
+            const uint32_t normalOut = as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->normalOut;
+            const uint32_t v0Value29 = v0Value28 + 0xb10;
+            const uint32_t s2Value3 = call.reg(s0) + v0Value29;
+            const uint32_t s1Value2 = s2Value3 + 0x10;
+            call.leave(v0, v0Value29);
+            call.leave(a0, normalOut);
+            call.leave(a1, s1Value2);
+            call.leave(s1, s1Value2);
+            call.leave(s2, s2Value3);
+        }
+        if (call.callGuest(8, kMathfDotProduct, kFacing)) return;
+    facing:
+        f[1] = call.read<uint32_t>(0x4f7848); // -0.1f
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        call.leave(v0, 1);
         if (bozo::fcond(ctx))
         {
+            {
+                f[0] = as<Vehicle>(call.reg(s0))->speed;
+                f[1] = 0x3e800000u;
+                const uint64_t s2Value4 = call.reg64(s2);
+                as<Vehicle>(call.reg(s0))->wallFacingHit = 1u;
+                const uint64_t a0Value2 = call.reg64(sp);
+                f[0] = bozo::fmul(ctx, f[0], f[1]);
+                const uint32_t a2Value2 = call.reg(s0) + 0x1d0;
+                as<Vehicle>(call.reg(s0))->speed = f[0];
+                call.leave(at, 0x3e800000);
+                call.leave64(a0, a0Value2);
+                call.leave64(a1, s2Value4);
+                call.leave(a2, a2Value2);
+            }
+            if (call.callGuest(8, kMathfSubVector, kSideOffset)) return;
+        sideOffset:
+            call.leave(a0, call.reg(s0) + 0xd0);
+            call.move(a1, sp);
+            call.leave(a2, call.sp() + offsetof(VehicleCollisAverageEnvironmentCollisionsFrame, projectionX));
+            if (call.callGuest(8, kTransform, kSideTurned)) return;
+        sideTurned:
+            f[1] = 0;
+            f[0] = as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->projectionX;
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+            f[0] = as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->projectionY;
+            if (bozo::fcond(ctx))
+            {
+                bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+                f[0] = as<Vehicle>(call.reg(s0))->yawDeadZone;
+                if (bozo::fcond(ctx))
+                {
+                    call.leave(at, 0x40400000); // 3.0f
+                    f[1] = 0x40400000u;
+                    f[0] = f[0] ^ 0x80000000;
+                }
+                else
+                {
+                spinLeftForward:
+                    call.leave(at, 0x40400000); // 3.0f
+                    f[1] = 0x40400000u;
+                }
+            spinLeftSet:
+                f[0] = bozo::fmul(ctx, f[0], f[1]);
+                as<Vehicle>(call.reg(s0))->angularStepWord8 = f[0];
+                goto nextResult;
+            }
+        spinRight:
             bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
             f[0] = as<Vehicle>(call.reg(s0))->yawDeadZone;
             if (bozo::fcond(ctx))
             {
                 call.leave(at, 0x40400000); // 3.0f
                 f[1] = 0x40400000u;
-                f[0] = f[0] ^ 0x80000000;
+                f[0] = bozo::fmul(ctx, f[0], f[1]);
             }
             else
             {
-            spinLeftForward:
+            spinRightBackward:
                 call.leave(at, 0x40400000); // 3.0f
                 f[1] = 0x40400000u;
+                f[0] = f[0] ^ 0x80000000;
+                f[0] = bozo::fmul(ctx, f[0], f[1]);
             }
-        spinLeftSet:
-            f[0] = bozo::fmul(ctx, f[0], f[1]);
-            as<Vehicle>(call.reg(s0))->angularStepWord8 = f[0];
+        spinRightSet:
+            {
+                as<Vehicle>(call.reg(s0))->angularStepWord8 = f[0];
+                const uint32_t envHitCount3 = as<Vehicle>(call.reg(s0))->envHitCount;
+                const uint32_t envHitCount5 = envHitCount3 - 0x1;
+                as<Vehicle>(call.reg(s0))->envHitCount = envHitCount5;
+                call.leave(v0, envHitCount5);
+            }
             goto nextResult;
         }
-    spinRight:
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-        f[0] = as<Vehicle>(call.reg(s0))->yawDeadZone;
+    depth:
+        call.leave(v0, as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->depthOut);
+        f[1] = as<Vehicle>(call.reg(s2) - 0x1150)->hitResults[25].depth;
+        f[0] = as<FloatCell>(call.reg(v0))->value;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
         if (bozo::fcond(ctx))
         {
-            call.leave(at, 0x40400000); // 3.0f
-            f[1] = 0x40400000u;
-            f[0] = bozo::fmul(ctx, f[0], f[1]);
+            f[0] = f[1];
         }
-        else
+    depthSet:
         {
-        spinRightBackward:
-            call.leave(at, 0x40400000); // 3.0f
-            f[1] = 0x40400000u;
-            f[0] = f[0] ^ 0x80000000;
-            f[0] = bozo::fmul(ctx, f[0], f[1]);
+            const uint32_t depthOut = as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->depthOut;
+            const uint64_t s1Value3 = call.reg64(s1);
+            as<FloatCell>(depthOut)->value = f[0];
+            const uint32_t normalOut2 = as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->normalOut;
+            call.leave(v1, depthOut);
+            call.leave(a0, normalOut2);
+            call.leave(a1, normalOut2);
+            call.leave64(a2, s1Value3);
         }
-    spinRightSet:
-        {
-            as<Vehicle>(call.reg(s0))->angularStepWord8 = f[0];
-            const uint32_t envHitCount3 = as<Vehicle>(call.reg(s0))->envHitCount;
-            const uint32_t envHitCount5 = envHitCount3 - 0x1;
-            as<Vehicle>(call.reg(s0))->envHitCount = envHitCount5;
-            call.leave(v0, envHitCount5);
-        }
-        goto nextResult;
+        if (call.callGuest(8, kMathfAddVector, kNextResult)) return;
     }
-depth:
-    call.leave(v0, as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->depthOut);
-    f[1] = as<Vehicle>(call.reg(s2) - 0x1150)->hitResults[25].depth;
-    f[0] = as<FloatCell>(call.reg(v0))->value;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    if (bozo::fcond(ctx))
-    {
-        f[0] = f[1];
-        goto depthSet;
-    }
-depthSet:
-    {
-        const uint32_t depthOut = as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->depthOut;
-        const uint64_t s1Value3 = call.reg64(s1);
-        as<FloatCell>(depthOut)->value = f[0];
-        const uint32_t normalOut2 = as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->normalOut;
-        call.leave(v1, depthOut);
-        call.leave(a0, normalOut2);
-        call.leave(a1, normalOut2);
-        call.leave64(a2, s1Value3);
-    }
-    if (call.callGuest(8, kMathfAddVector, kNextResult)) return;
 nextResult:
     call.leave(v1, as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->endResult);
 checkFinalResult:
@@ -12581,36 +12575,36 @@ allPoints:
     }
     call.leave(s3, kNoMaterial);
     call.leave(a0, vehicleSaved + 0xc10);
+    while (true)
+    {
 anyPoint:
-    {
-        hitResult = call.reg64(a0);
-        surface = as<HitResult>(static_cast<uint32_t>(hitResult))->surface;
-        call.leave(v0, surface);
-        call.leave64(s0, hitResult);
-    }
-    if (wide(surface) == call.reg64(s3))
-    {
-        as<HitResult>(static_cast<uint32_t>(hitResult))->hit = 0;
-        goto anyBody;
-    }
-anyBody:
-    call.move(a1, s2);
-    call.move(a0, s1);
-    if (call.callGuest(8, kCollisCheckBodyResult, kAllBodyChecked)) return;
-allBodyChecked:
-    {
-        const uint32_t s2Value2 = pointIndex + 1;
-        v0Value14 = static_cast<int64_t>(wide(s2Value2)) < static_cast<int64_t>(call.reg64(s4));
-        const uint32_t a0Value6 = call.reg(s0) + 0x40;
-        call.leave(v0, v0Value14);
-        call.leave(a0, a0Value6);
-        call.leave(s2, s2Value2);
-        pointIndex = call.reg(s2);
-    }
-    if (wide(v0Value14) != 0)
-    {
+        {
+            hitResult = call.reg64(a0);
+            surface = as<HitResult>(static_cast<uint32_t>(hitResult))->surface;
+            call.leave(v0, surface);
+            call.leave64(s0, hitResult);
+        }
+        if (wide(surface) == call.reg64(s3))
+        {
+            as<HitResult>(static_cast<uint32_t>(hitResult))->hit = 0;
+        }
+    anyBody:
+        call.move(a1, s2);
+        call.move(a0, s1);
+        if (call.callGuest(8, kCollisCheckBodyResult, kAllBodyChecked)) return;
+    allBodyChecked:
+        {
+            const uint32_t s2Value2 = pointIndex + 1;
+            v0Value14 = static_cast<int64_t>(wide(s2Value2)) < static_cast<int64_t>(call.reg64(s4));
+            const uint32_t a0Value6 = call.reg(s0) + 0x40;
+            call.leave(v0, v0Value14);
+            call.leave(a0, a0Value6);
+            call.leave(s2, s2Value2);
+            pointIndex = call.reg(s2);
+        }
+        if (wide(v0Value14) == 0)
+            break;
         if (call.checkpoint(32, kAnyPoint)) return;
-        goto anyPoint;
     }
 result:
     call.leave(v0, as<Vehicle>(vehicleSaved)->hitThisFrame);

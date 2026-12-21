@@ -282,12 +282,12 @@ nextCar:
         const uint32_t s4Value = count - 0x1;
         f[13] = 0x434f0000u;
         f[14] = 0x42280000u;
-        const uint32_t s2Value = vehicle + 0x1d0;
+        const uint32_t positionAt = vehicle + offsetof(Vehicle, position);
         call.leave(at, 0x42280000);
         call.leave64(a0, a0Value2);
         call.leave(s0, vehicle);
         vehicleSaved = call.reg(s0);
-        call.leave(s2, s2Value);
+        call.leave(s2, positionAt);
         call.leave(s4, s4Value);
         count = call.reg(s4);
     }
@@ -484,12 +484,12 @@ afterInitTakeHitInfo:
         const uint32_t point = vehicle + 0x1d0;
         const uint32_t ownerId = as<Vehicle>(vehicle)->ownerId;
         const uint32_t hitId = as<Smashers>(smashersSaved)->hitId;
-        const uint32_t a1Value2 = vehicle + 0x1a0;
+        const uint32_t driveForwardAt = vehicle + offsetof(Vehicle, driveForward);
         as<TakeHitDat>(call.reg(v0))->point = point;
         as<TakeHitDat>(call.reg(v0))->special = 0;
         call.leave(v1, point);
         call.leave(a0, interactives);
-        call.leave(a1, a1Value2);
+        call.leave(a1, driveForwardAt);
         call.leave(a2, 0xf);
         call.leave(a3, hitId);
         call.leave(t0, ownerId);

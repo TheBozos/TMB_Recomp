@@ -869,105 +869,103 @@ TMB_ROUTINE(0x10e280, "axleUpdate__7Vehicle", calls, none)
     airborne = as<Vehicle>(vehicleSaved)->airborne;
     call.leave(v0, airborne);
     call.leave(a0, 0x500000);
-    if (wide(airborne) != 0)
-        goto resetHeading;
+    if (wide(airborne) == 0)
     {
-        const uint32_t a0Value2 = call.reg(a0) - 0x3ef8;
-        const uint32_t a0Value3 = call.reg(a1) + a0Value2;
-        call.leave(a0, a0Value3);
-    }
-    if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning1)) return;
-afterAnimationIsRunning1:
-    if (call.reg64(v0) != 0)
-    {
-        call.leave(a2, as<Vehicle>(vehicleSaved)->carId);
-        goto resetHeadingS3;
-    }
-    {
-        carId = as<Vehicle>(vehicleSaved)->carId;
-        call.leave(v0, sym::axleAirborne.address);
-        call.leave(a0, carId);
+        {
+            const uint32_t a0Value2 = call.reg(a0) - 0x3ef8;
+            const uint32_t a0Value3 = call.reg(a1) + a0Value2;
+            call.leave(a0, a0Value3);
+        }
+        if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning1)) return;
+    afterAnimationIsRunning1:
+        if (call.reg64(v0) != 0)
+        {
+            call.leave(a2, as<Vehicle>(vehicleSaved)->carId);
+        }
+        else
+        {
+            {
+                carId = as<Vehicle>(vehicleSaved)->carId;
+                call.leave(v0, sym::axleAirborne.address);
+                call.leave(a0, carId);
+                call.leave(s3, 0x500000);
+            }
+            // axleAirborne;
+            call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, carId, call.reg(s0)));
+            call.leave(a0, call.reg(a0) + call.reg(v0));
+            if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning2)) return;
+        afterAnimationIsRunning2:
+            if (call.reg64(v0) != 0)
+            {
+                call.leave(a2, as<Vehicle>(vehicleSaved)->carId);
+                goto resetHeading;
+            }
+            f[13] = as<Vehicle>(vehicleSaved)->steerRatio;
+            call.leave(at, 0x3f800000); // 1.0f
+            f[0] = 0x3f800000u;
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[13]));
+            if (bozo::fcond(ctx))
+            {
+                f[13] = f[0];
+            }
+            else
+            {
+                call.leave(at, 0xbf800000); // -1.0f
+                f[0] = 0xbf800000u;
+                bozo::fcompare(ctx, bozo::ps2f::lt(f[13], f[0]));
+                if (bozo::fcond(ctx))
+                {
+                    f[13] = f[0];
+                }
+            }
+            {
+                f[1] = 0x3f800000u;
+                f[0] = 0x3f000000u;
+                f[13] = bozo::fadd(ctx, f[13], f[1]);
+                f[2] = call.read<uint32_t>(0x4f73d0); // 0.98f
+                f[13] = bozo::fmul(ctx, f[13], f[0]);
+                f[13] = bozo::fsub(ctx, f[1], f[13]);
+                call.leave(at, 0x3f000000);
+            }
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[13]));
+            if (bozo::fcond(ctx))
+            {
+                f[13] = f[2];
+            }
+            {
+                const uint32_t carId2 = as<Vehicle>(vehicleSaved)->carId;
+                // axleHeading;
+                f[14] = call.read<uint32_t>(0x4f73d4); // 0.08f
+                const uint32_t v0Value3 = carId2 << 2;
+                f[15] = call.read<uint32_t>(0x4f73d8); // 0.003f
+                const uint32_t v0Value4 = v0Value3 + sym::axleHeading.address;
+                f[12] = element<&GameBss::axleHeading>(v0Value4);
+                call.leave(v0, v0Value4);
+                call.leave(s0, sym::axleHeading.address);
+            }
+            if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn)) return;
+        afterSmoothEasyIn:
+            carId4 = as<Vehicle>(vehicleSaved)->carId;
+            call.leave(v0, carId4);
+            call.leave(a0, 0xc);
+            call.leave(v1, call.reg(s2) - 0x3fe8);
+            f[12] = f[0];
+            call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, carId4, 0xcu));
+            {
+                const uint32_t v0Value5 = carId4 << 2;
+                const uint32_t v0Value6 = v0Value5 + call.reg(s0);
+                element<&GameBss::axleHeading>(v0Value6) = f[0];
+                const uint32_t a0Value4 = call.reg(a0) + call.reg(v1);
+                call.leave(v0, v0Value6);
+                call.leave(a0, a0Value4);
+            }
+            if (call.callGuest(8, kAnimationSetToPercent, kAfterAnimationSetToPercent)) return;
+        afterAnimationSetToPercent:
+            call.leave(a2, as<Vehicle>(vehicleSaved)->carId);
+            goto checkJump;
+        }
         call.leave(s3, 0x500000);
     }
-    // axleAirborne;
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, carId, call.reg(s0)));
-    call.leave(a0, call.reg(a0) + call.reg(v0));
-    if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning2)) return;
-afterAnimationIsRunning2:
-    if (call.reg64(v0) != 0)
-    {
-        call.leave(a2, as<Vehicle>(vehicleSaved)->carId);
-        goto resetHeading;
-    }
-    f[13] = as<Vehicle>(vehicleSaved)->steerRatio;
-    call.leave(at, 0x3f800000); // 1.0f
-    f[0] = 0x3f800000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[13]));
-    if (bozo::fcond(ctx))
-    {
-        f[13] = f[0];
-    }
-    else
-    {
-        call.leave(at, 0xbf800000); // -1.0f
-        f[0] = 0xbf800000u;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[13], f[0]));
-        if (bozo::fcond(ctx))
-        {
-            f[13] = f[0];
-            goto steerClamped;
-        }
-    }
-steerClamped:
-    {
-        f[1] = 0x3f800000u;
-        f[0] = 0x3f000000u;
-        f[13] = bozo::fadd(ctx, f[13], f[1]);
-        f[2] = call.read<uint32_t>(0x4f73d0); // 0.98f
-        f[13] = bozo::fmul(ctx, f[13], f[0]);
-        f[13] = bozo::fsub(ctx, f[1], f[13]);
-        call.leave(at, 0x3f000000);
-    }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[13]));
-    if (bozo::fcond(ctx))
-    {
-        f[13] = f[2];
-        goto easeHeading;
-    }
-easeHeading:
-    {
-        const uint32_t carId2 = as<Vehicle>(vehicleSaved)->carId;
-        // axleHeading;
-        f[14] = call.read<uint32_t>(0x4f73d4); // 0.08f
-        const uint32_t v0Value3 = carId2 << 2;
-        f[15] = call.read<uint32_t>(0x4f73d8); // 0.003f
-        const uint32_t v0Value4 = v0Value3 + sym::axleHeading.address;
-        f[12] = element<&GameBss::axleHeading>(v0Value4);
-        call.leave(v0, v0Value4);
-        call.leave(s0, sym::axleHeading.address);
-    }
-    if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn)) return;
-afterSmoothEasyIn:
-    carId4 = as<Vehicle>(vehicleSaved)->carId;
-    call.leave(v0, carId4);
-    call.leave(a0, 0xc);
-    call.leave(v1, call.reg(s2) - 0x3fe8);
-    f[12] = f[0];
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, carId4, 0xcu));
-    {
-        const uint32_t v0Value5 = carId4 << 2;
-        const uint32_t v0Value6 = v0Value5 + call.reg(s0);
-        element<&GameBss::axleHeading>(v0Value6) = f[0];
-        const uint32_t a0Value4 = call.reg(a0) + call.reg(v1);
-        call.leave(v0, v0Value6);
-        call.leave(a0, a0Value4);
-    }
-    if (call.callGuest(8, kAnimationSetToPercent, kAfterAnimationSetToPercent)) return;
-afterAnimationSetToPercent:
-    call.leave(a2, as<Vehicle>(vehicleSaved)->carId);
-    goto checkJump;
-resetHeadingS3:
-    call.leave(s3, 0x500000);
 resetHeading:
     {
         const uint32_t v1Value2 = call.reg(a2) << 2;

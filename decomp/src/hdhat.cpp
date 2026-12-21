@@ -1210,11 +1210,11 @@ case1cf11c:
             const uint64_t a0Value6 = call.reg64(sp);
             f[0] = std::bit_cast<uint32_t>(as<hierrotate>(nodes5)->translationX);
             f[1] = as<HdCurStack>(hdCurStack4)->fromZ;
-            const uint32_t s4Value = nodes5 + 0x10;
+            const uint32_t m00At = nodes5 + offsetof(hierrotate, m00);
             f[3] = bozo::fsub(ctx, f[3], f[0]);
             f[2] = as<HdCurStack>(hdCurStack4)->pointX;
             f[5] = as<HdCurStack>(hdCurStack4)->pointY;
-            const uint32_t s1Value2 = hdCurStack4 + 0x10;
+            const uint32_t pointAt = hdCurStack4 + offsetof(HdCurStack, point);
             f[6] = as<HdCurStack>(hdCurStack4)->pointZ;
             call.write<uint32_t>(call.reg(s7) - 0x33d0, f[3]);
             f[0] = std::bit_cast<uint32_t>(as<hierrotate>(nodes5)->translationY);
@@ -1238,9 +1238,9 @@ case1cf11c:
             call.leave64(a0, a0Value19);
             call.leave(a1, hdCurStack4);
             call.leave(s0, hdCurStack4);
-            call.leave(s1, s1Value2);
+            call.leave(s1, pointAt);
             call.leave(s3, nodes5);
-            call.leave(s4, s4Value);
+            call.leave(s4, m00At);
         }
     }
     if (call.callGuest(8, kMathfCopyVector, kStartCopied)) return;
@@ -1478,7 +1478,7 @@ lastNode:
                 const uint32_t s0Value7 = s0Value6 + 8;
                 const uint64_t hdStack_53a6b02 = a0Value15 | a2Value5;
                 element<&GameBss::hdStack_53a6b0>(sym::hdStack_53a6b0.address + 0x28) = hdStack_53a6b02;
-                const uint32_t a2Value6 = hdCurStack3 + 0x10;
+                const uint32_t pointAt2 = hdCurStack3 + offsetof(HdCurStack, point);
                 sdata->hdStackIdx_4fbec0 = 0;
                 const uint32_t nodes12 = as<HierGridCell>(list)->nodes;
                 const uint32_t animInst = as<HdCurStack>(hdCurStack3)->animInst;
@@ -1489,7 +1489,7 @@ lastNode:
                 call.leave64(v1, v1Value24);
                 call.leave(a0, a0Value17);
                 call.leave(a1, hdCurStack3);
-                call.leave(a2, a2Value6);
+                call.leave(a2, pointAt2);
                 call.leave(a3, 1);
                 call.leave(t0, animInst);
                 call.leave(s0, s0Value7);
@@ -1761,25 +1761,26 @@ sphereNode:
     {
         const bool c = v0Value4 != 0;
         call.leave(v0, 0);
-        if (c)
-            goto sphereTested;
-    }
-    call.leave64(v0, call.reg64(v1) & 0x4ull);
-    {
-        const bool c = call.reg64(v0) != 0;
-        call.leave(v0, 1);
         if (!c)
         {
+            call.leave64(v0, call.reg64(v1) & 0x4ull);
             {
-                const uint32_t a1Value = call.reg(s4) - 0x33d0;
-                f[12] = std::bit_cast<uint32_t>(as<hiergroup>(call.reg(s1))->radiusSq);
-                const uint32_t a0Value = call.reg(s1) + 0x10;
-                const uint32_t a2Value = a1Value + 0x10;
-                call.leave(a0, a0Value);
-                call.leave(a1, a1Value);
-                call.leave(a2, a2Value);
+                const bool c = call.reg64(v0) != 0;
+                call.leave(v0, 1);
+                if (!c)
+                {
+                    {
+                        const uint32_t a1Value = call.reg(s4) - 0x33d0;
+                        f[12] = std::bit_cast<uint32_t>(as<hiergroup>(call.reg(s1))->radiusSq);
+                        const uint32_t a0Value = call.reg(s1) + 0x10;
+                        const uint32_t a2Value = a1Value + 0x10;
+                        call.leave(a0, a0Value);
+                        call.leave(a1, a1Value);
+                        call.leave(a2, a2Value);
+                    }
+                    if (call.callGuest(8, kHdHatSphereTestAsm, kSphereTested)) return;
+                }
             }
-            if (call.callGuest(8, kHdHatSphereTestAsm, kSphereTested)) return;
         }
     }
 sphereTested:
@@ -1884,7 +1885,7 @@ transformNode:
             f[3] = as<HdCurStack>(hdCurStack4)->pointX;
             const uint32_t s3Value2 = call.reg(s0) + 0x10;
             f[4] = as<HdCurStack>(hdCurStack4)->pointY;
-            const uint32_t s5Value = hdCurStack4 + 0x10;
+            const uint32_t pointAt = hdCurStack4 + offsetof(HdCurStack, point);
             call.write<uint32_t>(call.reg(s4) - 0x33d0, f[0]);
             f[0] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(s0))->translationY);
             f[5] = as<HdCurStack>(hdCurStack4)->pointZ;
@@ -1908,7 +1909,7 @@ transformNode:
             call.leave(a1, hdCurStack4);
             call.leave(s2, hdCurStack4);
             call.leave(s3, s3Value2);
-            call.leave(s5, s5Value);
+            call.leave(s5, pointAt);
         }
     }
     if (call.callGuest(8, kMathfCopyVector, kStartCopied)) return;
@@ -2024,12 +2025,12 @@ groupNode:
         // type: hdCurStack2 HdCurStack
         const uint32_t animInst2 = as<HdCurStack>(hdCurStack2)->animInst;
         const uint32_t a0Value7 = call.reg(s0) + 8;
-        const uint32_t a2Value2 = hdCurStack2 + 0x10;
+        const uint32_t pointAt2 = hdCurStack2 + offsetof(HdCurStack, point);
         as<HdHatTraverseFrame>(call.sp())->node = word4;
         call.leave(v0, word4);
         call.leave(a0, a0Value7);
         call.leave(a1, hdCurStack2);
-        call.leave(a2, a2Value2);
+        call.leave(a2, pointAt2);
         call.leave(a3, 1);
         call.leave(t0, animInst2);
     }

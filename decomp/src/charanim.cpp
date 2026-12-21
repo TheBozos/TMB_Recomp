@@ -274,17 +274,17 @@ nextNode:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 1);
-        if (c)
-            goto checkOpcode4;
+        if (!c)
+        {
+            {
+                const bool c = call.reg64(a0) == call.reg64(v0);
+                call.leave(a0, as<SkeletonTraverseFrame>(call.sp())->poppedEntryPtr);
+                if (c)
+                    goto copyParent;
+            }
+             goto popNext;
+        }
     }
-    {
-        const bool c = call.reg64(a0) == call.reg64(v0);
-        call.leave(a0, as<SkeletonTraverseFrame>(call.sp())->poppedEntryPtr);
-        if (c)
-            goto copyParent;
-    }
-     goto popNext;
-checkOpcode4:
     {
         const bool c = call.reg64(a0) == 4ull;
         call.leave(v0, 0x11);

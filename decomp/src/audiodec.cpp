@@ -317,7 +317,6 @@ advance:
     {
         ctx->pc = 0x200de8;
         bozo_break(call.ram, call.ctx, call.rt, 0x7);
-        goto divided;
     }
 divided:
     {
@@ -538,7 +537,6 @@ preset:
     {
         ctx->pc = 0x200ee4;
         bozo_break(call.ram, call.ctx, call.rt, 0x7);
-        goto presetDivided;
     }
 presetDivided:
     bozo::div(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0));
@@ -603,7 +601,6 @@ haveCount:
     {
         ctx->pc = 0x200f78;
         bozo_break(call.ram, call.ctx, call.rt, 0x7);
-        goto readDivided;
     }
 readDivided:
     {
@@ -672,7 +669,6 @@ account:
     {
         ctx->pc = 0x20100c;
         bozo_break(call.ram, call.ctx, call.rt, 0x7);
-        goto positionDivided;
     }
 positionDivided:
     hi3 = ctx->hi;
@@ -740,7 +736,6 @@ TMB_ROUTINE(0x201030, "iopGetArea__FPiT0T0T0P8AudioDeci", leaf, none)
     {
         ctx->pc = 0x20104c;
         bozo_break(call.ram, call.ctx, call.rt, 0x7);
-        goto divided;
     }
 divided:
     {

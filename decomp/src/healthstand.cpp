@@ -1876,15 +1876,15 @@ firing:
             const uint64_t a1Value = call.reg64(sp);
             // type: vehicle3 Vehicle
             const uint32_t carId = as<Vehicle>(vehicle3)->carId;
-            const uint32_t t2Value = vehicle3 + 0x220;
-            const uint32_t t1Value2 = vehicle3 + 0x1d0;
+            const uint32_t driveAnglesAt = vehicle3 + offsetof(Vehicle, driveAngles);
+            const uint32_t positionAt = vehicle3 + offsetof(Vehicle, position);
             call.leave(a0, destructible02);
             call.leave64(a1, a1Value);
             call.leave(a2, a2Value);
             call.leave(a3, 0);
             call.leave(t0, carId);
-            call.leave(t1, t1Value2);
-            call.leave(t2, t2Value);
+            call.leave(t1, positionAt);
+            call.leave(t2, driveAnglesAt);
         }
         if (call.callGuest(8, kVehicleTakeHit, kAfterVehicleTakeHit)) return;
     }

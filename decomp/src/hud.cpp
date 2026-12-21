@@ -2701,125 +2701,123 @@ row:
     if (static_cast<int64_t>(call.reg64(a3)) <= 0)
     {
         call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(t8)));
-        goto hideRow;
-    }
-    // type: a1 Vehicle
-    flags488Byte43 = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(a1))->flags488Byte4));
-    call.leave64(v0, flags488Byte43);
-    call.leave(a2, 0);
-    if (flags488Byte43 != 0)
-        goto noDigits;
-    bozo::div(ctx->hi, ctx->lo, call.reg(a3), call.reg(t1));
-    if (call.reg64(t1) == call.reg64(s0))
-    {
-        ctx->pc = 0x13c6a4;
-        bozo_break(rdram, ctx, rt, 0x7);
-        goto divChecked;
-    }
-divChecked:
-    if (call.reg64(t1) == call.reg64(s0))
-    {
-        ctx->pc = 0x13c6ac;
-        bozo_break(rdram, ctx, rt, 0x7);
-        goto digits;
-    }
-digits:
-    lo = ctx->lo;
-    call.leave64(v1, lo);
-    hi = ctx->hi;
-    call.leave64(v0, hi);
-    call.leave(a2, static_cast<uint32_t>(hi) + 1);
-    call.leave(t2, static_cast<uint32_t>(lo) + 1);
-    goto showRow;
-noDigits:
-    call.leave(t2, 0);
-showRow:
-    call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(t8)));
-    {
-        const uint32_t weaponRow8 = call.reg(t6) + call.reg(a1);
-        // type: weaponRow8 WeaponRow 4
-        const uint32_t hierswitch2 = as<WeaponRow>(weaponRow8)->name;
-        // type: hierswitch2 hierswitch
-        as<hierswitch>(hierswitch2)->selected = call.reg(a2);
-        call.leave(v0, weaponRow8);
-        call.leave(v1, hierswitch2);
-    }
-    if (call.reg64(t2) != call.reg64(t9))
-    {
-        {
-            const uint32_t weaponRow9 = call.reg(t0) + call.reg(a1);
-            // type: weaponRow9 WeaponRow 8
-            const uint32_t hierswitch3 = as<WeaponRow>(weaponRow9)->name;
-            // type: hierswitch3 hierswitch
-            as<hierswitch>(hierswitch3)->selected = call.reg(t2);
-            call.leave(v0, weaponRow9);
-            call.leave(v1, hierswitch3);
-        }
     }
     else
     {
-        const uint32_t weaponRow10 = call.reg(t0) + call.reg(a1);
-        // type: weaponRow10 WeaponRow 8
-        const uint32_t hierswitch4 = as<WeaponRow>(weaponRow10)->name;
-        // type: hierswitch4 hierswitch
-        as<hierswitch>(hierswitch4)->selected = 0;
-        call.leave(v0, weaponRow10);
-        call.leave(v1, hierswitch4);
-    }
-    call.leave64(a3, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(t8)));
-    {
-        const uint32_t a2Value = call.reg(a2) << 2;
-        const uint32_t weaponRow = call.reg(t7) + call.reg(a3);
-        const uint32_t weaponRow4 = call.reg(t6) + call.reg(a3);
-        // type: weaponRow4 WeaponRow 4
-        // type: weaponRow WeaponRow 0
-        const uint32_t hierswitch5 = as<WeaponRow>(weaponRow)->name;
-        // type: hierswitch5 hierswitch
-        as<hierswitch>(hierswitch5)->selected = call.reg(t9);
-        const uint32_t name = as<WeaponRow>(weaponRow)->name;
-        f[0] = sdata->rgbNonselected;
-        f[1] = sdata->alphaNonselected;
-        // type: name hierswitch
-        const uint32_t hierobject2 = as<hierswitch>(name)->children[1];
-        const uint32_t name2 = as<WeaponRow>(weaponRow4)->name;
-        // type: hierobject2 hierobject
-        as<hierobject>(hierobject2)->colorScale = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
-        as<hierobject>(hierobject2)->colorR = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-        const uint32_t v1Value2 = name2 + a2Value;
-        as<hierobject>(hierobject2)->colorG = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-        as<hierobject>(hierobject2)->colorB = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-        const uint32_t hierobject3 = element<&hierswitch::children>(v1Value2 + 0xc);
-        // type: hierobject3 hierobject
-        as<hierobject>(hierobject3)->colorScale = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
-        as<hierobject>(hierobject3)->colorR = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-        as<hierobject>(hierobject3)->colorG = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-        as<hierobject>(hierobject3)->colorB = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-        call.leave(v0, name);
-        call.leave(v1, v1Value2);
-        call.leave(a0, hierobject3);
-        call.leave(a1, weaponRow4);
-        call.leave(a2, a2Value);
-    }
-    if (call.reg64(t2) == 0)
+        // type: a1 Vehicle
+        flags488Byte43 = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(a1))->flags488Byte4));
+        call.leave64(v0, flags488Byte43);
+        call.leave(a2, 0);
+        if (flags488Byte43 == 0)
+        {
+            bozo::div(ctx->hi, ctx->lo, call.reg(a3), call.reg(t1));
+            if (call.reg64(t1) == call.reg64(s0))
+            {
+                ctx->pc = 0x13c6a4;
+                bozo_break(rdram, ctx, rt, 0x7);
+            }
+            if (call.reg64(t1) == call.reg64(s0))
+            {
+                ctx->pc = 0x13c6ac;
+                bozo_break(rdram, ctx, rt, 0x7);
+            }
+            lo = ctx->lo;
+            call.leave64(v1, lo);
+            hi = ctx->hi;
+            call.leave64(v0, hi);
+            call.leave(a2, static_cast<uint32_t>(hi) + 1);
+            call.leave(t2, static_cast<uint32_t>(lo) + 1);
+        }
+        else
+        {
+            call.leave(t2, 0);
+        }
+        call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(t8)));
+        {
+            const uint32_t weaponRow8 = call.reg(t6) + call.reg(a1);
+            // type: weaponRow8 WeaponRow 4
+            const uint32_t hierswitch2 = as<WeaponRow>(weaponRow8)->name;
+            // type: hierswitch2 hierswitch
+            as<hierswitch>(hierswitch2)->selected = call.reg(a2);
+            call.leave(v0, weaponRow8);
+            call.leave(v1, hierswitch2);
+        }
+        if (call.reg64(t2) != call.reg64(t9))
+        {
+            {
+                const uint32_t weaponRow9 = call.reg(t0) + call.reg(a1);
+                // type: weaponRow9 WeaponRow 8
+                const uint32_t hierswitch3 = as<WeaponRow>(weaponRow9)->name;
+                // type: hierswitch3 hierswitch
+                as<hierswitch>(hierswitch3)->selected = call.reg(t2);
+                call.leave(v0, weaponRow9);
+                call.leave(v1, hierswitch3);
+            }
+        }
+        else
+        {
+            const uint32_t weaponRow10 = call.reg(t0) + call.reg(a1);
+            // type: weaponRow10 WeaponRow 8
+            const uint32_t hierswitch4 = as<WeaponRow>(weaponRow10)->name;
+            // type: hierswitch4 hierswitch
+            as<hierswitch>(hierswitch4)->selected = 0;
+            call.leave(v0, weaponRow10);
+            call.leave(v1, hierswitch4);
+        }
+        call.leave64(a3, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(t8)));
+        {
+            const uint32_t a2Value = call.reg(a2) << 2;
+            const uint32_t weaponRow = call.reg(t7) + call.reg(a3);
+            const uint32_t weaponRow4 = call.reg(t6) + call.reg(a3);
+            // type: weaponRow4 WeaponRow 4
+            // type: weaponRow WeaponRow 0
+            const uint32_t hierswitch5 = as<WeaponRow>(weaponRow)->name;
+            // type: hierswitch5 hierswitch
+            as<hierswitch>(hierswitch5)->selected = call.reg(t9);
+            const uint32_t name = as<WeaponRow>(weaponRow)->name;
+            f[0] = sdata->rgbNonselected;
+            f[1] = sdata->alphaNonselected;
+            // type: name hierswitch
+            const uint32_t hierobject2 = as<hierswitch>(name)->children[1];
+            const uint32_t name2 = as<WeaponRow>(weaponRow4)->name;
+            // type: hierobject2 hierobject
+            as<hierobject>(hierobject2)->colorScale = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
+            as<hierobject>(hierobject2)->colorR = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+            const uint32_t v1Value2 = name2 + a2Value;
+            as<hierobject>(hierobject2)->colorG = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+            as<hierobject>(hierobject2)->colorB = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+            const uint32_t hierobject3 = element<&hierswitch::children>(v1Value2 + 0xc);
+            // type: hierobject3 hierobject
+            as<hierobject>(hierobject3)->colorScale = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
+            as<hierobject>(hierobject3)->colorR = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+            as<hierobject>(hierobject3)->colorG = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+            as<hierobject>(hierobject3)->colorB = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+            call.leave(v0, name);
+            call.leave(v1, v1Value2);
+            call.leave(a0, hierobject3);
+            call.leave(a1, weaponRow4);
+            call.leave(a2, a2Value);
+        }
+        if (call.reg64(t2) == 0)
+            goto nextRow;
+        {
+            const uint32_t weaponRow11 = call.reg(t0) + call.reg(a3);
+            const uint32_t a0Value3 = call.reg(t2) << 2;
+            // type: weaponRow11 WeaponRow 8
+            const uint32_t name3 = as<WeaponRow>(weaponRow11)->name;
+            const uint32_t v1Value3 = name3 + a0Value3;
+            const uint32_t hierobject4 = element<&hierswitch::children>(v1Value3 + 0xc);
+            // type: hierobject4 hierobject
+            as<hierobject>(hierobject4)->colorScale = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
+            as<hierobject>(hierobject4)->colorB = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+            as<hierobject>(hierobject4)->colorR = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+            as<hierobject>(hierobject4)->colorG = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+            call.leave(v0, weaponRow11);
+            call.leave(v1, v1Value3);
+            call.leave(a0, hierobject4);
+        }
         goto nextRow;
-    {
-        const uint32_t weaponRow11 = call.reg(t0) + call.reg(a3);
-        const uint32_t a0Value3 = call.reg(t2) << 2;
-        // type: weaponRow11 WeaponRow 8
-        const uint32_t name3 = as<WeaponRow>(weaponRow11)->name;
-        const uint32_t v1Value3 = name3 + a0Value3;
-        const uint32_t hierobject4 = element<&hierswitch::children>(v1Value3 + 0xc);
-        // type: hierobject4 hierobject
-        as<hierobject>(hierobject4)->colorScale = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
-        as<hierobject>(hierobject4)->colorB = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-        as<hierobject>(hierobject4)->colorR = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-        as<hierobject>(hierobject4)->colorG = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-        call.leave(v0, weaponRow11);
-        call.leave(v1, v1Value3);
-        call.leave(a0, hierobject4);
     }
-    goto nextRow;
-hideRow:
     {
         const uint32_t weaponRow12 = call.reg(t6) + call.reg(a0);
         const uint32_t weaponRow5 = call.reg(t0) + call.reg(a0);
@@ -2867,29 +2865,28 @@ nextRow:
     }
     if (wide(v0Value9) == 0)
         call.leave64(a3, 0x63ull);
-    if (flags488Byte4 != 0)
-        goto noSelectedDigits;
-    call.leave(v0, 0xa);
-    call.leave(v1, 0xa);
-    bozo::div(ctx->hi, ctx->lo, call.reg(a3), 0xau);
-    if (0xaull == 0)
+    if (flags488Byte4 == 0)
     {
-        ctx->pc = 0x13c7dc;
-        bozo_break(rdram, ctx, rt, 0x7);
-        goto selectedDigits;
+        call.leave(v0, 0xa);
+        call.leave(v1, 0xa);
+        bozo::div(ctx->hi, ctx->lo, call.reg(a3), 0xau);
+        if (0xaull == 0)
+        {
+            ctx->pc = 0x13c7dc;
+            bozo_break(rdram, ctx, rt, 0x7);
+        }
+        lo2 = ctx->lo;
+        call.leave64(a1, lo2);
+        hi2 = ctx->hi;
+        call.leave64(a0, hi2);
+        call.leave(a2, static_cast<uint32_t>(hi2) + 1);
+        call.leave(t2, static_cast<uint32_t>(lo2) + 1);
     }
-selectedDigits:
-    lo2 = ctx->lo;
-    call.leave64(a1, lo2);
-    hi2 = ctx->hi;
-    call.leave64(a0, hi2);
-    call.leave(a2, static_cast<uint32_t>(hi2) + 1);
-    call.leave(t2, static_cast<uint32_t>(lo2) + 1);
-    goto colourSelected;
-noSelectedDigits:
-    call.leave(a2, 0);
-    call.leave(t2, 0);
-colourSelected:
+    else
+    {
+        call.leave(a2, 0);
+        call.leave(t2, 0);
+    }
     if (call.reg64(t4) == 0)
     {
         call.leave(v0, as<Hud>(call.reg(t3))->weaponRows[4].name);
@@ -3027,9 +3024,7 @@ icons:
     {
         ctx->pc = 0x13c93c;
         bozo_break(rdram, ctx, rt, 0x7);
-        goto iconDigits;
     }
-iconDigits:
     {
         const uint32_t launcher2 = call.reg(v0) + call.reg(v1);
         const uint32_t weaponAmmo4 = as<Launcher>(launcher2 + 0x213c)->weaponAmmo[1];
@@ -3305,47 +3300,47 @@ showPrevious:
     {
         const bool c = call.reg64(a0) != call.reg64(v0);
         call.leave(v0, call.reg(a0) - 0x1);
-        if (c)
-            goto showPreviousPlain;
-    }
-    // type: a2 Vehicle
-    weaponVariant3 = as<Vehicle>(call.reg(a2))->weaponVariant[5];
-    call.leave(v1, weaponVariant3);
-    {
-        const bool c = wide(weaponVariant3) != 0xbull;
-        call.leave(v0, 0xc);
         if (!c)
         {
+            // type: a2 Vehicle
+            weaponVariant3 = as<Vehicle>(call.reg(a2))->weaponVariant[5];
+            call.leave(v1, weaponVariant3);
             {
-                const uint32_t hierswitch14 = as<Hud>(call.reg(t3))->weaponIcon[4];
-                // type: hierswitch14 hierswitch
-                as<hierswitch>(hierswitch14)->selected = 1u;
-                call.leave(v0, 1);
-                call.leave(v1, hierswitch14);
+                const bool c = wide(weaponVariant3) != 0xbull;
+                call.leave(v0, 0xc);
+                if (!c)
+                {
+                    {
+                        const uint32_t hierswitch14 = as<Hud>(call.reg(t3))->weaponIcon[4];
+                        // type: hierswitch14 hierswitch
+                        as<hierswitch>(hierswitch14)->selected = 1u;
+                        call.leave(v0, 1);
+                        call.leave(v1, hierswitch14);
+                    }
+                    goto previousShown;
+                }
             }
+            if (call.reg64(v1) != call.reg64(v0))
+            {
+                call.leave(v1, as<Hud>(call.reg(t3))->weaponIcon[9]);
+            }
+            else
+            {
+                {
+                    const uint32_t hierswitch15 = as<Hud>(call.reg(t3))->weaponIcon[8];
+                    // type: hierswitch15 hierswitch
+                    as<hierswitch>(hierswitch15)->selected = 1u;
+                    call.leave(v0, 1);
+                    call.leave(v1, hierswitch15);
+                }
+                goto previousShown;
+            }
+            call.leave(v0, 1);
+            // type: v1 hierswitch
+            as<hierswitch>(call.reg(v1))->selected = 1u;
             goto previousShown;
         }
     }
-    if (call.reg64(v1) != call.reg64(v0))
-    {
-        call.leave(v1, as<Hud>(call.reg(t3))->weaponIcon[9]);
-    }
-    else
-    {
-        {
-            const uint32_t hierswitch15 = as<Hud>(call.reg(t3))->weaponIcon[8];
-            // type: hierswitch15 hierswitch
-            as<hierswitch>(hierswitch15)->selected = 1u;
-            call.leave(v0, 1);
-            call.leave(v1, hierswitch15);
-        }
-        goto previousShown;
-    }
-    call.leave(v0, 1);
-    // type: v1 hierswitch
-    as<hierswitch>(call.reg(v1))->selected = 1u;
-    goto previousShown;
-showPreviousPlain:
     {
         const uint32_t v0Value23 = call.reg(v0) << 2;
         const uint32_t v0Value24 = call.reg(t5) + v0Value23;
@@ -4063,30 +4058,29 @@ colourSet:
             goto printTimer;
     }
     call.leave(v0, 0x12b);
-    if (call.reg64(v1) == 0)
-        goto beeped;
+    if (call.reg64(v1) != 0)
     {
-        const bool c = call.reg64(v1) == call.reg64(v0);
-        call.leave(v0, 0x3c);
-        if (c)
-            goto beep;
+        {
+            const bool c = call.reg64(v1) == call.reg64(v0);
+            call.leave(v0, 0x3c);
+            if (!c)
+            {
+                bozo::div(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0));
+                if (call.reg64(v0) == 0)
+                {
+                    ctx->pc = 0x142428;
+                    bozo_break(rdram, ctx, rt, 0x7);
+                }
+                hi = ctx->hi;
+                call.leave64(v1, hi);
+                call.leave(v0, sdata->game);
+                if (hi != 0)
+                    goto printTimer;
+            }
+        }
+        call.leave(a0, call.reg(s2) + 0x7e4);
+        if (call.callGuest(8, kPlayOutOfReticleCountdownBeep, kBeeped)) return;
     }
-    bozo::div(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0));
-    if (call.reg64(v0) == 0)
-    {
-        ctx->pc = 0x142428;
-        bozo_break(rdram, ctx, rt, 0x7);
-        goto timerChecked;
-    }
-timerChecked:
-    hi = ctx->hi;
-    call.leave64(v1, hi);
-    call.leave(v0, sdata->game);
-    if (hi != 0)
-        goto printTimer;
-beep:
-    call.leave(a0, call.reg(s2) + 0x7e4);
-    if (call.callGuest(8, kPlayOutOfReticleCountdownBeep, kBeeped)) return;
 beeped:
     call.leave(v0, sdata->game);
 printTimer:
@@ -4099,74 +4093,70 @@ printTimer:
         call.leave(v1, v1Value7);
         call.leave(a0, 0x1b0000);
     }
-    if (wide(v1Value7) != 0)
-        goto byDisplay;
+    if (wide(v1Value7) == 0)
     {
-        const uint32_t vehicle7 = call.read<uint32_t>(call.reg(s2) + 0x5e0);
-        // type: vehicle7 Vehicle
-        const uint32_t s0Value16 = call.sp() + offsetof(HudBuildReticleStuffFrame, aimX);
-        const uint32_t skillReticleTimer2 = as<Vehicle>(vehicle7)->skillReticleTimer;
-        call.leave(v1, vehicle7);
-        call.leave(a1, 0x500000);
-        call.leave(a2, skillReticleTimer2);
-        call.leave(s0, s0Value16);
+        {
+            const uint32_t vehicle7 = call.read<uint32_t>(call.reg(s2) + 0x5e0);
+            // type: vehicle7 Vehicle
+            const uint32_t s0Value16 = call.sp() + offsetof(HudBuildReticleStuffFrame, aimX);
+            const uint32_t skillReticleTimer2 = as<Vehicle>(vehicle7)->skillReticleTimer;
+            call.leave(v1, vehicle7);
+            call.leave(a1, 0x500000);
+            call.leave(a2, skillReticleTimer2);
+            call.leave(s0, s0Value16);
+        }
+        if (call.reg64(v0) == 0)
+        {
+            ctx->pc = 0x142470;
+            bozo_break(rdram, ctx, rt, 0x7);
+        }
+        call.leave(a1, call.reg(a1) - 0x54d0);
+        bozo::div(ctx->hi, ctx->lo, call.reg(a2), call.reg(v0));
+        call.leave64(a2, ctx->lo);
+        call.move(a0, s0);
+        if (call.callGuest(8, kFormatNumber, kFormatted1)) return;
+    formatted1:
+        call.move(a3, s0);
+        call.leave(a0, 0);
+        call.leave(a1, 0xcf);
+        call.leave(a2, 0x16);
+        if (call.callGuest(8, kPrintAt, kPrinted1)) return;
+    printed1:
+         goto printed;
     }
-    if (call.reg64(v0) == 0)
-    {
-        ctx->pc = 0x142470;
-        bozo_break(rdram, ctx, rt, 0x7);
-        goto fourPlayerText;
-    }
-fourPlayerText:
-    call.leave(a1, call.reg(a1) - 0x54d0);
-    bozo::div(ctx->hi, ctx->lo, call.reg(a2), call.reg(v0));
-    call.leave64(a2, ctx->lo);
-    call.move(a0, s0);
-    if (call.callGuest(8, kFormatNumber, kFormatted1)) return;
-formatted1:
-    call.move(a3, s0);
-    call.leave(a0, 0);
-    call.leave(a1, 0xcf);
-    call.leave(a2, 0x16);
-    if (call.callGuest(8, kPrintAt, kPrinted1)) return;
-printed1:
-     goto printed;
-byDisplay:
     call.leave(v0, 2);
-    if (call.reg64(s0) != 0)
-        goto notDisplay0;
+    if (call.reg64(s0) == 0)
     {
-        const uint32_t vehicle8 = call.read<uint32_t>(call.reg(s2) + 0x5e0);
-        // type: vehicle8 Vehicle
-        const uint32_t s0Value17 = call.sp() + offsetof(HudBuildReticleStuffFrame, aimX);
-        const uint32_t skillReticleTimer3 = as<Vehicle>(vehicle8)->skillReticleTimer;
-        call.leave(v0, 0x3c);
-        call.leave(v1, vehicle8);
-        call.leave(a1, 0x500000);
-        call.leave(a2, skillReticleTimer3);
-        call.leave(s0, s0Value17);
+        {
+            const uint32_t vehicle8 = call.read<uint32_t>(call.reg(s2) + 0x5e0);
+            // type: vehicle8 Vehicle
+            const uint32_t s0Value17 = call.sp() + offsetof(HudBuildReticleStuffFrame, aimX);
+            const uint32_t skillReticleTimer3 = as<Vehicle>(vehicle8)->skillReticleTimer;
+            call.leave(v0, 0x3c);
+            call.leave(v1, vehicle8);
+            call.leave(a1, 0x500000);
+            call.leave(a2, skillReticleTimer3);
+            call.leave(s0, s0Value17);
+        }
+        if (0x3cull == 0)
+        {
+            ctx->pc = 0x1424c4;
+            bozo_break(rdram, ctx, rt, 0x7);
+        }
+        call.leave(a1, call.reg(a1) - 0x54d0);
+        bozo::div(ctx->hi, ctx->lo, call.reg(a2), call.reg(v0));
+        call.leave64(a2, ctx->lo);
+        call.move(a0, s0);
+        if (call.callGuest(8, kFormatNumber, kFormatted2)) return;
+    formatted2:
+        call.move(a3, s0);
+        call.leave(a0, 0);
+        call.leave(a1, 0x1a2);
+        call.leave(a2, 0x35);
+        if (call.callGuest(8, kPrintAt, kPrinted2)) return;
+    printed2:
+         goto printed;
     }
-    if (0x3cull == 0)
-    {
-        ctx->pc = 0x1424c4;
-        bozo_break(rdram, ctx, rt, 0x7);
-        goto display0Text;
-    }
-display0Text:
-    call.leave(a1, call.reg(a1) - 0x54d0);
-    bozo::div(ctx->hi, ctx->lo, call.reg(a2), call.reg(v0));
-    call.leave64(a2, ctx->lo);
-    call.move(a0, s0);
-    if (call.callGuest(8, kFormatNumber, kFormatted2)) return;
-formatted2:
-    call.move(a3, s0);
-    call.leave(a0, 0);
-    call.leave(a1, 0x1a2);
-    call.leave(a2, 0x35);
-    if (call.callGuest(8, kPrintAt, kPrinted2)) return;
-printed2:
-     goto printed;
-notDisplay0:
     {
         const bool c = call.reg64(s0) != call.reg64(v0);
         call.leave(v0, 1);
@@ -4188,9 +4178,7 @@ notDisplay0:
     {
         ctx->pc = 0x142518;
         bozo_break(rdram, ctx, rt, 0x7);
-        goto display2Text;
     }
-display2Text:
     call.leave(a1, call.reg(a1) - 0x54d0);
     bozo::div(ctx->hi, ctx->lo, call.reg(a2), call.reg(v0));
     call.leave64(a2, ctx->lo);
@@ -4225,9 +4213,7 @@ notDisplay2:
     {
         ctx->pc = 0x142568;
         bozo_break(rdram, ctx, rt, 0x7);
-        goto display1Text;
     }
-display1Text:
     call.leave(a1, call.reg(a1) - 0x54d0);
     bozo::div(ctx->hi, ctx->lo, call.reg(a2), call.reg(v0));
     call.leave64(a2, ctx->lo);
@@ -6696,7 +6682,6 @@ TMB_ROUTINE(0x1418a8, "build4PEnergyBar__3HudP6QwDataiiii", calls, none)
     {
         ctx->pc = 0x141900;
         bozo_break(call.ram, call.ctx, call.rt, 0x7);
-        goto divide;
     }
 divide:
     call.leave(a0, static_cast<int64_t>(call.reg64(t2)) < static_cast<int64_t>(call.reg64(a0)));
@@ -8406,7 +8391,6 @@ TMB_ROUTINE(0x140aa8, "BuildChargeUpBar__3HudP6QwData", calls, none)
     {
         ctx->pc = 0x140ae4;
         bozo_break(call.ram, call.ctx, call.rt, 0x7);
-        goto divide;
     }
 divide:
     bozo::div(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0));
@@ -8494,7 +8478,6 @@ greenEasedFlashing:
     {
         ctx->pc = 0x140be0;
         bozo_break(call.ram, call.ctx, call.rt, 0x7);
-        goto remainder;
     }
 remainder:
     call.leave64(v1, ctx->hi);
@@ -9138,57 +9121,57 @@ TMB_ROUTINE(0x141af0, "BuildHealthBar__3HudP6QwDataiiiiP7Vehicle", calls, none)
         call.leave64(s7, a3Value);
         call.leave64(fp, t1Value);
     }
-    if (wide(level) != wide(v0Value2))
-        goto health;
+    if (wide(level) == wide(v0Value2))
     {
-        const uint32_t a2Value2 = call.reg(t3) + 0x1a8000u;
-        // type: a2Value2 TheGame 0x1a8000
-        cs = fieldAt<&FinalBoss::cs>(a2Value2 + 0x3500);
-        const uint32_t v0Value4 = kSpecialKind;
-        call.leave(v0, v0Value4);
-        call.leave(v1, cs);
-        call.leave(a2, a2Value2);
+        {
+            const uint32_t a2Value2 = call.reg(t3) + 0x1a8000u;
+            // type: a2Value2 TheGame 0x1a8000
+            cs = fieldAt<&FinalBoss::cs>(a2Value2 + 0x3500);
+            const uint32_t v0Value4 = kSpecialKind;
+            call.leave(v0, v0Value4);
+            call.leave(v1, cs);
+            call.leave(a2, a2Value2);
+        }
+        if (wide(cs) == 0)
+            goto health;
+        call.leave(v1, as<Vehicle>(call.reg(t2))->vehicleKind);
+        {
+            const bool c = call.reg64(v1) != call.reg64(v0);
+            call.leave(v1, call.reg(s5) - 0x4);
+            if (c)
+                goto healthLength;
+        }
+        call.leave(a0, fieldAt<&FinalBoss::health>(call.reg(a2) + 0x343c));
+        call.leave(a1, call.reg(s5) - 0x4);
+        call.leave(v0, fieldAt<&FinalBoss::initialHealth>(call.reg(a2) + 0x3438));
+        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(a0)));
+        call.leave(a2, 0);
+        f[1] = call.reg(a0);
+        f[1] = bozo::ps2f::fromInt(f[1]);
+        if (call.reg64(v0) == 0ull)
+        {
+            ctx->pc = 0x141b98;
+            bozo_break(call.ram, call.ctx, call.rt, 0x7);
+        }
+    divide:
+        f[0] = call.reg(v0);
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        call.leave(a0, static_cast<int64_t>(call.reg64(a2)) < static_cast<int64_t>(call.reg64(a0)));
+        bozo::div(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0));
+        f[20] = bozo::fdiv(ctx, f[1], f[0]);
+        call.leave64(v1, ctx->lo);
+        {
+            const uint32_t s4Value = call.reg(v1) + 1;
+            v0Value5 = static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(wide(s4Value));
+            call.leave(v0, v0Value5);
+            call.leave(s4, s4Value);
+        }
+        if (wide(v0Value5) != 0)
+            call.leave64(s4, call.reg64(a1));
+        if (call.reg64(a0) == 0)
+            call.leave64(s4, 0);
+        goto color;
     }
-    if (wide(cs) == 0)
-        goto health;
-    call.leave(v1, as<Vehicle>(call.reg(t2))->vehicleKind);
-    {
-        const bool c = call.reg64(v1) != call.reg64(v0);
-        call.leave(v1, call.reg(s5) - 0x4);
-        if (c)
-            goto healthLength;
-    }
-    call.leave(a0, fieldAt<&FinalBoss::health>(call.reg(a2) + 0x343c));
-    call.leave(a1, call.reg(s5) - 0x4);
-    call.leave(v0, fieldAt<&FinalBoss::initialHealth>(call.reg(a2) + 0x3438));
-    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(a0)));
-    call.leave(a2, 0);
-    f[1] = call.reg(a0);
-    f[1] = bozo::ps2f::fromInt(f[1]);
-    if (call.reg64(v0) == 0ull)
-    {
-        ctx->pc = 0x141b98;
-        bozo_break(call.ram, call.ctx, call.rt, 0x7);
-        goto divide;
-    }
-divide:
-    f[0] = call.reg(v0);
-    f[0] = bozo::ps2f::fromInt(f[0]);
-    call.leave(a0, static_cast<int64_t>(call.reg64(a2)) < static_cast<int64_t>(call.reg64(a0)));
-    bozo::div(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0));
-    f[20] = bozo::fdiv(ctx, f[1], f[0]);
-    call.leave64(v1, ctx->lo);
-    {
-        const uint32_t s4Value = call.reg(v1) + 1;
-        v0Value5 = static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(wide(s4Value));
-        call.leave(v0, v0Value5);
-        call.leave(s4, s4Value);
-    }
-    if (wide(v0Value5) != 0)
-        call.leave64(s4, call.reg64(a1));
-    if (call.reg64(a0) == 0)
-        call.leave64(s4, 0);
-    goto color;
 health:
     call.leave(v1, call.reg(s5) - 0x4);
 healthLength:
@@ -9661,7 +9644,6 @@ gotDisplay:
     {
         ctx->pc = 0x140e50;
         bozo_break(call.ram, call.ctx, call.rt, 0x7);
-        goto divide;
     }
 divide:
     bozo::div(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0));
@@ -9771,7 +9753,6 @@ overheatEased:
     {
         ctx->pc = 0x140f98;
         bozo_break(call.ram, call.ctx, call.rt, 0x7);
-        goto remainder;
     }
 remainder:
     call.leave64(v1, ctx->hi);
@@ -11373,75 +11354,74 @@ TMB_ROUTINE(0x13d908, "Update__3Hudi", calls, none)
     gameMode2 = fieldAt<&TheGame::gameMode>(v0Value + 0x6650);
     call.leave(v1, gameMode2);
     call.move(view, a1);
-    if (wide(gameMode2) != 0)
-        goto playing;
-    call.leave(v0, 0x240000);
-    call.leave(a0, call.reg(view) << 2);
-    call.leave(v0, 0x240000u - 0x3ab8); // hudRadarCS
-    call.write<uint32_t>(call.reg(self), 0);
+    if (wide(gameMode2) == 0)
     {
-        const uint32_t v0Value2 = call.reg(a0) + call.reg(v0);
-        hudRadarCS2 = element<&GameData::hudRadarCS>(v0Value2);
-        call.leave(v0, hudRadarCS2);
-    }
-    if (wide(hudRadarCS2) != 0)
-    {
-        // type: v0 HierCsPool
-        as<HierCsPool>(hudRadarCS2)->drawMe = 0;
-        goto radarCleared;
-    }
-radarCleared:
-    {
-        const uint32_t v0Value3 = call.reg(a0) + sym::hudWeaponCS.address;
-        hudWeaponCS2 = element<&GameData::hudWeaponCS>(v0Value3);
-        call.leave(v0, hudWeaponCS2);
-    }
-    if (wide(hudWeaponCS2) != 0)
-    {
-        // type: v0 HierCsPool
-        as<HierCsPool>(hudWeaponCS2)->drawMe = 0;
-        goto demo;
-    }
-demo:
-    if (call.callGuest(8, kTimerGetFieldCount, kHaveFields))
-        return;
-haveFields:
-    {
-        const uint64_t v0Value4 = call.reg64(v0) & 0x7full;
-        v0Value5 = static_cast<int64_t>(v0Value4) < 64;
-        const uint64_t savedRa = as<HudUpdateFrame>(call.sp())->savedRa;
-        call.leave(v0, v0Value5);
-        call.leave64(ra, savedRa);
-    }
-    if (wide(v0Value5) == 0)
-        goto epilogue;
-    call.leave(a0, 0);
-    call.leave(a1, 0x1e);
-    if (call.callGuest(8, kFontSetSize, kDemoSized)) return;
-demoSized:
-    call.leave(a0, 0);
-    call.leave(a1, 4);
-    if (call.callGuest(8, kFontSetSpacing, kDemoSpaced)) return;
-demoSpaced:
-    call.leave(a0, 0);
-    call.leave(a1, 0x8c);
-    call.leave(a2, 0x64);
-    call.leave(a3, 2);
-    if (call.callGuest(8, kFontSetColor, kDemoColoured)) return;
-demoColoured:
-    {
+        call.leave(v0, 0x240000);
+        call.leave(a0, call.reg(view) << 2);
+        call.leave(v0, 0x240000u - 0x3ab8); // hudRadarCS
+        call.write<uint32_t>(call.reg(self), 0);
+        {
+            const uint32_t v0Value2 = call.reg(a0) + call.reg(v0);
+            hudRadarCS2 = element<&GameData::hudRadarCS>(v0Value2);
+            call.leave(v0, hudRadarCS2);
+        }
+        if (wide(hudRadarCS2) != 0)
+        {
+            // type: v0 HierCsPool
+            as<HierCsPool>(hudRadarCS2)->drawMe = 0;
+        }
+    radarCleared:
+        {
+            const uint32_t v0Value3 = call.reg(a0) + sym::hudWeaponCS.address;
+            hudWeaponCS2 = element<&GameData::hudWeaponCS>(v0Value3);
+            call.leave(v0, hudWeaponCS2);
+        }
+        if (wide(hudWeaponCS2) != 0)
+        {
+            // type: v0 HierCsPool
+            as<HierCsPool>(hudWeaponCS2)->drawMe = 0;
+        }
+    demo:
+        if (call.callGuest(8, kTimerGetFieldCount, kHaveFields))
+            return;
+    haveFields:
+        {
+            const uint64_t v0Value4 = call.reg64(v0) & 0x7full;
+            v0Value5 = static_cast<int64_t>(v0Value4) < 64;
+            const uint64_t savedRa = as<HudUpdateFrame>(call.sp())->savedRa;
+            call.leave(v0, v0Value5);
+            call.leave64(ra, savedRa);
+        }
+        if (wide(v0Value5) == 0)
+            goto epilogue;
         call.leave(a0, 0);
-        call.leave(a1, 0x140);
-        call.leave(a2, 0xf);
-        call.leave(a3, 0x4fab10u);
+        call.leave(a1, 0x1e);
+        if (call.callGuest(8, kFontSetSize, kDemoSized)) return;
+    demoSized:
+        call.leave(a0, 0);
+        call.leave(a1, 4);
+        if (call.callGuest(8, kFontSetSpacing, kDemoSpaced)) return;
+    demoSpaced:
+        call.leave(a0, 0);
+        call.leave(a1, 0x8c);
+        call.leave(a2, 0x64);
+        call.leave(a3, 2);
+        if (call.callGuest(8, kFontSetColor, kDemoColoured)) return;
+    demoColoured:
+        {
+            call.leave(a0, 0);
+            call.leave(a1, 0x140);
+            call.leave(a2, 0xf);
+            call.leave(a3, 0x4fab10u);
+        }
+        if (call.callGuest(8, kFontSpritePrintCenteredXY, kDemoPrinted)) return;
+    demoPrinted:
+        call.leave(a0, 0);
+        if (call.callGuest(8, kFontSetDefaultSize, kDemoDone)) return;
+    demoDone:
+        call.leave64(ra, as<HudUpdateFrame>(call.sp())->savedRa);
+        goto epilogue;
     }
-    if (call.callGuest(8, kFontSpritePrintCenteredXY, kDemoPrinted)) return;
-demoPrinted:
-    call.leave(a0, 0);
-    if (call.callGuest(8, kFontSetDefaultSize, kDemoDone)) return;
-demoDone:
-    call.leave64(ra, as<HudUpdateFrame>(call.sp())->savedRa);
-    goto epilogue;
 playing:
     call.move(a0, view);
     if (call.callGuest(8, kViewIsRearViewSmall, kSmallRearKnown)) return;
@@ -13578,7 +13558,6 @@ blipDepth:
     if (bozo::fcond(ctx))
     {
         as<Hud>(call.reg(s1))->carBlipShown = 0;
-        goto blipClip;
     }
 blipClip:
     f[1] = as<HudBuildRadarStuffFrame>(call.sp())->width;
@@ -13630,7 +13609,6 @@ blipOffscreenTest:
     if (call.reg64(v0) != 0)
     {
         as<Hud>(call.reg(s1))->carBlipShown = 0;
-        goto blipVisible;
     }
 blipVisible:
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Hud>(call.reg(s1))->carBlipShown)));
@@ -13900,37 +13878,39 @@ blinks:
         call.leave(s3, 0xd);
         call.leave(s4, 1);
     }
+    while (true)
+    {
 blink:
-    call.leave(v0, as<Hud>(call.reg(s0) - 0x7a0)->radarBlinks[5].startField);
-    if (call.reg64(v0) != call.reg64(s4))
-    {
-        call.leave(s2, call.reg(s2) + 8);
-        goto blinkCount;
-    }
-     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount)) return;
-afterTimerGetFieldCount:
-    // type: s2 RadarBlink 4
-    {
-        const uint32_t state2 = as<RadarBlink>(call.reg(s2))->state;
-        const uint32_t v0Value132 = call.reg(v0) - state2;
-        v0Value133 = static_cast<int64_t>(wide(v0Value132)) < 121;
-        call.leave(v0, v0Value133);
-        call.leave(v1, state2);
-    }
-    if (wide(v0Value133) == 0)
-    {
-        as<Hud>(call.reg(s0) - 0x7a0)->radarBlinks[5].startField = 0;
-        goto blinkNext;
-    }
-blinkNext:
-    call.leave(s2, call.reg(s2) + 8);
-blinkCount:
-    call.leave(s3, call.reg(s3) - 0x1);
-    call.leave(s0, call.reg(s0) + 8);
-    if (static_cast<int64_t>(call.reg64(s3)) >= 0)
-    {
+        call.leave(v0, as<Hud>(call.reg(s0) - 0x7a0)->radarBlinks[5].startField);
+        if (call.reg64(v0) != call.reg64(s4))
+        {
+            call.leave(s2, call.reg(s2) + 8);
+        }
+        else
+        {
+             if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount)) return;
+        afterTimerGetFieldCount:
+            // type: s2 RadarBlink 4
+            {
+                const uint32_t state2 = as<RadarBlink>(call.reg(s2))->state;
+                const uint32_t v0Value132 = call.reg(v0) - state2;
+                v0Value133 = static_cast<int64_t>(wide(v0Value132)) < 121;
+                call.leave(v0, v0Value133);
+                call.leave(v1, state2);
+            }
+            if (wide(v0Value133) == 0)
+            {
+                as<Hud>(call.reg(s0) - 0x7a0)->radarBlinks[5].startField = 0;
+            }
+        blinkNext:
+            call.leave(s2, call.reg(s2) + 8);
+        }
+    blinkCount:
+        call.leave(s3, call.reg(s3) - 0x1);
+        call.leave(s0, call.reg(s0) + 8);
+        if (static_cast<int64_t>(call.reg64(s3)) < 0)
+            break;
         if (call.checkpoint(32, kBlink)) return;
-        goto blink;
     }
     call.leave(v0, as<HudBuildRadarStuffFrame>(call.sp())->vehicleCount);
     call.leave(s3, 0);
@@ -13982,30 +13962,31 @@ bar:
     {
         const bool c = wide(v0Value135) != 0;
         call.leave(v0, 1);
-        if (c)
-            goto barColour;
+        if (!c)
+        {
+            call.leave(v0, as<Vehicle>(call.reg(s0))->vehicleKind);
+            {
+                const bool c = call.reg64(v0) != 0x200ull;
+                call.leave(a0, as<HudBuildRadarStuffFrame>(call.sp())->vehicleCount);
+                if (c)
+                    goto nextBar;
+            }
+            {
+                const uint32_t v0Value136 = call.reg(a1) + call.reg(s2);
+                // type: v0Value136 TheGame 0x1a8000
+                phase2 = fieldAt<&FinalBoss::phase>(v0Value136 + 0x3430);
+                call.leave(v0, v0Value136);
+                call.leave(v1, phase2);
+                call.leave(a1, 3);
+            }
+            if (wide(phase2) != 3ull)
+            {
+                call.leave(s3, call.reg(s3) + 1);
+                goto nextBarCount;
+            }
+            call.leave(v0, 1);
+        }
     }
-    call.leave(v0, as<Vehicle>(call.reg(s0))->vehicleKind);
-    {
-        const bool c = call.reg64(v0) != 0x200ull;
-        call.leave(a0, as<HudBuildRadarStuffFrame>(call.sp())->vehicleCount);
-        if (c)
-            goto nextBar;
-    }
-    {
-        const uint32_t v0Value136 = call.reg(a1) + call.reg(s2);
-        // type: v0Value136 TheGame 0x1a8000
-        phase2 = fieldAt<&FinalBoss::phase>(v0Value136 + 0x3430);
-        call.leave(v0, v0Value136);
-        call.leave(v1, phase2);
-        call.leave(a1, 3);
-    }
-    if (wide(phase2) != 3ull)
-    {
-        call.leave(s3, call.reg(s3) + 1);
-        goto nextBarCount;
-    }
-    call.leave(v0, 1);
 barColour:
     call.move(a0, s1);
     as<Hud>(call.reg(s1))->carBlipShown = call.reg(v0);
@@ -14127,7 +14108,6 @@ barDepth:
     if (bozo::fcond(ctx))
     {
         as<Hud>(call.reg(s1))->carBlipShown = 0;
-        goto barClip;
     }
 barClip:
     f[1] = as<HudBuildRadarStuffFrame>(call.sp())->width;

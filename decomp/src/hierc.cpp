@@ -2264,7 +2264,6 @@ setNext:
     if (call.reg64(a0) != 0)
     {
         call.write<uint32_t>(call.reg(next), call.reg(a0));
-        goto end;
     }
 end:
     return finish();

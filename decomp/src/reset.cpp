@@ -142,10 +142,10 @@ nextPlayer:
             // type: v0Value3 TheGame 0x1b0000
             vehicle = element<&TheGame::playerVehicles>(v0Value3 + 0x28b0);
             // type: vehicle Vehicle
-            const uint32_t a1Value = vehicle + 0xd0;
+            const uint32_t orientationRightAt = vehicle + offsetof(Vehicle, orientationRight);
             call.leave(v0, vehicle);
             call.leave(v1, v1Value);
-            call.leave(a1, a1Value);
+            call.leave(a1, orientationRightAt);
         }
         if (wide(vehicle) != 0)
         {
@@ -330,21 +330,22 @@ TMB_ROUTINE(0x15bf88, "readKey__5resetPc", calls, none)
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0xa);
-        if (c)
-            goto above2001;
+        if (!c)
+        {
+            {
+                const bool c = call.reg64(v1) == call.reg64(v0);
+                call.leave(v0, 0x7d0);
+                if (c)
+                    goto players;
+            }
+            if (call.reg64(v1) == call.reg64(v0))
+            {
+                call.leave(a0, call.reg(s1) + 8);
+                goto colors;
+            }
+             goto common;
+        }
     }
-    {
-        const bool c = call.reg64(v1) == call.reg64(v0);
-        call.leave(v0, 0x7d0);
-        if (c)
-            goto players;
-    }
-    if (call.reg64(v1) == call.reg64(v0))
-    {
-        call.leave(a0, call.reg(s1) + 8);
-        goto colors;
-    }
-     goto common;
 above2001:
     {
         const bool c = call.reg64(v1) == 0x7d3ull;
@@ -381,10 +382,10 @@ nextPlayer:
             // type: v0Value2 TheGame 0x1b0000
             vehicle = element<&TheGame::playerVehicles>(v0Value2 + 0x28b0);
             // type: vehicle Vehicle
-            const uint32_t a0Value = vehicle + 0xd0;
+            const uint32_t orientationRightAt = vehicle + offsetof(Vehicle, orientationRight);
             call.leave(v0, vehicle);
             call.leave(v1, v1Value);
-            call.leave(a0, a0Value);
+            call.leave(a0, orientationRightAt);
         }
         if (wide(vehicle) != 0)
         {
@@ -698,10 +699,10 @@ v10Player:
             // type: v0Value2 TheGame 0x1b0000
             vehicle = element<&TheGame::playerVehicles>(v0Value2 + 0x28b0);
             // type: vehicle Vehicle
-            const uint32_t a0Value2 = vehicle + 0xd0;
+            const uint32_t orientationRightAt = vehicle + offsetof(Vehicle, orientationRight);
             call.leave(v0, vehicle);
             call.leave(v1, v1Value);
-            call.leave(a0, a0Value2);
+            call.leave(a0, orientationRightAt);
         }
         if (wide(vehicle) != 0)
         {
@@ -853,10 +854,10 @@ v11Player:
             // type: v0Value6 TheGame 0x1b0000
             vehicle2 = element<&TheGame::playerVehicles>(v0Value6 + 0x28b0);
             // type: vehicle2 Vehicle
-            const uint32_t a0Value8 = vehicle2 + 0xd0;
+            const uint32_t orientationRightAt2 = vehicle2 + offsetof(Vehicle, orientationRight);
             call.leave(v0, vehicle2);
             call.leave(v1, v1Value2);
-            call.leave(a0, a0Value8);
+            call.leave(a0, orientationRightAt2);
         }
         if (wide(vehicle2) != 0)
         {
@@ -1020,10 +1021,10 @@ v12Player:
             // type: v0Value11 TheGame 0x1b0000
             vehicle3 = element<&TheGame::playerVehicles>(v0Value11 + 0x28b0);
             // type: vehicle3 Vehicle
-            const uint32_t a0Value11 = vehicle3 + 0xd0;
+            const uint32_t orientationRightAt3 = vehicle3 + offsetof(Vehicle, orientationRight);
             call.leave(v0, vehicle3);
             call.leave(v1, v1Value4);
-            call.leave(a0, a0Value11);
+            call.leave(a0, orientationRightAt3);
         }
         if (wide(vehicle3) != 0)
         {
@@ -1187,10 +1188,10 @@ v13Player:
             // type: v0Value16 TheGame 0x1b0000
             vehicle4 = element<&TheGame::playerVehicles>(v0Value16 + 0x28b0);
             // type: vehicle4 Vehicle
-            const uint32_t a0Value14 = vehicle4 + 0xd0;
+            const uint32_t orientationRightAt4 = vehicle4 + offsetof(Vehicle, orientationRight);
             call.leave(v0, vehicle4);
             call.leave(v1, v1Value6);
-            call.leave(a0, a0Value14);
+            call.leave(a0, orientationRightAt4);
         }
         if (wide(vehicle4) != 0)
         {
@@ -1355,10 +1356,10 @@ v14Player:
             // type: v0Value20 TheGame 0x1b0000
             vehicle5 = element<&TheGame::playerVehicles>(v0Value20 + 0x28b0);
             // type: vehicle5 Vehicle
-            const uint32_t a0Value17 = vehicle5 + 0xd0;
+            const uint32_t orientationRightAt5 = vehicle5 + offsetof(Vehicle, orientationRight);
             call.leave(v0, vehicle5);
             call.leave(v1, v1Value8);
-            call.leave(a0, a0Value17);
+            call.leave(a0, orientationRightAt5);
         }
         if (wide(vehicle5) != 0)
         {

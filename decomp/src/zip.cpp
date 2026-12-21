@@ -3856,7 +3856,6 @@ headerOk:
     {
         ctx->pc = 0x200af4;
         bozo_break(call.ram, call.ctx, call.rt, 0x7);
-        goto blocks;
     }
 blocks:
     call.leave(s2, call.sp() + offsetof(ZipInflateAllFrame, lastBlock));

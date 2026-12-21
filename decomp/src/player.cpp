@@ -950,23 +950,22 @@ usb58e:
     if (call.reg64(v0) != 0)
     {
         call.leave(v1, as<Vehicle>(vehicleSaved)->padDriveByte6);
-        goto steer3;
     }
-    call.leave(v0, as<Vehicle>(vehicleSaved)->padDriveByte6);
-    call.leave(v1, 0x7f);
-    if (0x7full == 0)
+    else
     {
-        ctx->pc = 0x156b54;
-        bozo_break(rdram, ctx, rt, 0x7);
-        goto steer2;
+        call.leave(v0, as<Vehicle>(vehicleSaved)->padDriveByte6);
+        call.leave(v1, 0x7f);
+        if (0x7full == 0)
+        {
+            ctx->pc = 0x156b54;
+            bozo_break(rdram, ctx, rt, 0x7);
+        }
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v0)));
+        bozo::div(ctx->hi1, ctx->lo1, call.reg(v0), call.reg(v1));
+        lo1 = ctx->lo1;
+        as<Vehicle>(vehicleSaved)->padDriveByte6 = static_cast<uint32_t>(lo1);
+        call.leave(v1, as<Vehicle>(vehicleSaved)->padDriveByte6);
     }
-steer2:
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v0)));
-    bozo::div(ctx->hi1, ctx->lo1, call.reg(v0), call.reg(v1));
-    lo1 = ctx->lo1;
-    as<Vehicle>(vehicleSaved)->padDriveByte6 = static_cast<uint32_t>(lo1);
-    call.leave(v1, as<Vehicle>(vehicleSaved)->padDriveByte6);
-steer3:
     call.leave(v0, 1);
     if (call.reg64(v1) == 1ull)
     {
@@ -998,23 +997,22 @@ usb58d:
     if (call.reg64(v0) != 0)
     {
         call.leave(v1, as<Vehicle>(vehicleSaved)->padDriveByte5);
-        goto steer8;
     }
-    call.leave(v0, as<Vehicle>(vehicleSaved)->padDriveByte5);
-    call.leave(v1, 0x7f);
-    if (0x7full == 0)
+    else
     {
-        ctx->pc = 0x156bb4;
-        bozo_break(rdram, ctx, rt, 0x7);
-        goto steer7;
+        call.leave(v0, as<Vehicle>(vehicleSaved)->padDriveByte5);
+        call.leave(v1, 0x7f);
+        if (0x7full == 0)
+        {
+            ctx->pc = 0x156bb4;
+            bozo_break(rdram, ctx, rt, 0x7);
+        }
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v0)));
+        bozo::div(ctx->hi1, ctx->lo1, call.reg(v0), call.reg(v1));
+        lo12 = ctx->lo1;
+        as<Vehicle>(vehicleSaved)->padDriveByte5 = static_cast<uint32_t>(lo12);
+        call.leave(v1, as<Vehicle>(vehicleSaved)->padDriveByte5);
     }
-steer7:
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v0)));
-    bozo::div(ctx->hi1, ctx->lo1, call.reg(v0), call.reg(v1));
-    lo12 = ctx->lo1;
-    as<Vehicle>(vehicleSaved)->padDriveByte5 = static_cast<uint32_t>(lo12);
-    call.leave(v1, as<Vehicle>(vehicleSaved)->padDriveByte5);
-steer8:
     call.leave(v0, 1);
     if (call.reg64(v1) == 1ull)
     {
@@ -1078,81 +1076,78 @@ steerScale:
     if (call.reg64(v0) != 0)
     {
         call.leave(a0, as<Vehicle>(vehicleSaved)->padDriveByte5);
-        goto steerScale3;
     }
-    reverseAnalogScale = as<Vehicle>(vehicleSaved)->reverseAnalogScale;
-    call.leave(a1, reverseAnalogScale);
-    call.leave(v0, 1);
-    if (wide(reverseAnalogScale) == 0)
-        goto steerScale2;
-    call.leave(a1, 0);
-    call.leave(a2, 0x7f);
-    if (call.callGuest(8, kInputScaleAnalogButton, kScaled58e)) return;
-scaled58e:
+    else
     {
-        const uint64_t v1Value6 = call.reg64(v0) & 0xffull;
-        v1Value7 = v1Value6 < 0x7full;
+        reverseAnalogScale = as<Vehicle>(vehicleSaved)->reverseAnalogScale;
+        call.leave(a1, reverseAnalogScale);
+        call.leave(v0, 1);
+        if (wide(reverseAnalogScale) != 0)
+        {
+            call.leave(a1, 0);
+            call.leave(a2, 0x7f);
+            if (call.callGuest(8, kInputScaleAnalogButton, kScaled58e)) return;
+        scaled58e:
+            {
+                const uint64_t v1Value6 = call.reg64(v0) & 0xffull;
+                v1Value7 = v1Value6 < 0x7full;
+                as<Vehicle>(vehicleSaved)->padDriveByte6 = call.reg(v0);
+                call.leave(v1, v1Value7);
+            }
+            if (wide(v1Value7) == 0)
+                goto steerScale6;
+            call.leave64(v0, call.reg64(v0) & 0xffull);
+            call.leave(v1, 0x7f);
+            call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v0)));
+            if (0x7full == 0)
+            {
+                ctx->pc = 0x156ca0;
+                bozo_break(rdram, ctx, rt, 0x7);
+            }
+            call.leave(a1, as<Vehicle>(vehicleSaved)->reverseAnalogScale);
+            bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1));
+            lo = ctx->lo;
+            call.leave64(v0, lo);
+            as<Vehicle>(vehicleSaved)->padDriveByte6 = static_cast<uint32_t>(lo);
+            goto steerScale7;
+        }
         as<Vehicle>(vehicleSaved)->padDriveByte6 = call.reg(v0);
-        call.leave(v1, v1Value7);
+        goto steerScale7;
     }
-    if (wide(v1Value7) == 0)
-        goto steerScale6;
-    call.leave64(v0, call.reg64(v0) & 0xffull);
-    call.leave(v1, 0x7f);
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v0)));
-    if (0x7full == 0)
-    {
-        ctx->pc = 0x156ca0;
-        bozo_break(rdram, ctx, rt, 0x7);
-        goto steerScale1;
-    }
-steerScale1:
-    call.leave(a1, as<Vehicle>(vehicleSaved)->reverseAnalogScale);
-    bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1));
-    lo = ctx->lo;
-    call.leave64(v0, lo);
-    as<Vehicle>(vehicleSaved)->padDriveByte6 = static_cast<uint32_t>(lo);
-    goto steerScale7;
-steerScale2:
-    as<Vehicle>(vehicleSaved)->padDriveByte6 = call.reg(v0);
-    goto steerScale7;
-steerScale3:
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 2);
     call.leave(a1, as<Vehicle>(vehicleSaved)->reverseAnalogScale);
     if (call.reg64(v0) != 0)
         goto steerScale7;
     call.leave(v0, 1);
-    if (call.reg64(a1) == 0)
-        goto steerScale5;
-    call.leave(a1, 0);
-    call.leave(a2, 0x7f);
-    if (call.callGuest(8, kInputScaleAnalogButton, kScaled58d)) return;
-scaled58d:
+    if (call.reg64(a1) != 0)
     {
-        const uint64_t v1Value8 = call.reg64(v0) & 0xffull;
-        v1Value9 = v1Value8 < 0x7full;
-        as<Vehicle>(vehicleSaved)->padDriveByte5 = call.reg(v0);
-        call.leave(v1, v1Value9);
+        call.leave(a1, 0);
+        call.leave(a2, 0x7f);
+        if (call.callGuest(8, kInputScaleAnalogButton, kScaled58d)) return;
+    scaled58d:
+        {
+            const uint64_t v1Value8 = call.reg64(v0) & 0xffull;
+            v1Value9 = v1Value8 < 0x7full;
+            as<Vehicle>(vehicleSaved)->padDriveByte5 = call.reg(v0);
+            call.leave(v1, v1Value9);
+        }
+        if (wide(v1Value9) == 0)
+            goto steerScale6;
+        call.leave64(v0, call.reg64(v0) & 0xffull);
+        call.leave(v1, 0x7f);
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v0)));
+        if (0x7full == 0)
+        {
+            ctx->pc = 0x156d00;
+            bozo_break(rdram, ctx, rt, 0x7);
+        }
+        call.leave(a1, as<Vehicle>(vehicleSaved)->reverseAnalogScale);
+        bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1));
+        lo2 = ctx->lo;
+        call.leave64(v0, lo2);
+        as<Vehicle>(vehicleSaved)->padDriveByte5 = static_cast<uint32_t>(lo2);
+        goto steerScale7;
     }
-    if (wide(v1Value9) == 0)
-        goto steerScale6;
-    call.leave64(v0, call.reg64(v0) & 0xffull);
-    call.leave(v1, 0x7f);
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v0)));
-    if (0x7full == 0)
-    {
-        ctx->pc = 0x156d00;
-        bozo_break(rdram, ctx, rt, 0x7);
-        goto steerScale4;
-    }
-steerScale4:
-    call.leave(a1, as<Vehicle>(vehicleSaved)->reverseAnalogScale);
-    bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1));
-    lo2 = ctx->lo;
-    call.leave64(v0, lo2);
-    as<Vehicle>(vehicleSaved)->padDriveByte5 = static_cast<uint32_t>(lo2);
-    goto steerScale7;
-steerScale5:
     as<Vehicle>(vehicleSaved)->padDriveByte5 = call.reg(v0);
     goto steerScale7;
 steerScale6:
@@ -1763,7 +1758,6 @@ checkRumble:
     if (call.reg64(v0) != 0)
     {
         as<Vehicle>(vehicleSaved)->rumbleTimer = 0;
-        goto rumble2;
     }
 rumble2:
     call.leave(v0, as<Vehicle>(vehicleSaved)->swapSteering);
@@ -2544,10 +2538,10 @@ read:
             combo2 = as<Vehicle>(self)->controller;
             // type: combo2 Combo
             xDoubleTapUsed = static_cast<uint64_t>(static_cast<int8_t>(as<Combo>(combo2)->xDoubleTapUsed));
-            const uint32_t t0Value2 = combo2 + 0x7df;
+            const uint32_t xDoubleTapAt = combo2 + offsetof(Combo, xDoubleTap);
             call.leave64(v0, xDoubleTapUsed);
             call.leave(a3, combo2);
-            call.leave(t0, t0Value2);
+            call.leave(t0, xDoubleTapAt);
         }
         if (xDoubleTapUsed != 0)
         {

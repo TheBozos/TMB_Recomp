@@ -348,16 +348,16 @@ TMB_ROUTINE(0x1f8698, "__12CTODLinkList", calls, v0)
             const uint32_t self = static_cast<uint32_t>(a0Value);
             const uint32_t s4Value = sym::todInfo;
             const uint32_t s3Value = drw_kTodNodes - 1;
-            const uint32_t s2Value = self + 0x1c;
-            const uint32_t s1Value = self + 0xc;
+            const uint32_t todInfoAt = self + offsetof(CTODLinkList, nodes[0].todInfo);
+            const uint32_t nodesAt = self + offsetof(CTODLinkList, nodes[0]);
             as<CTODLinkList>(self)->last = std::bit_cast<int32_t>(static_cast<uint32_t>(0xffffffffu));
             as<CTODLinkList>(self)->count = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
             as<CTODLinkList>(self)->first = std::bit_cast<int32_t>(static_cast<uint32_t>(0xffffffffu));
             call.leave(v0, 0x4d0000);
             call.leave(v1, 0xffffffffu);
             call.leave64(s0, a0Value);
-            call.leave(s1, s1Value);
-            call.leave(s2, s2Value);
+            call.leave(s1, nodesAt);
+            call.leave(s2, todInfoAt);
             call.leave(s3, s3Value);
             nodesLeft = call.reg(s3);
             call.leave(s4, s4Value);
@@ -2842,17 +2842,13 @@ afterTodSetSkyObjects3:
     if (bozo::fcond(ctx))
     {
         f[12] = f[24];
-        goto clampFade;
     }
-clampFade:
     f[20] = f[22];
     bozo::fcompare(ctx, bozo::ps2f::lt(f[23], f[20]));
     if (bozo::fcond(ctx))
     {
         f[20] = f[23];
-        goto fadeSkies;
     }
-fadeSkies:
     call.leave(s3, 0x70);
     call.leave(v0, 0x4d0000);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0x70u));

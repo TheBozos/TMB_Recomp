@@ -2048,101 +2048,102 @@ checkCode:
     call.leave(v1, secretCode2);
     call.leave64(v0, call.reg64(v0) | 0x808ull);
     as<Combo>(self)->combosActive = 0;
-    if (wide(secretCode2) == call.reg64(v0))
-        goto codeFound;
-    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(v1)));
+    if (wide(secretCode2) != call.reg64(v0))
     {
-        const bool c = call.reg64(v0) != 0;
-        call.leave(v0, 0x6030000);
-        if (c)
-            goto codesHigh;
-    }
-    {
-        v0Value26 = 0x50000ull | 0x505ull;
-    }
-    {
-        const bool c = call.reg64(v1) == v0Value26;
-        call.leave(v0, static_cast<int64_t>(v0Value26) < static_cast<int64_t>(call.reg64(v1)));
-        if (c)
-            goto codeFound;
-    }
-    {
-        const bool c = call.reg64(v0) != 0;
-        call.leave(v0, 0x50000);
-        if (c)
-            goto codesLow;
-    }
-    {
-        v0Value27 = 0x10000ull | 0x304ull;
-    }
-    {
-        const bool c = call.reg64(v1) == v0Value27;
-        call.leave(v0, 0x10000);
-        if (c)
-            goto codeFound;
-    }
-    call.leave64(v0, call.reg64(v0) | 0x707ull);
-    if (call.reg64(v1) == call.reg64(v0))
-    {
-        as<Combo>(self)->comboCode = call.reg(v1);
-        goto clearCode;
-    }
-     goto codeTime;
-codesLow:
-    call.leave64(v0, call.reg64(v0) | 0x707ull);
-    {
-        const bool c = call.reg64(v1) == call.reg64(v0);
-        call.leave(v0, 0x1020000);
-        if (c)
-            goto codeFound;
-    }
-    call.leave64(v0, call.reg64(v0) | 0x304ull);
-    if (call.reg64(v1) == call.reg64(v0))
-    {
-        as<Combo>(self)->comboCode = call.reg(v1);
-        goto clearCode;
-    }
-     goto codeTime;
-codesHigh:
-    call.leave64(v0, call.reg64(v0) | 0x701ull);
-    {
-        const bool c = call.reg64(v1) == call.reg64(v0);
         call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(v1)));
-        if (c)
-            goto codeFound;
-    }
-    {
-        const bool c = call.reg64(v0) != 0;
-        call.leave(v0, 0x6080000);
-        if (c)
-            goto codesTop;
-    }
-    {
-        v0Value28 = 0x4030000ull | 0x705ull;
-    }
-    {
-        const bool c = call.reg64(v1) == v0Value28;
-        call.leave(v0, 0x6030000);
-        if (c)
-            goto codeFound;
-    }
-    call.leave64(v0, call.reg64(v0) | 0x603ull);
-    if (call.reg64(v1) == call.reg64(v0))
-    {
-        as<Combo>(self)->comboCode = call.reg(v1);
-        goto clearCode;
-    }
-     goto codeTime;
-codesTop:
-    call.leave64(v0, call.reg64(v0) | 0x705ull);
-    {
-        const bool c = call.reg64(v1) == call.reg64(v0);
-        call.leave(v0, 0x7010000);
-        if (!c)
         {
-            call.leave64(v0, 0x7010000ull | 0x701ull);
-            if (call.reg64(v1) != call.reg64(v0))
-                goto codeTime;
+            const bool c = call.reg64(v0) != 0;
+            call.leave(v0, 0x6030000);
+            if (!c)
+            {
+                {
+                    v0Value26 = 0x50000ull | 0x505ull;
+                }
+                {
+                    const bool c = call.reg64(v1) == v0Value26;
+                    call.leave(v0, static_cast<int64_t>(v0Value26) < static_cast<int64_t>(call.reg64(v1)));
+                    if (c)
+                        goto codeFound;
+                }
+                {
+                    const bool c = call.reg64(v0) != 0;
+                    call.leave(v0, 0x50000);
+                    if (!c)
+                    {
+                        {
+                            v0Value27 = 0x10000ull | 0x304ull;
+                        }
+                        {
+                            const bool c = call.reg64(v1) == v0Value27;
+                            call.leave(v0, 0x10000);
+                            if (c)
+                                goto codeFound;
+                        }
+                        call.leave64(v0, call.reg64(v0) | 0x707ull);
+                        if (call.reg64(v1) == call.reg64(v0))
+                        {
+                            as<Combo>(self)->comboCode = call.reg(v1);
+                            goto clearCode;
+                        }
+                         goto codeTime;
+                    }
+                }
+                call.leave64(v0, call.reg64(v0) | 0x707ull);
+                {
+                    const bool c = call.reg64(v1) == call.reg64(v0);
+                    call.leave(v0, 0x1020000);
+                    if (c)
+                        goto codeFound;
+                }
+                call.leave64(v0, call.reg64(v0) | 0x304ull);
+                if (call.reg64(v1) == call.reg64(v0))
+                {
+                    as<Combo>(self)->comboCode = call.reg(v1);
+                    goto clearCode;
+                }
+                 goto codeTime;
+            }
+        }
+        call.leave64(v0, call.reg64(v0) | 0x701ull);
+        {
+            const bool c = call.reg64(v1) == call.reg64(v0);
+            call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(v1)));
+            if (c)
+                goto codeFound;
+        }
+        {
+            const bool c = call.reg64(v0) != 0;
+            call.leave(v0, 0x6080000);
+            if (!c)
+            {
+                {
+                    v0Value28 = 0x4030000ull | 0x705ull;
+                }
+                {
+                    const bool c = call.reg64(v1) == v0Value28;
+                    call.leave(v0, 0x6030000);
+                    if (c)
+                        goto codeFound;
+                }
+                call.leave64(v0, call.reg64(v0) | 0x603ull);
+                if (call.reg64(v1) == call.reg64(v0))
+                {
+                    as<Combo>(self)->comboCode = call.reg(v1);
+                    goto clearCode;
+                }
+                 goto codeTime;
+            }
+        }
+        call.leave64(v0, call.reg64(v0) | 0x705ull);
+        {
+            const bool c = call.reg64(v1) == call.reg64(v0);
+            call.leave(v0, 0x7010000);
+            if (!c)
+            {
+                call.leave64(v0, 0x7010000ull | 0x701ull);
+                if (call.reg64(v1) != call.reg64(v0))
+                    goto codeTime;
+            }
         }
     }
 codeFound:
@@ -2187,47 +2188,48 @@ waitRelease:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, sdata->L2Pressed);
-        if (c)
-            goto released;
+        if (!c)
+        {
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, sdata->R1Pressed);
+                if (c)
+                    goto released;
+            }
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, sdata->R2Pressed);
+                if (c)
+                    goto released;
+            }
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, sdata->xPressed);
+                if (c)
+                    goto released;
+            }
+            {
+                const bool c = call.reg64(v0) != 0;
+                call.leave(v0, sdata->squarePressed);
+                if (c)
+                    goto codeTime;
+            }
+            {
+                const bool c = call.reg64(v0) != 0;
+                call.leave(v0, sdata->circlePressed);
+                if (c)
+                    goto codeTime;
+            }
+            {
+                const bool c = call.reg64(v0) != 0;
+                call.leave(v0, sdata->trianglePressed);
+                if (c)
+                    goto codeTime;
+            }
+            if (call.reg64(v0) != 0)
+                goto codeTime;
+        }
     }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, sdata->R1Pressed);
-        if (c)
-            goto released;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, sdata->R2Pressed);
-        if (c)
-            goto released;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, sdata->xPressed);
-        if (c)
-            goto released;
-    }
-    {
-        const bool c = call.reg64(v0) != 0;
-        call.leave(v0, sdata->squarePressed);
-        if (c)
-            goto codeTime;
-    }
-    {
-        const bool c = call.reg64(v0) != 0;
-        call.leave(v0, sdata->circlePressed);
-        if (c)
-            goto codeTime;
-    }
-    {
-        const bool c = call.reg64(v0) != 0;
-        call.leave(v0, sdata->trianglePressed);
-        if (c)
-            goto codeTime;
-    }
-    if (call.reg64(v0) != 0)
-        goto codeTime;
 released:
     call.leave(v0, 1);
     as<Combo>(self)->secretCodeReleased = 1u;

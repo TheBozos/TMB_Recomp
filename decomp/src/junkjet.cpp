@@ -502,10 +502,10 @@ afterSmoothEasyIn1:
     {
         const uint32_t cs3 = fieldAt<&JunkJet::cs>(self + 0x70);
         as<HierCsPool>(cs3)->roll = f[0];
-        const uint32_t a1Value = cs3 + 0x60;
-        const uint32_t a0Value3 = cs3 + 0x20;
-        call.leave(a0, a0Value3);
-        call.leave(a1, a1Value);
+        const uint32_t rotationAt = cs3 + offsetof(HierCsPool, rotation);
+        const uint32_t matrixRow0At = cs3 + offsetof(HierCsPool, matrixRow0);
+        call.leave(a0, matrixRow0At);
+        call.leave(a1, rotationAt);
     }
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH1)) return;
 afterMathfRotMatrixRPH1:
@@ -1065,15 +1065,15 @@ afterSmoothEasyIn1:
     {
         const uint32_t cs2 = as<JunkJet>(junkJetSaved)->cs;
         as<JunkJet>(junkJetSaved)->rollSpeed = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-        const uint32_t a1Value2 = cs2 + 0x60;
-        const uint32_t a0Value3 = cs2 + 0x20;
+        const uint32_t rotationAt = cs2 + offsetof(HierCsPool, rotation);
+        const uint32_t matrixRow0At = cs2 + offsetof(HierCsPool, matrixRow0);
         // type: cs2 HierCsPool
         f[1] = as<HierCsPool>(cs2)->roll;
         f[1] = bozo::fadd(ctx, f[1], f[0]);
         as<HierCsPool>(cs2)->roll = f[1];
         call.leave(v0, cs2);
-        call.leave(a0, a0Value3);
-        call.leave(a1, a1Value2);
+        call.leave(a0, matrixRow0At);
+        call.leave(a1, rotationAt);
     }
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
 afterMathfRotMatrixRPH:
@@ -1614,9 +1614,7 @@ afterMathfSubVector1:
     if (bozo::fcond(ctx))
     {
         call.leave(s3, 1);
-        goto checkSecondPoint;
     }
-checkSecondPoint:
     call.move(a0, s1);
     call.move(a2, s2);
     call.leave(a1, call.sp() + offsetof(BlowCarsInJetCrashFrame, crashPoint1XY));
@@ -1634,9 +1632,7 @@ afterMathfSubVector2:
     if (bozo::fcond(ctx))
     {
         call.leave(s3, 1);
-        goto checkPlayerNear;
     }
-checkPlayerNear:
     call.leave(a0, sdata->game);
     if (call.reg64(s3) == 0)
         goto nextPlayer;
@@ -1795,9 +1791,7 @@ afterMathfSubVector3:
     if (bozo::fcond(ctx))
     {
         call.leave(s3, 1);
-        goto checkAiSecondPoint;
     }
-checkAiSecondPoint:
     call.move(a0, s1);
     call.move(a2, s2);
     call.leave(a1, call.sp() + offsetof(BlowCarsInJetCrashFrame, crashPoint1XY));
@@ -1815,9 +1809,7 @@ afterMathfSubVector4:
     if (bozo::fcond(ctx))
     {
         call.leave(s3, 1);
-        goto checkAiNear;
     }
-checkAiNear:
     call.leave(a0, sdata->game);
     if (call.reg64(s3) == 0)
         goto nextAiCar;

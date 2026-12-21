@@ -343,9 +343,7 @@ afterTransform:
     {
         ctx->pc = 0x1d9d6c;
         bozo_break(rdram, ctx, rt, 0x7);
-        goto wrapped;
     }
-wrapped:
     call.leave(s5, call.sp() + offsetof(SetColorFrame, texels));
     f[0] = f[2];
     f[21] = f[1];

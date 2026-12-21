@@ -297,9 +297,9 @@ TMB_ROUTINE(0x1291d8, "ElevatorTriggerHit__8ElevatorP9_tdResultP7Vehicle", calls
     const uint32_t self = elevator;
     {
         // type: self Elevator
-        const uint32_t v0Value2 = self + 0x1d0;
-        // type: v0Value2 Elevator 0x1d0
-        a1Value2 = v0Value2 + call.reg(s2);
+        const uint32_t statesAt = self + offsetof(Elevator, states[0]);
+        // type: statesAt Elevator 0x1d0
+        a1Value2 = statesAt + call.reg(s2);
         states = element<&Elevator::states>(a1Value2);
         call.leave(v0, 3);
         call.leave(v1, states);

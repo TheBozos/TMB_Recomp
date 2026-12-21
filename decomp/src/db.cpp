@@ -790,22 +790,22 @@ checkFlagged:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x30000);
-        if (c)
-            goto check0x1edd;
+        if (!c)
+        {
+            {
+                const uint64_t v0Value23 = call.reg64(v0) | 0xff80ull;
+                v0Value24 = call.reg64(a0) & v0Value23;
+            }
+            {
+                const bool c = v0Value24 == 0;
+                call.leave(v0, 0xffffffc0);
+                if (c)
+                    goto done;
+            }
+            call.leave64(v0, call.reg64(t1) & call.reg64(v0));
+            goto setOpcode9;
+        }
     }
-    {
-        const uint64_t v0Value23 = call.reg64(v0) | 0xff80ull;
-        v0Value24 = call.reg64(a0) & v0Value23;
-    }
-    {
-        const bool c = v0Value24 == 0;
-        call.leave(v0, 0xffffffc0);
-        if (c)
-            goto done;
-    }
-    call.leave64(v0, call.reg64(t1) & call.reg64(v0));
-    goto setOpcode9;
-check0x1edd:
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 8000);
     {
         const bool c = call.reg64(v0) == 0;

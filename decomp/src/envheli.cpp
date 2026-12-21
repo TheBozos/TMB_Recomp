@@ -211,7 +211,7 @@ TMB_ROUTINE(0x129568, "InitBefore__7EnvHeli", calls, none)
                 const uint64_t envHeli = call.reg64(a0);
                 const uint32_t self = static_cast<uint32_t>(envHeli);
                 as<EnvHeli>(self)->hier = 0;
-                const uint32_t a0Value2 = self + 0x30;
+                const uint32_t velocityXAt = self + offsetof(EnvHeli, velocityX);
                 as<EnvHeli>(self)->dying = 0;
                 f[13] = f[12];
                 as<EnvHeli>(self)->deathFrame = 0;
@@ -222,7 +222,7 @@ TMB_ROUTINE(0x129568, "InitBefore__7EnvHeli", calls, none)
                 const uint64_t s0Value = envHeli;
                 envHeliSaved = static_cast<uint32_t>(s0Value);
                 call.leave(v0, 3);
-                call.leave(a0, a0Value2);
+                call.leave(a0, velocityXAt);
                 call.leave64(s0, s0Value);
             }
         }
@@ -977,9 +977,7 @@ afterMathfRotationFromPointToPoint:
     if (bozo::fcond(ctx))
     {
         as<EnvHeliUpdateEnvHeliFrame>(call.sp())->chasePitch = f[1];
-        goto pitchBounded;
     }
-pitchBounded:
     {
         const uint32_t hierCsPool3 = as<EnvHeli>(envHeliSaved)->cs;
         // type: hierCsPool3 HierCsPool
@@ -1106,73 +1104,72 @@ afterSmoothEasyInTC8:
     f[0] = call.read<uint32_t>(0x4f7d90); // 0.785398f
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     call.leave(v0, 0x1e);
-    if (!bozo::fcond(ctx))
-        goto afterCreateStaticWeapon;
-    call.leave(a0, as<EnvHeli>(envHeliSaved)->attackFrames);
-    if (call.reg64(v0) == 0)
+    if (bozo::fcond(ctx))
     {
-        ctx->pc = 0x129c08;
-        bozo_break(rdram, ctx, rt, 0x7);
-        goto checkFire;
-    }
-checkFire:
-    bozo::div(ctx->hi, ctx->lo, call.reg(a0), call.reg(v0));
-    hi = ctx->hi;
-    call.leave64(v1, hi);
-    call.leave(v0, 0x4e0000);
-    if (hi == 0)
-    {
+        call.leave(a0, as<EnvHeli>(envHeliSaved)->attackFrames);
+        if (call.reg64(v0) == 0)
         {
-            const uint32_t cs3 = as<EnvHeli>(envHeliSaved)->cs;
-            const uint64_t envHeliGunOffset = element<&GameConst::envHeliGunOffset>(0x4e0000u + 0x50d0);
-            const uint64_t envHeliGunOffset2 = element<&GameConst::envHeliGunOffset>(0x4e50d0u + 0x8);
-            const uint32_t s0Value7 = call.sp() + offsetof(EnvHeliUpdateEnvHeliFrame, muzzleXY);
-            as<EnvHeliUpdateEnvHeliFrame>(call.sp())->muzzleXY = envHeliGunOffset;
-            const uint32_t a0Value7 = cs3 + 0x20;
-            as<EnvHeliUpdateEnvHeliFrame>(call.sp())->muzzleZW = envHeliGunOffset2;
-            call.leave(v1, 0x4e50d0u);
-            call.leave(a0, a0Value7);
-            call.leave(a1, s0Value7);
-            call.leave(a2, s0Value7);
-            call.leave(s0, s0Value7);
+            ctx->pc = 0x129c08;
+            bozo_break(rdram, ctx, rt, 0x7);
         }
-        if (call.callGuest(8, kMulTransVec, kAfterMulTransVec)) return;
-    afterMulTransVec:
+        bozo::div(ctx->hi, ctx->lo, call.reg(a0), call.reg(v0));
+        hi = ctx->hi;
+        call.leave64(v1, hi);
+        call.leave(v0, 0x4e0000);
+        if (hi == 0)
         {
-            const uint32_t cs4 = as<EnvHeli>(envHeliSaved)->cs;
-            const uint64_t s0Value8 = call.reg64(s0);
-            const uint64_t s0Value9 = call.reg64(s0);
-            const uint32_t a1Value7 = cs4 + 0x10;
-            call.leave64(a0, s0Value8);
-            call.leave(a1, a1Value7);
-            call.leave64(a2, s0Value9);
+            {
+                const uint32_t cs3 = as<EnvHeli>(envHeliSaved)->cs;
+                const uint64_t envHeliGunOffset = element<&GameConst::envHeliGunOffset>(0x4e0000u + 0x50d0);
+                const uint64_t envHeliGunOffset2 = element<&GameConst::envHeliGunOffset>(0x4e50d0u + 0x8);
+                const uint32_t s0Value7 = call.sp() + offsetof(EnvHeliUpdateEnvHeliFrame, muzzleXY);
+                as<EnvHeliUpdateEnvHeliFrame>(call.sp())->muzzleXY = envHeliGunOffset;
+                const uint32_t a0Value7 = cs3 + 0x20;
+                as<EnvHeliUpdateEnvHeliFrame>(call.sp())->muzzleZW = envHeliGunOffset2;
+                call.leave(v1, 0x4e50d0u);
+                call.leave(a0, a0Value7);
+                call.leave(a1, s0Value7);
+                call.leave(a2, s0Value7);
+                call.leave(s0, s0Value7);
+            }
+            if (call.callGuest(8, kMulTransVec, kAfterMulTransVec)) return;
+        afterMulTransVec:
+            {
+                const uint32_t cs4 = as<EnvHeli>(envHeliSaved)->cs;
+                const uint64_t s0Value8 = call.reg64(s0);
+                const uint64_t s0Value9 = call.reg64(s0);
+                const uint32_t a1Value7 = cs4 + 0x10;
+                call.leave64(a0, s0Value8);
+                call.leave(a1, a1Value7);
+                call.leave64(a2, s0Value9);
+            }
+            if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector)) return;
+        afterMathfAddVector:
+            {
+                const uint32_t hierCsPool5 = as<EnvHeli>(envHeliSaved)->cs;
+                // type: hierCsPool5 HierCsPool
+                const uint32_t game = sdata->game;
+                const uint32_t hierhead2 = as<HierCsPool>(hierCsPool5)->epNode;
+                // type: hierhead2 hierhead
+                const uint64_t s0Value10 = call.reg64(s0);
+                const uint32_t a0Value9 = game + 0x190c20u;
+                const uint32_t targetCar3 = as<EnvHeli>(envHeliSaved)->targetCar;
+                const uint32_t word = as<hierhead>(hierhead2)->word;
+                const uint64_t t1Value = call.reg64(sp);
+                const uint32_t t2Value = word >> 7;
+                const uint64_t t2Value2 = wide(t2Value) & 0x7ffull;
+                call.leave(v0, hierCsPool5);
+                call.leave(v1, hierhead2);
+                call.leave(a0, a0Value9);
+                call.leave(a1, 2);
+                call.leave(a2, 0);
+                call.leave(a3, targetCar3);
+                call.leave64(t0, s0Value10);
+                call.leave64(t1, t1Value);
+                call.leave64(t2, t2Value2);
+            }
+            if (call.callGuest(8, kCreateStaticWeapon, kAfterCreateStaticWeapon)) return;
         }
-        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector)) return;
-    afterMathfAddVector:
-        {
-            const uint32_t hierCsPool5 = as<EnvHeli>(envHeliSaved)->cs;
-            // type: hierCsPool5 HierCsPool
-            const uint32_t game = sdata->game;
-            const uint32_t hierhead2 = as<HierCsPool>(hierCsPool5)->epNode;
-            // type: hierhead2 hierhead
-            const uint64_t s0Value10 = call.reg64(s0);
-            const uint32_t a0Value9 = game + 0x190c20u;
-            const uint32_t targetCar3 = as<EnvHeli>(envHeliSaved)->targetCar;
-            const uint32_t word = as<hierhead>(hierhead2)->word;
-            const uint64_t t1Value = call.reg64(sp);
-            const uint32_t t2Value = word >> 7;
-            const uint64_t t2Value2 = wide(t2Value) & 0x7ffull;
-            call.leave(v0, hierCsPool5);
-            call.leave(v1, hierhead2);
-            call.leave(a0, a0Value9);
-            call.leave(a1, 2);
-            call.leave(a2, 0);
-            call.leave(a3, targetCar3);
-            call.leave64(t0, s0Value10);
-            call.leave64(t1, t1Value);
-            call.leave64(t2, t2Value2);
-        }
-        if (call.callGuest(8, kCreateStaticWeapon, kAfterCreateStaticWeapon)) return;
     }
 afterCreateStaticWeapon:
     call.move(a0, s1);
@@ -1332,10 +1329,10 @@ afterSmoothEasyInTC:
         const uint32_t hierCsPool3 = as<EnvHeli>(envHeliSaved)->cs;
         // type: hierCsPool3 HierCsPool
         as<HierCsPool>(hierCsPool3)->roll = f[0];
-        const uint32_t a1Value = hierCsPool3 + 0x60;
-        const uint32_t a0Value4 = hierCsPool3 + 0x20;
-        call.leave(a0, a0Value4);
-        call.leave(a1, a1Value);
+        const uint32_t rotationAt = hierCsPool3 + offsetof(HierCsPool, rotation);
+        const uint32_t matrixRow0At = hierCsPool3 + offsetof(HierCsPool, matrixRow0);
+        call.leave(a0, matrixRow0At);
+        call.leave(a1, rotationAt);
     }
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
 afterMathfRotMatrixRPH:
@@ -1679,9 +1676,9 @@ TMB_ROUTINE(0x12a0f0, "UpdateDeath__7EnvHeli", calls, none)
             // type: hierCsPool HierCsPool
             f[3] = 0x3e800000u;
             f[1] = as<HierCsPool>(hierCsPool)->positionZ;
-            const uint32_t a1Value = hierCsPool + 0x60;
+            const uint32_t rotationAt = hierCsPool + offsetof(HierCsPool, rotation);
             f[0] = as<HierCsPool>(hierCsPool)->yaw;
-            const uint32_t a0Value2 = hierCsPool + 0x20;
+            const uint32_t matrixRow0At = hierCsPool + offsetof(HierCsPool, matrixRow0);
             f[2] = call.read<uint32_t>(0x4f7ddc); // 0.0523599f
             f[1] = bozo::fsub(ctx, f[1], f[3]);
             f[0] = bozo::fadd(ctx, f[0], f[2]);
@@ -1689,8 +1686,8 @@ TMB_ROUTINE(0x12a0f0, "UpdateDeath__7EnvHeli", calls, none)
             as<HierCsPool>(hierCsPool)->yaw = f[0];
             call.leave(at, 0x3e800000);
             call.leave(v0, hierCsPool);
-            call.leave(a0, a0Value2);
-            call.leave(a1, a1Value);
+            call.leave(a0, matrixRow0At);
+            call.leave(a1, rotationAt);
         }
         if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
     afterMathfRotMatrixRPH:

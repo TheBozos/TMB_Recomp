@@ -3233,7 +3233,6 @@ pitchClamp:
     if (bozo::fcond(ctx))
     {
         f[13] = f[23];
-        goto pitchEase;
     }
 pitchEase:
     call.leave(s0, call.reg(self) + 0x4330);
@@ -3643,59 +3642,62 @@ afterMathfCopyVector9:
     if (call.callGuest(8, kHdLosTest, kAfterHdLosTest2)) return;
 afterHdLosTest2:
     call.leave(a0, call.reg(self) + 0x42f0);
-    if (call.reg64(v0) != 0)
-        goto centreHit;
-    call.leave(a1, as<CameraUpdateFrame>(call.sp())->viewIndex);
-    call.move(a0, self);
-    call.move(a2, s0);
-    if (call.callGuest(8, kCameraIsValidLOSResult, kAfterCameraIsValidLOSResult2)) return;
-afterCameraIsValidLOSResult2:
-    call.leave(s3, call.reg(self) + 0x4444);
     if (call.reg64(v0) == 0)
-        goto centreBlocked;
     {
-        const uint32_t v0Value20 = call.reg(s3) + call.reg(s5);
-        const uint64_t s0Value9 = call.reg64(s0);
-        element<&Camera::losClear>(v0Value20) = 1u;
-        const uint64_t s2Value7 = call.reg64(s2);
-        call.leave(v0, v0Value20);
-        call.leave(v1, 1);
-        call.leave64(a0, s0Value9);
-        call.leave64(a1, s2Value7);
-    }
-    if (call.callGuest(8, kMathfDist3, kAfterMathfDist31)) return;
-afterMathfDist31:
-    call.leave(v0, call.reg(self) + 0x42f0);
-    f[13] = f[0];
-    as<CameraUpdateFrame>(call.sp())->clippedChaseRangeArray = call.reg(v0);
-    call.leave(v1, call.reg(v0) + call.reg(s5));
-    f[0] = element<&Camera::clippedChaseRange>(call.reg(v1));
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[13], f[0]));
-    call.leave(v0, call.reg(self) + call.reg(s5));
-    if (bozo::fcond(ctx))
-    {
-        f[1] = 0;
-        f[0] = element<&Camera::collisionX>(call.reg(v0) + 0x4380);
-        bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[1]));
-        if (!bozo::fcond(ctx))
+        call.leave(a1, as<CameraUpdateFrame>(call.sp())->viewIndex);
+        call.move(a0, self);
+        call.move(a2, s0);
+        if (call.callGuest(8, kCameraIsValidLOSResult, kAfterCameraIsValidLOSResult2)) return;
+    afterCameraIsValidLOSResult2:
+        call.leave(s3, call.reg(self) + 0x4444);
+        if (call.reg64(v0) != 0)
         {
-            element<&Camera::clippedChaseRange>(call.reg(v1)) = f[13];
-            goto centreProbeDone;
+            {
+                const uint32_t v0Value20 = call.reg(s3) + call.reg(s5);
+                const uint64_t s0Value9 = call.reg64(s0);
+                element<&Camera::losClear>(v0Value20) = 1u;
+                const uint64_t s2Value7 = call.reg64(s2);
+                call.leave(v0, v0Value20);
+                call.leave(v1, 1);
+                call.leave64(a0, s0Value9);
+                call.leave64(a1, s2Value7);
+            }
+            if (call.callGuest(8, kMathfDist3, kAfterMathfDist31)) return;
+        afterMathfDist31:
+            call.leave(v0, call.reg(self) + 0x42f0);
+            f[13] = f[0];
+            as<CameraUpdateFrame>(call.sp())->clippedChaseRangeArray = call.reg(v0);
+            call.leave(v1, call.reg(v0) + call.reg(s5));
+            f[0] = element<&Camera::clippedChaseRange>(call.reg(v1));
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[13], f[0]));
+            call.leave(v0, call.reg(self) + call.reg(s5));
+            if (bozo::fcond(ctx))
+            {
+                f[1] = 0;
+                f[0] = element<&Camera::collisionX>(call.reg(v0) + 0x4380);
+                bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[1]));
+                if (!bozo::fcond(ctx))
+                {
+                    element<&Camera::clippedChaseRange>(call.reg(v1)) = f[13];
+                }
+            }
+        centreProbeDone:
+            f[21] = f[13];
+            goto sideProbes;
         }
+    centreBlocked:
+        call.leave(v1, call.reg(self) + 0x42f0);
+        as<CameraUpdateFrame>(call.sp())->clippedChaseRangeArray = call.reg(v1);
+        call.leave(v0, call.reg(s3) + call.reg(s5));
+        // type: v0 Camera 0x4444
+        element<&Camera::losClear>(call.reg(v0)) = 0;
     }
-centreProbeDone:
-    f[21] = f[13];
-    goto sideProbes;
-centreBlocked:
-    call.leave(v1, call.reg(self) + 0x42f0);
-    as<CameraUpdateFrame>(call.sp())->clippedChaseRangeArray = call.reg(v1);
-    call.leave(v0, call.reg(s3) + call.reg(s5));
-    // type: v0 Camera 0x4444
-    element<&Camera::losClear>(call.reg(v0)) = 0;
-    goto sideProbes;
-centreHit:
-    call.leave(s3, call.reg(self) + 0x4444);
-    as<CameraUpdateFrame>(call.sp())->clippedChaseRangeArray = call.reg(a0);
+    else
+    {
+    centreHit:
+        call.leave(s3, call.reg(self) + 0x4444);
+        as<CameraUpdateFrame>(call.sp())->clippedChaseRangeArray = call.reg(a0);
+    }
 sideProbes:
     {
         const uint32_t viewOffset163 = as<CameraUpdateFrame>(call.sp())->viewOffset16;
@@ -3746,14 +3748,14 @@ rightProbe:
             f[12] = f[12] ^ 0x80000000;
             const uint32_t workVector = as<CameraUpdateFrame>(call.sp())->workVector;
             f[13] = as<Vehicle>(vehicle12)->bodyRearY;
-            const uint32_t s4Value4 = vehicle12 + 0xd0;
+            const uint32_t orientationRightAt = vehicle12 + offsetof(Vehicle, orientationRight);
             f[14] = 0;
             f[12] = bozo::fmul(ctx, f[12], f[0]);
-            camera = s4Value4;
+            camera = orientationRightAt;
             call.leave(at, 0x3f000000);
             call.leave(a0, workVector);
             call.leave(a1, vehicle12);
-            call.leave(s4, s4Value4);
+            call.leave(s4, orientationRightAt);
         }
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector5)) return;
@@ -3784,40 +3786,40 @@ afterMathfAddVector8:
     if (call.callGuest(8, kHdLosTest, kAfterHdLosTest4)) return;
 afterHdLosTest4:
     call.leave(a0, as<CameraUpdateFrame>(call.sp())->vehicle);
-    if (call.reg64(v0) != 0)
-        goto thirdProbe;
-    call.leave(a1, as<CameraUpdateFrame>(call.sp())->viewIndex);
-    call.move(a0, self);
-    call.move(a2, s1);
-    if (call.callGuest(8, kCameraIsValidLOSResult, kAfterCameraIsValidLOSResult4)) return;
-afterCameraIsValidLOSResult4:
-    call.move(a0, s1);
-    if (call.reg64(v0) != 0)
+    if (call.reg64(v0) == 0)
     {
-        call.move(a1, s0);
-        if (call.callGuest(8, kMathfDist3, kAfterMathfDist33)) return;
-    afterMathfDist33:
+        call.leave(a1, as<CameraUpdateFrame>(call.sp())->viewIndex);
+        call.move(a0, self);
+        call.move(a2, s1);
+        if (call.callGuest(8, kCameraIsValidLOSResult, kAfterCameraIsValidLOSResult4)) return;
+    afterCameraIsValidLOSResult4:
+        call.move(a0, s1);
+        if (call.reg64(v0) != 0)
         {
-            f[20] = f[0];
-            as<CameraUpdateFrame>(call.sp())->losHit = 1u;
-            const uint64_t s0Value11 = call.reg64(s0);
-            const uint32_t a1Value4 = call.sp() + offsetof(CameraUpdateFrame, offsetXY);
-            call.leave(v1, 1);
-            call.leave64(a0, s0Value11);
-            call.leave(a1, a1Value4);
+            call.move(a1, s0);
+            if (call.callGuest(8, kMathfDist3, kAfterMathfDist33)) return;
+        afterMathfDist33:
+            {
+                f[20] = f[0];
+                as<CameraUpdateFrame>(call.sp())->losHit = 1u;
+                const uint64_t s0Value11 = call.reg64(s0);
+                const uint32_t a1Value4 = call.sp() + offsetof(CameraUpdateFrame, offsetXY);
+                call.leave(v1, 1);
+                call.leave64(a0, s0Value11);
+                call.leave(a1, a1Value4);
+            }
+            if (call.callGuest(8, kMathfDist3, kAfterMathfDist34)) return;
+        afterMathfDist34:
+            f[20] = bozo::fadd(ctx, f[20], f[0]);
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[21]));
+            if (bozo::fcond(ctx))
+            {
+                f[21] = f[20];
+            }
         }
-        if (call.callGuest(8, kMathfDist3, kAfterMathfDist34)) return;
-    afterMathfDist34:
-        f[20] = bozo::fadd(ctx, f[20], f[0]);
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[21]));
-        if (bozo::fcond(ctx))
-        {
-            f[21] = f[20];
-            goto rightProbeDone;
-        }
+    rightProbeDone:
+        call.leave(a0, as<CameraUpdateFrame>(call.sp())->vehicle);
     }
-rightProbeDone:
-    call.leave(a0, as<CameraUpdateFrame>(call.sp())->vehicle);
 thirdProbe:
     {
         f[0] = 0x3f000000u;
@@ -3891,7 +3893,6 @@ afterCameraIsValidLOSResult5:
         if (bozo::fcond(ctx))
         {
             f[21] = f[20];
-            goto thirdProbeDone;
         }
     }
 thirdProbeDone:

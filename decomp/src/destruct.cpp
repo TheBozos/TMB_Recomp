@@ -186,12 +186,12 @@ TMB_ROUTINE(0x1254e8, "init__9CarUnlockfffii", calls, none)
                 const uint64_t carUnlock = call.reg64(a0);
                 const uint32_t self = static_cast<uint32_t>(carUnlock);
                 as<CarUnlock>(self)->delay = static_cast<uint32_t>(delay);
-                const uint32_t a0Value2 = self + 0x10;
+                const uint32_t xAt = self + offsetof(CarUnlock, x);
                 as<CarUnlock>(self)->active = 0;
                 const uint64_t s0Value = carUnlock;
                 carUnlockSaved = static_cast<uint32_t>(s0Value);
                 const uint64_t s1Value = delay;
-                call.leave(a0, a0Value2);
+                call.leave(a0, xAt);
                 call.leave64(s0, s0Value);
                 call.leave64(s1, s1Value);
             }
@@ -924,9 +924,7 @@ findStage:
     {
         ctx->pc = 0x125258;
         bozo_break(rdram, ctx, rt, 0x7);
-        goto quotient;
     }
-quotient:
     call.leave64(v0, ctx->lo);
     call.move(a0, v0);
 compareStage:
@@ -1310,31 +1308,30 @@ lit:
             const uint32_t v0Value4 = delay2 + 0xa;
             call.leave(v0, v0Value4);
         }
-        goto setRange;
-    }
-    call.leave(v0, 0x28);
-    bozo::div(ctx->hi, ctx->lo, call.reg(v1), 0x28u);
-    if (0x28ull == 0)
-    {
-        ctx->pc = 0x125684;
-        bozo_break(rdram, ctx, rt, 0x7);
-        goto remainder;
-    }
-remainder:
-    hi = ctx->hi;
-    call.leave(v1, static_cast<int64_t>(hi) < 20);
-    // type: s0 CarUnlock
-    delay4 = as<CarUnlock>(self)->delay;
-    call.leave(v0, delay4);
-    if (call.reg64(v1) != 0)
-    {
-        call.leave(v0, delay4 - 0x5);
     }
     else
     {
-        call.leave(v0, call.reg(v0) + 5);
+        call.leave(v0, 0x28);
+        bozo::div(ctx->hi, ctx->lo, call.reg(v1), 0x28u);
+        if (0x28ull == 0)
+        {
+            ctx->pc = 0x125684;
+            bozo_break(rdram, ctx, rt, 0x7);
+        }
+        hi = ctx->hi;
+        call.leave(v1, static_cast<int64_t>(hi) < 20);
+        // type: s0 CarUnlock
+        delay4 = as<CarUnlock>(self)->delay;
+        call.leave(v0, delay4);
+        if (call.reg64(v1) != 0)
+        {
+            call.leave(v0, delay4 - 0x5);
+        }
+        else
+        {
+            call.leave(v0, call.reg(v0) + 5);
+        }
     }
-setRange:
     // type: s0 CarUnlock
     as<CarUnlock>(self)->delay = call.reg(v0);
     f[12] = as<CarUnlock>(self)->delay;
@@ -1449,9 +1446,7 @@ TMB_ROUTINE(0x1212d0, "AddDestruct__13DestructiblesiP9_hierheadP8_fvectorPA3_f",
     if (v0Value3 == 0x1full)
     {
         call.leave(s0, as<DestructNode>(call.reg(s4))->damagePerStage);
-        goto checkIgnored;
     }
-checkIgnored:
     {
         const bool c = call.reg64(s0) == 0x1a0aull;
         call.leave(v0, call.reg(a0) << 6);
@@ -1521,533 +1516,534 @@ afterMathfRPHFromMatrix:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6048);
-        if (c)
-            goto ids17ca;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x1787);
-        if (c)
-            goto health1;
-    }
-    {
-        const bool c = call.reg64(s0) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6024);
-        if (c)
-            goto health1;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x177a);
-        if (c)
-            goto ids1793;
-    }
-    {
-        const bool c = call.reg64(s0) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6011);
-        if (c)
-            goto health1;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x1774);
-        if (c)
-            goto below6018;
-    }
-    {
-        const bool c = call.reg64(s0) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6005);
-        if (c)
-            goto health5;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x1771);
-        if (c)
-            goto below6009;
-    }
-    {
-        const bool c = call.reg64(s0) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6002);
-        if (c)
-            goto health2;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x1770);
         if (!c)
         {
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, 0x1787);
+                if (c)
+                    goto health1;
+            }
+            {
+                const bool c = call.reg64(s0) == call.reg64(v0);
+                call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6024);
+                if (c)
+                    goto health1;
+            }
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, 0x177a);
+                if (!c)
+                {
+                    {
+                        const bool c = call.reg64(s0) == call.reg64(v0);
+                        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6011);
+                        if (c)
+                            goto health1;
+                    }
+                    {
+                        const bool c = call.reg64(v0) == 0;
+                        call.leave(v0, 0x1774);
+                        if (!c)
+                        {
+                            {
+                                const bool c = call.reg64(s0) == call.reg64(v0);
+                                call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6005);
+                                if (c)
+                                    goto health5;
+                            }
+                            {
+                                const bool c = call.reg64(v0) == 0;
+                                call.leave(v0, 0x1771);
+                                if (!c)
+                                {
+                                    {
+                                        const bool c = call.reg64(s0) == call.reg64(v0);
+                                        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6002);
+                                        if (c)
+                                            goto health2;
+                                    }
+                                    {
+                                        const bool c = call.reg64(v0) == 0;
+                                        call.leave(v0, 0x1770);
+                                        if (!c)
+                                        {
+                                            call.leave(s1, 0x1e);
+                                            if (call.reg64(s0) == 0x1770ull)
+                                                goto health1;
+                                            call.leave(v1, 0x10000);
+                                            goto storeHealth;
+                                        }
+                                    }
+                                    {
+                                        const bool c = call.reg64(s0) == 0x1772ull;
+                                        call.leave(v0, 0x1773);
+                                        if (c)
+                                            goto health3;
+                                    }
+                                    call.leave(s1, 0x1e);
+                                    if (call.reg64(s0) == call.reg64(v0))
+                                        goto health4;
+                                    call.leave(v1, 0x10000);
+                                    goto storeHealth;
+                                }
+                            }
+                            call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6009);
+                            {
+                                const bool c = call.reg64(v0) == 0;
+                                call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6007);
+                                if (c)
+                                    goto health1;
+                            }
+                            {
+                                const bool c = call.reg64(v0) == 0;
+                                call.leave(v0, 0x1775);
+                                if (c)
+                                    goto health1;
+                            }
+                            {
+                                const bool c = call.reg64(s0) == call.reg64(v0);
+                                call.leave(v0, 0x1776);
+                                if (c)
+                                    goto health1;
+                            }
+                            call.leave(s1, 0x1e);
+                            if (call.reg64(s0) == call.reg64(v0))
+                                goto health1;
+                            call.leave(v1, 0x10000);
+                            goto storeHealth;
+                        }
+                    }
+                    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6018);
+                    {
+                        const bool c = call.reg64(v0) == 0;
+                        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6016);
+                        if (!c)
+                        {
+                            {
+                                const bool c = call.reg64(v0) == 0;
+                                call.leave(v0, 0x177c);
+                                if (c)
+                                    goto health1;
+                            }
+                            {
+                                const bool c = call.reg64(s0) == call.reg64(v0);
+                                call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6012);
+                                if (c)
+                                    goto health1;
+                            }
+                            call.leave(s1, 1);
+                            if (call.reg64(v0) != 0)
+                                goto setHealth;
+                            {
+                                const bool c = call.reg64(s0) == 0x177dull;
+                                call.leave(v0, 0x177e);
+                                if (c)
+                                    goto setHealth;
+                            }
+                            call.leave(s1, 0x1e);
+                            if (call.reg64(s0) == call.reg64(v0))
+                                goto health1;
+                            call.leave(v1, 0x10000);
+                            goto storeHealth;
+                        }
+                    }
+                    {
+                        const bool c = call.reg64(s0) == 0x1784ull;
+                        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6021);
+                        if (c)
+                            goto health1;
+                    }
+                    {
+                        const bool c = call.reg64(v0) == 0;
+                        call.leave(v0, 0x1782);
+                        if (!c)
+                        {
+                            {
+                                const bool c = call.reg64(s0) == call.reg64(v0);
+                                call.leave(v0, 0x1783);
+                                if (c)
+                                    goto health5;
+                            }
+                            call.leave(s1, 0x1e);
+                            if (call.reg64(s0) == call.reg64(v0))
+                                goto health3;
+                            call.leave(v1, 0x10000);
+                            goto storeHealth;
+                        }
+                    }
+                    {
+                        const bool c = call.reg64(s0) == 0x1785ull;
+                        call.leave(v0, 0x1786);
+                        if (c)
+                            goto health5;
+                    }
+                    call.leave(s1, 0x1e);
+                    if (call.reg64(s0) == call.reg64(v0))
+                        goto health1;
+                    call.leave(v1, 0x10000);
+                    goto storeHealth;
+                }
+            }
+            {
+                const bool c = call.reg64(s0) == 0x1793ull;
+                call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6036);
+                if (c)
+                    goto slot2984;
+            }
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6031);
+                if (!c)
+                {
+                    {
+                        const bool c = call.reg64(v0) == 0;
+                        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6029);
+                        if (!c)
+                        {
+                            {
+                                const bool c = call.reg64(v0) == 0;
+                                call.leave(v0, 0x178a);
+                                if (c)
+                                    goto health10;
+                            }
+                            {
+                                const bool c = call.reg64(s0) == call.reg64(v0);
+                                call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6027);
+                                if (c)
+                                    goto health1;
+                            }
+                            {
+                                const bool c = call.reg64(v0) == 0;
+                                call.leave(v0, 0x1788);
+                                if (!c)
+                                {
+                                    {
+                                        const bool c = call.reg64(s0) == call.reg64(v0);
+                                        call.leave(v0, 0x1789);
+                                        if (c)
+                                            goto health1;
+                                    }
+                                    call.leave(s1, 0x1e);
+                                    if (call.reg64(s0) == call.reg64(v0))
+                                        goto health1;
+                                    call.leave(v1, 0x10000);
+                                    goto storeHealth;
+                                }
+                            }
+                            {
+                                const bool c = call.reg64(s0) == 0x178bull;
+                                call.leave(v0, 0x178c);
+                                if (c)
+                                    goto health1;
+                            }
+                            call.leave(s1, 0x1e);
+                            if (call.reg64(s0) == call.reg64(v0))
+                                goto health1;
+                            call.leave(v1, 0x10000);
+                            goto storeHealth;
+                        }
+                    }
+                    {
+                        const bool c = call.reg64(s0) == 0x1790ull;
+                        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6032);
+                        if (c)
+                            goto slot2978;
+                    }
+                    if (call.reg64(v0) != 0)
+                    {
+                        call.leave(v0, as<DestructNode>(call.reg(s4))->word);
+                        goto slot2974;
+                    }
+                    {
+                        const bool c = call.reg64(s0) == 0x1791ull;
+                        call.leave(v0, 0x1792);
+                        if (c)
+                            goto slot297c;
+                    }
+                    call.leave(s1, 0x1e);
+                    if (call.reg64(s0) == call.reg64(v0))
+                        goto slot2980;
+                    call.leave(v1, 0x10000);
+                    goto storeHealth;
+                }
+            }
+            {
+                const bool c = call.reg64(s0) == 0x179aull;
+                call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6043);
+                if (c)
+                    goto health40;
+            }
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6040);
+                if (!c)
+                {
+                    {
+                        const bool c = call.reg64(v0) == 0;
+                        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6038);
+                        if (!c)
+                        {
+                            {
+                                const bool c = call.reg64(v0) == 0;
+                                call.leave(v0, 0x1794);
+                                if (c)
+                                    goto health4;
+                            }
+                            {
+                                const bool c = call.reg64(s0) == call.reg64(v0);
+                                call.leave(v0, 0x1795);
+                                if (c)
+                                    goto health25;
+                            }
+                            call.leave(s1, 0x1e);
+                            if (call.reg64(s0) == call.reg64(v0))
+                                goto health2;
+                            call.leave(v1, 0x10000);
+                            goto storeHealth;
+                        }
+                    }
+                    call.leave(v0, 0x1799);
+                    call.leave(s1, 0x1e);
+                    if (call.reg64(s0) == 0x1799ull)
+                        goto health25;
+                    call.leave(v1, 0x10000);
+                    goto storeHealth;
+                }
+            }
+            {
+                const bool c = call.reg64(s0) == 0x179dull;
+                call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6046);
+                if (c)
+                    goto slot2acc;
+            }
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, 0x179b);
+                if (!c)
+                {
+                    {
+                        const bool c = call.reg64(s0) == call.reg64(v0);
+                        call.leave(v0, 0x179c);
+                        if (c)
+                            goto health60;
+                    }
+                    call.leave(s1, 0x1e);
+                    if (call.reg64(s0) == call.reg64(v0))
+                        goto slot2ac8;
+                    call.leave(v1, 0x10000);
+                    goto storeHealth;
+                }
+            }
+            {
+                const bool c = call.reg64(s0) == 0x179eull;
+                call.leave(v0, 0x179f);
+                if (c)
+                    goto slot2ad0;
+            }
             call.leave(s1, 0x1e);
-            if (call.reg64(s0) == 0x1770ull)
-                goto health1;
+            if (call.reg64(s0) == call.reg64(v0))
+                goto slot2ad4;
             call.leave(v1, 0x10000);
             goto storeHealth;
         }
     }
     {
-        const bool c = call.reg64(s0) == 0x1772ull;
-        call.leave(v0, 0x1773);
-        if (c)
-            goto health3;
-    }
-    call.leave(s1, 0x1e);
-    if (call.reg64(s0) == call.reg64(v0))
-        goto health4;
-    call.leave(v1, 0x10000);
-    goto storeHealth;
-below6009:
-    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6009);
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6007);
-        if (c)
-            goto health1;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x1775);
-        if (c)
-            goto health1;
-    }
-    {
-        const bool c = call.reg64(s0) == call.reg64(v0);
-        call.leave(v0, 0x1776);
-        if (c)
-            goto health1;
-    }
-    call.leave(s1, 0x1e);
-    if (call.reg64(s0) == call.reg64(v0))
-        goto health1;
-    call.leave(v1, 0x10000);
-    goto storeHealth;
-below6018:
-    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6018);
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6016);
-        if (c)
-            goto ids1784;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x177c);
-        if (c)
-            goto health1;
-    }
-    {
-        const bool c = call.reg64(s0) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6012);
-        if (c)
-            goto health1;
-    }
-    call.leave(s1, 1);
-    if (call.reg64(v0) != 0)
-        goto setHealth;
-    {
-        const bool c = call.reg64(s0) == 0x177dull;
-        call.leave(v0, 0x177e);
-        if (c)
-            goto setHealth;
-    }
-    call.leave(s1, 0x1e);
-    if (call.reg64(s0) == call.reg64(v0))
-        goto health1;
-    call.leave(v1, 0x10000);
-    goto storeHealth;
-ids1784:
-    {
-        const bool c = call.reg64(s0) == 0x1784ull;
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6021);
-        if (c)
-            goto health1;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x1782);
-        if (c)
-            goto ids1785;
-    }
-    {
-        const bool c = call.reg64(s0) == call.reg64(v0);
-        call.leave(v0, 0x1783);
-        if (c)
-            goto health5;
-    }
-    call.leave(s1, 0x1e);
-    if (call.reg64(s0) == call.reg64(v0))
-        goto health3;
-    call.leave(v1, 0x10000);
-    goto storeHealth;
-ids1785:
-    {
-        const bool c = call.reg64(s0) == 0x1785ull;
-        call.leave(v0, 0x1786);
-        if (c)
-            goto health5;
-    }
-    call.leave(s1, 0x1e);
-    if (call.reg64(s0) == call.reg64(v0))
-        goto health1;
-    call.leave(v1, 0x10000);
-    goto storeHealth;
-ids1793:
-    {
-        const bool c = call.reg64(s0) == 0x1793ull;
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6036);
-        if (c)
-            goto slot2984;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6031);
-        if (c)
-            goto ids179a;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6029);
-        if (c)
-            goto ids1790;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x178a);
-        if (c)
-            goto health10;
-    }
-    {
-        const bool c = call.reg64(s0) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6027);
-        if (c)
-            goto health1;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x1788);
-        if (c)
-            goto ids178b;
-    }
-    {
-        const bool c = call.reg64(s0) == call.reg64(v0);
-        call.leave(v0, 0x1789);
-        if (c)
-            goto health1;
-    }
-    call.leave(s1, 0x1e);
-    if (call.reg64(s0) == call.reg64(v0))
-        goto health1;
-    call.leave(v1, 0x10000);
-    goto storeHealth;
-ids178b:
-    {
-        const bool c = call.reg64(s0) == 0x178bull;
-        call.leave(v0, 0x178c);
-        if (c)
-            goto health1;
-    }
-    call.leave(s1, 0x1e);
-    if (call.reg64(s0) == call.reg64(v0))
-        goto health1;
-    call.leave(v1, 0x10000);
-    goto storeHealth;
-ids1790:
-    {
-        const bool c = call.reg64(s0) == 0x1790ull;
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6032);
-        if (c)
-            goto slot2978;
-    }
-    if (call.reg64(v0) != 0)
-    {
-        call.leave(v0, as<DestructNode>(call.reg(s4))->word);
-        goto slot2974;
-    }
-    {
-        const bool c = call.reg64(s0) == 0x1791ull;
-        call.leave(v0, 0x1792);
-        if (c)
-            goto slot297c;
-    }
-    call.leave(s1, 0x1e);
-    if (call.reg64(s0) == call.reg64(v0))
-        goto slot2980;
-    call.leave(v1, 0x10000);
-    goto storeHealth;
-ids179a:
-    {
-        const bool c = call.reg64(s0) == 0x179aull;
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6043);
-        if (c)
-            goto health40;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6040);
-        if (c)
-            goto ids179d;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6038);
-        if (c)
-            goto ids1799;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x1794);
-        if (c)
-            goto health4;
-    }
-    {
-        const bool c = call.reg64(s0) == call.reg64(v0);
-        call.leave(v0, 0x1795);
-        if (c)
-            goto health25;
-    }
-    call.leave(s1, 0x1e);
-    if (call.reg64(s0) == call.reg64(v0))
-        goto health2;
-    call.leave(v1, 0x10000);
-    goto storeHealth;
-ids1799:
-    call.leave(v0, 0x1799);
-    call.leave(s1, 0x1e);
-    if (call.reg64(s0) == 0x1799ull)
-        goto health25;
-    call.leave(v1, 0x10000);
-    goto storeHealth;
-ids179d:
-    {
-        const bool c = call.reg64(s0) == 0x179dull;
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6046);
-        if (c)
-            goto slot2acc;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x179b);
-        if (c)
-            goto ids179e;
-    }
-    {
-        const bool c = call.reg64(s0) == call.reg64(v0);
-        call.leave(v0, 0x179c);
-        if (c)
-            goto health60;
-    }
-    call.leave(s1, 0x1e);
-    if (call.reg64(s0) == call.reg64(v0))
-        goto slot2ac8;
-    call.leave(v1, 0x10000);
-    goto storeHealth;
-ids179e:
-    {
-        const bool c = call.reg64(s0) == 0x179eull;
-        call.leave(v0, 0x179f);
-        if (c)
-            goto slot2ad0;
-    }
-    call.leave(s1, 0x1e);
-    if (call.reg64(s0) == call.reg64(v0))
-        goto slot2ad4;
-    call.leave(v1, 0x10000);
-    goto storeHealth;
-ids17ca:
-    {
         const bool c = call.reg64(s0) == 0x17caull;
         call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6091);
-        if (c)
-            goto health5;
+        if (!c)
+        {
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, 0x17b7);
+                if (!c)
+                {
+                    {
+                        const bool c = call.reg64(s0) == call.reg64(v0);
+                        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6072);
+                        if (c)
+                            goto health150;
+                    }
+                    {
+                        const bool c = call.reg64(v0) == 0;
+                        call.leave(v0, 0x17b1);
+                        if (!c)
+                        {
+                            {
+                                const bool c = call.reg64(s0) == call.reg64(v0);
+                                call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6066);
+                                if (c)
+                                    goto anim2911;
+                            }
+                            {
+                                const bool c = call.reg64(v0) == 0;
+                                call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6064);
+                                if (!c)
+                                {
+                                    {
+                                        const bool c = call.reg64(v0) == 0;
+                                        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6061);
+                                        if (c)
+                                            goto anim2910;
+                                    }
+                                    {
+                                        const bool c = call.reg64(v0) == 0;
+                                        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6059);
+                                        if (c)
+                                            goto craneTop;
+                                    }
+                                    call.leave(s0, call.sp() + 0x40);
+                                    if (call.reg64(v0) == 0)
+                                        goto health30;
+                                    call.leave(a1, 0x28a5);
+                                    call.move(a0, s0);
+                                    call.leave(a2, 0);
+                                    call.leave(a3, 1);
+                                    call.leave(s1, 1);
+                                    goto animHandle;
+                                }
+                            }
+                            {
+                                const bool c = call.reg64(s0) == 0x17b4ull;
+                                call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6069);
+                                if (c)
+                                    goto anim290a;
+                            }
+                            {
+                                const bool c = call.reg64(v0) == 0;
+                                call.leave(v0, 0x17b2);
+                                if (!c)
+                                {
+                                    {
+                                        const bool c = call.reg64(s0) == call.reg64(v0);
+                                        call.leave(v0, 0x17b3);
+                                        if (c)
+                                            goto anim2912;
+                                    }
+                                    call.leave(s1, 0x1e);
+                                    if (call.reg64(s0) == call.reg64(v0))
+                                        goto anim2909;
+                                    call.leave(v1, 0x10000);
+                                    goto storeHealth;
+                                }
+                            }
+                            {
+                                const bool c = call.reg64(s0) == 0x17b5ull;
+                                call.leave(v0, 0x17b6);
+                                if (c)
+                                    goto health1800;
+                            }
+                            call.leave(s1, 0x1e);
+                            if (call.reg64(s0) == call.reg64(v0))
+                                goto health75;
+                            call.leave(v1, 0x10000);
+                            goto storeHealth;
+                        }
+                    }
+                    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6084);
+                    {
+                        const bool c = call.reg64(v0) == 0;
+                        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6076);
+                        if (!c)
+                        {
+                            {
+                                const bool c = call.reg64(v0) == 0;
+                                call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6075);
+                                if (c)
+                                    goto health1;
+                            }
+                            {
+                                const bool c = call.reg64(v0) == 0;
+                                call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6073);
+                                if (c)
+                                    goto health100;
+                            }
+                            call.leave(s1, 0x12c);
+                            if (call.reg64(v0) == 0)
+                                goto health10;
+                            call.leave(v1, 0x10000);
+                            goto storeHealth;
+                        }
+                    }
+                    {
+                        const bool c = call.reg64(s0) == 0x17c6ull;
+                        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6087);
+                        if (c)
+                            goto health1;
+                    }
+                    {
+                        const bool c = call.reg64(v0) == 0;
+                        call.leave(v0, 0x17c4);
+                        if (!c)
+                        {
+                            {
+                                const bool c = call.reg64(s0) == call.reg64(v0);
+                                call.leave(v0, 0x17c5);
+                                if (c)
+                                    goto health5;
+                            }
+                            call.leave(s1, 0x1e);
+                            if (call.reg64(s0) == call.reg64(v0))
+                                goto health1;
+                            call.leave(v1, 0x10000);
+                            goto storeHealth;
+                        }
+                    }
+                    {
+                        const bool c = call.reg64(s0) == 0x17c7ull;
+                        call.leave(v0, 0x17c8);
+                        if (c)
+                            goto health3;
+                    }
+                    call.leave(s1, 0x1e);
+                    if (call.reg64(s0) == call.reg64(v0))
+                        goto health1;
+                    call.leave(v1, 0x10000);
+                    goto storeHealth;
+                }
+            }
+            call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6121);
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6119);
+                if (c)
+                    goto below6163;
+            }
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, 0x17db);
+                if (c)
+                    goto health3;
+            }
+            {
+                const bool c = call.reg64(s0) == call.reg64(v0);
+                call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6108);
+                if (c)
+                    goto health3;
+            }
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, 0x17d9);
+                if (c)
+                    goto below6117;
+            }
+            {
+                const bool c = call.reg64(s0) == call.reg64(v0);
+                call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6106);
+                if (c)
+                    goto health5;
+            }
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6095);
+                if (c)
+                    goto health2;
+            }
+            call.leave(s1, 0x1e);
+            if (call.reg64(v0) != 0)
+                goto setHealth;
+        }
     }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x17b7);
-        if (c)
-            goto below6121;
-    }
-    {
-        const bool c = call.reg64(s0) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6072);
-        if (c)
-            goto health150;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x17b1);
-        if (c)
-            goto below6084;
-    }
-    {
-        const bool c = call.reg64(s0) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6066);
-        if (c)
-            goto anim2911;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6064);
-        if (c)
-            goto ids17b4;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6061);
-        if (c)
-            goto anim2910;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6059);
-        if (c)
-            goto craneTop;
-    }
-    call.leave(s0, call.sp() + 0x40);
-    if (call.reg64(v0) == 0)
-        goto health30;
-    call.leave(a1, 0x28a5);
-    call.move(a0, s0);
-    call.leave(a2, 0);
-    call.leave(a3, 1);
-    call.leave(s1, 1);
-    goto animHandle;
-ids17b4:
-    {
-        const bool c = call.reg64(s0) == 0x17b4ull;
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6069);
-        if (c)
-            goto anim290a;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x17b2);
-        if (c)
-            goto ids17b5;
-    }
-    {
-        const bool c = call.reg64(s0) == call.reg64(v0);
-        call.leave(v0, 0x17b3);
-        if (c)
-            goto anim2912;
-    }
-    call.leave(s1, 0x1e);
-    if (call.reg64(s0) == call.reg64(v0))
-        goto anim2909;
-    call.leave(v1, 0x10000);
-    goto storeHealth;
-ids17b5:
-    {
-        const bool c = call.reg64(s0) == 0x17b5ull;
-        call.leave(v0, 0x17b6);
-        if (c)
-            goto health1800;
-    }
-    call.leave(s1, 0x1e);
-    if (call.reg64(s0) == call.reg64(v0))
-        goto health75;
-    call.leave(v1, 0x10000);
-    goto storeHealth;
-below6084:
-    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6084);
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6076);
-        if (c)
-            goto ids17c6;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6075);
-        if (c)
-            goto health1;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6073);
-        if (c)
-            goto health100;
-    }
-    call.leave(s1, 0x12c);
-    if (call.reg64(v0) == 0)
-        goto health10;
-    call.leave(v1, 0x10000);
-    goto storeHealth;
-ids17c6:
-    {
-        const bool c = call.reg64(s0) == 0x17c6ull;
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6087);
-        if (c)
-            goto health1;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x17c4);
-        if (c)
-            goto ids17c7;
-    }
-    {
-        const bool c = call.reg64(s0) == call.reg64(v0);
-        call.leave(v0, 0x17c5);
-        if (c)
-            goto health5;
-    }
-    call.leave(s1, 0x1e);
-    if (call.reg64(s0) == call.reg64(v0))
-        goto health1;
-    call.leave(v1, 0x10000);
-    goto storeHealth;
-ids17c7:
-    {
-        const bool c = call.reg64(s0) == 0x17c7ull;
-        call.leave(v0, 0x17c8);
-        if (c)
-            goto health3;
-    }
-    call.leave(s1, 0x1e);
-    if (call.reg64(s0) == call.reg64(v0))
-        goto health1;
-    call.leave(v1, 0x10000);
-    goto storeHealth;
-below6121:
-    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6121);
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6119);
-        if (c)
-            goto below6163;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x17db);
-        if (c)
-            goto health3;
-    }
-    {
-        const bool c = call.reg64(s0) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6108);
-        if (c)
-            goto health3;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x17d9);
-        if (c)
-            goto below6117;
-    }
-    {
-        const bool c = call.reg64(s0) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6106);
-        if (c)
-            goto health5;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6095);
-        if (c)
-            goto health2;
-    }
-    call.leave(s1, 0x1e);
-    if (call.reg64(v0) != 0)
-        goto setHealth;
 health5:
     call.leave(s1, 5);
     goto setHealth;
@@ -2075,46 +2071,46 @@ below6163:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6159);
-        if (c)
-            goto below6800;
+        if (!c)
+        {
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6125);
+                if (c)
+                    goto health1;
+            }
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6123);
+                if (!c)
+                {
+                    {
+                        const bool c = call.reg64(v0) == 0;
+                        call.leave(v0, 0x17e9);
+                        if (c)
+                            goto health1;
+                    }
+                    {
+                        const bool c = call.reg64(s0) == call.reg64(v0);
+                        call.leave(v0, 0x17ea);
+                        if (c)
+                            goto health1;
+                    }
+                    call.leave(s1, 0x1e);
+                    if (call.reg64(s0) == call.reg64(v0))
+                        goto health1;
+                    call.leave(v1, 0x10000);
+                    goto storeHealth;
+                }
+            }
+            call.leave(v0, 0x17ed);
+            call.leave(s1, 0x1e);
+            if (call.reg64(s0) == 0x17edull)
+                goto health1;
+            call.leave(v1, 0x10000);
+            goto storeHealth;
+        }
     }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6125);
-        if (c)
-            goto health1;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6123);
-        if (c)
-            goto ids17ed;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x17e9);
-        if (c)
-            goto health1;
-    }
-    {
-        const bool c = call.reg64(s0) == call.reg64(v0);
-        call.leave(v0, 0x17ea);
-        if (c)
-            goto health1;
-    }
-    call.leave(s1, 0x1e);
-    if (call.reg64(s0) == call.reg64(v0))
-        goto health1;
-    call.leave(v1, 0x10000);
-    goto storeHealth;
-ids17ed:
-    call.leave(v0, 0x17ed);
-    call.leave(s1, 0x1e);
-    if (call.reg64(s0) == 0x17edull)
-        goto health1;
-    call.leave(v1, 0x10000);
-    goto storeHealth;
-below6800:
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6800);
     call.leave(s1, 0x1e);
     if (call.reg64(v0) != 0)
@@ -2439,9 +2435,7 @@ storeHealth:
     if (v0Value33 == 0x1full)
     {
         as<DestructNode>(call.reg(s4))->damagePerStage = call.reg(s1);
-        goto count;
     }
-count:
     {
         const uint32_t shellDestructibles7 = element<&GameData::shellDestructibles>(call.reg(a1) + 0x3d54);
         const uint32_t shellDestructibles9 = shellDestructibles7 + 1;
@@ -3294,146 +3288,146 @@ effectPart4:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x177a);
-        if (c)
-            goto effectPart10;
-    }
-    {
-        const bool c = call.reg64(s0) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6011);
-        if (c)
-            goto effectPart90;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x1774);
-        if (c)
-            goto effectPart8;
-    }
-    {
-        const bool c = call.reg64(s0) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6005);
-        if (c)
-            goto effectPart67;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x1771);
-        if (c)
-            goto effectPart7;
-    }
-    {
-        const bool c = call.reg64(s0) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6002);
-        if (c)
-            goto effectPart40;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x1770);
         if (!c)
         {
+            {
+                const bool c = call.reg64(s0) == call.reg64(v0);
+                call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6011);
+                if (c)
+                    goto effectPart90;
+            }
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, 0x1774);
+                if (!c)
+                {
+                    {
+                        const bool c = call.reg64(s0) == call.reg64(v0);
+                        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6005);
+                        if (c)
+                            goto effectPart67;
+                    }
+                    {
+                        const bool c = call.reg64(v0) == 0;
+                        call.leave(v0, 0x1771);
+                        if (!c)
+                        {
+                            {
+                                const bool c = call.reg64(s0) == call.reg64(v0);
+                                call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6002);
+                                if (c)
+                                    goto effectPart40;
+                            }
+                            {
+                                const bool c = call.reg64(v0) == 0;
+                                call.leave(v0, 0x1770);
+                                if (!c)
+                                {
+                                    call.leave64(ra, as<DestructibleDoEffectFrame>(call.sp())->savedRa);
+                                    if (call.reg64(s0) == 0x1770ull)
+                                        goto effectPart25;
+                                    call.leave64(fp, as<DestructibleDoEffectFrame>(call.sp())->savedFp);
+                                    goto effectPart196;
+                                }
+                            }
+                            {
+                                const bool c = call.reg64(s0) == 0x1772ull;
+                                call.leave(v0, 0x1773);
+                                if (c)
+                                    goto effectPart48;
+                            }
+                            call.leave64(ra, as<DestructibleDoEffectFrame>(call.sp())->savedRa);
+                            if (call.reg64(s0) == call.reg64(v0))
+                                goto effectPart61;
+                            call.leave64(fp, as<DestructibleDoEffectFrame>(call.sp())->savedFp);
+                            goto effectPart196;
+                        }
+                    }
+                    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6009);
+                    {
+                        const bool c = call.reg64(v0) == 0;
+                        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6007);
+                        if (c)
+                            goto effectPart89;
+                    }
+                    {
+                        const bool c = call.reg64(v0) == 0;
+                        call.leave(v0, 0x1775);
+                        if (c)
+                            goto effectPart79;
+                    }
+                    {
+                        const bool c = call.reg64(s0) == call.reg64(v0);
+                        call.leave(v0, 0x1776);
+                        if (c)
+                            goto effectPart72;
+                    }
+                    call.leave64(ra, as<DestructibleDoEffectFrame>(call.sp())->savedRa);
+                    if (call.reg64(s0) == call.reg64(v0))
+                        goto effectPart87;
+                    call.leave64(fp, as<DestructibleDoEffectFrame>(call.sp())->savedFp);
+                    goto effectPart196;
+                }
+            }
+            {
+                const bool c = call.reg64(s0) == 0x177full;
+                call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6016);
+                if (c)
+                    goto effectPart68;
+            }
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, 0x177c);
+                if (!c)
+                {
+                    {
+                        const bool c = call.reg64(s0) == call.reg64(v0);
+                        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6012);
+                        if (c)
+                            goto effectPart92;
+                    }
+                    if (call.reg64(v0) != 0)
+                    {
+                        call.leave(v0, as<Destructible>(self)->health);
+                        goto effectPart91;
+                    }
+                    {
+                        const bool c = call.reg64(s0) == 0x177dull;
+                        call.leave(v0, 0x177e);
+                        if (c)
+                            goto effectPart93;
+                    }
+                    call.leave64(ra, as<DestructibleDoEffectFrame>(call.sp())->savedRa);
+                    if (call.reg64(s0) == call.reg64(v0))
+                        goto effectPart97;
+                    call.leave64(fp, as<DestructibleDoEffectFrame>(call.sp())->savedFp);
+                    goto effectPart196;
+                }
+            }
+            {
+                const bool c = call.reg64(s0) == 0x1782ull;
+                call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6018);
+                if (c)
+                    goto effectPart101;
+            }
+            if (call.reg64(v0) != 0)
+            {
+                call.leave(v0, as<Destructible>(self)->health);
+                goto effectPart80;
+            }
+            {
+                const bool c = call.reg64(s0) == 0x1783ull;
+                call.leave(v0, 0x1784);
+                if (c)
+                    goto effectPart48;
+            }
             call.leave64(ra, as<DestructibleDoEffectFrame>(call.sp())->savedRa);
-            if (call.reg64(s0) == 0x1770ull)
-                goto effectPart25;
+            if (call.reg64(s0) == call.reg64(v0))
+                goto effectPart100;
             call.leave64(fp, as<DestructibleDoEffectFrame>(call.sp())->savedFp);
             goto effectPart196;
         }
     }
-    {
-        const bool c = call.reg64(s0) == 0x1772ull;
-        call.leave(v0, 0x1773);
-        if (c)
-            goto effectPart48;
-    }
-    call.leave64(ra, as<DestructibleDoEffectFrame>(call.sp())->savedRa);
-    if (call.reg64(s0) == call.reg64(v0))
-        goto effectPart61;
-    call.leave64(fp, as<DestructibleDoEffectFrame>(call.sp())->savedFp);
-    goto effectPart196;
-effectPart7:
-    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6009);
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6007);
-        if (c)
-            goto effectPart89;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x1775);
-        if (c)
-            goto effectPart79;
-    }
-    {
-        const bool c = call.reg64(s0) == call.reg64(v0);
-        call.leave(v0, 0x1776);
-        if (c)
-            goto effectPart72;
-    }
-    call.leave64(ra, as<DestructibleDoEffectFrame>(call.sp())->savedRa);
-    if (call.reg64(s0) == call.reg64(v0))
-        goto effectPart87;
-    call.leave64(fp, as<DestructibleDoEffectFrame>(call.sp())->savedFp);
-    goto effectPart196;
-effectPart8:
-    {
-        const bool c = call.reg64(s0) == 0x177full;
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6016);
-        if (c)
-            goto effectPart68;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x177c);
-        if (c)
-            goto effectPart9;
-    }
-    {
-        const bool c = call.reg64(s0) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6012);
-        if (c)
-            goto effectPart92;
-    }
-    if (call.reg64(v0) != 0)
-    {
-        call.leave(v0, as<Destructible>(self)->health);
-        goto effectPart91;
-    }
-    {
-        const bool c = call.reg64(s0) == 0x177dull;
-        call.leave(v0, 0x177e);
-        if (c)
-            goto effectPart93;
-    }
-    call.leave64(ra, as<DestructibleDoEffectFrame>(call.sp())->savedRa);
-    if (call.reg64(s0) == call.reg64(v0))
-        goto effectPart97;
-    call.leave64(fp, as<DestructibleDoEffectFrame>(call.sp())->savedFp);
-    goto effectPart196;
-effectPart9:
-    {
-        const bool c = call.reg64(s0) == 0x1782ull;
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6018);
-        if (c)
-            goto effectPart101;
-    }
-    if (call.reg64(v0) != 0)
-    {
-        call.leave(v0, as<Destructible>(self)->health);
-        goto effectPart80;
-    }
-    {
-        const bool c = call.reg64(s0) == 0x1783ull;
-        call.leave(v0, 0x1784);
-        if (c)
-            goto effectPart48;
-    }
-    call.leave64(ra, as<DestructibleDoEffectFrame>(call.sp())->savedRa);
-    if (call.reg64(s0) == call.reg64(v0))
-        goto effectPart100;
-    call.leave64(fp, as<DestructibleDoEffectFrame>(call.sp())->savedFp);
-    goto effectPart196;
-effectPart10:
     {
         const bool c = call.reg64(s0) == 0x1794ull;
         call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6037);
@@ -3443,85 +3437,85 @@ effectPart10:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x178c);
-        if (c)
-            goto effectPart12;
+        if (!c)
+        {
+            {
+                const bool c = call.reg64(s0) == call.reg64(v0);
+                call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6029);
+                if (c)
+                    goto effectPart122;
+            }
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, 0x1787);
+                if (!c)
+                {
+                    {
+                        const bool c = call.reg64(s0) == call.reg64(v0);
+                        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6024);
+                        if (c)
+                            goto effectPart120;
+                    }
+                    {
+                        const bool c = call.reg64(v0) == 0;
+                        call.leave(v0, as<Destructible>(self)->health);
+                        if (c)
+                            goto effectPart121;
+                    }
+                     goto effectPart113;
+                }
+            }
+            call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6035);
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6031);
+                if (c)
+                    goto effectPart135;
+            }
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, 0x178d);
+                if (c)
+                    goto effectPart126;
+            }
+            {
+                const bool c = call.reg64(s0) == call.reg64(v0);
+                call.leave(v0, 0x178e);
+                if (c)
+                    goto effectPart123;
+            }
+            call.leave64(ra, as<DestructibleDoEffectFrame>(call.sp())->savedRa);
+            if (call.reg64(s0) == call.reg64(v0))
+                goto effectPart124;
+            call.leave64(fp, as<DestructibleDoEffectFrame>(call.sp())->savedFp);
+            goto effectPart196;
+        }
     }
-    {
-        const bool c = call.reg64(s0) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6029);
-        if (c)
-            goto effectPart122;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x1787);
-        if (c)
-            goto effectPart11;
-    }
-    {
-        const bool c = call.reg64(s0) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6024);
-        if (c)
-            goto effectPart120;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, as<Destructible>(self)->health);
-        if (c)
-            goto effectPart121;
-    }
-     goto effectPart113;
-effectPart11:
-    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6035);
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6031);
-        if (c)
-            goto effectPart135;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x178d);
-        if (c)
-            goto effectPart126;
-    }
-    {
-        const bool c = call.reg64(s0) == call.reg64(v0);
-        call.leave(v0, 0x178e);
-        if (c)
-            goto effectPart123;
-    }
-    call.leave64(ra, as<DestructibleDoEffectFrame>(call.sp())->savedRa);
-    if (call.reg64(s0) == call.reg64(v0))
-        goto effectPart124;
-    call.leave64(fp, as<DestructibleDoEffectFrame>(call.sp())->savedFp);
-    goto effectPart196;
-effectPart12:
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6044);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6041);
-        if (c)
-            goto effectPart13;
+        if (!c)
+        {
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, 0x1795);
+                if (c)
+                    goto effectPart101;
+            }
+            {
+                const bool c = call.reg64(s0) == call.reg64(v0);
+                call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6040);
+                if (c)
+                    goto effectPart40;
+            }
+            call.leave64(ra, as<DestructibleDoEffectFrame>(call.sp())->savedRa);
+            if (call.reg64(v0) == 0)
+                goto effectPart195;
+            call.leave(v0, as<Destructible>(self)->health);
+            goto effectPart62;
+        }
     }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x1795);
-        if (c)
-            goto effectPart101;
-    }
-    {
-        const bool c = call.reg64(s0) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6040);
-        if (c)
-            goto effectPart40;
-    }
-    call.leave64(ra, as<DestructibleDoEffectFrame>(call.sp())->savedRa);
-    if (call.reg64(v0) == 0)
-        goto effectPart195;
-    call.leave(v0, as<Destructible>(self)->health);
-    goto effectPart62;
-effectPart13:
     {
         const bool c = call.reg64(s0) == 0x179full;
         call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6048);
@@ -3636,21 +3630,21 @@ effectPart15:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x17b1);
-        if (c)
-            goto effectPart16;
+        if (!c)
+        {
+            {
+                const bool c = call.reg64(s0) == call.reg64(v0);
+                call.leave(v0, 0x17b2);
+                if (c)
+                    goto effectPart149;
+            }
+            call.leave64(ra, as<DestructibleDoEffectFrame>(call.sp())->savedRa);
+            if (call.reg64(s0) == call.reg64(v0))
+                goto effectPart150;
+            call.leave64(fp, as<DestructibleDoEffectFrame>(call.sp())->savedFp);
+            goto effectPart196;
+        }
     }
-    {
-        const bool c = call.reg64(s0) == call.reg64(v0);
-        call.leave(v0, 0x17b2);
-        if (c)
-            goto effectPart149;
-    }
-    call.leave64(ra, as<DestructibleDoEffectFrame>(call.sp())->savedRa);
-    if (call.reg64(s0) == call.reg64(v0))
-        goto effectPart150;
-    call.leave64(fp, as<DestructibleDoEffectFrame>(call.sp())->savedFp);
-    goto effectPart196;
-effectPart16:
     {
         const bool c = call.reg64(s0) == 0x17b4ull;
         call.leave(v0, 0x17b5);
@@ -3667,51 +3661,51 @@ effectPart17:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6076);
-        if (c)
-            goto effectPart19;
+        if (!c)
+        {
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, 0x17b9);
+                if (c)
+                    goto effectPart25;
+            }
+            {
+                const bool c = call.reg64(s0) == call.reg64(v0);
+                call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6074);
+                if (c)
+                    goto effectPart171;
+            }
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, 0x17b7);
+                if (!c)
+                {
+                    {
+                        const bool c = call.reg64(s0) == call.reg64(v0);
+                        call.leave(v0, 0x17b8);
+                        if (c)
+                            goto effectPart168;
+                    }
+                    call.leave64(ra, as<DestructibleDoEffectFrame>(call.sp())->savedRa);
+                    if (call.reg64(s0) == call.reg64(v0))
+                        goto effectPart169;
+                    call.leave64(fp, as<DestructibleDoEffectFrame>(call.sp())->savedFp);
+                    goto effectPart196;
+                }
+            }
+            {
+                const bool c = call.reg64(s0) == 0x17baull;
+                call.leave(v0, 0x17bb);
+                if (c)
+                    goto effectPart175;
+            }
+            call.leave64(ra, as<DestructibleDoEffectFrame>(call.sp())->savedRa);
+            if (call.reg64(s0) == call.reg64(v0))
+                goto effectPart165;
+            call.leave64(fp, as<DestructibleDoEffectFrame>(call.sp())->savedFp);
+            goto effectPart196;
+        }
     }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x17b9);
-        if (c)
-            goto effectPart25;
-    }
-    {
-        const bool c = call.reg64(s0) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6074);
-        if (c)
-            goto effectPart171;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x17b7);
-        if (c)
-            goto effectPart18;
-    }
-    {
-        const bool c = call.reg64(s0) == call.reg64(v0);
-        call.leave(v0, 0x17b8);
-        if (c)
-            goto effectPart168;
-    }
-    call.leave64(ra, as<DestructibleDoEffectFrame>(call.sp())->savedRa);
-    if (call.reg64(s0) == call.reg64(v0))
-        goto effectPart169;
-    call.leave64(fp, as<DestructibleDoEffectFrame>(call.sp())->savedFp);
-    goto effectPart196;
-effectPart18:
-    {
-        const bool c = call.reg64(s0) == 0x17baull;
-        call.leave(v0, 0x17bb);
-        if (c)
-            goto effectPart175;
-    }
-    call.leave64(ra, as<DestructibleDoEffectFrame>(call.sp())->savedRa);
-    if (call.reg64(s0) == call.reg64(v0))
-        goto effectPart165;
-    call.leave64(fp, as<DestructibleDoEffectFrame>(call.sp())->savedFp);
-    goto effectPart196;
-effectPart19:
     {
         const bool c = call.reg64(s0) == 0x17c5ull;
         call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6085);
@@ -3739,109 +3733,109 @@ effectPart20:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6117);
-        if (c)
-            goto effectPart22;
+        if (!c)
+        {
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, 0x17da);
+                if (c)
+                    goto effectPart166;
+            }
+            {
+                const bool c = call.reg64(s0) == call.reg64(v0);
+                call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6107);
+                if (c)
+                    goto effectPart40;
+            }
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6105);
+                if (!c)
+                {
+                    {
+                        const bool c = call.reg64(v0) == 0;
+                        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6095);
+                        if (c)
+                            goto effectPart160;
+                    }
+                    {
+                        const bool c = call.reg64(v0) == 0;
+                        call.leave(v0, 0x17ca);
+                        if (c)
+                            goto effectPart162;
+                    }
+                    call.leave64(ra, as<DestructibleDoEffectFrame>(call.sp())->savedRa);
+                    if (call.reg64(s0) == call.reg64(v0))
+                        goto effectPart112;
+                    call.leave64(fp, as<DestructibleDoEffectFrame>(call.sp())->savedFp);
+                    goto effectPart196;
+                }
+            }
+            {
+                const bool c = call.reg64(s0) == 0x17dcull;
+                call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6108);
+                if (c)
+                    goto effectPart61;
+            }
+            if (call.reg64(v0) != 0)
+            {
+                call.leave(v0, as<Destructible>(self)->health);
+                goto effectPart49;
+            }
+            call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6112);
+            call.leave64(ra, as<DestructibleDoEffectFrame>(call.sp())->savedRa);
+            if (call.reg64(v0) != 0)
+                goto effectPart195;
+            call.leave(v0, as<Destructible>(self)->health);
+            goto effectPart113;
+        }
     }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x17da);
-        if (c)
-            goto effectPart166;
-    }
-    {
-        const bool c = call.reg64(s0) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6107);
-        if (c)
-            goto effectPart40;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6105);
-        if (c)
-            goto effectPart21;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6095);
-        if (c)
-            goto effectPart160;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x17ca);
-        if (c)
-            goto effectPart162;
-    }
-    call.leave64(ra, as<DestructibleDoEffectFrame>(call.sp())->savedRa);
-    if (call.reg64(s0) == call.reg64(v0))
-        goto effectPart112;
-    call.leave64(fp, as<DestructibleDoEffectFrame>(call.sp())->savedFp);
-    goto effectPart196;
-effectPart21:
-    {
-        const bool c = call.reg64(s0) == 0x17dcull;
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6108);
-        if (c)
-            goto effectPart61;
-    }
-    if (call.reg64(v0) != 0)
-    {
-        call.leave(v0, as<Destructible>(self)->health);
-        goto effectPart49;
-    }
-    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6112);
-    call.leave64(ra, as<DestructibleDoEffectFrame>(call.sp())->savedRa);
-    if (call.reg64(v0) != 0)
-        goto effectPart195;
-    call.leave(v0, as<Destructible>(self)->health);
-    goto effectPart113;
-effectPart22:
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6125);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6123);
-        if (c)
-            goto effectPart23;
+        if (!c)
+        {
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, 0x17e9);
+                if (c)
+                    goto effectPart25;
+            }
+            {
+                const bool c = call.reg64(s0) == call.reg64(v0);
+                call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6122);
+                if (c)
+                    goto effectPart25;
+            }
+            if (call.reg64(v0) == 0)
+            {
+                call.leave(v0, as<hierhead>(call.reg(s4))->word);
+                goto effectPart73;
+            }
+            call.leave(v0, as<Destructible>(self)->health);
+            goto effectPart49;
+        }
     }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x17e9);
-        if (c)
-            goto effectPart25;
-    }
-    {
-        const bool c = call.reg64(s0) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6122);
-        if (c)
-            goto effectPart25;
-    }
-    if (call.reg64(v0) == 0)
-    {
-        call.leave(v0, as<hierhead>(call.reg(s4))->word);
-        goto effectPart73;
-    }
-    call.leave(v0, as<Destructible>(self)->health);
-    goto effectPart49;
-effectPart23:
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6163);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6159);
-        if (c)
-            goto effectPart24;
+        if (!c)
+        {
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, 0x17ed);
+                if (c)
+                    goto effectPart48;
+            }
+            call.leave64(ra, as<DestructibleDoEffectFrame>(call.sp())->savedRa);
+            if (call.reg64(s0) == call.reg64(v0))
+                goto effectPart72;
+            call.leave64(fp, as<DestructibleDoEffectFrame>(call.sp())->savedFp);
+            goto effectPart196;
+        }
     }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x17ed);
-        if (c)
-            goto effectPart48;
-    }
-    call.leave64(ra, as<DestructibleDoEffectFrame>(call.sp())->savedRa);
-    if (call.reg64(s0) == call.reg64(v0))
-        goto effectPart72;
-    call.leave64(fp, as<DestructibleDoEffectFrame>(call.sp())->savedFp);
-    goto effectPart196;
-effectPart24:
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 10473);
     {
         const bool c = call.reg64(v0) == 0;
@@ -3941,16 +3935,14 @@ effectPart28:
     {
         const bool c = call.reg64(v1) == call.reg64(v0);
         call.leave(v0, 0x11);
-        if (c)
-            goto effectPart29;
+        if (!c)
+        {
+            const bool c = call.reg64(v1) != call.reg64(v0);
+            call.leave(v0, 0x17c6);
+            if (c)
+                goto effectPart30;
+        }
     }
-    {
-        const bool c = call.reg64(v1) != call.reg64(v0);
-        call.leave(v0, 0x17c6);
-        if (c)
-            goto effectPart30;
-    }
-effectPart29:
     {
         const uint32_t game5 = sdata->game;
         const uint64_t s0Value3 = call.reg64(s0);
@@ -5253,16 +5245,14 @@ effectPart93:
     {
         const bool c = static_cast<int64_t>(wide(health18)) <= 0;
         call.leave(v0, static_cast<int64_t>(call.reg64(s5)) < 3);
-        if (c)
-            goto effectPart94;
+        if (!c)
+        {
+            const bool c = call.reg64(v0) != 0;
+            call.leave(v0, 1);
+            if (c)
+                goto effectPart99;
+        }
     }
-    {
-        const bool c = call.reg64(v0) != 0;
-        call.leave(v0, 1);
-        if (c)
-            goto effectPart99;
-    }
-effectPart94:
     {
         const uint32_t game17 = sdata->game;
         f[12] = f[21];
@@ -5330,16 +5320,14 @@ effectPart97:
     {
         const bool c = static_cast<int64_t>(wide(health19)) <= 0;
         call.leave(v0, static_cast<int64_t>(call.reg64(s5)) < 3);
-        if (c)
-            goto effectPart98;
+        if (!c)
+        {
+            const bool c = call.reg64(v0) != 0;
+            call.leave(v0, 1);
+            if (c)
+                goto effectPart99;
+        }
     }
-    {
-        const bool c = call.reg64(v0) != 0;
-        call.leave(v0, 1);
-        if (c)
-            goto effectPart99;
-    }
-effectPart98:
     {
         const uint32_t game18 = sdata->game;
         f[12] = f[21];
@@ -5559,20 +5547,21 @@ afterBlowDebris17:
     {
         const bool c = call.reg64(s0) == call.reg64(v0);
         call.leave(v0, 0x1785);
-        if (c)
-            goto effectPart108;
-    }
-    {
-        const bool c = call.reg64(s0) == call.reg64(v0);
-        call.leave(v0, 0x1782);
-        if (c)
-            goto effectPart108;
-    }
-    {
-        const bool c = call.reg64(s0) != call.reg64(v0);
-        call.leave(v0, 0x179b);
-        if (c)
-            goto effectPart110;
+        if (!c)
+        {
+            {
+                const bool c = call.reg64(s0) == call.reg64(v0);
+                call.leave(v0, 0x1782);
+                if (c)
+                    goto effectPart108;
+            }
+            {
+                const bool c = call.reg64(s0) != call.reg64(v0);
+                call.leave(v0, 0x179b);
+                if (c)
+                    goto effectPart110;
+            }
+        }
     }
 effectPart108:
     {
@@ -5786,16 +5775,14 @@ afterPlayDestructibleSound45:
     {
         const bool c = call.reg64(s0) == 0x17e0ull;
         call.leave(v0, 0x17e3);
-        if (c)
-            goto effectPart114;
+        if (!c)
+        {
+            const bool c = call.reg64(s0) != call.reg64(v0);
+            call.leave(v0, 0x17e1);
+            if (c)
+                goto effectPart115;
+        }
     }
-    {
-        const bool c = call.reg64(s0) != call.reg64(v0);
-        call.leave(v0, 0x17e1);
-        if (c)
-            goto effectPart115;
-    }
-effectPart114:
     {
         const uint32_t game24 = sdata->game;
         call.leave(v0, game24);
@@ -5806,16 +5793,14 @@ effectPart115:
     {
         const bool c = call.reg64(s0) == call.reg64(v0);
         call.leave(v0, 0x17e4);
-        if (c)
-            goto effectPart116;
+        if (!c)
+        {
+            const bool c = call.reg64(s0) != call.reg64(v0);
+            call.leave(v0, 0x17e2);
+            if (c)
+                goto effectPart118;
+        }
     }
-    {
-        const bool c = call.reg64(s0) != call.reg64(v0);
-        call.leave(v0, 0x17e2);
-        if (c)
-            goto effectPart118;
-    }
-effectPart116:
     {
         const uint32_t game25 = sdata->game;
         call.leave(v0, game25);

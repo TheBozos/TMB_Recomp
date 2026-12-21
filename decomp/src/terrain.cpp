@@ -5297,9 +5297,7 @@ gridBounds:
     if (bozo::fcond(ctx))
     {
         call.leave(v0, v0Value + 1);
-        goto storeLeft;
     }
-storeLeft:
     // type: v1 TerrainWave
     as<TerrainWave>(call.reg(v1))->left = std::bit_cast<int32_t>(static_cast<uint32_t>(call.reg(v0)));
     call.leave(v0, 0x3b0);
@@ -5325,9 +5323,7 @@ storeLeft:
     if (bozo::fcond(ctx))
     {
         call.leave(v0, v0Value2 + 1);
-        goto storeTop;
     }
-storeTop:
     // type: v1 TerrainWave
     as<TerrainWave>(call.reg(v1))->top = std::bit_cast<int32_t>(static_cast<uint32_t>(call.reg(v0)));
     call.leave(v0, 0x3b0);
@@ -6925,43 +6921,36 @@ corner3:
     call.leave(t4, as<terrainnode>(terrainnode2Saved)->gridHeight);
     f[21] = f[20];
     f[23] = f[22];
+    while (true)
+    {
 corner:
-    f[0] = call.read<uint32_t>(call.reg(v0));
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[21]));
-    if (bozo::fcond(ctx))
-    {
-        f[21] = f[0];
-        goto maxX;
-    }
-maxX:
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
-    if (bozo::fcond(ctx))
-    {
-        f[20] = f[0];
-        goto minY;
-    }
-minY:
-    f[0] = call.read<uint32_t>(call.reg(v0) + 4);
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[23]));
-    if (bozo::fcond(ctx))
-    {
-        f[23] = f[0];
-        goto maxY;
-    }
-maxY:
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[22], f[0]));
-    if (bozo::fcond(ctx))
-    {
-        f[22] = f[0];
-        goto nextCorner;
-    }
-nextCorner:
-    call.leave(a3, call.reg(a3) - 0x1);
-    call.leave(v0, call.reg(v0) + 0x10);
-    if (static_cast<int64_t>(call.reg64(a3)) >= 0)
-    {
+        f[0] = call.read<uint32_t>(call.reg(v0));
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[21]));
+        if (bozo::fcond(ctx))
+        {
+            f[21] = f[0];
+        }
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
+        if (bozo::fcond(ctx))
+        {
+            f[20] = f[0];
+        }
+        f[0] = call.read<uint32_t>(call.reg(v0) + 4);
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[23]));
+        if (bozo::fcond(ctx))
+        {
+            f[23] = f[0];
+        }
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[22], f[0]));
+        if (bozo::fcond(ctx))
+        {
+            f[22] = f[0];
+        }
+        call.leave(a3, call.reg(a3) - 0x1);
+        call.leave(v0, call.reg(v0) + 0x10);
+        if (static_cast<int64_t>(call.reg64(a3)) < 0)
+            break;
         if (call.checkpoint(32, kCorner)) return;
-        goto corner;
     }
     {
         as<TerrainAddTerrainNodeFrame>(call.sp())->highestHeight = 0;
@@ -7752,9 +7741,7 @@ TMB_ROUTINE(0x1f2370, "terrainTestCell__FP8_fvectorT0P9_hdResultP15_terrainconte
     if (bozo::fcond(ctx))
     {
         as<TerrainTestCellFrame>(call.sp())->boxMaxZ = f[0];
-        goto rayToBox;
     }
-rayToBox:
     f[0] = as<TerrainTestCellFrame>(call.sp())->corner00Y;
     call.leave(s0, call.sp() + offsetof(TerrainTestCellFrame, rayDelta));
     f[1] = as<TerrainTestCellFrame>(call.sp())->corner00X;
@@ -10376,9 +10363,7 @@ cell:
     if (bozo::fcond(ctx))
     {
         as<TerrainGetLOSFrame>(call.sp())->boxMaxZ = f[0];
-        goto cellKind;
     }
-cellKind:
     f[0] = as<TerrainGetLOSFrame>(call.sp())->corner00Y;
     rowStride3 = as<terraincontext>(call.reg(a3))->rowStride;
     call.leave(v1, rowStride3);

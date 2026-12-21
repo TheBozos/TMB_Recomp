@@ -120,6 +120,68 @@ def inner_label_ok(lines, a, b, m, closing):
     return bool(m[1]) and not closing and m[1] not in ('default',) and resume_only(lines, a, b, m[1])
 
 
+def own_names(body, inner):
+    """True when every use in body of a name in inner is inside a block of body that declares that name first (its
+    own, shadowing the outer one), so moving body under the outer block changes no name's meaning."""
+    stack = [set()]
+    for l in body:
+        c = code_of(l)
+        dm = re.match(r'^\s*(?:const\s+)?[\w:<>]+\s+(\w+)\s*=', c)
+        uses = {n for n in inner if re.search(r'(?<![\w.>:])%s\b' % re.escape(n), c)}
+        if dm and dm[1] in inner and len(stack) > 1:
+            stack[-1].add(dm[1])
+            uses.discard(dm[1]) if not re.search(r'=.*(?<![\w.>:])%s\b' % re.escape(dm[1]), c) else None
+        if any(not any(n in blk for blk in stack[1:]) for n in uses):
+            return False
+        for ch in c:
+            if ch == '{':
+                stack.append(set())
+            elif ch == '}' and len(stack) > 1:
+                stack.pop()
+    return True
+
+
+def one_redundant(lines, a, b, stats):
+    """`goto L;` followed only by closing braces (of plain or `if`/`else` blocks, no loop, no `else` after) and then
+    `L:`: the path falls there anyway."""
+    for i in range(a + 1, b):
+        g = GOTO.match(lines[i])
+        if not g:
+            continue
+        label = g[2]
+        j, ok = i + 1, True
+        while j < b and lines[j].strip() in ('}', ''):
+            if lines[j].strip():
+                q, d = j - 1, -1
+                while q > a:
+                    d += braces(lines[q])
+                    if d >= 0:
+                        break
+                    q -= 1
+                head = lines[q - 1] if lines[q].strip() == '{' else lines[q]
+                if re.search(r'\b(?:for|while|do|switch)\b|\[&|\[=', code_of(head)) or \
+                        re.match(r'^\s*(?:case\b|default:)', head):
+                    ok = False
+                    break
+            j += 1
+        if not ok or j >= b or j == i + 1:
+            continue
+        m = LABEL.match(lines[j])
+        if not m or m[1] != label:
+            continue
+        if not starts(lines, i):
+            continue
+        del lines[i]
+        stats['redundant'] += 1
+        refs = sum(len(re.findall(r'\bgoto %s;' % re.escape(label), code_of(l))) for l in lines[a:b - 1])
+        if refs == 0:
+            del lines[j - 1]
+            stats['labels'] += 1
+            return b - 2
+        return b - 1
+    return None
+
+
 def one(lines, a, b, stats):
     """Apply one rewrite inside the routine lines[a:b]; returns the routine's new end, or None."""
     for i in range(a, b - 1):
@@ -170,7 +232,7 @@ def one(lines, a, b, stats):
         if not ok or j >= b:
             continue
         body = lines[start:j]
-        if closing and any(re.search(r'\b%s\b' % re.escape(n), code_of(l)) for n in inner for l in body):
+        if closing and not own_names(body, inner):
             continue  # a name of the block's own would take the place of an outer one
         refs = sum(len(re.findall(r'\bgoto %s;' % re.escape(label), code_of(l))) for l in lines[a:b])
         keep = refs > 1
@@ -385,6 +447,8 @@ def process(path, stats):
             if nb is None:
                 nb = one_loop(lines, a, b, stats)
             if nb is None:
+                nb = one_redundant(lines, a, b, stats)
+            if nb is None:
                 break
             b = nb
             changed = True
@@ -397,5 +461,5 @@ def process(path, stats):
 if __name__ == '__main__':
     os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
     files = sys.argv[1:] or sorted(glob.glob('decomp/src/*.cpp'))
-    stats = {'ifs': 0, 'elses': 0, 'loops': 0, 'dropped': 0, 'labels': 0}
+    stats = {'ifs': 0, 'elses': 0, 'loops': 0, 'redundant': 0, 'dropped': 0, 'labels': 0}
     print('files', sum(process(f, stats) for f in files), stats)

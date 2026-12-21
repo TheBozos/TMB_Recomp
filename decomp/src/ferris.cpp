@@ -744,10 +744,10 @@ afterSmoothEasyInAngle:
         const uint32_t hierCsPool = as<FerrisWheel>(self)->cs;
         // type: hierCsPool HierCsPool
         as<HierCsPool>(hierCsPool)->yaw = f[0];
-        const uint32_t a1Value2 = hierCsPool + 0x60;
-        const uint32_t a0Value3 = hierCsPool + 0x20;
-        call.leave(a0, a0Value3);
-        call.leave(a1, a1Value2);
+        const uint32_t rotationAt = hierCsPool + offsetof(HierCsPool, rotation);
+        const uint32_t matrixRow0At = hierCsPool + offsetof(HierCsPool, matrixRow0);
+        call.leave(a0, matrixRow0At);
+        call.leave(a1, rotationAt);
     }
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
 afterMathfRotMatrixRPH:
@@ -813,10 +813,8 @@ afterHdHatTest:
         if (bozo::fcond(ctx))
         {
             as<FVector>(cs8 + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(f[2]));
-            goto checkWayPoint;
         }
     }
-checkWayPoint:
     {
         const uint32_t a1Value5 = call.reg(a1) << 4;
         const uint32_t a0Value7 = call.reg(a0) + 0x10;

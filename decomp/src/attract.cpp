@@ -2093,35 +2093,36 @@ scan:
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, call.reg(a0) + call.reg(a1));
-        if (c)
-            goto checkEntry;
-    }
-    {
-        const uint32_t s0Value2 = call.reg(s0) + 1;
-        v0Value6 = static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(wide(s0Value2));
-        call.leave(v0, v0Value6);
-        call.leave(s0, s0Value2);
-    }
-    if (wide(v0Value6) != 0)
-        call.leave64(s0, call.reg64(s3));
-    {
-        a0Value5 = call.reg(s0) << 2;
-        const uint32_t startPointEntry4 = a0Value5 + call.reg(a1);
-        // type: startPointEntry4 StartPointEntry
-        taken4 = static_cast<uint64_t>(static_cast<int16_t>(as<StartPointEntry>(startPointEntry4)->taken));
-        call.leave(v0, startPointEntry4);
-        call.leave(a0, a0Value5);
-    }
-    {
-        const bool c = taken4 != 0;
-        call.leave(v1, a0Value5 + call.reg(a2));
-        if (c)
+        if (!c)
         {
-            if (call.checkpoint(32, kScan)) return;
-            goto scan;
+            {
+                const uint32_t s0Value2 = call.reg(s0) + 1;
+                v0Value6 = static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(wide(s0Value2));
+                call.leave(v0, v0Value6);
+                call.leave(s0, s0Value2);
+            }
+            if (wide(v0Value6) != 0)
+                call.leave64(s0, call.reg64(s3));
+            {
+                a0Value5 = call.reg(s0) << 2;
+                const uint32_t startPointEntry4 = a0Value5 + call.reg(a1);
+                // type: startPointEntry4 StartPointEntry
+                taken4 = static_cast<uint64_t>(static_cast<int16_t>(as<StartPointEntry>(startPointEntry4)->taken));
+                call.leave(v0, startPointEntry4);
+                call.leave(a0, a0Value5);
+            }
+            {
+                const bool c = taken4 != 0;
+                call.leave(v1, a0Value5 + call.reg(a2));
+                if (c)
+                {
+                    if (call.checkpoint(32, kScan)) return;
+                    goto scan;
+                }
+            }
+            call.leave(v0, call.reg(a0) + call.reg(a1));
         }
     }
-    call.leave(v0, call.reg(a0) + call.reg(a1));
 checkEntry:
     // type: v0 StartPointEntry
     taken7 = static_cast<uint64_t>(static_cast<int16_t>(as<StartPointEntry>(call.reg(v0))->taken));

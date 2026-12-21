@@ -571,7 +571,6 @@ checkCapLow:
     if (bozo::fcond(ctx))
     {
         as<FloatCell>(call.reg(v0))->value = f[0];
-        goto capped;
     }
 capped:
     call.leave(v1, as<SmoothDat>(smoothDatSaved)->value);

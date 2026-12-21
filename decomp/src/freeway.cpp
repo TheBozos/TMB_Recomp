@@ -955,46 +955,45 @@ nextChunk:
         call.leave(s2, 1);
         train = call.reg(s2);
     }
-nextTrainWindow:
-    call.move(a0, s0);
-    if (call.callGuest(8, kAnimationGetCurrentFrame, kAfterAnimationGetCurrentFrame2)) return;
-afterAnimationGetCurrentFrame2:
-    f[1] = element<&GameConst::s_trainsStartEnd>(call.reg(s1));
-    f[1] = bozo::ps2f::fromInt(f[1]);
-    f[20] = f[0];
-    bozo::fcompare(ctx, bozo::ps2f::le(f[1], f[20]));
-    call.leave(v1, 0);
-    if (bozo::fcond(ctx))
+    while (true)
     {
-        f[0] = element<&GameConst::s_trainsStartEnd>(call.reg(s1) + 0x4);
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        bozo::fcompare(ctx, bozo::ps2f::le(f[20], f[0]));
+nextTrainWindow:
+        call.move(a0, s0);
+        if (call.callGuest(8, kAnimationGetCurrentFrame, kAfterAnimationGetCurrentFrame2)) return;
+    afterAnimationGetCurrentFrame2:
+        f[1] = element<&GameConst::s_trainsStartEnd>(call.reg(s1));
+        f[1] = bozo::ps2f::fromInt(f[1]);
+        f[20] = f[0];
+        bozo::fcompare(ctx, bozo::ps2f::le(f[1], f[20]));
+        call.leave(v1, 0);
         if (bozo::fcond(ctx))
         {
-            call.leave(v1, 1);
-            goto windowChecked;
+            f[0] = element<&GameConst::s_trainsStartEnd>(call.reg(s1) + 0x4);
+            f[0] = bozo::ps2f::fromInt(f[0]);
+            bozo::fcompare(ctx, bozo::ps2f::le(f[20], f[0]));
+            if (bozo::fcond(ctx))
+            {
+                call.leave(v1, 1);
+            }
         }
-    }
-windowChecked:
-    // type: s3 Freeway
-    {
-        const uint32_t trainInWindow = as<Freeway>(self)->trainInWindow;
-        const uint32_t s1Value4 = call.reg(s1) + 8;
-        const uint32_t s0Value3 = call.reg(s0) + 0xc;
-        s2Value = train - 0x1;
-        const uint64_t v0Value3 = wide(trainInWindow) | call.reg64(v1);
-        const uint32_t trainInWindow2 = 0 < v0Value3;
-        as<Freeway>(self)->trainInWindow = trainInWindow2;
-        call.leave(v0, trainInWindow2);
-        call.leave(s0, s0Value3);
-        call.leave(s1, s1Value4);
-        call.leave(s2, s2Value);
-        train = call.reg(s2);
-    }
-    if (static_cast<int64_t>(wide(s2Value)) >= 0)
-    {
+        // type: s3 Freeway
+        {
+            const uint32_t trainInWindow = as<Freeway>(self)->trainInWindow;
+            const uint32_t s1Value4 = call.reg(s1) + 8;
+            const uint32_t s0Value3 = call.reg(s0) + 0xc;
+            s2Value = train - 0x1;
+            const uint64_t v0Value3 = wide(trainInWindow) | call.reg64(v1);
+            const uint32_t trainInWindow2 = 0 < v0Value3;
+            as<Freeway>(self)->trainInWindow = trainInWindow2;
+            call.leave(v0, trainInWindow2);
+            call.leave(s0, s0Value3);
+            call.leave(s1, s1Value4);
+            call.leave(s2, s2Value);
+            train = call.reg(s2);
+        }
+        if (static_cast<int64_t>(wide(s2Value)) < 0)
+            break;
         if (call.checkpoint(32, kNextTrainWindow)) return;
-        goto nextTrainWindow;
     }
     call.leave64(ra, as<FreewayUpdateTrainWreckFrame>(call.sp())->savedRa);
     goto done;

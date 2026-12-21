@@ -945,22 +945,20 @@ readIssued:
     refusedTries = call.reg(s2);
     call.leave(v0, 1);
     call.leave(s1, 0);
-    if (call.reg64(s2) == 1ull)
-        goto printRefused;
-    call.leave(v0, 0xc8);
-    bozo::div(ctx->hi, ctx->lo, refusedTries, 0xc8u);
-    if (0xc8ull == 0)
+    if (call.reg64(s2) != 1ull)
     {
-        ctx->pc = 0x1c2430;
-        bozo_break(rdram, ctx, rt, 0x7);
-        goto checkPrint;
+        call.leave(v0, 0xc8);
+        bozo::div(ctx->hi, ctx->lo, refusedTries, 0xc8u);
+        if (0xc8ull == 0)
+        {
+            ctx->pc = 0x1c2430;
+            bozo_break(rdram, ctx, rt, 0x7);
+        }
+        hi = ctx->hi;
+        call.leave64(v1, hi);
+        if (hi != 0)
+            goto tryDone;
     }
-checkPrint:
-    hi = ctx->hi;
-    call.leave64(v1, hi);
-    if (hi != 0)
-        goto tryDone;
-printRefused:
     {
         call.leave(a0, 0x4f2108u);
     }
@@ -2678,20 +2676,20 @@ readIssued:
 notIssued:
     call.leave(s1, call.reg(s1) + 1);
     call.leave(s0, 0);
-    if (call.reg64(s1) == call.reg64(s5))
-        goto printNotIssued;
-    bozo::div(ctx->hi, ctx->lo, call.reg(s1), kRetryEverySaved);
-    if (call.reg64(s2) == 0)
+    if (call.reg64(s1) != call.reg64(s5))
     {
-        ctx->pc = 0x1c22c8;
-        bozo_break(call.ram, call.ctx, call.rt, 0x7);
-        goto remainder;
+        bozo::div(ctx->hi, ctx->lo, call.reg(s1), kRetryEverySaved);
+        if (call.reg64(s2) == 0)
+        {
+            ctx->pc = 0x1c22c8;
+            bozo_break(call.ram, call.ctx, call.rt, 0x7);
+        }
+    remainder:
+        hi = ctx->hi;
+        call.leave64(v0, hi);
+        if (hi != 0)
+            goto retry;
     }
-remainder:
-    hi = ctx->hi;
-    call.leave64(v0, hi);
-    if (hi != 0)
-        goto retry;
 printNotIssued:
     call.leave(a0, call.reg(s4) + 0x2108); // kNotIssuedText (s4 is 0x4f0000)
     if (call.callGuest(8, kPrintf, kRetry)) return;

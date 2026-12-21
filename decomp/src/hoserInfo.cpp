@@ -742,9 +742,7 @@ advance:
     if (call.reg64(s4) != 0xffffffffffffffffull)
     {
         as<HoserInfo>(call.reg(s3))->currentBookmark = bestIndex;
-        goto done;
     }
-done:
     {
         const uint64_t s4Value = call.reg64(s4);
         const uint64_t savedRa = as<HoserClosestBookmarkFrame>(call.sp())->savedRa;

@@ -143,21 +143,21 @@ afterCarUnlockInit:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 10401);
-        if (c)
-            goto checkDebris;
+        if (!c)
+        {
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, 0x28a0);
+                if (c)
+                    goto ferrisWheel;
+            }
+            call.leave64(ra, as<SuburbInitFrame>(call.sp())->savedRa);
+            if (call.reg64(s0) == call.reg64(v0))
+                goto waterTower;
+            call.leave64(s1, as<SuburbInitFrame>(call.sp())->savedS1);
+            goto done;
+        }
     }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x28a0);
-        if (c)
-            goto ferrisWheel;
-    }
-    call.leave64(ra, as<SuburbInitFrame>(call.sp())->savedRa);
-    if (call.reg64(s0) == call.reg64(v0))
-        goto waterTower;
-    call.leave64(s1, as<SuburbInitFrame>(call.sp())->savedS1);
-    goto done;
-checkDebris:
     call.leave(v0, 0x28a6);
     call.leave64(ra, as<SuburbInitFrame>(call.sp())->savedRa);
     if (call.reg64(s0) == 0x28a6ull)

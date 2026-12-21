@@ -1783,19 +1783,19 @@ afterInitCS:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x1a90);
-        if (c)
-            goto checkBox2;
+        if (!c)
+        {
+            {
+                const bool c = call.reg64(a0) == call.reg64(v0);
+                call.leave(v0, 0x4e0000);
+                if (c)
+                    goto cylinder;
+            }
+            // type: a1 hierhead
+            call.leave(a1, as<hierhead>(call.reg(a1))->word);
+            goto unknown;
+        }
     }
-    {
-        const bool c = call.reg64(a0) == call.reg64(v0);
-        call.leave(v0, 0x4e0000);
-        if (c)
-            goto cylinder;
-    }
-    // type: a1 hierhead
-    call.leave(a1, as<hierhead>(call.reg(a1))->word);
-    goto unknown;
-checkBox2:
     {
         const bool c = call.reg64(a0) == 0x1a92ull;
         call.leave(v0, 0x1a93);
@@ -2346,65 +2346,61 @@ nextPush:
     if (hit == 0)
     {
         call.leave(s4, call.reg(s4) + 1);
-        goto pushDone;
     }
-    csHit = static_cast<uint64_t>(static_cast<int8_t>(as<HdResult>(hdResult)->csHit));
-    call.leave64(v0, csHit);
-    if (csHit != 0)
+    else
     {
+        csHit = static_cast<uint64_t>(static_cast<int8_t>(as<HdResult>(hdResult)->csHit));
+        call.leave64(v0, csHit);
+        if (csHit != 0)
+        {
+            call.leave(s4, call.reg(s4) + 1);
+            goto pushDone;
+        }
+        f[1] = as<HdResult>(hdResult)->depth;
+        f[0] = 0;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        if (bozo::fcond(ctx))
+        {
+            call.leave(s4, call.reg(s4) + 1);
+            goto pushDone;
+        }
+        f[12] = call.read<uint32_t>(0x4f8eb4); // 0.001f
+        call.leave(a0, call.sp() + offsetof(RigidDebrisUpdateFrame, scaledNormalX));
+        call.leave(a1, hdResult + 0x10);
+        f[12] = bozo::fadd(ctx, f[1], f[12]);
+        if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector)) return;
+    afterMathfScaleVector:
+        f[2] = as<RigidDebrisUpdateFrame>(call.sp())->scaledNormalX;
+        f[0] = as<RigidDebrisUpdateFrame>(call.sp())->pushX;
+        f[1] = f[2] & 0x7FFFFFFFu;
+        f[0] = f[0] & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        if (bozo::fcond(ctx))
+        {
+            as<RigidDebrisUpdateFrame>(call.sp())->pushX = f[2];
+        }
+        f[2] = as<RigidDebrisUpdateFrame>(call.sp())->scaledNormalY;
+        f[0] = as<RigidDebrisUpdateFrame>(call.sp())->pushY;
+        f[1] = f[2] & 0x7FFFFFFFu;
+        f[0] = f[0] & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        if (bozo::fcond(ctx))
+        {
+            as<RigidDebrisUpdateFrame>(call.sp())->pushY = f[2];
+        }
+        f[2] = as<RigidDebrisUpdateFrame>(call.sp())->scaledNormalZ;
+        f[0] = as<RigidDebrisUpdateFrame>(call.sp())->pushZ;
+        f[1] = f[2] & 0x7FFFFFFFu;
+        f[0] = f[0] & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        if (bozo::fcond(ctx))
+        {
+            as<RigidDebrisUpdateFrame>(call.sp())->pushZ = f[2];
+        }
+        call.leave(v1, as<RigidDebris>(call.reg(s2))->pointCount);
+        call.leave(s3, call.reg(s3) + 1);
         call.leave(s4, call.reg(s4) + 1);
-        goto pushDone;
     }
-    f[1] = as<HdResult>(hdResult)->depth;
-    f[0] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    if (bozo::fcond(ctx))
-    {
-        call.leave(s4, call.reg(s4) + 1);
-        goto pushDone;
-    }
-    f[12] = call.read<uint32_t>(0x4f8eb4); // 0.001f
-    call.leave(a0, call.sp() + offsetof(RigidDebrisUpdateFrame, scaledNormalX));
-    call.leave(a1, hdResult + 0x10);
-    f[12] = bozo::fadd(ctx, f[1], f[12]);
-    if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector)) return;
-afterMathfScaleVector:
-    f[2] = as<RigidDebrisUpdateFrame>(call.sp())->scaledNormalX;
-    f[0] = as<RigidDebrisUpdateFrame>(call.sp())->pushX;
-    f[1] = f[2] & 0x7FFFFFFFu;
-    f[0] = f[0] & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    if (bozo::fcond(ctx))
-    {
-        as<RigidDebrisUpdateFrame>(call.sp())->pushX = f[2];
-        goto pushY;
-    }
-pushY:
-    f[2] = as<RigidDebrisUpdateFrame>(call.sp())->scaledNormalY;
-    f[0] = as<RigidDebrisUpdateFrame>(call.sp())->pushY;
-    f[1] = f[2] & 0x7FFFFFFFu;
-    f[0] = f[0] & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    if (bozo::fcond(ctx))
-    {
-        as<RigidDebrisUpdateFrame>(call.sp())->pushY = f[2];
-        goto pushZ;
-    }
-pushZ:
-    f[2] = as<RigidDebrisUpdateFrame>(call.sp())->scaledNormalZ;
-    f[0] = as<RigidDebrisUpdateFrame>(call.sp())->pushZ;
-    f[1] = f[2] & 0x7FFFFFFFu;
-    f[0] = f[0] & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    if (bozo::fcond(ctx))
-    {
-        as<RigidDebrisUpdateFrame>(call.sp())->pushZ = f[2];
-        goto pushed;
-    }
-pushed:
-    call.leave(v1, as<RigidDebris>(call.reg(s2))->pointCount);
-    call.leave(s3, call.reg(s3) + 1);
-    call.leave(s4, call.reg(s4) + 1);
 pushDone:
     {
         v0Value5 = static_cast<int64_t>(call.reg64(s4)) < static_cast<int64_t>(call.reg64(v1));

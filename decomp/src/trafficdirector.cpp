@@ -2352,42 +2352,39 @@ rangeSecond:
         f[21] = f[0];
         call.leave(v0, v0Value2);
     }
-    if (wide(v0Value2) != 0)
-        goto firstGate;
-    // type: s3 Vehicle
+    if (wide(v0Value2) == 0)
     {
-        const uint32_t cs2 = as<Vehicle>(second)->cs;
-        const uint64_t s0Value2 = call.reg64(s0);
-        const uint32_t a1Value2 = cs2 + 0x10;
-        call.leave64(a0, s0Value2);
-        call.leave(a1, a1Value2);
+        // type: s3 Vehicle
+        {
+            const uint32_t cs2 = as<Vehicle>(second)->cs;
+            const uint64_t s0Value2 = call.reg64(s0);
+            const uint32_t a1Value2 = cs2 + 0x10;
+            call.leave64(a0, s0Value2);
+            call.leave(a1, a1Value2);
+        }
+        if (call.callGuest(8, kGetRangeFromStart, kRangeFirstCar2)) return;
+    rangeFirstCar2:
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
+        if (bozo::fcond(ctx))
+        {
+            f[20] = f[0];
+        }
+        // type: s3 Vehicle
+        {
+            const uint32_t cs3 = as<Vehicle>(second)->cs;
+            const uint64_t s2Value4 = call.reg64(s2);
+            const uint32_t a1Value3 = cs3 + 0x10;
+            call.leave64(a0, s2Value4);
+            call.leave(a1, a1Value3);
+        }
+        if (call.callGuest(8, kGetRangeFromStart, kRangeSecondCar2)) return;
+    rangeSecondCar2:
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[21]));
+        if (bozo::fcond(ctx))
+        {
+            f[21] = f[0];
+        }
     }
-    if (call.callGuest(8, kGetRangeFromStart, kRangeFirstCar2)) return;
-rangeFirstCar2:
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
-    if (bozo::fcond(ctx))
-    {
-        f[20] = f[0];
-        goto secondCar2;
-    }
-secondCar2:
-    // type: s3 Vehicle
-    {
-        const uint32_t cs3 = as<Vehicle>(second)->cs;
-        const uint64_t s2Value4 = call.reg64(s2);
-        const uint32_t a1Value3 = cs3 + 0x10;
-        call.leave64(a0, s2Value4);
-        call.leave(a1, a1Value3);
-    }
-    if (call.callGuest(8, kGetRangeFromStart, kRangeSecondCar2)) return;
-rangeSecondCar2:
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[21]));
-    if (bozo::fcond(ctx))
-    {
-        f[21] = f[0];
-        goto firstGate;
-    }
-firstGate:
     f[0] = call.read<uint32_t>(0x4f94a4); // 950.0f
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
     call.leave(v0, 1);
@@ -2421,7 +2418,6 @@ firstGate:
     if (wide(v0Value4) != 0)
     {
         as<TrafficDirector>(self)->firstGateState = 0;
-        goto secondGate;
     }
 secondGate:
     f[0] = call.read<uint32_t>(0x4f94a8); // 950.0f
@@ -2451,21 +2447,21 @@ secondNear:
         if (call.callGuest(8, kSetRoadblock, kSecondBlockedOther)) return;
     secondBlockedOther:
         call.leave(v1, as<TrafficDirector>(self)->firstGateState);
-        goto firstState;
     }
+    else
     {
-        const uint32_t secondGateState = as<TrafficDirector>(self)->secondGateState;
-        const uint32_t v0Value5 = secondGateState - 0x2;
-        v0Value6 = wide(v0Value5) < 0x2ull;
-        call.leave(v0, v0Value6);
+        {
+            const uint32_t secondGateState = as<TrafficDirector>(self)->secondGateState;
+            const uint32_t v0Value5 = secondGateState - 0x2;
+            v0Value6 = wide(v0Value5) < 0x2ull;
+            call.leave(v0, v0Value6);
+        }
+        if (wide(v0Value6) != 0)
+        {
+            as<TrafficDirector>(self)->secondGateState = 0;
+        }
+        call.leave(v1, as<TrafficDirector>(self)->firstGateState);
     }
-    if (wide(v0Value6) != 0)
-    {
-        as<TrafficDirector>(self)->secondGateState = 0;
-        goto gates;
-    }
-gates:
-    call.leave(v1, as<TrafficDirector>(self)->firstGateState);
 firstState:
     call.leave(v0, 2);
     call.move(a0, s0);
@@ -3470,36 +3466,37 @@ car:
     {
         const bool c = wide(v0Value19) == 0;
         call.leave(v0, call.reg(a2) << 2);
-        if (c)
-            goto populated;
+        if (!c)
+        {
+            {
+                const uint32_t v1Value6 = call.sp() + call.reg(v0);
+                const uint32_t v1Value7 = call.read<uint32_t>(v1Value6);
+                const uint32_t v0Value20 = v1Value7 - 0x1;
+                v0Value21 = static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(wide(v0Value20));
+                call.leave(v1, v1Value7);
+            }
+            {
+                const bool c = wide(v0Value21) != 0;
+                call.leave(v0, call.reg(fp) + call.reg(s6));
+                if (!c)
+                {
+                    {
+                        const uint32_t v0Value22 = call.reg(v1) + 1;
+                        v0Value23 = static_cast<int64_t>(wide(v0Value22)) < static_cast<int64_t>(call.reg64(a1));
+                    }
+                    {
+                        const bool c = wide(v0Value23) == 0;
+                        call.leave(v0, call.reg(fp) + call.reg(s6));
+                        if (c)
+                            goto populated;
+                    }
+                }
+            }
+            call.move(a0, s3);
+            call.leave(a2, call.read<uint32_t>(call.reg(v0)));
+            if (call.callGuest(8, kPopulateSegment, kPopulated)) return;
+        }
     }
-    {
-        const uint32_t v1Value6 = call.sp() + call.reg(v0);
-        const uint32_t v1Value7 = call.read<uint32_t>(v1Value6);
-        const uint32_t v0Value20 = v1Value7 - 0x1;
-        v0Value21 = static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(wide(v0Value20));
-        call.leave(v1, v1Value7);
-    }
-    {
-        const bool c = wide(v0Value21) != 0;
-        call.leave(v0, call.reg(fp) + call.reg(s6));
-        if (c)
-            goto populate;
-    }
-    {
-        const uint32_t v0Value22 = call.reg(v1) + 1;
-        v0Value23 = static_cast<int64_t>(wide(v0Value22)) < static_cast<int64_t>(call.reg64(a1));
-    }
-    {
-        const bool c = wide(v0Value23) == 0;
-        call.leave(v0, call.reg(fp) + call.reg(s6));
-        if (c)
-            goto populated;
-    }
-populate:
-    call.move(a0, s3);
-    call.leave(a2, call.read<uint32_t>(call.reg(v0)));
-    if (call.callGuest(8, kPopulateSegment, kPopulated)) return;
 populated:
     call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, carIndex, call.reg(s7)));
 newSegment:

@@ -417,7 +417,6 @@ divideRate:
     {
         ctx->pc = 0x1f6970;
         bozo_break(call.ram, call.ctx, call.rt, 0x7);
-        goto rateDivide;
     }
 rateDivide:
     bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1));
@@ -468,7 +467,6 @@ synced:
     {
         ctx->pc = 0x1f69e4;
         bozo_break(call.ram, call.ctx, call.rt, 0x7);
-        goto rateRecomputed;
     }
 rateRecomputed:
     lo2 = ctx->lo;

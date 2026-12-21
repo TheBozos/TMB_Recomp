@@ -129,14 +129,14 @@ afterMathfSetFVector2:
             const uint32_t hier = as<GasTank>(gasTankSaved)->hier;
             const uint64_t s0Value = call.reg64(s0);
             const uint32_t interactives = sdata->interactives;
-            const uint32_t a3Value = hierCsPool + 0x10;
+            const uint32_t positionAt = hierCsPool + offsetof(HierCsPool, position);
             as<HierCsPool>(hierCsPool)->epNode = hier;
             call.leave(v0, hierCsPool);
             call.leave(v1, hier);
             call.leave(a0, interactives);
             call.leave(a1, 0xa);
             call.leave64(a2, s0Value);
-            call.leave(a3, a3Value);
+            call.leave(a3, positionAt);
         }
         if (call.callGuest(8, kAdd, kAfterAdd)) return;
     afterAdd:

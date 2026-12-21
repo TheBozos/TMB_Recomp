@@ -251,7 +251,6 @@ disableInterrupts:
     {
         ctx->pc = 0x1fee74;
         bozo_break(call.ram, call.ctx, call.rt, 0x7);
-        goto advance;
     }
 advance:
     {
@@ -310,33 +309,34 @@ afterVoBufIsEmpty:
     if (call.reg64(v0) != 0)
     {
         call.leave(v0, 0);
-        goto finish;
     }
+    else
     {
-        const uint32_t write = as<VoBuf>(voBuf)->write;
-        const uint32_t count = as<VoBuf>(voBuf)->count;
-        size = as<VoBuf>(voBuf)->size;
-        const uint32_t a0Value = write - count;
-        const uint32_t a0Value2 = a0Value + size;
-        call.leave(v0, count);
-        call.leave(v1, size);
-        call.leave(a0, a0Value2);
-        call.leave64(a2, 0x85740ull);
+        {
+            const uint32_t write = as<VoBuf>(voBuf)->write;
+            const uint32_t count = as<VoBuf>(voBuf)->count;
+            size = as<VoBuf>(voBuf)->size;
+            const uint32_t a0Value = write - count;
+            const uint32_t a0Value2 = a0Value + size;
+            call.leave(v0, count);
+            call.leave(v1, size);
+            call.leave(a0, a0Value2);
+            call.leave64(a2, 0x85740ull);
+        }
+        if (wide(size) == 0)
+        {
+            ctx->pc = 0x1fef2c;
+            bozo_break(call.ram, call.ctx, call.rt, 0x7);
+        }
+    oldest:
+        bozo::div(ctx->hi, ctx->lo, call.reg(a0), call.reg(v1));
+        tag = as<VoBuf>(voBuf)->tag;
+        call.leave(a1, tag);
+        hi = ctx->hi;
+        call.leave64(v0, hi);
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, static_cast<uint32_t>(hi), call.reg(a2)));
+        call.leave(v0, tag + call.reg(v0));
     }
-    if (wide(size) == 0)
-    {
-        ctx->pc = 0x1fef2c;
-        bozo_break(call.ram, call.ctx, call.rt, 0x7);
-        goto oldest;
-    }
-oldest:
-    bozo::div(ctx->hi, ctx->lo, call.reg(a0), call.reg(v1));
-    tag = as<VoBuf>(voBuf)->tag;
-    call.leave(a1, tag);
-    hi = ctx->hi;
-    call.leave64(v0, hi);
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, static_cast<uint32_t>(hi), call.reg(a2)));
-    call.leave(v0, tag + call.reg(v0));
 finish:
     return finish();
 }

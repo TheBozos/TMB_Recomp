@@ -885,45 +885,44 @@ checkKind26:
     {
         const bool c = call.reg64(a1) != call.reg64(v0);
         call.leave(v0, 0x1a);
-        if (c)
-            goto checkKind28;
+        if (!c)
+        {
+            vehicleKind5 = as<Vehicle>(self)->vehicleKind;
+            call.leave(v1, vehicleKind5);
+            {
+                const bool c = wide(vehicleKind5) == 0x120ull;
+                call.leave(v0, 0xc0);
+                if (!c)
+                {
+                    const bool c = call.reg64(v1) != call.reg64(v0);
+                    call.leave(v0, 0x1a);
+                    if (c)
+                        goto checkKind28;
+                }
+            }
+            as<Vehicle>(self)->specialSwitchNode = call.reg(a2);
+            goto done;
+        }
     }
-    vehicleKind5 = as<Vehicle>(self)->vehicleKind;
-    call.leave(v1, vehicleKind5);
-    {
-        const bool c = wide(vehicleKind5) == 0x120ull;
-        call.leave(v0, 0xc0);
-        if (c)
-            goto store2430;
-    }
-    {
-        const bool c = call.reg64(v1) != call.reg64(v0);
-        call.leave(v0, 0x1a);
-        if (c)
-            goto checkKind28;
-    }
-store2430:
-    as<Vehicle>(self)->specialSwitchNode = call.reg(a2);
-    goto done;
 checkKind28:
     {
         const bool c = call.reg64(a1) != call.reg64(v0);
         call.leave(v0, 0x1c);
-        if (c)
-            goto checkKind30;
-    }
-    vehicleKind6 = as<Vehicle>(self)->vehicleKind;
-    call.leave(v1, vehicleKind6);
-    {
-        const bool c = wide(vehicleKind6) != 0x120ull;
-        call.leave(v0, 0x1c);
         if (!c)
         {
-            as<Vehicle>(self)->kind28Node = call.reg(a2);
-            goto done;
+            vehicleKind6 = as<Vehicle>(self)->vehicleKind;
+            call.leave(v1, vehicleKind6);
+            {
+                const bool c = wide(vehicleKind6) != 0x120ull;
+                call.leave(v0, 0x1c);
+                if (!c)
+                {
+                    as<Vehicle>(self)->kind28Node = call.reg(a2);
+                    goto done;
+                }
+            }
         }
     }
-checkKind30:
     {
         const bool c = call.reg64(a1) != call.reg64(v0);
         call.leave(v0, 0x1e);
@@ -935,20 +934,21 @@ checkKind30:
     {
         const bool c = wide(vehicleKind7) == 0x1c0ull;
         call.leave(v0, 0x140);
-        if (c)
-            goto store1ec8;
-    }
-    {
-        const bool c = call.reg64(v1) == call.reg64(v0);
-        call.leave(v0, 0x1e0);
-        if (c)
-            goto store1ec8;
-    }
-    {
-        const bool c = call.reg64(v1) != call.reg64(v0);
-        call.leave(v0, 0x60);
-        if (c)
-            goto check23e0;
+        if (!c)
+        {
+            {
+                const bool c = call.reg64(v1) == call.reg64(v0);
+                call.leave(v0, 0x1e0);
+                if (c)
+                    goto store1ec8;
+            }
+            {
+                const bool c = call.reg64(v1) != call.reg64(v0);
+                call.leave(v0, 0x60);
+                if (c)
+                    goto check23e0;
+            }
+        }
     }
 store1ec8:
     as<Vehicle>(self)->turretNode_1ec8 = call.reg(a2);

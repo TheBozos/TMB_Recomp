@@ -239,21 +239,21 @@ TMB_ROUTINE(0x1558b0, "RemovePickupsByTypeEntry__7Pickupsi", calls, none)
         call.move(t2, a1);
         call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(t2), 0xc));
         {
-            const uint32_t t3Value = self + 0x2114;
-            // type: t3Value Pickups 0x2114
+            const uint32_t byTypeCountAt = self + offsetof(Pickups, byTypeCount[0]);
+            // type: byTypeCountAt Pickups 0x2114
             const uint32_t pickupSlot = call.reg(v1) + self;
             // type: pickupSlot PickupSlot -0x44
             const uint32_t kind = as<PickupSlot>(pickupSlot + 0x44)->kind;
             const uint32_t t4Value = kind << 2;
-            const uint32_t v0Value2 = t3Value + t4Value;
+            const uint32_t v0Value2 = byTypeCountAt + t4Value;
             byTypeCount = element<&Pickups::byTypeCount>(v0Value2);
             call.leave(v0, v0Value2);
             call.leave(v1, byTypeCount);
             call.leave(a3, 0);
             call.leave(t1, t4Value);
-            call.leave(t3, t3Value);
+            call.leave(t3, byTypeCountAt);
             call.leave(t4, t4Value);
-            call.leave(t5, t3Value);
+            call.leave(t5, byTypeCountAt);
         }
         if (static_cast<int32_t>(byTypeCount) <= 0)
             goto last;
@@ -659,11 +659,11 @@ entry:
         as<HierCsPool>(hierCsPool)->drawMe = 0;
         const uint32_t hierCsPool2 = as<PickupSlot>(pickupSlot)->cs;
         // type: hierCsPool2 HierCsPool
-        const uint32_t a0Value2 = hierCsPool2 + 0x10;
+        const uint32_t positionAt = hierCsPool2 + offsetof(HierCsPool, position);
         as<HierCsPool>(hierCsPool2)->epNode = 0;
         call.leave(v0, pickupSlot);
         call.leave(v1, hierCsPool2);
-        call.leave(a0, a0Value2);
+        call.leave(a0, positionAt);
     }
     if (call.callGuest(8, kSetFVector, kCleared))
         return;
@@ -1018,22 +1018,22 @@ TMB_ROUTINE(0x1564d0, "hidePickupsOutsideOfBoat__7Pickupsb", calls, none)
                 const uint32_t v0Value = game;
                 const uint32_t v1Value = kAttractorPoints;
                 const uint64_t a1Value = call.reg64(a1);
-                const uint32_t s5Value = self + 0x530;
+                const uint32_t byTypeListAt = self + offsetof(Pickups, byTypeList[0]);
                 const uint32_t s4Value = game + kAttractorPoints;
                 const uint64_t s3Value = a1Value ^ 1;
-                const uint32_t s1Value = self + 0x44;
-                const uint32_t s0Value = self + 0x4c;
-                pickupSlot = s1Value;
+                const uint32_t slotsAt = self + offsetof(Pickups, slots[0]);
+                const uint32_t csAt = self + offsetof(Pickups, slots[0].cs);
+                pickupSlot = slotsAt;
                 const uint64_t s2Value = a1Value;
                 const uint64_t s3Value2 = s3Value;
                 call.leave(v0, v0Value);
                 call.leave(v1, v1Value);
-                call.leave(s0, s0Value);
-                call.leave(s1, s1Value);
+                call.leave(s0, csAt);
+                call.leave(s1, slotsAt);
                 call.leave64(s2, s2Value);
                 call.leave64(s3, s3Value2);
                 call.leave(s4, s4Value);
-                call.leave(s5, s5Value);
+                call.leave(s5, byTypeListAt);
                 call.leave(s6, 0x3b);
                 call.leave(s7, 0x3a);
                 call.leave(fp, 0x17);
@@ -3466,39 +3466,36 @@ adjustForModeHigh:
         call.leave(t0, 0);
         call.leave(t1, 0x4b);
     }
+    while (true)
+    {
 mode4Scale:
-    call.leave(v0, element<&GameData::MIN_REGEN_COUNT>(call.reg(a1)));
-    if (call.reg64(a0) == call.reg64(t0))
-    {
-        ctx->pc = 0x155208;
-        bozo_break(rdram, ctx, rt, 0x7);
-        goto minScaled;
-    }
-minScaled:
-    call.leave(v1, element<&GameData::MAX_REGEN_COUNT>(call.reg(a2)));
-    call.leave(a3, call.reg(a3) - 0x1);
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(t1)));
-    call.leave64(v1, bozo::mult(ctx->hi1, ctx->lo1, call.reg(v1), call.reg(t1)));
-    bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(a0));
-    bozo::div(ctx->hi1, ctx->lo1, call.reg(v1), call.reg(a0));
-    lo = ctx->lo;
-    call.leave64(v0, lo);
-    element<&GameData::MIN_REGEN_COUNT>(call.reg(a1)) = static_cast<uint32_t>(lo);
-    call.leave64(v1, ctx->lo1);
-    if (call.reg64(a0) == call.reg64(t0))
-    {
-        ctx->pc = 0x155234;
-        bozo_break(rdram, ctx, rt, 0x7);
-        goto maxScaled;
-    }
-maxScaled:
-    call.leave(a1, call.reg(a1) + 4);
-    element<&GameData::MAX_REGEN_COUNT>(call.reg(a2)) = call.reg(v1);
-    call.leave(a2, call.reg(a2) + 4);
-    if (static_cast<int64_t>(call.reg64(a3)) >= 0)
-    {
+        call.leave(v0, element<&GameData::MIN_REGEN_COUNT>(call.reg(a1)));
+        if (call.reg64(a0) == call.reg64(t0))
+        {
+            ctx->pc = 0x155208;
+            bozo_break(rdram, ctx, rt, 0x7);
+        }
+        call.leave(v1, element<&GameData::MAX_REGEN_COUNT>(call.reg(a2)));
+        call.leave(a3, call.reg(a3) - 0x1);
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(t1)));
+        call.leave64(v1, bozo::mult(ctx->hi1, ctx->lo1, call.reg(v1), call.reg(t1)));
+        bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(a0));
+        bozo::div(ctx->hi1, ctx->lo1, call.reg(v1), call.reg(a0));
+        lo = ctx->lo;
+        call.leave64(v0, lo);
+        element<&GameData::MIN_REGEN_COUNT>(call.reg(a1)) = static_cast<uint32_t>(lo);
+        call.leave64(v1, ctx->lo1);
+        if (call.reg64(a0) == call.reg64(t0))
+        {
+            ctx->pc = 0x155234;
+            bozo_break(rdram, ctx, rt, 0x7);
+        }
+        call.leave(a1, call.reg(a1) + 4);
+        element<&GameData::MAX_REGEN_COUNT>(call.reg(a2)) = call.reg(v1);
+        call.leave(a2, call.reg(a2) + 4);
+        if (static_cast<int64_t>(call.reg64(a3)) < 0)
+            break;
         if (call.checkpoint(32, kMode4Scale)) return;
-        goto mode4Scale;
     }
 applyMultiplier:
     {
@@ -4536,25 +4533,26 @@ specialFullMessage:
     {
         const bool c = wide(level) != 0x14ull;
         call.leave(a0, 0);
-        if (c)
-            goto randomSpecial;
+        if (!c)
+        {
+            {
+                const uint32_t v0Value19 = call.reg(a1) + 0x1a8000u;
+                // type: v0Value19 TheGame 0x1a8000
+                gameMode = fieldAt<&TheGame::gameMode>(v0Value19 + 0x6650);
+                call.leave(v0, 4);
+                call.leave(v1, 1);
+                call.leave(a0, gameMode);
+            }
+            if (wide(gameMode) != 1ull)
+            {
+                const bool c = wide(gameMode) != 4ull;
+                call.leave(a0, 0);
+                if (c)
+                    goto randomSpecial;
+            }
+            call.leave(a0, 1);
+        }
     }
-    {
-        const uint32_t v0Value19 = call.reg(a1) + 0x1a8000u;
-        // type: v0Value19 TheGame 0x1a8000
-        gameMode = fieldAt<&TheGame::gameMode>(v0Value19 + 0x6650);
-        call.leave(v0, 4);
-        call.leave(v1, 1);
-        call.leave(a0, gameMode);
-    }
-    if (wide(gameMode) != 1ull)
-    {
-        const bool c = wide(gameMode) != 4ull;
-        call.leave(a0, 0);
-        if (c)
-            goto randomSpecial;
-    }
-    call.leave(a0, 1);
 randomSpecial:
     call.leave(a1, 2);
     if (call.callGuest(8, kMathfRand, kSpecialPicked)) return;
@@ -4666,22 +4664,22 @@ kindRepair:
     {
         const bool c = wide(vehicleKind) != 0x1e0ull;
         call.leave(v0, 0x250000);
-        if (c)
-            goto repair;
-    }
-    state3 = as<Vehicle>(call.reg(s1))->state;
-    call.leave(v1, state3);
-    {
-        const bool c = wide(state3) != 2ull;
-        call.leave(v0, 0x250000);
         if (!c)
         {
-            // type: s0 Pickups
-            as<Pickups>(self)->regenCounter[8] = 0;
-            goto taken;
+            state3 = as<Vehicle>(call.reg(s1))->state;
+            call.leave(v1, state3);
+            {
+                const bool c = wide(state3) != 2ull;
+                call.leave(v0, 0x250000);
+                if (!c)
+                {
+                    // type: s0 Pickups
+                    as<Pickups>(self)->regenCounter[8] = 0;
+                    goto taken;
+                }
+            }
         }
     }
-repair:
     {
         f[0] = call.read<uint32_t>(0x4f8d34); // 0.01f
         const uint32_t v0Value22 = call.reg(v0) - 0x38f0;
@@ -5032,9 +5030,9 @@ TMB_ROUTINE(0x1562c0, "GetClosestPickup__7PickupsP8_fvectori", calls, none)
             {
                 const uint32_t cs = as<PickupSlot>(pickupSlot)->cs;
                 drawMe = as<HierCsPool>(cs)->drawMe;
-                const uint32_t a1Value = cs + 0x10;
+                const uint32_t positionAt = cs + offsetof(HierCsPool, position);
                 call.leave(v0, drawMe);
-                call.leave(a1, a1Value);
+                call.leave(a1, positionAt);
             }
             if (wide(drawMe) != 0)
             {
@@ -5107,10 +5105,10 @@ kindSlot:
         const uint32_t hierCsPool = as<PickupSlot>(pickupSlot2 - 0x8)->cs;
         // type: hierCsPool HierCsPool
         drawMe2 = as<HierCsPool>(hierCsPool)->drawMe;
-        const uint32_t a1Value2 = hierCsPool + 0x10;
+        const uint32_t positionAt2 = hierCsPool + offsetof(HierCsPool, position);
         call.leave(v0, drawMe2);
         call.leave(v1, hierCsPool);
-        call.leave(a1, a1Value2);
+        call.leave(a1, positionAt2);
     }
     if (wide(drawMe2) != 0)
     {

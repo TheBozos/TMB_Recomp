@@ -1975,7 +1975,7 @@ cabled:
             const uint32_t heli = helicopter;
             const uint32_t self = helicopters;
             const uint32_t kind = static_cast<uint32_t>(static_cast<int8_t>(as<Helicopter>(heli)->kind));
-            const uint32_t v0Value3 = self + 0x20;
+            const uint32_t pointsAt = self + offsetof(Helicopters, points[0]);
             as<Helicopter>(heli)->points = self + 0x20;
             const uint64_t s1Value = call.reg64(s1);
             const uint32_t v0Value4 = kind << 2;
@@ -2156,9 +2156,7 @@ rated:
     {
         ctx->pc = 0x1382c8;
         bozo_break(rdram, ctx, rt, 0x7);
-        goto divide;
     }
-divide:
     bozo::div(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0));
     kind = static_cast<uint64_t>(static_cast<int8_t>(as<Helicopter>(self)->kind));
     call.leave64(v0, kind);
@@ -2459,9 +2457,7 @@ facing:
     if (bozo::fcond(ctx))
     {
         as<HelicopterUpdateFrame>(call.sp())->facingPitch = f[1];
-        goto pitchClamped;
     }
-pitchClamped:
     {
         const uint32_t model6 = as<Helicopter>(self)->model;
         const uint32_t a0Value4 = call.sp() + offsetof(HelicopterUpdateFrame, headingError);
@@ -2539,10 +2535,10 @@ attackPitchOnly:
         const uint32_t hierCsPool = as<Helicopter>(self)->model;
         // type: hierCsPool HierCsPool
         as<HierCsPool>(hierCsPool)->pitch = f[0];
-        const uint32_t a1Value2 = hierCsPool + 0x60;
-        const uint32_t a0Value5 = hierCsPool + 0x20;
-        call.leave(a0, a0Value5);
-        call.leave(a1, a1Value2);
+        const uint32_t rotationAt = hierCsPool + offsetof(HierCsPool, rotation);
+        const uint32_t matrixRow0At = hierCsPool + offsetof(HierCsPool, matrixRow0);
+        call.leave(a0, matrixRow0At);
+        call.leave(a1, rotationAt);
     }
     if (call.callGuest(8, kMathfRotMatrixRPH, kAttackMatrix)) return;
 attackMatrix:
@@ -2741,9 +2737,7 @@ rated:
     {
         ctx->pc = 0x1389c8;
         bozo_break(rdram, ctx, rt, 0x7);
-        goto divide;
     }
-divide:
     bozo::div(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0));
     {
         previousPoint = as<Helicopter>(self)->previousPoint;
@@ -2891,121 +2885,120 @@ byState:
         call.leave(v0, v0Value2);
         call.leave(s0, 1);
     }
-    if (wide(v0Value2) != 1ull)
-        goto notAttacking;
-    targetPlayer = as<Helicopter>(self)->targetPlayer;
-    call.leave(v0, targetPlayer);
-    f[1] = as<Helicopter>(self)->attackAltitude;
-    f[0] = as<Vehicle>(targetPlayer)->positionWord8;
-    f[13] = bozo::fadd(ctx, f[0], f[1]);
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[13]));
-    if (bozo::fcond(ctx))
+    if (wide(v0Value2) == 1ull)
     {
-        f[13] = f[20];
-    }
-    else
-    {
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[13], f[21]));
+        targetPlayer = as<Helicopter>(self)->targetPlayer;
+        call.leave(v0, targetPlayer);
+        f[1] = as<Helicopter>(self)->attackAltitude;
+        f[0] = as<Vehicle>(targetPlayer)->positionWord8;
+        f[13] = bozo::fadd(ctx, f[0], f[1]);
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[13]));
         if (bozo::fcond(ctx))
         {
-            f[13] = f[21];
-            goto followTarget;
+            f[13] = f[20];
         }
-    }
-followTarget:
-    f[14] = call.read<uint32_t>(0x4f8088); // 0.005f
-    f[15] = call.read<uint32_t>(0x4f808c); // 0.001f
-    f[12] = as<HierCsPool>(call.reg(v1))->positionZ;
-    goto easeHeight;
-notAttacking:
-    if (call.reg64(v0) != 0)
-    {
-        f[0] = as<Helicopter>(self)->climbRate;
-        goto rise;
-    }
-    f[0] = as<HierCsPool>(call.reg(v1))->positionZ;
-    bozo::fcompare(ctx, bozo::ps2f::le(f[21], f[0]));
-    if (!bozo::fcond(ctx))
-    {
-        f[1] = bozo::fsub(ctx, f[21], f[0]);
+        else
+        {
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[13], f[21]));
+            if (bozo::fcond(ctx))
+            {
+                f[13] = f[21];
+            }
+        }
+        f[14] = call.read<uint32_t>(0x4f8088); // 0.005f
+        f[15] = call.read<uint32_t>(0x4f808c); // 0.001f
+        f[12] = as<HierCsPool>(call.reg(v1))->positionZ;
     }
     else
     {
-        f[20] = call.read<uint32_t>(0x4f8090); // 0.001f
-        f[12] = as<Helicopter>(self)->climbRate;
+        if (call.reg64(v0) != 0)
+        {
+            f[0] = as<Helicopter>(self)->climbRate;
+            goto rise;
+        }
+        f[0] = as<HierCsPool>(call.reg(v1))->positionZ;
+        bozo::fcompare(ctx, bozo::ps2f::le(f[21], f[0]));
+        if (!bozo::fcond(ctx))
+        {
+            f[1] = bozo::fsub(ctx, f[21], f[0]);
+        }
+        else
+        {
+            f[20] = call.read<uint32_t>(0x4f8090); // 0.001f
+            f[12] = as<Helicopter>(self)->climbRate;
+            f[13] = 0;
+            f[14] = call.read<uint32_t>(0x4f8094); // 0.1f
+            f[15] = f[20];
+            if (call.callGuest(8, kSmoothEasyInTC, kClimbRateEased)) return;
+        climbRateEased:
+            as<Helicopter>(self)->climbRate = f[0];
+            f[13] = f[21];
+            model8 = as<Helicopter>(self)->model;
+            call.leave(v0, model8);
+            f[15] = f[20];
+            f[14] = call.read<uint32_t>(0x4f8098); // 0.01f
+            f[12] = as<HierCsPool>(model8)->positionZ;
+            if (call.callGuest(8, kSmoothEasyInTC, kClimbed)) return;
+        climbed:
+            model9 = as<Helicopter>(self)->model;
+            call.leave(v1, model9);
+            as<Helicopter>(self)->tooLow = 0;
+            as<HierCsPool>(model9)->positionZ = f[0];
+            goto climb;
+        }
+        call.leave(at, 0x40800000); // 4.0f
+        f[0] = 0x40800000u;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        if (!bozo::fcond(ctx))
+        {
+            as<Helicopter>(self)->tooLow = 0;
+        }
+        else
+        {
+            f[13] = call.read<uint32_t>(0x4f809c); // 0.244444f
+            f[14] = call.read<uint32_t>(0x4f80a0); // 0.03f
+            f[15] = call.read<uint32_t>(0x4f80a4); // 0.001f
+            f[12] = as<Helicopter>(self)->speed;
+            if (call.callGuest(8, kSmoothEasyInTC, kSlowed)) return;
+        slowed:
+            as<Helicopter>(self)->speed = f[0];
+            as<Helicopter>(self)->tooLow = call.reg(s0);
+            call.leave(v1, as<Helicopter>(self)->model);
+        }
+        f[0] = as<HierCsPool>(call.reg(v1))->positionZ;
+        call.leave(at, 0x3f400000); // 0.75f
+        f[13] = 0x3f400000u;
+        f[0] = bozo::fsub(ctx, f[21], f[0]);
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[13], f[0]));
+        if (!bozo::fcond(ctx))
+        {
+            f[12] = as<Helicopter>(self)->climbRate;
+        }
+        else
+        {
+            f[14] = call.read<uint32_t>(0x4f80a8); // 0.01f
+            f[15] = call.read<uint32_t>(0x4f80ac); // 0.001f
+            f[12] = as<Helicopter>(self)->climbRate;
+            if (call.callGuest(8, kSmoothEasyInTC, kDescentRateEased)) return;
+        descentRateEased:
+            as<Helicopter>(self)->climbRate = f[0];
+            call.leave(v1, as<Helicopter>(self)->model);
+            goto climb;
+        }
+        f[20] = call.read<uint32_t>(0x4f80b0); // 0.001f
         f[13] = 0;
-        f[14] = call.read<uint32_t>(0x4f8094); // 0.1f
+        f[14] = call.read<uint32_t>(0x4f80b4); // 0.04f
         f[15] = f[20];
-        if (call.callGuest(8, kSmoothEasyInTC, kClimbRateEased)) return;
-    climbRateEased:
+        if (call.callGuest(8, kSmoothEasyInTC, kLevelRateEased)) return;
+    levelRateEased:
         as<Helicopter>(self)->climbRate = f[0];
         f[13] = f[21];
-        model8 = as<Helicopter>(self)->model;
-        call.leave(v0, model8);
+        model10 = as<Helicopter>(self)->model;
+        call.leave(v0, model10);
         f[15] = f[20];
-        f[14] = call.read<uint32_t>(0x4f8098); // 0.01f
-        f[12] = as<HierCsPool>(model8)->positionZ;
-        if (call.callGuest(8, kSmoothEasyInTC, kClimbed)) return;
-    climbed:
-        model9 = as<Helicopter>(self)->model;
-        call.leave(v1, model9);
-        as<Helicopter>(self)->tooLow = 0;
-        as<HierCsPool>(model9)->positionZ = f[0];
-        goto climb;
+        f[14] = call.read<uint32_t>(0x4f80b8); // 0.03f
+        f[12] = as<HierCsPool>(model10)->positionZ;
     }
-    call.leave(at, 0x40800000); // 4.0f
-    f[0] = 0x40800000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    if (!bozo::fcond(ctx))
-    {
-        as<Helicopter>(self)->tooLow = 0;
-    }
-    else
-    {
-        f[13] = call.read<uint32_t>(0x4f809c); // 0.244444f
-        f[14] = call.read<uint32_t>(0x4f80a0); // 0.03f
-        f[15] = call.read<uint32_t>(0x4f80a4); // 0.001f
-        f[12] = as<Helicopter>(self)->speed;
-        if (call.callGuest(8, kSmoothEasyInTC, kSlowed)) return;
-    slowed:
-        as<Helicopter>(self)->speed = f[0];
-        as<Helicopter>(self)->tooLow = call.reg(s0);
-        call.leave(v1, as<Helicopter>(self)->model);
-    }
-    f[0] = as<HierCsPool>(call.reg(v1))->positionZ;
-    call.leave(at, 0x3f400000); // 0.75f
-    f[13] = 0x3f400000u;
-    f[0] = bozo::fsub(ctx, f[21], f[0]);
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[13], f[0]));
-    if (!bozo::fcond(ctx))
-    {
-        f[12] = as<Helicopter>(self)->climbRate;
-    }
-    else
-    {
-        f[14] = call.read<uint32_t>(0x4f80a8); // 0.01f
-        f[15] = call.read<uint32_t>(0x4f80ac); // 0.001f
-        f[12] = as<Helicopter>(self)->climbRate;
-        if (call.callGuest(8, kSmoothEasyInTC, kDescentRateEased)) return;
-    descentRateEased:
-        as<Helicopter>(self)->climbRate = f[0];
-        call.leave(v1, as<Helicopter>(self)->model);
-        goto climb;
-    }
-    f[20] = call.read<uint32_t>(0x4f80b0); // 0.001f
-    f[13] = 0;
-    f[14] = call.read<uint32_t>(0x4f80b4); // 0.04f
-    f[15] = f[20];
-    if (call.callGuest(8, kSmoothEasyInTC, kLevelRateEased)) return;
-levelRateEased:
-    as<Helicopter>(self)->climbRate = f[0];
-    f[13] = f[21];
-    model10 = as<Helicopter>(self)->model;
-    call.leave(v0, model10);
-    f[15] = f[20];
-    f[14] = call.read<uint32_t>(0x4f80b8); // 0.03f
-    f[12] = as<HierCsPool>(model10)->positionZ;
-easeHeight:
      if (call.callGuest(8, kSmoothEasyInTC, kHeightEased)) return;
 heightEased:
     model11 = as<Helicopter>(self)->model;

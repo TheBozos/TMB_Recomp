@@ -1453,30 +1453,27 @@ afterVehicleInit:
     if (wide(v0Value2) == 0)
     {
         call.leave(v0, as<Vehicle>(self)->playerIndex);
-        goto wrap;
     }
-    bozo::div(ctx->hi, ctx->lo, call.reg(a1), call.reg(a0));
-    if (call.reg64(a0) == 0)
+    else
     {
-        ctx->pc = 0x12b3d8;
-        bozo_break(rdram, ctx, rt, 0x7);
-        goto spread;
+        bozo::div(ctx->hi, ctx->lo, call.reg(a1), call.reg(a0));
+        if (call.reg64(a0) == 0)
+        {
+            ctx->pc = 0x12b3d8;
+            bozo_break(rdram, ctx, rt, 0x7);
+        }
+        playerIndex = as<Vehicle>(self)->playerIndex;
+        call.leave(v0, playerIndex);
+        lo = ctx->lo;
+        call.leave64(v1, lo);
+        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, playerIndex, static_cast<uint32_t>(lo)));
+        goto place;
     }
-spread:
-    playerIndex = as<Vehicle>(self)->playerIndex;
-    call.leave(v0, playerIndex);
-    lo = ctx->lo;
-    call.leave64(v1, lo);
-    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, playerIndex, static_cast<uint32_t>(lo)));
-    goto place;
-wrap:
     if (call.reg64(a1) == 0)
     {
         ctx->pc = 0x12b3f0;
         bozo_break(rdram, ctx, rt, 0x7);
-        goto remainder;
     }
-remainder:
     bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(a1));
     call.leave64(v1, ctx->hi);
 place:

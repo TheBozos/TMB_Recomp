@@ -1592,21 +1592,21 @@ TMB_ROUTINE(0x1fccb8, "viewUpdate__Fi", calls, none)
             f[0] = call.read<uint32_t>(0x4fa86c); // 0.0349066f
             f[1] = call.read<uint32_t>(0x4e0000u - 0x2e0);
             // rearViewRot;
-            const uint32_t s2Value = viewInfo3 + 0x20;
+            const uint32_t matrixRow0At = viewInfo3 + offsetof(HierCsPool, matrixRow0);
             as<HierCsPool>(viewInfo3)->roll = 0;
             // rearViewRot;
             f[1] = bozo::fadd(ctx, f[1], f[0]);
             f[2] = call.read<uint32_t>(0x4fa870); // 3.14159f
-            const uint32_t a1Value = viewInfo3 + 0x60;
+            const uint32_t rotationAt = viewInfo3 + offsetof(HierCsPool, rotation);
             f[1] = f[1] ^ 0x80000000;
             as<HierCsPool>(viewInfo3)->pitch = f[1];
             f[0] = element<&GameData::rearViewRot>(sym::rearViewRot.address + 0x8);
             f[0] = bozo::fadd(ctx, f[0], f[2]);
             as<HierCsPool>(viewInfo3)->yaw = f[0];
             call.leave(v0, sym::rearViewRot.address);
-            call.leave(a0, s2Value);
-            call.leave(a1, a1Value);
-            call.leave(s2, s2Value);
+            call.leave(a0, matrixRow0At);
+            call.leave(a1, rotationAt);
+            call.leave(s2, matrixRow0At);
         }
         if (call.callGuest(8, kMathfRotMatrixRPH, kRearRotated)) return;
     rearRotated:

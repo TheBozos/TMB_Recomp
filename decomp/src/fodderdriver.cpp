@@ -451,8 +451,8 @@ TMB_ROUTINE(0x12c5a0, "nextSegment__12FodderDriver", calls, none)
             {
                 const uint64_t a0Value = call.reg64(a0);
                 const uint32_t driver = static_cast<uint32_t>(a0Value);
-                const uint32_t a0Value2 = driver + 0x50;
-                const uint32_t a1Value = driver + 0x60;
+                const uint32_t nextDirXAt = driver + offsetof(FodderDriver, nextDirX);
+                const uint32_t afterDirXAt = driver + offsetof(FodderDriver, afterDirX);
                 const uint32_t next = as<FodderDriver>(driver)->nextPoint, after = as<FodderDriver>(driver)->afterPoint;
                 const uint32_t v0Value = after;
                 as<FodderDriver>(driver)->currentPoint = next;
@@ -461,8 +461,8 @@ TMB_ROUTINE(0x12c5a0, "nextSegment__12FodderDriver", calls, none)
                 self = static_cast<uint32_t>(s0Value2);
                 call.leave(v0, v0Value);
                 call.leave(v1, next);
-                call.leave(a0, a0Value2);
-                call.leave(a1, a1Value);
+                call.leave(a0, nextDirXAt);
+                call.leave(a1, afterDirXAt);
                 call.leave64(s0, s0Value2);
             }
         }
@@ -1479,9 +1479,7 @@ rated:
     {
         ctx->pc = 0x12bffc;
         bozo_break(rdram, ctx, rt, 0x7);
-        goto divide;
     }
-divide:
     bozo::div(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0));
     padDriveByte5 = as<Vehicle>(controls - 0x584)->padDriveByte5;
     call.leave(v0, padDriveByte5);
@@ -1528,8 +1526,8 @@ yawBounded:
         const uint32_t hierCsPool2 = as<FodderDriver>(fodderDriverSaved)->cs;
         // type: hierCsPool2 HierCsPool
         f[12] = as<HierCsPool>(hierCsPool2)->yaw;
-        const uint32_t a0Value3 = hierCsPool2 + 0x20;
-        call.leave(a0, a0Value3);
+        const uint32_t matrixRow0At = hierCsPool2 + offsetof(HierCsPool, matrixRow0);
+        call.leave(a0, matrixRow0At);
     }
     if (call.callGuest(8, kMathfRotMatrixH, kRotated)) return;
 rotated:
@@ -1767,10 +1765,10 @@ normalized:
         // type: vehicle2 Vehicle
         const uint32_t framesSinceCarHit = as<Vehicle>(vehicle2)->framesSinceCarHit;
         v0Value = static_cast<int64_t>(wide(framesSinceCarHit)) < 180;
-        const uint32_t s2Value = vehicle2 + 0x584;
+        const uint32_t padMask8At = vehicle2 + offsetof(Vehicle, padMask8);
         call.leave(v0, v0Value);
         call.leave(v1, vehicle2);
-        call.leave(s2, s2Value);
+        call.leave(s2, padMask8At);
         controls = call.reg(s2);
     }
     // type: s2 Vehicle 0x584

@@ -296,9 +296,9 @@ next:
     {
         const uint32_t playerVehicles = element<&TheGame::playerVehicles>(list);
         state = as<Vehicle>(playerVehicles)->state;
-        const uint32_t a2Value = playerVehicles + 0x1d0;
+        const uint32_t positionAt = playerVehicles + offsetof(Vehicle, position);
         call.leave(v0, state);
-        call.leave(a2, a2Value);
+        call.leave(a2, positionAt);
     }
     if (wide(state) != 0)
     {
@@ -2247,13 +2247,13 @@ TMB_ROUTINE(0x10d800, "activateGroup__15PedWorldManagerUc", calls, none)
                 const uint32_t v0Value = activeGroupCount + 1;
                 fieldAt<&PedWorldManager::activeGroupCount>(a2Value + 0x3934) = v0Value;
                 spawnCount = fieldAt<&PedAttractGroup::spawnCount>(pedAttractGroup + 0x1);
-                const uint32_t s2Value = pedAttractGroup + 0x630;
-                pedAttractSpawn = s2Value;
+                const uint32_t spawnsAt = pedAttractGroup + offsetof(PedAttractGroup, spawns[0]);
+                pedAttractSpawn = spawnsAt;
                 const uint64_t s3Value = spawnCount;
                 call.leave(v0, v0Value);
                 call.leave(v1, v1Value);
                 call.leave(a0, a0Value2);
-                call.leave(s2, s2Value);
+                call.leave(s2, spawnsAt);
                 call.leave64(s3, s3Value);
                 spawnsLeft = call.reg(s3);
                 call.leave(s6, pedAttractGroup);
@@ -4789,13 +4789,13 @@ gotId:
             // Pedestrian_s_animConfig;
             const uint64_t s1Value = call.reg64(s1);
             const uint32_t s0Value = pedestrian_s_animConfig + sym::Pedestrian_s_animConfig.address;
-            const uint32_t a1Value = hierCsPool + 0x10;
+            const uint32_t positionAt = hierCsPool + offsetof(HierCsPool, position);
             const uint32_t s0Value2 = call.reg(v0) + s0Value;
             const uint64_t a0Value = s1Value;
             pedestrian_s_animConfig = s0Value2;
             call.leave(v1, sym::Pedestrian_s_animConfig.address);
             call.leave64(a0, a0Value);
-            call.leave(a1, a1Value);
+            call.leave(a1, positionAt);
             call.leave(a2, currentPoint);
             call.leave(s0, s0Value2);
             call.leave(s2, hierCsPool);
@@ -5338,9 +5338,7 @@ rate:
     {
         ctx->pc = 0x10cc28;
         bozo_break(rdram, ctx, rt, 0x7);
-        goto divide;
     }
-divide:
     bozo::div(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0));
     viewBits = as<HierCsPool>(wordSaved)->viewBits;
     call.leave(v0, viewBits);

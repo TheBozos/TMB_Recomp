@@ -1640,13 +1640,13 @@ opcode17:
         context = as<DbsTraverseFrame>(call.sp())->context;
         const uint32_t matrixIndex = as<animtransform>(hierLink)->matrixIndex;
         const uint32_t matrices = as<animCharInstance>(context)->matrices;
-        const uint32_t a0Value2 = context + 4;
+        const uint32_t channelValuesAt = context + offsetof(animCharInstance, channelValues);
         const uint32_t v1Value12 = matrixIndex << 6;
         const uint32_t s3Value = matrices + v1Value12;
         angleChannel0 = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(hierLink)->angleChannel0)));
         call.leave(v0, context);
         call.leave64(v1, angleChannel0);
-        call.leave(a0, a0Value2);
+        call.leave(a0, channelValuesAt);
         call.leave(a1, matrices);
         call.leave(s3, s3Value);
     }

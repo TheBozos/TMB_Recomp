@@ -5625,65 +5625,63 @@ slotTaken:
     colorCycle = as<HierParticleEmitter>(hierParticleEmitterSaved)->colorCycle;
     call.leave(v0, colorCycle);
     call.leave(a1, 0xfe);
-    if (wide(colorCycle) == 0)
-        goto spin;
+    if (wide(colorCycle) != 0)
     {
-        const uint32_t colorCycleHalf = as<HierParticleEmitter>(hierParticleEmitterSaved)->colorCycleHalf;
-        const uint32_t colorCount = as<Fx>(particle)->colorCount;
-        const uint32_t v0Value = colorCycleHalf << 16;
-        frameMask = as<Fx>(particle)->frameMask;
-        const uint32_t v1Value2 = colorCount - 0x1;
-        a2Value = static_cast<uint32_t>(static_cast<int32_t>(v0Value) >> 16);
-        v1Value3 = v1Value2 << 12;
-        as<Fx>(particle)->lifetime = colorCycleHalf;
-        call.leave(v0, v0Value);
-        call.leave(v1, v1Value3);
-        call.leave(a0, colorCycleHalf);
-        call.leave(a2, a2Value);
-        call.leave(a3, frameMask);
-        call.leave(t0, 1);
+        {
+            const uint32_t colorCycleHalf = as<HierParticleEmitter>(hierParticleEmitterSaved)->colorCycleHalf;
+            const uint32_t colorCount = as<Fx>(particle)->colorCount;
+            const uint32_t v0Value = colorCycleHalf << 16;
+            frameMask = as<Fx>(particle)->frameMask;
+            const uint32_t v1Value2 = colorCount - 0x1;
+            a2Value = static_cast<uint32_t>(static_cast<int32_t>(v0Value) >> 16);
+            v1Value3 = v1Value2 << 12;
+            as<Fx>(particle)->lifetime = colorCycleHalf;
+            call.leave(v0, v0Value);
+            call.leave(v1, v1Value3);
+            call.leave(a0, colorCycleHalf);
+            call.leave(a2, a2Value);
+            call.leave(a3, frameMask);
+            call.leave(t0, 1);
+        }
+        bozo::divu(ctx->hi, ctx->lo, v1Value3, a2Value);
+        call.leave(a1, call.reg64(a1) < wide(frameMask));
+        if (wide(a2Value) == 0)
+        {
+            ctx->pc = 0x1e6a70;
+            bozo_break(rdram, ctx, rt, 0x7);
+        }
+        call.leave(v0, call.reg(a3) + 1);
+        if (call.reg64(a1) == 0)
+            call.leave64(t0, call.reg64(v0));
+        call.leave(a0, 0x1f);
+        lo = ctx->lo;
+        call.leave64(v1, lo);
+        as<Fx>(particle)->colorStep = static_cast<uint32_t>(lo);
+        if (call.reg64(a3) == 0x1full)
+        {
+            call.leave(v0, 0x1000);
+        }
+        else
+        {
+            call.leave(v0, call.reg64(a3) < 0x1full);
+            {
+                const bool c = call.reg64(v0) != 0;
+                call.leave(v0, 0x800);
+                if (!c)
+                {
+                    call.leave(v0, call.reg(t0) << 12);
+                    if (call.reg64(a2) == 0)
+                    {
+                        ctx->pc = 0x1e6aa8;
+                        bozo_break(rdram, ctx, rt, 0x7);
+                    }
+                    bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(a2));
+                    call.leave64(v0, ctx->lo);
+                }
+            }
+        }
+        as<Fx>(particle)->frameStep = call.reg(v0);
     }
-    bozo::divu(ctx->hi, ctx->lo, v1Value3, a2Value);
-    call.leave(a1, call.reg64(a1) < wide(frameMask));
-    if (wide(a2Value) == 0)
-    {
-        ctx->pc = 0x1e6a70;
-        bozo_break(rdram, ctx, rt, 0x7);
-        goto stepDivided;
-    }
-stepDivided:
-    call.leave(v0, call.reg(a3) + 1);
-    if (call.reg64(a1) == 0)
-        call.leave64(t0, call.reg64(v0));
-    call.leave(a0, 0x1f);
-    lo = ctx->lo;
-    call.leave64(v1, lo);
-    as<Fx>(particle)->colorStep = static_cast<uint32_t>(lo);
-    if (call.reg64(a3) == 0x1full)
-    {
-        call.leave(v0, 0x1000);
-        goto setRate;
-    }
-    call.leave(v0, call.reg64(a3) < 0x1full);
-    {
-        const bool c = call.reg64(v0) != 0;
-        call.leave(v0, 0x800);
-        if (c)
-            goto setRate;
-    }
-    call.leave(v0, call.reg(t0) << 12);
-    if (call.reg64(a2) == 0)
-    {
-        ctx->pc = 0x1e6aa8;
-        bozo_break(rdram, ctx, rt, 0x7);
-        goto rateDivide;
-    }
-rateDivide:
-    bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(a2));
-    call.leave64(v0, ctx->lo);
-setRate:
-    as<Fx>(particle)->frameStep = call.reg(v0);
-spin:
     f[12] = std::bit_cast<uint32_t>(as<HierParticleEmitter>(hierParticleEmitterSaved)->fxDc4);
     f[20] = 0;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[12], f[20]));
@@ -5714,9 +5712,7 @@ spin:
     if (bozo::fcond(ctx))
     {
         as<Fx>(particle)->drag = f[0];
-        goto readE48;
     }
-readE48:
     fxDec = as<HierParticleEmitter>(hierParticleEmitterSaved)->fxDec;
     call.leave(v0, fxDec);
     if (wide(fxDec) == 0)
@@ -5746,17 +5742,13 @@ readE48:
     if (bozo::fcond(ctx))
     {
         as<Fx>(particle)->growBase = f[0];
-        goto checkE50;
     }
-checkE50:
     f[0] = std::bit_cast<uint32_t>(as<HierParticleEmitter>(hierParticleEmitterSaved)->fxE24);
     bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[1]));
     if (!bozo::fcond(ctx))
     {
         as<Fx>(particle)->growRate = f[0];
-        goto checkE54;
     }
-checkE54:
     fxE28 = as<HierParticleEmitter>(hierParticleEmitterSaved)->fxE28;
     call.leave(v0, fxE28);
     if (wide(fxE28) == 0)
@@ -7209,10 +7201,10 @@ takeSlot:
         const uint32_t a2Value = call.reg(a2) + sym::FieldInfo.address;
         sdata->fxActiveTop = call.reg(s1);
         const uint32_t a1Value = a2Value + 0x40;
-        const uint32_t a0Value = fx2 + 0x2dc0;
+        const uint32_t motion0At = fx2 + offsetof(Fx, motion0);
         const uint32_t a3Value2 = call.reg(s2) << 5;
         call.leave(v1, v1Value3);
-        call.leave(a0, a0Value);
+        call.leave(a0, motion0At);
         call.leave(a1, a1Value);
         call.leave(a2, a2Value);
         call.leave(a3, a3Value2);
@@ -8438,9 +8430,7 @@ bounds:
     if (bozo::fcond(ctx))
     {
         as<FVector>(call.reg(s7))->x = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
-        goto widenMinY;
     }
-widenMinY:
     // type: s3 FVector
     // type: s4 FVector
     f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s7))->y);
@@ -8449,9 +8439,7 @@ widenMinY:
     if (bozo::fcond(ctx))
     {
         as<FVector>(call.reg(s7))->y = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
-        goto widenMinZ;
     }
-widenMinZ:
     // type: s3 FVector
     // type: s4 FVector
     f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s7))->z);
@@ -8460,9 +8448,7 @@ widenMinZ:
     if (bozo::fcond(ctx))
     {
         as<FVector>(call.reg(s7))->z = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
-        goto widenMaxX;
     }
-widenMaxX:
     // type: s3 FVector
     // type: s4 FVector
     f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s5))->x);
@@ -8471,9 +8457,7 @@ widenMaxX:
     if (bozo::fcond(ctx))
     {
         as<FVector>(call.reg(s5))->x = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
-        goto widenMaxY;
     }
-widenMaxY:
     // type: s3 FVector
     // type: s4 FVector
     f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s5))->y);
@@ -8482,9 +8466,7 @@ widenMaxY:
     if (bozo::fcond(ctx))
     {
         as<FVector>(call.reg(s5))->y = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
-        goto widenMaxZ;
     }
-widenMaxZ:
     // type: s3 FVector
     // type: s4 FVector
     f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s5))->z);
@@ -8493,7 +8475,6 @@ widenMaxZ:
     if (bozo::fcond(ctx))
     {
         as<FVector>(call.reg(s5))->z = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
-        goto noSpin;
     }
 noSpin:
     // type: s3 FVector
@@ -9523,7 +9504,6 @@ growMinX:
     if (bozo::fcond(ctx))
     {
         call.write<uint32_t>(call.reg(min), f[1]);
-        goto growMinY;
     }
 growMinY:
     f[0] = call.read<uint32_t>(call.reg(min) + 4);
@@ -9532,7 +9512,6 @@ growMinY:
     if (bozo::fcond(ctx))
     {
         call.write<uint32_t>(call.reg(min) + 4, f[1]);
-        goto growMinZ;
     }
 growMinZ:
     f[0] = call.read<uint32_t>(call.reg(min) + 8);
@@ -9541,7 +9520,6 @@ growMinZ:
     if (bozo::fcond(ctx))
     {
         call.write<uint32_t>(call.reg(min) + 8, f[1]);
-        goto growMaxX;
     }
 growMaxX:
     f[0] = call.read<uint32_t>(call.reg(max));
@@ -9550,7 +9528,6 @@ growMaxX:
     if (bozo::fcond(ctx))
     {
         call.write<uint32_t>(call.reg(max), f[1]);
-        goto growMaxY;
     }
 growMaxY:
     f[0] = call.read<uint32_t>(call.reg(max) + 4);
@@ -9559,7 +9536,6 @@ growMaxY:
     if (bozo::fcond(ctx))
     {
         call.write<uint32_t>(call.reg(max) + 4, f[1]);
-        goto growMaxZ;
     }
 growMaxZ:
     f[0] = call.read<uint32_t>(call.reg(max) + 8);
@@ -9568,7 +9544,6 @@ growMaxZ:
     if (bozo::fcond(ctx))
     {
         call.write<uint32_t>(call.reg(max) + 8, f[1]);
-        goto growMaxW;
     }
 growMaxW:
     {
@@ -9587,7 +9562,6 @@ growMaxW:
     if (bozo::fcond(ctx))
     {
         call.write<uint32_t>(call.reg(max) + 0xc, f[1]);
-        goto spawned;
     }
 spawned:
     call.leave(count, call.reg(count) + 1);
@@ -11834,7 +11808,6 @@ brightnessCompared:
     if (static_cast<int64_t>(call.reg64(v0)) < 0)
     {
         as<LensFlare>(lensFlare)->flags = 0;
-        goto nextFlare;
     }
 nextFlare:
     {
@@ -12411,7 +12384,6 @@ batch:
     {
         ctx->pc = 0x1e1718;
         bozo_break(call.ram, call.ctx, call.rt, 0x7);
-        goto batchTag;
     }
 batchTag:
     {
@@ -12644,7 +12616,6 @@ start:
     {
         ctx->pc = 0x1e1968;
         bozo_break(call.ram, call.ctx, call.rt, 0x7);
-        goto nextBatch;
     }
 nextBatch:
     call.leave64(v0, ctx->lo);
@@ -13308,7 +13279,6 @@ batchLoop:
     {
         ctx->pc = 0x1e1088;
         bozo_break(call.ram, call.ctx, call.rt, 0x7);
-        goto batchDivided;
     }
 batchDivided:
     call.leave64(v0, call.reg64(t7) | call.reg64(v0));
@@ -13467,7 +13437,6 @@ nextBatch:
     {
         ctx->pc = 0x1e123c;
         bozo_break(call.ram, call.ctx, call.rt, 0x7);
-        goto batchDone;
     }
 batchDone:
     call.leave64(v0, ctx->lo);
@@ -13686,7 +13655,6 @@ TMB_ROUTINE(0x1e19d8, "kitePacketInit__FP13_ParticleType", calls, none)
     {
         ctx->pc = 0x1e1bc0;
         bozo_break(call.ram, call.ctx, call.rt, 0x7);
-        goto constants;
     }
 constants:
     f[1] = call.read<uint32_t>(0x4fa6a0); // 0.501961f
@@ -14148,7 +14116,6 @@ constants:
     {
         ctx->pc = 0x1e2118;
         bozo_break(call.ram, call.ctx, call.rt, 0x7);
-        goto batchSize;
     }
 batchSize:
     as<Fx>(call.reg(cursor) - 0x10e8)->packet[272].x = 0;
@@ -14620,7 +14587,6 @@ fade:
     {
         ctx->pc = 0x1e2c48;
         bozo_break(call.ram, call.ctx, call.rt, 0x7);
-        goto batch;
     }
 batch:
     as<Fx>(call.reg(cursor) - 0x118)->packet[19].z = f[4];
@@ -16473,7 +16439,6 @@ dragClamp:
     if (bozo::fcond(ctx))
     {
         f[3] = f[1];
-        goto dragRamp;
     }
 dragRamp:
     {
@@ -16726,7 +16691,6 @@ boxMinX:
     if (bozo::fcond(ctx))
     {
         as<ParticleMoveFrame>(call.sp())->boxMinX = f[1];
-        goto boxMinY;
     }
 boxMinY:
     // type: v0 FVector
@@ -16736,7 +16700,6 @@ boxMinY:
     if (bozo::fcond(ctx))
     {
         as<ParticleMoveFrame>(call.sp())->boxMinY = f[1];
-        goto boxMinZ;
     }
 boxMinZ:
     // type: v0 FVector
@@ -16746,7 +16709,6 @@ boxMinZ:
     if (bozo::fcond(ctx))
     {
         as<ParticleMoveFrame>(call.sp())->boxMinZ = f[1];
-        goto boxMaxX;
     }
 boxMaxX:
     // type: v0 FVector
@@ -16756,7 +16718,6 @@ boxMaxX:
     if (bozo::fcond(ctx))
     {
         as<ParticleMoveFrame>(call.sp())->boxMaxX = f[1];
-        goto boxMaxY;
     }
 boxMaxY:
     // type: v0 FVector
@@ -16766,7 +16727,6 @@ boxMaxY:
     if (bozo::fcond(ctx))
     {
         as<ParticleMoveFrame>(call.sp())->boxMaxY = f[1];
-        goto boxMaxZ;
     }
 boxMaxZ:
     // type: v0 FVector
@@ -16776,7 +16736,6 @@ boxMaxZ:
     if (bozo::fcond(ctx))
     {
         as<ParticleMoveFrame>(call.sp())->boxMaxZ = f[1];
-        goto size;
     }
 size:
     f[4] = as<Fx>(call.reg(s1))->growRate;
@@ -16879,20 +16838,21 @@ largest:
     if (call.reg64(v0) != 0)
     {
         call.leave(v1, call.read<uint8_t>(call.reg(a3)));
-        goto flagStore;
     }
-    call.leave(v0, call.reg(s5) + call.reg(s4));
-    // type: v0 FVector
-    f[0] = as<ParticleMoveFrame>(call.sp())->largestSize;
-    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->w);
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    if (bozo::fcond(ctx))
+    else
     {
-        as<ParticleMoveFrame>(call.sp())->largestSize = f[1];
-        goto flagByte;
+        call.leave(v0, call.reg(s5) + call.reg(s4));
+        // type: v0 FVector
+        f[0] = as<ParticleMoveFrame>(call.sp())->largestSize;
+        f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->w);
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        if (bozo::fcond(ctx))
+        {
+            as<ParticleMoveFrame>(call.sp())->largestSize = f[1];
+        }
+    flagByte:
+        call.leave(v1, call.read<uint8_t>(call.reg(a3)));
     }
-flagByte:
-    call.leave(v1, call.read<uint8_t>(call.reg(a3)));
 flagStore:
     call.leave(v0, call.reg(a3) + call.reg(t0));
     call.write<uint8_t>(call.reg(v0), call.reg(v1));

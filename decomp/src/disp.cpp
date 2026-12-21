@@ -912,7 +912,6 @@ haveTag:
     {
         ctx->pc = 0x1c1924;
         bozo_break(call.ram, call.ctx, call.rt, 0x7);
-        goto divide;
     }
 divide:
     bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1));

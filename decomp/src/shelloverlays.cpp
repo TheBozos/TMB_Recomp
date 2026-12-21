@@ -3160,216 +3160,208 @@ player:
     if (call.callGuest(8, kInputGetInput, kPlayerDown)) return;
 playerDown:
     call.leave(t0, sdata->gCurrentMenuSelection);
-    if (call.reg64(v0) == 0)
-        goto playerNotDown;
-    call.leave(t1, call.reg(s3) + 0x64e8);
-    if (call.reg64(s1) == 0)
+    if (call.reg64(v0) != 0)
     {
-        ctx->pc = 0x167d30;
-        bozo_break(rdram, ctx, rt, 0x7);
-        goto downStep;
+        call.leave(t1, call.reg(s3) + 0x64e8);
+        if (call.reg64(s1) == 0)
+        {
+            ctx->pc = 0x167d30;
+            bozo_break(rdram, ctx, rt, 0x7);
+        }
+        call.leave(a0, 0x10000);
+        call.leave(v0, call.reg(t0) + 1);
+        shell3 = sdata->shell;
+        call.leave(a3, shell3);
+        bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(s1));
+        {
+            a0Value2 = shell3 + 0x1a1ccu;
+            call.leave(a0, a0Value2);
+            call.leave(a2, 1);
+        }
+        hi = ctx->hi;
+        call.leave64(a1, hi);
+        {
+            const uint64_t gCurrentMenuSelection2 = hi;
+            const uint32_t v1Value = static_cast<uint32_t>(gCurrentMenuSelection2) << 2;
+            sdata->gCurrentMenuSelection = static_cast<uint32_t>(gCurrentMenuSelection2);
+            const uint32_t v1Value2 = v1Value + call.reg(t1);
+            // type: v1Value2 GameData 0x2117e8
+            const uint32_t mapMenu2LevelNum2 = element<&GameData::mapMenu2LevelNum>(v1Value2);
+            const uint32_t v0Value5 = mapMenu2LevelNum2 << 2;
+            const uint32_t a0Value3 = a0Value2 + v0Value5;
+            // type: a0Value3 ShellInfo 0x1a1cc
+            levelLocked = element<&ShellInfo::levelLocked>(a0Value3);
+            const uint32_t s0Value = call.reg(s2) + 1;
+            call.leave(v0, v0Value5);
+            call.leave(v1, levelLocked);
+            call.leave(a0, a0Value3);
+            call.leave64(t0, gCurrentMenuSelection2);
+            call.leave(s0, s0Value);
+        }
+        if (wide(levelLocked) == 1ull)
+        {
+            call.leave(v0, call.reg(t0) + 1);
+            while (true)
+            {
+        skipDown:
+                if (call.reg64(s1) == 0)
+                {
+                    ctx->pc = 0x167d84;
+                    bozo_break(rdram, ctx, rt, 0x7);
+                }
+                bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(s1));
+                {
+                    a0Value5 = call.reg(a3) + 0x1a1ccu;
+                    call.leave(a0, a0Value5);
+                    call.leave(a2, 1);
+                }
+                hi2 = ctx->hi;
+                call.leave64(a1, hi2);
+                {
+                    const uint64_t gCurrentMenuSelection3 = hi2;
+                    const uint32_t v1Value3 = static_cast<uint32_t>(gCurrentMenuSelection3) << 2;
+                    sdata->gCurrentMenuSelection = static_cast<uint32_t>(gCurrentMenuSelection3);
+                    const uint32_t v1Value4 = v1Value3 + call.reg(t1);
+                    // type: v1Value4 GameData 0x2117e8
+                    const uint32_t mapMenu2LevelNum3 = element<&GameData::mapMenu2LevelNum>(v1Value4);
+                    const uint32_t v0Value6 = mapMenu2LevelNum3 << 2;
+                    const uint32_t a0Value6 = a0Value5 + v0Value6;
+                    // type: a0Value6 ShellInfo 0x1a1cc
+                    levelLocked2 = element<&ShellInfo::levelLocked>(a0Value6);
+                    const uint32_t v0Value7 = static_cast<uint32_t>(gCurrentMenuSelection3) + 1;
+                    call.leave(v0, v0Value7);
+                    call.leave(v1, levelLocked2);
+                    call.leave(a0, a0Value6);
+                    call.leave64(t0, gCurrentMenuSelection3);
+                }
+                if (wide(levelLocked2) != 1ull)
+                    break;
+                if (call.checkpoint(32, kSkipDown)) return;
+            }
+        }
+        call.leave(a0, 0x2c);
+        if (call.callGuest(8, kPlayRTShellSound, kPlayerDownSound)) return;
+    playerDownSound:
+        call.leave(v0, sdata->game);
     }
-downStep:
-    call.leave(a0, 0x10000);
-    call.leave(v0, call.reg(t0) + 1);
-    shell3 = sdata->shell;
-    call.leave(a3, shell3);
-    bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(s1));
+    else
     {
-        a0Value2 = shell3 + 0x1a1ccu;
-        call.leave(a0, a0Value2);
-        call.leave(a2, 1);
+        call.move(a1, s0);
+        call.leave(a0, 0x10);
+        if (call.callGuest(8, kInputGetInput, kPlayerUp)) return;
+    playerUp:
+        call.leave(t0, sdata->gCurrentMenuSelection);
+        if (call.reg64(v0) != 0)
+        {
+            call.leave(v0, call.reg(t0) - 0x1);
+            if (call.reg64(t0) == 0)
+            {
+                const uint64_t gCurrentMenuSelection7 = call.reg64(s1);
+                sdata->gCurrentMenuSelection = static_cast<uint32_t>(gCurrentMenuSelection7);
+                const uint32_t v0Value8 = static_cast<uint32_t>(gCurrentMenuSelection7) - 0x1;
+                call.leave(v0, v0Value8);
+                call.leave64(t0, gCurrentMenuSelection7);
+            }
+            call.leave(a3, call.reg(s3) + 0x64e8);
+            if (static_cast<int64_t>(call.reg64(v0)) < 0)
+            {
+                call.leave(v0, 0 - call.reg(v0));
+            }
+            if (call.reg64(s1) == 0)
+            {
+                ctx->pc = 0x167e10;
+                bozo_break(rdram, ctx, rt, 0x7);
+            }
+            bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(s1));
+            {
+                const uint32_t shell = sdata->shell;
+                a0Value8 = shell + 0x1a1ccu;
+                call.leave(a0, a0Value8);
+                call.leave(a2, 1);
+                call.leave(t1, shell);
+            }
+            hi3 = ctx->hi;
+            call.leave64(a1, hi3);
+            {
+                const uint64_t gCurrentMenuSelection4 = hi3;
+                const uint32_t v1Value5 = static_cast<uint32_t>(gCurrentMenuSelection4) << 2;
+                sdata->gCurrentMenuSelection = static_cast<uint32_t>(gCurrentMenuSelection4);
+                const uint32_t v1Value6 = v1Value5 + call.reg(a3);
+                // type: v1Value6 GameData 0x2117e8
+                const uint32_t mapMenu2LevelNum4 = element<&GameData::mapMenu2LevelNum>(v1Value6);
+                const uint32_t v0Value9 = mapMenu2LevelNum4 << 2;
+                const uint32_t a0Value9 = a0Value8 + v0Value9;
+                // type: a0Value9 ShellInfo 0x1a1cc
+                levelLocked3 = element<&ShellInfo::levelLocked>(a0Value9);
+                const uint32_t s0Value2 = call.reg(s2) + 1;
+                call.leave(v0, v0Value9);
+                call.leave(v1, levelLocked3);
+                call.leave(a0, a0Value9);
+                call.leave64(t0, gCurrentMenuSelection4);
+                call.leave(s0, s0Value2);
+            }
+            if (wide(levelLocked3) == 1ull)
+            {
+                while (true)
+                {
+            skipUp:
+                    call.leave(v0, call.reg(t0) - 0x1);
+                    if (call.reg64(t0) == 0)
+                    {
+                        const uint64_t gCurrentMenuSelection8 = call.reg64(s1);
+                        sdata->gCurrentMenuSelection = static_cast<uint32_t>(gCurrentMenuSelection8);
+                        const uint32_t v0Value10 = static_cast<uint32_t>(gCurrentMenuSelection8) - 0x1;
+                        call.leave(v0, v0Value10);
+                        call.leave64(t0, gCurrentMenuSelection8);
+                    }
+                    call.leave(a3, call.reg(s3) + 0x64e8);
+                    if (static_cast<int64_t>(call.reg64(v0)) < 0)
+                    {
+                        call.leave(v0, 0 - call.reg(v0));
+                    }
+                    if (call.reg64(s1) == 0)
+                    {
+                        ctx->pc = 0x167e7c;
+                        bozo_break(rdram, ctx, rt, 0x7);
+                    }
+                    bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(s1));
+                    {
+                        a0Value11 = call.reg(t1) + 0x1a1ccu;
+                        call.leave(a0, a0Value11);
+                        call.leave(a2, 1);
+                    }
+                    hi4 = ctx->hi;
+                    call.leave64(a1, hi4);
+                    {
+                        const uint64_t gCurrentMenuSelection5 = hi4;
+                        const uint32_t v1Value7 = static_cast<uint32_t>(gCurrentMenuSelection5) << 2;
+                        sdata->gCurrentMenuSelection = static_cast<uint32_t>(gCurrentMenuSelection5);
+                        const uint32_t v1Value8 = v1Value7 + call.reg(a3);
+                        // type: v1Value8 GameData 0x2117e8
+                        const uint32_t mapMenu2LevelNum5 = element<&GameData::mapMenu2LevelNum>(v1Value8);
+                        const uint32_t v0Value11 = mapMenu2LevelNum5 << 2;
+                        const uint32_t a0Value12 = a0Value11 + v0Value11;
+                        // type: a0Value12 ShellInfo 0x1a1cc
+                        levelLocked4 = element<&ShellInfo::levelLocked>(a0Value12);
+                        call.leave(v0, v0Value11);
+                        call.leave(v1, levelLocked4);
+                        call.leave(a0, a0Value12);
+                        call.leave64(t0, gCurrentMenuSelection5);
+                    }
+                    if (wide(levelLocked4) != 1ull)
+                        break;
+                    if (call.checkpoint(32, kSkipUp)) return;
+                }
+            }
+            call.leave(a0, 0x2b);
+            if (call.callGuest(8, kPlayRTShellSound, kPlayerUpSound)) return;
+        playerUpSound:
+            call.leave(v0, sdata->game);
+            goto nextPlayer;
+        }
+        call.leave(s0, call.reg(s2) + 1);
+        call.leave(v0, sdata->game);
     }
-    hi = ctx->hi;
-    call.leave64(a1, hi);
-    {
-        const uint64_t gCurrentMenuSelection2 = hi;
-        const uint32_t v1Value = static_cast<uint32_t>(gCurrentMenuSelection2) << 2;
-        sdata->gCurrentMenuSelection = static_cast<uint32_t>(gCurrentMenuSelection2);
-        const uint32_t v1Value2 = v1Value + call.reg(t1);
-        // type: v1Value2 GameData 0x2117e8
-        const uint32_t mapMenu2LevelNum2 = element<&GameData::mapMenu2LevelNum>(v1Value2);
-        const uint32_t v0Value5 = mapMenu2LevelNum2 << 2;
-        const uint32_t a0Value3 = a0Value2 + v0Value5;
-        // type: a0Value3 ShellInfo 0x1a1cc
-        levelLocked = element<&ShellInfo::levelLocked>(a0Value3);
-        const uint32_t s0Value = call.reg(s2) + 1;
-        call.leave(v0, v0Value5);
-        call.leave(v1, levelLocked);
-        call.leave(a0, a0Value3);
-        call.leave64(t0, gCurrentMenuSelection2);
-        call.leave(s0, s0Value);
-    }
-    if (wide(levelLocked) != 1ull)
-        goto downSound;
-    call.leave(v0, call.reg(t0) + 1);
-skipDown:
-    if (call.reg64(s1) == 0)
-    {
-        ctx->pc = 0x167d84;
-        bozo_break(rdram, ctx, rt, 0x7);
-        goto skipDownStep;
-    }
-skipDownStep:
-    bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(s1));
-    {
-        a0Value5 = call.reg(a3) + 0x1a1ccu;
-        call.leave(a0, a0Value5);
-        call.leave(a2, 1);
-    }
-    hi2 = ctx->hi;
-    call.leave64(a1, hi2);
-    {
-        const uint64_t gCurrentMenuSelection3 = hi2;
-        const uint32_t v1Value3 = static_cast<uint32_t>(gCurrentMenuSelection3) << 2;
-        sdata->gCurrentMenuSelection = static_cast<uint32_t>(gCurrentMenuSelection3);
-        const uint32_t v1Value4 = v1Value3 + call.reg(t1);
-        // type: v1Value4 GameData 0x2117e8
-        const uint32_t mapMenu2LevelNum3 = element<&GameData::mapMenu2LevelNum>(v1Value4);
-        const uint32_t v0Value6 = mapMenu2LevelNum3 << 2;
-        const uint32_t a0Value6 = a0Value5 + v0Value6;
-        // type: a0Value6 ShellInfo 0x1a1cc
-        levelLocked2 = element<&ShellInfo::levelLocked>(a0Value6);
-        const uint32_t v0Value7 = static_cast<uint32_t>(gCurrentMenuSelection3) + 1;
-        call.leave(v0, v0Value7);
-        call.leave(v1, levelLocked2);
-        call.leave(a0, a0Value6);
-        call.leave64(t0, gCurrentMenuSelection3);
-    }
-    if (wide(levelLocked2) == 1ull)
-    {
-        if (call.checkpoint(32, kSkipDown)) return;
-        goto skipDown;
-    }
-downSound:
-    call.leave(a0, 0x2c);
-    if (call.callGuest(8, kPlayRTShellSound, kPlayerDownSound)) return;
-playerDownSound:
-    call.leave(v0, sdata->game);
-    goto nextPlayer;
-playerNotDown:
-    call.move(a1, s0);
-    call.leave(a0, 0x10);
-    if (call.callGuest(8, kInputGetInput, kPlayerUp)) return;
-playerUp:
-    call.leave(t0, sdata->gCurrentMenuSelection);
-    if (call.reg64(v0) == 0)
-        goto playerNoInput;
-    call.leave(v0, call.reg(t0) - 0x1);
-    if (call.reg64(t0) == 0)
-    {
-        const uint64_t gCurrentMenuSelection7 = call.reg64(s1);
-        sdata->gCurrentMenuSelection = static_cast<uint32_t>(gCurrentMenuSelection7);
-        const uint32_t v0Value8 = static_cast<uint32_t>(gCurrentMenuSelection7) - 0x1;
-        call.leave(v0, v0Value8);
-        call.leave64(t0, gCurrentMenuSelection7);
-    }
-    call.leave(a3, call.reg(s3) + 0x64e8);
-    if (static_cast<int64_t>(call.reg64(v0)) < 0)
-    {
-        call.leave(v0, 0 - call.reg(v0));
-        goto upMod;
-    }
-upMod:
-    if (call.reg64(s1) == 0)
-    {
-        ctx->pc = 0x167e10;
-        bozo_break(rdram, ctx, rt, 0x7);
-        goto upDivide;
-    }
-upDivide:
-    bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(s1));
-    {
-        const uint32_t shell = sdata->shell;
-        a0Value8 = shell + 0x1a1ccu;
-        call.leave(a0, a0Value8);
-        call.leave(a2, 1);
-        call.leave(t1, shell);
-    }
-    hi3 = ctx->hi;
-    call.leave64(a1, hi3);
-    {
-        const uint64_t gCurrentMenuSelection4 = hi3;
-        const uint32_t v1Value5 = static_cast<uint32_t>(gCurrentMenuSelection4) << 2;
-        sdata->gCurrentMenuSelection = static_cast<uint32_t>(gCurrentMenuSelection4);
-        const uint32_t v1Value6 = v1Value5 + call.reg(a3);
-        // type: v1Value6 GameData 0x2117e8
-        const uint32_t mapMenu2LevelNum4 = element<&GameData::mapMenu2LevelNum>(v1Value6);
-        const uint32_t v0Value9 = mapMenu2LevelNum4 << 2;
-        const uint32_t a0Value9 = a0Value8 + v0Value9;
-        // type: a0Value9 ShellInfo 0x1a1cc
-        levelLocked3 = element<&ShellInfo::levelLocked>(a0Value9);
-        const uint32_t s0Value2 = call.reg(s2) + 1;
-        call.leave(v0, v0Value9);
-        call.leave(v1, levelLocked3);
-        call.leave(a0, a0Value9);
-        call.leave64(t0, gCurrentMenuSelection4);
-        call.leave(s0, s0Value2);
-    }
-    if (wide(levelLocked3) != 1ull)
-        goto upSound;
-skipUp:
-    call.leave(v0, call.reg(t0) - 0x1);
-    if (call.reg64(t0) == 0)
-    {
-        const uint64_t gCurrentMenuSelection8 = call.reg64(s1);
-        sdata->gCurrentMenuSelection = static_cast<uint32_t>(gCurrentMenuSelection8);
-        const uint32_t v0Value10 = static_cast<uint32_t>(gCurrentMenuSelection8) - 0x1;
-        call.leave(v0, v0Value10);
-        call.leave64(t0, gCurrentMenuSelection8);
-    }
-    call.leave(a3, call.reg(s3) + 0x64e8);
-    if (static_cast<int64_t>(call.reg64(v0)) < 0)
-    {
-        call.leave(v0, 0 - call.reg(v0));
-        goto skipUpMod;
-    }
-skipUpMod:
-    if (call.reg64(s1) == 0)
-    {
-        ctx->pc = 0x167e7c;
-        bozo_break(rdram, ctx, rt, 0x7);
-        goto skipUpDivide;
-    }
-skipUpDivide:
-    bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(s1));
-    {
-        a0Value11 = call.reg(t1) + 0x1a1ccu;
-        call.leave(a0, a0Value11);
-        call.leave(a2, 1);
-    }
-    hi4 = ctx->hi;
-    call.leave64(a1, hi4);
-    {
-        const uint64_t gCurrentMenuSelection5 = hi4;
-        const uint32_t v1Value7 = static_cast<uint32_t>(gCurrentMenuSelection5) << 2;
-        sdata->gCurrentMenuSelection = static_cast<uint32_t>(gCurrentMenuSelection5);
-        const uint32_t v1Value8 = v1Value7 + call.reg(a3);
-        // type: v1Value8 GameData 0x2117e8
-        const uint32_t mapMenu2LevelNum5 = element<&GameData::mapMenu2LevelNum>(v1Value8);
-        const uint32_t v0Value11 = mapMenu2LevelNum5 << 2;
-        const uint32_t a0Value12 = a0Value11 + v0Value11;
-        // type: a0Value12 ShellInfo 0x1a1cc
-        levelLocked4 = element<&ShellInfo::levelLocked>(a0Value12);
-        call.leave(v0, v0Value11);
-        call.leave(v1, levelLocked4);
-        call.leave(a0, a0Value12);
-        call.leave64(t0, gCurrentMenuSelection5);
-    }
-    if (wide(levelLocked4) == 1ull)
-    {
-        if (call.checkpoint(32, kSkipUp)) return;
-        goto skipUp;
-    }
-upSound:
-    call.leave(a0, 0x2b);
-    if (call.callGuest(8, kPlayRTShellSound, kPlayerUpSound)) return;
-playerUpSound:
-    call.leave(v0, sdata->game);
-    goto nextPlayer;
-playerNoInput:
-    call.leave(s0, call.reg(s2) + 1);
-    call.leave(v0, sdata->game);
 nextPlayer:
     {
         const uint64_t s0Value3 = call.reg64(s0);
@@ -3405,9 +3397,7 @@ padDown:
     {
         ctx->pc = 0x167f18;
         bozo_break(rdram, ctx, rt, 0x7);
-        goto padDownStep;
     }
-padDownStep:
     call.leave(s3, 0x440000);
     shell4 = sdata->shell;
     call.leave(a0, shell4);
@@ -3453,9 +3443,7 @@ padSkipDown:
     {
         ctx->pc = 0x167f7c;
         bozo_break(rdram, ctx, rt, 0x7);
-        goto padSkipDownStep;
     }
-padSkipDownStep:
     bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(s1));
     hi6 = ctx->hi;
     {
@@ -3493,112 +3481,104 @@ padNotDown:
     if (call.callGuest(8, kInputGetInput, kPadUp)) return;
 padUp:
     call.leave(t0, sdata->gCurrentMenuSelection);
-    if (call.reg64(v0) == 0)
-        goto noInput;
-    call.leave(v0, call.reg(t0) - 0x1);
-    if (call.reg64(t0) == 0)
+    if (call.reg64(v0) != 0)
     {
-        const uint64_t gCurrentMenuSelection9 = call.reg64(s1);
-        sdata->gCurrentMenuSelection = static_cast<uint32_t>(gCurrentMenuSelection9);
-        const uint32_t v0Value19 = static_cast<uint32_t>(gCurrentMenuSelection9) - 0x1;
-        call.leave(v0, v0Value19);
-        call.leave64(t0, gCurrentMenuSelection9);
+        call.leave(v0, call.reg(t0) - 0x1);
+        if (call.reg64(t0) == 0)
+        {
+            const uint64_t gCurrentMenuSelection9 = call.reg64(s1);
+            sdata->gCurrentMenuSelection = static_cast<uint32_t>(gCurrentMenuSelection9);
+            const uint32_t v0Value19 = static_cast<uint32_t>(gCurrentMenuSelection9) - 0x1;
+            call.leave(v0, v0Value19);
+            call.leave64(t0, gCurrentMenuSelection9);
+        }
+        if (call.reg64(s1) == 0)
+        {
+            ctx->pc = 0x167fec;
+            bozo_break(rdram, ctx, rt, 0x7);
+        }
+        if (static_cast<int64_t>(call.reg64(v0)) < 0)
+        {
+            call.leave(v0, 0 - call.reg(v0));
+        }
+        shell5 = sdata->shell;
+        call.leave(v1, shell5);
+        bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(s1));
+        {
+            // mapMenu2LevelNum;
+            a2Value = shell5 + 0x1a1ccu;
+            call.leave64(v0, 0x1a1ccull);
+            call.leave(a1, 1);
+            call.leave(a2, a2Value);
+            call.leave(a3, sym::mapMenu2LevelNum.address);
+            call.leave(s3, 0x440000);
+        }
+        hi7 = ctx->hi;
+        {
+            const uint64_t gCurrentMenuSelection = hi7;
+            const uint32_t v1Value15 = static_cast<uint32_t>(gCurrentMenuSelection) << 2;
+            sdata->gCurrentMenuSelection = static_cast<uint32_t>(gCurrentMenuSelection);
+            const uint32_t v1Value16 = v1Value15 + call.reg(a3);
+            // type: v1Value16 GameData 0x2117e8
+            const uint32_t mapMenu2LevelNum8 = element<&GameData::mapMenu2LevelNum>(v1Value16);
+            const uint32_t v0Value21 = mapMenu2LevelNum8 << 2;
+            const uint32_t v0Value22 = a2Value + v0Value21;
+            // type: v0Value22 ShellInfo 0x1a1cc
+            levelLocked7 = element<&ShellInfo::levelLocked>(v0Value22);
+            const uint64_t a2Value2 = wide(a2Value);
+            call.leave(v0, v0Value22);
+            call.leave(v1, levelLocked7);
+            call.leave64(a0, a2Value2);
+            call.leave64(t0, gCurrentMenuSelection);
+        }
+        if (wide(levelLocked7) == 1ull)
+        {
+            call.leave(a2, 0);
+            while (true)
+            {
+        padSkipUp:
+                if (call.reg64(t0) == 0)
+                {
+                    call.move(t0, s1);
+                }
+                call.leave(v0, call.reg(t0) - 0x1);
+                if (call.reg64(s1) == call.reg64(a2))
+                {
+                    ctx->pc = 0x168058;
+                    bozo_break(rdram, ctx, rt, 0x7);
+                }
+                if (static_cast<int64_t>(call.reg64(v0)) < 0)
+                {
+                    call.leave(v0, 0 - call.reg(v0));
+                }
+                bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(s1));
+                hi8 = ctx->hi;
+                {
+                    const uint64_t v1Value17 = hi8;
+                    const uint32_t v0Value23 = static_cast<uint32_t>(v1Value17) << 2;
+                    const uint32_t v0Value24 = v0Value23 + call.reg(a3);
+                    // type: v0Value24 GameData 0x2117e8
+                    const uint32_t mapMenu2LevelNum9 = element<&GameData::mapMenu2LevelNum>(v0Value24);
+                    const uint32_t v1Value18 = mapMenu2LevelNum9 << 2;
+                    const uint32_t v1Value19 = call.reg(a0) + v1Value18;
+                    // type: v1Value19 ShellInfo 0x1a1cc
+                    levelLocked8 = element<&ShellInfo::levelLocked>(v1Value19);
+                    call.leave(v0, levelLocked8);
+                    call.leave(v1, v1Value19);
+                    call.leave64(t0, v1Value17);
+                }
+                if (wide(levelLocked8) != call.reg64(a1))
+                    break;
+                if (call.checkpoint(32, kPadSkipUp)) return;
+            }
+            sdata->gCurrentMenuSelection = call.reg(t0);
+        }
+        call.leave(a0, 0x2b);
+        if (call.callGuest(8, kPlayRTShellSound, kPadUpSound)) return;
+    padUpSound:
+        call.leave(t0, sdata->gCurrentMenuSelection);
+        goto checkFlagged;
     }
-    if (call.reg64(s1) == 0)
-    {
-        ctx->pc = 0x167fec;
-        bozo_break(rdram, ctx, rt, 0x7);
-        goto padUpMod;
-    }
-padUpMod:
-    if (static_cast<int64_t>(call.reg64(v0)) < 0)
-    {
-        call.leave(v0, 0 - call.reg(v0));
-        goto padUpDivide;
-    }
-padUpDivide:
-    shell5 = sdata->shell;
-    call.leave(v1, shell5);
-    bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(s1));
-    {
-        // mapMenu2LevelNum;
-        a2Value = shell5 + 0x1a1ccu;
-        call.leave64(v0, 0x1a1ccull);
-        call.leave(a1, 1);
-        call.leave(a2, a2Value);
-        call.leave(a3, sym::mapMenu2LevelNum.address);
-        call.leave(s3, 0x440000);
-    }
-    hi7 = ctx->hi;
-    {
-        const uint64_t gCurrentMenuSelection = hi7;
-        const uint32_t v1Value15 = static_cast<uint32_t>(gCurrentMenuSelection) << 2;
-        sdata->gCurrentMenuSelection = static_cast<uint32_t>(gCurrentMenuSelection);
-        const uint32_t v1Value16 = v1Value15 + call.reg(a3);
-        // type: v1Value16 GameData 0x2117e8
-        const uint32_t mapMenu2LevelNum8 = element<&GameData::mapMenu2LevelNum>(v1Value16);
-        const uint32_t v0Value21 = mapMenu2LevelNum8 << 2;
-        const uint32_t v0Value22 = a2Value + v0Value21;
-        // type: v0Value22 ShellInfo 0x1a1cc
-        levelLocked7 = element<&ShellInfo::levelLocked>(v0Value22);
-        const uint64_t a2Value2 = wide(a2Value);
-        call.leave(v0, v0Value22);
-        call.leave(v1, levelLocked7);
-        call.leave64(a0, a2Value2);
-        call.leave64(t0, gCurrentMenuSelection);
-    }
-    if (wide(levelLocked7) != 1ull)
-        goto toPadUpSound;
-    call.leave(a2, 0);
-padSkipUp:
-    if (call.reg64(t0) == 0)
-    {
-        call.move(t0, s1);
-        goto padSkipUpStep;
-    }
-padSkipUpStep:
-    call.leave(v0, call.reg(t0) - 0x1);
-    if (call.reg64(s1) == call.reg64(a2))
-    {
-        ctx->pc = 0x168058;
-        bozo_break(rdram, ctx, rt, 0x7);
-        goto padSkipUpMod;
-    }
-padSkipUpMod:
-    if (static_cast<int64_t>(call.reg64(v0)) < 0)
-    {
-        call.leave(v0, 0 - call.reg(v0));
-        goto padSkipUpDivide;
-    }
-padSkipUpDivide:
-    bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(s1));
-    hi8 = ctx->hi;
-    {
-        const uint64_t v1Value17 = hi8;
-        const uint32_t v0Value23 = static_cast<uint32_t>(v1Value17) << 2;
-        const uint32_t v0Value24 = v0Value23 + call.reg(a3);
-        // type: v0Value24 GameData 0x2117e8
-        const uint32_t mapMenu2LevelNum9 = element<&GameData::mapMenu2LevelNum>(v0Value24);
-        const uint32_t v1Value18 = mapMenu2LevelNum9 << 2;
-        const uint32_t v1Value19 = call.reg(a0) + v1Value18;
-        // type: v1Value19 ShellInfo 0x1a1cc
-        levelLocked8 = element<&ShellInfo::levelLocked>(v1Value19);
-        call.leave(v0, levelLocked8);
-        call.leave(v1, v1Value19);
-        call.leave64(t0, v1Value17);
-    }
-    if (wide(levelLocked8) == call.reg64(a1))
-    {
-        if (call.checkpoint(32, kPadSkipUp)) return;
-        goto padSkipUp;
-    }
-    sdata->gCurrentMenuSelection = call.reg(t0);
-toPadUpSound:
-    call.leave(a0, 0x2b);
-    if (call.callGuest(8, kPlayRTShellSound, kPadUpSound)) return;
-padUpSound:
-    call.leave(t0, sdata->gCurrentMenuSelection);
-    goto checkFlagged;
 noInput:
     call.leave(s3, 0x440000);
     call.leave(t0, sdata->gCurrentMenuSelection);
@@ -3623,42 +3603,41 @@ checkFlagged:
         call.leave64(a2, t0Value);
         call.leave(a3, a3Value2);
     }
-    if (wide(levelLocked9) != 1ull)
-        goto done;
-    call.leave(t1, 0);
-skipFlagged:
-    call.leave(v1, call.reg(a2) + 1);
-    if (call.reg64(s1) == call.reg64(t1))
+    if (wide(levelLocked9) == 1ull)
     {
-        ctx->pc = 0x1680f0;
-        bozo_break(rdram, ctx, rt, 0x7);
-        goto skipFlaggedStep;
+        call.leave(t1, 0);
+        while (true)
+        {
+    skipFlagged:
+            call.leave(v1, call.reg(a2) + 1);
+            if (call.reg64(s1) == call.reg64(t1))
+            {
+                ctx->pc = 0x1680f0;
+                bozo_break(rdram, ctx, rt, 0x7);
+            }
+            bozo::div(ctx->hi, ctx->lo, call.reg(v1), call.reg(s1));
+            hi9 = ctx->hi;
+            {
+                const uint64_t v0Value27 = hi9;
+                const uint32_t v1Value21 = static_cast<uint32_t>(v0Value27) << 2;
+                const uint32_t v1Value22 = v1Value21 + call.reg(a3);
+                // type: v1Value22 GameData 0x2117e8
+                const uint32_t mapMenu2LevelNum11 = element<&GameData::mapMenu2LevelNum>(v1Value22);
+                const uint32_t v0Value28 = mapMenu2LevelNum11 << 2;
+                const uint32_t v0Value29 = call.reg(a1) + v0Value28;
+                // type: v0Value29 ShellInfo 0x1a1cc
+                levelLocked10 = element<&ShellInfo::levelLocked>(v0Value29);
+                call.leave(v0, v0Value29);
+                call.leave(v1, levelLocked10);
+                call.leave64(a2, v0Value27);
+                call.leave64(t0, v0Value27);
+            }
+            if (wide(levelLocked10) != call.reg64(a0))
+                break;
+            if (call.checkpoint(32, kSkipFlagged)) return;
+        }
+        sdata->gCurrentMenuSelection = call.reg(t0);
     }
-skipFlaggedStep:
-    bozo::div(ctx->hi, ctx->lo, call.reg(v1), call.reg(s1));
-    hi9 = ctx->hi;
-    {
-        const uint64_t v0Value27 = hi9;
-        const uint32_t v1Value21 = static_cast<uint32_t>(v0Value27) << 2;
-        const uint32_t v1Value22 = v1Value21 + call.reg(a3);
-        // type: v1Value22 GameData 0x2117e8
-        const uint32_t mapMenu2LevelNum11 = element<&GameData::mapMenu2LevelNum>(v1Value22);
-        const uint32_t v0Value28 = mapMenu2LevelNum11 << 2;
-        const uint32_t v0Value29 = call.reg(a1) + v0Value28;
-        // type: v0Value29 ShellInfo 0x1a1cc
-        levelLocked10 = element<&ShellInfo::levelLocked>(v0Value29);
-        call.leave(v0, v0Value29);
-        call.leave(v1, levelLocked10);
-        call.leave64(a2, v0Value27);
-        call.leave64(t0, v0Value27);
-    }
-    if (wide(levelLocked10) == call.reg64(a0))
-    {
-        if (call.checkpoint(32, kSkipFlagged)) return;
-        goto skipFlagged;
-    }
-    sdata->gCurrentMenuSelection = call.reg(t0);
-done:
     call.leave64(ra, as<GetCurrentLevelMenuSelectionFrame>(call.sp())->savedRa);
     call.move(v0, t0);
     call.leave64(s3, as<GetCurrentLevelMenuSelectionFrame>(call.sp())->savedS3);
@@ -7709,7 +7688,6 @@ playerNextChecked:
     {
         ctx->pc = 0x167b6c;
         bozo_break(call.ram, call.ctx, call.rt, 0x7);
-        goto playerNext;
     }
 playerNext:
     call.leave(a0, kNextSound);
@@ -7749,13 +7727,11 @@ playerPrevDivide:
     {
         ctx->pc = 0x167bbc;
         bozo_break(call.ram, call.ctx, call.rt, 0x7);
-        goto playerPrevSign;
     }
 playerPrevSign:
     if (static_cast<int64_t>(call.reg64(v0)) < 0)
     {
         call.leave(v0, 0 - call.reg(v0));
-        goto playerPrevStore;
     }
 playerPrevStore:
     call.leave(a0, kPrevSound);
@@ -7804,7 +7780,6 @@ nextChecked:
     {
         ctx->pc = 0x167c1c;
         bozo_break(call.ram, call.ctx, call.rt, 0x7);
-        goto next;
     }
 next:
     call.leave(a0, kNextSound);
@@ -7844,13 +7819,11 @@ prevDivide:
     {
         ctx->pc = 0x167c6c;
         bozo_break(call.ram, call.ctx, call.rt, 0x7);
-        goto prevSign;
     }
 prevSign:
     if (static_cast<int64_t>(call.reg64(v0)) < 0)
     {
         call.leave(v0, 0 - call.reg(v0));
-        goto prevStore;
     }
 prevStore:
     call.leave(a0, kPrevSound);
@@ -9351,33 +9324,34 @@ frameDone:
         goto frame;
     }
     call.leave(v1, sdata->game);
-    if (static_cast<int64_t>(call.reg64(s6)) <= 0)
-        goto fontBack;
+    if (static_cast<int64_t>(call.reg64(s6)) > 0)
     {
-        const uint32_t v1Value13 = call.reg(v1) + 0x1abe50u;
-        const uint64_t a0Value3 = call.reg64(sp);
-        const uint64_t s6Value = call.reg64(s6);
-        call.leave(v1, v1Value13);
-        call.leave64(a0, a0Value3);
-        call.leave(a1, 1);
-        call.leave64(s0, s6Value);
-    }
-restoreHud:
-    call.leave(v0, call.read<uint32_t>(call.reg(a0)));
-    if (call.reg64(v0) != 0)
-    {
-        // type: v1 TheGame 0x1abe50
-        element<&TheGame::huds>(call.reg(v1)).active = call.reg(a1);
-        goto nextHud;
-    }
-nextHud:
-    call.leave(v1, call.reg(v1) + kHudStride);
-    call.leave(s0, call.reg(s0) - 0x1);
-    call.leave(a0, call.reg(a0) + 4);
-    if (call.reg64(s0) != 0)
-    {
-        if (call.checkpoint(32, kRestoreHud)) return;
-        goto restoreHud;
+        {
+            const uint32_t v1Value13 = call.reg(v1) + 0x1abe50u;
+            const uint64_t a0Value3 = call.reg64(sp);
+            const uint64_t s6Value = call.reg64(s6);
+            call.leave(v1, v1Value13);
+            call.leave64(a0, a0Value3);
+            call.leave(a1, 1);
+            call.leave64(s0, s6Value);
+        }
+        while (true)
+        {
+    restoreHud:
+            call.leave(v0, call.read<uint32_t>(call.reg(a0)));
+            if (call.reg64(v0) != 0)
+            {
+                // type: v1 TheGame 0x1abe50
+                element<&TheGame::huds>(call.reg(v1)).active = call.reg(a1);
+            }
+        nextHud:
+            call.leave(v1, call.reg(v1) + kHudStride);
+            call.leave(s0, call.reg(s0) - 0x1);
+            call.leave(a0, call.reg(a0) + 4);
+            if (call.reg64(s0) == 0)
+                break;
+            if (call.checkpoint(32, kRestoreHud)) return;
+        }
     }
 fontBack:
     call.leave(a0, 0);

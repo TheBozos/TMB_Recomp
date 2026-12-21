@@ -4391,35 +4391,37 @@ nextLevel:
     if (wide(nextChooserRule) == 1ull)
     {
         call.leave(a1, fieldAt<&ShellInfo::numPlayers>(s0Value3 + 0x2360));
-        goto drawOther;
     }
-    call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 2);
+    else
     {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 2);
-        if (c)
-            goto notOne;
+        call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 2);
+        {
+            const bool c = call.reg64(v0) == 0;
+            call.leave(v0, 2);
+            if (!c)
+            {
+                {
+                    const bool c = call.reg64(a0) == 0;
+                    call.leave(a0, as<ShellEvaluateMultiPlayerBattleStatusFrame>(call.sp())->survivor);
+                    if (c)
+                        goto setNext;
+                }
+                 goto toNextDialog;
+            }
+        }
+        {
+            const bool c = call.reg64(a0) == call.reg64(v0);
+            call.leave(v0, 3);
+            if (c)
+                goto random;
+        }
+        if (call.reg64(a0) == call.reg64(v0))
+        {
+            call.leave(v0, fieldAt<&ShellInfo::roundWinner>(index + 0x23a4));
+            goto rotate;
+        }
+         goto toNextDialog;
     }
-    {
-        const bool c = call.reg64(a0) == 0;
-        call.leave(a0, as<ShellEvaluateMultiPlayerBattleStatusFrame>(call.sp())->survivor);
-        if (c)
-            goto setNext;
-    }
-     goto toNextDialog;
-notOne:
-    {
-        const bool c = call.reg64(a0) == call.reg64(v0);
-        call.leave(v0, 3);
-        if (c)
-            goto random;
-    }
-    if (call.reg64(a0) == call.reg64(v0))
-    {
-        call.leave(v0, fieldAt<&ShellInfo::roundWinner>(index + 0x23a4));
-        goto rotate;
-    }
-     goto toNextDialog;
 drawOther:
     call.leave(a0, 0);
     call.leave(a1, call.reg(a1) - 0x1);
@@ -4461,9 +4463,7 @@ rotate:
     {
         ctx->pc = 0x160930;
         bozo_break(rdram, ctx, rt, 0x7);
-        goto divided;
     }
-divided:
     call.leave64(a0, ctx->hi);
 setNext:
     fieldAt<&ShellInfo::roundWinner>(index + 0x23a4) = call.reg(a0);
@@ -5389,22 +5389,21 @@ kindSeven:
         call.leave(a3, 0xffffffffu);
         call.leave(t0, 1);
     }
+    while (true)
+    {
 unlocked:
-    carLocked2 = element<&ShellInfo::carLocked>(call.reg(a0));
-    call.leave(v0, carLocked2);
-    if (wide(carLocked2) == call.reg64(t0))
-    {
-        call.write<uint32_t>(call.reg(v1), call.reg(a3));
-        goto nextUnlocked;
-    }
-nextUnlocked:
-    call.leave(v1, call.reg(v1) + 4);
-    call.leave(a2, call.reg(a2) - 0x1);
-    call.leave(a0, call.reg(a0) + 4);
-    if (static_cast<int64_t>(call.reg64(a2)) >= 0)
-    {
+        carLocked2 = element<&ShellInfo::carLocked>(call.reg(a0));
+        call.leave(v0, carLocked2);
+        if (wide(carLocked2) == call.reg64(t0))
+        {
+            call.write<uint32_t>(call.reg(v1), call.reg(a3));
+        }
+        call.leave(v1, call.reg(v1) + 4);
+        call.leave(a2, call.reg(a2) - 0x1);
+        call.leave(a0, call.reg(a0) + 4);
+        if (static_cast<int64_t>(call.reg64(a2)) < 0)
+            break;
         if (call.checkpoint(32, kUnlocked)) return;
-        goto unlocked;
     }
      goto toChosen;
 keep:
@@ -5439,9 +5438,7 @@ chosenId:
     if (wide(v0Value13) == wide(aiCar))
     {
         call.write<uint32_t>(a2Value3, call.reg(t4));
-        goto nextChosenId;
     }
-nextChosenId:
     {
         a3Value2 = call.reg(a3) + 1;
         v0Value14 = static_cast<int64_t>(wide(a3Value2)) < 15;

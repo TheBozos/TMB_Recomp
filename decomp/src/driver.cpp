@@ -522,13 +522,13 @@ TMB_ROUTINE(0x127c40, "driverCalcDistFromRoadCenter__6Driverb", calls, none)
             {
                 const uint32_t attractorPoints = as<Driver>(driver)->attractorPoints;
                 // type: attractorPoints AttractorPoints
-                const uint32_t a1Value = driver + 0x10;
+                const uint32_t targetPosXAt = driver + offsetof(Driver, targetPosX);
                 const uint32_t v1Value = as<Driver>(driver)->nextPoint << 5;
                 const uint32_t points = as<AttractorPoints>(attractorPoints)->points;
                 const uint32_t a2Value = points + v1Value;
                 call.leave(v0, attractorPoints);
                 call.leave(v1, v1Value);
-                call.leave(a1, a1Value);
+                call.leave(a1, targetPosXAt);
                 call.leave(a2, a2Value);
             }
         }
@@ -1722,29 +1722,30 @@ afterDriverGetNewPointInFrontOfVehicle:
         call.leave(a0, 8);
         call.leave(a1, vehicle2);
     }
-    if (wide(level) == 8ull)
-        goto L_128604;
-    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 9);
+    if (wide(level) != 8ull)
     {
-        const bool taken = call.reg64(v0) == 0;
-        call.leave(v0, 4);
-        if (taken)
-            goto L_1285f8;
-    }
-    {
-        const bool taken = call.reg64(v1) == call.reg64(v0);
-        call.leave(v0, 0x64);
-        if (taken)
-            goto L_128604;
-    }
-    as<Driver>(self)->steerStrength = call.reg(v0);
-    goto L_128628;
-L_1285f8:
-    {
-        const bool taken = call.reg64(v1) != 0x14ull;
-        call.leave(v0, 0x64);
-        if (taken)
-            goto L_128624;
+        call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 9);
+        {
+            const bool taken = call.reg64(v0) == 0;
+            call.leave(v0, 4);
+            if (!taken)
+            {
+                {
+                    const bool taken = call.reg64(v1) == call.reg64(v0);
+                    call.leave(v0, 0x64);
+                    if (taken)
+                        goto L_128604;
+                }
+                as<Driver>(self)->steerStrength = call.reg(v0);
+                goto L_128628;
+            }
+        }
+        {
+            const bool taken = call.reg64(v1) != 0x14ull;
+            call.leave(v0, 0x64);
+            if (taken)
+                goto L_128624;
+        }
     }
 L_128604:
     f[0] = as<Vehicle>(call.reg(a1))->topSpeed;
@@ -4868,29 +4869,29 @@ afterHdLosTest:
     {
         const bool taken = call.reg64(s1) == 0;
         call.leave(s1, call.sp() + offsetof(DriverDriverCheckDrivingLOSFrame, losNormal));
-        if (taken)
-            goto L_128940;
-    }
-    {
-        const uint32_t losBlockedMask = as<Driver>(driverSaved)->losBlockedMask;
-        const uint32_t v0Value3 = static_cast<uint32_t>(static_cast<int32_t>(losBlockedMask) >> (call.reg(v1) & 31));
-        v0Value4 = wide(v0Value3) & 0x1ull;
-        call.leave(a0, losBlockedMask);
-    }
-    {
-        const bool taken = v0Value4 == 0;
-        call.leave(v0, 1);
-        if (taken)
+        if (!taken)
+        {
+            {
+                const uint32_t losBlockedMask = as<Driver>(driverSaved)->losBlockedMask;
+                const uint32_t v0Value3 = static_cast<uint32_t>(static_cast<int32_t>(losBlockedMask) >> (call.reg(v1) & 31));
+                v0Value4 = wide(v0Value3) & 0x1ull;
+                call.leave(a0, losBlockedMask);
+            }
+            {
+                const bool taken = v0Value4 == 0;
+                call.leave(v0, 1);
+                if (taken)
+                    goto afterMathfCopyVector2;
+            }
+            {
+                const uint32_t v0Value5 = call.reg(v0) << (call.reg(v1) & 31);
+                const uint64_t losBlockedMask3 = call.reg64(a0) ^ wide(v0Value5);
+                as<Driver>(driverSaved)->losBlockedMask = static_cast<uint32_t>(losBlockedMask3);
+                call.leave64(v0, losBlockedMask3);
+            }
             goto afterMathfCopyVector2;
+        }
     }
-    {
-        const uint32_t v0Value5 = call.reg(v0) << (call.reg(v1) & 31);
-        const uint64_t losBlockedMask3 = call.reg64(a0) ^ wide(v0Value5);
-        as<Driver>(driverSaved)->losBlockedMask = static_cast<uint32_t>(losBlockedMask3);
-        call.leave64(v0, losBlockedMask3);
-    }
-    goto afterMathfCopyVector2;
-L_128940:
     call.leave(a0, as<Driver>(driverSaved)->vehicle);
     call.move(a1, s1);
     if (call.callGuest(8, kTireIsDrivableSlope, kAfterTireIsDrivableSlope2))

@@ -1934,65 +1934,59 @@ hit:
     if (call.reg64(v0) == 0)
         goto nextHit;
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s2) + 0x31))));
-    if (call.reg64(v0) != 0)
-        goto impact;
-    f[12] = call.read<uint32_t>(call.reg(s2) + 0x24);
-    f[20] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[12], f[20]));
-    if (bozo::fcond(ctx))
+    if (call.reg64(v0) == 0)
     {
-        call.leave(s7, call.reg(s7) + 1);
-        goto nextHitCounted;
+        f[12] = call.read<uint32_t>(call.reg(s2) + 0x24);
+        f[20] = 0;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[12], f[20]));
+        if (bozo::fcond(ctx))
+        {
+            call.leave(s7, call.reg(s7) + 1);
+            goto nextHitCounted;
+        }
+        call.leave(s1, call.reg(s2) + 0x10);
+        call.leave(a0, call.sp() + offsetof(UpdateFrame, hitPushX));
+        call.move(a1, s1);
+        if (call.callGuest(8, kMathfScaleVector, kPushScaled)) return;
+    pushScaled:
+        f[2] = as<UpdateFrame>(call.sp())->hitPushX;
+        f[0] = as<UpdateFrame>(call.sp())->pushX;
+        f[1] = f[2] & 0x7FFFFFFFu;
+        f[0] = f[0] & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        if (bozo::fcond(ctx))
+        {
+            as<UpdateFrame>(call.sp())->pushX = f[2];
+        }
+        f[2] = as<UpdateFrame>(call.sp())->hitPushY;
+        f[0] = as<UpdateFrame>(call.sp())->pushY;
+        f[1] = f[2] & 0x7FFFFFFFu;
+        f[0] = f[0] & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        if (bozo::fcond(ctx))
+        {
+            as<UpdateFrame>(call.sp())->pushY = f[2];
+        }
+        f[2] = as<UpdateFrame>(call.sp())->hitPushZ;
+        f[0] = as<UpdateFrame>(call.sp())->pushZ;
+        f[1] = f[2] & 0x7FFFFFFFu;
+        f[0] = f[0] & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        if (bozo::fcond(ctx))
+        {
+            as<UpdateFrame>(call.sp())->pushZ = f[2];
+        }
+        f[13] = call.read<uint32_t>(0x4f8cf8); // 0.4f
+        call.move(a2, s1);
+        f[14] = call.read<uint32_t>(0x4f8cfc); // 0.35f
+        f[12] = f[20];
+        call.move(a0, s0);
+        call.move(a1, s2);
+        if (call.callGuest(8, kResolveCollision, kHitResolved)) return;
+    hitResolved:
+        call.leave(s6, call.reg(s6) + 1);
+        call.leave(v1, call.read<uint8_t>((call.reg(s2) + 0x30)));
     }
-    call.leave(s1, call.reg(s2) + 0x10);
-    call.leave(a0, call.sp() + offsetof(UpdateFrame, hitPushX));
-    call.move(a1, s1);
-    if (call.callGuest(8, kMathfScaleVector, kPushScaled)) return;
-pushScaled:
-    f[2] = as<UpdateFrame>(call.sp())->hitPushX;
-    f[0] = as<UpdateFrame>(call.sp())->pushX;
-    f[1] = f[2] & 0x7FFFFFFFu;
-    f[0] = f[0] & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    if (bozo::fcond(ctx))
-    {
-        as<UpdateFrame>(call.sp())->pushX = f[2];
-        goto pushY;
-    }
-pushY:
-    f[2] = as<UpdateFrame>(call.sp())->hitPushY;
-    f[0] = as<UpdateFrame>(call.sp())->pushY;
-    f[1] = f[2] & 0x7FFFFFFFu;
-    f[0] = f[0] & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    if (bozo::fcond(ctx))
-    {
-        as<UpdateFrame>(call.sp())->pushY = f[2];
-        goto pushZ;
-    }
-pushZ:
-    f[2] = as<UpdateFrame>(call.sp())->hitPushZ;
-    f[0] = as<UpdateFrame>(call.sp())->pushZ;
-    f[1] = f[2] & 0x7FFFFFFFu;
-    f[0] = f[0] & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    if (bozo::fcond(ctx))
-    {
-        as<UpdateFrame>(call.sp())->pushZ = f[2];
-        goto resolve;
-    }
-resolve:
-    f[13] = call.read<uint32_t>(0x4f8cf8); // 0.4f
-    call.move(a2, s1);
-    f[14] = call.read<uint32_t>(0x4f8cfc); // 0.35f
-    f[12] = f[20];
-    call.move(a0, s0);
-    call.move(a1, s2);
-    if (call.callGuest(8, kResolveCollision, kHitResolved)) return;
-hitResolved:
-    call.leave(s6, call.reg(s6) + 1);
-    call.leave(v1, call.read<uint8_t>((call.reg(s2) + 0x30)));
-impact:
     if (call.reg64(v1) == 0)
     {
         call.leave(a0, as<CorpseSlot>(corpseSlotSaved)->testPointCount);
@@ -2464,9 +2458,7 @@ pushCopied:
     if (bozo::fcond(ctx))
     {
         f[20] = f[0];
-        goto position;
     }
-position:
     call.leave(s3, call.sp() + offsetof(CorpseStrategyTakeHitFrame, position));
     call.leave(s4, wordSaved + 0x10);
     call.move(a0, s3);
@@ -2697,9 +2689,7 @@ corpseHit:
     {
         // type: v0 hierswitch
         as<hierswitch>(call.reg(v0))->selected = 0;
-        goto accessory;
     }
-accessory:
     {
         // a2: CorpseStrategy::s_accessoryPool (0x247090)
         usedCount2 = element<&GameData::corpseStrategy_s_accessoryPool>(sym::CorpseStrategy_s_accessoryPool.address).usedCount;

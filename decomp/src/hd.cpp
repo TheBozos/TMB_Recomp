@@ -2583,12 +2583,12 @@ type4:
         const uint32_t nodes5 = as<HierNodeList>(hierNodeList7)->nodes;
         const uint32_t s1Value = call.sp() + 0x20;
         f[3] = as<HdCurStack>(hdCurStack3)->pointX;
-        const uint32_t s0Value9 = hdCurStack3 + 0x10;
+        const uint32_t pointAt = hdCurStack3 + offsetof(HdCurStack, point);
         f[0] = std::bit_cast<uint32_t>(as<hierrotate>(nodes5)->translationX);
         f[1] = as<HdCurStack>(hdCurStack3)->pointY;
         f[3] = bozo::fsub(ctx, f[3], f[0]);
         f[2] = as<HdCurStack>(hdCurStack3)->pointZ;
-        const uint32_t s5Value = nodes5 + 0x10;
+        const uint32_t m00At = nodes5 + offsetof(hierrotate, m00);
         as<HdCurStack>(hdCurStack3)->pointX = f[3];
         f[0] = std::bit_cast<uint32_t>(as<hierrotate>(nodes5)->translationY);
         f[1] = bozo::fsub(ctx, f[1], f[0]);
@@ -2598,14 +2598,14 @@ type4:
         as<HdCurStack>(hdCurStack3)->pointZ = f[2];
         call.leave(v0, hierNodeList7);
         call.leave(a0, s1Value);
-        call.leave(a1, s0Value9);
-        call.leave(s0, s0Value9);
+        call.leave(a1, pointAt);
+        call.leave(s0, pointAt);
         call.leave(s1, s1Value);
         call.leave(s2, nodes5);
         nodes5Saved = call.reg(s2);
         call.leave(s4, hdCurStack3);
         hdCurStack3Saved = call.reg(s4);
-        call.leave(s5, s5Value);
+        call.leave(s5, m00At);
     }
     if (call.callGuest(8, kMathfCopyVector, kTransformCopied)) return;
 transformCopied:
@@ -2947,14 +2947,14 @@ nodesDone:
         const uint32_t s0Value14 = s0Value13 + 8;
         const uint32_t hdMatIdx_4fbe6c2 = sdata->hdMatIdx_4fbe6c;
         const uint32_t nodes12 = as<HierGridCell>(call.reg(s6))->nodes;
-        const uint32_t a2Value4 = hdCurStack2 + 0x10;
+        const uint32_t pointAt2 = hdCurStack2 + offsetof(HdCurStack, point);
         sdata->hdStackIdx_4fbe68 = 0;
         const uint32_t a0Value42 = nodes12 + s0Value14;
         call.leave64(v0, v0Value71);
         call.leave64(v1, nodeFields12);
         call.leave(a0, a0Value42);
         call.leave(a1, hdMatIdx_4fbe6c2);
-        call.leave(a2, a2Value4);
+        call.leave(a2, pointAt2);
         call.leave(a3, 1);
         call.leave(t0, animInst);
         call.leave64(t1, 0xfffffffff800ffffull);
@@ -3389,7 +3389,7 @@ type4:
         const uint32_t hdCurStack2 = call.reg(s5) + 0x2730;
         f[0] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(s0))->translationX);
         f[1] = as<HdCurStack>(hdCurStack2)->pointX;
-        const uint32_t s4Value = hdCurStack2 + 0x10;
+        const uint32_t pointAt = hdCurStack2 + offsetof(HdCurStack, point);
         f[2] = as<HdCurStack>(hdCurStack2)->pointY;
         const uint64_t a0Value11 = call.reg64(sp);
         f[1] = bozo::fsub(ctx, f[1], f[0]);
@@ -3403,11 +3403,11 @@ type4:
         f[3] = bozo::fsub(ctx, f[3], f[0]);
         as<HdCurStack>(hdCurStack2)->pointZ = f[3];
         call.leave64(a0, a0Value11);
-        call.leave(a1, s4Value);
+        call.leave(a1, pointAt);
         call.leave(s2, hdCurStack2);
         hdCurStack2Saved = call.reg(s2);
         call.leave(s3, s3Value);
-        call.leave(s4, s4Value);
+        call.leave(s4, pointAt);
     }
     if (call.callGuest(8, kMathfCopyVector, kTransformCopied)) return;
 transformCopied:
@@ -3771,13 +3771,13 @@ TMB_ROUTINE(0x1c6818, "hdPush__FPP9_hierheadiP8_fvectorUiP17_animCharInstance", 
         const uint32_t t1Value = hdStackIdx_4fbe68 << 6;
         const uint32_t hdStack = t1Value + sym::hdStack_5101b0.address;
         as<HdStack>(hdStack)->nodes = call.reg(a0);
-        const uint32_t v1Value = hdStack + 0x10;
+        const uint32_t pointAt = hdStack + offsetof(HdStack, point);
         as<HdStack>(hdStack)->nodeCount = call.reg(a3);
         // type: hdStack HdStack
         as<HdStack>(hdStack)->matrixIndex = call.reg(a1);
         as<HdStack>(hdStack)->animInst = animCharInstance;
         call.leave(v0, sym::hdStack_5101b0.address);
-        call.leave(v1, v1Value);
+        call.leave(v1, pointAt);
         call.leave(t1, hdStack);
         call.leave(t2, hdStackIdx_4fbe68);
     }
@@ -3856,14 +3856,14 @@ TMB_ROUTINE(0x1c68b8, "hdPop__FP8_hdstackPP9_hierhead", leaf, none)
         {
             const uint32_t nodes = as<HdStack>(hdStack)->nodes;
             const uint32_t a1Value2 = static_cast<uint32_t>(hdstack) + 0x10;
-            const uint32_t a0Value2 = hdStack + 0x10;
+            const uint32_t pointAt = hdStack + offsetof(HdStack, point);
             // type: nodes HierHeadRef
             const uint32_t head = as<HierHeadRef>(nodes)->head;
             // type: t1 HierHeadRef
             as<HierHeadRef>(static_cast<uint32_t>(hierHeadRef))->head = head;
             call.leave(v0, nodes);
             call.leave(v1, head);
-            call.leave(a0, a0Value2);
+            call.leave(a0, pointAt);
             call.leave(a1, a1Value2);
         }
         tmb::decomp::lifted::ld128(call, call.reg(a0), &call.ctx->r[v0]);
@@ -5954,13 +5954,13 @@ rayTested:
             const uint32_t hdResult_4fbe5810 = sdata->hdResult_4fbe58;
             const uint32_t a0Value17 = a0Value16 << 6;
             const uint32_t a0Value18 = a0Value17 + call.reg(s4);
-            const uint32_t a2Value4 = hdResult_4fbe5810 + 0x10;
+            const uint32_t normalXAt = hdResult_4fbe5810 + offsetof(HdResult, normalX);
             f[0] = f[0] ^ 0x80000000;
             as<HdResult>(hdResult_4fbe5810)->depth = f[0];
             call.leave(v0, hdResult_4fbe5810);
             call.leave(a0, a0Value18);
             call.leave64(a1, s0Value);
-            call.leave(a2, a2Value4);
+            call.leave(a2, normalXAt);
         }
         if (call.callGuest(8, kMulTransVec, kRayNormal)) return;
     rayNormal:
@@ -7667,7 +7667,6 @@ noCsTest:
     if (bozo::fcond(ctx))
     {
         f[13] = f[0];
-        goto compareMinDist;
     }
 compareMinDist:
     f[0] = as<HdSphereTestFrame>(call.sp())->diffX;

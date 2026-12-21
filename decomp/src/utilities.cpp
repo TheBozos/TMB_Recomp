@@ -265,9 +265,7 @@ afterF204a68:
     {
         ctx->pc = 0x1fc6b8;
         bozo_break(rdram, ctx, rt, 0x7);
-        goto section2;
     }
-section2:
     {
         // numSections;
         f[1] = call.read<uint32_t>(0x4fa864); // 0.95f
@@ -605,7 +603,6 @@ current:
     {
         ctx->pc = 0x1fc9a0;
         bozo_break(call.ram, call.ctx, call.rt, 0x7);
-        goto divided;
     }
 divided:
     {

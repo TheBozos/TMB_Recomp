@@ -4005,9 +4005,7 @@ toEvaluated:
     if (bozo::fcond(ctx))
     {
         f[20] = f[0];
-        goto blend;
     }
-blend:
     {
         f[12] = bozo::fsub(ctx, f[1], f[20]);
         const uint32_t animTable3 = as<animCharInstance>(call.reg(s5))->animTable;
@@ -5295,7 +5293,6 @@ popLink:
     if (wide(blendStack9) == wide(v0Value39))
     {
         element<&GameData::blendStack>(call.reg(a3) + 0x4) = blendStack8;
-        goto linkPopped;
     }
 linkPopped:
     {

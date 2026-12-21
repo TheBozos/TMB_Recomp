@@ -1506,26 +1506,24 @@ extIdRead:
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
     {
         element<&GameBss::padId>(call.reg(s0)) = call.reg(v0);
-        goto checkId;
     }
-checkId:
     padId = element<&GameBss::padId>(call.reg(s0));
     call.leave(v1, padId);
     {
         const bool c = wide(padId) == 4ull;
         call.leave(v0, 7);
-        if (c)
-            goto dualShock;
+        if (!c)
+        {
+            {
+                const bool c = call.reg64(v1) == call.reg64(v0);
+                call.leave(v0, call.reg(s5) - 0x480);
+                if (c)
+                    goto id7;
+            }
+            call.leave(v1, 0x63);
+            goto setPhase;
+        }
     }
-    {
-        const bool c = call.reg64(v1) == call.reg64(v0);
-        call.leave(v0, call.reg(s5) - 0x480);
-        if (c)
-            goto id7;
-    }
-    call.leave(v1, 0x63);
-    goto setPhase;
-dualShock:
     call.leave(v0, call.reg(s5) - 0x480);
     call.leave(v1, 0x28);
     goto setPhase;
@@ -2027,59 +2025,52 @@ TMB_ROUTINE(0x1d7ba0, "inputLgConvertPositionData__FiP13lgDevPosition", calls, n
     if (v0Value != 0)
     {
         call.leave64(s0, call.reg64(s0) | 0x1ull);
-        goto past200000;
     }
-past200000:
     padInputMode = sdata->padInputMode;
     call.leave(a3, padInputMode);
     if (wide(padInputMode) != 0)
     {
         call.leave(v1, 0x18);
-        goto deviceFlags;
     }
+    else
     {
-        v0Value2 = call.reg64(a1) & 0x10000ull;
-        call.leave64(v0, v0Value2);
-    }
-    if (v0Value2 != 0)
-    {
-        call.leave64(s0, call.reg64(s0) | 0x4000ull);
-        goto past10000;
-    }
-past10000:
-    {
-        v0Value3 = call.reg64(a1) & 0x40000ull;
-        call.leave64(v0, v0Value3);
-    }
-    if (v0Value3 != 0)
-    {
-        call.leave64(s0, call.reg64(s0) | 0x2000ull);
-        goto past40000;
-    }
-past40000:
-    {
-        v0Value4 = call.reg64(a1) & 0x20000ull;
-    }
-    {
-        const bool c = v0Value4 == 0;
-        call.leave(v0, 0xffff8000);
-        if (!c)
         {
-            call.leave64(s0, call.reg64(s0) | 0xffffffffffff8000ull);
+            v0Value2 = call.reg64(a1) & 0x10000ull;
+            call.leave64(v0, v0Value2);
         }
+        if (v0Value2 != 0)
+        {
+            call.leave64(s0, call.reg64(s0) | 0x4000ull);
+        }
+        {
+            v0Value3 = call.reg64(a1) & 0x40000ull;
+            call.leave64(v0, v0Value3);
+        }
+        if (v0Value3 != 0)
+        {
+            call.leave64(s0, call.reg64(s0) | 0x2000ull);
+        }
+        {
+            v0Value4 = call.reg64(a1) & 0x20000ull;
+        }
+        {
+            const bool c = v0Value4 == 0;
+            call.leave(v0, 0xffff8000);
+            if (!c)
+            {
+                call.leave64(s0, call.reg64(s0) | 0xffffffffffff8000ull);
+            }
+        }
+        {
+            v0Value5 = call.reg64(a1) & 0x80000ull;
+            call.leave64(v0, v0Value5);
+        }
+        if (v0Value5 != 0)
+        {
+            call.leave64(s0, call.reg64(s0) | 0x1000ull);
+        }
+        call.leave(v1, 0x18);
     }
-    {
-        v0Value5 = call.reg64(a1) & 0x80000ull;
-        call.leave64(v0, v0Value5);
-    }
-    if (v0Value5 != 0)
-    {
-        call.leave64(s0, call.reg64(s0) | 0x1000ull);
-        goto past80000;
-    }
-past80000:
-    call.leave(v1, 0x18);
-deviceFlags:
     call.leave(a0, 0x670000);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), call.reg(v1)));
     {
@@ -2093,62 +2084,56 @@ deviceFlags:
         call.leave64(v0, v0Value7);
         call.leave64(v1, v1Value3);
     }
-    if (v1Value3 == 0)
-        goto notFlag80;
+    if (v1Value3 != 0)
     {
-        v0Value8 = call.reg64(a2) & 0x400000ull;
-        call.leave64(v0, v0Value8);
+        {
+            v0Value8 = call.reg64(a2) & 0x400000ull;
+            call.leave64(v0, v0Value8);
+        }
+        if (v0Value8 != 0)
+        {
+            call.leave64(s0, call.reg64(s0) | 0x400ull);
+        }
+        {
+            const uint64_t v0Value9 = call.reg64(a1) & 0x800000ull;
+            call.leave64(v0, v0Value9);
+        }
     }
-    if (v0Value8 != 0)
+    else
     {
-        call.leave64(s0, call.reg64(s0) | 0x400ull);
-        goto past400000;
+        {
+            const bool c = call.reg64(v0) == 0;
+            call.leave(v0, 0x80000);
+            if (!c)
+            {
+                call.leave64(v0, call.reg64(a2) & call.reg64(v0));
+                if (call.reg64(v0) != 0)
+                {
+                    call.leave64(s0, call.reg64(s0) | 0x800ull);
+                }
+                {
+                    v0Value10 = call.reg64(a1) & 0x20000ull;
+                    call.leave64(v0, v0Value10);
+                }
+                if (v0Value10 != 0)
+                {
+                    call.leave64(s0, call.reg64(s0) | 0x400ull);
+                    goto secondFlags;
+                }
+                call.leave(v0, 0x18);
+                goto secondFlagsAt;
+            }
+        }
+        call.leave64(v0, call.reg64(a2) & 0x4ull);
+        if (call.reg64(v0) != 0)
+        {
+            call.leave64(s0, call.reg64(s0) | 0x400ull);
+        }
+        call.leave64(v0, call.reg64(a1) & 0x8ull);
     }
-past400000:
-    {
-        const uint64_t v0Value9 = call.reg64(a1) & 0x800000ull;
-        call.leave64(v0, v0Value9);
-    }
-    goto set800;
-notFlag80:
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x80000);
-        if (c)
-            goto plainSelect;
-    }
-    call.leave64(v0, call.reg64(a2) & call.reg64(v0));
     if (call.reg64(v0) != 0)
     {
         call.leave64(s0, call.reg64(s0) | 0x800ull);
-        goto past80000b;
-    }
-past80000b:
-    {
-        v0Value10 = call.reg64(a1) & 0x20000ull;
-        call.leave64(v0, v0Value10);
-    }
-    if (v0Value10 != 0)
-    {
-        call.leave64(s0, call.reg64(s0) | 0x400ull);
-        goto secondFlags;
-    }
-    call.leave(v0, 0x18);
-    goto secondFlagsAt;
-plainSelect:
-    call.leave64(v0, call.reg64(a2) & 0x4ull);
-    if (call.reg64(v0) != 0)
-    {
-        call.leave64(s0, call.reg64(s0) | 0x400ull);
-        goto pastBit4;
-    }
-pastBit4:
-    call.leave64(v0, call.reg64(a1) & 0x8ull);
-set800:
-    if (call.reg64(v0) != 0)
-    {
-        call.leave64(s0, call.reg64(s0) | 0x800ull);
-        goto secondFlags;
     }
 secondFlags:
     call.leave(v0, 0x18);
@@ -2165,67 +2150,61 @@ secondFlagsAt:
     {
         const bool c = v0Value11 == 0;
         call.leave(v0, 0x2000000);
-        if (c)
-            goto notFlag100;
+        if (!c)
+        {
+            call.leave64(v0, call.reg64(a2) & call.reg64(v0));
+            if (call.reg64(v0) != 0)
+            {
+                call.leave64(s0, call.reg64(s0) | 0x200ull);
+            }
+            {
+                v0Value12 = call.reg64(a1) & 0x1000000ull;
+                call.leave64(v0, v0Value12);
+            }
+            if (v0Value12 != 0)
+            {
+                call.leave64(s0, call.reg64(s0) | 0x100ull);
+                goto thirdFlags;
+            }
+            call.leave(v0, 0x18);
+            goto thirdFlagsAt;
+        }
     }
-    call.leave64(v0, call.reg64(a2) & call.reg64(v0));
-    if (call.reg64(v0) != 0)
-    {
-        call.leave64(s0, call.reg64(s0) | 0x200ull);
-        goto past2000000;
-    }
-past2000000:
-    {
-        v0Value12 = call.reg64(a1) & 0x1000000ull;
-        call.leave64(v0, v0Value12);
-    }
-    if (v0Value12 != 0)
-    {
-        call.leave64(s0, call.reg64(s0) | 0x100ull);
-        goto thirdFlags;
-    }
-    call.leave(v0, 0x18);
-    goto thirdFlagsAt;
-notFlag100:
     call.leave64(v0, call.reg64(v1) & 0x20ull);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave64(v0, call.reg64(a2) & 0x1ull);
-        if (c)
-            goto noFlag20;
+        if (!c)
+        {
+            call.leave(v0, 0x10000);
+            if (call.reg64(a3) == 0)
+            {
+                call.leave64(v0, call.reg64(a2) & call.reg64(v0));
+                if (call.reg64(v0) != 0)
+                {
+                    call.leave64(s0, call.reg64(s0) | 0x4000ull);
+                }
+                {
+                    v0Value13 = call.reg64(a1) & 0x40000ull;
+                    call.leave64(v0, v0Value13);
+                }
+                if (v0Value13 != 0)
+                {
+                    call.leave64(s0, call.reg64(s0) | 0x2000ull);
+                    goto thirdFlags;
+                }
+                call.leave(v0, 0x18);
+                goto thirdFlagsAt;
+            }
+            call.leave64(v0, call.reg64(a2) & call.reg64(v0));
+            if (call.reg64(v0) != 0)
+            {
+                call.leave64(s0, call.reg64(s0) | 0x100ull);
+            }
+            call.leave(v0, 0x40000);
+            goto test10000;
+        }
     }
-    call.leave(v0, 0x10000);
-    if (call.reg64(a3) != 0)
-        goto modeFlag20;
-    call.leave64(v0, call.reg64(a2) & call.reg64(v0));
-    if (call.reg64(v0) != 0)
-    {
-        call.leave64(s0, call.reg64(s0) | 0x4000ull);
-        goto past10000b;
-    }
-past10000b:
-    {
-        v0Value13 = call.reg64(a1) & 0x40000ull;
-        call.leave64(v0, v0Value13);
-    }
-    if (v0Value13 != 0)
-    {
-        call.leave64(s0, call.reg64(s0) | 0x2000ull);
-        goto thirdFlags;
-    }
-    call.leave(v0, 0x18);
-    goto thirdFlagsAt;
-modeFlag20:
-    call.leave64(v0, call.reg64(a2) & call.reg64(v0));
-    if (call.reg64(v0) != 0)
-    {
-        call.leave64(s0, call.reg64(s0) | 0x100ull);
-        goto past10000c;
-    }
-past10000c:
-    call.leave(v0, 0x40000);
-    goto test10000;
-noFlag20:
     if (call.reg64(v0) != 0)
     {
         call.leave64(s0, call.reg64(s0) | 0x100ull);
@@ -2273,178 +2252,157 @@ thirdFlagsAt:
         call.leave64(v0, v0Value15);
         call.leave(v1, flags3);
     }
-    if (v0Value15 == 0)
-        goto plainButtons;
-    call.leave64(v0, call.reg64(v1) & 0x80ull);
-    if (call.reg64(a3) != 0)
-        goto modeSet;
+    if (v0Value15 != 0)
     {
-        v0Value16 = call.reg64(a2) & 0x80000ull;
-        call.leave64(v0, v0Value16);
-    }
-    if (v0Value16 != 0)
-    {
-        call.leave64(s0, call.reg64(s0) | 0x1000ull);
-        goto past80000c;
-    }
-past80000c:
-    {
-        v0Value17 = call.reg64(a1) & 0x20000ull;
-        call.leave64(v0, v0Value17);
-    }
-    if (v0Value17 == 0)
-    {
-        call.leave(v0, 0x10000);
-    }
-    else
-    {
-        const uint64_t s0Value2 = call.reg64(s0) | 0xffffffffffff8000ull;
-        call.leave(v0, 0x10000);
-        call.leave64(s0, s0Value2);
-    }
-    call.leave64(v0, call.reg64(a1) & call.reg64(v0));
-    goto set4000;
-modeSet:
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x80000);
-        if (c)
-            goto checkFlag100;
-    }
-    call.leave64(v0, call.reg64(a2) & call.reg64(v0));
-    if (call.reg64(v0) != 0)
-    {
-        call.leave64(s0, call.reg64(s0) | 0x1000ull);
-        goto past80000d;
-    }
-past80000d:
-    {
-        v0Value18 = call.reg64(a1) & 0x20000ull;
-    }
-    {
-        const bool c = v0Value18 == 0;
-        call.leave(v0, 0xffff8000);
-        if (!c)
+        call.leave64(v0, call.reg64(v1) & 0x80ull);
+        if (call.reg64(a3) == 0)
         {
-            call.leave64(s0, call.reg64(s0) | 0xffffffffffff8000ull);
+            {
+                v0Value16 = call.reg64(a2) & 0x80000ull;
+                call.leave64(v0, v0Value16);
+            }
+            if (v0Value16 != 0)
+            {
+                call.leave64(s0, call.reg64(s0) | 0x1000ull);
+            }
+            {
+                v0Value17 = call.reg64(a1) & 0x20000ull;
+                call.leave64(v0, v0Value17);
+            }
+            if (v0Value17 == 0)
+            {
+                call.leave(v0, 0x10000);
+            }
+            else
+            {
+                const uint64_t s0Value2 = call.reg64(s0) | 0xffffffffffff8000ull;
+                call.leave(v0, 0x10000);
+                call.leave64(s0, s0Value2);
+            }
+            call.leave64(v0, call.reg64(a1) & call.reg64(v0));
         }
-    }
-checkFlag100:
-    call.leave(v1, 0x18);
-    call.leave(a0, call.reg(a0) - 0x250);
-    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), 0x18u));
-    {
-        const uint32_t usbDeviceDescription5 = call.reg(a0) + call.reg(v1);
-        // type: usbDeviceDescription5 UsbDeviceDescription
-        const uint32_t flags4 = as<UsbDeviceDescription>(usbDeviceDescription5)->flags;
-        v0Value19 = wide(flags4) & 0x100ull;
-        call.leave(a0, usbDeviceDescription5);
-    }
-    {
-        const bool c = v0Value19 == 0;
-        call.leave(v0, 0x10000);
-        if (c)
+        else
+        {
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, 0x80000);
+                if (!c)
+                {
+                    call.leave64(v0, call.reg64(a2) & call.reg64(v0));
+                    if (call.reg64(v0) != 0)
+                    {
+                        call.leave64(s0, call.reg64(s0) | 0x1000ull);
+                    }
+                    {
+                        v0Value18 = call.reg64(a1) & 0x20000ull;
+                    }
+                    {
+                        const bool c = v0Value18 == 0;
+                        call.leave(v0, 0xffff8000);
+                        if (!c)
+                        {
+                            call.leave64(s0, call.reg64(s0) | 0xffffffffffff8000ull);
+                        }
+                    }
+                }
+            }
+            call.leave(v1, 0x18);
+            call.leave(a0, call.reg(a0) - 0x250);
+            call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), 0x18u));
+            {
+                const uint32_t usbDeviceDescription5 = call.reg(a0) + call.reg(v1);
+                // type: usbDeviceDescription5 UsbDeviceDescription
+                const uint32_t flags4 = as<UsbDeviceDescription>(usbDeviceDescription5)->flags;
+                v0Value19 = wide(flags4) & 0x100ull;
+                call.leave(a0, usbDeviceDescription5);
+            }
+            {
+                const bool c = v0Value19 == 0;
+                call.leave(v0, 0x10000);
+                if (c)
+                    goto hat;
+            }
+            call.leave64(v0, call.reg64(a2) & call.reg64(v0));
+        }
+        if (call.reg64(v0) != 0)
+        {
+            call.leave64(s0, call.reg64(s0) | 0x4000ull);
+        }
+        {
+            v0Value20 = call.reg64(a1) & 0x40000ull;
+            call.leave64(v0, v0Value20);
+        }
+        if (v0Value20 != 0)
+        {
+            call.leave64(s0, call.reg64(s0) | 0x2000ull);
             goto hat;
+        }
+        call.leave(a1, as<LgDevPosition>(lgDevPosition2Saved)->hat);
+        goto hatAt;
     }
-    call.leave64(v0, call.reg64(a2) & call.reg64(v0));
-set4000:
-    if (call.reg64(v0) != 0)
+    call.leave64(v0, call.reg64(a2) & 0x10ull);
+    if (call.reg64(a3) == 0)
     {
-        call.leave64(s0, call.reg64(s0) | 0x4000ull);
-        goto test40000;
-    }
-test40000:
-    {
-        v0Value20 = call.reg64(a1) & 0x40000ull;
-        call.leave64(v0, v0Value20);
-    }
-    if (v0Value20 != 0)
-    {
-        call.leave64(s0, call.reg64(s0) | 0x2000ull);
+        call.leave64(v0, call.reg64(a2) & 0x1ull);
+        if (call.reg64(v0) != 0)
+        {
+            call.leave64(s0, call.reg64(s0) | 0x80ull);
+        }
+        call.leave64(v0, call.reg64(a1) & 0x2ull);
+        if (call.reg64(v0) != 0)
+        {
+            call.leave64(s0, call.reg64(s0) | 0x20ull);
+        }
+        call.leave64(v0, call.reg64(a1) & 0x4ull);
+        if (call.reg64(v0) != 0)
+        {
+            call.leave64(s0, call.reg64(s0) | 0x10ull);
+        }
+        call.leave64(v0, call.reg64(a1) & 0x8ull);
+        if (call.reg64(v0) != 0)
+        {
+            call.leave64(s0, call.reg64(s0) | 0x1000ull);
+        }
+        call.leave64(v0, call.reg64(a1) & 0x10ull);
+        if (call.reg64(v0) != 0)
+        {
+            call.leave64(s0, call.reg64(s0) | 0x40ull);
+        }
+        call.leave64(v0, call.reg64(a1) & 0x20ull);
+        if (call.reg64(v0) != 0)
+        {
+            call.leave64(s0, call.reg64(s0) | 0x4000ull);
+        }
+        {
+            const uint32_t v1Value4 = call.reg(s1) << 4;
+            // usbDevicePosition;
+            const uint32_t lgDevPosition = v1Value4 + sym::usbDevicePosition.address;
+            // type: lgDevPosition LgDevPosition
+            const uint32_t wheel = as<LgDevPosition>(lgDevPosition)->wheel;
+            const uint32_t v1Value5 = wheel - 0x80;
+            v0Value21 = static_cast<int64_t>(wide(v1Value5)) < 11;
+            call.leave(v0, v0Value21);
+            call.leave(v1, v1Value5);
+            call.leave(a0, wheel);
+        }
+        if (wide(v0Value21) == 0)
+        {
+            call.leave64(s0, call.reg64(s0) | 0x2000ull);
+        }
+        call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < -10);
+        {
+            const bool c = call.reg64(v0) == 0;
+            call.leave(v0, 0xffff8000);
+            if (c)
+                goto hat;
+        }
+        call.leave64(s0, call.reg64(s0) | call.reg64(v0));
         goto hat;
     }
-    call.leave(a1, as<LgDevPosition>(lgDevPosition2Saved)->hat);
-    goto hatAt;
-plainButtons:
-    call.leave64(v0, call.reg64(a2) & 0x10ull);
-    if (call.reg64(a3) != 0)
-        goto comboMode;
-    call.leave64(v0, call.reg64(a2) & 0x1ull);
-    if (call.reg64(v0) != 0)
-    {
-        call.leave64(s0, call.reg64(s0) | 0x80ull);
-        goto pastBit1;
-    }
-pastBit1:
-    call.leave64(v0, call.reg64(a1) & 0x2ull);
-    if (call.reg64(v0) != 0)
-    {
-        call.leave64(s0, call.reg64(s0) | 0x20ull);
-        goto pastBit2;
-    }
-pastBit2:
-    call.leave64(v0, call.reg64(a1) & 0x4ull);
-    if (call.reg64(v0) != 0)
-    {
-        call.leave64(s0, call.reg64(s0) | 0x10ull);
-        goto pastBit4b;
-    }
-pastBit4b:
-    call.leave64(v0, call.reg64(a1) & 0x8ull);
-    if (call.reg64(v0) != 0)
-    {
-        call.leave64(s0, call.reg64(s0) | 0x1000ull);
-        goto pastBit8;
-    }
-pastBit8:
-    call.leave64(v0, call.reg64(a1) & 0x10ull);
     if (call.reg64(v0) != 0)
     {
         call.leave64(s0, call.reg64(s0) | 0x40ull);
-        goto pastBit10;
     }
-pastBit10:
-    call.leave64(v0, call.reg64(a1) & 0x20ull);
-    if (call.reg64(v0) != 0)
-    {
-        call.leave64(s0, call.reg64(s0) | 0x4000ull);
-        goto steering;
-    }
-steering:
-    {
-        const uint32_t v1Value4 = call.reg(s1) << 4;
-        // usbDevicePosition;
-        const uint32_t lgDevPosition = v1Value4 + sym::usbDevicePosition.address;
-        // type: lgDevPosition LgDevPosition
-        const uint32_t wheel = as<LgDevPosition>(lgDevPosition)->wheel;
-        const uint32_t v1Value5 = wheel - 0x80;
-        v0Value21 = static_cast<int64_t>(wide(v1Value5)) < 11;
-        call.leave(v0, v0Value21);
-        call.leave(v1, v1Value5);
-        call.leave(a0, wheel);
-    }
-    if (wide(v0Value21) == 0)
-    {
-        call.leave64(s0, call.reg64(s0) | 0x2000ull);
-        goto steerLeft;
-    }
-steerLeft:
-    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < -10);
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0xffff8000);
-        if (c)
-            goto hat;
-    }
-    call.leave64(s0, call.reg64(s0) | call.reg64(v0));
-    goto hat;
-comboMode:
-    if (call.reg64(v0) != 0)
-    {
-        call.leave64(s0, call.reg64(s0) | 0x40ull);
-        goto comboTest;
-    }
-comboTest:
     call.leave64(v0, call.reg64(a1) & 0x20ull);
     if (call.reg64(v0) == 0)
         goto comboReleased;
@@ -2584,9 +2542,7 @@ hatAt:
     if (call.reg64(v0) != 0)
     {
         call.leave64(s0, call.reg64(s0) | 0x10ull);
-        goto pastHat0;
     }
-pastHat0:
     {
         const uint32_t v0Value29 = call.reg(a1) - 0x2;
         v0Value30 = wide(v0Value29) < 0x2ull;
@@ -2595,9 +2551,7 @@ pastHat0:
     if (wide(v0Value30) != 0)
     {
         call.leave64(s0, call.reg64(s0) | 0x20ull);
-        goto pastHat2;
     }
-pastHat2:
     {
         const uint32_t v0Value31 = call.reg(a1) - 0x4;
         v0Value32 = wide(v0Value31) < 0x2ull;
@@ -2606,9 +2560,7 @@ pastHat2:
     if (wide(v0Value32) != 0)
     {
         call.leave64(s0, call.reg64(s0) | 0x40ull);
-        goto pastHat4;
     }
-pastHat4:
     {
         const uint32_t v0Value33 = call.reg(a1) - 0x6;
         v0Value34 = wide(v0Value33) < 0x2ull;
@@ -2617,9 +2569,7 @@ pastHat4:
     if (wide(v0Value34) != 0)
     {
         call.leave64(s0, call.reg64(s0) | 0x80ull);
-        goto store;
     }
-store:
     {
         const uint32_t v0Value35 = call.reg(s4) - 0x600;
         const uint64_t buttons3 = ~(0 | call.reg64(s0));
@@ -2949,40 +2899,40 @@ axis0:
 axis1:
     call.leave(v1, 0x20);
     call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < 33);
-    if (call.reg64(s1) == 0x20ull)
-        goto dir20;
+    if (call.reg64(s1) != 0x20ull)
     {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x10);
-        if (c)
-            goto above32;
-    }
-    {
-        const bool c = call.reg64(s1) == call.reg64(v0);
+        {
+            const bool c = call.reg64(v0) == 0;
+            call.leave(v0, 0x10);
+            if (!c)
+            {
+                {
+                    const bool c = call.reg64(s1) == call.reg64(v0);
+                    call.move(v0, s5);
+                    if (c)
+                        goto dir10;
+                }
+                call.leave64(ra, as<InputGetShellAnalogInputFrame>(call.sp())->savedRa);
+                goto done;
+            }
+        }
+        call.leave(v0, 0x40);
+        if (call.reg64(s1) == 0x40ull)
+        {
+            call.leave(s5, static_cast<int64_t>(call.reg64(s3)) < -120);
+            goto result;
+        }
         call.move(v0, s5);
-        if (c)
-            goto dir10;
-    }
-    call.leave64(ra, as<InputGetShellAnalogInputFrame>(call.sp())->savedRa);
-    goto done;
-above32:
-    call.leave(v0, 0x40);
-    if (call.reg64(s1) == 0x40ull)
-    {
-        call.leave(s5, static_cast<int64_t>(call.reg64(s3)) < -120);
+        if (call.reg64(s1) != call.reg64(s2))
+            goto resultAt;
+        {
+            const uint32_t v0Value3 = static_cast<int64_t>(call.reg64(s4)) < 121;
+            const uint64_t s5Value = wide(v0Value3) ^ 0x1ull;
+            call.leave(v0, v0Value3);
+            call.leave64(s5, s5Value);
+        }
         goto result;
     }
-    call.move(v0, s5);
-    if (call.reg64(s1) != call.reg64(s2))
-        goto resultAt;
-    {
-        const uint32_t v0Value3 = static_cast<int64_t>(call.reg64(s4)) < 121;
-        const uint64_t s5Value = wide(v0Value3) ^ 0x1ull;
-        call.leave(v0, v0Value3);
-        call.leave64(s5, s5Value);
-    }
-    goto result;
-dir20:
     call.leave(s5, static_cast<int64_t>(call.reg64(s4)) < -120);
     goto result;
 dir10:
@@ -3091,18 +3041,18 @@ usbChecked:
     {
         const bool c = call.reg64(s1) == call.reg64(v0);
         call.leave(v0, 3);
-        if (c)
-            goto steering;
+        if (!c)
+        {
+            {
+                const bool c = call.reg64(s1) == call.reg64(v0);
+                call.move(v0, s0);
+                if (c)
+                    goto done;
+            }
+            call.leave(s0, 0);
+            goto result;
+        }
     }
-    {
-        const bool c = call.reg64(s1) == call.reg64(v0);
-        call.move(v0, s0);
-        if (c)
-            goto done;
-    }
-    call.leave(s0, 0);
-    goto result;
-steering:
     {
         const uint32_t v1Value = call.reg(s2) << 4;
         // usbDevicePosition;
@@ -3125,99 +3075,98 @@ steering:
         goto result;
     }
     call.leave(a0, 0x75);
-    if (static_cast<int64_t>(call.reg64(s0)) <= 0)
-        goto steerLeft;
+    if (static_cast<int64_t>(call.reg64(s0)) > 0)
     {
-        const uint32_t a1Value = call.reg(a1) - 0x8a;
-        const uint32_t v1Value3 = a1Value << 7;
-        v1Value4 = v1Value3 - a1Value;
-        call.leave(v0, sym::oldTurnVal.address);
-        call.leave(v1, v1Value4);
-        call.leave(a1, a1Value);
-    }
-    // oldTurnVal;
-    bozo::div(ctx->hi, ctx->lo, v1Value4, call.reg(a0));
-    call.leave(a3, call.reg(s2) << 2);
-    if (call.reg64(a0) == 0)
-    {
-        ctx->pc = 0x1d8e68;
-        bozo_break(rdram, ctx, rt, 0x7);
-        goto steerRightScaled;
-    }
-steerRightScaled:
-    {
-        const uint32_t v0Value = call.reg(a3) + call.reg(v0);
-        oldTurnVal2 = element<&GameBss::oldTurnVal>(v0Value);
-        call.leave(v0, v0Value);
-        call.leave(a0, 0x7f);
-        call.leave(a2, oldTurnVal2);
-    }
-    lo = ctx->lo;
-    call.leave64(v1, lo);
-    {
-        const uint64_t v1Value5 = lo;
-        v0Value2 = static_cast<int64_t>(v1Value5) < 128;
-        call.leave(v0, v0Value2);
-        call.leave64(s0, v1Value5);
-    }
-    if (wide(v0Value2) == 0)
-        call.leave64(s0, 0x7full);
-    call.leave(v1, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(wide(oldTurnVal2)));
-    call.leave(v0, static_cast<int64_t>(wide(oldTurnVal2)) < 1);
-    if (call.reg64(v1) == 0)
-        goto storeTurn;
-    if (call.reg64(v0) == 0)
-        call.leave64(s0, 0);
-    goto storeTurn;
-steerLeft:
-    call.leave(a3, call.reg(s2) << 2);
-    if (static_cast<int64_t>(call.reg64(s0)) >= 0)
-        goto storeTurn;
-    {
-        const uint32_t a1Value2 = call.reg(a1) - 0x76;
-        const uint32_t a0Value = a1Value2 << 7;
-        const uint32_t a0Value2 = a0Value - a1Value2;
-        call.leave(v0, 0x75);
-        call.leave(v1, 0x670000);
-        call.leave(a0, a0Value2);
-        call.leave(a1, a1Value2);
-    }
-    if (0x75ull == 0)
-    {
-        ctx->pc = 0x1d8ebc;
-        bozo_break(rdram, ctx, rt, 0x7);
-        goto steerLeftDivide;
-    }
-steerLeftDivide:
-    bozo::div(ctx->hi, ctx->lo, call.reg(a0), call.reg(v0));
-    {
-        const uint32_t v1Value6 = call.reg(v1) + 0x460;
-        const uint32_t a3Value = call.reg(s2) << 2;
-        const uint32_t v1Value7 = a3Value + v1Value6;
-        lgCombo = element<&GameBss::lgCombo>(v1Value7);
-        call.leave(v0, 0xffffff80u);
-        call.leave(v1, v1Value7);
-        call.leave(a1, 0xffffff81u);
-        call.leave(a2, lgCombo);
-        call.leave(a3, a3Value);
-    }
-    lo2 = ctx->lo;
-    call.leave64(a0, lo2);
-    {
-        const uint64_t a0Value3 = lo2;
-        v0Value3 = static_cast<int64_t>(0xffffffffffffff80ull) < static_cast<int64_t>(a0Value3);
-        call.leave(v0, v0Value3);
-        call.leave64(s0, a0Value3);
-    }
-    if (wide(v0Value3) == 0)
-        call.leave64(s0, 0xffffffffffffff81ull);
-    call.leave(v1, static_cast<int64_t>(wide(lgCombo)) < static_cast<int64_t>(call.reg64(s0)));
-    call.leave(v0, 0xffffffff);
-    if (call.reg64(v1) != 0)
-    {
-        call.leave(v0, static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(wide(lgCombo)));
+        {
+            const uint32_t a1Value = call.reg(a1) - 0x8a;
+            const uint32_t v1Value3 = a1Value << 7;
+            v1Value4 = v1Value3 - a1Value;
+            call.leave(v0, sym::oldTurnVal.address);
+            call.leave(v1, v1Value4);
+            call.leave(a1, a1Value);
+        }
+        // oldTurnVal;
+        bozo::div(ctx->hi, ctx->lo, v1Value4, call.reg(a0));
+        call.leave(a3, call.reg(s2) << 2);
+        if (call.reg64(a0) == 0)
+        {
+            ctx->pc = 0x1d8e68;
+            bozo_break(rdram, ctx, rt, 0x7);
+        }
+        {
+            const uint32_t v0Value = call.reg(a3) + call.reg(v0);
+            oldTurnVal2 = element<&GameBss::oldTurnVal>(v0Value);
+            call.leave(v0, v0Value);
+            call.leave(a0, 0x7f);
+            call.leave(a2, oldTurnVal2);
+        }
+        lo = ctx->lo;
+        call.leave64(v1, lo);
+        {
+            const uint64_t v1Value5 = lo;
+            v0Value2 = static_cast<int64_t>(v1Value5) < 128;
+            call.leave(v0, v0Value2);
+            call.leave64(s0, v1Value5);
+        }
+        if (wide(v0Value2) == 0)
+            call.leave64(s0, 0x7full);
+        call.leave(v1, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(wide(oldTurnVal2)));
+        call.leave(v0, static_cast<int64_t>(wide(oldTurnVal2)) < 1);
+        if (call.reg64(v1) == 0)
+            goto storeTurn;
         if (call.reg64(v0) == 0)
             call.leave64(s0, 0);
+    }
+    else
+    {
+        call.leave(a3, call.reg(s2) << 2);
+        if (static_cast<int64_t>(call.reg64(s0)) < 0)
+        {
+            {
+                const uint32_t a1Value2 = call.reg(a1) - 0x76;
+                const uint32_t a0Value = a1Value2 << 7;
+                const uint32_t a0Value2 = a0Value - a1Value2;
+                call.leave(v0, 0x75);
+                call.leave(v1, 0x670000);
+                call.leave(a0, a0Value2);
+                call.leave(a1, a1Value2);
+            }
+            if (0x75ull == 0)
+            {
+                ctx->pc = 0x1d8ebc;
+                bozo_break(rdram, ctx, rt, 0x7);
+            }
+            bozo::div(ctx->hi, ctx->lo, call.reg(a0), call.reg(v0));
+            {
+                const uint32_t v1Value6 = call.reg(v1) + 0x460;
+                const uint32_t a3Value = call.reg(s2) << 2;
+                const uint32_t v1Value7 = a3Value + v1Value6;
+                lgCombo = element<&GameBss::lgCombo>(v1Value7);
+                call.leave(v0, 0xffffff80u);
+                call.leave(v1, v1Value7);
+                call.leave(a1, 0xffffff81u);
+                call.leave(a2, lgCombo);
+                call.leave(a3, a3Value);
+            }
+            lo2 = ctx->lo;
+            call.leave64(a0, lo2);
+            {
+                const uint64_t a0Value3 = lo2;
+                v0Value3 = static_cast<int64_t>(0xffffffffffffff80ull) < static_cast<int64_t>(a0Value3);
+                call.leave(v0, v0Value3);
+                call.leave64(s0, a0Value3);
+            }
+            if (wide(v0Value3) == 0)
+                call.leave64(s0, 0xffffffffffffff81ull);
+            call.leave(v1, static_cast<int64_t>(wide(lgCombo)) < static_cast<int64_t>(call.reg64(s0)));
+            call.leave(v0, 0xffffffff);
+            if (call.reg64(v1) != 0)
+            {
+                call.leave(v0, static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(wide(lgCombo)));
+                if (call.reg64(v0) == 0)
+                    call.leave64(s0, 0);
+            }
+        }
     }
 storeTurn:
     {
@@ -4186,16 +4135,17 @@ remap:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x100);
-        if (c)
-            goto keyAbove0x100;
+        if (!c)
+        {
+            {
+                const bool c = call.reg64(key) == call.reg64(v0);
+                call.leave(v0, 1);
+                if (c)
+                    goto key0x100;
+            }
+            goto buttons;
+        }
     }
-    {
-        const bool c = call.reg64(key) == call.reg64(v0);
-        call.leave(v0, 1);
-        if (c)
-            goto key0x100;
-    }
-    goto buttons;
 keyAbove0x100:
     call.leave(v0, 0x400);
     {
@@ -4216,16 +4166,17 @@ keyAbove0x800:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x1000);
-        if (c)
-            goto keyAbove0x2000;
+        if (!c)
+        {
+            {
+                const bool c = call.reg64(key) == call.reg64(v0);
+                call.leave(v0, 1);
+                if (c)
+                    goto key0x1000;
+            }
+            goto buttons;
+        }
     }
-    {
-        const bool c = call.reg64(key) == call.reg64(v0);
-        call.leave(v0, 1);
-        if (c)
-            goto key0x1000;
-    }
-    goto buttons;
 keyAbove0x2000:
     call.leave(a0, 0x4000);
     call.leave(v0, 0x8000);

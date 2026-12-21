@@ -852,10 +852,10 @@ afterHdHatTest:
             as<HierCsPool>(cs12)->pitch = f[2];
         }
         {
-            const uint32_t a1Value = cs12 + 0x60;
-            const uint32_t a0Value3 = cs12 + 0x20;
-            call.leave(a0, a0Value3);
-            call.leave(a1, a1Value);
+            const uint32_t rotationAt = cs12 + offsetof(HierCsPool, rotation);
+            const uint32_t matrixRow0At = cs12 + offsetof(HierCsPool, matrixRow0);
+            call.leave(a0, matrixRow0At);
+            call.leave(a1, rotationAt);
             call.leave(s0, sym::tmpVec_801.address);
             call.leave(s1, 0x500000);
         }

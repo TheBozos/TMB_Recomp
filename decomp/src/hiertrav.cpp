@@ -464,7 +464,6 @@ transformCull:
     if (call.reg64(t0) != 0)
     {
         call.leave(t5, call.reg(t0) + 0);
-        goto transformVisible;
     }
 transformVisible:
     // type: s0 HierScratchpad
@@ -618,7 +617,6 @@ objectBounds:
     if (call.reg64(t3) != 0)
     {
         as<HierExtraBlock>(call.reg(t3))->contextMask = call.reg(t1);
-        goto objectBoundsSaved;
     }
 objectBoundsSaved:
     // type: s0 HierScratchpad
@@ -1258,7 +1256,6 @@ afterHierAnimTransNode:
     if (wide(boundsWord2) != 0)
     {
         call.leave(s4, boundsWord2 + 0);
-        goto animTransPush;
     }
 animTransPush:
     // type: s0 HierScratchpad
@@ -1407,7 +1404,6 @@ afterHierScaleNode:
     if (wide(boundsWord3) != 0)
     {
         call.leave(s4, boundsWord3 + 0);
-        goto scalePush;
     }
 scalePush:
     // type: s0 HierScratchpad

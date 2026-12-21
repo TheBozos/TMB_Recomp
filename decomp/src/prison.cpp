@@ -2972,9 +2972,9 @@ TMB_ROUTINE(0x158a00, "prisonUpdateTransitionPoints__6Prison", calls, none)
             // type: attractSystem3 AttractSystem
             const uint32_t attractPoint16 = attractSystem3 + 0x2e0;
             // type: attractPoint16 AttractPoint
-            const uint32_t s2Value = attractSystem3 + 0x5c0;
+            const uint32_t pointsAt = attractSystem3 + offsetof(AttractSystem, points[27]);
             as<AttractSystem>(attractPoint16 - 0x2e0)->points[4].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(2u));
-            const uint32_t s0Value = attractSystem3 + 0x5a0;
+            const uint32_t pointsAt2 = attractSystem3 + offsetof(AttractSystem, points[26]);
             as<AttractSystem>(attractPoint16 - 0x2e0)->points[4].links[1] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x7du));
             const uint32_t attractPoint17 = attractSystem3 + 0x300;
             // type: attractPoint17 AttractPoint
@@ -3003,9 +3003,9 @@ TMB_ROUTINE(0x158a00, "prisonUpdateTransitionPoints__6Prison", calls, none)
             call.leave(t3, t3Value);
             call.leave(t6, t6Value);
             call.leave(t7, t7Value);
-            call.leave(s0, s0Value);
+            call.leave(s0, pointsAt2);
             call.leave(s1, s1Value);
-            call.leave(s2, s2Value);
+            call.leave(s2, pointsAt);
             call.leave(t8, attractPoint17);
         }
         while (true)
@@ -3514,193 +3514,192 @@ frame:
         call.leave(fp, address);
         points = call.reg(fp);
     }
+    while (true)
+    {
 chair:
-    f[12] = 0;
-    call.leave(at, 0x42c80000); // 100.0f
-    f[13] = 0x42c80000u;
-     if (call.callGuest(8, kMathfRandf, kBoltRoll)) return;
-boltRoll:
-    f[1] = sdata->s_boltPercent;
-    f[1] = bozo::fdiv(ctx, f[1], f[21]);
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    call.leave(a0, 0);
-    if (!bozo::fcond(ctx))
-        goto noBolt;
-    call.leave(a1, 4);
-    if (call.callGuest(8, kMathfRand, kFromPoint)) return;
-fromPoint:
-    call.leave(s0, 0);
-    if (call.reg64(v0) != 0)
-        goto randomOther;
-    call.leave(v0, 1);
-    if (call.reg64(s4) == 0)
-    {
-        ctx->pc = 0x1594ec;
-        bozo_break(rdram, ctx, rt, 0x7);
-        goto randomZero;
-    }
-randomZero:
-    bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(s4));
-    call.leave64(v1, ctx->hi);
-    call.move(v0, v1);
-    goto arc;
-randomOther:
-    bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(s4));
-    if (call.reg64(s4) == 0)
-    {
-        ctx->pc = 0x159508;
-        bozo_break(rdram, ctx, rt, 0x7);
-        goto randomMod;
-    }
-randomMod:
-    call.leave64(v0, ctx->hi);
-arc:
-    {
-        const uint32_t v1Value2 = call.reg(v0) << 4;
-        f[0] = element<&GameData::s_chairShockOffsets>(offset);
-        const uint32_t v0Value3 = call.reg(s0) << 4;
-        const uint32_t v1Value3 = v1Value2 + points;
-        const uint32_t v0Value4 = v0Value3 + points;
-        f[2] = element<&GameData::s_chairShockPoints>(v1Value3);
-        f[1] = element<&GameData::s_chairShockPoints>(v0Value4);
-        f[2] = bozo::fadd(ctx, f[2], f[0]);
-        f[4] = element<&GameData::s_chairShockPoints>(v0Value4 + 0x8);
-        f[1] = bozo::fadd(ctx, f[1], f[0]);
-        f[5] = element<&GameData::s_chairShockPoints>(v1Value3 + 0x8);
-        f[0] = element<&GameData::s_chairShockPoints>(v0Value4 + 0x4);
-        f[3] = element<&GameData::s_chairShockPoints>(v1Value3 + 0x4);
-        const uint64_t s6Value = call.reg64(s6);
-        as<ElectrocutionPedsUpdateFrame>(call.sp())->pointX = f[1];
-        as<ElectrocutionPedsUpdateFrame>(call.sp())->pointY = f[0];
-        as<ElectrocutionPedsUpdateFrame>(call.sp())->pointZ = f[4];
-        as<ElectrocutionPedsUpdateFrame>(call.sp())->arcStartX = f[2];
-        as<ElectrocutionPedsUpdateFrame>(call.sp())->arcStartY = f[3];
-        as<ElectrocutionPedsUpdateFrame>(call.sp())->arcStartZ = f[5];
-        call.leave(v0, v0Value4);
-        call.leave(v1, v1Value3);
-        call.leave(a0, 1);
-        call.leave(a1, 3);
-        call.leave64(s1, s6Value);
-        pedSlot = call.reg(s1);
-    }
-    if (call.callGuest(8, kMathfRand, kArcColourCount)) return;
-arcColourCount:
-    {
-        f[12] = 0x3f800000u;
-        f[13] = 0x40400000u;
-        const uint64_t v0Value5 = call.reg64(v0);
-        call.leave(at, 0x40400000);
-        call.leave64(s0, v0Value5);
-    }
-    if (call.callGuest(8, kMathfRandf, kArcWidth)) return;
-arcWidth:
-    f[20] = f[0];
-    if (call.callGuest(8, kNoSymbol21d228, kArcValue)) return;
-arcValue:
-    {
         f[12] = 0;
-        const uint64_t s0Value = call.reg64(s0);
-        f[14] = call.read<uint32_t>(0x4f8db4); // 0.2f
-        f[13] = f[20];
-        f[15] = 0x3f000000u;
-        const uint64_t v0Value6 = call.reg64(v0);
-        const uint32_t arcEndPtr = as<ElectrocutionPedsUpdateFrame>(call.sp())->arcEndPtr;
-        const uint64_t a1Value = call.reg64(sp);
-        call.leave(at, 0x3f000000);
-        call.leave(a0, arcEndPtr);
-        call.leave64(a1, a1Value);
-        call.leave64(a2, 0x40ff8080ull);
-        call.leave64(a3, 0x40ff8080ull);
-        call.leave64(t0, s0Value);
-        call.leave64(t1, v0Value6);
-        call.leave(t2, 1);
-    }
-    if (call.callGuest(8, kParticleElectricArc, kArcMade)) return;
-arcMade:
-    s_boltLight = sdata->s_boltLight;
-    call.leave(v1, s_boltLight);
-    sparkLight_8443 = sdata->sparkLight_844;
-    call.leave(v0, sparkLight_8443);
-    call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), s_boltLight));
-    call.leave(v1, sparkLight_8443 + call.reg(s0));
-    sdata->sparkLight_844 = call.reg(v1);
-    goto sparkChance;
-noBolt:
-    call.leave(s1, call.reg(s3) << 2);
-    pedSlot = call.reg(s1);
-sparkChance:
-    f[12] = 0;
-    call.leave(at, 0x42c80000); // 100.0f
-    f[13] = 0x42c80000u;
-     if (call.callGuest(8, kMathfRandf, kSparkRoll)) return;
-sparkRoll:
-    f[1] = sdata->s_sparkPercent;
-    f[1] = bozo::fdiv(ctx, f[1], f[21]);
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    call.leave(a0, call.sp() + offsetof(ElectrocutionPedsUpdateFrame, pointX));
-    if (bozo::fcond(ctx))
-    {
-        f[12] = call.read<uint32_t>(0x4f8db8); // 0.3f
-        f[13] = 0;
-        call.leave(a1, 0x3e);
-        call.leave(a2, 0);
-        if (call.callGuest(8, kParticleCreateFx, kSparkMade)) return;
-    sparkMade:
+        call.leave(at, 0x42c80000); // 100.0f
+        f[13] = 0x42c80000u;
+         if (call.callGuest(8, kMathfRandf, kBoltRoll)) return;
+    boltRoll:
+        f[1] = sdata->s_boltPercent;
+        f[1] = bozo::fdiv(ctx, f[1], f[21]);
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        call.leave(a0, 0);
+        if (bozo::fcond(ctx))
         {
-            const uint32_t sparkLight_844 = sdata->sparkLight_844;
-            const uint32_t s_sparkLight = sdata->s_sparkLight;
-            const uint32_t sparkLight_8442 = sparkLight_844 + s_sparkLight;
-            sdata->sparkLight_844 = sparkLight_8442;
+            call.leave(a1, 4);
+            if (call.callGuest(8, kMathfRand, kFromPoint)) return;
+        fromPoint:
+            call.leave(s0, 0);
+            if (call.reg64(v0) == 0)
+            {
+                call.leave(v0, 1);
+                if (call.reg64(s4) == 0)
+                {
+                    ctx->pc = 0x1594ec;
+                    bozo_break(rdram, ctx, rt, 0x7);
+                }
+                bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(s4));
+                call.leave64(v1, ctx->hi);
+                call.move(v0, v1);
+            }
+            else
+            {
+                bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(s4));
+                if (call.reg64(s4) == 0)
+                {
+                    ctx->pc = 0x159508;
+                    bozo_break(rdram, ctx, rt, 0x7);
+                }
+                call.leave64(v0, ctx->hi);
+            }
+            {
+                const uint32_t v1Value2 = call.reg(v0) << 4;
+                f[0] = element<&GameData::s_chairShockOffsets>(offset);
+                const uint32_t v0Value3 = call.reg(s0) << 4;
+                const uint32_t v1Value3 = v1Value2 + points;
+                const uint32_t v0Value4 = v0Value3 + points;
+                f[2] = element<&GameData::s_chairShockPoints>(v1Value3);
+                f[1] = element<&GameData::s_chairShockPoints>(v0Value4);
+                f[2] = bozo::fadd(ctx, f[2], f[0]);
+                f[4] = element<&GameData::s_chairShockPoints>(v0Value4 + 0x8);
+                f[1] = bozo::fadd(ctx, f[1], f[0]);
+                f[5] = element<&GameData::s_chairShockPoints>(v1Value3 + 0x8);
+                f[0] = element<&GameData::s_chairShockPoints>(v0Value4 + 0x4);
+                f[3] = element<&GameData::s_chairShockPoints>(v1Value3 + 0x4);
+                const uint64_t s6Value = call.reg64(s6);
+                as<ElectrocutionPedsUpdateFrame>(call.sp())->pointX = f[1];
+                as<ElectrocutionPedsUpdateFrame>(call.sp())->pointY = f[0];
+                as<ElectrocutionPedsUpdateFrame>(call.sp())->pointZ = f[4];
+                as<ElectrocutionPedsUpdateFrame>(call.sp())->arcStartX = f[2];
+                as<ElectrocutionPedsUpdateFrame>(call.sp())->arcStartY = f[3];
+                as<ElectrocutionPedsUpdateFrame>(call.sp())->arcStartZ = f[5];
+                call.leave(v0, v0Value4);
+                call.leave(v1, v1Value3);
+                call.leave(a0, 1);
+                call.leave(a1, 3);
+                call.leave64(s1, s6Value);
+                pedSlot = call.reg(s1);
+            }
+            if (call.callGuest(8, kMathfRand, kArcColourCount)) return;
+        arcColourCount:
+            {
+                f[12] = 0x3f800000u;
+                f[13] = 0x40400000u;
+                const uint64_t v0Value5 = call.reg64(v0);
+                call.leave(at, 0x40400000);
+                call.leave64(s0, v0Value5);
+            }
+            if (call.callGuest(8, kMathfRandf, kArcWidth)) return;
+        arcWidth:
+            f[20] = f[0];
+            if (call.callGuest(8, kNoSymbol21d228, kArcValue)) return;
+        arcValue:
+            {
+                f[12] = 0;
+                const uint64_t s0Value = call.reg64(s0);
+                f[14] = call.read<uint32_t>(0x4f8db4); // 0.2f
+                f[13] = f[20];
+                f[15] = 0x3f000000u;
+                const uint64_t v0Value6 = call.reg64(v0);
+                const uint32_t arcEndPtr = as<ElectrocutionPedsUpdateFrame>(call.sp())->arcEndPtr;
+                const uint64_t a1Value = call.reg64(sp);
+                call.leave(at, 0x3f000000);
+                call.leave(a0, arcEndPtr);
+                call.leave64(a1, a1Value);
+                call.leave64(a2, 0x40ff8080ull);
+                call.leave64(a3, 0x40ff8080ull);
+                call.leave64(t0, s0Value);
+                call.leave64(t1, v0Value6);
+                call.leave(t2, 1);
+            }
+            if (call.callGuest(8, kParticleElectricArc, kArcMade)) return;
+        arcMade:
+            s_boltLight = sdata->s_boltLight;
+            call.leave(v1, s_boltLight);
+            sparkLight_8443 = sdata->sparkLight_844;
+            call.leave(v0, sparkLight_8443);
+            call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), s_boltLight));
+            call.leave(v1, sparkLight_8443 + call.reg(s0));
+            sdata->sparkLight_844 = call.reg(v1);
         }
-    }
-    chairShockTimes = element<&ElectrocutionPeds::chairShockTimes>(call.reg(s5));
-    call.leave(v1, chairShockTimes);
-    timer4 = as<ElectrocutionPeds>(self)->timer;
-    call.leave(v0, timer4);
-    if (wide(chairShockTimes) != wide(timer4))
-    {
-        call.leave(s3, call.reg(s3) + 1);
-    }
-    else
-    {
+        else
         {
-            const uint32_t v0Value7 = self + pedSlot;
-            const uint32_t peds = element<&ElectrocutionPeds::peds>(v0Value7);
-            const uint32_t s0Value2 = peds + 0x7c;
-            call.leave(v0, v0Value7);
-            call.leave(a0, s0Value2);
-            call.leave(a1, 1);
-            call.leave(s0, s0Value2);
+            call.leave(s1, call.reg(s3) << 2);
+            pedSlot = call.reg(s1);
         }
-        if (call.callGuest(8, kAnimationStart, kJoltStarted)) return;
-    joltStarted:
-        call.move(a0, s0);
-        call.leave(a1, 0);
-        if (call.callGuest(8, kAnimationLoop, kJoltOnce)) return;
-    joltOnce:
+        f[12] = 0;
+        call.leave(at, 0x42c80000); // 100.0f
+        f[13] = 0x42c80000u;
+         if (call.callGuest(8, kMathfRandf, kSparkRoll)) return;
+    sparkRoll:
+        f[1] = sdata->s_sparkPercent;
+        f[1] = bozo::fdiv(ctx, f[1], f[21]);
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        call.leave(a0, call.sp() + offsetof(ElectrocutionPedsUpdateFrame, pointX));
+        if (bozo::fcond(ctx))
         {
-            f[12] = 0x3f800000u;
-            f[13] = 0x3fc00000u;
-            const uint32_t s3Value = call.reg(s3) + 1;
-            call.leave(at, 0x3fc00000);
-            call.leave(s3, s3Value);
+            f[12] = call.read<uint32_t>(0x4f8db8); // 0.3f
+            f[13] = 0;
+            call.leave(a1, 0x3e);
+            call.leave(a2, 0);
+            if (call.callGuest(8, kParticleCreateFx, kSparkMade)) return;
+        sparkMade:
+            {
+                const uint32_t sparkLight_844 = sdata->sparkLight_844;
+                const uint32_t s_sparkLight = sdata->s_sparkLight;
+                const uint32_t sparkLight_8442 = sparkLight_844 + s_sparkLight;
+                sdata->sparkLight_844 = sparkLight_8442;
+            }
         }
-        if (call.callGuest(8, kMathfRandf, kJoltSpeed)) return;
-    joltSpeed:
-        call.move(a0, s0);
-        f[12] = f[0];
-        if (call.callGuest(8, kAnimationSetSpeed, kNextChair)) return;
-    }
-nextChair:
-    call.leave(s5, call.reg(s5) + 4);
-    call.leave(s7, offset + 4);
-    offset = call.reg(s7);
-    call.leave(v0, static_cast<int64_t>(call.reg64(s3)) < 3);
-    call.leave(s6, call.reg(s6) + 4);
-    if (call.reg64(v0) != 0)
-    {
+        chairShockTimes = element<&ElectrocutionPeds::chairShockTimes>(call.reg(s5));
+        call.leave(v1, chairShockTimes);
+        timer4 = as<ElectrocutionPeds>(self)->timer;
+        call.leave(v0, timer4);
+        if (wide(chairShockTimes) != wide(timer4))
+        {
+            call.leave(s3, call.reg(s3) + 1);
+        }
+        else
+        {
+            {
+                const uint32_t v0Value7 = self + pedSlot;
+                const uint32_t peds = element<&ElectrocutionPeds::peds>(v0Value7);
+                const uint32_t s0Value2 = peds + 0x7c;
+                call.leave(v0, v0Value7);
+                call.leave(a0, s0Value2);
+                call.leave(a1, 1);
+                call.leave(s0, s0Value2);
+            }
+            if (call.callGuest(8, kAnimationStart, kJoltStarted)) return;
+        joltStarted:
+            call.move(a0, s0);
+            call.leave(a1, 0);
+            if (call.callGuest(8, kAnimationLoop, kJoltOnce)) return;
+        joltOnce:
+            {
+                f[12] = 0x3f800000u;
+                f[13] = 0x3fc00000u;
+                const uint32_t s3Value = call.reg(s3) + 1;
+                call.leave(at, 0x3fc00000);
+                call.leave(s3, s3Value);
+            }
+            if (call.callGuest(8, kMathfRandf, kJoltSpeed)) return;
+        joltSpeed:
+            call.move(a0, s0);
+            f[12] = f[0];
+            if (call.callGuest(8, kAnimationSetSpeed, kNextChair)) return;
+        }
+    nextChair:
+        call.leave(s5, call.reg(s5) + 4);
+        call.leave(s7, offset + 4);
+        offset = call.reg(s7);
+        call.leave(v0, static_cast<int64_t>(call.reg64(s3)) < 3);
+        call.leave(s6, call.reg(s6) + 4);
+        if (call.reg64(v0) == 0)
+            break;
         if (call.checkpoint(32, kChair)) return;
-        goto chair;
     }
     sparkLight_8444 = sdata->sparkLight_844;
     call.leave(v1, sparkLight_8444);

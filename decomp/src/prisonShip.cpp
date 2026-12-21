@@ -326,9 +326,7 @@ angles:
     {
         ctx->pc = 0x159bf0;
         bozo_break(rdram, ctx, rt, 0x7);
-        goto remainder;
     }
-remainder:
     hi = ctx->hi;
     call.leave64(a0, hi);
     f[12] = bozo::fmul(ctx, f[12], f[0]);

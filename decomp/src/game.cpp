@@ -4553,9 +4553,7 @@ measured:
     {
         // type: s0 Vehicle
         as<Vehicle>(vehicle2Saved)->nearestPlayerDist = f[1];
-        goto nearest;
     }
-nearest:
     // type: s3 Camera 0x3f30
     call.leave(v0, fieldAt<&Camera::viewCount>(call.reg(s3) + 0x4b0));
 nextEntry:
@@ -5243,146 +5241,145 @@ player:
         call.leave(t0, t0Value);
         call.leave(t1, t1Value);
     }
-    if (wide(level) == call.reg64(t4))
-        goto next;
-    // type: s0 TheGame 0x1a8000
-    call.leave(v0, fieldAt<&TheGame::gameMode>(call.reg(s0) + 0x6650));
-    if (call.reg64(v0) == call.reg64(t4))
+    if (wide(level) != call.reg64(t4))
     {
-        call.leave(v0, call.reg(t7) + call.reg(t0));
-    }
-    else
-    {
-        if (call.reg64(v0) != call.reg64(s1))
+        // type: s0 TheGame 0x1a8000
+        call.leave(v0, fieldAt<&TheGame::gameMode>(call.reg(s0) + 0x6650));
+        if (call.reg64(v0) == call.reg64(t4))
+        {
+            call.leave(v0, call.reg(t7) + call.reg(t0));
+        }
+        else
+        {
+            if (call.reg64(v0) != call.reg64(s1))
+            {
+                // type: t5 TheGame 0x1b0000
+                call.leave(v0, fieldAt<&TheGame::playerCount>(call.reg(t5) + 0x3db8));
+                goto nextCounted;
+            }
+            call.leave(v0, call.reg(t7) + call.reg(t0));
+            call.leave(t1, call.reg(a3) + 1);
+        }
+        {
+            const uint32_t v1Value6 = call.read<uint32_t>(call.reg(v0));
+            const uint32_t a1Value = call.reg(t2) + call.reg(t9);
+            const uint32_t a0Value3 = v1Value6 + 0x2238;
+            call.leave(a0, a0Value3);
+            call.leave(a1, a1Value);
+            call.leave(a2, 8);
+            call.leave(a3, 0);
+        }
+        // type: a0 Vehicle 0x2238
+        while (true)
+        {
+    word:
+            {
+                const uint32_t weaponAmmo6 = call.read<uint32_t>(call.reg(a1) - 0x24);
+                a2Value2 = call.reg(a2) - 0x1;
+                element<&Vehicle::weaponAmmo>(call.reg(a0) + 0x8c) = weaponAmmo6;
+                const uint32_t weaponVariant = element<&SavedPlayerCodes::weaponVariant>(call.reg(a1));
+                const uint32_t a1Value2 = call.reg(a1) + 4;
+                element<&Vehicle::weaponVariant>(call.reg(a0)) = weaponVariant;
+                const uint32_t a0Value4 = call.reg(a0) + 4;
+                call.leave(v0, weaponAmmo6);
+                call.leave(v1, weaponVariant);
+                call.leave(a0, a0Value4);
+                call.leave(a1, a1Value2);
+                call.leave(a2, a2Value2);
+            }
+            if (static_cast<int64_t>(wide(a2Value2)) < 0)
+                break;
+            if (call.checkpoint(32, kWord)) return;
+        }
+        {
+            const uint32_t vehicle7 = call.reg(t3) + call.reg(t0);
+            vehicle8 = element<&TheGame::playerVehicles>(vehicle7);
+            // type: vehicle8 Vehicle
+            weaponAmmo = as<Vehicle>(vehicle8)->weaponAmmo[1];
+            call.leave(v0, vehicle8);
+            call.leave(v1, weaponAmmo);
+        }
+        if (static_cast<int64_t>(wide(weaponAmmo)) <= 0)
+        {
+            as<Vehicle>(vehicle8)->weaponAmmo[1] = call.reg(t4);
+        }
+        {
+            const uint32_t v1Value7 = call.reg(t7) + call.reg(t0);
+            const uint32_t playerVehicles2 = element<&TheGame::playerVehicles>(v1Value7);
+            const uint32_t v1Value8 = playerVehicles2 + 0x22c8;
+            call.leave(v1, v1Value8);
+            call.leave(a2, 7);
+        }
+        // type: v1 Vehicle 0x22c8
+        while (true)
+        {
+    count:
+            {
+                const uint32_t weaponAmmo2 = element<&Vehicle::weaponAmmo>(call.reg(v1));
+                a2Value3 = call.reg(a2) - 0x1;
+                const uint32_t v1Value9 = call.reg(v1) + 4;
+                const uint32_t a3Value = call.reg(a3) + weaponAmmo2;
+                call.leave(v0, weaponAmmo2);
+                call.leave(v1, v1Value9);
+                call.leave(a2, a2Value3);
+                call.leave(a3, a3Value);
+            }
+            if (static_cast<int64_t>(wide(a2Value3)) < 0)
+                break;
+            if (call.checkpoint(32, kCount)) return;
+        }
+        call.leave(v0, static_cast<int64_t>(call.reg64(a3)) < 6);
+        {
+            const bool c = call.reg64(v0) == 0;
+            call.leave(v0, call.reg(t3) + call.reg(t0));
+            if (!c)
+            {
+                {
+                    vehicle9 = element<&TheGame::playerVehicles>(call.reg(v0));
+                    // type: vehicle9 Vehicle
+                    const uint32_t weaponAmmo3 = as<Vehicle>(vehicle9)->weaponAmmo[2];
+                    v0Value3 = static_cast<int64_t>(wide(weaponAmmo3)) < 2;
+                    call.leave(v0, v0Value3);
+                    call.leave(v1, vehicle9);
+                    call.leave(a0, vehicle9);
+                }
+                if (wide(v0Value3) != 0)
+                {
+                    as<Vehicle>(vehicle9)->weaponAmmo[2] = call.reg(t8);
+                }
+                // type: a0 Vehicle
+                {
+                    const uint32_t weaponAmmo4 = as<Vehicle>(vehicle9)->weaponAmmo[3];
+                    v0Value4 = static_cast<int64_t>(wide(weaponAmmo4)) < 2;
+                    call.leave(v0, v0Value4);
+                }
+                if (wide(v0Value4) != 0)
+                {
+                    as<Vehicle>(vehicle9)->weaponAmmo[3] = call.reg(t8);
+                    goto next;
+                }
+                // type: t5 TheGame 0x1b0000
+                call.leave(v0, fieldAt<&TheGame::playerCount>(call.reg(t5) + 0x3db8));
+                goto nextCounted;
+            }
+        }
+        {
+            vehicle10 = call.read<uint32_t>(call.reg(v0));
+            // type: vehicle10 Vehicle
+            weaponAmmo5 = as<Vehicle>(vehicle10)->weaponAmmo[2];
+            call.leave(v0, vehicle10);
+            call.leave(v1, weaponAmmo5);
+        }
+        if (static_cast<int64_t>(wide(weaponAmmo5)) <= 0)
+        {
+            as<Vehicle>(vehicle10)->weaponAmmo[2] = call.reg(t4);
+        }
+        else
         {
             // type: t5 TheGame 0x1b0000
             call.leave(v0, fieldAt<&TheGame::playerCount>(call.reg(t5) + 0x3db8));
             goto nextCounted;
         }
-        call.leave(v0, call.reg(t7) + call.reg(t0));
-        call.leave(t1, call.reg(a3) + 1);
-    }
-    {
-        const uint32_t v1Value6 = call.read<uint32_t>(call.reg(v0));
-        const uint32_t a1Value = call.reg(t2) + call.reg(t9);
-        const uint32_t a0Value3 = v1Value6 + 0x2238;
-        call.leave(a0, a0Value3);
-        call.leave(a1, a1Value);
-        call.leave(a2, 8);
-        call.leave(a3, 0);
-    }
-    // type: a0 Vehicle 0x2238
-    while (true)
-    {
-word:
-        {
-            const uint32_t weaponAmmo6 = call.read<uint32_t>(call.reg(a1) - 0x24);
-            a2Value2 = call.reg(a2) - 0x1;
-            element<&Vehicle::weaponAmmo>(call.reg(a0) + 0x8c) = weaponAmmo6;
-            const uint32_t weaponVariant = element<&SavedPlayerCodes::weaponVariant>(call.reg(a1));
-            const uint32_t a1Value2 = call.reg(a1) + 4;
-            element<&Vehicle::weaponVariant>(call.reg(a0)) = weaponVariant;
-            const uint32_t a0Value4 = call.reg(a0) + 4;
-            call.leave(v0, weaponAmmo6);
-            call.leave(v1, weaponVariant);
-            call.leave(a0, a0Value4);
-            call.leave(a1, a1Value2);
-            call.leave(a2, a2Value2);
-        }
-        if (static_cast<int64_t>(wide(a2Value2)) < 0)
-            break;
-        if (call.checkpoint(32, kWord)) return;
-    }
-    {
-        const uint32_t vehicle7 = call.reg(t3) + call.reg(t0);
-        vehicle8 = element<&TheGame::playerVehicles>(vehicle7);
-        // type: vehicle8 Vehicle
-        weaponAmmo = as<Vehicle>(vehicle8)->weaponAmmo[1];
-        call.leave(v0, vehicle8);
-        call.leave(v1, weaponAmmo);
-    }
-    if (static_cast<int64_t>(wide(weaponAmmo)) <= 0)
-    {
-        as<Vehicle>(vehicle8)->weaponAmmo[1] = call.reg(t4);
-        goto counts;
-    }
-counts:
-    {
-        const uint32_t v1Value7 = call.reg(t7) + call.reg(t0);
-        const uint32_t playerVehicles2 = element<&TheGame::playerVehicles>(v1Value7);
-        const uint32_t v1Value8 = playerVehicles2 + 0x22c8;
-        call.leave(v1, v1Value8);
-        call.leave(a2, 7);
-    }
-    // type: v1 Vehicle 0x22c8
-    while (true)
-    {
-count:
-        {
-            const uint32_t weaponAmmo2 = element<&Vehicle::weaponAmmo>(call.reg(v1));
-            a2Value3 = call.reg(a2) - 0x1;
-            const uint32_t v1Value9 = call.reg(v1) + 4;
-            const uint32_t a3Value = call.reg(a3) + weaponAmmo2;
-            call.leave(v0, weaponAmmo2);
-            call.leave(v1, v1Value9);
-            call.leave(a2, a2Value3);
-            call.leave(a3, a3Value);
-        }
-        if (static_cast<int64_t>(wide(a2Value3)) < 0)
-            break;
-        if (call.checkpoint(32, kCount)) return;
-    }
-    call.leave(v0, static_cast<int64_t>(call.reg64(a3)) < 6);
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.reg(t3) + call.reg(t0));
-        if (!c)
-        {
-            {
-                vehicle9 = element<&TheGame::playerVehicles>(call.reg(v0));
-                // type: vehicle9 Vehicle
-                const uint32_t weaponAmmo3 = as<Vehicle>(vehicle9)->weaponAmmo[2];
-                v0Value3 = static_cast<int64_t>(wide(weaponAmmo3)) < 2;
-                call.leave(v0, v0Value3);
-                call.leave(v1, vehicle9);
-                call.leave(a0, vehicle9);
-            }
-            if (wide(v0Value3) != 0)
-            {
-                as<Vehicle>(vehicle9)->weaponAmmo[2] = call.reg(t8);
-            }
-            // type: a0 Vehicle
-            {
-                const uint32_t weaponAmmo4 = as<Vehicle>(vehicle9)->weaponAmmo[3];
-                v0Value4 = static_cast<int64_t>(wide(weaponAmmo4)) < 2;
-                call.leave(v0, v0Value4);
-            }
-            if (wide(v0Value4) != 0)
-            {
-                as<Vehicle>(vehicle9)->weaponAmmo[3] = call.reg(t8);
-                goto next;
-            }
-            // type: t5 TheGame 0x1b0000
-            call.leave(v0, fieldAt<&TheGame::playerCount>(call.reg(t5) + 0x3db8));
-            goto nextCounted;
-        }
-    }
-    {
-        vehicle10 = call.read<uint32_t>(call.reg(v0));
-        // type: vehicle10 Vehicle
-        weaponAmmo5 = as<Vehicle>(vehicle10)->weaponAmmo[2];
-        call.leave(v0, vehicle10);
-        call.leave(v1, weaponAmmo5);
-    }
-    if (static_cast<int64_t>(wide(weaponAmmo5)) <= 0)
-    {
-        as<Vehicle>(vehicle10)->weaponAmmo[2] = call.reg(t4);
-    }
-    else
-    {
-        // type: t5 TheGame 0x1b0000
-        call.leave(v0, fieldAt<&TheGame::playerCount>(call.reg(t5) + 0x3db8));
-        goto nextCounted;
     }
 next:
     // type: t5 TheGame 0x1b0000
@@ -5531,20 +5528,20 @@ zoned:
     {
         const bool c = call.reg64(v1) != 1ull;
         call.leave(v0, 2);
-        if (c)
-            goto twoPlayers;
+        if (!c)
+        {
+            {
+                const uint32_t activeAiCount = fieldAt<&TheGame::activeAiCount>(call.reg(s4) + 0x3dcc);
+                v0Value5 = static_cast<int64_t>(wide(activeAiCount)) < 2;
+            }
+            {
+                const bool c = wide(v0Value5) == 0;
+                call.leave(v0, 2);
+                if (c)
+                    goto hunt;
+            }
+        }
     }
-    {
-        const uint32_t activeAiCount = fieldAt<&TheGame::activeAiCount>(call.reg(s4) + 0x3dcc);
-        v0Value5 = static_cast<int64_t>(wide(activeAiCount)) < 2;
-    }
-    {
-        const bool c = wide(v0Value5) == 0;
-        call.leave(v0, 2);
-        if (c)
-            goto hunt;
-    }
-twoPlayers:
     if (call.reg64(v1) != call.reg64(v0))
     {
         call.leave(v0, fieldAt<&TheGame::aiCarCount>(call.reg(s4) + 0x3dc0));
@@ -6045,62 +6042,61 @@ vehicle:
         call.leave(v1, v1Value2);
         call.leave(a0, vehicleKind);
     }
-    if (wide(v0Value7) == 0)
-        goto next;
-    call.leave(v0, fieldAt<&TheGame::firstFodderCar>(call.reg(v1) + 0x28e8));
-    if (call.reg64(v0) == 0)
+    if (wide(v0Value7) != 0)
     {
-        fieldAt<&TheGame::firstFodderCar>(call.reg(v1) + 0x28e8) = call.reg(s1);
-        goto checkCount;
-    }
-checkCount:
-    call.leave(v0, static_cast<int64_t>(call.reg64(s3)) < 15);
-    {
-        const bool c = call.reg64(v0) != 0;
-        call.leave(v0, static_cast<int64_t>(call.reg64(s3)) < 33);
-        if (!c)
+        call.leave(v0, fieldAt<&TheGame::firstFodderCar>(call.reg(v1) + 0x28e8));
+        if (call.reg64(v0) == 0)
         {
-            call.leave(v0, fieldAt<&TheGame::playerCount>(call.reg(v1) + 0x3db8));
-            if (call.reg64(v0) != call.reg64(s5))
-            {
-                // type: s4 TheGame 0x1b0000
-                call.leave(v0, fieldAt<&TheGame::vehicleCount>(theGame + 0x3db4));
-                goto nextCounted;
-            }
+            fieldAt<&TheGame::firstFodderCar>(call.reg(v1) + 0x28e8) = call.reg(s1);
+        }
+        call.leave(v0, static_cast<int64_t>(call.reg64(s3)) < 15);
+        {
+            const bool c = call.reg64(v0) != 0;
             call.leave(v0, static_cast<int64_t>(call.reg64(s3)) < 33);
+            if (!c)
+            {
+                call.leave(v0, fieldAt<&TheGame::playerCount>(call.reg(v1) + 0x3db8));
+                if (call.reg64(v0) != call.reg64(s5))
+                {
+                    // type: s4 TheGame 0x1b0000
+                    call.leave(v0, fieldAt<&TheGame::vehicleCount>(theGame + 0x3db4));
+                    goto nextCounted;
+                }
+                call.leave(v0, static_cast<int64_t>(call.reg64(s3)) < 33);
+            }
         }
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 2288);
-        if (c)
-            goto next;
-    }
-    call.leave(a0, sdata->game);
-    if (call.reg64(v0) != 0)
-    {
-        call.move(a1, s3);
-        call.move(a2, s0);
-        call.leave(a3, 1);
-        if (call.callGuest(8, kSetFodderCar, kHighwayPlaced)) return;
-    highwayPlaced:
         {
-            const uint32_t numHighwayFodder = sdata->numHighwayFodder;
-            const uint32_t numHighwayFodder3 = numHighwayFodder + 1;
-            sdata->numHighwayFodder = numHighwayFodder3;
-            call.leave(v0, numHighwayFodder3);
+            const bool c = call.reg64(v0) == 0;
+            call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 2288);
+            if (c)
+                goto next;
         }
+        call.leave(a0, sdata->game);
+        if (call.reg64(v0) != 0)
+        {
+            call.move(a1, s3);
+            call.move(a2, s0);
+            call.leave(a3, 1);
+            if (call.callGuest(8, kSetFodderCar, kHighwayPlaced)) return;
+        highwayPlaced:
+            {
+                const uint32_t numHighwayFodder = sdata->numHighwayFodder;
+                const uint32_t numHighwayFodder3 = numHighwayFodder + 1;
+                sdata->numHighwayFodder = numHighwayFodder3;
+                call.leave(v0, numHighwayFodder3);
+            }
+        }
+        else
+        {
+            call.move(a1, s3);
+            call.move(a2, s0);
+            call.leave(a3, 0);
+            if (call.callGuest(8, kSetFodderCar, kPlaced)) return;
+        }
+    placed:
+        call.leave(s3, fodderCarsPlaced + 1);
+        fodderCarsPlaced = call.reg(s3);
     }
-    else
-    {
-        call.move(a1, s3);
-        call.move(a2, s0);
-        call.leave(a3, 0);
-        if (call.callGuest(8, kSetFodderCar, kPlaced)) return;
-    }
-placed:
-    call.leave(s3, fodderCarsPlaced + 1);
-    fodderCarsPlaced = call.reg(s3);
 next:
     call.leave(v0, fieldAt<&TheGame::vehicleCount>(theGame + 0x3db4));
 nextCounted:
@@ -7777,130 +7773,128 @@ chosen:
     if (call.reg64(s1) == 0)
         goto noCandidate;
     call.leave(s2, 0);
-    if (call.reg64(s0) == 0)
-        goto change;
-    ai = as<Vehicle>(hunter)->ai;
-    call.leave(v0, ai);
-    f[2] = call.read<uint32_t>(0x4f7f2c); // 1.5708f
-    f[0] = as<AiRecord>(ai)->targetYawFromTarget;
-    f[0] = f[0] & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
-    if (!bozo::fcond(ctx))
+    if (call.reg64(s0) != 0)
     {
-        f[1] = as<AiRecord>(ai)->targetDistance;
+        ai = as<Vehicle>(hunter)->ai;
+        call.leave(v0, ai);
+        f[2] = call.read<uint32_t>(0x4f7f2c); // 1.5708f
+        f[0] = as<AiRecord>(ai)->targetYawFromTarget;
+        f[0] = f[0] & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
+        if (!bozo::fcond(ctx))
+        {
+            f[1] = as<AiRecord>(ai)->targetDistance;
+            call.leave(at, 0x447a0000); // 1000.0f
+            f[0] = 0x447a0000u;
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+            if (!bozo::fcond(ctx))
+                goto decided;
+        }
         call.leave(at, 0x447a0000); // 1000.0f
-        f[0] = 0x447a0000u;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-        if (!bozo::fcond(ctx))
-            goto decided;
-    }
-    call.leave(at, 0x447a0000); // 1000.0f
-    f[1] = 0x447a0000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[1]));
-    if (bozo::fcond(ctx))
-    {
-        f[0] = as<AiRecord>(call.reg(v0))->targetYaw;
-    }
-    else
-    {
-        f[0] = as<AiRecord>(call.reg(v0))->targetDistance;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-        if (!bozo::fcond(ctx))
-            goto decided;
-        f[0] = as<AiRecord>(call.reg(v0))->targetYaw;
-    }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
-    call.leave(v1, 1);
-    if (bozo::fcond(ctx))
-    {
-        f[1] = as<AiRecord>(call.reg(v0))->otherDamageTaken;
-        call.leave(at, 0x40400000); // 3.0f
-        f[0] = 0x40400000u;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        f[1] = 0x447a0000u;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[1]));
         if (bozo::fcond(ctx))
         {
-            call.leave(v1, 0);
-            goto checkCloser;
+            f[0] = as<AiRecord>(call.reg(v0))->targetYaw;
         }
-    }
-checkCloser:
-    if (call.reg64(v1) == 0)
-        goto decided;
-    f[0] = as<AiRecord>(call.reg(v0))->targetDistance;
-    call.leave(at, 0x40400000); // 3.0f
-    f[1] = 0x40400000u;
-    f[0] = bozo::fmul(ctx, f[0], f[1]);
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[0]));
-    call.leave(v0, 0x1b0000);
-    if (!bozo::fcond(ctx))
-        goto decided;
-    {
-        const uint32_t driver2 = as<Vehicle>(call.reg(s1))->driver;
-        const uint64_t v0Value3 = call.reg64(v0) | 0x3fe0ull;
-        const uint32_t v1Value2 = call.reg(s4) << 2;
-        const uint32_t v0Value4 = self + static_cast<uint32_t>(v0Value3);
-        currentGroup = as<Driver>(driver2)->currentGroup;
-        const uint32_t v0Value5 = v0Value4 + v1Value2;
-        playerCruiseGroup = element<&TheGame::playerCruiseGroup>(v0Value5);
-        call.leave(v0, 0x150000);
-        call.leave(v1, v1Value2);
-        call.leave(a0, currentGroup);
-        call.leave(a1, playerCruiseGroup);
-    }
-    if (wide(currentGroup) != wide(playerCruiseGroup))
-    {
+        else
         {
-            const uint32_t v1Value3 = currentGroup << 2;
-            const uint32_t a2Value = self + 0x155298u;
-            // type: a2Value TheGame 0x155298
-            const uint32_t attractGroup = a2Value + v1Value3;
-            const uint32_t attractGroup2 = element<&TheGame::groupRouteRows>(attractGroup);
-            // type: attractGroup2 AttractGroup
-            const uint32_t a0Value2 = attractGroup2 + playerCruiseGroup;
-            const uint32_t groupRouteUnusable = fieldAt<&TheGame::groupRouteUnusable>(a0Value2 + 0x140);
-            v0Value7 = wide(groupRouteUnusable) & 0x1ull;
-            call.leave64(v0, v0Value7);
-            call.leave(v1, attractGroup2);
-            call.leave(a0, a0Value2);
-            call.leave(a2, a2Value);
+            f[0] = as<AiRecord>(call.reg(v0))->targetDistance;
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+            if (!bozo::fcond(ctx))
+                goto decided;
+            f[0] = as<AiRecord>(call.reg(v0))->targetYaw;
         }
-        if (v0Value7 != 0)
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
+        call.leave(v1, 1);
+        if (bozo::fcond(ctx))
         {
-            call.leave(s2, 1);
+            f[1] = as<AiRecord>(call.reg(v0))->otherDamageTaken;
+            call.leave(at, 0x40400000); // 3.0f
+            f[0] = 0x40400000u;
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+            if (bozo::fcond(ctx))
+            {
+                call.leave(v1, 0);
+            }
+        }
+        if (call.reg64(v1) == 0)
             goto decided;
-        }
-        {
-            const uint32_t v0Value8 = call.reg(v1) + call.reg(a1);
-            pathNextGroup = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(element<&AttractGroup::pathNextGroup>(v0Value8 + 0xb0))));
-            call.leave64(v0, pathNextGroup);
-            call.leave(v1, 0xffffffffu);
-        }
-        if (pathNextGroup == 0xffffffffffffffffull)
-        {
-            call.leave(s2, 1);
-            goto decided;
-        }
-        call.leave(at, 0x43fa0000); // 500.0f
-        f[0] = 0x43fa0000u;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[5]));
-        call.leave(v0, call.reg(v0) << 2);
+        f[0] = as<AiRecord>(call.reg(v0))->targetDistance;
+        call.leave(at, 0x40400000); // 3.0f
+        f[1] = 0x40400000u;
+        f[0] = bozo::fmul(ctx, f[0], f[1]);
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[0]));
+        call.leave(v0, 0x1b0000);
         if (!bozo::fcond(ctx))
             goto decided;
         {
-            const uint32_t v0Value9 = call.reg(a2) + call.reg(v0);
-            const uint32_t attractGroup3 = element<&TheGame::groupRouteRows>(v0Value9);
-            // type: attractGroup3 AttractGroup
-            const uint32_t v1Value4 = attractGroup3 + call.reg(a1);
-            const uint64_t pathNextGroup2 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(element<&AttractGroup::pathNextGroup>(v1Value4 + 0xb0))));
-            const uint64_t v0Value10 = ~(0 | pathNextGroup2);
-            const uint32_t s2Value = v0Value10 < 0x1ull;
-            call.leave64(v0, v0Value10);
-            call.leave(v1, v1Value4);
-            call.leave(s2, s2Value);
+            const uint32_t driver2 = as<Vehicle>(call.reg(s1))->driver;
+            const uint64_t v0Value3 = call.reg64(v0) | 0x3fe0ull;
+            const uint32_t v1Value2 = call.reg(s4) << 2;
+            const uint32_t v0Value4 = self + static_cast<uint32_t>(v0Value3);
+            currentGroup = as<Driver>(driver2)->currentGroup;
+            const uint32_t v0Value5 = v0Value4 + v1Value2;
+            playerCruiseGroup = element<&TheGame::playerCruiseGroup>(v0Value5);
+            call.leave(v0, 0x150000);
+            call.leave(v1, v1Value2);
+            call.leave(a0, currentGroup);
+            call.leave(a1, playerCruiseGroup);
         }
-        goto decided;
+        if (wide(currentGroup) != wide(playerCruiseGroup))
+        {
+            {
+                const uint32_t v1Value3 = currentGroup << 2;
+                const uint32_t a2Value = self + 0x155298u;
+                // type: a2Value TheGame 0x155298
+                const uint32_t attractGroup = a2Value + v1Value3;
+                const uint32_t attractGroup2 = element<&TheGame::groupRouteRows>(attractGroup);
+                // type: attractGroup2 AttractGroup
+                const uint32_t a0Value2 = attractGroup2 + playerCruiseGroup;
+                const uint32_t groupRouteUnusable = fieldAt<&TheGame::groupRouteUnusable>(a0Value2 + 0x140);
+                v0Value7 = wide(groupRouteUnusable) & 0x1ull;
+                call.leave64(v0, v0Value7);
+                call.leave(v1, attractGroup2);
+                call.leave(a0, a0Value2);
+                call.leave(a2, a2Value);
+            }
+            if (v0Value7 != 0)
+            {
+                call.leave(s2, 1);
+                goto decided;
+            }
+            {
+                const uint32_t v0Value8 = call.reg(v1) + call.reg(a1);
+                pathNextGroup = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(element<&AttractGroup::pathNextGroup>(v0Value8 + 0xb0))));
+                call.leave64(v0, pathNextGroup);
+                call.leave(v1, 0xffffffffu);
+            }
+            if (pathNextGroup == 0xffffffffffffffffull)
+            {
+                call.leave(s2, 1);
+                goto decided;
+            }
+            call.leave(at, 0x43fa0000); // 500.0f
+            f[0] = 0x43fa0000u;
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[5]));
+            call.leave(v0, call.reg(v0) << 2);
+            if (!bozo::fcond(ctx))
+                goto decided;
+            {
+                const uint32_t v0Value9 = call.reg(a2) + call.reg(v0);
+                const uint32_t attractGroup3 = element<&TheGame::groupRouteRows>(v0Value9);
+                // type: attractGroup3 AttractGroup
+                const uint32_t v1Value4 = attractGroup3 + call.reg(a1);
+                const uint64_t pathNextGroup2 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(element<&AttractGroup::pathNextGroup>(v1Value4 + 0xb0))));
+                const uint64_t v0Value10 = ~(0 | pathNextGroup2);
+                const uint32_t s2Value = v0Value10 < 0x1ull;
+                call.leave64(v0, v0Value10);
+                call.leave(v1, v1Value4);
+                call.leave(s2, s2Value);
+            }
+            goto decided;
+        }
     }
-change:
     call.leave(s2, 1);
 decided:
     call.leave64(ra, as<TheGameGameCheckNewAIToHuntPlayerFrame>(call.sp())->savedRa);
@@ -8800,10 +8794,10 @@ headingFound:
         const uint32_t hierCsPool = as<Vehicle>(vehicle)->cs;
         // type: hierCsPool HierCsPool
         as<HierCsPool>(hierCsPool)->yaw = f[0];
-        const uint32_t a1Value6 = hierCsPool + 0x60;
-        const uint32_t a0Value7 = hierCsPool + 0x20;
-        call.leave(a0, a0Value7);
-        call.leave(a1, a1Value6);
+        const uint32_t rotationAt = hierCsPool + offsetof(HierCsPool, rotation);
+        const uint32_t matrixRow0At = hierCsPool + offsetof(HierCsPool, matrixRow0);
+        call.leave(a0, matrixRow0At);
+        call.leave(a1, rotationAt);
     }
     if (call.callGuest(8, kMathfRotMatrixRPH, kModelTurned)) return;
 modelTurned:
@@ -9518,14 +9512,14 @@ jitter0:
         const uint32_t cs2 = as<Vehicle>(playerVehicles7)->cs;
         // type: cs HierCsPool
         f[1] = as<HierCsPool>(cs)->yaw;
-        const uint32_t a0Value10 = playerVehicles7 + 0xd0;
+        const uint32_t orientationRightAt = playerVehicles7 + offsetof(Vehicle, orientationRight);
         const uint32_t a1Value8 = cs2 + 0x60;
         f[1] = bozo::fadd(ctx, f[1], f[0]);
         // type: cs HierCsPool
         as<HierCsPool>(cs)->yaw = f[1];
         call.leave(v0, playerVehicles7);
         call.leave(v1, cs);
-        call.leave(a0, a0Value10);
+        call.leave(a0, orientationRightAt);
         call.leave(a1, a1Value8);
     }
     if (call.callGuest(8, kMathfRotMatrixRPH, kTurned0)) return;
@@ -9572,14 +9566,14 @@ jitter1:
         const uint32_t cs4 = as<Vehicle>(playerVehicles11)->cs;
         // type: cs3 HierCsPool
         f[1] = as<HierCsPool>(cs3)->yaw;
-        const uint32_t a0Value11 = playerVehicles11 + 0xd0;
+        const uint32_t orientationRightAt2 = playerVehicles11 + offsetof(Vehicle, orientationRight);
         const uint32_t a1Value10 = cs4 + 0x60;
         f[1] = bozo::fadd(ctx, f[1], f[0]);
         // type: cs3 HierCsPool
         as<HierCsPool>(cs3)->yaw = f[1];
         call.leave(v0, playerVehicles11);
         call.leave(v1, cs3);
-        call.leave(a0, a0Value11);
+        call.leave(a0, orientationRightAt2);
         call.leave(a1, a1Value10);
     }
     if (call.callGuest(8, kMathfRotMatrixRPH, kTurned1)) return;
@@ -10087,11 +10081,11 @@ checkWord:
         {
             const uint32_t shellInfo = sdata->shell;
             // type: shellInfo ShellInfo
-            const uint32_t a1Value = shellInfo + 0x1a2c8u;
-            // type: a1Value ShellInfo 0x1a2c8
+            const uint32_t carSelectIdAt = shellInfo + offsetof(ShellInfo, carSelectId[0]);
+            // type: carSelectIdAt ShellInfo 0x1a2c8
             call.leave(v1, 0);
             call.leave(a0, 0);
-            call.leave(a1, a1Value);
+            call.leave(a1, carSelectIdAt);
             call.leave(a2, shellInfo);
         }
         while (true)
@@ -10141,11 +10135,11 @@ checkWord:
         {
             const uint32_t shellInfo2 = sdata->shell;
             // type: shellInfo2 ShellInfo
-            const uint32_t a1Value3 = shellInfo2 + 0x1a2c8u;
-            // type: a1Value3 ShellInfo 0x1a2c8
+            const uint32_t carSelectIdAt2 = shellInfo2 + offsetof(ShellInfo, carSelectId[0]);
+            // type: carSelectIdAt2 ShellInfo 0x1a2c8
             call.leave(v1, 0);
             call.leave(a0, 0);
-            call.leave(a1, a1Value3);
+            call.leave(a1, carSelectIdAt2);
             call.leave(a2, shellInfo2);
         }
         while (true)
@@ -10468,23 +10462,23 @@ result:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x12c4);
-        if (c)
-            goto above4806;
+        if (!c)
+        {
+            {
+                const bool c = call.reg64(v1) == call.reg64(v0);
+                call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 4805);
+                if (c)
+                    goto healthStand1;
+            }
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 4800);
+                if (c)
+                    goto healthStand0;
+            }
+             goto checkElevator;
+        }
     }
-    {
-        const bool c = call.reg64(v1) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 4805);
-        if (c)
-            goto healthStand1;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 4800);
-        if (c)
-            goto healthStand0;
-    }
-     goto checkElevator;
-above4806:
     {
         const bool c = call.reg64(v1) == 0x1327ull;
         call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 4904);
@@ -10494,23 +10488,23 @@ above4806:
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 4811);
-        if (c)
-            goto below4904;
+        if (!c)
+        {
+            {
+                const bool c = call.reg64(v1) == 0x1328ull;
+                call.leave(v0, 0x133e);
+                if (c)
+                    goto tunnelDoor0;
+            }
+            if (call.reg64(v1) == call.reg64(v0))
+            {
+                call.leave64(v0, call.read<uint64_t>(vehicle2Saved + 0x470));
+                goto trigger4926;
+            }
+            call.leave(v0, as<Vehicle>(vehicle2Saved)->state);
+            goto nodeFlags;
+        }
     }
-    {
-        const bool c = call.reg64(v1) == 0x1328ull;
-        call.leave(v0, 0x133e);
-        if (c)
-            goto tunnelDoor0;
-    }
-    if (call.reg64(v1) == call.reg64(v0))
-    {
-        call.leave64(v0, call.read<uint64_t>(vehicle2Saved + 0x470));
-        goto trigger4926;
-    }
-    call.leave(v0, as<Vehicle>(vehicle2Saved)->state);
-    goto nodeFlags;
-below4904:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 4809);
@@ -10702,29 +10696,29 @@ checkPlayerFlag:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, call.sp() + call.reg(s4));
-        if (c)
-            goto volumes;
-    }
-    {
-        const uint32_t vehicleCount2 = fieldAt<&TheGame::vehicleCount>(call.reg(v0));
-        const uint32_t flags3 = as<hiercollisiontrigger>(vehicleCount2)->flags;
-        v1Value9 = wide(flags3) & 0x1ull;
-        call.leave(a0, vehicleCount2);
-    }
-    {
-        const bool c = v1Value9 == 0;
-        cameraForceRequests3 = as<TheGameGameCheckTriggerTreeFrame>(call.sp())->cameraForceRequests;
-        call.leave(v1, cameraForceRequests3);
-        // type: v1 Camera 0x4414
         if (!c)
         {
-            const uint32_t viewIndex4 = as<Vehicle>(vehicle2Saved)->viewIndex;
-            const uint32_t v0Value13 = viewIndex4 << 2;
-            const uint32_t v0Value14 = cameraForceRequests3 + v0Value13;
-            element<&Camera::forceRequest>(v0Value14) = call.reg(fp);
+            {
+                const uint32_t vehicleCount2 = fieldAt<&TheGame::vehicleCount>(call.reg(v0));
+                const uint32_t flags3 = as<hiercollisiontrigger>(vehicleCount2)->flags;
+                v1Value9 = wide(flags3) & 0x1ull;
+                call.leave(a0, vehicleCount2);
+            }
+            {
+                const bool c = v1Value9 == 0;
+                cameraForceRequests3 = as<TheGameGameCheckTriggerTreeFrame>(call.sp())->cameraForceRequests;
+                call.leave(v1, cameraForceRequests3);
+                // type: v1 Camera 0x4414
+                if (!c)
+                {
+                    const uint32_t viewIndex4 = as<Vehicle>(vehicle2Saved)->viewIndex;
+                    const uint32_t v0Value13 = viewIndex4 << 2;
+                    const uint32_t v0Value14 = cameraForceRequests3 + v0Value13;
+                    element<&Camera::forceRequest>(v0Value14) = call.reg(fp);
+                }
+            }
         }
     }
-volumes:
     {
         const uint64_t s4Value2 = call.reg64(s4);
         const uint32_t v0Value15 = call.sp() + static_cast<uint32_t>(s4Value2);
@@ -12830,66 +12824,66 @@ TMB_ROUTINE(0x132498, "gameUpdateAIFlags__7TheGame", calls, none)
         index = call.reg(s0);
         call.leave(s1, aiVehicles);
     }
-    if (static_cast<int64_t>(wide(viewCount)) <= 0)
-        goto judge;
+    if (static_cast<int64_t>(wide(viewCount)) > 0)
     {
-        const uint64_t a2Value2 = call.reg64(a2);
-        const uint32_t s3Value = self + 0x1b28b0u;
-        const uint32_t s2Value = self + 0x150370u;
-        call.leave64(v1, 0x150370ull);
-        call.leave(s2, s2Value);
-        call.leave(s3, s3Value);
-        call.leave64(s5, a2Value2);
-    }
-entry:
-    cs = element<&Camera::cs>(call.reg(s2));
-    call.leave(v0, cs);
-    if (wide(cs) == 0)
-    {
-        // type: s5 Camera 0x3f30
-        call.leave(v0, fieldAt<&Camera::viewCount>(call.reg(s5) + 0x4b0));
-        goto nextEntry;
-    }
-    playerVehicles4 = element<&TheGame::playerVehicles>(call.reg(s3));
-    {
-        const bool c = wide(playerVehicles4) != 0;
-        call.leave(a0, playerVehicles4 + 0x1d0);
-        if (!c)
         {
-            call.leave(a0, call.reg(v0) + 0x10);
+            const uint64_t a2Value2 = call.reg64(a2);
+            const uint32_t s3Value = self + 0x1b28b0u;
+            const uint32_t s2Value = self + 0x150370u;
+            call.leave64(v1, 0x150370ull);
+            call.leave(s2, s2Value);
+            call.leave(s3, s3Value);
+            call.leave64(s5, a2Value2);
+        }
+        while (true)
+        {
+    entry:
+            cs = element<&Camera::cs>(call.reg(s2));
+            call.leave(v0, cs);
+            if (wide(cs) == 0)
+            {
+                // type: s5 Camera 0x3f30
+                call.leave(v0, fieldAt<&Camera::viewCount>(call.reg(s5) + 0x4b0));
+            }
+            else
+            {
+                playerVehicles4 = element<&TheGame::playerVehicles>(call.reg(s3));
+                {
+                    const bool c = wide(playerVehicles4) != 0;
+                    call.leave(a0, playerVehicles4 + 0x1d0);
+                    if (!c)
+                    {
+                        call.leave(a0, call.reg(v0) + 0x10);
+                    }
+                }
+                call.leave(a1, call.reg(s1) + 0x1d0);
+                if (call.callGuest(8, kMathfManhatDist, kMeasured)) return;
+            measured:
+                f[1] = f[0];
+                f[0] = as<Vehicle>(call.reg(s1))->nearestPlayerDist;
+                bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+                if (bozo::fcond(ctx))
+                {
+                    as<Vehicle>(call.reg(s1))->nearestPlayerDist = f[1];
+                }
+                call.leave(v0, fieldAt<&Camera::viewCount>(call.reg(s5) + 0x4b0));
+            }
+            {
+                const uint32_t s0Value = index + 1;
+                const uint32_t s3Value2 = call.reg(s3) + 4;
+                v0Value5 = static_cast<int64_t>(wide(s0Value)) < static_cast<int64_t>(call.reg64(v0));
+                const uint32_t s2Value2 = call.reg(s2) + 4;
+                call.leave(v0, v0Value5);
+                call.leave(s0, s0Value);
+                index = call.reg(s0);
+                call.leave(s2, s2Value2);
+                call.leave(s3, s3Value2);
+            }
+            if (wide(v0Value5) == 0)
+                break;
+            if (call.checkpoint(32, kEntry)) return;
         }
     }
-    call.leave(a1, call.reg(s1) + 0x1d0);
-    if (call.callGuest(8, kMathfManhatDist, kMeasured)) return;
-measured:
-    f[1] = f[0];
-    f[0] = as<Vehicle>(call.reg(s1))->nearestPlayerDist;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    if (bozo::fcond(ctx))
-    {
-        as<Vehicle>(call.reg(s1))->nearestPlayerDist = f[1];
-        goto nextEntryCounted;
-    }
-nextEntryCounted:
-    call.leave(v0, fieldAt<&Camera::viewCount>(call.reg(s5) + 0x4b0));
-nextEntry:
-    {
-        const uint32_t s0Value = index + 1;
-        const uint32_t s3Value2 = call.reg(s3) + 4;
-        v0Value5 = static_cast<int64_t>(wide(s0Value)) < static_cast<int64_t>(call.reg64(v0));
-        const uint32_t s2Value2 = call.reg(s2) + 4;
-        call.leave(v0, v0Value5);
-        call.leave(s0, s0Value);
-        index = call.reg(s0);
-        call.leave(s2, s2Value2);
-        call.leave(s3, s3Value2);
-    }
-    if (wide(v0Value5) != 0)
-    {
-        if (call.checkpoint(32, kEntry)) return;
-        goto entry;
-    }
-judge:
     f[1] = as<Vehicle>(call.reg(s1))->nearestPlayerDist;
     f[0] = call.read<uint32_t>(0x4f7f10); // 1500.0f
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
@@ -13454,17 +13448,16 @@ clearFields:
     ai4 = as<Vehicle>(call.reg(a1))->ai;
     call.leave(a0, ai4);
     call.leave(v1, sdata->aiEnableDrivingMode);
-    if (wide(ai4) == 0)
-        goto nextReset;
-    call.leave(v0, 4);
-    if (call.reg64(v1) == 4ull)
+    if (wide(ai4) != 0)
     {
-        as<AiRecord>(call.reg(a0))->otherDamageTaken = 0;
-        goto clear5f4;
+        call.leave(v0, 4);
+        if (call.reg64(v1) == 4ull)
+        {
+            as<AiRecord>(call.reg(a0))->otherDamageTaken = 0;
+        }
+        ai5 = as<Vehicle>(call.reg(a1))->ai;
+        as<AiRecord>(ai5)->lookingForPickups = 0;
     }
-clear5f4:
-    ai5 = as<Vehicle>(call.reg(a1))->ai;
-    as<AiRecord>(ai5)->lookingForPickups = 0;
 nextReset:
     {
         const uint32_t aiCarCount6 = fieldAt<&TheGame::aiCarCount>(call.reg(s2) + 0x3dc0);

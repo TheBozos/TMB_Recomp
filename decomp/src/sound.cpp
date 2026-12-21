@@ -419,7 +419,7 @@ TMB_ROUTINE(0x186a48, "findApproachingSpeed__FP8_fvectorPiPf", calls, none)
                 const uint32_t vehicle = element<&Camera::vehicle>(v1Value + 0x42c0);
                 // type: vehicle Vehicle
                 const uint64_t fvector = call.reg64(a0);
-                const uint32_t a0Value2 = vehicle + 0x1d0;
+                const uint32_t positionAt = vehicle + offsetof(Vehicle, position);
                 const uint64_t a1Value2 = fvector;
                 const uint64_t s0Value = a2Value;
                 floatCell = static_cast<uint32_t>(s0Value);
@@ -427,7 +427,7 @@ TMB_ROUTINE(0x186a48, "findApproachingSpeed__FP8_fvectorPiPf", calls, none)
                 intCell = static_cast<uint32_t>(s1Value);
                 call.leave(v0, vehicle);
                 call.leave(v1, v1Value);
-                call.leave(a0, a0Value2);
+                call.leave(a0, positionAt);
                 call.leave64(a1, a1Value2);
                 call.leave64(s0, s0Value);
                 call.leave64(s1, s1Value);
@@ -742,10 +742,10 @@ TMB_ROUTINE(0x1734b8, "terminateCloudSound__10CloudSound", calls, none)
     {
         const uint64_t cloudSound = call.reg64(a0);
         const uint32_t self = static_cast<uint32_t>(cloudSound);
-        const uint32_t a0Value2 = self + 0x4;
+        const uint32_t loopHandleAt = self + offsetof(CloudSound, loopHandle);
         as<CloudSound>(self)->active = 0;
         call.leave64(v0, cloudSound);
-        call.leave(a0, a0Value2);
+        call.leave(a0, loopHandleAt);
     }
     call.jumpGuest(soundI_kTerminateLoop);
 }
@@ -7185,12 +7185,12 @@ TMB_ROUTINE(0x1792b8, "updateFireSound__9FireSound", calls, none)
             const uint64_t fireSound = call.reg64(a0);
             const uint32_t self = static_cast<uint32_t>(fireSound);
             as<FireSoundUpdateFireSoundFrame>(call.sp())->volume = 0;
-            const uint32_t a0Value2 = self + 0x10;
+            const uint32_t xAt = self + offsetof(FireSound, x);
             const uint64_t t0Value = call.reg64(sp) | 4;
             const uint32_t innerRange = std::bit_cast<uint32_t>(as<FireSound>(self)->innerRange);
             const uint32_t outerRange = std::bit_cast<uint32_t>(as<FireSound>(self)->outerRange);
             as<FireSoundUpdateFireSoundFrame>(call.sp())->pan = 0;
-            call.leave(a0, a0Value2);
+            call.leave(a0, xAt);
             call.leave(a1, innerRange);
             call.leave(a2, outerRange);
             call.leave64(a3, a3Value);
@@ -10400,20 +10400,21 @@ TMB_ROUTINE(0x16ffd8, "playVehicleSkid__12VehicleSoundPUiii", calls, none)
     {
         const bool c = call.reg64(v1) == 0x1full;
         call.leave(v0, 9);
-        if (c)
-            goto skidSurface;
-    }
-    {
-        const bool c = call.reg64(v1) == call.reg64(v0);
-        call.leave(v0, 0x16);
-        if (c)
-            goto skidSurface;
-    }
-    {
-        const bool c = call.reg64(v1) != call.reg64(v0);
-        call.leave(v0, 0x18);
-        if (c)
-            goto levelSurface;
+        if (!c)
+        {
+            {
+                const bool c = call.reg64(v1) == call.reg64(v0);
+                call.leave(v0, 0x16);
+                if (c)
+                    goto skidSurface;
+            }
+            {
+                const bool c = call.reg64(v1) != call.reg64(v0);
+                call.leave(v0, 0x18);
+                if (c)
+                    goto levelSurface;
+            }
+        }
     }
 skidSurface:
     call.leave(v1, as<Vehicle>(call.reg(t0))->vehicleKind);
@@ -12218,79 +12219,79 @@ ended:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x80);
-        if (c)
-            goto above100;
-    }
-    {
-        const bool c = call.reg64(s0) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 129);
-        if (c)
-            goto car80;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x40);
-        if (c)
-            goto above80;
-    }
-    {
-        const bool c = call.reg64(s0) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 65);
-        if (c)
-            goto car40;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x20);
         if (!c)
         {
-            if (call.reg64(s0) == 0x20ull)
             {
-                call.leave(s1, 2);
+                const bool c = call.reg64(s0) == call.reg64(v0);
+                call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 129);
+                if (c)
+                    goto car80;
+            }
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, 0x40);
+                if (!c)
+                {
+                    {
+                        const bool c = call.reg64(s0) == call.reg64(v0);
+                        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 65);
+                        if (c)
+                            goto car40;
+                    }
+                    {
+                        const bool c = call.reg64(v0) == 0;
+                        call.leave(v0, 0x20);
+                        if (!c)
+                        {
+                            if (call.reg64(s0) == 0x20ull)
+                            {
+                                call.leave(s1, 2);
+                                goto picked;
+                            }
+                            call.leave(v0, as<ShellSound>(shellSoundSaved)->engineLoopHandle);
+                            goto pickedRead;
+                        }
+                    }
+                    call.leave(v0, 0x60);
+                    if (call.reg64(s0) == 0x60ull)
+                    {
+                        call.leave(s1, 0x12);
+                        goto picked;
+                    }
+                    call.leave(v0, as<ShellSound>(shellSoundSaved)->engineLoopHandle);
+                    goto pickedRead;
+                }
+            }
+            {
+                const bool c = call.reg64(s0) == 0xc0ull;
+                call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 193);
+                if (c)
+                    goto carC0;
+            }
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, 0xa0);
+                if (!c)
+                {
+                    if (call.reg64(s0) == 0xa0ull)
+                    {
+                        call.leave(s1, 4);
+                        goto picked;
+                    }
+                    call.leave(v0, as<ShellSound>(shellSoundSaved)->engineLoopHandle);
+                    goto pickedRead;
+                }
+            }
+            call.leave(v0, 0xe0);
+            if (call.reg64(s0) == 0xe0ull)
+            {
+                call.leave(s1, 0xc);
                 goto picked;
             }
             call.leave(v0, as<ShellSound>(shellSoundSaved)->engineLoopHandle);
             goto pickedRead;
         }
     }
-    call.leave(v0, 0x60);
-    if (call.reg64(s0) == 0x60ull)
-    {
-        call.leave(s1, 0x12);
-        goto picked;
-    }
-    call.leave(v0, as<ShellSound>(shellSoundSaved)->engineLoopHandle);
-    goto pickedRead;
-above80:
-    {
-        const bool c = call.reg64(s0) == 0xc0ull;
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 193);
-        if (c)
-            goto carC0;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0xa0);
-        if (!c)
-        {
-            if (call.reg64(s0) == 0xa0ull)
-            {
-                call.leave(s1, 4);
-                goto picked;
-            }
-            call.leave(v0, as<ShellSound>(shellSoundSaved)->engineLoopHandle);
-            goto pickedRead;
-        }
-    }
-    call.leave(v0, 0xe0);
-    if (call.reg64(s0) == 0xe0ull)
-    {
-        call.leave(s1, 0xc);
-        goto picked;
-    }
-    call.leave(v0, as<ShellSound>(shellSoundSaved)->engineLoopHandle);
-    goto pickedRead;
-above100:
     {
         const bool c = call.reg64(s0) == 0x180ull;
         call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 385);
@@ -12300,29 +12301,29 @@ above100:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x140);
-        if (c)
-            goto above180;
+        if (!c)
+        {
+            {
+                const bool c = call.reg64(s0) == call.reg64(v0);
+                call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 321);
+                if (c)
+                    goto car140;
+            }
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, 0x120);
+                if (c)
+                    goto picked;
+            }
+            if (call.reg64(s0) == call.reg64(v0))
+            {
+                call.leave(s1, 8);
+                goto picked;
+            }
+            call.leave(v0, as<ShellSound>(shellSoundSaved)->engineLoopHandle);
+            goto pickedRead;
+        }
     }
-    {
-        const bool c = call.reg64(s0) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 321);
-        if (c)
-            goto car140;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x120);
-        if (c)
-            goto picked;
-    }
-    if (call.reg64(s0) == call.reg64(v0))
-    {
-        call.leave(s1, 8);
-        goto picked;
-    }
-    call.leave(v0, as<ShellSound>(shellSoundSaved)->engineLoopHandle);
-    goto pickedRead;
-above180:
     {
         const bool c = call.reg64(s0) == 0x1c0ull;
         call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 449);
@@ -12507,9 +12508,7 @@ capRead:
     if (bozo::fcond(ctx))
     {
         f[20] = f[0];
-        goto limitUp;
     }
-limitUp:
     f[1] = as<VehicleSound>(vehicleSoundSaved)->soundRpm;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[20]));
     f[3] = f[1];
@@ -12521,27 +12520,24 @@ limitUp:
         if (bozo::fcond(ctx))
         {
             f[20] = bozo::fadd(ctx, f[1], f[2]);
-            goto limitDown;
         }
     }
-limitDown:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[3]));
     if (!bozo::fcond(ctx))
     {
         f[0] = as<VehicleSound>(vehicleSoundSaved)->soundTopSpeed;
-        goto pitch;
     }
-    f[0] = bozo::fsub(ctx, f[1], f[20]);
-    f[2] = sdata->gRPMDownMaxDelta;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
-    if (bozo::fcond(ctx))
+    else
     {
-        f[20] = bozo::fsub(ctx, f[1], f[2]);
-        goto limited;
+        f[0] = bozo::fsub(ctx, f[1], f[20]);
+        f[2] = sdata->gRPMDownMaxDelta;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
+        if (bozo::fcond(ctx))
+        {
+            f[20] = bozo::fsub(ctx, f[1], f[2]);
+        }
+        f[0] = as<VehicleSound>(vehicleSoundSaved)->soundTopSpeed;
     }
-limited:
-    f[0] = as<VehicleSound>(vehicleSoundSaved)->soundTopSpeed;
-pitch:
     {
         f[1] = call.read<uint32_t>(0x4f8f44); // 32767.0f
         f[0] = bozo::fdiv(ctx, f[20], f[0]);
@@ -12915,16 +12911,14 @@ level:
     {
         const bool c = call.reg64(a2) == call.reg64(v0);
         call.leave(v0, 0x13);
-        if (c)
-            goto clapperLevel;
+        if (!c)
+        {
+            const bool c = call.reg64(a2) != call.reg64(v0);
+            call.leave(v0, 0x500000);
+            if (c)
+                goto otherLevel;
+        }
     }
-    {
-        const bool c = call.reg64(a2) != call.reg64(v0);
-        call.leave(v0, 0x500000);
-        if (c)
-            goto otherLevel;
-    }
-clapperLevel:
     {
         f[1] = 0xc3900000u;
         const uint32_t v0Value9 = call.reg(t3) + 0x150000u;
@@ -13579,75 +13573,75 @@ TMB_ROUTINE(0x1840f8, "updateScream__19AmbientSoundManageriP8_fvector", leaf, no
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x80);
-        if (c)
-            goto above100;
-    }
-    {
-        const bool c = call.reg64(a1) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 129);
-        if (c)
-            goto car80;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x40);
-        if (c)
-            goto above80;
-    }
-    {
-        const bool c = call.reg64(a1) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 65);
-        if (c)
-            goto car40;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x20);
         if (!c)
         {
-            if (call.reg64(a1) == 0x20ull)
             {
-                call.leave64(v0, as<FVector>(fvector)->xy);
-                goto car20;
+                const bool c = call.reg64(a1) == call.reg64(v0);
+                call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 129);
+                if (c)
+                    goto car80;
             }
-            return;
-        }
-    }
-    call.leave(v0, 0x60);
-    if (call.reg64(a1) == 0x60ull)
-    {
-        call.leave64(v0, as<FVector>(call.reg(a2))->xy);
-        goto car60;
-    }
-    return;
-above80:
-    {
-        const bool c = call.reg64(a1) == 0xc0ull;
-        call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 193);
-        if (c)
-            goto carC0;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0xa0);
-        if (!c)
-        {
-            if (call.reg64(a1) == 0xa0ull)
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, 0x40);
+                if (!c)
+                {
+                    {
+                        const bool c = call.reg64(a1) == call.reg64(v0);
+                        call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 65);
+                        if (c)
+                            goto car40;
+                    }
+                    {
+                        const bool c = call.reg64(v0) == 0;
+                        call.leave(v0, 0x20);
+                        if (!c)
+                        {
+                            if (call.reg64(a1) == 0x20ull)
+                            {
+                                call.leave64(v0, as<FVector>(fvector)->xy);
+                                goto car20;
+                            }
+                            return;
+                        }
+                    }
+                    call.leave(v0, 0x60);
+                    if (call.reg64(a1) == 0x60ull)
+                    {
+                        call.leave64(v0, as<FVector>(call.reg(a2))->xy);
+                        goto car60;
+                    }
+                    return;
+                }
+            }
+            {
+                const bool c = call.reg64(a1) == 0xc0ull;
+                call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 193);
+                if (c)
+                    goto carC0;
+            }
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, 0xa0);
+                if (!c)
+                {
+                    if (call.reg64(a1) == 0xa0ull)
+                    {
+                        call.leave64(v0, as<FVector>(call.reg(a2))->xy);
+                        goto carA0;
+                    }
+                    return;
+                }
+            }
+            call.leave(v0, 0xe0);
+            if (call.reg64(a1) == 0xe0ull)
             {
                 call.leave64(v0, as<FVector>(call.reg(a2))->xy);
-                goto carA0;
+                goto carE0;
             }
             return;
         }
     }
-    call.leave(v0, 0xe0);
-    if (call.reg64(a1) == 0xe0ull)
-    {
-        call.leave64(v0, as<FVector>(call.reg(a2))->xy);
-        goto carE0;
-    }
-    return;
-above100:
     {
         const bool c = call.reg64(a1) == 0x180ull;
         call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 385);
@@ -13657,36 +13651,36 @@ above100:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x140);
-        if (c)
-            goto above180;
-    }
-    {
-        const bool c = call.reg64(a1) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 321);
-        if (c)
-            goto car140;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x120);
         if (!c)
         {
-            if (call.reg64(a1) == 0x120ull)
+            {
+                const bool c = call.reg64(a1) == call.reg64(v0);
+                call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 321);
+                if (c)
+                    goto car140;
+            }
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, 0x120);
+                if (!c)
+                {
+                    if (call.reg64(a1) == 0x120ull)
+                    {
+                        call.leave64(v0, as<FVector>(call.reg(a2))->xy);
+                        goto car120;
+                    }
+                    return;
+                }
+            }
+            call.leave(v0, 0x160);
+            if (call.reg64(a1) == 0x160ull)
             {
                 call.leave64(v0, as<FVector>(call.reg(a2))->xy);
-                goto car120;
+                goto car160;
             }
             return;
         }
     }
-    call.leave(v0, 0x160);
-    if (call.reg64(a1) == 0x160ull)
-    {
-        call.leave64(v0, as<FVector>(call.reg(a2))->xy);
-        goto car160;
-    }
-    return;
-above180:
     {
         const bool c = call.reg64(a1) == 0x1c0ull;
         call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 449);
@@ -14715,10 +14709,10 @@ startMixed:
         // type: v1Value TheGame 0x14c0d0
         const uint32_t vehicle = element<&Camera::vehicle>(v1Value + 0x42c0);
         // type: vehicle Vehicle
-        const uint32_t a0Value2 = vehicle + 0x1d0;
+        const uint32_t positionAt = vehicle + offsetof(Vehicle, position);
         call.leave64(v0, 0x14c0d0ull);
         call.leave(v1, v1Value);
-        call.leave(a0, a0Value2);
+        call.leave(a0, positionAt);
         call.leave64(a1, s0Value);
     }
     if (call.callGuest(8, kMathfManhatDist, kStartMeasured)) return;
@@ -14772,10 +14766,10 @@ playMixed:
         // type: v1Value2 TheGame 0x14c0d0
         const uint32_t vehicle2 = element<&Camera::vehicle>(v1Value2 + 0x42c0);
         // type: vehicle2 Vehicle
-        const uint32_t a0Value3 = vehicle2 + 0x1d0;
+        const uint32_t positionAt2 = vehicle2 + offsetof(Vehicle, position);
         call.leave64(v0, 0x14c0d0ull);
         call.leave(v1, v1Value2);
-        call.leave(a0, a0Value3);
+        call.leave(a0, positionAt2);
         call.leave64(a1, s0Value2);
     }
     if (call.callGuest(8, kMathfManhatDist, kPlayMeasured)) return;
@@ -17192,16 +17186,14 @@ TMB_ROUTINE(0x16a188, "startAnimationSound__14AnimationSoundP7VehicleG11_animHan
     {
         const bool c = wide(hasCamera) != 0;
         call.leave(v0, as<AnimationSoundStartAnimationSoundFrame>(call.sp())->handleWord1);
-        if (c)
-            goto eligible;
+        if (!c)
+        {
+            const bool c = call.reg64(a0) != 1ull;
+            call.leave(v0, as<AnimationSoundStartAnimationSoundFrame>(call.sp())->handleWord1);
+            if (c)
+                goto done;
+        }
     }
-    {
-        const bool c = call.reg64(a0) != 1ull;
-        call.leave(v0, as<AnimationSoundStartAnimationSoundFrame>(call.sp())->handleWord1);
-        if (c)
-            goto done;
-    }
-eligible:
     call.leave(a2, 1);
     if (call.reg64(v0) == 0)
         goto done;
@@ -17236,84 +17228,84 @@ eligible:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x80);
-        if (c)
-            goto above100;
+        if (!c)
+        {
+            {
+                const bool c = call.reg64(a1) == call.reg64(v0);
+                call.leave(v0, 0x480000);
+                if (c)
+                    goto spectre;
+            }
+            call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 129);
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, 0x40);
+                if (!c)
+                {
+                    {
+                        const bool c = call.reg64(a1) == call.reg64(v0);
+                        call.leave(v0, 0x480000);
+                        if (c)
+                            goto taxi;
+                    }
+                    call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 65);
+                    {
+                        const bool c = call.reg64(v0) == 0;
+                        call.leave(v0, 0x20);
+                        if (!c)
+                        {
+                            {
+                                const bool c = call.reg64(a1) == call.reg64(v0);
+                                call.leave(v0, 0x480000);
+                                if (c)
+                                    goto charger;
+                            }
+                            call.leave(v0, 0xfffffffe);
+                            goto setSound;
+                        }
+                    }
+                    {
+                        const bool c = call.reg64(a1) == 0x60ull;
+                        call.leave(v0, 0x480000);
+                        if (c)
+                            goto copSuv;
+                    }
+                    call.leave(v0, 0xfffffffe);
+                    goto setSound;
+                }
+            }
+            {
+                const bool c = call.reg64(a1) == 0xc0ull;
+                call.leave(v0, 0x480000);
+                if (c)
+                    goto sweetTooth;
+            }
+            call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 193);
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, 0xa0);
+                if (!c)
+                {
+                    {
+                        const bool c = call.reg64(a1) == call.reg64(v0);
+                        call.leave(v0, 0x480000);
+                        if (c)
+                            goto derbyCar;
+                    }
+                    call.leave(v0, 0xfffffffe);
+                    goto setSound;
+                }
+            }
+            {
+                const bool c = call.reg64(a1) == 0xe0ull;
+                call.leave(v0, 0x480000);
+                if (c)
+                    goto preacher;
+            }
+            call.leave(v0, 0xfffffffe);
+            goto setSound;
+        }
     }
-    {
-        const bool c = call.reg64(a1) == call.reg64(v0);
-        call.leave(v0, 0x480000);
-        if (c)
-            goto spectre;
-    }
-    call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 129);
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x40);
-        if (c)
-            goto above80;
-    }
-    {
-        const bool c = call.reg64(a1) == call.reg64(v0);
-        call.leave(v0, 0x480000);
-        if (c)
-            goto taxi;
-    }
-    call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 65);
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x20);
-        if (c)
-            goto above40;
-    }
-    {
-        const bool c = call.reg64(a1) == call.reg64(v0);
-        call.leave(v0, 0x480000);
-        if (c)
-            goto charger;
-    }
-    call.leave(v0, 0xfffffffe);
-    goto setSound;
-above40:
-    {
-        const bool c = call.reg64(a1) == 0x60ull;
-        call.leave(v0, 0x480000);
-        if (c)
-            goto copSuv;
-    }
-    call.leave(v0, 0xfffffffe);
-    goto setSound;
-above80:
-    {
-        const bool c = call.reg64(a1) == 0xc0ull;
-        call.leave(v0, 0x480000);
-        if (c)
-            goto sweetTooth;
-    }
-    call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 193);
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0xa0);
-        if (c)
-            goto aboveC0;
-    }
-    {
-        const bool c = call.reg64(a1) == call.reg64(v0);
-        call.leave(v0, 0x480000);
-        if (c)
-            goto derbyCar;
-    }
-    call.leave(v0, 0xfffffffe);
-    goto setSound;
-aboveC0:
-    {
-        const bool c = call.reg64(a1) == 0xe0ull;
-        call.leave(v0, 0x480000);
-        if (c)
-            goto preacher;
-    }
-    call.leave(v0, 0xfffffffe);
-    goto setSound;
-above100:
     {
         const bool c = call.reg64(a1) == 0x180ull;
         call.leave(v0, 0x480000);
@@ -17324,40 +17316,40 @@ above100:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x140);
-        if (c)
-            goto above180;
+        if (!c)
+        {
+            {
+                const bool c = call.reg64(a1) == call.reg64(v0);
+                call.leave(v0, 0x480000);
+                if (c)
+                    goto mrGrim;
+            }
+            call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 321);
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, 0x120);
+                if (!c)
+                {
+                    {
+                        const bool c = call.reg64(a1) == call.reg64(v0);
+                        call.leave(v0, 0x480000);
+                        if (c)
+                            goto hearse;
+                    }
+                    call.leave(v0, 0xfffffffe);
+                    goto setSound;
+                }
+            }
+            {
+                const bool c = call.reg64(a1) == 0x160ull;
+                call.leave(v0, 0x480000);
+                if (c)
+                    goto axle;
+            }
+            call.leave(v0, 0xfffffffe);
+            goto setSound;
+        }
     }
-    {
-        const bool c = call.reg64(a1) == call.reg64(v0);
-        call.leave(v0, 0x480000);
-        if (c)
-            goto mrGrim;
-    }
-    call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 321);
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x120);
-        if (c)
-            goto above120;
-    }
-    {
-        const bool c = call.reg64(a1) == call.reg64(v0);
-        call.leave(v0, 0x480000);
-        if (c)
-            goto hearse;
-    }
-    call.leave(v0, 0xfffffffe);
-    goto setSound;
-above120:
-    {
-        const bool c = call.reg64(a1) == 0x160ull;
-        call.leave(v0, 0x480000);
-        if (c)
-            goto axle;
-    }
-    call.leave(v0, 0xfffffffe);
-    goto setSound;
-above180:
     {
         const bool c = call.reg64(a1) == 0x1c0ull;
         call.leave(v0, 0x480000);
@@ -17368,18 +17360,18 @@ above180:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x1a0);
-        if (c)
-            goto above1c0;
+        if (!c)
+        {
+            {
+                const bool c = call.reg64(a1) == call.reg64(v0);
+                call.leave(v0, 0x480000);
+                if (c)
+                    goto semi;
+            }
+            call.leave(v0, 0xfffffffe);
+            goto setSound;
+        }
     }
-    {
-        const bool c = call.reg64(a1) == call.reg64(v0);
-        call.leave(v0, 0x480000);
-        if (c)
-            goto semi;
-    }
-    call.leave(v0, 0xfffffffe);
-    goto setSound;
-above1c0:
     {
         const bool c = call.reg64(a1) == 0x1e0ull;
         call.leave(v0, 0xfffffffe);
@@ -17785,67 +17777,67 @@ TMB_ROUTINE(0x179d08, "playCarsGetInfoSound__10ShellSoundi", calls, none)
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x80);
-        if (c)
-            goto above100;
-    }
-    {
-        const bool c = call.reg64(a1) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 129);
-        if (c)
-            goto car80;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x40);
-        if (c)
-            goto above80;
-    }
-    {
-        const bool c = call.reg64(a1) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 65);
-        if (c)
-            goto car40;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x20);
         if (!c)
         {
+            {
+                const bool c = call.reg64(a1) == call.reg64(v0);
+                call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 129);
+                if (c)
+                    goto car80;
+            }
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, 0x40);
+                if (!c)
+                {
+                    {
+                        const bool c = call.reg64(a1) == call.reg64(v0);
+                        call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 65);
+                        if (c)
+                            goto car40;
+                    }
+                    {
+                        const bool c = call.reg64(v0) == 0;
+                        call.leave(v0, 0x20);
+                        if (!c)
+                        {
+                            call.leave(a0, sdata->gShellCarsBank);
+                            if (call.reg64(a1) == 0x20ull)
+                                goto car20;
+                            return;
+                        }
+                    }
+                    call.leave(v0, 0x60);
+                    call.leave(a0, sdata->gShellCarsBank);
+                    if (call.reg64(a1) == 0x60ull)
+                        goto car60;
+                    return;
+                }
+            }
+            {
+                const bool c = call.reg64(a1) == 0xc0ull;
+                call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 193);
+                if (c)
+                    goto carC0;
+            }
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, 0xa0);
+                if (!c)
+                {
+                    call.leave(a0, sdata->gShellCarsBank);
+                    if (call.reg64(a1) == 0xa0ull)
+                        goto carA0;
+                    return;
+                }
+            }
+            call.leave(v0, 0xe0);
             call.leave(a0, sdata->gShellCarsBank);
-            if (call.reg64(a1) == 0x20ull)
-                goto car20;
+            if (call.reg64(a1) == 0xe0ull)
+                goto carE0;
             return;
         }
     }
-    call.leave(v0, 0x60);
-    call.leave(a0, sdata->gShellCarsBank);
-    if (call.reg64(a1) == 0x60ull)
-        goto car60;
-    return;
-above80:
-    {
-        const bool c = call.reg64(a1) == 0xc0ull;
-        call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 193);
-        if (c)
-            goto carC0;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0xa0);
-        if (!c)
-        {
-            call.leave(a0, sdata->gShellCarsBank);
-            if (call.reg64(a1) == 0xa0ull)
-                goto carA0;
-            return;
-        }
-    }
-    call.leave(v0, 0xe0);
-    call.leave(a0, sdata->gShellCarsBank);
-    if (call.reg64(a1) == 0xe0ull)
-        goto carE0;
-    return;
-above100:
     {
         const bool c = call.reg64(a1) == 0x180ull;
         call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 385);
@@ -17855,32 +17847,32 @@ above100:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x140);
-        if (c)
-            goto above180;
-    }
-    {
-        const bool c = call.reg64(a1) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 321);
-        if (c)
-            goto car140;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x120);
         if (!c)
         {
+            {
+                const bool c = call.reg64(a1) == call.reg64(v0);
+                call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 321);
+                if (c)
+                    goto car140;
+            }
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, 0x120);
+                if (!c)
+                {
+                    call.leave(a0, sdata->gShellCarsBank);
+                    if (call.reg64(a1) == 0x120ull)
+                        goto car120;
+                    return;
+                }
+            }
+            call.leave(v0, 0x160);
             call.leave(a0, sdata->gShellCarsBank);
-            if (call.reg64(a1) == 0x120ull)
-                goto car120;
+            if (call.reg64(a1) == 0x160ull)
+                goto car160;
             return;
         }
     }
-    call.leave(v0, 0x160);
-    call.leave(a0, sdata->gShellCarsBank);
-    if (call.reg64(a1) == 0x160ull)
-        goto car160;
-    return;
-above180:
     {
         const bool c = call.reg64(a1) == 0x1c0ull;
         call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 449);
@@ -18148,9 +18140,7 @@ target:
     {
         ctx->pc = 0x16e39c;
         bozo_break(rdram, ctx, rt, 0x7);
-        goto pitch;
     }
-pitch:
     bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1));
     gSpeedVariationOn = sdata->gSpeedVariationOn;
     call.leave(a0, gSpeedVariationOn);
@@ -18211,10 +18201,8 @@ pitch:
         if (wide(v0Value4) == 0)
         {
             as<VehicleSound>(vehicleSoundSaved)->soundPitch = soundWobbleAim;
-            goto clampDown;
         }
     }
-clampDown:
     soundPitch4 = as<VehicleSound>(vehicleSoundSaved)->soundPitch;
     call.leave(a0, soundPitch4);
     if (static_cast<int64_t>(call.reg64(v1)) < 0)
@@ -18239,9 +18227,7 @@ clampTopRead:
     if (call.reg64(v0) != 0)
     {
         as<VehicleSound>(vehicleSoundSaved)->soundPitch = call.reg(v1);
-        goto setWobble;
     }
-setWobble:
     call.leave(a0, as<VehicleSound>(vehicleSoundSaved)->soundEngineLoop);
     call.leave(a1, 0x10);
     call.leave(t1, as<VehicleSound>(vehicleSoundSaved)->soundPitch);
@@ -18278,9 +18264,7 @@ stepRolled:
     {
         ctx->pc = 0x16e4d8;
         bozo_break(rdram, ctx, rt, 0x7);
-        goto stepDivided;
     }
-stepDivided:
     {
         const uint32_t soundPitch2 = as<VehicleSound>(vehicleSoundSaved)->soundPitch;
         v0Value6 = static_cast<int64_t>(wide(soundPitch2)) < static_cast<int64_t>(call.reg64(s1));
@@ -18289,45 +18273,42 @@ stepDivided:
     hi = ctx->hi;
     call.leave(a0, static_cast<uint32_t>(hi) + 6);
     as<VehicleSound>(vehicleSoundSaved)->soundWobbleStep = call.reg(a0);
-    if (wide(v0Value6) == 0)
-        goto down;
-     if (call.callGuest(8, kRandom, kAimUpRolled)) return;
-aimUpRolled:
-    soundSpeedVarRange = as<VehicleSound>(vehicleSoundSaved)->soundSpeedVarRange;
-    call.leave(v1, soundSpeedVarRange);
-    bozo::div(ctx->hi, ctx->lo, call.reg(v0), soundSpeedVarRange);
-    if (wide(soundSpeedVarRange) == 0)
+    if (wide(v0Value6) != 0)
     {
-        ctx->pc = 0x16e508;
-        bozo_break(rdram, ctx, rt, 0x7);
-        goto aimUp;
+         if (call.callGuest(8, kRandom, kAimUpRolled)) return;
+    aimUpRolled:
+        soundSpeedVarRange = as<VehicleSound>(vehicleSoundSaved)->soundSpeedVarRange;
+        call.leave(v1, soundSpeedVarRange);
+        bozo::div(ctx->hi, ctx->lo, call.reg(v0), soundSpeedVarRange);
+        if (wide(soundSpeedVarRange) == 0)
+        {
+            ctx->pc = 0x16e508;
+            bozo_break(rdram, ctx, rt, 0x7);
+        }
+        hi2 = ctx->hi;
+        call.leave(a0, lo + static_cast<uint32_t>(hi2));
     }
-aimUp:
-    hi2 = ctx->hi;
-    call.leave(a0, lo + static_cast<uint32_t>(hi2));
-    goto setAim;
-down:
-     if (call.callGuest(8, kRandom, kAimDownRolled)) return;
-aimDownRolled:
-    soundSpeedVarRange2 = as<VehicleSound>(vehicleSoundSaved)->soundSpeedVarRange;
-    call.leave(v1, soundSpeedVarRange2);
-    bozo::div(ctx->hi, ctx->lo, call.reg(v0), soundSpeedVarRange2);
-    if (wide(soundSpeedVarRange2) == 0)
+    else
     {
-        ctx->pc = 0x16e52c;
-        bozo_break(rdram, ctx, rt, 0x7);
-        goto aimDown;
+         if (call.callGuest(8, kRandom, kAimDownRolled)) return;
+    aimDownRolled:
+        soundSpeedVarRange2 = as<VehicleSound>(vehicleSoundSaved)->soundSpeedVarRange;
+        call.leave(v1, soundSpeedVarRange2);
+        bozo::div(ctx->hi, ctx->lo, call.reg(v0), soundSpeedVarRange2);
+        if (wide(soundSpeedVarRange2) == 0)
+        {
+            ctx->pc = 0x16e52c;
+            bozo_break(rdram, ctx, rt, 0x7);
+        }
+        {
+            const uint32_t soundWobbleStep2 = as<VehicleSound>(vehicleSoundSaved)->soundWobbleStep;
+            const uint32_t soundWobbleStep3 = 0 - soundWobbleStep2;
+            as<VehicleSound>(vehicleSoundSaved)->soundWobbleStep = soundWobbleStep3;
+            call.leave(v0, soundWobbleStep3);
+        }
+        hi3 = ctx->hi;
+        call.leave(a0, lo - static_cast<uint32_t>(hi3));
     }
-aimDown:
-    {
-        const uint32_t soundWobbleStep2 = as<VehicleSound>(vehicleSoundSaved)->soundWobbleStep;
-        const uint32_t soundWobbleStep3 = 0 - soundWobbleStep2;
-        as<VehicleSound>(vehicleSoundSaved)->soundWobbleStep = soundWobbleStep3;
-        call.leave(v0, soundWobbleStep3);
-    }
-    hi3 = ctx->hi;
-    call.leave(a0, lo - static_cast<uint32_t>(hi3));
-setAim:
     as<VehicleSound>(vehicleSoundSaved)->soundWobbleAim = call.reg(a0);
     call.leave(v0, 1);
     as<VehicleSound>(vehicleSoundSaved)->soundPitchWobbling = 1u;
@@ -20921,79 +20902,79 @@ TMB_ROUTINE(0x184318, "requestScream__19AmbientSoundManageriP8_fvector", calls, 
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x80);
-        if (c)
-            goto above100;
-    }
-    {
-        const bool c = call.reg64(a1) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 129);
-        if (c)
-            goto car80;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x40);
-        if (c)
-            goto above80;
-    }
-    {
-        const bool c = call.reg64(a1) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 65);
-        if (c)
-            goto car40;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x20);
         if (!c)
         {
+            {
+                const bool c = call.reg64(a1) == call.reg64(v0);
+                call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 129);
+                if (c)
+                    goto car80;
+            }
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, 0x40);
+                if (!c)
+                {
+                    {
+                        const bool c = call.reg64(a1) == call.reg64(v0);
+                        call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 65);
+                        if (c)
+                            goto car40;
+                    }
+                    {
+                        const bool c = call.reg64(v0) == 0;
+                        call.leave(v0, 0x20);
+                        if (!c)
+                        {
+                            call.leave64(ra, as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedRa);
+                            if (call.reg64(a1) == 0x20ull)
+                                goto car20;
+                            savedS12 = as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedS1;
+                            call.leave64(s1, savedS12);
+                            fVector = call.reg(s1);
+                            goto restore;
+                        }
+                    }
+                    call.leave(v0, 0x60);
+                    call.leave64(ra, as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedRa);
+                    if (call.reg64(a1) == 0x60ull)
+                        goto car60;
+                    savedS13 = as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedS1;
+                    call.leave64(s1, savedS13);
+                    fVector = call.reg(s1);
+                    goto restore;
+                }
+            }
+            {
+                const bool c = call.reg64(a1) == 0xc0ull;
+                call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 193);
+                if (c)
+                    goto carC0;
+            }
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, 0xa0);
+                if (!c)
+                {
+                    call.leave64(ra, as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedRa);
+                    if (call.reg64(a1) == 0xa0ull)
+                        goto carA0;
+                    savedS14 = as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedS1;
+                    call.leave64(s1, savedS14);
+                    fVector = call.reg(s1);
+                    goto restore;
+                }
+            }
+            call.leave(v0, 0xe0);
             call.leave64(ra, as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedRa);
-            if (call.reg64(a1) == 0x20ull)
-                goto car20;
-            savedS12 = as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedS1;
-            call.leave64(s1, savedS12);
+            if (call.reg64(a1) == 0xe0ull)
+                goto carE0;
+            savedS15 = as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedS1;
+            call.leave64(s1, savedS15);
             fVector = call.reg(s1);
             goto restore;
         }
     }
-    call.leave(v0, 0x60);
-    call.leave64(ra, as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedRa);
-    if (call.reg64(a1) == 0x60ull)
-        goto car60;
-    savedS13 = as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedS1;
-    call.leave64(s1, savedS13);
-    fVector = call.reg(s1);
-    goto restore;
-above80:
-    {
-        const bool c = call.reg64(a1) == 0xc0ull;
-        call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 193);
-        if (c)
-            goto carC0;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0xa0);
-        if (!c)
-        {
-            call.leave64(ra, as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedRa);
-            if (call.reg64(a1) == 0xa0ull)
-                goto carA0;
-            savedS14 = as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedS1;
-            call.leave64(s1, savedS14);
-            fVector = call.reg(s1);
-            goto restore;
-        }
-    }
-    call.leave(v0, 0xe0);
-    call.leave64(ra, as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedRa);
-    if (call.reg64(a1) == 0xe0ull)
-        goto carE0;
-    savedS15 = as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedS1;
-    call.leave64(s1, savedS15);
-    fVector = call.reg(s1);
-    goto restore;
-above100:
     {
         const bool c = call.reg64(a1) == 0x180ull;
         call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 385);
@@ -21003,38 +20984,38 @@ above100:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x140);
-        if (c)
-            goto above180;
-    }
-    {
-        const bool c = call.reg64(a1) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 321);
-        if (c)
-            goto car140;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x120);
         if (!c)
         {
+            {
+                const bool c = call.reg64(a1) == call.reg64(v0);
+                call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 321);
+                if (c)
+                    goto car140;
+            }
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, 0x120);
+                if (!c)
+                {
+                    call.leave64(ra, as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedRa);
+                    if (call.reg64(a1) == 0x120ull)
+                        goto car120;
+                    savedS16 = as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedS1;
+                    call.leave64(s1, savedS16);
+                    fVector = call.reg(s1);
+                    goto restore;
+                }
+            }
+            call.leave(v0, 0x160);
             call.leave64(ra, as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedRa);
-            if (call.reg64(a1) == 0x120ull)
-                goto car120;
-            savedS16 = as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedS1;
-            call.leave64(s1, savedS16);
+            if (call.reg64(a1) == 0x160ull)
+                goto car160;
+            savedS17 = as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedS1;
+            call.leave64(s1, savedS17);
             fVector = call.reg(s1);
             goto restore;
         }
     }
-    call.leave(v0, 0x160);
-    call.leave64(ra, as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedRa);
-    if (call.reg64(a1) == 0x160ull)
-        goto car160;
-    savedS17 = as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedS1;
-    call.leave64(s1, savedS17);
-    fVector = call.reg(s1);
-    goto restore;
-above180:
     {
         const bool c = call.reg64(a1) == 0x1c0ull;
         call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 449);
@@ -21544,21 +21525,21 @@ mixed:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6801);
-        if (c)
-            goto above6802;
+        if (!c)
+        {
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, 0x1a90);
+                if (c)
+                    goto level4;
+            }
+            call.leave64(ra, as<RigidDebrisSoundPlayRigidDebrisSoundBounceFrame>(call.sp())->savedRa);
+            if (call.reg64(s0) == call.reg64(v0))
+                goto general;
+            call.leave64(s3, as<RigidDebrisSoundPlayRigidDebrisSoundBounceFrame>(call.sp())->savedS3);
+            goto restoreRest;
+        }
     }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x1a90);
-        if (c)
-            goto level4;
-    }
-    call.leave64(ra, as<RigidDebrisSoundPlayRigidDebrisSoundBounceFrame>(call.sp())->savedRa);
-    if (call.reg64(s0) == call.reg64(v0))
-        goto general;
-    call.leave64(s3, as<RigidDebrisSoundPlayRigidDebrisSoundBounceFrame>(call.sp())->savedS3);
-    goto restoreRest;
-above6802:
     call.leave(v0, 0x1a93);
     call.leave64(ra, as<RigidDebrisSoundPlayRigidDebrisSoundBounceFrame>(call.sp())->savedRa);
     if (call.reg64(s0) == 0x1a93ull)
@@ -22320,10 +22301,10 @@ stamped:
         const uint32_t vehicle = as<VehicleSound>(self)->soundVehicle;
         // type: vehicle Vehicle
         as<VehicleSound>(self)->soundHornStamp = call.reg(v0);
-        const uint32_t a0Value2 = vehicle + 0x1d0;
+        const uint32_t positionAt = vehicle + offsetof(Vehicle, position);
         const uint64_t a3Value = call.reg64(sp);
         const uint64_t t0Value = call.reg64(sp) | 0x4ull;
-        call.leave(a0, a0Value2);
+        call.leave(a0, positionAt);
         call.leave(a1, 0xa);
         call.leave(a2, 0xfa);
         call.leave64(a3, a3Value);
@@ -22673,9 +22654,7 @@ fillQuiet:
     if (wide(v1Value) != 0)
     {
         as<CalcDualMonoMixVolPanFrame>(call.sp())->volume3 = 0;
-        goto countPlayers;
     }
-countPlayers:
     {
         const uint32_t v0Value3 = call.reg(t2) + 0x150000u;
         // type: v0Value3 TheGame 0x150000
@@ -22719,9 +22698,9 @@ rangedVolume:
         const uint32_t vehicle = element<&Camera::vehicle>(v0Value4 + 0x42c0);
         // type: vehicle Vehicle
         const uint32_t outer = as<CalcDualMonoMixVolPanFrame>(call.sp())->outer;
-        const uint32_t a0Value = vehicle + 0x1d0;
+        const uint32_t positionAt = vehicle + offsetof(Vehicle, position);
         call.leave(v0, v0Value4);
-        call.leave(a0, a0Value);
+        call.leave(a0, positionAt);
         call.leave(a1, where);
         call.leave(a2, inner);
         call.leave(a3, outer);
@@ -22794,47 +22773,45 @@ audibleCheck:
         goto done;
     }
     call.leave(t1, as<CalcDualMonoMixVolPanFrame>(call.sp())->volume3);
-    if (call.reg64(a0) != call.reg64(v0))
-        goto morePlayers;
-    volume03 = as<CalcDualMonoMixVolPanFrame>(call.sp())->volume0;
-    call.leave(a1, volume03);
-    call.leave(a0, as<CalcDualMonoMixVolPanFrame>(call.sp())->volume1);
-    if (wide(volume03) == 0)
+    if (call.reg64(a0) == call.reg64(v0))
     {
+        volume03 = as<CalcDualMonoMixVolPanFrame>(call.sp())->volume0;
+        call.leave(a1, volume03);
+        call.leave(a0, as<CalcDualMonoMixVolPanFrame>(call.sp())->volume1);
+        if (wide(volume03) == 0)
         {
-            const uint32_t volume1 = as<CalcDualMonoMixVolPanFrame>(call.sp())->volume1;
-            as<IntCell>(intCell)->value = volume1;
-            call.leave(v0, volume1);
-            call.leave(v1, 0x5a);
+            {
+                const uint32_t volume1 = as<CalcDualMonoMixVolPanFrame>(call.sp())->volume1;
+                as<IntCell>(intCell)->value = volume1;
+                call.leave(v0, volume1);
+                call.leave(v1, 0x5a);
+            }
+            goto storePan;
         }
-        goto storePan;
-    }
-    call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(a1)));
-    if (call.reg64(a0) == 0)
-        goto leftOnly;
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x5a);
-        if (!c)
+        call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(a1)));
+        if (call.reg64(a0) == 0)
+            goto leftOnly;
         {
-            as<IntCell>(intCell)->value = call.reg(a1);
-            call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0x5au));
-            goto leftLouder;
+            const bool c = call.reg64(v0) == 0;
+            call.leave(v0, 0x5a);
+            if (!c)
+            {
+                as<IntCell>(intCell)->value = call.reg(a1);
+                call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0x5au));
+                goto leftLouder;
+            }
         }
+        call.leave(v1, 0x5a);
+        as<IntCell>(intCell)->value = call.reg(a0);
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), 0x5au));
+        if (call.reg64(a0) == 0)
+        {
+            ctx->pc = 0x186cec;
+            bozo_break(rdram, ctx, rt, 0x7);
+        }
+        bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(a0));
+        goto rightPan;
     }
-    call.leave(v1, 0x5a);
-    as<IntCell>(intCell)->value = call.reg(a0);
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), 0x5au));
-    if (call.reg64(a0) == 0)
-    {
-        ctx->pc = 0x186cec;
-        bozo_break(rdram, ctx, rt, 0x7);
-        goto twoDivide;
-    }
-twoDivide:
-    bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(a0));
-    goto rightPan;
-morePlayers:
     {
         volume2 = as<CalcDualMonoMixVolPanFrame>(call.sp())->volume2;
         volume12 = as<CalcDualMonoMixVolPanFrame>(call.sp())->volume1;
@@ -22888,9 +22865,7 @@ leftLouder:
     {
         ctx->pc = 0x186d68;
         bozo_break(rdram, ctx, rt, 0x7);
-        goto leftDivide;
     }
-leftDivide:
     bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(a1));
     lo = ctx->lo;
     call.leave(v0, static_cast<uint32_t>(lo) + 0x10e);
@@ -22904,9 +22879,7 @@ rightLouder:
     {
         ctx->pc = 0x186d90;
         bozo_break(rdram, ctx, rt, 0x7);
-        goto rightDivide;
     }
-rightDivide:
     bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(a2));
 rightPan:
     lo2 = ctx->lo;
@@ -23095,8 +23068,8 @@ checkMotoId:
                 const uint32_t gInnerWeaponSoundRange2 = sdata->gInnerWeaponSoundRange;
                 const uint64_t t0Value2 = call.reg64(sp) | 0x4ull;
                 const uint32_t gMaxWeaponSoundRange2 = sdata->gMaxWeaponSoundRange;
-                const uint32_t a0Value3 = vehicle3 + 0x1d0;
-                call.leave(a0, a0Value3);
+                const uint32_t positionAt = vehicle3 + offsetof(Vehicle, position);
+                call.leave(a0, positionAt);
                 call.leave(a1, gInnerWeaponSoundRange2);
                 call.leave(a2, gMaxWeaponSoundRange2);
                 call.leave64(t0, t0Value2);
@@ -26199,17 +26172,17 @@ above80:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0xa0);
-        if (c)
-            goto aboveC0;
+        if (!c)
+        {
+            {
+                const bool c = call.reg64(v1) == call.reg64(v0);
+                call.leave(v1, 0x480000);
+                if (c)
+                    goto derby;
+            }
+            return;
+        }
     }
-    {
-        const bool c = call.reg64(v1) == call.reg64(v0);
-        call.leave(v1, 0x480000);
-        if (c)
-            goto derby;
-    }
-    return;
-aboveC0:
     call.leave(v0, 0xe0);
     {
         const bool c = call.reg64(v1) == 0xe0ull;
@@ -26228,38 +26201,38 @@ above100:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x140);
-        if (c)
-            goto above180;
+        if (!c)
+        {
+            {
+                const bool c = call.reg64(v1) == call.reg64(v0);
+                call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 321);
+                if (c)
+                    goto moto;
+            }
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, 0x120);
+                if (!c)
+                {
+                    {
+                        const bool c = call.reg64(v1) == call.reg64(v0);
+                        call.leave(v1, 0x480000);
+                        if (c)
+                            goto hearse;
+                    }
+                    return;
+                }
+            }
+            call.leave(v0, 0x160);
+            {
+                const bool c = call.reg64(v1) == 0x160ull;
+                call.leave(v1, 0x480000);
+                if (c)
+                    goto axel;
+            }
+            return;
+        }
     }
-    {
-        const bool c = call.reg64(v1) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 321);
-        if (c)
-            goto moto;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x120);
-        if (c)
-            goto above140;
-    }
-    {
-        const bool c = call.reg64(v1) == call.reg64(v0);
-        call.leave(v1, 0x480000);
-        if (c)
-            goto hearse;
-    }
-    return;
-above140:
-    call.leave(v0, 0x160);
-    {
-        const bool c = call.reg64(v1) == 0x160ull;
-        call.leave(v1, 0x480000);
-        if (c)
-            goto axel;
-    }
-    return;
-above180:
     {
         const bool c = call.reg64(v1) == 0x1c0ull;
         call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 449);
@@ -26269,17 +26242,17 @@ above180:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x1a0);
-        if (c)
-            goto above1C0;
+        if (!c)
+        {
+            {
+                const bool c = call.reg64(v1) == call.reg64(v0);
+                call.leave(v1, 0x480000);
+                if (c)
+                    goto semi;
+            }
+            return;
+        }
     }
-    {
-        const bool c = call.reg64(v1) == call.reg64(v0);
-        call.leave(v1, 0x480000);
-        if (c)
-            goto semi;
-    }
-    return;
-above1C0:
     {
         const bool c = call.reg64(v1) == 0x1e0ull;
         call.leave(v0, 0x220);
@@ -26622,79 +26595,79 @@ TMB_ROUTINE(0x16e568, "playVehicleRev__12VehicleSoundPUi", calls, none)
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x80);
-        if (c)
-            goto above100;
+        if (!c)
+        {
+            {
+                const bool c = call.reg64(v1) == call.reg64(v0);
+                call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 129);
+                if (c)
+                    goto spectre;
+            }
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, 0x40);
+                if (!c)
+                {
+                    {
+                        const bool c = call.reg64(v1) == call.reg64(v0);
+                        call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 65);
+                        if (c)
+                            goto taxi;
+                    }
+                    {
+                        const bool c = call.reg64(v0) == 0;
+                        call.leave(v0, 0x20);
+                        if (!c)
+                        {
+                            {
+                                const bool c = call.reg64(v1) == call.reg64(v0);
+                                call.leave(v1, 0x480000);
+                                if (c)
+                                    goto charger;
+                            }
+                            return;
+                        }
+                    }
+                    call.leave(v0, 0x60);
+                    {
+                        const bool c = call.reg64(v1) == 0x60ull;
+                        call.leave(v1, 0x480000);
+                        if (c)
+                            goto suv;
+                    }
+                    return;
+                }
+            }
+            {
+                const bool c = call.reg64(v1) == 0xc0ull;
+                call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 193);
+                if (c)
+                    goto sweet;
+            }
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, 0xa0);
+                if (!c)
+                {
+                    {
+                        const bool c = call.reg64(v1) == call.reg64(v0);
+                        call.leave(v1, 0x480000);
+                        if (c)
+                            goto derby;
+                    }
+                    return;
+                }
+            }
+            call.leave(v0, 0xe0);
+            {
+                const bool c = call.reg64(v1) == 0xe0ull;
+                call.leave(v1, 0x480000);
+                if (c)
+                    goto preacher;
+            }
+            return;
+        }
     }
-    {
-        const bool c = call.reg64(v1) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 129);
-        if (c)
-            goto spectre;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x40);
-        if (c)
-            goto above80;
-    }
-    {
-        const bool c = call.reg64(v1) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 65);
-        if (c)
-            goto taxi;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x20);
-        if (c)
-            goto above40;
-    }
-    {
-        const bool c = call.reg64(v1) == call.reg64(v0);
-        call.leave(v1, 0x480000);
-        if (c)
-            goto charger;
-    }
-    return;
-above40:
-    call.leave(v0, 0x60);
-    {
-        const bool c = call.reg64(v1) == 0x60ull;
-        call.leave(v1, 0x480000);
-        if (c)
-            goto suv;
-    }
-    return;
-above80:
-    {
-        const bool c = call.reg64(v1) == 0xc0ull;
-        call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 193);
-        if (c)
-            goto sweet;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0xa0);
-        if (c)
-            goto aboveC0;
-    }
-    {
-        const bool c = call.reg64(v1) == call.reg64(v0);
-        call.leave(v1, 0x480000);
-        if (c)
-            goto derby;
-    }
-    return;
-aboveC0:
-    call.leave(v0, 0xe0);
-    {
-        const bool c = call.reg64(v1) == 0xe0ull;
-        call.leave(v1, 0x480000);
-        if (c)
-            goto preacher;
-    }
-    return;
-above100:
     {
         const bool c = call.reg64(v1) == 0x180ull;
         call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 385);
@@ -26704,38 +26677,38 @@ above100:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x140);
-        if (c)
-            goto above180;
+        if (!c)
+        {
+            {
+                const bool c = call.reg64(v1) == call.reg64(v0);
+                call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 321);
+                if (c)
+                    goto moto;
+            }
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, 0x120);
+                if (!c)
+                {
+                    {
+                        const bool c = call.reg64(v1) == call.reg64(v0);
+                        call.leave(v1, 0x480000);
+                        if (c)
+                            goto hearse;
+                    }
+                    return;
+                }
+            }
+            call.leave(v0, 0x160);
+            {
+                const bool c = call.reg64(v1) == 0x160ull;
+                call.leave(v1, 0x480000);
+                if (c)
+                    goto axel;
+            }
+            return;
+        }
     }
-    {
-        const bool c = call.reg64(v1) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 321);
-        if (c)
-            goto moto;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x120);
-        if (c)
-            goto above140;
-    }
-    {
-        const bool c = call.reg64(v1) == call.reg64(v0);
-        call.leave(v1, 0x480000);
-        if (c)
-            goto hearse;
-    }
-    return;
-above140:
-    call.leave(v0, 0x160);
-    {
-        const bool c = call.reg64(v1) == 0x160ull;
-        call.leave(v1, 0x480000);
-        if (c)
-            goto axel;
-    }
-    return;
-above180:
     {
         const bool c = call.reg64(v1) == 0x1c0ull;
         call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 449);
@@ -26745,17 +26718,17 @@ above180:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x1a0);
-        if (c)
-            goto above1C0;
+        if (!c)
+        {
+            {
+                const bool c = call.reg64(v1) == call.reg64(v0);
+                call.leave(v1, 0x480000);
+                if (c)
+                    goto semi;
+            }
+            return;
+        }
     }
-    {
-        const bool c = call.reg64(v1) == call.reg64(v0);
-        call.leave(v1, 0x480000);
-        if (c)
-            goto semi;
-    }
-    return;
-above1C0:
     call.leave(v0, 0x1e0);
     {
         const bool c = call.reg64(v1) == 0x1e0ull;
@@ -27642,16 +27615,14 @@ craneMixed:
     {
         const bool c = call.reg64(s0) == call.reg64(v0);
         call.leave(v0, 0x320);
-        if (c)
-            goto craneCue14;
+        if (!c)
+        {
+            const bool c = call.reg64(s0) != call.reg64(v0);
+            call.leave(v0, 0x322);
+            if (c)
+                goto craneCue802;
+        }
     }
-    {
-        const bool c = call.reg64(s0) != call.reg64(v0);
-        call.leave(v0, 0x322);
-        if (c)
-            goto craneCue802;
-    }
-craneCue14:
     {
         const uint32_t pan = as<CarRevealSoundUpdateCarRevealSoundFrame>(call.sp())->pan;
         const uint32_t gGeneralBank2 = element<&GameData::gGeneralBank>(0x480000u + 0x60dc);
@@ -27691,9 +27662,7 @@ craneRunningChecked:
     if (call.reg64(v0) == 0)
     {
         as<CarRevealSound>(carRevealSoundSaved)->active = 0;
-        goto craneLoop;
     }
-craneLoop:
     volume5 = as<CarRevealSoundUpdateCarRevealSoundFrame>(call.sp())->volume;
     call.leave(a2, volume5);
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 199);
@@ -31770,16 +31739,14 @@ weapon13Level:
     {
         const bool c = call.reg64(s4) == call.reg64(v0);
         call.leave(v0, 0x13);
-        if (c)
-            goto weapon13LevelVehicle;
+        if (!c)
+        {
+            const bool c = call.reg64(s4) != call.reg64(v0);
+            call.leave(v0, 0x480000);
+            if (c)
+                goto weapon13Plain;
+        }
     }
-    {
-        const bool c = call.reg64(s4) != call.reg64(v0);
-        call.leave(v0, 0x480000);
-        if (c)
-            goto weapon13Plain;
-    }
-weapon13LevelVehicle:
     launcherWeapon3 = as<Vehicle>(call.reg(s1))->launcherWeapon;
     call.leave(v1, launcherWeapon3);
     {
@@ -31887,9 +31854,7 @@ weapon17Stamped:
     {
         ctx->pc = 0x17d46c;
         bozo_break(rdram, ctx, rt, 0x7);
-        goto weapon17Divided;
     }
-weapon17Divided:
     lo = ctx->lo;
     call.leave64(a0, lo);
     {
@@ -32298,45 +32263,44 @@ mixDone:
     if (wide(numPlayers) != 1ull)
     {
         call.leave(v1, as<JetSound>(self)->engineLoop);
-        goto engine;
     }
-    call.move(a0, s1);
-    call.leave(a1, call.reg(fp) + offsetof(JetSoundUpdateJetSoundFrame, approachSpeed));
-    call.leave(a2, self + 0x1c);
-    if (call.callGuest(8, kFindApproachingSpeed, kApproachFound)) return;
-approachFound:
-    jetSoundEngineHandle2 = fieldAt<&JunkJet::jetSoundEngineHandle>(self + 0x8);
-    call.leave(v0, jetSoundEngineHandle2);
-    if (wide(jetSoundEngineHandle2) == 0)
+    else
     {
-        as<JetSoundUpdateJetSoundFrame>(call.reg(fp))->approachSpeed = 0;
-        goto doppler;
+        call.move(a0, s1);
+        call.leave(a1, call.reg(fp) + offsetof(JetSoundUpdateJetSoundFrame, approachSpeed));
+        call.leave(a2, self + 0x1c);
+        if (call.callGuest(8, kFindApproachingSpeed, kApproachFound)) return;
+    approachFound:
+        jetSoundEngineHandle2 = fieldAt<&JunkJet::jetSoundEngineHandle>(self + 0x8);
+        call.leave(v0, jetSoundEngineHandle2);
+        if (wide(jetSoundEngineHandle2) == 0)
+        {
+            as<JetSoundUpdateJetSoundFrame>(call.reg(fp))->approachSpeed = 0;
+        }
+        call.leave(a0, as<JetSoundUpdateJetSoundFrame>(call.reg(fp))->approachSpeed);
+        if (call.callGuest(8, kSndGetDopplerPitchMod, kDopplerFound)) return;
+    dopplerFound:
+        {
+            f[0] = call.reg(v0);
+            f[0] = bozo::ps2f::fromInt(f[0]);
+            f[1] = sdata->gDopplerMod;
+            const uint32_t approachSpeed2 = as<JetSoundUpdateJetSoundFrame>(call.reg(fp))->approachSpeed;
+            f[0] = bozo::fmul(ctx, f[0], f[1]);
+            v0Value15 = static_cast<int64_t>(wide(approachSpeed2)) < 301;
+            f[1] = bozo::ps2f::toInt(f[0]);
+            const uint32_t s2Value = f[1];
+            const uint32_t jetSoundEngineHandle = fieldAt<&JunkJet::jetSoundEngineHandle>(self + 0x8);
+            call.leave(v0, v0Value15);
+            call.leave(v1, jetSoundEngineHandle);
+            call.leave(s2, s2Value);
+        }
+        if (wide(v0Value15) == 0)
+        {
+            f[0] = fieldAt<&JunkJet::jetSoundPitch>(self + 0x24);
+            f[1] = bozo::ps2f::toInt(f[0]);
+            call.leave(s2, f[1]);
+        }
     }
-doppler:
-    call.leave(a0, as<JetSoundUpdateJetSoundFrame>(call.reg(fp))->approachSpeed);
-    if (call.callGuest(8, kSndGetDopplerPitchMod, kDopplerFound)) return;
-dopplerFound:
-    {
-        f[0] = call.reg(v0);
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        f[1] = sdata->gDopplerMod;
-        const uint32_t approachSpeed2 = as<JetSoundUpdateJetSoundFrame>(call.reg(fp))->approachSpeed;
-        f[0] = bozo::fmul(ctx, f[0], f[1]);
-        v0Value15 = static_cast<int64_t>(wide(approachSpeed2)) < 301;
-        f[1] = bozo::ps2f::toInt(f[0]);
-        const uint32_t s2Value = f[1];
-        const uint32_t jetSoundEngineHandle = fieldAt<&JunkJet::jetSoundEngineHandle>(self + 0x8);
-        call.leave(v0, v0Value15);
-        call.leave(v1, jetSoundEngineHandle);
-        call.leave(s2, s2Value);
-    }
-    if (wide(v0Value15) == 0)
-    {
-        f[0] = fieldAt<&JunkJet::jetSoundPitch>(self + 0x24);
-        f[1] = bozo::ps2f::toInt(f[0]);
-        call.leave(s2, f[1]);
-    }
-engine:
     call.leave(t2, 0x180000);
     if (call.reg64(v1) == 0)
     {
@@ -32682,112 +32646,113 @@ TMB_ROUTINE(0x16f8a8, "playFodderVehicleEngine__12VehicleSoundPUiiii", calls, no
         call.leave64(s2, a3Value);
         call.leave64(s3, t0Value);
     }
-    if (wide(vehicleKind) == 0x890ull)
-        goto groupA;
-    call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 2193);
+    if (wide(vehicleKind) != 0x890ull)
     {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x810);
-        if (c)
-            goto model890Up;
-    }
-    {
-        const bool c = call.reg64(a0) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 2065);
-        if (c)
-            goto groupC;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x7d0);
-        if (c)
-            goto model7d0Up;
-    }
-    {
-        const bool c = call.reg64(a0) == call.reg64(v0);
-        call.leave(v0, 0x7f0);
-        if (c)
-            goto groupC;
-    }
-    call.leave64(ra, as<VehicleSoundPlayFodderVehicleEngineFrame>(call.sp())->savedRa);
-    if (call.reg64(a0) == call.reg64(v0))
-        goto groupC;
-    call.leave64(s3, as<VehicleSoundPlayFodderVehicleEngineFrame>(call.sp())->savedS3);
-    goto restoreFromS2;
-model7d0Up:
-    {
-        const bool c = call.reg64(a0) == 0x850ull;
-        call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 2129);
-        if (c)
-            goto groupB;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x830);
-        if (!c)
+        call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 2193);
         {
-            call.leave64(ra, as<VehicleSoundPlayFodderVehicleEngineFrame>(call.sp())->savedRa);
-            if (call.reg64(a0) == 0x830ull)
-                goto groupB;
-            call.leave64(s3, as<VehicleSoundPlayFodderVehicleEngineFrame>(call.sp())->savedS3);
-            goto restoreFromS2;
+            const bool c = call.reg64(v0) == 0;
+            call.leave(v0, 0x810);
+            if (!c)
+            {
+                {
+                    const bool c = call.reg64(a0) == call.reg64(v0);
+                    call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 2065);
+                    if (c)
+                        goto groupC;
+                }
+                {
+                    const bool c = call.reg64(v0) == 0;
+                    call.leave(v0, 0x7d0);
+                    if (!c)
+                    {
+                        {
+                            const bool c = call.reg64(a0) == call.reg64(v0);
+                            call.leave(v0, 0x7f0);
+                            if (c)
+                                goto groupC;
+                        }
+                        call.leave64(ra, as<VehicleSoundPlayFodderVehicleEngineFrame>(call.sp())->savedRa);
+                        if (call.reg64(a0) == call.reg64(v0))
+                            goto groupC;
+                        call.leave64(s3, as<VehicleSoundPlayFodderVehicleEngineFrame>(call.sp())->savedS3);
+                        goto restoreFromS2;
+                    }
+                }
+                {
+                    const bool c = call.reg64(a0) == 0x850ull;
+                    call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 2129);
+                    if (c)
+                        goto groupB;
+                }
+                {
+                    const bool c = call.reg64(v0) == 0;
+                    call.leave(v0, 0x830);
+                    if (!c)
+                    {
+                        call.leave64(ra, as<VehicleSoundPlayFodderVehicleEngineFrame>(call.sp())->savedRa);
+                        if (call.reg64(a0) == 0x830ull)
+                            goto groupB;
+                        call.leave64(s3, as<VehicleSoundPlayFodderVehicleEngineFrame>(call.sp())->savedS3);
+                        goto restoreFromS2;
+                    }
+                }
+                call.leave(v0, 0x870);
+                call.leave64(ra, as<VehicleSoundPlayFodderVehicleEngineFrame>(call.sp())->savedRa);
+                if (call.reg64(a0) == 0x870ull)
+                    goto groupB;
+                call.leave64(s3, as<VehicleSoundPlayFodderVehicleEngineFrame>(call.sp())->savedS3);
+                goto restoreFromS2;
+            }
         }
-    }
-    call.leave(v0, 0x870);
-    call.leave64(ra, as<VehicleSoundPlayFodderVehicleEngineFrame>(call.sp())->savedRa);
-    if (call.reg64(a0) == 0x870ull)
-        goto groupB;
-    call.leave64(s3, as<VehicleSoundPlayFodderVehicleEngineFrame>(call.sp())->savedS3);
-    goto restoreFromS2;
-model890Up:
-    {
-        const bool c = call.reg64(a0) == 0x8f0ull;
-        call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 2289);
-        if (c)
-            goto model8f0;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x8b0);
-        if (c)
-            goto model8b0Up;
-    }
-    {
-        const bool c = call.reg64(a0) == call.reg64(v0);
-        call.leave(v0, 0x8d0);
-        if (c)
-            goto groupA;
-    }
-    call.leave64(ra, as<VehicleSoundPlayFodderVehicleEngineFrame>(call.sp())->savedRa);
-    if (call.reg64(a0) == call.reg64(v0))
-        goto groupA;
-    call.leave64(s3, as<VehicleSoundPlayFodderVehicleEngineFrame>(call.sp())->savedS3);
-    goto restoreFromS2;
-model8b0Up:
-    {
-        const bool c = call.reg64(a0) == 0x930ull;
-        call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 2353);
-        if (c)
-            goto model930;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x910);
-        if (!c)
         {
-            call.leave64(ra, as<VehicleSoundPlayFodderVehicleEngineFrame>(call.sp())->savedRa);
-            if (call.reg64(a0) == 0x910ull)
-                goto model910;
-            call.leave64(s3, as<VehicleSoundPlayFodderVehicleEngineFrame>(call.sp())->savedS3);
-            goto restoreFromS2;
+            const bool c = call.reg64(a0) == 0x8f0ull;
+            call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 2289);
+            if (c)
+                goto model8f0;
         }
+        {
+            const bool c = call.reg64(v0) == 0;
+            call.leave(v0, 0x8b0);
+            if (!c)
+            {
+                {
+                    const bool c = call.reg64(a0) == call.reg64(v0);
+                    call.leave(v0, 0x8d0);
+                    if (c)
+                        goto groupA;
+                }
+                call.leave64(ra, as<VehicleSoundPlayFodderVehicleEngineFrame>(call.sp())->savedRa);
+                if (call.reg64(a0) == call.reg64(v0))
+                    goto groupA;
+                call.leave64(s3, as<VehicleSoundPlayFodderVehicleEngineFrame>(call.sp())->savedS3);
+                goto restoreFromS2;
+            }
+        }
+        {
+            const bool c = call.reg64(a0) == 0x930ull;
+            call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 2353);
+            if (c)
+                goto model930;
+        }
+        {
+            const bool c = call.reg64(v0) == 0;
+            call.leave(v0, 0x910);
+            if (!c)
+            {
+                call.leave64(ra, as<VehicleSoundPlayFodderVehicleEngineFrame>(call.sp())->savedRa);
+                if (call.reg64(a0) == 0x910ull)
+                    goto model910;
+                call.leave64(s3, as<VehicleSoundPlayFodderVehicleEngineFrame>(call.sp())->savedS3);
+                goto restoreFromS2;
+            }
+        }
+        call.leave(v0, 0x950);
+        call.leave64(ra, as<VehicleSoundPlayFodderVehicleEngineFrame>(call.sp())->savedRa);
+        if (call.reg64(a0) == 0x950ull)
+            goto groupC;
+        call.leave64(s3, as<VehicleSoundPlayFodderVehicleEngineFrame>(call.sp())->savedS3);
+        goto restoreFromS2;
     }
-    call.leave(v0, 0x950);
-    call.leave64(ra, as<VehicleSoundPlayFodderVehicleEngineFrame>(call.sp())->savedRa);
-    if (call.reg64(a0) == 0x950ull)
-        goto groupC;
-    call.leave64(s3, as<VehicleSoundPlayFodderVehicleEngineFrame>(call.sp())->savedS3);
-    goto restoreFromS2;
 groupA:
     {
         // type: s1 VehicleSound 0x44
@@ -32846,16 +32811,14 @@ groupALevel5:
     {
         const bool c = call.reg64(a1) == call.reg64(v0);
         call.leave(v0, 0x11);
-        if (c)
-            goto groupASound19;
+        if (!c)
+        {
+            const bool c = call.reg64(a1) != call.reg64(v0);
+            call.leave(v0, 6);
+            if (c)
+                goto groupALevel6;
+        }
     }
-    {
-        const bool c = call.reg64(a1) != call.reg64(v0);
-        call.leave(v0, 6);
-        if (c)
-            goto groupALevel6;
-    }
-groupASound19:
     {
         const uint64_t s0Value3 = call.reg64(s0);
         const uint64_t s2Value3 = call.reg64(s2);
@@ -32962,16 +32925,14 @@ groupBLevel5:
     {
         const bool c = call.reg64(a1) == call.reg64(v0);
         call.leave(v0, 0x11);
-        if (c)
-            goto groupBSound18;
+        if (!c)
+        {
+            const bool c = call.reg64(a1) != call.reg64(v0);
+            call.leave(v0, 6);
+            if (c)
+                goto groupBLevel6;
+        }
     }
-    {
-        const bool c = call.reg64(a1) != call.reg64(v0);
-        call.leave(v0, 6);
-        if (c)
-            goto groupBLevel6;
-    }
-groupBSound18:
     {
         const uint64_t s0Value7 = call.reg64(s0);
         const uint64_t s2Value7 = call.reg64(s2);
@@ -33078,16 +33039,14 @@ groupCLevel5:
     {
         const bool c = call.reg64(a1) == call.reg64(v0);
         call.leave(v0, 0x11);
-        if (c)
-            goto groupCSound17;
+        if (!c)
+        {
+            const bool c = call.reg64(a1) != call.reg64(v0);
+            call.leave(v0, 6);
+            if (c)
+                goto groupCLevel6;
+        }
     }
-    {
-        const bool c = call.reg64(a1) != call.reg64(v0);
-        call.leave(v0, 6);
-        if (c)
-            goto groupCLevel6;
-    }
-groupCSound17:
     {
         const uint64_t s0Value11 = call.reg64(s0);
         const uint64_t s2Value11 = call.reg64(s2);
@@ -33406,71 +33365,71 @@ TMB_ROUTINE(0x181098, "loadAISpWeaponSoundBank__12SoundManageri", calls, none)
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x80);
-        if (c)
-            goto above0x100;
-    }
-    {
-        const bool c = call.reg64(a1) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 129);
-        if (c)
-            goto spectre;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x40);
-        if (c)
-            goto above0x80;
-    }
-    {
-        const bool c = call.reg64(a1) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 65);
-        if (c)
-            goto taxi;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x20);
         if (!c)
         {
+            {
+                const bool c = call.reg64(a1) == call.reg64(v0);
+                call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 129);
+                if (c)
+                    goto spectre;
+            }
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, 0x40);
+                if (!c)
+                {
+                    {
+                        const bool c = call.reg64(a1) == call.reg64(v0);
+                        call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 65);
+                        if (c)
+                            goto taxi;
+                    }
+                    {
+                        const bool c = call.reg64(v0) == 0;
+                        call.leave(v0, 0x20);
+                        if (!c)
+                        {
+                            call.leave64(ra, as<SoundManagerLoadAISpWeaponSoundBankFrame>(call.sp())->savedRa);
+                            if (call.reg64(a1) == 0x20ull)
+                                goto charger;
+                            call.move(v0, a0);
+                            goto restore;
+                        }
+                    }
+                    call.leave(v0, 0x60);
+                    call.leave64(ra, as<SoundManagerLoadAISpWeaponSoundBankFrame>(call.sp())->savedRa);
+                    if (call.reg64(a1) == 0x60ull)
+                        goto suv;
+                    call.move(v0, a0);
+                    goto restore;
+                }
+            }
+            {
+                const bool c = call.reg64(a1) == 0xc0ull;
+                call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 193);
+                if (c)
+                    goto sweetTooth;
+            }
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, 0xa0);
+                if (!c)
+                {
+                    call.leave64(ra, as<SoundManagerLoadAISpWeaponSoundBankFrame>(call.sp())->savedRa);
+                    if (call.reg64(a1) == 0xa0ull)
+                        goto derby;
+                    call.move(v0, a0);
+                    goto restore;
+                }
+            }
+            call.leave(v0, 0xe0);
             call.leave64(ra, as<SoundManagerLoadAISpWeaponSoundBankFrame>(call.sp())->savedRa);
-            if (call.reg64(a1) == 0x20ull)
-                goto charger;
+            if (call.reg64(a1) == 0xe0ull)
+                goto preacherAI;
             call.move(v0, a0);
             goto restore;
         }
     }
-    call.leave(v0, 0x60);
-    call.leave64(ra, as<SoundManagerLoadAISpWeaponSoundBankFrame>(call.sp())->savedRa);
-    if (call.reg64(a1) == 0x60ull)
-        goto suv;
-    call.move(v0, a0);
-    goto restore;
-above0x80:
-    {
-        const bool c = call.reg64(a1) == 0xc0ull;
-        call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 193);
-        if (c)
-            goto sweetTooth;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0xa0);
-        if (!c)
-        {
-            call.leave64(ra, as<SoundManagerLoadAISpWeaponSoundBankFrame>(call.sp())->savedRa);
-            if (call.reg64(a1) == 0xa0ull)
-                goto derby;
-            call.move(v0, a0);
-            goto restore;
-        }
-    }
-    call.leave(v0, 0xe0);
-    call.leave64(ra, as<SoundManagerLoadAISpWeaponSoundBankFrame>(call.sp())->savedRa);
-    if (call.reg64(a1) == 0xe0ull)
-        goto preacherAI;
-    call.move(v0, a0);
-    goto restore;
-above0x100:
     {
         const bool c = call.reg64(a1) == 0x180ull;
         call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 385);
@@ -33480,34 +33439,34 @@ above0x100:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x140);
-        if (c)
-            goto above0x180;
-    }
-    {
-        const bool c = call.reg64(a1) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 321);
-        if (c)
-            goto moto;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x120);
         if (!c)
         {
+            {
+                const bool c = call.reg64(a1) == call.reg64(v0);
+                call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 321);
+                if (c)
+                    goto moto;
+            }
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, 0x120);
+                if (!c)
+                {
+                    call.leave64(ra, as<SoundManagerLoadAISpWeaponSoundBankFrame>(call.sp())->savedRa);
+                    if (call.reg64(a1) == 0x120ull)
+                        goto hearse;
+                    call.move(v0, a0);
+                    goto restore;
+                }
+            }
+            call.leave(v0, 0x160);
             call.leave64(ra, as<SoundManagerLoadAISpWeaponSoundBankFrame>(call.sp())->savedRa);
-            if (call.reg64(a1) == 0x120ull)
-                goto hearse;
+            if (call.reg64(a1) == 0x160ull)
+                goto axel;
             call.move(v0, a0);
             goto restore;
         }
     }
-    call.leave(v0, 0x160);
-    call.leave64(ra, as<SoundManagerLoadAISpWeaponSoundBankFrame>(call.sp())->savedRa);
-    if (call.reg64(a1) == 0x160ull)
-        goto axel;
-    call.move(v0, a0);
-    goto restore;
-above0x180:
     {
         const bool c = call.reg64(a1) == 0x1c0ull;
         call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 449);
@@ -34484,48 +34443,45 @@ mix:
     if (wide(numPlayers) != 1ull)
     {
         call.leave(a0, as<HelicopterSound>(self)->loopHandle);
-        goto rotor;
     }
-    call.move(a0, s2);
-    call.leave64(a1, call.reg64(fp) | 0x8ull);
-    call.leave(a2, self + 4);
-    if (call.callGuest(8, kFindApproachingSpeed, kApproachFound)) return;
-approachFound:
-    loopHandle19 = as<HelicopterSound>(self)->loopHandle;
-    call.leave(v0, loopHandle19);
-    if (wide(loopHandle19) == 0)
+    else
     {
-        as<HelicopterSoundUpdateHelicopterSoundFrame>(call.reg(fp))->approachSpeed = 0;
-        goto doppler;
+        call.move(a0, s2);
+        call.leave64(a1, call.reg64(fp) | 0x8ull);
+        call.leave(a2, self + 4);
+        if (call.callGuest(8, kFindApproachingSpeed, kApproachFound)) return;
+    approachFound:
+        loopHandle19 = as<HelicopterSound>(self)->loopHandle;
+        call.leave(v0, loopHandle19);
+        if (wide(loopHandle19) == 0)
+        {
+            as<HelicopterSoundUpdateHelicopterSoundFrame>(call.reg(fp))->approachSpeed = 0;
+        }
+        call.leave(a0, as<HelicopterSoundUpdateHelicopterSoundFrame>(call.reg(fp))->approachSpeed);
+        if (call.callGuest(8, kSndGetDopplerPitchMod, kDopplerFound)) return;
+    dopplerFound:
+        f[0] = call.reg(v0);
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[1] = sdata->gDopplerMod;
+        f[0] = bozo::fmul(ctx, f[0], f[1]);
+        f[1] = bozo::ps2f::toInt(f[0]);
+        call.leave(s3, f[1]);
+        call.leave(a0, as<HelicopterSound>(self)->loopHandle);
     }
-doppler:
-    call.leave(a0, as<HelicopterSoundUpdateHelicopterSoundFrame>(call.reg(fp))->approachSpeed);
-    if (call.callGuest(8, kSndGetDopplerPitchMod, kDopplerFound)) return;
-dopplerFound:
-    f[0] = call.reg(v0);
-    f[0] = bozo::ps2f::fromInt(f[0]);
-    f[1] = sdata->gDopplerMod;
-    f[0] = bozo::fmul(ctx, f[0], f[1]);
-    f[1] = bozo::ps2f::toInt(f[0]);
-    call.leave(s3, f[1]);
-    call.leave(a0, as<HelicopterSound>(self)->loopHandle);
-rotor:
     call.leave(v0, 1);
     if (call.reg64(a0) != 0)
         goto playing;
     {
         const bool c = call.reg64(s0) == call.reg64(v0);
         call.leave(v0, 0x13);
-        if (c)
-            goto level1Sound;
+        if (!c)
+        {
+            const bool c = call.reg64(s0) != call.reg64(v0);
+            call.leave(v0, 3);
+            if (c)
+                goto notLevel1;
+        }
     }
-    {
-        const bool c = call.reg64(s0) != call.reg64(v0);
-        call.leave(v0, 3);
-        if (c)
-            goto notLevel1;
-    }
-level1Sound:
     {
         const uint32_t pan2 = as<HelicopterSoundUpdateHelicopterSoundFrame>(call.reg(fp))->pan;
         const uint32_t volume = as<HelicopterSoundUpdateHelicopterSoundFrame>(call.reg(fp))->volume;
@@ -34611,16 +34567,14 @@ notLevel1:
     {
         const bool c = call.reg64(s0) == call.reg64(v0);
         call.leave(v0, 0x11);
-        if (c)
-            goto level5Sound;
+        if (!c)
+        {
+            const bool c = call.reg64(s0) != call.reg64(v0);
+            call.leave(v0, 4);
+            if (c)
+                goto notLevel5;
+        }
     }
-    {
-        const bool c = call.reg64(s0) != call.reg64(v0);
-        call.leave(v0, 4);
-        if (c)
-            goto notLevel5;
-    }
-level5Sound:
     {
         const uint32_t pan6 = as<HelicopterSoundUpdateHelicopterSoundFrame>(call.reg(fp))->pan;
         const uint32_t volume5 = as<HelicopterSoundUpdateHelicopterSoundFrame>(call.reg(fp))->volume;
@@ -35135,10 +35089,8 @@ TMB_ROUTINE(0x16d338, "updateVehicleEngine__12VehicleSoundfif", calls, none)
         if (bozo::fcond(ctx))
         {
             f[20] = bozo::fadd(ctx, f[1], f[2]);
-            goto speedRose;
         }
     }
-speedRose:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[3]));
     call.leave(v0, sdata->gIdleOn);
     if (bozo::fcond(ctx))
@@ -37483,9 +37435,7 @@ approachFound:
     if (wide(sndLoopHandle9) == 0)
     {
         as<ProjectileSoundUpdateProjectileSoundFrame>(call.sp())->approachSpeed = 0;
-        goto doppler;
     }
-doppler:
     call.leave(a0, as<ProjectileSoundUpdateProjectileSoundFrame>(call.sp())->approachSpeed);
     if (call.callGuest(8, kSndGetDopplerPitchMod, kPitchModded)) return;
 pitchModded:
@@ -37498,22 +37448,20 @@ pitchModded:
     {
         const bool c = call.reg64(s4) == 0x17ull;
         call.leave(v0, 0xf);
-        if (c)
-            goto noPitch;
-    }
-    {
-        const bool c = call.reg64(s4) == call.reg64(v0);
-        call.leave(v0, 4);
         if (!c)
         {
-            if (call.reg64(s4) != 4ull)
+            const bool c = call.reg64(s4) == call.reg64(v0);
+            call.leave(v0, 4);
+            if (!c)
             {
-                call.leave(v0, as<Weapon>(self - 0x13c)->sndLaunchFlag);
-                goto launchFlag;
+                if (call.reg64(s4) != 4ull)
+                {
+                    call.leave(v0, as<Weapon>(self - 0x13c)->sndLaunchFlag);
+                    goto launchFlag;
+                }
             }
         }
     }
-noPitch:
     as<ProjectileSoundUpdateProjectileSoundFrame>(call.sp())->pitch = 0;
 checkLaunch:
     call.leave(v0, as<Weapon>(self - 0x13c)->sndLaunchFlag);
@@ -38056,24 +38004,25 @@ mineFrameBig:
     {
         const bool c = call.reg64(v1) == 0x19ull;
         call.leave(v0, 0x23);
-        if (c)
-            goto mineBigPlay;
-    }
-    {
-        const bool c = call.reg64(v1) == call.reg64(v0);
-        call.leave(v0, 0x2d);
-        if (c)
-            goto mineBigPlay;
-    }
-    {
-        const bool c = call.reg64(v1) == call.reg64(v0);
-        call.leave(v0, 0x37);
         if (!c)
         {
-            if (call.reg64(v1) != 0x37ull)
             {
-                call.leave(a0, as<ProjectileSound>(self)->loopHandle);
-                goto update;
+                const bool c = call.reg64(v1) == call.reg64(v0);
+                call.leave(v0, 0x2d);
+                if (c)
+                    goto mineBigPlay;
+            }
+            {
+                const bool c = call.reg64(v1) == call.reg64(v0);
+                call.leave(v0, 0x37);
+                if (!c)
+                {
+                    if (call.reg64(v1) != 0x37ull)
+                    {
+                        call.leave(a0, as<ProjectileSound>(self)->loopHandle);
+                        goto update;
+                    }
+                }
             }
         }
     }
@@ -38187,16 +38136,14 @@ silent:
     {
         const bool c = call.reg64(s4) != 4ull;
         call.leave(v0, 1);
-        if (c)
-            goto silentStop;
+        if (!c)
+        {
+            const bool c = call.reg64(s7) == call.reg64(v0);
+            call.leave(v0, 0xc);
+            if (c)
+                goto height;
+        }
     }
-    {
-        const bool c = call.reg64(s7) == call.reg64(v0);
-        call.leave(v0, 0xc);
-        if (c)
-            goto height;
-    }
-silentStop:
     {
         sndLoopHandle = as<Weapon>(self - 0x13c)->sndLoopHandle;
         v0Value26 = 0xffffffffffff0000ull | 0xffffull;
@@ -38614,78 +38561,78 @@ vehicleLoop:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x80);
-        if (c)
-            goto vehicleAbove0x100;
-    }
-    {
-        const bool c = call.reg64(a0) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 129);
-        if (c)
-            goto vehicleSpectre;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x40);
-        if (c)
-            goto vehicleAbove0x80;
-    }
-    {
-        const bool c = call.reg64(a0) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 65);
-        if (c)
-            goto vehicleTaxi;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x20);
         if (!c)
         {
-            call.leave(s1, 0x480000);
-            if (call.reg64(a0) == 0x20ull)
-                goto vehicleCharger;
+            {
+                const bool c = call.reg64(a0) == call.reg64(v0);
+                call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 129);
+                if (c)
+                    goto vehicleSpectre;
+            }
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, 0x40);
+                if (!c)
+                {
+                    {
+                        const bool c = call.reg64(a0) == call.reg64(v0);
+                        call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 65);
+                        if (c)
+                            goto vehicleTaxi;
+                    }
+                    {
+                        const bool c = call.reg64(v0) == 0;
+                        call.leave(v0, 0x20);
+                        if (!c)
+                        {
+                            call.leave(s1, 0x480000);
+                            if (call.reg64(a0) == 0x20ull)
+                                goto vehicleCharger;
+                            call.leave(s3, call.reg(s3) + 1);
+                            goto nextVehicle;
+                        }
+                    }
+                    {
+                        const bool c = call.reg64(a0) == 0x60ull;
+                        call.leave(v0, 0x480000);
+                        if (c)
+                            goto vehicleSuv;
+                    }
+                    call.leave(s3, call.reg(s3) + 1);
+                    goto nextVehicle;
+                }
+            }
+            {
+                const bool c = call.reg64(a0) == 0xc0ull;
+                call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 193);
+                if (c)
+                    goto vehicleSweetTooth;
+            }
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, 0xa0);
+                if (!c)
+                {
+                    {
+                        const bool c = call.reg64(a0) == call.reg64(v0);
+                        call.leave(v0, 0x480000);
+                        if (c)
+                            goto vehicleDerby;
+                    }
+                    call.leave(s3, call.reg(s3) + 1);
+                    goto nextVehicle;
+                }
+            }
+            {
+                const bool c = call.reg64(a0) == 0xe0ull;
+                call.leave(v0, 0x480000);
+                if (c)
+                    goto vehiclePreacher;
+            }
             call.leave(s3, call.reg(s3) + 1);
             goto nextVehicle;
         }
     }
-    {
-        const bool c = call.reg64(a0) == 0x60ull;
-        call.leave(v0, 0x480000);
-        if (c)
-            goto vehicleSuv;
-    }
-    call.leave(s3, call.reg(s3) + 1);
-    goto nextVehicle;
-vehicleAbove0x80:
-    {
-        const bool c = call.reg64(a0) == 0xc0ull;
-        call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 193);
-        if (c)
-            goto vehicleSweetTooth;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0xa0);
-        if (c)
-            goto vehicleAbove0xc0;
-    }
-    {
-        const bool c = call.reg64(a0) == call.reg64(v0);
-        call.leave(v0, 0x480000);
-        if (c)
-            goto vehicleDerby;
-    }
-    call.leave(s3, call.reg(s3) + 1);
-    goto nextVehicle;
-vehicleAbove0xc0:
-    {
-        const bool c = call.reg64(a0) == 0xe0ull;
-        call.leave(v0, 0x480000);
-        if (c)
-            goto vehiclePreacher;
-    }
-    call.leave(s3, call.reg(s3) + 1);
-    goto nextVehicle;
-vehicleAbove0x100:
     {
         const bool c = call.reg64(a0) == 0x180ull;
         call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 385);
@@ -38695,39 +38642,39 @@ vehicleAbove0x100:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x140);
-        if (c)
-            goto vehicleAbove0x180;
+        if (!c)
+        {
+            {
+                const bool c = call.reg64(a0) == call.reg64(v0);
+                call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 321);
+                if (c)
+                    goto vehicleMoto;
+            }
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, 0x120);
+                if (!c)
+                {
+                    {
+                        const bool c = call.reg64(a0) == call.reg64(v0);
+                        call.leave(v0, 0x480000);
+                        if (c)
+                            goto vehicleHearse;
+                    }
+                    call.leave(s3, call.reg(s3) + 1);
+                    goto nextVehicle;
+                }
+            }
+            {
+                const bool c = call.reg64(a0) == 0x160ull;
+                call.leave(v0, 0x480000);
+                if (c)
+                    goto vehicleAxel;
+            }
+            call.leave(s3, call.reg(s3) + 1);
+            goto nextVehicle;
+        }
     }
-    {
-        const bool c = call.reg64(a0) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 321);
-        if (c)
-            goto vehicleMoto;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x120);
-        if (c)
-            goto vehicleAbove0x140;
-    }
-    {
-        const bool c = call.reg64(a0) == call.reg64(v0);
-        call.leave(v0, 0x480000);
-        if (c)
-            goto vehicleHearse;
-    }
-    call.leave(s3, call.reg(s3) + 1);
-    goto nextVehicle;
-vehicleAbove0x140:
-    {
-        const bool c = call.reg64(a0) == 0x160ull;
-        call.leave(v0, 0x480000);
-        if (c)
-            goto vehicleAxel;
-    }
-    call.leave(s3, call.reg(s3) + 1);
-    goto nextVehicle;
-vehicleAbove0x180:
     {
         const bool c = call.reg64(a0) == 0x1c0ull;
         call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 449);
@@ -38737,18 +38684,18 @@ vehicleAbove0x180:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x1a0);
-        if (c)
-            goto vehicleAbove0x1c0;
+        if (!c)
+        {
+            {
+                const bool c = call.reg64(a0) == call.reg64(v0);
+                call.leave(v0, 0x480000);
+                if (c)
+                    goto vehicleSemi;
+            }
+            call.leave(s3, call.reg(s3) + 1);
+            goto nextVehicle;
+        }
     }
-    {
-        const bool c = call.reg64(a0) == call.reg64(v0);
-        call.leave(v0, 0x480000);
-        if (c)
-            goto vehicleSemi;
-    }
-    call.leave(s3, call.reg(s3) + 1);
-    goto nextVehicle;
-vehicleAbove0x1c0:
     {
         const bool c = call.reg64(a0) == 0x1e0ull;
         call.leave(v0, 0x480000);
@@ -39199,78 +39146,78 @@ weaponLoop:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x80);
-        if (c)
-            goto weaponAbove0x100;
-    }
-    {
-        const bool c = call.reg64(a0) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 129);
-        if (c)
-            goto weaponSpectre;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x40);
-        if (c)
-            goto weaponAbove0x80;
-    }
-    {
-        const bool c = call.reg64(a0) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 65);
-        if (c)
-            goto weaponTaxi;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x20);
         if (!c)
         {
-            call.leave(s0, 0x480000);
-            if (call.reg64(a0) == 0x20ull)
-                goto weaponCharger;
+            {
+                const bool c = call.reg64(a0) == call.reg64(v0);
+                call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 129);
+                if (c)
+                    goto weaponSpectre;
+            }
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, 0x40);
+                if (!c)
+                {
+                    {
+                        const bool c = call.reg64(a0) == call.reg64(v0);
+                        call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 65);
+                        if (c)
+                            goto weaponTaxi;
+                    }
+                    {
+                        const bool c = call.reg64(v0) == 0;
+                        call.leave(v0, 0x20);
+                        if (!c)
+                        {
+                            call.leave(s0, 0x480000);
+                            if (call.reg64(a0) == 0x20ull)
+                                goto weaponCharger;
+                            call.leave(s1, call.reg(s1) + 1);
+                            goto nextWeapon;
+                        }
+                    }
+                    {
+                        const bool c = call.reg64(a0) == 0x60ull;
+                        call.leave(v0, 0x480000);
+                        if (c)
+                            goto weaponSuv;
+                    }
+                    call.leave(s1, call.reg(s1) + 1);
+                    goto nextWeapon;
+                }
+            }
+            {
+                const bool c = call.reg64(a0) == 0xc0ull;
+                call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 193);
+                if (c)
+                    goto weaponSweetTooth;
+            }
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, 0xa0);
+                if (!c)
+                {
+                    {
+                        const bool c = call.reg64(a0) == call.reg64(v0);
+                        call.leave(v0, 0x480000);
+                        if (c)
+                            goto weaponDerby;
+                    }
+                    call.leave(s1, call.reg(s1) + 1);
+                    goto nextWeapon;
+                }
+            }
+            {
+                const bool c = call.reg64(a0) == 0xe0ull;
+                call.leave(v0, 0x480000);
+                if (c)
+                    goto weaponPreacher;
+            }
             call.leave(s1, call.reg(s1) + 1);
             goto nextWeapon;
         }
     }
-    {
-        const bool c = call.reg64(a0) == 0x60ull;
-        call.leave(v0, 0x480000);
-        if (c)
-            goto weaponSuv;
-    }
-    call.leave(s1, call.reg(s1) + 1);
-    goto nextWeapon;
-weaponAbove0x80:
-    {
-        const bool c = call.reg64(a0) == 0xc0ull;
-        call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 193);
-        if (c)
-            goto weaponSweetTooth;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0xa0);
-        if (c)
-            goto weaponAbove0xc0;
-    }
-    {
-        const bool c = call.reg64(a0) == call.reg64(v0);
-        call.leave(v0, 0x480000);
-        if (c)
-            goto weaponDerby;
-    }
-    call.leave(s1, call.reg(s1) + 1);
-    goto nextWeapon;
-weaponAbove0xc0:
-    {
-        const bool c = call.reg64(a0) == 0xe0ull;
-        call.leave(v0, 0x480000);
-        if (c)
-            goto weaponPreacher;
-    }
-    call.leave(s1, call.reg(s1) + 1);
-    goto nextWeapon;
-weaponAbove0x100:
     {
         const bool c = call.reg64(a0) == 0x180ull;
         call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 385);
@@ -39280,39 +39227,39 @@ weaponAbove0x100:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x140);
-        if (c)
-            goto weaponAbove0x180;
+        if (!c)
+        {
+            {
+                const bool c = call.reg64(a0) == call.reg64(v0);
+                call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 321);
+                if (c)
+                    goto weaponMoto;
+            }
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, 0x120);
+                if (!c)
+                {
+                    {
+                        const bool c = call.reg64(a0) == call.reg64(v0);
+                        call.leave(v0, 0x480000);
+                        if (c)
+                            goto weaponHearse;
+                    }
+                    call.leave(s1, call.reg(s1) + 1);
+                    goto nextWeapon;
+                }
+            }
+            {
+                const bool c = call.reg64(a0) == 0x160ull;
+                call.leave(v0, 0x480000);
+                if (c)
+                    goto weaponAxel;
+            }
+            call.leave(s1, call.reg(s1) + 1);
+            goto nextWeapon;
+        }
     }
-    {
-        const bool c = call.reg64(a0) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 321);
-        if (c)
-            goto weaponMoto;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x120);
-        if (c)
-            goto weaponAbove0x140;
-    }
-    {
-        const bool c = call.reg64(a0) == call.reg64(v0);
-        call.leave(v0, 0x480000);
-        if (c)
-            goto weaponHearse;
-    }
-    call.leave(s1, call.reg(s1) + 1);
-    goto nextWeapon;
-weaponAbove0x140:
-    {
-        const bool c = call.reg64(a0) == 0x160ull;
-        call.leave(v0, 0x480000);
-        if (c)
-            goto weaponAxel;
-    }
-    call.leave(s1, call.reg(s1) + 1);
-    goto nextWeapon;
-weaponAbove0x180:
     {
         const bool c = call.reg64(a0) == 0x1c0ull;
         call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 449);
@@ -39322,18 +39269,18 @@ weaponAbove0x180:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x1a0);
-        if (c)
-            goto weaponAbove0x1c0;
+        if (!c)
+        {
+            {
+                const bool c = call.reg64(a0) == call.reg64(v0);
+                call.leave(v0, 0x480000);
+                if (c)
+                    goto weaponSemi;
+            }
+            call.leave(s1, call.reg(s1) + 1);
+            goto nextWeapon;
+        }
     }
-    {
-        const bool c = call.reg64(a0) == call.reg64(v0);
-        call.leave(v0, 0x480000);
-        if (c)
-            goto weaponSemi;
-    }
-    call.leave(s1, call.reg(s1) + 1);
-    goto nextWeapon;
-weaponAbove0x1c0:
     {
         const bool c = call.reg64(a0) == 0x1e0ull;
         call.leave(v0, 0x480000);
@@ -40110,101 +40057,101 @@ aIMixed:
     volume3 = as<VehicleSoundUpdateVehicleSoundFrame>(call.sp())->volume;
     call.leave(v0, volume3);
     call.leave(a1, as<VehicleSoundUpdateVehicleSoundFrame>(call.sp())->pan);
-    if (static_cast<int64_t>(wide(volume3)) <= 0)
-        goto aiSilent;
+    if (static_cast<int64_t>(wide(volume3)) > 0)
     {
-        f[0] = call.reg(v0);
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        f[12] = 0x3a800000u;
-        f[13] = f[21];
-        const uint64_t s3Value2 = call.reg64(s3);
-        f[12] = bozo::fmul(ctx, f[0], f[12]);
-        call.leave(at, 0x3a800000);
-        call.leave64(a0, s3Value2);
-    }
-    if (call.callGuest(8, kUpdateAIVehicleEngine, kAIEngine)) return;
-aIEngine:
-    call.leave(a2, as<VehicleSoundUpdateVehicleSoundFrame>(call.sp())->pan);
-    call.move(a0, s3);
-    call.leave(a1, as<VehicleSoundUpdateVehicleSoundFrame>(call.sp())->volume);
-    if (call.callGuest(8, kUpdateGeneralVehicleSounds, kAIGeneral)) return;
-aIGeneral:
-    {
-        const uint32_t shell = sdata->shell;
-        const uint32_t a0Value2 = shell + 0x18000u;
-        // type: a0Value2 ShellInfo 0x18000
-        numPlayers = fieldAt<&ShellInfo::numPlayers>(a0Value2 + 0x2360);
-        call.leave64(v0, 0x18000ull);
-        call.leave(v1, numPlayers);
-        call.leave(a0, a0Value2);
-        call.leave(a1, 1);
-    }
-    if (wide(numPlayers) != 1ull)
-    {
+        {
+            f[0] = call.reg(v0);
+            f[0] = bozo::ps2f::fromInt(f[0]);
+            f[12] = 0x3a800000u;
+            f[13] = f[21];
+            const uint64_t s3Value2 = call.reg64(s3);
+            f[12] = bozo::fmul(ctx, f[0], f[12]);
+            call.leave(at, 0x3a800000);
+            call.leave64(a0, s3Value2);
+        }
+        if (call.callGuest(8, kUpdateAIVehicleEngine, kAIEngine)) return;
+    aIEngine:
+        call.leave(a2, as<VehicleSoundUpdateVehicleSoundFrame>(call.sp())->pan);
+        call.move(a0, s3);
+        call.leave(a1, as<VehicleSoundUpdateVehicleSoundFrame>(call.sp())->volume);
+        if (call.callGuest(8, kUpdateGeneralVehicleSounds, kAIGeneral)) return;
+    aIGeneral:
+        {
+            const uint32_t shell = sdata->shell;
+            const uint32_t a0Value2 = shell + 0x18000u;
+            // type: a0Value2 ShellInfo 0x18000
+            numPlayers = fieldAt<&ShellInfo::numPlayers>(a0Value2 + 0x2360);
+            call.leave64(v0, 0x18000ull);
+            call.leave(v1, numPlayers);
+            call.leave(a0, a0Value2);
+            call.leave(a1, 1);
+        }
+        if (wide(numPlayers) != 1ull)
+        {
+            call.leave(s0, as<VehicleSound>(vehicleSoundSaved)->soundVehicle);
+            // type: s0 Vehicle
+            goto levelE;
+        }
+        {
+            const uint32_t vehicle3 = as<VehicleSound>(vehicleSoundSaved)->soundVehicle;
+            // type: vehicle3 Vehicle
+            const uint64_t a1Value = call.reg64(sp) | 0x8ull;
+            const uint32_t a2Value = vehicleSoundSaved + 0xf8;
+            const uint32_t positionAt = vehicle3 + offsetof(Vehicle, position);
+            call.leave(a0, positionAt);
+            call.leave64(a1, a1Value);
+            call.leave(a2, a2Value);
+        }
+        if (call.callGuest(8, kFindApproachingSpeed, kAIApproach)) return;
+    aIApproach:
+        soundEngineLoop4 = as<VehicleSound>(vehicleSoundSaved)->soundEngineLoop;
+        call.leave(v0, soundEngineLoop4);
+        if (wide(soundEngineLoop4) == 0)
+        {
+            as<VehicleSoundUpdateVehicleSoundFrame>(call.sp())->approachSpeed = 0;
+        }
+        call.leave(a0, as<VehicleSoundUpdateVehicleSoundFrame>(call.sp())->approachSpeed);
+        if (call.callGuest(8, kSndGetDopplerPitchMod, kAIPitchModded)) return;
+    aIPitchModded:
+        {
+            f[0] = call.reg(v0);
+            f[0] = bozo::ps2f::fromInt(f[0]);
+            f[1] = sdata->gDopplerMod;
+            soundEngineLoop = as<VehicleSound>(vehicleSoundSaved)->soundEngineLoop;
+            v0Value5 = 0xffffffffffff0000ull | 0xffffull;
+            f[0] = bozo::fmul(ctx, f[0], f[1]);
+            f[1] = bozo::ps2f::toInt(f[0]);
+            const uint32_t s2Value = f[1];
+            call.leave64(v0, v0Value5);
+            call.leave(a0, soundEngineLoop);
+            call.leave(s2, s2Value);
+        }
+        if (wide(soundEngineLoop) == v0Value5)
+        {
+            call.leave(s0, as<VehicleSound>(vehicleSoundSaved)->soundVehicle);
+            // type: s0 Vehicle
+            goto levelE;
+        }
+        if (call.reg64(a0) == 0)
+        {
+            call.leave(s0, as<VehicleSound>(vehicleSoundSaved)->soundVehicle);
+            // type: s0 Vehicle
+            goto levelE;
+        }
+        call.move(a1, s2);
+        if (call.callGuest(8, kSndSetSoundPitchModifier, kAIPitchSet)) return;
+    aIPitchSet:
         call.leave(s0, as<VehicleSound>(vehicleSoundSaved)->soundVehicle);
         // type: s0 Vehicle
-        goto levelE;
     }
+    else
     {
-        const uint32_t vehicle3 = as<VehicleSound>(vehicleSoundSaved)->soundVehicle;
-        // type: vehicle3 Vehicle
-        const uint64_t a1Value = call.reg64(sp) | 0x8ull;
-        const uint32_t a2Value = vehicleSoundSaved + 0xf8;
-        const uint32_t a0Value3 = vehicle3 + 0x1d0;
-        call.leave(a0, a0Value3);
-        call.leave64(a1, a1Value);
-        call.leave(a2, a2Value);
-    }
-    if (call.callGuest(8, kFindApproachingSpeed, kAIApproach)) return;
-aIApproach:
-    soundEngineLoop4 = as<VehicleSound>(vehicleSoundSaved)->soundEngineLoop;
-    call.leave(v0, soundEngineLoop4);
-    if (wide(soundEngineLoop4) == 0)
-    {
-        as<VehicleSoundUpdateVehicleSoundFrame>(call.sp())->approachSpeed = 0;
-        goto aiDoppler;
-    }
-aiDoppler:
-    call.leave(a0, as<VehicleSoundUpdateVehicleSoundFrame>(call.sp())->approachSpeed);
-    if (call.callGuest(8, kSndGetDopplerPitchMod, kAIPitchModded)) return;
-aIPitchModded:
-    {
-        f[0] = call.reg(v0);
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        f[1] = sdata->gDopplerMod;
-        soundEngineLoop = as<VehicleSound>(vehicleSoundSaved)->soundEngineLoop;
-        v0Value5 = 0xffffffffffff0000ull | 0xffffull;
-        f[0] = bozo::fmul(ctx, f[0], f[1]);
-        f[1] = bozo::ps2f::toInt(f[0]);
-        const uint32_t s2Value = f[1];
-        call.leave64(v0, v0Value5);
-        call.leave(a0, soundEngineLoop);
-        call.leave(s2, s2Value);
-    }
-    if (wide(soundEngineLoop) == v0Value5)
-    {
+        call.move(a0, s3);
+        if (call.callGuest(8, kStopVehicleSounds, kAIStopped)) return;
+    aIStopped:
         call.leave(s0, as<VehicleSound>(vehicleSoundSaved)->soundVehicle);
         // type: s0 Vehicle
-        goto levelE;
     }
-    if (call.reg64(a0) == 0)
-    {
-        call.leave(s0, as<VehicleSound>(vehicleSoundSaved)->soundVehicle);
-        // type: s0 Vehicle
-        goto levelE;
-    }
-    call.move(a1, s2);
-    if (call.callGuest(8, kSndSetSoundPitchModifier, kAIPitchSet)) return;
-aIPitchSet:
-    call.leave(s0, as<VehicleSound>(vehicleSoundSaved)->soundVehicle);
-    // type: s0 Vehicle
-    goto levelE;
-aiSilent:
-    call.move(a0, s3);
-    if (call.callGuest(8, kStopVehicleSounds, kAIStopped)) return;
-aIStopped:
-    call.leave(s0, as<VehicleSound>(vehicleSoundSaved)->soundVehicle);
-    // type: s0 Vehicle
 levelE:
     call.leave(v1, 0x1e0);
     vehicleKind2 = as<Vehicle>(call.reg(s0))->vehicleKind;
@@ -40228,29 +40175,30 @@ levelE:
     {
         const bool c = static_cast<int64_t>(wide(minionShieldStrength)) > 0;
         call.leave(v0, sdata->game);
-        if (c)
-            goto levelEMode;
-    }
-    minionShieldStrength2 = as<Vehicle>(call.reg(s0))->minionShieldStrength[1];
-    {
-        const bool c = static_cast<int64_t>(wide(minionShieldStrength2)) > 0;
-        call.leave(v0, sdata->game);
-        if (c)
-            goto levelEMode;
-    }
-    minionShieldStrength3 = as<Vehicle>(call.reg(s0))->minionShieldStrength[2];
-    {
-        const bool c = static_cast<int64_t>(wide(minionShieldStrength3)) > 0;
-        call.leave(v0, sdata->game);
-        if (c)
-            goto levelEMode;
-    }
-    minionShieldStrength4 = as<Vehicle>(call.reg(s0))->minionShieldStrength[3];
-    {
-        const bool c = static_cast<int64_t>(wide(minionShieldStrength4)) <= 0;
-        call.leave(v0, sdata->game);
-        if (c)
-            goto levelEOff;
+        if (!c)
+        {
+            minionShieldStrength2 = as<Vehicle>(call.reg(s0))->minionShieldStrength[1];
+            {
+                const bool c = static_cast<int64_t>(wide(minionShieldStrength2)) > 0;
+                call.leave(v0, sdata->game);
+                if (c)
+                    goto levelEMode;
+            }
+            minionShieldStrength3 = as<Vehicle>(call.reg(s0))->minionShieldStrength[2];
+            {
+                const bool c = static_cast<int64_t>(wide(minionShieldStrength3)) > 0;
+                call.leave(v0, sdata->game);
+                if (c)
+                    goto levelEMode;
+            }
+            minionShieldStrength4 = as<Vehicle>(call.reg(s0))->minionShieldStrength[3];
+            {
+                const bool c = static_cast<int64_t>(wide(minionShieldStrength4)) <= 0;
+                call.leave(v0, sdata->game);
+                if (c)
+                    goto levelEOff;
+            }
+        }
     }
 levelEMode:
     {
@@ -40468,9 +40416,9 @@ roofChecked:
         const uint32_t vehicle4 = as<VehicleSound>(vehicleSoundSaved)->soundVehicle;
         // type: vehicle4 Vehicle
         const uint64_t s1Value = call.reg64(s1);
-        const uint32_t a0Value6 = vehicle4 + 0x1d0;
+        const uint32_t positionAt2 = vehicle4 + offsetof(Vehicle, position);
         const uint64_t a3Value = call.reg64(sp);
-        call.leave(a0, a0Value6);
+        call.leave(a0, positionAt2);
         call.leave(a1, 0x320);
         call.leave(a2, 0x7d0);
         call.leave64(a3, a3Value);
@@ -40642,48 +40590,47 @@ fodderEngine:
         call.leave(a1, 1);
         call.leave(a2, a2Value2);
     }
-    if (wide(numPlayers2) != 1ull)
-        goto fodderPitchSet;
+    if (wide(numPlayers2) == 1ull)
     {
-        const uint32_t vehicle6 = as<VehicleSound>(vehicleSoundSaved)->soundVehicle;
-        // type: vehicle6 Vehicle
-        const uint64_t a1Value5 = call.reg64(sp) | 0x8ull;
-        const uint32_t a0Value8 = vehicle6 + 0x1d0;
-        call.leave(a0, a0Value8);
-        call.leave64(a1, a1Value5);
-    }
-    if (call.callGuest(8, kFindApproachingSpeed, kFodderApproach)) return;
-fodderApproach:
-    soundEngineLoop5 = as<VehicleSound>(vehicleSoundSaved)->soundEngineLoop;
-    call.leave(v0, soundEngineLoop5);
-    if (wide(soundEngineLoop5) == 0)
-    {
-        as<VehicleSoundUpdateVehicleSoundFrame>(call.sp())->approachSpeed = 0;
-        goto fodderDoppler;
-    }
-fodderDoppler:
-    call.leave(a0, as<VehicleSoundUpdateVehicleSoundFrame>(call.sp())->approachSpeed);
-    if (call.callGuest(8, kSndGetDopplerPitchMod, kFodderPitchModded)) return;
-fodderPitchModded:
-    {
-        f[0] = call.reg(v0);
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        f[1] = sdata->gDopplerMod;
-        soundEngineLoop2 = as<VehicleSound>(vehicleSoundSaved)->soundEngineLoop;
-        v0Value20 = 0xffffffffffff0000ull | 0xffffull;
-        f[0] = bozo::fmul(ctx, f[0], f[1]);
-        f[1] = bozo::ps2f::toInt(f[0]);
-        const uint32_t s2Value2 = f[1];
-        call.leave64(v0, v0Value20);
-        call.leave(a0, soundEngineLoop2);
-        call.leave(s2, s2Value2);
-    }
-    if (wide(soundEngineLoop2) != v0Value20)
-    {
-        if (wide(soundEngineLoop2) == 0)
-            goto fodderPitchSet;
-        call.move(a1, s2);
-        if (call.callGuest(8, kSndSetSoundPitchModifier, kFodderPitchSet)) return;
+        {
+            const uint32_t vehicle6 = as<VehicleSound>(vehicleSoundSaved)->soundVehicle;
+            // type: vehicle6 Vehicle
+            const uint64_t a1Value5 = call.reg64(sp) | 0x8ull;
+            const uint32_t positionAt3 = vehicle6 + offsetof(Vehicle, position);
+            call.leave(a0, positionAt3);
+            call.leave64(a1, a1Value5);
+        }
+        if (call.callGuest(8, kFindApproachingSpeed, kFodderApproach)) return;
+    fodderApproach:
+        soundEngineLoop5 = as<VehicleSound>(vehicleSoundSaved)->soundEngineLoop;
+        call.leave(v0, soundEngineLoop5);
+        if (wide(soundEngineLoop5) == 0)
+        {
+            as<VehicleSoundUpdateVehicleSoundFrame>(call.sp())->approachSpeed = 0;
+        }
+        call.leave(a0, as<VehicleSoundUpdateVehicleSoundFrame>(call.sp())->approachSpeed);
+        if (call.callGuest(8, kSndGetDopplerPitchMod, kFodderPitchModded)) return;
+    fodderPitchModded:
+        {
+            f[0] = call.reg(v0);
+            f[0] = bozo::ps2f::fromInt(f[0]);
+            f[1] = sdata->gDopplerMod;
+            soundEngineLoop2 = as<VehicleSound>(vehicleSoundSaved)->soundEngineLoop;
+            v0Value20 = 0xffffffffffff0000ull | 0xffffull;
+            f[0] = bozo::fmul(ctx, f[0], f[1]);
+            f[1] = bozo::ps2f::toInt(f[0]);
+            const uint32_t s2Value2 = f[1];
+            call.leave64(v0, v0Value20);
+            call.leave(a0, soundEngineLoop2);
+            call.leave(s2, s2Value2);
+        }
+        if (wide(soundEngineLoop2) != v0Value20)
+        {
+            if (wide(soundEngineLoop2) == 0)
+                goto fodderPitchSet;
+            call.move(a1, s2);
+            if (call.callGuest(8, kSndSetSoundPitchModifier, kFodderPitchSet)) return;
+        }
     }
 fodderPitchSet:
     {
@@ -41186,30 +41133,30 @@ over0x100:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x140);
-        if (c)
-            goto over0x180;
-    }
-    {
-        const bool c = call.reg64(v1) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 321);
-        if (c)
-            goto kind140;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x120);
         if (!c)
         {
-            if (call.reg64(v1) == 0x120ull)
-                goto kind120;
+            {
+                const bool c = call.reg64(v1) == call.reg64(v0);
+                call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 321);
+                if (c)
+                    goto kind140;
+            }
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, 0x120);
+                if (!c)
+                {
+                    if (call.reg64(v1) == 0x120ull)
+                        goto kind120;
+                    return;
+                }
+            }
+            call.leave(v0, 0x160);
+            if (call.reg64(v1) == 0x160ull)
+                goto kind160;
             return;
         }
     }
-    call.leave(v0, 0x160);
-    if (call.reg64(v1) == 0x160ull)
-        goto kind160;
-    return;
-over0x180:
     {
         const bool c = call.reg64(v1) == 0x1c0ull;
         call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 449);
@@ -42785,16 +42732,14 @@ lightLevel5:
     {
         const bool c = call.reg64(v1) == call.reg64(v0);
         call.leave(v0, 0x11);
-        if (c)
-            goto lightLevel5Start;
+        if (!c)
+        {
+            const bool c = call.reg64(v1) != call.reg64(v0);
+            call.leave(v1, as<RainSoundUpdateRainSoundFrame>(rainSoundUpdateRainSoundFrameSaved)->belowLimit);
+            if (c)
+                goto heavyCheck;
+        }
     }
-    {
-        const bool c = call.reg64(v1) != call.reg64(v0);
-        call.leave(v1, as<RainSoundUpdateRainSoundFrame>(rainSoundUpdateRainSoundFrameSaved)->belowLimit);
-        if (c)
-            goto heavyCheck;
-    }
-lightLevel5Start:
     {
         const uint32_t gLevelBank2 = sdata->gLevelBank;
         as<RainSound>(self)->lightLoop = 0xffffffffu;
@@ -42948,16 +42893,14 @@ lightPairLevel5:
     {
         const bool c = call.reg64(v1) == call.reg64(v0);
         call.leave(v0, 0x11);
-        if (c)
-            goto lightPairLevel5Start;
+        if (!c)
+        {
+            const bool c = call.reg64(v1) != call.reg64(v0);
+            call.leave(v1, as<RainSoundUpdateRainSoundFrame>(rainSoundUpdateRainSoundFrameSaved)->belowLimit);
+            if (c)
+                goto heavyCheck;
+        }
     }
-    {
-        const bool c = call.reg64(v1) != call.reg64(v0);
-        call.leave(v1, as<RainSoundUpdateRainSoundFrame>(rainSoundUpdateRainSoundFrameSaved)->belowLimit);
-        if (c)
-            goto heavyCheck;
-    }
-lightPairLevel5Start:
     {
         as<RainSound>(self)->lightPairLoopA = 0xffffffffu;
         const uint32_t gLevelBank4 = sdata->gLevelBank;
@@ -43798,71 +43741,71 @@ TMB_ROUTINE(0x1806e0, "loadVehicleAndSpWeaponSoundBank__12SoundManageri", calls,
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x80);
-        if (c)
-            goto above0x100;
-    }
-    {
-        const bool c = call.reg64(a1) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 129);
-        if (c)
-            goto spectre;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x40);
-        if (c)
-            goto above0x80;
-    }
-    {
-        const bool c = call.reg64(a1) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 65);
-        if (c)
-            goto taxi;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x20);
         if (!c)
         {
+            {
+                const bool c = call.reg64(a1) == call.reg64(v0);
+                call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 129);
+                if (c)
+                    goto spectre;
+            }
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, 0x40);
+                if (!c)
+                {
+                    {
+                        const bool c = call.reg64(a1) == call.reg64(v0);
+                        call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 65);
+                        if (c)
+                            goto taxi;
+                    }
+                    {
+                        const bool c = call.reg64(v0) == 0;
+                        call.leave(v0, 0x20);
+                        if (!c)
+                        {
+                            call.leave64(ra, as<SoundManagerLoadVehicleAndSpWeaponSoundBankFrame>(call.sp())->savedRa);
+                            if (call.reg64(a1) == 0x20ull)
+                                goto charger;
+                            call.move(v0, a0);
+                            goto restore;
+                        }
+                    }
+                    call.leave(v0, 0x60);
+                    call.leave64(ra, as<SoundManagerLoadVehicleAndSpWeaponSoundBankFrame>(call.sp())->savedRa);
+                    if (call.reg64(a1) == 0x60ull)
+                        goto suv;
+                    call.move(v0, a0);
+                    goto restore;
+                }
+            }
+            {
+                const bool c = call.reg64(a1) == 0xc0ull;
+                call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 193);
+                if (c)
+                    goto sweetTooth;
+            }
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, 0xa0);
+                if (!c)
+                {
+                    call.leave64(ra, as<SoundManagerLoadVehicleAndSpWeaponSoundBankFrame>(call.sp())->savedRa);
+                    if (call.reg64(a1) == 0xa0ull)
+                        goto derby;
+                    call.move(v0, a0);
+                    goto restore;
+                }
+            }
+            call.leave(v0, 0xe0);
             call.leave64(ra, as<SoundManagerLoadVehicleAndSpWeaponSoundBankFrame>(call.sp())->savedRa);
-            if (call.reg64(a1) == 0x20ull)
-                goto charger;
+            if (call.reg64(a1) == 0xe0ull)
+                goto preacher;
             call.move(v0, a0);
             goto restore;
         }
     }
-    call.leave(v0, 0x60);
-    call.leave64(ra, as<SoundManagerLoadVehicleAndSpWeaponSoundBankFrame>(call.sp())->savedRa);
-    if (call.reg64(a1) == 0x60ull)
-        goto suv;
-    call.move(v0, a0);
-    goto restore;
-above0x80:
-    {
-        const bool c = call.reg64(a1) == 0xc0ull;
-        call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 193);
-        if (c)
-            goto sweetTooth;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0xa0);
-        if (!c)
-        {
-            call.leave64(ra, as<SoundManagerLoadVehicleAndSpWeaponSoundBankFrame>(call.sp())->savedRa);
-            if (call.reg64(a1) == 0xa0ull)
-                goto derby;
-            call.move(v0, a0);
-            goto restore;
-        }
-    }
-    call.leave(v0, 0xe0);
-    call.leave64(ra, as<SoundManagerLoadVehicleAndSpWeaponSoundBankFrame>(call.sp())->savedRa);
-    if (call.reg64(a1) == 0xe0ull)
-        goto preacher;
-    call.move(v0, a0);
-    goto restore;
-above0x100:
     {
         const bool c = call.reg64(a1) == 0x180ull;
         call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 385);
@@ -43872,34 +43815,34 @@ above0x100:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x140);
-        if (c)
-            goto above0x180;
-    }
-    {
-        const bool c = call.reg64(a1) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 321);
-        if (c)
-            goto moto;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x120);
         if (!c)
         {
+            {
+                const bool c = call.reg64(a1) == call.reg64(v0);
+                call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 321);
+                if (c)
+                    goto moto;
+            }
+            {
+                const bool c = call.reg64(v0) == 0;
+                call.leave(v0, 0x120);
+                if (!c)
+                {
+                    call.leave64(ra, as<SoundManagerLoadVehicleAndSpWeaponSoundBankFrame>(call.sp())->savedRa);
+                    if (call.reg64(a1) == 0x120ull)
+                        goto hearse;
+                    call.move(v0, a0);
+                    goto restore;
+                }
+            }
+            call.leave(v0, 0x160);
             call.leave64(ra, as<SoundManagerLoadVehicleAndSpWeaponSoundBankFrame>(call.sp())->savedRa);
-            if (call.reg64(a1) == 0x120ull)
-                goto hearse;
+            if (call.reg64(a1) == 0x160ull)
+                goto axel;
             call.move(v0, a0);
             goto restore;
         }
     }
-    call.leave(v0, 0x160);
-    call.leave64(ra, as<SoundManagerLoadVehicleAndSpWeaponSoundBankFrame>(call.sp())->savedRa);
-    if (call.reg64(a1) == 0x160ull)
-        goto axel;
-    call.move(v0, a0);
-    goto restore;
-above0x180:
     {
         const bool c = call.reg64(a1) == 0x1c0ull;
         call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 449);
@@ -45609,16 +45552,14 @@ stage:
     {
         const bool c = call.reg64(s5) != call.reg64(v0);
         call.leave(v0, 4);
-        if (c)
-            goto stage4;
+        if (!c)
+        {
+            const bool c = call.reg64(s4) == 1ull;
+            call.leave(v0, 4);
+            if (c)
+                goto first;
+        }
     }
-    {
-        const bool c = call.reg64(s4) == 1ull;
-        call.leave(v0, 4);
-        if (c)
-            goto first;
-    }
-stage4:
     if (call.reg64(s5) != call.reg64(v0))
     {
         call.leave(v1, as<PrisonLevelSound>(self)->stageLoopA);
@@ -45729,16 +45670,14 @@ firstEnd:
     {
         const bool c = call.reg64(s5) != call.reg64(v0);
         call.leave(v0, 4);
-        if (c)
-            goto firstEnd4;
+        if (!c)
+        {
+            const bool c = call.reg64(s1) == 0x1f4ull;
+            call.leave(v0, 4);
+            if (c)
+                goto firstEndPlay;
+        }
     }
-    {
-        const bool c = call.reg64(s1) == 0x1f4ull;
-        call.leave(v0, 4);
-        if (c)
-            goto firstEndPlay;
-    }
-firstEnd4:
     {
         const bool c = call.reg64(s5) != call.reg64(v0);
         call.leave(v0, 1);
@@ -45870,16 +45809,14 @@ secondEnd:
     {
         const bool c = call.reg64(s5) != call.reg64(v0);
         call.leave(v0, 4);
-        if (c)
-            goto secondEnd4;
+        if (!c)
+        {
+            const bool c = call.reg64(s1) == 0x1f4ull;
+            call.leave(v0, 4);
+            if (c)
+                goto secondEndPlay;
+        }
     }
-    {
-        const bool c = call.reg64(s1) == 0x1f4ull;
-        call.leave(v0, 4);
-        if (c)
-            goto secondEndPlay;
-    }
-secondEnd4:
     if (call.reg64(s5) != call.reg64(v0))
     {
         call.leave(v0, as<PrisonLevelSound>(self)->secretDoorMoving);
@@ -46104,24 +46041,23 @@ gate:
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < 900);
-        if (c)
-            goto done;
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        game3 = sdata->game;
-        call.leave(v0, game3);
         if (!c)
         {
+            const bool c = call.reg64(v0) == 0;
+            game3 = sdata->game;
+            call.leave(v0, game3);
+            if (!c)
             {
-                as<PrisonLevelSound>(self)->lowAmountSignalled = 1u;
-                const uint32_t a0Value7 = game3 + 0x1b3040u;
-                // type: a0Value7 TheGame 0x1b3040
-                call.leave(v1, 1);
-                call.leave(a0, a0Value7);
-                call.leave(a1, 3);
+                {
+                    as<PrisonLevelSound>(self)->lowAmountSignalled = 1u;
+                    const uint32_t a0Value7 = game3 + 0x1b3040u;
+                    // type: a0Value7 TheGame 0x1b3040
+                    call.leave(v1, 1);
+                    call.leave(a0, a0Value7);
+                    call.leave(a1, 3);
+                }
+                if (call.callGuest(8, kSetState, kDone)) return;
             }
-            if (call.callGuest(8, kSetState, kDone)) return;
         }
     }
 done:
@@ -46390,230 +46326,229 @@ gusts:
     if (wide(gEnableWindProcessing) == 0)
     {
         as<WindSound>(self)->pitch = 0;
-        goto calm;
-    }
-     if (call.callGuest(8, kTimerGetFieldCount, kGustANow)) return;
-gustANow:
-    {
-        const uint32_t longGustStart = as<WindSound>(self)->longGustStart;
-        f[0] = as<WindSound>(self)->longGustSeconds;
-        f[2] = 0x42700000u;
-        const uint32_t v0Value8 = call.reg(v0) - longGustStart;
-        f[1] = v0Value8;
-        f[1] = bozo::ps2f::fromInt(f[1]);
-        f[0] = bozo::fmul(ctx, f[0], f[2]);
-        call.leave(at, 0x42700000);
-        call.leave(v0, v0Value8);
-        call.leave(v1, longGustStart);
-    }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    call.leave(v1, 1);
-    if (bozo::fcond(ctx))
-    {
-        longDirection3 = as<WindSound>(self)->longDirection;
-        call.leave(v0, longDirection3);
-        if (wide(longDirection3) != 1ull)
-        {
-            as<WindSound>(self)->longDirection = 1u;
-        }
-        else
-        {
-            as<WindSound>(self)->longDirection = 0;
-        }
-        f[12] = as<WindSound>(self)->longRateLowest;
-        f[13] = as<WindSound>(self)->longRateHighest;
-        if (call.callGuest(8, kMathfRandf, kGustALength)) return;
-    gustALength:
-        as<WindSound>(self)->longGustSeconds = f[0];
-        if (call.callGuest(8, kTimerGetFieldCount, kGustAStamped)) return;
-    gustAStamped:
-        call.leave(a0, as<WindSound>(self)->longPitchLowest);
-        call.leave(a1, as<WindSound>(self)->longPitchHighest);
-        as<WindSound>(self)->longGustStart = call.reg(v0);
-        if (call.callGuest(8, kMathfRand, kGustAPitch)) return;
-    gustAPitch:
-        {
-            longPitchDelta = call.reg64(v0);
-            longDirection = as<WindSound>(self)->longDirection;
-            as<WindSound>(self)->longPitchDelta = static_cast<uint32_t>(longPitchDelta);
-            call.leave(v0, longDirection);
-            call.leave64(v1, longPitchDelta);
-        }
-        if (wide(longDirection) == 0)
-        {
-            call.leave(v0, 0 - static_cast<uint32_t>(longPitchDelta));
-            as<WindSound>(self)->longPitchDelta = call.reg(v0);
-        }
-        {
-            f[0] = as<WindSound>(self)->longGustSeconds;
-            f[1] = as<WindSound>(self)->longPitchDelta;
-            f[1] = bozo::ps2f::fromInt(f[1]);
-            f[20] = 0x42700000u;
-            const uint32_t longVolumeLowest = as<WindSound>(self)->longVolumeLowest;
-            f[0] = bozo::fmul(ctx, f[0], f[20]);
-            const uint32_t longVolumeHighest = as<WindSound>(self)->longVolumeHighest;
-            f[1] = bozo::fdiv(ctx, f[1], f[0]);
-            as<WindSound>(self)->longPitchStep = f[1];
-            call.leave(at, 0x42700000);
-            call.leave(a0, longVolumeLowest);
-            call.leave(a1, longVolumeHighest);
-        }
-        if (call.callGuest(8, kMathfRand, kGustAVolume)) return;
-    gustAVolume:
-        {
-            longVolumeDelta = call.reg64(v0);
-            longDirection2 = as<WindSound>(self)->longDirection;
-            as<WindSound>(self)->longVolumeDelta = static_cast<uint32_t>(longVolumeDelta);
-            call.leave(v0, longDirection2);
-            call.leave64(v1, longVolumeDelta);
-        }
-        if (wide(longDirection2) == 0)
-        {
-            call.leave(v0, 0 - static_cast<uint32_t>(longVolumeDelta));
-            as<WindSound>(self)->longVolumeDelta = call.reg(v0);
-        }
-        f[0] = as<WindSound>(self)->longGustSeconds;
-        f[1] = as<WindSound>(self)->longVolumeDelta;
-        f[1] = bozo::ps2f::fromInt(f[1]);
-        f[0] = bozo::fmul(ctx, f[0], f[20]);
-        f[1] = bozo::fdiv(ctx, f[1], f[0]);
-        as<WindSound>(self)->longVolumeStep = f[1];
-    }
-     if (call.callGuest(8, kTimerGetFieldCount, kGustBNow)) return;
-gustBNow:
-    {
-        const uint32_t shortGustStart = as<WindSound>(self)->shortGustStart;
-        f[0] = as<WindSound>(self)->shortGustSeconds;
-        f[2] = 0x42700000u;
-        const uint32_t v0Value11 = call.reg(v0) - shortGustStart;
-        f[1] = v0Value11;
-        f[1] = bozo::ps2f::fromInt(f[1]);
-        f[0] = bozo::fmul(ctx, f[0], f[2]);
-        call.leave(at, 0x42700000);
-        call.leave(v0, v0Value11);
-        call.leave(v1, shortGustStart);
-    }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    call.leave(v1, 1);
-    if (bozo::fcond(ctx))
-    {
-        shortDirection3 = as<WindSound>(self)->shortDirection;
-        call.leave(v0, shortDirection3);
-        if (wide(shortDirection3) != 1ull)
-        {
-            as<WindSound>(self)->shortDirection = 1u;
-        }
-        else
-        {
-            as<WindSound>(self)->shortDirection = 0;
-        }
-        f[12] = as<WindSound>(self)->shortRateLowest;
-        f[13] = as<WindSound>(self)->shortRateHighest;
-        if (call.callGuest(8, kMathfRandf, kGustBLength)) return;
-    gustBLength:
-        as<WindSound>(self)->shortGustSeconds = f[0];
-        if (call.callGuest(8, kTimerGetFieldCount, kGustBStamped)) return;
-    gustBStamped:
-        call.leave(a0, as<WindSound>(self)->shortPitchLowest);
-        call.leave(a1, as<WindSound>(self)->shortPitchHighest);
-        as<WindSound>(self)->shortGustStart = call.reg(v0);
-        if (call.callGuest(8, kMathfRand, kGustBPitch)) return;
-    gustBPitch:
-        {
-            shortPitchDelta = call.reg64(v0);
-            shortDirection = as<WindSound>(self)->shortDirection;
-            as<WindSound>(self)->shortPitchDelta = static_cast<uint32_t>(shortPitchDelta);
-            call.leave(v0, shortDirection);
-            call.leave64(v1, shortPitchDelta);
-        }
-        if (wide(shortDirection) == 0)
-        {
-            call.leave(v0, 0 - static_cast<uint32_t>(shortPitchDelta));
-            as<WindSound>(self)->shortPitchDelta = call.reg(v0);
-        }
-        {
-            f[0] = as<WindSound>(self)->shortGustSeconds;
-            f[1] = as<WindSound>(self)->shortPitchDelta;
-            f[1] = bozo::ps2f::fromInt(f[1]);
-            f[20] = 0x42700000u;
-            const uint32_t shortVolumeLowest = as<WindSound>(self)->shortVolumeLowest;
-            f[0] = bozo::fmul(ctx, f[0], f[20]);
-            const uint32_t shortVolumeHighest = as<WindSound>(self)->shortVolumeHighest;
-            f[1] = bozo::fdiv(ctx, f[1], f[0]);
-            as<WindSound>(self)->shortPitchStep = f[1];
-            call.leave(at, 0x42700000);
-            call.leave(a0, shortVolumeLowest);
-            call.leave(a1, shortVolumeHighest);
-        }
-        if (call.callGuest(8, kMathfRand, kGustBVolume)) return;
-    gustBVolume:
-        {
-            shortVolumeDelta = call.reg64(v0);
-            shortDirection2 = as<WindSound>(self)->shortDirection;
-            as<WindSound>(self)->shortVolumeDelta = static_cast<uint32_t>(shortVolumeDelta);
-            call.leave(v0, shortDirection2);
-            call.leave64(v1, shortVolumeDelta);
-        }
-        if (wide(shortDirection2) == 0)
-        {
-            call.leave(v0, 0 - static_cast<uint32_t>(shortVolumeDelta));
-            as<WindSound>(self)->shortVolumeDelta = call.reg(v0);
-        }
-        f[0] = as<WindSound>(self)->shortGustSeconds;
-        f[1] = as<WindSound>(self)->shortVolumeDelta;
-        f[1] = bozo::ps2f::fromInt(f[1]);
-        f[0] = bozo::fmul(ctx, f[0], f[20]);
-        f[1] = bozo::fdiv(ctx, f[1], f[0]);
-        as<WindSound>(self)->shortVolumeStep = f[1];
-    }
-    f[1] = as<WindSound>(self)->shortVolumeStep;
-    f[0] = as<WindSound>(self)->longVolumeStep;
-    f[2] = as<WindSound>(self)->volume;
-    f[0] = bozo::fadd(ctx, f[0], f[1]);
-    call.leave(at, 0x44800000); // 1024.0f
-    f[1] = 0x44800000u;
-    f[2] = bozo::fadd(ctx, f[2], f[0]);
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[2]));
-    as<WindSound>(self)->volume = f[2];
-    if (bozo::fcond(ctx))
-    {
-        as<WindSound>(self)->volume = f[1];
     }
     else
     {
-        call.leave(at, 0x43c80000); // 400.0f
-        f[0] = 0x43c80000u;
+         if (call.callGuest(8, kTimerGetFieldCount, kGustANow)) return;
+    gustANow:
+        {
+            const uint32_t longGustStart = as<WindSound>(self)->longGustStart;
+            f[0] = as<WindSound>(self)->longGustSeconds;
+            f[2] = 0x42700000u;
+            const uint32_t v0Value8 = call.reg(v0) - longGustStart;
+            f[1] = v0Value8;
+            f[1] = bozo::ps2f::fromInt(f[1]);
+            f[0] = bozo::fmul(ctx, f[0], f[2]);
+            call.leave(at, 0x42700000);
+            call.leave(v0, v0Value8);
+            call.leave(v1, longGustStart);
+        }
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        call.leave(v1, 1);
+        if (bozo::fcond(ctx))
+        {
+            longDirection3 = as<WindSound>(self)->longDirection;
+            call.leave(v0, longDirection3);
+            if (wide(longDirection3) != 1ull)
+            {
+                as<WindSound>(self)->longDirection = 1u;
+            }
+            else
+            {
+                as<WindSound>(self)->longDirection = 0;
+            }
+            f[12] = as<WindSound>(self)->longRateLowest;
+            f[13] = as<WindSound>(self)->longRateHighest;
+            if (call.callGuest(8, kMathfRandf, kGustALength)) return;
+        gustALength:
+            as<WindSound>(self)->longGustSeconds = f[0];
+            if (call.callGuest(8, kTimerGetFieldCount, kGustAStamped)) return;
+        gustAStamped:
+            call.leave(a0, as<WindSound>(self)->longPitchLowest);
+            call.leave(a1, as<WindSound>(self)->longPitchHighest);
+            as<WindSound>(self)->longGustStart = call.reg(v0);
+            if (call.callGuest(8, kMathfRand, kGustAPitch)) return;
+        gustAPitch:
+            {
+                longPitchDelta = call.reg64(v0);
+                longDirection = as<WindSound>(self)->longDirection;
+                as<WindSound>(self)->longPitchDelta = static_cast<uint32_t>(longPitchDelta);
+                call.leave(v0, longDirection);
+                call.leave64(v1, longPitchDelta);
+            }
+            if (wide(longDirection) == 0)
+            {
+                call.leave(v0, 0 - static_cast<uint32_t>(longPitchDelta));
+                as<WindSound>(self)->longPitchDelta = call.reg(v0);
+            }
+            {
+                f[0] = as<WindSound>(self)->longGustSeconds;
+                f[1] = as<WindSound>(self)->longPitchDelta;
+                f[1] = bozo::ps2f::fromInt(f[1]);
+                f[20] = 0x42700000u;
+                const uint32_t longVolumeLowest = as<WindSound>(self)->longVolumeLowest;
+                f[0] = bozo::fmul(ctx, f[0], f[20]);
+                const uint32_t longVolumeHighest = as<WindSound>(self)->longVolumeHighest;
+                f[1] = bozo::fdiv(ctx, f[1], f[0]);
+                as<WindSound>(self)->longPitchStep = f[1];
+                call.leave(at, 0x42700000);
+                call.leave(a0, longVolumeLowest);
+                call.leave(a1, longVolumeHighest);
+            }
+            if (call.callGuest(8, kMathfRand, kGustAVolume)) return;
+        gustAVolume:
+            {
+                longVolumeDelta = call.reg64(v0);
+                longDirection2 = as<WindSound>(self)->longDirection;
+                as<WindSound>(self)->longVolumeDelta = static_cast<uint32_t>(longVolumeDelta);
+                call.leave(v0, longDirection2);
+                call.leave64(v1, longVolumeDelta);
+            }
+            if (wide(longDirection2) == 0)
+            {
+                call.leave(v0, 0 - static_cast<uint32_t>(longVolumeDelta));
+                as<WindSound>(self)->longVolumeDelta = call.reg(v0);
+            }
+            f[0] = as<WindSound>(self)->longGustSeconds;
+            f[1] = as<WindSound>(self)->longVolumeDelta;
+            f[1] = bozo::ps2f::fromInt(f[1]);
+            f[0] = bozo::fmul(ctx, f[0], f[20]);
+            f[1] = bozo::fdiv(ctx, f[1], f[0]);
+            as<WindSound>(self)->longVolumeStep = f[1];
+        }
+         if (call.callGuest(8, kTimerGetFieldCount, kGustBNow)) return;
+    gustBNow:
+        {
+            const uint32_t shortGustStart = as<WindSound>(self)->shortGustStart;
+            f[0] = as<WindSound>(self)->shortGustSeconds;
+            f[2] = 0x42700000u;
+            const uint32_t v0Value11 = call.reg(v0) - shortGustStart;
+            f[1] = v0Value11;
+            f[1] = bozo::ps2f::fromInt(f[1]);
+            f[0] = bozo::fmul(ctx, f[0], f[2]);
+            call.leave(at, 0x42700000);
+            call.leave(v0, v0Value11);
+            call.leave(v1, shortGustStart);
+        }
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        call.leave(v1, 1);
+        if (bozo::fcond(ctx))
+        {
+            shortDirection3 = as<WindSound>(self)->shortDirection;
+            call.leave(v0, shortDirection3);
+            if (wide(shortDirection3) != 1ull)
+            {
+                as<WindSound>(self)->shortDirection = 1u;
+            }
+            else
+            {
+                as<WindSound>(self)->shortDirection = 0;
+            }
+            f[12] = as<WindSound>(self)->shortRateLowest;
+            f[13] = as<WindSound>(self)->shortRateHighest;
+            if (call.callGuest(8, kMathfRandf, kGustBLength)) return;
+        gustBLength:
+            as<WindSound>(self)->shortGustSeconds = f[0];
+            if (call.callGuest(8, kTimerGetFieldCount, kGustBStamped)) return;
+        gustBStamped:
+            call.leave(a0, as<WindSound>(self)->shortPitchLowest);
+            call.leave(a1, as<WindSound>(self)->shortPitchHighest);
+            as<WindSound>(self)->shortGustStart = call.reg(v0);
+            if (call.callGuest(8, kMathfRand, kGustBPitch)) return;
+        gustBPitch:
+            {
+                shortPitchDelta = call.reg64(v0);
+                shortDirection = as<WindSound>(self)->shortDirection;
+                as<WindSound>(self)->shortPitchDelta = static_cast<uint32_t>(shortPitchDelta);
+                call.leave(v0, shortDirection);
+                call.leave64(v1, shortPitchDelta);
+            }
+            if (wide(shortDirection) == 0)
+            {
+                call.leave(v0, 0 - static_cast<uint32_t>(shortPitchDelta));
+                as<WindSound>(self)->shortPitchDelta = call.reg(v0);
+            }
+            {
+                f[0] = as<WindSound>(self)->shortGustSeconds;
+                f[1] = as<WindSound>(self)->shortPitchDelta;
+                f[1] = bozo::ps2f::fromInt(f[1]);
+                f[20] = 0x42700000u;
+                const uint32_t shortVolumeLowest = as<WindSound>(self)->shortVolumeLowest;
+                f[0] = bozo::fmul(ctx, f[0], f[20]);
+                const uint32_t shortVolumeHighest = as<WindSound>(self)->shortVolumeHighest;
+                f[1] = bozo::fdiv(ctx, f[1], f[0]);
+                as<WindSound>(self)->shortPitchStep = f[1];
+                call.leave(at, 0x42700000);
+                call.leave(a0, shortVolumeLowest);
+                call.leave(a1, shortVolumeHighest);
+            }
+            if (call.callGuest(8, kMathfRand, kGustBVolume)) return;
+        gustBVolume:
+            {
+                shortVolumeDelta = call.reg64(v0);
+                shortDirection2 = as<WindSound>(self)->shortDirection;
+                as<WindSound>(self)->shortVolumeDelta = static_cast<uint32_t>(shortVolumeDelta);
+                call.leave(v0, shortDirection2);
+                call.leave64(v1, shortVolumeDelta);
+            }
+            if (wide(shortDirection2) == 0)
+            {
+                call.leave(v0, 0 - static_cast<uint32_t>(shortVolumeDelta));
+                as<WindSound>(self)->shortVolumeDelta = call.reg(v0);
+            }
+            f[0] = as<WindSound>(self)->shortGustSeconds;
+            f[1] = as<WindSound>(self)->shortVolumeDelta;
+            f[1] = bozo::ps2f::fromInt(f[1]);
+            f[0] = bozo::fmul(ctx, f[0], f[20]);
+            f[1] = bozo::fdiv(ctx, f[1], f[0]);
+            as<WindSound>(self)->shortVolumeStep = f[1];
+        }
+        f[1] = as<WindSound>(self)->shortVolumeStep;
+        f[0] = as<WindSound>(self)->longVolumeStep;
+        f[2] = as<WindSound>(self)->volume;
+        f[0] = bozo::fadd(ctx, f[0], f[1]);
+        call.leave(at, 0x44800000); // 1024.0f
+        f[1] = 0x44800000u;
+        f[2] = bozo::fadd(ctx, f[2], f[0]);
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[2]));
+        as<WindSound>(self)->volume = f[2];
+        if (bozo::fcond(ctx))
+        {
+            as<WindSound>(self)->volume = f[1];
+        }
+        else
+        {
+            call.leave(at, 0x43c80000); // 400.0f
+            f[0] = 0x43c80000u;
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
+            if (bozo::fcond(ctx))
+            {
+                as<WindSound>(self)->volume = f[0];
+            }
+        }
+        f[1] = as<WindSound>(self)->shortPitchStep;
+        f[0] = as<WindSound>(self)->longPitchStep;
+        f[2] = as<WindSound>(self)->pitch;
+        f[0] = bozo::fadd(ctx, f[0], f[1]);
+        f[1] = call.read<uint32_t>(0x4f9010); // 32767.0f
+        f[2] = bozo::fadd(ctx, f[2], f[0]);
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[2]));
+        as<WindSound>(self)->pitch = f[2];
+        if (bozo::fcond(ctx))
+        {
+            as<WindSound>(self)->pitch = f[1];
+            goto marks;
+        }
+        f[0] = 0;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
         if (bozo::fcond(ctx))
         {
-            as<WindSound>(self)->volume = f[0];
-            goto pitch;
+            as<WindSound>(self)->pitch = f[0];
+            goto marks;
         }
+        call.leave(a3, sdata->game);
+        goto marksByLevel;
     }
-pitch:
-    f[1] = as<WindSound>(self)->shortPitchStep;
-    f[0] = as<WindSound>(self)->longPitchStep;
-    f[2] = as<WindSound>(self)->pitch;
-    f[0] = bozo::fadd(ctx, f[0], f[1]);
-    f[1] = call.read<uint32_t>(0x4f9010); // 32767.0f
-    f[2] = bozo::fadd(ctx, f[2], f[0]);
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[2]));
-    as<WindSound>(self)->pitch = f[2];
-    if (bozo::fcond(ctx))
-    {
-        as<WindSound>(self)->pitch = f[1];
-        goto marks;
-    }
-    f[0] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
-    if (bozo::fcond(ctx))
-    {
-        as<WindSound>(self)->pitch = f[0];
-        goto marks;
-    }
-    call.leave(a3, sdata->game);
-    goto marksByLevel;
-calm:
     call.leave(at, 0x44800000); // 1024.0f
     f[0] = 0x44800000u;
     as<WindSound>(self)->volume = f[0];
@@ -46758,16 +46693,14 @@ notLevel0:
     {
         const bool c = call.reg64(s0) == call.reg64(v0);
         call.leave(v0, 0x13);
-        if (c)
-            goto mark1;
+        if (!c)
+        {
+            const bool c = call.reg64(s0) != call.reg64(v0);
+            call.leave(v0, 0x150000);
+            if (c)
+                goto pan;
+        }
     }
-    {
-        const bool c = call.reg64(s0) != call.reg64(v0);
-        call.leave(v0, 0x150000);
-        if (c)
-            goto pan;
-    }
-mark1:
     {
         const uint32_t v0Value21 = call.reg(a3) + 0x150000u;
         viewCount7 = fieldAt<&Camera::viewCount>(v0Value21 + 0x4b0);
@@ -47076,16 +47009,14 @@ singleNot0:
     {
         const bool c = call.reg64(s0) == call.reg64(v0);
         call.leave(v0, 0xd);
-        if (c)
-            goto single4;
+        if (!c)
+        {
+            const bool c = call.reg64(s0) != call.reg64(v0);
+            call.leave(v0, 0x14);
+            if (c)
+                goto singleNot4;
+        }
     }
-    {
-        const bool c = call.reg64(s0) != call.reg64(v0);
-        call.leave(v0, 0x14);
-        if (c)
-            goto singleNot4;
-    }
-single4:
     {
         const uint32_t gLevelBank5 = sdata->gLevelBank;
         as<WindSound>(self)->handle = 0xffffffffu;
@@ -47350,16 +47281,14 @@ pairNot0:
     {
         const bool c = call.reg64(s0) == call.reg64(v0);
         call.leave(v0, 0xd);
-        if (c)
-            goto pair4;
+        if (!c)
+        {
+            const bool c = call.reg64(s0) != call.reg64(v0);
+            call.leave(v0, 0x14);
+            if (c)
+                goto pairNot4;
+        }
     }
-    {
-        const bool c = call.reg64(s0) != call.reg64(v0);
-        call.leave(v0, 0x14);
-        if (c)
-            goto pairNot4;
-    }
-pair4:
     {
         as<WindSound>(self)->handleLeft = 0xffffffffu;
         const uint32_t gLevelBank12 = sdata->gLevelBank;
@@ -48469,10 +48398,10 @@ distance:
         const uint32_t a1Value6 = call.reg(a2) + 0x1d0;
         const uint32_t vehicle3 = element<&Camera::vehicle>(v1Value9 + 0x42c0);
         // type: vehicle3 Vehicle
-        const uint32_t a0Value11 = vehicle3 + 0x1d0;
+        const uint32_t positionAt = vehicle3 + offsetof(Vehicle, position);
         call.leave(v0, v0Value15);
         call.leave(v1, v1Value9);
-        call.leave(a0, a0Value11);
+        call.leave(a0, positionAt);
         call.leave(a1, a1Value6);
     }
     if (call.callGuest(8, kMathfManhatDist, kMeasured)) return;
@@ -54629,30 +54558,31 @@ idleStateCheck:
     {
         const bool c = call.reg64(v1) == 3ull;
         call.leave(v0, 1);
-        if (c)
-            goto idleRange;
-    }
-    {
-        const bool c = call.reg64(v1) == call.reg64(v0);
-        call.leave(v0, 0x15);
-        if (c)
-            goto idleRange;
-    }
-    {
-        const bool c = call.reg64(v1) == call.reg64(v0);
-        call.leave(v0, 0x13);
-        if (c)
-            goto idleRange;
-    }
-    {
-        const bool c = call.reg64(v1) == call.reg64(v0);
-        call.leave(v0, 0x14);
         if (!c)
         {
-            if (call.reg64(v1) != 0x14ull)
             {
-                call.leave(v1, as<Vehicle>(call.reg(s0))->suspensionSetting);
-                goto idleStill;
+                const bool c = call.reg64(v1) == call.reg64(v0);
+                call.leave(v0, 0x15);
+                if (c)
+                    goto idleRange;
+            }
+            {
+                const bool c = call.reg64(v1) == call.reg64(v0);
+                call.leave(v0, 0x13);
+                if (c)
+                    goto idleRange;
+            }
+            {
+                const bool c = call.reg64(v1) == call.reg64(v0);
+                call.leave(v0, 0x14);
+                if (!c)
+                {
+                    if (call.reg64(v1) != 0x14ull)
+                    {
+                        call.leave(v1, as<Vehicle>(call.reg(s0))->suspensionSetting);
+                        goto idleStill;
+                    }
+                }
             }
         }
     }
@@ -55392,24 +55322,25 @@ stateEntry:
     {
         const bool c = call.reg64(v1) == 3ull;
         call.leave(v0, 1);
-        if (c)
-            goto stateEntryPrevious;
-    }
-    {
-        const bool c = call.reg64(v1) == call.reg64(v0);
-        call.leave(v0, 0x15);
-        if (c)
-            goto stateEntryPrevious;
-    }
-    {
-        const bool c = call.reg64(v1) == call.reg64(v0);
-        call.leave(v0, 0x13);
         if (!c)
         {
-            if (call.reg64(v1) != 0x13ull)
             {
-                call.leave(v1, as<Vehicle>(call.reg(s0))->suspensionSetting);
-                goto loop68Check;
+                const bool c = call.reg64(v1) == call.reg64(v0);
+                call.leave(v0, 0x15);
+                if (c)
+                    goto stateEntryPrevious;
+            }
+            {
+                const bool c = call.reg64(v1) == call.reg64(v0);
+                call.leave(v0, 0x13);
+                if (!c)
+                {
+                    if (call.reg64(v1) != 0x13ull)
+                    {
+                        call.leave(v1, as<Vehicle>(call.reg(s0))->suspensionSetting);
+                        goto loop68Check;
+                    }
+                }
             }
         }
     }

@@ -1113,27 +1113,26 @@ afterCopyGroupIndex:
     call.leave(v1, 0xffffffff);
     call.move(a0, s4);
     call.leave(a1, 0);
+    while (true)
+    {
 resetIndex:
-    call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 50);
-    if (call.reg64(v0) == 0)
-    {
-        call.write<uint16_t>(call.reg(a0), call.reg(v1));
-        goto indexSet;
-    }
-indexSet:
-    {
-        call.write<uint16_t>(call.reg(a0) + 2, 0);
-        const uint32_t a1Value8 = call.reg(a1) + 1;
-        v0Value7 = static_cast<int64_t>(wide(a1Value8)) < 48;
-        const uint32_t a0Value5 = call.reg(a0) + 4;
-        call.leave(v0, v0Value7);
-        call.leave(a0, a0Value5);
-        call.leave(a1, a1Value8);
-    }
-    if (wide(v0Value7) != 0)
-    {
+        call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 50);
+        if (call.reg64(v0) == 0)
+        {
+            call.write<uint16_t>(call.reg(a0), call.reg(v1));
+        }
+        {
+            call.write<uint16_t>(call.reg(a0) + 2, 0);
+            const uint32_t a1Value8 = call.reg(a1) + 1;
+            v0Value7 = static_cast<int64_t>(wide(a1Value8)) < 48;
+            const uint32_t a0Value5 = call.reg(a0) + 4;
+            call.leave(v0, v0Value7);
+            call.leave(a0, a0Value5);
+            call.leave(a1, a1Value8);
+        }
+        if (wide(v0Value7) == 0)
+            break;
         if (call.checkpoint(32, kResetIndex)) return;
-        goto resetIndex;
     }
     call.move(a1, s1);
     call.move(a0, s5);

@@ -739,9 +739,7 @@ rated:
     {
         ctx->pc = 0x139a54;
         bozo_break(rdram, ctx, rt, 0x7);
-        goto divide;
     }
-divide:
     bozo::div(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0));
     // type: s1 Vehicle 0x584
     padDriveByte5 = as<Vehicle>(call.reg(s1) - 0x584)->padDriveByte5;
@@ -799,8 +797,8 @@ yawBounded:
         const uint32_t hierCsPool2 = as<HighwayDriver>(highwayDriverSaved)->cs;
         // type: hierCsPool2 HierCsPool
         f[12] = as<HierCsPool>(hierCsPool2)->yaw;
-        const uint32_t a0Value3 = hierCsPool2 + 0x20;
-        call.leave(a0, a0Value3);
+        const uint32_t matrixRow0At = hierCsPool2 + offsetof(HierCsPool, matrixRow0);
+        call.leave(a0, matrixRow0At);
     }
     if (call.callGuest(8, kMathfRotMatrixH, kRotated)) return;
 rotated:
@@ -988,12 +986,12 @@ TMB_ROUTINE(0x139bc8, "updateSteering__13HighwayDriver", calls, none)
         // type: vehicle Vehicle
         const uint32_t framesSinceCarHit = as<Vehicle>(vehicle)->framesSinceCarHit;
         v0Value = static_cast<int64_t>(wide(framesSinceCarHit)) < 300;
-        const uint32_t s2Value = vehicle + 0x584;
+        const uint32_t padMask8At = vehicle + offsetof(Vehicle, padMask8);
         call.leave(v0, v0Value);
         call.leave(v1, vehicle);
         call.leave64(s1, highwayDriver);
         highwayDriverSaved = call.reg(s1);
-        call.leave(s2, s2Value);
+        call.leave(s2, padMask8At);
         controls = call.reg(s2);
     }
     if (wide(v0Value) != 0)
@@ -1021,9 +1019,7 @@ indexed:
     {
         ctx->pc = 0x139c44;
         bozo_break(rdram, ctx, rt, 0x7);
-        goto row;
     }
-row:
     {
         const uint32_t highway = as<HighwayDriver>(highwayDriverSaved)->highway;
         roadblockCount = as<Highway>(highway)->roadblockCount;
@@ -1613,9 +1609,7 @@ laneIndexed:
     {
         ctx->pc = 0x13a154;
         bozo_break(rdram, ctx, rt, 0x7);
-        goto lane;
     }
-lane:
     hi = ctx->hi;
     call.leave64(a0, hi);
     call.leave(s1, static_cast<uint32_t>(hi) + call.reg(s1));
@@ -1631,93 +1625,90 @@ lane:
         call.leave64(a1, s5Value);
         call.leave(s0, highway2);
     }
-    if (wide(v0Value) == 0)
-        goto notClear;
-    call.move(a0, s0);
-    if (call.callGuest(8, kGetWaypointIndex, kRowIndexed)) return;
-rowIndexed:
-    lanes5 = as<Highway>(call.reg(s0))->lanes;
-    call.leave(v1, lanes5);
-    call.leave(a0, 0xffffffff);
-    bozo::div(ctx->hi, ctx->lo, call.reg(v0), lanes5);
-    if (wide(lanes5) == 0)
+    if (wide(v0Value) != 0)
     {
-        ctx->pc = 0x13a194;
-        bozo_break(rdram, ctx, rt, 0x7);
-        goto rows;
-    }
-rows:
-    {
-        const uint32_t highway3 = as<HighwayDriver>(self)->highway;
-        lanes2 = as<Highway>(highway3)->lanes;
-        waypointCount = as<Highway>(highway3)->waypointCount;
-        call.leave(v1, waypointCount);
-        call.leave(a1, lanes2);
-        call.leave(a2, highway3);
-    }
-    lo = ctx->lo;
-    call.leave64(v0, lo);
-    bozo::div(ctx->hi, ctx->lo, waypointCount, lanes2);
-    {
-        const uint32_t s2Value = static_cast<uint32_t>(lo) - call.reg(s2);
-        s3Value = call.reg(s3) + static_cast<uint32_t>(lo);
-        a0Value2 = static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(wide(s2Value));
-        call.leave(a0, a0Value2);
-        call.leave(s2, s2Value);
-        call.leave(s3, s3Value);
-    }
-    lo2 = ctx->lo;
-    call.leave64(v1, lo2);
-    call.leave(v0, static_cast<int64_t>(wide(s3Value)) < static_cast<int64_t>(lo2));
-    if (wide(a0Value2) == 0)
-        call.leave64(s2, 0);
-    if (call.reg64(v0) != 0)
-        goto scan;
-    if (call.reg64(a1) == 0)
-    {
-        ctx->pc = 0x13a1cc;
-        bozo_break(rdram, ctx, rt, 0x7);
-        goto lastRow;
-    }
-lastRow:
-    call.leave(s3, call.reg(v1) - 0x1);
-scan:
-    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s2), call.reg(a1)));
-    {
-        const uint32_t v0Value2 = call.reg(v1) + call.reg(s1);
-        const uint32_t v0Value3 = v0Value2 << 4;
-        v1Value = static_cast<int64_t>(call.reg64(s3)) < static_cast<int64_t>(call.reg64(s2));
-        const uint32_t a0Value3 = call.reg(a2) + v0Value3;
-        call.leave(v0, v0Value3);
-        call.leave(v1, v1Value);
-        call.leave(a0, a0Value3);
-    }
-    if (wide(v1Value) == 0)
-    {
-        call.move(a1, a2);
-        while (true)
+        call.move(a0, s0);
+        if (call.callGuest(8, kGetWaypointIndex, kRowIndexed)) return;
+    rowIndexed:
+        lanes5 = as<Highway>(call.reg(s0))->lanes;
+        call.leave(v1, lanes5);
+        call.leave(a0, 0xffffffff);
+        bozo::div(ctx->hi, ctx->lo, call.reg(v0), lanes5);
+        if (wide(lanes5) == 0)
         {
-    row:
-            call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0xc));
-            call.leave(s2, call.reg(s2) + 1);
-            if (call.reg64(v0) != 0)
-                goto notClear;
-            {
-                const uint32_t lanes3 = as<Highway>(call.reg(a1))->lanes;
-                v1Value2 = static_cast<int64_t>(call.reg64(s3)) < static_cast<int64_t>(call.reg64(s2));
-                const uint32_t v0Value4 = lanes3 << 4;
-                const uint32_t a0Value4 = call.reg(a0) + v0Value4;
-                call.leave(v0, v0Value4);
-                call.leave(v1, v1Value2);
-                call.leave(a0, a0Value4);
-            }
-            if (wide(v1Value2) != 0)
-                break;
-            if (call.checkpoint(32, kRow)) return;
+            ctx->pc = 0x13a194;
+            bozo_break(rdram, ctx, rt, 0x7);
         }
+        {
+            const uint32_t highway3 = as<HighwayDriver>(self)->highway;
+            lanes2 = as<Highway>(highway3)->lanes;
+            waypointCount = as<Highway>(highway3)->waypointCount;
+            call.leave(v1, waypointCount);
+            call.leave(a1, lanes2);
+            call.leave(a2, highway3);
+        }
+        lo = ctx->lo;
+        call.leave64(v0, lo);
+        bozo::div(ctx->hi, ctx->lo, waypointCount, lanes2);
+        {
+            const uint32_t s2Value = static_cast<uint32_t>(lo) - call.reg(s2);
+            s3Value = call.reg(s3) + static_cast<uint32_t>(lo);
+            a0Value2 = static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(wide(s2Value));
+            call.leave(a0, a0Value2);
+            call.leave(s2, s2Value);
+            call.leave(s3, s3Value);
+        }
+        lo2 = ctx->lo;
+        call.leave64(v1, lo2);
+        call.leave(v0, static_cast<int64_t>(wide(s3Value)) < static_cast<int64_t>(lo2));
+        if (wide(a0Value2) == 0)
+            call.leave64(s2, 0);
+        if (call.reg64(v0) == 0)
+        {
+            if (call.reg64(a1) == 0)
+            {
+                ctx->pc = 0x13a1cc;
+                bozo_break(rdram, ctx, rt, 0x7);
+            }
+            call.leave(s3, call.reg(v1) - 0x1);
+        }
+        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s2), call.reg(a1)));
+        {
+            const uint32_t v0Value2 = call.reg(v1) + call.reg(s1);
+            const uint32_t v0Value3 = v0Value2 << 4;
+            v1Value = static_cast<int64_t>(call.reg64(s3)) < static_cast<int64_t>(call.reg64(s2));
+            const uint32_t a0Value3 = call.reg(a2) + v0Value3;
+            call.leave(v0, v0Value3);
+            call.leave(v1, v1Value);
+            call.leave(a0, a0Value3);
+        }
+        if (wide(v1Value) == 0)
+        {
+            call.move(a1, a2);
+            while (true)
+            {
+        row:
+                call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0xc));
+                call.leave(s2, call.reg(s2) + 1);
+                if (call.reg64(v0) != 0)
+                    goto notClear;
+                {
+                    const uint32_t lanes3 = as<Highway>(call.reg(a1))->lanes;
+                    v1Value2 = static_cast<int64_t>(call.reg64(s3)) < static_cast<int64_t>(call.reg64(s2));
+                    const uint32_t v0Value4 = lanes3 << 4;
+                    const uint32_t a0Value4 = call.reg(a0) + v0Value4;
+                    call.leave(v0, v0Value4);
+                    call.leave(v1, v1Value2);
+                    call.leave(a0, a0Value4);
+                }
+                if (wide(v1Value2) != 0)
+                    break;
+                if (call.checkpoint(32, kRow)) return;
+            }
+        }
+        call.leave(v0, 1);
+        goto done;
     }
-    call.leave(v0, 1);
-    goto done;
 notClear:
     call.leave(v0, 0);
 done:
@@ -1800,9 +1791,7 @@ laneIndexed:
     {
         ctx->pc = 0x13a288;
         bozo_break(rdram, ctx, rt, 0x7);
-        goto lanes;
     }
-lanes:
     {
         const uint32_t highway2 = as<HighwayDriver>(self)->highway;
         lanes2 = as<Highway>(highway2)->lanes;
@@ -1836,9 +1825,7 @@ rowIndexed:
     {
         ctx->pc = 0x13a2c4;
         bozo_break(rdram, ctx, rt, 0x7);
-        goto row;
     }
-row:
     lo = ctx->lo;
     call.leave64(v0, lo);
     call.leave(a0, static_cast<uint32_t>(lo) - 0x1);
@@ -1889,9 +1876,7 @@ targetIndexed:
     {
         ctx->pc = 0x13a32c;
         bozo_break(rdram, ctx, rt, 0x7);
-        goto targetLane;
     }
-targetLane:
     hi3 = ctx->hi;
     call.leave64(a0, hi3);
     if (hi3 == call.reg64(s4))
@@ -2336,9 +2321,7 @@ laneIndexed:
     {
         ctx->pc = 0x13a8a4;
         bozo_break(rdram, ctx, rt, 0x7);
-        goto rowOf;
     }
-rowOf:
     call.leave(s0, as<HighwayDriver>(highwayDriverSaved)->highway);
     call.leave(a1, as<HighwayDriver>(highwayDriverSaved)->waypoint);
     hi2 = ctx->hi;
@@ -2354,9 +2337,7 @@ rowIndexed:
     {
         ctx->pc = 0x13a8c8;
         bozo_break(rdram, ctx, rt, 0x7);
-        goto rows;
     }
-rows:
     highway3 = as<HighwayDriver>(highwayDriverSaved)->highway;
     call.leave(a3, highway3);
     lo = ctx->lo;

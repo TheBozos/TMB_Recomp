@@ -604,8 +604,8 @@ TMB_ROUTINE(0x12d1c0, "forceFieldUpdate__Fv", calls, none)
         // type: hierscale2 hierscale
         const uint32_t a0Value = call.sp() + offsetof(ForceFieldUpdateFrame, sphereCentre);
         const uint32_t mat = sdata->mat;
-        const uint32_t v0Value = hierscale2 + 0x10;
-        call.leave(v0, v0Value);
+        const uint32_t offsetXAt = hierscale2 + offsetof(hierscale, offsetX);
+        call.leave(v0, offsetXAt);
         call.leave(a0, a0Value);
         call.leave(a1, mat);
     }

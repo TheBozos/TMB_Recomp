@@ -1633,7 +1633,7 @@ TMB_ROUTINE(0x1a3040, "chooseToSave__9UiMemCard", calls, v0)
                 const uint32_t line1 = std::bit_cast<int32_t>(as<PromptRow4>(row)->line1);
                 const uint32_t line2 = std::bit_cast<int32_t>(as<PromptRow4>(row)->line2);
                 const uint32_t line3 = std::bit_cast<int32_t>(as<PromptRow4>(row)->line3);
-                const uint32_t t0Value = row + 12;
+                const uint32_t line3At = row + offsetof(PromptRow4, line3);
                 const uint32_t a0Value2 = sym::DUMBASS_PROMPT_1031;
                 call.write<uint32_t>(sym::SELECT_TYPE_PROMPT_1030, line0);
                 call.write<uint32_t>(sym::SELECT_TYPE_PROMPT_1030 + 4, line1);
@@ -1648,7 +1648,7 @@ TMB_ROUTINE(0x1a3040, "chooseToSave__9UiMemCard", calls, v0)
                 call.leave(a1, a1Value);
                 call.leave(a2, a2Value);
                 call.leave(a3, line1);
-                call.leave(t0, t0Value);
+                call.leave(t0, line3At);
                 call.leave(t1, line0);
                 call.leave(t2, 0x480000);
                 call.leave64(s0, s0Value);
@@ -4046,24 +4046,22 @@ sizeScaled:
     if (call.callGuest(8, kDptoli, kSize)) return;
 size:
     call.leave(s3, call.reg(s3) - call.reg(v0));
-    if (call.reg64(s4) == 0)
-        goto colour;
-    call.leave(v1, call.reg(s2) + 1);
-    call.leave(a0, 8);
-    bozo::div(ctx->hi, ctx->lo, 8u, call.reg(v1));
-    if (call.reg64(v1) == 0)
+    if (call.reg64(s4) != 0)
     {
-        ctx->pc = 0x19f220;
-        bozo_break(rdram, ctx, rt, 0x7);
-        goto lineHeight;
+        call.leave(v1, call.reg(s2) + 1);
+        call.leave(a0, 8);
+        bozo::div(ctx->hi, ctx->lo, 8u, call.reg(v1));
+        if (call.reg64(v1) == 0)
+        {
+            ctx->pc = 0x19f220;
+            bozo_break(rdram, ctx, rt, 0x7);
+        }
+        lineHeight2 = as<UiMemCard>(self)->lineHeight;
+        call.leave(v0, lineHeight2);
+        lo = ctx->lo;
+        call.leave(v0, lineHeight2 - static_cast<uint32_t>(lo));
+        as<UiMemCard>(self)->lineHeight = call.reg(v0);
     }
-lineHeight:
-    lineHeight2 = as<UiMemCard>(self)->lineHeight;
-    call.leave(v0, lineHeight2);
-    lo = ctx->lo;
-    call.leave(v0, lineHeight2 - static_cast<uint32_t>(lo));
-    as<UiMemCard>(self)->lineHeight = call.reg(v0);
-colour:
     call.leave(a0, 0);
     if (call.reg64(s5) != 0)
     {
@@ -5372,46 +5370,47 @@ checked:
     if (wide(coopSave) != 0)
     {
         call.leave(a0, sdata->shell);
-        goto coop;
     }
+    else
     {
-        const uint32_t shell = sdata->shell;
-        const uint32_t a1Value2 = call.sp() + offsetof(UiMemCardPrintSavedGameListFrame, listStatus);
-        const uint32_t a0Value3 = shell + 0x19e48u;
-        call.leave(v0, shell);
-        call.leave(a0, a0Value3);
-        call.leave(a1, a1Value2);
+        {
+            const uint32_t shell = sdata->shell;
+            const uint32_t a1Value2 = call.sp() + offsetof(UiMemCardPrintSavedGameListFrame, listStatus);
+            const uint32_t a0Value3 = shell + 0x19e48u;
+            call.leave(v0, shell);
+            call.leave(a0, a0Value3);
+            call.leave(a1, a1Value2);
+        }
+        if (call.callGuest(8, kDoesTwistedSaveExist, kSpExists)) return;
+    spExists:
+        {
+            const bool c = call.reg64(v0) != 0;
+            call.leave(v0, sdata->shell);
+            if (!c)
+            {
+                listStatus2 = as<UiMemCardPrintSavedGameListFrame>(call.sp())->listStatus;
+                call.leave(v1, listStatus2);
+                {
+                    const bool c = wide(listStatus2) == 1ull;
+                    call.leave(v0, sdata->shell);
+                    if (c)
+                        goto noSave;
+                }
+            }
+        }
+        {
+            const uint64_t s5Value = call.reg64(s5);
+            const uint32_t a2Value = sym::numSavedGames_1036;
+            const uint32_t a0Value5 = call.reg(v0) + 0x19e48u;
+            call.leave(a0, a0Value5);
+            call.leave64(a1, s5Value);
+            call.leave(a2, a2Value);
+        }
+        if (call.callGuest(8, kSpGetGameListing, kSpListed)) return;
+    spListed:
+        as<UiMemCardPrintSavedGameListFrame>(call.sp())->listStatus = call.reg(v0);
+        goto listed;
     }
-    if (call.callGuest(8, kDoesTwistedSaveExist, kSpExists)) return;
-spExists:
-    {
-        const bool c = call.reg64(v0) != 0;
-        call.leave(v0, sdata->shell);
-        if (c)
-            goto spListing;
-    }
-    listStatus2 = as<UiMemCardPrintSavedGameListFrame>(call.sp())->listStatus;
-    call.leave(v1, listStatus2);
-    {
-        const bool c = wide(listStatus2) == 1ull;
-        call.leave(v0, sdata->shell);
-        if (c)
-            goto noSave;
-    }
-spListing:
-    {
-        const uint64_t s5Value = call.reg64(s5);
-        const uint32_t a2Value = sym::numSavedGames_1036;
-        const uint32_t a0Value5 = call.reg(v0) + 0x19e48u;
-        call.leave(a0, a0Value5);
-        call.leave64(a1, s5Value);
-        call.leave(a2, a2Value);
-    }
-    if (call.callGuest(8, kSpGetGameListing, kSpListed)) return;
-spListed:
-    as<UiMemCardPrintSavedGameListFrame>(call.sp())->listStatus = call.reg(v0);
-    goto listed;
-coop:
     {
         const uint32_t a0Value6 = call.reg(a0) + 0x19e48u;
         call.leave(a0, a0Value6);
@@ -7309,7 +7308,6 @@ noGlobal:
         if (call.reg64(v0) == call.reg64(fp))
         {
             sdata->firstFullCard_987 = call.reg(s3);
-            goto nextPort;
         }
     }
 nextPort:

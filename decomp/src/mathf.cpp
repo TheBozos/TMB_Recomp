@@ -3481,10 +3481,8 @@ rowLength:
         if (bozo::fcond(ctx))
         {
             call.leave(a2, 2);
-            goto checkSmall;
         }
     }
-checkSmall:
     call.leave(v0, call.reg(a1) + call.reg(v1));
     f[21] = call.read<uint32_t>(0x4fa654); // 1e-06f
     f[0] = call.read<uint32_t>(call.reg(v0));

@@ -129,14 +129,14 @@ TMB_ROUTINE(0x1515e8, "InitLoopTankAfter__8LoopTank", calls, none)
             const uint32_t hier = as<LoopTank>(loopTankSaved)->hier;
             const uint64_t s2Value = call.reg64(s2);
             const uint32_t interactives = sdata->interactives;
-            const uint32_t a3Value = hierCsPool + 0x10;
+            const uint32_t positionAt = hierCsPool + offsetof(HierCsPool, position);
             as<HierCsPool>(hierCsPool)->epNode = hier;
             call.leave(v0, hierCsPool);
             call.leave(v1, hier);
             call.leave(a0, interactives);
             call.leave(a1, 0xb);
             call.leave64(a2, s2Value);
-            call.leave(a3, a3Value);
+            call.leave(a3, positionAt);
         }
         if (call.callGuest(8, kAdd, kAfterAdd)) return;
     afterAdd:
@@ -990,9 +990,7 @@ afterDispatchHit:
     {
         ctx->pc = 0x151db4;
         bozo_break(rdram, ctx, rt, 0x7);
-        goto nextLight;
     }
-nextLight:
     call.leave(v1, call.reg(v1) + 2);
     call.leave(a0, as<LoopTankUpdateFrame>(call.sp())->lastPosition);
     bozo::div(ctx->hi, ctx->lo, call.reg(v1), call.reg(a2));

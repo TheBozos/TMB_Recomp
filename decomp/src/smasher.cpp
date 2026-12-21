@@ -280,7 +280,7 @@ nextCar:
         // type: vehicle Vehicle
         const uint64_t a0Value2 = call.reg64(sp);
         f[12] = 0x44a56000u; // 1323.0f
-        const uint32_t s4Value = count - 0x1;
+        const uint32_t countMinus1 = count - 0x1;
         f[13] = 0x434f0000u;
         f[14] = 0x42280000u;
         const uint32_t positionAt = vehicle + offsetof(Vehicle, position);
@@ -290,7 +290,7 @@ nextCar:
         vehicleSaved = call.reg(s0);
         call.leave(s2, positionAt);
         positionAtSaved = call.reg(s2);
-        call.leave(s4, s4Value);
+        call.leave(s4, countMinus1);
         count = call.reg(s4);
     }
     if (wide(vehicle) != 0)
@@ -375,7 +375,7 @@ TMB_ROUTINE(0x169d48, "SmasherHit__8SmashersP7Vehicle", calls, none)
     uint32_t caughtCars3;
     uint32_t cameraCars;
     uint32_t caughtCars2;
-    uint32_t v0Value2;
+    uint32_t stateMinus2Below3;
     uint32_t v0Value3;
     enum
     {
@@ -420,15 +420,15 @@ TMB_ROUTINE(0x169d48, "SmasherHit__8SmashersP7Vehicle", calls, none)
     {
         const uint64_t smashers = call.reg64(a0);
         const uint32_t state = as<Smashers>(static_cast<uint32_t>(smashers))->state;
-        const uint32_t v0Value = state - 0x2;
-        v0Value2 = wide(v0Value) < 0x3ull;
+        const uint32_t stateMinus2 = state - 0x2;
+        stateMinus2Below3 = wide(stateMinus2) < 0x3ull;
         const uint64_t a1Value = call.reg64(a1);
-        call.leave(v0, v0Value2);
+        call.leave(v0, stateMinus2Below3);
         call.leave64(s1, smashers);
         smashersSaved = call.reg(s1);
         call.leave64(s2, a1Value);
     }
-    if (wide(v0Value2) == 0)
+    if (wide(stateMinus2Below3) == 0)
         goto afterDetachCamera;
     call.move(a0, s2);
     call.leave(a1, 6);
@@ -586,12 +586,12 @@ checkCamera:
         const uint64_t a1Value3 = call.reg64(sp);
         as<SmashersSmasherHitFrame>(call.sp())->cameraOffsetY = 0xc3480000u;
         as<SmashersSmasherHitFrame>(call.sp())->cameraOffsetZ = 0x42700000u;
-        const uint32_t a0Value3 = cs + 0x20;
+        const uint32_t csPlus32 = cs + 0x20;
         as<SmashersSmasherHitFrame>(call.sp())->cameraOffsetX = 0;
         call.leave(at, 0x42700000);
         call.leave64(v0, 0x150370ull);
         call.leave(v1, v1Value4);
-        call.leave(a0, a0Value3);
+        call.leave(a0, csPlus32);
         call.leave64(a1, a1Value3);
         call.leave(a2, s0Value);
         call.leave(s0, s0Value);
@@ -647,7 +647,7 @@ TMB_ROUTINE(0x169ab8, "SmasherCheck__8Smashers", calls, none)
     uint32_t smasherCheckJumps;
     uint32_t v0Value2;
     uint32_t v0Value3;
-    uint32_t v1Value;
+    uint32_t smasherStateMinus1Below6;
     uint32_t v1Value4;
     uint32_t v1Value5;
     uint32_t timer2;
@@ -706,17 +706,17 @@ TMB_ROUTINE(0x169ab8, "SmasherCheck__8Smashers", calls, none)
         {
             const uint64_t a0Value = call.reg64(a0);
             const uint32_t smasherState = fieldAt<&TheGame::smasherState>(static_cast<uint32_t>(a0Value) + 0x38);
-            const uint32_t a0Value2 = smasherState - 0x1;
-            v1Value = wide(a0Value2) < 0x6ull;
+            const uint32_t smasherStateMinus1 = smasherState - 0x1;
+            smasherStateMinus1Below6 = wide(smasherStateMinus1) < 0x6ull;
             const uint64_t s1Value = a0Value;
             self = static_cast<uint32_t>(s1Value);
             call.leave(v0, 0x4f0000);
-            call.leave(v1, v1Value);
-            call.leave(a0, a0Value2);
+            call.leave(v1, smasherStateMinus1Below6);
+            call.leave(a0, smasherStateMinus1);
             call.leave64(s1, s1Value);
         }
     }
-    if (wide(v1Value) == 0)
+    if (wide(smasherStateMinus1Below6) == 0)
         goto otherState;
     {
         const uint32_t v1Value2 = call.reg(a0) << 2;

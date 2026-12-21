@@ -908,13 +908,13 @@ stripSet:
     {
         const uint32_t dmaQwc = as<BlitStrip>(call.reg(s0))->dmaQwc;
         const uint64_t imageGifTag = as<BlitStrip>(call.reg(s1) - 0x10)->imageGifTag;
-        const uint32_t v0Value2 = dmaQwc - 0x6;
+        const uint32_t dmaQwcMinus6 = dmaQwc - 0x6;
         const uint64_t a1Value4 = 0xfffffffff3ffffffull << 16;
         const uint64_t a1Value5 = a1Value4 | 0xffffull;
         const uint64_t a1Value6 = a1Value5 << 16;
         const uint64_t a1Value7 = a1Value6 | 0xffffull;
         const uint64_t v1Value = imageGifTag & 0xffffffffffff8000ull;
-        const uint64_t v0Value3 = wide(v0Value2) & 0x7fffull;
+        const uint64_t v0Value3 = wide(dmaQwcMinus6) & 0x7fffull;
         const uint64_t v1Value2 = v1Value | v0Value3;
         const uint64_t a0Value = 0x8000ull << 44;
         const uint64_t v1Value3 = v1Value2 | 0x8000ull;
@@ -1120,13 +1120,13 @@ stripSet:
     {
         const uint32_t dmaQwc = as<BlitStrip>(call.reg(s0))->dmaQwc;
         const uint64_t imageGifTag = as<BlitStrip>(call.reg(s1) - 0x10)->imageGifTag;
-        const uint32_t v1Value2 = dmaQwc - 0x6;
+        const uint32_t dmaQwcMinus6 = dmaQwc - 0x6;
         const uint64_t a3Value3 = 0xfffffffff3ffffffull << 16;
         const uint64_t a3Value4 = a3Value3 | 0xffffull;
         const uint64_t a3Value5 = a3Value4 << 16;
         const uint64_t a3Value6 = a3Value5 | 0xffffull;
         const uint64_t v0Value11 = imageGifTag & 0xffffffffffff8000ull;
-        const uint64_t v1Value3 = wide(v1Value2) & 0x7fffull;
+        const uint64_t v1Value3 = wide(dmaQwcMinus6) & 0x7fffull;
         const uint64_t v0Value12 = v0Value11 | v1Value3;
         const uint64_t a1Value3 = 0x8000ull << 44;
         const uint64_t v0Value13 = v0Value12 | 0x8000ull;

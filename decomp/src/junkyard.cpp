@@ -448,11 +448,11 @@ afterHierCsAddToCsList:
         const uint32_t game5 = sdata->game;
         const uint32_t v0Value6 = game5 + call.reg(s0);
         const uint32_t junkyardCs3 = fieldAt<&TheGame::junkyardCs>(v0Value6 + 0x2a3c);
-        const uint32_t a0Value6 = junkyardCs3 + 0x10;
+        const uint32_t junkyardCs3Plus16 = junkyardCs3 + 0x10;
         call.leave(at, 0x42800000);
         call.leave(v0, v0Value6);
         call.leave(v1, junkyardCs2);
-        call.leave(a0, a0Value6);
+        call.leave(a0, junkyardCs3Plus16);
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
 afterMathfSetFVector1:
@@ -474,9 +474,9 @@ afterMathfSetFVector2:
         const uint32_t v0Value8 = game7 + call.reg(s0);
         const uint32_t junkyardCs5 = fieldAt<&TheGame::junkyardCs>(v0Value8 + 0x2a3c);
         const uint32_t a1Value2 = junkyardCs5 + 0x60;
-        const uint32_t a0Value8 = junkyardCs5 + 0x20;
+        const uint32_t junkyardCs5Plus32 = junkyardCs5 + 0x20;
         call.leave(v0, v0Value8);
-        call.leave(a0, a0Value8);
+        call.leave(a0, junkyardCs5Plus32);
         call.leave(a1, a1Value2);
     }
     finish();
@@ -884,7 +884,7 @@ TMB_ROUTINE(0x1446d0, "JunkyardTunnelDoorUpdate__Fv", calls, none)
     uint32_t junkyardTunnelDoorUpdateJumps;
     uint32_t v0Value2;
     uint32_t v0Value3;
-    uint32_t v1Value;
+    uint32_t stateBelow5;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, sp = 29, ra = 31
@@ -931,13 +931,13 @@ TMB_ROUTINE(0x1446d0, "JunkyardTunnelDoorUpdate__Fv", calls, none)
     {
         // tunnelDoor;
         const uint32_t state = as<TunnelDoor>(sym::tunnelDoor.address + 0x18)->state;
-        v1Value = wide(state) < 0x5ull;
+        stateBelow5 = wide(state) < 0x5ull;
         call.leave(v0, 0x4e0000);
-        call.leave(v1, v1Value);
+        call.leave(v1, stateBelow5);
         call.leave(a0, state);
         call.leave(s1, 0x240000);
     }
-    if (wide(v1Value) == 0)
+    if (wide(stateBelow5) == 0)
         goto afterPlayTunnelDoorCloseSound;
     {
         const uint32_t v1Value2 = call.reg(a0) << 2;
@@ -1096,6 +1096,7 @@ TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
     {
         kBlowDebris = 0x10de38, kCheckCarsInPizzaHat = 0x144db0, kSetPizzaManDead = 0x177a38, kPlayPizzaManHatSound = 0x17dd68, kPlayPizzaManExplosion = 0x185ae8, kAnimationGetHandle = 0x1bdc20, kAnimationStart = 0x1bde30, kMathfSetFVector = 0x1dc008, kMathfRandf = 0x1dc1d0, kMathfRand = 0x1dc248, kParticleCreateFx = 0x1e6610, kAfterPlayPizzaManHatSound = 0x14485c, kAfterMathfRand1 = 0x144880, kAfterMathfRand2 = 0x144894, kAfterMathfRand3 = 0x1448c0, kAfterMathfRand4 = 0x1448e4, kAfterMathfRandf1 = 0x144910, kAfterParticleCreateFx1 = 0x144928, kAfterPlayPizzaManExplosion1 = 0x144940, kAfterMathfRand5 = 0x14494c, kAfterMathfRand6 = 0x144960, kAfterMathfRand7 = 0x14498c, kAfterMathfRand8 = 0x1449b0, kAfterMathfRandf2 = 0x1449dc, kAfterParticleCreateFx2 = 0x1449f4, kAfterPlayPizzaManExplosion2 = 0x144a0c, kAfterParticleCreateFx3 = 0x144a4c, kAfterParticleCreateFx4 = 0x144a70, kAfterParticleCreateFx5 = 0x144a88, kAfterParticleCreateFx6 = 0x144aa0, kAfterMathfRand9 = 0x144aac, kAfterMathfRand10 = 0x144ad0, kAfterMathfRand11 = 0x144af4, kAfterMathfRandf3 = 0x144b18, kAfterParticleCreateFx7 = 0x144b30, kAfterMathfSetFVector1 = 0x144b48, kAfterMathfRandf4 = 0x144b54, kAfterParticleCreateFx8 = 0x144b6c, kAfterMathfSetFVector2 = 0x144b8c, kAfterBlowDebris = 0x144bc0, kAfterSetPizzaManDead = 0x144bd4, kAfterAnimationGetHandle = 0x144bec, kAfterAnimationStart = 0x144bf8, kAfterMathfRand12 = 0x144c14, kAfterMathfRand13 = 0x144c4c, kAfterParticleCreateFx9 = 0x144c84, kAfterMathfRand14 = 0x144c90, kAfterMathfRand15 = 0x144cb4, kAfterParticleCreateFx10 = 0x144cec, kAfterMathfRand16 = 0x144cf8, kAfterMathfRand17 = 0x144d1c, kAfterParticleCreateFx11 = 0x144d54, kAfterParticleCreateFx12 = 0x144d6c, kAfterCheckCarsInPizzaHat = 0x144d74
     };
+    uint32_t fVector = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t destructible = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -1268,13 +1269,14 @@ TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
                 call.leave(a0, 0xffffffc4u);
                 call.leave(a1, 0x3c);
                 call.leave(s0, sym::pos_810.address);
+                fVector = call.reg(s0);
             }
             if (call.callGuest(8, kMathfRand, kAfterMathfRand3)) return;
         afterMathfRand3:
             f[1] = call.reg(v0);
             asFloat7 = bozo::ps2f::fromInt(f[1]);
             f[1] = asFloat7;
-            pos_810 = element<&GameData::pos_810>(call.reg(s0) + 0x4);
+            pos_810 = element<&GameData::pos_810>(fVector + 0x4);
             call.leave(a0, 0xffffff9c);
             call.leave(a1, 0x64);
             fxPointY = bozo::fadd(ctx, pos_810, asFloat7);
@@ -1286,7 +1288,7 @@ TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
                 {
                     const uint32_t f1Value3 = call.reg(v0);
                     const uint32_t asFloat2 = bozo::ps2f::fromInt(f1Value3);
-                    const uint32_t pos_8102 = element<&GameData::pos_810>(call.reg(s0) + 0x8);
+                    const uint32_t pos_8102 = element<&GameData::pos_810>(fVector + 0x8);
                     const uint32_t sum2 = bozo::fadd(ctx, pos_8102, asFloat2);
                     as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointZ = sum2;
                     f[0] = sum2;
@@ -1342,13 +1344,14 @@ TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
             call.leave(a0, 0xffffffceu);
             call.leave(a1, 0x32);
             call.leave(s0, sym::pizzaBoxPos_811.address);
+            fVector = call.reg(s0);
         }
         if (call.callGuest(8, kMathfRand, kAfterMathfRand7)) return;
     afterMathfRand7:
         f[1] = call.reg(v0);
         asFloat8 = bozo::ps2f::fromInt(f[1]);
         f[1] = asFloat8;
-        pizzaBoxPos_811 = element<&GameData::pizzaBoxPos_811>(call.reg(s0) + 0x4);
+        pizzaBoxPos_811 = element<&GameData::pizzaBoxPos_811>(fVector + 0x4);
         call.leave(a0, 0xffffffce);
         call.leave(a1, 0x32);
         fxPointY2 = bozo::fadd(ctx, pizzaBoxPos_811, asFloat8);
@@ -1360,7 +1363,7 @@ TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
             {
                 const uint32_t f1Value6 = call.reg(v0);
                 const uint32_t asFloat4 = bozo::ps2f::fromInt(f1Value6);
-                const uint32_t pizzaBoxPos_8112 = element<&GameData::pizzaBoxPos_811>(call.reg(s0) + 0x8);
+                const uint32_t pizzaBoxPos_8112 = element<&GameData::pizzaBoxPos_811>(fVector + 0x8);
                 const uint32_t sum4 = bozo::fadd(ctx, pizzaBoxPos_8112, asFloat4);
                 as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointZ = sum4;
                 f[0] = sum4;
@@ -1409,6 +1412,7 @@ TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
         call.leave(a1, 0x17);
         call.leave(a2, 0);
         call.leave(s0, sym::pos_810.address);
+        fVector = call.reg(s0);
         call.leave(s2, 0x240000);
     }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx3)) return;
@@ -1527,18 +1531,18 @@ afterMathfSetFVector2:
         const uint64_t t0Value = call.reg64(sp);
         f[15] = 0x3ca3d70au; // 0.02f
         const uint32_t game4 = sdata->game;
-        const uint32_t a3Value = destructible + 0x30;
+        const uint32_t destructiblePlus48 = destructible + 0x30;
         const uint32_t a1Value3 = call.read<uint32_t>(node2 + 0x14);
         f[12] = f[20];
         f[13] = 0x3f800000u;
         f[14] = 0x3ba3d70au; // 0.005f
-        const uint32_t a2Value = destructible + 0x20;
+        const uint32_t destructiblePlus32 = destructible + 0x20;
         call.leave(at, 0x3f800000);
         call.leave(v0, node2);
         call.leave(a0, game4);
         call.leave(a1, a1Value3);
-        call.leave(a2, a2Value);
-        call.leave(a3, a3Value);
+        call.leave(a2, destructiblePlus32);
+        call.leave(a3, destructiblePlus48);
         call.leave64(t0, t0Value);
         call.leave(t1, 0x168);
     }
@@ -1553,6 +1557,7 @@ afterBlowDebris:
     if (call.callGuest(8, kSetPizzaManDead, kAfterSetPizzaManDead)) return;
 afterSetPizzaManDead:
     call.leave(s0, call.sp() + offsetof(JunkyardPizzaBoyUpdateFrame, pizzaAnimHandle));
+    fVector = call.reg(s0);
     call.leave(a1, 0x271d);
     call.move(a0, s0);
     call.leave(a2, 0);
@@ -1591,6 +1596,7 @@ afterMathfRand12:
         call.leave(a0, 0xffffffc4u);
         call.leave(a1, 0x3c);
         call.leave(s0, sym::dustPos_812.address);
+        fVector = call.reg(s0);
         call.leave(s1, 0x240000);
     }
     if (call.callGuest(8, kMathfRand, kAfterMathfRand13)) return;
@@ -1598,8 +1604,8 @@ afterMathfRand13:
     f[2] = call.reg(v0);
     asFloat11 = bozo::ps2f::fromInt(f[2]);
     f[2] = asFloat11;
-    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->y);
-    fxPointZ = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(fVector)->y);
+    fxPointZ = std::bit_cast<uint32_t>(as<FVector>(fVector)->z);
     f[1] = fxPointZ;
     call.move(a0, sp);
     call.leave(a1, 0x3f);
@@ -1630,8 +1636,8 @@ afterMathfRand15:
     f[2] = call.reg(v0);
     asFloat13 = bozo::ps2f::fromInt(f[2]);
     f[2] = asFloat13;
-    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->y);
-    fxPointZ2 = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(fVector)->y);
+    fxPointZ2 = std::bit_cast<uint32_t>(as<FVector>(fVector)->z);
     f[1] = fxPointZ2;
     call.move(a0, sp);
     call.leave(a1, 0x3f);
@@ -1662,8 +1668,8 @@ afterMathfRand17:
     f[2] = call.reg(v0);
     asFloat15 = bozo::ps2f::fromInt(f[2]);
     f[2] = asFloat15;
-    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->y);
-    fxPointZ3 = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(fVector)->y);
+    fxPointZ3 = std::bit_cast<uint32_t>(as<FVector>(fVector)->z);
     f[1] = fxPointZ3;
     call.move(a0, sp);
     call.leave(a1, 0x3f);
@@ -1706,6 +1712,7 @@ done:
         f[21] = as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedF21;
         f[20] = as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedF20;
         call.leave64(s0, savedS0);
+        fVector = call.reg(s0);
         call.leave64(s1, savedS1);
         call.leave64(s2, savedS2);
         call.leave64(s3, savedS3);

@@ -264,13 +264,13 @@ TMB_ROUTINE(0x1291d8, "ElevatorTriggerHit__8ElevatorP9_tdResultP7Vehicle", calls
         else if (mode == 10)
             base = 0x12c7;
         {
-            const uint32_t a1Value = id - base;
-            const uint32_t s0Value = a1Value << 2;
+            const uint32_t idMinusBase = id - base;
+            const uint32_t s0Value = idMinusBase << 2;
             v0Value = elevator + 0x40 + s0Value;
             v1Value = call.read<uint32_t>(v0Value);
             call.leave(v0, v0Value);
             call.leave(v1, v1Value);
-            call.leave(a1, a1Value);
+            call.leave(a1, idMinusBase);
             call.leave(s0, s0Value);
             call.leave(s2, s0Value);
         }
@@ -677,7 +677,7 @@ TMB_ROUTINE(0x128da0, "ElevatorCheck__8Elevator", calls, none)
     uint32_t level3;
     uint32_t level4;
     uint32_t level5;
-    uint32_t v1Value2;
+    uint32_t statesBelow7;
     uint32_t timers5;
     uint32_t timers6;
     uint32_t timers7;
@@ -796,13 +796,13 @@ nextElevator:
     {
         const uint32_t v0Value2 = call.reg(s5) + call.reg(s2);
         const uint32_t states = element<&Elevator::states>(v0Value2);
-        v1Value2 = wide(states) < 0x7ull;
+        statesBelow7 = wide(states) < 0x7ull;
         const uint64_t s2Value = call.reg64(s2);
         call.leave(v0, states);
-        call.leave(v1, v1Value2);
+        call.leave(v1, statesBelow7);
         call.leave64(s0, s2Value);
     }
-    if (wide(v1Value2) == 0)
+    if (wide(statesBelow7) == 0)
         goto next;
     {
         const uint32_t v0Value3 = call.reg(v0) << 2;

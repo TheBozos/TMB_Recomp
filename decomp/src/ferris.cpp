@@ -125,14 +125,14 @@ TMB_ROUTINE(0x12a3c8, "InitFerrisWheelAfter__11FerrisWheel", calls, none)
         as<FerrisWheelInitFerrisWheelAfterFrame>(call.sp())->savedF20 = f[20];
         const uint64_t ferrisWheel = call.reg64(a0);
         f[20] = 0;
-        const uint32_t a0Value2 = static_cast<uint32_t>(ferrisWheel) + 0x20;
+        const uint32_t ferrisWheelPlus32 = static_cast<uint32_t>(ferrisWheel) + 0x20;
         f[12] = 0u;
         as<FerrisWheel>(static_cast<uint32_t>(ferrisWheel))->running = 0;
         f[13] = 0u;
         as<FerrisWheel>(static_cast<uint32_t>(ferrisWheel))->stopped = 0;
         f[14] = 0u;
         as<FerrisWheel>(static_cast<uint32_t>(ferrisWheel))->falling = 0;
-        call.leave(a0, a0Value2);
+        call.leave(a0, ferrisWheelPlus32);
         call.leave64(s0, ferrisWheel);
         ferrisWheelSaved = call.reg(s0);
     }
@@ -335,16 +335,16 @@ TMB_ROUTINE(0x12aa98, "UpdateFalling__11FerrisWheel", calls, none)
         f[1] = c0_015;
         const uint64_t a2Value = call.reg64(sp);
         const uint64_t ferrisWheel = call.reg64(a0);
-        const uint32_t a1Value = static_cast<uint32_t>(ferrisWheel) + 0x30;
+        const uint32_t ferrisWheelPlus48 = static_cast<uint32_t>(ferrisWheel) + 0x30;
         as<FerrisWheelUpdateFallingFrame>(call.sp())->savedF20 = f[20];
         f[0] = std::bit_cast<uint32_t>(as<FerrisWheel>(static_cast<uint32_t>(ferrisWheel))->move[0].z);
         const uint32_t cs = as<FerrisWheel>(static_cast<uint32_t>(ferrisWheel))->cs;
         difference2 = bozo::fsub(ctx, f[0], c0_015);
         f[0] = difference2;
-        const uint32_t a0Value2 = cs + 0x20;
+        const uint32_t csPlus32 = cs + 0x20;
         as<FerrisWheel>(static_cast<uint32_t>(ferrisWheel))->move[0].z = std::bit_cast<float>(static_cast<uint32_t>(difference2));
-        call.leave(a0, a0Value2);
-        call.leave(a1, a1Value);
+        call.leave(a0, csPlus32);
+        call.leave(a1, ferrisWheelPlus48);
         call.leave64(a2, a2Value);
         call.leave64(s0, ferrisWheel);
         ferrisWheelSaved = call.reg(s0);
@@ -354,9 +354,9 @@ afterTransform:
     {
         const uint32_t cs2 = as<FerrisWheel>(ferrisWheelSaved)->cs;
         const uint64_t a2Value2 = call.reg64(sp);
-        const uint32_t a0Value3 = cs2 + 0x10;
-        call.leave(a0, a0Value3);
-        call.leave(a1, a0Value3);
+        const uint32_t cs2Plus16 = cs2 + 0x10;
+        call.leave(a0, cs2Plus16);
+        call.leave(a1, cs2Plus16);
         call.leave64(a2, a2Value2);
     }
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector)) return;
@@ -790,9 +790,9 @@ afterMathfRotMatrixRPH:
     {
         const uint32_t cs4 = as<FerrisWheel>(self)->cs;
         const uint64_t s2Value = call.reg64(s2);
-        const uint32_t a1Value3 = cs4 + 0x10;
+        const uint32_t cs4Plus16 = cs4 + 0x10;
         call.leave64(a0, s2Value);
-        call.leave(a1, a1Value3);
+        call.leave(a1, cs4Plus16);
     }
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector)) return;
 afterMathfCopyVector:
@@ -800,8 +800,8 @@ afterMathfCopyVector:
         const uint32_t cs5 = as<FerrisWheel>(self)->cs;
         const uint32_t a1Value4 = self + 0x30;
         const uint64_t a2Value = call.reg64(sp);
-        const uint32_t a0Value4 = cs5 + 0x20;
-        call.leave(a0, a0Value4);
+        const uint32_t cs5Plus32 = cs5 + 0x20;
+        call.leave(a0, cs5Plus32);
         call.leave(a1, a1Value4);
         call.leave64(a2, a2Value);
     }
@@ -810,9 +810,9 @@ afterTransform1:
     {
         const uint32_t cs6 = as<FerrisWheel>(self)->cs;
         const uint64_t a2Value2 = call.reg64(sp);
-        const uint32_t a0Value5 = cs6 + 0x10;
-        call.leave(a0, a0Value5);
-        call.leave(a1, a0Value5);
+        const uint32_t cs6Plus16 = cs6 + 0x10;
+        call.leave(a0, cs6Plus16);
+        call.leave(a1, cs6Plus16);
         call.leave64(a2, a2Value2);
     }
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1)) return;
@@ -861,10 +861,10 @@ afterHdHatTest:
     }
     {
         const uint32_t a1Value5 = stage3 << 4;
-        const uint32_t a0Value7 = cs8 + 0x10;
+        const uint32_t cs8Plus16 = cs8 + 0x10;
         const uint32_t a1Value6 = a1Value5 + 0x50;
         const uint32_t a1Value7 = self + a1Value6;
-        call.leave(a0, a0Value7);
+        call.leave(a0, cs8Plus16);
         call.leave(a1, a1Value7);
     }
     if (call.callGuest(8, kMathfManhatDist2D, kAfterMathfManhatDist2D)) return;
@@ -1031,8 +1031,8 @@ afterMathfRandf2:
         const uint32_t a1Value8 = call.sp() + offsetof(FerrisWheelUpdateFerrisWheelFrame, firstPoint);
         as<FerrisWheelUpdateFerrisWheelFrame>(call.sp())->firstPointZ = f[0];
         const uint64_t a2Value3 = call.reg64(sp);
-        const uint32_t a0Value9 = cs10 + 0x20;
-        call.leave(a0, a0Value9);
+        const uint32_t cs10Plus32 = cs10 + 0x20;
+        call.leave(a0, cs10Plus32);
         call.leave(a1, a1Value8);
         call.leave64(a2, a2Value3);
     }
@@ -1042,9 +1042,9 @@ afterTransform2:
         const uint32_t cs11 = as<FerrisWheel>(self)->cs;
         const uint64_t a0Value10 = call.reg64(sp);
         const uint64_t a2Value4 = call.reg64(sp);
-        const uint32_t a1Value9 = cs11 + 0x10;
+        const uint32_t cs11Plus16 = cs11 + 0x10;
         call.leave64(a0, a0Value10);
-        call.leave(a1, a1Value9);
+        call.leave(a1, cs11Plus16);
         call.leave64(a2, a2Value4);
     }
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2)) return;
@@ -1110,8 +1110,8 @@ secondPoint:
         {
             const uint32_t cs13 = as<FerrisWheel>(self)->cs;
             const uint64_t a2Value5 = call.reg64(sp);
-            const uint32_t a0Value12 = cs13 + 0x20;
-            call.leave(a0, a0Value12);
+            const uint32_t cs13Plus32 = cs13 + 0x20;
+            call.leave(a0, cs13Plus32);
             call.leave64(a2, a2Value5);
         }
         if (call.callGuest(8, kTransform1da298, kAfterTransform3)) return;
@@ -1120,9 +1120,9 @@ secondPoint:
             const uint32_t cs14 = as<FerrisWheel>(self)->cs;
             const uint64_t a0Value13 = call.reg64(sp);
             const uint64_t a2Value6 = call.reg64(sp);
-            const uint32_t a1Value10 = cs14 + 0x10;
+            const uint32_t cs14Plus16 = cs14 + 0x10;
             call.leave64(a0, a0Value13);
-            call.leave(a1, a1Value10);
+            call.leave(a1, cs14Plus16);
             call.leave64(a2, a2Value6);
         }
         if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector3)) return;

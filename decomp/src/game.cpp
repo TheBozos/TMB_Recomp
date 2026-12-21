@@ -177,9 +177,9 @@ TMB_ROUTINE(0x130e48, "GetVehicleFromName__7TheGameii", calls, v0)
     default: break;
     }
     {
-        const uint32_t v0Value = game + kGame;
-        vehicleCount = fieldAt<&TheGame::vehicleCount>(v0Value + 0x3db4);
-        call.leave(v0, v0Value);
+        const uint32_t gamePlusKGame = game + kGame;
+        vehicleCount = fieldAt<&TheGame::vehicleCount>(gamePlusKGame + 0x3db4);
+        call.leave(v0, gamePlusKGame);
         call.leave(v1, vehicleCount);
         call.leave(t0, 0);
         call.leave(t1, 0);
@@ -536,9 +536,9 @@ TMB_ROUTINE(0x132298, "gameClearCruiseZone__7TheGameP7Vehiclei", leaf, none)
         const uint32_t v0Value = kZones;
         const uint32_t ai = as<Vehicle>(vehicle)->ai;
         const uint32_t a2Value = call.arg(2) << 2;
-        const uint32_t a0Value = theGame + kZones;
-        // type: a0Value TheGame 0x1b4040
-        const uint32_t a0Value2 = a0Value + a2Value;
+        const uint32_t theGamePlusKZones = theGame + kZones;
+        // type: theGamePlusKZones TheGame 0x1b4040
+        const uint32_t a0Value2 = theGamePlusKZones + a2Value;
         as<AiRecord>(ai)->cruiseZone = 0xffffffffu;
         element<&TheGame::cruiseZoneTaken>(a0Value2) = 0;
         call.leave(v0, v0Value);
@@ -1291,14 +1291,14 @@ TMB_ROUTINE(0x131910, "gameInitCamera__7TheGameii", calls, none)
                 const uint32_t v1Value = static_cast<uint32_t>(a1Value) << 2;
                 const uint32_t cs = as<Vehicle>(vehicle)->cs;
                 const uint32_t v0Value2 = v0Value + v1Value;
-                const uint32_t a0Value2 = static_cast<uint32_t>(theGame) + kGameCamera;
+                const uint32_t theGamePlusKGameCamera = static_cast<uint32_t>(theGame) + kGameCamera;
                 element<&TheGame::viewVehicle>(v0Value2) = call.reg(a2);
                 const uint64_t s0Value = a1Value;
                 const uint64_t s2Value = theGame;
                 theGameSaved = static_cast<uint32_t>(s2Value);
                 call.leave(v0, v0Value2);
                 call.leave(v1, v1Value);
-                call.leave(a0, a0Value2);
+                call.leave(a0, theGamePlusKGameCamera);
                 call.leave(a2, vehicle);
                 call.leave(a3, cs);
                 call.leave64(s0, s0Value);
@@ -1830,6 +1830,7 @@ TMB_ROUTINE(0x131848, "SetFodderCar__7TheGameiib", calls, none)
         kHighwayFodderInit = 0x12adf0, kFodderInit = 0x12b380, kSetCsDrawMe = 0x1d4f28,
         kHighwayDone = 0x1318b8, kFodderDone = 0x1318e8
     };
+    uint32_t vehicle = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     if (call.from == 0)
     {
@@ -1840,7 +1841,8 @@ TMB_ROUTINE(0x131848, "SetFodderCar__7TheGameiib", calls, none)
         call.leave(a0, 2);
         const uint32_t game = call.reg(t0);
         call.leave(s0, call.reg(v0) + game);
-        const uint32_t self = call.reg(s0);
+        vehicle = call.reg(s0);
+        const uint32_t self = vehicle;
         {
             as<Vehicle>(self)->carSlot = call.reg(a2);
             as<Vehicle>(self)->playerIndex = call.reg(a1);
@@ -1894,7 +1896,7 @@ TMB_ROUTINE(0x131848, "SetFodderCar__7TheGameiib", calls, none)
                 return;
         }
     }
-    shadowCs = as<Vehicle>(call.reg(s0))->shadowCs;
+    shadowCs = as<Vehicle>(vehicle)->shadowCs;
     call.leave(a0, shadowCs);
     if (wide(shadowCs) == 0)
         return call.close64(0x20, {{ra, 0x10}, {s0, 0}});
@@ -3473,6 +3475,7 @@ TMB_ROUTINE(0x130bc0, "VehicleParse__7TheGameP9_hierhead", calls, none)
         kBossAdded = 0x130c14, kLoop = 0x130c38, kFound = 0x130c50, kGotCs = 0x130c74, kAdded = 0x130c98,
         kGotCar = 0x130cb8, kAttached = 0x130ccc
     };
+    uint32_t hierCsPool = call.reg(s6); // what s6 holds (a resume re-enters here)
     uint32_t theGameSaved = call.reg(s7); // what s7 holds (a resume re-enters here)
     uint32_t from = call.from;
     if (from == 0)
@@ -3497,6 +3500,7 @@ TMB_ROUTINE(0x130bc0, "VehicleParse__7TheGameP9_hierhead", calls, none)
         }
         const bool boss = wide(s1Value) == 0x200ull;
         call.leave(s6, 0);
+        hierCsPool = call.reg(s6);
         if (boss)
         {
             call.leave(a0, theGameSaved + 0x1ab420);
@@ -3594,6 +3598,7 @@ TMB_ROUTINE(0x130bc0, "VehicleParse__7TheGameP9_hierhead", calls, none)
             call.leave64(a2, model);
             call.leave(a3, count);
             call.leave64(s6, v0Value2);
+            hierCsPool = call.reg(s6);
         }
         if (call.callGuest(8, kAddVehicle, kAdded))
             return;
@@ -3602,7 +3607,7 @@ TMB_ROUTINE(0x130bc0, "VehicleParse__7TheGameP9_hierhead", calls, none)
     if (from == kAdded)
     {
         call.leave(v0, 1);
-        as<HierCsPool>(call.reg(s6))->collideMe = 1;
+        as<HierCsPool>(hierCsPool)->collideMe = 1;
     }
     if (from == kGotCar)
     {
@@ -3713,11 +3718,11 @@ TMB_ROUTINE(0x130d00, "AddVehicle__7TheGameP3_csii", calls, none)
             const uint32_t vehicle = call.reg(a0) + static_cast<uint32_t>(theGame);
             as<Vehicle>(vehicle)->carId = call.reg(a3);
             const uint32_t interactives = sdata->interactives;
-            const uint32_t a3Value = static_cast<uint32_t>(hierCsPool) + 0x10;
+            const uint32_t hierCsPoolPlus16 = static_cast<uint32_t>(hierCsPool) + 0x10;
             vehicleCount2 = fieldAt<&TheGame::vehicleCount>(s1Value + 0x3db4);
             call.leave(a0, interactives);
             call.leave(a2, vehicleCount2);
-            call.leave(a3, a3Value);
+            call.leave(a3, hierCsPoolPlus16);
             call.leave(s0, vehicle);
             vehicleSaved = call.reg(s0);
         }
@@ -3833,12 +3838,12 @@ TMB_ROUTINE(0x131100, "AddFodder__7TheGameP3_csii", calls, none)
             const uint32_t vehicle = call.reg(a0) + static_cast<uint32_t>(theGame);
             as<Vehicle>(vehicle)->carId = call.reg(a3);
             const uint32_t interactives = sdata->interactives;
-            const uint32_t a3Value = static_cast<uint32_t>(hierCsPool) + 0x10;
+            const uint32_t hierCsPoolPlus16 = static_cast<uint32_t>(hierCsPool) + 0x10;
             // type: s0 TheGame 0x1b0000
             vehicleCount2 = fieldAt<&TheGame::vehicleCount>(s0Value + 0x3db4);
             call.leave(a0, interactives);
             call.leave(a2, vehicleCount2);
-            call.leave(a3, a3Value);
+            call.leave(a3, hierCsPoolPlus16);
             call.leave(s1, vehicle);
             vehicleSaved = call.reg(s1);
         }
@@ -4039,7 +4044,7 @@ TMB_ROUTINE(0x12fca8, "CleanUpVehicles__7TheGame", calls, none)
 {
     uint32_t active;
     uint32_t gameMode;
-    uint32_t v0Value3;
+    uint32_t stateMinus1Below2;
     uint32_t v0Value4;
     uint32_t v0Value5;
     uint32_t v0Value6;
@@ -4103,11 +4108,11 @@ TMB_ROUTINE(0x12fca8, "CleanUpVehicles__7TheGame", calls, none)
 vehicle:
     {
         const uint32_t state = as<Vehicle>(call.reg(s0))->state;
-        const uint32_t v0Value2 = state - 0x1;
-        v0Value3 = wide(v0Value2) < 0x2ull;
-        call.leave(v0, v0Value3);
+        const uint32_t stateMinus1 = state - 0x1;
+        stateMinus1Below2 = wide(stateMinus1) < 0x2ull;
+        call.leave(v0, stateMinus1Below2);
     }
-    if (wide(v0Value3) == 0)
+    if (wide(stateMinus1Below2) == 0)
     {
         call.leave(v0, fieldAt<&TheGame::vehicleCount>(call.reg(s3) + 0x3db4));
         goto next;
@@ -4953,6 +4958,7 @@ TMB_ROUTINE(0x131c10, "gameInitAIToCruiseZones__7TheGame", calls, none)
     {
         kAiSetToStartPoint = 0x100268, kAttractGetGroupTestPointIsIn = 0x108c60, kGamePickCruiseZone = 0x131db8, kGameInitCruiseZones = 0x1320f0, kGameUpdateAIFlags = 0x132498, kMathfRand = 0x1dc248, kCoin = 0x131c60, kFlagged = 0x131ca8, kZoned = 0x131cb0, kGrouped = 0x131ce4, kPicked = 0x131d50, kPlaced = 0x131d5c, kPlayer = 0x131cd0, kCar = 0x131d28
     };
+    uint32_t vehicle = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t index = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t list = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t self = call.reg(s3); // what s3 holds (a resume re-enters here)
@@ -4992,6 +4998,7 @@ TMB_ROUTINE(0x131c10, "gameInitAIToCruiseZones__7TheGame", calls, none)
             self = static_cast<uint32_t>(s3Value2);
             call.leave(v1, 0x1b0000);
             call.leave(s0, s0Value);
+            vehicle = call.reg(s0);
             call.leave64(s3, s3Value2);
         }
     }
@@ -5005,18 +5012,18 @@ TMB_ROUTINE(0x131c10, "gameInitAIToCruiseZones__7TheGame", calls, none)
     call.leave(a1, 1);
     if (call.callGuest(8, kMathfRand, kCoin)) return;
 coin:
-    fieldAt<&TheGame::player0HunterSlot>(call.reg(s0) + 0x3fb4) = call.reg(v0);
+    fieldAt<&TheGame::player0HunterSlot>(vehicle + 0x3fb4) = call.reg(v0);
     if (call.reg64(v0) == 0)
     {
         call.leave(v0, 1);
         goto oneOrOther;
     }
-    fieldAt<&TheGame::player1HunterSlot>(call.reg(s0) + 0x3fb8) = 0;
+    fieldAt<&TheGame::player1HunterSlot>(vehicle + 0x3fb8) = 0;
     goto players;
 fewCars:
-    fieldAt<&TheGame::player0HunterSlot>(call.reg(s0) + 0x3fb4) = 0;
+    fieldAt<&TheGame::player0HunterSlot>(vehicle + 0x3fb4) = 0;
 oneOrOther:
-    fieldAt<&TheGame::player1HunterSlot>(call.reg(s0) + 0x3fb8) = call.reg(v0);
+    fieldAt<&TheGame::player1HunterSlot>(vehicle + 0x3fb8) = call.reg(v0);
 players:
     {
         s0Value2 = self + 0x1b0000u;
@@ -5024,6 +5031,7 @@ players:
         v0Value2 = static_cast<int64_t>(wide(playerCount)) < 2;
         call.leave(v1, 0x1b0000);
         call.leave(s0, s0Value2);
+        vehicle = call.reg(s0);
     }
     {
         const bool c = wide(v0Value2) == 0;
@@ -5041,7 +5049,7 @@ flagged:
     call.move(a0, s3);
     if (call.callGuest(8, kGameInitCruiseZones, kZoned)) return;
 zoned:
-    call.leave(v0, fieldAt<&TheGame::playerCount>(call.reg(s0) + 0x3db8));
+    call.leave(v0, fieldAt<&TheGame::playerCount>(vehicle + 0x3db8));
     {
         const bool c = static_cast<int64_t>(call.reg64(v0)) <= 0;
         call.leave(v0, 0x1b0000);
@@ -5055,6 +5063,7 @@ zoned:
         // type: s0Value4 TheGame 0x1b3fe0
         call.leave64(v0, v0Value3);
         call.leave(s0, s0Value4);
+        vehicle = call.reg(s0);
         call.leave64(s2, 0x155290ull);
         list = call.reg(s2);
         call.leave64(s4, s0Value3);
@@ -5063,7 +5072,7 @@ zoned:
     {
 player:
         {
-            const uint32_t a1Value = call.read<uint32_t>(call.reg(s0) - 0x1730);
+            const uint32_t a1Value = call.read<uint32_t>(vehicle - 0x1730);
             const uint32_t a0Value2 = self + list;
             const uint32_t s1Value = index + 1;
             const uint32_t a1Value2 = a1Value + 0x1d0;
@@ -5075,12 +5084,13 @@ player:
         if (call.callGuest(8, kAttractGetGroupTestPointIsIn, kGrouped)) return;
     grouped:
         {
-            element<&TheGame::playerCruiseGroup>(call.reg(s0)) = call.reg(v0);
+            element<&TheGame::playerCruiseGroup>(vehicle) = call.reg(v0);
             const uint32_t playerCount2 = fieldAt<&TheGame::playerCount>(call.reg(s4) + 0x3db8);
             v0Value4 = static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(wide(playerCount2));
-            const uint32_t s0Value5 = call.reg(s0) + 4;
+            const uint32_t s0Value5 = vehicle + 4;
             call.leave(v0, v0Value4);
             call.leave(s0, s0Value5);
+            vehicle = call.reg(s0);
         }
         if (wide(v0Value4) == 0)
             break;
@@ -5130,6 +5140,7 @@ cars:
                 call.leave(a2, 1);
                 call.leave(a3, driver);
                 call.leave(s0, aiVehicles);
+                vehicle = call.reg(s0);
             }
             if (call.callGuest(8, kGamePickCruiseZone, kPicked)) return;
         picked:
@@ -5138,7 +5149,7 @@ cars:
             if (call.callGuest(8, kAiSetToStartPoint, kPlaced)) return;
         placed:
             {
-                ai2 = as<Vehicle>(call.reg(s0))->ai;
+                ai2 = as<Vehicle>(vehicle)->ai;
                 lastDrivingMode = as<AiRecord>(ai2)->lastDrivingMode;
                 call.leave(v1, ai2);
                 call.leave(a0, lastDrivingMode);
@@ -5149,7 +5160,7 @@ cars:
             }
             else
             {
-                const uint32_t driver2 = as<Vehicle>(call.reg(s0))->driver;
+                const uint32_t driver2 = as<Vehicle>(vehicle)->driver;
                 as<AiRecord>(ai2)->cruiseZone = call.reg(s5);
                 as<Driver>(driver2)->drivingMode = lastDrivingMode;
                 const uint32_t aiCarCount3 = fieldAt<&TheGame::aiCarCount>(call.reg(s4) + 0x3dc0);
@@ -5725,7 +5736,7 @@ TMB_ROUTINE(0x135580, "gameReestablishViews__7TheGame", calls, none)
     uint32_t level;
     uint32_t level2;
     uint32_t v0Value5;
-    uint32_t v1Value;
+    uint32_t gameModeBelow9;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, sp = 29, ra = 31
@@ -5775,8 +5786,8 @@ TMB_ROUTINE(0x135580, "gameReestablishViews__7TheGame", calls, none)
             const uint64_t a0Value = call.reg64(a0);
             const uint32_t v0Value2 = static_cast<uint32_t>(a0Value) + 0x1a8000u;
             const uint32_t gameMode = fieldAt<&TheGame::gameMode>(v0Value2 + 0x6650);
-            v1Value = wide(gameMode) < 0x9ull;
-            const uint32_t v1Value5 = v1Value;
+            gameModeBelow9 = wide(gameMode) < 0x9ull;
+            const uint32_t v1Value5 = gameModeBelow9;
             const uint64_t s0Value = a0Value;
             self = static_cast<uint32_t>(s0Value);
             call.leave(v0, 0x4e0000);
@@ -5785,7 +5796,7 @@ TMB_ROUTINE(0x135580, "gameReestablishViews__7TheGame", calls, none)
             call.leave64(s0, s0Value);
         }
     }
-    if (wide(v1Value) == 0)
+    if (wide(gameModeBelow9) == 0)
         goto otherMode;
     {
         const uint32_t v1Value2 = call.reg(a0) << 2;
@@ -6537,36 +6548,36 @@ tiresPass:
         {
             const uint32_t testModel = as<Vehicle>(call.reg(s2) - 0x270)->testModel;
             const uint64_t s2Value7 = call.reg64(s2);
-            const uint32_t a1Value = testModel + 0x10;
+            const uint32_t testModelPlus16 = testModel + 0x10;
             call.leave64(a0, s2Value7);
-            call.leave(a1, a1Value);
+            call.leave(a1, testModelPlus16);
         }
         if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector1)) return;
     afterMathfCopyVector1:
         {
             const uint32_t testModel2 = as<Vehicle>(call.reg(s3) - 0x90)->testModel;
             const uint64_t s3Value = call.reg64(s3);
-            const uint32_t a1Value2 = testModel2 + 0x20;
+            const uint32_t testModel2Plus32 = testModel2 + 0x20;
             call.leave64(a0, s3Value);
-            call.leave(a1, a1Value2);
+            call.leave(a1, testModel2Plus32);
         }
         if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix1)) return;
     afterMathfCopyMatrix1:
         {
             const uint32_t cs = as<Vehicle>(call.reg(s4) - 0x260)->cs;
             const uint64_t s4Value = call.reg64(s4);
-            const uint32_t a1Value3 = cs + 0x10;
+            const uint32_t csPlus16 = cs + 0x10;
             call.leave64(a0, s4Value);
-            call.leave(a1, a1Value3);
+            call.leave(a1, csPlus16);
         }
         if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector2)) return;
     afterMathfCopyVector2:
         {
             const uint32_t cs2 = as<Vehicle>(call.reg(s5) - 0x50)->cs;
             const uint64_t s5Value = call.reg64(s5);
-            const uint32_t a1Value4 = cs2 + 0x20;
+            const uint32_t cs2Plus32 = cs2 + 0x20;
             call.leave64(a0, s5Value);
-            call.leave(a1, a1Value4);
+            call.leave(a1, cs2Plus32);
         }
         if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix2)) return;
     afterMathfCopyMatrix2:
@@ -6955,7 +6966,7 @@ TMB_ROUTINE(0x135230, "gameSniperPointsInit__7TheGame", calls, none)
 {
     uint32_t gameSniperPointsInitJumps;
     uint32_t sniperPointCount;
-    uint32_t v1Value;
+    uint32_t levelBelow15;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13, s0 = 16, sp = 29, ra = 31
@@ -6980,14 +6991,14 @@ TMB_ROUTINE(0x135230, "gameSniperPointsInit__7TheGame", calls, none)
         // type: v0Value TheGame 0x1b0000
         fieldAt<&TheGame::sniperPointCount>(v0Value + 0x4020) = 0;
         const uint32_t level = fieldAt<&TheGame::level>(v0Value + 0x3db0);
-        v1Value = wide(level) < 0xfull;
+        levelBelow15 = wide(level) < 0xfull;
         fieldAt<&TheGame::sniperPointIndex>(v0Value + 0x4024) = 0;
         call.leave(v0, v0Value);
-        call.leave(v1, v1Value);
+        call.leave(v1, levelBelow15);
         call.leave(a0, level);
         call.leave64(t5, a0Value);
     }
-    if (wide(v1Value) == 0)
+    if (wide(levelBelow15) == 0)
         goto pick;
     {
         const uint32_t v1Value2 = call.reg(a0) << 2;
@@ -7716,6 +7727,7 @@ TMB_ROUTINE(0x132e50, "gameCheckNewAIToHuntPlayer__7TheGamei", calls, none)
     {
         kDriverSetDrivingMode = 0x128520, kMathfRandf = 0x1dc1d0, kChanceRolled = 0x13314c, kCandidateCruising = 0x1331a8, kCandidateHunting = 0x1331e4, kHunterReleased = 0x133210, kListEntry = 0x132eb8
     };
+    uint32_t vehicle = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t hunter = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t self = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -7752,6 +7764,7 @@ TMB_ROUTINE(0x132e50, "gameCheckNewAIToHuntPlayer__7TheGamei", calls, none)
         call.leave(s0, 0);
         hunter = call.reg(s0);
         call.leave(s1, 0);
+        vehicle = call.reg(s1);
         call.leave64(s3, a0Value);
         self = call.reg(s3);
         call.leave64(s4, a1Value);
@@ -7856,6 +7869,7 @@ candidate:
         goto next;
     }
     call.move(s1, a1);
+    vehicle = call.reg(s1);
     f[3] = f[1];
 nextCounted:
     call.leave(a2, call.reg(a2) - 0x1);
@@ -7934,7 +7948,7 @@ chosen:
         if (!bozo::fcond(ctx))
             goto decided;
         {
-            const uint32_t driver2 = as<Vehicle>(call.reg(s1))->driver;
+            const uint32_t driver2 = as<Vehicle>(vehicle)->driver;
             const uint64_t v0Value3 = call.reg64(v0) | 0x3fe0ull;
             const uint32_t v1Value2 = call.reg(s4) << 2;
             const uint32_t v0Value4 = self + static_cast<uint32_t>(v0Value3);
@@ -8009,7 +8023,7 @@ decided:
     {
         if (call.reg64(s0) == 0)
             goto changeHunter;
-        ai2 = as<Vehicle>(call.reg(s1))->ai;
+        ai2 = as<Vehicle>(vehicle)->ai;
         call.leave(v0, ai2);
         if (wide(ai2) == 0)
             goto changeHunter;
@@ -8024,7 +8038,7 @@ decided:
         f[12] = 0u;
         if (call.callGuest(8, kMathfRandf, kChanceRolled)) return;
     chanceRolled:
-        ai3 = as<Vehicle>(call.reg(s1))->ai;
+        ai3 = as<Vehicle>(vehicle)->ai;
         call.leave(a1, ai3);
         huntChance = as<AiRecord>(ai3)->huntChance;
         f[1] = huntChance;
@@ -8033,7 +8047,7 @@ decided:
         if (!bozo::fcond(ctx))
             goto changeHunter;
         {
-            const uint32_t driver3 = as<Vehicle>(call.reg(s1))->driver;
+            const uint32_t driver3 = as<Vehicle>(vehicle)->driver;
             drivingMode2 = as<Driver>(driver3)->drivingMode;
             call.leave(v0, drivingMode2);
             call.leave(a0, driver3);
@@ -8063,7 +8077,7 @@ decided:
         call.leave(s2, 0);
         if (call.callGuest(8, kDriverSetDrivingMode, kCandidateCruising)) return;
     candidateCruising:
-        ai4 = as<Vehicle>(call.reg(s1))->ai;
+        ai4 = as<Vehicle>(vehicle)->ai;
         // type: v0 AiRecord
         as<AiRecord>(ai4)->otherDamageTaken = f[20];
         as<AiRecord>(ai4)->modeClock = 0;
@@ -8075,9 +8089,9 @@ changeHunter:
     {
         {
             const uint32_t v1Value5 = call.reg(s4) << 2;
-            const uint32_t playerIndex2 = as<Vehicle>(call.reg(s1))->playerIndex;
+            const uint32_t playerIndex2 = as<Vehicle>(vehicle)->playerIndex;
             const uint32_t v0Value12 = self + 0x1b3fb4u;
-            const uint32_t driver4 = as<Vehicle>(call.reg(s1))->driver;
+            const uint32_t driver4 = as<Vehicle>(vehicle)->driver;
             const uint32_t v0Value13 = v0Value12 + v1Value5;
             fieldAt<&TheGame::player0HunterSlot>(v0Value13) = playerIndex2;
             call.leave(v0, v0Value13);
@@ -8088,12 +8102,12 @@ changeHunter:
         }
         if (call.callGuest(8, kDriverSetDrivingMode, kCandidateHunting)) return;
     candidateHunting:
-        ai5 = as<Vehicle>(call.reg(s1))->ai;
+        ai5 = as<Vehicle>(vehicle)->ai;
         call.leave(v0, ai5);
         {
             as<AiRecord>(ai5)->huntDamageTaken = 0;
             const uint32_t damageToleranceFraction = as<AiRecord>(ai5)->damageToleranceFraction;
-            const uint32_t health = as<Vehicle>(call.reg(s1))->health;
+            const uint32_t health = as<Vehicle>(vehicle)->health;
             as<AiRecord>(ai5)->lookingForPickups = 0;
             const uint32_t product4 = bozo::fmul(ctx, health, damageToleranceFraction);
             as<AiRecord>(ai5)->damageTolerance = product4;
@@ -9015,9 +9029,9 @@ cleared1e0:
     {
         const uint32_t cs3 = as<Vehicle>(vehicle)->cs;
         const uint64_t s1Value2 = call.reg64(s1);
-        const uint32_t a1Value7 = cs3 + 0x20;
+        const uint32_t cs3Plus32 = cs3 + 0x20;
         call.leave64(a0, s1Value2);
-        call.leave(a1, a1Value7);
+        call.leave(a1, cs3Plus32);
     }
     if (call.callGuest(8, kMathfCopyMatrix, kCopiedMatrixD0)) return;
 copiedMatrixD0:
@@ -9073,8 +9087,8 @@ modelPlaced:
     {
         const uint32_t cs4 = as<Vehicle>(vehicle)->cs;
         const uint64_t s1Value3 = call.reg64(s1);
-        const uint32_t a0Value10 = cs4 + 0x20;
-        call.leave(a0, a0Value10);
+        const uint32_t cs4Plus32 = cs4 + 0x20;
+        call.leave(a0, cs4Plus32);
         call.leave64(a1, s1Value3);
     }
     if (call.callGuest(8, kMathfCopyMatrix, kModelTurnedToMatrix)) return;
@@ -9801,7 +9815,7 @@ TMB_ROUTINE(0x12f828, "InitForReplay__7TheGame", calls, none)
     uint64_t v0Value26;
     uint32_t v0Value27;
     uint32_t v0Value4;
-    uint32_t v0Value5;
+    uint32_t level2Below19;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, sp = 29, ra = 31
@@ -10056,11 +10070,11 @@ particlesReset:
     // type: s0 TheGame 0x1b0000
     {
         const uint32_t level2 = fieldAt<&TheGame::level>(list + 0x3db0);
-        v0Value5 = wide(level2) < 0x13ull;
+        level2Below19 = wide(level2) < 0x13ull;
         call.leave(v1, level2);
     }
     {
-        const bool c = wide(v0Value5) == 0;
+        const bool c = wide(level2Below19) == 0;
         call.leave(v0, 0x4e0000);
         if (c)
             goto modeDone;
@@ -10431,7 +10445,7 @@ TMB_ROUTINE(0x133810, "gameCheckTriggerTree__7TheGame", calls, none)
     uint64_t v0Value12;
     uint32_t v0Value22;
     uint32_t v0Value23;
-    uint32_t v0Value6;
+    uint32_t stateMinus1Below2;
     uint64_t v1Value11;
     uint32_t v1Value12;
     uint32_t v1Value2;
@@ -10547,13 +10561,13 @@ vehicle:
     {
         const uint32_t vehicle2 = call.reg(v0) + self;
         const uint32_t state = as<Vehicle>(vehicle2)->state;
-        const uint32_t v0Value5 = state - 0x1;
-        v0Value6 = wide(v0Value5) < 0x2ull;
-        call.leave(v0, v0Value6);
+        const uint32_t stateMinus1 = state - 0x1;
+        stateMinus1Below2 = wide(stateMinus1) < 0x2ull;
+        call.leave(v0, stateMinus1Below2);
         call.leave(s1, vehicle2);
         vehicle2Saved = call.reg(s1);
     }
-    if (wide(v0Value6) == 0)
+    if (wide(stateMinus1Below2) == 0)
     {
         call.leave(s0, call.reg(s0) + 1);
         goto skipVehicle;
@@ -11196,10 +11210,10 @@ TMB_ROUTINE(0x12f258, "InitAfterDbLoad__7TheGame", calls, none)
     uint32_t gameMode3;
     uint32_t initAfterDbLoadJumps;
     uint32_t initAfterDbLoadJumps2;
-    uint32_t v0Value2;
+    uint32_t levelBelow21;
     uint32_t v0Value20;
     uint32_t v0Value8;
-    uint32_t v0Value9;
+    uint32_t level3Below21;
     uint32_t v1Value8;
     enum
     {
@@ -11397,11 +11411,11 @@ fodderPointsReady:
 fleeSpotsReady:
     {
         const uint32_t level = fieldAt<&TheGame::level>(call.reg(s1) + 0x3db0);
-        v0Value2 = wide(level) < 0x15ull;
+        levelBelow21 = wide(level) < 0x15ull;
         call.leave(v1, level);
     }
     {
-        const bool c = wide(v0Value2) == 0;
+        const bool c = wide(levelBelow21) == 0;
         call.leave(v0, 0x4e0000);
         if (c)
             goto aggressiveOther;
@@ -11580,11 +11594,11 @@ helisReady:
 heliPointsLoaded:
     {
         const uint32_t level3 = fieldAt<&TheGame::level>(call.reg(s0) + 0x3db0);
-        v0Value9 = wide(level3) < 0x15ull;
+        level3Below21 = wide(level3) < 0x15ull;
         call.leave(v1, level3);
     }
     {
-        const bool c = wide(v0Value9) == 0;
+        const bool c = wide(level3Below21) == 0;
         call.leave(v0, 0x4e0000);
         if (c)
             goto modeDone;
@@ -11940,9 +11954,9 @@ TMB_ROUTINE(0x12eaa8, "InitBeforeDbLoad__7TheGame", calls, none)
     uint32_t level;
     uint32_t level2;
     uint32_t v0Value11;
-    uint32_t v0Value12;
-    uint32_t v0Value2;
-    uint32_t v0Value3;
+    uint32_t level3Below21;
+    uint32_t difficultyBelow3;
+    uint32_t gameModeBelow9;
     uint32_t v0Value6;
     enum
     {
@@ -12085,9 +12099,9 @@ TMB_ROUTINE(0x12eaa8, "InitBeforeDbLoad__7TheGame", calls, none)
         fieldAt<&TheGame::returningToShell>(s0Value + 0x4028) = 0;
         const uint32_t difficulty = fieldAt<&TheGame::difficulty>(s2Value + 0x6654);
         fieldAt<&FinalBoss::carUnlockNode>(s2Value + 0x3e40) = 0;
-        v0Value2 = wide(difficulty) < 0x3ull;
+        difficultyBelow3 = wide(difficulty) < 0x3ull;
         fieldAt<&TheGame::levelLoading>(s0Value + 0x3ff4) = 1u;
-        call.leave(v0, v0Value2);
+        call.leave(v0, difficultyBelow3);
         call.leave(v1, 0x1b0000);
         call.leave(s0, s0Value);
         call.leave64(s1, a0Value);
@@ -12095,7 +12109,7 @@ TMB_ROUTINE(0x12eaa8, "InitBeforeDbLoad__7TheGame", calls, none)
         call.leave(s2, s2Value);
         call.leave(s3, 1);
     }
-    if (wide(v0Value2) == 0)
+    if (wide(difficultyBelow3) == 0)
     {
         // type: s2 TheGame 0x1a8000
         fieldAt<&TheGame::difficulty>(s2Value + 0x6654) = 1u;
@@ -12201,11 +12215,11 @@ destructiblesReady:
 klodSet:
     {
         const uint32_t gameMode = fieldAt<&TheGame::gameMode>(call.reg(s2) + 0x6650);
-        v0Value3 = wide(gameMode) < 0x9ull;
+        gameModeBelow9 = wide(gameMode) < 0x9ull;
         call.leave(v1, gameMode);
     }
     {
-        const bool c = wide(v0Value3) == 0;
+        const bool c = wide(gameModeBelow9) == 0;
         call.leave(v0, 0x4e0000);
         if (c)
             goto defaultViews;
@@ -12483,11 +12497,11 @@ helisReady:
 sniperPointsReady:
     {
         const uint32_t level3 = fieldAt<&TheGame::level>(call.reg(s0) + 0x3db0);
-        v0Value12 = wide(level3) < 0x15ull;
+        level3Below21 = wide(level3) < 0x15ull;
         call.leave(v1, level3);
     }
     {
-        const bool c = wide(v0Value12) == 0;
+        const bool c = wide(level3Below21) == 0;
         call.leave(v0, 0x4e0000);
         if (c)
             goto done;
@@ -12851,7 +12865,7 @@ TMB_ROUTINE(0x132498, "gameUpdateAIFlags__7TheGame", calls, none)
     uint32_t state;
     uint64_t t2Value2;
     uint32_t v0Value12;
-    uint32_t v0Value16;
+    uint32_t aiCarCount4Minus1;
     uint32_t v0Value22;
     uint32_t v0Value26;
     uint32_t v0Value31;
@@ -13378,13 +13392,13 @@ reorder:
     {
         const uint32_t v1Value12 = self + call.reg(v1);
         const uint32_t aiCarCount4 = fieldAt<&TheGame::aiCarCount>(v1Value12 + 0x3dc0);
-        v0Value16 = aiCarCount4 - 0x1;
-        call.leave(v0, v0Value16);
+        aiCarCount4Minus1 = aiCarCount4 - 0x1;
+        call.leave(v0, aiCarCount4Minus1);
         call.leave(v1, v1Value12);
         call.leave(s0, 0);
         index = call.reg(s0);
     }
-    if (static_cast<int64_t>(wide(v0Value16)) <= 0)
+    if (static_cast<int64_t>(wide(aiCarCount4Minus1)) <= 0)
         goto checkDriving;
     {
         const uint64_t v1Value13 = call.reg64(v1);
@@ -13445,8 +13459,8 @@ order:
     {
         const uint32_t aiCarCount5 = fieldAt<&TheGame::aiCarCount>(call.reg(t6) + 0x3dc0);
         t2Value2 = wide(huntPriorityRank);
-        const uint32_t v0Value21 = aiCarCount5 - 0x1;
-        v0Value22 = static_cast<int64_t>(t2Value2) < static_cast<int64_t>(wide(v0Value21));
+        const uint32_t aiCarCount5Minus1 = aiCarCount5 - 0x1;
+        v0Value22 = static_cast<int64_t>(t2Value2) < static_cast<int64_t>(wide(aiCarCount5Minus1));
         call.leave64(s0, t2Value2);
         index = call.reg(s0);
     }
@@ -14038,7 +14052,7 @@ TMB_ROUTINE(0x12fe28, "Update__7TheGame", calls, none)
     uint32_t state2;
     uint32_t cheapDriving;
     uint32_t enableAI;
-    uint32_t a1Value;
+    uint32_t game2PlusVehicle;
     uint32_t v1Value3;
     uint32_t firstFramePending;
     uint32_t gameMode2;
@@ -14053,8 +14067,8 @@ TMB_ROUTINE(0x12fe28, "Update__7TheGame", calls, none)
     uint32_t v0Value5;
     uint32_t v0Value6;
     uint32_t v0Value8;
-    uint32_t v1Value2;
-    uint32_t v1Value5;
+    uint32_t gameModeMinus1Below2;
+    uint32_t level3Below21;
     uint32_t v1Value8;
     uint32_t v1Value9;
     uint32_t vehicleCount;
@@ -14066,6 +14080,7 @@ TMB_ROUTINE(0x12fe28, "Update__7TheGame", calls, none)
     {
         kPedWorldManagerUpdate = 0x10d5b0, kLevelTable = 0x4e54d0, kGridMessage = 0x4e5480, kUpdateBlimp = 0x10eae8, kUpdateBoss = 0x10f7c0, kAddMessage = 0x112358, kCameraUpdate = 0x1135d0, kClapperClearHits = 0x115490, kClapperCheck = 0x1154a0, kDeath2Update = 0x120070, kDeath3Update = 0x120078, kDebrisStuffUpdate = 0x1203f0, kDestructiblesUpdate = 0x121bc8, kUpdateDriveIn = 0x125860, kElevatorClearHits = 0x128d70, kElevatorCheck = 0x128da0, kEnvHeliUpdate = 0x129798, kUpdateFerrisWheel = 0x12a580, kForceFieldUpdate = 0x12d1c0, kFreewayUpdate = 0x12d918, kGameInitFirstFrame = 0x130578, kGameAdjustLevelKlod = 0x1309f0, kGameUpdateAIFlags = 0x132498, kGameCheckPlayerHealth = 0x133360, kGameUpdateFodderFlags = 0x133420, kGameResolveCollisions = 0x1335c8, kGameCheckTriggerTree = 0x133810, kGameUpdateBurningMan = 0x134ca8, kCityUpdate = 0x1359a8, kUpdateGasTank = 0x135c20, kHealthStandsUpdate = 0x1375f8, kUpdateHelis = 0x1380e8, kResetDBElements = 0x140278, kHighwayLoopUpdate = 0x142ce8, kUpdateJet = 0x143310, kJunkyardAnimateRainfall = 0x144318, kJunkyardTunnelDoorUpdate = 0x1446d0, kJunkyardPizzaBoyUpdate = 0x144800, kJunkyardUpdate = 0x144fb0, kUpdatePickups = 0x155318, kPrisonUpdate = 0x1580b8, kPrisonShipUpdate = 0x159aa0, kRoofTopUpdate = 0x15ca70, kSkidmarkUpdate = 0x168280, kSmasherCheck = 0x169ab8, kUpdateVehicleSound = 0x16add8, kUpdateAmbientSound = 0x181b60, kSuburbUpdate = 0x1871e0, kSuspUpdateSuspension = 0x187530, kTimberDebrisPoolUpdate = 0x1895f8, kTrafficDirectorUpdate = 0x18d030, kVehicleUpdate = 0x1a83a8, kVehicleUpdateAfterNewPos = 0x1a8748, kVehicleSetCsMat = 0x1ab250, kUpdateWaterTower = 0x1b0a08, kUpdateWeapons = 0x1b1120, kTodActive = 0x1f7c00, kTodGetCurrentTOD = 0x1f83f8, kViewGetNumViews = 0x1fdb80, kFptodp = 0x219b38, kPrintf = 0x21d1c8, kFirstFrameDone = 0x12fe64, kStartMessage = 0x12fea8, kLevelMessage = 0x12fed4, kNextReset = 0x12ff04, kTrafficUpdated = 0x12ff3c, kAmbientUpdated = 0x12ff58, kHealthChecked = 0x12ff6c, kAiFlagsUpdated = 0x12ff74, kFodderFlagsUpdated = 0x12ff7c, kVehicleUpdated = 0x12ffa4, kCollisionsResolved = 0x12ffc4, kBurningManUpdated = 0x12ffcc, kTriggersChecked = 0x12ffd4, kDestructiblesUpdated = 0x12ffdc, kSuspensionUpdated = 0x130020, kCsMatSet = 0x130028, kNewPosUpdated = 0x130030, kVehicleSoundUpdated = 0x130044, kCameraUpdated = 0x13006c, kSkidmarksUpdated = 0x13007c, kWeaponsUpdated = 0x13008c, kPickupsUpdated = 0x13009c, kHealthStandsUpdated = 0x1300ac, kPedsUpdated = 0x1300bc, kHelisUpdated = 0x1300cc, kKlodAdjusted = 0x1300d4, kSuburbUpdated = 0x13010c, kWaterTowerUpdated = 0x13011c, kFerrisWheelUpdated = 0x13012c, kJetUpdated = 0x130144, kJunkyardGotViews = 0x13017c, kJunkyardRainfall = 0x130184, kJunkyardClappersChecked = 0x130198, kJunkyardClappersCleared = 0x1301a0, kJunkyardSmashersChecked = 0x1301b0, kJunkyardTunnelDoorUpdated = 0x1301b8, kJunkyardPizzaBoyUpdated = 0x1301c0, kJunkyardUpdated = 0x1301c8, kYardGotViews = 0x130208, kYardRainfall = 0x130210, kYardClappersChecked = 0x130224, kYardClappersCleared = 0x13022c, kYardSmashersChecked = 0x13023c, kYardTunnelDoorUpdated = 0x130244, kYardPizzaBoyUpdated = 0x13024c, kFreewayUpdated = 0x130264, kGotTodActive = 0x13026c, kGotTime = 0x13027c, kStadiumForceField = 0x13034c, kCellSizeConverted = 0x130380, kCellSizePrinted = 0x13038c, kPrisonUpdated = 0x1303a4, kBlimpUpdated = 0x1303b4, kCityUpdated = 0x1303c4, kEnvHeliUpdated = 0x1303d4, kCityElevatorsChecked = 0x1303e4, kCityElevatorsCleared = 0x1303ec, kFirstGasTankUpdated = 0x1303fc, kSecondGasTankUpdated = 0x13040c, kHighwayLoopUpdated = 0x130424, kRoofTopUpdated = 0x130434, kLevel7ElevatorsChecked = 0x130450, kLevel7ElevatorsCleared = 0x130458, kLevel7ClappersChecked = 0x13046c, kLevel7ClappersCleared = 0x130474, kDeath2Updated = 0x130484, kDeath3Updated = 0x130494, kLevel10ElevatorsChecked = 0x1304b0, kLevel10ElevatorsCleared = 0x1304b8, kDriveInUpdated = 0x1304d0, kPrisonShipUpdated = 0x1304e0, kBossUpdated = 0x130530, kLevelDone = 0x130538, kDebrisUpdated = 0x130548, kResetPlayer = 0x12fef8, kUpdateVehicle = 0x12ff90, kPlaceVehicle = 0x130000, kStartMessageCall = 0x12fe98, kResets = 0x12fed8, kTraffic = 0x12ff14, kAmbient = 0x12ff40, kPauseCheck = 0x12ff5c, kVehicles = 0x12ff80, kNextVehicle = 0x12ffa8, kWorld = 0x12ffb8, kVehicleSound = 0x130034, kNextPlaced = 0x130048, kSystems = 0x130060, kSuburb = 0x130104, kJunkyard = 0x130134, kJunkyardClappers = 0x130188, kYard = 0x1301d0, kYardClappers = 0x130214, kFreeway = 0x130254, kNotMorning = 0x1302b8, kNotNight = 0x1302e4, kDay = 0x130300, kStadium = 0x13030c, kStadiumForceFieldCall = 0x130344, kCellCheck = 0x130350, kPrison = 0x130394, kCity = 0x1303bc, kHighway = 0x130414, kRoofTop = 0x13042c, kLevel7 = 0x13043c, kDeath2 = 0x13047c, kDeath3 = 0x13048c, kLevel10 = 0x13049c, kDriveIn = 0x1304c0, kPrisonShip = 0x1304d8, kBoss = 0x1304e8, kBossUpdate = 0x130514, kDebris = 0x13053c
     };
+    uint32_t vehicle = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t index = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -14314,6 +14329,7 @@ TMB_ROUTINE(0x12fe28, "Update__7TheGame", calls, none)
             self = static_cast<uint32_t>(s2Value);
             call.leave(v0, v0Value);
             call.leave(s0, 0x1b0000);
+            vehicle = call.reg(s0);
             call.leave64(s2, s2Value);
         }
     }
@@ -14329,14 +14345,14 @@ firstFrameDone:
         const uint32_t game = sdata->game;
         const uint32_t v0Value3 = game + 0x1a8000u;
         const uint32_t gameMode = fieldAt<&TheGame::gameMode>(v0Value3 + 0x6650);
-        const uint32_t v1Value = gameMode - 0x1;
-        v1Value2 = wide(v1Value) < 0x2ull;
+        const uint32_t gameModeMinus1 = gameMode - 0x1;
+        gameModeMinus1Below2 = wide(gameModeMinus1) < 0x2ull;
         call.leave(v0, v0Value3);
-        call.leave(v1, v1Value2);
+        call.leave(v1, gameModeMinus1Below2);
         call.leave(a0, game);
         call.leave(a1, gameMode);
     }
-    if (wide(v1Value2) != 0)
+    if (wide(gameModeMinus1Below2) != 0)
     {
         call.leave(a1, 0x30);
     }
@@ -14356,20 +14372,20 @@ startMessageCall:
 startMessage:
     {
         const uint32_t game2 = sdata->game;
-        a1Value = game2 + call.reg(s0);
-        level = fieldAt<&TheGame::level>(a1Value + 0x3db0);
+        game2PlusVehicle = game2 + vehicle;
+        level = fieldAt<&TheGame::level>(game2PlusVehicle + 0x3db0);
         call.leave(v0, level);
         call.leave(v1, 0x14);
         call.leave(a0, game2);
-        call.leave(a1, a1Value);
+        call.leave(a1, game2PlusVehicle);
         call.leave(a2, 1);
     }
     if (wide(level) != 0x14ull)
     {
         {
-            const uint32_t aliveAiCount = fieldAt<&TheGame::aliveAiCount>(a1Value + 0x3dd0);
-            const uint32_t a1Value2 = aliveAiCount + 0xf;
-            call.leave(a1, a1Value2);
+            const uint32_t aliveAiCount = fieldAt<&TheGame::aliveAiCount>(game2PlusVehicle + 0x3dd0);
+            const uint32_t aliveAiCountPlus15 = aliveAiCount + 0xf;
+            call.leave(a1, aliveAiCountPlus15);
             call.leave(a3, 0);
             call.leave(t0, 0);
         }
@@ -14393,6 +14409,7 @@ resets:
             const uint32_t s0Value = self + 0x1abe50u;
             call.leave64(v0, 0x1abe50ull);
             call.leave(s0, s0Value);
+            vehicle = call.reg(s0);
             call.leave64(s3, v1Value4);
         }
         while (true)
@@ -14406,9 +14423,10 @@ resets:
             {
                 const uint32_t playerCount2 = fieldAt<&TheGame::playerCount>(call.reg(s3) + 0x3db8);
                 v0Value5 = static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(wide(playerCount2));
-                const uint32_t s0Value2 = call.reg(s0) + 0xa00;
+                const uint32_t s0Value2 = vehicle + 0xa00;
                 call.leave(v0, v0Value5);
                 call.leave(s0, s0Value2);
+                vehicle = call.reg(s0);
             }
             if (wide(v0Value5) == 0)
                 break;
@@ -14423,6 +14441,7 @@ traffic:
         call.leave(v1, level2);
         call.leave(a0, 2);
         call.leave(s0, s0Value3);
+        vehicle = call.reg(s0);
     }
     if (wide(level2) != 2ull)
     {
@@ -14437,13 +14456,13 @@ traffic:
         if (call.callGuest(8, kTrafficDirectorUpdate, kTrafficUpdated)) return;
     trafficUpdated:
         // type: s0 TheGame 0x1b0000
-        call.leave(v0, fieldAt<&TheGame::firstFramePending>(call.reg(s0) + 0x4164));
+        call.leave(v0, fieldAt<&TheGame::firstFramePending>(vehicle + 0x4164));
     }
 ambient:
     if (call.reg64(v0) != 0)
     {
         // type: s0 TheGame 0x1b0000
-        call.leave(v0, fieldAt<&TheGame::returningToShell>(call.reg(s0) + 0x4028));
+        call.leave(v0, fieldAt<&TheGame::returningToShell>(vehicle + 0x4028));
     }
     else
     {
@@ -14453,12 +14472,12 @@ ambient:
         }
         if (call.callGuest(8, kUpdateAmbientSound, kAmbientUpdated)) return;
     ambientUpdated:
-        call.leave(v0, fieldAt<&TheGame::returningToShell>(call.reg(s0) + 0x4028));
+        call.leave(v0, fieldAt<&TheGame::returningToShell>(vehicle + 0x4028));
     }
 pauseCheck:
     if (call.reg64(v0) != 0)
     {
-        call.leave(v0, fieldAt<&TheGame::vehicleCount>(call.reg(s0) + 0x3db4));
+        call.leave(v0, fieldAt<&TheGame::vehicleCount>(vehicle + 0x3db4));
     }
     else
     {
@@ -14471,7 +14490,7 @@ pauseCheck:
         call.move(a0, s2);
         if (call.callGuest(8, kGameUpdateFodderFlags, kFodderFlagsUpdated)) return;
     fodderFlagsUpdated:
-        call.leave(v0, fieldAt<&TheGame::vehicleCount>(call.reg(s0) + 0x3db4));
+        call.leave(v0, fieldAt<&TheGame::vehicleCount>(vehicle + 0x3db4));
     }
 vehicles:
     call.leave(s1, 0);
@@ -14480,10 +14499,11 @@ vehicles:
     {
         call.move(s3, s0);
         call.move(s0, s2);
+        vehicle = call.reg(s0);
         while (true)
         {
     updateVehicle:
-            state = as<Vehicle>(call.reg(s0))->state;
+            state = as<Vehicle>(vehicle)->state;
             call.leave(v0, state);
             if (wide(state) == 0)
             {
@@ -14500,9 +14520,10 @@ vehicles:
             {
                 const uint32_t s1Value = index + 1;
                 v0Value6 = static_cast<int64_t>(wide(s1Value)) < static_cast<int64_t>(call.reg64(v0));
-                const uint32_t s0Value4 = call.reg(s0) + 0x2d00;
+                const uint32_t s0Value4 = vehicle + 0x2d00;
                 call.leave(v0, v0Value6);
                 call.leave(s0, s0Value4);
+                vehicle = call.reg(s0);
                 call.leave(s1, s1Value);
                 index = call.reg(s1);
             }
@@ -14540,8 +14561,9 @@ destructiblesUpdated:
     call.move(s4, v0);
     call.leave(s3, self + 0x2b20);
     call.move(s0, s2);
+    vehicle = call.reg(s0);
 placeVehicle:
-    state2 = as<Vehicle>(call.reg(s0))->state;
+    state2 = as<Vehicle>(vehicle)->state;
     call.leave(v0, state2);
     if (wide(state2) == 0)
     {
@@ -14549,11 +14571,11 @@ placeVehicle:
     }
     else
     {
-        cheapDriving = as<Vehicle>(call.reg(s0))->cheapDriving;
+        cheapDriving = as<Vehicle>(vehicle)->cheapDriving;
         call.leave(v0, cheapDriving);
         if (wide(cheapDriving) != 0)
         {
-            call.leave(v0, as<Vehicle>(call.reg(s0))->state);
+            call.leave(v0, as<Vehicle>(vehicle)->state);
         }
         else
         {
@@ -14566,7 +14588,7 @@ placeVehicle:
             call.move(a0, s0);
             if (call.callGuest(8, kVehicleUpdateAfterNewPos, kNewPosUpdated)) return;
         newPosUpdated:
-            call.leave(v0, as<Vehicle>(call.reg(s0))->state);
+            call.leave(v0, as<Vehicle>(vehicle)->state);
         }
     vehicleSound:
         if (call.reg64(v0) == 0)
@@ -14584,9 +14606,10 @@ nextPlaced:
         const uint32_t s1Value2 = index + 1;
         const uint32_t s3Value = call.reg(s3) + 0x2d00;
         v0Value8 = static_cast<int64_t>(wide(s1Value2)) < static_cast<int64_t>(call.reg64(v0));
-        const uint32_t s0Value5 = call.reg(s0) + 0x2d00;
+        const uint32_t s0Value5 = vehicle + 0x2d00;
         call.leave(v0, v0Value8);
         call.leave(s0, s0Value5);
+        vehicle = call.reg(s0);
         call.leave(s1, s1Value2);
         index = call.reg(s1);
         call.leave(s3, s3Value);
@@ -14647,12 +14670,12 @@ klodAdjusted:
     {
         const uint32_t v0Value9 = self + 0x1b0000u;
         const uint32_t level3 = fieldAt<&TheGame::level>(v0Value9 + 0x3db0);
-        v1Value5 = wide(level3) < 0x15ull;
+        level3Below21 = wide(level3) < 0x15ull;
         call.leave(v0, 0x4e0000);
-        call.leave(v1, v1Value5);
+        call.leave(v1, level3Below21);
         call.leave(a0, level3);
     }
-    if (wide(v1Value5) == 0)
+    if (wide(level3Below21) == 0)
         goto levelDone;
     {
         const uint32_t v1Value6 = call.reg(a0) << 2;
@@ -14709,6 +14732,7 @@ jetUpdated:
             call.leave(v0, v0Value13);
             call.leave(v1, v1Value8);
             call.leave(s0, 0x160000);
+            vehicle = call.reg(s0);
         }
         if (wide(v1Value8) == 0)
             goto junkyardClappers;
@@ -14719,12 +14743,14 @@ jetUpdated:
     }
 junkyardRainfall:
     call.leave(s0, 0x160000);
+    vehicle = call.reg(s0);
 junkyardClappers:
     {
         const uint64_t s0Value6 = call.reg64(s0) | 0x2e00ull;
         const uint32_t s0Value7 = self + static_cast<uint32_t>(s0Value6);
         call.leave(a0, s0Value7);
         call.leave(s0, s0Value7);
+        vehicle = call.reg(s0);
     }
     if (call.callGuest(8, kClapperCheck, kJunkyardClappersChecked)) return;
 junkyardClappersChecked:
@@ -14764,6 +14790,7 @@ yard:
             call.leave(v0, v0Value16);
             call.leave(v1, v1Value9);
             call.leave(s0, 0x160000);
+            vehicle = call.reg(s0);
         }
         if (wide(v1Value9) == 0)
             goto yardClappers;
@@ -14774,12 +14801,14 @@ yard:
     }
 yardRainfall:
     call.leave(s0, 0x160000);
+    vehicle = call.reg(s0);
 yardClappers:
     {
         const uint64_t s0Value8 = call.reg64(s0) | 0x2e00ull;
         const uint32_t s0Value9 = self + static_cast<uint32_t>(s0Value8);
         call.leave(a0, s0Value9);
         call.leave(s0, s0Value9);
+        vehicle = call.reg(s0);
     }
     if (call.callGuest(8, kClapperCheck, kYardClappersChecked)) return;
 yardClappersChecked:
@@ -14897,9 +14926,11 @@ cellCheck:
     f[0] = 0x43c80000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[12], 0x43c80000u));
     call.leave(s0, 0x4e0000);
+    vehicle = call.reg(s0);
     if (!bozo::fcond(ctx))
         goto debris;
-    call.leave(s0, call.reg(s0) + 0x5480); // kGridMessage
+    call.leave(s0, vehicle + 0x5480); // kGridMessage
+    vehicle = call.reg(s0);
     if (call.callGuest(8, kFptodp, kCellSizeConverted)) return;
 cellSizeConverted:
     call.move(a0, s0);
@@ -14925,6 +14956,7 @@ blimpUpdated:
     goto debris;
 city:
     call.leave(s0, 0x160000);
+    vehicle = call.reg(s0);
     if (call.callGuest(8, kCityUpdate, kCityUpdated)) return;
 cityUpdated:
     {
@@ -14938,6 +14970,7 @@ envHeliUpdated:
         const uint32_t s0Value11 = self + static_cast<uint32_t>(s0Value10);
         call.leave(a0, s0Value11);
         call.leave(s0, s0Value11);
+        vehicle = call.reg(s0);
     }
     if (call.callGuest(8, kElevatorCheck, kCityElevatorsChecked)) return;
 cityElevatorsChecked:
@@ -14977,6 +15010,7 @@ level7:
         const uint32_t s0Value13 = self + 0x162c00u;
         call.leave(a0, s0Value13);
         call.leave(s0, s0Value13);
+        vehicle = call.reg(s0);
     }
     if (call.callGuest(8, kElevatorCheck, kLevel7ElevatorsChecked)) return;
 level7ElevatorsChecked:
@@ -14987,6 +15021,7 @@ level7ElevatorsCleared:
         const uint32_t s0Value15 = self + 0x162e00u;
         call.leave(a0, s0Value15);
         call.leave(s0, s0Value15);
+        vehicle = call.reg(s0);
     }
     if (call.callGuest(8, kClapperCheck, kLevel7ClappersChecked)) return;
 level7ClappersChecked:
@@ -15010,6 +15045,7 @@ level10:
         const uint32_t s0Value17 = self + 0x162c00u;
         call.leave(a0, s0Value17);
         call.leave(s0, s0Value17);
+        vehicle = call.reg(s0);
     }
     if (call.callGuest(8, kElevatorCheck, kLevel10ElevatorsChecked)) return;
 level10ElevatorsChecked:

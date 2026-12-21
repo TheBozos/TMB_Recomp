@@ -89,7 +89,7 @@ TMB_ROUTINE(0x135a00, "InitGasTankAfter__7GasTanki", calls, none)
         const uint64_t which = call.reg64(a1);
         as<GasTankInitGasTankAfterFrame>(call.sp())->savedF20 = f[20];
         const uint64_t gasTank = call.reg64(a0);
-        const uint32_t a0Value2 = static_cast<uint32_t>(gasTank) + 0x20;
+        const uint32_t gasTankPlus32 = static_cast<uint32_t>(gasTank) + 0x20;
         f[20] = 0;
         as<GasTank>(static_cast<uint32_t>(gasTank))->falling = 0;
         as<GasTank>(static_cast<uint32_t>(gasTank))->dead = 0;
@@ -100,7 +100,7 @@ TMB_ROUTINE(0x135a00, "InitGasTankAfter__7GasTanki", calls, none)
         f[14] = 0u;
         as<GasTank>(static_cast<uint32_t>(gasTank))->hitPoints = 0xau;
         call.leave(v0, 0xa);
-        call.leave(a0, a0Value2);
+        call.leave(a0, gasTankPlus32);
         call.leave64(s0, gasTank);
         gasTankSaved = call.reg(s0);
         call.leave64(s1, which);
@@ -206,9 +206,9 @@ afterMathfSetFVector2:
         as<HierCsPool>(hierCsPool3)->collideMe = 1u;
         const uint32_t cs4 = as<GasTank>(gasTankSaved)->cs;
         const uint32_t a1Value2 = cs4 + 0x60;
-        const uint32_t a0Value6 = cs4 + 0x20;
+        const uint32_t cs4Plus32 = cs4 + 0x20;
         call.leave(v0, hierCsPool3);
-        call.leave(a0, a0Value6);
+        call.leave(a0, cs4Plus32);
         call.leave(a1, a1Value2);
     }
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH1)) return;
@@ -506,20 +506,20 @@ TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
         {
             const uint32_t cs = as<GasTank>(gasTankSaved)->cs;
             const uint64_t s2Value = call.reg64(s2);
-            const uint32_t a0Value2 = cs + 0x10;
-            call.leave(a0, a0Value2);
-            call.leave(a1, a0Value2);
+            const uint32_t csPlus16 = cs + 0x10;
+            call.leave(a0, csPlus16);
+            call.leave(a1, csPlus16);
             call.leave64(a2, s2Value);
         }
         if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1)) return;
     afterMathfAddVector1:
         {
             const uint32_t cs2 = as<GasTank>(gasTankSaved)->cs;
-            const uint32_t a2Value = gasTankSaved + 0x20;
+            const uint32_t gasTankSavedPlus32 = gasTankSaved + 0x20;
             const uint32_t a0Value3 = cs2 + 0x60;
             call.leave(a0, a0Value3);
             call.leave(a1, a0Value3);
-            call.leave(a2, a2Value);
+            call.leave(a2, gasTankSavedPlus32);
         }
         if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2)) return;
     afterMathfAddVector2:
@@ -546,13 +546,13 @@ TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
         {
             {
                 f[0] = 0x3f400000u;
-                const uint32_t a1Value2 = cs8 + 0x10;
+                const uint32_t cs8Plus16 = cs8 + 0x10;
                 as<FVector>(cs8 + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(c56_8395));
                 const uint64_t s2Value2 = call.reg64(s2);
                 as<GasTank>(gasTankSaved)->verticalSpeed = 0x3f400000u;
                 call.leave(at, 0x3f400000);
                 call.leave64(a0, s2Value2);
-                call.leave(a1, a1Value2);
+                call.leave(a1, cs8Plus16);
             }
             if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector)) return;
         afterMathfCopyVector:
@@ -662,9 +662,9 @@ TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
             f[24] = f[20];
             const uint32_t cs4 = as<GasTank>(gasTankSaved)->cs;
             f[12] = f[21];
-            const uint32_t a0Value9 = cs4 + 0x10;
+            const uint32_t cs4Plus16 = cs4 + 0x10;
             f[13] = f[20];
-            call.leave(a0, a0Value9);
+            call.leave(a0, cs4Plus16);
             call.leave(a1, 0x17);
             call.leave(a2, 0);
         }
@@ -674,10 +674,10 @@ TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
             f[23] = 0xc3160000u;
             const uint32_t cs5 = as<GasTank>(gasTankSaved)->cs;
             f[12] = f[21];
-            const uint32_t a0Value10 = cs5 + 0x10;
+            const uint32_t cs5Plus16 = cs5 + 0x10;
             f[13] = f[20];
             call.leave(at, 0xc3160000u);
-            call.leave(a0, a0Value10);
+            call.leave(a0, cs5Plus16);
             call.leave(a1, 3);
             call.leave(a2, 0);
         }
@@ -687,10 +687,10 @@ TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
             f[22] = 0x43160000u;
             const uint32_t cs6 = as<GasTank>(gasTankSaved)->cs;
             f[12] = f[21];
-            const uint32_t a0Value11 = cs6 + 0x10;
+            const uint32_t cs6Plus16 = cs6 + 0x10;
             f[13] = f[20];
             call.leave(at, 0x43160000);
-            call.leave(a0, a0Value11);
+            call.leave(a0, cs6Plus16);
             call.leave(a1, 8);
             call.leave(a2, 0);
         }
@@ -699,9 +699,9 @@ TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
         {
             const uint32_t cs7 = as<GasTank>(gasTankSaved)->cs;
             f[12] = f[21];
-            const uint32_t a0Value12 = cs7 + 0x10;
+            const uint32_t cs7Plus16 = cs7 + 0x10;
             f[13] = f[20];
-            call.leave(a0, a0Value12);
+            call.leave(a0, cs7Plus16);
             call.leave(a1, 0x35);
             call.leave(a2, 0);
             call.leave(s3, 4);
@@ -1296,11 +1296,11 @@ TMB_ROUTINE(0x136378, "TakeHit__7GasTankP8_fvectorii", calls, none)
             f[13] = 0u;
             as<GasTank>(self)->landed = 0;
             as<GasTank>(self)->falling = 1u;
-            const uint32_t a0Value2 = cs + 0x10;
+            const uint32_t csPlus16 = cs + 0x10;
             as<GasTank>(self)->verticalSpeed = 0x3fc00000u;
             call.leave(at, 0x3fc00000);
             call.leave(v0, 1);
-            call.leave(a0, a0Value2);
+            call.leave(a0, csPlus16);
             call.leave(a1, 0x17);
             call.leave(a2, 0);
         }
@@ -1310,8 +1310,8 @@ TMB_ROUTINE(0x136378, "TakeHit__7GasTankP8_fvectorii", calls, none)
             const uint32_t cs2 = as<GasTank>(self)->cs;
             f[12] = f[21];
             f[13] = f[20];
-            const uint32_t a0Value3 = cs2 + 0x10;
-            call.leave(a0, a0Value3);
+            const uint32_t cs2Plus16 = cs2 + 0x10;
+            call.leave(a0, cs2Plus16);
             call.leave(a1, 3);
             call.leave(a2, 0);
         }
@@ -1321,8 +1321,8 @@ TMB_ROUTINE(0x136378, "TakeHit__7GasTankP8_fvectorii", calls, none)
             const uint32_t cs3 = as<GasTank>(self)->cs;
             f[12] = f[21];
             f[13] = f[20];
-            const uint32_t a0Value4 = cs3 + 0x10;
-            call.leave(a0, a0Value4);
+            const uint32_t cs3Plus16 = cs3 + 0x10;
+            call.leave(a0, cs3Plus16);
             call.leave(a1, 8);
             call.leave(a2, 0);
         }
@@ -1335,9 +1335,9 @@ TMB_ROUTINE(0x136378, "TakeHit__7GasTankP8_fvectorii", calls, none)
             const uint64_t savedRa = as<GasTankTakeHitFrame>(call.sp())->savedRa;
             const uint64_t savedS0 = as<GasTankTakeHitFrame>(call.sp())->savedS0;
             f[21] = as<GasTankTakeHitFrame>(call.sp())->savedF21;
-            const uint32_t a0Value5 = cs4 + 0x10;
+            const uint32_t cs4Plus16 = cs4 + 0x10;
             f[20] = as<GasTankTakeHitFrame>(call.sp())->savedF20;
-            call.leave(a0, a0Value5);
+            call.leave(a0, cs4Plus16);
             call.leave(a1, 0x35);
             call.leave(a2, 0);
             call.leave64(s0, savedS0);

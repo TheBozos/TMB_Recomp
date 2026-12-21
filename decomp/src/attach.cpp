@@ -353,8 +353,8 @@ afterDbGetCSForModel:
 afterHierSetCsDrawMe:
     {
         const uint32_t shadowCs = as<Vehicle>(call.reg(s0))->shadowCs;
-        const uint32_t a0Value2 = shadowCs + 0x20;
-        call.leave(a0, a0Value2);
+        const uint32_t shadowCsPlus32 = shadowCs + 0x20;
+        call.leave(a0, shadowCsPlus32);
     }
     if (call.callGuest(8, kMathfUnitMatrix, kAfterMathfUnitMatrix)) return;
 afterMathfUnitMatrix:
@@ -425,11 +425,11 @@ TMB_ROUTINE(0x108998, "attachAddTurbo__7VehicleP9_hierhead", calls, none)
     {
         {
             const uint32_t v1Value3 = s0Value << 4;
-            const uint32_t a0Value2 = children + 0x10;
+            const uint32_t childrenPlus16 = children + 0x10;
             const uint32_t v1Value4 = v1Value3 + 0x2cd0;
             const uint32_t v1Value5 = static_cast<uint32_t>(vehicle4) + v1Value4;
             call.leave(v1, v1Value5);
-            call.leave(a0, a0Value2);
+            call.leave(a0, childrenPlus16);
         }
         tmb::decomp::lifted::ld128(call, call.reg(a0), &call.ctx->r[v0]);
         tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);

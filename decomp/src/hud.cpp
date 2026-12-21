@@ -3826,14 +3826,14 @@ haveLockOn:
         const uint32_t cs = as<Vehicle>(call.reg(a1))->cs;
         const uint32_t v0Value3 = playerIndex << 2;
         const uint32_t v1Value3 = v1Value2 + v0Value3;
-        const uint32_t a1Value2 = cs + 0x10;
+        const uint32_t csPlus16 = cs + 0x10;
         const uint32_t cs2 = element<&Camera::cs>(v1Value3 + 0x370);
-        const uint32_t a2Value5 = cs2 + 0x10;
+        const uint32_t cs2Plus16 = cs2 + 0x10;
         call.leave(v0, v0Value3);
         call.leave(v1, v1Value3);
         call.leave(a0, s0Value);
-        call.leave(a1, a1Value2);
-        call.leave(a2, a2Value5);
+        call.leave(a1, csPlus16);
+        call.leave(a2, cs2Plus16);
         call.leave(s0, s0Value);
         call.leave(s1, 0x150000);
     }
@@ -3860,13 +3860,13 @@ toTarget:
         aimZ2 = bozo::fmul(ctx, aimZ, c0_1);
         f[1] = aimZ2;
         as<HudBuildReticleStuffFrame>(call.sp())->aimX = aimX3;
-        const uint32_t a1Value3 = cs3 + 0x10;
+        const uint32_t cs3Plus16 = cs3 + 0x10;
         as<HudBuildReticleStuffFrame>(call.sp())->aimY = aimY2;
         as<HudBuildReticleStuffFrame>(call.sp())->aimZ = aimZ2;
         call.leave(v0, v0Value4);
         call.leave(v1, v1Value5);
         call.leave64(a0, s0Value2);
-        call.leave(a1, a1Value3);
+        call.leave(a1, cs3Plus16);
         call.leave64(a2, s0Value3);
     }
     if (call.callGuest(8, kMathfAddVector, kAimPoint)) return;
@@ -8016,8 +8016,8 @@ gotView:
             const uint32_t cs = as<Vehicle>(vehicle)->cs;
             const uint32_t a1Value = call.sp() + offsetof(HudBuildLaserStuffFrame, offsetAXY);
             const uint64_t s2Value2 = call.reg64(s2);
-            const uint32_t a0Value = cs + 0x20;
-            call.leave(a0, a0Value);
+            const uint32_t csPlus32 = cs + 0x20;
+            call.leave(a0, csPlus32);
             call.leave(a1, a1Value);
             call.leave64(a2, s2Value2);
         }
@@ -8809,10 +8809,10 @@ corners:
         const uint32_t v0Value16 = call.reg(v0) << 4;
         const uint32_t height = as<HudBuildChargeUpBarFrame>(call.sp())->height;
         const uint32_t v0Value17 = v0Value16 + call.reg(s1);
-        const uint32_t a2Value = centerX - 0x36;
+        const uint32_t centerXMinus54 = centerX - 0x36;
         call.leave(v0, v0Value17);
         call.leave(v1, height);
-        call.leave(a2, a2Value);
+        call.leave(a2, centerXMinus54);
         call.leave(a3, 0xff0000);
     }
     tmb::decomp::lifted::st128(call, call.reg(v0), &call.ctx->r[a0]);
@@ -10074,11 +10074,11 @@ gotSize:
                     const uint32_t centerY = as<HudBuildOverheatBarFrame>(call.sp())->centerY;
                     const uint32_t v1Value7 = centerX + v0Value11;
                     const uint32_t s4Value = v1Value7 - 0x1e;
-                    const uint32_t s3Value = centerY - 0xa;
+                    const uint32_t centerYMinus10 = centerY - 0xa;
                     call.leave(v0, v0Value11);
                     call.leave(v1, v1Value7);
                     call.leave(a0, centerY);
-                    call.leave(s3, s3Value);
+                    call.leave(s3, centerYMinus10);
                     call.leave(s4, s4Value);
                 }
                 goto placed;
@@ -10099,10 +10099,10 @@ low:
         const uint32_t centerY2 = as<HudBuildOverheatBarFrame>(call.sp())->centerY;
         const uint32_t v1Value8 = centerX2 + v0Value12;
         const uint32_t s4Value2 = v1Value8 - 0x1e;
-        const uint32_t s3Value2 = centerY2 + 0x28;
+        const uint32_t centerY2Plus40 = centerY2 + 0x28;
         call.leave(v1, v1Value8);
         call.leave(a0, centerY2);
-        call.leave(s3, s3Value2);
+        call.leave(s3, centerY2Plus40);
         call.leave(s4, s4Value2);
     }
 placed:
@@ -10692,9 +10692,9 @@ placeRadar:
     f[0] = 0x3f024dd3u; // 0.509f
     f[1] = 0x3c03126fu; // 0.008f
     f[2] = 0xbec41893u; // -0.383f
-    as<HudUpdateHUDPositionFrame>(call.sp())->offsetX = f[0];
-    as<HudUpdateHUDPositionFrame>(call.sp())->offsetY = f[1];
-    as<HudUpdateHUDPositionFrame>(call.sp())->offsetZ = f[2];
+    as<HudUpdateHUDPositionFrame>(call.sp())->offsetX = 0x3f024dd3u;
+    as<HudUpdateHUDPositionFrame>(call.sp())->offsetY = 0x3c03126fu;
+    as<HudUpdateHUDPositionFrame>(call.sp())->offsetZ = 0xbec41893u;
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13ceb4))
         tmb::decomp::lifted::ld128(call, call.reg(s2), &vf[11]);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13ceb8))
@@ -11052,11 +11052,11 @@ afterUpdateWeaponDisplay:
             const uint32_t v1Value5 = call.reg(v1) + v0Value24;
             const uint32_t a0Value3 = call.reg(a0) + 0x10;
             const uint32_t cs2 = element<&Camera::cs>(v1Value5 + 0x370);
-            const uint32_t a1Value3 = cs2 + 0x10;
+            const uint32_t cs2Plus16 = cs2 + 0x10;
             call.leave(v0, v0Value24);
             call.leave(v1, v1Value5);
             call.leave(a0, a0Value3);
-            call.leave(a1, a1Value3);
+            call.leave(a1, cs2Plus16);
         }
         if (call.callGuest(8, kMathfAddVector, kAfterAimPlace)) return;
     afterAimPlace:
@@ -11069,11 +11069,11 @@ afterUpdateWeaponDisplay:
             const uint32_t v1Value6 = call.reg(v1) + v0Value25;
             const uint32_t a0Value4 = call.reg(a0) + 0x20;
             const uint32_t cs3 = element<&Camera::cs>(v1Value6 + 0x370);
-            const uint32_t a1Value4 = cs3 + 0x20;
+            const uint32_t cs3Plus32 = cs3 + 0x20;
             call.leave(v0, v0Value25);
             call.leave(v1, v1Value6);
             call.leave(a0, a0Value4);
-            call.leave(a1, a1Value4);
+            call.leave(a1, cs3Plus32);
         }
         if (call.callGuest(8, kMathfCopyMatrix, kMarker)) return;
     }
@@ -11171,11 +11171,11 @@ afterMarkerPlace:
         const uint32_t v1Value9 = call.reg(v1) + v0Value28;
         const uint32_t a0Value5 = call.reg(a0) + 0x20;
         const uint32_t cs4 = element<&Camera::cs>(v1Value9 + 0x370);
-        const uint32_t a1Value6 = cs4 + 0x20;
+        const uint32_t cs4Plus32 = cs4 + 0x20;
         call.leave(v0, v0Value28);
         call.leave(v1, v1Value9);
         call.leave(a0, a0Value5);
-        call.leave(a1, a1Value6);
+        call.leave(a1, cs4Plus32);
     }
     if (call.callGuest(8, kMathfCopyMatrix, kAfterMarkerMatrix)) return;
 afterMarkerMatrix:
@@ -11277,11 +11277,11 @@ afterSpectreOffset:
         const uint32_t v1Value12 = call.reg(v1) + v0Value32;
         const uint32_t a0Value6 = call.reg(a0) + 0x10;
         const uint32_t cs6 = element<&Camera::cs>(v1Value12 + 0x370);
-        const uint32_t a1Value8 = cs6 + 0x10;
+        const uint32_t cs6Plus16 = cs6 + 0x10;
         call.leave(v0, v0Value32);
         call.leave(v1, v1Value12);
         call.leave(a0, a0Value6);
-        call.leave(a1, a1Value8);
+        call.leave(a1, cs6Plus16);
     }
     if (call.callGuest(8, kMathfAddVector, kAfterSpectrePlace)) return;
 afterSpectrePlace:
@@ -11294,11 +11294,11 @@ afterSpectrePlace:
         const uint32_t v1Value13 = call.reg(v1) + v0Value33;
         const uint32_t a0Value7 = call.reg(a0) + 0x20;
         const uint32_t cs7 = element<&Camera::cs>(v1Value13 + 0x370);
-        const uint32_t a1Value9 = cs7 + 0x20;
+        const uint32_t cs7Plus32 = cs7 + 0x20;
         call.leave(v0, v0Value33);
         call.leave(v1, v1Value13);
         call.leave(a0, a0Value7);
-        call.leave(a1, a1Value9);
+        call.leave(a1, cs7Plus32);
     }
     if (call.callGuest(8, kMathfCopyMatrix, kAfterSpectreCamera)) return;
 afterSpectreCamera:
@@ -12455,11 +12455,11 @@ TMB_ROUTINE(0x13eb40, "BuildRadarStuff__3HudP6QwDatai", calls, none)
     uint32_t t1Value4;
     uint32_t v0Value130;
     uint32_t v0Value133;
-    uint32_t v0Value135;
+    uint32_t state3Minus1Below2;
     uint32_t qwData28;
     uint32_t qwData46;
     uint32_t v0Value89;
-    uint32_t v0Value91;
+    uint32_t stateMinus1Below2;
     uint32_t v0Value94;
     uint32_t v1Value66;
     uint32_t v1Value67;
@@ -12991,9 +12991,9 @@ markerCross:
         const uint32_t qwCount17 = as<Hud>(call.reg(s1))->qwCount;
         const uint32_t a1Value8 = s5Value2 + 0x60;
         const uint32_t t0Value2 = s5Value2 + 8;
-        const uint32_t t3Value2 = word12 - 0x30;
+        const uint32_t word12Minus48 = word12 - 0x30;
         const uint32_t v0Value28 = qwCount17 << 4;
-        const uint32_t t2Value2 = word12 + 0x30;
+        const uint32_t word12Plus48 = word12 + 0x30;
         const uint32_t qwData23 = v0Value28 + call.reg(s2);
         const uint32_t t1Value3 = s5Value2 - 0x8;
         as<QwData>(qwData23)->word0 = word02;
@@ -13015,8 +13015,8 @@ markerCross:
         call.leave(a1, a1Value8);
         call.leave(t0, t0Value2);
         call.leave(t1, t1Value3);
-        call.leave(t2, t2Value2);
-        call.leave(t3, t3Value2);
+        call.leave(t2, word12Plus48);
+        call.leave(t3, word12Minus48);
         call.leave(s4, word12);
         call.leave(s5, s5Value2);
     }
@@ -13229,9 +13229,9 @@ markerDiamond:
         const uint32_t qwCount38 = as<Hud>(call.reg(s1))->qwCount;
         const uint32_t a1Value11 = s5Value3 + 0x48;
         const uint32_t t2Value4 = s5Value3 + 8;
-        const uint32_t t4Value4 = word13 - 0x24;
+        const uint32_t word13Minus36 = word13 - 0x24;
         const uint32_t v0Value64 = qwCount38 << 4;
-        const uint32_t t3Value4 = word13 + 0x24;
+        const uint32_t word13Plus36 = word13 + 0x24;
         const uint32_t qwData40 = v0Value64 + call.reg(s2);
         const uint32_t t1Value5 = s5Value3 - 0x8;
         as<QwData>(qwData40)->word0 = word03;
@@ -13253,8 +13253,8 @@ markerDiamond:
         call.leave(a1, a1Value11);
         call.leave(t1, t1Value5);
         call.leave(t2, t2Value4);
-        call.leave(t3, t3Value4);
-        call.leave(t4, t4Value4);
+        call.leave(t3, word13Plus36);
+        call.leave(t4, word13Minus36);
         call.leave(s4, word13);
         call.leave(s5, s5Value3);
     }
@@ -13453,11 +13453,11 @@ blip:
     }
     {
         const uint32_t state = as<Vehicle>(call.reg(s0))->state;
-        const uint32_t v0Value90 = state - 0x1;
-        v0Value91 = wide(v0Value90) < 0x2ull;
+        const uint32_t stateMinus1 = state - 0x1;
+        stateMinus1Below2 = wide(stateMinus1) < 0x2ull;
     }
     {
-        const bool c = wide(v0Value91) != 0;
+        const bool c = wide(stateMinus1Below2) != 0;
         call.leave(v0, 1);
         if (!c)
         {
@@ -13679,8 +13679,8 @@ blipPickupCount:
             // type: v0 Weapon
             {
                 const uint32_t model = as<Weapon>(call.reg(v0))->model;
-                const uint32_t a1Value19 = model + 0x10;
-                call.leave(a1, a1Value19);
+                const uint32_t modelPlus16 = model + 0x10;
+                call.leave(a1, modelPlus16);
             }
             if (call.callGuest(8, kMathfManhatDist, kAfterMathfManhatDist4)) return;
         afterMathfManhatDist4:
@@ -13719,10 +13719,10 @@ blipPosition:
         const uint32_t v0Value105 = game5 + 0x1a8000u;
         // type: v0Value105 TheGame 0x1a8000
         const uint32_t cs = fieldAt<&FinalBoss::cs>(v0Value105 + 0x3500);
-        const uint32_t a1Value20 = cs + 0x10;
+        const uint32_t csPlus16 = cs + 0x10;
         call.leave(v0, v0Value105);
         call.leave64(v1, 0x1a8000ull);
-        call.leave(a1, a1Value20);
+        call.leave(a1, csPlus16);
     }
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector1)) return;
 afterMathfCopyVector1:
@@ -14230,11 +14230,11 @@ bar:
     }
     {
         const uint32_t state3 = as<Vehicle>(call.reg(s0))->state;
-        const uint32_t v0Value134 = state3 - 0x1;
-        v0Value135 = wide(v0Value134) < 0x2ull;
+        const uint32_t state3Minus1 = state3 - 0x1;
+        state3Minus1Below2 = wide(state3Minus1) < 0x2ull;
     }
     {
-        const bool c = wide(v0Value135) != 0;
+        const bool c = wide(state3Minus1Below2) != 0;
         call.leave(v0, 1);
         if (!c)
         {
@@ -14281,10 +14281,10 @@ afterGetIdColor2:
             // type: v0Value137 TheGame 0x1a8000
             const uint32_t cs2 = fieldAt<&FinalBoss::cs>(v0Value137 + 0x3500);
             const uint64_t s7Value = call.reg64(s7);
-            const uint32_t a1Value22 = cs2 + 0x10;
+            const uint32_t cs2Plus16 = cs2 + 0x10;
             call.leave(v0, v0Value137);
             call.leave64(a0, s7Value);
-            call.leave(a1, a1Value22);
+            call.leave(a1, cs2Plus16);
         }
         if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector3)) return;
     afterMathfCopyVector3:

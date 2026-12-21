@@ -1576,6 +1576,7 @@ TMB_ROUTINE(0x1d3ec8, "hierAnimTransNode", calls, v0)
     };
     constexpr uint64_t kPreMultiply = 0x10000, kPostMultiply = 0x20000;
     constexpr uint32_t kOne = 0x3f800000;
+    uint32_t intCell = call.reg(s3); // what s3 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     const auto close = [&] { call.close64(0xa0, {{ra, 0x90}, {s3, 0x80}, {s2, 0x70}, {s1, 0x60}, {s0, 0x50}}); };
@@ -1595,6 +1596,7 @@ TMB_ROUTINE(0x1d3ec8, "hierAnimTransNode", calls, v0)
             call.leave64(s1, a0Value);
             call.leave64(s2, a1Value);
             call.leave64(s3, a2Value);
+            intCell = call.reg(s3);
         }
         if (a1Value != 0)
             call.move(s0, v0);
@@ -1629,7 +1631,7 @@ TMB_ROUTINE(0x1d3ec8, "hierAnimTransNode", calls, v0)
         bozo::fcompare(ctx, bozo::ps2f::eq(f[1], 0u));
         if (bozo::fcond(ctx) || call.reg64(s0) == 0)
         {
-            as<IntCell>(call.reg(s3))->value = 0;
+            as<IntCell>(intCell)->value = 0;
             call.leave(v0, 0);
             return close();
         }
@@ -1761,7 +1763,7 @@ add:
 made:
     call.leave(v1, 1);
     call.move(v0, s2);
-    as<IntCell>(call.reg(s3))->value = 1;
+    as<IntCell>(intCell)->value = 1;
     close();
 }
 TMB_RESUMES(0x1d3ec8, 0x1d3f04u, 0x1d4040u, 0x1d4070u, 0x1d4080u, 0x1d4098u, 0x1d40a4u, 0x1d40c4u, 0x1d40d4u, 0x1d40e4u);
@@ -3758,13 +3760,13 @@ scaleChildren:
         const uint32_t matDepth10 = matDepth2 + 1;
         // type: hierScratchpad13 HierScratchpad
         as<HierScratchpad>(0x70000000u)->matDepth = matDepth10;
-        const uint32_t a2Value = boundsHalf - 0x1;
+        const uint32_t boundsHalfMinus1 = boundsHalf - 0x1;
         as<HierTraverseFrame>(call.sp())->nextNode = word2c;
         call.leave(at, 0x70000000u);
         call.leave(v0, matDepth10);
         call.leave(v1, boundsHalf);
         call.leave(a0, word2c);
-        call.leave(a2, a2Value);
+        call.leave(a2, boundsHalfMinus1);
     }
     if (static_cast<int64_t>(call.reg64(a2)) <= 0) { if (call.checkpoint(32, kNextNode)) { return; } goto nextNode; }
     {
@@ -3864,14 +3866,14 @@ animChildren:
         const uint32_t childCount2 = as<animtransform>(call.reg(s1))->childCount;
         const uint32_t matDepth11 = matDepth6 + 1;
         as<HierTraverseFrame>(call.sp())->nextNode = firstChild;
-        const uint32_t s0Value3 = childCount2 - 0x1;
+        const uint32_t childCount2Minus1 = childCount2 - 0x1;
         // type: hierScratchpad15 HierScratchpad
         as<HierScratchpad>(0x70000000u)->matDepth = matDepth11;
         call.leave(at, 0x70000000u);
         call.leave(v0, matDepth11);
         call.leave(v1, firstChild);
         call.leave(a0, childCount2);
-        call.leave(s0, s0Value3);
+        call.leave(s0, childCount2Minus1);
     }
     if (static_cast<int64_t>(call.reg64(s0)) <= 0) { call.leave(s0, as<HierTraverseFrame>(call.sp())->nextNode); if (call.checkpoint(32, kNode)) { return; } goto node; }
     if (call.callGuest(8, kVu0WaitForIt, kVu0Idle))
@@ -4021,7 +4023,7 @@ TMB_ROUTINE(0x1d3978, "hierObjectNode__FP11_hierobjectP14_hierstackinfoP10_hiers
     uint32_t firstDmaObj;
     uint32_t alpCount;
     uint32_t queuedObjs;
-    uint32_t v0Value16;
+    uint32_t queuedObjs2Below11;
     uint64_t v0Value2;
     uint64_t v0Value4;
     uint64_t v0Value6;
@@ -4412,10 +4414,10 @@ addObject:
             {
                 // type: hierScratchpad7 HierScratchpad
                 const uint32_t queuedObjs2 = as<HierScratchpad>(0x70000000u)->queuedObjs;
-                v0Value16 = wide(queuedObjs2) < 0xbull;
+                queuedObjs2Below11 = wide(queuedObjs2) < 0xbull;
             }
             {
-                const bool c = wide(v0Value16) != 0;
+                const bool c = wide(queuedObjs2Below11) != 0;
                 call.leave(v0, 1);
                 if (!c)
                 {

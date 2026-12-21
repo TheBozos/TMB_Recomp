@@ -2342,8 +2342,8 @@ updateArcs:
         const uint32_t count_4fb9c8 = sdata->count_4fb9c8;
         const uint32_t s3Value2 = call.reg(v0) - 0x1ea0;
         // type: s3Value2 GameBss 0x2160
-        const uint32_t v0Value27 = count_4fb9c8 - 1u;
-        call.leave(v0, v0Value27);
+        const uint32_t count_4fb9c8Minus1 = count_4fb9c8 - 1u;
+        call.leave(v0, count_4fb9c8Minus1);
         call.leave(t1, count_4fb9c8);
         call.leave(s0, 1);
         call.leave(s1, 0xffffffffu);

@@ -404,17 +404,17 @@ TMB_ROUTINE(0x1ff278, "zipInflateCodes__FP4huftT0ii", calls, none)
     uint32_t huft4;
     uint32_t s5Value;
     uint32_t v0Value12;
-    uint32_t v0Value17;
+    uint32_t e2Below17;
     uint32_t v0Value21;
     uint32_t v0Value27;
     uint32_t v0Value3;
-    uint32_t v0Value32;
+    uint32_t e3Below17;
     uint32_t v0Value33;
     uint32_t v0Value36;
-    uint32_t v0Value41;
+    uint32_t e4Below17;
     uint32_t v0Value42;
     uint32_t v0Value45;
-    uint32_t v0Value8;
+    uint32_t eBelow17;
     uint32_t v0Value9;
     uint32_t v1Value10;
     uint32_t v1Value6;
@@ -581,13 +581,13 @@ resume1ff328:
         const uint32_t v0Value7 = static_cast<uint32_t>(v0Value6) << 3;
         huft2 = tl + v0Value7;
         const uint32_t e = as<huft>(huft2)->e;
-        v0Value8 = wide(e) < 0x11ull;
-        call.leave(v0, v0Value8);
+        eBelow17 = wide(e) < 0x11ull;
+        call.leave(v0, eBelow17);
         call.leave(v1, tl);
         call.leave(s0, e);
         call.leave(s4, huft2);
     }
-    if (wide(v0Value8) != 0)
+    if (wide(eBelow17) != 0)
     {
         call.leave(v0, as<huft>(huft2)->b);
         goto resume1ff3e4;
@@ -655,14 +655,14 @@ resume1ff3b4:
         const uint32_t v0Value16 = static_cast<uint32_t>(v0Value15) << 3;
         const uint32_t huft3 = v + v0Value16;
         const uint32_t e2 = as<huft>(huft3)->e;
-        v0Value17 = wide(e2) < 0x11ull;
-        call.leave(v0, v0Value17);
+        e2Below17 = wide(e2) < 0x11ull;
+        call.leave(v0, e2Below17);
         call.leave(a0, mask_bits4);
         call.leave(a1, v);
         call.leave(s0, e2);
         call.leave(s4, huft3);
     }
-    if (wide(v0Value17) == 0)
+    if (wide(e2Below17) == 0)
     {
         if (call.checkpoint(32, kLoop1ff360)) return;
         goto loop1ff360;
@@ -790,14 +790,14 @@ resume1ff4d0:
         const uint32_t v0Value31 = static_cast<uint32_t>(v0Value30) << 3;
         huft4 = td + v0Value31;
         const uint32_t e3 = as<huft>(huft4)->e;
-        v0Value32 = wide(e3) < 0x11ull;
-        call.leave(v0, v0Value32);
+        e3Below17 = wide(e3) < 0x11ull;
+        call.leave(v0, e3Below17);
         call.leave(v1, md);
         call.leave(a0, td);
         call.leave(s0, e3);
         call.leave(s4, huft4);
     }
-    if (wide(v0Value32) != 0)
+    if (wide(e3Below17) != 0)
     {
         call.leave(v1, as<huft>(huft4)->b);
         goto resume1ff594;
@@ -869,14 +869,14 @@ resume1ff564:
         const uint32_t v0Value40 = static_cast<uint32_t>(v0Value39) << 3;
         const uint32_t huft5 = v2 + v0Value40;
         const uint32_t e4 = as<huft>(huft5)->e;
-        v0Value41 = wide(e4) < 0x11ull;
-        call.leave(v0, v0Value41);
+        e4Below17 = wide(e4) < 0x11ull;
+        call.leave(v0, e4Below17);
         call.leave(a0, mask_bits6);
         call.leave(a1, v2);
         call.leave(s0, e4);
         call.leave(s4, huft5);
     }
-    if (wide(v0Value41) == 0)
+    if (wide(e4Below17) == 0)
     {
         if (call.checkpoint(32, kLoop1ff508)) return;
         goto loop1ff508;
@@ -1701,11 +1701,11 @@ resume1ffa74:
         const uint32_t t9Value = call.reg(t1) << 2;
         as<ZipBuildHuffmanTableFrame>(call.sp())->valuesEnd = valuesEnd;
         as<ZipBuildHuffmanTableFrame>(call.sp())->minusOne = 0xffffffffu;
-        const uint32_t s2Value = levelBits3 - 0x4;
+        const uint32_t levelBits3Minus4 = levelBits3 - 0x4;
         call.leave64(a1, 0xffffffffffffffffull);
         call.leave(a2, levelBits3);
         call.leave(t6, 0xfffffffcu);
-        call.leave(s2, s2Value);
+        call.leave(s2, levelBits3Minus4);
         call.leave(t9, t9Value);
     }
 loop1ffad0:
@@ -2661,11 +2661,11 @@ TMB_ROUTINE(0x200260, "zipInflateBlockDynamic__Fv", calls, none)
     uint32_t a0Value4;
     uint32_t a0Value6;
     uint32_t s4Value3;
-    uint32_t v0Value;
+    uint32_t g_bitCountBelow5;
     uint32_t v0Value10;
-    uint32_t v0Value13;
+    uint32_t ndBelow31;
     uint32_t v0Value17;
-    uint32_t v0Value32;
+    uint32_t valueNBelow16;
     uint32_t v0Value35;
     uint32_t v0Value38;
     uint32_t v0Value4;
@@ -2813,13 +2813,13 @@ TMB_ROUTINE(0x200260, "zipInflateBlockDynamic__Fv", calls, none)
     call.open64(0x5b0, {{s0, 0x510}, {s1, 0x520}, {ra, 0x5a0}, {fp, 0x590}, {s7, 0x580}, {s6, 0x570}, {s5, 0x560}, {s4, 0x550}, {s3, 0x540}, {s2, 0x530}});
     {
         const uint32_t g_bitCount = sdata->G_bitCount;
-        v0Value = wide(g_bitCount) < 0x5ull;
+        g_bitCountBelow5 = wide(g_bitCount) < 0x5ull;
         const uint64_t g_bitBucket = sdata->G_bitBucket;
-        call.leave(v0, v0Value);
+        call.leave(v0, g_bitCountBelow5);
         call.leave(s0, g_bitCount);
         call.leave64(s1, g_bitBucket);
     }
-    if (wide(v0Value) == 0)
+    if (wide(g_bitCountBelow5) == 0)
         goto resume2002cc;
     call.leave(s7, 0x4f0000);
 loop2002a0:
@@ -2950,11 +2950,11 @@ resume200384:
         goto resume20088c;
     {
         const uint32_t nd = as<ZipInflateBlockDynamicFrame>(call.sp())->nd;
-        v0Value13 = wide(nd) < 0x1full;
+        ndBelow31 = wide(nd) < 0x1full;
         call.leave(v1, nd);
     }
     {
-        const bool c = wide(v0Value13) == 0;
+        const bool c = wide(ndBelow31) == 0;
         call.leave(v0, 1);
         if (c)
             goto resume2008bc;
@@ -3181,14 +3181,14 @@ resume200580:
         const uint32_t s0Value9 = call.reg(s0) - b;
         const uint64_t s1Value10 = call.reg64(s1) >> (b & 63u);
         valueN = as<huft>(huft2)->valueN;
-        v0Value32 = wide(valueN) < 0x10ull;
+        valueNBelow16 = wide(valueN) < 0x10ull;
         call.leave(v1, huft2);
         call.leave(a2, valueN);
         call.leave(s0, s0Value9);
         call.leave64(s1, s1Value10);
     }
     {
-        const bool c = wide(v0Value32) == 0;
+        const bool c = wide(valueNBelow16) == 0;
         call.leave(v0, 0x10);
         if (!c)
         {

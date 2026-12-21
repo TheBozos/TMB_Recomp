@@ -452,7 +452,7 @@ TMB_ROUTINE(0x1ef090, "tdAnimTransNode__FP14_animtransformPP9_hierhead", calls, 
     uint64_t moveChannel1;
     uint64_t moveChannel2;
     uint64_t headWords;
-    uint32_t a2Value;
+    uint32_t childCountMinus1;
     uint32_t animated;
     uint32_t v0Value;
     uint64_t v0Value2;
@@ -816,13 +816,13 @@ afterInverseTransform:
     }
     {
         const uint32_t childCount = as<animtransform>(call.reg(s1))->childCount;
-        a2Value = childCount - 0x1;
+        childCountMinus1 = childCount - 0x1;
         // type: s4 HierHeadRef
         as<HierHeadRef>(hierHeadRef)->head = call.reg(v0);
         call.leave(v1, childCount);
-        call.leave(a2, a2Value);
+        call.leave(a2, childCountMinus1);
     }
-    if (wide(a2Value) != 0)
+    if (wide(childCountMinus1) != 0)
     {
         {
             const uint64_t s0Value2 = call.reg64(s0);
@@ -866,8 +866,8 @@ TMB_ROUTINE(0x1eec98, "tdTraverse__FP8_fvectorP9_tdResult", calls, none)
     uint32_t nextNode7;
     uint32_t v1Value3;
     uint32_t v1Value4;
-    uint32_t a2Value;
-    uint32_t a2Value2;
+    uint32_t childCountMinus1;
+    uint32_t childCountHalfMinus1;
     uint32_t tdTraverseJumps;
     uint64_t v0Value5;
     uint64_t v0Value7;
@@ -1003,22 +1003,22 @@ afterTdSphereTest:
     {
         const uint32_t childCount = as<hiergroup>(node)->childCount;
         const uint32_t firstChild = as<hiergroup>(node)->firstChild;
-        a2Value = childCount - 0x1;
+        childCountMinus1 = childCount - 0x1;
         as<TdTraverseFrame>(call.sp())->nextNode = firstChild;
         call.leave(v0, firstChild);
         call.leave(v1, childCount);
-        call.leave(a2, a2Value);
+        call.leave(a2, childCountMinus1);
     }
-    if (wide(a2Value) == 0)
+    if (wide(childCountMinus1) == 0)
     {
         if (call.checkpoint(32, kNextFromSp)) return;
         goto nextFromSp;
     }
     {
         const uint64_t tdCurStack = call.reg64(s1);
-        const uint32_t a0Value = node + 0x24;
+        const uint32_t nodePlus36 = node + 0x24;
         const uint32_t animInst = std::bit_cast<uint32_t>(as<TdCurStack>(static_cast<uint32_t>(tdCurStack))->animInst);
-        call.leave(a0, a0Value);
+        call.leave(a0, nodePlus36);
         call.leave64(a1, tdCurStack);
         call.leave(a3, animInst);
     }
@@ -1088,13 +1088,13 @@ translateGroup:
     {
         const uint32_t childCountHalf = as<hiertranslate>(node)->childCountHalf;
         const uint32_t firstChild2 = as<hiertranslate>(node)->firstChild;
-        a2Value2 = childCountHalf - 0x1;
+        childCountHalfMinus1 = childCountHalf - 0x1;
         as<TdTraverseFrame>(call.sp())->nextNode = firstChild2;
         call.leave(v0, firstChild2);
         call.leave(v1, childCountHalf);
-        call.leave(a2, a2Value2);
+        call.leave(a2, childCountHalfMinus1);
     }
-    if (wide(a2Value2) == 0)
+    if (wide(childCountHalfMinus1) == 0)
     {
         if (call.checkpoint(32, kNextFromSp)) return;
         goto nextFromSp;

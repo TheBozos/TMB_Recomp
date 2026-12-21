@@ -1840,9 +1840,9 @@ TMB_ROUTINE(0x166590, "lostLevelOverlay__Fv", calls, none)
     case kCardInput:
         {
             const uint32_t shell2 = sdata->shell;
-            const uint32_t a0Value = shell2 + kMemCard;
+            const uint32_t shell2PlusKMemCard = shell2 + kMemCard;
             call.leave(v0, shell2);
-            call.leave(a0, a0Value);
+            call.leave(a0, shell2PlusKMemCard);
             call.leave(a1, 0x54);
         }
         if (call.callGuest(8, kSaveGame, kSaved))
@@ -2426,12 +2426,12 @@ TMB_ROUTINE(0x166ea8, "lostEnduranceOverlay__Fv", calls, none)
         {
             const uint32_t shell2 = sdata->shell;
             const uint32_t v1Value = shell2 + call.reg(s0);
-            const uint32_t a0Value2 = shell2 + kMemCard;
+            const uint32_t shell2PlusKMemCard = shell2 + kMemCard;
             // type: v1Value ShellInfo 0x18000
             const uint32_t enduranceKills2 = fieldAt<&ShellInfo::enduranceKills>(v1Value + 0x1e38);
             call.leave(v0, shell2);
             call.leave(v1, v1Value);
-            call.leave(a0, a0Value2);
+            call.leave(a0, shell2PlusKMemCard);
             call.leave(a1, enduranceKills2);
         }
         if (call.callGuest(8, kSaveEndurance, kSaved))
@@ -3276,8 +3276,8 @@ playerDown:
             {
                 const uint64_t gCurrentMenuSelection7 = call.reg64(s1);
                 sdata->gCurrentMenuSelection = static_cast<uint32_t>(gCurrentMenuSelection7);
-                const uint32_t v0Value8 = static_cast<uint32_t>(gCurrentMenuSelection7) - 0x1;
-                call.leave(v0, v0Value8);
+                const uint32_t gCurrentMenuSelection7Minus1 = static_cast<uint32_t>(gCurrentMenuSelection7) - 0x1;
+                call.leave(v0, gCurrentMenuSelection7Minus1);
                 call.leave64(t0, gCurrentMenuSelection7);
             }
             call.leave(a3, call.reg(s3) + 0x64e8);
@@ -3328,8 +3328,8 @@ playerDown:
                     {
                         const uint64_t gCurrentMenuSelection8 = call.reg64(s1);
                         sdata->gCurrentMenuSelection = static_cast<uint32_t>(gCurrentMenuSelection8);
-                        const uint32_t v0Value10 = static_cast<uint32_t>(gCurrentMenuSelection8) - 0x1;
-                        call.leave(v0, v0Value10);
+                        const uint32_t gCurrentMenuSelection8Minus1 = static_cast<uint32_t>(gCurrentMenuSelection8) - 0x1;
+                        call.leave(v0, gCurrentMenuSelection8Minus1);
                         call.leave64(t0, gCurrentMenuSelection8);
                     }
                     call.leave(a3, call.reg(s3) + 0x64e8);
@@ -3507,8 +3507,8 @@ padUp:
         {
             const uint64_t gCurrentMenuSelection9 = call.reg64(s1);
             sdata->gCurrentMenuSelection = static_cast<uint32_t>(gCurrentMenuSelection9);
-            const uint32_t v0Value19 = static_cast<uint32_t>(gCurrentMenuSelection9) - 0x1;
-            call.leave(v0, v0Value19);
+            const uint32_t gCurrentMenuSelection9Minus1 = static_cast<uint32_t>(gCurrentMenuSelection9) - 0x1;
+            call.leave(v0, gCurrentMenuSelection9Minus1);
             call.leave64(t0, gCurrentMenuSelection9);
         }
         if (call.reg64(s1) == 0)
@@ -7737,8 +7737,8 @@ playerPrevChecked:
         {
             const uint64_t gCurrentMenuSelection = call.reg64(s1);
             sdata->gCurrentMenuSelection = static_cast<uint32_t>(gCurrentMenuSelection);
-            const uint32_t v0Value2 = static_cast<uint32_t>(gCurrentMenuSelection) - 0x1;
-            call.leave(v0, v0Value2);
+            const uint32_t gCurrentMenuSelectionMinus1 = static_cast<uint32_t>(gCurrentMenuSelection) - 0x1;
+            call.leave(v0, gCurrentMenuSelectionMinus1);
         }
     }
 playerPrevDivide:
@@ -7829,8 +7829,8 @@ prevChecked:
         {
             const uint64_t gCurrentMenuSelection2 = call.reg64(s1);
             sdata->gCurrentMenuSelection = static_cast<uint32_t>(gCurrentMenuSelection2);
-            const uint32_t v0Value5 = static_cast<uint32_t>(gCurrentMenuSelection2) - 0x1;
-            call.leave(v0, v0Value5);
+            const uint32_t gCurrentMenuSelection2Minus1 = static_cast<uint32_t>(gCurrentMenuSelection2) - 0x1;
+            call.leave(v0, gCurrentMenuSelection2Minus1);
         }
     }
 prevDivide:
@@ -8563,7 +8563,7 @@ TMB_ROUTINE(0x163500, "displayDialog__F13_shellOverlay", calls, none)
     uint32_t oddEven;
     uint64_t v0Value19;
     uint32_t v0Value22;
-    uint32_t v0Value7;
+    uint32_t overlay2BelowKOverlayCount;
     uint32_t v1Value;
     uint32_t viewVehicle;
     enum : uint32_t
@@ -9059,11 +9059,11 @@ afterViewUpdate:
 afterHier:
     {
         const uint32_t overlay2 = as<DisplayDialogFrame>(call.sp())->overlay;
-        v0Value7 = wide(overlay2) < kOverlayCount;
+        overlay2BelowKOverlayCount = wide(overlay2) < kOverlayCount;
         call.leave(v1, overlay2);
     }
     {
-        const bool c = wide(v0Value7) == 0;
+        const bool c = wide(overlay2BelowKOverlayCount) == 0;
         call.leave(v0, 0x4f0000);
         if (c)
             goto drawRest;

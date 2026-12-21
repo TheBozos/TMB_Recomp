@@ -119,10 +119,10 @@ TMB_ROUTINE(0x137210, "InitBeforeDbLoad__12HealthStands", calls, none)
         {
             {
                 const uint64_t healthStands = call.reg64(a0);
-                const uint32_t s0Value = static_cast<uint32_t>(healthStands) + 0x10;
+                const uint32_t healthStandsPlus16 = static_cast<uint32_t>(healthStands) + 0x10;
                 const uint64_t s2Value = healthStands;
                 healthStandsSaved = static_cast<uint32_t>(s2Value);
-                call.leave(s0, s0Value);
+                call.leave(s0, healthStandsPlus16);
                 call.leave(s1, 4);
                 call.leave64(s2, s2Value);
             }
@@ -673,7 +673,7 @@ checkArmed:
             // type: s1 HealthStandSlot
             as<HealthStandSlot>(healthStandSlot)->radarPulse = 0;
             const uint32_t id = as<HealthStandSlot>(healthStandSlot)->id;
-            const uint32_t a1Value = cs + 0x10;
+            const uint32_t csPlus16 = cs + 0x10;
             f[1] = call.reg(v1);
             asFloat = bozo::ps2f::fromInt(f[1]);
             f[1] = asFloat;
@@ -686,7 +686,7 @@ checkArmed:
             as<HealthStandSlot>(healthStandSlot)->healthPerFrame = healthPerFrame;
             call.leave(v0, 2);
             call.leave(a0, id);
-            call.leave(a1, a1Value);
+            call.leave(a1, csPlus16);
             call.leave64(a2, v1Value);
         }
         if (call.callGuest(8, kHealthStandSetFiring, kAfterHealthStandSetFiring)) return;
@@ -1093,7 +1093,7 @@ TMB_ROUTINE(0x136e18, "healthStandsUpdate__Fv", calls, none)
     uint32_t v0Value19;
     uint32_t healthStandCount;
     uint32_t numHealthStands;
-    uint32_t v0Value12;
+    uint32_t countdown2Below2;
     uint32_t v0Value7;
     uint64_t cornerB3;
     enum
@@ -1371,12 +1371,12 @@ checkFading:
     {
         const uint32_t countdown = as<HealthStandRecord>(healthStandRecord)->countdown;
         const uint32_t countdown2 = countdown - 0x1;
-        v0Value12 = wide(countdown2) < 0x2ull;
+        countdown2Below2 = wide(countdown2) < 0x2ull;
         as<HealthStandRecord>(healthStandRecord)->countdown = countdown2;
-        call.leave(v0, v0Value12);
+        call.leave(v0, countdown2Below2);
         call.leave(a0, countdown2);
     }
-    if (wide(v0Value12) != 0)
+    if (wide(countdown2Below2) != 0)
     {
         call.leave(at, 0x3f800000); // 1.0f
         f[20] = 0x3f800000u;
@@ -1751,10 +1751,10 @@ inert:
         v1Value2 = call.read<uint32_t>(stand + 4);
         const uint32_t v0Value5 = v0Value4 - 0x1;
         call.write<uint32_t>(stand + 8, v0Value5);
-        const uint32_t s5Value = count - 0x1;
+        const uint32_t countMinus1 = count - 0x1;
         call.leave(v0, 0xffffffffu);
         call.leave(v1, v1Value2);
-        call.leave(s5, s5Value);
+        call.leave(s5, countMinus1);
     }
     if (wide(v1Value2) == 0xffffffffffffffffull)
         goto inertNoCharges;
@@ -1797,11 +1797,11 @@ afterDptofp:
         call.write<uint32_t>(stand + 0x74, f[20]);
         // type: v0Value7 TheGame 0x150000
         viewCount3 = element<&TheGame::camera>(v0Value7 - 0x3f30).viewCount;
-        const uint32_t s5Value2 = count - 0x1;
+        const uint32_t countMinus12 = count - 0x1;
         call.leave(v0, v0Value7);
         call.leave(v1, viewCount3);
         call.leave(s0, game);
-        call.leave(s5, s5Value2);
+        call.leave(s5, countMinus12);
     }
     if (static_cast<int64_t>(wide(viewCount3)) <= 0)
         goto inertNoPlayers;
@@ -1933,7 +1933,7 @@ afterVehicleTakeHit:
     {
         {
             const uint32_t a0Value3 = call.read<uint32_t>(stand + 0xc);
-            const uint32_t s5Value3 = count - 0x1;
+            const uint32_t countMinus13 = count - 0x1;
             f[12] = 0x3f800000u;
             const uint32_t s6Value2 = stand + 0x50;
             const uint32_t s4Value = stand + 0x60;
@@ -1943,7 +1943,7 @@ afterVehicleTakeHit:
             call.leave(s2, s2Value);
             call.leave(s4, s4Value);
             count = call.reg(s4);
-            call.leave(s5, s5Value3);
+            call.leave(s5, countMinus13);
             call.leave(s6, s6Value2);
         }
         if (call.callGuest(8, kVehicleRestoreHealth, kAfterVehicleRestoreHealth)) return;

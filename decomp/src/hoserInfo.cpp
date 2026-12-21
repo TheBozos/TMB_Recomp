@@ -665,6 +665,7 @@ TMB_ROUTINE(0x1d60d0, "hoserClosestBookmark__FP9HoserInfoP8_fvector", calls, non
     {
         kMathfDist3 = 0x1dba40, kMeasured = 0x1d612c, kBookmark = 0x1d6118
     };
+    uint32_t hoserInfo = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t bestIndex = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t hoserBookmark = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -696,6 +697,7 @@ TMB_ROUTINE(0x1d60d0, "hoserClosestBookmark__FP9HoserInfoP8_fvector", calls, non
             call.leave(s1, s1Value);
             call.leave(s2, 0);
             call.leave64(s3, s3Value);
+            hoserInfo = call.reg(s3);
             call.leave(s4, 0xffffffffu);
             bestIndex = call.reg(s4);
             call.leave64(s5, s5Value);
@@ -741,7 +743,7 @@ advance:
     call.leave(v0, 0xffffffff);
     if (call.reg64(s4) != 0xffffffffffffffffull)
     {
-        as<HoserInfo>(call.reg(s3))->currentBookmark = bestIndex;
+        as<HoserInfo>(hoserInfo)->currentBookmark = bestIndex;
     }
     {
         const uint64_t s4Value = call.reg64(s4);
@@ -760,6 +762,7 @@ advance:
         call.leave64(s1, savedS1);
         call.leave64(s2, savedS2);
         call.leave64(s3, savedS3);
+        hoserInfo = call.reg(s3);
         call.leave64(s4, savedS4);
         bestIndex = call.reg(s4);
         call.leave64(s5, savedS5);

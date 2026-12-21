@@ -365,16 +365,16 @@ TMB_ROUTINE(0x139930, "setupCheapDriving__13HighwayDriver", calls, none)
         self = call.reg(s0);
         const uint32_t driver = self;
         {
-            const uint32_t s1Value = driver + 0x20;
+            const uint32_t driverPlus32 = driver + 0x20;
             const uint32_t vehicle = as<HighwayDriver>(driver)->vehicle;
             // type: vehicle Vehicle
             const uint32_t targetWaypoint = as<HighwayDriver>(driver)->targetWaypoint;
-            const uint32_t a2Value = as<Vehicle>(vehicle)->cs + 0x10;
+            const uint32_t csPlus16 = as<Vehicle>(vehicle)->cs + 0x10;
             call.leave(v0, vehicle);
-            call.leave(a0, s1Value);
+            call.leave(a0, driverPlus32);
             call.leave(a1, targetWaypoint);
-            call.leave(a2, a2Value);
-            call.leave(s1, s1Value);
+            call.leave(a2, csPlus16);
+            call.leave(s1, driverPlus32);
         }
         if (call.callGuest(8, kSubVector, kSubtracted))
             return;
@@ -462,10 +462,10 @@ TMB_ROUTINE(0x139998, "updateCheapDriving__13HighwayDriver", calls, none)
             const uint32_t vehicle2 = as<HighwayDriver>(driver)->vehicle;
             // type: vehicle2 Vehicle
             const uint64_t s0Value = call.reg64(s0);
-            const uint32_t a2Value = as<Vehicle>(vehicle2)->cs + 0x10;
+            const uint32_t csPlus16 = as<Vehicle>(vehicle2)->cs + 0x10;
             call.leave(v0, vehicle2);
             call.leave64(a0, s0Value);
-            call.leave(a2, a2Value);
+            call.leave(a2, csPlus16);
         }
         if (call.callGuest(8, kSubVector, kSubtracted))
             return;
@@ -912,9 +912,9 @@ eased:
         {
             const uint32_t cs = as<HighwayDriver>(highwayDriverSaved)->cs;
             const uint64_t a2Value = call.reg64(sp);
-            const uint32_t a0Value4 = cs + 0x10;
-            call.leave(a0, a0Value4);
-            call.leave(a1, a0Value4);
+            const uint32_t csPlus16 = cs + 0x10;
+            call.leave(a0, csPlus16);
+            call.leave(a1, csPlus16);
             call.leave64(a2, a2Value);
         }
         if (call.callGuest(8, kMathfAddVector, kMoved)) return;
@@ -923,9 +923,9 @@ eased:
             const uint32_t vehicle2 = as<HighwayDriver>(highwayDriverSaved)->vehicle;
             const uint32_t cs2 = as<HighwayDriver>(highwayDriverSaved)->cs;
             const uint32_t a0Value5 = vehicle2 + 0x1d0;
-            const uint32_t a1Value = cs2 + 0x10;
+            const uint32_t cs2Plus16 = cs2 + 0x10;
             call.leave(a0, a0Value5);
-            call.leave(a1, a1Value);
+            call.leave(a1, cs2Plus16);
         }
         if (call.callGuest(8, kMathfCopyVector, kCopied)) return;
     copied:
@@ -991,7 +991,7 @@ TMB_ROUTINE(0x139bc8, "updateSteering__13HighwayDriver", calls, none)
     uint32_t v0Value4;
     uint32_t v0Value5;
     uint32_t v0Value8;
-    uint32_t v0Value9;
+    uint32_t stateBelow8;
     uint32_t v1Value;
     enum
     {
@@ -1107,8 +1107,8 @@ indexed:
     if (wide(v0Value2) != 0)
     {
         {
-            const uint32_t v0Value3 = roadblocks - 0x2;
-            v0Value4 = static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(wide(v0Value3));
+            const uint32_t roadblocksMinus2 = roadblocks - 0x2;
+            v0Value4 = static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(wide(roadblocksMinus2));
             call.leave(v0, v0Value4);
         }
         if (wide(v0Value4) != 0)
@@ -1143,8 +1143,8 @@ nextExit:
         const uint32_t v0Value6 = call.reg(a3) + call.reg(v0);
         const uint32_t roadblocks2 = element<&Highway::roadblocks>(v0Value6 + 0x244c);
         v1Value = static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(wide(roadblocks2));
-        const uint32_t v0Value7 = roadblocks2 - 0x2;
-        call.leave(v0, v0Value7);
+        const uint32_t roadblocks2Minus2 = roadblocks2 - 0x2;
+        call.leave(v0, roadblocks2Minus2);
         call.leave(v1, v1Value);
         call.leave(a0, roadblocks2);
     }
@@ -1233,7 +1233,7 @@ byState:
                     call.leave(a0, a0Value2);
                     call.leave(a1, vehicle2);
                 }
-                bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+                bozo::fcompare(ctx, bozo::ps2f::lt(0x3f4ccccdu, f[1]));
                 call.leave(v0, v0Value8 + a0Value2);
                 as<HighwayDriver>(highwayDriverSaved)->targetWaypoint = call.reg(v0);
                 if (bozo::fcond(ctx))
@@ -1394,10 +1394,10 @@ leftClear:
             const uint32_t highway3 = as<HighwayDriver>(highwayDriverSaved)->highway;
             const uint32_t waypoint2 = as<HighwayDriver>(highwayDriverSaved)->waypoint;
             const uint32_t lanes2 = as<Highway>(highway3)->lanes;
-            const uint32_t a0Value3 = waypoint2 - 0x10;
+            const uint32_t waypoint2Minus16 = waypoint2 - 0x10;
             call.leave(v0, highway3);
             call.leave(v1, lanes2);
-            call.leave(a0, a0Value3);
+            call.leave(a0, waypoint2Minus16);
         }
         goto target;
     }
@@ -1413,10 +1413,10 @@ rightClear:
         const uint32_t highway4 = as<HighwayDriver>(highwayDriverSaved)->highway;
         const uint32_t waypoint3 = as<HighwayDriver>(highwayDriverSaved)->waypoint;
         const uint32_t lanes3 = as<Highway>(highway4)->lanes;
-        const uint32_t a0Value4 = waypoint3 + 0x10;
+        const uint32_t waypoint3Plus16 = waypoint3 + 0x10;
         call.leave(v0, highway4);
         call.leave(v1, lanes3);
-        call.leave(a0, a0Value4);
+        call.leave(a0, waypoint3Plus16);
     }
 target:
     {
@@ -1540,12 +1540,12 @@ angleBounded:
 throttle:
     {
         const uint32_t state = as<HighwayDriver>(highwayDriverSaved)->state;
-        v0Value9 = wide(state) < 0x8ull;
+        stateBelow8 = wide(state) < 0x8ull;
         as<HighwayDriverUpdateSteeringFrame>(call.sp())->steerAngle = f[0];
-        call.leave(v0, v0Value9);
+        call.leave(v0, stateBelow8);
         call.leave(v1, state);
     }
-    if (wide(v0Value9) == 0)
+    if (wide(stateBelow8) == 0)
         goto otherState;
     {
         const uint32_t v1Value4 = call.reg(v1) << 2;
@@ -1909,14 +1909,14 @@ laneIndexed:
     call.leave64(s4, hi2);
     hi = call.reg(s4);
     {
-        const uint32_t s3Value = hi - 0x1;
+        const uint32_t hiMinus1 = hi - 0x1;
         const uint32_t s1Value = hi + 1;
-        a2Value = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(wide(s3Value));
+        a2Value = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(wide(hiMinus1));
         v0Value = static_cast<int64_t>(wide(lanes2)) < static_cast<int64_t>(wide(s1Value));
         call.leave(v0, v0Value);
         call.leave(a2, a2Value);
         call.leave(s1, s1Value);
-        call.leave(s3, s3Value);
+        call.leave(s3, hiMinus1);
     }
     if (wide(v0Value) != 0)
         call.leave64(s1, wide(lanes2));
@@ -2504,12 +2504,12 @@ rowIndexed:
     lo = ctx->lo;
     {
         const uint32_t v1Value = static_cast<uint32_t>(lo) + 1;
-        const uint32_t a1Value = static_cast<uint32_t>(lo) - 0x1;
-        v0Value = static_cast<int64_t>(wide(v1Value)) < static_cast<int64_t>(wide(a1Value));
+        const uint32_t loMinus1 = static_cast<uint32_t>(lo) - 0x1;
+        v0Value = static_cast<int64_t>(wide(v1Value)) < static_cast<int64_t>(wide(loMinus1));
         const uint32_t lanes = as<Highway>(highway3)->lanes;
         call.leave(v0, v0Value);
         call.leave(v1, v1Value);
-        call.leave(a1, a1Value);
+        call.leave(a1, loMinus1);
         call.leave(t1, lanes);
     }
     if (wide(v0Value) != 0)

@@ -1156,8 +1156,8 @@ positionSet:
     {
         const uint32_t cs = as<Vehicle>(self)->cs;
         const uint64_t s2Value2 = call.reg64(s2);
-        const uint32_t a0Value2 = cs + 0x10;
-        call.leave(a0, a0Value2);
+        const uint32_t csPlus16 = cs + 0x10;
+        call.leave(a0, csPlus16);
         call.leave64(a1, s2Value2);
     }
     if (call.callGuest(8, kMathfCopyVector, kHierarchyMoved)) return;
@@ -1251,15 +1251,15 @@ TMB_ROUTINE(0x18b570, "tireUpdateRotationFromPlane__7VehiclePA3_fP8_fvector", ca
         const uint64_t matrix4 = call.reg64(a1);
         // type: matrix4 Matrix4
         const uint64_t a0Value = call.reg64(a0);
-        const uint32_t s2Value = static_cast<uint32_t>(matrix4) + 0x20;
+        const uint32_t matrix4Plus32 = static_cast<uint32_t>(matrix4) + 0x20;
         const uint64_t a2Value = call.reg64(a2);
-        const uint32_t s1Value = static_cast<uint32_t>(matrix4) + 0x10;
-        call.leave(a0, s2Value);
+        const uint32_t matrix4Plus16 = static_cast<uint32_t>(matrix4) + 0x10;
+        call.leave(a0, matrix4Plus32);
         call.leave64(a1, a2Value);
         call.leave64(s0, matrix4);
         matrix = call.reg(s0);
-        call.leave(s1, s1Value);
-        call.leave(s2, s2Value);
+        call.leave(s1, matrix4Plus16);
+        call.leave(s2, matrix4Plus32);
         call.leave64(s3, a0Value);
         self = call.reg(s3);
     }
@@ -1292,9 +1292,9 @@ firstCross:
         {
             const uint32_t cs = as<Vehicle>(self)->cs;
             const uint64_t s1Value2 = call.reg64(s1);
-            const uint32_t a1Value2 = cs + 0x40;
+            const uint32_t csPlus64 = cs + 0x40;
             call.leave64(a0, s1Value2);
-            call.leave(a1, a1Value2);
+            call.leave(a1, csPlus64);
         }
         if (call.callGuest(8, kMathfCrossProduct, kUpCross)) return;
     upCross:
@@ -1426,6 +1426,7 @@ TMB_ROUTINE(0x18adb8, "tireUpdateCarRotation__7Vehicle", calls, none)
     {
         kTireCalcLastRotChange = 0x18bbe8, kPadRollFeedback = 0x1d9370, kMulTransVec = 0x1da298, kMathfMulMatrix = 0x1da318, kMathfCrossProduct = 0x1da6a8, kMathfNormalize = 0x1da778, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kMathfScaleVector = 0x1daf60, kMathfCopyMatrix = 0x1daff8, kMathfRotMatrixRPH = 0x1db230, kMathfSetFVector = 0x1dc008, kSmoothEasyIn = 0x1ee1c8, kPrintf = 0x21d1c8, kLastChange = 0x18ae08, kMatrixSaved = 0x18ae1c, kTiltBuilt = 0x18aef4, kTilted = 0x18afc4, kTiltStored = 0x18afd0, kFirstDiagonal = 0x18afe8, kSecondDiagonal = 0x18b000, kForwardFlattened = 0x18b078, kForwardNormalized = 0x18b088, kFrontScaled = 0x18b0d0, kFrontOffsetSet = 0x18b0f8, kFrontOffsetTurned = 0x18b10c, kFrontMoved = 0x18b120, kRearScaled = 0x18b164, kRearOffsetSet = 0x18b188, kRearOffsetTurned = 0x18b19c, kRearMoved = 0x18b1b0, kSideFirst = 0x18b1c4, kSideSecond = 0x18b1d4, kSideNormalized = 0x18b228, kUpCrossed = 0x18b238, kUpNormalized = 0x18b244, kForwardCrossed = 0x18b254, kForwardRenormalized = 0x18b260, kRphCleared = 0x18b288, kRphChosen = 0x18b308, kFixedRotation = 0x18b314, kHierarchyTurned = 0x18b328, kHierarchyStored = 0x18b338, kTiltApplied = 0x18b350, kTiltCopied = 0x18b35c, kFeedbackSent = 0x18b3f0, kAverageTire = 0x18af48, kSetTire = 0x18af98
     };
+    uint32_t fVector = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t vehicleSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -1519,6 +1520,7 @@ TMB_ROUTINE(0x18adb8, "tireUpdateCarRotation__7Vehicle", calls, none)
         if (!c)
         {
             call.leave(s3, vehicleSaved + 0xd0);
+            fVector = call.reg(s3);
             if (call.reg64(v0) == 0)
                 goto saveMatrix;
             call.leave(a1, 0);
@@ -1527,6 +1529,7 @@ TMB_ROUTINE(0x18adb8, "tireUpdateCarRotation__7Vehicle", calls, none)
     }
 lastChange:
     call.leave(s3, vehicleSaved + 0xd0);
+    fVector = call.reg(s3);
 saveMatrix:
     call.leave(a0, vehicleSaved + 0x10);
     call.move(a1, s3);
@@ -1755,9 +1758,9 @@ secondDiagonal:
         const uint32_t diagonalX2 = as<VehicleTireUpdateCarRotationFrame>(call.sp())->diagonalX;
         const uint32_t diagonalY = as<VehicleTireUpdateCarRotationFrame>(call.sp())->diagonalY;
         diagonalZ = as<VehicleTireUpdateCarRotationFrame>(call.sp())->diagonalZ;
-        const uint32_t orientationRightWord = as<Vehicle>(call.reg(s3) - 0xd0)->orientationRightWord;
-        const uint32_t orientationRightWord4 = as<Vehicle>(call.reg(s3) - 0xd0)->orientationRightWord4;
-        orientationRightWord8 = as<Vehicle>(call.reg(s3) - 0xd0)->orientationRightWord8;
+        const uint32_t orientationRightWord = as<Vehicle>(fVector - 0xd0)->orientationRightWord;
+        const uint32_t orientationRightWord4 = as<Vehicle>(fVector - 0xd0)->orientationRightWord4;
+        orientationRightWord8 = as<Vehicle>(fVector - 0xd0)->orientationRightWord8;
         const uint32_t sum4 = bozo::fadd(ctx, orientationRightWord, diagonalX2);
         const uint32_t sum5 = bozo::fadd(ctx, orientationRightWord4, diagonalY);
         f[1] = sum4;
@@ -1771,9 +1774,9 @@ secondDiagonal:
         const uint32_t product = bozo::fmul(ctx, f[1], 0x3f000000u);
         const uint32_t product2 = bozo::fmul(ctx, f[2], 0x3f000000u);
         const uint32_t product3 = bozo::fmul(ctx, sum6, 0x3f000000u);
-        as<Vehicle>(call.reg(s3) - 0xd0)->orientationRightWord = product;
-        as<Vehicle>(call.reg(s3) - 0xd0)->orientationRightWord4 = product2;
-        as<Vehicle>(call.reg(s3) - 0xd0)->orientationRightWord8 = product3;
+        as<Vehicle>(fVector - 0xd0)->orientationRightWord = product;
+        as<Vehicle>(fVector - 0xd0)->orientationRightWord4 = product2;
+        as<Vehicle>(fVector - 0xd0)->orientationRightWord8 = product3;
         const uint32_t grip = as<Vehicle>(vehicleSaved)->grip;
         bozo::fcompare(ctx, bozo::ps2f::eq(grip, 0u));
         f[0] = grip;
@@ -1794,7 +1797,7 @@ secondDiagonal:
         f[15] = 0x3c23d70au; // 0.01f
          if (call.callGuest(8, kSmoothEasyIn, kForwardFlattened)) return;
     forwardFlattened:
-        as<FVector>(call.reg(s3))->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+        as<FVector>(fVector)->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         call.move(a0, s3);
     }
 normalizeForward:
@@ -2061,8 +2064,8 @@ fixedRotation:
         const uint32_t cs = as<Vehicle>(vehicleSaved)->cs;
         const uint64_t a1Value = call.reg64(sp);
         const uint64_t fpValue = call.reg64(fp);
-        const uint32_t a0Value2 = cs + 0x20;
-        call.leave(a0, a0Value2);
+        const uint32_t csPlus32 = cs + 0x20;
+        call.leave(a0, csPlus32);
         call.leave64(a1, a1Value);
         call.leave64(a2, fpValue);
     }
@@ -2071,9 +2074,9 @@ hierarchyTurned:
     {
         const uint32_t cs2 = as<Vehicle>(vehicleSaved)->cs;
         const uint64_t fpValue2 = call.reg64(fp);
-        const uint32_t a1Value2 = cs2 + 0x20;
+        const uint32_t cs2Plus32 = cs2 + 0x20;
         call.leave64(a0, fpValue2);
-        call.leave(a1, a1Value2);
+        call.leave(a1, cs2Plus32);
     }
     if (call.callGuest(8, kMathfCopyMatrix, kHierarchyStored)) return;
 hierarchyStored:

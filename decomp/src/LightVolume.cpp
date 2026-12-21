@@ -269,7 +269,7 @@ TMB_ROUTINE(0x1d9c30, "setColor__FP16_hierlightvolumeP8_fvectorP14ColorUnionType
         // texInfo;
         const uint64_t a2Value = call.reg64(a2);
         const uint64_t hierlightvolume2 = call.reg64(a0);
-        const uint32_t a0Value2 = static_cast<uint32_t>(hierlightvolume2) + 0x10;
+        const uint32_t hierlightvolume2Plus16 = static_cast<uint32_t>(hierlightvolume2) + 0x10;
         const uint64_t a2Value2 = call.reg64(sp);
         as<SetColorFrame>(call.sp())->savedF22 = f[22];
         as<SetColorFrame>(call.sp())->savedF21 = f[21];
@@ -288,7 +288,7 @@ TMB_ROUTINE(0x1d9c30, "setColor__FP16_hierlightvolumeP8_fvectorP14ColorUnionType
         const uint32_t s1Value = 1u << (static_cast<uint32_t>(v0Value4) & 31u);
         call.leave64(v0, v0Value4);
         call.leave64(v1, v1Value2);
-        call.leave(a0, a0Value2);
+        call.leave(a0, hierlightvolume2Plus16);
         call.leave64(a2, a2Value2);
         call.leave(a3, uploadPacket);
         call.leave(t0, 1);

@@ -521,8 +521,8 @@ callTag:
     lightDirWritten:
         {
             const uint32_t cursor5 = as<Vu1DmaPkt>(call.reg(s0))->cursor;
-            const uint32_t v0Value6 = cursor5 + 0x30;
-            call.leave(v0, v0Value6);
+            const uint32_t cursor5Plus48 = cursor5 + 0x30;
+            call.leave(v0, cursor5Plus48);
         }
     }
     else
@@ -530,8 +530,8 @@ callTag:
     noMatrices:
         {
             const uint32_t cursor6 = as<Vu1DmaPkt>(call.reg(s0))->cursor;
-            const uint32_t v0Value7 = cursor6 + 0x10;
-            call.leave(v0, v0Value7);
+            const uint32_t cursor6Plus16 = cursor6 + 0x10;
+            call.leave(v0, cursor6Plus16);
         }
     }
 skipHeader:

@@ -1407,37 +1407,37 @@ dbSet:
         const uint32_t highHalf2 = as<ViewDefRec>(viewportDefSaved + 0xc)->highHalf;
         const uint32_t offsetX = as<ViewportDef>(viewportDefSaved)->offsetX;
         const uint32_t highHalf3 = as<ViewDefRec>(viewportDefSaved + 0xc)->highHalf;
-        const uint32_t t3Value = highHalf2 + highHalf;
+        const uint32_t highHalf2PlusHighHalf = highHalf2 + highHalf;
         const uint32_t offsetX2 = as<ViewportDef>(viewportDefSaved)->offsetX;
-        const uint32_t t2Value5 = offsetX + width;
+        const uint32_t offsetXPlusWidth = offsetX + width;
         const uint32_t highHalf4 = as<ViewDefRec>(viewportDefSaved + 0xc)->highHalf;
-        const uint32_t t1Value4 = highHalf3 + highHalf;
-        const uint32_t a3Value2 = offsetX2 + width;
+        const uint32_t highHalf3PlusHighHalf = highHalf3 + highHalf;
+        const uint32_t offsetX2PlusWidth = offsetX2 + width;
         const uint32_t highHalf5 = as<ViewDefRec>(viewportDefSaved + 0xc)->highHalf;
-        const uint32_t a2Value4 = highHalf4 + highHalf;
+        const uint32_t highHalf4PlusHighHalf = highHalf4 + highHalf;
         const uint32_t offsetX3 = as<ViewportDef>(viewportDefSaved)->offsetX;
         const uint32_t offsetX4 = as<ViewportDef>(viewportDefSaved)->offsetX;
         const uint32_t highHalf6 = as<ViewDefRec>(viewportDefSaved + 0xc)->highHalf;
         const uint32_t offsetX5 = as<ViewportDef>(viewportDefSaved)->offsetX;
-        const uint32_t a1Value3 = offsetX4 + width;
-        const uint32_t v1Value6 = highHalf6 + highHalf;
-        const uint32_t v0Value7 = offsetX5 + width;
-        const uint32_t t3Value2 = t3Value - 0x1;
-        const uint32_t t2Value6 = t2Value5 - 0x1;
-        const uint32_t t1Value5 = t1Value4 - 0x1;
-        const uint32_t a3Value3 = a3Value2 - 0x1;
-        const uint32_t a2Value5 = a2Value4 - 0x1;
-        const uint32_t a1Value4 = a1Value3 - 0x1;
-        const uint32_t v1Value7 = v1Value6 - 0x1;
-        const uint32_t v0Value8 = v0Value7 - 0x1;
-        const uint64_t t3Value3 = wide(t3Value2) << 48;
-        const uint64_t t2Value7 = wide(t2Value6) << 16;
-        const uint64_t t1Value6 = wide(t1Value5) << 48;
-        const uint64_t a3Value4 = wide(a3Value3) << 16;
-        const uint64_t a2Value6 = wide(a2Value5) << 48;
-        const uint64_t a1Value5 = wide(a1Value4) << 16;
-        const uint64_t v1Value8 = wide(v1Value7) << 48;
-        const uint64_t v0Value9 = wide(v0Value8) << 16;
+        const uint32_t offsetX4PlusWidth = offsetX4 + width;
+        const uint32_t highHalf6PlusHighHalf = highHalf6 + highHalf;
+        const uint32_t offsetX5PlusWidth = offsetX5 + width;
+        const uint32_t highHalf2PlusHighHalfMinus1 = highHalf2PlusHighHalf - 0x1;
+        const uint32_t offsetXPlusWidthMinus1 = offsetXPlusWidth - 0x1;
+        const uint32_t highHalf3PlusHighHalfMinus1 = highHalf3PlusHighHalf - 0x1;
+        const uint32_t offsetX2PlusWidthMinus1 = offsetX2PlusWidth - 0x1;
+        const uint32_t highHalf4PlusHighHalfMinus1 = highHalf4PlusHighHalf - 0x1;
+        const uint32_t offsetX4PlusWidthMinus1 = offsetX4PlusWidth - 0x1;
+        const uint32_t highHalf6PlusHighHalfMinus1 = highHalf6PlusHighHalf - 0x1;
+        const uint32_t offsetX5PlusWidthMinus1 = offsetX5PlusWidth - 0x1;
+        const uint64_t t3Value3 = wide(highHalf2PlusHighHalfMinus1) << 48;
+        const uint64_t t2Value7 = wide(offsetXPlusWidthMinus1) << 16;
+        const uint64_t t1Value6 = wide(highHalf3PlusHighHalfMinus1) << 48;
+        const uint64_t a3Value4 = wide(offsetX2PlusWidthMinus1) << 16;
+        const uint64_t a2Value6 = wide(highHalf4PlusHighHalfMinus1) << 48;
+        const uint64_t a1Value5 = wide(offsetX4PlusWidthMinus1) << 16;
+        const uint64_t v1Value8 = wide(highHalf6PlusHighHalfMinus1) << 48;
+        const uint64_t v0Value9 = wide(offsetX5PlusWidthMinus1) << 16;
         const uint64_t s2Value2 = wide(highHalf5) << 32;
         const uint64_t t6Value = wide(highHalf5) << 32;
         const uint64_t t7Value = wide(highHalf5) << 32;
@@ -1529,7 +1529,7 @@ TMB_ROUTINE(0x1fccb8, "viewUpdate__Fi", calls, none)
     uint32_t viewInfo3;
     uint64_t viewCurView;
     uint32_t s7Value;
-    uint32_t v1Value3;
+    uint32_t viewInfo2Minus14Below2;
     uint32_t viewInfo4;
     enum
     {
@@ -1539,6 +1539,7 @@ TMB_ROUTINE(0x1fccb8, "viewUpdate__Fi", calls, none)
     {
         kHierSetCameraVehiclePos = 0x1d5028, kMathfTransposeMatrix = 0x1da918, kMathfRotMatrixRPH = 0x1db230, kVu0MulMatrixTP3x3 = 0x1dcc68, kVu0MulMatrix4x4 = 0x1dcd50, kTodUpdate = 0x1f7088, kTodActive = 0x1f7c00, kTodSetTimeActive = 0x1f7c08, kTodGetCurrentTOD = 0x1f83f8, kTodGetAmbient = 0x1f8448, kViewGetTrans = 0x1fd1b0, kViewSetVUPacketMat = 0x1fd638, kViewApplySwap = 0x1fd8e8, kRearRotated = 0x1fcd68, kRearPlaced = 0x1fcdd0, kSwapped = 0x1fcdf0, kCtxMatrix1 = 0x1fce30, kCtxMatrix2 = 0x1fce44, kWorldToScreen = 0x1fce68, kClip = 0x1fce8c, kFov = 0x1fceb0, kTransposed = 0x1fcebc, kHaveTrans = 0x1fcec4, kPacketSet = 0x1fcfb4, kTodChecked = 0x1fd074, kTodTimeChecked = 0x1fd084, kHaveTod = 0x1fd094, kHaveTodAmbient = 0x1fd0a8
     };
+    uint32_t hierCsPool = call.reg(s5); // what s5 holds (a resume re-enters here)
     uint32_t cs = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t worldContext = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t viewCurViewSaved = call.reg(fp); // what fp holds (a resume re-enters here)
@@ -1601,17 +1602,17 @@ TMB_ROUTINE(0x1fccb8, "viewUpdate__Fi", calls, none)
         as<ViewUpdateFrame>(call.sp())->savedF20 = f[20];
         sdata->viewCurView = static_cast<uint32_t>(viewCurView);
         const uint32_t viewInfo2 = element<&GameData::viewInfo>(s7Value + 0x8);
-        const uint32_t v1Value2 = viewInfo2 - 0xe;
-        v1Value3 = wide(v1Value2) < 0x2ull;
+        const uint32_t viewInfo2Minus14 = viewInfo2 - 0xe;
+        viewInfo2Minus14Below2 = wide(viewInfo2Minus14) < 0x2ull;
         viewInfo3 = element<&GameData::viewInfo>(s7Value);
         call.leave(v0, sym::worldCtx.address);
-        call.leave(v1, v1Value3);
+        call.leave(v1, viewInfo2Minus14Below2);
         call.leave(s0, viewInfo3);
         cs = call.reg(s0);
         call.leave(s1, s1Value);
         worldContext = call.reg(s1);
     }
-    if (wide(v1Value3) != 0)
+    if (wide(viewInfo2Minus14Below2) != 0)
     {
         {
             c0_0349066 = 0x3d0efa35u; // 0.0349066f
@@ -1697,7 +1698,7 @@ swapped:
         const uint32_t viewInfo5 = element<&GameData::viewInfo>(call.reg(s7) + 0x4);
         const uint64_t s2Value2 = call.reg64(s2);
         worldCtx3 = positionX8 ^ 0x80000000;
-        const uint32_t a1Value2 = viewInfo5 + 0x30;
+        const uint32_t viewInfo5Plus48 = viewInfo5 + 0x30;
         element<&GameData::worldCtx>(worldContext + 0x20) = worldCtx3;
         positionY2 = as<HierCsPool>(cs)->positionY;
         worldCtx4 = positionY2 ^ 0x80000000;
@@ -1708,9 +1709,10 @@ swapped:
         f[1] = worldCtx5;
         element<&GameData::worldCtx>(worldContext + 0x28) = worldCtx5;
         call.leave(a0, a0Value2);
-        call.leave(a1, a1Value2);
+        call.leave(a1, viewInfo5Plus48);
         call.leave64(a2, s2Value2);
         call.leave(s5, 0x230000);
+        hierCsPool = call.reg(s5);
         call.leave(s6, 0x230010u);
     }
     if (call.callGuest(8, kVu0MulMatrixTP3x3, kCtxMatrix1)) return;
@@ -1779,7 +1781,7 @@ haveTrans:
     call.move(a0, s0);
     positionY3 = as<HierCsPool>(call.reg(v0) - 0x10)->positionY;
     call.move(a1, s2);
-    positionX10 = as<HierCsPool>(call.reg(s5))->positionX;
+    positionX10 = as<HierCsPool>(hierCsPool)->positionX;
     call.move(a2, s1);
     {
         const uint32_t positionX = as<HierCsPool>(call.reg(s6))->positionX;
@@ -2568,7 +2570,7 @@ cleared:
         f[0] = pointBX2;
         as<ViewDefRec>(viewportDef + 0x30)->word = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
         as<ViewDefRec>(viewportDef + 0x38)->word = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
-        const uint32_t s5Value = viewportDef + 0x30;
+        const uint32_t viewportDefPlus48 = viewportDef + 0x30;
         as<ViewDefRec>(viewportDef + 0x3c)->word = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
         as<ViewSetFovFrame>(call.sp())->pointBY = f[20];
         as<ViewSetFovFrame>(call.sp())->pointBX = pointBX2;
@@ -2585,7 +2587,7 @@ cleared:
         call.leave(s1, s1Value);
         call.leave(s2, s2Value);
         call.leave(s4, s4Value);
-        call.leave(s5, s5Value);
+        call.leave(s5, viewportDefPlus48);
     }
     if (call.callGuest(8, kViewComputeNormal, kRightPlane)) return;
 rightPlane:
@@ -2730,9 +2732,9 @@ halfAngle:
         f[0] = viewDegrees;
         const uint32_t a1Value5 = s3Value + sym::viewClipMats.address;
         f[19] = f[13];
-        const uint32_t v0Value12 = highHalf3 + 0x10;
+        const uint32_t highHalf3Plus16 = highHalf3 + 0x10;
         {
-            const uint32_t f1Value4 = v0Value12;
+            const uint32_t f1Value4 = highHalf3Plus16;
             const uint32_t asFloat6 = bozo::ps2f::fromInt(f1Value4);
             sdata->viewDegrees = viewDegrees;
             as<ViewSetFovFrame>(call.sp())->screenCenterY = asFloat6;
@@ -2745,7 +2747,7 @@ halfAngle:
             f[16] = f16Value;
         }
         call.leave(at, 0x43340000);
-        call.leave(v0, v0Value12);
+        call.leave(v0, highHalf3Plus16);
         call.leave(a0, a0Value4);
         call.leave(a1, a1Value5);
         call.leave(a2, a2Value);

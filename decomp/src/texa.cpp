@@ -289,9 +289,9 @@ mipSlotTaken:
         const uint32_t qwData = as<Vu1DmaPkt>(call.reg(a2))->cursor;
         // type: qwData QwData
         const uint64_t t6Value2 = call.reg64(t6) & 0xfc000ull;
-        const uint32_t t3Value2 = uploadPacket + 0x10;
+        const uint32_t uploadPacketPlus16 = uploadPacket + 0x10;
         call.leave(a3, qwData);
-        call.leave(t3, t3Value2);
+        call.leave(t3, uploadPacketPlus16);
         call.leave64(t6, t6Value2);
         call.leave64(t9, 0xfc000ull);
     }
@@ -445,9 +445,9 @@ slotTaken:
         // type: a2 Vu1DmaPkt
         const uint32_t qwData2 = as<Vu1DmaPkt>(call.reg(a2))->cursor;
         // type: qwData2 QwData
-        const uint32_t t3Value3 = uploadPacket2 + 0x10;
+        const uint32_t uploadPacket2Plus16 = uploadPacket2 + 0x10;
         call.leave(t2, qwData2);
-        call.leave(t3, t3Value3);
+        call.leave(t3, uploadPacket2Plus16);
         call.leave64(t6, t6Value8);
         call.leave64(t9, savedRa);
     }

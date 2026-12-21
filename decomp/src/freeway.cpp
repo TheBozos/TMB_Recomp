@@ -713,7 +713,7 @@ TMB_ROUTINE(0x12da30, "updateTrainWreck__7Freeway", calls, none)
     uint32_t f20Value;
     uint32_t wreckStep;
     uint32_t wreckDone;
-    uint32_t s2Value;
+    uint32_t trainMinus1;
     uint32_t trainHeld;
     enum
     {
@@ -995,17 +995,17 @@ nextTrainWindow:
             const uint32_t trainInWindow = as<Freeway>(self)->trainInWindow;
             const uint32_t s1Value4 = call.reg(s1) + 8;
             const uint32_t s0Value3 = call.reg(s0) + 0xc;
-            s2Value = train - 0x1;
+            trainMinus1 = train - 0x1;
             const uint64_t v0Value3 = wide(trainInWindow) | call.reg64(v1);
             const uint32_t trainInWindow2 = 0 < v0Value3;
             as<Freeway>(self)->trainInWindow = trainInWindow2;
             call.leave(v0, trainInWindow2);
             call.leave(s0, s0Value3);
             call.leave(s1, s1Value4);
-            call.leave(s2, s2Value);
+            call.leave(s2, trainMinus1);
             train = call.reg(s2);
         }
-        if (static_cast<int64_t>(wide(s2Value)) < 0)
+        if (static_cast<int64_t>(wide(trainMinus1)) < 0)
             break;
         if (call.checkpoint(32, kNextTrainWindow)) return;
     }

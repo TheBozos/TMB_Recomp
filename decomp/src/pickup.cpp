@@ -1020,7 +1020,7 @@ TMB_ROUTINE(0x1564d0, "hidePickupsOutsideOfBoat__7Pickupsb", calls, none)
                 const uint32_t v1Value = kAttractorPoints;
                 const uint64_t a1Value = call.reg64(a1);
                 const uint32_t byTypeListAt = self + offsetof(Pickups, byTypeList[0]);
-                const uint32_t s4Value = game + kAttractorPoints;
+                const uint32_t gamePlusKAttractorPoints = game + kAttractorPoints;
                 const uint64_t s3Value = a1Value ^ 1;
                 const uint32_t slotsAt = self + offsetof(Pickups, slots[0]);
                 const uint32_t csAt = self + offsetof(Pickups, slots[0].cs);
@@ -1033,7 +1033,7 @@ TMB_ROUTINE(0x1564d0, "hidePickupsOutsideOfBoat__7Pickupsb", calls, none)
                 call.leave(s1, slotsAt);
                 call.leave64(s2, s2Value);
                 call.leave64(s3, s3Value2);
-                call.leave(s4, s4Value);
+                call.leave(s4, gamePlusKAttractorPoints);
                 call.leave(s5, byTypeListAt);
                 call.leave(s6, 0x3b);
                 call.leave(s7, 0x3a);
@@ -1138,7 +1138,7 @@ TMB_ROUTINE(0x153e98, "InitPickupsAfter__7Pickups", calls, none)
     uint32_t v0Value5;
     uint32_t v0Value8;
     uint32_t v0Value87;
-    uint32_t v1Value;
+    uint32_t levelBelow21;
     uint32_t v1Value26;
     uint32_t v1Value30;
     uint32_t v1Value34;
@@ -1389,12 +1389,12 @@ clearRegen:
     {
         const uint32_t v0Value = call.reg(t2) + 0x1b0000u;
         const uint32_t level = fieldAt<&TheGame::level>(v0Value + 0x3db0);
-        v1Value = wide(level) < 0x15ull;
+        levelBelow21 = wide(level) < 0x15ull;
         call.leave(v0, 0x4e0000);
-        call.leave(v1, v1Value);
+        call.leave(v1, levelBelow21);
         call.leave(a0, level);
     }
-    if (wide(v1Value) == 0)
+    if (wide(levelBelow21) == 0)
         goto levelDefault;
     {
         const uint32_t v1Value2 = call.reg(a0) << 2;
@@ -3883,8 +3883,8 @@ removed:
             const uint32_t slotCount = as<Pickups>(self)->slotCount;
             const uint32_t hierCsPool2 = as<PickupSlot>(pickupSlot2)->cs;
             // type: hierCsPool2 HierCsPool
-            const uint32_t v0Value = slotCount - 0x1;
-            v0Value2 = static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(wide(v0Value));
+            const uint32_t slotCountMinus1 = slotCount - 0x1;
+            v0Value2 = static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(wide(slotCountMinus1));
             as<HierCsPool>(hierCsPool2)->epNode = 0;
             hierCsPool2Saved = hierCsPool2;
             call.leave(v0, v0Value2);
@@ -3924,8 +3924,8 @@ removed:
             {
                 as<PickupSlot>(pickupSlot3 + 0x44)->cs = cs;
                 const uint32_t slotCount2 = as<Pickups>(self)->slotCount;
-                const uint32_t v0Value3 = slotCount2 - 0x1;
-                v0Value4 = static_cast<int64_t>(s0Value2) < static_cast<int64_t>(wide(v0Value3));
+                const uint32_t slotCount2Minus1 = slotCount2 - 0x1;
+                v0Value4 = static_cast<int64_t>(s0Value2) < static_cast<int64_t>(wide(slotCount2Minus1));
                 const uint32_t s0Value = static_cast<uint32_t>(s0Value2) + 1;
                 call.leave(v0, v0Value4);
                 call.leave(v1, slotCount2);
@@ -4161,9 +4161,9 @@ TMB_ROUTINE(0x155c10, "TakeHit__7PickupsP7VehicleP3_csb", calls, none)
     uint32_t v0Value11;
     uint32_t v0Value15;
     uint32_t v0Value16;
-    uint32_t v0Value2;
-    uint32_t v0Value6;
-    uint32_t v0Value9;
+    uint32_t stateMinus1Below2;
+    uint32_t weaponAmmoBelow60;
+    uint32_t weaponAmmo10Below61;
     uint32_t v1Value2;
     enum
     {
@@ -4173,6 +4173,7 @@ TMB_ROUTINE(0x155c10, "TakeHit__7PickupsP7VehicleP3_csb", calls, none)
     {
         kAddMessage = 0x112358, kStartAnimation = 0x14c1f8, kSoundPlayPickupSound = 0x186920, kVehicleRestoreHealth = 0x1ae0c8, kMathfRand = 0x1dc248, kPickupMessage = 0x155cc4, kWeaponAnimated = 0x155d78, kFullMessage = 0x155dcc, kSpecialFullMessage = 0x155e90, kSpecialPicked = 0x155f04, kSpecialMessage = 0x155f38, kSpecialAnimated = 0x155f8c, kHealthRestored = 0x156040, kSounded = 0x156290, kWeaponTotal = 0x155d38, kSpecialTotal = 0x155e28, kSpecialCount = 0x155f48, kKindSlot0 = 0x155ce4, kKindWeapon = 0x155d1c, kKindSpecial = 0x155dec, kKindHealth = 0x155f9c, kKindRepair = 0x155fec, kKindUnlock10 = 0x156048, kKindUnlock11 = 0x156098, kKindUnlock12 = 0x1560ec, kKindUnlock13 = 0x15613c, kKindUnlock14 = 0x15618c, kKindUnlock15 = 0x1561dc, kKindUnlock16 = 0x15622c
     };
+    uint32_t hierCsPool = call.reg(fp); // what fp holds (a resume re-enters here)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -4238,10 +4239,10 @@ TMB_ROUTINE(0x155c10, "TakeHit__7PickupsP7VehicleP3_csb", calls, none)
             const uint64_t vehicle = call.reg64(a1);
             const uint32_t state = as<Vehicle>(static_cast<uint32_t>(vehicle))->state;
             as<PickupsTakeHitFrame>(call.sp())->taken = 1u;
-            const uint32_t v0Value = state - 0x1;
-            v0Value2 = wide(v0Value) < 0x2ull;
+            const uint32_t stateMinus1 = state - 0x1;
+            stateMinus1Below2 = wide(stateMinus1) < 0x2ull;
             const uint64_t a0Value = call.reg64(a0);
-            const uint32_t v0Value38 = v0Value2;
+            const uint32_t v0Value38 = stateMinus1Below2;
             const uint64_t s0Value8 = a0Value;
             self = static_cast<uint32_t>(s0Value8);
             const uint64_t s1Value4 = vehicle;
@@ -4251,22 +4252,23 @@ TMB_ROUTINE(0x155c10, "TakeHit__7PickupsP7VehicleP3_csb", calls, none)
             call.leave64(s0, s0Value8);
             call.leave64(s1, s1Value4);
             call.leave64(fp, fpValue);
+            hierCsPool = call.reg(fp);
         }
     }
-    if (wide(v0Value2) == 0)
+    if (wide(stateMinus1Below2) == 0)
         goto sounded;
-    drawMe = as<HierCsPool>(call.reg(fp))->drawMe;
+    drawMe = as<HierCsPool>(hierCsPool)->drawMe;
     call.leave(v0, drawMe);
     if (wide(drawMe) != 0)
     {
-        call.leave(a0, as<HierCsPool>(call.reg(fp))->epNode);
+        call.leave(a0, as<HierCsPool>(hierCsPool)->epNode);
     }
     else
     {
         call.leave64(ra, as<PickupsTakeHitFrame>(call.sp())->savedRa);
         if (call.reg64(a3) == 0)
             goto done;
-        call.leave(a0, as<HierCsPool>(call.reg(fp))->epNode);
+        call.leave(a0, as<HierCsPool>(hierCsPool)->epNode);
     }
     {
         // PICKUP_WEAPON_MAPPING;
@@ -4325,11 +4327,11 @@ TMB_ROUTINE(0x155c10, "TakeHit__7PickupsP7VehicleP3_csb", calls, none)
 kindSlot0:
     {
         const uint32_t weaponAmmo = as<Vehicle>(call.reg(s1))->weaponAmmo[0];
-        v0Value6 = static_cast<int64_t>(wide(weaponAmmo)) < 60;
+        weaponAmmoBelow60 = static_cast<int64_t>(wide(weaponAmmo)) < 60;
         call.leave(a0, weaponAmmo);
     }
     {
-        const bool c = wide(v0Value6) == 0;
+        const bool c = wide(weaponAmmoBelow60) == 0;
         call.leave(v0, 0x250000);
         if (c)
             goto taken;
@@ -4339,12 +4341,12 @@ kindSlot0:
         const uint32_t launcher4 = call.reg(s2) + v0Value7;
         const uint32_t skillShotCharging = as<Launcher>(launcher4 - 0x214)->skillShotCharging;
         const uint32_t weaponAmmo10 = call.reg(a0) + skillShotCharging;
-        v0Value9 = static_cast<int64_t>(wide(weaponAmmo10)) < 61;
+        weaponAmmo10Below61 = static_cast<int64_t>(wide(weaponAmmo10)) < 61;
         as<Vehicle>(call.reg(s1))->weaponAmmo[0] = weaponAmmo10;
-        call.leave(v0, v0Value9);
+        call.leave(v0, weaponAmmo10Below61);
         call.leave(v1, weaponAmmo10);
     }
-    if (wide(v0Value9) != 0)
+    if (wide(weaponAmmo10Below61) != 0)
         goto taken;
     call.leave(v0, 0x3c);
     as<Vehicle>(call.reg(s1))->weaponAmmo[0] = 0x3cu;
@@ -4973,7 +4975,7 @@ sound:
     call.move(a0, s1);
     if (call.reg64(v1) != 0)
     {
-        as<HierCsPool>(call.reg(fp))->drawMe = 0;
+        as<HierCsPool>(hierCsPool)->drawMe = 0;
         call.move(a1, s7);
         if (call.callGuest(8, kSoundPlayPickupSound, kSounded)) return;
     }
@@ -5000,6 +5002,7 @@ done:
         call.leave64(s6, savedS6);
         call.leave64(s7, savedS7);
         call.leave64(fp, savedFp);
+        hierCsPool = call.reg(fp);
     }
     call.leave(sp, call.sp() + 0xb0);
     return;
@@ -5100,13 +5103,13 @@ TMB_ROUTINE(0x1562c0, "GetClosestPickup__7PickupsP8_fvectori", calls, none)
                 {
                     const uint32_t s0Value = index + 1;
                     v0Value = static_cast<int64_t>(wide(s0Value)) < static_cast<int64_t>(call.reg64(v1));
-                    const uint32_t s1Value = pickupSlot + 0xc;
+                    const uint32_t pickupSlotPlus12 = pickupSlot + 0xc;
                     const uint32_t v0Value6 = v0Value;
-                    pickupSlot = s1Value;
+                    pickupSlot = pickupSlotPlus12;
                     call.leave(v0, v0Value6);
                     call.leave(s0, s0Value);
                     index = call.reg(s0);
-                    call.leave(s1, s1Value);
+                    call.leave(s1, pickupSlotPlus12);
                 }
             }
             if (wide(v0Value) == 0)

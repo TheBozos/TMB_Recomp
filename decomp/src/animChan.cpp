@@ -3288,7 +3288,7 @@ TMB_ROUTINE(0x1beb80, "animationChannelEvaluate__FP12_animchannelfPUsP21_animati
     uint32_t animationChannelEvaluateJumps;
     uint32_t jtAnimChannelMode;
     uint32_t key;
-    uint32_t s1Value;
+    uint32_t keyCountMinus1;
     uint32_t s2Value;
     uint64_t v0Value13;
     uint32_t v0Value2;
@@ -3380,12 +3380,12 @@ TMB_ROUTINE(0x1beb80, "animationChannelEvaluate__FP12_animchannelfPUsP21_animati
             f[20] = std::bit_cast<uint32_t>(as<animchannel>(static_cast<uint32_t>(animchannel2))->firstKeyTime);
             const uint64_t keyCount = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animchannel>(static_cast<uint32_t>(animchannel2))->keyCount)));
             f[24] = 0;
-            s1Value = static_cast<uint32_t>(keyCount) - 0x1;
+            keyCountMinus1 = static_cast<uint32_t>(keyCount) - 0x1;
             key = as<AnimKeyCursor>(static_cast<uint32_t>(animKeyCursor2))->key;
             const uint32_t v1Value10 = key;
             const uint64_t a0Value5 = keyCount;
             const uint64_t s0Value = animchannel2;
-            const uint32_t s1Value2 = s1Value;
+            const uint32_t s1Value2 = keyCountMinus1;
             const uint32_t s2Value2 = s2Value;
             const uint64_t s3Value = animKeyCursor2;
             animKeyCursor = static_cast<uint32_t>(s3Value);
@@ -3402,10 +3402,10 @@ TMB_ROUTINE(0x1beb80, "animationChannelEvaluate__FP12_animchannelfPUsP21_animati
             call.leave64(s5, s5Value);
         }
     }
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, s1Value, 0x14u));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, keyCountMinus1, 0x14u));
     {
         f[23] = 0u;
-        v1Value = static_cast<int64_t>(wide(key)) < static_cast<int64_t>(wide(s1Value));
+        v1Value = static_cast<int64_t>(wide(key)) < static_cast<int64_t>(wide(keyCountMinus1));
         const uint32_t animkey2 = s2Value + call.reg(v0);
         f[0] = std::bit_cast<uint32_t>(as<animkey>(animkey2)->time);
         f[22] = bozo::fsub(ctx, f[0], f[20]);

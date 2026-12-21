@@ -243,7 +243,7 @@ TMB_ROUTINE(0x200d90, "audioDecEndPut__FP8AudioDeci", leaf, none)
     uint64_t audioDec;
     uint32_t hdrCount;
     uint32_t state;
-    uint32_t v0Value3;
+    uint32_t hdrCount2Below40;
     uint32_t v1Value;
     enum
     {
@@ -294,13 +294,13 @@ TMB_ROUTINE(0x200d90, "audioDecEndPut__FP8AudioDeci", leaf, none)
         {
             const uint64_t v0Value2 = call.reg64(v0);
             const uint32_t hdrCount2 = hdrCount + static_cast<uint32_t>(v0Value2);
-            v0Value3 = static_cast<int64_t>(wide(hdrCount2)) < 40;
+            hdrCount2Below40 = static_cast<int64_t>(wide(hdrCount2)) < 40;
             as<AudioDec>(static_cast<uint32_t>(audioDec))->hdrCount = hdrCount2;
-            call.leave(v0, v0Value3);
+            call.leave(v0, hdrCount2Below40);
             call.leave64(v1, v0Value2);
             call.leave(a0, hdrCount2);
         }
-        if (wide(v0Value3) == 0)
+        if (wide(hdrCount2Below40) == 0)
         {
             as<AudioDec>(static_cast<uint32_t>(audioDec))->state = 1u;
         }
@@ -401,9 +401,9 @@ TMB_ROUTINE(0x200e28, "audioDecStart__FP8AudioDec", calls, none)
     {
         const uint32_t a1Value2 = static_cast<uint32_t>(static_cast<int32_t>(call.reg(a1)) >> 10);
         const uint32_t a1Value3 = a1Value2 << 10;
-        const uint32_t a2Value = audioDec2 + audioDec3;
+        const uint32_t audioDec2PlusAudioDec3 = audioDec2 + audioDec3;
         call.leave(a1, a1Value3);
-        call.leave(a2, a2Value);
+        call.leave(a2, audioDec2PlusAudioDec3);
     }
     if (call.callGuest(8, kSndStartMovieSound, kAfterSndStartMovieSound)) return;
 afterSndStartMovieSound:
@@ -609,8 +609,8 @@ readDivided:
         v1Value4 = v1Value3 << 10;
         const uint32_t iopArea1Size = as<AudioDecSendToIOPFrame>(call.sp())->iopArea1Size;
         audioDec6 = element<&GameData::audioDec>(call.reg(s0) + 0x30);
-        const uint32_t a0Value4 = iopArea0Size + iopArea1Size;
-        a0Value5 = static_cast<int64_t>(wide(a0Value4)) < 1024;
+        const uint32_t iopArea0SizePlusIopArea1Size = iopArea0Size + iopArea1Size;
+        a0Value5 = static_cast<int64_t>(wide(iopArea0SizePlusIopArea1Size)) < 1024;
         call.leave(v1, v1Value4);
         call.leave(a0, a0Value5);
         call.leave(t2, audioDec6);
@@ -621,10 +621,10 @@ readDivided:
     call.leave64(a2, hi2);
     {
         const uint32_t t1Value2 = call.reg(a1) - static_cast<uint32_t>(hi2);
-        const uint32_t t0Value = audioDec6 + static_cast<uint32_t>(hi2);
+        const uint32_t audioDec6PlusHi2 = audioDec6 + static_cast<uint32_t>(hi2);
         v0Value5 = static_cast<int64_t>(wide(v1Value4)) < static_cast<int64_t>(wide(t1Value2));
         call.leave(v0, v0Value5);
-        call.leave(t0, t0Value);
+        call.leave(t0, audioDec6PlusHi2);
         call.leave(t1, t1Value2);
     }
     if (wide(v0Value5) != 0)
@@ -787,8 +787,8 @@ wraps:
         as<IntCell>(call.reg(a2))->value = audioDec6;
         const uint32_t audioDec7 = element<&GameData::audioDec>(call.reg(t2) + 0x4c);
         const uint32_t audioDec8 = element<&GameData::audioDec>(call.reg(t2) + 0x48);
-        const uint32_t v0Value5 = audioDec8 - audioDec7;
-        const uint32_t value3 = call.reg(t1) - v0Value5;
+        const uint32_t audioDec8MinusAudioDec7 = audioDec8 - audioDec7;
+        const uint32_t value3 = call.reg(t1) - audioDec8MinusAudioDec7;
         as<IntCell>(call.reg(a3))->value = value3;
         call.leave(v0, value3);
         call.leave(v1, audioDec7);

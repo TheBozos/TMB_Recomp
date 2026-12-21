@@ -1256,12 +1256,12 @@ TMB_ROUTINE(0x12b418, "fodderRespawn__7Vehicle", calls, none)
         const uint32_t game = sdata->game;
         {
             const uint32_t s0Value2 = kPoints;
-            const uint32_t v0Value3 = game + kPoints;
+            const uint32_t gamePlusKPoints = game + kPoints;
             const uint64_t a0Value3 = call.reg64(a0);
             self = static_cast<uint32_t>(a0Value3);
             call.write<uint32_t>(call.sp() + kF20, f[20]);
             const uint32_t a1Value = call.read<uint32_t>(game + kPoints + 0x248) - 1;
-            call.leave(v0, v0Value3);
+            call.leave(v0, gamePlusKPoints);
             call.leave64(a0, 0ull);
             call.leave(a1, a1Value);
             call.leave(s0, s0Value2);
@@ -1279,9 +1279,9 @@ TMB_ROUTINE(0x12b418, "fodderRespawn__7Vehicle", calls, none)
             {
                 const uint64_t v0Value = call.reg64(v0);
                 const uint32_t a0Value2 = static_cast<uint32_t>(v0Value) << 5;
-                const uint32_t s0Value = game + vehicleIndex;
-                // type: s0Value TheGame 0x1591b0
-                const uint32_t v0Value2 = call.read<uint32_t>(s0Value);
+                const uint32_t gamePlusVehicleIndex = game + vehicleIndex;
+                // type: gamePlusVehicleIndex TheGame 0x1591b0
+                const uint32_t v0Value2 = call.read<uint32_t>(gamePlusVehicleIndex);
                 const uint32_t attractPoint = v0Value2 + a0Value2;
                 // type: attractPoint AttractPoint
                 attractPointSaved = attractPoint;
@@ -1289,7 +1289,7 @@ TMB_ROUTINE(0x12b418, "fodderRespawn__7Vehicle", calls, none)
                 call.leave(v0, v0Value2);
                 call.leave(a0, a0Value2);
                 call.leave(a2, game);
-                call.leave(s0, s0Value);
+                call.leave(s0, gamePlusVehicleIndex);
                 vehicleIndex = call.reg(s0);
                 call.leave(s2, attractPoint);
                 call.leave64(s4, s4Value);
@@ -1314,9 +1314,9 @@ TMB_ROUTINE(0x12b418, "fodderRespawn__7Vehicle", calls, none)
             const uint32_t s1Value = kVehicles;
             kVehiclesSaved = s1Value;
             f[20] = kTooClose;
-            const uint32_t v1Value2 = game + kVehicles;
+            const uint32_t gamePlusKVehicles = game + kVehicles;
             call.leave(v0, 0);
-            call.leave(v1, v1Value2);
+            call.leave(v1, gamePlusKVehicles);
             call.leave(s1, s1Value);
         }
         if (test())

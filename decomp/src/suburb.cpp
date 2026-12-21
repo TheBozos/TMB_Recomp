@@ -336,9 +336,9 @@ afterCarUnlockUpdate:
         // type: a0 TheGame 0x1a8000
         {
             const uint32_t levelAnimIndex29cc = fieldAt<&TheGame::levelAnimIndex29cc>(call.reg(a0) + 0x29cc);
-            const uint32_t s0Value = levelAnimIndex29cc - 0x1;
+            const uint32_t levelAnimIndex29ccMinus1 = levelAnimIndex29cc - 0x1;
             call.leave(v1, levelAnimIndex29cc);
-            call.leave(s0, s0Value);
+            call.leave(s0, levelAnimIndex29ccMinus1);
         }
         if (call.callGuest(8, kTimerGetFieldsLastFrame, kAfterTimerGetFieldsLastFrame)) return;
     afterTimerGetFieldsLastFrame:

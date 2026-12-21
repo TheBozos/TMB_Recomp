@@ -1393,9 +1393,9 @@ afterHierScaleNode:
         const uint32_t t4Value5 = call.reg(s5) + 0x30;
         boundsWord3 = as<hierscale>(call.reg(s5))->boundsWord;
         const uint32_t t0Value10 = limit13 + 1;
-        const uint32_t a1Value9 = static_cast<uint32_t>(childCount) - 0x1;
+        const uint32_t childCountMinus1 = static_cast<uint32_t>(childCount) - 0x1;
         const uint32_t t3Value6 = static_cast<uint32_t>(t3Value5) + 1;
-        call.leave(a1, a1Value9);
+        call.leave(a1, childCountMinus1);
         call.leave(t0, t0Value10);
         call.leave(t1, boundsWord3);
         call.leave(t3, t3Value6);

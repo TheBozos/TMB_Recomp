@@ -47,6 +47,7 @@ TMB_ROUTINE(0x139580, "loadPoints__9HeliPTool", calls, none)
     {
         kRegen = 0x139390, kFormatFilename = 0x162b48, kGetLevelName = 0x162d68, kReadFile1c21d0 = 0x1c21d0, kMemcpy21d008 = 0x21d008, kPrintf21d1c8 = 0x21d1c8, kAfterGetLevelName = 0x1395b0, kAfterFormatFilename = 0x1395c8, kAfterRead = 0x1395d4, kAfterReportMissing = 0x1395ec, kAfterReportVersion = 0x139628, kAfterCopyPoints = 0x139670, kAfterCopyRow = 0x139690, kAfterCopyGrid = 0x1396a4, kAfterRegen = 0x1396dc, kNextHeli = 0x1396b0
     };
+    uint32_t helicopter = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t widthSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t heightSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -155,6 +156,7 @@ checkVersion:
         }
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, static_cast<uint32_t>(v0Value3), 0x30u));
         call.leave(s3, call.reg(s4) + 0x630);
+        helicopter = call.reg(s3);
         call.leave(s0, call.reg(v0) + static_cast<uint32_t>(s0Value2));
         call.move(a2, v0);
         if (call.callGuest(8, kMemcpy21d008, kAfterCopyPoints)) return;
@@ -190,7 +192,7 @@ checkVersion:
             {
         nextHeli:
                 {
-                    const uint64_t kind = static_cast<uint64_t>(static_cast<int8_t>(as<Helicopter>(call.reg(s3))->kind));
+                    const uint64_t kind = static_cast<uint64_t>(static_cast<int8_t>(as<Helicopter>(helicopter)->kind));
                     const uint64_t s3Value = call.reg64(s3);
                     const uint32_t s0Value5 = call.reg(s0) - 0x1;
                     const uint32_t v1Value2 = static_cast<uint32_t>(kind) << 2;
@@ -198,8 +200,8 @@ checkVersion:
                     const uint32_t v1Value3 = v1Value2 + 7;
                     const uint32_t lives = call.read<uint8_t>(v0Value4);
                     const uint32_t startPoints = call.reg(s4) + v1Value3;
-                    as<Helicopter>(call.reg(s3))->startPoints = startPoints;
-                    as<Helicopter>(call.reg(s3))->lives = lives;
+                    as<Helicopter>(helicopter)->startPoints = startPoints;
+                    as<Helicopter>(helicopter)->lives = lives;
                     call.leave(v0, v0Value4);
                     call.leave(v1, startPoints);
                     call.leave64(a0, s3Value);
@@ -208,7 +210,8 @@ checkVersion:
                 }
                 if (call.callGuest(8, kRegen, kAfterRegen)) return;
             afterRegen:
-                call.leave(s3, call.reg(s3) + 0x100);
+                call.leave(s3, helicopter + 0x100);
+                helicopter = call.reg(s3);
                 if (call.reg64(s0) == 0)
                     break;
                 if (call.checkpoint(32, kNextHeli)) return;

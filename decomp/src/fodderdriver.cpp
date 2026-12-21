@@ -953,9 +953,9 @@ TMB_ROUTINE(0x12c7f8, "getClosestCarInPath__12FodderDriverPfP12AttractPoint", ca
             {
                 const uint32_t cs = as<FodderDriver>(self)->cs;
                 const uint64_t a0Value = call.reg64(sp);
-                const uint32_t a1Value = cs + 0x30;
+                const uint32_t csPlus48 = cs + 0x30;
                 call.leave64(a0, a0Value);
-                call.leave(a1, a1Value);
+                call.leave(a1, csPlus48);
             }
             if (call.callGuest(8, kMathfDotProduct, kAhead))
                 return;
@@ -965,9 +965,9 @@ TMB_ROUTINE(0x12c7f8, "getClosestCarInPath__12FodderDriverPfP12AttractPoint", ca
                 const uint32_t cs2 = as<FodderDriver>(self)->cs;
                 f[20] = f[0];
                 const uint64_t a0Value2 = call.reg64(sp);
-                const uint32_t a1Value2 = cs2 + 0x20;
+                const uint32_t cs2Plus32 = cs2 + 0x20;
                 call.leave64(a0, a0Value2);
-                call.leave(a1, a1Value2);
+                call.leave(a1, cs2Plus32);
             }
             if (call.callGuest(8, kMathfDotProduct, kSide))
                 return;
@@ -1496,10 +1496,10 @@ TMB_ROUTINE(0x12bfc0, "updatePosition__12FodderDriverb", calls, none)
         as<FodderDriverUpdatePositionFrame>(call.sp())->savedF20 = f[20];
         const uint32_t vehicle = as<FodderDriver>(static_cast<uint32_t>(fodderDriver))->vehicle;
         const uint32_t s3Value = vehicle + 0x584;
-        const uint32_t s0Value = vehicle + 0x10;
+        const uint32_t vehiclePlus16 = vehicle + 0x10;
         const uint32_t s2Value = vehicle + 0x300;
         call.leave(v0, vehicle);
-        call.leave(s0, s0Value);
+        call.leave(s0, vehiclePlus16);
         call.leave64(s1, fodderDriver);
         fodderDriverSaved = call.reg(s1);
         call.leave(s2, s2Value);
@@ -1604,18 +1604,18 @@ eased:
             const uint32_t cs = as<FodderDriver>(fodderDriverSaved)->cs;
             f[12] = bozo::fmul(ctx, speed2, f[20]);
             const uint64_t out = call.reg64(sp);
-            const uint32_t a1Value = cs + 0x30;
+            const uint32_t csPlus48 = cs + 0x30;
             call.leave64(a0, out);
-            call.leave(a1, a1Value);
+            call.leave(a1, csPlus48);
         }
         if (call.callGuest(8, kMathfScaleVector, kScaled)) return;
     scaled:
         {
             const uint32_t cs2 = as<FodderDriver>(fodderDriverSaved)->cs;
             const uint64_t a2Value = call.reg64(sp);
-            const uint32_t a0Value5 = cs2 + 0x10;
-            call.leave(a0, a0Value5);
-            call.leave(a1, a0Value5);
+            const uint32_t cs2Plus16 = cs2 + 0x10;
+            call.leave(a0, cs2Plus16);
+            call.leave(a1, cs2Plus16);
             call.leave64(a2, a2Value);
         }
         if (call.callGuest(8, kMathfAddVector, kMoved)) return;
@@ -1623,9 +1623,9 @@ eased:
         {
             const uint32_t cs3 = as<FodderDriver>(fodderDriverSaved)->cs;
             const uint64_t s1Value = call.reg64(s1);
-            const uint32_t a1Value2 = cs3 + 0x10;
+            const uint32_t cs3Plus16 = cs3 + 0x10;
             call.leave64(a0, s1Value);
-            call.leave(a1, a1Value2);
+            call.leave(a1, cs3Plus16);
         }
         if (call.callGuest(8, kGetDistFromPrev, kMeasured)) return;
     measured:
@@ -1640,13 +1640,13 @@ eased:
             f[3] = bottomZ;
             const uint32_t cs4 = as<FodderDriver>(fodderDriverSaved)->cs;
             sum = bozo::fadd(ctx, laneStartZ, product2);
-            const uint32_t a1Value3 = cs4 + 0x10;
+            const uint32_t cs4Plus16 = cs4 + 0x10;
             difference = bozo::fsub(ctx, sum, bottomZ);
             f[1] = difference;
             as<FVector>(cs4 + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(difference));
             call.leave(v0, cs4);
             call.leave(a0, a0Value6);
-            call.leave(a1, a1Value3);
+            call.leave(a1, cs4Plus16);
         }
         if (call.callGuest(8, kMathfCopyVector, kCopied)) return;
     copied:
@@ -1759,8 +1759,8 @@ TMB_ROUTINE(0x12c180, "updateSteering__12FodderDriver", calls, none)
         as<FodderDriverUpdateSteeringFrame>(call.sp())->savedF22 = f[22];
         as<FodderDriverUpdateSteeringFrame>(call.sp())->savedF20 = f[20];
         const uint32_t cs = as<FodderDriver>(static_cast<uint32_t>(fodderDriver))->cs;
-        const uint32_t a1Value = cs + 0x10;
-        call.leave(a1, a1Value);
+        const uint32_t csPlus16 = cs + 0x10;
+        call.leave(a1, csPlus16);
         call.leave64(s1, fodderDriver);
         fodderDriverSaved = call.reg(s1);
     }
@@ -1808,10 +1808,10 @@ ahead:
         const uint32_t cs2 = as<FodderDriver>(fodderDriverSaved)->cs;
         const uint64_t a0Value2 = call.reg64(sp);
         const uint64_t a1Value2 = call.reg64(sp);
-        const uint32_t a2Value = cs2 + 0x10;
+        const uint32_t cs2Plus16 = cs2 + 0x10;
         call.leave64(a0, a0Value2);
         call.leave64(a1, a1Value2);
-        call.leave(a2, a2Value);
+        call.leave(a2, cs2Plus16);
     }
     if (call.callGuest(8, kMathfSubVector, kAimed)) return;
 aimed:
@@ -1836,9 +1836,9 @@ normalized:
     {
         const uint32_t cs3 = as<FodderDriver>(fodderDriverSaved)->cs;
         const uint64_t a0Value3 = call.reg64(sp);
-        const uint32_t a1Value3 = cs3 + 0x20;
+        const uint32_t cs3Plus32 = cs3 + 0x20;
         call.leave64(a0, a0Value3);
-        call.leave(a1, a1Value3);
+        call.leave(a1, cs3Plus32);
     }
     if (call.callGuest(8, kMathfDotProduct, kSide)) return;
 side:
@@ -1897,10 +1897,10 @@ closest:
         {
             const uint32_t cs4 = as<FodderDriver>(fodderDriverSaved)->cs;
             const uint32_t cs5 = as<Vehicle>(call.reg(s0))->cs;
-            const uint32_t a0Value4 = cs4 + 0x30;
-            const uint32_t a1Value4 = cs5 + 0x30;
-            call.leave(a0, a0Value4);
-            call.leave(a1, a1Value4);
+            const uint32_t cs4Plus48 = cs4 + 0x30;
+            const uint32_t cs5Plus48 = cs5 + 0x30;
+            call.leave(a0, cs4Plus48);
+            call.leave(a1, cs5Plus48);
         }
         if (call.callGuest(8, kMathfDotProduct, kFacing)) return;
     facing:
@@ -2312,12 +2312,12 @@ car:
         const uint64_t a0Value3 = call.reg64(sp);
         const uint32_t cs = as<Vehicle>(call.reg(s0))->cs;
         const uint32_t cs2 = as<Vehicle>(vehicle)->cs;
-        const uint32_t a1Value2 = cs + 0x10;
-        const uint32_t a2Value = cs2 + 0x10;
+        const uint32_t csPlus16 = cs + 0x10;
+        const uint32_t cs2Plus16 = cs2 + 0x10;
         call.leave(v0, vehicle);
         call.leave64(a0, a0Value3);
-        call.leave(a1, a1Value2);
-        call.leave(a2, a2Value);
+        call.leave(a1, csPlus16);
+        call.leave(a2, cs2Plus16);
     }
     if (call.callGuest(8, kMathfSubVector, kOffset)) return;
 offset:
@@ -2326,9 +2326,9 @@ offset:
         // type: vehicle2 Vehicle
         const uint64_t a1Value3 = call.reg64(sp);
         const uint32_t cs3 = as<Vehicle>(vehicle2)->cs;
-        const uint32_t a0Value4 = cs3 + 0x20;
+        const uint32_t cs3Plus32 = cs3 + 0x20;
         call.leave(v0, vehicle2);
-        call.leave(a0, a0Value4);
+        call.leave(a0, cs3Plus32);
         call.leave64(a1, a1Value3);
     }
     if (call.callGuest(8, kMathfDotProduct, kAcross)) return;
@@ -2353,10 +2353,10 @@ across:
     {
         const uint32_t cs4 = as<FodderDriver>(fodderDriver2Saved)->cs;
         const uint32_t cs5 = as<Vehicle>(call.reg(s0))->cs;
-        const uint32_t a0Value5 = cs4 + 0x30;
-        const uint32_t a1Value4 = cs5 + 0x30;
-        call.leave(a0, a0Value5);
-        call.leave(a1, a1Value4);
+        const uint32_t cs4Plus48 = cs4 + 0x30;
+        const uint32_t cs5Plus48 = cs5 + 0x30;
+        call.leave(a0, cs4Plus48);
+        call.leave(a1, cs5Plus48);
     }
     if (call.callGuest(8, kMathfDotProduct, kFacing)) return;
 facing:

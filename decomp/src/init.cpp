@@ -968,8 +968,8 @@ TMB_ROUTINE(0x209718, "_initSeq", calls, none)
         const uint32_t horizontal_size = fieldAt<&GameData::horizontal_size>(0x4e0000u + 0x21e0);
         // o_horizontal_size;
         // o_heightMB;
-        const uint32_t v0Value = horizontal_size + 0xf;
-        const uint32_t v0Value2 = static_cast<uint32_t>(static_cast<int32_t>(v0Value) >> 4);
+        const uint32_t horizontal_sizePlus15 = horizontal_size + 0xf;
+        const uint32_t v0Value2 = static_cast<uint32_t>(static_cast<int32_t>(horizontal_sizePlus15) >> 4);
         fieldAt<&GameData::widthMB>(0x4e0000u + 0x21e8) = v0Value2;
         call.leave(v0, v0Value2);
         call.leave(v1, 0x4e0000);
@@ -992,8 +992,8 @@ TMB_ROUTINE(0x209718, "_initSeq", calls, none)
         }
         {
             const uint32_t vertical_size = fieldAt<&GameData::vertical_size>(call.reg(v1) + 0x21e4);
-            const uint32_t v0Value3 = vertical_size + 0x1f;
-            const uint32_t v0Value4 = static_cast<uint32_t>(static_cast<int32_t>(v0Value3) >> 5);
+            const uint32_t vertical_sizePlus31 = vertical_size + 0x1f;
+            const uint32_t v0Value4 = static_cast<uint32_t>(static_cast<int32_t>(vertical_sizePlus31) >> 5);
             const uint32_t v0Value5 = v0Value4 << 1;
             call.leave(v0, v0Value5);
         }
@@ -1004,8 +1004,8 @@ readHeight:
     // type: v1 GameData 0x2ab300
     {
         const uint32_t vertical_size2 = fieldAt<&GameData::vertical_size>(call.reg(v1) + 0x21e4);
-        const uint32_t v0Value6 = vertical_size2 + 0xf;
-        const uint32_t v0Value7 = static_cast<uint32_t>(static_cast<int32_t>(v0Value6) >> 4);
+        const uint32_t vertical_size2Plus15 = vertical_size2 + 0xf;
+        const uint32_t v0Value7 = static_cast<uint32_t>(static_cast<int32_t>(vertical_size2Plus15) >> 4);
         call.leave(v0, v0Value7);
     }
 storeHeight:

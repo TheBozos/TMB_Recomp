@@ -180,15 +180,15 @@ TMB_ROUTINE(0x202238, "updateBarVSyncCallback__Fi", calls, none)
         const uint32_t qwordCount = element<&GameData::loadbarBuf>(sym::loadbarBuf).qwordCount;
         as<UpdateBarVSyncCallbackFrame>(static_cast<uint32_t>(updateBarVSyncCallbackFrame))->qwordCount = qwordCount;
         const uint32_t qwordCount2 = as<UpdateBarVSyncCallbackFrame>(static_cast<uint32_t>(updateBarVSyncCallbackFrame))->qwordCount;
-        const uint32_t v0Value = qwordCount2 - 0x2;
-        const uint32_t v0Value2 = v0Value << 4;
+        const uint32_t qwordCount2Minus2 = qwordCount2 - 0x2;
+        const uint32_t v0Value2 = qwordCount2Minus2 << 4;
         const uint32_t qwData = v0Value2 + sym::loadbarBuf.address;
         // type: qwData QwData
         const uint32_t word0 = as<QwData>(qwData)->word0;
         as<UpdateBarVSyncCallbackFrame>(static_cast<uint32_t>(updateBarVSyncCallbackFrame))->lastWord0 = word0;
         const uint32_t qwordCount3 = as<UpdateBarVSyncCallbackFrame>(static_cast<uint32_t>(updateBarVSyncCallbackFrame))->qwordCount;
-        const uint32_t v0Value3 = qwordCount3 - 0x2;
-        const uint32_t v0Value4 = v0Value3 << 4;
+        const uint32_t qwordCount3Minus2 = qwordCount3 - 0x2;
+        const uint32_t v0Value4 = qwordCount3Minus2 << 4;
         const uint32_t qwData2 = v0Value4 + sym::loadbarBuf.address;
         // type: qwData2 QwData
         const uint32_t word3 = as<QwData>(qwData2)->word3;

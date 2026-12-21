@@ -239,9 +239,9 @@ afterCsCreate:
             f[14] = f[20];
             f[12] = 0xc5248000u; // -2632.0f
             f[13] = 0xc4e00000u;
-            const uint32_t a0Value9 = cs + 0x10;
+            const uint32_t csPlus16 = cs + 0x10;
             call.leave(at, 0xc4e00000u);
-            call.leave(a0, a0Value9);
+            call.leave(a0, csPlus16);
         }
         if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector9)) return;
     afterMathfSetFVector9:
@@ -274,13 +274,13 @@ afterCsCreate:
             as<HierCsPool>(cs5)->collideMe = call.reg(s1);
             const uint32_t cs6 = fieldAt<&JunkJet::cs>(self + 0x70);
             const uint32_t interactives = sdata->interactives;
-            const uint32_t a3Value = cs6 + 0x10;
+            const uint32_t cs6Plus16 = cs6 + 0x10;
             call.leave(v0, cs5);
             call.leave(v1, cs4);
             call.leave(a0, interactives);
             call.leave(a1, 6);
             call.leave64(a2, s0Value);
-            call.leave(a3, a3Value);
+            call.leave(a3, cs6Plus16);
         }
         if (call.callGuest(8, kAdd, kAfterAdd)) return;
     afterAdd:
@@ -295,11 +295,11 @@ afterCsCreate:
             const uint64_t word2 = v1Value | wide(v0Value2);
             as<hierhead>(epNode)->word = static_cast<uint32_t>(word2);
             const uint32_t cs8 = fieldAt<&JunkJet::cs>(self + 0x70);
-            const uint32_t a1Value3 = cs8 + 0x10;
+            const uint32_t cs8Plus16 = cs8 + 0x10;
             call.leave(v0, v0Value2);
             call.leave64(v1, word2);
             call.leave(a0, game);
-            call.leave(a1, a1Value3);
+            call.leave(a1, cs8Plus16);
             call.leave(a2, epNode);
         }
         if (call.callGuest(8, kRegisterFodderLock, kAfterRegisterFodderLock)) return;
@@ -532,8 +532,8 @@ afterSmoothEasyIn2:
         const uint32_t a1Value2 = self + 0x20;
         fieldAt<&JunkJet::jetSpeed>(self + 0x24) = f[0];
         const uint64_t a2Value = call.reg64(sp);
-        const uint32_t a0Value4 = cs4 + 0x20;
-        call.leave(a0, a0Value4);
+        const uint32_t cs4Plus32 = cs4 + 0x20;
+        call.leave(a0, cs4Plus32);
         call.leave(a1, a1Value2);
         call.leave64(a2, a2Value);
     }
@@ -542,9 +542,9 @@ afterMulTransVec:
     {
         const uint32_t cs5 = fieldAt<&JunkJet::cs>(self + 0x70);
         const uint64_t a2Value2 = call.reg64(sp);
-        const uint32_t a0Value5 = cs5 + 0x10;
-        call.leave(a0, a0Value5);
-        call.leave(a1, a0Value5);
+        const uint32_t cs5Plus16 = cs5 + 0x10;
+        call.leave(a0, cs5Plus16);
+        call.leave(a1, cs5Plus16);
         call.leave64(a2, a2Value2);
     }
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector)) return;
@@ -554,9 +554,9 @@ afterMathfAddVector:
         const uint32_t cs6 = fieldAt<&JunkJet::cs>(self + 0x70);
         const uint32_t a1Value3 = waypoint << 4;
         const uint32_t a1Value4 = a1Value3 + 0x80;
-        const uint32_t a0Value6 = cs6 + 0x10;
+        const uint32_t cs6Plus16 = cs6 + 0x10;
         const uint32_t a1Value5 = self + a1Value4;
-        call.leave(a0, a0Value6);
+        call.leave(a0, cs6Plus16);
         call.leave(a1, a1Value5);
     }
     if (call.callGuest(8, kMathfManhatDist, kAfterMathfManhatDist)) return;
@@ -588,8 +588,8 @@ afterMathfManhatDist:
         const uint32_t cs7 = as<JunkJet>(self)->cs;
         as<JunkJet>(self)->waypoint = call.reg(v0);
         const uint32_t a1Value6 = self + 0xd0;
-        const uint32_t a0Value7 = cs7 + 0x10;
-        call.leave(a0, a0Value7);
+        const uint32_t cs7Plus16 = cs7 + 0x10;
+        call.leave(a0, cs7Plus16);
         call.leave(a1, a1Value6);
     }
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector1)) return;
@@ -613,9 +613,9 @@ restartLoop:
         const uint32_t cs9 = fieldAt<&JunkJet::cs>(self + 0x70);
         fieldAt<&JunkJet::waypoint>(self + 0x74) = 1u;
         const uint32_t a1Value7 = self + 0x80;
-        const uint32_t a0Value9 = cs9 + 0x10;
+        const uint32_t cs9Plus16 = cs9 + 0x10;
         call.leave(v0, 1);
-        call.leave(a0, a0Value9);
+        call.leave(a0, cs9Plus16);
         call.leave(a1, a1Value7);
     }
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector2)) return;
@@ -822,13 +822,13 @@ TMB_ROUTINE(0x143588, "TakeHit__7JunkJetP8_fvectorii", calls, none)
         {
             const uint32_t cs2 = as<JunkJet>(junkJetSaved)->cs;
             f[20] = 0;
-            const uint32_t a1Value = cs2 + 0x20;
+            const uint32_t cs2Plus32 = cs2 + 0x20;
             f[12] = 0x40a00000u;
-            const uint32_t a0Value3 = cs2 + 0x10;
+            const uint32_t cs2Plus16 = cs2 + 0x10;
             f[13] = 0u;
             call.leave(at, 0x40a00000);
-            call.leave(a0, a0Value3);
-            call.leave(a1, a1Value);
+            call.leave(a0, cs2Plus16);
+            call.leave(a1, cs2Plus32);
             call.leave(a2, 0x16);
             call.leave(a3, 0);
             call.leave(t0, 0);
@@ -840,12 +840,12 @@ TMB_ROUTINE(0x143588, "TakeHit__7JunkJetP8_fvectorii", calls, none)
             f[21] = 0x3f800000u;
             const uint32_t cs3 = as<JunkJet>(junkJetSaved)->cs;
             f[12] = 0x3f800000u;
-            const uint32_t a1Value2 = cs3 + 0x20;
-            const uint32_t a0Value4 = cs3 + 0x10;
+            const uint32_t cs3Plus32 = cs3 + 0x20;
+            const uint32_t cs3Plus16 = cs3 + 0x10;
             f[13] = f[20];
             call.leave(at, 0x3f800000);
-            call.leave(a0, a0Value4);
-            call.leave(a1, a1Value2);
+            call.leave(a0, cs3Plus16);
+            call.leave(a1, cs3Plus32);
             call.leave(a2, 0x36);
             call.leave(a3, 0);
             call.leave(t0, 0);
@@ -858,10 +858,10 @@ TMB_ROUTINE(0x143588, "TakeHit__7JunkJetP8_fvectorii", calls, none)
             f[12] = f[21];
             as<JunkJet>(junkJetSaved)->smokeFx0 = call.reg(v0);
             f[13] = f[20];
-            const uint32_t a1Value3 = cs4 + 0x20;
-            const uint32_t a0Value5 = cs4 + 0x10;
-            call.leave(a0, a0Value5);
-            call.leave(a1, a1Value3);
+            const uint32_t cs4Plus32 = cs4 + 0x20;
+            const uint32_t cs4Plus16 = cs4 + 0x10;
+            call.leave(a0, cs4Plus16);
+            call.leave(a1, cs4Plus32);
             call.leave(a2, 0x37);
             call.leave(a3, 0);
             call.leave(t0, 0);
@@ -1056,7 +1056,7 @@ afterSmoothEasyInAngle1:
         const uint32_t cs = as<JunkJet>(junkJetSaved)->cs;
         const uint32_t a0Value2 = junkJetSaved + 0xe0;
         call.write<uint32_t>(cs + 0x68, f[0]);
-        const uint32_t a1Value = cs + 0x10;
+        const uint32_t csPlus16 = cs + 0x10;
         {
             const uint32_t f1Value = std::bit_cast<uint32_t>(as<FVector>(cs + 0x10)->z);
             const uint32_t f0Value = std::bit_cast<uint32_t>(as<JunkJet>(junkJetSaved)->crashPointZ);
@@ -1067,7 +1067,7 @@ afterSmoothEasyInAngle1:
         }
         call.leave(v0, cs);
         call.leave(a0, a0Value2);
-        call.leave(a1, a1Value);
+        call.leave(a1, csPlus16);
     }
     if (call.callGuest(8, kMathfManhatDist, kAfterMathfManhatDist)) return;
 afterMathfManhatDist:
@@ -1126,8 +1126,8 @@ afterMathfRotMatrixRPH:
         const uint32_t cs3 = as<JunkJet>(junkJetSaved)->cs;
         const uint64_t s1Value = call.reg64(s1);
         const uint64_t a2Value = call.reg64(sp);
-        const uint32_t a0Value4 = cs3 + 0x20;
-        call.leave(a0, a0Value4);
+        const uint32_t cs3Plus32 = cs3 + 0x20;
+        call.leave(a0, cs3Plus32);
         call.leave64(a1, s1Value);
         call.leave64(a2, a2Value);
     }
@@ -1136,9 +1136,9 @@ afterMulTransVec1:
     {
         const uint32_t cs4 = as<JunkJet>(junkJetSaved)->cs;
         const uint64_t a2Value2 = call.reg64(sp);
-        const uint32_t a0Value5 = cs4 + 0x10;
-        call.leave(a0, a0Value5);
-        call.leave(a1, a0Value5);
+        const uint32_t cs4Plus16 = cs4 + 0x10;
+        call.leave(a0, cs4Plus16);
+        call.leave(a1, cs4Plus16);
         call.leave64(a2, a2Value2);
     }
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1)) return;
@@ -1206,8 +1206,8 @@ afterMathfRandf2:
         const uint64_t a1Value3 = call.reg64(sp);
         as<JunkJetUpdateDeathFrame>(call.sp())->workZ = f[0];
         const uint64_t a2Value3 = call.reg64(sp);
-        const uint32_t a0Value6 = cs6 + 0x20;
-        call.leave(a0, a0Value6);
+        const uint32_t cs6Plus32 = cs6 + 0x20;
+        call.leave(a0, cs6Plus32);
         call.leave64(a1, a1Value3);
         call.leave64(a2, a2Value3);
     }
@@ -1217,9 +1217,9 @@ afterMulTransVec2:
         const uint32_t cs7 = as<JunkJet>(junkJetSaved)->cs;
         const uint64_t a0Value7 = call.reg64(sp);
         const uint64_t a2Value4 = call.reg64(sp);
-        const uint32_t a1Value4 = cs7 + 0x10;
+        const uint32_t cs7Plus16 = cs7 + 0x10;
         call.leave64(a0, a0Value7);
-        call.leave(a1, a1Value4);
+        call.leave(a1, cs7Plus16);
         call.leave64(a2, a2Value4);
     }
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2)) return;
@@ -1261,10 +1261,10 @@ afterMulTransVec3:
         const uint32_t cs8 = as<JunkJet>(junkJetSaved)->cs;
         const uint64_t a0Value9 = call.reg64(sp);
         const uint64_t a2Value6 = call.reg64(sp);
-        const uint32_t a1Value6 = cs8 + 0x10;
+        const uint32_t cs8Plus16 = cs8 + 0x10;
         call.leave(at, 0x41400000);
         call.leave64(a0, a0Value9);
-        call.leave(a1, a1Value6);
+        call.leave(a1, cs8Plus16);
         call.leave64(a2, a2Value6);
     }
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector3)) return;
@@ -1281,12 +1281,12 @@ afterParticleCreateFx1:
         const uint64_t a1Value7 = call.reg64(sp);
         f[0] = 0x43160000u;
         const uint64_t a2Value7 = call.reg64(sp);
-        const uint32_t a0Value10 = cs9 + 0x20;
+        const uint32_t cs9Plus32 = cs9 + 0x20;
         as<JunkJetUpdateDeathFrame>(call.sp())->workX = f[21];
         as<JunkJetUpdateDeathFrame>(call.sp())->workY = 0x43160000u;
         as<JunkJetUpdateDeathFrame>(call.sp())->workZ = f[21];
         call.leave(at, 0x43160000);
-        call.leave(a0, a0Value10);
+        call.leave(a0, cs9Plus32);
         call.leave64(a1, a1Value7);
         call.leave64(a2, a2Value7);
     }
@@ -1296,9 +1296,9 @@ afterMulTransVec4:
         const uint32_t cs10 = as<JunkJet>(junkJetSaved)->cs;
         const uint64_t a0Value11 = call.reg64(sp);
         const uint64_t a2Value8 = call.reg64(sp);
-        const uint32_t a1Value8 = cs10 + 0x10;
+        const uint32_t cs10Plus16 = cs10 + 0x10;
         call.leave64(a0, a0Value11);
-        call.leave(a1, a1Value8);
+        call.leave(a1, cs10Plus16);
         call.leave64(a2, a2Value8);
     }
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector4)) return;
@@ -1314,8 +1314,8 @@ afterParticleCreateFx2:
         const uint32_t cs11 = as<JunkJet>(junkJetSaved)->cs;
         f[12] = f[20];
         f[13] = f[21];
-        const uint32_t a0Value12 = cs11 + 0x10;
-        call.leave(a0, a0Value12);
+        const uint32_t cs11Plus16 = cs11 + 0x10;
+        call.leave(a0, cs11Plus16);
         call.leave(a1, 0x17);
     }
 explode:
@@ -1359,12 +1359,12 @@ afterHierSetSwitch:
         const uint32_t a3Value = cs13 + 0x60;
         const uint32_t debrisNode = as<JunkJet>(junkJetSaved)->debrisNode;
         f[15] = 0x3ca3d70au; // 0.02f
-        const uint32_t a2Value9 = cs13 + 0x10;
+        const uint32_t cs13Plus16 = cs13 + 0x10;
         call.leave(at, 0x3f800000);
         call.leave(v0, cs12);
         call.leave(a0, game);
         call.leave(a1, debrisNode);
-        call.leave(a2, a2Value9);
+        call.leave(a2, cs13Plus16);
         call.leave(a3, a3Value);
         call.leave(t0, 0);
         call.leave(t1, 0x168);
@@ -1377,12 +1377,12 @@ afterBlowDebris:
         f[1] = 0x43480000u;
         const uint64_t a2Value10 = call.reg64(sp);
         f[0] = 0xc1a00000u;
-        const uint32_t a0Value13 = cs14 + 0x20;
+        const uint32_t cs14Plus32 = cs14 + 0x20;
         as<JunkJetUpdateDeathFrame>(call.sp())->workY = 0x43480000u;
         as<JunkJetUpdateDeathFrame>(call.sp())->workZ = 0xc1a00000u;
         as<JunkJetUpdateDeathFrame>(call.sp())->workX = f[21];
         call.leave(at, 0xc1a00000u);
-        call.leave(a0, a0Value13);
+        call.leave(a0, cs14Plus32);
         call.leave64(a1, a1Value9);
         call.leave64(a2, a2Value10);
     }
@@ -1392,9 +1392,9 @@ afterMulTransVec5:
         const uint32_t cs15 = as<JunkJet>(junkJetSaved)->cs;
         const uint64_t a0Value14 = call.reg64(sp);
         const uint64_t a2Value11 = call.reg64(sp);
-        const uint32_t a1Value10 = cs15 + 0x10;
+        const uint32_t cs15Plus16 = cs15 + 0x10;
         call.leave64(a0, a0Value14);
-        call.leave(a1, a1Value10);
+        call.leave(a1, cs15Plus16);
         call.leave64(a2, a2Value11);
     }
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector5)) return;
@@ -1411,12 +1411,12 @@ afterParticleCreateFx4:
         const uint64_t a1Value11 = call.reg64(sp);
         f[0] = 0x42c80000u;
         const uint64_t a2Value12 = call.reg64(sp);
-        const uint32_t a0Value15 = cs16 + 0x20;
+        const uint32_t cs16Plus32 = cs16 + 0x20;
         as<JunkJetUpdateDeathFrame>(call.sp())->workX = f[21];
         as<JunkJetUpdateDeathFrame>(call.sp())->workY = 0x42c80000u;
         as<JunkJetUpdateDeathFrame>(call.sp())->workZ = f[21];
         call.leave(at, 0x42c80000);
-        call.leave(a0, a0Value15);
+        call.leave(a0, cs16Plus32);
         call.leave64(a1, a1Value11);
         call.leave64(a2, a2Value12);
     }
@@ -1426,9 +1426,9 @@ afterMulTransVec6:
         const uint32_t cs17 = as<JunkJet>(junkJetSaved)->cs;
         const uint64_t a0Value16 = call.reg64(sp);
         const uint64_t a2Value13 = call.reg64(sp);
-        const uint32_t a1Value12 = cs17 + 0x10;
+        const uint32_t cs17Plus16 = cs17 + 0x10;
         call.leave64(a0, a0Value16);
-        call.leave(a1, a1Value12);
+        call.leave(a1, cs17Plus16);
         call.leave64(a2, a2Value13);
     }
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector6)) return;
@@ -1444,8 +1444,8 @@ afterParticleCreateFx5:
         const uint32_t cs18 = as<JunkJet>(junkJetSaved)->cs;
         f[12] = f[20];
         f[13] = f[21];
-        const uint32_t a0Value17 = cs18 + 0x10;
-        call.leave(a0, a0Value17);
+        const uint32_t cs18Plus16 = cs18 + 0x10;
+        call.leave(a0, cs18Plus16);
         call.leave(a1, 0x17);
         call.leave(a2, 0);
     }

@@ -275,9 +275,9 @@ checkIndex:
         const uint32_t v1Value2 = self + call.reg(v0);
         const uint32_t shellInteractives2 = element<&GameData::shellInteractives>(v1Value2 + 0x2000);
         const uint32_t shellInteractives3 = element<&GameData::shellInteractives>(v1Value2);
-        const uint32_t v1Value3 = shellInteractives2 - 0x1;
-        v0Value5 = wide(v1Value3) < 0xcull;
-        call.leave(v1, v1Value3);
+        const uint32_t shellInteractives2Minus1 = shellInteractives2 - 0x1;
+        v0Value5 = wide(shellInteractives2Minus1) < 0xcull;
+        call.leave(v1, shellInteractives2Minus1);
         call.leave(a0, shellInteractives2);
         call.leave(s1, shellInteractives3);
     }

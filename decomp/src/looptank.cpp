@@ -193,8 +193,8 @@ afterMathfSetFVector5:
     {
         const uint32_t cs2 = as<LoopTank>(loopTankSaved)->cs;
         const uint64_t s0Value = call.reg64(s0);
-        const uint32_t a0Value3 = cs2 + 0x10;
-        call.leave(a0, a0Value3);
+        const uint32_t cs2Plus16 = cs2 + 0x10;
+        call.leave(a0, cs2Plus16);
         call.leave64(a1, s0Value);
     }
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector1)) return;
@@ -498,10 +498,10 @@ afterResolveForces:
         const uint32_t position3 = call.sp() + offsetof(LoopTankUpdateFrame, tankPosition);
         as<LoopTankUpdateFrame>(call.sp())->position = position3;
         const uint32_t cs = as<LoopTank>(loopTankSaved)->cs;
-        const uint32_t a1Value = cs + 0x10;
+        const uint32_t csPlus16 = cs + 0x10;
         call.leave(v0, position3);
         call.leave(a0, position3);
-        call.leave(a1, a1Value);
+        call.leave(a1, csPlus16);
     }
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector2)) return;
 afterMathfCopyVector2:
@@ -831,10 +831,10 @@ segment:
             const uint32_t cs3 = as<LoopTank>(loopTankSaved)->cs;
             const uint64_t s0Value2 = call.reg64(s0);
             const uint64_t s0Value3 = call.reg64(s0);
-            const uint32_t a2Value5 = cs3 + 0x10;
+            const uint32_t cs3Plus16 = cs3 + 0x10;
             call.leave64(a0, s0Value2);
             call.leave64(a1, s0Value3);
-            call.leave(a2, a2Value5);
+            call.leave(a2, cs3Plus16);
         }
         if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1)) return;
     afterMathfAddVector1:
@@ -842,10 +842,10 @@ segment:
             const uint32_t cs4 = as<LoopTank>(loopTankSaved)->cs;
             const uint64_t s1Value2 = call.reg64(s1);
             const uint64_t s1Value3 = call.reg64(s1);
-            const uint32_t a2Value6 = cs4 + 0x10;
+            const uint32_t cs4Plus16 = cs4 + 0x10;
             call.leave64(a0, s1Value2);
             call.leave64(a1, s1Value3);
-            call.leave(a2, a2Value6);
+            call.leave(a2, cs4Plus16);
         }
         if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2)) return;
     afterMathfAddVector2:
@@ -1238,10 +1238,10 @@ TMB_ROUTINE(0x151f28, "killBall__8LoopTank", calls, none)
         f[13] = 0u;
         f[21] = 0x40a00000u;
         const uint32_t cs = as<LoopTank>(static_cast<uint32_t>(loopTank))->cs;
-        const uint32_t a0Value2 = cs + 0x10;
+        const uint32_t csPlus16 = cs + 0x10;
         call.leave(at, 0x40a00000);
         call.leave(v0, hierCsPool);
-        call.leave(a0, a0Value2);
+        call.leave(a0, csPlus16);
         call.leave(a1, 0x17);
         call.leave(a2, 0);
         call.leave64(s1, loopTank);
@@ -1253,9 +1253,9 @@ afterParticleCreateFx1:
         const uint32_t cs2 = as<LoopTank>(loopTankSaved)->cs;
         f[13] = f[20];
         f[12] = 0x41000000u;
-        const uint32_t a0Value3 = cs2 + 0x10;
+        const uint32_t cs2Plus16 = cs2 + 0x10;
         call.leave(at, 0x41000000);
-        call.leave(a0, a0Value3);
+        call.leave(a0, cs2Plus16);
         call.leave(a1, 3);
         call.leave(a2, 0);
     }
@@ -1265,8 +1265,8 @@ afterParticleCreateFx2:
         const uint32_t cs3 = as<LoopTank>(loopTankSaved)->cs;
         f[12] = f[21];
         f[13] = f[20];
-        const uint32_t a0Value4 = cs3 + 0x10;
-        call.leave(a0, a0Value4);
+        const uint32_t cs3Plus16 = cs3 + 0x10;
+        call.leave(a0, cs3Plus16);
         call.leave(a1, 8);
         call.leave(a2, 0);
     }
@@ -1276,8 +1276,8 @@ afterParticleCreateFx3:
         const uint32_t cs4 = as<LoopTank>(loopTankSaved)->cs;
         f[12] = f[21];
         f[13] = f[20];
-        const uint32_t a0Value5 = cs4 + 0x10;
-        call.leave(a0, a0Value5);
+        const uint32_t cs4Plus16 = cs4 + 0x10;
+        call.leave(a0, cs4Plus16);
         call.leave(a1, 0x35);
         call.leave(a2, 0);
     }
@@ -1303,10 +1303,10 @@ afterParticleCreateFx4:
 afterCreateFire:
     {
         const uint32_t cs6 = as<LoopTank>(loopTankSaved)->cs;
-        const uint32_t s0Value = cs6 + 0x10;
+        const uint32_t cs6Plus16 = cs6 + 0x10;
         call.leave(a0, 0);
         call.leave(a1, 0x14);
-        call.leave(s0, s0Value);
+        call.leave(s0, cs6Plus16);
     }
     if (call.callGuest(8, kMathfRand, kAfterMathfRand)) return;
 afterMathfRand:
@@ -1345,7 +1345,7 @@ TMB_ROUTINE(0x152058, "TakeHit__8LoopTankP8_fvectorii", calls, none)
     uint32_t hitInfoByWeapon;
     uint32_t state;
     uint32_t hitPoints2;
-    uint32_t v1Value2;
+    uint32_t state2Minus1Below2;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, s2 = 18, s3 = 19, sp = 29, ra = 31
@@ -1443,9 +1443,9 @@ TMB_ROUTINE(0x152058, "TakeHit__8LoopTankP8_fvectorii", calls, none)
             f[12] = 0x40a00000u;
             as<LoopTank>(loopTankSaved)->rolling = call.reg(v0);
             f[13] = 0u;
-            const uint32_t a0Value2 = cs + 0x10;
+            const uint32_t csPlus16 = cs + 0x10;
             call.leave(at, 0x40a00000);
-            call.leave(a0, a0Value2);
+            call.leave(a0, csPlus16);
             call.leave(a1, 0x17);
             call.leave(a2, 0);
         }
@@ -1454,9 +1454,9 @@ TMB_ROUTINE(0x152058, "TakeHit__8LoopTankP8_fvectorii", calls, none)
         {
             const uint32_t cs2 = as<LoopTank>(loopTankSaved)->cs;
             f[12] = f[21];
-            const uint32_t a0Value3 = cs2 + 0x10;
+            const uint32_t cs2Plus16 = cs2 + 0x10;
             f[13] = f[20];
-            call.leave(a0, a0Value3);
+            call.leave(a0, cs2Plus16);
             call.leave(a1, 3);
             call.leave(a2, 0);
         }
@@ -1465,9 +1465,9 @@ TMB_ROUTINE(0x152058, "TakeHit__8LoopTankP8_fvectorii", calls, none)
         {
             const uint32_t cs3 = as<LoopTank>(loopTankSaved)->cs;
             f[12] = f[21];
-            const uint32_t a0Value4 = cs3 + 0x10;
+            const uint32_t cs3Plus16 = cs3 + 0x10;
             f[13] = f[20];
-            call.leave(a0, a0Value4);
+            call.leave(a0, cs3Plus16);
             call.leave(a1, 8);
             call.leave(a2, 0);
         }
@@ -1477,8 +1477,8 @@ TMB_ROUTINE(0x152058, "TakeHit__8LoopTankP8_fvectorii", calls, none)
             const uint32_t cs4 = as<LoopTank>(loopTankSaved)->cs;
             f[12] = f[21];
             f[13] = f[20];
-            const uint32_t a0Value5 = cs4 + 0x10;
-            call.leave(a0, a0Value5);
+            const uint32_t cs4Plus16 = cs4 + 0x10;
+            call.leave(a0, cs4Plus16);
             call.leave(a1, 0x35);
             call.leave(a2, 0);
         }
@@ -1542,14 +1542,14 @@ afterIsInteractiveAVehicle2:
             const uint32_t vehicle2 = call.reg(v1) + call.reg(a1);
             // type: vehicle2 Vehicle
             const uint32_t state2 = as<Vehicle>(vehicle2)->state;
-            const uint32_t v1Value = state2 - 0x1;
-            v1Value2 = wide(v1Value) < 0x2ull;
+            const uint32_t state2Minus1 = state2 - 0x1;
+            state2Minus1Below2 = wide(state2Minus1) < 0x2ull;
             const uint32_t interactives2 = sdata->interactives;
             call.leave(v0, vehicle2);
-            call.leave(v1, v1Value2);
+            call.leave(v1, state2Minus1Below2);
             call.leave(a0, interactives2);
         }
-        if (wide(v1Value2) == 0)
+        if (wide(state2Minus1Below2) == 0)
             goto dispatch;
         waypoint = as<LoopTank>(loopTankSaved)->waypoint;
         call.leave(v0, waypoint);

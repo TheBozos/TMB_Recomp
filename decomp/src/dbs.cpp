@@ -111,9 +111,9 @@ TMB_ROUTINE(0x1c0248, "dbsPop__FP9_dbsstackPP9_hierhead", calls, v0)
         {
             // type: entry DbsStack
             x = as<DbsStack>(entry)->x;
-            const uint32_t a0Value = out + 0x10;
+            const uint32_t outPlus16 = out + 0x10;
             const uint32_t nodes = as<DbsStack>(entry)->nodes;
-            const uint32_t a1Value = entry + 0x10;
+            const uint32_t entryPlus16 = entry + 0x10;
             call.write<uint32_t>(out, x);
             const uint32_t head = as<HierHeadRef>(nodes)->head;
             y = as<DbsStack>(entry)->y;
@@ -126,8 +126,8 @@ TMB_ROUTINE(0x1c0248, "dbsPop__FP9_dbsstackPP9_hierhead", calls, v0)
             call.write<uint32_t>(out + 8, z);
             call.leave(v0, animInst);
             call.leave(v1, head);
-            call.leave(a0, a0Value);
-            call.leave(a1, a1Value);
+            call.leave(a0, outPlus16);
+            call.leave(a1, entryPlus16);
         }
         if (call.callGuest(8, kCopyMatrix, kCopied))
             return;
@@ -1010,14 +1010,14 @@ TMB_ROUTINE(0x1c0300, "dbsTraverse__FPP9_hierheadPFP9_hierheadP8_fvectorPA3_f_vP
     uint32_t node5;
     uint32_t node6;
     uint32_t boundsHalf6;
-    uint32_t s1Value3;
-    uint32_t a2Value10;
-    uint32_t a2Value4;
-    uint32_t a2Value5;
-    uint32_t a2Value6;
-    uint32_t a2Value7;
-    uint32_t a2Value8;
-    uint32_t a2Value9;
+    uint32_t hierLinkMinus1;
+    uint32_t boundsHalf5Minus1;
+    uint32_t boundsHalfMinus1;
+    uint32_t boundsHalf3Minus1;
+    uint32_t boundsHalf4Minus1;
+    uint32_t childCountMinus1;
+    uint32_t boundsByte3Minus1;
+    uint32_t childCount2Minus1;
     uint64_t angleChannel0;
     uint32_t context;
     uint32_t dbsTraverseJumps;
@@ -1449,13 +1449,13 @@ afterVisit2:
     {
         const uint32_t boundsHalf = as<animtransform>(call.reg(s2))->boundsHalf;
         const uint32_t firstChild = as<hiergroup>(call.reg(s2))->firstChild;
-        a2Value4 = boundsHalf - 0x1;
+        boundsHalfMinus1 = boundsHalf - 0x1;
         as<DbsTraverseFrame>(call.sp())->node = firstChild;
         call.leave(v0, firstChild);
         call.leave(v1, boundsHalf);
-        call.leave(a2, a2Value4);
+        call.leave(a2, boundsHalfMinus1);
     }
-    if (wide(a2Value4) == 0)
+    if (wide(boundsHalfMinus1) == 0)
     {
         if (call.checkpoint(32, kNextNode)) return;
         goto nextNode;
@@ -1524,13 +1524,13 @@ pushSibling:
         if (call.callGuest(8, kDbsPush, kAfterDbsPush2)) return;
     afterDbsPush2:
         {
-            s1Value3 = hierLink - 0x1;
-            hierLink = s1Value3;
+            hierLinkMinus1 = hierLink - 0x1;
+            hierLink = hierLinkMinus1;
             const uint32_t context5 = as<DbsTraverseFrame>(call.sp())->context;
             call.leave(t0, context5);
-            call.leave(s1, s1Value3);
+            call.leave(s1, hierLinkMinus1);
         }
-        if (wide(s1Value3) == 0)
+        if (wide(hierLinkMinus1) == 0)
             break;
         if (call.checkpoint(32, kPushSibling)) return;
     }
@@ -1579,13 +1579,13 @@ afterVisit4:
     {
         const uint32_t boundsHalf3 = as<animtransform>(call.reg(s2))->boundsHalf;
         const uint32_t firstChild2 = as<hiertranslate>(call.reg(s2))->firstChild;
-        a2Value5 = boundsHalf3 - 0x1;
+        boundsHalf3Minus1 = boundsHalf3 - 0x1;
         as<DbsTraverseFrame>(call.sp())->node = firstChild2;
         call.leave(v0, firstChild2);
         call.leave(v1, boundsHalf3);
-        call.leave(a2, a2Value5);
+        call.leave(a2, boundsHalf3Minus1);
     }
-    if (wide(a2Value5) == 0)
+    if (wide(boundsHalf3Minus1) == 0)
     {
         if (call.checkpoint(32, kNextNode)) return;
         goto nextNode;
@@ -1648,13 +1648,13 @@ afterVisit5:
     {
         const uint32_t boundsHalf4 = as<animtransform>(call.reg(s2))->boundsHalf;
         const uint32_t firstChild3 = as<hierrotate>(call.reg(s2))->firstChild;
-        a2Value6 = boundsHalf4 - 0x1;
+        boundsHalf4Minus1 = boundsHalf4 - 0x1;
         as<DbsTraverseFrame>(call.sp())->node = firstChild3;
         call.leave(v0, firstChild3);
         call.leave(v1, boundsHalf4);
-        call.leave(a2, a2Value6);
+        call.leave(a2, boundsHalf4Minus1);
     }
-    if (wide(a2Value6) == 0)
+    if (wide(boundsHalf4Minus1) == 0)
     {
         if (call.checkpoint(32, kNextNode)) return;
         goto nextNode;
@@ -1863,13 +1863,13 @@ afterVisit6:
     {
         const uint32_t childCount = as<animtransform>(call.reg(s2))->childCount;
         const uint32_t firstChild4 = as<animtransform>(call.reg(s2))->firstChild;
-        a2Value7 = childCount - 0x1;
+        childCountMinus1 = childCount - 0x1;
         as<DbsTraverseFrame>(call.sp())->node = firstChild4;
         call.leave(v0, firstChild4);
         call.leave(v1, childCount);
-        call.leave(a2, a2Value7);
+        call.leave(a2, childCountMinus1);
     }
-    if (wide(a2Value7) == 0)
+    if (wide(childCountMinus1) == 0)
     {
         if (call.checkpoint(32, kNextNode)) return;
         goto nextNode;
@@ -1900,14 +1900,14 @@ afterVisit7:
         const uint32_t children = as<hierswitch>(call.reg(s2))->children[0];
         as<DbsTraverseFrame>(call.sp())->node = children;
         const uint32_t boundsByte3 = as<animtransform>(call.reg(s2))->boundsByte3;
-        a2Value8 = boundsByte3 - 0x1;
+        boundsByte3Minus1 = boundsByte3 - 0x1;
         const uint32_t context2 = as<DbsTraverseFrame>(call.sp())->context;
         call.leave(v0, children);
         call.leave(v1, boundsByte3);
-        call.leave(a2, a2Value8);
+        call.leave(a2, boundsByte3Minus1);
         call.leave(t0, context2);
     }
-    if (wide(a2Value8) == 0)
+    if (wide(boundsByte3Minus1) == 0)
     {
         if (call.checkpoint(32, kNextNode)) return;
         goto nextNode;
@@ -2022,13 +2022,13 @@ afterTerrainAddTerrainNode:
     {
         const uint32_t childCount2 = as<terrainnode>(hierLink)->childCount;
         const uint32_t firstChild5 = as<terrainnode>(hierLink)->firstChild;
-        a2Value9 = childCount2 - 0x1;
+        childCount2Minus1 = childCount2 - 0x1;
         as<DbsTraverseFrame>(call.sp())->node = firstChild5;
         call.leave(v0, childCount2);
         call.leave(v1, firstChild5);
-        call.leave(a2, a2Value9);
+        call.leave(a2, childCount2Minus1);
     }
-    if (wide(a2Value9) == 0)
+    if (wide(childCount2Minus1) == 0)
     {
         if (call.checkpoint(32, kNextNode)) return;
         goto nextNode;
@@ -2210,13 +2210,13 @@ afterVisit10:
     {
         const uint32_t boundsHalf5 = as<animtransform>(call.reg(s2))->boundsHalf;
         const uint32_t firstChild6 = as<hierscale>(call.reg(s2))->firstChild;
-        a2Value10 = boundsHalf5 - 0x1;
+        boundsHalf5Minus1 = boundsHalf5 - 0x1;
         as<DbsTraverseFrame>(call.sp())->node = firstChild6;
         call.leave(v0, firstChild6);
         call.leave(v1, boundsHalf5);
-        call.leave(a2, a2Value10);
+        call.leave(a2, boundsHalf5Minus1);
     }
-    if (static_cast<int64_t>(wide(a2Value10)) <= 0)
+    if (static_cast<int64_t>(wide(boundsHalf5Minus1)) <= 0)
     {
         if (call.checkpoint(32, kNextNode)) return;
         goto nextNode;

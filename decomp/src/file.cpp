@@ -1806,15 +1806,15 @@ componentDone:
     call.leave(s5, 0);
 child:
     {
-        const uint32_t s2Value = directoryEntry + 0x1c;
+        const uint32_t directoryEntryPlus28 = directoryEntry + 0x1c;
         const uint64_t s4Value3 = call.reg64(s4);
-        const uint32_t s0Value = s2Value + call.reg(s5);
+        const uint32_t s0Value = directoryEntryPlus28 + call.reg(s5);
         const uint32_t a0Value3 = call.read<uint32_t>(s0Value);
         call.leave(a0, a0Value3);
         call.leave64(a1, s4Value3);
         call.leave(s0, s0Value);
         childSlot = call.reg(s0);
-        call.leave(s2, s2Value);
+        call.leave(s2, directoryEntryPlus28);
         childList = call.reg(s2);
     }
     if (call.callGuest(8, kFileStringCompare, kComponentCompared)) return;
@@ -1841,7 +1841,7 @@ componentCompared:
             {
                 const uint32_t cdFileSystemEntry = call.read<uint32_t>(childSlot);
                 // type: cdFileSystemEntry CdFileSystemEntry
-                const uint32_t a2Value = sceCdlFILE + 0x1f;
+                const uint32_t sceCdlFILEPlus31 = sceCdlFILE + 0x1f;
                 const uint32_t a3Value = sceCdlFILE + 8;
                 const uint32_t extent = as<CdFileSystemEntry>(cdFileSystemEntry)->extent;
                 as<SceCdlFile>(sceCdlFILE)->lsn = extent;
@@ -1851,7 +1851,7 @@ componentCompared:
                 call.leave(v1, extent);
                 call.leave(a0, size);
                 call.leave(a1, 7);
-                call.leave(a2, a2Value);
+                call.leave(a2, sceCdlFILEPlus31);
                 call.leave(a3, a3Value);
             }
             while (true)
@@ -2193,8 +2193,8 @@ TMB_ROUTINE(0x1c28a0, "fileAddNgpFile__FPci", leaf, none)
         const uint32_t fileStatus7 = v1Value2 + (sym::fileStatus.address + 0x3c);
         as<FileStatus>(fileStatus7)->offset = call.reg(a0);
         const uint64_t fileStatus3 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(element<&GameData::fileStatus>(sym::fileStatus.address + 0x74).lowByte)));
-        const uint32_t v1Value4 = static_cast<uint32_t>(fileStatus3) - 0x1;
-        const uint32_t v1Value5 = v1Value4 << 2;
+        const uint32_t fileStatus3Minus1 = static_cast<uint32_t>(fileStatus3) - 0x1;
+        const uint32_t v1Value5 = fileStatus3Minus1 << 2;
         const uint32_t a0Value = static_cast<uint32_t>(fileStatus3) << 2;
         const uint32_t fileStatus8 = v1Value5 + (sym::fileStatus.address + 0x3c);
         const uint32_t fileStatus = a0Value + (sym::fileStatus.address + 0x3c);
@@ -2321,8 +2321,8 @@ TMB_ROUTINE(0x1c2940, "fileAddTexFile__FPci", leaf, none)
         const uint32_t fileStatus7 = v1Value2 + sym::fileStatus.address;
         as<FileStatus>(fileStatus7)->offset = call.reg(a0);
         const uint64_t fileStatus3 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(element<&GameData::fileStatus>(sym::fileStatus.address + 0x38).lowByte)));
-        const uint32_t v1Value4 = static_cast<uint32_t>(fileStatus3) - 0x1;
-        const uint32_t v1Value5 = v1Value4 << 2;
+        const uint32_t fileStatus3Minus1 = static_cast<uint32_t>(fileStatus3) - 0x1;
+        const uint32_t v1Value5 = fileStatus3Minus1 << 2;
         const uint32_t a0Value = static_cast<uint32_t>(fileStatus3) << 2;
         const uint32_t fileStatus8 = v1Value5 + sym::fileStatus.address;
         const uint32_t fileStatus = a0Value + sym::fileStatus.address;
@@ -2449,8 +2449,8 @@ TMB_ROUTINE(0x1c29d8, "fileAddResFile__FPci", leaf, none)
         const uint32_t fileStatus7 = v1Value2 + (sym::fileStatus.address + 0x78);
         as<FileStatus>(fileStatus7)->offset = call.reg(a0);
         const uint64_t fileStatus3 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(element<&GameData::fileStatus>(sym::fileStatus.address + 0xb0).lowByte)));
-        const uint32_t v1Value4 = static_cast<uint32_t>(fileStatus3) - 0x1;
-        const uint32_t v1Value5 = v1Value4 << 2;
+        const uint32_t fileStatus3Minus1 = static_cast<uint32_t>(fileStatus3) - 0x1;
+        const uint32_t v1Value5 = fileStatus3Minus1 << 2;
         const uint32_t a0Value = static_cast<uint32_t>(fileStatus3) << 2;
         const uint32_t fileStatus8 = v1Value5 + (sym::fileStatus.address + 0x78);
         const uint32_t fileStatus = a0Value + (sym::fileStatus.address + 0x78);
@@ -2871,8 +2871,8 @@ entry:
             // type: cdFileSystemEntry2 CdFileSystemEntry
             const uint32_t size = as<CdFileSystemEntry>(cdFileSystemEntry2)->size;
             const uint32_t extent = as<CdFileSystemEntry>(cdFileSystemEntry2)->extent;
-            const uint32_t a2Value = size - 0x1;
-            const uint32_t a2Value2 = a2Value >> 11;
+            const uint32_t sizeMinus1 = size - 0x1;
+            const uint32_t a2Value2 = sizeMinus1 >> 11;
             const uint32_t a2Value3 = a2Value2 + 1;
             const uint32_t a2Value4 = a2Value3 << 11;
             call.leave(v1, cdFileSystemEntry2);

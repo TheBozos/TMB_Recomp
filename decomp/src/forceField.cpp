@@ -493,7 +493,7 @@ TMB_ROUTINE(0x12d1c0, "forceFieldUpdate__Fv", calls, none)
     uint32_t v0Value18;
     uint32_t v0Value21;
     uint32_t v0Value26;
-    uint32_t v0Value8;
+    uint32_t state3Minus2Below6;
     uint32_t v1Value18;
     uint32_t v1Value6;
     uint32_t v1Value7;
@@ -862,13 +862,13 @@ afterRandState:
     {
         const uint32_t state3 = sdata->state;
         const uint64_t a1Value = call.reg64(v0) & 0x7fffull;
-        const uint32_t v1Value = state3 - 0x2;
-        v0Value8 = wide(v1Value) < 0x6ull;
-        call.leave(v1, v1Value);
+        const uint32_t state3Minus2 = state3 - 0x2;
+        state3Minus2Below6 = wide(state3Minus2) < 0x6ull;
+        call.leave(v1, state3Minus2);
         call.leave64(a1, a1Value);
     }
     {
-        const bool c = wide(v0Value8) == 0;
+        const bool c = wide(state3Minus2Below6) == 0;
         call.leave(v0, 0x4e0000);
         if (c)
             goto otherState;

@@ -444,7 +444,7 @@ afterMathfAddVector2:
                 const uint64_t slot = call.reg64(s3);
                 const uint32_t s1Value = call.reg(v0) + 0x3039;
                 const uint64_t from = call.reg64(s2);
-                product3 = bozo::fmul(ctx, difference3, f[5]);
+                product3 = bozo::fmul(ctx, difference3, 0x3e4ccccdu);
                 targetZ = bozo::fadd(ctx, cloudZ, 0x42480000u);
                 f[1] = targetZ;
                 const uint32_t s0Value2 = call.reg(s0) + 1;
@@ -454,7 +454,7 @@ afterMathfAddVector2:
                     const uint32_t f0Value = std::bit_cast<uint32_t>(as<FVector>(lightningTarget)->y);
                     as<ThunderstormUpdateFrame>(call.sp())->targetZ = targetZ;
                     const uint32_t difference = bozo::fsub(ctx, f0Value, cloudY);
-                    const uint32_t product = bozo::fmul(ctx, difference, f[5]);
+                    const uint32_t product = bozo::fmul(ctx, difference, 0x3e4ccccdu);
                     const uint32_t sum3 = bozo::fadd(ctx, cloudY, product);
                     as<ThunderstormUpdateFrame>(call.sp())->targetY = sum3;
                     f[0] = product;

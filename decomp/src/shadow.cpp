@@ -365,9 +365,9 @@ TMB_ROUTINE(0x15e388, "shadowRockLoader2nd__7VehicleP9_hierhead", calls, none)
             const uint32_t v0Value7 = carId2 << 2;
             const uint32_t v0Value8 = v0Value7 + call.reg(s0);
             const uint32_t shadowRocky3 = element<&GameData::shadowRocky>(v0Value8);
-            const uint32_t a0Value3 = shadowRocky3 + 0x20;
+            const uint32_t shadowRocky3Plus32 = shadowRocky3 + 0x20;
             call.leave(v0, v0Value8);
-            call.leave(a0, a0Value3);
+            call.leave(a0, shadowRocky3Plus32);
         }
         if (call.callGuest(8, kMathfUnitMatrix, kAfterMathfUnitMatrix)) return;
     afterMathfUnitMatrix:
@@ -507,9 +507,9 @@ TMB_ROUTINE(0x15e490, "shadowMinion2nd__7VehicleP9_hierhead", calls, none)
             const uint32_t v0Value7 = carId2 << 2;
             const uint32_t v0Value8 = v0Value7 + call.reg(s0);
             const uint32_t shadowMinion3 = element<&GameData::shadowMinion>(v0Value8);
-            const uint32_t a0Value3 = shadowMinion3 + 0x20;
+            const uint32_t shadowMinion3Plus32 = shadowMinion3 + 0x20;
             call.leave(v0, v0Value8);
-            call.leave(a0, a0Value3);
+            call.leave(a0, shadowMinion3Plus32);
         }
         if (call.callGuest(8, kMathfUnitMatrix, kAfterMathfUnitMatrix)) return;
     afterMathfUnitMatrix:
@@ -802,12 +802,12 @@ place:
         const uint32_t vuData = as<hierobject>(object)->vuData;
         steepContact = as<Vehicle>(self)->steepContact;
         as<VehicleShadowUpdateFrame>(call.sp())->measurePerVertex = 1u;
-        const uint32_t s1Value = vuData + 0x14;
+        const uint32_t vuDataPlus20 = vuData + 0x14;
         const uint32_t vertexCount = as<ObjVuData>(vuData)->vertexCount;
         call.leave(v0, vuData);
         call.leave(v1, steepContact);
         call.leave(a0, 1);
-        call.leave(s1, s1Value);
+        call.leave(s1, vuDataPlus20);
         call.leave(fp, vertexCount);
     }
     if (wide(steepContact) == 0)

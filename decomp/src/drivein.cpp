@@ -242,7 +242,7 @@ TMB_ROUTINE(0x125758, "InitDriveInAfter__7DriveIn", calls, none)
     {
         as<DriveInInitDriveInAfterFrame>(call.sp())->savedF20 = f[20];
         const uint64_t driveIn = call.reg64(a0);
-        const uint32_t a0Value2 = static_cast<uint32_t>(driveIn) + 0x30;
+        const uint32_t driveInPlus48 = static_cast<uint32_t>(driveIn) + 0x30;
         f[20] = 0;
         as<DriveIn>(static_cast<uint32_t>(driveIn))->falling = 0;
         as<DriveIn>(static_cast<uint32_t>(driveIn))->fallen = 0;
@@ -252,7 +252,7 @@ TMB_ROUTINE(0x125758, "InitDriveInAfter__7DriveIn", calls, none)
         as<DriveIn>(static_cast<uint32_t>(driveIn))->legHit1 = 0;
         f[14] = 0u;
         as<DriveIn>(static_cast<uint32_t>(driveIn))->legHit2 = 0;
-        call.leave(a0, a0Value2);
+        call.leave(a0, driveInPlus48);
         call.leave64(s0, driveIn);
         driveInSaved = call.reg(s0);
     }

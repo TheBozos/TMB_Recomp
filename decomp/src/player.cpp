@@ -400,7 +400,7 @@ TMB_ROUTINE(0x156810, "playerUpdateInputs__7Vehicle", calls, none)
     uint32_t caughtInTrap4;
     uint32_t prevMask1000;
     uint64_t padDriveByte63;
-    uint32_t a0Value2;
+    uint32_t rumbleTimerBelow60;
     uint32_t caughtInTrap;
     uint32_t padDriveByte7;
     uint32_t playerUpdateInputsJumps;
@@ -1773,13 +1773,13 @@ checkRumble:
         {
             const uint32_t frameTime = as<Vehicle>(vehicleSaved)->frameTime;
             const uint32_t rumbleTimer = rumbleTimer2 + frameTime;
-            a0Value2 = static_cast<int64_t>(wide(rumbleTimer)) < 60;
+            rumbleTimerBelow60 = static_cast<int64_t>(wide(rumbleTimer)) < 60;
             as<Vehicle>(vehicleSaved)->rumbleTimer = rumbleTimer;
             call.leave(v0, rumbleTimer);
             call.leave(v1, frameTime);
-            call.leave(a0, a0Value2);
+            call.leave(a0, rumbleTimerBelow60);
         }
-        if (wide(a0Value2) == 0)
+        if (wide(rumbleTimerBelow60) == 0)
             goto rumble2;
         call.move(a0, s2);
         call.leave(a1, 1);

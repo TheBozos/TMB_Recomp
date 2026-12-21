@@ -472,7 +472,7 @@ TMB_RESUMES(0x1f98e8, 0x1f9958u);
 // (bit 31), tex0's base pointer set to the slot; 1. s0 the texInfo entry, s1 the header, s2 tag, s3 tex0.
 TMB_ROUTINE(0x1f91e8, "texmParticleTexture__FiP6QwDataT1", calls, v0)
 {
-    uint32_t s1Value;
+    uint32_t uploadPacketPlus32;
     uint32_t v0Value;
     uint32_t vramWord;
     enum
@@ -537,18 +537,18 @@ TMB_ROUTINE(0x1f91e8, "texmParticleTexture__FiP6QwDataT1", calls, v0)
                 // type: texInfo TexInfo
                 const uint32_t uploadPacket = as<TexInfo>(texInfo)->uploadPacket;
                 vramWord = as<TexInfo>(texInfo)->vramWord;
-                s1Value = uploadPacket + 0x20;
+                uploadPacketPlus32 = uploadPacket + 0x20;
                 sdata->texLastUsedCnt = used;
                 const uint32_t a0Value3 = vramWord;
                 texInfoSaved = texInfo;
-                const uint32_t s1Value2 = s1Value;
+                const uint32_t s1Value2 = uploadPacketPlus32;
                 call.leave(v1, used);
                 call.leave(a0, a0Value3);
                 call.leave(s0, texInfo);
                 call.leave(s1, s1Value2);
             }
         }
-        const uint32_t base = call.read<uint32_t>(s1Value + 0x14) & 0x3fff;
+        const uint32_t base = call.read<uint32_t>(uploadPacketPlus32 + 0x14) & 0x3fff;
         call.leave(a1, base);
         const bool absent = static_cast<int64_t>(wide(vramWord)) >= 0;
         call.leave(v0, 0);
@@ -1713,8 +1713,8 @@ afterTexmMatchingBlkSizeInFirstFile:
         const uint32_t texFileEntry6 = call.reg(s5) + call.reg(s2);
         const uint32_t bytes2 = as<TexFileEntry>(texFileEntry6 - 0x8)->bytes;
         const uint32_t bytes3 = as<TexFileEntry>(texFileEntry - 0x8)->bytes;
-        const uint32_t v0Value5 = bytes3 + bytes2;
-        call.leave(v0, v0Value5);
+        const uint32_t bytes3PlusBytes2 = bytes3 + bytes2;
+        call.leave(v0, bytes3PlusBytes2);
         call.leave(v1, texFileEntry6);
         call.leave(a0, texFileEntry);
         call.leave(a1, bytes2);
@@ -2986,8 +2986,8 @@ afterFptoui2:
         element<&GameData::texAllBins>(call.reg(s3)) = texAllBins8;
         const uint32_t texAllBins3 = element<&GameData::texAllBins>(call.reg(s0));
         const uint32_t texAllBins4 = element<&GameData::texAllBins>(call.reg(s0) + 0x4);
-        const uint32_t v0Value23 = texAllBins3 - 0x1;
-        call.leave(v0, v0Value23);
+        const uint32_t texAllBins3Minus1 = texAllBins3 - 0x1;
+        call.leave(v0, texAllBins3Minus1);
         call.leave(v1, texAllBins4);
     }
     goto addUsed;
@@ -3339,6 +3339,7 @@ TMB_ROUTINE(0x1f8f60, "texmSetupTexture__FiiiiiP6QwDataii", calls, none)
     {
         kSceGsSetDefLoadImage = 0x203f30, kUploadSet = 0x1f8ffc, kWide = 0x1f8f9c, kUpload = 0x1f8fb0, kEntry = 0x1f9000
     };
+    uint32_t texRecord = call.reg(s1); // what s1 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -3360,6 +3361,7 @@ TMB_ROUTINE(0x1f8f60, "texmSetupTexture__FiiiiiP6QwDataii", calls, none)
     call.move(s3, t2);
     call.move(s2, a0);
     call.move(s1, t1);
+    texRecord = call.reg(s1);
     as<TexmSetupTextureFrame>(call.sp())->savedS0 = call.reg64(s0);
     if (call.reg64(v0) != 0)
     {
@@ -3380,7 +3382,7 @@ TMB_ROUTINE(0x1f8f60, "texmSetupTexture__FiiiiiP6QwDataii", calls, none)
     }
 upload:
     {
-        const uint64_t format = as<TexRecord>(call.reg(s1))->format;
+        const uint64_t format = as<TexRecord>(texRecord)->format;
         const uint64_t v1Value2 = 0x8000ull << 23;
         v0Value2 = format & v1Value2;
         call.leave64(v1, v1Value2);
@@ -3400,8 +3402,8 @@ upload:
         const uint32_t a3Value2 = static_cast<uint32_t>(static_cast<int32_t>(a3Value) >> 16);
         const uint32_t t2Value2 = static_cast<uint32_t>(static_cast<int32_t>(t2Value) >> 16);
         const uint32_t t3Value2 = static_cast<uint32_t>(static_cast<int32_t>(t3Value) >> 16);
-        const uint32_t a0Value = call.reg(s1) + 0x20;
-        call.leave(a0, a0Value);
+        const uint32_t texRecordPlus32 = texRecord + 0x20;
+        call.leave(a0, texRecordPlus32);
         call.leave(a1, 0);
         call.leave(a2, a2Value2);
         call.leave(a3, a3Value2);
@@ -3432,7 +3434,7 @@ entry:
         const uint64_t v0Value8 = v0Value7 & 0xfffffffffe0fffffull;
         const uint32_t a0Value4 = static_cast<uint32_t>(a0Value3) << 20;
         const uint64_t v0Value9 = v0Value8 | wide(a0Value4);
-        as<TexInfo>(texInfo2)->uploadPacket = call.reg(s1);
+        as<TexInfo>(texInfo2)->uploadPacket = texRecord;
         const uint64_t vramWord2 = v0Value9 & 0x7fffffffull;
         const uint64_t savedRa = as<TexmSetupTextureFrame>(call.sp())->savedRa;
         const uint64_t savedS4 = as<TexmSetupTextureFrame>(call.sp())->savedS4;
@@ -3449,6 +3451,7 @@ entry:
         call.leave(a3, texInfo2);
         call.leave64(s0, savedS0);
         call.leave64(s1, savedS1);
+        texRecord = call.reg(s1);
         call.leave64(s2, savedS2);
         call.leave64(s3, savedS3);
         call.leave64(s4, savedS4);

@@ -165,17 +165,17 @@ TMB_ROUTINE(0x1ec790, "writeKeys__8resetcomPc", calls, none)
     {
         const uint64_t resetKey4 = call.reg64(a1);
         const uint32_t a0Value = static_cast<uint32_t>(resetKey4) + 8;
-        const uint32_t a1Value2 = static_cast<uint32_t>(resetKey4) + 0xc;
-        const uint32_t a2Value = static_cast<uint32_t>(resetKey4) + 0x10;
-        const uint32_t a3Value = static_cast<uint32_t>(resetKey4) + 0x14;
+        const uint32_t resetKey4Plus12 = static_cast<uint32_t>(resetKey4) + 0xc;
+        const uint32_t resetKey4Plus16 = static_cast<uint32_t>(resetKey4) + 0x10;
+        const uint32_t resetKey4Plus20 = static_cast<uint32_t>(resetKey4) + 0x14;
         // type: resetKey4 ResetKey
         as<ResetKey>(static_cast<uint32_t>(resetKey4))->size = 0x18u;
         as<ResetKey>(static_cast<uint32_t>(resetKey4))->type = 2u;
         call.leave(v0, 2);
         call.leave(a0, a0Value);
-        call.leave(a1, a1Value2);
-        call.leave(a2, a2Value);
-        call.leave(a3, a3Value);
+        call.leave(a1, resetKey4Plus12);
+        call.leave(a2, resetKey4Plus16);
+        call.leave(a3, resetKey4Plus20);
         call.leave(s1, 0x18);
         call.leave64(s7, resetKey4);
         resetKey4Saved = call.reg(s7);
@@ -191,12 +191,12 @@ afterViewGetBgColor:
         as<ResetKey>(resetKey)->size = call.reg(s1);
         const uint32_t a0Value2 = resetKey + 8;
         as<ResetKey>(resetKey)->type = 3u;
-        const uint32_t a1Value3 = resetKey + 0xc;
-        const uint32_t a2Value2 = resetKey + 0x10;
+        const uint32_t resetKeyPlus12 = resetKey + 0xc;
+        const uint32_t resetKeyPlus16 = resetKey + 0x10;
         call.leave(v0, 3);
         call.leave(a0, a0Value2);
-        call.leave(a1, a1Value3);
-        call.leave(a2, a2Value2);
+        call.leave(a1, resetKeyPlus12);
+        call.leave(a2, resetKeyPlus16);
         call.leave(s0, resetKey);
         call.leave(s6, size);
     }
@@ -211,21 +211,21 @@ afterViewGetAmbient:
         as<ResetKey>(resetKey2)->size = 0x40u;
         const uint32_t a0Value3 = resetKey2 + 8;
         as<ResetKey>(resetKey2)->type = 4u;
-        const uint32_t a1Value4 = resetKey2 + 0xc;
-        const uint32_t a2Value3 = resetKey2 + 0x10;
-        const uint32_t a3Value2 = resetKey2 + 0x14;
-        const uint32_t t0Value = resetKey2 + 0x18;
-        const uint32_t t1Value = resetKey2 + 0x1c;
-        const uint32_t t2Value = resetKey2 + 0x20;
+        const uint32_t resetKey2Plus12 = resetKey2 + 0xc;
+        const uint32_t resetKey2Plus16 = resetKey2 + 0x10;
+        const uint32_t resetKey2Plus20 = resetKey2 + 0x14;
+        const uint32_t resetKey2Plus24 = resetKey2 + 0x18;
+        const uint32_t resetKey2Plus28 = resetKey2 + 0x1c;
+        const uint32_t resetKey2Plus32 = resetKey2 + 0x20;
         call.leave(v0, size2);
         call.leave(v1, 4);
         call.leave(a0, a0Value3);
-        call.leave(a1, a1Value4);
-        call.leave(a2, a2Value3);
-        call.leave(a3, a3Value2);
-        call.leave(t0, t0Value);
-        call.leave(t1, t1Value);
-        call.leave(t2, t2Value);
+        call.leave(a1, resetKey2Plus12);
+        call.leave(a2, resetKey2Plus16);
+        call.leave(a3, resetKey2Plus20);
+        call.leave(t0, resetKey2Plus24);
+        call.leave(t1, resetKey2Plus28);
+        call.leave(t2, resetKey2Plus32);
         call.leave(s0, resetKey2);
         call.leave(s6, s6Value);
     }
@@ -238,20 +238,20 @@ afterFogGetFogParms:
         const uint32_t resetKey3 = resetKey4Saved + s6Value2;
         // type: resetKey3 ResetKey
         as<ResetKey>(resetKey3)->type = 5u;
-        const uint32_t s5Value = resetKey3 + 0x38;
+        const uint32_t resetKey3Plus56 = resetKey3 + 0x38;
         as<ResetKey>(resetKey3)->size = 0x84u;
-        const uint32_t s4Value = resetKey3 + 0x2c;
-        const uint32_t s3Value = resetKey3 + 0x20;
-        const uint32_t s2Value = resetKey3 + 0x14;
+        const uint32_t resetKey3Plus44 = resetKey3 + 0x2c;
+        const uint32_t resetKey3Plus32 = resetKey3 + 0x20;
+        const uint32_t resetKey3Plus20 = resetKey3 + 0x14;
         const uint32_t s1Value = resetKey3 + 8;
         call.leave(v0, size3);
         call.leave(v1, 5);
         call.leave(s0, resetKey3);
         call.leave(s1, s1Value);
-        call.leave(s2, s2Value);
-        call.leave(s3, s3Value);
-        call.leave(s4, s4Value);
-        call.leave(s5, s5Value);
+        call.leave(s2, resetKey3Plus20);
+        call.leave(s3, resetKey3Plus32);
+        call.leave(s4, resetKey3Plus44);
+        call.leave(s5, resetKey3Plus56);
         call.leave(s6, s6Value2);
     }
     while (true)
@@ -294,16 +294,16 @@ nextLight:
         const uint32_t resetObj = resetKey4Saved + s6Value3;
         // type: resetObj ResetObj 0x100
         as<ResetObj>(resetObj - 0x100)->todKeySize = 0xa14u;
-        const uint32_t a0Value4 = resetObj + 0xc;
+        const uint32_t resetObjPlus12 = resetObj + 0xc;
         as<ResetObj>(resetObj - 0x100)->todKeyType = 7u;
-        const uint32_t a1Value5 = resetObj + 0x10;
+        const uint32_t resetObjPlus16 = resetObj + 0x10;
         as<ResetObj>(resetObj - 0x100)->todVersion = todVersion;
-        const uint32_t a2Value4 = resetObj + 0x14;
+        const uint32_t resetObjPlus20 = resetObj + 0x14;
         call.leave(v0, size4);
         call.leave(v1, 7);
-        call.leave(a0, a0Value4);
-        call.leave(a1, a1Value5);
-        call.leave(a2, a2Value4);
+        call.leave(a0, resetObjPlus12);
+        call.leave(a1, resetObjPlus16);
+        call.leave(a2, resetObjPlus20);
         call.leave(s0, resetObj);
         call.leave(s6, s6Value3);
     }
@@ -357,7 +357,7 @@ TMB_ROUTINE(0x1ec920, "write__8resetcomPc", calls, none)
         f[1] = 0x40000000u;
         const uint64_t resetObj = call.reg64(a1);
         // type: resetObj ResetObj
-        const uint32_t a1Value2 = static_cast<uint32_t>(resetObj) + 0xc;
+        const uint32_t resetObjPlus12 = static_cast<uint32_t>(resetObj) + 0xc;
         {
             resetCom = call.reg64(a0);
             const uint32_t c1_2631e09 = 0x4e9692a5u; // 1.2631e+09f
@@ -377,7 +377,7 @@ TMB_ROUTINE(0x1ec920, "write__8resetcomPc", calls, none)
         call.leave(at, 0x40000000);
         call.leave(v0, writeKeysFn);
         call.leave(v1, vt_reset);
-        call.leave(a1, a1Value2);
+        call.leave(a1, resetObjPlus12);
         call.leave64(s0, resetCom);
         call.leave64(s2, resetObj);
     }
@@ -429,7 +429,7 @@ TMB_ROUTINE(0x1ec9e0, "readKey__8resetcomPc", calls, none)
     uint32_t settings;
     uint32_t readKeyJumps;
     uint32_t v0Value;
-    uint32_t v1Value;
+    uint32_t type2Minus2Below7;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, sp = 29, ra = 31
@@ -491,15 +491,15 @@ TMB_ROUTINE(0x1ec9e0, "readKey__8resetcomPc", calls, none)
         const uint64_t resetKey = call.reg64(a1);
         // type: resetKey ResetKey
         const uint32_t type2 = as<ResetKey>(static_cast<uint32_t>(resetKey))->type;
-        const uint32_t a0Value = type2 - 0x2;
-        v1Value = wide(a0Value) < 0x7ull;
+        const uint32_t type2Minus2 = type2 - 0x2;
+        type2Minus2Below7 = wide(type2Minus2) < 0x7ull;
         call.leave(v0, type2);
-        call.leave(v1, v1Value);
-        call.leave(a0, a0Value);
+        call.leave(v1, type2Minus2Below7);
+        call.leave(a0, type2Minus2);
         call.leave(a1, 0xffffffffu);
         call.leave64(s0, resetKey);
     }
-    if (wide(v1Value) == 0)
+    if (wide(type2Minus2Below7) == 0)
         goto finish;
     {
         const uint32_t v1Value2 = call.reg(a0) << 2;
@@ -718,7 +718,7 @@ TMB_ROUTINE(0x1ecbb0, "read__8resetcomPc", calls, none)
         call.leave(s4, 0);
         call.leave(s5, 0);
     }
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[1]));
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[0], 0x4e9692a5u));
     call.move(s1, a0);
     if (!bozo::fcond(ctx))
         goto notResetFile;

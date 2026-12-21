@@ -378,7 +378,7 @@ TMB_ROUTINE(0x1154a0, "ClapperCheck__8Clappers", calls, none)
     uint32_t hitSlots;
     uint32_t clapperCheckJumps;
     uint32_t v0Value2;
-    uint32_t v1Value;
+    uint32_t stageMinus1Below6;
     uint32_t v1Value4;
     uint32_t v1Value5;
     uint32_t v1Value7;
@@ -431,14 +431,14 @@ TMB_ROUTINE(0x1154a0, "ClapperCheck__8Clappers", calls, none)
     {
         const uint64_t a0Value = call.reg64(a0);
         const uint32_t stage = fieldAt<&Clappers::stage>(static_cast<uint32_t>(a0Value) + 0x58);
-        const uint32_t a0Value2 = stage - 0x1;
-        v1Value = wide(a0Value2) < 0x6ull;
+        const uint32_t stageMinus1 = stage - 0x1;
+        stageMinus1Below6 = wide(stageMinus1) < 0x6ull;
         call.leave(v0, 0x4e0000);
-        call.leave(v1, v1Value);
-        call.leave(a0, a0Value2);
+        call.leave(v1, stageMinus1Below6);
+        call.leave(a0, stageMinus1);
         call.leave64(s2, a0Value);
     }
-    if (wide(v1Value) == 0)
+    if (wide(stageMinus1Below6) == 0)
         goto done;
     {
         const uint32_t v1Value2 = call.reg(a0) << 2;
@@ -982,6 +982,7 @@ TMB_ROUTINE(0x115910, "ClapperUpdate__8ClappersP7Vehicle", calls, none)
     {
         kDetachCamera = 0x115b38, kInitTakeHitInfo = 0x133dc0, kDispatchHit = 0x142d98, kVehicleStunCar = 0x1af4b8, kAnimationIsRunning = 0x1be660, kAfterAnimationIsRunning = 0x115970, kAfterInitTakeHitInfo = 0x1159c8, kAfterDispatchHit = 0x1159e8, kAfterDetachCamera1 = 0x115aa8, kAfterDetachCamera2 = 0x115abc, kAfterVehicleStunCar = 0x115af4, kNextSlot = 0x115a08, kTakeSlot = 0x1159b4, kFreeSlot = 0x115a40, kNextStun = 0x115ad8
     };
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t vehicle = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -1025,43 +1026,44 @@ TMB_ROUTINE(0x115910, "ClapperUpdate__8ClappersP7Vehicle", calls, none)
             vehicle = static_cast<uint32_t>(s1Value);
             call.leave(v0, closed2);
             call.leave64(s0, s0Value);
+            self = call.reg(s0);
             call.leave64(s1, s1Value);
         }
     }
     if (wide(closed2) != 0)
         goto closed;
-    side1Pressed = as<Clappers>(call.reg(s0))->side1Pressed;
+    side1Pressed = as<Clappers>(self)->side1Pressed;
     call.leave(v0, side1Pressed);
-    call.leave(s2, call.reg(s0) + 0x30);
+    call.leave(s2, self + 0x30);
     if (wide(side1Pressed) == 0)
         goto notPressed;
-    side2Pressed = as<Clappers>(call.reg(s0))->side2Pressed;
+    side2Pressed = as<Clappers>(self)->side2Pressed;
     {
         const bool c = wide(side2Pressed) == 0;
         call.leave(v0, 3);
         if (c)
             goto notPressed;
     }
-    stage = as<Clappers>(call.reg(s0))->stage;
+    stage = as<Clappers>(self)->stage;
     call.leave(v1, stage);
     if (wide(stage) != call.reg64(v0))
     {
-        call.leave(v0, as<Clappers>(call.reg(s0))->hitSlots[0]);
+        call.leave(v0, as<Clappers>(self)->hitSlots[0]);
     }
     else
     {
-        call.leave(a0, call.reg(s0) + 0x40);
+        call.leave(a0, self + 0x40);
         if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning)) return;
     afterAnimationIsRunning:
         if (call.reg64(v0) != 0)
         {
-            call.leave(v0, as<Clappers>(call.reg(s0))->hitSlots[0]);
+            call.leave(v0, as<Clappers>(self)->hitSlots[0]);
             goto checkSlot;
         }
         {
-            as<Clappers>(call.reg(s0))->stage = 5u;
-            as<Clappers>(call.reg(s0))->timer = 0x78u;
-            const uint32_t hitSlots = as<Clappers>(call.reg(s0))->hitSlots[0];
+            as<Clappers>(self)->stage = 5u;
+            as<Clappers>(self)->timer = 0x78u;
+            const uint32_t hitSlots = as<Clappers>(self)->hitSlots[0];
             call.leave(v0, hitSlots);
             call.leave(v1, 0x78);
         }
@@ -1072,12 +1074,12 @@ checkSlot:
     if (call.reg64(v0) != call.reg64(s1))
         goto findSlot;
     call.leave(a1, 1);
-    call.leave(s2, call.reg(s0) + 0x30);
+    call.leave(s2, self + 0x30);
     call.leave(s4, vehicle + 0x1d0);
     call.leave(s3, vehicle + 0x1a0);
-    call.leave(s5, call.reg(s0) + 0x20);
+    call.leave(s5, self + 0x20);
     // type: s5 Clappers 0x20
-    call.leave(s6, call.reg(s0) + 0x10);
+    call.leave(s6, self + 0x10);
     goto placed;
 takeSlot:
     {
@@ -1091,7 +1093,7 @@ takeSlot:
 afterInitTakeHitInfo:
     call.leave(a0, sdata->interactives);
     call.move(a1, s3);
-    call.leave(a3, as<Clappers>(call.reg(s0))->hitId1);
+    call.leave(a3, as<Clappers>(self)->hitId1);
     call.leave(a2, 0xf);
     call.leave(t0, as<Vehicle>(vehicle)->ownerId);
     // type: v0 TakeHitDat
@@ -1102,12 +1104,12 @@ afterDispatchHit:
     call.leave(v0, as<Vehicle>(vehicle)->hasCamera);
     goto camera;
 findSlot:
-    call.leave(s2, call.reg(s0) + 0x30);
+    call.leave(s2, self + 0x30);
     call.leave(s4, vehicle + 0x1d0);
     call.leave(s3, vehicle + 0x1a0);
-    call.leave(s5, call.reg(s0) + 0x20);
+    call.leave(s5, self + 0x20);
     // type: s5 Clappers 0x20
-    call.leave(s6, call.reg(s0) + 0x10);
+    call.leave(s6, self + 0x10);
     call.leave(a0, call.reg(a0) + 1);
 nextSlot:
     {
@@ -1169,6 +1171,7 @@ camera:
     if (call.reg64(v0) == 0)
     {
         call.move(s0, s2);
+        self = call.reg(s0);
         goto stun;
     }
     {
@@ -1183,6 +1186,7 @@ camera:
     if (wide(cameraSlots) != 0)
     {
         call.move(s0, s2);
+        self = call.reg(s0);
         goto stun;
     }
     orientationForwardWord = as<Vehicle>(vehicle)->orientationForwardWord;
@@ -1197,6 +1201,7 @@ camera:
         if (call.callGuest(8, kDetachCamera, kAfterDetachCamera1)) return;
     afterDetachCamera1:
         call.move(s0, s2);
+        self = call.reg(s0);
         goto stun;
     }
     call.leave(a0, sdata->game);
@@ -1204,18 +1209,21 @@ camera:
     if (call.callGuest(8, kDetachCamera, kAfterDetachCamera2)) return;
 afterDetachCamera2:
     call.move(s0, s2);
+    self = call.reg(s0);
     goto stun;
 closed:
-    call.leave(s2, call.reg(s0) + 0x30);
+    call.leave(s2, self + 0x30);
 notPressed:
     call.move(s0, s2);
+    self = call.reg(s0);
 stun:
     call.leave(s2, 3);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v0, call.read<uint32_t>(self));
 nextStun:
     call.move(a0, s1);
     call.leave(a1, 6);
-    call.leave(s0, call.reg(s0) + 4);
+    call.leave(s0, self + 4);
+    self = call.reg(s0);
     call.leave(s2, call.reg(s2) - 0x1);
     if (call.reg64(v0) == call.reg64(s1))
     {
@@ -1224,7 +1232,7 @@ nextStun:
 afterVehicleStunCar:
     if (static_cast<int64_t>(call.reg64(s2)) >= 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+        call.leave(v0, call.read<uint32_t>(self));
         if (call.checkpoint(32, kNextStun)) return;
         goto nextStun;
     }

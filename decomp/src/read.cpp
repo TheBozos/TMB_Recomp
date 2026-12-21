@@ -26,7 +26,7 @@ using tmb::decomp::records::SceMpegCbDataStr;
 TMB_ROUTINE(0x1ec3e8, "pcmCallback__FP7sceMpegP16sceMpegCbDataStrPv", calls, none)
 {
     uint32_t s0Value;
-    uint32_t s1Value;
+    uint32_t lenMinus4;
     uint32_t v0Value2;
     uint32_t v0Value3;
     uint32_t v1Value;
@@ -63,7 +63,7 @@ TMB_ROUTINE(0x1ec3e8, "pcmCallback__FP7sceMpegP16sceMpegCbDataStrPv", calls, non
         const uint32_t size = std::bit_cast<uint32_t>(as<ReadBuf>(readBuf - 0x50000)->size);
         const uint64_t t0Value = call.reg64(sp) | 0xcull;
         const uint32_t data = as<SceMpegCbDataStr>(call.reg(a1))->data;
-        s1Value = len - 0x4;
+        lenMinus4 = len - 0x4;
         s0Value = static_cast<uint32_t>(a2Value) + size;
         const uint64_t a1Value = call.reg64(sp);
         const uint32_t s2Value = data + 4;
@@ -77,7 +77,7 @@ TMB_ROUTINE(0x1ec3e8, "pcmCallback__FP7sceMpegP16sceMpegCbDataStrPv", calls, non
         call.leave64(a3, a3Value);
         call.leave64(t0, t0Value);
         call.leave(s0, s0Value);
-        call.leave(s1, s1Value);
+        call.leave(s1, lenMinus4);
         call.leave(s2, s2Value);
         call.leave64(s3, a2Value);
         call.leave(s4, sym::audioDec.address);
@@ -86,13 +86,13 @@ TMB_ROUTINE(0x1ec3e8, "pcmCallback__FP7sceMpegP16sceMpegCbDataStrPv", calls, non
         call.leave64(s2, wide(v1Value));
     {
         const uint32_t s0Value2 = s0Value - call.reg(s2);
-        v0Value3 = static_cast<int64_t>(wide(s1Value)) < static_cast<int64_t>(wide(s0Value2));
+        v0Value3 = static_cast<int64_t>(wide(lenMinus4)) < static_cast<int64_t>(wide(s0Value2));
         call.leave(v0, v0Value3);
         call.leave(s0, s0Value2);
     }
     if (wide(v0Value3) != 0)
-        call.leave64(s0, wide(s1Value));
-    call.leave(s1, s1Value - call.reg(s0));
+        call.leave64(s0, wide(lenMinus4));
+    call.leave(s1, lenMinus4 - call.reg(s0));
     if (call.callGuest(8, kAudioDecBeginPut, kAfterAudioDecBeginPut)) return;
 afterAudioDecBeginPut:
     call.leave(a1, as<PcmCallbackFrame>(call.sp())->putSize0);

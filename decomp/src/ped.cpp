@@ -678,7 +678,7 @@ TMB_WAITS(0x1532b8);
 // +0x1e1e, after the byte +0xc of its first word's record cleared), the pointer zeroed. s0 this.
 TMB_ROUTINE(0x153318, "deactivate__14CorpseStrategy", calls, none)
 {
-    uint32_t a1Value;
+    uint32_t corpse2MinusCorpses;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, ra = 31
@@ -714,15 +714,15 @@ TMB_ROUTINE(0x153318, "deactivate__14CorpseStrategy", calls, none)
         {
             const uint32_t corpse2 = as<CorpseStrategy>(self)->corpse;
             as<CorpseStrategy>(self)->fx = 0xffffffffu;
-            a1Value = corpse2 - corpses;
+            corpse2MinusCorpses = corpse2 - corpses;
             call.leave(v0, 0x8000);
-            call.leave(a1, a1Value);
+            call.leave(a1, corpse2MinusCorpses);
         }
         const uint32_t base = corpses + 0x8000;
         // type: base CorpseStrategy_s_corpsePool 0x8000
         call.leave(v1, base);
         const uint32_t count = as<CorpseStrategy_s_corpsePool>(base - 0x8000)->usedCount - 1;
-        call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, a1Value, kDivide39));
+        call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, corpse2MinusCorpses, kDivide39));
         {
             as<CorpseStrategy_s_corpsePool>(base - 0x8000)->usedCount = static_cast<uint8_t>(count);
             const uint32_t a0Value = count & 0xff;
@@ -759,9 +759,9 @@ TMB_ROUTINE(0x153318, "deactivate__14CorpseStrategy", calls, none)
         const uint32_t v1Value2 = accessories;
         const uint32_t record = as<CorpseAccessorySlot>(accessory)->cs;
         // type: record HierCsPool
-        const uint32_t a0Value2 = accessory - accessories;
+        const uint32_t accessoryMinusAccessories = accessory - accessories;
         as<HierCsPool>(record)->drawMe = 0;
-        const uint32_t a0Value3 = static_cast<uint32_t>(static_cast<int32_t>(a0Value2) >> 8);
+        const uint32_t a0Value3 = static_cast<uint32_t>(static_cast<int32_t>(accessoryMinusAccessories) >> 8);
         const uint32_t count = call.read<uint8_t>(accessories + 0x1e1e) - 1;
         call.write<uint8_t>(accessories + 0x1e1e, static_cast<uint8_t>(count));
         const uint32_t a1Value3 = count & 0xff;
@@ -1095,14 +1095,14 @@ TMB_ROUTINE(0x1523c0, "init__10PedestrianP9_hierhead", calls, none)
                 const uint64_t a0Value = call.reg64(a0);
                 const uint64_t a1Value = call.reg64(a1);
                 const uint32_t ped = static_cast<uint32_t>(a0Value);
-                const uint32_t s0Value = ped + 0x10;
+                const uint32_t pedPlus16 = ped + 0x10;
                 call.write<uint32_t>(ped + 0x8, 0);
                 call.write<uint32_t>(ped + 0xc, 0);
                 as<Pedestrian>(ped)->strategy = 0;
                 const uint64_t s1Value = a0Value;
                 self = static_cast<uint32_t>(s1Value);
                 const uint64_t s3Value = a1Value;
-                call.leave(s0, s0Value);
+                call.leave(s0, pedPlus16);
                 call.leave64(s1, s1Value);
                 call.leave(s2, 0);
                 index = call.reg(s2);
@@ -1817,6 +1817,7 @@ TMB_ROUTINE(0x152758, "update__Q214CorpseStrategy6Corpse", calls, none)
     {
         kPlayPedImpactSound = 0x17e5e8, kSetState = 0x184ca8, kHdCsTest = 0x1c4ca8, kHdReparentCsGrid = 0x1c89e8, kMathfScaleVector = 0x1daf60, kMathfCopyVector = 0x1daf88, kMathfCopyMatrix = 0x1daff8, kMathfSetFVector = 0x1dc008, kDeltaTrans = 0x1ed088, kClearForces = 0x1ed380, kApplyWorldForce = 0x1ed3d0, kResolveCollision = 0x1ed9c8, kResolveForces = 0x1ede08, kTimerGetUpdateRate = 0x1f6a40, kTimerGetFieldCount = 0x1f6a48, kDpcmp = 0x218540, kLitodp = 0x218590, kGravityApplied = 0x1527cc, kRate = 0x1527d4, kResolved = 0x1527f4, kCleared = 0x1527fc, kTested = 0x152818, kPushCleared = 0x152834, kPushScaled = 0x15288c, kHitResolved = 0x152908, kImpactClock = 0x15292c, kFieldsAsDouble = 0x152938, kFieldsCompared = 0x152948, kImpactStamped = 0x152990, kNextHitCount = 0x15299c, kSpinDamped = 0x152a08, kAfterSpin = 0x152a18, kPushed = 0x152a28, kVelocityDamped = 0x152a38, kRightingScaled = 0x152ac8, kRighted = 0x152ad4, kPositionCopied = 0x152af8, kMatrixCopied = 0x152b04, kSoundClock = 0x152b28, kSoundStarted = 0x152ba0, kSoundStamped = 0x152bac, kReparented = 0x152bf4, kHit = 0x152848
     };
+    uint32_t fVector = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t corpseSlotSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t frameSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -1948,6 +1949,7 @@ pushCleared:
     if (static_cast<int64_t>(wide(testPointCount)) <= 0)
         goto noHits;
     call.leave(s4, corpseSlotSaved + 0xc0);
+    fVector = call.reg(s4);
     call.leave(fp, frameSaved + 0x20);
 hit:
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s2) + 0x30))));
@@ -2090,13 +2092,14 @@ nextHitCounted:
     goto spin;
 noHits:
     call.leave(s4, corpseSlotSaved + 0xc0);
+    fVector = call.reg(s4);
     call.leave(fp, frameSaved + 0x20);
     f[0] = std::bit_cast<uint32_t>(as<CorpseSlot>(corpseSlotSaved)->spinX);
 spin:
     {
-        const uint32_t f2Value = std::bit_cast<uint32_t>(as<FVector>(call.reg(s4))->y);
+        const uint32_t f2Value = std::bit_cast<uint32_t>(as<FVector>(fVector)->y);
         const uint32_t product4 = bozo::fmul(ctx, f[0], f[0]);
-        f1Value = std::bit_cast<uint32_t>(as<FVector>(call.reg(s4))->z);
+        f1Value = std::bit_cast<uint32_t>(as<FVector>(fVector)->z);
         const uint32_t product5 = bozo::fmul(ctx, f2Value, f2Value);
         f[0] = product4;
         f[2] = product5;
@@ -2177,9 +2180,9 @@ afterSpin:
         {
             f[12] = bozo::fsub(ctx, 0x3f800000u, f[1]);
             f[0] = 0x43fa0000u;
-            const uint32_t a1Value4 = frameSaved + 0x30;
+            const uint32_t frameSavedPlus48 = frameSaved + 0x30;
             call.leave(at, 0x43fa0000);
-            call.leave(a1, a1Value4);
+            call.leave(a1, frameSavedPlus48);
         }
         if (bozo::fcond(ctx))
         {

@@ -365,7 +365,7 @@ angles:
     }
     hi = ctx->hi;
     call.leave64(a0, hi);
-    f[12] = bozo::fmul(ctx, f[12], f[0]);
+    f[12] = bozo::fmul(ctx, f[12], 0x3c490fdbu);
     if (static_cast<int64_t>(hi) >= 0)
     {
         f[0] = static_cast<uint32_t>(hi);

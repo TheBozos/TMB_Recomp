@@ -99,6 +99,7 @@ TMB_ROUTINE(0x11f8e8, "dbInitDb__FP9_dbheader10_vramAddrs", calls, none)
     {
         kAnimationSetInstance = 0x1bfc50, kAnimationSetGlobal = 0x1bfe50, kDbsTraverse = 0x1c0300, kDbsRelocateViaPtrListFile = 0x1c0c28, kGetNgpFilesLoaded = 0x1c25a0, kGetNgpAddr = 0x1c2620, kHdSaveColGrid = 0x1c8780, kAfterHdSaveColGrid = 0x11f91c, kAfterGetNgpAddr = 0x11f930, kAfterDbsRelocateViaPtrListFile = 0x11f940, kAfterAnimationSetGlobal = 0x11f980, kAfterAnimationSetInstance = 0x11fa04, kAfterDbsTraverse = 0x11fa14, kAfterGetNgpFilesLoaded = 0x11fa30, kNextGlobal = 0x11f958, kNextNode = 0x11f9b0, kNextFile = 0x11f928
     };
+    uint32_t ngpFile = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t nodeIndex = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t file = call.reg(s3); // what s3 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x90, {{s6, 0x70}, {s5, 0x60}, {s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}, {ra, 0x80}}); };
@@ -144,13 +145,14 @@ nextFile:
     if (call.callGuest(8, kGetNgpAddr, kAfterGetNgpAddr)) return;
 afterGetNgpAddr:
     call.move(s1, v0);
+    ngpFile = call.reg(s1);
     call.move(a0, s3);
     call.move(a1, s6);
     if (call.callGuest(8, kDbsRelocateViaPtrListFile, kAfterDbsRelocateViaPtrListFile)) return;
 afterDbsRelocateViaPtrListFile:
-    rootCount = as<NgpFile>(call.reg(s1))->rootCount;
+    rootCount = as<NgpFile>(ngpFile)->rootCount;
     call.leave(t0, rootCount);
-    call.leave(s2, call.reg(s1) + 4);
+    call.leave(s2, ngpFile + 4);
     if (static_cast<int64_t>(wide(rootCount)) <= 0)
         goto noNodes;
     call.leave(s4, file + 1);
@@ -174,7 +176,7 @@ nextGlobal:
     {
          if (call.callGuest(8, kAnimationSetGlobal, kAfterAnimationSetGlobal)) return;
     afterAnimationSetGlobal:
-        call.leave(t0, as<NgpFile>(call.reg(s1))->rootCount);
+        call.leave(t0, as<NgpFile>(ngpFile)->rootCount);
     }
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(t0)));
     {
@@ -200,7 +202,7 @@ instances:
         file = call.reg(s3);
         goto checkFile;
     }
-    call.leave(s2, call.reg(s1) + 4);
+    call.leave(s2, ngpFile + 4);
     call.leave(a0, nodeIndex << 2);
 nextNode:
     {
@@ -210,7 +212,7 @@ nextNode:
         const uint32_t a0Value = call.reg(a0) + 4;
         const uint32_t s0Value2 = nodeIndex + 1;
         const uint32_t head2 = as<HierHeadRef>(hierHeadRef2)->head;
-        const uint32_t a0Value2 = call.reg(s1) + a0Value;
+        const uint32_t a0Value2 = ngpFile + a0Value;
         as<DbInitDbFrame>(call.sp())->traverseZ = 0;
         const uint32_t a1Value = call.reg(s5) - 0x598;
         const uint32_t word2 = as<hierhead>(head2)->word;
@@ -240,13 +242,13 @@ nextNode:
         }
         if (call.callGuest(8, kAnimationSetInstance, kAfterAnimationSetInstance)) return;
     afterAnimationSetInstance:
-        call.leave(t0, as<NgpFile>(call.reg(s1))->rootCount);
+        call.leave(t0, as<NgpFile>(ngpFile)->rootCount);
     }
     else
     {
          if (call.callGuest(8, kDbsTraverse, kAfterDbsTraverse)) return;
     afterDbsTraverse:
-        call.leave(t0, as<NgpFile>(call.reg(s1))->rootCount);
+        call.leave(t0, as<NgpFile>(ngpFile)->rootCount);
     }
 nodeDone:
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(t0)));

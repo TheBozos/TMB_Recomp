@@ -270,13 +270,13 @@ afterAllocPedDbId:
             const uint32_t s1Value = call.sp() + offsetof(BurnManSpawnFrame, offsetX);
             f[12] = 0x3f800000u;
             f[13] = 0u;
-            const uint32_t s4Value = wordSaved + 0x20;
+            const uint32_t wordSavedPlus32 = wordSaved + 0x20;
             call.leave(at, 0x3f800000);
             call.leave(a0, s1Value);
             call.leave(a1, 0x46);
             call.leave(a2, 0);
             call.leave(s1, s1Value);
-            call.leave(s4, s4Value);
+            call.leave(s4, wordSavedPlus32);
         }
         if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx)) return;
     afterParticleCreateFx:
@@ -287,7 +287,7 @@ afterAllocPedDbId:
             as<HierCsPool>(wordSaved)->pitch = f[20];
             const uint32_t a1Value3 = wordSaved + 0x60;
             const uint32_t cs2 = as<Vehicle>(vehicle)->cs;
-            const uint32_t s2Value = wordSaved + 0x10;
+            const uint32_t wordSavedPlus16 = wordSaved + 0x10;
             as<HierCsPool>(wordSaved)->roll = f[20];
             fieldAt<&BurnMan::fireFx>(self + 0x1c) = call.reg(v0);
             yaw = as<HierCsPool>(cs2)->yaw;
@@ -297,7 +297,7 @@ afterAllocPedDbId:
             call.leave64(a0, angles2);
             call.leave(a1, a1Value3);
             call.leave(a2, cs2);
-            call.leave(s2, s2Value);
+            call.leave(s2, wordSavedPlus16);
             call.leave(s3, s3Value);
         }
         if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
@@ -373,11 +373,11 @@ afterAllocPedDbId:
             const uint64_t s2Value3 = call.reg64(s2);
             const uint64_t s2Value4 = call.reg64(s2);
             const uint32_t cs3 = as<Vehicle>(vehicle5)->cs;
-            const uint32_t a2Value = cs3 + 0x10;
+            const uint32_t cs3Plus16 = cs3 + 0x10;
             call.leave(v0, vehicle5);
             call.leave64(a0, s2Value3);
             call.leave64(a1, s2Value4);
-            call.leave(a2, a2Value);
+            call.leave(a2, cs3Plus16);
         }
         if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector)) return;
     afterMathfAddVector:
@@ -462,6 +462,7 @@ TMB_ROUTINE(0x1125d0, "SpawnLoc__7BurnManP7VehicleP8_fvector", calls, none)
     {
         kAttractGetClosestPoint = 0x108f70, kCorpseStrategyInit = 0x152ec8, kAllocPedDbId = 0x153548, kAnimationStart = 0x1bde30, kAnimationSetSpeed = 0x1be2e0, kHdReparentCsGrid = 0x1c89e8, kHierSetCsDrawMe = 0x1d4f28, kMathfCopyVector = 0x1daf88, kMathfRotMatrixRPH = 0x1db230, kMathfRotationFromPointToPoint = 0x1dbd58, kMathfRandf = 0x1dc1d0, kParticleCreateFx = 0x1e6610, kAfterAllocPedDbId = 0x112614, kCorpseReady = 0x11262c, kAfterHierSetCsDrawMe = 0x112648, kAfterParticleCreateFx = 0x11266c, kAfterMathfRotMatrixRPH = 0x11268c, kAfterAttractGetClosestPoint = 0x1126a8, kTargetCopied = 0x1126c0, kAfterMathfRotationFromPointToPoint = 0x1126d0, kAfterMathfRandf = 0x1126e4, kPositionCopied = 0x1126f4, kAfterHdReparentCsGrid = 0x1126fc, kAfterAnimationSetSpeed = 0x11271c, kAfterAnimationStart = 0x11272c
     };
+    uint32_t attractorPoints = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t burnManSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t csSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -520,6 +521,7 @@ afterAllocPedDbId:
     if (call.reg64(v0) != 0)
     {
         call.leave(s0, burnManSaved + 4);
+        attractorPoints = call.reg(s0);
         call.move(a1, v0);
         call.move(a0, s0);
         if (call.callGuest(8, kCorpseStrategyInit, kCorpseReady)) return;
@@ -528,7 +530,7 @@ afterAllocPedDbId:
             const uint32_t pedestrian = as<BurnMan>(burnManSaved)->ped;
             // type: pedestrian Pedestrian
             cs = as<Pedestrian>(pedestrian)->cs;
-            as<Pedestrian>(pedestrian)->strategy = call.reg(s0);
+            as<Pedestrian>(pedestrian)->strategy = attractorPoints;
             call.leave(v0, pedestrian);
             call.leave(s3, cs);
             csSaved = call.reg(s3);
@@ -569,11 +571,12 @@ afterAllocPedDbId:
             call.leave(a0, s0Value);
             call.leave64(a1, point);
             call.leave(s0, s0Value);
+            attractorPoints = call.reg(s0);
         }
         if (call.callGuest(8, kAttractGetClosestPoint, kAfterAttractGetClosestPoint)) return;
     afterAttractGetClosestPoint:
         {
-            const uint32_t points = as<AttractorPoints>(call.reg(s0))->points;
+            const uint32_t points = as<AttractorPoints>(attractorPoints)->points;
             const uint32_t a1Value = call.reg(v0) << 5;
             as<BurnMan>(burnManSaved)->attractPoint = call.reg(v0);
             const uint64_t s1Value = call.reg64(s1);
@@ -872,13 +875,13 @@ TMB_ROUTINE(0x112870, "Move__7BurnMan", calls, none)
         as<BurnManMoveFrame>(call.sp())->savedF20 = f[20];
         const uint32_t ped = fieldAt<&BurnMan::ped>(static_cast<uint32_t>(a0Value) + 0x30);
         word = as<PedPimp_s_ped>(ped + 0x4)->word;
-        const uint32_t s5Value = word + 0x10;
+        const uint32_t wordPlus16 = word + 0x10;
         call.leave(v0, ped);
         call.leave64(s2, a0Value);
         self = call.reg(s2);
         call.leave(s3, word);
         wordSaved = call.reg(s3);
-        call.leave(s5, s5Value);
+        call.leave(s5, wordPlus16);
     }
     if (wide(word) == 0)
         goto done;
@@ -1170,15 +1173,15 @@ TMB_ROUTINE(0x112ad8, "UpdateHeading__7BurnMan", calls, none)
         goto done;
     {
         const uint32_t s1Value = self + 0x20;
-        const uint32_t s3Value = wordSaved + 0x10;
+        const uint32_t wordSavedPlus16 = wordSaved + 0x10;
         const uint32_t s4Value = call.reg(v0) + 0x155290u;
         const uint64_t a0Value2 = call.reg64(sp);
         call.leave64(v1, 0x155290ull);
         call.leave64(a0, a0Value2);
         call.leave(a1, s1Value);
-        call.leave(a2, s3Value);
+        call.leave(a2, wordSavedPlus16);
         call.leave(s1, s1Value);
-        call.leave(s3, s3Value);
+        call.leave(s3, wordSavedPlus16);
         call.leave(s4, s4Value);
     }
     if (call.callGuest(8, kMathfSubVector, kDifference)) return;

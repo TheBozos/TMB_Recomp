@@ -717,7 +717,7 @@ multiplyNode:
     {
         const uint32_t poppedEntry5 = as<SkeletonTraverseFrame>(call.sp())->poppedEntry;
         // animMatStack;
-        const uint32_t a1Value8 = node + 0x10;
+        const uint32_t nodePlus16 = node + 0x10;
         const uint64_t skelNodeStack4 = static_cast<uint64_t>(static_cast<int16_t>(element<&GameData::skelNodeStack>(poppedEntry5 + 0x4)));
         const uint64_t s2Value8 = call.reg64(s2);
         const uint32_t a2Value5 = static_cast<uint32_t>(skelNodeStack4) << 6;
@@ -725,7 +725,7 @@ multiplyNode:
         call.leave(v0, poppedEntry5);
         call.leave(v1, sym::animMatStack.address);
         call.leave64(a0, s2Value8);
-        call.leave(a1, a1Value8);
+        call.leave(a1, nodePlus16);
         call.leave(a2, a2Value6);
         call.leave64(s0, skelNodeStack4);
     }

@@ -1525,6 +1525,7 @@ TMB_ROUTINE(0x1dbd98, "mathfRotationFromVector__FP8_fvectorT0", calls, none)
     {
         kSqrtf = 0x2142d0, kAtan2f = 0x213ca0, kRooted = 0x1dbddc, kPitch = 0x1dbde8, kHeading = 0x1dbdfc
     };
+    uint32_t fVector = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t fvector = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -1550,6 +1551,7 @@ TMB_ROUTINE(0x1dbd98, "mathfRotationFromVector__FP8_fvectorT0", calls, none)
         }
         const bool number = bozo::fcond(ctx);
         call.move(s1, a0);
+        fVector = call.reg(s1);
         if (!number && call.callGuest(8, kSqrtf, kRooted))
             return;
         [[fallthrough]];
@@ -1561,15 +1563,15 @@ TMB_ROUTINE(0x1dbd98, "mathfRotationFromVector__FP8_fvectorT0", calls, none)
             return;
         [[fallthrough]];
     case kPitch:
-        as<FVector>(call.reg(s1))->x = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-        as<FVector>(call.reg(s1))->y = std::bit_cast<float>(static_cast<uint32_t>(0));
+        as<FVector>(fVector)->x = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+        as<FVector>(fVector)->y = std::bit_cast<float>(static_cast<uint32_t>(0));
         f[13] = std::bit_cast<uint32_t>(as<FVector>(fvector)->y);
         f[12] = std::bit_cast<uint32_t>(as<FVector>(fvector)->x);
         if (call.callGuest(8, kAtan2f, kHeading))
             return;
         [[fallthrough]];
     case kHeading:
-        as<FVector>(call.reg(s1))->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+        as<FVector>(fVector)->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         break;
     default:
         break;
@@ -3157,11 +3159,12 @@ TMB_ROUTINE(0x1dc798, "mathfNormalizeQuaternionFromW__FP8_fvectorT0", calls, non
         s0 = 16, s1 = 17, ra = 31
     };
     constexpr uint32_t kSqrtf = 0x2142d0, kZRooted = 0x1dc818, kScaleRooted = 0x1dc858, kOne = 0x3f800000;
+    uint32_t fVector = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t fvector = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     const auto scaled = [&] {
-        const uint32_t q = fvector, out = call.reg(s1);
+        const uint32_t q = fvector, out = fVector;
         {
              // type: out FVector
              // type: q FVector
@@ -3199,7 +3202,8 @@ TMB_ROUTINE(0x1dc798, "mathfNormalizeQuaternionFromW__FP8_fvectorT0", calls, non
             f[4] = f4Value;
         }
         call.move(s1, a0);
-        const uint32_t out = call.reg(s1);
+        fVector = call.reg(s1);
+        const uint32_t out = fVector;
         if (bozo::fcond(ctx))
         {
             // No axis to speak of: (0, 0, root(1 - w^2)).
@@ -3258,13 +3262,13 @@ TMB_ROUTINE(0x1dc798, "mathfNormalizeQuaternionFromW__FP8_fvectorT0", calls, non
         scaled();
         break;
     case kZRooted:
-        as<FVector>(call.reg(s1))->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+        as<FVector>(fVector)->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         break;
     default:
         return;
     }
     f[0] = std::bit_cast<uint32_t>(as<FVector>(fvector)->w);
-    as<FVector>(call.reg(s1))->w = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+    as<FVector>(fVector)->w = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x1dc798, 0x1dc818u, 0x1dc858u);

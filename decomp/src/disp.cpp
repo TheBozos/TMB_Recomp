@@ -903,9 +903,9 @@ haveTag:
     {
         const uint32_t write = as<VoBuf>(call.reg(s1))->write;
         size = as<VoBuf>(call.reg(s1))->size;
-        const uint32_t v0Value = write - 0x1;
-        const uint32_t v0Value2 = v0Value + size;
-        call.leave(v0, v0Value2);
+        const uint32_t writeMinus1 = write - 0x1;
+        const uint32_t writeMinus1PlusSize = writeMinus1 + size;
+        call.leave(v0, writeMinus1PlusSize);
         call.leave(v1, size);
     }
     if (wide(size) == 0)

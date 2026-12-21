@@ -321,8 +321,8 @@ TMB_ROUTINE(0x1ecfc8, "setCenterOfMass__9RigidBodyfff", calls, none)
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         {
             const uint64_t rigidBody = call.reg64(a0);
-            const uint32_t a0Value2 = static_cast<uint32_t>(rigidBody) + 0x10;
-            call.leave(a0, a0Value2);
+            const uint32_t rigidBodyPlus16 = static_cast<uint32_t>(rigidBody) + 0x10;
+            call.leave(a0, rigidBodyPlus16);
             call.leave64(s0, rigidBody);
         }
         if (call.callGuest(8, kRigidbodySetFVector, kSet))
@@ -354,7 +354,7 @@ TMB_ROUTINE(0x1ecf60, "__9RigidBody", calls, none)
         {
             {
                 const uint64_t rigidBody = call.reg64(a0);
-                const uint32_t s1Value = static_cast<uint32_t>(rigidBody) + 0x10;
+                const uint32_t rigidBodyPlus16 = static_cast<uint32_t>(rigidBody) + 0x10;
                 as<RigidBody>(static_cast<uint32_t>(rigidBody))->invMass = 0;
                 as<RigidBody>(static_cast<uint32_t>(rigidBody))->frame = 0;
                 invMass = as<RigidBody>(static_cast<uint32_t>(rigidBody))->invMass;
@@ -363,9 +363,9 @@ TMB_ROUTINE(0x1ecf60, "__9RigidBody", calls, none)
                 f[14] = invMass;
                 const uint64_t s0Value = rigidBody;
                 self = static_cast<uint32_t>(s0Value);
-                call.leave(a0, s1Value);
+                call.leave(a0, rigidBodyPlus16);
                 call.leave64(s0, s0Value);
-                call.leave(s1, s1Value);
+                call.leave(s1, rigidBodyPlus16);
             }
         }
         if (call.callGuest(8, kRigidbodySetFVector, kSet))
@@ -406,17 +406,17 @@ TMB_ROUTINE(0x1ed018, "setTrans__9RigidBodyR8_fvector", calls, none)
             {
                 const uint64_t a1Value = call.reg64(a1);
                 const uint64_t rigidBody = call.reg64(a0);
-                const uint32_t s1Value = static_cast<uint32_t>(rigidBody) + 0x40;
+                const uint32_t rigidBodyPlus64 = static_cast<uint32_t>(rigidBody) + 0x40;
                 const uint32_t a0Value2 = call.sp();
                 const uint32_t a2Value = as<RigidBody>(static_cast<uint32_t>(rigidBody))->frame + 0x10;
                 const uint64_t s0Value = rigidBody;
                 self = static_cast<uint32_t>(s0Value);
                 const uint64_t s2Value = a1Value;
                 call.leave(a0, a0Value2);
-                call.leave(a1, s1Value);
+                call.leave(a1, rigidBodyPlus64);
                 call.leave(a2, a2Value);
                 call.leave64(s0, s0Value);
-                call.leave(s1, s1Value);
+                call.leave(s1, rigidBodyPlus64);
                 call.leave64(s2, s2Value);
             }
         }
@@ -1124,16 +1124,16 @@ TMB_ROUTINE(0x1ee050, "computeX__9RigidBody", calls, none)
         {
             {
                 const uint64_t rigidBody = call.reg64(a0);
-                const uint32_t s1Value = static_cast<uint32_t>(rigidBody) + 0x40;
-                const uint32_t a1Value = static_cast<uint32_t>(rigidBody) + 0x10;
+                const uint32_t rigidBodyPlus64 = static_cast<uint32_t>(rigidBody) + 0x40;
+                const uint32_t rigidBodyPlus16 = static_cast<uint32_t>(rigidBody) + 0x10;
                 const uint32_t a0Value2 = as<CorpseStrategy_s_corpsePool>(static_cast<uint32_t>(rigidBody))->corpses[0].frame + 0x20;
                 const uint64_t s0Value = rigidBody;
                 rigidBodySaved = static_cast<uint32_t>(s0Value);
                 call.leave(a0, a0Value2);
-                call.leave(a1, a1Value);
-                call.leave(a2, s1Value);
+                call.leave(a1, rigidBodyPlus16);
+                call.leave(a2, rigidBodyPlus64);
                 call.leave64(s0, s0Value);
-                call.leave(s1, s1Value);
+                call.leave(s1, rigidBodyPlus64);
             }
         }
         if (call.callGuest(8, kRigidbodyMulTransVec, kTurned))

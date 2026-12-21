@@ -504,9 +504,9 @@ afterWaitSema:
         const uint32_t dmaStart = as<VideoDec>(call.reg(s0) - 0x48)->dmaStart;
         const uint32_t readBytes = as<VideoDec>(call.reg(s0) - 0x48)->readBytes;
         const uint32_t a2Value2 = dmaN + 2;
-        const uint32_t v0Value = dmaStart + dmaN;
+        const uint32_t dmaStartPlusDmaN = dmaStart + dmaN;
         buffSize = as<VideoDec>(call.reg(s0) - 0x48)->buffSize;
-        const uint32_t v0Value2 = v0Value << 11;
+        const uint32_t v0Value2 = dmaStartPlusDmaN << 11;
         const uint32_t bufBlocks = as<VideoDec>(call.reg(s0) - 0x48)->bufBlocks;
         const uint32_t v0Value3 = v0Value2 + readBytes;
         call.leave(v0, v0Value3);
@@ -1035,7 +1035,7 @@ TMB_ROUTINE(0x202b68, "viBufRestartDMA__FP5ViBuf", calls, none)
     uint32_t v0Value4;
     uint64_t v0Value7;
     uint32_t v0Value8;
-    uint32_t v0Value9;
+    uint32_t dmaStartPlusDmaN2;
     uint64_t v1Value5;
     uint32_t v1Value6;
     enum
@@ -1270,7 +1270,7 @@ afterWaitSema:
                 const uint32_t dmaN2 = as<ViBuf>(call.reg(s0))->dmaN;
                 a3Value = call.reg(a3) - dmaStart;
                 const uint32_t v1Value7 = call.reg(s1) << 11;
-                v0Value9 = dmaStart + dmaN2;
+                dmaStartPlusDmaN2 = dmaStart + dmaN2;
                 const uint32_t v1Value8 = call.reg(t0) + v1Value7;
                 t1Value = call.reg64(t1) | 0xffffull;
                 const uint32_t envD4Chcr2 = as<ViBuf>(call.reg(s0))->envD4Chcr;
@@ -1278,7 +1278,7 @@ afterWaitSema:
                 tag2 = as<ViBuf>(call.reg(s0))->tag;
                 const uint32_t s5Value3 = v1Value9 >> 4;
                 a0Value2 = wide(envD4Chcr2) & t1Value;
-                call.leave(v0, v0Value9);
+                call.leave(v0, dmaStartPlusDmaN2);
                 call.leave(v1, v1Value9);
                 call.leave64(a0, a0Value2);
                 call.leave(a3, a3Value);
@@ -1289,7 +1289,7 @@ afterWaitSema:
             }
             hi2 = ctx->hi;
             call.leave64(a1, hi2);
-            bozo::div(ctx->hi, ctx->lo, v0Value9, call.reg(t4));
+            bozo::div(ctx->hi, ctx->lo, dmaStartPlusDmaN2, call.reg(t4));
             {
                 a1Value = call.reg(t0) + static_cast<uint32_t>(hi2);
                 const uint32_t v0Value10 = call.reg(s1) << 4;
@@ -1723,9 +1723,9 @@ TMB_ROUTINE(0x202fc0, "viBufModifyPts__FP5ViBufP9TimeStamp", calls, none)
         const uint32_t wtTs = as<ViBuf>(static_cast<uint32_t>(viBuf))->wtTs;
         const uint32_t countTs = as<ViBuf>(static_cast<uint32_t>(viBuf))->countTs;
         nTs = as<ViBuf>(static_cast<uint32_t>(viBuf))->nTs;
-        const uint32_t v0Value = wtTs - countTs;
-        const uint32_t v0Value2 = v0Value + nTs;
-        call.leave(v0, v0Value2);
+        const uint32_t wtTsMinusCountTs = wtTs - countTs;
+        const uint32_t wtTsMinusCountTsPlusNTs = wtTsMinusCountTs + nTs;
+        call.leave(v0, wtTsMinusCountTsPlusNTs);
         call.leave(a1, countTs);
         call.leave(t1, nTs);
         call.leave64(t3, viBuf);

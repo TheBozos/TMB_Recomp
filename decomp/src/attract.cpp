@@ -495,13 +495,13 @@ TMB_ROUTINE(0x108bb0, "attractInitAfterDbLoad__15AttractorPoints", calls, none)
         const uint32_t self = attractorPoints;
         {
             const uint32_t game = sdata->game;
-            const uint32_t v1Value = game + kGroups;
-            // type: v1Value TheGame 0x15ba50
+            const uint32_t gamePlusKGroups = game + kGroups;
+            // type: gamePlusKGroups TheGame 0x15ba50
             as<AttractorPoints>(self)->numPoints = call.reg(v0);
-            attractGroupCount = fieldAt<&TheGame::attractGroupCount>(v1Value + 0x71a0);
+            attractGroupCount = fieldAt<&TheGame::attractGroupCount>(gamePlusKGroups + 0x71a0);
             as<AttractorPoints>(self)->numGroups = attractGroupCount;
             call.leave(v0, attractGroupCount);
-            call.leave(v1, v1Value);
+            call.leave(v1, gamePlusKGroups);
             call.leave(t0, 0);
             call.leave(t3, game);
         }
@@ -1827,9 +1827,9 @@ TMB_ROUTINE(0x109430, "attractGetStartPoint__15AttractorPoints", calls, none)
         }
         {
             const uint32_t numStartPoints = as<AttractorPoints>(self)->numStartPoints;
-            const uint32_t a2Value = numStartPoints - 0x1;
+            const uint32_t numStartPointsMinus1 = numStartPoints - 0x1;
             call.leave(a1, 4);
-            call.leave(a2, a2Value);
+            call.leave(a2, numStartPointsMinus1);
         }
     }
 pick:

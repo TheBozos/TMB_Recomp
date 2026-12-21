@@ -564,13 +564,13 @@ afterHierCsAddToCsList:
         as<HierCsPool>(hierCsPool2)->collideMe = call.reg(s5);
         const uint32_t cs = as<EnvHeli>(envHeli)->cs;
         const uint32_t interactives = sdata->interactives;
-        const uint32_t a3Value = cs + 0x10;
+        const uint32_t csPlus16 = cs + 0x10;
         call.leave(v0, hierCsPool2);
         call.leave(v1, hier);
         call.leave(a0, interactives);
         call.leave(a1, 5);
         call.leave64(a2, s4Value);
-        call.leave(a3, a3Value);
+        call.leave(a3, csPlus16);
     }
     if (call.callGuest(8, kAdd, kAfterAdd)) return;
 afterAdd:
@@ -587,11 +587,11 @@ afterAdd:
         const uint64_t word2 = v1Value | wide(v0Value2);
         as<hierhead>(hierhead2)->word = static_cast<uint32_t>(word2);
         const uint32_t cs2 = as<EnvHeli>(envHeli)->cs;
-        const uint32_t a1Value2 = cs2 + 0x10;
+        const uint32_t cs2Plus16 = cs2 + 0x10;
         call.leave(v0, v0Value2);
         call.leave64(v1, word2);
         call.leave(a0, game);
-        call.leave(a1, a1Value2);
+        call.leave(a1, cs2Plus16);
         call.leave(a2, hierhead2);
     }
     if (call.callGuest(8, kRegisterFodderLock, kAfterRegisterFodderLock)) return;
@@ -834,8 +834,8 @@ afterUpdateTrans1:
     {
         const uint32_t cs = as<EnvHeli>(envHeliSaved)->cs;
         const uint64_t s0Value3 = call.reg64(s0);
-        const uint32_t a0Value3 = cs + 0x10;
-        call.leave(a0, a0Value3);
+        const uint32_t csPlus16 = cs + 0x10;
+        call.leave(a0, csPlus16);
         call.leave64(a1, s0Value3);
     }
     if (call.callGuest(8, kMathfManhatDist2D, kAfterMathfManhatDist2D1)) return;
@@ -1105,9 +1105,9 @@ afterMathfManhatDist2D2:
         {
             const uint32_t cs2 = as<EnvHeli>(envHeliSaved)->cs;
             const uint64_t s0Value6 = call.reg64(s0);
-            const uint32_t a1Value5 = cs2 + 0x10;
+            const uint32_t cs2Plus16 = cs2 + 0x10;
             call.leave64(a0, s0Value6);
-            call.leave(a1, a1Value5);
+            call.leave(a1, cs2Plus16);
         }
         if (call.callGuest(8, kMathfManhatDist2D, kAfterMathfManhatDist2D3)) return;
     afterMathfManhatDist2D3:
@@ -1181,10 +1181,10 @@ afterSmoothEasyInTC8:
                 const uint64_t envHeliGunOffset2 = element<&GameConst::envHeliGunOffset>(0x4e50d0u + 0x8);
                 const uint32_t s0Value7 = call.sp() + offsetof(EnvHeliUpdateEnvHeliFrame, muzzleXY);
                 as<EnvHeliUpdateEnvHeliFrame>(call.sp())->muzzleXY = envHeliGunOffset;
-                const uint32_t a0Value7 = cs3 + 0x20;
+                const uint32_t cs3Plus32 = cs3 + 0x20;
                 as<EnvHeliUpdateEnvHeliFrame>(call.sp())->muzzleZW = envHeliGunOffset2;
                 call.leave(v1, 0x4e50d0u);
-                call.leave(a0, a0Value7);
+                call.leave(a0, cs3Plus32);
                 call.leave(a1, s0Value7);
                 call.leave(a2, s0Value7);
                 call.leave(s0, s0Value7);
@@ -1195,9 +1195,9 @@ afterSmoothEasyInTC8:
                 const uint32_t cs4 = as<EnvHeli>(envHeliSaved)->cs;
                 const uint64_t s0Value8 = call.reg64(s0);
                 const uint64_t s0Value9 = call.reg64(s0);
-                const uint32_t a1Value7 = cs4 + 0x10;
+                const uint32_t cs4Plus16 = cs4 + 0x10;
                 call.leave64(a0, s0Value8);
-                call.leave(a1, a1Value7);
+                call.leave(a1, cs4Plus16);
                 call.leave64(a2, s0Value9);
             }
             if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector)) return;
@@ -1299,12 +1299,12 @@ TMB_ROUTINE(0x129ce0, "UpdateRot__7EnvHelif", calls, none)
         as<EnvHeliUpdateRotFrame>(call.sp())->savedF20 = f[20];
         const uint64_t envHeli = call.reg64(a0);
         f[20] = f[12];
-        const uint32_t a0Value2 = static_cast<uint32_t>(envHeli) + 0x40;
+        const uint32_t envHeliPlus64 = static_cast<uint32_t>(envHeli) + 0x40;
         const uint32_t hierCsPool = as<EnvHeli>(static_cast<uint32_t>(envHeli))->cs;
         // type: hierCsPool HierCsPool
         f[12] = as<HierCsPool>(hierCsPool)->yaw;
         call.leave(v0, hierCsPool);
-        call.leave(a0, a0Value2);
+        call.leave(a0, envHeliPlus64);
         call.leave64(s0, envHeli);
         envHeliSaved = call.reg(s0);
     }
@@ -1629,14 +1629,14 @@ TMB_ROUTINE(0x12a020, "TakeHit__7EnvHeliP8_fvectorii", calls, none)
         {
             const uint32_t cs = as<EnvHeli>(envHeliSaved)->cs;
             as<EnvHeli>(envHeliSaved)->dying = call.reg(s2);
-            const uint32_t a1Value = cs + 0x20;
+            const uint32_t csPlus32 = cs + 0x20;
             as<EnvHeli>(envHeliSaved)->deathFrame = 0;
             f[12] = 0x3f800000u;
-            const uint32_t a0Value2 = cs + 0x10;
+            const uint32_t csPlus16 = cs + 0x10;
             f[13] = 0;
             call.leave(at, 0x3f800000);
-            call.leave(a0, a0Value2);
-            call.leave(a1, a1Value);
+            call.leave(a0, csPlus16);
+            call.leave(a1, csPlus32);
             call.leave(a3, 0);
             call.leave(t0, 0);
             call.leave(t1, 0);
@@ -1645,10 +1645,10 @@ TMB_ROUTINE(0x12a020, "TakeHit__7EnvHeliP8_fvectorii", calls, none)
     afterParticleCreateFx:
         {
             const uint32_t cs2 = as<EnvHeli>(envHeliSaved)->cs;
-            const uint32_t s0Value = cs2 + 0x10;
+            const uint32_t cs2Plus16 = cs2 + 0x10;
             call.leave(a0, 0);
             call.leave(a1, 0x14);
-            call.leave(s0, s0Value);
+            call.leave(s0, cs2Plus16);
         }
         if (call.callGuest(8, kMathfRand, kAfterMathfRand)) return;
     afterMathfRand:
@@ -1792,9 +1792,9 @@ TMB_ROUTINE(0x12a0f0, "UpdateDeath__7EnvHeli", calls, none)
         {
             const uint32_t cs = as<EnvHeli>(envHeliSaved)->cs;
             const uint64_t a2Value = call.reg64(sp);
-            const uint32_t a0Value3 = cs + 0x10;
-            call.leave(a0, a0Value3);
-            call.leave(a1, a0Value3);
+            const uint32_t csPlus16 = cs + 0x10;
+            call.leave(a0, csPlus16);
+            call.leave(a1, csPlus16);
             call.leave64(a2, a2Value);
         }
         if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector)) return;
@@ -1816,11 +1816,11 @@ TMB_ROUTINE(0x12a0f0, "UpdateDeath__7EnvHeli", calls, none)
                 f[13] = 0x3e800000u;
                 f[14] = 0x3c23d70au; // 0.01f
                 f[15] = 0x3ca3d70au; // 0.02f
-                const uint32_t a2Value2 = cs2 + 0x10;
+                const uint32_t cs2Plus16 = cs2 + 0x10;
                 call.leave(at, 0x3e800000);
                 call.leave(a0, game);
                 call.leave(a1, debrisNode);
-                call.leave(a2, a2Value2);
+                call.leave(a2, cs2Plus16);
                 call.leave(a3, a3Value);
                 call.leave(t0, 0);
                 call.leave(t1, 0x168);
@@ -1908,7 +1908,7 @@ TMB_ROUTINE(0x12a228, "Regen__7EnvHeli", calls, none)
         const uint32_t cs = as<EnvHeli>(static_cast<uint32_t>(envHeli))->cs;
         as<EnvHeli>(static_cast<uint32_t>(envHeli))->dying = 0;
         as<EnvHeli>(static_cast<uint32_t>(envHeli))->deathFrame = 0;
-        const uint32_t a0Value2 = cs + 0x10;
+        const uint32_t csPlus16 = cs + 0x10;
         as<EnvHeli>(static_cast<uint32_t>(envHeli))->attackFrames = 0;
         as<EnvHeli>(static_cast<uint32_t>(envHeli))->state = 0;
         as<EnvHeli>(static_cast<uint32_t>(envHeli))->attractPoint = 0;
@@ -1916,7 +1916,7 @@ TMB_ROUTINE(0x12a228, "Regen__7EnvHeli", calls, none)
         as<EnvHeli>(static_cast<uint32_t>(envHeli))->prevAttractPoint = 0xffffffffu;
         call.leave(v0, 0xffffffffu);
         call.leave(v1, 3);
-        call.leave(a0, a0Value2);
+        call.leave(a0, csPlus16);
         call.leave(a1, a1Value);
         call.leave64(s0, envHeli);
         self = call.reg(s0);

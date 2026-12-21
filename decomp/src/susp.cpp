@@ -257,11 +257,11 @@ TMB_ROUTINE(0x187570, "suspCheckSMC__7Vehicle", calls, none)
     }
     {
         const uint32_t suspensionSetting2 = as<Vehicle>(self)->suspensionSetting;
-        const uint32_t a0Value2 = suspensionSetting2 - 0x1;
-        v1Value = wide(a0Value2) < 0x18ull;
+        const uint32_t suspensionSetting2Minus1 = suspensionSetting2 - 0x1;
+        v1Value = wide(suspensionSetting2Minus1) < 0x18ull;
         call.leave(v0, 0x4f0000);
         call.leave(v1, v1Value);
-        call.leave(a0, a0Value2);
+        call.leave(a0, suspensionSetting2Minus1);
     }
     if (wide(v1Value) == 0)
         goto case187ae4;
@@ -1056,6 +1056,7 @@ TMB_ROUTINE(0x187db8, "suspCheckTireHeight__7Vehicle", calls, none)
     {
         kSuspCreateSuspensionMat = 0x188738, kSuspCheckRandomBump = 0x188a50, kBoundFAngle = 0x1bffc8, kMulTransVec = 0x1da298, kMathfRotMatrixRPH = 0x1db230, kSmoothEasyIn = 0x1ee1c8, kSinf = 0x213aa0, kTravelEased = 0x187ed8, kBounceEased = 0x187f00, kBumpChecked = 0x187f44, kBumpSine = 0x187f68, kPhaseBounded = 0x187fb8, kMatrixMade = 0x188064, kBodyMatrix = 0x1880a0, kPointTurned = 0x1880e0, kTire = 0x187e00, kNodeTire = 0x1880a8
     };
+    uint32_t tireDat = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -1110,6 +1111,7 @@ tire:
         const uint32_t vehicle = self + v0Value;
         v0Value2 = as<Vehicle>(vehicle - 0x1a90)->tires[0].node;
         call.leave(s0, vehicle);
+        tireDat = call.reg(s0);
     }
     {
         const bool c = wide(v0Value2) == 0;
@@ -1129,10 +1131,10 @@ tire:
     }
     if (wide(v0Value3) != 0)
     {
-        call.leave(v0, as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].inAir);
+        call.leave(v0, as<Vehicle>(tireDat - 0x1a90)->tires[0].inAir);
         goto checkGrounded;
     }
-    suspTravel2 = as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].suspTravel;
+    suspTravel2 = as<Vehicle>(tireDat - 0x1a90)->tires[0].suspTravel;
     f[0] = suspTravel2;
     f[1] = 0;
     bozo::fcompare(ctx, bozo::ps2f::eq(suspTravel2, 0u));
@@ -1151,15 +1153,15 @@ tire:
         suspTravel3 = bozo::fsub(ctx, f[0], f[21]);
         f[0] = suspTravel3;
         bozo::fcompare(ctx, bozo::ps2f::lt(suspTravel3, f[1]));
-        as<TireDat>(call.reg(s0))->suspTravel = suspTravel3;
+        as<TireDat>(tireDat)->suspTravel = suspTravel3;
         goto creepClamp;
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].suspTravel = f[0];
+    as<Vehicle>(tireDat - 0x1a90)->tires[0].suspTravel = f[0];
 creepClamp:
     if (bozo::fcond(ctx))
     {
-        as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].suspTravel = f[1];
+        as<Vehicle>(tireDat - 0x1a90)->tires[0].suspTravel = f[1];
         goto nextTire;
     }
     call.leave(s3, call.reg(s3) + 1);
@@ -1167,13 +1169,13 @@ creepClamp:
 checkGrounded:
     if (call.reg64(v0) == 0)
     {
-        f[1] = as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].positionZ;
+        f[1] = as<Vehicle>(tireDat - 0x1a90)->tires[0].positionZ;
     }
     else
     {
         {
-            const uint32_t positionZ = as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].positionZ;
-            const uint32_t groundZ = as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].groundZ;
+            const uint32_t positionZ = as<Vehicle>(tireDat - 0x1a90)->tires[0].positionZ;
+            const uint32_t groundZ = as<Vehicle>(tireDat - 0x1a90)->tires[0].groundZ;
             suspTravelMax = as<Vehicle>(self)->suspTravelMax;
             const uint32_t difference = bozo::fsub(ctx, groundZ, positionZ);
             f0Value = suspTravelMax ^ 0x80000000;
@@ -1197,13 +1199,13 @@ checkGrounded:
         }
         f[14] = 0x3df5c28fu; // 0.12f
         f[15] = 0x3c23d70au; // 0.01f
-        f[12] = as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].suspTravel;
+        f[12] = as<Vehicle>(tireDat - 0x1a90)->tires[0].suspTravel;
         if (call.callGuest(8, kSmoothEasyIn, kTravelEased)) return;
     travelEased:
-        bounce2 = as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].bounce;
+        bounce2 = as<Vehicle>(tireDat - 0x1a90)->tires[0].bounce;
         f[12] = bounce2;
         bozo::fcompare(ctx, bozo::ps2f::eq(bounce2, f[22]));
-        as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].suspTravel = f[0];
+        as<Vehicle>(tireDat - 0x1a90)->tires[0].suspTravel = f[0];
         if (bozo::fcond(ctx))
             goto nextTire;
         f[13] = 0;
@@ -1211,11 +1213,11 @@ checkGrounded:
         f[15] = 0x3c23d70au; // 0.01f
          if (call.callGuest(8, kSmoothEasyIn, kBounceEased)) return;
     bounceEased:
-        as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].bounce = f[0];
+        as<Vehicle>(tireDat - 0x1a90)->tires[0].bounce = f[0];
         goto nextTire;
     }
     {
-        const uint32_t placedZ = as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].placedZ;
+        const uint32_t placedZ = as<Vehicle>(tireDat - 0x1a90)->tires[0].placedZ;
         const uint32_t difference2 = bozo::fsub(ctx, f[1], placedZ);
         bozo::fcompare(ctx, bozo::ps2f::lt(difference2, f[21]));
         f[0] = placedZ;
@@ -1223,7 +1225,7 @@ checkGrounded:
     }
     if (!bozo::fcond(ctx))
     {
-        f[0] = as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].bumpAmplitude;
+        f[0] = as<Vehicle>(tireDat - 0x1a90)->tires[0].bumpAmplitude;
     }
     else
     {
@@ -1232,7 +1234,7 @@ checkGrounded:
         bozo::fcompare(ctx, bozo::ps2f::eq(randomBumpSize, f[22]));
         if (bozo::fcond(ctx))
         {
-            f[0] = as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].bumpAmplitude;
+            f[0] = as<Vehicle>(tireDat - 0x1a90)->tires[0].bumpAmplitude;
             goto checkAmplitude;
         }
         call.move(a0, s1);
@@ -1240,29 +1242,29 @@ checkGrounded:
         call.move(a2, s0);
         if (call.callGuest(8, kSuspCheckRandomBump, kBumpChecked)) return;
     bumpChecked:
-        f[0] = as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].bumpAmplitude;
+        f[0] = as<Vehicle>(tireDat - 0x1a90)->tires[0].bumpAmplitude;
     }
 checkAmplitude:
     f[20] = 0;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[0], 0u));
     if (bozo::fcond(ctx))
     {
-        f[1] = as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].bounce;
+        f[1] = as<Vehicle>(tireDat - 0x1a90)->tires[0].bounce;
         goto halveBounce;
     }
-    f[12] = as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].bumpPhase;
+    f[12] = as<Vehicle>(tireDat - 0x1a90)->tires[0].bumpPhase;
     if (call.callGuest(8, kSinf, kBumpSine)) return;
 bumpSine:
     {
-        const uint32_t bumpAmplitude = as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].bumpAmplitude;
-        const uint32_t bumpDecay = as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].bumpDecay;
+        const uint32_t bumpAmplitude = as<Vehicle>(tireDat - 0x1a90)->tires[0].bumpAmplitude;
+        const uint32_t bumpDecay = as<Vehicle>(tireDat - 0x1a90)->tires[0].bumpDecay;
         const uint32_t product = bozo::fmul(ctx, f[0], bumpAmplitude);
         const uint32_t bumpScale = as<Vehicle>(self)->bumpScale;
         const uint32_t product2 = bozo::fmul(ctx, bumpAmplitude, bumpDecay);
         const uint32_t product3 = bozo::fmul(ctx, product, bumpScale);
         bozo::fcompare(ctx, bozo::ps2f::lt(product2, f[21]));
-        as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].bumpAmplitude = product2;
-        as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].bounce = product3;
+        as<Vehicle>(tireDat - 0x1a90)->tires[0].bumpAmplitude = product2;
+        as<Vehicle>(tireDat - 0x1a90)->tires[0].bounce = product3;
         f[0] = product3;
         f[1] = product2;
         f[2] = bumpScale;
@@ -1270,45 +1272,45 @@ bumpSine:
     }
     if (bozo::fcond(ctx))
     {
-        as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].bumpAmplitude = f[20];
+        as<Vehicle>(tireDat - 0x1a90)->tires[0].bumpAmplitude = f[20];
     }
     else
     {
         bumpFrequency = as<Vehicle>(self)->bumpFrequency;
-        call.leave(a0, call.reg(s0) + 0x88);
+        call.leave(a0, tireDat + 0x88);
         {
             const uint32_t bumpFrequencyScale = as<Vehicle>(self)->bumpFrequencyScale;
-            const uint32_t bumpPhase = as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].bumpPhase;
+            const uint32_t bumpPhase = as<Vehicle>(tireDat - 0x1a90)->tires[0].bumpPhase;
             const uint32_t product4 = bozo::fmul(ctx, bumpFrequency, bumpFrequencyScale);
             const uint32_t sum = bozo::fadd(ctx, bumpPhase, product4);
-            as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].bumpPhase = sum;
+            as<Vehicle>(tireDat - 0x1a90)->tires[0].bumpPhase = sum;
             f[0] = product4;
             f[1] = sum;
             f[2] = bumpFrequencyScale;
         }
         if (call.callGuest(8, kBoundFAngle, kPhaseBounded)) return;
     phaseBounded:
-        f[3] = as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].bumpDecay;
+        f[3] = as<Vehicle>(tireDat - 0x1a90)->tires[0].bumpDecay;
     }
     {
         const uint32_t bumpDecay2 = as<Vehicle>(self)->bumpDecay;
         const uint32_t difference3 = bozo::fsub(ctx, f[3], bumpDecay2);
         bozo::fcompare(ctx, bozo::ps2f::lt(difference3, f[22]));
-        as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].bumpDecay = difference3;
+        as<Vehicle>(tireDat - 0x1a90)->tires[0].bumpDecay = difference3;
         f[0] = difference3;
     }
     if (bozo::fcond(ctx))
     {
-        as<TireDat>(call.reg(s0))->bumpDecay = 0;
+        as<TireDat>(tireDat)->bumpDecay = 0;
     }
-    bounce3 = as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].bounce;
+    bounce3 = as<Vehicle>(tireDat - 0x1a90)->tires[0].bounce;
     f[1] = bounce3;
     suspTravelMax3 = as<Vehicle>(self)->suspTravelMax;
     f[0] = suspTravelMax3;
     bozo::fcompare(ctx, bozo::ps2f::lt(suspTravelMax3, bounce3));
     if (bozo::fcond(ctx))
     {
-        as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].bounce = suspTravelMax3;
+        as<Vehicle>(tireDat - 0x1a90)->tires[0].bounce = suspTravelMax3;
         goto nextTire;
     }
     f[0] = f[0] ^ 0x80000000;
@@ -1321,7 +1323,7 @@ bumpSine:
     goto storeBounce;
     call.leave(s3, call.reg(s3) + 1);
 storeBounce:
-    as<TireDat>(call.reg(s0))->bounce = f[0];
+    as<TireDat>(tireDat)->bounce = f[0];
     goto nextTire;
 halveBounce:
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[20]));
@@ -1335,13 +1337,13 @@ halveBounce:
         const uint32_t product5 = bozo::fmul(ctx, f[1], 0x3f000000u);
         const uint32_t f1Value = product5 & 0x7FFFFFFFu;
         bozo::fcompare(ctx, bozo::ps2f::lt(f1Value, f[21]));
-        as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].bounce = product5;
+        as<Vehicle>(tireDat - 0x1a90)->tires[0].bounce = product5;
         f[0] = product5;
         f[1] = f1Value;
     }
     if (bozo::fcond(ctx))
     {
-        as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].bounce = f[20];
+        as<Vehicle>(tireDat - 0x1a90)->tires[0].bounce = f[20];
     }
 nextTire:
     call.leave(s3, call.reg(s3) + 1);
@@ -1365,6 +1367,7 @@ loopTest:
     if (call.callGuest(8, kSuspCreateSuspensionMat, kMatrixMade)) return;
 matrixMade:
     call.leave(s0, self + 0x1ab0);
+    tireDat = call.reg(s0);
     peelSway = as<Vehicle>(self)->peelSway;
     f[2] = peelSway;
     f[21] = f[20];
@@ -1402,14 +1405,14 @@ nodeTire:
     }
     if (call.reg64(v0) == 0)
     {
-        f[0] = as<Vehicle>(call.reg(s0) - 0x1ab0)->tires[0].nodeBaseZ;
+        f[0] = as<Vehicle>(tireDat - 0x1ab0)->tires[0].nodeBaseZ;
         goto storeNode;
     }
     inAir = as<Vehicle>(call.reg(s2) - 0x1a90)->tires[0].inAir;
     call.leave(v0, inAir);
     if (wide(inAir) != 0)
     {
-        f[0] = as<Vehicle>(call.reg(s0) - 0x1ab0)->tires[0].nodeBaseZ;
+        f[0] = as<Vehicle>(tireDat - 0x1ab0)->tires[0].nodeBaseZ;
         goto storeNode;
     }
     call.move(a0, s4);
@@ -1419,11 +1422,11 @@ nodeTire:
 pointTurned:
     {
         const uint32_t turnedPointZ = as<VehicleSuspCheckTireHeightFrame>(call.sp())->turnedPointZ;
-        const uint32_t offsetZ = as<Vehicle>(call.reg(s0) - 0x1ab0)->tires[0].offsetZ;
-        const uint32_t bounce = as<Vehicle>(call.reg(s0) - 0x1ab0)->tires[0].bounce;
+        const uint32_t offsetZ = as<Vehicle>(tireDat - 0x1ab0)->tires[0].offsetZ;
+        const uint32_t bounce = as<Vehicle>(tireDat - 0x1ab0)->tires[0].bounce;
         const uint32_t difference4 = bozo::fsub(ctx, offsetZ, turnedPointZ);
         const uint32_t sum2 = bozo::fadd(ctx, bounce, difference4);
-        as<Vehicle>(call.reg(s0) - 0x1ab0)->tires[0].suspTravel = sum2;
+        as<Vehicle>(tireDat - 0x1ab0)->tires[0].suspTravel = sum2;
         suspTravelMax2 = as<Vehicle>(self)->suspTravelMax;
         const uint32_t product6 = bozo::fmul(ctx, suspTravelMax2, f[21]);
         bozo::fcompare(ctx, bozo::ps2f::lt(product6, sum2));
@@ -1433,7 +1436,7 @@ pointTurned:
     }
     if (bozo::fcond(ctx))
     {
-        as<Vehicle>(call.reg(s0) - 0x1ab0)->tires[0].suspTravel = f[0];
+        as<Vehicle>(tireDat - 0x1ab0)->tires[0].suspTravel = f[0];
     }
     else
     {
@@ -1441,25 +1444,26 @@ pointTurned:
         bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
         if (!bozo::fcond(ctx))
         {
-            call.leave(v1, call.read<uint32_t>(call.reg(s0) - 0x20));
+            call.leave(v1, call.read<uint32_t>(tireDat - 0x20));
             goto setNode;
         }
-        as<Vehicle>(call.reg(s0) - 0x1ab0)->tires[0].suspTravel = f[0];
+        as<Vehicle>(tireDat - 0x1ab0)->tires[0].suspTravel = f[0];
     }
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) - 0x20));
+    call.leave(v1, call.read<uint32_t>(tireDat - 0x20));
 setNode:
     call.leave(a0, as<Vehicle>(self)->contactMode);
-    f[0] = as<Vehicle>(call.reg(s0) - 0x1ab0)->tires[0].nodeBaseZ;
+    f[0] = as<Vehicle>(tireDat - 0x1ab0)->tires[0].nodeBaseZ;
 storeNode:
     {
-        const uint32_t suspTravel = as<Vehicle>(call.reg(s0) - 0x1ab0)->tires[0].suspTravel;
+        const uint32_t suspTravel = as<Vehicle>(tireDat - 0x1ab0)->tires[0].suspTravel;
         const uint32_t sum3 = bozo::fadd(ctx, f[0], suspTravel);
         as<hierrotate>(call.reg(v1))->translationZ = std::bit_cast<float>(static_cast<uint32_t>(sum3));
         f[0] = sum3;
         f[1] = suspTravel;
     }
 nextNodeTire:
-    call.leave(s0, call.reg(s0) + 0xf0);
+    call.leave(s0, tireDat + 0xf0);
+    tireDat = call.reg(s0);
     call.leave(s3, call.reg(s3) - 0x1);
     call.leave(s2, call.reg(s2) + 0xf0);
     if (static_cast<int64_t>(call.reg64(s3)) >= 0)

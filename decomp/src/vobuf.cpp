@@ -70,8 +70,8 @@ TMB_ROUTINE(0x1fee00, "voBufIsFull__FP5VoBuf", leaf, v0)
     {
         const uint32_t buf = voBuf;
         const uint32_t size = as<VoBuf>(buf)->size;
-        const uint32_t v0Value = as<VoBuf>(buf)->count == size;
-        call.leave(v0, v0Value);
+        const uint32_t countIsSize = as<VoBuf>(buf)->count == size;
+        call.leave(v0, countIsSize);
         call.leave(v1, size);
     }
 }
@@ -316,11 +316,11 @@ afterVoBufIsEmpty:
             const uint32_t write = as<VoBuf>(voBuf)->write;
             const uint32_t count = as<VoBuf>(voBuf)->count;
             size = as<VoBuf>(voBuf)->size;
-            const uint32_t a0Value = write - count;
-            const uint32_t a0Value2 = a0Value + size;
+            const uint32_t writeMinusCount = write - count;
+            const uint32_t writeMinusCountPlusSize = writeMinusCount + size;
             call.leave(v0, count);
             call.leave(v1, size);
-            call.leave(a0, a0Value2);
+            call.leave(a0, writeMinusCountPlusSize);
             call.leave64(a2, 0x85740ull);
         }
         if (wide(size) == 0)

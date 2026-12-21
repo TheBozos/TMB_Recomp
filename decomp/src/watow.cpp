@@ -86,7 +86,7 @@ TMB_ROUTINE(0x1b08f0, "InitWaterTowerAfter__10WaterTower", calls, none)
     {
         as<WaterTowerInitWaterTowerAfterFrame>(call.sp())->savedF20 = f[20];
         const uint64_t waterTower = call.reg64(a0);
-        const uint32_t a0Value2 = static_cast<uint32_t>(waterTower) + 0x40;
+        const uint32_t waterTowerPlus64 = static_cast<uint32_t>(waterTower) + 0x40;
         f[20] = 0;
         as<WaterTower>(static_cast<uint32_t>(waterTower))->falling = 0;
         as<WaterTower>(static_cast<uint32_t>(waterTower))->fallen = 0;
@@ -99,7 +99,7 @@ TMB_ROUTINE(0x1b08f0, "InitWaterTowerAfter__10WaterTower", calls, none)
         as<WaterTower>(static_cast<uint32_t>(waterTower))->legHit3 = 0;
         as<WaterTower>(static_cast<uint32_t>(waterTower))->tipSide = 0;
         as<WaterTower>(static_cast<uint32_t>(waterTower))->tipCorner = 0;
-        call.leave(a0, a0Value2);
+        call.leave(a0, waterTowerPlus64);
         call.leave64(s0, waterTower);
         self = call.reg(s0);
     }

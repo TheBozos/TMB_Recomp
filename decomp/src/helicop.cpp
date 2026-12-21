@@ -188,14 +188,14 @@ TMB_ROUTINE(0x137bd8, "Init__5CableP10Helicopter", calls, none)
                 const uint32_t game = sdata->game;
                 as<Helicopter>(static_cast<uint32_t>(cable) - 0xe8)->cableCycleIndex = 0;
                 const uint32_t position = model + 0x10;
-                const uint32_t a0Value2 = game + kPickups;
+                const uint32_t gamePlusKPickups = game + kPickups;
                 const uint64_t s0Value = cable;
                 cableSaved = static_cast<uint32_t>(s0Value);
                 const uint64_t s1Value = helicopter;
                 helicopterSaved = static_cast<uint32_t>(s1Value);
                 call.leave(v0, 0x500000);
                 call.leave(v1, game);
-                call.leave(a0, a0Value2);
+                call.leave(a0, gamePlusKPickups);
                 call.leave(a1, pICKUP_CYCLE);
                 call.leave(a2, position);
                 call.leave64(s0, s0Value);
@@ -366,13 +366,13 @@ TMB_ROUTINE(0x138eb8, "GetClosestPlayer__10Helicopter", calls, none)
         call.open64(0x60, {{s1, 0x10}, {ra, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s0, 0}});
         {
             const uint32_t game = sdata->game;
-            const uint32_t v0Value2 = game + kGamePage;
+            const uint32_t gamePlusKGamePage = game + kGamePage;
             const uint64_t helicopter = call.reg64(a0);
             self = static_cast<uint32_t>(helicopter);
             // type: helicopter Helicopter
             s0Value = call.read<uint32_t>(game + kGamePage + kPlayers);
             const uint32_t s3Value = call.read<uint32_t>(game + kGamePage + kPlayerCount);
-            call.leave(v0, v0Value2);
+            call.leave(v0, gamePlusKGamePage);
             call.leave(v1, game);
             call.leave(s0, s0Value);
             player = call.reg(s0);
@@ -392,8 +392,8 @@ TMB_ROUTINE(0x138eb8, "GetClosestPlayer__10Helicopter", calls, none)
             const uint32_t model = as<Helicopter>(self)->model;
             const uint32_t a1Value = player + 0x1d0;
             as<Helicopter>(self)->targetPlayer = player;
-            const uint32_t a0Value = model + 0x10;
-            call.leave(a0, a0Value);
+            const uint32_t modelPlus16 = model + 0x10;
+            call.leave(a0, modelPlus16);
             call.leave(a1, a1Value);
         }
         if (call.callGuest(8, kManhatDist, kFirstMeasured))
@@ -827,11 +827,11 @@ TMB_ROUTINE(0x137c58, "Update__5CableP10Helicopter", calls, none)
             const uint32_t pickupSlot2 = as<Helicopter>(self - 0xe8)->cablePickupRecord;
             // type: pickupSlot2 PickupSlot
             const uint32_t a2Value2 = call.sp();
-            const uint32_t a1Value2 = as<Helicopter>(helicopter2Saved)->model + 0x10;
-            const uint32_t a0Value2 = as<PickupSlot>(pickupSlot2)->cs + 0x10;
+            const uint32_t modelPlus16 = as<Helicopter>(helicopter2Saved)->model + 0x10;
+            const uint32_t csPlus16 = as<PickupSlot>(pickupSlot2)->cs + 0x10;
             call.leave(v0, pickupSlot2);
-            call.leave(a0, a0Value2);
-            call.leave(a1, a1Value2);
+            call.leave(a0, csPlus16);
+            call.leave(a1, modelPlus16);
             call.leave(a2, a2Value2);
         }
         if (call.callGuest(8, kAddVector, kPlaced))
@@ -898,7 +898,7 @@ TMB_ROUTINE(0x138fa0, "GetNextAttractPt__10Helicopter", calls, none)
     uint32_t neighbours4;
     uint32_t currentPoint3;
     uint32_t previousPoint2;
-    uint32_t a3Value;
+    uint32_t pointPlus20;
     uint32_t neighbours;
     uint32_t previousPoint;
     uint64_t v0Value;
@@ -988,18 +988,18 @@ TMB_ROUTINE(0x138fa0, "GetNextAttractPt__10Helicopter", calls, none)
         {
             // type: point HeliPoint
             v0Value = call.reg64(v0);
-            a3Value = point + 0x14;
-            // type: a3Value HeliPoint 0x14
+            pointPlus20 = point + 0x14;
+            // type: pointPlus20 HeliPoint 0x14
             const uint32_t a2Value = static_cast<uint32_t>(v0Value) << 2;
             previousPoint = as<Helicopter>(self)->previousPoint;
-            const uint32_t v1Value = a3Value + a2Value;
+            const uint32_t v1Value = pointPlus20 + a2Value;
             neighbours = element<&HeliPoint::neighbours>(v1Value);
             call.leave(v0, previousPoint);
             call.leave(v1, v1Value);
             call.leave(a0, neighbours);
             call.leave64(a1, v0Value);
             call.leave(a2, a2Value);
-            call.leave(a3, a3Value);
+            call.leave(a3, pointPlus20);
         }
         if (wide(neighbours) == wide(previousPoint))
         {
@@ -1014,7 +1014,7 @@ TMB_ROUTINE(0x138fa0, "GetNextAttractPt__10Helicopter", calls, none)
         }
         {
             const uint32_t currentPoint = as<Helicopter>(self)->currentPoint;
-            const uint32_t a0Value = a3Value + call.reg(a2);
+            const uint32_t a0Value = pointPlus20 + call.reg(a2);
             const uint32_t points2 = as<Helicopter>(self)->points;
             as<Helicopter>(self)->previousPoint = currentPoint;
             const uint32_t neighbours2 = element<&HeliPoint::neighbours>(a0Value);
@@ -1316,12 +1316,12 @@ TMB_ROUTINE(0x139390, "Regen__10Helicopter", calls, none)
             const uint32_t start = sdata->currentStartPt;
             as<Helicopter>(self)->health = 3;
             as<Helicopter>(self)->previousPoint = 0xffffffffu;
-            const uint32_t v0Value = table + start;
+            const uint32_t tablePlusStart = table + start;
             as<Helicopter>(self)->deathTimer = 0;
             v1Value = start + 1;
             as<Helicopter>(self)->attackCooldown = 0;
             as<Helicopter>(self)->attackTimer = 0;
-            currentPoint = call.read<uint8_t>(v0Value);
+            currentPoint = call.read<uint8_t>(tablePlusStart);
             as<Helicopter>(self)->currentPoint = currentPoint;
             sdata->currentStartPt = start + 1;
             lives = static_cast<int8_t>(as<Helicopter>(self)->lives);
@@ -1940,14 +1940,14 @@ listed:
             as<HierCsPool>(model)->epNode = epNode2;
             const uint32_t model2 = as<Helicopter>(heli)->model;
             as<HierCsPool>(model2)->collideMe = static_cast<uint8_t>(call.reg(s5));
-            const uint32_t a3Value = as<Helicopter>(heli)->model + 0x10;
+            const uint32_t modelPlus162 = as<Helicopter>(heli)->model + 0x10;
             const uint32_t interactives = sdata->interactives;
             call.leave(v0, model2);
             call.leave(v1, epNode2);
             call.leave(a0, interactives);
             call.leave(a1, 4);
             call.leave64(a2, s4Value);
-            call.leave(a3, a3Value);
+            call.leave(a3, modelPlus162);
             call.leave(s0, s0Value);
             slot = call.reg(s0);
         }
@@ -1965,11 +1965,11 @@ added:
             const uint32_t game = sdata->game;
             const uint32_t word = (as<hierhead>(epNode)->word & 0xfffc007fu) | v0Value2;
             as<hierhead>(epNode)->word = word;
-            const uint32_t a1Value2 = as<Helicopter>(helicopter)->model + 0x10;
+            const uint32_t modelPlus16 = as<Helicopter>(helicopter)->model + 0x10;
             call.leave(v0, v0Value2);
             call.leave(v1, word);
             call.leave(a0, game);
-            call.leave(a1, a1Value2);
+            call.leave(a1, modelPlus16);
             call.leave(a2, epNode);
         }
         if (call.callGuest(8, kFodderLock, kLocked))
@@ -2313,8 +2313,8 @@ moved:
     {
         const uint32_t model3 = as<Helicopter>(self)->model;
         const uint64_t s1Value = call.reg64(s1);
-        const uint32_t a0Value2 = model3 + 0x10;
-        call.leave(a0, a0Value2);
+        const uint32_t model3Plus16 = model3 + 0x10;
+        call.leave(a0, model3Plus16);
         call.leave64(a1, s1Value);
     }
     if (call.callGuest(8, kMathfManhatDist2D, kPointDistance)) return;
@@ -2848,10 +2848,10 @@ rated:
         const uint32_t model = as<Helicopter>(self)->model;
         const uint32_t s2Value = call.sp() + offsetof(HelicopterUpdateTransFrame, pointOffset);
         points = as<Helicopter>(self)->points;
-        const uint32_t a1Value = model + 0x10;
+        const uint32_t modelPlus16 = model + 0x10;
         call.leave(v0, points);
         call.leave(a0, s2Value);
-        call.leave(a1, a1Value);
+        call.leave(a1, modelPlus16);
         call.leave(a2, previousPoint);
         call.leave(s2, s2Value);
     }
@@ -2907,13 +2907,13 @@ progress:
         product10 = bozo::fmul(ctx, difference5, z2);
         f[2] = product10;
         f[12] = bozo::fadd(ctx, f[12], 0x40a00000u);
-        const uint32_t a1Value2 = model2 + 0x30;
+        const uint32_t model2Plus48 = model2 + 0x30;
         f[21] = bozo::fadd(ctx, f[3], f[0]);
         f[20] = bozo::fadd(ctx, f[1], product10);
         call.leave(at, 0x40a00000);
         call.leave(v0, heliPoint2);
         call.leave(v1, heliPoint4);
-        call.leave(a1, a1Value2);
+        call.leave(a1, model2Plus48);
     }
     if (call.callGuest(8, kMathfScaleVector, kAheadScaled)) return;
 aheadScaled:
@@ -2922,10 +2922,10 @@ aheadScaled:
         const uint64_t a0Value2 = call.reg64(sp);
         as<HelicopterUpdateTransFrame>(call.sp())->aheadZ = 0;
         const uint64_t a1Value3 = call.reg64(sp);
-        const uint32_t a2Value = model3 + 0x10;
+        const uint32_t model3Plus16 = model3 + 0x10;
         call.leave64(a0, a0Value2);
         call.leave64(a1, a1Value3);
-        call.leave(a2, a2Value);
+        call.leave(a2, model3Plus16);
     }
     if (call.callGuest(8, kMathfAddVector, kAhead)) return;
 ahead:
@@ -3191,9 +3191,9 @@ velocityScaled:
     {
         const uint32_t model4 = as<Helicopter>(self)->model;
         const uint64_t a2Value2 = call.reg64(sp);
-        const uint32_t a0Value3 = model4 + 0x10;
-        call.leave(a0, a0Value3);
-        call.leave(a1, a0Value3);
+        const uint32_t model4Plus16 = model4 + 0x10;
+        call.leave(a0, model4Plus16);
+        call.leave(a1, model4Plus16);
         call.leave64(a2, a2Value2);
     }
     if (call.callGuest(8, kMathfAddVector, kMoved)) return;
@@ -3209,10 +3209,10 @@ reparented:
     call.leave64(a2, bozo::mult(ctx->hi, ctx->lo, previousPoint3, call.reg(s0)));
     {
         const uint32_t points2 = as<Helicopter>(self)->points;
-        const uint32_t a1Value4 = model12 + 0x10;
+        const uint32_t model12Plus16 = model12 + 0x10;
         const uint32_t a2Value3 = points2 + call.reg(a2);
         call.leave(v0, points2);
-        call.leave(a1, a1Value4);
+        call.leave(a1, model12Plus16);
         call.leave(a2, a2Value3);
     }
     if (call.callGuest(8, kMathfSubVector, kOffset2)) return;

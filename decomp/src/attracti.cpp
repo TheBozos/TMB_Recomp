@@ -1365,7 +1365,7 @@ TMB_ROUTINE(0x10a130, "attractiCheckGroups__FP8GroupDat", calls, none)
     uint32_t z9;
     uint32_t width9;
     uint32_t attractiCheckGroupsJumps;
-    uint32_t v1Value;
+    uint32_t levelBelow14;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, sp = 29
@@ -1377,13 +1377,13 @@ TMB_ROUTINE(0x10a130, "attractiCheckGroups__FP8GroupDat", calls, none)
         const uint64_t attractGroup = call.reg64(a0);
         const uint32_t v0Value = game + 0x1b0000u;
         const uint32_t level = fieldAt<&TheGame::level>(v0Value + 0x3db0);
-        v1Value = wide(level) < 0xeull;
+        levelBelow14 = wide(level) < 0xeull;
         call.leave(v0, 0x4e0000);
-        call.leave(v1, v1Value);
+        call.leave(v1, levelBelow14);
         call.leave(a0, level);
         call.leave64(a1, attractGroup);
     }
-    if (wide(v1Value) == 0)
+    if (wide(levelBelow14) == 0)
         goto done;
     {
         const uint32_t v1Value2 = call.reg(a0) << 2;
@@ -1674,7 +1674,7 @@ differs:
 TMB_ROUTINE(0x10a6e0, "attractiInitGroupIndirection__FPii", calls, none)
 {
     uint32_t jtAttractGroupIndirection;
-    uint32_t v1Value;
+    uint32_t levelBelow7;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, sp = 29, ra = 31
@@ -1768,12 +1768,12 @@ setIndex:
     {
         const uint32_t v0Value2 = call.reg(a0) + 0x1b0000u;
         const uint32_t level = fieldAt<&TheGame::level>(v0Value2 + 0x3db0);
-        v1Value = wide(level) < 0x7ull;
+        levelBelow7 = wide(level) < 0x7ull;
         call.leave(v0, 0x4e0000);
-        call.leave(v1, v1Value);
+        call.leave(v1, levelBelow7);
         call.leave(a0, level);
     }
-    if (wide(v1Value) == 0)
+    if (wide(levelBelow7) == 0)
         goto done;
     {
         const uint32_t v1Value2 = call.reg(a0) << 2;

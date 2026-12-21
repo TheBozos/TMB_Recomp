@@ -414,8 +414,8 @@ afterVideoDecBeginPut:
     {
         const uint32_t len0 = as<VideoDecInputSpaceCountFrame>(call.sp())->len0;
         const uint32_t len1 = as<VideoDecInputSpaceCountFrame>(call.sp())->len1;
-        const uint32_t v0Value = len0 + len1;
-        call.leave(v0, v0Value);
+        const uint32_t len0PlusLen1 = len0 + len1;
+        call.leave(v0, len0PlusLen1);
         call.leave(v1, len0);
     }
     return finish();
@@ -489,8 +489,8 @@ afterVideoDecBeginPut:
     {
         const uint32_t len02 = as<VideoDecFlushFrame>(call.sp())->len0;
         const uint32_t len12 = as<VideoDecFlushFrame>(call.sp())->len1;
-        const uint32_t v0Value = len02 + len12;
-        v0Value2 = static_cast<int64_t>(wide(v0Value)) < 4;
+        const uint32_t len02PlusLen12 = len02 + len12;
+        v0Value2 = static_cast<int64_t>(wide(len02PlusLen12)) < 4;
         call.leave(a1, len02);
         call.leave(a3, len12);
     }

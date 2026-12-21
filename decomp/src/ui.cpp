@@ -662,11 +662,11 @@ TMB_ROUTINE(0x193850, "uiSavePrefs__Fv", calls, none)
             const uint32_t shell = sdata->shell;
             const uint32_t v1Value = shell + call.reg(s0);
             // type: v1Value ShellInfo 0x18000
-            const uint32_t a0Value = shell + kCard;
+            const uint32_t shellPlusKCard = shell + kCard;
             element<&ShellInfo::memCardUi>(v1Value + 0x1ec0).settingsOverwrite = call.reg(s1);
             call.leave(v0, shell);
             call.leave(v1, v1Value);
-            call.leave(a0, a0Value);
+            call.leave(a0, shellPlusKCard);
             call.leave(a1, 0x54);
         }
         if (call.callGuest(8, kSavePrefs, kSaved))
@@ -816,11 +816,11 @@ TMB_ROUTINE(0x1937a0, "uiLoadPrefs__Fv", calls, none)
             const uint32_t shell = sdata->shell;
             const uint32_t v1Value = shell + call.reg(s0);
             // type: v1Value ShellInfo 0x18000
-            const uint32_t a0Value = shell + kCard;
+            const uint32_t shellPlusKCard = shell + kCard;
             element<&ShellInfo::memCardUi>(v1Value + 0x1ec0).settingsOverwrite = call.reg(s1);
             call.leave(v0, shell);
             call.leave(v1, v1Value);
-            call.leave(a0, a0Value);
+            call.leave(a0, shellPlusKCard);
             call.leave(a1, 0x54);
         }
         if (call.callGuest(8, kLoadPrefs, kLoaded))
@@ -4652,7 +4652,7 @@ TMB_ROUTINE(0x18f868, "uiInitScreens__FP3_cs", calls, none)
     uint32_t shell55;
     uint32_t item;
     uint32_t v0Value11;
-    uint32_t v0Value20;
+    uint32_t currentPoster4Minus10Below3;
     uint32_t v0Value22;
     uint32_t v0Value23;
     enum
@@ -5304,12 +5304,12 @@ poster968Set:
 poster96cSet:
     {
         const uint32_t currentPoster4 = sdata->currentPoster;
-        const uint32_t v0Value19 = currentPoster4 - 0xa;
-        v0Value20 = wide(v0Value19) < 0x3ull;
+        const uint32_t currentPoster4Minus10 = currentPoster4 - 0xa;
+        currentPoster4Minus10Below3 = wide(currentPoster4Minus10) < 0x3ull;
         call.leave(v1, currentPoster4);
     }
     {
-        const bool c = wide(v0Value20) == 0;
+        const bool c = wide(currentPoster4Minus10Below3) == 0;
         call.leave(v0, sdata->shell);
         if (c)
             goto checkPoster968;
@@ -7348,9 +7348,9 @@ TMB_ROUTINE(0x193ea8, "uiPlayEndMovie__Fv", calls, none)
     uint32_t result2;
     uint32_t storyMovie3State2;
     uint32_t storyMovie3State3;
-    uint32_t v0Value12;
-    uint32_t v0Value16;
-    uint32_t v0Value2;
+    uint32_t movieTimer4Below61;
+    uint32_t movieTimer5Below61;
+    uint32_t movieTimer2Below61;
     uint32_t v0Value3;
     uint64_t v0Value7;
     uint32_t v0Value8;
@@ -7474,10 +7474,10 @@ endingStarted:
             goto checkMinion;
         {
             const uint32_t movieTimer2 = sdata->movieTimer;
-            v0Value2 = static_cast<int64_t>(wide(movieTimer2)) < 61;
+            movieTimer2Below61 = static_cast<int64_t>(wide(movieTimer2)) < 61;
         }
         {
-            const bool c = wide(v0Value2) != 0;
+            const bool c = wide(movieTimer2Below61) != 0;
             call.leave(v0, 1);
             if (c)
                 goto checkMinion;
@@ -7646,10 +7646,10 @@ checkDismiss:
             goto checkFinish;
         {
             const uint32_t movieTimer4 = sdata->movieTimer;
-            v0Value12 = static_cast<int64_t>(wide(movieTimer4)) < 61;
+            movieTimer4Below61 = static_cast<int64_t>(wide(movieTimer4)) < 61;
         }
         {
-            const bool c = wide(v0Value12) != 0;
+            const bool c = wide(movieTimer4Below61) != 0;
             call.leave(v0, sdata->movieIsPlaying);
             if (c)
                 goto checkFinish;
@@ -7755,10 +7755,10 @@ mode4:
             goto mode4CheckFinish;
         {
             const uint32_t movieTimer5 = sdata->movieTimer;
-            v0Value16 = static_cast<int64_t>(wide(movieTimer5)) < 61;
+            movieTimer5Below61 = static_cast<int64_t>(wide(movieTimer5)) < 61;
         }
         {
-            const bool c = wide(v0Value16) != 0;
+            const bool c = wide(movieTimer5Below61) != 0;
             call.leave(v0, 1);
             if (c)
                 goto mode4CheckFinish;
@@ -7913,7 +7913,7 @@ TMB_ROUTINE(0x1944b0, "LoadingBarBackground__Fv", calls, none)
     uint32_t gameMode;
     uint32_t loadBarScreenCount2;
     uint32_t loadingBarBackgroundJumps;
-    uint32_t v0Value3;
+    uint32_t oldScreenBelow32;
     uint32_t hierCsPool5;
     enum
     {
@@ -8108,11 +8108,11 @@ TMB_ROUTINE(0x1944b0, "LoadingBarBackground__Fv", calls, none)
     }
     {
         const uint32_t oldScreen = sdata->oldScreen;
-        v0Value3 = wide(oldScreen) < 0x20ull;
+        oldScreenBelow32 = wide(oldScreen) < 0x20ull;
         call.leave(v1, oldScreen);
     }
     {
-        const bool c = wide(v0Value3) == 0;
+        const bool c = wide(oldScreenBelow32) == 0;
         call.leave(v0, 0x4f0000);
         if (c)
             goto oldScreenCleared;
@@ -8930,7 +8930,7 @@ TMB_ROUTINE(0x1900f8, "uiTitle_Main__Fv", calls, none)
     uint32_t v0Value13;
     uint32_t v0Value14;
     uint32_t v0Value2;
-    uint32_t v0Value33;
+    uint32_t currentPoster4Minus10Below3;
     uint32_t v0Value35;
     uint32_t v0Value5;
     enum
@@ -9536,12 +9536,12 @@ posterSwitch2:
 posterSwitch3:
     {
         const uint32_t currentPoster4 = sdata->currentPoster;
-        const uint32_t v0Value32 = currentPoster4 - 0xa;
-        v0Value33 = wide(v0Value32) < 0x3ull;
+        const uint32_t currentPoster4Minus10 = currentPoster4 - 0xa;
+        currentPoster4Minus10Below3 = wide(currentPoster4Minus10) < 0x3ull;
         call.leave(v1, currentPoster4);
     }
     {
-        const bool c = wide(v0Value33) == 0;
+        const bool c = wide(currentPoster4Minus10Below3) == 0;
         call.leave(v0, sdata->shell);
         if (c)
             goto checkPoster9;
@@ -9732,6 +9732,7 @@ TMB_ROUTINE(0x194c60, "uiLoadLevel__Fv", calls, none)
     {
         kPlayShellSFXSound = 0x179720, kSetPov = 0x18f658, kUiGetInput = 0x199880, kGetCarSelNumFromID = 0x19dda0, kLevelLoadCharBlurb = 0x19ded0, kReset = 0x19e388, kFontClearCutOut = 0x1c4280, kFontSetCutOut = 0x1c42c8, kFontSetCharWidth = 0x1c4380, kHierSetSwitch = 0x1d4ff8, kSmoothEasyIn = 0x1ee1c8, kTimerGetFieldCount = 0x1f6a48, kMemCardReset = 0x194cb0, kTimed = 0x194cbc, kCarSelNumGot = 0x194cf4, kCharacterShown = 0x194d18, kInputRead = 0x194d20, kPovSet = 0x194d3c, kCutOutSet = 0x194db4, kMilepostShown = 0x194e9c, kAEased = 0x194f10, kBEased = 0x194f30, kBlurbSlid = 0x194f9c, kBlurbEased = 0x194fd0, kBlurbDrawn = 0x194fe4, kWidthSet = 0x1950fc, kCutOutCleared = 0x195104
     };
+    uint32_t menuSwitchRow = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t menuItemEntry = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -9803,8 +9804,8 @@ timed:
         f[22] = 0x40aaaaabu; // 5.33333f
         playerCar = element<&ShellInfo::playerCar>(v1Value + 0x1da4);
         a1Value = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(wide(playerCar));
-        const uint32_t v0Value2 = playerCar + 0x1f;
-        call.leave(v0, v0Value2);
+        const uint32_t playerCarPlus31 = playerCar + 0x1f;
+        call.leave(v0, playerCarPlus31);
         call.leave(v1, v1Value);
         call.leave(a0, playerCar);
         call.leave(a1, a1Value);
@@ -9903,6 +9904,7 @@ cutOut:
         call.leave64(v1, 0x17200ull);
         call.leave(a0, 0x10);
         call.leave(s3, s3Value);
+        menuSwitchRow = call.reg(s3);
         call.leave(s4, s4Value);
     }
     if (call.callGuest(8, kFontSetCutOut, kCutOutSet)) return;
@@ -10143,7 +10145,7 @@ slide:
                     goto checkExit;
             }
             {
-                hierCsPool7 = as<MenuSwitchRow>(call.reg(s3))->item[8];
+                hierCsPool7 = as<MenuSwitchRow>(menuSwitchRow)->item[8];
                 // type: hierCsPool7 HierCsPool
                 f[0] = 0x43480000u;
                 f[1] = as<HierCsPool>(hierCsPool7)->positionZ;
@@ -10223,6 +10225,7 @@ slide:
                     call.leave64(s1, s1Value2);
                     call.leave64(s2, s2Value);
                     call.leave64(s3, s3Value2);
+                    menuSwitchRow = call.reg(s3);
                     call.leave64(s4, s4Value2);
                     call.leave64(ra, raValue);
                 }
@@ -10280,6 +10283,7 @@ restore:
         call.leave64(s1, savedS12);
         call.leave64(s2, savedS22);
         call.leave64(s3, savedS32);
+        menuSwitchRow = call.reg(s3);
         call.leave64(s4, savedS42);
     }
     call.leave(sp, call.sp() + 0x80);
@@ -11120,12 +11124,12 @@ selectSounded:
             {
                 const uint32_t livesPerTeamNum_3P3 = sdata->livesPerTeamNum_3P;
                 const uint32_t shell12 = sdata->shell;
-                const uint32_t v0Value9 = livesPerTeamNum_3P3 - 0x1;
+                const uint32_t livesPerTeamNum_3P3Minus1 = livesPerTeamNum_3P3 - 0x1;
                 const uint32_t a0Value22 = shell12 + 0x18000u;
                 // type: a0Value22 ShellInfo 0x18000
-                fieldAt<&ShellInfo::livesPerTeam>(a0Value22 + 0x2314) = v0Value9;
+                fieldAt<&ShellInfo::livesPerTeam>(a0Value22 + 0x2314) = livesPerTeamNum_3P3Minus1;
                 fieldAt<&ShellInfo::numPlayers>(a0Value22 + 0x2360) = call.reg(a1);
-                call.leave(v0, v0Value9);
+                call.leave(v0, livesPerTeamNum_3P3Minus1);
                 call.leave64(v1, 0x18000ull);
                 call.leave(a0, a0Value22);
             }
@@ -11155,12 +11159,12 @@ selectSounded:
             {
                 const uint32_t livesPerTeamNum_4P3 = sdata->livesPerTeamNum_4P;
                 const uint32_t shell14 = sdata->shell;
-                const uint32_t v0Value11 = livesPerTeamNum_4P3 - 0x1;
+                const uint32_t livesPerTeamNum_4P3Minus1 = livesPerTeamNum_4P3 - 0x1;
                 const uint32_t a0Value23 = shell14 + 0x18000u;
                 // type: a0Value23 ShellInfo 0x18000
-                fieldAt<&ShellInfo::livesPerTeam>(a0Value23 + 0x2314) = v0Value11;
+                fieldAt<&ShellInfo::livesPerTeam>(a0Value23 + 0x2314) = livesPerTeamNum_4P3Minus1;
                 fieldAt<&ShellInfo::numPlayers>(a0Value23 + 0x2360) = call.reg(a3);
-                call.leave(v0, v0Value11);
+                call.leave(v0, livesPerTeamNum_4P3Minus1);
                 call.leave64(v1, 0x18000ull);
                 call.leave(a0, a0Value23);
             }
@@ -11953,8 +11957,8 @@ team3Shown:
         const uint32_t teamName0 = sdata->teamName0;
         const uint32_t teamName12 = sdata->teamName1;
         const uint32_t teamName22 = sdata->teamName2;
-        const uint32_t v0Value23 = teamName0 + teamName12;
-        v0Value24 = v0Value23 + teamName22;
+        const uint32_t teamName0PlusTeamName12 = teamName0 + teamName12;
+        v0Value24 = teamName0PlusTeamName12 + teamName22;
         call.leave(v0, v0Value24);
         call.leave(v1, teamName22);
         call.leave(a1, teamName0);
@@ -12009,9 +12013,9 @@ fourTeams:
         const uint32_t teamName32 = sdata->teamName3;
         const uint32_t teamName23 = sdata->teamName2;
         const uint32_t teamName13 = sdata->teamName1;
-        const uint32_t v1Value = teamName02 + teamName32;
-        const uint32_t v0Value26 = teamName23 + teamName13;
-        v1Value2 = v1Value + v0Value26;
+        const uint32_t teamName02PlusTeamName32 = teamName02 + teamName32;
+        const uint32_t teamName23PlusTeamName13 = teamName23 + teamName13;
+        v1Value2 = teamName02PlusTeamName32 + teamName23PlusTeamName13;
         call.leave(v0, 2);
         call.leave(v1, v1Value2);
         call.leave(a1, teamName32);
@@ -12127,8 +12131,8 @@ TMB_ROUTINE(0x1972d0, "uicarStatsUpdate__Fv", calls, none)
     uint32_t v0Value10;
     uint32_t v0Value11;
     uint32_t v0Value12;
-    uint32_t v0Value14;
-    uint32_t v0Value3;
+    uint32_t screen2Minus3Below2;
+    uint32_t screenMinus3Below2;
     uint32_t v0Value9;
     enum
     {
@@ -12212,16 +12216,16 @@ statsShown:
     {
         screen = sdata->screen;
         const uint32_t shell2 = sdata->shell;
-        const uint32_t v0Value2 = screen - 0x3;
-        v0Value3 = wide(v0Value2) < 0x2ull;
+        const uint32_t screenMinus3 = screen - 0x3;
+        screenMinus3Below2 = wide(screenMinus3) < 0x2ull;
         const uint32_t a0Value2 = shell2 + 0x2c20;
-        call.leave(v0, v0Value3);
+        call.leave(v0, screenMinus3Below2);
         call.leave(v1, screen);
         call.leave(a0, a0Value2);
         call.leave(a2, shell2);
         call.leave(t0, shell2);
     }
-    if (wide(v0Value3) == 0)
+    if (wide(screenMinus3Below2) == 0)
     {
         {
             const bool c = wide(screen) == 0x1eull;
@@ -12567,12 +12571,12 @@ bar2Shown:
 bar3Shown:
     {
         screen2 = sdata->screen;
-        const uint32_t v0Value13 = screen2 - 0x3;
-        v0Value14 = wide(v0Value13) < 0x2ull;
-        call.leave(v0, v0Value14);
+        const uint32_t screen2Minus3 = screen2 - 0x3;
+        screen2Minus3Below2 = wide(screen2Minus3) < 0x2ull;
+        call.leave(v0, screen2Minus3Below2);
         call.leave(v1, screen2);
     }
-    if (wide(v0Value14) != 0)
+    if (wide(screen2Minus3Below2) != 0)
     {
         call.leave(v0, element<&ShellInfo::entries>(call.reg(s3) - 0x30).item[1].cs);
     }
@@ -16398,8 +16402,8 @@ characterArena:
         // type: v1Value23 ShellInfo 0x18000
         playerCar = element<&ShellInfo::playerCar>(v1Value23 + 0x1da4);
         a1Value16 = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(wide(playerCar));
-        const uint32_t v0Value21 = playerCar + 0x1f;
-        call.leave(v0, v0Value21);
+        const uint32_t playerCarPlus31 = playerCar + 0x1f;
+        call.leave(v0, playerCarPlus31);
         call.leave(v1, v1Value23);
         call.leave(a0, playerCar);
         call.leave(a1, a1Value16);
@@ -16466,8 +16470,8 @@ characterB:
         // type: v1Value25 ShellInfo 0x18000
         playerCar2 = element<&ShellInfo::playerCar>(v1Value25 + 0x1da4);
         a1Value17 = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(wide(playerCar2));
-        const uint32_t v0Value26 = playerCar2 + 0x1f;
-        call.leave(v0, v0Value26);
+        const uint32_t playerCar2Plus31 = playerCar2 + 0x1f;
+        call.leave(v0, playerCar2Plus31);
         call.leave(v1, v1Value25);
         call.leave(a0, playerCar2);
         call.leave(a1, a1Value17);
@@ -16549,8 +16553,8 @@ characterRoof:
         // type: v1Value27 ShellInfo 0x18000
         playerCar3 = element<&ShellInfo::playerCar>(v1Value27 + 0x1da4);
         a1Value18 = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(wide(playerCar3));
-        const uint32_t v0Value31 = playerCar3 + 0x1f;
-        call.leave(v0, v0Value31);
+        const uint32_t playerCar3Plus31 = playerCar3 + 0x1f;
+        call.leave(v0, playerCar3Plus31);
         call.leave(v1, v1Value27);
         call.leave(a0, playerCar3);
         call.leave(a1, a1Value18);
@@ -16616,8 +16620,8 @@ characterC:
         // type: v1Value29 ShellInfo 0x18000
         playerCar4 = element<&ShellInfo::playerCar>(v1Value29 + 0x1da4);
         a1Value19 = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(wide(playerCar4));
-        const uint32_t v0Value36 = playerCar4 + 0x1f;
-        call.leave(v0, v0Value36);
+        const uint32_t playerCar4Plus31 = playerCar4 + 0x1f;
+        call.leave(v0, playerCar4Plus31);
         call.leave(v1, v1Value29);
         call.leave(a0, playerCar4);
         call.leave(a1, a1Value19);
@@ -16780,7 +16784,7 @@ TMB_ROUTINE(0x199880, "uiGetInput__Fv", calls, none)
 {
     uint32_t l2_button;
     uint32_t r2_button;
-    uint32_t v0Value;
+    uint32_t uiCheckPadsBelow4;
     uint32_t v0Value3;
     uint32_t v1Value;
     enum
@@ -16870,7 +16874,7 @@ TMB_ROUTINE(0x199880, "uiGetInput__Fv", calls, none)
     call.open64(0x40, {{s2, 0x20}, {ra, 0x30}, {s1, 0x10}, {s0, 0}});
     {
         const uint32_t uiCheckPads = sdata->uiCheckPads;
-        v0Value = wide(uiCheckPads) < 0x4ull;
+        uiCheckPadsBelow4 = wide(uiCheckPads) < 0x4ull;
         sdata->uiWhichPad = 0xffffffffu;
         sdata->gotInput = 0;
         sdata->down_btn = 0;
@@ -16881,12 +16885,12 @@ TMB_ROUTINE(0x199880, "uiGetInput__Fv", calls, none)
         sdata->triangle_btn = 0;
         sdata->circle_btn = 0;
         sdata->x_btn = 0;
-        call.leave(v0, v0Value);
+        call.leave(v0, uiCheckPadsBelow4);
         call.leave(v1, uiCheckPads);
         call.leave(a0, 0xffffffffu);
         call.leave(s2, 0xffffffffu);
     }
-    if (wide(v0Value) == 0)
+    if (wide(uiCheckPadsBelow4) == 0)
         goto severalPads;
     call.move(s2, v1);
     call.move(a0, s2);
@@ -17561,7 +17565,7 @@ afterViewSetBgColor:
         f[13] = 0x45bb8000u; // 6000.0f
         f[12] = 0x457ff000u; // 4095.0f
         f[14] = 0x437e0000u;
-        f[15] = f[13];
+        f[15] = 0x45bb8000u;
         call.leave(at, 0x437e0000);
         call.leave(a0, 0);
         call.leave(a1, 0);
@@ -18876,7 +18880,7 @@ TMB_ROUTINE(0x190760, "uiMovies__Fv", calls, none)
     uint32_t storyMovie3State;
     uint64_t v0Value;
     uint32_t v0Value12;
-    uint32_t v0Value17;
+    uint32_t currentPoster11Minus10Below3;
     uint64_t v0Value19;
     uint32_t delayElapsedTime;
     uint64_t v0Value20;
@@ -20069,12 +20073,12 @@ afterHierSetSwitch2:
 afterHierSetSwitch3:
     {
         currentPoster11 = sdata->currentPoster;
-        const uint32_t v0Value16 = currentPoster11 - 0xa;
-        v0Value17 = wide(v0Value16) < 0x3ull;
+        const uint32_t currentPoster11Minus10 = currentPoster11 - 0xa;
+        currentPoster11Minus10Below3 = wide(currentPoster11Minus10) < 0x3ull;
         call.leave(a2, currentPoster11);
     }
     {
-        const bool c = wide(v0Value17) != 0;
+        const bool c = wide(currentPoster11Minus10Below3) != 0;
         call.leave(v0, sdata->shell);
         if (!c)
         {
@@ -20095,8 +20099,8 @@ posterToHierSetSwitch:
 afterHierSetSwitch4:
     {
         const uint32_t currentPoster12 = sdata->currentPoster;
-        const uint32_t v0Value18 = currentPoster12 - 0x9;
-        call.leave(v0, v0Value18);
+        const uint32_t currentPoster12Minus9 = currentPoster12 - 0x9;
+        call.leave(v0, currentPoster12Minus9);
         call.leave(a2, currentPoster12);
     }
 posterReadShell:
@@ -20230,7 +20234,7 @@ TMB_ROUTINE(0x1963b0, "uiCarSel__Fv", calls, none)
     uint32_t v0Value11;
     uint32_t v0Value16;
     uint32_t v0Value3;
-    uint32_t v0Value45;
+    uint32_t numPlayers4Minus1;
     uint32_t v0Value46;
     uint32_t v0Value5;
     uint32_t v0Value52;
@@ -21703,8 +21707,8 @@ pickWriteXBtnInterruptedMovie2:
         const uint32_t v0Value37 = call.reg(t2) + static_cast<uint32_t>(s0Value4);
         playerCar2 = element<&ShellInfo::playerCar>(v0Value37 + 0x1da4);
         v1Value13 = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(wide(playerCar2));
-        const uint32_t v0Value38 = playerCar2 + 0x1f;
-        call.leave(v0, v0Value38);
+        const uint32_t playerCar2Plus31 = playerCar2 + 0x1f;
+        call.leave(v0, playerCar2Plus31);
         call.leave(v1, v1Value13);
         call.leave(a0, playerCar2);
         call.leave64(s0, s0Value4);
@@ -21777,13 +21781,13 @@ levelReadWhichPlayerIsPicking:
     {
         const uint32_t numPlayers4 = fieldAt<&ShellInfo::numPlayers>(call.reg(v0) + 0x2360);
         whichPlayerIsPicking2 = sdata->whichPlayerIsPicking;
-        v0Value45 = numPlayers4 - 0x1;
-        call.leave(v0, v0Value45);
+        numPlayers4Minus1 = numPlayers4 - 0x1;
+        call.leave(v0, numPlayers4Minus1);
         call.leave(v1, whichPlayerIsPicking2);
         call.leave(a1, numPlayers4);
         call.leave(s2, 2);
     }
-    if (wide(whichPlayerIsPicking2) != wide(v0Value45))
+    if (wide(whichPlayerIsPicking2) != wide(numPlayers4Minus1))
         goto levelStep2;
     {
         sdata->nextScreen = 5u;
@@ -21940,8 +21944,8 @@ playerReadWhichPlayerIsPicking2:
     {
         const uint32_t numPlayers5 = fieldAt<&ShellInfo::numPlayers>(call.reg(a1) + 0x2360);
         const uint32_t whichPlayerIsPicking3 = sdata->whichPlayerIsPicking;
-        const uint32_t v0Value51 = numPlayers5 - 0x1;
-        v0Value52 = static_cast<int64_t>(wide(whichPlayerIsPicking3)) < static_cast<int64_t>(wide(v0Value51));
+        const uint32_t numPlayers5Minus1 = numPlayers5 - 0x1;
+        v0Value52 = static_cast<int64_t>(wide(whichPlayerIsPicking3)) < static_cast<int64_t>(wide(numPlayers5Minus1));
         const uint64_t savedS3 = as<UiCarSelFrame>(call.sp())->savedS3;
         call.leave(v0, v0Value52);
         call.leave(v1, whichPlayerIsPicking3);
@@ -24330,8 +24334,8 @@ afterFontSetCharWidth1:
         sdata->exitUi = call.reg(s1);
         sdata->playLegalMovies = 0;
         const uint32_t currentLevel7 = sdata->currentLevel;
-        const uint32_t v0Value70 = wide(currentLevel7) < 0x15ull;
-        call.leave(v0, v0Value70);
+        const uint32_t currentLevel7Below21 = wide(currentLevel7) < 0x15ull;
+        call.leave(v0, currentLevel7Below21);
         call.leave(a1, currentLevel7);
     }
 pickReadShell3:
@@ -24745,8 +24749,8 @@ TMB_ROUTINE(0x1986a8, "uiAiSel__Fv", calls, none)
     uint32_t gameMode8;
     uint32_t gameMode9;
     uint32_t gotInput;
-    uint32_t t0Value;
-    uint32_t t1Value2;
+    uint32_t aItoChoose8Minus1;
+    uint32_t aItoChoose9Minus1;
     uint32_t v0Value10;
     uint32_t v0Value19;
     uint32_t v0Value2;
@@ -26544,8 +26548,8 @@ pickStep7:
                     const uint32_t chosenAI13 = element<&GameData::chosenAI>(call.reg(a1));
                     a3Value2 = call.reg(a3) - 0x1;
                     const uint32_t a1Value7 = call.reg(a1) + 4;
-                    const uint32_t v0Value46 = chosenAI13 - 0x1;
-                    const uint32_t v0Value47 = v0Value46 << 2;
+                    const uint32_t chosenAI13Minus1 = chosenAI13 - 0x1;
+                    const uint32_t v0Value47 = chosenAI13Minus1 << 2;
                     const uint32_t v0Value48 = call.reg(a2) + v0Value47;
                     const uint32_t carSelectId = element<&ShellInfo::carSelectId>(v0Value48);
                     element<&ShellInfo::aiCar>(call.reg(a0)) = carSelectId;
@@ -26629,9 +26633,9 @@ afterPrintf:
                 const uint32_t v1Value19 = call.reg(t0) + 0x18000u;
                 // type: v1Value19 ShellInfo 0x18000
                 const uint32_t a3Value3 = call.reg(a3) + 1;
-                const uint32_t a0Value39 = chosenAI14 - 0x1;
+                const uint32_t chosenAI14Minus1 = chosenAI14 - 0x1;
                 const uint32_t a1Value10 = v1Value19 + a1Value9;
-                const uint32_t a0Value40 = a0Value39 << 2;
+                const uint32_t a0Value40 = chosenAI14Minus1 << 2;
                 a2Value13 = static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(wide(a3Value3));
                 const uint32_t v1Value20 = v1Value19 + a0Value40;
                 const uint32_t carSelectId2 = element<&ShellInfo::carSelectId>(v1Value20 + 0x22c8);
@@ -26774,12 +26778,12 @@ waitReadAItoChoose2:
 waitReadAItoChoose3:
     {
         const uint32_t aItoChoose8 = sdata->AItoChoose;
-        t0Value = aItoChoose8 - 0x1;
+        aItoChoose8Minus1 = aItoChoose8 - 0x1;
         call.leave(v0, aItoChoose8);
         call.leave(a3, 0);
-        call.leave(t0, t0Value);
+        call.leave(t0, aItoChoose8Minus1);
     }
-    if (static_cast<int64_t>(wide(t0Value)) >= 0)
+    if (static_cast<int64_t>(wide(aItoChoose8Minus1)) >= 0)
     {
         call.leave(s0, 0x480000);
         while (true)
@@ -26793,9 +26797,9 @@ waitReadAItoChoose3:
                 const uint32_t v1Value23 = call.reg(t1) + 0x18000u;
                 // type: v1Value23 ShellInfo 0x18000
                 const uint32_t a3Value4 = call.reg(a3) + 1;
-                const uint32_t a0Value45 = chosenAI15 - 0x1;
+                const uint32_t chosenAI15Minus1 = chosenAI15 - 0x1;
                 const uint32_t a1Value12 = v1Value23 + a1Value11;
-                const uint32_t a0Value46 = a0Value45 << 2;
+                const uint32_t a0Value46 = chosenAI15Minus1 << 2;
                 a2Value14 = static_cast<int64_t>(call.reg64(t0)) < static_cast<int64_t>(wide(a3Value4));
                 const uint32_t v1Value24 = v1Value23 + a0Value46;
                 const uint32_t carSelectId3 = element<&ShellInfo::carSelectId>(v1Value24 + 0x22c8);
@@ -26919,12 +26923,12 @@ random:
         goto backFinish2;
     {
         const uint32_t aItoChoose9 = sdata->AItoChoose;
-        t1Value2 = aItoChoose9 - 0x1;
+        aItoChoose9Minus1 = aItoChoose9 - 0x1;
         call.leave(v0, aItoChoose9);
         call.leave(a3, 0);
-        call.leave(t1, t1Value2);
+        call.leave(t1, aItoChoose9Minus1);
     }
-    if (static_cast<int64_t>(wide(t1Value2)) >= 0)
+    if (static_cast<int64_t>(wide(aItoChoose9Minus1)) >= 0)
     {
         call.leave(s0, 0x480000);
         call.leave(s4, call.reg(s3) - 0x1);
@@ -26938,9 +26942,9 @@ random:
                 const uint32_t chosenAI16 = element<&GameData::chosenAI>(v0Value61);
                 const uint32_t v1Value27 = call.reg(t0) + 0x18000u;
                 const uint32_t a3Value5 = call.reg(a3) + 1;
-                const uint32_t a0Value49 = chosenAI16 - 0x1;
+                const uint32_t chosenAI16Minus1 = chosenAI16 - 0x1;
                 const uint32_t a1Value16 = v1Value27 + a1Value15;
-                const uint32_t a0Value50 = a0Value49 << 2;
+                const uint32_t a0Value50 = chosenAI16Minus1 << 2;
                 a2Value15 = static_cast<int64_t>(call.reg64(t1)) < static_cast<int64_t>(wide(a3Value5));
                 const uint32_t v1Value28 = v1Value27 + a0Value50;
                 const uint32_t carSelectId4 = element<&ShellInfo::carSelectId>(v1Value28 + 0x22c8);
@@ -28496,8 +28500,8 @@ afterFontSetCursorAtSubPixel1:
     afterHierSetSwitch2:
         {
             const uint32_t options_main_line = sdata->options_main_line;
-            const uint32_t v0Value = options_main_line - 0x6;
-            v0Value2 = wide(v0Value) < 0x2ull;
+            const uint32_t options_main_lineMinus6 = options_main_line - 0x6;
+            v0Value2 = wide(options_main_lineMinus6) < 0x2ull;
             call.leave(v0, v0Value2);
         }
         if (wide(v0Value2) != 0)

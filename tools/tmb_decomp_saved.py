@@ -264,6 +264,16 @@ def process(path, stats):
                     if REGNO[src] == 4 and own and k_ == own:
                         cands.append('self')
                     cands.append(camel(k_.lstrip('_')))
+            # the record it is read as: `as<Vehicle>(call.reg(s1))` everywhere -> vehicle
+            kinds = set()
+            for k in range(o + 1, b):
+                if k not in ws:
+                    kinds |= set(re.findall(r'\bas<(\w+)>\(call\.reg\((?:%s)\)\)' % toks, code[k]))
+            if len(kinds) == 1:
+                kind = next(iter(kinds))
+                if own and kind == own:
+                    cands.append('self')
+                cands.append(camel(kind.lstrip('_')))
             name = next((c for c in cands if c and c not in used and c not in REGNO), None)
             if not name:
                 stats['x_name'] += 1

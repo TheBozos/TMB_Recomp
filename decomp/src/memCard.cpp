@@ -3379,10 +3379,10 @@ iconSysOpened:
         {
             const uint32_t path4 = as<MemoryCardCreateIconFilesFrame>(call.sp())->path;
             const uint32_t directoryLength2 = as<MemoryCardCreateIconFilesFrame>(call.sp())->directoryLength;
-            const uint32_t a0Value5 = path4 + directoryLength2;
-            call.write<uint8_t>(a0Value5, 0x2fu);
+            const uint32_t path4PlusDirectoryLength2 = path4 + directoryLength2;
+            call.write<uint8_t>(path4PlusDirectoryLength2, 0x2fu);
             const uint64_t s7Value3 = call.reg64(s7);
-            const uint32_t a0Value6 = a0Value5 + 1;
+            const uint32_t a0Value6 = path4PlusDirectoryLength2 + 1;
             call.leave(v0, 0x2f);
             call.leave(a0, a0Value6);
             call.leave64(a1, s7Value3);

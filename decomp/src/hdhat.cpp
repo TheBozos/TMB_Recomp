@@ -873,7 +873,7 @@ TMB_ROUTINE(0x1cee88, "hdColGrid__Fv", calls, none)
     uint32_t next4;
     uint32_t a1Value11;
     uint32_t hdResult;
-    uint32_t s1Value;
+    uint32_t nodes4Plus16;
     uint32_t hdMatIdx_4fbec42;
     uint32_t childCount;
     uint32_t childCountHalf;
@@ -890,7 +890,7 @@ TMB_ROUTINE(0x1cee88, "hdColGrid__Fv", calls, none)
     uint64_t v0Value10;
     uint32_t v0Value13;
     uint32_t v0Value21;
-    uint32_t v0Value6;
+    uint32_t countMinus1;
     uint32_t v1Value10;
     uint32_t v1Value7;
     enum
@@ -1097,14 +1097,14 @@ endSet:
         const uint32_t nodes = as<HierGridCell>(list)->nodes;
         sdata->tracingGrid_4fbec8 = 1u;
         const uint32_t count = as<HierNodeList>(nodes)->count;
-        v0Value6 = count - 0x1;
+        countMinus1 = count - 0x1;
         const uint32_t a1Value2 = nodeIndex << 2;
-        call.leave(v0, v0Value6);
+        call.leave(v0, countMinus1);
         call.leave(v1, nodes);
         call.leave(a1, a1Value2);
         call.leave(t0, nodes);
     }
-    if (static_cast<int64_t>(wide(v0Value6)) <= 0)
+    if (static_cast<int64_t>(wide(countMinus1)) <= 0)
         goto lastNode;
 node:
     {
@@ -1163,9 +1163,9 @@ case1cf068:
     {
         const uint32_t a1Value3 = call.reg(s7) - 0x33d0;
         f[12] = std::bit_cast<uint32_t>(as<hiergroup>(hdCurStack)->radiusSq);
-        const uint32_t a0Value5 = hdCurStack + 0x10;
+        const uint32_t hdCurStackPlus16 = hdCurStack + 0x10;
         const uint32_t a2Value = a1Value3 + 0x10;
-        call.leave(a0, a0Value5);
+        call.leave(a0, hdCurStackPlus16);
         call.leave(a1, a1Value3);
         call.leave(a2, a2Value);
     }
@@ -1203,18 +1203,18 @@ case1cf0cc:
         const uint32_t hierNodeList3 = call.reg(t0) + call.reg(a1);
         const uint32_t nodes4 = as<HierNodeList>(hierNodeList3)->nodes;
         v1Value10 = call.read<uint16_t>((nodes4 + 8));
-        s1Value = nodes4 + 0x10;
+        nodes4Plus16 = nodes4 + 0x10;
         call.leave(v0, hierNodeList3);
         call.leave(v1, v1Value10);
         call.leave(a1, nodes4);
-        call.leave(s1, s1Value);
+        call.leave(s1, nodes4Plus16);
     }
     if (wide(v1Value10) != 0)
     {
         {
             const uint32_t s0Value10 = call.reg(s7) - 0x33d0;
             hdCurStack = s0Value10;
-            const uint64_t s1Value3 = wide(s1Value);
+            const uint64_t s1Value3 = wide(nodes4Plus16);
             call.leave(a0, s0Value10);
             call.leave(a1, s0Value10);
             call.leave64(a2, s1Value3);
@@ -1223,13 +1223,13 @@ case1cf0cc:
         if (call.callGuest(8, kMathfSubVector, kStartMoved)) return;
     startMoved:
         {
-            const uint32_t s0Value11 = hdCurStack + 0x10;
-            hdCurStack = s0Value11;
+            const uint32_t hdCurStackPlus162 = hdCurStack + 0x10;
+            hdCurStack = hdCurStackPlus162;
             const uint64_t s1Value4 = call.reg64(s1);
-            call.leave(a0, s0Value11);
-            call.leave(a1, s0Value11);
+            call.leave(a0, hdCurStackPlus162);
+            call.leave(a1, hdCurStackPlus162);
             call.leave64(a2, s1Value4);
-            call.leave(s0, s0Value11);
+            call.leave(s0, hdCurStackPlus162);
         }
         if (call.callGuest(8, kMathfSubVector, kEndMoved)) return;
     endMoved:
@@ -1486,8 +1486,8 @@ nextNode:
     {
         const uint64_t s0Value5 = call.reg64(s0);
         const uint32_t count3 = as<HierNodeList>(call.reg(v1))->count;
-        const uint32_t v0Value20 = count3 - 0x1;
-        v0Value21 = static_cast<int64_t>(s0Value5) < static_cast<int64_t>(wide(v0Value20));
+        const uint32_t count3Minus1 = count3 - 0x1;
+        v0Value21 = static_cast<int64_t>(s0Value5) < static_cast<int64_t>(wide(count3Minus1));
         const uint32_t a1Value9 = static_cast<uint32_t>(s0Value5) << 2;
         call.leave(v0, v0Value21);
         call.leave(a1, a1Value9);
@@ -1683,9 +1683,9 @@ TMB_ROUTINE(0x1cf460, "hdHatTraverse__FPP9_hierhead", calls, none)
     uint32_t childCount;
     uint32_t hdMatIdx_4fbec42;
     uint32_t boundsHalf2;
-    uint32_t a3Value;
+    uint32_t boundsHalfMinus1;
     uint32_t a3Value2;
-    uint32_t a3Value3;
+    uint32_t childCountHalfMinus1;
     uint32_t hdHatTraverseJumps;
     uint64_t v0Value4;
     uint32_t v0Value5;
@@ -1851,13 +1851,13 @@ sphereTested:
     {
         const uint32_t boundsHalf = as<hierlod>(call.reg(s1))->boundsHalf;
         const uint32_t firstChild = as<hiergroup>(call.reg(s1))->firstChild;
-        a3Value = boundsHalf - 0x1;
+        boundsHalfMinus1 = boundsHalf - 0x1;
         as<HdHatTraverseFrame>(call.sp())->node = firstChild;
         call.leave(v0, firstChild);
         call.leave(v1, boundsHalf);
-        call.leave(a3, a3Value);
+        call.leave(a3, boundsHalfMinus1);
     }
-    if (wide(a3Value) == 0)
+    if (wide(boundsHalfMinus1) == 0)
     {
         if (call.checkpoint(32, kChild)) return;
         goto child;
@@ -2030,15 +2030,15 @@ matrixStacked:
         const uint32_t childCountHalf = as<hierrotate>(call.reg(s1))->childCountHalf;
         const uint32_t matrixIndex2 = call.read<uint16_t>(sym::hdMatIdx_4fbec4);
         as<HdHatTraverseFrame>(call.sp())->node = firstChild3;
-        a3Value3 = childCountHalf - 0x1;
+        childCountHalfMinus1 = childCountHalf - 0x1;
         // type: s2 HdCurStack
         as<HdCurStack>(hdCurStack)->matrixIndex = matrixIndex2;
         call.leave(v0, childCountHalf);
         call.leave(v1, firstChild3);
         call.leave(a0, matrixIndex2);
-        call.leave(a3, a3Value3);
+        call.leave(a3, childCountHalfMinus1);
     }
-    if (wide(a3Value3) == 0)
+    if (wide(childCountHalfMinus1) == 0)
     {
         if (call.checkpoint(32, kChild)) return;
         goto child;
@@ -2272,13 +2272,13 @@ TMB_ROUTINE(0x1cfb10, "hdColNode__FP20_hiercollisionvolume", calls, none)
     {
         const uint64_t hiercollisionvolume2 = call.reg64(a0);
         as<HdColNode3Frame>(call.sp())->savedF23 = f[23];
-        const uint32_t a0Value2 = static_cast<uint32_t>(hiercollisionvolume2) + 0x10;
+        const uint32_t hiercollisionvolume2Plus16 = static_cast<uint32_t>(hiercollisionvolume2) + 0x10;
         as<HdColNode3Frame>(call.sp())->savedF22 = f[22];
         as<HdColNode3Frame>(call.sp())->savedF21 = f[21];
         as<HdColNode3Frame>(call.sp())->savedF20 = f[20];
         f[23] = 0;
         f[12] = std::bit_cast<uint32_t>(as<hiercollisionvolume>(static_cast<uint32_t>(hiercollisionvolume2))->radiusSq);
-        call.leave(a0, a0Value2);
+        call.leave(a0, hiercollisionvolume2Plus16);
         call.leave(a1, sym::hdCurStack_53cc30.address);
         call.leave(a2, (sym::hdCurStack_53cc30.address + 0x10));
         call.leave(s0, sym::hdCurStack_53cc30.address);
@@ -2457,11 +2457,11 @@ hitDistance:
         const uint64_t s0Value4 = call.reg64(s0);
         f[21] = bozo::fsub(ctx, f[0], f[1]);
         const uint32_t a0Value4 = a0Value3 + v0Value6;
-        const uint32_t a2Value = hdResult_4fbebc2 + 0x10;
+        const uint32_t hdResult_4fbebc2Plus16 = hdResult_4fbebc2 + 0x10;
         call.leave(v0, v0Value6);
         call.leave(a0, a0Value4);
         call.leave64(a1, s0Value4);
-        call.leave(a2, a2Value);
+        call.leave(a2, hdResult_4fbebc2Plus16);
         call.leave(s1, hiercollisionvolume3);
         endCopy = call.reg(s1);
     }
@@ -2611,7 +2611,7 @@ TMB_ROUTINE(0x1cfe38, "hdAnimTransNode__FP14_animtransformPP9_hierhead", calls, 
     uint64_t moveChannel2;
     uint32_t tracingGrid_4fbec8;
     uint32_t hdMatIdx_4fbec42;
-    uint32_t a3Value;
+    uint32_t childCountMinus1;
     uint32_t animInst;
     uint32_t animated;
     uint64_t v0Value;
@@ -2911,10 +2911,10 @@ translated:
     goto moveQuery;
 untransformed:
     {
-        const uint32_t s0Value = matrix + 0x30;
+        const uint32_t matrixPlus48 = matrix + 0x30;
         const uint32_t s2Value2 = hdCurStack - 0x33d0;
         hdCurStack = s2Value2;
-        call.leave(s0, s0Value);
+        call.leave(s0, matrixPlus48);
         call.leave(s2, s2Value2);
     }
 moveQuery:
@@ -2993,15 +2993,15 @@ matrixStacked:
         const uint32_t childCount = as<animtransform>(call.reg(s1))->childCount;
         // type: s5 HierHeadRef
         as<HierHeadRef>(hierHeadRef)->head = firstChild;
-        a3Value = childCount - 0x1;
+        childCountMinus1 = childCount - 0x1;
         const uint32_t matrixIndex3 = call.read<uint16_t>(sym::hdMatIdx_4fbec4);
         // type: s2 HdCurStack
         as<HdCurStack>(hdCurStack)->matrixIndex = matrixIndex3;
         call.leave(v0, matrixIndex3);
         call.leave(v1, childCount);
-        call.leave(a3, a3Value);
+        call.leave(a3, childCountMinus1);
     }
-    if (wide(a3Value) != 0)
+    if (wide(childCountMinus1) != 0)
     {
         {
             const uint64_t hdCurStack2 = call.reg64(s2);

@@ -338,6 +338,8 @@ TMB_WAITS(0x135b88);
 // f23 -150, f24 0 (f20..f24 saved at sp+0x90..0xb0).
 TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
 {
+    uint32_t c56_8395;
+    uint32_t workZ;
     uint32_t falling;
     uint32_t landed;
     uint32_t cs8;
@@ -532,9 +534,10 @@ TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
     afterMathfRotMatrixRPH:
         cs8 = as<GasTank>(gasTankSaved)->cs;
         call.leave(a0, cs8);
-        f[1] = call.read<uint32_t>(0x4f7f7c); // 56.8395f
+        c56_8395 = call.read<uint32_t>(0x4f7f7c); // 56.8395f
+        f[1] = c56_8395;
         f[0] = std::bit_cast<uint32_t>(as<FVector>(cs8 + 0x10)->z);
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], c56_8395));
         if (!bozo::fcond(ctx))
         {
             call.leave(a1, as<GasTank>(gasTankSaved)->which);
@@ -544,7 +547,7 @@ TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
             {
                 f[0] = 0x3f400000u;
                 const uint32_t a1Value2 = cs8 + 0x10;
-                as<FVector>(cs8 + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
+                as<FVector>(cs8 + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(c56_8395));
                 const uint64_t s2Value2 = call.reg64(s2);
                 as<GasTank>(gasTankSaved)->verticalSpeed = 0x3f400000u;
                 call.leave(at, 0x3f400000);
@@ -554,12 +557,12 @@ TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
             if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector)) return;
         afterMathfCopyVector:
             {
-                f[0] = as<GasTankUpdateGasTankFrame>(call.sp())->workZ;
+                workZ = as<GasTankUpdateGasTankFrame>(call.sp())->workZ;
                 const uint64_t s2Value3 = call.reg64(s2);
                 {
                     const uint32_t c56 = 0x42600000u;
                     const uint32_t c5 = 0x40a00000u;
-                    const uint32_t difference2 = bozo::fsub(ctx, f[0], c56);
+                    const uint32_t difference2 = bozo::fsub(ctx, workZ, c56);
                     const uint32_t zero2 = 0;
                     as<GasTankUpdateGasTankFrame>(call.sp())->workZ = difference2;
                     f[0] = difference2;

@@ -169,6 +169,9 @@ TMB_WAITS(0x188bb0);
 // is |speed| (the right one by the tail call animationSetSpeed). f20 right, f21 left; saved at sp+0x70/sp+0x78.
 TMB_ROUTINE(0x188ca8, "tankCarUpdateTrack__7Vehicle", calls, none)
 {
+    uint32_t topSpeed;
+    uint32_t topSpeed2;
+    uint32_t trackSpeed;
     uint64_t flags478Byte4;
     uint32_t carId8;
     uint32_t carId9;
@@ -334,12 +337,12 @@ afterAnimationIsRunning2:
     {
         {
             const uint32_t carId2 = as<Vehicle>(vehicleSaved)->carId;
-            f[13] = as<Vehicle>(vehicleSaved)->topSpeed;
+            topSpeed = as<Vehicle>(vehicleSaved)->topSpeed;
             const uint32_t s0Value2 = 0x500000u - 0x1c00;
             const uint32_t v0Value2 = carId2 << 2;
             f[14] = call.read<uint32_t>(0x4f93ac); // 0.04f
             const uint32_t v0Value3 = v0Value2 + s0Value2;
-            f[13] = bozo::fadd(ctx, f[13], f[13]);
+            f[13] = bozo::fadd(ctx, topSpeed, topSpeed);
             f[15] = call.read<uint32_t>(0x4f93b0); // 0.01f
             f[12] = element<&GameBss::trackSpeed>(v0Value3);
             call.leave(v0, v0Value3);
@@ -355,11 +358,11 @@ afterAnimationIsRunning2:
         {
             {
                 const uint32_t carId3 = as<Vehicle>(vehicleSaved)->carId;
-                f[13] = as<Vehicle>(vehicleSaved)->topSpeed;
+                topSpeed2 = as<Vehicle>(vehicleSaved)->topSpeed;
                 const uint32_t v0Value4 = carId3 << 2;
                 f[14] = call.read<uint32_t>(0x4f93b4); // 0.04f
                 const uint32_t v0Value5 = v0Value4 + call.reg(s0);
-                f[13] = f[13] ^ 0x80000000;
+                f[13] = topSpeed2 ^ 0x80000000;
                 f[15] = call.read<uint32_t>(0x4f93b8); // 0.01f
                 f[12] = element<&GameConst::EXCEPTION_TABLE_4f6e14>(v0Value5);
                 call.leave(v0, v0Value5);
@@ -406,8 +409,9 @@ afterSmoothEasyIn:
         const uint32_t v1Value = call.reg(s2) - 0x1c00;
         const uint32_t v0Value10 = carId6 << 2;
         const uint32_t v0Value11 = v0Value10 + v1Value;
-        f[20] = element<&GameBss::trackSpeed>(v0Value11);
-        f[21] = f[20];
+        trackSpeed = element<&GameBss::trackSpeed>(v0Value11);
+        f[20] = trackSpeed;
+        f[21] = trackSpeed;
         call.leave(v0, v0Value11);
         call.leave(v1, v1Value);
         call.leave(a0, carId6);

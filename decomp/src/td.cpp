@@ -324,6 +324,8 @@ TMB_RESUMES(0x1eeb30, 0x1eeb7cu, 0x1eeb88u);
 // a3 lod, a2 the level, t0 the count, f3 the squared distance.
 TMB_ROUTINE(0x1eef40, "tdLodNode__FP8_hierlodPP9_hierhead", calls, none)
 {
+    uint32_t offsetY;
+    uint32_t offsetX;
     uint32_t levelCount;
     uint64_t hierlod2;
     uint32_t v0Value;
@@ -360,17 +362,18 @@ TMB_ROUTINE(0x1eef40, "tdLodNode__FP8_hierlodPP9_hierhead", calls, none)
     call.leave(a2, 0);
     f[2] = call.read<uint32_t>(0x750000u - 0x7b40);
     // tdCurStack;
-    f[1] = bozo::fsub(ctx, f[1], f[3]);
+    offsetY = bozo::fsub(ctx, f[1], f[3]);
+    f[1] = offsetY;
     f[0] = std::bit_cast<uint32_t>(element<&GameBss::tdCurStack>(call.reg(v1)).pointZ);
-    f[2] = bozo::fsub(ctx, f[2], f[4]);
+    offsetX = bozo::fsub(ctx, f[2], f[4]);
     levelCount = as<hierlod>(static_cast<uint32_t>(hierlod2))->levelCount;
     call.leave(t0, levelCount);
     {
         const uint32_t f4Value = std::bit_cast<uint32_t>(as<hierlod>(static_cast<uint32_t>(hierlod2))->centerZ);
-        const uint32_t product = bozo::fmul(ctx, f[1], f[1]);
-        as<TdLodNodeFrame>(call.sp())->offsetY = f[1];
-        const uint32_t product2 = bozo::fmul(ctx, f[2], f[2]);
-        as<TdLodNodeFrame>(call.sp())->offsetX = f[2];
+        const uint32_t product = bozo::fmul(ctx, offsetY, offsetY);
+        as<TdLodNodeFrame>(call.sp())->offsetY = offsetY;
+        const uint32_t product2 = bozo::fmul(ctx, offsetX, offsetX);
+        as<TdLodNodeFrame>(call.sp())->offsetX = offsetX;
         const uint32_t difference = bozo::fsub(ctx, f[0], f4Value);
         const uint32_t sum = bozo::fadd(ctx, product2, product);
         const uint32_t product3 = bozo::fmul(ctx, difference, difference);
@@ -438,6 +441,9 @@ TMB_RESUMES(0x1eef40, 0x1eefa8u);
 // s1 node, s4 next, s0 the channel values then the stack, s2 the matrix, s3 0x750000.
 TMB_ROUTINE(0x1ef090, "tdAnimTransNode__FP14_animtransformPP9_hierhead", calls, none)
 {
+    uint32_t negAngle02;
+    uint32_t negAngle1;
+    uint32_t negAngle2;
     uint64_t weightChannel;
     uint64_t angleChannel0;
     uint64_t angleChannel1;
@@ -593,8 +599,9 @@ checkWeight:
     f[0] = std::bit_cast<uint32_t>(as<animtransform>(call.reg(s1))->angle0);
     angleChannel1 = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->angleChannel1)));
     call.leave64(v1, angleChannel1);
-    f[0] = f[0] ^ 0x80000000;
-    as<TdAnimTransNodeFrame>(call.sp())->negAngle0 = f[0];
+    negAngle02 = f[0] ^ 0x80000000;
+    f[0] = negAngle02;
+    as<TdAnimTransNodeFrame>(call.sp())->negAngle0 = negAngle02;
     if (static_cast<int64_t>(angleChannel1) >= 0)
     {
         // type: s0 animCharInstance 4
@@ -611,8 +618,9 @@ checkWeight:
     f[0] = std::bit_cast<uint32_t>(as<animtransform>(call.reg(s1))->angle1);
     angleChannel2 = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->angleChannel2)));
     call.leave64(v1, angleChannel2);
-    f[0] = f[0] ^ 0x80000000;
-    as<TdAnimTransNodeFrame>(call.sp())->negAngle1 = f[0];
+    negAngle1 = f[0] ^ 0x80000000;
+    f[0] = negAngle1;
+    as<TdAnimTransNodeFrame>(call.sp())->negAngle1 = negAngle1;
     if (static_cast<int64_t>(angleChannel2) >= 0)
     {
         // type: s0 animCharInstance 4
@@ -629,8 +637,9 @@ checkWeight:
     f[0] = std::bit_cast<uint32_t>(as<animtransform>(call.reg(s1))->angle2);
     moveChannel0 = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->moveChannel0)));
     call.leave64(v1, moveChannel0);
-    f[0] = f[0] ^ 0x80000000;
-    as<TdAnimTransNodeFrame>(call.sp())->negAngle2 = f[0];
+    negAngle2 = f[0] ^ 0x80000000;
+    f[0] = negAngle2;
+    as<TdAnimTransNodeFrame>(call.sp())->negAngle2 = negAngle2;
     if (static_cast<int64_t>(moveChannel0) >= 0)
     {
         // type: s0 animCharInstance 4

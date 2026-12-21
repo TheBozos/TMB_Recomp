@@ -84,6 +84,7 @@ TMB_ROUTINE(0x143c00, "AddEpNode__7JunkJetiP9_hierhead", leaf, v0)
 // s0 this, s1 1, f20 200.0f, f21 0.0f (saved at sp+0x30/0x38).
 TMB_ROUTINE(0x143108, "InitJetAfter__7JunkJet", calls, none)
 {
+    uint32_t jetRollSpeed;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, sp = 29, ra = 31
@@ -141,12 +142,13 @@ TMB_ROUTINE(0x143108, "InitJetAfter__7JunkJet", calls, none)
         as<JunkJetInitJetAfterFrame>(call.sp())->savedF21 = f[21];
         fieldAt<&JunkJet::jetRollSpeed>(static_cast<uint32_t>(a0Value) + 0x10) = 0;
         fieldAt<&JunkJet::crashing>(static_cast<uint32_t>(a0Value) + 0x4) = 0;
-        f[21] = fieldAt<&JunkJet::jetRollSpeed>(static_cast<uint32_t>(a0Value) + 0x10);
+        jetRollSpeed = fieldAt<&JunkJet::jetRollSpeed>(static_cast<uint32_t>(a0Value) + 0x10);
+        f[21] = jetRollSpeed;
         fieldAt<&JunkJet::shotDown>(static_cast<uint32_t>(a0Value) + 0x8) = 0;
         fieldAt<&JunkJet::dead>(static_cast<uint32_t>(a0Value) + 0xc) = 0;
-        f[12] = f[21];
+        f[12] = jetRollSpeed;
         fieldAt<&JunkJet::waypoint>(static_cast<uint32_t>(a0Value) + 0x74) = 1u;
-        f[14] = f[21];
+        f[14] = jetRollSpeed;
         f[13] = call.read<uint32_t>(0x4f8208); // 4.4f
         fieldAt<&JunkJet::jetHalf14>(static_cast<uint32_t>(a0Value) + 0x14) = 0x3f000000u;
         call.leave(at, 0x3f000000);
@@ -335,6 +337,9 @@ TMB_WAITS(0x143108);
 // hdReparentCsGrid(cs). s0 this, s1 the sound (+0x104), f20 0.0f (saved at sp+0x50).
 TMB_ROUTINE(0x143310, "UpdateJet__7JunkJet", calls, none)
 {
+    uint32_t positionY;
+    uint32_t c0_174533;
+    uint32_t turn2;
     uint32_t crashing;
     uint32_t cs13;
     uint32_t cs14;
@@ -439,14 +444,15 @@ TMB_ROUTINE(0x143310, "UpdateJet__7JunkJet", calls, none)
          goto afterUpdateJetSound2;
     }
     {
-        f[3] = as<HierCsPool>(call.reg(a1))->positionY;
+        positionY = as<HierCsPool>(call.reg(a1))->positionY;
+        f[3] = positionY;
         const uint32_t v0Value = call.reg(v0) << 4;
         f[20] = 0;
         const uint32_t fVector = self + v0Value;
         f[2] = as<HierCsPool>(call.reg(a1))->positionX;
         f[0] = std::bit_cast<uint32_t>(as<FVector>(fVector + 0x80)->y);
         f[1] = std::bit_cast<uint32_t>(as<FVector>(fVector + 0x80)->x);
-        f[13] = bozo::fsub(ctx, f[0], f[3]);
+        f[13] = bozo::fsub(ctx, f[0], positionY);
         call.leave(v0, fVector);
     }
     bozo::fcompare(ctx, bozo::ps2f::eq(f[13], 0u));
@@ -487,10 +493,12 @@ afterBoundFAngle2:
 afterSmoothEasyInAngle:
     cs14 = fieldAt<&JunkJet::cs>(self + 0x70);
     call.leave(v0, cs14);
-    f[1] = call.read<uint32_t>(0x4f8244); // 0.174533f
+    c0_174533 = call.read<uint32_t>(0x4f8244); // 0.174533f
+    f[1] = c0_174533;
     as<HierCsPool>(cs14)->yaw = f[0];
-    f[0] = as<JunkJetUpdateJetFrame>(call.sp())->turn;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    turn2 = as<JunkJetUpdateJetFrame>(call.sp())->turn;
+    f[0] = turn2;
+    bozo::fcompare(ctx, bozo::ps2f::lt(c0_174533, turn2));
     f[12] = as<HierCsPool>(cs14)->roll;
     if (bozo::fcond(ctx))
     {
@@ -667,6 +675,8 @@ TMB_WAITS(0x143310);
 // s0 this; f20 0, f21 1 (saved at sp+0x30/0x38).
 TMB_ROUTINE(0x143588, "TakeHit__7JunkJetP8_fvectorii", calls, none)
 {
+    uint32_t turn;
+    uint32_t c0_349066;
     uint32_t shotDown;
     uint32_t shooterIndex;
     uint32_t game;
@@ -794,10 +804,11 @@ TMB_ROUTINE(0x143588, "TakeHit__7JunkJetP8_fvectorii", calls, none)
         }
         if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle2)) return;
     afterBoundFAngle2:
-        f[0] = as<JunkJetTakeHitFrame>(call.sp())->turn;
-        f[1] = call.read<uint32_t>(0x4f826c); // 0.349066f
-        f[0] = f[0] & 0x7FFFFFFFu;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        turn = as<JunkJetTakeHitFrame>(call.sp())->turn;
+        c0_349066 = call.read<uint32_t>(0x4f826c); // 0.349066f
+        f[1] = c0_349066;
+        f[0] = turn & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], c0_349066));
         call.leave(v0, 1);
         if (bozo::fcond(ctx))
         {
@@ -885,6 +896,7 @@ TMB_WAITS(0x143588);
 // at sp+0x50..0x68); the work vector at sp.
 TMB_ROUTINE(0x143728, "UpdateDeath__7JunkJet", calls, none)
 {
+    uint32_t c0_001;
     uint32_t crashPointX;
     uint32_t positionX;
     uint32_t cs20;
@@ -1030,12 +1042,13 @@ afterAtan2f1:
     call.leave(a0, call.sp() + offsetof(JunkJetUpdateDeathFrame, heading));
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle1)) return;
 afterBoundFAngle1:
-    f[22] = call.read<uint32_t>(0x4f8278); // 0.001f
+    c0_001 = call.read<uint32_t>(0x4f8278); // 0.001f
+    f[22] = c0_001;
     cs20 = as<JunkJet>(junkJetSaved)->cs;
     call.leave(v0, cs20);
     f[14] = f[23];
     f[13] = as<JunkJetUpdateDeathFrame>(call.sp())->heading;
-    f[15] = f[22];
+    f[15] = c0_001;
     // type: v0 HierCsPool
     f[12] = as<HierCsPool>(cs20)->yaw;
     if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle1)) return;

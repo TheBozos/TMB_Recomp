@@ -287,6 +287,13 @@ TMB_WAITS(0x1515e8);
 // heights and colours (saved at sp+0x250/0x258).
 TMB_ROUTINE(0x1517a8, "update__8LoopTank", calls, none)
 {
+    uint32_t velocityZ;
+    uint32_t asFloat;
+    uint32_t c30_1;
+    uint32_t workZ;
+    uint32_t velocityZ2;
+    uint32_t forwardZ;
+    uint32_t c0_99;
     uint32_t rolling;
     uint32_t game;
     uint64_t losHit;
@@ -455,10 +462,11 @@ TMB_ROUTINE(0x1517a8, "update__8LoopTank", calls, none)
 afterMathfCopyVector1:
     {
         const uint32_t loopTank2 = loopTankSaved + 0x140;
-        f[0] = as<LoopTank>(loopTank2 - 0x140)->body[0].velocityZ;
+        velocityZ = as<LoopTank>(loopTank2 - 0x140)->body[0].velocityZ;
+        f[0] = velocityZ;
         const uint32_t fpValue = loopTankSaved + 0x90;
         const uint64_t s7Value2 = call.reg64(s7);
-        as<LoopTankUpdateFrame>(call.sp())->workZ = f[0];
+        as<LoopTankUpdateFrame>(call.sp())->workZ = velocityZ;
         call.leave(a0, fpValue);
         call.leave64(a1, s7Value2);
         call.leave(s0, loopTank2);
@@ -477,9 +485,10 @@ afterApplyWorldForce:
 afterTimerGetFieldsLastFrame:
     {
         f[0] = call.reg(v0);
-        f[0] = bozo::ps2f::fromInt(f[0]);
+        asFloat = bozo::ps2f::fromInt(f[0]);
+        f[0] = asFloat;
         const uint64_t fpValue2 = call.reg64(fp);
-        f[12] = bozo::fdiv(ctx, f[0], 0x42700000u);
+        f[12] = bozo::fdiv(ctx, asFloat, 0x42700000u);
         call.leave(at, 0x42700000);
         call.leave64(a0, fpValue2);
     }
@@ -516,12 +525,13 @@ afterHdHatTest:
     call.move(a0, fp);
     if (!bozo::fcond(ctx))
         goto afterResolveCollision;
-    f[0] = call.read<uint32_t>(0x4f8cd8); // 30.1f
+    c30_1 = call.read<uint32_t>(0x4f8cd8); // 30.1f
     as<LoopTankUpdateFrame>(call.sp())->workX = 0;
     call.move(a1, s7);
-    f[0] = bozo::fsub(ctx, f[0], f[20]);
+    workZ = bozo::fsub(ctx, c30_1, f[20]);
+    f[0] = workZ;
     as<LoopTankUpdateFrame>(call.sp())->workY = 0;
-    as<LoopTankUpdateFrame>(call.sp())->workZ = f[0];
+    as<LoopTankUpdateFrame>(call.sp())->workZ = workZ;
     if (call.callGuest(8, kDeltaTrans, kAfterDeltaTrans)) return;
 afterDeltaTrans:
     call.leave(a1, as<LoopTankUpdateFrame>(call.sp())->position);
@@ -530,10 +540,11 @@ afterDeltaTrans:
     call.move(a2, s7);
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector1)) return;
 afterMathfSubVector1:
-    f[20] = as<LoopTank>(call.reg(s0) - 0x140)->body[0].velocityZ;
+    velocityZ2 = as<LoopTank>(call.reg(s0) - 0x140)->body[0].velocityZ;
+    f[20] = velocityZ2;
     call.leave(at, 0xc1700000); // -15.0f
     f[0] = 0xc1700000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], 0xc1700000u));
+    bozo::fcompare(ctx, bozo::ps2f::lt(velocityZ2, 0xc1700000u));
     if (!bozo::fcond(ctx))
     {
         call.leave(v1, as<LoopTank>(loopTankSaved)->airFrames);
@@ -721,9 +732,11 @@ afterMathfSubVector3:
     call.move(a1, s1);
     if (call.callGuest(8, kMathfNormalize, kAfterMathfNormalize1)) return;
 afterMathfNormalize1:
-    f[1] = as<LoopTankUpdateFrame>(call.sp())->forwardZ;
-    f[0] = call.read<uint32_t>(0x4f8ce0); // 0.99f
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    forwardZ = as<LoopTankUpdateFrame>(call.sp())->forwardZ;
+    f[1] = forwardZ;
+    c0_99 = call.read<uint32_t>(0x4f8ce0); // 0.99f
+    f[0] = c0_99;
+    bozo::fcompare(ctx, bozo::ps2f::lt(c0_99, forwardZ));
     call.leave(s0, call.sp() + offsetof(LoopTankUpdateFrame, upX));
     if (bozo::fcond(ctx))
     {
@@ -1035,6 +1048,15 @@ TMB_WAITS(0x1517a8);
 // (+0x140), s2 the body (+0x90).
 TMB_ROUTINE(0x151e18, "giveImpulse__8LoopTank", calls, none)
 {
+    uint32_t velocityX;
+    uint32_t velocityY;
+    uint32_t velocityZ;
+    uint32_t impulseX;
+    uint32_t impulseY;
+    uint32_t impulseZ;
+    uint32_t velocityX2;
+    uint32_t velocityY2;
+    uint32_t velocityZ2;
     uint32_t waypoint3;
     enum
     {
@@ -1073,15 +1095,18 @@ TMB_ROUTINE(0x151e18, "giveImpulse__8LoopTank", calls, none)
             const uint64_t loopTank = call.reg64(a0);
             const uint32_t s2Value = static_cast<uint32_t>(loopTank) + 0x90;
             const uint32_t loopTank2 = static_cast<uint32_t>(loopTank) + 0x140;
-            f[2] = as<LoopTank>(static_cast<uint32_t>(loopTank))->body[0].velocityX;
-            f[0] = as<LoopTank>(loopTank2 - 0x140)->body[0].velocityY;
-            f[1] = as<LoopTank>(loopTank2 - 0x140)->body[0].velocityZ;
-            f[2] = f[2] ^ 0x80000000;
-            f[0] = f[0] ^ 0x80000000;
-            f[1] = f[1] ^ 0x80000000;
-            as<LoopTankGiveImpulseFrame>(call.sp())->impulseX = f[2];
-            as<LoopTankGiveImpulseFrame>(call.sp())->impulseY = f[0];
-            as<LoopTankGiveImpulseFrame>(call.sp())->impulseZ = f[1];
+            velocityX = as<LoopTank>(static_cast<uint32_t>(loopTank))->body[0].velocityX;
+            velocityY = as<LoopTank>(loopTank2 - 0x140)->body[0].velocityY;
+            velocityZ = as<LoopTank>(loopTank2 - 0x140)->body[0].velocityZ;
+            impulseX = velocityX ^ 0x80000000;
+            f[2] = impulseX;
+            impulseY = velocityY ^ 0x80000000;
+            f[0] = impulseY;
+            impulseZ = velocityZ ^ 0x80000000;
+            f[1] = impulseZ;
+            as<LoopTankGiveImpulseFrame>(call.sp())->impulseX = impulseX;
+            as<LoopTankGiveImpulseFrame>(call.sp())->impulseY = impulseY;
+            as<LoopTankGiveImpulseFrame>(call.sp())->impulseZ = impulseZ;
             const uint64_t impulse = a1Value;
             const uint64_t s0Value = loopTank;
             self = static_cast<uint32_t>(s0Value);
@@ -1145,14 +1170,16 @@ afterMathfScaleVector:
     if (call.callGuest(8, kApplyWorldImpulse, kAfterApplyWorldImpulse2)) return;
 afterApplyWorldImpulse2:
     {
-        f[1] = as<LoopTank>(self)->body[0].velocityX;
+        velocityX2 = as<LoopTank>(self)->body[0].velocityX;
         // m_forcedVel;
-        call.write<uint32_t>(0x240000u - 0x2da0, f[1]);
+        call.write<uint32_t>(0x240000u - 0x2da0, velocityX2);
         // m_forcedVel;
-        f[0] = as<LoopTank>(loopTank2Saved - 0x140)->body[0].velocityY;
-        element<&GameData::m_forcedVel>(sym::m_forcedVel.address + 0x4) = f[0];
-        f[1] = as<LoopTank>(loopTank2Saved - 0x140)->body[0].velocityZ;
-        element<&GameData::m_forcedVel>(sym::m_forcedVel.address + 0x8) = f[1];
+        velocityY2 = as<LoopTank>(loopTank2Saved - 0x140)->body[0].velocityY;
+        f[0] = velocityY2;
+        element<&GameData::m_forcedVel>(sym::m_forcedVel.address + 0x4) = velocityY2;
+        velocityZ2 = as<LoopTank>(loopTank2Saved - 0x140)->body[0].velocityZ;
+        f[1] = velocityZ2;
+        element<&GameData::m_forcedVel>(sym::m_forcedVel.address + 0x8) = velocityZ2;
         call.leave(v0, 0x240000);
         call.leave(v1, sym::m_forcedVel.address);
     }

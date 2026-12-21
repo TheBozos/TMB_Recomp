@@ -252,6 +252,7 @@ TMB_RESUMES(0x10e828, 0x10e850u, 0x10e860u, 0x10e868u, 0x10e8a4u, 0x10e8a8u);
 // s0 this, s1 12, s2 axleAirborne.
 TMB_ROUTINE(0x10e5f8, "axleCheckAirborneStart__7Vehicle", calls, none)
 {
+    uint32_t fallTime;
     uint32_t carId3;
     uint32_t carId;
     uint32_t carId2;
@@ -323,12 +324,12 @@ afterAnimationIsRunning1:
             call.leave(a2, 0);
             if (call.callGuest(8, kHdHatTest, kAfterHdHatTest)) return;
         afterHdHatTest:
-            f[1] = as<Vehicle>(vehicleSaved)->tires[1].fallTime;
+            fallTime = as<Vehicle>(vehicleSaved)->tires[1].fallTime;
             call.leave(at, 0x41a00000); // 20.0f
             {
                 const uint32_t c20 = 0x41a00000u;
                 const uint32_t bottomZ = as<Vehicle>(vehicleSaved)->bottomZ;
-                bozo::fcompare(ctx, bozo::ps2f::lt(c20, f[1]));
+                bozo::fcompare(ctx, bozo::ps2f::lt(c20, fallTime));
                 const uint32_t sum = bozo::fadd(ctx, f[0], bottomZ);
                 f[1] = sum;
                 f[2] = c20;
@@ -793,6 +794,8 @@ TMB_WAITS(0x10e0d0);
 // s1 this, s0 12 then axleHeading, s2/s3 0x500000.
 TMB_ROUTINE(0x10e280, "axleUpdate__7Vehicle", calls, none)
 {
+    uint32_t steerRatio;
+    uint32_t fallTime;
     uint32_t c0_98;
     uint32_t specialRecover;
     uint32_t carId3;
@@ -906,10 +909,11 @@ TMB_ROUTINE(0x10e280, "axleUpdate__7Vehicle", calls, none)
                 call.leave(a2, as<Vehicle>(vehicleSaved)->carId);
                 goto resetHeading;
             }
-            f[13] = as<Vehicle>(vehicleSaved)->steerRatio;
+            steerRatio = as<Vehicle>(vehicleSaved)->steerRatio;
+            f[13] = steerRatio;
             call.leave(at, 0x3f800000); // 1.0f
             f[0] = 0x3f800000u;
-            bozo::fcompare(ctx, bozo::ps2f::lt(0x3f800000u, f[13]));
+            bozo::fcompare(ctx, bozo::ps2f::lt(0x3f800000u, steerRatio));
             if (bozo::fcond(ctx))
             {
                 f[13] = 0x3f800000u;
@@ -1052,9 +1056,10 @@ checkJump:
         const uint32_t v1Value6 = call.reg(a2) << 2;
         const uint32_t v0Value11 = call.reg(v0) - 0x3e58;
         // type: v0Value11 GameBss 0x1a8
-        f[0] = as<Vehicle>(vehicleSaved)->tires[1].fallTime;
+        fallTime = as<Vehicle>(vehicleSaved)->tires[1].fallTime;
+        f[0] = fallTime;
         const uint32_t v1Value7 = v1Value6 + v0Value11;
-        element<&GameBss::axleFallTime>(v1Value7) = f[0];
+        element<&GameBss::axleFallTime>(v1Value7) = fallTime;
         call.leave(v0, v0Value11);
         call.leave(v1, v1Value7);
     }

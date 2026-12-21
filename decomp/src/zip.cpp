@@ -3730,6 +3730,7 @@ TMB_WAITS(0x2008f0);
 // Returns the uncompressed size.
 TMB_ROUTINE(0x200a20, "zipInflateAll__FPcPv", calls, none)
 {
+    uint32_t asFloat2;
     uint64_t lo;
     uint32_t lastBlock2;
     enum
@@ -3878,13 +3879,14 @@ nextBlock:
             goto blockFailed;
         }
         f[0] = call.reg(s1);
-        f[0] = bozo::ps2f::fromInt(f[0]);
+        asFloat2 = bozo::ps2f::fromInt(f[0]);
+        f[0] = asFloat2;
         call.leave(v0, call.reg(v0) + 1);
         {
             const uint32_t f12Value = call.reg(v0);
             const uint32_t asFloat = bozo::ps2f::fromInt(f12Value);
             sdata->howManyBlocks = call.reg(v0);
-            const uint32_t quotient = bozo::fdiv(ctx, asFloat, f[0]);
+            const uint32_t quotient = bozo::fdiv(ctx, asFloat, asFloat2);
             f[12] = quotient;
         }
         if (call.callGuest(8, kInformProgressBar, kAfterInformProgressBar)) return;

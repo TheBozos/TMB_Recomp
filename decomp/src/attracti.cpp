@@ -523,6 +523,8 @@ TMB_RESUMES(0x10a640, 0x10a658u, 0x10a680u);
 // bytes +0x188..+0x18f cleared. s0 groups.
 TMB_ROUTINE(0x10a5c0, "attractiInitDefaultGroups__FP8GroupDat", calls, none)
 {
+    uint32_t low;
+    uint32_t depth;
     enum
     {
         at = 1, v0 = 2, a0 = 4, s0 = 16, ra = 31
@@ -545,25 +547,27 @@ TMB_ROUTINE(0x10a5c0, "attractiInitDefaultGroups__FP8GroupDat", calls, none)
             return;
         [[fallthrough]];
     case kInfo:
-        f[12] = call.read<uint32_t>(kLow);
+        low = call.read<uint32_t>(kLow);
+        f[12] = low;
         call.move(a0, s0);
         call.leave(at, kMinus1000);
         f[14] = kMinus1000;
-        f[13] = f[12];
+        f[13] = low;
         if (call.callGuest(8, kSetFVector, kSet))
             return;
         [[fallthrough]];
     case kSet:
     {
         const uint32_t groups = attractGroup;
-        f[1] = call.read<uint32_t>(kHigh);
+        depth = call.read<uint32_t>(kHigh);
+        f[1] = depth;
         call.leave(v0, 1);
         call.leave(at, k300);
         f[0] = k300;
-        as<AttractGroup>(groups)->depth = f[1];
+        as<AttractGroup>(groups)->depth = depth;
         as<AttractGroup>(groups)->maxBeadRange = f[0];
         as<AttractGroup>(groups)->tailFlags[7] = 0;
-        as<AttractGroup>(groups)->width = f[1];
+        as<AttractGroup>(groups)->width = depth;
         for (uint32_t i = 0x188; i <= 0x18e; ++i)
             call.write<uint8_t>(groups + i, 0);
         break;
@@ -1312,6 +1316,54 @@ TMB_WAITS(0x109e48);
 // only the comparisons (the FPU condition) remain, nothing is written.
 TMB_ROUTINE(0x10a130, "attractiCheckGroups__FP8GroupDat", calls, none)
 {
+    uint32_t x;
+    uint32_t cminus4200;
+    uint32_t y;
+    uint32_t z;
+    uint32_t width;
+    uint32_t c1290;
+    uint32_t x2;
+    uint32_t cminus835;
+    uint32_t y2;
+    uint32_t z2;
+    uint32_t width2;
+    uint32_t c395;
+    uint32_t x3;
+    uint32_t cminus1500;
+    uint32_t y3;
+    uint32_t cminus3740;
+    uint32_t z3;
+    uint32_t width3;
+    uint32_t x4;
+    uint32_t y4;
+    uint32_t c2300;
+    uint32_t z4;
+    uint32_t width4;
+    uint32_t x5;
+    uint32_t cminus1075;
+    uint32_t y5;
+    uint32_t c1177;
+    uint32_t z5;
+    uint32_t width5;
+    uint32_t x6;
+    uint32_t cminus15002;
+    uint32_t y6;
+    uint32_t c2250;
+    uint32_t z6;
+    uint32_t width6;
+    uint32_t x7;
+    uint32_t y7;
+    uint32_t z7;
+    uint32_t width7;
+    uint32_t c425;
+    uint32_t x8;
+    uint32_t y8;
+    uint32_t z8;
+    uint32_t width8;
+    uint32_t x9;
+    uint32_t y9;
+    uint32_t z9;
+    uint32_t width9;
     uint32_t attractiCheckGroupsJumps;
     uint32_t v1Value;
     enum
@@ -1350,217 +1402,265 @@ TMB_ROUTINE(0x10a130, "attractiCheckGroups__FP8GroupDat", calls, none)
     }
 level0:
     // type: a1 AttractGroup
-    f[1] = as<AttractGroup>(call.reg(a1))->x;
-    f[0] = call.read<uint32_t>(0x4f727c); // -4200.0f
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    x = as<AttractGroup>(call.reg(a1))->x;
+    f[1] = x;
+    cminus4200 = call.read<uint32_t>(0x4f727c); // -4200.0f
+    f[0] = cminus4200;
+    bozo::fcompare(ctx, bozo::ps2f::eq(x, cminus4200));
     if (!bozo::fcond(ctx))
         return;
-    f[1] = as<AttractGroup>(call.reg(a1))->y;
+    y = as<AttractGroup>(call.reg(a1))->y;
+    f[1] = y;
     call.leave(at, 0xc2820000); // -65.0f
     f[0] = 0xc2820000u;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], 0xc2820000u));
+    bozo::fcompare(ctx, bozo::ps2f::eq(y, 0xc2820000u));
     if (!bozo::fcond(ctx))
         return;
-    f[1] = as<AttractGroup>(call.reg(a1))->z;
+    z = as<AttractGroup>(call.reg(a1))->z;
+    f[1] = z;
     call.leave(at, 0x42480000); // 50.0f
     f[0] = 0x42480000u;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], 0x42480000u));
+    bozo::fcompare(ctx, bozo::ps2f::eq(z, 0x42480000u));
     if (!bozo::fcond(ctx))
         return;
-    f[1] = as<AttractGroup>(call.reg(a1))->width;
-    f[0] = call.read<uint32_t>(0x4f7280); // 1290.0f
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    width = as<AttractGroup>(call.reg(a1))->width;
+    f[1] = width;
+    c1290 = call.read<uint32_t>(0x4f7280); // 1290.0f
+    f[0] = c1290;
+    bozo::fcompare(ctx, bozo::ps2f::eq(width, c1290));
 done:
     return;
 level1:
     // type: a1 AttractGroup
-    f[1] = element<&TheGame::attractGroups>(call.reg(a1)).x;
-    f[0] = call.read<uint32_t>(0x4f7284); // -835.0f
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    x2 = element<&TheGame::attractGroups>(call.reg(a1)).x;
+    f[1] = x2;
+    cminus835 = call.read<uint32_t>(0x4f7284); // -835.0f
+    f[0] = cminus835;
+    bozo::fcompare(ctx, bozo::ps2f::eq(x2, cminus835));
     if (!bozo::fcond(ctx))
         return;
-    f[1] = element<&TheGame::attractGroups>(call.reg(a1)).y;
+    y2 = element<&TheGame::attractGroups>(call.reg(a1)).y;
+    f[1] = y2;
     call.leave(at, 0xc3900000); // -288.0f
     f[0] = 0xc3900000u;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], 0xc3900000u));
+    bozo::fcompare(ctx, bozo::ps2f::eq(y2, 0xc3900000u));
     if (!bozo::fcond(ctx))
         return;
-    f[1] = element<&TheGame::attractGroups>(call.reg(a1)).z;
+    z2 = element<&TheGame::attractGroups>(call.reg(a1)).z;
+    f[1] = z2;
     call.leave(at, 0x42480000); // 50.0f
     f[0] = 0x42480000u;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], 0x42480000u));
+    bozo::fcompare(ctx, bozo::ps2f::eq(z2, 0x42480000u));
     if (!bozo::fcond(ctx))
         return;
-    f[1] = element<&TheGame::attractGroups>(call.reg(a1)).width;
-    f[0] = call.read<uint32_t>(0x4f7288); // 395.0f
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    width2 = element<&TheGame::attractGroups>(call.reg(a1)).width;
+    f[1] = width2;
+    c395 = call.read<uint32_t>(0x4f7288); // 395.0f
+    f[0] = c395;
+    bozo::fcompare(ctx, bozo::ps2f::eq(width2, c395));
     return;
 level2:
     // type: a1 AttractGroup
-    f[1] = as<AttractGroup>(call.reg(a1))->x;
-    f[0] = call.read<uint32_t>(0x4f728c); // -1500.0f
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    x3 = as<AttractGroup>(call.reg(a1))->x;
+    f[1] = x3;
+    cminus1500 = call.read<uint32_t>(0x4f728c); // -1500.0f
+    f[0] = cminus1500;
+    bozo::fcompare(ctx, bozo::ps2f::eq(x3, cminus1500));
     if (!bozo::fcond(ctx))
         return;
-    f[1] = as<AttractGroup>(call.reg(a1))->y;
-    f[0] = call.read<uint32_t>(0x4f7290); // -3740.0f
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    y3 = as<AttractGroup>(call.reg(a1))->y;
+    f[1] = y3;
+    cminus3740 = call.read<uint32_t>(0x4f7290); // -3740.0f
+    f[0] = cminus3740;
+    bozo::fcompare(ctx, bozo::ps2f::eq(y3, cminus3740));
     if (!bozo::fcond(ctx))
         return;
-    f[1] = as<AttractGroup>(call.reg(a1))->z;
+    z3 = as<AttractGroup>(call.reg(a1))->z;
+    f[1] = z3;
     call.leave(at, 0x42f00000); // 120.0f
     f[0] = 0x42f00000u;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], 0x42f00000u));
+    bozo::fcompare(ctx, bozo::ps2f::eq(z3, 0x42f00000u));
     if (!bozo::fcond(ctx))
         return;
-    f[1] = as<AttractGroup>(call.reg(a1))->width;
+    width3 = as<AttractGroup>(call.reg(a1))->width;
+    f[1] = width3;
     call.leave(at, 0x43af0000); // 350.0f
     f[0] = 0x43af0000u;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], 0x43af0000u));
+    bozo::fcompare(ctx, bozo::ps2f::eq(width3, 0x43af0000u));
     return;
 level3:
     // type: a1 AttractGroup
-    f[1] = as<AttractGroup>(call.reg(a1))->x;
+    x4 = as<AttractGroup>(call.reg(a1))->x;
+    f[1] = x4;
     call.leave(at, 0xc2bc0000); // -94.0f
     f[0] = 0xc2bc0000u;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], 0xc2bc0000u));
+    bozo::fcompare(ctx, bozo::ps2f::eq(x4, 0xc2bc0000u));
     if (!bozo::fcond(ctx))
         return;
-    f[1] = as<AttractGroup>(call.reg(a1))->y;
-    f[0] = call.read<uint32_t>(0x4f7294); // 2300.0f
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    y4 = as<AttractGroup>(call.reg(a1))->y;
+    f[1] = y4;
+    c2300 = call.read<uint32_t>(0x4f7294); // 2300.0f
+    f[0] = c2300;
+    bozo::fcompare(ctx, bozo::ps2f::eq(y4, c2300));
     if (!bozo::fcond(ctx))
         return;
-    f[1] = as<AttractGroup>(call.reg(a1))->z;
+    z4 = as<AttractGroup>(call.reg(a1))->z;
+    f[1] = z4;
     call.leave(at, 0x43000000); // 128.0f
     f[0] = 0x43000000u;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], 0x43000000u));
+    bozo::fcompare(ctx, bozo::ps2f::eq(z4, 0x43000000u));
     if (!bozo::fcond(ctx))
         return;
-    f[1] = as<AttractGroup>(call.reg(a1))->width;
+    width4 = as<AttractGroup>(call.reg(a1))->width;
+    f[1] = width4;
     call.leave(at, 0x433e0000); // 190.0f
     f[0] = 0x433e0000u;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], 0x433e0000u));
+    bozo::fcompare(ctx, bozo::ps2f::eq(width4, 0x433e0000u));
     return;
 level4:
     // type: a1 AttractGroup
-    f[1] = as<AttractGroup>(call.reg(a1))->x;
-    f[0] = call.read<uint32_t>(0x4f7298); // -1075.0f
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    x5 = as<AttractGroup>(call.reg(a1))->x;
+    f[1] = x5;
+    cminus1075 = call.read<uint32_t>(0x4f7298); // -1075.0f
+    f[0] = cminus1075;
+    bozo::fcompare(ctx, bozo::ps2f::eq(x5, cminus1075));
     if (!bozo::fcond(ctx))
         return;
-    f[1] = as<AttractGroup>(call.reg(a1))->y;
-    f[0] = call.read<uint32_t>(0x4f729c); // 1177.0f
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    y5 = as<AttractGroup>(call.reg(a1))->y;
+    f[1] = y5;
+    c1177 = call.read<uint32_t>(0x4f729c); // 1177.0f
+    f[0] = c1177;
+    bozo::fcompare(ctx, bozo::ps2f::eq(y5, c1177));
     if (!bozo::fcond(ctx))
         return;
-    f[1] = as<AttractGroup>(call.reg(a1))->z;
+    z5 = as<AttractGroup>(call.reg(a1))->z;
+    f[1] = z5;
     call.leave(at, 0x430c0000); // 140.0f
     f[0] = 0x430c0000u;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], 0x430c0000u));
+    bozo::fcompare(ctx, bozo::ps2f::eq(z5, 0x430c0000u));
     if (!bozo::fcond(ctx))
         return;
-    f[1] = as<AttractGroup>(call.reg(a1))->width;
+    width5 = as<AttractGroup>(call.reg(a1))->width;
+    f[1] = width5;
     call.leave(at, 0x43870000); // 270.0f
     f[0] = 0x43870000u;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], 0x43870000u));
+    bozo::fcompare(ctx, bozo::ps2f::eq(width5, 0x43870000u));
     return;
 level5:
     // type: a1 AttractGroup
-    f[1] = as<AttractGroup>(call.reg(a1))->x;
-    f[0] = call.read<uint32_t>(0x4f72a0); // -1500.0f
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    x6 = as<AttractGroup>(call.reg(a1))->x;
+    f[1] = x6;
+    cminus15002 = call.read<uint32_t>(0x4f72a0); // -1500.0f
+    f[0] = cminus15002;
+    bozo::fcompare(ctx, bozo::ps2f::eq(x6, cminus15002));
     if (!bozo::fcond(ctx))
         return;
-    f[1] = as<AttractGroup>(call.reg(a1))->y;
-    f[0] = call.read<uint32_t>(0x4f72a4); // 2250.0f
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    y6 = as<AttractGroup>(call.reg(a1))->y;
+    f[1] = y6;
+    c2250 = call.read<uint32_t>(0x4f72a4); // 2250.0f
+    f[0] = c2250;
+    bozo::fcompare(ctx, bozo::ps2f::eq(y6, c2250));
     if (!bozo::fcond(ctx))
         return;
-    f[1] = as<AttractGroup>(call.reg(a1))->z;
+    z6 = as<AttractGroup>(call.reg(a1))->z;
+    f[1] = z6;
     call.leave(at, 0xc1200000); // -10.0f
     f[0] = 0xc1200000u;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], 0xc1200000u));
+    bozo::fcompare(ctx, bozo::ps2f::eq(z6, 0xc1200000u));
     if (!bozo::fcond(ctx))
         return;
-    f[1] = as<AttractGroup>(call.reg(a1))->width;
+    width6 = as<AttractGroup>(call.reg(a1))->width;
+    f[1] = width6;
     call.leave(at, 0x44870000); // 1080.0f
     f[0] = 0x44870000u;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], 0x44870000u));
+    bozo::fcompare(ctx, bozo::ps2f::eq(width6, 0x44870000u));
     return;
 level6:
     // type: a1 AttractGroup
-    f[1] = as<AttractGroup>(call.reg(a1))->x;
+    x7 = as<AttractGroup>(call.reg(a1))->x;
+    f[1] = x7;
     call.leave(at, 0x44af0000); // 1400.0f
     f[0] = 0x44af0000u;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], 0x44af0000u));
+    bozo::fcompare(ctx, bozo::ps2f::eq(x7, 0x44af0000u));
     if (!bozo::fcond(ctx))
         return;
-    f[1] = as<AttractGroup>(call.reg(a1))->y;
+    y7 = as<AttractGroup>(call.reg(a1))->y;
+    f[1] = y7;
     call.leave(at, 0xc4480000); // -800.0f
     f[0] = 0xc4480000u;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], 0xc4480000u));
+    bozo::fcompare(ctx, bozo::ps2f::eq(y7, 0xc4480000u));
     if (!bozo::fcond(ctx))
         return;
-    f[1] = as<AttractGroup>(call.reg(a1))->z;
+    z7 = as<AttractGroup>(call.reg(a1))->z;
+    f[1] = z7;
     call.leave(at, 0x43480000); // 200.0f
     f[0] = 0x43480000u;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], 0x43480000u));
+    bozo::fcompare(ctx, bozo::ps2f::eq(z7, 0x43480000u));
     if (!bozo::fcond(ctx))
         return;
-    f[1] = as<AttractGroup>(call.reg(a1))->width;
-    f[0] = call.read<uint32_t>(0x4f72a8); // 425.0f
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    width7 = as<AttractGroup>(call.reg(a1))->width;
+    f[1] = width7;
+    c425 = call.read<uint32_t>(0x4f72a8); // 425.0f
+    f[0] = c425;
+    bozo::fcompare(ctx, bozo::ps2f::eq(width7, c425));
     return;
 level8:
     // type: a1 AttractGroup
-    f[1] = element<&TheGame::attractGroups>(call.reg(a1)).x;
+    x8 = element<&TheGame::attractGroups>(call.reg(a1)).x;
+    f[1] = x8;
     call.leave(at, 0x44160000); // 600.0f
     f[0] = 0x44160000u;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], 0x44160000u));
+    bozo::fcompare(ctx, bozo::ps2f::eq(x8, 0x44160000u));
     if (!bozo::fcond(ctx))
         return;
-    f[1] = element<&TheGame::attractGroups>(call.reg(a1)).y;
+    y8 = element<&TheGame::attractGroups>(call.reg(a1)).y;
+    f[1] = y8;
     call.leave(at, 0xc3c80000); // -400.0f
     f[0] = 0xc3c80000u;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], 0xc3c80000u));
+    bozo::fcompare(ctx, bozo::ps2f::eq(y8, 0xc3c80000u));
     if (!bozo::fcond(ctx))
         return;
-    f[1] = element<&TheGame::attractGroups>(call.reg(a1)).z;
+    z8 = element<&TheGame::attractGroups>(call.reg(a1)).z;
+    f[1] = z8;
     call.leave(at, 0x44020000); // 520.0f
     f[0] = 0x44020000u;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], 0x44020000u));
+    bozo::fcompare(ctx, bozo::ps2f::eq(z8, 0x44020000u));
     if (!bozo::fcond(ctx))
         return;
-    f[1] = element<&TheGame::attractGroups>(call.reg(a1)).width;
+    width8 = element<&TheGame::attractGroups>(call.reg(a1)).width;
+    f[1] = width8;
     call.leave(at, 0x43960000); // 300.0f
     f[0] = 0x43960000u;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], 0x43960000u));
+    bozo::fcompare(ctx, bozo::ps2f::eq(width8, 0x43960000u));
     return;
 level12:
     // type: a1 AttractGroup
-    f[1] = as<AttractGroup>(call.reg(a1))->x;
+    x9 = as<AttractGroup>(call.reg(a1))->x;
+    f[1] = x9;
     call.leave(at, 0xc2c80000); // -100.0f
     f[0] = 0xc2c80000u;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], 0xc2c80000u));
+    bozo::fcompare(ctx, bozo::ps2f::eq(x9, 0xc2c80000u));
     if (bozo::fcond(ctx))
     {
-        f[1] = as<AttractGroup>(call.reg(a1))->y;
+        y9 = as<AttractGroup>(call.reg(a1))->y;
+        f[1] = y9;
         call.leave(at, 0xc4180000); // -608.0f
         f[0] = 0xc4180000u;
-        bozo::fcompare(ctx, bozo::ps2f::eq(f[1], 0xc4180000u));
+        bozo::fcompare(ctx, bozo::ps2f::eq(y9, 0xc4180000u));
         if (!bozo::fcond(ctx))
             return;
-        f[1] = as<AttractGroup>(call.reg(a1))->z;
+        z9 = as<AttractGroup>(call.reg(a1))->z;
+        f[1] = z9;
         call.leave(at, 0x420c0000); // 35.0f
         f[0] = 0x420c0000u;
-        bozo::fcompare(ctx, bozo::ps2f::eq(f[1], 0x420c0000u));
+        bozo::fcompare(ctx, bozo::ps2f::eq(z9, 0x420c0000u));
         if (!bozo::fcond(ctx))
             return;
-        f[1] = as<AttractGroup>(call.reg(a1))->width;
+        width9 = as<AttractGroup>(call.reg(a1))->width;
+        f[1] = width9;
         call.leave(at, 0x43c80000); // 400.0f
         f[0] = 0x43c80000u;
-        bozo::fcompare(ctx, bozo::ps2f::eq(f[1], 0x43c80000u));
+        bozo::fcompare(ctx, bozo::ps2f::eq(width9, 0x43c80000u));
     }
 differs:
     return;

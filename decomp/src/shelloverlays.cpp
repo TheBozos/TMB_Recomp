@@ -3054,6 +3054,8 @@ TMB_RESUMES(0x164ba8, 0x164bf0u, 0x164c08u, 0x164c78u, 0x164dd8u, 0x164df0u);
 // player, s1 count, s2 the player, s3 0x440000; t0 the selection, t1 / a3 mapMenu2LevelNum.
 TMB_ROUTINE(0x167cb0, "getCurrentLevelMenuSelection__Fii", calls, none)
 {
+    uint32_t gCurrentMenuSelection10;
+    uint32_t gCurrentMenuSelection11;
     uint64_t gCurrentMenuSelection2;
     uint32_t shell3;
     uint64_t hi;
@@ -3265,11 +3267,12 @@ playerDown:
         call.leave(a0, 0x10);
         if (call.callGuest(8, kInputGetInput, kPlayerUp)) return;
     playerUp:
-        call.leave(t0, sdata->gCurrentMenuSelection);
+        gCurrentMenuSelection10 = sdata->gCurrentMenuSelection;
+        call.leave(t0, gCurrentMenuSelection10);
         if (call.reg64(v0) != 0)
         {
-            call.leave(v0, call.reg(t0) - 0x1);
-            if (call.reg64(t0) == 0)
+            call.leave(v0, gCurrentMenuSelection10 - 0x1);
+            if (wide(gCurrentMenuSelection10) == 0)
             {
                 const uint64_t gCurrentMenuSelection7 = call.reg64(s1);
                 sdata->gCurrentMenuSelection = static_cast<uint32_t>(gCurrentMenuSelection7);
@@ -3495,11 +3498,12 @@ padNotDown:
     call.leave(a0, 0x10);
     if (call.callGuest(8, kInputGetInput, kPadUp)) return;
 padUp:
-    call.leave(t0, sdata->gCurrentMenuSelection);
+    gCurrentMenuSelection11 = sdata->gCurrentMenuSelection;
+    call.leave(t0, gCurrentMenuSelection11);
     if (call.reg64(v0) != 0)
     {
-        call.leave(v0, call.reg(t0) - 0x1);
-        if (call.reg64(t0) == 0)
+        call.leave(v0, gCurrentMenuSelection11 - 0x1);
+        if (wide(gCurrentMenuSelection11) == 0)
         {
             const uint64_t gCurrentMenuSelection9 = call.reg64(s1);
             sdata->gCurrentMenuSelection = static_cast<uint32_t>(gCurrentMenuSelection9);

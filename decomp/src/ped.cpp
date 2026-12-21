@@ -318,6 +318,8 @@ TMB_WAITS(0x152498);
 // ground hdHatTest finds under it (its height, f0, taken off the y at cs +0x18). s0 this; the result vector at sp.
 TMB_ROUTINE(0x1524e0, "snapToGround__10Pedestrian", calls, none)
 {
+    uint32_t positionZ2;
+    uint32_t positionZ3;
     enum
     {
         at = 1, v0 = 2, a0 = 4, a1 = 5, a2 = 6, s0 = 16, ra = 31
@@ -344,10 +346,11 @@ TMB_ROUTINE(0x1524e0, "snapToGround__10Pedestrian", calls, none)
         const uint32_t cs = as<PedPimp_s_ped>(self + 0x4)->word;
         // type: cs HierCsPool
         call.leave(v0, cs);
-        f[0] = as<HierCsPool>(cs)->positionZ;
+        positionZ2 = as<HierCsPool>(cs)->positionZ;
         call.leave(a0, cs + 0x10);
-        f[0] = bozo::fadd(ctx, f[0], f[1]);
-        as<HierCsPool>(cs)->positionZ = f[0];
+        positionZ3 = bozo::fadd(ctx, positionZ2, f[1]);
+        f[0] = positionZ3;
+        as<HierCsPool>(cs)->positionZ = positionZ3;
         if (call.callGuest(8, kHatTest, kTested))
             return;
     }
@@ -471,6 +474,7 @@ TMB_RESUMES(0x152d28, 0x152d60u, 0x152d80u);
 // 0x4e7400 (0, -305.615, 0, copied to sp), its forces resolved over 1 / timerGetUpdateRate(), then cleared.
 TMB_ROUTINE(0x152d98, "update__Q214CorpseStrategy9Accessory", calls, none)
 {
+    uint32_t asFloat;
     uint32_t updateRate;
     enum
     {
@@ -509,11 +513,12 @@ TMB_ROUTINE(0x152d98, "update__Q214CorpseStrategy9Accessory", calls, none)
         [[fallthrough]];
     case kRated:
         updateRate = call.reg(v0);
-        f[0] = bozo::ps2f::fromInt(updateRate);
+        asFloat = bozo::ps2f::fromInt(updateRate);
+        f[0] = asFloat;
         call.leave(at, kOne);
         f[12] = kOne;
         call.move(a0, s0);
-        f[12] = bozo::fdiv(ctx, f[12], f[0]);
+        f[12] = bozo::fdiv(ctx, f[12], asFloat);
         if (call.callGuest(8, kResolveForces, kResolved))
             return;
         [[fallthrough]];
@@ -1411,6 +1416,7 @@ TMB_WAITS(0x153470);
 // length, f25 y1.
 TMB_ROUTINE(0x152538, "init__Q214CorpseStrategy6CorpseP3_csff", calls, none)
 {
+    uint32_t difference;
     uint32_t a0Value3;
     enum
     {
@@ -1559,7 +1565,8 @@ TMB_ROUTINE(0x152538, "init__Q214CorpseStrategy6CorpseP3_csff", calls, none)
     case kPoint4:
         call.leave(s2, corpseSlot + 0x200);
         nextPoint = call.reg(s2);
-        f[14] = bozo::fsub(ctx, f[24], f[21]);
+        difference = bozo::fsub(ctx, f[24], f[21]);
+        f[14] = difference;
         if (setVector(nextPoint, f[23], f[25], f[14], kPoint5))
             return;
         [[fallthrough]];
@@ -1786,6 +1793,15 @@ TMB_WAITS(0x152268);
 // s4 the corpse + 0xc0, f20 0 in the loop then 0.85.
 TMB_ROUTINE(0x152758, "update__Q214CorpseStrategy6Corpse", calls, none)
 {
+    uint32_t asFloat;
+    uint32_t hitPushX2;
+    uint32_t pushX2;
+    uint32_t hitPushY;
+    uint32_t pushY;
+    uint32_t hitPushZ;
+    uint32_t pushZ;
+    uint32_t c0_85;
+    uint32_t positionZ;
     uint32_t f1Value;
     uint32_t velocityZ;
     uint32_t testPointCount;
@@ -1895,9 +1911,10 @@ gravityApplied:
 rate:
     {
         f[0] = call.reg(v0);
-        f[0] = bozo::ps2f::fromInt(f[0]);
+        asFloat = bozo::ps2f::fromInt(f[0]);
+        f[0] = asFloat;
         const uint64_t s0Value = call.reg64(s0);
-        f[12] = bozo::fdiv(ctx, 0x3f800000u, f[0]);
+        f[12] = bozo::fdiv(ctx, 0x3f800000u, asFloat);
         call.leave(at, 0x3f800000);
         call.leave64(a0, s0Value);
     }
@@ -1953,32 +1970,35 @@ hit:
         call.move(a1, s1);
         if (call.callGuest(8, kMathfScaleVector, kPushScaled)) return;
     pushScaled:
-        f[2] = as<UpdateFrame>(call.sp())->hitPushX;
-        f[0] = as<UpdateFrame>(call.sp())->pushX;
-        f[1] = f[2] & 0x7FFFFFFFu;
-        f[0] = f[0] & 0x7FFFFFFFu;
+        hitPushX2 = as<UpdateFrame>(call.sp())->hitPushX;
+        f[2] = hitPushX2;
+        pushX2 = as<UpdateFrame>(call.sp())->pushX;
+        f[1] = hitPushX2 & 0x7FFFFFFFu;
+        f[0] = pushX2 & 0x7FFFFFFFu;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
         if (bozo::fcond(ctx))
         {
-            as<UpdateFrame>(call.sp())->pushX = f[2];
+            as<UpdateFrame>(call.sp())->pushX = hitPushX2;
         }
-        f[2] = as<UpdateFrame>(call.sp())->hitPushY;
-        f[0] = as<UpdateFrame>(call.sp())->pushY;
-        f[1] = f[2] & 0x7FFFFFFFu;
-        f[0] = f[0] & 0x7FFFFFFFu;
+        hitPushY = as<UpdateFrame>(call.sp())->hitPushY;
+        f[2] = hitPushY;
+        pushY = as<UpdateFrame>(call.sp())->pushY;
+        f[1] = hitPushY & 0x7FFFFFFFu;
+        f[0] = pushY & 0x7FFFFFFFu;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
         if (bozo::fcond(ctx))
         {
-            as<UpdateFrame>(call.sp())->pushY = f[2];
+            as<UpdateFrame>(call.sp())->pushY = hitPushY;
         }
-        f[2] = as<UpdateFrame>(call.sp())->hitPushZ;
-        f[0] = as<UpdateFrame>(call.sp())->pushZ;
-        f[1] = f[2] & 0x7FFFFFFFu;
-        f[0] = f[0] & 0x7FFFFFFFu;
+        hitPushZ = as<UpdateFrame>(call.sp())->hitPushZ;
+        f[2] = hitPushZ;
+        pushZ = as<UpdateFrame>(call.sp())->pushZ;
+        f[1] = hitPushZ & 0x7FFFFFFFu;
+        f[0] = pushZ & 0x7FFFFFFFu;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
         if (bozo::fcond(ctx))
         {
-            as<UpdateFrame>(call.sp())->pushZ = f[2];
+            as<UpdateFrame>(call.sp())->pushZ = hitPushZ;
         }
         f[13] = call.read<uint32_t>(0x4f8cf8); // 0.4f
         call.move(a2, s1);
@@ -2096,9 +2116,10 @@ spin:
     call.move(a0, s4);
     if (bozo::fcond(ctx))
     {
-        f[20] = call.read<uint32_t>(0x4f8d00); // 0.85f
+        c0_85 = call.read<uint32_t>(0x4f8d00); // 0.85f
+        f[20] = c0_85;
         call.move(a1, a0);
-        f[12] = f[20];
+        f[12] = c0_85;
         if (call.callGuest(8, kMathfScaleVector, kSpinDamped)) return;
     spinDamped:
         call.leave(a0, corpseSlotSaved + 0x60);
@@ -2229,10 +2250,11 @@ soundClock:
     }
     else
     {
-        f[1] = as<HierCsPool>(frameSaved)->positionZ;
+        positionZ = as<HierCsPool>(frameSaved)->positionZ;
+        f[1] = positionZ;
         call.leave(at, 0x43000000); // 128.0f
         f[0] = 0x43000000u;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], 0x43000000u));
+        bozo::fcompare(ctx, bozo::ps2f::lt(positionZ, 0x43000000u));
         if (!bozo::fcond(ctx))
         {
             call.leave(v0, as<CorpseSlot>(corpseSlotSaved)->screaming);
@@ -2335,6 +2357,11 @@ TMB_WAITS(0x152758);
 // f20 the strength; the push at sp, the position at sp+0x10.
 TMB_ROUTINE(0x152ee8, "takeHit__14CorpseStrategyP8_fvectorii", calls, none)
 {
+    uint32_t speed;
+    uint32_t positionZ2;
+    uint32_t positionZ3;
+    uint32_t c0_2;
+    uint32_t pushZ;
     uint32_t game3;
     uint32_t state;
     uint64_t dead;
@@ -2460,14 +2487,15 @@ foundCar:
     f[0] = 0;
     call.leave(s1, game3 + call.reg(v0));
     car = call.reg(s1);
-    f[20] = as<Vehicle>(car)->speed;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], 0u));
+    speed = as<Vehicle>(car)->speed;
+    f[20] = speed;
+    bozo::fcompare(ctx, bozo::ps2f::lt(speed, 0u));
     call.move(a1, s0);
     if (bozo::fcond(ctx))
     {
         {
             f[12] = 0xbf800000u;
-            f[20] = f[20] & 0x7FFFFFFFu;
+            f[20] = speed & 0x7FFFFFFFu;
             const uint64_t out = call.reg64(sp);
             call.leave(at, 0xbf800000u);
             call.leave64(a0, out);
@@ -2498,10 +2526,11 @@ positionCopied:
      if (call.callGuest(8, kMathfRandf, kRaised)) return;
 raised:
     {
-        f[1] = as<CorpseStrategyTakeHitFrame>(call.sp())->positionZ;
+        positionZ2 = as<CorpseStrategyTakeHitFrame>(call.sp())->positionZ;
         const uint32_t epNode = as<HierCsPool>(wordSaved)->epNode;
-        f[1] = bozo::fadd(ctx, f[1], f[0]);
-        as<CorpseStrategyTakeHitFrame>(call.sp())->positionZ = f[1];
+        positionZ3 = bozo::fadd(ctx, positionZ2, f[0]);
+        f[1] = positionZ3;
+        as<CorpseStrategyTakeHitFrame>(call.sp())->positionZ = positionZ3;
         const uint32_t word2 = as<hierhead>(epNode)->word;
         v0Value3 = wide(word2) & 0xfffffffffffc0000ull;
         call.leave64(v0, v0Value3);
@@ -2598,10 +2627,12 @@ noMercy:
     f[0] = as<CorpseStrategyTakeHitFrame>(call.sp())->pushZ;
 raisePush:
     call.move(a0, sp);
-    f[1] = call.read<uint32_t>(0x4f8d24); // 0.2f
+    c0_2 = call.read<uint32_t>(0x4f8d24); // 0.2f
+    f[1] = c0_2;
     call.move(a1, sp);
-    f[0] = bozo::fadd(ctx, f[0], f[1]);
-    as<CorpseStrategyTakeHitFrame>(call.sp())->pushZ = f[0];
+    pushZ = bozo::fadd(ctx, f[0], c0_2);
+    f[0] = pushZ;
+    as<CorpseStrategyTakeHitFrame>(call.sp())->pushZ = pushZ;
     if (call.callGuest(8, kMathfNormalize, kPushNormalized)) return;
 pushNormalized:
     {

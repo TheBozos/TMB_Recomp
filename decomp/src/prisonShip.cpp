@@ -55,6 +55,9 @@ TMB_ROUTINE(0x159950, "prisonShipParseNode__FP9_hierhead", leaf, v0)
 // s0 unitMat_24cd50, s1 sp+0x10, f20 1, f21 0.
 TMB_ROUTINE(0x159970, "prisonShipInitAfter__Fv", calls, none)
 {
+    uint32_t waveMatrixM01;
+    uint32_t waveMatrixM10;
+    uint32_t waveMatrixM20;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13, s0 = 16, s1 = 17, sp = 29, ra = 31
@@ -139,19 +142,22 @@ afterPortWave:
     if (call.callGuest(8, kParticleGetParticle, kAfterParticleGetParticle1)) return;
 afterParticleGetParticle1:
     {
-        f[0] = call.read<uint32_t>(0x4f8dc4); // 0.707107f
-        f[1] = call.read<uint32_t>(0x4f8dc8); // -0.241845f
+        waveMatrixM01 = call.read<uint32_t>(0x4f8dc4); // 0.707107f
+        f[0] = waveMatrixM01;
+        waveMatrixM10 = call.read<uint32_t>(0x4f8dc8); // -0.241845f
+        f[1] = waveMatrixM10;
         const uint64_t s0Value = call.reg64(s0);
-        f[2] = call.read<uint32_t>(0x4f8dcc); // -0.664463f
+        waveMatrixM20 = call.read<uint32_t>(0x4f8dcc); // -0.664463f
+        f[2] = waveMatrixM20;
         f[12] = f[20];
         const uint64_t s1Value2 = call.reg64(s1);
         f[13] = f[21];
         // starbWave_24cda0;
         sdata->portPartic = call.reg(v0);
-        as<PrisonShipInitAfterFrame>(call.sp())->waveMatrixM01 = f[0];
-        as<PrisonShipInitAfterFrame>(call.sp())->waveMatrixM10 = f[1];
+        as<PrisonShipInitAfterFrame>(call.sp())->waveMatrixM01 = waveMatrixM01;
+        as<PrisonShipInitAfterFrame>(call.sp())->waveMatrixM10 = waveMatrixM10;
         const uint64_t a3Value3 = call.reg64(sp);
-        as<PrisonShipInitAfterFrame>(call.sp())->waveMatrixM20 = f[2];
+        as<PrisonShipInitAfterFrame>(call.sp())->waveMatrixM20 = waveMatrixM20;
         call.leave(a0, sym::starbWave_24cda0.address);
         call.leave64(a1, s0Value);
         call.leave(a2, 0x45);
@@ -190,6 +196,15 @@ TMB_WAITS(0x159970);
 // a3 portPartic, a2/t0 the count, f7 t, f20 b, f21 sin(a).
 TMB_ROUTINE(0x159aa0, "prisonShipUpdate__Fv", calls, none)
 {
+    uint32_t c9_76563eminus05;
+    uint32_t c0_0145782;
+    uint32_t sum8;
+    uint32_t c0_03;
+    uint32_t c0_04;
+    uint32_t c0_012;
+    uint32_t rockRoll;
+    uint32_t rockPitch;
+    uint32_t rockHeading;
     uint32_t c700;
     uint32_t portPartic;
     uint32_t skyRocking2;
@@ -304,11 +319,11 @@ TMB_ROUTINE(0x159aa0, "prisonShipUpdate__Fv", calls, none)
     call.leave(v1, sdata->starbPartic);
     if (!bozo::fcond(ctx))
     {
-        f[0] = call.read<uint32_t>(0x4f8de0); // 9.76563e-05f
+        c9_76563eminus05 = call.read<uint32_t>(0x4f8de0); // 9.76563e-05f
         call.leave(at, 0x3e800000); // 0.25f
         {
             const uint32_t c0_25 = 0x3e800000u;
-            const uint32_t product5 = bozo::fmul(ctx, f[7], f[0]);
+            const uint32_t product5 = bozo::fmul(ctx, f[7], c9_76563eminus05);
             const uint32_t sum5 = bozo::fadd(ctx, product5, c0_25);
             f[0] = sum5;
             f[1] = c0_25;
@@ -374,8 +389,8 @@ angles:
         call.leave(v1, v1Value2);
     }
 sines:
-    f[20] = call.read<uint32_t>(0x4f8de8); // 0.0145782f
-    f[20] = bozo::fmul(ctx, f[0], f[20]);
+    c0_0145782 = call.read<uint32_t>(0x4f8de8); // 0.0145782f
+    f[20] = bozo::fmul(ctx, f[0], c0_0145782);
     if (call.callGuest(8, kSinf, kAfterSinf1)) return;
 afterSinf1:
     f[21] = f[0];
@@ -383,19 +398,25 @@ afterSinf1:
     if (call.callGuest(8, kSinf, kAfterSinf2)) return;
 afterSinf2:
     {
-        f[1] = bozo::fadd(ctx, f[21], f[0]);
-        f[3] = call.read<uint32_t>(0x4f8dec); // 0.03f
-        f[2] = call.read<uint32_t>(0x4f8df0); // 0.04f
+        sum8 = bozo::fadd(ctx, f[21], f[0]);
+        c0_03 = call.read<uint32_t>(0x4f8dec); // 0.03f
+        f[3] = c0_03;
+        c0_04 = call.read<uint32_t>(0x4f8df0); // 0.04f
+        f[2] = c0_04;
         const uint64_t a1Value = call.reg64(sp);
-        f[4] = call.read<uint32_t>(0x4f8df4); // 0.012f
-        f[21] = bozo::fmul(ctx, f[21], f[3]);
-        f[0] = bozo::fmul(ctx, f[0], f[2]);
+        c0_012 = call.read<uint32_t>(0x4f8df4); // 0.012f
+        f[4] = c0_012;
+        rockRoll = bozo::fmul(ctx, f[21], c0_03);
+        f[21] = rockRoll;
+        rockPitch = bozo::fmul(ctx, f[0], c0_04);
+        f[0] = rockPitch;
         const uint32_t skyRocking = sdata->skyRocking;
-        f[1] = bozo::fmul(ctx, f[1], f[4]);
-        as<PrisonShipUpdateFrame>(call.sp())->rockRoll = f[21];
+        rockHeading = bozo::fmul(ctx, sum8, c0_012);
+        f[1] = rockHeading;
+        as<PrisonShipUpdateFrame>(call.sp())->rockRoll = rockRoll;
         const uint32_t angles2 = skyRocking + 0x10;
-        as<PrisonShipUpdateFrame>(call.sp())->rockPitch = f[0];
-        as<PrisonShipUpdateFrame>(call.sp())->rockHeading = f[1];
+        as<PrisonShipUpdateFrame>(call.sp())->rockPitch = rockPitch;
+        as<PrisonShipUpdateFrame>(call.sp())->rockHeading = rockHeading;
         call.leave(a0, angles2);
         call.leave64(a1, a1Value);
     }

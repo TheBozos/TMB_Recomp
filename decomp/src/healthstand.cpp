@@ -558,6 +558,11 @@ TMB_RESUMES(0x136c70, 0x136cd8u, 0x136ce8u, 0x136d08u);
 // s0 this, s1 the stand, t0 the car, s2 the count.
 TMB_ROUTINE(0x1379f8, "handleTrigger__12HealthStandsP9_tdResultP7Vehicleb", calls, none)
 {
+    uint32_t health;
+    uint32_t maxHealth;
+    uint32_t difference;
+    uint32_t asFloat;
+    uint32_t healthPerFrame;
     uint32_t state2;
     uint32_t state3;
     uint32_t charges;
@@ -649,15 +654,17 @@ checkArmed:
     call.leave64(s2, as<HealthStandsHandleTriggerFrame>(call.sp())->savedS2);
     if (wide(charges) == 0)
         goto noCharges;
-    f[1] = as<Vehicle>(call.reg(t0))->health;
-    f[0] = as<Vehicle>(call.reg(t0))->maxHealth;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    health = as<Vehicle>(call.reg(t0))->health;
+    f[1] = health;
+    maxHealth = as<Vehicle>(call.reg(t0))->maxHealth;
+    f[0] = maxHealth;
+    bozo::fcompare(ctx, bozo::ps2f::eq(health, maxHealth));
     call.leave(a0, 0x3c);
     if (!bozo::fcond(ctx))
     {
         fireSeconds = as<HealthStands>(self)->fireSeconds;
         call.leave(v1, fireSeconds);
-        f[0] = bozo::fsub(ctx, f[0], f[1]);
+        difference = bozo::fsub(ctx, maxHealth, health);
         call.leave(v0, call.reg(v0) - 0x1);
         call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, fireSeconds, 0x3cu));
         {
@@ -668,13 +675,15 @@ checkArmed:
             const uint32_t id = as<HealthStandSlot>(healthStandSlot)->id;
             const uint32_t a1Value = cs + 0x10;
             f[1] = call.reg(v1);
-            f[1] = bozo::ps2f::fromInt(f[1]);
+            asFloat = bozo::ps2f::fromInt(f[1]);
+            f[1] = asFloat;
             as<HealthStandSlot>(healthStandSlot)->state = 2u;
             const uint64_t v1Value = call.reg64(v1);
             as<HealthStandSlot>(healthStandSlot)->car = call.reg(t0);
             as<HealthStandSlot>(healthStandSlot)->timer = call.reg(v1);
-            f[0] = bozo::fdiv(ctx, f[0], f[1]);
-            as<HealthStandSlot>(healthStandSlot)->healthPerFrame = f[0];
+            healthPerFrame = bozo::fdiv(ctx, difference, asFloat);
+            f[0] = healthPerFrame;
+            as<HealthStandSlot>(healthStandSlot)->healthPerFrame = healthPerFrame;
             call.leave(v0, 2);
             call.leave(a0, id);
             call.leave(a1, a1Value);
@@ -1070,6 +1079,11 @@ TMB_RESUMES(0x137378, 0x1373c8u, 0x1373dcu, 0x137488u, 0x13749cu, 0x137518u, 0x1
 // s1 the stand, s3 the index, s4 the count (then the arc count), s0 the corner, s5 the alpha bits, f20 the fraction.
 TMB_ROUTINE(0x136e18, "healthStandsUpdate__Fv", calls, none)
 {
+    uint32_t c0_02;
+    uint32_t c0_4;
+    uint32_t product;
+    uint32_t product2;
+    uint32_t asInt;
     uint32_t z;
     uint32_t y3;
     uint32_t cornerA3;
@@ -1305,16 +1319,17 @@ checkArc:
     }
 arc:
     {
-        f[15] = call.read<uint32_t>(0x4f7f9c); // 0.02f
+        c0_02 = call.read<uint32_t>(0x4f7f9c); // 0.02f
         const uint64_t from2 = call.reg64(t1);
-        f[0] = call.read<uint32_t>(0x4f7fa0); // 0.4f
+        c0_4 = call.read<uint32_t>(0x4f7fa0); // 0.4f
+        f[0] = c0_4;
         const uint64_t t2Value2 = call.reg64(t2);
-        f[15] = bozo::fmul(ctx, f[1], f[15]);
+        product = bozo::fmul(ctx, f[1], c0_02);
         f[13] = 0x40000000u;
         f[12] = 0;
         const uint64_t colour0 = call.reg64(t3);
         f[14] = call.read<uint32_t>(0x4f7fa4); // 0.0001f
-        f[15] = bozo::fsub(ctx, f[0], f[15]);
+        f[15] = bozo::fsub(ctx, c0_4, product);
         const uint32_t x2 = as<HealthStand>(healthStandRecord + 0x40)->x;
         call.leave(at, 0x40000000);
         call.leave64(a0, from2);
@@ -1416,11 +1431,13 @@ fadeArcs:
         const uint32_t s3Value = index + 1;
         f[22] = 0x3e800000u;
         const uint32_t s2Value2 = healthStandRecord + 0x70;
-        f[0] = bozo::fmul(ctx, f[20], 0x437f0000u);
+        product2 = bozo::fmul(ctx, f[20], 0x437f0000u);
+        f[0] = product2;
         f[21] = 0x3f000000u;
         const uint64_t s1Value = call.reg64(s1);
-        f[1] = bozo::ps2f::toInt(f[0]);
-        const uint32_t v0Value17 = f[1];
+        asInt = bozo::ps2f::toInt(product2);
+        f[1] = asInt;
+        const uint32_t v0Value17 = asInt;
         const uint32_t s5Value = v0Value17 << 16;
         call.leave(at, 0x3f000000);
         call.leave(v0, v0Value17);
@@ -1546,6 +1563,9 @@ TMB_WAITS(0x136e18);
 // fp this, s1 the stand, s4 the count, s0/s3 the player, s7 the position, f20 the pulse, f22/f21 the easing.
 TMB_ROUTINE(0x1375f8, "update__12HealthStands", calls, none)
 {
+    uint32_t health;
+    uint32_t health2;
+    uint32_t asInt;
     uint32_t normalLevelOrPrisonShipDocked;
     uint32_t charges;
     uint32_t charges2;
@@ -1852,13 +1872,14 @@ firing:
         const uint32_t vehicle = call.read<uint32_t>(stand + 0xc);
         f[1] = call.read<uint32_t>(stand + 0x70);
         // type: vehicle Vehicle
-        f[0] = as<Vehicle>(vehicle)->health;
+        health = as<Vehicle>(vehicle)->health;
         const uint32_t v0Value9 = call.read<uint32_t>(stand + 8);
-        f[0] = bozo::fadd(ctx, f[0], f[1]);
+        health2 = bozo::fadd(ctx, health, f[1]);
+        f[0] = health2;
         destructible0 = as<Vehicle>(vehicle)->destructible0;
         const uint32_t v0Value10 = v0Value9 - 0x1;
         call.write<uint32_t>(stand + 8, v0Value10);
-        as<Vehicle>(vehicle)->health = f[0];
+        as<Vehicle>(vehicle)->health = health2;
         call.leave(v0, v0Value10);
         call.leave(v1, vehicle);
         call.leave(a0, destructible0);
@@ -1883,8 +1904,9 @@ firing:
     afterCeilf:
         {
             const uint32_t vehicle3 = call.read<uint32_t>(stand + 0xc);
-            f[1] = bozo::ps2f::toInt(f[0]);
-            const uint32_t a2Value = f[1];
+            asInt = bozo::ps2f::toInt(f[0]);
+            f[1] = asInt;
+            const uint32_t a2Value = asInt;
             const uint32_t destructible02 = as<Vehicle>(call.reg(s0))->destructible0;
             const uint64_t a1Value = call.reg64(sp);
             // type: vehicle3 Vehicle

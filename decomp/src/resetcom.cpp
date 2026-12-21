@@ -128,6 +128,7 @@ TMB_WAITS(0x1ec748);
 // lights; 7 (0xa14) +8 = 1.4f, viewGetTOD(+0xc, +0x10, +0x14). Returns the bytes written.
 TMB_ROUTINE(0x1ec790, "writeKeys__8resetcomPc", calls, none)
 {
+    uint32_t todVersion;
     uint32_t v0Value;
     enum
     {
@@ -287,7 +288,8 @@ nextLight:
     // type: s0 ResetKey
     {
         const uint32_t size4 = as<ResetKey>(call.reg(s0))->size;
-        f[0] = call.read<uint32_t>(0x4fa7a4); // 1.4f
+        todVersion = call.read<uint32_t>(0x4fa7a4); // 1.4f
+        f[0] = todVersion;
         const uint32_t s6Value3 = call.reg(s6) + size4;
         const uint32_t resetObj = resetKey4Saved + s6Value3;
         // type: resetObj ResetObj 0x100
@@ -295,7 +297,7 @@ nextLight:
         const uint32_t a0Value4 = resetObj + 0xc;
         as<ResetObj>(resetObj - 0x100)->todKeyType = 7u;
         const uint32_t a1Value5 = resetObj + 0x10;
-        as<ResetObj>(resetObj - 0x100)->todVersion = f[0];
+        as<ResetObj>(resetObj - 0x100)->todVersion = todVersion;
         const uint32_t a2Value4 = resetObj + 0x14;
         call.leave(v0, size4);
         call.leave(v1, 7);
@@ -651,6 +653,7 @@ TMB_RESUMES(0x1ec9e0, 0x1eca34u, 0x1eca48u, 0x1eca50u, 0x1eca60u, 0x1eca68u, 0x1
 // Creator: %f, Size: %d, Num Keys: %d, Num Unknown: %d\n", ...).
 TMB_ROUTINE(0x1ecbb0, "read__8resetcomPc", calls, none)
 {
+    uint32_t fileVersion;
     uint32_t bgKeyType;
     uint64_t oldStyleReadDelta;
     uint32_t oldStyleReadFn;
@@ -719,16 +722,17 @@ TMB_ROUTINE(0x1ecbb0, "read__8resetcomPc", calls, none)
     call.move(s1, a0);
     if (!bozo::fcond(ctx))
         goto notResetFile;
-    f[12] = as<ResetObj>(call.reg(s2))->fileVersion;
+    fileVersion = as<ResetObj>(call.reg(s2))->fileVersion;
+    f[12] = fileVersion;
     call.leave(at, 0x3f800000); // 1.0f
     f[0] = 0x3f800000u;
-    bozo::fcompare(ctx, bozo::ps2f::le(0x3f800000u, f[12]));
-    f[1] = f[12];
+    bozo::fcompare(ctx, bozo::ps2f::le(0x3f800000u, fileVersion));
+    f[1] = fileVersion;
     if (bozo::fcond(ctx))
     {
         call.leave(at, 0x40000000); // 2.0f
         f[0] = 0x40000000u;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[12], 0x40000000u));
+        bozo::fcompare(ctx, bozo::ps2f::lt(fileVersion, 0x40000000u));
         call.leave(s6, 0x4f0000);
         if (!bozo::fcond(ctx))
             goto isVersion2;

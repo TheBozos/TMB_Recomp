@@ -164,6 +164,8 @@ TMB_ROUTINE(0x157820, "playerTimeButtonReleased__7VehiclePiT1PcT3", leaf, v0)
 // (mathfCopyMatrix), +0x479 = 0. s1 this, s0 1.
 TMB_ROUTINE(0x1566f8, "playerInit__7Vehicle", calls, none)
 {
+    uint32_t maxHealth;
+    uint32_t maxHealth2;
     uint32_t v0Value5;
     uint32_t gameMode;
     uint32_t level;
@@ -289,14 +291,16 @@ scale125:
     call.leave(at, 0x3fa00000); // 1.25f
     f[1] = 0x3fa00000u;
 scale:
-    f[0] = bozo::fmul(ctx, f[0], f[1]);
-    as<Vehicle>(self)->maxHealth = f[0];
+    maxHealth = bozo::fmul(ctx, f[0], f[1]);
+    f[0] = maxHealth;
+    as<Vehicle>(self)->maxHealth = maxHealth;
 noScale:
     call.leave(a0, as<Vehicle>(self)->controller);
 combo:
-    f[0] = as<Vehicle>(self)->maxHealth;
+    maxHealth2 = as<Vehicle>(self)->maxHealth;
+    f[0] = maxHealth2;
     call.leave(a1, as<Combo>(call.reg(a0))->padPort);
-    as<Vehicle>(self)->health = f[0];
+    as<Vehicle>(self)->health = maxHealth2;
     if (call.callGuest(8, kComboInit, kComboReady)) return;
 comboReady:
     call.leave(a0, sdata->game);
@@ -339,6 +343,22 @@ TMB_WAITS(0x1566f8);
 // s0 this, s2 the pad, s4 1 after a double-tap turbo, s1/s3 scratch flags, f20 0.0 (saved at sp+0x60).
 TMB_ROUTINE(0x156810, "playerUpdateInputs__7Vehicle", calls, none)
 {
+    uint32_t steerRatio;
+    uint32_t speedCapBase;
+    uint32_t turbo;
+    uint32_t c0_133;
+    uint32_t turbo2;
+    uint32_t c0_1332;
+    uint32_t grip;
+    uint32_t speed;
+    uint32_t grip2;
+    uint32_t speed2;
+    uint32_t speed3;
+    uint32_t speed4;
+    uint32_t peelOutSpeed;
+    uint32_t speed5;
+    uint32_t speed6;
+    uint32_t speed7;
     uint32_t stunTime;
     uint32_t padButtonsByte3;
     uint32_t padButtonsByte2;
@@ -1050,10 +1070,11 @@ usbDrift:
         call.leave(v0, 1);
         if (!c)
         {
-            f[0] = as<Vehicle>(vehicleSaved)->steerRatio;
-            f[1] = as<Vehicle>(vehicleSaved)->speedCapBase;
-            f[0] = f[0] & 0x7FFFFFFFu;
-            bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+            steerRatio = as<Vehicle>(vehicleSaved)->steerRatio;
+            speedCapBase = as<Vehicle>(vehicleSaved)->speedCapBase;
+            f[1] = speedCapBase;
+            f[0] = steerRatio & 0x7FFFFFFFu;
+            bozo::fcompare(ctx, bozo::ps2f::lt(speedCapBase, f[0]));
             as<Vehicle>(vehicleSaved)->driftButton = 1u;
             if (!bozo::fcond(ctx))
                 goto checkAim;
@@ -1275,9 +1296,11 @@ brakeTapped:
             goto checkRumble;
         }
     }
-    f[1] = as<Vehicle>(vehicleSaved)->turbo;
-    f[0] = call.read<uint32_t>(0x4f8d3c); // 0.133f
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    turbo = as<Vehicle>(vehicleSaved)->turbo;
+    f[1] = turbo;
+    c0_133 = call.read<uint32_t>(0x4f8d3c); // 0.133f
+    f[0] = c0_133;
+    bozo::fcompare(ctx, bozo::ps2f::lt(c0_133, turbo));
     if (!bozo::fcond(ctx))
     {
         as<Vehicle>(vehicleSaved)->padDriveByte3 = 0;
@@ -1399,9 +1422,11 @@ turbo7:
             call.leave(v0, as<Vehicle>(vehicleSaved)->prevTurbo);
             goto turbo10;
         }
-        f[1] = as<Vehicle>(vehicleSaved)->turbo;
-        f[0] = call.read<uint32_t>(0x4f8d40); // 0.133f
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        turbo2 = as<Vehicle>(vehicleSaved)->turbo;
+        f[1] = turbo2;
+        c0_1332 = call.read<uint32_t>(0x4f8d40); // 0.133f
+        f[0] = c0_1332;
+        bozo::fcompare(ctx, bozo::ps2f::lt(c0_1332, turbo2));
         if (bozo::fcond(ctx))
         {
             call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(vehicleSaved)->flags478Byte3)));
@@ -1446,9 +1471,10 @@ checkAccel:
         call.leave64(a0, as<Vehicle>(vehicleSaved)->padDrive);
         goto accel21;
     }
-    f[0] = as<Vehicle>(vehicleSaved)->grip;
+    grip = as<Vehicle>(vehicleSaved)->grip;
+    f[0] = grip;
     f[20] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[0], 0u));
+    bozo::fcompare(ctx, bozo::ps2f::eq(grip, 0u));
     if (bozo::fcond(ctx))
     {
         call.leave(v0, as<Vehicle>(vehicleSaved)->padDriveByte);
@@ -1469,8 +1495,9 @@ read58a:
     as<Vehicle>(vehicleSaved)->padDriveByte2 = call.reg(v0);
     if (call.reg64(v1) != 0)
     {
-        f[0] = as<Vehicle>(vehicleSaved)->speed;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
+        speed = as<Vehicle>(vehicleSaved)->speed;
+        f[0] = speed;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[20], speed));
         call.leave(v0, 1);
         if (!bozo::fcond(ctx))
             goto accel1;
@@ -1499,9 +1526,10 @@ read588:
             call.leave(a0, as<Vehicle>(vehicleSaved)->padDriveByte);
             goto accel4;
         }
-        f[1] = as<Vehicle>(vehicleSaved)->grip;
+        grip2 = as<Vehicle>(vehicleSaved)->grip;
+        f[1] = grip2;
         f[0] = 0;
-        bozo::fcompare(ctx, bozo::ps2f::eq(f[1], 0u));
+        bozo::fcompare(ctx, bozo::ps2f::eq(grip2, 0u));
         if (bozo::fcond(ctx))
         {
             call.leave(a0, as<Vehicle>(vehicleSaved)->padDriveByte);
@@ -1590,9 +1618,10 @@ accel7:
     }
     else
     {
-        f[1] = as<Vehicle>(vehicleSaved)->speed;
+        speed2 = as<Vehicle>(vehicleSaved)->speed;
+        f[1] = speed2;
         f[0] = 0;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], 0u));
+        bozo::fcompare(ctx, bozo::ps2f::lt(speed2, 0u));
         call.leave(v0, 1);
         if (bozo::fcond(ctx))
         {
@@ -1648,9 +1677,10 @@ usbReverse:
     as<Vehicle>(vehicleSaved)->padDriveByte = 0;
     if (call.reg64(a1) == 0)
         goto accel17;
-    f[1] = as<Vehicle>(vehicleSaved)->speed;
+    speed3 = as<Vehicle>(vehicleSaved)->speed;
+    f[1] = speed3;
     f[0] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::lt(0u, f[1]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(0u, speed3));
     call.leave(v0, 1);
     if (!bozo::fcond(ctx))
         goto accel17;
@@ -1706,9 +1736,11 @@ accel22:
         call.leave(v0, airborne);
         if (wide(airborne) != 0)
             goto accel23;
-        f[1] = as<Vehicle>(vehicleSaved)->speed;
-        f[0] = as<Vehicle>(vehicleSaved)->peelOutSpeed;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        speed4 = as<Vehicle>(vehicleSaved)->speed;
+        f[1] = speed4;
+        peelOutSpeed = as<Vehicle>(vehicleSaved)->peelOutSpeed;
+        f[0] = peelOutSpeed;
+        bozo::fcompare(ctx, bozo::ps2f::lt(speed4, peelOutSpeed));
         call.leave(v0, 1);
         if (!bozo::fcond(ctx))
             goto accel23;
@@ -1777,9 +1809,10 @@ checkSwap:
     }
     else
     {
-        f[1] = as<Vehicle>(vehicleSaved)->speed;
+        speed5 = as<Vehicle>(vehicleSaved)->speed;
+        f[1] = speed5;
         f[0] = 0;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], 0u));
+        bozo::fcompare(ctx, bozo::ps2f::lt(speed5, 0u));
         if (bozo::fcond(ctx))
         {
             as<Vehicle>(vehicleSaved)->steerForward = 0;
@@ -1793,9 +1826,10 @@ checkSwap:
     }
     else
     {
-        f[1] = as<Vehicle>(vehicleSaved)->speed;
+        speed6 = as<Vehicle>(vehicleSaved)->speed;
+        f[1] = speed6;
         f[0] = 0;
-        bozo::fcompare(ctx, bozo::ps2f::le(0u, f[1]));
+        bozo::fcompare(ctx, bozo::ps2f::le(0u, speed6));
         call.leave(v0, 1);
         if (bozo::fcond(ctx))
             goto swap3;
@@ -1812,9 +1846,10 @@ checkSwap:
         call.leave(v0, as<Vehicle>(vehicleSaved)->steerForward);
         goto swap5;
     }
-    f[1] = as<Vehicle>(vehicleSaved)->speed;
+    speed7 = as<Vehicle>(vehicleSaved)->speed;
+    f[1] = speed7;
     f[0] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], 0u));
+    bozo::fcompare(ctx, bozo::ps2f::lt(speed7, 0u));
     call.leave(v0, 1);
     if (bozo::fcond(ctx))
     {
@@ -2053,6 +2088,9 @@ TMB_WAITS(0x156810);
 // cleared when +0x2d4 < +0x308. s0 this, s1 pressed, s2 pressed by the stick.
 TMB_ROUTINE(0x1575b8, "playerCheckForBrakeDoubleTap__7Vehicle", calls, none)
 {
+    uint32_t speed;
+    uint32_t absSpeed;
+    uint32_t accelTimes4;
     uint64_t brakeDoubleTapUsed;
     uint64_t brakeDoubleTap;
     uint32_t prevReverse;
@@ -2247,9 +2285,10 @@ padTyped:
         call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(vehicleSaved)->flags478Byte4)));
         goto checkSlowingRead;
     }
-    f[1] = as<Vehicle>(vehicleSaved)->speed;
+    speed = as<Vehicle>(vehicleSaved)->speed;
+    f[1] = speed;
     f[0] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], 0u));
+    bozo::fcompare(ctx, bozo::ps2f::lt(speed, 0u));
     if (!bozo::fcond(ctx))
     {
         call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(vehicleSaved)->flags478Byte4)));
@@ -2295,9 +2334,11 @@ checkSlowingRead:
     call.leave64(ra, as<VehiclePlayerCheckForBrakeDoubleTapFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != 0)
     {
-        f[1] = as<Vehicle>(vehicleSaved)->absSpeed;
-        f[0] = as<Vehicle>(vehicleSaved)->accelTimes4;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        absSpeed = as<Vehicle>(vehicleSaved)->absSpeed;
+        f[1] = absSpeed;
+        accelTimes4 = as<Vehicle>(vehicleSaved)->accelTimes4;
+        f[0] = accelTimes4;
+        bozo::fcompare(ctx, bozo::ps2f::lt(absSpeed, accelTimes4));
         if (bozo::fcond(ctx))
         {
             as<Vehicle>(vehicleSaved)->flags478Byte4 = 0;

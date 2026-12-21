@@ -202,6 +202,8 @@ TMB_WAITS(0x1895f8);
 // the float at 0x4f940c, t1 = 360).
 TMB_ROUTINE(0x189c08, "Deactivate__12TimberDebris", calls, none)
 {
+    uint32_t blowSize;
+    uint32_t blowSpeed;
     uint32_t cs2;
     enum
     {
@@ -252,14 +254,16 @@ TMB_ROUTINE(0x189c08, "Deactivate__12TimberDebris", calls, none)
     {
         const uint32_t cs = as<TimberDebris>(timberDebris)->cs;
         call.move(a1, v0);
-        f[12] = call.read<uint32_t>(kBlowSize);
+        blowSize = call.read<uint32_t>(kBlowSize);
+        f[12] = blowSize;
         call.leave(t0, 0);
-        f[14] = call.read<uint32_t>(kBlowSpeed);
+        blowSpeed = call.read<uint32_t>(kBlowSpeed);
+        f[14] = blowSpeed;
         call.leave(a3, cs + 0x60);
         call.leave(a0, sdata->game);
         call.leave(a2, cs + 0x10);
-        f[13] = f[12];
-        f[15] = f[14];
+        f[13] = blowSize;
+        f[15] = blowSpeed;
         call.leave(t1, 0x168);
         call.close64(0x20, {{ra, 0x10}, {s0, 0}});
         call.jumpGuest(kBlowDebris);
@@ -487,6 +491,7 @@ TMB_WAITS(0x1897b8);
 // with dir scaled by 60 * force at hit +0 (RigidBody::resolveCollision, 0, 0.7, 0.65). f20 saved at sp+0x60.
 TMB_ROUTINE(0x189650, "BlowDebris__16TimberDebrisPoolP12DestructiblefP8_fvectorP10TakeHitDat", calls, none)
 {
+    uint32_t c0_01;
     uint32_t state;
     uint32_t contact;
     uint32_t v0Value;
@@ -521,10 +526,11 @@ TMB_ROUTINE(0x189650, "BlowDebris__16TimberDebrisPoolP12DestructiblefP8_fvectorP
         return;
     }
     call.open64(0x70, {{s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {ra, 0x50}, {s0, 0x10}});
-    f[0] = call.read<uint32_t>(0x4f93dc); // 0.01f
+    c0_01 = call.read<uint32_t>(0x4f93dc); // 0.01f
+    f[0] = c0_01;
     as<TimberDebrisPoolBlowDebrisFrame>(call.sp())->savedF20 = f[20];
     f[20] = f[12];
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], c0_01));
     call.move(s2, a1);
     call.move(s1, a2);
     call.move(s3, a3);
@@ -638,6 +644,8 @@ TMB_WAITS(0x189650);
 // +0xc cleared). f20/f21 saved at sp+0xb0/sp+0xb8.
 TMB_ROUTINE(0x189948, "Update__12TimberDebris", calls, none)
 {
+    uint32_t asFloat;
+    uint32_t c0_02;
     uint32_t v0Value;
     uint64_t v0Value2;
     uint32_t v1Value2;
@@ -736,9 +744,10 @@ afterApplyWorldForce:
 afterTimerGetUpdateRate:
     {
         f[0] = call.reg(v0);
-        f[0] = bozo::ps2f::fromInt(f[0]);
+        asFloat = bozo::ps2f::fromInt(f[0]);
+        f[0] = asFloat;
         const uint64_t s4Value2 = call.reg64(s4);
-        f[12] = bozo::fdiv(ctx, 0x3f800000u, f[0]);
+        f[12] = bozo::fdiv(ctx, 0x3f800000u, asFloat);
         call.leave(at, 0x3f800000);
         call.leave64(a0, s4Value2);
     }
@@ -757,10 +766,10 @@ afterClearForces:
     if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct)) return;
 afterMathfDotProduct:
     {
-        f[12] = call.read<uint32_t>(0x4f93ec); // 0.02f
+        c0_02 = call.read<uint32_t>(0x4f93ec); // 0.02f
         const uint32_t out = call.sp() + offsetof(TimberDebrisUpdateFrame, upVelocity);
         const uint32_t cs2 = as<TimberDebris>(timberDebrisSaved)->cs;
-        f[12] = bozo::fmul(ctx, f[0], f[12]);
+        f[12] = bozo::fmul(ctx, f[0], c0_02);
         const uint32_t a1Value3 = cs2 + 0x40;
         call.leave(a0, out);
         call.leave(a1, a1Value3);

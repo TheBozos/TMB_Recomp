@@ -98,6 +98,9 @@ TMB_ROUTINE(0x108f40, "attractGetMaxRangeForBeadBetweenGroups__15AttractorPoints
 // 0x1da1e8 into sp + 0x50); z the position's. s0 sp + 0x40, s1 the record, s2 center; f20 zero.
 TMB_ROUTINE(0x1097c8, "attractGetCenterOfGroup__15AttractorPointsP8_fvectori", calls, none)
 {
+    uint32_t asFloat;
+    uint32_t pi;
+    uint32_t product3;
     uint32_t rotation;
     enum
     {
@@ -162,17 +165,18 @@ TMB_ROUTINE(0x1097c8, "attractGetCenterOfGroup__15AttractorPointsP8_fvectori", c
             }
             goto done;
         }
-        f[14] = bozo::ps2f::fromInt(call.reg(v0));
-        f[0] = call.read<uint32_t>(kPi);
+        asFloat = bozo::ps2f::fromInt(call.reg(v0));
+        pi = call.read<uint32_t>(kPi);
+        f[0] = pi;
         call.leave(at, k180);
         f[1] = k180;
         call.leave(s0, call.sp() + offsetof(AttractorPointsAttractGetCenterOfGroupFrame, halfSizeX));
         f[20] = 0;
         call.move(a0, s0);
-        f[14] = bozo::fmul(ctx, f[14], f[0]);
+        product3 = bozo::fmul(ctx, asFloat, pi);
         f[12] = 0u;
         f[13] = 0u;
-        f[14] = bozo::fdiv(ctx, f[14], f[1]);
+        f[14] = bozo::fdiv(ctx, product3, f[1]);
         if (call.callGuest(8, kSetFVector, kSet))
             return;
         [[fallthrough]];
@@ -1036,6 +1040,15 @@ TMB_RESUMES(0x109ae8, 0x109b28u, 0x109b60u);
 // offset).
 TMB_ROUTINE(0x108c60, "attractGetGroupTestPointIsIn__15AttractorPointsP8_fvector", calls, none)
 {
+    uint32_t asFloat;
+    uint32_t c3_14159;
+    uint32_t product;
+    uint32_t x;
+    uint32_t localX2;
+    uint32_t width2;
+    uint32_t depth2;
+    uint32_t x2;
+    uint32_t y2;
     uint32_t rotation;
     uint32_t groups2;
     uint32_t attractNumGroups;
@@ -1113,15 +1126,16 @@ group:
     if (wide(rotation) != 0)
     {
         {
-            f[14] = bozo::ps2f::fromInt(rotation);
-            f[0] = call.read<uint32_t>(0x4f725c); // 3.14159f
+            asFloat = bozo::ps2f::fromInt(rotation);
+            c3_14159 = call.read<uint32_t>(0x4f725c); // 3.14159f
+            f[0] = c3_14159;
             f[1] = 0x43340000u;
             f[20] = 0;
             const uint64_t s0Value = call.reg64(s0);
-            f[14] = bozo::fmul(ctx, f[14], f[0]);
+            product = bozo::fmul(ctx, asFloat, c3_14159);
             f[12] = 0u;
             f[13] = 0u;
-            f[14] = bozo::fdiv(ctx, f[14], 0x43340000u);
+            f[14] = bozo::fdiv(ctx, product, 0x43340000u);
             call.leave(at, 0x43340000);
             call.leave64(a0, s0Value);
         }
@@ -1137,11 +1151,11 @@ group:
             f[1] = std::bit_cast<uint32_t>(as<FVector>(fvector)->x);
             const uint64_t a0Value2 = call.reg64(sp);
             // type: groups AttractGroup
-            f[0] = as<AttractGroup>(groups)->x;
+            x = as<AttractGroup>(groups)->x;
             const uint32_t a2Value = call.sp() + offsetof(AttractorPointsAttractGetGroupTestPointIsInFrame, localX);
             {
                 const uint32_t f2Value = std::bit_cast<uint32_t>(as<FVector>(fvector)->y);
-                const uint32_t difference = bozo::fsub(ctx, f[1], f[0]);
+                const uint32_t difference = bozo::fsub(ctx, f[1], x);
                 const uint32_t f3Value = std::bit_cast<uint32_t>(as<FVector>(fvector)->z);
                 as<AttractorPointsAttractGetGroupTestPointIsInFrame>(call.sp())->vecX = difference;
                 const uint32_t y = as<AttractGroup>(groups)->y;
@@ -1160,8 +1174,9 @@ group:
         }
         if (call.callGuest(8, kMathfMulVec, kLocal)) return;
     local:
-        f[1] = as<AttractorPointsAttractGetGroupTestPointIsInFrame>(call.sp())->localX;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[1]));
+        localX2 = as<AttractorPointsAttractGetGroupTestPointIsInFrame>(call.sp())->localX;
+        f[1] = localX2;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[20], localX2));
         if (!bozo::fcond(ctx))
         {
             call.leave(a0, fieldAt<&TheGame::attractNumGroups>(self + 0x250));
@@ -1170,8 +1185,9 @@ group:
         groups2 = element<&AttractorPoints::groups>(call.reg(s1));
         call.leave(v0, groups2);
         // type: v0 AttractGroup
-        f[0] = as<AttractGroup>(groups2)->width;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        width2 = as<AttractGroup>(groups2)->width;
+        f[0] = width2;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], width2));
         f[1] = as<AttractorPointsAttractGetGroupTestPointIsInFrame>(call.sp())->localY;
         if (!bozo::fcond(ctx))
             goto reloadCount;
@@ -1181,8 +1197,9 @@ group:
             call.leave(a0, fieldAt<&TheGame::attractNumGroups>(self + 0x250));
             goto nextGroup;
         }
-        f[0] = as<AttractGroup>(call.reg(v0))->depth;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        depth2 = as<AttractGroup>(call.reg(v0))->depth;
+        f[0] = depth2;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], depth2));
         if (!bozo::fcond(ctx))
         {
             call.leave(a0, fieldAt<&TheGame::attractNumGroups>(self + 0x250));
@@ -1192,9 +1209,10 @@ group:
         goto done;
     }
     // type: v1 AttractGroup
-    f[1] = as<AttractGroup>(call.reg(v1))->x;
+    x2 = as<AttractGroup>(call.reg(v1))->x;
+    f[1] = x2;
     f[2] = std::bit_cast<uint32_t>(as<FVector>(fvector)->x);
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[2]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(x2, f[2]));
     if (!bozo::fcond(ctx))
     {
         call.leave(s5, call.reg(s5) + 1);
@@ -1209,9 +1227,10 @@ group:
     call.leave(s5, call.reg(s5) + 1);
     if (!bozo::fcond(ctx))
         goto checkCount;
-    f[1] = as<AttractGroup>(call.reg(v1))->y;
+    y2 = as<AttractGroup>(call.reg(v1))->y;
+    f[1] = y2;
     f[2] = std::bit_cast<uint32_t>(as<FVector>(fvector)->y);
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[2]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(y2, f[2]));
     if (!bozo::fcond(ctx))
         goto checkCount;
     {
@@ -2244,6 +2263,9 @@ TMB_RESUMES(0x1095f0, 0x10962cu, 0x109658u, 0x109660u, 0x1096c8u, 0x109724u, 0x1
 // sp+0xa0..0xb0), s1 the area, s2 out, s0 sp+0x40.
 TMB_ROUTINE(0x1098e8, "attractGetRandomPositionInGroup__15AttractorPointsP8_fvectori", calls, none)
 {
+    uint32_t asFloat;
+    uint32_t c3_14159;
+    uint32_t product;
     uint32_t rotation;
     enum
     {
@@ -2309,14 +2331,15 @@ depthDrawn:
     if (wide(rotation) != 0)
     {
         {
-            f[14] = bozo::ps2f::fromInt(rotation);
-            f[0] = call.read<uint32_t>(0x4f7278); // 3.14159f
+            asFloat = bozo::ps2f::fromInt(rotation);
+            c3_14159 = call.read<uint32_t>(0x4f7278); // 3.14159f
+            f[0] = c3_14159;
             f[1] = 0x43340000u;
             const uint32_t s0Value = call.sp() + offsetof(AttractorPointsAttractGetRandomPositionInGroupFrame, offsetX);
             f[12] = f[20];
-            f[14] = bozo::fmul(ctx, f[14], f[0]);
+            product = bozo::fmul(ctx, asFloat, c3_14159);
             f[13] = f[20];
-            f[14] = bozo::fdiv(ctx, f[14], 0x43340000u);
+            f[14] = bozo::fdiv(ctx, product, 0x43340000u);
             call.leave(at, 0x43340000);
             call.leave(a0, s0Value);
             call.leave(s0, s0Value);

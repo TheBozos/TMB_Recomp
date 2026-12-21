@@ -77,6 +77,9 @@ using namespace tmb::decomp::frames;
 // else the entry popped. Returns the stack's depth. s0 the entry.
 TMB_ROUTINE(0x1c0248, "dbsPop__FP9_dbsstackPP9_hierhead", calls, v0)
 {
+    uint32_t x;
+    uint32_t y;
+    uint32_t z;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, ra = 31
@@ -107,19 +110,20 @@ TMB_ROUTINE(0x1c0248, "dbsPop__FP9_dbsstackPP9_hierhead", calls, v0)
         const uint32_t entry = call.reg(s0), out = call.reg(a3);
         {
             // type: entry DbsStack
-            f[0] = as<DbsStack>(entry)->x;
+            x = as<DbsStack>(entry)->x;
             const uint32_t a0Value = out + 0x10;
             const uint32_t nodes = as<DbsStack>(entry)->nodes;
             const uint32_t a1Value = entry + 0x10;
-            call.write<uint32_t>(out, f[0]);
+            call.write<uint32_t>(out, x);
             const uint32_t head = as<HierHeadRef>(nodes)->head;
-            f[0] = as<DbsStack>(entry)->y;
+            y = as<DbsStack>(entry)->y;
             const uint32_t animInst = as<DbsStack>(entry)->animInst;
-            call.write<uint32_t>(out + 4, f[0]);
+            call.write<uint32_t>(out + 4, y);
             element<&GameData::dbsStack>(call.reg(t0)) = head;
-            f[0] = as<DbsStack>(entry)->z;
+            z = as<DbsStack>(entry)->z;
+            f[0] = z;
             call.write<uint32_t>(out + 0x58, animInst);
-            call.write<uint32_t>(out + 8, f[0]);
+            call.write<uint32_t>(out + 8, z);
             call.leave(v0, animInst);
             call.leave(v1, head);
             call.leave(a0, a0Value);
@@ -972,6 +976,17 @@ TMB_WAITS(0x1c0c28);
 // are leaves. Ends when the stack is empty.
 TMB_ROUTINE(0x1c0300, "dbsTraverse__FPP9_hierheadPFP9_hierheadP8_fvectorPA3_f_vP8_fvector", calls, none)
 {
+    uint32_t positionX2;
+    uint32_t positionY2;
+    uint32_t anglePitch2;
+    uint32_t angleRoll;
+    uint32_t angleHeading;
+    uint32_t offsetX2;
+    uint32_t positionX3;
+    uint32_t positionY3;
+    uint32_t scaleY;
+    uint32_t positionZ3;
+    uint32_t scaleZ;
     uint32_t node3;
     uint64_t chanOffsetX;
     uint64_t chanOffsetY;
@@ -1581,16 +1596,16 @@ afterVisit4:
 opcode4:
     f[0] = std::bit_cast<uint32_t>(as<hierrotate>(hierLink)->translationX);
     call.move(a0, s4);
-    f[1] = as<DbsTraverseFrame>(call.sp())->positionX;
+    positionX2 = as<DbsTraverseFrame>(call.sp())->positionX;
     call.move(a1, s6);
-    f[2] = as<DbsTraverseFrame>(call.sp())->positionY;
+    positionY2 = as<DbsTraverseFrame>(call.sp())->positionY;
     call.move(a2, sp);
     {
-        const uint32_t sum4 = bozo::fadd(ctx, f[1], f[0]);
+        const uint32_t sum4 = bozo::fadd(ctx, positionX2, f[0]);
         const uint32_t positionZ2 = as<DbsTraverseFrame>(call.sp())->positionZ;
         as<DbsTraverseFrame>(call.sp())->offsetX = sum4;
         const uint32_t f0Value4 = std::bit_cast<uint32_t>(as<hierrotate>(hierLink)->translationY);
-        const uint32_t sum5 = bozo::fadd(ctx, f[2], f0Value4);
+        const uint32_t sum5 = bozo::fadd(ctx, positionY2, f0Value4);
         as<DbsTraverseFrame>(call.sp())->offsetY = sum5;
         const uint32_t f0Value5 = std::bit_cast<uint32_t>(as<hierrotate>(hierLink)->translationZ);
         const uint32_t sum6 = bozo::fadd(ctx, positionZ2, f0Value5);
@@ -1742,14 +1757,16 @@ opcode17:
     f[1] = std::bit_cast<uint32_t>(as<animtransform>(call.reg(s2))->angle0);
     call.move(a0, s3);
     call.leave(a1, as<DbsTraverseFrame>(call.sp())->anglesPtr);
-    f[1] = f[1] ^ 0x80000000;
-    as<DbsTraverseFrame>(call.sp())->anglePitch = f[1];
+    anglePitch2 = f[1] ^ 0x80000000;
+    as<DbsTraverseFrame>(call.sp())->anglePitch = anglePitch2;
     f[0] = std::bit_cast<uint32_t>(as<animtransform>(call.reg(s2))->angle1);
-    f[0] = f[0] ^ 0x80000000;
-    as<DbsTraverseFrame>(call.sp())->angleRoll = f[0];
+    angleRoll = f[0] ^ 0x80000000;
+    f[0] = angleRoll;
+    as<DbsTraverseFrame>(call.sp())->angleRoll = angleRoll;
     f[1] = std::bit_cast<uint32_t>(as<animtransform>(call.reg(s2))->angle2);
-    f[1] = f[1] ^ 0x80000000;
-    as<DbsTraverseFrame>(call.sp())->angleHeading = f[1];
+    angleHeading = f[1] ^ 0x80000000;
+    f[1] = angleHeading;
+    as<DbsTraverseFrame>(call.sp())->angleHeading = angleHeading;
     if (call.callGuest(8, kMathfRotMatrixPRH, kAfterMathfRotMatrixPRH)) return;
 afterMathfRotMatrixPRH:
     {
@@ -2108,26 +2125,26 @@ opcode30:
     if (call.callGuest(8, kMathfUnitMatrix, kAfterMathfUnitMatrix2)) return;
 afterMathfUnitMatrix2:
     {
-        f[0] = std::bit_cast<uint32_t>(as<hierscale>(hierLink)->scaleX);
+        offsetX2 = std::bit_cast<uint32_t>(as<hierscale>(hierLink)->scaleX);
         const uint64_t s4Value3 = call.reg64(s4);
-        f[2] = as<DbsTraverseFrame>(call.sp())->positionX;
-        as<DbsTraverseFrame>(call.sp())->offsetX = f[0];
-        f[3] = as<DbsTraverseFrame>(call.sp())->positionY;
-        f[0] = std::bit_cast<uint32_t>(as<hierscale>(hierLink)->scaleY);
-        f[4] = as<DbsTraverseFrame>(call.sp())->positionZ;
-        as<DbsTraverseFrame>(call.sp())->scaleY = f[0];
-        f[0] = std::bit_cast<uint32_t>(as<hierscale>(hierLink)->scaleZ);
+        positionX3 = as<DbsTraverseFrame>(call.sp())->positionX;
+        as<DbsTraverseFrame>(call.sp())->offsetX = offsetX2;
+        positionY3 = as<DbsTraverseFrame>(call.sp())->positionY;
+        scaleY = std::bit_cast<uint32_t>(as<hierscale>(hierLink)->scaleY);
+        positionZ3 = as<DbsTraverseFrame>(call.sp())->positionZ;
+        as<DbsTraverseFrame>(call.sp())->scaleY = scaleY;
+        scaleZ = std::bit_cast<uint32_t>(as<hierscale>(hierLink)->scaleZ);
         const uint32_t anglesPtr = as<DbsTraverseFrame>(call.sp())->anglesPtr;
         {
-            as<DbsTraverseFrame>(call.sp())->scaleZ = f[0];
+            as<DbsTraverseFrame>(call.sp())->scaleZ = scaleZ;
             const uint32_t f1Value8 = std::bit_cast<uint32_t>(as<hierscale>(hierLink)->offsetX);
-            const uint32_t sum7 = bozo::fadd(ctx, f[2], f1Value8);
+            const uint32_t sum7 = bozo::fadd(ctx, positionX3, f1Value8);
             as<DbsTraverseFrame>(call.sp())->positionX = sum7;
             const uint32_t f0Value13 = std::bit_cast<uint32_t>(as<hierscale>(hierLink)->offsetY);
-            const uint32_t sum8 = bozo::fadd(ctx, f[3], f0Value13);
+            const uint32_t sum8 = bozo::fadd(ctx, positionY3, f0Value13);
             as<DbsTraverseFrame>(call.sp())->positionY = sum8;
             const uint32_t f0Value14 = std::bit_cast<uint32_t>(as<hierscale>(hierLink)->offsetZ);
-            const uint32_t sum9 = bozo::fadd(ctx, f[4], f0Value14);
+            const uint32_t sum9 = bozo::fadd(ctx, positionZ3, f0Value14);
             as<DbsTraverseFrame>(call.sp())->positionZ = sum9;
             const uint32_t f0Value15 = std::bit_cast<uint32_t>(as<hierscale>(hierLink)->scaleX);
             const uint32_t quotient = bozo::fdiv(ctx, 0x3f800000u, f0Value15);

@@ -215,6 +215,14 @@ TMB_PORT_ORIGINAL(0x201660);
 // gRet. Frame 0x70.
 TMB_ROUTINE(0x201318, "bspVecTestIn__FP8_hierbspP8_fvectorT1", calls, none)
 {
+    uint32_t distanceFrom;
+    uint32_t c0_001;
+    uint32_t distanceTo;
+    uint32_t cminus0_001;
+    uint32_t cminus0_0012;
+    uint32_t distanceFrom2;
+    uint32_t distanceTo2;
+    uint32_t distanceFrom3;
     uint64_t crossXY2;
     uint64_t crossZW;
     uint32_t pointTree;
@@ -298,18 +306,22 @@ entry:
     call.leave(result, sdata->gRet);
     if (call.callGuest(8, kBspPlaneTest2Vec, kHaveDistances)) return;
 haveDistances:
-    f[3] = as<BspVecTestInFrame>(call.sp())->distanceFrom;
-    f[0] = call.read<uint32_t>(0x4fa884); // 0.001f
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[0]));
-    f[2] = as<BspVecTestInFrame>(call.sp())->distanceTo;
+    distanceFrom = as<BspVecTestInFrame>(call.sp())->distanceFrom;
+    f[3] = distanceFrom;
+    c0_001 = call.read<uint32_t>(0x4fa884); // 0.001f
+    f[0] = c0_001;
+    bozo::fcompare(ctx, bozo::ps2f::lt(distanceFrom, c0_001));
+    distanceTo = as<BspVecTestInFrame>(call.sp())->distanceTo;
+    f[2] = distanceTo;
     if (bozo::fcond(ctx))
     {
-        f[0] = call.read<uint32_t>(0x4fa888); // -0.001f
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[3]));
+        cminus0_001 = call.read<uint32_t>(0x4fa888); // -0.001f
+        f[0] = cminus0_001;
+        bozo::fcompare(ctx, bozo::ps2f::lt(cminus0_001, distanceFrom));
         if (bozo::fcond(ctx))
         {
-            as<BspVecTestInFrame>(call.sp())->distanceFrom = f[2];
-            f[3] = f[2];
+            as<BspVecTestInFrame>(call.sp())->distanceFrom = distanceTo;
+            f[3] = distanceTo;
         }
     d0Snapped:
         f[0] = call.read<uint32_t>(0x4fa88c); // 0.001f
@@ -318,8 +330,9 @@ snapD1:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
     if (bozo::fcond(ctx))
     {
-        f[0] = call.read<uint32_t>(0x4fa890); // -0.001f
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[2]));
+        cminus0_0012 = call.read<uint32_t>(0x4fa890); // -0.001f
+        f[0] = cminus0_0012;
+        bozo::fcompare(ctx, bozo::ps2f::lt(cminus0_0012, f[2]));
         if (!bozo::fcond(ctx))
             goto pickSide;
         as<BspVecTestInFrame>(call.sp())->distanceTo = f[3];
@@ -424,9 +437,10 @@ nearTraced:
     call.leave64(ra, as<BspVecTestInFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != 0)
         goto epilogue;
-    f[1] = as<BspVecTestInFrame>(call.sp())->distanceFrom;
+    distanceFrom2 = as<BspVecTestInFrame>(call.sp())->distanceFrom;
+    f[1] = distanceFrom2;
     f[0] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::le(0u, f[1]));
+    bozo::fcompare(ctx, bozo::ps2f::le(0u, distanceFrom2));
     if (!bozo::fcond(ctx))
     {
         call.leave(v0, call.read<uint16_t>((call.reg(node) + 0xc)));
@@ -502,8 +516,9 @@ hit:
     call.write<uint32_t>(call.reg(result) + 0x18, f[0]);
     f[1] = std::bit_cast<uint32_t>(as<hierbsp>(call.reg(node))->planeD);
     call.write<uint32_t>(call.reg(result) + 0x20, f[1]);
-    f[0] = as<BspVecTestInFrame>(call.sp())->distanceTo;
-    call.write<uint32_t>(call.reg(result) + 0x24, f[0]);
+    distanceTo2 = as<BspVecTestInFrame>(call.sp())->distanceTo;
+    f[0] = distanceTo2;
+    call.write<uint32_t>(call.reg(result) + 0x24, distanceTo2);
     if (wide(pointTree) != 0)
     {
         call.leave(a1, call.sp() + offsetof(BspVecTestInFrame, crossXY));
@@ -518,9 +533,10 @@ hit:
         call.write<uint16_t>(call.reg(result) + 0x2e, call.reg(v0));
     }
 orient:
-    f[1] = as<BspVecTestInFrame>(call.sp())->distanceFrom;
+    distanceFrom3 = as<BspVecTestInFrame>(call.sp())->distanceFrom;
+    f[1] = distanceFrom3;
     f[0] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], 0u));
+    bozo::fcompare(ctx, bozo::ps2f::lt(distanceFrom3, 0u));
     call.leave64(ra, as<BspVecTestInFrame>(call.sp())->savedRa);
     if (!bozo::fcond(ctx))
         goto epilogue;

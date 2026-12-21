@@ -298,6 +298,10 @@ TMB_ROUTINE(0x142890, "AddMessage__3Hudiii", leaf, none)
 // either case; the turbo's is jumped to when there is none. s0 this, f20 the fraction (saved at sp + 0x20).
 TMB_ROUTINE(0x13c088, "updateEnergyAndTurbo__3Hud", calls, none)
 {
+    uint32_t product;
+    uint32_t turbo2;
+    uint32_t asFloat;
+    uint32_t asFloat2;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, ra = 31
@@ -319,11 +323,11 @@ TMB_ROUTINE(0x13c088, "updateEnergyAndTurbo__3Hud", calls, none)
         const uint32_t hud = self;
         f[0] = call.read<uint32_t>(hud + width);
         f[2] = call.read<uint32_t>(hud + right);
-        f[1] = bozo::fmul(ctx, f[20], f[0]);
+        product = bozo::fmul(ctx, f[20], f[0]);
         const uint32_t vector = call.read<uint32_t>(call.read<uint32_t>(hud + element) + 4) + 0x20;
         call.leave(v0, vector);
         {
-            const uint32_t difference = bozo::fsub(ctx, f[0], f[1]);
+            const uint32_t difference = bozo::fsub(ctx, f[0], product);
             const uint32_t difference2 = bozo::fsub(ctx, f[2], difference);
             as<Vu1ObjData>(vector - 0x20)->barX1 = std::bit_cast<float>(static_cast<uint32_t>(difference2));
             as<Vu1ObjData>(vector - 0x20)->barX0 = std::bit_cast<float>(static_cast<uint32_t>(difference2));
@@ -345,8 +349,9 @@ TMB_ROUTINE(0x13c088, "updateEnergyAndTurbo__3Hud", calls, none)
         const uint32_t vehicle = as<Hud>(hud)->vehicle;
         call.leave(v0, vehicle);
         f[0] = 0;
-        f[1] = as<Vehicle>(vehicle)->turbo;
-        bozo::fcompare(ctx, bozo::ps2f::le(0u, f[1]));
+        turbo2 = as<Vehicle>(vehicle)->turbo;
+        f[1] = turbo2;
+        bozo::fcompare(ctx, bozo::ps2f::le(0u, turbo2));
         call.leave(a1, 0);
         if (!bozo::fcond(ctx))
         {
@@ -394,10 +399,12 @@ TMB_ROUTINE(0x13c088, "updateEnergyAndTurbo__3Hud", calls, none)
         call.jumpGuest(kSetSwitch);
         return;
     }
-    f[1] = bozo::ps2f::fromInt(static_cast<uint32_t>(turbo));
+    asFloat = bozo::ps2f::fromInt(static_cast<uint32_t>(turbo));
+    f[1] = asFloat;
     call.leave(a0, as<Hud>(hud)->energyBarSwitch);
-    f[0] = bozo::ps2f::fromInt(as<Vehicle>(vehicle)->energyMax);
-    f[20] = bozo::fdiv(ctx, f[1], f[0]);
+    asFloat2 = bozo::ps2f::fromInt(as<Vehicle>(vehicle)->energyMax);
+    f[0] = asFloat2;
+    f[20] = bozo::fdiv(ctx, asFloat, asFloat2);
     if (call.callGuest(8, kSetSwitch, kTurboShown))
         return;
     place(0x860, 0x8b0, 0x8ac);
@@ -412,6 +419,7 @@ TMB_RESUMES(0x13c088, 0x13c0d8u, 0x13c110u, 0x13c14cu);
 // the byte 1 when +0x9b0 is 1, else 2. s0 the vehicle (then the heat as a double), s1 this, s2 1.
 TMB_ROUTINE(0x13c4d0, "updateMachineGunOverheat__3Hud", calls, none)
 {
+    uint32_t asFloat;
     uint32_t overheatElement;
     uint32_t overheatElement2;
     uint32_t overheatElement3;
@@ -507,8 +515,8 @@ TMB_ROUTINE(0x13c4d0, "updateMachineGunOverheat__3Hud", calls, none)
             const uint32_t atValue = k576;
             f[1] = k576;
             const uint32_t v0Value = curTics - overheatFlashTics;
-            f[0] = bozo::ps2f::fromInt(v0Value);
-            f[0] = bozo::fdiv(ctx, f[0], f[1]);
+            asFloat = bozo::ps2f::fromInt(v0Value);
+            f[0] = bozo::fdiv(ctx, asFloat, f[1]);
             call.leave(at, atValue);
             call.leave(v0, v0Value);
             call.leave(v1, overheatFlashTics);
@@ -971,6 +979,16 @@ TMB_WAITS(0x140098);
 // loop with a checkpoint. s2 this.
 TMB_ROUTINE(0x13d660, "InitAfterDbLoad__3Hud", calls, none)
 {
+    uint32_t radarOffsetX;
+    uint32_t radarOffsetY;
+    uint32_t radarOffsetZ;
+    uint32_t weaponOffsetY;
+    uint32_t weaponOffsetZ;
+    uint32_t radarOffsetSplitX;
+    uint32_t radarOffsetSplitY;
+    uint32_t radarOffsetSplitZ;
+    uint32_t weaponOffsetSplitX;
+    uint32_t weaponOffsetSplitZ;
     uint32_t gameMode;
     uint32_t v0Value;
     uint32_t game;
@@ -1067,30 +1085,40 @@ L_13d6c8:
         if (!taken)
         {
             {
-                f[11] = call.read<uint32_t>(0x4f81a0); // -2.32f
-                f[10] = call.read<uint32_t>(0x4f81a4); // 4.16998f
-                f[0] = call.read<uint32_t>(0x4f81a8); // 0.62f
+                radarOffsetX = call.read<uint32_t>(0x4f81a0); // -2.32f
+                f[11] = radarOffsetX;
+                radarOffsetY = call.read<uint32_t>(0x4f81a4); // 4.16998f
+                f[10] = radarOffsetY;
+                radarOffsetZ = call.read<uint32_t>(0x4f81a8); // 0.62f
+                f[0] = radarOffsetZ;
                 f[1] = 0x3fe00000u;
-                f[2] = call.read<uint32_t>(0x4f81ac); // 3.969981f
-                f[3] = call.read<uint32_t>(0x4f81b0); // -0.31f
-                f[4] = call.read<uint32_t>(0x4f81b4); // -1.245f
-                f[5] = call.read<uint32_t>(0x4f81b8); // 3.579999f
-                f[6] = call.read<uint32_t>(0x4f81bc); // 1.46f
-                f[7] = call.read<uint32_t>(0x4f81c0); // 0.76f
+                weaponOffsetY = call.read<uint32_t>(0x4f81ac); // 3.969981f
+                f[2] = weaponOffsetY;
+                weaponOffsetZ = call.read<uint32_t>(0x4f81b0); // -0.31f
+                f[3] = weaponOffsetZ;
+                radarOffsetSplitX = call.read<uint32_t>(0x4f81b4); // -1.245f
+                f[4] = radarOffsetSplitX;
+                radarOffsetSplitY = call.read<uint32_t>(0x4f81b8); // 3.579999f
+                f[5] = radarOffsetSplitY;
+                radarOffsetSplitZ = call.read<uint32_t>(0x4f81bc); // 1.46f
+                f[6] = radarOffsetSplitZ;
+                weaponOffsetSplitX = call.read<uint32_t>(0x4f81c0); // 0.76f
+                f[7] = weaponOffsetSplitX;
                 f[8] = 0x40600000u;
-                f[9] = call.read<uint32_t>(0x4f81c4); // -1.1799f
-                as<Hud>(self)->radarOffsetX = f[11];
-                as<Hud>(self)->radarOffsetY = f[10];
-                as<Hud>(self)->radarOffsetZ = f[0];
+                weaponOffsetSplitZ = call.read<uint32_t>(0x4f81c4); // -1.1799f
+                f[9] = weaponOffsetSplitZ;
+                as<Hud>(self)->radarOffsetX = radarOffsetX;
+                as<Hud>(self)->radarOffsetY = radarOffsetY;
+                as<Hud>(self)->radarOffsetZ = radarOffsetZ;
                 as<Hud>(self)->weaponOffsetX = 0x3fe00000u;
-                as<Hud>(self)->weaponOffsetY = f[2];
-                as<Hud>(self)->weaponOffsetZ = f[3];
-                as<Hud>(self)->radarOffsetSplitX = f[4];
-                as<Hud>(self)->radarOffsetSplitY = f[5];
-                as<Hud>(self)->radarOffsetSplitZ = f[6];
-                as<Hud>(self)->weaponOffsetSplitX = f[7];
+                as<Hud>(self)->weaponOffsetY = weaponOffsetY;
+                as<Hud>(self)->weaponOffsetZ = weaponOffsetZ;
+                as<Hud>(self)->radarOffsetSplitX = radarOffsetSplitX;
+                as<Hud>(self)->radarOffsetSplitY = radarOffsetSplitY;
+                as<Hud>(self)->radarOffsetSplitZ = radarOffsetSplitZ;
+                as<Hud>(self)->weaponOffsetSplitX = weaponOffsetSplitX;
                 as<Hud>(self)->weaponOffsetSplitY = 0x40600000u;
-                as<Hud>(self)->weaponOffsetSplitZ = f[9];
+                as<Hud>(self)->weaponOffsetSplitZ = weaponOffsetSplitZ;
                 call.leave(at, 0x40600000);
                 call.leave(v0, 0x26);
                 call.leave(v1, 0x5a);
@@ -1265,6 +1293,21 @@ TMB_WAITS(0x13d660);
 // (+0x5e0, +0x858..+0x8d4) read and the switches' words written as the original. s0 this.
 TMB_ROUTINE(0x13c1a8, "updateHealthBar__3Hud", calls, none)
 {
+    uint32_t health3;
+    uint32_t c0_01;
+    uint32_t product;
+    uint32_t difference;
+    uint32_t c0_7;
+    uint32_t c0_72;
+    uint32_t c0_11;
+    uint32_t c0_73;
+    uint32_t health4;
+    uint32_t c0_012;
+    uint32_t product2;
+    uint32_t difference2;
+    uint32_t c0_74;
+    uint32_t c0_75;
+    uint32_t c0_76;
     uint32_t vehicle;
     uint32_t vehicle2;
     uint32_t healthBar3;
@@ -1332,8 +1375,9 @@ TMB_ROUTINE(0x13c1a8, "updateHealthBar__3Hud", calls, none)
     vehicle = as<Hud>(hudSaved)->vehicle;
     call.leave(v0, vehicle);
     f[21] = 0;
-    f[0] = as<Vehicle>(vehicle)->health;
-    bozo::fcompare(ctx, bozo::ps2f::lt(0u, f[0]));
+    health3 = as<Vehicle>(vehicle)->health;
+    f[0] = health3;
+    bozo::fcompare(ctx, bozo::ps2f::lt(0u, health3));
     call.leave(a0, as<Hud>(hudSaved)->healthBarSwitch);
     if (bozo::fcond(ctx))
     {
@@ -1358,32 +1402,35 @@ TMB_ROUTINE(0x13c1a8, "updateHealthBar__3Hud", calls, none)
         }
         else
         {
-            f[0] = call.read<uint32_t>(0x4f8144); // 0.01f
-            f[20] = bozo::fadd(ctx, f[20], f[0]);
+            c0_01 = call.read<uint32_t>(0x4f8144); // 0.01f
+            f[20] = bozo::fadd(ctx, f[20], c0_01);
             f[0] = as<Hud>(hudSaved)->healthBarLength;
         }
         {
             f[1] = as<Hud>(hudSaved)->healthBarPos;
-            f[3] = bozo::fmul(ctx, f[20], f[0]);
+            product = bozo::fmul(ctx, f[20], f[0]);
+            f[3] = product;
             const uint32_t healthBar2 = as<Hud>(hudSaved)->healthBar;
             f[2] = 0x3f000000u;
             vuData = as<hierobject>(healthBar2)->vuData;
-            f[0] = bozo::fsub(ctx, f[0], f[3]);
+            f[0] = bozo::fsub(ctx, f[0], product);
             call.leave(at, 0x3f000000);
             call.leave(v0, vuData);
         }
         bozo::fcompare(ctx, bozo::ps2f::lt(0x3f000000u, f[20]));
         call.leave(v0, vuData + 0x20);
-        f[1] = bozo::fsub(ctx, f[1], f[0]);
-        as<Vu1ObjData>(call.reg(v0) - 0x20)->healthBarX1 = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
-        as<Vu1ObjData>(call.reg(v0) - 0x20)->healthBarX0 = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
+        difference = bozo::fsub(ctx, f[1], f[0]);
+        f[1] = difference;
+        as<Vu1ObjData>(call.reg(v0) - 0x20)->healthBarX1 = std::bit_cast<float>(static_cast<uint32_t>(difference));
+        as<Vu1ObjData>(call.reg(v0) - 0x20)->healthBarX0 = std::bit_cast<float>(static_cast<uint32_t>(difference));
         if (bozo::fcond(ctx))
         {
             healthBar3 = as<Hud>(hudSaved)->healthBar;
             call.leave(v0, healthBar3);
-            f[0] = call.read<uint32_t>(0x4f8148); // 0.7f
+            c0_7 = call.read<uint32_t>(0x4f8148); // 0.7f
+            f[0] = c0_7;
             as<hierobject>(healthBar3)->colorB = std::bit_cast<float>(static_cast<uint32_t>(f[21]));
-            as<hierobject>(healthBar3)->colorG = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+            as<hierobject>(healthBar3)->colorG = std::bit_cast<float>(static_cast<uint32_t>(c0_7));
             as<hierobject>(healthBar3)->colorR = std::bit_cast<float>(static_cast<uint32_t>(f[21]));
             goto afterHierSetSwitch3;
         }
@@ -1394,17 +1441,20 @@ TMB_ROUTINE(0x13c1a8, "updateHealthBar__3Hud", calls, none)
         call.leave(v0, healthBar4);
         if (bozo::fcond(ctx))
         {
-            f[0] = call.read<uint32_t>(0x4f814c); // 0.7f
+            c0_72 = call.read<uint32_t>(0x4f814c); // 0.7f
+            f[0] = c0_72;
             as<hierobject>(healthBar4)->colorB = std::bit_cast<float>(static_cast<uint32_t>(f[21]));
-            as<hierobject>(healthBar4)->colorG = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-            as<hierobject>(healthBar4)->colorR = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+            as<hierobject>(healthBar4)->colorG = std::bit_cast<float>(static_cast<uint32_t>(c0_72));
+            as<hierobject>(healthBar4)->colorR = std::bit_cast<float>(static_cast<uint32_t>(c0_72));
             goto afterHierSetSwitch3;
         }
-        f[0] = call.read<uint32_t>(0x4f8150); // 0.11f
-        f[1] = call.read<uint32_t>(0x4f8154); // 0.7f
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
+        c0_11 = call.read<uint32_t>(0x4f8150); // 0.11f
+        f[0] = c0_11;
+        c0_73 = call.read<uint32_t>(0x4f8154); // 0.7f
+        f[1] = c0_73;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[20], c0_11));
         as<hierobject>(call.reg(v0))->colorB = std::bit_cast<float>(static_cast<uint32_t>(f[21]));
-        as<hierobject>(call.reg(v0))->colorR = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
+        as<hierobject>(call.reg(v0))->colorR = std::bit_cast<float>(static_cast<uint32_t>(c0_73));
         as<hierobject>(call.reg(v0))->colorG = std::bit_cast<float>(static_cast<uint32_t>(f[21]));
         if (!bozo::fcond(ctx))
             goto afterHierSetSwitch3;
@@ -1467,9 +1517,10 @@ L_13c318:
         call.leave(a0, as<Hud>(hudSaved)->enemyHealthBarSwitch);
         goto L_13c478;
     }
-    f[3] = as<Vehicle>(call.reg(a1))->health;
+    health4 = as<Vehicle>(call.reg(a1))->health;
+    f[3] = health4;
     f[0] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::lt(0u, f[3]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(0u, health4));
     call.leave(v0, 0x1b0000);
     if (!bozo::fcond(ctx))
         goto L_13c474;
@@ -1533,32 +1584,35 @@ afterHierSetSwitch4:
     }
     else
     {
-        f[0] = call.read<uint32_t>(0x4f8158); // 0.01f
-        f[20] = bozo::fadd(ctx, f[20], f[0]);
+        c0_012 = call.read<uint32_t>(0x4f8158); // 0.01f
+        f[20] = bozo::fadd(ctx, f[20], c0_012);
         f[0] = as<Hud>(hudSaved)->enemyHealthBarLength;
     }
     {
         f[1] = as<Hud>(hudSaved)->enemyHealthBarPos;
-        f[3] = bozo::fmul(ctx, f[20], f[0]);
+        product2 = bozo::fmul(ctx, f[20], f[0]);
+        f[3] = product2;
         const uint32_t enemyHealthBar = as<Hud>(hudSaved)->enemyHealthBar;
         f[2] = 0x3f000000u;
         vuData2 = as<hierobject>(enemyHealthBar)->vuData;
-        f[0] = bozo::fsub(ctx, f[0], f[3]);
+        f[0] = bozo::fsub(ctx, f[0], product2);
         call.leave(at, 0x3f000000);
         call.leave(v0, vuData2);
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(0x3f000000u, f[20]));
     call.leave(v0, vuData2 + 0x20);
-    f[1] = bozo::fsub(ctx, f[1], f[0]);
-    as<Vu1ObjData>(call.reg(v0) - 0x20)->barX1 = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
-    as<Vu1ObjData>(call.reg(v0) - 0x20)->barX0 = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
+    difference2 = bozo::fsub(ctx, f[1], f[0]);
+    f[1] = difference2;
+    as<Vu1ObjData>(call.reg(v0) - 0x20)->barX1 = std::bit_cast<float>(static_cast<uint32_t>(difference2));
+    as<Vu1ObjData>(call.reg(v0) - 0x20)->barX0 = std::bit_cast<float>(static_cast<uint32_t>(difference2));
     if (bozo::fcond(ctx))
     {
         enemyHealthBar2 = as<Hud>(hudSaved)->enemyHealthBar;
         call.leave(v0, enemyHealthBar2);
-        f[0] = call.read<uint32_t>(0x4f815c); // 0.7f
+        c0_74 = call.read<uint32_t>(0x4f815c); // 0.7f
+        f[0] = c0_74;
         as<hierobject>(enemyHealthBar2)->colorB = std::bit_cast<float>(static_cast<uint32_t>(0u));
-        as<hierobject>(enemyHealthBar2)->colorG = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+        as<hierobject>(enemyHealthBar2)->colorG = std::bit_cast<float>(static_cast<uint32_t>(c0_74));
         as<hierobject>(enemyHealthBar2)->colorR = std::bit_cast<float>(static_cast<uint32_t>(0u));
         goto L_13c4b4;
     }
@@ -1569,17 +1623,19 @@ afterHierSetSwitch4:
     call.leave(v0, enemyHealthBar3);
     if (bozo::fcond(ctx))
     {
-        f[0] = call.read<uint32_t>(0x4f8160); // 0.7f
+        c0_75 = call.read<uint32_t>(0x4f8160); // 0.7f
+        f[0] = c0_75;
         // type: v0 hierobject
         as<hierobject>(enemyHealthBar3)->colorB = std::bit_cast<float>(static_cast<uint32_t>(f[4]));
-        as<hierobject>(enemyHealthBar3)->colorG = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-        as<hierobject>(enemyHealthBar3)->colorR = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+        as<hierobject>(enemyHealthBar3)->colorG = std::bit_cast<float>(static_cast<uint32_t>(c0_75));
+        as<hierobject>(enemyHealthBar3)->colorR = std::bit_cast<float>(static_cast<uint32_t>(c0_75));
         goto L_13c4b4;
     }
-    f[0] = call.read<uint32_t>(0x4f8164); // 0.7f
+    c0_76 = call.read<uint32_t>(0x4f8164); // 0.7f
+    f[0] = c0_76;
     // type: v0 hierobject
     as<hierobject>(call.reg(v0))->colorB = std::bit_cast<float>(static_cast<uint32_t>(f[4]));
-    as<hierobject>(call.reg(v0))->colorR = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+    as<hierobject>(call.reg(v0))->colorR = std::bit_cast<float>(static_cast<uint32_t>(c0_76));
     as<hierobject>(call.reg(v0))->colorG = std::bit_cast<float>(static_cast<uint32_t>(f[4]));
     goto L_13c4b4;
 L_13c474:
@@ -2030,6 +2086,15 @@ TMB_WAITS(0x142918);
 // soft-float helpers (fptodp, dpadd, dpcmp, dptofp).
 TMB_ROUTINE(0x1402a0, "AddRadarSignal__3HudiP8_fvector9_bliptypef", calls, none)
 {
+    uint32_t positionWord;
+    uint32_t positionWord42;
+    uint32_t offsetX;
+    uint32_t product10;
+    uint32_t sum2;
+    uint32_t radarX3;
+    uint32_t c0_785;
+    uint32_t product11;
+    uint32_t blipY;
     uint32_t asInt2;
     uint32_t asInt3;
     uint32_t asInt4;
@@ -2152,13 +2217,15 @@ TMB_ROUTINE(0x1402a0, "AddRadarSignal__3HudiP8_fvector9_bliptypef", calls, none)
     if (call.reg64(s5) != wide(vehicleKind))
         // type: v1 Vehicle
         goto otherVehicle;
-    f[0] = as<Vehicle>(call.reg(v1))->positionWord;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[4]));
+    positionWord = as<Vehicle>(call.reg(v1))->positionWord;
+    f[0] = positionWord;
+    bozo::fcompare(ctx, bozo::ps2f::eq(positionWord, f[4]));
     f[3] = std::bit_cast<uint32_t>(as<FVector>(fvector)->y);
     if (!bozo::fcond(ctx))
         goto relativeFromY;
-    f[0] = as<Vehicle>(call.reg(v1))->positionWord4;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[3]));
+    positionWord42 = as<Vehicle>(call.reg(v1))->positionWord4;
+    f[0] = positionWord42;
+    bozo::fcompare(ctx, bozo::ps2f::eq(positionWord42, f[3]));
     call.leave64(ra, as<HudAddRadarSignalFrame>(call.sp())->savedRa);
     if (bozo::fcond(ctx))
         goto done;
@@ -2173,11 +2240,11 @@ relative:
     call.leave(a0, call.reg(v1) + 0xd0);
     f[2] = std::bit_cast<uint32_t>(as<FVector>(fvector)->z);
     call.move(a1, sp);
-    f[1] = bozo::fsub(ctx, f[4], f[1]);
+    offsetX = bozo::fsub(ctx, f[4], f[1]);
     call.leave(a2, call.sp() + offsetof(HudAddRadarSignalFrame, radarX));
     call.leave(s3, hudSaved + 0x534);
     {
-        as<HudAddRadarSignalFrame>(call.sp())->offsetX = f[1];
+        as<HudAddRadarSignalFrame>(call.sp())->offsetX = offsetX;
         const uint32_t positionWord4 = as<Vehicle>(call.reg(v1))->positionWord4;
         const uint32_t difference = bozo::fsub(ctx, f[3], positionWord4);
         as<HudAddRadarSignalFrame>(call.sp())->offsetY = difference;
@@ -2198,12 +2265,14 @@ transformed:
             f[1] = product;
         }
         const uint32_t blipCount = as<Hud>(hudSaved)->blipCount;
-        f[0] = bozo::fmul(ctx, radarY, radarY);
+        product10 = bozo::fmul(ctx, radarY, radarY);
+        f[0] = product10;
         const uint32_t v0Value = call.reg(s3) + blipCount;
         element<&Hud::blipShown>(v0Value) = 1u;
-        f[12] = bozo::fadd(ctx, f[1], f[0]);
+        sum2 = bozo::fadd(ctx, f[1], product10);
+        f[12] = sum2;
         const uint32_t blipCount2 = as<Hud>(hudSaved)->blipCount;
-        f[20] = bozo::fsqrt(ctx, f[12]);
+        f[20] = bozo::fsqrt(ctx, sum2);
         const uint32_t v0Value2 = blipCount2 << 2;
         hud9 = hudSaved + v0Value2;
         call.leave(v0, hud9);
@@ -2222,7 +2291,8 @@ transformed:
     call.leave(at, 0x447a0000); // 1000.0f
     f[4] = 0x447a0000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], 0x447a0000u));
-    f[3] = as<HudAddRadarSignalFrame>(call.sp())->radarX;
+    radarX3 = as<HudAddRadarSignalFrame>(call.sp())->radarX;
+    f[3] = radarX3;
     if (bozo::fcond(ctx))
     {
         call.leave(at, 0x3f000000); // 0.5f
@@ -2233,7 +2303,7 @@ transformed:
             const uint32_t product3 = bozo::fmul(ctx, f[22], half);
             const uint32_t quotient = bozo::fdiv(ctx, 0x447a0000u, product2);
             const uint32_t quotient2 = bozo::fdiv(ctx, 0x447a0000u, product3);
-            const uint32_t quotient3 = bozo::fdiv(ctx, f[3], quotient);
+            const uint32_t quotient3 = bozo::fdiv(ctx, radarX3, quotient);
             const uint32_t quotient4 = bozo::fdiv(ctx, radarY2, quotient2);
             as<HudAddRadarSignalFrame>(call.sp())->radarX = quotient3;
             as<HudAddRadarSignalFrame>(call.sp())->radarY = quotient4;
@@ -2282,8 +2352,9 @@ edgeAngle:
     wrapped:
         f[21] = f[0];
     }
-    f[0] = call.read<uint32_t>(0x4f81e0); // 0.785f
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[21]));
+    c0_785 = call.read<uint32_t>(0x4f81e0); // 0.785f
+    f[0] = c0_785;
+    bozo::fcompare(ctx, bozo::ps2f::lt(c0_785, f[21]));
     if (bozo::fcond(ctx))
     {
         f[12] = f[21];
@@ -2411,12 +2482,12 @@ checkRim:
             if (call.callGuest(8, kCosf, kRimCos)) return;
         rimCos:
             {
-                f[0] = bozo::fmul(ctx, f[0], f[22]);
+                product11 = bozo::fmul(ctx, f[0], f[22]);
                 f[1] = 0x3f000000u;
                 const uint32_t blipCount3 = as<Hud>(hudSaved)->blipCount;
                 {
                     const uint32_t product4 = bozo::fmul(ctx, f[20], 0x3f000000u);
-                    const uint32_t f0Value = f[0] ^ 0x80000000;
+                    const uint32_t f0Value = product11 ^ 0x80000000;
                     as<HudAddRadarSignalFrame>(call.sp())->radarY = product4;
                     as<HudAddRadarSignalFrame>(call.sp())->radarX = f0Value;
                     f[0] = f0Value;
@@ -2464,8 +2535,9 @@ checkRim:
     {
         const uint32_t v0Value11 = blipCount4 << 2;
         const uint32_t hud4 = hudSaved + v0Value11;
-        f[0] = bozo::ps2f::toInt(f[2]);
-        as<Hud>(hud4)->blipY[0] = f[0];
+        blipY = bozo::ps2f::toInt(f[2]);
+        f[0] = blipY;
+        as<Hud>(hud4)->blipY[0] = blipY;
         call.leave(v0, hud4);
     }
     if (!bozo::fcond(ctx))
@@ -2654,6 +2726,12 @@ TMB_RESUMES(0x1402a0, 0x14037cu, 0x1403c8u, 0x140448u, 0x140474u, 0x140480u, 0x1
 // divide-by-zero traps (bozo_break 7).
 TMB_ROUTINE(0x13c5f0, "updateWeaponDisplay__3Hud", calls, none)
 {
+    uint32_t rgbNonselected;
+    uint32_t alphaNonselected;
+    uint32_t redSelected;
+    uint32_t greenSelected;
+    uint32_t blueSelected;
+    uint32_t alphaSelected;
     uint64_t flags488Byte43;
     uint64_t lo;
     uint64_t hi;
@@ -2837,23 +2915,25 @@ row:
             // type: hierswitch5 hierswitch
             as<hierswitch>(hierswitch5)->selected = call.reg(t9);
             const uint32_t name = as<WeaponRow>(weaponRow)->name;
-            f[0] = sdata->rgbNonselected;
-            f[1] = sdata->alphaNonselected;
+            rgbNonselected = sdata->rgbNonselected;
+            f[0] = rgbNonselected;
+            alphaNonselected = sdata->alphaNonselected;
+            f[1] = alphaNonselected;
             // type: name hierswitch
             const uint32_t hierobject2 = as<hierswitch>(name)->children[1];
             const uint32_t name2 = as<WeaponRow>(weaponRow4)->name;
             // type: hierobject2 hierobject
-            as<hierobject>(hierobject2)->colorScale = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
-            as<hierobject>(hierobject2)->colorR = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+            as<hierobject>(hierobject2)->colorScale = std::bit_cast<float>(static_cast<uint32_t>(alphaNonselected));
+            as<hierobject>(hierobject2)->colorR = std::bit_cast<float>(static_cast<uint32_t>(rgbNonselected));
             const uint32_t v1Value2 = name2 + a2Value;
-            as<hierobject>(hierobject2)->colorG = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-            as<hierobject>(hierobject2)->colorB = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+            as<hierobject>(hierobject2)->colorG = std::bit_cast<float>(static_cast<uint32_t>(rgbNonselected));
+            as<hierobject>(hierobject2)->colorB = std::bit_cast<float>(static_cast<uint32_t>(rgbNonselected));
             const uint32_t hierobject3 = element<&hierswitch::children>(v1Value2 + 0xc);
             // type: hierobject3 hierobject
-            as<hierobject>(hierobject3)->colorScale = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
-            as<hierobject>(hierobject3)->colorR = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-            as<hierobject>(hierobject3)->colorG = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-            as<hierobject>(hierobject3)->colorB = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+            as<hierobject>(hierobject3)->colorScale = std::bit_cast<float>(static_cast<uint32_t>(alphaNonselected));
+            as<hierobject>(hierobject3)->colorR = std::bit_cast<float>(static_cast<uint32_t>(rgbNonselected));
+            as<hierobject>(hierobject3)->colorG = std::bit_cast<float>(static_cast<uint32_t>(rgbNonselected));
+            as<hierobject>(hierobject3)->colorB = std::bit_cast<float>(static_cast<uint32_t>(rgbNonselected));
             call.leave(v0, name);
             call.leave(v1, v1Value2);
             call.leave(a0, hierobject3);
@@ -2960,11 +3040,15 @@ nextRow:
         call.leave(v0, 0xc);
         call.leave64(a3, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), 0xcu));
         {
-            f[2] = sdata->redSelected;
-            f[3] = sdata->greenSelected;
+            redSelected = sdata->redSelected;
+            f[2] = redSelected;
+            greenSelected = sdata->greenSelected;
+            f[3] = greenSelected;
             const uint32_t a2Value2 = call.reg(a2) << 2;
-            f[1] = sdata->blueSelected;
-            f[0] = sdata->alphaSelected;
+            blueSelected = sdata->blueSelected;
+            f[1] = blueSelected;
+            alphaSelected = sdata->alphaSelected;
+            f[0] = alphaSelected;
             const uint32_t weaponRow13 = call.reg(s1) + call.reg(a3);
             const uint32_t weaponRow3 = call.reg(s2) + call.reg(a3);
             // type: weaponRow3 WeaponRow 4
@@ -2975,16 +3059,16 @@ nextRow:
             const uint32_t hierobject5 = as<hierswitch>(hierswitch9)->children[1];
             const uint32_t launcher = name4 + a2Value2;
             // type: hierobject5 hierobject
-            as<hierobject>(hierobject5)->colorScale = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-            as<hierobject>(hierobject5)->colorR = std::bit_cast<float>(static_cast<uint32_t>(f[2]));
-            as<hierobject>(hierobject5)->colorG = std::bit_cast<float>(static_cast<uint32_t>(f[3]));
-            as<hierobject>(hierobject5)->colorB = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
+            as<hierobject>(hierobject5)->colorScale = std::bit_cast<float>(static_cast<uint32_t>(alphaSelected));
+            as<hierobject>(hierobject5)->colorR = std::bit_cast<float>(static_cast<uint32_t>(redSelected));
+            as<hierobject>(hierobject5)->colorG = std::bit_cast<float>(static_cast<uint32_t>(greenSelected));
+            as<hierobject>(hierobject5)->colorB = std::bit_cast<float>(static_cast<uint32_t>(blueSelected));
             const uint32_t hierobject6 = as<Launcher>(launcher - 0x17c)->weaponAmmo[1];
             // type: hierobject6 hierobject
-            as<hierobject>(hierobject6)->colorScale = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-            as<hierobject>(hierobject6)->colorR = std::bit_cast<float>(static_cast<uint32_t>(f[2]));
-            as<hierobject>(hierobject6)->colorG = std::bit_cast<float>(static_cast<uint32_t>(f[3]));
-            as<hierobject>(hierobject6)->colorB = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
+            as<hierobject>(hierobject6)->colorScale = std::bit_cast<float>(static_cast<uint32_t>(alphaSelected));
+            as<hierobject>(hierobject6)->colorR = std::bit_cast<float>(static_cast<uint32_t>(redSelected));
+            as<hierobject>(hierobject6)->colorG = std::bit_cast<float>(static_cast<uint32_t>(greenSelected));
+            as<hierobject>(hierobject6)->colorB = std::bit_cast<float>(static_cast<uint32_t>(blueSelected));
             call.leave(v0, launcher);
             call.leave(v1, weaponRow13);
             call.leave(a0, hierobject6);
@@ -3506,6 +3590,17 @@ TMB_RESUMES(0x13c5f0, 0x13c670u, 0x13c980u, 0x13cad0u, 0x13cb30u);
 // The divisions by 60 keep the compiler's divide-by-zero traps.
 TMB_ROUTINE(0x141fc0, "BuildReticleStuff__3HudP6QwData", calls, none)
 {
+    uint32_t c0_1;
+    uint32_t aimX2;
+    uint32_t aimY;
+    uint32_t aimZ;
+    uint32_t aimX3;
+    uint32_t aimY2;
+    uint32_t aimZ2;
+    uint32_t screenX;
+    uint32_t asInt;
+    uint32_t screenY;
+    uint32_t asInt2;
     uint32_t skillReticleTimer2;
     uint32_t skillReticleTimer3;
     uint32_t skillReticleTimer4;
@@ -3751,21 +3846,25 @@ toTarget:
         const uint64_t s0Value2 = call.reg64(s0);
         const uint32_t game3 = sdata->game;
         const uint64_t s0Value3 = call.reg64(s0);
-        f[0] = call.read<uint32_t>(0x4f8204); // 0.1f
+        c0_1 = call.read<uint32_t>(0x4f8204); // 0.1f
+        f[0] = c0_1;
         const uint32_t v0Value4 = playerIndex2 << 2;
-        f[3] = as<HudBuildReticleStuffFrame>(call.sp())->aimX;
+        aimX2 = as<HudBuildReticleStuffFrame>(call.sp())->aimX;
         const uint32_t v1Value4 = game3 + call.reg(s1);
-        f[2] = as<HudBuildReticleStuffFrame>(call.sp())->aimY;
+        aimY = as<HudBuildReticleStuffFrame>(call.sp())->aimY;
         const uint32_t v1Value5 = v1Value4 + v0Value4;
-        f[1] = as<HudBuildReticleStuffFrame>(call.sp())->aimZ;
-        f[3] = bozo::fmul(ctx, f[3], f[0]);
-        f[2] = bozo::fmul(ctx, f[2], f[0]);
+        aimZ = as<HudBuildReticleStuffFrame>(call.sp())->aimZ;
+        aimX3 = bozo::fmul(ctx, aimX2, c0_1);
+        f[3] = aimX3;
+        aimY2 = bozo::fmul(ctx, aimY, c0_1);
+        f[2] = aimY2;
         const uint32_t cs3 = element<&Camera::cs>(v1Value5 + 0x370);
-        f[1] = bozo::fmul(ctx, f[1], f[0]);
-        as<HudBuildReticleStuffFrame>(call.sp())->aimX = f[3];
+        aimZ2 = bozo::fmul(ctx, aimZ, c0_1);
+        f[1] = aimZ2;
+        as<HudBuildReticleStuffFrame>(call.sp())->aimX = aimX3;
         const uint32_t a1Value3 = cs3 + 0x10;
-        as<HudBuildReticleStuffFrame>(call.sp())->aimY = f[2];
-        as<HudBuildReticleStuffFrame>(call.sp())->aimZ = f[1];
+        as<HudBuildReticleStuffFrame>(call.sp())->aimY = aimY2;
+        as<HudBuildReticleStuffFrame>(call.sp())->aimZ = aimZ2;
         call.leave(v0, v0Value4);
         call.leave(v1, v1Value5);
         call.leave64(a0, s0Value2);
@@ -3780,14 +3879,17 @@ aimPoint:
     if (call.callGuest(8, kMathfTransform3dTo2d, kProjected)) return;
 projected:
     {
-        f[0] = as<HudBuildReticleStuffFrame>(call.sp())->screenX;
+        screenX = as<HudBuildReticleStuffFrame>(call.sp())->screenX;
         centerX2 = as<HudBuildReticleStuffFrame>(call.sp())->centerX;
-        f[2] = bozo::ps2f::toInt(f[0]);
-        const uint32_t v1Value6 = f[2];
-        f[1] = as<HudBuildReticleStuffFrame>(call.sp())->screenY;
+        asInt = bozo::ps2f::toInt(screenX);
+        f[2] = asInt;
+        const uint32_t v1Value6 = asInt;
+        screenY = as<HudBuildReticleStuffFrame>(call.sp())->screenY;
+        f[1] = screenY;
         const uint32_t v0Value5 = centerX2 - 0x9e;
-        f[0] = bozo::ps2f::toInt(f[1]);
-        const uint32_t a1Value4 = f[0];
+        asInt2 = bozo::ps2f::toInt(screenY);
+        f[0] = asInt2;
+        const uint32_t a1Value4 = asInt2;
         v0Value6 = static_cast<int64_t>(wide(v0Value5)) < static_cast<int64_t>(wide(v1Value6));
         call.leave(v1, v1Value6);
         call.leave(a0, centerX2);
@@ -4327,6 +4429,17 @@ TMB_WAITS(0x141fc0);
 // s0 this, s2 m, s1 1, t0 / a2 the shell, t1 the last n; the angle passed at sp+0.
 TMB_ROUTINE(0x13b880, "updateCounters__3Hud", calls, none)
 {
+    uint32_t livesDialTarget;
+    uint32_t rotX;
+    uint32_t enemiesDialTarget;
+    uint32_t enemiesDialAngle;
+    uint32_t enemiesTensDialAngle;
+    uint32_t enemiesDialTarget2;
+    uint32_t enemiesTensDialTarget;
+    uint32_t enemiesDialAngle2;
+    uint32_t enemiesDialTarget3;
+    uint32_t enemiesDialAngle3;
+    uint32_t enemiesDialTarget4;
     uint32_t a0Value2;
     uint32_t a1Value;
     uint32_t a1Value3;
@@ -4688,8 +4801,9 @@ nDownAngle:
 readNCurrent:
     f[12] = as<Hud>(self)->livesDialAngle;
 stepN:
-    f[0] = as<Hud>(self)->livesDialTarget;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[12], f[0]));
+    livesDialTarget = as<Hud>(self)->livesDialTarget;
+    f[0] = livesDialTarget;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[12], livesDialTarget));
     call.leave(a2, sdata->shell);
     if (bozo::fcond(ctx))
     {
@@ -4843,10 +4957,11 @@ byRange:
     {
         const uint32_t enemiesDialTens = as<Hud>(self)->enemiesDialTens;
         const uint64_t a1Value7 = call.reg64(sp);
-        f[0] = call.read<uint32_t>(0x4f8130); // -1.25664f
+        rotX = call.read<uint32_t>(0x4f8130); // -1.25664f
+        f[0] = rotX;
         const uint32_t angles9 = enemiesDialTens + 0x10;
         as<HudUpdateCountersFrame>(call.sp())->rotY = 0;
-        as<HudUpdateCountersFrame>(call.sp())->rotX = f[0];
+        as<HudUpdateCountersFrame>(call.sp())->rotX = rotX;
         as<HudUpdateCountersFrame>(call.sp())->rotZ = 0;
         call.leave(a0, angles9);
         call.leave64(a1, a1Value7);
@@ -4932,8 +5047,9 @@ tensFixed:
         f[12] = as<Hud>(self)->enemiesDialAngle;
     }
 stepTens:
-    f[0] = as<Hud>(self)->enemiesDialTarget;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[12], f[0]));
+    enemiesDialTarget = as<Hud>(self)->enemiesDialTarget;
+    f[0] = enemiesDialTarget;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[12], enemiesDialTarget));
     if (!bozo::fcond(ctx))
     {
         as<Hud>(self)->lastEnemiesLeft = call.reg(s2);
@@ -4983,9 +5099,10 @@ notTens:
         if (c)
             goto eightsNotFromTens;
     }
-    f[0] = call.read<uint32_t>(0x4f8134); // -2.51327f
+    enemiesDialAngle = call.read<uint32_t>(0x4f8134); // -2.51327f
+    f[0] = enemiesDialAngle;
     call.leave(a0, call.reg(a0) - call.reg(s2));
-    as<Hud>(self)->enemiesDialAngle = f[0];
+    as<Hud>(self)->enemiesDialAngle = enemiesDialAngle;
     if (call.callGuest(8, kLitodp, kEightsFromTensDouble)) return;
 eightsFromTensDouble:
     {
@@ -5009,9 +5126,10 @@ eightsFromTensAdded:
     call.move(a0, v0);
     if (call.callGuest(8, kDptofp, kEightsFromTensAngle)) return;
 eightsFromTensAngle:
-    f[1] = call.read<uint32_t>(0x4f8138); // -1.25664f
+    enemiesTensDialAngle = call.read<uint32_t>(0x4f8138); // -1.25664f
+    f[1] = enemiesTensDialAngle;
     as<Hud>(self)->enemiesDialTarget = f[0];
-    as<Hud>(self)->enemiesTensDialAngle = f[1];
+    as<Hud>(self)->enemiesTensDialAngle = enemiesTensDialAngle;
     as<Hud>(self)->enemiesTensDialTarget = 0;
     goto readEightsCurrent;
 eightsNotFromTens:
@@ -5085,8 +5203,9 @@ eightsDownAngle:
 readEightsCurrent:
     f[12] = as<Hud>(self)->enemiesDialAngle;
 stepEights:
-    f[0] = as<Hud>(self)->enemiesDialTarget;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[12], f[0]));
+    enemiesDialTarget2 = as<Hud>(self)->enemiesDialTarget;
+    f[0] = enemiesDialTarget2;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[12], enemiesDialTarget2));
     if (!bozo::fcond(ctx))
     {
         f[12] = as<Hud>(self)->enemiesTensDialAngle;
@@ -5122,8 +5241,9 @@ stepEights:
     eightsStepped:
         f[12] = as<Hud>(self)->enemiesTensDialAngle;
     }
-    f[0] = as<Hud>(self)->enemiesTensDialTarget;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[12], f[0]));
+    enemiesTensDialTarget = as<Hud>(self)->enemiesTensDialTarget;
+    f[0] = enemiesTensDialTarget;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[12], enemiesTensDialTarget));
     if (!bozo::fcond(ctx))
     {
         as<Hud>(self)->lastEnemiesLeft = call.reg(s2);
@@ -5172,9 +5292,10 @@ notEights:
         if (c)
             goto foursNotFromEights;
     }
-    f[0] = call.read<uint32_t>(0x4f813c); // -5.02655f
+    enemiesDialAngle2 = call.read<uint32_t>(0x4f813c); // -5.02655f
+    f[0] = enemiesDialAngle2;
     call.leave(a0, call.reg(a0) - call.reg(s2));
-    as<Hud>(self)->enemiesDialAngle = f[0];
+    as<Hud>(self)->enemiesDialAngle = enemiesDialAngle2;
     if (call.callGuest(8, kLitodp, kFoursFromEightsDouble)) return;
 foursFromEightsDouble:
     {
@@ -5264,8 +5385,9 @@ foursDownAngle:
     as<Hud>(self)->enemiesDialTarget = f[0];
     f[12] = as<Hud>(self)->enemiesDialAngle;
 stepFours:
-    f[0] = as<Hud>(self)->enemiesDialTarget;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[12], f[0]));
+    enemiesDialTarget3 = as<Hud>(self)->enemiesDialTarget;
+    f[0] = enemiesDialTarget3;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[12], enemiesDialTarget3));
     if (!bozo::fcond(ctx))
     {
         as<Hud>(self)->lastEnemiesLeft = call.reg(s2);
@@ -5319,9 +5441,10 @@ ones:
             goto onesNotFromFours;
     }
     {
-        f[0] = call.read<uint32_t>(0x4f8140); // -5.02655f
+        enemiesDialAngle3 = call.read<uint32_t>(0x4f8140); // -5.02655f
+        f[0] = enemiesDialAngle3;
         const uint32_t a0Value19 = 4u - call.reg(s2);
-        as<Hud>(self)->enemiesDialAngle = f[0];
+        as<Hud>(self)->enemiesDialAngle = enemiesDialAngle3;
         call.leave(a0, a0Value19);
     }
     if (call.callGuest(8, kLitodp, kOnesFromFoursDouble)) return;
@@ -5407,8 +5530,9 @@ onesDownAngle:
     as<Hud>(self)->enemiesDialTarget = f[0];
     f[12] = as<Hud>(self)->enemiesDialAngle;
 stepOnes:
-    f[0] = as<Hud>(self)->enemiesDialTarget;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[12], f[0]));
+    enemiesDialTarget4 = as<Hud>(self)->enemiesDialTarget;
+    f[0] = enemiesDialTarget4;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[12], enemiesDialTarget4));
     if (!bozo::fcond(ctx))
     {
         as<Hud>(self)->lastEnemiesLeft = call.reg(s2);

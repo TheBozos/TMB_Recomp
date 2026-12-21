@@ -128,6 +128,9 @@ TMB_ROUTINE(0x201708, "skeletonPush__FPP9_hierheadsPA3_A3_f", calls, none)
 // fp skel, s4 inst, s3 the channel values, s1 the node, s0 its matrix, s2 sp+0x40, s7 sp+0x90, s5/s6 node indexes.
 TMB_ROUTINE(0x2017b8, "skeletonTraverse", calls, none)
 {
+    uint32_t negAngle02;
+    uint32_t negAngle1;
+    uint32_t negAngle2;
     uint64_t weightChannel;
     uint64_t angleChannel0;
     uint32_t childCount;
@@ -452,14 +455,16 @@ checkWeight:
     }
     call.move(a0, s0);
     call.leave(a1, as<SkeletonTraverseFrame>(call.sp())->anglesPtr);
-    f[1] = f[1] ^ 0x80000000;
-    as<SkeletonTraverseFrame>(call.sp())->negAngle0 = f[1];
+    negAngle02 = f[1] ^ 0x80000000;
+    as<SkeletonTraverseFrame>(call.sp())->negAngle0 = negAngle02;
     f[0] = std::bit_cast<uint32_t>(as<animtransform>(node)->angle1);
-    f[0] = f[0] ^ 0x80000000;
-    as<SkeletonTraverseFrame>(call.sp())->negAngle1 = f[0];
+    negAngle1 = f[0] ^ 0x80000000;
+    f[0] = negAngle1;
+    as<SkeletonTraverseFrame>(call.sp())->negAngle1 = negAngle1;
     f[1] = std::bit_cast<uint32_t>(as<animtransform>(node)->angle2);
-    f[1] = f[1] ^ 0x80000000;
-    as<SkeletonTraverseFrame>(call.sp())->negAngle2 = f[1];
+    negAngle2 = f[1] ^ 0x80000000;
+    f[1] = negAngle2;
+    as<SkeletonTraverseFrame>(call.sp())->negAngle2 = negAngle2;
     if (call.callGuest(8, kMathfRotMatrixPRH, kAfterMathfRotMatrixPRH)) return;
 afterMathfRotMatrixPRH:
     {

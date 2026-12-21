@@ -150,6 +150,21 @@ TMB_WAITS(0x15ddc8);
 // eight arc handles are then updated (0x1e2670) with their clut offsets. f20..f22 saved at sp+0x140..sp+0x150.
 TMB_ROUTINE(0x15ca70, "RoofTopUpdate__Fv", calls, none)
 {
+    uint32_t centreY;
+    uint32_t flameY;
+    uint32_t centreY5;
+    uint32_t flameY2;
+    uint32_t centreX9;
+    uint32_t flameX2;
+    uint32_t centreY6;
+    uint32_t centreZ9;
+    uint32_t flameY3;
+    uint32_t centreY7;
+    uint32_t flameY4;
+    uint32_t centreY8;
+    uint32_t flameY5;
+    uint32_t centreY9;
+    uint32_t flameY6;
     uint32_t a1Value4;
     uint32_t s4Value;
     uint32_t v1Value6;
@@ -876,12 +891,13 @@ afterMathfRand7:
         }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf12)) return;
     afterMathfRandf12:
-        f[1] = as<RoofTopUpdateFrame>(call.sp())->centreY;
+        centreY = as<RoofTopUpdateFrame>(call.sp())->centreY;
         f[12] = f[22];
         call.leave(at, 0x42480000); // 50.0f
         f[13] = 0x42480000u;
-        f[1] = bozo::fadd(ctx, f[1], f[0]);
-        as<RoofTopUpdateFrame>(call.sp())->flameY = f[1];
+        flameY = bozo::fadd(ctx, centreY, f[0]);
+        f[1] = flameY;
+        as<RoofTopUpdateFrame>(call.sp())->flameY = flameY;
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf13)) return;
     afterMathfRandf13:
         {
@@ -969,12 +985,13 @@ afterMathfRandf16:
     }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf17)) return;
 afterMathfRandf17:
-    f[1] = as<RoofTopUpdateFrame>(call.sp())->centreY;
+    centreY5 = as<RoofTopUpdateFrame>(call.sp())->centreY;
     f[12] = f[22];
     call.leave(at, 0x42480000); // 50.0f
     f[13] = 0x42480000u;
-    f[1] = bozo::fadd(ctx, f[1], f[0]);
-    as<RoofTopUpdateFrame>(call.sp())->flameY = f[1];
+    flameY2 = bozo::fadd(ctx, centreY5, f[0]);
+    f[1] = flameY2;
+    as<RoofTopUpdateFrame>(call.sp())->flameY = flameY2;
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf18)) return;
 afterMathfRandf18:
     {
@@ -1061,22 +1078,25 @@ burst1:
         }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf21)) return;
     afterMathfRandf21:
-        f[1] = as<RoofTopUpdateFrame>(call.sp())->centreX;
+        centreX9 = as<RoofTopUpdateFrame>(call.sp())->centreX;
         f[13] = f[20];
         call.leave(at, 0xc2480000); // -50.0f
         f[12] = 0xc2480000u;
-        f[1] = bozo::fadd(ctx, f[1], f[0]);
-        as<RoofTopUpdateFrame>(call.sp())->flameX = f[1];
+        flameX2 = bozo::fadd(ctx, centreX9, f[0]);
+        f[1] = flameX2;
+        as<RoofTopUpdateFrame>(call.sp())->flameX = flameX2;
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf22)) return;
     afterMathfRandf22:
-        f[1] = as<RoofTopUpdateFrame>(call.sp())->centreY;
+        centreY6 = as<RoofTopUpdateFrame>(call.sp())->centreY;
         f[13] = f[20];
-        f[2] = as<RoofTopUpdateFrame>(call.sp())->centreZ;
-        f[1] = bozo::fadd(ctx, f[1], f[0]);
+        centreZ9 = as<RoofTopUpdateFrame>(call.sp())->centreZ;
+        f[2] = centreZ9;
+        flameY3 = bozo::fadd(ctx, centreY6, f[0]);
+        f[1] = flameY3;
         call.leave(at, 0x41f00000); // 30.0f
         f[12] = 0x41f00000u;
-        as<RoofTopUpdateFrame>(call.sp())->flameZ = f[2];
-        as<RoofTopUpdateFrame>(call.sp())->flameY = f[1];
+        as<RoofTopUpdateFrame>(call.sp())->flameZ = centreZ9;
+        as<RoofTopUpdateFrame>(call.sp())->flameY = flameY3;
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf23)) return;
     afterMathfRandf23:
         f[13] = 0;
@@ -1530,12 +1550,13 @@ afterMathfRandf39:
     }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf40)) return;
 afterMathfRandf40:
-    f[1] = as<RoofTopUpdateFrame>(call.sp())->centreY;
+    centreY7 = as<RoofTopUpdateFrame>(call.sp())->centreY;
     f[12] = f[22];
     call.leave(at, 0x42480000); // 50.0f
     f[13] = 0x42480000u;
-    f[1] = bozo::fadd(ctx, f[1], f[0]);
-    as<RoofTopUpdateFrame>(call.sp())->flameY = f[1];
+    flameY4 = bozo::fadd(ctx, centreY7, f[0]);
+    f[1] = flameY4;
+    as<RoofTopUpdateFrame>(call.sp())->flameY = flameY4;
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf41)) return;
 afterMathfRandf41:
     {
@@ -1992,12 +2013,13 @@ afterMathfRand31:
         }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf58)) return;
     afterMathfRandf58:
-        f[1] = as<RoofTopUpdateFrame>(call.sp())->centreY;
+        centreY8 = as<RoofTopUpdateFrame>(call.sp())->centreY;
         f[12] = f[22];
         call.leave(at, 0x42200000); // 40.0f
         f[13] = 0x42200000u;
-        f[1] = bozo::fadd(ctx, f[1], f[0]);
-        as<RoofTopUpdateFrame>(call.sp())->flameY = f[1];
+        flameY5 = bozo::fadd(ctx, centreY8, f[0]);
+        f[1] = flameY5;
+        as<RoofTopUpdateFrame>(call.sp())->flameY = flameY5;
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf59)) return;
     afterMathfRandf59:
         {
@@ -2088,12 +2110,13 @@ afterMathfRandf62:
     }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf63)) return;
 afterMathfRandf63:
-    f[1] = as<RoofTopUpdateFrame>(call.sp())->centreY;
+    centreY9 = as<RoofTopUpdateFrame>(call.sp())->centreY;
     f[12] = f[22];
     call.leave(at, 0x42480000); // 50.0f
     f[13] = 0x42480000u;
-    f[1] = bozo::fadd(ctx, f[1], f[0]);
-    as<RoofTopUpdateFrame>(call.sp())->flameY = f[1];
+    flameY6 = bozo::fadd(ctx, centreY9, f[0]);
+    f[1] = flameY6;
+    as<RoofTopUpdateFrame>(call.sp())->flameY = flameY6;
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf64)) return;
 afterMathfRandf64:
     {

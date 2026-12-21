@@ -3903,6 +3903,23 @@ TMB_WAITS(0x19e490);
 // 0x16), size * 1.35f * 16 at 0xd8. s0 0.5, s1 this, s2 n, s3 the size, s4 lines, s5 small, s6 title, f20 1.35f.
 TMB_ROUTINE(0x19f118, "textSize__9UiMemCardbbb", calls, none)
 {
+    uint32_t asFloat;
+    uint32_t sum;
+    uint32_t product;
+    uint32_t asInt;
+    uint32_t asFloat2;
+    uint32_t product2;
+    uint32_t product3;
+    uint32_t asInt2;
+    uint32_t asFloat3;
+    uint32_t c1_6;
+    uint32_t product4;
+    uint32_t product5;
+    uint32_t asInt3;
+    uint32_t asFloat4;
+    uint32_t product6;
+    uint32_t product7;
+    uint32_t asInt4;
     uint32_t lineHeight2;
     uint64_t lo;
     enum
@@ -4072,19 +4089,21 @@ size:
     smallColour:
         {
             f[0] = call.reg(s3);
-            f[0] = bozo::ps2f::fromInt(f[0]);
+            asFloat = bozo::ps2f::fromInt(f[0]);
             const uint64_t savedRa = as<UiMemCardTextSizeFrame>(call.sp())->savedRa;
             const uint64_t savedS6 = as<UiMemCardTextSizeFrame>(call.sp())->savedS6;
-            f[0] = bozo::fadd(ctx, f[0], f[0]);
+            sum = bozo::fadd(ctx, asFloat, asFloat);
             const uint64_t savedS5 = as<UiMemCardTextSizeFrame>(call.sp())->savedS5;
             const uint64_t savedS4 = as<UiMemCardTextSizeFrame>(call.sp())->savedS4;
             const uint64_t savedS3 = as<UiMemCardTextSizeFrame>(call.sp())->savedS3;
-            f[0] = bozo::fmul(ctx, f[0], 0x41800000u);
+            product = bozo::fmul(ctx, sum, 0x41800000u);
+            f[0] = product;
             const uint64_t savedS2 = as<UiMemCardTextSizeFrame>(call.sp())->savedS2;
             const uint64_t savedS1 = as<UiMemCardTextSizeFrame>(call.sp())->savedS1;
             const uint64_t savedS0 = as<UiMemCardTextSizeFrame>(call.sp())->savedS0;
-            f[1] = bozo::ps2f::toInt(f[0]);
-            const uint32_t a2Value2 = f[1];
+            asInt = bozo::ps2f::toInt(product);
+            f[1] = asInt;
+            const uint32_t a2Value2 = asInt;
             f[20] = as<UiMemCardTextSizeFrame>(call.sp())->savedF20;
             call.leave(at, 0x41800000);
             call.leave(a0, 0);
@@ -4119,19 +4138,21 @@ size:
         titleLinesColour:
             {
                 f[0] = call.reg(s3);
-                f[0] = bozo::ps2f::fromInt(f[0]);
+                asFloat2 = bozo::ps2f::fromInt(f[0]);
                 const uint64_t savedRa2 = as<UiMemCardTextSizeFrame>(call.sp())->savedRa;
                 const uint64_t savedS62 = as<UiMemCardTextSizeFrame>(call.sp())->savedS6;
-                f[0] = bozo::fmul(ctx, f[0], f[20]);
+                product2 = bozo::fmul(ctx, asFloat2, f[20]);
                 const uint64_t savedS52 = as<UiMemCardTextSizeFrame>(call.sp())->savedS5;
                 const uint64_t savedS42 = as<UiMemCardTextSizeFrame>(call.sp())->savedS4;
                 const uint64_t savedS32 = as<UiMemCardTextSizeFrame>(call.sp())->savedS3;
-                f[0] = bozo::fmul(ctx, f[0], 0x41800000u);
+                product3 = bozo::fmul(ctx, product2, 0x41800000u);
+                f[0] = product3;
                 const uint64_t savedS22 = as<UiMemCardTextSizeFrame>(call.sp())->savedS2;
                 const uint64_t savedS12 = as<UiMemCardTextSizeFrame>(call.sp())->savedS1;
                 const uint64_t savedS02 = as<UiMemCardTextSizeFrame>(call.sp())->savedS0;
-                f[1] = bozo::ps2f::toInt(f[0]);
-                const uint32_t a2Value3 = f[1];
+                asInt2 = bozo::ps2f::toInt(product3);
+                f[1] = asInt2;
+                const uint32_t a2Value3 = asInt2;
                 f[20] = as<UiMemCardTextSizeFrame>(call.sp())->savedF20;
                 call.leave(at, 0x41800000);
                 call.leave(a0, 0);
@@ -4159,20 +4180,22 @@ size:
     titleColour:
         {
             f[0] = call.reg(s3);
-            f[0] = bozo::ps2f::fromInt(f[0]);
-            f[1] = call.read<uint32_t>(0x4f95d8); // 1.6f
+            asFloat3 = bozo::ps2f::fromInt(f[0]);
+            c1_6 = call.read<uint32_t>(0x4f95d8); // 1.6f
             f[2] = 0x41800000u;
             const uint64_t savedRa3 = as<UiMemCardTextSizeFrame>(call.sp())->savedRa;
-            f[0] = bozo::fmul(ctx, f[0], f[1]);
+            product4 = bozo::fmul(ctx, asFloat3, c1_6);
             const uint64_t savedS63 = as<UiMemCardTextSizeFrame>(call.sp())->savedS6;
             const uint64_t savedS53 = as<UiMemCardTextSizeFrame>(call.sp())->savedS5;
             const uint64_t savedS43 = as<UiMemCardTextSizeFrame>(call.sp())->savedS4;
-            f[0] = bozo::fmul(ctx, f[0], 0x41800000u);
+            product5 = bozo::fmul(ctx, product4, 0x41800000u);
+            f[0] = product5;
             const uint64_t savedS33 = as<UiMemCardTextSizeFrame>(call.sp())->savedS3;
             const uint64_t savedS23 = as<UiMemCardTextSizeFrame>(call.sp())->savedS2;
             const uint64_t savedS13 = as<UiMemCardTextSizeFrame>(call.sp())->savedS1;
-            f[1] = bozo::ps2f::toInt(f[0]);
-            const uint32_t a2Value4 = f[1];
+            asInt3 = bozo::ps2f::toInt(product5);
+            f[1] = asInt3;
+            const uint32_t a2Value4 = asInt3;
             const uint64_t savedS03 = as<UiMemCardTextSizeFrame>(call.sp())->savedS0;
             f[20] = as<UiMemCardTextSizeFrame>(call.sp())->savedF20;
             call.leave(at, 0x41800000);
@@ -4201,19 +4224,21 @@ size:
 plainColour:
     {
         f[0] = call.reg(s3);
-        f[0] = bozo::ps2f::fromInt(f[0]);
+        asFloat4 = bozo::ps2f::fromInt(f[0]);
         const uint64_t savedRa4 = as<UiMemCardTextSizeFrame>(call.sp())->savedRa;
         const uint64_t savedS64 = as<UiMemCardTextSizeFrame>(call.sp())->savedS6;
-        f[0] = bozo::fmul(ctx, f[0], f[20]);
+        product6 = bozo::fmul(ctx, asFloat4, f[20]);
         const uint64_t savedS54 = as<UiMemCardTextSizeFrame>(call.sp())->savedS5;
         const uint64_t savedS44 = as<UiMemCardTextSizeFrame>(call.sp())->savedS4;
         const uint64_t savedS34 = as<UiMemCardTextSizeFrame>(call.sp())->savedS3;
-        f[0] = bozo::fmul(ctx, f[0], 0x41800000u);
+        product7 = bozo::fmul(ctx, product6, 0x41800000u);
+        f[0] = product7;
         const uint64_t savedS24 = as<UiMemCardTextSizeFrame>(call.sp())->savedS2;
         const uint64_t savedS14 = as<UiMemCardTextSizeFrame>(call.sp())->savedS1;
         const uint64_t savedS04 = as<UiMemCardTextSizeFrame>(call.sp())->savedS0;
-        f[1] = bozo::ps2f::toInt(f[0]);
-        const uint32_t a2Value5 = f[1];
+        asInt4 = bozo::ps2f::toInt(product7);
+        f[1] = asInt4;
+        const uint32_t a2Value5 = asInt4;
         f[20] = as<UiMemCardTextSizeFrame>(call.sp())->savedF20;
         call.leave(at, 0x41800000);
         call.leave(a0, 0);
@@ -7011,6 +7036,8 @@ TMB_WAITS(0x1a19f0);
 // card with room's pad (-1 none); s7 the ports; fp -1.
 TMB_ROUTINE(0x1a1318, "checkSizeOnAllCards__9UiMemCard", calls, none)
 {
+    uint32_t address;
+    uint32_t address2;
     uint32_t cardsScanned;
     uint32_t cardExists_985;
     uint32_t exitOnNoCard_986;
@@ -7441,7 +7468,8 @@ promptMtap:
         call.leave(v1, sLOTS_984);
         call.leave(a1, a1Value2);
         call.leave(s0, 0);
-        call.leave(s1, sym::PROMPT_982.address);
+        address = sym::PROMPT_982.address;
+        call.leave(s1, address);
         linePointer = call.reg(s1);
     }
 spaceLine:
@@ -7505,7 +7533,8 @@ noCard:
         const uint32_t v0Value10 = static_cast<int64_t>(0ull) < 2;
         call.leave(v0, v0Value10);
         call.leave(s0, 0);
-        call.leave(s1, sym::NOCARD_PROMPT_983.address);
+        address2 = sym::NOCARD_PROMPT_983.address;
+        call.leave(s1, address2);
         linePointer = call.reg(s1);
     }
 noCardLine:
@@ -7611,6 +7640,7 @@ TMB_WAITS(0x1a1318);
 // state (+0x0) = 2, return 0. s0 the line, then &data; s1 the line pointer; s2 this; t6 / t5 the shell.
 TMB_ROUTINE(0x1a04d0, "saveGlobalData__9UiMemCard", calls, none)
 {
+    uint32_t brightness;
     uint32_t textY;
     uint32_t a1Value38;
     uint32_t line4Text;
@@ -7868,12 +7898,13 @@ line:
             const uint64_t v0Value18 = globalWord86 & 0xffffffffffffc003ull;
             const uint32_t musicVolume = fieldAt<&ShellInfo::musicVolume>(t0Value2 + 0x2170);
             a3Value = globalWord02 & 0xfffffffffffc0003ull;
-            f[0] = fieldAt<&ShellInfo::brightness>(t0Value2 + 0x2174);
+            brightness = fieldAt<&ShellInfo::brightness>(t0Value2 + 0x2174);
+            f[0] = brightness;
             const uint64_t t6Value = call.reg64(t6);
             const uint64_t a0Value8 = wide(musicVolume) & 0xfffull;
             const uint64_t globalWord40 = as<UiMemCardSaveGlobalDataFrame>(call.sp())->globalWord40;
             const uint64_t a0Value9 = a0Value8 << 2;
-            as<UiMemCardSaveGlobalDataFrame>(call.sp())->globalFloat10 = f[0];
+            as<UiMemCardSaveGlobalDataFrame>(call.sp())->globalFloat10 = brightness;
             const uint64_t globalWord87 = v0Value18 | a0Value9;
             as<UiMemCardSaveGlobalDataFrame>(call.sp())->globalWord8 = globalWord87;
             const uint64_t v0Value20 = globalWord87 & 0xfffffffffc003fffull;
@@ -8328,6 +8359,7 @@ TMB_WAITS(0x1a04d0);
 // Then reset(this, true), +0xc8 = 1, return 1. s0 the line / the bit; s1 the line pointer / the slot's name; s2 this.
 TMB_ROUTINE(0x1a0bd8, "loadGlobalData__9UiMemCard", calls, none)
 {
+    uint32_t globalFloat10;
     uint64_t memCardUi2;
     uint32_t loadingGame;
     uint32_t shell3;
@@ -8838,7 +8870,8 @@ loaded:
         const uint32_t a0Value8 = shell2 + 0x18000u;
         // type: a0Value8 ShellInfo 0x18000
         const uint64_t globalWord86 = as<UiMemCardLoadGlobalDataFrame>(call.sp())->globalWord8;
-        f[0] = as<UiMemCardLoadGlobalDataFrame>(call.sp())->globalFloat10;
+        globalFloat10 = as<UiMemCardLoadGlobalDataFrame>(call.sp())->globalFloat10;
+        f[0] = globalFloat10;
         const uint32_t a1Value4 = shell2 + 0x1a178u;
         // type: a1Value4 ShellInfo 0x1a178
         const uint64_t v1Value19 = globalWord86 >> 14;
@@ -8847,7 +8880,7 @@ loaded:
         const uint64_t v1Value22 = static_cast<uint64_t>(static_cast<int64_t>(v1Value21) >> 32);
         fieldAt<&ShellInfo::sfxVolume>(a0Value8 + 0x216c) = static_cast<uint32_t>(v1Value22);
         const uint64_t globalWord87 = as<UiMemCardLoadGlobalDataFrame>(call.sp())->globalWord8;
-        fieldAt<&ShellInfo::brightness>(a0Value8 + 0x2174) = f[0];
+        fieldAt<&ShellInfo::brightness>(a0Value8 + 0x2174) = globalFloat10;
         const uint64_t v0Value20 = globalWord87 >> 2;
         const uint64_t v0Value21 = v0Value20 & 0xfffull;
         const uint64_t v0Value22 = v0Value21 << 32;

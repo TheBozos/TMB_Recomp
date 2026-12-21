@@ -597,6 +597,7 @@ TMB_WAITS(0x159df8);
 // flag bytes cleared. s1 this, s0 its RigidBody, s2 count.
 TMB_ROUTINE(0x15ad58, "configPointCloud__11RigidDebrisiffff", calls, none)
 {
+    uint32_t gravity;
     using namespace drr_r;
     constexpr uint32_t kMassScale = 0x4f8ea4, kMassScale2 = 0x4f8ea8;
     constexpr uint32_t kBlocked = 0x15ada4, kReset = 0x15adac, kLoop = 0x15adc0;
@@ -620,12 +621,13 @@ TMB_ROUTINE(0x15ad58, "configPointCloud__11RigidDebrisiffff", calls, none)
         {
             {
                 const uint64_t rigidDebris = call.reg64(a0);
-                f[0] = bozo::fmul(ctx, f[0], f[2]);
+                gravity = bozo::fmul(ctx, f[0], f[2]);
+                f[0] = gravity;
                 const uint32_t s0Value = static_cast<uint32_t>(rigidDebris) + 0x20;
                 const uint64_t a1Value = call.reg64(a1);
                 f[14] = f[12];
                 as<RigidDebris>(static_cast<uint32_t>(rigidDebris))->kind = 5;
-                as<RigidDebris>(static_cast<uint32_t>(rigidDebris))->gravity = f[0];
+                as<RigidDebris>(static_cast<uint32_t>(rigidDebris))->gravity = gravity;
                 const uint64_t s1Value = rigidDebris;
                 self = static_cast<uint32_t>(s1Value);
                 const uint64_t s2Value = a1Value;
@@ -815,6 +817,8 @@ TMB_RESUMES(0x15a8a0, 0x15a908u, 0x15a914u, 0x15a948u, 0x15a95cu, 0x15a974u, 0x1
 // second point, s2 the count 2; f20 0, f21 bottom, f22 top, f23 radius.
 TMB_ROUTINE(0x15aa20, "configPole__11RigidDebrisffff", calls, none)
 {
+    uint32_t massScale2;
+    uint32_t product;
     using namespace drr_r;
     enum : uint32_t
     {
@@ -831,14 +835,15 @@ TMB_ROUTINE(0x15aa20, "configPole__11RigidDebrisffff", calls, none)
         f[0] = call.read<uint32_t>(kMassScale);
         call.open64(0x70, {{s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x40}});
         const uint32_t sp = call.sp();
-        f[1] = call.read<uint32_t>(kMassScale2);
+        massScale2 = call.read<uint32_t>(kMassScale2);
+        f[1] = massScale2;
         call.leave(a1, 2);
-        f[0] = bozo::fmul(ctx, f[15], f[0]);
+        product = bozo::fmul(ctx, f[15], f[0]);
         as<RigidDebrisConfigPoleFrame>(sp)->savedF22 = f[22];
         as<RigidDebrisConfigPoleFrame>(sp)->savedF21 = f[21];
         f[22] = f[14];
         f[21] = f[13];
-        f[0] = bozo::fmul(ctx, f[0], f[1]);
+        f[0] = bozo::fmul(ctx, product, massScale2);
         call.move(s3, a0);
         call.leave(s2, 2);
         as<RigidDebrisConfigPoleFrame>(sp)->savedF23 = f[23];
@@ -1317,6 +1322,7 @@ TMB_WAITS(0x159ce0);
 // (+0x8 = 2). s1 this, s0 cs, f20 0, f21 0.2.
 TMB_ROUTINE(0x15a0a0, "initFromCS__11RigidDebrisP3_cs", calls, none)
 {
+    uint32_t twoTenths;
     using namespace drr_r;
     enum : uint32_t
     {
@@ -1374,7 +1380,8 @@ TMB_ROUTINE(0x15a0a0, "initFromCS__11RigidDebrisP3_cs", calls, none)
         }
         f[20] = 0;
         call.move(a0, s1);
-        f[21] = call.read<uint32_t>(kTwoTenths);
+        twoTenths = call.read<uint32_t>(kTwoTenths);
+        f[21] = twoTenths;
         f[12] = kMinusOne;
         f[14] = 0u;
         f[13] = call.read<uint32_t>(kMinusTwoTenths);
@@ -1382,7 +1389,7 @@ TMB_ROUTINE(0x15a0a0, "initFromCS__11RigidDebrisP3_cs", calls, none)
         f[17] = kSeven;
         call.leave(at, kEight);
         f[18] = kEight;
-        f[16] = f[21];
+        f[16] = twoTenths;
         if (call.callGuest(8, kConfigBox, kBoxed))
             return;
     }
@@ -1583,6 +1590,7 @@ TMB_RESUMES(0x15a6a0, 0x15a718u, 0x15a72cu, 0x15a748u, 0x15a75cu, 0x15a774u, 0x1
 // other constants. s1 d, s0 d + 0x20, f21 damage, f20 0.
 TMB_ROUTINE(0x15a198, "debrisDestructible__11RigidDebrisP12DestructiblefP8_fvector", calls, none)
 {
+    uint32_t difference;
     uint32_t rand;
     using namespace drr_r;
     enum : uint32_t
@@ -1690,9 +1698,10 @@ TMB_ROUTINE(0x15a198, "debrisDestructible__11RigidDebrisP12DestructiblefP8_fvect
         call.leave(at, kOne);
         f[12] = kOne;
         call.leave(a2, 0);
-        f[0] = bozo::fsub(ctx, f[0], f[1]);
+        difference = bozo::fsub(ctx, f[0], f[1]);
+        f[0] = difference;
         f[13] = 0;
-        as<FVector>(d + 0x20)->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+        as<FVector>(d + 0x20)->z = std::bit_cast<float>(static_cast<uint32_t>(difference));
         if (call.callGuest(8, kParticleFx, kSparked))
             return;
     }
@@ -1734,6 +1743,8 @@ TMB_WAITS(0x15a198);
 // set for RigidDebris type %d". State +8 = 2.
 TMB_ROUTINE(0x159e90, "initFromDestructible__11RigidDebrisP12Destructible", calls, none)
 {
+    uint32_t hitBounce;
+    uint32_t hitBounce2;
     uint32_t a0Value3;
     enum
     {
@@ -1927,8 +1938,9 @@ centerOfMass:
     f[13] = f[12];
     if (call.callGuest(8, kSetCenterOfMass, kAfterSetCenterOfMass)) return;
 afterSetCenterOfMass:
-    f[0] = call.read<uint32_t>(0x4f8e44); // 0.1f
-    as<RigidDebris>(self)->hitBounce = f[0];
+    hitBounce = call.read<uint32_t>(0x4f8e44); // 0.1f
+    f[0] = hitBounce;
+    as<RigidDebris>(self)->hitBounce = hitBounce;
     goto afterReport;
 pyramid:
     {
@@ -1950,8 +1962,9 @@ afterConfigPyramid:
     }
     if (call.callGuest(8, kSetFriction, kAfterSetFriction3)) return;
 afterSetFriction3:
-    f[0] = call.read<uint32_t>(0x4f8e50); // 0.03f
-    as<RigidDebris>(self)->hitBounce = f[0];
+    hitBounce2 = call.read<uint32_t>(0x4f8e50); // 0.03f
+    f[0] = hitBounce2;
+    as<RigidDebris>(self)->hitBounce = hitBounce2;
     goto afterReport;
 unknown:
     {
@@ -1974,6 +1987,10 @@ TMB_RESUMES(0x159e90, 0x159f18u, 0x159f94u, 0x159fa4u, 0x15a000u, 0x15a010u, 0x1
 // +0x1aa.. cleared. f20..f26 saved at sp+0x50..sp+0x80.
 TMB_ROUTINE(0x15ab30, "configCylinder__11RigidDebrisfffP8_fvector", calls, none)
 {
+    uint32_t cminus32_17;
+    uint32_t c1_9;
+    uint32_t product;
+    uint32_t gravity;
     uint32_t pointCount2;
     uint32_t a0Value2;
     uint32_t v0Value3;
@@ -2027,17 +2044,19 @@ TMB_ROUTINE(0x15ab30, "configCylinder__11RigidDebrisfffP8_fvector", calls, none)
     default:
         return;
     }
-    f[0] = call.read<uint32_t>(0x4f8e9c); // -32.17f
+    cminus32_17 = call.read<uint32_t>(0x4f8e9c); // -32.17f
     call.leave(sp, call.sp() - 0x90);
     {
-        f[1] = call.read<uint32_t>(0x4f8ea0); // 1.9f
-        f[0] = bozo::fmul(ctx, f[14], f[0]);
+        c1_9 = call.read<uint32_t>(0x4f8ea0); // 1.9f
+        f[1] = c1_9;
+        product = bozo::fmul(ctx, f[14], cminus32_17);
         as<RigidDebrisConfigCylinderFrame>(call.sp())->savedS2 = call.reg64(s2);
         const uint64_t rigidDebris = call.reg64(a0);
         as<RigidDebrisConfigCylinderFrame>(call.sp())->savedS3 = call.reg64(s3);
         as<RigidDebrisConfigCylinderFrame>(call.sp())->savedS0 = call.reg64(s0);
         const uint64_t a1Value = call.reg64(a1);
-        f[0] = bozo::fmul(ctx, f[0], f[1]);
+        gravity = bozo::fmul(ctx, product, c1_9);
+        f[0] = gravity;
         as<RigidDebrisConfigCylinderFrame>(call.sp())->savedF25 = f[25];
         as<RigidDebrisConfigCylinderFrame>(call.sp())->savedF23 = f[23];
         f[25] = f[12];
@@ -2053,7 +2072,7 @@ TMB_ROUTINE(0x15ab30, "configCylinder__11RigidDebrisfffP8_fvector", calls, none)
         const uint32_t s1Value = static_cast<uint32_t>(rigidDebris) + 0x1e0;
         as<RigidDebris>(static_cast<uint32_t>(rigidDebris))->kind = 4u;
         f[26] = f[25] ^ 0x80000000;
-        as<RigidDebris>(static_cast<uint32_t>(rigidDebris))->gravity = f[0];
+        as<RigidDebris>(static_cast<uint32_t>(rigidDebris))->gravity = gravity;
         call.leave(v0, 4);
         call.leave(a0, s0Value);
         call.leave(a1, 2);
@@ -2240,6 +2259,20 @@ TMB_RESUMES(0x15ab30, 0x15aba8u, 0x15abb4u, 0x15abd8u, 0x15abecu, 0x15abf4u, 0x1
 // cs copies the body (+0x110 +0x10 / +0x20), is reparented and the forces cleared. f20 saved at sp+0xd0.
 TMB_ROUTINE(0x15afe8, "update__11RigidDebris", calls, none)
 {
+    uint32_t asFloat;
+    uint32_t depth;
+    uint32_t c0_001;
+    uint32_t scaledNormalX2;
+    uint32_t pushX2;
+    uint32_t scaledNormalY;
+    uint32_t pushY;
+    uint32_t scaledNormalZ;
+    uint32_t pushZ;
+    uint32_t depth2;
+    uint32_t product3;
+    uint32_t sum;
+    uint32_t sum2;
+    uint32_t c1_64;
     uint32_t velocityZ;
     uint32_t pointCount;
     uint64_t hit;
@@ -2351,9 +2384,10 @@ afterApplyWorldForce:
 afterTimerGetUpdateRate:
     {
         f[0] = call.reg(v0);
-        f[0] = bozo::ps2f::fromInt(f[0]);
+        asFloat = bozo::ps2f::fromInt(f[0]);
+        f[0] = asFloat;
         const uint64_t s6Value2 = call.reg64(s6);
-        f[12] = bozo::fdiv(ctx, 0x3f800000u, f[0]);
+        f[12] = bozo::fdiv(ctx, 0x3f800000u, asFloat);
         call.leave(at, 0x3f800000);
         call.leave64(a0, s6Value2);
     }
@@ -2407,46 +2441,50 @@ nextPush:
             call.leave(s4, call.reg(s4) + 1);
             goto pushDone;
         }
-        f[1] = as<HdResult>(hdResult)->depth;
+        depth = as<HdResult>(hdResult)->depth;
+        f[1] = depth;
         f[0] = 0;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], 0u));
+        bozo::fcompare(ctx, bozo::ps2f::lt(depth, 0u));
         if (bozo::fcond(ctx))
         {
             call.leave(s4, call.reg(s4) + 1);
             goto pushDone;
         }
-        f[12] = call.read<uint32_t>(0x4f8eb4); // 0.001f
+        c0_001 = call.read<uint32_t>(0x4f8eb4); // 0.001f
         call.leave(a0, call.sp() + offsetof(RigidDebrisUpdateFrame, scaledNormalX));
         call.leave(a1, hdResult + 0x10);
-        f[12] = bozo::fadd(ctx, f[1], f[12]);
+        f[12] = bozo::fadd(ctx, f[1], c0_001);
         if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector)) return;
     afterMathfScaleVector:
-        f[2] = as<RigidDebrisUpdateFrame>(call.sp())->scaledNormalX;
-        f[0] = as<RigidDebrisUpdateFrame>(call.sp())->pushX;
-        f[1] = f[2] & 0x7FFFFFFFu;
-        f[0] = f[0] & 0x7FFFFFFFu;
+        scaledNormalX2 = as<RigidDebrisUpdateFrame>(call.sp())->scaledNormalX;
+        f[2] = scaledNormalX2;
+        pushX2 = as<RigidDebrisUpdateFrame>(call.sp())->pushX;
+        f[1] = scaledNormalX2 & 0x7FFFFFFFu;
+        f[0] = pushX2 & 0x7FFFFFFFu;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
         if (bozo::fcond(ctx))
         {
-            as<RigidDebrisUpdateFrame>(call.sp())->pushX = f[2];
+            as<RigidDebrisUpdateFrame>(call.sp())->pushX = scaledNormalX2;
         }
-        f[2] = as<RigidDebrisUpdateFrame>(call.sp())->scaledNormalY;
-        f[0] = as<RigidDebrisUpdateFrame>(call.sp())->pushY;
-        f[1] = f[2] & 0x7FFFFFFFu;
-        f[0] = f[0] & 0x7FFFFFFFu;
+        scaledNormalY = as<RigidDebrisUpdateFrame>(call.sp())->scaledNormalY;
+        f[2] = scaledNormalY;
+        pushY = as<RigidDebrisUpdateFrame>(call.sp())->pushY;
+        f[1] = scaledNormalY & 0x7FFFFFFFu;
+        f[0] = pushY & 0x7FFFFFFFu;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
         if (bozo::fcond(ctx))
         {
-            as<RigidDebrisUpdateFrame>(call.sp())->pushY = f[2];
+            as<RigidDebrisUpdateFrame>(call.sp())->pushY = scaledNormalY;
         }
-        f[2] = as<RigidDebrisUpdateFrame>(call.sp())->scaledNormalZ;
-        f[0] = as<RigidDebrisUpdateFrame>(call.sp())->pushZ;
-        f[1] = f[2] & 0x7FFFFFFFu;
-        f[0] = f[0] & 0x7FFFFFFFu;
+        scaledNormalZ = as<RigidDebrisUpdateFrame>(call.sp())->scaledNormalZ;
+        f[2] = scaledNormalZ;
+        pushZ = as<RigidDebrisUpdateFrame>(call.sp())->pushZ;
+        f[1] = scaledNormalZ & 0x7FFFFFFFu;
+        f[0] = pushZ & 0x7FFFFFFFu;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
         if (bozo::fcond(ctx))
         {
-            as<RigidDebrisUpdateFrame>(call.sp())->pushZ = f[2];
+            as<RigidDebrisUpdateFrame>(call.sp())->pushZ = scaledNormalZ;
         }
         call.leave(v1, as<RigidDebris>(call.reg(s2))->pointCount);
         call.leave(s3, call.reg(s3) + 1);
@@ -2518,9 +2556,10 @@ nextContact:
         call.leave(s4, call.reg(s4) + 1);
         goto contactDone;
     }
-    f[0] = as<HdResult>(hdResult)->depth;
+    depth2 = as<HdResult>(hdResult)->depth;
+    f[0] = depth2;
     f[12] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::lt(0u, f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(0u, depth2));
     if (!bozo::fcond(ctx))
     {
         call.leave(s4, call.reg(s4) + 1);
@@ -2629,17 +2668,19 @@ bounceSound:
             f[20] = product;
         }
         const uint32_t destructible = as<RigidDebris>(call.reg(s2))->destructible;
-        f[1] = bozo::fmul(ctx, velocityZ, velocityZ);
+        product3 = bozo::fmul(ctx, velocityZ, velocityZ);
+        f[1] = product3;
         const uint32_t cs3 = as<RigidDebris>(call.reg(s2))->cs;
         // type: destructible Destructible
         const uint32_t node = as<Destructible>(destructible)->node;
-        f[20] = bozo::fadd(ctx, f[20], f[0]);
+        sum = bozo::fadd(ctx, f[20], f[0]);
         const uint32_t where = cs3 + 0x10;
         // type: node hierhead
         const uint32_t word = as<hierhead>(node)->word;
-        f[20] = bozo::fadd(ctx, f[20], f[1]);
+        sum2 = bozo::fadd(ctx, sum, product3);
+        f[20] = sum2;
         const uint32_t kind2 = word >> 18;
-        f[12] = f[20];
+        f[12] = sum2;
         call.leave(v0, destructible);
         call.leave(v1, node);
         call.leave64(a0, s2Value);
@@ -2648,8 +2689,9 @@ bounceSound:
     }
     if (call.callGuest(8, kPlayRigidDebrisSoundBounce, kAfterPlayRigidDebrisSoundBounce)) return;
 afterPlayRigidDebrisSoundBounce:
-    f[0] = call.read<uint32_t>(0x4f8ebc); // 1.64f
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
+    c1_64 = call.read<uint32_t>(0x4f8ebc); // 1.64f
+    f[0] = c1_64;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], c1_64));
     restCount2 = as<RigidDebris>(call.reg(s2))->restCount;
     call.leave(v1, restCount2);
     if (bozo::fcond(ctx))

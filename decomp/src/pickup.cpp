@@ -3576,6 +3576,11 @@ TMB_RESUMES(0x153e98, 0x153ee8u, 0x153ef8u, 0x153f08u, 0x153f30u, 0x153f7cu, 0x1
 // goes up; the slot index (the old count) is returned. s1 this, s3 kind, s2 position, s0 the slot.
 TMB_ROUTINE(0x1553e0, "CreatePickup__7PickupsiP8_fvector", calls, none)
 {
+    uint32_t positionX;
+    uint32_t positionY;
+    uint32_t positionZ;
+    uint32_t c3_14159;
+    uint32_t asFloat;
     uint32_t cs3;
     uint32_t suppressed;
     uint32_t gameMode;
@@ -3730,26 +3735,29 @@ place:
     }
     if (call.callGuest(8, kAddPickupsByTypeEntry, kAdded)) return;
 added:
-    f[0] = std::bit_cast<uint32_t>(as<FVector>(fvector)->x);
+    positionX = std::bit_cast<uint32_t>(as<FVector>(fvector)->x);
     cs3 = as<PickupSlot>(pickupSlotSaved)->cs;
     call.leave(v0, cs3);
     // type: v0 HierCsPool
-    as<HierCsPool>(cs3)->positionX = f[0];
-    f[1] = std::bit_cast<uint32_t>(as<FVector>(fvector)->y);
-    as<HierCsPool>(cs3)->positionY = f[1];
-    f[0] = std::bit_cast<uint32_t>(as<FVector>(fvector)->z);
-    as<HierCsPool>(cs3)->positionZ = f[0];
+    as<HierCsPool>(cs3)->positionX = positionX;
+    positionY = std::bit_cast<uint32_t>(as<FVector>(fvector)->y);
+    f[1] = positionY;
+    as<HierCsPool>(cs3)->positionY = positionY;
+    positionZ = std::bit_cast<uint32_t>(as<FVector>(fvector)->z);
+    f[0] = positionZ;
+    as<HierCsPool>(cs3)->positionZ = positionZ;
     if (call.callGuest(8, kRand, kRandomised)) return;
 randomised:
     {
         const uint64_t v0Value8 = call.reg64(v0) & 0x1ffull;
-        f[2] = call.read<uint32_t>(0x4f8d30); // 3.14159f
+        c3_14159 = call.read<uint32_t>(0x4f8d30); // 3.14159f
+        f[2] = c3_14159;
         f[0] = static_cast<uint32_t>(v0Value8);
-        f[0] = bozo::ps2f::fromInt(f[0]);
+        asFloat = bozo::ps2f::fromInt(f[0]);
         f[1] = 0x43340000u;
         const uint64_t angle = call.reg64(sp) | 0x8ull;
         {
-            const uint32_t product = bozo::fmul(ctx, f[0], f[2]);
+            const uint32_t product = bozo::fmul(ctx, asFloat, c3_14159);
             const uint32_t quotient = bozo::fdiv(ctx, product, 0x43340000u);
             as<PickupsCreatePickupFrame>(call.sp())->heading = quotient;
             f[0] = quotient;
@@ -3950,6 +3958,10 @@ TMB_RESUMES(0x1557b8, 0x1557e4u, 0x155820u, 0x155830u);
 // oldRegenMultiplier = regenMultiplier. a3 the count down (16..0), f3 regenMultiplier.
 TMB_ROUTINE(0x155ad8, "LoadRegenTimes__7Pickups", calls, none)
 {
+    uint32_t regenMultiplier;
+    uint32_t oldRegenMultiplier;
+    uint32_t product3;
+    uint32_t asInt3;
     uint32_t asFloat;
     uint32_t asFloat2;
     uint32_t tweakMinRegenCount;
@@ -3975,9 +3987,11 @@ TMB_ROUTINE(0x155ad8, "LoadRegenTimes__7Pickups", calls, none)
     default:
         return;
     }
-    f[3] = sdata->regenMultiplier;
-    f[0] = sdata->oldRegenMultiplier;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[3], f[0]));
+    regenMultiplier = sdata->regenMultiplier;
+    f[3] = regenMultiplier;
+    oldRegenMultiplier = sdata->oldRegenMultiplier;
+    f[0] = oldRegenMultiplier;
+    bozo::fcompare(ctx, bozo::ps2f::eq(regenMultiplier, oldRegenMultiplier));
     call.move(a3, a0);
     // type: a3 Pickups
     if (bozo::fcond(ctx))
@@ -4026,13 +4040,15 @@ TMB_ROUTINE(0x155ad8, "LoadRegenTimes__7Pickups", calls, none)
     {
         // tweakMaxRegenCount;
         // type: t3Value GameBss 0x20e8
-        f[0] = bozo::fmul(ctx, f[3], 0x42700000u);
+        product3 = bozo::fmul(ctx, f[3], 0x42700000u);
+        f[0] = product3;
         // type: t1Value GameData 0x17ae8
         // MAX_REGEN_COUNT;
         const uint32_t t0Value2 = call.reg(a3) + 0x21a0;
         const uint32_t a2Value2 = call.reg(a3) + 0x2228;
-        f[1] = bozo::ps2f::toInt(f[0]);
-        const uint32_t t2Value = f[1];
+        asInt3 = bozo::ps2f::toInt(product3);
+        f[1] = asInt3;
+        const uint32_t t2Value = asInt3;
         const uint32_t a0Value2 = call.reg(a3) + 0x21e4;
         // tweakMinRegenCount;
         // type: v1Value2 GameBss 0x20a0
@@ -4109,6 +4125,8 @@ TMB_WAITS(0x155ad8);
 // s0 also the total/amount, sp+0 taken.
 TMB_ROUTINE(0x155c10, "TakeHit__7PickupsP7VehicleP3_csb", calls, none)
 {
+    uint32_t turbo;
+    uint32_t c0_01;
     uint32_t game;
     uint32_t drawMe;
     uint32_t taken2;
@@ -4654,10 +4672,11 @@ notTaken:
     as<PickupsTakeHitFrame>(call.sp())->taken = 0;
     goto taken;
 kindHealth:
-    f[1] = as<Vehicle>(call.reg(s1))->turbo;
+    turbo = as<Vehicle>(call.reg(s1))->turbo;
+    f[1] = turbo;
     call.leave(at, 0x42c80000); // 100.0f
     f[2] = 0x42c80000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(0x42c80000u, f[1]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(0x42c80000u, turbo));
     call.leave64(ra, as<PickupsTakeHitFrame>(call.sp())->savedRa);
     if (bozo::fcond(ctx))
         goto done;
@@ -4706,7 +4725,8 @@ kindRepair:
         }
     }
     {
-        f[0] = call.read<uint32_t>(0x4f8d34); // 0.01f
+        c0_01 = call.read<uint32_t>(0x4f8d34); // 0.01f
+        f[0] = c0_01;
         const uint32_t v0Value22 = call.reg(v0) - 0x38f0;
         // type: v0Value22 GameData 0x17a10
         const uint64_t s1Value3 = call.reg64(s1);
@@ -4714,7 +4734,7 @@ kindRepair:
         {
             const uint32_t pICKUP_COUNT2 = element<&GameData::PICKUP_COUNT>(v0Value23);
             const uint32_t asFloat2 = bozo::ps2f::fromInt(pICKUP_COUNT2);
-            const uint32_t product = bozo::fmul(ctx, asFloat2, f[0]);
+            const uint32_t product = bozo::fmul(ctx, asFloat2, c0_01);
             f[12] = product;
         }
         call.leave(v0, v0Value23);

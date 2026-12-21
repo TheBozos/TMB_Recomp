@@ -539,6 +539,19 @@ TMB_RESUMES(0x15e490, 0x15e4c4u, 0x15e520u, 0x15e558u, 0x15e570u);
 // fp the vertex count, f21 the drop, f20 1.
 TMB_ROUTINE(0x15df38, "shadowUpdate__7Vehiclei", calls, none)
 {
+    uint32_t normalZ;
+    uint32_t normalZ2;
+    uint32_t shadowVpCopy;
+    uint32_t shadowVpCopy2;
+    uint32_t shadowVpCopy3;
+    uint32_t vertexOutZ3;
+    uint32_t prevPitch;
+    uint32_t cminus0_2;
+    uint32_t difference4;
+    uint32_t vertexOutX3;
+    uint32_t positionWord2;
+    uint32_t positionWord42;
+    uint32_t positionWord82;
     uint32_t positionWord8;
     uint32_t vertexOutZ;
     uint32_t vehicleKind;
@@ -803,14 +816,16 @@ place:
         call.leave64(v0, rolledOver);
         if (rolledOver != 0)
             goto vertices;
-        f[0] = as<Vehicle>(self)->tires[2].normalZ;
+        normalZ = as<Vehicle>(self)->tires[2].normalZ;
+        f[0] = normalZ;
         call.leave(at, 0x3f800000); // 1.0f
         f[20] = 0x3f800000u;
-        bozo::fcompare(ctx, bozo::ps2f::le(0x3f800000u, f[0]));
+        bozo::fcompare(ctx, bozo::ps2f::le(0x3f800000u, normalZ));
         if (!bozo::fcond(ctx))
             goto vertices;
-        f[0] = as<Vehicle>(self)->tires[3].normalZ;
-        bozo::fcompare(ctx, bozo::ps2f::le(f[20], f[0]));
+        normalZ2 = as<Vehicle>(self)->tires[3].normalZ;
+        f[0] = normalZ2;
+        bozo::fcompare(ctx, bozo::ps2f::le(f[20], normalZ2));
         call.leave(a0, self + 0x1d0);
         if (!bozo::fcond(ctx))
             goto vertices;
@@ -831,15 +846,17 @@ vertices:
         while (true)
         {
     nextVertex:
-            f[1] = element<&GameData::shadowVpCopy>(call.reg(s2));
+            shadowVpCopy = element<&GameData::shadowVpCopy>(call.reg(s2));
             call.move(a0, s5);
             call.move(a1, s7);
             call.move(a2, s4);
-            as<VehicleShadowUpdateFrame>(call.sp())->vertexInX = f[1];
-            f[0] = element<&GameData::shadowVpCopy>(call.reg(s2) + 0x4);
-            as<VehicleShadowUpdateFrame>(call.sp())->vertexInY = f[0];
-            f[1] = element<&GameData::shadowVpCopy>(call.reg(s2) + 0x8);
-            as<VehicleShadowUpdateFrame>(call.sp())->vertexInZ = f[1];
+            as<VehicleShadowUpdateFrame>(call.sp())->vertexInX = shadowVpCopy;
+            shadowVpCopy2 = element<&GameData::shadowVpCopy>(call.reg(s2) + 0x4);
+            f[0] = shadowVpCopy2;
+            as<VehicleShadowUpdateFrame>(call.sp())->vertexInY = shadowVpCopy2;
+            shadowVpCopy3 = element<&GameData::shadowVpCopy>(call.reg(s2) + 0x8);
+            f[1] = shadowVpCopy3;
+            as<VehicleShadowUpdateFrame>(call.sp())->vertexInZ = shadowVpCopy3;
             if (call.callGuest(8, kTransform1da298, kAfterTransform)) return;
         afterTransform:
             {
@@ -859,10 +876,11 @@ vertices:
                 f[5] = positionWord8;
             }
             call.leave(v0, measurePerVertex);
-            f[2] = bozo::fadd(ctx, vertexOutZ, positionWord8);
+            vertexOutZ3 = bozo::fadd(ctx, vertexOutZ, positionWord8);
+            f[2] = vertexOutZ3;
             as<VehicleShadowUpdateFrame>(call.sp())->vertexOutX = f[0];
             as<VehicleShadowUpdateFrame>(call.sp())->vertexOutY = f[1];
-            as<VehicleShadowUpdateFrame>(call.sp())->vertexOutZ = f[2];
+            as<VehicleShadowUpdateFrame>(call.sp())->vertexOutZ = vertexOutZ3;
             if (wide(measurePerVertex) != 0)
             {
                 call.move(a0, s4);
@@ -870,17 +888,20 @@ vertices:
                 call.leave(a2, 0);
                 if (call.callGuest(8, kHdHatTest, kAfterHdHatTest2)) return;
             afterHdHatTest2:
-                f[1] = as<Vehicle>(self)->prevPitch;
-                f[2] = call.read<uint32_t>(0x4f8ed4); // -0.2f
+                prevPitch = as<Vehicle>(self)->prevPitch;
+                f[1] = prevPitch;
+                cminus0_2 = call.read<uint32_t>(0x4f8ed4); // -0.2f
+                f[2] = cminus0_2;
                 call.leave(at, 0x3f800000); // 1.0f
                 f[3] = 0x3f800000u;
-                bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[2]));
-                f[21] = bozo::fsub(ctx, f[0], 0x3f800000u);
+                bozo::fcompare(ctx, bozo::ps2f::lt(prevPitch, cminus0_2));
+                difference4 = bozo::fsub(ctx, f[0], 0x3f800000u);
+                f[21] = difference4;
                 if (bozo::fcond(ctx))
                 {
                     call.leave(at, 0x3f000000); // 0.5f
                     f[0] = 0x3f000000u;
-                    f[21] = bozo::fadd(ctx, f[21], 0x3f000000u);
+                    f[21] = bozo::fadd(ctx, difference4, 0x3f000000u);
                 }
             }
             bozo::fcompare(ctx, bozo::ps2f::lt(f[21], 0u));
@@ -892,13 +913,13 @@ vertices:
             }
             {
                 const uint32_t s3Value = count + 1;
-                f[1] = as<VehicleShadowUpdateFrame>(call.sp())->vertexOutX;
+                vertexOutX3 = as<VehicleShadowUpdateFrame>(call.sp())->vertexOutX;
                 const uint32_t s2Value3 = call.reg(s2) + 0xc;
                 {
                     const uint32_t difference = bozo::fsub(ctx, f[0], f[21]);
                     v0Value9 = wide(s3Value) < call.reg64(fp);
                     as<VehicleShadowUpdateFrame>(call.sp())->vertexOutZ = difference;
-                    as<PackedVec3>(call.reg(s1))->x = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
+                    as<PackedVec3>(call.reg(s1))->x = std::bit_cast<float>(static_cast<uint32_t>(vertexOutX3));
                     const uint32_t vertexOutY2 = as<VehicleShadowUpdateFrame>(call.sp())->vertexOutY;
                     as<PackedVec3>(call.reg(s1))->y = std::bit_cast<float>(static_cast<uint32_t>(vertexOutY2));
                     const uint32_t vertexOutZ2 = as<VehicleShadowUpdateFrame>(call.sp())->vertexOutZ;
@@ -918,12 +939,14 @@ vertices:
             if (call.checkpoint(32, kNextVertex)) return;
         }
     }
-    f[0] = as<Vehicle>(self)->positionWord;
-    as<hierobject>(object)->posX = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-    f[1] = as<Vehicle>(self)->positionWord4;
-    as<hierobject>(object)->posY = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
-    f[0] = as<Vehicle>(self)->positionWord8;
-    as<hierobject>(object)->posZ = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+    positionWord2 = as<Vehicle>(self)->positionWord;
+    as<hierobject>(object)->posX = std::bit_cast<float>(static_cast<uint32_t>(positionWord2));
+    positionWord42 = as<Vehicle>(self)->positionWord4;
+    f[1] = positionWord42;
+    as<hierobject>(object)->posY = std::bit_cast<float>(static_cast<uint32_t>(positionWord42));
+    positionWord82 = as<Vehicle>(self)->positionWord8;
+    f[0] = positionWord82;
+    as<hierobject>(object)->posZ = std::bit_cast<float>(static_cast<uint32_t>(positionWord82));
     goto done;
 otherCarRecord:
     call.leave(a1, call.reg(a1) + 0x10);

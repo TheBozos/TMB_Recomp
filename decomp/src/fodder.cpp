@@ -736,6 +736,10 @@ namespace
 // +0x208c is over 400, or +0x2c4, +0x1f8 and +0x544 are all 0. Then drs_fodderCheapMode. s0 this.
 TMB_ROUTINE(0x12ae20, "fodderUpdateCheapMode__7Vehicle", calls, none)
 {
+    uint32_t nearestPlayerDist;
+    uint32_t speed;
+    uint32_t angularStepWord8;
+    uint32_t bodyPitch;
     using namespace drs_fodder;
     static constexpr uint32_t kFodderLabels[4] = {0x12ae6c, 0x12ae7c, 0x12ae84, 0x12ae9c};
     static constexpr uint32_t kHighwayLabels[4] = {0x12af3c, 0x12af4c, 0x12af54, 0x12af6c};
@@ -785,25 +789,29 @@ TMB_ROUTINE(0x12ae20, "fodderUpdateCheapMode__7Vehicle", calls, none)
         bool cheap = flag == 0;
         if (!cheap)
         {
-            f[1] = as<Vehicle>(vehicle)->nearestPlayerDist;
+            nearestPlayerDist = as<Vehicle>(vehicle)->nearestPlayerDist;
+            f[1] = nearestPlayerDist;
             call.leave(at, kFourHundred);
             f[0] = kFourHundred;
-            bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[0], nearestPlayerDist));
             cheap = bozo::fcond(ctx);
         }
         if (!cheap)
         {
-            f[0] = as<Vehicle>(vehicle)->speed;
+            speed = as<Vehicle>(vehicle)->speed;
+            f[0] = speed;
             f[1] = 0;
-            bozo::fcompare(ctx, bozo::ps2f::eq(f[0], 0u));
+            bozo::fcompare(ctx, bozo::ps2f::eq(speed, 0u));
             if (bozo::fcond(ctx))
             {
-                f[0] = as<Vehicle>(vehicle)->angularStepWord8;
-                bozo::fcompare(ctx, bozo::ps2f::eq(f[0], 0u));
+                angularStepWord8 = as<Vehicle>(vehicle)->angularStepWord8;
+                f[0] = angularStepWord8;
+                bozo::fcompare(ctx, bozo::ps2f::eq(angularStepWord8, 0u));
                 if (bozo::fcond(ctx))
                 {
-                    f[0] = as<Vehicle>(vehicle)->bodyPitch;
-                    bozo::fcompare(ctx, bozo::ps2f::eq(f[0], 0u));
+                    bodyPitch = as<Vehicle>(vehicle)->bodyPitch;
+                    f[0] = bodyPitch;
+                    bozo::fcompare(ctx, bozo::ps2f::eq(bodyPitch, 0u));
                     cheap = bozo::fcond(ctx);
                 }
             }
@@ -826,6 +834,7 @@ TMB_WAITS(0x12ae20);
 // +0x2b20) and the damage switch 2. s0 this, s1 the damage switch's child.
 TMB_ROUTINE(0x12ba78, "fodderTakeHit__7VehicleP8_fvectorii", calls, none)
 {
+    uint32_t health;
     using namespace drs_fodder;
     enum : uint32_t
     {
@@ -930,10 +939,11 @@ TMB_ROUTINE(0x12ba78, "fodderTakeHit__7VehicleP8_fvectorii", calls, none)
             call.leave(v0, damage);
             if (damage == 0)
                 return close();
-            f[1] = as<Vehicle>(vehicle)->health;
+            health = as<Vehicle>(vehicle)->health;
+            f[1] = health;
             call.leave(at, kTwenty);
             f[0] = kTwenty;
-            bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[0], health));
             call.leave64(s1, 0);
             if (bozo::fcond(ctx))
             {
@@ -943,7 +953,7 @@ TMB_ROUTINE(0x12ba78, "fodderTakeHit__7VehicleP8_fvectorii", calls, none)
                 continue;
             }
             f[0] = 0;
-            bozo::fcompare(ctx, bozo::ps2f::lt(0u, f[1]));
+            bozo::fcompare(ctx, bozo::ps2f::lt(0u, health));
             const bool alive = bozo::fcond(ctx);
             const uint32_t state = alive ? 1 : 2;
             call.leave(v0, state);

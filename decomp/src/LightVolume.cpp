@@ -35,6 +35,7 @@ namespace
 // colour bytes setColor(volume, point, &colour) leaves (in the frame at sp) times the float at 0x4fa648 (1/3).
 TMB_ROUTINE(0x1da0b8, "getLightVolWeight__FP16_hierlightvolumeP8_fvector", calls, none)
 {
+    uint32_t third;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a2 = 6, ra = 31
@@ -65,8 +66,9 @@ TMB_ROUTINE(0x1da0b8, "getLightVolWeight__FP16_hierlightvolumeP8_fvector", calls
     call.leave(v1, g);
     call.leave(a0, b);
     call.leave(v0, r + g + b);
-    f[1] = call.read<uint32_t>(kThird);
-    f[0] = bozo::fmul(call.ctx, bozo::ps2f::fromInt(r + g + b), f[1]);
+    third = call.read<uint32_t>(kThird);
+    f[1] = third;
+    f[0] = bozo::fmul(call.ctx, bozo::ps2f::fromInt(r + g + b), third);
     call.close64(0x20, {{ra, 0x10}});
 }
 TMB_RESUMES(0x1da0b8, 0x1da0ccu);
@@ -190,6 +192,13 @@ TMB_RESUMES(0x1da170, 0x1da194u);
 // sp+0xb0..sp+0xc0.
 TMB_ROUTINE(0x1d9c30, "setColor__FP16_hierlightvolumeP8_fvectorP14ColorUnionType", calls, none)
 {
+    uint32_t asInt3;
+    uint32_t asInt4;
+    uint32_t difference6;
+    uint32_t asInt5;
+    uint32_t asInt6;
+    uint32_t asInt7;
+    uint32_t asInt8;
     uint32_t asFloat3;
     uint32_t half;
     uint64_t hi;
@@ -428,8 +437,9 @@ readTexel:
         if (call.checkpoint(32, kReadTexel)) return;
     }
     {
-        f[1] = bozo::ps2f::toInt(f[0]);
-        const uint32_t v0Value11 = f[1];
+        asInt3 = bozo::ps2f::toInt(f[0]);
+        f[1] = asInt3;
+        const uint32_t v0Value11 = asInt3;
         {
             const uint32_t half2 = 0x3f000000u;
             const uint32_t f12Value = v0Value11;
@@ -471,10 +481,11 @@ afterDpsub2:
     if (call.callGuest(8, kDptofp, kAfterDptofp1)) return;
 afterDptofp1:
     f[22] = f[0];
-    f[0] = bozo::ps2f::toInt(f[21]);
-    call.leave(v0, f[0]);
+    asInt4 = bozo::ps2f::toInt(f[21]);
+    f[0] = asInt4;
+    call.leave(v0, asInt4);
     {
-        const uint32_t f12Value2 = call.reg(v0);
+        const uint32_t f12Value2 = asInt4;
         const uint32_t asFloat6 = bozo::ps2f::fromInt(f12Value2);
         const uint32_t difference4 = bozo::fsub(ctx, f[21], asFloat6);
         const uint32_t difference5 = bozo::fsub(ctx, difference4, f[20]);
@@ -532,8 +543,9 @@ blendTexel:
     }
     else
     {
-        f[0] = bozo::fsub(ctx, f[7], f[3]);
-        f[1] = bozo::fmul(ctx, f[1], f[0]);
+        difference6 = bozo::fsub(ctx, f[7], f[3]);
+        f[0] = difference6;
+        f[1] = bozo::fmul(ctx, f[1], difference6);
     }
     {
         v0Value12 = call.read<uint32_t>(call.reg(a0));
@@ -672,17 +684,18 @@ green:
         goto blendTexel;
     }
     {
-        f[0] = bozo::ps2f::toInt(f[5]);
-        const uint32_t colorR = f[0];
+        asInt5 = bozo::ps2f::toInt(f[5]);
+        const uint32_t colorR = asInt5;
         const uint64_t savedRa = as<SetColorFrame>(call.sp())->savedRa;
-        f[0] = bozo::ps2f::toInt(f[2]);
-        const uint32_t colorG = f[0];
+        asInt6 = bozo::ps2f::toInt(f[2]);
+        const uint32_t colorG = asInt6;
         const uint64_t savedS5 = as<SetColorFrame>(call.sp())->savedS5;
-        f[0] = bozo::ps2f::toInt(f[6]);
-        const uint32_t colorB = f[0];
+        asInt7 = bozo::ps2f::toInt(f[6]);
+        const uint32_t colorB = asInt7;
         const uint64_t savedS4 = as<SetColorFrame>(call.sp())->savedS4;
-        f[0] = bozo::ps2f::toInt(f[4]);
-        const uint32_t colorA = f[0];
+        asInt8 = bozo::ps2f::toInt(f[4]);
+        f[0] = asInt8;
+        const uint32_t colorA = asInt8;
         as<HierCsPool>(call.reg(s3) - 0x8)->colorR = colorR;
         as<HierCsPool>(call.reg(s3) - 0x8)->colorG = colorG;
         as<HierCsPool>(call.reg(s3) - 0x8)->colorB = colorB;

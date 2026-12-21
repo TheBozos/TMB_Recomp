@@ -120,6 +120,9 @@ TMB_ROUTINE(0x1ea628, "pktFlushVu1Objs__FP9Vu1DmaPkt", leaf, none)
 // (inclusive) or -0.5 down (inclusive), v strictly past either. at and f0 keep the last constant / result.
 TMB_ROUTINE(0x1e9af0, "pktClipUVScroll__FPfT0", leaf, none)
 {
+    uint32_t value2;
+    uint32_t difference;
+    uint32_t sum;
     enum
     {
         at = 1
@@ -135,8 +138,9 @@ TMB_ROUTINE(0x1e9af0, "pktClipUVScroll__FPfT0", leaf, none)
     };
     // u
     constant(kHalf);
-    f[1] = as<FloatCell>(u)->value;
-    bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
+    value2 = as<FloatCell>(u)->value;
+    f[1] = value2;
+    bozo::fcompare(ctx, bozo::ps2f::le(f[0], value2));
     bool wrap = true;
     if (bozo::fcond(ctx))
     {
@@ -164,8 +168,9 @@ TMB_ROUTINE(0x1e9af0, "pktClipUVScroll__FPfT0", leaf, none)
     if (bozo::fcond(ctx))
     {
         constant(kOne);
-        f[0] = bozo::fsub(ctx, f[1], f[0]);
-        call.write<uint32_t>(v, f[0]);
+        difference = bozo::fsub(ctx, f[1], f[0]);
+        f[0] = difference;
+        call.write<uint32_t>(v, difference);
         return;
     }
     constant(kMinusHalf);
@@ -173,8 +178,9 @@ TMB_ROUTINE(0x1e9af0, "pktClipUVScroll__FPfT0", leaf, none)
     if (bozo::fcond(ctx))
     {
         constant(kOne);
-        f[0] = bozo::fadd(ctx, f[1], f[0]);
-        call.write<uint32_t>(v, f[0]);
+        sum = bozo::fadd(ctx, f[1], f[0]);
+        f[0] = sum;
+        call.write<uint32_t>(v, sum);
     }
 }
 // void pktAttachAlphaOT(Vu1DmaPkt *pkt, Vu1DmaPkt *to): copies the quadword at the end of pkt's alpha ordering table

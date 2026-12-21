@@ -426,6 +426,7 @@ TMB_WAITS(0x158908);
 // 0x120, 0x12c) (floats at gp 0x4f8d48..0x4f8d50), a tail jump. v0 this, v1 the word, a0 the count, a3 this + 0x11c.
 TMB_ROUTINE(0x157a60, "prisonInitBefore__6Prison", calls, none)
 {
+    uint32_t islandSpeed;
     using namespace drs_prison;
     constexpr uint32_t kLoop = 0x157ab0;
     constexpr uint32_t kFourThirds = 0x4f8d44, kUnlockX = 0x4f8d48, kUnlockY = 0x4f8d4c, kUnlockZ = 0x4f8d50;
@@ -459,15 +460,16 @@ TMB_ROUTINE(0x157a60, "prisonInitBefore__6Prison", calls, none)
     const uint32_t prison = call.reg(v0);
     // type: prison Prison
     // type: a3 PrisonLevelSound
-    f[0] = call.read<uint32_t>(kFourThirds);
+    islandSpeed = call.read<uint32_t>(kFourThirds);
+    f[0] = islandSpeed;
     f[12] = call.read<uint32_t>(kUnlockX);
     call.leave(a0, sym::s_prisonCarUnlock);
-    as<Prison>(prison)->islandSpeed = f[0];
+    as<Prison>(prison)->islandSpeed = islandSpeed;
     call.leave(a1, 0x120);
     f[13] = call.read<uint32_t>(kUnlockY);
     call.leave(a2, 0x12c);
     f[14] = call.read<uint32_t>(kUnlockZ);
-    as<PrisonLevelSound>(call.reg(a3))->islandSpeed = f[0];
+    as<PrisonLevelSound>(call.reg(a3))->islandSpeed = islandSpeed;
     as<Prison>(prison)->state = 0;
     as<Prison>(prison)->innerDoorClock = 0;
     call.jumpGuest(kCarUnlockInit);
@@ -483,6 +485,11 @@ TMB_WAITS(0x157a60);
 // 0x10; f20 1.0, f21 0.
 TMB_ROUTINE(0x157b00, "InitForReplay__6Prison", calls, none)
 {
+    uint32_t waveMatrixAt4;
+    uint32_t waveMatrixAt10;
+    uint32_t waveMatrixAt20;
+    uint32_t islandSpeed;
+    uint32_t sixThousand;
     using namespace drs_prison;
     enum : uint32_t
     {
@@ -566,13 +573,16 @@ TMB_ROUTINE(0x157b00, "InitForReplay__6Prison", calls, none)
     case kPortGot:
     {
         const uint32_t frame = call.sp();
-        f[0] = call.read<uint32_t>(kStarbRow0);
-        f[1] = call.read<uint32_t>(kStarbRow1);
-        f[2] = call.read<uint32_t>(kStarbRow2);
+        waveMatrixAt4 = call.read<uint32_t>(kStarbRow0);
+        f[0] = waveMatrixAt4;
+        waveMatrixAt10 = call.read<uint32_t>(kStarbRow1);
+        f[1] = waveMatrixAt10;
+        waveMatrixAt20 = call.read<uint32_t>(kStarbRow2);
+        f[2] = waveMatrixAt20;
         sdata->portPartic_4fbdf4 = call.reg(v0);
-        as<PrisonInitForReplayFrame>(frame)->waveMatrixAt4 = f[0];
-        as<PrisonInitForReplayFrame>(frame)->waveMatrixAt10 = f[1];
-        as<PrisonInitForReplayFrame>(frame)->waveMatrixAt20 = f[2];
+        as<PrisonInitForReplayFrame>(frame)->waveMatrixAt4 = waveMatrixAt4;
+        as<PrisonInitForReplayFrame>(frame)->waveMatrixAt10 = waveMatrixAt10;
+        as<PrisonInitForReplayFrame>(frame)->waveMatrixAt20 = waveMatrixAt20;
         if (createFx(sym::starbWave_24cb40, kStarbCreated))
             return;
         [[fallthrough]];
@@ -590,18 +600,20 @@ TMB_ROUTINE(0x157b00, "InitForReplay__6Prison", calls, none)
     }
     const uint32_t prison = self;
     // type: prison Prison
-    f[0] = call.read<uint32_t>(kFourThirds);
+    islandSpeed = call.read<uint32_t>(kFourThirds);
+    f[0] = islandSpeed;
     const uint32_t first = as<Prison>(prison)->islandNode;
     // type: first hiertranslate
     call.leave(v1, first);
-    as<Prison>(prison)->levelSound[0].islandSpeed = f[0];
-    as<Prison>(prison)->islandSpeed = f[0];
-    f[1] = call.read<uint32_t>(kSixThousand);
+    as<Prison>(prison)->levelSound[0].islandSpeed = islandSpeed;
+    as<Prison>(prison)->islandSpeed = islandSpeed;
+    sixThousand = call.read<uint32_t>(kSixThousand);
+    f[1] = sixThousand;
     as<Prison>(prison)->state = 0;
     as<Prison>(prison)->innerDoorClock = 0;
     f[21] = call.read<uint32_t>(call.sp() + kF21);
     f[20] = call.read<uint32_t>(call.sp() + kF20);
-    as<hiertranslate>(first)->y = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
+    as<hiertranslate>(first)->y = std::bit_cast<float>(static_cast<uint32_t>(sixThousand));
     call.write<uint32_t>(sym::starbPartic_4fbdf8, call.reg(v0));
     call.close64(0xa0, {{ra, 0x80}, {s2, 0x70}, {s1, 0x60}, {s0, 0x50}});
 }
@@ -807,6 +819,8 @@ TMB_WAITS(0x157e80);
 // s0 this, s1 -1 for portHandle, f20 2/3.
 TMB_ROUTINE(0x158578, "prisonUpdateIslandTrans__6Prison", calls, none)
 {
+    uint32_t islandSpeed;
+    uint32_t difference;
     enum
     {
         at = 1, v0 = 2, a0 = 4, s0 = 16, s1 = 17, ra = 31
@@ -859,8 +873,9 @@ TMB_ROUTINE(0x158578, "prisonUpdateIslandTrans__6Prison", calls, none)
         return;
 waved:
     f[20] = call.read<uint32_t>(0x4f8d84); // 2/3
-    f[12] = as<Prison>(self)->islandSpeed;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[12]));
+    islandSpeed = as<Prison>(self)->islandSpeed;
+    f[12] = islandSpeed;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], islandSpeed));
     island = as<Prison>(self)->islandNode;
     call.leave(v0, island);
     if (bozo::fcond(ctx))
@@ -912,8 +927,9 @@ eased:
     f[0] = call.read<uint32_t>(island + 0x14);
 sink:
     // type: v0 hiertranslate
-    f[0] = bozo::fsub(ctx, f[0], f[12]);
-    as<hiertranslate>(call.reg(v0))->y = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+    difference = bozo::fsub(ctx, f[0], f[12]);
+    f[0] = difference;
+    as<hiertranslate>(call.reg(v0))->y = std::bit_cast<float>(static_cast<uint32_t>(difference));
 done:
     f[20] = as<PrisonPrisonUpdateIslandTransFrame>(call.sp())->savedF20;
     call.close64(0x40, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
@@ -1248,6 +1264,7 @@ TMB_WAITS(0x158438);
 // f22 1380.
 TMB_ROUTINE(0x1597b8, "initAfter__17ElectrocutionPeds", calls, none)
 {
+    uint32_t s_electricCharX;
     uint32_t allocPedDbId;
     uint32_t allocPedDbIdResult;
     uint32_t allocPedDbIdResult2;
@@ -1345,12 +1362,13 @@ rolled:
         // type: record HierCsPool
         call.leave(v0, record);
         call.leave(s2, call.reg(s2) + 4);
-        f[0] = element<&GameConst::s_electricCharX>(call.reg(s3));
+        s_electricCharX = element<&GameConst::s_electricCharX>(call.reg(s3));
+        f[0] = s_electricCharX;
         const uint32_t model = as<HierCsPool>(record)->epNode;
         call.leave(v1, model);
         call.leave(s3, call.reg(s3) + 4);
         as<HierCsPool>(record)->drawMe = static_cast<uint8_t>(call.reg(s5));
-        as<HierCsPool>(record)->positionX = f[0];
+        as<HierCsPool>(record)->positionX = s_electricCharX;
         call.leave(s0, call.read<uint32_t>(model + 0x20));
         as<HierCsPool>(record)->positionY = f[22];
         as<HierCsPool>(record)->positionZ = f[21];
@@ -1400,6 +1418,7 @@ TMB_WAITS(0x1597b8);
 // s1 the island's height as an int, s2 portPartic, s3 this + 0x11c, s4 this, s5 this + 0xd4.
 TMB_ROUTINE(0x1580b8, "prisonUpdate__6Prison", calls, none)
 {
+    uint32_t asInt;
     uint32_t healthStandCount;
     enum
     {
@@ -1491,8 +1510,9 @@ TMB_ROUTINE(0x1580b8, "prisonUpdate__6Prison", calls, none)
             const uint32_t portPartic_4fbdf4 = sdata->portPartic_4fbdf4;
             fx = portPartic_4fbdf4;
             f[0] = std::bit_cast<uint32_t>(as<hiertranslate>(island)->y);
-            f[1] = bozo::ps2f::toInt(f[0]);
-            const uint32_t s1Value = f[1];
+            asInt = bozo::ps2f::toInt(f[0]);
+            f[1] = asInt;
+            const uint32_t s1Value = asInt;
             const uint32_t s0Value = handle != 0xffffffffu ? 1 : 0;
             call.leave(v0, island);
             call.leave(s0, s0Value);
@@ -3295,6 +3315,13 @@ TMB_RESUMES(0x158a00, 0x158ce8u, 0x158d20u, 0x158e38u, 0x158ec0u, 0x158f20u, 0x1
 // s0 the point index / handle, s4 5, f21 3, f20 the arc's width.
 TMB_ROUTINE(0x1592f0, "update__17ElectrocutionPeds", calls, none)
 {
+    uint32_t pointX2;
+    uint32_t pointY;
+    uint32_t cminus46_51;
+    uint32_t pointZ;
+    uint32_t address2;
+    uint32_t s_chairShockOffsets;
+    uint32_t s_plightIntensity_8432;
     uint32_t s_chairShockPoints4;
     uint32_t s_chairShockPoints5;
     uint32_t s_chairShockPoints6;
@@ -3419,28 +3446,32 @@ warmupCheck:
             goto shocking;
     }
     {
-        f[1] = call.read<uint32_t>(0x4f8da0); // 2.37f
+        pointX2 = call.read<uint32_t>(0x4f8da0); // 2.37f
+        f[1] = pointX2;
         const uint32_t timer3 = call.reg(v1) - 0x1;
-        f[0] = call.read<uint32_t>(0x4f8da4); // 1427.6f
+        pointY = call.read<uint32_t>(0x4f8da4); // 1427.6f
+        f[0] = pointY;
         as<ElectrocutionPeds>(self)->state = call.reg(v0);
         as<ElectrocutionPeds>(self)->timer = timer3;
         f[12] = 0xc0000000u;
         f[13] = 0x40000000u;
-        as<ElectrocutionPedsUpdateFrame>(call.sp())->pointX = f[1];
-        as<ElectrocutionPedsUpdateFrame>(call.sp())->pointY = f[0];
+        as<ElectrocutionPedsUpdateFrame>(call.sp())->pointX = pointX2;
+        as<ElectrocutionPedsUpdateFrame>(call.sp())->pointY = pointY;
         call.leave(at, 0x40000000);
         call.leave(v1, timer3);
     }
     if (call.callGuest(8, kMathfRandf, kSparkHeight)) return;
 sparkHeight:
-    f[1] = call.read<uint32_t>(0x4f8da8); // -46.51f
+    cminus46_51 = call.read<uint32_t>(0x4f8da8); // -46.51f
+    f[1] = cminus46_51;
     call.leave(a0, call.sp() + offsetof(ElectrocutionPedsUpdateFrame, pointX));
     f[12] = call.read<uint32_t>(0x4f8dac); // 0.4f
     call.leave(a1, 0x3e);
-    f[0] = bozo::fadd(ctx, f[0], f[1]);
+    pointZ = bozo::fadd(ctx, f[0], cminus46_51);
+    f[0] = pointZ;
     call.leave(a2, 0);
     f[13] = 0;
-    as<ElectrocutionPedsUpdateFrame>(call.sp())->pointZ = f[0];
+    as<ElectrocutionPedsUpdateFrame>(call.sp())->pointZ = pointZ;
     if (call.callGuest(8, kParticleCreateFx, kWarmupSpark)) return;
 warmupSpark:
     call.leave64(ra, as<ElectrocutionPedsUpdateFrame>(call.sp())->savedRa);
@@ -3526,7 +3557,8 @@ frame:
         call.leave(s3, 0);
         call.leave(s4, 5);
         call.leave(s6, 0);
-        call.leave(s7, sym::s_chairShockOffsets.address);
+        address2 = sym::s_chairShockOffsets.address;
+        call.leave(s7, address2);
         offset = call.reg(s7);
         address = sym::s_chairShockPoints.address;
         call.leave(fp, address);
@@ -3577,16 +3609,16 @@ chair:
             }
             {
                 const uint32_t v1Value2 = call.reg(v0) << 4;
-                f[0] = element<&GameData::s_chairShockOffsets>(offset);
+                s_chairShockOffsets = element<&GameData::s_chairShockOffsets>(offset);
                 const uint32_t v0Value3 = 0u << 4;
                 const uint32_t v1Value3 = v1Value2 + points;
                 const uint32_t v0Value4 = v0Value3 + points;
                 {
                     const uint32_t s_chairShockPoints2 = element<&GameData::s_chairShockPoints>(v1Value3);
                     const uint32_t s_chairShockPoints3 = element<&GameData::s_chairShockPoints>(v0Value4);
-                    const uint32_t sum = bozo::fadd(ctx, s_chairShockPoints2, f[0]);
+                    const uint32_t sum = bozo::fadd(ctx, s_chairShockPoints2, s_chairShockOffsets);
                     s_chairShockPoints4 = element<&GameData::s_chairShockPoints>(v0Value4 + 0x8);
-                    const uint32_t sum2 = bozo::fadd(ctx, s_chairShockPoints3, f[0]);
+                    const uint32_t sum2 = bozo::fadd(ctx, s_chairShockPoints3, s_chairShockOffsets);
                     s_chairShockPoints5 = element<&GameData::s_chairShockPoints>(v1Value3 + 0x8);
                     s_chairShockPoints6 = element<&GameData::s_chairShockPoints>(v0Value4 + 0x4);
                     s_chairShockPoints7 = element<&GameData::s_chairShockPoints>(v1Value3 + 0x4);
@@ -3792,12 +3824,13 @@ ended:
     call.leave64(ra, as<ElectrocutionPedsUpdateFrame>(call.sp())->savedRa);
     if (call.reg64(a0) != call.reg64(v0))
         goto restore;
-    f[0] = sdata->s_plightIntensity_843;
+    s_plightIntensity_8432 = sdata->s_plightIntensity_843;
+    f[0] = s_plightIntensity_8432;
     call.leave(at, 0x41100000); // 9.0f
     {
         const uint32_t c9 = 0x41100000u;
         const uint32_t zero3 = 0;
-        const uint32_t difference = bozo::fsub(ctx, f[0], c9);
+        const uint32_t difference = bozo::fsub(ctx, s_plightIntensity_8432, c9);
         bozo::fcompare(ctx, bozo::ps2f::le(difference, zero3));
         sdata->s_plightIntensity_843 = difference;
         f[1] = c9;

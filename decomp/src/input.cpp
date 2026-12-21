@@ -725,6 +725,7 @@ TMB_RESUMES(0x1d9870, 0x1d98c4u);
 // is under 10, max when max < |s|, else s. v1 |s|.
 TMB_ROUTINE(0x1d9148, "inputScaleAnalogButton__Fiii", leaf, v0)
 {
+    uint32_t asFloat3;
     uint32_t asInt;
     uint32_t v1Value;
     enum
@@ -735,13 +736,13 @@ TMB_ROUTINE(0x1d9148, "inputScaleAnalogButton__Fiii", leaf, v0)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     {
-        f[2] = bozo::ps2f::fromInt(call.reg(a0));
+        asFloat3 = bozo::ps2f::fromInt(call.reg(a0));
         const uint32_t atValue = k255;
         {
             const uint32_t f3Value = k255;
             const uint32_t asFloat = bozo::ps2f::fromInt(call.reg(a1));
             const uint32_t asFloat2 = bozo::ps2f::fromInt(call.reg(a2));
-            const uint32_t quotient = bozo::fdiv(ctx, f[2], f3Value);
+            const uint32_t quotient = bozo::fdiv(ctx, asFloat3, f3Value);
             const uint32_t difference = bozo::fsub(ctx, asFloat2, asFloat);
             const uint32_t product = bozo::fmul(ctx, quotient, difference);
             asInt = bozo::ps2f::toInt(product);
@@ -1004,6 +1005,7 @@ TMB_RESUMES(0x1d9240, 0x1d929cu, 0x1d92a4u, 0x1d92dcu, 0x1d9304u);
 // a0 the index (-1 for none), a1 the answer, a2 pad * 4, a3 the pad.
 TMB_ROUTINE(0x1d8a00, "inputGetAnalogButton__Fii", leaf, v0)
 {
+    uint32_t absAsFloat;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7
@@ -1050,8 +1052,9 @@ TMB_ROUTINE(0x1d8a00, "inputGetAnalogButton__Fii", leaf, v0)
         f[1] = k2;
         const uint32_t pressure = element<&GameBss::ctlpadBuf>(sym::ctlpadBuf + offset + 8);
         call.leave(a1, pressure);
-        f[0] = bozo::ps2f::fromInt(pressure) & 0x7fffffffu;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        absAsFloat = bozo::ps2f::fromInt(pressure) & 0x7fffffffu;
+        f[0] = absAsFloat;
+        bozo::fcompare(ctx, bozo::ps2f::lt(absAsFloat, f[1]));
         if (bozo::fcond(ctx))
             call.leave(a1, 0);
     }
@@ -2976,6 +2979,7 @@ TMB_RESUMES(0x1d8c58, 0x1d8cc0u, 0x1d8cd4u, 0x1d8ce4u, 0x1d8cf0u);
 // ranges, 92..162 0; clamped to -127..127, |v| <= 1 is 0. s1 axis, s2 pad, s0 the value.
 TMB_ROUTINE(0x1d8da8, "inputFixAnalogValue__Fii", calls, none)
 {
+    uint32_t asInt3;
     uint32_t a0Value2;
     uint32_t asInt;
     uint32_t asInt2;
@@ -3378,8 +3382,9 @@ axisRead:
     }
 negativeScaled:
     {
-        f[1] = bozo::ps2f::toInt(f[0]);
-        const uint32_t s0Value5 = f[1];
+        asInt3 = bozo::ps2f::toInt(f[0]);
+        f[1] = asInt3;
+        const uint32_t s0Value5 = asInt3;
         v0Value12 = static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(wide(s0Value5));
         call.leave(v0, v0Value12);
         call.leave(s0, s0Value5);

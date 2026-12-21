@@ -227,6 +227,9 @@ TMB_WAITS(0x1870a0);
 // 360)); +0x29c0 is cleared. f20..f24 saved at sp+0xa0..sp+0xc0.
 TMB_ROUTINE(0x1871e0, "SuburbUpdate__Fv", calls, none)
 {
+    uint32_t effectX2;
+    uint32_t effectY;
+    uint32_t effectZ;
     uint32_t levelAnimOn29c0;
     uint32_t v0Value2;
     enum
@@ -405,13 +408,15 @@ afterCarUnlockUpdate:
             const uint32_t where = call.sp() + offsetof(SuburbUpdateFrame, effectX);
             const uint32_t s0Value2 = call.sp() + offsetof(SuburbUpdateFrame, blastPoints0);
             const uint32_t fVector = s0Value2 + v0Value5;
-            f[0] = std::bit_cast<uint32_t>(as<FVector>(fVector)->x);
-            as<SuburbUpdateFrame>(call.sp())->effectX = f[0];
+            effectX2 = std::bit_cast<uint32_t>(as<FVector>(fVector)->x);
+            as<SuburbUpdateFrame>(call.sp())->effectX = effectX2;
             f[20] = 0x41f00000u;
-            f[0] = std::bit_cast<uint32_t>(as<FVector>(fVector)->y);
-            as<SuburbUpdateFrame>(call.sp())->effectY = f[0];
-            f[1] = std::bit_cast<uint32_t>(as<FVector>(fVector)->z);
-            as<SuburbUpdateFrame>(call.sp())->effectZ = f[1];
+            effectY = std::bit_cast<uint32_t>(as<FVector>(fVector)->y);
+            f[0] = effectY;
+            as<SuburbUpdateFrame>(call.sp())->effectY = effectY;
+            effectZ = std::bit_cast<uint32_t>(as<FVector>(fVector)->z);
+            f[1] = effectZ;
+            as<SuburbUpdateFrame>(call.sp())->effectZ = effectZ;
             call.leave(at, 0x41f00000);
             call.leave(v0, v0Value5);
             call.leave(a0, where);

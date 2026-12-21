@@ -707,6 +707,9 @@ TMB_WAITS(0x12df20);
 // s3 this, s2 the train, s0 the handle or car, s1 the chunk/flag, f20 the current frame.
 TMB_ROUTINE(0x12da30, "updateTrainWreck__7Freeway", calls, none)
 {
+    uint32_t c0_02;
+    uint32_t s_trainsStartEnd;
+    uint32_t s_trainsStartEnd4;
     uint32_t f20Value;
     uint32_t wreckStep;
     uint32_t wreckDone;
@@ -829,12 +832,13 @@ afterBridgeDust1:
     {
         const uint32_t s1Value = self + 0x50;
         const uint32_t bridge = as<Freeway>(self)->bridge;
-        f[14] = call.read<uint32_t>(0x4f7ebc); // 0.02f
+        c0_02 = call.read<uint32_t>(0x4f7ebc); // 0.02f
+        f[14] = c0_02;
         const uint64_t s0Value = call.reg64(s0);
         const uint32_t children = as<hierswitch>(bridge)->children[2];
         const uint32_t a3Value = self + 0x40;
         const uint32_t game = sdata->game;
-        f[15] = f[14];
+        f[15] = c0_02;
         f[12] = 0;
         f[13] = call.read<uint32_t>(0x4f7ec0); // 0.1f
         call.leave(v0, bridge);
@@ -1088,8 +1092,8 @@ afterAnimationGetHandle3:
         {
             const uint32_t v1Value2 = train << 3;
             const uint32_t v1Value3 = v1Value2 + sym::s_trainsStartEnd.address;
-            f[0] = element<&GameConst::s_trainsStartEnd>(v1Value3);
-            f[0] = bozo::ps2f::fromInt(f[0]);
+            s_trainsStartEnd = element<&GameConst::s_trainsStartEnd>(v1Value3);
+            f[0] = bozo::ps2f::fromInt(s_trainsStartEnd);
             call.leave(v1, v1Value3);
             call.leave(a0, sym::s_trainsStartEnd.address);
         }
@@ -1100,8 +1104,8 @@ afterAnimationGetHandle3:
         {
             const uint64_t v0Value6 = call.reg64(v0) | 0x4ull;
             const uint32_t v0Value7 = static_cast<uint32_t>(v0Value6) + call.reg(a0);
-            f[0] = element<&GameConst::s_trainsStartEnd>(v0Value7);
-            f[0] = bozo::ps2f::fromInt(f[0]);
+            s_trainsStartEnd4 = element<&GameConst::s_trainsStartEnd>(v0Value7);
+            f[0] = bozo::ps2f::fromInt(s_trainsStartEnd4);
             call.leave(v0, v0Value7);
         }
         bozo::fcompare(ctx, bozo::ps2f::le(f[20], f[0]));

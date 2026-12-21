@@ -19,6 +19,56 @@ STOP = re.compile(r'^\s*\w+:\s*$|^\s*(?:case\b|default:)|\b(?:for|while|do|switc
                   r'[(,]\s*call\s*[,)]|\bctx->r\b|^\s*\}')
 
 
+FLOAT = re.compile(r'^(\s*)f\[(\d+)\] = (.+);\s*$')
+FSTOP = re.compile(r'\bctx->fu\b|\bleaveF\w*\b|(?<![\w.>])f\s*[,)+]')
+
+
+def capture_float(lines, code, k, o, b, fl, lam, used, decls):
+    """`f[N] = x;` whose register is read again before its next write: `name = x; f[N] = name;`."""
+    from tmb_decomp_flocals import propose, statement_ok
+    ind, n, expr = fl[1], fl[2], fl[3].strip()
+    if re.fullmatch(r'[A-Za-z_]\w*|0x[0-9a-fA-F]+u?|\d+u?', expr) or not statement_ok(code[k]):
+        return 0
+    p = k - 1
+    while p > o and not code[p].strip():
+        p -= 1
+    if not code[p].rstrip().endswith((';', '{', '}', ':')):
+        return 0
+    rd = re.compile(r'(?<![\w.>])f\[%s\](?!\s*(?:=[^=]|(?:[-+*/%%&|^]|<<|>>)=))' % n)
+    wr = re.compile(r'(?<![\w.>])f\[%s\]\s*(?:=[^=]|(?:[-+*/%%&|^]|<<|>>)=)' % n)
+    seen, store = False, None
+    for j in range(k + 1, b):
+        c = code[j]
+        if rd.search(c):
+            seen = True
+            sm = re.search(r'(?:->|::)(\w+)(?:\[[^\]]*\])?>?(?:\([^;]*\))?\s*=\s*f\[%s\];' % n, c)
+            if sm and not store:
+                store = sm[1]
+        if wr.search(c) or STOP.search(c) or FSTOP.search(c) or any(re.search(r'\b%s\s*\(' % re.escape(x), c) for x in lam):
+            break
+    if not seen:
+        return 0
+    base = None
+    if re.search(r'(?:->|::)\w+', expr) and not expr.startswith('bozo::'):
+        base = propose(expr, '')
+    if not base and store:
+        base = store[:1].lower() + store[1:]
+    if not base:
+        base = propose(expr, lines[k].partition('//')[2] and '//' + lines[k].partition('//')[2])
+    if not base or not re.match(r'^[a-z]\w*$', base):
+        return 0
+    name, c = base, 2
+    while name in used:
+        name = '%s%d' % (base, c)
+        c += 1
+    used.add(name)
+    decls.append('    uint32_t %s;' % name)
+    com = lines[k].partition('//')
+    tail = (' //' + com[2]) if com[1] else ''
+    lines[k] = '%s%s = %s;%s\n%sf[%s] = %s;' % (ind, name, expr, tail, ind, n, name)
+    return 1
+
+
 def process(path, stats):
     lines = open(path, encoding='utf-8', newline='').read().split('\n')
     i = 0
@@ -44,6 +94,11 @@ def process(path, stats):
         used = set(re.findall(r'(?<![\w.>:])[A-Za-z_]\w*\b', body)) | CXX | set(REGNO)
         decls = []
         for k in range(o + 1, b):
+            fl = FLOAT.match(code[k])
+            if fl:
+                n = capture_float(lines, code, k, o, b, fl, lam, used, decls)
+                stats['floats'] += n
+                continue
             m = LEAVE.match(code[k])
             if not m or m[3] not in REGNO or REGNO[m[3]] in (0, 29):
                 continue
@@ -99,5 +154,5 @@ def process(path, stats):
 if __name__ == '__main__':
     os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
     files = sys.argv[1:] or sorted(glob.glob('decomp/src/*.cpp'))
-    stats = {'captured': 0}
+    stats = {'captured': 0, 'floats': 0}
     print('files', sum(process(f, stats) for f in files), stats)

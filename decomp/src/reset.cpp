@@ -75,6 +75,13 @@ TMB_WAITS(0x15bd90);
 // directors' traffic densities, (game + 0x154e30)+0x1ec and (game + 0x155060)+0x1ec). Returns the bytes written.
 TMB_ROUTINE(0x15bdc8, "writeKeys__5resetPc", calls, none)
 {
+    uint32_t positionWord;
+    uint32_t positionWord4;
+    uint32_t positionWord8;
+    uint32_t gravity;
+    uint32_t defaultGroundHeight;
+    uint32_t density;
+    uint32_t density2;
     uint32_t vehicle;
     enum
     {
@@ -149,13 +156,15 @@ nextPlayer:
         }
         if (wide(vehicle) != 0)
         {
-            f[0] = as<Vehicle>(vehicle)->positionWord;
+            positionWord = as<Vehicle>(vehicle)->positionWord;
             call.move(a0, s1);
-            element<&ResetObj::playerPosition>(call.reg(s0) + 0x10) = f[0];
-            f[1] = as<Vehicle>(vehicle)->positionWord4;
-            element<&ResetObj::playerPosition>(call.reg(s0) + 0x14) = f[1];
-            f[0] = as<Vehicle>(vehicle)->positionWord8;
-            element<&ResetObj::playerPosition>(call.reg(s0) + 0x18) = f[0];
+            element<&ResetObj::playerPosition>(call.reg(s0) + 0x10) = positionWord;
+            positionWord4 = as<Vehicle>(vehicle)->positionWord4;
+            f[1] = positionWord4;
+            element<&ResetObj::playerPosition>(call.reg(s0) + 0x14) = positionWord4;
+            positionWord8 = as<Vehicle>(vehicle)->positionWord8;
+            f[0] = positionWord8;
+            element<&ResetObj::playerPosition>(call.reg(s0) + 0x18) = positionWord8;
             if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned)) return;
         afterMathfCopyMatrixNotAligned:
             call.leave(s5, call.reg(s5) + 1);
@@ -204,34 +213,35 @@ afterSave:
         // type: resetObj6 ResetObj 0x10b8
         const uint32_t v0Value4 = game2 + 0x1b0000u;
         // type: v0Value4 TheGame 0x1b0000
-        f[0] = fieldAt<&TheGame::gravity>(v0Value4 + 0x3d7c);
+        gravity = fieldAt<&TheGame::gravity>(v0Value4 + 0x3d7c);
         const uint32_t s2Value3 = s2Value2 + 0x18;
         const uint32_t resetObj2 = call.reg(s4) + s2Value3;
         // type: resetObj2 ResetObj 0x10d0
         const uint32_t highwayDirector = game2 + 0x154e30u;
         // type: highwayDirector HighwayDirector
-        as<ResetObj>(resetObj2 - 0x10d0)->gravity = f[0];
+        as<ResetObj>(resetObj2 - 0x10d0)->gravity = gravity;
         const uint32_t s2Value4 = s2Value3 + 0xc;
         const uint32_t resetObj5 = call.reg(s4) + s2Value4;
         // type: resetObj5 ResetObj 0x10dc
-        f[0] = fieldAt<&TheGame::defaultGroundHeight>(v0Value4 + 0x3d78);
+        defaultGroundHeight = fieldAt<&TheGame::defaultGroundHeight>(v0Value4 + 0x3d78);
         const uint32_t s2Value5 = s2Value4 + 0xc;
         const uint32_t resetObj = call.reg(s4) + s2Value5;
         // type: resetObj ResetObj 0x10e8
-        as<ResetObj>(resetObj5 - 0x10dc)->groundHeight = f[0];
+        as<ResetObj>(resetObj5 - 0x10dc)->groundHeight = defaultGroundHeight;
         as<ResetObj>(resetObj6 - 0x10b8)->key2001Size = 0x18u;
-        f[0] = as<HighwayDirector>(highwayDirector)->density;
+        density = as<HighwayDirector>(highwayDirector)->density;
         as<ResetObj>(resetObj6 - 0x10b8)->key2001Type = 0x7d1u;
         const uint32_t highwayDirector2 = game2 + 0x155060u;
         // type: highwayDirector2 HighwayDirector
-        as<ResetObj>(resetObj - 0x10e8)->trafficDensity0 = f[0];
+        as<ResetObj>(resetObj - 0x10e8)->trafficDensity0 = density;
         as<ResetObj>(resetObj2 - 0x10d0)->gravityKeyType = 0x7d2u;
         as<ResetObj>(resetObj2 - 0x10d0)->gravityKeySize = 0xcu;
         const uint32_t v0Value5 = s2Value5 + 0x10;
-        f[0] = as<HighwayDirector>(highwayDirector2)->density;
+        density2 = as<HighwayDirector>(highwayDirector2)->density;
+        f[0] = density2;
         as<ResetObj>(resetObj5 - 0x10dc)->groundKeyType = 0x7d3u;
         as<ResetObj>(resetObj5 - 0x10dc)->groundKeySize = 0xcu;
-        as<ResetObj>(resetObj - 0x10e8)->trafficDensity1 = f[0];
+        as<ResetObj>(resetObj - 0x10e8)->trafficDensity1 = density2;
         as<ResetObj>(resetObj - 0x10e8)->trafficKeyType = 0x7d4u;
         as<ResetObj>(resetObj - 0x10e8)->trafficKeySize = 0x10u;
         call.leave(v0, v0Value5);
@@ -258,6 +268,9 @@ TMB_WAITS(0x15bdc8);
 // -1; any other type goes to resetcom::readKey(key). Returns the key's size.
 TMB_ROUTINE(0x15bf88, "readKey__5resetPc", calls, none)
 {
+    uint32_t playerPosition;
+    uint32_t playerPosition2;
+    uint32_t playerPosition3;
     uint32_t playersKeyType;
     uint32_t v0Value3;
     uint32_t vehicle;
@@ -389,13 +402,15 @@ nextPlayer:
         }
         if (wide(vehicle) != 0)
         {
-            f[0] = element<&ResetObj::playerPosition>(call.reg(s0) + 0x10);
+            playerPosition = element<&ResetObj::playerPosition>(call.reg(s0) + 0x10);
             call.move(a1, s1);
-            as<Vehicle>(vehicle)->positionWord = f[0];
-            f[1] = element<&ResetObj::playerPosition>(call.reg(s0) + 0x14);
-            as<Vehicle>(vehicle)->positionWord4 = f[1];
-            f[0] = element<&ResetObj::playerPosition>(call.reg(s0) + 0x18);
-            as<Vehicle>(vehicle)->positionWord8 = f[0];
+            as<Vehicle>(vehicle)->positionWord = playerPosition;
+            playerPosition2 = element<&ResetObj::playerPosition>(call.reg(s0) + 0x14);
+            f[1] = playerPosition2;
+            as<Vehicle>(vehicle)->positionWord4 = playerPosition2;
+            playerPosition3 = element<&ResetObj::playerPosition>(call.reg(s0) + 0x18);
+            f[0] = playerPosition3;
+            as<Vehicle>(vehicle)->positionWord8 = playerPosition3;
             if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned)) return;
         }
     afterMathfCopyMatrixNotAligned:
@@ -477,6 +492,25 @@ TMB_WAITS(0x15bf88);
 // bytes a step), and in 1.4 the colors (CsColor::load). Returns 1, or 0 for any other version.
 TMB_ROUTINE(0x15c108, "oldStyleRead__5resetPc", calls, none)
 {
+    uint32_t positionWord;
+    uint32_t positionWord4;
+    uint32_t positionWord8;
+    uint32_t c1_1;
+    uint32_t positionWord2;
+    uint32_t positionWord42;
+    uint32_t positionWord82;
+    uint32_t c1_2;
+    uint32_t positionWord3;
+    uint32_t positionWord43;
+    uint32_t positionWord83;
+    uint32_t c1_3;
+    uint32_t positionWord5;
+    uint32_t positionWord44;
+    uint32_t positionWord84;
+    uint32_t c1_4;
+    uint32_t positionWord6;
+    uint32_t positionWord45;
+    uint32_t positionWord85;
     uint64_t a1Value;
     uint32_t hoserEndV11;
     uint32_t hoserEndV12;
@@ -706,13 +740,15 @@ v10Player:
         }
         if (wide(vehicle) != 0)
         {
-            f[0] = call.read<uint32_t>(call.reg(s1) + 0x10);
+            positionWord = call.read<uint32_t>(call.reg(s1) + 0x10);
             call.move(a1, s2);
-            as<Vehicle>(vehicle)->positionWord = f[0];
-            f[1] = call.read<uint32_t>(call.reg(s1) + 0x14);
-            as<Vehicle>(vehicle)->positionWord4 = f[1];
-            f[0] = call.read<uint32_t>(call.reg(s1) + 0x18);
-            as<Vehicle>(vehicle)->positionWord8 = f[0];
+            as<Vehicle>(vehicle)->positionWord = positionWord;
+            positionWord4 = call.read<uint32_t>(call.reg(s1) + 0x14);
+            f[1] = positionWord4;
+            as<Vehicle>(vehicle)->positionWord4 = positionWord4;
+            positionWord8 = call.read<uint32_t>(call.reg(s1) + 0x18);
+            f[0] = positionWord8;
+            as<Vehicle>(vehicle)->positionWord8 = positionWord8;
             if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned1)) return;
         }
     afterMathfCopyMatrixNotAligned1:
@@ -813,8 +849,9 @@ afterViewSetTOD1:
     call.leave(v0, 1);
     goto finish;
 notV10:
-    f[0] = call.read<uint32_t>(0x4f8ec0); // 1.1f
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[20], f[0]));
+    c1_1 = call.read<uint32_t>(0x4f8ec0); // 1.1f
+    f[0] = c1_1;
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[20], c1_1));
     call.leave(a2, call.reg(s0) + 0x110);
     if (!bozo::fcond(ctx))
         goto notV11;
@@ -861,13 +898,15 @@ v11Player:
         }
         if (wide(vehicle2) != 0)
         {
-            f[0] = call.read<uint32_t>(call.reg(s1) + 0x10);
+            positionWord2 = call.read<uint32_t>(call.reg(s1) + 0x10);
             call.move(a1, s2);
-            as<Vehicle>(vehicle2)->positionWord = f[0];
-            f[1] = call.read<uint32_t>(call.reg(s1) + 0x14);
-            as<Vehicle>(vehicle2)->positionWord4 = f[1];
-            f[0] = call.read<uint32_t>(call.reg(s1) + 0x18);
-            as<Vehicle>(vehicle2)->positionWord8 = f[0];
+            as<Vehicle>(vehicle2)->positionWord = positionWord2;
+            positionWord42 = call.read<uint32_t>(call.reg(s1) + 0x14);
+            f[1] = positionWord42;
+            as<Vehicle>(vehicle2)->positionWord4 = positionWord42;
+            positionWord82 = call.read<uint32_t>(call.reg(s1) + 0x18);
+            f[0] = positionWord82;
+            as<Vehicle>(vehicle2)->positionWord8 = positionWord82;
             if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned2)) return;
         }
     afterMathfCopyMatrixNotAligned2:
@@ -981,8 +1020,9 @@ v11Hoser:
     call.leave(v0, 1);
     goto finish;
 notV11:
-    f[0] = call.read<uint32_t>(0x4f8ec4); // 1.2f
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[20], f[0]));
+    c1_2 = call.read<uint32_t>(0x4f8ec4); // 1.2f
+    f[0] = c1_2;
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[20], c1_2));
     call.leave(a3, call.reg(s0) + 0x114);
     if (!bozo::fcond(ctx))
         goto notV12;
@@ -1028,13 +1068,15 @@ v12Player:
         }
         if (wide(vehicle3) != 0)
         {
-            f[0] = call.read<uint32_t>(call.reg(s1) + 0x10);
+            positionWord3 = call.read<uint32_t>(call.reg(s1) + 0x10);
             call.move(a1, s2);
-            as<Vehicle>(vehicle3)->positionWord = f[0];
-            f[1] = call.read<uint32_t>(call.reg(s1) + 0x14);
-            as<Vehicle>(vehicle3)->positionWord4 = f[1];
-            f[0] = call.read<uint32_t>(call.reg(s1) + 0x18);
-            as<Vehicle>(vehicle3)->positionWord8 = f[0];
+            as<Vehicle>(vehicle3)->positionWord = positionWord3;
+            positionWord43 = call.read<uint32_t>(call.reg(s1) + 0x14);
+            f[1] = positionWord43;
+            as<Vehicle>(vehicle3)->positionWord4 = positionWord43;
+            positionWord83 = call.read<uint32_t>(call.reg(s1) + 0x18);
+            f[0] = positionWord83;
+            as<Vehicle>(vehicle3)->positionWord8 = positionWord83;
             if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned3)) return;
         }
     afterMathfCopyMatrixNotAligned3:
@@ -1148,8 +1190,9 @@ v12Hoser:
     call.leave(v0, 1);
     goto finish;
 notV12:
-    f[0] = call.read<uint32_t>(0x4f8ec8); // 1.3f
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[20], f[0]));
+    c1_3 = call.read<uint32_t>(0x4f8ec8); // 1.3f
+    f[0] = c1_3;
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[20], c1_3));
     call.leave(a3, call.reg(s0) + 0x1d4);
     if (!bozo::fcond(ctx))
         goto notV13;
@@ -1195,13 +1238,15 @@ v13Player:
         }
         if (wide(vehicle4) != 0)
         {
-            f[0] = call.read<uint32_t>(call.reg(s1) + 0x10);
+            positionWord5 = call.read<uint32_t>(call.reg(s1) + 0x10);
             call.move(a1, s2);
-            as<Vehicle>(vehicle4)->positionWord = f[0];
-            f[1] = call.read<uint32_t>(call.reg(s1) + 0x14);
-            as<Vehicle>(vehicle4)->positionWord4 = f[1];
-            f[0] = call.read<uint32_t>(call.reg(s1) + 0x18);
-            as<Vehicle>(vehicle4)->positionWord8 = f[0];
+            as<Vehicle>(vehicle4)->positionWord = positionWord5;
+            positionWord44 = call.read<uint32_t>(call.reg(s1) + 0x14);
+            f[1] = positionWord44;
+            as<Vehicle>(vehicle4)->positionWord4 = positionWord44;
+            positionWord84 = call.read<uint32_t>(call.reg(s1) + 0x18);
+            f[0] = positionWord84;
+            as<Vehicle>(vehicle4)->positionWord8 = positionWord84;
             if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned4)) return;
         }
     afterMathfCopyMatrixNotAligned4:
@@ -1314,8 +1359,9 @@ v13Hoser:
     call.leave(v0, 1);
     goto finish;
 notV13:
-    f[0] = call.read<uint32_t>(0x4f8ecc); // 1.4f
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[20], f[0]));
+    c1_4 = call.read<uint32_t>(0x4f8ecc); // 1.4f
+    f[0] = c1_4;
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[20], c1_4));
     call.leave(v0, call.reg(s0) + 0x220);
     if (!bozo::fcond(ctx))
         goto unknownVersion;
@@ -1363,13 +1409,15 @@ v14Player:
         }
         if (wide(vehicle5) != 0)
         {
-            f[0] = call.read<uint32_t>(call.reg(s1) + 0x10);
+            positionWord6 = call.read<uint32_t>(call.reg(s1) + 0x10);
             call.move(a1, s2);
-            as<Vehicle>(vehicle5)->positionWord = f[0];
-            f[1] = call.read<uint32_t>(call.reg(s1) + 0x14);
-            as<Vehicle>(vehicle5)->positionWord4 = f[1];
-            f[0] = call.read<uint32_t>(call.reg(s1) + 0x18);
-            as<Vehicle>(vehicle5)->positionWord8 = f[0];
+            as<Vehicle>(vehicle5)->positionWord = positionWord6;
+            positionWord45 = call.read<uint32_t>(call.reg(s1) + 0x14);
+            f[1] = positionWord45;
+            as<Vehicle>(vehicle5)->positionWord4 = positionWord45;
+            positionWord85 = call.read<uint32_t>(call.reg(s1) + 0x18);
+            f[0] = positionWord85;
+            as<Vehicle>(vehicle5)->positionWord8 = positionWord85;
             if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned5)) return;
         }
     afterMathfCopyMatrixNotAligned5:

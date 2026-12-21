@@ -680,6 +680,9 @@ TMB_ROUTINE(0x1628d0, "AddEpNode__5ShelliP9_hierhead", leaf, none)
 // s3 this.
 TMB_ROUTINE(0x1627b8, "CreateMenuItem__5ShelliiP8_fvector", calls, none)
 {
+    uint32_t positionX;
+    uint32_t positionY;
+    uint32_t positionZ;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, ra = 31
@@ -725,20 +728,22 @@ TMB_ROUTINE(0x1627b8, "CreateMenuItem__5ShelliiP8_fvector", calls, none)
         call.leave(v1, column);
         const uint32_t position = call.reg(a3);
         // type: position FVector
-        f[0] = std::bit_cast<uint32_t>(as<FVector>(position)->x);
+        positionX = std::bit_cast<uint32_t>(as<FVector>(position)->x);
         const uint32_t entry = call.reg(s3) + (row + kEntries) + column;
         // type: entry MenuItemEntry
         call.leave(s0, entry);
         const uint32_t object = as<MenuItemEntry>(entry)->cs;
         // type: object HierCsPool
         call.leave(v0, object);
-        as<HierCsPool>(object)->positionX = f[0];
+        as<HierCsPool>(object)->positionX = positionX;
         call.leave(a0, object + 0x20);
-        f[0] = std::bit_cast<uint32_t>(as<FVector>(position)->y);
-        as<HierCsPool>(object)->positionY = f[0];
-        f[1] = std::bit_cast<uint32_t>(as<FVector>(position)->z);
+        positionY = std::bit_cast<uint32_t>(as<FVector>(position)->y);
+        f[0] = positionY;
+        as<HierCsPool>(object)->positionY = positionY;
+        positionZ = std::bit_cast<uint32_t>(as<FVector>(position)->z);
+        f[1] = positionZ;
         as<HierCsPool>(object)->pitch = 0;
-        as<HierCsPool>(object)->positionZ = f[1];
+        as<HierCsPool>(object)->positionZ = positionZ;
         as<HierCsPool>(object)->roll = 0;
         as<HierCsPool>(object)->yaw = 0;
         if (call.callGuest(8, kUnitMatrix, kUnit))
@@ -2788,6 +2793,10 @@ TMB_WAITS(0x15f860);
 // offset, s2 the player, s3 0x2d00 or game + 0x14c0d0, s4 this then the cars, s5 0x1b0000 or 6, f20 0.
 TMB_ROUTINE(0x15fb20, "EvaluateMultiPlayerLastManStatus__5Shelli", calls, none)
 {
+    uint32_t health;
+    uint32_t health2;
+    uint32_t health3;
+    uint32_t health4;
     uint32_t viewVehicle4;
     uint32_t a2Value;
     uint32_t lastManStandingRounds;
@@ -2861,8 +2870,9 @@ TMB_ROUTINE(0x15fb20, "EvaluateMultiPlayerLastManStatus__5Shelli", calls, none)
     call.leave64(a2, bozo::mult(ctx->hi, ctx->lo, viewVehicle, 0x2d00u));
     call.leave(v1, call.reg(a2) + game);
     // type: v1 Vehicle
-    f[0] = as<Vehicle>(call.reg(v1))->health;
-    bozo::fcompare(ctx, bozo::ps2f::le(f[0], 0u));
+    health = as<Vehicle>(call.reg(v1))->health;
+    f[0] = health;
+    bozo::fcompare(ctx, bozo::ps2f::le(health, 0u));
     call.leave(s2, 0);
     if (bozo::fcond(ctx))
     {
@@ -2871,8 +2881,9 @@ TMB_ROUTINE(0x15fb20, "EvaluateMultiPlayerLastManStatus__5Shelli", calls, none)
         call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, viewVehicle4, 0x2d00u));
         call.leave(v0, call.reg(v1) + game);
         // type: v0 Vehicle
-        f[0] = as<Vehicle>(call.reg(v0))->health;
-        bozo::fcompare(ctx, bozo::ps2f::le(f[0], 0u));
+        health2 = as<Vehicle>(call.reg(v0))->health;
+        f[0] = health2;
+        bozo::fcompare(ctx, bozo::ps2f::le(health2, 0u));
         call.leave(v0, 0x10000);
         if (!bozo::fcond(ctx))
             goto player;
@@ -3031,8 +3042,9 @@ player:
     }
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, viewVehicle2, 0x2d00u));
     call.leave(v1, call.reg(v0) + call.reg(a1));
-    f[0] = as<Vehicle>(call.reg(v1))->health;
-    bozo::fcompare(ctx, bozo::ps2f::le(f[0], 0u));
+    health3 = as<Vehicle>(call.reg(v1))->health;
+    f[0] = health3;
+    bozo::fcompare(ctx, bozo::ps2f::le(health3, 0u));
     call.leave(v0, 0x10000);
     if (!bozo::fcond(ctx))
         goto nextPlayer;
@@ -3149,8 +3161,9 @@ lostCamera:
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, viewVehicle3, call.reg(s3)));
     call.leave(v0, call.reg(v1) + game5);
     // type: v0 Vehicle
-    f[0] = as<Vehicle>(call.reg(v0))->health;
-    bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[20]));
+    health4 = as<Vehicle>(call.reg(v0))->health;
+    f[0] = health4;
+    bozo::fcompare(ctx, bozo::ps2f::le(health4, f[20]));
     call.leave(a0, 0);
     if (bozo::fcond(ctx))
     {
@@ -3537,6 +3550,8 @@ TMB_WAITS(0x15feb0);
 // 0x14c0d0), s1 this, s2 6.
 TMB_ROUTINE(0x160248, "EvaluateTwoPlayerCoopStatus__5Shelli", calls, none)
 {
+    uint32_t health2;
+    uint32_t health3;
     uint64_t a1Value;
     uint32_t a0Value2;
     uint32_t a0Value4;
@@ -3649,8 +3664,9 @@ TMB_ROUTINE(0x160248, "EvaluateTwoPlayerCoopStatus__5Shelli", calls, none)
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, viewVehicle, 0x2d00u));
     call.leave(v0, call.reg(v1) + call.reg(a1));
     // type: v0 Vehicle
-    f[0] = as<Vehicle>(call.reg(v0))->health;
-    bozo::fcompare(ctx, bozo::ps2f::le(f[0], 0u));
+    health2 = as<Vehicle>(call.reg(v0))->health;
+    f[0] = health2;
+    bozo::fcompare(ctx, bozo::ps2f::le(health2, 0u));
     call.leave(v0, 0x140000);
     if (!bozo::fcond(ctx))
         goto second;
@@ -3774,8 +3790,9 @@ second:
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, viewVehicle3, 0x2d00u));
     call.leave(v0, call.reg(v1) + call.reg(a1));
     // type: v0 Vehicle
-    f[0] = as<Vehicle>(call.reg(v0))->health;
-    bozo::fcompare(ctx, bozo::ps2f::le(f[0], 0u));
+    health3 = as<Vehicle>(call.reg(v0))->health;
+    f[0] = health3;
+    bozo::fcompare(ctx, bozo::ps2f::le(health3, 0u));
     call.leave(v0, 0x10000);
     if (!bozo::fcond(ctx))
         goto restoreRa;
@@ -4041,6 +4058,8 @@ TMB_WAITS(0x160248);
 // 0x18000, f20 0, t3 shell.
 TMB_ROUTINE(0x160610, "EvaluateMultiPlayerBattleStatus__5Shelli", calls, none)
 {
+    uint32_t health;
+    uint32_t health2;
     uint32_t survivor;
     uint32_t numPlayers8;
     uint32_t a0Value4;
@@ -4206,8 +4225,9 @@ player:
     }
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, viewVehicle, call.reg(s5)));
     call.leave(v1, call.reg(v0) + game);
-    f[0] = as<Vehicle>(call.reg(v1))->health;
-    bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[20]));
+    health = as<Vehicle>(call.reg(v1))->health;
+    f[0] = health;
+    bozo::fcompare(ctx, bozo::ps2f::le(health, f[20]));
     call.leave(v1, self + call.reg(s3));
     // type: v1 ShellInfo 0x18000
     if (!bozo::fcond(ctx))
@@ -4251,8 +4271,9 @@ alive:
     }
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, viewVehicle2, call.reg(s5)));
     call.leave(v1, call.reg(v0) + call.reg(a1));
-    f[0] = as<Vehicle>(call.reg(v1))->health;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
+    health2 = as<Vehicle>(call.reg(v1))->health;
+    f[0] = health2;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], health2));
     call.leave(v0, 0x140000);
     if (bozo::fcond(ctx))
     {
@@ -4569,6 +4590,10 @@ TMB_WAITS(0x160610);
 // 1, s7 0x1b0000 or 0x2d00, f20 0.
 TMB_ROUTINE(0x160a18, "Evaluate34PlayerBattleStatus__5Shelli", calls, none)
 {
+    uint32_t health;
+    uint32_t health2;
+    uint32_t health3;
+    uint32_t health4;
     uint32_t how;
     uint32_t noted2;
     uint32_t a0Value4;
@@ -4739,8 +4764,9 @@ player:
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, viewVehicle2, call.reg(s6)));
     call.leave(v1, call.reg(v0) + call.reg(a0));
     // type: v1 Vehicle
-    f[0] = as<Vehicle>(call.reg(v1))->health;
-    bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[20]));
+    health = as<Vehicle>(call.reg(v1))->health;
+    f[0] = health;
+    bozo::fcompare(ctx, bozo::ps2f::le(health, f[20]));
     call.leave(v0, call.reg(s5) + a1Value);
     if (!bozo::fcond(ctx))
         goto nextPlayerAfterDeath;
@@ -4819,8 +4845,9 @@ teammate:
         }
         call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, viewVehicle3, call.reg(s6)));
         call.leave(a0, call.reg(v1) + game2);
-        f[0] = as<Vehicle>(call.reg(a0))->health;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
+        health2 = as<Vehicle>(call.reg(a0))->health;
+        f[0] = health2;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[20], health2));
         call.leave(v1, call.reg(t0) + call.reg(s4));
         if (!bozo::fcond(ctx))
             goto nextTeammate;
@@ -4934,8 +4961,9 @@ counted:
                 }
                 call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, viewVehicle4, call.reg(s7)));
                 call.leave(a0, call.reg(v0) + call.reg(a0));
-                f[0] = as<Vehicle>(call.reg(a0))->health;
-                bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[20]));
+                health3 = as<Vehicle>(call.reg(a0))->health;
+                f[0] = health3;
+                bozo::fcompare(ctx, bozo::ps2f::le(health3, f[20]));
                 call.leave(v1, call.reg(t0) + call.reg(s3));
                 if (bozo::fcond(ctx))
                 {
@@ -5087,8 +5115,9 @@ teamRestart:
         }
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, viewVehicle5, call.reg(s7)));
         call.leave(a0, call.reg(v0) + call.reg(a0));
-        f[0] = as<Vehicle>(call.reg(a0))->health;
-        bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[20]));
+        health4 = as<Vehicle>(call.reg(a0))->health;
+        f[0] = health4;
+        bozo::fcompare(ctx, bozo::ps2f::le(health4, f[20]));
         call.leave(v1, call.reg(t0) + call.reg(s3));
         if (bozo::fcond(ctx))
         {

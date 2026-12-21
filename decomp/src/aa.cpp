@@ -89,6 +89,8 @@ TMB_WAITS(0x1bd2b0);
 // fb1 without the 8 on +0xb4) and the far corners (+0xd0/+0xd4: 16 * (size +4/+6 + offset), plus 8, less it).
 TMB_ROUTINE(0x1bd330, "setEnlarge__12MotionBlurAAfi", calls, none)
 {
+    uint32_t quotient;
+    uint32_t asInt;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, s2 = 18, sp = 29, ra = 31
@@ -127,7 +129,8 @@ TMB_ROUTINE(0x1bd330, "setEnlarge__12MotionBlurAAfi", calls, none)
     motionBlurPacket = call.reg(s1);
     {
         {
-            f[12] = bozo::fdiv(ctx, f[12], 0x42c80000u);
+            quotient = bozo::fdiv(ctx, f[12], 0x42c80000u);
+            f[12] = quotient;
             // fb1Packet;
             const uint32_t v0Value = 0x500000u - 0x1660;
             // fb0Packet;
@@ -135,8 +138,9 @@ TMB_ROUTINE(0x1bd330, "setEnlarge__12MotionBlurAAfi", calls, none)
             as<MotionBlurAASetEnlargeFrame>(call.sp())->savedRa = call.reg64(ra);
             const uint32_t s2Value = motionBlurPacket + sym::fb1Packet.address;
             const uint32_t s1Value = motionBlurPacket + v0Value;
-            f[0] = bozo::ps2f::toInt(f[12]);
-            const uint32_t s0Value = f[0];
+            asInt = bozo::ps2f::toInt(quotient);
+            f[0] = asInt;
+            const uint32_t s0Value = asInt;
             const uint32_t s0Value2 = s0Value << 16;
             const uint32_t s0Value3 = static_cast<uint32_t>(static_cast<int32_t>(s0Value2) >> 16);
             motionBlurPacket = s1Value;

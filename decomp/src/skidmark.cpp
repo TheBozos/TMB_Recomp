@@ -369,6 +369,20 @@ TMB_RESUMES(0x168280, 0x1682f8u, 0x168300u, 0x168330u, 0x168340u);
 // tire 0.
 TMB_ROUTINE(0x1683a0, "skidmarkUpdateVehicleSkidmarks__7Vehicle", calls, none)
 {
+    uint32_t speed;
+    uint32_t sprayOffsetX2;
+    uint32_t speedMin;
+    uint32_t speedMax;
+    uint32_t absSpeed;
+    uint32_t c0_733333;
+    uint32_t driftVectorX;
+    uint32_t c0_15;
+    uint32_t effectOffsetX2;
+    uint32_t effectOffsetX3;
+    uint32_t tireOffsetX;
+    uint32_t rearAxleY;
+    uint32_t rearAxleY2;
+    uint32_t effectOffsetX4;
     uint32_t airborne;
     uint64_t rolledOver;
     uint64_t material;
@@ -555,10 +569,10 @@ sprayTire:
             goto checkEffectLoaded;
         }
     }
-    f[0] = as<Vehicle>(self)->speed;
+    speed = as<Vehicle>(self)->speed;
     call.leave(at, 0x3f000000); // 0.5f
     f[1] = 0x3f000000u;
-    f[0] = f[0] & 0x7FFFFFFFu;
+    f[0] = speed & 0x7FFFFFFFu;
     bozo::fcompare(ctx, bozo::ps2f::lt(0x3f000000u, f[0]));
     call.leave(v0, 1);
     if (!bozo::fcond(ctx))
@@ -590,8 +604,9 @@ sprayOffset:
         call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(as<Vehicle>(tire - 0x1c70)->tires[2].material)));
         goto pickFxLoaded;
     }
-    f[0] = f[0] ^ 0x80000000;
-    as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->sprayOffsetX = f[0];
+    sprayOffsetX2 = f[0] ^ 0x80000000;
+    f[0] = sprayOffsetX2;
+    as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->sprayOffsetX = sprayOffsetX2;
 pickFx:
     call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(as<Vehicle>(tire - 0x1d60)->tires[3].material)));
 pickFxLoaded:
@@ -689,8 +704,8 @@ sizeParticle:
             f[0] = call.read<uint32_t>(0x4f8edc); // 0.1f
         }
         {
-            f[0] = bozo::fmul(ctx, f[1], f[0]);
-            as<Fx>(call.reg(a0))->speedMin = f[0];
+            speedMin = bozo::fmul(ctx, f[1], f[0]);
+            as<Fx>(call.reg(a0))->speedMin = speedMin;
             const uint32_t v0Value3 = call.reg(v1) << 16;
             v0Value4 = static_cast<uint32_t>(static_cast<int32_t>(v0Value3) >> 16);
             f[0] = call.read<uint32_t>(0x4f8ee0); // 0.3f
@@ -701,8 +716,9 @@ sizeParticle:
         {
             f[0] = call.read<uint32_t>(0x4f8ee4); // 0.4f
         }
-        f[0] = bozo::fmul(ctx, f[1], f[0]);
-        as<Fx>(call.reg(a0))->speedMax = f[0];
+        speedMax = bozo::fmul(ctx, f[1], f[0]);
+        f[0] = speedMax;
+        as<Fx>(call.reg(a0))->speedMax = speedMax;
         call.leave(s3, call.reg(s3) + 1);
     }
 nextSprayTire:
@@ -747,16 +763,19 @@ checkBrake:
     call.leave(s4, 2);
     goto setMark;
 checkSlide:
-    f[1] = as<Vehicle>(self)->absSpeed;
-    f[0] = call.read<uint32_t>(0x4f8ee8); // 0.733333f
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    absSpeed = as<Vehicle>(self)->absSpeed;
+    f[1] = absSpeed;
+    c0_733333 = call.read<uint32_t>(0x4f8ee8); // 0.733333f
+    f[0] = c0_733333;
+    bozo::fcompare(ctx, bozo::ps2f::lt(c0_733333, absSpeed));
     call.leave(v0, as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->markFlag);
     if (!bozo::fcond(ctx))
         goto checkMark;
-    f[0] = as<Vehicle>(self)->driftVectorX;
-    f[1] = call.read<uint32_t>(0x4f8eec); // 0.15f
-    f[0] = f[0] & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    driftVectorX = as<Vehicle>(self)->driftVectorX;
+    c0_15 = call.read<uint32_t>(0x4f8eec); // 0.15f
+    f[1] = c0_15;
+    f[0] = driftVectorX & 0x7FFFFFFFu;
+    bozo::fcompare(ctx, bozo::ps2f::lt(c0_15, f[0]));
     call.leave(v0, 1);
     if (!bozo::fcond(ctx))
         goto markLoaded;
@@ -857,11 +876,12 @@ materialChecked:
                 goto addMarksLoaded;
             }
             {
-                f[0] = as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->effectOffsetX;
+                effectOffsetX2 = as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->effectOffsetX;
                 const uint32_t vehicle = self + 0x1d60;
                 const uint32_t handle = as<Vehicle>(vehicle - 0x1d60)->tires[3].sprayFx;
-                f[0] = f[0] ^ 0x80000000;
-                as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->effectOffsetX = f[0];
+                effectOffsetX3 = effectOffsetX2 ^ 0x80000000;
+                f[0] = effectOffsetX3;
+                as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->effectOffsetX = effectOffsetX3;
                 call.leave(a0, handle);
                 call.leave(s0, vehicle);
                 tire = call.reg(s0);
@@ -976,11 +996,13 @@ splashOffset:
         if (c)
             goto splashStartLoaded;
     }
-    f[1] = as<Vehicle>(self)->tireOffsetX;
+    tireOffsetX = as<Vehicle>(self)->tireOffsetX;
+    f[1] = tireOffsetX;
     call.leave(s3, 2);
-    f[0] = as<Vehicle>(self)->rearAxleY;
-    as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->effectOffsetX = f[1];
-    as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->effectOffsetY = f[0];
+    rearAxleY = as<Vehicle>(self)->rearAxleY;
+    f[0] = rearAxleY;
+    as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->effectOffsetX = tireOffsetX;
+    as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->effectOffsetY = rearAxleY;
 splashStart:
     call.leave(v0, 0xf0);
 splashStartLoaded:
@@ -1084,8 +1106,9 @@ splashDone:
 checkTire1:
     if (call.reg64(s3) == call.reg64(v0))
     {
-        f[0] = as<Vehicle>(self)->rearAxleY;
-        as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->effectOffsetY = f[0];
+        rearAxleY2 = as<Vehicle>(self)->rearAxleY;
+        f[0] = rearAxleY2;
+        as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->effectOffsetY = rearAxleY2;
     }
     call.leave(v0, 2);
     if (call.reg64(s3) != 0)
@@ -1104,8 +1127,9 @@ checkTire1:
     {
         f[0] = as<Vehicle>(self)->tireOffsetX;
     }
-    f[0] = f[0] ^ 0x80000000;
-    as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->effectOffsetX = f[0];
+    effectOffsetX4 = f[0] ^ 0x80000000;
+    f[0] = effectOffsetX4;
+    as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->effectOffsetX = effectOffsetX4;
     call.leave(s3, call.reg(s3) + 1);
 nextSplashTire:
     call.leave(s2, call.reg(s2) + 4);
@@ -1252,6 +1276,9 @@ TMB_RESUMES(0x1683a0, 0x1683e0u, 0x168430u, 0x16844cu, 0x1684b8u, 0x168564u, 0x1
 // then the quad offset.
 TMB_ROUTINE(0x168a98, "skidmarkAddSkidMark__7Vehiclei", calls, none)
 {
+    uint32_t c0_8;
+    uint32_t halfWidthX;
+    uint32_t yaw;
     uint32_t inAir;
     uint32_t skidMark;
     uint32_t brakeBase;
@@ -1362,8 +1389,9 @@ materialChecked:
     }
      if (call.callGuest(8, kTimerGetOverloadScale, kLoadChecked)) return;
 loadChecked:
-    f[1] = call.read<uint32_t>(0x4f8ef0); // 0.8f
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    c0_8 = call.read<uint32_t>(0x4f8ef0); // 0.8f
+    f[1] = c0_8;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], c0_8));
     call.leave(s7, tire + 0x30);
     if (!bozo::fcond(ctx))
         goto noMark;
@@ -1517,11 +1545,12 @@ makeQuad:
         const uint64_t a2Value5 = call.reg64(a2);
         as<VehicleSkidmarkAddSkidMarkFrame>(call.sp())->halfWidthY = 0;
         const uint64_t a1Value4 = call.reg64(sp);
-        f[0] = bozo::fmul(ctx, f[1], 0x3f000000u);
+        halfWidthX = bozo::fmul(ctx, f[1], 0x3f000000u);
+        f[0] = halfWidthX;
         as<VehicleSkidmarkAddSkidMarkFrame>(call.sp())->halfWidthZ = 0;
         const uint64_t s2Value = call.reg64(s2);
         const uint32_t s4Value = mark << 2;
-        as<VehicleSkidmarkAddSkidMarkFrame>(call.sp())->halfWidthX = f[0];
+        as<VehicleSkidmarkAddSkidMarkFrame>(call.sp())->halfWidthX = halfWidthX;
         call.leave(at, 0x3f000000);
         call.leave64(a0, a2Value5);
         call.leave64(a1, a1Value4);
@@ -1671,9 +1700,10 @@ sideTurned:
         const uint32_t cs3 = as<Vehicle>(vehicleSaved)->cs;
         const uint32_t a0Value21 = call.reg(a1) + 0x180000u;
         // type: a0Value21 TheGame 0x180000
-        f[0] = as<HierCsPool>(cs3)->yaw;
+        yaw = as<HierCsPool>(cs3)->yaw;
+        f[0] = yaw;
         const uint32_t v0Value14 = a0Value21 + call.reg(s4);
-        element<&TheGame::skidMarkHeading>(v0Value14 + 0x3918) = f[0];
+        element<&TheGame::skidMarkHeading>(v0Value14 + 0x3918) = yaw;
         const uint32_t a2Value7 = call.reg(a1) + 0x188000u;
         // type: a2Value7 TheGame 0x188000
         as<Vehicle>(tire - 0x1a90)->tires[0].skidMark = mark;
@@ -1739,6 +1769,12 @@ TMB_RESUMES(0x168a98, 0x168aecu, 0x168b08u, 0x168b30u, 0x168b44u, 0x168b58u, 0x1
 // sp+0x10 then the quad base, s1 the tire position, s3 sp+0x20, f20 0.0f (saved at sp+0xa0).
 TMB_ROUTINE(0x168ef0, "skidmarkStretchOldSkidMark__7VehicleP8_tireDat", calls, none)
 {
+    uint32_t pitch2;
+    uint32_t skidMarkPitch;
+    uint32_t speed;
+    uint32_t speed2;
+    uint32_t yaw2;
+    uint32_t pitch3;
     uint32_t c0_10472;
     uint64_t material;
     uint32_t skidMarkMaterial;
@@ -1951,12 +1987,13 @@ TMB_ROUTINE(0x168ef0, "skidmarkStretchOldSkidMark__7VehicleP8_tireDat", calls, n
             goto checkStretch;
         {
             const uint64_t v0Value6 = call.reg64(v0);
-            f[1] = as<HierCsPool>(call.reg(a2))->pitch;
-            f[2] = element<&TheGame::skidMarkPitch>(static_cast<uint32_t>(v0Value6) + 0x67f8);
+            pitch2 = as<HierCsPool>(call.reg(a2))->pitch;
+            skidMarkPitch = element<&TheGame::skidMarkPitch>(static_cast<uint32_t>(v0Value6) + 0x67f8);
+            f[2] = skidMarkPitch;
             const uint32_t v0Value7 = call.reg(a1) + 0x7f68;
             {
                 v0Value8 = v0Value7 + call.reg(a0);
-                const uint32_t difference2 = bozo::fsub(ctx, f[1], f[2]);
+                const uint32_t difference2 = bozo::fsub(ctx, pitch2, skidMarkPitch);
                 const uint32_t skidMarkPitchTurn = element<&TheGame::skidMarkPitchTurn>(v0Value8);
                 const uint32_t f1Value = difference2 & 0x7FFFFFFFu;
                 const uint32_t sum2 = bozo::fadd(ctx, skidMarkPitchTurn, f1Value);
@@ -2230,9 +2267,10 @@ checkStretch:
     call.move(v0, s5);
     if (call.reg64(s5) != 0)
     {
-        f[0] = as<Vehicle>(vehicleSaved)->speed;
+        speed = as<Vehicle>(vehicleSaved)->speed;
+        f[0] = speed;
         f[20] = 0;
-        bozo::fcompare(ctx, bozo::ps2f::eq(f[0], 0u));
+        bozo::fcompare(ctx, bozo::ps2f::eq(speed, 0u));
         call.leave64(ra, as<VehicleSkidmarkStretchOldSkidMarkFrame>(call.sp())->savedRa);
         if (bozo::fcond(ctx))
             goto doneStopped;
@@ -2259,8 +2297,9 @@ checkStretch:
         call.move(a2, s3);
         if (call.callGuest(8, kMathfMulTransVec, kSideTurned)) return;
     sideTurned:
-        f[0] = as<Vehicle>(vehicleSaved)->speed;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
+        speed2 = as<Vehicle>(vehicleSaved)->speed;
+        f[0] = speed2;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[20], speed2));
         call.leave(s0, 0x160000);
         if (bozo::fcond(ctx))
         {
@@ -2342,12 +2381,14 @@ checkStretch:
             const uint32_t v1Value7 = as<Vehicle>(tireDat - 0x1a90)->tires[0].skidMark;
             const uint32_t game10 = sdata->game;
             const uint32_t v1Value8 = v1Value7 << 2;
-            f[1] = as<HierCsPool>(call.reg(a2))->yaw;
+            yaw2 = as<HierCsPool>(call.reg(a2))->yaw;
+            f[1] = yaw2;
             const uint32_t v0Value35 = game10 + 0x180000u;
             const uint32_t a0Value26 = v0Value35 + v1Value8;
-            element<&TheGame::skidMarkHeading>(a0Value26 + 0x3918) = f[1];
-            f[0] = as<HierCsPool>(call.reg(a2))->pitch;
-            element<&TheGame::skidMarkPitch>(a0Value26 + 0x67f8) = f[0];
+            element<&TheGame::skidMarkHeading>(a0Value26 + 0x3918) = yaw2;
+            pitch3 = as<HierCsPool>(call.reg(a2))->pitch;
+            f[0] = pitch3;
+            element<&TheGame::skidMarkPitch>(a0Value26 + 0x67f8) = pitch3;
             const uint64_t s5Value = call.reg64(s5);
             call.leave64(v0, s5Value);
             call.leave(v1, v1Value8);

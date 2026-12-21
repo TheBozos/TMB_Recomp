@@ -432,6 +432,12 @@ TMB_WAITS(0x10e8e0);
 // s0 this, f20 zero.
 TMB_ROUTINE(0x10eae8, "UpdateBlimp__5Blimp", calls, none)
 {
+    uint32_t positionY;
+    uint32_t pathPointY;
+    uint32_t headingDelta2;
+    uint32_t cminus0_003;
+    uint32_t headingDelta3;
+    uint32_t cminus0_523599;
     uint32_t active;
     uint32_t epNode;
     uint32_t v1Value;
@@ -523,15 +529,17 @@ TMB_ROUTINE(0x10eae8, "UpdateBlimp__5Blimp", calls, none)
     }
     // type: v1 HierCsPool
     {
-        f[3] = as<HierCsPool>(call.reg(v1))->positionY;
+        positionY = as<HierCsPool>(call.reg(v1))->positionY;
+        f[3] = positionY;
         const uint32_t v0Value = call.reg(v0) << 4;
         f[20] = 0;
         const uint32_t blimp = call.reg(s0) + v0Value;
         f[2] = as<HierCsPool>(call.reg(v1))->positionX;
         // type: blimp Blimp
-        f[0] = as<Blimp>(blimp)->pathPointY;
+        pathPointY = as<Blimp>(blimp)->pathPointY;
+        f[0] = pathPointY;
         f[1] = as<Blimp>(blimp)->pathPointX;
-        f[13] = bozo::fsub(ctx, f[0], f[3]);
+        f[13] = bozo::fsub(ctx, pathPointY, positionY);
         call.leave(v0, blimp);
     }
     bozo::fcompare(ctx, bozo::ps2f::eq(f[13], 0u));
@@ -563,9 +571,11 @@ afterBoundFAngle1:
     }
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle2)) return;
 afterBoundFAngle2:
-    f[1] = as<BlimpUpdateBlimpFrame>(call.sp())->headingDelta;
-    f[0] = call.read<uint32_t>(0x4f73f8); // -0.003f
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    headingDelta2 = as<BlimpUpdateBlimpFrame>(call.sp())->headingDelta;
+    f[1] = headingDelta2;
+    cminus0_003 = call.read<uint32_t>(0x4f73f8); // -0.003f
+    f[0] = cminus0_003;
+    bozo::fcompare(ctx, bozo::ps2f::lt(headingDelta2, cminus0_003));
     if (!bozo::fcond(ctx))
     {
         call.write<uint32_t>(call.reg(s0) + 0x18, f[20]);
@@ -613,9 +623,11 @@ afterBoundFAngle3:
     }
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
 afterMathfRotMatrixRPH:
-    f[1] = as<BlimpUpdateBlimpFrame>(call.sp())->headingDelta;
-    f[0] = call.read<uint32_t>(0x4f7410); // -0.523599f
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    headingDelta3 = as<BlimpUpdateBlimpFrame>(call.sp())->headingDelta;
+    f[1] = headingDelta3;
+    cminus0_523599 = call.read<uint32_t>(0x4f7410); // -0.523599f
+    f[0] = cminus0_523599;
+    bozo::fcompare(ctx, bozo::ps2f::lt(cminus0_523599, headingDelta3));
     if (bozo::fcond(ctx))
     {
         call.leave(at, 0x3f800000); // 1.0f

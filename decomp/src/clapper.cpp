@@ -108,6 +108,8 @@ TMB_WAITS(0x115490);
 // f20/f21 saved at sp+0x30/sp+0x38.
 TMB_ROUTINE(0x115240, "Init__8Clappers", calls, none)
 {
+    uint32_t side2Y;
+    uint32_t side2X;
     uint32_t charInstance;
     uint32_t level;
     enum
@@ -217,16 +219,18 @@ afterMathfSetFVector1:
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
 afterMathfSetFVector2:
-    f[1] = call.read<uint32_t>(0x4f7760); // 0.707f
+    side2Y = call.read<uint32_t>(0x4f7760); // 0.707f
+    f[1] = side2Y;
     call.leave(a0, self + 0x40);
-    f[0] = call.read<uint32_t>(0x4f7764); // -0.707f
+    side2X = call.read<uint32_t>(0x4f7764); // -0.707f
+    f[0] = side2X;
     call.leave(a1, 0x13ec);
-    fieldAt<&Clappers::side2Y>(self + 0x68) = f[1];
+    fieldAt<&Clappers::side2Y>(self + 0x68) = side2Y;
     call.leave(a2, 0);
-    fieldAt<&Clappers::side2X>(self + 0x64) = f[0];
+    fieldAt<&Clappers::side2X>(self + 0x64) = side2X;
     call.leave(a3, 1);
-    fieldAt<&Clappers::side1X>(self + 0x5c) = f[1];
-    fieldAt<&Clappers::side1Y>(self + 0x60) = f[0];
+    fieldAt<&Clappers::side1X>(self + 0x5c) = side2Y;
+    fieldAt<&Clappers::side1Y>(self + 0x60) = side2X;
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle1)) return;
 afterAnimationGetHandle1:
     call.move(a0, s1);
@@ -649,6 +653,8 @@ TMB_WAITS(0x1154a0);
 // sp+0x70/sp+0x78.
 TMB_ROUTINE(0x1156c0, "ClapperHit__8ClappersP9_hdResultP7Vehicle", calls, none)
 {
+    uint32_t normalZ;
+    uint32_t c0_3;
     uint32_t surface;
     uint32_t hitId1;
     uint32_t closed2;
@@ -723,10 +729,11 @@ TMB_ROUTINE(0x1156c0, "ClapperHit__8ClappersP9_hdResultP7Vehicle", calls, none)
     }
     if (wide(closed2) != 0)
         goto result;
-    f[0] = as<HdResult>(call.reg(a1))->normalZ;
-    f[21] = call.read<uint32_t>(0x4f7768); // 0.3f
-    f[0] = f[0] & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[21]));
+    normalZ = as<HdResult>(call.reg(a1))->normalZ;
+    c0_3 = call.read<uint32_t>(0x4f7768); // 0.3f
+    f[21] = c0_3;
+    f[0] = normalZ & 0x7FFFFFFFu;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], c0_3));
     call.move(v0, s5);
     if (!bozo::fcond(ctx))
         goto done;
@@ -957,6 +964,7 @@ TMB_WAITS(0x1156c0);
 // Then each hit slot holding the car stuns it (vehicleStunCar(car, 6)).
 TMB_ROUTINE(0x115910, "ClapperUpdate__8ClappersP7Vehicle", calls, none)
 {
+    uint32_t orientationForwardWord;
     uint32_t side1Pressed;
     uint32_t side2Pressed;
     uint32_t stage;
@@ -1177,9 +1185,10 @@ camera:
         call.move(s0, s2);
         goto stun;
     }
-    f[1] = as<Vehicle>(vehicle)->orientationForwardWord;
+    orientationForwardWord = as<Vehicle>(vehicle)->orientationForwardWord;
+    f[1] = orientationForwardWord;
     f[0] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::lt(0u, f[1]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(0u, orientationForwardWord));
     element<&Clappers::cameraSlots>(call.reg(v0)) = vehicle;
     if (bozo::fcond(ctx))
     {

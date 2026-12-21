@@ -54,6 +54,11 @@ TMB_ROUTINE(0x12d030, "forceFieldSetState__Fi", leaf, none)
 // page of hitDir and scale), dir = &hitDir; f20 = b, f21 = -b (saved in the frame).
 TMB_ROUTINE(0x12d038, "forceFieldTakeHit__FP8_fvector", calls, none)
 {
+    uint32_t quotient3;
+    uint32_t scale;
+    uint32_t quotient4;
+    uint32_t quotient5;
+    uint32_t hitAmplitude;
     uint32_t theBoss;
     enum
     {
@@ -136,22 +141,24 @@ TMB_ROUTINE(0x12d038, "forceFieldTakeHit__FP8_fvector", calls, none)
             call.leave(v1, sym::scale.address);
         }
         call.move(a0, dir);
-        f[2] = bozo::fdiv(ctx, f[2], f[1]);
-        f[3] = element<&GameBss::scale>(call.reg(v1) + 0x4);
+        quotient3 = bozo::fdiv(ctx, f[2], f[1]);
+        f[2] = quotient3;
+        scale = element<&GameBss::scale>(call.reg(v1) + 0x4);
+        f[3] = scale;
         f[0] = call.read<uint32_t>(call.reg(dir) + 4);
         call.move(a1, dir);
         f[1] = call.read<uint32_t>(call.reg(dir) + 8);
-        f[0] = bozo::fdiv(ctx, f[0], f[3]);
+        quotient4 = bozo::fdiv(ctx, f[0], scale);
         as<ForceFieldTakeHitFrame>(call.sp())->originX = 0;
-        f[1] = bozo::fdiv(ctx, f[1], f[4]);
+        quotient5 = bozo::fdiv(ctx, f[1], f[4]);
         call.leave(v0, call.read<uint32_t>(sym::bossShieldModelScale));
         {
              // type: v0 hierscale
-            call.write<uint32_t>(call.reg(s1) - 0x3c60, f[2]);
-            call.write<uint32_t>(call.reg(dir) + 4, f[0]);
-            call.write<uint32_t>(call.reg(dir) + 8, f[1]);
+            call.write<uint32_t>(call.reg(s1) - 0x3c60, quotient3);
+            call.write<uint32_t>(call.reg(dir) + 4, quotient4);
+            call.write<uint32_t>(call.reg(dir) + 8, quotient5);
             const uint32_t f0Value = std::bit_cast<uint32_t>(as<hierscale>(call.reg(v0))->offsetY);
-            const uint32_t quotient = bozo::fdiv(ctx, f0Value, f[3]);
+            const uint32_t quotient = bozo::fdiv(ctx, f0Value, scale);
             as<ForceFieldTakeHitFrame>(call.sp())->originY = quotient;
             const uint32_t f1Value2 = std::bit_cast<uint32_t>(as<hierscale>(call.reg(v0))->offsetZ);
             const uint32_t quotient2 = bozo::fdiv(ctx, f1Value2, f[4]);
@@ -216,13 +223,14 @@ TMB_ROUTINE(0x12d038, "forceFieldTakeHit__FP8_fvector", calls, none)
 noDirection:
     sdata->isTrueHitDir = 0;
 setAmplitude:
-    f[0] = sdata->hitAmplitude;
+    hitAmplitude = sdata->hitAmplitude;
+    f[0] = hitAmplitude;
     call.leave64(ra, as<ForceFieldTakeHitFrame>(call.sp())->savedRa);
     call.leave64(s1, as<ForceFieldTakeHitFrame>(call.sp())->savedS1);
     call.leave64(dir, as<ForceFieldTakeHitFrame>(call.sp())->savedS0);
     f[21] = as<ForceFieldTakeHitFrame>(call.sp())->savedF21;
     f[20] = as<ForceFieldTakeHitFrame>(call.sp())->savedF20;
-    sdata->amplitude = f[0];
+    sdata->amplitude = hitAmplitude;
     call.leave(sp, call.sp() + 0x50);
     return;
 }
@@ -435,6 +443,22 @@ TMB_RESUMES(0x12ce88, 0x12cf08u, 0x12cf3cu, 0x12cfb8u);
 // f20 / f21 saved at sp +0x90 / +0x98.
 TMB_ROUTINE(0x12d1c0, "forceFieldUpdate__Fv", calls, none)
 {
+    uint32_t c0_15;
+    uint32_t c0_314;
+    uint32_t amplitude2;
+    uint32_t restAmplitude;
+    uint32_t c2_0944;
+    uint32_t sum6;
+    uint32_t amplitude3;
+    uint32_t scaleY;
+    uint32_t scaleX2;
+    uint32_t scaleY2;
+    uint32_t scaleZ;
+    uint32_t scaleY3;
+    uint32_t scale;
+    uint32_t scaleX3;
+    uint32_t scaleY4;
+    uint32_t scaleZ2;
     uint32_t theBoss;
     uint32_t pos;
     uint32_t theBoss2;
@@ -666,8 +690,9 @@ TMB_ROUTINE(0x12d1c0, "forceFieldUpdate__Fv", calls, none)
         }
     }
 phaseBoss1:
-    f[0] = call.read<uint32_t>(0x4f7ea8); // 0.15f
-    f[21] = bozo::fmul(ctx, f[12], f[0]);
+    c0_15 = call.read<uint32_t>(0x4f7ea8); // 0.15f
+    f[0] = c0_15;
+    f[21] = bozo::fmul(ctx, f[12], c0_15);
     goto amplitude;
 phaseOther:
     call.leave(v1, call.reg(v0) >> 1);
@@ -692,17 +717,19 @@ phaseOther:
         }
     }
 phaseOtherScale:
-    f[0] = call.read<uint32_t>(0x4f7eac); // 0.314f
-    f[21] = bozo::fmul(ctx, f[12], f[0]);
+    c0_314 = call.read<uint32_t>(0x4f7eac); // 0.314f
+    f[0] = c0_314;
+    f[21] = bozo::fmul(ctx, f[12], c0_314);
 amplitude:
     f[12] = sdata->amplitude;
     call.leave(s2, 0x500000);
     if (call.callGuest(8, kFptodp, kAfterAmplitudeToDouble)) return;
 afterAmplitudeToDouble:
-    f[0] = sdata->amplitude;
+    amplitude2 = sdata->amplitude;
+    f[0] = amplitude2;
     call.move(s0, v0);
-    f[12] = sdata->restAmplitude;
-    f[12] = bozo::fsub(ctx, f[12], f[0]);
+    restAmplitude = sdata->restAmplitude;
+    f[12] = bozo::fsub(ctx, restAmplitude, amplitude2);
     if (call.callGuest(8, kFptodp, kAfterGapToDouble)) return;
 afterGapToDouble:
     {
@@ -725,25 +752,25 @@ afterDptofp:
     f[12] = f[21];
     if (call.callGuest(8, kSinf, kAfterSinX)) return;
 afterSinX:
-    f[12] = call.read<uint32_t>(0x4f7eb0); // 2.0944f
+    c2_0944 = call.read<uint32_t>(0x4f7eb0); // 2.0944f
     f[20] = f[0];
-    f[12] = bozo::fadd(ctx, f[21], f[12]);
+    f[12] = bozo::fadd(ctx, f[21], c2_0944);
     if (call.callGuest(8, kSinf, kAfterSinY)) return;
 afterSinY:
     {
-        f[2] = bozo::fadd(ctx, f[20], f[0]);
-        f[1] = sdata->amplitude;
+        sum6 = bozo::fadd(ctx, f[20], f[0]);
+        amplitude3 = sdata->amplitude;
         f[3] = 0x3f800000u;
         const uint32_t v0Value7 = call.reg(s2) - 0x3c70; // scale
         {
-            const uint32_t product = bozo::fmul(ctx, f[1], f[20]);
+            const uint32_t product = bozo::fmul(ctx, amplitude3, f[20]);
             const uint32_t scale2 = element<&GameBss::scale>(v0Value7 + 0x4);
-            const uint32_t f2Value = f[2] ^ 0x80000000;
+            const uint32_t f2Value = sum6 ^ 0x80000000;
             const uint32_t f5Value = call.read<uint32_t>(call.reg(s2) - 0x3c70);
-            const uint32_t product2 = bozo::fmul(ctx, f[1], f[0]);
+            const uint32_t product2 = bozo::fmul(ctx, amplitude3, f[0]);
             const uint32_t scale3 = element<&GameBss::scale>(v0Value7 + 0x8);
             const uint32_t sum3 = bozo::fadd(ctx, product, 0x3f800000u);
-            const uint32_t product3 = bozo::fmul(ctx, f[1], f2Value);
+            const uint32_t product3 = bozo::fmul(ctx, amplitude3, f2Value);
             const uint32_t sum4 = bozo::fadd(ctx, product2, 0x3f800000u);
             const uint32_t product4 = bozo::fmul(ctx, f5Value, sum3);
             const uint32_t sum5 = bozo::fadd(ctx, product3, 0x3f800000u);
@@ -782,12 +809,13 @@ afterSinY:
         f[0] = as<ForceFieldUpdateFrame>(call.sp())->scaleX;
     }
 maxOfXY:
-    f[2] = as<ForceFieldUpdateFrame>(call.sp())->scaleY;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[2]));
+    scaleY = as<ForceFieldUpdateFrame>(call.sp())->scaleY;
+    f[2] = scaleY;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], scaleY));
     f[1] = f[0];
     if (bozo::fcond(ctx))
     {
-        f[1] = f[2];
+        f[1] = scaleY;
     }
 byBoss:
     theBoss2 = sdata->theBoss;
@@ -801,15 +829,17 @@ byBoss:
         const uint32_t hierswitch2 = sdata->bossShieldModelSwitch;
         // type: hierswitch2 hierswitch
         as<hierswitch>(hierswitch2)->selected = 0;
-        f[1] = as<ForceFieldUpdateFrame>(call.sp())->scaleX;
+        scaleX2 = as<ForceFieldUpdateFrame>(call.sp())->scaleX;
         const uint32_t hierscale3 = call.read<uint32_t>(sym::bossShieldModelScale);
         // type: hierscale3 hierscale
         state2 = sdata->state;
-        as<hierscale>(hierscale3)->scaleX = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
-        f[0] = as<ForceFieldUpdateFrame>(call.sp())->scaleY;
-        as<hierscale>(hierscale3)->scaleY = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-        f[1] = as<ForceFieldUpdateFrame>(call.sp())->scaleZ;
-        as<hierscale>(hierscale3)->scaleZ = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
+        as<hierscale>(hierscale3)->scaleX = std::bit_cast<float>(static_cast<uint32_t>(scaleX2));
+        scaleY2 = as<ForceFieldUpdateFrame>(call.sp())->scaleY;
+        f[0] = scaleY2;
+        as<hierscale>(hierscale3)->scaleY = std::bit_cast<float>(static_cast<uint32_t>(scaleY2));
+        scaleZ = as<ForceFieldUpdateFrame>(call.sp())->scaleZ;
+        f[1] = scaleZ;
+        as<hierscale>(hierscale3)->scaleZ = std::bit_cast<float>(static_cast<uint32_t>(scaleZ));
         call.leave(v0, hierscale3);
         call.leave(v1, state2);
         call.leave(s3, 5);
@@ -875,10 +905,12 @@ afterRandState:
     }
 state2or3:
     call.leave(v0, call.reg(s2) - 0x3c70);
-    f[1] = as<ForceFieldUpdateFrame>(call.sp())->scaleY;
-    f[0] = element<&GameBss::scale>(call.reg(v0) + 0x4);
+    scaleY3 = as<ForceFieldUpdateFrame>(call.sp())->scaleY;
+    f[1] = scaleY3;
+    scale = element<&GameBss::scale>(call.reg(v0) + 0x4);
+    f[0] = scale;
     sdata->interval_926 = 0;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(scale, scaleY3));
     sdata->modCount_925 = 0;
     theCLUT7 = sdata->theCLUT;
     call.leave(v0, theCLUT7);
@@ -1083,20 +1115,22 @@ otherBoss:
     {
     otherBossState2:
         {
-            f[0] = as<ForceFieldUpdateFrame>(call.sp())->scaleX;
+            scaleX3 = as<ForceFieldUpdateFrame>(call.sp())->scaleX;
             hierscale4 = call.read<uint32_t>(sym::bossShieldModelScale);
             // type: hierscale4 hierscale
             theCLUT6 = sdata->theCLUT;
-            as<hierscale>(hierscale4)->scaleX = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+            as<hierscale>(hierscale4)->scaleX = std::bit_cast<float>(static_cast<uint32_t>(scaleX3));
             call.leave(v0, theCLUT6);
             call.leave(v1, hierscale4);
             call.leave(s3, 1);
         }
         call.leave(clut, theCLUT6 + 0x400);
-        f[0] = as<ForceFieldUpdateFrame>(call.sp())->scaleY;
-        as<hierscale>(hierscale4)->scaleY = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-        f[1] = as<ForceFieldUpdateFrame>(call.sp())->scaleZ;
-        as<hierscale>(hierscale4)->scaleZ = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
+        scaleY4 = as<ForceFieldUpdateFrame>(call.sp())->scaleY;
+        f[0] = scaleY4;
+        as<hierscale>(hierscale4)->scaleY = std::bit_cast<float>(static_cast<uint32_t>(scaleY4));
+        scaleZ2 = as<ForceFieldUpdateFrame>(call.sp())->scaleZ;
+        f[1] = scaleZ2;
+        as<hierscale>(hierscale4)->scaleZ = std::bit_cast<float>(static_cast<uint32_t>(scaleZ2));
         bossShieldModelSwitch2 = sdata->bossShieldModelSwitch;
         // type: v0 hierswitch
         as<hierswitch>(bossShieldModelSwitch2)->selected = 0;

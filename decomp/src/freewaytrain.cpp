@@ -804,6 +804,18 @@ TMB_WAITS(0x12e788);
 // s2 this, s0 a vector, s1 +0x10, s3 +0x20, f20-f22 constants.
 TMB_ROUTINE(0x12e408, "update__15FreewayTrainCar", calls, none)
 {
+    uint32_t velocityZ;
+    uint32_t c0_08;
+    uint32_t velocityZ2;
+    uint32_t rotX;
+    uint32_t rotZ;
+    uint32_t velocityZ3;
+    uint32_t explodePosY;
+    uint32_t explodePosY2;
+    uint32_t velocityZ4;
+    uint32_t c0_1;
+    uint32_t velocityY;
+    uint32_t velocityY2;
     uint32_t g_zAccel2;
     uint32_t v1Value;
     uint32_t a0Value8;
@@ -952,23 +964,23 @@ afterMathfAddVector1:
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2)) return;
 afterMathfAddVector2:
     {
-        f[5] = as<FreewayTrainCar>(freewayTrainCarSaved)->velocityZ;
-        f[1] = call.read<uint32_t>(0x4f7ec4); // 0.08f
+        velocityZ = as<FreewayTrainCar>(freewayTrainCarSaved)->velocityZ;
+        c0_08 = call.read<uint32_t>(0x4f7ec4); // 0.08f
         // g_zAccel;
         const uint32_t carIndex = as<FreewayTrainCar>(freewayTrainCarSaved)->carIndex;
         const uint32_t a1Value3 = freewayTrainCarSaved + 0x30;
-        f[5] = bozo::fsub(ctx, f[5], f[1]);
-        f[0] = as<FreewayTrainCar>(freewayTrainCarSaved)->rotX;
+        velocityZ2 = bozo::fsub(ctx, velocityZ, c0_08);
+        rotX = as<FreewayTrainCar>(freewayTrainCarSaved)->rotX;
         const uint32_t v0Value = carIndex << 2;
-        f[1] = as<FreewayTrainCar>(freewayTrainCarSaved)->rotZ;
+        rotZ = as<FreewayTrainCar>(freewayTrainCarSaved)->rotZ;
         const uint32_t v0Value2 = v0Value + sym::g_zAccel.address;
         {
             const uint32_t spinX = as<FreewayTrainCar>(freewayTrainCarSaved)->spinX;
-            as<FreewayTrainCar>(freewayTrainCarSaved)->velocityZ = f[5];
+            as<FreewayTrainCar>(freewayTrainCarSaved)->velocityZ = velocityZ2;
             const uint32_t spinZ = as<FreewayTrainCar>(freewayTrainCarSaved)->spinZ;
-            const uint32_t sum = bozo::fadd(ctx, f[0], spinX);
+            const uint32_t sum = bozo::fadd(ctx, rotX, spinX);
             g_zAccel2 = element<&GameData::g_zAccel>(v0Value2);
-            const uint32_t sum2 = bozo::fadd(ctx, f[1], spinZ);
+            const uint32_t sum2 = bozo::fadd(ctx, rotZ, spinZ);
             f[0] = sum;
             f[1] = sum2;
             f[2] = spinX;
@@ -976,11 +988,12 @@ afterMathfAddVector2:
             f[4] = g_zAccel2;
         }
         const uint32_t hier3 = as<FreewayTrainCar>(freewayTrainCarSaved)->hier;
-        f[5] = bozo::fadd(ctx, f[5], g_zAccel2);
+        velocityZ3 = bozo::fadd(ctx, velocityZ2, g_zAccel2);
+        f[5] = velocityZ3;
         as<FreewayTrainCar>(freewayTrainCarSaved)->rotX = f[0];
         const uint32_t angles = hier3 + 0x20;
         as<FreewayTrainCar>(freewayTrainCarSaved)->rotZ = f[1];
-        as<FreewayTrainCar>(freewayTrainCarSaved)->velocityZ = f[5];
+        as<FreewayTrainCar>(freewayTrainCarSaved)->velocityZ = velocityZ3;
         call.leave(v0, v0Value2);
         call.leave(v1, sym::g_zAccel.address);
         call.leave(a0, angles);
@@ -1030,15 +1043,16 @@ afterMathfCopyVector2:
      if (call.callGuest(8, kMathfRandf, kAfterMathfRandf1)) return;
 afterMathfRandf1:
     {
-        f[1] = as<FreewayTrainCarUpdateFrame>(call.sp())->explodePosY;
+        explodePosY = as<FreewayTrainCarUpdateFrame>(call.sp())->explodePosY;
         const uint32_t carIndex2 = as<FreewayTrainCar>(freewayTrainCarSaved)->carIndex;
         // g_explodeWait;
-        f[1] = bozo::fadd(ctx, f[1], f[0]);
+        explodePosY2 = bozo::fadd(ctx, explodePosY, f[0]);
+        f[1] = explodePosY2;
         frames = as<FreewayTrainCar>(freewayTrainCarSaved)->frames;
         v1Value = carIndex2 << 2;
         const uint32_t v0Value3 = v1Value + sym::g_explodeWait.address;
         g_explodeWait2 = element<&GameData::g_explodeWait>(v0Value3);
-        as<FreewayTrainCarUpdateFrame>(call.sp())->explodePosY = f[1];
+        as<FreewayTrainCarUpdateFrame>(call.sp())->explodePosY = explodePosY2;
         call.leave(v0, v0Value3);
         call.leave(v1, v1Value);
         call.leave(a0, carIndex2);
@@ -1048,16 +1062,17 @@ afterMathfRandf1:
     if (wide(g_explodeWait2) == wide(frames))
     {
         {
-            f[0] = as<FreewayTrainCar>(freewayTrainCarSaved)->velocityZ;
+            velocityZ4 = as<FreewayTrainCar>(freewayTrainCarSaved)->velocityZ;
             // g_zVel;
-            f[21] = call.read<uint32_t>(0x4f7ec8); // 0.1f
+            c0_1 = call.read<uint32_t>(0x4f7ec8); // 0.1f
+            f[21] = c0_1;
             const uint32_t v0Value4 = v1Value + sym::g_zVel.address;
             {
                 const uint32_t one = 0x3f800000u;
                 const uint32_t g_zVel2 = element<&GameData::g_zVel>(v0Value4);
-                const uint32_t f12Value = f[21];
+                const uint32_t f12Value = c0_1;
                 const uint32_t zero2 = 0;
-                const uint32_t sum3 = bozo::fadd(ctx, f[0], g_zVel2);
+                const uint32_t sum3 = bozo::fadd(ctx, velocityZ4, g_zVel2);
                 as<FreewayTrainCar>(freewayTrainCarSaved)->velocityZ = sum3;
                 f[0] = sum3;
                 f[1] = g_zVel2;
@@ -1084,14 +1099,15 @@ afterMathfRandf1:
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf3)) return;
     afterMathfRandf3:
         {
-            f[1] = as<FreewayTrainCar>(freewayTrainCarSaved)->velocityY;
+            velocityY = as<FreewayTrainCar>(freewayTrainCarSaved)->velocityY;
             const uint32_t carIndex3 = as<FreewayTrainCar>(freewayTrainCarSaved)->carIndex;
             // g_carDestRotates;
-            f[1] = bozo::fadd(ctx, f[1], f[0]);
+            velocityY2 = bozo::fadd(ctx, velocityY, f[0]);
+            f[1] = velocityY2;
             const uint32_t a0Value7 = freewayTrainCarSaved + 0x40;
             const uint32_t a1Value7 = carIndex3 << 4;
             const uint32_t a1Value8 = a1Value7 + sym::g_carDestRotates.address;
-            as<FreewayTrainCar>(freewayTrainCarSaved)->velocityY = f[1];
+            as<FreewayTrainCar>(freewayTrainCarSaved)->velocityY = velocityY2;
             call.leave(v0, sym::g_carDestRotates.address);
             call.leave(a0, a0Value7);
             call.leave(a1, a1Value8);

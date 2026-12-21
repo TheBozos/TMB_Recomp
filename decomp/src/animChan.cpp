@@ -541,6 +541,7 @@ TMB_RESUMES(0x1bea20, 0x1bea80u, 0x1bea90u, 0x1beaf0u);
 // to now if now is earlier; a stopped one keeps the count at +0x14). 0 with no animation. s0 the handle.
 TMB_ROUTINE(0x1bdd58, "animationGetCurrentTime__FR11_animHandle", calls, f0)
 {
+    uint32_t product;
     uint32_t startField;
     uint32_t animation2;
     uint32_t charInstance;
@@ -600,8 +601,9 @@ TMB_ROUTINE(0x1bdd58, "animationGetCurrentTime__FR11_animHandle", calls, f0)
         f[1] = std::bit_cast<uint32_t>(as<animControlNode>(animation)->rate);
     }
 time:
-    f[1] = bozo::fmul(ctx, f[1], f[0]);
-    f[0] = bozo::fadd(ctx, f[1], std::bit_cast<uint32_t>(as<animControlNode>(call.reg(v1))->baseTime));
+    product = bozo::fmul(ctx, f[1], f[0]);
+    f[1] = product;
+    f[0] = bozo::fadd(ctx, product, std::bit_cast<uint32_t>(as<animControlNode>(call.reg(v1))->baseTime));
     call.close64(0x20, {{ra, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x1bdd58, 0x1bdd90u);
@@ -2179,6 +2181,7 @@ TMB_WAITS(0x1bfd18);
 // animation, s0 the node, s4 the instance.
 TMB_ROUTINE(0x1bd530, "animationTransitionInto__FR11_animHandlefi", calls, none)
 {
+    uint32_t asFloat;
     uint64_t index;
     uint32_t controlNodes;
     uint32_t activeTree2;
@@ -2336,14 +2339,15 @@ fillNode:
     if (call.callGuest(8, kTimerGetCurTics, kTimed)) return;
 timed:
     f[0] = call.reg(v0);
-    f[0] = bozo::ps2f::fromInt(f[0]);
+    asFloat = bozo::ps2f::fromInt(f[0]);
+    f[0] = asFloat;
     as<AnimTransitionNode>(animTransitionNodeSaved)->flag1d = 0;
     call.leave(v0, 1);
     as<AnimTransitionNode>(animTransitionNodeSaved)->startPercent = std::bit_cast<float>(static_cast<uint32_t>(0));
     as<AnimTransitionNode>(animTransitionNodeSaved)->blending = 1u;
     as<animCharInstance>(charInstance2Saved)->activeTree = animTransitionNodeSaved;
-    as<AnimTransitionNode>(animTransitionNodeSaved)->createTics = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-    as<AnimTransitionNode>(animTransitionNodeSaved)->startTics = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+    as<AnimTransitionNode>(animTransitionNodeSaved)->createTics = std::bit_cast<float>(static_cast<uint32_t>(asFloat));
+    as<AnimTransitionNode>(animTransitionNodeSaved)->startTics = std::bit_cast<float>(static_cast<uint32_t>(asFloat));
     as<AnimTransitionNode>(animTransitionNodeSaved)->parent = 0;
     sdata->okToBlend = 0;
     goto done;
@@ -2610,6 +2614,7 @@ TMB_WAITS(0x1bd6f0);
 // duration (saved at sp+0x58/0x50), s1 &h, s2 the animation, s0 the node, s3 the instance.
 TMB_ROUTINE(0x1bd8a0, "animationTransitionIntoAtPercent__FR11_animHandleff", calls, none)
 {
+    uint32_t asFloat;
     uint64_t index;
     uint32_t controlNodes;
     uint32_t activeTree;
@@ -2764,14 +2769,15 @@ timed:
     // type: s3 animCharInstance
     // type: s0 AnimTransitionNode
     f[0] = call.reg(v0);
-    f[0] = bozo::ps2f::fromInt(f[0]);
+    asFloat = bozo::ps2f::fromInt(f[0]);
+    f[0] = asFloat;
     as<AnimTransitionNode>(animTransitionNode)->flag1d = 0;
     call.leave(v0, 1);
     as<AnimTransitionNode>(animTransitionNode)->startPercent = std::bit_cast<float>(static_cast<uint32_t>(f[21]));
     as<AnimTransitionNode>(animTransitionNode)->blending = 1u;
     as<animCharInstance>(instance)->activeTree = animTransitionNode;
-    as<AnimTransitionNode>(animTransitionNode)->createTics = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-    as<AnimTransitionNode>(animTransitionNode)->startTics = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+    as<AnimTransitionNode>(animTransitionNode)->createTics = std::bit_cast<float>(static_cast<uint32_t>(asFloat));
+    as<AnimTransitionNode>(animTransitionNode)->startTics = std::bit_cast<float>(static_cast<uint32_t>(asFloat));
     as<AnimTransitionNode>(animTransitionNode)->parent = 0;
     sdata->okToBlend = 0;
     goto done;
@@ -2832,6 +2838,7 @@ TMB_WAITS(0x1bd8a0);
 // call here. f20 duration (saved at sp+0x70), s1 &h, s3 the animation, s0 the node, s2 the instance, s4 0x3c.
 TMB_ROUTINE(0x1bda40, "animationTransitionIntoAtSamePercent__FR11_animHandlef", calls, none)
 {
+    uint32_t asFloat;
     uint64_t index2;
     uint32_t controlNodes2;
     uint32_t activeTree2;
@@ -3029,14 +3036,15 @@ timed:
     // type: s2 animCharInstance
     // type: s0 AnimTransitionNode
     f[0] = call.reg(v0);
-    f[0] = bozo::ps2f::fromInt(f[0]);
+    asFloat = bozo::ps2f::fromInt(f[0]);
+    f[0] = asFloat;
     as<AnimTransitionNode>(animTransitionNode)->flag1d = 0;
     call.leave(v0, 1);
     as<AnimTransitionNode>(animTransitionNode)->startPercent = std::bit_cast<float>(static_cast<uint32_t>(0));
     as<AnimTransitionNode>(animTransitionNode)->blending = 1u;
     as<animCharInstance>(instance)->activeTree = animTransitionNode;
-    as<AnimTransitionNode>(animTransitionNode)->createTics = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-    as<AnimTransitionNode>(animTransitionNode)->startTics = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+    as<AnimTransitionNode>(animTransitionNode)->createTics = std::bit_cast<float>(static_cast<uint32_t>(asFloat));
+    as<AnimTransitionNode>(animTransitionNode)->startTics = std::bit_cast<float>(static_cast<uint32_t>(asFloat));
     as<AnimTransitionNode>(animTransitionNode)->parent = 0;
     sdata->okToBlend = 0;
     goto started;
@@ -3269,6 +3277,13 @@ TMB_RESUMES(0x1bdc20, 0x1bdc70u, 0x1bdc88u, 0x1bdcc8u, 0x1bdd24u);
 // ch + 8, s4 1 while keys are still to be evaluated.
 TMB_ROUTINE(0x1beb80, "animationChannelEvaluate__FP12_animchannelfPUsP21_animationOutputBlock", calls, none)
 {
+    uint32_t product3;
+    uint32_t product4;
+    uint32_t product5;
+    uint32_t product6;
+    uint32_t difference2;
+    uint32_t product7;
+    uint32_t product8;
     uint32_t key2;
     uint32_t outputIndex;
     uint32_t animChannelArray2;
@@ -3462,8 +3477,9 @@ beforeCycleFloat:
     call.leave(v0, 0x14);
     f[1] = std::bit_cast<uint32_t>(as<animchannel>(call.reg(s0))->firstKeyValue);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, lastKeyIndex, 0x14u));
-    f[2] = bozo::fmul(ctx, f[0], f[22]);
-    f[21] = bozo::fadd(ctx, f[21], f[2]);
+    product3 = bozo::fmul(ctx, f[0], f[22]);
+    f[2] = product3;
+    f[21] = bozo::fadd(ctx, f[21], product3);
     call.leave(v0, call.reg(v1) + call.reg(s0));
     // type: v0 animkey -0x8
     f[3] = std::bit_cast<uint32_t>(as<animkey>(call.reg(v0) + 0x8)->d);
@@ -3495,14 +3511,16 @@ beforePingPongCount:
 beforeWrap:
      if (call.callGuest(8, kFloatdisf, kBeforeWrapped)) return;
 beforeWrapped:
-    f[0] = bozo::fmul(ctx, f[0], f[22]);
-    f[21] = bozo::fadd(ctx, f[21], f[0]);
+    product4 = bozo::fmul(ctx, f[0], f[22]);
+    f[0] = product4;
+    f[21] = bozo::fadd(ctx, f[21], product4);
     goto evaluate;
 beforeMirror:
      if (call.callGuest(8, kFloatdisf, kBeforeMirrored)) return;
 beforeMirrored:
-    f[0] = bozo::fmul(ctx, f[0], f[22]);
-    f[21] = bozo::fsub(ctx, f[20], f[0]);
+    product5 = bozo::fmul(ctx, f[0], f[22]);
+    f[0] = product5;
+    f[21] = bozo::fsub(ctx, f[20], product5);
     goto evaluate;
 checkAfter:
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[21]));
@@ -3571,13 +3589,15 @@ afterCycleFloat:
     call.leave(v0, 0x14);
     f[3] = std::bit_cast<uint32_t>(as<animchannel>(call.reg(s0))->firstKeyValue);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, lastKeyIndex, 0x14u));
-    f[2] = bozo::fmul(ctx, f[0], f[22]);
-    f[21] = bozo::fsub(ctx, f[21], f[2]);
+    product6 = bozo::fmul(ctx, f[0], f[22]);
+    f[2] = product6;
+    f[21] = bozo::fsub(ctx, f[21], product6);
     call.leave(v0, call.reg(v1) + call.reg(s0));
     f[1] = std::bit_cast<uint32_t>(as<animchannel>(call.reg(v0))->firstKeyValue);
 cycleOffset:
-    f[1] = bozo::fsub(ctx, f[1], f[3]);
-    f[24] = bozo::fmul(ctx, f[1], f[0]);
+    difference2 = bozo::fsub(ctx, f[1], f[3]);
+    f[1] = difference2;
+    f[24] = bozo::fmul(ctx, difference2, f[0]);
     goto evaluate;
 afterRepeat:
     f[12] = bozo::fdiv(ctx, f[12], f[22]);
@@ -3606,8 +3626,9 @@ afterPingPongCount:
 afterWrap:
      if (call.callGuest(8, kFloatdisf, kAfterWrapped)) return;
 afterWrapped:
-    f[0] = bozo::fmul(ctx, f[0], f[22]);
-    f[21] = bozo::fsub(ctx, f[21], f[0]);
+    product7 = bozo::fmul(ctx, f[0], f[22]);
+    f[0] = product7;
+    f[21] = bozo::fsub(ctx, f[21], product7);
     goto evaluate;
 afterMirror:
     call.leave64(a0, call.reg64(a0) + 0x1ull);
@@ -3618,8 +3639,9 @@ afterMirror:
     f[20] = bozo::fsub(ctx, f[20], f[21]);
     if (call.callGuest(8, kFloatdisf, kAfterMirrored)) return;
 afterMirrored:
-    f[0] = bozo::fmul(ctx, f[0], f[22]);
-    f[21] = bozo::fadd(ctx, f[20], f[0]);
+    product8 = bozo::fmul(ctx, f[0], f[22]);
+    f[0] = product8;
+    f[21] = bozo::fadd(ctx, f[20], product8);
 evaluate:
     f[13] = f[22];
     if (call.reg64(s4) != 0)
@@ -3916,6 +3938,10 @@ TMB_WAITS(0x1beee0);
 // sp+0x90), s5 inst, s6 the from node, s0 the to node, s3 blendStack, s4 0x3c, s2 -4, s1 1, s7 0x490000.
 TMB_ROUTINE(0x1bf7f8, "animationDoBlend__FP17_animCharInstanceiif", calls, none)
 {
+    uint32_t difference;
+    uint32_t product;
+    uint32_t product2;
+    uint32_t sum;
     uint64_t animCharInstance2;
     uint32_t channelCount3;
     uint32_t v0Value11;
@@ -4041,11 +4067,12 @@ toEvaluated:
         f[20] = 0u;
     }
     {
-        f[12] = bozo::fsub(ctx, 0x3f800000u, f[20]);
+        difference = bozo::fsub(ctx, 0x3f800000u, f[20]);
+        f[12] = difference;
         const uint32_t animTable3 = as<animCharInstance>(call.reg(s5))->animTable;
         // type: animTable3 AnimTable
         channelCount3 = as<AnimTable>(animTable3)->channelCount;
-        f[2] = bozo::fsub(ctx, 0x3f800000u, f[12]);
+        f[2] = bozo::fsub(ctx, 0x3f800000u, difference);
         call.leave(v0, animTable3);
         call.leave(v1, channelCount3);
         call.leave(a3, 0);
@@ -4067,16 +4094,18 @@ channel:
         f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray3)->value);
         f[1] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray)->value);
         const uint32_t animChannelArray2 = a1Value + channelValues;
-        f[0] = bozo::fmul(ctx, f[0], f[12]);
+        product = bozo::fmul(ctx, f[0], f[12]);
         const uint32_t dirtyBits = as<animCharInstance>(call.reg(s5))->dirtyBits;
-        f[1] = bozo::fmul(ctx, f[1], f[2]);
+        product2 = bozo::fmul(ctx, f[1], f[2]);
+        f[1] = product2;
         const uint64_t v1Value11 = call.reg64(a3) & 0x7ull;
         const uint32_t animDirtyByte = dirtyBits + a2Value2;
         const uint32_t v1Value12 = call.reg(t0) << (static_cast<uint32_t>(v1Value11) & 31u);
         const uint32_t a3Value = call.reg(a3) + 1;
-        f[0] = bozo::fadd(ctx, f[0], f[1]);
+        sum = bozo::fadd(ctx, product, product2);
+        f[0] = sum;
         // type: animChannelArray2 AnimChannelArray
-        as<AnimChannelArray>(animChannelArray2)->value = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+        as<AnimChannelArray>(animChannelArray2)->value = std::bit_cast<float>(static_cast<uint32_t>(sum));
         // type: animDirtyByte AnimDirtyByte
         const uint32_t bits = as<AnimDirtyByte>(animDirtyByte)->bits;
         const uint64_t bits2 = wide(bits) | wide(v1Value12);
@@ -4545,6 +4574,11 @@ TMB_WAITS(0x1bfe50);
 // Frame 0x90; f20/f21 kept at sp +0x80/+0x88.
 TMB_ROUTINE(0x1bf108, "animationProcessActiveTree__FP9_hierheadP17_animCharInstance", calls, none)
 {
+    uint32_t asFloat;
+    uint32_t difference;
+    uint32_t blendingMemPool2;
+    uint32_t product;
+    uint32_t sum;
     uint32_t word5;
     uint32_t animation6;
     uint32_t index5;
@@ -4744,20 +4778,21 @@ blendNode:
     if (call.callGuest(8, kTimerGetCurTics, kHaveNow)) return;
 haveNow:
     f[20] = call.reg(v0);
-    f[20] = bozo::ps2f::fromInt(f[20]);
+    asFloat = bozo::ps2f::fromInt(f[20]);
+    f[20] = asFloat;
     f[0] = std::bit_cast<uint32_t>(as<AnimTransitionNode>(call.reg(node))->startTics);
     call.leave(v1, call.reg(blendPage) - 0x5960);
     f[2] = std::bit_cast<uint32_t>(as<AnimTransitionNode>(call.reg(node))->createTics);
     {
         blendStack = element<&GameData::blendStack>(call.reg(v1) + 0x4);
-        f[0] = bozo::fsub(ctx, f[20], f[0]);
+        f[0] = bozo::fsub(ctx, asFloat, f[0]);
         blendStack2 = element<&GameData::blendStack>(call.reg(v1) + 0x8);
         f[1] = 0x44100000u;
         call.leave(at, 0x44100000);
         call.leave(v0, blendStack);
         call.leave(a1, blendStack2);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[2]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(asFloat, f[2]));
     element<&GameData::blendStack>(call.reg(v1) + 0x8) = blendStack;
     call.leave(a0, blendStack + 4);
     f[21] = bozo::fdiv(ctx, f[0], 0x44100000u);
@@ -4765,7 +4800,7 @@ haveNow:
     element<&GameData::blendStack>(call.reg(v1) + 0x4) = call.reg(a0);
     if (bozo::fcond(ctx))
     {
-        call.write<uint32_t>(call.reg(node) + 0x2c, f[20]);
+        call.write<uint32_t>(call.reg(node) + 0x2c, asFloat);
         call.leave(s3, 1);
     }
 checkPercent:
@@ -5063,8 +5098,9 @@ toDone:
     // type: v1 AnimTable
     channelCount6 = as<AnimTable>(animTable3)->channelCount;
     call.leave(v0, channelCount6);
-    f[0] = bozo::fsub(ctx, 0x3f800000u, f[0]);
-    as<AnimTransitionNode>(call.reg(node))->weight = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+    difference = bozo::fsub(ctx, 0x3f800000u, f[0]);
+    f[0] = difference;
+    as<AnimTransitionNode>(call.reg(node))->weight = std::bit_cast<float>(static_cast<uint32_t>(difference));
     if (wide(channelCount6) == 0)
         goto popBlend;
     f[4] = f[3];
@@ -5095,22 +5131,24 @@ channelLoop:
             call.leave(a0, outValues2);
             {
                 const uint32_t v0Value24 = call.reg(a1) + values2;
-                f[0] = element<&GameBss::blendingMemPool>(v1Value17);
+                blendingMemPool2 = element<&GameBss::blendingMemPool>(v1Value17);
                 f[1] = element<&GameBss::blendingMemPool>(v0Value24);
                 animChannelArray = call.reg(a1) + outValues2;
-                f[0] = bozo::fmul(ctx, f[0], f[2]);
+                f[0] = bozo::fmul(ctx, blendingMemPool2, f[2]);
                 call.leave(v0, v0Value24);
                 call.leave(a1, animChannelArray);
             }
             outDirty6 = as<AnimTransitionNode>(call.reg(node))->outDirty;
             {
-                f[1] = bozo::fmul(ctx, f[1], f[3]);
+                product = bozo::fmul(ctx, f[1], f[3]);
+                f[1] = product;
                 const uint64_t v1Value18 = call.reg64(a3) & 0x7ull;
                 const uint32_t animDirtyByte = outDirty6 + a2Value;
                 const uint32_t v1Value19 = call.reg(t0) << (static_cast<uint32_t>(v1Value18) & 31u);
-                f[0] = bozo::fadd(ctx, f[0], f[1]);
+                sum = bozo::fadd(ctx, f[0], product);
+                f[0] = sum;
                 // type: a1 AnimChannelArray
-                as<AnimChannelArray>(animChannelArray)->value = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+                as<AnimChannelArray>(animChannelArray)->value = std::bit_cast<float>(static_cast<uint32_t>(sum));
                 // type: animDirtyByte AnimDirtyByte
                 const uint32_t bits = as<AnimDirtyByte>(animDirtyByte)->bits;
                 const uint64_t bits2 = wide(bits) | wide(v1Value19);

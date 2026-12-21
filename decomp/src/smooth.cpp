@@ -71,6 +71,7 @@ TMB_ROUTINE(0x1ee1a8, "smoothInit__FP10_smoothDatPfffffT1b", leaf, none)
 // distance but at least minStep, never past it.
 TMB_ROUTINE(0x1ee1c8, "smoothEasyIn__Fffff", leaf, f0)
 {
+    uint32_t sum;
     R5900Context *ctx = call.ctx;
     auto &f = ctx->fu;
     const uint32_t x = f[12], target = f[13];
@@ -99,10 +100,11 @@ TMB_ROUTINE(0x1ee1c8, "smoothEasyIn__Fffff", leaf, f0)
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(x, target));
     const bool up = bozo::fcond(ctx);
-    f[0] = bozo::fadd(ctx, x, f[12]);
+    sum = bozo::fadd(ctx, x, f[12]);
+    f[0] = sum;
     if (up)
     {
-        bozo::fcompare(ctx, bozo::ps2f::lt(target, f[0]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(target, sum));
         if (bozo::fcond(ctx)) // past it
             f[0] = target;
         return;
@@ -131,6 +133,12 @@ TMB_ROUTINE(0x1ee3f0, "smoothCanDecreaseToMinusMax__Ffff", leaf, v0)
 // (boundFAngle at sp + 4). f20..f23 hold the arguments across the calls.
 TMB_ROUTINE(0x1ee258, "smoothEasyInAngle__Fffff", calls, f0)
 {
+    uint32_t result;
+    uint32_t way;
+    uint32_t high;
+    uint32_t lowTo;
+    uint32_t lowFrom;
+    uint32_t result2;
     enum
     {
         a0 = 4, ra = 31
@@ -158,18 +166,20 @@ TMB_ROUTINE(0x1ee258, "smoothEasyInAngle__Fffff", calls, f0)
         for (const auto &k : kFloats)
             call.write<uint32_t>(call.sp() + k.offset, f[k.reg]);
         f[21] = f[12]; // from
-        f[20] = f[13]; // to
-        bozo::fcompare(ctx, bozo::ps2f::eq(f[21], f[20]));
+        result = f[13]; // to
+        f[20] = result;
+        bozo::fcompare(ctx, bozo::ps2f::eq(f[21], result));
         f[22] = f[14]; // rate
         f[23] = f[15]; // most
         if (bozo::fcond(ctx))
         {
-            as<SmoothEasyInAngleFrame>(call.sp())->result = f[20];
+            as<SmoothEasyInAngleFrame>(call.sp())->result = result;
             break;
         }
-        f[0] = bozo::fsub(ctx, f[20], f[21]);
+        way = bozo::fsub(ctx, result, f[21]);
+        f[0] = way;
         call.leave(a0, call.sp());
-        as<SmoothEasyInAngleFrame>(call.sp())->way = f[0];
+        as<SmoothEasyInAngleFrame>(call.sp())->way = way;
         if (call.callGuest(8, kBoundFAngle, kWay))
             return;
         [[fallthrough]];
@@ -193,22 +203,26 @@ TMB_ROUTINE(0x1ee258, "smoothEasyInAngle__Fffff", calls, f0)
             if (down)
                 f[14] ^= 0x80000000u;
         }
-        f[1] = call.read<uint32_t>(kHigh);
+        high = call.read<uint32_t>(kHigh);
+        f[1] = high;
         bool wrapped = false;
         if (lt(f[1], f[21]))
         {
-            f[0] = call.read<uint32_t>(kLowTo);
+            lowTo = call.read<uint32_t>(kLowTo);
+            f[0] = lowTo;
             wrapped = lt(f[20], f[0]);
         }
         if (!wrapped)
         {
-            f[0] = call.read<uint32_t>(kLowFrom);
+            lowFrom = call.read<uint32_t>(kLowFrom);
+            f[0] = lowFrom;
             wrapped = lt(f[21], f[0]) && lt(f[1], f[20]);
         }
         if (wrapped)
             f[20] = bozo::fadd(ctx, f[21], f[2]);
-        f[0] = bozo::fadd(ctx, f[21], f[14]);
-        as<SmoothEasyInAngleFrame>(sp)->result = f[0];
+        result2 = bozo::fadd(ctx, f[21], f[14]);
+        f[0] = result2;
+        as<SmoothEasyInAngleFrame>(sp)->result = result2;
         const bool past = lt(f[21], f[20]) ? lt(f[20], f[0]) : lt(f[0], f[20]);
         if (past)
             as<SmoothEasyInAngleFrame>(sp)->result = f[20];
@@ -329,6 +343,21 @@ TMB_WAITS(0x1ee828);
 // (and the speed zeroed) when it reaches or passes it; angles are bounded again (boundFAngle, tail call).
 TMB_ROUTINE(0x1ee460, "smoothEasyOutEasyIn__FP10_smoothDat", calls, none)
 {
+    uint32_t c1_5708;
+    uint32_t value6;
+    uint32_t target3;
+    uint32_t cminus1_5708;
+    uint32_t cminus1_57082;
+    uint32_t target4;
+    uint32_t maxSpeed5;
+    uint32_t value7;
+    uint32_t accel6;
+    uint32_t value8;
+    uint32_t value9;
+    uint32_t maxSpeed6;
+    uint32_t value10;
+    uint32_t value11;
+    uint32_t value12;
     uint32_t target;
     uint32_t speed;
     uint32_t isAngle;
@@ -401,29 +430,35 @@ afterBoundFAngle:
     value2 = as<SmoothDat>(smoothDatSaved)->value;
     call.leave(v0, value2);
     // type: v0 FloatCell
-    f[3] = call.read<uint32_t>(0x4fa7d4); // 1.5708f
-    f[2] = as<FloatCell>(value2)->value;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[2]));
+    c1_5708 = call.read<uint32_t>(0x4fa7d4); // 1.5708f
+    f[3] = c1_5708;
+    value6 = as<FloatCell>(value2)->value;
+    f[2] = value6;
+    bozo::fcompare(ctx, bozo::ps2f::lt(c1_5708, value6));
     if (bozo::fcond(ctx))
     {
-        f[1] = as<SmoothDat>(smoothDatSaved)->target;
-        f[0] = call.read<uint32_t>(0x4fa7d8); // -1.5708f
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        target3 = as<SmoothDat>(smoothDatSaved)->target;
+        f[1] = target3;
+        cminus1_5708 = call.read<uint32_t>(0x4fa7d8); // -1.5708f
+        f[0] = cminus1_5708;
+        bozo::fcompare(ctx, bozo::ps2f::lt(target3, cminus1_5708));
         if (bozo::fcond(ctx))
         {
             f[0] = as<FloatCell>(value2)->value;
             goto unwrap;
         }
     }
-    f[0] = call.read<uint32_t>(0x4fa7dc); // -1.5708f
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
+    cminus1_57082 = call.read<uint32_t>(0x4fa7dc); // -1.5708f
+    f[0] = cminus1_57082;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[2], cminus1_57082));
     if (!bozo::fcond(ctx))
     {
         f[14] = as<SmoothDat>(smoothDatSaved)->gap;
         goto direction;
     }
-    f[0] = as<SmoothDat>(smoothDatSaved)->target;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[0]));
+    target4 = as<SmoothDat>(smoothDatSaved)->target;
+    f[0] = target4;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[3], target4));
     if (!bozo::fcond(ctx))
     {
         f[14] = as<SmoothDat>(smoothDatSaved)->gap;
@@ -457,14 +492,16 @@ direction:
             // type: v0 FloatCell
             if (!c)
             {
-                f[0] = as<SmoothDat>(smoothDatSaved)->maxSpeed;
-                f[1] = as<FloatCell>(speed3)->value;
-                bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+                maxSpeed5 = as<SmoothDat>(smoothDatSaved)->maxSpeed;
+                f[0] = maxSpeed5;
+                value7 = as<FloatCell>(speed3)->value;
+                f[1] = value7;
+                bozo::fcompare(ctx, bozo::ps2f::lt(value7, maxSpeed5));
                 if (bozo::fcond(ctx))
                 {
                     {
                         const uint32_t decel = as<SmoothDat>(smoothDatSaved)->decel;
-                        const uint32_t sum2 = bozo::fadd(ctx, f[1], decel);
+                        const uint32_t sum2 = bozo::fadd(ctx, value7, decel);
                         as<FloatCell>(speed3)->value = sum2;
                         const uint32_t maxSpeed = as<SmoothDat>(smoothDatSaved)->maxSpeed;
                         f[0] = sum2;
@@ -491,13 +528,15 @@ direction:
                  goto checkCap;
             }
         }
-        f[1] = as<SmoothDat>(smoothDatSaved)->accel;
-        f[0] = as<FloatCell>(call.reg(v0))->value;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        accel6 = as<SmoothDat>(smoothDatSaved)->accel;
+        f[1] = accel6;
+        value8 = as<FloatCell>(call.reg(v0))->value;
+        f[0] = value8;
+        bozo::fcompare(ctx, bozo::ps2f::lt(accel6, value8));
         if (bozo::fcond(ctx))
         {
             {
-                const uint32_t difference3 = bozo::fsub(ctx, f[0], f[1]);
+                const uint32_t difference3 = bozo::fsub(ctx, value8, accel6);
                 as<FloatCell>(call.reg(v0))->value = difference3;
                 const uint32_t accel2 = as<SmoothDat>(smoothDatSaved)->accel;
                 bozo::fcompare(ctx, bozo::ps2f::lt(difference3, accel2));
@@ -513,8 +552,9 @@ direction:
             // type: v1 FloatCell
             goto step;
         }
-        f[0] = bozo::fadd(ctx, f[0], f[1]);
-        as<FloatCell>(call.reg(v0))->value = f[0];
+        value9 = bozo::fadd(ctx, f[0], f[1]);
+        f[0] = value9;
+        as<FloatCell>(call.reg(v0))->value = value9;
         f[1] = as<SmoothDat>(smoothDatSaved)->accel;
     }
     else
@@ -529,18 +569,19 @@ direction:
             f[0] = as<SmoothDat>(smoothDatSaved)->accel;
             goto cannotDecrease;
         }
-        f[0] = as<SmoothDat>(smoothDatSaved)->maxSpeed;
+        maxSpeed6 = as<SmoothDat>(smoothDatSaved)->maxSpeed;
         speed4 = as<SmoothDat>(smoothDatSaved)->speed;
         call.leave(v0, speed4);
         // type: v0 FloatCell
-        f[0] = f[0] ^ 0x80000000;
-        f[1] = as<FloatCell>(speed4)->value;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        f[0] = maxSpeed6 ^ 0x80000000;
+        value10 = as<FloatCell>(speed4)->value;
+        f[1] = value10;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], value10));
         if (bozo::fcond(ctx))
         {
             {
                 const uint32_t decel2 = as<SmoothDat>(smoothDatSaved)->decel;
-                const uint32_t difference4 = bozo::fsub(ctx, f[1], decel2);
+                const uint32_t difference4 = bozo::fsub(ctx, value10, decel2);
                 as<FloatCell>(speed4)->value = difference4;
                 const uint32_t maxSpeed3 = as<SmoothDat>(smoothDatSaved)->maxSpeed;
                 const uint32_t f1Value = maxSpeed3 ^ 0x80000000;
@@ -584,12 +625,13 @@ cannotDecrease:
     call.leave(v0, speed5);
     // type: v0 FloatCell
     f[2] = f[0] ^ 0x80000000;
-    f[1] = as<FloatCell>(speed5)->value;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[2]));
+    value11 = as<FloatCell>(speed5)->value;
+    f[1] = value11;
+    bozo::fcompare(ctx, bozo::ps2f::lt(value11, f[2]));
     if (bozo::fcond(ctx))
     {
         {
-            const uint32_t sum4 = bozo::fadd(ctx, f[1], f[0]);
+            const uint32_t sum4 = bozo::fadd(ctx, value11, f[0]);
             as<FloatCell>(speed5)->value = sum4;
             const uint32_t accel4 = as<SmoothDat>(smoothDatSaved)->accel;
             const uint32_t f0Value = accel4 ^ 0x80000000;
@@ -640,10 +682,11 @@ step:
     if (bozo::fcond(ctx))
         goto arrived;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
-    f[0] = as<FloatCell>(call.reg(v1))->value;
+    value12 = as<FloatCell>(call.reg(v1))->value;
+    f[0] = value12;
     if (bozo::fcond(ctx))
     {
-        bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[2]));
+        bozo::fcompare(ctx, bozo::ps2f::le(value12, f[2]));
          goto checkPassed;
     }
     // type: v1 FloatCell

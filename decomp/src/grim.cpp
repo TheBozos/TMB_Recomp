@@ -243,6 +243,9 @@ TMB_WAITS(0x1368e8);
 // true)); then (and when the airborne one runs) the vehicle's grimState is 1. s1 = 12, s2 = grimAirborne.
 TMB_ROUTINE(0x136998, "grimCheckAirborneStart__7Vehicle", calls, none)
 {
+    uint32_t fallTime;
+    uint32_t bottomZ;
+    uint32_t sum;
     uint64_t isRunning;
     uint64_t isRunningResult;
     enum
@@ -304,18 +307,20 @@ TMB_ROUTINE(0x136998, "grimCheckAirborneStart__7Vehicle", calls, none)
     case kHeightKnown:
     {
         const uint32_t self = vehicle;
-        f[1] = as<Vehicle>(self)->tires[1].fallTime;
+        fallTime = as<Vehicle>(self)->tires[1].fallTime;
         call.leave(at, kTwenty);
         f[2] = kTwenty;
-        f[3] = as<Vehicle>(self)->bottomZ;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[1]));
+        bottomZ = as<Vehicle>(self)->bottomZ;
+        f[3] = bottomZ;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[2], fallTime));
         const bool high = bozo::fcond(ctx);
-        f[1] = bozo::fadd(ctx, f[0], f[3]);
+        sum = bozo::fadd(ctx, f[0], bottomZ);
+        f[1] = sum;
         if (!high)
         {
             call.leave(at, kThree);
             f[0] = kThree;
-            bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[0], sum));
             if (!bozo::fcond(ctx))
                 return finish();
         }
@@ -769,6 +774,8 @@ TMB_WAITS(0x136468);
 // s1 this, s0 12 then grimHeading, s2/s3 0x500000.
 TMB_ROUTINE(0x136618, "grimUpdate__7Vehicle", calls, none)
 {
+    uint32_t steerRatio;
+    uint32_t fallTime;
     uint32_t c0_98;
     uint32_t specialRecover;
     uint32_t carId3;
@@ -883,10 +890,11 @@ TMB_ROUTINE(0x136618, "grimUpdate__7Vehicle", calls, none)
                 call.leave(a2, as<Vehicle>(vehicleSaved)->carId);
                 goto resetHeading;
             }
-            f[13] = as<Vehicle>(vehicleSaved)->steerRatio;
+            steerRatio = as<Vehicle>(vehicleSaved)->steerRatio;
+            f[13] = steerRatio;
             call.leave(at, 0x3f800000); // 1.0f
             f[0] = 0x3f800000u;
-            bozo::fcompare(ctx, bozo::ps2f::lt(0x3f800000u, f[13]));
+            bozo::fcompare(ctx, bozo::ps2f::lt(0x3f800000u, steerRatio));
             if (bozo::fcond(ctx))
             {
                 f[13] = 0x3f800000u;
@@ -1027,9 +1035,10 @@ checkJump:
     {
         const uint32_t v1Value5 = call.reg(a2) << 2;
         const uint32_t v0Value11 = call.reg(v0) - 0x3a30;
-        f[0] = as<Vehicle>(vehicleSaved)->tires[1].fallTime;
+        fallTime = as<Vehicle>(vehicleSaved)->tires[1].fallTime;
+        f[0] = fallTime;
         const uint32_t v1Value6 = v1Value5 + v0Value11;
-        element<&GameBss::grimFallTime>(v1Value6) = f[0];
+        element<&GameBss::grimFallTime>(v1Value6) = fallTime;
         call.leave(v0, v0Value11);
         call.leave(v1, v1Value6);
     }

@@ -195,6 +195,9 @@ TMB_WAITS(0x1b08f0);
 // a0 this, a1 leg 0, v1 leg 1.
 TMB_ROUTINE(0x1b0a08, "UpdateWaterTower__10WaterTower", calls, none)
 {
+    uint32_t targetSpinX;
+    uint32_t targetSpinY;
+    uint32_t targetSpinY2;
     uint32_t fallen;
     uint32_t falling2;
     uint32_t legHit0;
@@ -293,11 +296,13 @@ checkLegs03:
             if (c)
                 goto checkLegs12;
         }
-        f[1] = call.read<uint32_t>(0x4fa2c4); // -0.0174533f
-        f[0] = call.read<uint32_t>(0x4fa2c8); // 0.0174533f
+        targetSpinX = call.read<uint32_t>(0x4fa2c4); // -0.0174533f
+        f[1] = targetSpinX;
+        targetSpinY = call.read<uint32_t>(0x4fa2c8); // 0.0174533f
+        f[0] = targetSpinY;
         as<WaterTower>(call.reg(a0))->tipCorner = call.reg(v0);
-        as<WaterTower>(call.reg(a0))->targetSpinX = f[1];
-        as<WaterTower>(call.reg(a0))->targetSpinY = f[0];
+        as<WaterTower>(call.reg(a0))->targetSpinX = targetSpinX;
+        as<WaterTower>(call.reg(a0))->targetSpinY = targetSpinY;
         as<WaterTower>(call.reg(a0))->falling = call.reg(v0);
         goto afterUpdateFalling;
     }
@@ -311,11 +316,12 @@ checkLegs12:
             if (c)
                 goto checkLegs01;
         }
-        f[0] = call.read<uint32_t>(0x4fa2cc); // -0.0174533f
+        targetSpinY2 = call.read<uint32_t>(0x4fa2cc); // -0.0174533f
+        f[0] = targetSpinY2;
         as<WaterTower>(call.reg(a0))->tipCorner = call.reg(v0);
-        as<WaterTower>(call.reg(a0))->targetSpinY = f[0];
+        as<WaterTower>(call.reg(a0))->targetSpinY = targetSpinY2;
         as<WaterTower>(call.reg(a0))->falling = call.reg(v0);
-        as<WaterTower>(call.reg(a0))->targetSpinX = f[0];
+        as<WaterTower>(call.reg(a0))->targetSpinX = targetSpinY2;
         goto afterUpdateFalling;
     }
 checkLegs01:
@@ -375,6 +381,9 @@ TMB_WAITS(0x1b0a08);
 // s0 this, s1 the spin +0x40, f1 the limit.
 TMB_ROUTINE(0x1b0b40, "UpdateFalling__10WaterTower", calls, none)
 {
+    uint32_t c0_01;
+    uint32_t c0_0001;
+    uint32_t roll;
     uint32_t tipCorner;
     uint32_t legHit0;
     uint32_t hierCsPool;
@@ -441,12 +450,14 @@ TMB_ROUTINE(0x1b0b40, "UpdateFalling__10WaterTower", calls, none)
     }
     if (call.callGuest(8, kMemset21d0b8, kAfterClear)) return;
 afterClear:
-    f[20] = call.read<uint32_t>(0x4fa2d8); // 0.01f
-    f[21] = call.read<uint32_t>(0x4fa2dc); // 0.0001f
+    c0_01 = call.read<uint32_t>(0x4fa2d8); // 0.01f
+    f[20] = c0_01;
+    c0_0001 = call.read<uint32_t>(0x4fa2dc); // 0.0001f
+    f[21] = c0_0001;
     f[12] = std::bit_cast<uint32_t>(as<FVector>(self + 0x40)->x);
-    f[14] = f[20];
+    f[14] = c0_01;
     f[13] = as<WaterTower>(self)->targetSpinX;
-    f[15] = f[21];
+    f[15] = c0_0001;
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn1)) return;
 afterSmoothEasyIn1:
     f[12] = std::bit_cast<uint32_t>(as<FVector>(self + 0x40)->y);
@@ -536,8 +547,8 @@ afterMathfRotMatrixRPH:
     bozo::fcompare(ctx, bozo::ps2f::le(f[1], f[0]));
     if (!bozo::fcond(ctx))
     {
-        f[0] = as<HierCsPool>(hierCsPool)->roll;
-        f[0] = f[0] & 0x7FFFFFFFu;
+        roll = as<HierCsPool>(hierCsPool)->roll;
+        f[0] = roll & 0x7FFFFFFFu;
         bozo::fcompare(ctx, bozo::ps2f::le(f[1], f[0]));
         call.leave64(ra, as<WaterTowerUpdateFallingFrame>(call.sp())->savedRa);
         if (!bozo::fcond(ctx))

@@ -106,6 +106,8 @@ TMB_WAITS(0x1292f0);
 // clear. s1 the slot's address, s0 the point; f21/f20 keep the two constants (saved in the frame).
 TMB_ROUTINE(0x1294a0, "ElevatorSuckCar__8Elevatori", calls, none)
 {
+    uint32_t rate;
+    uint32_t limit;
     uint32_t padDriveByte3;
     uint32_t cars;
     uint32_t cars2;
@@ -174,13 +176,15 @@ TMB_ROUTINE(0x1294a0, "ElevatorSuckCar__8Elevatori", calls, none)
         }
         {
             const uint32_t s0Value = slot << 4;
-            f[21] = call.read<uint32_t>(kRate);
+            rate = call.read<uint32_t>(kRate);
+            f[21] = rate;
             const uint32_t fVector = call.reg(a3) + s0Value;
-            f[20] = call.read<uint32_t>(kLimit);
+            limit = call.read<uint32_t>(kLimit);
+            f[20] = limit;
             f[12] = as<Vehicle>(call.reg(a2))->positionWord;
-            f[14] = f[21];
+            f[14] = rate;
             f[13] = std::bit_cast<uint32_t>(as<FVector>(fVector)->x);
-            f[15] = f[20];
+            f[15] = limit;
             call.leave(s0, fVector);
             point = call.reg(s0);
         }

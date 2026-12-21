@@ -1,0 +1,5 @@
+# Vt_AttractPed: the game's _vt$10AttractPed, AttractPed's vtable (GCC 2: 8-byte entries {int16 this delta, int16, function}): +8 update.
+size 18
+starts 4e4bb8
+8 int16_t updateDelta update entry: this delta (PedWorldManager::update calls the strategy's +8 entry)
+c uint32_t updateFn update entry: AttractPed::update

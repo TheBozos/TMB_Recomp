@@ -1,0 +1,15 @@
+# terraincontext: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 92 0
+0 float m00 matrix (grid to world) element 0,0 (terrainGetNormal); context = terrainnode + 0x10
+c float transX translation x of the matrix at +0
+1c float transY translation y
+28 float scaleZ height scale (m22)
+2c float transZ translation z
+4c float invTransX translation x of the world-to-grid matrix at +0x40
+5c float invTransY translation y
+6c float invTransZ translation z
+80 uint32_t cells TerrainCell array (8 bytes each, row length +0x90)
+88 uint32_t bspList _hierbsp* table indexed by a BSP cell's +2
+8c uint16_t gridWidth cells used per row (= terrainnode +0x9c; terrainGetMaterial, terrainGetQuickHAT2, terrainTestCell bound the column by it)
+8e uint16_t gridHeight rows of cells (= terrainnode +0x9e; the row bound)
+90 uint16_t rowStride cells per row in memory (= terrainnode +0xa0): cell = cells + (row * rowStride + column) * 8 (terrainModify, terrainRestoreGrid, the wave updates)

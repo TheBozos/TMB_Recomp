@@ -1,0 +1,5 @@
+# IlnkList: one node of an index-linked list (the game's class _ilnklist; the argument points at node 0 of `count` of them): ilnkListInit / ilnkListFill / ilnkListAdd / ilnkListRem; fxList is one (64 nodes). Size 0xc: the 12-byte node stride (ilnkListInit).
+instances 0 c 0
+0 uint32_t inUse (int32_t) node in use
+4 uint32_t prev (int32_t) previous node index, -1 none
+8 uint32_t next (int32_t) next node index, -1 none

@@ -1,0 +1,65 @@
+# IncognitoEntertainmentGs: the game's double-buffer GS environment, ieGsDBuffDc (IncognitoEntertainmentGS::ieGsDBuffDc: Sony's sceGsDBuffDc with 0x40-byte display envs that add DISPLAY1/DISPFB1); the tool types its static routines' db argument as the class IncognitoEntertainmentGS. 0x360 bytes: viewDb (0x4e0340) + view * 0x360 (viewCreate); the record ViewDb is a 16-byte window into the same viewDb.
+instances 0 360 0
+0 uint64_t disp0Pmode buffer 0's display env: PMODE (ieGsPutDispEnv sets EN1 = field > 0 and EN2; sceGsSetDefDispEnv)
+8 uint64_t disp0Smode2 buffer 0's SMODE2
+10 uint64_t disp0Dispfb2 buffer 0's DISPFB2 (ieGsSetDefDBuffDc fills the frame-buffer page)
+18 uint64_t disp0Display2 buffer 0's DISPLAY2 (ieGsSetDefDBuffDc)
+20 uint64_t disp0Bgcolor buffer 0's BGCOLOR
+28 uint64_t disp0Display1 buffer 0's DISPLAY1 (set by ieGsSetDefDBuffDc; written to the GS when field != 0)
+30 uint64_t disp0Dispfb1 buffer 0's DISPFB1 (written to the GS when field != 0)
+40 uint64_t disp1Pmode buffer 1's display env: PMODE (ieGsPutDispEnv sets EN1 = field > 0 and EN2; sceGsSetDefDispEnv)
+48 uint64_t disp1Smode2 buffer 1's SMODE2
+50 uint64_t disp1Dispfb2 buffer 1's DISPFB2 (ieGsSetDefDBuffDc fills the frame-buffer page)
+58 uint64_t disp1Display2 buffer 1's DISPLAY2 (ieGsSetDefDBuffDc)
+60 uint64_t disp1Bgcolor buffer 1's BGCOLOR
+68 uint64_t disp1Display1 buffer 1's DISPLAY1 (set by ieGsSetDefDBuffDc; written to the GS when field != 0)
+70 uint64_t disp1Dispfb1 buffer 1's DISPFB1 (written to the GS when field != 0)
+80 uint64_t giftag0Lo buffer 0's A+D GIF tag before its draw envs, low doubleword (a zero quadword then its halves; ieGsSetDefDBuffDc)
+88 uint64_t giftag0Hi buffer 0's GIF tag, high doubleword (the register descriptors)
+90 uint64_t draw01Frame buffer 0's draw env 1 (sceGsDrawEnv1): FRAME_1 (ieGsSetDefDBuffDc)
+a0 uint64_t draw01Zbuf draw env: ZBUF_1, its ZMSK by ztest (ieGsSetDefDBuffDc)
+b0 uint64_t draw01Xyoffset draw env: XYOFFSET_1 (12.4; ieGsSetHalfOffsetDc's 16-bit stores at +0x20/+0x24 of the env, ieGsPutDrawEnv's half-line y)
+c0 uint64_t draw01Scissor draw env: SCISSOR_1, the view's rectangle x | (x + w - 1) << 16 | y << 32 | (y + h - 1) << 48 (viewCreate)
+d0 uint64_t draw01Prmodecont draw env: PRMODECONT
+e0 uint64_t draw01Colclamp draw env: COLCLAMP
+f0 uint64_t draw01Dthe draw env: DTHE
+100 uint64_t draw01Test draw env: TEST_1, its ZTE/ZTST by ztest (ieGsSetDefDBuffDc)
+110 uint64_t draw02Frame buffer 0's draw env 2 (sceGsDrawEnv2): FRAME_2 (ieGsSetDefDBuffDc)
+120 uint64_t draw02Zbuf draw env: ZBUF_2, its ZMSK by ztest (ieGsSetDefDBuffDc)
+130 uint64_t draw02Xyoffset draw env: XYOFFSET_2 (12.4; ieGsSetHalfOffsetDc's 16-bit stores at +0x20/+0x24 of the env, ieGsPutDrawEnv's half-line y)
+140 uint64_t draw02Scissor draw env: SCISSOR_2, the view's rectangle x | (x + w - 1) << 16 | y << 32 | (y + h - 1) << 48 (viewCreate)
+150 uint64_t draw02Prmodecont draw env: PRMODECONT
+160 uint64_t draw02Colclamp draw env: COLCLAMP
+170 uint64_t draw02Dthe draw env: DTHE
+180 uint64_t draw02Test draw env: TEST_2, its ZTE/ZTST by ztest (ieGsSetDefDBuffDc)
+190 uint64_t clear0Testa buffer 0's clear (sceGsClear, sceGsSetDefClear): TEST before the clear sprite
+1a0 uint64_t clear0Prim clear: PRIM (the sprite)
+1b0 uint64_t clear0Rgbaq clear: RGBAQ, the background colour (viewCreate: viewBgR/G/B/A or viewTODBg*, Q 1.0; 0x3f80000080000000 for viewport 0x11)
+1c0 uint64_t clear0Xyz2a clear: XYZ2 of the sprite's first corner
+1d0 uint64_t clear0Xyz2b clear: XYZ2 of the sprite's second corner
+1e0 uint64_t clear0Testb clear: TEST restored after the clear
+1f0 uint64_t giftag1Lo buffer 1's A+D GIF tag before its draw envs, low doubleword (a zero quadword then its halves; ieGsSetDefDBuffDc)
+1f8 uint64_t giftag1Hi buffer 1's GIF tag, high doubleword (the register descriptors)
+200 uint64_t draw11Frame buffer 1's draw env 1 (sceGsDrawEnv1): FRAME_1 (ieGsSetDefDBuffDc)
+210 uint64_t draw11Zbuf draw env: ZBUF_1, its ZMSK by ztest (ieGsSetDefDBuffDc)
+220 uint64_t draw11Xyoffset draw env: XYOFFSET_1 (12.4; ieGsSetHalfOffsetDc's 16-bit stores at +0x20/+0x24 of the env, ieGsPutDrawEnv's half-line y)
+230 uint64_t draw11Scissor draw env: SCISSOR_1, the view's rectangle x | (x + w - 1) << 16 | y << 32 | (y + h - 1) << 48 (viewCreate)
+240 uint64_t draw11Prmodecont draw env: PRMODECONT
+250 uint64_t draw11Colclamp draw env: COLCLAMP
+260 uint64_t draw11Dthe draw env: DTHE
+270 uint64_t draw11Test draw env: TEST_1, its ZTE/ZTST by ztest (ieGsSetDefDBuffDc)
+280 uint64_t draw12Frame buffer 1's draw env 2 (sceGsDrawEnv2): FRAME_2 (ieGsSetDefDBuffDc)
+290 uint64_t draw12Zbuf draw env: ZBUF_2, its ZMSK by ztest (ieGsSetDefDBuffDc)
+2a0 uint64_t draw12Xyoffset draw env: XYOFFSET_2 (12.4; ieGsSetHalfOffsetDc's 16-bit stores at +0x20/+0x24 of the env, ieGsPutDrawEnv's half-line y)
+2b0 uint64_t draw12Scissor draw env: SCISSOR_2, the view's rectangle x | (x + w - 1) << 16 | y << 32 | (y + h - 1) << 48 (viewCreate)
+2c0 uint64_t draw12Prmodecont draw env: PRMODECONT
+2d0 uint64_t draw12Colclamp draw env: COLCLAMP
+2e0 uint64_t draw12Dthe draw env: DTHE
+2f0 uint64_t draw12Test draw env: TEST_2, its ZTE/ZTST by ztest (ieGsSetDefDBuffDc)
+300 uint64_t clear1Testa buffer 1's clear (sceGsClear, sceGsSetDefClear): TEST before the clear sprite
+310 uint64_t clear1Prim clear: PRIM (the sprite)
+320 uint64_t clear1Rgbaq clear: RGBAQ, the background colour (viewCreate: viewBgR/G/B/A or viewTODBg*, Q 1.0; 0x3f80000080000000 for viewport 0x11)
+330 uint64_t clear1Xyz2a clear: XYZ2 of the sprite's first corner
+340 uint64_t clear1Xyz2b clear: XYZ2 of the sprite's second corner
+350 uint64_t clear1Testb clear: TEST restored after the clear
+view 0 uint32_t disp0PmodeLow PMODE's low word (ieGsPutDispEnv reads and rewrites it with EN1/EN2 for the buffer's display env, db + 0x40 * id)

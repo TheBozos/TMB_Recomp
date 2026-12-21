@@ -1,0 +1,457 @@
+hierhead 0x0 uint32_t word the node word: low 6 bits the node type, bits 7..17 the id/material, bits 18..31 the interactive fields (copied into hdCurStack +0x28); read by every hd traversal
+hiergroup 0x0 uint32_t word node word (type 1); top bits 0x2c0000 (0x380000 in hdcar) mean pass without a sphere test
+hiergroup 0xc float radiusSq second sphere value passed to hdSphereTest / hdHatSphereTestAsm (dummyGroup gets 100 = 10^2)
+hiergroup 0x1c float radius bounding sphere radius (centre +0x10); also the cs root's radius for the grid corners
+hiergroup 0x20 uint32_t firstChild first child hierhead*; the rest pushed from +0x24, count u16 +8
+hierlod 0x4 uint16_t levelCount number of detail levels (hdcar reads it unsigned)
+hierlod 0x1c float radius bounding radius of a cs root of type 2 (grid corners, hdReparentCsGrid, hdSphereTest)
+hierlod 0x24 float levelRangeSq level i's squared range at +0x24 + 16 i (base is node + 0x24 + 16 i)
+hierlod 0x28 uint32_t levelHead level i's hierhead* at +0x28 + 16 i (base is node + 16 i), stored to *next
+hiertranslate 0x0 uint32_t word node word (type 3); translation at +0x10 subtracted from the point
+hiertranslate 0x1c uint32_t firstChild first child hierhead* (hdTraverse sibling slot); others pushed from +0x20
+hierrotate 0x0 uint64_t headWords node word (+0) and +4 read as one doubleword for the id fields (type 4)
+hierrotate 0x40 float translationX translation subtracted from the point before MulVec by the 3x3 matrix at +0x10
+hierrotate 0x44 float translationY translation y
+hierrotate 0x48 float translationZ translation z
+hierrotate 0x50 uint32_t firstChild first child hierhead*; others pushed from +0x54
+hierswitch 0x0 uint32_t word node word (type 6); +8 u8 the chosen child, +0xb u8 the child count
+hierswitch 0xc uint32_t child child hierhead* table, indexed by the +8 byte (base is node + 4 * choice)
+HierTableSwitch 0x0 uint32_t word node word of a type 31 node (invented name: a switch whose choices are 0x14-byte records; +8 u8 the choice)
+HierTableSwitch 0xc uint32_t child the chosen record's child hierhead* (base is node + 0x14 * choice)
+hiercollisionvolume 0x0 uint32_t word node word (type 10); top bits 0x2c0000 skip the volume; bits 18..31 / 7..17 go to the hit result +0x2e/+0x2c
+hiercollisionvolume 0x7 int8_t pushPlane the plane to push out through or report (hdPunt / hdRayTest / hdLineResult / hdLosResult); negative: search
+hiercollisionvolume 0x8 uint32_t planeCount number of 16-byte planes from +0x30 (mask u16 +4, kind u8 +6)
+hiercollisionvolume 0xc float radiusSq bounding sphere's squared radius (hdSphereTest minDist2, hdLineSphereTest radius2, hdhat sphere test)
+hiercollisionvolume 0x1c float radius bounding sphere radius (centre +0x10)
+hiercollisionvolume 0x3c float planeDistance plane i's distance (planes[i] +0xc; base is vol + 16 i) in hdLineResult / hdLosResult / hdhat hdColNode
+HierColPlane 0x0 float normalX collision plane normal x (invented name: the 16-byte planes at hiercollisionvolume +0x30 + 16 i)
+HierColPlane 0x4 float normalY normal y
+HierColPlane 0x8 float normalZ normal z
+HierColPlane 0xc float distance plane distance: dot(point, normal) - distance, inside when negative
+hierbspnode 0x0 uint32_t word node word (type 18); top bits 0x2c0000 skip it, id fields copied into the hit
+hierbspnode 0xc uint32_t tree the BSP tree passed to bspVecTest
+animtransform 0x0 uint64_t headWords node word (+0) and +4 as one doubleword for the id fields (type 17)
+animtransform 0x4 uint32_t childCount children count (pushed from +0xd0, count - 1)
+animtransform 0x10 int16_t weightChannel channel holding the weight; -1 = weight 1.0
+animtransform 0x12 int16_t angleChannel0 channel for angle +0x20 (negative: none)
+animtransform 0x14 int16_t angleChannel1 channel for angle +0x24
+animtransform 0x16 int16_t angleChannel2 channel for angle +0x28
+animtransform 0x18 int16_t moveChannel0 channel for translation +0x30
+animtransform 0x1a int16_t moveChannel1 channel for translation +0x34
+animtransform 0x1c int16_t moveChannel2 channel for translation +0x38
+animtransform 0x20 float angle0 rotation angle refreshed from its channel, negated into mathfRotMatrixPRH
+animtransform 0x24 float angle1 rotation angle 1
+animtransform 0x28 float angle2 rotation angle 2
+animtransform 0x30 float translationX translation refreshed from its channel, added to the matrix row 3
+animtransform 0x34 float translationY translation y
+animtransform 0x38 float translationZ translation z
+animtransform 0xc0 uint64_t flags u16 +0xc0 animated flag; doubleword bits 16/17 select pre (+0x40) / post (+0x80) matrices
+animtransform 0xc4 uint32_t matrixIndex index of its 0x40-byte matrix in the instance's matrices (animCharInstance +0xc)
+animtransform 0xcc uint32_t firstChild first child hierhead*, stored to *next
+animCharInstance 0x4 uint32_t channelValues float array of the channel values (also a type 25 hierarchy node: hdCurStack +0x30 points at it)
+animCharInstance 0xc uint32_t matrices array of 0x40-byte matrices indexed by animtransform +0xc4
+animCharInstance 0x28 uint32_t childCount as a type 25 node: number of children pushed from +0x2c
+AnimChannelArray 0x0 float value one channel value (invented name: the float array at animCharInstance +4, indexed by the channel)
+HierCollisionGrid 0x4 int16_t rowLength cells per row (cell = row * rowLength + column)
+HierCollisionGrid 0x8 float cellSize cell edge length
+HierCollisionGrid 0xc float minX grid minimum x
+HierCollisionGrid 0x10 float minY grid minimum second coordinate (comments call it z)
+HierCollisionGrid 0x14 float maxX grid maximum x
+HierCollisionGrid 0x18 float maxY grid maximum second coordinate
+HierCollisionGrid 0x1c uint32_t csCells array of CsList (4 bytes each), one per cell, of the moving cs objects
+HierCollisionGrid 0x20 uint32_t cells HierGridCell* per cell, inline from +0x20 (base is grid + 4 * cell)
+HierGridCell 0x0 uint32_t next next entry of the cell's chain (invented name: a grid cell's chain link)
+HierGridCell 0x4 uint32_t nodes the HierNodeList (static hierarchy) of this entry
+HierNodeList 0x0 uint32_t traceId last hdTraceId that walked it; written to stamp it (invented name)
+HierNodeList 0x4 uint32_t count node count; all but the last walked inline, the rest pushed and traversed
+HierNodeList 0x8 uint32_t nodes hierhead* array from +8 (base is list + 4 i, or list + 8 in hdhat)
+HierNodeSlot 0x0 uint32_t node a hierhead* slot of a node-pointer array (hdstack entry +0x20 cursor, read by hdPop; invented name)
+CsList 0x0 uint32_t head first link of the cell's cs list (link +0 next, +4 the cs); base is grid csCells + 4 * cell
+hierhead 0x0 uint32_t flags low 6 bits the node type (opcode), bits 7..17 the instance/locator id, bits 18..31 the type id; read by every walker, attachAdd* checks the opcode and rewrites it
+hierhead 0x4 uint32_t word4 per-type second word, read for every node by hierTraverseAsm nextNode (child count for lod/terrain/animtransform, bounds word for group/scale)
+hierobject 0xc int16_t drawFlags hierTraverseAsm object: bits 0xc000 alpha (negative = alpha list), bit 0 draw without the cull test
+hierobject 0xe int16_t vu1Size hierTraverseAsm object: added to the scratchpad +0x2b8 running size
+hierobject 0x1c float radius bound sphere radius (sphere +0x10); under 2000.0 selects the VU0 0x808 micro call
+hierobject 0x50 int16_t textureIds texture index array (u16 each, count at +0x5a) walked by the texmActivateTextureAsm loop and the mip tag loop
+hierobject 0x64 uint32_t skeleton Skeleton* for skinned objects; non-zero calls skeletonTraverse(skeleton, +0x68, s7)
+hierobject 0x68 uint32_t skeletonSet the skin set index passed to skeletonTraverse
+hiergroup 0x0 uint32_t flags type 1; bits 18.. 0xbca is the burn man group (hierBurnManKludge reads bits 7..17)
+hiergroup 0x4 uint32_t boundsWord non-zero replaces the traversal's bounds word (s4)
+hiergroup 0x8 uint32_t childInfo low 16 bits the child count, bit 16 the cull test, bit 18 always visible
+hiergroup 0x20 uint32_t firstChild first of the child pointers (hierhead*, array from +0x20); attachAddShadow's shadow node
+hierlod 0x8 uint32_t boundsWord non-zero replaces the traversal's bounds word
+hierlod 0x20 float range0Near LOD entry 0 (0x10 bytes each from +0x20: near, far, child)
+hierlod 0x24 float range0Far LOD entry 0 far distance
+hierlod 0x28 uint32_t range0Child LOD entry 0 child (hierhead*)
+hierlod 0x30 float range1Near LOD entry 1 near (lodNext walks the entries 0x10 at a time)
+hierlod 0x34 float range1Far LOD entry 1 far
+hierlod 0x38 uint32_t range1Child LOD entry 1 child; the fade target taken while blending two ranges
+hiertranslate 0x8 uint32_t childCount children pushed by hierTraverseAsm translateNode (0 pops)
+hiertranslate 0x10 fvector offset translation added to the eye point (VU0 add); attachAddTurbo copies the quad for an opcode-3 flame
+hiertranslate 0x1c uint32_t firstChild first of the child pointers (array from +0x1c)
+hierrotate 0x8 uint32_t childCount children of a matrix node (0 pops)
+hierrotate 0x10 float m00 matrix row 0 (rows at +0x10, +0x20, +0x30; VU0 micro 0x670); attachAddTurbo copies the rows
+hierrotate 0x14 float m01 matrix row 0
+hierrotate 0x18 float m02 matrix row 0
+hierrotate 0x1c float m03 matrix row 0
+hierrotate 0x20 float m10 matrix row 1 (negated by attachAddTurbo)
+hierrotate 0x24 float m11 matrix row 1
+hierrotate 0x28 float m12 matrix row 1
+hierrotate 0x2c float m13 matrix row 1
+hierrotate 0x30 float m20 matrix row 2
+hierrotate 0x34 float m21 matrix row 2
+hierrotate 0x38 float m22 matrix row 2
+hierrotate 0x3c float m23 matrix row 2
+hierrotate 0x40 fvector offset translation (VU0 vf5); attachAddTurbo's flame position
+hierrotate 0x48 float offsetZ z of the offset; attachAddTire keeps it as the tire's +0x1b10
+hierrotate 0x50 uint32_t firstChild first of the child pointers (array from +0x50, cursor +0x54)
+HierLight 0x0 uint64_t flags doubleword: bits 32+33 add a lens flare, 35 facing test, 39 no facing, bits 7..17 to the flare +0xc
+HierLight 0x4 uint8_t flareByte copied to the flare's +0x10
+HierLight 0x8 float flareSize copied to the flare's +0x2c
+HierLight 0x30 float colorR copied to the flare's +0x20
+HierLight 0x34 float colorG copied to the flare's +0x24
+HierLight 0x38 float colorB copied to the flare's +0x28
+HierLight 0x3c float facingBias the flare's +0x1c with a facing test
+hierswitch 0x0 uint32_t flags type 6 (hierSetSwitch checks it) or 0x1f
+hierswitch 0x8 uint8_t selected the shown child (hierSetSwitch writes it; hierTraverseAsm indexes the children with it)
+hierswitch 0xb uint8_t childCount hierSetSwitch only accepts n below it
+hierswitch 0xc uint32_t child0 child pointers from +0xc (4 bytes a slot for type 6, 0x14 for type 0x1f)
+hierswitch 0x10 uint32_t child1 second slot of a type-6 switch; attachAddTurbo reads it as the flame record
+hierctrl 0x4 uint32_t passNext next node (hierhead*) when every BSP test passes
+hierctrl 0x8 uint32_t failNext next node when a test fails (0 keeps *next)
+hierctrl 0xc uint8_t testCount number of BSP tests
+hierctrl 0xe uint8_t testKind 0 point test (bspPointTest), else a segment test (bspVecTest)
+hierctrl 0x10 uint32_t bspTrees hierbsp* array, one per test
+terrainnode 0xbc uint32_t firstChild first child pointer (array from +0xbc, cursor +0xc0; count +4)
+animtransform 0x4 uint32_t childCount children of an animated transform (skeletonTraverse also reads it as an int16)
+animtransform 0x8 uint32_t boundsWord non-zero replaces the traversal's bounds word
+animtransform 0x10 int16_t weightChannel output channel of the weight (-1 = weight 1)
+animtransform 0x12 int16_t pitchChannel output channel copied to +0x20 (-1 none); also the dirty bit animationCheckDirty tests
+animtransform 0x14 int16_t yawChannel output channel copied to +0x24
+animtransform 0x16 int16_t rollChannel output channel copied to +0x28
+animtransform 0x18 int16_t transXChannel output channel copied to +0x30
+animtransform 0x1a int16_t transYChannel output channel copied to +0x34
+animtransform 0x1c int16_t transZChannel output channel copied to +0x38
+animtransform 0x20 float pitch rotation angle (negated into mathfRotMatrixPRH)
+animtransform 0x24 float yaw rotation angle
+animtransform 0x28 float roll rotation angle
+animtransform 0x30 float transX translation added to the matrix's fourth row
+animtransform 0x34 float transY translation
+animtransform 0x38 float transZ translation
+animtransform 0xc0 uint64_t flags bits 1/2 translation/rotation dirty (animationCheckDirty), 0x10000 pre bind matrix +0x40, 0x20000 post bind +0x80; low halfword non-zero = has channels (cleared by animationClearDirty)
+animtransform 0xc4 uint32_t matrixSlot index of the 0x40-byte matrix in the instance's +0xc array
+animtransform 0xcc uint32_t firstChild first child pointer (array from +0xcc, cursor +0xd0)
+HierParticleEmitter 0x58 uint64_t flags bit 32 follow the matrix, bit 36 fx made, bit 47/48 modeled fx made / registered (dbsTraverse)
+HierChildList 0x28 uint32_t childCount type 0x19: children pushed from +0x2c
+hierscale 0x4 uint32_t boundsWord non-zero replaces the traversal's bounds word
+hierscale 0x8 int16_t childCount child count ("has scale": 0 skips the node)
+hierscale 0xc uint32_t keepViews non-zero copies the view matrices unscaled
+hierscale 0x10 float offsetX eye offset added before scaling
+hierscale 0x14 float offsetY eye offset
+hierscale 0x18 float offsetZ eye offset
+hierscale 0x20 float scaleX scale matrix diagonal
+hierscale 0x24 float scaleY scale matrix diagonal
+hierscale 0x28 float scaleZ scale matrix diagonal
+hierscale 0x2c uint32_t firstChild first child pointer (array from +0x2c, cursor +0x30)
+Skeleton 0x4 uint32_t bindMatrices 0x40-byte matrices by skin index, multiplied into each joint's skin matrix
+Skeleton 0x8 int8_t skinIndex per-node skin index byte array (negative: no skin), indexed by node number
+animCharInstance 0x0 uint32_t flags bits 18..31 the kind, bits 7..17 the sub id / instance (animationGetHandle, animationSetInstance)
+animCharInstance 0x4 uint32_t channelValues float* output values; +4..+0xc is the animationOutputBlock (values, dirty) plus the matrices, copied into the active tree's nodes
+animCharInstance 0x8 uint32_t dirtyBits uint8_t* a bit per output channel (animationCheckDirty / ClearDirty)
+animCharInstance 0xc uint32_t matrices 0x40-byte joint matrices (animtransform +0xc4 picks one)
+animCharInstance 0x10 uint32_t controlNodes animControlNode array, 0x3c bytes each by animation index
+animCharInstance 0x14 uint32_t skins skin matrix pointer table by set (skeletonTraverse)
+animCharInstance 0x20 uint32_t animTable AnimTable* (counts and the animation pointers)
+animCharInstance 0x24 uint32_t activeTree root of the active blend tree (animControlNode or AnimTransitionNode, typed hierhead)
+animationOutputBlock 0x0 uint32_t values float* indexed by the channel's output index (animationChannelEvaluate)
+animationOutputBlock 0x4 uint32_t dirty uint8_t* bit array set when a value changes
+animControlNode 0x0 uint32_t flags type 0x21; bits 18..31 and 7..17 copied from the animation's word by animationInitialize
+animControlNode 0x4 uint32_t animation the animation* it plays
+animControlNode 0x8 uint32_t outValues output block values (the instance's +4 or a blend buffer)
+animControlNode 0xc uint32_t outDirty output block dirty bits
+animControlNode 0x10 uint32_t outMatrices the instance's matrices (+0xc)
+animControlNode 0x14 uint32_t startField field count the time is measured from (timerGetFieldCount); while paused, the fields elapsed
+animControlNode 0x18 float baseTime time at startField
+animControlNode 0x1c float rate playback speed (negative = reverse)
+animControlNode 0x20 float playTime animationCalculatePlayTime result
+animControlNode 0x24 uint32_t pausedFields fields elapsed when paused (0 when started)
+animControlNode 0x28 uint8_t running non-zero while playing
+animControlNode 0x29 uint8_t loop loops at the ends (animationLoop)
+animControlNode 0x30 uint32_t keyCursors uint16_t* current keyframe per channel
+AnimTransitionNode 0x0 uint32_t flags type 0x22 (0x38 bytes, __builtin_new in animationTransitionInto); ids copied from the target
+AnimTransitionNode 0x4 uint32_t outValues output block values (set from the instance or a blend buffer)
+AnimTransitionNode 0x8 uint32_t outDirty output block dirty bits
+AnimTransitionNode 0xc uint32_t outMatrices the instance's matrices
+AnimTransitionNode 0x10 uint32_t parent enclosing transition node (takes the to child when done), else 0
+AnimTransitionNode 0x14 uint32_t fromNode the blended-out child (old active node)
+AnimTransitionNode 0x18 uint32_t toNode the blended-in child (the target animControlNode)
+AnimTransitionNode 0x1c uint8_t blending 1 while blending, 0 when finished
+AnimTransitionNode 0x1d uint8_t flag1d cleared at creation
+AnimTransitionNode 0x20 float weight from-child weight, 1 - t / duration
+AnimTransitionNode 0x24 float duration blend length (t units: tics / 576)
+AnimTransitionNode 0x2c float startTics blend start (timerGetCurTics as float; restarted on wrap or percent)
+AnimTransitionNode 0x30 float createTics creation time (timerGetCurTics as float)
+AnimTransitionNode 0x34 float startPercent from child's percent the blend waits for (0 at creation)
+animation 0x0 uint32_t flags bits 18..31 the animation id, bits 7..17 the instance (animationSetInstance)
+animation 0x4 float startTime first key time (start / reverse end)
+animation 0x8 float endTime last key time
+animation 0xc uint16_t channelCount number of channels in +0x18
+animation 0x10 uint16_t index its index in the instance (animationInitialize writes it)
+animation 0x18 uint32_t channels animchannel* array, channelCount entries
+AnimTable 0x0 uint16_t count number of animations
+AnimTable 0x2 uint16_t channelCount output channel count (blend buffers in animationProcessActiveTree)
+AnimTable 0x8 uint32_t animations animation* array, count entries
+animmgr 0x4 uint32_t count number of character instances (also globalAnimation[i]; animationSetGlobal's hierhead *file is one)
+animmgr 0x8 uint32_t instances animCharInstance* array, count entries
+animchannel 0x0 int16_t keyCount key count (low halfword); read as a word for the after-end mode in bits 20..23 (+2 bits 0..3 the before-start mode)
+animchannel 0x4 uint16_t outputIndex index into the output block's values
+animchannel 0x8 float firstKeyTime keys from +8, animkey 0x14 bytes each
+animchannel 0x18 float firstKeyValue key 0's value (+8 + 0x10); read at +0x18 + 0x14 * n for key n
+animkey 0x0 float time key time
+animkey 0x4 float a cubic coefficient (dt^3)
+animkey 0x8 float b cubic coefficient (dt^2)
+animkey 0xc float c cubic coefficient (dt), the slope
+animkey 0x10 float d constant term, the key's value
+hierhead 0x0 uint32_t word node word: opcode bits 0..5, kind bits 7..17, id bits 18..31 (dbsTraverse/tdTraverse dispatch, dbProcInteractive sets opcode 9; tod checks opcode 1)
+HierHeadRef 0x0 uint32_t head a slot holding a _hierhead* (root list entries of an NGP file, dbs stack list +0x50, group child pointer arrays); invented: the code walks _hierhead ** lists
+NgpFile 0x0 uint32_t rootCount loaded NGP level file (getNgpAddr): root count, root pointers (HierHeadRef) from +4; dbInitDb, dbsRelocateViaPtrListFile; invented name
+PtrFile 0x0 uint32_t count dbsRelocateFileZero's .PTR file: count of the first list at [0]; invented name
+PtrFileTail 0x4 uint32_t pairCount word [count + 1] of the .PTR file (base = file + count*4): number of offset pairs that follow; invented name
+PtrFilePair 0x4 uint32_t offset second word of a .PTR pair: offset into file 0 of a 64-bit GS texture word to relocate; invented name
+GsTexWord 0x0 uint64_t word 64-bit GS register word in file data (TEX0-style); its 14-bit field at bit 37 raised by vram/64 or getMaxTexAddr; invented name
+NgpTexNode 0x0 uint16_t texId texture id of a texture node in a loaded file; raised by getMaxTexId, replaced by the found map value; also the key passed to _Rb_tree::find; invented name
+hierobject 0x0 uint64_t word node word read as a doubleword (id bits 18..31 tested via mask 0xfffc0000, printed bits); dbsTraverse opcode 0
+hierobject 0x4 uint32_t vuData object's VU1 DMA data (ObjVuData*): DMA call address in pktAddVu1ObjAsm, vertex record in shadow code
+hierobject 0x8 uint64_t flags flags doubleword: dbsTraverse sets bit 43 (0x8000<<28) or clears bit 43 by the +0x30.. slots
+hierobject 0x10 float posX position x (shadowUpdate writes the car position; shadowRestoreVp clears)
+hierobject 0x14 float posY position y
+hierobject 0x18 float posZ position z
+hierobject 0x20 uint64_t vuOffsets doubleword copied into the VU1 header (pktAddVu1ObjAsm)
+hierobject 0x28 uint64_t vuWords doubleword copied with its halves swapped into the VU1 header
+hierobject 0x30 int16_t chanOffsetX animation channel index (negative = none); dbsTraverse slot 0, pkta offset x
+hierobject 0x32 int16_t chanOffsetY animation channel index; dbsTraverse slot 1, pkta offset y
+hierobject 0x34 int16_t chanColorR channel index for colour x/r (pkta); dbsTraverse slot 2
+hierobject 0x36 int16_t chanColorG channel index for colour y/g; dbsTraverse slot 3
+hierobject 0x38 int16_t chanColorB channel index for colour z/b; dbsTraverse slot 4
+hierobject 0x3a int16_t chanColorA channel index for colour w/a (scaled); dbsTraverse slot 5
+hierobject 0x3c int16_t matrixIndex index into the char instance's matrix list (pkta, fp bit 10); dbsTraverse slot 6
+hierobject 0x40 uint8_t[16] color colour quadword copied into the VU1 header (ld128)
+hierobject 0x4c float colorScale colour w scale, times f20/f22 (pktAddVu1ObjAsm)
+hierobject 0x5a int16_t lightCount number of 48-byte lights from +0x70
+hierobject 0x64 uint32_t useMatrixList nonzero: DMA address from the matrix set's +0x18 list [+0x68]
+hierobject 0x68 uint32_t matrixListIndex index into animCharInstance +0x18 list
+ObjLight 0x0 uint8_t[16] q0 one light of a hierobject (object +0x70 + 0x30*i), first quadword copied to the packet; invented name
+ObjLight 0x10 uint8_t[16] q1 second quadword
+ObjLight 0x20 uint8_t[16] q2 third quadword
+ObjVuData 0xc uint32_t vertexCount vertex count of the object's VU data (shadowUpdate); vertices from +0x14, 12 bytes each; invented name
+PackedVec3 0x0 float x shadow vertex written by shadowUpdate (12-byte packed vertex at ObjVuData +0x14 + 12i); invented name
+PackedVec3 0x4 float y
+PackedVec3 0x8 float z
+hiergroup 0x0 uint32_t word node word (opcode 1); dbsTraverse turns disabled groups into opcode 9, tdTraverse takes id/kind
+hiergroup 0x8 uint16_t childCount children (td, tod, dbs)
+hiergroup 0xa uint16_t flags flags: masked with g_dbsDisableNodeMask; shadow code sets bit 2 (|4)
+hiergroup 0xc float radiusSquared sphere range squared (tdSphereTest rangeSquared)
+hiergroup 0x1c float radius sphere radius (tdSphereTest, hdSphereTest)
+hiergroup 0x20 uint32_t firstChild first child _hierhead* (others from +0x24); tod, shadow, dbs, td
+hierlod 0x0 uint32_t word node word (opcode 2)
+hierlod 0x28 uint32_t level0Head level 0 head _hierhead* (levels 16 bytes each from +0x24 range / +0x28 head)
+hiertranslate 0x0 uint32_t word node word (opcode 3)
+hiertranslate 0x10 float x translation x added to the dbs position
+hiertranslate 0x14 float y translation y
+hiertranslate 0x18 float z translation z
+hiertranslate 0x1c uint32_t firstChild first child (others from +0x20, count u16 +8)
+hierrotate 0x0 uint64_t word node word read as a doubleword (opcode 4)
+hierrotate 0x40 float offsetX offset x added before the inverse transform (matrix at +0x10)
+hierrotate 0x44 float offsetY offset y
+hierrotate 0x48 float offsetZ offset z
+hierrotate 0x50 uint32_t firstChild first child (others from +0x54)
+animtransform 0x0 uint64_t word node word read as a doubleword (opcode 17)
+animtransform 0x4 uint32_t childCount children count (first +0xcc, others from +0xd0)
+animtransform 0x12 int16_t chanPitch channel index for +0x20 (negative = none)
+animtransform 0x14 int16_t chanRoll channel index for +0x24
+animtransform 0x16 int16_t chanHeading channel index for +0x28
+animtransform 0x18 int16_t chanX channel index for +0x30
+animtransform 0x1a int16_t chanY channel index for +0x34
+animtransform 0x1c int16_t chanZ channel index for +0x38
+animtransform 0x20 float pitch angle refreshed from a channel; negated into mathfRotMatrixPRH
+animtransform 0x24 float roll angle
+animtransform 0x28 float heading angle
+animtransform 0x30 float transX translation added to the matrix row 3
+animtransform 0x34 float transY translation y
+animtransform 0x38 float transZ translation z
+animtransform 0xc0 uint64_t flags bit 16: pre matrix +0x40, bit 17: post matrix +0x80
+animtransform 0xc4 uint32_t matrixIndex index into the instance's matrices (+0xc, 0x40 each)
+animtransform 0xcc uint32_t firstChild first child _hierhead*
+animCharInstance 0x4 uint32_t channels float channel values (AnimChannel array); dbsTraverse opcode 17, pktAddVu1ObjAsm
+animCharInstance 0xc uint32_t matrices matrix array, 0x40 bytes each (indexed by animtransform +0xc4)
+animCharInstance 0x18 uint32_t matrixList list of DMA addresses indexed by hierobject +0x68 (pktAddVu1ObjAsm)
+animchannel 0x0 float value one animation channel value (element of animCharInstance +4 array); invented name
+hierswitch 0x0 uint32_t word node word (opcode 6, or 31 destructible: rewritten to a 0x1964-id node)
+hierswitch 0xc uint32_t firstChild first child / stage (opcode 6 count byte +0xb; opcode 31 stages 0x14 each, count byte +9)
+HierLink 0x4 uint32_t next next node; children pushed from +8 (dbsTraverse opcode 8); invented name
+terrainnode 0x4 uint32_t childCount children count (dbsTraverse opcode 13)
+terrainnode 0x1c float transX terraincontext matrix translation x (context = node + 0x10)
+terrainnode 0x2c float transY translation y
+terrainnode 0x3c float transZ translation z
+terrainnode 0x90 uint32_t cells height cells (TerrainCell, 8 bytes each) = terraincontext +0x80
+terrainnode 0xbc uint32_t firstChild first child (others from +0xc0)
+HierPointer 0x28 uint32_t count pushed node count (children from +0x2c); dbsTraverse/tdTraverse opcode 25; invented name
+HierModeledFx 0x0 uint64_t word node word doubleword (id bits 18..31 to hierRegisterLocator); opcode 22; invented name
+HierModeledFx 0x58 uint64_t flags bit 47 enables the fx, bit 48 set once created
+hierscale 0x0 uint64_t word node word doubleword (opcode 30); invented name (hierScaleNode)
+hierscale 0x10 float offsetX offset x added to the position
+hierscale 0x14 float offsetY offset y
+hierscale 0x18 float offsetZ offset z
+hierscale 0x20 float scaleX scale x (matrix diagonal, position divided by it)
+hierscale 0x24 float scaleY scale y
+hierscale 0x28 float scaleZ scale z
+hierscale 0x2c uint32_t firstChild first child (others from +0x30, count u16 +8)
+hiercollisiontrigger 0x0 uint32_t word node word: id bits 18.., kind bits 7..17 into the td results
+hiercollisiontrigger 0x8 uint32_t tree _hierbsp* tested with bspPointTest
+hierbsp 0x0 uint32_t front front child _hierbsp* (0: leaf, contents +0xc)
+hierbsp 0x4 uint32_t back back child _hierbsp* (0: leaf, contents +0xe)
+hierbsp 0x8 uint32_t pointTree _hierbsp* for bspPointTest at the crossing
+hierbsp 0x10 float planeX plane normal x
+hierbsp 0x14 float planeY plane normal y
+hierbsp 0x18 float planeZ plane normal z
+hierbsp 0x1c float planeD plane distance
+hierlightvolume 0x4 uint32_t texture texInfo index of the volume's texture
+hierlightvolume 0x8 uint32_t noTexels set: texels read as 0
+hierlightvolume 0x40 float offsetU offset added to the transformed x
+hierlightvolume 0x44 float offsetV offset added to the transformed y
+FVector 0x0 float x tdSphereTest a
+FVector 0x4 float y
+FVector 0x8 float z
+terraincontext 0x0 float m00 matrix (grid to world) element 0,0 (terrainGetNormal); context = terrainnode + 0x10
+terraincontext 0xc float transX translation x of the matrix at +0
+terraincontext 0x1c float transY translation y
+terraincontext 0x28 float scaleZ height scale (m22)
+terraincontext 0x2c float transZ translation z
+terraincontext 0x4c float invTransX translation x of the world-to-grid matrix at +0x40
+terraincontext 0x5c float invTransY translation y
+terraincontext 0x6c float invTransZ translation z
+terraincontext 0x80 uint32_t cells TerrainCell array (8 bytes each, row length +0x90)
+terraincontext 0x88 uint32_t bspList _hierbsp* table indexed by a BSP cell's +2
+TerrainCell 0x0 uint16_t height corner height (also read by terrainGetHATflat's u16 lambda); +2 materials/flags, +6 bit 0x100 BSP cell; invented name
+ReadBuf 0x50000 int32_t put where the next byte goes (header after 0x50000 data bytes)
+ReadBuf 0x50004 int32_t count bytes in the buffer
+ReadBuf 0x50008 int32_t size data size (0x50000)
+VoTag 0x0 uint32_t status picture tag status (0 free, 2 filled); tags 0x85740 bytes apart from VoBuf +4
+RbTreeNode 0x0 uint32_t color node colour (header: written 0 on init)
+RbTreeNode 0x4 uint32_t parent parent; in the header node: the root
+RbTreeNode 0x8 uint32_t left left child; header: leftmost (self when empty)
+RbTreeNode 0xc uint32_t right right child; header: rightmost (self when empty)
+RbTreeNode 0x10 uint16_t key key of map<unsigned short, unsigned short> (value at +0x12)
+AllocFreeObj 0x0 uint32_t next SGI __default_alloc_template free-list link; invented name
+texfile 0x0 uint32_t count block count (blocks from +8, 8 bytes each: bytes, size); also the bin count in texmLoadTexture
+texfile 0x4 uint32_t recordOffset first texture record at file + this * 16 (also resource files)
+TexFileEntry 0x8 uint32_t bytes block i's bytes; base is texfile + 8*i so the fields sit at +8/+0xc; invented name
+TexFileEntry 0xc uint32_t size block i's size
+TexRecord 0x0 uint32_t length record length in bytes/4 (next = +(this>>2)*16); 0 ends the list
+TexRecord 0x4 uint32_t key texture map key
+TexRecord 0x8 uint64_t format doubleword: id bits 0..15, base 16..31, psm 32..37, log2 w/h 40/44, flags 38/39; also read as u16 id
+TexRecord 0xa uint16_t base vram base (u16 view of the format doubleword bits 16..31)
+TexRecord 0x30 uint64_t bitbltbuf upload's BITBLTBUF (DBP bits 32..45); upload block = record + 0x20
+TexRecord 0x34 uint16_t bitbltDbp DBP halfword of BITBLTBUF (texmActivateTextureAsm, via record + 0x10)
+Tex0Qword 0x0 uint32_t tex0 TEX0 low word in the VU1 packet; halfword 0 its base pointer; invented name
+Tex0Qword 0x20 uint64_t mipTbp MIPTBP1 doubleword of mip bases
+huft 0x0 uint8_t e extra bits / operation (inflate.c)
+huft 0x4 uint32_t v v.n / v.t: base value or next table (link of malloc'd blocks)
+Matrix4 0x0 float m00 4x4 float matrix (float (*)[4], rows 0x10 apart); invented name
+Matrix4 0x4 float m01
+Matrix4 0x8 float m02
+Matrix4 0x10 float m10
+Matrix4 0x14 float m11
+Matrix4 0x18 float m12
+Matrix4 0x20 float m20
+Matrix4 0x24 float m21
+Matrix4 0x28 float m22
+GifTag 0x0 uint32_t nloopEop GIF tag word 0: NLOOP, EOP; invented name
+GifTag 0x4 uint32_t prePrimFlgNreg GIF tag word 1: PRE, PRIM, FLG, NREG
+GifTag 0x8 uint32_t regsLo register list low
+GifTag 0xc uint32_t regsHi register list high
+GifAdQword 0x0 uint32_t dataLo A+D data low; invented name
+GifAdQword 0x4 uint32_t dataHi A+D data high
+GifAdQword 0x8 uint32_t reg GS register address
+GifAdQword 0xc uint32_t pad zero
+hierhead 0x0 uint32_t word node header word: bits 0..5 kind (6 switch, 0 object, 31 destructible, 9 particle texture...), bits 7..17 interactive/debounce index (rewritten by ped/heli/destruct/healthstand/junkjet init), bits 18.. model/node id (VehicleParse, pickups, sounds test it)
+hierswitch 0x8 uint8_t child switch node (kind 6): the child shown (hierSetSwitch writes it); HUD elements, radar arrows, weapon/counter digits, turbo flames, ped attachment
+hierobject 0x0 uint64_t flags object node header doubleword (sky objects read it whole; bits 7..17 pick the burn sky value in JunkyardAnimateRainfall)
+hierobject 0x4 uint32_t vu1Data the object's VU1 data (pktAddVu1Obj's DMA address when no skeleton); HUD bars move its vertices (Vu1ObjData)
+hierobject 0x28 float shade per-object value sent to VU1 by pktAddVu1Obj (UNPACK after the UV scroll); JunkyardAnimateRainfall writes the burn sky value
+hierobject 0x40 float colorR colour multiplier r (pktAddVu1Obj obj +0x40..+0x4c); updateHealthBar sets it by health
+hierobject 0x44 float colorG colour multiplier g (updateHealthBar)
+hierobject 0x48 float colorB colour multiplier b (updateHealthBar)
+hierobject 0x50 uint16_t textureId first texture id (hierObjectNode ids at +0x50); particleParseTexture reads it
+hierobject 0x70 uint32_t tex0Lo first texture's TEX0 low word (texture regs at +0x70 + 0x30 i); particleParseTexture copies it
+hierobject 0x74 uint32_t tex0Hi first texture's TEX0 high word (particleParseTexture)
+Vu1ObjData 0x20 float barX0 energy/turbo/enemy-health bar vertex x written by updateEnergyAndTurbo/updateHealthBar; turbo-type bars' right edge read by ParseHudElements
+Vu1ObjData 0x28 float healthBarX0 health bar vertex x (updateHealthBar writes; ParseHudElements reads as healthBarPos)
+Vu1ObjData 0x2c float barLeftX turbo-type bars' other edge (ParseHudElements: width = +0x20 - +0x2c)
+Vu1ObjData 0x34 float healthBarLeftX health bar's other edge (ParseHudElements: length = +0x28 - +0x34)
+Vu1ObjData 0x38 float barX1 second vertex x of energy/turbo/enemy-health bars (written with +0x20)
+Vu1ObjData 0x40 float healthBarX1 second health-bar vertex x (written with +0x28)
+hiergroup 0x0 uint32_t word header word (kind bits 0..5; particleParseTexture sets kind 9; BlowDebris skips kind 9)
+hiergroup 0x20 uint32_t children inline child pointer array (first child +0x20, rest from +0x24; count u16 +8); particleParseTexture's record (a hierobject), BlowDebris's pieces
+hiertranslate 0x1c uint32_t firstChild translate node (kind 3) first child (hierTranslateNode); BlowDebris hands it to the piece's hier as its cs/node
+hierrotate 0x40 float offsetX rotate node (kind 4) offset x (BlowDebris piece position)
+hierrotate 0x44 float offsetY offset y (BlowDebris)
+hierrotate 0x48 float offsetZ offset z (BlowDebris; suspCheckTireHeight writes the tire node's height here)
+hierrotate 0x50 uint32_t firstChild first child (hierRotateNode); BlowDebris passes it
+hiercollisiontrigger 0x4 uint32_t flags trigger flags: bit 0 player flag, bit 1 rain shelter, bit 2 point lights off (gameCheckTriggerTree)
+hiercollisiontrigger 0xc uint32_t volumeCount number of volumes at +0x10 (gameCheckTriggerTree)
+hiercollisiontrigger 0x10 uint32_t volumes inline volume pointer array (+0x10 + 4 i; light/fog/ambient/reverb volumes by kind 0x1a..0x1d)
+HierLight 0x0 uint64_t word light node header doubleword: bit 39 listed, bits 7..17 lens-flare debounce index (particleLensFlareAddToDeBounceList)
+ParticleColor 0x0 uint32_t rgba colour sequence map entry (colorSequenceMap + 4 * index), RGBA bytes; loadColors reads the word
+ParticleColor 0x0 uint8_t red red byte read alone by linePacketInit (+3 alpha as well)
+HierParticleEmitter 0x4 uint32_t particleType particle type passed to particleInitFx
+HierParticleEmitter 0x8 float scale particleInitFx scale (1.0 when 0)
+HierParticleEmitter 0xc float speed when > 0: fx +0x2d78 = it * 0.0244 / 2, +0x2d7c = it * 0.0244
+HierParticleEmitter 0x20 float spread fx +0x2da0 = it / 2 when > 0
+HierParticleEmitter 0x24 float heading direction angle (sinf/cosf for the z vector)
+HierParticleEmitter 0x28 float pitch direction elevation (sinf/cosf)
+HierParticleEmitter 0x2c float rate fx +0x2d88 = it / 60 when > 0 (not for type 7)
+HierParticleEmitter 0x34 uint32_t count16 halfword to fx +0x2d74 when set
+HierParticleEmitter 0x38 float fxD8c fx +0x2d8c when > 0
+HierParticleEmitter 0x3c uint32_t colorCycle fx +0x2e2a (halfword) and the colour step divisor when set
+HierParticleEmitter 0x40 float fxDc4 fx +0x2dc4 = it * -0.00889 when not 0
+HierParticleEmitter 0x44 float fxDcc fx +0x2dcc when > 0
+HierParticleEmitter 0x48 uint32_t fxDec fx +0x2dec = it, +0x2e08 = 1 / it
+HierParticleEmitter 0x4c float fxE20 fx +0x2e20 when > 0
+HierParticleEmitter 0x50 float fxE24 fx +0x2e24 when not 0
+HierParticleEmitter 0x54 uint32_t fxE28 halfword to fx +0x2e28 when set
+HierParticleEmitter 0x58 uint64_t flags bit 32: positioned (+0xa0, +0x60, start +0x10) instead of at pos
+PedAnimConfigFile 0x0 uint32_t version ped anim config file (read to a fixed buffer) version word
+PedAnimConfigFile 0x4 uint8_t rows row count (at most 25)
+PedAnimConfigFile 0x5 uint8_t columns column count (at most 10); 12-byte entries from +6
+PedAnimConfigEntry 0x0 uint64_t lo first 8 bytes copied to Pedestrian::s_animConfig[row][col]
+PedAnimConfigEntry 0x8 uint32_t hi last 4 bytes copied
+DestructNode 0x0 uint32_t word destructible node (kind 31) header word: kind, interactive index, id
+DestructNode 0x4 uint32_t nextPart next part of the chain (GenericTakeHit)
+DestructNode 0x8 uint8_t stage current stage (GenericTakeHit writes it; count at +9, 20-byte stages from +0xc)
+DestructNode 0xa uint16_t damagePerStage id on disk, then health per stage (AddDestruct, vehicleInitDynamics write it)
+DestructStage 0x8 uint32_t flags stage flags: bit 1 starts an animation (handle from u16 +0xa/+0xc/+0xe)
+DestructStage 0x10 uint32_t node the stage's effect node (hierhead; its +0x20 for 0x68280000 nodes)
+AnimChannelValue 0x0 float value an animation channel's current value (AnimationSound frame pointer = instance values + 4 * channel)
+AnimRecord 0x4 uint32_t transform the handle's second word's record: +4 the animtransform giving the channel (startAnimationSound)
+animtransform 0x12 uint16_t rotChannel0 first rotation channel index (short; -1 none), read sign-extended by startAnimationSound
+animCharInstance 0x4 uint32_t channelValues the channel value floats (startAnimationSound: frame pointer = it + 4 * channel)
+HighwayPointFile 0x0 uint32_t version highway point file (.hpt, read to 0x900000) version 0x6102000
+HighwayPointFile 0x4 uint32_t wayCount number of highways; per-highway records from +8
+HighwayPointFileWay 0x0 uint32_t pointCount point count (to highway +0x2444); 16-byte points follow the record's two words
+HighwayPointFileWay 0x4 uint32_t word word to highway +0x2440
+CsList 0x0 uint32_t head first list node (same offset as a node's next)
+HeliPointFile 0x0 uint32_t version helicopter point file (read to 0x900000) version 0x1022001
+HeliPointGrid 0x0 uint8_t width grid width, after the 48-byte points (0x900005 + 48 n)
+HeliPointGrid 0x1 uint8_t height grid height; w * h bytes follow
+PedPointFile 0x0 uint32_t version ped point file (.ped, read to 0x900000) version 0x10242000 / old 0x07152000
+PedPointFileGroup 0x0 uint8_t pointCount group's point count (at most 0x30), cursor from 0x900005
+PedPointFileGroup 0x1 uint8_t spawnCount group's spawn point count (at most 0x12)
+PickupPointFile 0x0 uint32_t version pickup point file (.pkp, read to 0x900000) version 0x8152000
+PickupPointFile 0x4 uint32_t count number of 20-byte records from +8
+SkidMarksMatrix 0x0 uint64_t row skid marks node (game skidMarksNode, id 0x1edd): 9 quadwords read with ld128 (128-bit) and copied to skidBuffer
+ReadBuf 0x50008 uint32_t size ring buffer header (after 0x50000 data bytes) +8 the data size; updateMpegMovieDecoding passes it to the demuxer
+animchannel 0x0 uint32_t modeWord the key count (low halfword) with the before-start/after-end modes (bits 16..23), read whole
+Tex0Qword 0x0 uint16_t basePointer TEX0's base pointer, its low halfword
+TexRecord 0x8 uint16_t id texture id, the format doubleword's bits 0..15
+animtransform 0x4 int16_t childCountLow childCount as skeletonTraverse reads it (a halfword)

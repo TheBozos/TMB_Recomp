@@ -1,0 +1,4 @@
+# SceMpegCbDataError: the data of libmpeg's error callback (Sony's sceMpegCbDataError, 8 bytes: type, errMessage); videodec.cpp prints the message.
+instances 0 8 0
+0 uint32_t type the callback type (sceMpegCbType)
+4 uint32_t errMessage the error text (char *), printf'd by the movie's error callback

@@ -1,0 +1,110 @@
+# attractped.cpp's stack frames: offsets from sp once the routine opened its frame
+frame getRelativeHeading__10AttractPedff AttractPedGetRelativeHeadingFrame 20
+0 uint32_t angle the heading difference (float), boundFAngle in place; the answer
+
+frame testBehaviorUpdate__10AttractPed AttractPedTestBehaviorUpdateFrame 60
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedRa
+50 uint32_t savedF20
+58 uint32_t savedF21
+
+frame runnerUpdate__10AttractPed AttractPedRunnerUpdateFrame 50
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedRa
+40 uint32_t savedF20
+48 uint32_t savedF21
+
+frame runnerUpdateState__10AttractPed AttractPedRunnerUpdateStateFrame 70
+0 uint32_t closestDistance2 the closest vehicle's squared distance (float), getClosestVehicle's out
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedS3
+50 uint64_t savedRa
+60 uint32_t savedF20
+
+frame guardUpdate__10AttractPed AttractPedGuardUpdateFrame 50
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedRa
+40 uint32_t savedF20
+48 uint32_t savedF21
+
+frame guardUpdateState__10AttractPed AttractPedGuardUpdateStateFrame 60
+0 uint32_t closestDistance2 the closest vehicle's squared distance (float), getClosestVehicle's out
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedRa
+50 uint32_t savedF20
+
+frame skaterUpdate__10AttractPed AttractPedSkaterUpdateFrame 50
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedRa
+40 uint32_t savedF20
+48 uint32_t savedF21
+
+frame skaterUpdateState__10AttractPed AttractPedSkaterUpdateStateFrame 70
+0 uint32_t closestDistance2 the closest vehicle's squared distance (float), getClosestVehicle's out
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedS3
+50 uint64_t savedRa
+60 uint32_t savedF20
+
+frame updateTrans__10AttractPed AttractPedUpdateTransFrame 80
+20 uint64_t savedS0
+30 uint64_t savedS1
+40 uint64_t savedS2
+50 uint64_t savedS3
+60 uint64_t savedRa
+70 uint32_t savedF20
+78 uint32_t savedF21
+10 uint32_t[4] worldStep the scaled step (sp) turned by the cs matrix (transformVector out), added to the position
+
+frame takeHit__10AttractPedP8_fvectorii AttractPedTakeHitFrame 90
+10 uint32_t shooterIndex the shooter's vehicle index, from isInteractiveAVehicle
+20 uint64_t savedS0
+30 uint64_t savedS1
+40 uint64_t savedS2
+50 uint64_t savedS3
+60 uint64_t savedS4
+70 uint64_t savedRa
+80 uint32_t savedF20
+
+frame regenPed__10AttractPedb AttractPedRegenPedFrame 70
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedS4
+50 uint64_t savedRa
+60 uint32_t savedF20
+
+frame getClosestVehicle__10AttractPedPf AttractPedGetClosestVehicleFrame 80 via sp
+0 uint32_t deltaX the vehicle less the node (mathfSubVector into sp), x (float) (own frame: the tool missed open64(kFrame))
+4 uint32_t deltaY the difference's y (float) (own frame: the tool missed open64(kFrame))
+8 uint32_t deltaZ the difference's z (float) (own frame: the tool missed open64(kFrame))
+
+frame getHeadingToTarget__10AttractPedP8_fvectorT1 AttractPedGetHeadingToTargetFrame 20 anywhere
+0 uint32_t angle atan2f's answer, bounded in place (boundFAngle(sp)) and returned (float) (own frame: the tool missed open64(kFrame))
+
+frame standerUpdate__10AttractPed AttractPedStanderUpdateFrame 50 anywhere
+0 uint32_t closestDistance getClosestVehicle's squared distance (its *distance) (float) (own frame: the tool missed open64(kFrame))
+
+frame stealPedFromOldGroup__15PedWorldManageri PedWorldManagerStealPedFromOldGroupFrame c0 anywhere
+0 uint32_t pedType the type asked for (a1) (own frame: the tool missed open64(kFrame))
+4 uint32_t managerHigh this + 0x8000 (own frame: the tool missed open64(kFrame))
+8 uint32_t freeAttractPedsBase this + 0xb6d0 (the free AttractPed list) (own frame: the tool missed open64(kFrame))
+c uint32_t groupPedCountsBase this + 0xb740 (the groups' ped counts), for the count's address (own frame: the tool missed open64(kFrame))
+10 uint32_t groupPedCountsForMove this + 0xb740 again, for the ids moved down (own frame: the tool missed open64(kFrame))
+14 uint32_t groupPedCountsForGroup this + 0xb740 again, read at each group (own frame: the tool missed open64(kFrame))

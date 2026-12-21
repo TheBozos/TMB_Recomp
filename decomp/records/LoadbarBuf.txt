@@ -1,0 +1,18 @@
+# LoadbarBuf: loadbarBuf, the loading bar's GIF packet (0x140 bytes) built by buildProgressBar and sent on GIF DMA (D2) by it or by updateBarVSyncCallback: quadword 0 the GIF tag, then one sprite (RGBAQ, XYZ2, XYZ2) per drawn box. The fields below are the layout without the vblank callback (the bar alone); with it a frame sprite comes first and the bar moves 3 quadwords on (raw accesses).
+size 140
+starts 4dee30
+0 uint64_t gifTag the GIF tag low doubleword: EOP, NLOOP 1 (2 with the frame), 0xc00d << 46 (a sprite, 3 registers) (buildProgressBar)
+8 uint64_t gifRegs the GIF tag high doubleword: 0x551 (RGBAQ, XYZ2, XYZ2); its high word holds the quadword count
+view c uint32_t qwordCount the packet's quadword count (stashed in the tag's unused high word): D2_QWC for buildProgressBar and updateBarVSyncCallback
+10 uint32_t colorR first sprite's RGBAQ r: the bar 0x4c (the frame 0x13 with the callback)
+14 uint32_t colorG RGBAQ g: 0x1a (frame 6)
+18 uint32_t colorB RGBAQ b: 0xd (frame 0x10)
+1c uint32_t colorA RGBAQ a: 0x80
+20 uint32_t corner0X first corner x: x0 << 4 (x0 = centre x - w / 2)
+24 uint32_t corner0Y first corner y: y0 << 4
+28 uint32_t corner0Z first corner z: 0xffffff
+2c uint32_t barWidth the bar's full width w, kept in the XYZ2 quadword's unused word: updateBarVSyncCallback reads it with corner0X (0 in the frame sprite)
+30 uint32_t corner1X far corner x: (x0 + (percent * w >> 10)) << 4
+34 uint32_t corner1Y far corner y: (y0 + h / 2) << 4, or y0 + h with the callback
+38 uint32_t corner1Z far corner z: 0xffffff
+3c uint32_t corner1W the far corner's unused word: 0

@@ -1,0 +1,90 @@
+# boss.cpp's stack frames: offsets from sp once the routine opened its frame
+frame GetHeading__9FinalBossP8_fvectorT1 FinalBossGetHeadingFrame 20
+0 uint32_t heading the heading atan2f(dx, dy) (float), bounded in place by boundFAngle
+
+frame GetClosestAttractPt__9FinalBoss FinalBossGetClosestAttractPtFrame 50
+40 uint32_t savedF20 callee-saved (float)
+
+frame InitBossBefore__9FinalBoss FinalBossInitBossBeforeFrame 40
+30 uint32_t savedF20 callee-saved (float)
+
+frame RegenBoss__9FinalBoss FinalBossRegenBossFrame 40
+30 uint32_t savedF20 callee-saved (float)
+
+frame UpdateDeath__9FinalBoss FinalBossUpdateDeathFrame 50 via sp
+0 uint32_t fxPosX the particle point's x (float), body x +-150
+4 uint32_t fxPosY the particle point's y (float), body y +-50
+8 uint32_t fxPosZ the particle point's z (float), body z +8..15
+20 uint64_t savedRa callee-saved
+30 uint32_t savedF20 callee-saved f20 (float)
+38 uint32_t savedF21 callee-saved f21 (float)
+40 uint32_t savedF22 callee-saved f22 (float)
+
+frame UpdateRot__9FinalBossf FinalBossUpdateRotFrame 40
+0 uint32_t turn heading - the body's heading (float), bounded in place by boundFAngle
+30 uint32_t savedF20 callee-saved (float)
+
+frame UpdateTrans__9FinalBoss FinalBossUpdateTransFrame 40
+10 uint64_t savedS0 callee-saved
+20 uint64_t savedRa callee-saved
+30 uint32_t savedF20 callee-saved (float)
+38 uint32_t savedF21 callee-saved (float)
+
+frame CheckCollision__9FinalBoss FinalBossCheckCollisionFrame e0
+0 uint32_t sparkX the ram spark's x (float), the player car's x +-10
+4 uint32_t sparkY the ram spark's y (float)
+8 uint32_t sparkZ the ram spark's z (float)
+14 uint32_t ramSound this + 0x9e4, the ram sound (playRammerImpactSound)
+20 uint64_t savedS0 callee-saved
+30 uint64_t savedS1 callee-saved
+40 uint64_t savedS2 callee-saved
+50 uint64_t savedS3 callee-saved
+60 uint64_t savedS4 callee-saved
+70 uint64_t savedS5 callee-saved
+80 uint64_t savedS6 callee-saved
+90 uint64_t savedS7 callee-saved
+a0 uint64_t savedFp callee-saved
+b0 uint64_t savedRa callee-saved
+c0 uint32_t savedF20 callee-saved (float)
+c8 uint32_t savedF21 callee-saved (float)
+d0 uint32_t savedF22 callee-saved (float)
+d8 uint32_t savedF23 callee-saved (float)
+10 uint32_t[1] hitVehicle isInteractiveAVehicle's out (s7): the hit vehicle
+
+frame InitBossAfter__9FinalBoss FinalBossInitBossAfterFrame c0
+0 uint64_t savedS0 callee-saved
+10 uint64_t savedS1 callee-saved
+20 uint64_t savedS2 callee-saved
+30 uint64_t savedS3 callee-saved
+40 uint64_t savedS4 callee-saved
+50 uint64_t savedS5 callee-saved
+60 uint64_t savedS6 callee-saved
+70 uint64_t savedRa callee-saved
+80 uint32_t savedF20 callee-saved (float)
+88 uint32_t savedF21 callee-saved (float)
+90 uint32_t savedF22 callee-saved (float)
+98 uint32_t savedF23 callee-saved (float)
+a0 uint32_t savedF24 callee-saved (float)
+a8 uint32_t savedF25 callee-saved (float)
+b0 uint32_t savedF26 callee-saved (float)
+b8 uint32_t savedF27 callee-saved (float)
+
+frame UpdateBoss__9FinalBoss FinalBossUpdateBossFrame d0
+0 uint32_t facingPitch the pitch toward the player (float), from mathfRotationFromPointToPoint; clamped
+8 uint32_t facingYaw the yaw toward the player (float)
+10 uint32_t ramPosX the rammed car's new x (float): the boss's +0x70 through the cs matrix plus its position
+14 uint32_t ramPosY the rammed car's new y (float)
+18 uint32_t ramPosZ the rammed car's new z (float)
+30 uint32_t headingError the yaw error (float), bounded by boundFAngle, then its absolute value
+34 uint32_t bankTurn the yaw change (float), bounded by boundFAngle, checked against dhClamp
+40 uint64_t savedS0 callee-saved
+50 uint64_t savedS1 callee-saved
+60 uint64_t savedS2 callee-saved
+70 uint64_t savedS3 callee-saved
+80 uint64_t savedS4 callee-saved
+90 uint64_t savedS5 callee-saved
+a0 uint64_t savedRa callee-saved
+b0 uint32_t savedF20 callee-saved (float)
+b8 uint32_t savedF21 callee-saved (float)
+c0 uint32_t savedF22 callee-saved (float)
+20 uint32_t[4] aimRotation mathfRotationFromPointToPoint(cs position -> closest player) (s2): the aim for the static weapons

@@ -1,0 +1,6 @@
+# MemoryCardData: the 16 bytes MemoryCard::writeSaveDataSinglePlayer copies into a one-player save and prints (the game's MemoryCardData).
+instances 0 10 0
+0 uint32_t level the level (printed first)
+4 uint32_t car the car
+8 uint32_t live the live flag (printed last)
+c uint32_t gameMode the game mode

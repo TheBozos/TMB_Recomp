@@ -1,0 +1,6 @@
+# FleeSpot: one of the level's 50 flee spots (_fleeSpotDat at TheGame +0x1aadd0, 0x20 bytes each; spots in use at +0x640).
+instances 0 20 0
+0 uint32_t word0 +0: 0 at attractiInitFleeSpotInfo (spot 0's cleared again for the junkyard)
+4 uint32_t index +4: -1 cleared; the level's init gives spot i the value i (attractiInit*FleeSpots)
+array 8 uint32_t links 4 +8..+0x14: -1 cleared; spot 0's first is 2 (attractiInit*FleeSpots); link words
+array 18 uint8_t linkBytes 8 +0x18..+0x1f: 0xff cleared; spot 0's first is 2 (attractiInit*FleeSpots)

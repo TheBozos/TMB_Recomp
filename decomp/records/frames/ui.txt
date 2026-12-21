@@ -1,0 +1,230 @@
+# ui.cpp's stack frames: offsets from sp once the routine opened its frame
+frame levelLoadCharBlurb__Fiif LevelLoadCharBlurbFrame c90
+c00 uint64_t savedS0 callee-saved
+c10 uint64_t savedS1 callee-saved
+c20 uint64_t savedS2 callee-saved
+c30 uint64_t savedS3 callee-saved
+c40 uint64_t savedS4 callee-saved
+c50 uint64_t savedS5 callee-saved
+c60 uint64_t savedS6 callee-saved
+c70 uint64_t savedS7 callee-saved
+c80 uint64_t savedRa callee-saved
+
+frame uiGameModes_1P__Fv UiGameModes_1PFrame 40
+0 uint64_t savedS0 callee-saved
+10 uint64_t savedS1 callee-saved
+20 uint64_t savedS2 callee-saved
+30 uint64_t savedRa callee-saved
+
+frame printHighScore__Fi PrintHighScoreFrame e0
+28 uint32_t digitBlank the copied digit table's last entry (index 10, " "), the copy at sp+0x18..
+30 uint32_t units the units digit
+40 uint64_t savedS0 callee-saved
+50 uint64_t savedS1 callee-saved
+60 uint64_t savedS2 callee-saved
+70 uint64_t savedS3 callee-saved
+80 uint64_t savedS4 callee-saved
+90 uint64_t savedS5 callee-saved
+a0 uint64_t savedS6 callee-saved
+b0 uint64_t savedS7 callee-saved
+c0 uint64_t savedFp callee-saved
+d0 uint64_t savedRa callee-saved
+7 uint8_t[1] digitsDw0End the sdl address of the digit table's first doubleword (digits "0"-"1"; the 11 string pointers copied from 0x4ec660 to sp)
+8 uint32_t[2] digits23 the digit strings "2" and "3" (sdr address of their doubleword), indexed by digit for fontSpritePrint
+f uint8_t[1] digitsDw1End the sdl address of the doubleword of digits "2"-"3"
+10 uint32_t[2] digits45 the digit strings "4" and "5" (sdr address of their doubleword), indexed by digit for fontSpritePrint
+17 uint8_t[1] digitsDw2End the sdl address of the doubleword of digits "4"-"5"
+18 uint32_t[2] digits67 the digit strings "6" and "7" (sdr address of their doubleword), indexed by digit for fontSpritePrint
+1f uint8_t[1] digitsDw3End the sdl address of the doubleword of digits "6"-"7"
+20 uint32_t[2] digits89 the digit strings "8" and "9" (sdr address of their doubleword), indexed by digit for fontSpritePrint
+27 uint8_t[1] digitsDw4End the sdl address of the doubleword of digits "8"-"9"
+
+frame displayWarning__Fi DisplayWarningFrame 80
+0 uint32_t msg1Line1 message 1's first line ("MUST SELECT A CAR")
+4 uint32_t msg1Line2 message 1's second line ("OR")
+8 uint32_t msg1Line3 message 1's third line ("USE RANDOM SELECT")
+10 uint32_t msg2Line1 message 2's first line ("EACH TEAM MUST HAVE")
+14 uint32_t msg2Line2 message 2's second line ("AT LEAST ONE PLAYER!")
+20 uint64_t savedS0 callee-saved
+30 uint64_t savedS1 callee-saved
+40 uint64_t savedS2 callee-saved
+50 uint64_t savedS3 callee-saved
+60 uint64_t savedRa callee-saved
+70 uint32_t savedF20 callee-saved (float)
+78 uint32_t savedF21 callee-saved (float)
+7 uint8_t[1] msg1Dw0End the sdl address of message 1's lines 1-2 doubleword (copied from 0x4ec6c0)
+17 uint8_t[1] msg2Dw0End the sdl address of message 2's lines 1-2 doubleword (copied from 0x4fb0c0)
+
+frame LoadingBarBackground__Fv LoadingBarBackgroundFrame 40
+0 uint64_t savedS0 callee-saved
+10 uint64_t savedS1 callee-saved
+20 uint64_t savedS2 callee-saved
+30 uint64_t savedRa callee-saved
+
+frame uiTitle_Main__Fv UiTitle_MainFrame 40
+0 uint64_t savedS0 callee-saved
+10 uint64_t savedS1 callee-saved
+20 uint64_t savedS2 callee-saved
+30 uint64_t savedRa callee-saved
+
+frame uiLoadLevel__Fv UiLoadLevelFrame 80
+0 uint64_t savedS0 callee-saved
+10 uint64_t savedS1 callee-saved
+20 uint64_t savedS2 callee-saved
+30 uint64_t savedS3 callee-saved
+40 uint64_t savedS4 callee-saved
+50 uint64_t savedRa callee-saved
+60 uint32_t savedF20 callee-saved (float)
+68 uint32_t savedF21 callee-saved (float)
+70 uint32_t savedF22 callee-saved (float)
+
+frame uiMP_DeathMatch_Options__Fv UiMP_DeathMatch_OptionsFrame 40
+0 uint64_t savedS0 callee-saved
+10 uint64_t savedS1 callee-saved
+20 uint64_t savedS2 callee-saved
+30 uint64_t savedRa callee-saved
+
+frame ui4P_DM_Choose_Teams__Fv Ui4P_DM_Choose_TeamsFrame 80
+0 uint64_t savedS0 callee-saved
+10 uint64_t savedS1 callee-saved
+20 uint64_t savedS2 callee-saved
+30 uint64_t savedS3 callee-saved
+40 uint64_t savedS4 callee-saved
+50 uint64_t savedS5 callee-saved
+60 uint64_t savedS6 callee-saved
+70 uint64_t savedRa callee-saved
+
+frame uicarStatsUpdate__Fv UicarStatsUpdateFrame 50
+0 uint64_t savedS0 callee-saved
+10 uint64_t savedS1 callee-saved
+20 uint64_t savedS2 callee-saved
+30 uint64_t savedS3 callee-saved
+40 uint64_t savedRa callee-saved
+
+frame playMovie__Fv PlayMovieFrame 6c0
+5f0 uint32_t namesB sp + 0x70, the "x01b".. name table
+5f4 uint32_t namesC sp + 0xe0, the "x01c".. name table
+620 uint64_t savedS0 callee-saved
+630 uint64_t savedS1 callee-saved
+640 uint64_t savedS2 callee-saved
+650 uint64_t savedS3 callee-saved
+660 uint64_t savedS4 callee-saved
+670 uint64_t savedS5 callee-saved
+680 uint64_t savedS6 callee-saved
+690 uint64_t savedS7 callee-saved
+6a0 uint64_t savedFp callee-saved
+6b0 uint64_t savedRa callee-saved
+70 uint8_t[96] namesXb the 12 "x01b".. character movie names (8 bytes each), namesB points here
+e0 uint8_t[96] namesXc the 12 "x01c".. character movie names, namesC points here
+150 uint8_t[128] arenaNames fp: the arena movie names "BRArena"..
+1d0 uint8_t[128] roofNames s7: the roof movie names "BRRoof"..
+250 uint8_t[32] moviePath s1 / s0: the path formatMovieFilename builds ("mov/<name>.pss"), handed to playMpegMovieWithDB
+270 uint8_t[160] firstNames s3: the first name table: cutscenes "cs*" (16), loading screens "ls*" (20) or "ll0".."ll7"
+300 uint8_t[128] csOrDNames the cutscene table "cs*" / "cs*d" (16 names)
+320 uint8_t[160] lkNames s6: the loading-screen blink names "lk*" (20)
+390 uint8_t[128] ciNames the car-info cutscene names "ci*" (16)
+3d0 uint8_t[160] lsnbNames s5: the loading-screen no-blink names "lsnb*" (20)
+420 uint8_t[128] csToCiNames the "cs*_ci" names (16)
+4b0 uint8_t[128] ciToCsNames the "ci*_cs" names (16)
+540 uint8_t[160] lknbNames s4: the loading-screen names "lknb*" (20)
+600 uint8_t[16] spillT6 t6 kept across mathfRand (128-bit spill)
+610 uint8_t[16] spillT7 t7 kept across mathfRand (128-bit spill)
+
+frame uiMain__Fv UiMainFrame 70
+0 uint16_t centerX the view centre's x, from viewGetCenter(sp, sp + 4)
+4 uint16_t centerY the view centre's y
+8 uint32_t parityFlag sceGsSyncV(0) == 0, then timer1Handler's argument
+30 uint64_t savedFrames the frame-count register (frames), saved
+60 uint64_t savedRa callee-saved
+
+frame uiCarSel__Fv UiCarSelFrame 70
+50 uint64_t savedS3 callee-saved
+60 uint64_t savedRa callee-saved
+7 uint8_t[1] shakeColumnsDw0End the sdl address of the textShake column list's first doubleword (count and column 0; the list copied from 0x4eb618 to sp, handed to textShake(3, sp))
+8 uint32_t[2] shakeColumns1 textShake columns 1-2 (sdr address of the list's doubleword 1)
+f uint8_t[1] shakeColumnsDw1End the sdl address of the list's doubleword 1
+10 uint32_t[2] shakeColumns3 textShake columns 3-4 (sdr address of the list's doubleword 2)
+17 uint8_t[1] shakeColumnsDw2End the sdl address of the list's doubleword 2
+18 uint32_t[2] shakeColumns5 textShake columns 5-6 (sdr address of the list's doubleword 3)
+1f uint8_t[1] shakeColumnsDw3End the sdl address of the list's doubleword 3
+
+frame uiLvlSel__Fv UiLvlSelFrame 70
+60 uint64_t savedRa callee-saved
+7 uint8_t[1] shakeColumnsDw0End the sdl address of the textShake column list's first doubleword (count and column 0; the list copied from 0x4eb638 to sp, handed to textShake(3, sp))
+8 uint32_t[2] shakeColumns1 textShake columns 1-2 (sdr address of the list's doubleword 1)
+f uint8_t[1] shakeColumnsDw1End the sdl address of the list's doubleword 1
+
+frame uiAiSel__Fv UiAiSelFrame 80
+60 uint64_t savedS5 callee-saved
+70 uint64_t savedRa callee-saved
+7 uint8_t[1] shakeColumnsDw0End the sdl address of the textShake column list's first doubleword (count and column 0; the list copied from 0x4eb648 to sp, handed to textShake(3, sp))
+8 uint32_t[2] shakeColumns1 textShake columns 1-2 (sdr address of the list's doubleword 1)
+f uint8_t[1] shakeColumnsDw1End the sdl address of the list's doubleword 1
+
+frame uiOptions__Fv UiOptionsFrame 140
+8 uint32_t tableAItem2 the third word of the 12-byte string table copied to sp+0
+20 uint32_t tableBItem2 the third word of the string table copied to sp+0x18
+38 uint32_t tableCItem2 the third word of the string table copied to sp+0x30
+40 uint32_t tableC sp + 0x30, the main list's line table
+44 uint32_t cursorX the cursor x in sub-pixels (0x54 << 4)
+50 uint64_t savedS0 callee-saved
+60 uint64_t savedS1 callee-saved
+70 uint64_t savedS2 callee-saved
+80 uint64_t savedS3 callee-saved
+90 uint64_t savedS4 callee-saved
+a0 uint64_t savedS5 callee-saved
+b0 uint64_t savedS6 callee-saved
+c0 uint64_t savedS7 callee-saved
+d0 uint64_t savedFp callee-saved
+e0 uint64_t savedRa callee-saved
+f0 uint32_t savedF20 callee-saved (float)
+f8 uint32_t savedF21 callee-saved (float)
+100 uint32_t savedF22 callee-saved (float)
+108 uint32_t savedF23 callee-saved (float)
+110 uint32_t savedF24 callee-saved (float)
+118 uint32_t savedF25 callee-saved (float)
+120 uint32_t savedF26 callee-saved (float)
+128 uint32_t savedF27 callee-saved (float)
+130 uint32_t savedF28 callee-saved (float)
+7 uint8_t[1] tableADw0End the sdl address of the first doubleword copied to sp (table A's words 0-1)
+f uint8_t[1] tableADw1End the sdl address of the doubleword at sp+8 (table A's last word, then the main list copy's next)
+10 uint32_t[8] controlLines s5 / s0: the controller page's 8 line strings copied from 0x4eb500 (on the main list words 4-5 of the 0x24-byte copy from 0x4eb2f8)
+17 uint8_t[1] controlLinesDw0End the sdl address of the doubleword at sp+0x10
+18 uint32_t[3] tableB the 12-byte string table at sp+0x18 (tableBItem2 its last word), the sdr address of its first doubleword
+1f uint8_t[1] tableBDw0End the sdl address of the doubleword at sp+0x18
+27 uint8_t[1] controlLinesDw2End the sdl address of the doubleword at sp+0x20
+28 uint32_t[2] controlLinesTail the controller lines 6-7 (sdr address of the doubleword at sp+0x28)
+2f uint8_t[1] controlLinesDw3End the sdl address of the doubleword at sp+0x28
+30 uint32_t[3] tableCLines the 12-byte string table at sp+0x30 (from 0x4eb340 / 0x4fb038; tableC points here, tableCItem2 its last word)
+37 uint8_t[1] tableCDw0End the sdl address of table C's first doubleword
+
+frame uiFilmClutter__FP8_fvectorT0 UiFilmClutterFrame 40
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedRa
+
+frame uiPlayEndMovie__Fv UiPlayEndMovieFrame 50
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedRa
+
+frame initUINonPersistantGlobalVars__Fv InitUINonPersistantGlobalVarsFrame 90
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedS4
+50 uint64_t savedS5
+60 uint64_t savedS6
+70 uint64_t savedS7
+80 uint64_t savedRa
+
+frame uiMovies__Fv UiMoviesFrame 270
+220 uint64_t savedS0
+230 uint64_t savedS1
+240 uint64_t savedS2
+250 uint64_t savedS3
+260 uint64_t savedRa

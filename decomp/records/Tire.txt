@@ -1,0 +1,43 @@
+# Tire: one of Vehicle's 4 tires (Vehicle +0x1a90, 0xf0 each).
+instances 2595e0 f0 0
+0 uint32_t node tire 0 record (0xf0 x4 from here): its hierarchy node (attachAddTire)
+10 uint32_t spinAngle (float) tire 0 +0x10 turn/spin angle (suspCheckTireRotation)
+18 uint32_t steerAngle (float) tire 0 +0x18 eased to steering (suspCheckTireRotation)
+20 uint32_t offsetX (float) tire 0 +0x20 point on the body (tireUpdateCarHeight)
+24 uint32_t offsetY (float) tire 0 +0x20 y
+28 uint32_t offsetZ (float) tire 0 +0x20 z
+30 uint32_t positionX (float) tire 0 +0x30 world point (collisSetupHitPoints, collisCheckDefaultHeight)
+34 uint32_t positionY (float) tire 0 +0x30 y
+38 uint32_t positionZ (float) tire 0 +0x30 z
+50 uint32_t normalX (float) tire 0 +0x50 ground normal x (collisInitPoints, tire landing)
+54 uint32_t normalY (float) tire 0 +0x54: ground contact normal
+58 uint32_t normalZ (float) tire 0 +0x58: ground contact normal
+60 uint32_t fallTime (float) tire 0 +0x60: fall time, grows by frame time; reset by tireInitializeFreeFall; tireCheckFallTimeAndDeltaZ
+64 uint32_t fallDrop (float) tire 0 +0x64: fall drop (gravity -16.1/3600); tireInitJump sets the jump height here
+68 uint32_t deltaZ (float) tire 0 +0x68: vertical speed/delta z; clamped by tireCheckInitialDeltaZ, set by tireInitJump
+74 uint32_t lastFallTime (float) tire 0 +0x74: previous FallTime, landing check in suspCheckLanding
+78 uint32_t bumpAmplitude (float) tire 0 +0x78: suspension bump amplitude, suspSetBump
+7c uint32_t bounce (float) tire 0 +0x7c: suspension bounce offset (sinf(phase)*amp), feeds suspCreateSuspensionMat
+80 uint32_t nodeBaseZ (float) tire 0 +0x80: tire node float +0x48 taken at attachAddTire
+84 uint32_t suspTravel (float) tire 0 +0x84: suspension travel, eased to +0x90 - PosZ in suspCheckTireHeight
+88 uint32_t bumpPhase (float) tire 0 +0x88: bump phase angle, suspCheckTireHeight
+8c uint32_t bumpDecay (float) tire 0 +0x8c: bump decay factor, 1.0 at suspSetBump
+94 uint32_t randomBump (float) tire 0 +0x94: random bump amount, suspCheckRandomBump
+98 uint32_t randomBumpTimer (float) tire 0 +0x98: random bump timer, runs down by speed, suspCheckRandomBump
+a0 uint16_t material (int16_t) tire 0 +0xa0: ground material under the tire (skid/spray material)
+a2 uint16_t sprayMaterial (int16_t) tire 2 +0xa2: material of the current spray fx; fx killed when it differs from Material
+a4 uint32_t skidMark (int32_t) tire 0 +0xa4: current skid mark index, -1 none (skidmarkAddSkidMark)
+a8 uint32_t sprayFx tire 0 +0xa8: particle fx handle of the tire spray/dust, -1 none
+b0 uint32_t steepContact tire 0 +0xb0: touched non-drivable ground this frame (with car +0x1efc)
+b8 uint32_t inAir tire 0 +0xb8: 1 while falling, set by tireInitializeFreeFall
+bc uint32_t wasInAir tire 0 +0xbc: previous InAir, kept by tireInitializeFreeFall
+c4 uint32_t jumping tire 0 +0xc4: set to 1 by tireInitJump
+d4 uint32_t skidFrontStuck tire 0 +0xd4: skid mark front end flag, skidmarkStretchOldSkidMark
+d8 uint32_t skidBackStuck tire 0 +0xd8: skid mark back end flag, skidmarkStretchOldSkidMark
+6c uint32_t groundedTime (float) tire 0 +0x6c: time on the ground, grows by frame time while not in air, 0 in the air (tireUpdateTires)
+70 uint32_t placedZ (float) tire 0 +0x70: the tire's placed z (positionZ after collisSetupHitPoints, plus fallDrop in the air); raised with positionZ on a step; read for the airborne suspension (suspCheckTireHeight, tireUpdateTires)
+90 uint32_t groundZ (float) tire 0 +0x90: ground hit z under the tire (hit result point z, tireUpdateTires); suspension travel eases to it - positionZ (suspCheckTireHeight)
+9c uint32_t planePitch (float) tire 0 +0x9c: first angle of the rotation fitted to the ground plane (tireUpdateRotationFromPlane, mathfRotationFromVector); summed over grounded tires (tireUpdateTires)
+c8 uint32_t testOnly tire 0 +0xc8: ground update skipped this frame (set with the car's tireTestOnly; tireUpdateTires clears it each frame)
+cc uint32_t wasTestOnly tire 0 +0xcc: previous frame's testOnly (tireUpdateTires)
+e0 uint32_t smashRaised set to 1 when collisAxleSmash raises the tire onto a smaller car (its record from +0x1ac0, +0xb0); collisCheckHdResults clears the four (from Vehicle +0x1e40 down, 0xf0 apart) for kind 0x160 each frame

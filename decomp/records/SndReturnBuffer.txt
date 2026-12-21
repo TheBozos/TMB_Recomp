@@ -1,0 +1,4 @@
+# SndReturnBuffer: a 989snd IOP return buffer (gActualReturnValues1 / 2, 132 words each, gReturnValuesPtr[0/1] point at them; also gSyncBuffer, 16 words, for the synchronous calls): snd_PrepareReturnBuffer(buffer, count) clears the status word and the word after the count'th value; the IOP writes -1 into both when it answered (snd_GotReturns), the values in between are the commands' return values (snd_FlushSoundCommands passes values[i] to command i's callback).
+instances 0 210 0
+0 int32_t status 0 while the IOP works, -1 once it answered (snd_GotReturns); snd_PrepareReturnBuffer clears it
+array 4 uint32_t values 131  # values[i]: command i's return value (snd_FlushSoundCommands); values[count] is the end marker, cleared by snd_PrepareReturnBuffer and -1 when the answer is complete (snd_GotReturns)

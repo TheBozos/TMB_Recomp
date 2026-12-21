@@ -1,0 +1,5 @@
+# CamFullPov: one of Vehicle's 4 camFullPovs (Vehicle +0x1fc4, 0xc each).
+instances 259b14 c 0
+0 uint32_t camLayout1PovOtherDist (float) camera for screen layout 1, PovOther: distance (to Camera +0x42d0), SetCameraPOV; set in vehicleInitDynamics
+4 uint32_t camLayout1PovOtherHeight (float) camera for screen layout 1, PovOther: height (to Camera +0x4300)
+8 uint32_t camLayout1PovOtherAngle (float) camera for screen layout 1, PovOther: third float, small angle (rad), not read by SetCameraPOV

@@ -1,0 +1,4 @@
+# hierhead: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 8 0
+0 uint32_t word the node word: low 6 bits the node type, bits 7..17 the id/material, bits 18..31 the interactive fields (copied into hdCurStack +0x28); read by every hd traversal
+4 uint32_t word4 per-type second word, read for every node by hierTraverseAsm nextNode (child count for lod/terrain/animtransform, bounds word for group/scale)

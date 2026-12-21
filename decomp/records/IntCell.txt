@@ -1,0 +1,3 @@
+# IntCell: an int reached through an int & / int * the caller hands over (calcDualMonoMixVolPan's int &volume, written with the ranged and panned volume). Size 4: the one int.
+instances 0 4 0
+0 uint32_t value the int pointed at (calcDualMonoMixVolPan: the volume it computes)

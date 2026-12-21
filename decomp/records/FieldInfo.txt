@@ -1,0 +1,7 @@
+# FieldInfo: a 16-byte window (two doublewords) into the FieldInfo table (the particle types' field records, 0x50 bytes each): the fx setup copies a type's record 32 bytes a step with these two doubleword reads (particle.cpp, fieldCopy).
+size 10
+starts 4c5740 4c5750 4c5760 4c5770 4c5780 4c5790 4c57a0 4c57b0 4c57c0 4c57d0 4c57e0 4c57f0 4c5800 4c5810 4c5820 4c5830 4c5840 4c5850 4c5860 4c5870 4c5880 4c5890 4c58a0 4c58b0 4c58c0 4c58d0 4c58e0 4c58f0 4c5900 4c5910 4c5920 4c5930 4c5940 4c5950 4c5960 4c5970 4c5980 4c5990 4c59a0 4c59b0 4c59c0 4c59d0
+0 uint64_t copyLow first doubleword copied (to the fx +0x2e00..; particle.cpp fieldCopy)
+8 uint64_t copyHigh second doubleword copied
+view 8 uint32_t copyHighLow copyHigh's low word, read alone
+view c uint32_t copyHighHigh copyHigh's high word, read alone

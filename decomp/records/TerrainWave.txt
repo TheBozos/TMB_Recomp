@@ -1,0 +1,33 @@
+# TerrainWave: one terrain wave (the game's twave, 10 of 0x3b0 bytes at 0x4ce890; terrainCreateWave sets one up, terrainUpdate runs the active ones by type, terrainRestoreGrid puts back the heights it saved)
+instances 0 3b0 0
+0 uint32_t active on: terrainUpdate runs it (terrainCreateWave sets 1 once the heights are saved; terrainWaveInit clears)
+4 uint32_t type 0 linear, 1 simple sine, 2 linear adaptive, 3 shock, 4 earthquake, 5 deform (terrainUpdate's table at 0x4f34f0)
+10 uint32_t centerX (float) the wave's centre x on the grid (terrainCreateWave: where turned by the map's matrix plus its translation)
+14 uint32_t centerY (float) centre y
+18 uint32_t centerZ (float) centre z
+20 uint32_t radius (float) the size / shock radius (terrainShockWave; terrainRestoreGrid's square is twice it)
+24 uint32_t speed (float) shock speed (the constant at 0x4fa804)
+28 uint32_t period (float) the wave's period: phase = phaseStart + phaseRate * time / period
+2c uint32_t phaseRate (float) phase gained per period
+30 uint32_t phaseStart (float) the phase at time 0
+34 uint32_t shockConst34 (float) the constant at 0x4fa810 (terrainShockWave)
+38 uint32_t phase (float) the current phase (the shock radius for shock waves)
+3c uint32_t prevPhase (float) the phase the frame before (terrainUpdateLinearAdaptiveWave)
+40 uint32_t height (float) the amplitude
+44 uint32_t shock44 (float) 0 at terrainShockWave
+48 uint32_t shockConst48 (float) the constant at 0x4fa808 (terrainShockWave)
+4c uint32_t cellStep (float) the phase step from one cell to the next
+50 uint32_t shockOn 1 at terrainShockWave
+54 uint32_t startTics timerGetCurTics() when it started (restarted each period by the adaptive wave)
+58 uint32_t elapsedTics ticks since startTics (the update stores it)
+5c int32_t endTics the shock wave's duration (radius / speed as an integer, plus 1000); past it the wave goes inactive
+60 uint32_t map the terrain context it moves (terraincontext: +0x40 the world-to-grid matrix, +0x80 the cells, +0x90 cells a row)
+array 64 uint16_t savedHeights 400  # the heights under it before it started: 0x28 bytes a column, a halfword a row (20 x 20)
+384 int32_t firstColumn the first grid column it covers
+388 int32_t firstRow the first grid row it covers
+38c int32_t left ceil(x - size) (terrainCreateWave)
+390 int32_t right (int)(x + size)
+394 int32_t bottom (int)(z + size)
+398 int32_t top ceil(z - size)
+39c int32_t columns (int)(2 * size): the columns it covers (heights saved only under 21)
+3a0 int32_t rows (int)(2 * size): the rows it covers

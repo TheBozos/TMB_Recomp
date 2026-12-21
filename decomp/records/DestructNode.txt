@@ -1,0 +1,8 @@
+# DestructNode: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 ac 0
+0 uint32_t word destructible node (kind 31) header word: kind, interactive index, id
+4 uint32_t nextPart next part of the chain (GenericTakeHit)
+8 uint8_t stage current stage (GenericTakeHit writes it; count at +9, 20-byte stages from +0xc)
+a uint16_t damagePerStage id on disk, then health per stage (AddDestruct, vehicleInitDynamics write it)
+9 uint8_t stageCount number of stages (20 bytes each from +0xc; GenericTakeHit)
+member c DestructStage 8 stages  # the stages, 20 bytes each (stageCount at +9; GenericTakeHit indexes them by stage). 8 is a bound, not a known count: the disc data sets stageCount

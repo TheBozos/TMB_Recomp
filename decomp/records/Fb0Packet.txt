@@ -1,0 +1,7 @@
+# Fb0Packet: fb0Packet, MotionBlurAA's first frame-buffer packets: one 0x140-byte GS packet per view (MotionBlurPacket, 15 quadwords used each; the record ends after the 4th's used part). fb1Packet holds the second packets.
+size 4d0
+starts 4fe9a0
+member 0 MotionBlurPacket 1 view0  # view 0's packet (MotionBlurAA::init with i = 0, setAlpha/setEnlarge which = 0)
+member 140 MotionBlurPacket 1 view1  # view 1's packet (fb0Packet + 0x140)
+member 280 MotionBlurPacket 1 view2  # view 2's packet (fb0Packet + 0x280)
+member 3c0 MotionBlurPacket 1 view3  # view 3's packet (fb0Packet + 0x3c0)

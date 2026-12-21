@@ -1,0 +1,57 @@
+# ShellInfo: shellInfo, the front end's state (menus, options, the players' choices, the save data).
+instances 40bcc0 1a3b0 1
+window
+19da0 uint32_t menuItemTotal items added over all menus (AddEpNode counts up; InitMenuItemsBefore clears)
+19e34 uint32_t enduranceAiIndex endurance: up one per kill, wraps 0 from 8; picks the next AI car (+0x19db4 + n*4); EvaluateEnduranceStatus
+19e38 uint32_t enduranceKills endurance kill count (capped 0xffff; waves 10/15 unlock); HUD "KILLS:%d"
+19e3c uint32_t enduranceBest endurance record compared by UiMemCard::saveEndurance; loaded from the global save
+1a16c uint32_t sfxVolume sound effects volume (default 0x370; uiSFXVolume, saved 12 bits; SoundManager::initSound)
+1a170 uint32_t musicVolume music volume (default 0x400; uiMusicVolume, saved 12 bits)
+1a174 uint32_t brightness (float) brightness/ambient factor (default 1.0f; uiBrightnessFactor, viewSetAmbientFactor, saved as float)
+1a188 uint32_t unlockPending an unlock just earned, to be saved (wonLevelOverlay/uiPlayEndMovie set; saves then memCardUnlockPrompt); cleared by saveGlobalData
+1a308 uint32_t storyBeaten set on winning the final level (0x14) in story; uiMain opens screen 0x6c; credits clear it
+1a30c uint32_t fourPlayerDmMode which4PDM_mode: 0 kills, 1 lives/teams (team colours in Hud radar when set)
+1a310 uint32_t killsToWin killsToCompleteNum_3P/_4P (default 3)
+1a314 uint32_t livesPerTeam livesPerTeamNum_3P/_4P minus 1 (default 3)
+1a318 uint32_t timeLimitB main sets 0xe10 (3600) with killsToWin (a 3/4-player time limit by its neighbours and value, unconfirmed); no reader seen
+1a31c uint32_t timeLimitA main sets 0xe10 (3600) with livesPerTeam (pairs with timeLimitB as killsToWin/livesPerTeam do, unconfirmed); no reader seen
+1a350 uint32_t losingTeam the team whose lives ran out (Evaluate34PlayerBattleStatus: a team whose lives go below 0), -1 none (ResetMultiPlayerGameStats, InitPlayerLives); display34TeamResults: 0 "WHITE TEAM WINS", else "GREEN TEAM WINS"
+1a354 uint32_t level the level/arena number (game + 0x1b3db0; levelName index)
+1a358 uint32_t previousLevel level remembered by EvaluateGameStatus (UnloadRTSoundBanks argument)
+1a35c uint32_t gameMode game mode / play kind (copied to game + 0x1ae650; 9 while in the front end; selects vehicles and AI counts)
+1a360 uint32_t numPlayers human players (game + 0x1b3db8)
+1a364 uint32_t backFromGame returning to the front end from a game (uiMain keeps the chosen mode); set by wonLevelOverlay
+1a368 uint32_t numAiCars AI car count (ids at 0x19db4; game + 0x1b3dc0; default 5)
+1a380 uint32_t gameRunning game frame loop runs while set (main); cleared to leave a game
+1a384 uint32_t stayInGame main goes back to the game loop while set, else to the front end
+1a388 uint32_t bootFlag set 1 by Shell::Shell with gameRunning and stayInGame; no reader seen
+1a38c uint32_t lastManStandingRounds rounds to win in last man standing (default 666); uiAiSel stores the opponent count; the AI id count for mode 7 in loadRTSoundBanks
+1a390 uint32_t monoSound mono audio (uiMono); snd_SetPlaybackMode 1 when set
+1a394 uint32_t bootCleared cleared by Shell::Shell with the other counters; no reader seen
+1a398 uint32_t twoPlayerBestOf two-player match: best of 3/5/7, 0 continuous (default 3)
+1a39c uint32_t nextChooserRule who picks the next level after a battle: 0 survivor, 1 random other, 2 random, 3 rotate
+1a3a0 uint32_t uiDbLoadCleared cleared by Shell::InitBeforeUiDbLoad; no reader seen
+1a3a4 uint32_t roundWinner round winner / next level chooser (-1 both); its pad picks the next level
+member 0 MenuSwitchRow 101 switches
+member 1f90 MenuEntryRow 101 entries
+array 19be4 uint32_t menuChoice 101
+array 19da4 uint32_t playerCar 4
+array 19db4 uint32_t aiCar 10
+array 19ddc uint32_t aiCountByLevel 21
+array 19e40 int32_t lastManRounds 2
+array 1a178 uint32_t vibration 4
+array 1a18c uint32_t carLocked 16
+array 1a1cc uint32_t levelLocked 21
+array 1a220 uint32_t storyMovie1State 14
+array 1a258 uint32_t storyMovie2State 14
+array 1a290 uint32_t storyMovie3State 14
+array 1a2c8 uint32_t carSelectId 16
+array 1a320 uint32_t playerTeam 4
+array 1a370 uint32_t playerLives 4
+member 19e48 TwistedMemoryCard 1 memoryCard
+member 19ec0 UiMemCard 1 memCardUi
+member 1a0b0 SoundManager 1 soundManager
+member 1a144 ShellSound 1 shellSound
+array 1a330 uint32_t playerScore 4  # per player: rounds survived / won in a battle (EvaluateMultiPlayerBattleStatus counts the survivor; the score to win by twoPlayerBestOf); saved and restored around a draw
+array 1a340 uint32_t playerDeaths 4  # per player: deaths in the battle (EvaluateMultiPlayerBattleStatus, Evaluate34PlayerBattleStatus count up); saved and restored around a draw
+array 19a50 uint32_t menuItemCount 101  # per menu: its item count (AddEpNode counts up, InitMenuItemsBefore clears; right after the 101 MenuEntryRows, before menuChoice)

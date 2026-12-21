@@ -1,0 +1,34 @@
+# animtransform: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 d0 0
+0 uint64_t headWords node word (+0) and +4 as one doubleword for the id fields (type 17)
+8 uint32_t boundsWord non-zero replaces the traversal's bounds word
+10 int16_t weightChannel channel holding the weight; -1 = weight 1.0
+12 int16_t angleChannel0 channel for angle +0x20 (negative: none)
+14 int16_t angleChannel1 channel for angle +0x24
+16 int16_t angleChannel2 channel for angle +0x28
+18 int16_t moveChannel0 channel for translation +0x30
+1a int16_t moveChannel1 channel for translation +0x34
+1c int16_t moveChannel2 channel for translation +0x38
+20 float angle0 rotation angle refreshed from its channel, negated into mathfRotMatrixPRH
+24 float angle1 rotation angle 1
+28 float angle2 rotation angle 2
+30 float translationX translation refreshed from its channel, added to the matrix row 3
+34 float translationY translation y
+38 float translationZ translation z
+c0 uint64_t flags u16 +0xc0 animated flag; doubleword bits 16/17 select pre (+0x40) / post (+0x80) matrices
+cc uint32_t firstChild first child hierhead*, stored to *next
+view 4 int16_t childCountLow childCount as skeletonTraverse reads it (a halfword)
+view 4 uint32_t childCount children count (pushed from +0xd0, count - 1)
+view c4 uint32_t matrixIndex index of its 0x40-byte matrix in the instance's matrices (animCharInstance +0xc)
+view 0 uint32_t word the node word alone (hdTraverse: id bits 18..31 tested with 0xfffc0000)
+view 8 uint16_t boundsHalf bounds word's low halfword, read alone by the generic node walks (dbsTraverse, skeletonTraverse, hdTraverse: another node type's child count +8)
+view 9 uint8_t boundsByte1 its byte +1 (dbsTraverse)
+view a uint16_t boundsHalf2 its halfword +2 (dbsTraverse group: g_dbsDisableNodeMask & +0xa; hdTraverse flags)
+view b uint8_t boundsByte3 its byte +3 (dbsTraverse: a staged node's count +0xb)
+2c uint32_t word2c read by hierTraverse (a scale node's first child, +0x2c)
+view 30 uint16_t translationXHalf translationX's low halfword, read alone by dbsTraverse (a character instance node's +0x30)
+view 32 uint16_t translationXHalf2 translationX's high halfword (dbsTraverse, +0x32)
+40 float preMatrix00 pre matrix (+0x40, flags bit 16) row 0 x; hdTraverse reads +0x40..+0x48 of a transform node (type 4) as the translation subtracted from the query
+44 float preMatrix01 pre matrix row 0 y (hdTraverse: translation y)
+48 float preMatrix02 pre matrix row 0 z (hdTraverse: translation z)
+view c0 uint16_t animated the u16 +0xc0 animated flag (charanim, hd, hdcar, hdhat, hdlos, td)

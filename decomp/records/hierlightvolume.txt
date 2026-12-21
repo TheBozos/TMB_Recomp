@@ -1,0 +1,6 @@
+# hierlightvolume: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 48 0
+4 uint32_t texture texInfo index of the volume's texture
+8 uint32_t noTexels set: texels read as 0
+40 float offsetU offset added to the transformed x
+44 float offsetV offset added to the transformed y

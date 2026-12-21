@@ -1,0 +1,11 @@
+# Destructible: one registered destructible object (the game's class Destructible; Destructibles holds up to 1500, 0x40-byte entries: AddDestruct, ResetDestructs).
+instances 0 40 0
+4 uint32_t health health left: starts from the id's table (AddDestruct); TakeHit/DoEffect take the damage off; ResetDestructs restores it from +8
+8 uint32_t startHealth starting health (AddDestruct), copied back to +4 by ResetDestructs
+c uint32_t damageTaken zeroed by TakeHit before the effect; DoEffect settles it with the health (meaning not certain)
+10 uint32_t node its hierarchy node (opcode 31 staged or 6); its first word >> 18 the id (DoEffect, RigidDebris::initFromDestructible, playRigidDebrisSound)
+18 uint32_t interactive its interactive index (Interactives::Add type 8, AddDestruct)
+20 uint32_t positionX (float) the hit/placement point (+0x20 vector; AddDestruct, VehicleTakeHit)
+30 uint32_t angleX (float) angles from the node's matrix (+0x30 vector; AddDestruct, VehicleTakeHit's dir)
+24 uint32_t positionY (float) the hit/placement point y
+28 uint32_t positionZ (float) the hit/placement point z (DoEffect)

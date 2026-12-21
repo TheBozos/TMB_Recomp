@@ -1,0 +1,8 @@
+# Vu1ObjData: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 44 0
+20 float barX0 energy/turbo/enemy-health bar vertex x written by updateEnergyAndTurbo/updateHealthBar; turbo-type bars' right edge read by ParseHudElements
+28 float healthBarX0 health bar vertex x (updateHealthBar writes; ParseHudElements reads as healthBarPos)
+2c float barLeftX turbo-type bars' other edge (ParseHudElements: width = +0x20 - +0x2c)
+34 float healthBarLeftX health bar's other edge (ParseHudElements: length = +0x28 - +0x34)
+38 float barX1 second vertex x of energy/turbo/enemy-health bars (written with +0x20)
+40 float healthBarX1 second health-bar vertex x (written with +0x28)

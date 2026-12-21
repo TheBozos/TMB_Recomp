@@ -1,0 +1,4 @@
+# StrmapEntry: one entry of libmpeg's stream map _strmap (0x4e1fe0, 10 entries of 16 bytes: pack.cpp _type2id, _id2type): a stream type's base id and the mask that picks its sub-stream number.
+instances 0 10 0
+0 uint64_t id the type's base stream id (start code byte in bits 24..; _type2id ors the shifted number in)
+8 uint64_t mask the id mask: 0xffff << 24 shifts the number by 24, 0xff00 << 24 by 32 (_type2id); _id2type compares the masked id

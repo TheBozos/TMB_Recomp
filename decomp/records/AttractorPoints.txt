@@ -1,0 +1,9 @@
+# AttractorPoints: a level's attractor point set (the game's class AttractorPoints; two in the game, at game + 0x155290 and + 0x1591b0): the points, start points and group tables. Size 0x254: the end of its last field (+0x250).
+instances 0 254 0
+0 uint32_t points the AttractPoint array, 0x20 bytes each (attractInitBeforeDbLoad; the file's points at this + 0x260); Driver +0xb8 users index it
+4 uint32_t startPoints the StartPoint table, 4 bytes each: int16 point, u16 taken (attractInitBeforeDbLoad; attractGetStartPointInRange, attractGetClosestStartPoint)
+array 8 uint32_t groups 72  # per group: its AttractGroup record (0x190 bytes each from game + 0x15ba50) (attractInitAfterDbLoad); the group's area +0 x, +4 y
+array 128 uint32_t groupOrder 72  # per group: AttractPointGroups +0x7080's int (the group order list, groupIndirection) (attractInitAfterDbLoad; attractGetGroupTestPointIsIn walks it)
+248 uint32_t numPoints point count: attractiCountPoints(points) (attractInitAfterDbLoad); the closest-point searches run to it
+24c uint32_t numStartPoints start point count: attractiCountStartPoints(startPoints) (attractInitAfterDbLoad; attractGetStartPoint, attractClearStartPointTakenFlags)
+250 uint32_t numGroups group count: AttractPointGroups +0x71a0 (attractInitAfterDbLoad; attractGetNumGroupsFromPlayer)

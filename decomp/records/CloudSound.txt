@@ -1,0 +1,8 @@
+# CloudSound: the thunder clouds (sound.cpp), in TheGame (+0x1b3804).
+instances 40b354 18 1
+0 uint32_t active CloudSound (+0x1b3804) +0x0 rumble on; no matched access
+4 uint32_t loopHandle CloudSound +0x4 rumble loop handle
+8 uint32_t echoStartField CloudSound +0x8 field the thunder echo was armed
+c uint32_t echoArmed CloudSound +0xc rolling thunder echo pending
+10 uint32_t thunderScale (float) CloudSound +0x10 near thunder volume scale (1.0, 0.25, 0.5)
+14 uint32_t echoDelaySeconds (float) CloudSound +0x14 echo delay seconds (mathfRandf 0.2..0.3)

@@ -1,0 +1,6 @@
+# HierColPlane: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 10 0
+0 float normalX collision plane normal x (invented name: the 16-byte planes at hiercollisionvolume +0x30 + 16 i)
+4 float normalY normal y
+8 float normalZ normal z
+c float distance plane distance: dot(point, normal) - distance, inside when negative

@@ -1,0 +1,49 @@
+# fodderdriver.cpp's stack frames: offsets from sp once the routine opened its frame
+frame initToPoint__12FodderDriverP7Vehiclei FodderDriverInitToPointFrame 90
+10 uint32_t startPoint the start point index (gameCheckStartPoint(&point, true) may move it)
+
+frame updatePosition__12FodderDriverb FodderDriverUpdatePositionFrame 70
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedS3
+50 uint64_t savedRa
+60 uint32_t savedF20 (float)
+
+frame updateSteering__12FodderDriver FodderDriverUpdateSteeringFrame 90
+20 uint32_t closestDist (float) getClosestCarInPath's out distance (squared) to the closest car
+30 uint64_t savedS0
+40 uint64_t savedS1
+50 uint64_t savedS2
+60 uint64_t savedRa
+70 uint32_t savedF20 (float)
+78 uint32_t savedF21 (float)
+80 uint32_t savedF22 (float)
+10 uint32_t[4] sideVector s0: vectorCrossUp of the driver's +0x60, dotted with +0x50 for the turn f20 at an intersection
+
+frame isThreeWayIntersectionClear__12FodderDriverb FodderDriverIsThreeWayIntersectionClearFrame 90
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedS3
+50 uint64_t savedRa
+60 uint32_t savedF20 (float)
+68 uint32_t savedF21 (float)
+70 uint32_t savedF22 (float)
+78 uint32_t savedF23 (float)
+80 uint32_t savedF24 (float)
+
+frame getDistFromPrev__12FodderDriverP8_fvector FodderDriverGetDistFromPrevFrame 30 via d
+0 uint32_t offsetX p - lane start (mathfSubVector out): x (float)
+4 uint32_t offsetY p - lane start: y (float)
+
+frame getDistFromLane__12FodderDriverP8_fvector FodderDriverGetDistFromLaneFrame 70 via frame
+0 uint32_t acrossX the across direction (vectorCrossUp of +0x40): x (float)
+4 uint32_t acrossY the across direction: y (float)
+10 uint32_t residualX p - lane start less its part along the direction: x (float)
+14 uint32_t residualY that residual: y (float)
+
+frame getClosestCarInPath__12FodderDriverPfP12AttractPoint FodderDriverGetClosestCarInPathFrame 90 via d
+0 uint32_t deltaX occupant cs position - this cs position (mathfSubVector out): x (float)
+4 uint32_t deltaY that delta: y (float)
+8 uint32_t deltaZ that delta: z (float)

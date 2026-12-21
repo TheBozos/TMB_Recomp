@@ -1,0 +1,5 @@
+# PedAnimConfigFile: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 8 0
+0 uint32_t version ped anim config file (read to a fixed buffer) version word
+4 uint8_t rows row count (at most 25)
+5 uint8_t columns column count (at most 10); 12-byte entries from +6

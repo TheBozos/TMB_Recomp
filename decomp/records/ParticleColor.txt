@@ -1,0 +1,7 @@
+# ParticleColor: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 4 0
+0 uint32_t rgba colour sequence map entry (colorSequenceMap + 4 * index), RGBA bytes; loadColors reads the word
+view 0 uint8_t red red byte read alone by linePacketInit (+3 alpha as well)
+view 1 uint8_t green green byte read alone (linePacketInit)
+view 2 uint8_t blue blue byte read alone (linePacketInit)
+view 3 uint8_t alpha alpha byte read alone (linePacketInit: the colour's +3 as the line's alpha)

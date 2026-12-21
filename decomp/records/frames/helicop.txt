@@ -1,0 +1,58 @@
+# helicop.cpp's stack frames: offsets from sp once the routine opened its frame
+frame GetHeading__10HelicopterP8_fvectorT1 HelicopterGetHeadingFrame 20
+0 uint32_t heading the heading atan2(dx, dy) (float), bounded in place by boundFAngle
+
+frame UpdateRot__10Helicopterf HelicopterUpdateRotFrame 40 anywhere
+0 uint32_t turn heading - the object's heading (float), bounded in place by boundFAngle
+30 uint32_t savedF20 callee-saved (float)
+
+frame Update__5CableP10Helicopter CableUpdateFrame 40
+0 uint64_t offset the cable offset vector's low half (a copy of 0x4e56c0)
+8 uint64_t offsetHigh the cable offset vector's high half
+
+frame UpdateDeath__10Helicopter HelicopterUpdateDeathFrame 40 anywhere
+30 uint32_t savedF20 callee-saved (float)
+38 uint32_t savedF21 callee-saved (float)
+
+frame Regen__10Helicopter HelicopterRegenFrame 40 anywhere
+30 uint32_t savedF20 callee-saved (float)
+
+frame Update__10Helicopter HelicopterUpdateFrame 60
+0 uint32_t facingPitch the pitch toward the target (float), from mathfRotationFromPointToPoint; at least -30 degrees
+8 uint32_t facingYaw the yaw toward the target (float)
+10 uint32_t headingError the yaw error (float), bounded by boundFAngle, then its absolute value
+20 uint64_t savedS0 callee-saved
+30 uint64_t savedS1 callee-saved
+40 uint64_t savedRa callee-saved
+50 uint32_t savedF20 callee-saved (float)
+58 uint32_t savedF21 callee-saved (float)
+
+frame UpdateTrans__10Helicopter HelicopterUpdateTransFrame f0
+8 uint32_t aheadZ the point ahead's z (float), zeroed for hdHatTest
+30 uint32_t lineEndX the jittered line end's x (float), path point + mathfRandf(-7, 7)
+34 uint32_t lineEndY the jittered line end's y (float)
+38 uint32_t lineEndZ the jittered line end's z (float)
+40 uint64_t lineColour the line colour's low half (from 0x4e56d0)
+48 uint64_t lineColourHigh the line colour's high half
+50 uint64_t savedS0 callee-saved
+60 uint64_t savedS1 callee-saved
+70 uint64_t savedS2 callee-saved
+80 uint64_t savedS3 callee-saved
+90 uint64_t savedS4 callee-saved
+a0 uint64_t savedS5 callee-saved
+b0 uint64_t savedS6 callee-saved
+c0 uint64_t savedRa callee-saved
+d0 uint32_t savedF20 callee-saved (float)
+d8 uint32_t savedF21 callee-saved (float)
+e0 uint32_t savedF22 callee-saved (float)
+10 uint32_t[4] groundNormal hdHatTest's normal out for the point ahead
+20 uint32_t[4] pointOffset the model's position less the previous path point (mathfSubVector out)
+
+frame TakeHit__10HelicopterP8_fvectorii HelicopterTakeHitFrame 40 anywhere
+0 uint32_t vehicleIndex TheGame::IsInteractiveAVehicle's index out: the attacking vehicle (game + index * 0x2d00)
+
+frame InitHelisBefore__11Helicopters HelicoptersInitHelisBeforeFrame c0 via sp
+a0 uint32_t savedF20 callee-saved f20 (float)
+a8 uint32_t savedF21 callee-saved f21 (float)
+b0 uint32_t savedF22 callee-saved f22 (float)
+b8 uint32_t savedF23 callee-saved f23 (float)

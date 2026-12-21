@@ -25,6 +25,8 @@
 //   movies, three arrays of 14 at + 0x2220, + 0x2258, + 0x2290 (uiMovies; 2 for a movie the character does not have).
 
 #include "bozo/state.h"
+#include "tmb_native_blocks.h"
+#include "tmb_original.h"
 #include "tmb_port.h"
 #include "bozo/app/determinism.h"
 #include "bozo/net/rules.h"
@@ -95,17 +97,17 @@ namespace tmb::cheats
         uint32_t word(const uint8_t *rdram, uint32_t address)
         {
             uint32_t value = 0;
-            std::memcpy(&value, rdram + (address & 0x1FFFFFFu), 4);
+            std::memcpy(&value, tmb::blocks::guestAt(rdram, address & 0x1FFFFFFu, 4), 4);
             return value;
         }
         float flt(const uint8_t *rdram, uint32_t address)
         {
             float value = 0.0f;
-            std::memcpy(&value, rdram + (address & 0x1FFFFFFu), 4);
+            std::memcpy(&value, tmb::blocks::guestAt(rdram, address & 0x1FFFFFFu, 4), 4);
             return value;
         }
-        void setWord(uint8_t *rdram, uint32_t address, uint32_t value) { std::memcpy(rdram + (address & 0x1FFFFFFu), &value, 4); }
-        void setFlt(uint8_t *rdram, uint32_t address, float value) { std::memcpy(rdram + (address & 0x1FFFFFFu), &value, 4); }
+        void setWord(uint8_t *rdram, uint32_t address, uint32_t value) { std::memcpy(tmb::blocks::guestAt(rdram, address & 0x1FFFFFFu, 4), &value, 4); }
+        void setFlt(uint8_t *rdram, uint32_t address, float value) { std::memcpy(tmb::blocks::guestAt(rdram, address & 0x1FFFFFFu, 4), &value, 4); }
 
         int playerCount(const uint8_t *rdram, uint32_t game)
         {
@@ -156,10 +158,10 @@ namespace tmb::cheats
             if (g_noAi.load(std::memory_order_relaxed) && !bozo::net::live())
             {
                 ctx->pc = kAiUpdateFrozenInput;
-                aiUpdateFrozenInput__7Vehicle_0x1017e8(rdram, ctx, runtime);
+                tmb::original(aiUpdateFrozenInput__7Vehicle_0x1017e8, rdram, ctx, runtime);
                 return;
             }
-            aiUpdateInputs__7Vehicle_0x1014a0(rdram, ctx, runtime);
+            tmb::original(aiUpdateInputs__7Vehicle_0x1014a0, rdram, ctx, runtime);
         }
 
         // Infinite ammo: TheGame::DecrementWeaponCount(game, vehicle, weapon) returns at once for a player who has it,
@@ -179,7 +181,7 @@ namespace tmb::cheats
                 ctx->pc = getRegU32(ctx, 31); // jr $ra
                 return;
             }
-            DecrementWeaponCount__7TheGameP7Vehiclei_0x1515a8(rdram, ctx, runtime);
+            tmb::original(DecrementWeaponCount__7TheGameP7Vehiclei_0x1515a8, rdram, ctx, runtime);
         }
 
         // Unlock everything: every lock word still 1 opened; off, the ones it opened closed again (the game's own unlocks
@@ -216,7 +218,7 @@ namespace tmb::cheats
         {
             const uint32_t gp = getRegU32(ctx, 28);
             applyUnlocks(rdram, gp);
-            Screen(rdram, ctx, runtime);
+            tmb::original(Screen, rdram, ctx, runtime);
             // TMB_TEST_LEVEL=<n> (testing; every PC of an online session the same): the level replaced by level n (the
             // level table's index, kLevelNames) before the game loads it: the level select's choice, as it leaves it,
             // and for 2P co-op, which has no level select, the story's first level (the Junkyard, nothing won yet)

@@ -1,0 +1,6 @@
+# ViewSlot: one split-screen view's entry of viewInfo (0x4dfcd0, four of 16 bytes; view.cpp's accessors, viewInit clears them, viewUpdate reads them)
+instances 0 10 0
+0 uint32_t viewCs the view's camera system (_cs *; viewGetViewCs; viewSetRot / viewSetTrans write its rotation / position)
+4 uint32_t def the view's viewport definition (ViewportDef *; viewGetWH, viewGetCenter, viewGetFov)
+8 uint32_t mode (int32_t) the view's layout mode (14 rear view small, 15 rear view large; viewIsRearView..)
+c uint32_t pad cleared by viewInit; no other use seen

@@ -80,12 +80,18 @@ set(native_original_dir "${CMAKE_BINARY_DIR}/native_original")
 set(overrides_list "${gen_dir}/tmb_overrides.txt")
 set(externals "${gen_dir}/tmb_externals.txt")
 file(GLOB TMB_RUNTIME_SOURCES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/runtime/*.cpp")
+option(TMB_DECOMP_CENSUS "The decompiled routines' field census (tools/tmb_decomp_census.py): a slow build for the typing" OFF)
+if(TMB_DECOMP_CENSUS)
+    add_compile_definitions(TMB_DECOMP_CENSUS)
+endif()
+# The decompiled routines (decomp/README.md): the harness (decomp/core) and the game's routines (decomp/src).
+file(GLOB_RECURSE TMB_DECOMP_SOURCES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/decomp/core/*.cpp" "${CMAKE_SOURCE_DIR}/decomp/src/*.cpp")
 
 add_custom_command(
     OUTPUT ${overrides_list}
     COMMAND ${CMAKE_COMMAND} -E make_directory ${gen_dir}
-    COMMAND Python3::Interpreter "${CMAKE_SOURCE_DIR}/tools/tmb_overrides_list.py" "${CMAKE_SOURCE_DIR}/runtime" ${overrides_list}
-    DEPENDS "${CMAKE_SOURCE_DIR}/tools/tmb_overrides_list.py" ${TMB_RUNTIME_SOURCES}
+    COMMAND Python3::Interpreter "${CMAKE_SOURCE_DIR}/tools/tmb_overrides_list.py" "${CMAKE_SOURCE_DIR}/runtime" ${overrides_list} "${CMAKE_SOURCE_DIR}/decomp"
+    DEPENDS "${CMAKE_SOURCE_DIR}/tools/tmb_overrides_list.py" ${TMB_RUNTIME_SOURCES} ${TMB_DECOMP_SOURCES}
     COMMENT "Listing TMB's overrides")
 add_custom_command(
     OUTPUT ${externals}
@@ -113,7 +119,21 @@ add_custom_command(
     COMMENT "Recompiling TMB")
 # The generated code alone (tools/tmb_build.py's recompile step, before the compile).
 add_custom_target(tmb_recompile DEPENDS ${gen_files})
-add_library(tmb_generated OBJECT ${gen_files})
+# TMB_NO_GENERATED: the game without its recompiled code (decomp/README.md, "Without the recompiled code"): the
+# generated functions' table stays (the addresses, the resume ranges), each function an abort saying it ran. Only
+# TMB_DECOMP=on can run it, the decompiled routines in their place.
+option(TMB_NO_GENERATED "Build the game without its recompiled code (TMB_DECOMP=on only)" OFF)
+if(TMB_NO_GENERATED)
+    add_custom_command(
+        OUTPUT ${gen_dir}/tmb_no_generated.cpp
+        COMMAND Python3::Interpreter "${CMAKE_SOURCE_DIR}/tools/tmb_no_generated.py" ${gen_dir}/tmb_functions.h ${gen_dir}/tmb_no_generated.cpp
+        DEPENDS ${gen_files} "${CMAKE_SOURCE_DIR}/tools/tmb_no_generated.py"
+        COMMENT "Writing the generated functions' stand-ins")
+    add_library(tmb_generated OBJECT ${gen_dir}/tmb_functions.h ${gen_dir}/tmb_table.cpp ${gen_dir}/tmb_no_generated.cpp)
+    target_compile_definitions(tmb_generated PUBLIC TMB_NO_GENERATED=1)
+else()
+    add_library(tmb_generated OBJECT ${gen_files})
+endif()
 add_custom_command(
     OUTPUT ${native_original_dir}/tmb_hud_original.cpp ${native_original_dir}/tmb_hud_original.h
     COMMAND Python3::Interpreter "${CMAKE_SOURCE_DIR}/tools/tmb_hud_fixture.py" ${gen_dir} hud ${native_original_dir}
@@ -204,6 +224,21 @@ if(NOT TMB_SAME_BUILD)
                                                    TMB_MESH_PACK="${pack_dir}/tmb_meshes.pack")
 endif()
 
+# The decompilation (decomp/README.md): the game's routines rewritten in C++, bound over the recompiled ones by
+# tmb::decomp::install (the headless and window programs). Its floats go through BozoEngine's PS2 arithmetic; the host's
+# float unit must not fuse or reorder anything there.
+add_library(tmb_decomp OBJECT ${TMB_DECOMP_SOURCES})
+target_include_directories(tmb_decomp PUBLIC "${CMAKE_SOURCE_DIR}/decomp/include" "${CMAKE_SOURCE_DIR}/runtime")
+# BozoEngine's shared library decomps (its docs/specs/shared-decomp.md): the binder (bozo_decomp) and the routines,
+# an OBJECT library (bozo_decomp_lib) whose static registrations must be linked into each program itself (an object
+# library's objects reach only the targets linking it directly).
+target_link_libraries(tmb_decomp PUBLIC bozo_port bozo_libs bozo_runtime_core bozo_decomp)
+target_compile_options(tmb_decomp PRIVATE -Wall -ffp-contract=off -frounding-math)
+add_dependencies(tmb_decomp tmb_generated)
+# The lifted routines (decomp/src/lifted, tools/tmb_decomp_lift.py) are the generated code's statements: built as it is.
+file(GLOB TMB_DECOMP_LIFTED CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/decomp/src/lifted/*.cpp")
+set_source_files_properties(${TMB_DECOMP_LIFTED} PROPERTIES COMPILE_OPTIONS "${TMB_GEN_OPT};-w")
+
 if(TARGET bozo_run)
     add_executable(tmb-check bozo/tmb_check.cpp)
     tmb_native_manifest(tmb-check)
@@ -221,7 +256,7 @@ endif()
 
 add_executable(tmb-headless bozo/tmb_headless.cpp)
 tmb_native_manifest(tmb-headless)
-target_link_libraries(tmb-headless PRIVATE tmb_runtime tmb_generated bozo_host bozo_netplay)
+target_link_libraries(tmb-headless PRIVATE tmb_runtime tmb_decomp tmb_generated bozo_host bozo_netplay bozo_decomp_lib)
 bozo_add_invites(tmb-headless) # online play's invite codes: wyrmyon's bridge beside the program
 target_compile_definitions(tmb-headless PRIVATE TMB_PORT_VERSION="${tmb_port_version}")
 if(NOT TMB_SAME_BUILD)
@@ -322,7 +357,7 @@ endif()
 if(TMB_WINDOW)
     add_executable(tmb bozo/tmb_window.cpp)
     tmb_native_manifest(tmb)
-    target_link_libraries(tmb PRIVATE tmb_runtime tmb_generated bozo_host bozo_app bozo_netplay_ui)
+    target_link_libraries(tmb PRIVATE tmb_runtime tmb_decomp tmb_generated bozo_host bozo_app bozo_netplay_ui bozo_decomp_lib)
     bozo_add_invites(tmb)
     target_compile_definitions(tmb PRIVATE TMB_PORT_VERSION="${tmb_port_version}")
     if(NOT TMB_SAME_BUILD)

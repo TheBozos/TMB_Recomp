@@ -1,0 +1,5 @@
+# CsColor: the colour correction record (the game's CsColor::Data, 0xc bytes; CsColor.cpp: the current one at 0x5043d8, the static constructor's; reset's key 2000 carries one at key + 8, ResetObj +0x10ac, saved by CsColor::save and put back by CsColor::load)
+instances 0 c 0
+0 uint32_t enabled (int32_t) colour correction on (CsColor::isEnabled); 0 by default (CsColor::Data::Data)
+4 uint32_t contrast (float) the contrast (CsColor::contrast); 1.0 by default
+8 uint32_t brightness (float) the brightness (CsColor::brightness); 0 by default

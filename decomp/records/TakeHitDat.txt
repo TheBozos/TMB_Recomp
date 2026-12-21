@@ -1,0 +1,9 @@
+# TakeHitDat: the game's hit info passed with a hit (the game's struct _takeHitInfo, TheGame +0x150560; TheGame::InitTakeHitInfo clears its 0x1c bytes).
+instances 0 1c 0
+0 uint32_t point the hit point (an fvector *; RigidDebris::takeHit, TimberDebrisPool::BlowDebris kick the body there)
+4 uint32_t contact the collision result of the hit (its +0x24 the depth), 0 none (RigidDebris::takeHit; BlowDebris caps the force without it)
+8 uint32_t special 1 for weapon hits and the boss tanker's blast, 0 for car collisions; set: the push is not taken from the car (DoEffect) and DispatchHit's 1000 damage applies
+c uint32_t bounce (float) set from the debris's +0x70c (RigidDebris::takeHit); zeroed by Destructible::TakeHit
+10 uint32_t weaponKind the hitting weapon's +0x14 (weapon hits); DoEffect tests 4 and 0xc
+14 uint32_t healthLeft the hit destructible's health less the damage (Destructible::TakeHit)
+18 uint32_t blocked set by Destructible::TakeHit when a vehicle hits a protected id; DoEffect clears it, rigid debris ids 0x1a90..0x1a93 leave it

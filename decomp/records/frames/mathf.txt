@@ -1,0 +1,99 @@
+# mathf.cpp's stack frames: offsets from sp once the routine opened its frame
+frame mathfRotMatrixH__FPA3_ff MathfRotMatrixHFrame 30
+20 uint32_t savedF20 (float)
+28 uint32_t savedF21 (float)
+
+frame mathfRandf__Fff MathfRandfFrame 20
+10 uint32_t savedF20 (float)
+18 uint32_t savedF21 (float)
+
+frame mathfNormalizeColumns__FPA3_f MathfNormalizeColumnsFrame 40
+30 uint32_t savedF20 (float)
+38 uint32_t savedF21 (float)
+
+frame mathfRandInit__Fi MathfRandInitFrame 30
+1 uint8_t clockSecond the CD clock's second byte (BCD), from sceCdReadClock at sp
+2 uint8_t clockMinute the CD clock's minute byte (BCD)
+30 uint32_t savedF20 (float), in the inner 0x40 frame
+
+frame mathfRotAxisToMatrix__FPA3_fP8_fvector MathfRotAxisToMatrixFrame 40
+20 uint64_t savedRa
+30 uint32_t savedF20 (float)
+
+frame mathfMatricesToRotAxis__FP8_fvectorPA3_fT1 MathfMatricesToRotAxisFrame 120
+40 uint32_t rowLenSq0 squared length of row difference 0 (float)
+44 uint32_t rowLenSq1 squared length of row difference 1 (float)
+48 uint32_t rowLenSq2 squared length of row difference 2 (float)
+70 uint32_t toRowX row - midpoint, x (float)
+74 uint32_t toRowY (float)
+78 uint32_t toRowZ (float)
+80 uint32_t projFromMidX axis projection - midpoint, x (float)
+84 uint32_t projFromMidY (float)
+88 uint32_t projFromMidZ (float)
+90 uint32_t sideX cross(projFromMid, toRow) + axis, x (float)
+94 uint32_t sideY (float)
+98 uint32_t sideZ (float)
+a0 uint64_t savedS0
+b0 uint64_t savedS1
+c0 uint64_t savedS2
+d0 uint64_t savedS3
+e0 uint64_t savedS4
+f0 uint64_t savedS5
+100 uint64_t savedRa
+110 uint32_t savedF20 (float)
+118 uint32_t savedF21 (float)
+50 uint32_t[4] axisProjection s3: axis * dot(axis, row) (mathfScaleVector), minus rowMidpoint into projFromMid
+60 uint32_t[4] rowMidpoint s0: (row + b's row) * 0.5 (mathfAddVector, mathfScaleVector)
+
+frame mathfViewScreenMatrix__FPA3_fT0T0fffffffffff MathfViewScreenMatrixFrame 140
+0 uint32_t transformAx transform matrix [0][0]: ax (float)
+c uint32_t transformCx transform [0][3]: cx (float)
+14 uint32_t transformAy transform [1][1]: ay (float)
+1c uint32_t transformCy transform [1][3]: cy (float)
+28 uint32_t transformA transform [2][2]: a (float)
+2c uint32_t transformB transform [2][3]: b (float)
+40 uint32_t screenScrz0 screen matrix [0][0]: scrz (float)
+54 uint32_t screenScrz1 screen matrix [1][1]: scrz (float)
+68 uint32_t screen22 screen matrix [2][2]: 0
+6c uint32_t screen23 screen matrix [2][3]: 1 (float)
+78 uint32_t screen32 screen matrix [3][2]: 1 (float)
+7c uint32_t screen33 screen matrix [3][3]: 0
+80 uint32_t cy f16 (cy) kept across mathfUnitMatrix (float)
+90 uint64_t savedS0
+a0 uint64_t savedS1
+b0 uint64_t savedS2
+c0 uint64_t savedS3
+d0 uint64_t savedRa
+e0 uint32_t savedF20 (float)
+e8 uint32_t savedF21 (float)
+f0 uint32_t savedF22 (float)
+f8 uint32_t savedF23 (float)
+100 uint32_t savedF24 (float)
+108 uint32_t savedF25 (float)
+110 uint32_t savedF26 (float)
+118 uint32_t savedF27 (float)
+120 uint32_t savedF28 (float)
+128 uint32_t savedF29 (float)
+130 uint32_t savedF30 (float)
+138 uint32_t savedF31 (float)
+140 uint32_t argFar the stack argument f (float), past the frame
+148 uint32_t argX the stack argument x (float)
+150 uint32_t argY the stack argument y (float)
+
+frame mathfMatrixFromCsAndPlane__FPA3_fP3_csP8_fvector MathfMatrixFromCsAndPlaneFrame 60
+8 uint32_t crossZ z of the cross product at sp (float)
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedS3
+50 uint64_t savedRa
+
+frame mathfTransform3dTo2d__FiP8_fvectorT1 MathfTransform3dTo2dFrame 80 via sp
+0 uint32_t worldX point x plus the view translation (float), the transform's input; in the frame (0x80, kFrame), not the caller's
+4 uint32_t worldY point y plus translation (float)
+8 uint32_t worldZ point z plus translation (float)
+c uint32_t worldW w, 1.0
+10 uint32_t screenX the transformed x (float), before the divide by w
+14 uint32_t screenY the transformed y (float)
+18 uint32_t screenZ the transformed z (float)
+1c uint32_t screenW the transformed w (float): 1/w scales the rest, stored at out +8

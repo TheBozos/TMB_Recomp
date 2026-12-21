@@ -1,0 +1,60 @@
+# junkjet.cpp's stack frames: offsets from sp once the routine opened its frame
+frame InitJetAfter__7JunkJet JunkJetInitJetAfterFrame 40
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedRa
+30 uint32_t savedF20
+38 uint32_t savedF21
+
+frame UpdateJet__7JunkJet JunkJetUpdateJetFrame 60
+10 uint32_t heading the heading to the waypoint (float), atan2f then boundFAngle
+14 uint32_t turn the heading less the yaw (float), boundFAngle
+20 uint64_t savedS0
+30 uint64_t savedS1
+40 uint64_t savedRa
+50 uint32_t savedF20
+
+frame TakeHit__7JunkJetP8_fvectorii JunkJetTakeHitFrame 40
+0 uint32_t shooterIndex the shooter's vehicle index, isInteractiveAVehicle's out
+4 uint32_t heading the heading to the crash point (float), boundFAngle
+8 uint32_t turn the heading less the yaw (float), boundFAngle
+10 uint64_t savedS0
+20 uint64_t savedRa
+30 uint32_t savedF20
+38 uint32_t savedF21
+
+frame UpdateDeath__7JunkJet JunkJetUpdateDeathFrame 70
+0 uint32_t workX the work vector's x (float): an fx offset, turned and moved to the jet
+4 uint32_t workY the work vector's y (float)
+8 uint32_t workZ the work vector's z (float)
+10 uint32_t heading the heading to the crash point (float), boundFAngle
+14 uint32_t diveAngle the dive angle (float), atan2f(+0xe8 - z, distance), boundFAngle
+20 uint64_t savedS0
+30 uint64_t savedS1
+40 uint64_t savedRa
+50 uint32_t savedF20
+58 uint32_t savedF21
+60 uint32_t savedF22
+68 uint32_t savedF23
+
+frame BlowCarsInJetCrash__Fv BlowCarsInJetCrashFrame e0
+10 uint64_t crashPoint0XY the first crash point's x and y, copied from 0x4e6f90
+18 uint64_t crashPoint0ZW the first crash point's z and w
+20 uint64_t crashPoint1XY the second crash point's x and y, copied from 0x4e6fa0
+28 uint64_t crashPoint1ZW the second crash point's z and w
+38 uint32_t hitInfoScale the hit info's +8 (float), 1.0f (hit info at sp+0x30)
+40 uint32_t differenceX the car's difference from the crash point's x (float), mathfSubVector into sp+0x40
+44 uint32_t differenceY the difference's y (float)
+48 uint32_t differenceZ the difference's z (float)
+50 uint64_t savedS0
+60 uint64_t savedS1
+70 uint64_t savedS2
+80 uint64_t savedS3
+90 uint64_t savedS4
+a0 uint64_t savedS5
+b0 uint64_t savedS6
+c0 uint64_t savedRa
+d0 uint32_t savedF20
+d8 uint32_t savedF21
+c uint32_t[1] messageFlag3 the last per-player message flag: the clearing loop starts here and walks down to sp
+30 uint8_t[16] hitInfo the hit info (s5): memset 0x10, +8 = 1.0f; dispatchHit's info

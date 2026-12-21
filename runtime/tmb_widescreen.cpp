@@ -33,6 +33,8 @@
 
 #include "tmb_own_pass.h"
 #include "tmb_port.h"
+#include "tmb_native_blocks.h"
+#include "tmb_original.h"
 #include "tmb_menu.h"
 #include "bozo/net/rules.h"
 
@@ -68,23 +70,23 @@ namespace tmb::widescreen
         uint32_t word(const uint8_t *rdram, uint32_t address)
         {
             uint32_t value;
-            std::memcpy(&value, rdram + (address & 0x1FFFFFCu), 4);
+            std::memcpy(&value, tmb::blocks::guestAt(rdram, address & 0x1FFFFFCu, 4), 4);
             return value;
         }
         uint16_t half(const uint8_t *rdram, uint32_t address)
         {
             uint16_t value;
-            std::memcpy(&value, rdram + (address & 0x1FFFFFEu), 2);
+            std::memcpy(&value, tmb::blocks::guestAt(rdram, address & 0x1FFFFFEu, 2), 2);
             return value;
         }
-        void setHalf(uint8_t *rdram, uint32_t address, uint16_t value) { std::memcpy(rdram + (address & 0x1FFFFFEu), &value, 2); }
+        void setHalf(uint8_t *rdram, uint32_t address, uint16_t value) { std::memcpy(tmb::blocks::guestAt(rdram, address & 0x1FFFFFEu, 2), &value, 2); }
         float flt(const uint8_t *rdram, uint32_t address)
         {
             float value;
-            std::memcpy(&value, rdram + (address & 0x1FFFFFCu), 4);
+            std::memcpy(&value, tmb::blocks::guestAt(rdram, address & 0x1FFFFFCu, 4), 4);
             return value;
         }
-        void setFlt(uint8_t *rdram, uint32_t address, float value) { std::memcpy(rdram + (address & 0x1FFFFFCu), &value, 4); }
+        void setFlt(uint8_t *rdram, uint32_t address, float value) { std::memcpy(tmb::blocks::guestAt(rdram, address & 0x1FFFFFCu, 4), &value, 4); }
 
         // The view's viewport (0 none).
         uint32_t viewport(const uint8_t *rdram, uint32_t view)
@@ -104,7 +106,7 @@ namespace tmb::widescreen
             SET_GPR_U32(&copy, 29, (getRegU32(ctx, 29) - 0x200u) & ~0xFu);
             copy.leaving = 0;
             copy.pc = kViewTweakSetFov;
-            viewTweakSetFov__Fv_0x1fdea0(rdram, &copy, runtime);
+            tmb::original(viewTweakSetFov__Fv_0x1fdea0, rdram, &copy, runtime);
         }
     }
 
@@ -210,7 +212,7 @@ namespace tmb::widescreen
                         h.setPictureAspect(0.0f), g_aspectSet = 0.0f;
                 }
             }
-            displayDialog__F13_shellOverlay_0x163500(rdram, ctx, runtime);
+            tmb::original(displayDialog__F13_shellOverlay_0x163500, rdram, ctx, runtime);
         }
     }
 
@@ -226,7 +228,7 @@ namespace tmb::widescreen
             const float d = flt(rdram, kViewFovH);
             if (!bozo::port::nativeGraphics(runtime) || !wide() || !(d > 1.0f))
             {
-                HudUpdateHUDPosition__7TheGamei_0x15bd20(rdram, ctx, runtime);
+                tmb::original(HudUpdateHUDPosition__7TheGamei_0x15bd20, rdram, ctx, runtime);
                 return;
             }
             const float gained = (kWide - kNarrow) * 0.5f;
@@ -236,7 +238,7 @@ namespace tmb::widescreen
             // On a copy of the context: the call ends here (it never leaves), so the offsets go back after all of it.
             R5900Context copy = *ctx;
             copy.leaving = 0;
-            HudUpdateHUDPosition__7TheGamei_0x15bd20(rdram, &copy, runtime);
+            tmb::original(HudUpdateHUDPosition__7TheGamei_0x15bd20, rdram, &copy, runtime);
             setFlt(rdram, hud + kRadarOffset, radar);
             setFlt(rdram, hud + kWeaponOffset, weapon);
             ctx->pc = getRegU32(ctx, 31);
@@ -246,7 +248,7 @@ namespace tmb::widescreen
         void hudUpdateOverride(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
             g_inHudUpdate = true;
-            HudUpdate__7TheGamei_0x15bd40(rdram, ctx, runtime); // on to Hud::Update
+            tmb::original(HudUpdate__7TheGamei_0x15bd40, rdram, ctx, runtime); // on to Hud::Update
             g_inHudUpdate = false;
         }
         // fontSpritePrintXY / CenteredXY (font, x, y, text) from Hud::Update: x from its 640 layout, moved with its cluster.
@@ -261,12 +263,12 @@ namespace tmb::widescreen
         void fontPrintXYOverride(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
             shiftHudText(ctx);
-            fontSpritePrintXY__FiiiPc_0x1c44a8(rdram, ctx, runtime);
+            tmb::original(fontSpritePrintXY__FiiiPc_0x1c44a8, rdram, ctx, runtime);
         }
         void fontPrintCenteredXYOverride(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
             shiftHudText(ctx);
-            fontSpritePrintCenteredXY__FiiiPc_0x1c44d8(rdram, ctx, runtime);
+            tmb::original(fontSpritePrintCenteredXY__FiiiPc_0x1c44d8, rdram, ctx, runtime);
         }
     }
 

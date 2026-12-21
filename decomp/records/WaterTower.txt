@@ -1,0 +1,19 @@
+# WaterTower: the suburb level's water tower that topples when its legs are hit (the game's class WaterTower, TheGame +0x1aa950); size up to the next TheGame member (the FerrisWheel at +0x1aaa00); its last field seen, +0x64, ends at +0x68.
+instances 0 b0 0
+4 uint32_t falling set once hit legs pick a fall (UpdateWaterTower); cleared when it lands
+8 uint32_t fallen set when it is down (UpdateFalling); nothing updates then
+c uint32_t tipSide two legs of a side hit (0+1 or 2+3): tips on x, limit 0.959931 rad (UpdateFalling)
+10 uint32_t tipCorner opposite legs hit (0+3 or 1+2): tips both ways, limit 0.610865 rad
+14 uint32_t legHit0 leg 0 hit
+18 uint32_t legHit1 leg 1 hit
+1c uint32_t legHit2 leg 2 hit
+20 uint32_t legHit3 leg 3 hit
+24 uint32_t legId0 leg 0's interactive id: DispatchHit(100) when it lands with the leg unhit (UpdateFalling)
+28 uint32_t legId1 leg 1's interactive id
+2c uint32_t legId2 leg 2's interactive id
+30 uint32_t legId3 leg 3's interactive id
+34 uint32_t baseId the interactive id always hit when it lands (UpdateFalling)
+50 uint32_t targetSpinX (float) the spin the fall eases toward (+0x50 vector; the spin itself at +0x40)
+54 uint32_t targetSpinY (float) its y
+60 uint32_t cs its cs record (InitWaterTowerAfter); angles +0x60, z +0x18
+64 uint32_t hier its hierarchy; the cs's first word (InitWaterTowerAfter)

@@ -1,0 +1,209 @@
+# TheGame: shellGame, the game object (1.7 MB): the 8 vehicles, the drivers, the weapon pool, the HUDs and the
+# game's own state. Its fields are reached from registers into its middle: as<TheGame>(reg - offset)->field.
+instances 257b50 1b4170 1
+window
+member 0 Vehicle 8 vehicles
+member 1466d0 Driver 8 drivers
+member 190cc0 Weapon 32 weapons
+member 1abe50 Hud 4 huds
+member 140a00 Combo 4 combos
+member 142990 AiRecord 10 aiRecords
+member 14c0d0 Camera 1 camera
+member 1b2a50 AmbientSoundManager 1 ambientSound
+member 1b37c0 PizzaManSound 1 pizzaManSound
+member 1b3804 CloudSound 1 cloudSound
+member 1b381c WindSound 1 windSound
+member 1b38a0 HouseSound 1 houseSound
+member 1b3bb0 CarRevealSound 1 carRevealSound
+150560 uint32_t hitInfoFrom hit info (_takeHitInfo, 0x1c bytes at +0x150560, InitTakeHitInfo): +0 pointer to the hit position (car +0x1d0, weapon position)
+150568 uint32_t hitInfoByWeapon hit info +8: 1 for weapon hits (xxxHD), 0 for collisions; read by vehicleTakeHit, Destructible::DoEffect, DispatchHit (1000 damage)
+150570 uint32_t hitInfoWeaponKind hit info +0x10: the hitting weapon's kind (Weapon +0x14), set by the xxxHD routines, read by vehicleTakeHit/AttractPed::takeHit
+155290 uint32_t attractPoints AttractorPoints (at +0x155290) +0: the points (0x20 bytes each)
+155294 uint32_t attractStartPoints AttractorPoints +4: the start points (4 bytes each: point index, taken flag)
+1554d8 uint32_t attractNumPoints AttractorPoints +0x248: number of points
+1554dc uint32_t attractNumStartPoints AttractorPoints +0x24c: number of start points
+1554e0 uint32_t attractNumGroups AttractorPoints +0x250: number of groups
+162bf0 uint32_t attractGroupCount AttractPointGroups +0x71a0: number of groups (attractInitAfterDbLoad)
+162eb0 uint32_t smasherAnim1 Smashers (at +0x162e90) +0x20: first animation handle (12 bytes), first word
+162ebc uint32_t smasherAnim2 Smashers +0x2c: second animation handle, first word
+162ec8 uint32_t smasherState Smashers +0x38: state 0..6 (SmasherCheck)
+162ecc uint32_t smasherTimer Smashers +0x3c: state timer in fields
+162ed0 uint32_t smasherHitId Smashers +0x40: hit id (0x271b)
+162ed4 uint32_t smasherSoundOpenHandle SmasherSound (Smashers +0x44) +0: opening loop sound handle
+162ed8 uint32_t smasherSoundCloseHandle SmasherSound +4: closing loop sound handle (playSmasherClosing)
+162edc uint32_t smasherSoundArmed SmasherSound +8: armed for the closing sound (playSmasherClosing, updateSmasherSound)
+183910 uint32_t skidMarksNode node id 0x1edd (dbProcInteractive), the skid marks' matrix; SkidMarks::draw skips without it
+183914 uint32_t skidMarksCs SkidMarks: the cs drawing the marks (skidmarkInit, draw)
+18dd28 uint32_t skidMarksUsedHead SkidMarks (at +0x163570) +0x2a7b8: used mark list head
+18dd2c uint32_t skidMarksFreeHead SkidMarks +0x2a7bc: free mark list head (skidmarkAddSkidMark)
+18dd30 uint32_t skidMarksVisible SkidMarks +0x2a7c0: visible mark count (skidmarkUpdate, draw)
+190c20 uint32_t machineGunNode Weapons (at +0x190c20) +0: machine gun ep node (AddWeaponEpNode)
+190c28 uint32_t fireMissileNode Weapons +8: fire missile node (InitWeapon kind 2)
+190c2c uint32_t homingMissileNode Weapons +0xc: homing missile node (kind 3)
+190c30 uint32_t gasCanNode Weapons +0x10: gas can node (kind 4)
+190c38 uint32_t powerMissileNode Weapons +0x18: power missile node (kind 6)
+190c3c uint32_t ricochetNode Weapons +0x1c: ricochet bomb node (kind 7)
+190c44 uint32_t machineGunAmmoNode Weapons +0x24: machine gun node with ammo / doubled gun (kinds 0, 9)
+190c4c uint32_t reticleNode Weapons +0x2c: reticle node (kind 0xb; same id also sets +0x34)
+190c50 uint32_t satelliteNode Weapons +0x30: satellite node (kind 0xc)
+190c54 uint32_t zoomieNode Weapons +0x34: zoomie node (kind 0xd)
+190c58 uint32_t freezeMissileNode Weapons +0x38: freeze missile node (kind 0xe)
+190c5c uint32_t mineNode Weapons +0x3c: drop mine node (kind 0xf)
+190c60 uint32_t mineDoubledNode Weapons +0x40: drop mine node when +0x18 set (damage doubled)
+190c64 uint32_t sawBladeNode Weapons +0x44: saw blade node (kind 0x11)
+190c68 uint32_t spikeNode Weapons +0x48: spike node (kind 0x12)
+190c6c uint32_t tracerNode Weapons +0x4c: tracer node (kind 0x13)
+190c70 uint32_t copSuvMissileNode Weapons +0x50: cop SUV missile node (kind 0x14)
+190c78 uint32_t kind16Node Weapons +0x58: node of weapon kind 0x16 (no damage, life 120)
+190c80 uint32_t towHookNode Weapons +0x60: tow hook node (InitLauncher's towHook cs)
+190c84 uint32_t shadowNode Weapons +0x64: shadow node (kind 0x19)
+190c88 uint32_t scytheNode Weapons +0x68: scythe node (kind 0x1a)
+190c90 uint32_t rockSmallNode Weapons +0x70: rock node, +0x18 under 4 (kind 0x1c)
+190c94 uint32_t rockMediumNode Weapons +0x74: rock node, +0x18 under 7
+190c98 uint32_t rockLargeNode Weapons +0x78: rock node, otherwise
+190c9c uint32_t fireBallNode Weapons +0x7c: fire ball node (kind 0x1f)
+190ca0 uint32_t wreckingBallNode Weapons +0x80: wrecking ball node (kind 0x18)
+190ca8 uint32_t bossRicochetNode Weapons +0x88: boss ricochet bomb node (kind 0x22)
+190cac uint32_t halNode0 Weapons +0x8c: HAL nodes list (indexed by the owner's carId), entry 0
+190cbc uint32_t halNodeCount Weapons +0x9c: HAL node list count (AddWeaponEpNode appends)
+19bbc0 uint32_t halDebrisNode Weapons +0xafa0: node blown as debris by CreateWeaponFx (type 0x17, HAL)
+19bbc4 uint32_t reticleShapeNode Weapons +0xafa4: model of the first reticle shapes (InitWeaponsAfter)
+19bbf8 uint32_t specialMarkerNode Weapons +0xafd8: node of the HUD's special marker cs (Hud::InitAfterDbLoad)
+19bc2c uint32_t reticleShape3Node Weapons +0xb00c: model of the third reticle shapes (InitWeaponsAfter)
+19bc50 uint32_t spectreLockOnNode Weapons +0xb030: node of the HUD's spectre lock-on cs (Hud::InitAfterDbLoad)
+1ab410 uint32_t fleeSpotCount flee spots +0x640: spots in use
+1ae650 uint32_t gameMode game mode (aiInit, dbProcInteractive, CleanUpVehicles...)
+1ae654 uint32_t difficulty difficulty 0..2 (uiDifficulty; AI aggressiveness, health stand charges)
+1ae668 uint32_t mono mono sound (uiMono)
+1b1e10 uint32_t timberDebris0Active TimberDebrisPool (at +0x1b1e10): record 0 (0x110 bytes each, 10) +0 active
+1b28e8 uint32_t firstFodderCar first fodder (traffic) car (InitializeFodderCars)
+1b2a3c uint32_t junkyardCs junkyard: cs made for node 0x2717 sub 0 (JunkyardInit)
+1b2a40 uint32_t junkyardNode2 junkyard: node 0x2717 sub 2 (JunkyardInit)
+1b3d70 uint32_t lockOnPointCount (int32_t) count of lockOnPoints (+0x1b3be0[]); GetLockOn; InitBeforeDbLoad clears
+1b3d78 uint32_t defaultGroundHeight (float) SetDefaultGroundHeight; -1024 at init; collisCheckDefaultHeight, tireUpdateTires
+1b3d7c uint32_t gravity (float) SetGravity; 1.0 at init
+1b3d80 uint32_t aiHealthRatio (float) AI cars' summed health / summed max health (gameUpdateAIFlags); scales AI fire delay
+1b3d84 uint32_t lowestPlayerHealthRatio (float) lowest player health / max health, at most 1 (gameCheckPlayerHealth)
+1b3db0 uint32_t level (int32_t) the level / arena number (game mode in some comments: 2 freeway, 14 boss1, 20 boss2)
+1b3db4 uint32_t vehicleCount (int32_t) vehicles in vehicles[] (AddVehicle increments)
+1b3db8 uint32_t playerCount (int32_t) number of human players (Shell::InitPlayers)
+1b3dc0 uint32_t aiCarCount (int32_t) AI cars in the +0x1b28c0 list in state 2 or kind 0x220 (SetAICar)
+1b3dc4 uint32_t aiListCount (int32_t) entries in the +0x1b28c0 vehicle list (up to 10); SetAICar
+1b3dc8 uint32_t fodderCount (int32_t) fodder car count / period (InitializeFodderCars, gameCheckNumFodder, gameUpdateFodderFlags)
+1b3dcc uint32_t activeAiCount (int32_t) AI cars alive and active (gameUpdateAIFlags); "cars hunting" in ai routines
+1b3dd0 uint32_t aliveAiCount (int32_t) AI cars with health above 0 (gameUpdateAIFlags); hud counters
+1b3fb0 uint32_t aiRoundRobinIndex (int32_t) AI car updated this frame (gameUpdateAIFlags)
+1b3fb4 uint32_t player0HunterSlot (int32_t) AI slot (+0x20b4) hunting player 0 (gameInitAIToCruiseZones, gameUpdateAIFlags)
+1b3fb8 uint32_t player1HunterSlot (int32_t) AI slot hunting player 1 (-1 with 2+ players)
+1b3fc8 uint32_t fodderFrameCounter counts up to fodderCount (gameUpdateFodderFlags); InitBeforeDbLoad clears
+1b3fd8 uint32_t vehicleAnimInstance (int32_t) vehicle parse count, used as animationSetInstance (VehicleParse, dbInitDb)
+1b3ff0 uint32_t aiAggressiveness (int32_t) AI aggressiveness by level (InitAfterDbLoad, table 0x4e5370); aiPickWeapon, vehicleTakeHit
+1b3ff4 uint32_t levelLoading 1 from InitBeforeDbLoad until shell main clears it after initAfterDbLoad; InitLauncher
+1b4020 uint32_t sniperPointCount (int32_t) sniper points in the table (gameSniperPointsInit, gameGetNewSniperPoint)
+1b4024 uint32_t sniperPointIndex (int32_t) current sniper point (gameGetNewSniperPoint)
+1b4028 uint32_t returningToShell set with rtReturnToShell (gameCheckPlayerHealth, gameUpdateAIFlags); Update skips play
+1b4034 uint32_t resetAiDriving set to make gameUpdateAIFlags reset every AI car's driving mode, then cleared
+1b4038 uint32_t debugPrintDamage vehicleTakeHit prints damage clamps when set; Init clears
+1b403c uint32_t aiHealthRatioValid aiHealthRatio in use (gameUpdateAIFlags); aiCheckMachineGuns
+1b4160 uint32_t vehicleLightsOn headlights/brake lights on (night TOD, rain, stadium); vehicleUpdateBrakeLight
+1b4164 uint32_t firstFramePending InitAfterDbLoad sets 1; Update runs gameInitFirstFrame, which clears it
+# reticleSlotNode[4] at +0x19bbfc: Weapons +0xafdc: reticle slot 0 shape model (InitWeaponsAfter)
+# controls[4] at +0x1ae658: player 1 controller configuration (uiControls[0])
+# sniperPoint[8] at +0x1b3ff8: (int32_t) sniper point table (+0x1b3ff8[i], stride 4, up to 9); gameSniperPointsInit
+array 19bbfc uint32_t reticleSlotNode 4
+array 1ae658 uint32_t controls 4
+array 1b3ff8 uint32_t sniperPoint 8
+member 15ba50 AttractGroup 19 attractGroups
+150564 uint32_t hitInfoSource hit info +4: the hitting object (the colliding vehicle, set with hitInfoFrom by collisCheckBodyResult)
+15056c uint32_t hitInfoWordC hit info +0xc: cleared by Destructible::DoEffect; no reader seen
+150574 int32_t hitInfoCount14 hit info +0x14: a count; collisCheckSolidAICollision acts only when it is 1..15
+150578 uint32_t hitInfoFlag18 hit info +0x18: 1 from vehicleTakeHit (not for the tanker without an attacker); a spike hit (kind 0x12) with it reacts as a heavy weapon (vehicleReactToWeaponDamage 50); DoEffect clears it
+array 155298 uint32_t groupRouteRows 72 AttractorPoints +8: per attractor group, the start of its route row (bytes: +0x140 + group bit 0 unusable, +0xb0 + group next group); gameCheckNewAIToHuntPlayer, driver, ai
+15edae uint8_t groupRouteUnusable a route row byte (row + group + 0x140; this instance one row's): bit 0 the group cannot be reached (gameCheckNewAIToHuntPlayer)
+array 162ad0 uint32_t groupIndirection 72 AttractPointGroups +0x7080: the group order list, 72 ints (attractiInsertIndirection moves entries, attractiInitGroupIndirection)
+162eb8 uint32_t smasherAnim1Word2 Smashers +0x28: first animation handle's third word (copied with it to updateSmasherSound)
+162ec4 uint32_t smasherAnim2Word2 Smashers +0x34: second animation handle's third word (copied with it to updateSmasherSound)
+190c48 uint32_t kind10Node Weapons +0x28: node of weapon kind 0xa (ep id 0xfb9; AddWeaponEpNode)
+array 19bbe8 uint32_t specialAimNode 4 Weapons +0xafc8: per player, the node of the HUD's special aim cs (ep ids 0xfce..0xfd1; AddWeaponEpNode; Hud::InitAfterDbLoad +0x2fc8[player])
+member 1aadd0 FleeSpot 50 fleeSpots
+member 1b3b20 FireSound 4 fireSounds
+1b4030 uint32_t aiLosCheckValue given to the round-robin AI car's losCheckThisFrame (gameUpdateAIFlags); set at InitBeforeDbLoad
+155bc4 uint16_t killBallWord14 the kill-ball block (+0x155bb0) +0x14 halfword, set by DoEffect after killBall
+155bce uint8_t killBallState the kill-ball block (+0x155bb0) +0x1e byte, 3 after killBall (DoEffect)
+1aa954 uint32_t levelChainDone2954 level block (+0x1a8000) +0x2954: set means the effect is done (DoEffect clears TakeHitDat blocked and skips)
+1aa958 uint32_t levelChainDone2958 level block +0x2958: checked like +0x2954 (DoEffect effectPart130)
+1aa964 uint32_t levelChainHit2964 level block +0x2964: written by DoEffect for id 0x178f (s3)
+1aa968 uint32_t levelChainHit2968 level block +0x2968: written by DoEffect for the next id (s3)
+1aa96c uint32_t levelChainHit296c level block +0x296c: written by DoEffect (s3)
+1aa970 uint32_t levelChainHit2970 level block +0x2970: written by DoEffect (s3)
+1aa974 uint32_t levelNodeId2974 level block +0x2974: a destructible node's id (word bits 7..17), AddDestruct
+1aa978 uint32_t levelNodeId2978 level block +0x2978: a node id, AddDestruct
+1aa97c uint32_t levelNodeId297c level block +0x297c: a node id, AddDestruct
+1aa980 uint32_t levelNodeId2980 level block +0x2980: a node id, AddDestruct
+1aa984 uint32_t levelNodeId2984 level block +0x2984: a node id, AddDestruct
+1aa9b0 uint32_t levelDebrisNode29b0 level block +0x29b0: the node whose +0x10 position and +0x60 matrix DoEffect passes to BlowDebris
+1aa9c0 uint32_t levelAnimOn29c0 level block +0x29c0: 1 when DoEffect starts animation 0x28a5
+1aa9c4 uint32_t levelAnimStarted29c4 level block +0x29c4: set once animation 0x28a5 started (DoEffect skips when set)
+1aa9c8 uint32_t levelAnimWord29c8 level block +0x29c8: 0 when animation 0x28a5 starts
+1aa9cc uint32_t levelAnimIndex29cc level block +0x29cc: the effect id - 0x17a6 when animation 0x28a5 starts
+1b3a50 uint32_t levelEffectWord3a50 +0x1b0000 block +0x3a50: cleared by DoEffect (effectPart53)
+1b3a70 uint32_t levelEffectWord3a70 +0x1b0000 block +0x3a70: cleared by DoEffect after a destructible sound
+1b4018 uint32_t sniperPoint8 the sniper point table's ninth word (+0x1b3ff8.., level 0 fills nine; gameSniperPointsInit)
+1aa9d0 uint32_t suburbBlastNode the debris node the blast blows (node id 0x28a6's +0x10, SuburbInit; BlowDebris in SuburbUpdate)
+1b3de4 uint32_t aiCameraIndex the AI (index into the +0x1b28c0 list) the camera follows, stepped by ToggleAITheCameraFollows
+1b3fcc uint32_t attractModeLength attract mode's length in fields: past it the clock +0x1b3fd0 ends attract mode (gameAttractModeUpdate)
+1b3fd0 uint32_t attractModeClock attract mode's clock in fields (timerGetFieldsLastFrame; gameAttractModeUpdate)
+1b3fd4 uint32_t attractViewClock attract mode's view clock: every 421 fields the view changes (gameAttractModeUpdate)
+1aa9d4 uint32_t rooftop0Active rooftop 0 burning (RoofTopUpdate: the fire and its fx run while set; cleared at the end burst; RoofTopInitForReplay clears)
+1aa9d8 uint32_t rooftop0State rooftop 0 state word (RoofTopInitForReplay clears it; no other access seen)
+1aa9dc uint32_t rooftop0Fields rooftop 0 fields burning: += timerGetFieldsLastFrame each update; flames under 30, then the centre only, then the end
+1aa9e0 uint32_t rooftop1Active rooftop 1 burning (as rooftop0Active)
+1aa9e4 uint32_t rooftop1State rooftop 1 state word (cleared by RoofTopInitForReplay)
+1aa9e8 uint32_t rooftop1Fields rooftop 1 fields burning (as rooftop0Fields)
+1aa9ec uint32_t rooftop2Active rooftop 2 burning (as rooftop0Active)
+1aa9f0 uint32_t rooftop2State rooftop 2 state word (cleared by RoofTopInitForReplay)
+1aa9f4 uint32_t rooftop2Fields rooftop 2 fields burning (as rooftop0Fields)
+1aa94c uint32_t transformerOn level block +0x294c: the transformer hums while set (updateTransformerSound)
+array 1b28b0 uint32_t playerVehicles 4  # the human players' cars, by player (Shell::InitPlayers; read through player * 4)
+array 1b28c0 uint32_t aiVehicles 10  # the AI car list (SetAICar; aiListCount entries): Blimp::UpdateDeath, weapon routines
+member 1b28ec SavedPlayerCodes 4 savedPlayers  # per-player saved cheat state (Save/RestorePlayerCodes, UiMemCard::selectGame)
+array 1b3dd4 uint32_t viewVehicle 4  # (int32_t) vehicle index of each view/player (gameInitCamera, TrafficDirector)
+array 1b3de8 uint32_t vehicleInteractiveId 8  # interactive id of each vehicle (AddVehicle, IsInteractiveAVehicle)
+array 1b3d88 uint32_t aiOrder 10  # AI list order: +0x1b3d88[i] an index into the +0x1b28c0 list (gameInitFirstFrame sets i; gameUpdateAIFlags bubbles by AI huntPriority; gameCheckCruiseZones walks it)
+array 1b4040 uint32_t cruiseZoneTaken 72  # per cruise zone (attractor group): 1 while an AI car holds it (gameTakeCruiseZone sets, gameClearCruiseZone clears, gameInitCruiseZones zeroes the 0x48, gamePickCruiseZone tests)
+array 183918 uint32_t skidMarkHeading 1500  # SkidMarks (+0x163570) per-mark table, +0x203a8: the cs heading when the mark was last stretched (float; skidmarkAddSkidMark, skidmarkStretchOldSkidMark)
+array 185088 uint32_t skidMarkHeadingTurn 1500  # SkidMarks +0x21b18 per mark: the heading changes summed while stretching (float), under 0.10472 (skidmarkStretchOldSkidMark)
+array 1867f8 uint32_t skidMarkPitch 1500  # SkidMarks +0x23288 per mark: the cs pitch when last stretched (float)
+array 187f68 uint32_t skidMarkPitchTurn 1500  # SkidMarks +0x249f8 per mark: the pitch changes summed (float)
+array 1896d8 uint32_t skidMarkColour 1500  # SkidMarks +0x26168 per mark: the colour (smcSkidColors r | g << 8 | b << 16; draw adds the alpha)
+array 18ae48 uint32_t skidMarkMaterial 1500  # SkidMarks +0x278d8 per mark: the tire material, the smcSkidColors index (draw, skidmarkStretchOldSkidMark)
+array 18c5b8 uint32_t skidMarkAge 1500  # SkidMarks +0x29048 per mark: its age in fields (skidmarkUpdate frees it past 480; draw fades by it)
+array 18dd34 uint32_t skidMarkForward 1500  # SkidMarks +0x2a7c4 per mark: 1 when laid moving forward (the sign of the speed; skidmarkStretchOldSkidMark)
+array 18f4a4 uint32_t skidMarkAged 1500  # SkidMarks +0x2bf34 per mark: set once the mark is old (no more stretching; skidmarkAddSkidMark clears it)
+1b3ba0 uint32_t trainNode10309 the hierhead * FreewayTrain::addNode keeps for a node of id 256 (word bits 7..17) added under kind 10309, instead of a car slot's +0x5c
+1b3ba8 uint32_t trainNode10310 the hierhead * FreewayTrain::addNode keeps for a node of id 256 added under kind 10310
+member 1aab10 Blimp 1 blimp
+member 1aace0 BurnMan 3 burnMans
+member 162e00 Clappers 1 clappers
+member 1ae670 Debris 5 debris
+member 1aaab0 DriveIn 1 driveIn
+member 162c00 Elevator 1 elevator
+member 1aa560 EnvHeli 1 envHeli
+member 1aaa00 FerrisWheel 1 ferrisWheel
+member 1ab420 FinalBoss 1 finalBoss
+member 163070 Freeway 1 freeway
+member 1aabc0 GasTank 2 gasTanks
+member 19e0c0 HealthStands 1 healthStands
+member 15057c Highway 2 highways  # the two highways (the second at +0x2454)
+member 154e30 HighwayDirector 1 highwayDirector
+member 1aa810 JunkJet 1 junkJet
+member 1633e0 LoopTank 1 loopTank
+member 19be40 Pickups 1 pickups
+member 162ee0 Prison 1 prison
+member 163570 FVector 6000 skidMarkCorners  # SkidMarks (+0x163570) +0: per mark its 4 corners (64 bytes a mark, x y z used; SkidMarks::draw copies them into the packet from this + 64 * i)
+member 17ac70 IlnkList 1500 skidMarksUsedNodes  # SkidMarks +0x17700: the used list's nodes (skidmarkInit ilnkListInit; skidmarkUpdate and draw walk +8 next; head skidMarksUsedHead)
+member 17f2c0 IlnkList 1500 skidMarksFreeNodes  # SkidMarks +0x1bd50: the free list's nodes (skidmarkInit; skidmarkAddSkidMark takes the first; head skidMarksFreeHead)
+array 1b3be0 uint32_t lockOnPoints 100  # _fvector* each (GetLockOn; lockOnPointCount of them; RegisterFodderLock appends)
+array 1b3fe0 uint32_t playerCruiseGroup 4  # (int32_t) per player: the attractor group (gamePickCruiseZone)
+member 19e2d0 PedWorldManager 1 pedWorldManager
+member 1a9c20 Helicopters 1 helicopterSet  # TheGame's Helicopters object (0x940 bytes to the EnvHeli at +0x1aa560): the Helicopters:: methods get it as this (signature facts ?Helicopters now conflict with the "self TheGame 0x1a9c20" facts in helicop.cpp, e.g. InitHelisBefore's nextByte loop helicop.cpp:1535); the four scattered TheGame fields are its +0, +0x13, +0x630 (Helicopter[3]) and +0x930. Uses to regenerate: helicop.cpp (9), heliptool.cpp (2).

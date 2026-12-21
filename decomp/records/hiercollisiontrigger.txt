@@ -1,0 +1,7 @@
+# hiercollisiontrigger: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 14 0
+0 uint32_t word node word: id bits 18.., kind bits 7..17 into the td results
+4 uint32_t flags trigger flags: bit 0 player flag, bit 1 rain shelter, bit 2 point lights off (gameCheckTriggerTree)
+8 uint32_t tree _hierbsp* tested with bspPointTest
+c uint32_t volumeCount number of volumes at +0x10 (gameCheckTriggerTree)
+10 uint32_t volumes inline volume pointer array (+0x10 + 4 i; light/fog/ambient/reverb volumes by kind 0x1a..0x1d)

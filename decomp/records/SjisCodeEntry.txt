@@ -1,0 +1,5 @@
+# SjisCodeEntry: one entry of memCard's Shift-JIS conversion tables (4 bytes; ascii_table: one per run of ASCII characters, the run's first Shift-JIS code and its first character; ascii_special: 33 punctuation entries, the code and its character). Ascii2Sjis reads both, Sjis2Ascii searches ascii_special by the code's low byte.
+instances 0 4 0
+0 uint16_t sjisCode the Shift-JIS code (ascii_table: of the run's first character; Ascii2Sjis adds c - first)
+2 uint16_t ascii the ASCII character (ascii_table: the run's first; ascii_special: the punctuation's character)
+view 0 uint8_t sjisLow the code's low byte: Sjis2Ascii compares it with the pair's second byte

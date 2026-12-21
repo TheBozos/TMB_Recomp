@@ -1,0 +1,11 @@
+# Sysbit: the SDK libmpeg's bitstream reader (struct _sysbit, bit.cpp): a 64-bit window over a ring buffer, read by _sysbitGet / _sysbitNext / _sysbitFlush; _pack_header and _PES_packet read its position
+instances 0 2c 0
+0 uint64_t window the next bits, most significant first
+8 uint32_t origin where the stream starts (uint8_t *)
+c uint32_t next the next byte to take into the window (uint8_t *)
+10 uint32_t bits bits in the window
+18 uint64_t position bits read since the origin (_PES_packet copies it to PES +0x28 / +0x20)
+view 18 uint32_t positionLow the position's low word (_PES_packet)
+20 uint32_t bufferStart the ring buffer (uint8_t *)
+24 uint32_t bufferEnd the ring buffer's end
+28 uint32_t bufferSize the ring buffer's size

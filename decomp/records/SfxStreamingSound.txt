@@ -1,0 +1,19 @@
+# SfxStreamingSound: a streamed positional effect (the game's class SFXStreamingSound: a StreamingSound, 0x50, plus +0x50..+0x5f; arrays of them in AmbientSoundManager at a 0x60 stride). Size 0x60 from that stride. StreamingSound is a fixed-address record, so its fields are repeated here.
+instances 0 60 0
+0 uint32_t handle +0x0: stream handle (updateSFXStreamingSound); initSFXStreamingSound clears
+4 uint32_t sector +0x4: the stream's disc location, the file's first word (initSFXStreamingSound), passed to snd_PlayVAGStreamByLocCB
+8 uint32_t waitStart +0x8: field count stamped by setState(3, waiting)
+c uint32_t stopStart +0xc: field count stamped by setState(0); the fade runs 48 fields from it (updateSFXStreamingSound)
+10 uint32_t priority +0x10: initSFXStreamingSound arg d; slot stealing compare (evaluateSFXState)
+14 uint32_t voiceSlot +0x14: stream slot (0/1, -1 none) (initSFXStreamingSound, evaluateSFXState)
+18 uint32_t range +0x18: audible range, the manhattan distance must be under it (initSFXStreamingSound arg a)
+1c uint32_t mixInner +0x1c: inner range of the mix (initSFXStreamingSound arg b)
+20 uint32_t mixOuter +0x20: outer range of the mix (initSFXStreamingSound arg c)
+28 uint32_t maxWaitSeconds +0x28: (float) 2.0 set by the constructor
+30 uint32_t positionX +0x30: (float) position x (initSFXStreamingSound); the mix's point
+34 uint32_t positionY +0x34: (float) position y
+38 uint32_t positionZ +0x38: (float) position z
+40 uint32_t state +0x40: _ambientSoundState (0 stopping, 1 starting, 2 playing, 3 waiting, 4 done); initSFXStreamingSound sets 4
+50 uint32_t stopped +0x50: set when a requested stop (+0x54) has faded out (updateSFXStreamingSound); init clears
+54 uint32_t stopRequested +0x54: fade out and stop (updateSFXStreamingSound); init clears
+5c uint32_t kind +0x5c: initSFXStreamingSound arg e; kinds 5 and 6 stop by game state (updateSFXStreamingSound)

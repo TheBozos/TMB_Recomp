@@ -1,0 +1,18 @@
+# Clappers: the level's clapper trap, two walls that clap shut on cars (the game's class Clappers, TheGame +0x162e00; levels 7, 1 and 19): its two side points, the cameras and cars it holds, the two animations and the stage machine (Init, ClapperCheck, ClapperHit, ClapperUpdate). Size 0x90: up to the next TheGame object (the Smashers at +0x162e90).
+instances 0 90 0
+member 0 FVector 2 points  # the two sides' points (Init: (-185, 0, 40) / (195, 0, 40) on level 7); a held camera looks from points[0] or points[1] (ClapperUpdate, detachCamera)
+array 20 uint32_t cameraSlots 4  # per view: the car whose camera the clapper took (ClapperUpdate detachCamera), given back by ClapperCheck (reattachCamera)
+array 30 uint32_t hitSlots 4  # the Vehicles caught (ClapperUpdate; their +0x480 set), released by ClapperCheck (+0x480 cleared)
+member 40 AnimHandle 1 anim1  # the first animation (0x13ed / 0x13ec): the clap; ClapperHit slows it
+member 4c AnimHandle 1 anim2  # the second animation: the reopening
+58 uint32_t stage 0 none, 1..6 the clap cycle (ClapperCheck's table 0x4e4ce0)
+5c uint32_t side1X (float) the first side's point x for the hit distance (ClapperHit)
+60 uint32_t side1Y (float) the first side's point y
+64 uint32_t side2X (float) the second side's point x
+68 uint32_t side2Y (float) the second side's point y
+6c uint32_t timer the stage timer in fields (timerGetFieldsLastFrame counts it down; ClapperCheck)
+70 uint32_t hitId1 the first side's hit id (0x2776 / 0x2719): ClapperHit compares the hit's u16 +0x2e; dispatchHit's id (ClapperUpdate)
+74 uint32_t hitId2 the second side's hit id (0x2775 / 0x271a)
+78 uint32_t side1Pressed the first side pressed (ClapperHit; ClapperClearHits clears)
+7c uint32_t side2Pressed the second side pressed
+80 uint32_t closed closed on a car (ClapperHit; ClapperUpdate does nothing while set; ClapperClearHits clears)

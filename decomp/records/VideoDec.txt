@@ -1,0 +1,23 @@
+# VideoDec: the movie player's MPEG decoder (the game's videoDec, Sony's ezmpeg VideoDec, 0xb8 bytes): the sceMpeg at its head (+0..+0x47), the IPU input ring ViBuf at +0x48 (+0x48..+0xa7; ViBuf offsets in the comments), the decoder state and the interrupt handler ids.
+size b8
+starts 4c4a30
+0 uint32_t width sceMpeg.width: the picture's width (decBs0 centres it in 640: (640 - width) / 2; disp builds DISPLAY2 from it)
+4 uint32_t height sceMpeg.height: the picture's height (decBs0: (448 - height) / 4; disp: DISPLAY2 vertical offset 0x28 at 0x170, 8 at 0x1b0)
+8 uint32_t frameCount sceMpeg.frameCount: pictures decoded; 0 on the first picture (decBs0's one-time setup)
+48 uint32_t bufData viBuf.data (+0): the ring's 2 KB blocks (viBufCreate)
+4c uint32_t bufTag viBuf.tag (+4): the DMA chain tags, uncached (& 0x0fffffff | 0x20000000; viBufCreate, viBufReset)
+50 uint32_t bufBlocks viBuf.n (+8): the ring's size in 2 KB blocks (viBufCreate; viBufBeginPut, viBufAddDMA divide by it)
+54 uint32_t dmaStart viBuf.dmaStart (+0xc): the first block handed to DMA channel 4 (viBufReset 0; viBufAddDMA moves it on)
+58 uint32_t dmaN viBuf.dmaN (+0x10): the blocks queued for DMA (viBufAddDMA, viBufCount, viBufBeginPut)
+5c uint32_t readBytes viBuf.readBytes (+0x14): bytes put but not yet queued (viBufEndPut adds, viBufAddDMA takes the whole blocks, viBufFlush rounds up)
+60 uint32_t buffSize viBuf.buffSize (+0x18): the ring's bytes = n << 11 (viBufCreate)
+88 uint32_t sema viBuf.sema (+0x40): the ring's semaphore (CreateSema in viBufCreate; every viBuf call waits on it)
+8c uint32_t isActive viBuf.isActive (+0x44): the IPU feed runs (viBufReset 1, viBufStopDMA 0, viBufRestartDMA 1)
+90 uint64_t totalBytes viBuf.totalBytes (+0x48): bytes put in all (viBufEndPut adds; viBufCreate 0)
+98 uint32_t ts viBuf.ts (+0x50): the TimeStamp ring (timeStamp_36, 0x18 bytes each; viBufCreate)
+9c uint32_t tsCount viBuf.n_ts (+0x54): the TimeStamp ring's size (viBufCreate; viBufReset clears that many)
+a0 uint32_t tsQueued viBuf.count_ts (+0x58): stamps held (viBufPutTs, viBufGetTs, viBufModifyPts)
+a4 uint32_t tsWrite viBuf.wt_ts (+0x5c): the next stamp slot written (viBufPutTs)
+a8 int32_t state the decoder state: 0 running, 1 aborted (videoDecAbort), 2 flushed (videoDecFlush), 3 ended (videoDecMain); videoDecGetState/SetState
+b0 uint32_t dmacHandlerId the DMAC handler id: AddDmacHandler(2, ...) in the movie start, RemoveDmacHandler(2, it) at its end
+b4 uint32_t vblankHandlerId the INTC handler id: AddIntcHandler(2 (vblank), ...) in the movie start, RemoveIntcHandler(2, it) at its end

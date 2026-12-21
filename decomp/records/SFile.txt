@@ -1,0 +1,16 @@
+# SFile: newlib's FILE (struct __sFILE, 0x58 bytes in this libc): the stdio stream; std() in findfp.c fills one for stdin/stdout/stderr (the _reent's three streams) with its flags, descriptor and the __sread/__swrite/__sseek/__sclose hooks
+instances 0 58 0
+0 int32_t p the buffer's current position (_p; std clears it)
+4 int32_t readLeft read space left for getc (_r; std clears it)
+8 int32_t writeLeft write space left for putc (_w; std clears it)
+c int16_t flags the stream flags (_flags; std's second argument)
+e int16_t file the file descriptor (_file; std's third argument)
+10 int32_t bufBase the buffer's base (_bf._base; std clears it)
+14 int32_t bufSize the buffer's size (_bf._size)
+18 int32_t lineBufSize 0 or -_bf._size for line buffering (_lbfsize; std clears it)
+1c int32_t cookie the cookie passed to the hooks (_cookie; std sets the stream itself)
+20 int32_t readFn the read hook (_read: __sread 0x21d760)
+24 int32_t writeFn the write hook (_write: __swrite 0x21d7c8)
+28 int32_t seekFn the seek hook (_seek: __sseek 0x21d848)
+2c int32_t closeFn the close hook (_close: __sclose 0x21d8b0)
+54 int32_t reent the owning struct _reent (_data; std's fourth argument)

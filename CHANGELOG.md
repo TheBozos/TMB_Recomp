@@ -7,6 +7,12 @@ under "Unreleased" as they land, then move them under the new version's heading 
 
 ## [Unreleased]
 
+### Changed
+- **The game's code is now our C++**: its 3,303 routines are decompiled (`decomp/`) instead of recompiled from the
+  disc's program when the game is built. It plays the same, checked bit for bit on the scripted one-player and
+  four-player matches. `tmb.exe` is about half the size.
+- BozoEngine 0.7.92 (from 0.7.79).
+
 ## [0.11.0] - 2026-12-16
 
 ### Changed

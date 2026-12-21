@@ -1,0 +1,16 @@
+# RigidDebris: one rigid-body debris record (the game's class RigidDebris; a pool of 20 records of 0x710 bytes at RigidDebris_rigidDebris).
+instances 0 710 0
+4 uint32_t kind the shape kind: 2 pole, 3 pyramid, 4 cylinder, 5 point cloud (config*; picks RigidDebris_COLLIS_FUNK)
+8 uint32_t state 0 free, 1 hit, 2 ready (createInstance, initFromDestructible, takeHit, update)
+c uint32_t destructible the Destructible it came from (initFromDestructible)
+10 uint32_t restCount rest steps: counted while slow, settled from 20 (update); 0 when hit (takeHit)
+member 20 RigidBody 1 body  # its rigid body
+110 uint32_t cs its cs (_cs: +0xc/+0xd bytes, +0x10 position, +0x20 matrix); cleared at RigidDebris::init
+708 uint32_t gravity (float) the mass term, gravity z (config*: mass * constants; update applies (0, 0, this))
+70c uint32_t hitBounce (float) 0.1, 0.03 or 0.2 by type (initFromDestructible); takeHit gives it to the hit info's +0xc
+174 uint32_t pointCount (int32_t) the collision points' count (config*: 8 box, 5 pyramid, 2 pole, by the cloud); update loops over the points and the contacts with it
+member 500 HdResult 8 contacts  # the points' collision results (0x40 each from +0x500, pointCount of them): update pushes the hit ones (+0x30) not resting (+0x31), and the bounce uses depth (+0x24), handle (+0x2c) and surface (+0x2e)
+700 float friction setFriction's first argument: the friction while still moving (update's bounce, restCount non-zero)
+704 float friction2 setFriction's second argument, passed with the first in the moving bounce (update)
+array 178 uint8_t pointFlags 50  # one flag byte per collision point (+0x178 + i, i < pointCount +0x174), cleared by the config routines and before each update
+array 1aa uint8_t contactFlags 50  # a second flag byte per collision point (+0x1aa + i), cleared with pointFlags (configCylinder and the others)

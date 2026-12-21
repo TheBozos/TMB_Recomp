@@ -1,0 +1,62 @@
+# input.cpp's stack frames: offsets from sp once the routine opened its frame
+frame inputSetInputMode__Fi InputSetInputModeFrame 20
+10 uint64_t savedRa
+
+frame inputUpdate__Fv InputUpdateFrame b0
+0 uint32_t nextPort the next port number (port + 1), reloaded into s7 after the slot loop
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedS3
+50 uint64_t savedS4
+60 uint64_t savedS5
+70 uint64_t savedS6
+80 uint64_t savedS7
+90 uint64_t savedFp
+a0 uint64_t savedRa
+
+frame inputUpdateState__Fii InputUpdateStateFrame 80
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedS4
+50 uint64_t savedS5
+60 uint64_t savedS6
+70 uint64_t savedRa
+
+frame inputSetActuator__FiUcUci InputSetActuatorFrame 60
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedS4
+50 uint64_t savedRa
+
+frame inputGetShellAnalogInput__Fii InputGetShellAnalogInputFrame 70
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedS4
+50 uint64_t savedS5
+60 uint64_t savedRa
+
+frame inputInit__Fv InputInitFrame 160
+80 uint32_t nextPort the next port number (port + 1), reloaded into fp after the slot loop
+84 uint32_t collisionMagnitudeCursor pointer into GameBss collisionMagnitude[] (base -0x1743b0), +4 per pad
+88 uint32_t collisionDurationCursor pointer into GameBss collisionDuration[] (base -0x1743a0), +4 per pad
+8c uint32_t springCoefficientCursor pointer into GameBss springCoefficient[] (base -0x174390), +4 per pad
+90 uint32_t springSaturationCursor pointer into GameBss springSaturation[] (base -0x174380), +4 per pad
+94 uint32_t springDeadbandCursor pointer into GameBss springDeadband[] (base -0x174370), +4 per pad
+98 uint32_t springOffsetCursor pointer into GameBss springOffset[] (base -0x174360), +4 per pad
+9c uint32_t largeActuatorEffectIdCursor pointer into GameBss largeActuatorEffectId[] (base -0x174350), +4 per pad
+b0 uint32_t smallActuatorDurationCursor pointer into GameBss smallActuatorDuration[] (base -0x1743d0), +4 per pad
+a0 uint64_t[2] a3Spill a3's quad (the per-pad cursor) kept across padPortOpen (sq/lq)
+
+frame inputGetInput__Fii InputGetInputFrame 50
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedRa

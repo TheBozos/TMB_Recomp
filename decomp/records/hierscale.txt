@@ -1,0 +1,13 @@
+# hierscale: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 30 0
+0 uint64_t word node word doubleword (opcode 30); invented name (hierScaleNode)
+8 int16_t childCount child count ("has scale": 0 skips the node)
+c uint32_t keepViews non-zero copies the view matrices unscaled
+10 float offsetX eye offset added before scaling
+14 float offsetY eye offset
+18 float offsetZ eye offset
+20 float scaleX scale matrix diagonal
+24 float scaleY scale matrix diagonal
+28 float scaleZ scale matrix diagonal
+2c uint32_t firstChild first child pointer (array from +0x2c, cursor +0x30)
+view 4 uint32_t boundsWord non-zero replaces the traversal's bounds word

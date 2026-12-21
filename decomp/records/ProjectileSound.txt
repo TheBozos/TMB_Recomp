@@ -1,0 +1,17 @@
+# ProjectileSound: a projectile's sounds in flight (the game's class ProjectileSound, the base of WeaponSound at Weapon +0x13c). Size 0x40: the end of the last field initProjectileSound sets (+0x3c); WeaponSound's own fields start at +0x44.
+instances 0 40 0
+4 uint32_t shotPlayed +0x4: type 0x11 (weapon 17) shot sound played; activateWeaponSound sets/clears, terminateProjectileSound(0x11) clears
+8 uint32_t launchFlag +0x8: launch pending; updateProjectileSound clears it and plays gSpWeaponBanks[4] sound 5
+c uint32_t initZeroC +0xc: cleared by initProjectileSound; no reader seen
+10 uint32_t stamp +0x10: field count (initProjectileSound; type/weapon 4: activateWeaponSound, updateProjectileSound 15-field gap)
+14 uint32_t grimLoop +0x14: scythe loop handle, type 0x1a sound 6 (updateGrimSpecialSound, terminateProjectileSound)
+18 uint32_t heightLoop +0x18: type 0xc loop when the vehicle is over 200 high, gGeneralBank[1] sound 0x1d (updateProjectileSound)
+1c uint32_t bounceHandle +0x1c: ricochet bounce sound handle (updateRichochetBounce, updateProjectileSound)
+20 uint32_t loopHandle +0x20: the projectile type's loop handle (updateProjectileSound, terminateProjectileSound)
+24 uint32_t bounceStamp +0x24: field count at the last bounce; the type 7 fade runs 90 fields from it
+28 uint32_t bounced +0x28: bounce sound fading (updateRichochetBounce, updateProjectileSound)
+2c uint32_t startStamp +0x2c: field count at init / type 0x1a start; the grim loop stops 181 fields after (updateGrimSpecialSound)
+30 uint32_t level +0x30: 0x3fff (full level) at init and for type 0x15 (updateProjectileSound)
+34 uint32_t launchStamp +0x34: field count of the launch sound (updateProjectileSound)
+38 uint32_t launched +0x38: launch sound started; type 0x17 stops its loop while set; terminateProjectileSound(0x17) clears
+3c uint32_t secondLaunchPending +0x3c: second launch sound (sound 6) due 12 fields after +0x34; also picks the wide mix for types 0x17/0x18

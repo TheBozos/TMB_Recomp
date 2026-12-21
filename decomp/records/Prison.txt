@@ -1,0 +1,28 @@
+# Prison: the prison level's script object: the island boat, the doors' state, the cranes (the game's class Prison, TheGame +0x162ee0); size up to the next TheGame member (the freeway at +0x163070); its PrisonLevelSound at +0x11c.
+instances 0 190 0
+0 uint32_t islandNode the island's node (id 10200, prisonAddNode); its float +0x14 the island height (prisonUpdateIslandTrans)
+f8 uint32_t state the level's state 0..5: doors / drawbridge / gates (prisonUpdate's table at 0x4e77b0; prisonUpdateTransitionPoints)
+fc uint32_t islandSpeed (float) the island's sinking speed, 4/3 at prisonInitBefore, eased (prisonUpdateIslandTrans)
+104 uint32_t craneFlags cranes destroyed: bit 0 the right one, bit 1 the left (prisonTriggerCraneDestruct, prisonUpdateCraneDestruct)
+108 uint32_t craneRightCounter frames since the right crane fell; its dust puffs by time, switch on past 320 (prisonUpdateCraneDestruct)
+118 uint32_t craneSwitch the crane switch turned on once any crane fell (prisonTriggerCraneDestruct)
+member d4 ElectrocutionPeds 1 electrocutionPeds
+10c uint32_t craneLeftCounter frames since the left crane fell; its dust puffs by time, its switch on past 320 (prisonUpdateCraneDestruct)
+110 uint32_t craneRightSwitchNode the right crane's switch, hierSetSwitch(.., 1) once craneRightCounter passes 320 (prisonUpdateCraneDestruct)
+114 uint32_t craneLeftSwitchNode the left crane's switch, hierSetSwitch(.., 1) once craneLeftCounter passes 320 (prisonUpdateCraneDestruct)
+member 11c PrisonLevelSound 1 levelSound
+member 80 AnimHandle 6 innerDoorAnims  # the inner doors' six animation handles (model 0x1450 anims 11..16, 0xc apart; prisonInitAfter sets them to frame 1, prisonUpdateInnerDoorsClosed starts them)
+4 uint32_t dockSwitchNode node 10208 (prisonAddNode switches it off); switched on once the island has docked (prisonUpdateDrawBridgeOpen)
+8 uint32_t aiCarsSwitchNode node 10213 (prisonAddNode switches it off); switched on after the AI cars are set or enabled (prisonUpdateDrawBridgeOpen)
+c uint32_t doorSwitchNodeA node 10215 (prisonAddNode switches it off); on once firstDoorAnim is done (prisonUpdateDrawBridgeClosed)
+10 uint32_t doorSwitchNodeB node 10216 (prisonAddNode switches it off); on once firstDoorAnim is done (prisonUpdateDrawBridgeClosed)
+member 14 AnimHandle 1 firstDoorAnim  # model 0x1450 anim 1 (prisonInitAfter); started with the inner doors (prisonUpdateInnerDoorsClosed)
+member 20 AnimHandle 1 sideGatesAnim  # anim 3; started when the drawbridge closes (prisonUpdateDrawBridgeClosed), checked by prisonUpdate's sound and prisonUpdateDrawBridgeOpen
+member 2c AnimHandle 1 guardGateAnim  # anim 4; started when the island docks (prisonUpdateDrawBridgeOpen), prisonUpdateGatesOpenBridgeUp
+member 38 AnimHandle 2 dockedAnims  # anims 5, 6; started when the island docks (prisonUpdateDrawBridgeOpen)
+member 50 AnimHandle 1 gateLeftAnim  # anim 7; started when the drawbridge closes, paused by prisonUpdateDrawBridgeOpen
+member 5c AnimHandle 1 gateRightAnim  # anim 8; as gateLeftAnim
+member 68 AnimHandle 1 bridgeAnim  # anim 9 (prisonInitAfter puts it on frame 1); prisonGuardTowerDestroyed, prisonUpdateGatesOpenBridgeMovingDown
+member 74 AnimHandle 1 bridge2Anim  # anim 10 (frame 1 at prisonInitAfter; rampAnim too only when it is set)
+member c8 AnimHandle 1 rampAnim  # anim 20 (prisonInitAfter)
+100 uint32_t innerDoorClock the inner doors' clock: counts timerGetFieldsLastFrame fields, 3600 on the pad cheat; cleared by prisonInitBefore / InitForReplay (prisonUpdateInnerDoorsClosed)

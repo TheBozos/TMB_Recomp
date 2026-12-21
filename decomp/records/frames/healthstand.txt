@@ -1,0 +1,42 @@
+# healthstand.cpp's stack frames: offsets from sp once the routine opened its frame
+frame handleTrigger__12HealthStandsP9_tdResultP7Vehicleb HealthStandsHandleTriggerFrame 50
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedRa
+
+frame InitAfterDbLoad__12HealthStandsi HealthStandsInitAfterDbLoadFrame 40
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedRa
+
+frame healthStandsUpdate__Fv HealthStandsUpdateFrame 90
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedS4
+50 uint64_t savedS5
+60 uint64_t savedRa
+70 uint32_t savedF20 (float)
+78 uint32_t savedF21 (float)
+80 uint32_t savedF22 (float)
+
+frame update__12HealthStands HealthStandsUpdate2Frame e0
+4 uint32_t hitVectorY the zero hit's direction y, 1.0 (float); the vector (0, 1, 0, 0) is at sp
+10 uint32_t playerBase the game's players base (game +0x1abe50), reloaded per stand
+20 uint64_t savedS0
+30 uint64_t savedS1
+40 uint64_t savedS2
+50 uint64_t savedS3
+60 uint64_t savedS4
+70 uint64_t savedS5
+80 uint64_t savedS6
+90 uint64_t savedS7
+a0 uint64_t savedFp
+b0 uint64_t savedRa
+c0 uint32_t savedF20 (float)
+c8 uint32_t savedF21 (float)
+d0 uint32_t savedF22 (float)

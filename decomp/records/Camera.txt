@@ -1,0 +1,44 @@
+# Camera: the game's camera (TheGame +0x14c0d0): its state per view (0..3) in tables, its view blocks and line-of-sight
+# buffers (camera.cpp's comment above Camera::GetClosestVehicleInFov).
+instances 3a3c20 4490 1
+window
+member 20 CameraView 4 views
+member e60 CameraLos 4 los
+member 4160 FVector 4 eyeTarget  # wanted camera position per view: v + M * (0, current offsetY, current offsetZ) + blur, z raised by v's topHeightMid and groundLift (Update)
+member 41a0 FVector 4 eye  # camera position per view: eased toward eyeTarget (x/y by lookEaseRate, z by zoom rate), copied to the view cs position +0x10 (Update)
+member 4260 FVector 4 blur
+array 0 uint32_t pov 4
+array 10 uint32_t savedPov 4
+array 42a0 uint32_t cs 4
+array 42b0 uint32_t csFollowed 4
+array 42c0 uint32_t vehicle 4
+array 42d0 uint32_t wantedOffsetY 4  # (float) wanted chase offset along the vehicle's y (back) per view: pair[0] of the POV offset set (SetCameraPOV); Sweet Tooth armed -15
+array 42e0 uint32_t chaseRange 4
+array 42f0 uint32_t clippedChaseRange 4  # (float) chaseRange shortened by the LOS probe hits (eased back toward chaseRange when clear); scales the pull along the look (Update)
+array 4300 uint32_t wantedOffsetZ 4  # (float) wanted chase height per view: pair[1] of the POV offset set (SetCameraPOV); Sweet Tooth armed +10 unless pov 4
+array 4310 uint32_t transSmoother 4  # (float) base camera-point ease rate per view: SetCameraOffsets f15 = TheGame cameraTransSmoother, Init 0.09f; Update scales it by turn rate
+array 4320 uint32_t lookEaseRate 4  # (float) current eye ease rate per view, eased toward the transSmoother-derived rate (Update); SetCameraPOV sets 0.001f
+array 4330 uint32_t pitch 4  # (float) chase camera pitch per view, eased toward the vehicle cs pitch (+0x60) within 5 degrees; Init 0 (Update)
+array 4340 uint32_t groundLift 4  # (float) extra height per view added to the eye and the cs z: eased up when the camera is under 7 over drivable ground, +1.0 on groundBump (Update)
+array 4350 uint32_t spareOffset 4  # (float) per view: SetCameraOffsets' last float (f17; TheGame::SetCameraOffsets passes 0); Init 0.0f; no reader seen
+array 4380 uint32_t collisionX 4
+array 4390 uint32_t blurAlpha 4  # (float) motion blur alpha per view, eased toward 90 / 0 (UpdateMotionBlur, setAlpha); Init 0
+array 43a0 uint32_t blurEnlarge 4  # (float) motion blur enlarge per view, eased toward 90 / 0 (UpdateMotionBlur, setEnlarge); Init 0
+array 43b0 uint32_t pitchZoom 4  # (float) zoom factor per view, 0.5..1.5 from the pitch over 20 degrees, 0.5 default; scales the eye pull (Update); Init 0
+array 43c0 uint32_t offsetY 4  # (float) current chase y offset per view, eased toward wantedOffsetY; SetCameraPOV copies wantedOffsetY for pov 1..4 (Update)
+array 43d0 uint32_t offsetZ 4  # (float) current chase height per view, eased toward wantedOffsetZ; SetCameraPOV copies wantedOffsetZ for pov 1..4 (Update)
+array 43e4 uint32_t collisionA 4
+array 43f4 uint32_t collisionB 4
+array 4404 uint32_t reset 4
+array 4414 uint32_t forceRequest 4
+array 4424 uint32_t forcedPov 4
+array 4434 uint32_t allowPov4 4  # flag per view: TogglePOV steps 3 -> 4 only when set (and no force request); Init 1
+array 4444 uint32_t losClear 4
+array 4454 uint32_t addHeight 4  # flag per view = TheGame cameraAddHeight != 0 (TheGame::SetCameraOffsets); Update gates the slope-pitch target on it (unless pov 4)
+array 4464 uint32_t slopeAdjust 4  # flag per view = TheGame cameraSlopeAdjust != 0 (TheGame::SetCameraOffsets); Init 1; Update: ground test without HAT, pitch/zoom easing
+array 4474 uint32_t groundBump 4  # flag per view: when set Update adds 1.0 to groundLift and clears it; no writer seen setting it
+43e0 uint32_t viewCount Camera +0x43e0: number of player views (Camera::Update, rt, sound, vehicle loops)
+# viewMatrix[4] at +0x4060: each view's matrix, copied there by mathfCopyMatrix (64 bytes each)
+member 4060 Matrix4 4 viewMatrix
+# lastPosition[4] at +0x4220: the followed vehicle's last position, by view
+member 4220 FVector 4 lastPosition

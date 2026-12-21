@@ -1,0 +1,9 @@
+# Vt_reset: the game's _vt$5reset, reset's vtable (GCC 2: 8-byte entries {int16 this delta, int16, function}): +8 writeKeys, +0x10 readKey, +0x18 oldStyleRead.
+size 20
+starts 4e78d8
+8 uint16_t writeKeysDelta writeKeys entry: this delta (resetcom::write)
+c uint32_t writeKeysFn writeKeys entry: reset::writeKeys
+10 uint16_t readKeyDelta readKey entry: this delta (int16; resetcom::read per key)
+14 uint32_t readKeyFn readKey entry: reset::readKey
+18 uint16_t oldStyleReadDelta oldStyleRead entry: this delta (resetcom::read, versions 1.0..1.4)
+1c uint32_t oldStyleReadFn oldStyleRead entry: reset::oldStyleRead

@@ -1,0 +1,12 @@
+# GasTank: one of the city level's two rolling gas tanks (the game's class GasTank, TheGame +0x1aabc0, 0x90 apart: InitForReplay's game + 0x1aabc0 + which * 0x90).
+instances 0 90 0
+4 uint32_t falling set by TakeHit at 0 hit points: the tank rolls (UpdateGasTank)
+8 uint32_t dead set when the building's fall is over (UpdateFalling); nothing updates then
+c uint32_t landed set when it reaches its landing point; UpdateFalling then runs the building's fall
+10 uint32_t which tank 0 or 1 (InitGasTankAfter); picks start, landing point, animation 0x28d6/0x28d8
+14 uint32_t hitPoints 10 at InitGasTankAfter; TakeHit subtracts the damage
+34 uint32_t forwardSpeed (float) the step vector (+0x30) y: 2.199 while rolling (UpdateGasTank)
+38 uint32_t verticalSpeed (float) the step vector z: 1.5 at TakeHit, -0.025 a frame, 0.75 on a bounce (UpdateGasTank)
+80 uint32_t switchNode the hierarchy switch node: hierSetSwitch 1 on landing, 2 when dead, 0 at InitForReplay
+84 uint32_t cs its cs record (csCreate at InitGasTankAfter)
+88 uint32_t hier its hierarchy; the cs's first word (InitGasTankAfter)

@@ -1,0 +1,6 @@
+# CTODLinkList: the time-of-day key list (the game's class CTODLinkList): a count, the first and last node indexes, then 12 nodes of 0x14 bytes from +0xc ({-1, -1, -1, -1, todInfo slot *}, ClearNode). Size 0xfc: 0xc + 12 * 0x14 (the constructor's 12 nodes).
+instances 0 fc 0
+0 int32_t count entries held (GetNumEntries; AddEntry while under 12)
+4 int32_t first first node index, -1 empty
+8 int32_t last last node index, -1 empty
+member c LinkNode 12 nodes  # the list's 12 nodes (constructor; FindFreeNode walks them by 0x14)

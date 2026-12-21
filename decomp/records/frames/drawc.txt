@@ -1,0 +1,35 @@
+# drawc.cpp's stack frames: offsets from sp once the routine opened its frame
+frame drawInit__Fv DrawInitFrame 10
+0 uint64_t savedRa
+
+frame drawNonTexSprite__FiG6QwDataP6QwDataT2 DrawNonTexSpriteFrame 120
+0 uint64_t giftagLow the GIF tag's first doubleword (giftag), read through s7/s5 = sp
+8 uint64_t giftagHigh the GIF tag's second doubleword
+10 uint32_t scaleX the scale quadword's x, 1.0 (float); the quadword goes to drawcSetupAsm / vf30
+18 uint32_t scaleZ the scale quadword's z, -1.0 (float)
+20 uint16_t vertexCount halfword 0 of the VU0 count header quadword: n
+30 uint32_t onesX the ones quadword copied 2n times to VU0 memory: x = 1.0 (float)
+34 uint32_t onesY y = 1.0 (float)
+38 uint32_t onesZ z = 1.0 (float)
+3c uint32_t onesW w = 1.0 (float); also the unit matrix at sp + 0x40 follows
+70 uint32_t transX the matrix's translation row (sp + 0x70): the view's world-eye x (float)
+74 uint32_t transY world-eye y (float)
+78 uint32_t transZ world-eye z (float)
+7c uint32_t transW 1.0 (float)
+40 uint32_t[16] viewMatrix the unit matrix with the world-eye translation row (s1), handed to drawcSetupAsm
+
+frame drawLines__FiG6QwDataP6QwDataT2 DrawLinesFrame 110
+0 uint64_t giftagLow the GIF tag's first doubleword (giftag), read through s7/s5 = sp
+8 uint64_t giftagHigh the GIF tag's second doubleword
+10 uint32_t scaleX the scale quadword's x, 1.0 (float); the quadword goes to drawcSetupAsm / vf30
+18 uint32_t scaleZ the scale quadword's z, -1.0 (float)
+20 uint16_t vertexCount halfword 0 of the VU0 count header quadword: n
+30 uint32_t onesX the ones quadword copied 2n times to VU0 memory: x = 1.0 (float)
+34 uint32_t onesY y = 1.0 (float)
+38 uint32_t onesZ z = 1.0 (float)
+3c uint32_t onesW w = 1.0 (float); also the unit matrix at sp + 0x40 follows
+70 uint32_t transX the matrix's translation row (sp + 0x70): the view's world-eye x (float)
+74 uint32_t transY world-eye y (float)
+78 uint32_t transZ world-eye z (float)
+7c uint32_t transW 1.0 (float)
+40 uint32_t[16] viewMatrix the unit matrix with the world-eye translation row (s0), loaded into vf17..vf20

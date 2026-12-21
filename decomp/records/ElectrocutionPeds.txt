@@ -1,0 +1,7 @@
+# ElectrocutionPeds: the prison's three electric chair peds (the game's class ElectrocutionPeds, Prison +0xd4). Size 0x24: the end of its last field (the per-chair words +0x18..+0x20).
+instances 0 24 0
+array 0 uint32_t peds 3  # the chairs' peds from the db (PedPimp::allocPedDbId 0xc10, 0xc08, 0xc08) (initAfter); ped 0's model places the light (update)
+c uint32_t state 0 idle, 1 sparking (timer over 600), 2 shocking (the light made), 3 fading the light (update; startShocking needs 0; s_restartShock clears it)
+10 uint32_t light the point light over the chairs (plightCreateWeapLight in update; cleanup destroys it)
+14 uint32_t timer shock timer: startShocking sets 610, update counts it down (also read by the prison's electrocution sound)
+array 18 uint32_t chairShockTimes 3  # per chair: mathfRand(0, 100) (initAfter); when the timer equals it the chair's ped starts its +0x7c animation (update)

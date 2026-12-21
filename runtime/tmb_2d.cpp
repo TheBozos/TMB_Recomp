@@ -11,6 +11,8 @@
 
 #include "tmb_own_pass.h"
 #include "tmb_port.h"
+#include "tmb_native_blocks.h"
+#include "tmb_original.h"
 #include "bozo/render/renderer.h"
 #include "bozo/libs/crt_math.h"
 #include "bozo/render/texture.h"
@@ -196,24 +198,24 @@ namespace tmb::twod
         uint32_t word(const uint8_t *rdram, uint32_t address)
         {
             uint32_t value;
-            std::memcpy(&value, rdram + (address & 0x1fffffcu), 4);
+            std::memcpy(&value, tmb::blocks::pageAt(rdram, address & 0x1fffffcu), 4);
             return value;
         }
         uint16_t half(const uint8_t *rdram, uint32_t address)
         {
             uint16_t value;
-            std::memcpy(&value, rdram + (address & 0x1fffffeu), 2);
+            std::memcpy(&value, tmb::blocks::pageAt(rdram, address & 0x1fffffeu), 2);
             return value;
         }
-        void setWord(uint8_t *rdram, uint32_t address, uint32_t value) { std::memcpy(rdram + (address & 0x1fffffcu), &value, 4); }
-        void setHalf(uint8_t *rdram, uint32_t address, uint16_t value) { std::memcpy(rdram + (address & 0x1fffffeu), &value, 2); }
+        void setWord(uint8_t *rdram, uint32_t address, uint32_t value) { std::memcpy(tmb::blocks::pageAt(rdram, address & 0x1fffffcu), &value, 4); }
+        void setHalf(uint8_t *rdram, uint32_t address, uint16_t value) { std::memcpy(tmb::blocks::pageAt(rdram, address & 0x1fffffeu), &value, 2); }
 
         // fontBuildPrim(size, character, packet): one glyph at the font's cursor, which then advances.
         void fontBuildPrimOverride(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
             if (!on())
             {
-                fontBuildPrim__FicP6QwData_0x1c4918(rdram, ctx, runtime);
+                tmb::original(fontBuildPrim__FicP6QwData_0x1c4918, rdram, ctx, runtime);
                 return;
             }
             const uint32_t gp = noteGp(getRegU32(ctx, 28));
@@ -233,7 +235,7 @@ namespace tmb::twod
             const int32_t x0 = static_cast<uint16_t>(half(rdram, record + 0x10u) + left), y0 = static_cast<uint16_t>(half(rdram, record + 0x12u) + top);
             const int32_t x1 = static_cast<uint16_t>(half(rdram, record + 8u) + x0), y1 = static_cast<uint16_t>(half(rdram, record + 0xau) + y0);
             uint32_t rgba;
-            std::memcpy(&rgba, rdram + record + 0x18u, 4);
+            std::memcpy(&rgba, tmb::blocks::pageAt(rdram, (record + 0x18u) & 0x1ffffffu), 4);
 
             // The sprite as two triangles: positions in GS pixels (12.4 / 16), texture coordinates over the 128 x 128 font.
             bozo::render::Vertex corners[4];
@@ -286,7 +288,7 @@ namespace tmb::twod
         {
             if (!on())
             {
-                fontDmaFontData__Fv_0x1c3fb8(rdram, ctx, runtime);
+                tmb::original(fontDmaFontData__Fv_0x1c3fb8, rdram, ctx, runtime);
                 return;
             }
             const uint32_t gp = noteGp(getRegU32(ctx, 28));
@@ -322,16 +324,16 @@ namespace tmb::twod
         float flt(const uint8_t *rdram, uint32_t address)
         {
             float value;
-            std::memcpy(&value, rdram + (address & 0x1fffffcu), 4);
+            std::memcpy(&value, tmb::blocks::pageAt(rdram, address & 0x1fffffcu), 4);
             return value;
         }
         double dbl(const uint8_t *rdram, uint32_t address)
         {
             double value;
-            std::memcpy(&value, rdram + (address & 0x1fffff8u), 8);
+            std::memcpy(&value, tmb::blocks::pageAt(rdram, address & 0x1fffff8u), 8);
             return value;
         }
-        int8_t byte(const uint8_t *rdram, uint32_t address) { return static_cast<int8_t>(rdram[address & 0x1ffffffu]); }
+        int8_t byte(const uint8_t *rdram, uint32_t address) { return static_cast<int8_t>((*tmb::blocks::pageAt(rdram, address & 0x1ffffffu))); }
 
         // A view's centre and size (viewGetCenter / viewGetWH), in GS pixels.
         struct View
@@ -475,11 +477,11 @@ namespace tmb::twod
             const uint32_t blips = std::min<uint32_t>(word(rdram, hud + 0x1cu), 100u);
             for (uint32_t i = 0; i < blips; ++i)
             {
-                if (rdram[(hud + 0x534u + i) & 0x1ffffffu] == 0u)
+                if ((*tmb::blocks::pageAt(rdram, (hud + 0x534u + i) & 0x1ffffffu)) == 0u)
                     continue;
                 const float x = static_cast<float>(centreX + static_cast<int32_t>(word(rdram, hud + 0x20u + 4u * i))) / 16.0f;
                 const float y = static_cast<float>(centreY - static_cast<int32_t>(word(rdram, hud + 0x1b0u + 4u * i))) / 16.0f;
-                const uint32_t r = rdram[(hud + 0x340u + i) & 0x1ffffffu], g = rdram[(hud + 0x3a4u + i) & 0x1ffffffu], b = rdram[(hud + 0x408u + i) & 0x1ffffffu];
+                const uint32_t r = (*tmb::blocks::pageAt(rdram, (hud + 0x340u + i) & 0x1ffffffu)), g = (*tmb::blocks::pageAt(rdram, (hud + 0x3a4u + i) & 0x1ffffffu)), b = (*tmb::blocks::pageAt(rdram, (hud + 0x408u + i) & 0x1ffffffu));
                 switch (word(rdram, hud + 0x5e4u + 4u * i))
                 {
                 case 0:
@@ -581,7 +583,7 @@ namespace tmb::twod
                 radar(rdram, ctx, runtime, hud, getRegU32(ctx, 6));
             {
                 const WorldDraws worldDraws(kWorldPoint, getRegU32(ctx, 6)); // its health bars over the cars
-                BuildRadarStuff__3HudP6QwDatai_0x13eb40(rdram, ctx, runtime);
+                tmb::original(BuildRadarStuff__3HudP6QwDatai_0x13eb40, rdram, ctx, runtime);
             }
             if (on())
                 setWord(rdram, hud + 4u, 1u);
@@ -595,7 +597,7 @@ namespace tmb::twod
             const int32_t x = static_cast<int32_t>(getRegU32(ctx, 6)), y = static_cast<int32_t>(getRegU32(ctx, 7));
             const int32_t w = static_cast<int32_t>(getRegU32(ctx, 8)), h = static_cast<int32_t>(getRegU32(ctx, 9));
             const uint32_t gp = noteGp(getRegU32(ctx, 28));
-            BuildHealthBar__3HudP6QwDataiiiiP7Vehicle_0x141af0(rdram, ctx, runtime);
+            tmb::original(BuildHealthBar__3HudP6QwDataiiiiP7Vehicle_0x141af0, rdram, ctx, runtime);
             if (!on())
                 return;
             const uint32_t game = word(rdram, gp + kGpGame);
@@ -627,7 +629,7 @@ namespace tmb::twod
         void separatorOverride(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
             const uint32_t hud = getRegU32(ctx, 4), gp = noteGp(getRegU32(ctx, 28));
-            BuildSeparator__3HudP6QwData_0x13e140(rdram, ctx, runtime);
+            tmb::original(BuildSeparator__3HudP6QwData_0x13e140, rdram, ctx, runtime);
             if (!on())
                 return;
             setWord(rdram, hud + 4u, 1u);
@@ -657,7 +659,7 @@ namespace tmb::twod
         void rearViewEdgeOverride(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
             const uint32_t hud = getRegU32(ctx, 4), viewIndex = getRegU32(ctx, 6);
-            BuildRearViewEdge__3HudP6QwDatai_0x13e3e0(rdram, ctx, runtime);
+            tmb::original(BuildRearViewEdge__3HudP6QwDatai_0x13e3e0, rdram, ctx, runtime);
             if (!on())
                 return;
             setWord(rdram, hud + 4u, 1u);
@@ -701,7 +703,7 @@ namespace tmb::twod
         void laserOverride(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
             const uint32_t hud = getRegU32(ctx, 4), gp = noteGp(getRegU32(ctx, 28));
-            BuildLaserStuff__3HudP6QwData_0x1425b8(rdram, ctx, runtime);
+            tmb::original(BuildLaserStuff__3HudP6QwData_0x1425b8, rdram, ctx, runtime);
             if (!on())
                 return;
             setWord(rdram, hud + 4u, 1u);
@@ -741,7 +743,7 @@ namespace tmb::twod
             const uint32_t hud = getRegU32(ctx, 4), gp = noteGp(getRegU32(ctx, 28));
             const int32_t x = static_cast<int32_t>(getRegU32(ctx, 6)), y = static_cast<int32_t>(getRegU32(ctx, 7));
             const int32_t w = static_cast<int32_t>(getRegU32(ctx, 8)), h = static_cast<int32_t>(getRegU32(ctx, 9));
-            build4PTurboBar__3HudP6QwDataiiii_0x141338(rdram, ctx, runtime);
+            tmb::original(build4PTurboBar__3HudP6QwDataiiii_0x141338, rdram, ctx, runtime);
             if (!on())
                 return;
             setWord(rdram, hud + 4u, 1u);
@@ -754,7 +756,7 @@ namespace tmb::twod
             const uint32_t hud = getRegU32(ctx, 4), gp = noteGp(getRegU32(ctx, 28));
             const int32_t x = static_cast<int32_t>(getRegU32(ctx, 6)), y = static_cast<int32_t>(getRegU32(ctx, 7));
             const int32_t w = static_cast<int32_t>(getRegU32(ctx, 8)), h = static_cast<int32_t>(getRegU32(ctx, 9));
-            build4PEnergyBar__3HudP6QwDataiiii_0x1418a8(rdram, ctx, runtime);
+            tmb::original(build4PEnergyBar__3HudP6QwDataiiii_0x1418a8, rdram, ctx, runtime);
             if (!on())
                 return;
             setWord(rdram, hud + 4u, 1u);
@@ -770,7 +772,7 @@ namespace tmb::twod
             const uint32_t hud = getRegU32(ctx, 4), gp = noteGp(getRegU32(ctx, 28));
             const int32_t x = static_cast<int32_t>(getRegU32(ctx, 6)), y = static_cast<int32_t>(getRegU32(ctx, 7));
             const int32_t w = static_cast<int32_t>(getRegU32(ctx, 8)), h = static_cast<int32_t>(getRegU32(ctx, 9));
-            build4PHealthBar__3HudP6QwDataiiii_0x1415a0(rdram, ctx, runtime);
+            tmb::original(build4PHealthBar__3HudP6QwDataiiii_0x1415a0, rdram, ctx, runtime);
             if (!on())
                 return;
             setWord(rdram, hud + 4u, 1u);
@@ -794,7 +796,7 @@ namespace tmb::twod
         void chargeUpOverride(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
             const uint32_t hud = getRegU32(ctx, 4), gp = noteGp(getRegU32(ctx, 28));
-            BuildChargeUpBar__3HudP6QwData_0x140aa8(rdram, ctx, runtime);
+            tmb::original(BuildChargeUpBar__3HudP6QwData_0x140aa8, rdram, ctx, runtime);
             if (!on())
                 return;
             setWord(rdram, hud + 4u, 1u);
@@ -821,7 +823,7 @@ namespace tmb::twod
         void overheatOverride(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
             const uint32_t hud = getRegU32(ctx, 4), gp = noteGp(getRegU32(ctx, 28));
-            BuildOverheatBar__3HudP6QwData_0x140df8(rdram, ctx, runtime);
+            tmb::original(BuildOverheatBar__3HudP6QwData_0x140df8, rdram, ctx, runtime);
             if (!on())
                 return;
             setWord(rdram, hud + 4u, 1u);
@@ -838,7 +840,7 @@ namespace tmb::twod
         void separator4pOverride(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
             const uint32_t hud = getRegU32(ctx, 4);
-            Build4pSeparater__3HudP6QwDatai_0x13e838(rdram, ctx, runtime);
+            tmb::original(Build4pSeparater__3HudP6QwDatai_0x13e838, rdram, ctx, runtime);
             if (on())
                 setWord(rdram, hud + 4u, 1u);
         }
@@ -883,7 +885,7 @@ namespace tmb::twod
         {
             if (!on())
             {
-                buildProgressBar__FUi_0x1fc2a8(rdram, ctx, runtime);
+                tmb::original(buildProgressBar__FUi_0x1fc2a8, rdram, ctx, runtime);
                 return;
             }
             const uint32_t gp = noteGp(getRegU32(ctx, 28));
@@ -906,7 +908,7 @@ namespace tmb::twod
         void informProgressBarOverride(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
             const uint32_t gp = getRegU32(ctx, 28);
-            informProgressBar__Ff_0x1fc8d0(rdram, ctx, runtime);
+            tmb::original(informProgressBar__Ff_0x1fc8d0, rdram, ctx, runtime);
             if (!on())
                 return;
             // Without a bar shown (gp - 0x3280 zero) the game's informProgressBar returns at once: nothing drawn either.
@@ -925,7 +927,7 @@ namespace tmb::twod
         {
             if (!on())
             {
-                finishShellLoop__Fv_0x19f790(rdram, ctx, runtime);
+                tmb::original(finishShellLoop__Fv_0x19f790, rdram, ctx, runtime);
                 return;
             }
             const View v = viewOf(rdram, word(rdram, getRegU32(ctx, 28) + kGpCurView));
@@ -1041,7 +1043,7 @@ namespace tmb::twod
             if (presentMoviePicture() || bozo::port::nativeGraphics(runtime))
                 completeMoviePicture(rdram, ctx);
             else
-                loadImage__FPUi_0x1df838(rdram, ctx, runtime);
+                tmb::original(loadImage__FPUi_0x1df838, rdram, ctx, runtime);
         }
 
         // voBufDecCount natively: the movie's picture buffer's count down by one (not below zero).
@@ -1131,7 +1133,7 @@ namespace tmb::twod
                 return;
             }
             g_imageReplaced.store(false, std::memory_order_relaxed);
-            vblankHandler__Fi_0x1c1890(rdram, ctx, runtime);
+            tmb::original(vblankHandler__Fi_0x1c1890, rdram, ctx, runtime);
             if (!g_imageReplaced.exchange(false, std::memory_order_relaxed))
                 return;
             const uint32_t held = getRegU32(ctx, 28) + static_cast<uint32_t>(kImageHeld);
@@ -1150,7 +1152,7 @@ namespace tmb::twod
             const uint32_t gp = g_barGp.load(std::memory_order_relaxed);
             if (!on() || gp == 0u)
             {
-                updateBarVSyncCallback__Fi_0x202238(rdram, ctx, runtime);
+                tmb::original(updateBarVSyncCallback__Fi_0x202238, rdram, ctx, runtime);
                 return;
             }
             setWord(rdram, gp + kGpBarFlip, word(rdram, gp + kGpBarFlip) ^ 1u);

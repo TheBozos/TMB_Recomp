@@ -1,0 +1,35 @@
+# ferris.cpp's stack frames: offsets from sp once the routine opened its frame
+frame InitFerrisWheelAfter__11FerrisWheel FerrisWheelInitFerrisWheelAfterFrame 40
+0 uint64_t savedS0 the caller's s0
+10 uint64_t savedS1 the caller's s1
+20 uint64_t savedRa the return address
+30 uint32_t savedF20 the caller's f20 (float)
+
+frame UpdateFalling__11FerrisWheel FerrisWheelUpdateFallingFrame 60
+10 uint32_t fxPointX the fx point's x (float), the cs x
+14 uint32_t fxPointY the fx point's y (float), the cs y
+18 uint32_t fxPointZ the fx point's z (float), 7.5
+20 uint64_t savedS0 the caller's s0
+30 uint64_t savedS1 the caller's s1
+40 uint64_t savedRa the return address
+50 uint32_t savedF20 the caller's f20 (float)
+
+frame UpdateFerrisWheel__11FerrisWheel FerrisWheelUpdateFerrisWheelFrame d0
+10 uint64_t firstPoint the first test point (16 bytes, template 0x4e5100): words 0-1
+10 uint32_t firstPointX the first point's x (float), random -10..10
+18 uint64_t firstPointHigh the first point's words 2-3
+18 uint32_t firstPointZ the first point's z (float), random 0..20
+20 uint64_t secondPoint the second test point (16 bytes, template 0x4e5110): words 0-1
+28 uint64_t secondPointHigh the second point's words 2-3
+5c uint16_t hitInteractive the interactive hdPntSphereTest's hit info (sp+0x30) found
+60 uint8_t hitFound the hit info's hit flag
+70 uint32_t targetHeading the heading to the way point (float), atan2 then boundFAngle
+74 uint32_t headingDelta the target heading less the cs yaw (float), boundFAngle
+80 uint64_t savedS0 the caller's s0
+90 uint64_t savedS1 the caller's s1
+a0 uint64_t savedS2 the caller's s2
+b0 uint64_t savedRa the return address
+c0 uint32_t savedF20 the caller's f20 (float)
+30 uint8_t[64] hitResult s1: hdPntSphereTest's _hdResult for the test points (hitInteractive at +0x2c, hitFound at +0x30)
+78 uint32_t firstVehicleIndex isInteractiveAVehicle's out vehicle index for the first point's hit
+7c uint32_t secondVehicleIndex isInteractiveAVehicle's out vehicle index for the second point's hit

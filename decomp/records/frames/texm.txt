@@ -1,0 +1,102 @@
+# texm.cpp's stack frames: offsets from sp once the routine opened its frame
+frame texmLoadTexture__FP6QwData TexmLoadTextureFrame b0
+0 uint32_t firstRecord set while the first texture record (which lays out vram) is pending
+
+frame texmGetTextureAddrs__FiP6QwDataP9Vu1DmaPkt TexmGetTextureAddrsFrame 30
+20 uint64_t savedRa callee-saved
+
+frame texmActivateTexture__FiP6QwDataP9Vu1DmaPkt TexmActivateTextureFrame 60
+50 uint64_t savedRa callee-saved
+
+frame texmSetMipMapTbl__FiP6QwDataP9Vu1DmaPkt TexmSetMipMapTblFrame b0
+0 uint32_t mipTbl the mipTbl argument
+4 uint32_t pkt the pkt argument
+8 uint32_t firstLevel id + 1, the first level's texture
+10 uint64_t savedUpload callee-saved
+20 uint64_t savedInfo callee-saved
+30 uint64_t savedLevels callee-saved
+40 uint64_t savedLevel callee-saved
+50 uint64_t savedDone callee-saved
+60 uint64_t savedBelow2 callee-saved
+70 uint64_t savedId callee-saved
+80 uint64_t savedBelow3 callee-saved
+90 uint64_t savedFp callee-saved
+a0 uint64_t savedRa callee-saved
+
+frame texmRelocate__FPc TexmRelocateFrame 140
+40 uint32_t insertedAt insert_unique's result: the iterator (node)
+44 uint32_t inserted insert_unique's result: the inserted flag
+50 uint32_t entryKey the map entry to insert: the header's key (+4)
+54 uint16_t entryId the map entry's id (+8)
+60 uint32_t firstEntryKey a copy of the first file's entry: key
+64 uint16_t firstEntryId a copy of the first file's entry: id
+70 uint32_t laterEntryKey a copy of a later file's entry: key
+74 uint16_t laterEntryId a copy of a later file's entry: id
+80 uint16_t dupEntryId the texmDupMap entry: the header's id
+82 uint16_t dupEntryFirstId the texmDupMap entry: the matching id (the found node's +0x14)
+90 uint16_t dupEntryIdCopy a copy of the dup entry: id
+92 uint16_t dupEntryFirstIdCopy a copy of the dup entry: matching id
+a0 uint8_t allocator the empty allocator object (cleared) for the map's header node
+38 uint32_t binTableLast the 15-entry bin table (sp+0..0x3b, each 16): its last entry, where the fill loop starts
+
+frame texmResRelocate__FPc10_vramAddrs TexmResRelocateFrame 90
+0 uint64_t savedS0 callee-saved
+10 uint64_t savedS1 callee-saved
+20 uint64_t savedS2 callee-saved
+30 uint64_t savedS3 callee-saved
+40 uint64_t savedS4 callee-saved
+50 uint64_t savedS5 callee-saved
+60 uint64_t savedS6 callee-saved
+70 uint64_t savedS7 callee-saved
+80 uint64_t savedRa callee-saved
+
+frame texmAllocateBinSpace__FP8_texbins TexmAllocateBinSpaceFrame 150
+80 uint16_t foundBin the size's bin index, written by texmAlreadyGotBin
+84 uint32_t foundBinPtr &foundBin (sp + 0x80)
+88 uint32_t wanted sp + 4, the table of wanted bytes (8 bytes a size)
+a0 uint64_t savedS0 callee-saved
+b0 uint64_t savedS1 callee-saved
+c0 uint64_t savedS2 callee-saved
+d0 uint64_t savedS3 callee-saved
+e0 uint64_t savedS4 callee-saved
+f0 uint64_t savedS5 callee-saved
+100 uint64_t savedS6 callee-saved
+110 uint64_t savedS7 callee-saved
+120 uint64_t savedFp callee-saved
+130 uint64_t savedRa callee-saved
+140 uint32_t savedF20 callee-saved (float)
+4 uint32_t[29] wantedTable the wanted bytes, one word every 8 bytes from sp+4 (wanted); the needed words sit at sp+0, 8..
+90 uint64_t[2] t0Spill t0's quad kept across getTexAddr / texmAlreadyGotBin (sq/lq)
+
+frame texmInit__F10_vramAddrs TexmInitFrame 30
+0 uint64_t savedS0 callee-saved
+10 uint64_t savedS1 callee-saved
+20 uint64_t savedRa callee-saved
+
+frame texmSetupTexture__FiiiiiP6QwDataii TexmSetupTextureFrame 60
+0 uint64_t savedS0 callee-saved
+10 uint64_t savedS1 callee-saved
+20 uint64_t savedS2 callee-saved
+30 uint64_t savedS3 callee-saved
+40 uint64_t savedS4 callee-saved
+50 uint64_t savedRa callee-saved
+
+frame texmLoadResTexture__FP6QwData TexmLoadResTextureFrame 120
+60 uint32_t count16 textures of 16 texels (width * height)
+64 uint32_t countOther the other textures
+70 uint32_t highestBase the highest base seen
+80 uint64_t savedS0 callee-saved
+90 uint64_t savedS1 callee-saved
+a0 uint64_t savedS2 callee-saved
+b0 uint64_t savedS3 callee-saved
+c0 uint64_t savedS4 callee-saved
+d0 uint64_t savedS5 callee-saved
+e0 uint64_t savedS6 callee-saved
+f0 uint64_t savedS7 callee-saved
+100 uint64_t savedFp callee-saved
+110 uint64_t savedRa callee-saved
+
+frame texmActivateBitBlitTexture__FiP6QwData TexmActivateBitBlitTextureFrame 60
+0 uint32_t callTag the first DMA tag's low word: 0x50000000 (CALL)
+4 uint32_t callAddr the CALL tag's address: the packet + 0x10
+10 uint32_t endTag the second DMA tag's low word: 0x70000000 (END)

@@ -1,0 +1,3 @@
+# RigidDebrisSound: debris landing and bouncing (the game's class RigidDebrisSound; initRigidDebrisSound, playRigidDebrisSound, playRigidDebrisSoundBounce). Size 4: its only field (no constructor or new seen).
+instances 0 4 0
+0 uint32_t lastStamp +0x0: field count of the last debris sound; initRigidDebrisSound stamps

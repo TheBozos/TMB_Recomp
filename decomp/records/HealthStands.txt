@@ -1,0 +1,7 @@
+# HealthStands: the level's four health stands and their charges (the game's class HealthStands, TheGame +0x19e0c0); size: the four 0x80-byte stands from +0x10 end at +0x210, the next TheGame member (PedWorldManager at +0x19e2d0).
+instances 0 210 0
+4 uint32_t inertSeconds seconds a used stand stays inert, 20 (InitAfterDbLoad; cleanup/update: timer = this * 60)
+8 uint32_t fireSeconds seconds a stand heals for, 1 (InitAfterDbLoad; handleTrigger: frames = this * 60)
+c uint32_t charges heals left for all the stands, by the player count (InitAfterDbLoad); 0 spent
+member 10 HealthStandSlot 4 stands  # the four stands, 0x80 bytes each
+0 uint32_t healthStandCount HealthStands (at +0x19e0c0) +0: stand count (healthStandsUpdate)

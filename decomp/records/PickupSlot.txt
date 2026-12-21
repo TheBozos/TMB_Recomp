@@ -1,0 +1,5 @@
+# PickupSlot: one placed pickup of Pickups (105 of 12 bytes from Pickups +0x44): CreatePickup fills the next one, KillPickup moves the later ones down
+instances 0 c 0
+0 uint32_t suppressed set while hidePickupsOutsideOfBoat keeps the pickup hidden (!hide); RegenPickup only shows entries with it clear; cleared by InitPickupsBefore
+4 uint32_t kind the pickup kind (0..16, PICKUP_WEAPON_MAPPING index; 10..16 unlockables); ChangePickupType sets it, KillPickups clears it
+8 uint32_t cs the pickup's cs (csCreate in InitPickupsAfter; its byte +0xc shows it, +0x10 its position)

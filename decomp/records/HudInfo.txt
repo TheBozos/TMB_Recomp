@@ -1,0 +1,5 @@
+# HudInfo: hudInfo (.data), 4 Hud records built by its static constructor (_GLOBAL_$I$hudInfo); the game draws
+# from TheGame's huds, the runs never reach these.
+instances 239940 2800 1
+window
+member 0 Hud 4 huds

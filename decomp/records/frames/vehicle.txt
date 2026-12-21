@@ -1,0 +1,305 @@
+# vehicle.cpp's stack frames: offsets from sp once the routine opened its frame
+frame vehicleSetCsKlod__7Vehicle VehicleVehicleSetCsKlodFrame 30 anywhere
+20 uint32_t savedF20 the caller's f20 (float)
+
+frame tankerTakeHit__7Vehiclei VehicleTankerTakeHitFrame 70 via stack anywhere
+60 uint32_t savedF20 the caller's f20 (float)
+0 uint32_t targetX the target's position x (float), the hit info's point (+0)
+4 uint32_t targetY the target's y (float)
+8 uint32_t targetZ the target's z less 50 (float); mathfSubVector's second operand
+
+frame vehicleUpdateTurbos__7Vehicle VehicleVehicleUpdateTurbosFrame b0
+0 uint32_t positionPtr this + 0x1d0, the fx position for particleCreateFx
+4 uint32_t matrixPtr this + 0xd0, the matrix for particleCreateFx
+
+frame vehicleUpdateFires__7Vehicle VehicleVehicleUpdateFiresFrame 30
+20 uint64_t savedRa
+
+frame vehicleRestoreHealth__7Vehiclef VehicleVehicleRestoreHealthFrame 50 anywhere
+4 uint32_t hitRecordWord4 the 16-byte hit record at sp: +4 = 1.0 (float)
+40 uint32_t savedF20 the caller's f20 (float)
+
+frame vehicleResetStrength__7Vehicle VehicleVehicleResetStrengthFrame 30
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedRa
+
+frame vehicleUpdatePitch__7Vehicle VehicleVehicleUpdatePitchFrame 30
+0 uint64_t savedS0
+10 uint64_t savedRa
+20 uint32_t savedF20 the caller's f20 (float)
+
+frame vehicleUpdateRoll__7Vehicle VehicleVehicleUpdateRollFrame 110
+90 uint32_t rollDelta target roll minus +bodyRoll (float), bounded by boundFAngle
+a0 uint64_t savedS0
+b0 uint64_t savedS1
+c0 uint64_t savedS2
+d0 uint64_t savedS3
+e0 uint64_t savedRa
+f0 uint32_t savedF20 the caller's f20 (float)
+f8 uint32_t savedF21 the caller's f21 (float)
+100 uint32_t savedF22 the caller's f22 (float)
+40 uint32_t[16] orientationCopy a copy of the orientation +0xd0 (mathfCopyMatrix), multiplied by the turn into +0xd0 (mathfMulMatrix)
+80 uint32_t[4] turnAngles the angles (f20, pi, f20) (mathfSetFVector) for the turn matrix at sp (mathfRotMatrixRPH)
+
+frame vehicleCleanUp__7Vehicle VehicleVehicleCleanUpFrame 50
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedRa
+40 uint32_t savedF20 the caller's f20 (float)
+
+frame vehicleUpdatePeelingOut__7Vehicleb VehicleVehicleUpdatePeelingOutFrame 30
+0 uint32_t swayX the sway vector x, -sin(peelSway) * bodyFrontY * 1.8 (float)
+4 uint32_t swayY the sway vector y, 0
+8 uint32_t swayZ the sway vector z, 0
+10 uint64_t savedS0
+20 uint64_t savedRa
+
+frame vehicleReactToWeaponDamage__7VehicleP8_fvectorib VehicleVehicleReactToWeaponDamageFrame 110
+40 uint32_t localDirX the direction in the car frame, x (float, negated)
+44 uint32_t localDirY the direction in the car frame, y (float, negated)
+48 uint32_t localDirZ the direction in the car frame, z (float, 0 under 0.4)
+50 uint64_t savedS0
+60 uint64_t savedS1
+70 uint64_t savedS2
+80 uint64_t savedS3
+90 uint64_t savedS4
+a0 uint64_t savedS5
+b0 uint64_t savedS6
+c0 uint64_t savedS7
+d0 uint64_t savedFp
+e0 uint64_t savedRa
+f0 uint32_t savedF20 the caller's f20 (float)
+f8 uint32_t savedF21 the caller's f21 (float)
+100 uint32_t savedF22 the caller's f22 (float)
+
+frame vehicleInitRollOver__7VehicleP8_fvector VehicleVehicleInitRollOverFrame 90
+40 uint32_t localHitX the hit vector in the car frame, x (float)
+44 uint32_t localHitY the hit vector in the car frame, y (float)
+50 uint64_t savedS0
+60 uint64_t savedS1
+70 uint64_t savedRa
+80 uint32_t savedF20 the caller's f20 (float)
+88 uint32_t savedF21 the caller's f21 (float)
+
+frame vehicleInitJump__7Vehicle9_jumpType VehicleVehicleInitJumpFrame 90
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedS4
+50 uint64_t savedS5
+60 uint64_t savedS6
+70 uint64_t savedRa
+80 uint32_t savedF20 the caller's f20 (float)
+88 uint32_t savedF21 the caller's f21 (float)
+
+frame vehicleUpdateAnimations__7Vehicle VehicleVehicleUpdateAnimationsFrame 50
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedRa
+
+frame vehicleSetToPosition__7VehicleP8_fvectorf VehicleVehicleSetToPositionFrame d0
+10 uint32_t tire1 this + 0x1b80, the second tire
+14 uint32_t tire2 this + 0x1c70, the third tire
+18 uint32_t tire3 this + 0x1d60, the fourth tire
+1c uint32_t slideVector this + 0xe0, for collisSlideVehicle
+20 uint64_t savedS0
+30 uint64_t savedS1
+40 uint64_t savedS2
+50 uint64_t savedS3
+60 uint64_t savedS4
+70 uint64_t savedS5
+80 uint64_t savedS6
+90 uint64_t savedS7
+a0 uint64_t savedFp
+b0 uint64_t savedRa
+c0 uint32_t savedF20 the caller's f20 (float)
+
+frame SetCarOnFire__7Vehicle VehicleSetCarOnFireFrame 50
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedRa
+40 uint32_t savedF20 the caller's f20 (float)
+
+frame vehicleUpdateFrozenPlayer__7Vehicle VehicleVehicleUpdateFrozenPlayerFrame 40
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedRa
+
+frame vehicleInit__7Vehicle VehicleVehicleInitFrame 90
+4 uint32_t hitRecordWord4 the 16-byte hit record at sp: +4 = 1.0 (float)
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedS3
+50 uint64_t savedS4
+60 uint64_t savedS5
+70 uint64_t savedRa
+80 uint32_t savedF20 the caller's f20 (float)
+88 uint32_t savedF21 the caller's f21 (float)
+
+frame vehicleUpdate__7Vehicle VehicleVehicleUpdateFrame 30
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedRa
+
+frame vehicleUpdateTurn__7Vehicle VehicleVehicleUpdateTurnFrame 30
+0 uint64_t savedS0
+10 uint64_t savedRa
+20 uint32_t savedF20 the caller's f20 (float)
+28 uint32_t savedF21 the caller's f21 (float)
+
+frame tankerUpdateDeathSequence__7Vehicle VehicleTankerUpdateDeathSequenceFrame 50
+0 uint32_t fxPosX the fx position x, the model x (float)
+4 uint32_t fxPosY the fx position y (float)
+8 uint32_t fxPosZ the fx position z, 6 below the model (float)
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedRa
+40 uint32_t savedF20 the caller's f20 (float)
+48 uint32_t savedF21 the caller's f21 (float)
+
+frame vehicleUpdateDeathSequence__7Vehicle VehicleVehicleUpdateDeathSequenceFrame 50
+0 uint32_t fxPosX the fx position x, the model x (float)
+4 uint32_t fxPosY the fx position y (float)
+8 uint32_t fxPosZ the fx position z, 6 below the model (float)
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedRa
+40 uint32_t savedF20 the caller's f20 (float)
+
+frame minionTakeHit__7Vehiclei VehicleMinionTakeHitFrame d0
+10 uint64_t shield0Offset shield 0 offset, low doubleword (from 0x4f1a10)
+18 uint64_t shield0OffsetHigh shield 0 offset, high doubleword
+20 uint64_t shield1Offset shield 1 offset, low doubleword (from 0x4f1a20)
+28 uint64_t shield1OffsetHigh shield 1 offset, high doubleword
+30 uint64_t shield2Offset shield 2 offset, low doubleword (from 0x4f1a30)
+38 uint64_t shield2OffsetHigh shield 2 offset, high doubleword
+40 uint64_t shield3Offset shield 3 offset, low doubleword (from 0x4f1a40)
+48 uint64_t shield3OffsetHigh shield 3 offset, high doubleword
+50 uint64_t savedS0
+60 uint64_t savedS1
+70 uint64_t savedS2
+80 uint64_t savedS3
+90 uint64_t savedS4
+a0 uint64_t savedS5
+b0 uint64_t savedRa
+c0 uint32_t savedF20 the caller's f20 (float)
+c8 uint32_t savedF21 the caller's f21 (float)
+
+frame vehicleUpdateRollingCar__7Vehicle VehicleVehicleUpdateRollingCarFrame 30
+0 uint64_t savedS0
+10 uint64_t savedRa
+20 uint32_t savedF20 the caller's f20 (float)
+28 uint32_t savedF21 the caller's f21 (float)
+
+frame vehicleUpdateDrift__7Vehicle VehicleVehicleUpdateDriftFrame 120
+40 uint32_t turnedForwardX +0xe0 turned by the matrix, x (float)
+44 uint32_t turnedForwardY +0xe0 turned by the matrix, y (float)
+50 uint32_t normalX the averaged tire contact normal, x (float)
+54 uint32_t normalY the averaged tire contact normal, y (float)
+58 uint32_t normalZ the averaged tire contact normal, z (float)
+60 uint32_t driveAnglesPtr this + 0x220
+70 uint64_t savedS0
+80 uint64_t savedS1
+90 uint64_t savedS2
+a0 uint64_t savedS3
+b0 uint64_t savedS4
+c0 uint64_t savedS5
+d0 uint64_t savedS6
+e0 uint64_t savedS7
+f0 uint64_t savedFp
+100 uint64_t savedRa
+110 uint32_t savedF20 the caller's f20 (float)
+118 uint32_t savedF21 the caller's f21 (float)
+
+frame vehicleTakeHit__7VehicleP8_fvectorii VehicleVehicleTakeHitFrame a0
+0 uint32_t attackerIndex isInteractiveAVehicle out: the attacking vehicle index
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedS3
+50 uint64_t savedS4
+60 uint64_t savedS5
+70 uint64_t savedS6
+80 uint64_t savedS7
+90 uint64_t savedRa
+
+frame vehicleUpdateSpeed__7Vehicle VehicleVehicleUpdateSpeedFrame 80
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedRa
+40 uint32_t savedF20 the caller's f20 (float)
+48 uint32_t savedF21 the caller's f21 (float)
+50 uint32_t savedF22 the caller's f22 (float)
+58 uint32_t savedF23 the caller's f23 (float)
+60 uint32_t savedF24 the caller's f24 (float)
+68 uint32_t savedF25 the caller's f25 (float)
+70 uint32_t savedF26 the caller's f26 (float)
+
+frame vehicleCheckForCombos__7Vehicle VehicleVehicleCheckForCombosFrame 70
+20 uint32_t lockOnTarget getLockOn out: the target
+24 uint32_t lockOnPart getLockOn out: the target part
+30 uint64_t savedS0
+40 uint64_t savedS1
+50 uint64_t savedRa
+60 uint32_t savedF20 the caller's f20 (float)
+10 uint8_t[16] foldAnimHandle animationGetHandle's out: the fold animations' handle (set speed, started reversed)
+
+frame vehicleInitDynamics__7Vehicle VehicleVehicleInitDynamicsFrame 90
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedRa
+30 uint32_t savedF20 the caller's f20 (float)
+38 uint32_t savedF21 the caller's f21 (float)
+40 uint32_t savedF22 the caller's f22 (float)
+48 uint32_t savedF23 the caller's f23 (float)
+50 uint32_t savedF24 the caller's f24 (float)
+58 uint32_t savedF25 the caller's f25 (float)
+60 uint32_t savedF26 the caller's f26 (float)
+68 uint32_t savedF27 the caller's f27 (float)
+70 uint32_t savedF28 the caller's f28 (float)
+78 uint32_t savedF29 the caller's f29 (float)
+80 uint32_t savedF30 the caller's f30 (float)
+88 uint32_t savedF31 the caller's f31 (float)
+
+frame vehicleUpdatePosition__7Vehicle VehicleVehicleUpdatePositionFrame 190
+50 uint32_t lightPosX the light position x (float)
+54 uint32_t lightPosY the light position y (float)
+58 uint32_t lightPosZ the light position z (float)
+90 uint32_t lightDirX the light matrix row 1, x (float)
+94 uint32_t lightDirY the light matrix row 1, y (float)
+98 uint32_t lightDirZ the light matrix row 1, z (float)
+c0 uint32_t lightPitch the light angles, cs pitch + carLightP (float)
+c4 uint32_t lightRoll the light angles, cs roll (float)
+c8 uint32_t lightYaw the light angles, cs yaw (float)
+d0 uint32_t summedStepPtr sp + 0x60, the summed angular step
+d4 uint32_t lastPositionPtr this + 0x250, the last position
+e0 uint64_t savedS0
+f0 uint64_t savedSelf
+100 uint64_t savedOrthoTimer
+110 uint64_t savedOffset
+120 uint64_t savedDriveAngles
+130 uint64_t savedOrientation
+140 uint64_t savedPosition
+150 uint64_t savedDriveMatrix
+160 uint64_t savedFp
+170 uint64_t savedRa
+180 uint32_t savedF20 the caller's f20 (float)
+10 uint32_t[4] turnedRow1 vu0MulMatrix3x3's out matrix at sp (step x orientation): row 1, copied to +0xd0 + 0x10
+20 uint32_t[4] turnedRow2 the turned matrix's row 2, copied to +0xd0 + 0x20
+30 uint32_t[4] turnedRow3 the turned matrix's row 3, copied to +0xd0 + 0x30
+40 uint32_t[4] attachOffset the attachment offset turned by the orientation (vu0), added to the position (the offset register)
+60 uint32_t[4] summedStep the summed angular step, copied from +0x1f0 (summedStepPtr)
+70 uint32_t[4] lightOffsetTurned the light offset (lightPos) turned by the orientation (vu0), plus the position into lightPos
+80 uint32_t[16] lightMatrix mathfRotMatrixRPH's out from the light angles; row 1 (lightDir) goes to plightSetDirection
+
+frame vehicleCheckSpawnedCar__7Vehicle VehicleVehicleCheckSpawnedCarFrame 40 via sp0
+8 uint32_t positionZ the copied vehicle position's z (float), raised by bottomZ (+0x394) before mathfDist2
+
+frame vehicleBlowUpCar__7Vehicle VehicleVehicleBlowUpCarFrame 60 anywhere
+50 uint64_t savedRa callee-saved ra, reloaded early by the savedRa lambda

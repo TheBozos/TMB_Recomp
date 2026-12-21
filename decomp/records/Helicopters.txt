@@ -1,0 +1,9 @@
+# Helicopters: the level's helicopter set (the game's class Helicopters, TheGame +0x1a9c20; InitHelisBefore / InitHelisAfter / UpdateHelis / AddHeliEpNode, HeliPTool::loadPoints fills its points): the on flag, per kind the lives (and from +7 per kind a row of 4 start point bytes, InitHelisAfter: Helicopter +0xd4 = this + 7 + 4 * kind; left undeclared: InitHelisBefore clears byte 0 of each row through a cursor the tool would name row 0), the path points, the effect-point nodes AddHeliEpNode files, the three Helicopters and their count. Size 0x940: up to the EnvHeli at TheGame +0x1aa560 (AddHeliEpNode's toEnvHeli).
+instances 0 940 0
+0 uint32_t active set by InitHelisBefore (1), checked by UpdateHelis (TheGame helisActive)
+array 4 uint8_t kindLives 3  # +4 + kind: the lives a helicopter of that kind starts with (InitHelisAfter: Helicopter +0xd0 = this's byte +4 + kind); InitHelisBefore clears the three
+13 uint8_t pointCount the path points loaded (HeliPTool::loadPoints; TheGame heliPointCount)
+member 20 HeliPoint 32 points  # the path points (0x30 bytes each; InitHelisAfter: Helicopter +0xb4 points = this + 0x20)
+array 620 uint32_t epNodes 4  # +0x620 + i * 4: per helicopter its effect-point node (hierhead *; AddHeliEpNode appends at count, InitHelisAfter makes it the cs's epNode and reads its type word)
+member 630 Helicopter 3 helis  # the helicopters, 0x100 bytes each (TheGame helicopters at +0x1aa250)
+930 uint32_t count helicopters in use (AddHeliEpNode, InitHelisAfter; TheGame heliCount)

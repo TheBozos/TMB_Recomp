@@ -1,0 +1,751 @@
+# Vehicle: TheGame (shellGame) starts with the 8 vehicles, one per player and AI slot.
+instances 257b50 2d00 8
+0 int32_t interactivePos (uint32_t) DbInteractive base +0: position pointer, SetInteractive writes this + 0x1d0
+10 uint32_t prevOrientationR0X (float) last frame orientation matrix at +0x10 (tireUpdateCarRotation copies +0xd0 here; tireCalcLastRotChange)
+14 uint32_t prevOrientationR0Y (float) last frame orientation matrix at +0x10 (tireUpdateCarRotation copies +0xd0 here; tireCalcLastRotChange)
+18 uint32_t prevOrientationR0Z (float) last frame orientation matrix at +0x10 (tireUpdateCarRotation copies +0xd0 here; tireCalcLastRotChange)
+20 uint32_t prevOrientationR1X (float) last frame orientation matrix at +0x10 (tireUpdateCarRotation copies +0xd0 here; tireCalcLastRotChange)
+24 uint32_t prevOrientationR1Y (float) last frame orientation matrix at +0x10 (tireUpdateCarRotation copies +0xd0 here; tireCalcLastRotChange)
+28 uint32_t prevOrientationR1Z (float) last frame orientation matrix at +0x10 (tireUpdateCarRotation copies +0xd0 here; tireCalcLastRotChange)
+30 uint32_t prevOrientationR2X (float) last frame orientation matrix at +0x10 (tireUpdateCarRotation copies +0xd0 here; tireCalcLastRotChange)
+34 uint32_t prevOrientationR2Y (float) last frame orientation matrix at +0x10 (tireUpdateCarRotation copies +0xd0 here; tireCalcLastRotChange)
+38 uint32_t prevOrientationR2Z (float) last frame orientation matrix at +0x10 (tireUpdateCarRotation copies +0xd0 here; tireCalcLastRotChange)
+d0 uint8_t[16] orientationRight orientation matrix +0xd0 row 0 (vehicleUpdatePosition, mathfMulVec)
+e0 uint8_t[16] orientationForward orientation row 1, the facing (collisComputeReflection, vehicleInitRollOver)
+f0 uint8_t[16] orientationUp orientation row 2, up (+0xf8 < 0 upside down in vehicleUpdateRoll)
+100 uint8_t[16] orientationRow3 orientation row 3 (vehicleUpdatePosition stores 4 quads)
+190 uint8_t[16] driveRight drive matrix +0x190 row 0 (vehicleUpdatePosition, drift)
+1a0 uint8_t[16] driveForward drive matrix row 1, direction of travel (mathfRotationFromVector -> +0x220, DispatchHit dir)
+1b0 uint8_t[16] driveUp drive matrix row 2
+1c0 uint8_t[16] driveRow3 drive matrix row 3
+1d0 uint8_t[16] position world position (x +0x1d0, y +0x1d4, z +0x1d8)
+1e0 uint32_t velocityX (float) travel this frame = position - last position (vehicleUpdatePosition)
+1e4 uint32_t velocityY (float) travel y
+1e8 uint32_t velocityZ (float) travel z (tireUpdateCarHeight eases +0x1ed0 toward it)
+1f0 uint8_t[16] angularStep per-frame rotation: x pitch rate, +0x1f4 roll rate, +0x1f8 yaw rate (vehicleUpdateTurn/Pitch)
+210 uint32_t rollRateX (float) roll-over spin rate x, copied from +0x1f0 in vehicleInitRollOver (vehicleUpdateRollingCar)
+214 uint32_t rollRateY (float) roll-over spin rate y
+218 uint32_t rollRateZ (float) roll-over spin rate z
+220 uint8_t[16] driveAngles drive angles (RPH) for the drive matrix +0x190
+230 uint8_t[16] turnStepAngles summed angular step of the frame (vehicleUpdatePosition, drift turn)
+250 uint8_t[16] lastPosition position before the move (vehicleUpdatePosition)
+260 uint32_t testPositionX (float) collision test position (hdCsTest), copied from +0x1d0
+264 uint32_t testPositionY (float) collision test position y
+268 uint32_t testPositionZ (float) collision test position z (gameGetStartPoint)
+280 uint32_t driftVectorX (float) drift vector x, local travel direction (vehicleUpdateDrift; (0,1,0) when straight)
+284 uint32_t driftVectorY (float) drift vector y; below cos(+0x424) is a full drift (vehicleFullDrift)
+2a0 int32_t smoothValuePtr _smoothDat at +0x2a0 +0: value pointer (smoothInit gets this + 0xe8)
+2a4 float smoothParam0 _smoothDat +4, smoothInit float arg 0 (0)
+2ac float smoothParam1 _smoothDat +0xc, smoothInit float arg 1 (0.0005)
+2b0 float smoothParam2 _smoothDat +0x10, smoothInit float arg 2 (0.003)
+2b4 float smoothParam3 _smoothDat +0x14, smoothInit float arg 3 (0.01)
+2bc int32_t smoothRatePtr _smoothDat +0x1c: second pointer (smoothInit gets this + 0x1f0)
+2c0 int32_t smoothFlag _smoothDat +0x20: smoothInit bool arg (0)
+2c4 uint32_t speed (float) signed speed along the drive matrix (vehicleUpdateSpeed)
+2c8 uint32_t lastSpeed (float) previous frame speed (vehicleUpdateSpeed, car-to-car hits)
+2cc uint32_t speedRatio (float) |speed| / turboTopSpeed (+0x320), at most 1
+2d0 uint32_t targetSpeed (float) speed aimed at this frame: +0x320 or +0x314 scaled (vehicleUpdateSpeed)
+2d4 uint32_t absSpeed (float) |speed| (vehicleSlowDown, vehicleUpdateSpeed)
+2dc uint32_t steerRatio (float) yaw rate +0x1f8 / +0x33c (vehicleUpdateTurn); body roll, animations
+2e0 uint32_t tractionSlip (float) slip amount (vehicleCheckTraction)
+2e4 uint32_t prevPitch (float) cs +0x60 angle before the frame (vehicleUpdatePosition; comment there says heading)
+2e8 uint32_t pitchDelta (float) change of +0x2e4 this frame (vehicleUpdatePosition, read in vehicleUpdateSpeed)
+2ec uint32_t orientationOrthoTimer mathfOrthonormalizeOverTime timer for +0xd0
+2f0 uint32_t driveOrthoTimer mathfOrthonormalizeOverTime timer for +0x190 while drifting
+2f4 uint32_t driveMatrixReset set to 1 when the drive matrix is rebuilt (vehicleUpdatePosition, vehicleInitJump; tireUpdateTires)
+300 uint32_t accelBase (float) acceleration per second by model (vehicleInitDynamics), +0x304 from it
+304 uint32_t accel (float) acceleration per frame (vehicleRecomputeDeltas)
+308 uint32_t accelTimes4 (float) +0x304 * 4 * +0x3e8 (vehicleRecomputeDeltas), push when accelerating
+30c uint32_t accelTimes8 (float) twice +0x308 (vehicleRecomputeDeltas, vehicleUpdateSpeed)
+310 uint32_t topSpeedBase (float) top speed by model (vehicleInitDynamics); +0x314 = it * 0.02444
+314 uint32_t topSpeed (float) top speed per frame (vehicleRecomputeDeltas)
+318 uint32_t peelOutSpeed (float) +0x314 * 1.05; peeling out only below it (vehicleUpdatePeelingOut)
+320 uint32_t turboTopSpeed (float) +0x314 * 1.25; turbo target, speedRatio denominator
+328 uint32_t brakeBase (float) braking by model (vehicleInitDynamics)
+32c uint32_t brakeDecel (float) +0x328 * +0x564 (vehicleCheckSMC), slow-down step
+330 uint32_t yawDeadZoneBase (float) by model; +0x334 = it (vehicleRecomputeDeltas)
+334 uint32_t yawDeadZoneStep (float) +0x330 scaled by rate (vehicleRecomputeDeltas)
+338 uint32_t yawDeadZone (float) +0x334 * 4 * +0x3e8; yaw rate inside it snaps to 0 (vehicleUpdateTurn)
+33c uint32_t yawRate (float) max yaw rate per frame, from +0x340 (vehicleUpdateTurn)
+340 uint32_t yawRateBase (float) yaw rate by model (vehicleInitDynamics), +0x33c from it
+344 uint32_t pitchDeadZoneBase (float) written by vehicleInitDynamics (0.0005); vehicleRecomputeDeltas reads +0x348 instead
+348 uint32_t pitchDeadZoneStep (float) read by vehicleRecomputeDeltas (+0x34c = it * 4 * +0x3e8), never written in the census
+34c uint32_t pitchDeadZone (float) pitch rate inside it snaps to 0 (vehicleUpdatePitch)
+350 uint32_t pitchRate (float) pitch rate per frame, from +0x354 (vehicleUpdatePitch)
+354 uint32_t pitchRateBase (float) pitch rate by model (vehicleInitDynamics)
+358 uint32_t speedCapBase (float) by model; +0x35c = it * const * +0x560 (vehicleCheckSMC); drift turn ratio
+35c uint32_t speedCap (float) the frame speed cap (vehicleCheckSMC), AI speed limit
+360 uint32_t driftAngle (float) accumulated slip angle (+= +0x1f8, vehicleUpdateTurn); over +0x424 drifts
+364 uint32_t peelSwingMax (float) peel-out swing amplitude limit (vehicleUpdatePeelingOut)
+368 uint32_t pitchTarget (float) body pitch target, +0x36c * accel change / +0x30c (vehicleUpdateSpeed -> suspCheckPitchAndRoll)
+36c uint32_t maxAccelPitch (float) atan2f(+0x370, +0x3bc) (vehicleRecomputeDeltas)
+370 uint32_t accelPitchRise (float) by model; atan2f numerator for +0x36c
+374 uint32_t maxBodyRoll (float) roll target -steerRatio * it, limited to +-it (suspCheckPitchAndRoll)
+378 uint32_t suspTravelMax (float) suspension travel / bounce limit (suspCheckTireHeight, suspSetBump)
+37c uint32_t bumpScale (float) bounce = sin(phase) * amplitude * it (suspCheckTireHeight)
+380 uint32_t bumpDecay (float) tire +0x8c -= it (suspCheckTireHeight)
+384 uint32_t bumpFrequency (float) phase step, times +0x390 (suspCheckTireHeight)
+388 uint32_t randomBumpSize (float) suspension setting; random bump size (suspCheckRandomBump)
+38c uint32_t randomBumpInterval (float) suspension setting; random bump timer restart (suspCheckRandomBump)
+390 uint32_t bumpFrequencyScale (float) suspension setting; phase step scale (suspCheckTireHeight)
+394 uint32_t bottomZ (float) z of the car bottom from its origin (negative); corner points z, height over ground (vehicleSetToPosition)
+398 uint32_t topHeightFront (float) top collision points front height (collisInitPoints)
+39c uint32_t topHeightMid (float) top collision points middle height (collisInitPoints, collisAxleSmash)
+3a0 uint32_t topHeightRear (float) top collision points rear height (collisInitPoints)
+3a4 uint32_t tireOffsetX (float) tire x offset, half track (corner and spray offsets)
+3a8 uint32_t frontAxleY (float) front tire y (corner +0x3d0 midpoint, body point +0x880)
+3ac uint32_t rearAxleY (float) rear tire y, negative (spray offset, body point +0x870)
+3b0 uint32_t bodyFrontY (float) body front extent (collision points, collisCar2CarMorph)
+3b4 uint32_t bodyRearY (float) body rear extent, negative (collision points)
+3b8 uint32_t bodyWidth (float) body width (side points at +-half; suspCreateSuspensionMat)
+3bc uint32_t cornerLength (float) +0x3d0 - +0x3d4 (vehicleInitDynamics); suspension pitch base, axle smash radius
+3c0 uint32_t tireWidth (float) skid mark width (skidmarkAddSkidMark: half of it)
+3c4 uint32_t tireRadius (float) by model; +0x3c8 = 1 / it
+3c8 uint32_t invTireRadius (float) 1 / +0x3c4, tire spin from speed (suspCheckTireRotation)
+3cc uint32_t cornerX (float) corner collision points half width, between +0x3a4 and half +0x3b8
+3d0 uint32_t cornerFrontY (float) corner points front y, between +0x3a8 and +0x3b0
+3d4 uint32_t cornerRearY (float) corner points rear y, between +0x3ac and +0x3b4
+3dc uint32_t bodyHeight (float) body points z = +0x394 + it (collisSetupHitPoints)
+3e0 uint32_t grip (float) grip scale, 0 means none (vehicleFullDrift, vehicleUpdateSpeed, collisCheapTires)
+3e4 uint32_t jumpLift (float) jump tire lift * 0.9 (vehicleInitJump)
+3e8 uint32_t deltaScale (float) 1.0; scales the per-frame values (vehicleRecomputeDeltas)
+3f0 uint32_t maxHealth (float) most health (vehicleRestoreHealth, health bar)
+3f4 uint32_t health (float) health (vehicleTakeHit, vehicleRestoreHealth)
+408 float mass = +0x40c at init; collisGetRelativeMass; tanker hit sets 0.001
+40c uint32_t baseMass (float) by model (vehicleInitDynamics); car-to-car hit strength
+410 uint32_t turbo (float) turbo left, 100 full (vehicleDecrementTurbo, vehicleUpdateTurbos)
+414 uint32_t steerEase (float) yaw rate easing, times +0x568 (vehicleUpdateTurn)
+418 uint32_t pitchEase (float) pitch rate easing (vehicleUpdatePitch)
+420 uint32_t driftSteerScale (float) yaw rate scale with the drift button +0x586 (vehicleUpdateTurn)
+424 uint32_t driftSlipLimit (float) slip angle limit 2.00713 (vehicleFullDrift, vehicleUpdateTurn)
+428 uint32_t driftTurnScale (float) drift yaw from +0x33c * it (vehicleUpdateDrift)
+42c uint32_t recentDamage (float) damage taken lately, down 0.05 a frame (vehicleUpdate, vehicleTakeHit clamp)
+430 uint32_t lastUpdateRate update rate kept by vehicleRecomputeDeltas
+434 uint32_t rollOverTime roll-over timer, counts by +0x20c8 (vehicleUpdateRollingCar)
+438 uint32_t rollCounter counts while rolling with steering (vehicleUpdateRollingCar, tireUpdateCarRotation)
+43c uint32_t driftTime drift timer (vehicleUpdateDrift)
+440 uint32_t deathCounter death sequence frame counter (vehicleUpdateDeathSequence)
+444 uint32_t framesSinceHit_444 counts each frame, 0 on a hit of 3+ (vehicleUpdate, vehicleTakeHit)
+458 uint32_t cloakTime cloak timer, ends past 420 (vehicleUpdateCloaking)
+45c uint32_t uncloakCountdown uncloak flicker countdown (vehicleUpdateCloaking)
+464 uint32_t stunTime stun time (vehicleStunCar, vehicleCheckStun)
+468 uint32_t skidTireMode 2 by default; 1 marks only tires 2 and 3 (skidmarkUpdateVehicleSkidmarks)
+46c uint32_t rumbleTimer pad rumble while under 60 (playerUpdateInputs)
+470 uint32_t framesSinceDamage counts +0x20c8, cleared by damage of 3+ when vulnerable (vehicleUpdate, vehicleTakeHit)
+474 uint8_t drifting drift flag (vehicleUpdateDrift, vehicleShouldBeDrifting)
+475 uint8_t dead dead (vehicleBlowUpCar, vehicleResetStrength)
+476 uint8_t blowUpPending pending blow-up (vehicleUpdate)
+477 uint8_t inWater died in water: splash (vehicleUpdateDeathSequence)
+478 uint64_t flags478 bytes: +0x478 death done, +0x479 POV toggle, +0x47a stick steer, +0x47b brake double tap, +0x47c reversing, +0x47d drift starting, +0x47e jumping, +0x47f can jump
+480 uint16_t caughtInTrap held by a clapper (Clappers::ClapperUpdate); blocks combos and collision reaction
+482 uint8_t skidMarkLaid a skid mark laid last frame (skidmarkUpdateVehicleSkidmarks)
+483 uint8_t frozen frozen (vehicleUpdateAnimations, vehicleUpdateFrozenPlayer)
+484 int8_t shieldUp shield up (vehicleUpdateShields)
+485 int8_t onFire burning (SetCarOnFire, vehicleUpdateFires)
+487 uint8_t cloaked cloaked (vehicleUpdateCloaking)
+488 uint64_t flags488 bytes: +0x489/+0x48a/+0x48c/+0x48d/+0x48e cheat toggles (combos; 0x489 god mode), +0x48b vulnerable, +0x48f peeling out
+490 uint8_t rolledOver rolling over (vehicleInitRollOver, vehicleUpdateRoll)
+491 uint8_t steering a steering byte set (vehicleUpdateTurn)
+492 uint8_t counterSteer steering against the drift vector (vehicleUpdateTurn)
+493 uint8_t fullSteer full steer with the drift (vehicleUpdateTurn); no drift turn (vehicleUpdateDrift)
+495 uint8_t lostTraction traction lost, copied to +0x589 (vehicleCheckTraction)
+496 uint8_t burningManSpawned burning man / scream done once (vehicleUpdateDeathSequence)
+530 uint32_t peelSway (float) sinf(+0x534) * +0x540, body sideways offset (vehicleUpdatePeelingOut, skidmarks)
+534 uint32_t peelSwing (float) peel-out swing angle (vehicleUpdatePeelingOut)
+538 uint32_t peelSwingRate (float) swing rate, eased to +0x53c (vehicleUpdatePeelingOut)
+53c uint32_t peelSwingTarget (float) +-10 degrees by field parity (vehicleUpdatePeelingOut)
+540 uint32_t peelSwingAmplitude (float) swing amplitude, up to +0x364 (vehicleUpdatePeelingOut)
+544 uint32_t bodyPitch (float) body pitch, eased to +0x368 (suspCheckPitchAndRoll)
+548 uint32_t bodyRoll (float) body roll (suspCheckPitchAndRoll, vehicleUpdateRoll)
+54c uint32_t wheelSteer (float) front tire steering angle (suspCheckTireRotation)
+550 uint32_t wheelSpin (float) tire spin (suspCheckTireRotation)
+554 uint32_t suspPitch (float) pitch from the tire heights (suspCreateSuspensionMat)
+558 uint32_t suspRoll (float) roll from the tire heights (suspCreateSuspensionMat)
+55c uint32_t suspHeight (float) body height offset from the tires (suspCreateSuspensionMat, vehicleSetCsMat)
+560 uint32_t speedCapScale (float) suspension-setting scale, 1.0 (vehicleCheckSMC speed cap, drift slow-down)
+564 uint32_t brakeScale (float) scale, 1.0; +0x32c = +0x328 * it
+568 uint32_t steerScale (float) scale, 1.0; yaw rate and ease (vehicleUpdateTurn)
+56c uint32_t accelScale (float) scale, 1.0 (vehicleUpdateSpeed push/pull)
+570 uint32_t topSpeedScale (float) scale, 1.0 (vehicleUpdateSpeed top speed)
+574 uint32_t peelFrames frames of peel-out (vehicleUpdatePeelingOut, vehicleUpdateSpeed /15)
+578 uint32_t suspensionSetting current suspension setting (suspCheckSMC, from +0x1ee8)
+580 uint32_t state 0 unused, 1 player, 2 AI, 3 fodder (vehicleEnable)
+584 uint8_t padMask8 pad flag: button 0x8 (playerUpdateInputs); 18 pad bytes from here
+585 uint8_t padMask1 pad flag: button 0x1; set means no steering input (playerUpdateInputs)
+586 uint8_t driftButton drift / powerslide (button 0x4000 or USB; vehicleUpdateTurn)
+587 uint8_t pitchBoost full pitch input, doubles the pitch rate (vehicleUpdatePitch)
+588 uint64_t padDrive bytes: +0x588 accelerate, +0x589 peel/traction, +0x58a reverse, +0x58b turbo, +0x58c brake, +0x58d steer left, +0x58e steer right, +0x58f pitch up
+590 uint64_t padButtons bytes: +0x590 pitch down, +0x591 button 0x400, +0x592 0x800, +0x593 0x100, +0x594 0x200, +0x595 0x1000, +0x596/+0x597 last frame +0x584/+0x585
+598 uint8_t prevDriftButton last frame +0x586 (vehicleSaveAndClearPadFlags copies +0x584.. to +0x596)
+599 uint8_t prevPitchBoost last frame +0x587 (vehicleSaveAndClearPadFlags copies +0x584.. to +0x596)
+59a uint8_t prevAccelerate last frame +0x588 (vehicleSaveAndClearPadFlags copies +0x584.. to +0x596)
+59b uint8_t prevPeelOut last frame +0x589 (vehicleSaveAndClearPadFlags copies +0x584.. to +0x596)
+59c uint8_t prevReverse last frame +0x58a (vehicleSaveAndClearPadFlags copies +0x584.. to +0x596)
+59d uint8_t prevTurbo last frame +0x58b (vehicleSaveAndClearPadFlags copies +0x584.. to +0x596)
+59e uint8_t prevBrake last frame +0x58c (vehicleSaveAndClearPadFlags copies +0x584.. to +0x596)
+59f uint8_t prevSteerLeft last frame +0x58d (vehicleSaveAndClearPadFlags copies +0x584.. to +0x596)
+5a0 uint8_t prevSteerRight last frame +0x58e (vehicleSaveAndClearPadFlags copies +0x584.. to +0x596)
+5a1 uint8_t prevPitchUp last frame +0x58f (vehicleSaveAndClearPadFlags copies +0x584.. to +0x596)
+5a2 uint8_t prevPitchDown last frame +0x590 (vehicleSaveAndClearPadFlags copies +0x584.. to +0x596)
+5a3 uint8_t prevMask400 last frame +0x591 (vehicleSaveAndClearPadFlags copies +0x584.. to +0x596)
+5a4 uint8_t prevMask800 last frame +0x592 (vehicleSaveAndClearPadFlags copies +0x584.. to +0x596)
+5a5 uint8_t prevMask100 last frame +0x593 (vehicleSaveAndClearPadFlags copies +0x584.. to +0x596)
+5a6 uint8_t prevMask200 last frame +0x594 (vehicleSaveAndClearPadFlags copies +0x584.. to +0x596)
+5a7 uint8_t prevMask1000 last frame +0x595 (vehicleSaveAndClearPadFlags copies +0x584.. to +0x596); split-screen toggle latch
+5b0 uint32_t slideDirX (float) slide direction x (collisSlideVehicle, collisUpdateCollisionEffects)
+5b4 uint32_t slideDirY (float) slide direction y
+5c0 uint32_t cornerPoint0X (float) collision test point 0 (+0x5c0) corner (collisInitPoints: +-cornerX, cornerFront/RearY, bottomZ)
+5d0 uint32_t cornerPoint1X (float) collision test point 1 (+0x5d0) corner (collisInitPoints: +-cornerX, cornerFront/RearY, bottomZ)
+5e0 uint32_t cornerPoint2X (float) collision test point 2 (+0x5e0) corner (collisInitPoints: +-cornerX, cornerFront/RearY, bottomZ)
+5f0 uint32_t cornerPoint3X (float) collision test point 3 (+0x5f0) corner (collisInitPoints: +-cornerX, cornerFront/RearY, bottomZ)
+600 uint32_t sidePoint0X (float) collision test point 4 (+0x600) side (bodyWidth, bodyFront/RearY)
+604 uint32_t sidePoint0Y (float) collision test point 4 (+0x600) side (bodyWidth, bodyFront/RearY)
+610 uint32_t sidePoint1X (float) collision test point 5 (+0x610) side (bodyWidth, bodyFront/RearY)
+620 uint32_t sidePoint2X (float) collision test point 6 (+0x620) side (bodyWidth, bodyFront/RearY)
+630 uint32_t sidePoint3X (float) collision test point 7 (+0x630) side (bodyWidth, bodyFront/RearY)
+634 uint32_t sidePoint3Y (float) collision test point 7 (+0x630) side (bodyWidth, bodyFront/RearY)
+640 uint32_t sidePoint4X (float) collision test point 8 (+0x640) side (bodyWidth, bodyFront/RearY)
+650 uint32_t sidePoint5X (float) collision test point 9 (+0x650) side (bodyWidth, bodyFront/RearY)
+660 uint32_t sidePoint6X (float) collision test point 10 (+0x660) side (bodyWidth, bodyFront/RearY)
+664 uint32_t sidePoint6Y (float) collision test point 10 (+0x660) side (bodyWidth, bodyFront/RearY)
+670 uint32_t sidePoint7X (float) collision test point 11 (+0x670) side (bodyWidth, bodyFront/RearY)
+680 uint32_t sidePoint8X (float) collision test point 12 (+0x680) side (bodyWidth, bodyFront/RearY)
+690 uint32_t sidePoint9X (float) collision test point 13 (+0x690) side (bodyWidth, bodyFront/RearY)
+694 uint32_t sidePoint9Y (float) collision test point 13 (+0x690) side (bodyWidth, bodyFront/RearY)
+6a0 uint32_t sidePoint10X (float) collision test point 14 (+0x6a0) side (bodyWidth, bodyFront/RearY)
+6b0 uint32_t sidePoint11X (float) collision test point 15 (+0x6b0) side (bodyWidth, bodyFront/RearY)
+6c0 uint32_t topPoint0X (float) collision test point 16 (+0x6c0) top (cornerX, cornerFront/RearY, topHeight)
+6d0 uint32_t topPoint1X (float) collision test point 17 (+0x6d0) top (cornerX, cornerFront/RearY, topHeight)
+6e0 uint32_t topPoint2X (float) collision test point 18 (+0x6e0) top (cornerX, cornerFront/RearY, topHeight)
+6f0 uint32_t topPoint3X (float) collision test point 19 (+0x6f0) top (cornerX, cornerFront/RearY, topHeight)
+700 uint32_t topPoint4X (float) collision test point 20 (+0x700) top (cornerX, cornerFront/RearY, topHeight)
+710 uint32_t topPoint5X (float) collision test point 21 (+0x710) top (cornerX, cornerFront/RearY, topHeight)
+760 uint32_t hitNormalX (float) average collision normal (collisAverageEnvironmentCollisions)
+764 uint32_t hitNormalY (float) average collision normal y (collisReflectOffCollision sign test)
+768 uint32_t hitNormalZ (float) average collision normal z
+770 uint32_t hitCarModel the other car model in the last car-to-car hit (collisSetCar2CarFlags)
+780 uint32_t testModel model (cs) for hdCsTest, = +0x2018 (collisInitPoints)
+784 uint32_t testPointCount collision points tested / result count (collisCheckTires)
+1790 uint32_t contactMode how the car lies: 1 reset, 2 on tires, 4/5 on top, 3/6 side, 7/8 nose up/down (collisSetupHitPoints)
+1794 uint32_t lowerPointsMode lower body points sub-mode by speed/lean (collisSetupHitPoints)
+1798 uint32_t prevContactMode contactMode of the last frame (collisTestForCollisions)
+179c uint32_t hitLocation body zone hit 1..8 (collisCalcHitLocation)
+17a0 uint32_t hitZone zone by direction of travel, 2/7 head on (collisCalcHitLocation, collisReflectOffCollision)
+17a4 uint32_t slideAmount (float) slide left to apply (collisSlideVehicle, collisUpdateCollisionEffects)
+17ac uint32_t reflectDot (float) travel direction . wall normal (collisComputeReflection)
+17b0 uint32_t slideRate (float) slide step factor (collisSlideVehicle)
+17b4 uint32_t spinFactor (float) yaw-rate multiplier after a crash (collisCheckCar2CarSpinout, collisUpdateCollisionEffects)
+17b8 uint32_t carPushReceived (float) other car's push on this car (collisCalcCar2CarForces)
+17bc uint32_t carPushGiven (float) this car's push on the other (collisCalcCar2CarForces)
+17c0 uint32_t framesSinceHit_17c0 counts on per frame, cleared on any hit, 601 cap (collisTestForCollisions)
+17c4 uint32_t framesSinceWallReact counts on, cleared on collisReactToCollision (collisResolveEnvironmentCollisions)
+17c8 uint32_t framesSinceCarHit counts on, cleared on car-to-car hit (collisSetCar2CarFlags)
+17cc uint32_t lastHitCarKind kind (+0x20a8) of the last car hit (collisSetCar2CarFlags)
+17d0 uint32_t lastHitCarIndex index (+0x20a4) of the last car hit (collisSetCar2CarFlags)
+17d4 uint32_t recentHitCount hits counted until both timers reach 601; aiOkToHuntUsingLOS needs it under 16
+17d8 uint32_t envHitCount results summed into the average normal (collisCheckBodyResult, collisAverageEnvironmentCollisions)
+18a4 uint32_t extraPointCount extra test points from 15 (collisSetupHitPoints, collisCheckExtraPoints)
+18a8 uint32_t recentCarHitFrames counts on while framesSinceCarHit under 601, else 0; read by aiUpdateAttack
+1a3c uint32_t wallSpin spinning off a wall (collisReflectOffCollision, collisUpdateCollisionEffects)
+1a40 uint32_t carSpin spinning from a car crash (collisCheckCar2CarSpinout, collisUpdateCollisionEffects)
+1a44 uint32_t fullCollisionTest full (not cheap) point test this frame (collisTestForCollisions, collisSetupHitPoints)
+1a48 uint32_t envHit world hit this frame, non-drivable ground (collisCheckBodyResult)
+1a4c uint32_t objectHit object (code < 3000) or car hit this frame; gates collisResolveCsToCsCollisions
+1a50 uint32_t reflectHit hit needing a reflection (collisReactToCollision)
+1a54 uint32_t recentHit set on a hit, cleared with recentHitCount (collisCheckHdResults, collisSetCar2CarFlags)
+1a58 uint32_t hitThisFrame any collision this frame (collisCheckHdResults, collisSetCar2CarFlags)
+1a5c uint32_t carHitStruck struck argument of the last collisSetCar2CarFlags
+1a60 uint32_t wallReflected 1 in collisReflectOffCollision, 0 on car hit; vehicleUpdateDrift
+1a64 uint32_t carCollisionTest hdCarTest instead of hdCsTest, results from 15 (collisCheckTires, collisInitPoints)
+1a68 uint32_t tireTestOnly next test 4 tire points, simple test (collisCheckTires, gameResolveCollisions)
+1a6c uint32_t clapperHit hit a Clapper/Smasher; ClapperUpdate (collisCheckBodyResult)
+1a70 uint32_t headOnHit head-on wall hit (collisReflectOffCollision)
+1a74 uint32_t wallFacingHit a result facing the average normal (collisAverageEnvironmentCollisions)
+1a78 uint32_t strongPushHit code 10500 hit: push out 4.5/8.5 (collisReactToCollision)
+1a7c uint32_t weakPushHit code 10401/5090.. hit: push out 3 (collisReactToCollision)
+1a80 uint32_t reactedToCollision set after collisReactToCollision; aiMoveBetweenPoints
+1e58 uint32_t tireDiagonal03Z (float) z of tire 0 - tire 3 local diagonal (+0x1e50 vector), tireUpdateCarRotation
+1e68 uint32_t tireDiagonal12Z (float) z of tire 1 - tire 2 local diagonal (+0x1e60 vector), tireUpdateCarRotation
+1ec0 uint32_t tire2ExtraNode tire 2 node kept here when its flag bits 0x3ff80 are set (attachAddTire)
+1ec4 uint32_t tire3ExtraNode tire 3 node kept here (attachAddTire)
+1ec8 uint32_t turretNode_1ec8 turret hierarchy node (attach kind 30); launcher reads its matrix
+1ecc uint32_t turretAngle (float) turret angle eased in suspCheckTireRotation, added to aim heading
+1ed0 uint32_t smoothVelZ (float) eases toward the vertical velocity +0x1e8 (tireUpdateCarHeight); jump lift floor
+1ed4 uint32_t envPushEase (float) eased push-out amount, collisAverage/ResolveEnvironmentCollisions
+1edc uint32_t tiresInAir count of tires with InAir set (tireUpdateTires); 4 when falling
+1ee4 uint32_t pivotTire (int32_t) tire the car pivots on, -1 none (tireGetPivotPointTire)
+1ee8 uint32_t suspSmcSetting (int32_t) suspension setting index for suspCheckSMC; -1 set in tireUpdateTires
+1eec uint32_t highestTire index of the highest tire (tireUpdateTires)
+1ef0 uint32_t lowestTire index of the lowest tire (tireUpdateTires)
+1ef4 uint32_t falling set when a tire/car starts falling; 0 when standing (collisCheapTires, tireUpdateTires)
+1ef8 uint32_t airborne car off the ground (1 at tireUpdateTires start, 0 on landing)
+1efc uint32_t steepContact touching non-drivable ground; steepHitResult valid
+1f04 uint32_t skidPlateContact set by collisCheckSkidPlateResult, cleared by collisCheckHdResults
+1f08 uint32_t simpleTireTest simple tire test forced (collisCheckTires sets it)
+1f10 uint32_t onDefaultHeight a tire hit the game default ground height (tireUpdateTires)
+1f14 uint32_t fixedRotation fixed RPH rotation applied this frame (tireUpdateCarRotation)
+1f18 uint32_t rotationSettle flag set past a turn rate in tireUpdateCarRotation; tires averaged then cleared
+1f40 uint32_t camFull3pPov1Dist (float) full-screen camera, 3+ players, Pov1: distance (to Camera +0x42d0), SetCameraPOV; set in vehicleInitDynamics
+1f44 uint32_t camFull3pPov1Height (float) full-screen camera, 3+ players, Pov1: height (to Camera +0x4300)
+1f48 uint32_t camFull3pPov1Angle (float) full-screen camera, 3+ players, Pov1: third float, small angle (rad), not read by SetCameraPOV
+1f4c uint32_t camFull3pPov2Dist (float) full-screen camera, 3+ players, Pov2: distance (to Camera +0x42d0), SetCameraPOV; set in vehicleInitDynamics
+1f50 uint32_t camFull3pPov2Height (float) full-screen camera, 3+ players, Pov2: height (to Camera +0x4300)
+1f54 uint32_t camFull3pPov2Angle (float) full-screen camera, 3+ players, Pov2: third float, small angle (rad), not read by SetCameraPOV
+1f58 uint32_t camFull3pPov3Dist (float) full-screen camera, 3+ players, Pov3: distance (to Camera +0x42d0), SetCameraPOV; set in vehicleInitDynamics
+1f5c uint32_t camFull3pPov3Height (float) full-screen camera, 3+ players, Pov3: height (to Camera +0x4300)
+1f60 uint32_t camFull3pPov3Angle (float) full-screen camera, 3+ players, Pov3: third float, small angle (rad), not read by SetCameraPOV
+1f64 uint32_t camFull3pPovOtherDist (float) full-screen camera, 3+ players, PovOther: distance (to Camera +0x42d0), SetCameraPOV; set in vehicleInitDynamics
+1f68 uint32_t camFull3pPovOtherHeight (float) full-screen camera, 3+ players, PovOther: height (to Camera +0x4300)
+1f6c uint32_t camFull3pPovOtherAngle (float) full-screen camera, 3+ players, PovOther: third float, small angle (rad), not read by SetCameraPOV
+1f70 uint32_t camLayout2Pov1Dist (float) camera for screen layout 2, Pov1: distance (to Camera +0x42d0), SetCameraPOV; set in vehicleInitDynamics
+1f74 uint32_t camLayout2Pov1Height (float) camera for screen layout 2, Pov1: height (to Camera +0x4300)
+1f78 uint32_t camLayout2Pov1Angle (float) camera for screen layout 2, Pov1: third float, small angle (rad), not read by SetCameraPOV
+1f7c uint32_t camLayout2Pov2Dist (float) camera for screen layout 2, Pov2: distance (to Camera +0x42d0), SetCameraPOV; set in vehicleInitDynamics
+1f80 uint32_t camLayout2Pov2Height (float) camera for screen layout 2, Pov2: height (to Camera +0x4300)
+1f84 uint32_t camLayout2Pov2Angle (float) camera for screen layout 2, Pov2: third float, small angle (rad), not read by SetCameraPOV
+1f88 uint32_t camLayout2Pov3Dist (float) camera for screen layout 2, Pov3: distance (to Camera +0x42d0), SetCameraPOV; set in vehicleInitDynamics
+1f8c uint32_t camLayout2Pov3Height (float) camera for screen layout 2, Pov3: height (to Camera +0x4300)
+1f90 uint32_t camLayout2Pov3Angle (float) camera for screen layout 2, Pov3: third float, small angle (rad), not read by SetCameraPOV
+1f94 uint32_t camLayout2PovOtherDist (float) camera for screen layout 2, PovOther: distance (to Camera +0x42d0), SetCameraPOV; set in vehicleInitDynamics
+1f98 uint32_t camLayout2PovOtherHeight (float) camera for screen layout 2, PovOther: height (to Camera +0x4300)
+1f9c uint32_t camLayout2PovOtherAngle (float) camera for screen layout 2, PovOther: third float, small angle (rad), not read by SetCameraPOV
+1fa0 uint32_t camLayout1Pov1Dist (float) camera for screen layout 1, Pov1: distance (to Camera +0x42d0), SetCameraPOV; set in vehicleInitDynamics
+1fa4 uint32_t camLayout1Pov1Height (float) camera for screen layout 1, Pov1: height (to Camera +0x4300)
+1fa8 uint32_t camLayout1Pov1Angle (float) camera for screen layout 1, Pov1: third float, small angle (rad), not read by SetCameraPOV
+1fac uint32_t camLayout1Pov2Dist (float) camera for screen layout 1, Pov2: distance (to Camera +0x42d0), SetCameraPOV; set in vehicleInitDynamics
+1fb0 uint32_t camLayout1Pov2Height (float) camera for screen layout 1, Pov2: height (to Camera +0x4300)
+1fb4 uint32_t camLayout1Pov2Angle (float) camera for screen layout 1, Pov2: third float, small angle (rad), not read by SetCameraPOV
+1fb8 uint32_t camLayout1Pov3Dist (float) camera for screen layout 1, Pov3: distance (to Camera +0x42d0), SetCameraPOV; set in vehicleInitDynamics
+1fbc uint32_t camLayout1Pov3Height (float) camera for screen layout 1, Pov3: height (to Camera +0x4300)
+1fc0 uint32_t camLayout1Pov3Angle (float) camera for screen layout 1, Pov3: third float, small angle (rad), not read by SetCameraPOV
+1ff4 uint32_t camFullPovOtherDist (float) full-screen camera, under 3 players, PovOther: distance (to Camera +0x42d0), SetCameraPOV; set in vehicleInitDynamics
+1ff8 uint32_t camFullPovOtherHeight (float) full-screen camera, under 3 players, PovOther: height (to Camera +0x4300)
+1ffc uint32_t camFullPovOtherAngle (float) full-screen camera, under 3 players, PovOther: third float, small angle (rad), not read by SetCameraPOV
+2000 uint32_t controller player/controller record (pad at +0x7b4)
+2004 uint32_t ai AI record (game + 0x142990 + player*0x620)
+2008 uint32_t driver driver / driving-mode record
+200c uint32_t highwayDriver highway fodder driver (TrafficDirector)
+2010 uint32_t fodderDriver fodder record (game + 0x149510 + model*0x70)
+2014 uint32_t nextAtPoint next vehicle in an AttractPoint occupant list
+2018 uint32_t cs model _cs / hierarchy (position at +0x10, matrix at +0x20)
+201c uint32_t shadowCs shadow / second body cs (attachAddShadow, shadowInit)
+2020 uint32_t shadowNode shadow node (attachAddShadow), shadowRestoreVp
+2024 uint32_t carLight point light (plightCreatePlayerLight/CarLight)
+202c uint32_t headlightSwitch headlight hier switch
+2030 uint32_t headlightSwitch2 second headlight switch (node bits 0x80)
+2034 uint32_t leftSignalSwitch left blinker / brake light switch
+2044 uint32_t freezeSwitch freeze body switch (attach kind 15)
+2048 uint32_t freezeSwitch2 second freeze switch (attach kind 15, bits 0x80)
+204c uint32_t shieldSwitch shield switch (attach kind 25), vehicleUpdateShields
+2050 uint32_t shieldSwitch2 second shield switch (attach kind 25, bits 0x80)
+2054 uint32_t debrisId debris id (attach kind 31) for BlowDebris on death
+2068 uint32_t destructible0 vehicle Destructible (AddVehicleDestruct), takes hits
+206c uint32_t destructible1 second vehicle Destructible
+2074 uint32_t huntDistance (float) hunter distance to its player (gameCheckNewAIToHuntPlayer)
+208c uint32_t nearestPlayerDist (float) nearest player distance, 20000 start (gameUpdateFodderFlags)
+2094 uint32_t lockOnIndex (int32_t) lock-on index, -1 none (Launcher::GetLockOn)
+20a4 uint32_t carId car id ("car %d"), animation model handle, grim index (AddVehicle)
+20a8 uint32_t vehicleKind vehicle kind/model (0x20..0x220, 0x930, 0x950; 0x140 Grim, 0x160 Axel)
+20ac uint32_t character character index (aiInitDynamics, aiInitWeaponPreferences)
+20b0 uint32_t ownerId owner id passed to DispatchHit / weapons
+20b4 uint32_t playerIndex player index (player records, shadow slot, sound pan)
+20b8 uint32_t carSlot slot in the game vehicle list (SetAICar, gameInitCamera)
+20bc uint32_t hasCamera a view follows this car (sounds heard, camera)
+20c0 uint32_t viewIndex view/player slot for messages, TogglePOV, fog
+20c8 uint32_t frameTime fields this frame (timerGetFieldsLastFrame), timers step by it
+20cc uint32_t prevFrameTime previous frameTime (vehicleUpdate)
+20d0 uint32_t idleTime idle time, counts by frameTime (AI hunt checks)
+20d8 uint32_t jumpTireSkip jump mode: 3 skips tires 0..1, 4 skips 1..2 (vehicleInitJump)
+20e0 uint32_t noComboTime counts up by frameTime while no combo (vehicleCheckForCombos)
+20e4 uint32_t uprightTimer 30 when state +0x1790 >= 7; while running the angles are brought back (vehicleUpdateRollingCar)
+20e8 uint32_t unseenTime clock reset while nearPlayer set (vehicleUpdate)
+20f8 uint32_t stickTapThreshold stick threshold for double taps, 0x69 (playerCheckFor*DoubleTap)
+20fc uint32_t freeHealthTimer free-health wait, 0x708 (vehicleCheckFreeHealth)
+2100 uint32_t startPoint (int32_t) spawn/start point index, -1 none (gameGetStartPoint)
+2104 uint32_t fieldsSinceSpawn fields since spawn (vehicleUpdate, vehicleCheckSpawnedCar under 15)
+2108 uint8_t kills kills (hud, vehicleTakeHit)
+2109 uint8_t deaths deaths (vehicleTakeHit)
+210a uint16_t damageDealt hit points / damage dealt (hud scores)
+210c uint32_t cheapDriving cheap (fodder) driving / out of play (gameResolveCollisions skips)
+2110 uint32_t nearPlayer near a player and visible (gameUpdateFodderFlags); enables skid marks
+2114 uint32_t firedThisFrame set by Launcher::UpdateLauncher on a shot, cleared each update
+2118 uint32_t reverseAnalogScale analog scaling for reverse/steering (playerUpdateInputs)
+211c uint32_t brakeAnalogScale analog scaling for the brake (playerUpdateInputs)
+2120 uint32_t throttleAnalogScale analog scaling for accelerate (playerUpdateInputs)
+2124 uint32_t turboAnalogScale scaling with the turbo input (playerUpdateInputs)
+2134 uint32_t swapSteering steering bytes swap when set (playerUpdateInputs); 0 in aiInit/playerInit
+2140 uint32_t launcherWeapon embedded Launcher +0: selected weapon
+2144 uint32_t launcherFireBackward Launcher +4: fire rearward (combo 3), cleared after +0xa8 counts to 21
+2148 uint32_t launcherDelayMachineGun Launcher +0x8: MachineGun launch delay (InitLauncher), indexed by weapon
+214c uint32_t launcherDelaySpecial Launcher +0xc: Special launch delay (InitLauncher), indexed by weapon
+2150 uint32_t launcherDelayFireMissile Launcher +0x10: FireMissile launch delay (InitLauncher), indexed by weapon
+2154 uint32_t launcherDelayHomingMissile Launcher +0x14: HomingMissile launch delay (InitLauncher), indexed by weapon
+2158 uint32_t launcherDelayGasCan Launcher +0x18: GasCan launch delay (InitLauncher), indexed by weapon
+215c uint32_t launcherDelaySkillAttack Launcher +0x1c: SkillAttack launch delay (InitLauncher), indexed by weapon
+2160 uint32_t launcherDelayPowerMissile Launcher +0x20: PowerMissile launch delay (InitLauncher), indexed by weapon
+2164 uint32_t launcherDelayRicochet Launcher +0x24: Ricochet launch delay (InitLauncher), indexed by weapon
+2168 uint32_t launcherDelayEnvAttack Launcher +0x28: EnvAttack launch delay (InitLauncher), indexed by weapon
+21d4 uint32_t launcherFireTimer Launcher +0x94: fire timer vs the weapon delay
+21e0 uint32_t launcherToggleWait Launcher +0xa0: frames before a weapon toggle (UpdateWeaponToggle)
+21e8 uint32_t launcherBackwardTimer Launcher +0xa8: counts to 21 then clears launcherFireBackward
+21f0 uint32_t animRequestPending launcher +0xb0; set by RequestAnimation, UpdateLauncher counts down then StartAnimation
+21f4 uint32_t animRequestDelay launcher +0xb4; RequestAnimation delay, counted down by UpdateLauncher
+21f8 int32_t animRequestWeapon launcher +0xb8; weapon/animation RequestAnimation asked for
+21fc uint32_t specialReadyFrames launcher +0xbc; +1 per frame (UpdateLauncher), derby fires past 60, hal reset to 0
+2200 uint32_t specialRecover launcher +0xc0; set after grim/axle specials, blocks grimUpdate/axleUpdate until timer ends
+2204 uint32_t specialRecoverTimer launcher +0xc4; counts down (60/180) and clears specialRecover
+2208 uint32_t chargerCharging launcher +0xc8; charger special charging (UpdateLauncher)
+220c uint32_t chargerCharge launcher +0xcc; charge-up frames (HUD BuildChargeUpBar, FireSpecial missile count)
+2210 uint32_t chargerChargeMax launcher +0xd0; charge maximum (SKILL_CHARGE_MAX_CHARGE_UP*60 / CHARGER times)
+2214 uint32_t energy launcher +0xd4; jumps/freeze/shields energy (ENERGY_MAX), HUD energy bar, combos spend it
+2218 uint32_t energyMax launcher +0xd8; ENERGY_MAX, HUD energy bar divisor
+221c uint32_t machineGunShotTimer launcher +0xdc; FireMachineGun shot timer
+2220 uint32_t machineGunHeat launcher +0xe0; FireMachineGun heat, HUD overheat bar
+2224 uint32_t machineGunHeatMax launcher +0xe4; MACHINE_GUN_OVERHEAT*60, HUD overheat bar divisor
+2228 uint32_t machineGunOverheated launcher +0xe8; 1 while overheated (FireMachineGun, Hud::updateMachineGunOverheat)
+222c uint32_t machineGunBarrelPaused launcher +0xec; barrel animation paused once (FireMachineGun)
+2230 uint32_t muzzleToggle launcher +0xf0; alternates left/right muzzle (InitWeapon, UpdateEnvWeapon turret)
+2234 uint32_t megaGunsCheat launcher +0xf4; cheat code word (Save/RestorePlayerCodes, combos): MG damage doubled, homing
+2350 uint32_t launcherDisabled launcher +0x210; set: fire input, StartAnimation, reticles skipped; cleared by InitLauncher
+2354 uint32_t skillShotCharging launcher +0x214; skill shot reticle up (first press), FireCurrentWeapon
+2358 uint32_t skillReticleTimer launcher +0x218; SKILL_RETICLE_TIME*60, counted down by UpdateLauncher
+235c uint32_t skillTargetInReticle launcher +0x21c; target inside the skill reticle (HUD BuildReticleStuff)
+2360 uint32_t skillInsideTime launcher +0x220; time inside reticle; shots = this*10/skillInsideTimeMax
+2364 uint32_t skillInsideTimeMax launcher +0x224; SKILL_INSIDE_RETICLE_TIME*60
+2380 uint32_t satellitesOut launcher +0x240; the three satellites launched (FireCurrentWeapon)
+2384 uint32_t satelliteIndex launcher +0x244; 0..2 while CreateWeapon makes each satellite
+2394 uint32_t weaponReticle launcher +0x254; satellite/wrecking-ball reticle object (GetSatelliteReticle)
+2398 uint32_t zoomiesActive launcher +0x258; zoomie salvo running (UpdateZoomies)
+239c uint32_t zoomieFrames launcher +0x25c; zoomie salvo frame count
+23a0 uint32_t envAttackRunning launcher +0x260; environment weapon running (UpdateEnvWeapon)
+23a4 uint32_t envAttackTimer launcher +0x264; env attack countdown (180/120), forced to 1 to end it
+23a8 uint32_t gasCanOut launcher +0x268; a gas can is out (HUD blinks weapon 4)
+23ac uint32_t gasCan launcher +0x26c; the gas can Weapon out (KillWeapon clears)
+23b0 uint32_t gasCanDrop launcher +0x270; next/current can is dropped, not thrown (combo, DetonateWeapon)
+23b4 uint32_t specialRechargeTimer launcher +0x274; counts to specialRechargeMax, then special ammo +1
+23b8 uint32_t specialRechargeMax launcher +0x278; SLOW/MEDIUM/FAST_RECHARGE_MAX by car kind
+23bc uint32_t specialActive launcher +0x27c; special running after firing (UpdateSpecial)
+23c0 uint32_t specialTimer launcher +0x280; special duration countdown, clears specialActive at 0
+23d0 uint32_t turretAngleX launcher +0x290; turret/gun pitch (float), eased by Update{Hearse,Tanker,CopSUV,...}
+23d4 uint32_t turretAngleY launcher +0x294; turret middle angle (float, mostly 0)
+23d8 uint32_t turretAngleZ launcher +0x298; turret heading (float)
+23e0 uint32_t turretNode_23e0 launcher +0x2a0; turret/arm model node (matrix at +0x10), attachAdd kinds 30/32
+23e4 uint32_t towCableNode launcher +0x2a4; tow truck cable node (attachAdd kind 32), UpdateTowTruck
+2430 uint32_t specialSwitchNode launcher +0x2f0; hier switch node (attachAdd kind 26, hearse/sweet tooth)
+2434 uint32_t specialTarget launcher +0x2f4; Vehicle* aimed/struck by the special (GetClosestCar, HUD reticle)
+2438 uint32_t specialAimCs launcher +0x2f8; cs aimed at (target model or arena point)
+243c uint32_t sweetToothArmed launcher +0x2fc; sweet tooth head out (camera, collision, AI check it)
+2440 uint32_t sweetToothFolding launcher +0x300; head folding back in (UpdateSweetTooth)
+2448 uint32_t specialPartDelay launcher +0x308; kind 0xe0 countdown before animation part 4 (UpdateLauncher)
+247c uint32_t derbyArcSide launcher +0x33c; derby arc state/edge 1-4 (front/side damage)
+2480 uint32_t derbyArcTimer launcher +0x340; derby arc countdown (UpdateDerby)
+2484 uint32_t derbyIdleArcAngle launcher +0x344; float angle of the idle arc around the car
+2488 uint32_t towHookReady launcher +0x348; set to 1 when the tow hook is made (InitLauncher)
+248c uint32_t towHook launcher +0x34c; tow truck hook cs (csCreate)
+2490 uint32_t towCableEndX launcher +0x350; cable end (float), eased (UpdateTowTruck)
+2494 uint32_t towCableEndY launcher +0x354; cable end (float)
+2498 uint32_t towCableEndZ launcher +0x358; cable end (float)
+24b0 uint32_t wreckingBallOut launcher +0x370; tow truck ball out (FireSpecial)
+24b4 uint32_t copLaserOnTarget launcher +0x374; cop SUV gun within 15 degrees of target (HUD)
+24b8 uint32_t lockedOn launcher +0x378; set on a TARGET car: locked on (Spectre/skill, HUD reticle)
+24bc uint32_t targeted launcher +0x37c; set on a TARGET car by laser/arc specials, cleared when dropped
+24c0 uint32_t taxiForceFire launcher +0x380; forces the taxi special to fire (UpdateLauncher)
+24c4 uint32_t hearseGunPopup launcher +0x384; hearse level car: fire forced (combo sets, UpdateLauncher clears)
+24cc uint32_t shadowOut launcher +0x38c; hearse shadow out (FireSpecial, aiCheckShadowDetonation)
+24d0 uint32_t shadowWeapon launcher +0x390; the shadow Weapon (InitWeapon sets, KillWeapon clears)
+2504 uint32_t salvoStamp launcher +0x3c4; timerGetCurTics of the last salvo, matched to Weapon +0x20 by RockHD/SkillHD
+2508 uint32_t salvoHits launcher +0x3c8; hits of that salvo (SkillHD/RockHD count up)
+27fc uint32_t specialFx launcher +0x6bc; particle fx (flame), -1 none, killed by UpdateSpecial/freeze
+2800 uint32_t specialHitFx launcher +0x6c0; particle fx at the flame hit, -1 none
+2804 uint32_t warningShots launcher +0x6c4; set: GetLockOn makes warning shots; copied to Weapon +0x34 (aiSetAggressiveness)
+2820 uint32_t launcherSoundSkillStamp launcher +0x6e0, LauncherSound +0x0; field count of last skill weapon sound (activateWeaponSound 11/12)
+2824 uint32_t launcherSoundChargerStamp launcher +0x6e4, LauncherSound +0x4; field count of last weapon 17 sound
+2828 uint32_t launcherSoundRockStamp launcher +0x6e8, LauncherSound +0x8; field count of last playRockSound
+2834 uint32_t launcherSoundReticleLoop launcher +0x6f4, LauncherSound +0x14; skill reticle loop handle
+2838 uint32_t launcherSoundInsideLoop launcher +0x6f8, LauncherSound +0x18; inside-reticle loop handle
+283c uint32_t launcherSoundIncomingLoop launcher +0x6fc, LauncherSound +0x1c; skill incoming loop handle
+2840 uint32_t launcherSoundChargeUpLoop launcher +0x700, LauncherSound +0x20; charger charge-up loop handle
+2844 uint32_t launcherSoundOverchargeLoop launcher +0x704, LauncherSound +0x24; charger overcharge loop handle
+284c uint32_t launcherSoundTankCarTorchLoop launcher +0x70c, LauncherSound +0x2c; tank car torch loop handle
+2850 uint32_t launcherSoundFoldOutLoop launcher +0x710, LauncherSound +0x30; sweet tooth folding out handle
+2854 uint32_t launcherSoundFoldInLoop launcher +0x714, LauncherSound +0x34; sweet tooth folding in handle
+2858 uint32_t launcherSoundFoldInEmptyLoop launcher +0x718, LauncherSound +0x38; sweet tooth folding in outta ammo handle
+285c uint32_t launcherSoundMinionTorchLoop launcher +0x71c, LauncherSound +0x3c; minion torch loop handle
+2860 uint32_t launcherSoundTankerTorchLoop launcher +0x720, LauncherSound +0x40; tanker torch loop handle
+2864 uint32_t launcherSoundAxleLoop launcher +0x724, LauncherSound +0x44; axle special loop handle
+2868 uint32_t launcherSoundShockwaveA0 launcher +0x728, LauncherSound +0x48; axle shock wave pair A handle 0
+286c uint32_t launcherSoundShockwaveA1 launcher +0x72c, LauncherSound +0x4c; axle shock wave pair A handle 1
+2870 uint32_t launcherSoundShockwaveB0 launcher +0x730, LauncherSound +0x50; axle shock wave pair B handle 0
+2874 uint32_t launcherSoundShockwaveB1 launcher +0x734, LauncherSound +0x54; axle shock wave pair B handle 1
+287c uint32_t launcherSoundSweetSpecialLoop launcher +0x73c, LauncherSound +0x5c; sweet tooth special loop (pitch by fields since +0x88)
+2880 uint32_t launcherSoundLaserLoop launcher +0x740, LauncherSound +0x60; laser loop handle (start/stopLaserSound)
+2884 uint32_t launcherSoundGunLoop launcher +0x744, LauncherSound +0x64; kind 0xe0 special gun loop handle
+2888 uint32_t launcherSoundDerbyLoop launcher +0x748, LauncherSound +0x68; derby loop sound 4 handle
+288c uint32_t launcherSoundDerbyArcLoop launcher +0x74c, LauncherSound +0x6c; derby loop sound 7 handle (derbyArcSide set)
+2890 uint32_t launcherSoundDerbySpecialLoop launcher +0x750, LauncherSound +0x70; derby special loop sound 5 handle
+2894 uint32_t launcherSoundDerbySpecialArcLoop launcher +0x754, LauncherSound +0x74; derby special loop sound 8 handle
+289c uint32_t launcherSoundShockwaveAStamp launcher +0x75c, LauncherSound +0x7c; start field of shock wave pair A
+28a0 uint32_t launcherSoundShockwaveBStamp launcher +0x760, LauncherSound +0x80; start field of shock wave pair B
+28a8 uint32_t launcherSoundSweetStamp launcher +0x768, LauncherSound +0x88; field count stamp (sweet tooth special pitch)
+28ac uint32_t launcherSoundLauncher launcher +0x76c, LauncherSound +0x8c; Launcher* (initLauncherSound)
+28b0 uint32_t animSoundHandle launcher +0x770, AnimationSound +0x0; play handle (terminateLoop(this))
+28b4 uint32_t animSoundFrame launcher +0x774, AnimationSound +0x4; last frame handled (-2 at start)
+28b8 uint32_t animSoundKind launcher +0x778, AnimationSound +0x8; sound kind (startAnimationSound)
+28c0 uint32_t animSoundActive launcher +0x780, AnimationSound +0x10; 1 while following an animation
+28ec uint32_t animSoundAnim0 launcher +0x7ac, AnimationSound +0x3c; animation handle word 0 (copy, +0x3c..+0x47)
+28f4 uint32_t animSoundAnim2 launcher +0x7b4, AnimationSound +0x44; animation handle word 2
+28f8 uint32_t animSoundFramePtr launcher +0x7b8, AnimationSound +0x48; pointer to the animation frame float
+28fc uint32_t animSoundVehicle launcher +0x7bc, AnimationSound +0x4c; Vehicle* (initAnimationSound)
+2900 uint32_t animSoundArticTable launcher +0x7c0, AnimationSound +0x50; car kind articulation table (gChargerWeapArtic...)
+2958 uint32_t lastExplosionField launcher +0x818; timerGetFieldCount at init; playWeaponExplosion last field
+295c uint32_t lastExplosionWeapon launcher +0x81c; selected weapon at init; playWeaponExplosion last weapon
+2974 uint32_t weaponAnim1Word2 launcher +0x834; word 2 of weapon animation slot 1 (12-byte _animHandle slots from +0x2960)
+2980 uint32_t weaponAnim2Word2 launcher +0x840; word 2 of weapon animation slot 2 (12-byte _animHandle slots from +0x2960)
+298c uint32_t weaponAnim3Word2 launcher +0x84c; word 2 of weapon animation slot 3 (12-byte _animHandle slots from +0x2960)
+2998 uint32_t weaponAnim4Word2 launcher +0x858; word 2 of weapon animation slot 4 (12-byte _animHandle slots from +0x2960)
+29a4 uint32_t weaponAnim5Word2 launcher +0x864; word 2 of weapon animation slot 5 (12-byte _animHandle slots from +0x2960)
+29bc uint32_t weaponAnim7Word2 launcher +0x87c; word 2 of weapon animation slot 7 (12-byte _animHandle slots from +0x2960)
+29e0 uint32_t weaponAnim10Word2 launcher +0x8a0; word 2 of weapon animation slot 10 (12-byte _animHandle slots from +0x2960)
+2b10 uint32_t cloakFx particle fx of the cloak/2nd shadow, -1 none (vehicleCleanUp, UpdateLauncher)
+2b1c uint32_t shieldSound ShieldSound object (one loop handle), initShieldSound/terminateShieldSound
+2b20 uint32_t rainSheltered VehicleSound +0x0; 1 under a rain shelter (gameCheckTriggerTree, RainSound); first word of VehicleSound
+2b24 uint32_t soundHornStamp VehicleSound +0x4; field count of last horn (playBlowHornSound)
+2b34 uint32_t soundThrottle VehicleSound +0x14; throttle last seen (calculateSpeedAdjustment)
+2b38 uint32_t soundContactStamp VehicleSound +0x18; stamp for the +0x34 contact loop (playVehicleCollision)
+2b3c uint32_t soundExplosionStamp VehicleSound +0x1c; last explosion field (playVehicleExplosion)
+2b40 uint32_t soundEngineCheckCountdown VehicleSound +0x20; countdown to check the engine loop (60 / 20)
+2b48 uint32_t soundOutOfTurboState VehicleSound +0x28; last updateOutOfTurboSound state
+2b50 uint32_t soundMinionLevelLoop VehicleSound +0x30; gLevelBank sound 1 loop (minion, level 0xe)
+2b54 uint32_t soundContactLoop VehicleSound +0x34; contact loop handle (minion/roof)
+2b58 uint32_t soundRoofLoop VehicleSound +0x38; roof surface loop handle (gRoofBossBank 5)
+2b5c uint32_t soundRoofBossLoop VehicleSound +0x3c; roof boss loop handle (gRoofBossBank 0x13)
+2b60 uint32_t soundIdleLoop VehicleSound +0x40; engine idle loop handle
+2b64 uint32_t soundEngineLoop VehicleSound +0x44; engine mid loop handle (AI/fodder engine)
+2b68 uint32_t soundHighLoop VehicleSound +0x48; engine high loop handle
+2b6c uint32_t soundRevLoop VehicleSound +0x4c; rev handle (playVehicleRev)
+2b7c uint32_t soundHornLoop VehicleSound +0x5c; horn handle
+2b80 uint32_t soundSkidLoop VehicleSound +0x60; skid loop handle
+2b94 uint32_t soundCloakLoop VehicleSound +0x74; cloak loop handle
+2b98 uint32_t soundAxleSmashLoop VehicleSound +0x78; axle smash loop handle
+2b9c uint32_t soundFenceLoop VehicleSound +0x7c; prison fence loop handle
+2ba0 uint32_t soundLandingPending VehicleSound +0x80; set falling in the air, cleared with landing sound 0xd
+2ba4 uint32_t soundPrevState VehicleSound +0x84; previous vehicle state (+0x578)
+2ba8 uint32_t soundTurboStartStamp VehicleSound +0x88; turbo loops start field
+2bac uint32_t soundTurboStopStamp VehicleSound +0x8c; turbo loops stop field
+2bb0 uint32_t soundSkidSurface VehicleSound +0x90; surface the skid started on (+0x578)
+2bb8 uint32_t soundCollisionStamp VehicleSound +0x98; last collision sound field
+2bbc uint32_t soundPitchWobbling VehicleSound +0x9c; engine pitch wobble running
+2bc0 uint32_t soundPitch VehicleSound +0xa0; engine pitch
+2bc4 uint32_t soundIdleCFVel VehicleSound +0xa4; gIdleVolCFVel cross-fade speed
+2bc8 uint32_t soundMidFirstCFVel VehicleSound +0xa8; gMidrangeVolFirstCFVel cross-fade speed
+2bcc uint32_t soundMidSecondCFVel VehicleSound +0xac; gMidrangeVolSecondCFVel cross-fade speed
+2bd0 uint32_t soundHighFirstCFVel VehicleSound +0xb0; gHighendVolFirstCFVel cross-fade speed
+2bd4 uint32_t soundSpeedVarRange VehicleSound +0xb4; gSpeedVariationRange
+2bd8 uint32_t soundSpeedVarRate VehicleSound +0xb8; gSpeedVariationRate
+2bdc uint32_t soundWobbleAim VehicleSound +0xbc; pitch wobble target
+2be0 uint32_t soundWobbleStep VehicleSound +0xc0; pitch wobble step
+2be4 uint32_t soundAirborne VehicleSound +0xc4; 1 once airborne (+0x1ef8)
+2be8 uint32_t soundAirStamp VehicleSound +0xc8; field count on take-off
+2bec uint32_t soundIdleAnimStamp VehicleSound +0xcc; kind 0xe0 idle animation sound stamp
+2bf0 uint32_t soundIdleAnimInterval VehicleSound +0xd0; mathfRand(30, 60) seconds
+2bf4 uint32_t soundSemiHitStamp VehicleSound +0xd4; semi special collision sound stamp (60 fields)
+2bf8 uint32_t soundIdleAnimArmed VehicleSound +0xd8; kind 0xe0 idle animation sound armed
+2c04 uint32_t soundAxleSmashStamp VehicleSound +0xe4; last axle smash field
+2c08 uint32_t soundFenceStamp VehicleSound +0xe8; last fence touch field
+2c0c uint32_t soundCloakStamp VehicleSound +0xec; cloak start field
+2c10 uint32_t soundCloaking VehicleSound +0xf0; 1 cloaking, 0 uncloaking
+2c14 uint32_t soundFudgeEasing VehicleSound +0xf4; rpm fudge easing out (calculateSpeedAdjustment)
+2c1c uint32_t soundRpm VehicleSound +0xfc; last engine rpm (float)
+2c20 uint32_t soundTopSpeed VehicleSound +0x100; top speed (float, car +0x310)
+2c24 uint32_t soundAirFudge VehicleSound +0x104; rpm fudge added in the air
+2c28 uint32_t soundRpmFudge VehicleSound +0x108; engine rpm fudge
+2c2c uint32_t soundBoost VehicleSound +0x10c; engine boost (float)
+2c34 uint32_t soundEaseSpeed VehicleSound +0x114; speed kept for the fudge ease-out
+2c38 uint32_t soundEaseFudge VehicleSound +0x118; fudge kept for the ease-out
+2c3c uint32_t soundRevPlayed VehicleSound +0x11c; rev trigger state
+2c4c uint32_t soundVehicle VehicleSound +0x12c; Vehicle* (initVehicleSound)
+2c50 uint32_t turbo0Matrix0 turbo flame 0 matrix element 0 (row 0 col 0), attachAddTurbo
+2c54 uint32_t turbo0Matrix1 turbo flame 0 matrix element 1 (row 0 col 1), attachAddTurbo
+2c58 uint32_t turbo0Matrix2 turbo flame 0 matrix element 2 (row 0 col 2), attachAddTurbo
+2c5c uint32_t turbo0Matrix3 turbo flame 0 matrix element 3 (row 0 col 3), attachAddTurbo
+2c60 uint32_t turbo0Matrix4 turbo flame 0 matrix element 4 (row 1 col 0), attachAddTurbo
+2c64 uint32_t turbo0Matrix5 turbo flame 0 matrix element 5 (row 1 col 1), attachAddTurbo
+2c68 uint32_t turbo0Matrix6 turbo flame 0 matrix element 6 (row 1 col 2), attachAddTurbo
+2c6c uint32_t turbo0Matrix7 turbo flame 0 matrix element 7 (row 1 col 3), attachAddTurbo
+2c70 uint32_t turbo0Matrix8 turbo flame 0 matrix element 8 (row 2 col 0), attachAddTurbo
+2c74 uint32_t turbo0Matrix9 turbo flame 0 matrix element 9 (row 2 col 1), attachAddTurbo
+2c78 uint32_t turbo0Matrix10 turbo flame 0 matrix element 10 (row 2 col 2), attachAddTurbo
+2c7c uint32_t turbo0Matrix11 turbo flame 0 matrix element 11 (row 2 col 3), attachAddTurbo
+2c80 uint32_t turbo0Matrix12 turbo flame 0 matrix element 12 (row 3 col 0), attachAddTurbo
+2c84 uint32_t turbo0Matrix13 turbo flame 0 matrix element 13 (row 3 col 1), attachAddTurbo
+2c88 uint32_t turbo0Matrix14 turbo flame 0 matrix element 14 (row 3 col 2), attachAddTurbo
+2c8c uint32_t turbo0Matrix15 turbo flame 0 matrix element 15 (row 3 col 3), attachAddTurbo
+2c90 uint32_t turbo1Matrix0 turbo flame 1 matrix element 0 (row 0 col 0), attachAddTurbo
+2c94 uint32_t turbo1Matrix1 turbo flame 1 matrix element 1 (row 0 col 1), attachAddTurbo
+2c98 uint32_t turbo1Matrix2 turbo flame 1 matrix element 2 (row 0 col 2), attachAddTurbo
+2c9c uint32_t turbo1Matrix3 turbo flame 1 matrix element 3 (row 0 col 3), attachAddTurbo
+2ca0 uint32_t turbo1Matrix4 turbo flame 1 matrix element 4 (row 1 col 0), attachAddTurbo
+2ca4 uint32_t turbo1Matrix5 turbo flame 1 matrix element 5 (row 1 col 1), attachAddTurbo
+2ca8 uint32_t turbo1Matrix6 turbo flame 1 matrix element 6 (row 1 col 2), attachAddTurbo
+2cac uint32_t turbo1Matrix7 turbo flame 1 matrix element 7 (row 1 col 3), attachAddTurbo
+2cb0 uint32_t turbo1Matrix8 turbo flame 1 matrix element 8 (row 2 col 0), attachAddTurbo
+2cb4 uint32_t turbo1Matrix9 turbo flame 1 matrix element 9 (row 2 col 1), attachAddTurbo
+2cb8 uint32_t turbo1Matrix10 turbo flame 1 matrix element 10 (row 2 col 2), attachAddTurbo
+2cbc uint32_t turbo1Matrix11 turbo flame 1 matrix element 11 (row 2 col 3), attachAddTurbo
+2cc0 uint32_t turbo1Matrix12 turbo flame 1 matrix element 12 (row 3 col 0), attachAddTurbo
+2cc4 uint32_t turbo1Matrix13 turbo flame 1 matrix element 13 (row 3 col 1), attachAddTurbo
+2cc8 uint32_t turbo1Matrix14 turbo flame 1 matrix element 14 (row 3 col 2), attachAddTurbo
+2ccc uint32_t turbo1Matrix15 turbo flame 1 matrix element 15 (row 3 col 3), attachAddTurbo
+# pointActive[50] at +0x788: collision point 0 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
+# pointSkidPlate[50] at +0x7ba: point 0 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
+# pointSurface[31] at +0x17dc: +0x17dc[15]: surface code (< 3000) of point 15's object hit (collisCheckBodyResult)
+# pointDrivableSlope[30] at +0x18ac: +0x18ac[15]: point hit a drivable slope (collisCheckBodyResult, collisCheckHdResults)
+# pointCounted[31] at +0x1974: +0x1974[15]: result counted in the average normal (collisCheckBodyResult)
+# steepHitResultQ[8] at +0x1e80: 0x40-byte hit result copied from tire ground info on non-drivable ground (tireUpdateTires); +0x10 normal, +0x24 depth, +0x2e code
+# weaponVariant[35] at +0x2238: launcher +0xf8; variant of weapon kind 0 copied to Weapon +0x18 by CreateWeapon; machine gun (tank car fire shot 1)
+# weaponAmmo[9] at +0x22c4: launcher +0x184; ammo of weapon 0: machine gun boost rounds (pickup 0, 30 refill, halves MG delay)
+# weaponNode[35] at +0x2770: launcher +0x630; model node of weapon mapping 0 (attachAdd kind 7 table)
+# soundTurboLoop[3] at +0x2b70: VehicleSound +0x50; turbo loop (gGeneralBank+0x10 sound 0)
+array 788 uint8_t pointActive 50
+array 7ba uint8_t pointSkidPlate 50
+array 17dc uint32_t pointSurface 31
+array 18ac uint32_t pointDrivableSlope 30
+array 1974 uint32_t pointCounted 31
+array 2238 uint32_t weaponVariant 35
+array 22c4 uint32_t weaponAmmo 9
+array 2770 uint32_t weaponNode 35
+array 2b70 uint32_t soundTurboLoop 3
+member 7f0 TestPoint 29 testPoints
+member b10 HitResult 31 hitResults
+member 1a90 Tire 4 tires
+member 1fc4 CamFullPov 4 camFullPovs
+view d0 uint32_t orientationRightWord its bytes +0..+3 read alone
+view d4 uint32_t orientationRightWord4 its bytes +4..+7 read alone
+view d8 uint32_t orientationRightWord8 its bytes +8..+11 read alone
+view dc uint32_t orientationRightWord12 its bytes +12..+15 read alone
+view e0 uint32_t orientationForwardWord its bytes +0..+3 read alone
+view e4 uint32_t orientationForwardWord4 its bytes +4..+7 read alone
+view e8 uint32_t orientationForwardWord8 its bytes +8..+11 read alone
+view ec uint32_t orientationForwardWord12 its bytes +12..+15 read alone
+view f0 uint32_t orientationUpWord its bytes +0..+3 read alone
+view f4 uint32_t orientationUpWord4 its bytes +4..+7 read alone
+view f8 uint32_t orientationUpWord8 its bytes +8..+11 read alone
+view fc uint32_t orientationUpWord12 its bytes +12..+15 read alone
+view 100 uint32_t orientationRow3Word its bytes +0..+3 read alone
+view 104 uint32_t orientationRow3Word4 its bytes +4..+7 read alone
+view 108 uint32_t orientationRow3Word8 its bytes +8..+11 read alone
+view 10c uint32_t orientationRow3Word12 its bytes +12..+15 read alone
+view 1a0 uint32_t driveForwardWord its bytes +0..+3 read alone
+view 1a4 uint32_t driveForwardWord4 its bytes +4..+7 read alone
+view 1a8 uint32_t driveForwardWord8 its bytes +8..+11 read alone
+view 1d0 uint32_t positionWord its bytes +0..+3 read alone
+view 1d4 uint32_t positionWord4 its bytes +4..+7 read alone
+view 1d8 uint32_t positionWord8 its bytes +8..+11 read alone
+view 1f0 uint32_t angularStepWord its bytes +0..+3 read alone
+view 1f4 uint32_t angularStepWord4 its bytes +4..+7 read alone
+view 1f8 uint32_t angularStepWord8 its bytes +8..+11 read alone
+view 220 uint32_t driveAnglesWord its bytes +0..+3 read alone
+view 224 uint32_t driveAnglesWord4 its bytes +4..+7 read alone
+view 228 uint32_t driveAnglesWord8 its bytes +8..+11 read alone
+view 238 uint32_t turnStepAnglesWord8 its bytes +8..+11 read alone
+view 478 uint8_t flags478Byte its bytes +0..+0 read alone
+view 479 uint8_t flags478Byte1 its bytes +1..+1 read alone
+view 47a uint8_t flags478Byte2 its bytes +2..+2 read alone
+view 47b uint8_t flags478Byte3 its bytes +3..+3 read alone
+view 47c uint8_t flags478Byte4 its bytes +4..+4 read alone
+view 47d uint8_t flags478Byte5 its bytes +5..+5 read alone
+view 47e uint8_t flags478Byte6 its bytes +6..+6 read alone
+view 47f uint8_t flags478Byte7 its bytes +7..+7 read alone
+view 480 int8_t caughtInTrapByte its bytes +0..+0 read alone
+view 481 uint8_t caughtInTrapByte1 its bytes +1..+1 read alone
+view 489 uint8_t flags488Byte1 its bytes +1..+1 read alone
+view 48a uint8_t flags488Byte2 its bytes +2..+2 read alone
+view 48b uint8_t flags488Byte3 its bytes +3..+3 read alone
+view 48c uint8_t flags488Byte4 its bytes +4..+4 read alone
+view 48d uint8_t flags488Byte5 its bytes +5..+5 read alone
+view 48e uint8_t flags488Byte6 its bytes +6..+6 read alone
+view 48f uint8_t flags488Byte7 its bytes +7..+7 read alone
+view 588 uint8_t padDriveByte its bytes +0..+0 read alone
+view 589 uint8_t padDriveByte1 its bytes +1..+1 read alone
+view 58a uint8_t padDriveByte2 its bytes +2..+2 read alone
+view 58b uint8_t padDriveByte3 its bytes +3..+3 read alone
+view 58c uint8_t padDriveByte4 its bytes +4..+4 read alone
+view 58d uint8_t padDriveByte5 its bytes +5..+5 read alone
+view 58e uint8_t padDriveByte6 its bytes +6..+6 read alone
+view 58f uint8_t padDriveByte7 its bytes +7..+7 read alone
+view 590 uint8_t padButtonsByte its bytes +0..+0 read alone
+view 591 uint8_t padButtonsByte1 its bytes +1..+1 read alone
+view 592 uint8_t padButtonsByte2 its bytes +2..+2 read alone
+view 593 uint8_t padButtonsByte3 its bytes +3..+3 read alone
+view 594 uint8_t padButtonsByte4 its bytes +4..+4 read alone
+view 595 int8_t padButtonsByte5 its bytes +5..+5 read alone
+view 596 uint8_t padButtonsByte6 its bytes +6..+6 read alone
+view 597 uint8_t padButtonsByte7 its bytes +7..+7 read alone
+view 20c0 uint8_t viewIndexByte its bytes +0..+0 read alone
+view 2234 uint8_t megaGunsCheatByte its bytes +0..+0 read alone
+3d8 uint32_t groundStepTolerance (float) 2.3 by default, per model (vehicleInitDynamics); a tire under its ground by more than speed + it is not snapped up (tireUpdateTires)
+494 uint8_t turnSelectedTiresOnly byte, 0 at vehicleInitDynamics; with +0x48f set only the tires picked by suspCheckTireRotation's s2 get the turn (uncertain)
+1ed8 uint32_t maxTireFallTime (float) highest tire fallTime this frame (tireUpdateTires; the old value, over 60, is checked next frame)
+1ee0 uint32_t tiresTouching tires at or below their ground + 0.01 this frame (tireUpdateTires counts, clears each frame)
+1f00 uint32_t groundedLatch 1 once the car is down (contact mode under 7, under 2 tires in the air), 0 with 3 or more in the air (tireUpdateTires); collisCheckSkidPlateResult checks it
+1f0c uint32_t tireFrameFlag cleared each frame by tireUpdateTires; no reader seen
+1f30 uint32_t camModelValue30 (float) per-model camera value set with the POV tables (vehicleInitDynamics), always equal to +0x1f34; no reader seen
+1f34 uint32_t camModelValue34 (float) per-model camera value (-13 for the first model) set with the POV tables (vehicleInitDynamics); no reader seen
+1f38 uint32_t camModelValue38 (float) per-model camera value (2.0 for the first model) set with the POV tables (vehicleInitDynamics); no reader seen
+1f3c uint32_t hoodCamOffsetY (float) hood camera offset y: Camera mode 0 places the cs at the offset 0x4e4ca0 with y = this (Camera Update); per model (vehicleInitDynamics)
+2098 uint32_t weaponToggleBlock 2 skips the weapon toggle (Launcher::UpdateWeaponToggle, UpdateLauncher's fire checks)
+20d4 uint32_t parkedTime frame time without pad drive or speed over 0.855556 (vehicleUpdatePosition); 420 at vehicleInit
+20dc uint32_t timeSinceFired counts up by frameTime, 0 while firedThisFrame (vehicleUpdateAfterNewPos); bait mode under 10 (aiUpdateBaitMode), aiTurnAndShoot
+21d8 uint32_t launcherSpecialShotDelay Launcher +0x98: countdown between a special's shots
+21e4 uint32_t launcherFireLock Launcher +0xa4: set while L1+L2+R1+R2 are held; blocks fire and toggles
+21ec uint32_t launcherInitClearedAc Launcher +0xac: cleared by InitLauncher; no reader seen
+282c uint32_t launcherSoundLoopC launcher +0x6ec, LauncherSound +0xc; cleared by initLauncherSound; no reader seen
+2830 uint32_t launcherSoundLoop10 launcher +0x6f0, LauncherSound +0x10; cleared by initLauncherSound; no reader seen
+28a4 uint32_t launcherSoundStamp84 launcher +0x764, LauncherSound +0x84; field count stamped by initLauncherSound; no reader seen
+2b28 uint32_t soundStreamStamp VehicleSound +0x8; field count while kind 0xc0's stream plays (updateGeneralVehicleSounds)
+2b2c uint32_t soundStreamInterval VehicleSound +0xc; seconds before the next kind 0xc0 stream (mathfRand(120, 240))
+2b30 uint32_t soundStreamToggle VehicleSound +0x10; which of the two kind 0xc0 streams plays next
+2b44 uint32_t soundInitZero24 VehicleSound +0x24; cleared by initVehicleSound; no reader seen
+2b84 uint32_t soundRollOverHandle VehicleSound +0x64; rolling-over sound handle
+2b88 uint32_t soundSurfaceLoop4 VehicleSound +0x68; loop (sound 4) on suspension settings 8/4, pitched by speed
+2b8c uint32_t soundSurfaceLoop9 VehicleSound +0x6c; loop (sound 9) on suspension settings 1/3/0x13..0x15
+2bb4 uint32_t soundRollOverSound VehicleSound +0x94; next rolling-over sound id, 0x12/0x13 alternating
+2bfc uint32_t soundInitZeroDc VehicleSound +0xdc; cleared by initVehicleSound; no reader seen
+view 190 uint32_t driveRightX (float) drive matrix row 0 x (vehicleUpdateDrift)
+view 194 uint32_t driveRightY (float) drive matrix row 0 y (vehicleUpdateDrift)
+view 198 uint32_t driveRightZ (float) drive matrix row 0 z (vehicleUpdateDrift)
+view 1b0 uint32_t driveUpX (float) drive matrix row 2 x (vehicleUpdateDrift)
+view 1b4 uint32_t driveUpY (float) drive matrix row 2 y (vehicleUpdateDrift)
+array 3f8 uint32_t minionShieldStrength 4  # Minion (kind 0x1e0): each of the four shields' strength (vehicleResetStrength: 100 / 75 in game mode 4, else 35, 5, 25, 25; minionTakeHit takes damage from it, 1000 zeroes all; 0 or below switches +0x2058 + 4 i on)
+448 uint32_t frozenTime frames frozen: up by 13 per ice chop (vehicleUpdateFrozenPlayer, aiUpdateFrozen); over 60 a player gets the thawed message and sound (vehicleUpdateAnimations); 0 at the thaw
+44c uint32_t freezeFrame freeze frame count, counted up while frozen (+0x483): from 171 the thaw animation, from 241 the freeze ends; up by 13 per ice chop; vehicleTakeHit sets 240 after 10 hits
+450 uint32_t frozenHits hits taken while frozen (vehicleTakeHit); past 10 freezeFrame = 240
+460 uint32_t fireTime burning time, counts up by +0x20c8; past 300 (or with the shield up) the fire goes out (vehicleUpdateFires); 0 by SetCarOnFire on a car already burning, vehicleResetStrength
+486 uint8_t iceChopArmed (int8_t) frozen player / AI: set once no chop button is held, cleared by the chop that breaks ice (vehicleUpdateFrozenPlayer, aiUpdateFrozen)
+2028 uint32_t damageSwitch traffic car damage light switch (attachAddFodderParts part 8; turned off by vehicleResetStrength in state 3)
+2038 uint32_t rightSignalSwitch right blinker / brake light switch (attachAddFodderParts part 0xb; fodderRightTurnSignal, fodderUpdateBrakeLights, highwayFodderUpdateInputs)
+array 2058 uint32_t minionShieldSwitch 4  # Minion (kind 0x1e0): its four shield body switches (attachAdd parts 19, 20, 21, 24, opcode-6 nodes); on when the shield is down (minionTakeHit), off at vehicleResetStrength / vehicleInitDynamics
+2090 uint32_t lightState traffic car light state 0 / 1: picks the blinker on / off and braking children (fodderGetBlinkerOnState / OffState); 0 at fodderInit and vehicleResetStrength
+20ec uint32_t leftBlinkTimer left blinker count down, loses +0x20c8 a frame (fodderUpdateBlinkers, fodderLeftTurnSignal)
+20f0 uint32_t rightBlinkTimer right blinker count down (fodderUpdateBlinkers, fodderRightTurnSignal)
+20f4 uint32_t brakeLightTimer brake light count down: 30 on fodderBrakeLights(1), runs down while not braking (fodderUpdateBrakeLights)
+2128 uint32_t blinking the blinkers blink (fodderUpdateBlinkers clears it when neither count down runs; highwayFodderUpdateInputs)
+212c uint32_t braking traffic car braking: fodderBrakeLights(on) sets it; the braking off state of the blinker switches (fodderGetBlinkerOffState)
+2130 uint32_t keepTilt with hasCamera (+0x20bc) set: the pitch (+0xe8) and roll (+0x548) are not eased back to level (vehicleUpdatePitch, vehicleUpdateRoll)
+2138 uint32_t steerForward 1 driving forward (speed +0x2c4 >= 0 with throttle or reverse input), 0 backward, kept without input; swapSteering only swaps the steering bytes when 0 (playerUpdateInputs)
+2470 uint32_t axleStance Axel (kind 0x160): its stance, 2 = wheels out (collisAxleSmash runs over smaller cars; collisSetupHitPoints; width +0x3b8 9.13 when over 0, else 14.13; suspCheckTireRotation, sounds)
+2478 uint32_t axleSmashArmed Axel (kind 0x160): set by its combo (vehicleCheckForCombos); the next axle smash dispatches a hit (DispatchHit 0x23 / 0x11) and clears it (collisAxleSmash)
+2b14 uint32_t fireFx the burning effect (particleCreateFx 0x3c, SetCarOnFire), -1 none; killed when the fire ends (vehicleUpdateFires, vehicleResetStrength)
+2444 uint32_t kind32Node attachAdd kind 32 node (_hierhead *) on car kind 0x20 (+0x20a8)
+24c8 uint32_t kind28Node attachAdd kind 28 node (_hierhead *) on car kind 0x120 (+0x20a8)
+2378 uint32_t skillSatTargetZ (float) launcher +0x238: the height (z) of the launcher's target point at +0x2370 (the skill satellite aims there when more than 30 above it; SatelliteHD drops the satellite to it)
+array 2388 uint32_t satellites 3  # launcher +0x248: the satellites launched, by satelliteIndex (InitWeapon kind 0xc: owner +0x2388[n] = weapon)
+454 uint32_t shieldTime the shield's running time: += frameTime while it is up (vehicleUpdateShields), the shield drops past 180 and it is cleared; the AI rear-fire check wants it at least 45 (aiOkToUseWeaponForRearFiring)
+2810 uint32_t steerInputX (float) the steering input's first component; the mine/rear weapon detonation checks treat the car as idle when +0x2810, +0x2814 and +0x2818 are all 0 (aiCheckShadowDetonation, aiCheckForGoodRearShot)
+2814 uint32_t steerInputY (float) the steering input's second component (see steerInputX)
+2818 uint32_t steerInputZ (float) the steering input's third component (see steerInputX)
+view 480 uint64_t trapFlagsDword caughtInTrap (+0x480) and the bytes after it read as one doubleword (UpdateSpecial)
+member 1e80 HitResult 1 steepHitResult  # the 8 doublewords are one 0x40-byte hit result (its own comment: +0x10 normal, +0x24 depth, +0x2e code); collisAverageEnvironmentCollisions reads +0x2e (u16), +0x32/+0x30 (u8), +0x24/+0x14/+0x18 (float) off Vehicle +0x1e80, which the u64 array cannot type (collis.cpp:7926..8067)
+array 2cf0 uint32_t turboFx 2  # per turbo flame its particle fx, -1 none (vehicleInit writes -1 from +0x2cf4 down to +0x2cf0; vehicleUpdateTurbos walks it with s2 += 4)
+array 203c uint32_t turboSwitch 2  # per turbo flame its switch slot (attachAddTurbo); vehicleUpdateTurbos walks it (s3 += 4, s6 + s7)
+member 2cd0 FVector 2 turboOffset  # per turbo flame its offset vector (attachAddTurbo); vehicleUpdateTurbos walks them 0x10 apart (s4)

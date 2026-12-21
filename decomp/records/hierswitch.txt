@@ -1,0 +1,6 @@
+# hierswitch: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 18 0
+0 uint32_t word node word (type 6); +8 u8 the chosen child, +0xb u8 the child count
+8 uint8_t selected the shown child (hierSetSwitch writes it; hierTraverseAsm indexes the children with it)
+b uint8_t childCount hierSetSwitch only accepts n below it
+array c uint32_t children 3  # the child hierhead* table indexed by the +8 byte (hierTraverseAsm, hierSetSwitch); Hud::updateWeaponDisplay reads name->children[i] with i a register (hud.cpp ~2391/2404: "table? hierswitch +0xc"); count = the record's reach, the real count is childCount

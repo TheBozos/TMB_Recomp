@@ -1,0 +1,8 @@
+# CdFileSystemEntry: one entry of the cached CD directory tree (cdFileSystemToc, the game's _cdFileSystem): a file or directory of the disc, 0x20 bytes, made by fileMakeDirTree from an ISO 9660 directory record.
+instances 0 20 0
+array 0 uint8_t name 16  # the file's name as on the disc (directory record +0x21, its length +0x20), NUL-padded; byte 0 = 0 gives "." (fileMakeDirTree writes +0 / +1); compared by fileCdSearchFile (fileStringCompare)
+10 uint32_t extent the first sector (LSN; directory record +2); fileHierAddrOfSect matches it, fileCdSearchFile hands it out as sceCdlFILE.lsn
+14 uint16_t flags the ISO flags (directory record +0x19): 2 a directory (fileCdSearchFile, filePrintCdFiles test & 2)
+16 uint16_t childCount a directory's number of children listed from +0x1c (fileMakeDirTree counts up; fileCdSearchFile, fileHierAddrOfSect, filePrintCdFiles walk them)
+18 uint32_t size the size in bytes (directory record +0xa); sceCdlFILE.size from fileCdSearchFile
+1c uint32_t firstChild a directory's first child entry pointer; the list goes on 4 bytes each past the entry (child count +0x16)

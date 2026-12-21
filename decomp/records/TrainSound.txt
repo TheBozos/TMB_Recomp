@@ -1,0 +1,4 @@
+# TrainSound: a train's loop (the game's class TrainSound, two at LevelObjectSound +0x3e0/+0x3e8; initTrainSound, updateTrainSound). Size 8: the stride of those two.
+instances 0 8 0
+0 uint32_t train +0x0: the train object; its position at +0x30..+0x38 (updateTrainSound)
+4 uint32_t loopHandle +0x4: the loop, gLevelBank sound 0 (updateTrainSound); initTrainSound clears

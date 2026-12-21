@@ -1,0 +1,10 @@
+# SifCmdData: the EE SIF command layer's state (Sony sifcmd's cmd_data, handed as the system handlers' arg): the packet buffers, the handler tables and the software registers.
+instances 0 20 0
+0 uint32_t pktBuf the EE packet buffer
+4 uint32_t unused (unused)
+8 uint32_t iopBuf the IOP's receive buffer address (_change_addr sets it)
+c uint32_t sysCmdHandlers the system command handler table
+10 uint32_t sysCmdCount the system handlers' count
+14 uint32_t usrCmdHandlers the user command handler table
+18 uint32_t usrCmdCount the user handlers' count
+1c uint32_t sregs the software registers (int *; _set_sreg writes sregs[index])

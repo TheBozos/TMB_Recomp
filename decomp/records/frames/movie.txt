@@ -1,0 +1,27 @@
+# movie.cpp's stack frames: offsets from sp once the routine opened its frame
+frame updateMpegMovieDecoding__Fb UpdateMpegMovieDecodingFrame 70
+0 uint32_t putPtr readBufBeginPut's output: where to read into
+4 uint32_t getPtr readBufBeginGet's output: the data to demultiplex
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedS3
+50 uint64_t savedS4
+60 uint64_t savedRa
+
+frame readMpeg__FP8VideoDecP7ReadBufP7StrFile ReadMpegFrame d0
+2 uint8_t padButtonsHigh the pad's button byte 2 (inverted)
+3 uint8_t padButtonsLow the pad's button byte 3 (inverted)
+20 uint32_t putPtr readBufBeginPut's output
+24 uint32_t getPtr readBufBeginGet's output
+28 uint32_t bufTail buf + 0x50000 (its +8 the demux argument)
+30 uint64_t savedS0
+40 uint64_t savedS1
+50 uint64_t savedS2
+60 uint64_t savedS3
+70 uint64_t savedS4
+80 uint64_t savedS5
+90 uint64_t savedS6
+a0 uint64_t savedS7
+b0 uint64_t savedFp
+c0 uint64_t savedRa

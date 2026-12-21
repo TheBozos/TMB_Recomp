@@ -1,0 +1,10 @@
+# ViewDb: a 16-byte window (one GS register quadword: two doublewords) into viewDb, the ieGsDBuffDc double-buffer display/draw envs (ieGsSetDefDBuffDc, ieGsSetHalfOffsetDc in ieGs.cpp); one name here is a register of whichever quadword the pointer is at.
+size 10
+starts 4e0340 4e0350 4e0360 4e0370 4e0380 4e0390 4e03a0 4e03b0 4e03c0 4e03d0 4e03e0 4e03f0 4e0400 4e0410 4e0420 4e0430 4e0440 4e0450 4e0460 4e0470 4e0480 4e0490 4e04a0 4e04b0 4e04c0 4e04d0 4e04e0 4e04f0 4e0500 4e0510 4e0520 4e0530 4e0540 4e0550 4e0560 4e0570 4e0580 4e0590 4e05a0 4e05b0 4e05c0 4e05d0
+0 uint64_t lowDword the first register doubleword
+8 uint64_t highDword the second register doubleword
+view 0 uint32_t lowWord the first doubleword's low word
+view 8 uint32_t highWord the second doubleword's low word (DISPLAY's low word at db + 0x18 / + 0x58; ieGsSetDefDBuffDc)
+view 0 uint16_t lowHalf low halfword (XYOFFSET x, 12.4, at draw env + 0x20; ieGsSetHalfOffsetDc)
+view 4 uint16_t half4 halfword +4 (XYOFFSET y, 12.4, at draw env + 0x24; ieGsSetHalfOffsetDc)
+view 1 uint8_t byte1 byte +1 (PMODE ALP, set 0x80 at db + 0 / + 0x40; ieGsSetDefDBuffDc)

@@ -1,0 +1,24 @@
+# FxQuadword: one quadword (16 bytes) of an Fx's packet buffer (Fx +0, 660 of them): DMA/VIF/GIF words or a particle's vector (x, y, z, w), by the effect's kind
+instances 0 10 0
+0 uint64_t xy words 0..1 (one 8-byte copy at Fx +0x1040, the kite packet)
+8 uint64_t zw words 2..3
+view 0 uint32_t x word 0: a DMA tag (qword 0), a VIF code, or a vector's x (float)
+view 4 uint32_t y word 1: a vector's y (float)
+view 8 uint32_t z word 2: a vector's z (float)
+view c uint32_t w word 3: a VIF code (UNPACK, STCYCL, MSCAL...) or a vector's w (size / age as a float)
+view 0 uint8_t x0 byte 0 of x read alone
+view 1 uint8_t x1 byte 1 of x
+view 2 uint8_t x2 byte 2 of x
+view 3 uint8_t x3 byte 3 of x
+view 4 uint8_t y0 byte 0 of y read alone
+view 5 uint8_t y1 byte 1 of y
+view 6 uint8_t y2 byte 2 of y
+view 7 uint8_t y3 byte 3 of y
+view 8 uint8_t z0 byte 0 of z read alone
+view 9 uint8_t z1 byte 1 of z
+view a uint8_t z2 byte 2 of z
+view b uint8_t z3 byte 3 of z
+view c uint8_t w0 byte 0 of w read alone
+view d uint8_t w1 byte 1 of w
+view e uint8_t w2 byte 2 of w
+view f uint8_t w3 byte 3 of w

@@ -1,0 +1,4 @@
+# Qword: one quadword of Sony's ezmpeg DMA chain (the game's QWORD, 16 bytes; scTag2 builds a source chain tag in it).
+instances 0 10 0
+0 uint64_t lo the tag's low doubleword: (u_long)addr << 32 | id << 28 | qwc (scTag2)
+8 uint64_t hi the tag's high doubleword (the VIF codes); no use seen

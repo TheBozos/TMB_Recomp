@@ -1,0 +1,4 @@
+# PedPointFile: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 5 0
+0 uint32_t version ped point file (.ped, read to 0x900000) version 0x10242000 / old 0x07152000
+4 uint8_t groupCount the ped groups in the file (PedPTool::readPointsFromDisk; above 20 trimmed to 20, stored as TheGame pedGroupCount)

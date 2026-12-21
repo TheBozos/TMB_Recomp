@@ -1,0 +1,7 @@
+# GsGParam: Sony libgraph's sceGsGParam (sceGsGetGParam's static block, 8 bytes): the display modes sceGsResetGraph set.
+instances 0 8 0
+0 uint16_t interMode (int16_t) SCE_GS_INTERLACE 1 / SCE_GS_NOINTERLACE 0
+2 uint16_t outMode (int16_t) the video mode (NTSC 2, PAL 3, ...)
+4 uint16_t ffMode (int16_t) SCE_GS_FIELD 0 / SCE_GS_FRAME 1
+6 uint16_t version (int16_t) the GS version
+view 0 uint64_t modes the four as one doubleword (sceGszbufaddr masks interMode and ffMode out of it)

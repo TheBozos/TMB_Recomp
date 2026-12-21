@@ -1,0 +1,4 @@
+# Limits: the game's limits: the terrain nodes' records (16 of 0x60): record 0 the whole terrain's bounds (turned to grid scales by terrainInitialize), records 1..numParsedNodes each node's box, context and collision result.
+size 600
+starts 4ce290
+member 0 TerrainNodeLimits 16 nodes  # record 0 the bounds, records 1..numParsedNodes the terrain nodes (limits + n * 0x60)

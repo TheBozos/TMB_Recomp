@@ -1,0 +1,16 @@
+# smooth.cpp's stack frames: offsets from sp once the routine opened its frame
+frame smoothEasyOutEasyIn__FP10_smoothDat SmoothEasyOutEasyInFrame 20
+0 uint64_t savedS0
+10 uint64_t savedRa
+
+frame smoothEasyInAngle__Fffff SmoothEasyInAngleFrame 40 via sp
+0 uint32_t way the way round (to - from, boundFAngle at sp) (float)
+4 uint32_t result the eased angle (float), bounded (boundFAngle at sp + 4); the answer
+
+frame drak_smoothEasyInTC Drak_smoothEasyInTCFrame 40 via sp
+10 uint32_t savedF20 the caller's f20 (float); f20 holds r = 60 / update rate meanwhile
+18 uint32_t savedF21 the caller's f21 (float); f21 holds t
+20 uint32_t savedF22 the caller's f22 (float); f22 holds rate
+28 uint32_t savedF23 the caller's f23 (float); f23 holds 1.0
+30 uint32_t savedF24 the caller's f24 (float); f24 holds a
+38 uint32_t savedF25 the caller's f25 (float); f25 holds b

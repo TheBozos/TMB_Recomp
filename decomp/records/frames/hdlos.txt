@@ -1,0 +1,157 @@
+# hdlos.cpp's stack frames: offsets from sp once the routine opened its frame
+frame hdLosTest__FP8_fvectorT0P9_hdResulti HdLosTestFrame e0
+40 uint64_t terrainResult the terrain hit result (HdResult, 64 bytes, terrainCollision): words 0-1
+48 uint64_t terrainResultQ1 the terrain result's words 2-3
+50 uint64_t terrainResultQ2 the terrain result's words 4-5
+58 uint64_t terrainResultQ3 the terrain result's words 6-7
+60 uint64_t terrainResultQ4 the terrain result's words 8-9
+64 uint32_t terrainDistSq the terrain hit's squared distance from the start (float), result +0x24
+68 uint64_t terrainResultQ5 the terrain result's words 10-11
+70 uint64_t terrainResultQ6 the terrain result's words 12-13
+70 uint8_t terrainHit the terrain result's hit byte (+0x30)
+78 uint64_t terrainResultQ7 the terrain result's words 14-15
+90 uint32_t dxSq the hit's squared x distance from the start (float)
+94 uint32_t dySq the squared y distance (float)
+98 uint32_t dzSq the squared z distance (float)
+a0 uint64_t savedS0 the caller's s0
+b0 uint64_t savedS1 the caller's s1
+c0 uint64_t savedS2 the caller's s2
+d0 uint64_t savedRa the return address
+80 uint32_t[4] terrainOffset the terrain hit less hdPrevPt (mathfSubVector out), squared into dxSq..dzSq
+
+frame hdWalkColGrid__Fv HdWalkColGridFrame b0
+0 uint32_t deltaX the segment hdTestPt - hdPrevPt: x (float)
+4 uint32_t deltaY the segment's y (float)
+8 uint32_t deltaZ the segment's z (float)
+10 uint32_t pieceStartX the piece's start x (float), for hdColGrid
+14 uint32_t pieceStartY the piece's start y (float)
+18 uint32_t pieceStartZ the piece's start z (float)
+20 uint32_t pieceEndX the piece's end x (float)
+24 uint32_t pieceEndY the piece's end y (float)
+28 uint32_t pieceEndZ the piece's end z (float)
+30 uint64_t savedS0 the caller's s0
+40 uint64_t savedS1 the caller's s1
+50 uint64_t savedS2 the caller's s2
+60 uint64_t savedRa the return address
+70 uint32_t savedF20 the caller's f20 (float)
+78 uint32_t savedF21 the caller's f21 (float)
+80 uint32_t savedF22 the caller's f22 (float)
+88 uint32_t savedF23 the caller's f23 (float)
+90 uint32_t savedF24 the caller's f24 (float)
+98 uint32_t savedF25 the caller's f25 (float)
+a0 uint32_t savedF26 the caller's f26 (float)
+a8 uint32_t savedF27 the caller's f27 (float)
+
+frame hdColGrid__FP8_fvectorT0 HdColGrid3Frame 120
+0 uint32_t midX the piece's middle x (float)
+4 uint32_t midY the piece's middle y (float)
+10 uint64_t keptResult hdResult kept over the moving objects (HdResult, 64 bytes): words 0-1
+18 uint64_t keptResultQ1 the kept result's words 2-3
+20 uint64_t keptResultQ2 the kept result's words 4-5
+28 uint64_t keptResultQ3 the kept result's words 6-7
+30 uint64_t keptResultQ4 the kept result's words 8-9
+34 uint32_t keptDepth the kept result's distance (float), +0x24
+38 uint64_t keptResultQ5 the kept result's words 10-11
+40 uint64_t keptResultQ6 the kept result's words 12-13
+40 uint8_t keptHit the kept result's hit byte (+0x30)
+48 uint64_t keptResultQ7 the kept result's words 14-15
+60 uint32_t fromPoint the piece start (_fvector*), into hdGridStartPt
+64 uint32_t toPoint the piece end (_fvector*), into hdGridEndPt
+68 uint32_t cellIndex the grid cell (row * rowLength + column)
+70 uint64_t savedS0 the caller's s0
+80 uint64_t savedS1 the caller's s1
+90 uint64_t savedS2 the caller's s2
+a0 uint64_t savedS3 the caller's s3
+b0 uint64_t savedS4 the caller's s4
+c0 uint64_t savedS5 the caller's s5
+d0 uint64_t savedS6 the caller's s6
+e0 uint64_t savedS7 the caller's s7
+f0 uint64_t savedFp the caller's fp
+100 uint64_t savedRa the return address
+110 uint32_t savedF20 the caller's f20 (float)
+50 uint32_t[4] localPoint the stack point less the node's translation, turned by its rotation back into the stack
+
+frame hdTraverse__FPP9_hierhead HdTraverse3Frame a0
+10 uint32_t node the node to walk next (hierhead*)
+20 uint64_t savedS0 the caller's s0
+30 uint64_t savedS1 the caller's s1
+40 uint64_t savedS2 the caller's s2
+50 uint64_t savedS3 the caller's s3
+60 uint64_t savedS4 the caller's s4
+70 uint64_t savedS5 the caller's s5
+80 uint64_t savedS6 the caller's s6
+90 uint64_t savedRa the return address
+
+frame hdSphereTest__FP8_fvectorfT0T0 HdSphereTest4Frame a0
+30 uint64_t savedS0 the caller's s0
+40 uint64_t savedS1 the caller's s1
+50 uint64_t savedS2 the caller's s2
+60 uint64_t savedS3 the caller's s3
+70 uint64_t savedRa the return address
+80 uint32_t savedF20 the caller's f20 (float)
+88 uint32_t savedF21 the caller's f21 (float)
+90 uint32_t savedF22 the caller's f22 (float)
+10 uint32_t[4] centreFromStart centre - start (mathfSubVector out), dotted for the start distance
+20 uint32_t[4] centreFromEnd centre - end (mathfSubVector out), dotted for the end distance
+
+frame hdColNode__FP20_hiercollisionvolume HdColNode4Frame d0
+0 uint32_t clipStartX the clipped line start x (float)
+4 uint32_t clipStartY the clipped start y (float)
+8 uint32_t clipStartZ the clipped start z (float)
+10 uint32_t clipEndX the clipped line end x (float)
+14 uint32_t clipEndY the clipped end y (float)
+18 uint32_t clipEndZ the clipped end z (float)
+20 uint64_t savedS0 the caller's s0
+30 uint64_t savedS1 the caller's s1
+40 uint64_t savedS2 the caller's s2
+50 uint64_t savedS3 the caller's s3
+60 uint64_t savedS4 the caller's s4
+70 uint64_t savedS5 the caller's s5
+80 uint64_t savedS6 the caller's s6
+90 uint64_t savedS7 the caller's s7
+a0 uint64_t savedRa the return address
+b0 uint32_t savedF20 the caller's f20 (float)
+b8 uint32_t savedF21 the caller's f21 (float)
+c0 uint32_t savedF22 the caller's f22 (float)
+c8 uint32_t savedF23 the caller's f23 (float)
+
+frame hdAnimTransNode__FP14_animtransformPP9_hierhead HdAnimTransNode4Frame d0
+10 uint32_t rotationX the negated rotation +0x20 (float), for mathfRotMatrixPRH
+14 uint32_t rotationY the negated rotation +0x24 (float)
+18 uint32_t rotationZ the negated rotation +0x28 (float)
+20 uint32_t[16] productMatrix mathfMulMatrix's product of the transform's +0x40 (and +0x80) matrices, copied into the node matrix
+
+frame hdBspNode__FP12_hierbspnode HdBspNode3Frame b0
+28 uint16_t hitCount bspVecTest result (at sp) short +0x28: 0 is no hit
+2e uint16_t hitKind the result's short +0x2e: 0x200 is no hit
+2e uint8_t hitKindByte the result's byte +0x2e, into hdResult +0x33
+30 uint32_t offsetX the hit point less from, then turned and less hdPrevPt: x (float)
+34 uint32_t offsetY the offset's y (float)
+38 uint32_t offsetZ the offset's z (float)
+50 uint64_t savedS0 the caller's s0
+60 uint64_t savedS1 the caller's s1
+70 uint64_t savedS2 the caller's s2
+80 uint64_t savedS3 the caller's s3
+90 uint64_t savedS4 the caller's s4
+a0 uint64_t savedRa the return address
+10 uint32_t[4] resultNormal bspVecTest's result (at sp) normal +0x10, turned (mathfMulTransVec) into hdResult +0x10
+40 uint32_t[4] turnedOffset offset turned by the stack matrix (mathfMulTransVec out), then into the hit point
+
+frame hdLosResult__FP20_hiercollisionvolumei HdLosResultFrame d0
+0 uint32_t hitStartX the query start moved t along hdRayDir: x (float)
+4 uint32_t hitStartY its y (float)
+8 uint32_t hitStartZ its z (float)
+10 uint32_t offsetX the hit less from, later the hit point less hdPrevPt: x (float)
+14 uint32_t offsetY its y (float)
+18 uint32_t offsetZ its z (float)
+30 uint64_t savedS0 the caller's s0
+40 uint64_t savedS1 the caller's s1
+50 uint64_t savedS2 the caller's s2
+60 uint64_t savedS3 the caller's s3
+70 uint64_t savedS4 the caller's s4
+80 uint64_t savedS5 the caller's s5
+90 uint64_t savedS6 the caller's s6
+a0 uint64_t savedS7 the caller's s7
+b0 uint64_t savedRa the return address
+c0 uint32_t savedF20 the caller's f20 (float)
+20 uint32_t[4] turnedOffset offset turned by the stack matrix (mathfMulTransVec out), then into the hit point

@@ -1,0 +1,8 @@
+# animation: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 1c 0
+0 uint32_t flags bits 18..31 the animation id, bits 7..17 the instance (animationSetInstance)
+4 float startTime first key time (start / reverse end)
+8 float endTime last key time
+c uint16_t channelCount number of channels in +0x18
+10 uint16_t index its index in the instance (animationInitialize writes it)
+18 uint32_t channels animchannel* array, channelCount entries

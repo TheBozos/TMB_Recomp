@@ -1,0 +1,3 @@
+# AnimKeyCursor: one channel's current-keyframe cursor (animControlNode +0x30 keyCursors: a uint16_t per channel; animationUpdateFromControlNode passes keyCursors + 2 * j to animationChannelEvaluate, which hands it on to findCurrentKeyframe).
+instances 0 2 0
+0 uint16_t key the channel's current key index (findCurrentKeyframe moves it; animationChannelEvaluate resets it to 0 when past the last key)

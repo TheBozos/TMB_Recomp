@@ -1,0 +1,12 @@
+# DmaScanMsk_999: the shell UI's SCANMSK packet (the game's dmaScanMsk.999, 0x30 bytes, uiMain builds it): three quadwords, a DMA END tag, a GIF tag (A+D, one pair) and the pair setting the GS SCANMSK register to the field parity.
+size 30
+starts 4fe450
+0 uint8_t[16] dmaTag quadword 0: the DMA tag (cleared, then word 0 = 0x70000002: END, 2 quadwords)
+view 0 uint32_t dmaTagWord the tag's low word (0x70000002)
+10 uint8_t[16] gifTag quadword 1: the GIF tag
+view 10 uint32_t gifTagLow its word 0: NLOOP 1 | EOP (0x8001)
+view 14 uint32_t gifTagHigh its word 1: NREG 1 (0x10000000)
+view 18 uint64_t gifTagRegs its doubleword 1: REGS = 0xe (A+D)
+20 uint8_t[16] scanMskPair quadword 2: the A+D pair
+view 20 uint8_t scanMskValue the data's low byte: SCANMSK = the field parity (2 or 3), rewritten each frame by uiMain
+view 28 uint64_t scanMskAddr the register address: 0x22 (SCANMSK)

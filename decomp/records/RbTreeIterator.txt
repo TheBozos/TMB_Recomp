@@ -1,0 +1,3 @@
+# RbTreeIterator: an SGI STL _Rb_tree iterator returned through a hidden pointer (stl_tree.cpp's find on the map<unsigned short, unsigned short>: a0 the caller's slot): the node it points at.
+instances 0 4 0
+0 uint32_t node the RbTreeNode found (the tree's header when the key is not there)

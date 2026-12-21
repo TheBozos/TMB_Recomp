@@ -1,0 +1,18 @@
+# PointLight: a point / spot light (the game's class _pointlight), one of the 30 pLights records (0x40 each, plightCreate). Size 0x40: the pLights stride (plight.cpp).
+instances 0 40 0
+0 uint32_t positionX (float) position x (plightSetPosition)
+4 uint32_t positionY (float) position y
+8 uint32_t positionZ (float) position z
+c uint32_t range (float) range: plightSetRange, or sqrt(intensity * ptBlowUp) by plightSetIntensity
+10 uint32_t directionX (float) direction x, normalized (plightSetDirection)
+14 uint32_t directionY (float) direction y
+18 uint32_t directionZ (float) direction z
+1c uint32_t beamCos (float) the beam's cosine (the beam angle of plightCreatePlayerLight / CarLight / BossLight)
+20 uint32_t red (float) colour red (plightSetColor)
+24 uint32_t green (float) colour green
+28 uint32_t blue (float) colour blue
+2c uint32_t intensity (float) intensity (plightSetIntensity, plightSetRange)
+30 uint32_t inUse 1 while allocated (plightCreate; plightDestroy clears)
+34 uint32_t positional 1 for weapon / explosion lights and CarUnlock's, 0 for the spot lights; plightDestroy clears
+38 uint32_t omni 1 omni (weapon / explosion, boss light), 0 directional (player light)
+3c uint32_t owner the _cs * the light follows

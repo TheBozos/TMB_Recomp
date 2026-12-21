@@ -1,0 +1,14 @@
+# td.cpp's stack frames: offsets from sp once the routine opened its frame
+frame tdAnimTransNode__FP14_animtransformPP9_hierhead TdAnimTransNodeFrame c0
+10 uint32_t negAngle0 minus the transform's angle +0x20 (float), mathfRotMatrixPRH's angles
+14 uint32_t negAngle1 minus angle +0x24 (float)
+18 uint32_t negAngle2 minus angle +0x28 (float)
+20 uint32_t[16] tempMatrix the work matrix (mathfMulMatrix / mathfCopyMatrix) between the transform and the td matrix
+
+frame tdTraverse__FP8_fvectorP9_tdResult TdTraverseFrame 70
+0 uint32_t nextNode the node to visit next (tdPop's output, or a group's first child)
+
+frame tdLodNode__FP8_hierlodPP9_hierhead TdLodNodeFrame 10
+0 uint32_t offsetX the point minus the lod's centre: x (float)
+4 uint32_t offsetY y (float)
+8 uint32_t offsetZ z (float)

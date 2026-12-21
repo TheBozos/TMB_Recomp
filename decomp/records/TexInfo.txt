@@ -1,0 +1,8 @@
+# TexInfo: the game's texInfo (0x10 bytes a texture, by texture id; mip levels follow as id + 1..): its upload packet, VRAM word and slot (texm.cpp texmActivateTexture, texa.cpp texmActivateTextureAsm).
+size 10
+starts 4d1930 4d1940 4d1950 4d1960 4d1970 4d1980 4d1990 4d19a0 4d19b0 4d19c0 4d19d0 4d19e0 4d19f0 4d1a00 4d1a10 4d1a20 4d1a30 4d1a40 4d1a50 4d1a60 4d1a70 4d1a80 4d1a90 4d1aa0 4d1ab0 4d1ac0 4d1ad0 4d1ae0 4d1af0 4d1b00 4d1b10 4d1b20 4d1b30 4d1b40 4d1b50 4d1b60 4d1b70 4d1b80 4d1b90 4d1ba0 4d1bb0 4d1bc0
+0 uint32_t uploadPacket the texture's upload chain/packet (BITBLTBUF at +0x30; pktAddVu1Tex(packet + 0x10))
+4 uint32_t vramWord bits 0-13 VRAM block, 14-19 buffer width, 20-24 VRAM bank, 25-27 mip levels, 31 resident (texmActivateTexture, texmSetMipMapTbl)
+view 4 uint16_t vramBase vramWord's low half: the VRAM block (bits 0-13) and width's low bits, read alone
+view 6 uint16_t vramFlags vramWord's high half: bit 15 resident (cleared on eviction, & 0x7fff), mip count; texmActivateTextureAsm
+8 uint32_t slot the VRAM slot the texture holds (texmActivateTextureAsm)

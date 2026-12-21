@@ -1,0 +1,8 @@
+# HoserBookmark: one of HoserInfo's 50 camera bookmarks (HoserInfo +0x80, 0x60 bytes each).
+instances 0 60 0
+0 uint32_t used 1 in use, -1 free (hoserFindFreeBookmark)
+4 uint32_t next index of the next bookmark, -1 none
+8 uint32_t prev index of the previous bookmark, -1 none
+50 uint32_t positionX (float) the camera position (+0x50 vector; the matrix at +0x10), hoserAddBookmark/hoserClosestBookmark
+54 uint32_t positionY (float) y
+58 uint32_t positionZ (float) z

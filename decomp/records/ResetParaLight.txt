@@ -1,0 +1,7 @@
+# ResetParaLight: one of the three parallel lights in an old (version 1.0 to 1.4) reset file, 0x14 bytes, rows of 5 floats (reset::oldStyleRead hands each to plightSetParaLight; version 2.0 files store them by column, ResetObj +0x84)
+instances 0 14 0
+0 uint32_t red (float) plightSetParaLight f12
+4 uint32_t green (float) f13
+8 uint32_t blue (float) f14
+c uint32_t heading (float) f15
+10 uint32_t pitch (float) f16

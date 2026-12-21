@@ -1,0 +1,5 @@
+# RooftopACUnitsSound: level 4's eight rooftop air conditioners (the level sound object +0x104; initRooftopACUnitsSound, setACUnitDestroyed, updateACSound). Three tables of eight words, size 0x60.
+instances 0 60 0
+array 0 uint32_t unitHandle 8  # each unit's loop handle (0 none, -1 starting; soundPlayCB target, snd_SetSoundParams, soundStopSound); init clears
+array 20 uint32_t unitOn 8  # 1 while the unit runs (init sets 1); setACUnitDestroyed clears it (ids 0x17bc..0x17c3 are units 0..7)
+array 40 uint32_t unitOffField 8  # timerGetFieldCount() when the unit went off (setACUnitDestroyed); updateACSound winds the loop down over 90 fields after it; init clears

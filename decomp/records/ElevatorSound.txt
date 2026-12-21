@@ -1,0 +1,4 @@
+# ElevatorSound: the two elevators (the game's class ElevatorSound; startElevatorSound, updateElevatorSound, updateElevatorLoweringSound). Size 8: initElevatorSound clears +0x0 and +0x4.
+instances 0 8 0
+0 uint32_t elevator0Loop +0x0: elevator 0's loop, gLevelBank sound 0x1b (startElevatorSound; the update routines)
+4 uint32_t elevator1Loop +0x4: elevator 1's loop, gLevelBank sound 0x1b

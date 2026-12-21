@@ -1,0 +1,6 @@
+# CorpseStrategy_s_corpsePool: the game's _14CorpseStrategy$s_corpsePool: 30 corpses (CorpseStrategy::Corpse, a RigidBody plus its test points, 0x4e0 each), then the slot list and the in-use count (grabCorpse/freeCorpse).
+size 9260
+starts 23de30
+member 0 CorpseSlot 30 corpses  # the corpses (RigidBody::RigidBody on each, the unit static constructor)
+array 9240 uint8_t slotList 30  # corpse slot indices (0..29 at init); [usedCount] the next free one
+925e uint8_t usedCount corpses in use (grabCorpse takes slotList[usedCount] under 30, freeCorpse puts back); 0 at CorpseStrategy::init

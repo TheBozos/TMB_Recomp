@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: MIT
 #include "tmb_port.h"
+#include "tmb_original.h"
+#include "tmb_native_blocks.h"
 #include "tmb_hierarchy_math.h"
 #include "bozo/libs/libraries.h"
 #include <algorithm>
@@ -32,11 +34,7 @@ namespace tmb::hierarchy
         }
         const uint8_t *span(Runtime *rt, uint32_t address, uint32_t bytes)
         {
-            address &= ~15u;
-            const auto offset = bozo::GuestMemory::flatOffset(address, bytes);
-            if (offset < 0 || uint64_t(offset) + bytes > bozo::kFlatVu0Offset)
-                throw bozo::libs::BadAccess{address, bytes};
-            return rt->memory.flat() + offset;
+            return tmb::blocks::quadSpan(rt, address, bytes); // a native block's home, else guest memory
         }
         math::Vector vector(Runtime *rt, uint32_t address)
         { math::Vector v; std::memcpy(v.bits.data(), span(rt, address, 16), 16); return v; }
@@ -44,7 +42,7 @@ namespace tmb::hierarchy
         void heightSphereOverride(uint8_t *ram, R5900Context *ctx, Runtime *rt)
         {
             if (!bozo::port::nativeGraphics(rt))
-            { hdHatSphereTestAsm__FP8_fvectorfT0T0_0x1cf7c0(ram, ctx, rt); return; }
+            { tmb::original(hdHatSphereTestAsm__FP8_fvectorfT0T0_0x1cf7c0, ram, ctx, rt); return; }
             R5900Context expected;
             if (check())
             {
@@ -52,12 +50,12 @@ namespace tmb::hierarchy
                 auto &vu = bozo::port::libraries(rt).vu0;
                 const auto saved = vu;
                 vu.image = bozo::libs::Vu0Image::Hierarchy; // diagnostic oracle only; no player image selection
-                try { hdHatSphereTestAsm__FP8_fvectorfT0T0_0x1cf7c0(ram, &expected, rt); }
+                try { tmb::original(hdHatSphereTestAsm__FP8_fvectorfT0T0_0x1cf7c0, ram, &expected, rt); }
                 catch (...) { vu=saved; throw; }
                 vu=saved;
             }
             // Preserve the scalar prefix's observable CPU contract, including the shortcut's no-vector-read rule.
-            ctx->fu[0] = bozo::load<uint32_t>(ram, ctx, rt, getRegU32(ctx, 28) - 0x4854u);
+            ctx->fu[0] = tmb::blocks::load<uint32_t>(ram, ctx, rt, getRegU32(ctx, 28) - 0x4854u);
             bozo::fcompare(ctx, bozo::ps2f::lt(ctx->fu[0], ctx->fu[12]));
             uint32_t result = 1;
             if (bozo::fcond(ctx)) ++statistics.shortcuts;
@@ -76,7 +74,7 @@ namespace tmb::hierarchy
         {
             const auto caller = std::find(std::begin(inverseCallers), std::end(inverseCallers), getRegU32(ctx, 31));
             if (!bozo::port::nativeGraphics(rt) || caller == std::end(inverseCallers))
-            { mathfMulVec__FPA3_fP8_fvectorT1_0x1da1e8(ram, ctx, rt); return; }
+            { tmb::original(mathfMulVec__FPA3_fP8_fvectorT1_0x1da1e8, ram, ctx, rt); return; }
             math::Matrix basis{};
             for (unsigned i = 0; i < 3; ++i) basis.column[i] = vector(rt, getRegU32(ctx, 4) + 16u*i);
             const auto result = inverseDirection(basis, vector(rt, getRegU32(ctx, 5)));
@@ -86,7 +84,7 @@ namespace tmb::hierarchy
                 math::Vector saved, expected;
                 std::memcpy(&saved, out, 16);
                 R5900Context original = *ctx;
-                mathfMulVec__FPA3_fP8_fvectorT1_0x1da1e8(ram, &original, rt);
+                tmb::original(mathfMulVec__FPA3_fP8_fvectorT1_0x1da1e8, ram, &original, rt);
                 std::memcpy(&expected, out, 16); std::memcpy(out, &saved, 16);
                 if (std::memcmp(&result, &expected, 16)) throw std::runtime_error("native hierarchy inverse differs from original");
                 ++statistics.checked;
@@ -101,7 +99,7 @@ namespace tmb::hierarchy
             // bspVecTestIn consumes only the two distances in memory. The unused bspInterp helper still expects
             // the original register ABI, so calls from any other entry retain that complete implementation.
             if (!bozo::port::nativeGraphics(rt) || getRegU32(ctx, 31) != kBspDistanceReturn)
-            { bspPlaneTest2Vec__FP6_planeP8_fvectorT1T1_0x201660(ram, ctx, rt); return; }
+            { tmb::original(bspPlaneTest2Vec__FP6_planeP8_fvectorT1T1_0x201660, ram, ctx, rt); return; }
             const auto result = planeDistances(vector(rt, getRegU32(ctx, 4)), vector(rt, getRegU32(ctx, 5)), vector(rt, getRegU32(ctx, 6)));
             auto *out = const_cast<uint8_t *>(span(rt, getRegU32(ctx, 7), 16));
             if (check())
@@ -109,7 +107,7 @@ namespace tmb::hierarchy
                 math::Vector saved, expected;
                 std::memcpy(&saved, out, 16);
                 R5900Context original = *ctx;
-                bspPlaneTest2Vec__FP6_planeP8_fvectorT1T1_0x201660(ram, &original, rt);
+                tmb::original(bspPlaneTest2Vec__FP6_planeP8_fvectorT1T1_0x201660, ram, &original, rt);
                 std::memcpy(&expected, out, 16); std::memcpy(out, &saved, 16);
                 if (std::memcmp(&result, &expected, 8)) throw std::runtime_error("native hierarchy plane distances differ from original");
                 ++statistics.checked;

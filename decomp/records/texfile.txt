@@ -1,0 +1,4 @@
+# texfile: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 8 0
+0 uint32_t count block count (blocks from +8, 8 bytes each: bytes, size); also the bin count in texmLoadTexture
+4 uint32_t recordOffset first texture record at file + this * 16 (also resource files)

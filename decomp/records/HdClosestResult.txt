@@ -1,0 +1,13 @@
+# HdClosestResult: the game's hdClosestResult (0x40 bytes each), an hdResult (laid out as HitResult): the closest object hit of a height or LOS query (hdColGrid, hdHatTraverse, hdLosTest), copied into hdResult.
+size 40
+starts 53a670
+0 uint64_t pointXY hdResult +0x0: hit point x, y; 64-bit copies (hdhat, hdlos)
+8 uint64_t pointZW hdResult +0x8: hit point z, w; 64-bit copies
+10 uint64_t normalXY hdResult +0x10: hit plane normal x, y; 64-bit copies
+18 uint64_t normalZW hdResult +0x18: normal z, w; 64-bit copies
+20 uint64_t otherCsDepth hdResult +0x20: collision set hit, +0x24 depth/distance (10000.0f when cleared by hdLosTest); 64-bit copies
+28 uint64_t handleSurface hdResult +0x28: +0x2c handle, +0x2e surface code; 64-bit copies
+30 uint64_t flags hdResult +0x30: +0x30 hit byte, +0x31 cs hit, +0x32 terrain, +0x33 volume kind, +0x34 pass; 64-bit copies
+38 uint64_t tail38 hdResult +0x38: last 8 bytes; 64-bit copies
+view 8 uint32_t pointZ (float) hit point z: an object hit's height (hdColGrid compares it, hdHatTraverse f21)
+view 30 uint8_t hit hit byte: an object was hit (hdColGrid, hdHatTraverse)

@@ -1,0 +1,163 @@
+# shelloverlays.cpp's stack frames: offsets from sp once the routine opened its frame
+frame wonEnduranceOverlay__Fv WonEnduranceOverlayFrame 40
+c uint32_t titleText the title's buffer, from the menu table copied to sp
+
+frame wonLastManStandingLevelOverlay__Fv WonLastManStandingLevelOverlayFrame 60
+8 uint32_t titleText the title's buffer, from the menu table copied to sp
+
+frame lostEnduranceOverlay__Fv LostEnduranceOverlayFrame 50
+8 uint32_t titleText the title's buffer, from the menu table copied to sp
+
+frame getCurrentLevelMenuSelection__Fii GetCurrentLevelMenuSelectionFrame 50
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedRa
+
+frame finishedBestOfBattleLevel__FP13_shellOverlay FinishedBestOfBattleLevelFrame f0
+30 uint32_t item0Text item 0's string, from the menu table copied to sp+0x30
+34 uint32_t item1Text
+38 uint32_t titleText the title's string (its buffer, sprintf'd into)
+40 uint32_t overlay the _shellOverlay pointer argument
+37 uint8_t[1] item1TextLastByte item1Text's last byte: the sdl half of the menu table's unaligned 8-byte copy (items 0..1)
+
+frame display34PlayResults__FP13_shellOverlay Display34PlayResultsFrame 110
+20 uint32_t item0Text item 0's string, from the menu table copied to sp+0x20
+24 uint32_t item1Text
+28 uint32_t item2Text
+2c uint32_t titleText the title's string (its buffer, sprintf'd into)
+60 uint32_t overlay the _shellOverlay pointer argument
+10 uint32_t[4] rankScores rank34Players(order at sp, scores here): the players' scores (floats)
+27 uint8_t[1] item1TextLastByte item1Text's last byte: the sdl half of the menu table's unaligned 8-byte copy (items 0..1)
+2f uint8_t[1] titleTextLastByte titleText's last byte: the sdl half of the unaligned 8-byte copy (item 2, title)
+30 uint8_t[48] rowText a row's text (s4): sprintf'd ("%d-%s", "%d") and drawn by fontSpritePrintXY
+
+frame twoPBattleEnd__FP13_shellOverlay TwoPBattleEndFrame e0
+30 uint32_t item0Text item 0's string, from the menu table copied to sp+0x30
+34 uint32_t item1Text
+38 uint32_t item2Text
+3c uint32_t titleText the title's string (its buffer, sprintf'd into)
+37 uint8_t[1] item1TextLastByte item1Text's last byte: the sdl half of the menu table's unaligned 8-byte copy (items 0..1)
+3f uint8_t[1] titleTextLastByte titleText's last byte: the sdl half of the unaligned 8-byte copy (item 2, title)
+
+frame selectNext34PlayLevel__FP13_shellOverlay SelectNext34PlayLevelFrame 70
+0 uint32_t item0Text item 0's string, from the menu table copied to sp+0x0
+4 uint32_t item1Text
+8 uint32_t item2Text
+c uint32_t item3Text
+10 uint32_t item4Text
+14 uint32_t item5Text
+18 uint32_t item6Text
+1c uint32_t item7Text
+20 uint32_t item8Text
+24 uint32_t item9Text
+28 uint32_t titleText the title's string (its buffer, sprintf'd into)
+7 uint8_t[1] item1TextLastByte item1Text's last byte: the sdl half of the item table's unaligned 8-byte copy (items 0..1)
+f uint8_t[1] item3TextLastByte item3Text's last byte (sdl half, items 2..3)
+17 uint8_t[1] item5TextLastByte item5Text's last byte (sdl half, items 4..5)
+1f uint8_t[1] item7TextLastByte item7Text's last byte (sdl half, items 6..7)
+27 uint8_t[1] item9TextLastByte item9Text's last byte (sdl half, items 8..9)
+
+frame display34TeamResults__FP13_shellOverlay Display34TeamResultsFrame 130
+0 uint32_t whiteRank the white team's rank (0 first, 1 second)
+4 uint32_t greenRank the green team's rank
+40 uint32_t item0Text item 0's string, from the menu table copied to sp+0x40
+44 uint32_t item1Text
+48 uint32_t item2Text
+4c uint32_t titleText the title's string (its buffer, sprintf'd into)
+60 uint32_t whiteDeaths the white team's deaths
+64 uint32_t greenDeaths the green team's deaths
+70 uint32_t whiteHitPoints the white team's hit points
+74 uint32_t greenHitPoints the green team's hit points
+80 uint32_t overlay the _shellOverlay pointer argument
+84 uint32_t tie 1 for a tie game
+90 uint64_t savedS0
+a0 uint64_t savedS1
+b0 uint64_t savedS2
+c0 uint64_t savedS3
+d0 uint64_t savedS4
+e0 uint64_t savedS5
+f0 uint64_t savedS6
+100 uint64_t savedS7
+110 uint64_t savedFp
+120 uint64_t savedRa
+10 uint8_t[48] rowText the text (s1) sprintf'd ("%d") for the rows' kills, hit points and deaths
+47 uint8_t[1] item1TextLastByte item1Text's last byte: the sdl half of the menu table's unaligned 8-byte copy (items 0..1)
+4f uint8_t[1] titleTextLastByte titleText's last byte: the sdl half of the unaligned 8-byte copy (item 2, title)
+50 uint32_t[2] teamKills the two teams' kills (memset 8, s2), summed from the players' +0x2108
+
+frame selectNextMultPlayBattleLevel__FP13_shellOverlay SelectNextMultPlayBattleLevelFrame f0
+0 uint32_t item0Text item 0's string, from the menu table copied to sp+0x0
+4 uint32_t item1Text
+8 uint32_t item2Text
+c uint32_t item3Text
+10 uint32_t item4Text
+14 uint32_t item5Text
+18 uint32_t item6Text
+1c uint32_t item7Text
+20 uint32_t item8Text
+24 uint32_t item9Text
+28 uint32_t item10Text
+2c uint32_t item11Text
+30 uint32_t item12Text
+34 uint32_t item13Text
+38 uint32_t item14Text
+3c uint32_t item15Text
+40 uint32_t item16Text
+44 uint32_t item17Text
+48 uint32_t item18Text
+4c uint32_t titleText the title's string (its buffer, sprintf'd into)
+50 uint64_t savedS0
+60 uint64_t savedS1
+70 uint64_t savedS2
+80 uint64_t savedS3
+90 uint64_t savedS4
+a0 uint64_t savedS5
+b0 uint64_t savedS6
+c0 uint64_t savedS7
+d0 uint64_t savedFp
+e0 uint64_t savedRa
+
+frame getCurrentMenuSelection__Fii GetCurrentMenuSelectionFrame 50
+20 uint64_t savedS2
+
+frame pauseLevelOverlay__Fv PauseLevelOverlayFrame 110
+0 uint32_t resumeText the RESUME item's string, from the table copied to sp
+4 uint32_t quitText the QUIT item's string
+8 uint32_t vibrationText the SET VIBRATION item's buffer
+c uint32_t rearViewText the ADJUST REAR VIEW item's string
+14 uint32_t titleText the PLAYER PAUSED title's buffer
+34 uint8_t offTextEnd the fifth byte of "OFF " copied to sp+0x30 (its terminator)
+70 uint64_t savedS0
+7 uint8_t[1] quitTextLastByte quitText's last byte: the sdl half of the item table's unaligned 8-byte copy (resume, quit)
+f uint8_t[1] rearViewTextLastByte rearViewText's last byte (sdl half: vibration, rear view)
+10 uint32_t tweakText the TWEAK item's string, from the table copied to sp
+17 uint8_t[1] titleTextLastByte titleText's last byte (sdl half: tweak, title)
+20 uint8_t[4] onText "ON " copied from 0x4fae48 (swl/swr); sprintf's %s for SET VIBRATION
+23 uint8_t[1] onTextLastByte onText's last byte (the swl half of the copy)
+30 uint8_t[4] offText "OFF " copied from 0x4fae50 (swl/swr, its terminator at offTextEnd); sprintf's %s for SET VIBRATION
+33 uint8_t[1] offTextLastByte offText's fourth byte (the swl half of the copy)
+40 uint8_t[48] numberText the "%d" text (s1) of the wins / losses, drawn by fontSpritePrintXY
+
+frame displayDialog__F13_shellOverlay DisplayDialogFrame 100
+30 uint32_t overlay the _shellOverlay argument (the handlers get its address)
+34 uint32_t centerX the view's centre x (viewGetCenter)
+38 uint32_t centerY the view's centre y
+3c uint32_t width the view's width (viewGetWH)
+44 uint32_t rearLargeActive viewIsRearLargeActive()
+48 uint32_t savedViewWord the view entry's +8 word (viewInfo), for its viewCreate back
+4c uint32_t savedNumViews viewGetNumViews() before viewSetNumViews(1)
+50 uint32_t onePlayer the player count < 2
+f0 uint64_t savedRa
+10 uint32_t[4] savedCameras each player's camera word (game + 0x14c0d0 + 4 i), put back by setCameraPOV
+20 uint8_t[16] viewEntry the view's viewInfo entry, copied here by unaligned ldl/ldr/sdl/sdr pairs and handed back to viewCreate at the end
+27 uint8_t[1] viewEntryByte7 viewEntry's byte 7 (the sdl half of its first doubleword)
+28 uint8_t[8] viewEntryHigh viewEntry's second doubleword (sdr half)
+2f uint8_t[1] viewEntryByte15 viewEntry's byte 15 (the sdl half of its second doubleword)
+40 uint32_t height the view's height (viewGetWH, s1)
+
+frame draf_shelloverlaysTexts Draf_shelloverlaysTextsFrame 0 via sp
+0 uint64_t textsHead the string table's first 8 bytes (its first two char pointers), copied to the caller's sp
+8 uint32_t textsThird a 12-byte table's third char pointer
+8 uint64_t textsNext a 16-byte table's second doubleword (its third and fourth char pointers)

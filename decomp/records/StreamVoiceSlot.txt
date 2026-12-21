@@ -1,0 +1,4 @@
+# StreamVoiceSlot: one of the AmbientSoundManager's two stream voice slots (8 bytes, at AmbientSoundManager +0x3c and +0x44): whether it is free and the stream holding it. NOT YET USABLE as written: AmbientSoundManager declares +0x3c..+0x4b as four scalars (streamSlot0Free/Stream, streamSlot1Free/Stream); replacing them with `member 3c StreamVoiceSlot 2 streamSlots` types the indexed accesses (evaluateStreamState and evaluateSFXState write slots[slot].free = 1 through this + (slot << 3) + 0x3c; updateStream reads slots[i].stream at +0x40 + (i << 3)).
+instances 0 8 0
+0 uint32_t free 1 while the slot is free (initAmbientSound sets 1; a stream taking it clears it, evaluateStreamState / evaluateSFXState set it again)
+4 uint32_t stream the StreamingSound / SFXStreamingSound holding the slot (updateStream, evaluateSFXState)

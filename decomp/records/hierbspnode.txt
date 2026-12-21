@@ -1,0 +1,4 @@
+# hierbspnode: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 10 0
+0 uint32_t word node word (type 18); top bits 0x2c0000 skip it, id fields copied into the hit
+c uint32_t tree the BSP tree passed to bspVecTest

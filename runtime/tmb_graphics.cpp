@@ -3,6 +3,8 @@
 // Replace those instructions before they reach MMIO; never maintain channel registers or synthesize DMA interrupts.
 // The checker host deliberately executes the original instructions for historical call-log comparisons.
 #include "tmb_port.h"
+#include "tmb_native_blocks.h"
+#include "tmb_original.h"
 #include "bozo/libs/libraries.h"
 #include "tmb_scene.h"
 #include "tmb_object_packets.h"
@@ -92,20 +94,20 @@ namespace tmb::graphics
         {
             if (!bozo::port::nativeGraphics(rt))
             {
-                hierFlushObjQ__Fv_0x1d50b0(ram, ctx, rt);
+                tmb::original(hierFlushObjQ__Fv_0x1d50b0, ram, ctx, rt);
                 return;
             }
             // The view was submitted by hierCheckVifCompleteOverride. Release the game's two queued-view flags
             // directly, instead of kicking a dummy channel and waiting for hierDmaHandler to flush them.
             const uint64_t cleared = 0;
-            std::memcpy(ram + 0x004fb8a8u, &cleared, sizeof(cleared));
+            std::memcpy(tmb::blocks::guestAt(ram, 0x004fb8a8u, sizeof(cleared)), &cleared, sizeof(cleared));
             ctx->pc = getRegU32(ctx, 31);
         }
 
         void waitView(uint8_t *ram, R5900Context *ctx, Runtime *rt)
         {
             if (!bozo::port::nativeGraphics(rt))
-                hierWaitForVif1__Fv_0x1d47e8(ram, ctx, rt);
+                tmb::original(hierWaitForVif1__Fv_0x1d47e8, ram, ctx, rt);
             else
                 ctx->pc = getRegU32(ctx, 31);
         }
@@ -113,7 +115,7 @@ namespace tmb::graphics
         void installHandler(uint8_t *ram, R5900Context *ctx, Runtime *rt)
         {
             if (!bozo::port::nativeGraphics(rt))
-                hierSetDmaIntHandler__Fv_0x1d5150(ram, ctx, rt);
+                tmb::original(hierSetDmaIntHandler__Fv_0x1d5150, ram, ctx, rt);
             else
             {
                 setReturnS32(ctx, 0);

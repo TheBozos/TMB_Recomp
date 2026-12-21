@@ -1,0 +1,4 @@
+# HighwayPointFile: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 8 0
+0 uint32_t version highway point file (.hpt, read to 0x900000) version 0x6102000
+4 uint32_t wayCount number of highways; per-highway records from +8

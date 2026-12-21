@@ -1,0 +1,4 @@
+# Functions that block that tools/tmb_decomp_lift.py cannot see from the generated code's direct calls (a call through a
+# register on the way), each found by a check's fault ("guest code an override runs on a context of its own blocked").
+# Their callers, as the direct calls show them, are marked TMB_WAITS too.
+0x1eeab0 strFileRead (sceCdStRead, through StrFile's read function)

@@ -1,0 +1,11 @@
+# SmoothDat: an ease-out / ease-in smoother (the game's class _smoothDat): smoothInit(s, value *, target, accel, decel, maxSpeed, speed *, isAngle) fills it, smoothEasyOutEasyIn steps it. Size 0x24: the end of the last field (+0x20), no constructor or stride seen.
+instances 0 24 0
+0 uint32_t value float * of the value being moved (smoothInit a1; read and written through by smoothEasyOutEasyIn)
+4 uint32_t target (float) the target (smoothInit f12); unwrapped across +-pi/2 for angles
+8 uint32_t result (float) the new value after a step (snapped to the target when it reaches or passes it)
+c uint32_t accel (float) acceleration of the speed (smoothInit f13)
+10 uint32_t decel (float) deceleration to stop on the target (smoothInit f14)
+14 uint32_t maxSpeed (float) the speed's limit, +- (smoothInit f15; smoothCanIncreaseToMax / smoothCanDecreaseToMinusMax)
+18 uint32_t gap (float) target - value this step (bounded by boundFAngle for angles)
+1c uint32_t speed float * of the current speed (smoothInit a2; zeroed on reaching the target)
+20 uint32_t isAngle (int32_t) smoothInit's bool: the value is an angle (boundFAngle, unwrapping)

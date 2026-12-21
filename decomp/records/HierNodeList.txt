@@ -1,0 +1,5 @@
+# HierNodeList: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 c 0
+0 uint32_t traceId last hdTraceId that walked it; written to stamp it (invented name)
+4 uint32_t count node count; all but the last walked inline, the rest pushed and traversed
+8 uint32_t nodes hierhead* array from +8 (base is list + 4 i, or list + 8 in hdhat)

@@ -1,0 +1,3 @@
+# FreewayTrain: one of the freeway level's two trains (the game's class FreewayTrain, Freeway +0x60 and +0x1e0): its four cars of 0x60 (FreewayTrain::initBefore, getCarPos). Size 0x180: the second train starts 0x180 after the first and the crane light follows it at Freeway +0x360.
+instances 0 180 0
+member 0 FreewayTrainCar 4 cars

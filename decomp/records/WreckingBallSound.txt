@@ -1,0 +1,3 @@
+# WreckingBallSound: the rooftop's wrecking ball (the game's class WreckingBallSound, at LevelObjectSound +0xdc; initWreckingBallSound, updateWreckingBallSound). Size 4: the house sound follows at LevelObjectSound +0xe0.
+instances 0 4 0
+0 uint32_t loopHandle +0x0: gLevelBank sound 0, started at frames 2 and 189 (updateWreckingBallSound)

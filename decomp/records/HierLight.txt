@@ -1,0 +1,9 @@
+# HierLight: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 40 0
+0 uint64_t flags doubleword: bits 32+33 add a lens flare, 35 facing test, 39 no facing, bits 7..17 to the flare +0xc
+8 float flareSize copied to the flare's +0x2c
+30 float colorR copied to the flare's +0x20
+34 float colorG copied to the flare's +0x24
+38 float colorB copied to the flare's +0x28
+3c float facingBias the flare's +0x1c with a facing test
+view 4 uint8_t flareByte copied to the flare's +0x10

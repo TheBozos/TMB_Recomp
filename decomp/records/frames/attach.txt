@@ -1,0 +1,12 @@
+# attach.cpp's stack frames: offsets from sp once the routine opened its frame
+frame attachInit__7Vehicle VehicleAttachInitFrame 60
+50 uint32_t savedF20
+
+frame attachAddShadow__7VehicleP9_hierhead VehicleAttachAddShadowFrame 30
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedRa
+
+frame attachAdd__7VehicleiP9_hierhead VehicleAttachAddFrame 20
+0 uint64_t savedS0
+10 uint64_t savedRa

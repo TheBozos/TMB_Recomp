@@ -1,0 +1,8 @@
+# FVector: the game's _fvector (x, y, z, w), inside other records.
+instances 0 10 0
+0 float x
+4 float y
+8 float z
+c float w
+view 0 uint64_t xy words 0..1 (x, y) copied as one doubleword
+view 8 uint64_t zw words 2..3 (z, w) copied as one doubleword  # vectors copied with ld/sd off a typed _fvector * (terrain.cpp:7505/7507 terrainTestCell's to, 8668/8671 terrainRayTest's to; gaps24 lists 6+ more FVector +0x0/+0x8 uint64_t in sound.cpp)

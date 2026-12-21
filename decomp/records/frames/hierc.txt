@@ -1,0 +1,69 @@
+# hierc.cpp's stack frames: offsets from sp once the routine opened its frame
+frame hierAnimTransNode HierAnimTransNodeFrame a0
+0 uint32_t angle0 the negated rotation for mathfRotMatrixPRH (vector at sp): -(+0x20) (float)
+4 uint32_t angle1 -(+0x24) (float)
+8 uint32_t angle2 -(+0x28) (float)
+10 uint32_t[16] workMatrix the node's +0x40 matrix times the rotation (mathfMulMatrix), then times +0x80, copied back (mathfCopyMatrix)
+
+frame hierCtrlNode HierCtrlNodeFrame 100
+0 uint32_t eoX the VU0 eo vector (vf4) stored here: x (float)
+4 uint32_t eoY y (float)
+8 uint32_t eoZ z (float)
+10 uint32_t pointX p = -eo (point): x (float)
+14 uint32_t pointY y (float)
+18 uint32_t pointZ z (float)
+48 uint64_t bspVecBits the doubleword at +0x28 of bspVecTest's result (sp + 0x20); 1 << 33 once masked means passed
+50 uint32_t segmentEndX the segment end (segmentEnd): x (float)
+54 uint32_t segmentEndY y (float)
+58 uint32_t segmentEndZ z (float)
+60 uint32_t turnedX mathfMulVec's result (world +0x20 by the stack matrix): x (float)
+64 uint32_t turnedY y (float)
+68 uint32_t turnedZ z (float)
+20 uint8_t[40] bspVecResult bspVecTest(tree, p, segmentEnd, here)'s result (its +0x28 doubleword is bspVecBits)
+
+frame hier2p__Fi Hier2pFrame 90
+8 uint32_t packetSlot the alpha entry's packet slot (+8 + 16k), the third argument's +8 for texmGetTextureAddrs
+20 uint64_t savedS0
+30 uint64_t savedView
+40 uint64_t savedS2
+50 uint64_t savedS3
+60 uint64_t savedS4
+70 uint64_t savedRa
+80 uint32_t savedF20 (float)
+
+frame hierScaleNode HierScaleNodeFrame f0
+0 uint32_t scaleX the scale matrix S at sp: [0][0] = node +0x20 (float)
+14 uint32_t scaleY [1][1] = node +0x24 (float)
+28 uint32_t scaleZ [2][2] = node +0x28 (float)
+40 uint32_t eyeOffsetX the eye offset (vu0GetEoAsm at sp + 0x40): x (float), becomes (eo + node +0x10) / scale
+44 uint32_t eyeOffsetY y (float)
+48 uint32_t eyeOffsetZ z (float)
+90 uint64_t savedS0
+a0 uint64_t savedNode
+b0 uint64_t savedDepth
+c0 uint64_t savedNextDepth
+d0 uint64_t savedRa
+e0 uint32_t savedF20 (float)
+50 uint32_t[16] workMatrix S x M[depth] (mathfMulMatrix3x3), stored with hierPutMatStackAsm; then each view matrix times S, columns normalised
+
+frame hierTraverse__FPP9_hierheadi HierTraverseFrame 90
+0 uint32_t lodDistance the LOD distance hierLodEC writes (float)
+10 uint32_t nextNode the next node (handlers and hierPop fill it)
+14 uint32_t animResult hierAnimTransNode's made flag
+
+frame hierObjectNode__FP11_hierobjectP14_hierstackinfoP10_hierstackPP9_hierheadi HierObjectNodeFrame d0
+0 uint32_t nearRange vu0GetNearRangeAsm's near range (float)
+20 uint32_t bounds obj + 0x10, its bounds
+c0 uint64_t savedRa
+10 uint32_t[4] eyeOffset vu0GetEoAsm's eye offset, handed to plightInObject
+
+frame hier__Fi HierFrame a0
+8 uint32_t packetSlot the alpha bin's packet slot, the third argument's +8 for texmGetTextureAddrs
+20 uint64_t savedS0
+30 uint64_t savedS1
+40 uint64_t savedS2
+50 uint64_t savedS3
+60 uint64_t savedS4
+70 uint64_t savedS5
+80 uint64_t savedRa
+90 uint32_t savedF20 (float)

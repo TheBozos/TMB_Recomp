@@ -1,0 +1,4 @@
+# PickupPointFile: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 8 0
+0 uint32_t version pickup point file (.pkp, read to 0x900000) version 0x8152000
+4 uint32_t count number of 20-byte records from +8

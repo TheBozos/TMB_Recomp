@@ -1,0 +1,8 @@
+# TunnelDoor: the game's tunnelDoor (0x4 bytes each); its fields from the census.
+size 4
+starts 23cea0 23cea4 23cea8 23ceac 23ceb0 23ceb4 23ceb8 23cebc
+# One word of the junkyard tunnel door (tunnelDoor, 0x20 bytes: +0 and +0xc two animation handles, +0x18 the
+# state, +0x1c/+0x1e the open/close requests); the code reaches it at +0x18 and +0x1c.
+0 uint32_t state at tunnelDoor +0x18 the door state 0..4 (JunkyardTunnelDoorUpdate); at +0x1c read as a word: any request
+view 0 uint16_t openRequest at tunnelDoor +0x1c: open request (JunkyardTunnelDoorTrigger(nonzero)), cleared each update
+view 2 uint16_t closeRequest at tunnelDoor +0x1e: close request (JunkyardTunnelDoorTrigger(0)), cleared each update

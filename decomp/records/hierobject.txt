@@ -1,0 +1,33 @@
+# hierobject: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 78 0
+0 uint64_t word node word read as a doubleword (id bits 18..31 tested via mask 0xfffc0000, printed bits); dbsTraverse opcode 0
+8 uint64_t flags flags doubleword: dbsTraverse sets bit 43 (0x8000<<28) or clears bit 43 by the +0x30.. slots
+10 float posX position x (shadowUpdate writes the car position; shadowRestoreVp clears)
+14 float posY position y
+18 float posZ position z
+1c float radius bound sphere radius (sphere +0x10); under 2000.0 selects the VU0 0x808 micro call
+20 uint64_t vuOffsets doubleword copied into the VU1 header (pktAddVu1ObjAsm)
+28 uint64_t vuWords doubleword copied with its halves swapped into the VU1 header
+30 int16_t chanOffsetX animation channel index (negative = none); dbsTraverse slot 0, pkta offset x
+32 int16_t chanOffsetY animation channel index; dbsTraverse slot 1, pkta offset y
+34 int16_t chanColorR channel index for colour x/r (pkta); dbsTraverse slot 2
+36 int16_t chanColorG channel index for colour y/g; dbsTraverse slot 3
+38 int16_t chanColorB channel index for colour z/b; dbsTraverse slot 4
+3a int16_t chanColorA channel index for colour w/a (scaled); dbsTraverse slot 5
+3c int16_t matrixIndex index into the char instance's matrix list (pkta, fp bit 10); dbsTraverse slot 6
+40 uint8_t[16] color colour quadword copied into the VU1 header (ld128)
+array 50 int16_t textureIds 5  # texture index array (u16 each, count at +0x5a) walked by the texmActivateTextureAsm loop and the mip tag loop
+5a int16_t lightCount number of 48-byte lights from +0x70
+64 uint32_t skeleton Skeleton* for skinned objects; non-zero calls skeletonTraverse(skeleton, +0x68, s7)
+68 uint32_t skeletonSet the skin set index passed to skeletonTraverse
+70 uint32_t tex0Lo first texture's TEX0 low word (texture regs at +0x70 + 0x30 i); particleParseTexture copies it
+74 uint32_t tex0Hi first texture's TEX0 high word (particleParseTexture)
+view 4 uint32_t vuData object's VU1 DMA data (ObjVuData*): DMA call address in pktAddVu1ObjAsm, vertex record in shadow code
+view c int16_t drawFlags hierTraverseAsm object: bits 0xc000 alpha (negative = alpha list), bit 0 draw without the cull test
+view e int16_t vu1Size hierTraverseAsm object: added to the scratchpad +0x2b8 running size
+view 28 float shade per-object value sent to VU1 by pktAddVu1Obj (UNPACK after the UV scroll); JunkyardAnimateRainfall writes the burn sky value
+view 40 float colorR colour multiplier r (pktAddVu1Obj obj +0x40..+0x4c); updateHealthBar sets it by health
+view 44 float colorG colour multiplier g (updateHealthBar)
+view 48 float colorB colour multiplier b (updateHealthBar)
+view 4c float colorScale colour w scale, times f20/f22 (pktAddVu1ObjAsm)
+view 2c uint32_t vu1Param (float) sent to VU1 by pktAddVu1Obj after the UV scroll, before the shade (+0x28)

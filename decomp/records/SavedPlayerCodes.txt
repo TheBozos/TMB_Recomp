@@ -1,0 +1,11 @@
+# SavedPlayerCodes: a player's cheat state kept across levels and in saves (TheGame + 0x1b28ec, 0x54 bytes a player;
+# Save/RestorePlayerCodes copy it from and to the car's bytes +0x489..+0x48e and megaGunsCheat +0x2234)
+instances 0 54 0
+0 uint8_t godMode the car's byte +0x489 (god mode); UiMemCard::selectGame loads it from a save, saveGameData stores it
+2 uint8_t vulnerable the car's byte +0x48b
+3 uint8_t cheat48c the car's cheat byte +0x48c
+4 uint8_t cheat48d the car's cheat byte +0x48d
+5 uint8_t cheat48e the car's cheat byte +0x48e
+6 int8_t megaGuns the car's megaGunsCheat byte (+0x2234)
+array 8 uint32_t ammo 9  # the car's ammo per weapon slot, kept with the cheat state (UiMemCard::selectGame, saveGameData)
+array 2c uint32_t weaponVariant 9  # the car's weaponVariant[0..8] (Vehicle +0x2238), kept with the ammo: TheGame::SavePlayerState copies car +0x2238 + 4i here (and +0x22c4 + 4i to ammo[i]), RestorePlayerState copies them back

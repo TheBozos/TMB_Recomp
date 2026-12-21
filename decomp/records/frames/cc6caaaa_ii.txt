@@ -1,0 +1,13 @@
+# cc6caaaa_ii.cpp's stack frames: offsets from sp once the routine opened its frame
+
+frame iLoadbarCB__Fi ILoadbarCBFrame 30 via call.reg(fp)
+0 uint32_t channel the interrupt cause (a0)
+4 uint32_t packet the loadbar packet (getLoadbarPacket)
+
+frame updateBarVSyncCallback__Fi UpdateBarVSyncCallbackFrame 40 via call.reg(fp)
+0 uint32_t cause the interrupt cause (a0)
+4 uint32_t qwordCount loadbarBuf.qwordCount
+8 uint32_t lastWord0 the last quadword's first word
+c uint32_t lastWord3 the last quadword's fourth word
+10 uint32_t lastQwUncached the last quadword's uncached address
+14 uint32_t db the view's double buffer (viewGetDb)

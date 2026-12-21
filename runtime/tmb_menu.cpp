@@ -31,6 +31,8 @@
 // Only where the game's graphics are native (every free run): the reference checker runs the game's own code.
 
 #include "tmb_port.h"
+#include "tmb_native_blocks.h"
+#include "tmb_original.h"
 #include "tmb_menu.h"
 #include "bozo/render/renderer.h"
 #include "bozo/net/rules.h"
@@ -96,10 +98,10 @@ namespace tmb::menu
         uint32_t word(const uint8_t *rdram, uint32_t address)
         {
             uint32_t value;
-            std::memcpy(&value, rdram + (address & 0x1FFFFFCu), 4);
+            std::memcpy(&value, tmb::blocks::guestAt(rdram, address & 0x1FFFFFCu, 4), 4);
             return value;
         }
-        void setWord(uint8_t *rdram, uint32_t address, uint32_t value) { std::memcpy(rdram + (address & 0x1FFFFFCu), &value, 4); }
+        void setWord(uint8_t *rdram, uint32_t address, uint32_t value) { std::memcpy(tmb::blocks::guestAt(rdram, address & 0x1FFFFFCu, 4), &value, 4); }
 
         // The game's functions called from an override, with their arguments in a0..a3, t0, on a copy of the thread's
         // context (BozoEngine kernel.md section 3b, "Guest code on an override's own context"): guest code there never
@@ -136,8 +138,8 @@ namespace tmb::menu
             uint32_t string(const std::string &s)
             {
                 const size_t n = std::min<size_t>(s.size(), 255u);
-                std::memcpy(rdram + text, s.data(), n);
-                rdram[text + n] = 0;
+                std::memcpy(tmb::blocks::guestAt(rdram, text, static_cast<uint32_t>(n)), s.data(), n);
+                *tmb::blocks::guestAt(rdram, text + n, 1) = 0;
                 return text;
             }
             void sound(int which)
@@ -754,7 +756,7 @@ namespace tmb::menu
         void uiGetInputOverride(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
             const uint32_t ra = getRegU32(ctx, 31);
-            uiGetInput__Fv_0x199880(rdram, ctx, runtime);
+            tmb::original(uiGetInput__Fv_0x199880, rdram, ctx, runtime);
             // A call that left (an event due) goes on from the dispatcher: its flags are not all set yet.
             if (ctx->leaving || ra != kOptionsInputReturn || !active(runtime) || !optionsPageIdle(rdram))
                 return;
@@ -796,7 +798,7 @@ namespace tmb::menu
                 g_menu.page = Page::Closed;
             const bool pages = g_menu.page != Page::Closed;
             if (!pages)
-                uiOptions__Fv_0x1911f0(rdram, ctx, runtime); // returns with pc its return address (or where it left)
+                tmb::original(uiOptions__Fv_0x1911f0, rdram, ctx, runtime); // returns with pc its return address (or where it left)
             if (active(runtime) && optionsPageIdle(rdram))
             {
                 Guest g(rdram, ctx, runtime);
@@ -836,13 +838,13 @@ namespace tmb::menu
                 g_pauseMenuShown = true;
                 SET_GPR_U32(ctx, 4, g_pauseCount + 1u);
             }
-            getCurrentMenuSelection__Fii_0x167af8(rdram, ctx, runtime);
+            tmb::original(getCurrentMenuSelection__Fii_0x167af8, rdram, ctx, runtime);
         }
 
         void pauseExitOverride(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
             const uint32_t ra = getRegU32(ctx, 31);
-            checkInputForPauseExit__Fi_0x167670(rdram, ctx, runtime);
+            tmb::original(checkInputForPauseExit__Fi_0x167670, rdram, ctx, runtime);
             if (ctx->leaving || ra != kPauseExitReturn || !active(runtime) || !g_pauseMenuShown)
                 return;
             if (getRegU32(ctx, 2) == 2u && word(rdram, kCurrentMenuSelection) == g_pauseCount)
@@ -875,7 +877,7 @@ namespace tmb::menu
                 }
             }
             g_pauseMenuShown = false;
-            pauseLevelOverlay__Fv_0x166960(rdram, ctx, runtime);
+            tmb::original(pauseLevelOverlay__Fv_0x166960, rdram, ctx, runtime);
             if (!pause || ctx->leaving || !g_pauseMenuShown)
                 return;
             Guest g(rdram, ctx, runtime);

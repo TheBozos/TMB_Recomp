@@ -1,0 +1,4 @@
+# animmgr: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 c 0
+4 uint32_t count number of character instances (also globalAnimation[i]; animationSetGlobal's hierhead *file is one)
+8 uint32_t instances animCharInstance* array, count entries

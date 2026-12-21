@@ -1,0 +1,4 @@
+# Functions tools/tmb_decomp_lift.py leaves recompiled, with why (decomp/README.md, "Lifted routines"): one address per
+# line, then a note. Empty since routines are bound as generated code: the movie player's thread hand-overs
+# (updateMpegMovieDecoding, readMpeg, defMain, decBs0) and the MPEG callbacks (mpegNodata...) were here while
+# routines were native out-calls, whose stops the engine takes differently.

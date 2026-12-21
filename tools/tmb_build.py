@@ -60,6 +60,7 @@ import hashlib
 import json
 import os
 import re
+import shlex
 import shutil
 import struct
 import subprocess
@@ -416,7 +417,7 @@ class Build:
         if step == 'extract':
             return fingerprint(prev('verify'), PACK_EXTS, self.game)
         if step == 'configure':
-            return fingerprint(self.find_toolchain(), a.build_type, a.debug_info, a.fetch_cache, self.ffmpeg_root,
+            return fingerprint(self.find_toolchain(), a.build_type, a.debug_info, a.with_original, a.fetch_cache, self.ffmpeg_root,
                                self.toolchain_key(), cmake_rc_flags(), ROOT, ENGINE, sys.executable, prev('extract'),
                                [file_stamp(os.path.join(ROOT, p)) for p in ('CMakeLists.txt', 'cmake/bozo.cmake')])
         if step == 'tools':
@@ -424,6 +425,7 @@ class Build:
                                tree_stamp(os.path.join(ENGINE, 'tools', 'externals'), SOURCE_EXTS))
         if step == 'recompile':
             return fingerprint(prev('tools'), tree_stamp(os.path.join(ROOT, 'runtime'), ('.cpp',)),
+                               tree_stamp(os.path.join(ROOT, 'decomp'), ('.cpp',)),
                                file_stamp(os.path.join(ROOT, 'recomp', 'tmb_stubs.txt')),
                                file_stamp(os.path.join(ROOT, 'tools', 'tmb_overrides_list.py')))
         if step == 'packs':
@@ -434,6 +436,7 @@ class Build:
             return fingerprint(prev('recompile'), prev('packs'),
                                tree_stamp(os.path.join(ROOT, 'runtime'), SOURCE_EXTS),
                                tree_stamp(os.path.join(ROOT, 'bozo'), SOURCE_EXTS),
+                               tree_stamp(os.path.join(ROOT, 'decomp'), SOURCE_EXTS),
                                tree_stamp(os.path.join(ENGINE, 'runtime'), SOURCE_EXTS))
         if step == 'stage':
             return fingerprint(prev('compile'), self.game)
@@ -674,6 +677,11 @@ class Build:
             pkg = os.path.join(self.find_toolchain(), 'pkg-config' + EXE)
             if os.path.isfile(pkg):
                 cmd.append('-DPKG_CONFIG_EXECUTABLE=' + pkg)
+        # The game is its decompiled C++ (decomp/); its recompiled code is beside it only for --with-original, a
+        # developer's: the checks against it (TMB_DECOMP=check, off, none) need it.
+        cmd.append('-DTMB_NO_GENERATED=' + ('OFF' if self.args.with_original else 'ON'))
+        # TMB_CMAKE_ARGS: more -D options (a developer's).
+        cmd += shlex.split(os.environ.get('TMB_CMAKE_ARGS', ''))
         self.run(cmd + self.fetch_args())
         with open(stamp, 'w', encoding='utf-8') as f:
             f.write(toolchain_key + '\n')
@@ -990,6 +998,8 @@ def main():
     ap.add_argument('--build-type', default='Release', choices=['Release', 'RelWithDebInfo', 'Debug'])
     ap.add_argument('--debug-info', choices=['yes', 'no'], help='debug information in the game (default: no with '
                     'the build kit, a player build; yes without it)')
+    ap.add_argument('--with-original', action='store_true', help='also build the game\'s recompiled original code, for the '
+                    'checks against it (TMB_DECOMP=check, off or none; decomp/README.md)')
     ap.add_argument('--jobs', type=int, default=os.cpu_count() or 4)
     ap.add_argument('--redo', choices=STEPS, help='run this step and the ones after it again')
     ap.add_argument('--stop-after', choices=STEPS, help='stop once this step is done')

@@ -1,0 +1,8 @@
+# SceMpegCbDataStr: the data of libmpeg's stream callback (Sony's sceMpegCbDataStr, 0x20 bytes: type, header, data, len, pts, dts); the movie's audio stream callback (read.cpp) puts data/len into audioDec.
+instances 0 20 0
+0 uint32_t type the callback type (sceMpegCbType)
+4 uint32_t header the PES header (u_char *)
+8 uint32_t data the stream data (u_char *; read.cpp copies from it)
+c uint32_t len the data's length in bytes (read.cpp: len - 4 ...)
+10 uint64_t pts the presentation time stamp
+18 uint64_t dts the decoding time stamp

@@ -1,0 +1,3 @@
+# RooftopFanSound: the rooftop level's four fans (the game's class RooftopFanSound, at LevelObjectSound +0x164 on levels 4 and 20; initRooftopFanSound, updateFanSound, terminateFanSound). Size 0x10: the four loop handles initRooftopFanSound clears (+0 to +0xc).
+instances 0 10 0
+array 0 uint32_t fanLoop 4  # each fan's loop handle (0 none, -1 starting): gLevelBank sound 5 with the callback soundPlayCB(&fanLoop[i]), snd_SetSoundParams while audible, soundStopSound when silent (updateFanSound); terminateLoop'd by terminateFanSound

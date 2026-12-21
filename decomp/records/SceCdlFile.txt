@@ -1,0 +1,6 @@
+# SceCdlFile: a file's disc location (Sony's libcdvd sceCdlFILE, 0x20 bytes; Infile/StrFile +4 hold one): fileCdSearchFile fills it from the TOC entry.
+instances 0 20 0
+0 uint32_t lsn the start sector (fileCdSearchFile: the TOC entry's extent, entry +0x10)
+4 uint32_t size the size in bytes (fileCdSearchFile: the TOC entry's size, entry +0x18)
+array 8 uint8_t name 16  # the name (char[16]); fileCdSearchFile clears the bytes from +0x1f down to +8
+array 18 uint8_t date 8  # the date (u_char[8]); cleared with the name

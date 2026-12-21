@@ -1,0 +1,228 @@
+# hud.cpp's stack frames: offsets from sp once the routine opened its frame
+frame updateHealthBar__3Hud HudUpdateHealthBarFrame 30
+0 uint64_t savedS0
+10 uint64_t savedRa
+20 uint32_t savedF20
+28 uint32_t savedF21
+
+frame UpdateMessage__3Hud HudUpdateMessageFrame 30
+0 uint32_t viewWidth the view's width, viewGetWH's out
+20 uint64_t savedRa
+
+frame AddRadarSignal__3HudiP8_fvector9_bliptypef HudAddRadarSignalFrame b0
+0 uint32_t offsetX the position less the vehicle's x (float), turned by the view (sp the offset)
+4 uint32_t offsetY the offset's y (float)
+8 uint32_t offsetZ the offset's z (float)
+10 uint32_t radarX the turned offset's x (float), then scaled to the radar (or placed on its edge)
+14 uint32_t radarY the turned offset's y (float), then scaled to the radar
+20 uint64_t savedS0
+30 uint64_t savedS1
+40 uint64_t savedS2
+50 uint64_t savedS3
+60 uint64_t savedS4
+70 uint64_t savedS5
+80 uint64_t savedRa
+90 uint32_t savedF20
+98 uint32_t savedF21
+a0 uint32_t savedF22
+a8 uint32_t savedF23
+
+frame updateWeaponDisplay__3Hud HudUpdateWeaponDisplayFrame 60
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedS4
+50 uint64_t savedS5
+
+frame BuildReticleStuff__3HudP6QwData HudBuildReticleStuffFrame a0
+0 uint32_t screenX the aim point's screen x (float), mathfTransform3dTo2d's out
+4 uint32_t screenY the aim point's screen y (float)
+20 uint32_t aimX the way to the target's x (float), scaled by 0.1
+24 uint32_t aimY the way's y (float)
+28 uint32_t aimZ the way's z (float)
+30 uint32_t centerX the view's centre x, viewGetCenter's out
+34 uint32_t centerY the view's centre y, viewGetCenter's out, less 10
+40 uint32_t target the locked-on target, getLockOn's out
+44 uint32_t lockOnOut the second getLockOn out
+50 uint64_t savedS0
+60 uint64_t savedS1
+70 uint64_t savedS2
+80 uint64_t savedS3
+90 uint64_t savedRa
+10 uint32_t[3] reticleAnim s0: animationGetHandle's handle (0xfce + player) for the skill reticle's grow / shrink / lose animation
+38 uint32_t viewWidth viewGetWH's width out
+3c uint32_t viewHeight viewGetWH's height out
+
+frame updateCounters__3Hud HudUpdateCountersFrame 50
+0 uint32_t rotX the dial's rotation x (float): the angle (sp, for mathfRotMatrixRPHNoTrans)
+4 uint32_t rotY the rotation's y, 0
+8 uint32_t rotZ the rotation's z, 0
+
+frame ParseHudElements__FiiP9_hierhead ParseHudElementsFrame 30
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedRa
+
+frame build4PEnergyBar__3HudP6QwDataiiii HudBuild4PEnergyBarFrame 90
+0 uint32_t centerX the view's centre x, viewGetCenter's out
+4 uint32_t centerY the view's centre y
+8 uint32_t width the view's width, viewGetWH's out
+c uint32_t height the view's height
+
+frame build4PTurboBar__3HudP6QwDataiiii HudBuild4PTurboBarFrame 90
+0 uint32_t centerX the view's centre x, viewGetCenter's out
+4 uint32_t centerY the view's centre y
+8 uint32_t width the view's width, viewGetWH's out
+c uint32_t height the view's height
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedS3
+50 uint64_t savedS4
+60 uint64_t savedS5
+70 uint64_t savedS6
+80 uint64_t savedRa
+
+frame build4PHealthBar__3HudP6QwDataiiii HudBuild4PHealthBarFrame 90
+0 uint32_t centerX the view's centre x, viewGetCenter's out
+4 uint32_t centerY the view's centre y
+8 uint32_t width the view's width, viewGetWH's out
+c uint32_t height the view's height
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedS3
+50 uint64_t savedS4
+60 uint64_t savedS5
+70 uint64_t savedRa
+80 uint32_t savedF20
+
+frame BuildSeparator__3HudP6QwData HudBuildSeparatorFrame 80
+0 uint32_t centerX the view's centre x, viewGetCenter's out
+4 uint32_t centerY the view's centre y
+8 uint32_t width the view's width, viewGetWH's out
+c uint32_t height the view's height
+70 uint64_t savedRa
+
+frame BuildLaserStuff__3HudP6QwData HudBuildLaserStuffFrame 120
+0 uint32_t screenX the projected point's screen x (float), mathfTransform3dTo2d's out
+4 uint32_t screenY the projected point's screen y (float)
+20 uint32_t angleX the laser's angle x (float): turretAngleX plus the model's angle, boundFAngle
+24 uint32_t angleY the angle's y (float)
+28 uint32_t angleZ the angle's z (float)
+70 uint64_t offsetAXY the offset a's x and y, copied from 0x4e6ef0
+78 uint64_t offsetAZW the offset a's z and w
+80 uint64_t offsetBXY the offset b's x and y, copied from 0x4e6f00
+88 uint64_t offsetBZW the offset b's z and w
+a0 uint64_t savedS0 s0 saved
+10 uint32_t[4] turnedOffset s2: offset a, then offset b, turned by a matrix (mathfMulTransVec out), added into laserStart
+30 uint32_t[16] laserMatrix s0: mathfRotMatrixRPH of the laser's angles (angleX..Z), turns offset b
+90 uint32_t[4] laserStart s1: the car's position (+0x1d0) plus the turned offsets, projected by mathfTransform3dTo2d
+
+frame Build4pSeparater__3HudP6QwDatai HudBuild4pSeparaterFrame 60
+0 uint32_t centerX the view's centre x, viewGetCenter's out
+4 uint32_t centerY the view's centre y
+8 uint32_t width the view's width, viewGetWH's out
+c uint32_t height the view's height
+40 uint64_t savedS3 s3 saved
+
+frame BuildChargeUpBar__3HudP6QwData HudBuildChargeUpBarFrame 50
+0 uint32_t centerX the view's centre x, viewGetCenter's out
+4 uint32_t centerY the view's centre y
+c uint32_t height the view's height, viewGetWH's out
+
+frame BuildRearViewEdge__3HudP6QwDatai HudBuildRearViewEdgeFrame 50
+0 uint32_t centerX the view's centre x, viewGetCenter's out
+4 uint32_t centerY the view's centre y
+8 uint32_t width the view's width, viewGetWH's out; left as w + 1
+c uint32_t height the view's height
+
+frame BuildHealthBar__3HudP6QwDataiiiiP7Vehicle HudBuildHealthBarFrame c0
+0 uint32_t centerX the view's centre x, viewGetCenter's out
+4 uint32_t centerY the view's centre y
+8 uint32_t width the view's width, viewGetWH's out
+c uint32_t height the view's height
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedS3
+50 uint64_t savedS4
+60 uint64_t savedS5
+70 uint64_t savedS6
+80 uint64_t savedS7
+90 uint64_t savedFp
+a0 uint64_t savedRa
+b0 uint32_t savedF20
+
+frame BuildOverheatBar__3HudP6QwData HudBuildOverheatBarFrame 90
+0 uint32_t centerX the view's centre x, viewGetCenter's out
+4 uint32_t centerY the view's centre y
+8 uint32_t width the view's width, viewGetWH's out
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedS3
+50 uint64_t savedS4
+60 uint64_t savedRa
+70 uint32_t savedF20
+78 uint32_t savedF21
+80 uint32_t savedF22
+
+frame updateHUDPosition__3Hud HudUpdateHUDPositionFrame 130
+0 uint32_t offsetX the offset / point vector's x (float), sp
+4 uint32_t offsetY the vector's y (float)
+8 uint32_t offsetZ the vector's z (float)
+10 uint32_t screenX the screen point's x (float), mathfTransform3dTo2d into sp+0x10
+14 uint32_t screenY the screen point's y (float)
+80 uint32_t screenDisplay viewGetScreenDisplay()
+120 uint64_t savedRa
+20 uint32_t[4] aimAngles s0: mathfRotationFromPointToPoint's angles from the camera to the target / spectre point
+30 uint32_t[4] aimOffset s4 / s0: the marker offset (0, 10, 0) or (0, 7.5, 0) (mathfSetFVector), turned by aimMatrix
+40 uint32_t[16] aimMatrix s1: mathfRotMatrixPH of aimAngles
+
+frame Update__3Hudi HudUpdateFrame e0
+60 uint64_t savedS0
+70 uint64_t savedS1
+80 uint64_t savedSelf
+90 uint64_t savedS3
+a0 uint64_t savedView
+b0 uint64_t savedBufpage
+c0 uint64_t savedRa
+d0 uint32_t savedF20
+10 uint8_t[16] killsText s0: sprintf of the kills / ammo count, drawn by the font
+20 uint8_t[32] livesText s0: sprintf of the player's lives (or position), drawn by the font
+40 uint8_t[32] enduranceText s0: sprintf of the endurance kills (mode 3), drawn by the font
+
+frame BuildRadarStuff__3HudP6QwDatai HudBuildRadarStuffFrame 110
+0 uint32_t screenX the car's screen x (float), mathfTransform3dTo2d's out
+4 uint32_t screenY the car's screen y (float)
+8 uint32_t screenZ the car's screen depth (float)
+10 uint32_t pointX the car's point x (float), sp+0x10, projected
+14 uint32_t pointY the point's y (float)
+18 uint32_t pointZ the point's z (float), raised or lowered by kind
+20 uint32_t distX the way to the car's x (float), mathfMulVec's out
+24 uint32_t distY the way's y (float)
+30 uint32_t centerX the view's centre x, viewGetCenter's out
+34 uint32_t centerY the view's centre y
+38 uint32_t width the view's width, viewGetWH's out
+3c uint32_t height the view's height
+40 uint32_t radarScreenX the HUD's radarScreenX
+44 uint32_t radarScreenY the HUD's radarScreenY
+48 uint32_t vehicleCount the game's vehicle count
+4c uint32_t closestDist the closest car's distance (int), from 0x7fff
+50 uint32_t zValue 0xffff28, the sprites' z
+54 uint32_t pointVector sp + 0x10
+58 uint32_t blinkStates this + 0x774, the blink slots (state, start)
+5c uint32_t blipShown this + 0x534
+60 uint64_t savedS0
+70 uint64_t savedS1
+80 uint64_t savedS2
+90 uint64_t savedS3
+a0 uint64_t savedS4
+b0 uint64_t savedS5
+c0 uint64_t savedS6
+d0 uint64_t savedS7
+e0 uint64_t savedFp
+f0 uint64_t savedRa
+100 uint32_t savedF20

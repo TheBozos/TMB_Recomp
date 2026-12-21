@@ -1,0 +1,5 @@
+# SkeletonStackEntry: one entry of the skeleton traversal stack skelNodeStack (8 bytes each, curStackIndex the top; skeletonPush fills it, skeletonPop reads and steps it).
+instances 0 8 0
+0 uint32_t heads the node's child list cursor (_hierhead **): skeletonPop hands out *heads and moves it on by 4
+4 uint16_t stackIndex the stack index's low half at the push (curStackIndex)
+6 uint16_t nodes (int16_t) skeletonPush's node argument, the nodes left: skeletonPop counts it down and pops the entry below 2

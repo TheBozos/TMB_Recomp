@@ -1,0 +1,26 @@
+# smasher.cpp's stack frames: offsets from sp once the routine opened its frame
+frame smasherCheckForEscapedCars__8Smashers SmashersSmasherCheckForEscapedCarsFrame 80
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedS3
+50 uint64_t savedS4
+60 uint64_t savedRa
+70 uint32_t savedF20 (float)
+
+frame SmasherHit__8SmashersP7Vehicle SmashersSmasherHitFrame 60
+0 uint32_t cameraOffsetX the detached camera's offset (0, -200, 60) x (float)
+4 uint32_t cameraOffsetY (float)
+8 uint32_t cameraOffsetZ (float)
+20 uint64_t savedS0
+30 uint64_t savedS1
+40 uint64_t savedS2
+50 uint64_t savedRa
+10 uint32_t[4] cameraPoint the camera offset turned by the game's camera matrix (0x1da298) plus the car position: detachCamera's point
+
+frame SmasherCheck__8Smashers SmashersSmasherCheckFrame a0
+8 uint32_t secondAnimTail word 2 of the copy of the second animation (+0x2c); its first 8 bytes stored unaligned (sdl)
+18 uint32_t firstAnimTail word 2 of the copy of the first animation (+0x20) at sp+0x10
+7 uint8_t[1] secondAnimEnd the second animation's copy at sp: its first doubleword's sdl address, the last byte
+10 uint32_t[2] firstAnim the copy of the first animation (+0x20) at sp+0x10: its first 8 bytes (sdr); handed to updateSmasherSound (a3, s3)
+17 uint8_t[1] firstAnimEnd the first animation's copy: sdl's address, the last byte

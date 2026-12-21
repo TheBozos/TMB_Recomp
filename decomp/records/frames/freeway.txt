@@ -1,0 +1,56 @@
+# freeway.cpp's stack frames: offsets from sp once the routine opened its frame
+frame addNode__7FreewayiP9_hierhead FreewayAddNodeFrame 40
+30 uint64_t savedRa
+
+frame triggerCarUnlock__7Freeway FreewayTriggerCarUnlockFrame 20
+0 uint64_t savedS0
+10 uint64_t savedRa
+
+frame updateCraneAnim__7Freeway FreewayUpdateCraneAnimFrame 30
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedRa
+
+frame bridgeDust__7Freewayb FreewayBridgeDustFrame 80
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedS3
+50 uint64_t savedRa
+60 uint32_t savedF20 (float)
+68 uint32_t savedF21 (float)
+70 uint32_t savedF22 (float)
+
+frame updateTrainWreck__7Freeway FreewayUpdateTrainWreckFrame 130
+70 uint32_t trainHandles the address of the two train animation handles at sp+0x10 (0xc apart)
+74 uint32_t carTableOffset the train index * 0x10: its row in the car-pop frame tables at sp+0x30/sp+0x50
+78 uint32_t trainFlags the address of this +0x18, the per-train flags
+80 uint64_t savedS0
+90 uint64_t savedS1
+a0 uint64_t savedS2
+b0 uint64_t savedS3
+c0 uint64_t savedS4
+d0 uint64_t savedS5
+e0 uint64_t savedS6
+f0 uint64_t savedS7
+100 uint64_t savedFp
+110 uint64_t savedRa
+120 uint32_t savedF20 (float)
+10 uint8_t[12] firstTrainHandle animationGetHandle's out handle for animation 0x17dd (trainHandles points here)
+1c uint8_t[12] secondTrainHandle animationGetHandle's out handle for animation 0x17de
+30 uint32_t[8] puffFrames the car puff frames, 2 trains x 4 cars (ints), copied from 0x4e5240 by sdl/sdr; read per train row (carTableOffset) by s4 / s7
+37 uint8_t[1] puffFramesDw0End the sdl address of puffFrames's first doubleword (train 0, cars 0-1)
+38 uint32_t[2] puffFramesTrain0Cars23 puffFrames train 0 cars 2-3 (sdr address of the second doubleword)
+3f uint8_t[1] puffFramesDw1End the sdl address of puffFrames's second doubleword
+40 uint32_t[4] puffFramesTrain1 puffFrames train 1 row, cars 0-3 (sdr address of the third doubleword)
+47 uint8_t[1] puffFramesDw2End the sdl address of puffFrames's third doubleword
+48 uint32_t[2] puffFramesTrain1Cars23 puffFrames train 1 cars 2-3 (sdr address of the fourth doubleword)
+4f uint8_t[1] puffFramesDw3End the sdl address of puffFrames's fourth doubleword
+50 uint32_t[8] popFrames the car pop frames, 2 trains x 4 cars (ints), copied from 0x4e5260 by sdl/sdr; read per train row (carTableOffset) by s4 / s7
+57 uint8_t[1] popFramesDw0End the sdl address of popFrames's first doubleword (train 0, cars 0-1)
+58 uint32_t[2] popFramesTrain0Cars23 popFrames train 0 cars 2-3 (sdr address of the second doubleword)
+5f uint8_t[1] popFramesDw1End the sdl address of popFrames's second doubleword
+60 uint32_t[4] popFramesTrain1 popFrames train 1 row, cars 0-3 (sdr address of the third doubleword)
+67 uint8_t[1] popFramesDw2End the sdl address of popFrames's third doubleword
+68 uint32_t[2] popFramesTrain1Cars23 popFrames train 1 cars 2-3 (sdr address of the fourth doubleword)
+6f uint8_t[1] popFramesDw3End the sdl address of popFrames's fourth doubleword

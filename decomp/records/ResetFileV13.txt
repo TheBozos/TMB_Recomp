@@ -1,0 +1,27 @@
+# ResetFileV13: a version 1.3 reset file as read whole into the reset object's buffer (ResetObj +0), the fixed layout reset::oldStyleRead reads (room for 4 players, 2 read; 12 TodSave13 slots, the hoser info)
+instances 0 1a40 0
+0 uint32_t magic (float) file header: magic 1263096485.0f (resetcom::read)
+4 uint32_t fileVersion (float) 1.3f (oldStyleRead's f20; viewSetTOD's version, f13)
+member 10 FVector 4 playerPositions  # per player: the vehicle position (vehicle +0x1d0 x, y, z; players 0..1 read)
+member 50 Matrix4 4 playerMatrices  # per player: the vehicle matrix (mathfCopyMatrixNotAligned to vehicle +0xd0; players 0..1 read)
+190 uint32_t bgRed viewSetBgColor red (a0)
+194 uint32_t bgGreen viewSetBgColor green (a1)
+198 uint32_t bgBlue viewSetBgColor blue (a2)
+19c uint32_t bgAlpha viewSetBgColor alpha (a3)
+1a0 uint32_t fogMin (float) fogSetFogParms min (f12)
+1a4 uint32_t fogMax (float) fogSetFogParms max (f13)
+1a8 uint32_t fogMost (float) fogSetFogParms most (f14)
+1ac uint32_t fogFarClip (float) fogSetFogParms far clip (f15)
+1b0 uint32_t fogRed fogSetFogParms r (a0)
+1b4 uint32_t fogGreen fogSetFogParms g (a1)
+1b8 uint32_t fogBlue fogSetFogParms b (a2)
+1bc uint32_t gravity (float) TheGame::SetGravity
+1c4 uint32_t groundHeight (float) TheGame::SetDefaultGroundHeight
+1c8 uint32_t ambientRed (float) viewSetAmbient f12
+1cc uint32_t ambientGreen (float) viewSetAmbient f13
+1d0 uint32_t ambientBlue (float) viewSetAmbient f14
+member 1d4 ResetParaLight 3 paraLights  # the three parallel lights (plightSetParaLight 0..2, then plightUpdateParaLights)
+218 uint32_t todSet viewSetTOD set: time of day on (a0)
+21c uint32_t todMinutesPerSecond (float) viewSetTOD minutesPerSecond (f12)
+member 220 TodSave13 12 todSlots  # the time-of-day slots (viewSetTOD's data, a1)
+member 700 HoserInfo 1 hoserInfo  # copied 32 bytes a step over hoserGetHoserInfo()

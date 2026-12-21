@@ -1,0 +1,3 @@
+# AnimDirtyByte: one byte of an animation output's dirty-bit array (animCharInstance +8 dirtyBits, animationOutputBlock +4 dirty, AnimTransitionNode +8 outDirty point at it): channel n's bit is bit n & 7 of byte n >> 3 (animationCheckDirty tests, animationClearDirty clears, animationChannelEvaluate / animationDoBlend / animationProcessActiveTree set it when a value changes).
+instances 0 1 0
+0 uint8_t bits eight channels' dirty bits (bit n & 7 for channel n)

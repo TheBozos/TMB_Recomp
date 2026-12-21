@@ -1,0 +1,10 @@
+# CarUnlock: the light over a car unlocked in a level (the game's class CarUnlock; GameBss s_junkCarUnlock, s_prisonCarUnlock, s_subCarUnlock, 12 words / 48 bytes each), size 0x30.
+instances 0 30 0
+0 uint32_t light the point light (plightCreateWeapLight or plightCreate; cleanup destroys it); 0 at init
+4 uint32_t delay init's int: countdown to the light while not lit; once lit the light's range, growing by 10 then pulsing +-5 (update)
+8 uint32_t frames frame count: counts down with the delay before lit, counts up after (update; the pulse on frames % 40)
+c uint32_t active the unlock runs: startUnlock sets 1, init and the end of update clear it
+10 uint32_t x (float) where the light goes (init's floats, mathfSetFVector; plightSetPosition)
+14 uint32_t y (float) see x
+18 uint32_t z (float) see x
+20 uint32_t lit init's int was 0: the light is made at once (plightCreate, pointing down) and pulses (update)

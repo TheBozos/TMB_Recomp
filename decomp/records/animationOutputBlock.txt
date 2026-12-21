@@ -1,0 +1,4 @@
+# animationOutputBlock: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 8 0
+0 uint32_t values float* indexed by the channel's output index (animationChannelEvaluate)
+4 uint32_t dirty uint8_t* bit array set when a value changes

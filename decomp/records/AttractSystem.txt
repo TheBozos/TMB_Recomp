@@ -1,0 +1,9 @@
+# AttractSystem: the attractor (AI path) data in TheGame at +0x155290: the two AttractorPoints sets (+0 and +0x3f20, game + 0x155290 / + 0x1591b0), the points each set's file brings at its +0x260, and the AttractPointGroups at +0x67c0 (game + 0x15ba50: 72 AttractGroup records, the group order list +0xd840, the count +0xd960). Lets one register at game + 0x155290 or + 0x15ba50 type every point and group it reaches (gameOpenAsylum, gameOpenCityCorridor, prisonUpdateTransitionPoints).
+instances 0 d964 0
+member 0 AttractorPoints 1 attractor
+member 260 AttractPoint 486 points
+member 3f20 AttractorPoints 1 attractor2
+member 4180 AttractPoint 306 points2
+member 67c0 AttractGroup 72 groups
+array d840 uint32_t groupIndirection 72  # AttractPointGroups +0x7080: the group order list (TheGame groupIndirection)
+d960 uint32_t groupCount AttractPointGroups +0x71a0: number of groups (TheGame attractGroupCount)

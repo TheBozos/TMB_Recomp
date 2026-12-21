@@ -10,6 +10,7 @@
 
 #include "tmb_own_pass.h"
 #include "tmb_port.h"
+#include "tmb_native_blocks.h"
 
 #include "bozo/app/determinism.h"
 #include "bozo/render/renderer.h"
@@ -80,10 +81,10 @@ namespace tmb::native
             if (!g_rdram)
                 return fallback;
             constexpr uint32_t kFogPacket = 0x0049F5D0u;
-            if (g_rdram[(kFogPacket + 8u) & 0x1ffffffu] != 0x3du)
+            if (*tmb::blocks::guestAt(g_rdram, (kFogPacket + 8u) & 0x1ffffffu, 1) != 0x3du)
                 return fallback;
             uint32_t value;
-            std::memcpy(&value, g_rdram + (kFogPacket & 0x1ffffffu), sizeof(value));
+            std::memcpy(&value, tmb::blocks::guestAt(g_rdram, kFogPacket & 0x1ffffffu, 4), sizeof(value));
             return value & 0xffffffu;
         }
 
@@ -107,7 +108,7 @@ namespace tmb::native
             if (!g_rdram || menusNative())
                 return 0u;
             uint32_t background;
-            std::memcpy(&background, g_rdram + kBgColour, 4);
+            std::memcpy(&background, tmb::blocks::guestAt(g_rdram, kBgColour, 4), 4);
             return gameFogColour(background & 0xffffffu);
         }
 

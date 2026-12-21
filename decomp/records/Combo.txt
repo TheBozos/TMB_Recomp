@@ -1,0 +1,41 @@
+# Combo: the combo records (shellGame +0x1411e4).
+instances 398550 7e4 4
+28 uint32_t framesSinceInit counts every Update (cleared only by Init); past 1200 it clears +0x24 each frame
+7b4 uint32_t padPort the controller port (inputGetInput / inputUsingUSB / inputSetActuator; Vehicle +0x2000 -> +0x7b4, negative none)
+0 uint32_t comboCode the combo / secret code entered this frame (1 freeze, 3 rear fire, 4/5 mine, 6 gas can, 7 shield, 8 cloak, 9-12 specials, or a 4-digit code word); cleared each Update, read by vehicleCheckForCombos
+4 uint32_t inputPad the pad Update reads (Init argument; playerInit sets it with padPort)
+8 uint32_t framesSinceClear incremented each Update; cleared by Init and ClearCombo
+c uint32_t secretCodeReleased set once every button is released; the next press is taken as a code digit (which clears it)
+10 uint32_t secretCodeDigits digits entered into secretCode (ClearSecretCode at 4)
+14 uint32_t secretCodeTime frame time since the last digit; ClearSecretCode past 30
+18 int32_t secretCode up to 4 digit bytes (up 1, down 2, left 3, right 4, triangle 5, circle 6, x 7, square 8, select 13); matched against the known codes with L1+L2+R1+R2 held
+1c uint32_t historyFrame current frame index 0..59 into the eight input histories; advanced each Update
+20 uint32_t dropMineCharge frame time added while the drop-mine / gas-can sequence is held; past DROP_MINE_CHARGE_UP code 4 drops a double mine; kept by ClearCombo when the code is 4
+24 uint32_t unlockCodeArmed set by secret code 0x7010701 (vehicleCheckForCombos); then, framesSinceInit past 600, code 0x6030603 clears the shell unlock tables (god-mode sound); cleared past 1200 frames and by Init
+2c uint32_t dropMineArmed drop-mine sequence found; fires (comboCode 4) once down and leftButton are released
+30 uint32_t combosActive set when nothing is held and the stick histories are clear; combos are only checked while set; cleared by ClearCombo and the L1+L2+R1+R2 code check
+7b8 int32_t turboPressTime playerCheckForTurboDoubleTap: frame time the turbo button has been held (playerTimeButtonPressed)
+7bc int32_t turboReleaseTime frame time since turbo was released (playerTimeButtonReleased)
+7c0 int32_t brakePressTime playerCheckForBrakeDoubleTap: frame time the brake button has been held
+7c4 int32_t brakeReleaseTime frame time since brake was released
+7d8 int8_t turboTapped a short turbo press seen (under 20), awaiting release
+7d9 int8_t turboDoubleTap turbo tapped and released within 20: the next press is a double tap (returned)
+7da uint8_t turboDoubleTapUsed set when the double tap is acted on; a pending one clears turboDoubleTap and itself on release
+7db int8_t brakeTapped a short brake press seen, awaiting release
+7dc int8_t brakeDoubleTap brake tapped and released quickly: double tap (reverse)
+7dd uint8_t brakeDoubleTapUsed set when the brake double tap is acted on; a pending one clears brakeDoubleTap on release
+view 18 uint8_t secretCodeByte its bytes +0..+0 read alone
+# The eight input histories: 60 frames each (0xf0 bytes), 1 pressed / 0 not, indexed by historyFrame.
+array 34 uint32_t dpadUpHistory 60
+array 124 uint32_t dpadDownHistory 60
+array 214 uint32_t dpadLeftHistory 60
+array 304 uint32_t dpadRightHistory 60
+array 3f4 uint32_t stickUpHistory 60
+array 4e4 uint32_t stickDownHistory 60
+array 5d4 uint32_t stickLeftHistory 60
+array 6c4 uint32_t stickRightHistory 60
+7c8 int32_t xPressTime playerCheckForXDoubleTap: frame time the X button has been held (playerTimeButtonPressed)
+7cc int32_t xReleaseTime frame time since X was released (playerTimeButtonReleased)
+7de int8_t xTapped playerCheckForXDoubleTap: a short X (0x4000) press seen, awaiting release
+7df int8_t xDoubleTap X tapped and released quickly: the next press is a double tap (returned)
+7e0 uint8_t xDoubleTapUsed set when the X double tap is acted on; a pending one clears xDoubleTap and itself on release

@@ -1,0 +1,4 @@
+# AttractPed_s_behaviorInit: the game's _10AttractPed$s_behaviorInit: each behaviour's init member (GCC 2 pointers to member, 8 bytes each: delta, virtual index, function or vtable offset; AttractPed::behaviorInit/init).
+size 28
+starts 235048
+member 0 GccMemberFnPtr 5 behaviors  # per behaviour: its init member (behaviorInit; init reads behaviour * 8)

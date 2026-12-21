@@ -1,0 +1,4 @@
+# UnlockLevelPair: one entry of pickup.cpp's s_unlockLevelMap (std::pair<int, int>: 8 bytes)
+instances 0 8 0
+0 uint32_t first (int32_t) the level the unlock pickup kind maps to
+4 uint32_t second (int32_t) the pair's second value

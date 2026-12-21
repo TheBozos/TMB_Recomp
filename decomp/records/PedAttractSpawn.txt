@@ -1,0 +1,5 @@
+# PedAttractSpawn: one spawn point of a PedAttractGroup (3 bytes, 18 of them from PedAttractGroup +0x630; PedPTool::readPointsFromDisk copies them from the .ped file): PedWorldManager::activateGroup walks them (s2 += 3) and spawns a ped of the type at the point with the behaviour (AttractPed::init(attract, ped, group, point, behaviour))
+instances 0 3 0
+0 uint8_t point the group point the ped starts at (activateGroup: AttractPed::init's point)
+1 uint8_t pedType the pedestrian type (PedPimp::allocPedType; stealPedFromOldGroup's type when none is free)
+2 uint8_t behavior the AttractPed behaviour it starts with (AttractPed::init's behaviour)

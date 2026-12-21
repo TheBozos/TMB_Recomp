@@ -14,6 +14,8 @@
 // a session, this PC showing view n. TMB_OWN_PASS_LENS=0: the own view with the game's quarter lens. TMB_OWN_PASS_TIMING:
 // the passes' cost. TMB_OWN_PASS_FULL=1: save all of the memory, not the pages written (the default outside Windows).
 #include "tmb_own_pass.h"
+#include "tmb_native_blocks.h"
+#include "tmb_original.h"
 #include "tmb_port.h"
 
 #include "bozo/net/rules.h"
@@ -24,6 +26,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <iterator>
 #include <mutex>
 #include <vector>
 
@@ -124,9 +127,14 @@ namespace tmb::ownpass
 
     namespace
     {
-        // What a pass writes to guest memory, put back after it. On Windows only the pages it writes: the RAM is
-        // write-protected for the pass, each page saved at its first write (a vectored exception handler); a pass writes
-        // some 200-300 of the 8192 (TMB_OWN_PASS_TIMING counts them). Elsewhere, or with TMB_OWN_PASS_FULL=1, a copy of all of it.
+        // `size` bytes of the game's memory, where they live now (guest RAM, or a native block: tmb_native_blocks.h).
+        uint8_t *at(uint8_t *rdram, uint32_t address, uint32_t size) { return tmb::blocks::guestAt(rdram, address & 0x1ffffffu, size); }
+
+        // What a pass writes to the game's memory, put back after it: each page of RAM where its bytes live (with the
+        // decompilation, most of it in native blocks), every block at home while the pages are listed and again before
+        // they are put back. On Windows only the pages it writes: they are write-protected for the pass, each saved at
+        // its first write (a vectored exception handler); a pass writes some 200-300 of the 8192 (TMB_OWN_PASS_TIMING
+        // counts them). Elsewhere, or with TMB_OWN_PASS_FULL=1, a copy of all of them.
         class Journal
         {
         public:
@@ -135,21 +143,26 @@ namespace tmb::ownpass
                 ram_ = ram;
                 scratchpad_ = scratchpad;
                 std::memcpy(savedScratchpad_.data(), scratchpad, kScratchpadBytes);
+                const uintptr_t start = reinterpret_cast<uintptr_t>(ram), end = start + kRamBytes;
+                lo_ = (start + kPage - 1) & ~(kPage - 1);
+                hi_ = end & ~(kPage - 1);
+                // The partial pages at the ends (shared with the heap's own data, in no block): saved whole.
+                std::memcpy(head_.data(), ram, lo_ - start);
+                std::memcpy(tail_.data(), reinterpret_cast<uint8_t *>(hi_), end - hi_);
+                if (tmb::blocks::g_allHome)
+                    tmb::blocks::g_allHome();
+                findHomes();
 #ifdef _WIN32
                 if (tracking())
                 {
                     install();
-                    const uintptr_t start = reinterpret_cast<uintptr_t>(ram), end = start + kRamBytes;
-                    lo_ = (start + kPage - 1) & ~(kPage - 1);
-                    hi_ = end & ~(kPage - 1);
-                    // The partial pages at the ends (shared with the heap's own data): saved whole.
-                    std::memcpy(head_.data(), ram, lo_ - start);
-                    std::memcpy(tail_.data(), reinterpret_cast<uint8_t *>(hi_), end - hi_);
                     // The pages passes wrote before are saved now and left writable (most passes write the same ones; a
-                    // fault costs far more than a page's copy); the rest is write-protected, a run at a time.
-                    std::vector<size_t> order(pages_.size());
-                    for (size_t i = 0; i < order.size(); ++i)
-                        order[i] = i;
+                    // fault costs far more than a page's copy); the rest is write-protected, a run at a time. (One that
+                    // is no home any more, as guest RAM's once a block took it, is forgotten.)
+                    std::vector<size_t> order;
+                    for (size_t i = 0; i < pages_.size(); ++i)
+                        if (home(pages_[i]))
+                            order.push_back(i);
                     std::sort(order.begin(), order.end(), [&](size_t a, size_t b) { return pages_[a] < pages_[b]; });
                     std::vector<uintptr_t> pages(order.size());
                     std::vector<uint8_t> idle(order.size());
@@ -162,31 +175,43 @@ namespace tmb::ownpass
                         copyIn(at);
                     faults_ = 0;
                     g_journal = this;
-                    DWORD old = 0;
-                    uintptr_t from = lo_;
-                    for (const uintptr_t at : pages_)
+                    size_t next = 0;
+                    for (const Run &run : homes_)
                     {
-                        if (at > from)
-                            VirtualProtect(reinterpret_cast<void *>(from), at - from, PAGE_READONLY, &old);
-                        from = at + kPage;
+                        uintptr_t from = run.lo;
+                        for (; next < pages_.size() && pages_[next] < run.hi; ++next)
+                        {
+                            protect(from, pages_[next], PAGE_READONLY);
+                            from = pages_[next] + kPage;
+                        }
+                        protect(from, run.hi, PAGE_READONLY);
                     }
-                    if (hi_ > from)
-                        VirtualProtect(reinterpret_cast<void *>(from), hi_ - from, PAGE_READONLY, &old);
                     return;
                 }
 #endif
                 full_.resize(kRamBytes);
-                std::memcpy(full_.data(), ram, kRamBytes);
+                size_t used = 0;
+                for (const Run &run : homes_)
+                {
+                    std::memcpy(full_.data() + used, reinterpret_cast<const void *>(run.lo), run.hi - run.lo);
+                    used += run.hi - run.lo;
+                }
             }
 
             void end()
             {
+                // A block the pass sent back to guest RAM comes home first (its bytes there are the pass's: undone below).
+                if (tmb::blocks::g_allHome)
+                    tmb::blocks::g_allHome();
                 std::memcpy(scratchpad_, savedScratchpad_.data(), kScratchpadBytes);
+                const uintptr_t start = reinterpret_cast<uintptr_t>(ram_), last = start + kRamBytes;
+                std::memcpy(ram_, head_.data(), lo_ - start);
+                std::memcpy(reinterpret_cast<uint8_t *>(hi_), tail_.data(), last - hi_);
 #ifdef _WIN32
                 if (tracking())
                 {
-                    DWORD old = 0;
-                    VirtualProtect(reinterpret_cast<void *>(lo_), hi_ - lo_, PAGE_READWRITE, &old);
+                    for (const Run &run : homes_)
+                        protect(run.lo, run.hi, PAGE_READWRITE);
                     g_journal = nullptr;
                     // Each page back; one that no pass wrote for 8 passes is no longer saved ahead.
                     size_t kept = 0;
@@ -201,13 +226,15 @@ namespace tmb::ownpass
                     }
                     pages_.resize(kept);
                     idle_.resize(kept);
-                    const uintptr_t start = reinterpret_cast<uintptr_t>(ram_), last = start + kRamBytes;
-                    std::memcpy(ram_, head_.data(), lo_ - start);
-                    std::memcpy(reinterpret_cast<uint8_t *>(hi_), tail_.data(), last - hi_);
                     return;
                 }
 #endif
-                std::memcpy(ram_, full_.data(), kRamBytes);
+                size_t used = 0;
+                for (const Run &run : homes_)
+                {
+                    std::memcpy(reinterpret_cast<void *>(run.lo), full_.data() + used, run.hi - run.lo);
+                    used += run.hi - run.lo;
+                }
             }
 
 #ifdef _WIN32
@@ -220,7 +247,39 @@ namespace tmb::ownpass
 
         private:
             static constexpr uintptr_t kPage = 4096u;
+            struct Run
+            {
+                uintptr_t lo, hi;
+            };
 
+            // RAM's whole pages where they live now, in runs, by host address. A run ends with its block (two regions'
+            // pools are separate allocations, which one VirtualProtect cannot span).
+            void findHomes()
+            {
+                homes_.clear();
+                const uintptr_t start = reinterpret_cast<uintptr_t>(ram_);
+                int runBlock = -1;
+                for (uintptr_t page = lo_; page < hi_; page += kPage)
+                {
+                    const uint32_t a = static_cast<uint32_t>(page - start), o = a - tmb::blocks::g_blocksLo;
+                    const int block = o < tmb::blocks::g_blocksSpan ? tmb::blocks::g_blockPage[o >> 12] : 0;
+                    const uintptr_t at = reinterpret_cast<uintptr_t>(tmb::blocks::pageAt(ram_, a));
+                    if (!homes_.empty() && homes_.back().hi == at && block == runBlock)
+                        homes_.back().hi = at + kPage;
+                    else
+                        homes_.push_back({at, at + kPage});
+                    runBlock = block;
+                }
+                std::sort(homes_.begin(), homes_.end(), [](const Run &a, const Run &b) { return a.lo < b.lo; });
+            }
+
+            bool home(uintptr_t address) const
+            {
+                const auto after = std::upper_bound(homes_.begin(), homes_.end(), address, [](uintptr_t a, const Run &r) { return a < r.lo; });
+                return after != homes_.begin() && address < std::prev(after)->hi;
+            }
+
+#ifdef _WIN32
             static bool tracking()
             {
                 static const bool on = [] {
@@ -230,8 +289,17 @@ namespace tmb::ownpass
                 return on;
             }
 
-#ifdef _WIN32
             static inline Journal *g_journal = nullptr;
+
+            static void protect(uintptr_t from, uintptr_t to, DWORD mode)
+            {
+                DWORD old = 0;
+                if (to > from && !VirtualProtect(reinterpret_cast<void *>(from), to - from, mode, &old))
+                {
+                    std::fprintf(stderr, "[tmb:own] VirtualProtect failed (%lu)\n", GetLastError());
+                    std::abort(); // a page left unwatched would let the pass into the game's memory
+                }
+            }
 
             // The page's bytes into the next slot of the storage (pages_[i] is saved at storage_[i * kPage]).
             void copyIn(uintptr_t at)
@@ -250,7 +318,7 @@ namespace tmb::ownpass
                 if (!j || r->ExceptionCode != EXCEPTION_ACCESS_VIOLATION || r->NumberParameters < 2 || r->ExceptionInformation[0] != 1)
                     return EXCEPTION_CONTINUE_SEARCH;
                 const uintptr_t address = r->ExceptionInformation[1];
-                if (address < j->lo_ || address >= j->hi_)
+                if (!j->home(address))
                     return EXCEPTION_CONTINUE_SEARCH;
                 const uintptr_t page = address & ~(kPage - 1);
                 const std::lock_guard<std::mutex> lock(j->mutex_); // (another thread's write to the same page: once)
@@ -276,9 +344,10 @@ namespace tmb::ownpass
             uint8_t *ram_ = nullptr, *scratchpad_ = nullptr;
             std::vector<uint8_t> savedScratchpad_ = std::vector<uint8_t>(kScratchpadBytes);
             std::vector<uint8_t> full_;
-#ifdef _WIN32
+            std::vector<Run> homes_;
             uintptr_t lo_ = 0, hi_ = 0;
             std::vector<uint8_t> head_ = std::vector<uint8_t>(kPage), tail_ = std::vector<uint8_t>(kPage);
+#ifdef _WIN32
             std::vector<uintptr_t> pages_; // the pages passes wrote lately: saved at each pass's start, or at its first write
             std::vector<uint8_t> idle_;    // passes since each last wrote it
             std::vector<uint8_t> storage_;
@@ -301,16 +370,16 @@ namespace tmb::ownpass
 
         // The game's own definition of the view, before the pass changes it.
         uint32_t gameDef = 0;
-        std::memcpy(&gameDef, rdram + kViews + static_cast<uint32_t>(view) * 16u + 4u, 4);
+        std::memcpy(&gameDef, at(rdram, kViews + static_cast<uint32_t>(view) * 16u + 4u, 4), 4);
         gameDef &= 0x1ffffffu;
         float focal0 = 0, focal = 0, aspect0 = 0;
-        std::memcpy(&focal0, rdram + kViewDef, 4);
-        std::memcpy(&aspect0, rdram + kViewDef + 0x20u, 4);
-        std::memcpy(&focal, rdram + gameDef, 4);
+        std::memcpy(&focal0, at(rdram, kViewDef, 4), 4);
+        std::memcpy(&aspect0, at(rdram, kViewDef + 0x20u, 4), 4);
+        std::memcpy(&focal, at(rdram, gameDef, 4), 4);
         Layout layout;
         const bool laidOut = ownLayout(layout);
         uint32_t gameKind0 = 0; // view 0's kind, the split's shape
-        std::memcpy(&gameKind0, rdram + kViews + 8u, 4);
+        std::memcpy(&gameKind0, at(rdram, kViews + 8u, 4), 4);
 
         static Journal journal;
         journal.begin(rdram, bozo::port::scratchpad(runtime));
@@ -322,12 +391,12 @@ namespace tmb::ownpass
         {
             const uint32_t info = kViews + static_cast<uint32_t>(view) * 16u;
             const uint32_t def = kViewDef, kind = 0u;
-            std::memcpy(rdram + info + 4u, &def, 4);
-            std::memcpy(rdram + info + 8u, &kind, 4);
+            std::memcpy(at(rdram, info + 4u, 4), &def, 4);
+            std::memcpy(at(rdram, info + 8u, 4), &kind, 4);
             if (laidOut)
             {
                 const int16_t w = static_cast<int16_t>(layout.screenWidth + 0.5f);
-                std::memcpy(rdram + kViewDef + 4u, &w, 2);
+                std::memcpy(at(rdram, kViewDef + 4u, 2), &w, 2);
             }
         }
 
@@ -337,21 +406,21 @@ namespace tmb::ownpass
         {
             // Its frustum planes and screen matrix (kept in the definition) for this view, as viewCreate makes them:
             // viewSetFov(view, def's focal length, def's field of view). A 4P match never sets up definition 0.
-            std::memcpy(&call.fu[12], rdram + kViewDef, 4);
-            std::memcpy(&call.fu[13], rdram + kViewDef + 0x20u, 4);
+            std::memcpy(&call.fu[12], at(rdram, kViewDef, 4), 4);
+            std::memcpy(&call.fu[13], at(rdram, kViewDef + 0x20u, 4), 4);
             SET_GPR_U32(&call, 4, static_cast<uint32_t>(view));
-            viewSetFov__Fiff_0x1fdfc8(rdram, &call, runtime);
+            tmb::original(viewSetFov__Fiff_0x1fdfc8, rdram, &call, runtime);
             call = *ctx;
         }
         SET_GPR_U32(&call, 4, static_cast<uint32_t>(view));
-        viewUpdate__Fi_0x1fccb8(rdram, &call, runtime);
+        tmb::original(viewUpdate__Fi_0x1fccb8, rdram, &call, runtime);
         // The HUD's 3D parts (the radar's ring, the weapon panel: objects before the camera) placed for this camera, as
         // rtMain does before each view's drawing: TheGame::HudUpdateHUDPosition(game, view).
         if (lens())
         {
             call = *ctx;
             uint32_t game = 0;
-            std::memcpy(&game, rdram + ((getRegU32(ctx, 28) + static_cast<uint32_t>(kGpGame)) & 0x1ffffffu), 4);
+            std::memcpy(&game, at(rdram, getRegU32(ctx, 28) + static_cast<uint32_t>(kGpGame), 4), 4);
             SET_GPR_U32(&call, 4, game);
             SET_GPR_U32(&call, 5, static_cast<uint32_t>(view));
             const uint32_t hud = game + kHuds + static_cast<uint32_t>(view) * kHudStride;
@@ -363,41 +432,41 @@ namespace tmb::ownpass
             // beyond the enlarged view: left or right by the side it is on, up or down likewise (the 2D the same way:
             // tmb_2d.cpp).
             int32_t gameRadar[2] = {0, 0};
-            std::memcpy(gameRadar, rdram + ((hud + 0x800u) & 0x1ffffffu), 8);
+            std::memcpy(gameRadar, at(rdram, hud + 0x800u, 8), 8);
             // Side by side (view 0's kind 3, 4, 7 or 8: viewGetScreenDisplay 1), two players: the game places the
             // pieces by their side-by-side offsets (+0x830 / +0x840); the pass's view is one player's (kind 0), so
             // those go in the one-player ones for it.
             {
                 uint32_t kind0 = 0, players = 0;
                 kind0 = gameKind0;
-                std::memcpy(&players, rdram + ((game + 0x1b3db8u) & 0x1ffffffu), 4);
+                std::memcpy(&players, at(rdram, game + 0x1b3db8u, 4), 4);
                 if ((kind0 == 3u || kind0 == 4u || kind0 == 7u || kind0 == 8u) && players == 2u)
                 {
-                    std::memcpy(rdram + ((hud + 0x810u) & 0x1ffffffu), rdram + ((hud + 0x830u) & 0x1ffffffu), 12);
-                    std::memcpy(rdram + ((hud + 0x820u) & 0x1ffffffu), rdram + ((hud + 0x840u) & 0x1ffffffu), 12);
+                    std::memcpy(at(rdram, hud + 0x810u, 12), at(rdram, hud + 0x830u, 12), 12);
+                    std::memcpy(at(rdram, hud + 0x820u, 12), at(rdram, hud + 0x840u, 12), 12);
                 }
             }
             if (laidOut && focal > 0.0f && focal0 > 0.0f && aspect0 > 0.0f)
                 for (const uint32_t piece : {0x810u, 0x820u, 0x830u, 0x840u})
                 {
                     float o[3];
-                    std::memcpy(o, rdram + ((hud + piece) & 0x1ffffffu), 12);
+                    std::memcpy(o, at(rdram, hud + piece, 12), 12);
                     o[1] *= focal0 / (focal * layout.scale);
                     o[0] += (o[0] < 0.0f ? -1.0f : 1.0f) * layout.roomX * o[1] / focal0;
                     o[2] += (o[2] < 0.0f ? -1.0f : 1.0f) * layout.roomY * o[1] / (focal0 * aspect0);
-                    std::memcpy(rdram + ((hud + piece) & 0x1ffffffu), o, 12);
+                    std::memcpy(at(rdram, hud + piece, 12), o, 12);
                 }
-            HudUpdateHUDPosition__7TheGamei_0x15bd20(rdram, &call, runtime);
+            tmb::original(HudUpdateHUDPosition__7TheGamei_0x15bd20, rdram, &call, runtime);
             // TMB_OWN_PASS_DEBUG: where the radar's point lands against where the layout puts it.
             static const bool debug = std::getenv("TMB_OWN_PASS_DEBUG") != nullptr;
             static uint32_t debugCount = 0;
             if (debug && laidOut && ++debugCount % 300u == 0u)
             {
                 int32_t own[2] = {0, 0}, centre[2] = {0, 0};
-                std::memcpy(own, rdram + ((hud + 0x800u) & 0x1ffffffu), 8);
-                std::memcpy(centre, rdram + gameDef + 0x18u, 8);
+                std::memcpy(own, at(rdram, hud + 0x800u, 8), 8);
+                std::memcpy(centre, at(rdram, gameDef + 0x18u, 8), 8);
                 int32_t level = 0;
-                std::memcpy(&level, rdram + ((game + 0x1b3db0u) & 0x1ffffffu), 4);
+                std::memcpy(&level, at(rdram, game + 0x1b3db0u, 4), 4);
                 std::fprintf(stderr, "[tmb:own] level %d, radar at %d %d, the layout's %.1f %.1f (scale %.2f, room %.1f %.1f)\n", level, own[0], own[1],
                              2048.0f + layout.scale * static_cast<float>(gameRadar[0] - centre[0]) + (gameRadar[0] < centre[0] ? -layout.roomX : layout.roomX),
                              2048.0f + layout.scale * static_cast<float>(gameRadar[1] - centre[1]) + (gameRadar[1] < centre[1] ? -layout.roomY : layout.roomY),
@@ -436,6 +505,8 @@ namespace tmb::ownpass
             return;
         g_active = on() && localView() >= 0 && localView() <= 3;
         if (g_active)
-            withOwnLens(rdram, ctx, runtime, &hier__Fi_0x1d2ea0);
+            withOwnLens(rdram, ctx, runtime, [](uint8_t *ram, R5900Context *call, PS2Runtime *rt) {
+                tmb::original(hier__Fi_0x1d2ea0, ram, call, rt);
+            });
     }
 }

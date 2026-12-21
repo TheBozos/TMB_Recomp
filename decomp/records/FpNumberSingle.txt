@@ -1,0 +1,6 @@
+# FpNumberSingle: libgcc's soft-float unpacked float (fp-bit.c's fp_number_type for single precision, 0x10 bytes): __unpack_f fills it, __pack_f packs it.
+instances 0 10 0
+0 uint32_t kind the class: 0 signalling NaN, 1 quiet NaN, 2 infinity, 3 a number, 4 zero
+4 uint32_t sign 1 when negative
+8 uint32_t exponent (int32_t) the unbiased exponent
+c uint32_t fraction the fraction, the hidden bit at 30 for a number

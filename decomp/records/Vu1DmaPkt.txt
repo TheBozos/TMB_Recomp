@@ -1,0 +1,7 @@
+# Vu1DmaPkt: a double-buffered VU1 DMA packet (the game's Vu1DmaPkt: pkt.cpp's pktInitVu1Dma / pktFlushVu1Objs / pktAddVu1* / the alpha ordering table); 0x18 bytes: the symbol dmaVu1 (0x4c09e0) is one, 24 bytes.
+instances 0 18 0
+8 uint32_t cursor the write pointer: pktInitVu1Dma sets buffer0, pktAdd* store their quadwords there and move it on 16, pktFlushVu1Objs sets the new buffer
+c uint32_t bufferIndex which buffer is current (0 / 1); pktInitVu1Dma clears it, pktFlushVu1Objs flips it
+10 uint32_t alphaOT the alpha ordering table: 129 16-byte DMA tags, its END tag at +0, the closing tag at +0x800 (pktInitReverseAlphaOT; pktLinkAlphaObj's buckets, pktAttachAlphaOT)
+14 uint32_t alphaHeads the bucket head pointers of the alpha table (QwData **; pktInitReverseAlphaOT)
+array 0 uint32_t buffers 2  # the two packet buffers (QwData *); pktFlushVu1Objs indexes them by bufferIndex (pkt + index * 4: its local current / other), so they are one table

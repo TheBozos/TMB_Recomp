@@ -1,0 +1,54 @@
+# gastank.cpp's stack frames: offsets from sp once the routine opened its frame
+frame InitGasTankAfter__7GasTanki GasTankInitGasTankAfterFrame 40
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedRa
+30 uint32_t savedF20 (float)
+
+frame UpdateGasTank__7GasTank GasTankUpdateGasTankFrame c0
+10 uint32_t workX the work vector x (float): the rolled step, then an fx point
+14 uint32_t workY (float)
+18 uint32_t workZ (float)
+20 uint64_t landing0 the landing table copy (0x4e55e0), doubleword 0
+28 uint64_t landing1 doubleword 1
+30 uint64_t landing2 doubleword 2
+38 uint64_t landing3 doubleword 3
+40 uint64_t savedS0
+50 uint64_t savedS1
+60 uint64_t savedS2
+70 uint64_t savedS3
+80 uint64_t savedRa
+90 uint32_t savedF20 (float)
+98 uint32_t savedF21 (float)
+a0 uint32_t savedF22 (float)
+a8 uint32_t savedF23 (float)
+b0 uint32_t savedF24 (float)
+
+frame UpdateFalling__7GasTank GasTankUpdateFallingFrame e0
+0 uint64_t landing0 the landing table copy (0x4e5600), doubleword 0
+8 uint64_t landing1 doubleword 1
+10 uint64_t landing2 doubleword 2
+18 uint64_t landing3 doubleword 3
+20 uint32_t workX the work vector x (float), an fx point
+24 uint32_t workY (float)
+28 uint32_t workZ (float)
+80 uint64_t savedS0
+90 uint64_t savedS1
+a0 uint64_t savedS2
+b0 uint64_t savedRa
+c0 uint32_t savedF20 (float)
+c8 uint32_t savedF21 (float)
+d0 uint32_t savedF22 (float)
+30 uint32_t[4] animHandle the fall animation's handle (animationGetHandle 0x28d6 / 0x28d8), read by animationGetCurrentPercent
+40 uint32_t[16] headingMatrix the random heading's matrix (mathfRotMatrixH); mulTransVec turns the 140 / 150 offset by it
+
+frame TakeHit__7GasTankP8_fvectorii GasTankTakeHitFrame 30
+0 uint64_t savedS0
+10 uint64_t savedRa
+20 uint32_t savedF20 (float)
+28 uint32_t savedF21 (float)
+
+frame InitForReplay__7GasTanki GasTankInitForReplayFrame 40
+10 uint64_t savedS0
+20 uint64_t savedRa
+30 uint32_t savedF20

@@ -1,0 +1,3 @@
+# UShortCell: an unsigned short reached through an unsigned short * the caller hands over (texmAlreadyGotBin's and texmFindNextLargestTexSize's unsigned short *index, the bin index they store; texmAllocateBinSpace passes its frame's foundBin). Size 2: the one halfword.
+instances 0 2 0
+0 uint16_t value the unsigned short pointed at (texmAlreadyGotBin / texmFindNextLargestTexSize: the bin's index)

@@ -1,0 +1,56 @@
+# prison.cpp's stack frames: offsets from sp once the routine opened its frame
+frame prisonUpdateIslandTrans__6Prison PrisonPrisonUpdateIslandTransFrame 40
+30 uint32_t savedF20 (float)
+
+frame initAfter__17ElectrocutionPeds ElectrocutionPedsInitAfterFrame 90
+70 uint32_t savedF20 (float)
+78 uint32_t savedF21 (float)
+80 uint32_t savedF22 (float)
+
+frame prisonUpdateInnerDoorsClosed__6Prison PrisonPrisonUpdateInnerDoorsClosedFrame 40
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedRa
+
+frame update__17ElectrocutionPeds ElectrocutionPedsUpdateFrame e0
+0 uint32_t arcStartX (float) an arc's first point x (a chair's shock point + offset)
+4 uint32_t arcStartY (float) its y
+8 uint32_t arcStartZ (float) its z
+10 uint32_t pointX (float) the warm-up spark's point x (2.37), later an arc's second point x
+14 uint32_t pointY (float) its y (1427.6 + mathfRandf(-2, 2))
+18 uint32_t pointZ (float) its z (-46.51)
+20 uint32_t arcEndPtr sp + 0x10, the arc's second point (particleElectricArc's a0)
+30 uint64_t savedS0
+40 uint64_t savedS1
+50 uint64_t savedS2
+60 uint64_t savedS3
+70 uint64_t savedS4
+80 uint64_t savedS5
+90 uint64_t savedS6
+a0 uint64_t savedS7
+b0 uint64_t savedFp
+c0 uint64_t savedRa
+d0 uint32_t savedF20 (float)
+d8 uint32_t savedF21 (float)
+
+frame InitForReplay__6Prison PrisonInitForReplayFrame a0 via frame
+10 uint64_t waveMatrixD0 the wave matrix (64 bytes from 0x4e7770 copied to sp + 0x10, particleCreateFx's matrix)'s doubleword 0
+14 uint32_t waveMatrixAt4 the wave matrix's +0x4 (float), set from 0x4f8d54 for the starboard wave
+18 uint64_t waveMatrixD1 the wave matrix's doubleword 1
+20 uint32_t waveMatrixAt10 the wave matrix's +0x10 (float), set from 0x4f8d58 for the starboard wave
+20 uint64_t waveMatrixD2 the wave matrix's doubleword 2
+28 uint64_t waveMatrixD3 the wave matrix's doubleword 3
+30 uint32_t waveMatrixAt20 the wave matrix's +0x20 (float), set from 0x4f8d5c for the starboard wave
+30 uint64_t waveMatrixD4 the wave matrix's doubleword 4
+38 uint64_t waveMatrixD5 the wave matrix's doubleword 5
+40 uint64_t waveMatrixD6 the wave matrix's doubleword 6
+48 uint64_t waveMatrixD7 the wave matrix's doubleword 7
+
+frame prisonTriggerCraneDestruct__6Prisonb PrisonPrisonTriggerCraneDestructFrame 60 via sp
+10 uint32_t secondSoundX the second crane's sound point x (float, -224; playDestructibleSound's point when second)
+14 uint32_t secondSoundY its y (float, 2477)
+18 uint32_t secondSoundZ its z (float, -164)
+20 uint32_t firstSoundX the first crane's sound point x (float, 224; playDestructibleSound's point when not second)
+24 uint32_t firstSoundY its y (float, 2474)
+28 uint32_t firstSoundZ its z (float, -164)

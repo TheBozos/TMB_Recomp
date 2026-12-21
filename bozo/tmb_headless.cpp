@@ -16,7 +16,9 @@
 // frame's end (the game's loop: uiTitle_Main__Fv at the title), the Shell (the menus' object, gp - 0x4148) and the
 // overrides that ran.
 #include "tmb_host.h"
+#include "tmb_native_blocks.h"
 #include "tmb_port.h"
+#include "tmb/decomp/routine.h"
 #include "tmb_state.h"
 #include "tmb_netplay.h"
 
@@ -29,6 +31,7 @@
 
 #include <chrono>
 #include <cstdio>
+#include <vector>
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
@@ -149,6 +152,19 @@ int main(int argc, char **argv)
     tmb::scene::Binding scene(&d.runtime());
     tmb::addStateSection(host, &d.runtime());
     d.setFunctions(tmb_function_table, tmb_function_count, tmb_resume_table, tmb_resume_count);
+    // The decompiled routines (decomp/README.md) over the recompiled ones they replace, once the generated tables are
+    // known; each is an external of the generated code like the port's overrides.
+    tmb::decomp::install(d.runtime(), registry, opt.elf);
+    // The port's native scene records, which the game's calls change outside RAM: the check rolls them back.
+    tmb::decomp::addNativeState({[rt = &d.runtime()] { return std::shared_ptr<void>(std::make_shared<tmb::scene::Scene>(tmb::scene::get(rt))); },
+                                 [rt = &d.runtime()](const std::shared_ptr<void> &s) { tmb::scene::get(rt) = *static_cast<tmb::scene::Scene *>(s.get()); }});
+    if (const std::vector<uint32_t> late = bozo::port::undeclared(registry, tmb_external_table, tmb_external_count);
+        !late.empty())
+    {
+        std::fprintf(stderr, "%s: %zu decompiled routines are not externals of the generated code (regenerate)\n", "tmb-headless",
+                     late.size());
+        return 2;
+    }
     std::string error;
     if (!host.setUp(d, tmb_external_table, tmb_external_count, &registry, error))
     {
@@ -203,9 +219,9 @@ int main(int argc, char **argv)
             int32_t now = -1;
             if (gp)
             {
-                std::memcpy(&shell, d.runtime().memory.ram() + ((gp - 0x4148u) & 0x1FFFFFCu), 4);
+                std::memcpy(&shell, tmb::blocks::guestAt(d.runtime().memory.ram(), (gp - 0x4148u) & 0x1FFFFFCu, 4), 4);
                 if (fn == "uiMain__Fv")
-                    std::memcpy(&now, d.runtime().memory.ram() + ((gp - 0x3D2Cu) & 0x1FFFFFCu), 4);
+                    std::memcpy(&now, tmb::blocks::guestAt(d.runtime().memory.ram(), (gp - 0x3D2Cu) & 0x1FFFFFCu, 4), 4);
             }
             if (now != screen)
             {
@@ -216,6 +232,18 @@ int main(int argc, char **argv)
         }
         if (report && (frame + 1) % report == 0 && !opt.quiet)
             state(frame + 1);
+        // TMB_TRACE_CHECKPOINTS=from[,frames]: the engine's checkpoint trace (every checkpoint's pc and cycle, every
+        // dispatch) over those frames, to find where two runs' EE clocks part (decomp/README.md, as Dark Cloud's).
+        static const std::pair<uint64_t, uint64_t> traced = [] {
+            const char *e = std::getenv("TMB_TRACE_CHECKPOINTS");
+            if (!e)
+                return std::pair<uint64_t, uint64_t>{~0ull, 0};
+            char *end = nullptr;
+            const uint64_t from = std::strtoull(e, &end, 10);
+            return std::pair<uint64_t, uint64_t>{from, *end == ',' ? std::strtoull(end + 1, nullptr, 10) : 1};
+        }();
+        if (frame + 1 == traced.first || frame + 1 == traced.first + traced.second)
+            d.traceCheckpoints = frame + 1 == traced.first;
     };
     bozo::audio::WavWriter wav;
     if (!wavPath.empty())
@@ -235,7 +263,9 @@ int main(int argc, char **argv)
     if (!dumpRam.empty())
         if (FILE *f = std::fopen(dumpRam.c_str(), "wb"))
         {
-            std::fwrite(d.runtime().memory.ram(), 1, 0x2000000u, f);
+            // Through a copy: a native block's protected pages (decomp blocks.h) fault home on a read, not a write to a file.
+            const std::vector<uint8_t> copy(d.runtime().memory.ram(), d.runtime().memory.ram() + 0x2000000u);
+            std::fwrite(copy.data(), 1, copy.size(), f);
             std::fclose(f);
         }
     if (wav.isOpen())

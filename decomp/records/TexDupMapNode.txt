@@ -1,0 +1,8 @@
+# TexDupMapNode: a node of texmDupMap (GameData.texmDupMap, a std::map<unsigned short, unsigned short> of SGI _Rb_tree: texture id -> the id of the texture it duplicates), filled by texm's insert_unique; dbsRelocateViaPtrListFile finds a texture node's texId in it and takes the mapped id (+0x12)
+instances 0 14 0
+0 uint32_t color the _Rb_tree node colour (0 red, 1 black)
+4 uint32_t parent the parent node
+8 uint32_t left the left child
+c uint32_t right the right child
+10 uint16_t key the texture id (pair.first; the key find compares)
+12 uint16_t mappedId the id it maps to (pair.second; dbsRelocateViaPtrListFile writes it to NgpTexNode.texId)

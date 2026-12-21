@@ -1,0 +1,4 @@
+# CsLink: one link of a collision cs list (the lists a HierCollisionGrid's csCells heads, one per cell, and g_largeCsList; hdReparentCsGrid moves cs between them, hdColGrid walks them): the next link and the cs it holds.
+instances 0 8 0
+0 uint32_t next the next link (CsLink *), 0 ends the list (hdColGrid steps to it)
+4 uint32_t cs the coordinate system linked (_cs *, a HierCsPool entry; 0 skips; hdColGrid tests its drawMe/collideMe bytes and traverses its epNode)

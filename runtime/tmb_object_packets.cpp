@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Retire per-object shader packet output after the native mesh path takes its inputs from game records.
 #include "tmb_port.h"
+#include "tmb_native_blocks.h"
 #include "tmb_object_packets.h"
 #include "bozo/libs/libraries.h"
 #include <algorithm>
@@ -42,7 +43,7 @@ namespace tmb::packets
             if (at < 0 || uint64_t(at) + sizeof(T) > bozo::kFlatVu0Offset)
                 throw bozo::libs::BadAccess{address, sizeof(T)};
             T value;
-            std::memcpy(&value, rt->memory.flat() + at, sizeof(value));
+            std::memcpy(&value, tmb::blocks::flatAt(rt, at, sizeof(value)), sizeof(value));
             return value;
         }
     }

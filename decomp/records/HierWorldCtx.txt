@@ -1,0 +1,9 @@
+# HierWorldCtx: one view's world context (the game's worldCtx, 4 of 0xf0 bytes at 0x4a1220, one a view; hier2p and hier walk it through sdata->world = &worldCtx[view]; viewGetWorldCtx returns it, viewGetWeTrans its +0x20; hierInit clears the first four words)
+instances 0 f0 0
+0 uint32_t root the world's root node (_hierhead *; viewSetWorldEpNode sets it in all four; hier2p traverses it last, with no cs)
+4 uint32_t skyCs0 first sky camera system (_cs *; hier2p: hierCsUpdateAsm on it then hierTraverseAsm when its epNode is set)
+8 uint32_t skyCs1 second sky camera system (_cs *)
+c uint32_t skyCs2 third sky camera system (_cs *)
+20 uint32_t eyeX (float) the world-eye translation x (viewGetWeTrans returns its address)
+24 uint32_t eyeY (float) eye translation y
+28 uint32_t eyeZ (float) eye translation z

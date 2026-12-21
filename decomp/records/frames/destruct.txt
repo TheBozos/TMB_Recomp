@@ -1,0 +1,62 @@
+# destruct.cpp's stack frames: offsets from sp once the routine opened its frame
+frame TakeHit__12DestructibleP8_fvectorii DestructibleTakeHitFrame 80
+10 uint64_t savedS0 callee-saved
+20 uint64_t savedS1 callee-saved
+30 uint64_t savedS2 callee-saved
+40 uint64_t savedS3 callee-saved
+50 uint64_t savedS4 callee-saved
+60 uint64_t savedS5 callee-saved
+70 uint64_t savedRa callee-saved
+
+frame GenericTakeHit__12DestructibleP8_fvectoriiii DestructibleGenericTakeHitFrame d0
+0 uint32_t animHandle the stage's animation handle (animationGetHandle)
+10 uint32_t vehicleIndex the hitting car's index, from isInteractiveAVehicle
+18 uint32_t at the at argument (_fvector *)
+1c uint32_t by the by argument (the hitting interactive)
+20 uint32_t damage the damage argument
+24 uint32_t hitDat game + 0x150560, the destructibles block (TakeHitDat)
+28 uint32_t first 1 for the first stage passed (DoEffect's first), then 0
+14 uint32_t carOnlyVehicleIndex isInteractiveAVehicle's index out for the car-only check (its v0 is what is tested)
+
+frame update__9CarUnlock CarUnlockUpdateFrame 30
+0 uint64_t savedS0 callee-saved
+10 uint64_t savedRa callee-saved
+20 uint32_t savedF20 callee-saved (float)
+
+frame DoEffect__12DestructibleP8_fvectoriiP9_hierheadii DestructibleDoEffectFrame 180
+0 uint32_t pushX the push direction's x (float): the car's drive angles turned around, or a copy of +0x220
+4 uint32_t pushY the push direction's y (float)
+8 uint32_t pushZ the push direction's z (float), + pi
+20 uint64_t fxVec the effect vector's low half (a copy of a constant at 0x4e4f40...)
+20 uint32_t fxVecX the effect vector's x (float): debris direction or fx position
+24 uint32_t fxVecY the effect vector's y (float)
+28 uint64_t fxVecHigh the effect vector's high half
+28 uint32_t fxVecZ the effect vector's z (float)
+30 uint64_t base the base point's low half (a copy of 0x4e4f60)
+30 uint32_t baseX the base point's x (float), jittered into fxVec
+34 uint32_t baseY the base point's y (float)
+38 uint64_t baseHigh the base point's high half
+38 uint32_t baseZ the base point's z (float)
+90 uint32_t vehicleIndex the hitting car's index, from isInteractiveAVehicle
+94 uint32_t otherVehicleIndex a car index from a later isInteractiveAVehicle
+98 uint32_t by the by argument (the hitting interactive)
+9c uint32_t first the first argument
+a0 uint32_t hitCar the hitting car (game + index * 0x2d00, Vehicle), 0 when not a car
+a4 uint32_t byVehicle 1 when hit by a vehicle
+b0 uint64_t savedS0 callee-saved
+c0 uint64_t savedS1 callee-saved
+d0 uint64_t savedS2 callee-saved
+e0 uint64_t savedS3 callee-saved
+f0 uint64_t savedS4 callee-saved
+100 uint64_t savedS5 callee-saved
+110 uint64_t savedS6 callee-saved
+120 uint64_t savedS7 callee-saved
+130 uint64_t savedFp callee-saved
+140 uint64_t savedRa callee-saved
+150 uint32_t savedF20 callee-saved (float)
+158 uint32_t savedF21 callee-saved (float)
+160 uint32_t savedF22 callee-saved (float)
+168 uint32_t savedF23 callee-saved (float)
+170 uint32_t savedF24 callee-saved (float)
+10 uint32_t[4] hitDirection s2: a copy of the hit vector (s3), or it scaled by -1; RigidDebrisTakeHit's direction
+40 uint32_t[20] fxPoints the 5 effect points (0x50 bytes) copied from 0x4e4f70 / 0x4e4fc0, each jittered (mathfRandf) and handed to particleCreateFx

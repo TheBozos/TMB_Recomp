@@ -1,0 +1,7 @@
+# strfile.cpp's stack frames: offsets from sp once the routine opened its frame
+frame strFileOpen__FP7StrFilePc StrFileOpenFrame 2a0
+100 uint16_t backslashPrefix the "\" prefix string (0x4fba70) copied for the sprintf
+240 uint8_t modeTryCount the stream mode's trycount (sceCdRMode +0), 0
+241 uint8_t modeSpindle the stream mode's spindle control (+1), 0
+242 uint8_t modeDataPattern the stream mode's data pattern (+2), 0
+140 uint8_t[256] discName the name made the disc's way ('/' to '\', uppercase), sprintf'd into the path at sp

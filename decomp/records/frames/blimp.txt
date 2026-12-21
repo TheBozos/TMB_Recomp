@@ -1,0 +1,33 @@
+# blimp.cpp's stack frames: offsets from sp once the routine opened its frame
+frame TakeHit__5BlimpP8_fvectorii BlimpTakeHitFrame 40
+0 uint32_t shooterCar the shooter's car index, from isInteractiveAVehicle
+10 uint64_t savedS0
+20 uint64_t savedRa
+30 uint32_t savedF20
+38 uint32_t savedF21
+
+frame InitBlimpAfter__5Blimp BlimpInitBlimpAfterFrame 60
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedRa
+30 uint32_t savedF20
+38 uint32_t savedF21
+40 uint32_t savedF22
+48 uint32_t savedF23
+50 uint32_t savedF24
+
+frame UpdateBlimp__5Blimp BlimpUpdateBlimpFrame 50
+10 uint32_t targetHeading the heading to the path point (float), atan2f then boundFAngle
+14 uint32_t headingDelta target heading minus the yaw (float), bounded
+20 uint64_t savedS0
+30 uint64_t savedRa
+40 uint32_t savedF20
+
+frame UpdateDeath__5Blimp BlimpUpdateDeathFrame 70
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedS4
+50 uint64_t savedRa
+60 uint32_t savedF20

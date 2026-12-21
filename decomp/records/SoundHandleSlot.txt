@@ -1,0 +1,3 @@
+# SoundHandleSlot: a word holding a 989snd sound handle, reached through an unsigned int * (soundPlayCB / soundPlayVAGCB's callback data, soundStopSound(unsigned *), terminateLoop(unsigned *), playVehicleEngine's handle argument, the ErrantLoopManager's loops[] pointees, the level loops' handle fields at this + field, PhoneSound's ringLoop[] walked by updatePhoneSound). Size 4: the one handle.
+instances 0 4 0
+0 uint32_t handle the sound handle: 0 none, -1 starting (set before the play, the callback stores the real handle); soundStopSound stops it and clears it, terminateLoop hands -1 to the errant loops

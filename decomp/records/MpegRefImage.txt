@@ -1,0 +1,7 @@
+# MpegRefImage: one libmpeg reference picture (the globals refFrame0..2 / refTop0..2 at 0x4e2310.., 0x68 bytes apart; _RefImageInit sets its size, _initSeq calls it for each)
+instances 0 68 0
+4 uint32_t width (int32_t) the picture width in pixels (_RefImageInit's second argument)
+8 uint32_t height (int32_t) the picture height in pixels (its third)
+c uint32_t widthMB (int32_t) the width in macroblocks (width >> 4)
+10 uint32_t heightMB (int32_t) the height in macroblocks (height >> 4)
+0 uint32_t buffer the picture's buffer address in the uncached segment ((buf & 0x0fffffff) | 0x20000000): a frame or top field's buffer, a bottom field 0x180 * (o_picWidth * o_picHeight / 512) bytes into it (_initRefImages)

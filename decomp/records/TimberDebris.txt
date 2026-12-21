@@ -1,0 +1,7 @@
+# TimberDebris: one piece of thrown timber debris (the game's class TimberDebris; TimberDebrisPool holds ten of 0x110 bytes).
+instances 0 110 0
+0 uint32_t state 0 free, 1 taken (BlowDebris); counts rest frames to 20, then waits to 80 (Update); Deactivate clears it
+4 uint32_t hier the source's hierarchy (its +0x14 through skipInstanceProxy; Init); Deactivate blows its +0x10 as debris
+8 uint32_t cs its cs (csCreate at TimberDebrisPool::InitAfter); Deactivate clears its byte +0xc and word +0
+member 10 RigidBody 1 body  # its rigid body (initCylindrical(10, 25, 2, 50); TheGame::TheGame constructs it)
+100 uint32_t sourceType the source's type, its first word >> 18 (Init); 0x1775 pole pieces play the bounce sound

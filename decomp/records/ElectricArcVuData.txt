@@ -1,0 +1,5 @@
+# ElectricArcVuData: the VU1 data block inside an electric arc effect's packet (single mode), at the arc's colour words (Fx colorSequence, set by electricArcPacketBuild) + 4 * colorCount + 0x14: four size floats (+0..+0xc: radius * 0.375 * zScale / sizeMin, zScale, radius / sizeMin, sizeMin), the centre, the three matrix rows, the position. electricArcPacketBuild writes it, electricArcPacketUpdate refreshes the parts it is given.
+instances 0 60 0
+member 10 FVector 1 center  # the arc's centre x, y, z (Fx +0x2c80's 4 floats at build; electricArcPacketUpdate copies pos here and to Fx centerX..Z)
+member 20 FVector 3 rows  # the three matrix rows x, y, z with w 0 (build: from Fx drawMatrix; electricArcPacketUpdate: mat's rows)
+member 50 FVector 1 position  # the position x, y, z with w 1.0 (build: Fx drawPosition; electricArcPacketUpdate: v)

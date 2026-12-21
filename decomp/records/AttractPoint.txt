@@ -1,0 +1,11 @@
+# AttractPoint: one attractor point (the game's class AttractPoint), 0x20 bytes each from AttractorPoints +0 (the s_points array; FodderDriver::initToPoint, attract.cpp's AttractorPoints note).
+instances 0 20 0
+0 uint32_t x (float) position (driverUpdateNextPoint's target, mathfDist3Squared in FodderDriver::isIntersectionClear)
+4 uint32_t y (float) see x
+8 uint32_t z (float) see x; the jump check height (driverUpdateNextPoint)
+c uint32_t occupants first Vehicle at the point, the rest linked through Vehicle +0x2014 (addOccupant, removeOccupant, getNumOccupants)
+array 10 int16_t links 6  # indexes of the linked points (attractGetRandomTransPoint, FodderDriver::getRandomNextPoint); linkCount used
+1c int8_t width lane width: Driver laneOffset 17 * width, roadWidth 8 * width; FodderDriver::getHalfLaneWidth
+1d int8_t group the point's attractor group (driverUpdateNextPoint, attractGetSnipePoint)
+1e int8_t linkCount number of links (FodderDriver: 3 or 4 an intersection)
+1f int8_t kind point kind: 1 a jump point, 3 and 4 flags for Driver, 4 a snipe point (attractGetSnipePoint)

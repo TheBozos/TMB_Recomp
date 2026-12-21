@@ -1,0 +1,7 @@
+# CtlPadBuf: one pad's receive buffer in input.c's ctlpadBuf (8 of 32 bytes, pad << 5): filled by the pad read (inputUpdateState, 0x205560), cleared but for its first two bytes by inputClearInputs; the USB wheel's buttons are written into it (inputLgConvertPositionData).
+instances 0 20 0
+0 uint8_t status the read's status byte: 0 a good read (inputUpdateState); kept by inputClearInputs
+1 uint8_t termId the pad's terminal id (mode and length), compared with termId[pad] (inputUpdateState); kept by inputClearInputs
+2 uint16_t buttons the button word, active low (inputGetPadButtons inverts it; inputLgConvertPositionData inverts on load and on store)
+array 4 uint8_t analog 4  # the analog axes (inputGetCtlPadAnalogAxis axis 0..3)
+array 8 uint8_t pressure 12  # the buttons' pressures (inputGetAnalogButton: +8 + index)

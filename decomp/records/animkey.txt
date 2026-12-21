@@ -1,0 +1,7 @@
+# animkey: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 14 0
+0 float time key time
+4 float a cubic coefficient (dt^3)
+8 float b cubic coefficient (dt^2)
+c float c cubic coefficient (dt), the slope
+10 float d constant term, the key's value

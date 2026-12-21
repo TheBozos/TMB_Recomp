@@ -1,0 +1,5 @@
+# TestPoint: one of Vehicle's 29 testPoints (Vehicle +0x7f0, 0x10 each).
+instances 258340 10 0
+0 uint32_t x (float) test point 15 x (collisSetupHitPoints; read by hdBspNodeCheckPt)
+4 uint32_t y (float) test point 15 y (collisSetupHitPoints; read by hdBspNodeCheckPt)
+8 uint32_t z (float) test point 15 z (collisSetupHitPoints; read by hdBspNodeCheckPt)

@@ -1,0 +1,82 @@
+# hdhat.cpp's stack frames: offsets from sp once the routine opened its frame
+frame hdSphereTest__FP8_fvectorfT0T0 HdSphereTest3Frame a0 anywhere
+80 uint32_t savedF20 (float)
+88 uint32_t savedF21 (float)
+90 uint32_t savedF22 (float)
+10 uint32_t[4] centerFromA s0: center - a (mathfSubVector), squared and dotted with the direction
+20 uint32_t[4] centerFromB s0: center - b (mathfSubVector), squared and dotted with the direction
+
+frame hdHatTest__FP8_fvectorT0P14ColorUnionType HdHatTestFrame f0
+8 uint32_t endPtZ hdEndPt's z (vector at sp, float): point z less 100
+34 uint32_t terrainHeight the terrain result's height (+0x24 of the result at sp + 0x10, float)
+42 uint8_t terrainHit the terrain result's hit byte (+0x32 of the result at sp + 0x10)
+90 uint64_t savedS0
+a0 uint64_t savedS1
+b0 uint64_t savedS2
+c0 uint64_t savedRa
+d0 uint32_t savedF20 (float)
+d8 uint32_t savedF21 (float)
+e0 uint32_t savedF22 (float)
+e8 uint32_t savedF23 (float)
+10 uint8_t[64] terrainResult the terrain _hdResult (memset, hdResult for terrainGetHAT); terrainHeight / terrainHit / terrainNormal inside it
+20 uint32_t[4] terrainNormal the terrain result's normal (+0x10), copied to *normal (mathfCopyVector)
+50 uint8_t[64] objectResult the collision objects' _hdResult (memset, hdResult for hdColGrid)
+
+frame hdColGrid__Fv HdColGrid2Frame c0
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedS3
+50 uint64_t savedS4
+60 uint64_t savedS5
+70 uint64_t savedS6
+80 uint64_t savedS7
+90 uint64_t savedFp
+a0 uint64_t savedRa
+b0 uint32_t savedF20 (float)
+
+frame hdHatTraverse__FPP9_hierhead HdHatTraverseFrame c0
+10 uint32_t node the node at hand (the head hdPop and the children refill; s6 points here)
+20 uint64_t savedS0
+30 uint64_t savedS1
+40 uint64_t savedS2
+50 uint64_t savedS3
+60 uint64_t savedS4
+70 uint64_t savedS5
+80 uint64_t savedS6
+90 uint64_t savedS7
+a0 uint64_t savedFp
+b0 uint64_t savedRa
+
+frame hdColNode__FP20_hiercollisionvolume HdColNode3Frame 100
+8 uint32_t startZ the clipped start copy's z (vector at sp, float)
+18 uint32_t endZ the clipped end copy's z (vector at sp + 0x10, float)
+20 uint32_t hitX the start moved down to the plane: x (float), from hdCurStack's from
+24 uint32_t hitY y (float)
+28 uint32_t hitZ z (float): from z less t
+50 uint64_t savedS0
+60 uint64_t savedS1
+70 uint64_t savedS2
+80 uint64_t savedS3
+90 uint64_t savedS4
+a0 uint64_t savedS5
+b0 uint64_t savedS6
+c0 uint64_t savedS7
+d0 uint64_t savedRa
+e0 uint32_t savedF20 (float)
+e8 uint32_t savedF21 (float)
+f0 uint32_t savedF22 (float)
+f8 uint32_t savedF23 (float)
+10 uint32_t[4] clippedEnd s1: the segment end copy (mathfCopyVector of hdCurStack +0x10), clipped plane by plane (endZ inside)
+30 uint32_t[4] hitOffset s1: the start moved down to the plane less hdCurStack's from (mathfSubVector)
+40 uint32_t[4] turnedOffset s0: hitOffset turned back by the query matrix (mathfMulTransVec), added to hdStartPt into hdResult
+
+frame hdAnimTransNode__FP14_animtransformPP9_hierhead HdAnimTransNode3Frame d0
+10 uint32_t angle0 the negated rotation for mathfRotMatrixPRH (vector at sp + 0x10): -(+0x20) (float)
+14 uint32_t angle1 -(+0x24) (float)
+18 uint32_t angle2 -(+0x28) (float)
+20 uint32_t[16] tempMatrix s0: a 4x4 matrix: the pre matrix (+0x40) times the rotation, or the rotation copy (mathfCopyMatrix), multiplied by the post matrix (+0x80) into the node matrix
+
+frame hdBspNode__FP12_hierbspnode HdBspNode4Frame a0 via sp
+48 int16_t hitFlag bspVecTest's result (sp + 0x20) +0x28: non-zero on a hit; in the frame (0xa0), not the caller's
+4e uint16_t hitLeaf bspVecTest's result +0x2e: the leaf reached, 0x200 outside; in the frame (0xa0), not the caller's

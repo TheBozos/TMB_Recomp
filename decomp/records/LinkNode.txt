@@ -1,0 +1,7 @@
+# LinkNode: one of CTODLinkList's 12 nodes (the game's _LinkNode, 0x14 bytes from the list's +0xc; ClearNode__12CTODLinkListP9_LinkNode): ClearNode sets its four first words to -1 and +0x10 to 0; the list's constructor then points +0x10 at the matching todInfo slot. Only word 0 is read (FindFreeNode).
+instances 0 14 0
+0 int32_t state -1 while the node is free (FindFreeNode takes the first such node; ClearNode)
+4 int32_t link4 -1 at ClearNode; no reader seen (with +8, +0xc likely the node's list links)
+8 int32_t link8 -1 at ClearNode; no reader seen
+c int32_t linkC -1 at ClearNode; no reader seen
+10 uint32_t todInfo the node's todInfo slot (ResetTodSlot *, 0x80 bytes each; set by the CTODLinkList constructor, 0 at ClearNode)

@@ -1,0 +1,17 @@
+# HdResult: a height / line-of-sight / collision query result (the game's class _hdResult), 0x40 bytes: laid out as the HitResult and HdClosestResult records (Vehicle +0xb10 hitResults, hdClosestResult); filled by hdPunt, hdBspNodeCheckPt, terrainTestCell, hdLosTest; read by collisAxleSmash, Camera, Clappers, bosses, weapons.
+instances 0 40 0
+0 uint32_t pointX (float) hit point x
+4 uint32_t pointY (float) hit point y
+8 uint32_t pointZ (float) hit point z
+10 uint32_t normalX (float) hit plane normal x (Camera::Update scales it, Clappers, collis)
+14 uint32_t normalY (float) normal y
+18 uint32_t normalZ (float) normal z
+20 uint32_t otherCs hdCsBeingTested on a cs-to-cs hit (hdPunt / hdRayTest); collis printf
+24 uint32_t depth (float) penetration depth / distance (hdBspNodeCheckPt, hdPunt; terrainTestCell writes it; 0.01f set by collis)
+2c uint16_t handle interactive handle: the volume word's bits 7..17 (IsInteractiveAVehicle in boss.cpp, collis printf)
+2e uint16_t surface surface / material code: the volume word's bits 18..31, or the other car id (Clappers, weapons, collis)
+30 uint8_t hit result live / hit byte (int8 reads too: weapons' hit dispatch); terrainTestCell sets it with terrainHit
+31 uint8_t csHit set with csTraverse (collisResolveCsToCsCollisions)
+32 uint8_t terrainHit set by terrainGetHAT / terrainTestCell
+33 uint8_t volumeKind the hit volume's kind (hiercollisionvolume +6; terrainTestCell writes it)
+34 int8_t testPass 1 after a miss / punt, 2 after the mirrored retry (hdBspNodeCheckPt, hdPunt)

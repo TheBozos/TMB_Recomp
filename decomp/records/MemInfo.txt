@@ -1,0 +1,5 @@
+# MemInfo: newlib glue's struct s_mem that get_mem_info fills (the caller's): the memory size and the cache sizes.
+instances 0 c 0
+0 uint32_t size (int32_t) the memory size: get_mem_info writes 2097152
+4 uint32_t icacheSize (int32_t) the instruction cache size: 0
+8 uint32_t dcacheSize (int32_t) the data cache size: 0

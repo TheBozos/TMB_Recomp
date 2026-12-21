@@ -1,0 +1,6 @@
+# TexBinE: the game's texBinE (8 bytes a VRAM slot, the per-bank slot tables): when a slot was last used, which texture holds it, its VRAM base (texmActivateTextureAsm, texmFindVramSpace).
+size 8
+starts 4d57b0 4d57b8 4d57c0 4d57c8 4d57d0 4d57d8 4d57e0 4d57e8 4d57f0 4d57f8 4d5800 4d5808 4d5810 4d5818 4d5820 4d5828 4d5830 4d5838 4d5840 4d5848 4d5850 4d5858 4d5860 4d5868 4d5870 4d5878 4d5880 4d5888 4d5890 4d5898 4d58a0 4d58a8 4d58b0 4d58b8 4d58c0 4d58c8 4d58d0 4d58d8 4d58e0 4d58e8 4d58f0 4d58f8
+0 uint32_t lastUse the use counter when the slot was last used, 0 free (the least recent is evicted; texmFindVramSpace)
+4 uint16_t textureId (int16_t) the texture holding the slot; its texInfo resident bit cleared on eviction
+6 uint16_t vramBase (int16_t) the slot's VRAM base, given to the texture's vramWord

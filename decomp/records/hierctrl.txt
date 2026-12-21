@@ -1,0 +1,7 @@
+# hierctrl: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 14 0
+4 uint32_t passNext next node (hierhead*) when every BSP test passes
+8 uint32_t failNext next node when a test fails (0 keeps *next)
+c uint8_t testCount number of BSP tests
+e uint8_t testKind 0 point test (bspPointTest), else a segment test (bspVecTest)
+10 uint32_t bspTrees hierbsp* array, one per test

@@ -1,0 +1,172 @@
+# driver.cpp's stack frames: offsets from sp once the routine opened its frame
+frame driverSmoothlyTurn__6Driverf DriverDriverSmoothlyTurnFrame 30 via sp
+0 uint32_t angleOff the angle off the heading (float), bounded in place by boundFAngle
+
+frame driverCalcDistFromLine__6DriverP8_fvectorT1T1 DriverDriverCalcDistFromLineFrame 40
+0 uint32_t headingDiff +0x58 less +0x48 (float), bounded in place by boundFAngle
+
+frame driverGetNextPoint__6Driveri DriverDriverGetNextPointFrame 30
+0 uint32_t angleOff +0x5c less the target point's heading (float), bounded in place by boundFAngle
+
+frame driverIsVehicleDoneTurning__6Driver DriverDriverIsVehicleDoneTurningFrame 40
+0 uint32_t angleOff +0x48 less the target point's yaw (float), bounded in place by boundFAngle
+
+frame driverGetLongRangePoint__6DriverP8_fvectorii DriverDriverGetLongRangePointFrame 90
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedS4
+50 uint64_t savedS5
+60 uint64_t savedS6
+70 uint64_t savedRa
+80 uint32_t savedF20 (float)
+
+frame driverInitPointInfo__6DriverP8_fvector DriverDriverInitPointInfoFrame 50
+0 uint32_t wayX the way vector's x (float), from mathfSubVector at sp
+4 uint32_t wayY the way vector's y (float); 0.01 when 0, for atan2f
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedRa
+40 uint32_t savedF20 (float)
+
+frame driverInit__6DriverP7VehicleP15AttractorPoints13AttractDriver DriverDriverInitFrame 20
+10 uint64_t savedRa
+
+frame driverCalcLookahead__6DriverP8_fvector DriverDriverCalcLookaheadFrame 70
+20 uint64_t savedS0
+30 uint64_t savedS1
+40 uint64_t savedS2
+50 uint64_t savedRa
+60 uint32_t savedF20 (float)
+10 uint32_t[4] leadOffsetWorld the lead offset at sp turned by the target vehicle's matrix (+0x190, mulTransVec), added to its position
+
+frame driverGetRandomNextPoint__6Driverb DriverDriverGetRandomNextPointFrame 90
+0 uint32_t heading the heading to the candidate (float), from atan2f, bounded by boundFAngle
+4 uint32_t headingDiff the driver's +0x58 less the heading (float), bounded by boundFAngle
+
+frame driverGetNextClosestPointToLookAheadVector__6DriverP8_fvectorii DriverDriverGetNextClosestPointToLookAheadVectorFrame d0
+20 uint64_t savedS0
+30 uint64_t savedS1
+40 uint64_t savedS2
+50 uint64_t savedS3
+60 uint64_t savedS4
+70 uint64_t savedS5
+80 uint64_t savedS6
+90 uint64_t savedS7
+a0 uint64_t savedFp
+b0 uint64_t savedRa
+c0 uint32_t savedF20 (float)
+10 uint32_t[4] linkWay the link's point - this point (mathfSubVector), normalized and dotted with dir
+
+frame driverInitTurnInfo__6Driver DriverDriverInitTurnInfoFrame 40
+0 uint64_t savedS0
+10 uint64_t savedRa
+20 uint32_t savedF20 (float)
+28 uint32_t savedF21 (float)
+30 uint32_t savedF22 (float)
+38 uint32_t savedF23 (float)
+
+frame driverGetNextClosestPointToLookAheadPos__6DriverP8_fvectorii DriverDriverGetNextClosestPointToLookAheadPosFrame d0
+0 uint32_t headingChange the heading change to the link (float), bounded by boundFAngle
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedS3
+50 uint64_t savedS4
+60 uint64_t savedS5
+70 uint64_t savedS6
+80 uint64_t savedS7
+90 uint64_t savedFp
+a0 uint64_t savedRa
+b0 uint32_t savedF20 (float)
+b8 uint32_t savedF21 (float)
+c0 uint32_t savedF22 (float)
+
+frame driverUpdate__6Driver DriverDriverUpdateFrame 30
+20 uint64_t savedRa
+
+frame driverGetLookAheadPos__6DriverP8_fvectori DriverDriverGetLookAheadPosFrame c0
+0 uint32_t bestLink the point index chosen among the links
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedS3
+50 uint64_t savedS4
+60 uint64_t savedS5
+70 uint64_t savedS6
+80 uint64_t savedS7
+90 uint64_t savedFp
+a0 uint64_t savedRa
+b0 uint32_t savedF20 (float)
+b8 uint32_t savedF21 (float)
+
+frame driverGetOffsetFromPoint__6Driver DriverDriverGetOffsetFromPointFrame 180
+74 uint32_t inWayY the way into the point turned into its frame (mulVec at sp + 0x70): y (float)
+84 uint32_t outWayY the way on to the next point in the point's frame (mulVec at sp + 0x80): y (float)
+a8 uint32_t sidePointZ the side point's z (vector at sp + 0xa0, float), raised by 3 for hdLosTest
+f0 uint32_t turnAngle the angle between the legs (float), bounded by boundFAngle
+100 uint64_t savedS0
+110 uint64_t savedS1
+120 uint64_t savedS2
+130 uint64_t savedS3
+140 uint64_t savedS4
+150 uint64_t savedS5
+160 uint64_t savedRa
+170 uint32_t savedF20 (float)
+40 uint32_t[4] turnAngles the angles (mathfSetFVector) for mathfRotMatrixRPH (matrix at sp)
+50 uint32_t[4] sideOffset the side point - the target point (mathfSubVector) when the line of sight holds (s3)
+60 uint32_t[4] relativeWay the vehicle's, then the point's, position less the target cs's (mathfSubVector); each turned by mulVec into inWay / outWay
+70 uint32_t inWayX x of the vehicle's way in the target's frame (mulVec writes the vector here; y at inWayY)
+80 uint32_t outWayX x of the point's way in the target's frame (mulVec writes the vector here; y at outWayY)
+90 uint32_t[4] sideLocal the side vector (mathfSetFVector, 150 across), turned by the target's matrix (mulTransVec) into the side point
+a0 uint32_t[2] sidePointXY the side point x, y (s2; z at sidePointZ): the target position + sideLocal turned; mathfManhatDist2D and hdLosTest
+b0 uint8_t[64] losResult hdLosTest's _hdResult (vehicle to side point); not read
+
+frame driverCheckDrivingLOS__6Driver DriverDriverCheckDrivingLOSFrame e0
+4 uint32_t probeOffsetY the probe offset's y (vector at sp, float): 30 plus the speed lead
+10 uint32_t probeStartX the probe start's x (vector at sp + 0x10, float)
+18 uint32_t probeStartZ the probe start's z (float), plus the vehicle's bottom
+20 uint32_t probeEndX the probe end's x (vector at sp + 0x20, float)
+28 uint32_t probeEndZ the probe end's z (float), plus the vehicle's bottom
+70 uint64_t savedS0
+80 uint64_t savedS1
+90 uint64_t savedS2
+a0 uint64_t savedS3
+b0 uint64_t savedS4
+c0 uint64_t savedRa
+d0 uint32_t savedF20 (float)
+30 uint8_t[64] losResult hdLosTest's _hdResult (probe start to end); its normal (+0x10) is losNormal
+40 uint32_t[4] losNormal losResult's hit normal, handed to tireIsDrivableSlope
+
+frame driverGetPointInFrontOfVehicle__6DriverP7Vehicle DriverDriverGetPointInFrontOfVehicleFrame 110
+8 uint32_t candidateZ the candidate point's z (vector at sp, float), raised by 3 for hdLosTest
+48 uint32_t bestPointZ the copied point's z (vector at sp + 0x40, float), raised by 3 for hdLosTest
+50 uint32_t bestAngle the smallest |heading change| so far (float)
+54 uint32_t angleOff the heading change to the link (float), bounded by boundFAngle
+60 uint64_t savedS0
+70 uint64_t savedS1
+80 uint64_t savedS2
+90 uint64_t savedS3
+a0 uint64_t savedS4
+b0 uint64_t savedS5
+c0 uint64_t savedS6
+d0 uint64_t savedS7
+e0 uint64_t savedFp
+f0 uint64_t savedRa
+100 uint32_t savedF20 (float)
+10 uint8_t[16] losResult the first loop's hdLosTest _hdResult (its normal at +0x20 is losNormal); in the second loop the result is at sp and this is its normal for tireIsDrivableSlope
+20 uint32_t[4] losNormal the first loop's hit normal (losResult + 0x10), handed to tireIsDrivableSlope
+40 uint32_t[2] bestPointXY the best point copied (mathfCopyVector) x, y; z at bestPointZ; hdLosTest's target
+
+frame driverCalcNextPointTurn__6Driver DriverDriverCalcNextPointTurnFrame 50
+0 uint32_t turnAngle the angle between the ways in and out (float), bounded by boundFAngle
+10 uint64_t savedS0
+20 uint64_t savedRa
+30 uint32_t savedF20 (float)
+38 uint32_t savedF21 (float)
+40 uint32_t savedF22 (float)
+
+frame driverUpdatePointInfo__6Driver DriverDriverUpdatePointInfoFrame 30 via sp
+0 uint32_t wayX the way to the target point (mathfSubVector into sp) x (float), atan2f's first argument
+4 uint32_t wayY the way's y (float); the constant at 0x4f7c58 when 0; atan2f's second argument

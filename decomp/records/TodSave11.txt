@@ -1,0 +1,15 @@
+# TodSave11: one of the 12 time-of-day slots of saved data version 1.1 (todSetTOD's data, 0x3c bytes each), copied into the matching TodInfo14 fields.
+instances 0 3c 0
+0 uint32_t hour (float) the slot's start hour (not copied)
+4 uint32_t ambientRed (float) ambient red, into TodInfo14 +4
+8 uint32_t ambientGreen (float) ambient green, into +8
+c uint32_t ambientBlue (float) ambient blue, into +0xc
+10 uint32_t fogRed (float) fog colour red, into +0x20
+14 uint32_t fogGreen (float) fog colour green, into +0x24
+18 uint32_t fogBlue (float) fog colour blue, into +0x28
+1c uint32_t fogMin (float) fog min range, into +0x10
+20 uint32_t skyMode sky index (an int), into +0x5c
+2c uint32_t skyMod0 (float) sky/cloud mod, into +0x60
+30 uint32_t skyMod1 (float) sky/cloud mod, into +0x64
+34 uint32_t skyMod2 (float) sky/cloud mod, into +0x68
+38 uint32_t skyMod3 (float) sky/cloud mod, into +0x6c

@@ -1,0 +1,13 @@
+# ResetCom: the reset file object's base (the game's class resetcom), 0x4098 bytes: +0..+0x4000 the file buffer (header, then keys {type, size, data}), +0x4000 the path, +0x4040 the name, then the buffer pointer, the read / write requests, the version, the creator and the vtable. The game's one instance is resetObj (a reset, record ResetObj, same layout). Size 0x4098: ResetObj's (the vtable at +0x4094 last).
+instances 0 4098 0
+0 uint32_t magic (float) file header: magic 1263096485.0f, checked by resetcom::read
+4 uint32_t fileVersion (float) file header: version (2.0 written)
+8 uint32_t fileCreator (float) file header: (float) creator, written by resetcom::write
+array 4000 uint8_t path 64  # the file path, sprintf from the creator and the name (resetcom::update)
+array 4040 uint8_t name 64  # the level name (setFileName strcpy)
+4080 uint32_t buffer the file buffer: this (resetcom::update), fileReadf / fileWritef 0x4000 bytes
+4084 uint32_t readPending 1: read the file at the next update (forceRead)
+4088 uint32_t writePending 1: write the file at the next update (forceWrite)
+408c uint32_t version (float) the file version read or written (2.0f on write)
+4090 uint32_t creator CREATOR_KEY: picks the extension (2 .MDR, 3 .RST, 4 .MRS)
+4094 uint32_t vtable _vt$8resetcom (_vt$5reset in a reset)

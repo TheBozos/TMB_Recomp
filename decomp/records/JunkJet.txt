@@ -1,0 +1,36 @@
+# JunkJet: the junkyard level's jet flying a loop until shot down (the game's class JunkJet, TheGame +0x1aa810); size up to the next TheGame word (+0x1aa94c, cleared in mode 9); its jet sound at +0x104 fills the end.
+instances 0 13c 0
+4 uint32_t crashing set when the crash dive runs (TakeHit facing the crash point, or the loop's end when shot down); UpdateJet then runs UpdateDeath
+8 uint32_t shotDown hit away from the crash point: crashes at the loop's end (TakeHit, UpdateJet)
+c uint32_t dead set when it hits the ground (UpdateDeath); nothing updates then
+70 uint32_t cs its cs record (InitJetAfter); position +0x10, matrix +0x20, rotation +0x60
+e0 uint32_t crashPointX (float) the crash point (+0xe0 vector: -846, 320, -60; InitJetAfter), the dive's target
+e4 uint32_t crashPointY (float) its y
+fc uint32_t smokeFx0 smoke fx handle (0x36) started by TakeHit; killed and -1 at the crash (UpdateDeath)
+100 uint32_t smokeFx1 smoke fx handle (0x37) started by TakeHit; killed and -1 at the crash
+11c uint32_t soundShotDown the jet sound's (+0x104) +0x18: set with shotDown (TakeHit)
+10 float rollSpeed the crash dive's roll speed: 0 at InitJetAfter, eased toward 0.02618 and added to the cs roll (+0x64) each frame (UpdateDeath)
+24 float velocityY the velocity's (+0x20, (0, 4.4, 0) at InitJetAfter) y: the forward speed, eased toward 10 above z 50 in the crash dive (UpdateDeath)
+74 uint32_t waypoint the loop waypoint flown to (1 at InitJetAfter; +0x80 + 0x10 * n); 6 once the crash starts (UpdateJet)
+e8 float crashPointZ (float) the crash point's z (-60; InitJetAfter): the dive angle's target height (UpdateDeath)
+f4 uint32_t crashSwitch the hierswitch node set to 1 at the crash (hierSetSwitch(+0xf4, 1), UpdateDeath)
+f8 uint32_t debrisNode the debris passed to blowDebris at the crash (UpdateDeath)
+118 uint32_t soundCrashing the jet sound's (+0x104) +0x14: set to 1 when the crash starts (UpdateJet)
+member 80 FVector 6 waypoints  # the loop's waypoints (+0x80 + 0x10 * n, n = +0x74 waypoint; InitJetAfter sets five, +0xd0 the crash start); UpdateJet steers to waypoints[n] (x +0x80, y +0x84)
+f0 uint32_t node the jet's hierarchy node (AddEpNode id 10003; TheGame's jetNode +0x1aa900)
+view 10 uint32_t jetRollSpeed (float) JunkJet +0x10: roll speed
+view 24 uint32_t jetSpeed (float) JunkJet +0x24: forward speed (velocity +0x20's y), eased toward 6.1
+view f0 int32_t jetNode JunkJet +0xf0: hierarchy node (ep id 10003)
+view f4 int32_t jetCrashSwitchNode JunkJet +0xf4: switch node set on the crash (ep id 10004)
+view f8 int32_t jetDebrisNode JunkJet +0xf8: node blown as debris on the crash (ep id 10005)
+104 uint32_t jetSoundCrashHandle JetSound (JunkJet +0x104) +0: crash site sound handle (sound 0x21)
+108 uint32_t jetSoundHandle48 JetSound +4: sound 0x48 loop handle
+10c uint32_t jetSoundEngineHandle JetSound +8: engine loop handle
+110 uint32_t jetSoundHandleE JetSound +0xc: sound 0xe loop handle
+114 uint32_t jetSoundCrashStarted JetSound +0x10: crash sound started
+124 uint32_t jetSoundVolume (float) JetSound +0x20: volume (1024.0f at init)
+128 uint32_t jetSoundPitch (float) JetSound +0x24: pitch
+130 uint32_t pizzaHatActive junkyard pizza man hat sequence running (JunkyardPizzaBoyUpdate)
+134 uint32_t pizzaHatFrame junkyard pizza hat sequence frame
+138 uint32_t pizzaManRecord junkyard pizza man's record
+14 uint32_t jetHalf14 (float) JunkJet +0x14: 0.5 at InitJetAfter; no reader seen

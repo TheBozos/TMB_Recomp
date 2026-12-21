@@ -1,0 +1,6 @@
+# GccMemberFnPtr: a GCC 2 pointer to member function (8 bytes): this delta, virtual index, then the function or (virtual) the vtable pointer's offset.
+instances 0 8 0
+0 int16_t delta this adjustment added to the object
+2 int16_t index virtual index: above 0 a virtual call (vtable entry index - 1), else a plain function
+4 uint32_t function the function's address (non-virtual)
+view 4 int16_t vtableOffset virtual: the object's vtable pointer offset (read as a halfword)

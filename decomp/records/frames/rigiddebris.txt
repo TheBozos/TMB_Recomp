@@ -1,0 +1,87 @@
+# rigiddebris.cpp's stack frames: offsets from sp once the routine opened its frame
+frame sphereCollis__11RigidDebris RigidDebrisSphereCollisFrame 30
+20 uint32_t savedF20 (float)
+
+frame takeHit__11RigidDebrisP3_csfP8_fvectorP10TakeHitDat RigidDebrisTakeHitFrame 60
+50 uint32_t savedF20 (float)
+
+frame takeHit__11RigidDebrisfP8_fvectorP10TakeHitDat RigidDebrisTakeHit2Frame 90
+8 uint32_t dirZ the hit direction copy's z (float), raised before normalising
+80 uint32_t savedF20 (float)
+10 uint32_t[4] impulse s0: the direction scaled by the hitter's +0x24 (mathfScaleVector, then RigidBody::deltaTrans), then at * min(damage, 2) * 60, the impulse handed to RigidBody::resolveCollision
+
+frame takeHit__11RigidDebrisP12DestructiblefP8_fvectorP10TakeHitDat RigidDebrisTakeHit3Frame 60 anywhere
+50 uint32_t savedF20 (float)
+
+frame initFromCS__11RigidDebrisP3_cs RigidDebrisInitFromCSFrame 40
+30 uint32_t savedF20 (float)
+38 uint32_t savedF21 (float)
+
+frame debrisDestructible__11RigidDebrisP12DestructiblefP8_fvector RigidDebrisDebrisDestructibleFrame 50
+40 uint32_t savedF20 (float)
+48 uint32_t savedF21 (float)
+
+frame initFromDestructible__11RigidDebrisP12Destructible RigidDebrisInitFromDestructibleFrame 40
+0 uint64_t cylinderAxis the vector at 0x4e7860 copied for configCylinder, first doubleword (floats)
+8 uint64_t cylinderAxisHigh the cylinder vector copy's second doubleword (floats)
+
+frame update__11RigidDebris RigidDebrisUpdateFrame e0
+10 uint32_t pushX the contact's push-out vector x (float), the largest per-axis normal
+14 uint32_t pushY push-out y (float)
+18 uint32_t pushZ push-out z (float)
+20 uint32_t scaledNormalX the contact normal * (depth + 0.001) x (float), from mathfScaleVector
+24 uint32_t scaledNormalY (float)
+28 uint32_t scaledNormalZ (float)
+30 uint64_t savedS0
+40 uint64_t savedS1
+50 uint64_t savedS2
+60 uint64_t savedS3
+70 uint64_t savedS4
+80 uint64_t savedS5
+90 uint64_t savedS6
+a0 uint64_t savedS7
+b0 uint64_t savedFp
+c0 uint64_t savedRa
+d0 uint32_t savedF20 (float)
+
+frame configCylinder__11RigidDebrisfffP8_fvector RigidDebrisConfigCylinderFrame 90
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedRa
+50 uint32_t savedF20
+58 uint32_t savedF21
+60 uint32_t savedF22
+68 uint32_t savedF23
+70 uint32_t savedF24
+78 uint32_t savedF25
+80 uint32_t savedF26
+
+frame configPyramid__11RigidDebrisfff RigidDebrisConfigPyramidFrame 60 via sp
+40 uint32_t savedF20 callee-saved f20 (float)
+48 uint32_t savedF21 callee-saved f21 (float)
+50 uint32_t savedF22 callee-saved f22 (float)
+58 uint32_t savedF23 callee-saved f23 (float)
+
+frame configPole__11RigidDebrisffff RigidDebrisConfigPoleFrame 70 via sp
+50 uint32_t savedF20 callee-saved f20 (float)
+58 uint32_t savedF21 callee-saved f21 (float)
+60 uint32_t savedF22 callee-saved f22 (float)
+68 uint32_t savedF23 callee-saved f23 (float)
+
+frame configBox__11RigidDebrisfffffff RigidDebrisConfigBoxFrame 70 via sp
+40 uint32_t savedF20 callee-saved f20 (float)
+48 uint32_t savedF21 callee-saved f21 (float)
+50 uint32_t savedF22 callee-saved f22 (float)
+58 uint32_t savedF23 callee-saved f23 (float)
+60 uint32_t savedF24 callee-saved f24 (float)
+68 uint32_t savedF25 callee-saved f25 (float)
+
+frame configTent__11RigidDebrisfffif RigidDebrisConfigTentFrame 90 via sp
+60 uint32_t savedF20 callee-saved f20 (float)
+68 uint32_t savedF21 callee-saved f21 (float)
+70 uint32_t savedF22 callee-saved f22 (float)
+78 uint32_t savedF23 callee-saved f23 (float)
+80 uint32_t savedF24 callee-saved f24 (float)
+88 uint32_t savedF25 callee-saved f25 (float)

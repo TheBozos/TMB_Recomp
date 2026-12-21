@@ -1,0 +1,10 @@
+# TexRecord: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 38 0
+0 uint32_t length record length in bytes/4 (next = +(this>>2)*16); 0 ends the list
+4 uint32_t key texture map key
+8 uint64_t format doubleword: id bits 0..15, base 16..31, psm 32..37, log2 w/h 40/44, flags 38/39; also read as u16 id
+30 uint64_t bitbltbuf upload's BITBLTBUF (DBP bits 32..45); upload block = record + 0x20
+view 8 uint16_t id texture id, the format doubleword's bits 0..15
+view a uint16_t base vram base (u16 view of the format doubleword bits 16..31)
+view 34 uint16_t bitbltDbp DBP halfword of BITBLTBUF (texmActivateTextureAsm, via record + 0x10)
+view e uint16_t mipCount the format doubleword's bits 48..63: its low 3 bits the mip level count, copied to TexInfo vramWord bits 25..27 (texmLoadResTexture)

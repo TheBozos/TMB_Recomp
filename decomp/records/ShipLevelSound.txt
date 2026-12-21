@@ -1,0 +1,5 @@
+# ShipLevelSound: the ship's two engines (the game's class ShipLevelSound; initShipLevelSound, updateShipLevelSound). Size 0xc: initShipLevelSound clears +0x0..+0x8 (no constructor or new seen).
+instances 0 c 0
+0 uint32_t engineLoopA +0x0: first engine at (314, 1885, 39), gLevelBank sound 10
+4 uint32_t engineLoopB +0x4: second engine at (-314, 1885, 39), gLevelBank sound 9
+8 uint32_t lastSpeed +0x8: (float) the last speed; moving off from 0 restarts both engines

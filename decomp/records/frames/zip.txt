@@ -1,0 +1,69 @@
+# zip.cpp's stack frames: offsets from sp once the routine opened its frame
+frame zipInflateCodes__FP4huftT0ii ZipInflateCodesFrame c0
+0 uint32_t tl the literal/length table
+4 uint32_t td the distance table
+8 uint32_t bl the literal/length lookup bits
+c uint32_t bd the distance lookup bits
+10 uint32_t ml mask_bits[bl]
+14 uint32_t md mask_bits[bd]
+18 uint32_t flushResult zipFlush's result, returned
+
+frame zipFreeHuffmanTable__FP4huft ZipFreeHuffmanTableFrame 20
+10 uint64_t savedRa
+
+frame zipBuildHuffmanTable__FPCUiUiUiPCUsT3PP4huftPi ZipBuildHuffmanTableFrame 720
+0 uint32_t lengthCount0 c[0], the count of zero lengths (c[] the counts at sp+0)
+4 uint32_t lengthCount1 c[1]
+40 uint32_t lengthCount16 c[BMAX], the last count
+a0 uint8_t entryExtra r.e, the entry being built
+a1 uint8_t entryBits r.b
+a4 uint32_t entryLink r.v.t, a sub-table
+a4 uint16_t entryValue r.v.n, a base value
+b0 uint32_t tableStack0 u[0], the first table (u[] the table stack)
+570 uint32_t codeOffset0 x[0] (x[] the code offsets)
+574 uint32_t codeOffset1 x[1]
+5c0 uint32_t simpleCount s
+5c4 uint32_t baseTable d
+5c8 uint32_t extraTable e
+5cc uint32_t tableOut t, then the link slot to fill
+5d0 uint32_t bitsOut m
+5d4 uint32_t maxTableBits 16, or b[256] when n > 256: the cap on a table's bits
+5d8 uint32_t levelBits sp+0x54, l (lx + 1): each level's bits
+5dc uint32_t valuesEnd v + n
+5e0 uint32_t minusOne -1, the level before the first
+54 uint8_t[76] levelBitsArray l = lx + 1 (levelBits points here): each table level's lookup bits
+a7 uint8_t[1] entrySdlEnd byte 7 of r, the 8-byte entry: its ldl address when copied into the table
+f0 uint32_t[288] values v[N_MAX]: the values in order of bit length (a3), read back while filling the tables
+578 uint32_t[18] codeOffsetsFrom2 xp = x + 2: x[] filled from here with the running code offsets
+5f0 uint8_t[16] mallocSpillA3 the 128-bit a3 kept across malloc (st128/ld128)
+600 uint8_t[16] mallocSpillT1 the 128-bit t1 kept across malloc
+610 uint8_t[16] mallocSpillT2 the 128-bit t2 kept across malloc
+620 uint8_t[16] mallocSpillT3 the 128-bit t3 kept across malloc
+630 uint8_t[16] mallocSpillT4 the 128-bit t4 kept across malloc
+640 uint8_t[16] mallocSpillT5 the 128-bit t5 kept across malloc
+650 uint8_t[16] mallocSpillT6 the 128-bit t6 kept across malloc
+660 uint8_t[16] mallocSpillT7 the 128-bit t7 kept across malloc
+670 uint8_t[16] mallocSpillT9 the 128-bit t9 kept across malloc
+
+frame zipInflateBlockFixed__Fv ZipInflateBlockFixedFrame 4a0
+480 uint64_t savedS0
+23c uint32_t[1] lengths143 l[143] (lengths at sp): the 8s for codes 0..143 are filled downward from here
+240 uint32_t[112] lengths144 l[144..255]: the 9s, filled upward
+400 uint32_t[32] lengths256 l[256..287]: 7 to 279, then 8; the lot goes to zipBuildHuffmanTable
+
+frame zipInflateBlockDynamic__Fv ZipInflateBlockDynamicFrame 5b0
+4f0 uint32_t tl the literal/length table (first the bit-length table)
+4f4 uint32_t bl its lookup bits
+4f8 uint32_t td the distance table (while reading lengths, the entry decoded)
+4fc uint32_t bd its lookup bits
+500 uint32_t maskBl mask_bits[bl]
+504 uint32_t nd the number of distance codes
+508 uint32_t tlPtr &tl, zipBuildHuffmanTable's t
+50c uint32_t blPtr &bl, zipBuildHuffmanTable's m
+
+frame zipInflateBlock__FPi ZipInflateBlockFrame 50
+40 uint64_t savedRa
+
+frame zipInflateAll__FPcPv ZipInflateAllFrame 60
+0 uint32_t headerSize zipCheckHeader's output, the size the block estimate divides by 0x4400
+4 uint32_t lastBlock zipInflateBlock's *e

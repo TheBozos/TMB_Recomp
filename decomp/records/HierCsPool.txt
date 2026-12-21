@@ -1,0 +1,48 @@
+# HierCsPool: the game's hierCsPool: 800 coordinate systems (_cs, 0xa0 bytes each; csCreate hands them out, hierInitCs clears them): the node drawn, its light colour and flags, position, matrix, rotation, the cs list link.
+size a0
+starts 4a15e0 4a1680 4a1720 4a17c0 4a1860 4a1900 4a19a0 4a1a40 4a1ae0 4a1b80 4a1c20 4a1cc0 4a1d60 4a1e00 4a1ea0 4a1f40 4a1fe0 4a2080 4a2120 4a21c0 4a2260 4a2300 4a23a0 4a2440 4a24e0 4a2580 4a2620 4a26c0 4a2760 4a2800 4a28a0 4a2940 4a29e0 4a2a80 4a2b20 4a2bc0 4a2c60 4a2d00 4a2da0 4a2e40 4a2ee0 4a2f80 4a3020 4a30c0 4a3160 4a3200 4a32a0 4a3340 4a33e0 4a3480 4a3520 4a35c0 4a3660 4a3700 4a37a0 4a3840 4a38e0 4a3980 4a3a20 4a3ac0 4a3b60 4a3c00 4a3ca0 4a3d40 4a3de0 4a3e80 4a3f20 4a3fc0 4a4060 4a4100 4a41a0 4a4240 4a42e0 4a4380 4a4420 4a44c0 4a4560 4a4600 4a46a0 4a4740 4a47e0 4a4880 4a4920 4a49c0 4a4a60 4a4b00 4a4ba0 4a4c40 4a4ce0 4a4d80 4a4e20 4a4ec0 4a4f60 4a5000 4a50a0 4a5140 4a51e0 4a5280 4a5320 4a53c0 4a5460 4a5500 4a55a0 4a5640 4a56e0 4a5780 4a5820 4a58c0 4a5960 4a5a00 4a5aa0 4a5b40 4a5be0 4a5c80 4a5d20 4a5dc0 4a5e60 4a5f00 4a5fa0 4a6040 4a60e0 4a6180 4a6220 4a62c0 4a6360 4a6400 4a64a0 4a6540 4a65e0 4a6680 4a6720 4a67c0 4a6860 4a6900 4a69a0 4a6a40 4a6ae0 4a6b80 4a6c20 4a6cc0 4a6d60 4a6e00 4a6ea0 4a6f40 4a6fe0 4a7080 4a7120 4a71c0 4a7260 4a7300 4a73a0 4a7440 4a74e0 4a7580 4a7620 4a76c0 4a7760 4a7800 4a78a0 4a7940 4a79e0 4a7a80 4a7b20 4a7bc0 4a7c60 4a7d00 4a7da0 4a7e40 4a7ee0 4a7f80 4a8020 4a80c0 4a8160 4a8200 4a82a0 4a8340 4a83e0 4a8480 4a8520 4a85c0 4a8660 4a8700 4a87a0 4a8840 4a88e0 4a8980 4a8a20 4a8ac0 4a8b60 4a8c00 4a8ca0 4a8d40 4a8de0 4a8e80 4a8f20 4a8fc0 4a9060 4a9100 4a91a0 4a9240 4a92e0 4a9380 4a9420 4a94c0 4a9560 4a9600 4a96a0 4a9740 4a97e0 4a9880 4a9920 4a99c0 4a9a60 4a9b00 4a9ba0 4a9c40 4a9ce0 4a9d80 4a9e20 4a9ec0 4a9f60 4aa000 4aa0a0 4aa140 4aa1e0 4aa280 4aa320 4aa3c0 4aa460 4aa500 4aa5a0 4aa640 4aa6e0 4aa780 4aa820 4aa8c0 4aa960 4aaa00 4aaaa0 4aab40 4aabe0 4aac80 4aad20 4aadc0 4aae60 4aaf00 4aafa0 4ab040 4ab0e0 4ab180 4ab220 4ab2c0 4ab360 4ab400 4ab4a0 4ab540 4ab5e0 4ab680 4ab720 4ab7c0 4ab860 4ab900 4ab9a0 4aba40 4abae0 4abb80 4abc20 4abcc0 4abd60 4abe00 4abea0 4abf40 4abfe0 4ac080 4ac120 4ac1c0 4ac260 4ac300 4ac3a0 4ac440 4ac4e0 4ac580 4ac620 4ac6c0 4ac760 4ac800 4ac8a0 4ac940 4ac9e0 4aca80 4acb20 4acbc0 4acc60 4acd00 4acda0 4ace40 4acee0 4acf80 4ad020 4ad0c0 4ad160 4ad200 4ad2a0 4ad340 4ad3e0 4ad480 4ad520 4ad5c0 4ad660 4ad700 4ad7a0 4ad840 4ad8e0 4ad980 4ada20 4adac0 4adb60 4adc00 4adca0 4add40 4adde0 4ade80 4adf20 4adfc0 4ae060 4ae100 4ae1a0 4ae240 4ae2e0 4ae380 4ae420 4ae4c0 4ae560 4ae600 4ae6a0 4ae740 4ae7e0 4ae880 4ae920 4ae9c0 4aea60 4aeb00 4aeba0 4aec40 4aece0 4aed80 4aee20 4aeec0 4aef60 4af000 4af0a0 4af140 4af1e0 4af280 4af320 4af3c0 4af460 4af500 4af5a0 4af640 4af6e0 4af780 4af820 4af8c0 4af960 4afa00 4afaa0 4afb40 4afbe0 4afc80 4afd20 4afdc0 4afe60 4aff00 4affa0 4b0040 4b00e0 4b0180 4b0220 4b02c0 4b0360 4b0400 4b04a0 4b0540 4b05e0 4b0680 4b0720 4b07c0 4b0860 4b0900 4b09a0 4b0a40 4b0ae0 4b0b80 4b0c20 4b0cc0 4b0d60 4b0e00 4b0ea0 4b0f40 4b0fe0 4b1080 4b1120 4b11c0 4b1260 4b1300 4b13a0 4b1440 4b14e0 4b1580 4b1620 4b16c0 4b1760 4b1800 4b18a0 4b1940 4b19e0 4b1a80 4b1b20 4b1bc0 4b1c60 4b1d00 4b1da0 4b1e40 4b1ee0 4b1f80 4b2020 4b20c0 4b2160 4b2200 4b22a0 4b2340 4b23e0 4b2480 4b2520 4b25c0 4b2660 4b2700 4b27a0 4b2840 4b28e0 4b2980 4b2a20 4b2ac0 4b2b60 4b2c00 4b2ca0 4b2d40 4b2de0 4b2e80 4b2f20 4b2fc0 4b3060 4b3100 4b31a0 4b3240 4b32e0 4b3380 4b3420 4b34c0 4b3560 4b3600 4b36a0 4b3740 4b37e0 4b3880 4b3920 4b39c0 4b3a60 4b3b00 4b3ba0 4b3c40 4b3ce0 4b3d80 4b3e20 4b3ec0 4b3f60 4b4000 4b40a0 4b4140 4b41e0 4b4280 4b4320 4b43c0 4b4460 4b4500 4b45a0 4b4640 4b46e0 4b4780 4b4820 4b48c0 4b4960 4b4a00 4b4aa0 4b4b40 4b4be0 4b4c80 4b4d20 4b4dc0 4b4e60 4b4f00 4b4fa0 4b5040 4b50e0 4b5180 4b5220 4b52c0 4b5360 4b5400 4b54a0 4b5540 4b55e0 4b5680 4b5720 4b57c0 4b5860 4b5900 4b59a0 4b5a40 4b5ae0 4b5b80 4b5c20 4b5cc0 4b5d60 4b5e00 4b5ea0 4b5f40 4b5fe0 4b6080 4b6120 4b61c0 4b6260 4b6300 4b63a0 4b6440 4b64e0 4b6580 4b6620 4b66c0 4b6760 4b6800 4b68a0 4b6940 4b69e0 4b6a80 4b6b20 4b6bc0 4b6c60 4b6d00 4b6da0 4b6e40 4b6ee0 4b6f80 4b7020 4b70c0 4b7160 4b7200 4b72a0 4b7340 4b73e0 4b7480 4b7520 4b75c0 4b7660 4b7700 4b77a0 4b7840 4b78e0 4b7980 4b7a20 4b7ac0 4b7b60 4b7c00 4b7ca0 4b7d40 4b7de0 4b7e80 4b7f20 4b7fc0 4b8060 4b8100 4b81a0 4b8240 4b82e0 4b8380 4b8420 4b84c0 4b8560 4b8600 4b86a0 4b8740 4b87e0 4b8880 4b8920 4b89c0 4b8a60 4b8b00 4b8ba0 4b8c40 4b8ce0 4b8d80 4b8e20 4b8ec0 4b8f60 4b9000 4b90a0 4b9140 4b91e0 4b9280 4b9320 4b93c0 4b9460 4b9500 4b95a0 4b9640 4b96e0 4b9780 4b9820 4b98c0 4b9960 4b9a00 4b9aa0 4b9b40 4b9be0 4b9c80 4b9d20 4b9dc0 4b9e60 4b9f00 4b9fa0 4ba040 4ba0e0 4ba180 4ba220 4ba2c0 4ba360 4ba400 4ba4a0 4ba540 4ba5e0 4ba680 4ba720 4ba7c0 4ba860 4ba900 4ba9a0 4baa40 4baae0 4bab80 4bac20 4bacc0 4bad60 4bae00 4baea0 4baf40 4bafe0 4bb080 4bb120 4bb1c0 4bb260 4bb300 4bb3a0 4bb440 4bb4e0 4bb580 4bb620 4bb6c0 4bb760 4bb800 4bb8a0 4bb940 4bb9e0 4bba80 4bbb20 4bbbc0 4bbc60 4bbd00 4bbda0 4bbe40 4bbee0 4bbf80 4bc020 4bc0c0 4bc160 4bc200 4bc2a0 4bc340 4bc3e0 4bc480 4bc520 4bc5c0 4bc660 4bc700 4bc7a0 4bc840 4bc8e0 4bc980 4bca20 4bcac0 4bcb60 4bcc00 4bcca0 4bcd40 4bcde0 4bce80 4bcf20 4bcfc0 4bd060 4bd100 4bd1a0 4bd240 4bd2e0 4bd380 4bd420 4bd4c0 4bd560 4bd600 4bd6a0 4bd740 4bd7e0 4bd880 4bd920 4bd9c0 4bda60 4bdb00 4bdba0 4bdc40 4bdce0 4bdd80 4bde20 4bdec0 4bdf60 4be000 4be0a0 4be140 4be1e0 4be280 4be320 4be3c0 4be460 4be500 4be5a0 4be640 4be6e0 4be780 4be820 4be8c0 4be960 4bea00 4beaa0 4beb40 4bebe0 4bec80 4bed20 4bedc0 4bee60 4bef00 4befa0 4bf040 4bf0e0 4bf180 4bf220 4bf2c0 4bf360 4bf400 4bf4a0 4bf540 4bf5e0 4bf680 4bf720 4bf7c0 4bf860 4bf900 4bf9a0 4bfa40 4bfae0 4bfb80 4bfc20 4bfcc0 4bfd60 4bfe00 4bfea0 4bff40 4bffe0 4c0080 4c0120 4c01c0 4c0260 4c0300 4c03a0 4c0440 4c04e0 4c0580 4c0620 4c06c0 4c0760 4c0800 4c08a0 4c0940
+0 uint32_t epNode the hierarchy node drawn (_hierhead *; hierSetCsEpNode); 0 none (hier2p draws a cs only with it set)
+8 uint8_t colorR light colour red (0x80 at hierInitCs; LightVolume setColor)
+9 uint8_t colorG light colour green
+a uint8_t colorB light colour blue
+b uint8_t colorA light colour alpha / fade (ui fades it)
+c uint8_t drawMe drawn (hierSetCsDrawMe); hier2p draws a listed cs with this and epNode set
+d uint8_t collideMe collision on: hd skips a cs with it clear (freePed clears +0xc and +0xd)
+e uint8_t viewBits view bits: set when visible in a view, hier2p clears the view's bit (shadow, skidmark test it as drawn)
+f int8_t ptLightMe point lights on (hierCsPtLightMe)
+10 uint8_t[16] position position quad (x, y, z, w; hierCsUpdateAsm loads it to vf19)
+20 uint8_t[16] matrixRow0 matrix (+0x20..+0x5c, mathfUnitMatrix at hierInitCs) row 0
+30 uint8_t[16] matrixRow1 matrix row 1
+40 uint8_t[16] matrixRow2 matrix row 2
+50 uint8_t[16] matrixRow3 matrix row 3
+60 uint8_t[16] rotation rotation (pitch, roll, yaw; mathfRotMatrixRPH into +0x20)
+array 70 uint32_t viewWord 4  # per view: -1 at hierInitCs (meaning not seen)
+array 80 uint32_t viewScale 4  # (float) per view: 1.0 at hierInitCs (meaning not seen)
+90 uint32_t next next cs in the cs list (csListHead; hierCsAddToCsList)
+94 uint32_t otherViewScale (float) 1.0 at hierInitCs; hier2p's spr +0x64 when ownerView[view] is not the view
+98 uint32_t hdTraceId hdTraceId when the cs was last tested (hdcar: tested once per trace)
+array 9c uint8_t ownerView 4  # per view byte (0xff at hierInitCs): hier2p uses 1.0 instead of otherViewScale when [view] == view
+view 10 uint32_t positionX (float) position x
+view 14 uint32_t positionY (float) position y
+view 18 uint32_t positionZ (float) position z (height)
+view 10 uint64_t positionXY position x, y as one doubleword
+view 18 uint64_t positionZW position z, w as one doubleword
+view 20 uint32_t m00 (float) matrix row 0 x
+view 24 uint32_t m01 (float) matrix row 0 y
+view 28 uint32_t m02 (float) matrix row 0 z
+view 2c uint32_t m03 (float) matrix row 0 w (particle clears it)
+view 30 uint32_t m10 (float) matrix row 1 x
+view 34 uint32_t m11 (float) matrix row 1 y
+view 38 uint32_t m12 (float) matrix row 1 z
+view 3c uint32_t m13 (float) matrix row 1 w
+view 40 uint32_t m20 (float) matrix row 2 x
+view 44 uint32_t m21 (float) matrix row 2 y
+view 48 uint32_t m22 (float) matrix row 2 z (collis reads it)
+view 4c uint32_t m23 (float) matrix row 2 w
+view 50 uint32_t m30 (float) matrix row 3 x
+view 54 uint32_t m31 (float) matrix row 3 y
+view 58 uint32_t m32 (float) matrix row 3 z
+view 5c uint32_t m33 (float) matrix row 3 w
+view 60 uint32_t pitch (float) rotation pitch (eased by the heli/jet/ped updates)
+view 64 uint32_t roll (float) rotation roll
+view 68 uint32_t yaw (float) rotation yaw: the heading (mathfRotMatrixH)

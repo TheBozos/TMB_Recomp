@@ -1,0 +1,103 @@
+# Driver: the 8 drivers in TheGame (shellGame +0x1466d0), one per vehicle.
+instances 39e220 2c0 8
+0 uint32_t attractKind AttractDriver kind passed to driverInit (written there)
+4 uint32_t drivingMode _drivingMode: 2 bait, 3 flee, 4 cruise, 5 hunt (driverSetDrivingMode, aiUpdateDrivingMode)
+8 uint32_t drivingState sub-state: 1 at goal point (aiSeekPointAndStop), 3 going for pickup, 4 set with modes 5/6 (driverSetDrivingMode, aiUpdateSnipeMode)
+10 uint32_t targetPosX (float) position the driver steers at, vector +0x10; point plus side offset (driverGetOffsetFromPoint, driverUpdatePointInfo)
+14 uint32_t targetPosY (float) see targetPosX
+20 uint32_t prevTargetPosX (float) previous target position, vector +0x20, copied from +0x10 in driverUpdateNextPoint; road line start (driverCalcDistFromRoadCenter)
+24 uint32_t prevTargetPosY (float) see prevTargetPosX
+40 uint32_t laneOffset (float) side offset from the point: 17 * point width (+0x1c) * laneOffsetScale (driverGetOffsetFromPoint)
+48 uint32_t headingToTarget (float) atan2 heading from the vehicle to targetPos (driverUpdatePointInfo)
+4c uint32_t distToTarget (float) flat distance from the vehicle to targetPos (driverUpdatePointInfo)
+50 uint32_t nextLegLength (float) flat distance from targetPos to the next point +0x208 (driverInitPointInfo)
+54 uint32_t distFromRoadCenter (float) signed distance off the road line (driverCalcDistFromRoadCenter)
+58 uint32_t legHeading (float) heading of the current leg into targetPos (driverInitPointInfo; takes nextLegHeading in driverUpdateNextPoint)
+5c uint32_t nextLegHeading (float) heading from targetPos to the next point (driverInitPointInfo)
+b0 uint32_t vehicle Vehicle * this driver drives (driverInit)
+b4 uint32_t targetVehicle Vehicle * hunted (driverSetPlayerToHunt)
+b8 uint32_t attractorPoints AttractorPoints * (word +0 the 0x20-byte point list) (driverInit)
+160 int32_t targetLeadPos pointer to the target's lead position (target vehicle + 0x1f20) (driverSetPlayerToHunt; used by driverGetHuntNextPoint when huntLeadPos)
+164 uint32_t targetPos pointer to the target's position (target cs + 0x10) (driverSetPlayerToHunt)
+168 uint32_t aimPos pointer to the position being driven to: current point record (driverUpdateNextPoint) or targetPos (aiPerform, pickups)
+16c uint32_t losTargetPos pointer to the position the LOS probes look at (aiHuntUsingLOS, driverCheckDrivingLOS)
+170 uint32_t targetCs target vehicle's cs (+0x2018) (driverSetPlayerToHunt; driverGetOffsetFromPoint, driverCalcLookahead)
+174 uint32_t vehicleCs own vehicle's cs (+0x2018): position +0x10, heading +0x68 (driverInit)
+18c uint32_t closestDistToPoint (float) smallest distToTarget on this leg (driverUpdate, driverUpdateNextPoint)
+190 uint32_t jumpCheckHeight (float) point z, or vehicle z - 1 when lower; jump taken when the car is under it (driverUpdateNextPoint, aiMoveBetweenPoints)
+194 uint32_t turnStartDist (float) forward distance needed to make the coming turn, from the turn table (driverCalcNextPointTurn)
+198 uint32_t turnSideDist (float) side distance of the coming turn, from the turn table (driverCalcNextPointTurn)
+19c uint32_t speedLimit (float) top speed allowed on this leg (driverSetDrivingMode, driverCalcNextPointTurn, aiCheckSpeed)
+1a0 uint32_t pointSetSpeed (float) fixed speed for a group change (group table byte * 0.0244), 0 when none (driverUpdateNextPoint, aiCheckSpeed)
+1a4 uint32_t speedRatio (float) vehicle speed / speedLimit (driverUpdate)
+1a8 uint32_t desiredSpeed (float) speed aimed at now, corner speed in turns (driverCalcNextPointTurn, aiCheckSpeed, aiTurnCorner)
+1ac uint32_t cornerOverspeed (float) speed above desiredSpeed at a corner (aiTurnCorner, aiMoveBetweenPoints)
+1b0 uint32_t turnedAngle (float) sum of |yaw rate| while turning, compared with 4 pi (driverUpdate, aiTurnCorner)
+1b4 uint32_t stoppingDist (float) braking distance from turbo top speed (driverInitTurnInfo)
+1b8 uint32_t turnForward7 (float) turn table: forward travel at full lock to turn 7 degrees (driverInitTurnInfo)
+1bc uint32_t turnForward15 (float) turn table forward travel, 15 degrees
+1c0 uint32_t turnForward30 (float) turn table forward travel, 30 degrees
+1c4 uint32_t turnForward45 (float) turn table forward travel, 45 degrees
+1c8 uint32_t turnForward60 (float) turn table forward travel, 60 degrees
+1cc uint32_t turnForward75 (float) turn table forward travel, 75 degrees
+1d0 uint32_t turnForward90 (float) turn table forward travel, 90 degrees
+1d4 uint32_t turnSide7 (float) turn table: side travel at full lock to turn 7 degrees (driverInitTurnInfo)
+1d8 uint32_t turnSide15 (float) turn table side travel, 15 degrees
+1dc uint32_t turnSide30 (float) turn table side travel, 30 degrees
+1e0 uint32_t turnSide45 (float) turn table side travel, 45 degrees
+1e4 uint32_t turnSide60 (float) turn table side travel, 60 degrees
+1e8 uint32_t turnSide75 (float) turn table side travel, 75 degrees
+1ec uint32_t turnSide90 (float) turn table side travel, 90 degrees
+1f0 uint32_t lineSteerAngle (float) steer correction added to headingToTarget in aiLineDrive; cleared by aiInit, aiTurnCorner
+1f4 uint32_t laneOffsetScale (float) 0.33 (driverInitToPoint, aiUpdateDrivingMode); scales laneOffset
+1f8 uint32_t roadWidth (float) 8 * point width byte +0x1c (driverUpdateNextPoint)
+1fc uint32_t straightDistance (float) distance driven with steering under 0.2 (driverUpdate); shortcut past 100 (aiMoveBetweenPoints)
+200 uint32_t currentPoint index of the point being driven to (driverUpdateNextPoint, driverInitToPoint)
+204 uint32_t prevPoint index of the point before currentPoint (driverUpdateNextPoint)
+208 uint32_t nextPoint index of the point after currentPoint (driverGetNextPoint)
+20c uint32_t goalPoint index of the goal point: start, snipe or cruise-zone point (driverGetSnipePoint, gamePickCruiseZone, aiSetToStartPoint)
+210 uint32_t goalGroup attractor group of goalPoint (aiGetFleeSpot, aiUpdateDrivingMode); look-ahead distance arg in flee/cruise
+214 uint32_t currentGroup attractor group (point byte +0x1d) the driver is in (driverUpdateNextPoint)
+218 uint32_t offGroupTurns count of turns while currentGroup differs from the point's group; at 4 a new point (aiTurn)
+21c uint32_t backtrackCount times in a row nextPoint equalled prevPoint (driverGetNextPoint)
+220 uint32_t backtrackLimit backtracks allowed (0 or 1 by level / vehicle kind) (driverInit; driverGetNextClosestPoint*)
+228 uint32_t modeTime frame time since driverSetDrivingMode (driverUpdate, aiUpdateInputs; past 420 in aiBait*)
+22c uint32_t steerStrength steering press strength, 100 = full (driverInit, driverSetDrivingMode, driverSmoothlyTurn)
+230 uint32_t turnFrames frames spent turning; past 240 the turn ends (driverUpdate, driverIsVehicleDoneTurning)
+234 uint32_t legFrames frames moving between points on this leg (driverUpdate)
+238 uint32_t losProbeIndex LOS probe checked this frame, 0..4 cycling, 4 the centre (driverInit, driverCheckDrivingLOS)
+23c uint32_t losBlockedMask bit per LOS probe that is blocked (driverCheckDrivingLOS, aiHuntUsingLOS)
+240 uint32_t losProbeResult last LOS probe's hdLosTest result > 0 (driverCheckDrivingLOS)
+244 uint32_t repathTimer frame time since the last new point; at 121 a new point in front (driverUpdate, driverGetNewPointInFrontOfVehicle)
+248 uint32_t nextPointChosen set by driverGetNextPoint, cleared by driverUpdateNextPoint; read by aiMoveBetweenPoints, aiLineDrive
+250 uint32_t turning driving state flag: aiTurn runs (driverUpdate, driverSetLineDriving)
+254 uint32_t movingBetweenPoints driving state flag: aiMoveBetweenPoints runs (driverUpdate, driverInitToPoint)
+258 uint32_t performing driving state flag: aiPerform runs (driverUpdate, aiTurnAndShoot, aiSeekPointAndStop)
+25c uint32_t sniping driver must snipe (driverMustSnipe in driverUpdate; aiPerform)
+260 uint32_t sharpTurn next leg more than 3 pi / 4 off the vehicle's heading (driverGetNextPoint; aiTurnCorner)
+264 uint32_t pointJump current point is a jump point (point byte +0x1f == 1) (driverUpdateNextPoint, aiMoveBetweenPoints)
+270 uint32_t targetGroupVisible target's group seen from currentGroup (group table +0x140 bit) (driverUpdate; aiUpdateHuntMode, aiCheckForGoodShot)
+274 uint32_t passedPoint distToTarget grew 5 past closestDistToPoint while moving (driverUpdate; aiMoveBetweenPoints)
+278 uint32_t pointSpeedCapped point width byte +0x1c under 2: speed held under the vehicle's speed cap (driverUpdateNextPoint, driverCalcNextPointTurn, aiCheckSpeed)
+27c uint32_t speedCapped speed held under the vehicle's speed cap; set in game modes 4/8/20 when vehicle +0x408 > 0.25 (driverUpdate, aiCheckSpeed)
+280 uint32_t cornerBoostLow speed limit from turbo top speed and desiredSpeed * 1.3 (driverCalcNextPointTurn); cleared in driverInitToPoint
+284 uint32_t cornerBoostHigh speed limit from turbo top speed and desiredSpeed * 1.7; drift at corners (driverCalcNextPointTurn, aiTurnCorner)
+288 uint32_t turnInitPending driverInitTurn due at the next aiTurnCorner (aiSeekPointAndStop, aiMoveBetweenPoints)
+290 uint32_t turnCalculated set by driverCalcNextPointTurn, cleared by driverUpdateNextPoint
+294 uint32_t holdFire "hold fire" by vehicle kind / game balance (aiUpdateAttack); also gates shortcuts (aiMoveBetweenPoints, driverGetPointInFrontOfVehicle)
+298 uint32_t losBothSidesBlocked side probes point opposite ways; a random side picked into +0x29c (driverCheckDrivingLOS, aiHuntUsingLOS)
+2a4 uint32_t turnRight turn direction, flipped when a turn stalls (driverIsVehicleDoneTurning); byte -> right press in aiUpdateInputs
+2a8 uint32_t usingLaneOffset 1 when targetPos is the lane offset, 0 when it leads the target (driverGetOffsetFromPoint)
+2ac uint32_t huntLeadPos hunt toward targetLeadPos instead of targetPos, per character (aiInitDynamics; driverGetHuntNextPoint)
+2b0 uint32_t planePointPending point taken by driverGetNewPointThisSideOfPlane, cleared when reached (driverUpdate)
+# losProbeOffset[4] at +0x178: (float) side offset of LOS probe 0 from body width: -0.5w - 3 (driverInit; indexed by losProbeIndex in driverCheckDrivingLOS)
+array 178 uint32_t losProbeOffset 4
+view 2a4 uint8_t turnRightByte its bytes +0..+0 read alone
+24c uint32_t pointFlag24c cleared by driverUpdateNextPoint with nextPointChosen and turnCalculated; no reader seen
+268 uint32_t pointType3 current point's type byte (+0x1f) is 3 (driverUpdateNextPoint sets 1, clears it first)
+26c uint32_t pointType4 current point's type byte (+0x1f) is 4 (driverUpdateNextPoint sets 1, clears it first)
+28c uint32_t initCleared28c cleared by driverInitToPoint with speedCapped (+0x27c); no reader seen
+44 uint32_t laneOffsetAlong (float) y of the lane offset vector (laneOffset, this, 0): laneOffset less |leg angle| * laneOffset / (pi/2), the sign by the side (driverGetOffsetFromPoint)
+29c uint32_t losRandomSide side picked at random (mathfRand(0, 1) > 0) when both side probes point opposite ways (losBothSidesBlocked) (driverCheckDrivingLOS)
+2a0 uint32_t lineDriving line driving on: aiLineDrive runs (driverSetLineDriving sets it; clearing it restores turning; driverUpdate)
+view 22c uint8_t steerStrengthLow steerStrength's low byte (driverSmoothlyTurn reads it when the strength is not 100)

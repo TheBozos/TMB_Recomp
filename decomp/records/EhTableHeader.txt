@@ -1,0 +1,5 @@
+# EhTableHeader: the head of a gcc 2 exception table (libgcc2's exception_descriptor: the runtime id word, then the language info's language and version halfwords), read by __get_eh_table_language / __get_eh_table_version.
+instances 0 8 0
+0 uint32_t runtimeId the runtime id field
+4 uint16_t language (int16_t) the table's language (__get_eh_table_language)
+6 uint16_t version (int16_t) the table's version (__get_eh_table_version)

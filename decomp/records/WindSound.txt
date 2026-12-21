@@ -1,0 +1,33 @@
+# WindSound: the wind loops and gusts (sound.cpp), in TheGame (+0x1b381c).
+instances 40b36c 7c 1
+0 uint32_t handle WindSound (+0x1b381c) +0x0 one-player wind loop handle; no matched access
+4 uint32_t handleLeft WindSound +0x4 multi-player loop handle (first of pair)
+8 uint32_t handleRight WindSound +0x8 multi-player loop handle (second of pair)
+c uint32_t longDirection WindSound +0xc long-term gust direction (toggles)
+10 uint32_t shortDirection WindSound +0x10 short-term gust direction (toggles)
+14 uint32_t longGustStart WindSound +0x14 long-term gust start field
+18 uint32_t shortGustStart WindSound +0x18 short-term gust start field
+1c uint32_t longPitchLowest WindSound +0x1c long-term pitch-bend depth lowest
+20 uint32_t longPitchHighest WindSound +0x20 long-term pitch-bend depth highest
+24 uint32_t longVolumeLowest WindSound +0x24 long-term volume depth lowest
+28 uint32_t longVolumeHighest WindSound +0x28 long-term volume depth highest
+2c uint32_t shortPitchLowest WindSound +0x2c short-term pitch-bend depth lowest
+30 uint32_t shortPitchHighest WindSound +0x30 short-term pitch-bend depth highest
+34 uint32_t shortVolumeLowest WindSound +0x34 short-term volume depth lowest
+38 uint32_t shortVolumeHighest WindSound +0x38 short-term volume depth highest
+3c uint32_t shortVolumeDelta WindSound +0x3c short-term volume change (mathfRand of +0x34/+0x38, negated by direction)
+40 uint32_t longVolumeDelta WindSound +0x40 long-term volume change
+44 uint32_t shortPitchDelta WindSound +0x44 short-term pitch change
+48 uint32_t longPitchDelta WindSound +0x48 long-term pitch change
+4c uint32_t longPitchStep (float) WindSound +0x4c pitch step per field (long)
+50 uint32_t shortPitchStep (float) WindSound +0x50 pitch step per field (short)
+54 uint32_t longVolumeStep (float) WindSound +0x54 volume step per field (long)
+58 uint32_t shortVolumeStep (float) WindSound +0x58 volume step per field (short)
+5c uint32_t pitch (float) WindSound +0x5c current pitch (0..32767)
+60 uint32_t volume (float) WindSound +0x60 current volume (400..1024)
+64 uint32_t longRateLowest (float) WindSound +0x64 gLongTermLowestRate (gust seconds)
+68 uint32_t longRateHighest (float) WindSound +0x68 gLongTermHighestRate
+6c uint32_t shortRateLowest (float) WindSound +0x6c gShortTermLowestRate
+70 uint32_t shortRateHighest (float) WindSound +0x70 gShortTermHighestRate
+74 uint32_t shortGustSeconds (float) WindSound +0x74 current short-term gust length (seconds)
+78 uint32_t longGustSeconds (float) WindSound +0x78 current long-term gust length (seconds)

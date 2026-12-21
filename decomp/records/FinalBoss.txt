@@ -1,0 +1,25 @@
+# FinalBoss: the boss level's final boss, Black Razor's helicopter (the game's class FinalBoss, TheGame +0x1ab420); size up to the next TheGame member (the Huds at +0x1abe50); its last field seen, the animation handle +0xa14 (0xc), ends at +0xa20.
+instances 0 a30 0
+8 uint32_t state the boss's state 0..8 (UpdateBoss's table at 0x4e4c40; CheckCollision sets 8 after a ram)
+c uint32_t flightMode 0 hover, 1 accelerating, 2 flying: picks the pitch (UpdateRot); states 6/7 climb only while set (UpdateTrans)
+38 uint32_t rammed set when the ram (state 7) first hits a vehicle (CheckCollision); cleared in state 8 (UpdateBoss)
+54 uint32_t speed (float) the velocity (+0x50) y: forward speed; past a mark the boss banks as flying (UpdateRot)
+58 uint32_t climbSpeed (float) the velocity z: eased toward -deltaVertical below the state's height (UpdateTrans)
+e0 uint32_t cs its cs record (InitBossAfter): position +0x10, the height +0x18
+e4 uint32_t closestPlayerDistance (float) distance to the nearest player's vehicle (GetClosestPlayer)
+e8 uint32_t closestPlayer the nearest player's vehicle (GetClosestPlayer); sparks at its +0x1d0 (CheckCollision)
+4 uint32_t started 1 once (re)started (InitBossBefore, RegenBoss)
+10 uint32_t phase 2 at InitBossBefore, 3 once the shield is down (TakeHit); in phases 2 and 3 GetNextAttractPt heads for waypoint 8 and sets +0x8 1
+18 uint32_t initialHealth BLACK_RAZOR_INITIAL_HEALTH (InitBossBefore)
+1c uint32_t health the health: nothing hurts it at 0 or less (TakeHit); 3 at RegenBoss
+20 uint32_t dying set when the boss is shot down (TakeHit): UpdateBoss then only runs UpdateDeath
+24 uint32_t deathTimer frames since the boss was shot down (UpdateDeath): the body hidden at 120
+3c uint32_t shieldHits shield hits taken (TakeHit): the third switches the shield off
+9c uint32_t epNode the boss's hierarchy node (AddEpNode), drawn by its cs (InitBossAfter)
+f0 uint32_t waypoint the current waypoint (index into +0x100; GetClosestAttractPt, GetNextAttractPt)
+f4 uint32_t previousWaypoint the waypoint before (-1 at start; GetNextAttractPt avoids going back to it)
+member 100 BossWaypoint 9 waypoints
+member 700 HelicopterSound 1 helicopterSound
+9e0 uint32_t light the boss light (InitBossAfter: pointing down, its +0x34 = 1); follows the cs (UpdateBoss)
+member 9e4 FinalBossSound 1 bossSound
+a20 uint32_t carUnlockNode ep id 13 node (dbProcInteractive): kept hidden (opcode 9) in modes 1 and 4 unless a player has chosen car 0x180 / 0x1c0 / 0x40; InitForReplay, InitBeforeDbLoad clears it

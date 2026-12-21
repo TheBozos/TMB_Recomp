@@ -1,0 +1,6 @@
+# Waypoint: one waypoint of a Highway (the game's class Highway::Waypoint), 16 bytes each from the Highway's start (Highway::clearWaypoints, isLaneClear: rows of lanes waypoints).
+instances 0 10 0
+0 uint32_t x (float) position: vehicleSetToPosition puts a car on it (HighwayDriver::teleport); getVehicleSection measures to it
+4 uint32_t y (float) see x
+8 uint32_t z (float) see x
+c uint32_t occupants first Vehicle on the waypoint, the rest linked through Vehicle +0x2014 (addOccupant, removeOccupant, getNumOccupants)

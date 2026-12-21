@@ -1,0 +1,124 @@
+# Fx: a particle effect (the game's _ParticleType, 64 of 0x2e80 bytes from fx, fxList's 12-byte entries link them): its VIF/DMA packet buffer (+0, built by the kind's PacketInit/PacketBuild routines; the position and velocity lists live in it), per-particle tables (ages +0x2940, random bits +0x2b40), the frame texture ids, then the emitter, the copies of EmitterInfo (+0x2d70), FieldInfo (+0x2dc0), ParticleInfo (+0x2e10) and VisualInfo (+0x2e40) for its type, and the list pointers and counts (particleInitFx).
+size 2e80
+starts 687f00 68ad80 68dc00 690a80 693900 696780 699600 69c480 69f300 6a2180 6a5000 6a7e80 6aad00 6adb80 6b0a00 6b3880 6b6700 6b9580 6bc400 6bf280 6c2100 6c4f80 6c7e00 6cac80 6cdb00 6d0980 6d3800 6d6680 6d9500 6dc380 6df200 6e2080 6e4f00 6e7d80 6eac00 6eda80 6f0900 6f3780 6f6600 6f9480 6fc300 6ff180 702000 704e80 707d00 70ab80 70da00 710880 713700 716580 719400 71c280 71f100 721f80 724e00 727c80 72ab00 72d980 730800 733680 736500 739380 73c200 73f080
+member 0 FxQuadword 660 packet  # the effect's packet buffer, 16 bytes a quadword: p = (fx + 0xc) and ~0xf = fx for these 16-aligned instances. Layout by kind (+0x2e40): qword 0 the DMA tag (its word 0 written last: RET/NEXT tag with the quadword count) and VIF codes (+0xc UNPACK); then the kind's constants, the particle data (positions list +0x2e60, velocities list +0x2e64, 16 bytes a particle: xyz and w = size / age), colours, TEX0 list (+0x2e68), FLUSH/MSCAL tail (line/sprite/texSprite/stripe/sprine/kite/electricArc/lensFlare PacketInit/Build, particleEmit, particleMove, particleEmitFromBurningMan)
+member 2940 FxParticleAge 256 ages  # per particle age in fields (u16), index i at +0x2940 + 2i: 0 or a random part of the lifetime at birth (particleEmit, particleSpawnFrom, particleEmitFromBurningMan), += dt and the particle dies at the lifetime +0x2e2a (particleMove); drives colour (loadColors) and frame (texSpritePacketBuild). spritePacketBuild reads the random-bits bytes from +0x2b3f + count backwards four at a time, so the last ages' bytes are read alone too
+array 2b40 uint8_t randomBits 256  # per particle random byte, mask and seed >> 16 at birth (mask 3, or +0x2e44 << 2 or 3 with ParticleInfo flag 4, bit 0 cleared by flag 8): bits 0..1 a colour variant (sprite/texSprite packs them masked 0x03030303), bits 2.. the frame with ParticleInfo flag 4 (texSpritePacketBuild); compacted with the particles (particleMove)
+array 2c40 uint16_t frameTexIds 32  # per animation frame: a used-frame flag rebuilt each packet, then that frame's texId (texSpritePacketBuild); [0] = texId of the kind's texture slot (sprite/stripe/sprine/kite/electricArc PacketInit, particlePrecipitationCreate), 18 lens flare textures (lensFlarePacketInit); cleared by particleInitFx
+2c80 uint32_t centerX (float) bounding sphere centre x: the live particles' box middle (particleMove), the point light position (particlePrepDraw), electric arc midpoint (particleElectricArc), rain position (particleUpdateRainViewport)
+2c84 uint32_t centerY (float) bounding sphere centre y
+2c88 uint32_t centerZ (float) bounding sphere centre z
+2c8c uint32_t radius (float) bounding sphere radius: half the box diagonal + 0.75 * the largest size (particleMove), half the arc length (particleElectricArc), 140 for rain
+2c90 uint32_t emitterX (float) the emitter (e = fx + 0x2c90, emitterMove/utilUpdateEmitterMatrices) position x; particleTruncateFlameThrower measures from here
+2c94 uint32_t emitterY (float) emitter position y
+2c98 uint32_t emitterZ (float) emitter position z
+2cc0 uint32_t emitDirX (float) emitter matrix (+0x2ca0, 3 rows) row 2 x: the emit direction; sprinePacketBuild copies the vector to its header +0x44
+2cc4 uint32_t emitDirY (float) emitter matrix row 2 y
+2cc8 uint32_t emitDirZ (float) emitter matrix row 2 z
+2ce0 uint32_t lastEmitX (float) where the last particles were emitted from (= +0x2c90 after particleEmit); with flag 0x40 particleEmit spreads the new ones along +0x2c90 - this; positions start here + r * spread
+2ce4 uint32_t lastEmitY (float) last emit point y
+2ce8 uint32_t lastEmitZ (float) last emit point z
+2cf0 uint32_t offsetX (float) emitter offset/position (e+0x60): at + EmitterInfo +0x10 (particleCreateFx), moved by the velocity +0x2d00 and the ground (emitterMove); +0x2d80 points here unless attached
+2cf4 uint32_t offsetY (float) emitter offset y
+2cf8 uint32_t offsetZ (float) emitter offset z (emitterMove drops it onto the ground)
+2d00 uint32_t velocityX (float) emitter velocity (e+0x70): random direction * scale / 4 with EmitterInfo flag 0x200, zeroed by 0x100 (particleCreateFx); damped, gravity, bounce (emitterMove)
+2d04 uint32_t velocityY (float) emitter velocity y
+2d08 uint32_t velocityZ (float) emitter velocity z (gets -0.00889 a field with flag 0x400)
+2d0c uint32_t speedSquared (float) emitter |velocity|^2 kept by emitterMove's damping (e+0x7c)
+2d10 uint32_t orientRow0X (float) orientation matrix (3 rows of 16 bytes, +0x2d84 points here unless attached) row 0 x: copied or random (flag 0x4000, utilGenerateMatrixFromZvector) by particleCreateFx
+2d14 uint32_t orientRow0Y (float) orientation row 0 y
+2d20 uint32_t orientRow1X (float) orientation row 1 x
+2d24 uint32_t orientRow1Y (float) orientation row 1 y
+2d28 uint32_t orientRow1Z (float) orientation row 1 z (MachineGunHD writes it)
+2d30 uint32_t orientRow2X (float) orientation row 2 x
+2d34 uint32_t orientRow2Y (float) orientation row 2 y
+2d38 uint32_t orientRow2Z (float) orientation row 2 z
+2d60 uint32_t attachAt the followed position pointer (particleCreateFx `at`, particleScrapeSparks, thunderstormUpdate reads it); NoOffset when unset; cleared by particleInitFx
+2d64 uint32_t attachMatrix the followed matrix pointer (particleCreateFx `matrix`, Up by default); cleared by particleInitFx
+2d68 uint32_t drawPosition pointer to the draw position (loadMatrixIfNecessary sends it with w 1 after the matrix rows); electric arc direction; cleared by particleInitFx
+2d6c uint32_t drawMatrix pointer to the draw matrix, 0 none: loadMatrixIfNecessary sends its rows; bit 15 of the packet count when set (line/sprine/electricArc packets)
+2d70 uint64_t emitterInfo0 EmitterInfo[type] +0 (copied in 8-byte pieces by particleInitFx): flags word, start delay and life halfwords
+view 2d70 uint32_t flags EmitterInfo flags (e+0xe0): 4 has a life, 8 emitter (emits each frame), 0x20 orientation set, 0x40 attached/moving emit point, 0x100 runs emitterMove / zero velocity, 0x200 random velocity, 0x400 falls, 0x800 damped, 0x1000 sticks / 0x2000 bounces on ground, 0x4000 random orientation, 0x8000 burning man, 0x10000 spawns from itself, 0x20000 children inherit age, 0x40000 parent gets the offset
+view 2d74 uint16_t startDelay (int16) start delay in fields (e+0xe4): counted down by particleMove while 2 or more; emitterMove does nothing meanwhile; cleared by particleEmit
+view 2d76 uint16_t life (int16) the emitter's life in fields (e+0xe6): counts down; scaled by k at init (at least 2), cleared when the parent dies (emitterMove)
+2d78 uint32_t speedMin (float) particle speed range low (e+0xe8): particleEmit picks in [speedMin, speedMax)
+2d7c uint32_t speedMax (float) particle speed range high
+2d80 uint32_t offset pointer to the emitter offset vector (+0x2cf0 or the caller's when attached)
+2d84 uint32_t orientation pointer to the orientation matrix (+0x2d10 or the caller's when attached)
+2d88 uint32_t emitRate (float) particles per field (e+0xf8): particleEmit's acc = +0x2db8 + rate * n; lowered under overload; also the line/sprine width
+2d8c uint32_t zScale (float) emit direction z stretch (r.z *= it, particleEmit); line/arc thickness b
+2d90 uint32_t spreadMin (float) emit distance from the point, range low (particleEmit)
+2d94 uint32_t spreadMax (float) emit distance range high
+2d98 uint32_t sizeMin (float) new particle size (position w) range low; arc size a
+2d9c uint32_t sizeMax (float) new particle size range high
+2da0 uint32_t directionLength (float) length of the random emit direction (utilGenerateRandomNormalizedVector, particleEmit)
+2da4 uint32_t ageSpread (float) new particles get a random age up to lifetime * this (particleEmit, not kind 7)
+2da8 uint16_t companionType the companion effect type id made with this one (particlePostInitFx), 1 on the companion itself, 0 none
+2daa uint16_t spawnRate chance per parent particle out of 0x8000 (particleSpawnFrom)
+2dac uint16_t spawnAgeMin a parent particle spawns while its age is in [min, max) (particleSpawnFrom); scaled by the lifetime with flag 0x10000
+2dae uint16_t spawnAgeMax spawn age range high
+2db0 uint32_t fade (float) the effect's age 0..1: += fadeStep * dt (particleMove); flame scale sqrt(1 - fade) (emitterMove); cleared at init
+2db4 uint32_t fadeStep (float) 1 / (life + lifetime / 2) with a life, else 1.0 (particleInitFx)
+2db8 uint32_t emitCarry (float) the fraction of a particle left over by particleEmit; cleared at init
+2dbc uint32_t type the effect type index (particleInitFx); 0x15 flame, 0x20 smoke, 0x48 flamethrower (e+0x12c)
+2dc0 uint64_t motion0 FieldInfo[type] +0 (0x50 bytes copied by particleInitFx): the motion block particleMove reads (s7)
+view 2dc0 uint32_t motionFlags motion flags: 0xf floor kinds, 4 bounce, 0xc slow x/z, 0x30 drag by |v| not squared
+view 2dc4 uint32_t gravity (float) added to v.y each field (particleMove); set from e+0x40 * -0.00889
+2dc8 uint64_t motion8 FieldInfo +8
+view 2dc8 uint32_t floor (float) the floor height under the particles
+view 2dcc uint32_t drag (float) drag: v *= 1 / (1 + |v| drag dt), at least 0.5 (particleMove)
+2dd0 uint64_t windXY FieldInfo +0x10: the effect's own wind vector (smokeWind for kind 0x20, emitterMove)
+view 2dd0 float windX the own wind x
+view 2dd4 float windY the own wind y
+2dd8 uint64_t windZW FieldInfo +0x18
+view 2dd8 float windZ the own wind z (FieldInfo+0xa18 scaled for smoke)
+view 2ddc uint32_t windW the own wind w
+2de0 uint64_t motion20 FieldInfo +0x20
+view 2de0 uint32_t wind pointer to the wind vector added to the velocity (fx + 0x2dd0 when 0, particleInitFx; particleSpawnFrom mixes parents')
+view 2de4 uint32_t bounceMin (float) restitution range low (particleMove)
+2de8 uint64_t motion28 FieldInfo +0x28
+view 2de8 uint32_t bounceMax (float) restitution range high; the flame scale for kind 0x15 (emitterMove, particleInitFx)
+view 2dec uint32_t dragRampAge (float) drag ramps in before this age; scaled by k (particleInitFx)
+2df0 uint64_t light0 FieldInfo +0x30: point light intensity range
+view 2df0 uint32_t lightMin (float) light intensity low (flicker range, particleMove)
+view 2df4 uint32_t lightMax (float) light intensity high; scaled by sqrt(scale)
+2df8 uint64_t light8 FieldInfo +0x38
+view 2df8 uint32_t lightTurnAge (float) the light fades in until this age, then out; flicker stops after it
+view 2dfc uint32_t lightFadeOut (float) fade-out time: lightFallRate = -lightMax / it
+2e00 uint64_t lightRates FieldInfo +0x40
+view 2e00 uint32_t lightRiseRate (float) fade-in / flicker step: (lightMax - lightMin) / 8 (flicker) or / lightTurnAge
+view 2e04 uint32_t lightFallRate (float) fade-out step: -lightMax / lightFadeOut
+2e08 uint64_t motion48 FieldInfo +0x48
+view 2e08 uint32_t dragRampInverse (float) 1 / dragRampAge when above 0 (particleInitFx)
+2e10 uint32_t particleFlags ParticleInfo[type] +0 (0x30 bytes copied by particleInitFx): 1 random frame, 2 frame clamped by age, 4 frame from the random bits, 8 no colour bit 0, 0x10 ignores overload; kind 7 clears it
+2e14 uint32_t overloadLimit (float) above this timerGetOverloadScale the emit and spawn rates are cut (particleEmit, particleSpawnFrom, particleInitFx)
+2e18 uint32_t randomSizeMin (float) particles' random size range low (particleMove, when randomSizeMax > 0)
+2e1c uint32_t randomSizeMax (float) random size range high
+2e20 uint32_t growBase (float) the size grown from (particleMove)
+2e24 uint32_t growRate (float) size growth rate, 0 none (particleMove, not kind 7); max w bound
+2e28 uint16_t growAge grows until this age, in proportion (particleMove)
+2e2a uint16_t lifetime particle lifetime in fields: dies at this age (particleMove); kind 6 counts it down instead; scaled by k
+2e2c uint32_t drawSize (float) a size given at creation (particleCreateFx size / f13); texSprite sprite size, lens flare size
+2e30 uint32_t spawnOffset (float) radius of the random offset of a self-spawned particle (particleSpawnFrom)
+2e34 uint32_t frameStep frame = age * this >> 12 (texSpritePacketBuild); from the frame count (+0x2e44)
+2e38 uint32_t colorStep colour index = age * this in 12-bit fixed point ((colours - 1) << 12) / lifetime (loadColors)
+2e3c uint32_t lightRange (float) point light range / intensity (plightSetRange in particlePrepDraw; flickers in particleMove); scaled by sqrt(scale)
+2e40 uint32_t kind VisualInfo[type] +0 (32 bytes copied): the packet kind, 1 line, 2 sprite, 3 texSprite, 4 stripe, 6 electric arc, 7 sprine, 8 kite, 9 rain, 10 lens flare (particlePrepDraw jump table 0x4f31b0)
+view 2e44 uint8_t frameMaskByte the frame mask's low byte (shifted << 2 into the random-bits mask)
+2e44 uint32_t frameMask last frame / frame mask (31 for 32 frames) (texSpritePacketBuild)
+2e48 uint32_t texture TextureInfo index of the texture set (sprite/texSprite/electricArc packets)
+2e4c uint32_t colorCount number of colours of the colour sequence (fewer than 2: one colour for all)
+2e50 uint32_t colorSequence colorSequenceMap index (1-based) of the colours; electricArcPacketBuild stores the colours' address here
+2e54 uint32_t depthBias (int) subtracted from z for the draw sort (lens flare)
+2e58 uint32_t alpha the GS ALPHA_1 register value of the packet (0x48, 0x44 additive)
+2e5c uint32_t lightFlags point light: 0x3000000 has one, 0x2000000 made at init, 0x4000000 flickers; the low three bytes its r, g, b
+2e60 uint32_t positions the particle positions list (16 bytes a particle, w the size) in the packet buffer
+2e64 uint32_t velocities the particle velocities list (16 bytes a particle, w the age as a float) in the packet buffer
+2e68 uint32_t texList the TEX0 list / tail in the packet (after the GIF tag), 0 at init
+2e6c uint32_t light the point light handle (plightCreateExplodeLight), 0 none
+2e70 uint32_t count the live particle count (also the arc's point count)
+view 2e70 uint8_t countByte the count's low byte (tested alone)
+2e74 int32_t capacity the most particles (stripe budget: maxParticles +0x10)
+view 2e74 uint8_t capacityByte the capacity's low byte
+2e78 uint32_t parent the effect this one spawns from / follows (particleSpawnFrom, emitterMove)
+2e7c uint32_t companion the companion effect made with this one (particlePostInitFx); loses flag 8 when this one is freed

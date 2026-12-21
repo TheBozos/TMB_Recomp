@@ -1,0 +1,60 @@
+# HierScratchpad: the hierarchy renderer's state in the scratchpad (0x70000000; hierTraverseAsm keeps it in s0 all along and texmActivateTextureAsm / pktAddVu1ObjAsm read it through s0; hierInitCntsAsm, hierCacheForAsm set parts of it); only its head here (the node stack at +0x2000 lies beyond)
+instances 0 400 0
+38 uint32_t extraBlock a block pointer: when set pktAddVu1ObjAsm adds the +0x200 quadword and vf7..vf9, and (with +0x8c, fp bit 4 clear) scales the object's colour x, y, z by its +0x80..+0x88 floats
+44 uint32_t useCounter texmActivateTextureAsm's use counter: ++ per texture activation; a slot's last use takes it
+48 uint32_t binSlots the per-bank VRAM slot tables (0x960 bytes a bank, 8 per slot: last use, texture index, base; TexBinE)
+4c uint32_t limit0 0x9990000 at hierInitCntsAsm (a traversal limit)
+50 uint32_t limit1 0x9990000 at hierInitCntsAsm (a traversal limit)
+54 uint32_t counter 0 at hierInitCntsAsm
+58 uint32_t vu1Context the VU1 context index (hierTraverseAsm's a1)
+64 uint32_t klod (float) the LOD factor (hierCacheForAsm's f13)
+68 uint64_t alpCountDword cleared as a doubleword by hierCacheForAsm (the alpha list count and the word after it)
+view 68 uint32_t alpCount the alpha list count (hierAlpList entries queued by hierTraverseAsm / hierObjectNode)
+70 uint32_t clear70 0 at hierCacheForAsm
+7c uint32_t binTable the per-bank slot count table (texAllBins: 8 bytes a bank; texmActivateTextureAsm's slot search)
+8c uint32_t blockScaleOn with extraBlock set (and fp bit 4 clear) pktAddVu1ObjAsm scales the colour by the block
+90 uint32_t extraQuadsOn when set pktAddVu1ObjAsm adds the +0x1f0, +0x120 (fp bit 9) or +0x150 three, +0x190 and +0x180 quadwords
+94 uint32_t lightsStart where the object's light quadwords start in the packet (pktAddVu1ObjAsm sets it and returns it in v0)
+9c uint32_t vu0BlockOn when set (and vi14) pktAddVu1ObjAsm adds the +0x3d0 quadword and the VU0 registers (hierTraverseAsm reads it too)
+a4 uint32_t savedS1 texmActivateTextureAsm's slot search saves s1 here
+a8 uint32_t savedS2 texmActivateTextureAsm's slot search saves s2 here
+ac uint32_t savedS3 texmActivateTextureAsm's slot search saves s3 here
+b8 uint32_t savedT8 texmActivateTextureAsm reloads t8 from it after the slot search
+c4 uint32_t bankSlots the bank's slot table during texmActivateTextureAsm's slot search (binSlots + bank * 0x960)
+c8 uint64_t savedRa texmActivateTextureAsm's return address while its inner subroutines run
+d0 uint32_t savedA3 texmActivateTextureAsm's slot search saves a3 here
+dc uint32_t mscalDefault an MSCAL word (pktAddVu1ObjAsm, by the fp flags)
+array 1b0 uint32_t mscalWords 12  # the MSCAL words pktAddVu1ObjAsm picks by fp bits 1..3, 5..6, 8, 10, s6 and t8 (+0x1d4..+0x1dc with the object's +0x64)
+280 uint32_t mscalNoDraw the MSCAL word with fp bit 12 (pktAddVu1ObjAsm, after a zero quadword)
+view c8 uint32_t savedRaLow savedRa's low word (texmActivateTextureAsm reads it back as a word)
+10 uint16_t matDepth the matrix-stack depth (hierTraverse scale node: +1, pushed with the children; hierPushAsm a1)
+12 uint16_t eoIndex the low half of eoCnt when a node adds an eye offset (hierTraverse scale / translate nodes)
+18 uint32_t gsContext the current GS context / eo of the walk (a node's +4 when set; pushed with the children)
+1c uint32_t fade (float) pushed with the children (hierPushAsm's float argument)
+20 uint32_t animState the animation state of the walk (pushed with the children, hierAnimTransNode)
+30 uint32_t stackTop the next free hierStack entry (0x30 bytes each; hierPushAsm moves it up, hierPop down)
+34 uint32_t stackDepth the number of hierStack entries pushed (hierPop: empty at 0)
+e0 uint32_t defaultGsCtx ctxGetDefaultGSCtx() at hier/hier2p start
+member 290 Vu1DmaPkt 1 alphaPkt the alpha objects' VU1 packet (pktInitVu1Dma(spr +0x290, hierAlphaPkt...), pktInitReverseAlphaOT, pktAttachAlphaOT; +0x298 its cursor, hierObjectNode's alpha packet)
+2b4 uint32_t objsDrawn objects drawn this pass (hierObjectNode ++, 0 at hier/hier2p start)
+2b8 uint32_t vu1Size running VU1 size of the objects (hierTraverseAsm adds hierobject +0xe; 0 at hier/hier2p start)
+member 300 Vu1DmaPkt 1 objPkt the opaque objects' VU1 packet (pktInitVu1Dma(spr +0x300, hierObjPkt...)); copied to dmaVu1 at the end of hier; +0x308 its cursor (hier2ndDmaPtr in hier2p)
+3c uint32_t renderMode the render mode pktAddVu1Obj reads (scratchpad +0x3c): 1 picks the mode-1 MSCAL programs (0xb0 / 0xd68 / 0xd08)
+40 uint32_t texActivateArg hierTraverseAsm passes it as a3 to texmActivateTextureAsm (object draw / alpha link)
+5c uint32_t ctrlNext the node hierCtrlNode leaves here (hierTraverseAsm passes scratchpad +0x5c as a1, then goes on with it)
+60 uint8_t lodFlag 1, or the extraBlock's byte +0xf (hierTraverseAsm start); read as a word before the VU0 0x808 call
+view 6c uint32_t queuedObjs the objects queued with pktAddVu1ObjAsm since the last VIF1 kick (hierTraverseAsm ++, 0 at the kick)
+98 uint32_t animTransOut hierAnimTransNode's output (a2 = scratchpad +0x98): 0 pops the stack, else the children are walked
+220 uint64_t savedS0 hierTraverseAsm's saved s0
+240 uint64_t savedS4 hierTraverseAsm's saved s4
+248 uint64_t savedS5 hierTraverseAsm's saved s5
+250 uint64_t savedS6 hierTraverseAsm's saved s6
+258 uint64_t savedS7 hierTraverseAsm's saved s7
+260 uint64_t savedFp hierTraverseAsm's fp kept over the object calls
+268 uint64_t savedGp hierTraverseAsm's gp kept over the object calls
+270 uint64_t savedSp hierTraverseAsm's sp kept over the object calls (sp holds the alpha packet cursor meanwhile)
+2b0 uint32_t lastBounds the bounds word (s4) of the last object drawn (hierTraverseAsm)
+2bc uint32_t dmaKicked set (to the scratchpad address) once hierTraverseAsm kicked the VIF1 channel; a set one waits on BC0F
+3b0 uint32_t savedF20 (float) hierTraverseAsm's saved f20
+3b8 uint32_t savedF21 (float) hierTraverseAsm's saved f21
+3c0 uint32_t savedF22 (float) hierTraverseAsm's saved f22

@@ -1,0 +1,4 @@
+# ResetKey: one key's header in a reset file's key stream (ResetObj +0xc on: {type, size, data...}, size counting the header; resetcom::writeKeys writes them, resetcom::read walks them by size and hands each to readKey, write closes the stream with the end key)
+instances 0 8 0
+0 uint32_t type (int32_t) the key's type: 1 end, 2 background colour, 3 ambient, 4 fog, 5 parallel lights, 7 time of day, 10 players, 2000.. reset's own keys
+4 uint32_t size (int32_t) the key's size in bytes, its header included (the next key follows at +size)

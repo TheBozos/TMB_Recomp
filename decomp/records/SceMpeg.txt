@@ -1,0 +1,12 @@
+# SceMpeg: Sony libmpeg's decoder handle (sceMpeg, 0x48 bytes; the game keeps one pointer in theSceMpeg): the picture size, frame count, time stamps and the decoder's private context (sys)
+instances 0 48 0
+0 uint32_t width (int32_t) the picture width; _initSeq sets it from the sequence header's macroblock width * 16 when it changes
+4 uint32_t height (int32_t) the picture height; _initSeq sets it with width
+8 uint32_t frameCount (int32_t) frames decoded
+10 uint64_t pts the last picture's presentation time stamp
+18 uint64_t dts its decode time stamp
+20 uint64_t flags the picture's flags
+28 uint64_t pts2nd the second field's presentation time stamp
+30 uint64_t dts2nd the second field's decode time stamp
+38 uint64_t flags2nd the second field's flags
+40 uint32_t sys the decoder's private context (MpegContext *; _Error, _sequenceHeader, _initSeq, _markOutput, sceMpegDisp*, sceMpegSetDecodeMode)

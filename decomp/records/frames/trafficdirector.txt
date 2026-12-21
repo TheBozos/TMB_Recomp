@@ -1,0 +1,65 @@
+# trafficdirector.cpp's stack frames: offsets from sp once the routine opened its frame
+frame getSegmentDensity__15HighwayDirectori HighwayDirectorGetSegmentDensityFrame 50
+40 uint32_t savedF20 (float)
+
+frame init__15HighwayDirectorP7HighwayP7Vehicleiif HighwayDirectorInitFrame a0
+90 uint32_t savedF20 (float)
+
+frame getSegmentDensityMask__15HighwayDirectorif HighwayDirectorGetSegmentDensityMaskFrame 80
+70 uint32_t savedF20 (float)
+
+frame populateSegment__15HighwayDirectorii HighwayDirectorPopulateSegmentFrame 80 anywhere
+60 uint32_t savedF20 (float)
+68 uint32_t savedF21 (float)
+70 uint32_t savedF22 (float)
+
+frame notifyOfOncoming__15HighwayDirectorP7Vehicle HighwayDirectorNotifyOfOncomingFrame 60 anywhere
+40 uint64_t savedRa
+50 uint32_t savedF20 (float)
+
+frame getVehicleSection__15HighwayDirectorP7Vehicle HighwayDirectorGetVehicleSectionFrame 80
+70 uint32_t savedF20 (float)
+
+frame update__15TrafficDirector TrafficDirectorUpdateFrame 60
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedRa
+50 uint32_t savedF20 (float)
+58 uint32_t savedF21 (float)
+
+frame update__15HighwayDirectorP7Vehicle HighwayDirectorUpdateFrame b0
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedS4
+50 uint64_t savedS5
+60 uint64_t savedS6
+70 uint64_t savedS7
+80 uint64_t savedFp
+90 uint64_t savedRa
+a0 uint32_t savedF20 (float)
+a8 uint32_t savedF21 (float)
+
+frame update__15HighwayDirectorP7VehicleT1 HighwayDirectorUpdate2Frame e0
+0 uint32_t carSegment car's segment (getVehicleSegment), index 0
+4 uint32_t car2Segment car2's segment, index 1
+10 uint32_t carMask car's density mask (getSegmentDensityMask ORed), sp + 0x10 + 4 * index
+14 uint32_t car2Mask car2's density mask
+20 uint32_t creditBase this + 0x14, the records' spawn credits (+ 12 * index)
+24 uint32_t lastSegmentBase this + 0xc, the records' last segments
+28 uint32_t clockBase this + 0x10, the records' clocks
+30 uint64_t savedS0
+40 uint64_t savedS1
+50 uint64_t savedS2
+60 uint64_t savedS3
+70 uint64_t savedS4
+80 uint64_t savedS5
+90 uint64_t savedS6
+a0 uint64_t savedS7
+b0 uint64_t savedFp
+c0 uint64_t savedRa
+d0 uint32_t savedF20 (float)
+d8 uint32_t savedF21 (float)

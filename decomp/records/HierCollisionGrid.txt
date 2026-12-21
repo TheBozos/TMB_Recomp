@@ -1,0 +1,10 @@
+# HierCollisionGrid: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 24 0
+4 int16_t rowLength cells per row (cell = row * rowLength + column)
+8 float cellSize cell edge length
+c float minX grid minimum x
+10 float minY grid minimum second coordinate (comments call it z)
+14 float maxX grid maximum x
+18 float maxY grid maximum second coordinate
+1c uint32_t csCells array of CsList (4 bytes each), one per cell, of the moving cs objects
+20 uint32_t cells HierGridCell* per cell, inline from +0x20 (base is grid + 4 * cell)

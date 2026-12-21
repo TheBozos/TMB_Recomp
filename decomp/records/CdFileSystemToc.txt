@@ -1,0 +1,35 @@
+# CdFileSystemToc: the cached CD directory tree (cdFileSystemToc, 0x8000 bytes) fileMakeDirTree builds from the
+# disc's ISO 9660 directories: 0x20-byte entries (CdFileSystemEntry: name, extent, flags, child count, size, first
+# child pointer), a directory's child pointer list running on from its +0x1c over the slots after it (room left by
+# fileMakeDirTree: 0xa0 bytes per directory sector), then its children's entries. The layout is the disc's: runs of
+# entries (entries<offset>) and of child pointers (childPtrs<offset>) as the census saw them. Read by fileCdSearchFile,
+# fileHierAddrOfSect, filePrintCdFiles (any entry as the base: the record's fields are the entry at 0).
+size 8000
+starts 496c00
+member 0 CdFileSystemEntry 1 root  # the root directory ("."), slots 0..1f
+array 20 uint32_t childPtrs20 40  # child entry pointers: the list of the directory before, continued from its +0x1c
+member c0 CdFileSystemEntry 4 entriesc0  # entries, slots c0..13f
+array 140 uint32_t childPtrs140 40  # child entry pointers: the list of the directory before, continued from its +0x1c
+member 1e0 CdFileSystemEntry 1 entries1e0  # entries, slots 1e0..1ff
+array 200 uint32_t childPtrs200 248  # child entry pointers: the list of the directory before, continued from its +0x1c
+member 5e0 CdFileSystemEntry 3 entries5e0  # entries, slots 5e0..63f
+array 640 uint32_t childPtrs640 88  # child entry pointers: the list of the directory before, continued from its +0x1c
+member 7a0 CdFileSystemEntry 13 entries7a0  # entries, slots 7a0..93f
+array 940 uint32_t childPtrs940 80  # child entry pointers: the list of the directory before, continued from its +0x1c
+member a80 CdFileSystemEntry 1 entriesa80  # entries, slots a80..a9f
+array aa0 uint32_t childPtrsaa0 120  # child entry pointers: the list of the directory before, continued from its +0x1c
+member c80 CdFileSystemEntry 1 entriesc80  # entries, slots c80..c9f
+array ca0 uint32_t childPtrsca0 16  # child entry pointers: the list of the directory before, continued from its +0x1c
+member ce0 CdFileSystemEntry 1 entriesce0  # entries, slots ce0..cff
+array d00 uint32_t childPtrsd00 56  # child entry pointers: the list of the directory before, continued from its +0x1c
+member de0 CdFileSystemEntry 4 entriesde0  # entries, slots de0..e5f
+array e60 uint32_t childPtrse60 56  # child entry pointers: the list of the directory before, continued from its +0x1c
+member f40 CdFileSystemEntry 2 entriesf40  # entries, slots f40..f7f
+array f80 uint32_t childPtrsf80 112  # child entry pointers: the list of the directory before, continued from its +0x1c
+member 1140 CdFileSystemEntry 1 entries1140  # entries, slots 1140..115f
+array 1160 uint32_t childPtrs1160 40  # child entry pointers: the list of the directory before, continued from its +0x1c
+member 1200 CdFileSystemEntry 3 entries1200  # entries, slots 1200..125f
+array 1260 uint32_t childPtrs1260 8  # child entry pointers: the list of the directory before, continued from its +0x1c
+member 1280 CdFileSystemEntry 1 entries1280  # entries, slots 1280..129f
+array 12a0 uint32_t childPtrs12a0 88  # child entry pointers: the list of the directory before, continued from its +0x1c
+member 1400 CdFileSystemEntry 750 entries1400  # entries, slots 1400..71bf

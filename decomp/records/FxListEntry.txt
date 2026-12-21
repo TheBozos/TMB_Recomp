@@ -1,0 +1,5 @@
+# FxListEntry: one entry of fxList (GameBss +0x246f80, 64 of 12 bytes, one per Fx slot): the effect's links in the active (fxActiveTop) or inactive (fxInactiveTop) list (particleInitForReplay, particleKillAllFx, particleElectricArcPairs, particleMove)
+instances 0 c 0
+0 uint32_t inUse 1 while the effect is on the active list, 0 once freed
+4 uint32_t previous the previous effect's id in its list, -1 at the head
+8 uint32_t next the next effect's id in its list, -1 at the end

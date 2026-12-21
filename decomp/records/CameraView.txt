@@ -1,0 +1,4 @@
+# CameraView: a view's block in the Camera (+0x20 + view * 0x390: +0x24 set to 3, vectors at +0x70, +0x80, +0x90).
+instances 3a3c40 390 4
+0 uint32_t cs the view's collision space (viewGetViewCs(i)), also stored in Camera +0x42a0[i] (Camera::Init)
+4 uint32_t followMode set 3 by SetCameraToFollowVehicle (with the block's vectors +0x70, +0x80, +0x90); no reader seen

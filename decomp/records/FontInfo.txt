@@ -1,0 +1,20 @@
+# FontInfo: the game's fontInfo (0x20 bytes each, 2 fonts): a font's glyph cell sizes, character sizes, pen and colour (font.cpp). Positions in 12.4 fixed point.
+size 20
+starts 504540 504560
+0 uint16_t cellStepU glyph cell width in the font texture: u = (glyph & 7) * this + 8 (fontBuildPrim); fontInit 0x100
+2 uint16_t cellStepV glyph cell height in the texture: v = (glyph >> 3) * this + 8 (fontBuildPrim); fontInit 0x100
+4 uint16_t glyphSizeU sprite width in texels, second UV = u + this (fontBuildPrim); fontInit 0xc0, fontSetCharWidth
+6 uint16_t glyphSizeV sprite height in texels, second UV = v + this (fontBuildPrim); fontInit 0xf0
+8 uint16_t charWidth on-screen character width (sub-pixels): XYZ2 x = pen x + this (fontBuildPrim); fontSetCharSizes*
+a uint16_t charHeight on-screen character height (sub-pixels): XYZ2 y = pen y + this (fontBuildPrim); fontSetCharSizes*
+c int16_t lineHeight line height: '\n'/'\v' move the pen down by it (fontSpritePrint), row * this (fontSetCursorAtColumnRow)
+e int16_t advance character advance: the pen x moves on by it per glyph (fontBuildPrim); charWidth + spacing << 4 (fontSetSpacing)
+10 uint16_t penX pen x (fontSpritePrintXY x * 16; moved by fontBuildPrim/fontSpritePrint)
+12 uint16_t penY pen y (fontSpritePrintXY y * 16; moved down a line by '\n')
+14 uint16_t lineStartX the line's start x, the margin '\r' and '\n' return to (fontSpritePrintXY, fontSetCursorAtColumnRow)
+16 uint16_t initLimit set 0x1400 (320 in 12.4) by fontInit; no reader seen (a right edge, by its value)
+18 uint8_t red colour red (fontSetColor; RGBAQ in fontSetColorGifTag)
+19 uint8_t green colour green (fontSetColor)
+1a uint8_t blue colour blue (fontSetColor)
+1b uint8_t alpha colour alpha, 0x80 (fontSetColor)
+1c uint32_t centred 1 = centre the text on lineStartX (fontSpritePrintCentered*); fontSpritePrint clears it at the end

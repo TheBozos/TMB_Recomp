@@ -1,0 +1,8 @@
+# RainSound: the rain loops (the game's class RainSound, at LevelObjectSound +0xe8; initRainSound, updateRainSound). Size 0x18: initRainSound clears +0x0..+0x14 and the transformer sound follows at LevelObjectSound +0x100.
+instances 0 18 0
+0 uint32_t lightLoop +0x0: light rain loop, one player (gLevelBank sound 0xa or 1)
+4 uint32_t heavyLoop +0x4: heavy rain loop, one player (gLevelBank sound 9)
+8 uint32_t lightPairLoopA +0x8: light rain, several players, first of the pair (sound 0x16 or 0x20)
+c uint32_t lightPairLoopB +0xc: light rain, several players, second of the pair (sound 0x17 or 0x21)
+10 uint32_t heavyPairLoopA +0x10: heavy rain, several players, first of the pair (sound 0x14)
+14 uint32_t heavyPairLoopB +0x14: heavy rain, several players, second of the pair (sound 0x15)

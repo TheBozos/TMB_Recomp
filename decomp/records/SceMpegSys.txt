@@ -1,0 +1,17 @@
+# SceMpegSys: libmpeg's private decoder state (sceMpeg.sys, +0x40 of a SceMpeg), allocated inside the work area sceMpegCreate is given; only the fields mpeg.cpp's small entry points touch. Size: as far as those fields reach.
+instances 0 118 0
+94 uint32_t decodeModeNi sceMpegSetDecodeMode's second argument (ni)
+98 uint32_t decodeModeNp sceMpegSetDecodeMode's third argument (np)
+9c uint32_t decodeModeNb sceMpegSetDecodeMode's fourth argument (nb)
+cc uint32_t dispWidth the display width (sceMpegDispWidth returns it)
+d0 uint32_t dispHeight the display height (sceMpegDispHeight returns it)
+d8 uint32_t imageBuff the decoder's image buffer (sceMpegSetImageBuff stores its argument)
+e8 uint32_t brokenLink the broken-link flag (sceSetBrokenLink swaps in its argument and returns the old one)
+8 uint32_t outputState (int32_t) _markOutput reads it and sets 2 when a picture is output
+c uint32_t callbacks the callback list; _Error dispatches the error callback (_dispatchMpegCallback, type 0) when it is set
+ac uint32_t totalFrames (int32_t) _markOutput copies the global o_totalFrames into it
+d4 uint32_t seqHeaderReset (int32_t) cleared by _sequenceHeader as a sequence header starts
+fc uint32_t refBuffer0 the first reference frame buffer (_alalcAlloc'd from +0x108 by _initSeq: width * height * 0x180 / 256 bytes, 64-aligned)
+100 uint32_t refBuffer1 the second reference frame buffer (_initSeq)
+104 uint32_t refBuffer2 the third reference frame buffer (_initSeq)
+member 108 Alalc 1 alalc  # the reference buffers' allocator: _initSeq frees it (_alalcFree) and allocates the three buffers from it

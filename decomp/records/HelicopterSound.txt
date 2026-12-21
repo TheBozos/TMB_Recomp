@@ -1,0 +1,4 @@
+# HelicopterSound: a helicopter's rotor loop (the game's class HelicopterSound; init/update/terminateHelicopterSound). Size 8: the handle and findApproachingSpeed's distance at +0x4 (no constructor or new seen).
+instances 0 8 0
+0 uint32_t loopHandle +0x0: rotor loop handle, the sound by level (updateHelicopterSound, terminateLoop(this))
+4 uint32_t lastDistance +0x4: (float) findApproachingSpeed's distance for the doppler pitch (updateHelicopterSound)

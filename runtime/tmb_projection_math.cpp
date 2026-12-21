@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Audited projection/weather helper boundaries; no VU register or memory transport.
 #include "tmb_port.h"
+#include "tmb_original.h"
+#include "tmb_native_blocks.h"
 #include "tmb_projection_math.h"
 #include "bozo/libs/libraries.h"
 #include <cstdio>
@@ -25,11 +27,7 @@ namespace tmb::math
         } statistics;
         uint8_t *span(Runtime *rt, uint32_t address, uint32_t bytes)
         {
-            address &= ~15u;
-            const auto offset = bozo::GuestMemory::flatOffset(address,bytes);
-            if (offset < 0 || uint64_t(offset)+bytes > bozo::kFlatVu0Offset)
-                throw bozo::libs::BadAccess{address,bytes};
-            return rt->memory.flat()+offset;
+            return tmb::blocks::quadSpan(rt, address, bytes); // a native block's home, else guest memory
         }
         bool checking()
         {
@@ -43,7 +41,7 @@ namespace tmb::math
             Record saved, expected;
             std::memcpy(&saved,out,sizeof(saved));
             auto copied = *ctx;
-            original(ram,&copied,rt);
+            tmb::original(original, ram, &copied, rt);
             std::memcpy(&expected,out,sizeof(expected));
             std::memcpy(out,&saved,sizeof(saved));
             if (std::memcmp(&result,&expected,sizeof(result))) throw std::runtime_error("native projection record differs from original");
@@ -53,7 +51,7 @@ namespace tmb::math
         {
             const uint32_t caller = getRegU32(ctx,31);
             if (!bozo::port::nativeGraphics(rt) || (caller!=kScreenReturn && caller!=kWeatherPointReturn))
-            { mathfMulVec4x4__FPA3_fP8_fvectorT1_0x1da238(ram,ctx,rt); return; }
+            { tmb::original(mathfMulVec4x4__FPA3_fP8_fvectorT1_0x1da238, ram,ctx,rt); return; }
             Matrix matrix;
             Vector point;
             std::memcpy(&matrix,span(rt,getRegU32(ctx,4),64),64);
@@ -68,7 +66,7 @@ namespace tmb::math
         void weatherIdentity(uint8_t *ram, R5900Context *ctx, Runtime *rt)
         {
             if (!bozo::port::nativeGraphics(rt) || getRegU32(ctx,31)!=kWeatherIdentityReturn)
-            { mathfUnitMatrixAsm__FPA3_f_0x1db0f0(ram,ctx,rt); return; }
+            { tmb::original(mathfUnitMatrixAsm__FPA3_f_0x1db0f0, ram,ctx,rt); return; }
             auto *out = span(rt,getRegU32(ctx,4),64);
             const auto result = identityMatrix();
             compare(result,out,ram,ctx,rt,mathfUnitMatrixAsm__FPA3_f_0x1db0f0);

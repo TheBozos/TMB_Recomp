@@ -1,0 +1,95 @@
+# tire.cpp's stack frames: offsets from sp once the routine opened its frame
+frame tireInitJump__7Vehicleif VehicleTireInitJumpFrame 40
+30 uint32_t savedF20 (float)
+
+frame tireFixDrivableSlope__7VehicleP8_fvector VehicleTireFixDrivableSlopeFrame 30 anywhere
+20 uint32_t savedF20 (float)
+
+frame tirePlaneNormRotation__7VehicleP8_fvectorT1 VehicleTirePlaneNormRotationFrame 40
+0 uint32_t angle (float) the hierarchy's +0x68 angle - rot.z, bounded (boundFAngle's a0 points here)
+
+frame tireCheckInitialDeltaZ__7Vehicle VehicleTireCheckInitialDeltaZFrame 50
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedRa
+
+frame tireCalcLastRotChange__7Vehicleb VehicleTireCalcLastRotChangeFrame b0
+60 uint64_t savedS0
+70 uint64_t savedS1
+80 uint64_t savedS2
+90 uint64_t savedS3
+a0 uint64_t savedRa
+40 uint32_t[4] rph mathfRPHFromMatrix's out (s0): the rotation as RPH, turned by mulVec(+0xd0) into +0x200
+50 uint32_t[4] rotAxis mathfMatricesToRotAxis's out (s0): the axis/angle from +0x10 to +0xd0, read by mathfRotAxisToMatrix
+
+frame tireUpdateCarHeight__7Vehicle VehicleTireUpdateCarHeightFrame 80
+0 uint32_t negOffsetX (float) v = -(the tire's +0x20) x, mulTransVec's input at sp
+4 uint32_t negOffsetY (float) -(the tire's +0x24)
+8 uint32_t negOffsetZ (float) -(the tire's +0x28)
+10 uint32_t[4] turnedOffset v turned by mulTransVec(+0xd0) (s3), added into the position +0x1d0
+
+frame tireUpdateRotationFromPlane__7VehiclePA3_fP8_fvector VehicleTireUpdateRotationFromPlaneFrame 60
+8 uint32_t crossZ (float) the cross product's z (mathfCrossProduct into sp)
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedS3
+50 uint64_t savedRa
+
+frame tireUpdateCarRotation__7Vehicle VehicleTireUpdateCarRotationFrame 140
+40 uint32_t fixedPitch (float) the fixed RPH's x (sp+0x40) for states 7/8 (+-pi/2)
+44 uint32_t fixedRoll (float) the fixed RPH's y for states 4..6 (pi, +-pi/2)
+60 uint32_t diagonalX (float) a diagonal (mathfSubVector into sp+0x60), x
+64 uint32_t diagonalY (float) its y
+68 uint32_t diagonalZ (float) its z
+90 uint32_t keepLastRot 1 with +0x490 set and state 3, 6, 7 or 8: +0xd0 = sp * +0x110 and +0x1f14 = 1
+94 uint32_t tire2Point this + 0x1ca0 (tire 2's +0x30)
+98 uint32_t tire3Point this + 0x1d90 (tire 3's +0x30)
+9c uint32_t diagonalPtr sp + 0x60, the diagonal vector
+a0 uint64_t savedS0
+b0 uint64_t savedS1
+c0 uint64_t savedS2
+d0 uint64_t savedS3
+e0 uint64_t savedS4
+f0 uint64_t savedS5
+100 uint64_t savedS6
+110 uint64_t savedS7
+120 uint64_t savedFp
+130 uint64_t savedRa
+50 uint32_t[4] endOffset a diagonal end's offset (s1): mathfScaleVector, or mathfSetFVector then mulTransVec
+70 uint32_t[4] frontEnd the front diagonal end moved by endOffset (mathfAddVector into s0), then s5
+80 uint32_t[4] rearEnd the rear diagonal end moved by endOffset (mathfAddVector into s0), then s6
+
+frame tireUpdateTires__7Vehicle VehicleTireUpdateTiresFrame 150
+0 uint32_t vectorX (float) the plane rotation (mathfRotationFromVector into sp) x, later +0x1e0 normalized into sp
+10 uint32_t tiltX (float) the normalized +0x1e0's rotation (mathfRotationFromVector into sp+0x10) x
+18 uint32_t tiltZ (float) its z
+50 uint32_t tiltAngle (float) driveAnglesWord8 - tiltZ, bounded (boundFAngle), then cosf
+54 uint32_t oldTiresTouching the old +0x1ee0 (tiresTouching)
+58 uint32_t oldAirborne the old +0x1ef8 (airborne)
+5c uint32_t objectGround 1 when a tire's ground surface id is 0x20..0xbb7; set, the byte flags478Byte7 is cleared at the end
+60 uint64_t savedS0
+70 uint64_t savedS1
+80 uint64_t savedS2
+90 uint64_t savedS3
+a0 uint64_t savedS4
+b0 uint64_t savedS5
+c0 uint64_t savedS6
+d0 uint64_t savedS7
+e0 uint64_t savedFp
+f0 uint64_t savedRa
+100 uint32_t savedF20 (float)
+108 uint32_t savedF21 (float)
+110 uint32_t savedF22 (float)
+118 uint32_t savedF23 (float)
+120 uint32_t savedF24 (float)
+128 uint32_t savedF25 (float)
+130 uint32_t savedF26 (float)
+138 uint32_t savedF27 (float)
+140 uint32_t savedF28 (float)
+20 uint8_t[48] planeMatrixRows rows 1..3 of the plane matrix at sp+0x10 (mathfCopyMatrix from +0x190, refit by tireUpdateRotationFromPlane); row 1 handed to mathfRotationFromVector
+
+frame tireIsDrivableSlope__7VehicleP8_fvector VehicleTireIsDrivableSlopeFrame 50 anywhere
+8 uint32_t normalZ the normal copied to sp (mathfCopyVector), its z (float) (own frame: the tool missed open64(kFrame))

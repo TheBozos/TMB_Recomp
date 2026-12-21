@@ -1,0 +1,7 @@
+# Highway: one of the freeway level's highways (the game's class Highway; read by readHighwaysFromDisk to game + 0x15057c, the second at +0x2454 (TrafficDirector::init)), size 0x2454 from that stride.
+instances 0 2454 0
+member 0 Waypoint 580 waypoints  # room for 580 waypoints of 16 bytes (to +0x2440), rows of lanes waypoints; waypointCount used
+2440 uint32_t lanes waypoints per row (the file's word +4); index / lanes the row, % lanes the lane (getWaypointIndex users)
+2444 uint32_t waypointCount number of waypoints (the file's point count); clearWaypoints, isLaneClear's last row
+2448 uint32_t roadblockCount entries in roadblocks (setRoadblock appends, clearRoadblock drops; isRoadblockSet)
+array 244c uint32_t roadblocks 2  # rows blocked by the toll gates (setRoadblock; TrafficDirector::update sets 2 and 0x52)

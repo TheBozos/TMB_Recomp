@@ -1,0 +1,146 @@
+# Launcher: each vehicle's weapon launcher (Vehicle +0x2140; InitLauncher(this + 0x2140, this)).
+instances 259c90 2d00 8
+size 9dc
+0 uint32_t weapon embedded Launcher +0: selected weapon
+4 uint32_t fireBackward Launcher +4: fire rearward (combo 3), cleared after +0xa8 counts to 21
+94 uint32_t fireTimer Launcher +0x94: fire timer vs the weapon delay
+a0 uint32_t toggleWait Launcher +0xa0: frames before a weapon toggle (UpdateWeaponToggle)
+b4 uint32_t animRequestDelay launcher +0xb4; RequestAnimation delay, counted down by UpdateLauncher
+b8 int32_t animRequestWeapon launcher +0xb8; weapon/animation RequestAnimation asked for
+bc uint32_t specialReadyFrames launcher +0xbc; +1 per frame (UpdateLauncher), derby fires past 60, hal reset to 0
+c0 uint32_t specialRecover launcher +0xc0; set after grim/axle specials, blocks grimUpdate/axleUpdate until timer ends
+c4 uint32_t specialRecoverTimer launcher +0xc4; counts down (60/180) and clears specialRecover
+c8 uint32_t chargerCharging launcher +0xc8; charger special charging (UpdateLauncher)
+cc uint32_t chargerCharge launcher +0xcc; charge-up frames (HUD BuildChargeUpBar, FireSpecial missile count)
+d0 uint32_t chargerChargeMax launcher +0xd0; charge maximum (SKILL_CHARGE_MAX_CHARGE_UP*60 / CHARGER times)
+d4 uint32_t energy launcher +0xd4; jumps/freeze/shields energy (ENERGY_MAX), HUD energy bar, combos spend it
+d8 uint32_t energyMax launcher +0xd8; ENERGY_MAX, HUD energy bar divisor
+dc uint32_t machineGunShotTimer launcher +0xdc; FireMachineGun shot timer
+e0 uint32_t machineGunHeat launcher +0xe0; FireMachineGun heat, HUD overheat bar
+e4 uint32_t machineGunHeatMax launcher +0xe4; MACHINE_GUN_OVERHEAT*60, HUD overheat bar divisor
+e8 uint32_t machineGunOverheated launcher +0xe8; 1 while overheated (FireMachineGun, Hud::updateMachineGunOverheat)
+ec uint32_t machineGunBarrelPaused launcher +0xec; barrel animation paused once (FireMachineGun)
+f0 uint32_t muzzleToggle launcher +0xf0; alternates left/right muzzle (InitWeapon, UpdateEnvWeapon turret)
+f4 uint32_t megaGunsCheat launcher +0xf4; cheat code word (Save/RestorePlayerCodes, combos): MG damage doubled, homing
+210 uint32_t disabled launcher +0x210; set: fire input, StartAnimation, reticles skipped; cleared by InitLauncher
+214 uint32_t skillShotCharging launcher +0x214; skill shot reticle up (first press), FireCurrentWeapon
+218 uint32_t skillReticleTimer launcher +0x218; SKILL_RETICLE_TIME*60, counted down by UpdateLauncher
+21c uint32_t skillTargetInReticle launcher +0x21c; target inside the skill reticle (HUD BuildReticleStuff)
+220 uint32_t skillInsideTime launcher +0x220; time inside reticle; shots = this*10/skillInsideTimeMax
+224 uint32_t skillInsideTimeMax launcher +0x224; SKILL_INSIDE_RETICLE_TIME*60
+240 uint32_t satellitesOut launcher +0x240; the three satellites launched (FireCurrentWeapon)
+244 uint32_t satelliteIndex launcher +0x244; 0..2 while CreateWeapon makes each satellite
+254 uint32_t weaponReticle launcher +0x254; satellite/wrecking-ball reticle object (GetSatelliteReticle)
+258 uint32_t zoomiesActive launcher +0x258; zoomie salvo running (UpdateZoomies)
+25c uint32_t zoomieFrames launcher +0x25c; zoomie salvo frame count
+260 uint32_t envAttackRunning launcher +0x260; environment weapon running (UpdateEnvWeapon)
+264 uint32_t envAttackTimer launcher +0x264; env attack countdown (180/120), forced to 1 to end it
+268 uint32_t gasCanOut launcher +0x268; a gas can is out (HUD blinks weapon 4)
+26c uint32_t gasCan launcher +0x26c; the gas can Weapon out (KillWeapon clears)
+270 uint32_t gasCanDrop launcher +0x270; next/current can is dropped, not thrown (combo, DetonateWeapon)
+274 uint32_t specialRechargeTimer launcher +0x274; counts to specialRechargeMax, then special ammo +1
+278 uint32_t specialRechargeMax launcher +0x278; SLOW/MEDIUM/FAST_RECHARGE_MAX by car kind
+27c uint32_t specialActive launcher +0x27c; special running after firing (UpdateSpecial)
+280 uint32_t specialTimer launcher +0x280; special duration countdown, clears specialActive at 0
+290 uint32_t turretAngleX launcher +0x290; turret/gun pitch (float), eased by Update{Hearse,Tanker,CopSUV,...}
+294 uint32_t turretAngleY launcher +0x294; turret middle angle (float, mostly 0)
+298 uint32_t turretAngleZ launcher +0x298; turret heading (float)
+2a0 uint32_t turretNode_23e0 launcher +0x2a0; turret/arm model node (matrix at +0x10), attachAdd kinds 30/32
+2a4 uint32_t towCableNode launcher +0x2a4; tow truck cable node (attachAdd kind 32), UpdateTowTruck
+2f4 uint32_t specialTarget launcher +0x2f4; Vehicle* aimed/struck by the special (GetClosestCar, HUD reticle)
+2f8 uint32_t specialAimCs launcher +0x2f8; cs aimed at (target model or arena point)
+2fc uint32_t sweetToothArmed launcher +0x2fc; sweet tooth head out (camera, collision, AI check it)
+300 uint32_t sweetToothFolding launcher +0x300; head folding back in (UpdateSweetTooth)
+308 uint32_t specialPartDelay launcher +0x308; kind 0xe0 countdown before animation part 4 (UpdateLauncher)
+33c uint32_t derbyArcSide launcher +0x33c; derby arc state/edge 1-4 (front/side damage)
+340 uint32_t derbyArcTimer launcher +0x340; derby arc countdown (UpdateDerby)
+344 uint32_t derbyIdleArcAngle launcher +0x344; float angle of the idle arc around the car
+348 uint32_t towHookReady launcher +0x348; set to 1 when the tow hook is made (InitLauncher)
+34c uint32_t towHook launcher +0x34c; tow truck hook cs (csCreate)
+350 uint32_t towCableEndX launcher +0x350; cable end (float), eased (UpdateTowTruck)
+354 uint32_t towCableEndY launcher +0x354; cable end (float)
+358 uint32_t towCableEndZ launcher +0x358; cable end (float)
+370 uint32_t wreckingBallOut launcher +0x370; tow truck ball out (FireSpecial)
+374 uint32_t copLaserOnTarget launcher +0x374; cop SUV gun within 15 degrees of target (HUD)
+378 uint32_t lockedOn launcher +0x378; set on a TARGET car: locked on (Spectre/skill, HUD reticle)
+37c uint32_t targeted launcher +0x37c; set on a TARGET car by laser/arc specials, cleared when dropped
+380 uint32_t taxiForceFire launcher +0x380; forces the taxi special to fire (UpdateLauncher)
+384 uint32_t hearseGunPopup launcher +0x384; hearse level car: fire forced (combo sets, UpdateLauncher clears)
+38c uint32_t shadowOut launcher +0x38c; hearse shadow out (FireSpecial, aiCheckShadowDetonation)
+390 uint32_t shadowWeapon launcher +0x390; the shadow Weapon (InitWeapon sets, KillWeapon clears)
+3c4 uint32_t salvoStamp launcher +0x3c4; timerGetCurTics of the last salvo, matched to Weapon +0x20 by RockHD/SkillHD
+3c8 uint32_t salvoHits launcher +0x3c8; hits of that salvo (SkillHD/RockHD count up)
+6bc uint32_t specialFx launcher +0x6bc; particle fx (flame), -1 none, killed by UpdateSpecial/freeze
+6c0 uint32_t specialHitFx launcher +0x6c0; particle fx at the flame hit, -1 none
+6c4 uint32_t warningShots launcher +0x6c4; set: GetLockOn makes warning shots; copied to Weapon +0x34 (aiSetAggressiveness)
+6e0 uint32_t soundSkillStamp launcher +0x6e0, LauncherSound +0x0; field count of last skill weapon sound (activateWeaponSound 11/12)
+6e4 uint32_t soundChargerStamp launcher +0x6e4, LauncherSound +0x4; field count of last weapon 17 sound
+6e8 uint32_t soundRockStamp launcher +0x6e8, LauncherSound +0x8; field count of last playRockSound
+6f4 uint32_t soundReticleLoop launcher +0x6f4, LauncherSound +0x14; skill reticle loop handle
+6f8 uint32_t soundInsideLoop launcher +0x6f8, LauncherSound +0x18; inside-reticle loop handle
+6fc uint32_t soundIncomingLoop launcher +0x6fc, LauncherSound +0x1c; skill incoming loop handle
+700 uint32_t soundChargeUpLoop launcher +0x700, LauncherSound +0x20; charger charge-up loop handle
+704 uint32_t soundOverchargeLoop launcher +0x704, LauncherSound +0x24; charger overcharge loop handle
+70c uint32_t soundTankCarTorchLoop launcher +0x70c, LauncherSound +0x2c; tank car torch loop handle
+710 uint32_t soundFoldOutLoop launcher +0x710, LauncherSound +0x30; sweet tooth folding out handle
+714 uint32_t soundFoldInLoop launcher +0x714, LauncherSound +0x34; sweet tooth folding in handle
+718 uint32_t soundFoldInEmptyLoop launcher +0x718, LauncherSound +0x38; sweet tooth folding in outta ammo handle
+71c uint32_t soundMinionTorchLoop launcher +0x71c, LauncherSound +0x3c; minion torch loop handle
+720 uint32_t soundTankerTorchLoop launcher +0x720, LauncherSound +0x40; tanker torch loop handle
+724 uint32_t soundAxleLoop launcher +0x724, LauncherSound +0x44; axle special loop handle
+728 uint32_t soundShockwaveA0 launcher +0x728, LauncherSound +0x48; axle shock wave pair A handle 0
+72c uint32_t soundShockwaveA1 launcher +0x72c, LauncherSound +0x4c; axle shock wave pair A handle 1
+730 uint32_t soundShockwaveB0 launcher +0x730, LauncherSound +0x50; axle shock wave pair B handle 0
+734 uint32_t soundShockwaveB1 launcher +0x734, LauncherSound +0x54; axle shock wave pair B handle 1
+73c uint32_t soundSweetSpecialLoop launcher +0x73c, LauncherSound +0x5c; sweet tooth special loop (pitch by fields since +0x88)
+740 uint32_t soundLaserLoop launcher +0x740, LauncherSound +0x60; laser loop handle (start/stopLaserSound)
+744 uint32_t soundGunLoop launcher +0x744, LauncherSound +0x64; kind 0xe0 special gun loop handle
+748 uint32_t soundDerbyLoop launcher +0x748, LauncherSound +0x68; derby loop sound 4 handle
+74c uint32_t soundDerbyArcLoop launcher +0x74c, LauncherSound +0x6c; derby loop sound 7 handle (derbyArcSide set)
+750 uint32_t soundDerbySpecialLoop launcher +0x750, LauncherSound +0x70; derby special loop sound 5 handle
+754 uint32_t soundDerbySpecialArcLoop launcher +0x754, LauncherSound +0x74; derby special loop sound 8 handle
+75c uint32_t soundShockwaveAStamp launcher +0x75c, LauncherSound +0x7c; start field of shock wave pair A
+760 uint32_t soundShockwaveBStamp launcher +0x760, LauncherSound +0x80; start field of shock wave pair B
+76c uint32_t soundLauncher launcher +0x76c, LauncherSound +0x8c; Launcher* (initLauncherSound)
+770 uint32_t animSoundHandle launcher +0x770, AnimationSound +0x0; play handle (terminateLoop(this))
+774 uint32_t animSoundFrame launcher +0x774, AnimationSound +0x4; last frame handled (-2 at start)
+778 uint32_t animSoundKind launcher +0x778, AnimationSound +0x8; sound kind (startAnimationSound)
+780 uint32_t animSoundActive launcher +0x780, AnimationSound +0x10; 1 while following an animation
+7ac uint32_t animSoundAnim0 launcher +0x7ac, AnimationSound +0x3c; animation handle word 0 (copy, +0x3c..+0x47)
+7b4 uint32_t animSoundAnim2 launcher +0x7b4, AnimationSound +0x44; animation handle word 2
+7b8 uint32_t animSoundFramePtr launcher +0x7b8, AnimationSound +0x48; pointer to the animation frame float
+7bc uint32_t animSoundVehicle launcher +0x7bc, AnimationSound +0x4c; Vehicle* (initAnimationSound)
+7c0 uint32_t animSoundArticTable launcher +0x7c0, AnimationSound +0x50; car kind articulation table (gChargerWeapArtic...)
+818 uint32_t lastExplosionField launcher +0x818; timerGetFieldCount at init; playWeaponExplosion last field
+81c uint32_t lastExplosionWeapon launcher +0x81c; selected weapon at init; playWeaponExplosion last weapon
+98 uint32_t specialShotDelay countdown between a special's shots (cop SUV 10, hearse 8, sweet tooth SKILL_ZOOMIE_LAUNCH_DELAY, minion rand; FireSpecial/UpdateSpecial)
+a4 uint32_t fireLock set when L1+L2+R1+R2 are all held in state 1 (UpdateLauncher); blocks fire/toggles until released
+a8 uint32_t fireBackwardTimer counts frames to 21 then clears fireBackward (+4) (UpdateLauncher)
+b0 uint32_t animRequestPending set by RequestAnimation; UpdateLauncher counts +0xb4 down and starts +0xb8, then clears
+768 uint32_t soundSweetSpecialStamp LauncherSound +0x88: field count of the last sweet tooth special fire (triggerSweetSpecialFireSound); pitch of +0x73c from it
+# weaponVariant[35] at +0xf8: launcher +0xf8; variant of weapon kind 0 copied to Weapon +0x18 by CreateWeapon; machine gun (tank car fire shot 1)
+# weaponAmmo[9] at +0x184: launcher +0x184; ammo of weapon 0: machine gun boost rounds (pickup 0, 30 refill, halves MG delay)
+# weaponNode[35] at +0x630: launcher +0x630; model node of weapon mapping 0 (attachAdd kind 7 table)
+array f8 uint32_t weaponVariant 35
+array 184 uint32_t weaponAmmo 9
+array 630 uint32_t weaponNode 35
+view f4 uint8_t megaGunsCheatByte its bytes +0..+0 read alone
+ac uint32_t initClearedAc cleared by InitLauncher (between fireBackwardTimer +0xa8 and animRequestDelay +0xb4); no reader seen
+6ec uint32_t soundLoopC LauncherSound +0xc: cleared by initLauncherSound (between the stamps and the loop handles); no reader seen
+6f0 uint32_t soundLoop10 LauncherSound +0x10: cleared by initLauncherSound; no reader seen
+764 uint32_t soundStamp84 LauncherSound +0x84: field count stamped by initLauncherSound (after the shock wave stamps +0x7c/+0x80); no reader seen
+330 uint32_t axleSpecialState launcher +0x330; axle (kind 0x160): 2 while the special's animation runs, reversed and cleared at its end; cleared by InitLauncher
+array 248 uint32_t satellites 3  # the three satellite Weapons out (FireCurrentWeapon: their kindState +0x20 set to 2 to detonate them)
+9c uint32_t grimSpecialFlag grim reaper special: cleared when FireSpecial starts it (+0x27c = 1, +0x280 = 0x1d); UpdateSpecial's grim case tests it while the special timer is under 19
+284 uint32_t specialPhase the special's second phase: hearse winding down (UpdateSpecial skips the gun shot while set, sets it under 30 frames left), tow truck arm raised, minion flame lit (FireSpecial sets/clears)
+304 uint32_t barrelNodes kind 0x20 (charger): pointer to the barrels' node block, its +0x20 + 4 * i barrel i's switch node (hierSetSwitch in StartAnimation, UpdateLauncher)
+338 uint32_t axleSpecialArmed axle (kind 0x160): set, FireSpecial starts the special animation (+0x27c = 1, +0x330 = 2) instead of a shock wave; cleared at the special's end (UpdateSpecial)
+388 uint32_t hearseGunSwitch2 hearse (kind 0x120): the second gun pop-up switch node (hierSetSwitch with +0x2f0 by hearseGunPopup; FireSpecial)
+620 uint32_t launchPointX (float) the launch point x: the weapon's start (FireCurrentWeapon/FireSpecial put it from the car's matrices and +0x1d0; GetLockOn's origin)
+624 uint32_t launchPointY (float) the launch point y
+628 uint32_t launchPointZ (float) the launch point z
+62c uint32_t launchPointW the launch point w
+view 620 uint64_t launchPointXY the launch point x, y as one doubleword (UpdateSpecial copies it)
+view 628 uint64_t launchPointZW the launch point z, w as one doubleword
+array 8 uint32_t weaponDelay 9  # per weapon (0..8) its launch delay (InitLauncher); UpdateLauncher indexes it by the selected weapon: fp = this + 8, fp + weapon * 4 (launch.cpp:8610, 9072, 9172)
+member 820 AnimHandle 35 weaponAnims  # per weapon mapping (GetWeaponMapping) its animation handle, 12 bytes each from +0x820 (Vehicle +0x2960) to +0x9c4 (AnimHandle's note: "launch +0x9b8 down 12 apart"); UpdateWeaponToggle copies this + 0xc * mapping + 0x820..0x82c (launch.cpp:10194, 10223, 10554, 10583)

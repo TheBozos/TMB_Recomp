@@ -1,0 +1,7 @@
+# Reent: newlib's struct _reent (the C library's per-thread state: errno, the three standard streams, the dtoa Bigint free lists); _Bfree takes one
+instances 0 50 0
+0 int32_t errNo errno (_errno)
+4 int32_t stdinFile the stdin SFile * (_stdin)
+8 int32_t stdoutFile the stdout SFile * (_stdout)
+c int32_t stderrFile the stderr SFile * (_stderr)
+4c int32_t freelist the Bigint free lists by size class k (_freelist, _Bigint **: _Bfree pushes on [k])

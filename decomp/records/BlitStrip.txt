@@ -1,0 +1,5 @@
+# BlitStrip: one strip of an image in the blit file BlitMaster loads at 0x1200000 (the file's image table gives each strip's offset): its DMA data with the sceGsLoadImage packet at +0x10 that sceGsSetDefLoadImage fills (blitToFrameBuffer, blitToZBuffer).
+instances 0 70 0
+0 uint16_t dmaQwc the strip's first halfword (its DMA tag's quadword count); the image GIF tag's NLOOP is it - 6
+40 uint64_t trxReg the load-image packet's TRXREG data (+0x30 of the sceGsLoadImage at +0x10; blitToZBuffer takes bits 32-47 for DISPLAY2)
+60 uint64_t imageGifTag the load-image packet's image GIF tag (+0x50 of the sceGsLoadImage): NLOOP, EOP and FLG IMAGE patched in by the blit routines

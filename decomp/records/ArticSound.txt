@@ -1,0 +1,4 @@
+# ArticSound: one animation frame's entry in a WeapArtic table (8 bytes): what updateAnimationSound plays when the weapon animation reaches that frame.
+instances 0 8 0
+0 int32_t sound the sound in gGeneralBank[3] to play (playAnimationSound(this, sound, pitchBend)); -1 stops the play (terminateLoop(this))
+4 int32_t pitchBend playAnimationSound's second argument: the pitch bend snd_PlaySoundVolPanPMPB_CB gets

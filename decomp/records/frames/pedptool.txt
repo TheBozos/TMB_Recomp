@@ -1,0 +1,12 @@
+# pedptool.cpp's stack frames: offsets from sp once the routine opened its frame
+frame readPointsFromDisk__8PedPToolP8PedWorld PedPToolReadPointsFromDiskFrame c0
+20 uint64_t savedS0 callee-saved
+30 uint64_t savedS1 callee-saved
+40 uint64_t savedS2 callee-saved
+50 uint64_t savedS3 callee-saved
+60 uint64_t savedGroupsLeft callee-saved
+70 uint64_t savedVersion callee-saved
+80 uint64_t savedS6 callee-saved
+90 uint64_t savedS7 callee-saved
+a0 uint64_t savedRa callee-saved
+b0 uint32_t savedF20 callee-saved (float)

@@ -1,0 +1,8 @@
+# HierExtraBlock: the block the hierarchy scratchpad's extraBlock word (HierScratchpad +0x38) points at while set: per-object extras the walk and pktAddVu1ObjAsm read (a context mask, the LOD flag byte, a colour scale; pktAddVu1ObjAsm also sends its +0x200 quadword)
+instances 0 210 0
+e uint8_t contextMask the VU1 contexts it was drawn in: hierTraverseAsm ORs in 1 << vu1Context (scratchpad +0x58) and stores it back when an object passes the bounds test
+f uint8_t lodFlag copied to the scratchpad's lodFlag (+0x60) at hierTraverseAsm's start
+80 uint32_t colorScaleX (float) pktAddVu1ObjAsm scales the object's colour x by it (with blockScaleOn, fp bit 4 clear)
+84 uint32_t colorScaleY (float) the colour's y scale
+88 uint32_t colorScaleZ (float) the colour's z scale
+8c uint32_t colorScaleW (float) the colour's w scale: pktAddVu1Obj multiplies the object's colour w (cursor word 3) by it with the other three

@@ -49,6 +49,8 @@
 // compared with what runtime/tmb_native.cpp's translations draw from the same systems' packets.
 
 #include "bozo/state.h"
+#include "tmb_native_blocks.h"
+#include "tmb_original.h"
 #include "bozo/libs/crt_math.h"
 #include "tmb_port.h"
 #include "bozo/render/renderer.h"
@@ -130,29 +132,29 @@ namespace tmb::particles
         void gameParticleDraw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
             if (ctx->pc != kParticleDraw)
-                resume_0x1e9540(rdram, ctx, runtime);
+                tmb::original(resume_0x1e9540, rdram, ctx, runtime);
             else
-                particleDraw__Fi_0x1e9540(rdram, ctx, runtime);
+                tmb::original(particleDraw__Fi_0x1e9540, rdram, ctx, runtime);
         }
         void gameTexSpriteBuild(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
-            texSpritePacketBuild__FP13_ParticleType_0x1e12d8(rdram, ctx, runtime);
+            tmb::original(texSpritePacketBuild__FP13_ParticleType_0x1e12d8, rdram, ctx, runtime);
         }
         void gamePostInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
-            particlePostInitFx__FP8_fvectorP13_ParticleTypef_0x1e64a0(rdram, ctx, runtime);
+            tmb::original(particlePostInitFx__FP8_fvectorP13_ParticleTypef_0x1e64a0, rdram, ctx, runtime);
         }
-        void gameStripeBuild(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { stripePacketBuild__FP13_ParticleType_0x1e2180(rdram, ctx, runtime); }
+        void gameStripeBuild(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { tmb::original(stripePacketBuild__FP13_ParticleType_0x1e2180, rdram, ctx, runtime); }
         constexpr uint32_t kPrecipCreate = 0x1e8238u;
         constexpr int32_t kGpPrecipLevel = -0x34b0;
-        void gamePrecipCreate(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { particlePrecipitationCreate__Fb_0x1e8238(rdram, ctx, runtime); }
+        void gamePrecipCreate(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { tmb::original(particlePrecipitationCreate__Fb_0x1e8238, rdram, ctx, runtime); }
         void gameArcBuild(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
-            electricArcPacketBuild__FP13_ParticleTypebPUi_0x1e22f0(rdram, ctx, runtime);
+            tmb::original(electricArcPacketBuild__FP13_ParticleTypebPUi_0x1e22f0, rdram, ctx, runtime);
         }
         void gameArcUpdate(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
-            electricArcPacketUpdate__FiPUiP8_fvectorPA3_fT2_0x1e2670(rdram, ctx, runtime);
+            tmb::original(electricArcPacketUpdate__FiPUiP8_fvectorPA3_fT2_0x1e2670, rdram, ctx, runtime);
         }
         // The lens flares: particleDraw's tail calls particleLensFlareTestZbuffer(view) (the lights on screen, their Z
         // samples read back) and particleLensFlareRender(chain, view) (their visibility, lensFlarePacketBuild, the
@@ -164,8 +166,8 @@ namespace tmb::particles
         constexpr uint32_t kWeTrans = 0x4a1240u, kWorldToScreen = 0x4e0230u, kLensSamples = 0x7435c0u, kLensDebounce = 0x743460u;
         constexpr uint32_t kFlareColours = 0x4f2ff0u, kFlareTypes = 0x4f3028u, kFlareSteps = 0x4f3040u, kFlareSizes = 0x4f3088u,
                            kFlareWeights = 0x4f30d0u, kFlareUvs = 0x4f3118u;
-        void gameLensTest(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { particleLensFlareTestZbuffer__Fi_0x1dfe00(rdram, ctx, runtime); }
-        void gameLensRender(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { particleLensFlareRender__FP6QwDatai_0x1e01c8(rdram, ctx, runtime); }
+        void gameLensTest(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { tmb::original(particleLensFlareTestZbuffer__Fi_0x1dfe00, rdram, ctx, runtime); }
+        void gameLensRender(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { tmb::original(particleLensFlareRender__FP6QwDatai_0x1e01c8, rdram, ctx, runtime); }
 
         // _ParticleType
         constexpr uint32_t kStride = 0x2e80u;
@@ -265,32 +267,32 @@ namespace tmb::particles
         uint32_t u32(const uint8_t *rdram, uint32_t address)
         {
             uint32_t value;
-            std::memcpy(&value, rdram + (address & 0x1fffffcu), 4);
+            std::memcpy(&value, tmb::blocks::guestAt(rdram, address & 0x1fffffcu, 4), 4);
             return value;
         }
         uint64_t u64(const uint8_t *rdram, uint32_t address)
         {
             uint64_t value;
-            std::memcpy(&value, rdram + (address & 0x1fffff8u), 8);
+            std::memcpy(&value, tmb::blocks::guestAt(rdram, address & 0x1fffff8u, 8), 8);
             return value;
         }
         uint16_t u16(const uint8_t *rdram, uint32_t address)
         {
             uint16_t value;
-            std::memcpy(&value, rdram + (address & 0x1fffffeu), 2);
+            std::memcpy(&value, tmb::blocks::guestAt(rdram, address & 0x1fffffeu, 2), 2);
             return value;
         }
-        uint8_t u8(const uint8_t *rdram, uint32_t address) { return rdram[address & 0x1ffffffu]; }
+        uint8_t u8(const uint8_t *rdram, uint32_t address) { return (*tmb::blocks::guestAt(rdram, address & 0x1ffffffu, 1)); }
         float f32(const uint8_t *rdram, uint32_t address)
         {
             float value;
-            std::memcpy(&value, rdram + (address & 0x1fffffcu), 4);
+            std::memcpy(&value, tmb::blocks::guestAt(rdram, address & 0x1fffffcu, 4), 4);
             return value;
         }
-        void put32(uint8_t *rdram, uint32_t address, uint32_t value) { std::memcpy(rdram + (address & 0x1fffffcu), &value, 4); }
-        void put64(uint8_t *rdram, uint32_t address, uint64_t value) { std::memcpy(rdram + (address & 0x1fffff8u), &value, 8); }
-        void putF(uint8_t *rdram, uint32_t address, float value) { std::memcpy(rdram + (address & 0x1fffffcu), &value, 4); }
-        void put8(uint8_t *rdram, uint32_t address, uint8_t value) { rdram[address & 0x1ffffffu] = value; }
+        void put32(uint8_t *rdram, uint32_t address, uint32_t value) { std::memcpy(tmb::blocks::guestAt(rdram, address & 0x1fffffcu, 4), &value, 4); }
+        void put64(uint8_t *rdram, uint32_t address, uint64_t value) { std::memcpy(tmb::blocks::guestAt(rdram, address & 0x1fffff8u, 8), &value, 8); }
+        void putF(uint8_t *rdram, uint32_t address, float value) { std::memcpy(tmb::blocks::guestAt(rdram, address & 0x1fffffcu, 4), &value, 4); }
+        void put8(uint8_t *rdram, uint32_t address, uint8_t value) { (*tmb::blocks::guestAt(rdram, address & 0x1ffffffu, 1)) = value; }
 
         uint64_t reg64(const R5900Context *ctx, int reg) { return reg == 0 ? 0u : ctx->r[reg].ud[0]; }
         void setReg(R5900Context *ctx, int reg, uint32_t value)
@@ -2260,8 +2262,14 @@ namespace tmb::particles
         {
             FlareMemory m;
             m.listAt = u32(rdram, gp + static_cast<uint32_t>(kGpLensLists) + (view & 1u) * 4u);
-            m.list.assign(rdram + (m.listAt & 0x1ffffffu), rdram + (m.listAt & 0x1ffffffu) + 0x4au * 0x30u);
-            m.tables.assign(rdram + kLensDebounce, rdram + kLensDebounce + kFlareTablesSize);
+            {
+                const uint8_t *list = tmb::blocks::guestAt(rdram, m.listAt & 0x1ffffffu, 0x4au * 0x30u);
+                m.list.assign(list, list + 0x4au * 0x30u);
+            }
+            {
+                const uint8_t *tables = tmb::blocks::guestAt(rdram, kLensDebounce, kFlareTablesSize);
+                m.tables.assign(tables, tables + kFlareTablesSize);
+            }
             for (uint32_t k = 0; k < 2u; ++k)
                 m.counts[k] = u32(rdram, gp + static_cast<uint32_t>(kGpLensCounts) + 4u * k);
             m.seed = u64(rdram, gp + static_cast<uint32_t>(kGpSeed));
@@ -2270,8 +2278,8 @@ namespace tmb::particles
 
         void restoreFlares(uint8_t *rdram, uint32_t gp, const FlareMemory &m)
         {
-            std::memcpy(rdram + (m.listAt & 0x1ffffffu), m.list.data(), m.list.size());
-            std::memcpy(rdram + kLensDebounce, m.tables.data(), m.tables.size());
+            std::memcpy(tmb::blocks::guestAt(rdram, m.listAt & 0x1ffffffu, static_cast<uint32_t>(m.list.size())), m.list.data(), m.list.size());
+            std::memcpy(tmb::blocks::guestAt(rdram, kLensDebounce, kFlareTablesSize), m.tables.data(), m.tables.size());
             for (uint32_t k = 0; k < 2u; ++k)
                 put32(rdram, gp + static_cast<uint32_t>(kGpLensCounts) + 4u * k, m.counts[k]);
             put64(rdram, gp + static_cast<uint32_t>(kGpSeed), m.seed);

@@ -1,0 +1,5 @@
+# TodSky: one of the ten time-of-day sky records (GameData todSky, 0x70 bytes each at 0x4d1480; todSetSkyEntry fills them from the level's sky hierarchies, todSetSkyObjects and todUpdate read them): the sky group, then for its first three object children a colour (+0x10, 16 bytes each) and the children's +0x20..+0x2c words (+0x40, 16 bytes each).
+instances 0 70 0
+0 uint32_t hier the sky's group node (_hierhead *, type 1; 0 while unset; todSkySetFound once records 0..3 are set; viewSetSkyNode)
+array 10 uint32_t childColors 12  # (float) per child 4: its +0x40..+0x4c colour (todSetSkyEntry), scaled by the sky mods into it (todSetSkyObjects)
+array 40 uint32_t childBases 12  # (float) per child 4: its +0x20..+0x2c words (todSetSkyEntry); +8/+0xc plus the fog burn-through / f13 go back to the child (todSetSkyObjects)

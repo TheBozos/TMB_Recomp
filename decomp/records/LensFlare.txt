@@ -1,0 +1,15 @@
+# LensFlare: one queued lens flare (0x30 bytes, lensFlareIndex[view & 1] of them in the list lensFlareList[view & 1]): added by particleAddLensFlareToList from a lens flare effect, projected and z-tested by particleLensFlareTestZbuffer (packed down the list), drawn by particleLensFlareRender
+instances 0 30 0
+0 uint32_t x (float) the effect's centre x (particleAddLensFlareToList's copy of Fx +0x2c80), then the projected screen x (particleLensFlareTestZbuffer); moved by the visible part's centre (particleLensFlareRender)
+4 uint32_t y (float) centre y, then the screen y; moved like x
+8 uint32_t z (float) centre z, then the projected w (the 4x4 read's limit: +8 * 1.03125)
+c uint32_t id 0 at add; 1..2046 averages the brightness with the view's history slot of that id (particleLensFlareRender)
+10 uint32_t size (float) the effect's drawSize (Fx +0x2e2c); max(it, 1.5) against the depth
+view 10 uint8_t flags its low byte: 3 at add, bit 7 the far 4x4 read (depth 100.0); cleared when the flare is too dim
+14 uint32_t depth (float) the projected depth, 100.0 with flag bit 7 (particleLensFlareTestZbuffer)
+18 uint32_t extraA (float) copied with the record when it is packed down (particleLensFlareTestZbuffer)
+1c uint32_t extraB (float) copied likewise
+20 uint32_t red (float) the light's red byte * the red scale (particleAddLensFlareToList)
+24 uint32_t green (float) green byte * the green scale
+28 uint32_t blue (float) blue byte * the blue scale / 255
+2c uint32_t brightness (float) Fx lightRange^2 / 255 at add; scaled by the visible samples' share, averaged with the history (particleLensFlareRender)

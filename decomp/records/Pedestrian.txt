@@ -1,0 +1,4 @@
+# Pedestrian: one of PedPimp's 96 pedestrians (the game's class Pedestrian, 0x8c bytes each in _7PedPimp$s_ped: getPedPointer, getPedIndex).
+instances 0 8c 0
+4 uint32_t cs the ped's cs (its model): its byte +0xe set skips the ped (stealPedFromOldGroup); position at +0x10 (AttractPed::update)
+88 uint32_t strategy the ped's strategy object: the AttractPed driving it (activateGroup keeps it; deactivateGroup shuts it down) or a BurnMan

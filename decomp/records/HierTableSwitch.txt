@@ -1,0 +1,5 @@
+# HierTableSwitch: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 10 0
+0 uint32_t word node word of a type 31 node (invented name: a switch whose choices are 0x14-byte records; +8 u8 the choice)
+c uint32_t child the chosen record's child hierhead* (base is node + 0x14 * choice)
+8 uint8_t choice the chosen record (child at +0xc + 0x14 * choice; hdColGrid, hdlos)

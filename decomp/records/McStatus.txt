@@ -1,0 +1,3 @@
+# McStatus: a memory card status answer (the game's _MCStatus, an enum passed by reference / pointer: TwistedMemoryCard::doesTwistedDirectoryExist(_MCStatus &), UiMemCard::doStandardAccessChecks(_MCStatus *)); 4 bytes (one enum word).
+instances 0 4 0
+0 uint32_t status the card's state answer: prep's / getCardInfo's answer (1 card ready; 2 no room, 3 / 4 no card or unformatted as doStandardAccessChecks treats them); doesTwistedDirectoryExist sets 1 when the directory is found

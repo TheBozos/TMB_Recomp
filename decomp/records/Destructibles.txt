@@ -1,0 +1,5 @@
+# Destructibles: the game's Destructibles (one object: the shellDestructibles words of .data, GameData +0x1f5a40): up to 1500 registered Destructible entries and their count (AddDestruct, AddVehicleDestruct, Init, ResetDestructs).
+instances 0 1bd5c 0
+member 0 Destructible 1500 entries
+1bd54 uint32_t count destructibles registered: AddDestruct / AddVehicleDestruct count it up to 1500; Init clears it; ResetDestructs walks that many
+1bd58 uint32_t initCleared cleared by Init with the count (no other access seen)

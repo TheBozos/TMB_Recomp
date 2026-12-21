@@ -1,0 +1,54 @@
+# UiMemCard: the memory card screens (load/save programs, prompts, input); one, inside shellInfo (ShellInfo +0x19ec0).
+instances 425b80 1f0 1
+0 uint32_t state the screen's state (1..4 error screens); no u_ uses seen
+4 uint32_t saveKind the program kind: 0 loadPrefs, 1 savePrefs, 2 loadGame, 3 / 4 saveGame (by the shell game type), 5 saveEndurance
+member 8 UiMemCardStep 10 steps  # the screen's step program: ten member-function pointers run in turn (copied from the rodata at 0x4fb3e8; reset(true) clears them)
+array 58 uint32_t stepBackStop 10  # per step: triangle backing through the steps stops at one whose word is set (handleInput); cleared to 1 as a program starts, some programs clear entries (savePrefs +0x5c/+0x60, chooseSpOrCoop)
+array 80 uint32_t stepSelection 10  # per step: its selection value, restored to +0xbc when backing into it (handleInput, checkSizeRemaining); cleared to 0 as a program starts
+a8 uint32_t selection the selection / current program step; loop
+ac uint32_t flags flags (|= 3, |= 0xf); loop
+b0 uint32_t saveSize the save's size (-1 unknown); calcCurSaveSize, checkSizeOnAllCards
+b4 uint32_t cardRoom the card's room; checkSizeOnAllCards
+b8 uint32_t selectionCount the last selection (setMaxSelect); up/down wrap at it (handleInput)
+bc uint32_t selectionValue the selection's current value (from +0x80 + 4*selection); loop
+c0 uint32_t stepCounter handler answer kept / -1; loadGlobalData counts it up as a wait
+c8 uint32_t result set on success; loop returns +0xc8 > 0
+cc uint32_t skipSelectRestore reset sets -1; while nonzero chooseSpOrCoop does not restore the selection from +0xd8 (uncertain)
+d0 uint32_t cardsListed the ports' cards were scanned for the select-a-slot screen (selectPort sets 1); many screens clear it to rescan
+d4 uint32_t formatAsked the format question is up (handleFormat sets 1, clears it on other statuses)
+d8 uint32_t portSelection the selection on the port screen (selectPort), -1 none (reset); backing out returns the selection to it
+dc uint32_t roomSelection the selection kept when the card has no room (checkSizeRemaining), -1 none (reset); restored when room is found
+e0 uint32_t formatSelection the selection kept by the format question (handleFormat), -1 none (reset)
+e4 uint32_t settingsOverwrite askOverwrite asks UPDATE SAVED SETTINGS? (OVERWRITE_OPT_PROMPT) and NO resets the screen
+e8 uint32_t delay delay before the next step's handler (set 2); loop
+ec uint32_t enduranceLevel saveEndurance's level (the kills askToSaveEndurance shows; the save's bits 2-17 the larger of it and the shell's)
+f0 uint32_t askedOnce question asked once / selection restore flag; prep, checkSizeOnAllCards clear
+f4 uint32_t firstLoadDone loadGlobalData's first-time flag
+f8 uint32_t saveSlot the chosen save slot (selectSaveSlot from +0xbc; spSaveGame / coopSaveGame)
+fc uint32_t nothingToOverwrite set when the chosen slot / the card's global data is new: askOverwrite answers yes without asking
+100 uint32_t loadingGame set by loadGame (loading game data vs settings); loadGlobalData title
+104 uint32_t started set by initialStartup / loadGame
+108 uint32_t saveKindsChecked doesTwistedSaveExist / doesCoopSaveExist read into spExists_1013 / coopExists_1014 (chooseSpOrCoop)
+10c uint32_t needsPrep set when idle; cleared as a screen program starts (initialStartup etc.)
+110 uint32_t coopSave the save is the coop one (1) or single player (0): chooseSpOrCoop, selectSaveSlot (shell mode 4); picks coopSaveArr / spSaveArr
+114 uint32_t interruptState interrupt state; textSize scales the layout by it
+118 uint32_t cardsScanned cards already scanned / room read; checkSizeOnAllCards
+11c uint32_t lineHeight text line height (textSize: 0x1b - n*13.5, less 8/(n+1) with lines)
+120 uint32_t done screen finished/backed out (loop, handleInput triangle); cleared by prep
+124 uint32_t unlockPrompt unlock question mode (UNLOCK_PROMPT lines); set by save overlays when shell unlockPending
+128 uint32_t textX text x (textSize: 0x140)
+12c uint32_t textY text y (textSize: 0xaa - n*85)
+130 uint32_t inputBlocked handleInput does nothing while set; cleared by loop
+134 uint32_t sureNotToSave chooseToSave's second row (DUMBASS_PROMPT_1031: are you sure not to save) is up
+138 int32_t heldUp acts as up_btn in handleInput
+13c int32_t heldDown acts as down_btn in handleInput
+140 int32_t backPressed triangle/back (handleInput); cleared by prep, cardPulledOutScreen
+144 uint32_t selectPressed X pressed / answer given (handleInput sets, question screens read)
+array 148 uint8_t slotName 32  # the slot's name, sprintf'd by reset ("MEMORY CARD SLOT 1")
+168 uint8_t promptText first byte of the button prompt text (char[0x80], setButtonPrompt strcpy; 0 = empty)
+188 uint32_t promptText20 bytes 0x20..0x23 of the prompt text (loop copies 0x26 bytes of 0x4f0ce8)
+18c uint8_t promptText24 byte 0x24 of the prompt text (loop copy)
+18d uint8_t promptText25 byte 0x25 of the prompt text (loop copy, the terminator)
+1e8 uint32_t promptWithBack prompt has the BACK button (set by loop, cleared by setButtonPrompt; showButtonPrompt pov 0x50)
+1ec uint32_t vsyncCallbackInstalled set once the vsync callback iFlipBufferCB is installed (loop)
+c4 uint32_t gameLoaded set 1 when selectGame loaded the chosen save into the shell and game (sp and coop); cleared by doStandardAccessChecks' selection restores and the port screen (selectPort); no reader seen

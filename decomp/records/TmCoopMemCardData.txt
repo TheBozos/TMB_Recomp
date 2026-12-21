@@ -1,0 +1,8 @@
+# TmCoopMemCardData: a two-player (coop) saved game's listing entry (the game's TmCoopMemCardData, 0x24 bytes; UiMemCard::saveGameData builds one at sp + 0x90, coopGetGameListing fills coopSaveArr, printSavedGameList and selectGame read it).
+instances 0 24 0
+0 uint32_t word0 bits 0-4 the level, 5-6 the difficulty (game + 0x1ae654 & 3)
+4 uint32_t word1 bits 0-4 shell + 0x19da4 / 32, 12-13 game + 0x1ae658 & 3, 14-18 shell + 0x19da8 / 32, 26-27 game + 0x1ae65c & 3
+8 uint32_t flags bits 0-5 player 1's flag bytes (+0x489, +0x48b..+0x48e, +0x2234), 6-10 player 2's, bit 11 player 1's +0x2234 again
+array c uint8_t player1Ammo 9  # player 1's nine weapon counts' low bytes (selectGame: game + 0x1b28f4 + i * 4)
+array 18 uint8_t player2Ammo 9  # player 2's (selectGame: game + 0x1b2948 + i * 4)
+view 8 uint8_t flagsLow flags' low byte (bits 0..7: player 1's flags and player 2's first two; UiMemCard::selectGame reads it alone for bit 7)

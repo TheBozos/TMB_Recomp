@@ -1,0 +1,6 @@
+# MemoryStack: a stack allocator over a caller's block (the game's class MemoryStack; MemoryStack::MemoryStack(void *base, unsigned size) sets it up: blocks linked through their first word, a zero end marker in the block's last word).
+instances 0 18 0
+4 uint32_t free the first free byte (base + 4, after the base block's link word)
+8 uint32_t top the top block (base; its first word links to the block below, 0 none)
+10 uint32_t limit the block's last word (the end marker), the allocations' limit
+14 uint32_t end the block's last word, as limit

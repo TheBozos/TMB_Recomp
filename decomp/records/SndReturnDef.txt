@@ -1,0 +1,4 @@
+# SndReturnDef: a 989snd command's return definition (16 bytes; 128 in gSndCommandReturnDef1 / 2, one per command of the matching command buffer): the callback snd_FlushSoundCommands calls with the IOP's answer.
+instances 0 10 0
+0 uint32_t callback the callback, 0 none: callback(returnValues[i + 1], userData) once the IOP answered (snd_FlushSoundCommands); snd_SendIOPCommandNoWait stores it
+8 uint64_t userData the callback's second argument (a doubleword, snd_SendIOPCommandNoWait's data)

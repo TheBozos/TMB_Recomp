@@ -1,0 +1,18 @@
+frame setEnlarge__12MotionBlurAAfi MotionBlurAASetEnlargeFrame 40
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedRa
+
+frame init__12MotionBlurAAiff MotionBlurAAInitFrame b0
+0 uint64_t alphaHigh the alpha's 16 bits at the top of the doubleword (v1 << 48)
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedS3
+50 uint64_t savedS4
+60 uint64_t savedS5
+70 uint64_t savedS6
+80 uint64_t savedS7
+90 uint64_t savedFp
+a0 uint64_t savedRa

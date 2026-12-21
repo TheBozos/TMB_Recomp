@@ -1,0 +1,3 @@
+# ShieldSound: a vehicle's shield sound (the game's class ShieldSound, Vehicle +0x2b1c): one loop handle (initShieldSound clears it, updateShieldSound / terminateShieldSound use it).
+instances 0 4 0
+0 uint32_t loopHandle the shield loop's sound handle, 0 none (initShieldSound, updateShieldSound, terminateShieldSound)

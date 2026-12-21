@@ -1,0 +1,356 @@
+# hdcar.cpp's stack frames: offsets from sp once the routine opened its frame
+frame hdBothOut__FP8_fvectorT0iP9_hierhead HdBothOutFrame a0 via sp
+4 uint32_t firstTurnedY (float) the first turned corner point (sp) y, the midpoint's other end
+10 uint32_t[4] secondTurned the second corner offset (hdResult +0x180 - hdEndPt) turned by the test model's matrix (kTransform out), the midpoint's end
+20 uint32_t[4] cornerOffset hdResult point - hdEndPt (mathfSubVector out), the transform's input for both corners
+30 uint32_t[4] startCopy hdRotStartPt copied (mathfCopyVector), the line test's end
+40 uint32_t[4] endCopy hdRotEndPt copied (mathfCopyVector), the line test's start
+0 uint32_t firstTurnedX (float) the first turned corner point x, the midpoint's other end
+8 uint32_t firstTurnedZ (float) the first turned corner point z, hdAddPt's third coordinate
+
+frame hdLineResult__FP20_hiercollisionvolumei HdLineResultFrame e0
+0 uint32_t hitX (float) the hit point start + t dir (sp), x
+4 uint32_t hitY (float) its y
+8 uint32_t hitZ (float) its z
+d0 uint32_t savedF20 (float)
+10 uint32_t[4] hitOffset the hit point (sp) less hdRotStartPt (mathfSubVector out, s5), then turned
+20 uint32_t[4] hitTurned hitOffset turned by the matrix (kTransform out, s1), added to hdWsStartPt into the result
+
+frame hdPunt__FP8_fvectorT0PA3_A3_fP20_hiercollisionvolume HdPunt2Frame c0
+0 uint32_t pushedX (float) start + normal * -hdEndPtDot[face] (sp), x
+4 uint32_t pushedY (float) its y
+8 uint32_t pushedZ (float) its z
+10 uint32_t[4] pushedOffset the pushed point (sp) less the start (mathfSubVector out, s3), turned next
+20 uint32_t[4] pushedTurned pushedOffset turned by the matrix (kTransform out, s4), added to hdWsEndPt into the result
+
+frame hdLineTest__FP8_fvectorT0P20_hiercollisionvolume HdLineTestFrame c0
+0 uint32_t keptFace the face with the greatest start dot (hdLineResult's plane), 0 to start
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedS3
+50 uint64_t savedS4
+60 uint64_t savedS5
+70 uint64_t savedS6
+80 uint64_t savedS7
+90 uint64_t savedFp
+a0 uint64_t savedRa
+b0 uint32_t savedF20 (float)
+
+frame hdTerrainCheckPt__Fi HdTerrainCheckPtFrame a0
+0 uint32_t offsetX (float) the turned start offset (sp), x
+4 uint32_t offsetY (float) its y
+8 uint32_t offsetZ (float) its z
+18 uint32_t startZ (float) the terrain start (hdStartPt copied to sp+0x10) z, raised by 10
+20 uint64_t savedS0
+30 uint64_t savedS1
+40 uint64_t savedS2
+50 uint64_t savedS3
+60 uint64_t savedS4
+70 uint64_t savedS5
+80 uint64_t savedS6
+90 uint64_t savedRa
+10 uint32_t[4] terrainStart hdStartPt copied (mathfCopyVector, s0); its z (startZ) raised by 10, the terrain test's start
+
+frame hdAnimTransNode__FP14_animtransformPP9_hierhead HdAnimTransNode2Frame d0
+10 uint32_t anglePitch (float) the negated angle +0x20 (mathfRotMatrixPRH's angles at sp+0x10)
+14 uint32_t angleRoll (float) the negated angle +0x24
+18 uint32_t angleHeading (float) the negated angle +0x28
+20 uint32_t[16] productMatrix mathfMulMatrix's product of the transform's +0x40 (and +0x80) matrices, copied into the node matrix
+
+frame hdHier__Fv HdHier2Frame a0
+20 uint32_t cellCount hdGetSphereGridCells' cell count (the cells at sp+0x10)
+30 uint64_t savedS0
+40 uint64_t savedS1
+50 uint64_t savedS2
+60 uint64_t savedS3
+70 uint64_t savedS4
+80 uint64_t savedS5
+90 uint64_t savedRa
+10 uint8_t[16] cells hdGetSphereGridCells' cell list around hdEndPt (count in cellCount), walked next
+
+frame hdBspNodeCheckPt__FiP12_hierbspnode HdBspNodeCheckPtFrame 140
+0 uint32_t segStartX (float) the segment's start (bspVecTest's segment at sp), x
+4 uint32_t segStartY (float) its y
+8 uint32_t segStartZ (float) its z
+10 uint32_t segEndX (float) the segment's end (sp+0x10), x
+14 uint32_t segEndY (float) its y
+18 uint32_t segEndZ (float) its z
+20 uint32_t mirrorX (float) the test point mirrored in x (negated, sp+0x20), turned
+24 uint32_t mirrorY (float) the mirrored point's y (negated)
+28 uint32_t mirrorZ (float) the mirrored point's z
+30 uint32_t offsetX (float) hdWsStartPt brought into the node's space as an offset (sp+0x30), x
+34 uint32_t offsetY (float) its y
+38 uint32_t offsetZ (float) its z
+60 uint32_t planeDist (float) the hit's plane distance (bspVecTest's result at sp+0x40, +0x20)
+68 uint16_t hitCount the result's hit halfword (+0x28): 0 no hit
+6e uint16_t hitKind the result's kind (+0x2e): 0x200 ignored
+6e uint8_t hitKindLow the kind's low byte, into the result's +0x33
+70 uint32_t endX (float) the end in the node's space (sp+0x70), x
+74 uint32_t endY (float) its y
+78 uint32_t endZ (float) its z
+80 uint32_t startX (float) the start in the node's space (sp+0x80), x
+84 uint32_t startY (float) its y
+88 uint32_t startZ (float) its z
+90 uint32_t node the BSP node (a1)
+94 uint32_t pointOffset i * 16, the test point's offset
+a0 uint64_t savedS0
+b0 uint64_t savedS1
+c0 uint64_t savedS2
+d0 uint64_t savedS3
+e0 uint64_t savedS4
+f0 uint64_t savedS5
+100 uint64_t savedS6
+110 uint64_t savedS7
+120 uint64_t savedFp
+130 uint64_t savedRa
+40 uint8_t[48] bspResult bspVecTest's result for the segment at sp (planeDist +0x20, hitCount +0x28, hitKind +0x2e)
+50 uint32_t[4] bspResultNormal the result's +0x10 normal, dotted with the point (mathfDotProduct)
+
+frame hdSphereTest__FP8_fvectorfT0 HdSphereTest2Frame 10
+0 uint32_t diffX (float) p - center (VU0 vf13 stored at sp), x
+4 uint32_t diffY (float) its y
+8 uint32_t diffZ (float) its z
+
+frame hdColNodeCheckPt__FiP20_hiercollisionvolume HdColNodeCheckPtFrame f0
+10 uint32_t moveX (float) the move (start - end) in the node's space (sp+0x10), x
+14 uint32_t moveY (float) its y
+18 uint32_t moveZ (float) its z
+20 uint32_t endX (float) the end point in the node's space (sp+0x20), x
+24 uint32_t endY (float) its y
+28 uint32_t endZ (float) its z
+40 uint64_t savedS0
+50 uint64_t savedS1
+60 uint64_t savedS2
+70 uint64_t savedStartPt
+80 uint64_t savedEndPt
+90 uint64_t savedS5
+a0 uint64_t savedVol
+b0 uint64_t savedS7
+c0 uint64_t savedFp
+d0 uint64_t savedRa
+e0 uint32_t savedF20 (float)
+30 uint32_t[4] probeStart the end point raised 6.5 in z (mathfSetFVector out), the plane test's start
+
+frame hdRayTest__FP8_fvectorT0PA3_A3_fP20_hiercollisionvolume HdRayTest2Frame 210
+0 uint32_t dirX (float) dir = normalize(end - start) (sp), x
+4 uint32_t dirY (float) its y
+8 uint32_t dirZ (float) its z
+140 uint32_t matrix the matrix m (a2)
+144 uint32_t scratchVector sp + 0x20, the VU0 products' scratch vector
+150 uint64_t savedS0
+160 uint64_t savedS1
+170 uint64_t savedS2
+180 uint64_t savedStart
+190 uint64_t savedVol
+1a0 uint64_t savedPlane
+1b0 uint64_t savedIndex
+1c0 uint64_t savedEnd
+1d0 uint64_t savedFp
+1e0 uint64_t savedRa
+1f0 uint32_t savedF20 (float)
+1f8 uint32_t savedF21 (float)
+200 uint32_t savedF22 (float)
+10 uint32_t[4] crossingOffset a plane crossing less start (VU0 sub), its squared length the crossing distance
+20 uint32_t[4] vu0Scratch the VU0 products' scratch vector (address kept in scratchVector)
+30 uint32_t[64] planeCrossings start + dir * t per plane (16 bytes per plane, fp base), the chosen plane's recorded into the result
+130 uint32_t[4] segment end - start, later crossing - end (VU0 sub), dotted for the lengths
+
+frame hdColNode__FP20_hiercollisionvolume HdColNode2Frame 120
+40 uint32_t endX (float) the end in the node's space (sp+0x40), x
+44 uint32_t endY (float) its y
+48 uint32_t endZ (float) its z
+60 uint32_t edgeEndPtr sp + 0x20, an edge end in the world (hdWsEndPt turned)
+64 uint32_t edgeStartPtr sp + 0x30, the other edge end
+70 uint64_t savedS0
+80 uint64_t savedS1
+90 uint64_t savedS2
+a0 uint64_t savedPoint
+b0 uint64_t savedS4
+c0 uint64_t savedVol
+d0 uint64_t savedStartPt
+e0 uint64_t savedEndPt
+f0 uint64_t savedFp
+100 uint64_t savedRa
+110 uint32_t savedF20 (float)
+10 uint32_t[4] edgeOtherEnd the edge's second car test point (the first at sp), copied by the edge jump table
+20 uint32_t[4] carPoint a car test point through the test model (mathfMulTransVec out), plus hdEndPt into hdWsEndPt (edgeEndPtr)
+30 uint32_t[4] nodePoint the point turned into the node (mathfMulVec out, edgeStartPtr), plus the stack point into the end
+50 uint32_t[4] probeStart the end raised 6.5 in z (mathfSetFVector out, startPt), the plane test's start
+
+frame hdBspNode__FP12_hierbspnode HdBspNode2Frame 1f0
+20 uint32_t segStartX (float) the segment (bspVecTest's at sp+0x20) start, x
+24 uint32_t segStartY (float) its y
+28 uint32_t segStartZ (float) its z
+30 uint32_t segEndX (float) the segment's end (sp+0x30), x
+34 uint32_t segEndY (float) its y
+38 uint32_t segEndZ (float) its z
+40 uint32_t liftX (float) the retry's lift (0, 0, 10) added to hdStartPt (sp+0x40), x
+44 uint32_t liftY (float) its y (0)
+48 uint32_t liftZ (float) its z (10)
+80 uint32_t planeDist (float) the tire hit's plane distance (the result at sp+0x60, +0x20)
+88 uint16_t hitCount the tire result's hit halfword (+0x28)
+8e uint16_t hitKind the tire result's kind (+0x2e): 0x200 ignored
+8e uint8_t hitKindLow its low byte, into r +0x33
+b8 uint16_t forwardHit the forward result's (sp+0x90) hit halfword
+bc uint16_t forwardStartKind the forward result's +0x2c kind (0x200: hdStartPtOut)
+be uint16_t forwardKind the forward result's +0x2e kind
+e8 uint16_t backwardHit the backward result's (sp+0xc0) hit halfword, 0 without the test
+ec uint16_t backwardStartKind the backward result's +0x2c kind
+ee uint16_t backwardKind the backward result's +0x2e kind
+f0 uint32_t endX (float) the segment end in node space (sp+0xf0), x
+f4 uint32_t endY (float) its y
+f8 uint32_t endZ (float) its z
+100 uint32_t startX (float) the start in node space (sp+0x100), x
+104 uint32_t startY (float) its y
+108 uint32_t startZ (float) its z
+110 uint32_t node the BSP node (a0)
+114 uint32_t pointIndex the point / segment index i
+118 uint32_t firstAdded hdPtIndex at entry: the first point added since
+11c uint32_t endPtr sp + 0xf0
+120 uint32_t startPtr sp + 0x100
+124 uint32_t segmentEnds sp + 0x10, the body segment's ends (sp, sp+0x10)
+128 uint32_t segmentPtr sp + 0x20, bspVecTest's segment
+12c uint32_t worldPoint sp + 0x40, the point turned into the world
+130 uint32_t nodePoint sp + 0x50, the point turned into the node
+134 uint32_t nextIndex the next segment index (i + 1)
+138 uint32_t forwardResult sp + 0x90, the forward bspVecTest result
+140 uint64_t savedS0
+150 uint64_t savedS1
+160 uint64_t savedS2
+170 uint64_t savedS3
+180 uint64_t savedS4
+190 uint64_t savedS5
+1a0 uint64_t savedS6
+1b0 uint64_t savedS7
+1c0 uint64_t savedFp
+1d0 uint64_t savedRa
+1e0 uint32_t savedF20 (float)
+10 uint32_t[4] bodySegmentEnd the body segment's second end (the first at sp; segmentEnds holds the address)
+50 uint32_t[4] pointInNode the point turned into the node (nodePoint holds the address)
+60 uint8_t[48] tireResult bspVecTest's result for the tire segment (planeDist +0x20, hitCount +0x28, hitKind +0x2e)
+70 uint32_t[4] tireResultNormal the tire result's +0x10 normal, dotted with the end (mathfDotProduct)
+90 uint8_t[48] forwardHitResult bspVecTest's result for the forward segment (forwardResult holds the address)
+c0 uint8_t[48] backwardHitResult bspVecTest's result for the backward segment (end to start)
+
+frame hdTraverse__FPP9_hierhead HdTraverse2Frame c0
+10 uint32_t node the node to visit next (hdPop's out node, a child or the switch's pick)
+20 uint64_t savedS0
+30 uint64_t savedS1
+40 uint64_t savedS2
+50 uint64_t savedS3
+60 uint64_t savedS4
+70 uint64_t savedS5
+80 uint64_t savedS6
+90 uint64_t savedS7
+a0 uint64_t savedFp
+b0 uint64_t savedRa
+
+frame hdColGrid__Fv HdColGridFrame 100
+0 uint32_t cell0 the first listed cell (-1: none); the four cells at sp
+4 uint32_t cell1 the second listed cell
+8 uint32_t cell2 the third listed cell
+10 uint32_t cornerX (float) the corner (+-r, +-r) plus the car's position (sp+0x10), x
+14 uint32_t cornerY (float) its y
+30 uint32_t cellCount the cells listed
+34 uint32_t cellIndex the next cell index to walk
+40 uint64_t savedS0
+50 uint64_t savedS1
+60 uint64_t savedS2
+70 uint64_t savedS3
+80 uint64_t savedS4
+90 uint64_t savedS5
+a0 uint64_t savedS6
+b0 uint64_t savedS7
+c0 uint64_t savedFp
+d0 uint64_t savedRa
+e0 uint32_t savedF20 (float)
+e8 uint32_t savedF21 (float)
+f0 uint32_t savedF22 (float)
+f8 uint32_t savedF23 (float)
+7 uint8_t[1] cellListTop0 sdl's end byte of the unaligned copy of the -1 cell list (0x4f2510) into sp..sp+7
+f uint8_t[1] cellListTop1 sdl's end byte of the list's second doubleword (sp+8..sp+0xf)
+20 uint32_t[4] savedPoint the stack point (hdCurStack +0x10) copied (mathfCopyVector), turned by the node's rotation back into it
+
+frame hdCarTest__FP12_hdCsTestPtsP8_fvectorPA3_A3_fP9_hdResult HdCarTestFrame 140
+8 uint32_t fromZ (float) the line's first end (sp) z, raised by 4 for a miss
+10 uint32_t toX (float) the line's other end (sp+0x10), x
+14 uint32_t toY (float) its y
+18 uint32_t toZ (float) its z
+20 uint64_t colourLow the line colour (sp+0x20) low doubleword
+20 uint32_t colourR (float) its red
+24 uint32_t colourG (float) its green
+28 uint64_t colourHigh the colour's high doubleword
+28 uint32_t colourB (float) its blue
+30 uint64_t colour2Low the second colour (sp+0x30) low doubleword (white 0x4f24e0)
+38 uint64_t colour2High its high doubleword
+40 uint32_t pts the test points pts (a0)
+48 uint64_t yellowLow the yellow colour's (0x4f2490) low doubleword
+50 uint32_t toPtr sp + 0x10, the line's other end
+58 uint64_t redLow the red colour's (0x4f2440) low doubleword
+60 uint32_t colourPtr2 sp + 0x20, the colour (the points' loop)
+68 uint64_t whiteLow the white colour's (0x4f24e0) low doubleword
+70 uint32_t colourPtr sp + 0x20, the colour
+74 uint32_t pointOffset the point's offset in pts (0x70 + 16 k, from 0x160)
+80 uint64_t savedS0
+90 uint64_t savedS1
+a0 uint64_t savedS2
+b0 uint64_t savedS3
+c0 uint64_t savedS4
+d0 uint64_t savedS5
+e0 uint64_t savedS6
+f0 uint64_t savedS7
+100 uint64_t savedFp
+110 uint64_t savedRa
+120 uint32_t savedF20 (float)
+128 uint32_t savedF21 (float)
+130 uint32_t savedF22 (float)
+138 uint32_t savedF23 (float)
+
+frame hdTerrain__Fv HdTerrain2Frame 110
+0 uint64_t hitPointXY the terrain result (sp) point x, y
+8 uint64_t hitPointZW its z, w
+8 uint32_t hitHeight (float) the result's +8 (the point's z), compared with the slot's
+10 uint64_t hitNormalXY the normal x, y
+18 uint64_t hitNormalZW the normal z, w
+20 uint64_t hitOtherDepth the result's +0x20 doubleword (other cs, depth)
+24 uint32_t hitDepth (float) the depth +0x24 (negated when below 0)
+28 uint64_t hitHandleSurface the result's +0x28 doubleword (handle, surface)
+30 uint64_t hitFlags the result's +0x30 doubleword (flags)
+30 uint8_t hit the hit byte +0x30
+38 uint64_t hitTail the result's +0x38 doubleword
+60 uint64_t savedS0
+70 uint64_t savedS1
+80 uint64_t savedK
+90 uint64_t savedEnd
+a0 uint64_t savedStart
+b0 uint64_t savedS5
+c0 uint64_t savedS6
+d0 uint64_t savedS7
+e0 uint64_t savedFp
+f0 uint64_t savedRa
+100 uint32_t savedF20 (float)
+108 uint32_t savedF21 (float)
+40 uint32_t[4] edgeStart an edge's start car test point copied (mathfCopyVector), hdBothIn/Out's start
+50 uint32_t[4] edgeEnd the edge's end car test point copied, hdBothIn/Out's end
+
+frame hdLineSphereTest__FP8_fvectorfT0T0 HdLineSphereTestFrame a0 via sp0
+10 uint32_t centerFromX center - from: x (float)
+14 uint32_t centerFromY center - from: y (float)
+18 uint32_t centerFromZ center - from: z (float)
+20 uint32_t centerToX center - to: x (float)
+24 uint32_t centerToY center - to: y (float)
+28 uint32_t centerToZ center - to: z (float)
+80 uint32_t savedF20 callee-saved f20 (float)
+88 uint32_t savedF21 callee-saved f21 (float)
+90 uint32_t savedF22 callee-saved f22 (float)
+
+frame hdStartOut__FP8_fvectorT0i HdStartOutFrame 70 via sp
+0 uint32_t turnedX the corner point relative to hdEndPt, turned (0x1da1e8 out): x (float)
+4 uint32_t turnedY that point: y (float)
+8 uint32_t turnedZ that point: z (float)
+
+frame hdEndOut__FP8_fvectorT0iP9_hierhead HdEndOutFrame a0 via sp
+0 uint32_t turnedX the corner point +0x180 relative to hdEndPt, turned (0x1da1e8 out): x (float)
+4 uint32_t turnedY that point: y (float)
+8 uint32_t turnedZ that point: z (float)

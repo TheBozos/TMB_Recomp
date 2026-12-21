@@ -1,0 +1,14 @@
+# death3.cpp's stack frames: offsets from sp once the routine opened its frame
+frame Death3Update__Fv Death3UpdateFrame 90
+0 uint32_t offsetX the random offset (vector at sp) added to the conductor: x, -10..10 (float)
+4 uint32_t offsetY its y, -10..10 (float)
+8 uint32_t offsetZ the random offset's z, -10..10 (float)
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedS3
+50 uint64_t savedS4
+60 uint64_t savedRa
+70 uint32_t savedF20 (float)
+78 uint32_t savedF21 (float)
+80 uint32_t savedF22 (float)

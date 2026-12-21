@@ -1,0 +1,124 @@
+# Hud: one per view, in TheGame (shellGame +0x1abe50).
+instances 4039a0 a00 4
+0 uint32_t active 0 = no HUD drawn (attract/demo, Update clears it); AddRadarSignal adds nothing, updateHUDPosition shows the CS only when set
+4 uint32_t qwCount quadword count in the HUD packet buffer (qw[++count]); Build* routines append
+8 uint32_t playerIndex player/view number (InitBeforeDbLoad arg); indexes game +0x1b3dd4 vehicle table and camera table +0x150370
+c uint32_t weapon4BlinkOn weapon-4 icon blink phase, toggled every 16 frames while vehicle +0x23a8 set (updateWeaponDisplay)
+10 uint32_t weapon4BlinkCounter counts to 16 then toggles weapon4BlinkOn (updateWeaponDisplay)
+14 uint32_t radarWidth radar size in pixels (0x68/0x5a/0x1c by player count; InitAfterDbLoad), scales blips in AddRadarSignal
+18 uint32_t radarHeight radar height in pixels (0x2f/0x38/0x26 ...; InitAfterDbLoad)
+1c uint32_t blipCount radar blips added this frame (AddRadarSignal n, max 100); Update clears it
+59c uint8_t carBlipShown current car blip/health bar on screen (BuildRadarStuff, 0 when off-screen)
+59d uint8_t carBlipRed current car blip red (GetIdColor target in BuildRadarStuff)
+59e uint8_t carBlipGreen current car blip green (BuildRadarStuff)
+59f uint8_t carBlipBlue current car blip blue (BuildRadarStuff)
+5a0 uint32_t chargeUpRed charge-up bar red (BuildChargeUpBar, eased by smoothEasyIn)
+5a4 uint32_t chargeUpGreen charge-up bar green (BuildChargeUpBar)
+5a8 uint32_t chargeUpFlashing charge-up bar flashing black (BuildChargeUpBar, above 85%)
+5ac uint32_t chargeUpFlashCounter charge-up flash counter, flash while %30 < 15 (BuildChargeUpBar)
+5b0 uint32_t overheatRed machine-gun heat light red (BuildOverheatBar)
+5b4 uint32_t overheatGreen machine-gun heat light green (BuildOverheatBar)
+5b8 uint32_t overheatFlashing heat light flashing black (BuildOverheatBar, above 85%)
+5bc uint32_t overheatFlashCounter heat light flash counter (BuildOverheatBar)
+5c0 uint32_t healthBarRed health bar colour red by health fraction (BuildHealthBar, build4PHealthBar)
+5c4 uint32_t healthBarGreen health bar green (BuildHealthBar, build4PHealthBar)
+5c8 uint32_t healthBarBlue health bar blue (build4PHealthBar)
+5cc uint32_t healthBarBlack set: health bar drawn black (BuildHealthBar, build4PHealthBar)
+5d4 uint32_t specialAimCs collision set (csCreate) on game hier +0x2fc8[player]; placed at camera + (0,10,0) when special weapon 11 aims (updateHUDPosition)
+5d8 uint32_t specialMarkerCs collision set on game hier +0x2fd8; placed at camera + (0,h,0) for special weapon 11 (updateHUDPosition)
+5dc uint32_t spectreLockOnCs collision set on game hier +0x3030; the spectre lock-on marker at camera + (0,7.5,0) (updateHUDPosition)
+5e0 uint32_t vehicle the player's Vehicle (guest pointer; InitAfterDbLoad)
+7e4 uint32_t hudSoundWarningHandle HudSound at +0x7e4: +0, spectre locked-on warning loop handle (activate/terminateSpectreLockedOnWarning)
+7ec uint32_t hudSoundSkillCycleHandle HudSound +8: skill-cycle sound handle (soundPlaySkillCycleSound)
+7f4 uint32_t hudSoundStartField HudSound +0x10: timerGetFieldCount at initHudSound
+7fc uint32_t weaponListMode 1 = weapon list, else icons; toggled by toggleWeaponDisplay, frame of element +0x8e0
+800 uint32_t radarScreenX radar origin on screen x (updateHUDPosition projection), used by BuildRadarStuff
+804 uint32_t radarScreenY radar origin on screen y
+810 uint32_t radarOffsetX (float) radar CS offset from the camera (InitAfterDbLoad; updateHUDPosition)
+814 uint32_t radarOffsetY (float) radar CS offset from the camera (InitAfterDbLoad; updateHUDPosition)
+818 uint32_t radarOffsetZ (float) radar CS offset from the camera (InitAfterDbLoad; updateHUDPosition)
+820 uint32_t weaponOffsetX (float) weapon CS offset from the camera (InitAfterDbLoad; updateHUDPosition)
+824 uint32_t weaponOffsetY (float) weapon CS offset from the camera (InitAfterDbLoad; updateHUDPosition)
+828 uint32_t weaponOffsetZ (float) weapon CS offset from the camera (InitAfterDbLoad; updateHUDPosition)
+858 uint32_t healthBar health bar hierarchy, kind 0 (HUD id 0x1fd6; ParseHudElements; updateHealthBar)
+85c uint32_t turboBar turbo bar hierarchy, kind 0 (id 0x1ff6), moved by vehicle +0x410 (updateEnergyAndTurbo)
+860 uint32_t energyBar energy bar hierarchy, kind 0 (id 0x1fe6), vehicle +0x2214/+0x2218 (updateEnergyAndTurbo)
+864 uint32_t enemyHealthBar enemy health bar hierarchy, kind 0 (id 0x1fd7; updateHealthBar)
+868 uint32_t healthBarSwitch health bar hierarchy, kind 6 switch (id 0x1fd6; updateHealthBar hierSetSwitch)
+86c uint32_t turboBarSwitch turbo bar switch hierarchy, kind 6 (id 0x1ff6)
+870 uint32_t energyBarSwitch energy bar switch hierarchy, kind 6 (id 0x1fe6)
+874 uint32_t enemyHealthBarSwitch enemy health bar switch hierarchy, kind 6 (id 0x1fd7; updateHealthBar)
+87c uint32_t livesDial lives number dial hierarchy (id 0x1f53), turned by livesDialAngle (updateCounters)
+880 uint32_t enemiesDialTens enemies-left dial (id 0x1f56), fixed -1.25664 at 10+, steps for 8..9 (updateCounters)
+884 uint32_t enemiesDialOnes enemies-left dial (id 0x1f57), used at 10+ and under 4 (updateCounters)
+888 uint32_t enemiesDial4to7 enemies-left dial (id 0x1f58), used for 4..7 (updateCounters)
+88c uint32_t enemiesDial8to9 enemies-left dial (id 0x1f5c), used for 8..9 (updateCounters)
+890 uint32_t enemiesCounterA enemies-left element shown for 10+ or under 4 (id 0x1f59; byte +8)
+894 uint32_t enemiesCounter4to7 enemies-left element shown for 4..7 (id 0x1f5a)
+898 uint32_t enemiesCounter8to9 enemies-left element shown for 8..9 (id 0x1f5b)
+89c uint32_t healthBarPos (float) health bar node +8 (ParseHudElements), bar placement in updateHealthBar
+8a0 uint32_t healthBarLength (float) health bar node +8 - +0x14 (ParseHudElements; updateHealthBar)
+8a4 uint32_t turboBarRight (float) turbo bar node x (+0) (ParseHudElements; updateEnergyAndTurbo)
+8a8 uint32_t turboBarWidth (float) turbo bar node +0 - +0xc (updateEnergyAndTurbo)
+8ac uint32_t energyBarRight (float) energy bar node x (updateEnergyAndTurbo)
+8b0 uint32_t energyBarWidth (float) energy bar width (updateEnergyAndTurbo)
+8b4 uint32_t enemyHealthBarPos (float) enemy health bar node +0 (ParseHudElements; updateHealthBar)
+8b8 uint32_t enemyHealthBarLength (float) enemy health bar node +0 - +0xc (updateHealthBar)
+8bc uint32_t livesDialTarget (float) lives dial target angle, (2 - n) * 2pi/5 (updateCounters)
+8c0 uint32_t livesDialAngle (float) lives dial current angle, steps 0.01 toward target (updateCounters)
+8c4 uint32_t enemiesDialTarget (float) enemies-left dial target angle (updateCounters)
+8c8 uint32_t enemiesDialAngle (float) enemies-left dial current angle (updateCounters)
+8cc uint32_t enemiesTensDialTarget (float) second angle of dial +0x880 target (0; updateCounters)
+8d0 uint32_t enemiesTensDialAngle (float) second angle of dial +0x880, steps from -1.25664 up (updateCounters)
+8d4 uint32_t closestEnemy car index (game + i*0x2d00) of the closest enemy within 500, -1 none (BuildRadarStuff; updateHealthBar, updateClosestEnemyInfo)
+8d8 uint32_t overheatElement machine-gun overheat element (id 0x1f52), byte +8 frame (updateMachineGunOverheat)
+8e0 uint32_t weaponDisplay weapon display element (id 0x1fa4), byte +8 = weaponListMode (updateWeaponDisplay)
+984 uint32_t weaponIconTens selected weapon count tens digit element, icon mode (id 0x1fca)
+988 uint32_t weaponIconOnes selected weapon count ones digit element, icon mode (id 0x1fc9)
+99c int32_t radarArrowAhead (uint32_t) radar edge arrow element (id 0x1fcb), angle <= 0.785 or > 5.495 (AddRadarSignal; byte +8)
+9a0 int32_t radarArrowBehind (uint32_t) radar edge arrow (id 0x1fcc), angle 2.355..3.925
+9a4 int32_t radarArrowRight (uint32_t) radar edge arrow (id 0x1fce), angle 0.785..2.355 (+x side; right if radar x is right)
+9a8 int32_t radarArrowLeft (uint32_t) radar edge arrow (id 0x1fcd), angle 3.925..5.495 (-x side)
+9bc uint32_t lastLives last lives count shown on livesDial (updateCounters; shell +0x2370[player])
+9c0 uint32_t lastEnemiesLeft last enemies-left count shown (updateCounters)
+9cc uint32_t message shown HUD message id (AddMessage/UpdateMessage), 0 none
+9d0 uint32_t messageArg shown message arg (1 when AddMessage arg set; dequeued arg copied)
+9d4 uint32_t messageTime frames left for the shown message (90 for 0xa4/0xa5, else 180)
+9d8 uint32_t messagePriority shown message priority (10 when idle)
+9dc uint32_t queuedMessage queued message id (higher priority than shown; UpdateMessage)
+9e0 uint32_t queuedMessageArg queued message arg
+9e4 uint32_t queuedMessagePriority queued message priority (10 when idle)
+9f0 uint32_t closestEnemyDist distance (int) to the nearest car seen in the health-bar pass (BuildRadarStuff)
+598 uint8_t frameClear0 cleared with blipCount at the start of each Update (and InitBeforeDbLoad); next to the car blip bytes; no reader seen
+599 uint8_t frameClear1 cleared with blipCount each Update (and InitBeforeDbLoad); no reader seen
+59a uint8_t frameClear2 cleared with blipCount each Update (and InitBeforeDbLoad); no reader seen
+59b uint8_t frameClear3 cleared with blipCount each Update (and InitBeforeDbLoad); no reader seen
+5d0 uint32_t barFlagsEnd last word of the bar colour/flag block +0x5a0..+0x5d0, cleared by InitBeforeDbLoad; no other access seen
+8dc uint32_t element1f51 HUD hierarchy id 0x1f51 (ParseHudElements files it here, next to the overheat element 0x1f52); no reader seen
+# Radar blips: 100 slots (AddRadarSignal adds up to 100, InitBeforeDbLoad clears 100), parallel arrays.
+array 20 uint32_t blipX 100  # blip radar x (int, scaled *15; AddRadarSignal), drawn by BuildRadarStuff
+array 1b0 uint32_t blipY 100  # blip radar y (int, scaled *15; AddRadarSignal)
+array 340 uint8_t blipRed 100  # blip red (GetBlipColor)
+array 3a4 uint8_t blipGreen 100  # blip green (GetBlipColor)
+array 408 uint8_t blipBlue 100  # blip blue (GetBlipColor)
+array 46c uint8_t blipBlinkOn 100  # blip blink phase; hidden while 0 (AddRadarSignal)
+array 4d0 uint8_t blipBlinkCounter 100  # counts to 16 then toggles blipBlinkOn (AddRadarSignal)
+array 534 uint8_t blipShown 100  # 1 = drawn by BuildRadarStuff
+array 5e4 uint32_t blipType 100  # _bliptype: 0 square, else cross (AddRadarSignal)
+member 774 RadarBlink 14 radarBlinks
+array 95c uint32_t weaponIcon 10  # weapon icon elements, icons +0x95c[weapon-1]; frames 1/2/3 prev/selected/next (updateWeaponDisplay)
+member 8e4 WeaponRow 10 weaponRows
+view 7fc uint8_t weaponListModeByte weaponListMode's low byte, read alone
+9e8 uint32_t messageBlinkOn shown message's blink phase, toggled every 16 frames while the message has an arg; set: the message is not drawn this frame (UpdateMessage)
+9ec uint32_t messageBlinkCounter counts to 16 then toggles messageBlinkOn and restarts (UpdateMessage)
+830 uint32_t radarOffsetSplitX (float) radar CS offset from the camera with 2 players on display 1 (InitAfterDbLoad; updateHUDPosition uses it instead of radarOffsetX)
+834 uint32_t radarOffsetSplitY (float) see radarOffsetSplitX
+838 uint32_t radarOffsetSplitZ (float) see radarOffsetSplitX
+840 uint32_t weaponOffsetSplitX (float) weapon CS offset from the camera with 2 players on display 1 (InitAfterDbLoad; updateHUDPosition uses it instead of weaponOffsetX)
+844 uint32_t weaponOffsetSplitY (float) see weaponOffsetSplitX
+848 uint32_t weaponOffsetSplitZ (float) see weaponOffsetSplitX
+850 uint32_t element1f4a HUD hierarchy id 0x1f4a (ParseHudElements files it here); no reader seen
+854 uint32_t element1f4b HUD hierarchy id 0x1f4b (ParseHudElements files it here); no reader seen
+878 uint32_t element2018 HUD hierarchy id 0x2018 (ParseHudElements files it here; its label is shared with the 0x1f51 case in the lifted code); no reader seen
+9ac uint32_t overheatFlashTics the tick count (getCurTics) at the machine gun overheat flash's last toggle; updateMachineGunOverheat toggles when (now - it) / 576 passes mOverheatFlashDelay
+9b0 uint32_t overheatFlashPhase the overheat flash phase, flipped 0 / 1 at each toggle; 1 shows the overheat switch's frame 1, else 2 (updateMachineGunOverheat)

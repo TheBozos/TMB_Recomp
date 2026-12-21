@@ -1,0 +1,70 @@
+# ResetObj: the game's resetObj, a reset (resetcom) object: +0..+0x4000 the reset file's buffer (header, then keys {type, size, data} in writeKeys' fixed order, offsets as the level's file lays them), +0x4000 the path, +0x4040 the name, then the flags and the vtable.
+size 4098
+starts 2353e0
+0 uint32_t magic (float) file header: magic 1263096485.0f (0x4e9692a5), checked by resetcom::read
+4 uint32_t fileVersion (float) file header: version (2.0 written; 1.0..1.4 go to oldStyleRead)
+8 uint32_t fileCreator (float) file header: (float) creator, written by resetcom::write
+c uint32_t bgKeyType key 2 (0x18 bytes): background colour (resetcom::readKey/writeKeys)
+10 uint32_t bgKeySize key size 0x18
+14 uint32_t bgRed viewSetBgColor red (a0)
+18 uint32_t bgGreen viewSetBgColor green (a1)
+1c uint32_t bgBlue viewSetBgColor blue (a2)
+20 uint32_t bgAlpha viewSetBgColor alpha (a3)
+24 uint32_t ambientKeyType key 3 (0x18 bytes): ambient light
+28 uint32_t ambientKeySize key size 0x18
+2c uint32_t ambientRed (float) viewSetAmbient f12
+30 uint32_t ambientGreen (float) viewSetAmbient f13
+34 uint32_t ambientBlue (float) viewSetAmbient f14
+3c uint32_t fogKeyType key 4 (0x40 bytes): fog
+40 uint32_t fogKeySize key size 0x40
+44 uint32_t fogMin (float) fogSetFogParms min (f12)
+48 uint32_t fogMax (float) fogSetFogParms max (f13)
+4c uint32_t fogMost (float) fogSetFogParms most (f14)
+50 uint32_t fogFarClip (float) fogSetFogParms far clip (f15)
+54 uint32_t fogRed fogSetFogParms r (a0)
+58 uint32_t fogGreen fogSetFogParms g (a1)
+5c uint32_t fogBlue fogSetFogParms b (a2)
+7c uint32_t lightsKeyType key 5 (0x84 bytes): the three parallel lights
+80 uint32_t lightsKeySize key size 0x84
+array 84 uint32_t paraLightRed 3  # (float) per light: red (plightSetParaLight f12; light i at + 4 * i)
+array 90 uint32_t paraLightGreen 3  # (float) per light: green (f13)
+array 9c uint32_t paraLightBlue 3  # (float) per light: blue (f14)
+array a8 uint32_t paraLightHeading 3  # (float) per light: heading (f15)
+array b4 uint32_t paraLightPitch 3  # (float) per light: pitch (f16)
+100 uint32_t todKeyType key 7 (0xa14 bytes): time of day
+104 uint32_t todKeySize key size 0xa14
+108 uint32_t todVersion (float) todSetTOD version (1.4 written; f13)
+10c uint32_t todSet todSetTOD set: time of day on (a0)
+110 uint32_t todMinutesPerSecond (float) todSetTOD minutesPerSecond (f12)
+member 114 ResetTodSlot 12 todSlots  # the todInfo slots (todSetTOD data, key + 0x14; the key has room for 20, 12 used)
+b14 uint32_t playersKeyType key 10 (0x590 bytes): the players' vehicles (reset::writeKeys/readKey)
+b18 uint32_t playersKeySize key size 0x590
+b1c uint32_t playersKeyScale (float) +8 = 1.0f
+array b24 uint32_t playerPosition 16  # (float) per player 0..3: the vehicle position x, y, z, w (+0x10 * i; vehicle +0x1d0..)
+array b64 uint32_t playerMatrix 64  # (float) per player 0..3: the vehicle matrix 4x4 (+0x40 * i; vehicle +0xd0)
+10a4 uint32_t colorsKeyType key 2000 (0x14 bytes): CsColor::save/load data
+10a8 uint32_t colorsKeySize key size 0x14
+10ac uint64_t colorsData CsColor::Data, first 8 bytes (CsColor::load(key + 8))
+10b4 uint32_t colorsDataTail CsColor::Data, last word
+10b8 uint32_t key2001Type key 2001 (0x18 bytes): type and size only
+10bc uint32_t key2001Size key size 0x18
+10d0 uint32_t gravityKeyType key 2002 (0xc bytes)
+10d4 uint32_t gravityKeySize key size 0xc
+10d8 uint32_t gravity (float) TheGame::SetGravity (game +0x1b3d7c)
+10dc uint32_t groundKeyType key 2003 (0xc bytes)
+10e0 uint32_t groundKeySize key size 0xc
+10e4 uint32_t groundHeight (float) TheGame::SetDefaultGroundHeight (game +0x1b3d78)
+10e8 uint32_t trafficKeyType key 2004 (0x10 bytes): highway traffic densities
+10ec uint32_t trafficKeySize key size 0x10
+10f0 uint32_t trafficDensity0 (float) HighwayDirector::setTrafficDensity on game + 0x154e30
+10f4 uint32_t trafficDensity1 (float) HighwayDirector::setTrafficDensity on game + 0x155060
+10f8 uint32_t endKeyType end key: type 1 (resetcom::write)
+10fc uint32_t endKeySize end key size 8
+array 4000 uint8_t path 64  # the file path, sprintf from the creator and the name (resetcom::update)
+array 4040 uint8_t name 64  # the level name (setFileName strcpy)
+4080 uint32_t buffer the file buffer: this (resetcom::update), fileReadf/fileWritef 0x4000 bytes
+4084 uint32_t readPending 1: read the file at the next update (forceRead)
+4088 uint32_t writePending 1: write the file at the next update (forceWrite)
+408c uint32_t version (float) the file version read or written (2.0f on write)
+4090 uint32_t creator CREATOR_KEY: picks the extension (2 .MDR, 3 .RST, 4 .MRS)
+4094 uint32_t vtable _vt$5reset (reset::reset), _vt$8resetcom before it

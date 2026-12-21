@@ -1,0 +1,4 @@
+# HeliPointFile: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 5 0
+0 uint32_t version helicopter point file (read to 0x900000) version 0x1022001
+4 uint8_t pointCount the helicopter points that follow at +5 (0x30 bytes each; HeliPTool::loadPoints stores the count in Helicopters +0x13 and memcpys count * 0x30 bytes from +5); the HeliPointGrid follows them

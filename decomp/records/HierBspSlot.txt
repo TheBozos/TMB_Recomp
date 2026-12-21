@@ -1,0 +1,3 @@
+# HierBspSlot: one slot of a terrain context's BSP list (terraincontext +0x88 bspList: a _hierbsp * per BSP cell, indexed by the cell's flags (TerrainCell +2) times 4); terrainGetMaterial / terrainGetQuickHAT2 / terrainTestCell / terrainGetLOS read the slot and hand the tree to bspVecTest.
+instances 0 4 0
+0 uint32_t bsp the cell's BSP tree (_hierbsp *, bspVecTest's a0)

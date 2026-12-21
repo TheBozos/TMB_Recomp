@@ -1,0 +1,12 @@
+# HealthStandSlot: one of HealthStands' four stands (HealthStands +0x10, 0x80 bytes each).
+instances 0 80 0
+0 uint32_t state 0 primed, 1 inert, 2 firing (update, cleanup, handleTrigger)
+4 uint32_t id the stand's healthStand index, -1 none (healthStandSetPrimed/Inert/Firing)
+8 uint32_t timer frames left firing or inert (update)
+c uint32_t car the car being healed while firing (handleTrigger)
+50 uint32_t positionX (float) the stand's position (+0x50 vector): radar signal and where the car is eased to (update)
+54 uint32_t positionY (float) y
+60 uint32_t sound its stand sound (updateHealthStandSound(+0x60, ...))
+6c uint32_t armed set when a player car enters a free stand (handleTrigger)
+70 uint32_t healthPerFrame (float) health added each frame while firing (handleTrigger, update)
+74 uint32_t radarPulse (float) the radar pulse size growing while inert (update)

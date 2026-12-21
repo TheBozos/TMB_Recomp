@@ -1,0 +1,12 @@
+# vibuf.cpp's stack frames: offsets from sp once the routine opened its frame
+frame viBufFlush__FP5ViBuf ViBufFlushFrame 20
+10 uint64_t savedRa
+
+frame viBufModifyPts__FP5ViBufP9TimeStamp ViBufModifyPtsFrame 10
+0 uint64_t savedS0
+
+frame viBufCreate__FP5ViBufPUI80T1iP9TimeStampi ViBufCreateFrame 40
+4 uint32_t semaMaxCount the CreateSema parameter block (sp+0): maxCount = 1
+8 uint32_t semaInitCount initCount = 1
+20 uint64_t savedS0
+30 uint64_t savedRa

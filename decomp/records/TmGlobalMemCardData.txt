@@ -1,0 +1,10 @@
+# TmGlobalMemCardData: the global save (the game's TmGlobalMemCardData, its file s_memCardGlobalSaveName): the options, unlocks and records; 0x48 bytes: loadGlobalData / saveGlobalData read 0x48 bytes of it.
+instances 0 48 0
+0 uint64_t header bit 0 unlocks saved, bit 1 records saved, bits 2-17 the endurance best (the larger of UiMemCard +0xec and ShellInfo enduranceBest), bits 18-31 the version 300 (0x4b00000 under mask 0xfffc0000; loadGlobalData checks it); saveGlobalData merges with the old file
+8 uint64_t options bit fields: uiControls[0..3] (bits 0-1, 39-44), music / SFX volume (2-13, 14-25), game +0x1ae668 bit 26, vibration (27-31), uiDifficulty (32-33) (UiMemCard::saveGlobalData); written only with unlocks
+10 uint32_t brightness (float) ShellInfo brightness (+0x1a174) (UiMemCard::saveGlobalData)
+array 14 uint8_t storyMovie1Mask 16  # 14 bytes used: ShellInfo storyMovie1State words; saveGlobalData ANDs them with the old file's
+array 24 uint8_t storyMovie2Mask 16  # from storyMovie2State; ANDed with the old file's
+array 34 uint8_t storyMovie3Mask 12  # from storyMovie3State, bytes 0..11 (its bytes 12..13 are lockBits' low half, the view storyMovie3MaskTail); saveGlobalData's merge loop ANDs 16 bytes from +0x34, into lockBits' low word
+40 uint64_t lockBits bits 32-36 the cars of buttons 0x40/0x160/0x180/0x1c0/0x1e0 unlocked (carLocked 0), bits 37-59 levelLocked[i] (saveGlobalData ORs 32-36 and ANDs 37-59 with the old file's)
+view 40 uint16_t storyMovie3MaskTail storyMovie3Mask's bytes 12..13 (from storyMovie3State[12..13]): lockBits' low half, unused by its bit fields (32..59)

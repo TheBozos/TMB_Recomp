@@ -1,0 +1,3 @@
+# Vt_CorpseStrategy: the game's _vt$14CorpseStrategy (0x18 bytes each); its fields from the census.
+size 18
+starts 4e7410

@@ -1,0 +1,6 @@
+# ViewDefRec: a 4-byte window into the viewDef table (_viewDef, 0xb0 bytes a viewport; viewGetDefByName): the routines point it at def + 0x2, +0x4, +0x8, +0xc, +0x18 ... so one name here is many viewDef fields (+4/+6 width/height, +8/+0xa sizes, +0x18/+0x1c the origin; ieGsSetHalfOffsetDc).
+size 4
+starts 4def80 4def84 4def88 4def8c 4def90 4def94 4def98 4def9c 4defa0 4defa4 4defa8 4defac 4defb0 4defb4 4defb8 4defbc 4defc0 4defc4 4defc8 4defcc 4defd0 4defd4 4defd8 4defdc 4defe0 4defe4 4defe8 4defec 4deff0 4deff4 4deff8 4deffc 4df000 4df004 4df008 4df00c 4df010 4df014 4df018 4df01c 4df020 4df024
+0 uint32_t word the word at the pointer (floats and ints of _viewDef: +0, +0x10, +0x14, +0x18, +0x1c, +0x20, +0x30..+0x3c, +0x90..+0x9c; view.cpp, aa.cpp)
+view 0 uint16_t lowHalf the word's low halfword, read alone
+view 2 uint16_t highHalf the word's high halfword, read alone (pointer + 2: _viewDef's 16-bit fields +4, +6, +8, +0xa, +0xc, +0xe; aa.cpp, ieGs.cpp, view.cpp)

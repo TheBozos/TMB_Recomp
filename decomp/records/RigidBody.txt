@@ -1,0 +1,22 @@
+# RigidBody: a rigid body for the physics of debris, corpses and the loop tank ball (the game's class RigidBody); size: RigidDebris has its cs at +0x110 right after its body at +0x20, LoopTank its own words at +0x180 after its body at +0x90 (0xf0 both).
+instances 0 f0 0
+0 uint32_t invMass (float) 1 / mass; zeroed by RigidBody::RigidBody (setLinearVelocity, resolveCollision)
+10 uint32_t centreX (float) the centre of mass (+0x10 vector; RigidBody::RigidBody)
+14 uint32_t centreY (float) y
+18 uint32_t centreZ (float) z
+20 uint32_t invInertiaX (float) inverse inertia tensor diagonal x (setTensor)
+24 uint32_t invInertiaY (float) inverse inertia y
+28 uint32_t invInertiaZ (float) inverse inertia z
+30 uint32_t frame the frame: the owner's cs (its +0x10 position, +0x20 matrix); zeroed by RigidBody::RigidBody, set by the owners (setTrans)
+40 uint32_t positionX (float) the body's position (+0x40 vector; setTrans keeps it at the same offset from the frame)
+44 uint32_t positionY (float) y
+48 uint32_t positionZ (float) z
+50 uint32_t momentumX (float) linear momentum (+0x50 vector): velocity / invMass (setLinearVelocity)
+54 uint32_t momentumY (float) y
+58 uint32_t momentumZ (float) z
+b0 uint32_t velocityX (float) linear velocity (+0xb0 vector; setLinearVelocity)
+b4 uint32_t velocityY (float) y
+b8 uint32_t velocityZ (float) z
+c0 uint32_t spinX (float) angular velocity (+0xc0 vector; resolveCollision)
+c4 uint32_t spinY (float) y
+c8 uint32_t spinZ (float) z

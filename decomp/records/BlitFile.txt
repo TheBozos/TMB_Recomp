@@ -1,0 +1,3 @@
+# BlitFile: the shell's blit file BlitMaster::loadShellTextureFile reads to 0x1200000 (fileReadf): +4 a table of word offsets from 0x1200000, one per image (an image: +0 its strip count, +4 (int16) width, +6 (int16) strip height, +8 its GIF DMA chain's offset, then the strips' offsets; see BlitStrip). blitToFrameBuffer / blitToZBuffer read [image]. The image count is the file's (64 here is room, not a known count).
+instances 0 104 0
+array 4 uint32_t imageOffsets 64  # per image: its offset from the file's start (0x1200000)

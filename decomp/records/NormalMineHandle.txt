@@ -1,0 +1,3 @@
+# NormalMineHandle: the game's NormalMineHandle (0x4 bytes each); its fields from the census.
+size 4
+starts 4fe1d0 4fe1d4 4fe1d8 4fe1dc

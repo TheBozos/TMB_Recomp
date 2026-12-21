@@ -1,0 +1,12 @@
+# HealthStandRecord: one health stand's spark record (the game's healthStand table, 0x70 bytes each, numHealthStands of them; healthStandInit fills the next one, healthStandSetFiring / Primed / Inert and healthStandsUpdate drive it). The 16-byte HealthStand starts record views the same table in 16-byte slots.
+instances 0 70 0
+member 0 FVector 4 corners  # the stand's four corners: points_789's offsets turned by mat plus at (healthStandInit); the arcs join two of them
+array 40 uint32_t arcSeeds 4  # per arc the random seed (germ's high word; healthStandSetFiring, healthStandsUpdate)
+50 uint32_t at the stand's position (_fvector *; healthStandInit)
+54 uint32_t mat the stand's matrix (float (*)[3]; healthStandInit)
+58 uint32_t fireTarget the point the fading arcs run to (_fvector *, the car's position; healthStandSetFiring)
+60 uint32_t arcLength the frames an arc lasts: 7 while sparking, the firing frames when set firing (healthStandSetFiring); the countdown is compared with it
+64 uint32_t countdown frames left: restarted at 17..80 while sparking, counted down while fading (healthStandsUpdate)
+68 uint32_t state 0 primed, 1 sparking, 2 fading (healthStandInit 0, healthStandSetFiring 2, healthStandsUpdate clears)
+6c uint16_t cornerA the arc's first corner (0..3; the sparky sound plays there)
+6e uint16_t cornerB the arc's other corner (0..3, not cornerA)

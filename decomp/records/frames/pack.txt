@@ -1,0 +1,27 @@
+# pack.cpp's stack frames: offsets from sp once the routine opened its frame
+frame _system_header _system_headerFrame 30
+20 uint64_t savedRa callee-saved
+
+frame _pack_header _pack_headerFrame 80
+0 uint64_t savedS0 callee-saved
+10 uint64_t savedS1 callee-saved
+20 uint64_t savedS2 callee-saved
+30 uint64_t savedS3 callee-saved
+40 uint64_t savedS4 callee-saved
+50 uint64_t savedS5 callee-saved
+60 uint64_t savedS6 callee-saved
+70 uint64_t savedRa callee-saved
+
+frame _PES_packet _PES_packetFrame b0
+0 uint32_t escrFlag the ESCR flag bit (sysbitGet 1)
+4 uint32_t headerDataLength the PES header data length (sysbitGet 8)
+10 uint64_t savedS0 callee-saved
+20 uint64_t savedS1 callee-saved
+30 uint64_t savedS2 callee-saved
+40 uint64_t savedS3 callee-saved
+50 uint64_t savedS4 callee-saved
+60 uint64_t savedS5 callee-saved
+70 uint64_t savedS6 callee-saved
+80 uint64_t savedS7 callee-saved
+90 uint64_t savedFp callee-saved
+a0 uint64_t savedRa callee-saved

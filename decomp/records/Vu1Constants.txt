@@ -1,0 +1,11 @@
+# Vu1Constants: the VU1 renderer's constant data in the ELF at 0x230000 (below .data; the game patches it in place before it is sent to VU1): the fog factors (fogUpdate), the parallel light colours (plightUpdateParaLights), the fog values quadword and the fog constants. Reached from a register loaded with 0x230000 (lui 0x23).
+instances 0 4050 0
+5c uint32_t fogFA (float) fogFA copied in by fogUpdate (0x23005c)
+6c uint32_t fogFB (float) fogFB copied in by fogUpdate (0x23006c)
+8c uint32_t fogMaxVal (float) fogMaxVal copied in by fogUpdate (0x23008c)
+member 36d8 FVector 3 paraLightColors  # the parallel light block (0x2336d8): per light its red, green, blue / 128 as x, y, z of row 0/1/2 (plightUpdateParaLights: paraLightR/G/B, or the TOD ones while todActive)
+member 3720 QwData 1 fogValues  # fogGetFogValues' quadword (0x233720; fogUpdate reads words 1 and 3, clip writes)
+member 4040 QwData 1 fogConstants  # the fog constants (0x234040): word 0 the fog values' word 0, +4 / +0xc from them, +8 = 1.0 (fogUpdate)
+3708 uint32_t ambientRed (float) the parallel light block's ambient row x (todUpdate writes the blended TOD ambient red at 0x233708)
+370c uint32_t ambientGreen (float) the ambient row y (todUpdate, 0x23370c)
+3710 uint32_t ambientBlue (float) the ambient row z (todUpdate, 0x233710)

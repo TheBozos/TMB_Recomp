@@ -1,0 +1,15 @@
+# GsStoreImage: libgraph's sceGsStoreImage packet (0x70 bytes, 16-aligned): the VIF codes, a GIF tag (A+D) and the BITBLTBUF, TRXPOS, TRXREG, FINISH, TRXDIR register pairs that read a rectangle of GS memory back; sceGsSetDefStoreImage (0x204118) fills it, sceGsExecStoreImage (0x2043d8) sends it. The 74 lens flare z buffer reads (GameBss zBuffFetch, 0x744840, 0x70 each) are these: particleInit sets them up, particleLensFlareTestZbuffer writes each kept flare's position into TRXPOS.
+instances 0 70 0
+array 0 uint32_t vifcode 4  # the VIF codes before the GIF tag
+10 uint64_t gifTagLow the GIF tag's low doubleword (NLOOP, EOP, FLG A+D)
+18 uint64_t gifTagRegs the GIF tag's register list doubleword
+20 uint64_t bitbltbuf BITBLTBUF: the source buffer (SBP, SBW, SPSM)
+28 uint64_t bitbltbufAddr the A+D address 0x50
+30 uint64_t trxpos TRXPOS: SSAX bits 0..10, SSAY bits 16..26 (particleLensFlareTestZbuffer: the flare's screen x - 0x6c2 and y - 0x790)
+38 uint64_t trxposAddr the A+D address 0x51
+40 uint64_t trxreg TRXREG: the rectangle's width and height
+48 uint64_t trxregAddr the A+D address 0x52
+50 uint64_t finish FINISH
+58 uint64_t finishAddr the A+D address 0x61
+60 uint64_t trxdir TRXDIR: 1, GS to host
+68 uint64_t trxdirAddr the A+D address 0x53

@@ -1,0 +1,4 @@
+# Skeleton: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 c 0
+4 uint32_t bindMatrices 0x40-byte matrices by skin index, multiplied into each joint's skin matrix
+8 int8_t skinIndex per-node skin index byte array (negative: no skin), indexed by node number

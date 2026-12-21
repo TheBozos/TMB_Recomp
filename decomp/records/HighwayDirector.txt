@@ -1,0 +1,20 @@
+# HighwayDirector: spawns and prunes the fodder traffic along one Highway (the game's class HighwayDirector; TrafficDirector at game + 0x154e30 holds two, at +0 and +0x230), size 0x1f0: its last field +0x1ec, the TrafficDirector's own toll gate data from +0x1f0 (initAnim).
+instances 0 1f0 0
+0 uint32_t highway the Highway directed (init): waypoints 16 bytes each from its start, lanes +0x2440, waypoint count +0x2444
+4 uint32_t vehicles the fodder Vehicles (0x2d00 apart) (init, changeFodder)
+8 uint32_t vehicleCount count of vehicles (init, changeFodder, pruneAllVehicles)
+24 uint32_t playerCount players followed: 1 or 2 (init)
+array 28 uint32_t freeVehicles 100  # disabled vehicles ready to spawn: a stack, depth at freeCount (disable pushes, spawn pops)
+1b8 uint32_t freeCount depth of the freeVehicles stack (init clears it; disable, spawn)
+1c0 uint32_t startX (float) the highway's start: its middle lane's first waypoint (init); getRangeFromStart measures from it
+1c4 uint32_t startY (float) see startX
+1c8 uint32_t startZ (float) see startX; a point more than 50 off it in z is out of range (getRangeFromStart)
+1d0 uint32_t axisX (float) unit direction from the start toward the last row's middle waypoint (init)
+1d4 uint32_t axisY (float) see axisX
+1d8 uint32_t axisZ (float) see axisX
+1dc uint32_t axisLength (float) start to last row distance before the normalize (init)
+1e0 uint32_t rowsPerUnit (float) waypoint rows per unit along the axis: rows / axisLength (init; getVehicleSection, notifyOfOncoming)
+1e4 uint32_t numSegments number of segments (setNumSegments; update)
+1e8 uint32_t rowsPerSegment waypoint rows per segment: waypoints / lanes / numSegments (setNumSegments)
+1ec uint32_t density (float) traffic density: spawn credit added per lane (setTrafficDensity: 0.13 one player, 0.06 two; populateSegment, update)
+member c HighwayCarSpawn 2 carSpawns  # per followed player car: its segment and spawn clock (update(car[, car2]))

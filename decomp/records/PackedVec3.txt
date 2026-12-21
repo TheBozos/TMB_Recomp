@@ -1,0 +1,5 @@
+# PackedVec3: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 c 0
+0 float x shadow vertex written by shadowUpdate (12-byte packed vertex at ObjVuData +0x14 + 12i); invented name
+4 float y 
+8 float z 

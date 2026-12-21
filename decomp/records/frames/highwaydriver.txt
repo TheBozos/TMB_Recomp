@@ -1,0 +1,35 @@
+# highwaydriver.cpp's stack frames: offsets from sp once the routine opened its frame
+frame updatePosition__13HighwayDriverb HighwayDriverUpdatePositionFrame 50
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedRa
+40 uint32_t savedF20
+
+frame updateSteering__13HighwayDriver HighwayDriverUpdateSteeringFrame 90
+0 uint32_t laneChangeDistance the closest car's distance in the changing lane (float), getClosestVehicleInLane's out
+4 uint32_t passingDistance the closest car's distance in the passing state (float), getClosestVehicleInLane's out
+8 uint32_t followingDistance the closest car ahead's distance (float), getClosestVehicleInLane's out
+c uint32_t steerAngle the angle to the target less the yaw (float), boundFAngle; then its magnitude
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedS3
+50 uint64_t savedS4
+60 uint64_t savedS5
+70 uint64_t savedRa
+80 uint32_t savedF20
+
+frame dodgeVehicle__13HighwayDriverP7Vehicle HighwayDriverDodgeVehicleFrame 40
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedRa
+30 uint32_t savedF20
+38 uint32_t savedF21
+
+frame updateCurrentWaypointInArea__13HighwayDriver HighwayDriverUpdateCurrentWaypointInAreaFrame 60
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedRa
+50 uint32_t savedF20

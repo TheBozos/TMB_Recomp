@@ -1,0 +1,5 @@
+# ObjLight: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 30 0
+0 uint8_t[16] q0 one light of a hierobject (object +0x70 + 0x30*i), first quadword copied to the packet; invented name
+10 uint8_t[16] q1 second quadword
+20 uint8_t[16] q2 third quadword

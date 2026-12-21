@@ -311,6 +311,8 @@ TMB_ROUTINE(0x144140, "JunkyardInit__FP9_hierheadP8_fvector", calls, none)
     {
         kAddHeliEpNode = 0x138178, kAddEpNode = 0x143c00, kJunkyardAddToSkyList = 0x144098, kCsCreate = 0x1d4e58, kHierCsAddToCsList = 0x1d4eb8, kMathfRotMatrixRPH = 0x1db230, kMathfSetFVector = 0x1dc008, kAfterCsCreate = 0x144214, kAfterHierCsAddToCsList = 0x144228, kAfterMathfSetFVector1 = 0x144264, kAfterMathfSetFVector2 = 0x144284, kCase1441b4 = 0x1441b4, kCase1442dc = 0x1442dc, kCase1441e0 = 0x1441e0, kCase144188 = 0x144188, kCase1442c0 = 0x1442c0
     };
+    const RegVar gameOffset{call, s0}; // s0, role 1
+    const RegVar yardHierarchy{call, s1}; // s1, role 1
     uint32_t gameHighOffset = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t hierhead2Saved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -351,8 +353,8 @@ TMB_ROUTINE(0x144140, "JunkyardInit__FP9_hierheadP8_fvector", calls, none)
         call.leave(v1, typeIndex);
         call.leave(a1, nodeType);
         call.leave(a2, word);
-        call.leave64(s1, hierhead2);
-        hierhead2Saved = call.reg(s1);
+        yardHierarchy.setFull(hierhead2);
+        hierhead2Saved = yardHierarchy;
     }
     {
         const bool c = wide(typeInRange) == 0;
@@ -378,7 +380,7 @@ TMB_ROUTINE(0x144140, "JunkyardInit__FP9_hierheadP8_fvector", calls, none)
 heliNode:
     {
         const uint32_t game = sdata->game;
-        const uint64_t hierheadSaved = call.reg64(s1);
+        const uint64_t hierheadSaved = yardHierarchy.full();
         const uint32_t heliEpList = game + 0x1a9c20u;
         call.leave(v0, game);
         call.leave(a0, heliEpList);
@@ -390,7 +392,7 @@ heliNode:
 epNode:
     {
         const uint32_t game2 = sdata->game;
-        const uint64_t hierheadSaved2 = call.reg64(s1);
+        const uint64_t hierheadSaved2 = yardHierarchy.full();
         const uint32_t epList = game2 + 0x1aa810u;
         call.leave(v0, game2);
         call.leave(a0, epList);
@@ -423,8 +425,8 @@ flaggedNode:
         call.leave64(s2, as<JunkyardInitFrame>(call.sp())->savedS2);
         goto doneOther;
     }
-    call.leave(s0, 0x1b0000);
-    gameHighOffset = call.reg(s0);
+    gameOffset = 0x1b0000;
+    gameHighOffset = gameOffset;
     if (call.callGuest(8, kCsCreate, kAfterCsCreate)) return;
 afterCsCreate:
     {
@@ -891,6 +893,9 @@ TMB_ROUTINE(0x1446d0, "JunkyardTunnelDoorUpdate__Fv", calls, none)
     {
         kPlayTunnelDoorOpenSound = 0x17db38, kPlayTunnelDoorCloseSound = 0x17dcf0, kAnimationGetHandle = 0x1bdc20, kAnimationStart = 0x1bde30, kAnimationIsRunning = 0x1be660, kAfterAnimationGetHandle1 = 0x144728, kAfterAnimationGetHandle2 = 0x14473c, kAfterAnimationStart1 = 0x144760, kAfterPlayTunnelDoorOpenSound = 0x14476c, kAfterAnimationIsRunning1 = 0x144780, kAfterAnimationStart2 = 0x1447b0, kAfterAnimationIsRunning2 = 0x1447cc, kAfterPlayTunnelDoorCloseSound = 0x1447e0, kCase144710 = 0x144710, kCase144748 = 0x144748, kCase144774 = 0x144774, kCase144794 = 0x144794, kCase1447bc = 0x1447bc
     };
+    const RegVar doorAt{call, s0}; // s0, role 1,2,3,4
+    const RegVar secondHandleAt{call, s0}; // s0, role 5
+    const RegVar yardPage{call, s1}; // s1, role 1
     uint32_t junkyardPage = call.reg(s1); // what s1 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x30, {{s1, 0x10}, {ra, 0x20}, {s0, 0}}); };
     switch (call.from)
@@ -934,8 +939,8 @@ TMB_ROUTINE(0x1446d0, "JunkyardTunnelDoorUpdate__Fv", calls, none)
         call.leave(v0, 0x4e0000);
         call.leave(v1, stateBelow5);
         call.leave(a0, state);
-        call.leave(s1, 0x240000);
-        junkyardPage = call.reg(s1);
+        yardPage = 0x240000;
+        junkyardPage = yardPage;
     }
     if (wide(stateBelow5) == 0)
         goto afterPlayTunnelDoorCloseSound;
@@ -955,13 +960,13 @@ TMB_ROUTINE(0x1446d0, "JunkyardTunnelDoorUpdate__Fv", calls, none)
         return;
     }
 getHandles:
-    call.leave(s0, junkyardPage - 0x3160);
-    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle1, {argIn(a1, 0x271c), argIn64(a0, call.reg64(s0)), argIn(a2, 0), argIn(a3, 0)})) return;
+    doorAt = junkyardPage - 0x3160;
+    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle1, {argIn(a1, 0x271c), argIn64(a0, doorAt.full()), argIn(a2, 0), argIn(a3, 0)})) return;
 afterAnimationGetHandle1:
-    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle2, {argIn(a0, call.reg(s0) + 0xc), argIn(a1, 0x271c), argIn(a2, 0), argIn(a3, 1)})) return;
+    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle2, {argIn(a0, doorAt + 0xc), argIn(a1, 0x271c), argIn(a2, 0), argIn(a3, 1)})) return;
 afterAnimationGetHandle2:
     call.leave(v0, 1);
-    as<TunnelDoor>(call.reg(s0) + 0x18)->state = 1u;
+    as<TunnelDoor>(doorAt + 0x18)->state = 1u;
     goto afterPlayTunnelDoorCloseSound;
 closed:
     {
@@ -969,21 +974,21 @@ closed:
         doorHalfword = call.read<uint16_t>((doorRecord + 0x1c));
         call.leave(v0, doorHalfword);
         call.leave(a0, doorRecord);
-        call.leave(s0, doorRecord);
+        doorAt = doorRecord;
     }
     if (wide(doorHalfword) == 0)
         goto afterPlayTunnelDoorCloseSound;
     if (call.callGuest(8, kAnimationStart, kAfterAnimationStart1, {argIn(a1, 1)})) return;
 afterAnimationStart1:
     call.leave(v0, 2);
-    call.write<uint32_t>(call.reg(s0) + 0x18, 2u);
+    call.write<uint32_t>(doorAt + 0x18, 2u);
     if (call.callGuest(8, kPlayTunnelDoorOpenSound, kAfterPlayTunnelDoorOpenSound)) return;
 afterPlayTunnelDoorOpenSound:
     call.leave(v0, junkyardPage - 0x3160);
     goto clearRequests;
 opening:
-    call.leave(s0, junkyardPage - 0x3160);
-    if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning1, {argIn64(a0, call.reg64(s0))})) return;
+    doorAt = junkyardPage - 0x3160;
+    if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning1, {argIn64(a0, doorAt.full())})) return;
 afterAnimationIsRunning1:
     {
         const bool c = call.reg64(v0) != 0;
@@ -992,13 +997,13 @@ afterAnimationIsRunning1:
             goto clearRequests;
     }
     call.leave(v0, 3);
-    call.write<uint32_t>(call.reg(s0) + 0x18, 3u);
+    call.write<uint32_t>(doorAt + 0x18, 3u);
     goto afterPlayTunnelDoorCloseSound;
 open:
     {
         const uint32_t doorRecord2 = junkyardPage - 0x3160;
         doorWord = call.read<uint32_t>(doorRecord2 + 0x1c);
-        call.leave(s0, doorRecord2);
+        doorAt = doorRecord2;
     }
     {
         const bool c = wide(doorWord) != 0;
@@ -1006,17 +1011,17 @@ open:
         if (c)
             goto clearRequests;
     }
-    if (call.callGuest(8, kAnimationStart, kAfterAnimationStart2, {argIn(a0, call.reg(s0) + 0xc), argIn(a1, 1)})) return;
+    if (call.callGuest(8, kAnimationStart, kAfterAnimationStart2, {argIn(a0, doorAt + 0xc), argIn(a1, 1)})) return;
 afterAnimationStart2:
     call.leave(v0, 4);
-    call.write<uint32_t>(call.reg(s0) + 0x18, 4u);
+    call.write<uint32_t>(doorAt + 0x18, 4u);
     goto afterPlayTunnelDoorCloseSound;
 closing:
     {
         // tunnelDoor+0xc;
         call.leave(v0, 0x240000);
         call.leave(a0, (sym::tunnelDoor.address + 0xc));
-        call.leave(s0, (sym::tunnelDoor.address + 0xc));
+        secondHandleAt = (sym::tunnelDoor.address + 0xc);
     }
     if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning2)) return;
 afterAnimationIsRunning2:
@@ -1027,7 +1032,7 @@ afterAnimationIsRunning2:
             goto clearRequests;
     }
     call.leave(v0, 1);
-    call.write<uint32_t>(call.reg(s0) + 0xc, 1u);
+    call.write<uint32_t>(secondHandleAt + 0xc, 1u);
     if (call.callGuest(8, kPlayTunnelDoorCloseSound, kAfterPlayTunnelDoorCloseSound)) return;
 afterPlayTunnelDoorCloseSound:
     call.leave(v0, junkyardPage - 0x3160);
@@ -1084,6 +1089,13 @@ TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
     {
         kBlowDebris = 0x10de38, kCheckCarsInPizzaHat = 0x144db0, kSetPizzaManDead = 0x177a38, kPlayPizzaManHatSound = 0x17dd68, kPlayPizzaManExplosion = 0x185ae8, kAnimationGetHandle = 0x1bdc20, kAnimationStart = 0x1bde30, kMathfSetFVector = 0x1dc008, kMathfRandf = 0x1dc1d0, kMathfRand = 0x1dc248, kParticleCreateFx = 0x1e6610, kAfterPlayPizzaManHatSound = 0x14485c, kAfterMathfRand1 = 0x144880, kAfterMathfRand2 = 0x144894, kAfterMathfRand3 = 0x1448c0, kAfterMathfRand4 = 0x1448e4, kAfterMathfRandf1 = 0x144910, kAfterParticleCreateFx1 = 0x144928, kAfterPlayPizzaManExplosion1 = 0x144940, kAfterMathfRand5 = 0x14494c, kAfterMathfRand6 = 0x144960, kAfterMathfRand7 = 0x14498c, kAfterMathfRand8 = 0x1449b0, kAfterMathfRandf2 = 0x1449dc, kAfterParticleCreateFx2 = 0x1449f4, kAfterPlayPizzaManExplosion2 = 0x144a0c, kAfterParticleCreateFx3 = 0x144a4c, kAfterParticleCreateFx4 = 0x144a70, kAfterParticleCreateFx5 = 0x144a88, kAfterParticleCreateFx6 = 0x144aa0, kAfterMathfRand9 = 0x144aac, kAfterMathfRand10 = 0x144ad0, kAfterMathfRand11 = 0x144af4, kAfterMathfRandf3 = 0x144b18, kAfterParticleCreateFx7 = 0x144b30, kAfterMathfSetFVector1 = 0x144b48, kAfterMathfRandf4 = 0x144b54, kAfterParticleCreateFx8 = 0x144b6c, kAfterMathfSetFVector2 = 0x144b8c, kAfterBlowDebris = 0x144bc0, kAfterSetPizzaManDead = 0x144bd4, kAfterAnimationGetHandle = 0x144bec, kAfterAnimationStart = 0x144bf8, kAfterMathfRand12 = 0x144c14, kAfterMathfRand13 = 0x144c4c, kAfterParticleCreateFx9 = 0x144c84, kAfterMathfRand14 = 0x144c90, kAfterMathfRand15 = 0x144cb4, kAfterParticleCreateFx10 = 0x144cec, kAfterMathfRand16 = 0x144cf8, kAfterMathfRand17 = 0x144d1c, kAfterParticleCreateFx11 = 0x144d54, kAfterParticleCreateFx12 = 0x144d6c, kAfterCheckCarsInPizzaHat = 0x144d74
     };
+    const RegVar boyPosition{call, s0}; // s0, role 1,3
+    const RegVar boxPosition{call, s0}; // s0, role 2
+    const RegVar pizzaAnimAt{call, s0}; // s0, role 4
+    const RegVar dustPosition{call, s0}; // s0, role 5
+    const RegVar fxParamsAt{call, s1}; // s1, role 1
+    const RegVar yardPage{call, s1}; // s1, role 2
+    const RegVar pizzaOffset{call, s2}; // s2, role 1
     uint32_t fVector = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t destructible = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -1199,7 +1211,7 @@ TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
             call.leave(v0, wasActive);
             call.leave(a0, pizzaBase);
             call.leave(a1, game);
-            call.leave64(s2, 0x1a8000ull);
+            pizzaOffset.setFull(0x1a8000ull);
             call.leave(s3, pizzaManRecord);
         }
     }
@@ -1220,7 +1232,7 @@ TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
         call.leave(a1, sdata->game);
     }
     {
-        const uint32_t pizzaBase2 = call.reg(a1) + call.reg(s2);
+        const uint32_t pizzaBase2 = call.reg(a1) + pizzaOffset;
         const uint32_t pizzaHatFrame2 = fieldAt<&JunkJet::pizzaHatFrame>(pizzaBase2 + 0x2944);
         frameBelow240 = static_cast<int64_t>(wide(pizzaHatFrame2)) < 240;
         call.leave(v0, 0xf0);
@@ -1253,8 +1265,8 @@ TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
                 }
                 call.leave(a0, 0xffffffc4u);
                 call.leave(a1, 0x3c);
-                call.leave(s0, sym::pos_810.address);
-                fVector = call.reg(s0);
+                boyPosition = sym::pos_810.address;
+                fVector = boyPosition;
             }
             if (call.callGuest(8, kMathfRand, kAfterMathfRand3)) return;
         afterMathfRand3:
@@ -1320,8 +1332,8 @@ TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
             }
             call.leave(a0, 0xffffffceu);
             call.leave(a1, 0x32);
-            call.leave(s0, sym::pizzaBoxPos_811.address);
-            fVector = call.reg(s0);
+            boxPosition = sym::pizzaBoxPos_811.address;
+            fVector = boxPosition;
         }
         if (call.callGuest(8, kMathfRand, kAfterMathfRand7)) return;
     afterMathfRand7:
@@ -1383,8 +1395,8 @@ TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
         call.leave(a0, sym::pos_810.address);
         call.leave(a1, 0x17);
         call.leave(a2, 0);
-        call.leave(s0, sym::pos_810.address);
-        fVector = call.reg(s0);
+        boyPosition = sym::pos_810.address;
+        fVector = boyPosition;
         call.leave(s2, 0x240000);
     }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx3)) return;
@@ -1398,7 +1410,7 @@ afterParticleCreateFx3:
         call.leave(a0, fxParams);
         call.leave(a1, 0x17);
         call.leave(a2, 0);
-        call.leave(s1, fxParams);
+        fxParamsAt = fxParams;
     }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx4)) return;
 afterParticleCreateFx4:
@@ -1432,7 +1444,7 @@ afterMathfRand10:
     f[1] = call.reg(v0);
     asFloat10 = bozo::ps2f::fromInt(f[1]);
     f[1] = asFloat10;
-    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s1))->y);
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(fxParamsAt)->y);
     call.leave(a0, 0xffffffce);
     call.leave(a1, 0x32);
     fxPointY3 = bozo::fadd(ctx, f[0], asFloat10);
@@ -1443,7 +1455,7 @@ afterMathfRand11:
     {
         const uint32_t f1Value9 = call.reg(v0);
         const uint32_t asFloat5 = bozo::ps2f::fromInt(f1Value9);
-        const uint32_t f0Value3 = std::bit_cast<uint32_t>(as<FVector>(call.reg(s1))->z);
+        const uint32_t f0Value3 = std::bit_cast<uint32_t>(as<FVector>(fxParamsAt)->z);
         const uint32_t f12Value = minFxSize;
         const uint32_t f13Value = maxFxSize;
         const uint32_t sum5 = bozo::fadd(ctx, f0Value3, asFloat5);
@@ -1517,11 +1529,11 @@ afterBlowDebris:
         if (call.callGuest(8, kSetPizzaManDead, kAfterSetPizzaManDead, {argIn(a0, deadFlagAt)})) return;
     }
 afterSetPizzaManDead:
-    call.leave(s0, call.sp() + offsetof(JunkyardPizzaBoyUpdateFrame, pizzaAnimHandle));
-    fVector = call.reg(s0);
-    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle, {argIn(a1, 0x271d), argIn64(a0, call.reg64(s0)), argIn(a2, 0), argIn(a3, 1)})) return;
+    pizzaAnimAt = call.sp() + offsetof(JunkyardPizzaBoyUpdateFrame, pizzaAnimHandle);
+    fVector = pizzaAnimAt;
+    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle, {argIn(a1, 0x271d), argIn64(a0, pizzaAnimAt.full()), argIn(a2, 0), argIn(a3, 1)})) return;
 afterAnimationGetHandle:
-    if (call.callGuest(8, kAnimationStart, kAfterAnimationStart, {argIn64(a0, call.reg64(s0)), argIn(a1, 1)})) return;
+    if (call.callGuest(8, kAnimationStart, kAfterAnimationStart, {argIn64(a0, pizzaAnimAt.full()), argIn(a1, 1)})) return;
 afterAnimationStart:
     call.leave64(ra, as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedRa);
     goto done;
@@ -1548,9 +1560,9 @@ afterMathfRand12:
         call.leave(at, 0x41700000);
         call.leave(a0, 0xffffffc4u);
         call.leave(a1, 0x3c);
-        call.leave(s0, sym::dustPos_812.address);
-        fVector = call.reg(s0);
-        call.leave(s1, 0x240000);
+        dustPosition = sym::dustPos_812.address;
+        fVector = dustPosition;
+        yardPage = 0x240000;
     }
     if (call.callGuest(8, kMathfRand, kAfterMathfRand13)) return;
 afterMathfRand13:
@@ -1576,7 +1588,7 @@ afterMathfRand14:
     f[1] = call.reg(v0);
     asFloat12 = bozo::ps2f::fromInt(f[1]);
     f[1] = asFloat12;
-    f[0] = call.read<uint32_t>(call.reg(s1) - 0x3250);
+    f[0] = call.read<uint32_t>(yardPage - 0x3250);
     call.leave(a0, 0xffffffc4);
     call.leave(a1, 0x3c);
     fxPointX2 = bozo::fadd(ctx, f[0], asFloat12);
@@ -1606,7 +1618,7 @@ afterMathfRand16:
     f[1] = call.reg(v0);
     asFloat14 = bozo::ps2f::fromInt(f[1]);
     f[1] = asFloat14;
-    f[0] = call.read<uint32_t>(call.reg(s1) - 0x3250);
+    f[0] = call.read<uint32_t>(yardPage - 0x3250);
     call.leave(a0, 0xffffffc4);
     call.leave(a1, 0x3c);
     fxPointX3 = bozo::fadd(ctx, f[0], asFloat14);
@@ -1687,6 +1699,7 @@ TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
     {
         kVehicleInitJump = 0x1abd80, kMathfSubVector = 0x1daf28, kAfterMathfSubVector1 = 0x144e28, kAfterVehicleInitJump1 = 0x144e60, kAfterMathfSubVector2 = 0x144eb8, kAfterVehicleInitJump2 = 0x144ef0, kPlayer = 0x144e08, kAiCar = 0x144e98
     };
+    const RegVar carDelta{call, s2}; // s2, role 1,2
     const RegVar gameBase{call, a3}; // a3
     const RegVar carIndex{call, s1}; // s1
     const RegVar highOffset{call, s3}; // s3
@@ -1736,7 +1749,7 @@ TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
     }
     if (static_cast<int64_t>(wide(playerCount)) > 0)
     {
-        call.leave(s2, call.sp() + offsetof(CheckCarsInPizzaHatFrame, diffX));
+        carDelta = call.sp() + offsetof(CheckCarsInPizzaHatFrame, diffX);
         highOffset = 0x1b0000;
         gameHighOffset = highOffset;
         while (true)
@@ -1746,7 +1759,7 @@ TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
                 const uint32_t slotOffset = index << 2;
                 const uint32_t gameHighBase = gameBase + gameHighOffset;
                 // type: playerSlotAt TheGame 0x1b0000
-                const uint64_t difference = call.reg64(s2);
+                const uint64_t difference = carDelta.full();
                 const uint32_t playerSlotAt = gameHighBase + slotOffset;
                 const uint64_t lhs = call.reg64(sp);
                 const uint32_t playerVehicles = element<&TheGame::playerVehicles>(playerSlotAt + 0x28b0);
@@ -1809,7 +1822,7 @@ TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
     }
     if (static_cast<int64_t>(wide(activeAiCount)) > 0)
     {
-        call.leave(s2, call.sp() + offsetof(CheckCarsInPizzaHatFrame, diffX));
+        carDelta = call.sp() + offsetof(CheckCarsInPizzaHatFrame, diffX);
         highOffset = 0x1b0000;
         gameHighOffset = highOffset;
         while (true)
@@ -1819,7 +1832,7 @@ TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
                 const uint32_t aiSlotOffset = index << 2;
                 const uint32_t gameHighBase2 = gameBase + gameHighOffset;
                 // type: aiSlotAt TheGame 0x1b0000
-                const uint64_t difference2 = call.reg64(s2);
+                const uint64_t difference2 = carDelta.full();
                 const uint32_t aiSlotAt = gameHighBase2 + aiSlotOffset;
                 const uint64_t lhs2 = call.reg64(sp);
                 const uint32_t aiVehicles = element<&TheGame::aiVehicles>(aiSlotAt + 0x28c0);

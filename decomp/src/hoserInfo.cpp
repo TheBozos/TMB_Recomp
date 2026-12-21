@@ -321,6 +321,7 @@ TMB_ROUTINE(0x1d5db8, "hoserAddBookmark__FP9HoserInfoPA3_fP8_fvector", calls, no
     {
         kHoserFindFreeBookmark = 0x1d5d78, kMathfCopyVector = 0x1daf88, kMathfCopyMatrix = 0x1daff8, kFound = 0x1d5de0, kPositionCopied = 0x1d5e60, kMatrixCopied = 0x1d5e6c
     };
+    const RegVar bookmarkIndex{call, s2}; // s2, role 1
     uint32_t index = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t hoserInfo = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -351,10 +352,10 @@ TMB_ROUTINE(0x1d5db8, "hoserAddBookmark__FP9HoserInfoPA3_fP8_fvector", calls, no
     }
     if (call.callGuest(8, kHoserFindFreeBookmark, kFound)) return;
 found:
-    call.move(s2, v0);
-    index = call.reg(s2);
+    bookmarkIndex.setFull(call.reg64(v0));
+    index = bookmarkIndex;
     call.leave(t0, 0x60);
-    if (static_cast<int64_t>(call.reg64(s2)) >= 0)
+    if (static_cast<int64_t>(bookmarkIndex.full()) >= 0)
     {
         currentBookmark2 = as<HoserInfo>(hoserInfo)->currentBookmark;
         call.leave(v0, currentBookmark2);
@@ -687,6 +688,7 @@ TMB_ROUTINE(0x1d60d0, "hoserClosestBookmark__FP9HoserInfoP8_fvector", calls, non
     {
         kMathfDist3 = 0x1dba40, kMeasured = 0x1d612c, kBookmark = 0x1d6118
     };
+    const RegVar bookmarkIndex{call, s2}; // s2, role 1,2,3
     const RegVar bookmarkVector{call, s1}; // s1
     const RegVar hoser{call, s3}; // s3
     const RegVar nearestIndex{call, s4}; // s4
@@ -723,7 +725,7 @@ TMB_ROUTINE(0x1d60d0, "hoserClosestBookmark__FP9HoserInfoP8_fvector", calls, non
             call.leave(s0, bookmarkAt);
             bookmarkVector = vectorAt;
             vectorCursor = bookmarkVector;
-            call.leave(s2, 0);
+            bookmarkIndex = 0;
             hoser.setFull(infoArg);
             hoserInfo = hoser;
             nearestIndex = 0xffffffffu;
@@ -744,18 +746,18 @@ bookmark:
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], bestDistance));
         if (!bozo::fcond(ctx))
         {
-            call.leave(s2, call.reg(s2) + 1);
+            bookmarkIndex = bookmarkIndex + 1;
             goto advance;
         }
         bestDistance = f[0];
         call.move(s4, s2);
         bestIndex = nearestIndex;
     }
-    call.leave(s2, call.reg(s2) + 1);
+    bookmarkIndex = bookmarkIndex + 1;
 advance:
     {
         const uint32_t nextVectorAt = vectorCursor + 0x60;
-        moreBookmarks = static_cast<int64_t>(call.reg64(s2)) < 50;
+        moreBookmarks = static_cast<int64_t>(bookmarkIndex.full()) < 50;
         const uint32_t nextBookmarkAt = hoserBookmark + 0x60;
         hoserBookmark = nextBookmarkAt;
         call.leave(v0, moreBookmarks);

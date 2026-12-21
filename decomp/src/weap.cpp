@@ -3025,6 +3025,8 @@ TMB_ROUTINE(0x1b1470, "UpdateRotation__6Weapon", calls, none)
     const RegVar thisWeapon{call, s0}; // s0
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &piConst = f[20]; // f20, role 1
+    uint32_t &halfTurn = f[21]; // f21, role 1
     switch (call.from)
     {
     case kAfterCosf:
@@ -3110,26 +3112,26 @@ L_1b14cc:
         erraticFrame3 = as<Weapon>(thisWeapon)->erraticFrame;
         asFloat2 = bozo::ps2f::fromInt(erraticFrame3);
         c3_14159 = 0x40490fdbu; // 3.141593f
-        f[20] = c3_14159;
+        piConst = c3_14159;
         call.leave(at, 0x43340000); // 180.0f
         {
             const uint32_t c0_143 = 0x3e126e98u; // 0.143f
             const uint32_t product = bozo::fmul(ctx, asFloat2, c3_14159);
             const uint32_t quotient = bozo::fdiv(ctx, product, 0x43340000u);
             f[12] = quotient;
-            f[21] = 0x43340000u;
+            halfTurn = 0x43340000u;
             f[22] = c0_143;
         }
         if (call.callGuest(8, kCosf, kAfterCosf))
             return;
     afterCosf:
         {
-            const uint32_t product2 = bozo::fmul(ctx, f[0], f[20]);
+            const uint32_t product2 = bozo::fmul(ctx, f[0], piConst);
             const uint32_t erraticFrame4 = as<Weapon>(thisWeapon)->erraticFrame;
             const uint32_t asFloat = bozo::ps2f::fromInt(erraticFrame4);
-            const uint32_t quotient2 = bozo::fdiv(ctx, product2, f[21]);
-            const uint32_t product3 = bozo::fmul(ctx, asFloat, f[20]);
-            const uint32_t quotient3 = bozo::fdiv(ctx, product3, f[21]);
+            const uint32_t quotient2 = bozo::fdiv(ctx, product2, halfTurn);
+            const uint32_t product3 = bozo::fmul(ctx, asFloat, piConst);
+            const uint32_t quotient3 = bozo::fdiv(ctx, product3, halfTurn);
             const uint32_t product4 = bozo::fmul(ctx, quotient2, f[22]);
             as<FVector>(thisWeapon + 0xa0)->x = std::bit_cast<float>(static_cast<uint32_t>(product4));
             f[0] = product4;
@@ -3139,8 +3141,8 @@ L_1b14cc:
             return;
     afterSinf:
         {
-            const uint32_t product5 = bozo::fmul(ctx, f[0], f[20]);
-            const uint32_t quotient4 = bozo::fdiv(ctx, product5, f[21]);
+            const uint32_t product5 = bozo::fmul(ctx, f[0], piConst);
+            const uint32_t quotient4 = bozo::fdiv(ctx, product5, halfTurn);
             const uint32_t product6 = bozo::fmul(ctx, quotient4, f[22]);
             f[0] = product6;
         }
@@ -10179,6 +10181,8 @@ TMB_ROUTINE(0x1b1f70, "UpdateLockOnFodder__6Weapon", calls, none)
     uint32_t weaponSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &ownHeading = f[20]; // f20, role 1,2
+    uint32_t &targetPitch = f[20]; // f20, role 3
     uint32_t &easeRate = f[14]; // f14
     uint32_t &easeMinStep = f[15]; // f15
     uint32_t &targetHeading = f[21]; // f21
@@ -10311,13 +10315,13 @@ easeHeadingKind:
     if (call.reg64(v0) != 0)
     {
         heading2 = as<Weapon>(weaponSaved)->heading;
-        f[20] = heading2;
+        ownHeading = heading2;
         easeRate = as<Weapon>(weaponSaved)->homingFactor;
         easeMinStep = 0x38d1b717u; // 0.0001f
         f[12] = heading2;
         if (call.callGuest(8, kSmoothEasyInAngleTC, kOwnHeadingEased)) return;
     ownHeadingEased:
-        f[1] = bozo::fsub(ctx, f[0], f[20]);
+        f[1] = bozo::fsub(ctx, f[0], ownHeading);
         as<Weapon>(weaponSaved)->heading = f[0];
     }
     else
@@ -10327,13 +10331,13 @@ easeHeadingKind:
         easeRate = as<Weapon>(weaponSaved)->homingFactor;
         // type: v0 HierCsPool
         yaw2 = as<HierCsPool>(model7)->yaw;
-        f[20] = yaw2;
+        ownHeading = yaw2;
         easeMinStep = 0x38d1b717u; // 0.0001f
         f[12] = yaw2;
         if (call.callGuest(8, kSmoothEasyInAngleTC, kModelHeadingEased)) return;
     modelHeadingEased:
         model8 = as<Weapon>(weaponSaved)->model;
-        f[1] = bozo::fsub(ctx, f[0], f[20]);
+        f[1] = bozo::fsub(ctx, f[0], ownHeading);
         // type: v0 HierCsPool
         as<HierCsPool>(model8)->yaw = f[0];
     }
@@ -10382,14 +10386,14 @@ capCompared:
             if (wide(ownAngles2) != 0)
             {
                 call.leave(a0, as<Weapon>(weaponSaved)->model);
-                heading3 = bozo::fadd(ctx, f[20], maxHomingChange);
+                heading3 = bozo::fadd(ctx, ownHeading, maxHomingChange);
                 f[0] = heading3;
                 as<Weapon>(weaponSaved)->heading = heading3;
                 goto measure;
             }
             model9 = as<Weapon>(weaponSaved)->model;
             call.leave(a0, model9);
-            yaw3 = bozo::fadd(ctx, f[20], f[0]);
+            yaw3 = bozo::fadd(ctx, ownHeading, f[0]);
             f[0] = yaw3;
             // type: a0 HierCsPool
             as<HierCsPool>(model9)->yaw = yaw3;
@@ -10400,14 +10404,14 @@ capCompared:
         if (call.reg64(v0) != 0)
         {
             call.leave(a0, as<Weapon>(weaponSaved)->model);
-            heading4 = bozo::fsub(ctx, f[20], maxHomingChange2);
+            heading4 = bozo::fsub(ctx, ownHeading, maxHomingChange2);
             f[0] = heading4;
             as<Weapon>(weaponSaved)->heading = heading4;
             goto measure;
         }
         model10 = as<Weapon>(weaponSaved)->model;
         call.leave(a0, model10);
-        yaw4 = bozo::fsub(ctx, f[20], f[0]);
+        yaw4 = bozo::fsub(ctx, ownHeading, f[0]);
         f[0] = yaw4;
         // type: a0 HierCsPool
         as<HierCsPool>(model10)->yaw = yaw4;
@@ -10438,7 +10442,7 @@ pitchToTarget:
 pitch:
     ownAngles3 = as<Weapon>(weaponSaved)->ownAngles;
     call.leave(v0, ownAngles3);
-    f[20] = f[0];
+    targetPitch = f[0];
     if (wide(ownAngles3) != 0)
     {
         f[0] = as<Weapon>(weaponSaved)->pitch;
@@ -10450,7 +10454,7 @@ pitch:
         // type: v0 HierCsPool
         f[0] = as<HierCsPool>(model11)->pitch;
     }
-    pitchTurn = bozo::fsub(ctx, f[20], f[0]);
+    pitchTurn = bozo::fsub(ctx, targetPitch, f[0]);
     f[0] = pitchTurn;
     as<WeaponUpdateLockOnFodderFrame>(call.sp())->pitchTurn = pitchTurn;
     if (call.callGuest(8, kBoundFAngle, kPitchBounded, {argIn64(a0, call.reg64(sp) | 0x8ull)})) return;
@@ -10480,7 +10484,7 @@ giveUp:
 easePitch:
     call.leave(v0, as<Weapon>(weaponSaved)->ownAngles);
 easePitchKind:
-    f[13] = f[20];
+    f[13] = targetPitch;
     if (call.reg64(v0) != 0)
     {
         f[12] = as<Weapon>(weaponSaved)->pitch;
@@ -11165,6 +11169,7 @@ TMB_ROUTINE(0x1b2ee0, "UpdateRicoTrans__6Weapon", calls, none)
     uint32_t weaponSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &heightAboveGround = f[21]; // f21, role 2
     uint32_t &easeRate = f[14]; // f14
     uint32_t &easeMinStep = f[15]; // f15
     switch (call.from)
@@ -11331,13 +11336,13 @@ ground:
         const uint32_t gameHigh = game2 + 0x1b0000u;
         defaultGroundHeight = fieldAt<&TheGame::defaultGroundHeight>(gameHigh + 0x3d78);
         f[0] = defaultGroundHeight;
-        f[21] = bozo::fsub(ctx, f[1], defaultGroundHeight);
+        heightAboveGround = bozo::fsub(ctx, f[1], defaultGroundHeight);
         call.leave(v0, gameHigh);
         call.leave(v1, 0x1b0000);
     }
     call.leave(at, 0x41700000); // 15.0f
     f[2] = 0x41700000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[21], 0x41700000u));
+    bozo::fcompare(ctx, bozo::ps2f::lt(heightAboveGround, 0x41700000u));
     if (!bozo::fcond(ctx))
     {
         call.leave(v0, as<Weapon>(weaponSaved)->age);
@@ -11346,14 +11351,14 @@ ground:
     {
         call.leave(at, 0xc0a00000); // -5.0f
         f[0] = 0xc0a00000u;
-        bozo::fcompare(ctx, bozo::ps2f::lt(0xc0a00000u, f[21]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(0xc0a00000u, heightAboveGround));
         if (!bozo::fcond(ctx))
         {
             as<Weapon>(weaponSaved)->velocityZ = 0;
             goto steep;
         }
         {
-            const uint32_t difference2 = bozo::fsub(ctx, f[1], f[21]);
+            const uint32_t difference2 = bozo::fsub(ctx, f[1], heightAboveGround);
             const uint32_t sum = bozo::fadd(ctx, difference2, f[2]);
              // type: a0 HierCsPool
             as<HierCsPool>(call.reg(a0))->positionZ = sum;
@@ -11384,7 +11389,7 @@ steepCheck:
     {
         call.leave(at, 0x41700000); // 15.0f
         f[0] = 0x41700000u;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[21], 0x41700000u));
+        bozo::fcompare(ctx, bozo::ps2f::lt(heightAboveGround, 0x41700000u));
         call.leave(s1, call.sp() + offsetof(WeaponUpdateRicoTransFrame, reflection));
         if (!bozo::fcond(ctx))
             goto level;
@@ -11658,6 +11663,8 @@ TMB_ROUTINE(0x1b16a8, "UpdateLockOnVehicle__6Weapon", calls, none)
     uint32_t weaponSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &ownHeading = f[20]; // f20, role 1,2,3,4
+    uint32_t &targetPitch = f[20]; // f20, role 5
     uint32_t &easeRate = f[14]; // f14
     uint32_t &easeMinStep = f[15]; // f15
     uint32_t &targetHeading = f[21]; // f21
@@ -11780,16 +11787,16 @@ heading:
     targetHeading = f[0];
     if (wide(ownAngles) != 0)
     {
-        f[20] = as<Weapon>(weaponSaved)->heading;
+        ownHeading = as<Weapon>(weaponSaved)->heading;
     }
     else
     {
         model5 = as<Weapon>(weaponSaved)->model;
         call.leave(v0, model5);
         // type: v0 HierCsPool
-        f[20] = as<HierCsPool>(model5)->yaw;
+        ownHeading = as<HierCsPool>(model5)->yaw;
     }
-    headingTurn2 = bozo::fsub(ctx, targetHeading, f[20]);
+    headingTurn2 = bozo::fsub(ctx, targetHeading, ownHeading);
     f[0] = headingTurn2;
     as<WeaponUpdateLockOnVehicleFrame>(call.sp())->headingTurn = headingTurn2;
     if (call.callGuest(8, kBoundFAngle, kHeadingBounded, {argIn(a0, call.sp() + offsetof(WeaponUpdateLockOnVehicleFrame, headingTurn))})) return;
@@ -11820,13 +11827,13 @@ easeHeadingKind:
     if (call.reg64(v0) != 0)
     {
         heading2 = as<Weapon>(weaponSaved)->heading;
-        f[20] = heading2;
+        ownHeading = heading2;
         easeRate = as<Weapon>(weaponSaved)->homingFactor;
         easeMinStep = 0x38d1b717u; // 0.0001f
         f[12] = heading2;
         if (call.callGuest(8, kSmoothEasyInAngleTC, kOwnHeadingEased)) return;
     ownHeadingEased:
-        f[1] = bozo::fsub(ctx, f[0], f[20]);
+        f[1] = bozo::fsub(ctx, f[0], ownHeading);
         as<Weapon>(weaponSaved)->heading = f[0];
     }
     else
@@ -11836,13 +11843,13 @@ easeHeadingKind:
         easeRate = as<Weapon>(weaponSaved)->homingFactor;
         // type: v0 HierCsPool
         yaw3 = as<HierCsPool>(model6)->yaw;
-        f[20] = yaw3;
+        ownHeading = yaw3;
         easeMinStep = 0x38d1b717u; // 0.0001f
         f[12] = yaw3;
         if (call.callGuest(8, kSmoothEasyInAngleTC, kModelHeadingEased)) return;
     modelHeadingEased:
         model7 = as<Weapon>(weaponSaved)->model;
-        f[1] = bozo::fsub(ctx, f[0], f[20]);
+        f[1] = bozo::fsub(ctx, f[0], ownHeading);
         // type: v0 HierCsPool
         as<HierCsPool>(model7)->yaw = f[0];
     }
@@ -11891,14 +11898,14 @@ capCompared:
             if (wide(ownAngles2) != 0)
             {
                 call.leave(a0, as<Weapon>(weaponSaved)->model);
-                heading3 = bozo::fadd(ctx, f[20], maxHomingChange);
+                heading3 = bozo::fadd(ctx, ownHeading, maxHomingChange);
                 f[0] = heading3;
                 as<Weapon>(weaponSaved)->heading = heading3;
                 goto measure;
             }
             model8 = as<Weapon>(weaponSaved)->model;
             call.leave(a0, model8);
-            yaw4 = bozo::fadd(ctx, f[20], f[0]);
+            yaw4 = bozo::fadd(ctx, ownHeading, f[0]);
             f[0] = yaw4;
             // type: a0 HierCsPool
             as<HierCsPool>(model8)->yaw = yaw4;
@@ -11909,14 +11916,14 @@ capCompared:
         if (call.reg64(v0) != 0)
         {
             call.leave(a0, as<Weapon>(weaponSaved)->model);
-            heading4 = bozo::fsub(ctx, f[20], maxHomingChange2);
+            heading4 = bozo::fsub(ctx, ownHeading, maxHomingChange2);
             f[0] = heading4;
             as<Weapon>(weaponSaved)->heading = heading4;
             goto measure;
         }
         model9 = as<Weapon>(weaponSaved)->model;
         call.leave(a0, model9);
-        yaw5 = bozo::fsub(ctx, f[20], f[0]);
+        yaw5 = bozo::fsub(ctx, ownHeading, f[0]);
         f[0] = yaw5;
         // type: a0 HierCsPool
         as<HierCsPool>(model9)->yaw = yaw5;
@@ -11947,7 +11954,7 @@ pitchToAim:
 pitch:
     ownAngles3 = as<Weapon>(weaponSaved)->ownAngles;
     call.leave(v0, ownAngles3);
-    f[20] = f[0];
+    targetPitch = f[0];
     if (wide(ownAngles3) != 0)
     {
         f[0] = as<Weapon>(weaponSaved)->pitch;
@@ -11959,7 +11966,7 @@ pitch:
         // type: v0 HierCsPool
         f[0] = as<HierCsPool>(model10)->pitch;
     }
-    pitchTurn2 = bozo::fsub(ctx, f[20], f[0]);
+    pitchTurn2 = bozo::fsub(ctx, targetPitch, f[0]);
     f[0] = pitchTurn2;
     as<WeaponUpdateLockOnVehicleFrame>(call.sp())->pitchTurn = pitchTurn2;
     if (call.callGuest(8, kBoundFAngle, kPitchBounded, {argIn(a0, call.sp() + offsetof(WeaponUpdateLockOnVehicleFrame, pitchTurn))})) return;
@@ -11989,7 +11996,7 @@ giveUp:
 easePitch:
     call.leave(v0, as<Weapon>(weaponSaved)->ownAngles);
 easePitchKind:
-    f[13] = f[20];
+    f[13] = targetPitch;
     if (call.reg64(v0) != 0)
     {
         f[12] = as<Weapon>(weaponSaved)->pitch;
@@ -12652,6 +12659,8 @@ TMB_ROUTINE(0x1b1ae0, "UpdateLockAheadOfVehicle__6Weapon", calls, none)
     uint32_t weaponSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &ownHeading = f[20]; // f20, role 1,2
+    uint32_t &targetPitch = f[20]; // f20, role 3
     uint32_t &easeRate = f[14]; // f14
     uint32_t &easeMinStep = f[15]; // f15
     uint32_t &targetHeading = f[21]; // f21
@@ -12852,13 +12861,13 @@ easeHeadingKind:
     if (call.reg64(v0) != 0)
     {
         heading2 = as<Weapon>(weaponSaved)->heading;
-        f[20] = heading2;
+        ownHeading = heading2;
         easeRate = as<Weapon>(weaponSaved)->homingFactor;
         easeMinStep = 0x38d1b717u; // 0.0001f
         f[12] = heading2;
         if (call.callGuest(8, kSmoothEasyInAngleTC, kOwnHeadingEased)) return;
     ownHeadingEased:
-        f[1] = bozo::fsub(ctx, f[0], f[20]);
+        f[1] = bozo::fsub(ctx, f[0], ownHeading);
         as<Weapon>(weaponSaved)->heading = f[0];
     }
     else
@@ -12868,13 +12877,13 @@ easeHeadingKind:
         easeRate = as<Weapon>(weaponSaved)->homingFactor;
         // type: v0 HierCsPool
         yaw = as<HierCsPool>(model8)->yaw;
-        f[20] = yaw;
+        ownHeading = yaw;
         easeMinStep = 0x38d1b717u; // 0.0001f
         f[12] = yaw;
         if (call.callGuest(8, kSmoothEasyInAngleTC, kModelHeadingEased)) return;
     modelHeadingEased:
         model9 = as<Weapon>(weaponSaved)->model;
-        f[1] = bozo::fsub(ctx, f[0], f[20]);
+        f[1] = bozo::fsub(ctx, f[0], ownHeading);
         // type: v0 HierCsPool
         as<HierCsPool>(model9)->yaw = f[0];
     }
@@ -12923,14 +12932,14 @@ capCompared:
             if (wide(ownAngles2) != 0)
             {
                 call.leave(a0, as<Weapon>(weaponSaved)->model);
-                heading3 = bozo::fadd(ctx, f[20], maxHomingChange);
+                heading3 = bozo::fadd(ctx, ownHeading, maxHomingChange);
                 f[0] = heading3;
                 as<Weapon>(weaponSaved)->heading = heading3;
                 goto measure;
             }
             model10 = as<Weapon>(weaponSaved)->model;
             call.leave(a0, model10);
-            yaw2 = bozo::fadd(ctx, f[20], f[0]);
+            yaw2 = bozo::fadd(ctx, ownHeading, f[0]);
             f[0] = yaw2;
             // type: a0 HierCsPool
             as<HierCsPool>(model10)->yaw = yaw2;
@@ -12941,14 +12950,14 @@ capCompared:
         if (call.reg64(v0) != 0)
         {
             call.leave(a0, as<Weapon>(weaponSaved)->model);
-            heading4 = bozo::fsub(ctx, f[20], maxHomingChange2);
+            heading4 = bozo::fsub(ctx, ownHeading, maxHomingChange2);
             f[0] = heading4;
             as<Weapon>(weaponSaved)->heading = heading4;
             goto measure;
         }
         model11 = as<Weapon>(weaponSaved)->model;
         call.leave(a0, model11);
-        yaw3 = bozo::fsub(ctx, f[20], f[0]);
+        yaw3 = bozo::fsub(ctx, ownHeading, f[0]);
         f[0] = yaw3;
         // type: a0 HierCsPool
         as<HierCsPool>(model11)->yaw = yaw3;
@@ -12979,7 +12988,7 @@ pitchToAim:
 pitch:
     ownAngles3 = as<Weapon>(weaponSaved)->ownAngles;
     call.leave(v0, ownAngles3);
-    f[20] = f[0];
+    targetPitch = f[0];
     if (wide(ownAngles3) != 0)
     {
         f[0] = as<Weapon>(weaponSaved)->pitch;
@@ -12991,7 +13000,7 @@ pitch:
         // type: v0 HierCsPool
         f[0] = as<HierCsPool>(model12)->pitch;
     }
-    pitchTurn2 = bozo::fsub(ctx, f[20], f[0]);
+    pitchTurn2 = bozo::fsub(ctx, targetPitch, f[0]);
     f[0] = pitchTurn2;
     as<WeaponUpdateLockAheadOfVehicleFrame>(call.sp())->pitchTurn = pitchTurn2;
     if (call.callGuest(8, kBoundFAngle, kPitchBounded, {argIn(a0, call.sp() + offsetof(WeaponUpdateLockAheadOfVehicleFrame, pitchTurn))})) return;
@@ -13021,7 +13030,7 @@ giveUp:
 easePitch:
     call.leave(v0, as<Weapon>(weaponSaved)->ownAngles);
 easePitchKind:
-    f[13] = f[20];
+    f[13] = targetPitch;
     if (call.reg64(v0) != 0)
     {
         f[12] = as<Weapon>(weaponSaved)->pitch;

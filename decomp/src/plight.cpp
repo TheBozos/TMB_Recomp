@@ -278,6 +278,7 @@ TMB_ROUTINE(0x1eb1a0, "plightSetDirection__FP11_pointlightfff", calls, none)
         int reg;
         uint32_t offset;
     } kFloats[] = {{23, 0x38}, {22, 0x30}, {21, 0x28}, {20, 0x20}};
+    const RegVar lightArg{call, s0}; // s0, role 1
     uint32_t pointlight = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -288,14 +289,14 @@ TMB_ROUTINE(0x1eb1a0, "plightSetDirection__FP11_pointlightfff", calls, none)
     {
     case 0:
         call.open64(0x40, {{s0, 0}, {ra, 0x10}});
-        call.move(s0, a0);
-        pointlight = call.reg(s0);
+        lightArg.setFull(call.reg64(a0));
+        pointlight = lightArg;
         for (const auto &k : kFloats)
             call.write<uint32_t>(call.sp() + k.offset, f[k.reg]);
         dirY = f[13];
         dirX = f[12];
         dirZ = f[14];
-        if (call.reg64(s0) == 0)
+        if (lightArg.full() == 0)
             goto done;
         {
             const uint32_t product = bozo::fmul(ctx, dirY, dirY);
@@ -694,6 +695,7 @@ TMB_ROUTINE(0x1eb240, "plightSetBeamAngle__FP11_pointlightf", calls, none)
         kAtan = 0x1eb268, kCos = 0x1eb270
     };
     constexpr uint32_t kSpread = 0x43a00000u; // 320
+    const RegVar lightArg{call, s0}; // s0, role 1
     uint32_t pointlight = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -702,9 +704,9 @@ TMB_ROUTINE(0x1eb240, "plightSetBeamAngle__FP11_pointlightf", calls, none)
     case 0:
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         f[0] = f[12];
-        call.move(s0, a0);
-        pointlight = call.reg(s0);
-        if (call.reg64(s0) == 0)
+        lightArg.setFull(call.reg64(a0));
+        pointlight = lightArg;
+        if (lightArg.full() == 0)
             break;
         call.leave(at, kSpread);
         f[12] = bozo::fdiv(ctx, kSpread, f[0]);
@@ -738,6 +740,7 @@ TMB_ROUTINE(0x1eb288, "plightSetIntensity__FP11_pointlightf", calls, none)
     {
         kSqrt = 0x1eb2c4
     };
+    const RegVar lightArg{call, s0}; // s0, role 1
     uint32_t pointlight = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -746,9 +749,9 @@ TMB_ROUTINE(0x1eb288, "plightSetIntensity__FP11_pointlightf", calls, none)
     {
     case 0:
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
-        call.move(s0, a0);
-        pointlight = call.reg(s0);
-        if (call.reg64(s0) == 0)
+        lightArg.setFull(call.reg64(a0));
+        pointlight = lightArg;
+        if (lightArg.full() == 0)
             break;
         {
             const uint32_t ptBlowUp = sdata->ptBlowUp;
@@ -909,6 +912,10 @@ TMB_ROUTINE(0x1eb328, "plightInObject__FPA3_fP9_fvector4T1fT1P3_cs", calls, none
     {
         kInverseTransform1da1e8 = 0x1da1e8, kMathfDotProduct = 0x1da710, kAfterInverseTransform1 = 0x1eb4d4, kAfterInverseTransform2 = 0x1eb58c, kAfterMathfDotProduct = 0x1eb628, kClearOut = 0x1eb3c0, kNextLight = 0x1eb450
     };
+    const RegVar lightAt{call, s0}; // s0, role 1
+    const RegVar spotDirAt{call, s1}; // s1, role 1
+    const RegVar outOffsetSlot{call, s2}; // s2, role 1
+    const RegVar lightOut{call, s3}; // s3, role 1
     const RegVar outRow60{call, fp}; // fp
     const RegVar outIndex{call, s4}; // s4
     const RegVar closestSlot{call, s5}; // s5
@@ -1041,8 +1048,8 @@ nextLight:
         call.leave(v1, belowSlot4);
         call.leave(a0, sym::pLights.address);
         call.leave(a2, closestLights2);
-        call.leave(s0, lightRecord);
-        lightRecordSaved = call.reg(s0);
+        lightAt = lightRecord;
+        lightRecordSaved = lightAt;
     }
     if (wide(belowSlot4) == 0)
         goto lightDone;
@@ -1078,10 +1085,10 @@ nextLight:
         call.leave(a0, matrix);
         call.leave(a1, out);
         call.leave64(a2, result);
-        call.leave(s2, outOffset);
-        outOffsetSaved = call.reg(s2);
-        call.leave(s3, sym::plightOut.address);
-        plightOutBase = call.reg(s3);
+        outOffsetSlot = outOffset;
+        outOffsetSaved = outOffsetSlot;
+        lightOut = sym::plightOut.address;
+        plightOutBase = lightOut;
     }
     if (call.callGuest(8, kInverseTransform1da1e8, kAfterInverseTransform1)) return;
 afterInverseTransform1:
@@ -1150,8 +1157,8 @@ afterInverseTransform1:
     as<PlightInObjectFrame>(call.sp())->reachZ = f[0];
     if (bozo::fcond(ctx))
     {
-        call.leave(s1, call.sp() + offsetof(PlightInObjectFrame, spotDirX));
-        if (call.callGuest(8, kInverseTransform1da1e8, kAfterInverseTransform2, {argIn(a0, as<PlightInObjectFrame>(call.sp())->matrix), argIn(a1, lightRecordSaved + 0x10), argIn64(a2, call.reg64(s1))})) return;
+        spotDirAt = call.sp() + offsetof(PlightInObjectFrame, spotDirX);
+        if (call.callGuest(8, kInverseTransform1da1e8, kAfterInverseTransform2, {argIn(a0, as<PlightInObjectFrame>(call.sp())->matrix), argIn(a1, lightRecordSaved + 0x10), argIn64(a2, spotDirAt.full())})) return;
     afterInverseTransform2:
         f[20] = 0;
         call.leave(v0, call.read<uint32_t>(lightRecordSaved + 0x38));
@@ -1220,7 +1227,7 @@ afterInverseTransform1:
                 goto kept;
             }
         }
-        if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct, {argIn64(a0, call.reg64(s1)), argIn(a1, call.sp() + offsetof(PlightInObjectFrame, reachX))})) return;
+        if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct, {argIn64(a0, spotDirAt.full()), argIn(a1, call.sp() + offsetof(PlightInObjectFrame, reachX))})) return;
     afterMathfDotProduct:
         {
             const uint32_t sum6 = bozo::fadd(ctx, f[0], objRadius);
@@ -1395,6 +1402,13 @@ TMB_ROUTINE(0x1ebc00, "plightUpdateParaLights__Fv", calls, none)
     {
         kTodActive = 0x1f7c00, kCosf = 0x2138b0, kSinf = 0x213aa0, kAfterTodActive1 = 0x1ebc44, kAfterTodActive2 = 0x1ebd78, kAfterSinf1 = 0x1ebdc4, kAfterCosf1 = 0x1ebdd4, kAfterCosf2 = 0x1ebde4, kAfterCosf3 = 0x1ebdf0, kAfterSinf2 = 0x1ebe00, kNextDirection = 0x1ebd70
     };
+    const RegVar lightBlock{call, s0}; // s0, role 1
+    const RegVar paraLSlot{call, s0}; // s0, role 2
+    const RegVar directionOffset{call, s1}; // s1, role 2,3
+    const RegVar paraLYTable{call, s5}; // s5, role 1
+    const RegVar paraLTable{call, s6}; // s6, role 1
+    const RegVar headingTable{call, s7}; // s7, role 1
+    const RegVar todHeadingTable{call, fp}; // fp, role 1
     const RegVar paraLCursor{call, s2}; // s2
     const RegVar todPitchCursor{call, s3}; // s3
     const RegVar pitchCursor{call, s4}; // s4
@@ -1440,7 +1454,7 @@ TMB_ROUTINE(0x1ebc00, "plightUpdateParaLights__Fv", calls, none)
         as<PlightUpdateParaLightsFrame>(call.sp())->savedF22 = f[22];
         as<PlightUpdateParaLightsFrame>(call.sp())->savedF21 = f[21];
         as<PlightUpdateParaLightsFrame>(call.sp())->savedF20 = f[20];
-        call.leave(s0, 0x2336d8u);
+        lightBlock = 0x2336d8u;
         call.leave(s1, 0x230000u);
         cursor = call.reg(s1);
     }
@@ -1532,17 +1546,17 @@ afterTodActive1:
         {
             const uint32_t product11 = bozo::fmul(ctx, f[8], f[0]);
             const uint32_t product12 = bozo::fmul(ctx, f[7], f[0]);
-            as<Vu1Constants>(call.reg(s0) - 0x36d8)->paraLightColors[2].z = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
+            as<Vu1Constants>(lightBlock - 0x36d8)->paraLightColors[2].z = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
             const uint32_t product13 = bozo::fmul(ctx, f[9], f[0]);
             as<Vu1Constants>(cursor)->paraLightColors[0].x = std::bit_cast<float>(static_cast<uint32_t>(f[3]));
             const uint32_t product14 = bozo::fmul(ctx, f[5], f[0]);
-            as<Vu1Constants>(call.reg(s0) - 0x36d8)->paraLightColors[1].x = std::bit_cast<float>(static_cast<uint32_t>(f[2]));
-            as<Vu1Constants>(call.reg(s0) - 0x36d8)->paraLightColors[2].x = std::bit_cast<float>(static_cast<uint32_t>(f[6]));
-            as<Vu1Constants>(call.reg(s0) - 0x36d8)->paraLightColors[0].y = std::bit_cast<float>(static_cast<uint32_t>(product12));
-            as<Vu1Constants>(call.reg(s0) - 0x36d8)->paraLightColors[1].y = std::bit_cast<float>(static_cast<uint32_t>(f[4]));
-            as<Vu1Constants>(call.reg(s0) - 0x36d8)->paraLightColors[2].y = std::bit_cast<float>(static_cast<uint32_t>(product11));
-            as<Vu1Constants>(call.reg(s0) - 0x36d8)->paraLightColors[0].z = std::bit_cast<float>(static_cast<uint32_t>(product13));
-            as<Vu1Constants>(call.reg(s0) - 0x36d8)->paraLightColors[1].z = std::bit_cast<float>(static_cast<uint32_t>(product14));
+            as<Vu1Constants>(lightBlock - 0x36d8)->paraLightColors[1].x = std::bit_cast<float>(static_cast<uint32_t>(f[2]));
+            as<Vu1Constants>(lightBlock - 0x36d8)->paraLightColors[2].x = std::bit_cast<float>(static_cast<uint32_t>(f[6]));
+            as<Vu1Constants>(lightBlock - 0x36d8)->paraLightColors[0].y = std::bit_cast<float>(static_cast<uint32_t>(product12));
+            as<Vu1Constants>(lightBlock - 0x36d8)->paraLightColors[1].y = std::bit_cast<float>(static_cast<uint32_t>(f[4]));
+            as<Vu1Constants>(lightBlock - 0x36d8)->paraLightColors[2].y = std::bit_cast<float>(static_cast<uint32_t>(product11));
+            as<Vu1Constants>(lightBlock - 0x36d8)->paraLightColors[0].z = std::bit_cast<float>(static_cast<uint32_t>(product13));
+            as<Vu1Constants>(lightBlock - 0x36d8)->paraLightColors[1].z = std::bit_cast<float>(static_cast<uint32_t>(product14));
              // paraL;
             const uint32_t c3_14159 = 0x40490fdbu; // 3.14159f
              // paraTODLightH;
@@ -1561,22 +1575,22 @@ afterTodActive1:
         call.leave(v1, 0x4d0000);
         call.leave(a0, 0x4d0000);
         call.leave(a1, 0x4d0000);
-        call.leave(s1, 0);
-        cursor = call.reg(s1);
+        directionOffset = 0;
+        cursor = directionOffset;
         paraLCursor = sym::paraL.address;
         paraLAt = paraLCursor;
         todPitchCursor = sym::paraTODLightP.address;
         todPitchAt = todPitchCursor;
         pitchCursor = sym::paraLightP.address;
         pitchAt = pitchCursor;
-        call.leave(s5, (sym::paraL.address + 0x10));
-        paraLYBase = call.reg(s5);
-        call.leave(s6, sym::paraL.address);
-        paraLBase = call.reg(s6);
-        call.leave(s7, sym::paraLightH.address);
-        headingBase = call.reg(s7);
-        call.leave(fp, sym::paraTODLightH.address);
-        todHeadingBase = call.reg(fp);
+        paraLYTable = (sym::paraL.address + 0x10);
+        paraLYBase = paraLYTable;
+        paraLTable = sym::paraL.address;
+        paraLBase = paraLTable;
+        headingTable = sym::paraLightH.address;
+        headingBase = headingTable;
+        todHeadingTable = sym::paraTODLightH.address;
+        todHeadingBase = todHeadingTable;
     }
 nextDirection:
      if (call.callGuest(8, kTodActive, kAfterTodActive2)) return;
@@ -1607,9 +1621,9 @@ angles:
         f[1] = quotient2;
         trigAngle = headingRad;
     }
-    call.leave(s0, cursor + paraLYBase);
-    call.leave(s1, cursor + 4);
-    cursor = call.reg(s1);
+    paraLSlot = cursor + paraLYBase;
+    directionOffset = cursor + 4;
+    cursor = directionOffset;
     pitchCursor = pitchAt + 4;
     pitchAt = pitchCursor;
     if (call.callGuest(8, kSinf, kAfterSinf1)) return;
@@ -1633,7 +1647,7 @@ afterCosf3:
     paraL2 = bozo::fmul(ctx, f[20], f[0]);
     f[20] = paraL2;
     trigAngle = as<PlightUpdateParaLightsFrame>(call.sp())->pitchRad;
-    element<&GameData::paraL>(call.reg(s0)) = paraL2;
+    element<&GameData::paraL>(paraLSlot) = paraL2;
     if (call.callGuest(8, kSinf, kAfterSinf2)) return;
 afterSinf2:
     {

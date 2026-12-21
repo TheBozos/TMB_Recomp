@@ -297,6 +297,9 @@ TMB_ROUTINE(0x1e9bc0, "pktAddVu1Obj__FP9Vu1DmaPktP6QwDataP11_hierobjecti", calls
     {
         kIsEnabled = 0x1c00f0, kFogGetFogValues = 0x1c3b90, kFogGetFogParms = 0x1c3bb0, kFogGetTODFogValues = 0x1c3d00, kFogGetTODFogParms = 0x1c3d20, kPktClipUVScroll = 0x1e9af0, kPktGetMatrix = 0x1ea5a0, kPktGetLightDir = 0x1ea5b8, kPlightRenderObj = 0x1ec298, kPlightGetPktPtr = 0x1ec2b8, kTodActive = 0x1f7c00, kTodGetAmbient = 0x1f8448, kViewGetAmbient = 0x1fdf60, kMatrixWritten = 0x1e9c90, kLightDirWritten = 0x1e9cd0, kUvClipped = 0x1e9e24, kGotEnabled = 0x1e9f6c, kGotTodActive = 0x1e9fec, kGotViewAmbient = 0x1ea044, kGotFog = 0x1ea084, kGotFogParms = 0x1ea0b8, kGotTodAmbient = 0x1ea0d4, kGotTodFog = 0x1ea114, kGotTodFogParms = 0x1ea148, kGotPointLights = 0x1ea28c, kGotPointLightPacket = 0x1ea29c, kLight = 0x1e9d50, kExtra = 0x1ea248, kPointLight = 0x1ea2d0, kObjectAddress = 0x1e9c50, kCallTag = 0x1e9c5c, kNoMatrices = 0x1e9cdc, kSkipHeader = 0x1e9ce4, kLights = 0x1e9ce8, kUvScroll = 0x1e9db8, kUvScrollV = 0x1e9dfc, kClipUv = 0x1e9e18, kTexture = 0x1e9e28, kColor = 0x1e9ea4, kColorG = 0x1e9ef8, kColorB = 0x1e9f18, kColorA = 0x1e9f38, kTint = 0x1e9f5c, kAmbient = 0x1e9fdc, kTodAmbient = 0x1ea0c0, kFogColor = 0x1ea14c, kBase = 0x1ea1c8, kExtraBlock = 0x1ea22c, kNoExtra = 0x1ea27c, kPointLights = 0x1ea284, kProgram = 0x1ea300, kObjectProgram = 0x1ea348, kMatrixedNotBit40 = 0x1ea3b0, kMatrixedMode = 0x1ea3d0, kMatrixedDefault = 0x1ea3ec, kPlainProgram = 0x1ea3f8, kPlainBits37 = 0x1ea44c, kPlainBit38 = 0x1ea474, kPlainBit42 = 0x1ea490, kListedMode = 0x1ea4c4, kListedDefault = 0x1ea4e0, kPlainLights = 0x1ea4ec, kPlainBit40 = 0x1ea500, kPlainMode = 0x1ea520, kPlainDefault = 0x1ea53c, kMscal = 0x1ea544, kEnd = 0x1ea554, kEndTag = 0x1ea558
     };
+    const RegVar matrixSetList{call, s3}; // s3, role 1,2
+    const RegVar pointLightsOn{call, s3}; // s3, role 3,4
+    const RegVar extraData{call, s5}; // s5, role 1
     const RegVar dmaPacket{call, s0}; // s0
     const RegVar hierObject{call, s1}; // s1
     const RegVar qwCount{call, s2}; // s2
@@ -438,9 +441,9 @@ TMB_ROUTINE(0x1e9bc0, "pktAddVu1Obj__FP9Vu1DmaPktP6QwDataP11_hierobjecti", calls
         dmaPacket.setFull(vu1DmaPkt);
         hierObject.setFull(obj);
         qwCount = 1;
-        call.leave(s3, 0);
+        matrixSetList = 0;
         colorExtra = hierExtraBlock;
-        call.leave64(s5, extra2);
+        extraData.setFull(extra2);
         tagAt = cursor;
         call.leave(s7, 0);
     }
@@ -450,7 +453,7 @@ TMB_ROUTINE(0x1e9bc0, "pktAddVu1Obj__FP9Vu1DmaPktP6QwDataP11_hierobjecti", calls
     call.leave(v0, call.reg(a0) + 4);
     call.leave(v1, as<hierobject>(hierObject)->skeleton);
     if (call.reg64(a0) != 0)
-        call.leave64(s3, call.reg64(v0));
+        matrixSetList.setFull(call.reg64(v0));
     if (call.reg64(v1) != 0)
     {
         {
@@ -640,7 +643,7 @@ uvScroll:
     }
     if (hasUvScroll != 0)
     {
-        if (call.reg64(s3) == 0)
+        if (matrixSetList.full() == 0)
         {
             call.leave(v0, as<Vu1DmaPkt>(dmaPacket)->cursor);
             goto texture;
@@ -653,7 +656,7 @@ uvScroll:
             {
                 // type: s3 animCharInstance 0x4
                 {
-                    const uint32_t channelValues = as<animCharInstance>(call.reg(s3) - 0x4)->channelValues;
+                    const uint32_t channelValues = as<animCharInstance>(matrixSetList - 0x4)->channelValues;
                     const uint32_t animChannelArray = call.reg(v1) + channelValues;
                     // type: animChannelArray AnimChannelArray
                     f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray)->value);
@@ -671,7 +674,7 @@ uvScroll:
             {
                 // type: s3 animCharInstance 0x4
                 {
-                    const uint32_t channelValues2 = as<animCharInstance>(call.reg(s3) - 0x4)->channelValues;
+                    const uint32_t channelValues2 = as<animCharInstance>(matrixSetList - 0x4)->channelValues;
                     const uint32_t animChannelArray2 = call.reg(v1) + channelValues2;
                     // type: animChannelArray2 AnimChannelArray
                     f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray2)->value);
@@ -751,7 +754,7 @@ color:
         call.leave(v0, qwData14);
         call.leave(v1, qwData13);
     }
-    if (call.reg64(s3) != 0)
+    if (matrixSetList.full() != 0)
     {
         call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(hierObject)->chanColorR))));
         {
@@ -761,7 +764,7 @@ color:
             {
                 // type: s3 animCharInstance 0x4
                 {
-                    const uint32_t channelValues3 = as<animCharInstance>(call.reg(s3) - 0x4)->channelValues;
+                    const uint32_t channelValues3 = as<animCharInstance>(matrixSetList - 0x4)->channelValues;
                     const uint32_t qwData15 = as<Vu1DmaPkt>(dmaPacket)->cursor;
                     // type: qwData15 QwData
                     const uint32_t animChannelArray3 = call.reg(v0) + channelValues3;
@@ -782,7 +785,7 @@ color:
             {
                 // type: s3 animCharInstance 0x4
                 {
-                    const uint32_t channelValues4 = as<animCharInstance>(call.reg(s3) - 0x4)->channelValues;
+                    const uint32_t channelValues4 = as<animCharInstance>(matrixSetList - 0x4)->channelValues;
                     const uint32_t qwData16 = as<Vu1DmaPkt>(dmaPacket)->cursor;
                     // type: qwData16 QwData
                     const uint32_t animChannelArray4 = call.reg(v0) + channelValues4;
@@ -803,7 +806,7 @@ color:
             {
                 // type: s3 animCharInstance 0x4
                 {
-                    const uint32_t channelValues5 = as<animCharInstance>(call.reg(s3) - 0x4)->channelValues;
+                    const uint32_t channelValues5 = as<animCharInstance>(matrixSetList - 0x4)->channelValues;
                     const uint32_t qwData17 = as<Vu1DmaPkt>(dmaPacket)->cursor;
                     // type: qwData17 QwData
                     const uint32_t animChannelArray5 = call.reg(v0) + channelValues5;
@@ -824,7 +827,7 @@ color:
             {
                 // type: s3 animCharInstance 0x4
                 {
-                    const uint32_t channelValues6 = as<animCharInstance>(call.reg(s3) - 0x4)->channelValues;
+                    const uint32_t channelValues6 = as<animCharInstance>(matrixSetList - 0x4)->channelValues;
                     const uint32_t qwData18 = as<Vu1DmaPkt>(dmaPacket)->cursor;
                     // type: qwData18 QwData
                     const uint32_t animChannelArray6 = call.reg(v0) + channelValues6;
@@ -1097,7 +1100,7 @@ base:
     if (hasBit42 != 0)
     {
         call.ctx->r[v1] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
-        if (call.reg64(s3) == 0)
+        if (matrixSetList.full() == 0)
             goto extraBlock;
         call.leave(v0, as<Vu1DmaPkt>(dmaPacket)->cursor);
         call.leave(a0, 0x60010000);
@@ -1110,7 +1113,7 @@ base:
             as<QwData>(qwData31)->word0 = static_cast<uint32_t>(word0);
             const uint64_t matrixIndex = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(hierObject)->matrixIndex)));
             // type: s3 animCharInstance 0x4
-            const uint32_t channelValues7 = as<animCharInstance>(call.reg(s3) - 0x4)->channelValues;
+            const uint32_t channelValues7 = as<animCharInstance>(matrixSetList - 0x4)->channelValues;
             const uint32_t matrixOffset = static_cast<uint32_t>(matrixIndex) << 2;
             const uint32_t qwData32 = as<Vu1DmaPkt>(dmaPacket)->cursor;
             // type: qwData32 QwData
@@ -1127,10 +1130,10 @@ base:
         }
     }
 extraBlock:
-    if (call.reg64(s5) != 0)
+    if (extraData.full() != 0)
     {
         {
-            const uint32_t half6 = as<QwData>(call.reg(s5))->half6;
+            const uint32_t half6 = as<QwData>(extraData)->half6;
             half6Negative = static_cast<int64_t>(wide(half6)) < 0;
             call.leave(v0, half6Negative);
             call.leave(a2, 0);
@@ -1145,7 +1148,7 @@ extraBlock:
                 {
                     const uint32_t extraOffset = call.reg(a2) << 4;
                     const uint32_t cursor21 = as<Vu1DmaPkt>(dmaPacket)->cursor;
-                    const uint32_t extraAt = extraOffset + call.reg(s5);
+                    const uint32_t extraAt = extraOffset + extraData;
                     const uint32_t nextExtra = call.reg(a2) + 1;
                     call.leave(v0, extraAt);
                     call.leave(a0, cursor21);
@@ -1176,7 +1179,7 @@ extraBlock:
         }
     }
 pointLights:
-    call.leave(s3, 0);
+    pointLightsOn = 0;
     if (call.callGuest(8, kPlightRenderObj, kGotPointLights)) return;
 gotPointLights:
     if (call.reg64(v0) == 0)
@@ -1226,7 +1229,7 @@ gotPointLights:
             if (call.checkpoint(32, kPointLight)) return;
         }
         call.move(s2, a3);
-        call.leave(s3, 1);
+        pointLightsOn = 1;
         call.leave64(v0, as<hierobject>(hierObject)->flags);
     }
 program:
@@ -1439,7 +1442,7 @@ plainProgram:
         }
     plainLights:
         call.leave(v0, 0);
-        if (call.reg64(s3) != 0)
+        if (pointLightsOn.full() != 0)
         {
             call.leave(a0, as<Vu1DmaPkt>(dmaPacket)->cursor);
             call.leave(v0, 0u + 0x1700);
@@ -1699,6 +1702,7 @@ TMB_ROUTINE(0x1ea778, "pktCacheForAsm__FP6QwData", calls, none)
     {
         kIsEnabled = 0x1c00f0, kFogGetFogValues = 0x1c3b90, kFogGetFogParms = 0x1c3bb0, kFogGetTODFogValues = 0x1c3d00, kFogGetTODFogParms = 0x1c3d20, kTodActive = 0x1f7c00, kTodGetAmbient = 0x1f8448, kViewGetAmbient = 0x1fdf60, kEnabled = 0x1ea8fc, kTodSaved = 0x1ea904, kTodChecked = 0x1ea90c, kViewAmbient = 0x1ea92c, kViewFogValues = 0x1ea950, kViewFogParms = 0x1ea980, kTodAmbient = 0x1ea9bc, kTodFogValues = 0x1ea9e0, kTodFogParms = 0x1eaa00, kVifCodes = 0x1eaa50
     };
+    const RegVar fogParmsAt{call, s0}; // s0, role 3
     const RegVar cacheBlock{call, cache}; // cache
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -1850,11 +1854,11 @@ todChecked:
         call.write<uint32_t>(cacheBlock + 0x128, ambientBlue);
         if (call.callGuest(8, kFogGetFogValues, kViewFogValues)) return;
     viewFogValues:
-        call.leave(s0, call.sp() + offsetof(PktCacheForAsmFrame, fogParmScratch));
+        fogParmsAt = call.sp() + offsetof(PktCacheForAsmFrame, fogParmScratch);
         call.leave(s3, call.sp() + offsetof(PktCacheForAsmFrame, fogR));
         call.leave(s4, call.sp() + offsetof(PktCacheForAsmFrame, fogG));
         call.leave(s5, call.sp() + offsetof(PktCacheForAsmFrame, fogB));
-        if (call.callGuest(8, kFogGetFogParms, kViewFogParms, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(s0)), argIn64(a3, call.reg64(s0)), argIn64(t0, call.reg64(s3)), argIn64(t1, call.reg64(s4)), argIn64(t2, call.reg64(s5))})) return;
+        if (call.callGuest(8, kFogGetFogParms, kViewFogParms, {argIn64(a0, fogParmsAt.full()), argIn64(a1, fogParmsAt.full()), argIn64(a2, fogParmsAt.full()), argIn64(a3, fogParmsAt.full()), argIn64(t0, call.reg64(s3)), argIn64(t1, call.reg64(s4)), argIn64(t2, call.reg64(s5))})) return;
     viewFogParms:
         {
             const uint32_t fogG2 = as<PktCacheForAsmFrame>(call.sp())->fogG;

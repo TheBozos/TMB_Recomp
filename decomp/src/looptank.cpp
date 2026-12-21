@@ -320,6 +320,8 @@ TMB_ROUTINE(0x1517a8, "update__8LoopTank", calls, none)
     uint32_t loopTankSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &hatHeight = f[20]; // f20, role 1
+    uint32_t &verticalSpeed = f[20]; // f20, role 2
     uint32_t &dimLevel = f[21]; // f21
     [[maybe_unused]] uint8_t *const rdram = call.ram;
     [[maybe_unused]] Runtime *const rt = call.rt;
@@ -511,17 +513,17 @@ afterMathfCopyVector2:
         if (call.callGuest(8, kHdHatTest, kAfterHdHatTest, {argIn(a0, position), argIn64(a1, normal), argIn(a2, 0)})) return;
     }
 afterHdHatTest:
-    f[20] = f[0];
+    hatHeight = f[0];
     call.leave(at, 0x41f00000); // 30.0f
     f[0] = 0x41f00000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], 0x41f00000u));
+    bozo::fcompare(ctx, bozo::ps2f::lt(hatHeight, 0x41f00000u));
     call.move(a0, fp);
     if (!bozo::fcond(ctx))
         goto afterResolveCollision;
     c30_1 = 0x41f0cccdu; // 30.1f
     as<LoopTankUpdateFrame>(call.sp())->workX = 0;
     call.move(a1, s7);
-    workZ = bozo::fsub(ctx, c30_1, f[20]);
+    workZ = bozo::fsub(ctx, c30_1, hatHeight);
     f[0] = workZ;
     as<LoopTankUpdateFrame>(call.sp())->workY = 0;
     as<LoopTankUpdateFrame>(call.sp())->workZ = workZ;
@@ -529,11 +531,11 @@ afterHdHatTest:
 afterDeltaTrans:
     call.leave(a1, as<LoopTankUpdateFrame>(call.sp())->position);
     call.move(a0, s7);
-    as<LoopTankUpdateFrame>(call.sp())->workZ = f[20];
+    as<LoopTankUpdateFrame>(call.sp())->workZ = hatHeight;
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector1, {argIn64(a2, call.reg64(s7))})) return;
 afterMathfSubVector1:
     velocityZ2 = as<LoopTank>(call.reg(s0) - 0x140)->body[0].velocityZ;
-    f[20] = velocityZ2;
+    verticalSpeed = velocityZ2;
     call.leave(at, 0xc1700000); // -15.0f
     f[0] = 0xc1700000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(velocityZ2, 0xc1700000u));
@@ -579,7 +581,7 @@ checkFall:
         goto collide;
     call.leave(at, 0xc0400000); // -3.0f
     f[0] = 0xc0400000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], 0xc0400000u));
+    bozo::fcompare(ctx, bozo::ps2f::lt(verticalSpeed, 0xc0400000u));
     if (!bozo::fcond(ctx))
         goto collide;
 spark:

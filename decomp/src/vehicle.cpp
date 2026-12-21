@@ -17010,6 +17010,7 @@ TMB_ROUTINE(0x1a4238, "vehicleInitDynamics__7Vehicle", calls, none)
     uint32_t self = car; // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &slipLimit = f[31]; // f31, role 1
     switch (call.from)
     {
     case 0:
@@ -17055,7 +17056,7 @@ TMB_ROUTINE(0x1a4238, "vehicleInitDynamics__7Vehicle", calls, none)
         as<VehicleVehicleInitDynamicsFrame>(call.sp())->savedF20 = f[20];
         f[30] = 0x3f800000u;
         driftSlipLimit = 0x400074ccu; // 2.00713f
-        f[31] = driftSlipLimit;
+        slipLimit = driftSlipLimit;
         f[28] = 0x42c80000u;
         groundStepTolerance = 0x40133333u; // 2.3f
         f[25] = groundStepTolerance;
@@ -17295,7 +17296,7 @@ L1a442c:
         as<Vehicle>(self)->topHeightFront = topHeightRear;
         as<Vehicle>(self)->topHeightMid = topHeightRear;
         as<Vehicle>(self)->maxHealth = f[28];
-        as<Vehicle>(self)->driftSlipLimit = f[31];
+        as<Vehicle>(self)->driftSlipLimit = slipLimit;
         as<Vehicle>(self)->speedCapBase = 0x3f400000u;
         as<Vehicle>(self)->pitchDeadZoneBase = pitchDeadZoneBase;
         as<Vehicle>(self)->pitchRateBase = pitchRateBase;
@@ -17446,7 +17447,7 @@ L1a46e4:
         as<Vehicle>(self)->topHeightFront = topHeightRear2;
         as<Vehicle>(self)->topHeightMid = topHeightRear2;
         bodyWidth2 = 0x40f33333u; // 7.6f
-        as<Vehicle>(self)->driftSlipLimit = f[31];
+        as<Vehicle>(self)->driftSlipLimit = slipLimit;
         as<Vehicle>(self)->pitchDeadZoneBase = pitchDeadZoneBase2;
         as<Vehicle>(self)->pitchRateBase = pitchRateBase2;
         as<Vehicle>(self)->driftTurnScale = 0x40c00000u;
@@ -17601,7 +17602,7 @@ L1a49a8:
         camFull3pPov2Angle = 0x3da0d97cu; // 0.0785398f
         camFull3pPov3Height3 = 0x41333333u; // 11.2f
         camFull3pPov3Angle3 = 0x3dc49809u; // 0.0959931f
-        as<Vehicle>(self)->driftSlipLimit = f[31];
+        as<Vehicle>(self)->driftSlipLimit = slipLimit;
         as<Vehicle>(self)->pitchDeadZoneBase = pitchDeadZoneBase3;
         as<Vehicle>(self)->driftSteerScale = 0x40000000u;
         as<Vehicle>(self)->yawDeadZoneBase = pitchDeadZoneBase3;
@@ -17752,7 +17753,7 @@ L1a4cb4:
         as<Vehicle>(self)->tireWidth = tireWidth4;
         as<Vehicle>(self)->tireRadius = tireRadius4;
         bodyWidth4 = 0x40fccccdu; // 7.9f
-        as<Vehicle>(self)->driftSlipLimit = f[31];
+        as<Vehicle>(self)->driftSlipLimit = slipLimit;
         as<Vehicle>(self)->pitchRateBase = pitchRateBase4;
         as<Vehicle>(self)->bodyFrontY = bodyFrontY5;
         as<Vehicle>(self)->pitchRate = pitchRateBase4;
@@ -17902,7 +17903,7 @@ L1a4fbc:
         as<Vehicle>(self)->topHeightFront = topHeightRear4;
         as<Vehicle>(self)->topHeightMid = topHeightRear4;
         as<Vehicle>(self)->maxHealth = f[28];
-        as<Vehicle>(self)->driftSlipLimit = f[31];
+        as<Vehicle>(self)->driftSlipLimit = slipLimit;
         as<Vehicle>(self)->pitchDeadZoneBase = pitchDeadZoneBase5;
         as<Vehicle>(self)->driftTurnScale = 0x41000000u;
         as<Vehicle>(self)->yawDeadZoneBase = pitchDeadZoneBase5;
@@ -18050,7 +18051,7 @@ L1a52a0:
         as<Vehicle>(self)->topHeightFront = 0x40800000u;
         as<Vehicle>(self)->topHeightMid = 0x40800000u;
         bodyWidth6 = 0x413428f6u; // 11.26f
-        as<Vehicle>(self)->driftSlipLimit = f[31];
+        as<Vehicle>(self)->driftSlipLimit = slipLimit;
         as<Vehicle>(self)->speedCapBase = speedCapBase2;
         as<Vehicle>(self)->tireRadius = tireRadius6;
         as<Vehicle>(self)->bumpScale = speedCapBase2;
@@ -18197,7 +18198,7 @@ L1a5588:
         as<Vehicle>(self)->tireRadius = tireRadius7;
         as<Vehicle>(self)->bodyFrontY = bodyFrontY8;
         as<Vehicle>(self)->topHeightFront = 0x40200000u;
-        as<Vehicle>(self)->driftSlipLimit = f[31];
+        as<Vehicle>(self)->driftSlipLimit = slipLimit;
         as<Vehicle>(self)->pitchDeadZoneBase = pitchDeadZoneBase7;
         as<Vehicle>(self)->pitchRateBase = pitchRateBase6;
         as<Vehicle>(self)->driftSteerScale = 0x40000000u;
@@ -18358,7 +18359,7 @@ L1a5888:
         bodyWidth8 = 0x412deb85u; // 10.87f
         bodyHeight2 = 0x40733333u; // 3.8f
         groundStepTolerance2 = 0x40466666u; // 3.1f
-        as<Vehicle>(self)->driftSlipLimit = f[31];
+        as<Vehicle>(self)->driftSlipLimit = slipLimit;
         as<Vehicle>(self)->pitchRateBase = pitchRateBase7;
         as<Vehicle>(self)->bodyFrontY = bodyFrontY9;
         as<Vehicle>(self)->driftTurnScale = 0x41700000u;
@@ -18508,7 +18509,7 @@ L1a5b7c:
         as<Vehicle>(self)->pitchRateBase = steerEase9;
         as<Vehicle>(self)->topHeightFront = topHeightRear6;
         as<Vehicle>(self)->topHeightMid = topHeightRear6;
-        as<Vehicle>(self)->driftSlipLimit = f[31];
+        as<Vehicle>(self)->driftSlipLimit = slipLimit;
         as<Vehicle>(self)->driftSteerScale = 0x40000000u;
         as<Vehicle>(self)->driftTurnScale = 0x40c00000u;
         as<Vehicle>(self)->bodyWidth = bodyWidth9;

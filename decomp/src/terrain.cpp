@@ -5720,6 +5720,8 @@ TMB_ROUTINE(0x1f5898, "terrainCreateWave__FP8_fvectoriffi", calls, none)
     uint32_t waveIndex = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &waveHeight = f[21]; // f21, role 1
+    uint32_t &waveDiameter = f[21]; // f21, role 2
     uint32_t &sizeParam = f[12]; // f12
     uint32_t &heightParam = f[13]; // f13
     uint32_t &waveSize = f[20]; // f20
@@ -5761,7 +5763,7 @@ TMB_ROUTINE(0x1f5898, "terrainCreateWave__FP8_fvectoriffi", calls, none)
         const uint64_t out = call.reg64(a0);
         const uint32_t result = call.reg(a2) + (sym::twave.address + 0x10);
         waveSize = sizeParam;
-        f[21] = heightParam;
+        waveHeight = heightParam;
         const uint32_t map2Plus64 = map2 + 0x40;
         // type: terrainWave5 TerrainWave
         as<TerrainWave>(terrainWave5)->map = map2;
@@ -5821,7 +5823,7 @@ placed:
         return;
     }
 undulate:
-    heightParam = f[21];
+    heightParam = waveHeight;
     sizeParam = waveSize;
     if (call.callGuest(8, kTerrainUndulate, kUndulated, {argIn64(a0, call.reg64(s2))})) return;
 undulated:
@@ -5831,7 +5833,7 @@ shockWave:
     if (call.callGuest(8, kMathfRand, kColored, {argIn(a0, 0xa), argIn(a1, 0xff)})) return;
 colored:
     sdata->colorVal = call.reg(v0);
-    heightParam = f[21];
+    heightParam = waveHeight;
     sizeParam = waveSize;
     if (call.callGuest(8, kTerrainShockWave, kShocked, {argIn64(a0, call.reg64(s2))})) return;
 shocked:
@@ -5895,7 +5897,7 @@ gridBounds:
     as<TerrainWave>(terrainWave2)->top = std::bit_cast<int32_t>(static_cast<uint32_t>(call.reg(v0)));
     call.leave(v0, 0x3b0);
     sum6 = bozo::fadd(ctx, waveSize, waveSize);
-    f[21] = sum6;
+    waveDiameter = sum6;
     call.leave64(s1, bozo::mult(ctx->hi, ctx->lo, waveIndex, 0x3b0u));
     {
         const uint32_t twaveBase = dataHigh - 0x1770;
@@ -5948,7 +5950,7 @@ timed:
     copyRow = 0;
     {
         const uint32_t asFloat3 = bozo::ps2f::fromInt(0u);
-        bozo::fcompare(ctx, bozo::ps2f::lt(asFloat3, f[21]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(asFloat3, waveDiameter));
         f[0] = asFloat3;
     }
     call.leave(v0, 0x3b0);
@@ -5958,7 +5960,7 @@ timed:
     call.move(t5, s1);
     call.move(t1, s0);
     call.leave(t7, twaveBaseSaved + 0x64);
-    f[1] = f[21];
+    f[1] = waveDiameter;
     call.leave(t6, 0x28);
 row:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[1]));
@@ -5995,7 +5997,7 @@ row:
                 copyColumn = nextColumn;
             }
             call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, gridRow, rowStride));
-            bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[21]));
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[0], waveDiameter));
             {
                 const uint32_t cellIndex = call.reg(v0) + gridColumn;
                 const uint32_t cellOffset = cellIndex << 3;
@@ -8167,6 +8169,8 @@ TMB_ROUTINE(0x1f2370, "terrainTestCell__FP8_fvectorT0P9_hdResultP15_terrainconte
     uint32_t hdResult = call.reg(s7); // what s7 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &secondDistSq = f[20]; // f20, role 2,3,4,5
+    uint32_t &firstDistSq = f[21]; // f21, role 3,4,5,6
     uint32_t &tri2RiseY = f[22]; // f22
     uint32_t &tri1RiseY = f[23]; // f23
     uint32_t &tri1RiseX = f[24]; // f24
@@ -9039,8 +9043,8 @@ choose:
         if (c)
             goto missBoxDrawn;
     }
-    f[20] = 0;
-    f[21] = 0u;
+    secondDistSq = 0;
+    firstDistSq = 0u;
     if (call.reg64(v0) == 0)
     {
         if (call.callGuest(8, kMathfSubVector, kBothFirst, {argIn(a0, call.sp() + offsetof(TerrainTestCellFrame, firstHitDeltaX)), argIn64(a1, call.reg64(s6)), argIn(a2, call.sp() + offsetof(TerrainTestCellFrame, firstHitPoint))})) return;
@@ -9070,8 +9074,8 @@ choose:
             f[3] = product2;
             f[4] = sum8;
             f[5] = sum7;
-            f[20] = sum10;
-            f[21] = sum9;
+            secondDistSq = sum10;
+            firstDistSq = sum9;
         }
         goto nearer;
     }
@@ -9098,8 +9102,8 @@ onlySecond:
         f[1] = sum11;
         f[2] = product8;
         f[3] = c1e06;
-        f[20] = sum12;
-        f[21] = sum13;
+        secondDistSq = sum12;
+        firstDistSq = sum13;
     }
     goto nearer;
 firstOnly:
@@ -9123,12 +9127,12 @@ firstOnly:
             f[1] = sum14;
             f[2] = product11;
             f[3] = c1e062;
-            f[20] = sum16;
-            f[21] = sum15;
+            secondDistSq = sum16;
+            firstDistSq = sum15;
         }
     }
 nearer:
-    bozo::fcompare(ctx, bozo::ps2f::le(f[21], f[20]));
+    bozo::fcompare(ctx, bozo::ps2f::le(firstDistSq, secondDistSq));
     firstMaterial3 = as<TerrainTestCellFrame>(call.sp())->firstMaterial;
     call.leave(v1, firstMaterial3);
     if (bozo::fcond(ctx))
@@ -9182,7 +9186,7 @@ nearer:
     firstNormalized:
         if (call.callGuest(8, kMathfCopyVector, kFirstNormal, {argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(s1))})) return;
     firstNormal:
-        as<HdResult>(hdResult)->depth = f[21];
+        as<HdResult>(hdResult)->depth = firstDistSq;
         goto hitFilled;
     }
     secondMaterial3 = as<TerrainTestCellFrame>(call.sp())->secondMaterial;
@@ -9240,7 +9244,7 @@ secondPoint:
 secondNormalized:
     if (call.callGuest(8, kMathfCopyVector, kSecondNormal, {argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(s1))})) return;
 secondNormal:
-    as<HdResult>(hdResult)->depth = f[20];
+    as<HdResult>(hdResult)->depth = secondDistSq;
 hitFilled:
     {
         as<HdResult>(hdResult)->terrainHit = 1u;

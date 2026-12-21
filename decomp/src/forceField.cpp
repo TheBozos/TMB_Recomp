@@ -76,6 +76,7 @@ TMB_ROUTINE(0x12d038, "forceFieldTakeHit__FP8_fvector", calls, none)
     uint32_t dataPage = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &dirDot = f[20]; // f20, role 1
     uint32_t &negB = f[21]; // f21
     [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
     switch (call.from)
@@ -180,15 +181,15 @@ TMB_ROUTINE(0x12d038, "forceFieldTakeHit__FP8_fvector", calls, none)
         call.move(a1, sp);
         if (call.callGuest(8, kMathfDotProduct, kAfterDotHitO)) return;
     afterDotHitO:
-        f[20] = f[0];
+        dirDot = f[0];
         call.move(a0, sp);
         call.move(a1, sp);
-        negB = f[20] ^ 0x80000000;
+        negB = dirDot ^ 0x80000000;
         if (call.callGuest(8, kMathfDotProduct, kAfterDotOO)) return;
     afterDotOO:
         call.leave(at, 0x3f800000); // 1.0f
         {
-            const uint32_t product = bozo::fmul(ctx, f[20], f[20]);
+            const uint32_t product = bozo::fmul(ctx, dirDot, dirDot);
             const uint32_t difference = bozo::fsub(ctx, f[0], 0x3f800000u);
             const uint32_t difference2 = bozo::fsub(ctx, product, difference);
             const uint32_t root = bozo::fsqrt(ctx, difference2);
@@ -520,6 +521,7 @@ TMB_ROUTINE(0x12d1c0, "forceFieldUpdate__Fv", calls, none)
     uint32_t fxHandlesPage = fxPageBase; // what s4 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &sineX = f[20]; // f20, role 1
     uint32_t &newScaleY = f[4]; // f4
     uint32_t &newScaleX = f[5]; // f5
     uint32_t &newScaleZ = f[6]; // f6
@@ -763,17 +765,17 @@ afterDptofp:
     if (call.callGuest(8, kSinf, kAfterSinX)) return;
 afterSinX:
     c2_0944 = 0x40060a92u; // 2.0944f
-    f[20] = f[0];
+    sineX = f[0];
     f[12] = bozo::fadd(ctx, phase, c2_0944);
     if (call.callGuest(8, kSinf, kAfterSinY)) return;
 afterSinY:
     {
-        sum6 = bozo::fadd(ctx, f[20], f[0]);
+        sum6 = bozo::fadd(ctx, sineX, f[0]);
         amplitude3 = sdata->amplitude;
         f[3] = 0x3f800000u;
         const uint32_t scaleAt = dataPage - 0x3c70; // scale
         {
-            const uint32_t product = bozo::fmul(ctx, amplitude3, f[20]);
+            const uint32_t product = bozo::fmul(ctx, amplitude3, sineX);
             const uint32_t scale2 = element<&GameBss::scale>(scaleAt + 0x4);
             const uint32_t f2Value = sum6 ^ 0x80000000;
             const uint32_t f5Value = call.read<uint32_t>(dataPage - 0x3c70);

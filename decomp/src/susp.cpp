@@ -1073,6 +1073,7 @@ TMB_ROUTINE(0x187db8, "suspCheckTireHeight__7Vehicle", calls, none)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &tolerance = f[21]; // f21, role 1
     uint32_t &zero = f[22]; // f22
     switch (call.from)
     {
@@ -1109,7 +1110,7 @@ TMB_ROUTINE(0x187db8, "suspCheckTireHeight__7Vehicle", calls, none)
         const uint32_t turnedPointAt = call.sp() + offsetof(VehicleSuspCheckTireHeightFrame, turnedPoint);
         const uint32_t suspMatrix = static_cast<uint32_t>(vehicleArg) + 0x4e0;
         as<VehicleSuspCheckTireHeightFrame>(call.sp())->savedF20 = f[20];
-        f[21] = 0x3c23d70au; // 0.01f
+        tolerance = 0x3c23d70au; // 0.01f
         zero = 0;
         call.leave(v0, 0xf0);
         call.leave64(s1, vehicleArg);
@@ -1163,11 +1164,11 @@ tire:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     if (!bozo::fcond(ctx))
     {
-        f[0] = bozo::fadd(ctx, f[0], f[21]);
+        f[0] = bozo::fadd(ctx, f[0], tolerance);
     }
     else
     {
-        suspTravel3 = bozo::fsub(ctx, f[0], f[21]);
+        suspTravel3 = bozo::fsub(ctx, f[0], tolerance);
         f[0] = suspTravel3;
         bozo::fcompare(ctx, bozo::ps2f::lt(suspTravel3, f[1]));
         as<TireDat>(tireDat)->suspTravel = suspTravel3;
@@ -1237,7 +1238,7 @@ checkGrounded:
     {
         const uint32_t placedZ = as<Vehicle>(tireDat - 0x1a90)->tires[0].placedZ;
         const uint32_t difference2 = bozo::fsub(ctx, f[1], placedZ);
-        bozo::fcompare(ctx, bozo::ps2f::lt(difference2, f[21]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(difference2, tolerance));
         f[0] = placedZ;
         f[13] = difference2;
     }
@@ -1277,7 +1278,7 @@ bumpSine:
         const uint32_t bumpScale = as<Vehicle>(self)->bumpScale;
         const uint32_t product2 = bozo::fmul(ctx, bumpAmplitude, bumpDecay);
         const uint32_t product3 = bozo::fmul(ctx, product, bumpScale);
-        bozo::fcompare(ctx, bozo::ps2f::lt(product2, f[21]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(product2, tolerance));
         as<Vehicle>(tireDat - 0x1a90)->tires[0].bumpAmplitude = product2;
         as<Vehicle>(tireDat - 0x1a90)->tires[0].bounce = product3;
         f[0] = product3;
@@ -1354,7 +1355,7 @@ halveBounce:
     {
         const uint32_t product5 = bozo::fmul(ctx, f[1], 0x3f000000u);
         const uint32_t f1Value = product5 & 0x7FFFFFFFu;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f1Value, f[21]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(f1Value, tolerance));
         as<Vehicle>(tireDat - 0x1a90)->tires[0].bounce = product5;
         f[0] = product5;
         f[1] = f1Value;

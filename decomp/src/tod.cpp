@@ -2157,6 +2157,7 @@ TMB_ROUTINE(0x1f7088, "todUpdate__Fi", calls, none)
     uint32_t viewportSaved = call.reg(fp); // what fp holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &skyBlend = f[20]; // f20, role 4,5
     uint32_t &blend = f[22]; // f22
     uint32_t &one = f[23]; // f23
     uint32_t &zero = f[24]; // f24
@@ -3255,11 +3256,11 @@ afterTodSetSkyObjects3:
     {
         f[12] = zero;
     }
-    f[20] = blend;
-    bozo::fcompare(ctx, bozo::ps2f::lt(one, f[20]));
+    skyBlend = blend;
+    bozo::fcompare(ctx, bozo::ps2f::lt(one, skyBlend));
     if (bozo::fcond(ctx))
     {
-        f[20] = one;
+        skyBlend = one;
     }
     call.leave(s3, 0x70);
     call.leave(v0, 0x4d0000);
@@ -3299,7 +3300,7 @@ afterViewSetSkyNode4:
         goto skipped;
     call.move(a0, s0);
     f[15] = sdata->todSkyRedMod;
-    f[12] = f[20];
+    f[12] = skyBlend;
     f[16] = sdata->todSkyGreenMod;
     f[13] = zero;
     f[17] = sdata->todSkyBlueMod;

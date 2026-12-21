@@ -555,6 +555,7 @@ TMB_ROUTINE(0x12a580, "UpdateFerrisWheel__11FerrisWheel", calls, none)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &easeEpsilon = f[20]; // f20, role 2,3,4
     switch (call.from)
     {
     case 0:
@@ -899,7 +900,7 @@ byStage:
     }
 stage0:
     c0_001 = 0x3a83126fu; // 0.001f
-    f[20] = c0_001;
+    easeEpsilon = c0_001;
     f[12] = as<FerrisWheel>(self)->speed;
     call.leave(at, 0x3fc00000); // 1.5f
     f[13] = 0x3fc00000u;
@@ -914,11 +915,11 @@ afterSmoothEasyIn1:
 afterAnimationSetSpeed1:
     f[12] = std::bit_cast<uint32_t>(as<FerrisWheel>(self)->move[0].y);
     f[13] = 0x3f9a5e35u; // 1.206f
-    f[15] = f[20];
+    f[15] = easeEpsilon;
     goto easeLift;
 stage2:
     c0_0012 = 0x3a83126fu; // 0.001f
-    f[20] = c0_0012;
+    easeEpsilon = c0_0012;
     f[12] = as<FerrisWheel>(self)->speed;
     call.leave(at, 0x3fc00000); // 1.5f
     f[13] = 0x3fc00000u;
@@ -933,11 +934,11 @@ afterSmoothEasyIn2:
 afterAnimationSetSpeed2:
     f[12] = std::bit_cast<uint32_t>(as<FerrisWheel>(self)->move[0].y);
     f[13] = 0x3f9a5e35u; // 1.206f
-    f[15] = f[20];
+    f[15] = easeEpsilon;
     goto easeLift;
 stage1:
     c0_0013 = 0x3a83126fu; // 0.001f
-    f[20] = c0_0013;
+    easeEpsilon = c0_0013;
     f[12] = as<FerrisWheel>(self)->speed;
     call.leave(at, 0x40000000); // 2.0f
     f[13] = 0x40000000u;
@@ -951,7 +952,7 @@ afterSmoothEasyIn3:
     if (call.callGuest(8, kAnimationSetSpeed, kAfterAnimationSetSpeed3)) return;
 afterAnimationSetSpeed3:
     f[12] = std::bit_cast<uint32_t>(as<FerrisWheel>(self)->move[0].y);
-    f[15] = f[20];
+    f[15] = easeEpsilon;
     f[13] = 0x3fcdd2f2u; // 1.608f
 easeLift:
     f[14] = 0x3c23d70au; // 0.01f

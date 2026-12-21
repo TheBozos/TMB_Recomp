@@ -6049,6 +6049,7 @@ TMB_ROUTINE(0x10d2a0, "regenPed__10AttractPedb", calls, none)
     uint32_t attractPedSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &regenRangeSq = f[20]; // f20, role 1
     switch (call.from)
     {
     case 0:
@@ -6148,7 +6149,7 @@ TMB_ROUTINE(0x10d2a0, "regenPed__10AttractPedb", calls, none)
     if (static_cast<int64_t>(wide(viewCount)) <= 0)
         goto regen;
     {
-        f[20] = 0x47afc800u; // 90000.0f
+        regenRangeSq = 0x47afc800u; // 90000.0f
         const uint32_t cameraBase2 = call.reg(a0) + 0x14c0d0u;
         const uint32_t vehicleWordOffset = hierCsPool << 2;
         call.leave(v0, vehicleWordOffset);
@@ -6169,7 +6170,7 @@ vehicle:
     }
     if (call.callGuest(8, kMathfDist2Squared, kMeasured)) return;
 measured:
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], regenRangeSq));
     call.move(a1, s0);
     if (bozo::fcond(ctx))
         goto cancelled;

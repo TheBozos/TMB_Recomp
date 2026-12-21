@@ -1908,6 +1908,7 @@ TMB_ROUTINE(0x114de0, "UpdateMotionBlur__6Camerai", calls, none)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &targetEnlarge = f[20]; // f20, role 1
     switch (call.from)
     {
     case 0:
@@ -1994,7 +1995,7 @@ TMB_ROUTINE(0x114de0, "UpdateMotionBlur__6Camerai", calls, none)
         // type: camera Camera
         element<&Camera::blur>(camera + 0x4260).y = std::bit_cast<float>(static_cast<uint32_t>(0xc1a00000u));
         const uint32_t blurAlphaAt = blurAlphaArray + viewOffsetSaved;
-        f[20] = 0x42b40000u;
+        targetEnlarge = 0x42b40000u;
         c0_01 = 0x3c23d70au; // 0.01f
         f[21] = c0_01;
         // type: blurAlphaAt Camera 0x4390
@@ -2017,7 +2018,7 @@ alphaUp:
         f[14] = 0x3d4ccccdu; // 0.05f
         // type: blurEnlargeAt Camera 0x43a0
         f[12] = element<&Camera::blurEnlarge>(blurEnlargeAt);
-        f[13] = f[20];
+        f[13] = targetEnlarge;
         f[15] = f[21];
         enlargeSlot = blurEnlargeAt;
         self = enlargeSlot;
@@ -2337,6 +2338,11 @@ TMB_ROUTINE(0x1135d0, "Update__6Camera", calls, none)
     uint32_t camera = call.reg(s4); // what s4 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &angleEpsilon = f[20]; // f20, role 4
+    uint32_t &probeLength = f[20]; // f20, role 6,7,8,9
+    uint32_t &groundClearance = f[20]; // f20, role 10
+    uint32_t &clearRange = f[21]; // f21, role 3,4,5,6,7
+    uint32_t &minClearance = f[21]; // f21, role 8
     uint32_t &zero = f[23]; // f23
     [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
     switch (call.from)
@@ -3209,7 +3215,7 @@ noReset:
         if (call.callGuest(8, kMathfMulTransVec, kAfterF1da2984)) return;
     afterF1da2984:
         {
-            f[20] = 0x3a83126fu; // 0.001f
+            angleEpsilon = 0x3a83126fu; // 0.001f
             const uint32_t vehicle7 = as<CameraUpdateFrame>(call.sp())->vehicle;
             const uint32_t csPosition5 = call.reg(s7) + 0x10;
             const uint64_t sum21 = call.reg64(s1);
@@ -3239,7 +3245,7 @@ noReset:
     afterMathfRotationFromPointToPoint2:
         {
             const uint32_t viewIndex3 = as<CameraUpdateFrame>(call.sp())->viewIndex;
-            f[15] = f[20];
+            f[15] = angleEpsilon;
             f[12] = call.read<uint32_t>(call.reg(s7) + 0x60);
             f[13] = as<CameraUpdateFrame>(call.sp())->angleX;
             f[14] = 0x3db851ecu; // 0.09f
@@ -3250,7 +3256,7 @@ noReset:
         if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle4)) return;
     afterSmoothEasyInAngle4:
         call.write<uint32_t>(call.reg(s7) + 0x60, f[0]);
-        f[15] = f[20];
+        f[15] = angleEpsilon;
         f[12] = call.read<uint32_t>(call.reg(s7) + 0x68);
         f[14] = 0x3df5c28fu; // 0.12f
         f[13] = as<CameraUpdateFrame>(call.sp())->angleZ;
@@ -3850,7 +3856,7 @@ afterSmoothEasyIn12:
         const uint32_t destination2 = call.sp() + offsetof(CameraUpdateFrame, offsetXY);
         const uint32_t vehiclePositionChase2 = as<CameraUpdateFrame>(call.sp())->vehiclePositionChase;
         const uint32_t chaseRangeAt2 = call.reg(v1) + call.reg(s5);
-        f[21] = element<&Camera::chaseRange>(chaseRangeAt2);
+        clearRange = element<&Camera::chaseRange>(chaseRangeAt2);
         call.leave(v0, chaseRangeAt2);
         call.leave(a0, destination2);
         call.leave(a1, vehiclePositionChase2);
@@ -3923,7 +3929,7 @@ afterHdLosTest2:
                 }
             }
         centreProbeDone:
-            f[21] = f[13];
+            clearRange = f[13];
             goto sideProbes;
         }
     centreBlocked:
@@ -3967,12 +3973,12 @@ afterHdLosTest3:
         {
             if (call.callGuest(8, kMathfDist3, kAfterMathfDist32, {argIn(a1, call.sp() + offsetof(CameraUpdateFrame, offsetXY))})) return;
         afterMathfDist32:
-            bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[21]));
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[0], clearRange));
             call.leave(v1, 1);
             as<CameraUpdateFrame>(call.sp())->losHit = 1u;
             if (bozo::fcond(ctx))
             {
-                f[21] = f[0];
+                clearRange = f[0];
             }
         }
     leftProbeDone:
@@ -4032,7 +4038,7 @@ afterHdLosTest4:
             if (call.callGuest(8, kMathfDist3, kAfterMathfDist33, {argIn64(a1, call.reg64(s0))})) return;
         afterMathfDist33:
             {
-                f[20] = f[0];
+                probeLength = f[0];
                 as<CameraUpdateFrame>(call.sp())->losHit = 1u;
                 const uint64_t pointA = call.reg64(s0);
                 const uint32_t pointB = call.sp() + offsetof(CameraUpdateFrame, offsetXY);
@@ -4040,12 +4046,12 @@ afterHdLosTest4:
                 if (call.callGuest(8, kMathfDist3, kAfterMathfDist34, {argIn64(a0, pointA), argIn(a1, pointB)})) return;
             }
         afterMathfDist34:
-            sum18 = bozo::fadd(ctx, f[20], f[0]);
-            f[20] = sum18;
-            bozo::fcompare(ctx, bozo::ps2f::lt(sum18, f[21]));
+            sum18 = bozo::fadd(ctx, probeLength, f[0]);
+            probeLength = sum18;
+            bozo::fcompare(ctx, bozo::ps2f::lt(sum18, clearRange));
             if (bozo::fcond(ctx))
             {
-                f[21] = sum18;
+                clearRange = sum18;
             }
         }
     rightProbeDone:
@@ -4100,7 +4106,7 @@ afterCameraIsValidLOSResult5:
         if (call.callGuest(8, kMathfDist3, kAfterMathfDist35, {argIn64(a1, call.reg64(s0))})) return;
     afterMathfDist35:
         {
-            f[20] = f[0];
+            probeLength = f[0];
             as<CameraUpdateFrame>(call.sp())->losHit = 1u;
             const uint64_t pointA2 = call.reg64(s0);
             const uint32_t pointB2 = call.sp() + offsetof(CameraUpdateFrame, offsetXY);
@@ -4108,12 +4114,12 @@ afterCameraIsValidLOSResult5:
             if (call.callGuest(8, kMathfDist3, kAfterMathfDist36, {argIn64(a0, pointA2), argIn(a1, pointB2)})) return;
         }
     afterMathfDist36:
-        sum19 = bozo::fadd(ctx, f[20], f[0]);
-        f[20] = sum19;
-        bozo::fcompare(ctx, bozo::ps2f::lt(sum19, f[21]));
+        sum19 = bozo::fadd(ctx, probeLength, f[0]);
+        probeLength = sum19;
+        bozo::fcompare(ctx, bozo::ps2f::lt(sum19, clearRange));
         if (bozo::fcond(ctx))
         {
-            f[21] = sum19;
+            clearRange = sum19;
         }
     }
 thirdProbeDone:
@@ -4135,15 +4141,15 @@ shorten:
     hdResult = call.reg(s0);
     clippedChaseRange4 = element<&Camera::clippedChaseRange>(hdResult);
     f[12] = clippedChaseRange4;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[21], clippedChaseRange4));
-    f[13] = f[21];
+    bozo::fcompare(ctx, bozo::ps2f::lt(clearRange, clippedChaseRange4));
+    f[13] = clearRange;
     if (bozo::fcond(ctx))
     {
         f[14] = 0x3e051eb8u; // 0.13f
         goto easeDistance;
     }
 lengthen:
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[12], f[21]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[12], clearRange));
     call.leave(a0, as<CameraUpdateFrame>(call.sp())->clippedChaseRangeArray);
     if (!bozo::fcond(ctx))
         goto pullCamera;
@@ -4338,9 +4344,9 @@ groundHat:
     if (call.callGuest(8, kHdHatTest, kAfterHdHatTest2, {argIn64(a1, call.reg64(s0)), argIn(a2, 0)})) return;
 afterHdHatTest2:
     call.leave(at, 0x40e00000); // 7.0f
-    f[21] = 0x40e00000u;
-    f[20] = f[0];
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], 0x40e00000u));
+    minClearance = 0x40e00000u;
+    groundClearance = f[0];
+    bozo::fcompare(ctx, bozo::ps2f::lt(groundClearance, 0x40e00000u));
     call.leave(a0, as<CameraUpdateFrame>(call.sp())->vehicle);
     if (bozo::fcond(ctx))
     {
@@ -4349,7 +4355,7 @@ afterHdHatTest2:
         call.leave(a0, as<CameraUpdateFrame>(call.sp())->clippedChaseRangeArray);
         if (call.reg64(v0) == 0)
             goto notDrivable;
-        difference8 = bozo::fsub(ctx, f[21], f[20]);
+        difference8 = bozo::fsub(ctx, minClearance, groundClearance);
         vehicle23 = as<CameraUpdateFrame>(call.sp())->vehicle;
         call.leave(a1, vehicle23);
         call.leave(s1, thisCamera + 0x4474);

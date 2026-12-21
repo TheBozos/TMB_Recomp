@@ -274,13 +274,14 @@ TMB_ROUTINE(0x209288, "_lastFrame", calls, none)
         kErrored = 0x2092b0, kShown = 0x2092dc, kShownField = 0x2092f8
     };
     constexpr uint32_t kFramePicture = 3;
+    const RegVar mpegPage{call, s0}; // s0, role 1
     uint32_t globalsPage = call.reg(s0); // what s0 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
-        call.leave(s0, 0x4e0000);
-        globalsPage = call.reg(s0);
+        mpegPage = 0x4e0000;
+        globalsPage = mpegPage;
         isSecondField = fieldAt<&GameData::isSecondField>(sym::o_isSecondField);
         call.leave(v0, isSecondField);
         call.move(a1, a0);
@@ -399,6 +400,7 @@ TMB_ROUTINE(0x209a60, "_initRefImages", leaf, none)
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13, t6 = 14, t7 = 15, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, sp = 29
     };
+    const RegVar physBuffer{call, s1}; // s1, role 1
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     // type: a0 MpegRefImage
@@ -439,7 +441,7 @@ TMB_ROUTINE(0x209a60, "_initRefImages", leaf, none)
     }
     if (wide(sizeNonNeg) != 0)
         call.leave64(v0, call.reg64(v1));
-    call.leave64(s1, wide(buf0) & physMask);
+    physBuffer.setFull(wide(buf0) & physMask);
     call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 9));
     as<_initRefImagesFrame>(call.sp())->savedS3 = call.reg64(s3);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x180u));
@@ -447,7 +449,7 @@ TMB_ROUTINE(0x209a60, "_initRefImages", leaf, none)
         buf1 = as<_initRefImagesFrame>(call.sp())->buf1;
         as<_initRefImagesFrame>(call.sp())->savedS4 = call.reg64(s4);
         buf2 = as<_initRefImagesFrame>(call.sp())->buf2;
-        buffer = call.reg64(s1) | 0x20000000ull;
+        buffer = physBuffer.full() | 0x20000000ull;
         const uint64_t buf1Phys = wide(buf1) & physMask;
         as<MpegRefImage>(call.reg(a0))->buffer = static_cast<uint32_t>(buffer);
         buf0At = call.reg(v1) + buf0;
@@ -521,6 +523,11 @@ TMB_ROUTINE(0x209c08, "_sequenceExtension", calls, none)
     {
         kError = 0x209470, kIpuSetMPEG1 = 0x20bbd8, kNextBit = 0x20d3d8, kAfterIpuSetMPEG1 = 0x209c38, kAfterNextBit1 = 0x209c40, kAfterError1 = 0x209c7c, kAfterNextBit2 = 0x209ca0, kAfterError2 = 0x209cf4
     };
+    const RegVar mpegPage{call, s0}; // s0, role 2
+    const RegVar vbvExtension{call, s0}; // s0, role 3
+    const RegVar horizontalExt{call, s2}; // s2, role 1
+    const RegVar verticalExt{call, s3}; // s3, role 1
+    const RegVar rateExtension{call, s4}; // s4, role 1
     const RegVar extensionBits{call, s1}; // s1
     uint32_t horizontalSizeExtSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t verticalSizeExtSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
@@ -572,12 +579,12 @@ afterNextBit1:
         call.leave(a1, 0x4e0000);
         extensionBits.setFull(extBits);
         bits = extensionBits;
-        call.leave64(s2, horizontalSizeExt);
-        horizontalSizeExtSaved = call.reg(s2);
-        call.leave64(s3, verticalSizeExt);
-        verticalSizeExtSaved = call.reg(s3);
-        call.leave64(s4, bitRateExt);
-        bitRateExtension = call.reg(s4);
+        horizontalExt.setFull(horizontalSizeExt);
+        horizontalSizeExtSaved = horizontalExt;
+        verticalExt.setFull(verticalSizeExt);
+        verticalSizeExtSaved = verticalExt;
+        rateExtension.setFull(bitRateExt);
+        bitRateExtension = rateExtension;
     }
     if (chromaFormat != call.reg64(s0))
     {
@@ -597,7 +604,7 @@ afterError1:
         call.leave64(v0, progressive);
         call.leave(v1, 0x4e0000);
         call.leave(a0, 0x10);
-        call.leave(s0, 0x4e0000);
+        mpegPage = 0x4e0000;
     }
     if (call.callGuest(8, kNextBit, kAfterNextBit2)) return;
 afterNextBit2:
@@ -606,7 +613,7 @@ afterNextBit2:
         const uint64_t frameRateExtD = extBits2 & 0x1full;
         const uint32_t bitsShr5 = static_cast<uint32_t>(extBits2) >> 5;
         const uint32_t bitsShr7 = static_cast<uint32_t>(extBits2) >> 7;
-        profile_and_level_indication = fieldAt<&GameData::profile_and_level_indication>(call.reg(s0) + 0x2204);
+        profile_and_level_indication = fieldAt<&GameData::profile_and_level_indication>(mpegPage + 0x2204);
         const uint64_t frameRateExtN = wide(bitsShr5) & 0x3ull;
         const uint64_t lowDelay = wide(bitsShr7) & 0x1ull;
         fieldAt<&GameData::frame_rate_extension_d>(0x4e0000u + 0x2218) = static_cast<uint32_t>(frameRateExtD);
@@ -622,7 +629,7 @@ afterNextBit2:
         call.leave(a2, 0x4e0000);
         call.leave(a3, 0x4e0000);
         call.leave(t0, profile_and_level_indication);
-        call.leave(s0, vbvSizeExt);
+        vbvExtension = vbvSizeExt;
         extensionBits.setFull(extBits2);
         bits = extensionBits;
     }
@@ -645,7 +652,7 @@ afterError2:
         const uint32_t bitRateHigh = bitRateExtension << 18;
         const uint32_t vbv_buffer_size_value = fieldAt<&GameData::vbv_buffer_size_value>(0x4e0000u + 0x21fc);
         // o_vbv_buffer_size_value;
-        const uint32_t vbvSizeHigh = call.reg(s0) << 10;
+        const uint32_t vbvSizeHigh = vbvExtension << 10;
         const uint32_t horizontalHigh = horizontalSizeExtSaved << 12;
         const uint64_t horizontalLow = wide(horizontal_size) & 0xfffull;
         const uint32_t verticalHigh = verticalSizeExtSaved << 12;
@@ -698,6 +705,7 @@ TMB_ROUTINE(0x2095c0, "_sequenceHeader", calls, none)
     {
         kError = 0x209470, kInitSeq = 0x209718, kSetDefaultQM = 0x209b48, kSendIpuCommand = 0x20ce48, kWaitIpuIdle = 0x20ce78, kNextBit = 0x20d3d8, kExtensionAndUserData = 0x20d810, kAfterNextBit1 = 0x2095e8, kAfterError = 0x209638, kAfterNextBit2 = 0x209644, kAfterNextBit3 = 0x209678, kAfterWaitIpuIdle1 = 0x209688, kAfterSendIpuCommand1 = 0x209690, kAfterWaitIpuIdle2 = 0x209698, kAfterSetDefaultQM1 = 0x2096b0, kAfterNextBit4 = 0x2096bc, kAfterWaitIpuIdle3 = 0x2096cc, kAfterSendIpuCommand2 = 0x2096d4, kAfterWaitIpuIdle4 = 0x2096dc, kAfterSetDefaultQM2 = 0x2096f4, kAfterExtensionAndUserData = 0x2096fc
     };
+    const RegVar mpegPage{call, s1}; // s1, role 1
     const RegVar libmpegPage{call, s0}; // s0
     uint32_t quantFlagsPage = libmpegPage; // what s0 holds (a resume re-enters here)
     uint32_t sceMpegPage = call.reg(s1); // what s1 holds (a resume re-enters here)
@@ -748,8 +756,8 @@ TMB_ROUTINE(0x2095c0, "_sequenceHeader", calls, none)
         call.leave(v0, sceMpeg);
         call.leave(v1, sceMpegSys);
         call.leave(a0, 0x20);
-        call.leave(s1, 0x4e0000);
-        sceMpegPage = call.reg(s1);
+        mpegPage = 0x4e0000;
+        sceMpegPage = mpegPage;
     }
     if (call.callGuest(8, kNextBit, kAfterNextBit1)) return;
 afterNextBit1:
@@ -880,6 +888,10 @@ TMB_ROUTINE(0x209718, "_initSeq", calls, none)
     {
         kAlalcFree = 0x208d30, kAlalcAlloc = 0x208d40, kRefImageInit = 0x2095a0, kInitRefImages = 0x209a60, kAfterAlalcFree = 0x209860, kAfterAlalcAlloc1 = 0x209870, kAfterAlalcAlloc2 = 0x209884, kAfterAlalcAlloc3 = 0x209898, kAfterInitRefImages = 0x209920, kAfterRefImageInit1 = 0x209930, kAfterRefImageInit2 = 0x209940, kAfterRefImageInit3 = 0x209950, kAfterRefImageInit4 = 0x20996c, kAfterRefImageInit5 = 0x209988, kAfterRefImageInit6 = 0x2099a4, kAfterRefImageInit7 = 0x2099c4, kAfterRefImageInit8 = 0x2099e4
     };
+    const RegVar allocSize{call, s0}; // s0, role 4
+    const RegVar refFrame0{call, s0}; // s0, role 5
+    const RegVar alalcAt{call, s1}; // s1, role 1
+    const RegVar refFrame1{call, s1}; // s1, role 2
     const RegVar widthPage{call, s6}; // s6
     const RegVar heightPage{call, s7}; // s7
     uint32_t picWidthPage = widthPage; // what s6 holds (a resume re-enters here)
@@ -1048,25 +1060,25 @@ storeHeight:
         call.leave(v1, 0x4e0000);
         call.leave(a0, chromaWidth);
         call.leave(a1, chromaHeight);
-        call.leave(s1, sysPlus108At);
+        alalcAt = sysPlus108At;
     }
     // o_cWidth;
     call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, call.reg(a2), call.reg(s0)));
     call.move(a0, s1);
     fieldAt<&GameData::cHeight>(0x4e0000u + 0x21d8) = chromaHeight;
     // o_cHeight;
-    call.leave(s0, call.reg(s0) >> 8);
+    allocSize = call.reg(s0) >> 8;
     if (call.callGuest(8, kAlalcFree, kAfterAlalcFree)) return;
 afterAlalcFree:
-    if (call.callGuest(8, kAlalcAlloc, kAfterAlalcAlloc1, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s0)), argIn(a2, 0x40)})) return;
+    if (call.callGuest(8, kAlalcAlloc, kAfterAlalcAlloc1, {argIn64(a0, alalcAt.full()), argIn64(a1, allocSize.full()), argIn(a2, 0x40)})) return;
 afterAlalcAlloc1:
     // type: fp SceMpegSys
     as<SceMpegSys>(sceMpegSys)->refBuffer0 = call.reg(v0);
-    if (call.callGuest(8, kAlalcAlloc, kAfterAlalcAlloc2, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s0)), argIn(a2, 0x40)})) return;
+    if (call.callGuest(8, kAlalcAlloc, kAfterAlalcAlloc2, {argIn64(a0, alalcAt.full()), argIn64(a1, allocSize.full()), argIn(a2, 0x40)})) return;
 afterAlalcAlloc2:
     // type: fp SceMpegSys
     as<SceMpegSys>(sceMpegSys)->refBuffer1 = call.reg(v0);
-    if (call.callGuest(8, kAlalcAlloc, kAfterAlalcAlloc3, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s0)), argIn(a2, 0x40)})) return;
+    if (call.callGuest(8, kAlalcAlloc, kAfterAlalcAlloc3, {argIn64(a0, alalcAt.full()), argIn64(a1, allocSize.full()), argIn(a2, 0x40)})) return;
 afterAlalcAlloc3:
     // type: fp SceMpegSys
     {
@@ -1096,8 +1108,8 @@ afterAlalcAlloc3:
         call.leave(t1, sym::o_refTop2.address);
         call.leave(t2, sym::o_refBot0.address);
         call.leave(t3, sym::o_refBot1.address);
-        call.leave(s0, sym::o_refFrame0.address);
-        call.leave(s1, sym::o_refFrame1.address);
+        refFrame0 = sym::o_refFrame0.address;
+        refFrame1 = sym::o_refFrame1.address;
         call.leave(s2, sym::o_refFrame2.address);
         call.leave(s3, sym::o_refTop0.address);
         call.leave(s4, sym::o_refTop1.address);
@@ -1105,9 +1117,9 @@ afterAlalcAlloc3:
     }
     if (call.callGuest(8, kInitRefImages, kAfterInitRefImages)) return;
 afterInitRefImages:
-    if (call.callGuest(8, kRefImageInit, kAfterRefImageInit1, {argIn(a1, fieldAt<&GameData::picWidth>(picWidthPage + 0x21cc)), argIn64(a0, call.reg64(s0)), argIn(a2, fieldAt<&GameData::picHeight>(picHeightPage + 0x21d0))})) return;
+    if (call.callGuest(8, kRefImageInit, kAfterRefImageInit1, {argIn(a1, fieldAt<&GameData::picWidth>(picWidthPage + 0x21cc)), argIn64(a0, refFrame0.full()), argIn(a2, fieldAt<&GameData::picHeight>(picHeightPage + 0x21d0))})) return;
 afterRefImageInit1:
-    if (call.callGuest(8, kRefImageInit, kAfterRefImageInit2, {argIn(a1, fieldAt<&GameData::picWidth>(picWidthPage + 0x21cc)), argIn64(a0, call.reg64(s1)), argIn(a2, fieldAt<&GameData::picHeight>(picHeightPage + 0x21d0))})) return;
+    if (call.callGuest(8, kRefImageInit, kAfterRefImageInit2, {argIn(a1, fieldAt<&GameData::picWidth>(picWidthPage + 0x21cc)), argIn64(a0, refFrame1.full()), argIn(a2, fieldAt<&GameData::picHeight>(picHeightPage + 0x21d0))})) return;
 afterRefImageInit2:
     if (call.callGuest(8, kRefImageInit, kAfterRefImageInit3, {argIn(a1, fieldAt<&GameData::picWidth>(picWidthPage + 0x21cc)), argIn64(a0, call.reg64(s2)), argIn(a2, fieldAt<&GameData::picHeight>(picHeightPage + 0x21d0))})) return;
 afterRefImageInit3:

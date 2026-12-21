@@ -114,6 +114,7 @@ TMB_ROUTINE(0x137210, "InitBeforeDbLoad__12HealthStands", calls, none)
     {
         kStandInit = 0x1371e0, kLoop = 0x137230, kDone = 0x13723c
     };
+    const RegVar standsLeft{call, s1}; // s1, role 1,2
     uint32_t healthStandsSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     bool resumed = call.from == kDone;
     if (call.from == 0)
@@ -126,7 +127,7 @@ TMB_ROUTINE(0x137210, "InitBeforeDbLoad__12HealthStands", calls, none)
                 const uint64_t healthStandsCopy = healthStands;
                 healthStandsSaved = static_cast<uint32_t>(healthStandsCopy);
                 call.leave(s0, healthStandsPlus16);
-                call.leave(s1, 4);
+                standsLeft = 4;
                 call.leave64(s2, healthStandsCopy);
             }
         }
@@ -138,12 +139,12 @@ TMB_ROUTINE(0x137210, "InitBeforeDbLoad__12HealthStands", calls, none)
         if (!resumed)
         {
             call.move(a0, s0);
-            call.leave(s1, call.reg(s1) - 1);
+            standsLeft = standsLeft - 1;
             if (call.callGuest(8, kStandInit, kDone))
                 return;
         }
         resumed = false;
-        const bool more = call.reg64(s1) != 0;
+        const bool more = standsLeft.full() != 0;
         call.leave(s0, call.reg(s0) + 0x80);
         if (!more)
             break;
@@ -169,6 +170,8 @@ TMB_ROUTINE(0x137270, "CheckTweakers__12HealthStands", calls, none)
     {
         kSetPrimed = 0x136d60, kLoop = 0x137298, kPrimed = 0x1372ac, kEnd = 0x1372b4
     };
+    const RegVar standSlot{call, s0}; // s0, role 1,2
+    const RegVar standsLeft{call, s1}; // s1, role 1,2
     uint32_t healthStandSlot = call.reg(s0); // what s0 holds (a resume re-enters here)
     bool resumed = call.from == kPrimed;
     if (call.from == 0)
@@ -179,11 +182,11 @@ TMB_ROUTINE(0x137270, "CheckTweakers__12HealthStands", calls, none)
             const uint32_t firstSlot = call.reg(a0) + 0x10;
             healthStandSlot = firstSlot;
             call.leave(v0, on);
-            call.leave(s0, firstSlot);
+            standSlot = firstSlot;
         }
         if (on != 0)
         {
-            call.leave(s1, 4);
+            standsLeft = 4;
             call.leave(s2, 0xffffffffu);
         }
         else
@@ -201,14 +204,14 @@ TMB_ROUTINE(0x137270, "CheckTweakers__12HealthStands", calls, none)
             id = as<HealthStandSlot>(healthStandSlot)->id;
             call.leave(a0, id);
             const bool none = wide(id) == call.reg64(s2);
-            call.leave(s1, call.reg(s1) - 1);
+            standsLeft = standsLeft - 1;
             if (!none && call.callGuest(8, kSetPrimed, kPrimed))
                 return;
         }
         resumed = false;
-        const bool more = call.reg64(s1) != 0;
-        call.leave(s0, healthStandSlot + 0x80);
-        healthStandSlot = call.reg(s0);
+        const bool more = standsLeft.full() != 0;
+        standSlot = healthStandSlot + 0x80;
+        healthStandSlot = standSlot;
         if (!more)
             break;
         if (call.checkpoint(32, kLoop))
@@ -312,6 +315,7 @@ TMB_ROUTINE(0x137b30, "cleanup__12HealthStands", calls, none)
     {
         kSetInert = 0x136d40, kLoop = 0x137b70, kInert = 0x137ba4, kNext = 0x137ba8
     };
+    const RegVar standsLeft{call, s2}; // s2, role 1,2
     const RegVar standAt{call, s0}; // s0
     uint32_t standCursor = standAt; // what s0 holds (a resume re-enters here)
     uint32_t framesPerSecond = call.reg(s3); // what s3 holds (a resume re-enters here)
@@ -335,7 +339,7 @@ TMB_ROUTINE(0x137b30, "cleanup__12HealthStands", calls, none)
                 standAt = firstSlot;
                 standCursor = standAt;
                 call.leave64(s1, healthStandsCopy);
-                call.leave(s2, 4);
+                standsLeft = 4;
                 call.leave(s3, 0x3c);
                 framesPerSecond = call.reg(s3);
                 call.leave(s4, 1);
@@ -356,7 +360,7 @@ TMB_ROUTINE(0x137b30, "cleanup__12HealthStands", calls, none)
             const uint32_t stand = standCursor;
             const int32_t state = std::bit_cast<int32_t>(as<HealthStands>(stand - 0x10)->stands[0].state);
             call.leave(v0, static_cast<uint32_t>(state));
-            call.leave(s2, call.reg(s2) - 1);
+            standsLeft = standsLeft - 1;
             call.leave(v1, state < 2);
             if (state >= 2)
             {
@@ -375,7 +379,7 @@ TMB_ROUTINE(0x137b30, "cleanup__12HealthStands", calls, none)
         }
         if (part == 1)
             call.leave(a0, as<HealthStands>(self)->inertSeconds);
-        const bool more = call.reg64(s2) != 0;
+        const bool more = standsLeft.full() != 0;
         standAt = standCursor + 0x80;
         standCursor = standAt;
         if (!more)
@@ -405,6 +409,8 @@ TMB_ROUTINE(0x1372d0, "addStand__12HealthStandsP9_hierheadP8_fvectorPA3_f", call
         kCopyVector = 0x1daf88, kCopyMatrix = 0x1daff8, kStandInit = 0x136c70, kSetPrimed = 0x136d60,
         kCopied = 0x137328, kMatrixCopied = 0x137334, kInited = 0x137340, kPrimed = 0x13734c, kEnd = 0x137358
     };
+    const RegVar standPosition{call, s1}; // s1, role 1
+    const RegVar standMatrix{call, s2}; // s2, role 1
     const RegVar standNode{call, s3}; // s3
     const auto finish = [&] {
         call.close64(0x60, {{ra, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
@@ -424,18 +430,18 @@ TMB_ROUTINE(0x1372d0, "addStand__12HealthStandsP9_hierheadP8_fvectorPA3_f", call
             return finish();
         const uint32_t stand = call.reg(a0) + (index << 7) + 0x10;
         call.leave(s0, stand);
-        call.leave(s1, stand + 0x50);
-        call.leave(s2, stand + 0x10);
-        if (call.callGuest(8, kCopyVector, kCopied, {argIn64(a0, call.reg64(s1))}))
+        standPosition = stand + 0x50;
+        standMatrix = stand + 0x10;
+        if (call.callGuest(8, kCopyVector, kCopied, {argIn64(a0, standPosition.full())}))
             return;
         [[fallthrough]];
     }
     case kCopied:
-        if (call.callGuest(8, kCopyMatrix, kMatrixCopied, {argIn64(a1, call.reg64(s4)), argIn64(a0, call.reg64(s2))}))
+        if (call.callGuest(8, kCopyMatrix, kMatrixCopied, {argIn64(a1, call.reg64(s4)), argIn64(a0, standMatrix.full())}))
             return;
         [[fallthrough]];
     case kMatrixCopied:
-        if (call.callGuest(8, kStandInit, kInited, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s2))}))
+        if (call.callGuest(8, kStandInit, kInited, {argIn64(a0, standPosition.full()), argIn64(a1, standMatrix.full())}))
             return;
         [[fallthrough]];
     case kInited:
@@ -473,6 +479,8 @@ TMB_ROUTINE(0x136c70, "healthStandInit__FP8_fvectorPA3_f", calls, none)
         kMulVec = 0x1da1e8, kAddVector = 0x1daef0, kLoop = 0x136cd8, kTurned = 0x136ce8, kAdded = 0x136d08
     };
     constexpr uint32_t kRecordSize = 0x70;
+    const RegVar cornersLeft{call, s0}; // s0, role 1,2
+    const RegVar standRecordSize{call, s5}; // s5, role 1
     const RegVar cornerAt{call, s3}; // s3
     uint32_t recordSizeSaved = call.reg(s5); // what s5 holds (a resume re-enters here)
     uint32_t corner = cornerAt; // what s3 holds (a resume re-enters here)
@@ -502,14 +510,14 @@ TMB_ROUTINE(0x136c70, "healthStandInit__FP8_fvectorPA3_f", calls, none)
             call.leave(v1, healthStandTable);
             call.leave(a0, 0x240000);
             call.leave(a1, cornerPoints);
-            call.leave(s0, 3);
+            cornersLeft = 3;
             call.leave64(s1, mat);
             call.leave(s2, cornerPoints);
             cornerAt = healthStandTable;
             corner = cornerAt;
             call.leave64(s4, at2);
-            call.leave(s5, recordSize);
-            recordSizeSaved = call.reg(s5);
+            standRecordSize = recordSize;
+            recordSizeSaved = standRecordSize;
         }
         break;
     }
@@ -531,7 +539,7 @@ TMB_ROUTINE(0x136c70, "healthStandInit__FP8_fvectorPA3_f", calls, none)
         }
         if (part == 1)
         {
-            call.leave(s0, call.reg(s0) - 1);
+            cornersLeft = cornersLeft - 1;
             numHealthStands = sdata->numHealthStands;
             call.leave(a0, numHealthStands);
             call.move(a1, sp);
@@ -543,7 +551,7 @@ TMB_ROUTINE(0x136c70, "healthStandInit__FP8_fvectorPA3_f", calls, none)
             if (call.callGuest(8, kAddVector, kAdded))
                 return;
         }
-        const bool more = static_cast<int64_t>(call.reg64(s0)) >= 0;
+        const bool more = static_cast<int64_t>(cornersLeft.full()) >= 0;
         call.move(a1, s2);
         if (!more)
             break;
@@ -586,6 +594,10 @@ TMB_ROUTINE(0x1379f8, "handleTrigger__12HealthStandsP9_tdResultP7Vehicleb", call
     {
         kHealthStandSetInert = 0x136d40, kHealthStandSetFiring = 0x136d88, kAfterHealthStandSetFiring = 0x137ad8, kAfterHealthStandSetInert = 0x137b0c, kNextStand = 0x137af0
     };
+    const RegVar triggerStands{call, s0}; // s0, role 1
+    const RegVar otherStand{call, s0}; // s0, role 2,3
+    const RegVar hitStand{call, s1}; // s1, role 1
+    const RegVar standsLeft{call, s2}; // s2, role 2,3
     const RegVar triggerCar{call, t0}; // t0
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t healthStandSlot = call.reg(s1); // what s1 holds (a resume re-enters here)
@@ -622,9 +634,9 @@ TMB_ROUTINE(0x1379f8, "handleTrigger__12HealthStandsP9_tdResultP7Vehicleb", call
             call.leave(v1, 1);
             call.leave(a1, stateArg);
             triggerCar.setFull(vehicleWide);
-            call.leave64(s0, healthStandsCopy);
-            self = call.reg(s0);
-            call.leave(s1, hitSlot);
+            triggerStands.setFull(healthStandsCopy);
+            self = triggerStands;
+            hitStand = hitSlot;
         }
     }
     if (wide(state) != 1ull)
@@ -704,13 +716,13 @@ checkArmed:
     as<HealthStandSlot>(healthStandSlot)->armed = 0;
     if (call.reg64(v0) != 0)
         goto done;
-    call.leave(s0, self + 0x10);
-    self = call.reg(s0);
-    call.leave(s2, 4);
+    otherStand = self + 0x10;
+    self = otherStand;
+    standsLeft = 4;
     call.leave(s3, 0xffffffff);
 nextStand:
-    call.leave(s2, call.reg(s2) - 0x1);
-    if (call.reg64(s0) != call.reg64(s1))
+    standsLeft = standsLeft - 0x1;
+    if (otherStand.full() != hitStand.full())
     {
         id2 = as<HealthStandSlot>(self)->id;
         call.leave(a0, id2);
@@ -719,9 +731,9 @@ nextStand:
          if (call.callGuest(8, kHealthStandSetInert, kAfterHealthStandSetInert)) return;
     }
 afterHealthStandSetInert:
-    call.leave(s0, self + 0x80);
-    self = call.reg(s0);
-    if (call.reg64(s2) != 0)
+    otherStand = self + 0x80;
+    self = otherStand;
+    if (standsLeft.full() != 0)
     {
         if (call.checkpoint(32, kNextStand)) return;
         goto nextStand;
@@ -1113,6 +1125,11 @@ TMB_ROUTINE(0x136e18, "healthStandsUpdate__Fv", calls, none)
     {
         kSoundPlayHealthStandSparky = 0x185d48, kParticleElectricArc = 0x1e74c0, kMuldi3 = 0x217ae8, kAfterMuldi31 = 0x136e8c, kAfterMuldi32 = 0x136eb8, kAfterMuldi33 = 0x136edc, kAfterMuldi34 = 0x136f04, kAfterParticleElectricArc1 = 0x137010, kAfterSoundPlayHealthStandSparky = 0x137034, kAfterMuldi35 = 0x13712c, kAfterParticleElectricArc2 = 0x137170, kNextArc = 0x137118, kNextStand = 0x136e58
     };
+    const RegVar compareCorner{call, s0}; // s0, role 1
+    const RegVar arcCorner{call, s0}; // s0, role 2,3
+    const RegVar standRecord{call, s1}; // s1, role 1,2
+    const RegVar numStands{call, s4}; // s4, role 1,2,5,6
+    const RegVar arcsLeft{call, s4}; // s4, role 3,4
     const RegVar standIndex{call, s3}; // s3
     uint32_t corner = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t index = standIndex; // what s3 holds (a resume re-enters here)
@@ -1158,10 +1175,10 @@ TMB_ROUTINE(0x136e18, "healthStandsUpdate__Fv", calls, none)
             healthStandRecord = sym::healthStand.address;
             const uint32_t standCount = numHealthStands;
             call.leave(v0, 0x240000);
-            call.leave(s1, sym::healthStand.address);
+            standRecord = sym::healthStand.address;
             standIndex = 0;
             index = standIndex;
-            call.leave(s4, standCount);
+            numStands = standCount;
         }
     }
     if (static_cast<int64_t>(wide(numHealthStands)) <= 0)
@@ -1225,8 +1242,8 @@ afterMuldi33:
         call.leave64(v1, cornerAMasked);
         call.leave64(a0, germ6);
         call.leave64(a1, 0x41c64e6dull);
-        call.leave64(s0, cornerA2);
-        corner = call.reg(s0);
+        compareCorner.setFull(cornerA2);
+        corner = compareCorner;
     }
     if (call.callGuest(8, kMuldi3, kAfterMuldi34)) return;
 afterMuldi34:
@@ -1240,7 +1257,7 @@ afterMuldi34:
         call.leave64(v0, germ7);
         call.leave64(v1, cornerB3);
     }
-    if (cornerB3 != call.reg64(s0))
+    if (cornerB3 != compareCorner.full())
         goto checkArc;
     {
         const uint32_t nextCorner = corner + 1;
@@ -1358,7 +1375,7 @@ afterParticleElectricArc1:
     }
     if (call.callGuest(8, kSoundPlayHealthStandSparky, kAfterSoundPlayHealthStandSparky)) return;
 afterSoundPlayHealthStandSparky:
-    call.leave(s4, sdata->numHealthStands);
+    numStands = sdata->numHealthStands;
     goto loopCheck;
 checkFading:
     if (call.reg64(v1) != call.reg64(v0))
@@ -1433,19 +1450,19 @@ fadeArcs:
         product2 = bozo::fmul(ctx, fraction, 0x437f0000u);
         f[0] = product2;
         f[21] = 0x3f000000u;
-        const uint64_t prevRecord = call.reg64(s1);
+        const uint64_t prevRecord = standRecord.full();
         asInt = bozo::ps2f::toInt(product2);
         f[1] = asInt;
         const uint32_t asIntCopy = asInt;
         const uint32_t asIntHigh = asIntCopy << 16;
         call.leave(at, 0x3f000000);
         call.leave(v0, asIntCopy);
-        call.leave64(s0, prevRecord);
-        corner = call.reg(s0);
+        arcCorner.setFull(prevRecord);
+        corner = arcCorner;
         call.leave(s2, nextRecord2);
         standIndex = nextIndex;
         index = standIndex;
-        call.leave(s4, 3);
+        arcsLeft = 3;
         call.leave(s5, asIntHigh);
     }
     while (true)
@@ -1453,10 +1470,10 @@ fadeArcs:
 nextArc:
         {
             const uint64_t germ2 = sdata->germ;
-            const uint32_t standsLeft = call.reg(s4) - 0x1;
+            const uint32_t standsLeft = arcsLeft - 0x1;
             call.leave64(a0, germ2);
             call.leave64(a1, 0x41c64e6dull);
-            call.leave(s4, standsLeft);
+            arcsLeft = standsLeft;
         }
         if (call.callGuest(8, kMuldi3, kAfterMuldi35)) return;
     afterMuldi35:
@@ -1467,7 +1484,7 @@ nextArc:
             const uint32_t fireTarget = as<HealthStandRecord>(healthStandRecord)->fireTarget;
             f[12] = 0;
             f[13] = 0x3f400000u;
-            const uint64_t from = call.reg64(s0);
+            const uint64_t from = arcCorner.full();
             const uint64_t germShifted = germ4 << 32;
             const uint64_t seed = static_cast<uint64_t>(static_cast<int64_t>(germShifted) >> 32);
             sdata->germ = germ4;
@@ -1477,9 +1494,9 @@ nextArc:
             if (call.callGuest(8, kParticleElectricArc, kAfterParticleElectricArc2, {argIn64(a0, from), argIn(a1, fireTarget), argIn64(a2, 0xffffffff80f06060ull), argIn64(a3, colour1), argIn(t0, 5), argIn64(t1, seed), argIn(t2, 2)})) return;
         }
     afterParticleElectricArc2:
-        call.leave(s0, corner + 0x10);
-        corner = call.reg(s0);
-        if (static_cast<int64_t>(call.reg64(s4)) < 0)
+        arcCorner = corner + 0x10;
+        corner = arcCorner;
+        if (static_cast<int64_t>(arcsLeft.full()) < 0)
             break;
         if (call.checkpoint(32, kNextArc)) return;
     }
@@ -1490,7 +1507,7 @@ nextArc:
         as<HealthStandRecord>(healthStandRecord)->state = 0;
         goto reloadCount;
     }
-    call.leave(s4, sdata->numHealthStands);
+    numStands = sdata->numHealthStands;
     goto loopCheck;
 nextAfterSound:
     call.leave(s2, healthStandRecord + 0x70);
@@ -1499,14 +1516,14 @@ next:
     call.leave(s2, healthStandRecord + 0x70);
     goto loopCheck;
 reloadCount:
-    call.leave(s4, sdata->numHealthStands);
+    numStands = sdata->numHealthStands;
 loopCheck:
     {
-        moreStands = static_cast<int64_t>(standIndex.full()) < static_cast<int64_t>(call.reg64(s4));
+        moreStands = static_cast<int64_t>(standIndex.full()) < static_cast<int64_t>(numStands.full());
         const uint64_t nextRecordSaved = call.reg64(s2);
         healthStandRecord = static_cast<uint32_t>(nextRecordSaved);
         call.leave(v0, moreStands);
-        call.leave64(s1, nextRecordSaved);
+        standRecord.setFull(nextRecordSaved);
     }
     if (wide(moreStands) != 0)
     {
@@ -1578,6 +1595,14 @@ TMB_ROUTINE(0x1375f8, "update__12HealthStands", calls, none)
     {
         kVehicleTakeHit = 0x125430, kHealthStandSetInert = 0x136d40, kHealthStandSetPrimed = 0x136d60, kHealthStandsUpdate = 0x136e18, kAddRadarSignal = 0x1402a0, kUpdateHealthStandSound = 0x185da8, kVehicleRestoreHealth = 0x1ae0c8, kSmoothEasyIn = 0x1ee1c8, kCeilf = 0x2137d8, kDpadd = 0x217f58, kDpdiv = 0x2182c0, kLitodp = 0x218590, kDptofp = 0x2187e8, kFptodp = 0x219b38, kMemset21d0b8 = 0x21d0b8, kAfterAddRadarSignal1 = 0x13770c, kAfterFptodp = 0x137764, kAfterLitodp = 0x137778, kAfterDpdiv = 0x137788, kAfterDpadd = 0x137794, kAfterDptofp = 0x13779c, kAfterAddRadarSignal2 = 0x1377f0, kAfterHealthStandSetPrimed = 0x137848, kAfterClear = 0x137888, kAfterCeilf = 0x1378a4, kAfterVehicleTakeHit = 0x1378cc, kAfterVehicleRestoreHealth = 0x1378f8, kAfterHealthStandSetInert = 0x13791c, kAfterSmoothEasyIn1 = 0x13794c, kAfterSmoothEasyIn2 = 0x137968, kAfterUpdateHealthStandSound = 0x1379a8, kAfterHealthStandsUpdate = 0x1379b8, kSignalPrimed = 0x1376e0, kSignalInert = 0x1377c8, kNextStand = 0x137660
     };
+    const RegVar primedPlayer{call, s0}; // s0, role 1,2
+    const RegVar gameRecord{call, s0}; // s0, role 4
+    const RegVar firingVehicle{call, s0}; // s0, role 5
+    const RegVar gameBase{call, s3}; // s3, role 1
+    const RegVar inertPlayer{call, s3}; // s3, role 2,3
+    const RegVar standsLeft{call, s4}; // s4, role 1,10
+    const RegVar standSound{call, s4}; // s4, role 2,3,4,5,6,7,8,9
+    const RegVar healthStands{call, fp}; // fp, role 1
     const RegVar standCursor{call, s1}; // s1
     uint32_t stand = standCursor; // what s1 holds (a resume re-enters here)
     uint32_t count = call.reg(s4); // what s4 holds (a resume re-enters here)
@@ -1637,8 +1662,8 @@ TMB_ROUTINE(0x1375f8, "update__12HealthStands", calls, none)
     call.open64(0xe0, {{fp, 0xa0}, {ra, 0xb0}, {s7, 0x90}, {s6, 0x80}, {s5, 0x70}, {s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {s1, 0x30}, {s0, 0x20}});
     normalLevelOrPrisonShipDocked = sdata->normalLevelOrPrisonShipDocked;
     call.leave(v0, normalLevelOrPrisonShipDocked);
-    call.move(fp, a0);
-    self = call.reg(fp);
+    healthStands.setFull(call.reg64(a0));
+    self = healthStands;
     as<HealthStandsUpdate2Frame>(call.sp())->savedF22 = f[22];
     as<HealthStandsUpdate2Frame>(call.sp())->savedF21 = f[21];
     as<HealthStandsUpdate2Frame>(call.sp())->savedF20 = f[20];
@@ -1652,8 +1677,8 @@ TMB_ROUTINE(0x1375f8, "update__12HealthStands", calls, none)
         as<HealthStandsUpdate2Frame>(call.sp())->playerBase = 0x1abe50u;
         standCursor = firstStand;
         stand = standCursor;
-        call.leave(s4, 4);
-        count = call.reg(s4);
+        standsLeft = 4;
+        count = standsLeft;
     }
 nextStand:
     call.leave(v1, call.read<uint32_t>(stand));
@@ -1688,16 +1713,16 @@ primed:
         goto otherState;
     charges = fieldAt<&HealthStands::charges>(self + 0xc);
     call.leave(v0, charges);
-    call.leave(s3, sdata->game);
+    gameBase = sdata->game;
     if (wide(charges) == 0)
         goto noCharges;
     {
         const uint32_t standAt = stand + 0x50;
-        const uint32_t gameHigh = call.reg(s3) + 0x150000u;
+        const uint32_t gameHigh = gameBase + 0x150000u;
         viewCount = fieldAt<&Camera::viewCount>(gameHigh + 0x4b0);
         call.leave(v0, gameHigh);
         call.leave(v1, viewCount);
-        call.leave(s0, 0);
+        primedPlayer = 0;
         call.leave(s6, standAt);
         call.leave(s7, standAt);
     }
@@ -1705,8 +1730,8 @@ primed:
         goto noPlayers;
     call.leave(s5, count - 0x1);
     call.leave(s2, stand + 0x80);
-    call.leave(s4, stand + 0x60);
-    count = call.reg(s4);
+    standSound = stand + 0x60;
+    count = standSound;
     call.leave(v0, as<HealthStandsUpdate2Frame>(call.sp())->playerBase);
 signalPrimed:
     {
@@ -1719,14 +1744,14 @@ signalPrimed:
     ctx->lo = call.reg64(v0);
     call.leave(a3, 2);
     call.leave(v0, 0xa00);
-    call.leave64(a0, bozo::madd(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
-    call.leave(s0, call.reg(s0) + 1);
-    if (call.callGuest(8, kAddRadarSignal, kAfterAddRadarSignal1, {argIn(a0, call.reg(s3) + call.reg(a0))})) return;
+    call.leave64(a0, bozo::madd(ctx->hi, ctx->lo, primedPlayer, 0xa00u));
+    primedPlayer = primedPlayer + 1;
+    if (call.callGuest(8, kAddRadarSignal, kAfterAddRadarSignal1, {argIn(a0, gameBase + call.reg(a0))})) return;
 afterAddRadarSignal1:
     {
-        const uint32_t gameHigh3 = call.reg(s3) + 0x150000u;
+        const uint32_t gameHigh3 = gameBase + 0x150000u;
         const uint32_t viewCount2 = fieldAt<&Camera::viewCount>(gameHigh3 + 0x4b0);
-        playerBelow = static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(wide(viewCount2));
+        playerBelow = static_cast<int64_t>(primedPlayer.full()) < static_cast<int64_t>(wide(viewCount2));
         call.leave(v1, gameHigh3);
     }
     {
@@ -1760,7 +1785,7 @@ inert:
         goto inertNoCharges;
     f[12] = call.read<uint32_t>(stand + 0x74);
     call.move(s7, s6);
-    call.leave(s3, 0);
+    inertPlayer = 0;
     if (call.callGuest(8, kFptodp, kAfterFptodp)) return;
 afterFptodp:
     inertSeconds2 = as<HealthStands>(self)->inertSeconds;
@@ -1789,14 +1814,14 @@ afterDptofp:
         const uint32_t countMinus12 = count - 0x1;
         call.leave(v0, gameHigh2);
         call.leave(v1, viewCount3);
-        call.leave(s0, game);
+        gameRecord = game;
         call.leave(s5, countMinus12);
     }
     if (static_cast<int64_t>(wide(viewCount3)) <= 0)
         goto inertNoPlayers;
     call.leave(s2, stand + 0x80);
-    call.leave(s4, stand + 0x60);
-    count = call.reg(s4);
+    standSound = stand + 0x60;
+    count = standSound;
     call.leave(v0, as<HealthStandsUpdate2Frame>(call.sp())->playerBase);
 signalInert:
     call.leave(a1, 0x13e2);
@@ -1805,15 +1830,15 @@ signalInert:
     ctx->lo = call.reg64(v0);
     f[12] = pulse;
     call.leave(v0, 0xa00);
-    call.leave64(a0, bozo::madd(ctx->hi, ctx->lo, call.reg(s3), 0xa00u));
-    call.leave(s3, call.reg(s3) + 1);
-    if (call.callGuest(8, kAddRadarSignal, kAfterAddRadarSignal2, {argIn(a0, call.reg(s0) + call.reg(a0))})) return;
+    call.leave64(a0, bozo::madd(ctx->hi, ctx->lo, inertPlayer, 0xa00u));
+    inertPlayer = inertPlayer + 1;
+    if (call.callGuest(8, kAddRadarSignal, kAfterAddRadarSignal2, {argIn(a0, gameRecord + call.reg(a0))})) return;
 afterAddRadarSignal2:
     {
-        const uint32_t gameHigh4 = call.reg(s0) + 0x150000u;
+        const uint32_t gameHigh4 = gameRecord + 0x150000u;
         // type: gameHigh4 TheGame 0x150000
         const uint32_t viewCount4 = element<&TheGame::camera>(gameHigh4 - 0x3f30).viewCount;
-        playerBelow2 = static_cast<int64_t>(call.reg64(s3)) < static_cast<int64_t>(wide(viewCount4));
+        playerBelow2 = static_cast<int64_t>(inertPlayer.full()) < static_cast<int64_t>(wide(viewCount4));
         call.leave(v1, gameHigh4);
     }
     {
@@ -1829,14 +1854,14 @@ afterAddRadarSignal2:
     goto checkCountdown;
 inertNoCharges:
     call.leave(s6, stand + 0x50);
-    call.leave(s4, stand + 0x60);
-    count = call.reg(s4);
+    standSound = stand + 0x60;
+    count = standSound;
     call.leave(s2, stand + 0x80);
     goto readCountdown;
 inertNoPlayers:
     call.leave(s2, stand + 0x80);
-    call.leave(s4, stand + 0x60);
-    count = call.reg(s4);
+    standSound = stand + 0x60;
+    count = standSound;
 readCountdown:
     call.leave(v0, call.read<uint32_t>(stand + 8));
 checkCountdown:
@@ -1882,7 +1907,7 @@ firing:
             // type: vehicle2 Vehicle
             f[12] = as<Vehicle>(vehicle2)->health;
             call.leave(at, 0x3f800000);
-            call.leave(s0, vehicle2);
+            firingVehicle = vehicle2;
         }
         if (call.callGuest(8, kCeilf, kAfterCeilf)) return;
     afterCeilf:
@@ -1891,7 +1916,7 @@ firing:
             asInt = bozo::ps2f::toInt(f[0]);
             f[1] = asInt;
             const uint32_t damageBits = asInt;
-            const uint32_t destructible02 = as<Vehicle>(call.reg(s0))->destructible0;
+            const uint32_t destructible02 = as<Vehicle>(firingVehicle)->destructible0;
             const uint64_t stackArg = call.reg64(sp);
             // type: vehicle3 Vehicle
             const uint32_t carId = as<Vehicle>(vehicle3)->carId;
@@ -1918,8 +1943,8 @@ afterVehicleTakeHit:
             call.leave(at, 0x3f800000);
             call.leave(a0, chargesLeft);
             call.leave(s2, followingStand);
-            call.leave(s4, standPlus60);
-            count = call.reg(s4);
+            standSound = standPlus60;
+            count = standSound;
             call.leave(s5, countMinus13);
             call.leave(s6, standAt2);
         }
@@ -1947,8 +1972,8 @@ afterVehicleTakeHit:
     as<Vehicle>(call.reg(v0))->speed = 0;
     call.leave(s6, stand + 0x50);
     f[12] = as<Vehicle>(call.reg(v0))->positionWord;
-    call.leave(s4, stand + 0x60);
-    count = call.reg(s4);
+    standSound = stand + 0x60;
+    count = standSound;
     f[13] = std::bit_cast<uint32_t>(as<FVector>(stand + 0x50)->x);
     call.leave(s2, stand + 0x80);
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn1)) return;
@@ -1970,27 +1995,27 @@ noCharges:
     call.leave(s5, count - 0x1);
     call.leave(s6, stand + 0x50);
 otherState:
-    call.leave(s4, stand + 0x60);
-    count = call.reg(s4);
+    standSound = stand + 0x60;
+    count = standSound;
     call.leave(s2, stand + 0x80);
     goto readState;
 noPlayers:
     call.leave(s5, count - 0x1);
     call.leave(s2, stand + 0x80);
-    call.leave(s4, stand + 0x60);
-    count = call.reg(s4);
+    standSound = stand + 0x60;
+    count = standSound;
 readState:
     call.leave(a2, call.read<uint32_t>(stand));
 sound:
     call.move(a0, s4);
     call.move(a1, s6);
-    call.move(s4, s5);
-    count = call.reg(s4);
+    standsLeft.setFull(call.reg64(s5));
+    count = standsLeft;
     if (call.callGuest(8, kUpdateHealthStandSound, kAfterUpdateHealthStandSound)) return;
 afterUpdateHealthStandSound:
     call.move(s1, s2);
     stand = standCursor;
-    if (call.reg64(s4) != 0)
+    if (standsLeft.full() != 0)
     {
         if (call.checkpoint(32, kNextStand)) return;
         goto nextStand;

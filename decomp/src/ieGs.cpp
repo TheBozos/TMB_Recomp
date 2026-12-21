@@ -141,6 +141,10 @@ TMB_ROUTINE(0x1d61e8, "ieGsSetDefDBuffDc__24IncognitoEntertainmentGSPQ224Incogni
     {
         kCalcFrameBufferPositions = 0x1d61a8, kSceGsSetDefDispEnv = 0x203538, kSceGsSetDefDrawEnv = 0x2037a8, kSceGsSetDefClear = 0x203990, kSceGsSetDefDrawEnv2 = 0x204b50, kAfterCalcFrameBufferPositions = 0x1d6278, kAfterSceGsSetDefDispEnv1 = 0x1d62a0, kAfterSceGsSetDefDrawEnv1 = 0x1d6378, kAfterSceGsSetDefDrawEnv21 = 0x1d6394, kAfterSceGsSetDefClear1 = 0x1d64b4, kAfterSceGsSetDefDispEnv2 = 0x1d64d0, kAfterSceGsSetDefDrawEnv2 = 0x1d65a8, kAfterSceGsSetDefDrawEnv22 = 0x1d65c4, kAfterSceGsSetDefClear2 = 0x1d66d4, kSized = 0x1d6254, kFirstBuffer = 0x1d627c, kZTest1 = 0x1d63e0, kTags1 = 0x1d63f8, kZTest2 = 0x1d6608, kTags2 = 0x1d6620
     };
+    const RegVar ztestValue{call, s2}; // s2, role 1
+    const RegVar psmValue{call, s3}; // s3, role 1
+    const RegVar zpsmValue{call, s4}; // s4, role 1
+    const RegVar baseClearMask{call, s5}; // s5, role 1
     const RegVar dbuff{call, s0}; // s0
     const RegVar viewInfo{call, s1}; // s1
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -201,9 +205,9 @@ TMB_ROUTINE(0x1d61e8, "ieGsSetDefDBuffDc__24IncognitoEntertainmentGSPQ224Incogni
         call.leave(t0, zpsmShifted);
         dbuff.setFull(dbAddr);
         viewInfo.setFull(viewDefRec);
-        call.leave(s2, ztestSigned);
-        call.leave(s3, psmSigned);
-        call.leave(s4, zpsmSigned);
+        ztestValue = ztestSigned;
+        psmValue = psmSigned;
+        zpsmValue = zpsmSigned;
     }
     if (wide(isShortView) == 0)
     {
@@ -221,7 +225,7 @@ TMB_ROUTINE(0x1d61e8, "ieGsSetDefDBuffDc__24IncognitoEntertainmentGSPQ224Incogni
             const uint64_t bufferWidth = static_cast<uint64_t>(static_cast<int16_t>(as<ViewportDef>(viewInfo)->bufferWidth));
             const uint32_t heightSigned = static_cast<uint32_t>(static_cast<int32_t>(heightShifted) >> 16);
             const uint64_t dbArg = dbuff.full();
-            const uint64_t psm = call.reg64(s4);
+            const uint64_t psm = zpsmValue.full();
             const uint32_t framePage0At = call.sp() + offsetof(IncognitoEntertainmentGSIeGsSetDefDBuffDcFrame, framePage0);
             const uint32_t framePage1At = call.sp() + offsetof(IncognitoEntertainmentGSIeGsSetDefDBuffDcFrame, framePage1);
             const uint32_t zbufPageAt = call.sp() + offsetof(IncognitoEntertainmentGSIeGsSetDefDBuffDcFrame, zbufPage);
@@ -237,14 +241,14 @@ firstBuffer:
         // type: s1 ViewportDef
         const uint64_t bufferWidth2 = static_cast<uint64_t>(static_cast<int16_t>(as<ViewportDef>(viewInfo)->bufferWidth));
         const uint32_t heightSigned2 = static_cast<uint32_t>(static_cast<int32_t>(heightShifted2) >> 16);
-        const uint64_t psmForDisp = call.reg64(s3);
+        const uint64_t psmForDisp = psmValue.full();
         call.leave64(a0, dbArg2);
         call.leave64(a1, psmForDisp);
         call.leave64(a2, bufferWidth2);
         call.leave(a3, heightSigned2);
         call.leave(t0, 0);
         call.leave(t1, 0);
-        call.leave(s5, 0xfffffe00u);
+        baseClearMask = 0xfffffe00u;
     }
     if (call.callGuest(8, kSceGsSetDefDispEnv, kAfterSceGsSetDefDispEnv1)) return;
 afterSceGsSetDefDispEnv1:
@@ -263,7 +267,7 @@ afterSceGsSetDefDispEnv1:
         const uint32_t highWord = as<ViewDb>(dbuff + 0x10)->highWord;
         const uint64_t framePageBits = framePage02 & 0x1ffull;
         const uint64_t dispHeightBits = wide(dispHeightMinus1) & 0x7ffull;
-        const uint64_t dispfbCleared = disp0Dispfb2 & call.reg64(s5);
+        const uint64_t dispfbCleared = disp0Dispfb2 & baseClearMask.full();
         const uint64_t dispHeightField = dispHeightBits << 44;
         const uint64_t disp0Dispfb22 = dispfbCleared | framePageBits;
         const uint64_t displayMasked = disp0Display2 & displayMask;
@@ -284,13 +288,13 @@ afterSceGsSetDefDispEnv1:
         const uint64_t disp0Pmode2 = pmodeWithEn1 | 2ull;
         const uint64_t disp0Display1 = dispfbMasked | highBitFlag;
         as<IncognitoEntertainmentGs>(dbuff)->disp0Dispfb1 = disp0Dispfb1;
-        const uint64_t psmForDraw = call.reg64(s3);
+        const uint64_t psmForDraw = psmValue.full();
         as<IncognitoEntertainmentGs>(dbuff)->disp0Display1 = disp0Display1;
         const uint32_t drawEnv0At = dbuff + 0x90;
         as<IncognitoEntertainmentGs>(dbuff)->disp0Pmode = disp0Pmode2;
-        const uint64_t ztestForDraw = call.reg64(s2);
+        const uint64_t ztestForDraw = ztestValue.full();
         as<IncognitoEntertainmentGs>(dbuff)->disp0Dispfb2 = disp0Dispfb22;
-        const uint64_t zpsmForDraw = call.reg64(s4);
+        const uint64_t zpsmForDraw = zpsmValue.full();
         const uint64_t highHalf2 = static_cast<uint64_t>(static_cast<int16_t>(as<ViewDefRec>(viewInfo + 0x6)->highHalf));
         const uint64_t highHalf3 = static_cast<uint64_t>(static_cast<int16_t>(as<ViewDefRec>(viewInfo + 0x8)->highHalf));
         call.leave64(v0, disp0Display1);
@@ -299,18 +303,18 @@ afterSceGsSetDefDispEnv1:
     }
 afterSceGsSetDefDrawEnv1:
     // type: s1 ViewportDef
-    if (call.callGuest(8, kSceGsSetDefDrawEnv2, kAfterSceGsSetDefDrawEnv21, {argIn64(a2, static_cast<uint64_t>(static_cast<int16_t>(as<ViewportDef>(viewInfo)->bufferWidth))), argIn(a0, dbuff + 0x110), argIn64(a3, static_cast<uint64_t>(static_cast<int16_t>(as<ViewDefRec>(viewInfo + 0x8)->highHalf))), argIn64(a1, call.reg64(s3)), argIn64(t0, call.reg64(s2)), argIn64(t1, call.reg64(s4))})) return;
+    if (call.callGuest(8, kSceGsSetDefDrawEnv2, kAfterSceGsSetDefDrawEnv21, {argIn64(a2, static_cast<uint64_t>(static_cast<int16_t>(as<ViewportDef>(viewInfo)->bufferWidth))), argIn(a0, dbuff + 0x110), argIn64(a3, static_cast<uint64_t>(static_cast<int16_t>(as<ViewDefRec>(viewInfo + 0x8)->highHalf))), argIn64(a1, psmValue.full()), argIn64(t0, ztestValue.full()), argIn64(t1, zpsmValue.full())})) return;
 afterSceGsSetDefDrawEnv21:
     {
-        const uint64_t zpsmLow = call.reg64(s4) & 0xfull;
+        const uint64_t zpsmLow = zpsmValue.full() & 0xfull;
         const uint64_t framePage03 = static_cast<uint64_t>(static_cast<int16_t>(as<IncognitoEntertainmentGSIeGsSetDefDBuffDcFrame>(call.sp())->framePage0));
         const uint64_t draw01Frame = as<IncognitoEntertainmentGs>(dbuff)->draw01Frame;
         const uint64_t zpsmField = zpsmLow << 24;
         const uint64_t draw02Frame = as<IncognitoEntertainmentGs>(dbuff)->draw02Frame;
         const uint64_t framePageBits2 = framePage03 & 0x1ffull;
         const uint64_t zbufPage2 = static_cast<uint64_t>(static_cast<int16_t>(as<IncognitoEntertainmentGSIeGsSetDefDBuffDcFrame>(call.sp())->zbufPage));
-        const uint64_t frame01Cleared = draw01Frame & call.reg64(s5);
-        const uint64_t frame02Cleared = draw02Frame & call.reg64(s5);
+        const uint64_t frame01Cleared = draw01Frame & baseClearMask.full();
+        const uint64_t frame02Cleared = draw02Frame & baseClearMask.full();
         const uint64_t draw01Frame2 = frame01Cleared | framePageBits2;
         const uint64_t draw02Frame2 = frame02Cleared | framePageBits2;
         zbufValue = zbufPage2 | zpsmField;
@@ -322,7 +326,7 @@ afterSceGsSetDefDrawEnv21:
         call.leave64(a1, draw01Frame2);
         call.leave64(s6, zpsmField);
     }
-    if (call.reg64(s2) == 0)
+    if (ztestValue.full() == 0)
     {
         const uint64_t zmskBit = 0x8000ull << 17;
         const uint64_t zbufMasked = zbufValue | zmskBit;
@@ -331,7 +335,7 @@ afterSceGsSetDefDrawEnv21:
 zTest1:
     as<IncognitoEntertainmentGs>(dbuff)->draw01Zbuf = call.reg64(v0);
     call.move(a1, a0);
-    if (call.reg64(s2) == 0)
+    if (ztestValue.full() == 0)
     {
         const uint64_t zmskBit2 = 0x8000ull << 17;
         const uint64_t zbuf2Masked = call.reg64(a1) | zmskBit2;
@@ -358,7 +362,7 @@ tags1:
         as<IncognitoEntertainmentGs>(dbuff)->giftag0Hi = giftag0Hi2;
         as<IncognitoEntertainmentGs>(dbuff)->giftag0Lo = giftag0Lo2;
         const uint32_t clear0At = dbuff + 0x190;
-        const uint64_t ztestForClear = call.reg64(s2);
+        const uint64_t ztestForClear = ztestValue.full();
         // type: s1 ViewportDef
         const uint32_t width = as<ViewportDef>(viewInfo)->width;
         const uint32_t highHalf4 = as<ViewDefRec>(viewInfo + 0x4)->highHalf;
@@ -395,7 +399,7 @@ tags1:
     if (call.callGuest(8, kSceGsSetDefClear, kAfterSceGsSetDefClear1)) return;
 afterSceGsSetDefClear1:
     // type: s1 ViewportDef
-    if (call.callGuest(8, kSceGsSetDefDispEnv, kAfterSceGsSetDefDispEnv2, {argIn64(a2, static_cast<uint64_t>(static_cast<int16_t>(as<ViewportDef>(viewInfo)->bufferWidth))), argIn(a0, dbuff + 0x40), argIn64(a3, static_cast<uint64_t>(static_cast<int16_t>(as<ViewDefRec>(viewInfo + 0x8)->highHalf))), argIn64(a1, call.reg64(s3)), argIn(t0, 0), argIn(t1, 0)})) return;
+    if (call.callGuest(8, kSceGsSetDefDispEnv, kAfterSceGsSetDefDispEnv2, {argIn64(a2, static_cast<uint64_t>(static_cast<int16_t>(as<ViewportDef>(viewInfo)->bufferWidth))), argIn(a0, dbuff + 0x40), argIn64(a3, static_cast<uint64_t>(static_cast<int16_t>(as<ViewDefRec>(viewInfo + 0x8)->highHalf))), argIn64(a1, psmValue.full()), argIn(t0, 0), argIn(t1, 0)})) return;
 afterSceGsSetDefDispEnv2:
     {
         const uint64_t disp1Display2 = as<IncognitoEntertainmentGs>(dbuff)->disp1Display2;
@@ -411,7 +415,7 @@ afterSceGsSetDefDispEnv2:
         const uint32_t dispHeightMinus1B = static_cast<uint32_t>(dispHeightRawB) - 0x1;
         const uint64_t framePageBitsB = framePage12 & 0x1ffull;
         const uint64_t dispHeightBitsB = wide(dispHeightMinus1B) & 0x7ffull;
-        const uint64_t dispfbClearedB = disp1Dispfb2 & call.reg64(s5);
+        const uint64_t dispfbClearedB = disp1Dispfb2 & baseClearMask.full();
         const uint64_t disp1Dispfb22 = dispfbClearedB | framePageBitsB;
         const uint64_t displayMaskedB = disp1Display2 & displayMaskB;
         const uint64_t dispHeightFieldB = dispHeightBitsB << 44;
@@ -437,9 +441,9 @@ afterSceGsSetDefDispEnv2:
         const uint64_t disp1Display1 = dispfbMaskedB | highBitFlagB;
         const uint32_t drawEnv1At = dbuff + 0x200;
         as<IncognitoEntertainmentGs>(dbuff)->disp1Display1 = disp1Display1;
-        const uint64_t psmForDrawB = call.reg64(s3);
-        const uint64_t ztestForDrawB = call.reg64(s2);
-        const uint64_t zpsmForDrawB = call.reg64(s4);
+        const uint64_t psmForDrawB = psmValue.full();
+        const uint64_t ztestForDrawB = ztestValue.full();
+        const uint64_t zpsmForDrawB = zpsmValue.full();
         const uint64_t highHalf5 = static_cast<uint64_t>(static_cast<int16_t>(as<ViewDefRec>(viewInfo + 0x6)->highHalf));
         const uint64_t highHalf6 = static_cast<uint64_t>(static_cast<int16_t>(as<ViewDefRec>(viewInfo + 0x8)->highHalf));
         call.leave64(v0, disp1Display1);
@@ -448,7 +452,7 @@ afterSceGsSetDefDispEnv2:
     }
 afterSceGsSetDefDrawEnv2:
     // type: s1 ViewportDef
-    if (call.callGuest(8, kSceGsSetDefDrawEnv2, kAfterSceGsSetDefDrawEnv22, {argIn64(a2, static_cast<uint64_t>(static_cast<int16_t>(as<ViewportDef>(viewInfo)->bufferWidth))), argIn64(a1, call.reg64(s3)), argIn64(a3, static_cast<uint64_t>(static_cast<int16_t>(as<ViewDefRec>(viewInfo + 0x8)->highHalf))), argIn64(t1, call.reg64(s4)), argIn(a0, dbuff + 0x280), argIn64(t0, call.reg64(s2))})) return;
+    if (call.callGuest(8, kSceGsSetDefDrawEnv2, kAfterSceGsSetDefDrawEnv22, {argIn64(a2, static_cast<uint64_t>(static_cast<int16_t>(as<ViewportDef>(viewInfo)->bufferWidth))), argIn64(a1, psmValue.full()), argIn64(a3, static_cast<uint64_t>(static_cast<int16_t>(as<ViewDefRec>(viewInfo + 0x8)->highHalf))), argIn64(t1, zpsmValue.full()), argIn(a0, dbuff + 0x280), argIn64(t0, ztestValue.full())})) return;
 afterSceGsSetDefDrawEnv22:
     {
         const uint64_t framePage13 = static_cast<uint64_t>(static_cast<int16_t>(as<IncognitoEntertainmentGSIeGsSetDefDBuffDcFrame>(call.sp())->framePage1));
@@ -456,8 +460,8 @@ afterSceGsSetDefDrawEnv22:
         const uint64_t draw12Frame = as<IncognitoEntertainmentGs>(dbuff)->draw12Frame;
         const uint64_t framePageBitsB2 = framePage13 & 0x1ffull;
         const uint64_t zbufPage3 = static_cast<uint64_t>(static_cast<int16_t>(as<IncognitoEntertainmentGSIeGsSetDefDBuffDcFrame>(call.sp())->zbufPage));
-        const uint64_t frame11Cleared = draw11Frame & call.reg64(s5);
-        const uint64_t frame12Cleared = draw12Frame & call.reg64(s5);
+        const uint64_t frame11Cleared = draw11Frame & baseClearMask.full();
+        const uint64_t frame12Cleared = draw12Frame & baseClearMask.full();
         const uint64_t draw11Frame2 = frame11Cleared | framePageBitsB2;
         const uint64_t draw12Frame2 = frame12Cleared | framePageBitsB2;
         zbufValueB = zbufPage3 | call.reg64(s6);
@@ -468,7 +472,7 @@ afterSceGsSetDefDrawEnv22:
         call.leave64(a0, draw11Frame2);
         call.leave64(a1, zbufValueB);
     }
-    if (call.reg64(s2) == 0)
+    if (ztestValue.full() == 0)
     {
         const uint64_t zmskBitB = 0x8000ull << 17;
         const uint64_t zbufMaskedB = zbufValueB | zmskBitB;
@@ -477,7 +481,7 @@ afterSceGsSetDefDrawEnv22:
 zTest2:
     as<IncognitoEntertainmentGs>(dbuff)->draw11Zbuf = call.reg64(v0);
     call.move(a0, a1);
-    if (call.reg64(s2) == 0)
+    if (ztestValue.full() == 0)
     {
         const uint64_t zmskBitB2 = 0x8000ull << 17;
         const uint64_t zbuf12Masked = call.reg64(a0) | zmskBitB2;
@@ -493,7 +497,7 @@ tags2:
         const uint64_t giftag1Lo = as<IncognitoEntertainmentGs>(dbuff)->giftag1Lo;
         const uint32_t clear1At = dbuff + 0x300;
         const uint64_t giftag1Hi = as<IncognitoEntertainmentGs>(dbuff)->giftag1Hi;
-        const uint64_t ztestForClearB = call.reg64(s2);
+        const uint64_t ztestForClearB = ztestValue.full();
         const uint64_t tagLoMaskedB = giftag1Lo & call.reg64(a2);
         as<IncognitoEntertainmentGSIeGsSetDefDBuffDcFrame>(call.sp())->clearB = 0;
         const uint64_t tagLoNloopB = tagLoMaskedB | 0x16ull;
@@ -733,6 +737,9 @@ TMB_ROUTINE(0x1d6848, "ieGsSetHalfOffsetDc__24IncognitoEntertainmentGSiPQ224Inco
     {
         kTimerGetUpdateRate = 0x1f6a40, kViewIsRearViewLarge = 0x1fdc20, kViewGetDef = 0x1fe560, kAfterViewGetDef = 0x1d6888, kAfterViewIsRearViewLarge = 0x1d6968, kAfterTimerGetUpdateRate = 0x1d69ec, kView1Or2 = 0x1d68d4, kManyViews = 0x1d6920, kRearView = 0x1d6960, kCentreX = 0x1d6970, kStoreXY = 0x1d698c, kCentreXY = 0x1d69ac, kHalfLine = 0x1d69dc, kFinish = 0x1d6a10
     };
+    const RegVar halfView{call, s0}; // s0, role 1
+    const RegVar drawEnvAt{call, s0}; // s0, role 2,3
+    const RegVar viewSlot{call, s5}; // s5, role 1
     const RegVar firstDrawEnv{call, s4}; // s4
     uint32_t viewportDef = call.reg(s3); // what s3 holds (a resume re-enters here)
     switch (call.from)
@@ -772,11 +779,11 @@ TMB_ROUTINE(0x1d6848, "ieGsSetHalfOffsetDc__24IncognitoEntertainmentGSiPQ224Inco
         const uint64_t frameCount = call.reg64(a2);
         const uint64_t view = call.reg64(a1);
         const uint32_t drawEnvB0At = static_cast<uint32_t>(view) + 0x200;
-        call.leave64(s0, view);
+        halfView.setFull(view);
         call.leave64(s1, frameCount);
         call.leave64(s2, halfOff);
         firstDrawEnv = drawEnvB0At;
-        call.leave64(s5, viewIndex);
+        viewSlot.setFull(viewIndex);
         call.leave64(s6, frame);
     }
     if (call.callGuest(8, kViewGetDef, kAfterViewGetDef)) return;
@@ -784,13 +791,13 @@ afterViewGetDef:
     {
         const uint64_t viewDef = call.reg64(v0);
         viewportDef = static_cast<uint32_t>(viewDef);
-        drawEnvA1At = call.reg(s0) + 0x110;
-        drawEnvA0At = call.reg(s0) + 0x90;
+        drawEnvA1At = halfView + 0x110;
+        drawEnvA0At = halfView + 0x90;
         isOddFrame = call.reg64(s1) & 0x1ull;
-        const uint32_t drawEnvB1At = call.reg(s0) + 0x280;
+        const uint32_t drawEnvB1At = halfView + 0x280;
         call.leave(v0, drawEnvA0At);
         call.leave(v1, drawEnvA1At);
-        call.leave(s0, drawEnvB1At);
+        drawEnvAt = drawEnvB1At;
         call.leave64(s1, isOddFrame);
         call.leave64(s3, viewDef);
     }
@@ -798,11 +805,11 @@ afterViewGetDef:
         firstDrawEnv.setFull(wide(drawEnvA0At));
     call.leave(s2, static_cast<int64_t>(call.reg64(s2)) < 3);
     if (isOddFrame != 0)
-        call.leave64(s0, wide(drawEnvA1At));
+        drawEnvAt.setFull(wide(drawEnvA1At));
     if (call.reg64(s2) == 0)
     {
         call.leave(v0, 1);
-        if (call.reg64(s5) == 0)
+        if (viewSlot.full() == 0)
         {
             // type: s3 ViewportDef
             {
@@ -821,12 +828,12 @@ afterViewGetDef:
         }
     view1Or2:
         {
-            const bool c = call.reg64(s5) == call.reg64(v0);
+            const bool c = viewSlot.full() == call.reg64(v0);
             call.leave(v0, 2);
             if (c)
                 goto centreX;
         }
-        if (call.reg64(s5) != call.reg64(v0))
+        if (viewSlot.full() != call.reg64(v0))
         {
             // type: s3 ViewportDef
             call.leave(v0, as<ViewportDef>(viewportDef)->bufferWidth);
@@ -840,11 +847,11 @@ afterViewGetDef:
             const uint32_t originX2 = centerXLow2 - halfWidth2;
             const uint32_t lowHalf = originX2 << 4;
             const uint32_t halfBufHeight = highHalf2 >> 1;
-            as<ViewDb>(call.reg(s0) + 0x20)->lowHalf = lowHalf;
+            as<ViewDb>(drawEnvAt + 0x20)->lowHalf = lowHalf;
             const uint32_t centredY = 0x800u - halfBufHeight;
             const uint32_t half43 = centredY << 4;
             as<ViewDb>(firstDrawEnv + 0x20)->lowHalf = lowHalf;
-            as<ViewDb>(call.reg(s0) + 0x20)->half4 = half43;
+            as<ViewDb>(drawEnvAt + 0x20)->half4 = half43;
             as<ViewDb>(firstDrawEnv + 0x20)->half4 = half43;
             call.leave(v0, halfBufHeight);
             call.leave(v1, halfWidth2);
@@ -854,7 +861,7 @@ afterViewGetDef:
         goto halfLine;
     }
 manyViews:
-    if (call.reg64(s5) == 0)
+    if (viewSlot.full() == 0)
     {
         // type: s3 ViewportDef
         {
@@ -865,19 +872,19 @@ manyViews:
             const uint32_t originX3 = centerXLow3 - halfWidth3;
             const uint32_t lowHalf3 = originX3 << 4;
             const uint32_t halfHeight3 = highHalf3 >> 1;
-            as<ViewDb>(call.reg(s0) + 0x20)->lowHalf = lowHalf3;
+            as<ViewDb>(drawEnvAt + 0x20)->lowHalf = lowHalf3;
             as<ViewDb>(firstDrawEnv + 0x20)->lowHalf = lowHalf3;
             const uint32_t centerYLow = as<ViewportDef>(viewportDef)->centerYLow;
             const uint32_t originY3 = centerYLow - halfHeight3;
             const uint32_t half45 = originY3 << 4;
-            as<ViewDb>(call.reg(s0) + 0x20)->half4 = half45;
+            as<ViewDb>(drawEnvAt + 0x20)->half4 = half45;
             as<ViewDb>(firstDrawEnv + 0x20)->half4 = half45;
             call.leave(v0, half45);
             call.leave(v1, lowHalf3);
         }
     }
 rearView:
-    if (call.callGuest(8, kViewIsRearViewLarge, kAfterViewIsRearViewLarge, {argIn64(a0, call.reg64(s5))})) return;
+    if (call.callGuest(8, kViewIsRearViewLarge, kAfterViewIsRearViewLarge, {argIn64(a0, viewSlot.full())})) return;
 afterViewIsRearViewLarge:
     if (call.reg64(v0) == 0)
     {
@@ -899,13 +906,13 @@ centreX:
     }
 storeXY:
     {
-        as<ViewDb>(call.reg(s0) + 0x20)->lowHalf = call.reg(v1);
+        as<ViewDb>(drawEnvAt + 0x20)->lowHalf = call.reg(v1);
         as<ViewDb>(firstDrawEnv + 0x20)->lowHalf = call.reg(v1);
         // type: s3 ViewportDef
         const uint32_t centerYLow2 = as<ViewportDef>(viewportDef)->centerYLow;
         const uint32_t originY = centerYLow2 - call.reg(a0);
         const uint32_t half46 = originY << 4;
-        as<ViewDb>(call.reg(s0) + 0x20)->half4 = half46;
+        as<ViewDb>(drawEnvAt + 0x20)->half4 = half46;
         as<ViewDb>(firstDrawEnv + 0x20)->half4 = half46;
         call.leave(v0, half46);
     }
@@ -918,10 +925,10 @@ centreXY:
         const uint32_t halfBufHeight2 = highHalf5 >> 1;
         const uint32_t lowHalf2 = centredX2 << 4;
         const uint32_t centredY2 = 0x800u - halfBufHeight2;
-        as<ViewDb>(call.reg(s0) + 0x20)->lowHalf = lowHalf2;
+        as<ViewDb>(drawEnvAt + 0x20)->lowHalf = lowHalf2;
         const uint32_t half48 = centredY2 << 4;
         as<ViewDb>(firstDrawEnv + 0x20)->lowHalf = lowHalf2;
-        as<ViewDb>(call.reg(s0) + 0x20)->half4 = half48;
+        as<ViewDb>(drawEnvAt + 0x20)->half4 = half48;
         as<ViewDb>(firstDrawEnv + 0x20)->half4 = half48;
         call.leave(v0, lowHalf2);
         call.leave(v1, half48);
@@ -940,9 +947,9 @@ halfLine:
             const uint32_t half4 = as<ViewDb>(firstDrawEnv + 0x20)->half4;
             const uint32_t half44 = half4 + 8;
             as<ViewDb>(firstDrawEnv + 0x20)->half4 = half44;
-            const uint32_t half42 = as<ViewDb>(call.reg(s0) + 0x20)->half4;
+            const uint32_t half42 = as<ViewDb>(drawEnvAt + 0x20)->half4;
             const uint32_t half47 = half42 + 8;
-            as<ViewDb>(call.reg(s0) + 0x20)->half4 = half47;
+            as<ViewDb>(drawEnvAt + 0x20)->half4 = half47;
             call.leave(v0, half44);
             call.leave(v1, half47);
         }

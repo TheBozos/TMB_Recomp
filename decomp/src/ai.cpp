@@ -10571,6 +10571,7 @@ TMB_ROUTINE(0x103308, "aiPerformBeadOnHuntCs__7Vehicle", calls, none)
     uint32_t self = thisVehicle; // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &targetHeading = f[20]; // f20, role 2
     switch (call.from)
     {
     case 0:
@@ -10847,7 +10848,7 @@ headingFound:
         // type: driver4 Driver
         vehicle = as<Driver>(driver4)->targetVehicle;
         // type: vehicle Vehicle
-        f[20] = f[0];
+        targetHeading = f[0];
         call.leave(v0, driver4);
         call.leave(v1, vehicle);
     }
@@ -10882,7 +10883,7 @@ driveToRange:
 rangeDriven:
     call.leave(a0, as<Vehicle>(self)->driver);
 turn:
-    f[12] = f[20];
+    f[12] = targetHeading;
     if (call.callGuest(8, kDriverSmoothlyTurn, kTurned)) return;
 turned:
     call.leave(v0, as<Vehicle>(self)->driver);
@@ -14355,6 +14356,12 @@ TMB_ROUTINE(0x102108, "aiMoveBetweenPoints__7Vehicle", calls, none)
     uint32_t vehicleSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &pickupDist = f[20]; // f20, role 1
+    uint32_t &guessDistance = f[20]; // f20, role 2
+    uint32_t &losHeight = f[20]; // f20, role 3
+    uint32_t &turnDistance = f[20]; // f20, role 4,5,6,7,8,9,10,11,12
+    uint32_t &driverSpeedLimit = f[20]; // f20, role 13,14,15
+    uint32_t &headingToPickup = f[21]; // f21, role 1
     uint32_t &distToGo = f[22]; // f22
     switch (call.from)
     {
@@ -14552,10 +14559,10 @@ checkPickupMode:
         driver15 = as<Vehicle>(vehicleSaved)->driver;
         call.leave(a3, driver15);
         // type: a3 Driver
-        f[20] = f[0];
+        pickupDist = f[0];
         distToTarget3 = as<Driver>(driver15)->distToTarget;
         f[0] = distToTarget3;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[20], distToTarget3));
+        bozo::fcompare(ctx, bozo::ps2f::lt(pickupDist, distToTarget3));
         call.move(a2, s0);
         if (!bozo::fcond(ctx))
             goto checkGoingForPickup;
@@ -14570,7 +14577,7 @@ checkPickupMode:
             // type: driver2 Driver
             nearPlayer = as<Vehicle>(vehicleSaved)->nearPlayer;
             as<Driver>(driver2)->headingToTarget = f[0];
-            as<Driver>(driver2)->distToTarget = f[20];
+            as<Driver>(driver2)->distToTarget = pickupDist;
             call.leave(v0, nearPlayer);
             call.leave(a3, driver2);
         }
@@ -14773,7 +14780,7 @@ checkShortcut:
     guessDist:
         {
             const uint32_t driver6 = as<Vehicle>(vehicleSaved)->driver;
-            f[20] = f[0];
+            guessDistance = f[0];
             const uint32_t attractorPoints5 = as<Driver>(driver6)->attractorPoints;
             const uint32_t currentPoint = as<Driver>(driver6)->currentPoint;
             const uint32_t attractPoints2 = fieldAt<&TheGame::attractPoints>(attractorPoints5);
@@ -14785,13 +14792,13 @@ checkShortcut:
             if (call.callGuest(8, kMathfManhatDist2D, kLastPointDist, {argIn(a0, targetPos2), argIn(a1, currentPointAt), argIn(a2, attractPoints2)})) return;
         }
     lastPointDist:
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(guessDistance, f[0]));
         call.leave(s1, call.sp() + offsetof(VehicleAiMoveBetweenPointsFrame, vectorX));
         if (!bozo::fcond(ctx))
             goto shortcutFar;
         {
             const uint32_t source2 = vehicleSaved + 0x1d0;
-            f[20] = 0x40a00000u;
+            losHeight = 0x40a00000u;
             const uint64_t destination = call.reg64(s1);
             call.leave(at, 0x40a00000);
             if (call.callGuest(8, kMathfCopyVector, kLosFromSet, {argIn64(a0, destination), argIn(a1, source2)})) return;
@@ -14805,7 +14812,7 @@ checkShortcut:
         call.move(a0, s0);
         {
             const uint32_t sum = bozo::fadd(ctx, losFromZ, bottomZ);
-            const uint32_t sum2 = bozo::fadd(ctx, sum, f[20]);
+            const uint32_t sum2 = bozo::fadd(ctx, sum, losHeight);
             as<VehicleAiMoveBetweenPointsFrame>(call.sp())->losFromZ = sum2;
             f[0] = sum2;
         }
@@ -14815,7 +14822,7 @@ checkShortcut:
         call.move(a0, s1);
         call.move(a1, s0);
         call.leave(a2, 0);
-        losToZ2 = bozo::fadd(ctx, losToZ, f[20]);
+        losToZ2 = bozo::fadd(ctx, losToZ, losHeight);
         f[0] = losToZ2;
         call.leave(a3, 0);
         as<VehicleAiMoveBetweenPointsFrame>(call.sp())->losToZ = losToZ2;
@@ -14856,7 +14863,7 @@ checkLegDone:
     }
     nextPointChosen = as<Driver>(call.reg(a3))->nextPointChosen;
     call.leave(v0, nextPointChosen);
-    f[20] = as<Driver>(call.reg(a3))->turnStartDist;
+    turnDistance = as<Driver>(call.reg(a3))->turnStartDist;
     if (wide(nextPointChosen) != 0)
     {
         call.leave(s5, 1);
@@ -14905,7 +14912,7 @@ checkLegDone:
                 const uint32_t sum3 = bozo::fadd(ctx, distToTarget2, 0x41200000u);
                 f[0] = distToTarget2;
                 f[1] = 0x41200000u;
-                f[20] = sum3;
+                turnDistance = sum3;
             }
         }
         offGroupTurns2 = as<Driver>(driver18)->offGroupTurns;
@@ -14952,7 +14959,7 @@ nearPoint:
             const uint32_t product4 = bozo::fmul(ctx, turnStartDist, absSpeed4);
             const uint32_t quotient = bozo::fdiv(ctx, product4, desiredSpeed2);
             f[0] = product4;
-            f[20] = quotient;
+            turnDistance = quotient;
         }
     }
     if (call.reg64(v0) == 0)
@@ -14968,7 +14975,7 @@ nearPoint:
     }
     if (wide(facedByTargetLatch) == 0)
     {
-        f[20] = as<Driver>(call.reg(a3))->turnStartDist;
+        turnDistance = as<Driver>(call.reg(a3))->turnStartDist;
     }
     else
     {
@@ -14976,14 +14983,14 @@ nearPoint:
         call.leave(v0, speedCapped);
         if (wide(speedCapped) != 0)
         {
-            f[20] = as<Driver>(call.reg(a3))->turnStartDist;
+            turnDistance = as<Driver>(call.reg(a3))->turnStartDist;
             goto readRecordForOffset;
         }
         pointSpeedCapped = as<Driver>(call.reg(a3))->pointSpeedCapped;
         call.leave(v0, pointSpeedCapped);
         if (wide(pointSpeedCapped) != 0)
         {
-            f[20] = as<Driver>(call.reg(a3))->turnStartDist;
+            turnDistance = as<Driver>(call.reg(a3))->turnStartDist;
             goto readRecordForOffset;
         }
         {
@@ -14993,7 +15000,7 @@ nearPoint:
             as<Driver>(call.reg(a3))->desiredSpeed = targetSpeed;
             f[0] = turnForward902;
             f[1] = targetSpeed;
-            f[20] = product5;
+            turnDistance = product5;
         }
     }
 readRecordForOffset:
@@ -15008,25 +15015,25 @@ roadOffsetMeasured:
             const uint32_t distFromRoadCenter = as<Driver>(driver8)->distFromRoadCenter;
             c102 = 0x41200000u;
             const uint32_t f0Value = distFromRoadCenter & 0x7FFFFFFFu;
-            const uint32_t sum4 = bozo::fadd(ctx, f[20], f0Value);
+            const uint32_t sum4 = bozo::fadd(ctx, turnDistance, f0Value);
             const uint32_t sum5 = bozo::fadd(ctx, sum4, absSpeed2);
             f[0] = f0Value;
             f[1] = absSpeed2;
             f[2] = c102;
-            f[20] = sum5;
+            turnDistance = sum5;
         }
         call.leave(at, 0x41200000);
         call.leave(a3, driver8);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], c102));
+    bozo::fcompare(ctx, bozo::ps2f::lt(turnDistance, c102));
     call.move(t0, a3);
     if (bozo::fcond(ctx))
     {
-        f[20] = c102;
+        turnDistance = c102;
     }
     distToTarget5 = as<Driver>(driver8)->distToTarget;
     f[12] = distToTarget5;
-    bozo::fcompare(ctx, bozo::ps2f::lt(distToTarget5, f[20]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(distToTarget5, turnDistance));
     if (!bozo::fcond(ctx))
     {
         call.leave(v0, as<Driver>(driver8)->passedPoint);
@@ -15171,7 +15178,7 @@ drive:
     distToGo = f[12];
     if (headingForPickup.full() != 0)
     {
-        f[20] = as<Driver>(call.reg(a3))->speedLimit;
+        driverSpeedLimit = as<Driver>(call.reg(a3))->speedLimit;
         goto checkStopped;
     }
     {
@@ -15207,7 +15214,7 @@ drive:
     }
     {
         pickupTarget2 = as<AiRecord>(call.reg(a0))->pickupTarget;
-        f[20] = as<Driver>(call.reg(a3))->speedLimit;
+        driverSpeedLimit = as<Driver>(call.reg(a3))->speedLimit;
         pickupFlag = call.read<uint8_t>((pickupTarget2 + 0xc));
         distToGo = as<Driver>(call.reg(a3))->distToTarget;
         call.leave(v0, pickupFlag);
@@ -15224,11 +15231,11 @@ drive:
         {
             const uint32_t hierCsPool3 = as<Vehicle>(vehicleSaved)->cs;
             // type: hierCsPool3 HierCsPool
-            f[21] = f[0];
+            headingToPickup = f[0];
             const uint64_t angle3 = angleOffAt.full();
             {
                 const uint32_t yaw4 = as<HierCsPool>(hierCsPool3)->yaw;
-                const uint32_t difference4 = bozo::fsub(ctx, yaw4, f[21]);
+                const uint32_t difference4 = bozo::fsub(ctx, yaw4, headingToPickup);
                 as<VehicleAiMoveBetweenPointsFrame>(call.sp())->angleOff = difference4;
                 f[0] = difference4;
             }
@@ -15249,7 +15256,7 @@ drive:
         driver19 = as<Vehicle>(vehicleSaved)->driver;
         call.leave(a3, driver19);
         // type: a3 Driver
-        as<Driver>(driver19)->headingToTarget = f[21];
+        as<Driver>(driver19)->headingToTarget = headingToPickup;
         goto checkStopped;
     }
 dropPickup:
@@ -15259,11 +15266,11 @@ dropPickup:
 distanceToGo:
     turnStartDist3 = as<Driver>(call.reg(a3))->turnStartDist;
     f[0] = turnStartDist3;
-    f[20] = as<Driver>(call.reg(a3))->speedLimit;
+    driverSpeedLimit = as<Driver>(call.reg(a3))->speedLimit;
     distToGo = bozo::fsub(ctx, f[1], turnStartDist3);
 checkStopped:
     f[21] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[20], 0u));
+    bozo::fcompare(ctx, bozo::ps2f::eq(driverSpeedLimit, 0u));
     if (!bozo::fcond(ctx))
     {
         call.leave(v1, as<Vehicle>(vehicleSaved)->driver);

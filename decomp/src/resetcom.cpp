@@ -44,6 +44,7 @@ TMB_ROUTINE(0x1ec708, "__8resetcom", calls, none)
     {
         kSetReset = 0x1ecef0, kAfterSetReset = 0x1ec728
     };
+    const RegVar thisReset{call, s0}; // s0, role 1
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x20, {{s0, 0}, {ra, 0x10}}); };
     switch (call.from)
@@ -63,13 +64,13 @@ TMB_ROUTINE(0x1ec708, "__8resetcom", calls, none)
             const uint64_t resetComSaved = resetCom;
             self = static_cast<uint32_t>(resetComSaved);
             call.leave(v0, sym::o_vt_8resetcom.address);
-            call.leave64(s0, resetComSaved);
+            thisReset.setFull(resetComSaved);
         }
     }
     if (call.callGuest(8, kSetReset, kAfterSetReset)) return;
 afterSetReset:
     {
-        const uint64_t thisResult = call.reg64(s0);
+        const uint64_t thisResult = thisReset.full();
         as<ResetCom>(self)->creator = 1u;
         call.leave64(v0, thisResult);
         call.leave(v1, 1);
@@ -91,6 +92,7 @@ TMB_ROUTINE(0x1ec748, "__8resetcom11CREATOR_KEY", calls, none)
     {
         kSetReset = 0x1ecef0, kAfterSetReset = 0x1ec770
     };
+    const RegVar creatorArg{call, s1}; // s1, role 1
     uint32_t creatorSavedSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x30, {{s0, 0}, {s1, 0x10}, {ra, 0x20}}); };
@@ -114,8 +116,8 @@ TMB_ROUTINE(0x1ec748, "__8resetcom11CREATOR_KEY", calls, none)
             const uint64_t creatorSaved = creator;
             call.leave(v0, sym::o_vt_8resetcom.address);
             call.leave64(s0, resetObjSaved);
-            call.leave64(s1, creatorSaved);
-            creatorSavedSaved = call.reg(s1);
+            creatorArg.setFull(creatorSaved);
+            creatorSavedSaved = creatorArg;
         }
     }
     if (call.callGuest(8, kSetReset, kAfterSetReset)) return;
@@ -143,6 +145,7 @@ TMB_ROUTINE(0x1ec790, "writeKeys__8resetcomPc", calls, none)
     {
         kFogGetFogParms = 0x1c3bb0, kPlightGetParaLight = 0x1ebe50, kViewGetTOD = 0x1fd160, kViewGetBgColor = 0x1fdb38, kViewGetAmbient = 0x1fdf60, kAfterViewGetBgColor = 0x1ec7e8, kAfterViewGetAmbient = 0x1ec80c, kAfterFogGetFogParms = 0x1ec848, kAfterPlightGetParaLight = 0x1ec894, kAfterViewGetTOD = 0x1ec8e8, kNextLight = 0x1ec878
     };
+    const RegVar lightDataAt{call, s1}; // s1, role 2,3
     const RegVar paraLightIndex{call, fp}; // fp
     const RegVar keyAt{call, s0}; // s0
     const RegVar field14At{call, s2}; // s2
@@ -272,7 +275,7 @@ afterFogGetFogParms:
         call.leave(v1, 5);
         keyAt = resetKey3;
         currentKey = keyAt;
-        call.leave(s1, lightData);
+        lightDataAt = lightData;
         field14At = resetKey3Plus20;
         lightField14Cursor = field14At;
         field20At = resetKey3Plus32;
@@ -287,7 +290,7 @@ afterFogGetFogParms:
     while (true)
     {
 nextLight:
-        if (call.callGuest(8, kPlightGetParaLight, kAfterPlightGetParaLight, {argIn64(a0, paraLightIndex.full()), argIn64(a1, call.reg64(s1)), argIn64(a2, field14At.full()), argIn64(a3, field20At.full()), argIn64(t0, field2cAt.full()), argIn64(t1, field38At.full())})) return;
+        if (call.callGuest(8, kPlightGetParaLight, kAfterPlightGetParaLight, {argIn64(a0, paraLightIndex.full()), argIn64(a1, lightDataAt.full()), argIn64(a2, field14At.full()), argIn64(a3, field20At.full()), argIn64(t0, field2cAt.full()), argIn64(t1, field38At.full())})) return;
     afterPlightGetParaLight:
         {
             const uint32_t lightPlusOne = lightIndex + 1;
@@ -296,9 +299,9 @@ nextLight:
             const uint32_t s3Value2 = lightField20Cursor + 4;
             const uint32_t s2Value2 = lightField14Cursor + 4;
             lightsLeft = static_cast<int64_t>(wide(lightPlusOne)) < 3;
-            const uint32_t s1Value2 = call.reg(s1) + 4;
+            const uint32_t s1Value2 = lightDataAt + 4;
             call.leave(v0, lightsLeft);
-            call.leave(s1, s1Value2);
+            lightDataAt = s1Value2;
             field14At = s2Value2;
             lightField14Cursor = field14At;
             field20At = s3Value2;
@@ -367,6 +370,7 @@ TMB_ROUTINE(0x1ec920, "write__8resetcomPc", calls, none)
     {
         kFptodp = 0x219b38, kAfterFptodp1 = 0x1ec9a8, kAfterFptodp2 = 0x1ec9b4, kAfterWriteKeys = 0x1ec97c
     };
+    const RegVar thisReset{call, s2}; // s2, role 1
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     const auto finish = [&] { call.close64(0x50, {{s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x40}}); };
@@ -410,7 +414,7 @@ TMB_ROUTINE(0x1ec920, "write__8resetcomPc", calls, none)
         call.leave(v1, vt_reset);
         call.leave(a1, resetObjPlus12);
         call.leave64(s0, resetCom);
-        call.leave64(s2, resetObj);
+        thisReset.setFull(resetObj);
     }
     {
         const uint32_t target = writeKeysFn;
@@ -420,7 +424,7 @@ afterWriteKeys:
     {
         f[12] = as<ResetCom>(call.reg(s0))->version;
         const uint32_t endKeyOffset = call.reg(v0) + 0xc;
-        const uint32_t resetKey = call.reg(s2) + endKeyOffset;
+        const uint32_t resetKey = thisReset + endKeyOffset;
         const uint32_t fileSize = call.reg(v0) + 0x14;
         // type: resetKey ResetKey
         as<ResetKey>(resetKey)->size = 8u;
@@ -433,7 +437,7 @@ afterWriteKeys:
     }
     if (call.callGuest(8, kFptodp, kAfterFptodp1)) return;
 afterFptodp1:
-    f[12] = as<ResetObj>(call.reg(s2))->fileCreator;
+    f[12] = as<ResetObj>(thisReset)->fileCreator;
     call.move(s1, v0);
     if (call.callGuest(8, kFptodp, kAfterFptodp2)) return;
 afterFptodp2:
@@ -468,6 +472,8 @@ TMB_ROUTINE(0x1ec9e0, "readKey__8resetcomPc", calls, none)
     {
         kFogSetFogParms = 0x1c3bf0, kHoserInfoInit = 0x1d5c08, kHoserGetHoserInfo = 0x1d6198, kPlightUpdateParaLights = 0x1ebc00, kPlightSetParaLight = 0x1ebec0, kViewSetTOD = 0x1fd168, kViewSetBgColor = 0x1fd950, kViewSetAmbient = 0x1fdef8, kAfterViewSetBgColor = 0x1eca48, kAfterViewSetAmbient = 0x1eca60, kAfterFogSetFogParms = 0x1eca88, kAfterPlightSetParaLight = 0x1ecae0, kAfterPlightUpdateParaLights = 0x1ecaf4, kAfterViewSetTOD = 0x1ecb10, kAfterHoserGetHoserInfo1 = 0x1ecb20, kAfterHoserGetHoserInfo2 = 0x1ecb68, kAfterHoserGetHoserInfo3 = 0x1ecb7c, kAfterHoserInfoInit = 0x1ecb84, kNextLight = 0x1ecab0, kCopyHoser = 0x1ecb2c, kBgColor = 0x1eca34, kAmbient = 0x1eca50, kFog = 0x1eca68, kParaLights = 0x1eca90, kTimeOfDay = 0x1ecafc, kHoserInfo = 0x1ecb18, kFinish = 0x1ecb88
     };
+    const RegVar keyAt{call, s0}; // s0, role 1
+    const RegVar lightIndex{call, s4}; // s4, role 1,2
     const RegVar field20At{call, s1}; // s1
     const RegVar field2cAt{call, s2}; // s2
     const RegVar field38At{call, s3}; // s3
@@ -535,7 +541,7 @@ TMB_ROUTINE(0x1ec9e0, "readKey__8resetcomPc", calls, none)
         call.leave(v1, type2Minus2Below7);
         call.leave(a0, type2Minus2);
         call.leave(a1, 0xffffffffu);
-        call.leave64(s0, resetKey);
+        keyAt.setFull(resetKey);
     }
     if (wide(type2Minus2Below7) == 0)
         goto finish;
@@ -554,35 +560,35 @@ TMB_ROUTINE(0x1ec9e0, "readKey__8resetcomPc", calls, none)
         return;
     }
 bgColor:
-    if (call.callGuest(8, kViewSetBgColor, kAfterViewSetBgColor, {argIn(a3, as<ResetObj>(call.reg(s0) - 0xc)->bgAlpha), argIn(a0, as<ResetObj>(call.reg(s0) - 0xc)->bgRed), argIn(a1, as<ResetObj>(call.reg(s0) - 0xc)->bgGreen), argIn(a2, as<ResetObj>(call.reg(s0) - 0xc)->bgBlue)})) return;
+    if (call.callGuest(8, kViewSetBgColor, kAfterViewSetBgColor, {argIn(a3, as<ResetObj>(keyAt - 0xc)->bgAlpha), argIn(a0, as<ResetObj>(keyAt - 0xc)->bgRed), argIn(a1, as<ResetObj>(keyAt - 0xc)->bgGreen), argIn(a2, as<ResetObj>(keyAt - 0xc)->bgBlue)})) return;
 afterViewSetBgColor:
     call.leave(a1, 0x18);
     goto finish;
 ambient:
-    f[14] = as<ResetObj>(call.reg(s0) - 0x24)->ambientBlue;
-    f[12] = as<ResetObj>(call.reg(s0) - 0x24)->ambientRed;
-    f[13] = as<ResetObj>(call.reg(s0) - 0x24)->ambientGreen;
+    f[14] = as<ResetObj>(keyAt - 0x24)->ambientBlue;
+    f[12] = as<ResetObj>(keyAt - 0x24)->ambientRed;
+    f[13] = as<ResetObj>(keyAt - 0x24)->ambientGreen;
     if (call.callGuest(8, kViewSetAmbient, kAfterViewSetAmbient)) return;
 afterViewSetAmbient:
     call.leave(a1, 0x18);
     goto finish;
 fog:
-    call.leave(a2, as<ResetObj>(call.reg(s0) - 0x3c)->fogBlue);
-    f[12] = as<ResetObj>(call.reg(s0) - 0x3c)->fogMin;
-    f[13] = as<ResetObj>(call.reg(s0) - 0x3c)->fogMax;
-    f[14] = as<ResetObj>(call.reg(s0) - 0x3c)->fogMost;
-    f[15] = as<ResetObj>(call.reg(s0) - 0x3c)->fogFarClip;
-    if (call.callGuest(8, kFogSetFogParms, kAfterFogSetFogParms, {argIn(a0, as<ResetObj>(call.reg(s0) - 0x3c)->fogRed), argIn(a1, as<ResetObj>(call.reg(s0) - 0x3c)->fogGreen)})) return;
+    call.leave(a2, as<ResetObj>(keyAt - 0x3c)->fogBlue);
+    f[12] = as<ResetObj>(keyAt - 0x3c)->fogMin;
+    f[13] = as<ResetObj>(keyAt - 0x3c)->fogMax;
+    f[14] = as<ResetObj>(keyAt - 0x3c)->fogMost;
+    f[15] = as<ResetObj>(keyAt - 0x3c)->fogFarClip;
+    if (call.callGuest(8, kFogSetFogParms, kAfterFogSetFogParms, {argIn(a0, as<ResetObj>(keyAt - 0x3c)->fogRed), argIn(a1, as<ResetObj>(keyAt - 0x3c)->fogGreen)})) return;
 afterFogSetFogParms:
     call.leave(a1, 0x40);
     goto finish;
 paraLights:
     {
-        const uint32_t lightRedAt = call.reg(s0) + 8;
-        const uint32_t lightField38 = call.reg(s0) + 0x38;
-        const uint32_t lightField2c = call.reg(s0) + 0x2c;
-        const uint32_t lightField20 = call.reg(s0) + 0x20;
-        const uint32_t lightField14 = call.reg(s0) + 0x14;
+        const uint32_t lightRedAt = keyAt + 8;
+        const uint32_t lightField38 = keyAt + 0x38;
+        const uint32_t lightField2c = keyAt + 0x2c;
+        const uint32_t lightField20 = keyAt + 0x20;
+        const uint32_t lightField14 = keyAt + 0x14;
         f[12] = element<&ResetObj::paraLightRed>(lightRedAt);
         call.leave(s0, lightField14);
         field20At = lightField20;
@@ -591,14 +597,14 @@ paraLights:
         lightField2cCursor = field2cAt;
         field38At = lightField38;
         lightField38Cursor = field38At;
-        call.leave(s4, 0);
+        lightIndex = 0;
         redCursor = lightRedAt;
         lightRedCursor = redCursor;
     }
 nextLight:
     call.move(a0, s4);
     f[13] = element<&ResetObj::paraLightGreen>(call.reg(s0));
-    call.leave(s4, call.reg(s4) + 1);
+    lightIndex = lightIndex + 1;
     f[14] = call.read<uint32_t>(lightField20Cursor);
     call.leave(s0, call.reg(s0) + 4);
     f[15] = call.read<uint32_t>(lightField2cCursor);
@@ -613,7 +619,7 @@ nextLight:
     lightRedCursor = redCursor;
     if (call.callGuest(8, kPlightSetParaLight, kAfterPlightSetParaLight)) return;
 afterPlightSetParaLight:
-    call.leave(v0, static_cast<int64_t>(call.reg64(s4)) < 3);
+    call.leave(v0, static_cast<int64_t>(lightIndex.full()) < 3);
     if (call.reg64(v0) != 0)
     {
         f[12] = call.read<uint32_t>(lightRedCursor);
@@ -707,6 +713,9 @@ TMB_ROUTINE(0x1ecbb0, "read__8resetcomPc", calls, none)
     {
         kFptodp = 0x219b38, kPrintf = 0x21d1c8, kAfterPrintf = 0x1ecd00, kAfterFptodp1 = 0x1ecd0c, kAfterFptodp2 = 0x1ecd1c, kNextKey = 0x1ecc88, kAfterOldStyleRead = 0x1ecc4c, kBelow1 = 0x1ecc54, kIsVersion2 = 0x1ecc60, kAfterReadKey = 0x1ecc9c, kCounted = 0x1ecca8, kNoKeys = 0x1ecccc, kEndKey = 0x1eccd0, kIllegalVersion = 0x1eccdc, kNotResetFile = 0x1eccec, kComplain = 0x1eccf8, kReport = 0x1ecd04
     };
+    const RegVar keyAt{call, s0}; // s0, role 1,2
+    const RegVar thisReset{call, s1}; // s1, role 1
+    const RegVar bytesRead{call, s3}; // s3, role 1,2
     const RegVar resetFile{call, s2}; // s2
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -754,12 +763,12 @@ TMB_ROUTINE(0x1ecbb0, "read__8resetcomPc", calls, none)
         const uint64_t resetObj = call.reg64(a1);
         f[0] = as<ResetObj>(static_cast<uint32_t>(resetObj))->magic;
         resetFile.setFull(resetObj);
-        call.leave(s3, 0xc);
+        bytesRead = 0xc;
         call.leave(s4, 0);
         call.leave(s5, 0);
     }
     bozo::fcompare(ctx, bozo::ps2f::eq(f[0], 0x4e9692a5u));
-    call.move(s1, a0);
+    thisReset.setFull(call.reg64(a0));
     if (!bozo::fcond(ctx))
         goto notResetFile;
     fileVersion = as<ResetObj>(resetFile)->fileVersion;
@@ -777,7 +786,7 @@ TMB_ROUTINE(0x1ecbb0, "read__8resetcomPc", calls, none)
         if (!bozo::fcond(ctx))
             goto isVersion2;
         {
-            const uint32_t vt_reset = as<ResetCom>(call.reg(s1))->vtable;
+            const uint32_t vt_reset = as<ResetCom>(thisReset)->vtable;
             // type: vt_reset Vt_reset
             oldStyleReadDelta = static_cast<uint64_t>(static_cast<int16_t>(as<Vt_reset>(vt_reset)->oldStyleReadDelta));
             oldStyleReadFn = as<Vt_reset>(vt_reset)->oldStyleReadFn;
@@ -786,7 +795,7 @@ TMB_ROUTINE(0x1ecbb0, "read__8resetcomPc", calls, none)
         }
         {
             const uint32_t target = oldStyleReadFn;
-            if (call.callGuest(8, target, 0x1ecc4c, {argIn(a0, call.reg(s1) + static_cast<uint32_t>(oldStyleReadDelta))})) return;
+            if (call.callGuest(8, target, 0x1ecc4c, {argIn(a0, thisReset + static_cast<uint32_t>(oldStyleReadDelta))})) return;
         }
     afterOldStyleRead:
         // type: s2 ResetObj
@@ -803,7 +812,7 @@ isVersion2:
     {
         bgKeyType = as<ResetObj>(resetFile)->bgKeyType;
         call.leave(v1, bgKeyType);
-        call.leave(s0, resetFile + 0xc);
+        keyAt = resetFile + 0xc;
         if (wide(bgKeyType) != 1ull)
         {
             call.move(a1, s0);
@@ -812,7 +821,7 @@ isVersion2:
             {
         nextKey:
                 {
-                    const uint32_t vtable = as<ResetObj>(call.reg(s1))->vtable;
+                    const uint32_t vtable = as<ResetObj>(thisReset)->vtable;
                     readKeyDelta = static_cast<uint64_t>(static_cast<int16_t>(as<Vt_reset>(vtable)->readKeyDelta));
                     readKeyFn = as<Vt_reset>(vtable)->readKeyFn;
                     call.leave(v0, readKeyFn);
@@ -820,7 +829,7 @@ isVersion2:
                 }
                 {
                     const uint32_t target = readKeyFn;
-                    if (call.callGuest(8, target, 0x1ecc9c, {argIn(a0, call.reg(s1) + static_cast<uint32_t>(readKeyDelta))})) return;
+                    if (call.callGuest(8, target, 0x1ecc9c, {argIn(a0, thisReset + static_cast<uint32_t>(readKeyDelta))})) return;
                 }
             afterReadKey:
                 if (static_cast<int64_t>(call.reg64(v0)) <= 0)
@@ -834,16 +843,16 @@ isVersion2:
             counted:
                 // type: s0 ResetKey
                 {
-                    const uint32_t size = as<ResetKey>(call.reg(s0))->size;
-                    const uint32_t nextOffset = call.reg(s3) + size;
+                    const uint32_t size = as<ResetKey>(keyAt)->size;
+                    const uint32_t nextOffset = bytesRead + size;
                     const uint32_t resetKey = resetFile + nextOffset;
                     // type: resetKey ResetKey
                     type2 = as<ResetKey>(resetKey)->type;
                     call.leave(v0, type2);
                     call.leave(v1, 1);
                     call.leave(a1, resetKey);
-                    call.leave(s0, resetKey);
-                    call.leave(s3, nextOffset);
+                    keyAt = resetKey;
+                    bytesRead = nextOffset;
                 }
                 if (wide(type2) == 1ull)
                     break;
@@ -858,8 +867,8 @@ isVersion2:
         }
     endKey:
         {
-            const uint32_t endKeySize = as<ResetObj>(call.reg(s0) - 0x10f8)->endKeySize;
-            const uint32_t totalSize = call.reg(s3) + endKeySize;
+            const uint32_t endKeySize = as<ResetObj>(keyAt - 0x10f8)->endKeySize;
+            const uint32_t totalSize = bytesRead + endKeySize;
             call.leave(v0, endKeySize);
             call.leave(s3, totalSize);
         }
@@ -881,7 +890,7 @@ complain:
 afterPrintf:
     f[12] = as<ResetObj>(resetFile - 0x4)->fileCreator;
 report:
-    as<ResetObj>(call.reg(s1))->version = f[12];
+    as<ResetObj>(thisReset)->version = f[12];
     if (call.callGuest(8, kFptodp, kAfterFptodp1)) return;
 afterFptodp1:
     call.leave(s1, call.reg(s6) + 0x32c8);
@@ -940,6 +949,9 @@ TMB_ROUTINE(0x1ecd70, "update__8resetcom", calls, none)
     {
         kFileReadf = 0x1c21d0, kFileWritef = 0x1c2480, kWrite = 0x1ec920, kRead = 0x1ecbb0, kPrintf = 0x21d1c8, kSprintf = 0x21d6f0, kAfterSprintf1 = 0x1ecdec, kAfterSprintf2 = 0x1ece0c, kAfterFileReadf = 0x1ece28, kAfterPrintf1 = 0x1ece3c, kAfterRead = 0x1ece4c, kAfterPrintf2 = 0x1ece78, kAfterWrite = 0x1ece84, kAfterFileWritef = 0x1ece94, kNotMdr = 0x1ecdb0, kNotRst = 0x1ecdcc, kMakePath = 0x1ecde0, kDefaultRst = 0x1ecdf4, kPathMade = 0x1ece10, kReadIt = 0x1ece44, kReadDone = 0x1ece50, kCheckWrite = 0x1ece60, kFinish = 0x1ece98, kClose = 0x1ece9c
     };
+    const RegVar thisReset{call, s0}; // s0, role 1
+    const RegVar nameText{call, s1}; // s1, role 1,2,3,4
+    const RegVar pathText{call, s2}; // s2, role 1,2,3
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     switch (call.from)
     {
@@ -993,7 +1005,7 @@ TMB_ROUTINE(0x1ecd70, "update__8resetcom", calls, none)
             const uint64_t resetSaved = resetObj;
             self = static_cast<uint32_t>(resetSaved);
             call.leave(v1, creator);
-            call.leave64(s0, resetSaved);
+            thisReset.setFull(resetSaved);
         }
     }
     {
@@ -1005,8 +1017,8 @@ TMB_ROUTINE(0x1ecd70, "update__8resetcom", calls, none)
                 const uint32_t pathAt = self + 0x4000;
                 const uint32_t nameAt = self + 0x4040;
                 call.leave(a1, 0x4f3328u);
-                call.leave(s1, nameAt);
-                call.leave(s2, pathAt);
+                nameText = nameAt;
+                pathText = pathAt;
             }
             goto makePath;
         }
@@ -1021,34 +1033,34 @@ notMdr:
                 const uint32_t pathAt2 = self + 0x4000;
                 const uint32_t nameAt2 = self + 0x4040;
                 call.leave(a1, 0x4f3338u);
-                call.leave(s1, nameAt2);
-                call.leave(s2, pathAt2);
+                nameText = nameAt2;
+                pathText = pathAt2;
             }
             goto makePath;
         }
     }
 notRst:
-    call.leave(s2, self + 0x4000);
+    pathText = self + 0x4000;
     if (call.reg64(v1) != call.reg64(v0))
         goto defaultRst;
     {
         const uint32_t nameAt3 = self + 0x4040;
         call.leave(a1, 0x4f3348u);
-        call.leave(s1, nameAt3);
+        nameText = nameAt3;
     }
 makePath:
-    if (call.callGuest(8, kSprintf, kAfterSprintf1, {argIn64(a0, call.reg64(s2)), argIn64(a2, call.reg64(s1))})) return;
+    if (call.callGuest(8, kSprintf, kAfterSprintf1, {argIn64(a0, pathText.full()), argIn64(a2, nameText.full())})) return;
 afterSprintf1:
     call.leave(v0, as<ResetObj>(self)->readPending);
     goto pathMade;
 defaultRst:
     {
         const uint32_t nameAt4 = self + 0x4040;
-        const uint64_t buffer = call.reg64(s2);
+        const uint64_t buffer = pathText.full();
         call.leave64(a0, buffer);
         call.leave(a1, 0x4f3338u);
         call.leave(a2, nameAt4);
-        call.leave(s1, nameAt4);
+        nameText = nameAt4;
     }
     if (call.callGuest(8, kSprintf, kAfterSprintf2)) return;
 afterSprintf2:
@@ -1060,7 +1072,7 @@ pathMade:
         call.leave(v0, as<ResetCom>(self)->writePending);
         goto checkWrite;
     }
-    if (call.callGuest(8, kFileReadf, kAfterFileReadf, {argIn(a1, as<ResetObj>(self)->buffer), argIn64(a0, call.reg64(s2))})) return;
+    if (call.callGuest(8, kFileReadf, kAfterFileReadf, {argIn(a1, as<ResetObj>(self)->buffer), argIn64(a0, pathText.full())})) return;
 afterFileReadf:
     if (static_cast<int64_t>(call.reg64(v0)) >= 0)
     {
@@ -1076,7 +1088,7 @@ afterFileReadf:
         goto readDone;
     }
 readIt:
-    if (call.callGuest(8, kRead, kAfterRead, {argIn64(a0, call.reg64(s0))})) return;
+    if (call.callGuest(8, kRead, kAfterRead, {argIn64(a0, thisReset.full())})) return;
 afterRead:
     call.leave(v0, as<ResetObj>(self)->writePending);
 readDone:
@@ -1090,13 +1102,13 @@ checkWrite:
     if (call.reg64(v0) != call.reg64(v1))
         goto close;
     {
-        const uint64_t nameArg = call.reg64(s1);
+        const uint64_t nameArg = nameText.full();
         if (call.callGuest(8, kPrintf, kAfterPrintf2, {argIn(a0, 0x4f3380u), argIn64(a1, nameArg)})) return;
     }
 afterPrintf2:
-    if (call.callGuest(8, kWrite, kAfterWrite, {argIn(a1, as<ResetCom>(self)->buffer), argIn64(a0, call.reg64(s0))})) return;
+    if (call.callGuest(8, kWrite, kAfterWrite, {argIn(a1, as<ResetCom>(self)->buffer), argIn64(a0, thisReset.full())})) return;
 afterWrite:
-    if (call.callGuest(8, kFileWritef, kAfterFileWritef, {argIn(a1, as<ResetCom>(self)->buffer), argIn64(a0, call.reg64(s2)), argIn(a2, 0x4000)})) return;
+    if (call.callGuest(8, kFileWritef, kAfterFileWritef, {argIn(a1, as<ResetCom>(self)->buffer), argIn64(a0, pathText.full()), argIn(a2, 0x4000)})) return;
 afterFileWritef:
     as<ResetCom>(self)->writePending = 0;
 finish:

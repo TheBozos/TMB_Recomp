@@ -2829,6 +2829,10 @@ TMB_ROUTINE(0x1db5d0, "mathfHPtoVector__FP8_fvectorff", calls, none)
     uint32_t fvector = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &headingRad = f[20]; // f20, role 1
+    uint32_t &cosHeading = f[20]; // f20, role 2
+    uint32_t &piConst = f[22]; // f22, role 1
+    uint32_t &sinPitch = f[22]; // f22, role 2
     uint32_t &angle = f[12]; // f12
     uint32_t &pitch = f[21]; // f21
     uint32_t &halfTurn = f[23]; // f23
@@ -2839,12 +2843,12 @@ TMB_ROUTINE(0x1db5d0, "mathfHPtoVector__FP8_fvectorff", calls, none)
         for (const auto &k : kFloats)
             call.write<uint32_t>(call.sp() + k.offset, f[k.reg]);
         {
-            f[22] = call.read<uint32_t>(call.reg(28) + 0xffffb7f0u); // 0x4fa660
-            product4 = bozo::fmul(ctx, angle, f[22]);
+            piConst = call.read<uint32_t>(call.reg(28) + 0xffffb7f0u); // 0x4fa660
+            product4 = bozo::fmul(ctx, angle, piConst);
             const uint32_t degrees180Bits = k180;
             halfTurn = k180;
             quotient2 = bozo::fdiv(ctx, product4, halfTurn);
-            f[20] = quotient2;
+            headingRad = quotient2;
             const uint64_t vector = call.reg64(a0);
             fvector = static_cast<uint32_t>(vector);
             pitch = f[13];
@@ -2857,24 +2861,24 @@ TMB_ROUTINE(0x1db5d0, "mathfHPtoVector__FP8_fvectorff", calls, none)
         [[fallthrough]];
     case kSinH:
         f[24] = f[0];
-        angle = f[20];
+        angle = headingRad;
         if (call.callGuest(8, kCosf, kCosH))
             return;
         [[fallthrough]];
     case kCosH:
         {
-            const uint32_t product = bozo::fmul(ctx, pitch, f[22]);
+            const uint32_t product = bozo::fmul(ctx, pitch, piConst);
             const uint32_t f20Value = f[0];
             const uint32_t quotient = bozo::fdiv(ctx, product, halfTurn);
             angle = quotient;
-            f[20] = f20Value;
+            cosHeading = f20Value;
             pitch = quotient;
         }
         if (call.callGuest(8, kSinf, kSinP))
             return;
         [[fallthrough]];
     case kSinP:
-        f[22] = f[0];
+        sinPitch = f[0];
         angle = pitch;
         if (call.callGuest(8, kCosf, kCosP))
             return;
@@ -2883,8 +2887,8 @@ TMB_ROUTINE(0x1db5d0, "mathfHPtoVector__FP8_fvectorff", calls, none)
     {
         const uint32_t v = fvector;
         {
-            const uint32_t product2 = bozo::fmul(ctx, f[0], f[20]);
-            as<FVector>(v)->z = std::bit_cast<float>(static_cast<uint32_t>(f[22]));
+            const uint32_t product2 = bozo::fmul(ctx, f[0], cosHeading);
+            as<FVector>(v)->z = std::bit_cast<float>(static_cast<uint32_t>(sinPitch));
             const uint32_t product3 = bozo::fmul(ctx, f[0], f[24]);
             as<FVector>(v)->y = std::bit_cast<float>(static_cast<uint32_t>(product2));
             as<FVector>(v)->x = std::bit_cast<float>(static_cast<uint32_t>(product3));
@@ -3007,6 +3011,7 @@ TMB_ROUTINE(0x1db180, "mathfRotMatrixPH__FPA3_fP8_fvector", calls, none)
     uint32_t fVector = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &sinRoll = f[21]; // f21, role 1
     uint32_t &angle = f[12]; // f12
     uint32_t &sinPitch = f[20]; // f20
     uint32_t &cosRoll = f[22]; // f22
@@ -3031,7 +3036,7 @@ TMB_ROUTINE(0x1db180, "mathfRotMatrixPH__FPA3_fP8_fvector", calls, none)
         [[fallthrough]];
     case kSinZ:
         angle = std::bit_cast<uint32_t>(as<FVector>(fVector)->z);
-        f[21] = f[0];
+        sinRoll = f[0];
         if (call.callGuest(8, kCosf, kCosZ))
             return;
         [[fallthrough]];
@@ -3053,11 +3058,11 @@ TMB_ROUTINE(0x1db180, "mathfRotMatrixPH__FPA3_fP8_fvector", calls, none)
         // type: m Matrix4
         f[2] = bozo::fmul(ctx, sinPitch, cosRoll);
         as<Matrix4>(m)->m22 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-        f[1] = bozo::fmul(ctx, sinPitch, f[21]);
+        f[1] = bozo::fmul(ctx, sinPitch, sinRoll);
         as<Matrix4>(m)->m00 = std::bit_cast<float>(static_cast<uint32_t>(cosRoll));
-        f[3] = f[21] ^ 0x80000000u;
+        f[3] = sinRoll ^ 0x80000000u;
         as<Matrix4>(m)->m12 = std::bit_cast<float>(static_cast<uint32_t>(sinPitch));
-        product = bozo::fmul(ctx, f[0], f[21]);
+        product = bozo::fmul(ctx, f[0], sinRoll);
         f[21] = product;
         product2 = bozo::fmul(ctx, f[0], cosRoll);
         f[0] = product2;
@@ -3326,6 +3331,7 @@ TMB_ROUTINE(0x1dc2a8, "mathfRandVector__FP8_fvectorf", calls, none)
     uint32_t fvector = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &scale = f[20]; // f20, role 1
     uint32_t &radius = f[21]; // f21
     uint32_t &one = f[23]; // f23
     switch (call.from)
@@ -3337,7 +3343,7 @@ TMB_ROUTINE(0x1dc2a8, "mathfRandVector__FP8_fvectorf", calls, none)
         {
             const uint64_t outVector = call.reg64(a0);
             fvector = static_cast<uint32_t>(outVector);
-            f[20] = f[12];
+            scale = f[12];
             mantissaMask = 0x7fffff;
             call.leave64(s1, outVector);
         }
@@ -3354,7 +3360,7 @@ TMB_ROUTINE(0x1dc2a8, "mathfRandVector__FP8_fvectorf", calls, none)
             {
                 const uint32_t four = kFour;
                 const uint32_t difference = bozo::fsub(ctx, static_cast<uint32_t>(randIn2To4), four);
-                const uint32_t product = bozo::fmul(ctx, difference, f[20]);
+                const uint32_t product = bozo::fmul(ctx, difference, scale);
                 const uint32_t sum = bozo::fadd(ctx, product, one);
                 const uint32_t product2 = bozo::fmul(ctx, sum, sum);
                 const uint32_t difference2 = bozo::fsub(ctx, one, product2);
@@ -3686,6 +3692,8 @@ TMB_ROUTINE(0x1dab78, "mathfMatricesToRotAxis__FP8_fvectorPA3_fT1", calls, none)
     uint32_t fvector = call.reg(s4); // what s4 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &epsilon = f[21]; // f21, role 1
+    uint32_t &toRowLengthSq = f[21]; // f21, role 2
     switch (call.from)
     {
     case 0:
@@ -3841,7 +3849,7 @@ rowLength:
     }
     call.leave(v0, call.reg(a1) + call.reg(v1));
     c1eminus06 = 0x358637bdu; // 1e-06f
-    f[21] = c1eminus06;
+    epsilon = c1eminus06;
     f[0] = call.read<uint32_t>(call.reg(v0));
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], c1eminus06));
     call.leave(s1, call.reg(s1) << 4);
@@ -3910,7 +3918,7 @@ rowLength:
             const uint32_t product9 = bozo::fmul(ctx, toRowZ, toRowZ);
             const uint32_t sum4 = bozo::fadd(ctx, sum3, product6);
             const uint32_t sum5 = bozo::fadd(ctx, product7, product8);
-            bozo::fcompare(ctx, bozo::ps2f::lt(sum4, f[21]));
+            bozo::fcompare(ctx, bozo::ps2f::lt(sum4, epsilon));
             const uint32_t sum6 = bozo::fadd(ctx, sum5, product9);
             f[0] = product8;
             f[1] = product9;
@@ -3919,7 +3927,7 @@ rowLength:
             f[4] = sum3;
             f[5] = product6;
             f[20] = sum4;
-            f[21] = sum6;
+            toRowLengthSq = sum6;
         }
         if (bozo::fcond(ctx))
         {
@@ -3947,7 +3955,7 @@ rowLength:
             const uint32_t sum7 = bozo::fadd(ctx, product10, product11);
             const uint32_t sum8 = bozo::fadd(ctx, sum7, product12);
             bozo::fcompare(ctx, bozo::ps2f::lt(sum8, c0_99999));
-            const uint32_t quotient = bozo::fdiv(ctx, f[21], f[20]);
+            const uint32_t quotient = bozo::fdiv(ctx, toRowLengthSq, f[20]);
             f[0] = sum8;
             f[1] = product12;
             f[2] = product11;
@@ -4030,6 +4038,8 @@ TMB_ROUTINE(0x1db678, "mathfViewScreenMatrix__FPA3_fT0T0fffffffffff", calls, non
     uint32_t clipMatrix = clipOut; // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &farClip = f[24]; // f24, role 1
+    uint32_t &scrz = f[27]; // f27, role 1
     switch (call.from)
     {
     case 0:
@@ -4071,9 +4081,9 @@ TMB_ROUTINE(0x1db678, "mathfViewScreenMatrix__FPA3_fT0T0fffffffffff", calls, non
             f[20] = f20Value;
             f[21] = sum;
             f[22] = product2;
-            f[24] = argFar;
+            farClip = argFar;
             f[25] = product;
-            f[27] = f27Value;
+            scrz = f27Value;
         }
         const uint32_t matrix3 = call.sp() + offsetof(MathfViewScreenMatrixFrame, screenScrz0);
         product7 = bozo::fmul(ctx, f20Value, c1024);
@@ -4114,8 +4124,8 @@ screenUnit:
     {
         f[0] = 0x3f800000u;
         const uint64_t matrix = call.reg64(sp);
-        as<MathfViewScreenMatrixFrame>(call.sp())->screenScrz0 = f[27];
-        as<MathfViewScreenMatrixFrame>(call.sp())->screenScrz1 = f[27];
+        as<MathfViewScreenMatrixFrame>(call.sp())->screenScrz0 = scrz;
+        as<MathfViewScreenMatrixFrame>(call.sp())->screenScrz1 = scrz;
         as<MathfViewScreenMatrixFrame>(call.sp())->screen22 = 0;
         as<MathfViewScreenMatrixFrame>(call.sp())->screen33 = 0;
         as<MathfViewScreenMatrixFrame>(call.sp())->screen32 = 0x3f800000u;
@@ -4141,8 +4151,8 @@ viewDone:
 projectionUnit:
     {
         {
-            const uint32_t difference = bozo::fsub(ctx, f[24], f[20]);
-            const uint32_t sum2 = bozo::fadd(ctx, f[24], f[20]);
+            const uint32_t difference = bozo::fsub(ctx, farClip, f[20]);
+            const uint32_t sum2 = bozo::fadd(ctx, farClip, f[20]);
             const uint32_t product4 = bozo::fmul(ctx, f[25], 0xc0000000u);
             element<&GameData::viewClipMats>(projMatrix + 0x3c) = 0;
             element<&GameData::viewClipMats>(projMatrix + 0x38) = 0x3f800000u;
@@ -4161,9 +4171,9 @@ projectionUnit:
             const uint32_t product5 = bozo::fmul(ctx, f[20], f[23]);
             const uint32_t quotient3 = bozo::fdiv(ctx, f[26], f[0]);
             const uint32_t product6 = bozo::fmul(ctx, f[20], argX);
-            const uint32_t quotient4 = bozo::fdiv(ctx, product5, f[27]);
+            const uint32_t quotient4 = bozo::fdiv(ctx, product5, scrz);
             element<&GameData::viewClipMats>(projMatrix + 0x28) = f[24];
-            const uint32_t quotient5 = bozo::fdiv(ctx, product6, f[27]);
+            const uint32_t quotient5 = bozo::fdiv(ctx, product6, scrz);
             element<&GameData::viewClipMats>(projMatrix + 0x2c) = quotient2;
             element<&GameData::viewClipMats>(projMatrix + 0x14) = quotient3;
             element<&GameData::viewClipMats>(projMatrix) = quotient3;

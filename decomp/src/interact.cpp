@@ -6,6 +6,7 @@
 using tmb::decomp::records::GameData;
 using tmb::decomp::records::PedPimp_s_ped;
 using tmb::decomp::argIn64;
+using tmb::decomp::RegVar;
 using tmb::decomp::argIn;
 #include "records/Vehicle.h"
 #include <bit>
@@ -171,6 +172,12 @@ TMB_ROUTINE(0x142d98, "DispatchHit__12InteractivesP8_fvectoriii", calls, none)
     {
         kBlimpTakeHit = 0x10ed38, kFinalBossTakeHit = 0x111a70, kDestructibleTakeHit = 0x121bd0, kEnvHeliTakeHit = 0x12a020, kFodderTakeHit = 0x12ba78, kIsInteractiveAVehicle = 0x133e00, kGasTankTakeHit = 0x136378, kHelicopterTakeHit = 0x1390c0, kJunkJetTakeHit = 0x143588, kLoopTankTakeHit = 0x152058, kVehicleTakeHit = 0x1ad208, kAfterIsInteractiveAVehicle1 = 0x142dd8, kAfterVehicleTakeHit = 0x142e78, kAfterFodderTakeHit = 0x142e94, kAfterIsInteractiveAVehicle2 = 0x142edc, kAfterHelicopterTakeHit = 0x142f18, kAfterIsInteractiveAVehicle3 = 0x142f30, kAfterEnvHeliTakeHit = 0x142f6c, kAfterIsInteractiveAVehicle4 = 0x142f84, kAfterJunkJetTakeHit = 0x142fc0, kAfterIsInteractiveAVehicle5 = 0x142fd8, kAfterBlimpTakeHit = 0x143014, kAfterDestructibleTakeHit = 0x143030, kAfterIsInteractiveAVehicle6 = 0x143048, kAfterGasTankTakeHit = 0x143084, kAfterIsInteractiveAVehicle7 = 0x14309c, kAfterLoopTankTakeHit = 0x1430b4, kAfterFinalBossTakeHit = 0x1430d0, kAfterVirtualHit = 0x142ec4
     };
+    const RegVar hitIndex{call, s0}; // s0, role 1
+    const RegVar interactiveIndex{call, s1}; // s1, role 1
+    const RegVar hitObject{call, s1}; // s1, role 2
+    const RegVar hitDamage{call, s2}; // s2, role 1,2
+    const RegVar hitPosition{call, s3}; // s3, role 1
+    const RegVar thisInteractives{call, s4}; // s4, role 1
     uint32_t self = call.reg(s4); // what s4 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -218,14 +225,14 @@ TMB_ROUTINE(0x142d98, "DispatchHit__12InteractivesP8_fvectoriii", calls, none)
         return;
     }
     call.open64(0x80, {{s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {s0, 0x20}, {s1, 0x30}, {ra, 0x70}});
-    call.move(s4, a0);
-    self = call.reg(s4);
-    call.move(s3, a1);
-    call.move(s2, a2);
-    call.move(s0, a3);
+    thisInteractives.setFull(call.reg64(a0));
+    self = thisInteractives;
+    hitPosition.setFull(call.reg64(a1));
+    hitDamage.setFull(call.reg64(a2));
+    hitIndex.setFull(call.reg64(a3));
     call.leave(a0, sdata->game);
-    call.move(s1, t0);
-    if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle1, {argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(sp))})) return;
+    interactiveIndex.setFull(call.reg64(t0));
+    if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle1, {argIn64(a1, hitIndex.full()), argIn64(a2, call.reg64(sp))})) return;
 afterIsInteractiveAVehicle1:
     {
         const bool c = call.reg64(v0) == 0;
@@ -255,20 +262,20 @@ afterIsInteractiveAVehicle1:
                 call.leave(a0, 0x3e8);
             }
             if (notBlockOne == 0)
-                call.leave64(s2, 0x3e8ull);
+                hitDamage.setFull(0x3e8ull);
         }
     }
 checkIndex:
     call.leave64(ra, as<InteractivesDispatchHitFrame>(call.sp())->savedRa);
-    if (static_cast<int64_t>(call.reg64(s1)) <= 0)
+    if (static_cast<int64_t>(interactiveIndex.full()) <= 0)
         goto done;
     {
         const uint32_t shellInteractives = element<&GameData::shellInteractives>(self + 0x4000);
-        indexBelowCount = static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(wide(shellInteractives));
+        indexBelowCount = static_cast<int64_t>(interactiveIndex.full()) < static_cast<int64_t>(wide(shellInteractives));
     }
     {
         const bool c = wide(indexBelowCount) == 0;
-        call.leave(v0, call.reg(s1) << 2);
+        call.leave(v0, interactiveIndex << 2);
         if (c)
             goto done;
     }
@@ -280,7 +287,7 @@ checkIndex:
         typeInRange = wide(shellInteractives2Minus1) < 0xcull;
         call.leave(v1, shellInteractives2Minus1);
         call.leave(a0, shellInteractives2);
-        call.leave(s1, shellInteractives3);
+        hitObject = shellInteractives3;
     }
     {
         const bool c = wide(typeInRange) == 0;
@@ -304,25 +311,25 @@ checkIndex:
         return;
     }
 vehicle:
-    if (call.callGuest(8, kVehicleTakeHit, kAfterVehicleTakeHit, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s3)), argIn64(a2, call.reg64(s2)), argIn64(a3, call.reg64(s0))})) return;
+    if (call.callGuest(8, kVehicleTakeHit, kAfterVehicleTakeHit, {argIn64(a0, hitObject.full()), argIn64(a1, hitPosition.full()), argIn64(a2, hitDamage.full()), argIn64(a3, hitIndex.full())})) return;
 afterVehicleTakeHit:
     call.leave64(ra, as<InteractivesDispatchHitFrame>(call.sp())->savedRa);
     goto done;
 fodder:
-    if (call.callGuest(8, kFodderTakeHit, kAfterFodderTakeHit, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s3)), argIn64(a2, call.reg64(s2)), argIn64(a3, call.reg64(s0))})) return;
+    if (call.callGuest(8, kFodderTakeHit, kAfterFodderTakeHit, {argIn64(a0, hitObject.full()), argIn64(a1, hitPosition.full()), argIn64(a2, hitDamage.full()), argIn64(a3, hitIndex.full())})) return;
 afterFodderTakeHit:
     call.leave64(ra, as<InteractivesDispatchHitFrame>(call.sp())->savedRa);
     goto done;
 virtualHit:
-    word = as<PedPimp_s_ped>(call.reg(s1) + 0x88)->word;
+    word = as<PedPimp_s_ped>(hitObject + 0x88)->word;
     call.leave(t0, word);
     call.move(a1, s3);
     if (wide(word) == 0)
         goto afterFinalBossTakeHit;
     {
         const uint32_t vtable = call.read<uint32_t>(call.reg(t0));
-        const uint64_t damageSaved = call.reg64(s2);
-        const uint64_t indexSaved = call.reg64(s0);
+        const uint64_t damageSaved = hitDamage.full();
+        const uint64_t indexSaved = hitIndex.full();
         thisAdjust = static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(vtable + 0x10)));
         hitMethod = call.read<uint32_t>(vtable + 0x14);
         call.leave(v0, vtable);
@@ -338,7 +345,7 @@ afterVirtualHit:
     call.leave64(ra, as<InteractivesDispatchHitFrame>(call.sp())->savedRa);
     goto done;
 helicopter:
-    if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle2, {argIn(a0, sdata->game), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(sp) | 0x4ull)})) return;
+    if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle2, {argIn(a0, sdata->game), argIn64(a1, hitIndex.full()), argIn64(a2, call.reg64(sp) | 0x4ull)})) return;
 afterIsInteractiveAVehicle2:
     call.leave(a0, as<InteractivesDispatchHitFrame>(call.sp())->heliHitterIndex);
     if (call.reg64(v0) == 0)
@@ -358,12 +365,12 @@ afterIsInteractiveAVehicle2:
     }
     if (wide(state) != 1ull)
         goto done;
-    if (call.callGuest(8, kHelicopterTakeHit, kAfterHelicopterTakeHit, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s3)), argIn64(a2, call.reg64(s2)), argIn64(a3, call.reg64(s0))})) return;
+    if (call.callGuest(8, kHelicopterTakeHit, kAfterHelicopterTakeHit, {argIn64(a0, hitObject.full()), argIn64(a1, hitPosition.full()), argIn64(a2, hitDamage.full()), argIn64(a3, hitIndex.full())})) return;
 afterHelicopterTakeHit:
     call.leave64(ra, as<InteractivesDispatchHitFrame>(call.sp())->savedRa);
     goto done;
 envHeli:
-    if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle3, {argIn(a0, sdata->game), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(sp) | 0x8ull)})) return;
+    if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle3, {argIn(a0, sdata->game), argIn64(a1, hitIndex.full()), argIn64(a2, call.reg64(sp) | 0x8ull)})) return;
 afterIsInteractiveAVehicle3:
     call.leave(a0, as<InteractivesDispatchHitFrame>(call.sp())->envHeliHitterIndex);
     if (call.reg64(v0) == 0)
@@ -383,12 +390,12 @@ afterIsInteractiveAVehicle3:
     }
     if (wide(state2) != 1ull)
         goto done;
-    if (call.callGuest(8, kEnvHeliTakeHit, kAfterEnvHeliTakeHit, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s3)), argIn64(a2, call.reg64(s2)), argIn64(a3, call.reg64(s0))})) return;
+    if (call.callGuest(8, kEnvHeliTakeHit, kAfterEnvHeliTakeHit, {argIn64(a0, hitObject.full()), argIn64(a1, hitPosition.full()), argIn64(a2, hitDamage.full()), argIn64(a3, hitIndex.full())})) return;
 afterEnvHeliTakeHit:
     call.leave64(ra, as<InteractivesDispatchHitFrame>(call.sp())->savedRa);
     goto done;
 junkJet:
-    if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle4, {argIn(a0, sdata->game), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(sp) | 0xcull)})) return;
+    if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle4, {argIn(a0, sdata->game), argIn64(a1, hitIndex.full()), argIn64(a2, call.reg64(sp) | 0xcull)})) return;
 afterIsInteractiveAVehicle4:
     call.leave(a0, as<InteractivesDispatchHitFrame>(call.sp())->junkJetHitterIndex);
     if (call.reg64(v0) == 0)
@@ -408,12 +415,12 @@ afterIsInteractiveAVehicle4:
     }
     if (wide(state3) != 1ull)
         goto done;
-    if (call.callGuest(8, kJunkJetTakeHit, kAfterJunkJetTakeHit, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s3)), argIn64(a2, call.reg64(s2)), argIn64(a3, call.reg64(s0))})) return;
+    if (call.callGuest(8, kJunkJetTakeHit, kAfterJunkJetTakeHit, {argIn64(a0, hitObject.full()), argIn64(a1, hitPosition.full()), argIn64(a2, hitDamage.full()), argIn64(a3, hitIndex.full())})) return;
 afterJunkJetTakeHit:
     call.leave64(ra, as<InteractivesDispatchHitFrame>(call.sp())->savedRa);
     goto done;
 blimp:
-    if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle5, {argIn(a0, sdata->game), argIn64(a1, call.reg64(s0)), argIn(a2, call.sp() + offsetof(InteractivesDispatchHitFrame, blimpHitterIndex))})) return;
+    if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle5, {argIn(a0, sdata->game), argIn64(a1, hitIndex.full()), argIn(a2, call.sp() + offsetof(InteractivesDispatchHitFrame, blimpHitterIndex))})) return;
 afterIsInteractiveAVehicle5:
     call.leave(a0, as<InteractivesDispatchHitFrame>(call.sp())->blimpHitterIndex);
     if (call.reg64(v0) == 0)
@@ -433,17 +440,17 @@ afterIsInteractiveAVehicle5:
     }
     if (wide(state4) != 1ull)
         goto done;
-    if (call.callGuest(8, kBlimpTakeHit, kAfterBlimpTakeHit, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s3)), argIn64(a2, call.reg64(s2)), argIn64(a3, call.reg64(s0))})) return;
+    if (call.callGuest(8, kBlimpTakeHit, kAfterBlimpTakeHit, {argIn64(a0, hitObject.full()), argIn64(a1, hitPosition.full()), argIn64(a2, hitDamage.full()), argIn64(a3, hitIndex.full())})) return;
 afterBlimpTakeHit:
     call.leave64(ra, as<InteractivesDispatchHitFrame>(call.sp())->savedRa);
     goto done;
 destructible:
-    if (call.callGuest(8, kDestructibleTakeHit, kAfterDestructibleTakeHit, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s3)), argIn64(a2, call.reg64(s2)), argIn64(a3, call.reg64(s0))})) return;
+    if (call.callGuest(8, kDestructibleTakeHit, kAfterDestructibleTakeHit, {argIn64(a0, hitObject.full()), argIn64(a1, hitPosition.full()), argIn64(a2, hitDamage.full()), argIn64(a3, hitIndex.full())})) return;
 afterDestructibleTakeHit:
     call.leave64(ra, as<InteractivesDispatchHitFrame>(call.sp())->savedRa);
     goto done;
 gasTank:
-    if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle6, {argIn(a0, sdata->game), argIn64(a1, call.reg64(s0)), argIn(a2, call.sp() + offsetof(InteractivesDispatchHitFrame, gasTankHitterIndex))})) return;
+    if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle6, {argIn(a0, sdata->game), argIn64(a1, hitIndex.full()), argIn(a2, call.sp() + offsetof(InteractivesDispatchHitFrame, gasTankHitterIndex))})) return;
 afterIsInteractiveAVehicle6:
     call.leave(a0, as<InteractivesDispatchHitFrame>(call.sp())->gasTankHitterIndex);
     if (call.reg64(v0) == 0)
@@ -463,22 +470,22 @@ afterIsInteractiveAVehicle6:
     }
     if (wide(state5) != 1ull)
         goto done;
-    if (call.callGuest(8, kGasTankTakeHit, kAfterGasTankTakeHit, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s3)), argIn64(a2, call.reg64(s2)), argIn64(a3, call.reg64(s0))})) return;
+    if (call.callGuest(8, kGasTankTakeHit, kAfterGasTankTakeHit, {argIn64(a0, hitObject.full()), argIn64(a1, hitPosition.full()), argIn64(a2, hitDamage.full()), argIn64(a3, hitIndex.full())})) return;
 afterGasTankTakeHit:
     call.leave64(ra, as<InteractivesDispatchHitFrame>(call.sp())->savedRa);
     goto done;
 loopTank:
-    if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle7, {argIn(a0, sdata->game), argIn64(a1, call.reg64(s0)), argIn(a2, call.sp() + offsetof(InteractivesDispatchHitFrame, loopTankHitterIndex))})) return;
+    if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle7, {argIn(a0, sdata->game), argIn64(a1, hitIndex.full()), argIn(a2, call.sp() + offsetof(InteractivesDispatchHitFrame, loopTankHitterIndex))})) return;
 afterIsInteractiveAVehicle7:
     call.move(a0, s1);
     if (call.reg64(v0) == 0)
         goto afterFinalBossTakeHit;
-    if (call.callGuest(8, kLoopTankTakeHit, kAfterLoopTankTakeHit, {argIn64(a1, call.reg64(s3)), argIn64(a2, call.reg64(s2)), argIn64(a3, call.reg64(s0))})) return;
+    if (call.callGuest(8, kLoopTankTakeHit, kAfterLoopTankTakeHit, {argIn64(a1, hitPosition.full()), argIn64(a2, hitDamage.full()), argIn64(a3, hitIndex.full())})) return;
 afterLoopTankTakeHit:
     call.leave64(ra, as<InteractivesDispatchHitFrame>(call.sp())->savedRa);
     goto done;
 finalBoss:
-    if (call.callGuest(8, kFinalBossTakeHit, kAfterFinalBossTakeHit, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s3)), argIn64(a2, call.reg64(s2)), argIn64(a3, call.reg64(s0))})) return;
+    if (call.callGuest(8, kFinalBossTakeHit, kAfterFinalBossTakeHit, {argIn64(a0, hitObject.full()), argIn64(a1, hitPosition.full()), argIn64(a2, hitDamage.full()), argIn64(a3, hitIndex.full())})) return;
 afterFinalBossTakeHit:
     call.leave64(ra, as<InteractivesDispatchHitFrame>(call.sp())->savedRa);
 done:

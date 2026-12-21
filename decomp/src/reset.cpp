@@ -43,6 +43,7 @@ TMB_ROUTINE(0x15bd90, "__5reset11CREATOR_KEY", calls, none)
     {
         k8resetcom11CREATORKEY = 0x1ec748, kAfter8resetcom11CREATORKEY = 0x15bda4
     };
+    const RegVar thisReset{call, s0}; // s0, role 1
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x20, {{s0, 0}, {ra, 0x10}}); };
     switch (call.from)
@@ -55,12 +56,12 @@ TMB_ROUTINE(0x15bd90, "__5reset11CREATOR_KEY", calls, none)
         return;
     }
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
-    call.move(s0, a0);
-    self = call.reg(s0);
+    thisReset.setFull(call.reg64(a0));
+    self = thisReset;
     if (call.callGuest(8, k8resetcom11CREATORKEY, kAfter8resetcom11CREATORKEY)) return;
 after8resetcom11CREATORKEY:
     {
-        const uint64_t selfWide = call.reg64(s0);
+        const uint64_t selfWide = thisReset.full();
         as<ResetObj>(self)->vtable = sym::o_vt_5reset.address;
         call.leave64(v0, selfWide);
         call.leave(v1, sym::o_vt_5reset.address);
@@ -94,6 +95,9 @@ TMB_ROUTINE(0x15bdc8, "writeKeys__5resetPc", calls, none)
     {
         kCsColorSave = 0x1c0170, kMathfCopyMatrixNotAligned = 0x1dafa8, kMathfUnitMatrix = 0x1db098, kResetcomWriteKeys = 0x1ec790, kAfterWriteKeys = 0x15bdfc, kAfterMathfCopyMatrixNotAligned = 0x15be64, kAfterMathfUnitMatrix = 0x15be80, kAfterSave = 0x15beb8, kNextPlayer = 0x15be28, kNoVehicle = 0x15be6c, kPlayerDone = 0x15be84
     };
+    const RegVar playersKey{call, s3}; // s3, role 1
+    const RegVar bufArg{call, s4}; // s4, role 1
+    const RegVar gamePage{call, s6}; // s6, role 1
     const RegVar keyWriteAt{call, s0}; // s0
     const RegVar byteTotal{call, s2}; // s2
     const RegVar playerNumber{call, s5}; // s5
@@ -128,12 +132,12 @@ TMB_ROUTINE(0x15bdc8, "writeKeys__5resetPc", calls, none)
         return;
     }
     call.open64(0x80, {{s4, 0x40}, {s6, 0x60}, {s5, 0x50}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x70}});
-    call.move(s4, a1);
-    buffer = call.reg(s4);
+    bufArg.setFull(call.reg64(a1));
+    buffer = bufArg;
     playerNumber = 0;
     index = playerNumber;
-    call.leave(s6, 0x1b0000);
-    gameHighOffset = call.reg(s6);
+    gamePage = 0x1b0000;
+    gameHighOffset = gamePage;
     if (call.callGuest(8, kResetcomWriteKeys, kAfterWriteKeys)) return;
 afterWriteKeys:
     {
@@ -151,8 +155,8 @@ afterWriteKeys:
         call.leave(s1, matrixAt);
         byteTotal.setFull(commonSize);
         bytesWritten = byteTotal;
-        call.leave(s3, resetObj4);
-        resetObj4Saved = call.reg(s3);
+        playersKey = resetObj4;
+        resetObj4Saved = playersKey;
     }
     while (true)
     {
@@ -303,6 +307,10 @@ TMB_ROUTINE(0x15bf88, "readKey__5resetPc", calls, none)
     {
         kSetGravity = 0x133e68, kSetDefaultGroundHeight = 0x15ca08, kSetTrafficDensity = 0x18d768, kCsColorLoad = 0x1c0120, kMathfCopyMatrixNotAligned = 0x1dafa8, kResetcomReadKey = 0x1ec9e0, kAfterMathfCopyMatrixNotAligned = 0x15c04c, kAfterLoad = 0x15c070, kAfterSetGravity = 0x15c088, kAfterSetDefaultGroundHeight = 0x15c09c, kAfterSetTrafficDensity1 = 0x15c0b8, kAfterSetTrafficDensity2 = 0x15c0d0, kAfterReadKey = 0x15c0e0, kNextPlayer = 0x15c010, kAbove2001 = 0x15bfd8, kPlayers = 0x15c000, kColors = 0x15c068, kGravitySize = 0x15c078, kGravity = 0x15c080, kGroundHeight = 0x15c090, kTraffic = 0x15c0a4, kCommon = 0x15c0d8, kReturnSize = 0x15c0e4, kFinish = 0x15c0e8
     };
+    const RegVar positionAt{call, s0}; // s0, role 2,3
+    const RegVar keyAt{call, s1}; // s1, role 1
+    const RegVar matrixAt{call, s1}; // s1, role 2
+    const RegVar gamePage{call, s3}; // s3, role 1
     const RegVar playerNumber{call, s2}; // s2
     uint32_t playerIndex = playerNumber; // what s2 holds (a resume re-enters here)
     uint32_t gameHighOffset = call.reg(s3); // what s3 holds (a resume re-enters here)
@@ -360,7 +368,7 @@ TMB_ROUTINE(0x15bf88, "readKey__5resetPc", calls, none)
         call.leave(v0, 0x7d1);
         call.leave(v1, playersKeyType);
         call.leave(s0, 0xffffffffu);
-        call.leave64(s1, resetObj);
+        keyAt.setFull(resetObj);
     }
     if (wide(playersKeyType) == 0x7d1ull)
         goto gravitySize;
@@ -378,7 +386,7 @@ TMB_ROUTINE(0x15bf88, "readKey__5resetPc", calls, none)
             }
             if (call.reg64(v1) == call.reg64(v0))
             {
-                call.leave(a0, call.reg(s1) + 8);
+                call.leave(a0, keyAt + 8);
                 goto colors;
             }
              goto common;
@@ -393,7 +401,7 @@ above2001:
     }
     if (call.reg64(v0) != 0)
     {
-        keyValue = as<ResetObj>(call.reg(s1) - 0x10d0)->gravity;
+        keyValue = as<ResetObj>(keyAt - 0x10d0)->gravity;
         goto gravity;
     }
     {
@@ -404,13 +412,13 @@ above2001:
     }
      goto common;
 players:
-    call.move(s0, s1);
+    positionAt.setFull(keyAt.full());
     // type: s0 ResetObj 0xb14
     playerNumber = 0;
     playerIndex = playerNumber;
-    call.leave(s3, 0x1b0000);
-    gameHighOffset = call.reg(s3);
-    call.leave(s1, call.reg(s1) + 0x50);
+    gamePage = 0x1b0000;
+    gameHighOffset = gamePage;
+    matrixAt = keyAt + 0x50;
     while (true)
     {
 nextPlayer:
@@ -429,13 +437,13 @@ nextPlayer:
         }
         if (wide(vehicle) != 0)
         {
-            playerPosition = element<&ResetObj::playerPosition>(call.reg(s0) + 0x10);
+            playerPosition = element<&ResetObj::playerPosition>(positionAt + 0x10);
             call.move(a1, s1);
             as<Vehicle>(vehicle)->positionWord = playerPosition;
-            playerPosition2 = element<&ResetObj::playerPosition>(call.reg(s0) + 0x14);
+            playerPosition2 = element<&ResetObj::playerPosition>(positionAt + 0x14);
             f[1] = playerPosition2;
             as<Vehicle>(vehicle)->positionWord4 = playerPosition2;
-            playerPosition3 = element<&ResetObj::playerPosition>(call.reg(s0) + 0x18);
+            playerPosition3 = element<&ResetObj::playerPosition>(positionAt + 0x18);
             f[0] = playerPosition3;
             as<Vehicle>(vehicle)->positionWord8 = playerPosition3;
             if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned)) return;
@@ -443,11 +451,11 @@ nextPlayer:
     afterMathfCopyMatrixNotAligned:
         {
             const uint32_t nextIndex = playerIndex + 1;
-            const uint32_t nextMatrixAt = call.reg(s1) + 0x40;
+            const uint32_t nextMatrixAt = matrixAt + 0x40;
             morePlayers = static_cast<int64_t>(wide(nextIndex)) < 2;
-            const uint32_t nextPositionAt = call.reg(s0) + 0x10;
+            const uint32_t nextPositionAt = positionAt + 0x10;
             call.leave(v0, morePlayers);
-            call.leave(s0, nextPositionAt);
+            positionAt = nextPositionAt;
             call.leave(s1, nextMatrixAt);
             playerNumber = nextIndex;
             playerIndex = playerNumber;
@@ -561,6 +569,18 @@ TMB_ROUTINE(0x15c108, "oldStyleRead__5resetPc", calls, none)
     {
         kSetGravity = 0x133e68, kSetDefaultGroundHeight = 0x15ca08, kSetTrafficDensity = 0x18d768, kCsColorLoad = 0x1c0120, kFogSetFogParms = 0x1c3bf0, kHoserGetHoserInfo = 0x1d6198, kMathfCopyMatrixNotAligned = 0x1dafa8, kPlightUpdateParaLights = 0x1ebc00, kPlightSetParaLight = 0x1ebec0, kViewSetTOD = 0x1fd168, kViewSetBgColor = 0x1fd950, kViewSetAmbient = 0x1fdef8, kAfterMathfCopyMatrixNotAligned1 = 0x15c1c4, kAfterViewSetBgColor1 = 0x15c204, kAfterFogSetFogParms1 = 0x15c224, kAfterViewSetAmbient1 = 0x15c234, kAfterSetGravity1 = 0x15c240, kAfterSetDefaultGroundHeight1 = 0x15c24c, kAfterPlightSetParaLight1 = 0x15c280, kAfterSetTrafficDensity1 = 0x15c2a4, kAfterSetTrafficDensity2 = 0x15c2bc, kAfterViewSetTOD1 = 0x15c2d0, kAfterMathfCopyMatrixNotAligned2 = 0x15c36c, kAfterViewSetBgColor2 = 0x15c3ac, kAfterFogSetFogParms2 = 0x15c3cc, kAfterViewSetAmbient2 = 0x15c3dc, kAfterSetGravity2 = 0x15c3e8, kAfterSetDefaultGroundHeight2 = 0x15c3f4, kAfterPlightSetParaLight2 = 0x15c428, kAfterPlightUpdateParaLights1 = 0x15c43c, kAfterViewSetTOD2 = 0x15c450, kAfterHoserGetHoserInfo1 = 0x15c458, kAfterMathfCopyMatrixNotAligned3 = 0x15c524, kAfterViewSetBgColor3 = 0x15c564, kAfterFogSetFogParms3 = 0x15c584, kAfterViewSetAmbient3 = 0x15c594, kAfterSetGravity3 = 0x15c5a0, kAfterSetDefaultGroundHeight3 = 0x15c5ac, kAfterPlightSetParaLight3 = 0x15c5e0, kAfterPlightUpdateParaLights2 = 0x15c5f4, kAfterViewSetTOD3 = 0x15c608, kAfterHoserGetHoserInfo2 = 0x15c610, kAfterMathfCopyMatrixNotAligned4 = 0x15c6dc, kAfterViewSetBgColor4 = 0x15c718, kAfterFogSetFogParms4 = 0x15c738, kAfterViewSetAmbient4 = 0x15c748, kAfterSetGravity4 = 0x15c754, kAfterSetDefaultGroundHeight4 = 0x15c760, kAfterPlightSetParaLight4 = 0x15c798, kAfterPlightUpdateParaLights3 = 0x15c7ac, kAfterViewSetTOD4 = 0x15c7c0, kAfterHoserGetHoserInfo3 = 0x15c7c8, kAfterMathfCopyMatrixNotAligned5 = 0x15c89c, kAfterViewSetBgColor5 = 0x15c8d8, kAfterFogSetFogParms5 = 0x15c8f8, kAfterViewSetAmbient5 = 0x15c908, kAfterSetGravity5 = 0x15c914, kAfterSetDefaultGroundHeight5 = 0x15c920, kAfterPlightSetParaLight5 = 0x15c958, kAfterPlightUpdateParaLights4 = 0x15c96c, kAfterViewSetTOD5 = 0x15c980, kAfterHoserGetHoserInfo4 = 0x15c988, kAfterLoad = 0x15c9c8, kV10Player = 0x15c188, kV10Light = 0x15c250, kV11Player = 0x15c330, kV11Light = 0x15c3f8, kV11Hoser = 0x15c45c, kV12Player = 0x15c4e8, kV12Light = 0x15c5b0, kV12Hoser = 0x15c614, kV13Player = 0x15c6a0, kV13Light = 0x15c768, kV13Hoser = 0x15c7cc, kV14Player = 0x15c860, kV14Light = 0x15c928, kV14Hoser = 0x15c98c, kNotV10 = 0x15c2d8, kNotV11 = 0x15c498, kNotV12 = 0x15c650, kNotV13 = 0x15c808, kUnknownVersion = 0x15c9d0, kFinish = 0x15c9d4
     };
+    const RegVar resetBuffer{call, s0}; // s0, role 1
+    const RegVar positionCursor{call, s1}; // s1, role 1,2,5,6,9,10,13,14,17,18
+    const RegVar redAt{call, s1}; // s1, role 3,4,7,8,11,12,15,16,19,20
+    const RegVar matrixCursor{call, s2}; // s2, role 1,2,5,6,9,10,13,14,17,18
+    const RegVar lightIndex{call, s2}; // s2, role 3,4,7,8,11,12,15,16,19,20
+    const RegVar playerIndex{call, s3}; // s3, role 1,2,5,6,9,10,13,14,17,18
+    const RegVar greenAt{call, s3}; // s3, role 3,4,7,8,11,12,15,16,19,20
+    const RegVar blueAt{call, s4}; // s4, role 2,3,5,6,8,9,11,12,14,15
+    const RegVar gamePage{call, s5}; // s5, role 1,4
+    const RegVar headingAt{call, s5}; // s5, role 2,3,5,6,8,9,10,11,12,13
+    const RegVar pitchAt{call, s6}; // s6, role 1,2,3,4,6,7,9,10,12,13
+    const RegVar gameBlock{call, s6}; // s6, role 5,8,11
     uint32_t bufWideSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -721,8 +741,8 @@ TMB_ROUTINE(0x15c108, "oldStyleRead__5resetPc", calls, none)
         as<ResetOldStyleReadFrame>(call.sp())->savedF20 = f[20];
         version = call.read<uint32_t>(static_cast<uint32_t>(bufWide) + 4);
         call.leave(at, 0x3f800000);
-        call.leave64(s0, bufWide);
-        bufWideSaved = call.reg(s0);
+        resetBuffer.setFull(bufWide);
+        bufWideSaved = resetBuffer;
     }
     bozo::fcompare(ctx, bozo::ps2f::eq(version, 0x3f800000u));
     call.leave(v0, static_cast<uint32_t>(bufWide) + 0x110);
@@ -738,13 +758,13 @@ TMB_ROUTINE(0x15c108, "oldStyleRead__5resetPc", calls, none)
         const uint32_t lightColumnCV10 = bufWideSaved + 0x11c;
         const uint32_t lightColumnDV10 = bufWideSaved + 0x120;
         const uint32_t matrixSourceV10 = bufWideSaved + 0x30;
-        const uint64_t positionBaseV10 = call.reg64(s0);
+        const uint64_t positionBaseV10 = resetBuffer.full();
         call.leave(a1, todArgV10);
-        call.leave64(s1, positionBaseV10);
-        call.leave(s2, matrixSourceV10);
-        call.leave(s3, 0);
+        positionCursor.setFull(positionBaseV10);
+        matrixCursor = matrixSourceV10;
+        playerIndex = 0;
         call.leave(s4, lightColumnDV10);
-        call.leave(s5, 0x1b0000);
+        gamePage = 0x1b0000;
         call.leave(s7, lightColumnCV10);
         call.leave(fp, lightColumnBV10);
     }
@@ -753,8 +773,8 @@ TMB_ROUTINE(0x15c108, "oldStyleRead__5resetPc", calls, none)
 v10Player:
         {
             const uint32_t game = sdata->game;
-            const uint32_t playerOffsetV10 = call.reg(s3) << 2;
-            const uint32_t gameHighV10 = game + call.reg(s5);
+            const uint32_t playerOffsetV10 = playerIndex << 2;
+            const uint32_t gameHighV10 = game + gamePage;
             const uint32_t playerEntryAtV10 = gameHighV10 + playerOffsetV10;
             // type: playerEntryAtV10 TheGame 0x1b0000
             vehicle = element<&TheGame::playerVehicles>(playerEntryAtV10 + 0x28b0);
@@ -766,42 +786,42 @@ v10Player:
         }
         if (wide(vehicle) != 0)
         {
-            positionWord = call.read<uint32_t>(call.reg(s1) + 0x10);
+            positionWord = call.read<uint32_t>(positionCursor + 0x10);
             call.move(a1, s2);
             as<Vehicle>(vehicle)->positionWord = positionWord;
-            positionWord4 = call.read<uint32_t>(call.reg(s1) + 0x14);
+            positionWord4 = call.read<uint32_t>(positionCursor + 0x14);
             f[1] = positionWord4;
             as<Vehicle>(vehicle)->positionWord4 = positionWord4;
-            positionWord8 = call.read<uint32_t>(call.reg(s1) + 0x18);
+            positionWord8 = call.read<uint32_t>(positionCursor + 0x18);
             f[0] = positionWord8;
             as<Vehicle>(vehicle)->positionWord8 = positionWord8;
             if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned1)) return;
         }
     afterMathfCopyMatrixNotAligned1:
         {
-            const uint32_t nextPlayerV10 = call.reg(s3) + 1;
-            const uint32_t nextMatrixV10 = call.reg(s2) + 0x40;
+            const uint32_t nextPlayerV10 = playerIndex + 1;
+            const uint32_t nextMatrixV10 = matrixCursor + 0x40;
             morePlayersV10 = static_cast<int64_t>(wide(nextPlayerV10)) < 2;
-            const uint32_t nextPositionV10 = call.reg(s1) + 0x10;
+            const uint32_t nextPositionV10 = positionCursor + 0x10;
             call.leave(v0, morePlayersV10);
-            call.leave(s1, nextPositionV10);
-            call.leave(s2, nextMatrixV10);
-            call.leave(s3, nextPlayerV10);
+            positionCursor = nextPositionV10;
+            matrixCursor = nextMatrixV10;
+            playerIndex = nextPlayerV10;
         }
         if (wide(morePlayersV10) == 0)
             break;
         if (call.checkpoint(32, kV10Player)) return;
     }
     call.leave(a0, call.read<uint32_t>(bufWideSaved + 0xd0));
-    call.move(s6, s4);
+    pitchAt.setFull(call.reg64(s4));
     call.leave(a1, call.read<uint32_t>(bufWideSaved + 0xd4));
-    call.move(s5, s7);
+    headingAt.setFull(call.reg64(s7));
     call.leave(a2, call.read<uint32_t>(bufWideSaved + 0xd8));
-    call.move(s4, fp);
+    blueAt.setFull(call.reg64(fp));
     call.leave(a3, call.read<uint32_t>(bufWideSaved + 0xdc));
-    call.leave(s2, 0);
-    call.leave(s3, as<ResetOldStyleReadFrame>(call.sp())->lightColumnA);
-    call.leave(s1, as<ResetOldStyleReadFrame>(call.sp())->lightColumnV10);
+    lightIndex = 0;
+    greenAt = as<ResetOldStyleReadFrame>(call.sp())->lightColumnA;
+    redAt = as<ResetOldStyleReadFrame>(call.sp())->lightColumnV10;
     if (call.callGuest(8, kViewSetBgColor, kAfterViewSetBgColor1)) return;
 afterViewSetBgColor1:
     f[13] = call.read<uint32_t>(bufWideSaved + 0xe4);
@@ -823,25 +843,25 @@ afterSetGravity1:
     f[12] = call.read<uint32_t>(bufWideSaved + 0x100);
     if (call.callGuest(8, kSetDefaultGroundHeight, kAfterSetDefaultGroundHeight1)) return;
 afterSetDefaultGroundHeight1:
-    f[12] = call.read<uint32_t>(call.reg(s1));
+    f[12] = call.read<uint32_t>(redAt);
 v10Light:
     call.move(a0, s2);
-    f[13] = call.read<uint32_t>(call.reg(s3));
-    call.leave(s2, call.reg(s2) + 1);
-    f[14] = call.read<uint32_t>(call.reg(s4));
-    call.leave(s3, call.reg(s3) + 0x14);
-    f[15] = call.read<uint32_t>(call.reg(s5));
-    call.leave(s4, call.reg(s4) + 0x14);
-    f[16] = call.read<uint32_t>(call.reg(s6));
-    call.leave(s5, call.reg(s5) + 0x14);
-    call.leave(s6, call.reg(s6) + 0x14);
-    call.leave(s1, call.reg(s1) + 0x14);
+    f[13] = call.read<uint32_t>(greenAt);
+    lightIndex = lightIndex + 1;
+    f[14] = call.read<uint32_t>(blueAt);
+    greenAt = greenAt + 0x14;
+    f[15] = call.read<uint32_t>(headingAt);
+    blueAt = blueAt + 0x14;
+    f[16] = call.read<uint32_t>(pitchAt);
+    headingAt = headingAt + 0x14;
+    pitchAt = pitchAt + 0x14;
+    redAt = redAt + 0x14;
     if (call.callGuest(8, kPlightSetParaLight, kAfterPlightSetParaLight1)) return;
 afterPlightSetParaLight1:
-    call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < 3);
+    call.leave(v0, static_cast<int64_t>(lightIndex.full()) < 3);
     if (call.reg64(v0) != 0)
     {
-        f[12] = call.read<uint32_t>(call.reg(s1));
+        f[12] = call.read<uint32_t>(redAt);
         if (call.checkpoint(32, kV10Light)) return;
         goto v10Light;
     }
@@ -888,14 +908,14 @@ notV10:
         as<ResetOldStyleReadFrame>(call.sp())->hoserEndV11 = hoserEndV112;
         const uint32_t lightColumnDV11 = bufWideSaved + 0x120;
         const uint32_t matrixSourceV11 = bufWideSaved + 0x30;
-        const uint64_t positionBaseV11 = call.reg64(s0);
+        const uint64_t positionBaseV11 = resetBuffer.full();
         call.leave(a1, hoserEndV112);
         call.leave(a3, lightColumnA2);
-        call.leave64(s1, positionBaseV11);
-        call.leave(s2, matrixSourceV11);
-        call.leave(s3, 0);
+        positionCursor.setFull(positionBaseV11);
+        matrixCursor = matrixSourceV11;
+        playerIndex = 0;
         call.leave(s4, lightColumnDV11);
-        call.leave(s5, 0x1b0000);
+        gamePage = 0x1b0000;
         call.leave(s7, lightColumnCV11);
         call.leave(fp, lightColumnBV11);
     }
@@ -904,8 +924,8 @@ notV10:
 v11Player:
         {
             const uint32_t game4 = sdata->game;
-            const uint32_t playerOffsetV11 = call.reg(s3) << 2;
-            const uint32_t gameHighV11 = game4 + call.reg(s5);
+            const uint32_t playerOffsetV11 = playerIndex << 2;
+            const uint32_t gameHighV11 = game4 + gamePage;
             const uint32_t playerEntryAtV11 = gameHighV11 + playerOffsetV11;
             // type: playerEntryAtV11 TheGame 0x1b0000
             vehicle2 = element<&TheGame::playerVehicles>(playerEntryAtV11 + 0x28b0);
@@ -917,42 +937,42 @@ v11Player:
         }
         if (wide(vehicle2) != 0)
         {
-            positionWord2 = call.read<uint32_t>(call.reg(s1) + 0x10);
+            positionWord2 = call.read<uint32_t>(positionCursor + 0x10);
             call.move(a1, s2);
             as<Vehicle>(vehicle2)->positionWord = positionWord2;
-            positionWord42 = call.read<uint32_t>(call.reg(s1) + 0x14);
+            positionWord42 = call.read<uint32_t>(positionCursor + 0x14);
             f[1] = positionWord42;
             as<Vehicle>(vehicle2)->positionWord4 = positionWord42;
-            positionWord82 = call.read<uint32_t>(call.reg(s1) + 0x18);
+            positionWord82 = call.read<uint32_t>(positionCursor + 0x18);
             f[0] = positionWord82;
             as<Vehicle>(vehicle2)->positionWord8 = positionWord82;
             if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned2)) return;
         }
     afterMathfCopyMatrixNotAligned2:
         {
-            const uint32_t nextPlayerV11 = call.reg(s3) + 1;
-            const uint32_t nextMatrixV11 = call.reg(s2) + 0x40;
+            const uint32_t nextPlayerV11 = playerIndex + 1;
+            const uint32_t nextMatrixV11 = matrixCursor + 0x40;
             morePlayersV11 = static_cast<int64_t>(wide(nextPlayerV11)) < 2;
-            const uint32_t nextPositionV11 = call.reg(s1) + 0x10;
+            const uint32_t nextPositionV11 = positionCursor + 0x10;
             call.leave(v0, morePlayersV11);
-            call.leave(s1, nextPositionV11);
-            call.leave(s2, nextMatrixV11);
-            call.leave(s3, nextPlayerV11);
+            positionCursor = nextPositionV11;
+            matrixCursor = nextMatrixV11;
+            playerIndex = nextPlayerV11;
         }
         if (wide(morePlayersV11) == 0)
             break;
         if (call.checkpoint(32, kV11Player)) return;
     }
     call.leave(a0, call.read<uint32_t>(bufWideSaved + 0xd0));
-    call.move(s6, s4);
+    pitchAt.setFull(call.reg64(s4));
     call.leave(a1, call.read<uint32_t>(bufWideSaved + 0xd4));
-    call.move(s5, s7);
+    headingAt.setFull(call.reg64(s7));
     call.leave(a2, call.read<uint32_t>(bufWideSaved + 0xd8));
-    call.move(s4, fp);
+    blueAt.setFull(call.reg64(fp));
     call.leave(a3, call.read<uint32_t>(bufWideSaved + 0xdc));
-    call.leave(s2, 0);
-    call.leave(s3, as<ResetOldStyleReadFrame>(call.sp())->lightColumnA);
-    call.leave(s1, as<ResetOldStyleReadFrame>(call.sp())->lightColumnV10);
+    lightIndex = 0;
+    greenAt = as<ResetOldStyleReadFrame>(call.sp())->lightColumnA;
+    redAt = as<ResetOldStyleReadFrame>(call.sp())->lightColumnV10;
     if (call.callGuest(8, kViewSetBgColor, kAfterViewSetBgColor2)) return;
 afterViewSetBgColor2:
     f[13] = call.read<uint32_t>(bufWideSaved + 0xe4);
@@ -974,25 +994,25 @@ afterSetGravity2:
     f[12] = call.read<uint32_t>(bufWideSaved + 0x100);
     if (call.callGuest(8, kSetDefaultGroundHeight, kAfterSetDefaultGroundHeight2)) return;
 afterSetDefaultGroundHeight2:
-    f[12] = call.read<uint32_t>(call.reg(s1));
+    f[12] = call.read<uint32_t>(redAt);
 v11Light:
     call.move(a0, s2);
-    f[13] = call.read<uint32_t>(call.reg(s3));
-    call.leave(s2, call.reg(s2) + 1);
-    f[14] = call.read<uint32_t>(call.reg(s4));
-    call.leave(s3, call.reg(s3) + 0x14);
-    f[15] = call.read<uint32_t>(call.reg(s5));
-    call.leave(s4, call.reg(s4) + 0x14);
-    f[16] = call.read<uint32_t>(call.reg(s6));
-    call.leave(s5, call.reg(s5) + 0x14);
-    call.leave(s6, call.reg(s6) + 0x14);
-    call.leave(s1, call.reg(s1) + 0x14);
+    f[13] = call.read<uint32_t>(greenAt);
+    lightIndex = lightIndex + 1;
+    f[14] = call.read<uint32_t>(blueAt);
+    greenAt = greenAt + 0x14;
+    f[15] = call.read<uint32_t>(headingAt);
+    blueAt = blueAt + 0x14;
+    f[16] = call.read<uint32_t>(pitchAt);
+    headingAt = headingAt + 0x14;
+    pitchAt = pitchAt + 0x14;
+    redAt = redAt + 0x14;
     if (call.callGuest(8, kPlightSetParaLight, kAfterPlightSetParaLight2)) return;
 afterPlightSetParaLight2:
-    call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < 3);
+    call.leave(v0, static_cast<int64_t>(lightIndex.full()) < 3);
     if (call.reg64(v0) != 0)
     {
-        f[12] = call.read<uint32_t>(call.reg(s1));
+        f[12] = call.read<uint32_t>(redAt);
         if (call.checkpoint(32, kV11Light)) return;
         goto v11Light;
     }
@@ -1053,14 +1073,14 @@ notV11:
         const uint32_t lightColumnDV12 = bufWideSaved + 0x120;
         const uint32_t lightColumnEV12 = bufWideSaved + 0x124;
         const uint32_t matrixSourceV12 = bufWideSaved + 0x30;
-        const uint64_t positionBaseV12 = call.reg64(s0);
+        const uint64_t positionBaseV12 = resetBuffer.full();
         call.leave(a1, hoserEndV122);
-        call.leave64(s1, positionBaseV12);
-        call.leave(s2, matrixSourceV12);
-        call.leave(s3, 0);
+        positionCursor.setFull(positionBaseV12);
+        matrixCursor = matrixSourceV12;
+        playerIndex = 0;
         call.leave(s4, lightColumnDV12);
         call.leave(s5, lightColumnEV12);
-        call.leave(s6, 0x1b0000);
+        gameBlock = 0x1b0000;
         call.leave(s7, lightColumnCV12);
         call.leave(fp, lightColumnBV12);
     }
@@ -1069,8 +1089,8 @@ notV11:
 v12Player:
         {
             const uint32_t game5 = sdata->game;
-            const uint32_t playerOffsetV12 = call.reg(s3) << 2;
-            const uint32_t gameHighV12 = game5 + call.reg(s6);
+            const uint32_t playerOffsetV12 = playerIndex << 2;
+            const uint32_t gameHighV12 = game5 + gameBlock;
             const uint32_t playerEntryAtV12 = gameHighV12 + playerOffsetV12;
             // type: playerEntryAtV12 TheGame 0x1b0000
             vehicle3 = element<&TheGame::playerVehicles>(playerEntryAtV12 + 0x28b0);
@@ -1082,42 +1102,42 @@ v12Player:
         }
         if (wide(vehicle3) != 0)
         {
-            positionWord3 = call.read<uint32_t>(call.reg(s1) + 0x10);
+            positionWord3 = call.read<uint32_t>(positionCursor + 0x10);
             call.move(a1, s2);
             as<Vehicle>(vehicle3)->positionWord = positionWord3;
-            positionWord43 = call.read<uint32_t>(call.reg(s1) + 0x14);
+            positionWord43 = call.read<uint32_t>(positionCursor + 0x14);
             f[1] = positionWord43;
             as<Vehicle>(vehicle3)->positionWord4 = positionWord43;
-            positionWord83 = call.read<uint32_t>(call.reg(s1) + 0x18);
+            positionWord83 = call.read<uint32_t>(positionCursor + 0x18);
             f[0] = positionWord83;
             as<Vehicle>(vehicle3)->positionWord8 = positionWord83;
             if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned3)) return;
         }
     afterMathfCopyMatrixNotAligned3:
         {
-            const uint32_t nextPlayerV12 = call.reg(s3) + 1;
-            const uint32_t nextMatrixV12 = call.reg(s2) + 0x40;
+            const uint32_t nextPlayerV12 = playerIndex + 1;
+            const uint32_t nextMatrixV12 = matrixCursor + 0x40;
             morePlayersV12 = static_cast<int64_t>(wide(nextPlayerV12)) < 2;
-            const uint32_t nextPositionV12 = call.reg(s1) + 0x10;
+            const uint32_t nextPositionV12 = positionCursor + 0x10;
             call.leave(v0, morePlayersV12);
-            call.leave(s1, nextPositionV12);
-            call.leave(s2, nextMatrixV12);
-            call.leave(s3, nextPlayerV12);
+            positionCursor = nextPositionV12;
+            matrixCursor = nextMatrixV12;
+            playerIndex = nextPlayerV12;
         }
         if (wide(morePlayersV12) == 0)
             break;
         if (call.checkpoint(32, kV12Player)) return;
     }
     call.leave(a0, call.read<uint32_t>(bufWideSaved + 0xd0));
-    call.move(s6, s5);
+    pitchAt.setFull(call.reg64(s5));
     call.leave(a1, call.read<uint32_t>(bufWideSaved + 0xd4));
-    call.move(s5, s4);
+    headingAt.setFull(call.reg64(s4));
     call.leave(a2, call.read<uint32_t>(bufWideSaved + 0xd8));
-    call.move(s4, s7);
+    blueAt.setFull(call.reg64(s7));
     call.leave(a3, call.read<uint32_t>(bufWideSaved + 0xdc));
-    call.move(s3, fp);
-    call.leave(s1, as<ResetOldStyleReadFrame>(call.sp())->lightColumnA);
-    call.leave(s2, 0);
+    greenAt.setFull(call.reg64(fp));
+    redAt = as<ResetOldStyleReadFrame>(call.sp())->lightColumnA;
+    lightIndex = 0;
     if (call.callGuest(8, kViewSetBgColor, kAfterViewSetBgColor3)) return;
 afterViewSetBgColor3:
     f[12] = call.read<uint32_t>(bufWideSaved + 0xe0);
@@ -1139,25 +1159,25 @@ afterSetGravity3:
     f[12] = call.read<uint32_t>(bufWideSaved + 0x104);
     if (call.callGuest(8, kSetDefaultGroundHeight, kAfterSetDefaultGroundHeight3)) return;
 afterSetDefaultGroundHeight3:
-    f[12] = call.read<uint32_t>(call.reg(s1));
+    f[12] = call.read<uint32_t>(redAt);
 v12Light:
     call.move(a0, s2);
-    f[13] = call.read<uint32_t>(call.reg(s3));
-    call.leave(s2, call.reg(s2) + 1);
-    f[14] = call.read<uint32_t>(call.reg(s4));
-    call.leave(s3, call.reg(s3) + 0x14);
-    f[15] = call.read<uint32_t>(call.reg(s5));
-    call.leave(s4, call.reg(s4) + 0x14);
-    f[16] = call.read<uint32_t>(call.reg(s6));
-    call.leave(s5, call.reg(s5) + 0x14);
-    call.leave(s6, call.reg(s6) + 0x14);
-    call.leave(s1, call.reg(s1) + 0x14);
+    f[13] = call.read<uint32_t>(greenAt);
+    lightIndex = lightIndex + 1;
+    f[14] = call.read<uint32_t>(blueAt);
+    greenAt = greenAt + 0x14;
+    f[15] = call.read<uint32_t>(headingAt);
+    blueAt = blueAt + 0x14;
+    f[16] = call.read<uint32_t>(pitchAt);
+    headingAt = headingAt + 0x14;
+    pitchAt = pitchAt + 0x14;
+    redAt = redAt + 0x14;
     if (call.callGuest(8, kPlightSetParaLight, kAfterPlightSetParaLight3)) return;
 afterPlightSetParaLight3:
-    call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < 3);
+    call.leave(v0, static_cast<int64_t>(lightIndex.full()) < 3);
     if (call.reg64(v0) != 0)
     {
-        f[12] = call.read<uint32_t>(call.reg(s1));
+        f[12] = call.read<uint32_t>(redAt);
         if (call.checkpoint(32, kV12Light)) return;
         goto v12Light;
     }
@@ -1218,14 +1238,14 @@ notV12:
         const uint32_t lightColumnDV13 = bufWideSaved + 0x1e0;
         const uint32_t lightColumnEV13 = bufWideSaved + 0x1e4;
         const uint32_t matrixSourceV13 = bufWideSaved + 0x50;
-        const uint64_t positionBaseV13 = call.reg64(s0);
+        const uint64_t positionBaseV13 = resetBuffer.full();
         call.leave(a1, hoserEndV132);
-        call.leave64(s1, positionBaseV13);
-        call.leave(s2, matrixSourceV13);
-        call.leave(s3, 0);
+        positionCursor.setFull(positionBaseV13);
+        matrixCursor = matrixSourceV13;
+        playerIndex = 0;
         call.leave(s4, lightColumnEV13);
-        call.leave(s5, lightColumnDV13);
-        call.leave(s6, 0x1b0000);
+        headingAt = lightColumnDV13;
+        gameBlock = 0x1b0000;
         call.leave(s7, lightColumnCV13);
         call.leave(fp, lightColumnBV13);
     }
@@ -1234,8 +1254,8 @@ notV12:
 v13Player:
         {
             const uint32_t game6 = sdata->game;
-            const uint32_t playerOffsetV13 = call.reg(s3) << 2;
-            const uint32_t gameHighV13 = game6 + call.reg(s6);
+            const uint32_t playerOffsetV13 = playerIndex << 2;
+            const uint32_t gameHighV13 = game6 + gameBlock;
             const uint32_t playerEntryAtV13 = gameHighV13 + playerOffsetV13;
             // type: playerEntryAtV13 TheGame 0x1b0000
             vehicle4 = element<&TheGame::playerVehicles>(playerEntryAtV13 + 0x28b0);
@@ -1247,41 +1267,41 @@ v13Player:
         }
         if (wide(vehicle4) != 0)
         {
-            positionWord5 = call.read<uint32_t>(call.reg(s1) + 0x10);
+            positionWord5 = call.read<uint32_t>(positionCursor + 0x10);
             call.move(a1, s2);
             as<Vehicle>(vehicle4)->positionWord = positionWord5;
-            positionWord44 = call.read<uint32_t>(call.reg(s1) + 0x14);
+            positionWord44 = call.read<uint32_t>(positionCursor + 0x14);
             f[1] = positionWord44;
             as<Vehicle>(vehicle4)->positionWord4 = positionWord44;
-            positionWord84 = call.read<uint32_t>(call.reg(s1) + 0x18);
+            positionWord84 = call.read<uint32_t>(positionCursor + 0x18);
             f[0] = positionWord84;
             as<Vehicle>(vehicle4)->positionWord8 = positionWord84;
             if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned4)) return;
         }
     afterMathfCopyMatrixNotAligned4:
         {
-            const uint32_t nextPlayerV13 = call.reg(s3) + 1;
-            const uint32_t nextMatrixV13 = call.reg(s2) + 0x40;
+            const uint32_t nextPlayerV13 = playerIndex + 1;
+            const uint32_t nextMatrixV13 = matrixCursor + 0x40;
             morePlayersV13 = static_cast<int64_t>(wide(nextPlayerV13)) < 2;
-            const uint32_t nextPositionV13 = call.reg(s1) + 0x10;
+            const uint32_t nextPositionV13 = positionCursor + 0x10;
             call.leave(v0, morePlayersV13);
-            call.leave(s1, nextPositionV13);
-            call.leave(s2, nextMatrixV13);
-            call.leave(s3, nextPlayerV13);
+            positionCursor = nextPositionV13;
+            matrixCursor = nextMatrixV13;
+            playerIndex = nextPlayerV13;
         }
         if (wide(morePlayersV13) == 0)
             break;
         if (call.checkpoint(32, kV13Player)) return;
     }
     call.leave(a0, call.read<uint32_t>(bufWideSaved + 0x190));
-    call.move(s6, s4);
+    pitchAt.setFull(call.reg64(s4));
     call.leave(a1, call.read<uint32_t>(bufWideSaved + 0x194));
-    call.move(s4, s7);
+    blueAt.setFull(call.reg64(s7));
     call.leave(a2, call.read<uint32_t>(bufWideSaved + 0x198));
-    call.move(s3, fp);
+    greenAt.setFull(call.reg64(fp));
     call.leave(a3, call.read<uint32_t>(bufWideSaved + 0x19c));
-    call.leave(s2, 0);
-    call.leave(s1, as<ResetOldStyleReadFrame>(call.sp())->lightColumnV13);
+    lightIndex = 0;
+    redAt = as<ResetOldStyleReadFrame>(call.sp())->lightColumnV13;
     if (call.callGuest(8, kViewSetBgColor, kAfterViewSetBgColor4)) return;
 afterViewSetBgColor4:
     f[12] = call.read<uint32_t>(bufWideSaved + 0x1a0);
@@ -1303,25 +1323,25 @@ afterSetGravity4:
     f[12] = call.read<uint32_t>(bufWideSaved + 0x1c4);
     if (call.callGuest(8, kSetDefaultGroundHeight, kAfterSetDefaultGroundHeight4)) return;
 afterSetDefaultGroundHeight4:
-    f[12] = call.read<uint32_t>(call.reg(s1));
+    f[12] = call.read<uint32_t>(redAt);
 v13Light:
     call.move(a0, s2);
-    f[13] = call.read<uint32_t>(call.reg(s3));
-    call.leave(s2, call.reg(s2) + 1);
-    f[14] = call.read<uint32_t>(call.reg(s4));
-    call.leave(s3, call.reg(s3) + 0x14);
-    f[15] = call.read<uint32_t>(call.reg(s5));
-    call.leave(s4, call.reg(s4) + 0x14);
-    f[16] = call.read<uint32_t>(call.reg(s6));
-    call.leave(s5, call.reg(s5) + 0x14);
-    call.leave(s6, call.reg(s6) + 0x14);
-    call.leave(s1, call.reg(s1) + 0x14);
+    f[13] = call.read<uint32_t>(greenAt);
+    lightIndex = lightIndex + 1;
+    f[14] = call.read<uint32_t>(blueAt);
+    greenAt = greenAt + 0x14;
+    f[15] = call.read<uint32_t>(headingAt);
+    blueAt = blueAt + 0x14;
+    f[16] = call.read<uint32_t>(pitchAt);
+    headingAt = headingAt + 0x14;
+    pitchAt = pitchAt + 0x14;
+    redAt = redAt + 0x14;
     if (call.callGuest(8, kPlightSetParaLight, kAfterPlightSetParaLight4)) return;
 afterPlightSetParaLight4:
-    call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < 3);
+    call.leave(v0, static_cast<int64_t>(lightIndex.full()) < 3);
     if (call.reg64(v0) != 0)
     {
-        f[12] = call.read<uint32_t>(call.reg(s1));
+        f[12] = call.read<uint32_t>(redAt);
         if (call.checkpoint(32, kV13Light)) return;
         goto v13Light;
     }
@@ -1383,15 +1403,15 @@ notV13:
         const uint32_t lightColumnDV14 = bufWideSaved + 0x1e0;
         const uint32_t lightColumnEV14 = bufWideSaved + 0x1e4;
         const uint32_t matrixSourceV14 = bufWideSaved + 0x50;
-        const uint64_t positionBaseV14 = call.reg64(s0);
+        const uint64_t positionBaseV14 = resetBuffer.full();
         call.leave(a1, hoserEndV142);
         call.leave(a2, colorsV14);
-        call.leave64(s1, positionBaseV14);
-        call.leave(s2, matrixSourceV14);
-        call.leave(s3, 0);
+        positionCursor.setFull(positionBaseV14);
+        matrixCursor = matrixSourceV14;
+        playerIndex = 0;
         call.leave(s4, lightColumnEV14);
-        call.leave(s5, lightColumnDV14);
-        call.leave(s6, 0x1b0000);
+        headingAt = lightColumnDV14;
+        gameBlock = 0x1b0000;
         call.leave(s7, lightColumnCV14);
         call.leave(fp, lightColumnBV14);
     }
@@ -1400,8 +1420,8 @@ notV13:
 v14Player:
         {
             const uint32_t game7 = sdata->game;
-            const uint32_t playerOffsetV14 = call.reg(s3) << 2;
-            const uint32_t gameHighV14 = game7 + call.reg(s6);
+            const uint32_t playerOffsetV14 = playerIndex << 2;
+            const uint32_t gameHighV14 = game7 + gameBlock;
             const uint32_t playerEntryAtV14 = gameHighV14 + playerOffsetV14;
             // type: playerEntryAtV14 TheGame 0x1b0000
             vehicle5 = element<&TheGame::playerVehicles>(playerEntryAtV14 + 0x28b0);
@@ -1413,41 +1433,41 @@ v14Player:
         }
         if (wide(vehicle5) != 0)
         {
-            positionWord6 = call.read<uint32_t>(call.reg(s1) + 0x10);
+            positionWord6 = call.read<uint32_t>(positionCursor + 0x10);
             call.move(a1, s2);
             as<Vehicle>(vehicle5)->positionWord = positionWord6;
-            positionWord45 = call.read<uint32_t>(call.reg(s1) + 0x14);
+            positionWord45 = call.read<uint32_t>(positionCursor + 0x14);
             f[1] = positionWord45;
             as<Vehicle>(vehicle5)->positionWord4 = positionWord45;
-            positionWord85 = call.read<uint32_t>(call.reg(s1) + 0x18);
+            positionWord85 = call.read<uint32_t>(positionCursor + 0x18);
             f[0] = positionWord85;
             as<Vehicle>(vehicle5)->positionWord8 = positionWord85;
             if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned5)) return;
         }
     afterMathfCopyMatrixNotAligned5:
         {
-            const uint32_t nextPlayerV14 = call.reg(s3) + 1;
-            const uint32_t nextMatrixV14 = call.reg(s2) + 0x40;
+            const uint32_t nextPlayerV14 = playerIndex + 1;
+            const uint32_t nextMatrixV14 = matrixCursor + 0x40;
             morePlayersV14 = static_cast<int64_t>(wide(nextPlayerV14)) < 2;
-            const uint32_t nextPositionV14 = call.reg(s1) + 0x10;
+            const uint32_t nextPositionV14 = positionCursor + 0x10;
             call.leave(v0, morePlayersV14);
-            call.leave(s1, nextPositionV14);
-            call.leave(s2, nextMatrixV14);
-            call.leave(s3, nextPlayerV14);
+            positionCursor = nextPositionV14;
+            matrixCursor = nextMatrixV14;
+            playerIndex = nextPlayerV14;
         }
         if (wide(morePlayersV14) == 0)
             break;
         if (call.checkpoint(32, kV14Player)) return;
     }
     call.leave(a0, call.read<uint32_t>(bufWideSaved + 0x190));
-    call.move(s6, s4);
+    pitchAt.setFull(call.reg64(s4));
     call.leave(a1, call.read<uint32_t>(bufWideSaved + 0x194));
-    call.move(s4, s7);
+    blueAt.setFull(call.reg64(s7));
     call.leave(a2, call.read<uint32_t>(bufWideSaved + 0x198));
-    call.move(s3, fp);
+    greenAt.setFull(call.reg64(fp));
     call.leave(a3, call.read<uint32_t>(bufWideSaved + 0x19c));
-    call.leave(s2, 0);
-    call.leave(s1, as<ResetOldStyleReadFrame>(call.sp())->lightColumnV13);
+    lightIndex = 0;
+    redAt = as<ResetOldStyleReadFrame>(call.sp())->lightColumnV13;
     if (call.callGuest(8, kViewSetBgColor, kAfterViewSetBgColor5)) return;
 afterViewSetBgColor5:
     f[12] = call.read<uint32_t>(bufWideSaved + 0x1a0);
@@ -1469,25 +1489,25 @@ afterSetGravity5:
     f[12] = call.read<uint32_t>(bufWideSaved + 0x1c4);
     if (call.callGuest(8, kSetDefaultGroundHeight, kAfterSetDefaultGroundHeight5)) return;
 afterSetDefaultGroundHeight5:
-    f[12] = call.read<uint32_t>(call.reg(s1));
+    f[12] = call.read<uint32_t>(redAt);
 v14Light:
     call.move(a0, s2);
-    f[13] = call.read<uint32_t>(call.reg(s3));
-    call.leave(s2, call.reg(s2) + 1);
-    f[14] = call.read<uint32_t>(call.reg(s4));
-    call.leave(s3, call.reg(s3) + 0x14);
-    f[15] = call.read<uint32_t>(call.reg(s5));
-    call.leave(s4, call.reg(s4) + 0x14);
-    f[16] = call.read<uint32_t>(call.reg(s6));
-    call.leave(s5, call.reg(s5) + 0x14);
-    call.leave(s6, call.reg(s6) + 0x14);
-    call.leave(s1, call.reg(s1) + 0x14);
+    f[13] = call.read<uint32_t>(greenAt);
+    lightIndex = lightIndex + 1;
+    f[14] = call.read<uint32_t>(blueAt);
+    greenAt = greenAt + 0x14;
+    f[15] = call.read<uint32_t>(headingAt);
+    blueAt = blueAt + 0x14;
+    f[16] = call.read<uint32_t>(pitchAt);
+    headingAt = headingAt + 0x14;
+    pitchAt = pitchAt + 0x14;
+    redAt = redAt + 0x14;
     if (call.callGuest(8, kPlightSetParaLight, kAfterPlightSetParaLight5)) return;
 afterPlightSetParaLight5:
-    call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < 3);
+    call.leave(v0, static_cast<int64_t>(lightIndex.full()) < 3);
     if (call.reg64(v0) != 0)
     {
-        f[12] = call.read<uint32_t>(call.reg(s1));
+        f[12] = call.read<uint32_t>(redAt);
         if (call.checkpoint(32, kV14Light)) return;
         goto v14Light;
     }

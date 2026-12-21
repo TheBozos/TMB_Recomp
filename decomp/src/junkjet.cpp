@@ -96,6 +96,7 @@ TMB_ROUTINE(0x143108, "InitJetAfter__7JunkJet", calls, none)
     {
         kRegisterFodderLock = 0x133eb0, kAdd = 0x142d40, kInitJetSound = 0x1781f8, kCsCreate = 0x1d4e58, kHierCsAddToCsList = 0x1d4eb8, kMathfRotMatrixRPH = 0x1db230, kMathfSetFVector = 0x1dc008, kAfterMathfSetFVector1 = 0x143160, kAfterMathfSetFVector2 = 0x14317c, kAfterMathfSetFVector3 = 0x143194, kAfterMathfSetFVector4 = 0x1431ac, kAfterMathfSetFVector5 = 0x1431c4, kAfterMathfSetFVector6 = 0x1431d8, kAfterMathfSetFVector7 = 0x1431f4, kAfterMathfSetFVector8 = 0x143210, kAfterCsCreate = 0x143218, kAfterHierCsAddToCsList = 0x143228, kAfterMathfSetFVector9 = 0x143244, kAfterMathfSetFVector10 = 0x14325c, kAfterMathfRotMatrixRPH = 0x14326c, kAfterAdd = 0x14329c, kAfterRegisterFodderLock = 0x1432d4
     };
+    const RegVar thisJet{call, s0}; // s0, role 1
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -160,8 +161,8 @@ TMB_ROUTINE(0x143108, "InitJetAfter__7JunkJet", calls, none)
         fieldAt<&JunkJet::jetHalf14>(static_cast<uint32_t>(junkJet) + 0x14) = 0x3f000000u;
         call.leave(at, 0x3f000000);
         call.leave(a0, vector2);
-        call.leave64(s0, junkJet);
-        self = call.reg(s0);
+        thisJet.setFull(junkJet);
+        self = thisJet;
         call.leave(s1, 1);
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
@@ -262,7 +263,7 @@ afterCsCreate:
     afterMathfRotMatrixRPH:
         {
             const uint32_t cs4 = fieldAt<&JunkJet::cs>(self + 0x70);
-            const uint64_t interactive = call.reg64(s0);
+            const uint64_t interactive = thisJet.full();
             const uint32_t jetNode = std::bit_cast<uint32_t>(fieldAt<&JunkJet::jetNode>(self + 0xf0));
             as<HierCsPool>(cs4)->drawMe = call.reg(s1);
             as<HierCsPool>(cs4)->epNode = jetNode;
@@ -344,6 +345,8 @@ TMB_ROUTINE(0x143310, "UpdateJet__7JunkJet", calls, none)
     {
         kUpdateDeath = 0x143728, kUpdateJetSound = 0x1782f0, kBoundFAngle = 0x1bffc8, kHdReparentCsGrid = 0x1c89e8, kMulTransVec = 0x1da298, kMathfAddVector = 0x1daef0, kMathfCopyVector = 0x1daf88, kMathfRotMatrixRPH = 0x1db230, kMathfManhatDist = 0x1dbb28, kMathfSetFVector = 0x1dc008, kSmoothEasyIn = 0x1ee1c8, kSmoothEasyInAngle = 0x1ee258, kAtan2f = 0x213ca0, kAfterUpdateJetSound1 = 0x14335c, kAfterUpdateDeath = 0x143364, kAfterAtan2f = 0x1433a8, kAfterBoundFAngle1 = 0x1433b4, kAfterBoundFAngle2 = 0x1433d0, kAfterSmoothEasyInAngle = 0x1433e8, kAfterSmoothEasyIn1 = 0x143428, kAfterMathfRotMatrixRPH1 = 0x14343c, kAfterSmoothEasyIn2 = 0x143450, kAfterMulTransVec = 0x143468, kAfterMathfAddVector = 0x14347c, kAfterMathfManhatDist = 0x143498, kAfterMathfCopyVector1 = 0x1434e8, kAfterMathfSetFVector1 = 0x143500, kAfterMathfCopyVector2 = 0x143528, kAfterMathfSetFVector2 = 0x143544, kAfterMathfRotMatrixRPH2 = 0x143554, kAfterUpdateJetSound2 = 0x143568, kAfterHdReparentCsGrid = 0x143570
     };
+    const RegVar thisJet{call, s0}; // s0, role 1
+    const RegVar jetSoundAt{call, s1}; // s1, role 2,3
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -400,8 +403,8 @@ TMB_ROUTINE(0x143310, "UpdateJet__7JunkJet", calls, none)
         dead = fieldAt<&JunkJet::dead>(static_cast<uint32_t>(junkJet) + 0xc);
         const uint64_t savedRa = as<JunkJetUpdateJetFrame>(call.sp())->savedRa;
         call.leave(v0, dead);
-        call.leave64(s0, junkJet);
-        self = call.reg(s0);
+        thisJet.setFull(junkJet);
+        self = thisJet;
         call.leave64(ra, savedRa);
     }
     if (wide(dead) != 0)
@@ -426,7 +429,7 @@ TMB_ROUTINE(0x143310, "UpdateJet__7JunkJet", calls, none)
     {
         if (call.callGuest(8, kUpdateJetSound, kAfterUpdateJetSound1, {argIn(a1, call.reg(a1) + 0x10), argIn(a0, self + 0x104)})) return;
     afterUpdateJetSound1:
-        if (call.callGuest(8, kUpdateDeath, kAfterUpdateDeath, {argIn64(a0, call.reg64(s0))})) return;
+        if (call.callGuest(8, kUpdateDeath, kAfterUpdateDeath, {argIn64(a0, thisJet.full())})) return;
     afterUpdateDeath:
          goto afterUpdateJetSound2;
     }
@@ -539,7 +542,7 @@ afterMathfManhatDist:
     call.leave(at, 0x43960000); // 300.0f
     f[1] = 0x43960000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0x43960000u));
-    call.leave(s1, self + 0x104);
+    jetSoundAt = self + 0x104;
     if (!bozo::fcond(ctx))
         goto sound;
     {
@@ -578,7 +581,7 @@ afterMathfCopyVector1:
 afterMathfSetFVector1:
     call.leave(v0, 1);
     as<JunkJet>(self)->crashing = 1u;
-    as<JunkJet>(call.reg(s1) - 0x104)->soundCrashing = 1u;
+    as<JunkJet>(jetSoundAt - 0x104)->soundCrashing = 1u;
     goto afterMathfSetFVector2;
 restartLoop:
     {
@@ -598,7 +601,7 @@ afterMathfCopyVector2:
         f[13] = 0u;
         const uint32_t vector = cs10 + 0x60;
         call.leave(a0, vector);
-        call.leave(s1, jetSound);
+        jetSoundAt = jetSound;
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
 afterMathfSetFVector2:
@@ -613,7 +616,7 @@ afterMathfRotMatrixRPH2:
 sound:
     {
         const uint32_t cs12 = fieldAt<&JunkJet::cs>(self + 0x70);
-        const uint64_t jetSound2 = call.reg64(s1);
+        const uint64_t jetSound2 = jetSoundAt.full();
         const uint32_t where = cs12 + 0x10;
         if (call.callGuest(8, kUpdateJetSound, kAfterUpdateJetSound2, {argIn64(a0, jetSound2), argIn(a1, where)})) return;
     }
@@ -656,6 +659,7 @@ TMB_ROUTINE(0x143588, "TakeHit__7JunkJetP8_fvectorii", calls, none)
     {
         kIsInteractiveAVehicle = 0x133e00, kBoundFAngle = 0x1bffc8, kParticleCreateFx = 0x1e67d0, kAtan2f = 0x213ca0, kAfterIsInteractiveAVehicle = 0x1435c4, kAfterAtan2f = 0x143628, kAfterBoundFAngle1 = 0x143634, kAfterBoundFAngle2 = 0x143650, kAfterParticleCreateFx1 = 0x1436b0, kAfterParticleCreateFx2 = 0x1436e0, kAfterParticleCreateFx3 = 0x14370c
     };
+    const RegVar thisJet{call, s0}; // s0, role 1
     uint32_t junkJetSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -690,8 +694,8 @@ TMB_ROUTINE(0x143588, "TakeHit__7JunkJetP8_fvectorii", calls, none)
         const uint64_t damage = call.reg64(a3);
         call.leave(v0, crashing);
         call.leave64(a1, damage);
-        call.leave64(s0, junkJet);
-        junkJetSaved = call.reg(s0);
+        thisJet.setFull(junkJet);
+        junkJetSaved = thisJet;
     }
     if (wide(crashing) == 0)
     {
@@ -854,6 +858,8 @@ TMB_ROUTINE(0x143728, "UpdateDeath__7JunkJet", calls, none)
     {
         kBlowDebris = 0x10de38, kBlowCarsInJetCrash = 0x143c38, kJunkyardAddPointsAfterJetCrash = 0x144f30, kTerminateJetSound = 0x178228, kBoundFAngle = 0x1bffc8, kHierSetSwitch = 0x1d4ff8, kMulTransVec = 0x1da298, kMathfAddVector = 0x1daef0, kMathfRotMatrixRPH = 0x1db230, kMathfManhatDist = 0x1dbb28, kMathfSetFVector = 0x1dc008, kMathfRandf = 0x1dc1d0, kMathfRand = 0x1dc248, kParticleCreateFx = 0x1e6610, kParticleKillFx = 0x1e70b0, kSmoothEasyIn = 0x1ee1c8, kSmoothEasyInAngle = 0x1ee258, kAtan2f = 0x213ca0, kRand = 0x21d228, kAfterAtan2f1 = 0x143784, kAfterBoundFAngle1 = 0x143794, kAfterSmoothEasyInAngle1 = 0x1437b0, kAfterMathfManhatDist = 0x1437d0, kAfterAtan2f2 = 0x1437ec, kAfterBoundFAngle2 = 0x1437fc, kAfterSmoothEasyInAngle2 = 0x143814, kAfterSmoothEasyIn1 = 0x143830, kAfterMathfRotMatrixRPH = 0x143850, kAfterMulTransVec1 = 0x143864, kAfterMathfAddVector1 = 0x143878, kAfterSmoothEasyIn2 = 0x1438ac, kAfterMathfRand = 0x1438bc, kAfterRand = 0x1438d0, kAfterMathfRandf1 = 0x143910, kAfterMathfRandf2 = 0x143928, kAfterMulTransVec2 = 0x143940, kAfterMathfAddVector2 = 0x143954, kAfterMathfRandf3 = 0x14396c, kAfterMulTransVec3 = 0x1439bc, kAfterMathfAddVector3 = 0x1439d8, kAfterParticleCreateFx1 = 0x1439f0, kAfterMulTransVec4 = 0x143a18, kAfterMathfAddVector4 = 0x143a2c, kAfterParticleCreateFx2 = 0x143a44, kAfterParticleCreateFx3 = 0x143a60, kAfterBlowCarsInJetCrash = 0x143a70, kAfterMathfSetFVector = 0x143a8c, kAfterHierSetSwitch = 0x143aa0, kAfterBlowDebris = 0x143adc, kAfterMulTransVec5 = 0x143b0c, kAfterMathfAddVector5 = 0x143b20, kAfterParticleCreateFx4 = 0x143b38, kAfterMulTransVec6 = 0x143b60, kAfterMathfAddVector6 = 0x143b74, kAfterParticleCreateFx5 = 0x143b8c, kAfterParticleCreateFx6 = 0x143ba8, kAfterTerminateJetSound = 0x143bb8, kAfterParticleKillFx1 = 0x143bc0, kAfterParticleKillFx2 = 0x143bc8, kAfterJunkyardAddPointsAfterJetCrash = 0x143bd8
     };
+    const RegVar thisJet{call, s0}; // s0, role 1
+    const RegVar jetVelocity{call, s1}; // s1, role 1
     uint32_t junkJetSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -972,8 +978,8 @@ TMB_ROUTINE(0x143728, "UpdateDeath__7JunkJet", calls, none)
             f[13] = difference;
         }
         call.leave(v0, hierCsPool);
-        call.leave64(s0, junkJet);
-        junkJetSaved = call.reg(s0);
+        thisJet.setFull(junkJet);
+        junkJetSaved = thisJet;
     }
     bozo::fcompare(ctx, bozo::ps2f::eq(f[13], 0u));
     f[12] = bozo::fsub(ctx, crashPointX, positionX);
@@ -1024,7 +1030,7 @@ afterMathfManhatDist:
     f[13] = f[0];
     if (call.callGuest(8, kAtan2f, kAfterAtan2f2)) return;
 afterAtan2f2:
-    call.leave(s1, junkJetSaved + 0x20);
+    jetVelocity = junkJetSaved + 0x20;
     as<JunkJetUpdateDeathFrame>(call.sp())->diveAngle = f[0];
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle2, {argIn(a0, call.sp() + offsetof(JunkJetUpdateDeathFrame, diveAngle))})) return;
 afterBoundFAngle2:
@@ -1065,7 +1071,7 @@ afterSmoothEasyIn1:
 afterMathfRotMatrixRPH:
     {
         const uint32_t cs3 = as<JunkJet>(junkJetSaved)->cs;
-        const uint64_t vector7 = call.reg64(s1);
+        const uint64_t vector7 = jetVelocity.full();
         const uint64_t out = call.reg64(sp);
         const uint32_t cs3Plus32 = cs3 + 0x20;
         if (call.callGuest(8, kMulTransVec, kAfterMulTransVec1, {argIn(a0, cs3Plus32), argIn64(a1, vector7), argIn64(a2, out)})) return;
@@ -1243,7 +1249,7 @@ crashed:
 afterBlowCarsInJetCrash:
     {
         f[20] = 0x41400000u;
-        const uint64_t vector = call.reg64(s1);
+        const uint64_t vector = jetVelocity.full();
         f[12] = zero;
         f[13] = zero;
         f[14] = zero;
@@ -1401,6 +1407,10 @@ TMB_ROUTINE(0x143c38, "BlowCarsInJetCrash__Fv", calls, none)
     {
         kAttractGetClosestPoint = 0x108f70, kAddMessage = 0x112358, kGameGetStartPoint = 0x133ed8, kDispatchHit = 0x142d98, kMathfSubVector = 0x1daf28, kMemset = 0x21d0b8, kAfterMemset = 0x143cac, kAfterMathfSubVector1 = 0x143d40, kAfterMathfSubVector2 = 0x143d80, kAfterAddMessage1 = 0x143dfc, kAfterAttractGetClosestPoint1 = 0x143e14, kAfterGameGetStartPoint1 = 0x143e24, kAfterAddMessage2 = 0x143e54, kAfterDispatchHit1 = 0x143e80, kAfterMathfSubVector3 = 0x143ef8, kAfterMathfSubVector4 = 0x143f38, kAfterAddMessage3 = 0x143f98, kAfterAttractGetClosestPoint2 = 0x143fb0, kAfterGameGetStartPoint2 = 0x143fc0, kAfterAddMessage4 = 0x143ff0, kAfterDispatchHit2 = 0x14401c, kClearFlags = 0x143cc8, kPlayer = 0x143d00, kAiCar = 0x143eb8
     };
+    const RegVar carDelta{call, s1}; // s1, role 1,2
+    const RegVar carPosition{call, s2}; // s2, role 1,2
+    const RegVar carInRange{call, s3}; // s3, role 1,2,3,4,5,6
+    const RegVar crashPoint{call, s5}; // s5, role 1
     const RegVar thisCar{call, s0}; // s0
     const RegVar carIndex{call, s4}; // s4
     const RegVar gameHigh{call, s6}; // s6
@@ -1476,7 +1486,7 @@ TMB_ROUTINE(0x143c38, "BlowCarsInJetCrash__Fv", calls, none)
         call.leave64(t0, jetCrashBlastPoints2);
         carIndex = 3;
         index = carIndex;
-        call.leave(s5, destination);
+        crashPoint = destination;
     }
     if (call.callGuest(8, kMemset, kAfterMemset)) return;
 afterMemset:
@@ -1529,14 +1539,14 @@ player:
         car = thisCar;
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0xc1a00000u));
-    call.leave(s1, call.sp() + offsetof(BlowCarsInJetCrashFrame, differenceX));
+    carDelta = call.sp() + offsetof(BlowCarsInJetCrashFrame, differenceX);
     if (!bozo::fcond(ctx))
         goto nextPlayer;
-    call.leave(s2, car + 0x1d0);
+    carPosition = car + 0x1d0;
     call.move(a0, s1);
     call.leave(a1, call.sp() + offsetof(BlowCarsInJetCrashFrame, crashPoint0XY));
     call.move(a2, s2);
-    call.leave(s3, 0);
+    carInRange = 0;
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector1)) return;
 afterMathfSubVector1:
     {
@@ -1555,9 +1565,9 @@ afterMathfSubVector1:
     }
     if (bozo::fcond(ctx))
     {
-        call.leave(s3, 1);
+        carInRange = 1;
     }
-    if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector2, {argIn64(a0, call.reg64(s1)), argIn64(a2, call.reg64(s2)), argIn(a1, call.sp() + offsetof(BlowCarsInJetCrashFrame, crashPoint1XY))})) return;
+    if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector2, {argIn64(a0, carDelta.full()), argIn64(a2, carPosition.full()), argIn(a1, call.sp() + offsetof(BlowCarsInJetCrashFrame, crashPoint1XY))})) return;
 afterMathfSubVector2:
     {
         const uint32_t differenceX3 = as<BlowCarsInJetCrashFrame>(call.sp())->differenceX;
@@ -1575,10 +1585,10 @@ afterMathfSubVector2:
     }
     if (bozo::fcond(ctx))
     {
-        call.leave(s3, 1);
+        carInRange = 1;
     }
     call.leave(a0, sdata->game);
-    if (call.reg64(s3) == 0)
+    if (carInRange.full() == 0)
         goto nextPlayer;
     shieldUp = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Vehicle>(car)->shieldUp)));
     call.leave64(v0, shieldUp);
@@ -1647,7 +1657,7 @@ playerHit:
             call.leave(t0, ownerId);
         }
     }
-    if (call.callGuest(8, kDispatchHit, kAfterDispatchHit1, {argIn64(a1, call.reg64(s5)), argIn(a0, sdata->interactives), argIn(a2, 0x190), argIn(a3, 0)})) return;
+    if (call.callGuest(8, kDispatchHit, kAfterDispatchHit1, {argIn64(a1, crashPoint.full()), argIn(a0, sdata->interactives), argIn(a2, 0x190), argIn(a3, 0)})) return;
 afterDispatchHit1:
     call.leave(a0, sdata->game);
 nextPlayer:
@@ -1695,14 +1705,14 @@ aiCar:
         car = thisCar;
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0xc1a00000u));
-    call.leave(s1, call.sp() + offsetof(BlowCarsInJetCrashFrame, differenceX));
+    carDelta = call.sp() + offsetof(BlowCarsInJetCrashFrame, differenceX);
     if (!bozo::fcond(ctx))
         goto nextAiCar;
-    call.leave(s2, car + 0x1d0);
+    carPosition = car + 0x1d0;
     call.move(a0, s1);
     call.leave(a1, call.sp() + offsetof(BlowCarsInJetCrashFrame, crashPoint0XY));
     call.move(a2, s2);
-    call.leave(s3, 0);
+    carInRange = 0;
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector3)) return;
 afterMathfSubVector3:
     {
@@ -1721,9 +1731,9 @@ afterMathfSubVector3:
     }
     if (bozo::fcond(ctx))
     {
-        call.leave(s3, 1);
+        carInRange = 1;
     }
-    if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector4, {argIn64(a0, call.reg64(s1)), argIn64(a2, call.reg64(s2)), argIn(a1, call.sp() + offsetof(BlowCarsInJetCrashFrame, crashPoint1XY))})) return;
+    if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector4, {argIn64(a0, carDelta.full()), argIn64(a2, carPosition.full()), argIn(a1, call.sp() + offsetof(BlowCarsInJetCrashFrame, crashPoint1XY))})) return;
 afterMathfSubVector4:
     {
         const uint32_t differenceX5 = as<BlowCarsInJetCrashFrame>(call.sp())->differenceX;
@@ -1741,10 +1751,10 @@ afterMathfSubVector4:
     }
     if (bozo::fcond(ctx))
     {
-        call.leave(s3, 1);
+        carInRange = 1;
     }
     call.leave(a0, sdata->game);
-    if (call.reg64(s3) == 0)
+    if (carInRange.full() == 0)
         goto nextAiCar;
     shieldUp2 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Vehicle>(car)->shieldUp)));
     call.leave64(v0, shieldUp2);
@@ -1801,7 +1811,7 @@ aiHit:
             call.leave(t0, ownerId2);
         }
     }
-    if (call.callGuest(8, kDispatchHit, kAfterDispatchHit2, {argIn64(a1, call.reg64(s5)), argIn(a0, sdata->interactives), argIn(a2, 0x190), argIn(a3, 0)})) return;
+    if (call.callGuest(8, kDispatchHit, kAfterDispatchHit2, {argIn64(a1, crashPoint.full()), argIn(a0, sdata->interactives), argIn(a2, 0x190), argIn(a3, 0)})) return;
 afterDispatchHit2:
     call.leave(a0, sdata->game);
 nextAiCar:

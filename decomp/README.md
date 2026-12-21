@@ -414,6 +414,7 @@ body of a `for` without braces): v65's first run missed that in `uiFlashButtonLe
 | regvars (agents) | the remaining batches: 655 more (1,279 RegVars in all) | v95 |
 | regvars 64-bit | a RegVar's 64-bit uses by name too: `call.reg64(a0)` -> `name.full()`, `call.leave64(a0, x);` -> `name.setFull(x);`: 2,183 | v96 |
 | regroles (agents) | saved registers with several roles named role by role (tools/tmb_decomp_regroles.py): each write starts a role in text order, every role name a RegVar of the one register; roles a goto or back edge would mislabel left raw or given one shared name; batches 0-2, 5: 922 registers, 1,599 roles | v97 |
+| regroles (agents) | batches 3, 4, 6, 8: 1,004 registers, 2,298 roles; saved float registers the same way (tools/tmb_decomp_fregroles.py, a `uint32_t &name = f[20];` per role): 68 registers, 193 roles | v98 |
 
 ## Done
 

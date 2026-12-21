@@ -311,15 +311,17 @@ TMB_ROUTINE(0x139890, "setRoadblock__7Highwayi", calls, none)
     {
         kIsRoadblockSet = 0x1398e0, kChecked = 0x1398ac
     };
+    const RegVar highwayObject{call, s0}; // s0, role 1
+    const RegVar roadblockWaypoint{call, s1}; // s1, role 1
     uint32_t thisHighway = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t waypoint = call.reg(s1); // what s1 holds (a resume re-enters here)
     if (call.from == 0)
     {
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
-        call.move(s1, a1);
-        waypoint = call.reg(s1);
-        call.move(s0, a0);
-        thisHighway = call.reg(s0);
+        roadblockWaypoint.setFull(call.reg64(a1));
+        waypoint = roadblockWaypoint;
+        highwayObject.setFull(call.reg64(a0));
+        thisHighway = highwayObject;
         if (call.callGuest(8, kIsRoadblockSet, kChecked))
             return;
     }

@@ -2665,6 +2665,7 @@ TMB_ROUTINE(0x121dc0, "DoEffect__12DestructibleP8_fvectoriiP9_hierheadii", calls
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &hitSpeed = f[21]; // f21, role 1,2,3
     switch (call.from)
     {
     case 0:
@@ -3249,7 +3250,7 @@ afterIsInteractiveAVehicle1:
         call.leave(a0, game72 + call.reg(v0));
         as<DestructibleDoEffectFrame>(call.sp())->hitCar = call.reg(a0);
         speed = as<Vehicle>(call.reg(a0))->speed;
-        f[21] = speed;
+        hitSpeed = speed;
         bozo::fcompare(ctx, bozo::ps2f::le(0u, speed));
         hitCar2 = as<DestructibleDoEffectFrame>(call.sp())->hitCar;
         call.leave(a2, hitCar2);
@@ -3268,7 +3269,7 @@ afterIsInteractiveAVehicle1:
             const uint64_t angle = call.reg64(sp);
             {
                 const uint32_t c3_14159 = 0x40490fdbu; // 3.14159f
-                const uint32_t f21Value = f[21] & 0x7FFFFFFFu;
+                const uint32_t f21Value = hitSpeed & 0x7FFFFFFFu;
                  // type: hitCar Vehicle
                 const uint32_t driveAnglesWord = as<Vehicle>(hitCar)->driveAnglesWord;
                 const uint32_t pushX = driveAnglesWord ^ 0x80000000;
@@ -3281,7 +3282,7 @@ afterIsInteractiveAVehicle1:
                 f[0] = sum;
                 f[1] = driveAnglesWord4;
                 f[2] = c3_14159;
-                f[21] = f21Value;
+                hitSpeed = f21Value;
             }
             if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle1, {argIn64(a0, angle), argIn(a3, hitCar)})) return;
         }
@@ -3304,7 +3305,7 @@ afterIsInteractiveAVehicle1:
     }
     call.move(a1, s3);
 effectPart3:
-    f[21] = 0;
+    hitSpeed = 0;
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector3, {argIn64(a0, hitDirectionAt.full())})) return;
 afterMathfCopyVector3:
     call.leave(s6, 0);
@@ -3312,7 +3313,7 @@ effectPart4:
     {
         const uint32_t rigidIndex = fVector - 0x1a90;
         isRigidDebris = wide(rigidIndex) < 0xc8ull;
-        f[12] = f[21];
+        f[12] = hitSpeed;
         call.leave(v0, isRigidDebris);
         rigidDebrisIndex = rigidIndex;
     }
@@ -3924,7 +3925,7 @@ effectPart25:
         // type: node hierswitch
         as<hierswitch>(node)->selected = 1u;
         const uint64_t hierarchy2 = hitNode.full();
-        f[12] = bozo::fmul(ctx, f[21], c0_075);
+        f[12] = bozo::fmul(ctx, hitSpeed, c0_075);
         f[13] = 0x3dcccccdu; // 0.1f
         const uint32_t game2 = sdata->game;
         const uint32_t rotation8 = self + 0x30;
@@ -4133,7 +4134,7 @@ effectPart42:
             const uint32_t debrisPos1 = self + 0x20;
             const uint32_t debrisRot1 = self + 0x30;
             f[13] = 0x3e800000u;
-            f[12] = bozo::fmul(ctx, f[21], c0_0752);
+            f[12] = bozo::fmul(ctx, hitSpeed, c0_0752);
             self = 0x1795u;
             call.leave(at, 0x3e800000);
             call.leave(a3, debrisRot1);
@@ -4208,7 +4209,7 @@ effectPart49:
         const uint32_t debrisPos2 = self + 0x20;
         // type: node2 hierswitch
         as<hierswitch>(node2)->selected = 1u;
-        f[12] = bozo::fmul(ctx, f[21], c0_0753);
+        f[12] = bozo::fmul(ctx, hitSpeed, c0_0753);
         f[13] = 0x3f000000u;
         const uint32_t game6 = sdata->game;
         const uint64_t debrisNode2 = hitNode.full();
@@ -4430,7 +4431,7 @@ effectPart62:
         const uint32_t debrisPos3 = self + 0x20;
         // type: node3 hierswitch
         as<hierswitch>(node3)->selected = 1u;
-        f[12] = bozo::fmul(ctx, f[21], c0_0754);
+        f[12] = bozo::fmul(ctx, hitSpeed, c0_0754);
         f[13] = 0x3f400000u;
         const uint32_t game7 = sdata->game;
         const uint64_t debrisNode3 = hitNode.full();
@@ -4523,7 +4524,7 @@ effectPart67:
         // type: node4 hierswitch
         as<hierswitch>(node4)->selected = 1u;
         const uint64_t hierarchy15 = hitNode.full();
-        f[12] = bozo::fmul(ctx, f[21], c0_0755);
+        f[12] = bozo::fmul(ctx, hitSpeed, c0_0755);
         f[13] = 0x3f800000u;
         const uint32_t game8 = sdata->game;
         const uint32_t rotation17 = self + 0x30;
@@ -4629,7 +4630,7 @@ effectPart73:
     }
     {
         const uint32_t game9 = sdata->game;
-        f[12] = f[21];
+        f[12] = hitSpeed;
         const uint32_t timberDebrisPool = game9 + 0x1b1e10u;
         const uint64_t dir4 = call.reg64(s2);
         const uint64_t timberSource1 = call.reg64(s1);
@@ -4706,7 +4707,7 @@ effectPart77:
         const uint32_t rotation18 = self + 0x30;
         f[20] = 0;
         const uint64_t push14 = call.reg64(s6);
-        f[12] = bozo::fmul(ctx, f[21], c0_0756);
+        f[12] = bozo::fmul(ctx, hitSpeed, c0_0756);
         f[14] = 0x3c23d70au; // 0.01f
         const uint32_t game10 = sdata->game;
         f[15] = 0x3ca3d70au; // 0.02f
@@ -4759,7 +4760,7 @@ effectPart80:
         const uint32_t debrisPos4 = self + 0x20;
         // type: node6 hierswitch
         as<hierswitch>(node6)->selected = 1u;
-        f[12] = bozo::fmul(ctx, f[21], c0_0757);
+        f[12] = bozo::fmul(ctx, hitSpeed, c0_0757);
         f[13] = 0x3e4ccccdu; // 0.2f
         const uint32_t game11 = sdata->game;
         const uint64_t debrisNode4 = hitNode.full();
@@ -4866,7 +4867,7 @@ effectPart87:
         // type: node7 hierswitch
         as<hierswitch>(node7)->selected = 1u;
         const uint64_t hierarchy17 = hitNode.full();
-        f[12] = bozo::fmul(ctx, f[21], c0_0758);
+        f[12] = bozo::fmul(ctx, hitSpeed, c0_0758);
         f[13] = 0x3dcccccdu; // 0.1f
         const uint32_t game12 = sdata->game;
         const uint32_t rotation19 = self + 0x30;
@@ -4922,7 +4923,7 @@ effectPart89:
         // type: node8 hierswitch
         as<hierswitch>(node8)->selected = 1u;
         const uint64_t hierarchy18 = hitNode.full();
-        f[12] = bozo::fmul(ctx, f[21], c0_0759);
+        f[12] = bozo::fmul(ctx, hitSpeed, c0_0759);
         f[13] = 0x3dcccccdu; // 0.1f
         const uint32_t game13 = sdata->game;
         const uint32_t rotation = self + 0x30;
@@ -4967,7 +4968,7 @@ effectPart90:
         // type: node9 hierswitch
         as<hierswitch>(node9)->selected = 1u;
         const uint64_t hierarchy19 = hitNode.full();
-        f[12] = bozo::fmul(ctx, f[21], c0_07510);
+        f[12] = bozo::fmul(ctx, hitSpeed, c0_07510);
         f[13] = 0x3dcccccdu; // 0.1f
         const uint32_t game14 = sdata->game;
         const uint32_t rotation2 = self + 0x30;
@@ -5010,7 +5011,7 @@ effectPart91:
         // type: node10 hierswitch
         as<hierswitch>(node10)->selected = 1u;
         const uint64_t debrisNode5 = hitNode.full();
-        f[12] = bozo::fmul(ctx, f[21], c0_07511);
+        f[12] = bozo::fmul(ctx, hitSpeed, c0_07511);
         f[13] = 0x3e4ccccdu; // 0.2f
         const uint32_t game15 = sdata->game;
         const uint32_t debrisRot5 = self + 0x30;
@@ -5063,7 +5064,7 @@ effectPart92:
         // type: node11 hierswitch
         as<hierswitch>(node11)->selected = 1u;
         const uint64_t hierarchy3 = hitNode.full();
-        f[12] = bozo::fmul(ctx, f[21], c0_07512);
+        f[12] = bozo::fmul(ctx, hitSpeed, c0_07512);
         f[13] = 0x3dcccccdu; // 0.1f
         const uint32_t game16 = sdata->game;
         const uint32_t rotation3 = self + 0x30;
@@ -5126,7 +5127,7 @@ effectPart93:
     }
     {
         const uint32_t game17 = sdata->game;
-        f[12] = f[21];
+        f[12] = hitSpeed;
         const uint32_t timberDebrisPool2 = game17 + 0x1b1e10u;
         const uint64_t dir2 = call.reg64(s2);
         const uint64_t timberSource2 = call.reg64(s1);
@@ -5191,7 +5192,7 @@ effectPart97:
     }
     {
         const uint32_t game18 = sdata->game;
-        f[12] = f[21];
+        f[12] = hitSpeed;
         const uint32_t timberDebrisPool3 = game18 + 0x1b1e10u;
         const uint64_t dir3 = call.reg64(s2);
         const uint64_t timberSource3 = call.reg64(s1);
@@ -5250,7 +5251,7 @@ afterHierSetSwitch1:
     call.move(a1, s4);
     call.leave(a0, sdata->game);
     call.leave(a3, self + 0x30);
-    f[12] = bozo::fmul(ctx, f[21], c0_07513);
+    f[12] = bozo::fmul(ctx, hitSpeed, c0_07513);
     f[14] = 0x3c23d70au; // 0.01f
     f[15] = 0x3ca3d70au; // 0.02f
     call.move(t0, s6);
@@ -5339,7 +5340,7 @@ afterHierSetSwitch2:
     call.move(a1, s4);
     call.leave(a0, sdata->game);
     call.leave(a3, self + 0x30);
-    f[12] = bozo::fmul(ctx, f[21], c0_07514);
+    f[12] = bozo::fmul(ctx, hitSpeed, c0_07514);
     f[14] = 0x3c23d70au; // 0.01f
     f[13] = 0;
     call.move(t0, s6);
@@ -5468,7 +5469,7 @@ afterHierSetSwitch3:
         const uint64_t position2 = call.reg64(s0);
         fxVecZ = 0x3f860419u; // 1.047f
         f[0] = fxVecZ;
-        f[12] = bozo::fmul(ctx, f[21], 0x40400000u);
+        f[12] = bozo::fmul(ctx, hitSpeed, 0x40400000u);
         const uint32_t game20 = sdata->game;
         const uint32_t push18 = call.sp() + offsetof(DestructibleDoEffectFrame, fxVec);
         f[14] = 0x3a83126fu; // 0.001f
@@ -5527,7 +5528,7 @@ effectPart113:
         // type: node12 hierswitch
         as<hierswitch>(node12)->selected = 1u;
         const uint64_t debrisNode6 = hitNode.full();
-        f[12] = bozo::fmul(ctx, f[21], c0_07515);
+        f[12] = bozo::fmul(ctx, hitSpeed, c0_07515);
         f[13] = 0x3e4ccccdu; // 0.2f
         const uint32_t game23 = sdata->game;
         const uint32_t debrisRot6 = self + 0x30;
@@ -5647,7 +5648,7 @@ effectPart120:
         // type: node13 hierswitch
         as<hierswitch>(node13)->selected = 1u;
         const uint64_t hierarchy5 = hitNode.full();
-        f[12] = bozo::fmul(ctx, f[21], c0_07516);
+        f[12] = bozo::fmul(ctx, hitSpeed, c0_07516);
         f[13] = 0x3e4ccccdu; // 0.2f
         const uint32_t game27 = sdata->game;
         const uint32_t rotation5 = self + 0x30;
@@ -5690,7 +5691,7 @@ effectPart121:
             const uint64_t debrisNode7 = hitNode.full();
             f[20] = 0;
             const uint32_t debrisRot7 = self + 0x30;
-            f[12] = bozo::fmul(ctx, f[21], c0_07517);
+            f[12] = bozo::fmul(ctx, hitSpeed, c0_07517);
             f[13] = 0x3f400000u;
             const uint32_t game28 = sdata->game;
             const uint64_t debrisPush7 = call.reg64(s6);
@@ -5748,7 +5749,7 @@ effectPart122:
     fVector = call.reg(s0);
     call.leave(a0, sdata->game);
     call.move(a1, s4);
-    f[12] = bozo::fmul(ctx, f[21], c0_07518);
+    f[12] = bozo::fmul(ctx, hitSpeed, c0_07518);
     f[13] = 0x3ecccccdu; // 0.4f
     f[14] = 0x3c23d70au; // 0.01f
     call.move(t0, s6);
@@ -5813,7 +5814,7 @@ effectPart123:
     c0_07519 = 0x3d99999au; // 0.075f
     f[13] = 0x3ecccccdu; // 0.4f
     call.move(a1, s4);
-    f[12] = bozo::fmul(ctx, f[21], c0_07519);
+    f[12] = bozo::fmul(ctx, hitSpeed, c0_07519);
     f[14] = 0x3c23d70au; // 0.01f
     f[15] = 0x3ca3d70au; // 0.02f
     if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris23, {argIn64(t0, call.reg64(s6)), argIn64(a2, call.reg64(s0)), argIn(a3, self + 0x30), argIn(t1, 0x168)})) return;
@@ -5870,7 +5871,7 @@ effectPart124:
         c0_07520 = 0x3d99999au; // 0.075f
         f[13] = 0x3ecccccdu; // 0.4f
         call.move(a1, s4);
-        f[12] = bozo::fmul(ctx, f[21], c0_07520);
+        f[12] = bozo::fmul(ctx, hitSpeed, c0_07520);
         f[14] = 0x3c23d70au; // 0.01f
         f[15] = 0x3ca3d70au; // 0.02f
         if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris24, {argIn64(t0, call.reg64(s6)), argIn64(a2, call.reg64(s0)), argIn(a3, self + 0x30), argIn(t1, 0x168)})) return;
@@ -5956,7 +5957,7 @@ afterIsInteractiveAVehicle5:
         const uint64_t push4 = call.reg64(s6);
         // type: node15 hierswitch
         as<hierswitch>(node15)->selected = call.reg(s3);
-        f[12] = bozo::fmul(ctx, f[21], c0_07521);
+        f[12] = bozo::fmul(ctx, hitSpeed, c0_07521);
         f[14] = 0x3c23d70au; // 0.01f
         const uint32_t game33 = sdata->game;
         f[13] = 0;
@@ -6088,7 +6089,7 @@ effectPart135:
             // type: node16 hierswitch
             as<hierswitch>(node16)->selected = call.reg(v0);
             const uint64_t push5 = call.reg64(s6);
-            f[12] = bozo::fmul(ctx, f[21], c0_07522);
+            f[12] = bozo::fmul(ctx, hitSpeed, c0_07522);
             f[13] = 0x3e4ccccdu; // 0.2f
             const uint32_t game38 = sdata->game;
             f[14] = 0x3c23d70au; // 0.01f
@@ -6177,7 +6178,7 @@ afterIsInteractiveAVehicle6:
         // type: node17 hierswitch
         as<hierswitch>(node17)->selected = call.reg(s2);
         const uint64_t hierarchy8 = hitNode.full();
-        f[12] = bozo::fmul(ctx, f[21], c0_07523);
+        f[12] = bozo::fmul(ctx, hitSpeed, c0_07523);
         f[13] = 0x3f000000u;
         const uint32_t game42 = sdata->game;
         const uint64_t push6 = call.reg64(s6);
@@ -6253,7 +6254,7 @@ effectPart137:
             c0_07524 = 0x3d99999au; // 0.075f
             // type: v0 hierswitch
             as<hierswitch>(call.reg(v0))->selected = call.reg(s2);
-            f[12] = bozo::fmul(ctx, f[21], c0_07524);
+            f[12] = bozo::fmul(ctx, hitSpeed, c0_07524);
             f[14] = 0x3c23d70au; // 0.01f
             const uint32_t game46 = sdata->game;
             const uint64_t debrisPush8 = call.reg64(s6);
@@ -6353,7 +6354,7 @@ effectPart141:
         c0_07525 = 0x3d99999au; // 0.075f
         const uint64_t push7 = call.reg64(s6);
         const uint32_t game49 = sdata->game;
-        f[12] = bozo::fmul(ctx, f[21], c0_07525);
+        f[12] = bozo::fmul(ctx, hitSpeed, c0_07525);
         f[13] = 0x3e4ccccdu; // 0.2f
         const uint32_t driveInBlock5 = game49 + 0x1a8000u;
         f[14] = 0x3c23d70au; // 0.01f

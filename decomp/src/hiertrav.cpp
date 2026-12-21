@@ -101,6 +101,8 @@ TMB_ROUTINE(0x1d51e0, "hierTraverseAsm", calls, none)
     {
         kHierAnimTransNode = 0x1d3ec8, kHierBurnManKludge = 0x1d4188, kHierLightNode = 0x1d4210, kHierKillLocator = 0x1d4390, kHierParticleNode = 0x1d4498, kHierScaleNode = 0x1d45c8, kHierCtrlNode = 0x1d4ab8, kPktAddVu1ObjAsm = 0x1eaae8, kPktLinkAlphaObjAsm = 0x1eaf84, kTexmActivateTextureAsm = 0x1fb9f0, kSkeletonTraverse = 0x2017b8, kFlushCache = 0x223820, kAfterHierKillLocator = 0x1d5318, kAfterHierBurnManKludge = 0x1d5378, kAfterSkeletonTraverse = 0x1d5430, kAfterTexmActivateTextureAsm = 0x1d553c, kAfterPktAddVu1ObjAsm1 = 0x1d55b0, kAfterFlushCache = 0x1d55d8, kAfterPktAddVu1ObjAsm2 = 0x1d56d0, kAfterPktLinkAlphaObjAsm = 0x1d5708, kAfterHierCtrlNode = 0x1d5a6c, kAfterHierAnimTransNode = 0x1d5a84, kAfterHierLightNode = 0x1d5b28, kAfterHierParticleNode = 0x1d5b40, kAfterHierScaleNode = 0x1d5b9c, kNextNode = 0x1d5278, kLinkAlpha = 0x1d552c, kTextureLoop = 0x1d5644, kMipTagLoop = 0x1d5670, kLodLoop = 0x1d5858, kFinish = 0x1d5320, kPopStack = 0x1d5a00, kSetLodFlag = 0x1d5270, kTransformNode = 0x1d5358, kBurnManMatrixLoaded = 0x1d5370, kTransformCull = 0x1d5380, kTransformVisible = 0x1d53cc, kTransformPush = 0x1d53e4, kObjectNode = 0x1d5418, kAlphaList = 0x1d547c, kObjectFlags = 0x1d549c, kObjectDraw = 0x1d54bc, kObjectBounds = 0x1d54fc, kObjectBoundsSaved = 0x1d5508, kObjectQueue = 0x1d551c, kAddVu1Obj = 0x1d554c, kSameContext = 0x1d5590, kQueueObj = 0x1d55a8, kKickDma = 0x1d55d0, kKickDmaTadr = 0x1d5608, kUploadTextures = 0x1d5638, kTexturesQueued = 0x1d568c, kQueueObjTextured = 0x1d56c8, kObjectDone = 0x1d5728, kSwitchNode4 = 0x1d5738, kSwitchNode20 = 0x1d5750, kMatrixNode = 0x1d5770, kMatrixPush = 0x1d57c0, kLodNode = 0x1d5808, kLodRanges = 0x1d5834, kLodPush = 0x1d58c8, kLodNext = 0x1d58ec, kTranslateNode = 0x1d5914, kTranslatePush = 0x1d593c, kListNode19 = 0x1d5988, kListNode13 = 0x1d59c4, kPopNext = 0x1d5a44, kPopDone = 0x1d5a54, kCtrlNode = 0x1d5a5c, kAnimTransNode = 0x1d5a74, kAnimTransPush = 0x1d5ad8, kLightNode = 0x1d5b18, kLightCall = 0x1d5b20, kParticleNode = 0x1d5b30, kParticleCall = 0x1d5b38, kLoadMatrix = 0x1d5b48, kScaleNode = 0x1d5b84, kScalePush = 0x1d5bc4
     };
+    const RegVar dmacPage{call, s6}; // s6, role 4
+    const RegVar nodeDrawFlags{call, fp}; // fp, role 1
     const RegVar scratchpadBase{call, s0}; // s0
     const RegVar stackFrame{call, s1}; // s1
     const RegVar nodeDepth{call, s2}; // s2
@@ -535,16 +537,16 @@ afterSkeletonTraverse:
         ctx->pc = 0x1d5448;
         bozo_vu0_callms(call.ram, call.ctx, call.rt, 0x278);
     }
-    call.leave64(fp, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(currentNode)->drawFlags))));
+    nodeDrawFlags.setFull(static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(currentNode)->drawFlags))));
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5450))
         call.leave(sp, 0 + 0);
     as<HierScratchpad>(scratchpadBase)->savedGp = call.reg64(gp);
-    call.leave64(v0, call.reg64(fp) & 0xc000ull);
+    call.leave64(v0, nodeDrawFlags.full() & 0xc000ull);
     call.leave(gp, scratchpadBase + 0x300);
     if (call.reg64(v0) != 0)
     {
         call.leave(t1, as<HierScratchpad>(scratchpadBase)->alpCount);
-        if (static_cast<int64_t>(call.reg64(fp)) >= 0)
+        if (static_cast<int64_t>(nodeDrawFlags.full()) >= 0)
         {
             bozo::fcompare(ctx, bozo::ps2f::lt(zero, nodeFade));
             if (!bozo::fcond(ctx))
@@ -593,7 +595,7 @@ objectDraw:
         const uint64_t textureIds = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(element<&hierobject::textureIds>(textureIdsAt))));
         const uint32_t alphaPktAt = call.reg(gp) + 0;
         const uint32_t texActivateArg = as<HierScratchpad>(scratchpadBase)->texActivateArg;
-        t8Value = call.reg64(fp) & 0x1ull;
+        t8Value = nodeDrawFlags.full() & 0x1ull;
         call.leave64(a0, textureIds);
         call.leave(a1, objectDataAt);
         call.leave(a2, alphaPktAt);
@@ -719,7 +721,7 @@ queueObj:
 afterPktAddVu1ObjAsm1:
     // type: s0 HierScratchpad
     call.leave(t1, as<HierScratchpad>(scratchpadBase)->clear70);
-    call.leave(s6, 0x10000000);
+    dmacPage = 0x10000000;
     call.leave(t0, as<HierScratchpad>(scratchpadBase)->dmaKicked);
     if (call.reg64(t1) != 0)
         goto afterPktLinkAlphaObjAsm;
@@ -737,7 +739,7 @@ afterFlushCache:
     {
         as<HierScratchpad>(scratchpadBase)->queuedObjs = 0;
         const uint32_t objBufferIndex = as<HierScratchpad>(scratchpadBase)->objPkt[0].bufferIndex;
-        const uint64_t dmaChannelBase = call.reg64(s6) | 0x9000ull;
+        const uint64_t dmaChannelBase = dmacPage.full() | 0x9000ull;
         const uint32_t buffer0 = as<HierScratchpad>(scratchpadBase)->objPkt[0].buffers[0];
         const uint32_t nextBufferIndex = wide(objBufferIndex) < 0x1ull;
         const uint32_t buffer1 = as<HierScratchpad>(scratchpadBase)->objPkt[0].buffers[1];
@@ -762,7 +764,7 @@ kickDmaTadr:
         tmb::decomp::lifted::st<uint32_t>(call, (call.reg(t0) + 0x30), call.reg(t2)); // D1_TADR 0x10009030
     {
         as<HierScratchpad>(scratchpadBase)->objPkt[0].cursor = call.reg(t3);
-        const uint64_t dmacBase = 0xe000ull | call.reg64(s6);
+        const uint64_t dmacBase = 0xe000ull | dmacPage.full();
         as<HierScratchpad>(scratchpadBase)->objPkt[0].bufferIndex = call.reg(t4);
         call.leave64(t7, dmacBase);
         call.leave(t8, 2);

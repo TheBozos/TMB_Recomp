@@ -50,6 +50,14 @@ TMB_ROUTINE(0x139580, "loadPoints__9HeliPTool", calls, none)
     {
         kRegen = 0x139390, kFormatFilename = 0x162b48, kGetLevelName = 0x162d68, kReadFile1c21d0 = 0x1c21d0, kMemcpy21d008 = 0x21d008, kPrintf21d1c8 = 0x21d1c8, kAfterGetLevelName = 0x1395b0, kAfterFormatFilename = 0x1395c8, kAfterRead = 0x1395d4, kAfterReportMissing = 0x1395ec, kAfterReportVersion = 0x139628, kAfterCopyPoints = 0x139670, kAfterCopyRow = 0x139690, kAfterCopyGrid = 0x1396a4, kAfterRegen = 0x1396dc, kNextHeli = 0x1396b0
     };
+    const RegVar levelName{call, s0}; // s0, role 1
+    const RegVar pointGrid{call, s0}; // s0, role 3
+    const RegVar gridSource{call, s0}; // s0, role 4
+    const RegVar helisLeft{call, s0}; // s0, role 5,6
+    const RegVar gridWidth{call, s1}; // s1, role 1
+    const RegVar gridHeight{call, s2}; // s2, role 1
+    const RegVar heliPoints{call, s4}; // s4, role 1
+    const RegVar livesTable{call, s5}; // s5, role 1
     const RegVar heliCursor{call, s3}; // s3
     uint32_t heliPointsAtSaved = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t livesTableAtSaved = call.reg(s5); // what s5 holds (a resume re-enters here)
@@ -90,12 +98,12 @@ TMB_ROUTINE(0x139580, "loadPoints__9HeliPTool", calls, none)
         const uint32_t shell = sdata->shell;
         as<HeliPToolLoadPointsFrame>(call.sp())->savedS1 = call.reg64(s1);
         call.leave(a0, shell);
-        call.leave(s0, 0x4faa08u);
+        levelName = 0x4faa08u;
     }
     if (call.callGuest(8, kGetLevelName, kAfterGetLevelName)) return;
 afterGetLevelName:
     {
-        const uint64_t out = call.reg64(s0);
+        const uint64_t out = levelName.full();
         const uint64_t dir = call.reg64(v0);
         const uint64_t nameBuffer = call.reg64(sp);
         if (call.callGuest(8, kFormatFilename, kAfterFormatFilename, {argIn64(a0, nameBuffer), argIn64(a1, out), argIn64(a2, dir), argIn(a3, 0x4faa10u)})) return;
@@ -124,8 +132,8 @@ checkVersion:
         call.leave64(v1, 0x1a9c20ull);
         call.leave64(a0, expectedVersion);
         call.leave(a1, version);
-        call.leave(s4, heliPointsAt);
-        heliPointsAtSaved = call.reg(s4);
+        heliPoints = heliPointsAt;
+        heliPointsAtSaved = heliPoints;
     }
     if (wide(version) != expectedVersion)
     {
@@ -150,38 +158,38 @@ checkVersion:
             call.leave(a0, destination);
             call.leave64(a1, 0x900005ull);
             call.leave64(s0, fileRecordsAt);
-            call.leave(s5, livesTableAt);
-            livesTableAtSaved = call.reg(s5);
+            livesTable = livesTableAt;
+            livesTableAtSaved = livesTable;
         }
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, static_cast<uint32_t>(pointCountByte), 0x30u));
         heliCursor = heliPointsAtSaved + 0x630;
         helicopter = heliCursor;
-        call.leave(s0, call.reg(v0) + static_cast<uint32_t>(fileRecordsAt));
+        pointGrid = call.reg(v0) + static_cast<uint32_t>(fileRecordsAt);
         if (call.callGuest(8, kMemcpy21d008, kAfterCopyPoints, {argIn64(a2, call.reg64(v0))})) return;
     afterCopyPoints:
         {
-            const uint32_t width = as<HeliPointGrid>(call.reg(s0))->width;
-            const uint64_t destination2 = call.reg64(s5);
-            const uint32_t heliPointGrid = call.reg(s0) + 1;
+            const uint32_t width = as<HeliPointGrid>(pointGrid)->width;
+            const uint64_t destination2 = livesTable.full();
+            const uint32_t heliPointGrid = pointGrid + 1;
             const uint32_t height = as<HeliPointGrid>(heliPointGrid - 0x1)->height;
             const uint32_t source = heliPointGrid + 1;
             call.leave64(a0, destination2);
             call.leave(a1, source);
             call.leave(a2, width);
-            call.leave(s0, source);
-            call.leave(s1, width);
-            widthSaved = call.reg(s1);
-            call.leave(s2, height);
-            heightSaved = call.reg(s2);
+            gridSource = source;
+            gridWidth = width;
+            widthSaved = gridWidth;
+            gridHeight = height;
+            heightSaved = gridHeight;
         }
         if (call.callGuest(8, kMemcpy21d008, kAfterCopyRow)) return;
     afterCopyRow:
         bozo::mult(ctx->hi, ctx->lo, widthSaved, heightSaved);
-        if (call.callGuest(8, kMemcpy21d008, kAfterCopyGrid, {argIn(a1, call.reg(s0) + widthSaved), argIn64(a2, ctx->lo), argIn(a0, heliPointsAtSaved + 7)})) return;
+        if (call.callGuest(8, kMemcpy21d008, kAfterCopyGrid, {argIn(a1, gridSource + widthSaved), argIn64(a2, ctx->lo), argIn(a0, heliPointsAtSaved + 7)})) return;
     afterCopyGrid:
-        call.leave(s0, fieldAt<&Helicopters::count>(heliPointsAtSaved + 0x930));
+        helisLeft = fieldAt<&Helicopters::count>(heliPointsAtSaved + 0x930);
         call.leave64(ra, as<HeliPToolLoadPointsFrame>(call.sp())->savedRa);
-        if (call.reg64(s0) != 0)
+        if (helisLeft.full() != 0)
         {
             while (true)
             {
@@ -189,7 +197,7 @@ checkVersion:
                 {
                     const uint64_t kind = static_cast<uint64_t>(static_cast<int8_t>(as<Helicopter>(helicopter)->kind));
                     const uint64_t heliSaved = heliCursor.full();
-                    const uint32_t heliLeft = call.reg(s0) - 0x1;
+                    const uint32_t heliLeft = helisLeft - 0x1;
                     const uint32_t kindOffset = static_cast<uint32_t>(kind) << 2;
                     const uint32_t livesAt = livesTableAtSaved + static_cast<uint32_t>(kind);
                     const uint32_t startPointsOffset = kindOffset + 7;
@@ -201,13 +209,13 @@ checkVersion:
                     call.leave(v1, startPoints);
                     call.leave64(a0, heliSaved);
                     call.leave(a1, lives);
-                    call.leave(s0, heliLeft);
+                    helisLeft = heliLeft;
                 }
                 if (call.callGuest(8, kRegen, kAfterRegen)) return;
             afterRegen:
                 heliCursor = helicopter + 0x100;
                 helicopter = heliCursor;
-                if (call.reg64(s0) == 0)
+                if (helisLeft.full() == 0)
                     break;
                 if (call.checkpoint(32, kNextHeli)) return;
             }

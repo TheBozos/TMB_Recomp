@@ -402,6 +402,7 @@ body of a `for` without braces): v65's first run missed that in `uiFlashButtonLe
 | protos (every called routine) | prototype comments for all 926 called routines that had none (agents, from bodies, headers, mangling and callers; specs\protos2-out*.txt): 873 headers' leading prototypes replaced, 53 added; 179 locals | v83 |
 | ownparams | a routine's first use of an argument register, when a copy into a generic local, takes its own prototype's parameter name (502), and the passes again (67 saved, 15 renames) | v84 |
 | saved (counters) | a saved register whose every write is a constant or itself plus/minus one constant: `index` (step 1), `cursor`, `remaining` (27) | v85 |
+| localspec (agents) | generic locals named by agents reading each routine (specs\locals-*.txt, `0xADDR|old|new`, applied by tools/tmb_decomp_localspec.py as clash-checked pure renames): weap, ui, sound, particle: 3,763 | v86 |
 
 ## Done
 

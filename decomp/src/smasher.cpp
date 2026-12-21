@@ -279,7 +279,7 @@ nextCar:
         vehicle = element<&Smashers::caughtCars>(slot);
         // type: vehicle Vehicle
         const uint64_t a0Value2 = call.reg64(sp);
-        f[12] = call.read<uint32_t>(0x4f8ef8); // 1323.0f
+        f[12] = 0x44a56000u; // 1323.0f
         const uint32_t s4Value = count - 0x1;
         f[13] = 0x434f0000u;
         f[14] = 0x42280000u;

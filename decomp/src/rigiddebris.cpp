@@ -1872,12 +1872,12 @@ afterInitCS:
 cylinder:
     // type: v0 GameConst -0x4780
     {
-        f[12] = call.read<uint32_t>(0x4f8df8); // 1.69f
+        f[12] = 0x3fd851ecu; // 1.69f
         const uint32_t v1Value5 = call.reg(v0) + 0x7860;
         const uint64_t rigidDebrisCylinderVector = element<&GameConst::rigidDebrisCylinderVector>(call.reg(v0) + 0x7860);
         const uint64_t rigidDebrisCylinderVector2 = element<&GameConst::rigidDebrisCylinderVector>(v1Value5 + 0x8);
         const uint64_t s1Value = call.reg64(s1);
-        f[13] = call.read<uint32_t>(0x4f8dfc); // 4.74f
+        f[13] = 0x4097ae14u; // 4.74f
         const uint64_t a1Value3 = call.reg64(sp);
         f[14] = 0x41000000u;
         as<RigidDebrisInitFromDestructibleFrame>(call.sp())->cylinderAxis = rigidDebrisCylinderVector;
@@ -1891,39 +1891,39 @@ cylinder:
     }
     if (call.callGuest(8, kConfigCylinder, kAfterConfigCylinder)) return;
 afterConfigCylinder:
-    f[12] = call.read<uint32_t>(0x4f8e00); // 0.8f
-    f[13] = call.read<uint32_t>(0x4f8e04); // 0.7f
+    f[12] = 0x3f4ccccdu; // 0.8f
+    f[13] = 0x3f333333u; // 0.7f
     call.move(a0, s1);
     if (call.callGuest(8, kSetFriction, kAfterSetFriction1)) return;
 afterSetFriction1:
     f[12] = 0;
-    f[14] = call.read<uint32_t>(0x4f8e08); // 0.33f
+    f[14] = 0x3ea8f5c3u; // 0.33f
     call.leave(a0, self + 0x20);
     goto centerOfMass;
 box1:
-    f[12] = call.read<uint32_t>(0x4f8e0c); // -2.555f
-    f[13] = call.read<uint32_t>(0x4f8e10); // -1.629f
-    f[14] = call.read<uint32_t>(0x4f8e14); // -1.372f
-    f[15] = call.read<uint32_t>(0x4f8e18); // 2.555f
-    f[16] = call.read<uint32_t>(0x4f8e1c); // 1.629f
-    f[17] = call.read<uint32_t>(0x4f8e20); // 3.784f
+    f[12] = 0xc023851fu; // -2.555f
+    f[13] = 0xbfd08312u; // -1.629f
+    f[14] = 0xbfaf9db2u; // -1.372f
+    f[15] = 0x4023851fu; // 2.555f
+    f[16] = 0x3fd08312u; // 1.629f
+    f[17] = 0x40722d0eu; // 3.784f
     call.move(a0, s1);
     goto configBox;
 box2:
-    f[12] = call.read<uint32_t>(0x4f8e24); // -7.1f
+    f[12] = 0xc0e33333u; // -7.1f
     call.move(a0, s1);
-    f[13] = call.read<uint32_t>(0x4f8e28); // -2.39f
-    f[14] = call.read<uint32_t>(0x4f8e2c); // -2.72f
-    f[15] = call.read<uint32_t>(0x4f8e30); // 7.1f
-    f[16] = call.read<uint32_t>(0x4f8e34); // 2.39f
-    f[17] = call.read<uint32_t>(0x4f8e38); // 2.72f
+    f[13] = 0xc018f5c3u; // -2.39f
+    f[14] = 0xc02e147bu; // -2.72f
+    f[15] = 0x40e33333u; // 7.1f
+    f[16] = 0x4018f5c3u; // 2.39f
+    f[17] = 0x402e147bu; // 2.72f
 configBox:
     call.leave(at, 0x40a00000); // 5.0f
     f[18] = 0x40a00000u;
      if (call.callGuest(8, kConfigBox, kAfterConfigBox)) return;
 afterConfigBox:
-    f[12] = call.read<uint32_t>(0x4f8e3c); // 0.2f
-    f[13] = call.read<uint32_t>(0x4f8e40); // 0.05f
+    f[12] = 0x3e4ccccdu; // 0.2f
+    f[13] = 0x3d4ccccdu; // 0.05f
     call.move(a0, s1);
     if (call.callGuest(8, kSetFriction, kAfterSetFriction2)) return;
 afterSetFriction2:
@@ -1938,14 +1938,14 @@ centerOfMass:
     f[13] = f[12];
     if (call.callGuest(8, kSetCenterOfMass, kAfterSetCenterOfMass)) return;
 afterSetCenterOfMass:
-    hitBounce = call.read<uint32_t>(0x4f8e44); // 0.1f
+    hitBounce = 0x3dcccccdu; // 0.1f
     f[0] = hitBounce;
     as<RigidDebris>(self)->hitBounce = hitBounce;
     goto afterReport;
 pyramid:
     {
         f[12] = 0x40400000u;
-        f[13] = call.read<uint32_t>(0x4f8e48); // 3.8f
+        f[13] = 0x40733333u; // 3.8f
         f[14] = 0x3f800000u;
         const uint64_t s1Value2 = call.reg64(s1);
         call.leave(at, 0x3f800000);
@@ -1954,7 +1954,7 @@ pyramid:
     if (call.callGuest(8, kConfigPyramid, kAfterConfigPyramid)) return;
 afterConfigPyramid:
     {
-        f[12] = call.read<uint32_t>(0x4f8e4c); // 0.6f
+        f[12] = 0x3f19999au; // 0.6f
         f[13] = 0x3f000000u;
         const uint64_t s1Value3 = call.reg64(s1);
         call.leave(at, 0x3f000000);
@@ -1962,7 +1962,7 @@ afterConfigPyramid:
     }
     if (call.callGuest(8, kSetFriction, kAfterSetFriction3)) return;
 afterSetFriction3:
-    hitBounce2 = call.read<uint32_t>(0x4f8e50); // 0.03f
+    hitBounce2 = 0x3cf5c28fu; // 0.03f
     f[0] = hitBounce2;
     as<RigidDebris>(self)->hitBounce = hitBounce2;
     goto afterReport;
@@ -2044,10 +2044,10 @@ TMB_ROUTINE(0x15ab30, "configCylinder__11RigidDebrisfffP8_fvector", calls, none)
     default:
         return;
     }
-    cminus32_17 = call.read<uint32_t>(0x4f8e9c); // -32.17f
+    cminus32_17 = 0xc200ae14u; // -32.17f
     call.leave(sp, call.sp() - 0x90);
     {
-        c1_9 = call.read<uint32_t>(0x4f8ea0); // 1.9f
+        c1_9 = 0x3ff33333u; // 1.9f
         f[1] = c1_9;
         product = bozo::fmul(ctx, f[14], cminus32_17);
         as<RigidDebrisConfigCylinderFrame>(call.sp())->savedS2 = call.reg64(s2);
@@ -2450,7 +2450,7 @@ nextPush:
             call.leave(s4, call.reg(s4) + 1);
             goto pushDone;
         }
-        c0_001 = call.read<uint32_t>(0x4f8eb4); // 0.001f
+        c0_001 = 0x3a83126fu; // 0.001f
         call.leave(a0, call.sp() + offsetof(RigidDebrisUpdateFrame, scaledNormalX));
         call.leave(a1, hdResult + 0x10);
         f[12] = bozo::fadd(ctx, f[1], c0_001);
@@ -2595,7 +2595,7 @@ nextContact:
         }
     afterInitFromDestructible:
         {
-            f[12] = call.read<uint32_t>(0x4f8eb8); // 0.6f
+            f[12] = 0x3f19999au; // 0.6f
             const uint64_t s6Value3 = call.reg64(s6);
             f[13] = 0x3f000000u;
             const uint32_t other = call.reg(s0) + 0x20;
@@ -2689,7 +2689,7 @@ bounceSound:
     }
     if (call.callGuest(8, kPlayRigidDebrisSoundBounce, kAfterPlayRigidDebrisSoundBounce)) return;
 afterPlayRigidDebrisSoundBounce:
-    c1_64 = call.read<uint32_t>(0x4f8ebc); // 1.64f
+    c1_64 = 0x3fd1eb85u; // 1.64f
     f[0] = c1_64;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], c1_64));
     restCount2 = as<RigidDebris>(call.reg(s2))->restCount;

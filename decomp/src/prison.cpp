@@ -648,15 +648,15 @@ TMB_ROUTINE(0x157fc0, "prisonUpdateBowWaves__Fv", leaf, none)
     {
         asFloat = bozo::ps2f::fromInt(step);
         const uint32_t product = bozo::fmul(ctx, asFloat, asFloat);
-        const uint32_t f0Value = call.read<uint32_t>(0x4f8d6c); // 0.15
-        const uint32_t f1Value = call.read<uint32_t>(0x4f8d70); // 6.5e-5
+        const uint32_t f0Value = 0x3e19999au; // 0.15
+        const uint32_t f1Value = 0x3888509cu; // 6.5e-5
         const uint32_t product2 = bozo::fmul(ctx, asFloat, f0Value);
         const uint32_t cminus270 = 0xc3870000u; // -270
         const uint32_t product3 = bozo::fmul(ctx, product, f1Value);
         const uint32_t c446 = 0x43df0000u; // 446
-        const uint32_t f1Value2 = call.read<uint32_t>(0x4f8d74); // -2002.5
+        const uint32_t f1Value2 = 0xc4fa5000u; // -2002.5
         const uint32_t sum = bozo::fadd(ctx, product2, cminus270);
-        const uint32_t f4Value = call.read<uint32_t>(0x4f8d78); // 1997.5
+        const uint32_t f4Value = 0x44f9b000u; // 1997.5
         const uint32_t sum2 = bozo::fadd(ctx, asFloat, c446);
         const uint32_t sum3 = bozo::fadd(ctx, asFloat, f1Value2);
          // type: starb FVector
@@ -688,7 +688,7 @@ TMB_ROUTINE(0x157fc0, "prisonUpdateBowWaves__Fv", leaf, none)
     if (!bozo::fcond(ctx))
     {
         {
-            const uint32_t f0Value2 = call.read<uint32_t>(0x4f8d7c); // 9.765625e-5
+            const uint32_t f0Value2 = 0x38cccccdu; // 9.765625e-5
             atValue = 0x3e800000u; // 0.25
             const uint32_t f1Value3 = atValue;
             const uint32_t product4 = bozo::fmul(ctx, asFloat, f0Value2);
@@ -767,7 +767,7 @@ TMB_ROUTINE(0x157e80, "prisonAddNode__6PrisoniP9_hierhead", calls, none)
         if (id == 10200)
         {
             as<Prison>(prison)->islandNode = node;
-            const uint32_t far = call.read<uint32_t>(0x4f8d68); // 6000
+            const uint32_t far = 0x45bb8000u; // 6000
             call.ctx->fu[0] = far;
             call.write<uint32_t>(node + 0x14, far);
         }
@@ -872,7 +872,7 @@ TMB_ROUTINE(0x158578, "prisonUpdateIslandTrans__6Prison", calls, none)
     if (call.callGuest(8, kUpdateBowWaves, kWaved))
         return;
 waved:
-    f[20] = call.read<uint32_t>(0x4f8d84); // 2/3
+    f[20] = 0x3f2aaaabu; // 2/3
     islandSpeed = as<Prison>(self)->islandSpeed;
     f[12] = islandSpeed;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], islandSpeed));
@@ -900,7 +900,7 @@ waved:
             sdata->portHandle = call.reg(s1);
             f[12] = as<Prison>(self)->islandSpeed;
         }
-        f[14] = call.read<uint32_t>(0x4f8d88); // 0.002
+        f[14] = 0x3b03126fu; // 0.002
         f[13] = f[20];
     }
     else
@@ -911,10 +911,10 @@ waved:
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0x42c80000u));
         if (!bozo::fcond(ctx))
             goto sink;
-        f[13] = call.read<uint32_t>(0x4f8d8c); // 0.05
-        f[14] = call.read<uint32_t>(0x4f8d90); // 0.005
+        f[13] = 0x3d4ccccdu; // 0.05
+        f[14] = 0x3ba3d70au; // 0.005
     }
-    f[15] = call.read<uint32_t>(0x4f8d94); // 1e-4
+    f[15] = 0x38d1b717u; // 1e-4
     if (call.callGuest(8, kSmoothEasyIn, kEased))
         return;
 eased:
@@ -987,9 +987,9 @@ TMB_ROUTINE(0x159010, "prisonTriggerCraneDestruct__6Prisonb", calls, v0)
             f[3] = 0xc3600000u; // -224
             flags = as<Prison>(static_cast<uint32_t>(prison))->craneFlags;
             const uint32_t a0Value2 = flags;
-            f[2] = call.read<uint32_t>(0x4f8d98); // 2477
+            f[2] = 0x451ad000u; // 2477
             f[1] = 0x43600000u;                   // 224
-            f[0] = call.read<uint32_t>(0x4f8d9c); // 2474
+            f[0] = 0x451aa000u; // 2474
             const uint64_t s0Value = prison;
             self = static_cast<uint32_t>(s0Value);
             const uint64_t s1Value = a1Value;
@@ -1147,7 +1147,7 @@ moved:
     if (island == 0)
         goto done;
     f[1] = call.read<uint32_t>(island + 0x14);
-    f[0] = call.read<uint32_t>(0x4f8d80);
+    f[0] = 0x453b8000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     if (bozo::fcond(ctx))
     {
@@ -1313,7 +1313,7 @@ TMB_ROUTINE(0x1597b8, "initAfter__17ElectrocutionPeds", calls, none)
         as<ElectrocutionPedsInitAfterFrame>(call.sp())->savedF20 = f[20];
         as<ElectrocutionPeds>(static_cast<uint32_t>(electrocutionPeds))->timer = 0;
         as<ElectrocutionPeds>(static_cast<uint32_t>(electrocutionPeds))->state = 0;
-        f[22] = call.read<uint32_t>(0x4f8dbc); // 1380
+        f[22] = 0x44ac8000u; // 1380
         as<ElectrocutionPeds>(static_cast<uint32_t>(electrocutionPeds))->light = 0;
         call.leave(a0, 0xc10);
         call.leave64(s0, electrocutionPeds);
@@ -1326,7 +1326,7 @@ TMB_ROUTINE(0x1597b8, "initAfter__17ElectrocutionPeds", calls, none)
         return;
 allocated0:
     allocPedDbId = call.reg(v0);
-    f[21] = call.read<uint32_t>(0x4f8dc0); // -31.7
+    f[21] = 0xc1fd999au; // -31.7
     as<ElectrocutionPeds>(call.reg(s0))->peds[0] = allocPedDbId;
     call.leave(a0, 0xc08);
     if (call.callGuest(8, kAllocPedDbId, kAllocated1))
@@ -3446,10 +3446,10 @@ warmupCheck:
             goto shocking;
     }
     {
-        pointX2 = call.read<uint32_t>(0x4f8da0); // 2.37f
+        pointX2 = 0x4017ae14u; // 2.37f
         f[1] = pointX2;
         const uint32_t timer3 = call.reg(v1) - 0x1;
-        pointY = call.read<uint32_t>(0x4f8da4); // 1427.6f
+        pointY = 0x44b27333u; // 1427.6f
         f[0] = pointY;
         as<ElectrocutionPeds>(self)->state = call.reg(v0);
         as<ElectrocutionPeds>(self)->timer = timer3;
@@ -3462,10 +3462,10 @@ warmupCheck:
     }
     if (call.callGuest(8, kMathfRandf, kSparkHeight)) return;
 sparkHeight:
-    cminus46_51 = call.read<uint32_t>(0x4f8da8); // -46.51f
+    cminus46_51 = 0xc23a0a3du; // -46.51f
     f[1] = cminus46_51;
     call.leave(a0, call.sp() + offsetof(ElectrocutionPedsUpdateFrame, pointX));
-    f[12] = call.read<uint32_t>(0x4f8dac); // 0.4f
+    f[12] = 0x3ecccccdu; // 0.4f
     call.leave(a1, 0x3e);
     pointZ = bozo::fadd(ctx, f[0], cminus46_51);
     f[0] = pointZ;
@@ -3527,7 +3527,7 @@ pedStarted:
 pedLooped:
     call.leave(at, 0x40000000); // 2.0f
     f[12] = 0x40000000u;
-    f[13] = call.read<uint32_t>(0x4f8db0); // 2.3f
+    f[13] = 0x40133333u; // 2.3f
      if (call.callGuest(8, kMathfRandf, kPedSpeed)) return;
 pedSpeed:
     call.move(a0, s0);
@@ -3660,7 +3660,7 @@ chair:
             {
                 f[12] = 0;
                 const uint64_t count = call.reg64(s0);
-                f[14] = call.read<uint32_t>(0x4f8db4); // 0.2f
+                f[14] = 0x3e4ccccdu; // 0.2f
                 f[13] = f[20];
                 f[15] = 0x3f000000u;
                 const uint64_t seed = call.reg64(v0);
@@ -3704,7 +3704,7 @@ chair:
         call.leave(a0, call.sp() + offsetof(ElectrocutionPedsUpdateFrame, pointX));
         if (bozo::fcond(ctx))
         {
-            f[12] = call.read<uint32_t>(0x4f8db8); // 0.3f
+            f[12] = 0x3e99999au; // 0.3f
             f[13] = 0;
             call.leave(a1, 0x3e);
             call.leave(a2, 0);

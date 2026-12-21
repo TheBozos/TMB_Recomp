@@ -2521,7 +2521,7 @@ TMB_ROUTINE(0x1d29b0, "hier2p__Fi", calls, none)
 afterViewIsRearView1:
     if (call.reg64(v0) != 0)
     {
-        f[12] = call.read<uint32_t>(0x4fa634); // 0.4f
+        f[12] = 0x3ecccccdu; // 0.4f
         if (call.callGuest(8, kFogAdjust, kAfterFogRear)) return;
     afterFogRear:
     }
@@ -2533,7 +2533,7 @@ afterViewIsRearView1:
         call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 3);
         if (call.reg64(v0) == 0)
         {
-            f[12] = call.read<uint32_t>(0x4fa638); // 0.8f
+            f[12] = 0x3f4ccccdu; // 0.8f
             if (call.callGuest(8, kFogAdjust, kFogReady)) return;
         }
     }
@@ -4808,7 +4808,7 @@ dmacOff:
 rearViewChecked:
     if (call.reg64(v0) != 0)
     {
-        f[12] = call.read<uint32_t>(0x4fa63c); // 0.4f
+        f[12] = 0x3ecccccdu; // 0.4f
          if (call.callGuest(8, kFogAdjust, kRearFog)) return;
     rearFog:
          goto fogSet;
@@ -4819,7 +4819,7 @@ gotViews:
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 3);
     if (call.reg64(v0) == 0)
     {
-        f[12] = call.read<uint32_t>(0x4fa640); // 0.8f
+        f[12] = 0x3f4ccccdu; // 0.8f
          if (call.callGuest(8, kFogAdjust, kFogSet)) return;
     }
 fogSet:

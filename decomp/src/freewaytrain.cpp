@@ -742,13 +742,13 @@ afterParticleCreateFx:
     {
         const uint32_t cs = as<FreewayTrainCar>(freewayTrainCarSaved)->cs;
         const uint64_t s1Value2 = call.reg64(s1);
-        f[15] = call.read<uint32_t>(0x4f7ecc); // 0.02f
+        f[15] = 0x3ca3d70au; // 0.02f
         f[13] = f[20];
         const uint32_t game = sdata->game;
         const uint64_t s3Value2 = call.reg64(s3);
         const uint32_t positionY = as<HierCsPool>(cs)->positionY;
         f[12] = 0x3f800000u;
-        f[14] = call.read<uint32_t>(0x4f7ed0); // 0.01f
+        f[14] = 0x3c23d70au; // 0.01f
         const uint64_t a3Value = call.reg64(sp);
         call.leave(at, 0x3f800000);
         call.leave(v0, cs);
@@ -965,7 +965,7 @@ afterMathfAddVector1:
 afterMathfAddVector2:
     {
         velocityZ = as<FreewayTrainCar>(freewayTrainCarSaved)->velocityZ;
-        c0_08 = call.read<uint32_t>(0x4f7ec4); // 0.08f
+        c0_08 = 0x3da3d70au; // 0.08f
         // g_zAccel;
         const uint32_t carIndex = as<FreewayTrainCar>(freewayTrainCarSaved)->carIndex;
         const uint32_t a1Value3 = freewayTrainCarSaved + 0x30;
@@ -1064,7 +1064,7 @@ afterMathfRandf1:
         {
             velocityZ4 = as<FreewayTrainCar>(freewayTrainCarSaved)->velocityZ;
             // g_zVel;
-            c0_1 = call.read<uint32_t>(0x4f7ec8); // 0.1f
+            c0_1 = 0x3dcccccdu; // 0.1f
             f[21] = c0_1;
             const uint32_t v0Value4 = v1Value + sym::g_zVel.address;
             {

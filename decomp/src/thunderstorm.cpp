@@ -427,7 +427,7 @@ afterMathfAddVector2:
                 const uint32_t v1Value5 = call.reg(v1) + v0Value12;
                 f[3] = as<ThunderstormUpdateFrame>(call.sp())->cloudX;
                 lightningTarget = element<&GameData::lightningTarget>(v1Value5);
-                f[5] = call.read<uint32_t>(0x4f93cc); // 0.2f
+                f[5] = 0x3e4ccccdu; // 0.2f
                 v0Value13 = 0x41c60000ull | 0x4e6dull;
                 f[0] = std::bit_cast<uint32_t>(as<FVector>(lightningTarget)->x);
                 call.leave64(v0, v0Value13);
@@ -519,7 +519,7 @@ afterRandArcColor:
         const uint64_t v0Value17 = call.reg64(v0) & 0xaaull;
         const uint32_t lightningStrikeColor = sdata->LightningStrikeColor;
         const uint32_t v0Value18 = static_cast<uint32_t>(v0Value17) << 24;
-        f[12] = call.read<uint32_t>(0x4f93d0); // 0.001f
+        f[12] = 0x3a83126fu; // 0.001f
         // lightningStart_805;
         f[13] = 0x41a00000u;
         // lightningEnd_806;
@@ -618,7 +618,7 @@ bob:
         call.leave(v1, v1Value12);
     }
 bobSlow:
-    f[12] = call.read<uint32_t>(0x4f93d4); // 0.00613592f
+    f[12] = 0x3bc90fdbu; // 0.00613592f
      goto cosine;
 bobFast:
     call.leave(s1, call.reg(s6) + 0x61e0);
@@ -644,7 +644,7 @@ bobFast:
         call.leave(v1, v1Value13);
     }
 bobFastScale:
-    f[12] = call.read<uint32_t>(0x4f93d8); // 0.00204531f
+    f[12] = 0x3b060a92u; // 0.00204531f
 cosine:
     f[12] = bozo::fmul(ctx, f[0], f[12]);
     if (call.callGuest(8, kCosf, kAfterCosf)) return;

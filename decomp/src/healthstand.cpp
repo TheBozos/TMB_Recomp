@@ -1319,16 +1319,16 @@ checkArc:
     }
 arc:
     {
-        c0_02 = call.read<uint32_t>(0x4f7f9c); // 0.02f
+        c0_02 = 0x3ca3d70au; // 0.02f
         const uint64_t from2 = call.reg64(t1);
-        c0_4 = call.read<uint32_t>(0x4f7fa0); // 0.4f
+        c0_4 = 0x3ecccccdu; // 0.4f
         f[0] = c0_4;
         const uint64_t t2Value2 = call.reg64(t2);
         product = bozo::fmul(ctx, f[1], c0_02);
         f[13] = 0x40000000u;
         f[12] = 0;
         const uint64_t colour0 = call.reg64(t3);
-        f[14] = call.read<uint32_t>(0x4f7fa4); // 0.0001f
+        f[14] = 0x38d1b717u; // 0.0001f
         f[15] = bozo::fsub(ctx, c0_4, product);
         const uint32_t x2 = as<HealthStand>(healthStandRecord + 0x40)->x;
         call.leave(at, 0x40000000);
@@ -1649,10 +1649,10 @@ TMB_ROUTINE(0x1375f8, "update__12HealthStands", calls, none)
     if (wide(normalLevelOrPrisonShipDocked) == 0)
         goto afterHealthStandsUpdate;
     {
-        f[22] = call.read<uint32_t>(0x4f7fa8); // 0.05f
+        f[22] = 0x3d4ccccdu; // 0.05f
         as<HealthStandsUpdate2Frame>(call.sp())->playerBase = 0x1a0000u;
         const uint32_t s1Value = self + 0x10;
-        f[21] = call.read<uint32_t>(0x4f7fac); // 0.01f
+        f[21] = 0x3c23d70au; // 0.01f
         as<HealthStandsUpdate2Frame>(call.sp())->playerBase = 0x1abe50u;
         call.leave(s1, s1Value);
         stand = call.reg(s1);

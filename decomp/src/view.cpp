@@ -1614,14 +1614,14 @@ TMB_ROUTINE(0x1fccb8, "viewUpdate__Fi", calls, none)
     if (wide(v1Value3) != 0)
     {
         {
-            c0_0349066 = call.read<uint32_t>(0x4fa86c); // 0.0349066f
+            c0_0349066 = 0x3d0efa35u; // 0.0349066f
             f[1] = call.read<uint32_t>(0x4e0000u - 0x2e0);
             // rearViewRot;
             const uint32_t matrixRow0At = viewInfo3 + offsetof(HierCsPool, matrixRow0);
             as<HierCsPool>(viewInfo3)->roll = 0;
             // rearViewRot;
             sum14 = bozo::fadd(ctx, f[1], c0_0349066);
-            c3_14159 = call.read<uint32_t>(0x4fa870); // 3.14159f
+            c3_14159 = 0x40490fdbu; // 3.14159f
             f[2] = c3_14159;
             const uint32_t rotationAt = viewInfo3 + offsetof(HierCsPool, rotation);
             {
@@ -1878,7 +1878,7 @@ packetSet:
             const uint32_t viewAmbientBlue = sdata->viewAmbientBlue;
             const uint32_t product16 = bozo::fmul(ctx, f10Value2, difference5);
             const uint32_t product17 = bozo::fmul(ctx, s_viewAmbientVolBlend, s_viewAmbientVolBlue2);
-            const uint32_t c0_3 = call.read<uint32_t>(0x4fa874); // 0.3f
+            const uint32_t c0_3 = 0x3e99999au; // 0.3f
             const uint32_t product18 = bozo::fmul(ctx, viewAmbientBlue, difference5);
             const uint32_t viewAmbientBlue2 = sdata->viewAmbientBlue;
             const uint32_t sum11 = bozo::fadd(ctx, product15, product13);
@@ -2697,7 +2697,7 @@ halfAngle:
         {
             as<ViewSetFovFrame>(call.sp())->screenScale = 0x46800000u;
             const uint32_t product = bozo::fmul(ctx, f[0], 0x43340000u);
-            c3_14159 = call.read<uint32_t>(0x4fa878); // 3.14159f
+            c3_14159 = 0x40490fdbu; // 3.14159f
             f[0] = product;
             f[2] = 0x43340000u;
             f[3] = c3_14159;
@@ -2713,8 +2713,8 @@ halfAngle:
             const uint32_t asFloat5 = bozo::ps2f::fromInt(f1Value3);
              // viewClipMats;
              // viewFovMats;
-            const uint32_t c0_1 = call.read<uint32_t>(0x4fa87c); // 0.1f
-            const uint32_t c1_67772e07 = call.read<uint32_t>(0x4fa880); // 1.67772e+07f
+            const uint32_t c0_1 = 0x3dcccccdu; // 0.1f
+            const uint32_t c1_67772e07 = 0x4b7ffffau; // 1.67772e+07f
             const uint32_t f14Value = f[22];
             as<ViewSetFovFrame>(call.sp())->screenHalfWidth = asFloat5;
             f[0] = quotient2;

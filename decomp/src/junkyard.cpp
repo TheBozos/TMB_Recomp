@@ -437,9 +437,9 @@ afterCsCreate:
 afterHierCsAddToCsList:
     {
         const uint32_t game4 = sdata->game;
-        f[12] = call.read<uint32_t>(0x4f82a0); // 53.2f
+        f[12] = 0x4254cccdu; // 53.2f
         const uint32_t v0Value5 = game4 + call.reg(s0);
-        f[13] = call.read<uint32_t>(0x4f82a4); // 888.3f
+        f[13] = 0x445e1333u; // 888.3f
         const uint32_t junkyardCs = fieldAt<&TheGame::junkyardCs>(v0Value5 + 0x2a3c);
         f[14] = 0x42800000u;
         as<HierCsPool>(junkyardCs)->epNode = hierhead2Saved;
@@ -458,11 +458,11 @@ afterHierCsAddToCsList:
 afterMathfSetFVector1:
     {
         const uint32_t game6 = sdata->game;
-        f[12] = call.read<uint32_t>(0x4f82a8); // -0.785398f
+        f[12] = 0xbf490fdbu; // -0.785398f
         const uint32_t v0Value7 = game6 + call.reg(s0);
         f[13] = 0;
         const uint32_t junkyardCs4 = fieldAt<&TheGame::junkyardCs>(v0Value7 + 0x2a3c);
-        f[14] = call.read<uint32_t>(0x4f82ac); // 3.14159f
+        f[14] = 0x40490fdbu; // 3.14159f
         const uint32_t a0Value7 = junkyardCs4 + 0x60;
         call.leave(v0, v0Value7);
         call.leave(a0, a0Value7);
@@ -1489,8 +1489,8 @@ afterMathfRandf3:
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx7)) return;
 afterParticleCreateFx7:
     {
-        f[12] = call.read<uint32_t>(0x4f82b0); // 838.0f
-        f[13] = call.read<uint32_t>(0x4f82b4); // 593.0f
+        f[12] = 0x44518000u; // 838.0f
+        f[13] = 0x44144000u; // 593.0f
         f[14] = 0x43480000u;
         const uint64_t a0Value6 = call.reg64(sp);
         call.leave(at, 0x43480000);
@@ -1511,7 +1511,7 @@ afterMathfRandf4:
 afterParticleCreateFx8:
     {
         const uint32_t node = as<Destructible>(destructible)->node;
-        f[12] = call.read<uint32_t>(0x4f82b8); // 1.5708f
+        f[12] = 0x3fc90fdbu; // 1.5708f
         const uint64_t a0Value7 = call.reg64(sp);
         call.write<uint8_t>(node + 8, 1u);
         f[13] = f[20];
@@ -1525,13 +1525,13 @@ afterMathfSetFVector2:
     {
         const uint32_t node2 = as<Destructible>(destructible)->node;
         const uint64_t t0Value = call.reg64(sp);
-        f[15] = call.read<uint32_t>(0x4f82bc); // 0.02f
+        f[15] = 0x3ca3d70au; // 0.02f
         const uint32_t game4 = sdata->game;
         const uint32_t a3Value = destructible + 0x30;
         const uint32_t a1Value3 = call.read<uint32_t>(node2 + 0x14);
         f[12] = f[20];
         f[13] = 0x3f800000u;
-        f[14] = call.read<uint32_t>(0x4f82c0); // 0.005f
+        f[14] = 0x3ba3d70au; // 0.005f
         const uint32_t a2Value = destructible + 0x20;
         call.leave(at, 0x3f800000);
         call.leave(v0, node2);
@@ -1766,7 +1766,7 @@ TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
         as<CheckCarsInPizzaHatFrame>(call.sp())->hatPointHigh = pizzaHatPoint2;
         const uint32_t v1Value = game + 0x1b0000u;
         // type: v1Value TheGame 0x1b0000
-        f[20] = call.read<uint32_t>(0x4f82c4); // 7569.0f
+        f[20] = 0x45ec8800u; // 7569.0f
         playerCount = fieldAt<&TheGame::playerCount>(v1Value + 0x3db8);
         call.leave(v0, playerCount);
         call.leave(v1, v1Value);

@@ -341,21 +341,21 @@ checkBoss:
             element<&GameBss::scale>(sym::scale.address + 0x4) = f[22];
             sdata->isHit = 0;
             sdata->hitMemory = 0;
-            f[0] = call.read<uint32_t>(0x4f7e98); // 0.1f
+            f[0] = 0x3dcccccdu; // 0.1f
             sdata->isTrueHitDir = 0;
             call.leave(v0, 2);
             call.leave(v1, sym::scale.address);
         }
         if (call.reg64(a0) == 2ull)
         {
-            f[0] = call.read<uint32_t>(0x4f7e9c); // 0.3f
+            f[0] = 0x3e99999au; // 0.3f
         }
         sdata->hitAmplitude = f[0];
-        f[0] = call.read<uint32_t>(0x4f7ea0); // 0.05f
+        f[0] = 0x3d4ccccdu; // 0.05f
         call.leave(v1, 0x500000);
         if (call.reg64(a0) == 2ull)
         {
-            f[0] = call.read<uint32_t>(0x4f7ea4); // 0.01f
+            f[0] = 0x3c23d70au; // 0.01f
         }
         {
             sdata->amplitude = f[0];
@@ -689,7 +689,7 @@ TMB_ROUTINE(0x12d1c0, "forceFieldUpdate__Fv", calls, none)
         }
     }
 phaseBoss1:
-    c0_15 = call.read<uint32_t>(0x4f7ea8); // 0.15f
+    c0_15 = 0x3e19999au; // 0.15f
     f[0] = c0_15;
     f[21] = bozo::fmul(ctx, f[12], c0_15);
     goto amplitude;
@@ -716,7 +716,7 @@ phaseOther:
         }
     }
 phaseOtherScale:
-    c0_314 = call.read<uint32_t>(0x4f7eac); // 0.314f
+    c0_314 = 0x3ea0c49cu; // 0.314f
     f[0] = c0_314;
     f[21] = bozo::fmul(ctx, f[12], c0_314);
 amplitude:
@@ -751,7 +751,7 @@ afterDptofp:
     f[12] = f[21];
     if (call.callGuest(8, kSinf, kAfterSinX)) return;
 afterSinX:
-    c2_0944 = call.read<uint32_t>(0x4f7eb0); // 2.0944f
+    c2_0944 = 0x40060a92u; // 2.0944f
     f[20] = f[0];
     f[12] = bozo::fadd(ctx, f[21], c2_0944);
     if (call.callGuest(8, kSinf, kAfterSinY)) return;
@@ -1227,7 +1227,7 @@ spawnArc:
         call.leave64(t1, s3Value);
     }
     call.move(a3, clut);
-    f[14] = call.read<uint32_t>(0x4f7eb4); // 0.3f
+    f[14] = 0x3e99999au; // 0.3f
     call.leave(t0, 8);
     as<ForceFieldUpdateFrame>(call.sp())->hitDirArg = call.reg(v0);
     call.leave(t3, 0x11);

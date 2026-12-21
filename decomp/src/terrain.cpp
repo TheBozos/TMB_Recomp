@@ -7224,7 +7224,7 @@ cellOffset:
         {
             {
                 f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s3))->z);
-                c10000 = call.read<uint32_t>(0x4fa7ec); // 10000.0f
+                c10000 = 0x461c4000u; // 10000.0f
                 f[20] = c10000;
                 // bspRes;
                 rayEndX = std::bit_cast<uint32_t>(as<FVector>(call.reg(s3))->x);
@@ -9182,7 +9182,7 @@ onlySecond:
         const uint32_t product7 = bozo::fmul(ctx, secondHitDeltaX3, secondHitDeltaX3);
         const uint32_t secondHitDeltaZ2 = as<TerrainTestCellFrame>(call.sp())->secondHitDeltaZ;
         const uint32_t product8 = bozo::fmul(ctx, secondHitDeltaY2, secondHitDeltaY2);
-        const uint32_t c1e06 = call.read<uint32_t>(0x4fa7fc); // 1e+06f
+        const uint32_t c1e06 = 0x49742400u; // 1e+06f
         const uint32_t product9 = bozo::fmul(ctx, secondHitDeltaZ2, secondHitDeltaZ2);
         const uint32_t sum11 = bozo::fadd(ctx, product7, product8);
         const uint32_t sum12 = bozo::fadd(ctx, sum11, product9);
@@ -9209,7 +9209,7 @@ firstOnly:
             const uint32_t product10 = bozo::fmul(ctx, firstHitDeltaX3, firstHitDeltaX3);
             const uint32_t firstHitDeltaZ2 = as<TerrainTestCellFrame>(call.sp())->firstHitDeltaZ;
             const uint32_t product11 = bozo::fmul(ctx, firstHitDeltaY2, firstHitDeltaY2);
-            const uint32_t c1e062 = call.read<uint32_t>(0x4fa800); // 1e+06f
+            const uint32_t c1e062 = 0x49742400u; // 1e+06f
             const uint32_t product12 = bozo::fmul(ctx, firstHitDeltaZ2, firstHitDeltaZ2);
             const uint32_t sum14 = bozo::fadd(ctx, product10, product11);
             const uint32_t sum15 = bozo::fadd(ctx, sum14, product12);

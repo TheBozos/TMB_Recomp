@@ -938,7 +938,7 @@ nextInfo:
     afterTodCalculateValue3:
         {
             const uint32_t v1Value = call.reg(s1) + call.reg(s0);
-            todInfo = call.read<uint32_t>(0x4fa848); // 3000.0f
+            todInfo = 0x453b8000u; // 3000.0f
             f[1] = todInfo;
             element<&GameData::todInfo>(v1Value + 0xc) = f[0];
             element<&GameData::todInfo>(v1Value + 0x10) = todInfo;
@@ -1601,7 +1601,7 @@ version10:
             if (call.checkpoint(32, kNext10)) return;
         }
     }
-    c1_1 = call.read<uint32_t>(0x4fa854); // 1.1f
+    c1_1 = 0x3f8ccccdu; // 1.1f
     f[0] = c1_1;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[13], c1_1));
     call.leave(v0, 0x4d0000);
@@ -1659,7 +1659,7 @@ version10:
             if (call.checkpoint(32, kNext11)) return;
         }
     }
-    c1_2 = call.read<uint32_t>(0x4fa858); // 1.2f
+    c1_2 = 0x3f99999au; // 1.2f
     f[0] = c1_2;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[13], c1_2));
     call.leave(v0, 0x4d0000);
@@ -1740,7 +1740,7 @@ version10:
             if (call.checkpoint(32, kNext12)) return;
         }
     }
-    c1_3 = call.read<uint32_t>(0x4fa85c); // 1.3f
+    c1_3 = 0x3fa66666u; // 1.3f
     f[0] = c1_3;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[13], c1_3));
     call.leave(v0, 0x4d0000);
@@ -1844,7 +1844,7 @@ version10:
             if (call.checkpoint(32, kNext13)) return;
         }
     }
-    c1_4 = call.read<uint32_t>(0x4fa860); // 1.4f
+    c1_4 = 0x3fb33333u; // 1.4f
     f[0] = c1_4;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[13], c1_4));
     call.leave(v0, 0x4d0000);
@@ -2528,7 +2528,7 @@ afterMathfRotationFromVector:
             const uint32_t backPitchRad2 = as<TodUpdateFrame>(call.sp())->backPitchRad;
             const uint32_t product7 = bozo::fmul(ctx, f[22], difference5);
             const uint32_t product8 = bozo::fmul(ctx, backHeadingRad, 0x43340000u);
-            const uint32_t c3_14159 = call.read<uint32_t>(0x4fa84c); // 3.14159f
+            const uint32_t c3_14159 = 0x40490fdbu; // 3.14159f
             const uint32_t product9 = bozo::fmul(ctx, backPitchRad2, 0x43340000u);
             const uint32_t product10 = bozo::fmul(ctx, f[22], difference6);
             const uint32_t todDirHeading2 = sdata->todDirHeading;
@@ -3234,7 +3234,7 @@ afterTodSetSkyObjects3:
     }
     if (wide(hier2) != 0)
     {
-        f[13] = call.read<uint32_t>(0x4fa850); // 2.98e-07f
+        f[13] = 0x349ffccfu; // 2.98e-07f
         f[15] = sdata->todSkyRedMod;
         f[16] = sdata->todSkyGreenMod;
         f[17] = sdata->todSkyBlueMod;

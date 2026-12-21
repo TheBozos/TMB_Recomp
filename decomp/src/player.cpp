@@ -1298,7 +1298,7 @@ brakeTapped:
     }
     turbo = as<Vehicle>(vehicleSaved)->turbo;
     f[1] = turbo;
-    c0_133 = call.read<uint32_t>(0x4f8d3c); // 0.133f
+    c0_133 = 0x3e083127u; // 0.133f
     f[0] = c0_133;
     bozo::fcompare(ctx, bozo::ps2f::lt(c0_133, turbo));
     if (!bozo::fcond(ctx))
@@ -1423,7 +1423,7 @@ turbo7:
         }
         turbo2 = as<Vehicle>(vehicleSaved)->turbo;
         f[1] = turbo2;
-        c0_1332 = call.read<uint32_t>(0x4f8d40); // 0.133f
+        c0_1332 = 0x3e083127u; // 0.133f
         f[0] = c0_1332;
         bozo::fcompare(ctx, bozo::ps2f::lt(c0_1332, turbo2));
         if (bozo::fcond(ctx))

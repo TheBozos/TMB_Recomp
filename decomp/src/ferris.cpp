@@ -146,8 +146,8 @@ afterMathfSetFVector1:
 afterMathfSetFVector2:
     {
         as<FerrisWheel>(ferrisWheelSaved)->stage = 0;
-        f[12] = call.read<uint32_t>(0x4f7df4); // -2794.0f
-        f[13] = call.read<uint32_t>(0x4f7df8); // 534.0f
+        f[12] = 0xc52ea000u; // -2794.0f
+        f[13] = 0x44058000u; // 534.0f
         f[14] = 0x42f20000u;
         const uint32_t a0Value3 = ferrisWheelSaved + 0x50;
         call.leave(at, 0x42f20000);
@@ -156,7 +156,7 @@ afterMathfSetFVector2:
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3)) return;
 afterMathfSetFVector3:
     {
-        f[12] = call.read<uint32_t>(0x4f7dfc); // -2068.0f
+        f[12] = 0xc5014000u; // -2068.0f
         f[13] = 0x43220000u;
         f[14] = 0x42b20000u;
         const uint32_t a0Value4 = ferrisWheelSaved + 0x60;
@@ -166,7 +166,7 @@ afterMathfSetFVector3:
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4)) return;
 afterMathfSetFVector4:
     {
-        f[12] = call.read<uint32_t>(0x4f7e00); // -1730.0f
+        f[12] = 0xc4d84000u; // -1730.0f
         f[13] = 0xc44d0000u;
         f[14] = 0x42ae0000u;
         const uint32_t a0Value5 = ferrisWheelSaved + 0x70;
@@ -176,7 +176,7 @@ afterMathfSetFVector4:
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector5)) return;
 afterMathfSetFVector5:
     {
-        f[12] = call.read<uint32_t>(0x4f7e04); // -1615.0f
+        f[12] = 0xc4c9e000u; // -1615.0f
         f[13] = 0xc4bd0000u;
         f[14] = 0x42a40000u;
         const uint32_t a0Value6 = ferrisWheelSaved + 0x80;
@@ -199,17 +199,17 @@ afterMathfSetFVector6:
     afterHierCsAddToCsList:
         call.leave(a0, as<FerrisWheel>(ferrisWheelSaved)->cs);
     }
-    f[12] = call.read<uint32_t>(0x4f7e08); // -3654.77f
+    f[12] = 0xc5646c4au; // -3654.77f
     call.leave(a0, call.reg(a0) + 0x10);
-    f[13] = call.read<uint32_t>(0x4f7e0c); // 765.26f
-    f[14] = call.read<uint32_t>(0x4f7e10); // 179.89f
+    f[13] = 0x443f50a4u; // 765.26f
+    f[14] = 0x4333e3d7u; // 179.89f
     call.leave(s1, ferrisWheelSaved + 0x9c);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector7)) return;
 afterMathfSetFVector7:
     {
         const uint32_t cs = as<FerrisWheel>(ferrisWheelSaved)->cs;
         f[12] = f[20];
-        f[14] = call.read<uint32_t>(0x4f7e14); // 2.39197f
+        f[14] = 0x4019161au; // 2.39197f
         f[13] = f[12];
         const uint32_t a0Value7 = cs + 0x60;
         call.leave(a0, a0Value7);
@@ -331,7 +331,7 @@ TMB_ROUTINE(0x12aa98, "UpdateFalling__11FerrisWheel", calls, none)
     call.open64(0x60, {{s0, 0x20}, {ra, 0x40}, {s1, 0x30}});
     // type: a0 FerrisWheel
     {
-        c0_015 = call.read<uint32_t>(0x4f7e54); // 0.015f
+        c0_015 = 0x3c75c28fu; // 0.015f
         f[1] = c0_015;
         const uint64_t a2Value = call.reg64(sp);
         const uint64_t ferrisWheel = call.reg64(a0);
@@ -465,7 +465,7 @@ afterParticleGetParticle:
         asFloat2 = bozo::ps2f::fromInt(state_7982);
         const uint32_t v0Value = state_7982 >> 31;
         const uint32_t v0Value2 = state_7982 + v0Value;
-        c0_4 = call.read<uint32_t>(0x4f7e58); // 0.4f
+        c0_4 = 0x3ecccccdu; // 0.4f
         const uint32_t v0Value3 = static_cast<uint32_t>(static_cast<int32_t>(v0Value2) >> 1);
         {
             const uint32_t quotient = bozo::fdiv(ctx, asFloat2, 0x41c80000u);
@@ -739,7 +739,7 @@ afterUpdateFerrisWheelSound:
     f[12] = bozo::fsub(ctx, f3Value, positionX);
     if (bozo::fcond(ctx))
     {
-        f[13] = call.read<uint32_t>(0x4f7e18); // 0.01f
+        f[13] = 0x3c23d70au; // 0.01f
     }
     call.leave(s2, self + 0x40);
     if (call.callGuest(8, kAtan2f, kAfterAtan2f)) return;
@@ -770,8 +770,8 @@ afterBoundFAngle2:
     cs16 = as<FerrisWheel>(self)->cs;
     call.leave(v0, cs16);
     f[13] = as<FerrisWheelUpdateFerrisWheelFrame>(call.sp())->targetHeading;
-    f[14] = call.read<uint32_t>(0x4f7e1c); // 0.005f
-    f[15] = call.read<uint32_t>(0x4f7e20); // 0.001f
+    f[14] = 0x3ba3d70au; // 0.005f
+    f[15] = 0x3a83126fu; // 0.001f
     // type: v0 HierCsPool
     f[12] = as<HierCsPool>(cs16)->yaw;
     if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle)) return;
@@ -939,12 +939,12 @@ byStage:
         return;
     }
 stage0:
-    c0_001 = call.read<uint32_t>(0x4f7e24); // 0.001f
+    c0_001 = 0x3a83126fu; // 0.001f
     f[20] = c0_001;
     f[12] = as<FerrisWheel>(self)->speed;
     call.leave(at, 0x3fc00000); // 1.5f
     f[13] = 0x3fc00000u;
-    f[14] = call.read<uint32_t>(0x4f7e28); // 0.04f
+    f[14] = 0x3d23d70au; // 0.04f
     f[15] = c0_001;
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn1)) return;
 afterSmoothEasyIn1:
@@ -954,16 +954,16 @@ afterSmoothEasyIn1:
     if (call.callGuest(8, kAnimationSetSpeed, kAfterAnimationSetSpeed1)) return;
 afterAnimationSetSpeed1:
     f[12] = std::bit_cast<uint32_t>(as<FerrisWheel>(self)->move[0].y);
-    f[13] = call.read<uint32_t>(0x4f7e2c); // 1.206f
+    f[13] = 0x3f9a5e35u; // 1.206f
     f[15] = f[20];
     goto easeLift;
 stage2:
-    c0_0012 = call.read<uint32_t>(0x4f7e30); // 0.001f
+    c0_0012 = 0x3a83126fu; // 0.001f
     f[20] = c0_0012;
     f[12] = as<FerrisWheel>(self)->speed;
     call.leave(at, 0x3fc00000); // 1.5f
     f[13] = 0x3fc00000u;
-    f[14] = call.read<uint32_t>(0x4f7e34); // 0.04f
+    f[14] = 0x3d23d70au; // 0.04f
     f[15] = c0_0012;
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn2)) return;
 afterSmoothEasyIn2:
@@ -973,16 +973,16 @@ afterSmoothEasyIn2:
     if (call.callGuest(8, kAnimationSetSpeed, kAfterAnimationSetSpeed2)) return;
 afterAnimationSetSpeed2:
     f[12] = std::bit_cast<uint32_t>(as<FerrisWheel>(self)->move[0].y);
-    f[13] = call.read<uint32_t>(0x4f7e38); // 1.206f
+    f[13] = 0x3f9a5e35u; // 1.206f
     f[15] = f[20];
     goto easeLift;
 stage1:
-    c0_0013 = call.read<uint32_t>(0x4f7e3c); // 0.001f
+    c0_0013 = 0x3a83126fu; // 0.001f
     f[20] = c0_0013;
     f[12] = as<FerrisWheel>(self)->speed;
     call.leave(at, 0x40000000); // 2.0f
     f[13] = 0x40000000u;
-    f[14] = call.read<uint32_t>(0x4f7e40); // 0.04f
+    f[14] = 0x3d23d70au; // 0.04f
     f[15] = c0_0013;
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn3)) return;
 afterSmoothEasyIn3:
@@ -993,9 +993,9 @@ afterSmoothEasyIn3:
 afterAnimationSetSpeed3:
     f[12] = std::bit_cast<uint32_t>(as<FerrisWheel>(self)->move[0].y);
     f[15] = f[20];
-    f[13] = call.read<uint32_t>(0x4f7e44); // 1.608f
+    f[13] = 0x3fcdd2f2u; // 1.608f
 easeLift:
-    f[14] = call.read<uint32_t>(0x4f7e48); // 0.01f
+    f[14] = 0x3c23d70au; // 0.01f
      if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn4)) return;
 afterSmoothEasyIn4:
     as<FerrisWheel>(self)->move[0].y = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
@@ -1003,8 +1003,8 @@ afterSmoothEasyIn4:
 stage4:
     call.leave(at, 0x40400000); // 3.0f
     f[13] = 0x40400000u;
-    f[14] = call.read<uint32_t>(0x4f7e4c); // 0.02f
-    f[15] = call.read<uint32_t>(0x4f7e50); // 0.001f
+    f[14] = 0x3ca3d70au; // 0.02f
+    f[15] = 0x3a83126fu; // 0.001f
     f[12] = as<FerrisWheel>(self)->speed;
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn5)) return;
 afterSmoothEasyIn5:

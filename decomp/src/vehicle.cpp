@@ -3370,7 +3370,7 @@ rate:
             {
                 const uint32_t f0Value = padDriveByte73;
                 const uint32_t asFloat = bozo::ps2f::fromInt(f0Value);
-                const uint32_t c0_00787402 = call.read<uint32_t>(0x4fa014); // 0.00787402f
+                const uint32_t c0_00787402 = 0x3c010204u; // 0.00787402f
                 const uint32_t product = bozo::fmul(ctx, asFloat, f[13]);
                 const uint32_t product2 = bozo::fmul(ctx, product, c0_00787402);
                 f[0] = product;
@@ -3378,7 +3378,7 @@ rate:
                 f[13] = product2;
             }
         }
-        f[15] = call.read<uint32_t>(0x4fa018); // 0.0001f
+        f[15] = 0x38d1b717u; // 0.0001f
         f[12] = as<Vehicle>(self)->angularStepWord;
         goto follow;
     }
@@ -3395,7 +3395,7 @@ rate:
             {
                 const uint32_t f0Value2 = call.reg(v1);
                 const uint32_t asFloat2 = bozo::ps2f::fromInt(f0Value2);
-                const uint32_t c0_007874022 = call.read<uint32_t>(0x4fa01c); // 0.00787402f
+                const uint32_t c0_007874022 = 0x3c010204u; // 0.00787402f
                 const uint32_t product3 = bozo::fmul(ctx, asFloat2, f[13]);
                 const uint32_t product4 = bozo::fmul(ctx, product3, c0_007874022);
                 const uint32_t f13Value = product4 ^ 0x80000000;
@@ -3404,7 +3404,7 @@ rate:
                 f[13] = f13Value;
             }
         }
-        f[15] = call.read<uint32_t>(0x4fa020); // 0.0001f
+        f[15] = 0x38d1b717u; // 0.0001f
         f[12] = as<Vehicle>(self)->angularStepWord;
         goto follow;
     }
@@ -3423,7 +3423,7 @@ rate:
     }
     call.leave(at, 0x3e800000); // 0.25f
     f[14] = 0x3e800000u;
-    f[15] = call.read<uint32_t>(0x4fa024); // 0.001f
+    f[15] = 0x3a83126fu; // 0.001f
     f[13] = f[20];
     if (call.callGuest(8, kSmoothEasyIn, kEased)) return;
 eased:
@@ -3475,8 +3475,8 @@ levelRead:
             return;
         }
     }
-    f[14] = call.read<uint32_t>(0x4fa028); // 0.01f
-    f[15] = call.read<uint32_t>(0x4fa02c); // 0.005f
+    f[14] = 0x3c23d70au; // 0.01f
+    f[15] = 0x3ba3d70au; // 0.005f
      if (call.callGuest(8, kSmoothEasyIn, kLevelled)) return;
 levelled:
     // type: s0 Vehicle
@@ -3502,7 +3502,7 @@ inAir:
     call.leave(at, 0x3e800000); // 0.25f
     f[14] = 0x3e800000u;
     f[13] = f[20];
-    f[15] = call.read<uint32_t>(0x4fa030); // 0.001f
+    f[15] = 0x3a83126fu; // 0.001f
 follow:
      if (call.callGuest(8, kSmoothEasyIn, kFollowed)) return;
 followed:
@@ -3596,7 +3596,7 @@ TMB_ROUTINE(0x1aa820, "vehicleUpdateRoll__7Vehicle", calls, none)
         goto inAir;
     rolledOver = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(self)->rolledOver));
     call.leave64(v0, rolledOver);
-    f[22] = call.read<uint32_t>(0x4fa034); // 0.01f
+    f[22] = 0x3c23d70au; // 0.01f
     as<Vehicle>(self)->drifting = 0;
     if (rolledOver != 0)
     {
@@ -3609,7 +3609,7 @@ TMB_ROUTINE(0x1aa820, "vehicleUpdateRoll__7Vehicle", calls, none)
     copied:
         call.leave(s0, call.sp() + offsetof(VehicleVehicleUpdateRollFrame, turnAngles));
         f[12] = f[20];
-        f[13] = call.read<uint32_t>(0x4fa038); // 3.14159f
+        f[13] = 0x40490fdbu; // 3.14159f
         call.move(a0, s0);
         f[14] = f[12];
         if (call.callGuest(8, kMathfSetFVector, kTurnSet)) return;
@@ -3673,7 +3673,7 @@ TMB_ROUTINE(0x1aa820, "vehicleUpdateRoll__7Vehicle", calls, none)
         goto easeCheck;
     }
     {
-        c1_0472 = call.read<uint32_t>(0x4fa03c); // 1.0472f
+        c1_0472 = 0x3f860a92u; // 1.0472f
         const uint32_t product = bozo::fmul(ctx, f[0], c1_0472);
         bozo::fcompare(ctx, bozo::ps2f::lt(c1_0472, product));
         f[1] = c1_0472;
@@ -3685,7 +3685,7 @@ TMB_ROUTINE(0x1aa820, "vehicleUpdateRoll__7Vehicle", calls, none)
     }
     else
     {
-        cminus1_0472 = call.read<uint32_t>(0x4fa040); // -1.0472f
+        cminus1_0472 = 0xbf860a92u; // -1.0472f
         f[0] = cminus1_0472;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[21], cminus1_0472));
         if (bozo::fcond(ctx))
@@ -3702,11 +3702,11 @@ TMB_ROUTINE(0x1aa820, "vehicleUpdateRoll__7Vehicle", calls, none)
 bounded:
     {
         const uint32_t rollDelta2 = as<VehicleVehicleUpdateRollFrame>(call.sp())->rollDelta;
-        const uint32_t c0_07 = call.read<uint32_t>(0x4fa044); // 0.07f
+        const uint32_t c0_07 = 0x3d8f5c29u; // 0.07f
         const uint32_t f0Value = rollDelta2 & 0x7FFFFFFFu;
-        const uint32_t c1_04722 = call.read<uint32_t>(0x4fa048); // 1.0472f
-        const uint32_t c0_08 = call.read<uint32_t>(0x4fa04c); // 0.08f
-        c0_01 = call.read<uint32_t>(0x4fa050); // 0.01f
+        const uint32_t c1_04722 = 0x3f860a92u; // 1.0472f
+        const uint32_t c0_08 = 0x3da3d70au; // 0.08f
+        c0_01 = 0x3c23d70au; // 0.01f
         const uint32_t product2 = bozo::fmul(ctx, f0Value, c0_07);
         const uint32_t quotient = bozo::fdiv(ctx, product2, c1_04722);
         const uint32_t difference = bozo::fsub(ctx, c0_08, quotient);
@@ -3739,7 +3739,7 @@ easeCheckRead:
         f[12] = as<Vehicle>(self)->bodyRoll;
     }
     f[13] = f[21];
-    f[15] = call.read<uint32_t>(0x4fa054); // 0.0001f
+    f[15] = 0x38d1b717u; // 0.0001f
     f[14] = f[22];
     if (call.callGuest(8, kSmoothEasyInAngle, kRolled)) return;
 rolled:
@@ -3767,7 +3767,7 @@ inAir:
         }
         else
         {
-            c0_98 = call.read<uint32_t>(0x4fa058); // 0.98f
+            c0_98 = 0x3f7ae148u; // 0.98f
             f[0] = bozo::fmul(ctx, angularStepWord4, c0_98);
         }
         as<Vehicle>(self)->angularStepWord4 = f[0];
@@ -4226,13 +4226,13 @@ TMB_ROUTINE(0x1abb18, "vehicleUpdatePeelingOut__7Vehicleb", calls, none)
         call.leave64(v0, call.reg64(v0) & 0x1ull);
         if (call.reg64(v0) != 0)
         {
-            peelSwingTarget = call.read<uint32_t>(0x4fa0b8); // 0.174533f
+            peelSwingTarget = 0x3e32b8c3u; // 0.174533f
             f[0] = peelSwingTarget;
             as<Vehicle>(vehicleSaved)->peelSwingTarget = peelSwingTarget;
         }
         else
         {
-            peelSwingTarget2 = call.read<uint32_t>(0x4fa0bc); // -0.174533f
+            peelSwingTarget2 = 0xbe32b8c3u; // -0.174533f
             f[0] = peelSwingTarget2;
             as<Vehicle>(vehicleSaved)->peelSwingTarget = peelSwingTarget2;
         }
@@ -4250,13 +4250,13 @@ TMB_ROUTINE(0x1abb18, "vehicleUpdatePeelingOut__7Vehicleb", calls, none)
     f[12] = as<Vehicle>(vehicleSaved)->peelSwing;
     if (bozo::fcond(ctx))
     {
-        f[13] = call.read<uint32_t>(0x4fa0c0); // 1.5708f
+        f[13] = 0x3fc90fdbu; // 1.5708f
          goto swingEase;
     }
-    f[13] = call.read<uint32_t>(0x4fa0c4); // -1.5708f
+    f[13] = 0xbfc90fdbu; // -1.5708f
 swingEase:
-    f[14] = call.read<uint32_t>(0x4fa0c8); // 0.02f
-    f[15] = call.read<uint32_t>(0x4fa0cc); // 0.0001f
+    f[14] = 0x3ca3d70au; // 0.02f
+    f[15] = 0x38d1b717u; // 0.0001f
      if (call.callGuest(8, kSmoothEasyInAngle, kSwung)) return;
 swung:
     as<Vehicle>(vehicleSaved)->peelSwing = f[0];
@@ -4267,8 +4267,8 @@ swung:
     bozo::fcompare(ctx, bozo::ps2f::lt(peelSwingAmplitude, peelSwingMax2));
     if (!bozo::fcond(ctx))
         goto decayRead;
-    f[14] = call.read<uint32_t>(0x4fa0d0); // 0.04f
-    f[15] = call.read<uint32_t>(0x4fa0d4); // 0.001f
+    f[14] = 0x3d23d70au; // 0.04f
+    f[15] = 0x3a83126fu; // 0.001f
     f[12] = f[1];
     if (call.callGuest(8, kSmoothEasyIn, kPushed)) return;
 pushed:
@@ -4276,8 +4276,8 @@ pushed:
     as<Vehicle>(vehicleSaved)->peelSwingAmplitude = f[0];
     goto decayRead;
 rock:
-    f[14] = call.read<uint32_t>(0x4fa0d8); // 0.02f
-    f[15] = call.read<uint32_t>(0x4fa0dc); // 0.0001f
+    f[14] = 0x3ca3d70au; // 0.02f
+    f[15] = 0x38d1b717u; // 0.0001f
     f[13] = as<Vehicle>(vehicleSaved)->peelSwingTarget;
     if (call.callGuest(8, kSmoothEasyIn, kRateEased)) return;
 rateEased:
@@ -4286,7 +4286,7 @@ rateEased:
         const uint32_t asFloat = bozo::ps2f::fromInt(frameTime2);
         as<Vehicle>(vehicleSaved)->peelSwingRate = f[0];
         const uint32_t peelSwing = as<Vehicle>(vehicleSaved)->peelSwing;
-        c1_5708 = call.read<uint32_t>(0x4fa0e0); // 1.5708f
+        c1_5708 = 0x3fc90fdbu; // 1.5708f
         const uint32_t product3 = bozo::fmul(ctx, f[0], asFloat);
         const uint32_t sum = bozo::fadd(ctx, peelSwing, product3);
         bozo::fcompare(ctx, bozo::ps2f::lt(c1_5708, sum));
@@ -4302,7 +4302,7 @@ rateEased:
     }
     else
     {
-        peelSwing3 = call.read<uint32_t>(0x4fa0e4); // -1.5708f
+        peelSwing3 = 0xbfc90fdbu; // -1.5708f
         f[0] = peelSwing3;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[2], peelSwing3));
         if (bozo::fcond(ctx))
@@ -4313,7 +4313,7 @@ rateEased:
     f[1] = as<Vehicle>(vehicleSaved)->peelSwingAmplitude;
 decayRead:
     {
-        const uint32_t c0_99 = call.read<uint32_t>(0x4fa0e8); // 0.99f
+        const uint32_t c0_99 = 0x3f7d70a4u; // 0.99f
         const uint32_t peelSwing2 = as<Vehicle>(vehicleSaved)->peelSwing;
         const uint32_t product4 = bozo::fmul(ctx, f[1], c0_99);
         as<Vehicle>(vehicleSaved)->peelSwingAmplitude = product4;
@@ -4332,8 +4332,8 @@ fast:
     call.leave(v1, 1);
     if (bozo::fcond(ctx))
         goto apply;
-    f[14] = call.read<uint32_t>(0x4fa0ec); // 0.04f
-    f[15] = call.read<uint32_t>(0x4fa0f0); // 0.0001f
+    f[14] = 0x3d23d70au; // 0.04f
+    f[15] = 0x38d1b717u; // 0.0001f
      if (call.callGuest(8, kSmoothEasyInAngle, kStraightened)) return;
 straightened:
     as<Vehicle>(vehicleSaved)->peelSway = f[0];
@@ -4354,8 +4354,8 @@ notPeeling:
     }
     else
     {
-        f[14] = call.read<uint32_t>(0x4fa0f4); // 0.08f
-        f[15] = call.read<uint32_t>(0x4fa0f8); // 0.001f
+        f[14] = 0x3da3d70au; // 0.08f
+        f[15] = 0x3a83126fu; // 0.001f
          if (call.callGuest(8, kSmoothEasyIn, kEased)) return;
     }
 eased:
@@ -4371,7 +4371,7 @@ apply:
     sine:
         bodyFrontY = as<Vehicle>(vehicleSaved)->bodyFrontY;
         f[0] = f[0] ^ 0x80000000;
-        c1_8 = call.read<uint32_t>(0x4fa0fc); // 1.8f
+        c1_8 = 0x3fe66666u; // 1.8f
         f[2] = c1_8;
         call.leave(a0, vehicleSaved + 0xd0);
         as<VehicleVehicleUpdatePeelingOutFrame>(call.sp())->swayY = 0;
@@ -4474,7 +4474,7 @@ TMB_ROUTINE(0x1af088, "vehicleReactToWeaponDamage__7VehicleP8_fvectorib", calls,
         {
             const uint32_t f1Value = call.reg(s4);
             const uint32_t asFloat = bozo::ps2f::fromInt(f1Value);
-            const uint32_t c0_0075 = call.read<uint32_t>(0x4fa29c); // 0.0075f
+            const uint32_t c0_0075 = 0x3bf5c28fu; // 0.0075f
             const uint32_t product = bozo::fmul(ctx, asFloat, c0_0075);
             f[0] = c0_0075;
             f[1] = asFloat;
@@ -4529,14 +4529,14 @@ TMB_ROUTINE(0x1af088, "vehicleReactToWeaponDamage__7VehicleP8_fvectorib", calls,
 normalized:
     localDirZ2 = as<VehicleVehicleReactToWeaponDamageFrame>(call.sp())->localDirZ;
     f[1] = localDirZ2;
-    c0_4 = call.read<uint32_t>(0x4fa2a0); // 0.4f
+    c0_4 = 0x3ecccccdu; // 0.4f
     f[0] = c0_4;
     bozo::fcompare(ctx, bozo::ps2f::lt(localDirZ2, c0_4));
     if (bozo::fcond(ctx))
     {
         as<VehicleVehicleReactToWeaponDamageFrame>(call.sp())->localDirZ = 0;
     }
-    f[22] = call.read<uint32_t>(0x4fa2a4); // 0.1f
+    f[22] = 0x3dcccccdu; // 0.1f
     call.leave(s0, 0);
     f[21] = 0;
     call.leave(s5, static_cast<int64_t>(call.reg64(s4)) < 51);
@@ -4668,7 +4668,7 @@ nextTire:
     dirNormalized:
         f[12] = call.reg(s4);
         f[12] = bozo::ps2f::fromInt(f[12]);
-        f[13] = call.read<uint32_t>(0x4fa2a8); // 0.08f
+        f[13] = 0x3da3d70au; // 0.08f
         call.move(a1, s2);
         call.move(a0, s3);
         if (call.callGuest(8, kCollisSlideVehicle, kSlid)) return;
@@ -4798,7 +4798,7 @@ TMB_ROUTINE(0x1ac7e8, "vehicleInitRollOver__7VehicleP8_fvector", calls, none)
     }
     {
         speed3 = as<Vehicle>(vehicleSaved)->speed;
-        c0_6 = call.read<uint32_t>(0x4fa1b4); // 0.6f
+        c0_6 = 0x3f19999au; // 0.6f
         f[1] = c0_6;
         const uint64_t a0Value2 = call.reg64(sp);
         as<Vehicle>(vehicleSaved)->rollOverTime = 0;
@@ -4820,25 +4820,25 @@ frameMade:
     if (call.callGuest(8, kTransform, kHitTurned)) return;
 hitTurned:
     eXCEPTION_TABLE_4f6e14 = element<&GameConst::EXCEPTION_TABLE_4f6e14>(vehicleSaved + 0xd8);
-    c0_707 = call.read<uint32_t>(0x4fa1b8); // 0.707f
+    c0_707 = 0x3f34fdf4u; // 0.707f
     f[0] = eXCEPTION_TABLE_4f6e14 & 0x7FFFFFFFu;
     bozo::fcompare(ctx, bozo::ps2f::lt(c0_707, f[0]));
     localHitY5 = as<VehicleVehicleInitRollOverFrame>(call.sp())->localHitY;
     f[1] = localHitY5;
     if (bozo::fcond(ctx))
     {
-        c0_9 = call.read<uint32_t>(0x4fa1bc); // 0.9f
+        c0_9 = 0x3f666666u; // 0.9f
         bozo::fcompare(ctx, bozo::ps2f::lt(c0_9, localHitY5));
         f[0] = as<VehicleVehicleInitRollOverFrame>(call.sp())->localHitX;
         if (!bozo::fcond(ctx))
             goto notSteep;
-        c1_5708 = call.read<uint32_t>(0x4fa1c0); // 1.5708f
-        f[20] = call.read<uint32_t>(0x4fa1c4); // -1.5708f
+        c1_5708 = 0x3fc90fdbu; // 1.5708f
+        f[20] = 0xbfc90fdbu; // -1.5708f
         f[12] = bozo::fmul(ctx, f[0], c1_5708);
         if (call.callGuest(8, kCosf, kSteepCos1)) return;
     steepCos1:
         {
-            const uint32_t c0_139626 = call.read<uint32_t>(0x4fa1c8); // 0.139626f
+            const uint32_t c0_139626 = 0x3e0efa35u; // 0.139626f
             const uint32_t orientationRightWord8 = as<Vehicle>(vehicleSaved)->orientationRightWord8;
             const uint32_t product = bozo::fmul(ctx, f[0], c0_139626);
             const uint32_t speedRatio = as<Vehicle>(vehicleSaved)->speedRatio;
@@ -4895,14 +4895,14 @@ hitTurned:
 notSteep:
     {
         const uint32_t localHitX2 = as<VehicleVehicleInitRollOverFrame>(call.sp())->localHitX;
-        const uint32_t c1_57082 = call.read<uint32_t>(0x4fa1cc); // 1.5708f
+        const uint32_t c1_57082 = 0x3fc90fdbu; // 1.5708f
         const uint32_t product9 = bozo::fmul(ctx, localHitX2, c1_57082);
         f[0] = localHitX2;
         f[12] = product9;
     }
     if (call.callGuest(8, kSinf, kRollSin)) return;
 rollSin:
-    c0_174533 = call.read<uint32_t>(0x4fa1d0); // 0.174533f
+    c0_174533 = 0x3e32b8c3u; // 0.174533f
     f[2] = c0_174533;
     call.leave(v1, 3);
     speedRatio3 = as<Vehicle>(vehicleSaved)->speedRatio;
@@ -4931,7 +4931,7 @@ rollSin:
     }
     else
     {
-        angularStepWord43 = call.read<uint32_t>(0x4fa1d4); // -0.174533f
+        angularStepWord43 = 0xbe32b8c3u; // -0.174533f
         f[1] = angularStepWord43;
         bozo::fcompare(ctx, bozo::ps2f::lt(angularStepWord42, angularStepWord43));
         if (bozo::fcond(ctx))
@@ -4941,19 +4941,19 @@ rollSin:
     }
     localHitY6 = as<VehicleVehicleInitRollOverFrame>(call.sp())->localHitY;
     f[1] = localHitY6;
-    c0_8 = call.read<uint32_t>(0x4fa1d8); // 0.8f
+    c0_8 = 0x3f4ccccdu; // 0.8f
     bozo::fcompare(ctx, bozo::ps2f::lt(c0_8, localHitY6));
     localHitX3 = as<VehicleVehicleInitRollOverFrame>(call.sp())->localHitX;
     f[0] = localHitX3;
     if (bozo::fcond(ctx))
     {
-        c1_57083 = call.read<uint32_t>(0x4fa1dc); // 1.5708f
-        f[20] = call.read<uint32_t>(0x4fa1e0); // -1.5708f
+        c1_57083 = 0x3fc90fdbu; // 1.5708f
+        f[20] = 0xbfc90fdbu; // -1.5708f
         f[12] = bozo::fmul(ctx, localHitX3, c1_57083);
         if (call.callGuest(8, kCosf, kFlatCos1)) return;
     flatCos1:
         {
-            const uint32_t c0_1396262 = call.read<uint32_t>(0x4fa1e4); // 0.139626f
+            const uint32_t c0_1396262 = 0x3e0efa35u; // 0.139626f
             const uint32_t orientationRightWord83 = as<Vehicle>(vehicleSaved)->orientationRightWord8;
             const uint32_t product11 = bozo::fmul(ctx, f[0], c0_1396262);
             const uint32_t speedRatio2 = as<Vehicle>(vehicleSaved)->speedRatio;
@@ -5006,7 +5006,7 @@ rollSin:
 copySpin:
     spinFactor = as<Vehicle>(vehicleSaved)->spinFactor;
     call.leave(s0, vehicleSaved + 0x1f0);
-    c0_95 = call.read<uint32_t>(0x4fa1e8); // 0.95f
+    c0_95 = 0x3f733333u; // 0.95f
     f[1] = c0_95;
     call.leave(a0, vehicleSaved + 0x200);
     call.move(a1, s0);
@@ -5135,7 +5135,7 @@ type0:
     {
         {
             const uint32_t speedRatio = as<Vehicle>(self)->speedRatio;
-            const uint32_t c0_36 = call.read<uint32_t>(0x4fa100); // 0.36f
+            const uint32_t c0_36 = 0x3eb851ebu; // 0.36f
             const uint32_t product = bozo::fmul(ctx, speedRatio, 0x437f0000u);
             const uint32_t product2 = bozo::fmul(ctx, speedRatio, c0_36);
             asInt = bozo::ps2f::toInt(product);
@@ -5154,8 +5154,8 @@ type0:
 type1:
     {
         const uint32_t jumpLift = as<Vehicle>(self)->jumpLift;
-        const uint32_t c0_9 = call.read<uint32_t>(0x4fa104); // 0.9f
-        const uint32_t c0_33 = call.read<uint32_t>(0x4fa108); // 0.33f
+        const uint32_t c0_9 = 0x3f666667u; // 0.9f
+        const uint32_t c0_33 = 0x3ea8f5c3u; // 0.33f
         const uint32_t product3 = bozo::fmul(ctx, jumpLift, c0_9);
         const uint32_t smoothVelZ = as<Vehicle>(self)->smoothVelZ;
         const uint32_t product4 = bozo::fmul(ctx, product3, c0_33);
@@ -5178,15 +5178,15 @@ healthChecked:
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(self)->caughtInTrapByte1)));
     goto checkNoLift;
 type2:
-    f[20] = call.read<uint32_t>(0x4fa10c); // 0.51f
+    f[20] = 0x3f028f5cu; // 0.51f
     call.leave(s3, 0xf);
     goto readNoLift;
 type3:
-    f[20] = call.read<uint32_t>(0x4fa110); // 0.69f
+    f[20] = 0x3f30a3d7u; // 0.69f
     call.leave(s3, 0x19);
     goto readNoLift;
 type4:
-    f[20] = call.read<uint32_t>(0x4fa114); // 0.9f
+    f[20] = 0x3f666667u; // 0.9f
     call.leave(s3, 0x2d);
 readNoLift:
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(self)->caughtInTrapByte1)));
@@ -5196,7 +5196,7 @@ checkNoLift:
         goto done;
     {
         const uint32_t smoothVelZ2 = as<Vehicle>(self)->smoothVelZ;
-        const uint32_t c0_51 = call.read<uint32_t>(0x4fa118); // 0.51f
+        const uint32_t c0_51 = 0x3f028f5cu; // 0.51f
         const uint32_t sum2 = bozo::fadd(ctx, smoothVelZ2, c0_51);
         bozo::fcompare(ctx, bozo::ps2f::lt(f[20], sum2));
         f[0] = c0_51;
@@ -5945,7 +5945,7 @@ tire3:
     call.move(a0, s0);
     if (call.callGuest(8, kTireInitializeFreeFall, kTire4)) return;
 tire4:
-    f[13] = call.read<uint32_t>(0x4f95dc); // 0.08f
+    f[13] = 0x3da3d70au; // 0.08f
     call.move(a0, s0);
     call.leave(a1, as<VehicleVehicleSetToPositionFrame>(call.sp())->slideVector);
     f[12] = f[20];
@@ -6219,7 +6219,7 @@ smallFire:
         const uint32_t cs2 = as<Vehicle>(vehicleSaved)->cs;
         const uint32_t a0Value3 = vehicleSaved + 0x1d0;
         as<Vehicle>(vehicleSaved)->onFire = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(s1)));
-        f[12] = call.read<uint32_t>(0x4fa2b4); // 0.4f
+        f[12] = 0x3ecccccdu; // 0.4f
         const uint32_t a1Value2 = cs2 + 0x20;
         f[13] = 0;
         call.leave(a0, a0Value3);
@@ -7871,7 +7871,7 @@ klodSet:
     else
     {
         {
-            const uint32_t c0_05 = call.read<uint32_t>(0x4f9f50); // 0.05f
+            const uint32_t c0_05 = 0x3d4ccccdu; // 0.05f
             const uint32_t difference = bozo::fsub(ctx, recentDamage, c0_05);
             bozo::fcompare(ctx, bozo::ps2f::lt(difference, 0u));
             as<Vehicle>(vehicleSaved)->recentDamage = difference;
@@ -8149,7 +8149,7 @@ checkTime:
         }
         else
         {
-            c0_195556 = call.read<uint32_t>(0x4f9fd4); // 0.195556f
+            c0_195556 = 0x3e483fb7u; // 0.195556f
             bozo::fcompare(ctx, bozo::ps2f::lt(f[2], c0_195556));
             call.leave(at, 0x3fc00000); // 1.5f
             f[0] = 0x3fc00000u;
@@ -8171,21 +8171,21 @@ checkTime:
         f[2] = as<Vehicle>(vehicleSaved)->absSpeed;
     }
 slowBlend:
-    c2_68889 = call.read<uint32_t>(0x4f9fd8); // 2.68889f
+    c2_68889 = 0x402c16c1u; // 2.68889f
     f[0] = c2_68889;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], c2_68889));
     call.leave(v0, call.reg(v1) << 24);
     if (bozo::fcond(ctx))
     {
-        f[5] = call.read<uint32_t>(0x4f9fdc); // 0.0305433f
+        f[5] = 0x3cfa35ddu; // 0.0305433f
         f[2] = bozo::fdiv(ctx, f[2], c2_68889);
         if (call.reg64(v0) != 0)
         {
-            f[5] = call.read<uint32_t>(0x4f9fe0); // 0.0534507f
+            f[5] = 0x3d5aef21u; // 0.0534507f
         }
         call.leave(at, 0x3f800000); // 1.0f
         {
-            const uint32_t c0_1 = call.read<uint32_t>(0x4f9fe4); // 0.1f
+            const uint32_t c0_1 = 0x3dcccccdu; // 0.1f
             const uint32_t difference = bozo::fsub(ctx, 0x3f800000u, f[2]);
             const uint32_t product = bozo::fmul(ctx, f[21], f[2]);
             const uint32_t product2 = bozo::fmul(ctx, f[20], f[2]);
@@ -8212,7 +8212,7 @@ slowBlend:
     {
         f[0] = call.reg(a1);
         asFloat = bozo::ps2f::fromInt(f[0]);
-        c0_00787402 = call.read<uint32_t>(0x4f9fe8); // 0.00787402f
+        c0_00787402 = 0x3c010204u; // 0.00787402f
         f[1] = c0_00787402;
         state = as<Vehicle>(vehicleSaved)->state;
         call.leave(v1, state);
@@ -8238,7 +8238,7 @@ slowBlend:
             }
             angularStepWord82 = as<Vehicle>(vehicleSaved)->angularStepWord8;
             f[0] = angularStepWord82;
-            f[21] = call.read<uint32_t>(0x4f9fec); // 0.2f
+            f[21] = 0x3e4ccccdu; // 0.2f
             bozo::fcompare(ctx, bozo::ps2f::lt(f[20], angularStepWord82));
             if (!bozo::fcond(ctx))
             {
@@ -8252,7 +8252,7 @@ slowBlend:
     }
 easeRight:
     f[13] = f[20];
-    f[15] = call.read<uint32_t>(0x4f9ff0); // 0.0001f
+    f[15] = 0x38d1b717u; // 0.0001f
     f[14] = f[21];
     goto ease;
 notRight:
@@ -8270,7 +8270,7 @@ notRight:
     {
         f[0] = call.reg(v1);
         asFloat2 = bozo::ps2f::fromInt(f[0]);
-        c0_007874022 = call.read<uint32_t>(0x4f9ff4); // 0.00787402f
+        c0_007874022 = 0x3c010204u; // 0.00787402f
         f[1] = c0_007874022;
         state2 = as<Vehicle>(vehicleSaved)->state;
         call.leave(v1, state2);
@@ -8293,7 +8293,7 @@ notRight:
                 goto leftTarget;
             angularStepWord83 = as<Vehicle>(vehicleSaved)->angularStepWord8;
             f[0] = angularStepWord83;
-            f[21] = call.read<uint32_t>(0x4f9ff8); // 0.2f
+            f[21] = 0x3e4ccccdu; // 0.2f
             bozo::fcompare(ctx, bozo::ps2f::lt(angularStepWord83, f[13]));
             f[12] = as<Vehicle>(vehicleSaved)->angularStepWord8;
             if (!bozo::fcond(ctx))
@@ -8310,7 +8310,7 @@ leftTarget:
 leftEase:
     f[14] = f[21];
 leftEpsilon:
-    f[15] = call.read<uint32_t>(0x4f9ffc); // 0.0001f
+    f[15] = 0x38d1b717u; // 0.0001f
 ease:
      if (call.callGuest(8, kSmoothEasyIn, kSteered)) return;
 steered:
@@ -8348,9 +8348,9 @@ centre:
     {
         {
             const uint32_t steerRatio = as<Vehicle>(vehicleSaved)->steerRatio;
-            const uint32_t c0_0872665 = call.read<uint32_t>(0x4fa000); // 0.0872665f
+            const uint32_t c0_0872665 = 0x3db2b8c3u; // 0.0872665f
             const uint32_t f0Value3 = steerRatio & 0x7FFFFFFFu;
-            const uint32_t c3_14159 = call.read<uint32_t>(0x4fa004); // 3.14159f
+            const uint32_t c3_14159 = 0x40490fdbu; // 3.14159f
             const uint32_t driftAngle2 = as<Vehicle>(vehicleSaved)->driftAngle;
             const uint32_t product5 = bozo::fmul(ctx, f0Value3, c0_0872665);
             const uint32_t f2Value = driftAngle2 & 0x7FFFFFFFu;
@@ -8374,12 +8374,12 @@ fastCentre:
     f[21] = 0x3e800000u;
      goto easeToZero;
 slowCentre:
-    f[21] = call.read<uint32_t>(0x4fa008); // 0.03f
+    f[21] = 0x3cf5c28fu; // 0.03f
 easeToZero:
     f[20] = 0;
     f[14] = f[21];
     f[12] = element<&GameConst::EXCEPTION_TABLE_4f6e14>(vehicleSaved + 0x1f8);
-    f[15] = call.read<uint32_t>(0x4fa00c); // 0.001f
+    f[15] = 0x3a83126fu; // 0.001f
     f[13] = 0u;
     if (call.callGuest(8, kSmoothEasyIn, kCentred)) return;
 centred:
@@ -8439,7 +8439,7 @@ checkFrozen:
         if (wide(airborne) != 0)
         {
             {
-                const uint32_t c0_05 = call.read<uint32_t>(0x4fa010); // 0.05f
+                const uint32_t c0_05 = 0x3d4ccccdu; // 0.05f
                 const uint32_t product6 = bozo::fmul(ctx, f[1], c0_05);
                 as<Vehicle>(vehicleSaved)->angularStepWord8 = product6;
                 f[0] = product6;
@@ -8612,7 +8612,7 @@ mode0:
     // type: a1 Vehicle
     positionWord = as<Vehicle>(call.reg(a1))->positionWord;
     f[1] = positionWord;
-    cminus645 = call.read<uint32_t>(0x4fa11c); // -645.0f
+    cminus645 = 0xc4214000u; // -645.0f
     f[0] = cminus645;
     bozo::fcompare(ctx, bozo::ps2f::lt(cminus645, positionWord));
     if (!bozo::fcond(ctx))
@@ -8641,7 +8641,7 @@ mode1:
     bozo::fcompare(ctx, bozo::ps2f::lt(0xc4250000u, positionWord2));
     if (!bozo::fcond(ctx))
         goto judge;
-    cminus610 = call.read<uint32_t>(0x4fa120); // -610.0f
+    cminus610 = 0xc4188000u; // -610.0f
     f[0] = cminus610;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], cminus610));
     if (!bozo::fcond(ctx))
@@ -8673,12 +8673,12 @@ mode2:
             goto mode2SecondBox;
         positionWord43 = as<Vehicle>(call.reg(a1))->positionWord4;
         f[2] = positionWord43;
-        cminus3100 = call.read<uint32_t>(0x4fa124); // -3100.0f
+        cminus3100 = 0xc541c000u; // -3100.0f
         f[0] = cminus3100;
         bozo::fcompare(ctx, bozo::ps2f::lt(cminus3100, positionWord43));
         if (!bozo::fcond(ctx))
             goto mode2SecondBox;
-        cminus3050 = call.read<uint32_t>(0x4fa128); // -3050.0f
+        cminus3050 = 0xc53ea000u; // -3050.0f
         f[0] = cminus3050;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[2], cminus3050));
         if (bozo::fcond(ctx))
@@ -8701,12 +8701,12 @@ mode2SecondBox:
     // type: a1 Vehicle
     positionWord44 = as<Vehicle>(call.reg(a1))->positionWord4;
     f[1] = positionWord44;
-    c2980 = call.read<uint32_t>(0x4fa12c); // 2980.0f
+    c2980 = 0x453a4000u; // 2980.0f
     f[0] = c2980;
     bozo::fcompare(ctx, bozo::ps2f::lt(c2980, positionWord44));
     if (!bozo::fcond(ctx))
         goto judge;
-    f[0] = call.read<uint32_t>(0x4fa130); // 3130.0f
+    f[0] = 0x4543a000u; // 3130.0f
      goto lastBound;
 mode3:
     // type: a1 Vehicle
@@ -8747,7 +8747,7 @@ mode5:
         goto judge;
     positionWord46 = as<Vehicle>(call.reg(a1))->positionWord4;
     f[1] = positionWord46;
-    cminus755 = call.read<uint32_t>(0x4fa134); // -755.0f
+    cminus755 = 0xc43cc000u; // -755.0f
     f[0] = cminus755;
     bozo::fcompare(ctx, bozo::ps2f::lt(cminus755, positionWord46));
     if (!bozo::fcond(ctx))
@@ -8759,35 +8759,35 @@ mode6:
     // type: a1 Vehicle
     positionWord7 = as<Vehicle>(call.reg(a1))->positionWord;
     f[1] = positionWord7;
-    cminus1450 = call.read<uint32_t>(0x4fa138); // -1450.0f
+    cminus1450 = 0xc4b54000u; // -1450.0f
     f[0] = cminus1450;
     bozo::fcompare(ctx, bozo::ps2f::lt(cminus1450, positionWord7));
     if (!bozo::fcond(ctx))
         goto judge;
-    cminus1350 = call.read<uint32_t>(0x4fa13c); // -1350.0f
+    cminus1350 = 0xc4a8c000u; // -1350.0f
     f[0] = cminus1350;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], cminus1350));
     if (!bozo::fcond(ctx))
         goto judge;
     positionWord47 = as<Vehicle>(call.reg(a1))->positionWord4;
     f[1] = positionWord47;
-    cminus1780 = call.read<uint32_t>(0x4fa140); // -1780.0f
+    cminus1780 = 0xc4de8000u; // -1780.0f
     f[0] = cminus1780;
     bozo::fcompare(ctx, bozo::ps2f::lt(cminus1780, positionWord47));
     if (!bozo::fcond(ctx))
         goto judge;
-    f[0] = call.read<uint32_t>(0x4fa144); // -1740.0f
+    f[0] = 0xc4d98000u; // -1740.0f
      goto lastBound;
 mode7:
     // type: a1 Vehicle
     positionWord8 = as<Vehicle>(call.reg(a1))->positionWord;
     f[1] = positionWord8;
-    c1420 = call.read<uint32_t>(0x4fa148); // 1420.0f
+    c1420 = 0x44b18000u; // 1420.0f
     f[0] = c1420;
     bozo::fcompare(ctx, bozo::ps2f::lt(c1420, positionWord8));
     if (!bozo::fcond(ctx))
         goto judge;
-    c1460 = call.read<uint32_t>(0x4fa14c); // 1460.0f
+    c1460 = 0x44b68000u; // 1460.0f
     f[0] = c1460;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], c1460));
     if (!bozo::fcond(ctx))
@@ -8805,12 +8805,12 @@ mode7:
 mode8:
     eXCEPTION_TABLE_4f6e14 = element<&GameConst::EXCEPTION_TABLE_4f6e14>(call.reg(a1) + 0x1d0);
     f[1] = eXCEPTION_TABLE_4f6e14;
-    c1500 = call.read<uint32_t>(0x4fa150); // 1500.0f
+    c1500 = 0x44bb8000u; // 1500.0f
     f[0] = c1500;
     bozo::fcompare(ctx, bozo::ps2f::lt(c1500, eXCEPTION_TABLE_4f6e14));
     if (!bozo::fcond(ctx))
         goto judge;
-    c1540 = call.read<uint32_t>(0x4fa154); // 1540.0f
+    c1540 = 0x44c08000u; // 1540.0f
     f[0] = c1540;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], c1540));
     if (!bozo::fcond(ctx))
@@ -8818,18 +8818,18 @@ mode8:
     // type: a1 Vehicle
     positionWord49 = as<Vehicle>(call.reg(a1))->positionWord4;
     f[1] = positionWord49;
-    c710 = call.read<uint32_t>(0x4fa158); // 710.0f
+    c710 = 0x44318000u; // 710.0f
     f[0] = c710;
     bozo::fcompare(ctx, bozo::ps2f::lt(c710, positionWord49));
     if (!bozo::fcond(ctx))
         goto judge;
-    f[0] = call.read<uint32_t>(0x4fa15c); // 750.0f
+    f[0] = 0x443b8000u; // 750.0f
      goto lastBound;
 mode9:
     // type: a1 Vehicle
     positionWord9 = as<Vehicle>(call.reg(a1))->positionWord;
     f[1] = positionWord9;
-    cminus850 = call.read<uint32_t>(0x4fa160); // -850.0f
+    cminus850 = 0xc4548000u; // -850.0f
     f[0] = cminus850;
     bozo::fcompare(ctx, bozo::ps2f::lt(cminus850, positionWord9));
     if (!bozo::fcond(ctx))
@@ -8841,12 +8841,12 @@ mode9:
         goto judge;
     positionWord410 = as<Vehicle>(call.reg(a1))->positionWord4;
     f[1] = positionWord410;
-    c765 = call.read<uint32_t>(0x4fa164); // 765.0f
+    c765 = 0x443f4000u; // 765.0f
     f[0] = c765;
     bozo::fcompare(ctx, bozo::ps2f::lt(c765, positionWord410));
     if (!bozo::fcond(ctx))
         goto judge;
-    f[0] = call.read<uint32_t>(0x4fa168); // 805.0f
+    f[0] = 0x44494000u; // 805.0f
      goto lastBound;
 mode10:
     // type: a1 Vehicle
@@ -8876,24 +8876,24 @@ mode11:
     // type: a1 Vehicle
     positionWord11 = as<Vehicle>(call.reg(a1))->positionWord;
     f[1] = positionWord11;
-    c910 = call.read<uint32_t>(0x4fa16c); // 910.0f
+    c910 = 0x44638000u; // 910.0f
     f[0] = c910;
     bozo::fcompare(ctx, bozo::ps2f::lt(c910, positionWord11));
     if (!bozo::fcond(ctx))
         goto judge;
-    c950 = call.read<uint32_t>(0x4fa170); // 950.0f
+    c950 = 0x446d8000u; // 950.0f
     f[0] = c950;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], c950));
     if (!bozo::fcond(ctx))
         goto judge;
     positionWord412 = as<Vehicle>(call.reg(a1))->positionWord4;
     f[1] = positionWord412;
-    c325 = call.read<uint32_t>(0x4fa174); // 325.0f
+    c325 = 0x43a28000u; // 325.0f
     f[0] = c325;
     bozo::fcompare(ctx, bozo::ps2f::lt(c325, positionWord412));
     if (!bozo::fcond(ctx))
         goto judge;
-    f[0] = call.read<uint32_t>(0x4fa178); // 365.0f
+    f[0] = 0x43b68000u; // 365.0f
      goto lastBound;
 mode12:
     // type: a1 Vehicle
@@ -8923,24 +8923,24 @@ mode14:
     // type: a1 Vehicle
     positionWord13 = as<Vehicle>(call.reg(a1))->positionWord;
     f[1] = positionWord13;
-    cminus1455 = call.read<uint32_t>(0x4fa17c); // -1455.0f
+    cminus1455 = 0xc4b5e000u; // -1455.0f
     f[0] = cminus1455;
     bozo::fcompare(ctx, bozo::ps2f::lt(cminus1455, positionWord13));
     if (!bozo::fcond(ctx))
         goto judge;
-    cminus1410 = call.read<uint32_t>(0x4fa180); // -1410.0f
+    cminus1410 = 0xc4b04000u; // -1410.0f
     f[0] = cminus1410;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], cminus1410));
     if (!bozo::fcond(ctx))
         goto judge;
     positionWord414 = as<Vehicle>(call.reg(a1))->positionWord4;
     f[1] = positionWord414;
-    c2870 = call.read<uint32_t>(0x4fa184); // 2870.0f
+    c2870 = 0x45336000u; // 2870.0f
     f[0] = c2870;
     bozo::fcompare(ctx, bozo::ps2f::lt(c2870, positionWord414));
     if (!bozo::fcond(ctx))
         goto judge;
-    f[0] = call.read<uint32_t>(0x4fa188); // 2940.0f
+    f[0] = 0x4537c000u; // 2940.0f
      goto lastBound;
 mode15:
     // type: a1 Vehicle
@@ -8988,12 +8988,12 @@ centreBox:
     // type: a1 Vehicle
     positionWord416 = as<Vehicle>(call.reg(a1))->positionWord4;
     f[1] = positionWord416;
-    c29802 = call.read<uint32_t>(0x4fa18c); // 2980.0f
+    c29802 = 0x453a4000u; // 2980.0f
     f[0] = c29802;
     bozo::fcompare(ctx, bozo::ps2f::lt(c29802, positionWord416));
     if (!bozo::fcond(ctx))
         goto judge;
-    f[0] = call.read<uint32_t>(0x4fa190); // 3130.0f
+    f[0] = 0x4543a000u; // 3130.0f
      goto lastBound;
 mode17:
     // type: a1 Vehicle
@@ -9011,7 +9011,7 @@ mode17:
         goto judge;
     positionWord417 = as<Vehicle>(call.reg(a1))->positionWord4;
     f[1] = positionWord417;
-    cminus7552 = call.read<uint32_t>(0x4fa194); // -755.0f
+    cminus7552 = 0xc43cc000u; // -755.0f
     f[0] = cminus7552;
     bozo::fcompare(ctx, bozo::ps2f::lt(cminus7552, positionWord417));
     if (!bozo::fcond(ctx))
@@ -9023,7 +9023,7 @@ mode18:
     // type: a1 Vehicle
     positionWord16 = as<Vehicle>(call.reg(a1))->positionWord;
     f[1] = positionWord16;
-    cminus6452 = call.read<uint32_t>(0x4fa198); // -645.0f
+    cminus6452 = 0xc4214000u; // -645.0f
     f[0] = cminus6452;
     bozo::fcompare(ctx, bozo::ps2f::lt(cminus6452, positionWord16));
     if (!bozo::fcond(ctx))
@@ -9052,7 +9052,7 @@ mode19:
     bozo::fcompare(ctx, bozo::ps2f::lt(0x449b0000u, positionWord17));
     if (!bozo::fcond(ctx))
         goto judge;
-    c1370 = call.read<uint32_t>(0x4fa19c); // 1370.0f
+    c1370 = 0x44ab4000u; // 1370.0f
     f[0] = c1370;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], c1370));
     if (!bozo::fcond(ctx))
@@ -9071,24 +9071,24 @@ mode20:
     // type: a1 Vehicle
     positionWord18 = as<Vehicle>(call.reg(a1))->positionWord;
     f[1] = positionWord18;
-    c1870 = call.read<uint32_t>(0x4fa1a0); // 1870.0f
+    c1870 = 0x44e9c000u; // 1870.0f
     f[0] = c1870;
     bozo::fcompare(ctx, bozo::ps2f::lt(c1870, positionWord18));
     if (!bozo::fcond(ctx))
         goto judge;
-    c1930 = call.read<uint32_t>(0x4fa1a4); // 1930.0f
+    c1930 = 0x44f14000u; // 1930.0f
     f[0] = c1930;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], c1930));
     if (!bozo::fcond(ctx))
         goto judge;
     positionWord420 = as<Vehicle>(call.reg(a1))->positionWord4;
     f[1] = positionWord420;
-    cminus710 = call.read<uint32_t>(0x4fa1a8); // -710.0f
+    cminus710 = 0xc4318000u; // -710.0f
     f[0] = cminus710;
     bozo::fcompare(ctx, bozo::ps2f::lt(cminus710, positionWord420));
     if (!bozo::fcond(ctx))
         goto judge;
-    f[0] = call.read<uint32_t>(0x4fa1ac); // -655.0f
+    f[0] = 0xc423c000u; // -655.0f
 lastBound:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     if (bozo::fcond(ctx))
@@ -9099,7 +9099,7 @@ judge:
     call.move(a0, a1);
     if (call.reg64(a2) != 0)
     {
-        f[12] = call.read<uint32_t>(0x4fa1b0); // 0.35f
+        f[12] = 0x3eb33333u; // 0.35f
         // type: a1 Vehicle
         as<Vehicle>(call.reg(a1))->freeHealthTimer = 0;
         call.jumpGuest(kVehicleRestoreHealth);
@@ -9391,7 +9391,7 @@ flameMade:
             }
             absSpeed = as<Vehicle>(self)->absSpeed;
             f[1] = absSpeed;
-            c0_0977778 = call.read<uint32_t>(0x4fa27c); // 0.0977778f
+            c0_0977778 = 0x3dc83fb7u; // 0.0977778f
             f[0] = c0_0977778;
             bozo::fcompare(ctx, bozo::ps2f::lt(absSpeed, c0_0977778));
             call.move(a1, s1);
@@ -9469,10 +9469,10 @@ blastFx3:
             const uint32_t cs9 = as<Vehicle>(self)->cs;
             const uint32_t game3 = sdata->game;
             const uint32_t a3Value = cs9 + 0x60;
-            f[13] = call.read<uint32_t>(0x4fa280); // 0.2f
-            f[14] = call.read<uint32_t>(0x4fa284); // 0.01f
+            f[13] = 0x3e4ccccdu; // 0.2f
+            f[14] = 0x3c23d70au; // 0.01f
             const uint32_t a2Value = cs9 + 0x10;
-            f[15] = call.read<uint32_t>(0x4fa288); // 0.02f
+            f[15] = 0x3ca3d70au; // 0.02f
             call.leave(a0, game3);
             call.leave(a2, a2Value);
             call.leave(a3, a3Value);
@@ -9630,9 +9630,9 @@ gone:
         const uint32_t game6 = sdata->game;
         const uint32_t a3Value2 = cs12 + 0x60;
         f[12] = 0;
-        f[13] = call.read<uint32_t>(0x4fa28c); // 0.2f
-        f[14] = call.read<uint32_t>(0x4fa290); // 0.01f
-        f[15] = call.read<uint32_t>(0x4fa294); // 0.02f
+        f[13] = 0x3e4ccccdu; // 0.2f
+        f[14] = 0x3c23d70au; // 0.01f
+        f[15] = 0x3ca3d70au; // 0.02f
         const uint32_t a2Value2 = cs12 + 0x10;
         call.leave(a0, game6);
         call.leave(a2, a2Value2);
@@ -9647,7 +9647,7 @@ checkRevive:
     call.leave64(ra, as<VehicleTankerUpdateDeathSequenceFrame>(call.sp())->savedRa);
     if (call.reg64(v0) == call.reg64(a1))
         goto restore;
-    bottomZ = call.read<uint32_t>(0x4fa298); // -14.418f
+    bottomZ = 0xc166b021u; // -14.418f
     f[0] = bottomZ;
     call.move(a0, s1);
     as<Vehicle>(self)->dead = 0;
@@ -10294,9 +10294,9 @@ blowDebris:
             const uint32_t game4 = sdata->game;
             const uint32_t a3Value = cs7 + 0x60;
             f[12] = 0;
-            f[13] = call.read<uint32_t>(0x4fa270); // 0.2f
-            f[14] = call.read<uint32_t>(0x4fa274); // 0.01f
-            f[15] = call.read<uint32_t>(0x4fa278); // 0.02f
+            f[13] = 0x3e4ccccdu; // 0.2f
+            f[14] = 0x3c23d70au; // 0.01f
+            f[15] = 0x3ca3d70au; // 0.02f
             const uint32_t a2Value2 = cs7 + 0x10;
             call.leave(a0, game4);
             call.leave(a2, a2Value2);
@@ -11227,13 +11227,13 @@ brakeLight:
     call.move(a0, s0);
     if (call.reg64(v0) != 0)
     {
-        c0_00174533 = call.read<uint32_t>(0x4fa1ec); // 0.00174533f
+        c0_00174533 = 0x3ae4c389u; // 0.00174533f
         f[20] = c0_00174533;
         call.leave(a1, vehicleSaved + 0x1f0);
         f[12] = c0_00174533;
         if (call.callGuest(8, kVehicleBringBackRotChange, kTimedBack1)) return;
     timedBack1:
-        f[12] = call.read<uint32_t>(0x4fa1f0); // 0.0261799f
+        f[12] = 0x3cd67750u; // 0.0261799f
         call.move(a0, s0);
         call.leave(a1, vehicleSaved + 0x1f4);
         if (call.callGuest(8, kVehicleBringBackRotChange, kTimedBack2)) return;
@@ -11277,7 +11277,7 @@ brakeLight:
             const uint32_t angularStepWord8 = as<Vehicle>(vehicleSaved)->angularStepWord8;
             const uint32_t angularStepWord4 = as<Vehicle>(vehicleSaved)->angularStepWord4;
             const uint32_t f0Value = angularStepWord8 & 0x7FFFFFFFu;
-            const uint32_t c0_1 = call.read<uint32_t>(0x4fa1f4); // 0.1f
+            const uint32_t c0_1 = 0x3dcccccdu; // 0.1f
             yawDeadZone = as<Vehicle>(vehicleSaved)->yawDeadZone;
             const uint32_t product = bozo::fmul(ctx, angularStepWord4, c0_1);
             bozo::fcompare(ctx, bozo::ps2f::lt(f0Value, yawDeadZone));
@@ -11299,7 +11299,7 @@ brakeLight:
     }
     f[1] = as<Vehicle>(vehicleSaved)->absSpeed;
 bySpeed:
-    c1_34444 = call.read<uint32_t>(0x4fa1f8); // 1.34444f
+    c1_34444 = 0x3fac16c1u; // 1.34444f
     f[0] = c1_34444;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], c1_34444));
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 3);
@@ -11341,7 +11341,7 @@ bySpeed:
             const uint32_t rollCounter = as<Vehicle>(vehicleSaved)->rollCounter;
             const uint32_t frameTime3 = as<Vehicle>(vehicleSaved)->frameTime;
             const uint32_t rot = vehicleSaved + 0x1f4;
-            c0_0261799 = call.read<uint32_t>(0x4fa1fc); // 0.0261799f
+            c0_0261799 = 0x3cd67750u; // 0.0261799f
             f[20] = c0_0261799;
             const uint32_t rollCounter5 = rollCounter + frameTime3;
             as<Vehicle>(vehicleSaved)->rollCounter = rollCounter5;
@@ -11363,7 +11363,7 @@ bySpeed:
         bozo::fcompare(ctx, bozo::ps2f::lt(0u, rollRateX));
         if (!bozo::fcond(ctx))
             goto flipNegative;
-        c0_1309 = call.read<uint32_t>(0x4fa200); // 0.1309f
+        c0_1309 = 0x3e060a92u; // 0.1309f
         f[13] = c0_1309;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[12], c0_1309));
          goto flipCompared;
@@ -11383,7 +11383,7 @@ bySpeed:
         const uint64_t s0Value2 = call.reg64(s0);
         const uint32_t frameTime4 = as<Vehicle>(vehicleSaved)->frameTime;
         const uint32_t rot2 = vehicleSaved + 0x1f0;
-        c0_000523599 = call.read<uint32_t>(0x4fa204); // 0.000523599f
+        c0_000523599 = 0x3a09421fu; // 0.000523599f
         f[20] = c0_000523599;
         const uint32_t rollCounter6 = rollCounter2 + frameTime4;
         as<Vehicle>(vehicleSaved)->rollCounter = rollCounter6;
@@ -11406,12 +11406,12 @@ slowSideBack2:
     bozo::fcompare(ctx, bozo::ps2f::lt(0u, rollRateY));
     if (bozo::fcond(ctx))
     {
-        c0_02617992 = call.read<uint32_t>(0x4fa208); // 0.0261799f
+        c0_02617992 = 0x3cd67750u; // 0.0261799f
         f[13] = c0_02617992;
         bozo::fcompare(ctx, bozo::ps2f::lt(rollRateY, c0_02617992));
          goto sideCompared;
     }
-    cminus0_0261799 = call.read<uint32_t>(0x4fa20c); // -0.0261799f
+    cminus0_0261799 = 0xbcd67750u; // -0.0261799f
     f[13] = cminus0_0261799;
     bozo::fcompare(ctx, bozo::ps2f::lt(cminus0_0261799, f[12]));
 sideCompared:
@@ -11421,8 +11421,8 @@ sideCompared:
     }
     else
     {
-        f[14] = call.read<uint32_t>(0x4fa210); // 0.09f
-        f[15] = call.read<uint32_t>(0x4fa214); // 0.001f
+        f[14] = 0x3db851ecu; // 0.09f
+        f[15] = 0x3a83126fu; // 0.001f
          if (call.callGuest(8, kSmoothEasyIn, kSlowSideEased)) return;
     slowSideEased:
         as<Vehicle>(vehicleSaved)->rollRateY = f[0];
@@ -11448,8 +11448,8 @@ sideCompared:
         }
     }
     f[12] = as<Vehicle>(vehicleSaved)->angularStepWord4;
-    f[14] = call.read<uint32_t>(0x4fa218); // 0.05f
-    f[15] = call.read<uint32_t>(0x4fa21c); // 0.001f
+    f[14] = 0x3d4ccccdu; // 0.05f
+    f[15] = 0x3a83126fu; // 0.001f
     f[13] = as<Vehicle>(vehicleSaved)->rollRateY;
     if (call.callGuest(8, kSmoothEasyIn, kKindEased)) return;
 kindEased:
@@ -11597,7 +11597,7 @@ checkDown:
     }
     eXCEPTION_TABLE_4f6e14 = element<&GameConst::EXCEPTION_TABLE_4f6e14>(vehicleSaved + 0x1f4);
     f[1] = eXCEPTION_TABLE_4f6e14;
-    cminus0_174533 = call.read<uint32_t>(0x4fa220); // -0.174533f
+    cminus0_174533 = 0xbe32b8c2u; // -0.174533f
     f[0] = cminus0_174533;
     bozo::fcompare(ctx, bozo::ps2f::lt(cminus0_174533, eXCEPTION_TABLE_4f6e14));
     if (!bozo::fcond(ctx))
@@ -11614,7 +11614,7 @@ checkDown:
             f[1] = 0u;
         }
         {
-            const uint32_t c0_0698132 = call.read<uint32_t>(0x4fa224); // 0.0698132f
+            const uint32_t c0_0698132 = 0x3d8efa35u; // 0.0698132f
             const uint32_t difference = bozo::fsub(ctx, f[1], c0_0698132);
             as<Vehicle>(vehicleSaved)->angularStepWord4 = difference;
             f[0] = difference;
@@ -11657,7 +11657,7 @@ checkUp:
         goto allBack;
     angularStepWord43 = as<Vehicle>(vehicleSaved)->angularStepWord4;
     f[1] = angularStepWord43;
-    c0_174533 = call.read<uint32_t>(0x4fa228); // 0.174533f
+    c0_174533 = 0x3e32b8c2u; // 0.174533f
     f[0] = c0_174533;
     bozo::fcompare(ctx, bozo::ps2f::lt(angularStepWord43, c0_174533));
     if (!bozo::fcond(ctx))
@@ -11674,7 +11674,7 @@ checkUp:
             f[1] = 0u;
         }
         {
-            const uint32_t c0_06981322 = call.read<uint32_t>(0x4fa22c); // 0.0698132f
+            const uint32_t c0_06981322 = 0x3d8efa35u; // 0.0698132f
             const uint32_t sum = bozo::fadd(ctx, f[1], c0_06981322);
             as<Vehicle>(vehicleSaved)->angularStepWord4 = sum;
             f[0] = sum;
@@ -11709,9 +11709,9 @@ clipRate:
     {
         as<Vehicle>(vehicleSaved)->rollRateY = f[1];
     }
-    c0_12 = call.read<uint32_t>(0x4fa230); // 0.1f
+    c0_12 = 0x3dcccccdu; // 0.1f
     f[20] = c0_12;
-    c0_001 = call.read<uint32_t>(0x4fa234); // 0.001f
+    c0_001 = 0x3a83126fu; // 0.001f
     f[21] = c0_001;
     f[12] = as<Vehicle>(vehicleSaved)->rollRateX;
     f[14] = c0_12;
@@ -11729,11 +11729,11 @@ rateEased2:
     as<Vehicle>(vehicleSaved)->rollRateY = f[0];
     goto anglesDone;
 allBack:
-    c0_001745332 = call.read<uint32_t>(0x4fa238); // 0.00174533f
+    c0_001745332 = 0x3ae4c389u; // 0.00174533f
     f[20] = c0_001745332;
     call.move(a0, s0);
     call.leave(a1, vehicleSaved + 0x1f0);
-    f[21] = call.read<uint32_t>(0x4fa23c); // 0.0261799f
+    f[21] = 0x3cd67750u; // 0.0261799f
     f[12] = c0_001745332;
     if (call.callGuest(8, kVehicleBringBackRotChange, kAllBack1)) return;
 allBack1:
@@ -11781,7 +11781,7 @@ atSpeed:
     }
     if (wide(v0Value15) == 0)
         goto fastOther;
-    c0_0005235992 = call.read<uint32_t>(0x4fa240); // 0.000523599f
+    c0_0005235992 = 0x3a09421fu; // 0.000523599f
     f[20] = c0_0005235992;
     call.leave(a1, vehicleSaved + 0x1f4);
     f[12] = c0_0005235992;
@@ -11798,13 +11798,13 @@ fastFlipBack2:
     bozo::fcompare(ctx, bozo::ps2f::lt(0u, rollRateX2));
     if (bozo::fcond(ctx))
     {
-        c0_13092 = call.read<uint32_t>(0x4fa244); // 0.1309f
+        c0_13092 = 0x3e060a92u; // 0.1309f
         f[13] = c0_13092;
         bozo::fcompare(ctx, bozo::ps2f::lt(rollRateX2, c0_13092));
          goto flipCompared;
     }
 flipNegative:
-    cminus0_1309 = call.read<uint32_t>(0x4fa248); // -0.1309f
+    cminus0_1309 = 0xbe060a92u; // -0.1309f
     f[13] = cminus0_1309;
     bozo::fcompare(ctx, bozo::ps2f::lt(cminus0_1309, f[12]));
 flipCompared:
@@ -11813,14 +11813,14 @@ flipCompared:
         f[1] = as<Vehicle>(vehicleSaved)->speed;
         goto slowDown;
     }
-    f[14] = call.read<uint32_t>(0x4fa24c); // 0.09f
-    f[15] = call.read<uint32_t>(0x4fa250); // 0.001f
+    f[14] = 0x3db851ecu; // 0.09f
+    f[15] = 0x3a83126fu; // 0.001f
      if (call.callGuest(8, kSmoothEasyIn, kFastEased)) return;
 fastEased:
     as<Vehicle>(vehicleSaved)->rollRateX = f[0];
     goto anglesDone;
 fastOther:
-    c0_0005235993 = call.read<uint32_t>(0x4fa254); // 0.000523599f
+    c0_0005235993 = 0x3a09421fu; // 0.000523599f
     f[20] = c0_0005235993;
     call.leave(a1, vehicleSaved + 0x1f0);
     f[12] = c0_0005235993;
@@ -11873,7 +11873,7 @@ slowDown:
         f[12] = f[0];
         if (wide(state2) == 3ull)
         {
-            c0_3 = call.read<uint32_t>(0x4fa258); // 0.3f
+            c0_3 = 0x3e99999au; // 0.3f
             f[0] = c0_3;
             f[12] = bozo::fmul(ctx, f[12], c0_3);
         }
@@ -12113,7 +12113,7 @@ driftSlowed:
     }
     absSpeed2 = as<Vehicle>(vehicleSaved)->absSpeed;
     f[1] = absSpeed2;
-    c0_05 = call.read<uint32_t>(0x4fa090); // 0.05f
+    c0_05 = 0x3d4ccccdu; // 0.05f
     f[0] = c0_05;
     bozo::fcompare(ctx, bozo::ps2f::lt(absSpeed2, c0_05));
     call.leave(s3, vehicleSaved + 0x280);
@@ -12191,7 +12191,7 @@ checkFlag:
     }
     absSpeed3 = as<Vehicle>(vehicleSaved)->absSpeed;
     f[1] = absSpeed3;
-    c0_0733333 = call.read<uint32_t>(0x4fa094); // 0.0733333f
+    c0_0733333 = 0x3d962fc9u; // 0.0733333f
     f[0] = c0_0733333;
     bozo::fcompare(ctx, bozo::ps2f::lt(absSpeed3, c0_0733333));
     if (bozo::fcond(ctx))
@@ -12359,7 +12359,7 @@ fullDriftChecked:
     else
     {
         {
-            c0_032 = call.read<uint32_t>(0x4fa098); // 0.032f
+            c0_032 = 0x3d03126fu; // 0.032f
             const uint32_t brakeScale = as<Vehicle>(vehicleSaved)->brakeScale;
             const uint32_t driftVectorX2 = as<Vehicle>(vehicleSaved)->driftVectorX;
             const uint32_t product3 = bozo::fmul(ctx, brakeScale, c0_032);
@@ -12401,10 +12401,10 @@ fullDriftChecked:
         else
         {
             asFloat = bozo::ps2f::fromInt(driftTime2);
-            c0_8 = call.read<uint32_t>(0x4fa09c); // 0.8f
+            c0_8 = 0x3f4ccccdu; // 0.8f
             call.leave(at, 0x42f00000); // 120.0f
             {
-                const uint32_t c0_2 = call.read<uint32_t>(0x4fa0a0); // 0.2f
+                const uint32_t c0_2 = 0x3e4ccccdu; // 0.2f
                 const uint32_t product6 = bozo::fmul(ctx, asFloat, c0_8);
                 const uint32_t quotient2 = bozo::fdiv(ctx, product6, 0x42f00000u);
                 const uint32_t sum4 = bozo::fadd(ctx, quotient2, c0_2);
@@ -12423,7 +12423,7 @@ fullDriftChecked:
         f[20] = bozo::fmul(ctx, f[1], speedCapScale3);
         goto readFlag1ef8;
     }
-    c0_0322 = call.read<uint32_t>(0x4fa0a4); // 0.032f
+    c0_0322 = 0x3d03126fu; // 0.032f
     f[0] = c0_0322;
     padDriveByte4 = as<Vehicle>(vehicleSaved)->padDriveByte4;
     call.leave(a0, padDriveByte4);
@@ -12520,7 +12520,7 @@ turnSign:
     }
     f[12] = as<Vehicle>(vehicleSaved)->turnStepAnglesWord8;
     call.leave(s0, vehicleSaved + 0x150);
-    f[15] = call.read<uint32_t>(0x4fa0a8); // 0.001f
+    f[15] = 0x3a83126fu; // 0.001f
     call.leave(s2, vehicleSaved + 0x230);
     call.leave(s7, vehicleSaved + 0xe0);
     if (call.callGuest(8, kSmoothEasyIn, kYawEased)) return;
@@ -12555,7 +12555,7 @@ forwardTurned:
     }
     if (bozo::fcond(ctx))
     {
-        c0_7 = call.read<uint32_t>(0x4fa0ac); // 0.7f
+        c0_7 = 0x3f333333u; // 0.7f
         f[0] = c0_7;
         bozo::fcompare(ctx, bozo::ps2f::lt(c0_7, turnedForwardY));
         f[12] = f[21];
@@ -12670,14 +12670,14 @@ checkTires:
     }
     if (call.reg64(v0) == 0)
     {
-        c0_008 = call.read<uint32_t>(0x4fa0b0); // 0.008f
+        c0_008 = 0x3c03126fu; // 0.008f
         f[0] = c0_008;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[20], c0_008));
         f[12] = f[20];
         if (!bozo::fcond(ctx))
             goto slowDown;
     }
-    c0_0082 = call.read<uint32_t>(0x4fa0b4); // 0.008f
+    c0_0082 = 0x3c03126fu; // 0.008f
     f[20] = c0_0082;
     f[12] = c0_0082;
 slowDown:
@@ -13970,7 +13970,7 @@ TMB_ROUTINE(0x1a96b0, "vehicleUpdateSpeed__7Vehicle", calls, none)
                 goto done;
             turbo = as<Vehicle>(vehicleSaved)->turbo;
             f[0] = turbo;
-            c0_133 = call.read<uint32_t>(0x4f9f64); // 0.133f
+            c0_133 = 0x3e083127u; // 0.133f
             f[20] = c0_133;
             bozo::fcompare(ctx, bozo::ps2f::lt(c0_133, turbo));
             if (!bozo::fcond(ctx))
@@ -14014,7 +14014,7 @@ TMB_ROUTINE(0x1a96b0, "vehicleUpdateSpeed__7Vehicle", calls, none)
     }
     f[0] = as<Vehicle>(vehicleSaved)->steerRatio;
 slipFactor:
-    c0_82 = call.read<uint32_t>(0x4f9f68); // 0.8f
+    c0_82 = 0x3f4ccccdu; // 0.8f
     f[1] = c0_82;
     f[0] = f[0] & 0x7FFFFFFFu;
     bozo::fcompare(ctx, bozo::ps2f::lt(c0_82, f[0]));
@@ -14030,7 +14030,7 @@ slipFactor:
             f[26] = 0x3f000000u;
             goto checkGrip;
         }
-        c0_1 = call.read<uint32_t>(0x4f9f6c); // 0.1f
+        c0_1 = 0x3dcccccdu; // 0.1f
         f[0] = c0_1;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[26], c0_1));
         if (bozo::fcond(ctx))
@@ -14052,7 +14052,7 @@ checkGrip:
     {
         eXCEPTION_TABLE_4f6e142 = element<&GameConst::EXCEPTION_TABLE_4f6e14>(vehicleSaved + 0xe8);
         f[2] = eXCEPTION_TABLE_4f6e142;
-        c0_707 = call.read<uint32_t>(0x4f9f70); // 0.707f
+        c0_707 = 0x3f34fdf4u; // 0.707f
         f[0] = c0_707;
         bozo::fcompare(ctx, bozo::ps2f::lt(eXCEPTION_TABLE_4f6e142, c0_707));
         if (bozo::fcond(ctx))
@@ -14060,7 +14060,7 @@ checkGrip:
             {
                 {
                     const uint32_t product = bozo::fmul(ctx, eXCEPTION_TABLE_4f6e142, 0x3f000000u);
-                    c0_66 = call.read<uint32_t>(0x4f9f74); // 0.66f
+                    c0_66 = 0x3f28f5c3u; // 0.66f
                     const uint32_t difference = bozo::fsub(ctx, 0x3f800000u, product);
                     f[0] = product;
                     f[1] = 0x3f800000u;
@@ -14075,7 +14075,7 @@ checkGrip:
                 f[20] = c0_66;
                 goto backward;
             }
-            c1_34 = call.read<uint32_t>(0x4f9f78); // 1.34f
+            c1_34 = 0x3fab851fu; // 1.34f
             f[0] = c1_34;
             bozo::fcompare(ctx, bozo::ps2f::lt(c1_34, f[20]));
             if (bozo::fcond(ctx))
@@ -14085,7 +14085,7 @@ checkGrip:
             }
              goto backward;
         }
-        f[20] = call.read<uint32_t>(0x4f9f7c); // 0.01f
+        f[20] = 0x3c23d70au; // 0.01f
          goto backward;
     }
     f[20] = 0x3f800000u;
@@ -14106,7 +14106,7 @@ backward:
         const uint32_t topSpeed = as<Vehicle>(vehicleSaved)->topSpeed;
         const uint32_t topSpeedScale = as<Vehicle>(vehicleSaved)->topSpeedScale;
         const uint32_t product2 = bozo::fmul(ctx, topSpeed, f[20]);
-        c0_195556 = call.read<uint32_t>(0x4f9f80); // 0.195556f
+        c0_195556 = 0x3e483fb7u; // 0.195556f
         const uint32_t product3 = bozo::fmul(ctx, product2, topSpeedScale);
         bozo::fcompare(ctx, bozo::ps2f::lt(product3, c0_195556));
         f[0] = product2;
@@ -14125,7 +14125,7 @@ backward:
         goto readTurbo;
     {
         const uint32_t eXCEPTION_TABLE_4f6e14 = element<&GameConst::EXCEPTION_TABLE_4f6e14>(vehicleSaved + 0xe8);
-        const uint32_t c2_68889 = call.read<uint32_t>(0x4f9f84); // 2.68889f
+        const uint32_t c2_68889 = 0x402c16c1u; // 2.68889f
         const uint32_t product4 = bozo::fmul(ctx, eXCEPTION_TABLE_4f6e14, c2_68889);
         const uint32_t sum = bozo::fadd(ctx, product4, product4);
         f24Value = sum ^ 0x80000000;
@@ -14161,7 +14161,7 @@ checkTurbo:
         goto normalTarget;
     turbo3 = as<Vehicle>(vehicleSaved)->turbo;
     f[0] = turbo3;
-    c0_1332 = call.read<uint32_t>(0x4f9f88); // 0.133f
+    c0_1332 = 0x3e083127u; // 0.133f
     f[25] = c0_1332;
     bozo::fcompare(ctx, bozo::ps2f::lt(c0_1332, turbo3));
     if (bozo::fcond(ctx))
@@ -14347,8 +14347,8 @@ checkPullBack:
         if (bozo::fcond(ctx))
             goto reverseFlat;
         {
-            const uint32_t c0_6 = call.read<uint32_t>(0x4f9f8c); // 0.6f
-            c1_3 = call.read<uint32_t>(0x4f9f90); // 1.3f
+            const uint32_t c0_6 = 0x3f19999au; // 0.6f
+            c1_3 = 0x3fa66666u; // 1.3f
             const uint32_t difference2 = bozo::fsub(ctx, c0_6, f[0]);
             const uint32_t quotient2 = bozo::fdiv(ctx, difference2, c0_6);
             bozo::fcompare(ctx, bozo::ps2f::lt(c1_3, quotient2));
@@ -14362,7 +14362,7 @@ checkPullBack:
             f[20] = c1_3;
             goto reverseBackward;
         }
-        c0_01 = call.read<uint32_t>(0x4f9f94); // 0.01f
+        c0_01 = 0x3c23d70au; // 0.01f
         f[0] = c0_01;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[20], c0_01));
         if (bozo::fcond(ctx))
@@ -14396,8 +14396,8 @@ reverseBackward:
     {
         {
             const uint32_t accelTimes82 = as<Vehicle>(vehicleSaved)->accelTimes8;
-            const uint32_t c0_8 = call.read<uint32_t>(0x4f9f98); // 0.8f
-            const uint32_t c1_32 = call.read<uint32_t>(0x4f9f9c); // 1.3f
+            const uint32_t c0_8 = 0x3f4ccccdu; // 0.8f
+            const uint32_t c1_32 = 0x3fa66666u; // 1.3f
             const uint32_t product16 = bozo::fmul(ctx, accelTimes82, c0_8);
             const uint32_t product17 = bozo::fmul(ctx, f[21], c1_32);
             const uint32_t product18 = bozo::fmul(ctx, product16, f[20]);
@@ -14434,7 +14434,7 @@ reverseBackward:
         {
             const uint32_t f0Value3 = padDriveByte2;
             const uint32_t asFloat = bozo::ps2f::fromInt(f0Value3);
-            const uint32_t c0_00787402 = call.read<uint32_t>(0x4f9fa0); // 0.00787402f
+            const uint32_t c0_00787402 = 0x3c010204u; // 0.00787402f
             const uint32_t accelTimes83 = as<Vehicle>(vehicleSaved)->accelTimes8;
             const uint32_t product23 = bozo::fmul(ctx, asFloat, f[21]);
             const uint32_t product24 = bozo::fmul(ctx, product23, c0_00787402);
@@ -14464,7 +14464,7 @@ reverseSlip:
     if (drifting != 0)
     {
         f[1] = f[26] & 0x7FFFFFFFu;
-        c0_97 = call.read<uint32_t>(0x4f9fa4); // 0.97f
+        c0_97 = 0x3f7851ecu; // 0.97f
         f[0] = c0_97;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[1], c0_97));
         if (!bozo::fcond(ctx))
@@ -14564,7 +14564,7 @@ brakeAmount:
             {
                 const uint32_t f0Value6 = call.reg(v1);
                 const uint32_t asFloat2 = bozo::ps2f::fromInt(f0Value6);
-                const uint32_t c1_33333 = call.read<uint32_t>(0x4f9fa8); // 1.33333f
+                const uint32_t c1_33333 = 0x3faaaaabu; // 1.33333f
                 const uint32_t product28 = bozo::fmul(ctx, asFloat2, c1_33333);
                 asInt = bozo::ps2f::toInt(product28);
                 f[0] = product28;
@@ -14580,7 +14580,7 @@ brakeScale:
     padDriveByte = as<Vehicle>(vehicleSaved)->padDriveByte;
     call.leave(v0, padDriveByte);
     {
-        const uint32_t c0_007874022 = call.read<uint32_t>(0x4f9fac); // 0.00787402f
+        const uint32_t c0_007874022 = 0x3c010204u; // 0.00787402f
         const uint32_t f0Value7 = padDriveByte;
         const uint32_t asFloat3 = bozo::ps2f::fromInt(f0Value7);
         const uint32_t turboTopSpeed = as<Vehicle>(vehicleSaved)->turboTopSpeed;
@@ -14606,7 +14606,7 @@ belowTop:
     {
         eXCEPTION_TABLE_4f6e143 = element<&GameConst::EXCEPTION_TABLE_4f6e14>(vehicleSaved + 0xe8);
         f[0] = eXCEPTION_TABLE_4f6e143;
-        c0_62 = call.read<uint32_t>(0x4f9fb0); // 0.6f
+        c0_62 = 0x3f19999au; // 0.6f
         f[1] = c0_62;
         bozo::fcompare(ctx, bozo::ps2f::lt(c0_62, eXCEPTION_TABLE_4f6e143));
         f[20] = 0u;
@@ -14616,7 +14616,7 @@ belowTop:
             f[0] = difference11;
             f[20] = bozo::fdiv(ctx, difference11, c0_62);
         }
-        c1_33 = call.read<uint32_t>(0x4f9fb4); // 1.3f
+        c1_33 = 0x3fa66666u; // 1.3f
         f[0] = c1_33;
         bozo::fcompare(ctx, bozo::ps2f::lt(c1_33, f[20]));
         if (bozo::fcond(ctx))
@@ -14624,7 +14624,7 @@ belowTop:
             f[20] = c1_33;
             goto brakeBackward;
         }
-        c0_012 = call.read<uint32_t>(0x4f9fb8); // 0.01f
+        c0_012 = 0x3c23d70au; // 0.01f
         f[0] = c0_012;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[20], c0_012));
         if (!bozo::fcond(ctx))
@@ -14735,7 +14735,7 @@ checkAuto:
     f[23] = bozo::fmul(ctx, f[3], f[0]);
     if (drifting2 == 0)
         goto applySlip;
-    c0_972 = call.read<uint32_t>(0x4f9fbc); // 0.97f
+    c0_972 = 0x3f7851ecu; // 0.97f
     f[0] = c0_972;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[26], c0_972));
     if (!bozo::fcond(ctx))
@@ -14790,10 +14790,10 @@ coast:
     }
     falling = as<Vehicle>(vehicleSaved)->falling;
     call.leave(v0, falling);
-    f[23] = call.read<uint32_t>(0x4f9fc0); // 0.005f
+    f[23] = 0x3ba3d70au; // 0.005f
     if (wide(falling) != 0)
     {
-        f[23] = call.read<uint32_t>(0x4f9fc4); // 0.0025f
+        f[23] = 0x3b23d70au; // 0.0025f
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[24], f[5]));
     if (bozo::fcond(ctx))
@@ -14831,7 +14831,7 @@ coast:
         }
         call.leave(at, 0x41200000); // 10.0f
         {
-            c0_261799 = call.read<uint32_t>(0x4f9fc8); // 0.261799f
+            c0_261799 = 0x3e860a92u; // 0.261799f
             const uint32_t product41 = bozo::fmul(ctx, f[12], 0x41200000u);
             const uint32_t f0Value10 = product41 & 0x7FFFFFFFu;
             bozo::fcompare(ctx, bozo::ps2f::lt(c0_261799, f0Value10));
@@ -14846,7 +14846,7 @@ coast:
         else
         {
             bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[1]));
-            f[1] = call.read<uint32_t>(0x4f9fcc); // -0.261799f
+            f[1] = 0xbe860a92u; // -0.261799f
             if (bozo::fcond(ctx))
             {
                 f[1] = c0_261799;
@@ -14939,7 +14939,7 @@ spin:
         call.leave(v0, airborne4);
         if (wide(airborne4) != 0)
         {
-            c0_05 = call.read<uint32_t>(0x4f9fd0); // 0.05f
+            c0_05 = 0x3d4ccccdu; // 0.05f
             f[1] = c0_05;
             f[0] = bozo::fmul(ctx, f[0], c0_05);
         }
@@ -16553,7 +16553,7 @@ count:
     {
         const uint32_t v0Value32 = call.reg(a2) + call.reg(v1);
         v1Value7 = static_cast<int64_t>(wide(v0Value32)) < 26;
-        f[0] = call.read<uint32_t>(0x4fa2b0); // 0.01f
+        f[0] = 0x3c23d70au; // 0.01f
         call.leave(v0, v0Value32);
         call.leave(v1, v1Value7);
         call.leave(a0, 0x19);
@@ -17788,12 +17788,12 @@ TMB_ROUTINE(0x1a4238, "vehicleInitDynamics__7Vehicle", calls, none)
         as<VehicleVehicleInitDynamicsFrame>(call.sp())->savedF21 = f[21];
         as<VehicleVehicleInitDynamicsFrame>(call.sp())->savedF20 = f[20];
         f[30] = 0x3f800000u;
-        driftSlipLimit = call.read<uint32_t>(0x4f95e0); // 2.00713f
+        driftSlipLimit = 0x400074ccu; // 2.00713f
         f[31] = driftSlipLimit;
         f[28] = 0x42c80000u;
-        groundStepTolerance = call.read<uint32_t>(0x4f95e4); // 2.3f
+        groundStepTolerance = 0x40133333u; // 2.3f
         f[25] = groundStepTolerance;
-        peelSwingMax = call.read<uint32_t>(0x4f95e8); // 0.174533f
+        peelSwingMax = 0x3e32b8c3u; // 0.174533f
         f[26] = peelSwingMax;
         vehicleKind = as<Vehicle>(static_cast<uint32_t>(vehicle))->vehicleKind;
         f[1] = 0x40200000u;
@@ -17975,33 +17975,33 @@ TMB_ROUTINE(0x1a4238, "vehicleInitDynamics__7Vehicle", calls, none)
      goto L1a7b84;
 L1a442c:
     {
-        yawRateBase = call.read<uint32_t>(0x4f95ec); // 0.04775f
-        topHeightRear = call.read<uint32_t>(0x4f95f0); // 2.4f
+        yawRateBase = 0x3d439581u; // 0.04775f
+        topHeightRear = 0x4019999au; // 2.4f
         f[22] = 0x3f400000u;
-        pitchDeadZoneBase = call.read<uint32_t>(0x4f95f4); // 0.0005f
+        pitchDeadZoneBase = 0x3a03126fu; // 0.0005f
         f[23] = pitchDeadZoneBase;
-        pitchRateBase = call.read<uint32_t>(0x4f95f8); // 0.02f
+        pitchRateBase = 0x3ca3d70au; // 0.02f
         f[24] = pitchRateBase;
-        driftSteerScale = call.read<uint32_t>(0x4f95fc); // 2.35f
-        brakeBase = call.read<uint32_t>(0x4f9600); // 0.14f
-        accelBase = call.read<uint32_t>(0x4f9604); // 0.05365f
-        accelPitchRise = call.read<uint32_t>(0x4f9608); // 2.6f
-        maxBodyRoll = call.read<uint32_t>(0x4f960c); // 0.1309f
-        suspTravelMax = call.read<uint32_t>(0x4f9610); // 0.35f
-        bumpDecay = call.read<uint32_t>(0x4f9614); // 0.000793f
-        bumpFrequency = call.read<uint32_t>(0x4f9618); // 0.181514f
-        steerEase = call.read<uint32_t>(0x4f961c); // 0.03f
-        pitchEase = call.read<uint32_t>(0x4f9620); // 0.025f
-        baseMass = call.read<uint32_t>(0x4f9624); // 0.12f
-        bottomZ = call.read<uint32_t>(0x4f9628); // -2.664f
-        tireOffsetX2 = call.read<uint32_t>(0x4f962c); // 3.2f
-        frontAxleY2 = call.read<uint32_t>(0x4f9630); // 5.383f
-        rearAxleY2 = call.read<uint32_t>(0x4f9634); // -5.196f
-        tireWidth = call.read<uint32_t>(0x4f9638); // 1.1f
-        tireRadius = call.read<uint32_t>(0x4f963c); // 1.214f
-        bodyFrontY2 = call.read<uint32_t>(0x4f9640); // 9.298f
+        driftSteerScale = 0x40166666u; // 2.35f
+        brakeBase = 0x3e0f5c29u; // 0.14f
+        accelBase = 0x3d5bc01bu; // 0.05365f
+        accelPitchRise = 0x40266666u; // 2.6f
+        maxBodyRoll = 0x3e060a92u; // 0.1309f
+        suspTravelMax = 0x3eb33333u; // 0.35f
+        bumpDecay = 0x3a4fe154u; // 0.000793f
+        bumpFrequency = 0x3e39dedeu; // 0.181514f
+        steerEase = 0x3cf5c28fu; // 0.03f
+        pitchEase = 0x3ccccccdu; // 0.025f
+        baseMass = 0x3df5c28fu; // 0.12f
+        bottomZ = 0xc02a7efau; // -2.664f
+        tireOffsetX2 = 0x404ccccdu; // 3.2f
+        frontAxleY2 = 0x40ac4189u; // 5.383f
+        rearAxleY2 = 0xc0a645a2u; // -5.196f
+        tireWidth = 0x3f8ccccdu; // 1.1f
+        tireRadius = 0x3f9b645au; // 1.214f
+        bodyFrontY2 = 0x4114c49cu; // 9.298f
         as<Vehicle>(call.reg(s1))->yawRateBase = yawRateBase;
-        bodyRearY2 = call.read<uint32_t>(0x4f9644); // -9.298f
+        bodyRearY2 = 0xc114c49cu; // -9.298f
         f[27] = bodyRearY2;
         as<Vehicle>(call.reg(s1))->driftSteerScale = driftSteerScale;
         as<Vehicle>(call.reg(s1))->brakeBase = brakeBase;
@@ -18036,28 +18036,28 @@ L1a442c:
         as<Vehicle>(call.reg(s1))->yawDeadZoneBase = pitchDeadZoneBase;
         as<Vehicle>(call.reg(s1))->pitchRate = pitchRateBase;
         as<Vehicle>(call.reg(s1))->bodyRearY = bodyRearY2;
-        camFull3pPov1Height = call.read<uint32_t>(0x4f9648); // 4.6f
+        camFull3pPov1Height = 0x40933333u; // 4.6f
         as<Vehicle>(call.reg(s1))->camModelValue38 = 0x40000000u;
-        camFull3pPov1Angle = call.read<uint32_t>(0x4f964c); // 0.00872665f
+        camFull3pPov1Angle = 0x3c0efa35u; // 0.00872665f
         f[7] = camFull3pPov1Angle;
-        bodyWidth = call.read<uint32_t>(0x4f9650); // 7.6f
+        bodyWidth = 0x40f33333u; // 7.6f
         f[25] = bodyWidth;
         f[13] = 0xc1500000u;
         f[14] = 0xc1c00000u;
         f[15] = 0xc2180000u;
-        camFull3pPov3Angle = call.read<uint32_t>(0x4f9654); // 0.0698132f
+        camFull3pPov3Angle = 0x3d8efa35u; // 0.0698132f
         f[16] = camFull3pPov3Angle;
         f[26] = 0x425c0000u;
-        c0_0174533 = call.read<uint32_t>(0x4f9658); // 0.0174533f
+        c0_0174533 = 0x3c8efa35u; // 0.0174533f
         f[17] = c0_0174533;
-        camFullPovOtherAngle = call.read<uint32_t>(0x4f965c); // 0.0349066f
+        camFullPovOtherAngle = 0x3d0efa35u; // 0.0349066f
         f[18] = camFullPovOtherAngle;
         f[20] = 0xc30c0000u;
         f[21] = 0x42340000u;
-        camFull3pPov2Height = call.read<uint32_t>(0x4f9660); // 5.6f
-        camFull3pPov3Height = call.read<uint32_t>(0x4f9664); // 9.6f
+        camFull3pPov2Height = 0x40b33333u; // 5.6f
+        camFull3pPov3Height = 0x4119999au; // 9.6f
         f[9] = 0xc2890000u;
-        c7_7 = call.read<uint32_t>(0x4f9668); // 7.7f
+        c7_7 = 0x40f66666u; // 7.7f
         f[10] = c7_7;
         f[11] = 0xc2aa0000u;
         f[12] = 0x41800000u;
@@ -18124,33 +18124,33 @@ L1a442c:
     goto L1a7eac;
 L1a46e4:
     {
-        yawRateBase2 = call.read<uint32_t>(0x4f966c); // 0.0392f
-        topHeightRear2 = call.read<uint32_t>(0x4f9670); // 2.075f
+        yawRateBase2 = 0x3d20902eu; // 0.0392f
+        topHeightRear2 = 0x4004cccdu; // 2.075f
         f[30] = 0x40c00000u;
-        pitchDeadZoneBase2 = call.read<uint32_t>(0x4f9674); // 0.0005f
+        pitchDeadZoneBase2 = 0x3a03126fu; // 0.0005f
         f[23] = pitchDeadZoneBase2;
-        pitchRateBase2 = call.read<uint32_t>(0x4f9678); // 0.02f
+        pitchRateBase2 = 0x3ca3d70au; // 0.02f
         f[24] = pitchRateBase2;
-        brakeBase2 = call.read<uint32_t>(0x4f967c); // 0.14f
-        accelBase2 = call.read<uint32_t>(0x4f9680); // 0.0595f
-        accelPitchRise2 = call.read<uint32_t>(0x4f9684); // 3.7f
-        maxBodyRoll2 = call.read<uint32_t>(0x4f9688); // 0.282743f
-        suspTravelMax2 = call.read<uint32_t>(0x4f968c); // 0.525f
-        bumpScale = call.read<uint32_t>(0x4f9690); // 0.725f
-        bumpDecay2 = call.read<uint32_t>(0x4f9694); // 0.000694f
-        bumpFrequency2 = call.read<uint32_t>(0x4f9698); // 0.186401f
-        steerEase2 = call.read<uint32_t>(0x4f969c); // 0.03f
-        pitchEase2 = call.read<uint32_t>(0x4f96a0); // 0.025f
-        baseMass2 = call.read<uint32_t>(0x4f96a4); // 0.12f
-        bottomZ2 = call.read<uint32_t>(0x4f96a8); // -2.664f
-        tireOffsetX3 = call.read<uint32_t>(0x4f96ac); // 3.1f
-        frontAxleY3 = call.read<uint32_t>(0x4f96b0); // 4.324f
-        rearAxleY3 = call.read<uint32_t>(0x4f96b4); // -4.999f
-        tireWidth2 = call.read<uint32_t>(0x4f96b8); // 1.2f
-        tireRadius2 = call.read<uint32_t>(0x4f96bc); // 1.094f
-        bodyFrontY3 = call.read<uint32_t>(0x4f96c0); // 9.298f
+        brakeBase2 = 0x3e0f5c29u; // 0.14f
+        accelBase2 = 0x3d73b645u; // 0.0595f
+        accelPitchRise2 = 0x406ccccdu; // 3.7f
+        maxBodyRoll2 = 0x3e90c3bcu; // 0.282743f
+        suspTravelMax2 = 0x3f066666u; // 0.525f
+        bumpScale = 0x3f39999au; // 0.725f
+        bumpDecay2 = 0x3a35ed8du; // 0.000694f
+        bumpFrequency2 = 0x3e3edff2u; // 0.186401f
+        steerEase2 = 0x3cf5c28fu; // 0.03f
+        pitchEase2 = 0x3ccccccdu; // 0.025f
+        baseMass2 = 0x3df5c28fu; // 0.12f
+        bottomZ2 = 0xc02a7efau; // -2.664f
+        tireOffsetX3 = 0x40466666u; // 3.1f
+        frontAxleY3 = 0x408a5e35u; // 4.324f
+        rearAxleY3 = 0xc09ff7cfu; // -4.999f
+        tireWidth2 = 0x3f99999au; // 1.2f
+        tireRadius2 = 0x3f8c0831u; // 1.094f
+        bodyFrontY3 = 0x4114c49cu; // 9.298f
         as<Vehicle>(call.reg(s1))->yawRateBase = yawRateBase2;
-        bodyRearY3 = call.read<uint32_t>(0x4f96c4); // -9.298f
+        bodyRearY3 = 0xc114c49cu; // -9.298f
         f[28] = bodyRearY3;
         as<Vehicle>(call.reg(s1))->maxHealth = 0x42dc0000u;
         as<Vehicle>(call.reg(s1))->driftSteerScale = f[25];
@@ -18178,7 +18178,7 @@ L1a46e4:
         as<Vehicle>(call.reg(s1))->bodyFrontY = bodyFrontY3;
         as<Vehicle>(call.reg(s1))->topHeightFront = topHeightRear2;
         as<Vehicle>(call.reg(s1))->topHeightMid = topHeightRear2;
-        bodyWidth2 = call.read<uint32_t>(0x4f96c8); // 7.6f
+        bodyWidth2 = 0x40f33333u; // 7.6f
         as<Vehicle>(call.reg(s1))->driftSlipLimit = f[31];
         as<Vehicle>(call.reg(s1))->pitchDeadZoneBase = pitchDeadZoneBase2;
         as<Vehicle>(call.reg(s1))->pitchRateBase = pitchRateBase2;
@@ -18187,10 +18187,10 @@ L1a46e4:
         as<Vehicle>(call.reg(s1))->pitchRate = pitchRateBase2;
         as<Vehicle>(call.reg(s1))->bodyRearY = bodyRearY3;
         as<Vehicle>(call.reg(s1))->bodyWidth = bodyWidth2;
-        camFull3pPov3Angle2 = call.read<uint32_t>(0x4f96cc); // 0.0698132f
-        camFull3pPov1Height2 = call.read<uint32_t>(0x4f96d0); // 6.3f
-        camFull3pPov2Height2 = call.read<uint32_t>(0x4f96d4); // 7.1f
-        camLayout2Pov1Angle = call.read<uint32_t>(0x4f96d8); // 0.00872665f
+        camFull3pPov3Angle2 = 0x3d8efa35u; // 0.0698132f
+        camFull3pPov1Height2 = 0x40c9999au; // 6.3f
+        camFull3pPov2Height2 = 0x40e33333u; // 7.1f
+        camLayout2Pov1Angle = 0x3c0efa35u; // 0.00872665f
         f[7] = camLayout2Pov1Angle;
         f[19] = 0xc1500000u;
         f[27] = 0xc2700000u;
@@ -18198,16 +18198,16 @@ L1a46e4:
         f[26] = 0x425c0000u;
         f[22] = 0xc30c0000u;
         f[25] = 0x42340000u;
-        camFull3pPov3Height2 = call.read<uint32_t>(0x4f96dc); // 11.4f
+        camFull3pPov3Height2 = 0x41366666u; // 11.4f
         f[9] = camFull3pPov3Height2;
         f[10] = 0xc2280000u;
         f[11] = 0x40900000u;
         f[12] = 0xc2ac0000u;
-        c10_4 = call.read<uint32_t>(0x4f96e0); // 10.4f
+        c10_4 = 0x41266666u; // 10.4f
         f[13] = c10_4;
         f[14] = 0xc2a20000u;
         f[15] = 0x41680000u;
-        camFullPovOtherAngle2 = call.read<uint32_t>(0x4f96e4); // 0.0349066f
+        camFullPovOtherAngle2 = 0x3d0efa35u; // 0.0349066f
         f[16] = camFullPovOtherAngle2;
         f[17] = 0xc1f80000u;
         f[18] = 0x40600000u;
@@ -18222,7 +18222,7 @@ L1a46e4:
         as<Vehicle>(call.reg(s1))->camFull3pPov1Angle = camFull3pPov3Angle2;
         as<Vehicle>(call.reg(s1))->camFull3pPov2Angle = camFull3pPov3Angle2;
         f[20] = 0xc2780000u;
-        camLayout2Pov3Angle = call.read<uint32_t>(0x4f96e8); // 0.0191986f
+        camLayout2Pov3Angle = 0x3c9d466eu; // 0.0191986f
         f[8] = camLayout2Pov3Angle;
         as<Vehicle>(call.reg(s1))->camModelValue34 = 0xc1500000u;
         as<Vehicle>(call.reg(s1))->camFull3pPov3Height = camFull3pPov3Height2;
@@ -18275,30 +18275,30 @@ L1a46e4:
     goto L1a7eac;
 L1a49a8:
     {
-        topHeightRear3 = call.read<uint32_t>(0x4f96ec); // 4.6f
+        topHeightRear3 = 0x40933333u; // 4.6f
         as<Vehicle>(call.reg(s1))->maxHealth = 0x42dc0000u;
-        yawRateBase3 = call.read<uint32_t>(0x4f96f0); // 0.04395f
-        brakeBase3 = call.read<uint32_t>(0x4f96f4); // 0.14f
-        accelBase3 = call.read<uint32_t>(0x4f96f8); // 0.06925f
-        maxBodyRoll3 = call.read<uint32_t>(0x4f96fc); // 0.314159f
-        suspTravelMax3 = call.read<uint32_t>(0x4f9700); // 0.945f
-        bumpDecay3 = call.read<uint32_t>(0x4f9704); // 0.000892f
-        bumpFrequency3 = call.read<uint32_t>(0x4f9708); // 0.15708f
-        peelSwingMax2 = call.read<uint32_t>(0x4f970c); // 0.139626f
-        pitchRateBase3 = call.read<uint32_t>(0x4f9710); // 0.02f
+        yawRateBase3 = 0x3d3404eau; // 0.04395f
+        brakeBase3 = 0x3e0f5c29u; // 0.14f
+        accelBase3 = 0x3d8dd2f2u; // 0.06925f
+        maxBodyRoll3 = 0x3ea0d97cu; // 0.314159f
+        suspTravelMax3 = 0x3f71eb85u; // 0.945f
+        bumpDecay3 = 0x3a69d51bu; // 0.000892f
+        bumpFrequency3 = 0x3e20d97cu; // 0.15708f
+        peelSwingMax2 = 0x3e0efa35u; // 0.139626f
+        pitchRateBase3 = 0x3ca3d70au; // 0.02f
         f[27] = 0x40000000u;
-        pitchDeadZoneBase3 = call.read<uint32_t>(0x4f9714); // 0.0005f
+        pitchDeadZoneBase3 = 0x3a03126fu; // 0.0005f
         f[24] = pitchDeadZoneBase3;
-        steerEase3 = call.read<uint32_t>(0x4f9718); // 0.03f
-        pitchEase3 = call.read<uint32_t>(0x4f971c); // 0.025f
-        baseMass3 = call.read<uint32_t>(0x4f9720); // 0.3f
-        bottomZ3 = call.read<uint32_t>(0x4f9724); // -4.671f
-        tireOffsetX4 = call.read<uint32_t>(0x4f9728); // 3.702f
-        frontAxleY4 = call.read<uint32_t>(0x4f972c); // 5.788f
-        rearAxleY4 = call.read<uint32_t>(0x4f9730); // -5.094f
-        tireWidth3 = call.read<uint32_t>(0x4f9734); // 1.895f
-        tireRadius3 = call.read<uint32_t>(0x4f9738); // 1.9935f
-        bodyFrontY4 = call.read<uint32_t>(0x4f973c); // 10.024f
+        steerEase3 = 0x3cf5c28fu; // 0.03f
+        pitchEase3 = 0x3ccccccdu; // 0.025f
+        baseMass3 = 0x3e99999au; // 0.3f
+        bottomZ3 = 0xc09578d5u; // -4.671f
+        tireOffsetX4 = 0x406ced91u; // 3.702f
+        frontAxleY4 = 0x40b9374cu; // 5.788f
+        rearAxleY4 = 0xc0a3020cu; // -5.094f
+        tireWidth3 = 0x3ff28f5cu; // 1.895f
+        tireRadius3 = 0x3fff2b02u; // 1.9935f
+        bodyFrontY4 = 0x4120624eu; // 10.024f
         as<Vehicle>(call.reg(s1))->yawRateBase = yawRateBase3;
         as<Vehicle>(call.reg(s1))->brakeBase = brakeBase3;
         as<Vehicle>(call.reg(s1))->topSpeedBase = 0x432f0000u;
@@ -18315,7 +18315,7 @@ L1a49a8:
         as<Vehicle>(call.reg(s1))->topHeightRear = topHeightRear3;
         as<Vehicle>(call.reg(s1))->topHeightFront = topHeightRear3;
         as<Vehicle>(call.reg(s1))->topHeightMid = topHeightRear3;
-        bodyRearY4 = call.read<uint32_t>(0x4f9740); // -10.072f
+        bodyRearY4 = 0xc12126e9u; // -10.072f
         f[26] = bodyRearY4;
         as<Vehicle>(call.reg(s1))->pitchRateBase = pitchRateBase3;
         as<Vehicle>(call.reg(s1))->steerEase = steerEase3;
@@ -18329,11 +18329,11 @@ L1a49a8:
         as<Vehicle>(call.reg(s1))->tireRadius = tireRadius3;
         as<Vehicle>(call.reg(s1))->bodyFrontY = bodyFrontY4;
         as<Vehicle>(call.reg(s1))->pitchRate = pitchRateBase3;
-        bodyWidth3 = call.read<uint32_t>(0x4f9744); // 9.359f
-        camFull3pPov2Height3 = call.read<uint32_t>(0x4f9748); // 6.2f
-        camFull3pPov2Angle = call.read<uint32_t>(0x4f974c); // 0.0785398f
-        camFull3pPov3Height3 = call.read<uint32_t>(0x4f9750); // 11.2f
-        camFull3pPov3Angle3 = call.read<uint32_t>(0x4f9754); // 0.0959931f
+        bodyWidth3 = 0x4115be77u; // 9.359f
+        camFull3pPov2Height3 = 0x40c66666u; // 6.2f
+        camFull3pPov2Angle = 0x3da0d97cu; // 0.0785398f
+        camFull3pPov3Height3 = 0x41333333u; // 11.2f
+        camFull3pPov3Angle3 = 0x3dc49809u; // 0.0959931f
         as<Vehicle>(call.reg(s1))->driftSlipLimit = f[31];
         as<Vehicle>(call.reg(s1))->pitchDeadZoneBase = pitchDeadZoneBase3;
         as<Vehicle>(call.reg(s1))->driftSteerScale = 0x40000000u;
@@ -18344,15 +18344,15 @@ L1a49a8:
         f[28] = 0x425c0000u;
         f[23] = 0x42340000u;
         f[14] = 0x41000000u;
-        c16_1 = call.read<uint32_t>(0x4f9758); // 16.1f
+        c16_1 = 0x4180cccdu; // 16.1f
         f[15] = c16_1;
         f[16] = 0xc30c0000u;
-        camFullPovOtherAngle3 = call.read<uint32_t>(0x4f975c); // 0.0349066f
+        camFullPovOtherAngle3 = 0x3d0efa35u; // 0.0349066f
         f[17] = camFullPovOtherAngle3;
         f[18] = 0xc2400000u;
         f[19] = 0x40d00000u;
         f[25] = 0x40400000u;
-        camLayout2Pov1Angle2 = call.read<uint32_t>(0x4f9760); // 0.010472f
+        camLayout2Pov1Angle2 = 0x3c2b92a6u; // 0.010472f
         f[20] = camLayout2Pov1Angle2;
         as<Vehicle>(call.reg(s1))->bodyWidth = bodyWidth3;
         as<Vehicle>(call.reg(s1))->bodyHeight = 0x40800000u;
@@ -18368,7 +18368,7 @@ L1a49a8:
         as<Vehicle>(call.reg(s1))->camFullPovs[1].camLayout1PovOtherDist = 0xc2480000u;
         as<Vehicle>(call.reg(s1))->camFullPovs[1].camLayout1PovOtherHeight = 0x41100000u;
         as<Vehicle>(call.reg(s1))->camFullPovs[2].camLayout1PovOtherDist = 0xc2c20000u;
-        camLayout1Pov3Angle = call.read<uint32_t>(0x4f9764); // 0.0174533f
+        camLayout1Pov3Angle = 0x3c8efa35u; // 0.0174533f
         f[0] = camLayout1Pov3Angle;
         as<Vehicle>(call.reg(s1))->groundStepTolerance = 0x40400000u;
         as<Vehicle>(call.reg(s1))->camModelValue34 = 0xc1500000u;
@@ -18393,7 +18393,7 @@ L1a49a8:
         f[2] = 0x41280000u;
         f[3] = 0xc2f40000u;
         f[4] = 0x41580000u;
-        camLayout2Pov3Angle2 = call.read<uint32_t>(0x4f9768); // 0.0279253f
+        camLayout2Pov3Angle2 = 0x3ce4c389u; // 0.0279253f
         f[5] = camLayout2Pov3Angle2;
         f[6] = 0xc3220000u;
         f[7] = 0xc2200000u;
@@ -18429,35 +18429,35 @@ L1a49a8:
     goto L1a7eb8;
 L1a4cb4:
     {
-        yawRateBase4 = call.read<uint32_t>(0x4f976c); // 0.0525f
-        pitchRateBase4 = call.read<uint32_t>(0x4f9770); // 0.02f
+        yawRateBase4 = 0x3d570a3du; // 0.0525f
+        pitchRateBase4 = 0x3ca3d70au; // 0.02f
         f[27] = pitchRateBase4;
         as<Vehicle>(call.reg(s1))->yawRateBase = yawRateBase4;
-        brakeBase4 = call.read<uint32_t>(0x4f9774); // 0.14f
-        accelBase4 = call.read<uint32_t>(0x4f9778); // 0.0556f
-        maxBodyRoll4 = call.read<uint32_t>(0x4f977c); // 0.125664f
-        suspTravelMax4 = call.read<uint32_t>(0x4f9780); // 0.35f
-        bumpDecay4 = call.read<uint32_t>(0x4f9784); // 0.000397f
-        bumpFrequency4 = call.read<uint32_t>(0x4f9788); // 0.210836f
-        peelSwingMax3 = call.read<uint32_t>(0x4f978c); // 0.10472f
-        speedCapBase = call.read<uint32_t>(0x4f9790); // 0.95f
-        yawDeadZoneBase = call.read<uint32_t>(0x4f9794); // 0.0007f
-        pitchDeadZoneBase4 = call.read<uint32_t>(0x4f9798); // 0.0005f
-        steerEase4 = call.read<uint32_t>(0x4f979c); // 0.03f
-        pitchEase4 = call.read<uint32_t>(0x4f97a0); // 0.025f
-        baseMass4 = call.read<uint32_t>(0x4f97a4); // 0.08f
-        bottomZ4 = call.read<uint32_t>(0x4f97a8); // -1.4f
-        tireOffsetX5 = call.read<uint32_t>(0x4f97ac); // 3.2f
-        frontAxleY5 = call.read<uint32_t>(0x4f97b0); // 5.02f
-        rearAxleY5 = call.read<uint32_t>(0x4f97b4); // -3.69f
-        tireWidth4 = call.read<uint32_t>(0x4f97b8); // 1.13f
-        tireRadius4 = call.read<uint32_t>(0x4f97bc); // 1.209f
-        bodyFrontY5 = call.read<uint32_t>(0x4f97c0); // 8.48f
+        brakeBase4 = 0x3e0f5c29u; // 0.14f
+        accelBase4 = 0x3d63bcd3u; // 0.0556f
+        maxBodyRoll4 = 0x3e00adfdu; // 0.125664f
+        suspTravelMax4 = 0x3eb33333u; // 0.35f
+        bumpDecay4 = 0x39d02470u; // 0.000397f
+        bumpFrequency4 = 0x3e57e555u; // 0.210836f
+        peelSwingMax3 = 0x3dd67750u; // 0.10472f
+        speedCapBase = 0x3f733333u; // 0.95f
+        yawDeadZoneBase = 0x3a378034u; // 0.0007f
+        pitchDeadZoneBase4 = 0x3a03126fu; // 0.0005f
+        steerEase4 = 0x3cf5c28fu; // 0.03f
+        pitchEase4 = 0x3ccccccdu; // 0.025f
+        baseMass4 = 0x3da3d70au; // 0.08f
+        bottomZ4 = 0xbfb33333u; // -1.4f
+        tireOffsetX5 = 0x404ccccdu; // 3.2f
+        frontAxleY5 = 0x40a0a3d7u; // 5.02f
+        rearAxleY5 = 0xc06c28f6u; // -3.69f
+        tireWidth4 = 0x3f90a3d7u; // 1.13f
+        tireRadius4 = 0x3f9ac083u; // 1.209f
+        bodyFrontY5 = 0x4107ae14u; // 8.48f
         f[26] = bodyFrontY5;
         as<Vehicle>(call.reg(s1))->topHeightFront = 0x40200000u;
         as<Vehicle>(call.reg(s1))->topHeightMid = 0x40200000u;
         as<Vehicle>(call.reg(s1))->topHeightRear = 0x40200000u;
-        bodyRearY5 = call.read<uint32_t>(0x4f97c4); // -7.74f
+        bodyRearY5 = 0xc0f7ae14u; // -7.74f
         f[28] = bodyRearY5;
         as<Vehicle>(call.reg(s1))->maxHealth = 0x42be0000u;
         as<Vehicle>(call.reg(s1))->driftSteerScale = 0x3fc00000u;
@@ -18484,33 +18484,33 @@ L1a4cb4:
         as<Vehicle>(call.reg(s1))->rearAxleY = rearAxleY5;
         as<Vehicle>(call.reg(s1))->tireWidth = tireWidth4;
         as<Vehicle>(call.reg(s1))->tireRadius = tireRadius4;
-        bodyWidth4 = call.read<uint32_t>(0x4f97c8); // 7.9f
+        bodyWidth4 = 0x40fccccdu; // 7.9f
         as<Vehicle>(call.reg(s1))->driftSlipLimit = f[31];
         as<Vehicle>(call.reg(s1))->pitchRateBase = pitchRateBase4;
         as<Vehicle>(call.reg(s1))->bodyFrontY = bodyFrontY5;
         as<Vehicle>(call.reg(s1))->pitchRate = pitchRateBase4;
         as<Vehicle>(call.reg(s1))->bodyRearY = bodyRearY5;
         as<Vehicle>(call.reg(s1))->bodyWidth = bodyWidth4;
-        camLayout2Pov1Angle3 = call.read<uint32_t>(0x4f97cc); // 0.00872665f
+        camLayout2Pov1Angle3 = 0x3c0efa35u; // 0.00872665f
         f[9] = camLayout2Pov1Angle3;
-        camFull3pPov3Angle4 = call.read<uint32_t>(0x4f97d0); // 0.0698132f
+        camFull3pPov3Angle4 = 0x3d8efa35u; // 0.0698132f
         f[21] = 0xc1500000u;
         f[22] = 0xc2100000u;
         f[25] = 0x425c0000u;
         f[24] = 0x42340000u;
         f[11] = 0xc24a0000u;
         f[12] = 0x40f00000u;
-        cminus0_0174533 = call.read<uint32_t>(0x4f97d4); // -0.0174533f
+        cminus0_0174533 = 0xbc8efa35u; // -0.0174533f
         f[13] = cminus0_0174533;
         f[14] = 0xc2850000u;
-        c8_3 = call.read<uint32_t>(0x4f97d8); // 8.3f
+        c8_3 = 0x4104cccdu; // 8.3f
         f[15] = c8_3;
         f[16] = 0xc2b50000u;
         f[17] = 0x41940000u;
         f[18] = 0xc30c0000u;
-        camFullPovOtherAngle4 = call.read<uint32_t>(0x4f97dc); // 0.0349066f
+        camFullPovOtherAngle4 = 0x3d0efa35u; // 0.0349066f
         f[19] = camFullPovOtherAngle4;
-        camLayout2Pov1Height = call.read<uint32_t>(0x4f97e0); // 4.2f
+        camLayout2Pov1Height = 0x40866666u; // 4.2f
         f[20] = camLayout2Pov1Height;
         as<Vehicle>(call.reg(s1))->camModelValue38 = 0x40000000u;
         f[23] = 0xc2500000u;
@@ -18580,34 +18580,34 @@ L1a4cb4:
     goto L1a7eb8;
 L1a4fbc:
     {
-        brakeBase5 = call.read<uint32_t>(0x4f97e4); // 0.14f
-        yawRateBase5 = call.read<uint32_t>(0x4f97e8); // 0.04015f
+        brakeBase5 = 0x3e0f5c29u; // 0.14f
+        yawRateBase5 = 0x3d247453u; // 0.04015f
         as<Vehicle>(call.reg(s1))->brakeBase = brakeBase5;
-        topHeightRear4 = call.read<uint32_t>(0x4f97ec); // 1.6f
+        topHeightRear4 = 0x3fcccccdu; // 1.6f
         f[23] = 0x41000000u;
-        pitchRateBase5 = call.read<uint32_t>(0x4f97f0); // 0.02f
-        pitchDeadZoneBase5 = call.read<uint32_t>(0x4f97f4); // 0.0005f
+        pitchRateBase5 = 0x3ca3d70au; // 0.02f
+        pitchDeadZoneBase5 = 0x3a03126fu; // 0.0005f
         f[24] = pitchDeadZoneBase5;
-        accelBase5 = call.read<uint32_t>(0x4f97f8); // 0.05365f
-        maxBodyRoll5 = call.read<uint32_t>(0x4f97fc); // 0.125664f
-        suspTravelMax5 = call.read<uint32_t>(0x4f9800); // 0.35f
-        bumpDecay5 = call.read<uint32_t>(0x4f9804); // 0.000397f
-        bumpFrequency5 = call.read<uint32_t>(0x4f9808); // 0.210836f
-        peelSwingMax4 = call.read<uint32_t>(0x4f980c); // 0.20944f
-        steerEase5 = call.read<uint32_t>(0x4f9810); // 0.03f
-        pitchEase5 = call.read<uint32_t>(0x4f9814); // 0.025f
-        baseMass5 = call.read<uint32_t>(0x4f9818); // 0.08f
-        bottomZ5 = call.read<uint32_t>(0x4f981c); // -2.92f
-        tireOffsetX6 = call.read<uint32_t>(0x4f9820); // 2.805f
-        frontAxleY6 = call.read<uint32_t>(0x4f9824); // 5.68f
-        rearAxleY6 = call.read<uint32_t>(0x4f9828); // -4.947f
-        tireWidth5 = call.read<uint32_t>(0x4f982c); // 1.05f
-        tireRadius5 = call.read<uint32_t>(0x4f9830); // 1.405f
-        bodyFrontY6 = call.read<uint32_t>(0x4f9834); // 8.97f
+        accelBase5 = 0x3d5bc01bu; // 0.05365f
+        maxBodyRoll5 = 0x3e00adfdu; // 0.125664f
+        suspTravelMax5 = 0x3eb33333u; // 0.35f
+        bumpDecay5 = 0x39d02470u; // 0.000397f
+        bumpFrequency5 = 0x3e57e555u; // 0.210836f
+        peelSwingMax4 = 0x3e567750u; // 0.20944f
+        steerEase5 = 0x3cf5c28fu; // 0.03f
+        pitchEase5 = 0x3ccccccdu; // 0.025f
+        baseMass5 = 0x3da3d70au; // 0.08f
+        bottomZ5 = 0xc03ae148u; // -2.92f
+        tireOffsetX6 = 0x4033851fu; // 2.805f
+        frontAxleY6 = 0x40b5c28fu; // 5.68f
+        rearAxleY6 = 0xc09e4dd3u; // -4.947f
+        tireWidth5 = 0x3f866666u; // 1.05f
+        tireRadius5 = 0x3fb3d70au; // 1.405f
+        bodyFrontY6 = 0x410f851fu; // 8.97f
         as<Vehicle>(call.reg(s1))->yawRateBase = yawRateBase5;
-        bodyRearY6 = call.read<uint32_t>(0x4f9838); // -8.679f
+        bodyRearY6 = 0xc10add2fu; // -8.679f
         f[26] = bodyRearY6;
-        camFull3pPov3Angle5 = call.read<uint32_t>(0x4f983c); // 0.0698132f
+        camFull3pPov3Angle5 = 0x3d8efa35u; // 0.0698132f
         as<Vehicle>(call.reg(s1))->topSpeedBase = 0x43390000u;
         as<Vehicle>(call.reg(s1))->accelBase = accelBase5;
         as<Vehicle>(call.reg(s1))->accelPitchRise = 0x40600000u;
@@ -18640,7 +18640,7 @@ L1a4fbc:
         as<Vehicle>(call.reg(s1))->driftTurnScale = 0x41000000u;
         as<Vehicle>(call.reg(s1))->yawDeadZoneBase = pitchDeadZoneBase5;
         as<Vehicle>(call.reg(s1))->bodyRearY = bodyRearY6;
-        camLayout2Pov1Angle4 = call.read<uint32_t>(0x4f9840); // 0.00872665f
+        camLayout2Pov1Angle4 = 0x3c0efa35u; // 0.00872665f
         f[6] = camLayout2Pov1Angle4;
         f[15] = 0xc1500000u;
         f[16] = 0xc2140000u;
@@ -18648,17 +18648,17 @@ L1a4fbc:
         f[17] = 0xc2a00000u;
         f[22] = 0x425c0000u;
         f[18] = 0x40a00000u;
-        c0_01745332 = call.read<uint32_t>(0x4f9844); // 0.0174533f
+        c0_01745332 = 0x3c8efa35u; // 0.0174533f
         f[19] = c0_01745332;
         f[21] = 0x42340000u;
-        bodyWidth5 = call.read<uint32_t>(0x4f9848); // 8.06f
-        camFull3pPov1Height3 = call.read<uint32_t>(0x4f984c); // 4.4f
-        c0_0523599 = call.read<uint32_t>(0x4f9850); // 0.0523599f
+        bodyWidth5 = 0x4100f5c3u; // 8.06f
+        camFull3pPov1Height3 = 0x408ccccdu; // 4.4f
+        c0_0523599 = 0x3d567750u; // 0.0523599f
         f[10] = c0_0523599;
         f[11] = 0xc28c0000u;
         f[12] = 0x41900000u;
         f[13] = 0xc30c0000u;
-        camFullPovOtherAngle5 = call.read<uint32_t>(0x4f9854); // 0.0349066f
+        camFullPovOtherAngle5 = 0x3d0efa35u; // 0.0349066f
         f[14] = camFullPovOtherAngle5;
         f[25] = 0x40200000u;
         as<Vehicle>(call.reg(s1))->camFull3pPov3Angle = camFull3pPov3Angle5;
@@ -18728,34 +18728,34 @@ L1a4fbc:
     goto L1a7eb8;
 L1a52a0:
     {
-        steerEase6 = call.read<uint32_t>(0x4f9858); // 0.02f
-        speedCapBase2 = call.read<uint32_t>(0x4f985c); // 0.65f
+        steerEase6 = 0x3ca3d70au; // 0.02f
+        speedCapBase2 = 0x3f266666u; // 0.65f
         f[25] = speedCapBase2;
-        bodyFrontY7 = call.read<uint32_t>(0x4f9860); // 10.3f
+        bodyFrontY7 = 0x4124cccdu; // 10.3f
         f[27] = bodyFrontY7;
-        yawRateBase6 = call.read<uint32_t>(0x4f9864); // 0.0468f
-        driftSteerScale2 = call.read<uint32_t>(0x4f9868); // 2.4f
-        brakeBase6 = call.read<uint32_t>(0x4f986c); // 0.14f
-        accelBase6 = call.read<uint32_t>(0x4f9870); // 0.04f
-        maxBodyRoll6 = call.read<uint32_t>(0x4f9874); // 0.341386f
-        suspTravelMax6 = call.read<uint32_t>(0x4f9878); // 1.225f
-        bumpDecay6 = call.read<uint32_t>(0x4f987c); // 0.00109f
-        bumpFrequency6 = call.read<uint32_t>(0x4f9880); // 0.132645f
-        peelSwingMax5 = call.read<uint32_t>(0x4f9884); // 0.244346f
-        yawDeadZoneBase2 = call.read<uint32_t>(0x4f9888); // 0.0004f
-        pitchDeadZoneBase6 = call.read<uint32_t>(0x4f988c); // 0.0005f
-        pitchEase6 = call.read<uint32_t>(0x4f9890); // 0.023f
-        bottomZ6 = call.read<uint32_t>(0x4f9894); // -5.19f
-        tireOffsetX7 = call.read<uint32_t>(0x4f9898); // 3.6f
-        frontAxleY7 = call.read<uint32_t>(0x4f989c); // 6.48f
-        rearAxleY7 = call.read<uint32_t>(0x4f98a0); // -5.6f
-        tireWidth6 = call.read<uint32_t>(0x4f98a4); // 3.3f
-        tireRadius6 = call.read<uint32_t>(0x4f98a8); // 2.53f
+        yawRateBase6 = 0x3d3fb15bu; // 0.0468f
+        driftSteerScale2 = 0x4019999au; // 2.4f
+        brakeBase6 = 0x3e0f5c29u; // 0.14f
+        accelBase6 = 0x3d23d70au; // 0.04f
+        maxBodyRoll6 = 0x3eaeca33u; // 0.341386f
+        suspTravelMax6 = 0x3f9ccccdu; // 1.225f
+        bumpDecay6 = 0x3a8ede54u; // 0.00109f
+        bumpFrequency6 = 0x3e07d419u; // 0.132645f
+        peelSwingMax5 = 0x3e7a35deu; // 0.244346f
+        yawDeadZoneBase2 = 0x39d1b717u; // 0.0004f
+        pitchDeadZoneBase6 = 0x3a03126fu; // 0.0005f
+        pitchEase6 = 0x3cbc6a7fu; // 0.023f
+        bottomZ6 = 0xc0a6147bu; // -5.19f
+        tireOffsetX7 = 0x40666666u; // 3.6f
+        frontAxleY7 = 0x40cf5c29u; // 6.48f
+        rearAxleY7 = 0xc0b33333u; // -5.6f
+        tireWidth6 = 0x40533333u; // 3.3f
+        tireRadius6 = 0x4021eb85u; // 2.53f
         f[24] = tireRadius6;
         as<Vehicle>(call.reg(s1))->steerEase = steerEase6;
         as<Vehicle>(call.reg(s1))->pitchRate = steerEase6;
         as<Vehicle>(call.reg(s1))->pitchRateBase = steerEase6;
-        bodyRearY7 = call.read<uint32_t>(0x4f98ac); // -9.836f
+        bodyRearY7 = 0xc11d6042u; // -9.836f
         f[26] = bodyRearY7;
         as<Vehicle>(call.reg(s1))->maxHealth = 0x43070000u;
         as<Vehicle>(call.reg(s1))->yawRateBase = yawRateBase6;
@@ -18782,7 +18782,7 @@ L1a52a0:
         as<Vehicle>(call.reg(s1))->tireWidth = tireWidth6;
         as<Vehicle>(call.reg(s1))->topHeightFront = 0x40800000u;
         as<Vehicle>(call.reg(s1))->topHeightMid = 0x40800000u;
-        bodyWidth6 = call.read<uint32_t>(0x4f98b0); // 11.26f
+        bodyWidth6 = 0x413428f6u; // 11.26f
         as<Vehicle>(call.reg(s1))->driftSlipLimit = f[31];
         as<Vehicle>(call.reg(s1))->speedCapBase = speedCapBase2;
         as<Vehicle>(call.reg(s1))->tireRadius = tireRadius6;
@@ -18790,9 +18790,9 @@ L1a52a0:
         as<Vehicle>(call.reg(s1))->bodyFrontY = bodyFrontY7;
         as<Vehicle>(call.reg(s1))->bodyRearY = bodyRearY7;
         as<Vehicle>(call.reg(s1))->bodyWidth = bodyWidth6;
-        c0_01745333 = call.read<uint32_t>(0x4f98b4); // 0.0174533f
-        bodyHeight = call.read<uint32_t>(0x4f98b8); // 3.8f
-        camFull3pPov1Angle2 = call.read<uint32_t>(0x4f98bc); // 0.00872665f
+        c0_01745333 = 0x3c8efa35u; // 0.0174533f
+        bodyHeight = 0x40733333u; // 3.8f
+        camFull3pPov1Angle2 = 0x3c0efa35u; // 0.00872665f
         f[5] = camFull3pPov1Angle2;
         f[18] = 0xc1500000u;
         f[19] = 0xc1f00000u;
@@ -18802,10 +18802,10 @@ L1a52a0:
         f[12] = 0xc2dc0000u;
         f[13] = 0x41b00000u;
         f[14] = 0xc30c0000u;
-        camFullPovOtherAngle6 = call.read<uint32_t>(0x4f98c0); // 0.0349066f
+        camFullPovOtherAngle6 = 0x3d0efa35u; // 0.0349066f
         f[15] = camFullPovOtherAngle6;
         f[16] = 0xc2200000u;
-        camLayout2Pov1Height2 = call.read<uint32_t>(0x4f98c4); // 6.3f
+        camLayout2Pov1Height2 = 0x40c9999au; // 6.3f
         f[17] = camLayout2Pov1Height2;
         as<Vehicle>(call.reg(s1))->bodyHeight = bodyHeight;
         as<Vehicle>(call.reg(s1))->groundStepTolerance = 0x40400000u;
@@ -18822,7 +18822,7 @@ L1a52a0:
         as<Vehicle>(call.reg(s1))->camFull3pPov3Height = 0x41300000u;
         as<Vehicle>(call.reg(s1))->camFullPovs[1].camLayout1PovOtherAngle = c0_01745333;
         as<Vehicle>(call.reg(s1))->camFullPovs[2].camLayout1PovOtherAngle = c0_01745333;
-        camLayout2Pov1Angle5 = call.read<uint32_t>(0x4f98c8); // 0.0261799f
+        camLayout2Pov1Angle5 = 0x3cd67750u; // 0.0261799f
         f[20] = camLayout2Pov1Angle5;
         as<Vehicle>(call.reg(s1))->camModelValue34 = 0xc1500000u;
         as<Vehicle>(call.reg(s1))->camFull3pPov1Dist = 0xc1f00000u;
@@ -18842,10 +18842,10 @@ L1a52a0:
         as<Vehicle>(call.reg(s1))->camFull3pPovOtherAngle = 0;
         as<Vehicle>(call.reg(s1))->camFullPovOtherHeight = 0x42340000u;
         f[0] = 0xc2a80000u;
-        camLayout2Pov2Height = call.read<uint32_t>(0x4f98cc); // 8.3f
+        camLayout2Pov2Height = 0x4104cccdu; // 8.3f
         f[1] = camLayout2Pov2Height;
         f[2] = 0xc2c40000u;
-        camLayout2Pov3Angle3 = call.read<uint32_t>(0x4f98d0); // -0.0174533f
+        camLayout2Pov3Angle3 = 0xbc8efa35u; // -0.0174533f
         f[3] = camLayout2Pov3Angle3;
         f[4] = 0xc31b0000u;
         f[6] = 0xc2700000u;
@@ -18880,30 +18880,30 @@ L1a52a0:
     goto L1a7eb8;
 L1a5588:
     {
-        yawRateBase7 = call.read<uint32_t>(0x4f98d4); // 0.04775f
+        yawRateBase7 = 0x3d439581u; // 0.04775f
         f[30] = 0x40000000u;
         as<Vehicle>(call.reg(s1))->yawRateBase = yawRateBase7;
-        pitchDeadZoneBase7 = call.read<uint32_t>(0x4f98d8); // 0.0005f
+        pitchDeadZoneBase7 = 0x3a03126fu; // 0.0005f
         f[23] = pitchDeadZoneBase7;
-        pitchRateBase6 = call.read<uint32_t>(0x4f98dc); // 0.02f
+        pitchRateBase6 = 0x3ca3d70au; // 0.02f
         f[24] = pitchRateBase6;
-        brakeBase7 = call.read<uint32_t>(0x4f98e0); // 0.14f
-        accelBase7 = call.read<uint32_t>(0x4f98e4); // 0.05755f
-        maxBodyRoll7 = call.read<uint32_t>(0x4f98e8); // 0.0837758f
-        suspTravelMax7 = call.read<uint32_t>(0x4f98ec); // 0.42f
-        bumpDecay7 = call.read<uint32_t>(0x4f98f0); // 0.000892f
-        bumpFrequency7 = call.read<uint32_t>(0x4f98f4); // 0.113097f
-        peelSwingMax6 = call.read<uint32_t>(0x4f98f8); // 0.10472f
-        steerEase7 = call.read<uint32_t>(0x4f98fc); // 0.03f
-        pitchEase7 = call.read<uint32_t>(0x4f9900); // 0.025f
-        baseMass6 = call.read<uint32_t>(0x4f9904); // 0.12f
-        bottomZ7 = call.read<uint32_t>(0x4f9908); // -2.923f
-        frontAxleY8 = call.read<uint32_t>(0x4f990c); // 6.17f
-        rearAxleY8 = call.read<uint32_t>(0x4f9910); // -4.742f
-        tireWidth7 = call.read<uint32_t>(0x4f9914); // 2.01f
-        tireRadius7 = call.read<uint32_t>(0x4f9918); // 1.214f
-        bodyFrontY8 = call.read<uint32_t>(0x4f991c); // 9.29f
-        bodyRearY8 = call.read<uint32_t>(0x4f9920); // -9.33f
+        brakeBase7 = 0x3e0f5c29u; // 0.14f
+        accelBase7 = 0x3d6bb98du; // 0.05755f
+        maxBodyRoll7 = 0x3dab92a6u; // 0.0837758f
+        suspTravelMax7 = 0x3ed70a3du; // 0.42f
+        bumpDecay7 = 0x3a69d51bu; // 0.000892f
+        bumpFrequency7 = 0x3de79f94u; // 0.113097f
+        peelSwingMax6 = 0x3dd67750u; // 0.10472f
+        steerEase7 = 0x3cf5c28fu; // 0.03f
+        pitchEase7 = 0x3ccccccdu; // 0.025f
+        baseMass6 = 0x3df5c28fu; // 0.12f
+        bottomZ7 = 0xc03b126fu; // -2.923f
+        frontAxleY8 = 0x40c570a4u; // 6.17f
+        rearAxleY8 = 0xc097be77u; // -4.742f
+        tireWidth7 = 0x4000a3d7u; // 2.01f
+        tireRadius7 = 0x3f9b645au; // 1.214f
+        bodyFrontY8 = 0x4114a3d7u; // 9.29f
+        bodyRearY8 = 0xc11547aeu; // -9.33f
         as<Vehicle>(call.reg(s1))->maxHealth = f[28];
         as<Vehicle>(call.reg(s1))->bodyRearY = bodyRearY8;
         as<Vehicle>(call.reg(s1))->brakeBase = brakeBase7;
@@ -18937,14 +18937,14 @@ L1a5588:
         as<Vehicle>(call.reg(s1))->yawDeadZoneBase = pitchDeadZoneBase7;
         as<Vehicle>(call.reg(s1))->pitchRate = pitchRateBase6;
         as<Vehicle>(call.reg(s1))->topHeightMid = 0x40200000u;
-        bodyWidth7 = call.read<uint32_t>(0x4f9924); // 7.3f
+        bodyWidth7 = 0x40e9999au; // 7.3f
         as<Vehicle>(call.reg(s1))->bodyWidth = bodyWidth7;
-        camFull3pPov1Angle3 = call.read<uint32_t>(0x4f9928); // 0.00872665f
-        camFull3pPov2Angle2 = call.read<uint32_t>(0x4f992c); // 0.0698132f
+        camFull3pPov1Angle3 = 0x3c0efa35u; // 0.00872665f
+        camFull3pPov2Angle2 = 0x3d8efa35u; // 0.0698132f
         f[9] = camFull3pPov2Angle2;
-        camLayout1Pov1Angle = call.read<uint32_t>(0x4f9930); // 0.0174533f
+        camLayout1Pov1Angle = 0x3c8efa35u; // 0.0174533f
         f[8] = camLayout1Pov1Angle;
-        camFullPovOtherAngle7 = call.read<uint32_t>(0x4f9934); // 0.0349066f
+        camFullPovOtherAngle7 = 0x3d0efa35u; // 0.0349066f
         f[19] = camFullPovOtherAngle7;
         f[20] = 0xc1500000u;
         f[27] = 0xc20c0000u;
@@ -18960,7 +18960,7 @@ L1a5588:
         f[15] = 0x41840000u;
         f[16] = 0xc2140000u;
         f[17] = 0x40800000u;
-        camLayout2Pov1Angle6 = call.read<uint32_t>(0x4f9938); // 0.0436332f
+        camLayout2Pov1Angle6 = 0x3d32b8c3u; // 0.0436332f
         f[18] = camLayout2Pov1Angle6;
         as<Vehicle>(call.reg(s1))->bodyHeight = 0x40400000u;
         as<Vehicle>(call.reg(s1))->hoodCamOffsetY = 0xc1c00000u;
@@ -19028,34 +19028,34 @@ L1a5588:
     goto L1a7eb8;
 L1a5888:
     {
-        topHeightRear5 = call.read<uint32_t>(0x4f993c); // 5.3f
+        topHeightRear5 = 0x40a9999au; // 5.3f
         as<Vehicle>(call.reg(s1))->maxHealth = 0x42f00000u;
-        yawRateBase8 = call.read<uint32_t>(0x4f9940); // 0.03635f
-        driftSteerScale3 = call.read<uint32_t>(0x4f9944); // 1.7f
-        brakeBase8 = call.read<uint32_t>(0x4f9948); // 0.14f
-        accelBase8 = call.read<uint32_t>(0x4f994c); // 0.04f
-        maxBodyRoll8 = call.read<uint32_t>(0x4f9950); // 0.261799f
-        suspTravelMax8 = call.read<uint32_t>(0x4f9954); // 0.7f
-        bumpScale2 = call.read<uint32_t>(0x4f9958); // 0.775f
-        bumpDecay8 = call.read<uint32_t>(0x4f995c); // 0.000793f
-        peelSwingMax7 = call.read<uint32_t>(0x4f9960); // 0.139626f
+        yawRateBase8 = 0x3d14e3bdu; // 0.03635f
+        driftSteerScale3 = 0x3fd9999au; // 1.7f
+        brakeBase8 = 0x3e0f5c29u; // 0.14f
+        accelBase8 = 0x3d23d70au; // 0.04f
+        maxBodyRoll8 = 0x3e860a92u; // 0.261799f
+        suspTravelMax8 = 0x3f333333u; // 0.7f
+        bumpScale2 = 0x3f466666u; // 0.775f
+        bumpDecay8 = 0x3a4fe154u; // 0.000793f
+        peelSwingMax7 = 0x3e0efa35u; // 0.139626f
         f[28] = 0x41700000u;
-        pitchRateBase7 = call.read<uint32_t>(0x4f9964); // 0.02f
+        pitchRateBase7 = 0x3ca3d70au; // 0.02f
         f[26] = pitchRateBase7;
-        bumpFrequency8 = call.read<uint32_t>(0x4f9968); // 0.113097f
-        speedCapBase3 = call.read<uint32_t>(0x4f996c); // 0.65f
-        yawDeadZoneBase3 = call.read<uint32_t>(0x4f9970); // 0.0004f
-        pitchDeadZoneBase8 = call.read<uint32_t>(0x4f9974); // 0.0005f
-        steerEase8 = call.read<uint32_t>(0x4f9978); // 0.03f
-        pitchEase8 = call.read<uint32_t>(0x4f997c); // 0.025f
-        baseMass7 = call.read<uint32_t>(0x4f9980); // 0.3f
-        bottomZ8 = call.read<uint32_t>(0x4f9984); // -5.86f
-        tireOffsetX8 = call.read<uint32_t>(0x4f9988); // 4.1f
-        frontAxleY9 = call.read<uint32_t>(0x4f998c); // 7.754f
-        rearAxleY9 = call.read<uint32_t>(0x4f9990); // -7.353f
-        tireWidth8 = call.read<uint32_t>(0x4f9994); // 2.85f
-        tireRadius8 = call.read<uint32_t>(0x4f9998); // 2.68f
-        bodyFrontY9 = call.read<uint32_t>(0x4f999c); // 13.28f
+        bumpFrequency8 = 0x3de79f94u; // 0.113097f
+        speedCapBase3 = 0x3f266666u; // 0.65f
+        yawDeadZoneBase3 = 0x39d1b717u; // 0.0004f
+        pitchDeadZoneBase8 = 0x3a03126fu; // 0.0005f
+        steerEase8 = 0x3cf5c28fu; // 0.03f
+        pitchEase8 = 0x3ccccccdu; // 0.025f
+        baseMass7 = 0x3e99999au; // 0.3f
+        bottomZ8 = 0xc0bb851fu; // -5.86f
+        tireOffsetX8 = 0x40833333u; // 4.1f
+        frontAxleY9 = 0x40f820c5u; // 7.754f
+        rearAxleY9 = 0xc0eb4bc7u; // -7.353f
+        tireWidth8 = 0x40366666u; // 2.85f
+        tireRadius8 = 0x402b851fu; // 2.68f
+        bodyFrontY9 = 0x41547ae1u; // 13.28f
         f[25] = bodyFrontY9;
         as<Vehicle>(call.reg(s1))->yawRateBase = yawRateBase8;
         as<Vehicle>(call.reg(s1))->driftSteerScale = driftSteerScale3;
@@ -19071,10 +19071,10 @@ L1a5888:
         as<Vehicle>(call.reg(s1))->topHeightRear = topHeightRear5;
         as<Vehicle>(call.reg(s1))->topHeightFront = topHeightRear5;
         as<Vehicle>(call.reg(s1))->topHeightMid = topHeightRear5;
-        bodyRearY9 = call.read<uint32_t>(0x4f99a0); // -13.62f
+        bodyRearY9 = 0xc159eb85u; // -13.62f
         f[27] = bodyRearY9;
-        camFull3pPov3Angle6 = call.read<uint32_t>(0x4f99a4); // 0.0698132f
-        c0_0261799 = call.read<uint32_t>(0x4f99a8); // 0.0261799f
+        camFull3pPov3Angle6 = 0x3d8efa35u; // 0.0698132f
+        c0_0261799 = 0x3cd67750u; // 0.0261799f
         as<Vehicle>(call.reg(s1))->bumpFrequency = bumpFrequency8;
         as<Vehicle>(call.reg(s1))->speedCapBase = speedCapBase3;
         as<Vehicle>(call.reg(s1))->yawDeadZoneBase = yawDeadZoneBase3;
@@ -19088,9 +19088,9 @@ L1a5888:
         as<Vehicle>(call.reg(s1))->rearAxleY = rearAxleY9;
         as<Vehicle>(call.reg(s1))->tireWidth = tireWidth8;
         as<Vehicle>(call.reg(s1))->tireRadius = tireRadius8;
-        bodyWidth8 = call.read<uint32_t>(0x4f99ac); // 10.87f
-        bodyHeight2 = call.read<uint32_t>(0x4f99b0); // 3.8f
-        groundStepTolerance2 = call.read<uint32_t>(0x4f99b4); // 3.1f
+        bodyWidth8 = 0x412deb85u; // 10.87f
+        bodyHeight2 = 0x40733333u; // 3.8f
+        groundStepTolerance2 = 0x40466666u; // 3.1f
         as<Vehicle>(call.reg(s1))->driftSlipLimit = f[31];
         as<Vehicle>(call.reg(s1))->pitchRateBase = pitchRateBase7;
         as<Vehicle>(call.reg(s1))->bodyFrontY = bodyFrontY9;
@@ -19107,10 +19107,10 @@ L1a5888:
         f[16] = 0x41500000u;
         f[17] = 0x41980000u;
         f[18] = 0xc30c0000u;
-        camFullPovOtherAngle8 = call.read<uint32_t>(0x4f99b8); // 0.0349066f
+        camFullPovOtherAngle8 = 0x3d0efa35u; // 0.0349066f
         f[19] = camFullPovOtherAngle8;
         f[20] = 0xc2840000u;
-        camLayout2Pov1Angle7 = call.read<uint32_t>(0x4f99bc); // -0.0349066f
+        camLayout2Pov1Angle7 = 0xbd0efa35u; // -0.0349066f
         f[11] = camLayout2Pov1Angle7;
         as<Vehicle>(call.reg(s1))->bodyWidth = bodyWidth8;
         as<Vehicle>(call.reg(s1))->bodyHeight = bodyHeight2;
@@ -19130,7 +19130,7 @@ L1a5888:
         as<Vehicle>(call.reg(s1))->camFull3pPov2Angle = camFull3pPov3Angle6;
         as<Vehicle>(call.reg(s1))->camFullPovs[1].camLayout1PovOtherAngle = c0_0261799;
         as<Vehicle>(call.reg(s1))->camFullPovs[2].camLayout1PovOtherAngle = c0_0261799;
-        camLayout1Pov3Angle2 = call.read<uint32_t>(0x4f99c0); // 0.0174533f
+        camLayout1Pov3Angle2 = 0x3c8efa35u; // 0.0174533f
         f[0] = camLayout1Pov3Angle2;
         as<Vehicle>(call.reg(s1))->camModelValue34 = 0xc1500000u;
         as<Vehicle>(call.reg(s1))->camFull3pPovOtherDist = 0xc2f00000u;
@@ -19184,34 +19184,34 @@ L1a5888:
     goto L1a7eb8;
 L1a5b7c:
     {
-        steerEase9 = call.read<uint32_t>(0x4f99c4); // 0.02f
-        topHeightRear6 = call.read<uint32_t>(0x4f99c8); // 2.7f
+        steerEase9 = 0x3ca3d70au; // 0.02f
+        topHeightRear6 = 0x402ccccdu; // 2.7f
         f[26] = 0x40c00000u;
         f[27] = 0x40000000u;
-        yawRateBase9 = call.read<uint32_t>(0x4f99cc); // 0.05725f
-        brakeBase9 = call.read<uint32_t>(0x4f99d0); // 0.14f
-        accelBase9 = call.read<uint32_t>(0x4f99d4); // 0.06925f
-        accelPitchRise3 = call.read<uint32_t>(0x4f99d8); // 4.35f
-        maxBodyRoll9 = call.read<uint32_t>(0x4f99dc); // 0.303687f
-        suspTravelMax9 = call.read<uint32_t>(0x4f99e0); // 0.525f
-        bumpDecay9 = call.read<uint32_t>(0x4f99e4); // 0.000694f
-        bumpFrequency9 = call.read<uint32_t>(0x4f99e8); // 0.132645f
-        peelSwingMax8 = call.read<uint32_t>(0x4f99ec); // 0.191986f
-        pitchDeadZoneBase9 = call.read<uint32_t>(0x4f99f0); // 0.0005f
-        pitchEase9 = call.read<uint32_t>(0x4f99f4); // 0.025f
-        baseMass8 = call.read<uint32_t>(0x4f99f8); // 0.13f
-        bottomZ9 = call.read<uint32_t>(0x4f99fc); // -2.89f
-        tireOffsetX9 = call.read<uint32_t>(0x4f9a00); // 3.398f
-        frontAxleY10 = call.read<uint32_t>(0x4f9a04); // 5.216f
-        rearAxleY10 = call.read<uint32_t>(0x4f9a08); // -5.908f
-        tireWidth9 = call.read<uint32_t>(0x4f9a0c); // 0.925f
-        tireRadius9 = call.read<uint32_t>(0x4f9a10); // 1.41f
-        bodyFrontY10 = call.read<uint32_t>(0x4f9a14); // 8.84f
-        bodyRearY10 = call.read<uint32_t>(0x4f9a18); // -10.297f
+        yawRateBase9 = 0x3d6a7ef9u; // 0.05725f
+        brakeBase9 = 0x3e0f5c29u; // 0.14f
+        accelBase9 = 0x3d8dd2f2u; // 0.06925f
+        accelPitchRise3 = 0x408b3333u; // 4.35f
+        maxBodyRoll9 = 0x3e9b7ce7u; // 0.303687f
+        suspTravelMax9 = 0x3f066666u; // 0.525f
+        bumpDecay9 = 0x3a35ed8du; // 0.000694f
+        bumpFrequency9 = 0x3e07d419u; // 0.132645f
+        peelSwingMax8 = 0x3e44980au; // 0.191986f
+        pitchDeadZoneBase9 = 0x3a03126fu; // 0.0005f
+        pitchEase9 = 0x3ccccccdu; // 0.025f
+        baseMass8 = 0x3e051eb8u; // 0.13f
+        bottomZ9 = 0xc038f5c3u; // -2.89f
+        tireOffsetX9 = 0x405978d5u; // 3.398f
+        frontAxleY10 = 0x40a6e979u; // 5.216f
+        rearAxleY10 = 0xc0bd0e56u; // -5.908f
+        tireWidth9 = 0x3f6ccccdu; // 0.925f
+        tireRadius9 = 0x3fb47ae1u; // 1.41f
+        bodyFrontY10 = 0x410d70a4u; // 8.84f
+        bodyRearY10 = 0xc124c083u; // -10.297f
         as<Vehicle>(call.reg(s1))->maxHealth = 0x42dc0000u;
-        bodyWidth9 = call.read<uint32_t>(0x4f9a1c); // 8.98f
+        bodyWidth9 = 0x410fae14u; // 8.98f
         f[28] = bodyWidth9;
-        camFull3pPov3Angle7 = call.read<uint32_t>(0x4f9a20); // 0.0698132f
+        camFull3pPov3Angle7 = 0x3d8efa35u; // 0.0698132f
         as<Vehicle>(call.reg(s1))->yawRateBase = yawRateBase9;
         as<Vehicle>(call.reg(s1))->brakeBase = brakeBase9;
         as<Vehicle>(call.reg(s1))->topSpeedBase = 0x432f0000u;
@@ -19245,9 +19245,9 @@ L1a5b7c:
         as<Vehicle>(call.reg(s1))->driftSteerScale = 0x40000000u;
         as<Vehicle>(call.reg(s1))->driftTurnScale = 0x40c00000u;
         as<Vehicle>(call.reg(s1))->bodyWidth = bodyWidth9;
-        camLayout2Pov1Angle8 = call.read<uint32_t>(0x4f9a24); // 0.00872665f
+        camLayout2Pov1Angle8 = 0x3c0efa35u; // 0.00872665f
         f[6] = camLayout2Pov1Angle8;
-        c0_01745334 = call.read<uint32_t>(0x4f9a28); // 0.0174533f
+        c0_01745334 = 0x3c8efa35u; // 0.0174533f
         f[21] = 0xc1500000u;
         f[24] = 0x425c0000u;
         f[22] = 0x42340000u;
@@ -19256,15 +19256,15 @@ L1a5b7c:
         f[8] = 0x40e00000u;
         f[9] = 0xc28c0000u;
         f[10] = 0xc24c0000u;
-        c5_3 = call.read<uint32_t>(0x4f9a2c); // 5.3f
+        c5_3 = 0x40a9999au; // 5.3f
         f[11] = c5_3;
         f[12] = 0xc2aa0000u;
-        c7_4 = call.read<uint32_t>(0x4f9a30); // 7.4f
+        c7_4 = 0x40eccccdu; // 7.4f
         f[13] = c7_4;
         f[14] = 0xc2ca0000u;
         f[15] = 0x41a00000u;
         f[16] = 0xc30c0000u;
-        camFullPovOtherAngle9 = call.read<uint32_t>(0x4f9a34); // 0.0349066f
+        camFullPovOtherAngle9 = 0x3d0efa35u; // 0.0349066f
         f[17] = camFullPovOtherAngle9;
         f[18] = 0xc2220000u;
         f[19] = 0x40600000u;
@@ -19306,7 +19306,7 @@ L1a5b7c:
         as<Vehicle>(call.reg(s1))->camLayout2Pov2Height = 0x40a00000u;
         as<Vehicle>(call.reg(s1))->camLayout2Pov3Dist = 0xc29e0000u;
         f[1] = 0xc3160000u;
-        camLayout1Pov1Dist = call.read<uint32_t>(0x4f9a38); // -26.2f
+        camLayout1Pov1Dist = 0xc1d1999au; // -26.2f
         f[2] = camLayout1Pov1Dist;
         f[3] = 0xc2280000u;
         f[4] = 0xc2500000u;
@@ -19365,34 +19365,34 @@ L1a5e9c:
     as<Vehicle>(call.reg(s1))->maxHealth = 0x42be0000u;
 L1a5eac:
     {
-        yawRateBase10 = call.read<uint32_t>(0x4f9a3c); // 0.05155f
-        peelSwingMax9 = call.read<uint32_t>(0x4f9a40); // 0.0349066f
+        yawRateBase10 = 0x3d532617u; // 0.05155f
+        peelSwingMax9 = 0x3d0efa35u; // 0.0349066f
         f[17] = peelSwingMax9;
         as<Vehicle>(call.reg(s1))->yawRateBase = yawRateBase10;
-        topHeightRear7 = call.read<uint32_t>(0x4f9a44); // 3.6f
+        topHeightRear7 = 0x40666666u; // 3.6f
         f[31] = 0x41000000u;
         f[24] = 0x40a00000u;
-        pitchDeadZoneBase10 = call.read<uint32_t>(0x4f9a48); // 0.0005f
+        pitchDeadZoneBase10 = 0x3a03126fu; // 0.0005f
         f[25] = pitchDeadZoneBase10;
-        pitchRateBase8 = call.read<uint32_t>(0x4f9a4c); // 0.02f
+        pitchRateBase8 = 0x3ca3d70au; // 0.02f
         f[26] = pitchRateBase8;
-        driftSteerScale4 = call.read<uint32_t>(0x4f9a50); // 2.15f
-        brakeBase10 = call.read<uint32_t>(0x4f9a54); // 0.14f
-        accelBase10 = call.read<uint32_t>(0x4f9a58); // 0.04195f
-        driftSlipLimit2 = call.read<uint32_t>(0x4f9a5c); // 2.00713f
-        maxBodyRoll10 = call.read<uint32_t>(0x4f9a60); // 0.240855f
-        suspTravelMax10 = call.read<uint32_t>(0x4f9a64); // 0.84f
-        bumpScale3 = call.read<uint32_t>(0x4f9a68); // 0.35f
-        bumpDecay10 = call.read<uint32_t>(0x4f9a6c); // 0.000694f
-        bumpFrequency10 = call.read<uint32_t>(0x4f9a70); // 0.176627f
-        steerEase10 = call.read<uint32_t>(0x4f9a74); // 0.03f
-        pitchEase10 = call.read<uint32_t>(0x4f9a78); // 0.025f
-        baseMass9 = call.read<uint32_t>(0x4f9a7c); // 0.05f
-        bottomZ10 = call.read<uint32_t>(0x4f9a80); // -2.639f
-        tireOffsetX10 = call.read<uint32_t>(0x4f9a84); // 2.3f
-        tireWidth10 = call.read<uint32_t>(0x4f9a88); // 0.8f
-        tireRadius10 = call.read<uint32_t>(0x4f9a8c); // 1.4f
-        bodyRearY11 = call.read<uint32_t>(0x4f9a90); // -4.8f
+        driftSteerScale4 = 0x4009999au; // 2.15f
+        brakeBase10 = 0x3e0f5c29u; // 0.14f
+        accelBase10 = 0x3d2bd3c4u; // 0.04195f
+        driftSlipLimit2 = 0x400074ccu; // 2.00713f
+        maxBodyRoll10 = 0x3e76a2cfu; // 0.240855f
+        suspTravelMax10 = 0x3f570a3du; // 0.84f
+        bumpScale3 = 0x3eb33333u; // 0.35f
+        bumpDecay10 = 0x3a35ed8du; // 0.000694f
+        bumpFrequency10 = 0x3e34ddcau; // 0.176627f
+        steerEase10 = 0x3cf5c28fu; // 0.03f
+        pitchEase10 = 0x3ccccccdu; // 0.025f
+        baseMass9 = 0x3d4ccccdu; // 0.05f
+        bottomZ10 = 0xc028e560u; // -2.639f
+        tireOffsetX10 = 0x40133333u; // 2.3f
+        tireWidth10 = 0x3f4ccccdu; // 0.8f
+        tireRadius10 = 0x3fb33333u; // 1.4f
+        bodyRearY11 = 0xc099999au; // -4.8f
         as<Vehicle>(call.reg(s1))->driftSteerScale = driftSteerScale4;
         as<Vehicle>(call.reg(s1))->brakeBase = brakeBase10;
         as<Vehicle>(call.reg(s1))->topSpeedBase = 0x43430000u;
@@ -19425,7 +19425,7 @@ L1a5eac:
         as<Vehicle>(call.reg(s1))->peelSwingMax = peelSwingMax9;
         as<Vehicle>(call.reg(s1))->yawDeadZoneBase = pitchDeadZoneBase10;
         as<Vehicle>(call.reg(s1))->pitchRate = pitchRateBase8;
-        bodyWidth10 = call.read<uint32_t>(0x4f9a94); // 6.7f
+        bodyWidth10 = 0x40d66666u; // 6.7f
         f[30] = bodyWidth10;
         as<Vehicle>(call.reg(s1))->topHeightMid = topHeightRear7;
         as<Vehicle>(call.reg(s1))->bodyWidth = bodyWidth10;
@@ -19433,12 +19433,12 @@ L1a5eac:
         camLayout1PovOtherHeight = as<Vehicle>(call.reg(s1))->camFullPovs[0].camLayout1PovOtherHeight;
         f[20] = 0x40200000u;
         f[21] = 0xc1200000u;
-        camFull3pPov2Angle3 = call.read<uint32_t>(0x4f9a98); // 0.10472f
+        camFull3pPov2Angle3 = 0x3dd67750u; // 0.10472f
         f[22] = camFull3pPov2Angle3;
         f[28] = 0x41200000u;
-        bodyHeight3 = call.read<uint32_t>(0x4f9a9c); // 2.7f
-        camFull3pPov3Angle8 = call.read<uint32_t>(0x4f9aa0); // 0.15708f
-        c0_0698132 = call.read<uint32_t>(0x4f9aa4); // 0.0698132f
+        bodyHeight3 = 0x402ccccdu; // 2.7f
+        camFull3pPov3Angle8 = 0x3e20d97cu; // 0.15708f
+        c0_0698132 = 0x3d8efa35u; // 0.0698132f
         f[11] = c0_0698132;
         f[12] = 0xc2890000u;
         f[13] = 0x40d00000u;
@@ -19446,7 +19446,7 @@ L1a5eac:
         f[15] = 0x41680000u;
         f[16] = 0xc30c0000u;
         f[18] = 0xc2000000u;
-        camLayout2Pov1Angle9 = call.read<uint32_t>(0x4f9aa8); // 0.0994838f
+        camLayout2Pov1Angle9 = 0x3dcbbe26u; // 0.0994838f
         f[19] = camLayout2Pov1Angle9;
         as<Vehicle>(call.reg(s1))->bodyHeight = bodyHeight3;
         as<Vehicle>(call.reg(s1))->camModelValue38 = 0x40000000u;
@@ -19481,7 +19481,7 @@ L1a5eac:
         as<Vehicle>(call.reg(s1))->camFullPovs[2].camLayout1PovOtherAngle = peelSwingMax9;
         as<Vehicle>(call.reg(s1))->camFullPovs[3].camLayout1PovOtherAngle = peelSwingMax9;
         f[23] = 0xc2400000u;
-        camLayout1Pov3Angle3 = call.read<uint32_t>(0x4f9aac); // 0.0174533f
+        camLayout1Pov3Angle3 = 0x3c8efa35u; // 0.0174533f
         f[0] = camLayout1Pov3Angle3;
         as<Vehicle>(call.reg(s1))->camFullPovOtherHeight = 0x42340000u;
         f[1] = 0x40400000u;
@@ -19518,32 +19518,32 @@ L1a5eac:
     goto L1a7eb8;
 L1a61ac:
     {
-        yawRateBase11 = call.read<uint32_t>(0x4f9ab0); // 0.04775f
+        yawRateBase11 = 0x3d439581u; // 0.04775f
         as<Vehicle>(call.reg(s1))->maxHealth = 0x42dc0000u;
         f[10] = 0x40c00000u;
         f[23] = 0x40000000u;
-        pitchRateBase9 = call.read<uint32_t>(0x4f9ab4); // 0.02f
-        pitchDeadZoneBase11 = call.read<uint32_t>(0x4f9ab8); // 0.0005f
+        pitchRateBase9 = 0x3ca3d70au; // 0.02f
+        pitchDeadZoneBase11 = 0x3a03126fu; // 0.0005f
         f[24] = pitchDeadZoneBase11;
         f[27] = 0x40a00000u;
-        brakeBase11 = call.read<uint32_t>(0x4f9abc); // 0.14f
-        accelBase11 = call.read<uint32_t>(0x4f9ac0); // 0.06925f
-        maxBodyRoll11 = call.read<uint32_t>(0x4f9ac4); // 0.0240855f
-        suspTravelMax11 = call.read<uint32_t>(0x4f9ac8); // 2.1f
-        bumpDecay11 = call.read<uint32_t>(0x4f9acc); // 0.000199f
-        bumpFrequency11 = call.read<uint32_t>(0x4f9ad0); // 0.117984f
-        peelSwingMax10 = call.read<uint32_t>(0x4f9ad4); // 0.0523599f
-        speedCapBase4 = call.read<uint32_t>(0x4f9ad8); // 0.95f
-        steerEase11 = call.read<uint32_t>(0x4f9adc); // 0.03f
-        pitchEase11 = call.read<uint32_t>(0x4f9ae0); // 0.025f
-        baseMass10 = call.read<uint32_t>(0x4f9ae4); // 0.2f
-        bottomZ11 = call.read<uint32_t>(0x4f9ae8); // -5.955f
-        tireOffsetX11 = call.read<uint32_t>(0x4f9aec); // 5.478f
-        tireWidth11 = call.read<uint32_t>(0x4f9af0); // 3.05f
-        tireRadius11 = call.read<uint32_t>(0x4f9af4); // 8.964f
-        bodyFrontY11 = call.read<uint32_t>(0x4f9af8); // 6.2f
+        brakeBase11 = 0x3e0f5c29u; // 0.14f
+        accelBase11 = 0x3d8dd2f2u; // 0.06925f
+        maxBodyRoll11 = 0x3cc54f0cu; // 0.0240855f
+        suspTravelMax11 = 0x40066666u; // 2.1f
+        bumpDecay11 = 0x3950aaa8u; // 0.000199f
+        bumpFrequency11 = 0x3df1a1bau; // 0.117984f
+        peelSwingMax10 = 0x3d567750u; // 0.0523599f
+        speedCapBase4 = 0x3f733333u; // 0.95f
+        steerEase11 = 0x3cf5c28fu; // 0.03f
+        pitchEase11 = 0x3ccccccdu; // 0.025f
+        baseMass10 = 0x3e4ccccdu; // 0.2f
+        bottomZ11 = 0xc0be8f5cu; // -5.955f
+        tireOffsetX11 = 0x40af4bc7u; // 5.478f
+        tireWidth11 = 0x40433333u; // 3.05f
+        tireRadius11 = 0x410f6c8bu; // 8.964f
+        bodyFrontY11 = 0x40c66666u; // 6.2f
         as<Vehicle>(call.reg(s1))->yawRateBase = yawRateBase11;
-        bodyRearY12 = call.read<uint32_t>(0x4f9afc); // -6.2f
+        bodyRearY12 = 0xc0c66666u; // -6.2f
         f[26] = bodyRearY12;
         as<Vehicle>(call.reg(s1))->brakeBase = brakeBase11;
         as<Vehicle>(call.reg(s1))->topSpeedBase = 0x432f0000u;
@@ -19568,7 +19568,7 @@ L1a61ac:
         as<Vehicle>(call.reg(s1))->bodyFrontY = bodyFrontY11;
         as<Vehicle>(call.reg(s1))->driftTurnScale = 0x41200000u;
         as<Vehicle>(call.reg(s1))->pitchRate = pitchRateBase9;
-        bodyHeight4 = call.read<uint32_t>(0x4f9b00); // 3.2f
+        bodyHeight4 = 0x404ccccdu; // 3.2f
         as<Vehicle>(call.reg(s1))->driftSlipLimit = f[31];
         as<Vehicle>(call.reg(s1))->pitchDeadZoneBase = pitchDeadZoneBase11;
         as<Vehicle>(call.reg(s1))->driftSteerScale = 0x40000000u;
@@ -19579,21 +19579,21 @@ L1a61ac:
         as<Vehicle>(call.reg(s1))->frontAxleY = 0x40a00000u;
         as<Vehicle>(call.reg(s1))->bodyRearY = bodyRearY12;
         as<Vehicle>(call.reg(s1))->bodyHeight = bodyHeight4;
-        bodyWidth11 = call.read<uint32_t>(0x4f9b04); // 14.13f
-        groundStepTolerance3 = call.read<uint32_t>(0x4f9b08); // 3.8f
-        camFull3pPov1Angle4 = call.read<uint32_t>(0x4f9b0c); // 0.0436332f
+        bodyWidth11 = 0x4162147bu; // 14.13f
+        groundStepTolerance3 = 0x40733333u; // 3.8f
+        camFull3pPov1Angle4 = 0x3d32b8c3u; // 0.0436332f
         f[18] = 0xc1500000u;
-        camFull3pPov3Angle9 = call.read<uint32_t>(0x4f9b10); // 0.1309f
+        camFull3pPov3Angle9 = 0x3e060a92u; // 0.1309f
         f[19] = camFull3pPov3Angle9;
         f[22] = 0x425c0000u;
-        cminus0_0349066 = call.read<uint32_t>(0x4f9b14); // -0.0349066f
+        cminus0_0349066 = 0xbd0efa35u; // -0.0349066f
         f[20] = cminus0_0349066;
         f[21] = 0x42340000u;
         f[25] = 0x40400000u;
         f[13] = 0xc2f40000u;
         f[14] = 0x41500000u;
         f[15] = 0xc30c0000u;
-        camFullPovOtherAngle10 = call.read<uint32_t>(0x4f9b18); // 0.0349066f
+        camFullPovOtherAngle10 = 0x3d0efa35u; // 0.0349066f
         f[16] = camFullPovOtherAngle10;
         f[17] = 0xc2300000u;
         as<Vehicle>(call.reg(s1))->bodyWidth = bodyWidth11;
@@ -19608,9 +19608,9 @@ L1a61ac:
         as<Vehicle>(call.reg(s1))->camFullPovs[1].camLayout1PovOtherDist = 0xc2700000u;
         as<Vehicle>(call.reg(s1))->camFullPovs[2].camLayout1PovOtherDist = 0xc3080000u;
         as<Vehicle>(call.reg(s1))->camFullPovs[2].camLayout1PovOtherHeight = 0x41400000u;
-        camLayout1Pov3Angle4 = call.read<uint32_t>(0x4f9b1c); // 0.0174533f
+        camLayout1Pov3Angle4 = 0x3c8efa35u; // 0.0174533f
         f[2] = camLayout1Pov3Angle4;
-        camLayout2Pov3Angle4 = call.read<uint32_t>(0x4f9b20); // -0.00872665f
+        camLayout2Pov3Angle4 = 0xbc0efa35u; // -0.00872665f
         f[11] = camLayout2Pov3Angle4;
         f[12] = 0x41080000u;
         as<Vehicle>(call.reg(s1))->skidTireMode = 1u;
@@ -19633,7 +19633,7 @@ L1a61ac:
         as<Vehicle>(call.reg(s1))->camFullPovs[1].camLayout1PovOtherAngle = cminus0_0349066;
         as<Vehicle>(call.reg(s1))->camFullPovs[3].camLayout1PovOtherAngle = 0;
         as<Vehicle>(call.reg(s1))->camFullPovOtherHeight = 0x42340000u;
-        camLayout2Pov1Angle10 = call.read<uint32_t>(0x4f9b24); // -0.0261799f
+        camLayout2Pov1Angle10 = 0xbcd67750u; // -0.0261799f
         f[0] = camLayout2Pov1Angle10;
         f[1] = 0xc2a20000u;
         f[3] = 0xc2b60000u;
@@ -19671,30 +19671,30 @@ L1a61ac:
     goto L1a7eb8;
 L1a64ac:
     {
-        yawRateBase12 = call.read<uint32_t>(0x4f9b28); // 0.0335f
-        brakeBase12 = call.read<uint32_t>(0x4f9b2c); // 0.14f
+        yawRateBase12 = 0x3d09374bu; // 0.0335f
+        brakeBase12 = 0x3e0f5c29u; // 0.14f
         as<Vehicle>(call.reg(s1))->camFullPovs[1].camLayout1PovOtherHeight = 0x40c00000u;
         as<Vehicle>(call.reg(s1))->yawRateBase = yawRateBase12;
-        topHeightFront = call.read<uint32_t>(0x4f9b30); // 4.2f
+        topHeightFront = 0x40866666u; // 4.2f
         f[16] = topHeightFront;
         as<Vehicle>(call.reg(s1))->brakeBase = brakeBase12;
-        pitchDeadZoneBase12 = call.read<uint32_t>(0x4f9b34); // 0.0005f
+        pitchDeadZoneBase12 = 0x3a03126fu; // 0.0005f
         f[21] = pitchDeadZoneBase12;
-        pitchRateBase10 = call.read<uint32_t>(0x4f9b38); // 0.02f
+        pitchRateBase10 = 0x3ca3d70au; // 0.02f
         f[22] = pitchRateBase10;
-        accelBase12 = call.read<uint32_t>(0x4f9b3c); // 0.04f
-        maxBodyRoll12 = call.read<uint32_t>(0x4f9b40); // 0.10472f
-        suspTravelMax12 = call.read<uint32_t>(0x4f9b44); // 0.385f
-        bumpDecay12 = call.read<uint32_t>(0x4f9b48); // 0.000595f
-        bumpFrequency12 = call.read<uint32_t>(0x4f9b4c); // 0.161967f
-        steerEase12 = call.read<uint32_t>(0x4f9b50); // 0.03f
-        pitchEase12 = call.read<uint32_t>(0x4f9b54); // 0.025f
-        baseMass11 = call.read<uint32_t>(0x4f9b58); // 0.7f
-        bottomZ12 = call.read<uint32_t>(0x4f9b5c); // -5.12f
-        tireOffsetX12 = call.read<uint32_t>(0x4f9b60); // 3.9f
-        tireWidth12 = call.read<uint32_t>(0x4f9b64); // 3.6f
-        tireRadius12 = call.read<uint32_t>(0x4f9b68); // 3.8f
-        bodyFrontY12 = call.read<uint32_t>(0x4f9b6c); // 9.8f
+        accelBase12 = 0x3d23d70au; // 0.04f
+        maxBodyRoll12 = 0x3dd6774fu; // 0.10472f
+        suspTravelMax12 = 0x3ec51eb8u; // 0.385f
+        bumpDecay12 = 0x3a1bf9c6u; // 0.000595f
+        bumpFrequency12 = 0x3e25da90u; // 0.161967f
+        steerEase12 = 0x3cf5c28fu; // 0.03f
+        pitchEase12 = 0x3ccccccdu; // 0.025f
+        baseMass11 = 0x3f333333u; // 0.7f
+        bottomZ12 = 0xc0a3d70au; // -5.12f
+        tireOffsetX12 = 0x4079999au; // 3.9f
+        tireWidth12 = 0x40666666u; // 3.6f
+        tireRadius12 = 0x40733333u; // 3.8f
+        bodyFrontY12 = 0x411ccccdu; // 9.8f
         camLayout1PovOtherHeight2 = as<Vehicle>(call.reg(s1))->camFullPovs[1].camLayout1PovOtherHeight;
         as<Vehicle>(call.reg(s1))->maxHealth = 0x43070000u;
         as<Vehicle>(call.reg(s1))->driftSteerScale = 0x40400000u;
@@ -19727,18 +19727,18 @@ L1a64ac:
         as<Vehicle>(call.reg(s1))->topHeightMid = topHeightFront;
         as<Vehicle>(call.reg(s1))->topHeightRear = topHeightFront;
         as<Vehicle>(call.reg(s1))->frontAxleY = camLayout1PovOtherHeight2;
-        bodyRearY13 = call.read<uint32_t>(0x4f9b70); // -9.8f
+        bodyRearY13 = 0xc11ccccdu; // -9.8f
         f[28] = bodyRearY13;
-        bodyWidth12 = call.read<uint32_t>(0x4f9b74); // 13.4f
+        bodyWidth12 = 0x41566666u; // 13.4f
         as<Vehicle>(call.reg(s1))->bodyRearY = bodyRearY13;
-        camFullPovOtherAngle11 = call.read<uint32_t>(0x4f9b78); // 0.0349066f
+        camFullPovOtherAngle11 = 0x3d0efa35u; // 0.0349066f
         f[7] = camFullPovOtherAngle11;
         f[17] = 0xc1500000u;
         f[26] = 0xc20c0000u;
-        camFull3pPov1Angle5 = call.read<uint32_t>(0x4f9b7c); // 0.0174533f
+        camFull3pPov1Angle5 = 0x3c8efa35u; // 0.0174533f
         f[25] = camFull3pPov1Angle5;
         f[18] = 0x40d00000u;
-        camFull3pPov3Angle10 = call.read<uint32_t>(0x4f9b80); // 0.10472f
+        camFull3pPov3Angle10 = 0x3dd67750u; // 0.10472f
         f[19] = camFull3pPov3Angle10;
         f[23] = 0xc28e0000u;
         f[27] = 0x425c0000u;
@@ -19759,7 +19759,7 @@ L1a64ac:
         as<Vehicle>(call.reg(s1))->camFull3pPovOtherDist = 0xc2a00000u;
         as<Vehicle>(call.reg(s1))->camFullPovs[1].camLayout1PovOtherDist = 0xc2480000u;
         f[20] = 0x3fc00000u;
-        camLayout1Pov3Angle5 = call.read<uint32_t>(0x4f9b84); // 0.0698132f
+        camLayout1Pov3Angle5 = 0x3d8efa35u; // 0.0698132f
         f[0] = camLayout1Pov3Angle5;
         f[9] = 0x41000000u;
         as<Vehicle>(call.reg(s1))->skidTireMode = call.reg(v0);
@@ -19786,7 +19786,7 @@ L1a64ac:
         as<Vehicle>(call.reg(s1))->camFullPovOtherHeight = 0x42340000u;
         as<Vehicle>(call.reg(s1))->camFullPovOtherAngle = camFullPovOtherAngle11;
         f[1] = 0xc2a80000u;
-        camLayout2Pov3Height = call.read<uint32_t>(0x4f9b88); // 6.2f
+        camLayout2Pov3Height = 0x40c66666u; // 6.2f
         f[2] = camLayout2Pov3Height;
         f[3] = 0xc3200000u;
         f[4] = 0xc24c0000u;
@@ -19820,32 +19820,32 @@ L1a64ac:
     goto L1a7eb8;
 L1a6794:
     {
-        bottomZ13 = call.read<uint32_t>(0x4f9b8c); // -5.297f
+        bottomZ13 = 0xc0a98106u; // -5.297f
         as<Vehicle>(call.reg(s1))->bottomZ = bottomZ13;
-        pitchRateBase11 = call.read<uint32_t>(0x4f9b90); // 0.02f
+        pitchRateBase11 = 0x3ca3d70au; // 0.02f
         f[28] = pitchRateBase11;
-        yawRateBase13 = call.read<uint32_t>(0x4f9b94); // 0.0335f
-        driftSteerScale5 = call.read<uint32_t>(0x4f9b98); // 2.35f
-        brakeBase13 = call.read<uint32_t>(0x4f9b9c); // 0.14f
-        accelBase13 = call.read<uint32_t>(0x4f9ba0); // 0.04975f
-        accelPitchRise4 = call.read<uint32_t>(0x4f9ba4); // 4.95f
-        maxBodyRoll13 = call.read<uint32_t>(0x4f9ba8); // 0.188496f
-        suspTravelMax13 = call.read<uint32_t>(0x4f9bac); // 0.63f
-        bumpScale4 = call.read<uint32_t>(0x4f9bb0); // 0.725f
-        bumpDecay13 = call.read<uint32_t>(0x4f9bb4); // 0.000892f
-        bumpFrequency13 = call.read<uint32_t>(0x4f9bb8); // 0.181514f
-        peelSwingMax11 = call.read<uint32_t>(0x4f9bbc); // 0.10472f
-        speedCapBase5 = call.read<uint32_t>(0x4f9bc0); // 0.55f
-        yawDeadZoneBase4 = call.read<uint32_t>(0x4f9bc4); // 0.0002f
-        pitchDeadZoneBase13 = call.read<uint32_t>(0x4f9bc8); // 0.0005f
-        steerEase13 = call.read<uint32_t>(0x4f9bcc); // 0.03f
-        pitchEase13 = call.read<uint32_t>(0x4f9bd0); // 0.025f
-        tireOffsetX13 = call.read<uint32_t>(0x4f9bd4); // 5.943f
-        frontAxleY11 = call.read<uint32_t>(0x4f9bd8); // 10.972f
-        rearAxleY11 = call.read<uint32_t>(0x4f9bdc); // -16.174f
-        tireWidth13 = call.read<uint32_t>(0x4f9be0); // 3.34f
-        tireRadius13 = call.read<uint32_t>(0x4f9be4); // 2.9f
-        bodyFrontY13 = call.read<uint32_t>(0x4f9be8); // 16.9f
+        yawRateBase13 = 0x3d09374bu; // 0.0335f
+        driftSteerScale5 = 0x40166666u; // 2.35f
+        brakeBase13 = 0x3e0f5c29u; // 0.14f
+        accelBase13 = 0x3d4bc6a7u; // 0.04975f
+        accelPitchRise4 = 0x409e6666u; // 4.95f
+        maxBodyRoll13 = 0x3e4104fbu; // 0.188496f
+        suspTravelMax13 = 0x3f2147aeu; // 0.63f
+        bumpScale4 = 0x3f39999au; // 0.725f
+        bumpDecay13 = 0x3a69d51bu; // 0.000892f
+        bumpFrequency13 = 0x3e39dedeu; // 0.181514f
+        peelSwingMax11 = 0x3dd67750u; // 0.10472f
+        speedCapBase5 = 0x3f0ccccdu; // 0.55f
+        yawDeadZoneBase4 = 0x3951b717u; // 0.0002f
+        pitchDeadZoneBase13 = 0x3a03126fu; // 0.0005f
+        steerEase13 = 0x3cf5c28fu; // 0.03f
+        pitchEase13 = 0x3ccccccdu; // 0.025f
+        tireOffsetX13 = 0x40be2d0eu; // 5.943f
+        frontAxleY11 = 0x412f8d50u; // 10.972f
+        rearAxleY11 = 0xc181645au; // -16.174f
+        tireWidth13 = 0x4055c28fu; // 3.34f
+        tireRadius13 = 0x4039999au; // 2.9f
+        bodyFrontY13 = 0x41873333u; // 16.9f
         as<Vehicle>(call.reg(s1))->maxHealth = 0x43070000u;
         as<Vehicle>(call.reg(s1))->yawRateBase = yawRateBase13;
         as<Vehicle>(call.reg(s1))->driftSteerScale = driftSteerScale5;
@@ -19878,37 +19878,37 @@ L1a6794:
         as<Vehicle>(call.reg(s1))->pitchRateBase = pitchRateBase11;
         as<Vehicle>(call.reg(s1))->camFullPovs[0].camLayout1PovOtherHeight = 0x425c0000u;
         as<Vehicle>(call.reg(s1))->pitchRate = pitchRateBase11;
-        bodyRearY14 = call.read<uint32_t>(0x4f9bec); // -20.665f
+        bodyRearY14 = 0xc1a551ecu; // -20.665f
         f[30] = bodyRearY14;
         as<Vehicle>(call.reg(s1))->topHeightMid = 0x41000000u;
-        camFull3pPov3Angle11 = call.read<uint32_t>(0x4f9bf0); // 0.0698132f
+        camFull3pPov3Angle11 = 0x3d8efa35u; // 0.0698132f
         as<Vehicle>(call.reg(s1))->bodyRearY = bodyRearY14;
         as<Vehicle>(call.reg(s1))->camFull3pPov3Angle = camFull3pPov3Angle11;
         as<Vehicle>(call.reg(s1))->camFull3pPov2Angle = camFull3pPov3Angle11;
         f[23] = 0xc1700000u;
         f[24] = 0x40b00000u;
-        c0_02617992 = call.read<uint32_t>(0x4f9bf4); // 0.0261799f
+        c0_02617992 = 0x3cd67750u; // 0.0261799f
         f[26] = c0_02617992;
-        bodyWidth13 = call.read<uint32_t>(0x4f9bf8); // 16.2f
-        bodyHeight5 = call.read<uint32_t>(0x4f9bfc); // 3.8f
-        groundStepTolerance4 = call.read<uint32_t>(0x4f9c00); // 3.1f
-        camFull3pPov1Angle6 = call.read<uint32_t>(0x4f9c04); // -0.0174533f
-        camFull3pPov2Height4 = call.read<uint32_t>(0x4f9c08); // 10.7f
+        bodyWidth13 = 0x4181999au; // 16.2f
+        bodyHeight5 = 0x40733333u; // 3.8f
+        groundStepTolerance4 = 0x40466666u; // 3.1f
+        camFull3pPov1Angle6 = 0xbc8efa35u; // -0.0174533f
+        camFull3pPov2Height4 = 0x412b3333u; // 10.7f
         camLayout1PovOtherHeight3 = as<Vehicle>(call.reg(s1))->camFullPovs[0].camLayout1PovOtherHeight;
         f[25] = camLayout1PovOtherHeight3;
-        camFull3pPov3Height4 = call.read<uint32_t>(0x4f9c0c); // 14.7f
+        camFull3pPov3Height4 = 0x416b3333u; // 14.7f
         f[11] = camFull3pPov3Height4;
         f[12] = 0xc2f00000u;
         f[13] = 0xc2340000u;
         f[14] = 0x40e00000u;
-        c0_0959931 = call.read<uint32_t>(0x4f9c10); // 0.0959931f
+        c0_0959931 = 0x3dc49809u; // 0.0959931f
         f[15] = c0_0959931;
         f[16] = 0xc3200000u;
         f[17] = 0x41600000u;
         f[18] = 0x41b00000u;
         f[19] = 0xc30c0000u;
         f[20] = 0x42340000u;
-        camFullPovOtherAngle12 = call.read<uint32_t>(0x4f9c14); // 0.0349066f
+        camFullPovOtherAngle12 = 0x3d0efa35u; // 0.0349066f
         f[21] = camFullPovOtherAngle12;
         f[22] = 0xc2a00000u;
         as<Vehicle>(call.reg(s1))->bodyWidth = bodyWidth13;
@@ -19942,7 +19942,7 @@ L1a6794:
         as<Vehicle>(call.reg(s1))->camFull3pPovOtherHeight = camLayout1PovOtherHeight3;
         as<Vehicle>(call.reg(s1))->camFull3pPovOtherAngle = 0;
         as<Vehicle>(call.reg(s1))->camFullPovs[2].camLayout1PovOtherAngle = c0_02617992;
-        camLayout2Pov1Angle11 = call.read<uint32_t>(0x4f9c18); // 0.0174533f
+        camLayout2Pov1Angle11 = 0x3c8efa35u; // 0.0174533f
         f[0] = camLayout2Pov1Angle11;
         as<Vehicle>(call.reg(s1))->camFullPovs[3].camLayout1PovOtherDist = 0xc31b0000u;
         as<Vehicle>(call.reg(s1))->camLayout2Pov1Angle = camLayout2Pov1Angle11;
@@ -19980,29 +19980,29 @@ L1a6794:
     goto L1a7eb8;
 L1a6a9c:
     {
-        yawRateBase14 = call.read<uint32_t>(0x4f9c1c); // 0.02875f
-        bodyFrontY14 = call.read<uint32_t>(0x4f9c20); // 18.1f
+        yawRateBase14 = 0x3ceb851eu; // 0.02875f
+        bodyFrontY14 = 0x4190cccdu; // 18.1f
         as<Vehicle>(call.reg(s1))->yawRateBase = yawRateBase14;
-        topHeightRear8 = call.read<uint32_t>(0x4f9c24); // 11.2f
-        pitchDeadZoneBase14 = call.read<uint32_t>(0x4f9c28); // 0.0005f
-        pitchRateBase12 = call.read<uint32_t>(0x4f9c2c); // 0.02f
+        topHeightRear8 = 0x41333333u; // 11.2f
+        pitchDeadZoneBase14 = 0x3a03126fu; // 0.0005f
+        pitchRateBase12 = 0x3ca3d70au; // 0.02f
         f[26] = 0x40000000u;
-        brakeBase14 = call.read<uint32_t>(0x4f9c30); // 0.14f
-        accelBase14 = call.read<uint32_t>(0x4f9c34); // 0.04f
-        maxBodyRoll14 = call.read<uint32_t>(0x4f9c38); // 0.0733038f
-        suspTravelMax14 = call.read<uint32_t>(0x4f9c3c); // 1.61f
-        bumpScale5 = call.read<uint32_t>(0x4f9c40); // 1.15f
-        bumpDecay14 = call.read<uint32_t>(0x4f9c44); // 0.000496f
-        bumpFrequency14 = call.read<uint32_t>(0x4f9c48); // 0.147306f
-        peelSwingMax12 = call.read<uint32_t>(0x4f9c4c); // 0.0698132f
-        steerEase14 = call.read<uint32_t>(0x4f9c50); // 0.03f
-        pitchEase14 = call.read<uint32_t>(0x4f9c54); // 0.025f
-        frontAxleY12 = call.read<uint32_t>(0x4f9c58); // 6.4f
-        rearAxleY12 = call.read<uint32_t>(0x4f9c5c); // -13.4f
-        tireWidth14 = call.read<uint32_t>(0x4f9c60); // 3.68f
-        tireRadius14 = call.read<uint32_t>(0x4f9c64); // 3.89f
+        brakeBase14 = 0x3e0f5c29u; // 0.14f
+        accelBase14 = 0x3d23d70au; // 0.04f
+        maxBodyRoll14 = 0x3d962052u; // 0.0733038f
+        suspTravelMax14 = 0x3fce147bu; // 1.61f
+        bumpScale5 = 0x3f933333u; // 1.15f
+        bumpDecay14 = 0x3a0205ffu; // 0.000496f
+        bumpFrequency14 = 0x3e16d754u; // 0.147306f
+        peelSwingMax12 = 0x3d8efa35u; // 0.0698132f
+        steerEase14 = 0x3cf5c28fu; // 0.03f
+        pitchEase14 = 0x3ccccccdu; // 0.025f
+        frontAxleY12 = 0x40cccccdu; // 6.4f
+        rearAxleY12 = 0xc1566666u; // -13.4f
+        tireWidth14 = 0x406b851fu; // 3.68f
+        tireRadius14 = 0x4078f5c3u; // 3.89f
         as<Vehicle>(call.reg(s1))->bodyFrontY = bodyFrontY14;
-        bodyRearY15 = call.read<uint32_t>(0x4f9c68); // -17.2f
+        bodyRearY15 = 0xc189999au; // -17.2f
         f[27] = bodyRearY15;
         as<Vehicle>(call.reg(s1))->maxHealth = 0x43070000u;
         as<Vehicle>(call.reg(s1))->brakeBase = brakeBase14;
@@ -20036,18 +20036,18 @@ L1a6a9c:
         as<Vehicle>(call.reg(s1))->driftSteerScale = 0x40000000u;
         as<Vehicle>(call.reg(s1))->accelPitchRise = f[30];
         as<Vehicle>(call.reg(s1))->bodyRearY = bodyRearY15;
-        c0_02617993 = call.read<uint32_t>(0x4f9c6c); // 0.0261799f
-        bodyHeight6 = call.read<uint32_t>(0x4f9c70); // 4.2f
-        groundStepTolerance5 = call.read<uint32_t>(0x4f9c74); // 3.1f
-        camFull3pPov1Angle7 = call.read<uint32_t>(0x4f9c78); // 0.00872665f
-        camFull3pPov2Angle4 = call.read<uint32_t>(0x4f9c7c); // 0.0436332f
+        c0_02617993 = 0x3cd67750u; // 0.0261799f
+        bodyHeight6 = 0x40866666u; // 4.2f
+        groundStepTolerance5 = 0x40466666u; // 3.1f
+        camFull3pPov1Angle7 = 0x3c0efa35u; // 0.00872665f
+        camFull3pPov2Angle4 = 0x3d32b8c3u; // 0.0436332f
         as<Vehicle>(call.reg(s1))->camFullPovOtherDist = 0xc3200000u;
         f[24] = 0xc1500000u;
         f[28] = 0x425c0000u;
-        camFullPovOtherAngle13 = call.read<uint32_t>(0x4f9c80); // 0.0349066f
+        camFullPovOtherAngle13 = 0x3d0efa35u; // 0.0349066f
         f[25] = camFullPovOtherAngle13;
         f[21] = 0x41200000u;
-        camFull3pPov3Angle12 = call.read<uint32_t>(0x4f9c84); // 0.10472f
+        camFull3pPov3Angle12 = 0x3dd67750u; // 0.10472f
         f[13] = camFull3pPov3Angle12;
         f[14] = 0xc3020000u;
         f[15] = 0xc2840000u;
@@ -20073,7 +20073,7 @@ L1a6a9c:
         as<Vehicle>(call.reg(s1))->camFullPovs[3].camLayout1PovOtherAngle = c0_02617993;
         as<Vehicle>(call.reg(s1))->camFullPovs[1].camLayout1PovOtherAngle = c0_02617993;
         as<Vehicle>(call.reg(s1))->camFullPovs[2].camLayout1PovOtherAngle = c0_02617993;
-        camLayout1Pov3Angle6 = call.read<uint32_t>(0x4f9c88); // 0.0174533f
+        camLayout1Pov3Angle6 = 0x3c8efa35u; // 0.0174533f
         f[0] = camLayout1Pov3Angle6;
         as<Vehicle>(call.reg(s1))->camModelValue34 = 0xc1500000u;
         as<Vehicle>(call.reg(s1))->camModelValue38 = 0x40000000u;
@@ -20094,13 +20094,13 @@ L1a6a9c:
         as<Vehicle>(call.reg(s1))->camLayout2Pov1Height = 0x41200000u;
         f[1] = 0xc3070000u;
         f[2] = 0xc3180000u;
-        camLayout2Pov3Height2 = call.read<uint32_t>(0x4f9c8c); // 12.1f
+        camLayout2Pov3Height2 = 0x4141999au; // 12.1f
         f[3] = camLayout2Pov3Height2;
         f[4] = 0xc3390000u;
         f[5] = 0x42340000u;
         f[6] = 0xc2080000u;
         f[7] = 0x41080000u;
-        camLayout1Pov2Dist = call.read<uint32_t>(0x4f9c90); // -49.2f
+        camLayout1Pov2Dist = 0xc244cccdu; // -49.2f
         f[8] = camLayout1Pov2Dist;
         f[9] = 0x41280000u;
         f[10] = 0xc2820000u;
@@ -20145,38 +20145,38 @@ L1a6da8:
     }
     {
         const uint32_t game = sdata->game;
-        suspTravelMax15 = call.read<uint32_t>(0x4f9c94); // 0.35f
+        suspTravelMax15 = 0x3eb33333u; // 0.35f
         f[17] = suspTravelMax15;
         f[15] = 0x3f400000u;
         const uint32_t v1Value = game + 0x1a8000u;
         // type: v1Value TheGame 0x1a8000
-        pitchDeadZoneBase15 = call.read<uint32_t>(0x4f9c98); // 0.0005f
+        pitchDeadZoneBase15 = 0x3a03126fu; // 0.0005f
         f[16] = pitchDeadZoneBase15;
-        pitchRateBase13 = call.read<uint32_t>(0x4f9c9c); // 0.02f
+        pitchRateBase13 = 0x3ca3d70au; // 0.02f
         f[14] = pitchRateBase13;
-        yawRateBase15 = call.read<uint32_t>(0x4f9ca0); // 0.024f
+        yawRateBase15 = 0x3cc49ba6u; // 0.024f
         f[0] = yawRateBase15;
-        driftSteerScale6 = call.read<uint32_t>(0x4f9ca4); // 2.35f
+        driftSteerScale6 = 0x40166666u; // 2.35f
         f[1] = driftSteerScale6;
-        brakeBase15 = call.read<uint32_t>(0x4f9ca8); // 0.14f
+        brakeBase15 = 0x3e0f5c29u; // 0.14f
         f[2] = brakeBase15;
         f[3] = 0x43480000u;
-        accelBase15 = call.read<uint32_t>(0x4f9cac); // 0.0712f
+        accelBase15 = 0x3d91d14eu; // 0.0712f
         f[4] = accelBase15;
         f[5] = 0x41200000u;
-        driftSlipLimit3 = call.read<uint32_t>(0x4f9cb0); // 2.00713f
+        driftSlipLimit3 = 0x400074ccu; // 2.00713f
         f[6] = driftSlipLimit3;
-        maxBodyRoll15 = call.read<uint32_t>(0x4f9cb4); // 0.10472f
+        maxBodyRoll15 = 0x3dd6774fu; // 0.10472f
         f[7] = maxBodyRoll15;
-        bumpDecay15 = call.read<uint32_t>(0x4f9cb8); // 0.000991f
+        bumpDecay15 = 0x3a81e471u; // 0.000991f
         f[8] = bumpDecay15;
-        bumpFrequency15 = call.read<uint32_t>(0x4f9cbc); // 0.210836f
+        bumpFrequency15 = 0x3e57e555u; // 0.210836f
         f[9] = bumpFrequency15;
-        peelSwingMax13 = call.read<uint32_t>(0x4f9cc0); // 0.0698132f
+        peelSwingMax13 = 0x3d8efa35u; // 0.0698132f
         f[10] = peelSwingMax13;
-        steerEase15 = call.read<uint32_t>(0x4f9cc4); // 0.03f
+        steerEase15 = 0x3cf5c28fu; // 0.03f
         f[11] = steerEase15;
-        pitchEase15 = call.read<uint32_t>(0x4f9cc8); // 0.025f
+        pitchEase15 = 0x3ccccccdu; // 0.025f
         f[12] = pitchEase15;
         f[13] = 0x3f800000u;
         gameMode2 = fieldAt<&TheGame::gameMode>(v1Value + 0x6650);
@@ -20294,22 +20294,22 @@ L1a6da8:
         }
     }
     {
-        topHeightRear9 = call.read<uint32_t>(0x4f9ccc); // 9.282f
+        topHeightRear9 = 0x41148312u; // 9.282f
         f[0] = topHeightRear9;
-        bottomZ14 = call.read<uint32_t>(0x4f9cd0); // -4.401f
+        bottomZ14 = 0xc08cd4feu; // -4.401f
         f[1] = bottomZ14;
-        tireOffsetX14 = call.read<uint32_t>(0x4f9cd4); // 4.7f
+        tireOffsetX14 = 0x40966666u; // 4.7f
         f[2] = tireOffsetX14;
-        frontAxleY13 = call.read<uint32_t>(0x4f9cd8); // 6.8f
+        frontAxleY13 = 0x40d9999au; // 6.8f
         f[3] = frontAxleY13;
         f[4] = 0xc1b00000u;
-        tireWidth15 = call.read<uint32_t>(0x4f9cdc); // 3.6f
+        tireWidth15 = 0x40666666u; // 3.6f
         f[5] = tireWidth15;
-        tireRadius15 = call.read<uint32_t>(0x4f9ce0); // 2.7f
+        tireRadius15 = 0x402ccccdu; // 2.7f
         f[6] = tireRadius15;
         f[7] = 0x41600000u;
         f[8] = 0xc1d80000u;
-        bodyWidth14 = call.read<uint32_t>(0x4f9ce4); // 15.79f
+        bodyWidth14 = 0x417ca3d7u; // 15.79f
         f[9] = bodyWidth14;
         as<Vehicle>(call.reg(s1))->bottomZ = bottomZ14;
         as<Vehicle>(call.reg(s1))->topHeightRear = topHeightRear9;
@@ -20328,27 +20328,27 @@ L1a6da8:
     goto afterForceFieldSetState;
 L1a6fcc:
     {
-        topHeightRear10 = call.read<uint32_t>(0x4f9ce8); // 18.564f
+        topHeightRear10 = 0x41948312u; // 18.564f
         f[0] = topHeightRear10;
-        bottomZ15 = call.read<uint32_t>(0x4f9cec); // -8.681f
+        bottomZ15 = 0xc10ae560u; // -8.681f
         f[7] = bottomZ15;
         const uint32_t a1Value = call.reg(a0) + 0x10;
-        tireOffsetX15 = call.read<uint32_t>(0x4f9cf0); // 9.66f
+        tireOffsetX15 = 0x411a8f5cu; // 9.66f
         f[9] = tireOffsetX15;
         const uint32_t a0Value2 = call.reg(a0) + 0x20;
-        frontAxleY14 = call.read<uint32_t>(0x4f9cf4); // 14.34f
+        frontAxleY14 = 0x416570a4u; // 14.34f
         f[8] = frontAxleY14;
-        rearAxleY13 = call.read<uint32_t>(0x4f9cf8); // -44.818f
+        rearAxleY13 = 0xc23345a2u; // -44.818f
         f[1] = rearAxleY13;
-        tireWidth16 = call.read<uint32_t>(0x4f9cfc); // 5.447f
+        tireWidth16 = 0x40ae4dd3u; // 5.447f
         f[2] = tireWidth16;
-        tireRadius16 = call.read<uint32_t>(0x4f9d00); // 7.2f
+        tireRadius16 = 0x40e66666u; // 7.2f
         f[3] = tireRadius16;
-        bodyFrontY15 = call.read<uint32_t>(0x4f9d04); // 28.606f
+        bodyFrontY15 = 0x41e4d917u; // 28.606f
         f[4] = bodyFrontY15;
-        bodyRearY16 = call.read<uint32_t>(0x4f9d08); // -54.3f
+        bodyRearY16 = 0xc2593333u; // -54.3f
         f[5] = bodyRearY16;
-        bodyWidth15 = call.read<uint32_t>(0x4f9d0c); // 34.4676f
+        bodyWidth15 = 0x4209dedeu; // 34.4676f
         f[6] = bodyWidth15;
         const uint32_t carId = as<Vehicle>(call.reg(s1))->carId;
         f[12] = 0xc1680000u;
@@ -20379,21 +20379,21 @@ afterForceFieldCreate:
     if (call.callGuest(8, kForceFieldSetState, kAfterForceFieldSetState)) return;
 afterForceFieldSetState:
     {
-        c0_02617994 = call.read<uint32_t>(0x4f9d10); // 0.0261799f
-        bodyHeight7 = call.read<uint32_t>(0x4f9d14); // 4.2f
-        groundStepTolerance6 = call.read<uint32_t>(0x4f9d18); // 3.1f
-        camFull3pPov1Angle8 = call.read<uint32_t>(0x4f9d1c); // 0.00872665f
+        c0_02617994 = 0x3cd67750u; // 0.0261799f
+        bodyHeight7 = 0x40866666u; // 4.2f
+        groundStepTolerance6 = 0x40466666u; // 3.1f
+        camFull3pPov1Angle8 = 0x3c0efa35u; // 0.00872665f
         f[22] = 0xc1a00000u;
         f[27] = 0x41b00000u;
         f[28] = 0x425c0000u;
         f[25] = 0xc3480000u;
         f[26] = 0x42480000u;
-        camLayout2Pov1Angle12 = call.read<uint32_t>(0x4f9d20); // 0.0349066f
+        camLayout2Pov1Angle12 = 0x3d0efa35u; // 0.0349066f
         f[23] = camLayout2Pov1Angle12;
-        camFull3pPov2Angle5 = call.read<uint32_t>(0x4f9d24); // 0.0436332f
+        camFull3pPov2Angle5 = 0x3d32b8c3u; // 0.0436332f
         f[10] = camFull3pPov2Angle5;
         f[11] = 0xc3050000u;
-        camFull3pPov3Angle13 = call.read<uint32_t>(0x4f9d28); // 0.10472f
+        camFull3pPov3Angle13 = 0x3dd67750u; // 0.10472f
         f[12] = camFull3pPov3Angle13;
         f[13] = 0xc30c0000u;
         f[14] = 0xc2d40000u;
@@ -20417,7 +20417,7 @@ afterForceFieldSetState:
         as<Vehicle>(call.reg(s1))->camFullPovs[1].camLayout1PovOtherAngle = c0_02617994;
         as<Vehicle>(call.reg(s1))->camFullPovs[2].camLayout1PovOtherAngle = c0_02617994;
         f[24] = 0xc2ec0000u;
-        camLayout1Pov3Angle7 = call.read<uint32_t>(0x4f9d2c); // 0.0174533f
+        camLayout1Pov3Angle7 = 0x3c8efa35u; // 0.0174533f
         f[0] = camLayout1Pov3Angle7;
         as<Vehicle>(call.reg(s1))->camModelValue34 = 0xc1a00000u;
         as<Vehicle>(call.reg(s1))->camFull3pPov2Angle = camFull3pPov2Angle5;
@@ -20513,32 +20513,32 @@ L1a729c:
         as<Vehicle>(call.reg(s1))->maxHealth = 0x420c0000u;
     }
     {
-        driftSteerScale7 = call.read<uint32_t>(0x4f9d30); // 2.35f
-        topHeightRear11 = call.read<uint32_t>(0x4f9d34); // 17.272f
+        driftSteerScale7 = 0x40166666u; // 2.35f
+        topHeightRear11 = 0x418a2d0eu; // 17.272f
         as<Vehicle>(call.reg(s1))->driftSteerScale = driftSteerScale7;
-        suspTravelMax16 = call.read<uint32_t>(0x4f9d38); // 0.35f
+        suspTravelMax16 = 0x3eb33333u; // 0.35f
         f[24] = 0x3f400000u;
-        pitchDeadZoneBase16 = call.read<uint32_t>(0x4f9d3c); // 0.0005f
+        pitchDeadZoneBase16 = 0x3a03126fu; // 0.0005f
         f[25] = pitchDeadZoneBase16;
-        pitchRateBase14 = call.read<uint32_t>(0x4f9d40); // 0.02f
+        pitchRateBase14 = 0x3ca3d70au; // 0.02f
         f[26] = pitchRateBase14;
-        yawRateBase16 = call.read<uint32_t>(0x4f9d44); // 0.024f
-        brakeBase16 = call.read<uint32_t>(0x4f9d48); // 0.14f
-        accelBase16 = call.read<uint32_t>(0x4f9d4c); // 0.0712f
-        driftSlipLimit4 = call.read<uint32_t>(0x4f9d50); // 2.00713f
-        maxBodyRoll16 = call.read<uint32_t>(0x4f9d54); // 0.10472f
-        bumpDecay16 = call.read<uint32_t>(0x4f9d58); // 0.000991f
-        bumpFrequency16 = call.read<uint32_t>(0x4f9d5c); // 0.210836f
-        peelSwingMax14 = call.read<uint32_t>(0x4f9d60); // 0.0698132f
-        steerEase16 = call.read<uint32_t>(0x4f9d64); // 0.03f
-        pitchEase16 = call.read<uint32_t>(0x4f9d68); // 0.025f
-        bottomZ16 = call.read<uint32_t>(0x4f9d6c); // -14.418f
-        tireOffsetX16 = call.read<uint32_t>(0x4f9d70); // 12.401f
-        frontAxleY15 = call.read<uint32_t>(0x4f9d74); // 25.404f
-        tireWidth17 = call.read<uint32_t>(0x4f9d78); // 5.67f
-        tireRadius17 = call.read<uint32_t>(0x4f9d7c); // 7.797f
-        bodyFrontY16 = call.read<uint32_t>(0x4f9d80); // 42.484f
-        bodyRearY17 = call.read<uint32_t>(0x4f9d84); // -37.929f
+        yawRateBase16 = 0x3cc49ba6u; // 0.024f
+        brakeBase16 = 0x3e0f5c29u; // 0.14f
+        accelBase16 = 0x3d91d14eu; // 0.0712f
+        driftSlipLimit4 = 0x400074ccu; // 2.00713f
+        maxBodyRoll16 = 0x3dd6774fu; // 0.10472f
+        bumpDecay16 = 0x3a81e471u; // 0.000991f
+        bumpFrequency16 = 0x3e57e555u; // 0.210836f
+        peelSwingMax14 = 0x3d8efa35u; // 0.0698132f
+        steerEase16 = 0x3cf5c28fu; // 0.03f
+        pitchEase16 = 0x3ccccccdu; // 0.025f
+        bottomZ16 = 0xc166b021u; // -14.418f
+        tireOffsetX16 = 0x41466a7fu; // 12.401f
+        frontAxleY15 = 0x41cb3b64u; // 25.404f
+        tireWidth17 = 0x40b570a4u; // 5.67f
+        tireRadius17 = 0x40f98106u; // 7.797f
+        bodyFrontY16 = 0x4229ef9eu; // 42.484f
+        bodyRearY17 = 0xc217b74cu; // -37.929f
         as<Vehicle>(call.reg(s1))->yawRateBase = yawRateBase16;
         as<Vehicle>(call.reg(s1))->brakeBase = brakeBase16;
         as<Vehicle>(call.reg(s1))->topSpeedBase = 0x437a0000u;
@@ -20571,25 +20571,25 @@ L1a729c:
         as<Vehicle>(call.reg(s1))->bumpScale = 0x3f400000u;
         as<Vehicle>(call.reg(s1))->yawDeadZoneBase = pitchDeadZoneBase16;
         as<Vehicle>(call.reg(s1))->pitchRate = pitchRateBase14;
-        bodyWidth16 = call.read<uint32_t>(0x4f9d88); // 30.879f
+        bodyWidth16 = 0x41f70831u; // 30.879f
         f[29] = bodyWidth16;
         as<Vehicle>(call.reg(s1))->topHeightMid = topHeightRear11;
         as<Vehicle>(call.reg(s1))->bodyWidth = bodyWidth16;
-        c0_02617995 = call.read<uint32_t>(0x4f9d8c); // 0.0261799f
+        c0_02617995 = 0x3cd67750u; // 0.0261799f
         as<Vehicle>(call.reg(s1))->camLayout2Pov1Height = 0x41400000u;
         f[22] = 0xc1c00000u;
         f[30] = 0x41b00000u;
         f[31] = 0x425c0000u;
         f[28] = 0xc3480000u;
-        camLayout2Pov1Angle13 = call.read<uint32_t>(0x4f9d90); // 0.0349066f
+        camLayout2Pov1Angle13 = 0x3d0efa35u; // 0.0349066f
         f[27] = camLayout2Pov1Angle13;
-        bodyHeight8 = call.read<uint32_t>(0x4f9d94); // 4.2f
-        groundStepTolerance7 = call.read<uint32_t>(0x4f9d98); // 3.1f
-        camFull3pPov1Angle9 = call.read<uint32_t>(0x4f9d9c); // 0.00872665f
-        camFull3pPov2Angle6 = call.read<uint32_t>(0x4f9da0); // 0.0436332f
+        bodyHeight8 = 0x40866666u; // 4.2f
+        groundStepTolerance7 = 0x40466666u; // 3.1f
+        camFull3pPov1Angle9 = 0x3c0efa35u; // 0.00872665f
+        camFull3pPov2Angle6 = 0x3d32b8c3u; // 0.0436332f
         f[10] = camFull3pPov2Angle6;
         f[11] = 0xc3050000u;
-        camFull3pPov3Angle14 = call.read<uint32_t>(0x4f9da4); // 0.10472f
+        camFull3pPov3Angle14 = 0x3dd67750u; // 0.10472f
         f[12] = camFull3pPov3Angle14;
         f[13] = 0xc30c0000u;
         f[14] = 0xc2840000u;
@@ -20633,7 +20633,7 @@ L1a729c:
         as<Vehicle>(call.reg(s1))->camFullPovs[2].camLayout1PovOtherDist = 0xc3480000u;
         as<Vehicle>(call.reg(s1))->camFullPovOtherHeight = camLayout2PovOtherHeight;
         f[23] = 0xc2ec0000u;
-        camLayout1Pov3Angle8 = call.read<uint32_t>(0x4f9da8); // 0.0174533f
+        camLayout1Pov3Angle8 = 0x3c8efa35u; // 0.0174533f
         f[0] = camLayout1Pov3Angle8;
         as<Vehicle>(call.reg(s1))->camFullPovOtherAngle = camLayout2Pov1Angle13;
         f[1] = 0x41a00000u;
@@ -20669,30 +20669,30 @@ L1a729c:
     goto L1a7eb8;
 L1a75cc:
     {
-        baseMass12 = call.read<uint32_t>(0x4f9dac); // 0.03f
-        topHeightRear12 = call.read<uint32_t>(0x4f9db0); // 3.7f
-        yawRateBase17 = call.read<uint32_t>(0x4f9db4); // 0.0715f
-        brakeBase17 = call.read<uint32_t>(0x4f9db8); // 0.085f
-        accelBase17 = call.read<uint32_t>(0x4f9dbc); // 0.0595f
-        maxBodyRoll17 = call.read<uint32_t>(0x4f9dc0); // 0.141372f
+        baseMass12 = 0x3cf5c28fu; // 0.03f
+        topHeightRear12 = 0x406ccccdu; // 3.7f
+        yawRateBase17 = 0x3d926e98u; // 0.0715f
+        brakeBase17 = 0x3dae147bu; // 0.085f
+        accelBase17 = 0x3d73b645u; // 0.0595f
+        maxBodyRoll17 = 0x3e10c3bcu; // 0.141372f
         f[28] = 0x40200000u;
-        pitchDeadZoneBase17 = call.read<uint32_t>(0x4f9dc4); // 0.0005f
+        pitchDeadZoneBase17 = 0x3a03126fu; // 0.0005f
         f[26] = pitchDeadZoneBase17;
-        driftSlipLimit5 = call.read<uint32_t>(0x4f9dc8); // 2.00713f
-        suspTravelMax17 = call.read<uint32_t>(0x4f9dcc); // 0.35f
-        bumpDecay17 = call.read<uint32_t>(0x4f9dd0); // 0.000991f
-        bumpFrequency17 = call.read<uint32_t>(0x4f9dd4); // 0.210836f
-        peelSwingMax15 = call.read<uint32_t>(0x4f9dd8); // 0.174533f
-        pitchRate = call.read<uint32_t>(0x4f9ddc); // 0.02f
-        pitchEase17 = call.read<uint32_t>(0x4f9de0); // 0.025f
-        bottomZ17 = call.read<uint32_t>(0x4f9de4); // -3.451f
-        tireOffsetX17 = call.read<uint32_t>(0x4f9de8); // 3.7515f
-        frontAxleY16 = call.read<uint32_t>(0x4f9dec); // 6.313f
-        rearAxleY14 = call.read<uint32_t>(0x4f9df0); // -3.836f
-        tireWidth18 = call.read<uint32_t>(0x4f9df4); // 2.4625f
-        tireRadius18 = call.read<uint32_t>(0x4f9df8); // 1.775f
+        driftSlipLimit5 = 0x400074ccu; // 2.00713f
+        suspTravelMax17 = 0x3eb33333u; // 0.35f
+        bumpDecay17 = 0x3a81e471u; // 0.000991f
+        bumpFrequency17 = 0x3e57e555u; // 0.210836f
+        peelSwingMax15 = 0x3e32b8c3u; // 0.174533f
+        pitchRate = 0x3ca3d70au; // 0.02f
+        pitchEase17 = 0x3ccccccdu; // 0.025f
+        bottomZ17 = 0xc05cdd2fu; // -3.451f
+        tireOffsetX17 = 0x40701893u; // 3.7515f
+        frontAxleY16 = 0x40ca0419u; // 6.313f
+        rearAxleY14 = 0xc0758106u; // -3.836f
+        tireWidth18 = 0x401d999au; // 2.4625f
+        tireRadius18 = 0x3fe33333u; // 1.775f
         f[24] = tireRadius18;
-        bodyFrontY17 = call.read<uint32_t>(0x4f9dfc); // 8.948f
+        bodyFrontY17 = 0x410f2b02u; // 8.948f
         f[25] = bodyFrontY17;
         as<Vehicle>(call.reg(s1))->maxHealth = 0x42200000u;
         as<Vehicle>(call.reg(s1))->yawRateBase = yawRateBase17;
@@ -20706,7 +20706,7 @@ L1a75cc:
         as<Vehicle>(call.reg(s1))->steerEase = baseMass12;
         as<Vehicle>(call.reg(s1))->topHeightFront = topHeightRear12;
         as<Vehicle>(call.reg(s1))->topHeightMid = topHeightRear12;
-        bodyRearY18 = call.read<uint32_t>(0x4f9e00); // -6.192f
+        bodyRearY18 = 0xc0c624ddu; // -6.192f
         f[27] = bodyRearY18;
         as<Vehicle>(call.reg(s1))->driftTurnScale = 0x41200000u;
         as<Vehicle>(call.reg(s1))->driftSlipLimit = driftSlipLimit5;
@@ -20724,16 +20724,16 @@ L1a75cc:
         as<Vehicle>(call.reg(s1))->frontAxleY = frontAxleY16;
         as<Vehicle>(call.reg(s1))->rearAxleY = rearAxleY14;
         as<Vehicle>(call.reg(s1))->tireWidth = tireWidth18;
-        bodyWidth17 = call.read<uint32_t>(0x4f9e04); // 10.242f
+        bodyWidth17 = 0x4123df3bu; // 10.242f
         as<Vehicle>(call.reg(s1))->pitchDeadZoneBase = pitchDeadZoneBase17;
         as<Vehicle>(call.reg(s1))->tireRadius = tireRadius18;
         as<Vehicle>(call.reg(s1))->bodyFrontY = bodyFrontY17;
         as<Vehicle>(call.reg(s1))->driftSteerScale = 0x40200000u;
         as<Vehicle>(call.reg(s1))->yawDeadZoneBase = pitchDeadZoneBase17;
         as<Vehicle>(call.reg(s1))->bodyRearY = bodyRearY18;
-        camFull3pPov1Angle10 = call.read<uint32_t>(0x4f9e08); // 0.00872665f
+        camFull3pPov1Angle10 = 0x3c0efa35u; // 0.00872665f
         f[7] = camFull3pPov1Angle10;
-        camLayout1Pov3Angle9 = call.read<uint32_t>(0x4f9e0c); // 0.0174533f
+        camLayout1Pov3Angle9 = 0x3c8efa35u; // 0.0174533f
         f[8] = camLayout1Pov3Angle9;
         f[9] = 0x425c0000u;
         f[19] = 0x40400000u;
@@ -20746,7 +20746,7 @@ L1a75cc:
         f[14] = 0xc2880000u;
         f[15] = 0x40f00000u;
         f[16] = 0xc2c80000u;
-        camFullPovOtherAngle14 = call.read<uint32_t>(0x4f9e10); // 0.0349066f
+        camFullPovOtherAngle14 = 0x3d0efa35u; // 0.0349066f
         f[17] = camFullPovOtherAngle14;
         f[18] = 0xc20c0000u;
         as<Vehicle>(call.reg(s1))->bodyWidth = bodyWidth17;
@@ -20786,7 +20786,7 @@ L1a75cc:
         as<Vehicle>(call.reg(s1))->camLayout2Pov1Angle = camFull3pPov1Angle10;
         f[0] = 0xc2820000u;
         f[1] = 0xc1980000u;
-        camLayout1Pov1Height = call.read<uint32_t>(0x4f9e14); // 6.7f
+        camLayout1Pov1Height = 0x40d66666u; // 6.7f
         f[2] = camLayout1Pov1Height;
         f[3] = 0xc1e40000u;
         f[4] = 0x41180000u;
@@ -20817,29 +20817,29 @@ L1a75cc:
     goto L1a7eb8;
 L1a78a8:
     {
-        yawRateBase18 = call.read<uint32_t>(0x4f9e18); // 0.0715f
+        yawRateBase18 = 0x3d926e98u; // 0.0715f
         as<Vehicle>(call.reg(s1))->maxHealth = 0x41f00000u;
         f[19] = 0x40c00000u;
-        pitchDeadZoneBase18 = call.read<uint32_t>(0x4f9e1c); // 0.0005f
+        pitchDeadZoneBase18 = 0x3a03126fu; // 0.0005f
         f[23] = pitchDeadZoneBase18;
-        steerEase17 = call.read<uint32_t>(0x4f9e20); // 0.03f
+        steerEase17 = 0x3cf5c28fu; // 0.03f
         f[24] = steerEase17;
-        brakeBase18 = call.read<uint32_t>(0x4f9e24); // 0.14f
-        accelBase18 = call.read<uint32_t>(0x4f9e28); // 0.0595f
-        maxBodyRoll18 = call.read<uint32_t>(0x4f9e2c); // 0.136136f
-        suspTravelMax18 = call.read<uint32_t>(0x4f9e30); // 0.35f
-        bumpDecay18 = call.read<uint32_t>(0x4f9e34); // 0.000991f
-        bumpFrequency18 = call.read<uint32_t>(0x4f9e38); // 0.210836f
-        pitchRate2 = call.read<uint32_t>(0x4f9e3c); // 0.02f
-        pitchEase18 = call.read<uint32_t>(0x4f9e40); // 0.025f
-        baseMass13 = call.read<uint32_t>(0x4f9e44); // 0.8f
-        bottomZ18 = call.read<uint32_t>(0x4f9e48); // -6.147f
-        tireOffsetX18 = call.read<uint32_t>(0x4f9e4c); // 4.14f
-        frontAxleY17 = call.read<uint32_t>(0x4f9e50); // 11.15f
-        rearAxleY15 = call.read<uint32_t>(0x4f9e54); // -10.073f
-        tireWidth19 = call.read<uint32_t>(0x4f9e58); // 2.2f
-        tireRadius19 = call.read<uint32_t>(0x4f9e5c); // 2.17f
-        bodyFrontY18 = call.read<uint32_t>(0x4f9e60); // 14.8f
+        brakeBase18 = 0x3e0f5c29u; // 0.14f
+        accelBase18 = 0x3d73b645u; // 0.0595f
+        maxBodyRoll18 = 0x3e0b6727u; // 0.136136f
+        suspTravelMax18 = 0x3eb33333u; // 0.35f
+        bumpDecay18 = 0x3a81e471u; // 0.000991f
+        bumpFrequency18 = 0x3e57e555u; // 0.210836f
+        pitchRate2 = 0x3ca3d70au; // 0.02f
+        pitchEase18 = 0x3ccccccdu; // 0.025f
+        baseMass13 = 0x3f4ccccdu; // 0.8f
+        bottomZ18 = 0xc0c4b439u; // -6.147f
+        tireOffsetX18 = 0x40847ae1u; // 4.14f
+        frontAxleY17 = 0x41326666u; // 11.15f
+        rearAxleY15 = 0xc1212b02u; // -10.073f
+        tireWidth19 = 0x400ccccdu; // 2.2f
+        tireRadius19 = 0x400ae148u; // 2.17f
+        bodyFrontY18 = 0x416ccccdu; // 14.8f
         as<Vehicle>(call.reg(s1))->yawRateBase = yawRateBase18;
         as<Vehicle>(call.reg(s1))->driftSteerScale = 0x40600000u;
         f[25] = 0xc1700000u;
@@ -20876,10 +20876,10 @@ L1a78a8:
         as<Vehicle>(call.reg(s1))->bodyRearY = 0xc1700000u;
         as<Vehicle>(call.reg(s1))->camModelValue38 = 0x40000000u;
         as<Vehicle>(call.reg(s1))->hoodCamOffsetY = 0xc1200000u;
-        bodyWidth18 = call.read<uint32_t>(0x4f9e64); // 12.222f
-        camFull3pPov1Angle11 = call.read<uint32_t>(0x4f9e68); // 0.00872665f
+        bodyWidth18 = 0x41438d50u; // 12.222f
+        camFull3pPov1Angle11 = 0x3c0efa35u; // 0.00872665f
         f[7] = camFull3pPov1Angle11;
-        camLayout1Pov3Angle10 = call.read<uint32_t>(0x4f9e6c); // 0.0174533f
+        camLayout1Pov3Angle10 = 0x3c8efa35u; // 0.0174533f
         f[8] = camLayout1Pov3Angle10;
         f[9] = 0x425c0000u;
         f[20] = 0xc0f00000u;
@@ -20890,7 +20890,7 @@ L1a78a8:
         f[14] = 0xc2880000u;
         f[15] = 0x40f00000u;
         f[16] = 0xc2c80000u;
-        camFullPovOtherAngle15 = call.read<uint32_t>(0x4f9e70); // 0.0349066f
+        camFullPovOtherAngle15 = 0x3d0efa35u; // 0.0349066f
         f[17] = camFullPovOtherAngle15;
         f[18] = 0xc20c0000u;
         as<Vehicle>(call.reg(s1))->bodyWidth = bodyWidth18;
@@ -20928,7 +20928,7 @@ L1a78a8:
         as<Vehicle>(call.reg(s1))->camLayout2Pov1Angle = camFull3pPov1Angle11;
         f[0] = 0xc2820000u;
         f[1] = 0xc1980000u;
-        camLayout1Pov1Height2 = call.read<uint32_t>(0x4f9e74); // 6.7f
+        camLayout1Pov1Height2 = 0x40d66666u; // 6.7f
         f[2] = camLayout1Pov1Height2;
         f[3] = 0xc1e40000u;
         f[4] = 0x41180000u;
@@ -20961,38 +20961,38 @@ L1a7b84:
     {
         f[16] = 0x3f800000u;
         v0Value7 = static_cast<int64_t>(call.reg64(a0)) < 2065;
-        pitchDeadZoneBase19 = call.read<uint32_t>(0x4f9e78); // 0.0001f
+        pitchDeadZoneBase19 = 0x38d1b717u; // 0.0001f
         f[17] = pitchDeadZoneBase19;
-        pitchRateBase15 = call.read<uint32_t>(0x4f9e7c); // 0.02f
+        pitchRateBase15 = 0x3ca3d70au; // 0.02f
         f[18] = pitchRateBase15;
         f[0] = 0x41f00000u;
-        yawRateBase19 = call.read<uint32_t>(0x4f9e80); // 0.062f
+        yawRateBase19 = 0x3d7df3b5u; // 0.062f
         f[1] = yawRateBase19;
-        driftSteerScale8 = call.read<uint32_t>(0x4f9e84); // 2.35f
+        driftSteerScale8 = 0x40166666u; // 2.35f
         f[2] = driftSteerScale8;
-        brakeBase19 = call.read<uint32_t>(0x4f9e88); // 0.085f
+        brakeBase19 = 0x3dae147bu; // 0.085f
         f[3] = brakeBase19;
         f[4] = 0x42960000u;
-        accelBase19 = call.read<uint32_t>(0x4f9e8c); // 0.02245f
+        accelBase19 = 0x3cb7e910u; // 0.02245f
         f[5] = accelBase19;
         f[6] = 0x40000000u;
-        driftSlipLimit6 = call.read<uint32_t>(0x4f9e90); // 2.00713f
+        driftSlipLimit6 = 0x400074ccu; // 2.00713f
         f[7] = driftSlipLimit6;
-        maxBodyRoll19 = call.read<uint32_t>(0x4f9e94); // 0.141372f
+        maxBodyRoll19 = 0x3e10c3bcu; // 0.141372f
         f[8] = maxBodyRoll19;
-        suspTravelMax19 = call.read<uint32_t>(0x4f9e98); // 0.35f
+        suspTravelMax19 = 0x3eb33333u; // 0.35f
         f[9] = suspTravelMax19;
-        bumpDecay19 = call.read<uint32_t>(0x4f9e9c); // 0.000991f
+        bumpDecay19 = 0x3a81e471u; // 0.000991f
         f[10] = bumpDecay19;
-        bumpFrequency19 = call.read<uint32_t>(0x4f9ea0); // 0.210836f
+        bumpFrequency19 = 0x3e57e555u; // 0.210836f
         f[11] = bumpFrequency19;
-        speedCapBase6 = call.read<uint32_t>(0x4f9ea4); // 1.2f
+        speedCapBase6 = 0x3f99999au; // 1.2f
         f[12] = speedCapBase6;
-        steerEase18 = call.read<uint32_t>(0x4f9ea8); // 0.01f
+        steerEase18 = 0x3c23d70au; // 0.01f
         f[13] = steerEase18;
-        pitchEase19 = call.read<uint32_t>(0x4f9eac); // 0.025f
+        pitchEase19 = 0x3ccccccdu; // 0.025f
         f[14] = pitchEase19;
-        baseMass14 = call.read<uint32_t>(0x4f9eb0); // 0.03f
+        baseMass14 = 0x3cf5c28fu; // 0.03f
         f[15] = baseMass14;
         as<Vehicle>(call.reg(s1))->maxHealth = 0x41f00000u;
         as<Vehicle>(call.reg(s1))->yawRateBase = yawRateBase19;
@@ -21022,17 +21022,17 @@ L1a7b84:
     }
     if (wide(v0Value7) != 0)
     {
-        f[0] = call.read<uint32_t>(0x4f9eb4); // 3.3f
-        bottomZ19 = call.read<uint32_t>(0x4f9eb8); // -4.793f
+        f[0] = 0x40533333u; // 3.3f
+        bottomZ19 = 0xc0996042u; // -4.793f
         f[1] = bottomZ19;
-        f[2] = call.read<uint32_t>(0x4f9ebc); // 3.917f
-        f[3] = call.read<uint32_t>(0x4f9ec0); // 6.419f
-        f[4] = call.read<uint32_t>(0x4f9ec4); // -4.362f
-        f[5] = call.read<uint32_t>(0x4f9ec8); // 1.1f
-        f[6] = call.read<uint32_t>(0x4f9ecc); // 1.653f
-        f[7] = call.read<uint32_t>(0x4f9ed0); // 9.222f
-        f[8] = call.read<uint32_t>(0x4f9ed4); // -8.41f
-        f[9] = call.read<uint32_t>(0x4f9ed8); // 8.7f
+        f[2] = 0x407ab021u; // 3.917f
+        f[3] = 0x40cd6873u; // 6.419f
+        f[4] = 0xc08b9581u; // -4.362f
+        f[5] = 0x3f8ccccdu; // 1.1f
+        f[6] = 0x3fd39581u; // 1.653f
+        f[7] = 0x41138d50u; // 9.222f
+        f[8] = 0xc1068f5cu; // -8.41f
+        f[9] = 0x410b3333u; // 8.7f
         as<Vehicle>(call.reg(s1))->bottomZ = bottomZ19;
     }
     else
@@ -21045,31 +21045,31 @@ L1a7b84:
             {
                 call.leave(at, 0x40400000); // 3.0f
                 f[0] = 0x40400000u;
-                bottomZ20 = call.read<uint32_t>(0x4f9edc); // -3.124f
+                bottomZ20 = 0xc047ef9eu; // -3.124f
                 f[1] = bottomZ20;
-                f[2] = call.read<uint32_t>(0x4f9ee0); // 3.542f
-                f[3] = call.read<uint32_t>(0x4f9ee4); // 6.81f
-                f[4] = call.read<uint32_t>(0x4f9ee8); // -4.9545f
-                f[5] = call.read<uint32_t>(0x4f9eec); // 0.88f
-                f[6] = call.read<uint32_t>(0x4f9ef0); // 1.44f
-                f[7] = call.read<uint32_t>(0x4f9ef4); // 10.137f
-                f[8] = call.read<uint32_t>(0x4f9ef8); // -10.08f
-                f[9] = call.read<uint32_t>(0x4f9efc); // 7.938f
+                f[2] = 0x4062b021u; // 3.542f
+                f[3] = 0x40d9eb85u; // 6.81f
+                f[4] = 0xc09e8b44u; // -4.9545f
+                f[5] = 0x3f6147aeu; // 0.88f
+                f[6] = 0x3fb851ecu; // 1.44f
+                f[7] = 0x41223127u; // 10.137f
+                f[8] = 0xc12147aeu; // -10.08f
+                f[9] = 0x40fe0419u; // 7.938f
                 as<Vehicle>(call.reg(s1))->bottomZ = bottomZ20;
                 goto L1a7ce0;
             }
         }
-        f[0] = call.read<uint32_t>(0x4f9f00); // 2.2f
-        bottomZ21 = call.read<uint32_t>(0x4f9f04); // -3.45f
+        f[0] = 0x400ccccdu; // 2.2f
+        bottomZ21 = 0xc05ccccdu; // -3.45f
         f[1] = bottomZ21;
-        f[2] = call.read<uint32_t>(0x4f9f08); // 3.417f
-        f[3] = call.read<uint32_t>(0x4f9f0c); // 6.163f
-        f[4] = call.read<uint32_t>(0x4f9f10); // -4.564f
-        f[5] = call.read<uint32_t>(0x4f9f14); // 0.82f
-        f[6] = call.read<uint32_t>(0x4f9f18); // 1.405f
-        f[7] = call.read<uint32_t>(0x4f9f1c); // 9.876f
-        f[8] = call.read<uint32_t>(0x4f9f20); // -9.187f
-        f[9] = call.read<uint32_t>(0x4f9f24); // 7.767f
+        f[2] = 0x405ab021u; // 3.417f
+        f[3] = 0x40c5374cu; // 6.163f
+        f[4] = 0xc0920c4au; // -4.564f
+        f[5] = 0x3f51eb85u; // 0.82f
+        f[6] = 0x3fb3d70au; // 1.405f
+        f[7] = 0x411e0419u; // 9.876f
+        f[8] = 0xc112fdf4u; // -9.187f
+        f[9] = 0x40f88b44u; // 7.767f
         as<Vehicle>(call.reg(s1))->bottomZ = bottomZ21;
     }
 L1a7ce0:
@@ -21085,12 +21085,12 @@ L1a7ce0:
         as<Vehicle>(call.reg(s1))->bodyWidth = f[9];
         as<Vehicle>(call.reg(s1))->topHeightFront = f[0];
         as<Vehicle>(call.reg(s1))->topHeightMid = f[0];
-        camFull3pPov1Angle12 = call.read<uint32_t>(0x4f9f28); // 0.00872665f
+        camFull3pPov1Angle12 = 0x3c0efa35u; // 0.00872665f
         f[6] = camFull3pPov1Angle12;
-        camLayout1Pov3Angle11 = call.read<uint32_t>(0x4f9f2c); // 0.0174533f
+        camLayout1Pov3Angle11 = 0x3c8efa35u; // 0.0174533f
         f[7] = camLayout1Pov3Angle11;
         f[8] = 0x425c0000u;
-        camModelValue34 = call.read<uint32_t>(0x4f9f30); // -6.8f
+        camModelValue34 = 0xc0d9999au; // -6.8f
         f[20] = camModelValue34;
         f[21] = 0x40800000u;
         f[22] = 0x40c00000u;
@@ -21100,7 +21100,7 @@ L1a7ce0:
         f[13] = 0xc2880000u;
         f[14] = 0x40f00000u;
         f[15] = 0xc2c80000u;
-        camFullPovOtherAngle16 = call.read<uint32_t>(0x4f9f34); // 0.0349066f
+        camFullPovOtherAngle16 = 0x3d0efa35u; // 0.0349066f
         f[16] = camFullPovOtherAngle16;
         f[17] = 0xc20c0000u;
         f[18] = 0x40400000u;
@@ -21141,7 +21141,7 @@ L1a7ce0:
         as<Vehicle>(call.reg(s1))->camLayout2Pov1Angle = camFull3pPov1Angle12;
         as<Vehicle>(call.reg(s1))->camLayout2Pov2Angle = camFull3pPov1Angle12;
         f[0] = 0xc1980000u;
-        camLayout1Pov1Height3 = call.read<uint32_t>(0x4f9f38); // 6.7f
+        camLayout1Pov1Height3 = 0x40d66666u; // 6.7f
         f[1] = camLayout1Pov1Height3;
         f[2] = 0xc1e40000u;
         f[3] = 0x41180000u;
@@ -21264,12 +21264,12 @@ L1a7f34:
             const uint32_t product5 = bozo::fmul(ctx, brakeBase20, brakeScale);
             as<Vehicle>(call.reg(s1))->deltaScale = 0x3f800000u;
             const uint32_t difference4 = bozo::fsub(ctx, cornerFrontY, cornerRearY);
-            const uint32_t c0_0005106 = call.read<uint32_t>(0x4f9f3c); // 0.0005f
+            const uint32_t c0_0005106 = 0x3a03126fu; // 0.0005f
             as<Vehicle>(call.reg(s1))->brakeDecel = product5;
             as<Vehicle>(call.reg(s1))->invTireRadius = quotient;
             as<Vehicle>(call.reg(s1))->cornerLength = difference4;
-            const uint32_t c0_003 = call.read<uint32_t>(0x4f9f40); // 0.003f
-            const uint32_t c0_01 = call.read<uint32_t>(0x4f9f44); // 0.01f
+            const uint32_t c0_003 = 0x3b449ba6u; // 0.003f
+            const uint32_t c0_01 = 0x3c23d70au; // 0.01f
             f[0] = difference4;
             f[1] = cornerRearY;
             f[2] = product5;
@@ -21787,7 +21787,7 @@ afterForward:
     else
     {
         f[1] = as<Vehicle>(call.reg(self))->absSpeed;
-        f[0] = call.read<uint32_t>(0x4fa074); // 0.855556f
+        f[0] = 0x3f5b05b0u; // 0.855556f
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
         if (!bozo::fcond(ctx))
         {
@@ -21898,7 +21898,7 @@ lights:
         {
             f[1] = sdata->carLightP;
             const uint32_t angles = call.sp() + offsetof(VehicleVehicleUpdatePositionFrame, lightMatrix);
-            f[0] = call.read<uint32_t>(0x4fa078); // 3.14159f
+            f[0] = 0x40490fdbu; // 3.14159f
             const uint32_t a1Value = call.sp() + offsetof(VehicleVehicleUpdatePositionFrame, lightPitch);
             f[2] = 0x43340000u;
             f[1] = bozo::fmul(ctx, f[1], f[0]);

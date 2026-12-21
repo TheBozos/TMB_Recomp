@@ -2419,7 +2419,7 @@ rangeSecond:
             f[21] = f[0];
         }
     }
-    c950 = call.read<uint32_t>(0x4f94a4); // 950.0f
+    c950 = 0x446d8000u; // 950.0f
     f[0] = c950;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], c950));
     call.leave(v0, 1);
@@ -2455,7 +2455,7 @@ rangeSecond:
         as<TrafficDirector>(self)->firstGateState = 0;
     }
 secondGate:
-    f[0] = call.read<uint32_t>(0x4f94a8); // 950.0f
+    f[0] = 0x446d8000u; // 950.0f
 secondNear:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[21], f[0]));
     call.leave(v0, 1);

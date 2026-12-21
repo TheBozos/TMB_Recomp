@@ -123,12 +123,12 @@ TMB_ROUTINE(0x1870a0, "SuburbInit__FP9_hierheadP8_fvector", calls, none)
     }
     call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
     {
-        f[12] = call.read<uint32_t>(0x4f91d8); // -3360.84f
+        f[12] = 0xc5520d6du; // -3360.84f
         const uint64_t hierhead2 = call.reg64(a0);
-        f[13] = call.read<uint32_t>(0x4f91dc); // -296.824f
+        f[13] = 0xc3946979u; // -296.824f
         // s_subCarUnlock;
         const uint32_t word = as<hierhead>(static_cast<uint32_t>(hierhead2))->word;
-        f[14] = call.read<uint32_t>(0x4f91e0); // 97.091f
+        f[14] = 0x42c22e98u; // 97.091f
         const uint32_t s0Value = word >> 18;
         call.leave(v0, word);
         call.leave(a0, sym::s_subCarUnlock.address);
@@ -557,7 +557,7 @@ afterCarUnlockUpdate:
         {
             const uint32_t game3 = sdata->game;
             const uint64_t s1Value2 = call.reg64(s1);
-            f[12] = call.read<uint32_t>(0x4f91e4); // -1.5708f
+            f[12] = 0xbfc90fdbu; // -1.5708f
             f[13] = f[21];
             const uint32_t v1Value3 = game3 + call.reg(s2);
             f[14] = f[21];
@@ -574,11 +574,11 @@ afterCarUnlockUpdate:
             f[13] = 0x3f400000u;
             const uint64_t s1Value3 = call.reg64(s1);
             const uint32_t v0Value6 = game4 + call.reg(s2);
-            f[14] = call.read<uint32_t>(0x4f91e8); // 0.01f
+            f[14] = 0x3c23d70au; // 0.01f
             // type: v0Value6 TheGame 0x1a8000
             const uint32_t suburbBlastNode = fieldAt<&TheGame::suburbBlastNode>(v0Value6 + 0x29d0);
             f[12] = f[21];
-            f[15] = call.read<uint32_t>(0x4f91ec); // 0.02f
+            f[15] = 0x3ca3d70au; // 0.02f
             call.leave(at, 0x3f400000);
             call.leave(v0, v0Value6);
             call.leave(a0, game4);

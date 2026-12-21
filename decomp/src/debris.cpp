@@ -470,9 +470,9 @@ afterTimerGetFrameTime:
         {
             const uint32_t s7Value = call.reg(s4) + 0x920;
             f[24] = 0x40a00000u;
-            f[23] = call.read<uint32_t>(0x4f7990); // 0.65f
+            f[23] = 0x3f266666u; // 0.65f
             f[21] = 0x3f000000u;
-            f[22] = call.read<uint32_t>(0x4f7994); // 1.5708f
+            f[22] = 0x3fc90fdbu; // 1.5708f
             const uint64_t s4Value = call.reg64(s4);
             const uint64_t s1Value = s4Value;
             self = static_cast<uint32_t>(s1Value);
@@ -656,7 +656,7 @@ afterHdHatTest:
     call.leave(v0, pieces16);
     {
          // type: v0 HierCsPool
-        const uint32_t c5_2 = call.read<uint32_t>(0x4f7998); // 5.2f
+        const uint32_t c5_2 = 0x40a66666u; // 5.2f
         const uint32_t positionZ3 = as<HierCsPool>(pieces16)->positionZ;
         const uint32_t difference3 = bozo::fsub(ctx, f[0], c5_2);
         const uint32_t difference4 = bozo::fsub(ctx, positionZ3, f[24]);
@@ -705,7 +705,7 @@ checkGround:
         if (bozo::fcond(ctx))
         {
             f[1] = velocities5 ^ 0x80000000;
-            c0_4 = call.read<uint32_t>(0x4f799c); // 0.4f
+            c0_4 = 0x3ecccccdu; // 0.4f
             const uint32_t v0Value4 = call.reg(s7) + call.reg(s5);
             // type: v0Value4 Debris 0x920
             const uint32_t bounces2 = bounces + 1;
@@ -756,10 +756,10 @@ checkGround:
             // type: s0Value2 Debris 0x920
             as<Debris>(self)->velocities[2] = f[20];
             const uint32_t pieces7 = element<&Debris::pieces>(s0Value2);
-            f[14] = call.read<uint32_t>(0x4f79a0); // 0.04f
+            f[14] = 0x3d23d70au; // 0.04f
             positionZ5 = as<HierCsPool>(pieces7)->positionZ;
             f[12] = positionZ5;
-            f[15] = call.read<uint32_t>(0x4f79a4); // 0.001f
+            f[15] = 0x3a83126fu; // 0.001f
             f[13] = bozo::fsub(ctx, positionZ5, f[3]);
             call.leave(v0, pieces7);
             call.leave(s0, s0Value2);
@@ -786,13 +786,13 @@ checkGround:
     f[13] = f[20];
     if (bozo::fcond(ctx))
     {
-        f[13] = call.read<uint32_t>(0x4f79a8); // 3.14159f
-        f[14] = call.read<uint32_t>(0x4f79ac); // 0.05f
+        f[13] = 0x40490fdbu; // 3.14159f
+        f[14] = 0x3d4ccccdu; // 0.05f
          goto easeRoll;
     }
-    f[14] = call.read<uint32_t>(0x4f79b0); // 0.05f
+    f[14] = 0x3d4ccccdu; // 0.05f
 easeRoll:
-    f[15] = call.read<uint32_t>(0x4f79b4); // 0.01f
+    f[15] = 0x3c23d70au; // 0.01f
      if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle1)) return;
 afterSmoothEasyInAngle1:
     {
@@ -808,10 +808,10 @@ afterSmoothEasyInAngle1:
     f[13] = 0;
     if (bozo::fcond(ctx))
     {
-        f[13] = call.read<uint32_t>(0x4f79b8); // 3.14159f
+        f[13] = 0x40490fdbu; // 3.14159f
     }
-    f[14] = call.read<uint32_t>(0x4f79bc); // 0.05f
-    f[15] = call.read<uint32_t>(0x4f79c0); // 0.01f
+    f[14] = 0x3d4ccccdu; // 0.05f
+    f[15] = 0x3c23d70au; // 0.01f
      if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle2)) return;
 afterSmoothEasyInAngle2:
     {
@@ -1400,9 +1400,9 @@ checkOpcode:
         const uint32_t piecesBase = as<DebrisStuffBlowDebrisFrame>(call.sp())->piecesBase;
         const uint32_t firstChild2 = as<hiertranslate>(firstChildSaved)->firstChild;
         const uint32_t s0Value3 = pieceOffset + call.reg(s1);
-        f[21] = call.read<uint32_t>(0x4f7958); // 0.05f
+        f[21] = 0x3d4ccccdu; // 0.05f
         const uint32_t s0Value4 = piecesBase + s0Value3;
-        f[20] = call.read<uint32_t>(0x4f795c); // 0.3f
+        f[20] = 0x3e99999au; // 0.3f
         // type: s0Value4 Debris 0x920
         const uint32_t pieces2 = element<&Debris::pieces>(s0Value4);
         call.leave(v1, pieceOffset);
@@ -1471,7 +1471,7 @@ afterMathfRotMatrixRPH2:
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf1)) return;
 afterMathfRandf1:
     {
-        const uint32_t c0_1 = call.read<uint32_t>(0x4f7960); // 0.1f
+        const uint32_t c0_1 = 0x3dcccccdu; // 0.1f
         const uint32_t f12Value3 = f[21];
         const uint32_t f13Value = f[20];
         const uint32_t sum4 = bozo::fadd(ctx, f[24], c0_1);
@@ -1485,7 +1485,7 @@ afterMathfRandf1:
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf2)) return;
 afterMathfRandf2:
     {
-        c0_124 = call.read<uint32_t>(0x4f7964); // 0.12f
+        c0_124 = 0x3df5c28fu; // 0.12f
         const uint32_t s1Value = self + call.reg(s1);
         const uint32_t a2Value2 = call.reg(fp) + 0x120;
         const uint64_t s6Value2 = call.reg64(s6);
@@ -1532,9 +1532,9 @@ checkOpcode4:
             const uint32_t s3Value = firstChildSaved + 0x10;
             const uint32_t firstChild3 = as<hierrotate>(firstChildSaved)->firstChild;
             const uint32_t fpValue2 = pieceIndex3 << 4;
-            f[20] = call.read<uint32_t>(0x4f7968); // 0.05f
+            f[20] = 0x3d4ccccdu; // 0.05f
             const uint32_t s1Value2 = pieceOffset5 + call.reg(s2);
-            f[21] = call.read<uint32_t>(0x4f796c); // 0.3f
+            f[21] = 0x3e99999au; // 0.3f
             const uint32_t s1Value3 = call.reg(a0) + s1Value2;
             // type: s1Value3 Debris 0x920
             const uint32_t pieces6 = element<&Debris::pieces>(s1Value3);
@@ -1621,7 +1621,7 @@ checkOpcode4:
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf3)) return;
     afterMathfRandf3:
         {
-            const uint32_t c0_12 = call.read<uint32_t>(0x4f7970); // 0.1f
+            const uint32_t c0_12 = 0x3dcccccdu; // 0.1f
             const uint32_t f12Value4 = f[20];
             const uint32_t f13Value2 = f[21];
             const uint32_t sum11 = bozo::fadd(ctx, f[24], c0_12);
@@ -1635,7 +1635,7 @@ checkOpcode4:
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf4)) return;
     afterMathfRandf4:
         {
-            c0_125 = call.read<uint32_t>(0x4f7974); // 0.12f
+            c0_125 = 0x3df5c28fu; // 0.12f
             const uint32_t s2Value = self + call.reg(s2);
             const uint32_t a2Value4 = call.reg(fp) + 0x120;
             const uint64_t s6Value4 = call.reg64(s6);
@@ -1676,8 +1676,8 @@ checkOpcode4:
         as<DebrisStuffBlowDebrisFrame>(call.sp())->piecesBase = call.reg(a0);
         const uint64_t a0Value6 = call.reg64(a0);
         const uint64_t s4Value = call.reg64(s4);
-        f[21] = call.read<uint32_t>(0x4f7978); // 0.05f
-        f[22] = call.read<uint32_t>(0x4f797c); // 0.3f
+        f[21] = 0x3d4ccccdu; // 0.05f
+        f[22] = 0x3e99999au; // 0.3f
         const uint32_t s0Value5 = pieceOffset6 + call.reg(s1);
         const uint32_t s0Value6 = call.reg(a0) + s0Value5;
         // type: s0Value6 Debris 0x920
@@ -1706,7 +1706,7 @@ afterHierSetCsEpNode3:
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf5)) return;
 afterMathfRandf5:
     {
-        c3_14159 = call.read<uint32_t>(0x4f7980); // 3.14159f
+        c3_14159 = 0x40490fdbu; // 3.14159f
         f[1] = c3_14159;
         const uint32_t angles6 = call.sp() + offsetof(DebrisStuffBlowDebrisFrame, turnMatrix);
         f[2] = 0x43340000u;
@@ -1745,7 +1745,7 @@ afterMathfRotMatrixRPH5:
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf6)) return;
 afterMathfRandf6:
     {
-        c0_13 = call.read<uint32_t>(0x4f7984); // 0.1f
+        c0_13 = 0x3dcccccdu; // 0.1f
         const uint32_t debris3 = self + call.reg(s1);
         {
              // type: debris3 Debris
@@ -1773,7 +1773,7 @@ afterMathfRandf6:
             if (call.callGuest(8, kMathfRandf, kAfterMathfRandf7)) return;
         afterMathfRandf7:
             {
-                const uint32_t c0_122 = call.read<uint32_t>(0x4f7988); // 0.12f
+                const uint32_t c0_122 = 0x3df5c28fu; // 0.12f
                 const uint32_t sum19 = bozo::fadd(ctx, f[24], c0_122);
                 const uint32_t sum20 = bozo::fadd(ctx, sum19, f[25]);
                 f[1] = sum20;
@@ -1784,7 +1784,7 @@ afterMathfRandf6:
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf8)) return;
     afterMathfRandf8:
         {
-            const uint32_t c0_123 = call.read<uint32_t>(0x4f798c); // 0.12f
+            const uint32_t c0_123 = 0x3df5c28fu; // 0.12f
             const uint32_t sum21 = bozo::fadd(ctx, f[24], c0_123);
             const uint32_t sum22 = bozo::fadd(ctx, sum21, f[25]);
             const uint32_t sum23 = bozo::fadd(ctx, sum22, f[0]);

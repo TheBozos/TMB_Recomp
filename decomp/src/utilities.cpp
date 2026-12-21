@@ -279,14 +279,14 @@ afterF204a68:
     {
         {
              // numSections;
-            const uint32_t c0_95 = call.read<uint32_t>(0x4fa864); // 0.95f
+            const uint32_t c0_95 = 0x3f733333u; // 0.95f
             t5Value = call.reg(s4) - 0x7808;
             element<&GameBss::numSections>(sym::numSections.address + 0x4) = 2u;
             t1Value = static_cast<uint32_t>(static_cast<int32_t>(call.reg(s3)) >> 10);
             element<&GameBss::partWeight>(t5Value + 0x50) = c0_95;
             const uint32_t f0Value = t1Value;
             asFloat = bozo::ps2f::fromInt(f0Value);
-            const uint32_t c0_05 = call.read<uint32_t>(0x4fa868); // 0.05f
+            const uint32_t c0_05 = 0x3d4ccccdu; // 0.05f
             t2Value = call.reg(fp) - 0x7820;
             element<&GameBss::partWeight>(t5Value + 0x54) = c0_05;
             f[2] = c0_05;

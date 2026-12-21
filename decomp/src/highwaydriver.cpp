@@ -889,7 +889,7 @@ speed:
 coast:
     f[13] = 0;
 ease:
-    f[15] = call.read<uint32_t>(0x4f80dc); // 0.001f
+    f[15] = 0x3a83126fu; // 0.001f
      if (call.callGuest(8, kSmoothEasyInTC, kEased)) return;
 eased:
     vehicle3 = as<HighwayDriver>(highwayDriverSaved)->vehicle;
@@ -1226,7 +1226,7 @@ byState:
                     a0Value2 = lanes << 4;
                     const uint32_t waypoint = as<HighwayDriver>(highwayDriverSaved)->waypoint;
                     const uint32_t v1Value2 = dodgeSide << 4;
-                    f[0] = call.read<uint32_t>(0x4f80e0); // 0.8f
+                    f[0] = 0x3f4ccccdu; // 0.8f
                     v0Value8 = waypoint + v1Value2;
                     call.leave(v0, v0Value8);
                     call.leave(v1, v1Value2);
@@ -1290,7 +1290,7 @@ notState6:
         {
              // type: v0 Vehicle
             const uint32_t speed = as<Vehicle>(call.reg(v0))->speed;
-            const uint32_t c2025 = call.read<uint32_t>(0x4f80e4); // 2025.0f
+            const uint32_t c2025 = 0x44fd2000u; // 2025.0f
             const uint32_t product = bozo::fmul(ctx, speed, speed);
             const uint32_t product2 = bozo::fmul(ctx, product, 0x45c80000u);
             const uint32_t sum = bozo::fadd(ctx, product2, c2025);
@@ -1334,7 +1334,7 @@ following:
         const uint64_t a1Value2 = call.reg64(sp) | 0x8ull;
         {
             const uint32_t speed2 = as<Vehicle>(call.reg(v0))->speed;
-            const uint32_t c20252 = call.read<uint32_t>(0x4f80e8); // 2025.0f
+            const uint32_t c20252 = 0x44fd2000u; // 2025.0f
             const uint32_t product3 = bozo::fmul(ctx, speed2, speed2);
             const uint32_t product4 = bozo::fmul(ctx, product3, 0x45c80000u);
             const uint32_t sum2 = bozo::fadd(ctx, product4, c20252);
@@ -1440,7 +1440,7 @@ checkEntering:
         }
         vehicle4 = as<HighwayDriver>(highwayDriverSaved)->vehicle;
         call.leave(v0, vehicle4);
-        c0_8 = call.read<uint32_t>(0x4f80ec); // 0.8f
+        c0_8 = 0x3f4ccccdu; // 0.8f
         f[1] = c0_8;
         // type: v0 Vehicle
         speed4 = as<Vehicle>(vehicle4)->speed;
@@ -1478,7 +1478,7 @@ steerAt:
         const uint32_t x = as<Waypoint>(call.reg(v0))->x;
          // type: v1 HierCsPool
         const uint32_t positionX = as<HierCsPool>(cs)->positionX;
-        const uint32_t c0_01 = call.read<uint32_t>(0x4f80f0); // 0.01f
+        const uint32_t c0_01 = 0x3c23d70au; // 0.01f
         bozo::fcompare(ctx, bozo::ps2f::eq(difference, 0u));
         const uint32_t difference2 = bozo::fsub(ctx, x, positionX);
         f[0] = positionX;
@@ -1512,7 +1512,7 @@ aimed:
 angleBounded:
     steerAngle2 = as<HighwayDriverUpdateSteeringFrame>(call.sp())->steerAngle;
     f[1] = steerAngle2;
-    c0_0174533 = call.read<uint32_t>(0x4f80f4); // 0.0174533f
+    c0_0174533 = 0x3c8efa35u; // 0.0174533f
     f[0] = c0_0174533;
     bozo::fcompare(ctx, bozo::ps2f::lt(c0_0174533, steerAngle2));
     call.leave(v0, 1);
@@ -1523,7 +1523,7 @@ angleBounded:
     }
     else
     {
-        cminus0_0174533 = call.read<uint32_t>(0x4f80f8); // -0.0174533f
+        cminus0_0174533 = 0xbc8efa35u; // -0.0174533f
         f[0] = cminus0_0174533;
         bozo::fcompare(ctx, bozo::ps2f::lt(steerAngle2, cminus0_0174533));
         if (!bozo::fcond(ctx))
@@ -1564,14 +1564,14 @@ throttle:
 state4:
     steerAngle4 = as<HighwayDriverUpdateSteeringFrame>(call.sp())->steerAngle;
     f[1] = steerAngle4;
-    c0_0872665 = call.read<uint32_t>(0x4f80fc); // 0.0872665f
+    c0_0872665 = 0x3db2b8c3u; // 0.0872665f
     f[0] = c0_0872665;
     bozo::fcompare(ctx, bozo::ps2f::lt(steerAngle4, c0_0872665));
      goto gasIf;
 state3or5:
     steerAngle5 = as<HighwayDriverUpdateSteeringFrame>(call.sp())->steerAngle;
     f[1] = steerAngle5;
-    c0_349066 = call.read<uint32_t>(0x4f8100); // 0.349066f
+    c0_349066 = 0x3eb2b8c3u; // 0.349066f
     f[0] = c0_349066;
     bozo::fcompare(ctx, bozo::ps2f::lt(steerAngle5, c0_349066));
     if (bozo::fcond(ctx))
@@ -1579,19 +1579,19 @@ state3or5:
         call.leave(v0, as<HighwayDriver>(highwayDriverSaved)->vehicle);
         goto gasUnderTop;
     }
-    f[0] = call.read<uint32_t>(0x4f8104); // 0.698132f
+    f[0] = 0x3f32b8c3u; // 0.698132f
      goto brakeIfOver;
 otherState:
     steerAngle6 = as<HighwayDriverUpdateSteeringFrame>(call.sp())->steerAngle;
     f[1] = steerAngle6;
-    c0_261799 = call.read<uint32_t>(0x4f8108); // 0.261799f
+    c0_261799 = 0x3e860a92u; // 0.261799f
     f[0] = c0_261799;
     bozo::fcompare(ctx, bozo::ps2f::lt(steerAngle6, c0_261799));
     if (!bozo::fcond(ctx))
         goto wide;
     call.leave(v0, as<HighwayDriver>(highwayDriverSaved)->vehicle);
 gasUnderTop:
-    c1_71111 = call.read<uint32_t>(0x4f810c); // 1.71111f
+    c1_71111 = 0x3fdb05b0u; // 1.71111f
     f[1] = c1_71111;
     // type: v0 Vehicle
     speed5 = as<Vehicle>(call.reg(v0))->speed;
@@ -1605,7 +1605,7 @@ gasIf:
     as<Vehicle>(controls - 0x584)->padDriveByte = call.reg(v0);
     goto done;
 wide:
-    f[0] = call.read<uint32_t>(0x4f8110); // 0.523599f
+    f[0] = 0x3f060a92u; // 0.523599f
 brakeIfOver:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     call.leave64(ra, as<HighwayDriverUpdateSteeringFrame>(call.sp())->savedRa);
@@ -2086,7 +2086,7 @@ TMB_ROUTINE(0x13a380, "dodgeVehicle__13HighwayDriverP7Vehicle", calls, none)
             const uint32_t positionY2 = as<HierCsPool>(cs2)->positionY;
             const uint32_t difference = bozo::fsub(ctx, positionX, positionX2);
             const uint32_t difference2 = bozo::fsub(ctx, positionY, positionY2);
-            const uint32_t c2025 = call.read<uint32_t>(0x4f8114); // 2025.0f
+            const uint32_t c2025 = 0x44fd2000u; // 2025.0f
             const uint32_t product2 = bozo::fmul(ctx, sum, 0x45c80000u);
             const uint32_t product3 = bozo::fmul(ctx, difference, difference);
             const uint32_t product4 = bozo::fmul(ctx, difference2, difference2);
@@ -2126,7 +2126,7 @@ TMB_ROUTINE(0x13a380, "dodgeVehicle__13HighwayDriverP7Vehicle", calls, none)
          // type: a0 HierCsPool
         const uint32_t m10 = as<HierCsPool>(call.reg(a0))->m10;
         const uint32_t quotient = bozo::fdiv(ctx, 0x3f800000u, f[1]);
-        const uint32_t c0_985 = call.read<uint32_t>(0x4f8118); // 0.985f
+        const uint32_t c0_985 = 0x3f7c28f6u; // 0.985f
          // type: a0 HierCsPool
         const uint32_t m11 = as<HierCsPool>(call.reg(a0))->m11;
         const uint32_t product5 = bozo::fmul(ctx, f[20], quotient);
@@ -2160,7 +2160,7 @@ TMB_ROUTINE(0x13a380, "dodgeVehicle__13HighwayDriverP7Vehicle", calls, none)
         const uint32_t product10 = bozo::fmul(ctx, m00, f[21]);
         const uint32_t product11 = bozo::fmul(ctx, m01, m112);
         const uint32_t product12 = bozo::fmul(ctx, m00, m102);
-        const uint32_t cminus0_01 = call.read<uint32_t>(0x4f811c); // -0.01f
+        const uint32_t cminus0_01 = 0xbc23d70au; // -0.01f
         const uint32_t sum5 = bozo::fadd(ctx, product10, product9);
         const uint32_t sum6 = bozo::fadd(ctx, product12, product11);
         const uint32_t sum7 = bozo::fadd(ctx, sum5, sum6);
@@ -2179,7 +2179,7 @@ TMB_ROUTINE(0x13a380, "dodgeVehicle__13HighwayDriverP7Vehicle", calls, none)
     }
     else
     {
-        c0_01 = call.read<uint32_t>(0x4f8120); // 0.01f
+        c0_01 = 0x3c23d70au; // 0.01f
         f[0] = c0_01;
         bozo::fcompare(ctx, bozo::ps2f::lt(c0_01, f[2]));
         call.leave(v0, 0xffffffff);
@@ -2249,7 +2249,7 @@ TMB_ROUTINE(0x13a678, "getClosestVehicleInLane__13HighwayDriverRf", calls, none)
         // type: vehicle Vehicle
         // type: cs HierCsPool
         f[7] = as<HierCsPool>(cs)->m10;
-        f[5] = call.read<uint32_t>(0x4f8128); // 999999.0f
+        f[5] = 0x497423f0u; // 999999.0f
         // type: cs HierCsPool
         f[6] = as<HierCsPool>(cs)->m11;
         call.leave(v0, waypoint);
@@ -2465,7 +2465,7 @@ TMB_ROUTINE(0x13a860, "updateCurrentWaypointInArea__13HighwayDriver", calls, non
         const uint64_t highwayDriver = call.reg64(a0);
         const uint32_t highway = as<HighwayDriver>(static_cast<uint32_t>(highwayDriver))->highway;
         const uint32_t waypoint = as<HighwayDriver>(static_cast<uint32_t>(highwayDriver))->waypoint;
-        f[20] = call.read<uint32_t>(0x4f812c); // 1e+07f
+        f[20] = 0x4b18967fu; // 1e+07f
         call.leave(a0, highway);
         call.leave(a1, waypoint);
         call.leave(s0, highway);

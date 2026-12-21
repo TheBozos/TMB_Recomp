@@ -195,7 +195,7 @@ level1:
     {
         f[20] = 0x42480000u;
         f[12] = 0xc3e00000u;
-        f[13] = call.read<uint32_t>(0x4f775c); // -770.0f
+        f[13] = 0xc4408000u; // -770.0f
         const uint64_t s0Value = call.reg64(s0);
         fieldAt<&Clappers::hitId1>(self + 0x70) = 0x2719u;
         f[14] = 0x42480000u;
@@ -219,10 +219,10 @@ afterMathfSetFVector1:
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
 afterMathfSetFVector2:
-    side2Y = call.read<uint32_t>(0x4f7760); // 0.707f
+    side2Y = 0x3f34fdf4u; // 0.707f
     f[1] = side2Y;
     call.leave(a0, self + 0x40);
-    side2X = call.read<uint32_t>(0x4f7764); // -0.707f
+    side2X = 0xbf34fdf4u; // -0.707f
     f[0] = side2X;
     call.leave(a1, 0x13ec);
     fieldAt<&Clappers::side2Y>(self + 0x68) = side2Y;
@@ -730,7 +730,7 @@ TMB_ROUTINE(0x1156c0, "ClapperHit__8ClappersP9_hdResultP7Vehicle", calls, none)
     if (wide(closed2) != 0)
         goto result;
     normalZ = as<HdResult>(call.reg(a1))->normalZ;
-    c0_3 = call.read<uint32_t>(0x4f7768); // 0.3f
+    c0_3 = 0x3e99999au; // 0.3f
     f[21] = c0_3;
     f[0] = normalZ & 0x7FFFFFFFu;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], c0_3));
@@ -922,7 +922,7 @@ afterDpcmp6:
     as<Clappers>(clappersSaved)->side1Pressed = 1u;
     goto otherDone;
 otherSlow:
-    f[12] = call.read<uint32_t>(0x4f776c); // 0.1f
+    f[12] = 0x3dcccccdu; // 0.1f
     call.leave(a0, clappersSaved + 0x40);
     if (call.callGuest(8, kAnimationSetSpeed, kAfterAnimationSetSpeed2)) return;
 afterAnimationSetSpeed2:

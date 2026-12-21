@@ -428,11 +428,11 @@ TMB_ROUTINE(0x128a78, "Init__8Elevator", calls, none)
         const uint32_t s5Value = static_cast<uint32_t>(a0Value) + 0x1e0;
         const uint32_t s4Value = static_cast<uint32_t>(a0Value) + 0x40;
         const uint32_t s0Value = static_cast<uint32_t>(a0Value) + 0x50;
-        f[24] = call.read<uint32_t>(0x4f7cd8); // 574.0f
+        f[24] = 0x440f8000u; // 574.0f
         f[23] = 0xc2c00000u;
         f[20] = 0;
         f[22] = 0x42be0000u;
-        f[21] = call.read<uint32_t>(0x4f7cdc); // -545.0f
+        f[21] = 0xc4084000u; // -545.0f
         as<ElevatorInitFrame>(call.sp())->elevatorsLeft = 3u;
         call.leave(at, 0x42be0000);
         call.leave(s0, s0Value);
@@ -578,15 +578,15 @@ afterAnimationGetHandle9:
     call.move(a3, s2);
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle10)) return;
 afterAnimationGetHandle10:
-    f[12] = call.read<uint32_t>(0x4f7ce0); // -386.939f
-    f[13] = call.read<uint32_t>(0x4f7ce4); // -830.908f
-    f[14] = call.read<uint32_t>(0x4f7ce8); // -4.631f
+    f[12] = 0xc3c17831u; // -386.939f
+    f[13] = 0xc44fba1du; // -830.908f
+    f[14] = 0xc0943127u; // -4.631f
     call.move(a0, s1);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector5)) return;
 afterMathfSetFVector5:
-    f[12] = call.read<uint32_t>(0x4f7cec); // 393.969f
-    f[13] = call.read<uint32_t>(0x4f7cf0); // -730.656f
-    f[14] = call.read<uint32_t>(0x4f7cf4); // -6.131f
+    f[12] = 0x43c4fc08u; // 393.969f
+    f[13] = 0xc436a9fcu; // -730.656f
+    f[14] = 0xc0c43127u; // -6.131f
     call.leave(a0, self + 0x10);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector6)) return;
 afterMathfSetFVector6:

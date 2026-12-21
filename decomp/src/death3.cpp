@@ -108,7 +108,7 @@ TMB_ROUTINE(0x120078, "Death3Update__Fv", calls, none)
                 const uint64_t from2 = call.reg64(s2);
                 f[13] = 0x41200000u;
                 const uint64_t s0Value3 = call.reg64(s0);
-                f[15] = call.read<uint32_t>(0x4f7954); // 0.1f
+                f[15] = 0x3dcccccdu; // 0.1f
                 const uint64_t seed = call.reg64(v0);
                 f[12] = f[20];
                 f[14] = f[20];

@@ -688,7 +688,7 @@ TMB_ROUTINE(0x1d60d0, "hoserClosestBookmark__FP9HoserInfoP8_fvector", calls, non
             const uint64_t a1Value = call.reg64(a1);
             const uint32_t s1Value = static_cast<uint32_t>(a0Value) + 0xd0;
             const uint32_t s0Value = static_cast<uint32_t>(a0Value) + 0x80;
-            f[20] = call.read<uint32_t>(0x4fa644); // 1e+07f
+            f[20] = 0x4b18967fu; // 1e+07f
             hoserBookmark = s0Value;
             const uint64_t s3Value = a0Value;
             const uint64_t s5Value = a1Value;

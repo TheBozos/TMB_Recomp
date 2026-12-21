@@ -4367,7 +4367,7 @@ TMB_ROUTINE(0x1e7c00, "particleFlatArcs__FP8_fvectorT0", calls, none)
             as<FxListEntry>(fxListEntry)->inUse = 1u;
             const uint32_t s5Value = call.sp() + offsetof(ParticleFlatArcsFrame, arcMatrix);
             f[1] = 0x3f800000u;
-            zScale = call.read<uint32_t>(0x4fa710); // 0.2f
+            zScale = 0x3e4ccccdu; // 0.2f
             f[0] = zScale;
             const uint64_t t4Value = call.reg64(t4);
             as<Fx>(fx3)->kind = 6u;
@@ -4659,7 +4659,7 @@ TMB_ROUTINE(0x1e6da8, "particleScrapeSparks__FP8_fvectorT0T0", calls, none)
         if (call.callGuest(8, kMathfNormalize, kNormalized)) return;
     normalized:
         f[21] = f[0];
-        c0_1 = call.read<uint32_t>(0x4fa700); // 0.1f
+        c0_1 = 0x3dcccccdu; // 0.1f
         f[0] = c0_1;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[21], c0_1));
         call.leave(v0, 0xffffffff);
@@ -5575,7 +5575,7 @@ pair:
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, seed, call.reg(s0)));
     {
         f[0] = 0x3fc00000u;
-        c6_28319 = call.read<uint32_t>(0x4fa704); // 6.28319f
+        c6_28319 = 0x40c90fdbu; // 6.28319f
         f[1] = c6_28319;
         const uint32_t s4Value3 = call.reg(v1) + 0x3039;
         const uint32_t v0Value12 = s4Value3 >> 9;
@@ -6056,7 +6056,7 @@ slotTaken:
     }
     else
     {
-        c0_0244444 = call.read<uint32_t>(0x4fa6f8); // 0.0244444f
+        c0_0244444 = 0x3cc83fb7u; // 0.0244444f
         f[2] = c0_0244444;
         call.leave(at, 0x3f000000); // 0.5f
         {
@@ -6099,7 +6099,7 @@ slotTaken:
             goto checkE58;
         }
         {
-            const uint32_t c0_0166667 = call.read<uint32_t>(0x4fa6fc); // 0.0166667f
+            const uint32_t c0_0166667 = 0x3c888889u; // 0.0166667f
             const uint32_t product5 = bozo::fmul(ctx, f[1], c0_0166667);
             as<Fx>(particle)->emitRate = product5;
             f[0] = product5;
@@ -6393,15 +6393,15 @@ notFlame:
         }
         {
             {
-                const uint32_t c0_7 = call.read<uint32_t>(0x4fa6cc); // 0.7f
+                const uint32_t c0_7 = 0x3f333333u; // 0.7f
                  // EmitterInfo;
                 const uint32_t product = bozo::fmul(ctx, f[0], f[3]);
-                c0_3 = call.read<uint32_t>(0x4fa6d0); // 0.3f
+                c0_3 = 0x3e99999au; // 0.3f
                 emitterInfo = element<&GameData::emitterInfo>(sym::EmitterInfo.address + 0x808);
-                const uint32_t c0_9 = call.read<uint32_t>(0x4fa6d4); // 0.9f
+                const uint32_t c0_9 = 0x3f666666u; // 0.9f
                  // smokeWind;
                 const uint32_t product2 = bozo::fmul(ctx, product, c0_7);
-                c0_1 = call.read<uint32_t>(0x4fa6d8); // 0.1f
+                c0_1 = 0x3dcccccdu; // 0.1f
                 const uint32_t product3 = bozo::fmul(ctx, product, c0_9);
                 f[1] = product2;
                 f[3] = product3;
@@ -6501,7 +6501,7 @@ field:
                     const uint32_t product7 = bozo::fmul(ctx, velocityX, velocityX);
                     velocityZ = as<Fx>(fxSaved - 0x2c90)->velocityZ;
                     const uint32_t product8 = bozo::fmul(ctx, velocityY, velocityY);
-                    const uint32_t c0_01 = call.read<uint32_t>(0x4fa6dc); // 0.01f
+                    const uint32_t c0_01 = 0x3c23d70au; // 0.01f
                     const uint32_t product9 = bozo::fmul(ctx, velocityZ, velocityZ);
                     c0_875 = 0x3f600000u;
                     const uint32_t sum = bozo::fadd(ctx, product7, product8);
@@ -6664,7 +6664,7 @@ ground:
                 const uint32_t product14 = bozo::fmul(ctx, velocityX2, velocityX2);
                 const uint32_t velocityZ2 = as<Fx>(fxSaved - 0x2c90)->velocityZ;
                 const uint32_t product15 = bozo::fmul(ctx, velocityY2, velocityY2);
-                const uint32_t c0_001 = call.read<uint32_t>(0x4fa6e0); // 0.001f
+                const uint32_t c0_001 = 0x3a83126fu; // 0.001f
                 const uint32_t product16 = bozo::fmul(ctx, velocityZ2, velocityZ2);
                 const uint32_t sum7 = bozo::fadd(ctx, product14, product15);
                 const uint32_t sum8 = bozo::fadd(ctx, sum7, product16);
@@ -6702,7 +6702,7 @@ checkBoth:
     f[1] = velocitySumZ2;
     if (call.reg64(v0) != 0)
     {
-        cminus1eminus05 = call.read<uint32_t>(0x4fa6e4); // -1e-05f
+        cminus1eminus05 = 0xb727c5acu; // -1e-05f
         f[0] = cminus1eminus05;
         bozo::fcompare(ctx, bozo::ps2f::lt(velocitySumZ2, cminus1eminus05));
         call.move(a0, s3);
@@ -7058,7 +7058,7 @@ fogRead:
     {
         {
             const uint32_t fogFar2 = as<ParticleUpdateRainViewportFrame>(call.sp())->fogFar;
-            c3400 = call.read<uint32_t>(0x4fa744); // 3400.0f
+            c3400 = 0x45548000u; // 3400.0f
             const uint32_t fogNear2 = as<ParticleUpdateRainViewportFrame>(call.sp())->fogNear;
             c400 = 0x43c80000u;
             const uint32_t difference = bozo::fsub(ctx, fogFar2, c3400);
@@ -7192,7 +7192,7 @@ rainPlaced:
             const uint32_t difference3 = bozo::fsub(ctx, rainPointX2, sum5);
             const uint32_t difference4 = bozo::fsub(ctx, rainPointY, sum6);
             rainHandle2 = sdata->RainHandle;
-            c0_0125 = call.read<uint32_t>(0x4fa748); // 0.0125f
+            c0_0125 = 0x3c4ccccdu; // 0.0125f
             const uint32_t difference5 = bozo::fsub(ctx, rainPointZ, sum7);
             f[0] = c0_0125;
             f[2] = difference4;
@@ -7823,7 +7823,7 @@ checkScale:
     }
     {
         const uint32_t difference3 = bozo::fsub(ctx, f[22], f[3]);
-        const uint32_t c0_2 = call.read<uint32_t>(0x4fa6f0); // 0.2f
+        const uint32_t c0_2 = 0x3e4ccccdu; // 0.2f
         const uint32_t root = bozo::fsqrt(ctx, f[22]);
         const uint32_t dragRampAge2 = as<Fx>(call.reg(s0))->dragRampAge;
         const uint32_t asFloat = bozo::ps2f::fromInt(dragRampAge2);
@@ -9414,7 +9414,7 @@ givenAxis:
     tmb::decomp::lifted::st128(call, call.sp(), &call.ctx->r[v0]);
     call.leave(a1, call.sp() + offsetof(ParticleElectricArcOnSphereFrame, basis));
 basis:
-    f[20] = call.read<uint32_t>(0x4fa708); // 0.866025f
+    f[20] = 0x3f5db3d0u; // 0.866025f
     as<ParticleElectricArcOnSphereFrame>(call.sp())->row0Ptr = call.reg(a1);
     call.move(a0, a1);
     call.move(a1, sp);
@@ -9466,7 +9466,7 @@ afterScaleRow2:
             call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, call.reg(seed), call.reg(s0)));
             call.leave(at, 0x3fc00000); // 1.5f
             f[1] = 0x3fc00000u;
-            f[2] = call.read<uint32_t>(0x4fa70c); // 6.28319f
+            f[2] = 0x40c90fdbu; // 6.28319f
             f[0] = call.reg(s2);
             call.leave(seed, call.reg(s0) + 0x3039);
             call.write<uint32_t>(call.reg(point) + 0xc, f[0]);
@@ -9830,7 +9830,7 @@ afterRand:
             const uint64_t v1Value4 = v1Value3 & 0x7fffffull;
             f[1] = 0x3f800000u;
             const uint64_t v1Value5 = v1Value4 | 0x3f800000ull;
-            f[0] = call.read<uint32_t>(0x4fa6b0); // 6.28319f
+            f[0] = 0x40c90fdbu; // 6.28319f
             const uint64_t v1Value6 = v1Value5 << 32;
             const uint64_t v1Value7 = static_cast<uint64_t>(static_cast<int64_t>(v1Value6) >> 32);
             {
@@ -11836,11 +11836,11 @@ TMB_ROUTINE(0x1e8238, "particlePrecipitationCreate__Fb", calls, none)
             as<Fx>(call.reg(t6) - 0x20)->packet[5].z = 0;
             as<Fx>(call.reg(t6) - 0x20)->packet[5].w = 0x6c0e0008u;
             const uint32_t oldRainView = call.reg(t6) + 0x40;
-            cminus0_03 = call.read<uint32_t>(0x4fa714); // -0.03f
+            cminus0_03 = 0xbcf5c28fu; // -0.03f
             f[1] = cminus0_03;
             sdata->oldRainView = oldRainView;
             const uint32_t rainPos = oldRainView + 0x40;
-            cminus0_02 = call.read<uint32_t>(0x4fa718); // -0.02f
+            cminus0_02 = 0xbca3d70au; // -0.02f
             f[0] = cminus0_02;
             sdata->rainPos = rainPos;
             const uint32_t rainThresholds = rainPos + 0x10;
@@ -11864,26 +11864,26 @@ TMB_ROUTINE(0x1e8238, "particlePrecipitationCreate__Fb", calls, none)
         }
         if (call.reg64(s1) != 0)
         {
-            cminus1_3 = call.read<uint32_t>(0x4fa71c); // -1.3f
+            cminus1_3 = 0xbfa66666u; // -1.3f
             f[0] = cminus1_3;
             as<Fx>(fx5 - 0xc0)->packet[12].z = cminus1_3;
         }
         else
         {
         snowFall:
-            cminus0_12 = call.read<uint32_t>(0x4fa720); // -0.12f
+            cminus0_12 = 0xbdf5c28fu; // -0.12f
             f[0] = cminus0_12;
             as<Fx>(call.reg(t6) - 0xc0)->packet[12].z = cminus0_12;
         }
     fallSet:
         {
             as<Fx>(call.reg(t6) - 0xc0)->packet[12].w = 0;
-            c0_11 = call.read<uint32_t>(0x4fa724); // 0.11f
+            c0_11 = 0x3de147aeu; // 0.11f
             f[3] = c0_11;
             const uint32_t fx6 = call.reg(t6) + 0x10;
-            c0_21 = call.read<uint32_t>(0x4fa728); // 0.21f
+            c0_21 = 0x3e570a3du; // 0.21f
             f[0] = c0_21;
-            c0_543211 = call.read<uint32_t>(0x4fa72c); // 0.543211f
+            c0_543211 = 0x3f0b0fe0u; // 0.543211f
             f[1] = c0_543211;
             f[2] = 0x42a00000u;
             as<Fx>(fx6 - 0xd0)->packet[13].x = c0_11;
@@ -11926,10 +11926,10 @@ TMB_ROUTINE(0x1e8238, "particlePrecipitationCreate__Fb", calls, none)
         }
     scale:
         {
-            c1_87654 = call.read<uint32_t>(0x4fa730); // 1.87654f
+            c1_87654 = 0x3ff03291u; // 1.87654f
             f[3] = c1_87654;
             const uint32_t fx7 = call.reg(t6) + 0x10;
-            c1_76543 = call.read<uint32_t>(0x4fa734); // 1.76543f
+            c1_76543 = 0x3fe1f9aeu; // 1.76543f
             f[2] = c1_76543;
             f[0] = 0x3f800000u;
             f[1] = 0x43f00000u;
@@ -14422,9 +14422,9 @@ TMB_ROUTINE(0x1e19d8, "kitePacketInit__FP13_ParticleType", calls, none)
         bozo_break(call.ram, call.ctx, call.rt, 0x7);
     }
 constants:
-    c0_501961 = call.read<uint32_t>(0x4fa6a0); // 0.501961f
+    c0_501961 = 0x3f008081u; // 0.501961f
     sizeMin = as<Fx>(call.reg(a0))->sizeMin;
-    c522352 = call.read<uint32_t>(0x4fa6a4); // 522352.0f
+    c522352 = 0x48ff0e00u; // 522352.0f
     as<Fx>(call.reg(cursor) - 0x1030)->packet[265].z = sizeMin;
     as<Fx>(call.reg(cursor) - 0x1030)->packet[266].x = c0_501961;
     as<Fx>(call.reg(cursor) - 0x1030)->packet[265].w = f[3];
@@ -14436,7 +14436,7 @@ constants:
     lifetime = static_cast<uint64_t>(static_cast<int16_t>(as<Fx>(call.reg(a0))->lifetime));
     call.leave64(v0, lifetime);
     {
-        const uint32_t cminus0_67 = call.read<uint32_t>(0x4fa6a8); // -0.67f
+        const uint32_t cminus0_67 = 0xbf2b851fu; // -0.67f
         const uint32_t f0Value = static_cast<uint32_t>(lifetime);
         const uint32_t asFloat = bozo::ps2f::fromInt(f0Value);
         as<Fx>(call.reg(cursor) - 0x1030)->packet[267].w = call.reg(t5);
@@ -15304,7 +15304,7 @@ scales:
     lifetime = static_cast<uint64_t>(static_cast<int16_t>(as<Fx>(call.reg(type))->lifetime));
     call.leave64(v0, lifetime);
     {
-        const uint32_t c0_99 = call.read<uint32_t>(0x4fa6ac); // 0.99f
+        const uint32_t c0_99 = 0x3f7d70a4u; // 0.99f
         const uint32_t quotient = bozo::fdiv(ctx, 0x3f800000u, asFloat3);
         const uint32_t f1Value = static_cast<uint32_t>(lifetime);
         const uint32_t asFloat2 = bozo::ps2f::fromInt(f1Value);
@@ -17485,7 +17485,7 @@ moveZ:
     }
     {
         const uint32_t product17 = bozo::fmul(ctx, f[1], f[22]);
-        const uint32_t cminus1eminus05 = call.read<uint32_t>(0x4fa6e8); // -1e-05f
+        const uint32_t cminus1eminus05 = 0xb727c5acu; // -1e-05f
         bozo::fcompare(ctx, bozo::ps2f::lt(product17, cminus1eminus05));
         f[0] = cminus1eminus05;
         f[1] = product17;
@@ -17569,7 +17569,7 @@ moveZ:
         tmb::decomp::lifted::ld128(call, (call.sp() + offsetof(ParticleMoveFrame, savedT0)), &call.ctx->r[t0]);
         if (call.reg64(v1) != 0)
         {
-            f[7] = call.read<uint32_t>(0x4fa6ec); // 0.98f
+            f[7] = 0x3f7ae148u; // 0.98f
         }
     friction:
         {

@@ -339,8 +339,8 @@ afterAllocPedDbId:
     afterMathfRotationFromPointToPoint:
         headingOrOffsetZ = as<BurnManSpawnFrame>(call.sp())->headingOrOffsetZ;
         f[0] = headingOrOffsetZ;
-        f[12] = call.read<uint32_t>(0x4f763c); // 0.00523599f
-        f[13] = call.read<uint32_t>(0x4f7640); // 0.0122173f
+        f[12] = 0x3bab92a7u; // 0.00523599f
+        f[13] = 0x3c482b17u; // 0.0122173f
         as<HierCsPool>(wordSaved)->yaw = headingOrOffsetZ;
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf)) return;
     afterMathfRandf:
@@ -389,7 +389,7 @@ afterAllocPedDbId:
             const uint32_t ped2 = fieldAt<&BurnMan::ped>(self + 0x30);
             positionZ2 = bozo::fsub(ctx, positionZ, f[21]);
             f[0] = positionZ2;
-            speed = call.read<uint32_t>(0x4f7644); // 0.4f
+            speed = 0x3ecccccdu; // 0.4f
             f[1] = speed;
             f[12] = 0x3fc00000u;
             const uint32_t handle = ped2 + 0x34;
@@ -591,8 +591,8 @@ afterAllocPedDbId:
     afterMathfRotationFromPointToPoint:
         directionHeading = as<BurnManSpawnLocFrame>(call.sp())->directionHeading;
         f[0] = directionHeading;
-        f[12] = call.read<uint32_t>(0x4f7648); // 0.00523599f
-        f[13] = call.read<uint32_t>(0x4f764c); // 0.0122173f
+        f[12] = 0x3bab92a7u; // 0.00523599f
+        f[13] = 0x3c482b17u; // 0.0122173f
         as<HierCsPool>(csSaved)->yaw = directionHeading;
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf)) return;
     afterMathfRandf:
@@ -606,7 +606,7 @@ afterAllocPedDbId:
     afterHdReparentCsGrid:
         {
             const uint32_t ped = as<BurnMan>(burnManSaved)->ped;
-            speed = call.read<uint32_t>(0x4f7650); // 0.4f
+            speed = 0x3ecccccdu; // 0.4f
             f[0] = speed;
             as<BurnMan>(burnManSaved)->fallTime = f[20];
             const uint32_t handle = ped + 0x34;
@@ -942,7 +942,7 @@ afterHdHatTest:
             fallTime2 = as<BurnMan>(self)->fallTime;
             const uint32_t f3Value = call.reg(v0);
             asFloat3 = bozo::ps2f::fromInt(f3Value);
-            cminus16_1 = call.read<uint32_t>(0x4f7654); // -16.1f
+            cminus16_1 = 0xc180cccdu; // -16.1f
             const uint32_t sum2 = bozo::fadd(ctx, fallTime2, fallTime2);
             f[0] = sum2;
             f[6] = cminus16_1;
@@ -988,14 +988,14 @@ afterHdHatTest:
     if (wide(v0Value) == 0)
     {
         f[20] = 0;
-        f[14] = call.read<uint32_t>(0x4f7658); // 0.02f
-        f[15] = call.read<uint32_t>(0x4f765c); // 0.001f
+        f[14] = 0x3ca3d70au; // 0.02f
+        f[15] = 0x3a83126fu; // 0.001f
         f[13] = 0u;
         if (call.callGuest(8, kSmoothEasyIn, kSlowed)) return;
     slowed:
         speed = f[0];
         f[1] = speed;
-        c0_15 = call.read<uint32_t>(0x4f7660); // 0.15f
+        c0_15 = 0x3e19999au; // 0.15f
         f[0] = c0_15;
         bozo::fcompare(ctx, bozo::ps2f::lt(speed, c0_15));
         as<BurnMan>(self)->speed = speed;
@@ -1236,7 +1236,7 @@ measured:
     newAngleBounded:
         angle2 = as<BurnManUpdateHeadingFrame>(call.sp())->angle;
         f[1] = angle2;
-        c0_349066 = call.read<uint32_t>(0x4f7664); // 0.349066f
+        c0_349066 = 0x3eb2b8c3u; // 0.349066f
         f[2] = c0_349066;
         f[0] = angle2 & 0x7FFFFFFFu;
         bozo::fcompare(ctx, bozo::ps2f::lt(c0_349066, f[0]));
@@ -1255,8 +1255,8 @@ measured:
             }
             as<HierCsPool>(wordSaved)->yaw = f[0];
         }
-        f[12] = call.read<uint32_t>(0x4f7668); // 0.00523599f
-        f[13] = call.read<uint32_t>(0x4f766c); // 0.0122173f
+        f[12] = 0x3bab92a7u; // 0.00523599f
+        f[13] = 0x3c482b17u; // 0.0122173f
          if (call.callGuest(8, kMathfRandf, kNewRate)) return;
     newRate:
         turnRate = f[0];
@@ -1285,7 +1285,7 @@ direction:
 angleBounded:
     angle4 = as<BurnManUpdateHeadingFrame>(call.sp())->angle;
     f[3] = angle4;
-    c0_610865 = call.read<uint32_t>(0x4f7670); // 0.610865f
+    c0_610865 = 0x3f1c61abu; // 0.610865f
     f[1] = c0_610865;
     f[0] = angle4 & 0x7FFFFFFFu;
     bozo::fcompare(ctx, bozo::ps2f::lt(c0_610865, f[0]));
@@ -1416,7 +1416,7 @@ groundRotation:
     savedF02 = as<BurnManUpdateTippingOverFrame>(call.sp())->savedF0;
     call.move(a0, s0);
     {
-        const uint32_t c1_5708 = call.read<uint32_t>(0x4f7674); // 1.5708f
+        const uint32_t c1_5708 = 0x3fc90fdbu; // 1.5708f
         const uint32_t difference = bozo::fsub(ctx, savedF02, c1_5708);
         as<BurnManUpdateTippingOverFrame>(call.sp())->savedF0 = difference;
         f[0] = difference;
@@ -1433,7 +1433,7 @@ groundBounded:
     if (bozo::fcond(ctx))
     {
         tipSpeed = as<BurnMan>(self)->tipSpeed;
-        c0_00174533 = call.read<uint32_t>(0x4f7678); // 0.00174533f
+        c0_00174533 = 0x3ae4c389u; // 0.00174533f
         call.move(a0, s0);
         {
             const uint32_t difference2 = bozo::fsub(ctx, tipSpeed, c0_00174533);

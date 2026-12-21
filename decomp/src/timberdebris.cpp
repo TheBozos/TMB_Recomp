@@ -526,7 +526,7 @@ TMB_ROUTINE(0x189650, "BlowDebris__16TimberDebrisPoolP12DestructiblefP8_fvectorP
         return;
     }
     call.open64(0x70, {{s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {ra, 0x50}, {s0, 0x10}});
-    c0_01 = call.read<uint32_t>(0x4f93dc); // 0.01f
+    c0_01 = 0x3c23d70au; // 0.01f
     f[0] = c0_01;
     as<TimberDebrisPoolBlowDebrisFrame>(call.sp())->savedF20 = f[20];
     f[20] = f[12];
@@ -537,7 +537,7 @@ TMB_ROUTINE(0x189650, "BlowDebris__16TimberDebrisPoolP12DestructiblefP8_fvectorP
     takeHitDat = call.reg(s3);
     if (bozo::fcond(ctx))
     {
-        f[20] = call.read<uint32_t>(0x4f93e0); // 0.1f
+        f[20] = 0x3dcccccdu; // 0.1f
     }
     {
         const uint64_t timberDebrisPool = call.reg64(a0);
@@ -617,8 +617,8 @@ afterMathfScaleVector:
     call.leave(a0, call.reg(s0) + 0x10);
     f[12] = 0;
     call.move(a3, s1);
-    f[13] = call.read<uint32_t>(0x4f93e4); // 0.7f
-    f[14] = call.read<uint32_t>(0x4f93e8); // 0.65f
+    f[13] = 0x3f333333u; // 0.7f
+    f[14] = 0x3f266666u; // 0.65f
     call.move(a1, sp);
     if (call.callGuest(8, kResolveCollision, kAfterResolveCollision)) return;
 afterResolveCollision:
@@ -766,7 +766,7 @@ afterClearForces:
     if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct)) return;
 afterMathfDotProduct:
     {
-        c0_02 = call.read<uint32_t>(0x4f93ec); // 0.02f
+        c0_02 = 0x3ca3d70au; // 0.02f
         const uint32_t out = call.sp() + offsetof(TimberDebrisUpdateFrame, upVelocity);
         const uint32_t cs2 = as<TimberDebris>(timberDebrisSaved)->cs;
         f[12] = bozo::fmul(ctx, f[0], c0_02);
@@ -801,9 +801,9 @@ afterTestHAT1:
     {
         {
             const uint32_t cs4 = as<TimberDebris>(timberDebrisSaved)->cs;
-            f[13] = call.read<uint32_t>(0x4f93f0); // 0.7f
+            f[13] = 0x3f333333u; // 0.7f
             const uint64_t normal2 = call.reg64(s2);
-            f[14] = call.read<uint32_t>(0x4f93f4); // 0.65f
+            f[14] = 0x3f266666u; // 0.65f
             const uint32_t point = cs4 + 0x10;
             f[12] = f[21];
             call.leave(a1, point);
@@ -871,9 +871,9 @@ afterTestHAT2:
         {
             f[12] = 0x3e800000u;
             const uint64_t normal3 = call.reg64(s2);
-            f[13] = call.read<uint32_t>(0x4f93f8); // 0.7f
+            f[13] = 0x3f333333u; // 0.7f
             const uint64_t s4Value3 = call.reg64(s4);
-            f[14] = call.read<uint32_t>(0x4f93fc); // 0.65f
+            f[14] = 0x3f266666u; // 0.65f
             const uint64_t point2 = call.reg64(s0);
             call.leave(at, 0x3e800000);
             call.leave64(a0, s4Value3);
@@ -883,7 +883,7 @@ afterTestHAT2:
         if (call.callGuest(8, kResolveCollision, kAfterResolveCollision2)) return;
     afterResolveCollision2:
         call.move(a0, s3);
-        f[12] = call.read<uint32_t>(0x4f9400); // 0.87f
+        f[12] = 0x3f5eb852u; // 0.87f
         call.move(a1, a0);
         if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector3)) return;
     afterMathfScaleVector3:
@@ -894,7 +894,7 @@ afterTestHAT2:
             const uint32_t product = bozo::fmul(ctx, velocityX, velocityX);
             const uint32_t velocityZ = as<TimberDebris>(call.reg(v0) - 0xc0)->body[0].velocityZ;
             const uint32_t product2 = bozo::fmul(ctx, velocityY, velocityY);
-            const uint32_t c0_8 = call.read<uint32_t>(0x4f9404); // 0.8f
+            const uint32_t c0_8 = 0x3f4ccccdu; // 0.8f
             const uint32_t product3 = bozo::fmul(ctx, velocityZ, velocityZ);
             const uint32_t sum = bozo::fadd(ctx, product, product2);
             const uint32_t sum2 = bozo::fadd(ctx, sum, product3);

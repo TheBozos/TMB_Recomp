@@ -3037,31 +3037,31 @@ heading:
     if (call.callGuest(8, kGetRelativeHeading, kOffBy)) return;
 offBy:
     f[21] = f[0] & 0x7FFFFFFFu;
-    c0_349066 = call.read<uint32_t>(0x4f72b4); // 0.349066f
+    c0_349066 = 0x3eb2b8c3u; // 0.349066f
     f[0] = c0_349066;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[21], c0_349066));
     f[13] = f[20];
     if (bozo::fcond(ctx))
     {
-        f[14] = call.read<uint32_t>(0x4f72b8); // 0.03f
+        f[14] = 0x3cf5c28fu; // 0.03f
         f[12] = call.read<uint32_t>(call.reg(s0) + 0x68);
     }
     else
     {
-        c0_785398 = call.read<uint32_t>(0x4f72bc); // 0.785398f
+        c0_785398 = 0x3f490fdbu; // 0.785398f
         f[0] = c0_785398;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[21], c0_785398));
         f[12] = call.read<uint32_t>(call.reg(s0) + 0x68);
         if (bozo::fcond(ctx))
         {
-            f[14] = call.read<uint32_t>(0x4f72c0); // 0.05f
+            f[14] = 0x3d4ccccdu; // 0.05f
              goto turn;
         }
         f[13] = f[20];
-        f[14] = call.read<uint32_t>(0x4f72c4); // 0.1f
+        f[14] = 0x3dcccccdu; // 0.1f
     }
 turn:
-    f[15] = call.read<uint32_t>(0x4f72c8); // 0.0001f
+    f[15] = 0x38d1b717u; // 0.0001f
      if (call.callGuest(8, kSmoothEasyInAngleTC, kTurned)) return;
 turned:
     call.write<uint32_t>(call.reg(s0) + 0x68, f[0]);
@@ -3070,14 +3070,14 @@ turned:
     if (call.callGuest(8, kMathfRotMatrixH, kRotated)) return;
 rotated:
     pointDistSq = as<AttractPed>(attractPedSaved)->pointDistSq;
-    c2500 = call.read<uint32_t>(0x4f72cc); // 2500.0f
+    c2500 = 0x451c4000u; // 2500.0f
     f[0] = c2500;
     bozo::fcompare(ctx, bozo::ps2f::lt(pointDistSq, c2500));
     // type: s1 Pedestrian_s_animConfig
     f[1] = as<Pedestrian_s_animConfig>(config)->moveSpeed;
     if (!bozo::fcond(ctx))
     {
-        c0_436332 = call.read<uint32_t>(0x4f72d0); // 0.436332f
+        c0_436332 = 0x3edf66f3u; // 0.436332f
         f[0] = c0_436332;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[21], c0_436332));
         if (!bozo::fcond(ctx))
@@ -3294,10 +3294,10 @@ atTurn:
         call.leave(v1, v1Value7);
     }
 face:
-    c0_7853 = call.read<uint32_t>(0x4f72dc); // 0.7853f
+    c0_7853 = 0x3f49096cu; // 0.7853f
     f[12] = as<HierCsPool>(node)->yaw;
-    f[14] = call.read<uint32_t>(0x4f72e0); // 0.03f
-    f[15] = call.read<uint32_t>(0x4f72e4); // 0.0001f
+    f[14] = 0x3cf5c28fu; // 0.03f
+    f[15] = 0x38d1b717u; // 0.0001f
     f[13] = bozo::fmul(ctx, f[0], c0_7853);
     if (call.callGuest(8, kSmoothEasyInAngleTC, kFacing)) return;
 facing:
@@ -3356,31 +3356,31 @@ heading:
     if (call.callGuest(8, kGetRelativeHeading, kOffBy)) return;
 offBy:
     f[21] = f[0] & 0x7FFFFFFFu;
-    c0_349066 = call.read<uint32_t>(0x4f72e8); // 0.349066f
+    c0_349066 = 0x3eb2b8c3u; // 0.349066f
     f[0] = c0_349066;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[21], c0_349066));
     f[13] = f[20];
     if (bozo::fcond(ctx))
     {
-        f[14] = call.read<uint32_t>(0x4f72ec); // 0.03f
+        f[14] = 0x3cf5c28fu; // 0.03f
         f[12] = as<HierCsPool>(node)->yaw;
     }
     else
     {
-        c0_785398 = call.read<uint32_t>(0x4f72f0); // 0.785398f
+        c0_785398 = 0x3f490fdbu; // 0.785398f
         f[0] = c0_785398;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[21], c0_785398));
         f[12] = as<HierCsPool>(node)->yaw;
         if (bozo::fcond(ctx))
         {
-            f[14] = call.read<uint32_t>(0x4f72f4); // 0.05f
+            f[14] = 0x3d4ccccdu; // 0.05f
              goto turn;
         }
         f[13] = f[20];
-        f[14] = call.read<uint32_t>(0x4f72f8); // 0.1f
+        f[14] = 0x3dcccccdu; // 0.1f
     }
 turn:
-    f[15] = call.read<uint32_t>(0x4f72fc); // 0.0001f
+    f[15] = 0x38d1b717u; // 0.0001f
      if (call.callGuest(8, kSmoothEasyInAngleTC, kTurned)) return;
 turned:
     as<HierCsPool>(node)->yaw = f[0];
@@ -3388,7 +3388,7 @@ turned:
     call.leave(a0, node + 0x20);
     if (call.callGuest(8, kMathfRotMatrixH, kRotated)) return;
 rotated:
-    c0_436332 = call.read<uint32_t>(0x4f7300); // 0.436332f
+    c0_436332 = 0x3edf66f3u; // 0.436332f
     bozo::fcompare(ctx, bozo::ps2f::lt(f[21], c0_436332));
     // type: s0 Pedestrian_s_animConfig
     moveSpeed = as<Pedestrian_s_animConfig>(pedestrian_s_animConfig)->moveSpeed;
@@ -3397,7 +3397,7 @@ rotated:
     {
         animSpeed = as<Pedestrian_s_animConfig>(pedestrian_s_animConfig)->animSpeed;
         f[12] = as<AttractPed>(self)->speed;
-        f[14] = call.read<uint32_t>(0x4f7304); // 0.3f
+        f[14] = 0x3e99999au; // 0.3f
         f[13] = bozo::fmul(ctx, animSpeed, moveSpeed);
     }
     else
@@ -3405,9 +3405,9 @@ rotated:
         turnScale = as<Pedestrian_s_animConfig>(pedestrian_s_animConfig)->turnScale;
         f[12] = as<AttractPed>(self)->speed;
         f[13] = bozo::fmul(ctx, turnScale, moveSpeed);
-        f[14] = call.read<uint32_t>(0x4f7308); // 0.01f
+        f[14] = 0x3c23d70au; // 0.01f
     }
-    f[15] = call.read<uint32_t>(0x4f730c); // 0.0001f
+    f[15] = 0x38d1b717u; // 0.0001f
      if (call.callGuest(8, kSmoothEasyInTC, kSped)) return;
 sped:
     {
@@ -3574,7 +3574,7 @@ closest:
     }
     if (v0Value == 0)
         goto noVehicle;
-    f[12] = call.read<uint32_t>(0x4f7310); // 2.79253f
+    f[12] = 0x4032b8c3u; // 2.79253f
     call.move(a0, s0);
     call.move(a1, s1);
     call.move(a2, s3);
@@ -3598,13 +3598,13 @@ stood:
     f[1] = as<AttractPedRunnerUpdateStateFrame>(call.sp())->closestDistance2;
     if (call.reg64(s2) == 0)
         goto noVehicle;
-    c2025 = call.read<uint32_t>(0x4f7314); // 2025.0f
+    c2025 = 0x44fd2000u; // 2025.0f
     f[0] = c2025;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], c2025));
     call.move(a0, s0);
     if (!bozo::fcond(ctx))
         goto notNear;
-    f[12] = call.read<uint32_t>(0x4f7318); // 2.79253f
+    f[12] = 0x4032b8c3u; // 2.79253f
     call.move(a1, s1);
     call.move(a2, s3);
     if (call.callGuest(8, kIsTargetInFOV, kSeenNear)) return;
@@ -3702,7 +3702,7 @@ notNear:
         speed = as<Vehicle>(vehicle)->speed;
         call.leave(at, 0x45c80000); // 6400.0f
         {
-            const uint32_t c1225 = call.read<uint32_t>(0x4f731c); // 1225.0f
+            const uint32_t c1225 = 0x44992000u; // 1225.0f
             const uint32_t product = bozo::fmul(ctx, speed, 0x45c80000u);
             const uint32_t sum = bozo::fadd(ctx, product, c1225);
             bozo::fcompare(ctx, bozo::ps2f::lt(closestDistance2, sum));
@@ -3713,7 +3713,7 @@ notNear:
         call.move(a2, s3);
         if (!bozo::fcond(ctx))
             goto noVehicle;
-        c2_79253 = call.read<uint32_t>(0x4f7320); // 2.79253f
+        c2_79253 = 0x4032b8c3u; // 2.79253f
         f[20] = c2_79253;
         call.move(a0, s0);
         call.move(a1, s1);
@@ -3784,7 +3784,7 @@ calm:
     f[1] = as<AttractPedRunnerUpdateStateFrame>(call.sp())->closestDistance2;
     if (call.reg64(s2) == 0)
         goto measure;
-    c5625 = call.read<uint32_t>(0x4f7324); // 5625.0f
+    c5625 = 0x45afc800u; // 5625.0f
     f[0] = c5625;
     bozo::fcompare(ctx, bozo::ps2f::lt(c5625, f[1]));
     call.move(a0, s0);
@@ -4104,10 +4104,10 @@ atTurn:
     }
 face:
     // type: s2 HierCsPool
-    c0_7853 = call.read<uint32_t>(0x4f7328); // 0.7853f
+    c0_7853 = 0x3f49096cu; // 0.7853f
     f[12] = as<HierCsPool>(node)->yaw;
-    f[14] = call.read<uint32_t>(0x4f732c); // 0.03f
-    f[15] = call.read<uint32_t>(0x4f7330); // 0.0001f
+    f[14] = 0x3cf5c28fu; // 0.03f
+    f[15] = 0x38d1b717u; // 0.0001f
     f[13] = bozo::fmul(ctx, f[0], c0_7853);
     if (call.callGuest(8, kSmoothEasyInAngleTC, kFacing)) return;
 facing:
@@ -4166,31 +4166,31 @@ heading:
     if (call.callGuest(8, kGetRelativeHeading, kOffBy)) return;
 offBy:
     f[21] = f[0] & 0x7FFFFFFFu;
-    c0_349066 = call.read<uint32_t>(0x4f7334); // 0.349066f
+    c0_349066 = 0x3eb2b8c3u; // 0.349066f
     f[0] = c0_349066;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[21], c0_349066));
     f[13] = f[20];
     if (bozo::fcond(ctx))
     {
-        f[14] = call.read<uint32_t>(0x4f7338); // 0.03f
+        f[14] = 0x3cf5c28fu; // 0.03f
         f[12] = call.read<uint32_t>(node + 0x68);
     }
     else
     {
-        c0_785398 = call.read<uint32_t>(0x4f733c); // 0.785398f
+        c0_785398 = 0x3f490fdbu; // 0.785398f
         f[0] = c0_785398;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[21], c0_785398));
         f[12] = call.read<uint32_t>(node + 0x68);
         if (bozo::fcond(ctx))
         {
-            f[14] = call.read<uint32_t>(0x4f7340); // 0.05f
+            f[14] = 0x3d4ccccdu; // 0.05f
              goto turn;
         }
         f[13] = f[20];
-        f[14] = call.read<uint32_t>(0x4f7344); // 0.1f
+        f[14] = 0x3dcccccdu; // 0.1f
     }
 turn:
-    f[15] = call.read<uint32_t>(0x4f7348); // 0.0001f
+    f[15] = 0x38d1b717u; // 0.0001f
      if (call.callGuest(8, kSmoothEasyInAngleTC, kTurned)) return;
 turned:
     call.write<uint32_t>(node + 0x68, f[0]);
@@ -4198,7 +4198,7 @@ turned:
     call.leave(a0, node + 0x20);
     if (call.callGuest(8, kMathfRotMatrixH, kRotated)) return;
 rotated:
-    c0_436332 = call.read<uint32_t>(0x4f734c); // 0.436332f
+    c0_436332 = 0x3edf66f3u; // 0.436332f
     bozo::fcompare(ctx, bozo::ps2f::lt(f[21], c0_436332));
     // type: s0 Pedestrian_s_animConfig
     moveSpeed = as<Pedestrian_s_animConfig>(pedestrian_s_animConfig)->moveSpeed;
@@ -4207,7 +4207,7 @@ rotated:
     {
         animSpeed = as<Pedestrian_s_animConfig>(pedestrian_s_animConfig)->animSpeed;
         f[12] = as<AttractPed>(self)->speed;
-        f[14] = call.read<uint32_t>(0x4f7350); // 0.002f
+        f[14] = 0x3b03126fu; // 0.002f
         f[13] = bozo::fmul(ctx, animSpeed, moveSpeed);
     }
     else
@@ -4216,9 +4216,9 @@ rotated:
         turnScale = as<Pedestrian_s_animConfig>(pedestrian_s_animConfig)->turnScale;
         f[12] = as<AttractPed>(self)->speed;
         f[13] = bozo::fmul(ctx, turnScale, moveSpeed);
-        f[14] = call.read<uint32_t>(0x4f7354); // 0.01f
+        f[14] = 0x3c23d70au; // 0.01f
     }
-    f[15] = call.read<uint32_t>(0x4f7358); // 0.0001f
+    f[15] = 0x38d1b717u; // 0.0001f
      if (call.callGuest(8, kSmoothEasyInTC, kSped)) return;
 sped:
     {
@@ -4390,13 +4390,13 @@ closest:
     f[1] = as<AttractPedGuardUpdateStateFrame>(call.sp())->closestDistance2;
     if (call.reg64(s1) == 0)
         goto noVehicle;
-    c2025 = call.read<uint32_t>(0x4f735c); // 2025.0f
+    c2025 = 0x44fd2000u; // 2025.0f
     f[0] = c2025;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], c2025));
     call.move(a0, s0);
     if (bozo::fcond(ctx))
     {
-        f[12] = call.read<uint32_t>(0x4f7360); // 2.79253f
+        f[12] = 0x4032b8c3u; // 2.79253f
         call.move(a1, s2);
         call.leave(a2, vehicle + 0x1d0);
         if (call.callGuest(8, kIsTargetInFOV, kSeenNear)) return;
@@ -4520,7 +4520,7 @@ notNear:
     f[0] = call.read<uint32_t>(vehicle + 0x2c4);
     call.leave(at, 0x45c80000); // 6400.0f
     {
-        const uint32_t c1225 = call.read<uint32_t>(0x4f7364); // 1225.0f
+        const uint32_t c1225 = 0x44992000u; // 1225.0f
         const uint32_t product = bozo::fmul(ctx, f[0], 0x45c80000u);
         const uint32_t sum = bozo::fadd(ctx, product, c1225);
         bozo::fcompare(ctx, bozo::ps2f::lt(f[2], sum));
@@ -4531,7 +4531,7 @@ notNear:
     call.move(a0, s0);
     if (!bozo::fcond(ctx))
         goto noVehicle;
-    c2_79253 = call.read<uint32_t>(0x4f7368); // 2.79253f
+    c2_79253 = 0x4032b8c3u; // 2.79253f
     f[20] = c2_79253;
     call.move(a1, s2);
     call.leave(a2, vehicle + 0x1d0);
@@ -4916,10 +4916,10 @@ offBy:
         goto restore;
     }
     // type: s2 HierCsPool
-    c0_0001 = call.read<uint32_t>(0x4f736c); // 0.0001f
+    c0_0001 = 0x38d1b717u; // 0.0001f
     f[20] = c0_0001;
     f[12] = as<HierCsPool>(call.reg(s2))->yaw;
-    f[14] = call.read<uint32_t>(0x4f7370); // 0.03f
+    f[14] = 0x3cf5c28fu; // 0.03f
     f[15] = c0_0001;
     if (call.callGuest(8, kSmoothEasyInAngleTC, kTurned)) return;
 turned:
@@ -4933,7 +4933,7 @@ rotated:
         const uint32_t f15Value = f[20];
         const uint32_t animSpeed = as<Pedestrian_s_animConfig>(pedestrian_s_animConfig)->animSpeed;
         const uint32_t speed = as<AttractPed>(self)->speed;
-        const uint32_t c0_01 = call.read<uint32_t>(0x4f7374); // 0.01f
+        const uint32_t c0_01 = 0x3c23d70au; // 0.01f
         const uint32_t product = bozo::fmul(ctx, animSpeed, moveSpeed);
         f[0] = moveSpeed;
         f[12] = speed;
@@ -4966,7 +4966,7 @@ sped:
 stateThree:
     // type: s1 AttractPed
     // type: s2 HierCsPool
-    c0_436332 = call.read<uint32_t>(0x4f7378); // 0.436332f
+    c0_436332 = 0x3edf66f3u; // 0.436332f
     f[0] = c0_436332;
     bozo::fcompare(ctx, bozo::ps2f::lt(c0_436332, f[1]));
     if (!bozo::fcond(ctx))
@@ -4976,8 +4976,8 @@ stateThree:
     else
     {
         f[12] = as<HierCsPool>(call.reg(s2))->yaw;
-        f[14] = call.read<uint32_t>(0x4f737c); // 0.03f
-        f[15] = call.read<uint32_t>(0x4f7380); // 0.0001f
+        f[14] = 0x3cf5c28fu; // 0.03f
+        f[15] = 0x38d1b717u; // 0.0001f
         f[13] = f[21];
         if (call.callGuest(8, kSmoothEasyInAngleTC, kTurned3)) return;
     turned3:
@@ -4988,7 +4988,7 @@ stateThree:
     rotated3:
         f[1] = as<AttractPed>(self)->pointDistSq;
     }
-    c2500 = call.read<uint32_t>(0x4f7384); // 2500.0f
+    c2500 = 0x451c4000u; // 2500.0f
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], c2500));
     // type: s0 Pedestrian_s_animConfig
     moveSpeed2 = as<Pedestrian_s_animConfig>(pedestrian_s_animConfig)->moveSpeed;
@@ -4997,7 +4997,7 @@ stateThree:
     {
         animSpeed2 = as<Pedestrian_s_animConfig>(pedestrian_s_animConfig)->animSpeed;
         f[12] = as<AttractPed>(self)->speed;
-        f[14] = call.read<uint32_t>(0x4f7388); // 0.01f
+        f[14] = 0x3c23d70au; // 0.01f
         f[13] = bozo::fmul(ctx, animSpeed2, moveSpeed2);
     }
     else
@@ -5006,9 +5006,9 @@ stateThree:
         turnScale = as<Pedestrian_s_animConfig>(pedestrian_s_animConfig)->turnScale;
         f[12] = as<AttractPed>(self)->speed;
         f[13] = bozo::fmul(ctx, turnScale, moveSpeed2);
-        f[14] = call.read<uint32_t>(0x4f738c); // 0.006f
+        f[14] = 0x3bc49ba6u; // 0.006f
     }
-    f[15] = call.read<uint32_t>(0x4f7390); // 0.0001f
+    f[15] = 0x38d1b717u; // 0.0001f
      if (call.callGuest(8, kSmoothEasyInTC, kSped3)) return;
 sped3:
     {
@@ -5166,13 +5166,13 @@ closest:
     f[1] = as<AttractPedSkaterUpdateStateFrame>(call.sp())->closestDistance2;
     if (call.reg64(s0) == 0)
         goto noVehicle;
-    c2025 = call.read<uint32_t>(0x4f7394); // 2025.0f
+    c2025 = 0x44fd2000u; // 2025.0f
     f[0] = c2025;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], c2025));
     call.move(a0, s1);
     if (bozo::fcond(ctx))
     {
-        f[12] = call.read<uint32_t>(0x4f7398); // 2.79253f
+        f[12] = 0x4032b8c3u; // 2.79253f
         call.move(a1, s2);
         call.leave(a2, vehicle + 0x1d0);
         if (call.callGuest(8, kIsTargetInFOV, kSeenNear)) return;
@@ -5206,7 +5206,7 @@ closest:
     f[0] = call.read<uint32_t>(vehicle + 0x2c4);
     call.leave(at, 0x45c80000); // 6400.0f
     {
-        const uint32_t c1225 = call.read<uint32_t>(0x4f739c); // 1225.0f
+        const uint32_t c1225 = 0x44992000u; // 1225.0f
         const uint32_t product = bozo::fmul(ctx, f[0], 0x45c80000u);
         const uint32_t sum = bozo::fadd(ctx, product, c1225);
         bozo::fcompare(ctx, bozo::ps2f::lt(f[2], sum));
@@ -5217,7 +5217,7 @@ closest:
     call.move(a0, s1);
     if (!bozo::fcond(ctx))
         goto noVehicle;
-    c2_79253 = call.read<uint32_t>(0x4f73a0); // 2.79253f
+    c2_79253 = 0x4032b8c3u; // 2.79253f
     f[20] = c2_79253;
     call.move(a1, s2);
     call.leave(a2, vehicle + 0x1d0);
@@ -5522,7 +5522,7 @@ ground:
         else
         {
             {
-                const uint32_t c0_015 = call.read<uint32_t>(0x4f73a8); // 0.015f
+                const uint32_t c0_015 = 0x3c75c28fu; // 0.015f
                 const uint32_t fallSpeed = as<AttractPed>(attractPedSaved)->fallSpeed;
                 const uint32_t product = bozo::fmul(ctx, f[21], c0_015);
                 const uint32_t difference2 = bozo::fsub(ctx, fallSpeed, product);
@@ -5534,10 +5534,10 @@ ground:
             }
             goto setHeight;
         }
-        f[14] = call.read<uint32_t>(0x4f73ac); // 0.1f
+        f[14] = 0x3dcccccdu; // 0.1f
         positionZ5 = as<HierCsPool>(wordSaved)->positionZ;
         f[12] = positionZ5;
-        f[15] = call.read<uint32_t>(0x4f73b0); // 0.001f
+        f[15] = 0x3a83126fu; // 0.001f
         f[13] = bozo::fsub(ctx, positionZ5, f[1]);
         if (call.callGuest(8, kSmoothEasyInTC, kLanded)) return;
     landed:
@@ -5835,7 +5835,7 @@ hit:
         const uint32_t pedestrian2 = as<AttractPed>(attractPedSaved)->pedestrian;
         // type: pedestrian2 Pedestrian
         f[13] = f[20];
-        f[12] = call.read<uint32_t>(0x4f73b4); // 0.6f
+        f[12] = 0x3f19999au; // 0.6f
         const uint32_t cs2 = as<Pedestrian>(pedestrian2)->cs;
         const uint64_t a3Value2 = call.reg64(sp);
         const uint32_t a1Value3 = cs2 + 0x20;
@@ -5967,9 +5967,9 @@ debrisCheck:
             const uint32_t a3Value3 = cs3 + 0x60;
             const uint32_t halDebrisNode = fieldAt<&TheGame::halDebrisNode>(v0Value8 + 0x2fa0);
             const uint32_t a2Value3 = cs3 + 0x10;
-            f[13] = call.read<uint32_t>(0x4f73b8); // 0.1f
-            f[14] = call.read<uint32_t>(0x4f73bc); // 0.01f
-            f[15] = call.read<uint32_t>(0x4f73c0); // 0.02f
+            f[13] = 0x3dcccccdu; // 0.1f
+            f[14] = 0x3c23d70au; // 0.01f
+            f[15] = 0x3ca3d70au; // 0.02f
             call.leave(v0, v0Value8);
             call.leave64(v1, 0x8000ull);
             call.leave(a0, game3);
@@ -6142,7 +6142,7 @@ TMB_ROUTINE(0x10d2a0, "regenPed__10AttractPedb", calls, none)
     if (static_cast<int64_t>(wide(viewCount)) <= 0)
         goto regen;
     {
-        f[20] = call.read<uint32_t>(0x4f73c4); // 90000.0f
+        f[20] = 0x47afc800u; // 90000.0f
         const uint32_t v1Value3 = call.reg(a0) + 0x14c0d0u;
         const uint32_t v0Value8 = call.reg(s1) << 2;
         call.leave(v0, v0Value8);
@@ -6166,7 +6166,7 @@ measured:
     call.move(a1, s0);
     if (bozo::fcond(ctx))
         goto cancelled;
-    f[12] = call.read<uint32_t>(0x4f73c8); // 1.01229f
+    f[12] = 0x3f8192c0u; // 1.01229f
     call.move(a0, s2);
     call.move(a2, s3);
     if (call.callGuest(8, kIsTargetInFOV, kSeen)) return;

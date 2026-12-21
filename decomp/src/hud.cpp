@@ -1069,13 +1069,13 @@ TMB_ROUTINE(0x13d660, "InitAfterDbLoad__3Hud", calls, none)
                 goto L_13d6c8;
         }
     }
-    f[5] = call.read<uint32_t>(0x4f8188); // -1.895f
+    f[5] = 0xbff28f5cu; // -1.895f
     call.leave(v1, 0x68);
-    f[4] = call.read<uint32_t>(0x4f818c); // 3.36f
-    f[0] = call.read<uint32_t>(0x4f8190); // 1.1099f
-    f[1] = call.read<uint32_t>(0x4f8194); // 1.499724f
-    f[2] = call.read<uint32_t>(0x4f8198); // 3.500538f
-    f[3] = call.read<uint32_t>(0x4f819c); // -0.889606f
+    f[4] = 0x40570a3du; // 3.36f
+    f[0] = 0x3f8e1134u; // 1.1099f
+    f[1] = 0x3fbff6f5u; // 1.499724f
+    f[2] = 0x406008d1u; // 3.500538f
+    f[3] = 0xbf63bd38u; // -0.889606f
     call.leave(v0, 0x2f);
     goto L_13d760;
 L_13d6c8:
@@ -1085,27 +1085,27 @@ L_13d6c8:
         if (!taken)
         {
             {
-                radarOffsetX = call.read<uint32_t>(0x4f81a0); // -2.32f
+                radarOffsetX = 0xc0147ae1u; // -2.32f
                 f[11] = radarOffsetX;
-                radarOffsetY = call.read<uint32_t>(0x4f81a4); // 4.16998f
+                radarOffsetY = 0x4085707au; // 4.16998f
                 f[10] = radarOffsetY;
-                radarOffsetZ = call.read<uint32_t>(0x4f81a8); // 0.62f
+                radarOffsetZ = 0x3f1eb852u; // 0.62f
                 f[0] = radarOffsetZ;
                 f[1] = 0x3fe00000u;
-                weaponOffsetY = call.read<uint32_t>(0x4f81ac); // 3.969981f
+                weaponOffsetY = 0x407e142bu; // 3.969981f
                 f[2] = weaponOffsetY;
-                weaponOffsetZ = call.read<uint32_t>(0x4f81b0); // -0.31f
+                weaponOffsetZ = 0xbe9eb852u; // -0.31f
                 f[3] = weaponOffsetZ;
-                radarOffsetSplitX = call.read<uint32_t>(0x4f81b4); // -1.245f
+                radarOffsetSplitX = 0xbf9f5c29u; // -1.245f
                 f[4] = radarOffsetSplitX;
-                radarOffsetSplitY = call.read<uint32_t>(0x4f81b8); // 3.579999f
+                radarOffsetSplitY = 0x40651eb4u; // 3.579999f
                 f[5] = radarOffsetSplitY;
-                radarOffsetSplitZ = call.read<uint32_t>(0x4f81bc); // 1.46f
+                radarOffsetSplitZ = 0x3fbae148u; // 1.46f
                 f[6] = radarOffsetSplitZ;
-                weaponOffsetSplitX = call.read<uint32_t>(0x4f81c0); // 0.76f
+                weaponOffsetSplitX = 0x3f428f5cu; // 0.76f
                 f[7] = weaponOffsetSplitX;
                 f[8] = 0x40600000u;
-                weaponOffsetSplitZ = call.read<uint32_t>(0x4f81c4); // -1.1799f
+                weaponOffsetSplitZ = 0xbf9706f7u; // -1.1799f
                 f[9] = weaponOffsetSplitZ;
                 as<Hud>(self)->radarOffsetX = radarOffsetX;
                 as<Hud>(self)->radarOffsetY = radarOffsetY;
@@ -1126,13 +1126,13 @@ L_13d6c8:
             goto L_13d778;
         }
     }
-    f[5] = call.read<uint32_t>(0x4f81c8); // -1.62f
-    f[4] = call.read<uint32_t>(0x4f81cc); // 6.369872f
+    f[5] = 0xbfcf5c29u; // -1.62f
+    f[4] = 0x40cbd5feu; // 6.369872f
     call.leave(v0, 0x1c);
-    f[0] = call.read<uint32_t>(0x4f81d0); // 1.05f
-    f[1] = call.read<uint32_t>(0x4f81d4); // 1.03f
-    f[2] = call.read<uint32_t>(0x4f81d8); // 5.989817f
-    f[3] = call.read<uint32_t>(0x4f81dc); // -0.54f
+    f[0] = 0x3f866666u; // 1.05f
+    f[1] = 0x3f83d70au; // 1.03f
+    f[2] = 0x40bfac95u; // 5.989817f
+    f[3] = 0xbf0a3d71u; // -0.54f
 L_13d760:
     as<Hud>(self)->radarOffsetX = f[5];
     as<Hud>(self)->radarOffsetY = f[4];
@@ -1402,7 +1402,7 @@ TMB_ROUTINE(0x13c1a8, "updateHealthBar__3Hud", calls, none)
         }
         else
         {
-            c0_01 = call.read<uint32_t>(0x4f8144); // 0.01f
+            c0_01 = 0x3c23d70au; // 0.01f
             f[20] = bozo::fadd(ctx, f[20], c0_01);
             f[0] = as<Hud>(hudSaved)->healthBarLength;
         }
@@ -1427,7 +1427,7 @@ TMB_ROUTINE(0x13c1a8, "updateHealthBar__3Hud", calls, none)
         {
             healthBar3 = as<Hud>(hudSaved)->healthBar;
             call.leave(v0, healthBar3);
-            c0_7 = call.read<uint32_t>(0x4f8148); // 0.7f
+            c0_7 = 0x3f333333u; // 0.7f
             f[0] = c0_7;
             as<hierobject>(healthBar3)->colorB = std::bit_cast<float>(static_cast<uint32_t>(f[21]));
             as<hierobject>(healthBar3)->colorG = std::bit_cast<float>(static_cast<uint32_t>(c0_7));
@@ -1441,16 +1441,16 @@ TMB_ROUTINE(0x13c1a8, "updateHealthBar__3Hud", calls, none)
         call.leave(v0, healthBar4);
         if (bozo::fcond(ctx))
         {
-            c0_72 = call.read<uint32_t>(0x4f814c); // 0.7f
+            c0_72 = 0x3f333333u; // 0.7f
             f[0] = c0_72;
             as<hierobject>(healthBar4)->colorB = std::bit_cast<float>(static_cast<uint32_t>(f[21]));
             as<hierobject>(healthBar4)->colorG = std::bit_cast<float>(static_cast<uint32_t>(c0_72));
             as<hierobject>(healthBar4)->colorR = std::bit_cast<float>(static_cast<uint32_t>(c0_72));
             goto afterHierSetSwitch3;
         }
-        c0_11 = call.read<uint32_t>(0x4f8150); // 0.11f
+        c0_11 = 0x3de147aeu; // 0.11f
         f[0] = c0_11;
-        c0_73 = call.read<uint32_t>(0x4f8154); // 0.7f
+        c0_73 = 0x3f333333u; // 0.7f
         f[1] = c0_73;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[20], c0_11));
         as<hierobject>(call.reg(v0))->colorB = std::bit_cast<float>(static_cast<uint32_t>(f[21]));
@@ -1584,7 +1584,7 @@ afterHierSetSwitch4:
     }
     else
     {
-        c0_012 = call.read<uint32_t>(0x4f8158); // 0.01f
+        c0_012 = 0x3c23d70au; // 0.01f
         f[20] = bozo::fadd(ctx, f[20], c0_012);
         f[0] = as<Hud>(hudSaved)->enemyHealthBarLength;
     }
@@ -1609,7 +1609,7 @@ afterHierSetSwitch4:
     {
         enemyHealthBar2 = as<Hud>(hudSaved)->enemyHealthBar;
         call.leave(v0, enemyHealthBar2);
-        c0_74 = call.read<uint32_t>(0x4f815c); // 0.7f
+        c0_74 = 0x3f333333u; // 0.7f
         f[0] = c0_74;
         as<hierobject>(enemyHealthBar2)->colorB = std::bit_cast<float>(static_cast<uint32_t>(0u));
         as<hierobject>(enemyHealthBar2)->colorG = std::bit_cast<float>(static_cast<uint32_t>(c0_74));
@@ -1623,7 +1623,7 @@ afterHierSetSwitch4:
     call.leave(v0, enemyHealthBar3);
     if (bozo::fcond(ctx))
     {
-        c0_75 = call.read<uint32_t>(0x4f8160); // 0.7f
+        c0_75 = 0x3f333333u; // 0.7f
         f[0] = c0_75;
         // type: v0 hierobject
         as<hierobject>(enemyHealthBar3)->colorB = std::bit_cast<float>(static_cast<uint32_t>(f[4]));
@@ -1631,7 +1631,7 @@ afterHierSetSwitch4:
         as<hierobject>(enemyHealthBar3)->colorR = std::bit_cast<float>(static_cast<uint32_t>(c0_75));
         goto L_13c4b4;
     }
-    c0_76 = call.read<uint32_t>(0x4f8164); // 0.7f
+    c0_76 = 0x3f333333u; // 0.7f
     f[0] = c0_76;
     // type: v0 hierobject
     as<hierobject>(call.reg(v0))->colorB = std::bit_cast<float>(static_cast<uint32_t>(f[4]));
@@ -2351,7 +2351,7 @@ edgeAngle:
     wrapped:
         f[21] = f[0];
     }
-    c0_785 = call.read<uint32_t>(0x4f81e0); // 0.785f
+    c0_785 = 0x3f48f5c3u; // 0.785f
     f[0] = c0_785;
     bozo::fcompare(ctx, bozo::ps2f::lt(c0_785, f[21]));
     if (bozo::fcond(ctx))
@@ -2468,7 +2468,7 @@ checkRim:
             if (call.callGuest(8, kAtan2f, kRimAngle)) return;
         rimAngle:
             {
-                const uint32_t c1_5708 = call.read<uint32_t>(0x4f81e4); // 1.5708f
+                const uint32_t c1_5708 = 0x3fc90fdbu; // 1.5708f
                 const uint32_t sum = bozo::fadd(ctx, f[0], c1_5708);
                 f[1] = c1_5708;
                 f[12] = sum;
@@ -3844,7 +3844,7 @@ toTarget:
         const uint64_t s0Value2 = call.reg64(s0);
         const uint32_t game3 = sdata->game;
         const uint64_t s0Value3 = call.reg64(s0);
-        c0_1 = call.read<uint32_t>(0x4f8204); // 0.1f
+        c0_1 = 0x3dcccccdu; // 0.1f
         f[0] = c0_1;
         const uint32_t v0Value4 = playerIndex2 << 2;
         aimX2 = as<HudBuildReticleStuffFrame>(call.sp())->aimX;
@@ -4955,7 +4955,7 @@ byRange:
     {
         const uint32_t enemiesDialTens = as<Hud>(self)->enemiesDialTens;
         const uint64_t a1Value7 = call.reg64(sp);
-        rotX = call.read<uint32_t>(0x4f8130); // -1.25664f
+        rotX = 0xbfa0d97cu; // -1.25664f
         f[0] = rotX;
         const uint32_t angles9 = enemiesDialTens + 0x10;
         as<HudUpdateCountersFrame>(call.sp())->rotY = 0;
@@ -5097,7 +5097,7 @@ notTens:
         if (c)
             goto eightsNotFromTens;
     }
-    enemiesDialAngle = call.read<uint32_t>(0x4f8134); // -2.51327f
+    enemiesDialAngle = 0xc020d97cu; // -2.51327f
     f[0] = enemiesDialAngle;
     call.leave(a0, call.reg(a0) - call.reg(s2));
     as<Hud>(self)->enemiesDialAngle = enemiesDialAngle;
@@ -5124,7 +5124,7 @@ eightsFromTensAdded:
     call.move(a0, v0);
     if (call.callGuest(8, kDptofp, kEightsFromTensAngle)) return;
 eightsFromTensAngle:
-    enemiesTensDialAngle = call.read<uint32_t>(0x4f8138); // -1.25664f
+    enemiesTensDialAngle = 0xbfa0d97cu; // -1.25664f
     f[1] = enemiesTensDialAngle;
     as<Hud>(self)->enemiesDialTarget = f[0];
     as<Hud>(self)->enemiesTensDialAngle = enemiesTensDialAngle;
@@ -5290,7 +5290,7 @@ notEights:
         if (c)
             goto foursNotFromEights;
     }
-    enemiesDialAngle2 = call.read<uint32_t>(0x4f813c); // -5.02655f
+    enemiesDialAngle2 = 0xc0a0d97cu; // -5.02655f
     f[0] = enemiesDialAngle2;
     call.leave(a0, call.reg(a0) - call.reg(s2));
     as<Hud>(self)->enemiesDialAngle = enemiesDialAngle2;
@@ -5439,7 +5439,7 @@ ones:
             goto onesNotFromFours;
     }
     {
-        enemiesDialAngle3 = call.read<uint32_t>(0x4f8140); // -5.02655f
+        enemiesDialAngle3 = 0xc0a0d97cu; // -5.02655f
         f[0] = enemiesDialAngle3;
         const uint32_t a0Value19 = 4u - call.reg(s2);
         as<Hud>(self)->enemiesDialAngle = enemiesDialAngle3;
@@ -8638,7 +8638,7 @@ above50:
         f[12] = as<Hud>(call.reg(s0))->chargeUpRed;
         f[12] = bozo::ps2f::fromInt(f[12]);
         f[13] = 0x437f0000u;
-        f[14] = call.read<uint32_t>(0x4f81e8); // 0.01f
+        f[14] = 0x3c23d70au; // 0.01f
         f[15] = 0x3f800000u;
         call.leave(at, 0x3f800000);
     }
@@ -8661,7 +8661,7 @@ above75:
     f[12] = as<Hud>(call.reg(s0))->chargeUpGreen;
     f[12] = bozo::ps2f::fromInt(f[12]);
     f[13] = 0;
-    f[14] = call.read<uint32_t>(0x4f81ec); // 0.01f
+    f[14] = 0x3c23d70au; // 0.01f
     call.leave(at, 0x3f800000); // 1.0f
     f[15] = 0x3f800000u;
     as<Hud>(call.reg(s0))->chargeUpRed = call.reg(v0);
@@ -8676,7 +8676,7 @@ above85:
     f[12] = as<Hud>(call.reg(s0))->chargeUpGreen;
     f[12] = bozo::ps2f::fromInt(f[12]);
     f[13] = 0;
-    f[14] = call.read<uint32_t>(0x4f81f0); // 0.01f
+    f[14] = 0x3c23d70au; // 0.01f
     call.leave(at, 0x3f800000); // 1.0f
     f[15] = 0x3f800000u;
     as<Hud>(call.reg(s0))->chargeUpRed = call.reg(v0);
@@ -9878,7 +9878,7 @@ divide:
     {
         f[12] = as<Hud>(call.reg(s0))->overheatRed;
         f[12] = bozo::ps2f::fromInt(f[12]);
-        f[14] = call.read<uint32_t>(0x4f81f4); // 0.01f
+        f[14] = 0x3c23d70au; // 0.01f
         f[13] = 0;
         call.leave(at, 0x3f800000); // 1.0f
         f[15] = 0x3f800000u;
@@ -9903,7 +9903,7 @@ above50:
         {
             const uint32_t overheatRed3 = as<Hud>(call.reg(s0))->overheatRed;
             const uint32_t asFloat = bozo::ps2f::fromInt(overheatRed3);
-            const uint32_t c0_01 = call.read<uint32_t>(0x4f81f8); // 0.01f
+            const uint32_t c0_01 = 0x3c23d70au; // 0.01f
             f[12] = asFloat;
             f[13] = 0x437f0000u;
             f[14] = c0_01;
@@ -9930,7 +9930,7 @@ above75:
     }
     {
         {
-            const uint32_t c0_012 = call.read<uint32_t>(0x4f81fc); // 0.01f
+            const uint32_t c0_012 = 0x3c23d70au; // 0.01f
             const uint32_t overheatRed4 = as<Hud>(call.reg(s0))->overheatRed;
             const uint32_t asFloat2 = bozo::ps2f::fromInt(overheatRed4);
             f[12] = asFloat2;
@@ -9964,7 +9964,7 @@ above85:
     f[12] = as<Hud>(call.reg(s0))->overheatGreen;
     f[12] = bozo::ps2f::fromInt(f[12]);
     f[13] = 0;
-    f[14] = call.read<uint32_t>(0x4f8200); // 0.01f
+    f[14] = 0x3c23d70au; // 0.01f
     call.leave(at, 0x3f800000); // 1.0f
     f[15] = 0x3f800000u;
     as<Hud>(call.reg(s0))->overheatRed = call.reg(v0);
@@ -10640,7 +10640,7 @@ afterRadarRearLarge:
     {
         {
             const uint32_t radarOffsetX = as<Hud>(call.reg(self))->radarOffsetX;
-            const uint32_t c0_15 = call.read<uint32_t>(0x4f8168); // 0.15f
+            const uint32_t c0_15 = 0x3e19999au; // 0.15f
             radarOffsetY = as<Hud>(call.reg(self))->radarOffsetY;
             const uint32_t difference = bozo::fsub(ctx, radarOffsetX, c0_15);
             radarOffsetZ = as<Hud>(call.reg(self))->radarOffsetZ;
@@ -10648,7 +10648,7 @@ afterRadarRearLarge:
         }
         call.leave(at, 0x3e800000); // 0.25f
         {
-            const uint32_t c0_4 = call.read<uint32_t>(0x4f816c); // 0.4f
+            const uint32_t c0_4 = 0x3ecccccdu; // 0.4f
             const uint32_t sum = bozo::fadd(ctx, radarOffsetY, 0x3e800000u);
             as<HudUpdateHUDPositionFrame>(call.sp())->offsetX = f[1];
             const uint32_t difference2 = bozo::fsub(ctx, radarOffsetZ, c0_4);
@@ -10689,9 +10689,9 @@ placeRadar:
         bozo::vu0::madd(ctx, vf[16], ctx->vu0_acc, vf[18], bozo::vu0::bc(vf[0], 3), 14);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13ce98))
         tmb::decomp::lifted::st128(call, call.reg(s0), &vf[16]);
-    f[0] = call.read<uint32_t>(0x4f8170); // 0.509f
-    f[1] = call.read<uint32_t>(0x4f8174); // 0.008f
-    f[2] = call.read<uint32_t>(0x4f8178); // -0.383f
+    f[0] = 0x3f024dd3u; // 0.509f
+    f[1] = 0x3c03126fu; // 0.008f
+    f[2] = 0xbec41893u; // -0.383f
     as<HudUpdateHUDPositionFrame>(call.sp())->offsetX = f[0];
     as<HudUpdateHUDPositionFrame>(call.sp())->offsetY = f[1];
     as<HudUpdateHUDPositionFrame>(call.sp())->offsetZ = f[2];
@@ -10809,12 +10809,12 @@ afterWeaponRearLarge:
     {
         {
             const uint32_t weaponOffsetX = as<Hud>(call.reg(self))->weaponOffsetX;
-            const uint32_t c0_3 = call.read<uint32_t>(0x4f817c); // 0.3f
+            const uint32_t c0_3 = 0x3e99999au; // 0.3f
             const uint32_t weaponOffsetY = as<Hud>(call.reg(self))->weaponOffsetY;
             const uint32_t sum3 = bozo::fadd(ctx, weaponOffsetX, c0_3);
             const uint32_t weaponOffsetZ = as<Hud>(call.reg(self))->weaponOffsetZ;
-            const uint32_t c0_6 = call.read<uint32_t>(0x4f8180); // 0.6f
-            const uint32_t c0_45 = call.read<uint32_t>(0x4f8184); // 0.45f
+            const uint32_t c0_6 = 0x3f19999au; // 0.6f
+            const uint32_t c0_45 = 0x3ee66666u; // 0.45f
             const uint32_t sum4 = bozo::fadd(ctx, weaponOffsetY, c0_6);
             as<HudUpdateHUDPositionFrame>(call.sp())->offsetX = sum3;
             const uint32_t sum5 = bozo::fadd(ctx, weaponOffsetZ, c0_45);

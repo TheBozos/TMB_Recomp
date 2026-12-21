@@ -265,7 +265,7 @@ TMB_ROUTINE(0x10e8e0, "InitBlimpAfter__5Blimp", calls, none)
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
 afterMathfSetFVector1:
     {
-        f[24] = call.read<uint32_t>(0x4f73dc); // -5166.0f
+        f[24] = 0xc5a17000u; // -5166.0f
         f[13] = 0x3f800000u;
         const uint32_t a0Value3 = blimpSaved + 0x20;
         f[12] = f[22];
@@ -275,7 +275,7 @@ afterMathfSetFVector1:
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
 afterMathfSetFVector2:
-    f[21] = call.read<uint32_t>(0x4f73e0); // 3700.0f
+    f[21] = 0x45674000u; // 3700.0f
     call.leave(a0, blimpSaved + 0x40);
     f[12] = f[24];
     f[13] = f[22];
@@ -283,7 +283,7 @@ afterMathfSetFVector2:
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3)) return;
 afterMathfSetFVector3:
     {
-        f[20] = call.read<uint32_t>(0x4f73e4); // 1547.0f
+        f[20] = 0x44c16000u; // 1547.0f
         f[12] = 0xc4ac0000u;
         const uint32_t a0Value4 = blimpSaved + 0x50;
         f[13] = f[21];
@@ -293,19 +293,19 @@ afterMathfSetFVector3:
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4)) return;
 afterMathfSetFVector4:
-    f[12] = call.read<uint32_t>(0x4f73e8); // -1470.0f
+    f[12] = 0xc4b7c000u; // -1470.0f
     call.leave(a0, blimpSaved + 0x60);
     f[13] = f[20];
     f[14] = f[23];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector5)) return;
 afterMathfSetFVector5:
-    f[12] = call.read<uint32_t>(0x4f73ec); // 1377.0f
+    f[12] = 0x44ac2000u; // 1377.0f
     f[13] = f[20];
     call.leave(a0, blimpSaved + 0x70);
     f[14] = f[23];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector6)) return;
 afterMathfSetFVector6:
-    f[12] = call.read<uint32_t>(0x4f73f0); // 1282.0f
+    f[12] = 0x44a04000u; // 1282.0f
     f[13] = f[21];
     call.leave(a0, blimpSaved + 0x80);
     f[14] = f[23];
@@ -548,7 +548,7 @@ TMB_ROUTINE(0x10eae8, "UpdateBlimp__5Blimp", calls, none)
     f[12] = bozo::fsub(ctx, f[1], f[2]);
     if (bozo::fcond(ctx))
     {
-        f[13] = call.read<uint32_t>(0x4f73f4); // 0.01f
+        f[13] = 0x3c23d70au; // 0.01f
     }
      if (call.callGuest(8, kAtan2f, kAfterAtan2f)) return;
 afterAtan2f:
@@ -575,7 +575,7 @@ afterBoundFAngle1:
 afterBoundFAngle2:
     headingDelta2 = as<BlimpUpdateBlimpFrame>(call.sp())->headingDelta;
     f[1] = headingDelta2;
-    cminus0_003 = call.read<uint32_t>(0x4f73f8); // -0.003f
+    cminus0_003 = 0xbb449ba6u; // -0.003f
     f[0] = cminus0_003;
     bozo::fcompare(ctx, bozo::ps2f::lt(headingDelta2, cminus0_003));
     if (!bozo::fcond(ctx))
@@ -584,9 +584,9 @@ afterBoundFAngle2:
     }
     else
     {
-        f[13] = call.read<uint32_t>(0x4f73fc); // 0.003f
-        f[14] = call.read<uint32_t>(0x4f7400); // 0.01f
-        f[15] = call.read<uint32_t>(0x4f7404); // 0.001f
+        f[13] = 0x3b449ba6u; // 0.003f
+        f[14] = 0x3c23d70au; // 0.01f
+        f[15] = 0x3a83126fu; // 0.001f
         f[12] = call.read<uint32_t>(self + 0x18);
         if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn1)) return;
     afterSmoothEasyIn1:
@@ -603,8 +603,8 @@ afterBoundFAngle2:
     }
     call.leave(v0, call.read<uint32_t>(self + 0x30));
     f[13] = as<BlimpUpdateBlimpFrame>(call.sp())->targetHeading;
-    f[14] = call.read<uint32_t>(0x4f7408); // 0.01f
-    f[15] = call.read<uint32_t>(0x4f740c); // 0.001f
+    f[14] = 0x3c23d70au; // 0.01f
+    f[15] = 0x3a83126fu; // 0.001f
     // type: v0 HierCsPool
     f[12] = as<HierCsPool>(call.reg(v0))->yaw;
     if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle)) return;
@@ -627,15 +627,15 @@ afterBoundFAngle3:
 afterMathfRotMatrixRPH:
     headingDelta3 = as<BlimpUpdateBlimpFrame>(call.sp())->headingDelta;
     f[1] = headingDelta3;
-    cminus0_523599 = call.read<uint32_t>(0x4f7410); // -0.523599f
+    cminus0_523599 = 0xbf060a92u; // -0.523599f
     f[0] = cminus0_523599;
     bozo::fcompare(ctx, bozo::ps2f::lt(cminus0_523599, headingDelta3));
     if (bozo::fcond(ctx))
     {
         call.leave(at, 0x3f800000); // 1.0f
         f[13] = 0x3f800000u;
-        f[14] = call.read<uint32_t>(0x4f7414); // 0.005f
-        f[15] = call.read<uint32_t>(0x4f7418); // 0.001f
+        f[14] = 0x3ba3d70au; // 0.005f
+        f[15] = 0x3a83126fu; // 0.001f
         f[12] = call.read<uint32_t>(self + 0x24);
         if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn2)) return;
     afterSmoothEasyIn2:
@@ -854,9 +854,9 @@ afterHdHatTest:
     call.leave(a1, 0x17);
     if (bozo::fcond(ctx))
     {
-        f[13] = call.read<uint32_t>(0x4f741c); // 0.1f
-        f[14] = call.read<uint32_t>(0x4f7420); // 0.03f
-        f[15] = call.read<uint32_t>(0x4f7424); // 0.001f
+        f[13] = 0x3dcccccdu; // 0.1f
+        f[14] = 0x3cf5c28fu; // 0.03f
+        f[15] = 0x3a83126fu; // 0.001f
         f[12] = as<Blimp>(blimpSaved)->speed;
         if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn)) return;
     afterSmoothEasyIn:
@@ -864,10 +864,10 @@ afterHdHatTest:
         call.leave(a0, cs12);
         {
             as<Blimp>(blimpSaved)->speed = f[0];
-            const uint32_t c0_002 = call.read<uint32_t>(0x4f7428); // 0.002f
+            const uint32_t c0_002 = 0x3b03126fu; // 0.002f
              // type: a0 HierCsPool
             const uint32_t pitch = as<HierCsPool>(cs12)->pitch;
-            c0_349066 = call.read<uint32_t>(0x4f742c); // 0.349066f
+            c0_349066 = 0x3eb2b8c3u; // 0.349066f
             const uint32_t sum = bozo::fadd(ctx, pitch, c0_002);
             bozo::fcompare(ctx, bozo::ps2f::lt(c0_349066, sum));
             as<HierCsPool>(cs12)->pitch = sum;

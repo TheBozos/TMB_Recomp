@@ -1060,9 +1060,9 @@ TMB_ROUTINE(0x125f38, "driverInitToPoint__6Driveri", calls, none)
     call.open64(0x40, {{s1, 0x10}, {s2, 0x20}, {ra, 0x30}, {s0, 0x0}});
     {
         {
-            laneOffsetScale = call.read<uint32_t>(0x4f7c2c); // 0.33f
+            laneOffsetScale = 0x3ea8f5c3u; // 0.33f
             f[1] = laneOffsetScale;
-            speedLimit = call.read<uint32_t>(0x4f7c30); // 1.173333f
+            speedLimit = 0x3f962fc9u; // 1.173333f
             f[0] = speedLimit;
             const uint64_t driver = call.reg64(a0);
             const uint64_t a1Value = call.reg64(a1);
@@ -1232,7 +1232,7 @@ TMB_ROUTINE(0x128320, "driverIsVehicleDoneTurning__6Driver", calls, none)
         if (bozo::fcond(ctx))
         {
             {
-                const uint32_t c0_523599 = call.read<uint32_t>(0x4f7cc8); // 0.5235988f
+                const uint32_t c0_523599 = 0x3f060a92u; // 0.5235988f
                 const uint32_t product = bozo::fmul(ctx, f[3], c0_523599);
                 const uint32_t quotient = bozo::fdiv(ctx, product, 0x42c80000u);
                 const uint32_t difference2 = bozo::fsub(ctx, c0_523599, quotient);
@@ -1242,7 +1242,7 @@ TMB_ROUTINE(0x128320, "driverIsVehicleDoneTurning__6Driver", calls, none)
                 f[2] = sum;
             }
         }
-        c0_0872665 = call.read<uint32_t>(0x4f7ccc); // 0.08726647f
+        c0_0872665 = 0x3db2b8c3u; // 0.08726647f
         f[0] = c0_0872665;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[2], c0_0872665));
         if (bozo::fcond(ctx))
@@ -1488,7 +1488,7 @@ TMB_ROUTINE(0x126850, "driverInitPointInfo__6DriverP8_fvector", calls, none)
     f[12] = as<DriverDriverInitPointInfoFrame>(call.sp())->wayX;
     if (bozo::fcond(ctx))
     {
-        wayY = call.read<uint32_t>(0x4f7c4c); // 0.01f
+        wayY = 0x3c23d70au; // 0.01f
         f[0] = wayY;
         as<DriverDriverInitPointInfoFrame>(call.sp())->wayY = wayY;
         f[12] = as<DriverDriverInitPointInfoFrame>(call.sp())->wayX;
@@ -1528,7 +1528,7 @@ afterMathfManhatDist2D:
     as<Driver>(self)->nextLegLength = f[0];
     if (bozo::fcond(ctx))
     {
-        wayY3 = call.read<uint32_t>(0x4f7c50); // 0.01f
+        wayY3 = 0x3c23d70au; // 0.01f
         f[0] = wayY3;
         as<DriverDriverInitPointInfoFrame>(call.sp())->wayY = wayY3;
     }
@@ -1538,7 +1538,7 @@ afterMathfManhatDist2D:
     f[12] = as<DriverDriverInitPointInfoFrame>(call.sp())->wayX;
     if (bozo::fcond(ctx))
     {
-        nextLegLength2 = call.read<uint32_t>(0x4f7c54); // 0.01f
+        nextLegLength2 = 0x3c23d70au; // 0.01f
         f[0] = nextLegLength2;
         as<Driver>(self)->nextLegLength = nextLegLength2;
         f[12] = as<DriverDriverInitPointInfoFrame>(call.sp())->wayX;
@@ -1659,8 +1659,8 @@ afterDriverInitTurnInfo:
             c3 = 0x40400000u;
             const uint32_t f2Value = bodyWidth ^ 0x80000000;
             c6 = 0x40c00000u;
-            c0_333 = call.read<uint32_t>(0x4f7c08); // 0.333f
-            c0_667 = call.read<uint32_t>(0x4f7c0c); // 0.667f
+            c0_333 = 0x3eaa7efau; // 0.333f
+            c0_667 = 0x3f2ac083u; // 0.667f
             const uint32_t product = bozo::fmul(ctx, f2Value, half);
             as<Driver>(self)->losProbeIndex = 4u;
             f[2] = product;
@@ -2179,7 +2179,7 @@ loop2:
     }
     if (bozo::fcond(ctx))
     {
-        f[13] = call.read<uint32_t>(0x4f7c60); // 0.01f
+        f[13] = 0x3c23d70au; // 0.01f
     }
     // type: s2 AttractPoint
     if (call.callGuest(8, kAtan2f, kAfterAtan2f))
@@ -2206,7 +2206,7 @@ afterBoundFAngle:
 afterBoundFAngle2:
     // type: s2 AttractPoint
     headingDiff = as<DriverDriverGetRandomNextPointFrame>(call.sp())->headingDiff;
-    c1_91986 = call.read<uint32_t>(0x4f7c64); // 1.919862f
+    c1_91986 = 0x3ff5be0bu; // 1.919862f
     f[1] = c1_91986;
     f[0] = headingDiff & 0x7FFFFFFFu;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], c1_91986));
@@ -2544,7 +2544,7 @@ TMB_ROUTINE(0x125cd8, "driverInitTurnInfo__6Driver", calls, none)
     }
     goto loop2;
 loop1:
-    c1_309 = call.read<uint32_t>(0x4f7c10); // 1.308997f
+    c1_309 = 0x3fa78d37u; // 1.308997f
     f[0] = c1_309;
     bozo::fcompare(ctx, bozo::ps2f::lt(c1_309, f[21]));
     if (bozo::fcond(ctx))
@@ -2559,7 +2559,7 @@ loop1:
     }
     else
     {
-        c1_0472 = call.read<uint32_t>(0x4f7c14); // 1.047198f
+        c1_0472 = 0x3f860a92u; // 1.047198f
         f[0] = c1_0472;
         bozo::fcompare(ctx, bozo::ps2f::lt(c1_0472, f[21]));
         if (bozo::fcond(ctx))
@@ -2573,7 +2573,7 @@ loop1:
             as<Driver>(driverSaved)->turnSide60 = f[20];
             goto loop2;
         }
-        c0_785398 = call.read<uint32_t>(0x4f7c18); // 0.7853982f
+        c0_785398 = 0x3f490fdbu; // 0.7853982f
         f[0] = c0_785398;
         bozo::fcompare(ctx, bozo::ps2f::lt(c0_785398, f[21]));
         if (bozo::fcond(ctx))
@@ -2587,7 +2587,7 @@ loop1:
             as<Driver>(driverSaved)->turnSide45 = f[20];
             goto loop2;
         }
-        c0_523599 = call.read<uint32_t>(0x4f7c1c); // 0.5235988f
+        c0_523599 = 0x3f060a92u; // 0.5235988f
         f[0] = c0_523599;
         bozo::fcompare(ctx, bozo::ps2f::lt(c0_523599, f[21]));
         if (bozo::fcond(ctx))
@@ -2601,7 +2601,7 @@ loop1:
             as<Driver>(driverSaved)->turnSide30 = f[20];
             goto loop2;
         }
-        c0_261799 = call.read<uint32_t>(0x4f7c20); // 0.2617994f
+        c0_261799 = 0x3e860a92u; // 0.2617994f
         f[0] = c0_261799;
         bozo::fcompare(ctx, bozo::ps2f::lt(c0_261799, f[21]));
         if (bozo::fcond(ctx))
@@ -2615,7 +2615,7 @@ loop1:
             as<Driver>(driverSaved)->turnSide15 = f[20];
             goto loop2;
         }
-        c0_122173 = call.read<uint32_t>(0x4f7c24); // 0.1221731f
+        c0_122173 = 0x3dfa35deu; // 0.1221731f
         f[0] = c0_122173;
         bozo::fcompare(ctx, bozo::ps2f::lt(c0_122173, f[21]));
         if (bozo::fcond(ctx))
@@ -2651,7 +2651,7 @@ afterSinf:
     if (call.callGuest(8, kCosf, kAfterCosf))
         return;
 afterCosf:
-    c1_5708 = call.read<uint32_t>(0x4f7c28); // 1.570796f
+    c1_5708 = 0x3fc90fdbu; // 1.570796f
     f[1] = c1_5708;
     bozo::fcompare(ctx, bozo::ps2f::lt(c1_5708, f[21]));
     f[22] = bozo::fadd(ctx, f[22], f[0]);
@@ -2989,7 +2989,7 @@ L_126474:
     // type: s1 AttractPoint
     {
         const uint32_t a0Value3 = call.reg(a0) << 2;
-        c0_0244444 = call.read<uint32_t>(0x4f7c3c); // 0.02444444f
+        c0_0244444 = 0x3cc83fb7u; // 0.02444444f
         f[1] = c0_0244444;
         const uint32_t attractorPoints2 = call.reg(v1) + a0Value3;
         // type: attractorPoints2 AttractorPoints
@@ -3107,7 +3107,7 @@ TMB_ROUTINE(0x127230, "driverGetNextClosestPointToLookAheadPos__6DriverP8_fvecto
         // type: attractorPoints AttractorPoints
         drivingState = as<Driver>(static_cast<uint32_t>(driver))->drivingState;
         const uint32_t attractPoints = fieldAt<&TheGame::attractPoints>(attractorPoints);
-        f[20] = call.read<uint32_t>(0x4f7c6c); // 1600000000.0f
+        f[20] = 0x4ebebc20u; // 1600000000.0f
         const uint32_t attractPoint = attractPoints + a2Value;
         // type: attractPoint AttractPoint
         const uint32_t links = as<AttractPoint>(attractPoint)->links[0];
@@ -3204,7 +3204,7 @@ afterMathfManhatDist2:
     if (bozo::fcond(ctx))
     {
         call.leave(a1, as<Driver>(driverSaved)->targetPos);
-        f[20] = call.read<uint32_t>(0x4f7c70); // 3.141593f
+        f[20] = 0x40490fdbu; // 3.141593f
         call.leave(s6, 1);
         if (call.callGuest(8, kMathfHeadingFromPointToPoint, kAfterMathfHeadingFromPointToPoint))
             return;
@@ -3481,7 +3481,7 @@ TMB_ROUTINE(0x126008, "driverUpdate__6Driver", calls, none)
         const uint32_t frameTime = as<Vehicle>(vehicle)->frameTime;
         steerRatio = as<Vehicle>(vehicle)->steerRatio;
         const uint32_t modeTime2 = modeTime + frameTime;
-        f[1] = call.read<uint32_t>(0x4f7c34); // 0.2f
+        f[1] = 0x3e4ccccdu; // 0.2f
         as<Driver>(self)->modeTime = modeTime2;
         f[0] = steerRatio & 0x7FFFFFFFu;
         repathTimer = as<Driver>(self)->repathTimer;
@@ -3653,7 +3653,7 @@ L_126198:
     {
         absSpeed2 = as<Vehicle>(call.reg(a2))->absSpeed;
         f[1] = absSpeed2;
-        c0_366667 = call.read<uint32_t>(0x4f7c38); // 0.3666667f
+        c0_366667 = 0x3ebbbbbcu; // 0.3666667f
         f[0] = c0_366667;
         bozo::fcompare(ctx, bozo::ps2f::lt(c0_366667, absSpeed2));
         if (!bozo::fcond(ctx))
@@ -3975,7 +3975,7 @@ L_126e74:
         const uint32_t links = as<AttractPoint>(attractPointSaved)->links[0];
         linkCount = as<AttractPoint>(attractPointSaved)->linkCount;
         as<DriverDriverGetLookAheadPosFrame>(call.sp())->bestLink = links;
-        f[21] = call.read<uint32_t>(0x4f7c68); // 100000000.0f
+        f[21] = 0x4cbebc20u; // 100000000.0f
         const uint32_t linkCount2 = std::bit_cast<uint8_t>(as<AttractPoint>(attractPointSaved)->linkCount);
         call.leave(v0, linkCount);
         call.leave(v1, links);
@@ -4639,7 +4639,7 @@ L_1266a4:
         if (bozo::fcond(ctx))
         {
             {
-                const uint32_t cminus1_5708 = call.read<uint32_t>(0x4f7c40); // -1.570796f
+                const uint32_t cminus1_5708 = 0xbfc90fdbu; // -1.570796f
                 const uint32_t difference = bozo::fsub(ctx, cminus1_5708, turnAngle5);
                 as<DriverDriverGetOffsetFromPointFrame>(call.sp())->turnAngle = difference;
                 f[0] = difference;
@@ -4652,7 +4652,7 @@ L_1266a4:
                 const uint32_t turnAngle2 = as<DriverDriverGetOffsetFromPointFrame>(call.sp())->turnAngle;
                 const uint32_t laneOffset2 = as<Driver>(driverSaved)->laneOffset;
                 const uint32_t f0Value2 = turnAngle2 & 0x7FFFFFFFu;
-                const uint32_t c1_5708 = call.read<uint32_t>(0x4f7c44); // 1.570796f
+                const uint32_t c1_5708 = 0x3fc90fdbu; // 1.570796f
                 const uint32_t product3 = bozo::fmul(ctx, laneOffset2, f0Value2);
                 const uint32_t quotient = bozo::fdiv(ctx, product3, c1_5708);
                 f[0] = quotient;
@@ -4664,7 +4664,7 @@ L_1266a4:
         {
             {
                  // type: s4 AttractPoint
-                const uint32_t c1_57082 = call.read<uint32_t>(0x4f7c48); // 1.570796f
+                const uint32_t c1_57082 = 0x3fc90fdbu; // 1.570796f
                 const uint32_t difference2 = bozo::fsub(ctx, c1_57082, f[1]);
                 as<DriverDriverGetOffsetFromPointFrame>(call.sp())->turnAngle = difference2;
                 f[0] = difference2;
@@ -5944,7 +5944,7 @@ L_127754:
             as<Driver>(self)->speedLimit = f[0];
             f[1] = f[0];
         }
-        speedLimit3 = call.read<uint32_t>(0x4f7c74); // 0.8555555f
+        speedLimit3 = 0x3f5b05b0u; // 0.8555555f
         f[0] = speedLimit3;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[1], speedLimit3));
         if (bozo::fcond(ctx))
@@ -5956,7 +5956,7 @@ L_127754:
         }
         {
             const uint32_t speedLimit2 = as<Driver>(self)->speedLimit;
-            const uint32_t c1_3 = call.read<uint32_t>(0x4f7c78); // 1.3f
+            const uint32_t c1_3 = 0x3fa66666u; // 1.3f
             const uint32_t product2 = bozo::fmul(ctx, speedLimit2, c1_3);
             as<Driver>(self)->speedLimit = product2;
             f[0] = product2;
@@ -5979,13 +5979,13 @@ L_1277c8:
 afterBoundFAngle:
     turnAngle = as<DriverDriverCalcNextPointTurnFrame>(call.sp())->turnAngle;
     f[0] = turnAngle;
-    c2_35619 = call.read<uint32_t>(0x4f7c7c); // 2.356194f
+    c2_35619 = 0x4016cbe4u; // 2.356194f
     f[1] = c2_35619;
     f[21] = turnAngle & 0x7FFFFFFFu;
     bozo::fcompare(ctx, bozo::ps2f::lt(c2_35619, f[21]));
     if (bozo::fcond(ctx))
         f[21] = c2_35619;
-    c1_8326 = call.read<uint32_t>(0x4f7c80); // 1.832596f
+    c1_8326 = 0x3fea9280u; // 1.832596f
     f[0] = c1_8326;
     call.leave(at, 0x3f800000); // 1.0f
     f[1] = 0x3f800000u;
@@ -6013,7 +6013,7 @@ afterBoundFAngle:
         call.leave(v1, v1Value);
         call.leave(a0, attractPoint);
     }
-    c0_122173 = call.read<uint32_t>(0x4f7c84); // 0.1221731f
+    c0_122173 = 0x3dfa35deu; // 0.1221731f
     f[2] = c0_122173;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[21], c0_122173));
     if (bozo::fcond(ctx))
@@ -6033,7 +6033,7 @@ afterBoundFAngle:
         }
         goto L_127af0;
     }
-    c0_2617992 = call.read<uint32_t>(0x4f7c88); // 0.2617994f
+    c0_2617992 = 0x3e860a92u; // 0.2617994f
     f[5] = c0_2617992;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[21], c0_2617992));
     if (bozo::fcond(ctx))
@@ -6045,7 +6045,7 @@ afterBoundFAngle:
             const uint32_t turnForward72 = as<Driver>(self)->turnForward7;
             const uint32_t turnSide72 = as<Driver>(self)->turnSide7;
             const uint32_t difference3 = bozo::fsub(ctx, turnForward15, turnForward72);
-            const uint32_t c0_139626 = call.read<uint32_t>(0x4f7c8c); // 0.1396263f
+            const uint32_t c0_139626 = 0x3e0efa35u; // 0.1396263f
             const uint32_t difference4 = bozo::fsub(ctx, turnSide15, turnSide72);
             const uint32_t product5 = bozo::fmul(ctx, difference3, difference2);
             const uint32_t product6 = bozo::fmul(ctx, difference4, difference2);
@@ -6063,7 +6063,7 @@ afterBoundFAngle:
     }
     else
     {
-        c0_523599 = call.read<uint32_t>(0x4f7c90); // 0.5235988f
+        c0_523599 = 0x3f060a92u; // 0.5235988f
         f[4] = c0_523599;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[21], c0_523599));
         if (bozo::fcond(ctx))
@@ -6090,7 +6090,7 @@ afterBoundFAngle:
             }
             goto L_127ac0;
         }
-        c0_785398 = call.read<uint32_t>(0x4f7c94); // 0.7853982f
+        c0_785398 = 0x3f490fdbu; // 0.7853982f
         f[4] = c0_785398;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[21], c0_785398));
         if (bozo::fcond(ctx))
@@ -6117,7 +6117,7 @@ afterBoundFAngle:
             }
             goto L_127ac0;
         }
-        c1_0472 = call.read<uint32_t>(0x4f7c98); // 1.047198f
+        c1_0472 = 0x3f860a92u; // 1.047198f
         f[4] = c1_0472;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[21], c1_0472));
         if (bozo::fcond(ctx))
@@ -6144,7 +6144,7 @@ afterBoundFAngle:
             }
             goto L_127ac0;
         }
-        c1_309 = call.read<uint32_t>(0x4f7c9c); // 1.308997f
+        c1_309 = 0x3fa78d37u; // 1.308997f
         f[5] = c1_309;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[21], c1_309));
         if (bozo::fcond(ctx))
@@ -6156,7 +6156,7 @@ afterBoundFAngle:
                 const uint32_t turnForward602 = as<Driver>(self)->turnForward60;
                 const uint32_t turnSide602 = as<Driver>(self)->turnSide60;
                 const uint32_t difference23 = bozo::fsub(ctx, turnForward75, turnForward602);
-                const uint32_t c0_2618 = call.read<uint32_t>(0x4f7ca0); // 0.2617995f
+                const uint32_t c0_2618 = 0x3e860a94u; // 0.2617995f
                 const uint32_t difference24 = bozo::fsub(ctx, turnSide75, turnSide602);
                 const uint32_t product13 = bozo::fmul(ctx, difference23, difference22);
                 const uint32_t product14 = bozo::fmul(ctx, difference24, difference22);
@@ -6173,7 +6173,7 @@ afterBoundFAngle:
             }
             goto L_127ac0;
         }
-        c1_5708 = call.read<uint32_t>(0x4f7ca4); // 1.570796f
+        c1_5708 = 0x3fc90fdbu; // 1.570796f
         f[5] = c1_5708;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[21], c1_5708));
         if (bozo::fcond(ctx))
@@ -6185,7 +6185,7 @@ afterBoundFAngle:
                 const uint32_t turnSide752 = as<Driver>(self)->turnSide75;
                 const uint32_t turnForward752 = as<Driver>(self)->turnForward75;
                 const uint32_t difference28 = bozo::fsub(ctx, turnSide90, turnSide752);
-                const uint32_t c0_261799 = call.read<uint32_t>(0x4f7ca8); // 0.2617993f
+                const uint32_t c0_261799 = 0x3e860a90u; // 0.2617993f
                 const uint32_t difference29 = bozo::fsub(ctx, turnForward90, turnForward752);
                 const uint32_t product15 = bozo::fmul(ctx, difference28, difference27);
                 const uint32_t product16 = bozo::fmul(ctx, difference29, difference27);
@@ -6207,7 +6207,7 @@ afterBoundFAngle:
             }
             goto L_127af0;
         }
-        c1_83262 = call.read<uint32_t>(0x4f7cac); // 1.832596f
+        c1_83262 = 0x3fea9280u; // 1.832596f
         f[0] = c1_83262;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[21], c1_83262));
         if (!bozo::fcond(ctx))
@@ -6222,7 +6222,7 @@ afterBoundFAngle:
             const uint32_t turnForward753 = as<Driver>(self)->turnForward75;
             const uint32_t turnSide753 = as<Driver>(self)->turnSide75;
             const uint32_t difference34 = bozo::fsub(ctx, turnForward902, turnForward753);
-            const uint32_t c0_26182 = call.read<uint32_t>(0x4f7cb0); // 0.2617995f
+            const uint32_t c0_26182 = 0x3e860a94u; // 0.2617995f
             const uint32_t difference35 = bozo::fsub(ctx, turnSide902, turnSide753);
             const uint32_t product17 = bozo::fmul(ctx, difference34, difference33);
             const uint32_t product18 = bozo::fmul(ctx, difference35, difference33);
@@ -6294,7 +6294,7 @@ L_127af0:
     bozo::fcompare(ctx, bozo::ps2f::lt(speedCap, desiredSpeed));
     if (!bozo::fcond(ctx))
         goto L_127b84;
-    c0_95 = call.read<uint32_t>(0x4f7cb4); // 0.95f
+    c0_95 = 0x3f733333u; // 0.95f
     f[0] = bozo::fmul(ctx, f[2], c0_95);
     goto L_127b7c;
 L_127b54:
@@ -6304,7 +6304,7 @@ L_127b54:
     }
     else
     {
-        f[1] = call.read<uint32_t>(0x4f7cb8); // 1.7f
+        f[1] = 0x3fd9999au; // 1.7f
         f[0] = as<Driver>(self)->desiredSpeed;
         goto L_127b78;
     }
@@ -6314,14 +6314,14 @@ L_127b54:
         goto L_127b84;
     }
     f[0] = as<Driver>(self)->desiredSpeed;
-    f[1] = call.read<uint32_t>(0x4f7cbc); // 1.3f
+    f[1] = 0x3fa66666u; // 1.3f
 L_127b78:
     f[0] = bozo::fmul(ctx, f[0], f[1]);
 L_127b7c:
     f[1] = f[0];
     as<Driver>(self)->desiredSpeed = f[0];
 L_127b84:
-    desiredSpeed2 = call.read<uint32_t>(0x4f7cc0); // 0.3666667f
+    desiredSpeed2 = 0x3ebbbbbcu; // 0.3666667f
     f[0] = desiredSpeed2;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], desiredSpeed2));
     if (bozo::fcond(ctx))
@@ -6341,7 +6341,7 @@ L_127b84:
         return;
 afterSinf:
     f[22] = f[0];
-    c0_15 = call.read<uint32_t>(0x4f7cc4); // 0.15f
+    c0_15 = 0x3e19999au; // 0.15f
     f[1] = c0_15;
     f[0] = f[22] & 0x7FFFFFFFu;
     bozo::fcompare(ctx, bozo::ps2f::lt(c0_15, f[0]));

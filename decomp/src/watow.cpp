@@ -128,7 +128,7 @@ afterMathfSetFVector2:
     {
         f[12] = 0xc5160000u;
         f[13] = 0xc4080000u;
-        f[14] = call.read<uint32_t>(0x4fa2b8); // 74.5724f
+        f[14] = 0x42952512u; // 74.5724f
         const uint32_t a0Value3 = call.reg(a0) + 0x10;
         call.leave(at, 0xc4080000u);
         call.leave(a0, a0Value3);
@@ -265,7 +265,7 @@ TMB_ROUTINE(0x1b0a08, "UpdateWaterTower__10WaterTower", calls, none)
             call.leave(v0, 1);
             if (!c)
             {
-                f[0] = call.read<uint32_t>(0x4fa2bc); // 0.0174533f
+                f[0] = 0x3c8efa35u; // 0.0174533f
                 as<WaterTower>(call.reg(a0))->falling = 1u;
                 goto spinZ;
             }
@@ -281,7 +281,7 @@ TMB_ROUTINE(0x1b0a08, "UpdateWaterTower__10WaterTower", calls, none)
         if (c)
             goto checkLegs03;
     }
-    f[0] = call.read<uint32_t>(0x4fa2c0); // -0.0174533f
+    f[0] = 0xbc8efa35u; // -0.0174533f
     as<WaterTower>(call.reg(a0))->falling = call.reg(v0);
 spinZ:
     as<WaterTower>(call.reg(a0))->targetSpinY = f[0];
@@ -298,9 +298,9 @@ checkLegs03:
             if (c)
                 goto checkLegs12;
         }
-        targetSpinX = call.read<uint32_t>(0x4fa2c4); // -0.0174533f
+        targetSpinX = 0xbc8efa35u; // -0.0174533f
         f[1] = targetSpinX;
-        targetSpinY = call.read<uint32_t>(0x4fa2c8); // 0.0174533f
+        targetSpinY = 0x3c8efa35u; // 0.0174533f
         f[0] = targetSpinY;
         as<WaterTower>(call.reg(a0))->tipCorner = call.reg(v0);
         as<WaterTower>(call.reg(a0))->targetSpinX = targetSpinX;
@@ -320,7 +320,7 @@ checkLegs12:
             if (c)
                 goto checkLegs01;
         }
-        targetSpinY2 = call.read<uint32_t>(0x4fa2cc); // -0.0174533f
+        targetSpinY2 = 0xbc8efa35u; // -0.0174533f
         f[0] = targetSpinY2;
         as<WaterTower>(call.reg(a0))->tipCorner = call.reg(v0);
         as<WaterTower>(call.reg(a0))->targetSpinY = targetSpinY2;
@@ -340,7 +340,7 @@ checkLegs01:
         call.leave(v0, 1);
         if (call.reg64(v1) != 0)
         {
-            f[0] = call.read<uint32_t>(0x4fa2d0); // -0.0174533f
+            f[0] = 0xbc8efa35u; // -0.0174533f
             as<WaterTower>(call.reg(a0))->tipSide = 1u;
             goto spinX;
         }
@@ -362,7 +362,7 @@ checkLegs01:
             return;
         }
     }
-    f[0] = call.read<uint32_t>(0x4fa2d4); // 0.0174533f
+    f[0] = 0x3c8efa35u; // 0.0174533f
     as<WaterTower>(call.reg(a0))->tipSide = call.reg(v0);
 spinX:
     as<WaterTower>(call.reg(a0))->targetSpinX = f[0];
@@ -458,9 +458,9 @@ TMB_ROUTINE(0x1b0b40, "UpdateFalling__10WaterTower", calls, none)
     }
     if (call.callGuest(8, kMemset21d0b8, kAfterClear)) return;
 afterClear:
-    c0_01 = call.read<uint32_t>(0x4fa2d8); // 0.01f
+    c0_01 = 0x3c23d70au; // 0.01f
     f[20] = c0_01;
-    c0_0001 = call.read<uint32_t>(0x4fa2dc); // 0.0001f
+    c0_0001 = 0x38d1b717u; // 0.0001f
     f[21] = c0_0001;
     f[12] = std::bit_cast<uint32_t>(as<FVector>(self + 0x40)->x);
     f[14] = c0_01;
@@ -520,7 +520,7 @@ afterMathfRotMatrixRPH:
         {
             hierCsPool = as<WaterTower>(self)->cs;
              // type: hierCsPool HierCsPool
-            const uint32_t c0_15 = call.read<uint32_t>(0x4fa2e0); // 0.15f
+            const uint32_t c0_15 = 0x3e19999au; // 0.15f
             const uint32_t positionZ = as<HierCsPool>(hierCsPool)->positionZ;
              // type: hierCsPool HierCsPool
             tipSide = as<WaterTower>(self)->tipSide;
@@ -535,7 +535,7 @@ afterMathfRotMatrixRPH:
     }
     if (wide(tipSide) != 0)
     {
-        f[1] = call.read<uint32_t>(0x4fa2e4); // 0.959931f
+        f[1] = 0x3f75be0bu; // 0.959931f
         f[0] = as<HierCsPool>(hierCsPool)->pitch;
     }
     else
@@ -543,11 +543,11 @@ afterMathfRotMatrixRPH:
         // type: a0 HierCsPool
         tipCorner = as<WaterTower>(self)->tipCorner;
         call.leave(v0, tipCorner);
-        f[1] = call.read<uint32_t>(0x4fa2e8); // 1.39626f
+        f[1] = 0x3fb2b8c3u; // 1.39626f
         f[0] = as<HierCsPool>(hierCsPool)->pitch;
         if (wide(tipCorner) != 0)
         {
-            f[1] = call.read<uint32_t>(0x4fa2ec); // 0.610865f
+            f[1] = 0x3f1c61abu; // 0.610865f
         }
     }
     // type: v1 HierCsPool

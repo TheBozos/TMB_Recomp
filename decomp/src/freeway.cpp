@@ -563,7 +563,7 @@ checkWiden:
     call.leave64(ra, as<FreewayUpdateCraneAnimFrame>(call.sp())->savedRa);
     if (call.reg64(a0) != call.reg64(v0))
         goto done;
-    f[12] = call.read<uint32_t>(0x4f7eb8); // 550.0f
+    f[12] = 0x44098000u; // 550.0f
     call.leave(a0, as<Freeway>(freewaySaved)->craneLight);
     if (call.callGuest(8, kPlightSetRange, kAfterPlightSetRange2)) return;
 afterPlightSetRange2:
@@ -832,7 +832,7 @@ afterBridgeDust1:
     {
         const uint32_t s1Value = self + 0x50;
         const uint32_t bridge = as<Freeway>(self)->bridge;
-        c0_02 = call.read<uint32_t>(0x4f7ebc); // 0.02f
+        c0_02 = 0x3ca3d70au; // 0.02f
         f[14] = c0_02;
         const uint64_t s0Value = call.reg64(s0);
         const uint32_t children = as<hierswitch>(bridge)->children[2];
@@ -840,7 +840,7 @@ afterBridgeDust1:
         const uint32_t game = sdata->game;
         f[15] = c0_02;
         f[12] = 0;
-        f[13] = call.read<uint32_t>(0x4f7ec0); // 0.1f
+        f[13] = 0x3dcccccdu; // 0.1f
         call.leave(v0, bridge);
         call.leave(a0, game);
         call.leave(a1, children);

@@ -3786,7 +3786,7 @@ rowLength:
         }
     }
     call.leave(v0, call.reg(a1) + call.reg(v1));
-    c1eminus06 = call.read<uint32_t>(0x4fa654); // 1e-06f
+    c1eminus06 = 0x358637bdu; // 1e-06f
     f[21] = c1eminus06;
     f[0] = call.read<uint32_t>(call.reg(v0));
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], c1eminus06));
@@ -3886,7 +3886,7 @@ rowLength:
         }
         if (bozo::fcond(ctx))
         {
-            c3_14159 = call.read<uint32_t>(0x4fa658); // 3.14159f
+            c3_14159 = 0x40490fdbu; // 3.14159f
             f[0] = c3_14159;
             as<FVector>(fvector)->w = std::bit_cast<float>(static_cast<uint32_t>(c3_14159));
             goto done;
@@ -3908,7 +3908,7 @@ rowLength:
             const uint32_t product10 = bozo::fmul(ctx, sideX2, sideX2);
             const uint32_t sideZ = as<MathfMatricesToRotAxisFrame>(call.sp())->sideZ;
             const uint32_t product11 = bozo::fmul(ctx, sideY, sideY);
-            const uint32_t c0_99999 = call.read<uint32_t>(0x4fa65c); // 0.99999f
+            const uint32_t c0_99999 = 0x3f7fff58u; // 0.99999f
             const uint32_t product12 = bozo::fmul(ctx, sideZ, sideZ);
             const uint32_t sum7 = bozo::fadd(ctx, product10, product11);
             const uint32_t sum8 = bozo::fadd(ctx, sum7, product12);
@@ -4437,7 +4437,7 @@ row0Crossed:
         const uint32_t f0Value2 = f0Value & 0x7FFFFFFFu;
         const uint32_t f1Value = std::bit_cast<uint32_t>(as<Matrix4>(matrix4)->m02);
         const uint32_t f2Value2 = f2Value & 0x7FFFFFFFu;
-        const uint32_t c0_96 = call.read<uint32_t>(0x4fa67c); // 0.96f
+        const uint32_t c0_96 = 0x3f75c28fu; // 0.96f
         const uint32_t f1Value2 = f1Value & 0x7FFFFFFFu;
         const uint32_t sum = bozo::fadd(ctx, f0Value2, f2Value2);
         const uint32_t sum2 = bozo::fadd(ctx, sum, f1Value2);

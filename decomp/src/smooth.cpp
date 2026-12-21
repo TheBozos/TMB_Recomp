@@ -430,7 +430,7 @@ afterBoundFAngle:
     value2 = as<SmoothDat>(smoothDatSaved)->value;
     call.leave(v0, value2);
     // type: v0 FloatCell
-    c1_5708 = call.read<uint32_t>(0x4fa7d4); // 1.5708f
+    c1_5708 = 0x3fc90fdbu; // 1.5708f
     f[3] = c1_5708;
     value6 = as<FloatCell>(value2)->value;
     f[2] = value6;
@@ -439,7 +439,7 @@ afterBoundFAngle:
     {
         target3 = as<SmoothDat>(smoothDatSaved)->target;
         f[1] = target3;
-        cminus1_5708 = call.read<uint32_t>(0x4fa7d8); // -1.5708f
+        cminus1_5708 = 0xbfc90fdbu; // -1.5708f
         f[0] = cminus1_5708;
         bozo::fcompare(ctx, bozo::ps2f::lt(target3, cminus1_5708));
         if (bozo::fcond(ctx))
@@ -448,7 +448,7 @@ afterBoundFAngle:
             goto unwrap;
         }
     }
-    cminus1_57082 = call.read<uint32_t>(0x4fa7dc); // -1.5708f
+    cminus1_57082 = 0xbfc90fdbu; // -1.5708f
     f[0] = cminus1_57082;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], cminus1_57082));
     if (!bozo::fcond(ctx))

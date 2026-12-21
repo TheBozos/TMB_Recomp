@@ -227,7 +227,7 @@ gotTics:
     {
         const uint32_t begFrameTics = sdata->begFrameTics;
         {
-            const uint32_t c9601_92 = call.read<uint32_t>(0x4fa838); // 9601.92f
+            const uint32_t c9601_92 = 0x461607aeu; // 9601.92f
             lastFrameTics = call.reg(v0) - begFrameTics;
             overloadScaleValue = sdata->overloadScaleValue;
             const uint32_t f0Value = lastFrameTics;
@@ -245,8 +245,8 @@ gotTics:
     sdata->lastFrameTics = lastFrameTics;
     if (bozo::fcond(ctx))
     {
-        f[14] = call.read<uint32_t>(0x4fa83c); // 0.08f
-        f[15] = call.read<uint32_t>(0x4fa840); // 0.0005f
+        f[14] = 0x3da3d70au; // 0.08f
+        f[15] = 0x3a03126fu; // 0.0005f
          if (call.callGuest(8, kSmoothEasyIn, kEased)) return;
     eased:
         sdata->overloadScaleValue = f[0];

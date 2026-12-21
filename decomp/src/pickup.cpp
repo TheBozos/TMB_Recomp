@@ -3750,7 +3750,7 @@ added:
 randomised:
     {
         const uint64_t v0Value8 = call.reg64(v0) & 0x1ffull;
-        c3_14159 = call.read<uint32_t>(0x4f8d30); // 3.14159f
+        c3_14159 = 0x40490fdbu; // 3.14159f
         f[2] = c3_14159;
         f[0] = static_cast<uint32_t>(v0Value8);
         asFloat = bozo::ps2f::fromInt(f[0]);
@@ -4725,7 +4725,7 @@ kindRepair:
         }
     }
     {
-        c0_01 = call.read<uint32_t>(0x4f8d34); // 0.01f
+        c0_01 = 0x3c23d70au; // 0.01f
         f[0] = c0_01;
         const uint32_t v0Value22 = call.reg(v0) - 0x38f0;
         // type: v0Value22 GameData 0x17a10
@@ -5056,7 +5056,7 @@ TMB_ROUTINE(0x1562c0, "GetClosestPickup__7PickupsP8_fvectori", calls, none)
     as<PickupsGetClosestPickupFrame>(call.sp())->savedF20 = f[20];
     call.move(s2, a0);
     self = call.reg(s2);
-    f[20] = call.read<uint32_t>(0x4f8d38); // 1e+08f
+    f[20] = 0x4cbebc20u; // 1e+08f
     as<PickupsGetClosestPickupFrame>(call.sp())->savedS0 = call.reg64(s0);
     if (static_cast<int64_t>(call.reg64(a2)) < 0)
     {

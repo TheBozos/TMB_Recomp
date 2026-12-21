@@ -773,7 +773,7 @@ afterIsInteractiveAVehicle1:
         game3 = sdata->game;
         call.leave(v0, game3);
         call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, vehicleIndex2, 0x2d00u));
-        c1_22222 = call.read<uint32_t>(0x4f7bd4); // 1.22222f
+        c1_22222 = 0x3f9c71c7u; // 1.22222f
         f[1] = c1_22222;
         call.leave(v0, game3 + call.reg(v1));
         // type: v0 Vehicle
@@ -3263,7 +3263,7 @@ afterIsInteractiveAVehicle1:
             const uint32_t hitCar = as<DestructibleDoEffectFrame>(call.sp())->hitCar;
             const uint64_t angle = call.reg64(sp);
             {
-                const uint32_t c3_14159 = call.read<uint32_t>(0x4f79c4); // 3.14159f
+                const uint32_t c3_14159 = 0x40490fdbu; // 3.14159f
                 const uint32_t f21Value = f[21] & 0x7FFFFFFFu;
                  // type: hitCar Vehicle
                 const uint32_t driveAnglesWord = as<Vehicle>(hitCar)->driveAnglesWord;
@@ -3926,18 +3926,18 @@ effectPart25:
     }
     {
         const uint32_t node = as<Destructible>(self)->node;
-        c0_075 = call.read<uint32_t>(0x4f79c8); // 0.075f
+        c0_075 = 0x3d99999au; // 0.075f
         const uint32_t s2Value2 = self + 0x20;
         // type: node hierswitch
         as<hierswitch>(node)->selected = 1u;
         const uint64_t s4Value = call.reg64(s4);
         f[12] = bozo::fmul(ctx, f[21], c0_075);
-        f[13] = call.read<uint32_t>(0x4f79cc); // 0.1f
+        f[13] = 0x3dcccccdu; // 0.1f
         const uint32_t game2 = sdata->game;
         const uint32_t a3Value2 = self + 0x30;
-        f[14] = call.read<uint32_t>(0x4f79d0); // 0.01f
+        f[14] = 0x3c23d70au; // 0.01f
         const uint64_t s6Value = call.reg64(s6);
-        f[15] = call.read<uint32_t>(0x4f79d4); // 0.02f
+        f[15] = 0x3ca3d70au; // 0.02f
         call.leave(v0, node);
         call.leave(v1, 1);
         call.leave(a0, game2);
@@ -4169,7 +4169,7 @@ effectPart40:
 effectPart42:
     {
         {
-            c0_0752 = call.read<uint32_t>(0x4f79d8); // 0.075f
+            c0_0752 = 0x3d99999au; // 0.075f
             f[0] = c0_0752;
             const uint32_t s2Value3 = self + 0x20;
             const uint32_t a3Value3 = self + 0x30;
@@ -4185,22 +4185,22 @@ effectPart42:
     }
     if (call.reg64(s0) == 0x1795ull)
     {
-        f[13] = call.read<uint32_t>(0x4f79dc); // 0.4f
+        f[13] = 0x3ecccccdu; // 0.4f
     }
-    f[14] = call.read<uint32_t>(0x4f79e0); // 0.02f
+    f[14] = 0x3ca3d70au; // 0.02f
     call.leave(t1, 0x168);
     if (call.reg64(s0) == 0x1795ull)
     {
-        f[14] = call.read<uint32_t>(0x4f79e4); // 0.05f
+        f[14] = 0x3d4ccccdu; // 0.05f
     }
     call.leave(v1, 0x1c2);
     call.leave64(v0, call.reg64(s0) ^ 0x1795ull);
-    f[15] = call.read<uint32_t>(0x4f79e8); // 0.02f
+    f[15] = 0x3ca3d70au; // 0.02f
     if (call.reg64(v0) == 0)
         call.leave64(t1, 0x1c2ull);
     if (call.reg64(s0) == 0x1795ull)
     {
-        f[15] = call.read<uint32_t>(0x4f79ec); // 0.01f
+        f[15] = 0x3c23d70au; // 0.01f
     }
     call.leave(a0, sdata->game);
     call.move(a1, s4);
@@ -4260,7 +4260,7 @@ effectPart49:
     // type: s1 Destructible
     {
         const uint32_t node2 = as<Destructible>(self)->node;
-        c0_0753 = call.read<uint32_t>(0x4f79f0); // 0.075f
+        c0_0753 = 0x3d99999au; // 0.075f
         const uint32_t s2Value4 = self + 0x20;
         // type: node2 hierswitch
         as<hierswitch>(node2)->selected = 1u;
@@ -4268,9 +4268,9 @@ effectPart49:
         f[13] = 0x3f000000u;
         const uint32_t game6 = sdata->game;
         const uint64_t s4Value2 = call.reg64(s4);
-        f[14] = call.read<uint32_t>(0x4f79f4); // 0.01f
+        f[14] = 0x3c23d70au; // 0.01f
         const uint32_t a3Value4 = self + 0x30;
-        f[15] = call.read<uint32_t>(0x4f79f8); // 0.02f
+        f[15] = 0x3ca3d70au; // 0.02f
         const uint64_t s6Value2 = call.reg64(s6);
         call.leave(at, 0x3f000000);
         call.leave(v0, node2);
@@ -4521,7 +4521,7 @@ effectPart62:
     // type: s1 Destructible
     {
         const uint32_t node3 = as<Destructible>(self)->node;
-        c0_0754 = call.read<uint32_t>(0x4f79fc); // 0.075f
+        c0_0754 = 0x3d99999au; // 0.075f
         const uint32_t s2Value5 = self + 0x20;
         // type: node3 hierswitch
         as<hierswitch>(node3)->selected = 1u;
@@ -4529,9 +4529,9 @@ effectPart62:
         f[13] = 0x3f400000u;
         const uint32_t game7 = sdata->game;
         const uint64_t s4Value3 = call.reg64(s4);
-        f[14] = call.read<uint32_t>(0x4f7a00); // 0.005f
+        f[14] = 0x3ba3d70au; // 0.005f
         const uint32_t a3Value5 = self + 0x30;
-        f[15] = call.read<uint32_t>(0x4f7a04); // 0.02f
+        f[15] = 0x3ca3d70au; // 0.02f
         const uint64_t s6Value3 = call.reg64(s6);
         call.leave(at, 0x3f400000);
         call.leave(v0, node3);
@@ -4638,7 +4638,7 @@ effectPart67:
     }
     {
         const uint32_t node4 = as<Destructible>(self)->node;
-        c0_0755 = call.read<uint32_t>(0x4f7a08); // 0.075f
+        c0_0755 = 0x3d99999au; // 0.075f
         const uint32_t s0Value4 = self + 0x20;
         // type: node4 hierswitch
         as<hierswitch>(node4)->selected = 1u;
@@ -4647,9 +4647,9 @@ effectPart67:
         f[13] = 0x3f800000u;
         const uint32_t game8 = sdata->game;
         const uint32_t a3Value6 = self + 0x30;
-        f[14] = call.read<uint32_t>(0x4f7a0c); // 0.005f
+        f[14] = 0x3ba3d70au; // 0.005f
         const uint64_t s6Value4 = call.reg64(s6);
-        f[15] = call.read<uint32_t>(0x4f7a10); // 0.02f
+        f[15] = 0x3ca3d70au; // 0.02f
         call.leave(at, 0x3f800000);
         call.leave(v0, node4);
         call.leave(v1, 1);
@@ -4859,7 +4859,7 @@ effectPart77:
         const uint32_t node5 = as<Destructible>(self)->node;
         as<Destructible>(self)->health = 0;
         const uint32_t s0Value5 = self + 0x20;
-        c0_0756 = call.read<uint32_t>(0x4f7a14); // 0.075f
+        c0_0756 = 0x3d99999au; // 0.075f
         const uint64_t s4Value5 = call.reg64(s4);
         // type: node5 hierswitch
         as<hierswitch>(node5)->selected = 1u;
@@ -4867,9 +4867,9 @@ effectPart77:
         f[20] = 0;
         const uint64_t s6Value5 = call.reg64(s6);
         f[12] = bozo::fmul(ctx, f[21], c0_0756);
-        f[14] = call.read<uint32_t>(0x4f7a18); // 0.01f
+        f[14] = 0x3c23d70au; // 0.01f
         const uint32_t game10 = sdata->game;
-        f[15] = call.read<uint32_t>(0x4f7a1c); // 0.02f
+        f[15] = 0x3ca3d70au; // 0.02f
         f[13] = 0u;
         call.leave(v0, 1);
         call.leave(v1, node5);
@@ -4926,17 +4926,17 @@ effectPart80:
     // type: s1 Destructible
     {
         const uint32_t node6 = as<Destructible>(self)->node;
-        c0_0757 = call.read<uint32_t>(0x4f7a20); // 0.075f
+        c0_0757 = 0x3d99999au; // 0.075f
         const uint32_t s2Value8 = self + 0x20;
         // type: node6 hierswitch
         as<hierswitch>(node6)->selected = 1u;
         f[12] = bozo::fmul(ctx, f[21], c0_0757);
-        f[13] = call.read<uint32_t>(0x4f7a24); // 0.2f
+        f[13] = 0x3e4ccccdu; // 0.2f
         const uint32_t game11 = sdata->game;
         const uint64_t s4Value6 = call.reg64(s4);
-        f[14] = call.read<uint32_t>(0x4f7a28); // 0.01f
+        f[14] = 0x3c23d70au; // 0.01f
         const uint32_t a3Value8 = self + 0x30;
-        f[15] = call.read<uint32_t>(0x4f7a2c); // 0.02f
+        f[15] = 0x3ca3d70au; // 0.02f
         const uint64_t s6Value6 = call.reg64(s6);
         call.leave(v0, node6);
         call.leave(v1, 1);
@@ -5049,18 +5049,18 @@ effectPart87:
     }
     {
         const uint32_t node7 = as<Destructible>(self)->node;
-        c0_0758 = call.read<uint32_t>(0x4f7a30); // 0.075f
+        c0_0758 = 0x3d99999au; // 0.075f
         const uint32_t s2Value9 = self + 0x20;
         // type: node7 hierswitch
         as<hierswitch>(node7)->selected = 1u;
         const uint64_t s4Value7 = call.reg64(s4);
         f[12] = bozo::fmul(ctx, f[21], c0_0758);
-        f[13] = call.read<uint32_t>(0x4f7a34); // 0.1f
+        f[13] = 0x3dcccccdu; // 0.1f
         const uint32_t game12 = sdata->game;
         const uint32_t a3Value9 = self + 0x30;
-        f[14] = call.read<uint32_t>(0x4f7a38); // 0.01f
+        f[14] = 0x3c23d70au; // 0.01f
         const uint64_t s6Value7 = call.reg64(s6);
-        f[15] = call.read<uint32_t>(0x4f7a3c); // 0.02f
+        f[15] = 0x3ca3d70au; // 0.02f
         call.leave(v0, node7);
         call.leave(v1, 1);
         call.leave(a0, game12);
@@ -5107,18 +5107,18 @@ effectPart89:
     }
     {
         const uint32_t node8 = as<Destructible>(self)->node;
-        c0_0759 = call.read<uint32_t>(0x4f7a40); // 0.075f
+        c0_0759 = 0x3d99999au; // 0.075f
         const uint32_t s0Value7 = self + 0x20;
         // type: node8 hierswitch
         as<hierswitch>(node8)->selected = 1u;
         const uint64_t s4Value8 = call.reg64(s4);
         f[12] = bozo::fmul(ctx, f[21], c0_0759);
-        f[13] = call.read<uint32_t>(0x4f7a44); // 0.1f
+        f[13] = 0x3dcccccdu; // 0.1f
         const uint32_t game13 = sdata->game;
         const uint32_t a3Value10 = self + 0x30;
-        f[14] = call.read<uint32_t>(0x4f7a48); // 0.01f
+        f[14] = 0x3c23d70au; // 0.01f
         const uint64_t s6Value8 = call.reg64(s6);
-        f[15] = call.read<uint32_t>(0x4f7a4c); // 0.02f
+        f[15] = 0x3ca3d70au; // 0.02f
         call.leave(v0, node8);
         call.leave(v1, 1);
         call.leave(a0, game13);
@@ -5151,18 +5151,18 @@ effectPart90:
     }
     {
         const uint32_t node9 = as<Destructible>(self)->node;
-        c0_07510 = call.read<uint32_t>(0x4f7a50); // 0.075f
+        c0_07510 = 0x3d99999au; // 0.075f
         const uint32_t s0Value8 = self + 0x20;
         // type: node9 hierswitch
         as<hierswitch>(node9)->selected = 1u;
         const uint64_t s4Value9 = call.reg64(s4);
         f[12] = bozo::fmul(ctx, f[21], c0_07510);
-        f[13] = call.read<uint32_t>(0x4f7a54); // 0.1f
+        f[13] = 0x3dcccccdu; // 0.1f
         const uint32_t game14 = sdata->game;
         const uint32_t a3Value11 = self + 0x30;
-        f[14] = call.read<uint32_t>(0x4f7a58); // 0.01f
+        f[14] = 0x3c23d70au; // 0.01f
         const uint64_t s6Value9 = call.reg64(s6);
-        f[15] = call.read<uint32_t>(0x4f7a5c); // 0.02f
+        f[15] = 0x3ca3d70au; // 0.02f
         call.leave(v0, node9);
         call.leave(v1, 1);
         call.leave(a0, game14);
@@ -5193,18 +5193,18 @@ effectPart91:
     // type: s1 Destructible
     {
         const uint32_t node10 = as<Destructible>(self)->node;
-        c0_07511 = call.read<uint32_t>(0x4f7a60); // 0.075f
+        c0_07511 = 0x3d99999au; // 0.075f
         const uint32_t s0Value9 = self + 0x20;
         // type: node10 hierswitch
         as<hierswitch>(node10)->selected = 1u;
         const uint64_t s4Value10 = call.reg64(s4);
         f[12] = bozo::fmul(ctx, f[21], c0_07511);
-        f[13] = call.read<uint32_t>(0x4f7a64); // 0.2f
+        f[13] = 0x3e4ccccdu; // 0.2f
         const uint32_t game15 = sdata->game;
         const uint32_t a3Value12 = self + 0x30;
-        f[14] = call.read<uint32_t>(0x4f7a68); // 0.01f
+        f[14] = 0x3c23d70au; // 0.01f
         const uint64_t s6Value10 = call.reg64(s6);
-        f[15] = call.read<uint32_t>(0x4f7a6c); // 0.02f
+        f[15] = 0x3ca3d70au; // 0.02f
         call.leave(v0, node10);
         call.leave(v1, 1);
         call.leave(a0, game15);
@@ -5252,18 +5252,18 @@ effectPart92:
     }
     {
         const uint32_t node11 = as<Destructible>(self)->node;
-        c0_07512 = call.read<uint32_t>(0x4f7a70); // 0.075f
+        c0_07512 = 0x3d99999au; // 0.075f
         const uint32_t s0Value11 = self + 0x20;
         // type: node11 hierswitch
         as<hierswitch>(node11)->selected = 1u;
         const uint64_t s4Value11 = call.reg64(s4);
         f[12] = bozo::fmul(ctx, f[21], c0_07512);
-        f[13] = call.read<uint32_t>(0x4f7a74); // 0.1f
+        f[13] = 0x3dcccccdu; // 0.1f
         const uint32_t game16 = sdata->game;
         const uint32_t a3Value13 = self + 0x30;
-        f[14] = call.read<uint32_t>(0x4f7a78); // 0.01f
+        f[14] = 0x3c23d70au; // 0.01f
         const uint64_t s6Value11 = call.reg64(s6);
-        f[15] = call.read<uint32_t>(0x4f7a7c); // 0.02f
+        f[15] = 0x3ca3d70au; // 0.02f
         call.leave(v0, node11);
         call.leave(v1, 1);
         call.leave(a0, game16);
@@ -5339,7 +5339,7 @@ effectPart93:
     }
     if (call.callGuest(8, kTimberBlowDebris, kAfterBlowDebris14)) return;
 afterBlowDebris14:
-    c0_15 = call.read<uint32_t>(0x4f7a80); // 0.15f
+    c0_15 = 0x3e19999au; // 0.15f
     f[0] = c0_15;
     as<Destructible>(self)->health = 0;
     as<FVector>(call.reg(s7))->w = std::bit_cast<float>(static_cast<uint32_t>(c0_15));
@@ -5432,7 +5432,7 @@ afterBlowDebris15:
         if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx10)) return;
     }
 afterParticleCreateFx10:
-    c0_152 = call.read<uint32_t>(0x4f7a84); // 0.15f
+    c0_152 = 0x3e19999au; // 0.15f
     f[0] = c0_152;
     call.move(a0, s2);
     as<Destructible>(self)->health = 0;
@@ -5466,13 +5466,13 @@ effectPart100:
     call.leave(s0, self + 0x20);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch1)) return;
 afterHierSetSwitch1:
-    c0_07513 = call.read<uint32_t>(0x4f7a88); // 0.075f
+    c0_07513 = 0x3d99999au; // 0.075f
     call.move(a1, s4);
     call.leave(a0, sdata->game);
     call.leave(a3, self + 0x30);
     f[12] = bozo::fmul(ctx, f[21], c0_07513);
-    f[14] = call.read<uint32_t>(0x4f7a8c); // 0.01f
-    f[15] = call.read<uint32_t>(0x4f7a90); // 0.02f
+    f[14] = 0x3c23d70au; // 0.01f
+    f[15] = 0x3ca3d70au; // 0.02f
     call.move(t0, s6);
     call.move(a2, s0);
     f[13] = f[20];
@@ -5529,7 +5529,7 @@ afterIsInteractiveAVehicle4:
         game76 = sdata->game;
         call.leave(a0, game76);
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, vehicleIndex3, 0x2d00u));
-        c1_22222 = call.read<uint32_t>(0x4f7a94); // 1.22222f
+        c1_22222 = 0x3f9c71c7u; // 1.22222f
         f[1] = c1_22222;
         call.leave(a0, game76 + call.reg(v0));
         as<DestructibleDoEffectFrame>(call.sp())->hitCar = call.reg(a0);
@@ -5566,15 +5566,15 @@ effectPart104:
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch2)) return;
 afterHierSetSwitch2:
     call.move(s3, s2);
-    c0_07514 = call.read<uint32_t>(0x4f7a98); // 0.075f
+    c0_07514 = 0x3d99999au; // 0.075f
     call.move(a1, s4);
     call.leave(a0, sdata->game);
     call.leave(a3, self + 0x30);
     f[12] = bozo::fmul(ctx, f[21], c0_07514);
-    f[14] = call.read<uint32_t>(0x4f7a9c); // 0.01f
+    f[14] = 0x3c23d70au; // 0.01f
     f[13] = 0;
     call.move(t0, s6);
-    f[15] = call.read<uint32_t>(0x4f7aa0); // 0.02f
+    f[15] = 0x3ca3d70au; // 0.02f
     call.move(a2, s2);
     call.leave(t1, 0x168);
     if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris17)) return;
@@ -5713,14 +5713,14 @@ afterHierSetSwitch3:
         fxVecX = as<DestructibleDoEffectFrame>(call.sp())->fxVecX;
         f[20] = fxVecX;
         const uint64_t s0Value14 = call.reg64(s0);
-        fxVecZ = call.read<uint32_t>(0x4f7aa4); // 1.047f
+        fxVecZ = 0x3f860419u; // 1.047f
         f[0] = fxVecZ;
         f[12] = bozo::fmul(ctx, f[21], 0x40400000u);
         const uint32_t game20 = sdata->game;
         const uint32_t t0Value2 = call.sp() + offsetof(DestructibleDoEffectFrame, fxVec);
-        f[14] = call.read<uint32_t>(0x4f7aa8); // 0.001f
+        f[14] = 0x3a83126fu; // 0.001f
         f[13] = fxVecX;
-        f[15] = call.read<uint32_t>(0x4f7aac); // 0.02f
+        f[15] = 0x3ca3d70au; // 0.02f
         as<DestructibleDoEffectFrame>(call.sp())->fxVecZ = fxVecZ;
         as<DestructibleDoEffectFrame>(call.sp())->fxVecY = 0;
         call.leave(at, 0x40400000);
@@ -5784,18 +5784,18 @@ effectPart113:
     // type: s1 Destructible
     {
         const uint32_t node12 = as<Destructible>(self)->node;
-        c0_07515 = call.read<uint32_t>(0x4f7ab0); // 0.075f
+        c0_07515 = 0x3d99999au; // 0.075f
         const uint32_t s2Value15 = self + 0x20;
         // type: node12 hierswitch
         as<hierswitch>(node12)->selected = 1u;
         const uint64_t s4Value13 = call.reg64(s4);
         f[12] = bozo::fmul(ctx, f[21], c0_07515);
-        f[13] = call.read<uint32_t>(0x4f7ab4); // 0.2f
+        f[13] = 0x3e4ccccdu; // 0.2f
         const uint32_t game23 = sdata->game;
         const uint32_t a3Value15 = self + 0x30;
-        f[14] = call.read<uint32_t>(0x4f7ab8); // 0.01f
+        f[14] = 0x3c23d70au; // 0.01f
         const uint64_t s6Value12 = call.reg64(s6);
-        f[15] = call.read<uint32_t>(0x4f7abc); // 0.02f
+        f[15] = 0x3ca3d70au; // 0.02f
         call.leave(v0, node12);
         call.leave(v1, 1);
         call.leave(a0, game23);
@@ -5926,18 +5926,18 @@ effectPart120:
     }
     {
         const uint32_t node13 = as<Destructible>(self)->node;
-        c0_07516 = call.read<uint32_t>(0x4f7ac0); // 0.075f
+        c0_07516 = 0x3d99999au; // 0.075f
         const uint32_t s0Value16 = self + 0x20;
         // type: node13 hierswitch
         as<hierswitch>(node13)->selected = 1u;
         const uint64_t s4Value14 = call.reg64(s4);
         f[12] = bozo::fmul(ctx, f[21], c0_07516);
-        f[13] = call.read<uint32_t>(0x4f7ac4); // 0.2f
+        f[13] = 0x3e4ccccdu; // 0.2f
         const uint32_t game27 = sdata->game;
         const uint32_t a3Value16 = self + 0x30;
-        f[14] = call.read<uint32_t>(0x4f7ac8); // 0.01f
+        f[14] = 0x3c23d70au; // 0.01f
         const uint64_t s6Value13 = call.reg64(s6);
-        f[15] = call.read<uint32_t>(0x4f7acc); // 0.02f
+        f[15] = 0x3ca3d70au; // 0.02f
         call.leave(v0, node13);
         call.leave(v1, 1);
         call.leave(a0, game27);
@@ -5970,7 +5970,7 @@ effectPart121:
         // type: s1 Destructible
         {
             const uint32_t node14 = as<Destructible>(self)->node;
-            c0_07517 = call.read<uint32_t>(0x4f7ad0); // 0.075f
+            c0_07517 = 0x3d99999au; // 0.075f
             const uint32_t s2Value17 = self + 0x20;
             // type: node14 hierswitch
             as<hierswitch>(node14)->selected = 1u;
@@ -5981,7 +5981,7 @@ effectPart121:
             f[13] = 0x3f400000u;
             const uint32_t game28 = sdata->game;
             const uint64_t s6Value14 = call.reg64(s6);
-            f[15] = call.read<uint32_t>(0x4f7ad4); // 0.02f
+            f[15] = 0x3ca3d70au; // 0.02f
             f[14] = 0u;
             call.leave(at, 0x3f400000);
             call.leave(v0, node14);
@@ -6041,15 +6041,15 @@ effectPart122:
     call.leave64(ra, as<DestructibleDoEffectFrame>(call.sp())->savedRa);
     if (static_cast<int64_t>(wide(health22)) > 0)
         goto effectPart195;
-    c0_07518 = call.read<uint32_t>(0x4f7ad8); // 0.075f
+    c0_07518 = 0x3d99999au; // 0.075f
     call.leave(s0, self + 0x20);
     call.leave(a0, sdata->game);
     call.move(a1, s4);
     f[12] = bozo::fmul(ctx, f[21], c0_07518);
-    f[13] = call.read<uint32_t>(0x4f7adc); // 0.4f
-    f[14] = call.read<uint32_t>(0x4f7ae0); // 0.01f
+    f[13] = 0x3ecccccdu; // 0.4f
+    f[14] = 0x3c23d70au; // 0.01f
     call.move(t0, s6);
-    f[15] = call.read<uint32_t>(0x4f7ae4); // 0.02f
+    f[15] = 0x3ca3d70au; // 0.02f
     call.move(a2, s0);
     call.leave(a3, self + 0x30);
     call.leave(t1, 0x168);
@@ -6122,12 +6122,12 @@ effectPart123:
     call.leave(s0, self + 0x20);
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
         goto effectPart193;
-    c0_07519 = call.read<uint32_t>(0x4f7ae8); // 0.075f
-    f[13] = call.read<uint32_t>(0x4f7aec); // 0.4f
+    c0_07519 = 0x3d99999au; // 0.075f
+    f[13] = 0x3ecccccdu; // 0.4f
     call.move(a1, s4);
     f[12] = bozo::fmul(ctx, f[21], c0_07519);
-    f[14] = call.read<uint32_t>(0x4f7af0); // 0.01f
-    f[15] = call.read<uint32_t>(0x4f7af4); // 0.02f
+    f[14] = 0x3c23d70au; // 0.01f
+    f[15] = 0x3ca3d70au; // 0.02f
     call.move(t0, s6);
     call.move(a2, s0);
     call.leave(a3, self + 0x30);
@@ -6192,12 +6192,12 @@ effectPart124:
         call.leave(s0, self + 0x20);
         if (static_cast<int64_t>(wide(health23)) > 0)
             goto effectPart193;
-        c0_07520 = call.read<uint32_t>(0x4f7af8); // 0.075f
-        f[13] = call.read<uint32_t>(0x4f7afc); // 0.4f
+        c0_07520 = 0x3d99999au; // 0.075f
+        f[13] = 0x3ecccccdu; // 0.4f
         call.move(a1, s4);
         f[12] = bozo::fmul(ctx, f[21], c0_07520);
-        f[14] = call.read<uint32_t>(0x4f7b00); // 0.01f
-        f[15] = call.read<uint32_t>(0x4f7b04); // 0.02f
+        f[14] = 0x3c23d70au; // 0.01f
+        f[15] = 0x3ca3d70au; // 0.02f
         call.move(t0, s6);
         call.move(a2, s0);
         call.leave(a3, self + 0x30);
@@ -6293,16 +6293,16 @@ afterIsInteractiveAVehicle5:
     {
         const uint32_t node15 = as<Destructible>(self)->node;
         const uint64_t s4Value16 = call.reg64(s4);
-        c0_07521 = call.read<uint32_t>(0x4f7b08); // 0.075f
+        c0_07521 = 0x3d99999au; // 0.075f
         const uint64_t s6Value15 = call.reg64(s6);
         // type: node15 hierswitch
         as<hierswitch>(node15)->selected = call.reg(s3);
         f[12] = bozo::fmul(ctx, f[21], c0_07521);
-        f[14] = call.read<uint32_t>(0x4f7b0c); // 0.01f
+        f[14] = 0x3c23d70au; // 0.01f
         const uint32_t game33 = sdata->game;
         f[13] = 0;
         const uint32_t v0Value19 = game33 + call.reg(s2);
-        f[15] = call.read<uint32_t>(0x4f7b10); // 0.02f
+        f[15] = 0x3ca3d70au; // 0.02f
         // type: v0Value19 TheGame 0x1a8000
         const uint32_t levelDebrisNode29b0 = fieldAt<&TheGame::levelDebrisNode29b0>(v0Value19 + 0x29b0);
         const uint32_t a3Value18 = levelDebrisNode29b0 + 0x60;
@@ -6442,17 +6442,17 @@ effectPart135:
         }
         {
             const uint32_t node16 = as<Destructible>(self)->node;
-            c0_07522 = call.read<uint32_t>(0x4f7b14); // 0.075f
+            c0_07522 = 0x3d99999au; // 0.075f
             const uint64_t s4Value17 = call.reg64(s4);
             // type: node16 hierswitch
             as<hierswitch>(node16)->selected = call.reg(v0);
             const uint64_t s6Value16 = call.reg64(s6);
             f[12] = bozo::fmul(ctx, f[21], c0_07522);
-            f[13] = call.read<uint32_t>(0x4f7b18); // 0.2f
+            f[13] = 0x3e4ccccdu; // 0.2f
             const uint32_t game38 = sdata->game;
-            f[14] = call.read<uint32_t>(0x4f7b1c); // 0.01f
+            f[14] = 0x3c23d70au; // 0.01f
             const uint32_t v0Value26 = game38 + call.reg(s2);
-            f[15] = call.read<uint32_t>(0x4f7b20); // 0.02f
+            f[15] = 0x3ca3d70au; // 0.02f
             // type: v0Value26 TheGame 0x1a8000
             const uint32_t levelDebrisNode29b03 = fieldAt<&TheGame::levelDebrisNode29b0>(v0Value26 + 0x29b0);
             const uint32_t a3Value19 = levelDebrisNode29b03 + 0x60;
@@ -6524,7 +6524,7 @@ effectPart135:
         if (call.callGuest(8, kPlayLevelSpecificSound, kAfterPlayLevelSpecificSound1)) return;
     }
 afterPlayLevelSpecificSound1:
-    c0_3 = call.read<uint32_t>(0x4f7b24); // 0.3f
+    c0_3 = 0x3e99999au; // 0.3f
     f[0] = c0_3;
     as<FVector>(call.reg(s7))->w = std::bit_cast<float>(static_cast<uint32_t>(c0_3));
     goto effectPart194;
@@ -6559,7 +6559,7 @@ afterIsInteractiveAVehicle6:
     {
         const uint32_t node17 = as<Destructible>(self)->node;
         const uint64_t s0Value21 = call.reg64(s0) | 0x8000ull;
-        c0_07523 = call.read<uint32_t>(0x4f7b28); // 0.075f
+        c0_07523 = 0x3d99999au; // 0.075f
         // type: node17 hierswitch
         as<hierswitch>(node17)->selected = call.reg(s2);
         const uint64_t s4Value18 = call.reg64(s4);
@@ -6567,9 +6567,9 @@ afterIsInteractiveAVehicle6:
         f[13] = 0x3f000000u;
         const uint32_t game42 = sdata->game;
         const uint64_t s6Value17 = call.reg64(s6);
-        f[14] = call.read<uint32_t>(0x4f7b2c); // 0.01f
+        f[14] = 0x3c23d70au; // 0.01f
         const uint32_t v0Value28 = game42 + static_cast<uint32_t>(s0Value21);
-        f[15] = call.read<uint32_t>(0x4f7b30); // 0.02f
+        f[15] = 0x3ca3d70au; // 0.02f
         // type: v0Value28 TheGame 0x1a8000
         const uint32_t cs = fieldAt<&FerrisWheel::cs>(v0Value28 + 0x2a90);
         const uint32_t a3Value21 = cs + 0x60;
@@ -6652,16 +6652,16 @@ effectPart137:
     {
         {
             const uint64_t s4Value19 = call.reg64(s4);
-            c0_07524 = call.read<uint32_t>(0x4f7b34); // 0.075f
+            c0_07524 = 0x3d99999au; // 0.075f
             // type: v0 hierswitch
             as<hierswitch>(call.reg(v0))->selected = call.reg(s2);
             f[12] = bozo::fmul(ctx, f[21], c0_07524);
-            f[14] = call.read<uint32_t>(0x4f7b38); // 0.01f
+            f[14] = 0x3c23d70au; // 0.01f
             const uint32_t game46 = sdata->game;
             const uint64_t s6Value18 = call.reg64(s6);
             f[13] = 0;
             const uint32_t v0Value32 = game46 + 0x1a8000u;
-            f[15] = call.read<uint32_t>(0x4f7b3c); // 0.02f
+            f[15] = 0x3ca3d70au; // 0.02f
             // type: v0Value32 TheGame 0x1a8000
             const uint32_t cs4 = fieldAt<&DriveIn::cs>(v0Value32 + 0x2b04);
             const uint32_t a3Value22 = cs4 + 0x60;
@@ -6760,16 +6760,16 @@ effectPart141:
         // type: node18 hierswitch
         as<hierswitch>(node18)->selected = 1u;
         const uint64_t s4Value20 = call.reg64(s4);
-        c0_07525 = call.read<uint32_t>(0x4f7b40); // 0.075f
+        c0_07525 = 0x3d99999au; // 0.075f
         const uint64_t s6Value19 = call.reg64(s6);
         const uint32_t game49 = sdata->game;
         f[12] = bozo::fmul(ctx, f[21], c0_07525);
-        f[13] = call.read<uint32_t>(0x4f7b44); // 0.2f
+        f[13] = 0x3e4ccccdu; // 0.2f
         const uint32_t v0Value38 = game49 + 0x1a8000u;
-        f[14] = call.read<uint32_t>(0x4f7b48); // 0.01f
+        f[14] = 0x3c23d70au; // 0.01f
         // type: v0Value38 TheGame 0x1a8000
         const uint32_t cs6 = fieldAt<&DriveIn::cs>(v0Value38 + 0x2b04);
-        f[15] = call.read<uint32_t>(0x4f7b4c); // 0.02f
+        f[15] = 0x3ca3d70au; // 0.02f
         const uint32_t a3Value23 = cs6 + 0x60;
         f[21] = 0xc2480000u;
         f[20] = 0x42480000u;
@@ -6938,7 +6938,7 @@ effectPart142:
         if (call.callGuest(8, kDispatchHit, kAfterDispatchHit3)) return;
     }
 afterDispatchHit3:
-    c0_32 = call.read<uint32_t>(0x4f7b50); // 0.3f
+    c0_32 = 0x3e99999au; // 0.3f
     f[0] = c0_32;
     as<FVector>(call.reg(s7))->w = std::bit_cast<float>(static_cast<uint32_t>(c0_32));
     goto effectPart194;
@@ -6964,7 +6964,7 @@ effectPart145:
         goto effectPart146;
     }
     {
-        baseX2 = call.read<uint32_t>(0x4f7b54); // -2657.0f
+        baseX2 = 0xc5261000u; // -2657.0f
         f[0] = baseX2;
         const uint32_t v1Value7 = call.reg(s0) - 0x17a6;
         f[1] = 0xc2e40000u;
@@ -7058,7 +7058,7 @@ effectPart148:
         if (call.callGuest(8, kPlayRooftopSatSound, kAfterPlayRooftopSatSound1)) return;
     }
 afterPlayRooftopSatSound1:
-    c0_2 = call.read<uint32_t>(0x4f7b58); // 0.2f
+    c0_2 = 0x3e4ccccdu; // 0.2f
     f[0] = c0_2;
     as<FVector>(call.reg(s7))->w = std::bit_cast<float>(static_cast<uint32_t>(c0_2));
     goto effectPart194;
@@ -7103,7 +7103,7 @@ effectPart149:
         if (call.callGuest(8, kPlayRooftopSatSound, kAfterPlayRooftopSatSound2)) return;
     }
 afterPlayRooftopSatSound2:
-    c0_22 = call.read<uint32_t>(0x4f7b5c); // 0.2f
+    c0_22 = 0x3e4ccccdu; // 0.2f
     f[0] = c0_22;
     as<FVector>(call.reg(s7))->w = std::bit_cast<float>(static_cast<uint32_t>(c0_22));
     goto effectPart194;
@@ -7148,7 +7148,7 @@ effectPart150:
         if (call.callGuest(8, kPlayRooftopSatSound, kAfterPlayRooftopSatSound3)) return;
     }
 afterPlayRooftopSatSound3:
-    c0_23 = call.read<uint32_t>(0x4f7b60); // 0.2f
+    c0_23 = 0x3e4ccccdu; // 0.2f
     f[0] = c0_23;
     as<FVector>(call.reg(s7))->w = std::bit_cast<float>(static_cast<uint32_t>(c0_23));
     goto effectPart194;
@@ -7420,7 +7420,7 @@ repeat124468:
     afterMathfRandf7:
         {
             {
-                const uint32_t cminus2717 = call.read<uint32_t>(0x4f7b64); // -2717.0f
+                const uint32_t cminus2717 = 0xc529d000u; // -2717.0f
                 const uint32_t sum5 = bozo::fadd(ctx, f[0], cminus2717);
                 as<DestructibleDoEffectFrame>(call.sp())->baseX = sum5;
                 f[0] = sum5;
@@ -7434,7 +7434,7 @@ repeat124468:
     afterMathfRandf8:
         {
             {
-                const uint32_t c511 = call.read<uint32_t>(0x4f7b68); // 511.0f
+                const uint32_t c511 = 0x43ff8000u; // 511.0f
                 const uint32_t sum6 = bozo::fadd(ctx, f[0], c511);
                 as<DestructibleDoEffectFrame>(call.sp())->baseY = sum6;
                 f[0] = sum6;
@@ -7511,7 +7511,7 @@ repeat124468:
     call.leave(t0, 0x578);
     if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound56)) return;
 afterPlayDestructibleSound56:
-    c0_24 = call.read<uint32_t>(0x4f7b6c); // 0.2f
+    c0_24 = 0x3e4ccccdu; // 0.2f
     f[0] = c0_24;
     as<FVector>(call.reg(s7))->w = std::bit_cast<float>(static_cast<uint32_t>(c0_24));
     goto effectPart194;
@@ -7523,14 +7523,14 @@ effectPart154:
     if (static_cast<int64_t>(wide(health30)) > 0)
         goto effectPart193;
     {
-        c0_07526 = call.read<uint32_t>(0x4f7b70); // 0.075f
+        c0_07526 = 0x3d99999au; // 0.075f
         const uint32_t game55 = sdata->game;
         const uint64_t s4Value21 = call.reg64(s4);
         f[12] = bozo::fmul(ctx, f[21], c0_07526);
         f[13] = 0x3f400000u;
-        f[14] = call.read<uint32_t>(0x4f7b74); // 0.01f
+        f[14] = 0x3c23d70au; // 0.01f
         const uint32_t a3Value26 = self + 0x30;
-        f[15] = call.read<uint32_t>(0x4f7b78); // 0.02f
+        f[15] = 0x3ca3d70au; // 0.02f
         const uint64_t s6Value20 = call.reg64(s6);
         const uint64_t s0Value32 = call.reg64(s0);
         call.leave(at, 0x3f400000);
@@ -7579,13 +7579,13 @@ effectPart155:
     call.leave(s2, self + 0x20);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch6)) return;
 afterHierSetSwitch6:
-    c0_07527 = call.read<uint32_t>(0x4f7b7c); // 0.075f
+    c0_07527 = 0x3d99999au; // 0.075f
     call.move(a1, s4);
     call.leave(a0, sdata->game);
     call.leave(a3, self + 0x30);
     f[12] = bozo::fmul(ctx, f[21], c0_07527);
-    f[14] = call.read<uint32_t>(0x4f7b80); // 0.01f
-    f[15] = call.read<uint32_t>(0x4f7b84); // 0.02f
+    f[14] = 0x3c23d70au; // 0.01f
+    f[15] = 0x3ca3d70au; // 0.02f
     call.move(t0, s6);
     call.move(a2, s2);
     f[13] = f[20];
@@ -7768,7 +7768,7 @@ effectPart162:
     if (call.reg64(v0) != 0)
     {
         {
-            c0_07528 = call.read<uint32_t>(0x4f7b88); // 0.075f
+            c0_07528 = 0x3d99999au; // 0.075f
             const uint32_t game61 = sdata->game;
             f[12] = bozo::fmul(ctx, f[21], c0_07528);
             // type: s1 Destructible
@@ -7783,7 +7783,7 @@ effectPart162:
     }
     else
     {
-        c0_07529 = call.read<uint32_t>(0x4f7b8c); // 0.075f
+        c0_07529 = 0x3d99999au; // 0.075f
         const uint32_t game62 = sdata->game;
         const uint64_t a0Value41 = call.reg64(a0) | 0x3250ull;
         f[12] = bozo::fmul(ctx, f[21], c0_07529);
@@ -7833,13 +7833,13 @@ afterIsInteractiveAVehicle7:
     call.leave(s0, self + 0x20);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch7)) return;
 afterHierSetSwitch7:
-    c0_07530 = call.read<uint32_t>(0x4f7b90); // 0.075f
+    c0_07530 = 0x3d99999au; // 0.075f
     call.move(a1, s4);
     call.leave(a0, sdata->game);
     call.leave(a3, self + 0x30);
     f[12] = bozo::fmul(ctx, f[21], c0_07530);
-    f[14] = call.read<uint32_t>(0x4f7b94); // 0.01f
-    f[15] = call.read<uint32_t>(0x4f7b98); // 0.02f
+    f[14] = 0x3c23d70au; // 0.01f
+    f[15] = 0x3ca3d70au; // 0.02f
     call.move(t0, s6);
     call.move(a2, s0);
     f[13] = f[20];
@@ -7881,14 +7881,14 @@ effectPart166:
     if (static_cast<int64_t>(wide(health31)) > 0)
         goto effectPart193;
     {
-        c0_07531 = call.read<uint32_t>(0x4f7b9c); // 0.075f
+        c0_07531 = 0x3d99999au; // 0.075f
         const uint32_t game64 = sdata->game;
         const uint64_t s4Value22 = call.reg64(s4);
         f[12] = bozo::fmul(ctx, f[21], c0_07531);
         f[13] = 0x3e800000u;
-        f[14] = call.read<uint32_t>(0x4f7ba0); // 0.01f
+        f[14] = 0x3c23d70au; // 0.01f
         const uint32_t a3Value28 = self + 0x30;
-        f[15] = call.read<uint32_t>(0x4f7ba4); // 0.02f
+        f[15] = 0x3ca3d70au; // 0.02f
         const uint64_t s6Value21 = call.reg64(s6);
         const uint64_t s2Value27 = call.reg64(s2);
         call.leave(at, 0x3e800000);
@@ -7952,14 +7952,14 @@ effectPart168:
     if (static_cast<int64_t>(wide(health32)) > 0)
         goto effectPart193;
     {
-        c0_07532 = call.read<uint32_t>(0x4f7ba8); // 0.075f
+        c0_07532 = 0x3d99999au; // 0.075f
         const uint32_t game65 = sdata->game;
         const uint64_t s4Value23 = call.reg64(s4);
         f[12] = bozo::fmul(ctx, f[21], c0_07532);
         f[13] = 0x3f000000u;
-        f[14] = call.read<uint32_t>(0x4f7bac); // 0.01f
+        f[14] = 0x3c23d70au; // 0.01f
         const uint32_t a3Value29 = self + 0x30;
-        f[15] = call.read<uint32_t>(0x4f7bb0); // 0.02f
+        f[15] = 0x3ca3d70au; // 0.02f
         const uint64_t s6Value22 = call.reg64(s6);
         const uint64_t s0Value37 = call.reg64(s0);
         call.leave(at, 0x3f000000);
@@ -7990,14 +7990,14 @@ effectPart169:
     if (static_cast<int64_t>(wide(health33)) > 0)
         goto effectPart193;
     {
-        c0_07533 = call.read<uint32_t>(0x4f7bb4); // 0.075f
+        c0_07533 = 0x3d99999au; // 0.075f
         const uint32_t game66 = sdata->game;
         const uint64_t s4Value24 = call.reg64(s4);
         f[12] = bozo::fmul(ctx, f[21], c0_07533);
         f[13] = 0x3f400000u;
         f[14] = 0;
         const uint32_t a3Value30 = self + 0x30;
-        f[15] = call.read<uint32_t>(0x4f7bb8); // 0.02f
+        f[15] = 0x3ca3d70au; // 0.02f
         const uint64_t s6Value23 = call.reg64(s6);
         const uint64_t s0Value38 = call.reg64(s0);
         call.leave(at, 0x3f400000);
@@ -8201,7 +8201,7 @@ afterHierSetSwitch8:
         {
             const uint32_t hierswitch3 = as<Destructible>(self)->node;
             // type: hierswitch3 hierswitch
-            c0_07534 = call.read<uint32_t>(0x4f7bbc); // 0.075f
+            c0_07534 = 0x3d99999au; // 0.075f
             // s_craneDustPos_930;
             const uint32_t children = as<hierswitch>(hierswitch3)->children[2];
             const uint64_t s6Value24 = call.reg64(s6);
@@ -8210,9 +8210,9 @@ afterHierSetSwitch8:
             const uint32_t game69 = sdata->game;
             const uint32_t a1Value15 = call.read<uint32_t>(children + 0x1c);
             const uint32_t a3Value31 = self + 0x30;
-            f[14] = call.read<uint32_t>(0x4f7bc0); // 0.01f
+            f[14] = 0x3c23d70au; // 0.01f
             f[13] = 0u;
-            f[15] = call.read<uint32_t>(0x4f7bc4); // 0.02f
+            f[15] = 0x3ca3d70au; // 0.02f
             call.leave(v0, hierswitch3);
             call.leave(v1, children);
             call.leave(a0, game69);
@@ -8241,14 +8241,14 @@ afterHierSetSwitch8:
     else
     {
         {
-            c0_07535 = call.read<uint32_t>(0x4f7bc8); // 0.075f
+            c0_07535 = 0x3d99999au; // 0.075f
             const uint32_t game70 = sdata->game;
             const uint64_t s4Value25 = call.reg64(s4);
             f[12] = bozo::fmul(ctx, f[21], c0_07535);
             f[13] = 0x3f400000u;
-            f[14] = call.read<uint32_t>(0x4f7bcc); // 0.01f
+            f[14] = 0x3c23d70au; // 0.01f
             const uint32_t a3Value32 = self + 0x30;
-            f[15] = call.read<uint32_t>(0x4f7bd0); // 0.02f
+            f[15] = 0x3ca3d70au; // 0.02f
             const uint64_t s6Value25 = call.reg64(s6);
             const uint64_t s2Value29 = call.reg64(s2);
             call.leave(at, 0x3f400000);

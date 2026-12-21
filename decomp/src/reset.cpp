@@ -849,7 +849,7 @@ afterViewSetTOD1:
     call.leave(v0, 1);
     goto finish;
 notV10:
-    c1_1 = call.read<uint32_t>(0x4f8ec0); // 1.1f
+    c1_1 = 0x3f8ccccdu; // 1.1f
     f[0] = c1_1;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[20], c1_1));
     call.leave(a2, call.reg(s0) + 0x110);
@@ -1020,7 +1020,7 @@ v11Hoser:
     call.leave(v0, 1);
     goto finish;
 notV11:
-    c1_2 = call.read<uint32_t>(0x4f8ec4); // 1.2f
+    c1_2 = 0x3f99999au; // 1.2f
     f[0] = c1_2;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[20], c1_2));
     call.leave(a3, call.reg(s0) + 0x114);
@@ -1190,7 +1190,7 @@ v12Hoser:
     call.leave(v0, 1);
     goto finish;
 notV12:
-    c1_3 = call.read<uint32_t>(0x4f8ec8); // 1.3f
+    c1_3 = 0x3fa66666u; // 1.3f
     f[0] = c1_3;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[20], c1_3));
     call.leave(a3, call.reg(s0) + 0x1d4);
@@ -1359,7 +1359,7 @@ v13Hoser:
     call.leave(v0, 1);
     goto finish;
 notV13:
-    c1_4 = call.read<uint32_t>(0x4f8ecc); // 1.4f
+    c1_4 = 0x3fb33333u; // 1.4f
     f[0] = c1_4;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[20], c1_4));
     call.leave(v0, call.reg(s0) + 0x220);

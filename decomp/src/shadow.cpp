@@ -890,7 +890,7 @@ vertices:
             afterHdHatTest2:
                 prevPitch = as<Vehicle>(self)->prevPitch;
                 f[1] = prevPitch;
-                cminus0_2 = call.read<uint32_t>(0x4f8ed4); // -0.2f
+                cminus0_2 = 0xbe4ccccdu; // -0.2f
                 f[2] = cminus0_2;
                 call.leave(at, 0x3f800000); // 1.0f
                 f[3] = 0x3f800000u;

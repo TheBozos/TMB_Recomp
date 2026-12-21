@@ -160,16 +160,16 @@ afterMathfSetFVector2:
     }
     if (call.reg64(s1) == 0)
     {
-        f[12] = call.read<uint32_t>(0x4f7f48); // -1499.15f
-        f[13] = call.read<uint32_t>(0x4f7f4c); // -150.457f
-        f[14] = call.read<uint32_t>(0x4f7f50); // 74.07f
+        f[12] = 0xc4bb64acu; // -1499.15f
+        f[13] = 0xc31674feu; // -150.457f
+        f[14] = 0x429423d7u; // 74.07f
         call.leave(a0, call.reg(a0) + 0x10);
         if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3)) return;
     afterMathfSetFVector3:
         {
             const uint32_t cs2 = as<GasTank>(gasTankSaved)->cs;
             f[12] = f[20];
-            f[14] = call.read<uint32_t>(0x4f7f54); // 2.35619f
+            f[14] = 0x4016cbe4u; // 2.35619f
             f[13] = f[12];
             const uint32_t a0Value4 = cs2 + 0x60;
             call.leave(a0, a0Value4);
@@ -180,16 +180,16 @@ afterMathfSetFVector2:
     }
     else
     {
-        f[12] = call.read<uint32_t>(0x4f7f58); // -1499.15f
-        f[13] = call.read<uint32_t>(0x4f7f5c); // -467.483f
-        f[14] = call.read<uint32_t>(0x4f7f60); // 74.07f
+        f[12] = 0xc4bb64acu; // -1499.15f
+        f[13] = 0xc3e9bdd3u; // -467.483f
+        f[14] = 0x429423d7u; // 74.07f
         call.leave(a0, call.reg(a0) + 0x10);
         if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector5)) return;
     afterMathfSetFVector5:
         {
             const uint32_t cs3 = as<GasTank>(gasTankSaved)->cs;
             f[12] = f[20];
-            f[14] = call.read<uint32_t>(0x4f7f64); // 2.32129f
+            f[14] = 0x40148ffcu; // 2.32129f
             f[13] = f[12];
             const uint32_t a0Value5 = cs3 + 0x60;
             call.leave(a0, a0Value5);
@@ -477,13 +477,13 @@ TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
             goto restoreS3;
         }
         {
-            const uint32_t c0_025 = call.read<uint32_t>(0x4f7f68); // 0.025f
-            const uint32_t c2_199 = call.read<uint32_t>(0x4f7f6c); // 2.199f
+            const uint32_t c0_025 = 0x3ccccccdu; // 0.025f
+            const uint32_t c2_199 = 0x400cbc6au; // 2.199f
             const uint32_t difference = bozo::fsub(ctx, f[1], c0_025);
             const uint32_t f12Value = std::bit_cast<uint32_t>(as<FVector>(gasTankSaved + 0x20)->x);
-            const uint32_t cminus0_0349939 = call.read<uint32_t>(0x4f7f70); // -0.0349939f
-            const uint32_t c0_01 = call.read<uint32_t>(0x4f7f74); // 0.01f
-            const uint32_t c0_001 = call.read<uint32_t>(0x4f7f78); // 0.001f
+            const uint32_t cminus0_0349939 = 0xbd0f55b7u; // -0.0349939f
+            const uint32_t c0_01 = 0x3c23d70au; // 0.01f
+            const uint32_t c0_001 = 0x3a83126fu; // 0.001f
             as<GasTank>(gasTankSaved)->forwardSpeed = c2_199;
             as<GasTank>(gasTankSaved)->verticalSpeed = difference;
             f[0] = c0_025;
@@ -534,7 +534,7 @@ TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
     afterMathfRotMatrixRPH:
         cs8 = as<GasTank>(gasTankSaved)->cs;
         call.leave(a0, cs8);
-        c56_8395 = call.read<uint32_t>(0x4f7f7c); // 56.8395f
+        c56_8395 = 0x42635ba6u; // 56.8395f
         f[1] = c56_8395;
         f[0] = std::bit_cast<uint32_t>(as<FVector>(cs8 + 0x10)->z);
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], c56_8395));
@@ -649,7 +649,7 @@ TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
     afterStartBuildingFallingSound:
         {
             f[21] = 0x41700000u;
-            f[12] = call.read<uint32_t>(0x4f7f80); // 1.5708f
+            f[12] = 0x3fc90fdbu; // 1.5708f
             const uint64_t s2Value4 = call.reg64(s2);
             f[13] = f[20];
             f[14] = f[20];
@@ -1063,7 +1063,7 @@ afterAnimationGetCurrentPercent:
         if (call.reg64(v0) == 0)
         {
             f[20] = 0;
-            f[13] = call.read<uint32_t>(0x4f7f84); // 6.28f
+            f[13] = 0x40c8f5c3u; // 6.28f
             call.leave(at, 0x41200000); // 10.0f
             f[22] = 0x41200000u;
             f[12] = 0u;
@@ -1155,7 +1155,7 @@ afterAnimationGetCurrentPercent:
         if (call.reg64(v0) != 0)
             goto done;
         f[20] = 0;
-        f[13] = call.read<uint32_t>(0x4f7f88); // 6.28f
+        f[13] = 0x40c8f5c3u; // 6.28f
         call.leave(at, 0x42480000); // 50.0f
         f[21] = 0x42480000u;
         f[12] = 0u;

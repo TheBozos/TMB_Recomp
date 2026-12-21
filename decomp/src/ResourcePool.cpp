@@ -342,7 +342,7 @@ TMB_ROUTINE(0x153698, "_GLOBAL_$I$_10Pedestrian$s_animConfig", calls, none)
     call.open64(0x60, {{ra, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
     {
         // Pedestrian_s_animConfig;
-        f[1] = call.read<uint32_t>(0x4f8d2c); // 0.1f
+        f[1] = 0x3dcccccdu; // 0.1f
         f[0] = 0x3f800000u;
         call.leave(at, 0x3f800000);
         call.leave(v0, sym::Pedestrian_s_animConfig.address);

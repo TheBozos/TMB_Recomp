@@ -3982,7 +3982,7 @@ TMB_ROUTINE(0x19f118, "textSize__9UiMemCardbbb", calls, none)
         const uint64_t a0Value = call.reg64(a0);
         as<UiMemCardTextSizeFrame>(call.sp())->savedF20 = f[20];
         const uint64_t s0Value2 = 0xff80ull << 46;
-        f[20] = call.read<uint32_t>(0x4f95d4); // 1.35f
+        f[20] = 0x3faccccdu; // 1.35f
         const uint32_t interruptState = element<&ShellInfo::memCardUi>(static_cast<uint32_t>(a0Value)).interruptState;
         call.leave(a0, interruptState);
         call.leave64(s0, s0Value2);
@@ -4181,7 +4181,7 @@ size:
         {
             f[0] = call.reg(s3);
             asFloat3 = bozo::ps2f::fromInt(f[0]);
-            c1_6 = call.read<uint32_t>(0x4f95d8); // 1.6f
+            c1_6 = 0x3fcccccdu; // 1.6f
             f[2] = 0x41800000u;
             const uint64_t savedRa3 = as<UiMemCardTextSizeFrame>(call.sp())->savedRa;
             product4 = bozo::fmul(ctx, asFloat3, c1_6);

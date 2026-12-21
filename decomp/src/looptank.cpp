@@ -157,36 +157,36 @@ TMB_ROUTINE(0x1515e8, "InitLoopTankAfter__8LoopTank", calls, none)
         }
     }
     call.leave(s0, loopTankSaved + 0x20);
-    f[12] = call.read<uint32_t>(0x4f8cac); // 13.146f
-    f[13] = call.read<uint32_t>(0x4f8cb0); // -1872.21f
+    f[12] = 0x41525604u; // 13.146f
+    f[13] = 0xc4ea06c9u; // -1872.21f
     call.move(a0, s0);
-    f[14] = call.read<uint32_t>(0x4f8cb4); // 136.073f
+    f[14] = 0x430812b0u; // 136.073f
     f[20] = 0;
     call.leave(s1, loopTankSaved + 0x90);
     body = call.reg(s1);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
 afterMathfSetFVector1:
-    f[12] = call.read<uint32_t>(0x4f8cb8); // -231.587f
+    f[12] = 0xc3679646u; // -231.587f
     call.leave(a0, loopTankSaved + 0x30);
-    f[13] = call.read<uint32_t>(0x4f8cbc); // -1625.8f
+    f[13] = 0xc4cb3971u; // -1625.8f
     f[14] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
 afterMathfSetFVector2:
-    f[12] = call.read<uint32_t>(0x4f8cc0); // -521.0f
+    f[12] = 0xc4024000u; // -521.0f
     call.leave(a0, loopTankSaved + 0x40);
-    f[13] = call.read<uint32_t>(0x4f8cc4); // -1840.53f
+    f[13] = 0xc4e610f6u; // -1840.53f
     f[14] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3)) return;
 afterMathfSetFVector3:
-    f[12] = call.read<uint32_t>(0x4f8cc8); // -854.703f
+    f[12] = 0xc455acfeu; // -854.703f
     call.leave(a0, loopTankSaved + 0x50);
-    f[13] = call.read<uint32_t>(0x4f8ccc); // -1696.04f
+    f[13] = 0xc4d40158u; // -1696.04f
     f[14] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4)) return;
 afterMathfSetFVector4:
-    f[12] = call.read<uint32_t>(0x4f8cd0); // -1639.0f
+    f[12] = 0xc4cce000u; // -1639.0f
     call.leave(a0, loopTankSaved + 0x60);
-    f[13] = call.read<uint32_t>(0x4f8cd4); // -1731.0f
+    f[13] = 0xc4d86000u; // -1731.0f
     f[14] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector5)) return;
 afterMathfSetFVector5:
@@ -525,7 +525,7 @@ afterHdHatTest:
     call.move(a0, fp);
     if (!bozo::fcond(ctx))
         goto afterResolveCollision;
-    c30_1 = call.read<uint32_t>(0x4f8cd8); // 30.1f
+    c30_1 = 0x41f0cccdu; // 30.1f
     as<LoopTankUpdateFrame>(call.sp())->workX = 0;
     call.move(a1, s7);
     workZ = bozo::fsub(ctx, c30_1, f[20]);
@@ -610,7 +610,7 @@ afterParticleCreateFx2:
     as<LoopTank>(loopTankSaved)->airFrames = 0;
 collide:
     {
-        f[12] = call.read<uint32_t>(0x4f8cdc); // 0.1f
+        f[12] = 0x3dcccccdu; // 0.1f
         const uint64_t fpValue3 = call.reg64(fp);
         f[13] = 0x3f000000u;
         const uint64_t point = call.reg64(s7);
@@ -734,7 +734,7 @@ afterMathfSubVector3:
 afterMathfNormalize1:
     forwardZ = as<LoopTankUpdateFrame>(call.sp())->forwardZ;
     f[1] = forwardZ;
-    c0_99 = call.read<uint32_t>(0x4f8ce0); // 0.99f
+    c0_99 = 0x3f7d70a4u; // 0.99f
     f[0] = c0_99;
     bozo::fcompare(ctx, bozo::ps2f::lt(c0_99, forwardZ));
     call.leave(s0, call.sp() + offsetof(LoopTankUpdateFrame, upX));

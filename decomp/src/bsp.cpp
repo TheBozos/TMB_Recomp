@@ -308,14 +308,14 @@ entry:
 haveDistances:
     distanceFrom = as<BspVecTestInFrame>(call.sp())->distanceFrom;
     f[3] = distanceFrom;
-    c0_001 = call.read<uint32_t>(0x4fa884); // 0.001f
+    c0_001 = 0x3a83126fu; // 0.001f
     f[0] = c0_001;
     bozo::fcompare(ctx, bozo::ps2f::lt(distanceFrom, c0_001));
     distanceTo = as<BspVecTestInFrame>(call.sp())->distanceTo;
     f[2] = distanceTo;
     if (bozo::fcond(ctx))
     {
-        cminus0_001 = call.read<uint32_t>(0x4fa888); // -0.001f
+        cminus0_001 = 0xba83126fu; // -0.001f
         f[0] = cminus0_001;
         bozo::fcompare(ctx, bozo::ps2f::lt(cminus0_001, distanceFrom));
         if (bozo::fcond(ctx))
@@ -324,13 +324,13 @@ haveDistances:
             f[3] = distanceTo;
         }
     d0Snapped:
-        f[0] = call.read<uint32_t>(0x4fa88c); // 0.001f
+        f[0] = 0x3a83126fu; // 0.001f
     }
 snapD1:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
     if (bozo::fcond(ctx))
     {
-        cminus0_0012 = call.read<uint32_t>(0x4fa890); // -0.001f
+        cminus0_0012 = 0xba83126fu; // -0.001f
         f[0] = cminus0_0012;
         bozo::fcompare(ctx, bozo::ps2f::lt(cminus0_0012, f[2]));
         if (!bozo::fcond(ctx))

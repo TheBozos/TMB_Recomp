@@ -127,8 +127,8 @@ TMB_ROUTINE(0x125860, "UpdateDriveIn__7DriveIn", calls, none)
             call.leave(v0, 1);
             if (!c)
             {
-                f[0] = call.read<uint32_t>(0x4f7be0); // 0.0174533f
-                f[1] = call.read<uint32_t>(0x4f7be4); // -0.00349066f
+                f[0] = 0x3c8efa35u; // 0.0174533f
+                f[1] = 0xbb64c389u; // -0.00349066f
                 call.leave(a1, 1);
                 goto startFall;
             }
@@ -144,8 +144,8 @@ TMB_ROUTINE(0x125860, "UpdateDriveIn__7DriveIn", calls, none)
         if (c)
             goto checkBothFront;
     }
-    f[0] = call.read<uint32_t>(0x4f7be8); // 0.0174533f
-    f[1] = call.read<uint32_t>(0x4f7bec); // 0.00349066f
+    f[0] = 0x3c8efa35u; // 0.0174533f
+    f[1] = 0x3b64c389u; // 0.00349066f
     call.leave(a1, 1);
 startFall:
     call.leave(a0, as<DriveIn>(call.reg(a2))->switchNode);
@@ -171,7 +171,7 @@ checkBothFront:
         return;
     }
         // type: a2 DriveIn
-    targetSpinX = call.read<uint32_t>(0x4f7bf0); // 0.0174533f
+    targetSpinX = 0x3c8efa35u; // 0.0174533f
     f[0] = targetSpinX;
     call.leave(a0, as<DriveIn>(call.reg(a2))->switchNode);
     call.leave(a1, 1);
@@ -280,8 +280,8 @@ afterMathfSetFVector2:
     }
     {
         f[12] = 0x42c00000u;
-        f[13] = call.read<uint32_t>(0x4f7bd8); // 782.041f
-        f[14] = call.read<uint32_t>(0x4f7bdc); // 15.853f
+        f[13] = 0x444382a0u; // 782.041f
+        f[14] = 0x417da5e3u; // 15.853f
         const uint32_t a0Value3 = call.reg(a0) + 0x10;
         call.leave(at, 0x42c00000);
         call.leave(a0, a0Value3);
@@ -430,9 +430,9 @@ TMB_ROUTINE(0x125940, "UpdateFalling__7DriveIn", calls, none)
     }
     if (call.callGuest(8, kMemset21d0b8, kAfterClear)) return;
 afterClear:
-    c0_01 = call.read<uint32_t>(0x4f7bf4); // 0.01f
+    c0_01 = 0x3c23d70au; // 0.01f
     f[20] = c0_01;
-    c0_0001 = call.read<uint32_t>(0x4f7bf8); // 0.0001f
+    c0_0001 = 0x38d1b717u; // 0.0001f
     f[21] = c0_0001;
     f[12] = std::bit_cast<uint32_t>(as<FVector>(self + 0x30)->x);
     f[14] = c0_01;
@@ -504,7 +504,7 @@ afterMathfRotMatrixRPH:
     else
     {
         {
-            const uint32_t c0_15 = call.read<uint32_t>(0x4f7bfc); // 0.15f
+            const uint32_t c0_15 = 0x3e19999au; // 0.15f
             const uint32_t difference = bozo::fsub(ctx, f[1], c0_15);
             as<HierCsPool>(hierCsPool)->positionZ = difference;
             const uint32_t pitch = as<HierCsPool>(hierCsPool)->pitch;
@@ -512,7 +512,7 @@ afterMathfRotMatrixRPH:
             f[1] = pitch;
         }
     }
-    c0_872665 = call.read<uint32_t>(0x4f7c00); // 0.872665f
+    c0_872665 = 0x3f5f66f3u; // 0.872665f
     f[0] = c0_872665;
     bozo::fcompare(ctx, bozo::ps2f::le(c0_872665, f[1]));
     call.leave(a0, 0);
@@ -575,7 +575,7 @@ checkDown:
     pitch2 = as<HierCsPool>(call.reg(v0))->pitch;
     f[1] = pitch2;
     // type: v0 HierCsPool
-    c1_39626 = call.read<uint32_t>(0x4f7c04); // 1.39626f
+    c1_39626 = 0x3fb2b8c3u; // 1.39626f
     f[0] = c1_39626;
     bozo::fcompare(ctx, bozo::ps2f::le(c1_39626, pitch2));
     call.move(a0, s1);

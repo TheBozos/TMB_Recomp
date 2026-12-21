@@ -669,7 +669,7 @@ afterAnimationGetHandle1:
     }
     else
     {
-        f[12] = call.read<uint32_t>(0x4f73cc); // 0.1f
+        f[12] = 0x3dcccccdu; // 0.1f
          if (call.callGuest(8, kAnimationSetSpeed, kAfterAnimationSetSpeed1)) return;
     afterAnimationSetSpeed1:
         carId4 = as<Vehicle>(vehicleSaved)->carId;
@@ -930,7 +930,7 @@ TMB_ROUTINE(0x10e280, "axleUpdate__7Vehicle", calls, none)
             {
                 {
                     const uint32_t sum = bozo::fadd(ctx, f[13], 0x3f800000u);
-                    c0_98 = call.read<uint32_t>(0x4f73d0); // 0.98f
+                    c0_98 = 0x3f7ae148u; // 0.98f
                     const uint32_t product = bozo::fmul(ctx, sum, 0x3f000000u);
                     const uint32_t difference = bozo::fsub(ctx, 0x3f800000u, product);
                     f[0] = 0x3f000000u;
@@ -948,9 +948,9 @@ TMB_ROUTINE(0x10e280, "axleUpdate__7Vehicle", calls, none)
             {
                 const uint32_t carId2 = as<Vehicle>(vehicleSaved)->carId;
                 // axleHeading;
-                f[14] = call.read<uint32_t>(0x4f73d4); // 0.08f
+                f[14] = 0x3da3d70au; // 0.08f
                 const uint32_t v0Value3 = carId2 << 2;
-                f[15] = call.read<uint32_t>(0x4f73d8); // 0.003f
+                f[15] = 0x3b449ba6u; // 0.003f
                 const uint32_t v0Value4 = v0Value3 + sym::axleHeading.address;
                 f[12] = element<&GameBss::axleHeading>(v0Value4);
                 call.leave(v0, v0Value4);

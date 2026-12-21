@@ -1345,13 +1345,13 @@ afterMathfSubVector2:
     if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct1)) return;
 afterMathfDotProduct1:
     f[12] = f[0];
-    c0_001 = call.read<uint32_t>(0x4fa7c0); // 0.001f
+    c0_001 = 0x3a83126fu; // 0.001f
     f[0] = c0_001;
     bozo::fcompare(ctx, bozo::ps2f::lt(c0_001, f[12]));
     call.leave64(ra, as<RigidBodyResolveCollisionFrame>(call.sp())->savedRa);
     if (!bozo::fcond(ctx))
     {
-        cminus0_001 = call.read<uint32_t>(0x4fa7c4); // -0.001f
+        cminus0_001 = 0xba83126fu; // -0.001f
         f[0] = cminus0_001;
         bozo::fcompare(ctx, bozo::ps2f::lt(cminus0_001, f[12]));
         if (bozo::fcond(ctx))
@@ -1731,13 +1731,13 @@ afterMathfAddVector1:
     if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct1)) return;
 afterMathfDotProduct1:
     f[12] = f[0];
-    c0_001 = call.read<uint32_t>(0x4fa7b8); // 0.001f
+    c0_001 = 0x3a83126fu; // 0.001f
     f[0] = c0_001;
     bozo::fcompare(ctx, bozo::ps2f::lt(c0_001, f[12]));
     call.leave64(ra, as<RigidBodyResolveCollision2Frame>(call.sp())->savedRa);
     if (!bozo::fcond(ctx))
     {
-        cminus0_001 = call.read<uint32_t>(0x4fa7bc); // -0.001f
+        cminus0_001 = 0xba83126fu; // -0.001f
         f[0] = cminus0_001;
         bozo::fcompare(ctx, bozo::ps2f::lt(cminus0_001, f[12]));
         if (bozo::fcond(ctx))
@@ -2043,13 +2043,13 @@ afterMathfSubVector3:
     if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct1)) return;
 afterMathfDotProduct1:
     f[12] = f[0];
-    c0_001 = call.read<uint32_t>(0x4fa7b0); // 0.001f
+    c0_001 = 0x3a83126fu; // 0.001f
     f[0] = c0_001;
     bozo::fcompare(ctx, bozo::ps2f::lt(c0_001, f[12]));
     call.leave64(ra, as<RigidBodyResolveCollision3Frame>(call.sp())->savedRa);
     if (!bozo::fcond(ctx))
     {
-        cminus0_001 = call.read<uint32_t>(0x4fa7b4); // -0.001f
+        cminus0_001 = 0xba83126fu; // -0.001f
         f[0] = cminus0_001;
         bozo::fcompare(ctx, bozo::ps2f::lt(cminus0_001, f[12]));
         if (bozo::fcond(ctx))

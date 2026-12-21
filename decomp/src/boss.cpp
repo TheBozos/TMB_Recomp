@@ -1567,7 +1567,7 @@ TMB_ROUTINE(0x111550, "UpdateTrans__9FinalBoss", calls, none)
     // type: v0 HierCsPool
     call.leave(at, 0x43af0000); // 350.0f
     f[13] = 0x43af0000u;
-    f[14] = call.read<uint32_t>(0x4f75e8); // 0.005f
+    f[14] = 0x3ba3d70au; // 0.005f
     f[12] = as<HierCsPool>(call.reg(v0))->positionZ;
     goto easeHeightRate;
 checkState3:
@@ -1604,12 +1604,12 @@ checkState3:
             if (bozo::fcond(ctx))
             {
                 f[12] = as<FinalBoss>(finalBossSaved)->climbSpeed;
-                f[14] = call.read<uint32_t>(0x4f75ec); // 0.01f
+                f[14] = 0x3c23d70au; // 0.01f
                 f[13] = deltaVertical ^ 0x80000000;
                 goto easeClimb;
             }
             f[13] = 0;
-            f[14] = call.read<uint32_t>(0x4f75f0); // 0.04f
+            f[14] = 0x3d23d70au; // 0.04f
             f[12] = as<FinalBoss>(finalBossSaved)->climbSpeed;
             goto easeClimb;
         }
@@ -1625,10 +1625,10 @@ checkState3:
     f[13] = sdata->deltaVertical;
     if (wide(flightMode) == 0)
         goto move;
-    c0_02 = call.read<uint32_t>(0x4f75f4); // 0.02f
+    c0_02 = 0x3ca3d70au; // 0.02f
     f[21] = c0_02;
     f[13] = f[13] ^ 0x80000000;
-    c0_001 = call.read<uint32_t>(0x4f75f8); // 0.001f
+    c0_001 = 0x3a83126fu; // 0.001f
     f[20] = c0_001;
     f[12] = as<FinalBoss>(finalBossSaved)->climbSpeed;
     f[14] = c0_02;
@@ -1641,7 +1641,7 @@ afterSmoothEasyIn1:
     call.leave(v0, cs5);
     // type: v0 HierCsPool
     as<FinalBoss>(finalBossSaved)->climbSpeed = climbSpeed;
-    c265 = call.read<uint32_t>(0x4f75fc); // 265.0f
+    c265 = 0x43848000u; // 265.0f
     f[1] = c265;
     positionZ = as<HierCsPool>(cs5)->positionZ;
     f[0] = positionZ;
@@ -1656,7 +1656,7 @@ afterSmoothEasyIn1:
         goto easeClimbRate;
     }
     f[13] = 0;
-    f[14] = call.read<uint32_t>(0x4f7600); // 0.04f
+    f[14] = 0x3d23d70au; // 0.04f
     f[15] = f[20];
     goto easeClimbRate;
 checkState7:
@@ -1667,10 +1667,10 @@ checkState7:
         f[13] = sdata->deltaVertical;
         if (wide(flightMode2) == 0)
             goto move;
-        c0_022 = call.read<uint32_t>(0x4f7604); // 0.02f
+        c0_022 = 0x3ca3d70au; // 0.02f
         f[21] = c0_022;
         f[13] = f[13] ^ 0x80000000;
-        c0_0012 = call.read<uint32_t>(0x4f7608); // 0.001f
+        c0_0012 = 0x3a83126fu; // 0.001f
         f[20] = c0_0012;
         f[12] = as<FinalBoss>(finalBossSaved)->climbSpeed;
         f[14] = c0_022;
@@ -1699,7 +1699,7 @@ checkState7:
             goto easeClimbRate;
         }
         f[13] = 0;
-        f[14] = call.read<uint32_t>(0x4f760c); // 0.04f
+        f[14] = 0x3d23d70au; // 0.04f
         f[15] = f[20];
         goto easeClimbRate;
     }
@@ -1710,8 +1710,8 @@ checkState7:
         cs6 = as<FinalBoss>(finalBossSaved)->cs;
         call.leave(v0, cs6);
         // type: v0 HierCsPool
-        f[13] = call.read<uint32_t>(0x4f7610); // 275.0f
-        f[14] = call.read<uint32_t>(0x4f7614); // 0.03f
+        f[13] = 0x43898000u; // 275.0f
+        f[14] = 0x3cf5c28fu; // 0.03f
         f[12] = as<HierCsPool>(cs6)->positionZ;
         goto easeHeightRate;
     }
@@ -1730,9 +1730,9 @@ checkState7:
 easeHeight:
     // type: v0 HierCsPool
     f[12] = as<HierCsPool>(call.reg(v0))->positionZ;
-    f[14] = call.read<uint32_t>(0x4f7618); // 0.01f
+    f[14] = 0x3c23d70au; // 0.01f
 easeHeightRate:
-    f[15] = call.read<uint32_t>(0x4f761c); // 0.001f
+    f[15] = 0x3a83126fu; // 0.001f
      if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn3)) return;
 afterSmoothEasyIn3:
     cs7 = as<FinalBoss>(finalBossSaved)->cs;
@@ -1749,9 +1749,9 @@ checkState2:
     deltaVertical4 = sdata->deltaVertical;
     f[12] = as<FinalBoss>(finalBossSaved)->climbSpeed;
     f[13] = deltaVertical4 ^ 0x80000000;
-    f[14] = call.read<uint32_t>(0x4f7620); // 0.02f
+    f[14] = 0x3ca3d70au; // 0.02f
 easeClimb:
-    f[15] = call.read<uint32_t>(0x4f7624); // 0.001f
+    f[15] = 0x3a83126fu; // 0.001f
 easeClimbRate:
      if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn4)) return;
 afterSmoothEasyIn4:
@@ -2435,8 +2435,8 @@ TMB_ROUTINE(0x10f288, "InitBossAfter__9FinalBoss", calls, none)
         as<FinalBossInitBossAfterFrame>(call.sp())->savedF20 = f[20];
         const uint32_t game = sdata->game;
         f[20] = 0xc2c80000u;
-        f[22] = call.read<uint32_t>(0x4f7430); // 942.0f
-        f[24] = call.read<uint32_t>(0x4f7434); // -1625.0f
+        f[22] = 0x446b8000u; // 942.0f
+        f[24] = 0xc4cb2000u; // -1625.0f
         as<FinalBossInitBossAfterFrame>(call.sp())->savedF25 = f[25];
         as<FinalBossInitBossAfterFrame>(call.sp())->savedF23 = f[23];
         const uint32_t s2Value2 = static_cast<uint32_t>(a0Value) + 0x130;
@@ -2463,7 +2463,7 @@ afterGetVehicleFromName:
             const uint64_t v0Value = call.reg64(v0);
             const uint64_t s4Value = call.reg64(s4);
             f[13] = f[24];
-            f[21] = call.read<uint32_t>(0x4f7438); // 263.0f
+            f[21] = 0x43838000u; // 263.0f
             f[14] = f[20];
             const uint64_t a0Value6 = s4Value;
             const uint64_t s5Value = v0Value;
@@ -2475,7 +2475,7 @@ afterGetVehicleFromName:
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
 afterMathfSetFVector1:
-    f[23] = call.read<uint32_t>(0x4f743c); // 1898.0f
+    f[23] = 0x44ed4000u; // 1898.0f
     as<FinalBoss>(call.reg(s4) - 0x100)->waypoints[0].nextCount = call.reg(s0);
     call.move(a0, s2);
     as<FinalBoss>(call.reg(s4) - 0x100)->waypoints[0].next[0] = call.reg(s0);
@@ -2492,7 +2492,7 @@ afterMathfSetFVector2:
     as<FinalBoss>(call.reg(s2) - 0x130)->waypoints[1].next[0] = 0;
     f[14] = f[20];
     call.leave(s2, call.reg(s3) + 0x160);
-    f[22] = call.read<uint32_t>(0x4f7440); // 2854.0f
+    f[22] = 0x45326000u; // 2854.0f
     call.move(a0, s2);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3)) return;
 afterMathfSetFVector3:
@@ -2582,12 +2582,12 @@ afterHierCsAddToCsList:
         as<HierCsPool>(hierCsPool)->epNode = epNode;
         const uint32_t hierCsPool2 = as<FinalBoss>(call.reg(s3))->cs;
         // type: hierCsPool2 HierCsPool
-        f[24] = call.read<uint32_t>(0x4f7444); // 120.134f
+        f[24] = 0x42f0449cu; // 120.134f
         as<HierCsPool>(hierCsPool2)->collideMe = 1u;
-        f[23] = call.read<uint32_t>(0x4f7448); // -22.534f
+        f[23] = 0xc1b445a2u; // -22.534f
         const uint32_t cs = as<FinalBoss>(call.reg(s3))->cs;
         const uint32_t interactives = sdata->interactives;
-        f[22] = call.read<uint32_t>(0x4f744c); // 18.165f
+        f[22] = 0x419151ecu; // 18.165f
         const uint32_t a3Value = cs + 0x10;
         call.leave(at, 0xc2480000u);
         call.leave(v0, hierCsPool2);
@@ -2600,7 +2600,7 @@ afterHierCsAddToCsList:
     if (call.callGuest(8, kInteractivesAdd, kAfterInteractivesAdd)) return;
 afterInteractivesAdd:
     {
-        f[21] = call.read<uint32_t>(0x4f7450); // -13.358f
+        f[21] = 0xc155ba5eu; // -13.358f
         const uint32_t hierCsPool3 = as<FinalBoss>(call.reg(s3))->cs;
         // type: hierCsPool3 HierCsPool
         const uint64_t v0Value2 = call.reg64(v0) & 0x7ffull;
@@ -2608,9 +2608,9 @@ afterInteractivesAdd:
         // type: hierhead2 hierhead
         const uint32_t v0Value3 = static_cast<uint32_t>(v0Value2) << 7;
         const uint64_t s4Value2 = call.reg64(s4);
-        f[26] = call.read<uint32_t>(0x4f7454); // 56.207f
+        f[26] = 0x4260d3f8u; // 56.207f
         const uint32_t word = as<hierhead>(hierhead2)->word;
-        f[25] = call.read<uint32_t>(0x4f7458); // -41.346f
+        f[25] = 0xc225624eu; // -41.346f
         const uint64_t v1Value = wide(word) & 0xfffffffffffc007full;
         const uint64_t word2 = v1Value | wide(v0Value3);
         as<hierhead>(hierhead2)->word = static_cast<uint32_t>(word2);
@@ -2662,31 +2662,31 @@ afterForceFieldCreate:
     call.leave(a0, 2);
     if (call.callGuest(8, kForceFieldSetState, kAfterForceFieldSetState)) return;
 afterForceFieldSetState:
-    f[12] = call.read<uint32_t>(0x4f745c); // -5.782f
+    f[12] = 0xc0b90625u; // -5.782f
     call.leave(a0, call.reg(s3) + 0x710);
     f[13] = f[24];
     f[14] = f[23];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector10)) return;
 afterMathfSetFVector10:
-    f[12] = call.read<uint32_t>(0x4f7460); // 5.782f
+    f[12] = 0x40b90625u; // 5.782f
     f[13] = f[24];
     f[14] = f[23];
     call.leave(a0, call.reg(s3) + 0x720);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector11)) return;
 afterMathfSetFVector11:
-    f[13] = call.read<uint32_t>(0x4f7464); // 115.134f
+    f[13] = 0x42e6449cu; // 115.134f
     f[12] = f[20];
-    f[14] = call.read<uint32_t>(0x4f7468); // -17.534f
+    f[14] = 0xc18c45a2u; // -17.534f
     call.leave(a0, call.reg(s3) + 0x730);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector12)) return;
 afterMathfSetFVector12:
-    f[12] = call.read<uint32_t>(0x4f746c); // -94.095f
+    f[12] = 0xc2bc30a4u; // -94.095f
     call.leave(a0, call.reg(s3) + 0x740);
     f[13] = f[22];
     f[14] = f[21];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector13)) return;
 afterMathfSetFVector13:
-    f[12] = call.read<uint32_t>(0x4f7470); // 94.095f
+    f[12] = 0x42bc30a4u; // 94.095f
     call.leave(a0, call.reg(s3) + 0x750);
     f[13] = f[22];
     f[14] = f[21];
@@ -2708,13 +2708,13 @@ afterMathfSetFVector15:
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector16)) return;
 afterMathfSetFVector16:
-    f[12] = call.read<uint32_t>(0x4f7474); // -18.544f
+    f[12] = 0xc1945a1du; // -18.544f
     call.leave(a0, call.reg(s3) + 0x780);
     f[13] = f[26];
     f[14] = f[25];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector17)) return;
 afterMathfSetFVector17:
-    f[12] = call.read<uint32_t>(0x4f7478); // 18.544f
+    f[12] = 0x41945a1du; // 18.544f
     f[13] = f[26];
     f[14] = f[25];
     call.leave(a0, call.reg(s3) + 0x790);
@@ -3479,7 +3479,7 @@ state0:
         const uint32_t cs2 = as<FinalBoss>(finalBossSaved)->cs;
         const uint64_t s1Value = call.reg64(s1);
         const uint64_t s0Value2 = call.reg64(s0);
-        f[22] = call.read<uint32_t>(0x4f747c); // 0.0001f
+        f[22] = 0x38d1b717u; // 0.0001f
         const uint32_t from5 = cs2 + 0x10;
         call.leave64(a0, s1Value);
         call.leave(a1, from5);
@@ -3508,8 +3508,8 @@ afterBoundFAngle1:
     f[12] = call.read<uint32_t>(finalBossSaved + 0x94);
     headingError3 = headingError2 & 0x7FFFFFFFu;
     f[0] = headingError3;
-    f[13] = call.read<uint32_t>(0x4f7480); // 0.02f
-    f[14] = call.read<uint32_t>(0x4f7484); // 0.003f
+    f[13] = 0x3ca3d70au; // 0.02f
+    f[14] = 0x3b449ba6u; // 0.003f
     as<FinalBossUpdateBossFrame>(call.sp())->headingError = headingError3;
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn1)) return;
 afterSmoothEasyIn1:
@@ -3551,22 +3551,22 @@ afterMathfManhatDist2D1:
     f[15] = f[22];
     if (bozo::fcond(ctx))
     {
-        f[13] = call.read<uint32_t>(0x4f7488); // 0.488889f
+        f[13] = 0x3efa4fa5u; // 0.488889f
         f[12] = as<FinalBoss>(finalBossSaved)->speed;
     }
     else
     {
         headingError4 = as<FinalBossUpdateBossFrame>(call.sp())->headingError;
         f[1] = headingError4;
-        c0_523599 = call.read<uint32_t>(0x4f748c); // 0.523599f
+        c0_523599 = 0x3f060a92u; // 0.523599f
         f[0] = c0_523599;
         bozo::fcompare(ctx, bozo::ps2f::lt(c0_523599, headingError4));
         f[12] = as<FinalBoss>(finalBossSaved)->speed;
         if (!bozo::fcond(ctx))
             goto state0Part4;
-        f[13] = call.read<uint32_t>(0x4f7490); // 0.195556f
+        f[13] = 0x3e483fb7u; // 0.195556f
     }
-    f[14] = call.read<uint32_t>(0x4f7494); // 0.01f
+    f[14] = 0x3c23d70au; // 0.01f
      if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn2)) return;
 afterSmoothEasyIn2:
     as<FinalBoss>(finalBossSaved)->speed = f[0];
@@ -3574,13 +3574,13 @@ afterSmoothEasyIn2:
     goto state0Part7;
 state0Part4:
     f[15] = f[22];
-    f[14] = call.read<uint32_t>(0x4f7498); // 0.005f
+    f[14] = 0x3ba3d70au; // 0.005f
     f[13] = sdata->patrolSpeed;
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn3)) return;
 afterSmoothEasyIn3:
     {
         const uint32_t patrolSpeed = sdata->patrolSpeed;
-        const uint32_t c2_44444 = call.read<uint32_t>(0x4f749c); // 2.44444f
+        const uint32_t c2_44444 = 0x401c71c7u; // 2.44444f
         const uint32_t difference2 = bozo::fsub(ctx, patrolSpeed, c2_44444);
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], difference2));
         as<FinalBoss>(finalBossSaved)->speed = f[0];
@@ -3618,7 +3618,7 @@ state1:
     if (call.callGuest(8, kGetHeading, kAfterGetHeading2)) return;
 afterGetHeading2:
     {
-        f[20] = call.read<uint32_t>(0x4f74a0); // 0.0001f
+        f[20] = 0x38d1b717u; // 0.0001f
         const uint32_t hierCsPool2 = as<FinalBoss>(finalBossSaved)->cs;
         // type: hierCsPool2 HierCsPool
         f[21] = f[0];
@@ -3639,8 +3639,8 @@ afterBoundFAngle2:
     f[12] = call.read<uint32_t>(finalBossSaved + 0x94);
     headingError6 = headingError5 & 0x7FFFFFFFu;
     f[0] = headingError6;
-    f[13] = call.read<uint32_t>(0x4f74a4); // 0.02f
-    f[14] = call.read<uint32_t>(0x4f74a8); // 0.003f
+    f[13] = 0x3ca3d70au; // 0.02f
+    f[14] = 0x3b449ba6u; // 0.003f
     as<FinalBossUpdateBossFrame>(call.sp())->headingError = headingError6;
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn4)) return;
 afterSmoothEasyIn4:
@@ -3681,8 +3681,8 @@ afterUpdateRot2:
     else
     {
         f[12] = as<FinalBoss>(finalBossSaved)->speed;
-        f[13] = call.read<uint32_t>(0x4f74ac); // 0.733333f
-        f[14] = call.read<uint32_t>(0x4f74b0); // 0.005f
+        f[13] = 0x3f3bbbbcu; // 0.733333f
+        f[14] = 0x3ba3d70au; // 0.005f
         f[15] = f[20];
         if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn5)) return;
     afterSmoothEasyIn5:
@@ -3703,7 +3703,7 @@ afterUpdateTrans1:
     call.leave(v0, sdata->firstField);
     if (!bozo::fcond(ctx))
         goto collide;
-    c0_00013 = call.read<uint32_t>(0x4f74b4); // 0.0001f
+    c0_00013 = 0x38d1b717u; // 0.0001f
     f[20] = c0_00013;
     call.write<uint32_t>(finalBossSaved + 0x94, c0_00013);
     if (call.reg64(v0) != 0)
@@ -3767,7 +3767,7 @@ state2:
         const uint64_t s0Value5 = call.reg64(s0);
         as<FinalBoss>(finalBossSaved)->flightMode = 0;
         const uint64_t s1Value4 = call.reg64(s1);
-        f[20] = call.read<uint32_t>(0x4f74b8); // 0.0001f
+        f[20] = 0x38d1b717u; // 0.0001f
         const uint32_t from9 = cs5 + 0x10;
         call.leave64(a0, s1Value4);
         call.leave(a1, from9);
@@ -3797,8 +3797,8 @@ afterBoundFAngle3:
     f[12] = call.read<uint32_t>(finalBossSaved + 0x94);
     headingError8 = headingError7 & 0x7FFFFFFFu;
     f[0] = headingError8;
-    f[13] = call.read<uint32_t>(0x4f74bc); // 0.02f
-    f[14] = call.read<uint32_t>(0x4f74c0); // 0.003f
+    f[13] = 0x3ca3d70au; // 0.02f
+    f[14] = 0x3b449ba6u; // 0.003f
     as<FinalBossUpdateBossFrame>(call.sp())->headingError = headingError8;
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn6)) return;
 afterSmoothEasyIn6:
@@ -3825,7 +3825,7 @@ afterSmoothEasyInAngle3:
 afterUpdateRot3:
     f[12] = as<FinalBoss>(finalBossSaved)->speed;
     f[13] = f[22];
-    f[14] = call.read<uint32_t>(0x4f74c4); // 0.01f
+    f[14] = 0x3c23d70au; // 0.01f
     f[15] = f[20];
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn7)) return;
 afterSmoothEasyIn7:
@@ -3855,7 +3855,7 @@ state3:
         const uint32_t cs6 = as<FinalBoss>(finalBossSaved)->cs;
         const uint64_t s1Value6 = call.reg64(s1);
         const uint64_t s0Value6 = call.reg64(s0);
-        f[20] = call.read<uint32_t>(0x4f74c8); // 0.0001f
+        f[20] = 0x38d1b717u; // 0.0001f
         const uint32_t from10 = cs6 + 0x10;
         call.leave64(a0, s1Value6);
         call.leave(a1, from10);
@@ -3884,8 +3884,8 @@ afterBoundFAngle4:
     f[12] = call.read<uint32_t>(finalBossSaved + 0x94);
     headingError10 = headingError9 & 0x7FFFFFFFu;
     f[0] = headingError10;
-    f[13] = call.read<uint32_t>(0x4f74cc); // 0.07f
-    f[14] = call.read<uint32_t>(0x4f74d0); // 0.01f
+    f[13] = 0x3d8f5c29u; // 0.07f
+    f[14] = 0x3c23d70au; // 0.01f
     as<FinalBossUpdateBossFrame>(call.sp())->headingError = headingError10;
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn8)) return;
 afterSmoothEasyIn8:
@@ -3952,7 +3952,7 @@ afterMathfManhatDist2D2:
     call.leave(v0, 4);
     if (bozo::fcond(ctx))
     {
-        c0_00014 = call.read<uint32_t>(0x4f74d4); // 0.0001f
+        c0_00014 = 0x38d1b717u; // 0.0001f
         f[0] = c0_00014;
         as<FinalBoss>(finalBossSaved)->state = 4u;
         call.leave(a0, finalBossSaved + 0xa08);
@@ -3989,9 +3989,9 @@ afterMathfManhatDist2D2:
     if (bozo::fcond(ctx))
     {
         as<FinalBoss>(finalBossSaved)->flightMode = 0;
-        f[13] = call.read<uint32_t>(0x4f74d8); // 0.733333f
-        f[14] = call.read<uint32_t>(0x4f74dc); // 0.04f
-        f[15] = call.read<uint32_t>(0x4f74e0); // 0.0001f
+        f[13] = 0x3f3bbbbcu; // 0.733333f
+        f[14] = 0x3d23d70au; // 0.04f
+        f[15] = 0x38d1b717u; // 0.0001f
         f[12] = as<FinalBoss>(finalBossSaved)->speed;
         if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn9)) return;
     afterSmoothEasyIn9:
@@ -4018,7 +4018,7 @@ afterMathfManhatDist2D2:
         call.leave(s2, finalBossSaved + 0x9e4);
         goto state3Part9;
     }
-    c0_5235992 = call.read<uint32_t>(0x4f74e4); // 0.523599f
+    c0_5235992 = 0x3f060a92u; // 0.523599f
     f[0] = c0_5235992;
     bozo::fcompare(ctx, bozo::ps2f::lt(c0_5235992, f[1]));
     call.leave(s2, finalBossSaved + 0x9e4);
@@ -4026,8 +4026,8 @@ afterMathfManhatDist2D2:
     {
         as<FinalBoss>(finalBossSaved)->flightMode = 0;
         f[12] = as<FinalBoss>(finalBossSaved)->speed;
-        f[14] = call.read<uint32_t>(0x4f74e8); // 0.005f
-        f[15] = call.read<uint32_t>(0x4f74ec); // 0.0001f
+        f[14] = 0x3ba3d70au; // 0.005f
+        f[15] = 0x38d1b717u; // 0.0001f
         f[13] = sdata->bankingSpeed;
         if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn10)) return;
     afterSmoothEasyIn10:
@@ -4037,8 +4037,8 @@ afterMathfManhatDist2D2:
     call.leave(v0, 2);
     f[12] = as<FinalBoss>(finalBossSaved)->speed;
     f[13] = sdata->maxSpeed;
-    f[14] = call.read<uint32_t>(0x4f74f0); // 0.01f
-    f[15] = call.read<uint32_t>(0x4f74f4); // 0.0001f
+    f[14] = 0x3c23d70au; // 0.01f
+    f[15] = 0x38d1b717u; // 0.0001f
     as<FinalBoss>(finalBossSaved)->flightMode = 2u;
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn11)) return;
 afterSmoothEasyIn11:
@@ -4186,7 +4186,7 @@ state4:
 afterMathfRotationFromPointToPoint2:
     facingPitch = as<FinalBossUpdateBossFrame>(call.sp())->facingPitch;
     f[22] = facingPitch;
-    facingPitch2 = call.read<uint32_t>(0x4f74f8); // -0.698132f
+    facingPitch2 = 0xbf32b8c3u; // -0.698132f
     f[0] = facingPitch2;
     bozo::fcompare(ctx, bozo::ps2f::lt(facingPitch, facingPitch2));
     if (bozo::fcond(ctx))
@@ -4200,7 +4200,7 @@ afterMathfRotationFromPointToPoint2:
         {
             const uint32_t facingYaw = as<FinalBossUpdateBossFrame>(call.sp())->facingYaw;
             const uint32_t yaw5 = as<HierCsPool>(hierCsPool12)->yaw;
-            const uint32_t c0_0001 = call.read<uint32_t>(0x4f74fc); // 0.0001f
+            const uint32_t c0_0001 = 0x38d1b717u; // 0.0001f
             const uint32_t difference6 = bozo::fsub(ctx, yaw5, facingYaw);
             as<FinalBossUpdateBossFrame>(call.sp())->headingError = difference6;
             f[0] = difference6;
@@ -4218,8 +4218,8 @@ afterBoundFAngle6:
     f[12] = call.read<uint32_t>(finalBossSaved + 0x94);
     headingError12 = headingError11 & 0x7FFFFFFFu;
     f[0] = headingError12;
-    f[13] = call.read<uint32_t>(0x4f7500); // 0.07f
-    f[14] = call.read<uint32_t>(0x4f7504); // 0.006f
+    f[13] = 0x3d8f5c29u; // 0.07f
+    f[14] = 0x3bc49ba6u; // 0.006f
     as<FinalBossUpdateBossFrame>(call.sp())->headingError = headingError12;
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn12)) return;
 afterSmoothEasyIn12:
@@ -4237,7 +4237,7 @@ afterSmoothEasyInAngle5:
     call.leave(v0, cs47);
     // type: v0 HierCsPool
     f[15] = f[20];
-    f[14] = call.read<uint32_t>(0x4f7508); // 0.01f
+    f[14] = 0x3c23d70au; // 0.01f
     as<HierCsPool>(cs47)->yaw = f[0];
     f[12] = as<HierCsPool>(cs47)->pitch;
     f[13] = as<FinalBossUpdateBossFrame>(call.sp())->facingPitch;
@@ -4256,7 +4256,7 @@ afterSmoothEasyInAngle6:
 afterUpdateRot5:
     f[12] = as<FinalBoss>(finalBossSaved)->speed;
     f[15] = f[20];
-    f[14] = call.read<uint32_t>(0x4f750c); // 0.03f
+    f[14] = 0x3cf5c28fu; // 0.03f
     f[13] = f[21];
     as<FinalBossUpdateBossFrame>(call.sp())->facingPitch = f[22];
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn13)) return;
@@ -4281,8 +4281,8 @@ afterUpdateTrans4:
     else
     {
         as<FinalBoss>(finalBossSaved)->climbSpeed = f[21];
-        f[14] = call.read<uint32_t>(0x4f7510); // 0.08f
-        f[15] = call.read<uint32_t>(0x4f7514); // 0.001f
+        f[14] = 0x3da3d70au; // 0.08f
+        f[15] = 0x3a83126fu; // 0.001f
         f[12] = as<HierCsPool>(hierCsPool14)->positionZ;
         if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn14)) return;
     afterSmoothEasyIn14:
@@ -4303,7 +4303,7 @@ afterUpdateTrans4:
     }
     headingError13 = as<FinalBossUpdateBossFrame>(call.sp())->headingError;
     f[1] = headingError13;
-    c0_785398 = call.read<uint32_t>(0x4f7518); // 0.785398f
+    c0_785398 = 0x3f490fdbu; // 0.785398f
     f[0] = c0_785398;
     bozo::fcompare(ctx, bozo::ps2f::lt(headingError13, c0_785398));
     if (!bozo::fcond(ctx))
@@ -4494,7 +4494,7 @@ state4Part7:
     if (call.reg64(v0) != 0)
         goto state8Part3;
     {
-        c0_00015 = call.read<uint32_t>(0x4f751c); // 0.0001f
+        c0_00015 = 0x38d1b717u; // 0.0001f
         f[0] = c0_00015;
         call.write<uint32_t>(finalBossSaved + 0x2c, 0);
         const uint32_t handle3 = finalBossSaved + 0xa14;
@@ -4578,8 +4578,8 @@ afterMathfManhatDist2D3:
     if (call.callGuest(8, kUpdateRot, kAfterUpdateRot6)) return;
 afterUpdateRot6:
     f[12] = as<FinalBoss>(finalBossSaved)->speed;
-    f[14] = call.read<uint32_t>(0x4f7520); // 0.01f
-    f[15] = call.read<uint32_t>(0x4f7524); // 0.0001f
+    f[14] = 0x3c23d70au; // 0.01f
+    f[15] = 0x38d1b717u; // 0.0001f
     f[13] = sdata->maxSpeed;
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn15)) return;
 afterSmoothEasyIn15:
@@ -4836,7 +4836,7 @@ afterCreateStaticWeapon5:
     }
     if (call.callGuest(8, kPlayCreakySound, kAfterPlayCreakySound)) return;
 afterPlayCreakySound:
-    c0_00016 = call.read<uint32_t>(0x4f7528); // 0.0001f
+    c0_00016 = 0x38d1b717u; // 0.0001f
     f[0] = c0_00016;
     call.leave(a0, 0);
     call.leave(a1, 2);
@@ -4915,7 +4915,7 @@ state6:
         const uint64_t angles3 = call.reg64(sp);
         const uint32_t closestPlayer9 = as<FinalBoss>(finalBossSaved)->closestPlayer;
         const uint32_t from4 = cs22 + 0x10;
-        f[20] = call.read<uint32_t>(0x4f752c); // 0.0001f
+        f[20] = 0x38d1b717u; // 0.0001f
         const uint32_t a2Value5 = closestPlayer9 + 0x1d0;
         call.leave64(a0, angles3);
         call.leave(a1, from4);
@@ -4945,8 +4945,8 @@ afterBoundFAngle7:
     f[12] = call.read<uint32_t>(finalBossSaved + 0x94);
     headingError15 = headingError14 & 0x7FFFFFFFu;
     f[0] = headingError15;
-    f[13] = call.read<uint32_t>(0x4f7530); // 0.07f
-    f[14] = call.read<uint32_t>(0x4f7534); // 0.01f
+    f[13] = 0x3d8f5c29u; // 0.07f
+    f[14] = 0x3c23d70au; // 0.01f
     as<FinalBossUpdateBossFrame>(call.sp())->headingError = headingError15;
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn16)) return;
 afterSmoothEasyIn16:
@@ -5003,18 +5003,18 @@ afterBoundFAngle8:
         as<HierCsPool>(cs49)->yaw = f[0];
         f[1] = as<FinalBossUpdateBossFrame>(call.sp())->headingError;
     }
-    c0_261799 = call.read<uint32_t>(0x4f7538); // 0.261799f
+    c0_261799 = 0x3e860a92u; // 0.261799f
     f[0] = c0_261799;
     bozo::fcompare(ctx, bozo::ps2f::lt(c0_261799, f[1]));
     call.leave(v0, 2);
     if (bozo::fcond(ctx))
     {
-        c0_00017 = call.read<uint32_t>(0x4f753c); // 0.0001f
+        c0_00017 = 0x38d1b717u; // 0.0001f
         f[20] = c0_00017;
         as<FinalBoss>(finalBossSaved)->flightMode = 0;
         f[12] = as<FinalBoss>(finalBossSaved)->speed;
         f[15] = c0_00017;
-        f[14] = call.read<uint32_t>(0x4f7540); // 0.005f
+        f[14] = 0x3ba3d70au; // 0.005f
         f[13] = sdata->bankingSpeed;
         if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn17)) return;
     afterSmoothEasyIn17:
@@ -5024,17 +5024,17 @@ afterBoundFAngle8:
         call.leave(v0, cs50);
         // type: v0 HierCsPool
         f[13] = sdata->pitchWhenHover;
-        f[14] = call.read<uint32_t>(0x4f7544); // 0.04f
+        f[14] = 0x3d23d70au; // 0.04f
         f[12] = as<HierCsPool>(cs50)->pitch;
     }
     else
     {
-        c0_00018 = call.read<uint32_t>(0x4f7548); // 0.0001f
+        c0_00018 = 0x38d1b717u; // 0.0001f
         f[20] = c0_00018;
         f[12] = as<FinalBoss>(finalBossSaved)->speed;
         f[13] = sdata->strafingSpeed;
         f[15] = c0_00018;
-        f[14] = call.read<uint32_t>(0x4f754c); // 0.01f
+        f[14] = 0x3c23d70au; // 0.01f
         as<FinalBoss>(finalBossSaved)->flightMode = call.reg(v0);
         if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn18)) return;
     afterSmoothEasyIn18:
@@ -5045,7 +5045,7 @@ afterBoundFAngle8:
         // type: v0 HierCsPool
         f[13] = as<FinalBossUpdateBossFrame>(call.sp())->facingPitch;
         f[12] = as<HierCsPool>(cs51)->pitch;
-        f[14] = call.read<uint32_t>(0x4f7550); // 0.06f
+        f[14] = 0x3d75c28fu; // 0.06f
     }
      if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn19)) return;
 afterSmoothEasyIn19:
@@ -5088,7 +5088,7 @@ afterUpdateTrans6:
     }
     headingError16 = as<FinalBossUpdateBossFrame>(call.sp())->headingError;
     f[1] = headingError16;
-    c1_0472 = call.read<uint32_t>(0x4f7554); // 1.0472f
+    c1_0472 = 0x3f860a92u; // 1.0472f
     f[0] = c1_0472;
     bozo::fcompare(ctx, bozo::ps2f::lt(headingError16, c1_0472));
     call.leave(a1, call.reg(v1) + 0x10);
@@ -5490,7 +5490,7 @@ state6Part17:
             goto state8Part3;
     }
     {
-        c0_00019 = call.read<uint32_t>(0x4f7558); // 0.0001f
+        c0_00019 = 0x38d1b717u; // 0.0001f
         f[0] = c0_00019;
         call.write<uint32_t>(finalBossSaved + 0x2c, 0);
         const uint32_t handle5 = finalBossSaved + 0xa14;
@@ -5520,7 +5520,7 @@ state7:
     }
     if (call.callGuest(8, kMathfRotationFromPointToPoint, kAfterMathfRotationFromPointToPoint7)) return;
 afterMathfRotationFromPointToPoint7:
-    facingPitch3 = call.read<uint32_t>(0x4f755c); // -0.523599f
+    facingPitch3 = 0xbf060a92u; // -0.523599f
     f[1] = facingPitch3;
     facingPitch4 = as<FinalBossUpdateBossFrame>(call.sp())->facingPitch;
     f[0] = facingPitch4;
@@ -5536,7 +5536,7 @@ afterMathfRotationFromPointToPoint7:
         {
             const uint32_t facingYaw3 = as<FinalBossUpdateBossFrame>(call.sp())->facingYaw;
             const uint32_t yaw7 = as<HierCsPool>(hierCsPool28)->yaw;
-            const uint32_t c0_00012 = call.read<uint32_t>(0x4f7560); // 0.0001f
+            const uint32_t c0_00012 = 0x38d1b717u; // 0.0001f
             const uint32_t difference8 = bozo::fsub(ctx, yaw7, facingYaw3);
             as<FinalBossUpdateBossFrame>(call.sp())->headingError = difference8;
             f[0] = difference8;
@@ -5553,8 +5553,8 @@ afterBoundFAngle9:
     f[12] = call.read<uint32_t>(finalBossSaved + 0x94);
     headingError18 = headingError17 & 0x7FFFFFFFu;
     f[0] = headingError18;
-    f[13] = call.read<uint32_t>(0x4f7564); // 0.07f
-    f[14] = call.read<uint32_t>(0x4f7568); // 0.01f
+    f[13] = 0x3d8f5c29u; // 0.07f
+    f[14] = 0x3c23d70au; // 0.01f
     as<FinalBossUpdateBossFrame>(call.sp())->headingError = headingError18;
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn20)) return;
 afterSmoothEasyIn20:
@@ -5611,18 +5611,18 @@ afterBoundFAngle10:
         as<HierCsPool>(cs53)->yaw = f[0];
         f[1] = as<FinalBossUpdateBossFrame>(call.sp())->headingError;
     }
-    c0_2617992 = call.read<uint32_t>(0x4f756c); // 0.261799f
+    c0_2617992 = 0x3e860a92u; // 0.261799f
     f[0] = c0_2617992;
     bozo::fcompare(ctx, bozo::ps2f::lt(c0_2617992, f[1]));
     call.leave(v0, 2);
     if (bozo::fcond(ctx))
     {
-        c0_000110 = call.read<uint32_t>(0x4f7570); // 0.0001f
+        c0_000110 = 0x38d1b717u; // 0.0001f
         f[20] = c0_000110;
         as<FinalBoss>(finalBossSaved)->flightMode = 0;
         f[12] = as<FinalBoss>(finalBossSaved)->speed;
         f[15] = c0_000110;
-        f[14] = call.read<uint32_t>(0x4f7574); // 0.005f
+        f[14] = 0x3ba3d70au; // 0.005f
         f[13] = sdata->bankingSpeed;
         if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn21)) return;
     afterSmoothEasyIn21:
@@ -5632,7 +5632,7 @@ afterBoundFAngle10:
         call.leave(v0, cs54);
         // type: v0 HierCsPool
         f[13] = sdata->pitchWhenHover;
-        f[14] = call.read<uint32_t>(0x4f7578); // 0.04f
+        f[14] = 0x3d23d70au; // 0.04f
         f[12] = as<HierCsPool>(cs54)->pitch;
         if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn22)) return;
     afterSmoothEasyIn22:
@@ -5642,12 +5642,12 @@ afterBoundFAngle10:
         as<HierCsPool>(cs55)->pitch = f[0];
         goto afterCreateStaticWeapon11;
     }
-    c0_000111 = call.read<uint32_t>(0x4f757c); // 0.0001f
+    c0_000111 = 0x38d1b717u; // 0.0001f
     f[20] = c0_000111;
     f[12] = as<FinalBoss>(finalBossSaved)->speed;
     f[13] = sdata->rammingSpeed;
     f[15] = c0_000111;
-    f[14] = call.read<uint32_t>(0x4f7580); // 0.01f
+    f[14] = 0x3c23d70au; // 0.01f
     as<FinalBoss>(finalBossSaved)->flightMode = call.reg(v0);
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn23)) return;
 afterSmoothEasyIn23:
@@ -5657,7 +5657,7 @@ afterSmoothEasyIn23:
     call.leave(v0, cs56);
     // type: v0 HierCsPool
     f[13] = as<FinalBossUpdateBossFrame>(call.sp())->facingPitch;
-    f[14] = call.read<uint32_t>(0x4f7584); // 0.06f
+    f[14] = 0x3d75c28fu; // 0.06f
     f[12] = as<HierCsPool>(cs56)->pitch;
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn24)) return;
 afterSmoothEasyIn24:
@@ -5972,7 +5972,7 @@ afterUpdateTrans7:
         as<FVector>(cs57 + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(f[20]));
         f[1] = as<FinalBossUpdateBossFrame>(call.sp())->headingError;
     }
-    c1_5708 = call.read<uint32_t>(0x4f7588); // 1.5708f
+    c1_5708 = 0x3fc90fdbu; // 1.5708f
     f[0] = c1_5708;
     bozo::fcompare(ctx, bozo::ps2f::lt(c1_5708, f[1]));
     call.leave(a0, cs57 + 0x10);
@@ -5989,7 +5989,7 @@ afterMathfManhatDist2D5:
     call.leave(v0, 5);
     if (!bozo::fcond(ctx))
         goto collide;
-    c0_000112 = call.read<uint32_t>(0x4f758c); // 0.0001f
+    c0_000112 = 0x38d1b717u; // 0.0001f
     f[0] = c0_000112;
     as<FinalBoss>(finalBossSaved)->state = call.reg(v0);
     call.leave(s2, finalBossSaved + 0x9e4);
@@ -6021,7 +6021,7 @@ afterMathfManhatDist2D6:
         const uint32_t hierCsPool33 = as<FinalBoss>(finalBossSaved)->cs;
         // type: hierCsPool33 HierCsPool
         const uint64_t s1Value11 = call.reg64(s1);
-        f[21] = call.read<uint32_t>(0x4f7590); // 0.0001f
+        f[21] = 0x38d1b717u; // 0.0001f
         f[12] = as<HierCsPool>(hierCsPool33)->yaw;
         call.leave(v0, hierCsPool33);
         call.leave64(a0, s1Value11);
@@ -6030,7 +6030,7 @@ afterMathfManhatDist2D6:
 afterUpdateRot9:
     f[12] = as<FinalBoss>(finalBossSaved)->speed;
     f[15] = f[21];
-    f[14] = call.read<uint32_t>(0x4f7594); // 0.01f
+    f[14] = 0x3c23d70au; // 0.01f
     f[13] = sdata->strafingSpeed;
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn25)) return;
 afterSmoothEasyIn25:
@@ -6239,7 +6239,7 @@ afterGetVehicleFromName2:
         }
         if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx)) return;
     afterParticleCreateFx:
-        bottomZ = call.read<uint32_t>(0x4f7598); // -14.418f
+        bottomZ = 0xc166b021u; // -14.418f
         f[0] = bottomZ;
         call.move(a0, s0);
         as<Vehicle>(call.reg(s0))->bottomZ = bottomZ;

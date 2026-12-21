@@ -2230,7 +2230,7 @@ afterRand1:
         {
             f[12] = 0x41400000u;
             v0Value17 = call.reg64(v0) & 0xffffffull;
-            f[13] = call.read<uint32_t>(0x4f8ed0); // 0.3f
+            f[13] = 0x3e99999au; // 0.3f
             call.leave(at, 0x41400000);
             call.leave64(v0, v0Value17);
             call.leave64(v1, 0xffffffull);

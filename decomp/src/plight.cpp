@@ -1509,7 +1509,7 @@ afterTodActive1:
             as<Vu1Constants>(call.reg(s0) - 0x36d8)->paraLightColors[0].z = std::bit_cast<float>(static_cast<uint32_t>(product13));
             as<Vu1Constants>(call.reg(s0) - 0x36d8)->paraLightColors[1].z = std::bit_cast<float>(static_cast<uint32_t>(product14));
              // paraL;
-            const uint32_t c3_14159 = call.read<uint32_t>(0x4fa798); // 3.14159f
+            const uint32_t c3_14159 = 0x40490fdbu; // 3.14159f
              // paraTODLightH;
              // paraLightH;
              // paraLightP;
@@ -1698,7 +1698,7 @@ TMB_ROUTINE(0x1ebf88, "plightClosestPts__Fi", calls, none)
     if (call.callGuest(8, kViewGetWeTrans, kHaveEye)) return;
 haveEye:
     {
-        f[20] = call.read<uint32_t>(0x4fa79c); // 1.6e+08f
+        f[20] = 0x4d189680u; // 1.6e+08f
         const uint64_t v0Value = call.reg64(v0);
         const uint32_t distances2 = call.sp() + offsetof(PlightClosestPtsFrame, lightDistances);
         const uint32_t takenFlags3 = call.sp() + offsetof(PlightClosestPtsFrame, lightTaken);
@@ -1807,7 +1807,7 @@ firstFound:
 slotLoop:
     call.leave(s4, call.reg(slot) << 2);
     call.leave(a0, call.reg(a0) - 0x5dd0);
-    f[20] = call.read<uint32_t>(0x4fa7a0); // 1.6e+08f
+    f[20] = 0x4d189680u; // 1.6e+08f
     call.leave(taken, as<PlightClosestPtsFrame>(call.sp())->takenFlags);
     call.leave(slotEntry, call.reg(s4) + call.reg(a0));
     call.leave(distance, as<PlightClosestPtsFrame>(call.sp())->distances);

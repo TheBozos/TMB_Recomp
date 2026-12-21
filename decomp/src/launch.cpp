@@ -2885,52 +2885,52 @@ kind1e0:
     call.leave(a0, call.reg(s0) + 0x3a0);
     if (wide(state) == call.reg64(s1))
     {
-        f[13] = call.read<uint32_t>(0x4f8a10); // -13.1f
-        f[14] = call.read<uint32_t>(0x4f8a14); // 11.38f
+        f[13] = 0xc151999au; // -13.1f
+        f[14] = 0x4136147bu; // 11.38f
         f[12] = f[20];
         if (call.callGuest(8, kMathfSetFVector, kOffsetA1)) return;
     offsetA1:
-        f[13] = call.read<uint32_t>(0x4f8a18); // 15.12f
+        f[13] = 0x4171eb85u; // 15.12f
         call.leave(a0, call.reg(s0) + 0x3b0);
-        f[14] = call.read<uint32_t>(0x4f8a1c); // 2.09f
+        f[14] = 0x4005c28fu; // 2.09f
         f[12] = f[20];
         if (call.callGuest(8, kMathfSetFVector, kOffsetB1)) return;
     offsetB1:
-        f[13] = call.read<uint32_t>(0x4f8a20); // 5.266f
+        f[13] = 0x40a88312u; // 5.266f
         call.leave(a0, call.reg(s0) + 0x310);
-        f[14] = call.read<uint32_t>(0x4f8a24); // 8.207f
+        f[14] = 0x41034fdfu; // 8.207f
         f[12] = f[20];
         if (call.callGuest(8, kMathfSetFVector, kOffsetC1)) return;
     offsetC1:
-        f[13] = call.read<uint32_t>(0x4f8a28); // 6.776f
+        f[13] = 0x40d8d4feu; // 6.776f
         f[12] = f[20];
-        f[14] = call.read<uint32_t>(0x4f8a2c); // -1.589f
+        f[14] = 0xbfcb645au; // -1.589f
         call.leave(a0, call.reg(s0) + 0x320);
         if (call.callGuest(8, kMathfSetFVector, kOffsetD1)) return;
     offsetD1:
         call.move(a0, s6);
         goto sounds;
     }
-    f[13] = call.read<uint32_t>(0x4f8a30); // -15.417f
-    f[14] = call.read<uint32_t>(0x4f8a34); // 22.482f
+    f[13] = 0xc176ac08u; // -15.417f
+    f[14] = 0x41b3db23u; // 22.482f
     f[12] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kOffsetA)) return;
 offsetA:
-    f[13] = call.read<uint32_t>(0x4f8a38); // 30.509f
+    f[13] = 0x41f4126fu; // 30.509f
     call.leave(a0, call.reg(s0) + 0x3b0);
-    f[14] = call.read<uint32_t>(0x4f8a3c); // 4.402f
+    f[14] = 0x408cdd2fu; // 4.402f
     f[12] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kOffsetB)) return;
 offsetB:
-    f[13] = call.read<uint32_t>(0x4f8a40); // 11.418f
+    f[13] = 0x4136b021u; // 11.418f
     call.leave(a0, call.reg(s0) + 0x310);
-    f[14] = call.read<uint32_t>(0x4f8a44); // 17.123f
+    f[14] = 0x4188fbe7u; // 17.123f
     f[12] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kOffsetC)) return;
 offsetC:
-    f[13] = call.read<uint32_t>(0x4f8a48); // 14.906f
+    f[13] = 0x416e7efau; // 14.906f
     f[12] = f[20];
-    f[14] = call.read<uint32_t>(0x4f8a4c); // -2.807f
+    f[14] = 0xc033a5e3u; // -2.807f
     call.leave(a0, call.reg(s0) + 0x320);
     if (call.callGuest(8, kMathfSetFVector, kKindDone)) return;
 kindDone:
@@ -3094,7 +3094,7 @@ TMB_ROUTINE(0x14ba40, "GetLockOn__8LauncherP7VehiclePP7VehiclePP8_fvectorf", cal
         as<LauncherGetLockOnFrame>(call.sp())->savedF21 = f[21];
         as<LauncherGetLockOnFrame>(call.sp())->savedF20 = f[20];
         vehicleCount = fieldAt<&TheGame::vehicleCount>(v0Value + 0x3db4);
-        f[24] = call.read<uint32_t>(0x4f8af4); // 10000.0f
+        f[24] = 0x461c4000u; // 10000.0f
         f[26] = 0;
         f[25] = f[12];
         call.leave(v0, v0Value);
@@ -3221,13 +3221,13 @@ notMate:
         f[21] = f[0];
         if (bozo::fcond(ctx))
         {
-            f[20] = call.read<uint32_t>(0x4f8af8); // 0.01f
+            f[20] = 0x3c23d70au; // 0.01f
         }
         bozo::fcompare(ctx, bozo::ps2f::eq(f[21], 0u));
         f[12] = f[22];
         if (bozo::fcond(ctx))
         {
-            f[21] = call.read<uint32_t>(0x4f8afc); // 0.01f
+            f[21] = 0x3c23d70au; // 0.01f
         }
         f[13] = f[20];
         if (call.callGuest(8, kAtan2f, kCarHeading)) return;
@@ -3241,7 +3241,7 @@ notMate:
             call.leave(v0, cs5);
             {
                  // type: v0 HierCsPool
-                const uint32_t c3_14159 = call.read<uint32_t>(0x4f8b00); // 3.14159f
+                const uint32_t c3_14159 = 0x40490fdbu; // 3.14159f
                 const uint32_t yaw = as<HierCsPool>(cs5)->yaw;
                 const uint32_t sum = bozo::fadd(ctx, yaw, c3_14159);
                 f[1] = sum;
@@ -3280,7 +3280,7 @@ notMate:
         }
         if (call.callGuest(8, kBoundFAngle, kCarPitchBound)) return;
     carPitchBound:
-        c3_141592 = call.read<uint32_t>(0x4f8b04); // 3.14159f
+        c3_141592 = 0x40490fdbu; // 3.14159f
         call.leave(at, 0x43340000); // 180.0f
         {
             const uint32_t product = bozo::fmul(ctx, f[25], c3_141592);
@@ -3415,13 +3415,13 @@ pointDistance:
     f[21] = f[0];
     if (bozo::fcond(ctx))
     {
-        f[20] = call.read<uint32_t>(0x4f8b08); // 0.01f
+        f[20] = 0x3c23d70au; // 0.01f
     }
     bozo::fcompare(ctx, bozo::ps2f::eq(f[21], 0u));
     f[12] = f[22];
     if (bozo::fcond(ctx))
     {
-        f[21] = call.read<uint32_t>(0x4f8b0c); // 0.01f
+        f[21] = 0x3c23d70au; // 0.01f
     }
     f[13] = f[20];
     if (call.callGuest(8, kAtan2f, kPointHeading)) return;
@@ -3462,7 +3462,7 @@ pointPitch:
     }
     if (call.callGuest(8, kBoundFAngle, kPointPitchBound)) return;
 pointPitchBound:
-    c3_141593 = call.read<uint32_t>(0x4f8b10); // 3.14159f
+    c3_141593 = 0x40490fdbu; // 3.14159f
     call.leave(at, 0x43340000); // 180.0f
     {
         const uint32_t product2 = bozo::fmul(ctx, f[25], c3_141593);
@@ -3856,7 +3856,7 @@ aimed:
 pitchBound:
     boundedPitch2 = as<LauncherUpdateCopSUVFrame>(call.sp())->boundedPitch;
     f[1] = boundedPitch2;
-    c0_785398 = call.read<uint32_t>(0x4f8c00); // 0.785398f
+    c0_785398 = 0x3f490fdbu; // 0.785398f
     f[2] = c0_785398;
     bozo::fcompare(ctx, bozo::ps2f::lt(c0_785398, boundedPitch2));
     call.move(a0, sp);
@@ -3877,7 +3877,7 @@ pitchBound:
     }
     else
     {
-        cminus0_174533 = call.read<uint32_t>(0x4f8c04); // -0.174533f
+        cminus0_174533 = 0xbe32b8c3u; // -0.174533f
         f[0] = cminus0_174533;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[1], cminus0_174533));
         cs10 = as<Vehicle>(vehicle3Saved)->cs;
@@ -3886,7 +3886,7 @@ pitchBound:
         if (bozo::fcond(ctx))
         {
             {
-                const uint32_t c0_174533 = call.read<uint32_t>(0x4f8c08); // 0.174533f
+                const uint32_t c0_174533 = 0x3e32b8c3u; // 0.174533f
                 const uint32_t pitch3 = as<HierCsPool>(cs10)->pitch;
                 const uint32_t difference2 = bozo::fsub(ctx, pitch3, c0_174533);
                 as<LauncherUpdateCopSUVFrame>(call.sp())->aimPitch = difference2;
@@ -3911,7 +3911,7 @@ pitchBound:
     if (call.callGuest(8, kBoundFAngle, kHeadingBound)) return;
 headingBound:
     boundedHeading2 = as<LauncherUpdateCopSUVFrame>(call.sp())->boundedHeading;
-    c0_261799 = call.read<uint32_t>(0x4f8c0c); // 0.261799f
+    c0_261799 = 0x3e860a92u; // 0.261799f
     f[1] = c0_261799;
     f[0] = boundedHeading2 & 0x7FFFFFFFu;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], c0_261799));
@@ -3940,8 +3940,8 @@ headingBound:
         const uint32_t aimRoll = as<LauncherUpdateCopSUVFrame>(call.sp())->aimRoll;
         const uint32_t difference4 = bozo::fsub(ctx, aimPitch2, pitch4);
         const uint32_t aimHeading2 = as<LauncherUpdateCopSUVFrame>(call.sp())->aimHeading;
-        const uint32_t c0_1 = call.read<uint32_t>(0x4f8c10); // 0.1f
-        const uint32_t c0_0001 = call.read<uint32_t>(0x4f8c14); // 0.0001f
+        const uint32_t c0_1 = 0x3dcccccdu; // 0.1f
+        const uint32_t c0_0001 = 0x38d1b717u; // 0.0001f
         as<LauncherUpdateCopSUVFrame>(call.sp())->aimPitch = difference4;
         const uint32_t roll = as<HierCsPool>(call.reg(v0))->roll;
         const uint32_t difference5 = bozo::fsub(ctx, aimRoll, roll);
@@ -4087,7 +4087,7 @@ closest2:
     pitchBound2:
         boundedPitch3 = as<LauncherUpdateCopSUVFrame>(call.sp())->boundedPitch;
         f[1] = boundedPitch3;
-        c0_523599 = call.read<uint32_t>(0x4f8c18); // 0.523599f
+        c0_523599 = 0x3f060a92u; // 0.523599f
         f[2] = c0_523599;
         bozo::fcompare(ctx, bozo::ps2f::lt(c0_523599, boundedPitch3));
         call.move(a0, sp);
@@ -4108,7 +4108,7 @@ closest2:
         }
         else
         {
-            cminus0_1745332 = call.read<uint32_t>(0x4f8c1c); // -0.174533f
+            cminus0_1745332 = 0xbe32b8c3u; // -0.174533f
             f[0] = cminus0_1745332;
             bozo::fcompare(ctx, bozo::ps2f::lt(f[1], cminus0_1745332));
             cs12 = as<Vehicle>(vehicle3Saved)->cs;
@@ -4116,7 +4116,7 @@ closest2:
             if (bozo::fcond(ctx))
             {
                 {
-                    const uint32_t c0_1745332 = call.read<uint32_t>(0x4f8c20); // 0.174533f
+                    const uint32_t c0_1745332 = 0x3e32b8c3u; // 0.174533f
                     const uint32_t pitch7 = as<HierCsPool>(cs12)->pitch;
                     const uint32_t difference8 = bozo::fsub(ctx, pitch7, c0_1745332);
                     as<LauncherUpdateCopSUVFrame>(call.sp())->aimPitch = difference8;
@@ -4140,7 +4140,7 @@ closest2:
         if (call.callGuest(8, kBoundFAngle, kHeadingBound2)) return;
     headingBound2:
         boundedHeading3 = as<LauncherUpdateCopSUVFrame>(call.sp())->boundedHeading;
-        c0_2617992 = call.read<uint32_t>(0x4f8c24); // 0.261799f
+        c0_2617992 = 0x3e860a92u; // 0.261799f
         f[1] = c0_2617992;
         f[0] = boundedHeading3 & 0x7FFFFFFFu;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], c0_2617992));
@@ -4168,8 +4168,8 @@ closest2:
             const uint32_t aimRoll2 = as<LauncherUpdateCopSUVFrame>(call.sp())->aimRoll;
             const uint32_t difference10 = bozo::fsub(ctx, aimPitch4, pitch8);
             const uint32_t aimHeading4 = as<LauncherUpdateCopSUVFrame>(call.sp())->aimHeading;
-            const uint32_t c0_12 = call.read<uint32_t>(0x4f8c28); // 0.1f
-            const uint32_t c0_00012 = call.read<uint32_t>(0x4f8c2c); // 0.0001f
+            const uint32_t c0_12 = 0x3dcccccdu; // 0.1f
+            const uint32_t c0_00012 = 0x38d1b717u; // 0.0001f
             as<LauncherUpdateCopSUVFrame>(call.sp())->aimPitch = difference10;
             const uint32_t roll2 = as<HierCsPool>(call.reg(v0))->roll;
             const uint32_t difference11 = bozo::fsub(ctx, aimRoll2, roll2);
@@ -4208,9 +4208,9 @@ closest2:
     }
 noTarget:
     f[20] = 0;
-    c0_02 = call.read<uint32_t>(0x4f8c30); // 0.02f
+    c0_02 = 0x3ca3d70au; // 0.02f
     f[21] = c0_02;
-    c0_00013 = call.read<uint32_t>(0x4f8c34); // 0.0001f
+    c0_00013 = 0x38d1b717u; // 0.0001f
     f[22] = c0_00013;
     f[13] = 0u;
     as<Launcher>(self)->specialAimCs = 0;
@@ -4405,7 +4405,7 @@ TMB_ROUTINE(0x14d3a0, "UpdateEnvWeapon__8LauncherP7Vehicle", calls, none)
         const uint32_t envAttackTimer2 = envAttackTimer - 0x1;
         as<Launcher>(static_cast<uint32_t>(launcher))->fireTimer = 0;
         as<Launcher>(static_cast<uint32_t>(launcher))->envAttackTimer = envAttackTimer2;
-        f[22] = call.read<uint32_t>(0x4f8b2c); // 3.14159f
+        f[22] = 0x40490fdbu; // 3.14159f
         const uint32_t level = fieldAt<&TheGame::level>(v0Value + 0x3db0);
         v0Value2 = wide(level) < 0x13ull;
         call.leave(at, 0x447a0000);
@@ -4445,7 +4445,7 @@ turret:
     {
         f[25] = 0x44610000u;
         f[24] = 0;
-        f[23] = call.read<uint32_t>(0x4f8b30); // 2.0944f
+        f[23] = 0x40060a92u; // 2.0944f
         call.leave(at, 0x44610000);
         call.leave(s3, 0);
     }
@@ -4502,7 +4502,7 @@ turretCar:
         f[12] = bozo::fsub(ctx, f[2], f[1]);
         if (bozo::fcond(ctx))
         {
-            f[13] = call.read<uint32_t>(0x4f8b34); // 0.01f
+            f[13] = 0x3c23d70au; // 0.01f
         }
          if (call.callGuest(8, kAtan2f, kBearing)) return;
     bearing:
@@ -4552,13 +4552,13 @@ aim:
             // type: hierCsPool2 HierCsPool
             f[13] = f[21];
             const uint32_t v0Value6 = game12 + 0x1b0000u;
-            f[21] = call.read<uint32_t>(0x4f8b38); // 0.2f
+            f[21] = 0x3e4ccccdu; // 0.2f
             const uint32_t hierCsPool3 = fieldAt<&TheGame::junkyardCs>(v0Value6 + 0x2a3c);
             {
                  // type: hierCsPool3 HierCsPool
                 const uint32_t positionZ = as<HierCsPool>(hierCsPool2)->positionZ;
                 const uint32_t positionZ2 = as<HierCsPool>(hierCsPool3)->positionZ;
-                const uint32_t c0_0001 = call.read<uint32_t>(0x4f8b3c); // 0.0001f
+                const uint32_t c0_0001 = 0x38d1b717u; // 0.0001f
                 const uint32_t difference = bozo::fsub(ctx, positionZ, positionZ2);
                 f[0] = positionZ;
                 f[12] = difference;
@@ -4863,7 +4863,7 @@ blimpDistance:
                 const uint64_t s1Value2 = call.reg64(s1);
                 f[13] = 0x41200000u;
                 const uint64_t seed = call.reg64(v0);
-                f[15] = call.read<uint32_t>(0x4f8b40); // 0.1f
+                f[15] = 0x3dcccccdu; // 0.1f
                 const uint64_t from3 = call.reg64(s7);
                 f[12] = f[20];
                 f[14] = f[20];
@@ -4956,7 +4956,7 @@ idleSeed:
         f[13] = 0x41200000u;
         const uint64_t a1Value7 = call.reg64(sp);
         f[14] = 0x3f000000u;
-        f[15] = call.read<uint32_t>(0x4f8b44); // 0.1f
+        f[15] = 0x3dcccccdu; // 0.1f
         call.leave(at, 0x3f000000);
         call.leave64(a0, from);
         call.leave64(a1, a1Value7);
@@ -5015,7 +5015,7 @@ pointCar:
     call.move(a1, s1);
     if (call.callGuest(8, kMathfManhatDist2D, kPointDistance)) return;
 pointDistance:
-    c325 = call.read<uint32_t>(0x4f8b48); // 325.0f
+    c325 = 0x43a28000u; // 325.0f
     f[1] = c325;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], c325));
     if (!bozo::fcond(ctx))
@@ -5052,7 +5052,7 @@ pointDistance:
                 const uint64_t from2 = call.reg64(s3);
                 f[13] = 0x41200000u;
                 const uint64_t s1Value3 = call.reg64(s1);
-                f[15] = call.read<uint32_t>(0x4f8b4c); // 0.1f
+                f[15] = 0x3dcccccdu; // 0.1f
                 const uint64_t seed3 = call.reg64(v0);
                 f[12] = f[20];
                 f[14] = f[20];
@@ -5417,7 +5417,7 @@ afterRandEdge23:
         call.leave64(a1, s1Value);
     }
 edgeArc:
-    f[15] = call.read<uint32_t>(0x4f8c50); // 0.2f
+    f[15] = 0x3e4ccccdu; // 0.2f
     call.move(a3, a2);
     f[14] = f[12];
     call.leave(t0, 1);
@@ -5442,7 +5442,7 @@ afterRandEdge30:
         const uint64_t seed = call.reg64(v0);
         f[13] = 0x40200000u;
         const uint64_t a1Value2 = call.reg64(sp);
-        f[15] = call.read<uint32_t>(0x4f8c54); // 0.2f
+        f[15] = 0x3e4ccccdu; // 0.2f
         f[14] = 0u;
         call.leave(at, 0x40200000);
         call.leave64(a0, from);
@@ -5472,7 +5472,7 @@ afterRandEdge12:
     {
         f[13] = 0x40200000u;
         const uint64_t seed2 = call.reg64(v0);
-        f[15] = call.read<uint32_t>(0x4f8c58); // 0.2f
+        f[15] = 0x3e4ccccdu; // 0.2f
         call.leave(at, 0x40200000);
         call.leave64(t1, seed2);
     }
@@ -5497,7 +5497,7 @@ state0:
         f[12] = 0x40000000u;
         as<LauncherUpdateDerbyFrame>(call.sp())->arcColorB = call.reg(v0);
         as<LauncherUpdateDerbyFrame>(call.sp())->arcColorA = call.reg(v0);
-        f[13] = call.read<uint32_t>(0x4f8c5c); // 0.1f
+        f[13] = 0x3dcccccdu; // 0.1f
         const uint64_t v0Value5 = tmb::decomp::lifted::ldl(call, (call.sp() + offsetof(LauncherUpdateDerbyFrame, arcColorBLastByte)), call.reg64(v0));
         const uint64_t v0Value6 = tmb::decomp::lifted::ldr(call, (call.sp() + offsetof(LauncherUpdateDerbyFrame, arcColorA)), v0Value5);
         tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(LauncherUpdateDerbyFrame, arcColorsLastByte)), v0Value6);
@@ -5584,7 +5584,7 @@ afterSparkChance:
         call.leave(a3, sdata->blueWhite_4fab9c);
         call.move(t2, multiView);
         {
-            f[12] = call.read<uint32_t>(0x4f8c60); // 1.3f
+            f[12] = 0x3fa66666u; // 1.3f
             const uint64_t a0Value2 = call.reg64(a0);
             f[14] = 0x3f800000u;
             f[15] = 0x3f000000u;
@@ -6754,11 +6754,11 @@ kind20:
     {
         const uint64_t s3Value2 = call.reg64(s3);
         const uint32_t mEDIUM_RECHARGE_MAX = sdata->MEDIUM_RECHARGE_MAX;
-        c6_94 = call.read<uint32_t>(0x4f82c8); // 6.94f
+        c6_94 = 0x40de147bu; // 6.94f
         f[21] = c6_94;
-        c1_73 = call.read<uint32_t>(0x4f82cc); // 1.73f
+        c1_73 = 0x3fdd70a4u; // 1.73f
         f[22] = c1_73;
-        f[12] = call.read<uint32_t>(0x4f82d0); // 0.92f
+        f[12] = 0x3f6b851fu; // 0.92f
         f[13] = c6_94;
         f[14] = c1_73;
         as<Launcher>(launcher)->weaponDelay[1] = call.reg(v0);
@@ -6769,7 +6769,7 @@ kind20:
     if (call.callGuest(8, kMathfSetFVector, kKind20Vec3d0)) return;
 kind20Vec3d0:
     f[20] = 0;
-    f[12] = call.read<uint32_t>(0x4f82d4); // 1.57f
+    f[12] = 0x3fc8f5c3u; // 1.57f
     f[13] = f[21];
     f[14] = f[22];
     call.move(a0, s4);
@@ -6786,19 +6786,19 @@ kind20Vec3e0:
     }
     if (call.callGuest(8, kMathfSetFVector, kKind20Vec3f0)) return;
 kind20Vec3f0:
-    f[24] = call.read<uint32_t>(0x4f82d8); // 1.102f
-    f[13] = call.read<uint32_t>(0x4f82dc); // 8.693f
+    f[24] = 0x3f8d0e56u; // 1.102f
+    f[13] = 0x410b1687u; // 8.693f
     call.move(a0, s5);
-    f[14] = call.read<uint32_t>(0x4f82e0); // 2.689f
-    f[23] = call.read<uint32_t>(0x4f82e4); // -4.623f
+    f[14] = 0x402c1893u; // 2.689f
+    f[23] = 0xc093ef9eu; // -4.623f
     f[12] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind20Vec400)) return;
 kind20Vec400:
     {
-        f[22] = call.read<uint32_t>(0x4f82e8); // 3.56f
-        f[12] = call.read<uint32_t>(0x4f82ec); // -3.908f
-        f[13] = call.read<uint32_t>(0x4f82f0); // -6.061f
-        f[14] = call.read<uint32_t>(0x4f82f4); // 0.488f
+        f[22] = 0x4063d70au; // 3.56f
+        f[12] = 0xc07a1cacu; // -3.908f
+        f[13] = 0xc0c1f3b6u; // -6.061f
+        f[14] = 0x3ef9db23u; // 0.488f
         f[21] = 0x41000000u;
         const uint64_t s6Value2 = call.reg64(s6);
         call.leave(at, 0x41000000);
@@ -6806,27 +6806,27 @@ kind20Vec400:
     }
     if (call.callGuest(8, kMathfSetFVector, kKind20Vec410)) return;
 kind20Vec410:
-    f[12] = call.read<uint32_t>(0x4f82f8); // 3.962f
-    f[13] = call.read<uint32_t>(0x4f82fc); // -6.222f
-    f[14] = call.read<uint32_t>(0x4f8300); // 0.507f
+    f[12] = 0x407d9168u; // 3.962f
+    f[13] = 0xc0c71aa0u; // -6.222f
+    f[14] = 0x3f01cac1u; // 0.507f
     call.move(a0, s7);
     if (call.callGuest(8, kMathfSetFVector, kKind20Vec420)) return;
 kind20Vec420:
-    f[12] = call.read<uint32_t>(0x4f8304); // 3.943f
-    f[13] = call.read<uint32_t>(0x4f8308); // 5.903f
-    f[14] = call.read<uint32_t>(0x4f830c); // 0.805f
+    f[12] = 0x407c5a1du; // 3.943f
+    f[13] = 0x40bce560u; // 5.903f
+    f[14] = 0x3f4e147bu; // 0.805f
     call.move(a0, fp);
     if (call.callGuest(8, kMathfSetFVector, kKind20Vec450)) return;
 kind20Vec450:
-    f[13] = call.read<uint32_t>(0x4f8310); // -6.003f
+    f[13] = 0xc0c01893u; // -6.003f
     f[12] = f[20];
-    f[14] = call.read<uint32_t>(0x4f8314); // -0.172f
+    f[14] = 0xbe3020c5u; // -0.172f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec430Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKind20Vec430)) return;
 kind20Vec430:
-    f[12] = call.read<uint32_t>(0x4f8318); // 0.0665f
+    f[12] = 0x3d883127u; // 0.0665f
     f[14] = f[25];
-    f[13] = call.read<uint32_t>(0x4f831c); // -2.121f
+    f[13] = 0xc007be77u; // -2.121f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec460Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKind20Vec460)) return;
 kind20Vec460:
@@ -6855,7 +6855,7 @@ kind20Vec4c0:
     if (call.callGuest(8, kMathfSetFVector, kKind20Vec4d0)) return;
 kind20Vec4d0:
     {
-        f[13] = call.read<uint32_t>(0x4f8320); // -9.298f
+        f[13] = 0xc114c49cu; // -9.298f
         f[12] = f[20];
         f[14] = 0xbf800000u;
         const uint32_t vec4e0Ptr = as<LauncherInitLauncherFrame>(call.sp())->vec4e0Ptr;
@@ -6864,25 +6864,25 @@ kind20Vec4d0:
     }
     if (call.callGuest(8, kMathfSetFVector, kKind20Vec4e0)) return;
 kind20Vec4e0:
-    f[14] = call.read<uint32_t>(0x4f8324); // 2.548f
+    f[14] = 0x4023126fu; // 2.548f
     f[12] = f[20];
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec310Ptr);
     f[13] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind20Vec310)) return;
 kind20Vec310:
-    f[14] = call.read<uint32_t>(0x4f8328); // -1.615f
+    f[14] = 0xbfceb852u; // -1.615f
     f[12] = f[20];
     goto commonVector;
 kind40:
     {
-        c3_624 = call.read<uint32_t>(0x4f832c); // 3.624f
+        c3_624 = 0x4067ef9eu; // 3.624f
         f[21] = c3_624;
         const uint64_t s3Value3 = call.reg64(s3);
-        c2_976 = call.read<uint32_t>(0x4f8330); // 2.976f
+        c2_976 = 0x403e76c9u; // 2.976f
         f[22] = c2_976;
         const uint32_t fAST_RECHARGE_MAX = sdata->FAST_RECHARGE_MAX;
         f[13] = c3_624;
-        f[12] = call.read<uint32_t>(0x4f8334); // 0.431f
+        f[12] = 0x3edcac08u; // 0.431f
         f[14] = c2_976;
         as<Launcher>(launcher)->specialRechargeMax = fAST_RECHARGE_MAX;
         call.leave(v0, fAST_RECHARGE_MAX);
@@ -6892,52 +6892,52 @@ kind40:
 kind40Vec3d0:
     {
         f[20] = 0;
-        f[12] = call.read<uint32_t>(0x4f8338); // -0.453f
+        f[12] = 0xbee7ef9eu; // -0.453f
         f[13] = f[21];
         f[14] = f[22];
         f[24] = 0x40000000u;
-        f[23] = call.read<uint32_t>(0x4f833c); // 0.0162f
+        f[23] = 0x3c84b5ddu; // 0.0162f
         const uint64_t s4Value2 = call.reg64(s4);
         call.leave(at, 0x40000000);
         call.leave64(a0, s4Value2);
     }
     if (call.callGuest(8, kMathfSetFVector, kKind40Vec3e0)) return;
 kind40Vec3e0:
-    f[22] = call.read<uint32_t>(0x4f8340); // -4.675f
+    f[22] = 0xc095999au; // -4.675f
     call.move(a0, s5);
     f[12] = f[20];
     f[13] = f[20];
     f[14] = f[24];
     if (call.callGuest(8, kMathfSetFVector, kKind40Vec400)) return;
 kind40Vec400:
-    f[21] = call.read<uint32_t>(0x4f8344); // 4.404f
-    f[12] = call.read<uint32_t>(0x4f8348); // 4.362f
-    f[13] = call.read<uint32_t>(0x4f834c); // -6.444f
-    f[14] = call.read<uint32_t>(0x4f8350); // 2.247f
+    f[21] = 0x408ced91u; // 4.404f
+    f[12] = 0x408b9581u; // 4.362f
+    f[13] = 0xc0ce353fu; // -6.444f
+    f[14] = 0x400fced9u; // 2.247f
     call.move(a0, s6);
     if (call.callGuest(8, kMathfSetFVector, kKind40Vec410)) return;
 kind40Vec410:
-    f[12] = call.read<uint32_t>(0x4f8354); // -4.409f
-    f[13] = call.read<uint32_t>(0x4f8358); // -6.453f
-    f[14] = call.read<uint32_t>(0x4f835c); // 2.336f
+    f[12] = 0xc08d1687u; // -4.409f
+    f[13] = 0xc0ce7efau; // -6.453f
+    f[14] = 0x40158106u; // 2.336f
     call.move(a0, s7);
     if (call.callGuest(8, kMathfSetFVector, kKind40Vec420)) return;
 kind40Vec420:
-    f[12] = call.read<uint32_t>(0x4f8360); // 4.803f
-    f[13] = call.read<uint32_t>(0x4f8364); // 0.271f
-    f[14] = call.read<uint32_t>(0x4f8368); // 0.894f
+    f[12] = 0x4099b22du; // 4.803f
+    f[13] = 0x3e8ac083u; // 0.271f
+    f[14] = 0x3f64dd2fu; // 0.894f
     call.move(a0, fp);
     if (call.callGuest(8, kMathfSetFVector, kKind40Vec450)) return;
 kind40Vec450:
-    f[12] = call.read<uint32_t>(0x4f836c); // 0.21f
-    f[13] = call.read<uint32_t>(0x4f8370); // -11.846f
-    f[14] = call.read<uint32_t>(0x4f8374); // 1.707f
+    f[12] = 0x3e570a3du; // 0.21f
+    f[13] = 0xc13d8937u; // -11.846f
+    f[14] = 0x3fda7efau; // 1.707f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec430Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKind40Vec430)) return;
 kind40Vec430:
-    f[12] = call.read<uint32_t>(0x4f8378); // 0.0916f
-    f[13] = call.read<uint32_t>(0x4f837c); // 8.473f
-    f[14] = call.read<uint32_t>(0x4f8380); // 3.629f
+    f[12] = 0x3dbb98c8u; // 0.0916f
+    f[13] = 0x41079168u; // 8.473f
+    f[14] = 0x40684189u; // 3.629f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec460Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKind40Vec460)) return;
 kind40Vec460:
@@ -6974,7 +6974,7 @@ kind40Vec4c0:
     if (call.callGuest(8, kMathfSetFVector, kKind40Vec4d0)) return;
 kind40Vec4d0:
     {
-        f[13] = call.read<uint32_t>(0x4f8384); // -9.298f
+        f[13] = 0xc114c49cu; // -9.298f
         f[12] = f[20];
         f[14] = 0xbf800000u;
         const uint32_t vec4e0Ptr2 = as<LauncherInitLauncherFrame>(call.sp())->vec4e0Ptr;
@@ -6983,24 +6983,24 @@ kind40Vec4d0:
     }
     if (call.callGuest(8, kMathfSetFVector, kKind40Vec4e0)) return;
 kind40Vec4e0:
-    f[13] = call.read<uint32_t>(0x4f8388); // -0.339f
+    f[13] = 0xbead9168u; // -0.339f
     f[12] = f[20];
-    f[14] = call.read<uint32_t>(0x4f838c); // 2.838f
+    f[14] = 0x4035a1cbu; // 2.838f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec310Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKind40Vec310)) return;
 kind40Vec310:
-    f[14] = call.read<uint32_t>(0x4f8390); // -2.024f
+    f[14] = 0xc0018937u; // -2.024f
     f[12] = f[20];
     goto commonVector;
 kind60:
     {
         const uint64_t s3Value4 = call.reg64(s3);
         const uint32_t mEDIUM_RECHARGE_MAX2 = sdata->MEDIUM_RECHARGE_MAX;
-        c7_353 = call.read<uint32_t>(0x4f8394); // 7.353f
+        c7_353 = 0x40eb4bc7u; // 7.353f
         f[21] = c7_353;
-        c2_798 = call.read<uint32_t>(0x4f8398); // 2.798f
+        c2_798 = 0x4033126fu; // 2.798f
         f[22] = c2_798;
-        f[12] = call.read<uint32_t>(0x4f839c); // 1.441f
+        f[12] = 0x3fb872b0u; // 1.441f
         f[13] = c7_353;
         f[14] = c2_798;
         as<Launcher>(launcher)->weaponDelay[1] = call.reg(v0);
@@ -7011,54 +7011,54 @@ kind60:
     if (call.callGuest(8, kMathfSetFVector, kKind60Vec3d0)) return;
 kind60Vec3d0:
     f[20] = 0;
-    f[12] = call.read<uint32_t>(0x4f83a0); // 0.974f
+    f[12] = 0x3f795810u; // 0.974f
     f[13] = f[21];
     f[14] = f[22];
     call.move(a0, s4);
     if (call.callGuest(8, kMathfSetFVector, kKind60Vec3e0)) return;
 kind60Vec3e0:
-    f[23] = call.read<uint32_t>(0x4f83a4); // -0.971f
+    f[23] = 0xbf789375u; // -0.971f
     call.leave(a0, launcher + 0x3f0);
     f[12] = f[20];
     f[13] = f[20];
     f[14] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind60Vec3f0)) return;
 kind60Vec3f0:
-    f[22] = call.read<uint32_t>(0x4f83a8); // -7.244f
-    f[12] = call.read<uint32_t>(0x4f83ac); // 3.858f
-    f[13] = call.read<uint32_t>(0x4f83b0); // 0.917f
-    f[14] = call.read<uint32_t>(0x4f83b4); // 0.736f
-    f[21] = call.read<uint32_t>(0x4f83b8); // 5.611f
+    f[22] = 0xc0e7ced9u; // -7.244f
+    f[12] = 0x4076e979u; // 3.858f
+    f[13] = 0x3f6ac083u; // 0.917f
+    f[14] = 0x3f3c6a7fu; // 0.736f
+    f[21] = 0x40b38d50u; // 5.611f
     call.move(a0, s5);
     if (call.callGuest(8, kMathfSetFVector, kKind60Vec400)) return;
 kind60Vec400:
-    f[12] = call.read<uint32_t>(0x4f83bc); // 1.227f
-    f[13] = call.read<uint32_t>(0x4f83c0); // -7.196f
-    f[14] = call.read<uint32_t>(0x4f83c4); // 5.739f
+    f[12] = 0x3f9d0e56u; // 1.227f
+    f[13] = 0xc0e645a2u; // -7.196f
+    f[14] = 0x40b7a5e3u; // 5.739f
     call.move(a0, s6);
     if (call.callGuest(8, kMathfSetFVector, kKind60Vec410)) return;
 kind60Vec410:
-    f[12] = call.read<uint32_t>(0x4f83c8); // 5.33f
-    f[13] = call.read<uint32_t>(0x4f83cc); // -5.477f
-    f[14] = call.read<uint32_t>(0x4f83d0); // 2.835f
+    f[12] = 0x40aa8f5cu; // 5.33f
+    f[13] = 0xc0af4396u; // -5.477f
+    f[14] = 0x403570a4u; // 2.835f
     call.move(a0, s7);
     if (call.callGuest(8, kMathfSetFVector, kKind60Vec420)) return;
 kind60Vec420:
-    f[12] = call.read<uint32_t>(0x4f83d4); // -4.58f
-    f[13] = call.read<uint32_t>(0x4f83d8); // -5.582f
-    f[14] = call.read<uint32_t>(0x4f83dc); // 2.985f
+    f[12] = 0xc0928f5cu; // -4.58f
+    f[13] = 0xc0b29fbeu; // -5.582f
+    f[14] = 0x403f0a3du; // 2.985f
     call.move(a0, fp);
     if (call.callGuest(8, kMathfSetFVector, kKind60Vec450)) return;
 kind60Vec450:
-    f[12] = call.read<uint32_t>(0x4f83e0); // 0.265f
-    f[13] = call.read<uint32_t>(0x4f83e4); // -10.74f
-    f[14] = call.read<uint32_t>(0x4f83e8); // 3.842f
+    f[12] = 0x3e87ae14u; // 0.265f
+    f[13] = 0xc12bd70au; // -10.74f
+    f[14] = 0x4075e354u; // 3.842f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec430Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKind60Vec430)) return;
 kind60Vec430:
-    f[12] = call.read<uint32_t>(0x4f83ec); // -7.536f
-    f[13] = call.read<uint32_t>(0x4f83f0); // -7.805f
-    f[14] = call.read<uint32_t>(0x4f83f4); // 0.772f
+    f[12] = 0xc0f126e9u; // -7.536f
+    f[13] = 0xc0f9c28fu; // -7.805f
+    f[14] = 0x3f45a1cbu; // 0.772f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec460Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKind60Vec460)) return;
 kind60Vec460:
@@ -7095,7 +7095,7 @@ kind60Vec4c0:
     if (call.callGuest(8, kMathfSetFVector, kKind60Vec4d0)) return;
 kind60Vec4d0:
     {
-        f[13] = call.read<uint32_t>(0x4f83f8); // -9.359f
+        f[13] = 0xc115be77u; // -9.359f
         f[12] = f[20];
         f[14] = 0xc0000000u;
         const uint32_t vec4e0Ptr3 = as<LauncherInitLauncherFrame>(call.sp())->vec4e0Ptr;
@@ -7104,25 +7104,25 @@ kind60Vec4d0:
     }
     if (call.callGuest(8, kMathfSetFVector, kKind60Vec4e0)) return;
 kind60Vec4e0:
-    f[13] = call.read<uint32_t>(0x4f83fc); // -0.997f
+    f[13] = 0xbf7f3b64u; // -0.997f
     f[12] = f[20];
-    f[14] = call.read<uint32_t>(0x4f8400); // 5.487f
+    f[14] = 0x40af9581u; // 5.487f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec310Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKind60Vec310)) return;
 kind60Vec310:
-    f[14] = call.read<uint32_t>(0x4f8404); // -1.945f
+    f[14] = 0xbff8f5c3u; // -1.945f
     f[12] = f[20];
     goto commonVector;
 kind80:
     {
-        c2_672 = call.read<uint32_t>(0x4f8408); // 2.672f
+        c2_672 = 0x402b020cu; // 2.672f
         f[21] = c2_672;
         const uint64_t s3Value5 = call.reg64(s3);
-        c3_929 = call.read<uint32_t>(0x4f840c); // 3.929f
+        c3_929 = 0x407b74bcu; // 3.929f
         f[22] = c3_929;
         const uint32_t mEDIUM_RECHARGE_MAX3 = sdata->MEDIUM_RECHARGE_MAX;
         f[12] = c2_672;
-        c2_731 = call.read<uint32_t>(0x4f8410); // 2.731f
+        c2_731 = 0x402ec8b4u; // 2.731f
         f[23] = c2_731;
         f[13] = c3_929;
         as<Launcher>(launcher)->specialRechargeMax = mEDIUM_RECHARGE_MAX3;
@@ -7133,14 +7133,14 @@ kind80:
     }
     if (call.callGuest(8, kMathfSetFVector, kKind80Vec3d0)) return;
 kind80Vec3d0:
-    f[24] = call.read<uint32_t>(0x4f8414); // -0.432f
+    f[24] = 0xbedd2f1bu; // -0.432f
     f[12] = f[21];
     f[13] = f[22];
     call.move(a0, s4);
     f[14] = f[23];
     if (call.callGuest(8, kMathfSetFVector, kKind80Vec3e0)) return;
 kind80Vec3e0:
-    f[22] = call.read<uint32_t>(0x4f8418); // 4.044f
+    f[22] = 0x40816873u; // 4.044f
     call.leave(a0, launcher + 0x3f0);
     f[12] = f[20];
     f[13] = f[20];
@@ -7149,42 +7149,42 @@ kind80Vec3e0:
 kind80Vec3f0:
     {
         f[21] = 0x41000000u;
-        f[12] = call.read<uint32_t>(0x4f841c); // 3.858f
-        f[13] = call.read<uint32_t>(0x4f8420); // 0.917f
-        f[14] = call.read<uint32_t>(0x4f8424); // 0.736f
+        f[12] = 0x4076e979u; // 3.858f
+        f[13] = 0x3f6ac083u; // 0.917f
+        f[14] = 0x3f3c6a7fu; // 0.736f
         const uint64_t s5Value2 = call.reg64(s5);
         call.leave(at, 0x41000000);
         call.leave64(a0, s5Value2);
     }
     if (call.callGuest(8, kMathfSetFVector, kKind80Vec400)) return;
 kind80Vec400:
-    f[12] = call.read<uint32_t>(0x4f8428); // 0.96f
-    f[13] = call.read<uint32_t>(0x4f842c); // -0.537f
-    f[14] = call.read<uint32_t>(0x4f8430); // 3.595f
+    f[12] = 0x3f75c28fu; // 0.96f
+    f[13] = 0xbf0978d5u; // -0.537f
+    f[14] = 0x4066147bu; // 3.595f
     call.move(a0, s6);
     if (call.callGuest(8, kMathfSetFVector, kKind80Vec410)) return;
 kind80Vec410:
-    f[12] = call.read<uint32_t>(0x4f8434); // -4.114f
-    f[13] = call.read<uint32_t>(0x4f8438); // 2.392f
-    f[14] = call.read<uint32_t>(0x4f843c); // 1.01f
+    f[12] = 0xc083a5e3u; // -4.114f
+    f[13] = 0x40191687u; // 2.392f
+    f[14] = 0x3f8147aeu; // 1.01f
     call.move(a0, s7);
     if (call.callGuest(8, kMathfSetFVector, kKind80Vec420)) return;
 kind80Vec420:
-    f[12] = call.read<uint32_t>(0x4f8440); // 3.931f
-    f[13] = call.read<uint32_t>(0x4f8444); // 2.493f
-    f[14] = call.read<uint32_t>(0x4f8448); // 1.018f
+    f[12] = 0x407b9581u; // 3.931f
+    f[13] = 0x401f8d50u; // 2.493f
+    f[14] = 0x3f824dd3u; // 1.018f
     call.move(a0, fp);
     if (call.callGuest(8, kMathfSetFVector, kKind80Vec450)) return;
 kind80Vec450:
-    f[12] = call.read<uint32_t>(0x4f844c); // 0.385f
-    f[13] = call.read<uint32_t>(0x4f8450); // -9.065f
-    f[14] = call.read<uint32_t>(0x4f8454); // 2.145f
+    f[12] = 0x3ec51eb8u; // 0.385f
+    f[13] = 0xc1110a3du; // -9.065f
+    f[14] = 0x400947aeu; // 2.145f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec430Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKind80Vec430)) return;
 kind80Vec430:
-    f[12] = call.read<uint32_t>(0x4f8458); // -4.895f
-    f[13] = call.read<uint32_t>(0x4f845c); // -8.123f
-    f[14] = call.read<uint32_t>(0x4f8460); // 1.285f
+    f[12] = 0xc09ca3d7u; // -4.895f
+    f[13] = 0xc101f7cfu; // -8.123f
+    f[14] = 0x3fa47ae1u; // 1.285f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec460Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKind80Vec460)) return;
 kind80Vec460:
@@ -7216,30 +7216,30 @@ kind80Vec4c0:
     }
     if (call.callGuest(8, kMathfSetFVector, kKind80Vec4d0)) return;
 kind80Vec4d0:
-    f[13] = call.read<uint32_t>(0x4f8464); // -7.74f
+    f[13] = 0xc0f7ae14u; // -7.74f
     f[12] = f[20];
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec4e0Ptr);
     f[14] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind80Vec4e0)) return;
 kind80Vec4e0:
-    f[13] = call.read<uint32_t>(0x4f8468); // -1.656f
+    f[13] = 0xbfd3f7cfu; // -1.656f
     f[12] = f[20];
-    f[14] = call.read<uint32_t>(0x4f846c); // 3.166f
+    f[14] = 0x404a9fbeu; // 3.166f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec310Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKind80Vec310)) return;
 kind80Vec310:
-    f[14] = call.read<uint32_t>(0x4f8470); // -0.887f
+    f[14] = 0xbf63126fu; // -0.887f
     f[12] = f[20];
     goto commonVector;
 kindA0:
     {
         const uint64_t s3Value6 = call.reg64(s3);
-        cminus3_117 = call.read<uint32_t>(0x4f8474); // -3.117f
+        cminus3_117 = 0xc0477ceeu; // -3.117f
         f[22] = cminus3_117;
-        cminus1_468 = call.read<uint32_t>(0x4f8478); // -1.468f
+        cminus1_468 = 0xbfbbe76du; // -1.468f
         f[23] = cminus1_468;
         const uint32_t specialRechargeMax = call.reg(v0) + 0x12c;
-        c0_966 = call.read<uint32_t>(0x4f847c); // 0.966f
+        c0_966 = 0x3f774bc7u; // 0.966f
         f[21] = c0_966;
         f[12] = cminus3_117;
         f[13] = cminus1_468;
@@ -7251,21 +7251,21 @@ kindA0:
     }
     if (call.callGuest(8, kMathfSetFVector, kKindA0Vec3d0)) return;
 kindA0Vec3d0:
-    f[24] = call.read<uint32_t>(0x4f8480); // 3.796f
+    f[24] = 0x4072f1aau; // 3.796f
     f[12] = f[22];
     f[13] = f[23];
     f[14] = f[21];
     call.move(a0, s4);
     if (call.callGuest(8, kMathfSetFVector, kKindA0Vec3e0)) return;
 kindA0Vec3e0:
-    f[23] = call.read<uint32_t>(0x4f8484); // -3.029f
+    f[23] = 0xc041db23u; // -3.029f
     call.leave(a0, launcher + 0x3f0);
     f[12] = f[20];
     f[13] = f[20];
     f[14] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKindA0Vec3f0)) return;
 kindA0Vec3f0:
-    f[22] = call.read<uint32_t>(0x4f8488); // 1.695f
+    f[22] = 0x3fd8f5c3u; // 1.695f
     call.move(a0, s5);
     f[12] = f[20];
     f[13] = f[20];
@@ -7274,36 +7274,36 @@ kindA0Vec3f0:
 kindA0Vec400:
     {
         f[21] = 0x41000000u;
-        f[13] = call.read<uint32_t>(0x4f848c); // -2.167f
+        f[13] = 0xc00ab021u; // -2.167f
         const uint64_t s6Value3 = call.reg64(s6);
-        f[14] = call.read<uint32_t>(0x4f8490); // 3.354f
+        f[14] = 0x4056a7f0u; // 3.354f
         f[12] = f[20];
         call.leave(at, 0x41000000);
         call.leave64(a0, s6Value3);
     }
     if (call.callGuest(8, kMathfSetFVector, kKindA0Vec410)) return;
 kindA0Vec410:
-    f[12] = call.read<uint32_t>(0x4f8494); // 3.205f
-    f[13] = call.read<uint32_t>(0x4f8498); // 5.483f
-    f[14] = call.read<uint32_t>(0x4f849c); // 1.305f
+    f[12] = 0x404d1eb8u; // 3.205f
+    f[13] = 0x40af74bcu; // 5.483f
+    f[14] = 0x3fa70a3du; // 1.305f
     call.move(a0, s7);
     if (call.callGuest(8, kMathfSetFVector, kKindA0Vec420)) return;
 kindA0Vec420:
-    f[12] = call.read<uint32_t>(0x4f84a0); // -3.837f
-    f[13] = call.read<uint32_t>(0x4f84a4); // 5.872f
-    f[14] = call.read<uint32_t>(0x4f84a8); // 1.056f
+    f[12] = 0xc0759168u; // -3.837f
+    f[13] = 0x40bbe76du; // 5.872f
+    f[14] = 0x3f872b02u; // 1.056f
     call.move(a0, fp);
     if (call.callGuest(8, kMathfSetFVector, kKindA0Vec450)) return;
 kindA0Vec450:
-    f[12] = call.read<uint32_t>(0x4f84ac); // 0.081f
-    f[13] = call.read<uint32_t>(0x4f84b0); // -0.691f
-    f[14] = call.read<uint32_t>(0x4f84b4); // 2.892f
+    f[12] = 0x3da5e354u; // 0.081f
+    f[13] = 0xbf30e560u; // -0.691f
+    f[14] = 0x40391687u; // 2.892f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec430Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKindA0Vec430)) return;
 kindA0Vec430:
-    f[12] = call.read<uint32_t>(0x4f84b8); // 4.092f
-    f[13] = call.read<uint32_t>(0x4f84bc); // 0.871f
-    f[14] = call.read<uint32_t>(0x4f84c0); // 0.848f
+    f[12] = 0x4082f1aau; // 4.092f
+    f[13] = 0x3f5ef9dbu; // 0.871f
+    f[14] = 0x3f591687u; // 0.848f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec460Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKindA0Vec460)) return;
 kindA0Vec460:
@@ -7336,7 +7336,7 @@ kindA0Vec4c0:
     if (call.callGuest(8, kMathfSetFVector, kKindA0Vec4d0)) return;
 kindA0Vec4d0:
     {
-        f[13] = call.read<uint32_t>(0x4f84c4); // -8.679f
+        f[13] = 0xc10add2fu; // -8.679f
         f[12] = f[20];
         f[14] = 0xbfc00000u;
         const uint32_t vec4e0Ptr4 = as<LauncherInitLauncherFrame>(call.sp())->vec4e0Ptr;
@@ -7345,25 +7345,25 @@ kindA0Vec4d0:
     }
     if (call.callGuest(8, kMathfSetFVector, kKindA0Vec4e0)) return;
 kindA0Vec4e0:
-    f[14] = call.read<uint32_t>(0x4f84c8); // 3.263f
+    f[14] = 0x4050d4feu; // 3.263f
     f[12] = f[20];
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec310Ptr);
     f[13] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKindA0Vec310)) return;
 kindA0Vec310:
-    f[14] = call.read<uint32_t>(0x4f84cc); // -2.201f
+    f[14] = 0xc00cdd2fu; // -2.201f
     f[12] = f[20];
     goto commonVector;
 kindC0:
     {
-        c9_419 = call.read<uint32_t>(0x4f84d0); // 9.419f
+        c9_419 = 0x4116b439u; // 9.419f
         f[21] = c9_419;
         const uint64_t s3Value7 = call.reg64(s3);
-        c0_352 = call.read<uint32_t>(0x4f84d4); // 0.352f
+        c0_352 = 0x3eb43958u; // 0.352f
         f[22] = c0_352;
         const uint32_t sLOW_RECHARGE_MAX = sdata->SLOW_RECHARGE_MAX;
         f[13] = c9_419;
-        f[12] = call.read<uint32_t>(0x4f84d8); // 4.862f
+        f[12] = 0x409b9581u; // 4.862f
         f[14] = c0_352;
         as<Launcher>(launcher)->specialRechargeMax = sLOW_RECHARGE_MAX;
         call.leave(v0, sLOW_RECHARGE_MAX);
@@ -7372,54 +7372,54 @@ kindC0:
     if (call.callGuest(8, kMathfSetFVector, kKindC0Vec3d0)) return;
 kindC0Vec3d0:
     f[20] = 0;
-    f[12] = call.read<uint32_t>(0x4f84dc); // -4.841f
+    f[12] = 0xc09ae979u; // -4.841f
     f[13] = f[21];
     f[14] = f[22];
     call.move(a0, s4);
     if (call.callGuest(8, kMathfSetFVector, kKindC0Vec3e0)) return;
 kindC0Vec3e0:
-    f[23] = call.read<uint32_t>(0x4f84e0); // -4.882f
+    f[23] = 0xc09c3958u; // -4.882f
     call.leave(a0, launcher + 0x3f0);
     f[12] = f[20];
     f[13] = f[20];
     f[14] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKindC0Vec3f0)) return;
 kindC0Vec3f0:
-    f[22] = call.read<uint32_t>(0x4f84e4); // 0.006f
-    f[12] = call.read<uint32_t>(0x4f84e8); // -6.916f
-    f[13] = call.read<uint32_t>(0x4f84ec); // 6.016f
-    f[14] = call.read<uint32_t>(0x4f84f0); // 8.664f
-    f[21] = call.read<uint32_t>(0x4f84f4); // 3.615f
+    f[22] = 0x3bc49ba6u; // 0.006f
+    f[12] = 0xc0dd4fdfu; // -6.916f
+    f[13] = 0x40c08312u; // 6.016f
+    f[14] = 0x410a9fbeu; // 8.664f
+    f[21] = 0x40675c29u; // 3.615f
     call.move(a0, s5);
     if (call.callGuest(8, kMathfSetFVector, kKindC0Vec400)) return;
 kindC0Vec400:
-    f[12] = call.read<uint32_t>(0x4f84f8); // 5.158f
-    f[13] = call.read<uint32_t>(0x4f84fc); // -5.342f
-    f[14] = call.read<uint32_t>(0x4f8500); // 0.709f
+    f[12] = 0x40a50e56u; // 5.158f
+    f[13] = 0xc0aaf1aau; // -5.342f
+    f[14] = 0x3f358106u; // 0.709f
     call.move(a0, s6);
     if (call.callGuest(8, kMathfSetFVector, kKindC0Vec410)) return;
 kindC0Vec410:
-    f[12] = call.read<uint32_t>(0x4f8504); // -5.415f
-    f[13] = call.read<uint32_t>(0x4f8508); // -5.135f
-    f[14] = call.read<uint32_t>(0x4f850c); // 0.713f
+    f[12] = 0xc0ad47aeu; // -5.415f
+    f[13] = 0xc0a451ecu; // -5.135f
+    f[14] = 0x3f36872bu; // 0.713f
     call.move(a0, s7);
     if (call.callGuest(8, kMathfSetFVector, kKindC0Vec420)) return;
 kindC0Vec420:
-    f[12] = call.read<uint32_t>(0x4f8510); // 5.115f
-    f[13] = call.read<uint32_t>(0x4f8514); // 0.542f
-    f[14] = call.read<uint32_t>(0x4f8518); // 2.585f
+    f[12] = 0x40a3ae14u; // 5.115f
+    f[13] = 0x3f0ac083u; // 0.542f
+    f[14] = 0x402570a4u; // 2.585f
     call.move(a0, fp);
     if (call.callGuest(8, kMathfSetFVector, kKindC0Vec450)) return;
 kindC0Vec450:
-    f[12] = call.read<uint32_t>(0x4f851c); // -5.68f
-    f[13] = call.read<uint32_t>(0x4f8520); // -2.551f
-    f[14] = call.read<uint32_t>(0x4f8524); // 2.196f
+    f[12] = 0xc0b5c28fu; // -5.68f
+    f[13] = 0xc0234396u; // -2.551f
+    f[14] = 0x400c8b44u; // 2.196f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec430Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKindC0Vec430)) return;
 kindC0Vec430:
-    f[12] = call.read<uint32_t>(0x4f8528); // 5.318f
-    f[13] = call.read<uint32_t>(0x4f852c); // -2.076f
-    f[14] = call.read<uint32_t>(0x4f8530); // 2.167f
+    f[12] = 0x40aa2d0eu; // 5.318f
+    f[13] = 0xc004dd2fu; // -2.076f
+    f[14] = 0x400ab021u; // 2.167f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec460Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKindC0Vec460)) return;
 kindC0Vec460:
@@ -7456,7 +7456,7 @@ kindC0Vec4c0:
     if (call.callGuest(8, kMathfSetFVector, kKindC0Vec4d0)) return;
 kindC0Vec4d0:
     {
-        f[13] = call.read<uint32_t>(0x4f8534); // -9.836f
+        f[13] = 0xc11d6042u; // -9.836f
         f[12] = f[20];
         f[14] = 0xc0600000u;
         const uint32_t vec4e0Ptr5 = as<LauncherInitLauncherFrame>(call.sp())->vec4e0Ptr;
@@ -7465,24 +7465,24 @@ kindC0Vec4d0:
     }
     if (call.callGuest(8, kMathfSetFVector, kKindC0Vec4e0)) return;
 kindC0Vec4e0:
-    f[13] = call.read<uint32_t>(0x4f8538); // 3.22f
+    f[13] = 0x404e147bu; // 3.22f
     f[12] = f[20];
-    f[14] = call.read<uint32_t>(0x4f853c); // 4.024f
+    f[14] = 0x4080c49cu; // 4.024f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec310Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKindC0Vec310)) return;
 kindC0Vec310:
-    f[14] = call.read<uint32_t>(0x4f8540); // -2.777f
+    f[14] = 0xc031ba5eu; // -2.777f
     f[12] = f[20];
     goto commonVector;
 kindE0:
     {
         const uint64_t s3Value8 = call.reg64(s3);
         const uint32_t hAL_LAUNCH_DELAY = sdata->HAL_LAUNCH_DELAY;
-        c3_788 = call.read<uint32_t>(0x4f8544); // 3.788f
+        c3_788 = 0x40726e98u; // 3.788f
         f[21] = c3_788;
-        cminus0_766 = call.read<uint32_t>(0x4f8548); // -0.766f
+        cminus0_766 = 0xbf441893u; // -0.766f
         f[22] = cminus0_766;
-        c1_79 = call.read<uint32_t>(0x4f854c); // 1.79f
+        c1_79 = 0x3fe51eb8u; // 1.79f
         f[23] = c1_79;
         f[12] = c3_788;
         f[13] = cminus0_766;
@@ -7501,53 +7501,53 @@ kindE0Vec3d0:
     call.move(a0, s4);
     if (call.callGuest(8, kMathfSetFVector, kKindE0Vec3e0)) return;
 kindE0Vec3e0:
-    f[24] = call.read<uint32_t>(0x4f8550); // 3.887f
+    f[24] = 0x4078c49cu; // 3.887f
     call.leave(a0, launcher + 0x3f0);
     f[12] = f[20];
     f[13] = f[20];
     f[14] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKindE0Vec3f0)) return;
 kindE0Vec3f0:
-    f[23] = call.read<uint32_t>(0x4f8554); // 5.562f
-    f[13] = call.read<uint32_t>(0x4f8558); // 9.923f
+    f[23] = 0x40b1fbe7u; // 5.562f
+    f[13] = 0x411ec49cu; // 9.923f
     call.move(a0, s5);
-    f[14] = call.read<uint32_t>(0x4f855c); // 1.053f
-    f[21] = call.read<uint32_t>(0x4f8560); // 0.562f
+    f[14] = 0x3f86c8b4u; // 1.053f
+    f[21] = 0x3f0fdf3bu; // 0.562f
     f[12] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKindE0Vec400)) return;
 kindE0Vec400:
     {
         f[22] = 0x41000000u;
-        f[12] = call.read<uint32_t>(0x4f8564); // -4.163f
-        f[13] = call.read<uint32_t>(0x4f8568); // 5.604f
-        f[14] = call.read<uint32_t>(0x4f856c); // 0.617f
+        f[12] = 0xc085374cu; // -4.163f
+        f[13] = 0x40b353f8u; // 5.604f
+        f[14] = 0x3f1df3b6u; // 0.617f
         const uint64_t s6Value4 = call.reg64(s6);
         call.leave(at, 0x41000000);
         call.leave64(a0, s6Value4);
     }
     if (call.callGuest(8, kMathfSetFVector, kKindE0Vec410)) return;
 kindE0Vec410:
-    f[12] = call.read<uint32_t>(0x4f8570); // -4.069f
-    f[13] = call.read<uint32_t>(0x4f8574); // -4.546f
-    f[14] = call.read<uint32_t>(0x4f8578); // 0.513f
+    f[12] = 0xc082353fu; // -4.069f
+    f[13] = 0xc09178d5u; // -4.546f
+    f[14] = 0x3f0353f8u; // 0.513f
     call.move(a0, s7);
     if (call.callGuest(8, kMathfSetFVector, kKindE0Vec420)) return;
 kindE0Vec420:
-    f[12] = call.read<uint32_t>(0x4f857c); // -4.54f
-    f[13] = call.read<uint32_t>(0x4f8580); // -1.521f
-    f[14] = call.read<uint32_t>(0x4f8584); // -0.103f
+    f[12] = 0xc09147aeu; // -4.54f
+    f[13] = 0xbfc2b021u; // -1.521f
+    f[14] = 0xbdd2f1aau; // -0.103f
     call.move(a0, fp);
     if (call.callGuest(8, kMathfSetFVector, kKindE0Vec450)) return;
 kindE0Vec450:
-    f[13] = call.read<uint32_t>(0x4f8588); // -3.022f
+    f[13] = 0xc0416873u; // -3.022f
     f[12] = f[20];
-    f[14] = call.read<uint32_t>(0x4f858c); // 1.707f
+    f[14] = 0x3fda7efau; // 1.707f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec430Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKindE0Vec430)) return;
 kindE0Vec430:
-    f[12] = call.read<uint32_t>(0x4f8590); // 5.595f
-    f[13] = call.read<uint32_t>(0x4f8594); // -8.874f
-    f[14] = call.read<uint32_t>(0x4f8598); // -0.713f
+    f[12] = 0x40b30a3du; // 5.595f
+    f[13] = 0xc10dfbe7u; // -8.874f
+    f[14] = 0xbf36872bu; // -0.713f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec460Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKindE0Vec460)) return;
 kindE0Vec460:
@@ -7580,7 +7580,7 @@ kindE0Vec4c0:
     if (call.callGuest(8, kMathfSetFVector, kKindE0Vec4d0)) return;
 kindE0Vec4d0:
     {
-        f[13] = call.read<uint32_t>(0x4f859c); // -9.33f
+        f[13] = 0xc11547aeu; // -9.33f
         f[12] = f[20];
         f[14] = 0xbfc00000u;
         const uint32_t vec4e0Ptr6 = as<LauncherInitLauncherFrame>(call.sp())->vec4e0Ptr;
@@ -7589,13 +7589,13 @@ kindE0Vec4d0:
     }
     if (call.callGuest(8, kMathfSetFVector, kKindE0Vec4e0)) return;
 kindE0Vec4e0:
-    f[13] = call.read<uint32_t>(0x4f85a0); // -0.369f
+    f[13] = 0xbebced91u; // -0.369f
     f[12] = f[20];
-    f[14] = call.read<uint32_t>(0x4f85a4); // 2.751f
+    f[14] = 0x40301062u; // 2.751f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec310Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKindE0Vec310)) return;
 kindE0Vec310:
-    f[14] = call.read<uint32_t>(0x4f85a8); // -1.926f
+    f[14] = 0xbff6872bu; // -1.926f
     f[12] = f[20];
     goto commonVector;
 kind100:
@@ -7603,9 +7603,9 @@ kind100:
         const uint32_t fAST_RECHARGE_MAX2 = sdata->FAST_RECHARGE_MAX;
         const uint64_t s3Value9 = call.reg64(s3);
         const uint32_t tOWTRUCK_SPECIAL_LAUNCH_DELAY = sdata->TOWTRUCK_SPECIAL_LAUNCH_DELAY;
-        c12_102 = call.read<uint32_t>(0x4f85ac); // 12.102f
+        c12_102 = 0x4141a1cbu; // 12.102f
         f[21] = c12_102;
-        c1_004 = call.read<uint32_t>(0x4f85b0); // 1.004f
+        c1_004 = 0x3f808312u; // 1.004f
         f[22] = c1_004;
         f[12] = 0xc0900000u;
         f[13] = c12_102;
@@ -7630,53 +7630,53 @@ kind100Vec3d0:
     }
     if (call.callGuest(8, kMathfSetFVector, kKind100Vec3e0)) return;
 kind100Vec3e0:
-    f[24] = call.read<uint32_t>(0x4f85b4); // -3.856f
+    f[24] = 0xc076c8b4u; // -3.856f
     call.leave(a0, launcher + 0x3f0);
     f[12] = f[20];
     f[13] = f[20];
     f[14] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind100Vec3f0)) return;
 kind100Vec3f0:
-    f[23] = call.read<uint32_t>(0x4f85b8); // -6.951f
-    f[13] = call.read<uint32_t>(0x4f85bc); // 9.923f
+    f[23] = 0xc0de6e98u; // -6.951f
+    f[13] = 0x411ec49cu; // 9.923f
     call.move(a0, s5);
-    f[14] = call.read<uint32_t>(0x4f85c0); // 1.053f
-    f[21] = call.read<uint32_t>(0x4f85c4); // 4.771f
+    f[14] = 0x3f86c8b4u; // 1.053f
+    f[21] = 0x4098ac08u; // 4.771f
     f[12] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind100Vec400)) return;
 kind100Vec400:
     {
         f[22] = 0x41000000u;
-        f[12] = call.read<uint32_t>(0x4f85c8); // -3.872f
-        f[13] = call.read<uint32_t>(0x4f85cc); // -6.781f
-        f[14] = call.read<uint32_t>(0x4f85d0); // 4.709f
+        f[12] = 0xc077ced9u; // -3.872f
+        f[13] = 0xc0d8fdf4u; // -6.781f
+        f[14] = 0x4096b021u; // 4.709f
         const uint64_t s6Value5 = call.reg64(s6);
         call.leave(at, 0x41000000);
         call.leave64(a0, s6Value5);
     }
     if (call.callGuest(8, kMathfSetFVector, kKind100Vec410)) return;
 kind100Vec410:
-    f[12] = call.read<uint32_t>(0x4f85d4); // -3.889f
-    f[13] = call.read<uint32_t>(0x4f85d8); // -6.787f
-    f[14] = call.read<uint32_t>(0x4f85dc); // 4.729f
+    f[12] = 0xc078e560u; // -3.889f
+    f[13] = 0xc0d92f1bu; // -6.787f
+    f[14] = 0x409753f8u; // 4.729f
     call.move(a0, s7);
     if (call.callGuest(8, kMathfSetFVector, kKind100Vec420)) return;
 kind100Vec420:
-    f[12] = call.read<uint32_t>(0x4f85e0); // -7.083f
-    f[13] = call.read<uint32_t>(0x4f85e4); // -0.346f
-    f[14] = call.read<uint32_t>(0x4f85e8); // -1.187f
+    f[12] = 0xc0e2a7f0u; // -7.083f
+    f[13] = 0xbeb126e9u; // -0.346f
+    f[14] = 0xbf97ef9eu; // -1.187f
     call.move(a0, fp);
     if (call.callGuest(8, kMathfSetFVector, kKind100Vec450)) return;
 kind100Vec450:
-    f[12] = call.read<uint32_t>(0x4f85ec); // 7.43f
-    f[13] = call.read<uint32_t>(0x4f85f0); // -4.209f
-    f[14] = call.read<uint32_t>(0x4f85f4); // 2.992f
+    f[12] = 0x40edc28fu; // 7.43f
+    f[13] = 0xc086b021u; // -4.209f
+    f[14] = 0x403f7ceeu; // 2.992f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec430Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKind100Vec430)) return;
 kind100Vec430:
-    f[12] = call.read<uint32_t>(0x4f85f8); // 7.042f
-    f[13] = call.read<uint32_t>(0x4f85fc); // -6.998f
-    f[14] = call.read<uint32_t>(0x4f8600); // 2.409f
+    f[12] = 0x40e15810u; // 7.042f
+    f[13] = 0xc0dfef9eu; // -6.998f
+    f[14] = 0x401a2d0eu; // 2.409f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec460Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKind100Vec460)) return;
 kind100Vec460:
@@ -7709,7 +7709,7 @@ kind100Vec4c0:
     if (call.callGuest(8, kMathfSetFVector, kKind100Vec4d0)) return;
 kind100Vec4d0:
     {
-        f[13] = call.read<uint32_t>(0x4f8604); // -13.62f
+        f[13] = 0xc159eb85u; // -13.62f
         f[12] = f[20];
         f[14] = 0xc0800000u;
         const uint32_t vec4e0Ptr7 = as<LauncherInitLauncherFrame>(call.sp())->vec4e0Ptr;
@@ -7718,15 +7718,15 @@ kind100Vec4d0:
     }
     if (call.callGuest(8, kMathfSetFVector, kKind100Vec4e0)) return;
 kind100Vec4e0:
-    f[13] = call.read<uint32_t>(0x4f8608); // 2.956f
+    f[13] = 0x403d2f1bu; // 2.956f
     f[12] = f[20];
-    f[14] = call.read<uint32_t>(0x4f860c); // 6.035f
+    f[14] = 0x40c11eb8u; // 6.035f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec310Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKind100Vec310)) return;
 kind100Vec310:
-    f[13] = call.read<uint32_t>(0x4f8610); // 3.192f
+    f[13] = 0x404c49bau; // 3.192f
     f[12] = f[20];
-    f[14] = call.read<uint32_t>(0x4f8614); // -3.437f
+    f[14] = 0xc05bf7cfu; // -3.437f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec320Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKind100Vec320)) return;
 kind100Vec320:
@@ -7785,11 +7785,11 @@ hookTurned:
 kind120:
     {
         const uint64_t s3Value10 = call.reg64(s3);
-        cminus1_144 = call.read<uint32_t>(0x4f8618); // -1.144f
+        cminus1_144 = 0xbf926e98u; // -1.144f
         f[21] = cminus1_144;
         const uint32_t specialRechargeMax2 = call.reg(v0) + 0x258;
-        f[12] = call.read<uint32_t>(0x4f861c); // -4.131f
-        f[14] = call.read<uint32_t>(0x4f8620); // 0.844f
+        f[12] = 0xc0843127u; // -4.131f
+        f[14] = 0x3f581062u; // 0.844f
         f[13] = cminus1_144;
         as<Launcher>(launcher)->specialRechargeMax = specialRechargeMax2;
         call.leave(v0, specialRechargeMax2);
@@ -7798,14 +7798,14 @@ kind120:
     if (call.callGuest(8, kMathfSetFVector, kKind120Vec3d0)) return;
 kind120Vec3d0:
     f[20] = 0;
-    f[12] = call.read<uint32_t>(0x4f8624); // 4.191f
+    f[12] = 0x40861cacu; // 4.191f
     f[13] = f[21];
-    f[14] = call.read<uint32_t>(0x4f8628); // 0.975f
-    f[24] = call.read<uint32_t>(0x4f862c); // -4.327f
+    f[14] = 0x3f79999au; // 0.975f
+    f[24] = 0xc08a76c9u; // -4.327f
     call.move(a0, s4);
     if (call.callGuest(8, kMathfSetFVector, kKind120Vec3e0)) return;
 kind120Vec3e0:
-    f[23] = call.read<uint32_t>(0x4f8630); // -3.451f
+    f[23] = 0xc05cdd2fu; // -3.451f
     call.leave(a0, launcher + 0x3f0);
     f[12] = f[20];
     f[13] = f[20];
@@ -7813,10 +7813,10 @@ kind120Vec3e0:
     if (call.callGuest(8, kMathfSetFVector, kKind120Vec3f0)) return;
 kind120Vec3f0:
     {
-        f[22] = call.read<uint32_t>(0x4f8634); // 2.596f
-        f[13] = call.read<uint32_t>(0x4f8638); // 9.923f
+        f[22] = 0x402624ddu; // 2.596f
+        f[13] = 0x411ec49cu; // 9.923f
         const uint64_t s5Value3 = call.reg64(s5);
-        f[14] = call.read<uint32_t>(0x4f863c); // 1.053f
+        f[14] = 0x3f86c8b4u; // 1.053f
         f[21] = 0x41000000u;
         f[12] = f[20];
         call.leave(at, 0x41000000);
@@ -7824,33 +7824,33 @@ kind120Vec3f0:
     }
     if (call.callGuest(8, kMathfSetFVector, kKind120Vec400)) return;
 kind120Vec400:
-    f[12] = call.read<uint32_t>(0x4f8640); // -5.214f
-    f[13] = call.read<uint32_t>(0x4f8644); // -6.684f
-    f[14] = call.read<uint32_t>(0x4f8648); // 0.782f
+    f[12] = 0xc0a6d917u; // -5.214f
+    f[13] = 0xc0d5e354u; // -6.684f
+    f[14] = 0x3f483127u; // 0.782f
     call.move(a0, s6);
     if (call.callGuest(8, kMathfSetFVector, kKind120Vec410)) return;
 kind120Vec410:
-    f[12] = call.read<uint32_t>(0x4f864c); // 5.224f
-    f[13] = call.read<uint32_t>(0x4f8650); // -6.534f
-    f[14] = call.read<uint32_t>(0x4f8654); // 0.789f
+    f[12] = 0x40a72b02u; // 5.224f
+    f[13] = 0xc0d11687u; // -6.534f
+    f[14] = 0x3f49fbe7u; // 0.789f
     call.move(a0, s7);
     if (call.callGuest(8, kMathfSetFVector, kKind120Vec420)) return;
 kind120Vec420:
-    f[12] = call.read<uint32_t>(0x4f8658); // 4.588f
-    f[13] = call.read<uint32_t>(0x4f865c); // -1.11f
-    f[14] = call.read<uint32_t>(0x4f8660); // 1.69f
+    f[12] = 0x4092d0e5u; // 4.588f
+    f[13] = 0xbf8e147bu; // -1.11f
+    f[14] = 0x3fd851ecu; // 1.69f
     call.move(a0, fp);
     if (call.callGuest(8, kMathfSetFVector, kKind120Vec450)) return;
 kind120Vec450:
-    f[12] = call.read<uint32_t>(0x4f8664); // 0.001f
-    f[13] = call.read<uint32_t>(0x4f8668); // -8.885f
-    f[14] = call.read<uint32_t>(0x4f866c); // 3.592f
+    f[12] = 0x3a83126fu; // 0.001f
+    f[13] = 0xc10e28f6u; // -8.885f
+    f[14] = 0x4065e354u; // 3.592f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec430Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKind120Vec430)) return;
 kind120Vec430:
-    f[12] = call.read<uint32_t>(0x4f8670); // 0.002f
-    f[13] = call.read<uint32_t>(0x4f8674); // -3.068f
-    f[14] = call.read<uint32_t>(0x4f8678); // 2.877f
+    f[12] = 0x3b03126fu; // 0.002f
+    f[13] = 0xc0445a1du; // -3.068f
+    f[14] = 0x403820c5u; // 2.877f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec460Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKind120Vec460)) return;
 kind120Vec460:
@@ -7883,7 +7883,7 @@ kind120Vec4c0:
     if (call.callGuest(8, kMathfSetFVector, kKind120Vec4d0)) return;
 kind120Vec4d0:
     {
-        f[13] = call.read<uint32_t>(0x4f867c); // -10.297f
+        f[13] = 0xc124c083u; // -10.297f
         f[12] = f[20];
         f[14] = 0xbfc00000u;
         const uint32_t vec4e0Ptr8 = as<LauncherInitLauncherFrame>(call.sp())->vec4e0Ptr;
@@ -7892,23 +7892,23 @@ kind120Vec4d0:
     }
     if (call.callGuest(8, kMathfSetFVector, kKind120Vec4e0)) return;
 kind120Vec4e0:
-    f[14] = call.read<uint32_t>(0x4f8680); // 2.595f
+    f[14] = 0x4026147bu; // 2.595f
     f[12] = f[20];
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec310Ptr);
     f[13] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind120Vec310)) return;
 kind120Vec310:
-    f[14] = call.read<uint32_t>(0x4f8684); // -2.191f
+    f[14] = 0xc00c3958u; // -2.191f
     f[12] = f[20];
     goto commonVector;
 kind160:
     {
         const uint64_t s3Value11 = call.reg64(s3);
         const uint32_t aXLE_SPECIAL_LAUNCH_DELAY = sdata->AXLE_SPECIAL_LAUNCH_DELAY;
-        c3_715 = call.read<uint32_t>(0x4f8688); // 3.715f
+        c3_715 = 0x406dc28fu; // 3.715f
         f[21] = c3_715;
-        f[12] = call.read<uint32_t>(0x4f868c); // -1.817f
-        f[14] = call.read<uint32_t>(0x4f8690); // -1.265f
+        f[12] = 0xbfe89375u; // -1.817f
+        f[14] = 0xbfa1eb85u; // -1.265f
         f[13] = c3_715;
         as<Launcher>(launcher)->specialRechargeMax = call.reg(v1);
         as<Launcher>(launcher)->weaponDelay[1] = aXLE_SPECIAL_LAUNCH_DELAY;
@@ -7918,54 +7918,54 @@ kind160:
     if (call.callGuest(8, kMathfSetFVector, kKind160Vec3d0)) return;
 kind160Vec3d0:
     f[20] = 0;
-    f[12] = call.read<uint32_t>(0x4f8694); // 2.117f
+    f[12] = 0x40077ceeu; // 2.117f
     f[13] = f[21];
-    f[14] = call.read<uint32_t>(0x4f8698); // -1.226f
-    f[23] = call.read<uint32_t>(0x4f869c); // 2.374f
+    f[14] = 0xbf9ced91u; // -1.226f
+    f[23] = 0x4017ef9eu; // 2.374f
     call.move(a0, s4);
     if (call.callGuest(8, kMathfSetFVector, kKind160Vec3e0)) return;
 kind160Vec3e0:
-    f[22] = call.read<uint32_t>(0x4f86a0); // 0.474f
+    f[22] = 0x3ef2b021u; // 0.474f
     call.leave(a0, launcher + 0x3f0);
     f[12] = f[20];
     f[13] = f[20];
     f[14] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind160Vec3f0)) return;
 kind160Vec3f0:
-    f[21] = call.read<uint32_t>(0x4f86a4); // 5.469f
-    f[13] = call.read<uint32_t>(0x4f86a8); // 9.923f
+    f[21] = 0x40af020cu; // 5.469f
+    f[13] = 0x411ec49cu; // 9.923f
     call.move(a0, s5);
-    f[14] = call.read<uint32_t>(0x4f86ac); // 1.053f
+    f[14] = 0x3f86c8b4u; // 1.053f
     f[12] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind160Vec400)) return;
 kind160Vec400:
-    f[12] = call.read<uint32_t>(0x4f86b0); // -2.395f
-    f[13] = call.read<uint32_t>(0x4f86b4); // -0.276f
-    f[14] = call.read<uint32_t>(0x4f86b8); // 5.601f
+    f[12] = 0xc01947aeu; // -2.395f
+    f[13] = 0xbe8d4fdfu; // -0.276f
+    f[14] = 0x40b33b64u; // 5.601f
     call.move(a0, s6);
     if (call.callGuest(8, kMathfSetFVector, kKind160Vec410)) return;
 kind160Vec410:
-    f[12] = call.read<uint32_t>(0x4f86bc); // -2.39f
-    f[13] = call.read<uint32_t>(0x4f86c0); // -0.379f
-    f[14] = call.read<uint32_t>(0x4f86c4); // 5.559f
+    f[12] = 0xc018f5c3u; // -2.39f
+    f[13] = 0xbec20c4au; // -0.379f
+    f[14] = 0x40b1e354u; // 5.559f
     call.move(a0, s7);
     if (call.callGuest(8, kMathfSetFVector, kKind160Vec420)) return;
 kind160Vec420:
-    f[12] = call.read<uint32_t>(0x4f86c8); // 2.382f
-    f[13] = call.read<uint32_t>(0x4f86cc); // -0.017f
-    f[14] = call.read<uint32_t>(0x4f86d0); // 5.561f
+    f[12] = 0x401872b0u; // 2.382f
+    f[13] = 0xbc8b4396u; // -0.017f
+    f[14] = 0x40b1f3b6u; // 5.561f
     call.move(a0, fp);
     if (call.callGuest(8, kMathfSetFVector, kKind160Vec450)) return;
 kind160Vec450:
-    f[12] = call.read<uint32_t>(0x4f86d4); // 0.334f
-    f[13] = call.read<uint32_t>(0x4f86d8); // -5.085f
-    f[14] = call.read<uint32_t>(0x4f86dc); // 0.894f
+    f[12] = 0x3eab020cu; // 0.334f
+    f[13] = 0xc0a2b852u; // -5.085f
+    f[14] = 0x3f64dd2fu; // 0.894f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec430Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKind160Vec430)) return;
 kind160Vec430:
-    f[13] = call.read<uint32_t>(0x4f86e0); // 2.96f
+    f[13] = 0x403d70a4u; // 2.96f
     f[12] = f[20];
-    f[14] = call.read<uint32_t>(0x4f86e4); // 0.162f
+    f[14] = 0x3e25e354u; // 0.162f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec460Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKind160Vec460)) return;
 kind160Vec460:
@@ -8001,21 +8001,21 @@ kind160Vec4c0:
     }
     if (call.callGuest(8, kMathfSetFVector, kKind160Vec4d0)) return;
 kind160Vec4d0:
-    f[13] = call.read<uint32_t>(0x4f86e8); // -6.2f
+    f[13] = 0xc0c66666u; // -6.2f
     f[12] = f[20];
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec4e0Ptr);
     f[14] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind160Vec4e0)) return;
 kind160Vec4e0:
-    f[12] = call.read<uint32_t>(0x4f86ec); // 0.087f
-    f[13] = call.read<uint32_t>(0x4f86f0); // -0.393f
-    f[14] = call.read<uint32_t>(0x4f86f4); // 5.363f
+    f[12] = 0x3db22d0eu; // 0.087f
+    f[13] = 0xbec9374cu; // -0.393f
+    f[14] = 0x40ab9db2u; // 5.363f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec310Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKind160Vec310)) return;
 kind160Vec310:
-    f[13] = call.read<uint32_t>(0x4f86f8); // -0.102f
+    f[13] = 0xbdd0e560u; // -0.102f
     f[12] = f[20];
-    f[14] = call.read<uint32_t>(0x4f86fc); // -3.072f
+    f[14] = 0xc0449ba6u; // -3.072f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec320Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKind160Vec320)) return;
 kind160Vec320:
@@ -8025,11 +8025,11 @@ kind1a0:
     {
         const uint64_t s3Value12 = call.reg64(s3);
         const uint32_t sEMI_LAUNCH_DELAY = sdata->SEMI_LAUNCH_DELAY;
-        c14_15 = call.read<uint32_t>(0x4f8700); // 14.15f
+        c14_15 = 0x41626666u; // 14.15f
         f[21] = c14_15;
-        c1_999 = call.read<uint32_t>(0x4f8704); // 1.999f
+        c1_999 = 0x3fffdf3bu; // 1.999f
         f[22] = c1_999;
-        f[12] = call.read<uint32_t>(0x4f8708); // -5.145f
+        f[12] = 0xc0a4a3d7u; // -5.145f
         f[13] = c14_15;
         as<Launcher>(launcher)->specialRechargeMax = call.reg(v0);
         f[14] = c1_999;
@@ -8040,70 +8040,70 @@ kind1a0:
     if (call.callGuest(8, kMathfSetFVector, kKind1a0Vec3d0)) return;
 kind1a0Vec3d0:
     f[20] = 0;
-    f[12] = call.read<uint32_t>(0x4f870c); // 5.145f
+    f[12] = 0x40a4a3d7u; // 5.145f
     f[13] = f[21];
     call.move(a0, s4);
     f[14] = f[22];
     if (call.callGuest(8, kMathfSetFVector, kKind1a0Vec3e0)) return;
 kind1a0Vec3e0:
-    f[21] = call.read<uint32_t>(0x4f8710); // -4.032f
+    f[21] = 0xc0810625u; // -4.032f
     call.leave(a0, launcher + 0x3f0);
     f[12] = f[20];
     f[13] = f[20];
     f[14] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind1a0Vec3f0)) return;
 kind1a0Vec3f0:
-    f[13] = call.read<uint32_t>(0x4f8714); // 9.923f
+    f[13] = 0x411ec49cu; // 9.923f
     call.move(a0, s5);
-    f[14] = call.read<uint32_t>(0x4f8718); // 1.053f
+    f[14] = 0x3f86c8b4u; // 1.053f
     f[12] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind1a0Vec400)) return;
 kind1a0Vec400:
-    f[13] = call.read<uint32_t>(0x4f871c); // -12.071f
+    f[13] = 0xc14122d1u; // -12.071f
     call.move(a0, s6);
-    f[14] = call.read<uint32_t>(0x4f8720); // 9.13f
+    f[14] = 0x4112147bu; // 9.13f
     f[12] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind1a0Vec410)) return;
 kind1a0Vec410:
-    f[12] = call.read<uint32_t>(0x4f8724); // -6.981f
-    f[13] = call.read<uint32_t>(0x4f8728); // -3.64f
-    f[14] = call.read<uint32_t>(0x4f872c); // 7.886f
+    f[12] = 0xc0df645au; // -6.981f
+    f[13] = 0xc068f5c3u; // -3.64f
+    f[14] = 0x40fc5a1du; // 7.886f
     call.move(a0, s7);
     if (call.callGuest(8, kMathfSetFVector, kKind1a0Vec420)) return;
 kind1a0Vec420:
-    f[12] = call.read<uint32_t>(0x4f8730); // -3.043f
-    f[13] = call.read<uint32_t>(0x4f8734); // -3.325f
-    f[14] = call.read<uint32_t>(0x4f8738); // 8.513f
+    f[12] = 0xc042c083u; // -3.043f
+    f[13] = 0xc054cccdu; // -3.325f
+    f[14] = 0x4108353fu; // 8.513f
     call.move(a0, fp);
     if (call.callGuest(8, kMathfSetFVector, kKind1a0Vec450)) return;
 kind1a0Vec450:
-    f[12] = call.read<uint32_t>(0x4f873c); // 7.927f
-    f[13] = call.read<uint32_t>(0x4f8740); // -8.382f
-    f[14] = call.read<uint32_t>(0x4f8744); // 2.431f
+    f[12] = 0x40fda9fcu; // 7.927f
+    f[13] = 0xc1061cacu; // -8.382f
+    f[14] = 0x401b9581u; // 2.431f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec430Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKind1a0Vec430)) return;
 kind1a0Vec430:
-    f[12] = call.read<uint32_t>(0x4f8748); // -7.975f
-    f[13] = call.read<uint32_t>(0x4f874c); // -16.222f
-    f[14] = call.read<uint32_t>(0x4f8750); // 2.363f
+    f[12] = 0xc0ff3333u; // -7.975f
+    f[13] = 0xc181c6a8u; // -16.222f
+    f[14] = 0x40173b64u; // 2.363f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec460Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKind1a0Vec460)) return;
 kind1a0Vec460:
-    f[12] = call.read<uint32_t>(0x4f8754); // 7.084f
+    f[12] = 0x40e2b021u; // 7.084f
     f[13] = f[21];
-    f[14] = call.read<uint32_t>(0x4f8758); // 7.843f
+    f[14] = 0x40faf9dbu; // 7.843f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec4a0Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKind1a0Vec4a0)) return;
 kind1a0Vec4a0:
-    f[13] = call.read<uint32_t>(0x4f875c); // 14.669f
+    f[13] = 0x416ab439u; // 14.669f
     f[12] = f[20];
-    f[14] = call.read<uint32_t>(0x4f8760); // 1.511f
+    f[14] = 0x3fc16873u; // 1.511f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec4b0Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKind1a0Vec4b0)) return;
 kind1a0Vec4b0:
-    f[12] = call.read<uint32_t>(0x4f8764); // 7.221f
+    f[12] = 0x40e7126fu; // 7.221f
     f[13] = f[21];
-    f[14] = call.read<uint32_t>(0x4f8768); // 7.294f
+    f[14] = 0x40e96873u; // 7.294f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->launchPointPtr);
     if (call.callGuest(8, kMathfSetFVector, kKind1a0Vec4c0)) return;
 kind1a0Vec4c0:
@@ -8117,19 +8117,19 @@ kind1a0Vec4c0:
     }
     if (call.callGuest(8, kMathfSetFVector, kKind1a0Vec4d0)) return;
 kind1a0Vec4d0:
-    f[13] = call.read<uint32_t>(0x4f876c); // -20.665f
+    f[13] = 0xc1a551ecu; // -20.665f
     f[12] = f[20];
-    f[14] = call.read<uint32_t>(0x4f8770); // -3.8f
+    f[14] = 0xc0733333u; // -3.8f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec4e0Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKind1a0Vec4e0)) return;
 kind1a0Vec4e0:
-    f[13] = call.read<uint32_t>(0x4f8774); // 3.269f
+    f[13] = 0x4051374cu; // 3.269f
     f[12] = f[20];
-    f[14] = call.read<uint32_t>(0x4f8778); // 7.895f
+    f[14] = 0x40fca3d7u; // 7.895f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec310Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKind1a0Vec310)) return;
 kind1a0Vec310:
-    f[14] = call.read<uint32_t>(0x4f877c); // -2.454f
+    f[14] = 0xc01d0e56u; // -2.454f
     f[12] = f[20];
     goto commonVector;
 kind140:
@@ -8137,11 +8137,11 @@ kind140:
         const uint32_t fAST_RECHARGE_MAX3 = sdata->FAST_RECHARGE_MAX;
         const uint64_t s3Value13 = call.reg64(s3);
         const uint32_t mRGRIM_SPECIAL_LAUNCH_DELAY = sdata->MRGRIM_SPECIAL_LAUNCH_DELAY;
-        cminus2_279 = call.read<uint32_t>(0x4f8780); // -2.279f
+        cminus2_279 = 0xc011db23u; // -2.279f
         f[21] = cminus2_279;
-        cminus0_287 = call.read<uint32_t>(0x4f8784); // -0.287f
+        cminus0_287 = 0xbe92f1aau; // -0.287f
         f[22] = cminus0_287;
-        c1_401 = call.read<uint32_t>(0x4f8788); // 1.401f
+        c1_401 = 0x3fb353f8u; // 1.401f
         f[23] = c1_401;
         f[12] = cminus2_279;
         f[13] = cminus0_287;
@@ -8161,7 +8161,7 @@ kind140Vec3d0:
     call.move(a0, s4);
     if (call.callGuest(8, kMathfSetFVector, kKind140Vec3e0)) return;
 kind140Vec3e0:
-    f[23] = call.read<uint32_t>(0x4f878c); // -5.273f
+    f[23] = 0xc0a8bc6au; // -5.273f
     call.leave(a0, launcher + 0x3f0);
     f[12] = f[20];
     f[13] = f[20];
@@ -8169,10 +8169,10 @@ kind140Vec3e0:
     if (call.callGuest(8, kMathfSetFVector, kKind140Vec3f0)) return;
 kind140Vec3f0:
     {
-        f[22] = call.read<uint32_t>(0x4f8790); // -2.897f
-        f[12] = call.read<uint32_t>(0x4f8794); // 1.811f
-        f[13] = call.read<uint32_t>(0x4f8798); // 2.612f
-        f[14] = call.read<uint32_t>(0x4f879c); // 2.595f
+        f[22] = 0xc0396873u; // -2.897f
+        f[12] = 0x3fe7ced9u; // 1.811f
+        f[13] = 0x40272b02u; // 2.612f
+        f[14] = 0x4026147bu; // 2.595f
         f[21] = 0x3e000000u;
         const uint64_t s5Value4 = call.reg64(s5);
         call.leave(at, 0x3e000000);
@@ -8180,33 +8180,33 @@ kind140Vec3f0:
     }
     if (call.callGuest(8, kMathfSetFVector, kKind140Vec400)) return;
 kind140Vec400:
-    f[12] = call.read<uint32_t>(0x4f87a0); // -3.899f
-    f[13] = call.read<uint32_t>(0x4f87a4); // 0.12f
-    f[14] = call.read<uint32_t>(0x4f87a8); // 1.406f
+    f[12] = 0xc0798937u; // -3.899f
+    f[13] = 0x3df5c28fu; // 0.12f
+    f[14] = 0x3fb3f7cfu; // 1.406f
     call.move(a0, s6);
     if (call.callGuest(8, kMathfSetFVector, kKind140Vec410)) return;
 kind140Vec410:
-    f[12] = call.read<uint32_t>(0x4f87ac); // -3.077f
-    f[13] = call.read<uint32_t>(0x4f87b0); // 0.342f
-    f[14] = call.read<uint32_t>(0x4f87b4); // 1.389f
+    f[12] = 0xc044ed91u; // -3.077f
+    f[13] = 0x3eaf1aa0u; // 0.342f
+    f[14] = 0x3fb1cac1u; // 1.389f
     call.move(a0, s7);
     if (call.callGuest(8, kMathfSetFVector, kKind140Vec420)) return;
 kind140Vec420:
-    f[12] = call.read<uint32_t>(0x4f87b8); // -5.428f
-    f[13] = call.read<uint32_t>(0x4f87bc); // 0.663f
-    f[14] = call.read<uint32_t>(0x4f87c0); // -0.8f
+    f[12] = 0xc0adb22du; // -5.428f
+    f[13] = 0x3f29ba5eu; // 0.663f
+    f[14] = 0xbf4ccccdu; // -0.8f
     call.move(a0, fp);
     if (call.callGuest(8, kMathfSetFVector, kKind140Vec450)) return;
 kind140Vec450:
-    f[12] = call.read<uint32_t>(0x4f87c4); // -3.718f
-    f[13] = call.read<uint32_t>(0x4f87c8); // -4.736f
-    f[14] = call.read<uint32_t>(0x4f87cc); // 1.29f
+    f[12] = 0xc06df3b6u; // -3.718f
+    f[13] = 0xc0978d50u; // -4.736f
+    f[14] = 0x3fa51eb8u; // 1.29f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec430Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKind140Vec430)) return;
 kind140Vec430:
-    f[12] = call.read<uint32_t>(0x4f87d0); // -3.403f
-    f[13] = call.read<uint32_t>(0x4f87d4); // -3.775f
-    f[14] = call.read<uint32_t>(0x4f87d8); // 1.363f
+    f[12] = 0xc059cac1u; // -3.403f
+    f[13] = 0xc071999au; // -3.775f
+    f[14] = 0x3fae76c9u; // 1.363f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec460Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKind140Vec460)) return;
 kind140Vec460:
@@ -8242,21 +8242,21 @@ kind140Vec4c0:
     }
     if (call.callGuest(8, kMathfSetFVector, kKind140Vec4d0)) return;
 kind140Vec4d0:
-    f[13] = call.read<uint32_t>(0x4f87dc); // -4.8f
+    f[13] = 0xc099999au; // -4.8f
     f[12] = f[20];
-    f[14] = call.read<uint32_t>(0x4f87e0); // -1.8f
+    f[14] = 0xbfe66666u; // -1.8f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec4e0Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKind140Vec4e0)) return;
 kind140Vec4e0:
-    f[12] = call.read<uint32_t>(0x4f87e4); // -3.066f
-    f[13] = call.read<uint32_t>(0x4f87e8); // -2.347f
-    f[14] = call.read<uint32_t>(0x4f87ec); // 0.885f
+    f[12] = 0xc0443958u; // -3.066f
+    f[13] = 0xc016353fu; // -2.347f
+    f[14] = 0x3f628f5cu; // 0.885f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec310Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKind140Vec310)) return;
 kind140Vec310:
-    f[12] = call.read<uint32_t>(0x4f87f0); // 0.244f
-    f[13] = call.read<uint32_t>(0x4f87f4); // -0.706f
-    f[14] = call.read<uint32_t>(0x4f87f8); // -2.155f
+    f[12] = 0x3e79db23u; // 0.244f
+    f[13] = 0xbf34bc6au; // -0.706f
+    f[14] = 0xc009eb85u; // -2.155f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec320Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKind140Vec320)) return;
 kind140Vec320:
@@ -8264,14 +8264,14 @@ kind140Vec320:
     goto sounds;
 kind1c0:
     {
-        c10_119 = call.read<uint32_t>(0x4f87fc); // 10.119f
+        c10_119 = 0x4121e76du; // 10.119f
         f[21] = c10_119;
         const uint64_t s3Value14 = call.reg64(s3);
-        c4_74 = call.read<uint32_t>(0x4f8800); // 4.74f
+        c4_74 = 0x4097ae14u; // 4.74f
         f[22] = c4_74;
         const uint32_t fAST_RECHARGE_MAX4 = sdata->FAST_RECHARGE_MAX;
         f[13] = c10_119;
-        f[12] = call.read<uint32_t>(0x4f8804); // -6.536f
+        f[12] = 0xc0d126e9u; // -6.536f
         f[14] = c4_74;
         as<Launcher>(launcher)->specialRechargeMax = fAST_RECHARGE_MAX4;
         call.leave(v0, fAST_RECHARGE_MAX4);
@@ -8280,54 +8280,54 @@ kind1c0:
     if (call.callGuest(8, kMathfSetFVector, kKind1c0Vec3d0)) return;
 kind1c0Vec3d0:
     f[20] = 0;
-    f[12] = call.read<uint32_t>(0x4f8808); // 6.536f
+    f[12] = 0x40d126e9u; // 6.536f
     f[13] = f[21];
     f[14] = f[22];
     call.move(a0, s4);
     if (call.callGuest(8, kMathfSetFVector, kKind1c0Vec3e0)) return;
 kind1c0Vec3e0:
-    f[23] = call.read<uint32_t>(0x4f880c); // 10.194f
+    f[23] = 0x41231aa0u; // 10.194f
     call.leave(a0, launcher + 0x3f0);
     f[12] = f[20];
     f[13] = f[20];
     f[14] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind1c0Vec3f0)) return;
 kind1c0Vec3f0:
-    f[22] = call.read<uint32_t>(0x4f8810); // -12.317f
-    f[13] = call.read<uint32_t>(0x4f8814); // 9.923f
+    f[22] = 0xc145126fu; // -12.317f
+    f[13] = 0x411ec49cu; // 9.923f
     call.move(a0, s5);
-    f[14] = call.read<uint32_t>(0x4f8818); // 1.053f
-    f[21] = call.read<uint32_t>(0x4f881c); // 7.767f
+    f[14] = 0x3f86c8b4u; // 1.053f
+    f[21] = 0x40f88b44u; // 7.767f
     f[12] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind1c0Vec400)) return;
 kind1c0Vec400:
-    f[12] = call.read<uint32_t>(0x4f8820); // 7.513f
-    f[13] = call.read<uint32_t>(0x4f8824); // -13.242f
-    f[14] = call.read<uint32_t>(0x4f8828); // 10.526f
+    f[12] = 0x40f06a7fu; // 7.513f
+    f[13] = 0xc153df3bu; // -13.242f
+    f[14] = 0x41286a7fu; // 10.526f
     call.move(a0, s6);
     if (call.callGuest(8, kMathfSetFVector, kKind1c0Vec410)) return;
 kind1c0Vec410:
-    f[12] = call.read<uint32_t>(0x4f882c); // -7.514f
-    f[13] = call.read<uint32_t>(0x4f8830); // -12.896f
-    f[14] = call.read<uint32_t>(0x4f8834); // 10.545f
+    f[12] = 0xc0f072b0u; // -7.514f
+    f[13] = 0xc14e5604u; // -12.896f
+    f[14] = 0x4128b852u; // 10.545f
     call.move(a0, s7);
     if (call.callGuest(8, kMathfSetFVector, kKind1c0Vec420)) return;
 kind1c0Vec420:
-    f[12] = call.read<uint32_t>(0x4f8838); // -10.036f
-    f[13] = call.read<uint32_t>(0x4f883c); // -12.926f
-    f[14] = call.read<uint32_t>(0x4f8840); // 7.751f
+    f[12] = 0xc1209375u; // -10.036f
+    f[13] = 0xc14ed0e5u; // -12.926f
+    f[14] = 0x40f80831u; // 7.751f
     call.move(a0, fp);
     if (call.callGuest(8, kMathfSetFVector, kKind1c0Vec450)) return;
 kind1c0Vec450:
-    f[13] = call.read<uint32_t>(0x4f8844); // -20.731f
+    f[13] = 0xc1a5d917u; // -20.731f
     f[12] = f[20];
-    f[14] = call.read<uint32_t>(0x4f8848); // 9.342f
+    f[14] = 0x411578d5u; // 9.342f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec430Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKind1c0Vec430)) return;
 kind1c0Vec430:
-    f[12] = call.read<uint32_t>(0x4f884c); // -8.77f
-    f[13] = call.read<uint32_t>(0x4f8850); // -18.412f
-    f[14] = call.read<uint32_t>(0x4f8854); // 1.285f
+    f[12] = 0xc10c51ecu; // -8.77f
+    f[13] = 0xc1934bc7u; // -18.412f
+    f[14] = 0x3fa47ae1u; // 1.285f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec460Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKind1c0Vec460)) return;
 kind1c0Vec460:
@@ -8363,21 +8363,21 @@ kind1c0Vec4c0:
     }
     if (call.callGuest(8, kMathfSetFVector, kKind1c0Vec4d0)) return;
 kind1c0Vec4d0:
-    f[13] = call.read<uint32_t>(0x4f8858); // -17.2f
+    f[13] = 0xc189999au; // -17.2f
     f[12] = f[20];
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec4e0Ptr);
     f[14] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind1c0Vec4e0)) return;
 kind1c0Vec4e0:
-    f[13] = call.read<uint32_t>(0x4f885c); // 8.578f
+    f[13] = 0x41093f7du; // 8.578f
     f[12] = f[20];
-    f[14] = call.read<uint32_t>(0x4f8860); // 11.166f
+    f[14] = 0x4132a7f0u; // 11.166f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec310Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKind1c0Vec310)) return;
 kind1c0Vec310:
-    f[13] = call.read<uint32_t>(0x4f8864); // 5.965f
+    f[13] = 0x40bee148u; // 5.965f
     f[12] = f[20];
-    f[14] = call.read<uint32_t>(0x4f8868); // -2.379f
+    f[14] = 0xc0184189u; // -2.379f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec320Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKind1c0Vec320)) return;
 kind1c0Vec320:
@@ -8385,14 +8385,14 @@ kind1c0Vec320:
     goto sounds;
 kind180:
     {
-        c6_569 = call.read<uint32_t>(0x4f886c); // 6.569f
+        c6_569 = 0x40d2353fu; // 6.569f
         f[21] = c6_569;
         const uint64_t s3Value15 = call.reg64(s3);
-        c0_82 = call.read<uint32_t>(0x4f8870); // 0.82f
+        c0_82 = 0x3f51eb85u; // 0.82f
         f[22] = c0_82;
         const uint32_t fAST_RECHARGE_MAX5 = sdata->FAST_RECHARGE_MAX;
         f[13] = c6_569;
-        f[12] = call.read<uint32_t>(0x4f8874); // -4.303f
+        f[12] = 0xc089b22du; // -4.303f
         f[14] = c0_82;
         as<Launcher>(launcher)->specialRechargeMax = fAST_RECHARGE_MAX5;
         call.leave(v0, fAST_RECHARGE_MAX5);
@@ -8401,35 +8401,35 @@ kind180:
     if (call.callGuest(8, kMathfSetFVector, kKind180Vec3d0)) return;
 kind180Vec3d0:
     f[20] = 0;
-    f[12] = call.read<uint32_t>(0x4f8878); // 4.303f
+    f[12] = 0x4089b22du; // 4.303f
     f[13] = f[21];
     f[14] = f[22];
     call.move(a0, s4);
     if (call.callGuest(8, kMathfSetFVector, kKind180Vec3e0)) return;
 kind180Vec3e0:
-    f[21] = call.read<uint32_t>(0x4f887c); // 4.667f
+    f[21] = 0x40955810u; // 4.667f
     call.leave(a0, launcher + 0x3f0);
     f[12] = f[20];
     f[13] = f[20];
     f[14] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind180Vec3f0)) return;
 kind180Vec3f0:
-    f[22] = call.read<uint32_t>(0x4f8880); // -2.593f
-    f[13] = call.read<uint32_t>(0x4f8884); // 13.288f
+    f[22] = 0xc025f3b6u; // -2.593f
+    f[13] = 0x41549ba6u; // 13.288f
     call.move(a0, s5);
-    f[14] = call.read<uint32_t>(0x4f8888); // 4.442f
-    f[25] = call.read<uint32_t>(0x4f888c); // -5.106f
+    f[14] = 0x408e24ddu; // 4.442f
+    f[25] = 0xc0a3645au; // -5.106f
     f[12] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind180Vec400)) return;
 kind180Vec400:
-    f[24] = call.read<uint32_t>(0x4f8890); // -0.337f
+    f[24] = 0xbeac8b44u; // -0.337f
     f[14] = f[21];
     call.move(a0, s6);
     f[12] = f[20];
     f[13] = f[22];
     if (call.callGuest(8, kMathfSetFVector, kKind180Vec410)) return;
 kind180Vec410:
-    f[23] = call.read<uint32_t>(0x4f8894); // 0.608f
+    f[23] = 0x3f1ba5e3u; // 0.608f
     f[14] = f[21];
     call.move(a0, s7);
     f[13] = f[22];
@@ -8438,24 +8438,24 @@ kind180Vec410:
 kind180Vec420:
     {
         f[21] = 0x41000000u;
-        f[12] = call.read<uint32_t>(0x4f8898); // -4.057f
-        f[13] = call.read<uint32_t>(0x4f889c); // -7.783f
-        f[14] = call.read<uint32_t>(0x4f88a0); // 3.035f
+        f[12] = 0xc081d2f2u; // -4.057f
+        f[13] = 0xc0f90e56u; // -7.783f
+        f[14] = 0x40423d71u; // 3.035f
         const uint64_t fpValue2 = call.reg64(fp);
         call.leave(at, 0x41000000);
         call.leave64(a0, fpValue2);
     }
     if (call.callGuest(8, kMathfSetFVector, kKind180Vec450)) return;
 kind180Vec450:
-    f[13] = call.read<uint32_t>(0x4f88a4); // 0.039f
+    f[13] = 0x3d1fbe77u; // 0.039f
     f[12] = f[20];
-    f[14] = call.read<uint32_t>(0x4f88a8); // 3.696f
+    f[14] = 0x406c8b44u; // 3.696f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec430Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKind180Vec430)) return;
 kind180Vec430:
-    f[12] = call.read<uint32_t>(0x4f88ac); // -6.622f
-    f[13] = call.read<uint32_t>(0x4f88b0); // -10.529f
-    f[14] = call.read<uint32_t>(0x4f88b4); // -2.671f
+    f[12] = 0xc0d3e76du; // -6.622f
+    f[13] = 0xc12876c9u; // -10.529f
+    f[14] = 0xc02af1aau; // -2.671f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec460Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKind180Vec460)) return;
 kind180Vec460:
@@ -8483,20 +8483,20 @@ kind180Vec4c0:
     f[14] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind180Vec4d0)) return;
 kind180Vec4d0:
-    f[13] = call.read<uint32_t>(0x4f88b8); // -9.8f
+    f[13] = 0xc11ccccdu; // -9.8f
     f[12] = f[20];
-    f[14] = call.read<uint32_t>(0x4f88bc); // -3.8f
+    f[14] = 0xc0733333u; // -3.8f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec4e0Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKind180Vec4e0)) return;
 kind180Vec4e0:
-    f[13] = call.read<uint32_t>(0x4f88c0); // -0.338f
+    f[13] = 0xbead0e56u; // -0.338f
     f[12] = f[20];
-    f[14] = call.read<uint32_t>(0x4f88c4); // 4.019f
+    f[14] = 0x40809ba6u; // 4.019f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec310Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKind180Vec310)) return;
 kind180Vec310:
     f[12] = f[20];
-    f[14] = call.read<uint32_t>(0x4f88c8); // -3.93f
+    f[14] = 0xc07b851fu; // -3.93f
 commonVector:
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec320Ptr);
     f[13] = f[12];
@@ -8506,14 +8506,14 @@ commonVec320:
     goto sounds;
 kind1e0:
     {
-        c14_188 = call.read<uint32_t>(0x4f88cc); // 14.188f
+        c14_188 = 0x4163020cu; // 14.188f
         f[20] = c14_188;
         const uint64_t s3Value16 = call.reg64(s3);
-        c1_343 = call.read<uint32_t>(0x4f88d0); // 1.343f
+        c1_343 = 0x3fabe76du; // 1.343f
         f[21] = c1_343;
         const uint32_t sLOW_RECHARGE_MAX2 = sdata->SLOW_RECHARGE_MAX;
         f[13] = c14_188;
-        f[12] = call.read<uint32_t>(0x4f88d4); // -2.01f
+        f[12] = 0xc000a3d7u; // -2.01f
         f[14] = c1_343;
         as<Launcher>(launcher)->specialRechargeMax = sLOW_RECHARGE_MAX2;
         call.leave(v0, sLOW_RECHARGE_MAX2);
@@ -8522,54 +8522,54 @@ kind1e0:
     if (call.callGuest(8, kMathfSetFVector, kKind1e0Vec3d0)) return;
 kind1e0Vec3d0:
     f[23] = 0;
-    f[12] = call.read<uint32_t>(0x4f88d8); // 2.01f
+    f[12] = 0x4000a3d7u; // 2.01f
     f[13] = f[20];
     f[14] = f[21];
     call.move(a0, s4);
     if (call.callGuest(8, kMathfSetFVector, kKind1e0Vec3e0)) return;
 kind1e0Vec3e0:
-    f[22] = call.read<uint32_t>(0x4f88dc); // 8.245f
+    f[22] = 0x4103eb85u; // 8.245f
     call.leave(a0, launcher + 0x3f0);
     f[12] = f[23];
     f[13] = f[23];
     f[14] = f[23];
     if (call.callGuest(8, kMathfSetFVector, kKind1e0Vec3f0)) return;
 kind1e0Vec3f0:
-    f[21] = call.read<uint32_t>(0x4f88e0); // -5.863f
-    f[13] = call.read<uint32_t>(0x4f88e4); // -13.197f
+    f[21] = 0xc0bb9db2u; // -5.863f
+    f[13] = 0xc15326e9u; // -13.197f
     call.move(a0, s5);
-    f[14] = call.read<uint32_t>(0x4f88e8); // 11.172f
-    f[20] = call.read<uint32_t>(0x4f88ec); // 7.979f
+    f[14] = 0x4132c083u; // 11.172f
+    f[20] = 0x40ff53f8u; // 7.979f
     f[12] = f[23];
     if (call.callGuest(8, kMathfSetFVector, kKind1e0Vec400)) return;
 kind1e0Vec400:
-    f[12] = call.read<uint32_t>(0x4f88f0); // 8.243f
-    f[13] = call.read<uint32_t>(0x4f88f4); // -9.911f
-    f[14] = call.read<uint32_t>(0x4f88f8); // 7.995f
+    f[12] = 0x4103e354u; // 8.243f
+    f[13] = 0xc11e9375u; // -9.911f
+    f[14] = 0x40ffd70au; // 7.995f
     call.move(a0, s6);
     if (call.callGuest(8, kMathfSetFVector, kKind1e0Vec410)) return;
 kind1e0Vec410:
-    f[12] = call.read<uint32_t>(0x4f88fc); // -8.401f
-    f[13] = call.read<uint32_t>(0x4f8900); // -10.502f
-    f[14] = call.read<uint32_t>(0x4f8904); // 8.098f
+    f[12] = 0xc1066a7fu; // -8.401f
+    f[13] = 0xc1280831u; // -10.502f
+    f[14] = 0x41019168u; // 8.098f
     call.move(a0, s7);
     if (call.callGuest(8, kMathfSetFVector, kKind1e0Vec420)) return;
 kind1e0Vec420:
-    f[12] = call.read<uint32_t>(0x4f8908); // -8.397f
-    f[13] = call.read<uint32_t>(0x4f890c); // -5.607f
-    f[14] = call.read<uint32_t>(0x4f8910); // 8.107f
+    f[12] = 0xc1065a1du; // -8.397f
+    f[13] = 0xc0b36c8bu; // -5.607f
+    f[14] = 0x4101b646u; // 8.107f
     call.move(a0, fp);
     if (call.callGuest(8, kMathfSetFVector, kKind1e0Vec450)) return;
 kind1e0Vec450:
-    f[12] = call.read<uint32_t>(0x4f8914); // -2.957f
-    f[13] = call.read<uint32_t>(0x4f8918); // -24.943f
-    f[14] = call.read<uint32_t>(0x4f891c); // 10.418f
+    f[12] = 0xc03d3f7du; // -2.957f
+    f[13] = 0xc1c78b44u; // -24.943f
+    f[14] = 0x4126b021u; // 10.418f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec430Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKind1e0Vec430)) return;
 kind1e0Vec430:
-    f[12] = call.read<uint32_t>(0x4f8920); // 7.434f
-    f[13] = call.read<uint32_t>(0x4f8924); // -27.124f
-    f[14] = call.read<uint32_t>(0x4f8928); // 8.24f
+    f[12] = 0x40ede354u; // 7.434f
+    f[13] = 0xc1d8fdf4u; // -27.124f
+    f[14] = 0x4103d70au; // 8.24f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec460Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKind1e0Vec460)) return;
 kind1e0Vec460:
@@ -8625,14 +8625,14 @@ kind1e0Vec4e0:
     }
     if (wide(state2) == 1ull)
     {
-        f[13] = call.read<uint32_t>(0x4f892c); // -13.1f
-        f[14] = call.read<uint32_t>(0x4f8930); // 11.38f
+        f[13] = 0xc151999au; // -13.1f
+        f[14] = 0x4136147bu; // 11.38f
         f[12] = f[23];
         if (call.callGuest(8, kMathfSetFVector, kKind1e0State1Vec3a0)) return;
     kind1e0State1Vec3a0:
-        f[13] = call.read<uint32_t>(0x4f8934); // 15.12f
+        f[13] = 0x4171eb85u; // 15.12f
         f[12] = f[23];
-        f[14] = call.read<uint32_t>(0x4f8938); // 2.09f
+        f[14] = 0x4005c28fu; // 2.09f
         call.leave(a0, launcher + 0x3b0);
         if (call.callGuest(8, kMathfSetFVector, kKind1e0State1Vec3b0)) return;
     kind1e0State1Vec3b0:
@@ -8641,14 +8641,14 @@ kind1e0Vec4e0:
     else
     {
     kind1e0Other:
-        f[13] = call.read<uint32_t>(0x4f893c); // -15.417f
-        f[14] = call.read<uint32_t>(0x4f8940); // 22.482f
+        f[13] = 0xc176ac08u; // -15.417f
+        f[14] = 0x41b3db23u; // 22.482f
         f[12] = f[23];
         if (call.callGuest(8, kMathfSetFVector, kKind1e0Vec3a0)) return;
     kind1e0Vec3a0:
-        f[13] = call.read<uint32_t>(0x4f8944); // 30.509f
+        f[13] = 0x41f4126fu; // 30.509f
         f[12] = f[23];
-        f[14] = call.read<uint32_t>(0x4f8948); // 4.402f
+        f[14] = 0x408cdd2fu; // 4.402f
         call.leave(a0, launcher + 0x3b0);
         if (call.callGuest(8, kMathfSetFVector, kKind1e0Vec3b0)) return;
     kind1e0Vec3b0:
@@ -8663,14 +8663,14 @@ kind1e0Rear:
     if (wide(state3) == 1ull)
     {
         f[20] = 0;
-        f[13] = call.read<uint32_t>(0x4f894c); // 5.266f
-        f[14] = call.read<uint32_t>(0x4f8950); // 8.207f
+        f[13] = 0x40a88312u; // 5.266f
+        f[14] = 0x41034fdfu; // 8.207f
         f[12] = 0u;
         if (call.callGuest(8, kMathfSetFVector, kKind1e0State1Vec310)) return;
     kind1e0State1Vec310:
-        f[13] = call.read<uint32_t>(0x4f8954); // 6.776f
+        f[13] = 0x40d8d4feu; // 6.776f
         f[12] = f[20];
-        f[14] = call.read<uint32_t>(0x4f8958); // -1.589f
+        f[14] = 0xbfcb645au; // -1.589f
         call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec320Ptr);
         if (call.callGuest(8, kMathfSetFVector, kKind1e0State1Vec320)) return;
     kind1e0State1Vec320:
@@ -8679,84 +8679,84 @@ kind1e0Rear:
     }
 kind1e0OtherRear:
     f[20] = 0;
-    f[13] = call.read<uint32_t>(0x4f895c); // 11.418f
-    f[14] = call.read<uint32_t>(0x4f8960); // 17.123f
+    f[13] = 0x4136b021u; // 11.418f
+    f[14] = 0x4188fbe7u; // 17.123f
     f[12] = 0u;
     if (call.callGuest(8, kMathfSetFVector, kKind1e0Vec310)) return;
 kind1e0Vec310:
-    f[13] = call.read<uint32_t>(0x4f8964); // 14.906f
+    f[13] = 0x416e7efau; // 14.906f
     f[12] = f[20];
-    f[14] = call.read<uint32_t>(0x4f8968); // -2.807f
+    f[14] = 0xc033a5e3u; // -2.807f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec320Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKind1e0Vec320)) return;
 kind1e0Vec320:
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->launcherSoundPtr);
     goto sounds;
 kind220:
-    c10_1192 = call.read<uint32_t>(0x4f896c); // 10.119f
+    c10_1192 = 0x4121e76du; // 10.119f
     f[21] = c10_1192;
-    c4_742 = call.read<uint32_t>(0x4f8970); // 4.74f
+    c4_742 = 0x4097ae14u; // 4.74f
     f[22] = c4_742;
     call.leave(v0, sdata->SLOW_RECHARGE_MAX);
     f[13] = c10_1192;
-    f[12] = call.read<uint32_t>(0x4f8974); // -6.536f
+    f[12] = 0xc0d126e9u; // -6.536f
     f[14] = c4_742;
     as<Launcher>(launcher)->specialRechargeMax = call.reg(v0);
     if (call.callGuest(8, kMathfSetFVector, kKind220Vec3d0)) return;
 kind220Vec3d0:
     f[20] = 0;
-    f[12] = call.read<uint32_t>(0x4f8978); // 6.536f
+    f[12] = 0x40d126e9u; // 6.536f
     f[13] = f[21];
     f[14] = f[22];
     call.move(a0, s4);
     if (call.callGuest(8, kMathfSetFVector, kKind220Vec3e0)) return;
 kind220Vec3e0:
-    f[21] = call.read<uint32_t>(0x4f897c); // 7.751f
+    f[21] = 0x40f80831u; // 7.751f
     call.leave(a0, launcher + 0x3f0);
     f[12] = f[20];
     f[13] = f[20];
     f[14] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind220Vec3f0)) return;
 kind220Vec3f0:
-    f[23] = call.read<uint32_t>(0x4f8980); // 10.921f
-    f[13] = call.read<uint32_t>(0x4f8984); // -13.197f
+    f[23] = 0x412ebc6au; // 10.921f
+    f[13] = 0xc15326e9u; // -13.197f
     call.move(a0, s5);
-    f[14] = call.read<uint32_t>(0x4f8988); // 11.172f
-    f[22] = call.read<uint32_t>(0x4f898c); // -12.486f
+    f[14] = 0x4132c083u; // 11.172f
+    f[22] = 0xc147c6a8u; // -12.486f
     f[12] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind220Vec400)) return;
 kind220Vec400:
-    f[12] = call.read<uint32_t>(0x4f8990); // 8.403f
-    f[13] = call.read<uint32_t>(0x4f8994); // -12.687f
-    f[14] = call.read<uint32_t>(0x4f8998); // 10.526f
+    f[12] = 0x410672b0u; // 8.403f
+    f[13] = 0xc14afdf4u; // -12.687f
+    f[14] = 0x41286a7fu; // 10.526f
     call.move(a0, s6);
     if (call.callGuest(8, kMathfSetFVector, kKind220Vec410)) return;
 kind220Vec410:
-    f[12] = call.read<uint32_t>(0x4f899c); // -6.612f
-    f[13] = call.read<uint32_t>(0x4f89a0); // -13.389f
-    f[14] = call.read<uint32_t>(0x4f89a4); // 10.545f
+    f[12] = 0xc0d39581u; // -6.612f
+    f[13] = 0xc1563958u; // -13.389f
+    f[14] = 0x4128b852u; // 10.545f
     call.move(a0, s7);
     if (call.callGuest(8, kMathfSetFVector, kKind220Vec420)) return;
 kind220Vec420:
     {
         f[12] = 0xc1120000u;
         const uint64_t fpValue3 = call.reg64(fp);
-        f[13] = call.read<uint32_t>(0x4f89a8); // -13.595f
+        f[13] = 0xc159851fu; // -13.595f
         f[14] = f[21];
         call.leave(at, 0xc1120000u);
         call.leave64(a0, fpValue3);
     }
     if (call.callGuest(8, kMathfSetFVector, kKind220Vec450)) return;
 kind220Vec450:
-    f[12] = call.read<uint32_t>(0x4f89ac); // 1.665f
-    f[13] = call.read<uint32_t>(0x4f89b0); // -20.665f
-    f[14] = call.read<uint32_t>(0x4f89b4); // 9.342f
+    f[12] = 0x3fd51eb8u; // 1.665f
+    f[13] = 0xc1a551ecu; // -20.665f
+    f[14] = 0x411578d5u; // 9.342f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec430Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKind220Vec430)) return;
 kind220Vec430:
-    f[12] = call.read<uint32_t>(0x4f89b8); // -7.48f
-    f[13] = call.read<uint32_t>(0x4f89bc); // -18.979f
-    f[14] = call.read<uint32_t>(0x4f89c0); // 1.285f
+    f[12] = 0xc0ef5c29u; // -7.48f
+    f[13] = 0xc197d4feu; // -18.979f
+    f[14] = 0x3fa47ae1u; // 1.285f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec460Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKind220Vec460)) return;
 kind220Vec460:
@@ -8793,7 +8793,7 @@ kind220Vec4c0:
     if (call.callGuest(8, kMathfSetFVector, kKind220Vec4d0)) return;
 kind220Vec4d0:
     {
-        f[13] = call.read<uint32_t>(0x4f89c4); // -37.929f
+        f[13] = 0xc217b74cu; // -37.929f
         f[12] = f[20];
         f[14] = 0xc1400000u;
         const uint32_t vec4e0Ptr10 = as<LauncherInitLauncherFrame>(call.sp())->vec4e0Ptr;
@@ -8802,15 +8802,15 @@ kind220Vec4d0:
     }
     if (call.callGuest(8, kMathfSetFVector, kKind220Vec4e0)) return;
 kind220Vec4e0:
-    f[13] = call.read<uint32_t>(0x4f89c8); // 23.971f
+    f[13] = 0x41bfc49cu; // 23.971f
     f[12] = f[20];
-    f[14] = call.read<uint32_t>(0x4f89cc); // 17.13f
+    f[14] = 0x41890a3du; // 17.13f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec310Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKind220Vec310)) return;
 kind220Vec310:
-    f[13] = call.read<uint32_t>(0x4f89d0); // 25.449f
+    f[13] = 0x41cb978du; // 25.449f
     f[12] = f[20];
-    f[14] = call.read<uint32_t>(0x4f89d4); // -9.199f
+    f[14] = 0xc1132f1bu; // -9.199f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec320Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKind220Vec320)) return;
 kind220Vec320:
@@ -8818,14 +8818,14 @@ kind220Vec320:
     goto sounds;
 kindOther:
     {
-        c6_942 = call.read<uint32_t>(0x4f89d8); // 6.94f
+        c6_942 = 0x40de147bu; // 6.94f
         f[20] = c6_942;
         const uint64_t s3Value17 = call.reg64(s3);
-        c1_732 = call.read<uint32_t>(0x4f89dc); // 1.73f
+        c1_732 = 0x3fdd70a4u; // 1.73f
         f[22] = c1_732;
         const uint32_t mEDIUM_RECHARGE_MAX4 = sdata->MEDIUM_RECHARGE_MAX;
         f[13] = c6_942;
-        f[12] = call.read<uint32_t>(0x4f89e0); // 0.92f
+        f[12] = 0x3f6b851fu; // 0.92f
         f[14] = c1_732;
         as<Launcher>(launcher)->specialRechargeMax = mEDIUM_RECHARGE_MAX4;
         call.leave(v0, mEDIUM_RECHARGE_MAX4);
@@ -8835,7 +8835,7 @@ kindOther:
 kindOtherVec3d0:
     {
         f[21] = 0x3f800000u;
-        f[12] = call.read<uint32_t>(0x4f89e4); // 1.57f
+        f[12] = 0x3fc8f5c3u; // 1.57f
         f[13] = f[20];
         f[14] = f[22];
         const uint64_t s4Value4 = call.reg64(s4);
@@ -8846,9 +8846,9 @@ kindOtherVec3d0:
 kindOtherVec3e0:
     {
         f[22] = 0xc0800000u;
-        f[13] = call.read<uint32_t>(0x4f89e8); // 5.95f
+        f[13] = 0x40be6666u; // 5.95f
         f[14] = f[21];
-        f[23] = call.read<uint32_t>(0x4f89ec); // -6.66f
+        f[23] = 0xc0d51eb8u; // -6.66f
         f[12] = 0xc0800000u;
         f[20] = 0;
         const uint64_t s5Value5 = call.reg64(s5);
@@ -8869,7 +8869,7 @@ kindOtherVec400:
     if (call.callGuest(8, kMathfSetFVector, kKindOtherVec410)) return;
 kindOtherVec410:
     {
-        f[24] = call.read<uint32_t>(0x4f89f0); // 0.2f
+        f[24] = 0x3e4ccccdu; // 0.2f
         f[12] = 0x40800000u;
         f[13] = f[23];
         f[14] = f[21];
@@ -8879,14 +8879,14 @@ kindOtherVec410:
     }
     if (call.callGuest(8, kMathfSetFVector, kKindOtherVec420)) return;
 kindOtherVec420:
-    f[23] = call.read<uint32_t>(0x4f89f4); // -7.06f
+    f[23] = 0xc0e1eb85u; // -7.06f
     f[14] = f[21];
     call.move(a0, fp);
     f[12] = f[20];
     f[13] = f[27];
     if (call.callGuest(8, kMathfSetFVector, kKindOtherVec450)) return;
 kindOtherVec450:
-    c0_95 = call.read<uint32_t>(0x4f89f8); // 0.95f
+    c0_95 = 0x3f733333u; // 0.95f
     f[22] = c0_95;
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec430Ptr);
     f[12] = f[24];
@@ -8894,16 +8894,16 @@ kindOtherVec450:
     f[14] = c0_95;
     if (call.callGuest(8, kMathfSetFVector, kKindOtherVec430)) return;
 kindOtherVec430:
-    f[26] = call.read<uint32_t>(0x4f89fc); // 1.09f
+    f[26] = 0x3f8b851fu; // 1.09f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec460Ptr);
     f[12] = f[24];
     f[13] = f[23];
     f[14] = f[22];
     if (call.callGuest(8, kMathfSetFVector, kKindOtherVec460)) return;
 kindOtherVec460:
-    cminus4_2 = call.read<uint32_t>(0x4f8a00); // -4.2f
+    cminus4_2 = 0xc0866666u; // -4.2f
     f[25] = cminus4_2;
-    c4_16 = call.read<uint32_t>(0x4f8a04); // 4.16f
+    c4_16 = 0x40851eb8u; // 4.16f
     f[21] = c4_16;
     f[12] = f[26];
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec4a0Ptr);
@@ -8957,9 +8957,9 @@ kindOtherVec4e0:
     }
     if (call.callGuest(8, kMathfSetFVector, kKindOtherVec310)) return;
 kindOtherVec310:
-    f[13] = call.read<uint32_t>(0x4f8a08); // -0.102f
+    f[13] = 0xbdd0e560u; // -0.102f
     f[12] = f[20];
-    f[14] = call.read<uint32_t>(0x4f8a0c); // -3.072f
+    f[14] = 0xc0449ba6u; // -3.072f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec320Ptr);
     if (call.callGuest(8, kMathfSetFVector, kKindOtherVec320)) return;
 kindOtherVec320:
@@ -14657,7 +14657,7 @@ kind100Weapon4:
             call.leave(s0, self + 0x988);
             if (call.reg64(a1) == call.reg64(v0))
                 goto kind100Weapon7;
-            f[12] = call.read<uint32_t>(0x4f8b20); // 0.2f
+            f[12] = 0x3e4ccccdu; // 0.2f
             call.move(a0, s0);
             goto kind100HookStart;
         }
@@ -14678,7 +14678,7 @@ kind100Weapon7:
     call.leave(s0, self + 0x988);
     if (call.reg64(a1) == call.reg64(s3))
         goto kind100Selected;
-    f[12] = call.read<uint32_t>(0x4f8b24); // 0.2f
+    f[12] = 0x3e4ccccdu; // 0.2f
     call.move(a0, s0);
 kind100HookStart:
      if (call.callGuest(8, kAnimationSetSpeed, kKind100HookSpeedSet)) return;
@@ -14713,7 +14713,7 @@ kind100SelectedAmmo:
     }
     if (static_cast<int64_t>(wide(weaponAmmo2)) <= 0)
     {
-        f[12] = call.read<uint32_t>(0x4f8b28); // 0.2f
+        f[12] = 0x3e4ccccdu; // 0.2f
         call.move(a0, s0);
         if (call.callGuest(8, kAnimationSetSpeed, kKind100EmptySpeedSet)) return;
     kind100EmptySpeedSet:
@@ -16129,7 +16129,7 @@ arena1Switched:
     goto environmentMessage;
 arena5:
     {
-        c0_0001 = call.read<uint32_t>(0x4f8a50); // 0.0001f
+        c0_0001 = 0x38d1b717u; // 0.0001f
         f[0] = c0_0001;
         const uint32_t v0Value6 = call.reg(a3) + 0x1a8000u;
         // type: v0Value6 TheGame 0x1a8000
@@ -16190,7 +16190,7 @@ arena9Test:
         call.leave(a0, call.sp() + offsetof(LauncherFireCurrentWeaponFrame, arcStartXY));
         if (call.callGuest(8, kMathfManhatDist2D, kArena9Distance)) return;
     arena9Distance:
-        c325 = call.read<uint32_t>(0x4f8a54); // 325.0f
+        c325 = 0x43a28000u; // 325.0f
         f[1] = c325;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], c325));
         call.leave(v1, as<LauncherFireCurrentWeaponFrame>(call.sp())->target);
@@ -18558,7 +18558,7 @@ hearse:
         cs35 = as<Vehicle>(vehicle13Saved)->cs;
         call.leave(v0, cs35);
         // type: v0 HierCsPool
-        c1_5708 = call.read<uint32_t>(0x4f8a58); // 1.5708f
+        c1_5708 = 0x3fc90fdbu; // 1.5708f
         f[1] = c1_5708;
         roll2 = as<HierCsPool>(cs35)->roll;
         f[0] = roll2 & 0x7FFFFFFFu;
@@ -18763,7 +18763,7 @@ derby:
     }
     if (call.reg64(a1) == 2ull)
     {
-        c3_14159 = call.read<uint32_t>(0x4f8a5c); // 3.14159f
+        c3_14159 = 0x40490fdbu; // 3.14159f
         f[0] = bozo::fadd(ctx, f[20], c3_14159);
     }
     else
@@ -18774,7 +18774,7 @@ derby:
             call.leave(v0, 4);
             if (!c)
             {
-                c1_57082 = call.read<uint32_t>(0x4f8a60); // 1.5708f
+                c1_57082 = 0x3fc90fdbu; // 1.5708f
                 f[0] = bozo::fsub(ctx, f[20], c1_57082);
                 goto derbySetHeading;
             }
@@ -18782,7 +18782,7 @@ derby:
     derbyDirection4:
         if (call.reg64(a1) != call.reg64(v0))
             goto derbyBoundHeading;
-        c1_57083 = call.read<uint32_t>(0x4f8a64); // 1.5708f
+        c1_57083 = 0x3fc90fdbu; // 1.5708f
         f[0] = bozo::fadd(ctx, f[20], c1_57083);
     }
 derbySetHeading:
@@ -19076,7 +19076,7 @@ derbyMathfHeadingFromVector1:
 derbyBoundFAngle2:
     hitHeadingA2 = as<LauncherFireSpecialFrame>(call.sp())->hitHeadingA;
     f[1] = hitHeadingA2;
-    c0_523599 = call.read<uint32_t>(0x4f8a68); // 0.523599f
+    c0_523599 = 0x3f060a92u; // 0.523599f
     f[0] = c0_523599;
     f[2] = hitHeadingA2 & 0x7FFFFFFFu;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], c0_523599));
@@ -19090,7 +19090,7 @@ derbyBoundFAngle2:
     else
     {
     derbyFxNotFront:
-        c2_61799 = call.read<uint32_t>(0x4f8a6c); // 2.61799f
+        c2_61799 = 0x40278d37u; // 2.61799f
         f[0] = c2_61799;
         bozo::fcompare(ctx, bozo::ps2f::lt(c2_61799, f[2]));
         call.move(a2, s0);
@@ -19101,12 +19101,12 @@ derbyBoundFAngle2:
             goto derbyFxOffset;
         }
     derbyFxNotBack:
-        cminus1_0472 = call.read<uint32_t>(0x4f8a70); // -1.0472f
+        cminus1_0472 = 0xbf860a92u; // -1.0472f
         f[0] = cminus1_0472;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[1], cminus1_0472));
         if (!bozo::fcond(ctx))
             goto derbyFxRight;
-        cminus2_0944 = call.read<uint32_t>(0x4f8a74); // -2.0944f
+        cminus2_0944 = 0xc0060a92u; // -2.0944f
         f[0] = cminus2_0944;
         bozo::fcompare(ctx, bozo::ps2f::lt(cminus2_0944, f[1]));
         call.move(a2, s0);
@@ -19127,7 +19127,7 @@ derbyTransformed1:
     call.leave(v0, as<Launcher>(launcherSaved)->specialTarget);
     goto derbyFxPlace;
 derbyFxRight:
-    c1_0472 = call.read<uint32_t>(0x4f8a78); // 1.0472f
+    c1_0472 = 0x3f860a92u; // 1.0472f
     f[0] = c1_0472;
     bozo::fcompare(ctx, bozo::ps2f::lt(c1_0472, f[3]));
     if (!bozo::fcond(ctx))
@@ -19136,7 +19136,7 @@ derbyFxRight:
     }
     else
     {
-        c2_0944 = call.read<uint32_t>(0x4f8a7c); // 2.0944f
+        c2_0944 = 0x40060a92u; // 2.0944f
         f[0] = c2_0944;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[1], c2_0944));
         call.move(a2, s1);
@@ -19314,7 +19314,7 @@ derbyMathfHeadingFromVector2:
 derbyBoundFAngle3:
     hitHeadingB2 = as<LauncherFireSpecialFrame>(call.sp())->hitHeadingB;
     f[1] = hitHeadingB2;
-    c0_5235992 = call.read<uint32_t>(0x4f8a80); // 0.523599f
+    c0_5235992 = 0x3f060a92u; // 0.523599f
     f[0] = c0_5235992;
     f[2] = hitHeadingB2 & 0x7FFFFFFFu;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], c0_5235992));
@@ -19328,7 +19328,7 @@ derbyBoundFAngle3:
     else
     {
     derbyPlainNotFront:
-        c2_617992 = call.read<uint32_t>(0x4f8a84); // 2.61799f
+        c2_617992 = 0x40278d37u; // 2.61799f
         f[0] = c2_617992;
         bozo::fcompare(ctx, bozo::ps2f::lt(c2_617992, f[2]));
         call.move(a2, s0);
@@ -19339,12 +19339,12 @@ derbyBoundFAngle3:
             goto derbyPlainOffset;
         }
     derbyPlainNotBack:
-        cminus1_04722 = call.read<uint32_t>(0x4f8a88); // -1.0472f
+        cminus1_04722 = 0xbf860a92u; // -1.0472f
         f[0] = cminus1_04722;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[1], cminus1_04722));
         if (!bozo::fcond(ctx))
             goto derbyPlainRight;
-        cminus2_09442 = call.read<uint32_t>(0x4f8a8c); // -2.0944f
+        cminus2_09442 = 0xc0060a92u; // -2.0944f
         f[0] = cminus2_09442;
         bozo::fcompare(ctx, bozo::ps2f::lt(cminus2_09442, f[1]));
         call.move(a2, s0);
@@ -19365,7 +19365,7 @@ derbyTransformed3:
     call.leave(v0, as<Launcher>(launcherSaved)->specialTarget);
     goto derbyPlainPlace;
 derbyPlainRight:
-    c1_04722 = call.read<uint32_t>(0x4f8a90); // 1.0472f
+    c1_04722 = 0x3f860a92u; // 1.0472f
     f[0] = c1_04722;
     bozo::fcompare(ctx, bozo::ps2f::lt(c1_04722, f[3]));
     if (!bozo::fcond(ctx))
@@ -19374,7 +19374,7 @@ derbyPlainRight:
     }
     else
     {
-        c2_09442 = call.read<uint32_t>(0x4f8a94); // 2.0944f
+        c2_09442 = 0x40060a92u; // 2.0944f
         f[0] = c2_09442;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[1], c2_09442));
         call.leave(a1, call.sp() + offsetof(LauncherFireSpecialFrame, derbySideBLow));
@@ -19550,7 +19550,7 @@ derbyMathfHeadingFromVector3:
 derbyBoundFAngle4:
     hitHeadingC2 = as<LauncherFireSpecialFrame>(call.sp())->hitHeadingC;
     f[1] = hitHeadingC2;
-    c0_5235993 = call.read<uint32_t>(0x4f8a98); // 0.523599f
+    c0_5235993 = 0x3f060a92u; // 0.523599f
     f[0] = c0_5235993;
     f[2] = hitHeadingC2 & 0x7FFFFFFFu;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], c0_5235993));
@@ -19564,7 +19564,7 @@ derbyBoundFAngle4:
     else
     {
     derbyHitNotFront:
-        c2_617993 = call.read<uint32_t>(0x4f8a9c); // 2.61799f
+        c2_617993 = 0x40278d37u; // 2.61799f
         f[0] = c2_617993;
         bozo::fcompare(ctx, bozo::ps2f::lt(c2_617993, f[2]));
         call.leave(s0, call.sp() + offsetof(LauncherFireSpecialFrame, scratch40));
@@ -19575,12 +19575,12 @@ derbyBoundFAngle4:
             goto derbyHitOffset;
         }
     derbyHitNotBack:
-        cminus1_04723 = call.read<uint32_t>(0x4f8aa0); // -1.0472f
+        cminus1_04723 = 0xbf860a92u; // -1.0472f
         f[0] = cminus1_04723;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[1], cminus1_04723));
         if (!bozo::fcond(ctx))
             goto derbyHitRight;
-        cminus2_09443 = call.read<uint32_t>(0x4f8aa4); // -2.0944f
+        cminus2_09443 = 0xc0060a92u; // -2.0944f
         f[0] = cminus2_09443;
         bozo::fcompare(ctx, bozo::ps2f::lt(cminus2_09443, f[1]));
         call.leave(s0, call.sp() + offsetof(LauncherFireSpecialFrame, scratch40));
@@ -19603,13 +19603,13 @@ derbyTransformed5:
     call.leave(v0, as<Launcher>(launcherSaved)->specialTarget);
     goto derbyHitPlace;
 derbyHitRight:
-    c1_04723 = call.read<uint32_t>(0x4f8aa8); // 1.0472f
+    c1_04723 = 0x3f860a92u; // 1.0472f
     f[0] = c1_04723;
     bozo::fcompare(ctx, bozo::ps2f::lt(c1_04723, f[3]));
     call.leave(s0, call.sp() + offsetof(LauncherFireSpecialFrame, scratch40));
     if (bozo::fcond(ctx))
     {
-        c2_09443 = call.read<uint32_t>(0x4f8aac); // 2.0944f
+        c2_09443 = 0x40060a92u; // 2.0944f
         f[0] = c2_09443;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[1], c2_09443));
         call.leave(a1, call.sp() + offsetof(LauncherFireSpecialFrame, derbySideBLow));
@@ -20172,7 +20172,7 @@ semiStill:
     f[1] = orientationForwardWord8;
     if (call.reg64(v0) == 0)
     {
-        c0_62 = call.read<uint32_t>(0x4f8ab0); // 0.6f
+        c0_62 = 0x3f19999au; // 0.6f
         f[0] = c0_62;
         bozo::fcompare(ctx, bozo::ps2f::lt(c0_62, orientationForwardWord8));
         if (!bozo::fcond(ctx))
@@ -20183,7 +20183,7 @@ semiStill:
          goto semiSpin;
     }
 semiReverse:
-    cminus0_6 = call.read<uint32_t>(0x4f8ab4); // -0.6f
+    cminus0_6 = 0xbf19999au; // -0.6f
     f[0] = cminus0_6;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], cminus0_6));
     if (bozo::fcond(ctx))
@@ -20191,8 +20191,8 @@ semiReverse:
     f[0] = f[1] & 0x7FFFFFFFu;
 semiSlow:
     {
-        const uint32_t c1_22222 = call.read<uint32_t>(0x4f8ab8); // 1.22222f
-        const uint32_t c0_6 = call.read<uint32_t>(0x4f8abc); // 0.6f
+        const uint32_t c1_22222 = 0x3f9c71c7u; // 1.22222f
+        const uint32_t c0_6 = 0x3f19999au; // 0.6f
         const uint32_t product = bozo::fmul(ctx, f[0], c1_22222);
         const uint32_t quotient = bozo::fdiv(ctx, product, c0_6);
         const uint32_t difference4 = bozo::fsub(ctx, c1_22222, quotient);
@@ -20206,7 +20206,7 @@ semiSpin:
     if (call.reg64(v0) != 0)
     {
         {
-            const uint32_t cminus6_11111 = call.read<uint32_t>(0x4f8ac0); // -6.11111f
+            const uint32_t cminus6_11111 = 0xc0c38e39u; // -6.11111f
             const uint32_t difference5 = bozo::fsub(ctx, speed, f[2]);
             bozo::fcompare(ctx, bozo::ps2f::lt(difference5, cminus6_11111));
             as<Vehicle>(vehicle13Saved)->speed = difference5;
@@ -20218,7 +20218,7 @@ semiSpin:
     {
     semiSpinRight:
         {
-            const uint32_t c6_11111 = call.read<uint32_t>(0x4f8ac4); // 6.11111f
+            const uint32_t c6_11111 = 0x40c38e39u; // 6.11111f
             const uint32_t sum5 = bozo::fadd(ctx, f[0], f[2]);
             bozo::fcompare(ctx, bozo::ps2f::lt(c6_11111, sum5));
             as<Vehicle>(vehicle13Saved)->speed = sum5;
@@ -20291,7 +20291,7 @@ towTruck:
         cs37 = as<Vehicle>(vehicle13Saved)->cs;
         call.leave(v0, cs37);
         // type: v0 HierCsPool
-        c1_57084 = call.read<uint32_t>(0x4f8ac8); // 1.5708f
+        c1_57084 = 0x3fc90fdbu; // 1.5708f
         f[1] = c1_57084;
         roll3 = as<HierCsPool>(cs37)->roll;
         f[0] = roll3 & 0x7FFFFFFFu;
@@ -20521,9 +20521,9 @@ tankcarMemset:
     }
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, tANKCAR_FLAME_DURATION, 0x3cu));
     {
-        tankFlame21 = call.read<uint32_t>(0x4f8acc); // 0.9999f
+        tankFlame21 = 0x3f7ff972u; // 0.9999f
         f[2] = tankFlame21;
-        tankFlame22 = call.read<uint32_t>(0x4f8ad0); // -0.034f
+        tankFlame22 = 0xbd0b4396u; // -0.034f
         f[3] = tankFlame22;
         const uint32_t a0Value53 = vehicle13Saved + 0x1d0;
         const uint32_t cs28 = as<Vehicle>(vehicle13Saved)->cs;
@@ -20556,7 +20556,7 @@ tankcarParticleCreateFx:
 minion:
     specialActive10 = as<Launcher>(launcherSaved)->specialActive;
     call.leave(v0, specialActive10);
-    f[20] = call.read<uint32_t>(0x4f8ad4); // 10000.0f
+    f[20] = 0x461c4000u; // 10000.0f
     if (wide(specialActive10) != 0)
     {
         as<Launcher>(launcherSaved)->fireTimer = 0;
@@ -20565,7 +20565,7 @@ minion:
     cs38 = as<Vehicle>(vehicle13Saved)->cs;
     call.leave(v0, cs38);
     // type: v0 HierCsPool
-    c1_57085 = call.read<uint32_t>(0x4f8ad8); // 1.5708f
+    c1_57085 = 0x3fc90fdbu; // 1.5708f
     f[1] = c1_57085;
     roll4 = as<HierCsPool>(cs38)->roll;
     f[0] = roll4 & 0x7FFFFFFFu;
@@ -20781,10 +20781,10 @@ minionMathfManhatDist3:
     minionMemset:
         {
             f[1] = 0xbf800000u;
-            minionFlame21 = call.read<uint32_t>(0x4f8adc); // 0.9999f
+            minionFlame21 = 0x3f7ff972u; // 0.9999f
             f[2] = minionFlame21;
             const uint64_t s2Value5 = call.reg64(s2);
-            minionFlame22 = call.read<uint32_t>(0x4f8ae0); // -0.034f
+            minionFlame22 = 0xbd0b4396u; // -0.034f
             f[3] = minionFlame22;
             const uint64_t s7Value3 = call.reg64(s7);
             f[0] = 0x3f800000u;
@@ -20997,10 +20997,10 @@ tankerMemset:
         const uint64_t s0Value23 = call.reg64(s0);
         f[1] = 0xbf800000u;
         const uint64_t s3Value5 = call.reg64(s3);
-        tankerFlame21 = call.read<uint32_t>(0x4f8ae4); // 0.9999f
+        tankerFlame21 = 0x3f7ff972u; // 0.9999f
         f[2] = tankerFlame21;
         f[12] = 0x3f800000u;
-        tankerFlame22 = call.read<uint32_t>(0x4f8ae8); // -0.034f
+        tankerFlame22 = 0xbd0b4396u; // -0.034f
         f[3] = tankerFlame22;
         const uint64_t s1Value14 = call.reg64(s1);
         f[13] = 0;
@@ -22915,7 +22915,7 @@ derbyDirection3:
         call.leave64(a0, a0Value14);
     }
 derbySideOffset:
-    f[14] = call.read<uint32_t>(0x4f8b50); // 0.538f
+    f[14] = 0x3f09ba5eu; // 0.538f
      if (call.callGuest(8, kMathfSetFVector, kDerbyMathfSetFVector1)) return;
 derbyMathfSetFVector1:
     {
@@ -22944,7 +22944,7 @@ derbyDirection4:
         {
             f[12] = 0x40800000u;
             f[13] = 0;
-            f[14] = call.read<uint32_t>(0x4f8b54); // 0.538f
+            f[14] = 0x3f09ba5eu; // 0.538f
             const uint64_t a0Value16 = call.reg64(sp);
             call.leave(at, 0x40800000);
             call.leave64(a0, a0Value16);
@@ -23064,7 +23064,7 @@ derbyMathfHeadingFromVector1:
 derbyBoundFAngle1:
     arcHeadingA2 = as<LauncherUpdateSpecialFrame>(call.sp())->arcHeadingA;
     f[1] = arcHeadingA2;
-    c0_523599 = call.read<uint32_t>(0x4f8b58); // 0.523599f
+    c0_523599 = 0x3f060a92u; // 0.523599f
     f[0] = c0_523599;
     f[2] = arcHeadingA2 & 0x7FFFFFFFu;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], c0_523599));
@@ -23077,7 +23077,7 @@ derbyBoundFAngle1:
     else
     {
     derbyArcNotFront:
-        c2_61799 = call.read<uint32_t>(0x4f8b5c); // 2.61799f
+        c2_61799 = 0x40278d37u; // 2.61799f
         f[0] = c2_61799;
         bozo::fcompare(ctx, bozo::ps2f::lt(c2_61799, f[2]));
         call.leave(a1, call.sp() + offsetof(LauncherUpdateSpecialFrame, derbyBackLow));
@@ -23087,12 +23087,12 @@ derbyBoundFAngle1:
             goto derbyArcOffset;
         }
     derbyArcNotBack:
-        cminus1_0472 = call.read<uint32_t>(0x4f8b60); // -1.0472f
+        cminus1_0472 = 0xbf860a92u; // -1.0472f
         f[0] = cminus1_0472;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[1], cminus1_0472));
         if (!bozo::fcond(ctx))
             goto derbyArcRight;
-        cminus2_0944 = call.read<uint32_t>(0x4f8b64); // -2.0944f
+        cminus2_0944 = 0xc0060a92u; // -2.0944f
         f[0] = cminus2_0944;
         bozo::fcompare(ctx, bozo::ps2f::lt(cminus2_0944, f[1]));
         call.leave(a1, call.sp() + offsetof(LauncherUpdateSpecialFrame, derbySideALow));
@@ -23114,7 +23114,7 @@ derbyTransformed3:
     call.leave(v0, as<Launcher>(launcherSaved)->specialTarget);
     goto derbyArcPlace;
 derbyArcRight:
-    c1_0472 = call.read<uint32_t>(0x4f8b68); // 1.0472f
+    c1_0472 = 0x3f860a92u; // 1.0472f
     f[0] = c1_0472;
     bozo::fcompare(ctx, bozo::ps2f::lt(c1_0472, f[3]));
     if (!bozo::fcond(ctx))
@@ -23123,7 +23123,7 @@ derbyArcRight:
     }
     else
     {
-        c2_0944 = call.read<uint32_t>(0x4f8b6c); // 2.0944f
+        c2_0944 = 0x40060a92u; // 2.0944f
         f[0] = c2_0944;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[1], c2_0944));
         call.leave(a1, call.sp() + offsetof(LauncherUpdateSpecialFrame, derbySideBLow));
@@ -23172,7 +23172,7 @@ derbyF21d2281:
         f[12] = f[20];
         f[13] = 0x40000000u;
         const uint64_t from4 = call.reg64(s1);
-        f[15] = call.read<uint32_t>(0x4f8b70); // 0.2f
+        f[15] = 0x3e4ccccdu; // 0.2f
         const uint64_t s0Value7 = call.reg64(s0);
         const uint64_t seed = call.reg64(v0);
         f[14] = f[12];
@@ -23277,7 +23277,7 @@ derbyMathfHeadingFromVector2:
 derbyBoundFAngle2:
     arcHeadingB2 = as<LauncherUpdateSpecialFrame>(call.sp())->arcHeadingB;
     f[1] = arcHeadingB2;
-    c0_5235992 = call.read<uint32_t>(0x4f8b74); // 0.523599f
+    c0_5235992 = 0x3f060a92u; // 0.523599f
     f[0] = c0_5235992;
     f[2] = arcHeadingB2 & 0x7FFFFFFFu;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], c0_5235992));
@@ -23290,7 +23290,7 @@ derbyBoundFAngle2:
     else
     {
     derbyFrontNotFront:
-        c2_617992 = call.read<uint32_t>(0x4f8b78); // 2.61799f
+        c2_617992 = 0x40278d37u; // 2.61799f
         f[0] = c2_617992;
         bozo::fcompare(ctx, bozo::ps2f::lt(c2_617992, f[2]));
         call.leave(a1, call.sp() + offsetof(LauncherUpdateSpecialFrame, derbyBackLow));
@@ -23300,12 +23300,12 @@ derbyBoundFAngle2:
             goto derbyFrontOffset;
         }
     derbyFrontNotBack:
-        cminus1_04722 = call.read<uint32_t>(0x4f8b7c); // -1.0472f
+        cminus1_04722 = 0xbf860a92u; // -1.0472f
         f[0] = cminus1_04722;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[1], cminus1_04722));
         if (!bozo::fcond(ctx))
             goto derbyFrontRight;
-        cminus2_09442 = call.read<uint32_t>(0x4f8b80); // -2.0944f
+        cminus2_09442 = 0xc0060a92u; // -2.0944f
         f[0] = cminus2_09442;
         bozo::fcompare(ctx, bozo::ps2f::lt(cminus2_09442, f[1]));
         call.leave(a1, call.sp() + offsetof(LauncherUpdateSpecialFrame, derbySideALow));
@@ -23327,7 +23327,7 @@ derbyTransformed5:
     call.leave(v0, as<Launcher>(launcherSaved)->specialTarget);
     goto derbyFrontPlace;
 derbyFrontRight:
-    c1_04722 = call.read<uint32_t>(0x4f8b84); // 1.0472f
+    c1_04722 = 0x3f860a92u; // 1.0472f
     f[0] = c1_04722;
     bozo::fcompare(ctx, bozo::ps2f::lt(c1_04722, f[3]));
     if (!bozo::fcond(ctx))
@@ -23336,7 +23336,7 @@ derbyFrontRight:
     }
     else
     {
-        c2_09442 = call.read<uint32_t>(0x4f8b88); // 2.0944f
+        c2_09442 = 0x40060a92u; // 2.0944f
         f[0] = c2_09442;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[1], c2_09442));
         call.move(a2, s1);
@@ -23382,7 +23382,7 @@ derbyF21d2282:
         const uint64_t s0Value9 = call.reg64(s0);
         f[13] = 0x40000000u;
         const uint64_t s1Value12 = call.reg64(s1);
-        f[15] = call.read<uint32_t>(0x4f8b8c); // 0.1f
+        f[15] = 0x3dcccccdu; // 0.1f
         const uint64_t v0Value15 = call.reg64(v0);
         call.leave(at, 0x40000000);
         call.leave64(a0, s0Value9);
@@ -23404,7 +23404,7 @@ derbyF21d2283:
         const uint32_t a0Value26 = vehicle12Saved + 0x1d0;
         f[13] = 0x40000000u;
         const uint64_t s0Value10 = call.reg64(s0);
-        f[15] = call.read<uint32_t>(0x4f8b90); // 0.1f
+        f[15] = 0x3dcccccdu; // 0.1f
         const uint64_t v0Value16 = call.reg64(v0);
         call.leave(at, 0x40000000);
         call.leave(a0, a0Value26);
@@ -23418,7 +23418,7 @@ derbyIdle:
     {
         const uint32_t s0Value11 = vehicle12Saved + 0x1d0;
         {
-            const uint32_t c0_10472 = call.read<uint32_t>(0x4f8b94); // 0.10472f
+            const uint32_t c0_10472 = 0x3dd67750u; // 0.10472f
             const uint32_t sum7 = bozo::fadd(ctx, f[0], c0_10472);
             as<Launcher>(launcherSaved)->derbyIdleArcAngle = sum7;
             f[0] = sum7;
@@ -23459,7 +23459,7 @@ derbyF21d2284:
         const uint64_t v0Value17 = call.reg64(v0);
         f[13] = 0x40000000u;
         const uint64_t a1Value13 = call.reg64(sp);
-        f[15] = call.read<uint32_t>(0x4f8b98); // 0.1f
+        f[15] = 0x3dcccccdu; // 0.1f
         call.leave(at, 0x40000000);
         call.leave64(a0, s0Value12);
         call.leave64(a1, a1Value13);
@@ -23486,7 +23486,7 @@ derbyF21d2285:
         const uint32_t white3 = sdata->white;
         f[13] = 0x40000000u;
         const uint64_t seed2 = call.reg64(v0);
-        f[15] = call.read<uint32_t>(0x4f8b9c); // 0.1f
+        f[15] = 0x3dcccccdu; // 0.1f
         const uint64_t a1Value14 = call.reg64(sp);
         f[14] = f[12];
         call.leave(at, 0x40000000);
@@ -23597,7 +23597,7 @@ semiStill:
     f[1] = orientationForwardWord8;
     if (wide(fireBackward2) == 0)
     {
-        c0_3 = call.read<uint32_t>(0x4f8ba0); // 0.3f
+        c0_3 = 0x3e99999au; // 0.3f
         bozo::fcompare(ctx, bozo::ps2f::lt(c0_3, orientationForwardWord8));
         f[0] = as<Vehicle>(vehicle12Saved)->speed;
         if (!bozo::fcond(ctx))
@@ -23605,7 +23605,7 @@ semiStill:
          goto semiSlowSpin;
     }
 semiReverse:
-    cminus0_3 = call.read<uint32_t>(0x4f8ba4); // -0.3f
+    cminus0_3 = 0xbe99999au; // -0.3f
     f[0] = cminus0_3;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], cminus0_3));
     if (!bozo::fcond(ctx))
@@ -23631,7 +23631,7 @@ semiMoving:
     f[1] = orientationForwardWord82;
     if (call.reg64(v0) == 0)
     {
-        c0_62 = call.read<uint32_t>(0x4f8ba8); // 0.6f
+        c0_62 = 0x3f19999au; // 0.6f
         f[0] = c0_62;
         bozo::fcompare(ctx, bozo::ps2f::lt(c0_62, orientationForwardWord82));
         if (!bozo::fcond(ctx))
@@ -23642,7 +23642,7 @@ semiMoving:
          goto semiSpin;
     }
 semiMovingReverse:
-    cminus0_6 = call.read<uint32_t>(0x4f8bac); // -0.6f
+    cminus0_6 = 0xbf19999au; // -0.6f
     f[0] = cminus0_6;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], cminus0_6));
     if (bozo::fcond(ctx))
@@ -23650,8 +23650,8 @@ semiMovingReverse:
     f[0] = f[1] & 0x7FFFFFFFu;
 semiEase:
     {
-        const uint32_t c1_22222 = call.read<uint32_t>(0x4f8bb0); // 1.22222f
-        const uint32_t c0_6 = call.read<uint32_t>(0x4f8bb4); // 0.6f
+        const uint32_t c1_22222 = 0x3f9c71c7u; // 1.22222f
+        const uint32_t c0_6 = 0x3f19999au; // 0.6f
         const uint32_t product2 = bozo::fmul(ctx, f[0], c1_22222);
         const uint32_t quotient = bozo::fdiv(ctx, product2, c0_6);
         const uint32_t difference3 = bozo::fsub(ctx, c1_22222, quotient);
@@ -23665,7 +23665,7 @@ semiSpin:
     if (call.reg64(v0) != 0)
     {
         {
-            const uint32_t cminus6_11111 = call.read<uint32_t>(0x4f8bb8); // -6.11111f
+            const uint32_t cminus6_11111 = 0xc0c38e39u; // -6.11111f
             const uint32_t difference4 = bozo::fsub(ctx, speed, f[2]);
             bozo::fcompare(ctx, bozo::ps2f::lt(difference4, cminus6_11111));
             as<Vehicle>(vehicle12Saved)->speed = difference4;
@@ -23676,7 +23676,7 @@ semiSpin:
     }
 semiSpinRight:
     {
-        const uint32_t c6_11111 = call.read<uint32_t>(0x4f8bbc); // 6.11111f
+        const uint32_t c6_11111 = 0x40c38e39u; // 6.11111f
         const uint32_t sum8 = bozo::fadd(ctx, f[0], f[2]);
         bozo::fcompare(ctx, bozo::ps2f::lt(c6_11111, sum8));
         as<Vehicle>(vehicle12Saved)->speed = sum8;
@@ -23757,7 +23757,7 @@ towTruck:
     if (call.reg64(v0) == 0)
     {
         {
-            const uint32_t c0_261799 = call.read<uint32_t>(0x4f8bc0); // 0.261799f
+            const uint32_t c0_261799 = 0x3e860a92u; // 0.261799f
             tOW_TRUCK_MAX_PITCH = sdata->TOW_TRUCK_MAX_PITCH;
             const uint32_t difference5 = bozo::fsub(ctx, turretAngleX4, c0_261799);
             bozo::fcompare(ctx, bozo::ps2f::lt(difference5, tOW_TRUCK_MAX_PITCH));
@@ -23836,7 +23836,7 @@ towTruck:
         if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kTowTruckMathfRotMatrixRPHNoTrans1)) return;
     towTruckMathfRotMatrixRPHNoTrans1:
         {
-            f[21] = call.read<uint32_t>(0x4f8bc4); // 0.001f
+            f[21] = 0x3a83126fu; // 0.001f
             const uint32_t turretNode_23e02 = as<Launcher>(launcherSaved)->turretNode_23e0;
             // towTruckRotToTip;
             const uint64_t a2Value12 = call.reg64(sp);
@@ -23861,7 +23861,7 @@ towTruck:
         towTruckDeltaPitch = sdata->towTruckDeltaPitch;
         call.leave(a0, sym::towTruckDeltaPitch);
         {
-            const uint32_t c0_349066 = call.read<uint32_t>(0x4f8bc8); // 0.349066f
+            const uint32_t c0_349066 = 0x3eb2b8c3u; // 0.349066f
             const uint32_t difference6 = bozo::fsub(ctx, towTruckDeltaPitch, c0_349066);
             sdata->towTruckDeltaPitch = difference6;
             f[0] = difference6;
@@ -23943,7 +23943,7 @@ towTruck:
     }
 towTruckLower:
     call.leave(s0, launcherSaved + 0x290);
-    c0_0785398 = call.read<uint32_t>(0x4f8bcc); // 0.0785398f
+    c0_0785398 = 0x3da0d97cu; // 0.0785398f
     f[1] = c0_0785398;
     call.move(a0, s0);
     turretAngleX5 = bozo::fadd(ctx, f[0], c0_0785398);
@@ -24007,7 +24007,7 @@ towTruckHookStopped:
 towTruckEase:
     call.leave(at, 0x3f800000); // 1.0f
     f[20] = 0x3f800000u;
-    c0_001 = call.read<uint32_t>(0x4f8bd0); // 0.001f
+    c0_001 = 0x3a83126fu; // 0.001f
     f[21] = c0_001;
     f[22] = 0;
     f[14] = 0x3f800000u;
@@ -24018,7 +24018,7 @@ towTruckEase:
 towTruckSmoothEasyIn4:
     f[12] = as<Launcher>(launcherSaved)->towCableEndY;
     f[14] = f[20];
-    f[13] = call.read<uint32_t>(0x4f8bd4); // -10.535f
+    f[13] = 0xc1288f5cu; // -10.535f
     f[15] = f[21];
     as<Launcher>(launcherSaved)->towCableEndX = f[0];
     if (call.callGuest(8, kSmoothEasyIn, kTowTruckSmoothEasyIn5)) return;
@@ -24216,9 +24216,9 @@ grim:
         if (wide(fireBackward3) != 0)
         {
             call.leave(s0, launcherSaved + 0x620);
-            f[12] = call.read<uint32_t>(0x4f8bd8); // 2.602f
-            f[13] = call.read<uint32_t>(0x4f8bdc); // -5.432f
-            f[14] = call.read<uint32_t>(0x4f8be0); // 5.597f
+            f[12] = 0x4026872bu; // 2.602f
+            f[13] = 0xc0add2f2u; // -5.432f
+            f[14] = 0x40b31aa0u; // 5.597f
             call.move(a0, s0);
             if (call.callGuest(8, kMathfSetFVector, kGrimMathfSetFVector)) return;
         grimMathfSetFVector:
@@ -24419,7 +24419,7 @@ tankcarMathfPitchFromPointToPoint:
     {
         {
             const uint32_t difference7 = bozo::fsub(ctx, f[2], pitch3);
-            cminus0_523599 = call.read<uint32_t>(0x4f8be4); // -0.523599f
+            cminus0_523599 = 0xbf060a92u; // -0.523599f
             bozo::fcompare(ctx, bozo::ps2f::lt(difference7, cminus0_523599));
             f[0] = difference7;
             f[1] = cminus0_523599;
@@ -24433,7 +24433,7 @@ tankcarMathfPitchFromPointToPoint:
         goto tankcarAim;
     }
 tankcarPitchUp:
-    c0_0523599 = call.read<uint32_t>(0x4f8be8); // 0.0523599f
+    c0_0523599 = 0x3d567750u; // 0.0523599f
     f[0] = c0_0523599;
     bozo::fcompare(ctx, bozo::ps2f::lt(c0_0523599, f[1]));
     if (!bozo::fcond(ctx))
@@ -24441,7 +24441,7 @@ tankcarPitchUp:
         as<LauncherUpdateSpecialFrame>(call.sp())->flamePitch = f[2];
         goto tankcarAim;
     }
-    cminus0_5235992 = call.read<uint32_t>(0x4f8bec); // -0.523599f
+    cminus0_5235992 = 0xbf060a92u; // -0.523599f
     f[0] = cminus0_5235992;
     f[2] = bozo::fadd(ctx, f[3], cminus0_5235992);
 tankcarPitchBound:
@@ -24815,7 +24815,7 @@ minion:
         as<LauncherUpdateSpecialFrame>(call.sp())->constLow = constLow2;
         as<LauncherUpdateSpecialFrame>(call.sp())->constHigh = constHigh2;
         const uint64_t s2Value5 = call.reg64(s2);
-        f[20] = call.read<uint32_t>(0x4f8bf0); // 10000.0f
+        f[20] = 0x461c4000u; // 10000.0f
         call.leave(v0, 0x4e0000);
         call.leave(v1, 0x4e7210u);
         call.leave64(a0, s2Value5);
@@ -25016,7 +25016,7 @@ minionMathfAddVector2:
     }
     if (call.callGuest(8, kMathfRotationFromPointToPoint, kMinionMathfRotationFromPointToPoint)) return;
 minionMathfRotationFromPointToPoint:
-    turretAngleX7 = call.read<uint32_t>(0x4f8bf4); // -0.349066f
+    turretAngleX7 = 0xbeb2b8c3u; // -0.349066f
     f[1] = turretAngleX7;
     turretAngleX8 = as<LauncherUpdateSpecialFrame>(call.sp())->turretAngleX;
     f[0] = turretAngleX8;
@@ -25564,7 +25564,7 @@ tankerMathfAddVector2:
     }
     if (call.callGuest(8, kMathfRotationFromPointToPoint, kTankerMathfRotationFromPointToPoint)) return;
 tankerMathfRotationFromPointToPoint:
-    turretAngleX9 = call.read<uint32_t>(0x4f8bf8); // -0.349066f
+    turretAngleX9 = 0xbeb2b8c3u; // -0.349066f
     f[1] = turretAngleX9;
     turretAngleX10 = as<LauncherUpdateSpecialFrame>(call.sp())->turretAngleX;
     f[0] = turretAngleX10;
@@ -25794,7 +25794,7 @@ tankerParticleTruncateFlameThrower:
         if (call.callGuest(8, kMathfSubVector, kTankerMathfSubVector)) return;
     tankerMathfSubVector:
         f[12] = f[20];
-        f[14] = call.read<uint32_t>(0x4f8bfc); // -0.1f
+        f[14] = 0xbdcccccdu; // -0.1f
         call.move(a0, sp);
         f[13] = f[12];
         if (call.callGuest(8, kMathfSetFVector, kTankerMathfSetFVector)) return;

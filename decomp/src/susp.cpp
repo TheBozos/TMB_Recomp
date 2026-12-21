@@ -284,7 +284,7 @@ case1875ec:
     {
         f[0] = 0x3f800000u;
         f[1] = 0x41700000u;
-        randomBumpSize = call.read<uint32_t>(0x4f91f0); // 0.03f
+        randomBumpSize = 0x3cf5c28fu; // 0.03f
         f[2] = randomBumpSize;
         as<Vehicle>(self)->randomBumpInterval = 0x41700000u;
         as<Vehicle>(self)->randomBumpSize = randomBumpSize;
@@ -294,15 +294,15 @@ case1875ec:
     goto store390;
 case187610:
     {
-        brakeScale = call.read<uint32_t>(0x4f91f4); // 0.85f
+        brakeScale = 0x3f59999au; // 0.85f
         f[6] = brakeScale;
         f[0] = 0x41700000u;
-        randomBumpSize2 = call.read<uint32_t>(0x4f91f8); // 0.05f
+        randomBumpSize2 = 0x3d4ccccdu; // 0.05f
         f[1] = randomBumpSize2;
         f[2] = 0x3fc00000u;
-        steerScale = call.read<uint32_t>(0x4f91fc); // 0.6f
+        steerScale = 0x3f19999au; // 0.6f
         f[3] = steerScale;
-        accelScale = call.read<uint32_t>(0x4f9200); // 0.8f
+        accelScale = 0x3f4ccccdu; // 0.8f
         f[4] = accelScale;
         f[5] = 0x3f800000u;
         as<Vehicle>(self)->randomBumpInterval = 0x41700000u;
@@ -315,15 +315,15 @@ case187610:
     }
     goto storeLast2;
 case187654:
-    steerScale2 = call.read<uint32_t>(0x4f9204); // 0.9f
+    steerScale2 = 0x3f666666u; // 0.9f
     f[0] = steerScale2;
-    accelScale2 = call.read<uint32_t>(0x4f9208); // 0.85f
+    accelScale2 = 0x3f59999au; // 0.85f
     f[4] = accelScale2;
     call.leave(at, 0x41700000); // 15.0f
     f[1] = 0x41700000u;
-    randomBumpSize3 = call.read<uint32_t>(0x4f920c); // 0.05f
+    randomBumpSize3 = 0x3d4ccccdu; // 0.05f
     f[2] = randomBumpSize3;
-    bumpFrequencyScale = call.read<uint32_t>(0x4f9210); // 1.7f
+    bumpFrequencyScale = 0x3fd9999au; // 1.7f
     f[3] = bumpFrequencyScale;
     as<Vehicle>(self)->randomBumpInterval = 0x41700000u;
     as<Vehicle>(self)->randomBumpSize = randomBumpSize3;
@@ -336,13 +336,13 @@ case187654:
     goto checkPad;
 case187690:
     {
-        topSpeedScale = call.read<uint32_t>(0x4f9214); // 0.7f
+        topSpeedScale = 0x3f333333u; // 0.7f
         f[4] = topSpeedScale;
         f[5] = 0x3f400000u;
         f[0] = 0x42960000u;
-        randomBumpSize4 = call.read<uint32_t>(0x4f9218); // 0.11f
+        randomBumpSize4 = 0x3de147aeu; // 0.11f
         f[1] = randomBumpSize4;
-        speedCapScale = call.read<uint32_t>(0x4f921c); // 0.85f
+        speedCapScale = 0x3f59999au; // 0.85f
         f[2] = speedCapScale;
         f[3] = 0x3f800000u;
         as<Vehicle>(self)->randomBumpInterval = 0x42960000u;
@@ -358,16 +358,16 @@ case187690:
     goto checkPad;
 case1876d8:
     {
-        accelScale3 = call.read<uint32_t>(0x4f9220); // 0.8f
+        accelScale3 = 0x3f4ccccdu; // 0.8f
         f[6] = accelScale3;
         f[0] = 0x41700000u;
-        randomBumpSize5 = call.read<uint32_t>(0x4f9224); // 0.09f
+        randomBumpSize5 = 0x3db851ecu; // 0.09f
         f[1] = randomBumpSize5;
-        bumpFrequencyScale2 = call.read<uint32_t>(0x4f9228); // 1.8f
+        bumpFrequencyScale2 = 0x3fe66666u; // 1.8f
         f[2] = bumpFrequencyScale2;
-        speedCapScale2 = call.read<uint32_t>(0x4f922c); // 0.7f
+        speedCapScale2 = 0x3f333333u; // 0.7f
         f[3] = speedCapScale2;
-        steerScale3 = call.read<uint32_t>(0x4f9230); // 0.85f
+        steerScale3 = 0x3f59999au; // 0.85f
         f[4] = steerScale3;
         f[5] = 0x3f800000u;
         as<Vehicle>(self)->randomBumpInterval = 0x41700000u;
@@ -384,18 +384,18 @@ case1876d8:
 case187720:
     {
         f[0] = 0x42960000u;
-        randomBumpSize6 = call.read<uint32_t>(0x4f9234); // 0.08f
+        randomBumpSize6 = 0x3da3d70au; // 0.08f
         f[1] = randomBumpSize6;
-        bumpFrequencyScale3 = call.read<uint32_t>(0x4f9238); // 0.7f
+        bumpFrequencyScale3 = 0x3f333333u; // 0.7f
         f[2] = bumpFrequencyScale3;
-        speedCapScale3 = call.read<uint32_t>(0x4f923c); // 0.9f
+        speedCapScale3 = 0x3f666666u; // 0.9f
         f[3] = speedCapScale3;
         f[4] = 0x3f800000u;
-        steerScale4 = call.read<uint32_t>(0x4f9240); // 0.35f
+        steerScale4 = 0x3eb33333u; // 0.35f
         f[5] = steerScale4;
-        accelScale4 = call.read<uint32_t>(0x4f9244); // 0.85f
+        accelScale4 = 0x3f59999au; // 0.85f
         f[6] = accelScale4;
-        topSpeedScale2 = call.read<uint32_t>(0x4f9248); // 0.65f
+        topSpeedScale2 = 0x3f266666u; // 0.65f
         f[7] = topSpeedScale2;
         as<Vehicle>(self)->randomBumpInterval = 0x42960000u;
         as<Vehicle>(self)->randomBumpSize = randomBumpSize6;
@@ -412,11 +412,11 @@ case18776c:
     {
         f[0] = 0x3f800000u;
         f[1] = 0x41700000u;
-        randomBumpSize7 = call.read<uint32_t>(0x4f924c); // 0.21f
+        randomBumpSize7 = 0x3e570a3du; // 0.21f
         f[2] = randomBumpSize7;
-        bumpFrequencyScale4 = call.read<uint32_t>(0x4f9250); // 1.7f
+        bumpFrequencyScale4 = 0x3fd9999au; // 1.7f
         f[3] = bumpFrequencyScale4;
-        brakeScale2 = call.read<uint32_t>(0x4f9254); // 0.9f
+        brakeScale2 = 0x3f666666u; // 0.9f
         f[4] = brakeScale2;
         as<Vehicle>(self)->randomBumpInterval = 0x41700000u;
         as<Vehicle>(self)->randomBumpSize = randomBumpSize7;
@@ -429,11 +429,11 @@ case18776c:
     goto store568;
 case1877a4:
     {
-        accelScale5 = call.read<uint32_t>(0x4f9258); // 0.4f
+        accelScale5 = 0x3ecccccdu; // 0.4f
         f[0] = accelScale5;
         f[1] = 0x3f800000u;
         f[2] = 0x3e800000u;
-        topSpeedScale3 = call.read<uint32_t>(0x4f925c); // 0.85f
+        topSpeedScale3 = 0x3f59999au; // 0.85f
         f[3] = topSpeedScale3;
         as<Vehicle>(self)->bumpFrequencyScale = 0x3f800000u;
         as<Vehicle>(self)->steerScale = 0x3e800000u;
@@ -449,7 +449,7 @@ case1877a4:
 case1877e0:
     call.leave(at, 0x3f800000); // 1.0f
     f[0] = 0x3f800000u;
-    steerScale5 = call.read<uint32_t>(0x4f9260); // 0.7f
+    steerScale5 = 0x3f333333u; // 0.7f
     f[1] = steerScale5;
     as<Vehicle>(self)->topSpeedScale = 0x3f800000u;
     as<Vehicle>(self)->steerScale = steerScale5;
@@ -463,11 +463,11 @@ case18780c:
     {
         f[0] = 0x3f800000u;
         f[1] = 0x41200000u;
-        randomBumpSize8 = call.read<uint32_t>(0x4f9264); // 0.04f
+        randomBumpSize8 = 0x3d23d70au; // 0.04f
         f[2] = randomBumpSize8;
-        bumpFrequencyScale5 = call.read<uint32_t>(0x4f9268); // 1.7f
+        bumpFrequencyScale5 = 0x3fd9999au; // 1.7f
         f[3] = bumpFrequencyScale5;
-        steerScale6 = call.read<uint32_t>(0x4f926c); // 0.7f
+        steerScale6 = 0x3f333333u; // 0.7f
         f[4] = steerScale6;
         as<Vehicle>(self)->randomBumpInterval = 0x41200000u;
         as<Vehicle>(self)->randomBumpSize = randomBumpSize8;
@@ -482,7 +482,7 @@ case18780c:
 case187848:
     call.leave(at, 0x3f800000); // 1.0f
     f[0] = 0x3f800000u;
-    topSpeedScale4 = call.read<uint32_t>(0x4f9270); // 0.9f
+    topSpeedScale4 = 0x3f666666u; // 0.9f
     f[1] = topSpeedScale4;
     as<Vehicle>(self)->steerScale = 0x3f800000u;
     as<Vehicle>(self)->topSpeedScale = topSpeedScale4;
@@ -496,9 +496,9 @@ case187848:
 case187878:
     call.leave(at, 0x3f800000); // 1.0f
     f[0] = 0x3f800000u;
-    brakeScale3 = call.read<uint32_t>(0x4f9274); // 0.85f
+    brakeScale3 = 0x3f59999au; // 0.85f
     f[1] = brakeScale3;
-    accelScale6 = call.read<uint32_t>(0x4f9278); // 0.9f
+    accelScale6 = 0x3f666666u; // 0.9f
     f[2] = accelScale6;
     as<Vehicle>(self)->brakeScale = brakeScale3;
     as<Vehicle>(self)->accelScale = accelScale6;
@@ -512,7 +512,7 @@ case187878:
 case1878ac:
     {
         f[0] = 0x3f800000u;
-        brakeScale4 = call.read<uint32_t>(0x4f927c); // 0.7f
+        brakeScale4 = 0x3f333333u; // 0.7f
         f[2] = brakeScale4;
         f[1] = 0x3f400000u;
         as<Vehicle>(self)->brakeScale = brakeScale4;
@@ -527,12 +527,12 @@ case1878ac:
     goto store56c;
 case1878e0:
     {
-        topSpeedScale5 = call.read<uint32_t>(0x4f9280); // 0.9f
+        topSpeedScale5 = 0x3f666666u; // 0.9f
         f[0] = topSpeedScale5;
         f[4] = 0x3f800000u;
         f[1] = 0x41600000u;
         f[2] = 0x3e800000u;
-        bumpFrequencyScale6 = call.read<uint32_t>(0x4f9284); // 1.4f
+        bumpFrequencyScale6 = 0x3fb33333u; // 1.4f
         f[3] = bumpFrequencyScale6;
         as<Vehicle>(self)->randomBumpInterval = 0x41600000u;
         as<Vehicle>(self)->randomBumpSize = 0x3e800000u;
@@ -546,13 +546,13 @@ case1878e0:
     goto store56c;
 case187920:
     {
-        topSpeedScale6 = call.read<uint32_t>(0x4f9288); // 0.9f
+        topSpeedScale6 = 0x3f666666u; // 0.9f
         f[0] = topSpeedScale6;
         f[4] = 0x3f800000u;
         f[1] = 0x41700000u;
-        randomBumpSize9 = call.read<uint32_t>(0x4f928c); // 0.2f
+        randomBumpSize9 = 0x3e4ccccdu; // 0.2f
         f[2] = randomBumpSize9;
-        bumpFrequencyScale7 = call.read<uint32_t>(0x4f9290); // 1.4f
+        bumpFrequencyScale7 = 0x3fb33333u; // 1.4f
         f[3] = bumpFrequencyScale7;
         as<Vehicle>(self)->randomBumpInterval = 0x41700000u;
         as<Vehicle>(self)->randomBumpSize = randomBumpSize9;
@@ -566,15 +566,15 @@ case187920:
     goto store56c;
 case18795c:
     {
-        brakeScale5 = call.read<uint32_t>(0x4f9294); // 0.85f
+        brakeScale5 = 0x3f59999au; // 0.85f
         f[6] = brakeScale5;
         f[0] = 0x41700000u;
-        randomBumpSize10 = call.read<uint32_t>(0x4f9298); // 0.05f
+        randomBumpSize10 = 0x3d4ccccdu; // 0.05f
         f[1] = randomBumpSize10;
-        bumpFrequencyScale8 = call.read<uint32_t>(0x4f929c); // 1.7f
+        bumpFrequencyScale8 = 0x3fd9999au; // 1.7f
         f[2] = bumpFrequencyScale8;
         f[3] = 0x3f400000u;
-        accelScale7 = call.read<uint32_t>(0x4f92a0); // 0.9f
+        accelScale7 = 0x3f666666u; // 0.9f
         f[4] = accelScale7;
         f[5] = 0x3f800000u;
         as<Vehicle>(self)->randomBumpInterval = 0x41700000u;
@@ -588,14 +588,14 @@ case18795c:
     goto storeLast2;
 case1879a0:
     {
-        accelScale8 = call.read<uint32_t>(0x4f92a4); // 0.85f
+        accelScale8 = 0x3f59999au; // 0.85f
         f[4] = accelScale8;
-        topSpeedScale7 = call.read<uint32_t>(0x4f92a8); // 0.9f
+        topSpeedScale7 = 0x3f666666u; // 0.9f
         f[5] = topSpeedScale7;
         f[0] = 0x41700000u;
-        randomBumpSize11 = call.read<uint32_t>(0x4f92ac); // 0.08f
+        randomBumpSize11 = 0x3da3d70au; // 0.08f
         f[1] = randomBumpSize11;
-        bumpFrequencyScale9 = call.read<uint32_t>(0x4f92b0); // 1.8f
+        bumpFrequencyScale9 = 0x3fe66666u; // 1.8f
         f[2] = bumpFrequencyScale9;
         f[3] = 0x3f800000u;
         as<Vehicle>(self)->randomBumpInterval = 0x41700000u;
@@ -611,16 +611,16 @@ case1879a0:
     goto checkPad;
 case1879e4:
     {
-        topSpeedScale8 = call.read<uint32_t>(0x4f92b4); // 0.85f
+        topSpeedScale8 = 0x3f59999au; // 0.85f
         f[6] = topSpeedScale8;
         f[0] = 0x41900000u;
-        randomBumpSize12 = call.read<uint32_t>(0x4f92b8); // 0.07f
+        randomBumpSize12 = 0x3d8f5c29u; // 0.07f
         f[1] = randomBumpSize12;
         f[2] = 0x3fc00000u;
         f[3] = 0x3f800000u;
-        brakeScale6 = call.read<uint32_t>(0x4f92bc); // 0.9f
+        brakeScale6 = 0x3f666666u; // 0.9f
         f[4] = brakeScale6;
-        steerScale7 = call.read<uint32_t>(0x4f92c0); // 0.8f
+        steerScale7 = 0x3f4ccccdu; // 0.8f
         f[5] = steerScale7;
         as<Vehicle>(self)->randomBumpInterval = 0x41900000u;
         as<Vehicle>(self)->randomBumpSize = randomBumpSize12;
@@ -635,10 +635,10 @@ case1879e4:
     goto checkPad;
 case187a30:
     {
-        topSpeedScale9 = call.read<uint32_t>(0x4f92c4); // 0.9f
+        topSpeedScale9 = 0x3f666666u; // 0.9f
         f[0] = topSpeedScale9;
         f[1] = 0x41700000u;
-        randomBumpSize13 = call.read<uint32_t>(0x4f92c8); // 0.08f
+        randomBumpSize13 = 0x3da3d70au; // 0.08f
         f[2] = randomBumpSize13;
         f[3] = 0x3fe00000u;
         f[4] = 0x3f800000u;
@@ -653,9 +653,9 @@ case187a30:
 case187a68:
     call.leave(at, 0x3f800000); // 1.0f
     f[0] = 0x3f800000u;
-    accelScale9 = call.read<uint32_t>(0x4f92cc); // 0.7f
+    accelScale9 = 0x3f333333u; // 0.7f
     f[2] = accelScale9;
-    steerScale8 = call.read<uint32_t>(0x4f92d0); // 0.85f
+    steerScale8 = 0x3f59999au; // 0.85f
     f[1] = steerScale8;
     as<Vehicle>(self)->accelScale = accelScale9;
     as<Vehicle>(self)->steerScale = steerScale8;
@@ -670,15 +670,15 @@ case187a9c:
     {
         f[6] = 0x3f400000u;
         f[0] = 0x42a00000u;
-        randomBumpSize14 = call.read<uint32_t>(0x4f92d4); // 0.2f
+        randomBumpSize14 = 0x3e4ccccdu; // 0.2f
         f[1] = randomBumpSize14;
-        bumpFrequencyScale10 = call.read<uint32_t>(0x4f92d8); // 0.6f
+        bumpFrequencyScale10 = 0x3f19999au; // 0.6f
         f[2] = bumpFrequencyScale10;
-        brakeScale7 = call.read<uint32_t>(0x4f92dc); // 0.8f
+        brakeScale7 = 0x3f4ccccdu; // 0.8f
         f[3] = brakeScale7;
-        steerScale9 = call.read<uint32_t>(0x4f92e0); // 0.55f
+        steerScale9 = 0x3f0ccccdu; // 0.55f
         f[4] = steerScale9;
-        f[5] = call.read<uint32_t>(0x4f92e4); // 0.9f
+        f[5] = 0x3f666666u; // 0.9f
         as<Vehicle>(self)->randomBumpInterval = 0x42a00000u;
         as<Vehicle>(self)->randomBumpSize = randomBumpSize14;
         as<Vehicle>(self)->bumpFrequencyScale = bumpFrequencyScale10;
@@ -779,7 +779,7 @@ TMB_ROUTINE(0x187b68, "suspCheckLanding__7Vehicle", calls, none)
         f[23] = 0x44160000u;
         const uint32_t contactMode = as<Vehicle>(static_cast<uint32_t>(vehicle))->contactMode;
         f[22] = 0;
-        f[21] = call.read<uint32_t>(0x4f92e8); // 0.00166667f
+        f[21] = 0x3ada740eu; // 0.00166667f
         call.leave(at, 0x44160000);
         call.leave(v0, contactMode);
         call.leave(s0, s0Value);
@@ -920,8 +920,8 @@ TMB_ROUTINE(0x187c70, "suspCheckPitchAndRoll__7Vehicle", calls, none)
         }
         else
         {
-            f[14] = call.read<uint32_t>(0x4f92ec); // 0.04f
-            f[15] = call.read<uint32_t>(0x4f92f0); // 0.001f
+            f[14] = 0x3d23d70au; // 0.04f
+            f[15] = 0x3a83126fu; // 0.001f
             f[13] = 0u;
             if (call.callGuest(8, kSmoothEasyIn, kPitchLevelled)) return;
         pitchLevelled:
@@ -932,13 +932,13 @@ TMB_ROUTINE(0x187c70, "suspCheckPitchAndRoll__7Vehicle", calls, none)
         call.leave64(ra, as<VehicleSuspCheckPitchAndRollFrame>(call.sp())->savedRa);
         if (bozo::fcond(ctx))
             goto done;
-        f[14] = call.read<uint32_t>(0x4f92f4); // 0.04f
+        f[14] = 0x3d23d70au; // 0.04f
         f[13] = f[20];
     }
     else
     {
-        f[14] = call.read<uint32_t>(0x4f92f8); // 0.04f
-        f[15] = call.read<uint32_t>(0x4f92fc); // 0.001f
+        f[14] = 0x3d23d70au; // 0.04f
+        f[15] = 0x3a83126fu; // 0.001f
         f[13] = as<Vehicle>(vehicleSaved)->pitchTarget;
         if (call.callGuest(8, kSmoothEasyIn, kPitchEased)) return;
     pitchEased:
@@ -956,7 +956,7 @@ TMB_ROUTINE(0x187c70, "suspCheckPitchAndRoll__7Vehicle", calls, none)
         if (wide(vehicleKind) == 0x140ull)
         {
             f[13] = product4 ^ 0x80000000;
-            cminus0_349066 = call.read<uint32_t>(0x4f9300); // -0.349066f
+            cminus0_349066 = 0xbeb2b8c3u; // -0.349066f
             f[0] = cminus0_349066;
             bozo::fcompare(ctx, bozo::ps2f::lt(f[13], cminus0_349066));
             if (bozo::fcond(ctx))
@@ -1001,9 +1001,9 @@ TMB_ROUTINE(0x187c70, "suspCheckPitchAndRoll__7Vehicle", calls, none)
             }
             f[12] = as<Vehicle>(vehicleSaved)->bodyRoll;
         }
-        f[14] = call.read<uint32_t>(0x4f9304); // 0.04f
+        f[14] = 0x3d23d70au; // 0.04f
     }
-    f[15] = call.read<uint32_t>(0x4f9308); // 0.001f
+    f[15] = 0x3a83126fu; // 0.001f
      if (call.callGuest(8, kSmoothEasyIn, kRollEased)) return;
 rollEased:
     as<Vehicle>(vehicleSaved)->bodyRoll = f[0];
@@ -1094,7 +1094,7 @@ TMB_ROUTINE(0x187db8, "suspCheckTireHeight__7Vehicle", calls, none)
         const uint32_t s5Value = call.sp() + offsetof(VehicleSuspCheckTireHeightFrame, turnedPoint);
         const uint32_t s4Value = static_cast<uint32_t>(a0Value) + 0x4e0;
         as<VehicleSuspCheckTireHeightFrame>(call.sp())->savedF20 = f[20];
-        f[21] = call.read<uint32_t>(0x4f930c); // 0.01f
+        f[21] = 0x3c23d70au; // 0.01f
         f[22] = 0;
         call.leave(v0, 0xf0);
         call.leave64(s1, a0Value);
@@ -1195,8 +1195,8 @@ checkGrounded:
                 f[13] = suspTravelMax;
             }
         }
-        f[14] = call.read<uint32_t>(0x4f9310); // 0.12f
-        f[15] = call.read<uint32_t>(0x4f9314); // 0.01f
+        f[14] = 0x3df5c28fu; // 0.12f
+        f[15] = 0x3c23d70au; // 0.01f
         f[12] = as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].suspTravel;
         if (call.callGuest(8, kSmoothEasyIn, kTravelEased)) return;
     travelEased:
@@ -1207,8 +1207,8 @@ checkGrounded:
         if (bozo::fcond(ctx))
             goto nextTire;
         f[13] = 0;
-        f[14] = call.read<uint32_t>(0x4f9318); // 0.09f
-        f[15] = call.read<uint32_t>(0x4f931c); // 0.01f
+        f[14] = 0x3db851ecu; // 0.09f
+        f[15] = 0x3c23d70au; // 0.01f
          if (call.callGuest(8, kSmoothEasyIn, kBounceEased)) return;
     bounceEased:
         as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].bounce = f[0];
@@ -1624,18 +1624,18 @@ TMB_ROUTINE(0x188180, "suspCheckTireRotation__7Vehicle", calls, none)
             }
             else
             {
-                c0_001 = call.read<uint32_t>(0x4f9320); // 0.001f
+                c0_001 = 0x3a83126fu; // 0.001f
                 f[20] = c0_001;
                 f[12] = as<Vehicle>(vehicleSaved)->wheelSteer;
                 f[13] = 0;
-                f[14] = call.read<uint32_t>(0x4f9324); // 0.01f
+                f[14] = 0x3c23d70au; // 0.01f
                 f[15] = c0_001;
                 if (call.callGuest(8, kSmoothEasyIn, kSteerEased1)) return;
             steerEased1:
                 f[12] = as<Vehicle>(vehicleSaved)->wheelSpin;
                 f[15] = f[20];
                 f[13] = as<Vehicle>(vehicleSaved)->invTireRadius;
-                f[14] = call.read<uint32_t>(0x4f9328); // 0.09f
+                f[14] = 0x3db851ecu; // 0.09f
                 as<Vehicle>(vehicleSaved)->wheelSteer = f[0];
                 goto L1883ac;
             }
@@ -1645,11 +1645,11 @@ TMB_ROUTINE(0x188180, "suspCheckTireRotation__7Vehicle", calls, none)
             }
             else
             {
-                c0_0012 = call.read<uint32_t>(0x4f932c); // 0.001f
+                c0_0012 = 0x3a83126fu; // 0.001f
                 f[20] = c0_0012;
                 f[12] = as<Vehicle>(vehicleSaved)->wheelSteer;
                 f[13] = 0;
-                f[14] = call.read<uint32_t>(0x4f9330); // 0.01f
+                f[14] = 0x3c23d70au; // 0.01f
                 f[15] = c0_0012;
                 if (call.callGuest(8, kSmoothEasyIn, kSteerEased2)) return;
             steerEased2:
@@ -1657,7 +1657,7 @@ TMB_ROUTINE(0x188180, "suspCheckTireRotation__7Vehicle", calls, none)
                 f[15] = f[20];
                 f[12] = as<Vehicle>(vehicleSaved)->wheelSpin;
                 f[13] = invTireRadius ^ 0x80000000;
-                f[14] = call.read<uint32_t>(0x4f9334); // 0.09f
+                f[14] = 0x3db851ecu; // 0.09f
                 as<Vehicle>(vehicleSaved)->wheelSteer = f[0];
                 goto L1883ac;
             }
@@ -1667,7 +1667,7 @@ TMB_ROUTINE(0x188180, "suspCheckTireRotation__7Vehicle", calls, none)
                 f[20] = 0;
                 call.leave(at, 0x3e800000); // 0.25f
                 f[21] = 0x3e800000u;
-                c0_0013 = call.read<uint32_t>(0x4f9338); // 0.001f
+                c0_0013 = 0x3a83126fu; // 0.001f
                 f[22] = c0_0013;
                 f[13] = 0u;
                 f[14] = 0x3e800000u;
@@ -1681,9 +1681,9 @@ TMB_ROUTINE(0x188180, "suspCheckTireRotation__7Vehicle", calls, none)
                 goto L1883a8;
             }
             f[20] = 0;
-            c0_01 = call.read<uint32_t>(0x4f933c); // 0.01f
+            c0_01 = 0x3c23d70au; // 0.01f
             f[21] = c0_01;
-            c0_0014 = call.read<uint32_t>(0x4f9340); // 0.001f
+            c0_0014 = 0x3a83126fu; // 0.001f
             f[22] = c0_0014;
             f[13] = 0u;
             f[14] = c0_01;
@@ -1727,17 +1727,17 @@ TMB_ROUTINE(0x188180, "suspCheckTireRotation__7Vehicle", calls, none)
         goto spinEased;
     }
 L1882fc:
-    f[22] = call.read<uint32_t>(0x4f9344); // 0.04f
+    f[22] = 0x3d23d70au; // 0.04f
     call.leave(s5, 0);
     if (call.reg64(v1) != 0)
     {
-        f[22] = call.read<uint32_t>(0x4f9348); // 0.01f
+        f[22] = 0x3c23d70au; // 0.01f
     }
     call.leave64(v0, call.reg64(v0) & 0xffull);
     f[14] = f[22];
     if (call.reg64(v0) != 0)
     {
-        c0_0015 = call.read<uint32_t>(0x4f934c); // 0.001f
+        c0_0015 = 0x3a83126fu; // 0.001f
         f[20] = c0_0015;
         f[12] = as<Vehicle>(vehicleSaved)->wheelSteer;
         f[13] = 0;
@@ -1747,7 +1747,7 @@ L1882fc:
         f[12] = as<Vehicle>(vehicleSaved)->wheelSpin;
         f[15] = f[20];
         f[13] = as<Vehicle>(vehicleSaved)->invTireRadius;
-        f[14] = call.read<uint32_t>(0x4f9350); // 0.09f
+        f[14] = 0x3db851ecu; // 0.09f
         as<Vehicle>(vehicleSaved)->wheelSteer = f[0];
         goto L1883ac;
     }
@@ -1757,7 +1757,7 @@ L1882fc:
     if (wide(padDriveByte4) != 0)
     {
         f[20] = 0;
-        c0_0016 = call.read<uint32_t>(0x4f9354); // 0.001f
+        c0_0016 = 0x3a83126fu; // 0.001f
         f[21] = c0_0016;
         f[13] = 0u;
         call.leave(at, 0x3e800000); // 0.25f
@@ -1767,13 +1767,13 @@ L1882fc:
     steerEased6:
         f[12] = as<Vehicle>(vehicleSaved)->wheelSpin;
         f[13] = f[20];
-        f[14] = call.read<uint32_t>(0x4f9358); // 0.24f
+        f[14] = 0x3e75c28fu; // 0.24f
         f[15] = f[21];
         as<Vehicle>(vehicleSaved)->wheelSteer = f[0];
         goto L1883ac;
     }
     f[20] = 0;
-    c0_0017 = call.read<uint32_t>(0x4f935c); // 0.001f
+    c0_0017 = 0x3a83126fu; // 0.001f
     f[21] = c0_0017;
     f[13] = 0u;
     f[15] = c0_0017;
@@ -1784,7 +1784,7 @@ steerEased7:
     as<Vehicle>(vehicleSaved)->wheelSteer = f[0];
     f[14] = f[22];
 L1883a8:
-    f[15] = call.read<uint32_t>(0x4f9360); // 0.001f
+    f[15] = 0x3a83126fu; // 0.001f
 L1883ac:
      if (call.callGuest(8, kSmoothEasyIn, kSpinEased)) return;
 spinEased:
@@ -1801,8 +1801,8 @@ spinEased:
         call.leave64(ra, as<VehicleSuspCheckTireRotationFrame>(call.sp())->savedRa);
         goto L188700;
     }
-    f[21] = call.read<uint32_t>(0x4f9364); // 0.05f
-    f[22] = call.read<uint32_t>(0x4f9368); // 0.349066f
+    f[21] = 0x3d4ccccdu; // 0.05f
+    f[22] = 0x3eb2b8c3u; // 0.349066f
     call.leave(fp, 0x160);
     f[20] = 0;
     call.leave(s7, 2);
@@ -1846,7 +1846,7 @@ tire:
             {
                 const uint32_t f0Value = call.read<uint32_t>(vehicle2Saved + 0x10);
                 const uint32_t wheelSteer = as<Vehicle>(vehicleSaved)->wheelSteer;
-                const uint32_t c0_541052 = call.read<uint32_t>(0x4f936c); // 0.541052f
+                const uint32_t c0_541052 = 0x3f0a8264u; // 0.541052f
                 const uint32_t sum = bozo::fadd(ctx, f0Value, wheelSteer);
                 const uint32_t sum2 = bozo::fadd(ctx, sum, c0_541052);
                 call.write<uint32_t>(vehicle2Saved + 0x10, sum2);
@@ -1926,13 +1926,13 @@ turnBounded:
     if (bozo::fcond(ctx))
     {
         bozo::fcompare(ctx, bozo::ps2f::lt(f[20], steerRatio3));
-        f[13] = call.read<uint32_t>(0x4f9370); // -0.872665f
+        f[13] = 0xbf5f66f3u; // -0.872665f
         if (!bozo::fcond(ctx))
             goto L188528;
-        f[13] = call.read<uint32_t>(0x4f9374); // 0.872665f
+        f[13] = 0x3f5f66f3u; // 0.872665f
          goto L188528;
     }
-    c0_872665 = call.read<uint32_t>(0x4f9378); // 0.872665f
+    c0_872665 = 0x3f5f66f3u; // 0.872665f
     f[0] = c0_872665;
     f[13] = bozo::fmul(ctx, f[13], c0_872665);
 L188528:
@@ -1942,7 +1942,7 @@ L188528:
     }
     else
     {
-        c0_1 = call.read<uint32_t>(0x4f937c); // 0.1f
+        c0_1 = 0x3dcccccdu; // 0.1f
         f[13] = bozo::fmul(ctx, f[13], c0_1);
         f[0] = as<Vehicle>(vehicleSaved)->speed;
     }
@@ -1957,8 +1957,8 @@ L188528:
     }
     else
     {
-        f[14] = call.read<uint32_t>(0x4f9380); // 0.07f
-        f[15] = call.read<uint32_t>(0x4f9384); // 0.001f
+        f[14] = 0x3d8f5c29u; // 0.07f
+        f[15] = 0x3a83126fu; // 0.001f
         f[12] = as<Vehicle>(vehicle2Saved - 0x1a90)->tires[0].steerAngle;
         if (call.callGuest(8, kSmoothEasyIn, kTireSteerEased)) return;
     tireSteerEased:
@@ -2020,7 +2020,7 @@ copiedTo1ec4:
         goto L1886f0;
     }
     steerRatio4 = as<Vehicle>(vehicleSaved)->steerRatio;
-    c0_04 = call.read<uint32_t>(0x4f9388); // 0.04f
+    c0_04 = 0x3d23d70au; // 0.04f
     f[1] = c0_04;
     f[0] = steerRatio4 & 0x7FFFFFFFu;
     drifting2 = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(vehicleSaved)->drifting));
@@ -2041,7 +2041,7 @@ copiedTo1ec4:
         }
         else
         {
-            f[13] = call.read<uint32_t>(0x4f938c); // -0.261799f
+            f[13] = 0xbe860a92u; // -0.261799f
             f[0] = as<Vehicle>(vehicleSaved)->speed;
             goto L188634;
         }
@@ -2051,7 +2051,7 @@ copiedTo1ec4:
         }
         else
         {
-            f[13] = call.read<uint32_t>(0x4f9390); // 0.261799f
+            f[13] = 0x3e860a92u; // 0.261799f
             f[0] = as<Vehicle>(vehicleSaved)->speed;
             goto L188634;
         }
@@ -2068,7 +2068,7 @@ L188634:
         f[0] = 0xbf400000u;
         f[13] = bozo::fmul(ctx, f[13], 0xbf400000u);
     }
-    c0_0018 = call.read<uint32_t>(0x4f9394); // 0.001f
+    c0_0018 = 0x3a83126fu; // 0.001f
     f[15] = c0_0018;
     bozo::fcompare(ctx, bozo::ps2f::lt(c0_0018, f[14]));
     if (bozo::fcond(ctx))
@@ -2276,7 +2276,7 @@ pitchRoot:
     f[12] = f[20];
     if (bozo::fcond(ctx))
     {
-        f[0] = call.read<uint32_t>(0x4f9398); // 0.01f
+        f[0] = 0x3c23d70au; // 0.01f
     }
     f[13] = f[0];
     if (call.callGuest(8, kAtan2f, kPitchAngle)) return;
@@ -2315,7 +2315,7 @@ rollRoot:
     f[12] = f[20];
     if (bozo::fcond(ctx))
     {
-        f[0] = call.read<uint32_t>(0x4f939c); // 0.01f
+        f[0] = 0x3c23d70au; // 0.01f
     }
     f[13] = f[0];
     if (call.callGuest(8, kAtan2f, kRollAngle)) return;
@@ -2328,8 +2328,8 @@ level:
     as<Vehicle>(self)->suspRoll = f[13];
     if (!bozo::fcond(ctx))
     {
-        f[14] = call.read<uint32_t>(0x4f93a0); // 0.06f
-        f[15] = call.read<uint32_t>(0x4f93a4); // 0.001f
+        f[14] = 0x3d75c28fu; // 0.06f
+        f[15] = 0x3a83126fu; // 0.001f
          if (call.callGuest(8, kSmoothEasyIn, kHeightEased)) return;
     heightEased:
         as<Vehicle>(self)->suspHeight = f[0];
@@ -2604,7 +2604,7 @@ TMB_ROUTINE(0x188a50, "suspCheckRandomBump__7VehicleiP8_tireDat", calls, none)
             randomBumpSize = as<Vehicle>(self)->randomBumpSize;
             f[1] = randomBumpSize;
             call.leave(v0, 3);
-            c0_01 = call.read<uint32_t>(0x4f93a8); // 0.01f
+            c0_01 = 0x3c23d70au; // 0.01f
             f[2] = c0_01;
             call.leave(v1, 2);
             if (call.reg64(s2) == 0)

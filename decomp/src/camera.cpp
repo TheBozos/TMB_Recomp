@@ -697,11 +697,11 @@ povSet:
     {
         const uint32_t collisionAArray = as<CameraInitFrame>(call.sp())->collisionAArray;
         f[12] = f[20];
-        transSmoother = call.read<uint32_t>(0x4f767c); // 0.09f
+        transSmoother = 0x3db851ecu; // 0.09f
         f[0] = transSmoother;
         f[13] = f[20];
         const uint32_t v0Value4 = collisionAArray + call.reg(s0);
-        collisionX = call.read<uint32_t>(0x4f7680); // 0.018f
+        collisionX = 0x3c9374bcu; // 0.018f
         f[1] = collisionX;
         element<&Camera::collisionA>(v0Value4) = call.reg(s1);
         const uint32_t a0Value5 = call.reg(s3) << 4;
@@ -1059,7 +1059,7 @@ pairChosen:
     call.leave(s3, call.reg(s6) << 4);
 setTarget:
     {
-        lookEaseRate = call.read<uint32_t>(0x4f7684); // 0.001f
+        lookEaseRate = 0x3a83126fu; // 0.001f
         f[0] = lookEaseRate;
         const uint32_t v0Value3 = self + call.reg(s5);
         const uint32_t a0Value2 = call.reg(s3) + 0x4220;
@@ -1924,12 +1924,12 @@ TMB_ROUTINE(0x114de0, "UpdateMotionBlur__6Camerai", calls, none)
         element<&Camera::blur>(camera + 0x4260).y = std::bit_cast<float>(static_cast<uint32_t>(0xc1a00000u));
         const uint32_t s1Value2 = s1Value + call.reg(s3);
         f[20] = 0x42b40000u;
-        c0_01 = call.read<uint32_t>(0x4f773c); // 0.01f
+        c0_01 = 0x3c23d70au; // 0.01f
         f[21] = c0_01;
         // type: s1Value2 Camera 0x4390
         f[12] = element<&Camera::blurAlpha>(s1Value2);
         f[13] = 0x42b40000u;
-        f[14] = call.read<uint32_t>(0x4f7740); // 0.1f
+        f[14] = 0x3dcccccdu; // 0.1f
         f[15] = c0_01;
         call.leave(at, 0x42b40000);
         call.leave(v0, camera);
@@ -1942,7 +1942,7 @@ alphaUp:
         element<&Camera::blurAlpha>(call.reg(s1)) = f[0];
         const uint32_t s0Value = self + 0x43a0;
         const uint32_t s0Value2 = s0Value + call.reg(s3);
-        f[14] = call.read<uint32_t>(0x4f7744); // 0.05f
+        f[14] = 0x3d4ccccdu; // 0.05f
         // type: s0Value2 Camera 0x43a0
         f[12] = element<&Camera::blurEnlarge>(s0Value2);
         f[13] = f[20];
@@ -1979,7 +1979,7 @@ enlargeSet:
     call.jumpGuest(kSetEnable);
     return;
 fade:
-    c0_4 = call.read<uint32_t>(0x4f7748); // 0.4f
+    c0_4 = 0x3ecccccdu; // 0.4f
     f[22] = c0_4;
     call.leave(s1, call.reg(v0) + call.reg(s3));
     // type: s1 Camera 0x4390
@@ -1990,9 +1990,9 @@ fade:
     if (!bozo::fcond(ctx))
         goto done;
     f[20] = 0;
-    c0_1 = call.read<uint32_t>(0x4f774c); // 0.1f
+    c0_1 = 0x3dcccccdu; // 0.1f
     f[21] = c0_1;
-    c0_012 = call.read<uint32_t>(0x4f7750); // 0.01f
+    c0_012 = 0x3c23d70au; // 0.01f
     f[23] = c0_012;
     f[13] = 0u;
     f[14] = c0_1;
@@ -2726,17 +2726,17 @@ afterMathfRotationFromPointToPoint1:
     f[12] = call.read<uint32_t>(call.reg(s7) + 0x60);
     if (wide(pov2) == 5ull)
     {
-        c0_001 = call.read<uint32_t>(0x4f7688); // 0.001f
+        c0_001 = 0x3a83126fu; // 0.001f
         f[20] = c0_001;
         f[13] = as<CameraUpdateFrame>(call.sp())->angleX;
-        f[14] = call.read<uint32_t>(0x4f768c); // 0.03f
+        f[14] = 0x3cf5c28fu; // 0.03f
         f[15] = c0_001;
         if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle1)) return;
     afterSmoothEasyInAngle1:
         call.write<uint32_t>(call.reg(s7) + 0x60, f[0]);
         f[15] = f[20];
         f[12] = call.read<uint32_t>(call.reg(s7) + 0x68);
-        f[14] = call.read<uint32_t>(0x4f7690); // 0.05f
+        f[14] = 0x3d4ccccdu; // 0.05f
         f[13] = as<CameraUpdateFrame>(call.sp())->angleZ;
         if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle2)) return;
     afterSmoothEasyInAngle2:
@@ -2745,8 +2745,8 @@ afterMathfRotationFromPointToPoint1:
     else
     {
     mode6Angles:
-        f[14] = call.read<uint32_t>(0x4f7694); // 0.1f
-        f[15] = call.read<uint32_t>(0x4f7698); // 0.001f
+        f[14] = 0x3dcccccdu; // 0.1f
+        f[15] = 0x3a83126fu; // 0.001f
         f[13] = as<CameraUpdateFrame>(call.sp())->angleX;
         if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle3)) return;
     afterSmoothEasyInAngle3:
@@ -2841,9 +2841,9 @@ orbitMode:
     }
     vehicle18 = as<CameraUpdateFrame>(call.sp())->vehicle;
     call.leave(a1, vehicle18);
-    c0_1 = call.read<uint32_t>(0x4f769c); // 0.1f
+    c0_1 = 0x3dcccccdu; // 0.1f
     f[20] = c0_1;
-    c0_01 = call.read<uint32_t>(0x4f76a0); // 0.01f
+    c0_01 = 0x3c23d70au; // 0.01f
     f[21] = c0_01;
     f[12] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s7) + 0x10)->x);
     f[14] = c0_1;
@@ -2864,7 +2864,7 @@ afterSmoothEasyIn1:
 afterSmoothEasyIn2:
     {
         const uint32_t f1Value = std::bit_cast<uint32_t>(as<FVector>(call.reg(s7) + 0x10)->z);
-        const uint32_t c0_15 = call.read<uint32_t>(0x4f76a4); // 0.15f
+        const uint32_t c0_15 = 0x3e19999au; // 0.15f
         as<FVector>(call.reg(s7) + 0x10)->y = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         const uint32_t sum2 = bozo::fadd(ctx, f1Value, c0_15);
         as<FVector>(call.reg(s7) + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(sum2));
@@ -2990,7 +2990,7 @@ notOrbit:
         // type: v1 HierCsPool
         m22 = as<HierCsPool>(call.reg(v1))->m22;
         f[1] = m22;
-        c0_8 = call.read<uint32_t>(0x4f76a8); // 0.8f
+        c0_8 = 0x3f4ccccdu; // 0.8f
         f[0] = c0_8;
         bozo::fcompare(ctx, bozo::ps2f::lt(m22, c0_8));
         call.leave(v0, 5);
@@ -3154,14 +3154,14 @@ noReset:
         if (call.callGuest(8, kMathfMulTransVec, kAfterF1da2984)) return;
     afterF1da2984:
         {
-            f[20] = call.read<uint32_t>(0x4f76ac); // 0.001f
+            f[20] = 0x3a83126fu; // 0.001f
             const uint32_t vehicle7 = as<CameraUpdateFrame>(call.sp())->vehicle;
             const uint32_t csPosition5 = call.reg(s7) + 0x10;
             const uint64_t s1Value5 = call.reg64(s1);
             const uint64_t s1Value6 = call.reg64(s1);
             const uint32_t s2Value5 = vehicle7 + 0x1d0;
             as<CameraUpdateFrame>(call.sp())->csPosition = csPosition5;
-            f[21] = call.read<uint32_t>(0x4f76b0); // 0.15f
+            f[21] = 0x3e19999au; // 0.15f
             call.leave(v0, csPosition5);
             call.leave(v1, vehicle7);
             call.leave64(a0, s1Value5);
@@ -3172,7 +3172,7 @@ noReset:
         if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector3)) return;
     afterMathfAddVector3:
         {
-            f[22] = call.read<uint32_t>(0x4f76b4); // 0.02f
+            f[22] = 0x3ca3d70au; // 0.02f
             const uint32_t csMatrix6 = call.reg(s7) + 0x20;
             const uint32_t csPosition2 = as<CameraUpdateFrame>(call.sp())->csPosition;
             const uint64_t angles2 = call.reg64(s1);
@@ -3190,7 +3190,7 @@ noReset:
             f[15] = f[20];
             f[12] = call.read<uint32_t>(call.reg(s7) + 0x60);
             f[13] = as<CameraUpdateFrame>(call.sp())->angleX;
-            f[14] = call.read<uint32_t>(0x4f76b8); // 0.09f
+            f[14] = 0x3db851ecu; // 0.09f
             const uint32_t s3Value4 = viewIndex3 << 4;
             call.leave(a0, viewIndex3);
             call.leave(s3, s3Value4);
@@ -3200,7 +3200,7 @@ noReset:
         call.write<uint32_t>(call.reg(s7) + 0x60, f[0]);
         f[15] = f[20];
         f[12] = call.read<uint32_t>(call.reg(s7) + 0x68);
-        f[14] = call.read<uint32_t>(0x4f76bc); // 0.12f
+        f[14] = 0x3df5c28fu; // 0.12f
         f[13] = as<CameraUpdateFrame>(call.sp())->angleZ;
         if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle5)) return;
     afterSmoothEasyInAngle5:
@@ -3273,7 +3273,7 @@ noReset:
         as<FVector>(call.reg(s7) + 0x10)->y = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         f[14] = f[21];
         f[12] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s7) + 0x10)->z);
-        f[15] = call.read<uint32_t>(0x4f76c0); // 0.01f
+        f[15] = 0x3c23d70au; // 0.01f
         f[13] = as<CameraUpdateFrame>(call.sp())->angleZ;
         if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn5)) return;
     afterSmoothEasyIn5:
@@ -3345,7 +3345,7 @@ pitchTarget:
     if (bozo::fcond(ctx))
     {
         {
-            const uint32_t c0_0872665 = call.read<uint32_t>(0x4f76c4); // 0.0872665f
+            const uint32_t c0_0872665 = 0x3db2b8c3u; // 0.0872665f
             const uint32_t difference2 = bozo::fsub(ctx, f[13], c0_0872665);
             bozo::fcompare(ctx, bozo::ps2f::lt(difference2, f[23]));
             f[0] = c0_0872665;
@@ -3356,7 +3356,7 @@ pitchTarget:
     {
     pitchUp:
         {
-            const uint32_t c0_08726652 = call.read<uint32_t>(0x4f76c8); // 0.0872665f
+            const uint32_t c0_08726652 = 0x3db2b8c3u; // 0.0872665f
             const uint32_t sum6 = bozo::fadd(ctx, f[13], c0_08726652);
             bozo::fcompare(ctx, bozo::ps2f::lt(f[23], sum6));
             f[0] = c0_08726652;
@@ -3370,7 +3370,7 @@ pitchClamp:
     }
 pitchEase:
     call.leave(s0, call.reg(self) + 0x4330);
-    c0_0174533 = call.read<uint32_t>(0x4f76cc); // 0.0174533f
+    c0_0174533 = 0x3c8efa35u; // 0.0174533f
     f[14] = c0_0174533;
     call.leave(v0, call.reg(s0) + call.reg(fp));
     {
@@ -3386,13 +3386,13 @@ pitchEase:
     }
     else
     {
-        f[14] = call.read<uint32_t>(0x4f76d0); // 0.2f
+        f[14] = 0x3e4ccccdu; // 0.2f
         call.leave(s0, call.reg(s0) + call.reg(fp));
         goto pitchStore;
     }
 pitchSlow:
     {
-        const uint32_t c0_2 = call.read<uint32_t>(0x4f76d4); // 0.2f
+        const uint32_t c0_2 = 0x3e4ccccdu; // 0.2f
         const uint32_t product4 = bozo::fmul(ctx, f[0], c0_2);
         const uint32_t quotient = bozo::fdiv(ctx, product4, f[14]);
         f[0] = product4;
@@ -3401,7 +3401,7 @@ pitchSlow:
     }
     call.leave(s0, call.reg(s0) + call.reg(fp));
 pitchStore:
-    f[15] = call.read<uint32_t>(0x4f76d8); // 0.001f
+    f[15] = 0x3a83126fu; // 0.001f
     // type: s0 Camera 0x4330
     f[12] = element<&Camera::pitch>(call.reg(s0));
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn6)) return;
@@ -3428,8 +3428,8 @@ afterMathfRotMatrixRPH4:
     if (!bozo::fcond(ctx))
     {
         call.leave(v1, call.reg(self) + 0x43d0);
-        f[14] = call.read<uint32_t>(0x4f76dc); // 0.07f
-        f[15] = call.read<uint32_t>(0x4f76e0); // 0.1f
+        f[14] = 0x3d8f5c29u; // 0.07f
+        f[15] = 0x3dcccccdu; // 0.1f
         as<CameraUpdateFrame>(call.sp())->offsetZArray = call.reg(v1);
         as<CameraUpdateFrame>(call.sp())->chaseRangeArray = call.reg(a0);
         if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn7)) return;
@@ -3490,8 +3490,8 @@ distance:
     {
         {
             const uint32_t chaseRangeArray2 = as<CameraUpdateFrame>(call.sp())->chaseRangeArray;
-            f[14] = call.read<uint32_t>(0x4f76e4); // 0.07f
-            f[15] = call.read<uint32_t>(0x4f76e8); // 0.1f
+            f[14] = 0x3d8f5c29u; // 0.07f
+            f[15] = 0x3dcccccdu; // 0.1f
             const uint32_t s1Value9 = chaseRangeArray2 + call.reg(s5);
             call.leave(v1, chaseRangeArray2);
             call.leave(s1, s1Value9);
@@ -3709,10 +3709,10 @@ easeLook:
     viewOffset169 = as<CameraUpdateFrame>(call.sp())->viewOffset16;
     call.leave(a0, viewOffset169);
     call.leave(s0, call.reg(s0) + call.reg(fp));
-    f[14] = call.read<uint32_t>(0x4f76ec); // 0.04f
-    f[15] = call.read<uint32_t>(0x4f76f0); // 0.0001f
+    f[14] = 0x3d23d70au; // 0.04f
+    f[15] = 0x38d1b717u; // 0.0001f
     call.leave(s1, call.reg(self) + viewOffset169);
-    f[20] = call.read<uint32_t>(0x4f76f4); // 0.01f
+    f[20] = 0x3c23d70au; // 0.01f
     f[12] = element<&Camera::lookEaseRate>(call.reg(s0));
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn9)) return;
 afterSmoothEasyIn9:
@@ -3760,7 +3760,7 @@ afterSmoothEasyIn11:
         {
             const uint32_t f2Value4 = std::bit_cast<uint32_t>(element<&Camera::eye>(call.reg(s1) + 0x41a0).z);
             const uint32_t f1Value4 = std::bit_cast<uint32_t>(element<&Camera::eyeTarget>(call.reg(s1) + 0x4160).z);
-            c0_05 = call.read<uint32_t>(0x4f76f8); // 0.05f
+            c0_05 = 0x3d4ccccdu; // 0.05f
             const uint32_t difference6 = bozo::fsub(ctx, f1Value4, f2Value4);
             const uint32_t f0Value5 = difference6 & 0x7FFFFFFFu;
             const uint32_t product11 = bozo::fmul(ctx, f0Value5, f[20]);
@@ -3780,12 +3780,12 @@ afterSmoothEasyIn11:
         goto zoomEase;
     }
 zoomRate:
-    f[13] = call.read<uint32_t>(0x4f76fc); // 0.04f
+    f[13] = 0x3d23d70au; // 0.04f
 zoomRateClamped:
     call.leave(a1, as<CameraUpdateFrame>(call.sp())->viewOffset16);
 zoomEase:
     f[14] = f[13];
-    f[15] = call.read<uint32_t>(0x4f7700); // 0.01f
+    f[15] = 0x3c23d70au; // 0.01f
     call.leave(s0, call.reg(self) + call.reg(a1));
     f[12] = std::bit_cast<uint32_t>(element<&Camera::eye>(call.reg(s0) + 0x41a0).z);
     f[13] = std::bit_cast<uint32_t>(element<&Camera::eyeTarget>(call.reg(s0) + 0x4160).z);
@@ -4113,7 +4113,7 @@ shorten:
     f[13] = f[21];
     if (bozo::fcond(ctx))
     {
-        f[14] = call.read<uint32_t>(0x4f7704); // 0.13f
+        f[14] = 0x3e051eb8u; // 0.13f
         goto easeDistance;
     }
 lengthen:
@@ -4121,7 +4121,7 @@ lengthen:
     call.leave(a0, as<CameraUpdateFrame>(call.sp())->clippedChaseRangeArray);
     if (!bozo::fcond(ctx))
         goto pullCamera;
-    f[14] = call.read<uint32_t>(0x4f7708); // 0.03f
+    f[14] = 0x3cf5c28fu; // 0.03f
     goto easeDistance;
 noProbeHit:
     {
@@ -4138,9 +4138,9 @@ noProbeHit:
     call.leave(a0, as<CameraUpdateFrame>(call.sp())->clippedChaseRangeArray);
     if (bozo::fcond(ctx))
         goto pullCamera;
-    f[14] = call.read<uint32_t>(0x4f770c); // 0.03f
+    f[14] = 0x3cf5c28fu; // 0.03f
 easeDistance:
-    f[15] = call.read<uint32_t>(0x4f7710); // 0.01f
+    f[15] = 0x3c23d70au; // 0.01f
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn13)) return;
 afterSmoothEasyIn13:
     element<&Camera::clippedChaseRange>(call.reg(s0)) = f[0];
@@ -4237,7 +4237,7 @@ afterMathfAddVector10:
         }
         if (wide(launcherWeapon) != 1ull)
             goto lift;
-        c3_3 = call.read<uint32_t>(0x4f7714); // 3.3f
+        c3_3 = 0x40533333u; // 3.3f
         f[0] = c3_3;
         f[3] = bozo::fadd(ctx, f[3], c3_3);
     }
@@ -4346,9 +4346,9 @@ afterHdHatTest2:
             sum20 = bozo::fadd(ctx, clippedChaseRange5, bodyRearY2);
             f[0] = sum20;
             const uint32_t groundLiftArray2 = as<CameraUpdateFrame>(call.sp())->groundLiftArray;
-            f[14] = call.read<uint32_t>(0x4f7718); // 0.04f
+            f[14] = 0x3d23d70au; // 0.04f
             const uint32_t s0Value16 = groundLiftArray2 + call.reg(s5);
-            f[15] = call.read<uint32_t>(0x4f771c); // 0.01f
+            f[15] = 0x3c23d70au; // 0.01f
             product14 = bozo::fmul(ctx, difference8, sum20);
             f[12] = element<&Camera::groundLift>(s0Value16);
             f[13] = bozo::fdiv(ctx, product14, chaseRange5);
@@ -4393,8 +4393,8 @@ groundEase:
     }
     if (wide(groundBump2) != 0)
         goto bumpUp;
-    f[14] = call.read<uint32_t>(0x4f7720); // 0.04f
-    f[15] = call.read<uint32_t>(0x4f7724); // 0.01f
+    f[14] = 0x3d23d70au; // 0.04f
+    f[15] = 0x3c23d70au; // 0.01f
 groundEaseStore:
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn14)) return;
 afterSmoothEasyIn14:
@@ -4481,10 +4481,10 @@ afterMathfSubVector5:
     {
         const uint32_t vehicle17 = as<CameraUpdateFrame>(call.sp())->vehicle;
         const uint32_t s0Value19 = call.reg(s0) + call.reg(s5);
-        f[14] = call.read<uint32_t>(0x4f7728); // 0.07f
+        f[14] = 0x3d8f5c29u; // 0.07f
         const uint32_t cs6 = as<Vehicle>(vehicle17)->cs;
         f[12] = element<&Camera::pitch>(s0Value19);
-        f[15] = call.read<uint32_t>(0x4f772c); // 0.001f
+        f[15] = 0x3a83126fu; // 0.001f
         f[13] = as<HierCsPool>(cs6)->pitch;
         call.leave(v0, cs6);
         call.leave(a0, vehicle17);
@@ -4506,7 +4506,7 @@ afterSmoothEasyIn15:
     else
     {
     zoomByPitch:
-        c0_349066 = call.read<uint32_t>(0x4f7730); // 0.349066f
+        c0_349066 = 0x3eb2b8c3u; // 0.349066f
         f[0] = c0_349066;
         bozo::fcompare(ctx, bozo::ps2f::lt(c0_349066, f[1]));
         call.leave(s0, call.reg(self) + 0x43b0);
@@ -4524,9 +4524,9 @@ afterSmoothEasyIn15:
         f[13] = bozo::fadd(ctx, quotient5, 0x3f000000u);
     }
 zoomEase2:
-    f[14] = call.read<uint32_t>(0x4f7734); // 0.04f
+    f[14] = 0x3d23d70au; // 0.04f
     call.leave(v0, call.reg(s0) + call.reg(fp));
-    f[15] = call.read<uint32_t>(0x4f7738); // 0.001f
+    f[15] = 0x3a83126fu; // 0.001f
     f[12] = element<&Camera::pitchZoom>(call.reg(v0));
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn16)) return;
 afterSmoothEasyIn16:

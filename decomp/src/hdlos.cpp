@@ -690,8 +690,8 @@ TMB_ROUTINE(0x1d0538, "hdWalkColGrid__Fv", calls, none)
     }
     if (call.callGuest(8, kMemset, kClosestCleared)) return;
 closestCleared:
-    f[27] = call.read<uint32_t>(0x4fa62c); // 0.001f
-    c10000 = call.read<uint32_t>(0x4fa630); // 10000.0f
+    f[27] = 0x3a83126fu; // 0.001f
+    c10000 = 0x461c4000u; // 10000.0f
     f[0] = c10000;
     call.move(a0, sp);
     call.leave(a1, sdata->hdTestPt_4fbecc);

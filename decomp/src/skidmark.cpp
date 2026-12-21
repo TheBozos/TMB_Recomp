@@ -697,24 +697,24 @@ sizeParticle:
         f[1] = as<Vehicle>(self)->absSpeed;
         material3 = static_cast<uint64_t>(static_cast<int16_t>(as<Vehicle>(tire - 0x1c70)->tires[2].material));
         call.leave64(v0, material3);
-        f[0] = call.read<uint32_t>(0x4f8ed8); // 0.075f
+        f[0] = 0x3d99999au; // 0.075f
         call.leave(v1, as<Vehicle>(tire - 0x1c70)->tires[2].material);
         if (material3 == call.reg64(s5))
         {
-            f[0] = call.read<uint32_t>(0x4f8edc); // 0.1f
+            f[0] = 0x3dcccccdu; // 0.1f
         }
         {
             speedMin = bozo::fmul(ctx, f[1], f[0]);
             as<Fx>(call.reg(a0))->speedMin = speedMin;
             const uint32_t v0Value3 = call.reg(v1) << 16;
             v0Value4 = static_cast<uint32_t>(static_cast<int32_t>(v0Value3) >> 16);
-            f[0] = call.read<uint32_t>(0x4f8ee0); // 0.3f
+            f[0] = 0x3e99999au; // 0.3f
             f[1] = as<Vehicle>(self)->absSpeed;
             call.leave(v0, v0Value4);
         }
         if (wide(v0Value4) == call.reg64(s5))
         {
-            f[0] = call.read<uint32_t>(0x4f8ee4); // 0.4f
+            f[0] = 0x3ecccccdu; // 0.4f
         }
         speedMax = bozo::fmul(ctx, f[1], f[0]);
         f[0] = speedMax;
@@ -765,14 +765,14 @@ checkBrake:
 checkSlide:
     absSpeed = as<Vehicle>(self)->absSpeed;
     f[1] = absSpeed;
-    c0_733333 = call.read<uint32_t>(0x4f8ee8); // 0.733333f
+    c0_733333 = 0x3f3bbbbcu; // 0.733333f
     f[0] = c0_733333;
     bozo::fcompare(ctx, bozo::ps2f::lt(c0_733333, absSpeed));
     call.leave(v0, as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->markFlag);
     if (!bozo::fcond(ctx))
         goto checkMark;
     driftVectorX = as<Vehicle>(self)->driftVectorX;
-    c0_15 = call.read<uint32_t>(0x4f8eec); // 0.15f
+    c0_15 = 0x3e19999au; // 0.15f
     f[1] = c0_15;
     f[0] = driftVectorX & 0x7FFFFFFFu;
     bozo::fcompare(ctx, bozo::ps2f::lt(c0_15, f[0]));
@@ -1389,7 +1389,7 @@ materialChecked:
     }
      if (call.callGuest(8, kTimerGetOverloadScale, kLoadChecked)) return;
 loadChecked:
-    c0_8 = call.read<uint32_t>(0x4f8ef0); // 0.8f
+    c0_8 = 0x3f4ccccdu; // 0.8f
     f[1] = c0_8;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], c0_8));
     call.leave(s7, tire + 0x30);
@@ -1967,7 +1967,7 @@ TMB_ROUTINE(0x168ef0, "skidmarkStretchOldSkidMark__7VehicleP8_tireDat", calls, n
                 hierCsPool = v1Value + a0Value3;
                 const uint32_t pitch = as<HierCsPool>(hierCsPool - 0x60)->pitch;
                 const uint32_t difference = bozo::fsub(ctx, yaw, skidMarkHeading);
-                c0_10472 = call.read<uint32_t>(0x4f8ef4); // 0.10472f
+                c0_10472 = 0x3dd67750u; // 0.10472f
                 const uint32_t f0Value = difference & 0x7FFFFFFFu;
                 const uint32_t sum = bozo::fadd(ctx, pitch, f0Value);
                 f[0] = f0Value;

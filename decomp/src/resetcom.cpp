@@ -288,7 +288,7 @@ nextLight:
     // type: s0 ResetKey
     {
         const uint32_t size4 = as<ResetKey>(call.reg(s0))->size;
-        todVersion = call.read<uint32_t>(0x4fa7a4); // 1.4f
+        todVersion = 0x3fb33333u; // 1.4f
         f[0] = todVersion;
         const uint32_t s6Value3 = call.reg(s6) + size4;
         const uint32_t resetObj = resetKey4Saved + s6Value3;
@@ -360,7 +360,7 @@ TMB_ROUTINE(0x1ec920, "write__8resetcomPc", calls, none)
         const uint32_t a1Value2 = static_cast<uint32_t>(resetObj) + 0xc;
         {
             resetCom = call.reg64(a0);
-            const uint32_t c1_2631e09 = call.read<uint32_t>(0x4fa7a8); // 1.2631e+09f
+            const uint32_t c1_2631e09 = 0x4e9692a5u; // 1.2631e+09f
             const uint32_t creator = as<ResetCom>(static_cast<uint32_t>(resetCom))->creator;
             asFloat = bozo::ps2f::fromInt(creator);
             as<ResetObj>(static_cast<uint32_t>(resetObj))->fileVersion = 0x40000000u;
@@ -710,7 +710,7 @@ TMB_ROUTINE(0x1ecbb0, "read__8resetcomPc", calls, none)
     }
     call.open64(0x80, {{s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {ra, 0x70}, {s6, 0x60}, {s0, 0}});
     {
-        f[1] = call.read<uint32_t>(0x4fa7ac); // 1.2631e+09f
+        f[1] = 0x4e9692a5u; // 1.2631e+09f
         const uint64_t resetObj = call.reg64(a1);
         f[0] = as<ResetObj>(static_cast<uint32_t>(resetObj))->magic;
         call.leave64(s2, resetObj);

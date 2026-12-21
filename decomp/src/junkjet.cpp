@@ -149,7 +149,7 @@ TMB_ROUTINE(0x143108, "InitJetAfter__7JunkJet", calls, none)
         f[12] = jetRollSpeed;
         fieldAt<&JunkJet::waypoint>(static_cast<uint32_t>(a0Value) + 0x74) = 1u;
         f[14] = jetRollSpeed;
-        f[13] = call.read<uint32_t>(0x4f8208); // 4.4f
+        f[13] = 0x408ccccdu; // 4.4f
         fieldAt<&JunkJet::jetHalf14>(static_cast<uint32_t>(a0Value) + 0x14) = 0x3f000000u;
         call.leave(at, 0x3f000000);
         call.leave(a0, a0Value2);
@@ -161,9 +161,9 @@ TMB_ROUTINE(0x143108, "InitJetAfter__7JunkJet", calls, none)
 afterMathfSetFVector1:
     {
         f[20] = 0x43480000u;
-        f[12] = call.read<uint32_t>(0x4f820c); // -3640.0f
+        f[12] = 0xc5638000u; // -3640.0f
         const uint32_t a0Value3 = self + 0x80;
-        f[13] = call.read<uint32_t>(0x4f8210); // -3518.0f
+        f[13] = 0xc55be000u; // -3518.0f
         f[14] = 0x43480000u;
         call.leave(at, 0x43480000);
         call.leave(a0, a0Value3);
@@ -173,7 +173,7 @@ afterMathfSetFVector2:
     {
         f[12] = 0xc2fc0000u;
         const uint32_t a0Value4 = self + 0x90;
-        f[13] = call.read<uint32_t>(0x4f8214); // 1690.0f
+        f[13] = 0x44d34000u; // 1690.0f
         f[14] = f[20];
         call.leave(at, 0xc2fc0000u);
         call.leave(a0, a0Value4);
@@ -181,7 +181,7 @@ afterMathfSetFVector2:
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3)) return;
 afterMathfSetFVector3:
     {
-        f[12] = call.read<uint32_t>(0x4f8218); // 2429.0f
+        f[12] = 0x4517d000u; // 2429.0f
         const uint32_t a0Value5 = self + 0xa0;
         f[13] = 0x41980000u;
         f[14] = f[20];
@@ -193,21 +193,21 @@ afterMathfSetFVector4:
     {
         f[12] = 0x40000000u;
         const uint32_t a0Value6 = self + 0xb0;
-        f[13] = call.read<uint32_t>(0x4f821c); // -1917.0f
+        f[13] = 0xc4efa000u; // -1917.0f
         f[14] = f[20];
         call.leave(at, 0x40000000);
         call.leave(a0, a0Value6);
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector5)) return;
 afterMathfSetFVector5:
-    f[12] = call.read<uint32_t>(0x4f8220); // -2620.0f
+    f[12] = 0xc523c000u; // -2620.0f
     call.leave(a0, self + 0xc0);
-    f[13] = call.read<uint32_t>(0x4f8224); // -2456.0f
+    f[13] = 0xc5198000u; // -2456.0f
     f[14] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector6)) return;
 afterMathfSetFVector6:
     {
-        f[12] = call.read<uint32_t>(0x4f8228); // -3190.0f
+        f[12] = 0xc5476000u; // -3190.0f
         f[13] = 0xc3000000u;
         f[14] = 0x44160000u;
         const uint32_t a0Value7 = self + 0xd0;
@@ -217,7 +217,7 @@ afterMathfSetFVector6:
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector7)) return;
 afterMathfSetFVector7:
     {
-        f[12] = call.read<uint32_t>(0x4f822c); // -846.0f
+        f[12] = 0xc4538000u; // -846.0f
         f[13] = 0x43a00000u;
         f[14] = 0xc2700000u;
         const uint32_t a0Value8 = self + 0xe0;
@@ -237,7 +237,7 @@ afterCsCreate:
         {
             const uint32_t cs = fieldAt<&JunkJet::cs>(self + 0x70);
             f[14] = f[20];
-            f[12] = call.read<uint32_t>(0x4f8230); // -2632.0f
+            f[12] = 0xc5248000u; // -2632.0f
             f[13] = 0xc4e00000u;
             const uint32_t a0Value9 = cs + 0x10;
             call.leave(at, 0xc4e00000u);
@@ -248,7 +248,7 @@ afterCsCreate:
         {
             const uint32_t cs2 = fieldAt<&JunkJet::cs>(self + 0x70);
             f[12] = f[21];
-            f[14] = call.read<uint32_t>(0x4f8234); // 0.528486f
+            f[14] = 0x3f074ad7u; // 0.528486f
             f[13] = f[12];
             const uint32_t a0Value10 = cs2 + 0x60;
             call.leave(a0, a0Value10);
@@ -459,7 +459,7 @@ TMB_ROUTINE(0x143310, "UpdateJet__7JunkJet", calls, none)
     f[12] = bozo::fsub(ctx, f[1], f[2]);
     if (bozo::fcond(ctx))
     {
-        f[13] = call.read<uint32_t>(0x4f8238); // 0.01f
+        f[13] = 0x3c23d70au; // 0.01f
     }
      if (call.callGuest(8, kAtan2f, kAfterAtan2f)) return;
 afterAtan2f:
@@ -486,14 +486,14 @@ afterBoundFAngle2:
     cs13 = fieldAt<&JunkJet::cs>(self + 0x70);
     call.leave(v0, cs13);
     f[13] = as<JunkJetUpdateJetFrame>(call.sp())->heading;
-    f[14] = call.read<uint32_t>(0x4f823c); // 0.005f
-    f[15] = call.read<uint32_t>(0x4f8240); // 0.001f
+    f[14] = 0x3ba3d70au; // 0.005f
+    f[15] = 0x3a83126fu; // 0.001f
     f[12] = as<HierCsPool>(cs13)->yaw;
     if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle)) return;
 afterSmoothEasyInAngle:
     cs14 = fieldAt<&JunkJet::cs>(self + 0x70);
     call.leave(v0, cs14);
-    c0_174533 = call.read<uint32_t>(0x4f8244); // 0.174533f
+    c0_174533 = 0x3e32b8c3u; // 0.174533f
     f[1] = c0_174533;
     as<HierCsPool>(cs14)->yaw = f[0];
     turn2 = as<JunkJetUpdateJetFrame>(call.sp())->turn;
@@ -502,13 +502,13 @@ afterSmoothEasyInAngle:
     f[12] = as<HierCsPool>(cs14)->roll;
     if (bozo::fcond(ctx))
     {
-        f[13] = call.read<uint32_t>(0x4f8248); // 0.523599f
+        f[13] = 0x3f060a92u; // 0.523599f
          goto roll;
     }
     f[13] = f[20];
 roll:
-    f[14] = call.read<uint32_t>(0x4f824c); // 0.01f
-    f[15] = call.read<uint32_t>(0x4f8250); // 0.0001f
+    f[14] = 0x3c23d70au; // 0.01f
+    f[15] = 0x38d1b717u; // 0.0001f
      if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn1)) return;
 afterSmoothEasyIn1:
     {
@@ -521,9 +521,9 @@ afterSmoothEasyIn1:
     }
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH1)) return;
 afterMathfRotMatrixRPH1:
-    f[13] = call.read<uint32_t>(0x4f8254); // 6.1f
-    f[14] = call.read<uint32_t>(0x4f8258); // 0.01f
-    f[15] = call.read<uint32_t>(0x4f825c); // 0.001f
+    f[13] = 0x40c33333u; // 6.1f
+    f[14] = 0x3c23d70au; // 0.01f
+    f[15] = 0x3a83126fu; // 0.001f
     f[12] = fieldAt<&JunkJet::jetSpeed>(self + 0x24);
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn2)) return;
 afterSmoothEasyIn2:
@@ -597,7 +597,7 @@ afterMathfCopyVector1:
     {
         f[12] = 0;
         const uint32_t cs8 = as<JunkJet>(self)->cs;
-        f[14] = call.read<uint32_t>(0x4f8260); // 1.5708f
+        f[14] = 0x3fc90fdbu; // 1.5708f
         f[13] = 0u;
         const uint32_t a0Value8 = cs8 + 0x60;
         call.leave(a0, a0Value8);
@@ -624,7 +624,7 @@ afterMathfCopyVector2:
         const uint32_t s1Value = self + 0x104;
         f[12] = 0;
         const uint32_t cs10 = fieldAt<&JunkJet::cs>(self + 0x70);
-        f[14] = call.read<uint32_t>(0x4f8264); // 0.528486f
+        f[14] = 0x3f074ad7u; // 0.528486f
         f[13] = 0u;
         const uint32_t a0Value10 = cs10 + 0x60;
         call.leave(a0, a0Value10);
@@ -778,7 +778,7 @@ TMB_ROUTINE(0x143588, "TakeHit__7JunkJetP8_fvectorii", calls, none)
         }
         if (bozo::fcond(ctx))
         {
-            f[13] = call.read<uint32_t>(0x4f8268); // 0.01f
+            f[13] = 0x3c23d70au; // 0.01f
         }
          if (call.callGuest(8, kAtan2f, kAfterAtan2f)) return;
     afterAtan2f:
@@ -804,7 +804,7 @@ TMB_ROUTINE(0x143588, "TakeHit__7JunkJetP8_fvectorii", calls, none)
         if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle2)) return;
     afterBoundFAngle2:
         turn = as<JunkJetTakeHitFrame>(call.sp())->turn;
-        c0_349066 = call.read<uint32_t>(0x4f826c); // 0.349066f
+        c0_349066 = 0x3eb2b8c3u; // 0.349066f
         f[1] = c0_349066;
         f[0] = turn & 0x7FFFFFFFu;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], c0_349066));
@@ -1032,16 +1032,16 @@ TMB_ROUTINE(0x143728, "UpdateDeath__7JunkJet", calls, none)
     f[12] = bozo::fsub(ctx, crashPointX, positionX);
     if (bozo::fcond(ctx))
     {
-        f[13] = call.read<uint32_t>(0x4f8270); // 0.01f
+        f[13] = 0x3c23d70au; // 0.01f
     }
      if (call.callGuest(8, kAtan2f, kAfterAtan2f1)) return;
 afterAtan2f1:
-    f[23] = call.read<uint32_t>(0x4f8274); // 0.03f
+    f[23] = 0x3cf5c28fu; // 0.03f
     as<JunkJetUpdateDeathFrame>(call.sp())->heading = f[0];
     call.leave(a0, call.sp() + offsetof(JunkJetUpdateDeathFrame, heading));
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle1)) return;
 afterBoundFAngle1:
-    c0_001 = call.read<uint32_t>(0x4f8278); // 0.001f
+    c0_001 = 0x3a83126fu; // 0.001f
     f[22] = c0_001;
     cs20 = as<JunkJet>(junkJetSaved)->cs;
     call.leave(v0, cs20);
@@ -1075,7 +1075,7 @@ afterMathfManhatDist:
     f[12] = f[20];
     if (bozo::fcond(ctx))
     {
-        f[0] = call.read<uint32_t>(0x4f827c); // 0.01f
+        f[0] = 0x3c23d70au; // 0.01f
     }
     f[13] = f[0];
     if (call.callGuest(8, kAtan2f, kAfterAtan2f2)) return;
@@ -1097,7 +1097,7 @@ afterSmoothEasyInAngle2:
     cs22 = as<JunkJet>(junkJetSaved)->cs;
     call.leave(v0, cs22);
     f[14] = f[23];
-    f[13] = call.read<uint32_t>(0x4f8280); // 0.0261799f
+    f[13] = 0x3cd67750u; // 0.0261799f
     f[15] = f[22];
     // type: v0 HierCsPool
     as<HierCsPool>(cs22)->pitch = f[0];
@@ -1353,12 +1353,12 @@ afterHierSetSwitch:
         // type: cs12 HierCsPool
         as<HierCsPool>(cs12)->drawMe = 0;
         f[12] = f[21];
-        f[14] = call.read<uint32_t>(0x4f8284); // 0.05f
+        f[14] = 0x3d4ccccdu; // 0.05f
         const uint32_t cs13 = as<JunkJet>(junkJetSaved)->cs;
         const uint32_t game = sdata->game;
         const uint32_t a3Value = cs13 + 0x60;
         const uint32_t debrisNode = as<JunkJet>(junkJetSaved)->debrisNode;
-        f[15] = call.read<uint32_t>(0x4f8288); // 0.02f
+        f[15] = 0x3ca3d70au; // 0.02f
         const uint32_t a2Value9 = cs13 + 0x10;
         call.leave(at, 0x3f800000);
         call.leave(v0, cs12);
@@ -1589,10 +1589,10 @@ TMB_ROUTINE(0x143c38, "BlowCarsInJetCrash__Fv", calls, none)
     if (call.callGuest(8, kMemset, kAfterMemset)) return;
 afterMemset:
     {
-        f[21] = call.read<uint32_t>(0x4f828c); // 16900.0f
+        f[21] = 0x46840800u; // 16900.0f
         f[0] = 0x3f800000u;
         const uint32_t v0Value = call.sp() + offsetof(BlowCarsInJetCrashFrame, messageFlag3);
-        f[20] = call.read<uint32_t>(0x4f8290); // 8100.0f
+        f[20] = 0x45fd2000u; // 8100.0f
         as<BlowCarsInJetCrashFrame>(call.sp())->hitInfoScale = 0x3f800000u;
         const uint32_t game = sdata->game;
         call.leave(at, 0x3f800000);

@@ -669,7 +669,7 @@ TMB_ROUTINE(0x1cec90, "hdHatTest__FP8_fvectorT0P14ColorUnionType", calls, none)
     if (call.callGuest(8, kMathfCopyVector, kEndSet)) return;
 endSet:
     {
-        cminus10000 = call.read<uint32_t>(0x4fa618); // -10000.0f
+        cminus10000 = 0xc61c4000u; // -10000.0f
         f[21] = cminus10000;
         endPtZ = as<HdHatTestFrame>(call.sp())->endPtZ;
         const uint32_t hdResult_4fbebc2 = call.sp() + offsetof(HdHatTestFrame, terrainResult);
@@ -2508,14 +2508,14 @@ sizeChecked:
     {
         f[0] = 0;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[20], 0u));
-        c0_001 = call.read<uint32_t>(0x4fa624); // 0.001f
+        c0_001 = 0x3a83126fu; // 0.001f
         f[20] = c0_001;
         if (!bozo::fcond(ctx))
         {
             f[3] = bozo::fdiv(ctx, f[21], c0_001);
             goto place;
         }
-        cminus0_001 = call.read<uint32_t>(0x4fa628); // -0.001f
+        cminus0_001 = 0xba83126fu; // -0.001f
         f[20] = cminus0_001;
         f[3] = bozo::fdiv(ctx, f[21], cminus0_001);
     }

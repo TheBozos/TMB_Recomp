@@ -1127,7 +1127,7 @@ group:
     {
         {
             asFloat = bozo::ps2f::fromInt(rotation);
-            c3_14159 = call.read<uint32_t>(0x4f725c); // 3.14159f
+            c3_14159 = 0x40490fdbu; // 3.14159f
             f[0] = c3_14159;
             f[1] = 0x43340000u;
             f[20] = 0;
@@ -1313,7 +1313,7 @@ TMB_ROUTINE(0x108f90, "attractGetClosestPointInGroup__15AttractorPointsP8_fvecto
         const uint64_t a2Value = call.reg64(a2);
         const uint64_t a0Value = call.reg64(a0);
         as<AttractorPointsAttractGetClosestPointInGroupFrame>(call.sp())->savedF20 = f[20];
-        f[20] = call.read<uint32_t>(0x4f7264); // 6.4e+07f
+        f[20] = 0x4c742400u; // 6.4e+07f
         attractNumPoints = fieldAt<&TheGame::attractNumPoints>(static_cast<uint32_t>(a0Value) + 0x248);
         const uint32_t attractPoints = fieldAt<&TheGame::attractPoints>(static_cast<uint32_t>(a0Value));
         call.leave(v1, attractNumPoints);
@@ -1439,7 +1439,7 @@ TMB_ROUTINE(0x109080, "attractGetClosestPointInGroupWithPathToIt__15AttractorPoi
         const uint64_t a2Value = call.reg64(a2);
         const uint64_t a0Value = call.reg64(a0);
         as<AttractorPointsAttractGetClosestPointInGroupWithPathToItFrame>(call.sp())->savedF20 = f[20];
-        f[20] = call.read<uint32_t>(0x4f7268); // 6.4e+07f
+        f[20] = 0x4c742400u; // 6.4e+07f
         attractNumPoints = fieldAt<&TheGame::attractNumPoints>(static_cast<uint32_t>(a0Value) + 0x248);
         const uint32_t attractPoints = fieldAt<&TheGame::attractPoints>(static_cast<uint32_t>(a0Value));
         call.leave(t3, attractNumPoints);
@@ -1642,7 +1642,7 @@ TMB_ROUTINE(0x109228, "attractGetClosestPointThisSideOfPlane__15AttractorPointsP
         as<AttractorPointsAttractGetClosestPointThisSideOfPlaneFrame>(call.sp())->savedF21 = f[21];
         as<AttractorPointsAttractGetClosestPointThisSideOfPlaneFrame>(call.sp())->savedF22 = f[22];
         as<AttractorPointsAttractGetClosestPointThisSideOfPlaneFrame>(call.sp())->savedF20 = f[20];
-        f[21] = call.read<uint32_t>(0x4f726c); // 6.4e+07f
+        f[21] = 0x4c742400u; // 6.4e+07f
         attractNumPoints = fieldAt<&TheGame::attractNumPoints>(static_cast<uint32_t>(a0Value) + 0x248);
         const uint32_t attractPoints = fieldAt<&TheGame::attractPoints>(static_cast<uint32_t>(a0Value));
         call.leave(v1, attractNumPoints);
@@ -1899,7 +1899,7 @@ TMB_ROUTINE(0x109518, "attractGetClosestStartPoint__15AttractorPointsP8_fvector"
         const uint64_t a1Value = call.reg64(a1);
         const uint64_t a0Value = call.reg64(a0);
         as<AttractorPointsAttractGetClosestStartPointFrame>(call.sp())->savedF20 = f[20];
-        f[20] = call.read<uint32_t>(0x4f7270); // 1.23457e+06f
+        f[20] = 0x4996b43eu; // 1.23457e+06f
         attractNumStartPoints = fieldAt<&TheGame::attractNumStartPoints>(static_cast<uint32_t>(a0Value) + 0x24c);
         call.leave(a1, attractNumStartPoints);
         call.leave(s1, 0);
@@ -2332,7 +2332,7 @@ depthDrawn:
     {
         {
             asFloat = bozo::ps2f::fromInt(rotation);
-            c3_14159 = call.read<uint32_t>(0x4f7278); // 3.14159f
+            c3_14159 = 0x40490fdbu; // 3.14159f
             f[0] = c3_14159;
             f[1] = 0x43340000u;
             const uint32_t s0Value = call.sp() + offsetof(AttractorPointsAttractGetRandomPositionInGroupFrame, offsetX);

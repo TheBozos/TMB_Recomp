@@ -1534,11 +1534,11 @@ rated:
             as<Vehicle>(call.reg(s0) - 0x10)->angularStepWord8 = 0;
             goto straight;
         }
-        f[1] = call.read<uint32_t>(0x4f7e60); // 0.45f
+        f[1] = 0x3ee66666u; // 0.45f
         f[0] = as<Vehicle>(call.reg(s2) - 0x300)->yawRate;
         goto turn;
     }
-    f[1] = call.read<uint32_t>(0x4f7e64); // -0.45f
+    f[1] = 0xbee66666u; // -0.45f
 turn:
     {
         angularStepWord8 = bozo::fmul(ctx, f[0], f[1]);
@@ -1589,7 +1589,7 @@ coast:
     f[13] = 0;
     f[14] = as<Vehicle>(call.reg(s2) - 0x300)->brakeBase;
 ease:
-    f[15] = call.read<uint32_t>(0x4f7e68); // 0.001f
+    f[15] = 0x3a83126fu; // 0.001f
      if (call.callGuest(8, kSmoothEasyInTC, kEased)) return;
 eased:
     as<Vehicle>(call.reg(s0) - 0x10)->speed = f[0];
@@ -1844,7 +1844,7 @@ normalized:
 side:
     // type: s2 Vehicle 0x584
     f[22] = f[0];
-    c0_075 = call.read<uint32_t>(0x4f7e6c); // 0.075f
+    c0_075 = 0x3d99999au; // 0.075f
     f[0] = c0_075;
     bozo::fcompare(ctx, bozo::ps2f::lt(c0_075, f[22]));
     call.leave(v0, 1);
@@ -1855,7 +1855,7 @@ side:
     else
     {
         // type: s2 Vehicle 0x584
-        cminus0_075 = call.read<uint32_t>(0x4f7e70); // -0.075f
+        cminus0_075 = 0xbd99999au; // -0.075f
         f[0] = cminus0_075;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[22], cminus0_075));
         call.move(a0, s1);
@@ -1878,9 +1878,9 @@ closest:
         call.leave(a0, vehicle4);
         {
              // type: a0 Vehicle
-            const uint32_t c10000 = call.read<uint32_t>(0x4f7e74); // 10000.0f
+            const uint32_t c10000 = 0x461c4000u; // 10000.0f
             const uint32_t speed2 = as<Vehicle>(vehicle4)->speed;
-            const uint32_t c2500 = call.read<uint32_t>(0x4f7e78); // 2500.0f
+            const uint32_t c2500 = 0x451c4000u; // 2500.0f
             const uint32_t product2 = bozo::fmul(ctx, speed2, speed2);
             const uint32_t product3 = bozo::fmul(ctx, product2, c10000);
             const uint32_t sum3 = bozo::fadd(ctx, product3, c2500);
@@ -1925,7 +1925,7 @@ closest:
             as<Vehicle>(controls - 0x584)->padDriveByte4 = call.reg(v0);
             goto restore;
         }
-        cminus0_7 = call.read<uint32_t>(0x4f7e7c); // -0.7f
+        cminus0_7 = 0xbf333333u; // -0.7f
         f[0] = cminus0_7;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[2], cminus0_7));
         if (!bozo::fcond(ctx))
@@ -2002,7 +2002,7 @@ segmentEnd:
         if (linkCount2 == 3ull)
         {
             f[1] = f[20] & 0x7FFFFFFFu;
-            c0_3 = call.read<uint32_t>(0x4f7e80); // 0.3f
+            c0_3 = 0x3e99999au; // 0.3f
             f[0] = c0_3;
             bozo::fcompare(ctx, bozo::ps2f::lt(c0_3, f[1]));
             if (!bozo::fcond(ctx))
@@ -2279,7 +2279,7 @@ link:
         goto linkCounted;
     }
     {
-        f[24] = call.read<uint32_t>(0x4f7e88); // 0.2f
+        f[24] = 0x3e4ccccdu; // 0.2f
         f[23] = 0x42a00000u;
         const uint32_t fodderDriver = as<Vehicle>(call.reg(s0))->fodderDriver;
         call.leave(at, 0x42a00000);
@@ -2376,7 +2376,7 @@ facing:
         goto nextCarCounted;
     }
     f[1] = f[1] & 0x7FFFFFFFu;
-    c0_7 = call.read<uint32_t>(0x4f7e8c); // 0.7f
+    c0_7 = 0x3f333333u; // 0.7f
     f[0] = c0_7;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], c0_7));
 blocked:

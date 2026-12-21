@@ -2259,7 +2259,7 @@ stated:
 followPoints:
     call.move(a0, s0);
     call.move(a2, s1);
-    f[21] = call.read<uint32_t>(0x4f7fb0); // 0.0001f
+    f[21] = 0x38d1b717u; // 0.0001f
     call.leave(a1, call.reg(a1) + 0x10);
     if (call.callGuest(8, kGetHeading, kHeading)) return;
 heading:
@@ -2283,8 +2283,8 @@ headingBounded:
     f[12] = as<Helicopter>(self)->turnRate;
     headingError3 = headingError2 & 0x7FFFFFFFu;
     f[0] = headingError3;
-    f[13] = call.read<uint32_t>(0x4f7fb4); // 0.03f
-    f[14] = call.read<uint32_t>(0x4f7fb8); // 0.008f
+    f[13] = 0x3cf5c28fu; // 0.03f
+    f[14] = 0x3c03126fu; // 0.008f
     as<HelicopterUpdateFrame>(call.sp())->headingError = headingError3;
     if (call.callGuest(8, kSmoothEasyInTC, kTurnRateEased)) return;
 turnRateEased:
@@ -2337,7 +2337,7 @@ pointDistance:
     f[1] = as<HelicopterUpdateFrame>(call.sp())->headingError;
     if (!bozo::fcond(ctx))
         goto far;
-    c0_523599 = call.read<uint32_t>(0x4f7fbc); // 0.523599f
+    c0_523599 = 0x3f060a92u; // 0.523599f
     f[0] = c0_523599;
     bozo::fcompare(ctx, bozo::ps2f::lt(c0_523599, f[1]));
     if (!bozo::fcond(ctx))
@@ -2354,17 +2354,17 @@ pointDistance:
             if (!c)
             {
                 f[15] = f[21];
-                f[13] = call.read<uint32_t>(0x4f7fc0); // -0.0872665f
-                f[14] = call.read<uint32_t>(0x4f7fc4); // 0.005f
+                f[13] = 0xbdb2b8c3u; // -0.0872665f
+                f[14] = 0x3ba3d70au; // 0.005f
                 f[12] = as<HierCsPool>(model10)->pitch;
                 goto easePitchNear;
             }
         }
     }
-    f[13] = call.read<uint32_t>(0x4f7fc8); // 0.174533f
+    f[13] = 0x3e32b8c3u; // 0.174533f
     f[12] = as<HierCsPool>(call.reg(v0))->pitch;
-    f[14] = call.read<uint32_t>(0x4f7fcc); // 0.015f
-    f[15] = call.read<uint32_t>(0x4f7fd0); // 0.0001f
+    f[14] = 0x3c75c28fu; // 0.015f
+    f[15] = 0x38d1b717u; // 0.0001f
 easePitchNear:
      if (call.callGuest(8, kSmoothEasyInTC, kPitchEasedNear)) return;
 pitchEasedNear:
@@ -2377,13 +2377,13 @@ pitchEasedNear:
     }
     if (wide(tooLow) != 0)
         goto checkErrorLoaded;
-    f[13] = call.read<uint32_t>(0x4f7fd4); // 1.22222f
-    f[14] = call.read<uint32_t>(0x4f7fd8); // 0.02f
-    f[15] = call.read<uint32_t>(0x4f7fdc); // 0.0001f
+    f[13] = 0x3f9c71c7u; // 1.22222f
+    f[14] = 0x3ca3d70au; // 0.02f
+    f[15] = 0x38d1b717u; // 0.0001f
     f[12] = as<Helicopter>(self)->speed;
     goto easeSpeed;
 far:
-    c0_5235992 = call.read<uint32_t>(0x4f7fe0); // 0.523599f
+    c0_5235992 = 0x3f060a92u; // 0.523599f
     f[0] = c0_5235992;
     bozo::fcompare(ctx, bozo::ps2f::lt(c0_5235992, f[1]));
     tooLow3 = as<Helicopter>(self)->tooLow;
@@ -2397,17 +2397,17 @@ far:
                 goto pitchBack;
         }
         f[15] = f[21];
-        f[13] = call.read<uint32_t>(0x4f7fe4); // -0.0872665f
-        f[14] = call.read<uint32_t>(0x4f7fe8); // 0.005f
+        f[13] = 0xbdb2b8c3u; // -0.0872665f
+        f[14] = 0x3ba3d70au; // 0.005f
         f[12] = as<HierCsPool>(call.reg(v0))->pitch;
         if (call.callGuest(8, kSmoothEasyInTC, kPitchEasedFar)) return;
     pitchEasedFar:
         model11 = as<Helicopter>(self)->model;
         call.leave(v0, model11);
         f[15] = f[21];
-        f[13] = call.read<uint32_t>(0x4f7fec); // 1.22222f
+        f[13] = 0x3f9c71c7u; // 1.22222f
         as<HierCsPool>(model11)->pitch = f[0];
-        f[14] = call.read<uint32_t>(0x4f7ff0); // 0.02f
+        f[14] = 0x3ca3d70au; // 0.02f
         f[12] = as<Helicopter>(self)->speed;
         goto easeSpeed;
     }
@@ -2419,8 +2419,8 @@ far:
     }
 pitchBack:
     f[15] = f[21];
-    f[13] = call.read<uint32_t>(0x4f7ff4); // 0.0872665f
-    f[14] = call.read<uint32_t>(0x4f7ff8); // 0.005f
+    f[13] = 0x3db2b8c3u; // 0.0872665f
+    f[14] = 0x3ba3d70au; // 0.005f
     f[12] = as<HierCsPool>(call.reg(v0))->pitch;
     if (call.callGuest(8, kSmoothEasyInTC, kPitchEasedTurning)) return;
 pitchEasedTurning:
@@ -2430,8 +2430,8 @@ pitchEasedTurning:
     goto checkError;
 cruise:
     f[15] = f[21];
-    f[13] = call.read<uint32_t>(0x4f7ffc); // -0.305433f
-    f[14] = call.read<uint32_t>(0x4f8000); // 0.01f
+    f[13] = 0xbe9c61abu; // -0.305433f
+    f[14] = 0x3c23d70au; // 0.01f
     f[12] = as<HierCsPool>(call.reg(v0))->pitch;
     if (call.callGuest(8, kSmoothEasyInTC, kPitchEasedCruise)) return;
 pitchEasedCruise:
@@ -2439,9 +2439,9 @@ pitchEasedCruise:
     call.leave(v0, model13);
     {
         const uint32_t f15Value = f[21];
-        const uint32_t c0_0244444 = call.read<uint32_t>(0x4f8004); // 0.0244444f
+        const uint32_t c0_0244444 = 0x3cc83fb7u; // 0.0244444f
         as<HierCsPool>(model13)->pitch = f[0];
-        const uint32_t c0_005 = call.read<uint32_t>(0x4f8008); // 0.005f
+        const uint32_t c0_005 = 0x3ba3d70au; // 0.005f
         const uint32_t topSpeed = as<Helicopter>(self)->topSpeed;
         const uint32_t speed = as<Helicopter>(self)->speed;
         const uint32_t product = bozo::fmul(ctx, topSpeed, c0_0244444);
@@ -2458,7 +2458,7 @@ speedEased:
 checkError:
     f[1] = as<HelicopterUpdateFrame>(call.sp())->headingError;
 checkErrorLoaded:
-    c0_5235993 = call.read<uint32_t>(0x4f800c); // 0.523599f
+    c0_5235993 = 0x3f060a92u; // 0.523599f
     f[0] = c0_5235993;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], c0_5235993));
     if (!bozo::fcond(ctx))
@@ -2468,9 +2468,9 @@ checkErrorLoaded:
     }
     model14 = as<Helicopter>(self)->model;
     call.leave(v0, model14);
-    c0_0052 = call.read<uint32_t>(0x4f8010); // 0.005f
+    c0_0052 = 0x3ba3d70au; // 0.005f
     f[20] = c0_0052;
-    c0_001 = call.read<uint32_t>(0x4f8014); // 0.001f
+    c0_001 = 0x3a83126fu; // 0.001f
     f[21] = c0_001;
     f[12] = as<HierCsPool>(model14)->positionX;
     f[14] = c0_0052;
@@ -2502,7 +2502,7 @@ attack:
     }
     if (wide(v1Value) == 0)
     {
-        turnRate = call.read<uint32_t>(0x4f8018); // 0.0001f
+        turnRate = 0x38d1b717u; // 0.0001f
         f[0] = turnRate;
         as<Helicopter>(self)->attackCooldown = call.reg(a3);
         as<Helicopter>(self)->turnRate = turnRate;
@@ -2520,7 +2520,7 @@ attack:
     }
     if (call.callGuest(8, kMathfRotationFromPointToPoint, kFacing)) return;
 facing:
-    facingPitch = call.read<uint32_t>(0x4f801c); // -0.523599f
+    facingPitch = 0xbf060a92u; // -0.523599f
     f[1] = facingPitch;
     facingPitch2 = as<HelicopterUpdateFrame>(call.sp())->facingPitch;
     f[0] = facingPitch2;
@@ -2546,7 +2546,7 @@ facing:
     if (call.callGuest(8, kBoundFAngle, kErrorBounded)) return;
 errorBounded:
     headingError4 = as<HelicopterUpdateFrame>(call.sp())->headingError;
-    c1_5708 = call.read<uint32_t>(0x4f8020); // 1.5708f
+    c1_5708 = 0x3fc90fdbu; // 1.5708f
     f[1] = c1_5708;
     headingError5 = headingError4 & 0x7FFFFFFFu;
     f[0] = headingError5;
@@ -2556,7 +2556,7 @@ errorBounded:
     {
         speed3 = as<Helicopter>(self)->speed;
         f[1] = speed3;
-        c0_366667 = call.read<uint32_t>(0x4f8024); // 0.366667f
+        c0_366667 = 0x3ebbbbbcu; // 0.366667f
         f[0] = c0_366667;
         bozo::fcompare(ctx, bozo::ps2f::lt(speed3, c0_366667));
         if (!bozo::fcond(ctx))
@@ -2565,11 +2565,11 @@ errorBounded:
             goto pitchOnly;
         }
     }
-    c0_0001 = call.read<uint32_t>(0x4f8028); // 0.0001f
+    c0_0001 = 0x38d1b717u; // 0.0001f
     f[20] = c0_0001;
     f[12] = as<Helicopter>(self)->turnRate;
-    f[13] = call.read<uint32_t>(0x4f802c); // 0.02f
-    f[14] = call.read<uint32_t>(0x4f8030); // 0.003f
+    f[13] = 0x3ca3d70au; // 0.02f
+    f[14] = 0x3b449ba6u; // 0.003f
     f[15] = c0_0001;
     if (call.callGuest(8, kSmoothEasyInTC, kAttackTurnRateEased)) return;
 attackTurnRateEased:
@@ -2585,7 +2585,7 @@ attackYawEased:
     model18 = as<Helicopter>(self)->model;
     call.leave(v0, model18);
     f[15] = f[20];
-    f[14] = call.read<uint32_t>(0x4f8034); // 0.01f
+    f[14] = 0x3c23d70au; // 0.01f
     as<HierCsPool>(model18)->yaw = f[0];
     f[12] = as<HierCsPool>(model18)->pitch;
     f[13] = as<HelicopterUpdateFrame>(call.sp())->facingPitch;
@@ -2604,11 +2604,11 @@ attackRotated:
      goto attackMatrix;
 pitchOnly:
     // type: v0 HierCsPool
-    turnRate2 = call.read<uint32_t>(0x4f8038); // 0.0001f
+    turnRate2 = 0x38d1b717u; // 0.0001f
     f[15] = turnRate2;
     as<Helicopter>(self)->turnRate = turnRate2;
-    f[13] = call.read<uint32_t>(0x4f803c); // 0.0872665f
-    f[14] = call.read<uint32_t>(0x4f8040); // 0.01f
+    f[13] = 0x3db2b8c3u; // 0.0872665f
+    f[14] = 0x3c23d70au; // 0.01f
     f[12] = as<HierCsPool>(call.reg(v0))->pitch;
     if (call.callGuest(8, kSmoothEasyInAngleTC, kAttackPitchOnly)) return;
 attackPitchOnly:
@@ -2624,10 +2624,10 @@ attackPitchOnly:
     if (call.callGuest(8, kMathfRotMatrixRPH, kAttackMatrix)) return;
 attackMatrix:
     {
-        const uint32_t c0_015 = call.read<uint32_t>(0x4f8044); // 0.015f
+        const uint32_t c0_015 = 0x3c75c28fu; // 0.015f
         const uint32_t speed2 = as<Helicopter>(self)->speed;
         const uint32_t product2 = bozo::fmul(ctx, f[21], c0_015);
-        c0_05 = call.read<uint32_t>(0x4f8048); // 0.05f
+        c0_05 = 0x3d4ccccdu; // 0.05f
         const uint32_t difference3 = bozo::fsub(ctx, speed2, product2);
         bozo::fcompare(ctx, bozo::ps2f::lt(difference3, c0_05));
         as<Helicopter>(self)->speed = difference3;
@@ -3037,8 +3037,8 @@ byState:
                 f[13] = f[21];
             }
         }
-        f[14] = call.read<uint32_t>(0x4f8088); // 0.005f
-        f[15] = call.read<uint32_t>(0x4f808c); // 0.001f
+        f[14] = 0x3ba3d70au; // 0.005f
+        f[15] = 0x3a83126fu; // 0.001f
         f[12] = as<HierCsPool>(call.reg(v1))->positionZ;
     }
     else
@@ -3057,11 +3057,11 @@ byState:
         }
         else
         {
-            c0_001 = call.read<uint32_t>(0x4f8090); // 0.001f
+            c0_001 = 0x3a83126fu; // 0.001f
             f[20] = c0_001;
             f[12] = as<Helicopter>(self)->climbRate;
             f[13] = 0;
-            f[14] = call.read<uint32_t>(0x4f8094); // 0.1f
+            f[14] = 0x3dcccccdu; // 0.1f
             f[15] = c0_001;
             if (call.callGuest(8, kSmoothEasyInTC, kClimbRateEased)) return;
         climbRateEased:
@@ -3070,7 +3070,7 @@ byState:
             model8 = as<Helicopter>(self)->model;
             call.leave(v0, model8);
             f[15] = f[20];
-            f[14] = call.read<uint32_t>(0x4f8098); // 0.01f
+            f[14] = 0x3c23d70au; // 0.01f
             f[12] = as<HierCsPool>(model8)->positionZ;
             if (call.callGuest(8, kSmoothEasyInTC, kClimbed)) return;
         climbed:
@@ -3089,9 +3089,9 @@ byState:
         }
         else
         {
-            f[13] = call.read<uint32_t>(0x4f809c); // 0.244444f
-            f[14] = call.read<uint32_t>(0x4f80a0); // 0.03f
-            f[15] = call.read<uint32_t>(0x4f80a4); // 0.001f
+            f[13] = 0x3e7a4fa5u; // 0.244444f
+            f[14] = 0x3cf5c28fu; // 0.03f
+            f[15] = 0x3a83126fu; // 0.001f
             f[12] = as<Helicopter>(self)->speed;
             if (call.callGuest(8, kSmoothEasyInTC, kSlowed)) return;
         slowed:
@@ -3113,8 +3113,8 @@ byState:
         }
         else
         {
-            f[14] = call.read<uint32_t>(0x4f80a8); // 0.01f
-            f[15] = call.read<uint32_t>(0x4f80ac); // 0.001f
+            f[14] = 0x3c23d70au; // 0.01f
+            f[15] = 0x3a83126fu; // 0.001f
             f[12] = as<Helicopter>(self)->climbRate;
             if (call.callGuest(8, kSmoothEasyInTC, kDescentRateEased)) return;
         descentRateEased:
@@ -3122,10 +3122,10 @@ byState:
             call.leave(v1, as<Helicopter>(self)->model);
             goto climb;
         }
-        c0_0012 = call.read<uint32_t>(0x4f80b0); // 0.001f
+        c0_0012 = 0x3a83126fu; // 0.001f
         f[20] = c0_0012;
         f[13] = 0;
-        f[14] = call.read<uint32_t>(0x4f80b4); // 0.04f
+        f[14] = 0x3d23d70au; // 0.04f
         f[15] = c0_0012;
         if (call.callGuest(8, kSmoothEasyInTC, kLevelRateEased)) return;
     levelRateEased:
@@ -3134,7 +3134,7 @@ byState:
         model10 = as<Helicopter>(self)->model;
         call.leave(v0, model10);
         f[15] = f[20];
-        f[14] = call.read<uint32_t>(0x4f80b8); // 0.03f
+        f[14] = 0x3cf5c28fu; // 0.03f
         f[12] = as<HierCsPool>(model10)->positionZ;
     }
      if (call.callGuest(8, kSmoothEasyInTC, kHeightEased)) return;
@@ -3145,7 +3145,7 @@ heightEased:
     goto climb;
 rise:
     {
-        const uint32_t c0_03 = call.read<uint32_t>(0x4f80bc); // 0.03f
+        const uint32_t c0_03 = 0x3cf5c28fu; // 0.03f
         const uint32_t sum7 = bozo::fadd(ctx, f[0], c0_03);
         as<Helicopter>(self)->climbRate = sum7;
         f[0] = sum7;
@@ -3163,7 +3163,7 @@ climb:
         topSpeed = as<Helicopter>(self)->topSpeed;
         call.leave(v0, 1);
         {
-            const uint32_t c0_0244444 = call.read<uint32_t>(0x4f80c0); // 0.0244444f
+            const uint32_t c0_0244444 = 0x3cc83fb7u; // 0.0244444f
             sdata->o__tmp_0_817 = 1u;
             const uint32_t product5 = bozo::fmul(ctx, topSpeed, c0_0244444);
             sdata->MAX_V_816 = product5;

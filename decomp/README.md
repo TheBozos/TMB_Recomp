@@ -391,6 +391,7 @@ body of a `for` without braces): v65's first run missed that in `uiFlashButtonLe
 | flocals, fdead, forward (floats) | float registers: 1,727 runs as 8,901 named locals with their last values written back, 3,617 later reads carried, 661 dead float writes (first run: a compound `f[1] &=` read as a read; a lambda's `};` scanned past) | v72 |
 | capture (floats) | 5,280 float values read again named (field loaded, field stored to, or the op: `speedCap = bozo::fmul(...); f[1] = speedCap;`), 6,055 reads carried, 1,737 dead float writes | v73 |
 | all of them again | converged: 17 saved, 23 renames, 454 constants propagated, 28 tails | v74 |
+| literals | 3,344 constants read from .lit4/.rodata as the words the executable holds (`0x3ca3d70au // 0.02f`): no guest read left for them | v75 |
 
 ## Done
 

@@ -3155,9 +3155,8 @@ usbChecked:
             }
             bozo::div(ctx->hi, ctx->lo, a0Value2, 0x75u);
             {
-                const uint32_t v1Value6 = 0x670000u + 0x460;
                 const uint32_t a3Value = call.reg(s2) << 2;
-                const uint32_t v1Value7 = a3Value + v1Value6;
+                const uint32_t v1Value7 = a3Value + sym::oldTurnVal.address;
                 lgCombo = element<&GameBss::lgCombo>(v1Value7);
                 call.leave(v0, 0xffffff80u);
                 call.leave(v1, v1Value7);

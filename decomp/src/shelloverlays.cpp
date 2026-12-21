@@ -6842,7 +6842,7 @@ TMB_ROUTINE(0x1652b8, "selectNextMultPlayBattleLevel__FP13_shellOverlay", calls,
         const uint32_t v0Value10 = call.reg(a3) + v0Value9;
         // type: v0Value10 ShellInfo 0x1a1cc
         levelLocked5 = element<&ShellInfo::levelLocked>(v0Value10);
-        s0Value = 0x10000ull | 0x8000ull;
+        s0Value = 0x18000ull;
         call.leave(v0, v0Value10);
         call.leave(v1, levelLocked5);
         call.leave64(s0, s0Value);

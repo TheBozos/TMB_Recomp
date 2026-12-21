@@ -153,7 +153,7 @@ TMB_ROUTINE(0x1fed98, "voBufCreate__FP5VoBufP6VoDataP5VoTagi", calls, none)
         {
     clearTag:
             {
-                v0Value = 0x80000ull | 0x5740ull;
+                v0Value = 0x85740ull;
                 call.leave64(v0, v0Value);
             }
             call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), static_cast<uint32_t>(v0Value)));
@@ -230,7 +230,7 @@ disableInterrupts:
     }
     {
         voBuf2 = element<&GameData::voBuf>(call.reg(a1) + 0x8);
-        v0Value = 0x80000ull | 0x5740ull;
+        v0Value = 0x85740ull;
         call.leave64(v0, v0Value);
         call.leave(v1, voBuf2);
         call.leave(a0, 2);

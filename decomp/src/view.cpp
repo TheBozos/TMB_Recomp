@@ -1906,10 +1906,9 @@ packetSet:
             f[9] = product19;
             f[10] = product21;
         }
-        const uint32_t s6Value = 0x230000u + 0x50;
         call.write<uint32_t>(0x230000u + 0x50, f[9]);
-        call.write<uint32_t>(s6Value + 8, f[4]);
-        call.write<uint32_t>(s6Value + 4, f[10]);
+        call.write<uint32_t>(0x230050u + 8, f[4]);
+        call.write<uint32_t>(0x230050u + 4, f[10]);
         call.leave(at, 0x3f800000);
         call.leave(v0, 0x2336d8u);
         call.leave(v1, 0x230000u);
@@ -1921,7 +1920,7 @@ packetSet:
         worldContext = call.reg(s1);
         call.leave(s2, s2Value5);
         call.leave(s3, s3Value);
-        call.leave(s6, s6Value);
+        call.leave(s6, 0x230050u);
     }
     if (call.callGuest(8, kTodActive, kTodChecked)) return;
 todChecked:
@@ -2090,7 +2089,7 @@ TMB_ROUTINE(0x1fd318, "viewSetSkyEntry__FP9_hierheadi", calls, none)
         call.leave(v1, as<hierhead>(call.reg(s1))->word);
     }
     {
-        a0Value2 = 0x30000ull | 0xff80ull;
+        a0Value2 = 0x3ff80ull;
         v0Value = call.reg64(v1) & a0Value2;
         const uint64_t v1Value = call.reg64(v1) & a0Value2;
         call.leave64(v0, v0Value);

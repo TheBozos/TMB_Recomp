@@ -647,7 +647,7 @@ write:
         const uint64_t v0Value4 = v0Value3 | 0x183ull;
         const uint64_t v0Value5 = v0Value4 << 16;
         const uint64_t v0Value6 = v0Value5 | 0x227cull;
-        a1Value = 0x1800000ull | 0x27cull;
+        a1Value = 0x180027cull;
         const uint32_t t0Value = call.reg(t0) - 0x1;
         a2Value = call.reg64(a2) << 32;
         call.leave64(v0, v0Value6);

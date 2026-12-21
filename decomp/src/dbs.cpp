@@ -506,7 +506,7 @@ TMB_ROUTINE(0x1c0c28, "dbsRelocateViaPtrListFile__Fi10_vramAddrs", calls, none)
         return;
     }
     {
-        t4Value = 0x10000ull | 0x110ull;
+        t4Value = 0x10110ull;
         call.leave(v0, 0x10000);
         call.leave(v1, 0x4f0000);
         call.leave64(t4, t4Value);
@@ -926,7 +926,7 @@ checkEnd:
     }
 done:
     {
-        t4Value2 = 0x10000ull | 0x110ull;
+        t4Value2 = 0x10110ull;
         const uint32_t t5Value2 = static_cast<uint32_t>(t4Value2) + call.sp();
         const uint64_t raValue = call.read<uint64_t>(t5Value2 - 0x10);
         const uint64_t fpValue = call.read<uint64_t>(t5Value2 - 0x20);

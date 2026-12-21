@@ -380,7 +380,7 @@ copyGroup:
     if (call.callGuest(8, kMemcpy, kPointsCopied)) return;
 pointsCopied:
     {
-        v1Value3 = 0x7150000ull | 0x2000ull;
+        v1Value3 = 0x7152000ull;
         call.leave64(v1, v1Value3);
     }
     if (call.reg64(version) != v1Value3)

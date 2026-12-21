@@ -258,7 +258,7 @@ afterF204a68:
     }
     {
         a1Value2 = 0 | 0xea60ull;
-        a0Value3 = 0x30000ull | 0x2000ull;
+        a0Value3 = 0x32000ull;
         call.leave(v1, 0x10000);
         call.leave64(a0, a0Value3);
         call.leave64(a1, a1Value2);

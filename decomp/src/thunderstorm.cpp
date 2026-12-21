@@ -428,7 +428,7 @@ afterMathfAddVector2:
                 f[3] = as<ThunderstormUpdateFrame>(call.sp())->cloudX;
                 lightningTarget = element<&GameData::lightningTarget>(v1Value5);
                 f[5] = 0x3e4ccccdu; // 0.2f
-                v0Value13 = 0x41c60000ull | 0x4e6dull;
+                v0Value13 = 0x41c64e6dull;
                 f[0] = std::bit_cast<uint32_t>(as<FVector>(lightningTarget)->x);
                 call.leave64(v0, v0Value13);
                 call.leave(v1, v1Value5);

@@ -10498,7 +10498,7 @@ TMB_ROUTINE(0x13cc90, "updateHUDPosition__3Hud", calls, none)
     call.open64(0x130, {{self, 0xc0}, {ra, 0x120}, {fp, 0x110}, {radarCs, 0x100}, {s6, 0xf0}, {players, 0xe0}, {s4, 0xd0}, {s2, 0xb0}, {s1, 0xa0}, {s0, 0x90}});
     {
         game = sdata->game;
-        v1Value = 0x1a0000ull | 0x8000ull;
+        v1Value = 0x1a8000ull;
         call.leave(v0, game);
         call.leave64(v1, v1Value);
     }
@@ -10880,7 +10880,7 @@ placeWeapon:
                 t0Value = call.reg(t0) + 1;
                 // type: hudRadarCS2 HierCsPool
                 as<HierCsPool>(hudRadarCS2)->drawMe = 0;
-                a3Value = 0x1a0000ull | 0x8000ull;
+                a3Value = 0x1a8000ull;
                 call.leave(a0, a0Value2);
                 call.leave(a1, hudRadarCS2);
                 call.leave64(a3, a3Value);

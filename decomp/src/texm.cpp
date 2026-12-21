@@ -3169,7 +3169,7 @@ TMB_ROUTINE(0x1f8868, "texmInit__F10_vramAddrs", calls, none)
     }
     call.open64(0x30, {{s1, 0x10}, {ra, 0x20}});
     {
-        v0Value = 0x80000ull | 0x2a00ull;
+        v0Value = 0x82a00ull;
         a0Value = call.reg64(a0);
         as<TexmInitFrame>(call.sp())->savedS0 = call.reg64(s0);
         call.leave64(v0, v0Value);
@@ -3210,7 +3210,7 @@ counted:
     }
     {
         const uint64_t v0Value2 = call.reg64(v0) | 0x2a00ull;
-        v1Value = 0x1b70000ull | 0xfff0ull;
+        v1Value = 0x1b7fff0ull;
         v0Value3 = call.reg64(s1) ^ v0Value2;
         const uint64_t savedRa = as<TexmInitFrame>(call.sp())->savedRa;
         call.leave64(v0, v0Value3);

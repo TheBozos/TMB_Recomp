@@ -2530,7 +2530,7 @@ TMB_ROUTINE(0x15f860, "EvaluateEnduranceStatus__5Shelli", calls, none)
             goto notKill;
     }
     {
-        a2Value2 = 0x10000ull | 0x8000ull;
+        a2Value2 = 0x18000ull;
         a0Value3 = self + static_cast<uint32_t>(a2Value2);
         // type: a0Value3 ShellInfo 0x18000
         const uint32_t enduranceAiIndex = fieldAt<&ShellInfo::enduranceAiIndex>(a0Value3 + 0x1e34);

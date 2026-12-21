@@ -120,7 +120,7 @@ afterReportMissing:
 checkVersion:
     {
         version = as<HeliPointFile>(0x900000u)->version;
-        a0Value2 = 0x1020000ull | 0x2001ull;
+        a0Value2 = 0x1022001ull;
         const uint32_t s4Value = call.reg(v0) + 0x1a9c20u;
         call.leave64(v1, 0x1a9c20ull);
         call.leave64(a0, a0Value2);
@@ -143,7 +143,7 @@ checkVersion:
             // type: heliPointFile HeliPointFile
             const uint32_t pointCount = as<HeliPointFile>(0x900000u)->pointCount;
             fieldAt<&Helicopters::pointCount>(call.reg(s4) + 0x13) = pointCount;
-            s0Value2 = 0x900000ull | 0x5ull;
+            s0Value2 = 0x900005ull;
             const uint32_t a0Value3 = call.reg(s4) + 0x20;
             v0Value3 = wide(pointCount) & 0xffull;
             const uint32_t s5Value = call.reg(s4) + 4;

@@ -426,7 +426,7 @@ TMB_ROUTINE(0x209a60, "_initRefImages", leaf, none)
         picHeight = fieldAt<&GameData::picHeight>(0x4e0000u + 0x21d0);
         // o_picHeight;
         as<_initRefImagesFrame>(call.sp())->savedS0 = call.reg64(s0);
-        t6Value = 0xfff0000ull | 0xffffull;
+        t6Value = 0xfffffffull;
         call.leave(v0, picHeight);
         call.leave64(t6, t6Value);
     }
@@ -1487,7 +1487,7 @@ idle1:
     if (call.callGuest(8, kWaitIpuIdle, kIdle2)) return;
 idle2:
     {
-        v0Value2 = 0xfff0000ull | 0xffffull;
+        v0Value2 = 0xfffffffull;
         call.leave64(v0, v0Value2);
         call.leave64(v1, 0x1000b410ull);
     }

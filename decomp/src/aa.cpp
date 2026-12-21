@@ -536,7 +536,7 @@ haveDef:
     call.leave(t5, 0x4a);
     as<Fb1Packet>(call.reg(packet0) + 0x18)->tex1Reg = tex1Reg2;
     {
-        spriteTag = 0x50000ull | 0x3531ull;
+        spriteTag = 0x53531ull;
         call.leave64(a2, spriteTag);
     }
     as<Fb1Packet>(call.reg(packet0) + 0x8)->alpha = 0x42ull;

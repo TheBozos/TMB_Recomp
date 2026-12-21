@@ -833,8 +833,7 @@ checkFlagged:
         if (!c)
         {
             {
-                const uint64_t v0Value23 = 0x30000ull | 0xff80ull;
-                v0Value24 = call.reg64(a0) & v0Value23;
+                v0Value24 = call.reg64(a0) & 0x3ff80ull;
             }
             {
                 const bool c = v0Value24 == 0;

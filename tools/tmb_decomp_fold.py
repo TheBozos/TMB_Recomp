@@ -12,6 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from tmb_decomp_locals import load_symbols, symbolic  # noqa: E402
 
 LIT = r'(0x[0-9a-fA-F]+|\d+)(u|ull|ll)?'
+BARE = re.compile(r'^(\s*[a-z]\w* = )' + LIT + r' ([|+^]) ' + LIT + r';(.*)$')
 PAIR = re.compile(r'^(\s*(?:const\s+)?(uint32_t|uint64_t)\s+\w+\s*=\s*)' + LIT + r' ([|+^]) ' + LIT + r';(.*)$')
 
 
@@ -21,7 +22,10 @@ def process(path, stats):
     for k, l in enumerate(lines):
         m = PAIR.match(l)
         if not m:
-            continue
+            a = BARE.match(l)
+            if not a or a[3] != a[6] or a[3] not in ('u', 'ull'):
+                continue
+            m = [None, a[1], 'uint64_t' if a[3] == 'ull' else 'uint32_t', a[2], a[3], a[4], a[5], a[6], a[7]]
         t = m[2]
         x, y = int(m[3], 0), int(m[6], 0)
         op = m[5]

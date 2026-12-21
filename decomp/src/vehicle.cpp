@@ -15417,7 +15417,7 @@ TMB_ROUTINE(0x1af4c0, "vehicleCheckForCombos__7Vehicle", calls, none)
         }
     }
     {
-        v0Value2 = 0x2080000ull | 0x808ull;
+        v0Value2 = 0x2080808ull;
     }
     {
         const bool c = call.reg64(v1) == v0Value2;
@@ -15431,7 +15431,7 @@ TMB_ROUTINE(0x1af4c0, "vehicleCheckForCombos__7Vehicle", calls, none)
         if (!c)
         {
             {
-                v0Value3 = 0x50000ull | 0x505ull;
+                v0Value3 = 0x50505ull;
             }
             {
                 const bool c = call.reg64(v1) == v0Value3;
@@ -15445,7 +15445,7 @@ TMB_ROUTINE(0x1af4c0, "vehicleCheckForCombos__7Vehicle", calls, none)
                 if (!c)
                 {
                     {
-                        v0Value4 = 0x10000ull | 0x304ull;
+                        v0Value4 = 0x10304ull;
                     }
                     {
                         const bool c = call.reg64(v1) == v0Value4;
@@ -15493,7 +15493,7 @@ TMB_ROUTINE(0x1af4c0, "vehicleCheckForCombos__7Vehicle", calls, none)
         if (!c)
         {
             {
-                v0Value5 = 0x4030000ull | 0x705ull;
+                v0Value5 = 0x4030705ull;
             }
             {
                 const bool c = call.reg64(v1) == v0Value5;
@@ -16884,7 +16884,7 @@ combo7010701:
         as<Combo>(call.reg(v1))->unlockCodeArmed = call.reg(v0);
         game12 = sdata->game;
         playerIndex = as<Vehicle>(self)->playerIndex;
-        v1Value10 = 0x1a0000ull | 0xbe50ull;
+        v1Value10 = 0x1abe50ull;
         const uint64_t s1Value16 = call.reg64(s1);
         call.leave(v0, playerIndex);
         call.leave64(v1, v1Value10);

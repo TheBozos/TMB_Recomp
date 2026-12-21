@@ -329,7 +329,7 @@ afterHierGetBigBufAddr:
     {
         const uint64_t hierObjPkt2 = call.reg64(v0);
         head = as<HierObjPkt>(static_cast<uint32_t>(hierObjPkt2))->head;
-        v0Value2 = 0x4030000ull | 0x4549ull;
+        v0Value2 = 0x4034549ull;
         sdata->zipFileBuf = static_cast<uint32_t>(hierObjPkt2);
         call.leave64(v0, v0Value2);
         call.leave(a1, head);
@@ -2341,7 +2341,7 @@ lengthOk:
     {
         const uint64_t s1Value5 = call.reg64(s1) >> 16;
         s3Value3 = call.reg(s3) - 0x1;
-        v0Value15 = 0xffffffffffff0000ull | 0xffffull;
+        v0Value15 = 0xffffffffffffffffull;
         const uint32_t s0Value5 = call.reg(s0) - 0x10;
         call.leave64(v0, v0Value15);
         call.leave(s0, s0Value5);

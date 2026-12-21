@@ -7709,7 +7709,7 @@ TMB_ROUTINE(0x1b3e28, "UpdateRockTrans__6Weapon", calls, none)
     {
         c0_0244444 = 0x3cc83fb7u; // 0.0244444f
         f[1] = c0_0244444;
-        v0Value = 0x190000ull | 0xc20ull;
+        v0Value = 0x190c20ull;
         const uint64_t weapon = call.reg64(a0);
         as<WeaponUpdateRockTransFrame>(call.sp())->savedF23 = f[23];
         as<WeaponUpdateRockTransFrame>(call.sp())->savedF22 = f[22];
@@ -11598,7 +11598,7 @@ TMB_ROUTINE(0x1b2ee0, "UpdateRicoTrans__6Weapon", calls, none)
         c0_0244444 = 0x3cc83fb7u; // 0.0244444f
         f[1] = c0_0244444;
         const uint64_t weapon = call.reg64(a0);
-        v0Value = 0x190000ull | 0xc20ull;
+        v0Value = 0x190c20ull;
         as<WeaponUpdateRicoTransFrame>(call.sp())->savedF21 = f[21];
         as<WeaponUpdateRicoTransFrame>(call.sp())->savedF20 = f[20];
         game = sdata->game;
@@ -13863,7 +13863,7 @@ TMB_ROUTINE(0x1b25b8, "UpdateTranslation__6Weapon", calls, none)
     call.open64(0x60, {{s1, 0x20}, {s0, 0x10}, {ra, 0x30}});
     {
         f[1] = 0;
-        v0Value = 0x190000ull | 0xc20ull;
+        v0Value = 0x190c20ull;
         weapon = call.reg64(a0);
         as<WeaponUpdateTranslationFrame>(call.sp())->savedF22 = f[22];
         as<WeaponUpdateTranslationFrame>(call.sp())->savedF21 = f[21];
@@ -15699,7 +15699,7 @@ targetCarLive:
             const uint32_t owner2 = as<Weapon>(call.reg(s1))->owner;
             game3 = sdata->game;
             playerIndex = as<Vehicle>(owner2)->playerIndex;
-            v1Value3 = 0x1a0000ull | 0xbe50ull;
+            v1Value3 = 0x1abe50ull;
             call.leave(v0, playerIndex);
             call.leave64(v1, v1Value3);
             call.leave(a0, game3);
@@ -15864,7 +15864,7 @@ carLive:
             const uint32_t owner4 = as<Weapon>(call.reg(s1))->owner;
             game5 = sdata->game;
             playerIndex2 = as<Vehicle>(owner4)->playerIndex;
-            v1Value5 = 0x1a0000ull | 0xbe50ull;
+            v1Value5 = 0x1abe50ull;
             call.leave(v0, playerIndex2);
             call.leave64(v1, v1Value5);
             call.leave(a0, game5);

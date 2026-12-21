@@ -85,7 +85,7 @@ afterName:
 afterRead:
     {
         version = as<PickupPointFile>(0x900000u)->version;
-        v0Value2 = 0x8150000ull | 0x2000ull;
+        v0Value2 = 0x8152000ull;
         call.leave64(v0, v0Value2);
         call.leave(a0, 0x4e0000);
         call.leave(a1, version);

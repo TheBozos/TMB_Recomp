@@ -3128,7 +3128,7 @@ flushed:
     if (call.callGuest(8, kSceGsSyncPath, kSynced)) return;
 synced:
     {
-        v0Value = 0x50500000ull | 0x5050ull;
+        v0Value = 0x50505050ull;
         call.leave64(v0, v0Value);
         call.leave(a0, 0x10000000);
         call.leave(a1, 0x1000);

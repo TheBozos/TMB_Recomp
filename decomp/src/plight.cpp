@@ -1402,11 +1402,10 @@ TMB_ROUTINE(0x1ebc00, "plightUpdateParaLights__Fv", calls, none)
     call.open64(0xd0, {{s1, 0x20}, {s0, 0x10}, {ra, 0xa0}, {fp, 0x90}, {s7, 0x80}, {s6, 0x70}, {s5, 0x60}, {s4, 0x50}, {s3, 0x40}, {s2, 0x30}});
     {
         // type: vu1Constants Vu1Constants
-        const uint32_t s0Value = 0x230000u + 0x36d8;
         as<PlightUpdateParaLightsFrame>(call.sp())->savedF22 = f[22];
         as<PlightUpdateParaLightsFrame>(call.sp())->savedF21 = f[21];
         as<PlightUpdateParaLightsFrame>(call.sp())->savedF20 = f[20];
-        call.leave(s0, s0Value);
+        call.leave(s0, 0x2336d8u);
         call.leave(s1, 0x230000u);
     }
     if (call.callGuest(8, kTodActive, kAfterTodActive1)) return;

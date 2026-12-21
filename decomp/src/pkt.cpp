@@ -1769,10 +1769,10 @@ TMB_ROUTINE(0x1ea778, "pktCacheForAsm__FP6QwData", calls, none)
         t6Value3 = wide(t6Value2) | 0x15000000ull;
         t7Value3 = wide(t7Value2) | 0x15000000ull;
         s0Value3 = wide(s0Value2) | 0x15000000ull;
-        a0Value = 0x3000000ull | 0x234ull;
-        s2Value = 0x2000000ull | 0xe6ull;
-        s3Value = 0x3000000ull | 0x2feull;
-        s4Value = 0x2000000ull | 0x81ull;
+        a0Value = 0x3000234ull;
+        s2Value = 0x20000e6ull;
+        s3Value = 0x30002feull;
+        s4Value = 0x2000081ull;
         call.leave(v0, 0x15000000);
         call.leave64(v1, v1Value3);
         call.leave64(a0, a0Value);

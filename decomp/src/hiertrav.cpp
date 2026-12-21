@@ -260,7 +260,6 @@ TMB_ROUTINE(0x1d51e0, "hierTraverseAsm", calls, none)
         call.write<uint64_t>(0x70000000u + 0x238, call.reg64(s3));
         as<HierScratchpad>(0x70000000u)->savedS4 = call.reg64(s4);
         call.write<uint32_t>(0x70000000u + 0x210, call.reg(ra));
-        const uint32_t s1Value = 0x70000000u + 0x2000;
         as<HierScratchpad>(0x70000000u)->counter = 0;
         as<HierScratchpad>(0x70000000u)->limit0 = 0x9990000u;
         const uint32_t defaultGsCtx = as<HierScratchpad>(0x70000000u)->defaultGsCtx;
@@ -274,7 +273,7 @@ TMB_ROUTINE(0x1d51e0, "hierTraverseAsm", calls, none)
         call.leave(t1, 1);
         call.leave(t2, 0x3f800000);
         call.leave(s0, 0x70000000u);
-        call.leave(s1, s1Value);
+        call.leave(s1, 0x70002000u);
         call.leave(s2, 0x0u);
         call.leave(s3, 0x0u);
         call.leave(s4, defaultGsCtx);

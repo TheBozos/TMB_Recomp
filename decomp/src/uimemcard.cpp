@@ -4765,7 +4765,7 @@ listed:
             // type: t0Value TheGame 0x1b0000
             const uint32_t t6Value = call.reg(s2) + 8;
             const uint64_t v0Value2 = wide(word0) & 0x7ffull;
-            t2Value = 0x1b0000ull | 0x28f4ull;
+            t2Value = 0x1b28f4ull;
             const uint32_t playerCar2 = static_cast<uint32_t>(v0Value2) << 5;
             element<&ShellInfo::playerCar>(a1Value2 + 0x1da4) = playerCar2;
             selectionValue = as<UiMemCard>(self)->selectionValue;
@@ -4929,7 +4929,7 @@ listed:
     call.leave(t0, 0x10000);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x24u));
     {
-        t0Value2 = 0x10000ull | 0x8000ull;
+        t0Value2 = 0x18000ull;
         const uint32_t a0Value7 = shell4 + static_cast<uint32_t>(t0Value2);
         // type: a0Value7 ShellInfo 0x18000
         const uint32_t game8 = sdata->game;
@@ -4938,7 +4938,7 @@ listed:
         const uint32_t tmCoopMemCardData = call.reg(v1) + call.reg(s1);
         // type: tmCoopMemCardData TmCoopMemCardData
         const uint32_t word1 = as<TmCoopMemCardData>(tmCoopMemCardData)->word1;
-        t1Value = 0x1a0000ull | 0x8000ull;
+        t1Value = 0x1a8000ull;
         const uint64_t v1Value5 = wide(word1) & 0x1full;
         const uint32_t playerCar3 = static_cast<uint32_t>(v1Value5) << 5;
         element<&ShellInfo::playerCar>(a0Value7 + 0x1da4) = playerCar3;

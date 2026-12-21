@@ -2057,7 +2057,7 @@ checkCode:
             if (!c)
             {
                 {
-                    v0Value26 = 0x50000ull | 0x505ull;
+                    v0Value26 = 0x50505ull;
                 }
                 {
                     const bool c = wide(secretCode2) == v0Value26;
@@ -2071,7 +2071,7 @@ checkCode:
                     if (!c)
                     {
                         {
-                            v0Value27 = 0x10000ull | 0x304ull;
+                            v0Value27 = 0x10304ull;
                         }
                         {
                             const bool c = call.reg64(v1) == v0Value27;
@@ -2117,7 +2117,7 @@ checkCode:
             if (!c)
             {
                 {
-                    v0Value28 = 0x4030000ull | 0x705ull;
+                    v0Value28 = 0x4030705ull;
                 }
                 {
                     const bool c = call.reg64(v1) == v0Value28;

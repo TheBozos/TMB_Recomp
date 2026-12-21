@@ -291,6 +291,7 @@ TMB_ROUTINE(0x1f8748, "AddEntry__12CTODLinkList", calls, v0)
     {
         kFound = 0x1f8770
     };
+    const RegVar todList{call, s0}; // s0, role 1
     uint32_t cTODLinkList = call.reg(s0); // what s0 holds (a resume re-enters here)
     const auto finish = [&] {
         call.leave(v0, 0);
@@ -299,8 +300,8 @@ TMB_ROUTINE(0x1f8748, "AddEntry__12CTODLinkList", calls, v0)
     if (call.from == 0)
     {
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
-        call.move(s0, a0);
-        cTODLinkList = call.reg(s0);
+        todList.setFull(call.reg64(a0));
+        cTODLinkList = todList;
         const bool room = as<CTODLinkList>(cTODLinkList)->count < drw_kTodNodes;
         call.leave(v0, room);
         if (!room)
@@ -339,6 +340,7 @@ TMB_ROUTINE(0x1f8698, "__12CTODLinkList", calls, v0)
     {
         kLoop = 0x1f86e0, kCleared = 0x1f86ec
     };
+    const RegVar nodeCursor{call, s1}; // s1, role 1,2
     const RegVar nodeInfoField{call, s2}; // s2
     const RegVar nodesToClear{call, s3}; // s3
     const RegVar infoRecord{call, s4}; // s4
@@ -363,7 +365,7 @@ TMB_ROUTINE(0x1f8698, "__12CTODLinkList", calls, v0)
             call.leave(v0, 0x4d0000);
             call.leave(v1, 0xffffffffu);
             call.leave64(s0, self64);
-            call.leave(s1, nodesAt);
+            nodeCursor = nodesAt;
             nodeInfoField = todInfoAt;
             nodeInfoAt = nodeInfoField;
             nodesToClear = lastNodeIndex;
@@ -382,10 +384,10 @@ TMB_ROUTINE(0x1f8698, "__12CTODLinkList", calls, v0)
     }
     for (;;)
     {
-        if (call.callGuest(8, drw_kClearNode, kCleared, {argIn64(a1, call.reg64(s1)), argIn64(a0, call.reg64(s0))}))
+        if (call.callGuest(8, drw_kClearNode, kCleared, {argIn64(a1, nodeCursor.full()), argIn64(a0, call.reg64(s0))}))
             return;
     cleared:
-        call.leave(s1, call.reg(s1) + 0x14);
+        nodeCursor = nodeCursor + 0x14;
         element<&GameData::todLink>(nodeInfoAt) = todRecord;
         nodesToClear = nodesLeft - 1;
         nodesLeft = nodesToClear;
@@ -819,6 +821,9 @@ TMB_ROUTINE(0x1f6c60, "todInit__Fv", calls, none)
     {
         kTodCalculateValue = 0x1f6bf8, kAfterTodCalculateValue1 = 0x1f6d74, kAfterTodCalculateValue2 = 0x1f6d90, kAfterTodCalculateValue3 = 0x1f6da8, kAfterTodCalculateValue4 = 0x1f6de4, kAfterTodCalculateValue5 = 0x1f6dfc, kAfterTodCalculateValue6 = 0x1f6e14, kAfterTodCalculateValue7 = 0x1f6e2c, kAfterTodCalculateValue8 = 0x1f6e44, kAfterTodCalculateValue9 = 0x1f6e5c, kAfterTodCalculateValue10 = 0x1f6e7c, kAfterTodCalculateValue11 = 0x1f6e94, kAfterTodCalculateValue12 = 0x1f6eb0, kClearSky = 0x1f6ce0, kNextInfo = 0x1f6d60
     };
+    const RegVar entryOffset{call, s0}; // s0, role 1
+    const RegVar skysLeft{call, s2}; // s2, role 1,2
+    const RegVar infoSlot{call, s2}; // s2, role 3,4
     const RegVar todInfoRoot{call, s1}; // s1
     const RegVar entryEnd{call, s3}; // s3
     const RegVar todInfoFields{call, s4}; // s4
@@ -905,15 +910,15 @@ TMB_ROUTINE(0x1f6c60, "todInit__Fv", calls, none)
         sdata->todAddFrame = 0;
         sdata->todDeleteFrame = 0;
         call.leave(v0, (sym::todSky.address + 0x3f0));
-        call.leave(s2, 9);
+        skysLeft = 9;
     }
     while (true)
     {
 clearSky:
         element<&GameData::todSky>(call.reg(v0)) = 0;
-        call.leave(s2, call.reg(s2) - 0x1);
+        skysLeft = skysLeft - 0x1;
         call.leave(v0, call.reg(v0) - 0x70);
-        if (static_cast<int64_t>(call.reg64(s2)) < 0)
+        if (static_cast<int64_t>(skysLeft.full()) < 0)
             break;
         if (call.checkpoint(32, kClearSky)) return;
     }
@@ -933,7 +938,7 @@ clearSky:
         call.leave(v0, 0x4d0000);
         todInfoRoot = sym::todInfo.address;
         infoTable = todInfoRoot;
-        call.leave(s2, 0);
+        infoSlot = 0;
         entryEnd = (sym::todInfo.address + 0x7c);
         entryTail = entryEnd;
     }
@@ -943,13 +948,13 @@ nextInfo:
         call.move(a0, s2);
         fromValue = ten;
         toValue = thirty;
-        call.leave(s0, call.reg(s2) << 7);
+        entryOffset = infoSlot << 7;
         if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue1)) return;
     afterTodCalculateValue1:
         {
             const uint32_t todInfoPlus4 = infoTable + 4;
-            const uint32_t entryField4At = call.reg(s0) + todInfoPlus4;
-            const uint64_t step = call.reg64(s2);
+            const uint32_t entryField4At = entryOffset + todInfoPlus4;
+            const uint64_t step = infoSlot.full();
             element<&GameData::todInfo>(entryField4At) = f[0];
             fromValue = ten;
             toValue = thirty;
@@ -961,8 +966,8 @@ nextInfo:
         if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue2)) return;
     afterTodCalculateValue2:
         {
-            const uint32_t infoEntry2 = infoTable + call.reg(s0);
-            const uint64_t step4 = call.reg64(s2);
+            const uint32_t infoEntry2 = infoTable + entryOffset;
+            const uint64_t step4 = infoSlot.full();
             element<&GameData::todInfo>(infoEntry2 + 0x8) = f[0];
             fromValue = ten;
             toValue = thirty;
@@ -971,13 +976,13 @@ nextInfo:
         }
     afterTodCalculateValue3:
         {
-            const uint32_t infoEntry3 = infoTable + call.reg(s0);
+            const uint32_t infoEntry3 = infoTable + entryOffset;
             todInfo = 0x453b8000u; // 3000.0f
             f[1] = todInfo;
             element<&GameData::todInfo>(infoEntry3 + 0xc) = f[0];
             element<&GameData::todInfo>(infoEntry3 + 0x10) = todInfo;
             f[0] = 0x437f0000u;
-            const uint64_t step5 = call.reg64(s2);
+            const uint64_t step5 = infoSlot.full();
             element<&GameData::todInfo>(infoEntry3 + 0x14) = eightThousand;
             fromValue = twenty;
             element<&GameData::todInfo>(infoEntry3 + 0x18) = 0x437f0000u;
@@ -990,8 +995,8 @@ nextInfo:
         }
     afterTodCalculateValue4:
         {
-            const uint32_t infoEntry4 = infoTable + call.reg(s0);
-            const uint64_t step6 = call.reg64(s2);
+            const uint32_t infoEntry4 = infoTable + entryOffset;
+            const uint64_t step6 = infoSlot.full();
             element<&GameData::todInfo>(infoEntry4 + 0x20) = f[0];
             fromValue = twenty;
             toValue = fifty;
@@ -1000,8 +1005,8 @@ nextInfo:
         }
     afterTodCalculateValue5:
         {
-            const uint32_t infoEntry5 = infoTable + call.reg(s0);
-            const uint64_t step7 = call.reg64(s2);
+            const uint32_t infoEntry5 = infoTable + entryOffset;
+            const uint64_t step7 = infoSlot.full();
             element<&GameData::todInfo>(infoEntry5 + 0x24) = f[0];
             fromValue = twenty;
             toValue = fifty;
@@ -1010,8 +1015,8 @@ nextInfo:
         }
     afterTodCalculateValue6:
         {
-            const uint32_t infoEntry6 = infoTable + call.reg(s0);
-            const uint64_t step8 = call.reg64(s2);
+            const uint32_t infoEntry6 = infoTable + entryOffset;
+            const uint64_t step8 = infoSlot.full();
             element<&GameData::todInfo>(infoEntry6 + 0x28) = f[0];
             fromValue = twenty;
             toValue = ninety;
@@ -1020,8 +1025,8 @@ nextInfo:
         }
     afterTodCalculateValue7:
         {
-            const uint32_t infoEntry7 = infoTable + call.reg(s0);
-            const uint64_t step9 = call.reg64(s2);
+            const uint32_t infoEntry7 = infoTable + entryOffset;
+            const uint64_t step9 = infoSlot.full();
             element<&GameData::todInfo>(infoEntry7 + 0x2c) = f[0];
             fromValue = twenty;
             toValue = ninety;
@@ -1030,8 +1035,8 @@ nextInfo:
         }
     afterTodCalculateValue8:
         {
-            const uint32_t infoEntry8 = infoTable + call.reg(s0);
-            const uint64_t step10 = call.reg64(s2);
+            const uint32_t infoEntry8 = infoTable + entryOffset;
+            const uint64_t step10 = infoSlot.full();
             element<&GameData::todInfo>(infoEntry8 + 0x30) = f[0];
             fromValue = twenty;
             toValue = ninety;
@@ -1040,8 +1045,8 @@ nextInfo:
         }
     afterTodCalculateValue9:
         {
-            const uint32_t infoEntry9 = infoTable + call.reg(s0);
-            const uint64_t step11 = call.reg64(s2);
+            const uint32_t infoEntry9 = infoTable + entryOffset;
+            const uint64_t step11 = infoSlot.full();
             element<&GameData::todInfo>(infoEntry9 + 0x34) = f[0];
             element<&GameData::todInfo>(infoEntry9 + 0x38) = 0;
             fromValue = seventy;
@@ -1052,8 +1057,8 @@ nextInfo:
         }
     afterTodCalculateValue10:
         {
-            const uint32_t infoEntry10 = infoTable + call.reg(s0);
-            const uint64_t step2 = call.reg64(s2);
+            const uint32_t infoEntry10 = infoTable + entryOffset;
+            const uint64_t step2 = infoSlot.full();
             element<&GameData::todInfo>(infoEntry10 + 0x40) = f[0];
             fromValue = seventy;
             toValue = twoHundred;
@@ -1062,20 +1067,20 @@ nextInfo:
         }
     afterTodCalculateValue11:
         {
-            const uint32_t infoEntry11 = infoTable + call.reg(s0);
-            const uint64_t step3 = call.reg64(s2);
+            const uint32_t infoEntry11 = infoTable + entryOffset;
+            const uint64_t step3 = infoSlot.full();
             element<&GameData::todInfo>(infoEntry11 + 0x44) = f[0];
             fromValue = seventy;
             toValue = twoHundred;
-            const uint32_t nextStep = call.reg(s2) + 1;
+            const uint32_t nextStep = infoSlot + 1;
             call.leave(v0, infoEntry11);
             call.leave64(a0, step3);
-            call.leave(s2, nextStep);
+            infoSlot = nextStep;
         }
         if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue12)) return;
     afterTodCalculateValue12:
         {
-            const uint32_t infoEntry12 = infoTable + call.reg(s0);
+            const uint32_t infoEntry12 = infoTable + entryOffset;
             element<&GameData::todInfo>(infoEntry12 + 0x48) = f[0];
             element<&GameData::todInfo>(infoEntry12 + 0x4c) = twenty;
             element<&GameData::todInfo>(infoEntry12 + 0x50) = oneTwentyEight;
@@ -1087,7 +1092,7 @@ nextInfo:
             element<&GameData::todInfo>(infoEntry12 + 0x6c) = one;
             element<&GameData::todInfo>(infoEntry12 + 0x70) = one;
             element<&GameData::todInfo>(infoEntry12 + 0x74) = one;
-            moreSteps = static_cast<int64_t>(call.reg64(s2)) < 12;
+            moreSteps = static_cast<int64_t>(infoSlot.full()) < 12;
             element<&GameData::todInfo>(infoEntry12 + 0x78) = one;
             element<&GameData::todInfo>(entryTail) = one;
             const uint32_t nextEntryEnd = entryTail + 0x80;
@@ -1536,6 +1541,8 @@ TMB_ROUTINE(0x1f7e40, "todSetTOD__FifPvf", calls, none)
     {
         kNext10 = 0x1f7ef8, kNext11 = 0x1f7f70, kNext12 = 0x1f8008, kNext13 = 0x1f80e8, kNext14 = 0x1f8220
     };
+    const RegVar infoCursor{call, s0}; // s0, role 1,2
+    const RegVar saveData{call, s2}; // s2, role 1
     const RegVar entryCounter{call, t0}; // t0
     uint32_t resetTodSlot = call.reg(fp); // what fp holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -1561,7 +1568,7 @@ TMB_ROUTINE(0x1f7e40, "todSetTOD__FifPvf", calls, none)
     }
     call.open64(0xc0, {{s2, 0x50}, {fp, 0xb0}, {s7, 0xa0}, {s6, 0x90}, {s5, 0x80}, {s4, 0x70}, {s3, 0x60}, {s1, 0x40}});
     call.leave(v0, call.reg64(a0) < 0x2ull);
-    call.move(s2, a1);
+    saveData.setFull(call.reg64(a1));
     as<TodSetTODFrame>(call.sp())->savedS0 = call.reg64(s0);
     if (call.reg64(v0) != 0)
     {
@@ -1594,7 +1601,7 @@ version10:
     if (bozo::fcond(ctx))
     {
         {
-            const uint64_t saveData10 = call.reg64(s2);
+            const uint64_t saveData10 = saveData.full();
             const uint32_t cursor10Start = sym::todInfo.address + 0x5c;
             call.leave64(v1, saveData10);
             call.leave(a0, cursor10Start);
@@ -1644,7 +1651,7 @@ version10:
     if (bozo::fcond(ctx))
     {
         {
-            const uint64_t saveData11 = call.reg64(s2);
+            const uint64_t saveData11 = saveData.full();
             const uint32_t cursor11Start = sym::todInfo.address + 0x6c;
             call.leave64(v1, saveData11);
             call.leave(a0, cursor11Start);
@@ -1702,7 +1709,7 @@ version10:
     if (bozo::fcond(ctx))
     {
         {
-            const uint64_t saveData12 = call.reg64(s2);
+            const uint64_t saveData12 = saveData.full();
             const uint32_t cursor12AStart = sym::todInfo.address + 0x68;
             const uint32_t cursor12BStart = sym::todInfo.address + 0x6c;
             call.leave64(a0, saveData12);
@@ -1783,14 +1790,14 @@ version10:
     if (bozo::fcond(ctx))
     {
         {
-            const uint64_t saveData13 = call.reg64(s2);
+            const uint64_t saveData13 = saveData.full();
             const uint32_t cursor13AStart = sym::todInfo.address + 0x7c;
             const uint32_t cursor13BStart = sym::todInfo.address + 0x48;
             entryCounter = 0;
             call.leave64(t5, saveData13);
             call.leave(t6, cursor13BStart);
             call.leave(t7, sym::todInfo.address);
-            call.leave(s0, cursor13AStart);
+            infoCursor = cursor13AStart;
         }
         while (true)
         {
@@ -1804,15 +1811,15 @@ version10:
                 const uint32_t todInfo14 = call.reg(t7) + entryOffset13;
                 // type: todInfo14 TodInfo14
                 const uint32_t skyMode4 = as<TodSave13>(call.reg(t5))->skyMode;
-                call.write<uint32_t>(call.reg(s0) - 0x78, ambientRed3);
+                call.write<uint32_t>(infoCursor - 0x78, ambientRed3);
                 ambientGreen4 = as<TodSave13>(call.reg(t5))->ambientGreen;
-                call.write<uint32_t>(call.reg(s0) - 0x74, ambientGreen4);
+                call.write<uint32_t>(infoCursor - 0x74, ambientGreen4);
                 const uint32_t index13Next = entryCounter + 1;
                 ambientBlue4 = as<TodSave13>(call.reg(t5))->ambientBlue;
                 more13 = static_cast<int64_t>(wide(index13Next)) < 12;
-                call.write<uint32_t>(call.reg(s0) - 0x70, ambientBlue4);
+                call.write<uint32_t>(infoCursor - 0x70, ambientBlue4);
                 fogMin4 = as<TodSave13>(call.reg(t5))->fogMin;
-                call.write<uint32_t>(call.reg(s0) - 0x6c, fogMin4);
+                call.write<uint32_t>(infoCursor - 0x6c, fogMin4);
                 fogMax2 = as<TodSave13>(call.reg(t5))->fogMax;
                 call.write<uint32_t>(call.reg(t6) - 0x34, fogMax2);
                 fogMost2 = as<TodSave13>(call.reg(t5))->fogMost;
@@ -1857,8 +1864,8 @@ version10:
                 skyMod7 = as<TodSave13>(call.reg(t5))->skyMod7;
                 f[1] = skyMod7;
                 const uint32_t save13Next = call.reg(t5) + 0x68;
-                as<TodInfo14>(call.reg(s0) - 0x7c)->skyMod7 = skyMod7;
-                const uint32_t cursor13ANext = call.reg(s0) + 0x80;
+                as<TodInfo14>(infoCursor - 0x7c)->skyMod7 = skyMod7;
+                const uint32_t cursor13ANext = infoCursor + 0x80;
                 call.leave(v0, todInfo14);
                 call.leave(v1, todInfo14);
                 call.leave(a0, todInfo14);
@@ -1872,7 +1879,7 @@ version10:
                 call.leave(t4, more13);
                 call.leave(t5, save13Next);
                 call.leave(t6, cursor13BNext);
-                call.leave(s0, cursor13ANext);
+                infoCursor = cursor13ANext;
                 call.leave(s1, skyMode4);
             }
             if (wide(more13) == 0)
@@ -1888,7 +1895,7 @@ version10:
     {
         {
             {
-                const uint64_t saveData14 = call.reg64(s2);
+                const uint64_t saveData14 = saveData.full();
                 const uint32_t skyMod7Cursor4 = sym::todInfo.address + 0x7c;
                 const uint32_t ambientCursor3 = sym::todInfo.address + 4;
                 as<TodSetTODFrame>(call.sp())->skyMod7Cursor = skyMod7Cursor4;
@@ -2148,6 +2155,24 @@ TMB_ROUTINE(0x1f7088, "todUpdate__Fi", calls, none)
     {
         kFogSetChanged = 0x1c3818, kFogSetTODFogParms = 0x1c3d60, kMathfHPtoVector = 0x1db5d0, kMathfRotationFromVector = 0x1dbd98, kPlightUpdateParaLights = 0x1ebc00, kPlightSetTODParaLight = 0x1ebf18, kTodBoundAngle = 0x1f6b58, kTodSetSkyObjects = 0x1f85a0, kViewSetSkyNode = 0x1fd590, kViewSetTODBgColor = 0x1fda48, kAfterFogSetChanged = 0x1f710c, kAfterPlightUpdateParaLights1 = 0x1f7118, kAfterTodSetSkyObjects1 = 0x1f7138, kAfterViewSetSkyNode1 = 0x1f7148, kAfterViewSetSkyNode2 = 0x1f7154, kAfterTodSetSkyObjects2 = 0x1f717c, kAfterTodBoundAngle1 = 0x1f72dc, kAfterTodBoundAngle2 = 0x1f72e8, kAfterTodBoundAngle3 = 0x1f7304, kAfterTodBoundAngle4 = 0x1f733c, kAfterTodBoundAngle5 = 0x1f7344, kAfterTodBoundAngle6 = 0x1f735c, kAfterMathfHPtoVector = 0x1f7380, kAfterMathfRotationFromVector = 0x1f73b0, kAfterPlightSetTODParaLight1 = 0x1f7494, kAfterPlightSetTODParaLight2 = 0x1f76fc, kAfterPlightSetTODParaLight3 = 0x1f7718, kAfterPlightUpdateParaLights2 = 0x1f773c, kAfterFogSetTODFogParms = 0x1f787c, kAfterViewSetTODBgColor = 0x1f7908, kAfterTodSetSkyObjects3 = 0x1f7a5c, kAfterTodSetSkyObjects4 = 0x1f7a98, kAfterViewSetSkyNode3 = 0x1f7ac0, kAfterTodSetSkyObjects5 = 0x1f7b20, kAfterViewSetSkyNode4 = 0x1f7b2c, kAfterTodSetSkyObjects6 = 0x1f7b5c, kAfterViewSetSkyNode5 = 0x1f7b68, kAfterViewSetSkyNode6 = 0x1f7b98, kAfterViewSetSkyNode7 = 0x1f7ba4, kClearSky = 0x1f7b88
     };
+    const RegVar gameDataPage{call, s0}; // s0, role 1
+    const RegVar skyTable{call, s0}; // s0, role 2
+    const RegVar todInfoTable{call, s0}; // s0, role 3
+    const RegVar timeOfDayOnPrev{call, s0}; // s0, role 5
+    const RegVar toSkyMode{call, s0}; // s0, role 7
+    const RegVar skyClearEnd{call, s0}; // s0, role 8
+    const RegVar ambientAt{call, s1}; // s1, role 1
+    const RegVar fromBackIntensityAt{call, s1}; // s1, role 3
+    const RegVar fromSky{call, s1}; // s1, role 6
+    const RegVar toSky{call, s1}; // s1, role 7
+    const RegVar skyRecordsStart{call, s1}; // s1, role 8
+    const RegVar angleToAt{call, s2}; // s2, role 1
+    const RegVar toBackIntensityAt{call, s2}; // s2, role 2
+    const RegVar angleFromAt{call, s3}; // s3, role 1
+    const RegVar infoTable{call, s3}; // s3, role 2
+    const RegVar slotBytes{call, s4}; // s4, role 1
+    const RegVar fromSlotBytes{call, s6}; // s6, role 1
+    const RegVar viewportIndex{call, fp}; // fp, role 1
     const RegVar toInfoOffset{call, s5}; // s5
     const RegVar todInfoHigh{call, s7}; // s7
     uint32_t toSlotOffset = toInfoOffset; // what s5 holds (a resume re-enters here)
@@ -2239,9 +2264,9 @@ TMB_ROUTINE(0x1f7088, "todUpdate__Fi", calls, none)
         as<TodUpdateFrame>(call.sp())->savedF20 = f[20];
         call.leave(v0, 0x230000);
         call.leave(v1, todSetTimeOfDay);
-        call.leave(s1, 0x2336d8u);
-        call.leave64(fp, viewport);
-        viewportSaved = call.reg(fp);
+        ambientAt = 0x2336d8u;
+        viewportIndex.setFull(viewport);
+        viewportSaved = viewportIndex;
     }
     if (wide(todSetTimeOfDay) != 0)
     {
@@ -2267,7 +2292,7 @@ TMB_ROUTINE(0x1f7088, "todUpdate__Fi", calls, none)
         if (call.callGuest(8, kFogSetChanged, kAfterFogSetChanged)) return;
     afterFogSetChanged:
         f[21] = 0;
-        call.leave(s0, 0x4d0000);
+        gameDataPage = 0x4d0000;
         if (call.callGuest(8, kPlightUpdateParaLights, kAfterPlightUpdateParaLights1)) return;
     afterPlightUpdateParaLights1:
         call.leave(a0, 0);
@@ -2280,13 +2305,13 @@ TMB_ROUTINE(0x1f7088, "todUpdate__Fi", calls, none)
         if (call.callGuest(8, kTodSetSkyObjects, kAfterTodSetSkyObjects1)) return;
     afterTodSetSkyObjects1:
         call.leave(a1, 0);
-        call.leave(a0, element<&GameData::todSky>(call.reg(s0) + 0x1480));
-        call.leave(s0, call.reg(s0) + 0x1480);
+        call.leave(a0, element<&GameData::todSky>(gameDataPage + 0x1480));
+        skyTable = gameDataPage + 0x1480;
         if (call.callGuest(8, kViewSetSkyNode, kAfterViewSetSkyNode1)) return;
     afterViewSetSkyNode1:
         if (call.callGuest(8, kViewSetSkyNode, kAfterViewSetSkyNode2, {argIn(a0, 0), argIn(a1, 1)})) return;
     afterViewSetSkyNode2:
-        todSky = element<&GameData::todSky>(call.reg(s0) + 0x1c0);
+        todSky = element<&GameData::todSky>(skyTable + 0x1c0);
         call.leave(v0, todSky);
         f[12] = f[20];
         if (wide(todSky) != 0)
@@ -2425,9 +2450,9 @@ advance:
             const uint32_t sum3 = bozo::fadd(ctx, ambientGreen, f[2]);
             const uint32_t sum4 = bozo::fadd(ctx, ambientBlue2, f[0]);
              // type: s1 Vu1Constants 0x36d8
-            as<Vu1Constants>(call.reg(s1) - 0x36d8)->ambientRed = sum2;
-            as<Vu1Constants>(call.reg(s1) - 0x36d8)->ambientGreen = sum3;
-            as<Vu1Constants>(call.reg(s1) - 0x36d8)->ambientBlue = sum4;
+            as<Vu1Constants>(ambientAt - 0x36d8)->ambientRed = sum2;
+            as<Vu1Constants>(ambientAt - 0x36d8)->ambientGreen = sum3;
+            as<Vu1Constants>(ambientAt - 0x36d8)->ambientBlue = sum4;
             sdata->todAmbientRed = sum2;
             sdata->todAmbientGreen = sum3;
             sdata->todAmbientBlue = sum4;
@@ -2444,17 +2469,17 @@ advance:
         call.leave(a2, todInfo1418);
         call.leave(a3, todInfo1425);
         call.leave(t0, todInfo1437);
-        call.leave(s0, todInfoBase);
-        call.leave(s3, angle);
-        call.leave(s4, slotOffset);
-        slotOffsetSaved = call.reg(s4);
-        call.leave(s6, slotOffset);
-        fromSlotOffset = call.reg(s6);
+        todInfoTable = todInfoBase;
+        angleFromAt = angle;
+        slotBytes = slotOffset;
+        slotOffsetSaved = slotBytes;
+        fromSlotBytes = slotOffset;
+        fromSlotOffset = fromSlotBytes;
     }
     if (call.callGuest(8, kTodBoundAngle, kAfterTodBoundAngle1)) return;
 afterTodBoundAngle1:
-    call.leave(s2, call.sp() + offsetof(TodUpdateFrame, angleTo));
-    if (call.callGuest(8, kTodBoundAngle, kAfterTodBoundAngle2, {argIn64(a0, call.reg64(s2))})) return;
+    angleToAt = call.sp() + offsetof(TodUpdateFrame, angleTo);
+    if (call.callGuest(8, kTodBoundAngle, kAfterTodBoundAngle2, {argIn64(a0, angleToAt.full())})) return;
 afterTodBoundAngle2:
     angleTo2 = as<TodUpdateFrame>(call.sp())->angleTo;
     call.leave(s1, call.sp() + offsetof(TodUpdateFrame, angleDelta));
@@ -2468,7 +2493,7 @@ afterTodBoundAngle2:
 afterTodBoundAngle3:
     {
         angleDelta3 = as<TodUpdateFrame>(call.sp())->angleDelta;
-        const uint32_t dirPitchBase = call.reg(s0) + 0x3c;
+        const uint32_t dirPitchBase = todInfoTable + 0x3c;
         angleFrom5 = as<TodUpdateFrame>(call.sp())->angleFrom;
         const uint32_t todInfo1470 = toSlotOffset + dirPitchBase;
         // type: todInfo1470 TodInfo14 0x3c
@@ -2478,7 +2503,7 @@ afterTodBoundAngle3:
         // type: todInfo1458 TodInfo14 0x3c
         dirPitch2 = as<TodInfo14>(todInfo1458 - 0x3c)->dirPitch;
         f[3] = dirPitch2;
-        const uint64_t angle2 = call.reg64(s3);
+        const uint64_t angle2 = angleFromAt.full();
         {
             const uint32_t dirPitch = as<TodInfo14>(todInfo1470 - 0x3c)->dirPitch;
             const uint32_t sum5 = bozo::fadd(ctx, angleFrom5, product46);
@@ -2493,7 +2518,7 @@ afterTodBoundAngle3:
         if (call.callGuest(8, kTodBoundAngle, kAfterTodBoundAngle4, {argIn64(a0, angle2)})) return;
     }
 afterTodBoundAngle4:
-    if (call.callGuest(8, kTodBoundAngle, kAfterTodBoundAngle5, {argIn64(a0, call.reg64(s2))})) return;
+    if (call.callGuest(8, kTodBoundAngle, kAfterTodBoundAngle5, {argIn64(a0, angleToAt.full())})) return;
 afterTodBoundAngle5:
     angleTo3 = as<TodUpdateFrame>(call.sp())->angleTo;
     call.move(a0, s1);
@@ -2538,16 +2563,16 @@ afterMathfHPtoVector:
     if (call.callGuest(8, kMathfRotationFromVector, kAfterMathfRotationFromVector)) return;
 afterMathfRotationFromVector:
     {
-        const uint32_t backIntensityBase = call.reg(s0) + 0x4c;
-        const uint32_t dirBlueBase = call.reg(s0) + 0x48;
+        const uint32_t backIntensityBase = todInfoTable + 0x4c;
+        const uint32_t dirBlueBase = todInfoTable + 0x48;
         const uint32_t todInfo1435 = toSlotOffset + backIntensityBase;
         // type: todInfo1435 TodInfo14 0x4c
-        const uint32_t dirRedBase = call.reg(s0) + 0x40;
+        const uint32_t dirRedBase = todInfoTable + 0x40;
         const uint32_t todInfo1433 = slotOffsetSaved + backIntensityBase;
         // type: todInfo1433 TodInfo14 0x4c
         backIntensity = as<TodInfo14>(todInfo1435 - 0x4c)->backIntensity;
         backIntensity2 = as<TodInfo14>(todInfo1433 - 0x4c)->backIntensity;
-        const uint32_t dirGreenBase = call.reg(s0) + 0x44;
+        const uint32_t dirGreenBase = todInfoTable + 0x44;
         const uint32_t todInfo1413 = toSlotOffset + dirRedBase;
         // type: todInfo1413 TodInfo14 0x40
         const uint32_t todInfo1419 = toSlotOffset + dirGreenBase;
@@ -2621,18 +2646,18 @@ afterMathfRotationFromVector:
         call.leave(a2, todInfo1419);
         call.leave(a3, todInfo1426);
         call.leave(s0, todInfo1431);
-        call.leave(s1, todInfo1433);
-        call.leave(s2, todInfo1435);
+        fromBackIntensityAt = todInfo1433;
+        toBackIntensityAt = todInfo1435;
     }
     if (call.callGuest(8, kPlightSetTODParaLight, kAfterPlightSetTODParaLight1)) return;
 afterPlightSetTODParaLight1:
-    backIntensity3 = as<TodInfo14>(call.reg(s1) - 0x4c)->backIntensity;
+    backIntensity3 = as<TodInfo14>(fromBackIntensityAt - 0x4c)->backIntensity;
     f[0] = backIntensity3;
     bozo::fcompare(ctx, bozo::ps2f::eq(backIntensity3, f[20]));
     call.leave(a2, todInfoPage + 0xe70);
     if (!bozo::fcond(ctx))
     {
-        backIntensity4 = as<TodInfo14>(call.reg(s2) - 0x4c)->backIntensity;
+        backIntensity4 = as<TodInfo14>(toBackIntensityAt - 0x4c)->backIntensity;
         bozo::fcompare(ctx, bozo::ps2f::eq(backIntensity4, f[20]));
         f[0] = sdata->todBackIntensity;
         if (bozo::fcond(ctx))
@@ -2881,12 +2906,12 @@ afterPlightSetTODParaLight3:
         sdata->todTimeOfDayOn = s_todPlightsEnabled2;
         call.leave(v0, s_todPlightsEnabled2);
         call.leave(v1, plightsEnabledAt);
-        call.leave(s0, todTimeOfDayOn);
+        timeOfDayOnPrev = todTimeOfDayOn;
     }
     if (call.callGuest(8, kPlightUpdateParaLights, kAfterPlightUpdateParaLights2)) return;
 afterPlightUpdateParaLights2:
-    sdata->todTimeOfDayOn = call.reg(s0);
-    if (static_cast<int64_t>(call.reg64(fp)) > 0)
+    sdata->todTimeOfDayOn = timeOfDayOnPrev;
+    if (static_cast<int64_t>(viewportIndex.full()) > 0)
         goto skipped;
     {
         const uint32_t todInfoBase2 = todInfoPage + 0xe70;
@@ -3002,14 +3027,14 @@ afterPlightUpdateParaLights2:
         call.leave(a3, todFogRed);
         call.leave(t0, todInfo1438);
         call.leave(t1, todInfo1441);
-        call.leave(s3, todInfoBase2);
+        infoTable = todInfoBase2;
     }
     if (call.callGuest(8, kFogSetTODFogParms, kAfterFogSetTODFogParms)) return;
 afterFogSetTODFogParms:
     {
-        const uint32_t bgRedBase = call.reg(s3) + 0x2c;
-        const uint32_t bgGreenBase = call.reg(s3) + 0x30;
-        const uint32_t bgBlueBase = call.reg(s3) + 0x34;
+        const uint32_t bgRedBase = infoTable + 0x2c;
+        const uint32_t bgGreenBase = infoTable + 0x30;
+        const uint32_t bgBlueBase = infoTable + 0x34;
         const uint32_t todInfo1423 = toSlotOffset + bgRedBase;
         // type: todInfo1423 TodInfo14 0x2c
         const uint32_t todInfo1417 = fromSlotOffset + bgBlueBase;
@@ -3067,14 +3092,14 @@ afterViewSetTODBgColor:
             goto clearSkies;
     }
     {
-        const uint32_t skyMod1Base = call.reg(s3) + 0x64;
-        const uint32_t skyMod2Base = call.reg(s3) + 0x68;
-        const uint32_t skyMod3Base = call.reg(s3) + 0x6c;
-        const uint32_t skyMod0Base = call.reg(s3) + 0x60;
-        const uint32_t skyMod4Base = call.reg(s3) + 0x70;
-        const uint32_t skyMod5Base = call.reg(s3) + 0x74;
-        const uint32_t skyMod6Base = call.reg(s3) + 0x78;
-        const uint32_t skyMod7Base = call.reg(s3) + 0x7c;
+        const uint32_t skyMod1Base = infoTable + 0x64;
+        const uint32_t skyMod2Base = infoTable + 0x68;
+        const uint32_t skyMod3Base = infoTable + 0x6c;
+        const uint32_t skyMod0Base = infoTable + 0x60;
+        const uint32_t skyMod4Base = infoTable + 0x70;
+        const uint32_t skyMod5Base = infoTable + 0x74;
+        const uint32_t skyMod6Base = infoTable + 0x78;
+        const uint32_t skyMod7Base = infoTable + 0x7c;
         const uint32_t todInfo1432 = toSlotOffset + skyMod5Base;
         // type: todInfo1432 TodInfo14 0x74
         const uint32_t todInfo1444 = toSlotOffset + skyMod1Base;
@@ -3203,7 +3228,7 @@ afterViewSetTODBgColor:
     if (call.callGuest(8, kTodSetSkyObjects, kAfterTodSetSkyObjects3)) return;
 afterTodSetSkyObjects3:
     {
-        const uint32_t skyModeBase = call.reg(s3) + 0x5c;
+        const uint32_t skyModeBase = infoTable + 0x5c;
         const uint32_t todInfo1467 = toSlotOffset + skyModeBase;
         // type: todInfo1467 TodInfo14 0x5c
         const uint32_t todInfo1456 = slotOffsetSaved + skyModeBase;
@@ -3213,7 +3238,7 @@ afterTodSetSkyObjects3:
         call.leave(v0, todInfo1456);
         call.leave(v1, todInfo1467);
         call.leave(a0, skyMode2);
-        call.leave(s0, skyMode);
+        toSkyMode = skyMode;
     }
     if (wide(skyMode2) != wide(skyMode))
     {
@@ -3232,7 +3257,7 @@ afterTodSetSkyObjects3:
     afterTodSetSkyObjects4:
         call.leave(v1, 0x70);
         call.leave(v0, 0x4d0000);
-        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0x70u));
+        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, toSkyMode, 0x70u));
         {
             // todSky;
             const uint32_t todSky2 = call.reg(v1) + sym::todSky.address;
@@ -3272,7 +3297,7 @@ afterTodSetSkyObjects3:
         hier2 = as<TodSky>(todSky3)->hier;
         f[14] = sdata->todSkyFogBurnThru;
         call.leave(v0, hier2);
-        call.leave(s1, todSky3);
+        fromSky = todSky3;
         call.leave(s2, sym::todSky.address);
     }
     if (wide(hier2) != 0)
@@ -3284,17 +3309,17 @@ afterTodSetSkyObjects3:
         if (call.callGuest(8, kTodSetSkyObjects, kAfterTodSetSkyObjects5)) return;
     afterTodSetSkyObjects5:
         // type: s1 TodSky
-        if (call.callGuest(8, kViewSetSkyNode, kAfterViewSetSkyNode4, {argIn(a0, as<TodSky>(call.reg(s1))->hier), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kViewSetSkyNode, kAfterViewSetSkyNode4, {argIn(a0, as<TodSky>(fromSky)->hier), argIn(a1, 0)})) return;
     }
 afterViewSetSkyNode4:
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), call.reg(s3)));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, toSkyMode, call.reg(s3)));
     {
         const uint32_t todSky4 = call.reg(v0) + call.reg(s2);
         // type: todSky4 TodSky
         hier3 = as<TodSky>(todSky4)->hier;
         f[14] = sdata->todSkyFogBurnThru;
         call.leave(v0, hier3);
-        call.leave(s1, todSky4);
+        toSky = todSky4;
     }
     if (wide(hier3) == 0)
         goto skipped;
@@ -3307,7 +3332,7 @@ afterViewSetSkyNode4:
     if (call.callGuest(8, kTodSetSkyObjects, kAfterTodSetSkyObjects6)) return;
 afterTodSetSkyObjects6:
     // type: s1 TodSky
-    call.leave(a0, as<TodSky>(call.reg(s1))->hier);
+    call.leave(a0, as<TodSky>(toSky)->hier);
 setSkyNode:
     if (call.callGuest(8, kViewSetSkyNode, kAfterViewSetSkyNode5, {argIn(a1, 1)})) return;
 afterViewSetSkyNode5:
@@ -3326,8 +3351,8 @@ clearSkies:
         const uint32_t todSky5 = element<&GameData::todSky>(skyRecords);
         call.leave(v1, skyRecords);
         call.leave(a0, todSky5);
-        call.leave(s0, skyRecordsEnd);
-        call.leave(s1, skyRecords);
+        skyClearEnd = skyRecordsEnd;
+        skyRecordsStart = skyRecords;
     }
 clearSky:
     call.leave(v1, call.reg(v1) + 0x70);
@@ -3338,12 +3363,12 @@ clearSky:
         if (call.callGuest(8, kViewSetSkyNode, kAfterViewSetSkyNode7, {argIn(a0, 0), argIn(a1, 1)})) return;
     afterViewSetSkyNode7:
         {
-            const uint32_t skyRecordsEndAgain = call.reg(s1) + 0x460;
+            const uint32_t skyRecordsEndAgain = skyRecordsStart + 0x460;
             const uint32_t pastSkyRecordsEnd = skyRecordsEndAgain + 0x70;
             call.leave(v1, pastSkyRecordsEnd);
         }
     }
-    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(s0)));
+    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(skyClearEnd.full()));
     if (call.reg64(v0) != 0)
     {
         // type: v1 TodSky

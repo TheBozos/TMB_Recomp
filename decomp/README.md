@@ -416,6 +416,7 @@ body of a `for` without braces): v65's first run missed that in `uiFlashButtonLe
 | regroles (agents) | saved registers with several roles named role by role (tools/tmb_decomp_regroles.py): each write starts a role in text order, every role name a RegVar of the one register; roles a goto or back edge would mislabel left raw or given one shared name; batches 0-2, 5: 922 registers, 1,599 roles | v97 |
 | regroles (agents) | batches 3, 4, 6, 8: 1,004 registers, 2,298 roles; saved float registers the same way (tools/tmb_decomp_fregroles.py, a `uint32_t &name = f[20];` per role): 68 registers, 193 roles | v98 |
 | regroles (agents) | batches 7, 9, 11: 789 registers, 1,500 roles | v99 |
+| regroles (agents) | batch 10: 240 registers, 567 roles (saved registers: 3,003 named role by role, 6,061 roles) | v100 |
 
 ## Done
 

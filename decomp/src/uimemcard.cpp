@@ -348,6 +348,10 @@ TMB_ROUTINE(0x19e388, "reset__9UiMemCardb", calls, none)
         kNamed = 0x19e3b0, kSized = 0x19e44c, kNext = 0x19e460, kCleared = 0x19e470
     };
     constexpr uint32_t kSlotName = 0x4f0cd0;
+    const RegVar fullReset{call, s0}; // s0, role 1
+    const RegVar clearCursor{call, s0}; // s0, role 2,3
+    const RegVar cardUi{call, s1}; // s1, role 1
+    const RegVar blocksLeft{call, s1}; // s1, role 2,3
     bool cleared = false;
     switch (call.from)
     {
@@ -360,15 +364,15 @@ TMB_ROUTINE(0x19e388, "reset__9UiMemCardb", calls, none)
             const uint32_t slotNameFormat = kSlotName;
             call.leave(a0, slotNameAt);
             call.leave(a1, slotNameFormat);
-            call.leave64(s0, full2);
-            call.leave64(s1, thisCard);
+            fullReset.setFull(full2);
+            cardUi.setFull(thisCard);
         }
         if (call.callGuest(8, memo_kSprintf, kNamed))
             return;
         [[fallthrough]];
     case kNamed:
     {
-        const uint32_t self = call.reg(s1);
+        const uint32_t self = cardUi;
         call.leave(v1, 0xffffffffu);
         call.leave(v0, 1);
         call.leave(t0, 0x54);
@@ -379,18 +383,18 @@ TMB_ROUTINE(0x19e388, "reset__9UiMemCardb", calls, none)
         as<UiMemCard>(self)->cardRoom = 0x54;
         for (uint32_t field : {0xb0u, 0xccu, 0xc0u, 0xdcu, 0xe0u, 0xd8u})
             call.write<uint32_t>(self + field, 0xffffffffu);
-        if (call.callGuest(8, memo_kTextSize, kSized, {argIn64(a0, call.reg64(s1)), argIn(a1, 1), argIn(a2, 0), argIn(a3, 0)}))
+        if (call.callGuest(8, memo_kTextSize, kSized, {argIn64(a0, cardUi.full()), argIn(a1, 1), argIn(a2, 0), argIn(a3, 0)}))
             return;
         [[fallthrough]];
     }
     case kSized:
     {
-        const bool full = call.reg64(s0) != 0;
-        call.leave(s0, call.reg(s1) + 0x8);
+        const bool full = fullReset.full() != 0;
+        clearCursor = cardUi + 0x8;
         if (!full)
             goto done;
-        element<&ShellInfo::memCardUi>(call.reg(s1)).unlockPrompt = 0;
-        call.leave(s1, 9);
+        element<&ShellInfo::memCardUi>(cardUi).unlockPrompt = 0;
+        blocksLeft = 9;
         call.move(a0, s0);
         break;
     }
@@ -408,14 +412,14 @@ TMB_ROUTINE(0x19e388, "reset__9UiMemCardb", calls, none)
         {
             call.leave(a1, 0);
             call.leave(a2, 8);
-            call.leave(s0, call.reg(s0) + 8);
+            clearCursor = clearCursor + 8;
             if (call.callGuest(8, memo_kMemset, kCleared))
                 return;
         }
         cleared = false;
-        call.leave(s1, call.reg(s1) - 1);
+        blocksLeft = blocksLeft - 1;
         call.move(a0, s0);
-        if (static_cast<int32_t>(call.reg(s1)) < 0)
+        if (static_cast<int32_t>(blocksLeft) < 0)
             break;
         if (call.checkpoint(32, kNext))
             return;
@@ -538,6 +542,7 @@ TMB_ROUTINE(0x1a3760, "selectSaveSlot__9UiMemCard", calls, none)
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, ra = 31
     };
     constexpr uint32_t kListed = 0x1a37c8;
+    const RegVar memCardUi{call, s0}; // s0, role 1
     uint32_t uiMemCard = call.reg(s0); // what s0 holds (a resume re-enters here)
     if (call.from != kListed)
     {
@@ -548,7 +553,7 @@ TMB_ROUTINE(0x1a3760, "selectSaveSlot__9UiMemCard", calls, none)
             uiMemCard = static_cast<uint32_t>(thisCard);
             // type: mode ShellInfo 0x18000
             call.leave(v1, mode);
-            call.leave64(s0, thisCard);
+            memCardUi.setFull(thisCard);
         }
         const uint64_t attract = static_cast<uint64_t>(static_cast<int64_t>(std::bit_cast<int32_t>(fieldAt<&ShellInfo::gameMode>(mode + 0x235c)))) ^ 4;
         const int32_t slots = std::bit_cast<int32_t>(as<UiMemCard>(uiMemCard)->unlockPrompt);
@@ -560,7 +565,7 @@ TMB_ROUTINE(0x1a3760, "selectSaveSlot__9UiMemCard", calls, none)
             call.leave(v1, 1);
             call.leave(v0, 1);
         }
-        if (call.callGuest(8, memo_kPrintSavedGameList, kListed, {argIn(a2, sym::coopSaveArr_1043), argIn(a3, sym::spSaveArr_1044), argIn64(a0, call.reg64(s0)), argIn(a1, call.sp()), argIn(t0, 1)}))
+        if (call.callGuest(8, memo_kPrintSavedGameList, kListed, {argIn(a2, sym::coopSaveArr_1043), argIn(a3, sym::spSaveArr_1044), argIn64(a0, memCardUi.full()), argIn(a1, call.sp()), argIn(t0, 1)}))
             return;
     }
     {
@@ -614,6 +619,7 @@ TMB_ROUTINE(0x19e6f8, "showButtonPrompt__9UiMemCard", calls, none)
         kSized = 0x19e724, kPromptPov = 0x19e778, kSavePov = 0x19e7c8, kPov = 0x19e7ec
     };
     constexpr uint32_t kHierSwitch = 0x1e8; // in the shell
+    const RegVar memCardUi{call, s0}; // s0, role 1
     uint32_t uiMemCard = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t position = 0;
     switch (call.from)
@@ -621,8 +627,8 @@ TMB_ROUTINE(0x19e6f8, "showButtonPrompt__9UiMemCard", calls, none)
     case 0:
     {
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
-        call.move(s0, a0);
-        uiMemCard = call.reg(s0);
+        memCardUi.setFull(call.reg64(a0));
+        uiMemCard = memCardUi;
         const uint32_t self = uiMemCard;
         interruptState = std::bit_cast<int32_t>(as<UiMemCard>(self)->interruptState);
         call.leave(v0, interruptState);
@@ -804,6 +810,7 @@ TMB_ROUTINE(0x19f658, "cardPulledOutScreen__9UiMemCard", calls, none)
         kPrompted = 0x19f680, kNext = 0x19f698, kSizedTitle = 0x19f6b0, kSizedBody = 0x19f6c8, kCursor = 0x19f6f0,
         kPrinted = 0x19f700, kPrepped = 0x19f73c, kPreppedAgain = 0x19f774
     };
+    const RegVar memCardUi{call, s0}; // s0, role 1
     const RegVar lineNumber{call, s1}; // s1
     const RegVar lineText{call, s2}; // s2
     uint32_t lineIndex = lineNumber; // what s1 holds (a resume re-enters here)
@@ -821,7 +828,7 @@ TMB_ROUTINE(0x19f658, "cardPulledOutScreen__9UiMemCard", calls, none)
             const uint64_t thisCard = call.reg64(a0);
             uiMemCard = static_cast<uint32_t>(thisCard);
             call.leave(a1, retryPrompt);
-            call.leave64(s0, thisCard);
+            memCardUi.setFull(thisCard);
             lineNumber = 0;
             lineIndex = lineNumber;
         }
@@ -928,7 +935,7 @@ TMB_ROUTINE(0x19f658, "cardPulledOutScreen__9UiMemCard", calls, none)
                     call.leave(v0, 0);
                 call.write<uint32_t>(self + 0xa8, call.reg(v0));
             }
-            if (call.callGuest(8, memo_kPrep, kPrepped, {argIn64(a0, call.reg64(s0))}))
+            if (call.callGuest(8, memo_kPrep, kPrepped, {argIn64(a0, memCardUi.full())}))
                 return;
         prepped:
             as<UiMemCard>(uiMemCard)->state = 0;
@@ -948,7 +955,7 @@ TMB_ROUTINE(0x19f658, "cardPulledOutScreen__9UiMemCard", calls, none)
         if (call.reg64(v1) != 0xffffffffffffffffull)
             call.write<uint32_t>(self + 0xa8, call.reg(v1));
         call.write<uint32_t>(self + 0xd0, 0);
-        if (call.callGuest(8, memo_kPrep, kPreppedAgain, {argIn64(a0, call.reg64(s0))}))
+        if (call.callGuest(8, memo_kPrep, kPreppedAgain, {argIn64(a0, memCardUi.full())}))
             return;
     }
 preppedAgain:
@@ -979,6 +986,9 @@ TMB_ROUTINE(0x1a39e8, "doStandardAccessChecks__9UiMemCardP9_MCStatus", calls, v0
     {
         kAsk = 0x1a3a18, kFirst = 0x1a3a24, kSecond = 0x1a3a38, kSized = 0x1a3a70
     };
+    const RegVar memCardUi{call, s0}; // s0, role 1
+    const RegVar firstCardAnswer{call, s2}; // s2, role 1
+    const RegVar statusOut{call, s3}; // s3, role 1
     uint32_t firstAnswerSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t uiMemCard = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t memo_kCardSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
@@ -997,9 +1007,9 @@ TMB_ROUTINE(0x1a39e8, "doStandardAccessChecks__9UiMemCardP9_MCStatus", calls, v0
             uiMemCard = static_cast<uint32_t>(thisCard);
             const uint32_t shell2 = std::bit_cast<int32_t>(sdata->shell);
             call.leave(a0, shell2);
-            call.leave64(s0, thisCard);
+            memCardUi.setFull(thisCard);
             call.leave(s1, cardOffset);
-            call.leave64(s3, status);
+            statusOut.setFull(status);
         }
         break;
     case kAsk:
@@ -1031,21 +1041,21 @@ TMB_ROUTINE(0x1a39e8, "doStandardAccessChecks__9UiMemCardP9_MCStatus", calls, v0
                 const uint32_t shellPlusMemo_kCardSaved = shell + memo_kCardSaved;
                 call.leave(a0, shellPlusMemo_kCardSaved);
                 call.leave(a1, roomAt);
-                call.leave64(s2, firstAnswer);
-                firstAnswerSaved = call.reg(s2);
+                firstCardAnswer.setFull(firstAnswer);
+                firstAnswerSaved = firstCardAnswer;
             }
             if (call.callGuest(8, memo_kGetCardInfo, kSecond))
                 return;
         }
         step = 0;
-        const bool same = call.reg64(s2) == call.reg64(v0);
+        const bool same = firstCardAnswer.full() == call.reg64(v0);
         call.leave(a0, std::bit_cast<int32_t>(sdata->shell));
         if (same)
             break;
         if (call.checkpoint(32, kAsk))
             return;
     }
-    if (call.reg64(s3) != 0)
+    if (statusOut.full() != 0)
         as<McStatus>(mCStatus)->status = firstAnswerSaved;
     {
         const uint32_t card = sdata->shell + memo_kCard;
@@ -1057,7 +1067,7 @@ TMB_ROUTINE(0x1a39e8, "doStandardAccessChecks__9UiMemCardP9_MCStatus", calls, v0
         if (wide(changed) != 0)
         {
             as<TwistedMemoryCard>(card)->changed = 0;
-            if (call.callGuest(8, memo_kCalcCurSaveSize, kSized, {argIn64(a0, call.reg64(s0))}))
+            if (call.callGuest(8, memo_kCalcCurSaveSize, kSized, {argIn64(a0, memCardUi.full())}))
                 return;
         }
     }
@@ -1094,7 +1104,7 @@ sized:
         }
         if (field == 0)
         {
-            const bool two = call.reg64(s2) == 2;
+            const bool two = firstCardAnswer.full() == 2;
             call.leave(v0, 1);
             if (!two)
                 goto done;
@@ -1165,6 +1175,11 @@ TMB_ROUTINE(0x19f4f0, "ErrorScreen__9UiMemCardPcT1", calls, none)
         kCursor = 0x19f608, kPrinted = 0x19f618, kPrepped = 0x19f638
     };
     constexpr uint32_t kInFormat = 0x4fb460; // "IN %s"
+    const RegVar firstLine{call, s0}; // s0, role 1
+    const RegVar lineIndex{call, s0}; // s0, role 2,3
+    const RegVar memCardUi{call, s1}; // s1, role 1
+    const RegVar secondLine{call, s2}; // s2, role 1
+    const RegVar promptText{call, s2}; // s2, role 2,3
     uint32_t uiMemCard = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     int step = 0; // 0 the cursor, 1 the line, 2 the loop's test
@@ -1188,15 +1203,15 @@ TMB_ROUTINE(0x19f4f0, "ErrorScreen__9UiMemCardPcT1", calls, none)
             const uint32_t retryPrompt = memo_kRetryPrompt;
             const uint64_t line2 = call.reg64(a2);
             call.leave(a1, retryPrompt);
-            call.leave64(s0, line1);
-            call.leave64(s1, uiMemCard2);
-            call.leave64(s2, line2);
+            firstLine.setFull(line1);
+            memCardUi.setFull(uiMemCard2);
+            secondLine.setFull(line2);
         }
         if (call.callGuest(8, memo_kSetButtonPrompt, kPrompted))
             return;
         [[fallthrough]];
     case kPrompted:
-        if (call.callGuest(8, memo_kTextSize, kSized, {argIn(a3, 0), argIn64(a0, call.reg64(s1)), argIn(a1, 1), argIn(a2, 0)}))
+        if (call.callGuest(8, memo_kTextSize, kSized, {argIn(a3, 0), argIn64(a0, memCardUi.full()), argIn(a1, 1), argIn(a2, 0)}))
             return;
         [[fallthrough]];
     case kSized:
@@ -1205,13 +1220,13 @@ TMB_ROUTINE(0x19f4f0, "ErrorScreen__9UiMemCardPcT1", calls, none)
             return;
         [[fallthrough]];
     case kCursor1:
-        if (call.callGuest(8, memo_kFontPrintCentered, kPrinted1, {argIn64(a1, call.reg64(s0)), argIn(a0, 0)}))
+        if (call.callGuest(8, memo_kFontPrintCentered, kPrinted1, {argIn64(a1, firstLine.full()), argIn(a0, 0)}))
             return;
         [[fallthrough]];
     case kPrinted1:
     {
         call.leave(a0, 0);
-        if (call.reg64(s2) == 0)
+        if (secondLine.full() == 0)
             goto prompt;
         const uint32_t height = as<UiMemCard>(uiMemCard)->lineHeight;
         call.leave(v0, height);
@@ -1221,7 +1236,7 @@ TMB_ROUTINE(0x19f4f0, "ErrorScreen__9UiMemCardPcT1", calls, none)
         [[fallthrough]];
     }
     case kCursor2:
-        if (call.callGuest(8, memo_kFontPrintCentered, kPrinted2, {argIn64(a1, call.reg64(s2)), argIn(a0, 0)}))
+        if (call.callGuest(8, memo_kFontPrintCentered, kPrinted2, {argIn64(a1, secondLine.full()), argIn(a0, 0)}))
             return;
         [[fallthrough]];
     case kPrinted2:
@@ -1246,8 +1261,8 @@ TMB_ROUTINE(0x19f4f0, "ErrorScreen__9UiMemCardPcT1", calls, none)
     {
         const uint32_t self = uiMemCard;
         const uint32_t flags = as<UiMemCard>(self)->flags | 3;
-        call.leave(s0, 0);
-        call.leave(s2, sym::ERROR_PROMPT_954);
+        lineIndex = 0;
+        promptText = sym::ERROR_PROMPT_954;
         as<UiMemCard>(self)->flags = flags;
         call.leave(v0, std::bit_cast<int32_t>(as<UiMemCard>(self)->lineHeight));
         break;
@@ -1271,26 +1286,26 @@ TMB_ROUTINE(0x19f4f0, "ErrorScreen__9UiMemCardPcT1", calls, none)
         {
             // Line s0 + 3: v0 (the line height) times it.
             const uint32_t self = uiMemCard;
-            call.leave(v1, call.reg(s0) + 3);
+            call.leave(v1, lineIndex + 3);
             textY = std::bit_cast<int32_t>(as<UiMemCard>(self)->textY);
             call.leave(a2, textY);
             call.leave(a0, 0);
             call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
             call.leave(a1, static_cast<uint32_t>(std::bit_cast<int32_t>(as<UiMemCard>(self)->textX)) << 4);
-            call.leave(s0, call.reg(s0) + 1);
+            lineIndex = lineIndex + 1;
             if (call.callGuest(8, memo_kFontSetCursor, kCursor, {argIn(a2, (textY + call.reg(v0)) << 4)}))
                 return;
         }
         if (step <= 1)
         {
-            call.leave(a1, call.read<int32_t>(call.reg(s2)));
+            call.leave(a1, call.read<int32_t>(promptText));
             call.leave(a0, 0);
-            call.leave(s2, call.reg(s2) + 4);
+            promptText = promptText + 4;
             if (call.callGuest(8, memo_kFontPrintCentered, kPrinted))
                 return;
         }
         step = 0;
-        const bool more = static_cast<int64_t>(call.reg64(s0)) < 2;
+        const bool more = static_cast<int64_t>(lineIndex.full()) < 2;
         call.leave(v0, more);
         if (!more)
             break;
@@ -1302,7 +1317,7 @@ TMB_ROUTINE(0x19f4f0, "ErrorScreen__9UiMemCardPcT1", calls, none)
     call.leave(v0, selectPressed);
     if (wide(selectPressed) != 0)
     {
-        if (call.callGuest(8, memo_kPrep, kPrepped, {argIn64(a0, call.reg64(s1))}))
+        if (call.callGuest(8, memo_kPrep, kPrepped, {argIn64(a0, memCardUi.full())}))
             return;
     prepped:
         as<UiMemCard>(uiMemCard)->state = 0;
@@ -1341,6 +1356,10 @@ TMB_ROUTINE(0x1a2c98, "selectLevel__9UiMemCard", calls, v0)
     constexpr uint32_t kNone = 0x15, kLevel = 0x2354; // shell + 0x18000 + kLevel
     constexpr uint32_t kTitle = 0x4f1688;               // "CHOOSE A LEVEL"
     constexpr uint32_t kFrame = 0x70;
+    const RegVar memCardUi{call, s0}; // s0, role 1
+    const RegVar rowIndex{call, s1}; // s1, role 2,3,4
+    const RegVar stringPage{call, s3}; // s3, role 1
+    const RegVar levelScreenNames{call, s4}; // s4, role 1
     const RegVar lineLevelAt{call, s2}; // s2
     uint32_t levelCursor = lineLevelAt; // what s2 holds (a resume re-enters here)
     uint32_t rodataHigh = call.reg(s3); // what s3 holds (a resume re-enters here)
@@ -1374,7 +1393,7 @@ TMB_ROUTINE(0x1a2c98, "selectLevel__9UiMemCard", calls, v0)
                 call.leave(a0, firstNext);
                 call.leave(a1, nextLevelMap);
                 call.leave(a2, noLevel);
-                call.leave64(s0, selfKept);
+                memCardUi.setFull(selfKept);
                 call.leave(s1, 0x18000);
                 index = call.reg(s1);
             }
@@ -1406,12 +1425,12 @@ TMB_ROUTINE(0x1a2c98, "selectLevel__9UiMemCard", calls, v0)
             fieldAt<&ShellInfo::level>(level + 0x2354) = firstLevel;
             goto done;
         }
-        call.leave(s1, 0);
-        index = call.reg(s1);
-        call.leave(s4, sym::Shell_m_levelScreenName);
-        names = call.reg(s4);
-        call.leave(s3, 0x4f0000);
-        rodataHigh = call.reg(s3);
+        rowIndex = 0;
+        index = rowIndex;
+        levelScreenNames = sym::Shell_m_levelScreenName;
+        names = levelScreenNames;
+        stringPage = 0x4f0000;
+        rodataHigh = stringPage;
         lineLevelAt = call.sp() - 4;
         levelCursor = lineLevelAt;
         break;
@@ -1461,14 +1480,14 @@ TMB_ROUTINE(0x1a2c98, "selectLevel__9UiMemCard", calls, v0)
             call.move(a0, s0);
             call.leave(a2, 0);
             call.leave(a3, 0);
-            if (call.reg64(s1) == 0)
+            if (rowIndex.full() == 0)
             {
                 if (call.callGuest(8, memo_kTextSize, kTitleSized, {argIn(a1, 1)}))
                     return;
                 goto title;
             }
             call.leave(v0, as<UiMemCard>(uiMemCard)->selectionValue + 1);
-            const bool selected = call.reg64(v0) == call.reg64(s1);
+            const bool selected = call.reg64(v0) == rowIndex.full();
             call.leave(a1, selected ? 1 : 0);
             if (call.callGuest(8, memo_kTextSize, selected ? kSelectedSized : kNameSized))
                 return;
@@ -1480,8 +1499,8 @@ TMB_ROUTINE(0x1a2c98, "selectLevel__9UiMemCard", calls, v0)
                 return;
             [[fallthrough]];
         case 3:
-            call.leave(s1, index + 1);
-            index = call.reg(s1);
+            rowIndex = index + 1;
+            index = rowIndex;
             break;
         case 4:
         name:
@@ -1489,12 +1508,12 @@ TMB_ROUTINE(0x1a2c98, "selectLevel__9UiMemCard", calls, v0)
                 return;
             [[fallthrough]];
         case 5:
-            call.leave(s1, index + 1);
-            index = call.reg(s1);
+            rowIndex = index + 1;
+            index = rowIndex;
             break;
         }
         step = 0;
-        const bool more = static_cast<int64_t>(call.reg64(s1)) < 3;
+        const bool more = static_cast<int64_t>(rowIndex.full()) < 3;
         call.leave(v0, more);
         lineLevelAt = levelCursor + 4;
         levelCursor = lineLevelAt;
@@ -1503,7 +1522,7 @@ TMB_ROUTINE(0x1a2c98, "selectLevel__9UiMemCard", calls, v0)
         if (call.checkpoint(32, kNext))
             return;
     }
-    if (call.callGuest(8, memo_kTextSize, kSized, {argIn64(a0, call.reg64(s0)), argIn(a1, 1), argIn(a2, 0), argIn(a3, 0)}))
+    if (call.callGuest(8, memo_kTextSize, kSized, {argIn64(a0, memCardUi.full()), argIn(a1, 1), argIn(a2, 0), argIn(a3, 0)}))
         return;
 sized:
     {
@@ -1566,6 +1585,7 @@ TMB_ROUTINE(0x1a3040, "chooseToSave__9UiMemCard", calls, v0)
     };
     constexpr uint32_t kSelectPrompt = 0x4f17a8; // "X BUTTON - SELECT"
     constexpr uint32_t kFrame = 0x50;
+    const RegVar memCardUi{call, s0}; // s0, role 1
     const RegVar lineNumber{call, s1}; // s1
     const RegVar unlockLineText{call, s2}; // s2
     const RegVar typeLineText{call, s3}; // s3
@@ -1610,7 +1630,7 @@ TMB_ROUTINE(0x1a3040, "chooseToSave__9UiMemCard", calls, v0)
                 call.leave(t0, line3At);
                 call.leave(t1, line0);
                 call.leave(t2, 0x480000);
-                call.leave64(s0, selfKept);
+                memCardUi.setFull(selfKept);
                 lineNumber = 0;
                 index = lineNumber;
                 typeLineText = typePrompt;
@@ -1704,7 +1724,7 @@ TMB_ROUTINE(0x1a3040, "chooseToSave__9UiMemCard", calls, v0)
         if (call.checkpoint(32, kNext))
             return;
     }
-    if (call.callGuest(8, memo_kTextSize, kSized, {argIn64(a0, call.reg64(s0)), argIn(a1, 1), argIn(a2, 0), argIn(a3, 0)}))
+    if (call.callGuest(8, memo_kTextSize, kSized, {argIn64(a0, memCardUi.full()), argIn(a1, 1), argIn(a2, 0), argIn(a3, 0)}))
         return;
 sized:
     {
@@ -1825,14 +1845,15 @@ TMB_ROUTINE(0x19ee30, "handleInput__9UiMemCard", calls, none)
         kResetSfx = 0x19f0e4, kXRt = 0x19f0fc
     };
     constexpr uint32_t kFrame = 0x40;
+    const RegVar memCardUi{call, s0}; // s0, role 1
     uint32_t uiMemCard = call.reg(s0); // what s0 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
     {
         call.open64(kFrame, {{s0, 0}, {ra, 0x30}, {s2, 0x20}, {s1, 0x10}});
-        call.move(s0, a0);
-        uiMemCard = call.reg(s0);
+        memCardUi.setFull(call.reg64(a0));
+        uiMemCard = memCardUi;
         const uint32_t self = uiMemCard;
         inputBlocked = std::bit_cast<int32_t>(as<UiMemCard>(self)->inputBlocked);
         call.leave(v0, inputBlocked);
@@ -2065,6 +2086,8 @@ TMB_ROUTINE(0x1a24f0, "chooseSpOrCoop__9UiMemCard", calls, v0)
     };
     constexpr uint32_t kFrame = 0x50;
     constexpr uint32_t kInFormat = 0x4fb460; // "IN %s"
+    const RegVar cardOffset{call, s0}; // s0, role 2
+    const RegVar memCardUi{call, s1}; // s1, role 1
     const RegVar lineText{call, s2}; // s2
     uint32_t lineCursor = lineText; // what s2 holds (a resume re-enters here)
     uint32_t uiMemCard = call.reg(s1); // what s1 holds (a resume re-enters here)
@@ -2109,7 +2132,7 @@ TMB_ROUTINE(0x1a24f0, "chooseSpOrCoop__9UiMemCard", calls, v0)
                 call.leave(a0, thirdLineText);
                 call.leave(a1, inFormat);
                 call.leave(a2, slotNameAt);
-                call.leave64(s1, selfKept);
+                memCardUi.setFull(selfKept);
             }
         }
         if (call.callGuest(8, memo_kSprintf, kNamed))
@@ -2133,14 +2156,14 @@ TMB_ROUTINE(0x1a24f0, "chooseSpOrCoop__9UiMemCard", calls, v0)
         call.leave(v0, sdata->spExists_1013);
         if (known)
             goto exists;
-        call.leave(s0, memo_kCard);
+        cardOffset = memo_kCard;
         if (call.callGuest(8, kDoesTwistedSaveExist, kSpChecked, {argIn(a1, call.sp()), argIn(a0, sdata->shell + memo_kCard)}))
             return;
         [[fallthrough]];
     }
     case kSpChecked:
         doesTwistedSaveExist = call.reg(v0);
-        call.leave(a0, sdata->shell + call.reg(s0));
+        call.leave(a0, sdata->shell + cardOffset);
         sdata->spExists_1013 = std::bit_cast<int32_t>(static_cast<uint32_t>(doesTwistedSaveExist));
         if (call.callGuest(8, memo_kCoopExists, kCoopChecked))
             return;
@@ -2158,7 +2181,7 @@ TMB_ROUTINE(0x1a24f0, "chooseSpOrCoop__9UiMemCard", calls, v0)
         const uint32_t self = uiMemCard;
         if (sp && wide(coopExists_1014) != 0)
         {
-            if (call.callGuest(8, kSetMaxSelect, kOneSelection, {argIn64(a0, call.reg64(s1)), argIn(a1, 1)}))
+            if (call.callGuest(8, kSetMaxSelect, kOneSelection, {argIn64(a0, memCardUi.full()), argIn(a1, 1)}))
                 return;
             goto chooser;
         }
@@ -2281,7 +2304,7 @@ TMB_ROUTINE(0x1a24f0, "chooseSpOrCoop__9UiMemCard", calls, v0)
             if (call.checkpoint(32, kTypeNext))
                 return;
         }
-        if (call.callGuest(8, memo_kTextSize, kTypeDone, {argIn64(a0, call.reg64(s1)), argIn(a1, 1), argIn(a2, 0), argIn(a3, 0)}))
+        if (call.callGuest(8, memo_kTextSize, kTypeDone, {argIn64(a0, memCardUi.full()), argIn(a1, 1), argIn(a2, 0), argIn(a3, 0)}))
             return;
     typeDone:
         // type: s1 UiMemCard
@@ -2499,6 +2522,7 @@ TMB_ROUTINE(0x19e9a8, "loadPrefs__9UiMemCardi", calls, none)
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, ra = 31
     };
     enum : uint32_t { kPrepared = 0x19e9cc, kClearing = 0x19e9e0, kLooped = 0x19ea38 };
+    const RegVar memCardUi{call, s0}; // s0, role 1
     switch (call.from)
     {
     case 0:
@@ -2507,11 +2531,11 @@ TMB_ROUTINE(0x19e9a8, "loadPrefs__9UiMemCardi", calls, none)
             const uint64_t uiMemCard = call.reg64(a0);
             needsPrep = as<UiMemCard>(static_cast<uint32_t>(uiMemCard))->needsPrep;
             call.leave(v0, needsPrep);
-            call.leave64(s0, uiMemCard);
+            memCardUi.setFull(uiMemCard);
         }
         if (wide(needsPrep) == 0)
             goto loop;
-        as<UiMemCard>(call.reg(s0))->needsPrep = 0;
+        as<UiMemCard>(memCardUi)->needsPrep = 0;
         if (call.callGuest(8, memo_kPrep, kPrepared))
             return;
         [[fallthrough]];
@@ -2522,7 +2546,7 @@ TMB_ROUTINE(0x19e9a8, "loadPrefs__9UiMemCardi", calls, none)
     case kClearing:
         if (draf_uimemcardClearSteps(call, a1, kClearing))
             return;
-        as<UiMemCard>(call.reg(s0))->saveKind = 0;
+        as<UiMemCard>(memCardUi)->saveKind = 0;
         draf_uimemcardStep(call, 0, draf_uimemcardSelectPort, v0, a2, v1);
         draf_uimemcardStep(call, 1, draf_uimemcardLoadGlobalData, v1, a2, v0);
         break;
@@ -2532,7 +2556,7 @@ TMB_ROUTINE(0x19e9a8, "loadPrefs__9UiMemCardi", calls, none)
         return;
     }
 loop:
-    if (call.callGuest(8, draf_uimemcardLoop, kLooped, {argIn64(a0, call.reg64(s0))}))
+    if (call.callGuest(8, draf_uimemcardLoop, kLooped, {argIn64(a0, memCardUi.full())}))
         return;
 done:
     call.close64(0x20, {{ra, 0x10}, {s0, 0}});
@@ -2553,6 +2577,7 @@ TMB_ROUTINE(0x19e8a8, "savePrefs__9UiMemCardi", calls, none)
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, ra = 31
     };
     enum : uint32_t { kPrepared = 0x19e8cc, kClearing = 0x19e8e0, kLooped = 0x19e994 };
+    const RegVar memCardUi{call, s0}; // s0, role 1
     switch (call.from)
     {
     case 0:
@@ -2561,11 +2586,11 @@ TMB_ROUTINE(0x19e8a8, "savePrefs__9UiMemCardi", calls, none)
             const uint64_t uiMemCard = call.reg64(a0);
             needsPrep = as<UiMemCard>(static_cast<uint32_t>(uiMemCard))->needsPrep;
             call.leave(v0, needsPrep);
-            call.leave64(s0, uiMemCard);
+            memCardUi.setFull(uiMemCard);
         }
         if (wide(needsPrep) == 0)
             goto loop;
-        as<UiMemCard>(call.reg(s0))->needsPrep = 0;
+        as<UiMemCard>(memCardUi)->needsPrep = 0;
         if (call.callGuest(8, memo_kPrep, kPrepared))
             return;
         [[fallthrough]];
@@ -2577,7 +2602,7 @@ TMB_ROUTINE(0x19e8a8, "savePrefs__9UiMemCardi", calls, none)
     {
         if (draf_uimemcardClearSteps(call, a1, kClearing))
             return;
-        const uint32_t self = call.reg(s0);
+        const uint32_t self = memCardUi;
         call.leave(a0, 1);
         call.leave(v0, 0x500000);
         as<UiMemCard>(self)->saveKind = 1;
@@ -2599,7 +2624,7 @@ TMB_ROUTINE(0x19e8a8, "savePrefs__9UiMemCardi", calls, none)
         return;
     }
 loop:
-    if (call.callGuest(8, draf_uimemcardLoop, kLooped, {argIn64(a0, call.reg64(s0))}))
+    if (call.callGuest(8, draf_uimemcardLoop, kLooped, {argIn64(a0, memCardUi.full())}))
         return;
 done:
     call.close64(0x20, {{ra, 0x10}, {s0, 0}});
@@ -2620,13 +2645,14 @@ TMB_ROUTINE(0x19ecd0, "loadGame__9UiMemCard", calls, none)
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, ra = 31
     };
     enum : uint32_t { kPrepared = 0x19ed08, kClearing = 0x19ed18, kLooped = 0x19edbc };
+    const RegVar memCardUi{call, s0}; // s0, role 1
     switch (call.from)
     {
     case 0:
     {
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
-        call.move(s0, a0);
-        const uint32_t self = call.reg(s0);
+        memCardUi.setFull(call.reg64(a0));
+        const uint32_t self = memCardUi;
         {
             const uint32_t uiMemCardStep = self + (as<UiMemCard>(self)->selection << 3);
             // type: uiMemCardStep UiMemCardStep -0x8
@@ -2652,7 +2678,7 @@ TMB_ROUTINE(0x19ecd0, "loadGame__9UiMemCard", calls, none)
             return;
         call.leave(v0, 2);
         call.leave(v1, 0x500000);
-        as<UiMemCard>(call.reg(s0))->saveKind = 2;
+        as<UiMemCard>(memCardUi)->saveKind = 2;
         draf_uimemcardStep(call, 0, draf_uimemcardSelectPort, v1, a2, v0);
         draf_uimemcardStep(call, 1, draf_uimemcardChooseSpOrCoop, v0, a2, v1);
         draf_uimemcardStep(call, 2, draf_uimemcardSelectGame, v1, a2, v0);
@@ -2665,7 +2691,7 @@ TMB_ROUTINE(0x19ecd0, "loadGame__9UiMemCard", calls, none)
         return;
     }
 loop:
-    if (call.callGuest(8, draf_uimemcardLoop, kLooped, {argIn64(a0, call.reg64(s0))}))
+    if (call.callGuest(8, draf_uimemcardLoop, kLooped, {argIn64(a0, memCardUi.full())}))
         return;
 done:
     call.close64(0x20, {{ra, 0x10}, {s0, 0}});
@@ -2688,13 +2714,14 @@ TMB_ROUTINE(0x19ea48, "saveEndurance__9UiMemCardi", calls, none)
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, ra = 31
     };
     enum : uint32_t { kPrepared = 0x19eaa8, kClearing = 0x19eab8, kLooped = 0x19eb68 };
+    const RegVar memCardUi{call, s0}; // s0, role 1
     switch (call.from)
     {
     case 0:
     {
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
-        call.move(s0, a0);
-        const uint32_t self = call.reg(s0);
+        memCardUi.setFull(call.reg64(a0));
+        const uint32_t self = memCardUi;
         const uint32_t pending = as<UiMemCard>(self)->needsPrep;
         call.leave(v0, sdata->shell);
         if (pending == 0)
@@ -2735,7 +2762,7 @@ TMB_ROUTINE(0x19ea48, "saveEndurance__9UiMemCardi", calls, none)
     {
         if (draf_uimemcardClearSteps(call, a1, kClearing))
             return;
-        const uint32_t self = call.reg(s0);
+        const uint32_t self = memCardUi;
         call.leave(v1, 5);
         call.leave(v0, 0x500000);
         as<UiMemCard>(self)->saveKind = 5;
@@ -2756,7 +2783,7 @@ TMB_ROUTINE(0x19ea48, "saveEndurance__9UiMemCardi", calls, none)
         return;
     }
 loop:
-    if (call.callGuest(8, draf_uimemcardLoop, kLooped, {argIn64(a0, call.reg64(s0))}))
+    if (call.callGuest(8, draf_uimemcardLoop, kLooped, {argIn64(a0, memCardUi.full())}))
         return;
 done:
     call.close64(0x20, {{ra, 0x10}, {s0, 0}});
@@ -2778,6 +2805,7 @@ TMB_ROUTINE(0x19eb78, "saveGame__9UiMemCardi", calls, none)
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, ra = 31
     };
     enum : uint32_t { kPrepared = 0x19eb9c, kClearing = 0x19ebb0, kLooped = 0x19ecbc };
+    const RegVar memCardUi{call, s0}; // s0, role 1
     switch (call.from)
     {
     case 0:
@@ -2786,11 +2814,11 @@ TMB_ROUTINE(0x19eb78, "saveGame__9UiMemCardi", calls, none)
             const uint64_t uiMemCard = call.reg64(a0);
             needsPrep = as<UiMemCard>(static_cast<uint32_t>(uiMemCard))->needsPrep;
             call.leave(v0, needsPrep);
-            call.leave64(s0, uiMemCard);
+            memCardUi.setFull(uiMemCard);
         }
         if (wide(needsPrep) == 0)
             goto loop;
-        as<UiMemCard>(call.reg(s0))->needsPrep = 0;
+        as<UiMemCard>(memCardUi)->needsPrep = 0;
         if (call.callGuest(8, memo_kPrep, kPrepared))
             return;
         [[fallthrough]];
@@ -2803,7 +2831,7 @@ TMB_ROUTINE(0x19eb78, "saveGame__9UiMemCardi", calls, none)
     {
         if (draf_uimemcardClearSteps(call, a1, kClearing))
             return;
-        const uint32_t self = call.reg(s0);
+        const uint32_t self = memCardUi;
         {
             const uint32_t shellPart = call.reg(a2) + draf_uimemcardShellPart;
             const uint32_t gameMode = fieldAt<&ShellInfo::gameMode>(shellPart + 0x235c);
@@ -2837,7 +2865,7 @@ TMB_ROUTINE(0x19eb78, "saveGame__9UiMemCardi", calls, none)
         return;
     }
 loop:
-    if (call.callGuest(8, draf_uimemcardLoop, kLooped, {argIn64(a0, call.reg64(s0))}))
+    if (call.callGuest(8, draf_uimemcardLoop, kLooped, {argIn64(a0, memCardUi.full())}))
         return;
 done:
     call.close64(0x20, {{ra, 0x10}, {s0, 0}});
@@ -2898,6 +2926,11 @@ TMB_ROUTINE(0x1a2338, "checkSizeRemaining__9UiMemCard", calls, none)
         kPrompted = 0x1a24a8
     };
     constexpr uint32_t kTexts = 0x4f1608, kSlotFormat = 0x4fb460 /* "IN %s" */;
+    const RegVar firstReadAnswer{call, s0}; // s0, role 1
+    const RegVar lineIndex{call, s0}; // s0, role 2,3
+    const RegVar memCardUi{call, s1}; // s1, role 1
+    const RegVar cardOffset{call, s2}; // s2, role 2
+    const RegVar lineText{call, s2}; // s2, role 3,4
     uint32_t uiMemCard = call.reg(s1); // what s1 holds (a resume re-enters here)
     switch (call.from)
     {
@@ -2911,7 +2944,7 @@ TMB_ROUTINE(0x1a2338, "checkSizeRemaining__9UiMemCard", calls, none)
             const uint32_t textTable = kTexts;
             call.leave(v0, 0x4f0000);
             call.leave(a2, textTable);
-            call.leave64(s1, uiMemCard2);
+            memCardUi.setFull(uiMemCard2);
         }
         const uint64_t lines[3] = {call.read<uint64_t>(kTexts), call.read<uint64_t>(kTexts + 8),
                                    call.read<uint64_t>(kTexts + 0x10)};
@@ -2932,19 +2965,19 @@ TMB_ROUTINE(0x1a2338, "checkSizeRemaining__9UiMemCard", calls, none)
             call.leave(v0, as<UiMemCard>(uiMemCard)->cardRoom);
             goto room;
         }
-        if (call.callGuest(8, draf_uimemcardDoStandardAccessChecks, kChecked, {argIn64(a0, call.reg64(s1)), argIn(a1, 0)}))
+        if (call.callGuest(8, draf_uimemcardDoStandardAccessChecks, kChecked, {argIn64(a0, memCardUi.full()), argIn(a1, 0)}))
             return;
         [[fallthrough]];
     case kChecked:
         call.leave(s2, 0x10000);
         if (call.reg64(v0) == 0)
             goto failed;
-        call.leave(s2, memo_kCard);
+        cardOffset = memo_kCard;
         call.leave(a0, sdata->shell);
         [[fallthrough]];
     case kInfo:
     info:
-        if (call.callGuest(8, memo_kGetCardInfo, kFirstRead, {argIn(a1, sym::size_1007), argIn(a0, call.reg(a0) + call.reg(s2))}))
+        if (call.callGuest(8, memo_kGetCardInfo, kFirstRead, {argIn(a1, sym::size_1007), argIn(a0, call.reg(a0) + cardOffset)}))
             return;
         [[fallthrough]];
     case kFirstRead:
@@ -2952,17 +2985,17 @@ TMB_ROUTINE(0x1a2338, "checkSizeRemaining__9UiMemCard", calls, none)
             const uint32_t shell = sdata->shell;
             const uint64_t firstRead = call.reg64(v0);
             const uint32_t freeSizeAt = sym::size_1007;
-            const uint32_t twistedCard = shell + call.reg(s2);
+            const uint32_t twistedCard = shell + cardOffset;
             call.leave(a0, twistedCard);
             call.leave(a1, freeSizeAt);
-            call.leave64(s0, firstRead);
+            firstReadAnswer.setFull(firstRead);
         }
         if (call.callGuest(8, memo_kGetCardInfo, kSecondRead))
             return;
         [[fallthrough]];
     case kSecondRead:
     {
-        const bool differ = call.reg64(s0) != call.reg64(v0);
+        const bool differ = firstReadAnswer.full() != call.reg64(v0);
         call.leave(a0, sdata->shell);
         if (differ)
         {
@@ -2987,7 +3020,7 @@ TMB_ROUTINE(0x1a2338, "checkSizeRemaining__9UiMemCard", calls, none)
             call.leave(v0, roomLeft);
             call.leave(v1, notEnoughRoom);
             call.leave(a0, saveSize);
-            call.leave(s0, 0);
+            lineIndex = 0;
         }
         if (wide(notEnoughRoom) == 0)
         {
@@ -3006,7 +3039,7 @@ TMB_ROUTINE(0x1a2338, "checkSizeRemaining__9UiMemCard", calls, none)
             const uint64_t linesAt = call.reg64(sp);
             as<UiMemCard>(self)->flags = flags;
             call.leave(v0, flags);
-            call.leave64(s2, linesAt);
+            lineText.setFull(linesAt);
         }
     }
         [[fallthrough]];
@@ -3015,7 +3048,7 @@ TMB_ROUTINE(0x1a2338, "checkSizeRemaining__9UiMemCard", calls, none)
         call.move(a0, s1);
         call.leave(a1, 1);
         call.leave(a2, 0);
-        if (call.reg64(s0) != 0)
+        if (lineIndex.full() != 0)
         {
             if (call.callGuest(8, memo_kTextSize, kSmallSized, {argIn(a3, 1)}))
                 return;
@@ -3039,29 +3072,29 @@ TMB_ROUTINE(0x1a2338, "checkSizeRemaining__9UiMemCard", calls, none)
             call.leave(a0, 0);
             textY = as<UiMemCard>(object)->textY;
             call.leave(a2, textY);
-            call.leave64(v0, bozo::mult(call.ctx->hi, call.ctx->lo, height, call.reg(s0)));
+            call.leave64(v0, bozo::mult(call.ctx->hi, call.ctx->lo, height, lineIndex));
             {
                 const uint32_t textX = as<UiMemCard>(object)->textX;
-                const uint32_t nextLine = call.reg(s0) + 1;
+                const uint32_t nextLine = lineIndex + 1;
                 const uint32_t cursorX = textX << 4;
                 const uint32_t cursorY = (textY + call.reg(v0)) << 4;
                 call.leave(a1, cursorX);
                 call.leave(a2, cursorY);
-                call.leave(s0, nextLine);
+                lineIndex = nextLine;
             }
             if (call.callGuest(8, memo_kFontSetCursor, kPlaced))
                 return;
         }
         [[fallthrough]];
     case kPlaced:
-        call.leave(a1, call.read<uint32_t>(call.reg(s2)));
+        call.leave(a1, call.read<uint32_t>(lineText));
         call.leave(a0, 0);
-        call.leave(s2, call.reg(s2) + 4);
+        lineText = lineText + 4;
         if (call.callGuest(8, memo_kFontPrintCentered, kPrinted))
             return;
         [[fallthrough]];
     case kPrinted:
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6 ? 1 : 0);
+        call.leave(v0, static_cast<int64_t>(lineIndex.full()) < 6 ? 1 : 0);
         call.leave(a1, 0x4f0000);
         if (call.reg64(v0) != 0)
         {
@@ -3069,7 +3102,7 @@ TMB_ROUTINE(0x1a2338, "checkSizeRemaining__9UiMemCard", calls, none)
                 return;
             goto line;
         }
-        if (call.callGuest(8, memo_kSetButtonPrompt, kPrompted, {argIn64(a0, call.reg64(s1)), argIn(a1, memo_kRetryPrompt)}))
+        if (call.callGuest(8, memo_kSetButtonPrompt, kPrompted, {argIn64(a0, memCardUi.full()), argIn(a1, memo_kRetryPrompt)}))
             return;
         [[fallthrough]];
     case kPrompted:
@@ -3118,6 +3151,10 @@ TMB_ROUTINE(0x1a2e78, "askToSaveEndurance__9UiMemCard", calls, none)
         kPlaced = 0x1a2f90, kUnlockPrinted = 0x1a2fa8, kPrinted = 0x1a2fb8, kSized = 0x1a2fe0
     };
     constexpr uint32_t kTexts = 0x4f16d0, kKillTexts = 0x4fb4b8, kKillsFormat = 0x4f1730; // "YOU KILLED %d OPPONENTS!"
+    const RegVar memCardUi{call, s0}; // s0, role 1
+    const RegVar optionLine{call, s1}; // s1, role 1,2
+    const RegVar lineText{call, s2}; // s2, role 1,2
+    const RegVar unlockText{call, s3}; // s3, role 1,2
     uint32_t uiMemCardSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     switch (call.from)
     {
@@ -3148,8 +3185,8 @@ TMB_ROUTINE(0x1a2e78, "askToSaveEndurance__9UiMemCard", calls, none)
             call.leave64(a3, secondTextPair);
             call.leave(t1, killTextsTable);
             call.leave64(t2, killTextPair);
-            call.leave64(s0, uiMemCard);
-            uiMemCardSaved = call.reg(s0);
+            memCardUi.setFull(uiMemCard);
+            uiMemCardSaved = memCardUi;
         }
         if (wide(killedOne) != 0)
             call.leave(v1, 0);
@@ -3166,14 +3203,14 @@ TMB_ROUTINE(0x1a2e78, "askToSaveEndurance__9UiMemCard", calls, none)
         as<UiMemCard>(uiMemCardSaved)->cardsListed = 0;
         call.move(a0, s0);
         call.leave(a1, 1);
-        call.leave(s1, 0);
+        optionLine = 0;
         if (call.callGuest(8, draf_uimemcardSetMaxSelect, kLimited))
             return;
         [[fallthrough]];
     case kLimited:
         call.leave(v0, 0x480000);
-        call.move(s2, sp);
-        call.leave(s3, sym::UNLOCK_PROMPT_1026);
+        lineText.setFull(call.reg64(sp));
+        unlockText = sym::UNLOCK_PROMPT_1026;
         // type: s3 GameData 0x251fa0
         [[fallthrough]];
     case kLine:
@@ -3181,8 +3218,8 @@ TMB_ROUTINE(0x1a2e78, "askToSaveEndurance__9UiMemCard", calls, none)
     {
         // type: s0 UiMemCard
         call.leave(v0, as<UiMemCard>(uiMemCardSaved)->selectionValue + 2);
-        const bool selected = call.reg64(v0) == call.reg64(s1);
-        call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < 2 ? 1 : 0);
+        const bool selected = call.reg64(v0) == optionLine.full();
+        call.leave(v0, static_cast<int64_t>(optionLine.full()) < 2 ? 1 : 0);
         call.move(a0, s0);
         if (selected || call.reg64(v0) != 0)
         {
@@ -3210,26 +3247,26 @@ TMB_ROUTINE(0x1a2e78, "askToSaveEndurance__9UiMemCard", calls, none)
         call.leave(a0, 0);
         if (wide(unlockPrompt) == 0)
         {
-            if (call.callGuest(8, memo_kFontPrintCentered, kPrinted, {argIn(a1, call.read<uint32_t>(call.reg(s2)))}))
+            if (call.callGuest(8, memo_kFontPrintCentered, kPrinted, {argIn(a1, call.read<uint32_t>(lineText))}))
                 return;
         }
         else
         {
-            if (call.callGuest(8, memo_kFontPrintCentered, kUnlockPrinted, {argIn(a1, call.read<uint32_t>(call.reg(s3)))}))
+            if (call.callGuest(8, memo_kFontPrintCentered, kUnlockPrinted, {argIn(a1, call.read<uint32_t>(unlockText))}))
                 return;
         }
         [[fallthrough]];
     case kPrinted:
     case kUnlockPrinted:
         {
-            const uint32_t nextLine = call.reg(s1) + 1;
-            const uint32_t nextLineText = call.reg(s2) + 4;
+            const uint32_t nextLine = optionLine + 1;
+            const uint32_t nextLineText = lineText + 4;
             const uint32_t moreLines = static_cast<int64_t>(wide(nextLine)) < 4 ? 1 : 0;
-            const uint32_t nextUnlockText = call.reg(s3) + 4;
+            const uint32_t nextUnlockText = unlockText + 4;
             call.leave(v0, moreLines);
-            call.leave(s1, nextLine);
-            call.leave(s2, nextLineText);
-            call.leave(s3, nextUnlockText);
+            optionLine = nextLine;
+            lineText = nextLineText;
+            unlockText = nextUnlockText;
         }
         if (call.reg64(v0) != 0)
         {
@@ -3237,7 +3274,7 @@ TMB_ROUTINE(0x1a2e78, "askToSaveEndurance__9UiMemCard", calls, none)
                 return;
             goto line;
         }
-        if (call.callGuest(8, memo_kTextSize, kSized, {argIn64(a0, call.reg64(s0)), argIn(a1, 1), argIn(a2, 0), argIn(a3, 0)}))
+        if (call.callGuest(8, memo_kTextSize, kSized, {argIn64(a0, memCardUi.full()), argIn(a1, 1), argIn(a2, 0), argIn(a3, 0)}))
             return;
         [[fallthrough]];
     case kSized:
@@ -3308,6 +3345,10 @@ TMB_ROUTINE(0x1a3828, "askOverwrite__9UiMemCard", calls, none)
         kPlaced = 0x1a3910, kOptionPrinted = 0x1a3928, kPrinted = 0x1a3938, kSized = 0x1a3960, kChecked = 0x1a3984,
         kReset = 0x1a39b4
     };
+    const RegVar memCardUi{call, s0}; // s0, role 1
+    const RegVar optionLine{call, s1}; // s1, role 2,3
+    const RegVar optionText{call, s2}; // s2, role 1,2
+    const RegVar overwritePromptLine{call, s3}; // s3, role 1,2
     uint32_t uiMemCardSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     switch (call.from)
     {
@@ -3318,8 +3359,8 @@ TMB_ROUTINE(0x1a3828, "askOverwrite__9UiMemCard", calls, none)
             // type: uiMemCard UiMemCard
             askedOnce = as<UiMemCard>(static_cast<uint32_t>(uiMemCard))->askedOnce;
             call.leave(v0, askedOnce);
-            call.leave64(s0, uiMemCard);
-            uiMemCardSaved = call.reg(s0);
+            memCardUi.setFull(uiMemCard);
+            uiMemCardSaved = memCardUi;
         }
         if (wide(askedOnce) != 0)
         {
@@ -3350,17 +3391,17 @@ TMB_ROUTINE(0x1a3828, "askOverwrite__9UiMemCard", calls, none)
             as<UiMemCard>(uiMemCardSaved)->promptText = 0;
             break;
         }
-        if (call.callGuest(8, draf_uimemcardSetMaxSelect, kLimited, {argIn64(a0, call.reg64(s0)), argIn(a1, 1)}))
+        if (call.callGuest(8, draf_uimemcardSetMaxSelect, kLimited, {argIn64(a0, memCardUi.full()), argIn(a1, 1)}))
             return;
     }
         [[fallthrough]];
     case kLimited:
-        call.leave(s1, 0);
+        optionLine = 0;
         call.leave(v1, 0x480000);
         call.leave(v0, 0x480000);
-        call.leave(s3, sym::OVERWRITE_PROMPT_1048);
+        overwritePromptLine = sym::OVERWRITE_PROMPT_1048;
         // type: s3 GameData 0x251ff0
-        call.leave(s2, sym::OVERWRITE_OPT_PROMPT_1049);
+        optionText = sym::OVERWRITE_OPT_PROMPT_1049;
         // type: s2 GameData 0x252000
         [[fallthrough]];
     case kLine:
@@ -3368,8 +3409,8 @@ TMB_ROUTINE(0x1a3828, "askOverwrite__9UiMemCard", calls, none)
     {
         // type: s0 UiMemCard
         call.leave(v0, as<UiMemCard>(uiMemCardSaved)->selectionValue + 2);
-        const bool selected = call.reg64(v0) == call.reg64(s1);
-        call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < 2 ? 1 : 0);
+        const bool selected = call.reg64(v0) == optionLine.full();
+        call.leave(v0, static_cast<int64_t>(optionLine.full()) < 2 ? 1 : 0);
         call.move(a0, s0);
         call.leave(a2, 0);
         call.leave(a3, 0);
@@ -3399,26 +3440,26 @@ TMB_ROUTINE(0x1a3828, "askOverwrite__9UiMemCard", calls, none)
         call.leave(a0, 0);
         if (wide(settingsOverwrite) == 0)
         {
-            if (call.callGuest(8, memo_kFontPrintCentered, kPrinted, {argIn(a1, call.read<uint32_t>(call.reg(s3)))}))
+            if (call.callGuest(8, memo_kFontPrintCentered, kPrinted, {argIn(a1, call.read<uint32_t>(overwritePromptLine))}))
                 return;
         }
         else
         {
-            if (call.callGuest(8, memo_kFontPrintCentered, kOptionPrinted, {argIn(a1, call.read<uint32_t>(call.reg(s2)))}))
+            if (call.callGuest(8, memo_kFontPrintCentered, kOptionPrinted, {argIn(a1, call.read<uint32_t>(optionText))}))
                 return;
         }
         [[fallthrough]];
     case kPrinted:
     case kOptionPrinted:
         {
-            const uint32_t nextLine = call.reg(s1) + 1;
-            const uint32_t nextGameText = call.reg(s3) + 4;
+            const uint32_t nextLine = optionLine + 1;
+            const uint32_t nextGameText = overwritePromptLine + 4;
             const uint32_t moreLines = static_cast<int64_t>(wide(nextLine)) < 4 ? 1 : 0;
-            const uint32_t nextOptionText = call.reg(s2) + 4;
+            const uint32_t nextOptionText = optionText + 4;
             call.leave(v0, moreLines);
-            call.leave(s1, nextLine);
-            call.leave(s2, nextOptionText);
-            call.leave(s3, nextGameText);
+            optionLine = nextLine;
+            optionText = nextOptionText;
+            overwritePromptLine = nextGameText;
         }
         if (call.reg64(v0) != 0)
         {
@@ -3426,7 +3467,7 @@ TMB_ROUTINE(0x1a3828, "askOverwrite__9UiMemCard", calls, none)
                 return;
             goto line;
         }
-        if (call.callGuest(8, memo_kTextSize, kSized, {argIn64(a0, call.reg64(s0)), argIn(a1, 1), argIn(a2, 0), argIn(a3, 0)}))
+        if (call.callGuest(8, memo_kTextSize, kSized, {argIn64(a0, memCardUi.full()), argIn(a1, 1), argIn(a2, 0), argIn(a3, 0)}))
             return;
         [[fallthrough]];
     case kSized:
@@ -3444,7 +3485,7 @@ TMB_ROUTINE(0x1a3828, "askOverwrite__9UiMemCard", calls, none)
         call.leave(v0, selectionValue);
         if (wide(selectionValue) == 0)
         {
-            if (call.callGuest(8, draf_uimemcardDoStandardAccessChecks, kChecked, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)}))
+            if (call.callGuest(8, draf_uimemcardDoStandardAccessChecks, kChecked, {argIn64(a0, memCardUi.full()), argIn(a1, 0)}))
                 return;
             goto checked;
         }
@@ -3529,6 +3570,7 @@ TMB_ROUTINE(0x19e490, "loop__9UiMemCard", calls, none)
     {
         kReset = 0x19e388, kShowButtonPrompt = 0x19e6f8, kHandleInput = 0x19ee30, kCalcCurSaveSize = 0x19f408, kErrorScreen = 0x19f4f0, kCardPulledOutScreen = 0x19f658, kSized = 0x19e5b0, kErrorShown = 0x19e610, kPulledShown = 0x19e628, kPrompted = 0x19e6a4, kInputHandled = 0x19e6ac, kReset2 = 0x19e6d8, kHandled = 0x19e670
     };
+    const RegVar cardUi{call, s0}; // s0, role 1
     const RegVar promptSource{call, t0}; // t0
     uint32_t nextDelay = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
@@ -3565,7 +3607,7 @@ TMB_ROUTINE(0x19e490, "loop__9UiMemCard", calls, none)
             call.leave(v1, 1);
             call.leave(a0, 0xffffffffu);
             promptSource = 0x4f0ce8u;
-            call.leave64(s0, selfKept);
+            cardUi.setFull(selfKept);
         }
     }
     {
@@ -3652,7 +3694,7 @@ TMB_ROUTINE(0x19e490, "loop__9UiMemCard", calls, none)
     }
 resize:
     {
-        const uint64_t selfArg = call.reg64(s0);
+        const uint64_t selfArg = cardUi.full();
         const uint64_t cardOffset = call.reg64(v0) | 0x9e48ull;
         const uint32_t cardToClear = call.reg(a1) + static_cast<uint32_t>(cardOffset);
         element<&ShellInfo::memoryCard>(cardToClear).changed = 0;
@@ -3695,7 +3737,7 @@ sized:
         }
     }
 errorScreen:
-    if (call.callGuest(8, kErrorScreen, kErrorShown, {argIn64(a0, call.reg64(s0))})) return;
+    if (call.callGuest(8, kErrorScreen, kErrorShown, {argIn64(a0, cardUi.full())})) return;
 errorShown:
      goto prompt;
 notUnknownCard:
@@ -3705,7 +3747,7 @@ notUnknownCard:
     }
     else
     {
-        if (call.callGuest(8, kCardPulledOutScreen, kPulledShown, {argIn64(a0, call.reg64(s0))})) return;
+        if (call.callGuest(8, kCardPulledOutScreen, kPulledShown, {argIn64(a0, cardUi.full())})) return;
     pulledShown:
          goto prompt;
     }
@@ -3758,9 +3800,9 @@ handled:
         }
     }
 prompt:
-    if (call.callGuest(8, kShowButtonPrompt, kPrompted, {argIn64(a0, call.reg64(s0))})) return;
+    if (call.callGuest(8, kShowButtonPrompt, kPrompted, {argIn64(a0, cardUi.full())})) return;
 prompted:
-    if (call.callGuest(8, kHandleInput, kInputHandled, {argIn64(a0, call.reg64(s0))})) return;
+    if (call.callGuest(8, kHandleInput, kInputHandled, {argIn64(a0, cardUi.full())})) return;
 inputHandled:
     {
         const uint32_t selection3 = element<&ShellInfo::memCardUi>(self).selection;
@@ -3777,7 +3819,7 @@ inputHandled:
     else
     {
         {
-            const uint64_t selfForReset = call.reg64(s0);
+            const uint64_t selfForReset = cardUi.full();
             element<&ShellInfo::memCardUi>(self).done = 1u;
             call.leave(v0, 1);
             if (call.callGuest(8, kReset, kReset2, {argIn64(a0, selfForReset), argIn(a1, 1)})) return;
@@ -3830,6 +3872,8 @@ TMB_ROUTINE(0x19f118, "textSize__9UiMemCardbbb", calls, none)
     {
         kFontSetColor = 0x1c4258, kFontSetCharSizesInSubPixels = 0x1c4700, kDpmul = 0x218018, kLitodp = 0x218590, kDptoli = 0x218648, kHeightN = 0x19f168, kHeightHalf = 0x19f174, kHeightScaled = 0x19f184, kHeight = 0x19f18c, kYN = 0x19f1a8, kYHalf = 0x19f1b4, kYScaled = 0x19f1c4, kY = 0x19f1cc, kSizeN = 0x19f1e4, kSizeHalf = 0x19f1f0, kSizeScaled = 0x19f200, kSize = 0x19f208, kSmallColour = 0x19f24c, kTitleLinesColour = 0x19f2cc, kTitleColour = 0x19f338, kPlainColour = 0x19f3a8
     };
+    const RegVar doubleHalf{call, s0}; // s0, role 1
+    const RegVar withLines{call, s4}; // s4, role 1
     const RegVar thisUi{call, s1}; // s1
     const RegVar interruptLevel{call, s2}; // s2
     const RegVar glyphSize{call, s3}; // s3
@@ -3892,18 +3936,18 @@ TMB_ROUTINE(0x19f118, "textSize__9UiMemCardbbb", calls, none)
         titleScale = 0x3faccccdu; // 1.35f
         const uint32_t interruptState = element<&ShellInfo::memCardUi>(static_cast<uint32_t>(thisCard)).interruptState;
         call.leave(a0, interruptState);
-        call.leave64(s0, halfDouble);
+        doubleHalf.setFull(halfDouble);
         thisUi.setFull(thisCard);
         self = thisUi;
         glyphSize = 0xb;
         charSize = glyphSize;
-        call.leave64(s4, lines);
+        withLines.setFull(lines);
         call.leave64(s5, small);
         call.leave64(s6, title);
     }
     if (call.callGuest(8, kLitodp, kHeightN)) return;
 heightN:
-    if (call.callGuest(8, kDpmul, kHeightHalf, {argIn64(a0, call.reg64(v0)), argIn64(a1, call.reg64(s0))})) return;
+    if (call.callGuest(8, kDpmul, kHeightHalf, {argIn64(a0, call.reg64(v0)), argIn64(a1, doubleHalf.full())})) return;
 heightHalf:
     {
         const uint64_t rhs = 0x8076ull << 47;
@@ -3922,7 +3966,7 @@ height:
         if (call.callGuest(8, kLitodp, kYN, {argIn(a0, interruptState2), argIn(a1, 0x140)})) return;
     }
 yN:
-    if (call.callGuest(8, kDpmul, kYHalf, {argIn64(a0, call.reg64(v0)), argIn64(a1, call.reg64(s0))})) return;
+    if (call.callGuest(8, kDpmul, kYHalf, {argIn64(a0, call.reg64(v0)), argIn64(a1, doubleHalf.full())})) return;
 yHalf:
     {
         const uint64_t dblTextSize170 = fieldAt<&GameConst::dblTextSize170>(0x4f0000u + 0xdb8);
@@ -3944,7 +3988,7 @@ y:
     }
     if (call.callGuest(8, kLitodp, kSizeN)) return;
 sizeN:
-    if (call.callGuest(8, kDpmul, kSizeHalf, {argIn64(a0, call.reg64(v0)), argIn64(a1, call.reg64(s0))})) return;
+    if (call.callGuest(8, kDpmul, kSizeHalf, {argIn64(a0, call.reg64(v0)), argIn64(a1, doubleHalf.full())})) return;
 sizeHalf:
     {
         const uint64_t rhs2 = 0x804cull << 47;
@@ -3956,7 +4000,7 @@ sizeScaled:
 size:
     glyphSize = charSize - call.reg(v0);
     charSize = glyphSize;
-    if (call.reg64(s4) != 0)
+    if (withLines.full() != 0)
     {
         call.leave(v1, layoutState + 1);
         call.leave(a0, 8);
@@ -4181,6 +4225,8 @@ TMB_ROUTINE(0x1a1798, "DEBUGCheckedUnformat__9UiMemCard", calls, none)
     {
         kTextSize = 0x19f118, kDoStandardAccessChecks = 0x1a39e8, kSetMaxSelect = 0x1a3b50, kFontSpritePrintCentered = 0x1c4568, kFontSetCursorAtSubPixel = 0x1c47b8, kGetCardInfo = 0x1dcfe0, kUnformatMemoryCard = 0x1dde20, kSprintf = 0x21d6f0, kSlotNamed = 0x1a17f0, kMaxSet = 0x1a17fc, kChecked = 0x1a1808, kNowCursor = 0x1a184c, kNowLine = 0x1a185c, kCardInfo = 0x1a1880, kUnformatted = 0x1a188c, kWaitCursor = 0x1a18cc, kWaitLine = 0x1a18dc, kBright = 0x1a1930, kDim = 0x1a1948, kPromptCursor = 0x1a1970, kPromptLine = 0x1a1980, kSizeReset = 0x1a19a0, kNowLoop = 0x1a1828, kWaitLoop = 0x1a18a8, kPromptLoop = 0x1a1908
     };
+    const RegVar lineIndex{call, s0}; // s0, role 1,2,4,5,6
+    const RegVar memCardUi{call, s1}; // s1, role 1
     const RegVar lineText{call, s2}; // s2
     uint32_t lineCursor = lineText; // what s2 holds (a resume re-enters here)
     uint32_t line = call.reg(s0); // what s0 holds (a resume re-enters here)
@@ -4237,7 +4283,7 @@ TMB_ROUTINE(0x1a1798, "DEBUGCheckedUnformat__9UiMemCard", calls, none)
             self = static_cast<uint32_t>(selfKept);
             call.leave(v0, 0x4f0000);
             call.leave(a2, 0x4f1368u);
-            call.leave64(s1, selfKept);
+            memCardUi.setFull(selfKept);
         }
     }
     {
@@ -4258,9 +4304,9 @@ TMB_ROUTINE(0x1a1798, "DEBUGCheckedUnformat__9UiMemCard", calls, none)
         if (call.callGuest(8, kSprintf, kSlotNamed, {argIn(a0, line1Text), argIn(a1, 0x4fb488u), argIn(a2, slotNameAt)})) return;
     }
 slotNamed:
-    if (call.callGuest(8, kSetMaxSelect, kMaxSet, {argIn64(a0, call.reg64(s1)), argIn(a1, 1)})) return;
+    if (call.callGuest(8, kSetMaxSelect, kMaxSet, {argIn64(a0, memCardUi.full()), argIn(a1, 1)})) return;
 maxSet:
-    if (call.callGuest(8, kDoStandardAccessChecks, kChecked, {argIn64(a0, call.reg64(s1)), argIn(a1, 0)})) return;
+    if (call.callGuest(8, kDoStandardAccessChecks, kChecked, {argIn64(a0, memCardUi.full()), argIn(a1, 0)})) return;
 checked:
     {
         const bool c = call.reg64(v0) == 0;
@@ -4270,8 +4316,8 @@ checked:
     }
     stepCounter2 = as<UiMemCard>(self)->stepCounter;
     call.leave(v0, stepCounter2);
-    call.leave(s0, 0);
-    line = call.reg(s0);
+    lineIndex = 0;
+    line = lineIndex;
     if (wide(stepCounter2) != 0)
         goto notNow;
     call.move(s2, sp);
@@ -4290,8 +4336,8 @@ nowLoop:
         const uint32_t penY = lineY << 4;
         call.leave(a1, penX);
         call.leave(a2, penY);
-        call.leave(s0, nextLine);
-        line = call.reg(s0);
+        lineIndex = nextLine;
+        line = lineIndex;
     }
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kNowCursor)) return;
 nowCursor:
@@ -4301,7 +4347,7 @@ nowCursor:
     lineCursor = lineText;
     if (call.callGuest(8, kFontSpritePrintCentered, kNowLine)) return;
 nowLine:
-    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 4);
+    call.leave(v0, static_cast<int64_t>(lineIndex.full()) < 4);
     if (call.reg64(v0) != 0)
     {
         call.leave(v0, as<UiMemCard>(self)->lineHeight);
@@ -4349,8 +4395,8 @@ waitLoop:
         const uint32_t penY2 = lineY2 << 4;
         call.leave(a1, penX2);
         call.leave(a2, penY2);
-        call.leave(s0, nextLine2);
-        line = call.reg(s0);
+        lineIndex = nextLine2;
+        line = lineIndex;
     }
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kWaitCursor)) return;
 waitCursor:
@@ -4360,7 +4406,7 @@ waitCursor:
     lineCursor = lineText;
     if (call.callGuest(8, kFontSpritePrintCentered, kWaitLine)) return;
 waitLine:
-    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 4);
+    call.leave(v0, static_cast<int64_t>(lineIndex.full()) < 4);
     if (call.reg64(v0) != 0)
     {
         call.leave(v0, as<UiMemCard>(self)->lineHeight);
@@ -4378,16 +4424,16 @@ prompt:
         // UNFORMATTED_PROMPT_991;
         const uint32_t selectionValue = as<UiMemCard>(self)->selectionValue;
         call.leave(v0, selectionValue);
-        call.leave(s0, 0);
-        line = call.reg(s0);
+        lineIndex = 0;
+        line = lineIndex;
         lineText = sym::UNFORMATTED_PROMPT_991.address;
         lineCursor = lineText;
     }
 promptLoop:
     call.leave(v0, call.reg(v0) + 2);
     {
-        const bool c = call.reg64(v0) == call.reg64(s0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 2);
+        const bool c = call.reg64(v0) == lineIndex.full();
+        call.leave(v0, static_cast<int64_t>(lineIndex.full()) < 2);
         if (!c)
         {
             call.move(a0, s1);
@@ -4395,7 +4441,7 @@ promptLoop:
                 goto toDim;
         }
     }
-    if (call.callGuest(8, kTextSize, kBright, {argIn64(a0, call.reg64(s1)), argIn(a1, 1), argIn(a2, 0), argIn(a3, 0)})) return;
+    if (call.callGuest(8, kTextSize, kBright, {argIn64(a0, memCardUi.full()), argIn(a1, 1), argIn(a2, 0), argIn(a3, 0)})) return;
 bright:
     call.leave(v0, as<UiMemCard>(self)->lineHeight);
     goto printLine;
@@ -4416,8 +4462,8 @@ printLine:
         const uint32_t penY3 = lineY3 << 4;
         call.leave(a1, penX3);
         call.leave(a2, penY3);
-        call.leave(s0, nextLine3);
-        line = call.reg(s0);
+        lineIndex = nextLine3;
+        line = lineIndex;
     }
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kPromptCursor)) return;
 promptCursor:
@@ -4427,14 +4473,14 @@ promptCursor:
     lineCursor = lineText;
     if (call.callGuest(8, kFontSpritePrintCentered, kPromptLine)) return;
 promptLine:
-    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 4);
+    call.leave(v0, static_cast<int64_t>(lineIndex.full()) < 4);
     if (call.reg64(v0) != 0)
     {
         call.leave(v0, as<UiMemCard>(self)->selectionValue);
         if (call.checkpoint(32, kPromptLoop)) return;
         goto promptLoop;
     }
-    if (call.callGuest(8, kTextSize, kSizeReset, {argIn64(a0, call.reg64(s1)), argIn(a1, 1), argIn(a2, 0), argIn(a3, 0)})) return;
+    if (call.callGuest(8, kTextSize, kSizeReset, {argIn64(a0, memCardUi.full()), argIn(a1, 1), argIn(a2, 0), argIn(a3, 0)})) return;
 sizeReset:
     selectPressed = as<UiMemCard>(self)->selectPressed;
     {
@@ -4548,6 +4594,9 @@ TMB_ROUTINE(0x1a27a8, "selectGame__9UiMemCard", calls, none)
     {
         kPrintSavedGameList = 0x1a3230, kListed = 0x1a27e8, kSpByte = 0x1a2990, kCoopByte = 0x1a2c20
     };
+    const RegVar coopSaveTable{call, s1}; // s1, role 1
+    const RegVar singleSaveTable{call, s2}; // s2, role 1
+    const RegVar dataPage{call, s3}; // s3, role 1
     uint32_t coopSaves = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t spSaves = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t dataHigh = call.reg(s3); // what s3 holds (a resume re-enters here)
@@ -4584,12 +4633,12 @@ TMB_ROUTINE(0x1a27a8, "selectGame__9UiMemCard", calls, none)
             call.leave(a3, sym::spSaveArr_1019.address);
             call.leave(t0, 0);
             call.leave64(s0, selfKept);
-            call.leave(s1, sym::coopSaveArr_1018.address);
-            coopSaves = call.reg(s1);
-            call.leave(s2, sym::spSaveArr_1019.address);
-            spSaves = call.reg(s2);
-            call.leave(s3, 0x500000);
-            dataHigh = call.reg(s3);
+            coopSaveTable = sym::coopSaveArr_1018.address;
+            coopSaves = coopSaveTable;
+            singleSaveTable = sym::spSaveArr_1019.address;
+            spSaves = singleSaveTable;
+            dataPage = 0x500000;
+            dataHigh = dataPage;
         }
     }
     if (call.callGuest(8, kPrintSavedGameList, kListed)) return;
@@ -5152,6 +5201,12 @@ TMB_ROUTINE(0x1a3230, "printSavedGameList__9UiMemCardRbP17TmCoopMemCardDataP15Tm
     {
         kDoesTwistedSaveExist = 0x18be18, kDoesCoopSaveExist = 0x18bf98, kSpGetGameListing = 0x18c5a8, kCoopGetGameListing = 0x18c958, kTextSize = 0x19f118, kGetLevelNames = 0x1a3650, kDoStandardAccessChecks = 0x1a39e8, kSetMaxSelect = 0x1a3b50, kFontSpritePrintXY = 0x1c44a8, kFontSpritePrintCenteredXY = 0x1c44d8, kFontSetCursorAtSubPixel = 0x1c47b8, kFptodp = 0x219b38, kSprintf = 0x21d6f0, kCountSet = 0x1a3290, kChecked = 0x1a32b8, kSpExists = 0x1a32e4, kSpListed = 0x1a3314, kCoopExists = 0x1a332c, kCoopListed = 0x1a3350, kCursorSet = 0x1a3398, kSaveTitled = 0x1a33c4, kLoadTitled = 0x1a33e4, kCurrentSized = 0x1a3420, kRowSized = 0x1a3438, kCoopNamed = 0x1a345c, kSpNamed = 0x1a348c, kEmptyFormatted = 0x1a34b0, kSpNumbered = 0x1a3504, kSpFormatted = 0x1a3534, kCoopNumbered = 0x1a357c, kCoopFormatted = 0x1a35bc, kRowPrinted = 0x1a35f4, kListDone = 0x1a3618, kNoneFound = 0x1a3338, kRow = 0x1a3408
     };
+    const RegVar isSaving{call, s0}; // s0, role 1
+    const RegVar listRow{call, s0}; // s0, role 3
+    const RegVar rowFormat{call, s2}; // s2, role 2,3
+    const RegVar levelNamesBuffer{call, s3}; // s3, role 1
+    const RegVar singleRecordSize{call, s6}; // s6, role 1
+    const RegVar coopRecordSize{call, fp}; // fp, role 1
     const RegVar thisUi{call, s1}; // s1
     const RegVar coopGames{call, s4}; // s4
     const RegVar spGames{call, s5}; // s5
@@ -5237,7 +5292,7 @@ TMB_ROUTINE(0x1a3230, "printSavedGameList__9UiMemCardRbP17TmCoopMemCardDataP15Tm
             call.leave(v0, maxSelectOut);
             call.leave(v1, belowTenOut);
             call.leave(a1, 9);
-            call.leave64(s0, savingKept);
+            isSaving.setFull(savingKept);
             thisUi.setFull(selfKept);
             self = thisUi;
             call.leave64(s2, foundKept);
@@ -5257,7 +5312,7 @@ TMB_ROUTINE(0x1a3230, "printSavedGameList__9UiMemCardRbP17TmCoopMemCardDataP15Tm
 countSet:
     {
         const uint32_t selectionCount = as<UiMemCard>(self)->selectionCount;
-        isLoading = call.reg64(s0) ^ 0x1ull;
+        isLoading = isSaving.full() ^ 0x1ull;
         askedOnce = as<UiMemCard>(self)->askedOnce;
         lineCount = selectionCount << 2;
         call.leave(v0, lineCount);
@@ -5396,18 +5451,18 @@ cursorSet:
         const uint32_t selectionValue = as<UiMemCard>(self)->selectionValue;
         call.leave(at, 0x3f800000);
         call.leave(v0, selectionValue);
-        call.leave(s0, 0);
-        call.leave(s3, levelNamesOut);
-        call.leave(s6, 0x14);
-        spEntrySize = call.reg(s6);
+        listRow = 0;
+        levelNamesBuffer = levelNamesOut;
+        singleRecordSize = 0x14;
+        spEntrySize = singleRecordSize;
         carNameList = carNamesBase;
         carNameTable = carNameList;
-        call.leave(fp, 0x24);
-        coopEntrySize = call.reg(fp);
+        coopRecordSize = 0x24;
+        coopEntrySize = coopRecordSize;
     }
 row:
     call.move(a0, s1);
-    if (call.reg64(v0) == call.reg64(s0))
+    if (call.reg64(v0) == listRow.full())
     {
         if (call.callGuest(8, kTextSize, kCurrentSized, {argIn(a1, 1), argIn(a2, 0), argIn(a3, 1)})) return;
     currentSized:
@@ -5419,12 +5474,12 @@ row:
     rowSized:
         call.leave(v0, as<UiMemCard>(self)->coopSave);
     }
-    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), coopEntrySize));
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, listRow, coopEntrySize));
     if (call.reg64(v0) != 0)
     {
         {
             const uint64_t selfArg2 = thisUi.full();
-            const uint64_t out = call.reg64(s3);
+            const uint64_t out = levelNamesBuffer.full();
             const uint32_t tmCoopMemCardData = call.reg(v1) + coopList;
             // type: tmCoopMemCardData TmCoopMemCardData
             const uint32_t word0 = as<TmCoopMemCardData>(tmCoopMemCardData)->word0;
@@ -5442,10 +5497,10 @@ row:
         call.leave(v0, 0);
         goto done;
     }
-    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), spEntrySize));
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, listRow, spEntrySize));
     {
         const uint64_t selfArg3 = thisUi.full();
-        const uint64_t out2 = call.reg64(s3);
+        const uint64_t out2 = levelNamesBuffer.full();
         const uint32_t tmSpMemCardData = call.reg(v1) + spList;
         // type: tmSpMemCardData TmSpMemCardData
         const uint32_t word02 = as<TmSpMemCardData>(tmSpMemCardData)->word0;
@@ -5465,7 +5520,7 @@ spNamed:
         }
     }
 entry:
-    call.leave(v0, call.reg64(s0) < call.reg64(v0));
+    call.leave(v0, listRow.full() < call.reg64(v0));
     if (call.reg64(v0) != 0)
     {
         call.leave(v0, as<UiMemCard>(self)->coopSave);
@@ -5478,7 +5533,7 @@ entry:
             if (call.callGuest(8, kSprintf, kEmptyFormatted, {argIn64(a0, buffer), argIn(a1, 0x4f17f0u)})) return;
         }
     emptyFormatted:
-        call.leave(v0, call.reg(s0) + 1);
+        call.leave(v0, listRow + 1);
         goto printRow;
     }
     {
@@ -5491,18 +5546,18 @@ entry:
         {
             intCell = 0x4f1800u;
             call.leave(v0, 0x4f0000);
-            call.leave(s2, 0x4f1800u);
+            rowFormat = 0x4f1800u;
         }
     }
-    if (static_cast<int64_t>(call.reg64(s0)) >= 0)
+    if (static_cast<int64_t>(listRow.full()) >= 0)
     {
-        f[12] = call.reg(s0);
+        f[12] = listRow;
         f[12] = bozo::ps2f::fromInt(f[12]);
          goto spNumber;
     }
     {
-        const uint64_t lowBit = call.reg64(s0) & 0x1ull;
-        const uint32_t halfRow = call.reg(s0) >> 1;
+        const uint64_t lowBit = listRow.full() & 0x1ull;
+        const uint32_t halfRow = listRow >> 1;
         const uint64_t roundedHalf = lowBit | wide(halfRow);
         {
             const uint32_t f12Value2 = static_cast<uint32_t>(roundedHalf);
@@ -5517,11 +5572,11 @@ spNumber:
     f[12] = bozo::fadd(ctx, f[12], one);
     if (call.callGuest(8, kFptodp, kSpNumbered)) return;
 spNumbered:
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), spEntrySize));
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, listRow, spEntrySize));
     {
         const uint64_t rowNumberDouble = call.reg64(v0);
-        const uint64_t format = call.reg64(s2);
-        const uint64_t levelNamesArg = call.reg64(s3);
+        const uint64_t format = rowFormat.full();
+        const uint64_t levelNamesArg = levelNamesBuffer.full();
         const uint32_t tmSpMemCardData2 = call.reg(a0) + spList;
         // type: tmSpMemCardData2 TmSpMemCardData
         const uint32_t word03 = as<TmSpMemCardData>(tmSpMemCardData2)->word0;
@@ -5535,20 +5590,20 @@ spNumbered:
         if (call.callGuest(8, kSprintf, kSpFormatted, {argIn64(a0, buffer2), argIn64(a1, format), argIn64(a2, rowNumberDouble), argIn(a3, carNames), argIn64(t0, levelNamesArg)})) return;
     }
 spFormatted:
-    call.leave(v0, call.reg(s0) + 1);
+    call.leave(v0, listRow + 1);
     goto printRow;
 coopEntry:
-    call.leave(s2, call.reg(v0) + 0x1818);
-    intCell = call.reg(s2);
-    if (static_cast<int64_t>(call.reg64(s0)) >= 0)
+    rowFormat = call.reg(v0) + 0x1818;
+    intCell = rowFormat;
+    if (static_cast<int64_t>(listRow.full()) >= 0)
     {
-        f[12] = call.reg(s0);
+        f[12] = listRow;
         f[12] = bozo::ps2f::fromInt(f[12]);
          goto coopNumber;
     }
     {
-        const uint64_t lowBit2 = call.reg64(s0) & 0x1ull;
-        const uint32_t halfRow2 = call.reg(s0) >> 1;
+        const uint64_t lowBit2 = listRow.full() & 0x1ull;
+        const uint32_t halfRow2 = listRow >> 1;
         const uint64_t roundedHalf2 = lowBit2 | wide(halfRow2);
         {
             const uint32_t f12Value4 = static_cast<uint32_t>(roundedHalf2);
@@ -5563,11 +5618,11 @@ coopNumber:
     f[12] = bozo::fadd(ctx, f[12], one);
     if (call.callGuest(8, kFptodp, kCoopNumbered)) return;
 coopNumbered:
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), coopEntrySize));
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, listRow, coopEntrySize));
     {
         const uint64_t rowNumberDouble2 = call.reg64(v0);
-        const uint64_t format2 = call.reg64(s2);
-        const uint64_t levelNamesArg2 = call.reg64(s3);
+        const uint64_t format2 = rowFormat.full();
+        const uint64_t levelNamesArg2 = levelNamesBuffer.full();
         const uint32_t tmCoopMemCardData2 = call.reg(a0) + coopList;
         // type: tmCoopMemCardData2 TmCoopMemCardData
         const uint32_t word1 = as<TmCoopMemCardData>(tmCoopMemCardData2)->word1;
@@ -5585,7 +5640,7 @@ coopNumbered:
         if (call.callGuest(8, kSprintf, kCoopFormatted, {argIn64(a0, buffer3), argIn64(a1, format2), argIn64(a2, rowNumberDouble2), argIn(a3, carNames3), argIn(t0, carNames2), argIn64(t1, levelNamesArg2), argIn(t2, partnerNameAt)})) return;
     }
 coopFormatted:
-    call.leave(v0, call.reg(s0) + 1);
+    call.leave(v0, listRow + 1);
 printRow:
     call.leave(a2, 0xa);
     call.leave64(a2, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0xau));
@@ -5694,6 +5749,14 @@ TMB_ROUTINE(0x1a1f60, "handleFormat__9UiMemCard", calls, none)
     {
         kReset = 0x19e388, kTextSize = 0x19f118, kStartInterupt = 0x19f8c8, kDisableInterupt = 0x19f960, kDoStandardAccessChecks = 0x1a39e8, kSetMaxSelect = 0x1a3b50, kFontSpritePrintCentered = 0x1c4568, kFontSetCursorAtSubPixel = 0x1c47b8, kGetCardInfo = 0x1dcfe0, kFormatMemoryCard = 0x1ddd78, kSprintf = 0x21d6f0, kFormattingNamed = 0x1a1ff0, kQuestionNamed = 0x1a2004, kCountSet = 0x1a2010, kSized = 0x1a2028, kFormattingCursor = 0x1a2064, kFormattingPrinted = 0x1a2074, kInterruptStarted = 0x1a2088, kFormatChecked = 0x1a2094, kNotFormatted = 0x1a20b0, kFormatted = 0x1a20d0, kFormatDone = 0x1a20f8, kCountdownCursor = 0x1a213c, kCountdownPrinted = 0x1a214c, kQuestionChecked = 0x1a2184, kInfoRead = 0x1a21ac, kInfoReread = 0x1a21c0, kTitleSized = 0x1a2210, kChosenSized = 0x1a223c, kChoiceSized = 0x1a2250, kQuestionCursor = 0x1a2278, kQuestionPrinted = 0x1a2288, kQuestionDone = 0x1a22a8, kYesChecked = 0x1a22e4, kNoReset = 0x1a230c, kFormattingLine = 0x1a2040, kCountdownLine = 0x1a2118, kInfo = 0x1a21a0, kQuestionLine = 0x1a21f8
     };
+    const RegVar slotNameText{call, s0}; // s0, role 1
+    const RegVar formatLineText{call, s0}; // s0, role 2,3
+    const RegVar countdownLineText{call, s0}; // s0, role 4,5
+    const RegVar formatCardInfo{call, s0}; // s0, role 6
+    const RegVar questionLineText{call, s0}; // s0, role 7,8
+    const RegVar nextStepCounter{call, s0}; // s0, role 9
+    const RegVar memCardUi{call, s1}; // s1, role 1
+    const RegVar lineIndex{call, s2}; // s2, role 1,2,3,4,6
     const RegVar formatLinesAt{call, t0}; // t0
     uint32_t line = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
@@ -5773,8 +5836,8 @@ TMB_ROUTINE(0x1a1f60, "handleFormat__9UiMemCard", calls, none)
             call.leave(v0, 0x4f0000);
             call.leave(v1, 0x4f0000);
             formatLinesAt = 0x4f1540u;
-            call.leave(s0, slotNameAt);
-            call.leave64(s1, selfKept);
+            slotNameText = slotNameAt;
+            memCardUi.setFull(selfKept);
         }
     }
     {
@@ -5801,30 +5864,30 @@ TMB_ROUTINE(0x1a1f60, "handleFormat__9UiMemCard", calls, none)
     {
         as<UiMemCardHandleFormatFrame>(call.sp())->questionLine4 = questionLine4;
         as<UiMemCard>(self)->cardsListed = 0;
-        const uint64_t slotName = call.reg64(s0);
+        const uint64_t slotName = slotNameText.full();
         const uint32_t formatLine1 = as<UiMemCardHandleFormatFrame>(call.sp())->formatLine1;
         if (call.callGuest(8, kSprintf, kFormattingNamed, {argIn(a0, formatLine1), argIn(a1, 0x4fb460u), argIn64(a2, slotName)})) return;
     }
 formattingNamed:
     {
         const uint32_t questionLine1 = as<UiMemCardHandleFormatFrame>(call.sp())->questionLine1;
-        const uint64_t slotName2 = call.reg64(s0);
+        const uint64_t slotName2 = slotNameText.full();
         if (call.callGuest(8, kSprintf, kQuestionNamed, {argIn(a0, questionLine1), argIn(a1, 0x4fb4a8u), argIn64(a2, slotName2)})) return;
     }
 questionNamed:
-    if (call.callGuest(8, kSetMaxSelect, kCountSet, {argIn64(a0, call.reg64(s1)), argIn(a1, 1)})) return;
+    if (call.callGuest(8, kSetMaxSelect, kCountSet, {argIn64(a0, memCardUi.full()), argIn(a1, 1)})) return;
 countSet:
     as<UiMemCard>(self)->cardsScanned = 0;
-    if (call.callGuest(8, kTextSize, kSized, {argIn64(a0, call.reg64(s1)), argIn(a1, 1), argIn(a2, 0), argIn(a3, 1)})) return;
+    if (call.callGuest(8, kTextSize, kSized, {argIn64(a0, memCardUi.full()), argIn(a1, 1), argIn(a2, 0), argIn(a3, 1)})) return;
 sized:
     stepCounter3 = as<UiMemCard>(self)->stepCounter;
     call.leave(v0, stepCounter3);
-    call.leave(s2, 0);
-    line = call.reg(s2);
+    lineIndex = 0;
+    line = lineIndex;
     if (wide(stepCounter3) != 0)
         goto notFormatting;
     call.leave(s3, call.sp() + offsetof(UiMemCardHandleFormatFrame, formatStatus));
-    call.move(s0, sp);
+    formatLineText.setFull(call.reg64(sp));
     call.leave(v0, as<UiMemCard>(self)->lineHeight);
 formattingLine:
     call.leave(a0, 0);
@@ -5839,26 +5902,26 @@ formattingLine:
         const uint32_t penY = lineY << 4;
         call.leave(a1, penX);
         call.leave(a2, penY);
-        call.leave(s2, nextLine);
-        line = call.reg(s2);
+        lineIndex = nextLine;
+        line = lineIndex;
     }
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kFormattingCursor)) return;
 formattingCursor:
-    call.leave(a1, call.read<uint32_t>(call.reg(s0)));
+    call.leave(a1, call.read<uint32_t>(formatLineText));
     call.leave(a0, 0);
-    call.leave(s0, call.reg(s0) + 4);
+    formatLineText = formatLineText + 4;
     if (call.callGuest(8, kFontSpritePrintCentered, kFormattingPrinted)) return;
 formattingPrinted:
-    call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < 4);
+    call.leave(v0, static_cast<int64_t>(lineIndex.full()) < 4);
     if (call.reg64(v0) != 0)
     {
         call.leave(v0, as<UiMemCard>(self)->lineHeight);
         if (call.checkpoint(32, kFormattingLine)) return;
         goto formattingLine;
     }
-    if (call.callGuest(8, kStartInterupt, kInterruptStarted, {argIn64(a0, call.reg64(s1))})) return;
+    if (call.callGuest(8, kStartInterupt, kInterruptStarted, {argIn64(a0, memCardUi.full())})) return;
 interruptStarted:
-    if (call.callGuest(8, kDoStandardAccessChecks, kFormatChecked, {argIn64(a1, call.reg64(s3)), argIn64(a0, call.reg64(s1))})) return;
+    if (call.callGuest(8, kDoStandardAccessChecks, kFormatChecked, {argIn64(a1, call.reg64(s3)), argIn64(a0, memCardUi.full())})) return;
 formatChecked:
     call.leave(v1, as<UiMemCardHandleFormatFrame>(call.sp())->formatStatus);
     if (call.reg64(v0) == 0)
@@ -5869,7 +5932,7 @@ formatChecked:
         if (c)
             goto format;
     }
-    if (call.callGuest(8, kDisableInterupt, kNotFormatted, {argIn64(a0, call.reg64(s1))})) return;
+    if (call.callGuest(8, kDisableInterupt, kNotFormatted, {argIn64(a0, memCardUi.full())})) return;
 notFormatted:
     call.leave(v0, 0xffffffff);
     as<UiMemCard>(self)->formatAsked = 0;
@@ -5892,7 +5955,7 @@ formatted:
         }
     }
     {
-        const uint64_t selfArg2 = call.reg64(s1);
+        const uint64_t selfArg2 = memCardUi.full();
         as<UiMemCard>(self)->stepCounter = 0xffffffffu;
         call.leave(v0, 0xffffffffu);
         if (call.callGuest(8, kDisableInterupt, kFormatDone, {argIn64(a0, selfArg2)})) return;
@@ -5907,7 +5970,7 @@ formatDone:
     }
     goto done;
 notFormatting:
-    call.move(s0, sp);
+    countdownLineText.setFull(call.reg64(sp));
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
         goto question;
     call.leave(v0, as<UiMemCard>(self)->lineHeight);
@@ -5924,17 +5987,17 @@ countdownLine:
         const uint32_t penY2 = lineY2 << 4;
         call.leave(a1, penX2);
         call.leave(a2, penY2);
-        call.leave(s2, nextLine2);
-        line = call.reg(s2);
+        lineIndex = nextLine2;
+        line = lineIndex;
     }
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kCountdownCursor)) return;
 countdownCursor:
-    call.leave(a1, call.read<uint32_t>(call.reg(s0)));
+    call.leave(a1, call.read<uint32_t>(countdownLineText));
     call.leave(a0, 0);
-    call.leave(s0, call.reg(s0) + 4);
+    countdownLineText = countdownLineText + 4;
     if (call.callGuest(8, kFontSpritePrintCentered, kCountdownPrinted)) return;
 countdownPrinted:
-    call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < 4);
+    call.leave(v0, static_cast<int64_t>(lineIndex.full()) < 4);
     if (call.reg64(v0) != 0)
     {
         call.leave(v0, as<UiMemCard>(self)->lineHeight);
@@ -5952,11 +6015,11 @@ countdownPrinted:
 question:
     formatAsked = as<UiMemCard>(self)->formatAsked;
     call.leave(v0, formatAsked);
-    call.leave(s2, 0);
-    line = call.reg(s2);
+    lineIndex = 0;
+    line = lineIndex;
     if (wide(formatAsked) != 0)
         goto questionUp;
-    if (call.callGuest(8, kDoStandardAccessChecks, kQuestionChecked, {argIn64(a0, call.reg64(s1)), argIn(a1, 0)})) return;
+    if (call.callGuest(8, kDoStandardAccessChecks, kQuestionChecked, {argIn64(a0, memCardUi.full()), argIn(a1, 0)})) return;
 questionChecked:
     {
         const bool c = call.reg64(v0) == 0;
@@ -5980,18 +6043,18 @@ infoRead:
         const uint32_t shell2PlusLine = shell2 + line;
         call.leave(a0, shell2PlusLine);
         call.leave(a1, 0);
-        call.leave64(s0, cardInfo);
+        formatCardInfo.setFull(cardInfo);
     }
     if (call.callGuest(8, kGetCardInfo, kInfoReread)) return;
 infoReread:
-    if (call.reg64(s0) != call.reg64(v0))
+    if (formatCardInfo.full() != call.reg64(v0))
     {
         call.leave(a0, sdata->shell);
         if (call.checkpoint(32, kInfo)) return;
         goto info;
     }
     {
-        const bool c = call.reg64(s0) == 2ull;
+        const bool c = formatCardInfo.full() == 2ull;
         call.leave(v0, 1);
         if (c)
             goto questionDone;
@@ -6008,7 +6071,7 @@ infoReread:
     }
     goto done;
 questionUp:
-    call.leave(s0, call.sp() + offsetof(UiMemCardHandleFormatFrame, questionLines));
+    questionLineText = call.sp() + offsetof(UiMemCardHandleFormatFrame, questionLines);
     call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < 3);
 questionLine:
     call.move(a0, s1);
@@ -6028,7 +6091,7 @@ questionLine:
         }
         if (wide(choiceLine) == call.reg64(s2))
         {
-            if (call.callGuest(8, kTextSize, kChosenSized, {argIn64(a0, call.reg64(s1)), argIn(a1, 1), argIn(a2, 0), argIn(a3, 0)})) return;
+            if (call.callGuest(8, kTextSize, kChosenSized, {argIn64(a0, memCardUi.full()), argIn(a1, 1), argIn(a2, 0), argIn(a3, 0)})) return;
         chosenSized:
             call.leave(v0, as<UiMemCard>(self)->lineHeight);
             goto printLine;
@@ -6050,27 +6113,27 @@ printLine:
         const uint32_t penY3 = lineY3 << 4;
         call.leave(a1, penX3);
         call.leave(a2, penY3);
-        call.leave(s2, nextLine3);
-        line = call.reg(s2);
+        lineIndex = nextLine3;
+        line = lineIndex;
     }
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kQuestionCursor)) return;
 questionCursor:
-    call.leave(a1, call.read<uint32_t>(call.reg(s0)));
+    call.leave(a1, call.read<uint32_t>(questionLineText));
     call.leave(a0, 0);
-    call.leave(s0, call.reg(s0) + 4);
+    questionLineText = questionLineText + 4;
     if (call.callGuest(8, kFontSpritePrintCentered, kQuestionPrinted)) return;
 questionPrinted:
-    call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < 5);
+    call.leave(v0, static_cast<int64_t>(lineIndex.full()) < 5);
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < 3);
+        call.leave(v0, static_cast<int64_t>(lineIndex.full()) < 3);
         if (c)
         {
             if (call.checkpoint(32, kQuestionLine)) return;
             goto questionLine;
         }
     }
-    if (call.callGuest(8, kTextSize, kQuestionDone, {argIn64(a0, call.reg64(s1)), argIn(a1, 1), argIn(a2, 0), argIn(a3, 0)})) return;
+    if (call.callGuest(8, kTextSize, kQuestionDone, {argIn64(a0, memCardUi.full()), argIn(a1, 1), argIn(a2, 0), argIn(a3, 0)})) return;
 questionDone:
     selectPressed = as<UiMemCard>(self)->selectPressed;
     {
@@ -6085,7 +6148,7 @@ questionDone:
     if (wide(selectionValue2) == 0)
     {
         stepCounter4 = as<UiMemCard>(self)->stepCounter;
-        call.leave(s0, stepCounter4);
+        nextStepCounter = stepCounter4;
         {
             const bool c = wide(stepCounter4) != 0xffffffffffffffffull;
             call.leave(v0, 0);
@@ -6093,7 +6156,7 @@ questionDone:
                 goto done;
         }
         {
-            const uint64_t selfArg3 = call.reg64(s1);
+            const uint64_t selfArg3 = memCardUi.full();
             as<UiMemCard>(self)->stepCounter = 3u;
             const uint32_t status = call.sp() + offsetof(UiMemCardHandleFormatFrame, questionStatus);
             call.leave(v0, 3);
@@ -6109,7 +6172,7 @@ questionDone:
             if (c)
                 goto returnZero;
         }
-        as<UiMemCard>(self)->stepCounter = call.reg(s0);
+        as<UiMemCard>(self)->stepCounter = nextStepCounter;
         as<UiMemCard>(self)->formatAsked = 0;
         goto done;
     }
@@ -6170,6 +6233,26 @@ TMB_ROUTINE(0x1a19f0, "selectPort__9UiMemCard", calls, none)
     {
         kTextSize = 0x19f118, kSetMaxSelect = 0x1a3b50, kSetButtonPrompt = 0x1a3b68, kFontSpritePrintCentered = 0x1c4568, kFontSetCursorAtSubPixel = 0x1c47b8, kInputGetPlayerPad = 0x1d8658, kInputIsMtapConnected = 0x1d86b8, kInputGetPadPort = 0x1d91c0, kInputGetPadSlot = 0x1d91d8, kGetCardInfo = 0x1dcfe0, kSetSlot = 0x1de350, kSprintf = 0x21d6f0, kMtapChecked = 0x1a1a6c, kScanPad = 0x1a1acc, kScanPort = 0x1a1ae8, kScanSlot = 0x1a1af4, kScanSlotSet = 0x1a1b04, kScanSlot2Set = 0x1a1b24, kInfoRead = 0x1a1b44, kInfoReread = 0x1a1b58, kCountSet = 0x1a1c34, kTitleOrEmptySized = 0x1a1c94, kCurrentSized = 0x1a1cb8, kCardSized = 0x1a1cd0, kCardCursor = 0x1a1d00, kCardPrinted = 0x1a1d10, kCardsDone = 0x1a1d30, kRetryPrompted = 0x1a1d64, kNoCardSized = 0x1a1d84, kNoCardTitleSized = 0x1a1da8, kNoCardLineSized = 0x1a1dc0, kNoCardCursor = 0x1a1de8, kNoCardPrinted = 0x1a1df8, kSlot2Named = 0x1a1e90, kMtapNamed = 0x1a1ec8, kSlotNamed = 0x1a1ee0, kChosenPad = 0x1a1ee8, kChosenPort = 0x1a1f04, kChosenSlot = 0x1a1f10, kSlotSet = 0x1a1f24, kInfo = 0x1a1b38, kScan = 0x1a1ab8, kPortText = 0x1a1bb0, kCardLine = 0x1a1c60, kNoCardLine = 0x1a1d90, kFindPort = 0x1a1e38
     };
+    const RegVar scanCard{call, s0}; // s0, role 1
+    const RegVar memCardOffset{call, s0}; // s0, role 4
+    const RegVar cardLineText{call, s0}; // s0, role 5,6
+    const RegVar lineIndex{call, s0}; // s0, role 7,8
+    const RegVar selectedPort{call, s0}; // s0, role 9,10
+    const RegVar scannedPort{call, s1}; // s1, role 1
+    const RegVar cardInfoResult{call, s1}; // s1, role 2
+    const RegVar portLine{call, s1}; // s1, role 3,4,5
+    const RegVar noCardText{call, s1}; // s1, role 6,7
+    const RegVar scannedPad{call, s2}; // s2, role 1
+    const RegVar portWordOffset{call, s2}; // s2, role 2
+    const RegVar cardLineIndex{call, s2}; // s2, role 3,4
+    const RegVar portNumber{call, s2}; // s2, role 5,6
+    const RegVar selectedPad{call, s2}; // s2, role 7
+    const RegVar memCardUi{call, s3}; // s3, role 1
+    const RegVar scanPortIndex{call, s4}; // s4, role 1,2
+    const RegVar lineCount{call, s4}; // s4, role 3
+    const RegVar nextScanPort{call, s5}; // s5, role 1
+    const RegVar portInfoCursor{call, s5}; // s5, role 2,3
+    const RegVar portCount{call, s6}; // s6, role 1,2
     const RegVar dataPage{call, s7}; // s7
     uint32_t dataHigh = dataPage; // what s7 holds (a resume re-enters here)
     uint32_t self = call.reg(s3); // what s3 holds (a resume re-enters here)
@@ -6261,7 +6344,7 @@ TMB_ROUTINE(0x1a19f0, "selectPort__9UiMemCard", calls, none)
             self = static_cast<uint32_t>(selfKept);
             call.leave(v0, 0x4f0000);
             call.leave(a2, 0x4f13c8u);
-            call.leave64(s3, selfKept);
+            memCardUi.setFull(selfKept);
         }
     }
     {
@@ -6284,7 +6367,7 @@ TMB_ROUTINE(0x1a19f0, "selectPort__9UiMemCard", calls, none)
         const uint32_t line6 = call.read<uint32_t>(call.reg(a2) + 0x18);
         as<UiMemCardSelectPortFrame>(call.sp())->line6 = line6;
         call.leave(v1, line6);
-        call.leave(s6, 2);
+        portCount = 2;
     }
     if (call.callGuest(8, kInputIsMtapConnected, kMtapChecked)) return;
 mtapChecked:
@@ -6292,10 +6375,10 @@ mtapChecked:
     numCheckedPlayers_1000 = sdata->numCheckedPlayers_1000;
     call.leave(a0, numCheckedPlayers_1000);
     if (call.reg64(v0) != 0)
-        call.leave64(s6, 5ull);
+        portCount.setFull(5ull);
     as<UiMemCard>(self)->askedOnce = 0;
     as<UiMemCard>(self)->firstLoadDone = 0;
-    if (wide(numCheckedPlayers_1000) != call.reg64(s6))
+    if (wide(numCheckedPlayers_1000) != portCount.full())
     {
         as<UiMemCard>(self)->cardsListed = 0;
     }
@@ -6305,26 +6388,26 @@ mtapChecked:
     if (wide(cardsListed) != 0)
         goto scanned;
     {
-        sdata->numCheckedPlayers_1000 = call.reg(s6);
+        sdata->numCheckedPlayers_1000 = portCount;
         as<UiMemCard>(self)->cardsListed = 1u;
         sdata->numCardsInserted_998 = 0;
         call.leave(v0, 1);
         call.leave(t0, 0);
-        call.leave(s4, 0);
+        scanPortIndex = 0;
     }
-    if (call.reg64(s6) == 0)
+    if (portCount.full() == 0)
         goto scanned;
     dataPage = 0x500000;
     dataHigh = dataPage;
 scan:
-    call.leave(v0, static_cast<int64_t>(call.reg64(s4)) < 4);
+    call.leave(v0, static_cast<int64_t>(scanPortIndex.full()) < 4);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, sdata->shell);
         if (c)
             goto scanSlot2;
     }
-    if (call.callGuest(8, kInputGetPlayerPad, kScanPad, {argIn64(a0, call.reg64(s4))})) return;
+    if (call.callGuest(8, kInputGetPlayerPad, kScanPad, {argIn64(a0, scanPortIndex.full())})) return;
 scanPad:
     {
         const uint32_t shell = sdata->shell;
@@ -6332,15 +6415,15 @@ scanPad:
         const uint32_t memCard = shell + 0x19e48u;
         call.leave64(v1, 0x19e48ull);
         call.leave64(a0, pad);
-        call.leave(s0, memCard);
-        call.leave64(s2, pad);
+        scanCard = memCard;
+        scannedPad.setFull(pad);
     }
     if (call.callGuest(8, kInputGetPadPort, kScanPort)) return;
 scanPort:
-    call.move(s1, v0);
-    if (call.callGuest(8, kInputGetPadSlot, kScanSlot, {argIn64(a0, call.reg64(s2))})) return;
+    scannedPort.setFull(call.reg64(v0));
+    if (call.callGuest(8, kInputGetPadSlot, kScanSlot, {argIn64(a0, scannedPad.full())})) return;
 scanSlot:
-    if (call.callGuest(8, kSetSlot, kScanSlotSet, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(v0))})) return;
+    if (call.callGuest(8, kSetSlot, kScanSlotSet, {argIn64(a0, scanCard.full()), argIn64(a1, scannedPort.full()), argIn64(a2, call.reg64(v0))})) return;
 scanSlotSet:
     call.leave(s0, 0x10000);
     goto scanInfo;
@@ -6352,45 +6435,45 @@ scanSlot2:
 scanSlot2Set:
     call.leave(s0, 0x10000);
 scanInfo:
-    call.leave(s5, call.reg(s4) + 1);
-    call.leave(s2, call.reg(s4) << 2);
-    call.leave64(s0, call.reg64(s0) | 0x9e48ull);
+    nextScanPort = scanPortIndex + 1;
+    portWordOffset = scanPortIndex << 2;
+    memCardOffset.setFull(call.reg64(s0) | 0x9e48ull);
     call.leave(a0, sdata->shell);
 info:
-    if (call.callGuest(8, kGetCardInfo, kInfoRead, {argIn(a1, 0), argIn(a0, call.reg(a0) + call.reg(s0))})) return;
+    if (call.callGuest(8, kGetCardInfo, kInfoRead, {argIn(a1, 0), argIn(a0, call.reg(a0) + memCardOffset)})) return;
 infoRead:
     {
         const uint32_t shell2 = sdata->shell;
         const uint64_t cardInfo = call.reg64(v0);
-        const uint32_t memCard3 = shell2 + call.reg(s0);
+        const uint32_t memCard3 = shell2 + memCardOffset;
         call.leave(a0, memCard3);
         call.leave(a1, 0);
-        call.leave64(s1, cardInfo);
+        cardInfoResult.setFull(cardInfo);
     }
     if (call.callGuest(8, kGetCardInfo, kInfoReread)) return;
 infoReread:
-    if (call.reg64(s1) != call.reg64(v0))
+    if (cardInfoResult.full() != call.reg64(v0))
     {
         call.leave(a0, sdata->shell);
         if (call.checkpoint(32, kInfo)) return;
         goto info;
     }
     {
-        const uint32_t infoMinus3 = call.reg(s1) - 0x3;
+        const uint32_t infoMinus3 = cardInfoResult - 0x3;
         const uint32_t numCardsInserted_998 = sdata->numCardsInserted_998;
         const uint32_t isNoCard = wide(infoMinus3) < 0x2ull;
         const uint32_t portExistsBase = dataHigh - 0x1b20;
         const uint64_t hasCard = wide(isNoCard) ^ 0x1ull;
-        const uint32_t portExistsAt = call.reg(s2) + portExistsBase;
+        const uint32_t portExistsAt = portWordOffset + portExistsBase;
         const uint32_t numCardsInserted_9982 = numCardsInserted_998 + static_cast<uint32_t>(hasCard);
-        const uint64_t nextPort = call.reg64(s5);
-        element<&GameBss::portExists_999>(portExistsAt) = call.reg(s1);
-        moreToScan = static_cast<int64_t>(nextPort) < static_cast<int64_t>(call.reg64(s6));
+        const uint64_t nextPort = nextScanPort.full();
+        element<&GameBss::portExists_999>(portExistsAt) = cardInfoResult;
+        moreToScan = static_cast<int64_t>(nextPort) < static_cast<int64_t>(portCount.full());
         sdata->numCardsInserted_998 = numCardsInserted_9982;
         call.leave(v0, moreToScan);
         call.leave(v1, portExistsAt);
         call.leave(t0, numCardsInserted_9982);
-        call.leave64(s4, nextPort);
+        scanPortIndex.setFull(nextPort);
     }
     if (wide(moreToScan) != 0)
     {
@@ -6403,7 +6486,7 @@ scanned:
     call.leave(a3, 0);
 portTexts:
     call.leave(a1, call.reg(t0) - 0x1);
-    if (call.reg64(s6) == 0)
+    if (portCount.full() == 0)
         goto setCount;
     {
         call.leave(v1, sym::portExists_999.address);
@@ -6429,7 +6512,7 @@ portText:
         {
             {
                 const uint32_t lineOffset = call.reg(v0) << 2;
-                const uint64_t notTwoPorts = call.reg64(s6) ^ 0x2ull;
+                const uint64_t notTwoPorts = portCount.full() ^ 0x2ull;
                 call.leave(v0, lineOffset);
                 call.leave(v1, lineOffset);
                 call.leave(a0, sym::EMPTY_STRINGS_996.address);
@@ -6441,7 +6524,7 @@ portText:
     }
     {
         const uint32_t lineOffset2 = call.reg(v0) << 2;
-        const uint64_t notTwoPorts2 = call.reg64(s6) ^ 0x2ull;
+        const uint64_t notTwoPorts2 = portCount.full() ^ 0x2ull;
         call.leave(v0, lineOffset2);
         call.leave(v1, lineOffset2);
         call.leave(a0, sym::SLOT_STRINGS_995.address);
@@ -6457,7 +6540,7 @@ setPortText:
         const uint32_t portString = call.read<uint32_t>(portStringAt);
         call.write<uint32_t>(lineSlotAt, portString);
         const uint32_t nextPortIndex = call.reg(a3) + 1;
-        morePorts = static_cast<int64_t>(wide(nextPortIndex)) < static_cast<int64_t>(call.reg64(s6));
+        morePorts = static_cast<int64_t>(wide(nextPortIndex)) < static_cast<int64_t>(portCount.full());
         const uint32_t portExistsBase2 = dataHigh - 0x1b20;
         call.leave(v0, morePorts);
         call.leave(v1, portExistsBase2);
@@ -6473,7 +6556,7 @@ setPortText:
 setCount:
     {
         countNonNegative = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(call.reg64(a1));
-        const uint64_t selfArg = call.reg64(s3);
+        const uint64_t selfArg = memCardUi.full();
         call.leave(v0, countNonNegative);
         call.leave64(a0, selfArg);
     }
@@ -6483,20 +6566,20 @@ setCount:
 countSet:
     numCardsInserted_9983 = sdata->numCardsInserted_998;
     call.leave(v0, numCardsInserted_9983);
-    call.leave(s2, 0);
+    cardLineIndex = 0;
     if (wide(numCardsInserted_9983) == 0)
         goto noCard;
-    call.leave(s4, call.reg(s6) + 2);
-    call.leave(s1, 0);
-    if (static_cast<int64_t>(call.reg64(s4)) <= 0)
+    lineCount = portCount + 2;
+    portLine = 0;
+    if (static_cast<int64_t>(lineCount.full()) <= 0)
         goto linesDone;
     {
         const uint64_t linesAt = call.reg64(sp);
         // portExists_999;
-        const uint32_t isTitleLine = static_cast<int64_t>(call.reg64(s2)) < 2;
+        const uint32_t isTitleLine = static_cast<int64_t>(cardLineIndex.full()) < 2;
         call.leave(v0, isTitleLine);
-        call.leave64(s0, linesAt);
-        call.leave(s5, (sym::packetBuf_962.address + 0x48));
+        cardLineText.setFull(linesAt);
+        portInfoCursor = (sym::packetBuf_962.address + 0x48);
     }
 cardLine:
     call.move(a0, s3);
@@ -6508,7 +6591,7 @@ cardLine:
     else
     {
         {
-            const uint32_t portInfo = call.read<uint32_t>(call.reg(s5));
+            const uint32_t portInfo = call.read<uint32_t>(portInfoCursor);
             const uint32_t portInfoMinus3 = portInfo - 0x3;
             lineIsEmptyPort = wide(portInfoMinus3) < 0x2ull;
             call.leave(v0, lineIsEmptyPort);
@@ -6526,46 +6609,46 @@ card:
     selectionValue2 = as<UiMemCard>(self)->selectionValue;
     call.leave(v0, selectionValue2);
     call.move(a0, s3);
-    if (wide(selectionValue2) == call.reg64(s1))
+    if (wide(selectionValue2) == portLine.full())
     {
         if (call.callGuest(8, kTextSize, kCurrentSized, {argIn(a1, 1), argIn(a2, 1), argIn(a3, 0)})) return;
     currentSized:
-        call.leave(s1, call.reg(s1) + 1);
+        portLine = portLine + 1;
     }
     else
     {
         if (call.callGuest(8, kTextSize, kCardSized, {argIn(a1, 1), argIn(a2, 0), argIn(a3, 0)})) return;
     cardSized:
-        call.leave(s1, call.reg(s1) + 1);
+        portLine = portLine + 1;
     }
     call.leave(v0, as<UiMemCard>(self)->lineHeight);
 printCardLine:
     call.leave(a0, 0);
     textY = as<UiMemCard>(self)->textY;
     call.leave(a2, textY);
-    call.leave(s5, call.reg(s5) + 4);
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s2)));
+    portInfoCursor = portInfoCursor + 4;
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), cardLineIndex));
     {
         const uint32_t textX = as<UiMemCard>(self)->textX;
-        const uint32_t nextLine = call.reg(s2) + 1;
+        const uint32_t nextLine = cardLineIndex + 1;
         const uint32_t penX = textX << 4;
         const uint32_t lineY = textY + call.reg(v0);
         const uint32_t penY = lineY << 4;
         call.leave(a1, penX);
         call.leave(a2, penY);
-        call.leave(s2, nextLine);
+        cardLineIndex = nextLine;
     }
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kCardCursor)) return;
 cardCursor:
-    call.leave(a1, call.read<uint32_t>(call.reg(s0)));
+    call.leave(a1, call.read<uint32_t>(cardLineText));
     call.leave(a0, 0);
-    call.leave(s0, call.reg(s0) + 4);
+    cardLineText = cardLineText + 4;
     if (call.callGuest(8, kFontSpritePrintCentered, kCardPrinted)) return;
 cardPrinted:
-    call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(s4)));
+    call.leave(v0, static_cast<int64_t>(cardLineIndex.full()) < static_cast<int64_t>(lineCount.full()));
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < 2);
+        call.leave(v0, static_cast<int64_t>(cardLineIndex.full()) < 2);
         if (c)
         {
             if (call.checkpoint(32, kCardLine)) return;
@@ -6573,7 +6656,7 @@ cardPrinted:
         }
     }
 linesDone:
-    if (call.callGuest(8, kTextSize, kCardsDone, {argIn64(a0, call.reg64(s3)), argIn(a1, 1), argIn(a2, 0), argIn(a3, 0)})) return;
+    if (call.callGuest(8, kTextSize, kCardsDone, {argIn64(a0, memCardUi.full()), argIn(a1, 1), argIn(a2, 0), argIn(a3, 0)})) return;
 cardsDone:
     numCardsInserted_9984 = sdata->numCardsInserted_998;
     call.leave(v1, numCardsInserted_9984);
@@ -6592,16 +6675,16 @@ cardsDone:
     goto answer;
 noCard:
     {
-        const uint64_t uiMemCard2 = call.reg64(s3);
+        const uint64_t uiMemCard2 = memCardUi.full();
         call.leave64(a0, uiMemCard2);
         call.leave(a1, 0x4f0e00u);
-        call.leave(s0, 0);
+        lineIndex = 0;
     }
     if (call.callGuest(8, kSetButtonPrompt, kRetryPrompted)) return;
 retryPrompted:
     {
         const uint32_t flags2 = as<UiMemCard>(self)->flags;
-        const uint64_t selfArg2 = call.reg64(s3);
+        const uint64_t selfArg2 = memCardUi.full();
         const uint64_t flags4 = wide(flags2) | 0x3ull;
         as<UiMemCard>(self)->flags = static_cast<uint32_t>(flags4);
         call.leave64(v0, flags4);
@@ -6610,9 +6693,9 @@ retryPrompted:
 noCardSized:
     {
         // NO_MEMORY_CARD_997;
-        const uint32_t isNoCardTitle = static_cast<int64_t>(call.reg64(s0)) < 2;
+        const uint32_t isNoCardTitle = static_cast<int64_t>(lineIndex.full()) < 2;
         call.leave(v0, isNoCardTitle);
-        call.leave(s1, sym::NO_MEMORY_CARD_997.address);
+        noCardText = sym::NO_MEMORY_CARD_997.address;
     }
 noCardLine:
     call.move(a0, s3);
@@ -6631,28 +6714,28 @@ noCardLine:
     call.leave(a0, 0);
     textY2 = as<UiMemCard>(self)->textY;
     call.leave(a2, textY2);
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s0)));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), lineIndex));
     {
         const uint32_t textX2 = as<UiMemCard>(self)->textX;
-        const uint32_t nextLine2 = call.reg(s0) + 1;
+        const uint32_t nextLine2 = lineIndex + 1;
         const uint32_t penX2 = textX2 << 4;
         const uint32_t lineY2 = textY2 + call.reg(v0);
         const uint32_t penY2 = lineY2 << 4;
         call.leave(a1, penX2);
         call.leave(a2, penY2);
-        call.leave(s0, nextLine2);
+        lineIndex = nextLine2;
     }
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kNoCardCursor)) return;
 noCardCursor:
-    call.leave(a1, element<&GameData::NO_MEMORY_CARD_997>(call.reg(s1)));
+    call.leave(a1, element<&GameData::NO_MEMORY_CARD_997>(noCardText));
     call.leave(a0, 0);
-    call.leave(s1, call.reg(s1) + 4);
+    noCardText = noCardText + 4;
     if (call.callGuest(8, kFontSpritePrintCentered, kNoCardPrinted)) return;
 noCardPrinted:
-    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6);
+    call.leave(v0, static_cast<int64_t>(lineIndex.full()) < 6);
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 2);
+        call.leave(v0, static_cast<int64_t>(lineIndex.full()) < 2);
         if (c)
         {
             if (call.checkpoint(32, kNoCardLine)) return;
@@ -6677,8 +6760,8 @@ checkAnswer:
         as<UiMemCard>(self)->portSelection = selection;
         call.leave(v0, selection);
         call.leave(a1, selectionValue);
-        call.leave(s0, selectionValue);
-        call.leave(s2, 0);
+        selectedPort = selectionValue;
+        portNumber = 0;
     }
     if (static_cast<int64_t>(wide(selectionValue)) >= 0)
     {
@@ -6690,7 +6773,7 @@ checkAnswer:
     findPort:
             {
                 const uint32_t portExistsBase3 = dataHigh - 0x1b20;
-                const uint32_t portOffset2 = call.reg(s2) << 2;
+                const uint32_t portOffset2 = portNumber << 2;
                 const uint32_t portExistsAt3 = portOffset2 + portExistsBase3;
                 const uint32_t portExists_9993 = element<&GameBss::portExists_999>(portExistsAt3);
                 const uint32_t portExists_9993Minus3 = portExists_9993 - 0x3;
@@ -6705,10 +6788,10 @@ checkAnswer:
             }
             else
             {
-                call.leave(s0, call.reg(s0) + 1);
+                selectedPort = selectedPort + 1;
             }
             call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(s1)));
-            call.leave(s2, call.reg(s2) + 1);
+            portNumber = portNumber + 1;
             if (call.reg64(v0) != 0)
                 break;
             if (call.checkpoint(32, kFindPort)) return;
@@ -6721,7 +6804,7 @@ checkAnswer:
         call.leave(v0, 4);
     }
     {
-        const bool c = call.reg64(s0) != call.reg64(v0);
+        const bool c = selectedPort.full() != call.reg64(v0);
         call.leave(v0, 5);
         if (c)
             goto notSlot2;
@@ -6742,19 +6825,19 @@ slot2Named:
     goto setSlot;
 notSlot2:
     call.leave(a1, 0x4f0000);
-    if (call.reg64(s6) == call.reg64(v0))
+    if (portCount.full() == call.reg64(v0))
     {
         {
             const uint64_t buffer2 = call.reg64(a2);
-            const uint32_t mtapSlotNumber = call.reg(s0) + 0xa;
+            const uint32_t mtapSlotNumber = selectedPort + 0xa;
             if (call.callGuest(8, kSprintf, kMtapNamed, {argIn64(a0, buffer2), argIn(a1, 0x4f12c8u), argIn(a2, mtapSlotNumber)})) return;
         }
     mtapNamed:
          goto slotNamed;
     }
-    if (call.callGuest(8, kSprintf, kSlotNamed, {argIn64(a0, call.reg64(a2)), argIn(a1, call.reg(a1) + 0x12e0), argIn(a2, call.reg(s0) + 1)})) return;
+    if (call.callGuest(8, kSprintf, kSlotNamed, {argIn64(a0, call.reg64(a2)), argIn(a1, call.reg(a1) + 0x12e0), argIn(a2, selectedPort + 1)})) return;
 slotNamed:
-    if (call.callGuest(8, kInputGetPlayerPad, kChosenPad, {argIn64(a0, call.reg64(s0))})) return;
+    if (call.callGuest(8, kInputGetPlayerPad, kChosenPad, {argIn64(a0, selectedPort.full())})) return;
 chosenPad:
     {
         const uint32_t shell4 = sdata->shell;
@@ -6763,12 +6846,12 @@ chosenPad:
         call.leave64(v1, 0x19e48ull);
         call.leave64(a0, pad2);
         call.leave(s0, memCard5);
-        call.leave64(s2, pad2);
+        selectedPad.setFull(pad2);
     }
     if (call.callGuest(8, kInputGetPadPort, kChosenPort)) return;
 chosenPort:
     call.move(s1, v0);
-    if (call.callGuest(8, kInputGetPadSlot, kChosenSlot, {argIn64(a0, call.reg64(s2))})) return;
+    if (call.callGuest(8, kInputGetPadSlot, kChosenSlot, {argIn64(a0, selectedPad.full())})) return;
 chosenSlot:
     call.move(a0, s0);
     call.move(a1, s1);
@@ -6832,6 +6915,15 @@ TMB_ROUTINE(0x1a1318, "checkSizeOnAllCards__9UiMemCard", calls, none)
     {
         kDoesGlobalDataExist = 0x18bef8, kTextSize = 0x19f118, kFontSpritePrintCentered = 0x1c4568, kFontSetCursorAtSubPixel = 0x1c47b8, kInputUpdate = 0x1d7208, kInputGetPlayerPad = 0x1d8658, kInputIsMtapConnected = 0x1d86b8, kInputGetPadPort = 0x1d91c0, kInputGetPadSlot = 0x1d91d8, kGetCardInfo = 0x1dcfe0, kSetSlot = 0x1de350, kSprintf = 0x21d6f0, kMtapChecked = 0x1a1368, kInputUpdated = 0x1a1384, kSlot2Set = 0x1a13b8, kScanPad = 0x1a13c8, kScanPort = 0x1a13dc, kScanSlot = 0x1a13e8, kSlotSet = 0x1a13f8, kInfoRead = 0x1a1414, kRoomRead = 0x1a1428, kGlobalChecked = 0x1a1460, kGlobalSlot2Named = 0x1a1480, kGlobalMtapNamed = 0x1a14a4, kGlobalSlotNamed = 0x1a14bc, kRoomPort = 0x1a1564, kRoomSlot = 0x1a1570, kRoomSlotSet = 0x1a1580, kRoomSlot2Named = 0x1a1598, kRoomMtapNamed = 0x1a15b4, kRoomSlotNamed = 0x1a15cc, kPromptMtap = 0x1a15e4, kSpaceEndSized = 0x1a1640, kSpaceLineSized = 0x1a1658, kSpaceCursor = 0x1a1680, kSpacePrinted = 0x1a1690, kNoCardTitleSized = 0x1a16d0, kNoCardLineSized = 0x1a16e8, kNoCardCursor = 0x1a1710, kNoCardPrinted = 0x1a1720, kInfo = 0x1a1408, kPort = 0x1a13a0, kSpaceLine = 0x1a1628, kNoCardLine = 0x1a16b8
     };
+    const RegVar scanCard{call, s0}; // s0, role 1
+    const RegVar cardState{call, s0}; // s0, role 2
+    const RegVar roomMemCard{call, s0}; // s0, role 4
+    const RegVar slotName{call, s0}; // s0, role 5
+    const RegVar lineIndex{call, s0}; // s0, role 6,7,8,9
+    const RegVar cardPort{call, s1}; // s1, role 2,5
+    const RegVar lineTextAt{call, s1}; // s1, role 6,7,8,9
+    const RegVar memCardOffset{call, s4}; // s4, role 1
+    const RegVar portCount{call, s7}; // s7, role 1,2
     const RegVar portIndex{call, s3}; // s3
     const RegVar padWithSpace{call, s6}; // s6
     uint32_t cardOffset = call.reg(s4); // what s4 holds (a resume re-enters here)
@@ -6927,7 +7019,7 @@ TMB_ROUTINE(0x1a1318, "checkSizeOnAllCards__9UiMemCard", calls, none)
             call.leave(s5, 0);
             padWithSpace = 0xffffffffu;
             padWithRoom = padWithSpace;
-            call.leave(s7, 2);
+            portCount = 2;
         }
     }
     if (call.callGuest(8, kInputIsMtapConnected, kMtapChecked)) return;
@@ -6937,7 +7029,7 @@ mtapChecked:
     cardsScanned = element<&ShellInfo::memCardUi>(self).cardsScanned;
     call.leave(a0, cardsScanned);
     if (call.reg64(v0) != 0)
-        call.leave64(s7, 5ull);
+        portCount.setFull(5ull);
     if (wide(cardsScanned) != 0)
         goto prompt;
     portIndex = 0;
@@ -6946,12 +7038,12 @@ mtapChecked:
 inputUpdated:
     call.leave(v0, 1);
     element<&ShellInfo::memCardUi>(self).cardsScanned = 1u;
-    if (call.reg64(s7) == 0)
+    if (portCount.full() == 0)
         goto scanned;
     {
         call.leave(v0, 4);
-        call.leave64(s4, 0x19e48ull);
-        cardOffset = call.reg(s4);
+        memCardOffset.setFull(0x19e48ull);
+        cardOffset = memCardOffset;
         call.leave(fp, 0xffffffffu);
     }
 port:
@@ -6976,16 +7068,16 @@ port:
             const uint64_t pad2 = call.reg64(v0);
             const uint32_t memCard2 = shell2 + cardOffset;
             call.leave64(a0, pad2);
-            call.leave(s0, memCard2);
+            scanCard = memCard2;
             call.leave64(s5, pad2);
         }
         if (call.callGuest(8, kInputGetPadPort, kScanPort)) return;
     scanPort:
-        call.move(s1, v0);
-        linePointer = call.reg(s1);
+        cardPort.setFull(call.reg64(v0));
+        linePointer = cardPort;
         if (call.callGuest(8, kInputGetPadSlot, kScanSlot, {argIn64(a0, call.reg64(s5))})) return;
     scanSlot:
-        if (call.callGuest(8, kSetSlot, kSlotSet, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(v0))})) return;
+        if (call.callGuest(8, kSetSlot, kSlotSet, {argIn64(a0, scanCard.full()), argIn64(a1, cardPort.full()), argIn64(a2, call.reg64(v0))})) return;
     slotSet:
         call.leave(s1, 0x10000);
         linePointer = call.reg(s1);
@@ -7005,19 +7097,19 @@ info:
             const uint32_t shell3PlusLinePointer = shell3 + linePointer;
             call.leave(a0, shell3PlusLinePointer);
             call.leave64(a1, free);
-            call.leave64(s0, cardInfo);
+            cardState.setFull(cardInfo);
         }
         if (call.callGuest(8, kGetCardInfo, kRoomRead)) return;
     roomRead:
         call.leave(a0, sdata->shell);
-        if (call.reg64(s0) == call.reg64(v0))
+        if (cardState.full() == call.reg64(v0))
             break;
         if (call.checkpoint(32, kInfo)) return;
     }
     call.leave(a0, as<UiMemCardCheckSizeOnAllCardsFrame>(call.sp())->unformattedSeen);
     call.leave(a1, 1);
-    call.leave64(v1, call.reg64(s0) ^ 0x2ull);
-    call.leave(v0, call.reg(s0) - 0x2);
+    call.leave64(v1, cardState.full() ^ 0x2ull);
+    call.leave(v0, cardState - 0x2);
     if (call.reg64(v1) == 0)
         call.leave64(a0, 1ull);
     call.leave(v0, call.reg64(v0) < 0x3ull);
@@ -7053,7 +7145,7 @@ globalSlot2Named:
     goto done;
 notSlot2:
     {
-        const bool c = call.reg64(s7) != call.reg64(v0);
+        const bool c = portCount.full() != call.reg64(v0);
         call.leave(v0, 0x4f0000);
         if (c)
             goto noMtap;
@@ -7111,7 +7203,7 @@ nextPort:
     portIndex = index + 1;
     index = portIndex;
 portDone:
-    call.leave(v0, static_cast<int64_t>(portIndex.full()) < static_cast<int64_t>(call.reg64(s7)));
+    call.leave(v0, static_cast<int64_t>(portIndex.full()) < static_cast<int64_t>(portCount.full()));
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, 4);
@@ -7155,32 +7247,32 @@ checkRoom:
             const uint32_t memCard4 = shell5 + 0x19e48u;
             call.leave64(v0, 0x19e48ull);
             call.leave64(a0, pad);
-            call.leave(s0, memCard4);
+            roomMemCard = memCard4;
             portIndex = 4;
             index = portIndex;
         }
         if (call.callGuest(8, kInputGetPadPort, kRoomPort)) return;
     roomPort:
-        call.move(s1, v0);
-        linePointer = call.reg(s1);
+        cardPort.setFull(call.reg64(v0));
+        linePointer = cardPort;
         if (call.callGuest(8, kInputGetPadSlot, kRoomSlot, {argIn64(a0, padWithSpace.full())})) return;
     roomSlot:
-        if (call.callGuest(8, kSetSlot, kRoomSlotSet, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(v0))})) return;
+        if (call.callGuest(8, kSetSlot, kRoomSlotSet, {argIn64(a0, roomMemCard.full()), argIn64(a1, cardPort.full()), argIn64(a2, call.reg64(v0))})) return;
     roomSlotSet:
-        call.leave(s0, self + 0x148);
+        slotName = self + 0x148;
         if (padWithSpace.full() == portIndex.full())
         {
             {
-                const uint64_t buffer3 = call.reg64(s0);
+                const uint64_t buffer3 = slotName.full();
                 if (call.callGuest(8, kSprintf, kRoomSlot2Named, {argIn64(a0, buffer3), argIn(a1, 0x4f12b0u)})) return;
             }
         }
     roomSlot2Named:
         call.leave(a1, 0x4f0000);
-        if (call.reg64(s7) == portIndex.full())
+        if (portCount.full() == portIndex.full())
         {
             {
-                const uint64_t buffer4 = call.reg64(s0);
+                const uint64_t buffer4 = slotName.full();
                 const uint32_t mtapSlotNumber2 = padWithRoom + 0xa;
                 if (call.callGuest(8, kSprintf, kRoomMtapNamed, {argIn64(a0, buffer4), argIn(a1, 0x4f12c8u), argIn(a2, mtapSlotNumber2)})) return;
             }
@@ -7188,7 +7280,7 @@ checkRoom:
             call.leave(v0, 1);
             goto done;
         }
-        if (call.callGuest(8, kSprintf, kRoomSlotNamed, {argIn64(a0, call.reg64(s0)), argIn(a1, call.reg(a1) + 0x12e0), argIn(a2, padWithRoom + 1)})) return;
+        if (call.callGuest(8, kSprintf, kRoomSlotNamed, {argIn64(a0, slotName.full()), argIn(a1, call.reg(a1) + 0x12e0), argIn(a2, padWithRoom + 1)})) return;
     roomSlotNamed:
         call.leave(v0, 1);
         goto done;
@@ -7224,10 +7316,10 @@ promptMtap:
         call.leave(v0, isTitleLine);
         call.leave(v1, sLOTS_984);
         call.leave(a1, mtapOffset);
-        call.leave(s0, 0);
+        lineIndex = 0;
         address = sym::PROMPT_982.address;
-        call.leave(s1, address);
-        linePointer = call.reg(s1);
+        lineTextAt = address;
+        linePointer = lineTextAt;
     }
 spaceLine:
     call.move(a0, s2);
@@ -7246,29 +7338,29 @@ spaceLine:
     call.leave(a0, 0);
     textY = as<UiMemCard>(self)->textY;
     call.leave(a2, textY);
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s0)));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), lineIndex));
     {
         const uint32_t textX = as<UiMemCard>(self)->textX;
-        const uint32_t nextLine = call.reg(s0) + 1;
+        const uint32_t nextLine = lineIndex + 1;
         const uint32_t penX = textX << 4;
         const uint32_t lineY = textY + call.reg(v0);
         const uint32_t penY = lineY << 4;
         call.leave(a1, penX);
         call.leave(a2, penY);
-        call.leave(s0, nextLine);
+        lineIndex = nextLine;
     }
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kSpaceCursor)) return;
 spaceCursor:
     call.leave(a1, element<&GameData::PROMPT_982>(linePointer));
     call.leave(a0, 0);
-    call.leave(s1, linePointer + 4);
-    linePointer = call.reg(s1);
+    lineTextAt = linePointer + 4;
+    linePointer = lineTextAt;
     if (call.callGuest(8, kFontSpritePrintCentered, kSpacePrinted)) return;
 spacePrinted:
-    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6);
+    call.leave(v0, static_cast<int64_t>(lineIndex.full()) < 6);
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 4);
+        call.leave(v0, static_cast<int64_t>(lineIndex.full()) < 4);
         if (c)
         {
             if (call.checkpoint(32, kSpaceLine)) return;
@@ -7282,10 +7374,10 @@ noCard:
         // NOCARD_PROMPT_983;
         const uint32_t isNoCardTitle = static_cast<int64_t>(0ull) < 2;
         call.leave(v0, isNoCardTitle);
-        call.leave(s0, 0);
+        lineIndex = 0;
         address2 = sym::NOCARD_PROMPT_983.address;
-        call.leave(s1, address2);
-        linePointer = call.reg(s1);
+        lineTextAt = address2;
+        linePointer = lineTextAt;
     }
 noCardLine:
     call.move(a0, s2);
@@ -7304,29 +7396,29 @@ noCardLine:
     call.leave(a0, 0);
     textY2 = as<UiMemCard>(self)->textY;
     call.leave(a2, textY2);
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s0)));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), lineIndex));
     {
         const uint32_t textX2 = as<UiMemCard>(self)->textX;
-        const uint32_t nextLine2 = call.reg(s0) + 1;
+        const uint32_t nextLine2 = lineIndex + 1;
         const uint32_t penX2 = textX2 << 4;
         const uint32_t lineY2 = textY2 + call.reg(v0);
         const uint32_t penY2 = lineY2 << 4;
         call.leave(a1, penX2);
         call.leave(a2, penY2);
-        call.leave(s0, nextLine2);
+        lineIndex = nextLine2;
     }
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kNoCardCursor)) return;
 noCardCursor:
     call.leave(a1, element<&GameData::NOCARD_PROMPT_983>(linePointer));
     call.leave(a0, 0);
-    call.leave(s1, linePointer + 4);
-    linePointer = call.reg(s1);
+    lineTextAt = linePointer + 4;
+    linePointer = lineTextAt;
     if (call.callGuest(8, kFontSpritePrintCentered, kNoCardPrinted)) return;
 noCardPrinted:
-    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 7);
+    call.leave(v0, static_cast<int64_t>(lineIndex.full()) < 7);
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 2);
+        call.leave(v0, static_cast<int64_t>(lineIndex.full()) < 2);
         if (c)
         {
             if (call.checkpoint(32, kNoCardLine)) return;
@@ -7413,6 +7505,10 @@ TMB_ROUTINE(0x1a04d0, "saveGlobalData__9UiMemCard", calls, none)
     {
         kSaveGlobalData = 0x18c038, kTextSize = 0x19f118, kStartInterupt = 0x19f8c8, kDisableInterupt = 0x19f960, kDoStandardAccessChecks = 0x1a39e8, kFontSpritePrintCentered = 0x1c4568, kFontSetCursorAtSubPixel = 0x1c47b8, kSprintf = 0x21d6f0, kNamed = 0x1a0534, kTitleSized = 0x1a0558, kLineSized = 0x1a0570, kCursorSet = 0x1a0598, kLinePrinted = 0x1a05a8, kInterruptStarted = 0x1a05d0, kChecked = 0x1a05dc, kSaved = 0x1a0b8c, kInterruptDisabled = 0x1a0bb0, kLine = 0x1a0540, kFindButton40 = 0x1a07b8, kFindButton160 = 0x1a0830, kFindButton180 = 0x1a08a8, kFindButton1c0 = 0x1a0920, kFindButton1e0 = 0x1a0998, kCopyBytes = 0x1a0a10, kPackBits27 = 0x1a0a90, kPackBits37 = 0x1a0b28
     };
+    const RegVar lineIndex{call, s0}; // s0, role 1,2
+    const RegVar globalData{call, s0}; // s0, role 3
+    const RegVar saveResult{call, s0}; // s0, role 4
+    const RegVar memCardUi{call, s2}; // s2, role 1
     const RegVar lineCursor{call, s1}; // s1
     const RegVar shellForCars{call, t5}; // t5
     const RegVar shellBase{call, t6}; // t6
@@ -7472,8 +7568,8 @@ TMB_ROUTINE(0x1a04d0, "saveGlobalData__9UiMemCard", calls, none)
             self = static_cast<uint32_t>(selfKept);
             call.leave(v0, 0x4f0000);
             call.leave(a2, 0x4f0ff8u);
-            call.leave(s0, 0);
-            call.leave64(s2, selfKept);
+            lineIndex = 0;
+            memCardUi.setFull(selfKept);
         }
     }
     {
@@ -7503,7 +7599,7 @@ named:
     {
 line:
         call.move(a0, s2);
-        if (call.reg64(s0) == 0)
+        if (lineIndex.full() == 0)
         {
             if (call.callGuest(8, kTextSize, kTitleSized, {argIn(a1, 1), argIn(a2, 0), argIn(a3, 0)})) return;
         titleSized:
@@ -7518,16 +7614,16 @@ line:
         call.leave(a0, 0);
         textY = as<UiMemCard>(self)->textY;
         call.leave(a2, textY);
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s0)));
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), lineIndex));
         {
             const uint32_t textX = as<UiMemCard>(self)->textX;
-            const uint32_t nextLine = call.reg(s0) + 1;
+            const uint32_t nextLine = lineIndex + 1;
             const uint32_t penX = textX << 4;
             const uint32_t lineY = textY + call.reg(v0);
             const uint32_t penY = lineY << 4;
             call.leave(a1, penX);
             call.leave(a2, penY);
-            call.leave(s0, nextLine);
+            lineIndex = nextLine;
         }
         if (call.callGuest(8, kFontSetCursorAtSubPixel, kCursorSet)) return;
     cursorSet:
@@ -7537,7 +7633,7 @@ line:
         linePointer = lineCursor;
         if (call.callGuest(8, kFontSpritePrintCentered, kLinePrinted)) return;
     linePrinted:
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 5);
+        call.leave(v0, static_cast<int64_t>(lineIndex.full()) < 5);
         if (call.reg64(v0) == 0)
             break;
         if (call.checkpoint(32, kLine)) return;
@@ -7552,9 +7648,9 @@ line:
     }
     if (wide(stillCounting) == 0)
     {
-        if (call.callGuest(8, kStartInterupt, kInterruptStarted, {argIn64(a0, call.reg64(s2))})) return;
+        if (call.callGuest(8, kStartInterupt, kInterruptStarted, {argIn64(a0, memCardUi.full())})) return;
     interruptStarted:
-        if (call.callGuest(8, kDoStandardAccessChecks, kChecked, {argIn64(a0, call.reg64(s2)), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kDoStandardAccessChecks, kChecked, {argIn64(a0, memCardUi.full()), argIn(a1, 0)})) return;
     checked:
         shellBase = sdata->shell;
         if (call.reg64(v0) == 0)
@@ -7665,7 +7761,7 @@ line:
             call.leave64(t4, globalWord40);
             shellForCars.setFull(shellKept);
             call.leave(t7, movie1MaskAt);
-            call.leave(s0, globalDataAt);
+            globalData = globalDataAt;
         }
         if (wide(bestAboveLevel) != 0)
             call.leave64(a1, wide(enduranceBest));
@@ -8027,23 +8123,23 @@ line:
             if (call.checkpoint(32, kPackBits37)) return;
         }
         {
-            const uint64_t data = call.reg64(s0);
+            const uint64_t data = globalData.full();
             const uint32_t memCard = shellBase + 0x19e48u;
             if (call.callGuest(8, kSaveGlobalData, kSaved, {argIn(a0, memCard), argIn64(a1, data), argIn(a2, 1), argIn(a3, 1)})) return;
         }
     saved:
-        call.move(s0, v0);
+        saveResult.setFull(call.reg64(v0));
         call.leave(v0, 1);
         call.leave(v1, 2);
-        if (call.reg64(s0) != 1ull)
+        if (saveResult.full() != 1ull)
         {
             call.leave(v0, 0);
             as<UiMemCard>(self)->state = 2u;
             goto done;
         }
-        if (call.callGuest(8, kDisableInterupt, kInterruptDisabled, {argIn64(a0, call.reg64(s2))})) return;
+        if (call.callGuest(8, kDisableInterupt, kInterruptDisabled, {argIn64(a0, memCardUi.full())})) return;
     interruptDisabled:
-        as<UiMemCard>(self)->result = call.reg(s0);
+        as<UiMemCard>(self)->result = saveResult;
         call.leave(v0, 1);
         goto done;
     }
@@ -8123,6 +8219,16 @@ TMB_ROUTINE(0x1a0bd8, "loadGlobalData__9UiMemCard", calls, none)
     {
         kDoesGlobalDataExist = 0x18bef8, kLoadGlobalData = 0x18c4a8, kReset = 0x19e388, kTextSize = 0x19f118, kDoStandardAccessChecks = 0x1a39e8, kFontSpritePrintCentered = 0x1c4568, kFontSetCursorAtSubPixel = 0x1c47b8, kSprintf = 0x21d6f0, kLoadingNamed = 0x1a0ccc, kMissingNamed = 0x1a0cdc, kChecked = 0x1a0d10, kGlobalChecked = 0x1a0d54, kMissingTitleSized = 0x1a0d98, kMissingLineSized = 0x1a0db0, kMissingCursor = 0x1a0dd8, kMissingPrinted = 0x1a0de8, kLoadingTitleSized = 0x1a0e48, kLoadingLineSized = 0x1a0e60, kLoadingCursor = 0x1a0e88, kLoadingPrinted = 0x1a0e98, kLoaded = 0x1a0f08, kReset2 = 0x1a12e8, kMissingLine = 0x1a0d80, kLoadingLine = 0x1a0e30, kUnpackBits27 = 0x1a1030, kCopyBytes = 0x1a1090, kClearButton40 = 0x1a10f0, kClearButton160 = 0x1a1148, kClearButton180 = 0x1a11a0, kClearButton1c0 = 0x1a11f8, kClearButton1e0 = 0x1a1250, kUnpackBits37 = 0x1a1288
     };
+    const RegVar lineFormat{call, s0}; // s0, role 3
+    const RegVar lineIndex{call, s0}; // s0, role 5,6,7
+    const RegVar vibrationIndex{call, s0}; // s0, role 8,9
+    const RegVar byteIndex{call, s0}; // s0, role 10,11
+    const RegVar levelIndex{call, s0}; // s0, role 12,13
+    const RegVar slotName{call, s1}; // s1, role 1,2
+    const RegVar missingLineText{call, s1}; // s1, role 3,4
+    const RegVar loadingLineText{call, s1}; // s1, role 5,6
+    const RegVar cardUi{call, s2}; // s2, role 1
+    const RegVar settingsFirst{call, s3}; // s3, role 1,2
     uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -8194,7 +8300,7 @@ TMB_ROUTINE(0x1a0bd8, "loadGlobalData__9UiMemCard", calls, none)
             call.leave(v1, 0x4f0000);
             call.leave64(a1, secondStepIndex);
             call.leave(t0, 0x4f1040u);
-            call.leave64(s2, selfKept);
+            cardUi.setFull(selfKept);
         }
     }
     {
@@ -8233,7 +8339,7 @@ TMB_ROUTINE(0x1a0bd8, "loadGlobalData__9UiMemCard", calls, none)
         tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(UiMemCardLoadGlobalDataFrame, titleChoicesEnd)), titlesDword);
         tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(UiMemCardLoadGlobalDataFrame, titleChoices)), titlesDword);
         call.leave64(v1, titlesDword);
-        call.leave(s3, 0);
+        settingsFirst = 0;
     }
     if (call.reg64(a1) == call.reg64(v0))
     {
@@ -8247,7 +8353,7 @@ TMB_ROUTINE(0x1a0bd8, "loadGlobalData__9UiMemCard", calls, none)
             goto notSettingsFirst2;
         memCardUi2 = static_cast<uint64_t>(static_cast<int16_t>(element<&ShellInfo::memCardUi>(self).steps[0].index));
         call.leave64(v0, memCardUi2);
-        call.leave(s1, self + 0x148);
+        slotName = self + 0x148;
         if (memCardUi2 != call.reg64(a1))
             goto nameLines;
         {
@@ -8256,17 +8362,17 @@ TMB_ROUTINE(0x1a0bd8, "loadGlobalData__9UiMemCard", calls, none)
             const uint32_t isSettingsFirst = firstStepDiff < 0x1ull;
             call.leave(v0, 0x1a19f0u);
             call.leave64(v1, firstStepDiff);
-            call.leave(s3, isSettingsFirst);
+            settingsFirst = isSettingsFirst;
         }
     }
     call.leave(s0, 0x500000);
 notSettingsFirst2:
-    call.leave(s1, self + 0x148);
+    slotName = self + 0x148;
 nameLines:
-    call.leave(s0, call.reg(s0) - 0x4ba0);
-    if (call.callGuest(8, kSprintf, kLoadingNamed, {argIn(a0, as<UiMemCardLoadGlobalDataFrame>(call.sp())->line2Text), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(s1))})) return;
+    lineFormat = call.reg(s0) - 0x4ba0;
+    if (call.callGuest(8, kSprintf, kLoadingNamed, {argIn(a0, as<UiMemCardLoadGlobalDataFrame>(call.sp())->line2Text), argIn64(a1, lineFormat.full()), argIn64(a2, slotName.full())})) return;
 loadingNamed:
-    if (call.callGuest(8, kSprintf, kMissingNamed, {argIn(a0, as<UiMemCardLoadGlobalDataFrame>(call.sp())->missingLine2Text), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(s1))})) return;
+    if (call.callGuest(8, kSprintf, kMissingNamed, {argIn(a0, as<UiMemCardLoadGlobalDataFrame>(call.sp())->missingLine2Text), argIn64(a1, lineFormat.full()), argIn64(a2, slotName.full())})) return;
 missingNamed:
     loadingGame = element<&ShellInfo::memCardUi>(self).loadingGame;
     call.leave(v1, loadingGame);
@@ -8274,13 +8380,13 @@ missingNamed:
     element<&ShellInfo::memCardUi>(self).promptText = 0;
     if (wide(loadingGame) != 0)
     {
-        call.leave64(v0, call.reg64(s3) ^ 0x1ull);
+        call.leave64(v0, settingsFirst.full() ^ 0x1ull);
     }
     {
         const uint32_t titleOffset = call.reg(v0) << 2;
         const uint32_t titleChoicesAt = call.sp() + offsetof(UiMemCardLoadGlobalDataFrame, titleChoices);
         const uint32_t titleChoiceAt = titleChoicesAt + titleOffset;
-        const uint64_t selfArg2 = call.reg64(s2);
+        const uint64_t selfArg2 = cardUi.full();
         const uint32_t titleText = call.read<uint32_t>(titleChoiceAt);
         as<UiMemCardLoadGlobalDataFrame>(call.sp())->titleText = titleText;
         call.leave(v0, titleText);
@@ -8330,7 +8436,7 @@ globalChecked:
         call.leave(v0, sdata->noSettingsFound_978);
         if (!c)
         {
-            if (call.reg64(s3) != 0)
+            if (settingsFirst.full() != 0)
             {
                 sdata->noSettingsFound_978 = call.reg(s0);
             }
@@ -8343,15 +8449,15 @@ globalChecked:
         }
     }
 checkMissing:
-    call.leave(s0, 0);
+    lineIndex = 0;
     if (call.reg64(v0) != 0)
     {
-        call.leave(s1, call.sp() + offsetof(UiMemCardLoadGlobalDataFrame, missingLines));
+        missingLineText = call.sp() + offsetof(UiMemCardLoadGlobalDataFrame, missingLines);
         while (true)
         {
     missingLine:
             call.move(a0, s2);
-            if (call.reg64(s0) == 0)
+            if (lineIndex.full() == 0)
             {
                 if (call.callGuest(8, kTextSize, kMissingTitleSized, {argIn(a1, 1), argIn(a2, 0), argIn(a3, 0)})) return;
             missingTitleSized:
@@ -8366,25 +8472,25 @@ checkMissing:
             call.leave(a0, 0);
             textY = as<UiMemCard>(self)->textY;
             call.leave(a2, textY);
-            call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s0)));
+            call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), lineIndex));
             {
                 const uint32_t textX = as<UiMemCard>(self)->textX;
-                const uint32_t nextLine = call.reg(s0) + 1;
+                const uint32_t nextLine = lineIndex + 1;
                 const uint32_t penX = textX << 4;
                 const uint32_t lineY = textY + call.reg(v0);
                 const uint32_t penY = lineY << 4;
                 call.leave(a1, penX);
                 call.leave(a2, penY);
-                call.leave(s0, nextLine);
+                lineIndex = nextLine;
             }
             if (call.callGuest(8, kFontSetCursorAtSubPixel, kMissingCursor)) return;
         missingCursor:
-            call.leave(a1, call.read<uint32_t>(call.reg(s1)));
+            call.leave(a1, call.read<uint32_t>(missingLineText));
             call.leave(a0, 0);
-            call.leave(s1, call.reg(s1) + 4);
+            missingLineText = missingLineText + 4;
             if (call.callGuest(8, kFontSpritePrintCentered, kMissingPrinted)) return;
         missingPrinted:
-            call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 5);
+            call.leave(v0, static_cast<int64_t>(lineIndex.full()) < 5);
             if (call.reg64(v0) == 0)
                 break;
             if (call.checkpoint(32, kMissingLine)) return;
@@ -8415,13 +8521,13 @@ checkMissing:
         as<UiMemCard>(self)->inputBlocked = 1u;
         const uint64_t linesAt = call.reg64(sp);
         call.leave(v0, 1);
-        call.leave64(s1, linesAt);
+        loadingLineText.setFull(linesAt);
     }
     while (true)
     {
 loadingLine:
         call.move(a0, s2);
-        if (call.reg64(s0) == 0)
+        if (lineIndex.full() == 0)
         {
             if (call.callGuest(8, kTextSize, kLoadingTitleSized, {argIn(a1, 1), argIn(a2, 0), argIn(a3, 0)})) return;
         loadingTitleSized:
@@ -8436,25 +8542,25 @@ loadingLine:
         call.leave(a0, 0);
         textY2 = as<UiMemCard>(self)->textY;
         call.leave(a2, textY2);
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s0)));
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), lineIndex));
         {
             const uint32_t textX2 = as<UiMemCard>(self)->textX;
-            const uint32_t nextLine2 = call.reg(s0) + 1;
+            const uint32_t nextLine2 = lineIndex + 1;
             const uint32_t penX2 = textX2 << 4;
             const uint32_t lineY2 = textY2 + call.reg(v0);
             const uint32_t penY2 = lineY2 << 4;
             call.leave(a1, penX2);
             call.leave(a2, penY2);
-            call.leave(s0, nextLine2);
+            lineIndex = nextLine2;
         }
         if (call.callGuest(8, kFontSetCursorAtSubPixel, kLoadingCursor)) return;
     loadingCursor:
-        call.leave(a1, call.read<uint32_t>(call.reg(s1)));
+        call.leave(a1, call.read<uint32_t>(loadingLineText));
         call.leave(a0, 0);
-        call.leave(s1, call.reg(s1) + 4);
+        loadingLineText = loadingLineText + 4;
         if (call.callGuest(8, kFontSpritePrintCentered, kLoadingPrinted)) return;
     loadingPrinted:
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 5);
+        call.leave(v0, static_cast<int64_t>(lineIndex.full()) < 5);
         if (call.reg64(v0) == 0)
             break;
         if (call.checkpoint(32, kLoadingLine)) return;
@@ -8586,7 +8692,7 @@ loaded:
         call.leave(a0, shellAt18000);
         call.leave(a1, vibrationAt);
         call.leave(t0, shell2);
-        call.leave(s0, 0);
+        vibrationIndex = 0;
     }
     while (true)
     {
@@ -8595,9 +8701,9 @@ unpackBits27:
             const uint64_t globalWord88 = as<UiMemCardLoadGlobalDataFrame>(call.sp())->globalWord8;
             const uint64_t bits27 = globalWord88 >> 27;
             const uint64_t bits27Masked = bits27 & 0x1full;
-            const uint64_t bits27Shifted = bits27Masked >> (call.reg(s0) & 63u);
+            const uint64_t bits27Shifted = bits27Masked >> (vibrationIndex & 63u);
             const uint64_t vibrationBit = bits27Shifted & 0x1ull;
-            const uint32_t nextVibration = call.reg(s0) + 1;
+            const uint32_t nextVibration = vibrationIndex + 1;
             const uint64_t vibrationHigh = vibrationBit << 32;
             const uint64_t vibration = static_cast<uint64_t>(static_cast<int64_t>(vibrationHigh) >> 32);
             moreVibration = static_cast<int64_t>(wide(nextVibration)) < 4;
@@ -8606,7 +8712,7 @@ unpackBits27:
             call.leave64(v0, vibration);
             call.leave(v1, moreVibration);
             call.leave(a1, nextVibrationAt);
-            call.leave(s0, nextVibration);
+            vibrationIndex = nextVibration;
         }
         if (wide(moreVibration) == 0)
             break;
@@ -8631,17 +8737,17 @@ dataBit1:
         call.leave(t1, movie3MaskAt);
         call.leave(t2, movie2MaskAt);
         call.leave(t3, movie1MaskAt);
-        call.leave(s0, 0);
+        byteIndex = 0;
     }
     while (true)
     {
 copyBytes:
         {
-            const uint32_t movie1ByteAt = call.reg(t3) + call.reg(s0);
-            const uint32_t movie2ByteAt = call.reg(t2) + call.reg(s0);
+            const uint32_t movie1ByteAt = call.reg(t3) + byteIndex;
+            const uint32_t movie2ByteAt = call.reg(t2) + byteIndex;
             const uint32_t movie1Byte = call.read<uint8_t>(movie1ByteAt);
-            const uint32_t movie3ByteAt = call.reg(t1) + call.reg(s0);
-            const uint32_t nextByte = call.reg(s0) + 1;
+            const uint32_t movie3ByteAt = call.reg(t1) + byteIndex;
+            const uint32_t nextByte = byteIndex + 1;
             call.write<uint32_t>(call.reg(a3) - 0x70, movie1Byte);
             moreBytes = static_cast<int64_t>(wide(nextByte)) < 14;
             const uint32_t movie2Byte = call.read<uint8_t>(movie2ByteAt);
@@ -8655,7 +8761,7 @@ copyBytes:
             call.leave(a1, movie3ByteAt);
             call.leave(a2, moreBytes);
             call.leave(a3, nextByteWords);
-            call.leave(s0, nextByte);
+            byteIndex = nextByte;
         }
         if (wide(moreBytes) == 0)
             break;
@@ -8888,7 +8994,7 @@ clearButton1e0:
     }
     call.leave64(v1, as<UiMemCardLoadGlobalDataFrame>(call.sp())->globalWord40);
 bits37:
-    call.leave(s0, 0);
+    levelIndex = 0;
     goto unpackBit37;
 unpackBits37:
     call.leave64(v1, as<UiMemCardLoadGlobalDataFrame>(call.sp())->globalWord40);
@@ -8898,18 +9004,18 @@ unpackBit37:
         const uint64_t bits37Masked = word40Bits37 & 0x7fffffull;
         const uint32_t shellAt18000B = call.reg(t0) + 0x18000u;
         // type: levelLockedAt ShellInfo 0x18000
-        const uint32_t levelBitsShifted = static_cast<uint32_t>(bits37Masked) >> (call.reg(s0) & 31u);
-        const uint32_t levelOffset = call.reg(s0) << 2;
+        const uint32_t levelBitsShifted = static_cast<uint32_t>(bits37Masked) >> (levelIndex & 31u);
+        const uint32_t levelOffset = levelIndex << 2;
         const uint64_t levelLocked = wide(levelBitsShifted) & 0x1ull;
         const uint32_t levelLockedAt = shellAt18000B + levelOffset;
-        const uint32_t nextLevel = call.reg(s0) + 1;
+        const uint32_t nextLevel = levelIndex + 1;
         moreLevels = static_cast<int64_t>(wide(nextLevel)) < 23;
         element<&ShellInfo::levelLocked>(levelLockedAt + 0x21cc) = static_cast<uint32_t>(levelLocked);
         call.leave(v0, moreLevels);
         call.leave(v1, levelLockedAt);
         call.leave64(a0, levelLocked);
         call.leave(a1, shellAt18000B);
-        call.leave(s0, nextLevel);
+        levelIndex = nextLevel;
     }
     if (wide(moreLevels) != 0)
     {
@@ -8925,7 +9031,7 @@ unpackBit37:
         call.leave64(v0, bestLevel);
     }
 applied:
-    if (call.callGuest(8, kReset, kReset2, {argIn64(a0, call.reg64(s2)), argIn(a1, 1)})) return;
+    if (call.callGuest(8, kReset, kReset2, {argIn64(a0, cardUi.full()), argIn(a1, 1)})) return;
 reset2:
     {
         as<UiMemCard>(self)->result = 1u;
@@ -9014,6 +9120,16 @@ TMB_ROUTINE(0x19f968, "saveGameData__9UiMemCard", calls, none)
     {
         kSaveGlobalData = 0x18c038, kSpSaveGame = 0x18c740, kCoopSaveGame = 0x18caf8, kTextSize = 0x19f118, kStartInterupt = 0x19f8c8, kDisableInterupt = 0x19f960, kDoStandardAccessChecks = 0x1a39e8, kFontSpritePrintCentered = 0x1c4568, kFontSetCursorAtSubPixel = 0x1c47b8, kMemset = 0x21d0b8, kSprintf = 0x21d6f0, kNamed = 0x19f9d4, kTitleSized = 0x19f9f0, kLineSized = 0x19fa08, kCursorSet = 0x19fa34, kLinePrinted = 0x19fa44, kInterruptStarted = 0x19fa6c, kChecked = 0x19fa78, kGlobalSaved = 0x19fe48, kSpCleared = 0x19fe88, kSpSaved = 0x1a00e4, kCoopCleared = 0x1a0104, kCoopSaved = 0x1a047c, kInterruptDisabled = 0x1a049c, kLine = 0x19f9d8, kFindButton40 = 0x19fad0, kFindButton160 = 0x19fb48, kFindButton180 = 0x19fbc0, kFindButton1c0 = 0x19fc38, kFindButton1e0 = 0x19fcb0, kCopyBytes = 0x19fd58, kPackBits37 = 0x19fde8, kSpBytes = 0x1a00a8, kCoopBytes = 0x1a02d0
     };
+    const RegVar lineIndex{call, s0}; // s0, role 1,2
+    const RegVar movie3MaskAddr{call, s0}; // s0, role 3
+    const RegVar shellUpperOffset{call, s0}; // s0, role 4
+    const RegVar player2Ammo{call, s0}; // s0, role 5
+    const RegVar lineText{call, s1}; // s1, role 1,2
+    const RegVar globalData{call, s1}; // s1, role 3
+    const RegVar singleGameBuffer{call, s1}; // s1, role 4
+    const RegVar player1Ammo{call, s1}; // s1, role 5
+    const RegVar memCardUi{call, s2}; // s2, role 1
+    const RegVar coopGameBuffer{call, s3}; // s3, role 1
     const RegVar shellBase{call, t6}; // t6
     uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -9080,8 +9196,8 @@ TMB_ROUTINE(0x19f968, "saveGameData__9UiMemCard", calls, none)
             self = static_cast<uint32_t>(selfKept);
             call.leave(v0, 0x4f0000);
             call.leave(a2, 0x4f0fa8u);
-            call.leave(s0, 0);
-            call.leave64(s2, selfKept);
+            lineIndex = 0;
+            memCardUi.setFull(selfKept);
         }
     }
     {
@@ -9105,12 +9221,12 @@ TMB_ROUTINE(0x19f968, "saveGameData__9UiMemCard", calls, none)
         if (call.callGuest(8, kSprintf, kNamed, {argIn(a0, line2Text2), argIn(a1, 0x4fb460u), argIn(a2, slotNameAt)})) return;
     }
 named:
-    call.move(s1, sp);
+    lineText.setFull(call.reg64(sp));
     while (true)
     {
 line:
         call.move(a0, s2);
-        if (call.reg64(s0) == 0)
+        if (lineIndex.full() == 0)
         {
             if (call.callGuest(8, kTextSize, kTitleSized, {argIn(a1, 1), argIn(a2, 0), argIn(a3, 0)})) return;
         titleSized:
@@ -9125,26 +9241,26 @@ line:
         call.leave(a0, 0);
         textX = as<UiMemCard>(self)->textX;
         call.leave(a1, textX);
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s0)));
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), lineIndex));
         {
             const uint32_t textY = as<UiMemCard>(self)->textY;
             const uint32_t textXShifted = textX << 4;
-            const uint32_t nextLine = call.reg(s0) + 1;
+            const uint32_t nextLine = lineIndex + 1;
             const uint64_t penX = wide(textXShifted) | 0x1ull;
             const uint32_t lineY = textY + call.reg(v0);
             const uint32_t penY = lineY << 4;
             call.leave64(a1, penX);
             call.leave(a2, penY);
-            call.leave(s0, nextLine);
+            lineIndex = nextLine;
         }
         if (call.callGuest(8, kFontSetCursorAtSubPixel, kCursorSet)) return;
     cursorSet:
-        call.leave(a1, call.read<uint32_t>(call.reg(s1)));
+        call.leave(a1, call.read<uint32_t>(lineText));
         call.leave(a0, 0);
-        call.leave(s1, call.reg(s1) + 4);
+        lineText = lineText + 4;
         if (call.callGuest(8, kFontSpritePrintCentered, kLinePrinted)) return;
     linePrinted:
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 5);
+        call.leave(v0, static_cast<int64_t>(lineIndex.full()) < 5);
         if (call.reg64(v0) == 0)
             break;
         if (call.checkpoint(32, kLine)) return;
@@ -9159,9 +9275,9 @@ line:
     }
     if (wide(stillCounting) != 0)
         goto returnZero;
-    if (call.callGuest(8, kStartInterupt, kInterruptStarted, {argIn64(a0, call.reg64(s2))})) return;
+    if (call.callGuest(8, kStartInterupt, kInterruptStarted, {argIn64(a0, memCardUi.full())})) return;
 interruptStarted:
-    if (call.callGuest(8, kDoStandardAccessChecks, kChecked, {argIn64(a0, call.reg64(s2)), argIn(a1, 0)})) return;
+    if (call.callGuest(8, kDoStandardAccessChecks, kChecked, {argIn64(a0, memCardUi.full()), argIn(a1, 0)})) return;
 checked:
     {
         const bool c = call.reg64(v0) == 0;
@@ -9200,8 +9316,8 @@ checked:
         call.leave(t5, enduranceLevel);
         shellBase = shell;
         call.leave(t7, movie2MaskAt);
-        call.leave(s0, movie3MaskAt);
-        call.leave(s1, globalDataAt);
+        movie3MaskAddr = movie3MaskAt;
+        globalData = globalDataAt;
     }
     while (true)
     {
@@ -9425,7 +9541,7 @@ findButton1e0:
         const uint64_t movie1MaskKept = call.reg64(t2);
         as<UiMemCardSaveGameDataFrame>(call.sp())->globalWord40 = globalWord404;
         const uint64_t movie2MaskKept = call.reg64(t7);
-        const uint64_t movie3MaskKept = call.reg64(s0);
+        const uint64_t movie3MaskKept = movie3MaskAddr.full();
         const uint32_t enduranceBest = fieldAt<&ShellInfo::enduranceBest>(shellAt18000B + 0x1e3c);
         levelBelowBest = static_cast<int64_t>(call.reg64(t5)) < static_cast<int64_t>(wide(enduranceBest));
         call.leave(v0, enduranceBest);
@@ -9525,7 +9641,7 @@ packBits37:
         if (call.checkpoint(32, kPackBits37)) return;
     }
     {
-        const uint64_t data = call.reg64(s1);
+        const uint64_t data = globalData.full();
         const uint32_t memCard = call.reg(t4) + 0x19e48u;
         if (call.callGuest(8, kSaveGlobalData, kGlobalSaved, {argIn(a0, memCard), argIn64(a1, data), argIn(a2, 0), argIn(a3, 1)})) return;
     }
@@ -9536,7 +9652,7 @@ globalSaved:
         fieldAt<&ShellInfo::unlockPending>(shellAt18000C + 0x2188) = 0;
         unlockPrompt = as<UiMemCard>(self)->unlockPrompt;
         call.leave(v1, shellAt18000C);
-        call.leave64(s0, 0x18000ull);
+        shellUpperOffset.setFull(0x18000ull);
     }
     {
         const bool c = wide(unlockPrompt) != 0;
@@ -9551,8 +9667,8 @@ globalSaved:
         if (c)
             goto notSp;
     }
-    call.leave(s1, call.sp() + offsetof(UiMemCardSaveGameDataFrame, spWord0));
-    if (call.callGuest(8, kMemset, kSpCleared, {argIn(a1, 0), argIn64(a0, call.reg64(s1)), argIn(a2, 0x14)})) return;
+    singleGameBuffer = call.sp() + offsetof(UiMemCardSaveGameDataFrame, spWord0);
+    if (call.callGuest(8, kMemset, kSpCleared, {argIn(a1, 0), argIn64(a0, singleGameBuffer.full()), argIn(a2, 0x14)})) return;
 spCleared:
     interruptState = as<UiMemCard>(self)->interruptState;
     call.leave(v1, interruptState);
@@ -9572,7 +9688,7 @@ spCleared:
     else
     {
         const uint64_t spWord03 = as<UiMemCardSaveGameDataFrame>(call.sp())->spWord0;
-        const uint32_t shellAt18000D = shellBase + call.reg(s0);
+        const uint32_t shellAt18000D = shellBase + shellUpperOffset;
         const uint64_t level = fieldAt<&ShellInfo::level>(shellAt18000D + 0x2354);
         const uint64_t spWord0NoLevel2 = spWord03 & 0xffffffffffff07ffull;
         const uint64_t levelBits = level & 0x1full;
@@ -9731,7 +9847,7 @@ spBytes:
     }
     {
         const uint32_t saveSlot = as<UiMemCard>(self)->saveSlot;
-        const uint64_t game3 = call.reg64(s1);
+        const uint64_t game3 = singleGameBuffer.full();
         const uint32_t memCard2 = shellBase + 0x19e48u;
         if (call.callGuest(8, kSpSaveGame, kSpSaved, {argIn(a0, memCard2), argIn(a1, saveSlot), argIn64(a2, game3)})) return;
     }
@@ -9739,10 +9855,10 @@ spSaved:
     call.leave(v1, 1);
     goto checkSave;
 notSp:
-    call.leave(s3, call.sp() + offsetof(UiMemCardSaveGameDataFrame, coopWord0));
+    coopGameBuffer = call.sp() + offsetof(UiMemCardSaveGameDataFrame, coopWord0);
     if (call.reg64(v1) != call.reg64(v0))
         goto saveDone;
-    if (call.callGuest(8, kMemset, kCoopCleared, {argIn(a1, 0), argIn64(a0, call.reg64(s3)), argIn(a2, 0x24)})) return;
+    if (call.callGuest(8, kMemset, kCoopCleared, {argIn(a1, 0), argIn64(a0, coopGameBuffer.full()), argIn(a2, 0x24)})) return;
 coopCleared:
     interruptState2 = as<UiMemCard>(self)->interruptState;
     call.leave(v1, interruptState2);
@@ -9762,7 +9878,7 @@ coopCleared:
     else
     {
         const uint64_t coopWord03 = as<UiMemCardSaveGameDataFrame>(call.sp())->coopWord0;
-        const uint32_t shellAt18000F = shellBase + call.reg(s0);
+        const uint32_t shellAt18000F = shellBase + shellUpperOffset;
         const uint64_t level2 = fieldAt<&ShellInfo::level>(shellAt18000F + 0x2354);
         const uint64_t coopWord0NoLevel2 = coopWord03 & 0xffffffffffffffe0ull;
         const uint64_t levelBits2 = level2 & 0x1full;
@@ -9876,8 +9992,8 @@ coopCleared:
         call.leave(t3, 0xfffffff7u);
         call.leave(t4, 0xffffffefu);
         call.leave64(t5, coopGameKept);
-        call.leave(s0, player2AmmoAt);
-        call.leave(s1, player1AmmoAt);
+        player2Ammo = player2AmmoAt;
+        player1Ammo = player1AmmoAt;
     }
     while (true)
     {
@@ -9885,8 +10001,8 @@ coopBytes:
         {
             const uint32_t playerVehicles2 = element<&TheGame::playerVehicles>(call.reg(t5) + 0x28b0);
             const uint32_t ammoOffset2 = call.reg(t1) << 2;
-            const uint32_t p1AmmoByteAt = call.reg(s1) + call.reg(t1);
-            const uint32_t p2AmmoByteAt = call.reg(s0) + call.reg(t1);
+            const uint32_t p1AmmoByteAt = player1Ammo + call.reg(t1);
+            const uint32_t p2AmmoByteAt = player2Ammo + call.reg(t1);
             const uint32_t p1AmmoWordAt = playerVehicles2 + ammoOffset2;
             const uint32_t nextAmmo2 = call.reg(t1) + 1;
             const uint32_t p1AmmoByte = call.read<uint8_t>((p1AmmoWordAt + 0x22c4));
@@ -9953,7 +10069,7 @@ coopBytes:
         const uint32_t saveSlot2 = as<UiMemCard>(self)->saveSlot;
         const uint32_t memCard3 = shellBase + 0x19e48u;
         const uint32_t vehicle13 = element<&TheGame::playerVehicles>(coopGameAt1b0000B + 0x28b4);
-        const uint64_t game4 = call.reg64(s3);
+        const uint64_t game4 = coopGameBuffer.full();
         // type: vehicle13 Vehicle
         const uint64_t flags488Byte13 = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(vehicle13)->flags488Byte1));
         const uint64_t p2Flag1Bit = flags488Byte13 & 0x1ull;
@@ -10028,7 +10144,7 @@ checkSave:
         }
     }
 saveDone:
-    if (call.callGuest(8, kDisableInterupt, kInterruptDisabled, {argIn64(a0, call.reg64(s2))})) return;
+    if (call.callGuest(8, kDisableInterupt, kInterruptDisabled, {argIn64(a0, memCardUi.full())})) return;
 interruptDisabled:
     {
         as<UiMemCard>(self)->result = 1u;

@@ -1373,6 +1373,7 @@ TMB_ROUTINE(0x1212d0, "AddDestruct__13DestructiblesiP9_hierheadP8_fvectorPA3_f",
     uint32_t self = call.reg(s6); // what s6 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &startFrame = f[12]; // f12
     const auto finish = [&] { call.close64(0xd0, {{s6, 0xb0}, {s5, 0xa0}, {s4, 0x90}, {s2, 0x70}, {s1, 0x60}, {s0, 0x50}, {ra, 0xc0}, {s3, 0x80}}); };
     switch (call.from)
     {
@@ -2300,7 +2301,7 @@ anim2910:
     call.leave(s1, 0xa);
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle1)) return;
 afterAnimationGetHandle1:
-    f[12] = 0;
+    startFrame = 0;
     if (call.callGuest(8, kAnimationSetToFrame, kAfterAnimationSetToFrame1, {argIn64(a0, call.reg64(s0))})) return;
 afterAnimationSetToFrame1:
     {
@@ -2322,7 +2323,7 @@ anim2911:
     call.leave(s1, 0xa);
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle2)) return;
 afterAnimationGetHandle2:
-    f[12] = 0;
+    startFrame = 0;
     if (call.callGuest(8, kAnimationSetToFrame, kAfterAnimationSetToFrame2, {argIn64(a0, call.reg64(s0))})) return;
 afterAnimationSetToFrame2:
     {
@@ -2344,7 +2345,7 @@ anim2912:
     call.leave(s1, 0xa);
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle3)) return;
 afterAnimationGetHandle3:
-    f[12] = 0;
+    startFrame = 0;
     if (call.callGuest(8, kAnimationSetToFrame, kAfterAnimationSetToFrame3, {argIn64(a0, call.reg64(s0))})) return;
 afterAnimationSetToFrame3:
     {
@@ -2372,7 +2373,7 @@ animFrame:
 animHandle:
      if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle4)) return;
 afterAnimationGetHandle4:
-    f[12] = 0;
+    startFrame = 0;
     if (call.callGuest(8, kAnimationSetToFrame, kAfterAnimationSetToFrame4, {argIn64(a0, call.reg64(s0))})) return;
 afterAnimationSetToFrame4:
     call.leave(v1, 0x10000);

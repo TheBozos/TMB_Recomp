@@ -102,6 +102,11 @@ TMB_ROUTINE(0x1d51e0, "hierTraverseAsm", calls, none)
     };
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &rangeNear = f[1]; // f1
+    uint32_t &rangeFar = f[2]; // f2
+    uint32_t &fullFade = f[5]; // f5
+    uint32_t &nodeFade = f[20]; // f20
+    uint32_t &zero = f[21]; // f21
     [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
     [[maybe_unused]] uint8_t *const rdram = call.ram;
     [[maybe_unused]] Runtime *const rt = call.rt;
@@ -254,7 +259,7 @@ TMB_ROUTINE(0x1d51e0, "hierTraverseAsm", calls, none)
         as<HierScratchpad>(0x70000000u)->savedF21 = f[21];
         as<HierScratchpad>(0x70000000u)->savedF22 = f[22];
         as<HierScratchpad>(0x70000000u)->savedS5 = call.reg64(s5);
-        f[21] = 0;
+        zero = 0;
         as<HierScratchpad>(0x70000000u)->savedS0 = call.reg64(s0);
         as<HierScratchpad>(0x70000000u)->vu1Context = call.reg(a1);
         call.write<uint64_t>(0x70000000u + 0x228, call.reg64(s1));
@@ -267,7 +272,7 @@ TMB_ROUTINE(0x1d51e0, "hierTraverseAsm", calls, none)
         as<HierScratchpad>(0x70000000u)->limit0 = 0x9990000u;
         const uint32_t defaultGsCtx = as<HierScratchpad>(0x70000000u)->defaultGsCtx;
         as<HierScratchpad>(0x70000000u)->savedS7 = call.reg64(s7);
-        f[20] = 0u;
+        nodeFade = 0u;
         as<HierScratchpad>(0x70000000u)->savedS6 = call.reg64(s6);
         hierExtraBlock = as<HierScratchpad>(0x70000000u)->extraBlock;
         // type: hierExtraBlock HierExtraBlock
@@ -488,7 +493,7 @@ transformPush:
         as<HierStack>(call.reg(t9))->eo = call.reg(s4);
         const uint32_t stackDepth = call.reg(s2) + 1;
         as<HierStack>(hierStack)->count = call.reg(t2);
-        as<HierStack>(hierStack)->fade = f[20];
+        as<HierStack>(hierStack)->fade = nodeFade;
         call.leave(s1, hierStack);
         call.leave(s2, stackDepth);
     }
@@ -533,7 +538,7 @@ afterSkeletonTraverse:
         call.leave(t1, as<HierScratchpad>(call.reg(s0))->alpCount);
         if (static_cast<int64_t>(call.reg64(fp)) >= 0)
         {
-            bozo::fcompare(ctx, bozo::ps2f::lt(f[21], f[20]));
+            bozo::fcompare(ctx, bozo::ps2f::lt(zero, nodeFade));
             if (!bozo::fcond(ctx))
                 goto objectFlags;
         }
@@ -668,7 +673,7 @@ addVu1Obj:
     {
         {
             f[0] = std::bit_cast<uint32_t>(as<hierobject>(call.reg(s5))->radius);
-            f[1] = 0x457a0000u;
+            rangeNear = 0x457a0000u;
             const uint32_t t5Value2 = call.read<uint32_t>(hierScratchpad + 0x60);
             call.leave(t4, 0x457a0000);
             call.leave(t5, t5Value2);
@@ -809,7 +814,7 @@ texturesQueued:
     {
         {
             f[0] = std::bit_cast<uint32_t>(as<hierobject>(call.reg(s5))->radius);
-            f[1] = 0x457a0000u;
+            rangeNear = 0x457a0000u;
             const uint32_t t5Value4 = call.read<uint32_t>(call.reg(s0) + 0x60);
             call.leave(t4, 0x457a0000);
             call.leave(t5, t5Value4);
@@ -951,7 +956,7 @@ matrixPush:
         // type: hierStack2 HierStack
         as<HierStack>(hierStack2)->context = call.reg(s7);
         as<HierStack>(hierStack2)->count = call.reg(a1);
-        as<HierStack>(hierStack2)->fade = f[20];
+        as<HierStack>(hierStack2)->fade = nodeFade;
         call.leave(s1, hierStack2);
         call.leave(s2, stackDepth2);
     }
@@ -988,12 +993,12 @@ lodNode:
     }
 lodRanges:
     // type: s0 HierScratchpad
-    f[2] = std::bit_cast<uint32_t>(as<hierlod>(call.reg(s5))->levelRangeSq);
-    f[5] = call.reg(t2);
+    rangeFar = std::bit_cast<uint32_t>(as<hierlod>(call.reg(s5))->levelRangeSq);
+    fullFade = call.reg(t2);
     if (static_cast<int64_t>(call.reg64(t1)) <= 0)
         goto popStack;
     call.leave(t5, as<hierlod>(call.reg(s5))->levelHead);
-    f[1] = std::bit_cast<uint32_t>(as<hierlod>(call.reg(s5))->range0Near);
+    rangeNear = std::bit_cast<uint32_t>(as<hierlod>(call.reg(s5))->range0Near);
     call.leave(t2, 0 + 0);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d584c))
         call.leaveQuad(v0, &vf[6]);
@@ -1001,43 +1006,43 @@ lodRanges:
     f[0] = call.reg(v0);
 lodLoop:
     // type: s0 HierScratchpad
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[2]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], rangeFar));
     call.leave(s5, call.reg(t5) + 0);
     if (bozo::fcond(ctx))
     {
-        bozo::fcompare(ctx, bozo::ps2f::le(f[1], f[21]));
+        bozo::fcompare(ctx, bozo::ps2f::le(rangeNear, zero));
         call.leave(s4, call.reg(t4) + 0);
         call.leave(t3, call.reg(t2) + 1);
         if (bozo::fcond(ctx)) { if (call.checkpoint(32, kNextNode)) { return; } goto nextNode; }
-        bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
+        bozo::fcompare(ctx, bozo::ps2f::le(f[0], rangeNear));
         call.leave(v0, static_cast<int64_t>(call.reg64(t3)) < static_cast<int64_t>(call.reg64(t1)));
         if (bozo::fcond(ctx)) { if (call.checkpoint(32, kNextNode)) { return; } goto nextNode; }
-        f[9] = bozo::fsub(ctx, f[0], f[1]);
+        f[9] = bozo::fsub(ctx, f[0], rangeNear);
         call.leave(a3, call.reg(t6) + 0x18);
-        f[10] = bozo::fsub(ctx, f[2], f[1]);
+        f[10] = bozo::fsub(ctx, rangeFar, rangeNear);
         call.leave(t7, call.reg(t6) + 0x18);
         f[10] = bozo::fdiv(ctx, f[9], f[10]);
         call.leave(a2, 1);
-        f[20] = bozo::fsub(ctx, f[5], f[10]);
-        bozo::fcompare(ctx, bozo::ps2f::le(f[20], f[4]));
+        nodeFade = bozo::fsub(ctx, fullFade, f[10]);
+        bozo::fcompare(ctx, bozo::ps2f::le(nodeFade, f[4]));
         if (call.reg64(v0) == 0) { if (call.checkpoint(32, kNextNode)) { return; } goto nextNode; }
         call.leave(s1, call.reg(s1) + 0x30);
         // type: s1 HierStack
         call.write<uint32_t>(call.reg(s1) + 0x10, call.reg(s3));
         if (!bozo::fcond(ctx))
         {
-            f[20] = bozo::fsub(ctx, f[5], f[20]);
+            nodeFade = bozo::fsub(ctx, fullFade, nodeFade);
             call.leave(s5, as<hierlod>(call.reg(t7) - 0x38)->range1Child);
             call.leave(a3, call.reg(t6) + 8);
         }
     lodPush:
         // type: s1 HierStack
         // type: s0 HierScratchpad
-        f[20] = bozo::fadd(ctx, f[20], f[20]);
+        nodeFade = bozo::fadd(ctx, nodeFade, nodeFade);
         as<HierStack>(call.reg(s1))->eo = call.reg(s4);
         if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d58d0))
             tmb::decomp::lifted::st128(call, call.reg(s1), &vf[4]);
-        as<HierStack>(call.reg(s1))->fade = f[5];
+        as<HierStack>(call.reg(s1))->fade = fullFade;
         call.leave(s2, call.reg(s2) + 1);
         as<HierStack>(call.reg(s1))->count = call.reg(a2);
         as<HierStack>(call.reg(s1))->context = call.reg(s7);
@@ -1051,9 +1056,9 @@ lodNext:
         const uint32_t hierlod2 = call.reg(t6) + 0x10;
         const uint32_t lodIndex = call.reg(t2) + 1;
         const uint32_t moreLods = static_cast<int64_t>(wide(lodIndex)) < static_cast<int64_t>(call.reg64(t1));
-        f[1] = std::bit_cast<uint32_t>(as<hierlod>(hierlod2 - 0x30)->range1Near);
+        rangeNear = std::bit_cast<uint32_t>(as<hierlod>(hierlod2 - 0x30)->range1Near);
         const uint32_t range1Child = as<hierlod>(hierlod2 - 0x30)->range1Child;
-        f[2] = std::bit_cast<uint32_t>(as<hierlod>(hierlod2 - 0x30)->range1Far);
+        rangeFar = std::bit_cast<uint32_t>(as<hierlod>(hierlod2 - 0x30)->range1Far);
         call.leave(t2, lodIndex);
         call.leave(t5, range1Child);
         call.leave(t6, hierlod2);
@@ -1096,7 +1101,7 @@ translatePush:
     if (static_cast<int64_t>(call.reg64(a1)) <= 0) { if (call.checkpoint(32, kNextNode)) { return; } goto nextNode; }
     as<HierStack>(call.reg(t4))->eo = call.reg(s4);
     call.leave(s2, call.reg(s2) + 1);
-    as<HierStack>(call.reg(t4))->fade = f[20];
+    as<HierStack>(call.reg(t4))->fade = nodeFade;
     call.leave(s1, call.reg(t4) + 0);
     // type: s1 HierStack
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d596c))
@@ -1121,7 +1126,7 @@ listNode19:
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d59a8))
         tmb::decomp::lifted::st128(call, call.reg(s1), &vf[4]);
     as<HierStack>(call.reg(s1))->context = call.reg(s5);
-    as<HierStack>(call.reg(s1))->fade = f[20];
+    as<HierStack>(call.reg(s1))->fade = nodeFade;
     as<HierStack>(call.reg(s1))->count = call.reg(a1);
     as<HierStack>(call.reg(s1))->children = call.reg(t4);
     goto popStack;
@@ -1138,7 +1143,7 @@ listNode13:
         as<HierStack>(hierStack3)->eo = call.reg(s4);
         const uint32_t stackDepth3 = call.reg(s2) + 1;
         as<HierStack>(hierStack3)->count = call.reg(t1);
-        as<HierStack>(hierStack3)->fade = f[20];
+        as<HierStack>(hierStack3)->fade = nodeFade;
         call.leave(s1, hierStack3);
         call.leave(s2, stackDepth3);
     }
@@ -1166,7 +1171,7 @@ popStack:
             count = static_cast<uint32_t>(stackCount) - 0x1;
             const uint32_t context = as<HierStack>(call.reg(s1))->context;
             children3 = hierHeadRef + 4;
-            f[20] = static_cast<uint32_t>(stackFade);
+            nodeFade = static_cast<uint32_t>(stackFade);
             call.leave(t0, count);
             call.leave64(t3, stackFade);
             call.leave(t4, children3);
@@ -1260,7 +1265,7 @@ animTransPush:
         const uint32_t hierStack4 = call.reg(s1) + 0x30;
         // type: hierStack4 HierStack
         as<HierStack>(hierStack4)->count = call.reg(a1);
-        as<HierStack>(hierStack4)->fade = f[20];
+        as<HierStack>(hierStack4)->fade = nodeFade;
         as<HierStack>(hierStack4)->context = call.reg(s7);
         call.leave(s1, hierStack4);
         call.leave(s2, stackDepth4);
@@ -1412,7 +1417,7 @@ scalePush:
         const uint32_t hierStack5 = call.reg(s1) + 0x30;
         // type: hierStack5 HierStack
         as<HierStack>(hierStack5)->count = call.reg(a1);
-        as<HierStack>(hierStack5)->fade = f[20];
+        as<HierStack>(hierStack5)->fade = nodeFade;
         as<HierStack>(hierStack5)->context = call.reg(s7);
         call.leave(s1, hierStack5);
         call.leave(s2, stackDepth5);

@@ -1064,6 +1064,7 @@ TMB_ROUTINE(0x12bc00, "highwayFodderSetHeadlights__7Vehicle", calls, none)
     constexpr uint32_t kLightSwitch = 0x202c;
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &currentHour = f[1]; // f1
     const auto close = [&] { call.close64(0x20, {{ra, 0x10}, {s0, 0}}); };
     // hierSetSwitch(switch in a0, child), by a tail jump.
     const auto set = [&](uint32_t child) {
@@ -1075,13 +1076,13 @@ TMB_ROUTINE(0x12bc00, "highwayFodderSetHeadlights__7Vehicle", calls, none)
     const auto before = [&](uint32_t hour) {
         call.leave(at, hour);
         f[0] = hour;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(currentHour, f[0]));
         return bozo::fcond(ctx);
     };
     const auto after = [&](uint32_t hour) {
         call.leave(at, hour);
         f[0] = hour;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], currentHour));
         return bozo::fcond(ctx);
     };
     // A roll of mathfRand(0, 1000).
@@ -1111,7 +1112,7 @@ TMB_ROUTINE(0x12bc00, "highwayFodderSetHeadlights__7Vehicle", calls, none)
         const uint32_t light = as<Vehicle>(vehicle)->headlightSwitch;
         // type: light hierswitch
         call.leave(v1, light);
-        f[1] = f[0];
+        currentHour = f[0];
         if (light == 0)
             return close();
         if (!before(kEight) && !after(kEighteen))
@@ -1217,8 +1218,9 @@ TMB_ROUTINE(0x12b418, "fodderRespawn__7Vehicle", calls, none)
     uint32_t self = call.reg(s3); // what s3 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &limitSq = f[20]; // f20
     const auto close = [&] {
-        f[20] = call.read<uint32_t>(call.sp() + kF20);
+        limitSq = call.read<uint32_t>(call.sp() + kF20);
         call.close64(0x80, {{ra, 0x60}, {s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}});
     };
     // The test of vehicle s0 (index): the difference of its cs and the record (at sp).
@@ -1245,7 +1247,7 @@ TMB_ROUTINE(0x12b418, "fodderRespawn__7Vehicle", calls, none)
             const uint32_t gamePlusKPoints = game + kPoints;
             const uint64_t vehicleArg = call.reg64(a0);
             self = static_cast<uint32_t>(vehicleArg);
-            call.write<uint32_t>(call.sp() + kF20, f[20]);
+            call.write<uint32_t>(call.sp() + kF20, limitSq);
             const uint32_t lastPoint = call.read<uint32_t>(game + kPoints + 0x248) - 1;
             call.leave(v0, gamePlusKPoints);
             call.leave64(a0, 0ull);
@@ -1299,7 +1301,7 @@ TMB_ROUTINE(0x12b418, "fodderRespawn__7Vehicle", calls, none)
         {
             const uint32_t vehiclesOffset = kVehicles;
             kVehiclesSaved = vehiclesOffset;
-            f[20] = kTooClose;
+            limitSq = kTooClose;
             const uint32_t gamePlusKVehicles = game + kVehicles;
             call.leave(v0, 0);
             call.leave(v1, gamePlusKVehicles);
@@ -1336,7 +1338,7 @@ TMB_ROUTINE(0x12b418, "fodderRespawn__7Vehicle", calls, none)
             const uint32_t product3 = bozo::fmul(ctx, deltaZ, deltaZ);
             const uint32_t sum = bozo::fadd(ctx, product, product2);
             const uint32_t sum2 = bozo::fadd(ctx, sum, product3);
-            bozo::fcompare(ctx, bozo::ps2f::lt(sum2, f[20]));
+            bozo::fcompare(ctx, bozo::ps2f::lt(sum2, limitSq));
             f[0] = sum2;
             f[1] = product3;
             f[2] = product2;

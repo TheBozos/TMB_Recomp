@@ -573,6 +573,8 @@ TMB_ROUTINE(0x15df38, "shadowUpdate__7Vehiclei", calls, none)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &one = f[20]; // f20
+    uint32_t &drop = f[21]; // f21
     switch (call.from)
     {
     case 0:
@@ -784,7 +786,7 @@ place:
         goto otherCar;
     }
     {
-        f[21] = 0x40000000u;
+        drop = 0x40000000u;
         const uint32_t vpCopyVertexAt = vpCopyCursor + 0x14;
         call.leave(at, 0x40000000);
         call.leave(s2, vpCopyVertexAt);
@@ -813,13 +815,13 @@ place:
         normalZ = as<Vehicle>(self)->tires[2].normalZ;
         f[0] = normalZ;
         call.leave(at, 0x3f800000); // 1.0f
-        f[20] = 0x3f800000u;
+        one = 0x3f800000u;
         bozo::fcompare(ctx, bozo::ps2f::le(0x3f800000u, normalZ));
         if (!bozo::fcond(ctx))
             goto vertices;
         normalZ2 = as<Vehicle>(self)->tires[3].normalZ;
         f[0] = normalZ2;
-        bozo::fcompare(ctx, bozo::ps2f::le(f[20], normalZ2));
+        bozo::fcompare(ctx, bozo::ps2f::le(one, normalZ2));
         call.leave(a0, self + 0x1d0);
         if (!bozo::fcond(ctx))
             goto vertices;
@@ -828,7 +830,7 @@ place:
         as<VehicleShadowUpdateFrame>(call.sp())->measurePerVertex = 0;
         if (call.callGuest(8, kHdHatTest, kAfterHdHatTest1)) return;
     afterHdHatTest1:
-        f[21] = bozo::fsub(ctx, f[0], f[20]);
+        drop = bozo::fsub(ctx, f[0], one);
     }
 vertices:
     call.leave(s3, 0);
@@ -887,27 +889,27 @@ vertices:
                 f[3] = 0x3f800000u;
                 bozo::fcompare(ctx, bozo::ps2f::lt(prevPitch, cminus0_2));
                 difference4 = bozo::fsub(ctx, f[0], 0x3f800000u);
-                f[21] = difference4;
+                drop = difference4;
                 if (bozo::fcond(ctx))
                 {
                     call.leave(at, 0x3f000000); // 0.5f
                     f[0] = 0x3f000000u;
-                    f[21] = bozo::fadd(ctx, difference4, 0x3f000000u);
+                    drop = bozo::fadd(ctx, difference4, 0x3f000000u);
                 }
             }
-            bozo::fcompare(ctx, bozo::ps2f::lt(f[21], 0u));
+            bozo::fcompare(ctx, bozo::ps2f::lt(drop, 0u));
             f[0] = as<VehicleShadowUpdateFrame>(call.sp())->vertexOutZ;
             if (bozo::fcond(ctx))
             {
                 call.leave(at, 0x40000000); // 2.0f
-                f[21] = 0x40000000u;
+                drop = 0x40000000u;
             }
             {
                 const uint32_t nextCount = count + 1;
                 vertexOutX3 = as<VehicleShadowUpdateFrame>(call.sp())->vertexOutX;
                 const uint32_t nextVpVertexAt = vpCopyCursor + 0xc;
                 {
-                    const uint32_t difference = bozo::fsub(ctx, f[0], f[21]);
+                    const uint32_t difference = bozo::fsub(ctx, f[0], drop);
                     moreVertices = wide(nextCount) < call.reg64(fp);
                     as<VehicleShadowUpdateFrame>(call.sp())->vertexOutZ = difference;
                     as<PackedVec3>(call.reg(s1))->x = std::bit_cast<float>(static_cast<uint32_t>(vertexOutX3));

@@ -688,6 +688,7 @@ TMB_ROUTINE(0x1d60d0, "hoserClosestBookmark__FP9HoserInfoP8_fvector", calls, non
     uint32_t hoserBookmark = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &bestDistance = f[20]; // f20
     switch (call.from)
     {
     case 0:
@@ -707,7 +708,7 @@ TMB_ROUTINE(0x1d60d0, "hoserClosestBookmark__FP9HoserInfoP8_fvector", calls, non
             const uint64_t position = call.reg64(a1);
             const uint32_t vectorAt = static_cast<uint32_t>(info) + 0xd0;
             const uint32_t bookmarkAt = static_cast<uint32_t>(info) + 0x80;
-            f[20] = 0x4b18967fu; // 1e+07f
+            bestDistance = 0x4b18967fu; // 1e+07f
             hoserBookmark = bookmarkAt;
             const uint64_t infoArg = info;
             const uint64_t positionArg = position;
@@ -732,13 +733,13 @@ bookmark:
     {
         if (call.callGuest(8, kMathfDist3, kMeasured, {argIn64(a1, call.reg64(s1))})) return;
     measured:
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], bestDistance));
         if (!bozo::fcond(ctx))
         {
             call.leave(s2, call.reg(s2) + 1);
             goto advance;
         }
-        f[20] = f[0];
+        bestDistance = f[0];
         call.move(s4, s2);
         bestIndex = call.reg(s4);
     }

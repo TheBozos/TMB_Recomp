@@ -150,6 +150,7 @@ TMB_ROUTINE(0x12a310, "GetHeading__7EnvHeliP8_fvectorT1", calls, none)
     constexpr uint32_t kZeroDy = 0x3c23d70a /* 0.01f */;
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &headingAngle = f[0]; // f0
     switch (call.from)
     {
     case 0:
@@ -165,7 +166,7 @@ TMB_ROUTINE(0x12a310, "GetHeading__7EnvHeliP8_fvectorT1", calls, none)
             const uint32_t difference = bozo::fsub(ctx, f2Value, f0Value);
             f0Value2 = std::bit_cast<uint32_t>(as<FVector>(from)->x);
             bozo::fcompare(ctx, bozo::ps2f::eq(difference, 0u));
-            f[0] = f0Value2;
+            headingAngle = f0Value2;
             f[1] = f1Value;
             f[2] = f2Value;
             f[3] = 0u;
@@ -182,12 +183,12 @@ TMB_ROUTINE(0x12a310, "GetHeading__7EnvHeliP8_fvectorT1", calls, none)
             return;
         [[fallthrough]];
     case kAngle:
-        as<EnvHeliGetHeadingFrame>(call.sp())->heading = f[0];
+        as<EnvHeliGetHeadingFrame>(call.sp())->heading = headingAngle;
         if (call.callGuest(8, kBoundFAngle, kBounded, {argIn64(a0, call.reg64(sp))}))
             return;
         [[fallthrough]];
     case kBounded:
-        f[0] = as<EnvHeliGetHeadingFrame>(call.sp())->heading;
+        headingAngle = as<EnvHeliGetHeadingFrame>(call.sp())->heading;
         call.close64(0x20, {{ra, 0x10}});
         break;
     default:
@@ -340,6 +341,7 @@ TMB_ROUTINE(0x129f90, "GetClosestAttractPt__7EnvHeli", calls, none)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &bestDistance = f[20]; // f20
     // Where the loop's body starts: its head, after the call, at its test.
     int part;
     switch (call.from)
@@ -351,7 +353,7 @@ TMB_ROUTINE(0x129f90, "GetClosestAttractPt__7EnvHeli", calls, none)
                 as<EnvHeliGetClosestAttractPtFrame>(call.sp())->savedF20 = f[20];
                 const uint64_t envHeli = call.reg64(a0);
                 const uint32_t attractPoints = static_cast<uint32_t>(envHeli) + 0xa0;
-                f[20] = kFarthest;
+                bestDistance = kFarthest;
                 const uint32_t cs = as<EnvHeli>(static_cast<uint32_t>(envHeli))->cs;
                 part = 0;
                 const uint64_t envHeliArg = envHeli;
@@ -381,10 +383,10 @@ TMB_ROUTINE(0x129f90, "GetClosestAttractPt__7EnvHeli", calls, none)
         }
         if (part == 1)
         {
-            bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[0], bestDistance));
             if (bozo::fcond(ctx))
             {
-                f[20] = f[0];
+                bestDistance = f[0];
                 call.move(s2, s0);
                 bestIndex = call.reg(s2);
             }
@@ -429,6 +431,9 @@ TMB_ROUTINE(0x1295d8, "InitAfter__7EnvHeli", calls, none)
     uint32_t envHeli = call.reg(s4); // what s4 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &pointX = f[12]; // f12
+    uint32_t &pointY = f[13]; // f13
+    uint32_t &pointZ = f[14]; // f14
     const auto finish = [&] { call.close64(0x70, {{s4, 0x40}, {s3, 0x30}, {s5, 0x50}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x60}}); };
     switch (call.from)
     {
@@ -460,11 +465,11 @@ TMB_ROUTINE(0x1295d8, "InitAfter__7EnvHeli", calls, none)
     call.open64(0x70, {{s4, 0x40}, {s3, 0x30}, {s5, 0x50}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x60}});
     {
         {
-            f[12] = 0x42c80000u;
+            pointX = 0x42c80000u;
             const uint64_t envHeliArg = call.reg64(a0);
             const uint32_t vector = static_cast<uint32_t>(envHeliArg) + 0xa0;
-            f[13] = 0x43e28000u; // 453.0f
-            f[14] = sdata->HELI_HEIGHT;
+            pointY = 0x43e28000u; // 453.0f
+            pointZ = sdata->HELI_HEIGHT;
             self = 4u;
             const uint64_t envHeliArg2 = envHeliArg;
             envHeli = static_cast<uint32_t>(envHeliArg2);
@@ -488,10 +493,10 @@ afterMathfSetFVector1:
     as<EnvHeli>(attractPoint - 0xa0)->attractPoints[0].neighbours[2] = call.reg(s0);
     call.leave(s3, envHeli + 0xd0);
     attractPoint = call.reg(s3);
-    f[12] = 0xc47d8000u; // -1014.0f
-    f[13] = 0xc3a48000u; // -329.0f
+    pointX = 0xc47d8000u; // -1014.0f
+    pointY = 0xc3a48000u; // -329.0f
     call.move(a0, s3);
-    f[14] = sdata->HELI_HEIGHT;
+    pointZ = sdata->HELI_HEIGHT;
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
 afterMathfSetFVector2:
     {
@@ -500,9 +505,9 @@ afterMathfSetFVector2:
         as<EnvHeli>(attractPoint - 0xd0)->attractPoints[1].neighbours[0] = call.reg(s2);
         as<EnvHeli>(attractPoint - 0xd0)->attractPoints[1].neighbours[1] = call.reg(s0);
         const uint32_t vector2 = envHeli + 0x100;
-        f[12] = 0xc4970000u;
-        f[13] = 0x448ee000u; // 1143.0f
-        f[14] = sdata->HELI_HEIGHT;
+        pointX = 0xc4970000u;
+        pointY = 0x448ee000u; // 1143.0f
+        pointZ = sdata->HELI_HEIGHT;
         call.leave(at, 0xc4970000u);
         call.leave(a0, vector2);
         call.leave(s3, vector2);
@@ -516,10 +521,10 @@ afterMathfSetFVector3:
     as<EnvHeli>(attractPoint - 0x100)->attractPoints[2].neighbours[1] = call.reg(s0);
     call.leave(s3, envHeli + 0x130);
     attractPoint = call.reg(s3);
-    f[12] = 0x448c2000u; // 1121.0f
-    f[13] = 0x44a0c000u; // 1286.0f
+    pointX = 0x448c2000u; // 1121.0f
+    pointY = 0x44a0c000u; // 1286.0f
     call.move(a0, s3);
-    f[14] = sdata->HELI_HEIGHT;
+    pointZ = sdata->HELI_HEIGHT;
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4)) return;
 afterMathfSetFVector4:
     {
@@ -528,9 +533,9 @@ afterMathfSetFVector4:
         as<EnvHeli>(attractPoint - 0x130)->attractPoints[3].neighbours[0] = call.reg(s5);
         as<EnvHeli>(attractPoint - 0x130)->attractPoints[3].neighbours[1] = call.reg(s2);
         const uint32_t vector3 = envHeli + 0x160;
-        f[12] = 0x44998000u; // 1228.0f
-        f[13] = 0xc3520000u;
-        f[14] = sdata->HELI_HEIGHT;
+        pointX = 0x44998000u; // 1228.0f
+        pointY = 0xc3520000u;
+        pointZ = sdata->HELI_HEIGHT;
         call.leave(at, 0xc3520000u);
         call.leave(a0, vector3);
         call.leave(s3, vector3);
@@ -659,6 +664,7 @@ TMB_ROUTINE(0x1297e8, "UpdateEnvHeli__7EnvHeli", calls, none)
     uint32_t envHeliSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &nearPointRadius = f[23]; // f23
     [[maybe_unused]] uint8_t *const rdram = call.ram;
     [[maybe_unused]] Runtime *const rt = call.rt;
     switch (call.from)
@@ -1015,7 +1021,7 @@ afterMathfRotationFromPointToPoint:
             f[20] = c0_0001;
             f[21] = c0_01;
             f[22] = c0_02;
-            f[23] = c650;
+            nearPointRadius = c650;
         }
         call.leave(v0, hierCsPool3);
         call.leave(a0, angle2);
@@ -1070,7 +1076,7 @@ afterUpdateRot2:
         if (call.callGuest(8, kMathfManhatDist2D, kAfterMathfManhatDist2D2, {argIn64(a0, from3), argIn(a1, carPosition)})) return;
     }
 afterMathfManhatDist2D2:
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[23]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], nearPointRadius));
     if (bozo::fcond(ctx))
     {
         call.leave(a0, as<EnvHeli>(envHeliSaved)->cs);
@@ -1084,7 +1090,7 @@ afterMathfManhatDist2D2:
             if (call.callGuest(8, kMathfManhatDist2D, kAfterMathfManhatDist2D3, {argIn64(a0, from4), argIn(a1, cs2Plus16)})) return;
         }
     afterMathfManhatDist2D3:
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[23]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], nearPointRadius));
         if (!bozo::fcond(ctx))
         {
             f[12] = as<EnvHeli>(envHeliSaved)->speed;
@@ -1235,6 +1241,9 @@ TMB_ROUTINE(0x129ce0, "UpdateRot__7EnvHelif", calls, none)
     uint32_t envHeliSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &turnAngle = f[1]; // f1
+    uint32_t &targetRoll = f[13]; // f13
+    uint32_t &rollRate = f[14]; // f14
     switch (call.from)
     {
     case 0:
@@ -1286,10 +1295,10 @@ afterBoundFAngle:
     f[0] = c0_733333;
     bozo::fcompare(ctx, bozo::ps2f::lt(speed, c0_733333));
     turn = as<EnvHeliUpdateRotFrame>(call.sp())->turn;
-    f[1] = turn;
+    turnAngle = turn;
     if (bozo::fcond(ctx))
     {
-        f[13] = 0;
+        targetRoll = 0;
         bozo::fcompare(ctx, bozo::ps2f::lt(0u, turn));
         if (bozo::fcond(ctx))
         {
@@ -1300,54 +1309,54 @@ afterBoundFAngle:
             // type: v0 HierCsPool
             if (!bozo::fcond(ctx))
                 goto level;
-            f[13] = 0x3f060a92u; // 0.523599f
-            f[14] = 0x3c23d70au; // 0.01f
+            targetRoll = 0x3f060a92u; // 0.523599f
+            rollRate = 0x3c23d70au; // 0.01f
             f[12] = as<HierCsPool>(call.reg(v0))->roll;
             goto ease;
         }
         cminus0_174533 = 0xbe32b8c3u; // -0.174533f
         f[0] = cminus0_174533;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], cminus0_174533));
+        bozo::fcompare(ctx, bozo::ps2f::lt(turnAngle, cminus0_174533));
         call.leave(v0, as<EnvHeli>(envHeliSaved)->cs);
         // type: v0 HierCsPool
         if (!bozo::fcond(ctx))
             goto level;
-        f[13] = 0xbf060a92u; // -0.523599f
-        f[14] = 0x3c23d70au; // 0.01f
+        targetRoll = 0xbf060a92u; // -0.523599f
+        rollRate = 0x3c23d70au; // 0.01f
         f[12] = as<HierCsPool>(call.reg(v0))->roll;
         goto ease;
     }
-    f[13] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::lt(0u, f[1]));
+    targetRoll = 0;
+    bozo::fcompare(ctx, bozo::ps2f::lt(0u, turnAngle));
     if (bozo::fcond(ctx))
     {
         c0_261799 = 0x3e860a92u; // 0.261799f
         f[0] = c0_261799;
-        bozo::fcompare(ctx, bozo::ps2f::lt(c0_261799, f[1]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(c0_261799, turnAngle));
         call.leave(v0, as<EnvHeli>(envHeliSaved)->cs);
         // type: v0 HierCsPool
         if (!bozo::fcond(ctx))
             goto level;
-        f[13] = 0x3f490fdbu; // 0.785398f
-        f[14] = 0x3cf5c28fu; // 0.03f
+        targetRoll = 0x3f490fdbu; // 0.785398f
+        rollRate = 0x3cf5c28fu; // 0.03f
         f[12] = as<HierCsPool>(call.reg(v0))->roll;
         goto ease;
     }
     cminus0_261799 = 0xbe860a92u; // -0.261799f
     f[0] = cminus0_261799;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], cminus0_261799));
+    bozo::fcompare(ctx, bozo::ps2f::lt(turnAngle, cminus0_261799));
     cs = as<EnvHeli>(envHeliSaved)->cs;
     call.leave(v0, cs);
     // type: v0 HierCsPool
     if (bozo::fcond(ctx))
     {
-        f[13] = 0xbf490fdbu; // -0.785398f
-        f[14] = 0x3cf5c28fu; // 0.03f
+        targetRoll = 0xbf490fdbu; // -0.785398f
+        rollRate = 0x3cf5c28fu; // 0.03f
         f[12] = as<HierCsPool>(cs)->roll;
         goto ease;
     }
 level:
-    f[14] = 0x3c23d70au; // 0.01f
+    rollRate = 0x3c23d70au; // 0.01f
     // type: v0 HierCsPool
     f[12] = as<HierCsPool>(call.reg(v0))->roll;
 ease:
@@ -1802,6 +1811,10 @@ TMB_ROUTINE(0x12a228, "Regen__7EnvHeli", calls, none)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &vecX = f[12]; // f12
+    uint32_t &vecY = f[13]; // f13
+    uint32_t &vecZ = f[14]; // f14
+    uint32_t &zeroFloat = f[20]; // f20
     switch (call.from)
     {
     case 0:
@@ -1847,14 +1860,14 @@ TMB_ROUTINE(0x12a228, "Regen__7EnvHeli", calls, none)
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector)) return;
 afterMathfCopyVector:
     {
-        f[20] = 0;
+        zeroFloat = 0;
         const uint32_t hierCsPool = as<EnvHeli>(self)->cs;
         // type: hierCsPool HierCsPool
         const uint32_t vector = self + 0x30;
         f[0] = 0x43960000u;
-        f[12] = 0u;
-        f[13] = 0u;
-        f[14] = 0u;
+        vecX = 0u;
+        vecY = 0u;
+        vecZ = 0u;
         as<HierCsPool>(hierCsPool)->positionZ = 0x43960000u;
         call.leave(at, 0x43960000);
         call.leave(v0, hierCsPool);
@@ -1863,17 +1876,17 @@ afterMathfCopyVector:
 afterMathfSetFVector1:
     {
         const uint32_t cs2 = as<EnvHeli>(self)->cs;
-        f[12] = f[20];
-        f[13] = f[20];
-        f[14] = f[20];
+        vecX = zeroFloat;
+        vecY = zeroFloat;
+        vecZ = zeroFloat;
         const uint32_t vector2 = cs2 + 0x60;
         if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2, {argIn(a0, vector2)})) return;
     }
 afterMathfSetFVector2:
-    f[12] = f[20];
+    vecX = zeroFloat;
     call.leave(a0, self + 0x20);
-    f[13] = f[12];
-    f[14] = f[12];
+    vecY = vecX;
+    vecZ = vecX;
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3)) return;
 afterMathfSetFVector3:
     {

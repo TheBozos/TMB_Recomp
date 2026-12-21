@@ -506,6 +506,7 @@ TMB_ROUTINE(0x189650, "BlowDebris__16TimberDebrisPoolP12DestructiblefP8_fvectorP
     uint32_t takeHitDat = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &force = f[20]; // f20
     switch (call.from)
     {
     case 0:
@@ -529,15 +530,15 @@ TMB_ROUTINE(0x189650, "BlowDebris__16TimberDebrisPoolP12DestructiblefP8_fvectorP
     c0_01 = 0x3c23d70au; // 0.01f
     f[0] = c0_01;
     as<TimberDebrisPoolBlowDebrisFrame>(call.sp())->savedF20 = f[20];
-    f[20] = f[12];
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], c0_01));
+    force = f[12];
+    bozo::fcompare(ctx, bozo::ps2f::lt(force, c0_01));
     call.move(s2, a1);
     call.move(s1, a2);
     call.move(s3, a3);
     takeHitDat = call.reg(s3);
     if (bozo::fcond(ctx))
     {
-        f[20] = 0x3dcccccdu; // 0.1f
+        force = 0x3dcccccdu; // 0.1f
     }
     {
         const uint64_t timberDebrisPool = call.reg64(a0);
@@ -587,27 +588,27 @@ afterInit:
     afterMathfNormalize:
         call.leave(at, 0x3f000000); // 0.5f
         f[1] = 0x3f000000u;
-        f[20] = f[0];
-        bozo::fcompare(ctx, bozo::ps2f::lt(0x3f000000u, f[20]));
+        force = f[0];
+        bozo::fcompare(ctx, bozo::ps2f::lt(0x3f000000u, force));
         if (bozo::fcond(ctx))
         {
-            f[20] = 0x3f000000u;
+            force = 0x3f000000u;
             goto kick;
         }
          goto kick;
     }
     call.leave(at, 0x3fc00000); // 1.5f
     f[0] = 0x3fc00000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(0x3fc00000u, f[20]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(0x3fc00000u, force));
     if (bozo::fcond(ctx))
     {
-        f[20] = 0x3fc00000u;
+        force = 0x3fc00000u;
     }
 kick:
     {
         const uint64_t source = call.reg64(s1);
         const uint64_t out = call.reg64(sp);
-        f[12] = bozo::fmul(ctx, f[20], 0x42700000u);
+        f[12] = bozo::fmul(ctx, force, 0x42700000u);
         call.leave(at, 0x42700000);
         if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector, {argIn64(a0, out), argIn64(a1, source)})) return;
     }
@@ -659,6 +660,8 @@ TMB_ROUTINE(0x189948, "Update__12TimberDebris", calls, none)
     uint32_t timberDebrisSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &groundOffset = f[20]; // f20
+    uint32_t &zero = f[21]; // f21
     switch (call.from)
     {
     case 0:
@@ -737,7 +740,7 @@ TMB_ROUTINE(0x189948, "Update__12TimberDebris", calls, none)
     }
     if (call.callGuest(8, kApplyWorldForce, kAfterApplyWorldForce)) return;
 afterApplyWorldForce:
-    f[21] = 0;
+    zero = 0;
      if (call.callGuest(8, kTimerGetUpdateRate, kAfterTimerGetUpdateRate)) return;
 afterTimerGetUpdateRate:
     {
@@ -785,8 +788,8 @@ afterMathfSubVector:
     }
     if (call.callGuest(8, kTestHAT, kAfterTestHAT1)) return;
 afterTestHAT1:
-    f[20] = f[0];
-    bozo::fcompare(ctx, bozo::ps2f::le(f[20], f[21]));
+    groundOffset = f[0];
+    bozo::fcompare(ctx, bozo::ps2f::le(groundOffset, zero));
     call.move(a0, s4);
     if (bozo::fcond(ctx))
     {
@@ -796,7 +799,7 @@ afterTestHAT1:
             const uint64_t normal2 = call.reg64(s2);
             f[14] = 0x3f266666u; // 0.65f
             const uint32_t point = cs4 + 0x10;
-            f[12] = f[21];
+            f[12] = zero;
             if (call.callGuest(8, kResolveCollision, kAfterResolveCollision1, {argIn(a1, point), argIn64(a2, normal2)})) return;
         }
     }
@@ -823,7 +826,7 @@ afterMathfScaleVector2:
 afterMathfAddVector:
     if (call.callGuest(8, kTestHAT, kAfterTestHAT2, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(s2))})) return;
 afterTestHAT2:
-    bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[21]));
+    bozo::fcompare(ctx, bozo::ps2f::le(f[0], zero));
     if (bozo::fcond(ctx))
     {
         {
@@ -845,10 +848,10 @@ afterTestHAT2:
             call.leave64(ra, as<TimberDebrisUpdateFrame>(call.sp())->savedRa);
             goto done;
         }
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], groundOffset));
         if (bozo::fcond(ctx))
         {
-            f[20] = f[0];
+            groundOffset = f[0];
         }
         {
             f[12] = 0x3e800000u;
@@ -904,11 +907,11 @@ afterTestHAT2:
     }
 afterPlayLightPoleBounceSound:
     f[12] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::le(f[20], 0u));
+    bozo::fcompare(ctx, bozo::ps2f::le(groundOffset, 0u));
     call.leave(s0, call.sp() + offsetof(TimberDebrisUpdateFrame, liftOffset));
     if (!bozo::fcond(ctx))
         goto aboveGround;
-    f[14] = f[20] ^ 0x80000000;
+    f[14] = groundOffset ^ 0x80000000;
     f[13] = f[12];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector, {argIn64(a0, call.reg64(s0))})) return;
 afterMathfSetFVector:

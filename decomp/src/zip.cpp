@@ -3751,6 +3751,7 @@ TMB_ROUTINE(0x200a20, "zipInflateAll__FPcPv", calls, none)
     };
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &blocksDone = f[0]; // f0
     [[maybe_unused]] uint8_t *const rdram = call.ram;
     [[maybe_unused]] Runtime *const rt = call.rt;
     const auto finish = [&] { call.close64(0x60, {{s1, 0x20}, {ra, 0x50}, {s3, 0x40}, {s2, 0x30}, {s0, 0x10}}); };
@@ -3875,9 +3876,9 @@ nextBlock:
             if (call.checkpoint(32, kBlockFailed)) return;
             goto blockFailed;
         }
-        f[0] = call.reg(s1);
-        asFloat2 = bozo::ps2f::fromInt(f[0]);
-        f[0] = asFloat2;
+        blocksDone = call.reg(s1);
+        asFloat2 = bozo::ps2f::fromInt(blocksDone);
+        blocksDone = asFloat2;
         call.leave(v0, call.reg(v0) + 1);
         {
             const uint32_t f12Value = call.reg(v0);

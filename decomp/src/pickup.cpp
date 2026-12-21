@@ -487,6 +487,7 @@ TMB_ROUTINE(0x153d90, "InitPickupsBefore__7Pickups", calls, none)
     uint32_t pickups = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &initialMultiplier = f[0]; // f0
     switch (call.from)
     {
     case 0:
@@ -505,10 +506,10 @@ TMB_ROUTINE(0x153d90, "InitPickupsBefore__7Pickups", calls, none)
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
     {
         const uint32_t twoBits = kTwo;
-        f[0] = kTwo;
+        initialMultiplier = kTwo;
         const uint64_t pickupsArg = call.reg64(a0);
         pickups = static_cast<uint32_t>(pickupsArg);
-        sdata->regenMultiplier = f[0];
+        sdata->regenMultiplier = initialMultiplier;
         call.leave(at, twoBits);
         call.leave(a2, 0x10);
         call.leave64(s0, pickupsArg);
@@ -594,7 +595,7 @@ slot:
         }
     }
     call.move(a0, s0);
-    sdata->oldRegenMultiplier = f[0];
+    sdata->oldRegenMultiplier = initialMultiplier;
     if (call.callGuest(8, kLoadRegenTimes, kLoaded))
         return;
 loaded:
@@ -628,6 +629,7 @@ TMB_ROUTINE(0x1556c0, "KillPickups__7Pickups", calls, none)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &zeroFloat = f[20]; // f20
     switch (call.from)
     {
     case 0:
@@ -644,11 +646,11 @@ TMB_ROUTINE(0x1556c0, "KillPickups__7Pickups", calls, none)
     call.open64(0x90, {{s1, 0x10}, {s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s0, 0}, {ra, 0x70}});
     {
         {
-            call.write<uint32_t>(call.sp() + kF20, f[20]);
+            call.write<uint32_t>(call.sp() + kF20, zeroFloat);
             const uint64_t pickupsArg = call.reg64(a0);
             const uint32_t byTypeListAt = static_cast<uint32_t>(pickupsArg) + 0x530;
             const uint32_t byTypeCountAt = static_cast<uint32_t>(pickupsArg) + 0x2114;
-            f[20] = 0;
+            zeroFloat = 0;
             const uint64_t selfArg = pickupsArg;
             self = static_cast<uint32_t>(selfArg);
             call.leave(s0, 0);
@@ -668,9 +670,9 @@ TMB_ROUTINE(0x1556c0, "KillPickups__7Pickups", calls, none)
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, 0u, 0xcu));
 entry:
     {
-        f[12] = f[20];
-        f[13] = f[20];
-        f[14] = f[20];
+        f[12] = zeroFloat;
+        f[13] = zeroFloat;
+        f[14] = zeroFloat;
         const uint32_t pickupSlot = self + call.reg(v0) + 0x44;
         // type: pickupSlot PickupSlot
         const uint32_t hierCsPool = as<PickupSlot>(pickupSlot)->cs;
@@ -721,7 +723,7 @@ slot:
         }
     }
     fieldAt<&Pickups::slotCount>(self + 0x2158) = 0;
-    f[20] = call.read<uint32_t>(call.sp() + kF20);
+    zeroFloat = call.read<uint32_t>(call.sp() + kF20);
     call.close64(0x90, {{ra, 0x70}, {s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x1556c0, 0x155710u, 0x155740u, 0x155758u);
@@ -1198,6 +1200,7 @@ TMB_ROUTINE(0x153e98, "InitPickupsAfter__7Pickups", calls, none)
     uint32_t regenNextAtSaved = call.reg(s5); // what s5 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &multiplier = f[2]; // f2
     [[maybe_unused]] uint8_t *const rdram = call.ram;
     [[maybe_unused]] Runtime *const rt = call.rt;
     const auto finish = [&] { call.close64(0x90, {{s7, 0x70}, {s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x80}}); };
@@ -3411,7 +3414,7 @@ applyMultiplier:
         f[0] = 0x3f800000u;
         // MAX_REGEN_COUNT;
         sdata->regenMultiplier = 0x3f800000u;
-        f[2] = 0x3f800000u;
+        multiplier = 0x3f800000u;
         // tweakMaxRegenCount;
         // tweakMinRegenCount;
         const uint64_t regenMaxAtSaved = call.reg64(s7);
@@ -3448,8 +3451,8 @@ tweakCopy:
         call.leave(a1, call.reg(a1) + 4);
         call.leave(a2, call.reg(a2) + 4);
         {
-            const uint32_t product = bozo::fmul(ctx, asFloat, f[2]);
-            const uint32_t product2 = bozo::fmul(ctx, asFloat2, f[2]);
+            const uint32_t product = bozo::fmul(ctx, asFloat, multiplier);
+            const uint32_t product2 = bozo::fmul(ctx, asFloat2, multiplier);
             const uint32_t asInt = bozo::ps2f::toInt(product);
             element<&GameBss::tweakMinRegenCount>(call.reg(v1)) = asInt;
             const uint32_t asInt2 = bozo::ps2f::toInt(product2);
@@ -3873,6 +3876,8 @@ TMB_ROUTINE(0x155ad8, "LoadRegenTimes__7Pickups", calls, none)
     };
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &countScale = f[2]; // f2
+    uint32_t &curMultiplier = f[3]; // f3
     switch (call.from)
     {
     case 0:
@@ -3885,7 +3890,7 @@ TMB_ROUTINE(0x155ad8, "LoadRegenTimes__7Pickups", calls, none)
         return;
     }
     regenMultiplier = sdata->regenMultiplier;
-    f[3] = regenMultiplier;
+    curMultiplier = regenMultiplier;
     oldRegenMultiplier = sdata->oldRegenMultiplier;
     f[0] = oldRegenMultiplier;
     bozo::fcompare(ctx, bozo::ps2f::eq(regenMultiplier, oldRegenMultiplier));
@@ -3934,7 +3939,7 @@ TMB_ROUTINE(0x155ad8, "LoadRegenTimes__7Pickups", calls, none)
     // type: a3 Pickups
     {
         // tweakMaxRegenCount;
-        product3 = bozo::fmul(ctx, f[3], 0x42700000u);
+        product3 = bozo::fmul(ctx, curMultiplier, 0x42700000u);
         f[0] = product3;
         // MAX_REGEN_COUNT;
         const uint32_t regenMinAt2 = call.reg(a3) + 0x21a0;
@@ -3945,7 +3950,7 @@ TMB_ROUTINE(0x155ad8, "LoadRegenTimes__7Pickups", calls, none)
         const uint32_t regenMaxAt2 = call.reg(a3) + 0x21e4;
         // tweakMinRegenCount;
         // MIN_REGEN_COUNT;
-        f[2] = f[3];
+        countScale = curMultiplier;
         call.leave(at, 0x42700000);
         call.leave(v1, sym::tweakMinRegenCount.address);
         call.leave(a0, regenMaxAt2);
@@ -3978,8 +3983,8 @@ scaled:
         call.leave(a1, call.reg(a1) + 4);
         call.leave(t1, call.reg(t1) + 4);
         {
-            const uint32_t product = bozo::fmul(ctx, asFloat, f[2]);
-            const uint32_t product2 = bozo::fmul(ctx, asFloat2, f[2]);
+            const uint32_t product = bozo::fmul(ctx, asFloat, countScale);
+            const uint32_t product2 = bozo::fmul(ctx, asFloat2, countScale);
             const uint32_t asInt = bozo::ps2f::toInt(product);
             element<&GameBss::tweakMinRegenCount>(call.reg(v1)) = asInt;
             const uint32_t asInt2 = bozo::ps2f::toInt(product2);
@@ -3996,7 +4001,7 @@ scaled:
             break;
         if (call.checkpoint(32, kScaled)) return;
     }
-    sdata->oldRegenMultiplier = f[3];
+    sdata->oldRegenMultiplier = curMultiplier;
     return;
 }
 TMB_RESUMES(0x155ad8, 0x155b18u, 0x155ba0u);
@@ -4074,6 +4079,7 @@ TMB_ROUTINE(0x155c10, "TakeHit__7PickupsP7VehicleP3_csb", calls, none)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &turboMax = f[2]; // f2
     switch (call.from)
     {
     case 0:
@@ -4555,7 +4561,7 @@ kindHealth:
     turbo = as<Vehicle>(takingCar)->turbo;
     f[1] = turbo;
     call.leave(at, 0x42c80000); // 100.0f
-    f[2] = 0x42c80000u;
+    turboMax = 0x42c80000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(0x42c80000u, turbo));
     call.leave64(ra, as<PickupsTakeHitFrame>(call.sp())->savedRa);
     if (bozo::fcond(ctx))
@@ -4571,11 +4577,11 @@ kindHealth:
         }
         call.leave(v0, launcher3);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(turboMax, f[0]));
     as<Vehicle>(takingCar)->turbo = f[0];
     if (!bozo::fcond(ctx))
         goto taken;
-    as<Vehicle>(takingCar)->turbo = f[2];
+    as<Vehicle>(takingCar)->turbo = turboMax;
     goto taken;
 kindRepair:
     dead = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(takingCar)->dead));
@@ -4915,6 +4921,8 @@ TMB_ROUTINE(0x1562c0, "GetClosestPickup__7PickupsP8_fvectori", calls, none)
     uint32_t pickupSlot = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &distSquared = f[0]; // f0
+    uint32_t &bestDistSquared = f[20]; // f20
     switch (call.from)
     {
     case 0:
@@ -4937,7 +4945,7 @@ TMB_ROUTINE(0x1562c0, "GetClosestPickup__7PickupsP8_fvectori", calls, none)
     as<PickupsGetClosestPickupFrame>(call.sp())->savedF20 = f[20];
     call.move(s2, a0);
     self = call.reg(s2);
-    f[20] = 0x4cbebc20u; // 1e+08f
+    bestDistSquared = 0x4cbebc20u; // 1e+08f
     as<PickupsGetClosestPickupFrame>(call.sp())->savedS0 = call.reg64(s0);
     if (static_cast<int64_t>(call.reg64(a2)) < 0)
     {
@@ -4967,11 +4975,11 @@ TMB_ROUTINE(0x1562c0, "GetClosestPickup__7PickupsP8_fvectori", calls, none)
             {
                 if (call.callGuest(8, kMathfDist3Squared, kSlotMeasured, {argIn64(a0, call.reg64(s6))})) return;
             slotMeasured:
-                bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
+                bozo::fcompare(ctx, bozo::ps2f::lt(distSquared, bestDistSquared));
                 call.leave(v1, fieldAt<&Pickups::slotCount>(self + 0x2158));
                 if (bozo::fcond(ctx))
                 {
-                    f[20] = f[0];
+                    bestDistSquared = distSquared;
                     call.move(s7, s0);
                     bestSlot = call.reg(s7);
                 }
@@ -5045,13 +5053,13 @@ kindSlot:
     {
         if (call.callGuest(8, kMathfDist3Squared, kKindMeasured, {argIn64(a0, call.reg64(s6))})) return;
     kindMeasured:
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(distSquared, bestDistSquared));
         call.move(a2, fp);
         if (!bozo::fcond(ctx))
             goto nextKindSlot;
         call.move(s7, s1);
         bestSlot = call.reg(s7);
-        f[20] = f[0];
+        bestDistSquared = distSquared;
     }
     call.move(a2, fp);
 nextKindSlot:

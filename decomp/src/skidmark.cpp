@@ -436,6 +436,7 @@ TMB_ROUTINE(0x1683a0, "skidmarkUpdateVehicleSkidmarks__7Vehicle", calls, none)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &bodyBottomZ = f[14]; // f14
     switch (call.from)
     {
     case 0:
@@ -593,7 +594,7 @@ sprayTire:
     f[12] = as<Vehicle>(self)->tireOffsetX;
     f[13] = as<Vehicle>(self)->rearAxleY;
     call.move(a0, s2);
-    f[14] = as<Vehicle>(self)->bottomZ;
+    bodyBottomZ = as<Vehicle>(self)->bottomZ;
     if (call.callGuest(8, kMathfSetFVector, kSprayOffset)) return;
 sprayOffset:
     call.leave(v0, 2);
@@ -830,7 +831,7 @@ materialChecked:
         f[12] = as<Vehicle>(self)->tireOffsetX;
         f[13] = as<Vehicle>(self)->rearAxleY;
         call.leave(s3, 0x140);
-        f[14] = as<Vehicle>(self)->bottomZ;
+        bodyBottomZ = as<Vehicle>(self)->bottomZ;
         if (call.callGuest(8, kMathfSetFVector, kMudOffset)) return;
     mudOffset:
         vehicleKind3 = as<Vehicle>(self)->vehicleKind;
@@ -959,7 +960,7 @@ splashesLoaded:
     f[13] = as<Vehicle>(self)->frontAxleY;
     call.leave(s3, 0);
     f[12] = f[12] ^ 0x80000000;
-    f[14] = as<Vehicle>(self)->bottomZ;
+    bodyBottomZ = as<Vehicle>(self)->bottomZ;
     if (call.callGuest(8, kMathfSetFVector, kSplashOffset)) return;
 splashOffset:
     vehicleKind6 = as<Vehicle>(self)->vehicleKind;
@@ -1745,6 +1746,7 @@ TMB_ROUTINE(0x168ef0, "skidmarkStretchOldSkidMark__7VehicleP8_tireDat", calls, n
     uint32_t vehicleSaved = call.reg(s4); // what s4 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &zero = f[20]; // f20
     switch (call.from)
     {
     case 0:
@@ -2207,7 +2209,7 @@ checkStretch:
     {
         speed = as<Vehicle>(vehicleSaved)->speed;
         f[0] = speed;
-        f[20] = 0;
+        zero = 0;
         bozo::fcompare(ctx, bozo::ps2f::eq(speed, 0u));
         call.leave64(ra, as<VehicleSkidmarkStretchOldSkidMarkFrame>(call.sp())->savedRa);
         if (bozo::fcond(ctx))
@@ -2225,14 +2227,14 @@ checkStretch:
     halfWidthFloat:
         call.leave(s3, call.sp() + offsetof(VehicleSkidmarkStretchOldSkidMarkFrame, turnedVector));
         as<VehicleSkidmarkStretchOldSkidMarkFrame>(call.sp())->vectorX = f[0];
-        as<VehicleSkidmarkStretchOldSkidMarkFrame>(call.sp())->vectorY = f[20];
+        as<VehicleSkidmarkStretchOldSkidMarkFrame>(call.sp())->vectorY = zero;
         call.leave(a0, vehicleSaved + 0x190);
-        as<VehicleSkidmarkStretchOldSkidMarkFrame>(call.sp())->vectorZ = f[20];
+        as<VehicleSkidmarkStretchOldSkidMarkFrame>(call.sp())->vectorZ = zero;
         if (call.callGuest(8, kMathfMulTransVec, kSideTurned, {argIn64(a1, call.reg64(sp)), argIn64(a2, call.reg64(s3))})) return;
     sideTurned:
         speed2 = as<Vehicle>(vehicleSaved)->speed;
         f[0] = speed2;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[20], speed2));
+        bozo::fcompare(ctx, bozo::ps2f::lt(zero, speed2));
         call.leave(s0, 0x160000);
         if (bozo::fcond(ctx))
         {
@@ -2377,6 +2379,7 @@ TMB_ROUTINE(0x169490, "draw__9SkidMarks", calls, none)
     };
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &cornerCoord = f[0]; // f0
     switch (call.from)
     {
     case 0:
@@ -2570,16 +2573,16 @@ corners:
     {
 corner:
         // type: v0 FVector
-        f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->x);
+        cornerCoord = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->x);
         call.leave(t1, call.reg(t1) + 0xc);
         call.leave(t3, call.reg(t3) + 3);
         call.leave(t0, call.reg(t0) - 0x1);
-        call.write<uint32_t>(call.reg(v1), f[0]);
+        call.write<uint32_t>(call.reg(v1), cornerCoord);
         f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->y);
         call.write<uint32_t>(call.reg(v1) + 4, f[1]);
-        f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->z);
+        cornerCoord = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->z);
         call.leave(v0, call.reg(v0) + 0x10);
-        call.write<uint32_t>(call.reg(v1) + 8, f[0]);
+        call.write<uint32_t>(call.reg(v1) + 8, cornerCoord);
         call.leave(v1, call.reg(v1) + 0xc);
         if (static_cast<int64_t>(call.reg64(t0)) < 0)
             break;

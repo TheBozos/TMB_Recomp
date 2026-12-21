@@ -125,6 +125,8 @@ TMB_ROUTINE(0x115240, "Init__8Clappers", calls, none)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &vecY = f[13]; // f13
+    uint32_t &vecZ = f[14]; // f14
     switch (call.from)
     {
     case 0:
@@ -197,10 +199,10 @@ level1:
     {
         f[20] = 0x42480000u;
         f[12] = 0xc3e00000u;
-        f[13] = 0xc4408000u; // -770.0f
+        vecY = 0xc4408000u; // -770.0f
         const uint64_t vector3 = call.reg64(s0);
         fieldAt<&Clappers::hitId1>(self + 0x70) = 0x2719u;
-        f[14] = 0x42480000u;
+        vecZ = 0x42480000u;
         fieldAt<&Clappers::hitId2>(self + 0x74) = 0x271au;
         const uint32_t secondAnim = self + 0x4c;
         call.leave(at, 0xc3e00000u);
@@ -213,8 +215,8 @@ level1:
 afterMathfSetFVector1:
     {
         f[12] = 0xc2de0000u;
-        f[14] = f[20];
-        f[13] = 0xc3d80000u;
+        vecZ = f[20];
+        vecY = 0xc3d80000u;
         const uint32_t vector = self + 0x10;
         call.leave(at, 0xc3d80000u);
         if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2, {argIn(a0, vector)})) return;
@@ -245,9 +247,9 @@ level7:
         f[12] = 0xc3390000u;
         const uint64_t vector4 = call.reg64(s0);
         as<Clappers>(self)->hitId1 = 0x2776u;
-        f[13] = 0u;
+        vecY = 0u;
         as<Clappers>(self)->hitId2 = 0x2775u;
-        f[14] = 0x42200000u;
+        vecZ = 0x42200000u;
         call.leave(at, 0xc3390000u);
         call.leave(v0, 0x2776);
         call.leave(v1, 0x2775);
@@ -257,9 +259,9 @@ afterMathfSetFVector3:
     {
         const uint32_t secondAnim2 = self + 0x4c;
         f[12] = 0x43430000u;
-        f[14] = f[21];
+        vecZ = f[21];
         const uint32_t vector2 = self + 0x10;
-        f[13] = f[20];
+        vecY = f[20];
         call.leave(at, 0x43430000);
         call.leave(a0, vector2);
         call.leave(s1, secondAnim2);
@@ -643,6 +645,8 @@ TMB_ROUTINE(0x1156c0, "ClapperHit__8ClappersP9_hdResultP7Vehicle", calls, none)
     uint32_t clappersSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &hitX = f[2]; // f2
+    uint32_t &sideDeltaY = f[20]; // f20
     switch (call.from)
     {
     case 0:
@@ -723,7 +727,7 @@ TMB_ROUTINE(0x1156c0, "ClapperHit__8ClappersP9_hdResultP7Vehicle", calls, none)
     call.leave(v1, surface);
     hitId1 = as<Clappers>(clappersSaved)->hitId1;
     call.leave(v0, hitId1);
-    f[2] = as<HdResult>(call.reg(a1))->normalX;
+    hitX = as<HdResult>(call.reg(a1))->normalX;
     if (wide(surface) != wide(hitId1))
         goto otherSide;
     call.leave(s4, 0);
@@ -731,12 +735,12 @@ TMB_ROUTINE(0x1156c0, "ClapperHit__8ClappersP9_hdResultP7Vehicle", calls, none)
         const uint32_t side1X = as<Clappers>(clappersSaved)->side1X;
         const uint32_t normalY = as<HdResult>(call.reg(a1))->normalY;
         const uint32_t side1Y = as<Clappers>(clappersSaved)->side1Y;
-        const uint32_t difference = bozo::fsub(ctx, f[2], side1X);
+        const uint32_t difference = bozo::fsub(ctx, hitX, side1X);
         const uint32_t difference2 = bozo::fsub(ctx, normalY, side1Y);
         f[0] = side1Y;
         f[1] = normalY;
         f[12] = difference;
-        f[20] = difference2;
+        sideDeltaY = difference2;
     }
     if (call.callGuest(8, kFptodp, kAfterFptodp1)) return;
 afterFptodp1:
@@ -750,7 +754,7 @@ afterDpcmp1:
     afterDpsub1:
         call.move(s2, v0);
     }
-    f[12] = f[20];
+    f[12] = sideDeltaY;
     if (call.callGuest(8, kFptodp, kAfterFptodp2)) return;
 afterFptodp2:
     call.move(s0, v0);
@@ -810,12 +814,12 @@ otherSide:
         const uint32_t side2X = as<Clappers>(clappersSaved)->side2X;
         const uint32_t normalY2 = as<HdResult>(call.reg(a1))->normalY;
         const uint32_t side2Y = as<Clappers>(clappersSaved)->side2Y;
-        const uint32_t difference3 = bozo::fsub(ctx, f[2], side2X);
+        const uint32_t difference3 = bozo::fsub(ctx, hitX, side2X);
         const uint32_t difference4 = bozo::fsub(ctx, normalY2, side2Y);
         f[0] = side2Y;
         f[1] = normalY2;
         f[12] = difference3;
-        f[20] = difference4;
+        sideDeltaY = difference4;
     }
     if (call.callGuest(8, kFptodp, kAfterFptodp3)) return;
 afterFptodp3:
@@ -829,7 +833,7 @@ afterDpcmp4:
     afterDpsub3:
         call.move(s2, v0);
     }
-    f[12] = f[20];
+    f[12] = sideDeltaY;
     if (call.callGuest(8, kFptodp, kAfterFptodp4)) return;
 afterFptodp4:
     call.move(s0, v0);

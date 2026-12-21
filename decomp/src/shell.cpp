@@ -2726,6 +2726,7 @@ TMB_ROUTINE(0x15fb20, "EvaluateMultiPlayerLastManStatus__5Shelli", calls, none)
     uint32_t playerOffset = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &carHealth = f[0]; // f0
     switch (call.from)
     {
     case 0:
@@ -2772,7 +2773,7 @@ TMB_ROUTINE(0x15fb20, "EvaluateMultiPlayerLastManStatus__5Shelli", calls, none)
     call.leave(v1, call.reg(a2) + game);
     // type: v1 Vehicle
     health = as<Vehicle>(call.reg(v1))->health;
-    f[0] = health;
+    carHealth = health;
     bozo::fcompare(ctx, bozo::ps2f::le(health, 0u));
     call.leave(s2, 0);
     if (bozo::fcond(ctx))
@@ -2783,7 +2784,7 @@ TMB_ROUTINE(0x15fb20, "EvaluateMultiPlayerLastManStatus__5Shelli", calls, none)
         call.leave(v0, call.reg(v1) + game);
         // type: v0 Vehicle
         health2 = as<Vehicle>(call.reg(v0))->health;
-        f[0] = health2;
+        carHealth = health2;
         bozo::fcompare(ctx, bozo::ps2f::le(health2, 0u));
         call.leave(v0, 0x10000);
         if (!bozo::fcond(ctx))
@@ -2936,7 +2937,7 @@ player:
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, viewVehicle2, 0x2d00u));
     call.leave(v1, call.reg(v0) + call.reg(a1));
     health3 = as<Vehicle>(call.reg(v1))->health;
-    f[0] = health3;
+    carHealth = health3;
     bozo::fcompare(ctx, bozo::ps2f::le(health3, 0u));
     call.leave(v0, 0x10000);
     if (!bozo::fcond(ctx))
@@ -3044,7 +3045,7 @@ lostCamera:
     call.leave(v0, call.reg(v1) + game5);
     // type: v0 Vehicle
     health4 = as<Vehicle>(call.reg(v0))->health;
-    f[0] = health4;
+    carHealth = health4;
     bozo::fcompare(ctx, bozo::ps2f::le(health4, f[20]));
     call.leave(a0, 0);
     if (bozo::fcond(ctx))
@@ -3930,6 +3931,7 @@ TMB_ROUTINE(0x160610, "EvaluateMultiPlayerBattleStatus__5Shelli", calls, none)
     uint32_t self = call.reg(s4); // what s4 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &zero = f[20]; // f20
     [[maybe_unused]] uint8_t *const rdram = call.ram;
     [[maybe_unused]] Runtime *const rt = call.rt;
     switch (call.from)
@@ -4035,7 +4037,7 @@ TMB_ROUTINE(0x160610, "EvaluateMultiPlayerBattleStatus__5Shelli", calls, none)
     if (static_cast<int64_t>(wide(numPlayers3)) <= 0)
         goto counted;
     {
-        f[20] = 0;
+        zero = 0;
         const uint32_t battleInfo = self + 0x18000u;
         const uint32_t statsBase = self + 0x1a330u;
         call.leave(s1, statsBase);
@@ -4066,7 +4068,7 @@ player:
     call.leave(v1, call.reg(v0) + game);
     health = as<Vehicle>(call.reg(v1))->health;
     f[0] = health;
-    bozo::fcompare(ctx, bozo::ps2f::le(health, f[20]));
+    bozo::fcompare(ctx, bozo::ps2f::le(health, zero));
     call.leave(v1, self + shellInfoOffset);
     // type: v1 ShellInfo 0x18000
     if (!bozo::fcond(ctx))
@@ -4112,7 +4114,7 @@ alive:
     call.leave(v1, call.reg(v0) + call.reg(a1));
     health2 = as<Vehicle>(call.reg(v1))->health;
     f[0] = health2;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], health2));
+    bozo::fcompare(ctx, bozo::ps2f::lt(zero, health2));
     call.leave(v0, 0x140000);
     if (bozo::fcond(ctx))
     {
@@ -4456,6 +4458,8 @@ TMB_ROUTINE(0x160a18, "Evaluate34PlayerBattleStatus__5Shelli", calls, none)
     uint32_t self = call.reg(fp); // what fp holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &carHealth = f[0]; // f0
+    uint32_t &zero = f[20]; // f20
     switch (call.from)
     {
     case 0:
@@ -4529,7 +4533,7 @@ cleared:
     if (static_cast<int64_t>(wide(numPlayers)) <= 0)
         goto counted;
     {
-        f[20] = 0;
+        zero = 0;
         const uint32_t thisInfo = self + 0x18000u;
         const uint32_t fourPlayerDmMode = fieldAt<&ShellInfo::fourPlayerDmMode>(thisInfo + 0x230c);
         call.leave(v0, fourPlayerDmMode);
@@ -4586,8 +4590,8 @@ player:
     call.leave(v1, call.reg(v0) + call.reg(a0));
     // type: v1 Vehicle
     health = as<Vehicle>(call.reg(v1))->health;
-    f[0] = health;
-    bozo::fcompare(ctx, bozo::ps2f::le(health, f[20]));
+    carHealth = health;
+    bozo::fcompare(ctx, bozo::ps2f::le(health, zero));
     call.leave(v0, call.reg(s5) + playerWordOffset);
     if (!bozo::fcond(ctx))
         goto nextPlayerAfterDeath;
@@ -4666,8 +4670,8 @@ teammate:
         call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, viewVehicle3, call.reg(s6)));
         call.leave(a0, call.reg(v1) + game2);
         health2 = as<Vehicle>(call.reg(a0))->health;
-        f[0] = health2;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[20], health2));
+        carHealth = health2;
+        bozo::fcompare(ctx, bozo::ps2f::lt(zero, health2));
         call.leave(v1, call.reg(t0) + call.reg(s4));
         if (!bozo::fcond(ctx))
             goto nextTeammate;
@@ -4751,7 +4755,7 @@ counted:
         if (static_cast<int64_t>(wide(numPlayers5)) > 0)
         {
             {
-                f[20] = 0;
+                zero = 0;
                 const uint64_t restartInfo = call.reg64(a0);
                 const uint32_t game3 = sdata->game;
                 call.leave(a0, game3);
@@ -4780,8 +4784,8 @@ counted:
                 call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, viewVehicle4, call.reg(s7)));
                 call.leave(a0, call.reg(v0) + call.reg(a0));
                 health3 = as<Vehicle>(call.reg(a0))->health;
-                f[0] = health3;
-                bozo::fcompare(ctx, bozo::ps2f::le(health3, f[20]));
+                carHealth = health3;
+                bozo::fcompare(ctx, bozo::ps2f::le(health3, zero));
                 call.leave(v1, call.reg(t0) + call.reg(s3));
                 if (bozo::fcond(ctx))
                 {
@@ -4898,7 +4902,7 @@ toTeamRestart:
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
         goto restoreRa;
     {
-        f[20] = 0;
+        zero = 0;
         const uint64_t teamRestartInfo = call.reg64(a0);
         const uint32_t game7 = sdata->game;
         call.leave(a0, game7);
@@ -4927,8 +4931,8 @@ teamRestart:
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, viewVehicle5, call.reg(s7)));
         call.leave(a0, call.reg(v0) + call.reg(a0));
         health4 = as<Vehicle>(call.reg(a0))->health;
-        f[0] = health4;
-        bozo::fcompare(ctx, bozo::ps2f::le(health4, f[20]));
+        carHealth = health4;
+        bozo::fcompare(ctx, bozo::ps2f::le(health4, zero));
         call.leave(v1, call.reg(t0) + call.reg(s3));
         if (bozo::fcond(ctx))
         {
@@ -7996,6 +8000,8 @@ TMB_ROUTINE(0x162d90, "LoadLevelFiles__5Shellb", calls, none)
     };
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &progress = f[12]; // f12
+    uint32_t &zero = f[20]; // f20
     [[maybe_unused]] uint8_t *const rdram = call.ram;
     [[maybe_unused]] Runtime *const rt = call.rt;
     switch (call.from)
@@ -8137,7 +8143,7 @@ findFiles:
     call.move(a0, self);
     if (call.callGuest(8, kGetLevelName, kHaveName1)) return;
 haveName1:
-    f[20] = 0;
+    zero = 0;
     call.leave(emptyString, 0x500000);
     call.move(a1, s0);
     call.leave(emptyString, call.reg(emptyString) - 0x52e8);
@@ -8189,7 +8195,7 @@ barReady:
 resTextureLoaded:
     {
         const uint32_t gWhichMacroSection = sdata->gWhichMacroSection;
-        f[12] = f[20];
+        progress = zero;
         sdata->gWhichMicroSection = 0;
         const uint32_t gWhichMacroSection6 = gWhichMacroSection + 1;
         sdata->gWhichMacroSection = gWhichMacroSection6;
@@ -8201,7 +8207,7 @@ step1:
 levelDbLoaded:
     {
         const uint32_t gWhichMacroSection2 = sdata->gWhichMacroSection;
-        f[12] = f[20];
+        progress = zero;
         sdata->gWhichMicroSection = 0;
         const uint32_t gWhichMacroSection7 = gWhichMacroSection2 + 1;
         sdata->gWhichMacroSection = gWhichMacroSection7;
@@ -8213,7 +8219,7 @@ step2:
 levelTextureLoaded:
     {
         const uint32_t gWhichMacroSection3 = sdata->gWhichMacroSection;
-        f[12] = f[20];
+        progress = zero;
         sdata->gWhichMicroSection = 0;
         const uint32_t gWhichMacroSection8 = gWhichMacroSection3 + 1;
         sdata->gWhichMacroSection = gWhichMacroSection8;
@@ -8225,7 +8231,7 @@ step3:
 carsDbLoaded:
     {
         const uint32_t gWhichMacroSection4 = sdata->gWhichMacroSection;
-        f[12] = f[20];
+        progress = zero;
         sdata->gWhichMicroSection = 0;
         const uint32_t gWhichMacroSection9 = gWhichMacroSection4 + 1;
         sdata->gWhichMacroSection = gWhichMacroSection9;
@@ -8242,7 +8248,7 @@ step4:
 soundBanksLoaded:
     {
         const uint32_t gWhichMacroSection5 = sdata->gWhichMacroSection;
-        f[12] = f[20];
+        progress = zero;
         sdata->gWhichMicroSection = 0;
         const uint32_t gWhichMacroSection10 = gWhichMacroSection5 + 1;
         sdata->gWhichMacroSection = gWhichMacroSection10;

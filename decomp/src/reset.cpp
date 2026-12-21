@@ -303,6 +303,7 @@ TMB_ROUTINE(0x15bf88, "readKey__5resetPc", calls, none)
     uint32_t gameHighOffset = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &keyValue = f[12]; // f12
     const auto finish = [&] { call.close64(0x50, {{s1, 0x10}, {s0, 0}, {ra, 0x40}, {s3, 0x30}, {s2, 0x20}}); };
     switch (call.from)
     {
@@ -387,7 +388,7 @@ above2001:
     }
     if (call.reg64(v0) != 0)
     {
-        f[12] = as<ResetObj>(call.reg(s1) - 0x10d0)->gravity;
+        keyValue = as<ResetObj>(call.reg(s1) - 0x10d0)->gravity;
         goto gravity;
     }
     {
@@ -467,21 +468,21 @@ afterSetGravity:
     call.move(v0, s0);
     goto finish;
 groundHeight:
-    f[12] = as<ResetObj>(call.reg(s1) - 0x10dc)->groundHeight;
+    keyValue = as<ResetObj>(call.reg(s1) - 0x10dc)->groundHeight;
     if (call.callGuest(8, kSetDefaultGroundHeight, kAfterSetDefaultGroundHeight, {argIn(a0, sdata->game)})) return;
 afterSetDefaultGroundHeight:
     call.move(v0, s0);
     goto finish;
 traffic:
     {
-        f[12] = as<ResetObj>(call.reg(s1) - 0x10e8)->trafficDensity0;
+        keyValue = as<ResetObj>(call.reg(s1) - 0x10e8)->trafficDensity0;
         const uint32_t directorA = call.reg(v0) + 0x154e30u;
         if (call.callGuest(8, kSetTrafficDensity, kAfterSetTrafficDensity1, {argIn(a0, directorA)})) return;
     }
 afterSetTrafficDensity1:
     {
         const uint32_t game2 = sdata->game;
-        f[12] = as<ResetObj>(call.reg(s1) - 0x10e8)->trafficDensity1;
+        keyValue = as<ResetObj>(call.reg(s1) - 0x10e8)->trafficDensity1;
         const uint32_t directorB = game2 + 0x155060u;
         call.leave(v0, game2);
         if (call.callGuest(8, kSetTrafficDensity, kAfterSetTrafficDensity2, {argIn(a0, directorB)})) return;
@@ -558,6 +559,7 @@ TMB_ROUTINE(0x15c108, "oldStyleRead__5resetPc", calls, none)
     uint32_t bufWideSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &version = f[20]; // f20
     switch (call.from)
     {
     case 0:
@@ -712,12 +714,12 @@ TMB_ROUTINE(0x15c108, "oldStyleRead__5resetPc", calls, none)
         f[0] = 0x3f800000u;
         bufWide = call.reg64(a1);
         as<ResetOldStyleReadFrame>(call.sp())->savedF20 = f[20];
-        f[20] = call.read<uint32_t>(static_cast<uint32_t>(bufWide) + 4);
+        version = call.read<uint32_t>(static_cast<uint32_t>(bufWide) + 4);
         call.leave(at, 0x3f800000);
         call.leave64(s0, bufWide);
         bufWideSaved = call.reg(s0);
     }
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[20], 0x3f800000u));
+    bozo::fcompare(ctx, bozo::ps2f::eq(version, 0x3f800000u));
     call.leave(v0, static_cast<uint32_t>(bufWide) + 0x110);
     if (!bozo::fcond(ctx))
         goto notV10;
@@ -855,7 +857,7 @@ afterSetTrafficDensity1:
     }
 afterSetTrafficDensity2:
     f[12] = call.read<uint32_t>(bufWideSaved + 0x158);
-    f[13] = f[20];
+    f[13] = version;
     if (call.callGuest(8, kViewSetTOD, kAfterViewSetTOD1, {argIn(a1, as<ResetOldStyleReadFrame>(call.sp())->todArgV10), argIn(a0, call.read<uint32_t>(bufWideSaved + 0x154))})) return;
 afterViewSetTOD1:
     call.leave(v0, 1);
@@ -863,7 +865,7 @@ afterViewSetTOD1:
 notV10:
     c1_1 = 0x3f8ccccdu; // 1.1f
     f[0] = c1_1;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[20], c1_1));
+    bozo::fcompare(ctx, bozo::ps2f::eq(version, c1_1));
     call.leave(a2, bufWideSaved + 0x110);
     if (!bozo::fcond(ctx))
         goto notV11;
@@ -992,7 +994,7 @@ afterPlightSetParaLight2:
      if (call.callGuest(8, kPlightUpdateParaLights, kAfterPlightUpdateParaLights1)) return;
 afterPlightUpdateParaLights1:
     f[12] = call.read<uint32_t>(bufWideSaved + 0x158);
-    f[13] = f[20];
+    f[13] = version;
     if (call.callGuest(8, kViewSetTOD, kAfterViewSetTOD2, {argIn(a1, as<ResetOldStyleReadFrame>(call.sp())->todArgV10), argIn(a0, call.read<uint32_t>(bufWideSaved + 0x154))})) return;
 afterViewSetTOD2:
      if (call.callGuest(8, kHoserGetHoserInfo, kAfterHoserGetHoserInfo1)) return;
@@ -1029,7 +1031,7 @@ v11Hoser:
 notV11:
     c1_2 = 0x3f99999au; // 1.2f
     f[0] = c1_2;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[20], c1_2));
+    bozo::fcompare(ctx, bozo::ps2f::eq(version, c1_2));
     call.leave(a3, bufWideSaved + 0x114);
     if (!bozo::fcond(ctx))
         goto notV12;
@@ -1157,7 +1159,7 @@ afterPlightSetParaLight3:
      if (call.callGuest(8, kPlightUpdateParaLights, kAfterPlightUpdateParaLights2)) return;
 afterPlightUpdateParaLights2:
     f[12] = call.read<uint32_t>(bufWideSaved + 0x15c);
-    f[13] = f[20];
+    f[13] = version;
     if (call.callGuest(8, kViewSetTOD, kAfterViewSetTOD3, {argIn(a1, as<ResetOldStyleReadFrame>(call.sp())->todArgV12), argIn(a0, call.read<uint32_t>(bufWideSaved + 0x158))})) return;
 afterViewSetTOD3:
      if (call.callGuest(8, kHoserGetHoserInfo, kAfterHoserGetHoserInfo2)) return;
@@ -1194,7 +1196,7 @@ v12Hoser:
 notV12:
     c1_3 = 0x3fa66666u; // 1.3f
     f[0] = c1_3;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[20], c1_3));
+    bozo::fcompare(ctx, bozo::ps2f::eq(version, c1_3));
     call.leave(a3, bufWideSaved + 0x1d4);
     if (!bozo::fcond(ctx))
         goto notV13;
@@ -1321,7 +1323,7 @@ afterPlightSetParaLight4:
      if (call.callGuest(8, kPlightUpdateParaLights, kAfterPlightUpdateParaLights3)) return;
 afterPlightUpdateParaLights3:
     f[12] = call.read<uint32_t>(bufWideSaved + 0x21c);
-    f[13] = f[20];
+    f[13] = version;
     if (call.callGuest(8, kViewSetTOD, kAfterViewSetTOD4, {argIn(a1, as<ResetOldStyleReadFrame>(call.sp())->todArgV13), argIn(a0, call.read<uint32_t>(bufWideSaved + 0x218))})) return;
 afterViewSetTOD4:
      if (call.callGuest(8, kHoserGetHoserInfo, kAfterHoserGetHoserInfo3)) return;
@@ -1358,7 +1360,7 @@ v13Hoser:
 notV13:
     c1_4 = 0x3fb33333u; // 1.4f
     f[0] = c1_4;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[20], c1_4));
+    bozo::fcompare(ctx, bozo::ps2f::eq(version, c1_4));
     call.leave(v0, bufWideSaved + 0x220);
     if (!bozo::fcond(ctx))
         goto unknownVersion;
@@ -1487,7 +1489,7 @@ afterPlightSetParaLight5:
      if (call.callGuest(8, kPlightUpdateParaLights, kAfterPlightUpdateParaLights4)) return;
 afterPlightUpdateParaLights4:
     f[12] = call.read<uint32_t>(bufWideSaved + 0x21c);
-    f[13] = f[20];
+    f[13] = version;
     if (call.callGuest(8, kViewSetTOD, kAfterViewSetTOD5, {argIn(a1, as<ResetOldStyleReadFrame>(call.sp())->todArgV13), argIn(a0, call.read<uint32_t>(bufWideSaved + 0x218))})) return;
 afterViewSetTOD5:
      if (call.callGuest(8, kHoserGetHoserInfo, kAfterHoserGetHoserInfo4)) return;

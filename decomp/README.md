@@ -409,6 +409,7 @@ body of a `for` without braces): v65's first run missed that in `uiFlashButtonLe
 | typecomments, saved | `// type:` facts naming a local that no longer exists re-pointed at the one nearby local read as that type (419) or dropped (965); saved registers named from the new local names (189) | v90 |
 | saved (agents) | callee-saved registers named by agents reading each routine (specs\savednames-*.txt, `0xADDR|sN|name`, one role throughout; registers with several roles skipped): 824; helpers that call guest code or open a frame without saved registers no longer stop the pass | v91 |
 | fregs (agents) | float registers named by reference (`uint32_t &targetRpm = f[20];` after `f`'s declaration: the same storage, reads and writes; frame save/restore lines keep `f[N]`), one role through the routine, agents' specs\fregnames-*.txt: 611 | v92 |
+| fregs (agents) | the remaining batches: 467 more; MotionBlurAA::init's prototype fixed (alpha is the first float, f12: it goes to ALPHA_1's FIX; shift the second) | v93 |
 
 ## Done
 

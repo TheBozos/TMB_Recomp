@@ -484,6 +484,7 @@ TMB_ROUTINE(0x152d98, "update__Q214CorpseStrategy9Accessory", calls, none)
     constexpr uint32_t kGravity = 0x4e7400, kOne = 0x3f800000;
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &timeStep = f[12]; // f12
     switch (call.from)
     {
     case 0:
@@ -513,9 +514,9 @@ TMB_ROUTINE(0x152d98, "update__Q214CorpseStrategy9Accessory", calls, none)
         asFloat = bozo::ps2f::fromInt(updateRate);
         f[0] = asFloat;
         call.leave(at, kOne);
-        f[12] = kOne;
+        timeStep = kOne;
         call.move(a0, s0);
-        f[12] = bozo::fdiv(ctx, f[12], asFloat);
+        timeStep = bozo::fdiv(ctx, timeStep, asFloat);
         if (call.callGuest(8, kResolveForces, kResolved))
             return;
         [[fallthrough]];
@@ -1407,6 +1408,11 @@ TMB_ROUTINE(0x152538, "init__Q214CorpseStrategy6CorpseP3_csff", calls, none)
     uint32_t corpseSlot = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &sideOffset = f[20]; // f20
+    uint32_t &upperY = f[22]; // f22
+    uint32_t &zero = f[23]; // f23
+    uint32_t &length = f[24]; // f24
+    uint32_t &lowerY = f[25]; // f25
     const auto setVector = [&](uint32_t to, uint32_t x, uint32_t y, uint32_t z, uint32_t resume) {
         call.leave(a0, to);
         f[12] = x;
@@ -1432,14 +1438,14 @@ TMB_ROUTINE(0x152538, "init__Q214CorpseStrategy6CorpseP3_csff", calls, none)
                 as<InitFrame>(sp)->savedF24 = f[24];
                 const uint32_t source = static_cast<uint32_t>(csWide) + 0x10;
                 as<InitFrame>(sp)->savedF23 = f[23];
-                f[24] = f[12];
+                length = f[12];
                 as<InitFrame>(sp)->savedF22 = f[22];
                 as<InitFrame>(sp)->savedF20 = f[20];
                 const uint32_t halfBits = kHalf;
                 f[21] = kHalf;
                 call.write<uint32_t>(self + 0x4d0, 0);
-                f[23] = 0;
-                f[20] = bozo::fmul(ctx, f[13], f[21]);
+                zero = 0;
+                sideOffset = bozo::fmul(ctx, f[13], f[21]);
                 const uint64_t csCopy = csWide;
                 hierCsPool = static_cast<uint32_t>(csCopy);
                 const uint64_t selfCopy = selfWide;
@@ -1458,27 +1464,27 @@ TMB_ROUTINE(0x152538, "init__Q214CorpseStrategy6CorpseP3_csff", calls, none)
         [[fallthrough]];
     }
     case kPlaced:
-        f[22] = kHigh;
+        upperY = kHigh;
         if (call.callGuest(8, kCopyMatrix, kTurned, {argIn(a0, corpseSlot + 0x100), argIn(a1, hierCsPool + 0x20)}))
             return;
         [[fallthrough]];
     case kTurned:
-        f[25] = kLow;
+        lowerY = kLow;
         as<RigidBody>(corpseSlot)->frame = hierCsPool;
-        f[12] = f[20];
+        f[12] = sideOffset;
         call.leave(at, kTen);
         f[14] = kTen;
         call.move(a0, s1);
-        f[13] = f[24];
+        f[13] = length;
         if (call.callGuest(8, kInitCylindrical, kShaped, {argIn(a1, 2)}))
             return;
         [[fallthrough]];
     case kShaped:
-        f[14] = bozo::fmul(ctx, f[24], f[21]);
+        f[14] = bozo::fmul(ctx, length, f[21]);
         call.move(a0, s1);
-        f[12] = f[23];
+        f[12] = zero;
         f[21] = kInset;
-        f[13] = f[23];
+        f[13] = zero;
         if (call.callGuest(8, kSetCenterOfMass, kCentred))
             return;
         [[fallthrough]];
@@ -1490,7 +1496,7 @@ TMB_ROUTINE(0x152538, "init__Q214CorpseStrategy6CorpseP3_csff", calls, none)
         call.leave(v0, 6);
         call.write<uint32_t>(corpseSlot + 0x140, hierCsPool);
         call.write<uint32_t>(corpseSlot + 0x144, 6);
-        if (setVector(corpseSlot + 0x1b0, f[23], f[22], f[23], kPoint0))
+        if (setVector(corpseSlot + 0x1b0, zero, upperY, zero, kPoint0))
             return;
         [[fallthrough]];
     case kPoint0:
@@ -1498,18 +1504,18 @@ TMB_ROUTINE(0x152538, "init__Q214CorpseStrategy6CorpseP3_csff", calls, none)
         const uint32_t to = nextPoint;
         call.leave(s2, corpseSlot + 0x1d0);
         nextPoint = call.reg(s2);
-        if (setVector(to, f[20] ^ kSign, f[22], f[24], kPoint1))
+        if (setVector(to, sideOffset ^ kSign, upperY, length, kPoint1))
             return;
         [[fallthrough]];
     }
     case kPoint1:
     {
-        const uint32_t x = f[20];
-        f[20] = bozo::fsub(ctx, f[20], f[21]);
+        const uint32_t x = sideOffset;
+        sideOffset = bozo::fsub(ctx, sideOffset, f[21]);
         const uint32_t to = nextPoint;
         call.leave(s2, corpseSlot + 0x1e0);
         nextPoint = call.reg(s2);
-        if (setVector(to, x, f[22], f[24], kPoint2))
+        if (setVector(to, x, upperY, length, kPoint2))
             return;
         [[fallthrough]];
     }
@@ -1518,20 +1524,20 @@ TMB_ROUTINE(0x152538, "init__Q214CorpseStrategy6CorpseP3_csff", calls, none)
         const uint32_t to = nextPoint;
         call.leave(s2, corpseSlot + 0x1f0);
         nextPoint = call.reg(s2);
-        if (setVector(to, f[20] ^ kSign, f[25], f[21], kPoint3))
+        if (setVector(to, sideOffset ^ kSign, lowerY, f[21], kPoint3))
             return;
         [[fallthrough]];
     }
     case kPoint3:
-        if (setVector(nextPoint, f[20], f[25], f[21], kPoint4))
+        if (setVector(nextPoint, sideOffset, lowerY, f[21], kPoint4))
             return;
         [[fallthrough]];
     case kPoint4:
         call.leave(s2, corpseSlot + 0x200);
         nextPoint = call.reg(s2);
-        difference = bozo::fsub(ctx, f[24], f[21]);
+        difference = bozo::fsub(ctx, length, f[21]);
         f[14] = difference;
-        if (setVector(nextPoint, f[23], f[25], f[14], kPoint5))
+        if (setVector(nextPoint, zero, lowerY, f[14], kPoint5))
             return;
         [[fallthrough]];
     case kPoint5:
@@ -2337,6 +2343,7 @@ TMB_ROUTINE(0x152ee8, "takeHit__14CorpseStrategyP8_fvectorii", calls, none)
     uint32_t wordSaved = call.reg(s5); // what s5 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &strength = f[20]; // f20
     switch (call.from)
     {
     case 0:
@@ -2428,14 +2435,14 @@ foundCar:
     call.leave(s1, game3 + call.reg(v0));
     car = call.reg(s1);
     speed = as<Vehicle>(car)->speed;
-    f[20] = speed;
+    strength = speed;
     bozo::fcompare(ctx, bozo::ps2f::lt(speed, 0u));
     call.move(a1, s0);
     if (bozo::fcond(ctx))
     {
         {
             f[12] = 0xbf800000u;
-            f[20] = speed & 0x7FFFFFFFu;
+            strength = speed & 0x7FFFFFFFu;
             const uint64_t out = call.reg64(sp);
             call.leave(at, 0xbf800000u);
             if (call.callGuest(8, kMathfScaleVector, kPushReversed, {argIn64(a0, out)})) return;
@@ -2447,10 +2454,10 @@ foundCar:
 pushCopied:
     call.leave(at, 0x3f800000); // 1.0f
     f[0] = 0x3f800000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], 0x3f800000u));
+    bozo::fcompare(ctx, bozo::ps2f::lt(strength, 0x3f800000u));
     if (bozo::fcond(ctx))
     {
-        f[20] = 0x3f800000u;
+        strength = 0x3f800000u;
     }
     call.leave(s3, call.sp() + offsetof(CorpseStrategyTakeHitFrame, position));
     call.leave(s4, wordSaved + 0x10);
@@ -2539,7 +2546,7 @@ noCarPush:
     call.leave(s4, wordSaved + 0x10);
     call.leave(s3, call.sp() + offsetof(CorpseStrategyTakeHitFrame, position));
     call.move(a1, s4);
-    f[20] = 0x3f99999au; // 1.2f
+    strength = 0x3f99999au; // 1.2f
     if (call.callGuest(8, kMathfCopyVector, kNoCarPosition, {argIn64(a0, call.reg64(s3))})) return;
 noCarPosition:
     f[12] = 0x4059999au; // 3.4f
@@ -2656,7 +2663,7 @@ corpseInit:
     call.leave(a0, as<CorpseStrategy>(corpseStrategySaved)->corpse);
     call.move(a1, s3);
     call.move(a2, sp);
-    f[12] = f[20];
+    f[12] = strength;
     if (call.callGuest(8, kCorpseTakeHit, kCorpseHit)) return;
 corpseHit:
     {
@@ -2729,7 +2736,7 @@ accessoryPoint:
     }
     if (call.callGuest(8, kMathfRandf, kAccessoryStrength)) return;
 accessoryStrength:
-    f[12] = bozo::fmul(ctx, f[20], f[0]);
+    f[12] = bozo::fmul(ctx, strength, f[0]);
     if (call.callGuest(8, kAccessoryTakeHit, kAccessoryHit, {argIn(a0, as<CorpseStrategy>(corpseStrategySaved)->accessory), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(sp))})) return;
 accessoryHit:
      if (call.callGuest(8, kTimerGetFieldCount, kStamped)) return;

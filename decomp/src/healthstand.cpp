@@ -1107,6 +1107,7 @@ TMB_ROUTINE(0x136e18, "healthStandsUpdate__Fv", calls, none)
     uint32_t healthStandRecord = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &fraction = f[20]; // f20
     switch (call.from)
     {
     case 0:
@@ -1365,7 +1366,7 @@ checkFading:
     if (wide(countdown2Below2) != 0)
     {
         call.leave(at, 0x3f800000); // 1.0f
-        f[20] = 0x3f800000u;
+        fraction = 0x3f800000u;
          goto fadeArcs;
     }
     call.leave(v1, call.reg(a0) >> 1);
@@ -1396,7 +1397,7 @@ checkFading:
             const uint32_t asFloat3 = bozo::ps2f::fromInt(f0Value);
             const uint32_t quotient = bozo::fdiv(ctx, f[14], asFloat3);
             f[0] = asFloat3;
-            f[20] = quotient;
+            fraction = quotient;
         }
     }
     else
@@ -1409,7 +1410,7 @@ checkFading:
             const uint32_t sum3 = bozo::fadd(ctx, asFloat4, asFloat4);
             const uint32_t quotient2 = bozo::fdiv(ctx, f[14], sum3);
             f[0] = sum3;
-            f[20] = quotient2;
+            fraction = quotient2;
         }
     }
 fadeArcs:
@@ -1417,7 +1418,7 @@ fadeArcs:
         const uint32_t nextIndex = index + 1;
         f[22] = 0x3e800000u;
         const uint32_t nextRecord2 = healthStandRecord + 0x70;
-        product2 = bozo::fmul(ctx, f[20], 0x437f0000u);
+        product2 = bozo::fmul(ctx, fraction, 0x437f0000u);
         f[0] = product2;
         f[21] = 0x3f000000u;
         const uint64_t prevRecord = call.reg64(s1);
@@ -1448,9 +1449,9 @@ nextArc:
         if (call.callGuest(8, kMuldi3, kAfterMuldi35)) return;
     afterMuldi35:
         {
-            f[14] = bozo::fmul(ctx, f[20], f[22]);
+            f[14] = bozo::fmul(ctx, fraction, f[22]);
             const uint64_t germ4 = call.reg64(v0) + 0x3039ull;
-            f[15] = bozo::fmul(ctx, f[20], f[21]);
+            f[15] = bozo::fmul(ctx, fraction, f[21]);
             const uint32_t fireTarget = as<HealthStandRecord>(healthStandRecord)->fireTarget;
             f[12] = 0;
             f[13] = 0x3f400000u;
@@ -1570,6 +1571,9 @@ TMB_ROUTINE(0x1375f8, "update__12HealthStands", calls, none)
     uint32_t self = call.reg(fp); // what fp holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &pulse = f[20]; // f20
+    uint32_t &easeStep = f[21]; // f21
+    uint32_t &easeRate = f[22]; // f22
     switch (call.from)
     {
     case 0:
@@ -1628,10 +1632,10 @@ TMB_ROUTINE(0x1375f8, "update__12HealthStands", calls, none)
     if (wide(normalLevelOrPrisonShipDocked) == 0)
         goto afterHealthStandsUpdate;
     {
-        f[22] = 0x3d4ccccdu; // 0.05f
+        easeRate = 0x3d4ccccdu; // 0.05f
         as<HealthStandsUpdate2Frame>(call.sp())->playerBase = 0x1a0000u;
         const uint32_t firstStand = self + 0x10;
-        f[21] = 0x3c23d70au; // 0.01f
+        easeStep = 0x3c23d70au; // 0.01f
         as<HealthStandsUpdate2Frame>(call.sp())->playerBase = 0x1abe50u;
         call.leave(s1, firstStand);
         stand = call.reg(s1);
@@ -1764,9 +1768,9 @@ afterDpadd:
 afterDptofp:
     {
         const uint32_t game = sdata->game;
-        f[20] = f[0];
+        pulse = f[0];
         const uint32_t gameHigh2 = game + 0x150000u;
-        call.write<uint32_t>(stand + 0x74, f[20]);
+        call.write<uint32_t>(stand + 0x74, pulse);
         // type: gameHigh2 TheGame 0x150000
         viewCount3 = element<&TheGame::camera>(gameHigh2 - 0x3f30).viewCount;
         const uint32_t countMinus12 = count - 0x1;
@@ -1786,7 +1790,7 @@ signalInert:
     call.move(a2, s7);
     call.leave(a3, 2);
     ctx->lo = call.reg64(v0);
-    f[12] = f[20];
+    f[12] = pulse;
     call.leave(v0, 0xa00);
     call.leave64(a0, bozo::madd(ctx->hi, ctx->lo, call.reg(s3), 0xa00u));
     call.leave(s3, call.reg(s3) + 1);
@@ -1923,8 +1927,8 @@ afterVehicleTakeHit:
         call.leave(a2, call.read<uint32_t>(stand));
         goto sound;
     }
-    f[14] = f[22];
-    f[15] = f[21];
+    f[14] = easeRate;
+    f[15] = easeStep;
     call.leave(s5, count - 0x1);
     // type: v0 Vehicle
     as<Vehicle>(call.reg(v0))->speed = 0;
@@ -1937,8 +1941,8 @@ afterVehicleTakeHit:
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn1)) return;
 afterSmoothEasyIn1:
     call.leave(v0, call.read<uint32_t>(stand + 0xc));
-    f[14] = f[22];
-    f[15] = f[21];
+    f[14] = easeRate;
+    f[15] = easeStep;
     // type: v0 Vehicle
     as<Vehicle>(call.reg(v0))->positionWord = f[0];
     f[12] = as<Vehicle>(call.reg(v0))->positionWord4;

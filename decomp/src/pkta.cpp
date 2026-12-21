@@ -50,6 +50,7 @@ TMB_ROUTINE(0x1eaf84, "pktLinkAlphaObjAsm", leaf, none)
     };
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &depth = f[3]; // f3
     [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
     switch (call.from)
     {
@@ -67,14 +68,14 @@ TMB_ROUTINE(0x1eaf84, "pktLinkAlphaObjAsm", leaf, none)
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, kNativeHookPc))
         call.leaveQuad(t0, &vf[30]);
     {
-        f[3] = call.reg(t0);
+        depth = call.reg(t0);
         nearLimit = kNear8; // 8.0f
         f[2] = nearLimit;
         farLimit = kFar1024; // 1024.0f
         call.leave(t1, nearLimit);
         call.leave(t2, farLimit);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(nearLimit, f[3]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(nearLimit, depth));
     call.leave(t3, 1);
     // type: a0 Vu1DmaPkt
     call.leave(t4, as<Vu1DmaPkt>(call.reg(a0))->cursor);
@@ -82,18 +83,18 @@ TMB_ROUTINE(0x1eaf84, "pktLinkAlphaObjAsm", leaf, none)
     {
         f[2] = farLimit;
         call.leave(t0, kClamp1016); // 1016.0f
-        bozo::fcompare(ctx, bozo::ps2f::lt(farLimit, f[3]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(farLimit, depth));
         call.leave(t1, kEighth); // 0.125f
         if (bozo::fcond(ctx))
         {
-            f[3] = call.reg(t0);
+            depth = call.reg(t0);
         }
     scaled:
         call.ctx->r[t2] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
         {
             f[4] = call.reg(t1);
             const uint32_t nextTag = kTagNext;
-            f[4] = bozo::fmul(ctx, f[4], f[3]);
+            f[4] = bozo::fmul(ctx, f[4], depth);
             f[2] = bozo::ps2f::toInt(f[4]);
             const uint32_t bucketIndex = f[2];
             const uint32_t bucketPlus1 = bucketIndex + 1;
@@ -167,6 +168,8 @@ TMB_ROUTINE(0x1eaae8, "pktAddVu1ObjAsm", calls, none)
     };
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &scaledX = f[0]; // f0
+    uint32_t &scaledY = f[2]; // f2
     [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
     switch (call.from)
     {
@@ -519,22 +522,22 @@ tint:
             goto extraBlock;
         if (call.reg64(v0) != 0)
             goto extraBlock;
-        f[0] = as<HierExtraBlock>(call.reg(t3))->colorScaleX;
+        scaledX = as<HierExtraBlock>(call.reg(t3))->colorScaleX;
         if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1ead74))
             f[1] = call.read<uint32_t>(call.reg(a1) - 0x10);
-        f[2] = as<HierExtraBlock>(call.reg(t3))->colorScaleY;
+        scaledY = as<HierExtraBlock>(call.reg(t3))->colorScaleY;
         if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1ead7c))
             f[3] = call.read<uint32_t>(call.reg(a1) - 0xc);
-        f[0] = bozo::fmul(ctx, f[0], f[1]);
-        f[2] = bozo::fmul(ctx, f[2], f[3]);
+        scaledX = bozo::fmul(ctx, scaledX, f[1]);
+        scaledY = bozo::fmul(ctx, scaledY, f[3]);
         f[1] = as<HierExtraBlock>(call.reg(t3))->colorScaleZ;
         if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1ead8c))
             f[3] = call.read<uint32_t>(call.reg(a1) - 0x8);
         f[1] = bozo::fmul(ctx, f[1], f[3]);
         if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1ead94))
-            call.write<uint32_t>(call.reg(a1) - 0x10, f[0]);
+            call.write<uint32_t>(call.reg(a1) - 0x10, scaledX);
         if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1ead98))
-            call.write<uint32_t>(call.reg(a1) - 0xc, f[2]);
+            call.write<uint32_t>(call.reg(a1) - 0xc, scaledY);
         if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1ead9c))
             call.write<uint32_t>(call.reg(a1) - 0x8, f[1]);
     }

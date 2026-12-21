@@ -327,9 +327,9 @@ done:
 TMB_RESUMES(0x1bd478, 0x1bd4b4u, 0x1bd4bcu, 0x1bd4e0u, 0x1bd4ecu, 0x1bd518u);
 TMB_WAITS(0x1bd478);
 
-// void MotionBlurAA::init(int numViews, float shift, float alpha): builds, for each view i (s7), two GS packets that
+// void MotionBlurAA::init(int numViews, float alpha, float shift): builds, for each view i (s7), two GS packets that
 // draw the frame buffer back over itself as a textured sprite, shifted and blended: fb0Packet and fb1Packet + i *
-// 0x140 (s0, s1). gNumViews = numViews; shift and alpha are scaled by 128 / 100 and made ints (s6 = the shift, fp = -it;
+// 0x140 (s0, s1). gNumViews = numViews; alpha (f12, the first float argument: it goes to ALPHA_1's FIX) and shift (f13) are scaled by 128 / 100 and made ints (s6 = the shift, fp = -it;
 // the alpha's 16 bits kept at the top of the doubleword at sp +0). Per view, from viewGetDef(i) (v0: halfwords +4/+6,
 // +8/+0xa its width/height w/h, +0xc/+0xe; words +0x18/+0x1c), each packet (written in the original's order): +0 a
 // quadword cleared (por) with word 0 = 0x7000000e (DMA END, 14 quadwords); +0x10 the GIF tag 0x1000000000000007 / 0xe
@@ -378,6 +378,8 @@ TMB_ROUTINE(0x1bcec8, "init__12MotionBlurAAiff", calls, none)
     };
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &alphaPercent = f[12]; // f12
+    uint32_t &shift = f[13]; // f13
     switch (call.from)
     {
     case 0:
@@ -395,25 +397,25 @@ TMB_ROUTINE(0x1bcec8, "init__12MotionBlurAAiff", calls, none)
     call.leave(sp, call.sp() - 0xb0);
     call.leave(at, 0x42c80000); // 100.0f
     f[1] = 0x42c80000u;
-    f[13] = bozo::fmul(ctx, f[13], 0x43000000u);
+    shift = bozo::fmul(ctx, shift, 0x43000000u);
     as<MotionBlurAAInitFrame>(call.sp())->savedS7 = call.reg64(view);
-    f[12] = bozo::fmul(ctx, f[12], 0x43000000u);
+    alphaPercent = bozo::fmul(ctx, alphaPercent, 0x43000000u);
     as<MotionBlurAAInitFrame>(call.sp())->savedS6 = call.reg64(s6);
     as<MotionBlurAAInitFrame>(call.sp())->savedRa = call.reg64(ra);
     call.leave(view, 0);
-    f[13] = bozo::fdiv(ctx, f[13], 0x42c80000u);
+    shift = bozo::fdiv(ctx, shift, 0x42c80000u);
     as<MotionBlurAAInitFrame>(call.sp())->savedFp = call.reg64(fp);
-    f[12] = bozo::fdiv(ctx, f[12], 0x42c80000u);
+    alphaPercent = bozo::fdiv(ctx, alphaPercent, 0x42c80000u);
     as<MotionBlurAAInitFrame>(call.sp())->savedS5 = call.reg64(s5);
     as<MotionBlurAAInitFrame>(call.sp())->savedS4 = call.reg64(s4);
     as<MotionBlurAAInitFrame>(call.sp())->savedS3 = call.reg64(s3);
     as<MotionBlurAAInitFrame>(call.sp())->savedS2 = call.reg64(s2);
     as<MotionBlurAAInitFrame>(call.sp())->savedS1 = call.reg64(packet1);
-    f[0] = bozo::ps2f::toInt(f[13]);
+    f[0] = bozo::ps2f::toInt(shift);
     call.leave(v0, f[0]);
     as<MotionBlurAAInitFrame>(call.sp())->savedS0 = call.reg64(packet0);
     {
-        f[0] = bozo::ps2f::toInt(f[12]);
+        f[0] = bozo::ps2f::toInt(alphaPercent);
         const uint32_t alphaBits = f[0];
         sdata->gNumViews = call.reg(a0);
         const uint32_t shiftHigh = call.reg(v0) << 16;

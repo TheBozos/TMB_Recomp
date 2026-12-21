@@ -185,6 +185,7 @@ TMB_ROUTINE(0x1566f8, "playerInit__7Vehicle", calls, none)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &healthScale = f[1]; // f1
     const auto finish = [&] { call.close64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}}); };
     switch (call.from)
     {
@@ -286,14 +287,14 @@ vehicleReady:
         goto combo;
     }
     call.leave(at, 0x3fc00000); // 1.5f
-    f[1] = 0x3fc00000u;
+    healthScale = 0x3fc00000u;
     f[0] = as<Vehicle>(self)->maxHealth;
     goto scale;
 scale125:
     call.leave(at, 0x3fa00000); // 1.25f
-    f[1] = 0x3fa00000u;
+    healthScale = 0x3fa00000u;
 scale:
-    maxHealth = bozo::fmul(ctx, f[0], f[1]);
+    maxHealth = bozo::fmul(ctx, f[0], healthScale);
     f[0] = maxHealth;
     as<Vehicle>(self)->maxHealth = maxHealth;
 noScale:

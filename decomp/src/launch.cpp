@@ -190,6 +190,10 @@ TMB_ROUTINE(0x14bfc0, "ComputeWarningShot__8LauncherP7VehicleT1f", calls, none)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &absHeadingDiff = f[2]; // f2
+    uint32_t &aimY = f[13]; // f13
+    uint32_t &aimZ = f[14]; // f14
+    uint32_t &shotSide = f[20]; // f20
     const auto less = [&](uint32_t x, uint32_t y) {
         bozo::fcompare(ctx, bozo::ps2f::lt(x, y));
         return bozo::fcond(ctx);
@@ -205,7 +209,7 @@ TMB_ROUTINE(0x14bfc0, "ComputeWarningShot__8LauncherP7VehicleT1f", calls, none)
             self = static_cast<uint32_t>(selfIn);
             targetIn = call.reg64(a2);
             vehicle = static_cast<uint32_t>(targetIn);
-            f[20] = f[12];
+            shotSide = f[12];
             call.leave64(s0, targetIn);
             call.leave64(s1, selfIn);
         }
@@ -241,15 +245,15 @@ TMB_ROUTINE(0x14bfc0, "ComputeWarningShot__8LauncherP7VehicleT1f", calls, none)
         f[0] = headingDiff;
         quarterPi = kQuarterPi;
         f[1] = quarterPi;
-        f[2] = headingDiff & 0x7fffffffu;
+        absHeadingDiff = headingDiff & 0x7fffffffu;
         uint32_t returnAt;
-        if (less(f[2], f[1]))
+        if (less(absHeadingDiff, f[1]))
         {
             // Ahead.
             f[0] = 0;
-            const bool positive = less(f[0], f[20]);
+            const bool positive = less(f[0], shotSide);
             call.leave(a0, self + 0x6d0);
-            f[13] = as<Vehicle>(target)->topHeightMid;
+            aimY = as<Vehicle>(target)->topHeightMid;
             if (positive)
             {
                 {
@@ -258,7 +262,7 @@ TMB_ROUTINE(0x14bfc0, "ComputeWarningShot__8LauncherP7VehicleT1f", calls, none)
                     const uint32_t minusTwoAhead = kMinusTwo;
                     f[12] = kMinusTwo;
                     const uint32_t fiveAhead = kFive;
-                    f[14] = kFive;
+                    aimZ = kFive;
                     f[12] = bozo::fmul(ctx, bodyWidth, f[12]);
                     call.leave(at, fiveAhead);
                 }
@@ -267,17 +271,17 @@ TMB_ROUTINE(0x14bfc0, "ComputeWarningShot__8LauncherP7VehicleT1f", calls, none)
             {
                 bodyWidth2 = as<Vehicle>(target)->bodyWidth;
                 call.leave(at, kFive);
-                f[14] = kFive;
+                aimZ = kFive;
                 f[12] = bozo::fadd(ctx, bodyWidth2, bodyWidth2);
             }
-            f[14] = bozo::fadd(ctx, f[13], f[14]);
+            aimZ = bozo::fadd(ctx, aimY, aimZ);
             returnAt = kSetAhead;
         }
         else
         {
             threeQuarterPi = kThreeQuarterPi;
             f[0] = threeQuarterPi;
-            const bool side = less(f[2], f[0]);
+            const bool side = less(absHeadingDiff, f[0]);
             call.leave(a0, self + 0x6d0);
             if (side)
             {
@@ -287,12 +291,12 @@ TMB_ROUTINE(0x14bfc0, "ComputeWarningShot__8LauncherP7VehicleT1f", calls, none)
                     bodyFrontY = as<Vehicle>(target)->bodyFrontY;
                     f[0] = bodyFrontY;
                     const uint32_t tenSide = kTen;
-                    f[13] = kTen;
+                    aimY = kTen;
                     const uint32_t fiveSide = kFive;
-                    f[14] = kFive;
-                    f[13] = bozo::fadd(ctx, bodyFrontY, f[13]);
+                    aimZ = kFive;
+                    aimY = bozo::fadd(ctx, bodyFrontY, aimY);
                     f[12] = 0;
-                    f[14] = bozo::fadd(ctx, topHeightMid, f[14]);
+                    aimZ = bozo::fadd(ctx, topHeightMid, aimZ);
                     returnAt = kSetSide;
                     call.leave(at, fiveSide);
                 }
@@ -300,15 +304,15 @@ TMB_ROUTINE(0x14bfc0, "ComputeWarningShot__8LauncherP7VehicleT1f", calls, none)
             else
             {
                 // Behind.
-                f[13] = 0;
-                if (less(f[13], f[20]))
+                aimY = 0;
+                if (less(aimY, shotSide))
                 {
                     topHeightMid2 = as<Vehicle>(target)->topHeightMid;
                     bodyWidth3 = as<Vehicle>(target)->bodyWidth;
                     call.leave(at, kFive);
                     f[0] = kFive;
                     f[12] = bozo::fadd(ctx, bodyWidth3, bodyWidth3);
-                    f[14] = bozo::fadd(ctx, topHeightMid2, f[0]);
+                    aimZ = bozo::fadd(ctx, topHeightMid2, f[0]);
                     returnAt = kSetBehind;
                 }
                 else
@@ -322,9 +326,9 @@ TMB_ROUTINE(0x14bfc0, "ComputeWarningShot__8LauncherP7VehicleT1f", calls, none)
                         const uint32_t minusTwoBehind = kMinusTwo;
                         f[12] = kMinusTwo;
                         const uint32_t fiveBehind = kFive;
-                        f[14] = kFive;
+                        aimZ = kFive;
                         f[12] = bozo::fmul(ctx, bodyWidth4, f[12]);
-                        f[14] = bozo::fadd(ctx, topHeightMid3, f[14]);
+                        aimZ = bozo::fadd(ctx, topHeightMid3, aimZ);
                         returnAt = kSetBehindBack;
                         call.leave(at, fiveBehind);
                         call.leave(a0, aimPointAt);
@@ -372,6 +376,7 @@ TMB_ROUTINE(0x14bea0, "GetClosestCar__8LauncherP8_fvectorP7Vehicle", calls, v0)
     uint32_t self = call.reg(fp); // what fp holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &closestDistance = f[20]; // f20
     uint32_t from = call.from;
     switch (from)
     {
@@ -388,7 +393,7 @@ TMB_ROUTINE(0x14bea0, "GetClosestCar__8LauncherP8_fvectorP7Vehicle", calls, v0)
                 const uint64_t skipVehicleIn = call.reg64(a2);
                 as<LauncherGetClosestCarFrame>(call.sp())->savedF20 = f[20];
                 const uint32_t vehicleCount = fieldAt<&TheGame::vehicleCount>(gameHigh + 0x3db4);
-                f[20] = kFarthest;
+                closestDistance = kFarthest;
                 vehicleCountSaved = vehicleCount;
                 const uint64_t skipVehicleKept = skipVehicleIn;
                 const uint64_t positionKept = position;
@@ -449,10 +454,10 @@ TMB_ROUTINE(0x14bea0, "GetClosestCar__8LauncherP8_fvectorP7Vehicle", calls, v0)
             }
             if (from == kMeasured)
             {
-                bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
+                bozo::fcompare(ctx, bozo::ps2f::lt(f[0], closestDistance));
                 if (bozo::fcond(ctx))
                 {
-                    f[20] = f[0];
+                    closestDistance = f[0];
                     call.move(s1, s0);
                 }
             }
@@ -475,7 +480,7 @@ TMB_ROUTINE(0x14bea0, "GetClosestCar__8LauncherP8_fvectorP7Vehicle", calls, v0)
     {
         call.leave(at, kFifty);
         f[0] = kFifty;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(closestDistance, f[0]));
         if (!bozo::fcond(ctx))
             call.leave(v0, 0);
     }
@@ -739,6 +744,12 @@ TMB_ROUTINE(0x150e68, "UpdateHearse__8LauncherP7Vehicle", calls, none)
     uint32_t vehicle = call.reg(s2); // what s2 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &easeFrom = f[12]; // f12
+    uint32_t &easeTo = f[13]; // f13
+    uint32_t &easeRate = f[14]; // f14
+    uint32_t &easeTolerance = f[15]; // f15
+    uint32_t &turnRate = f[21]; // f21
+    uint32_t &idleTolerance = f[22]; // f22
     // type: s2 Vehicle
     const auto cs = [&] { return as<Vehicle>(vehicle)->cs; };
     switch (call.from)
@@ -786,7 +797,7 @@ TMB_ROUTINE(0x150e68, "UpdateHearse__8LauncherP7Vehicle", calls, none)
     }
         [[fallthrough]];
     case kCopied:
-        f[21] = call.read<uint32_t>(call.gpRelative(kTenth));
+        turnRate = call.read<uint32_t>(call.gpRelative(kTenth));
         call.leave(v0, 0x240000);
         f[0] = as<LauncherUpdateHearseFrame>(call.sp())->tipZ;
         f[1] = call.read<uint32_t>(sym::hearseRotToGunTip + 8);
@@ -878,43 +889,43 @@ TMB_ROUTINE(0x150e68, "UpdateHearse__8LauncherP7Vehicle", calls, none)
             return;
         [[fallthrough]];
     case kBound2:
-        f[12] = as<Launcher>(self)->turretAngleX;
-        f[14] = f[21];
-        f[13] = as<LauncherUpdateHearseFrame>(call.sp())->aimPitch;
-        f[15] = f[20];
+        easeFrom = as<Launcher>(self)->turretAngleX;
+        easeRate = turnRate;
+        easeTo = as<LauncherUpdateHearseFrame>(call.sp())->aimPitch;
+        easeTolerance = f[20];
         if (call.callGuest(8, kEaseAngle, kEasedPitch))
             return;
         [[fallthrough]];
     case kEasedPitch:
         as<Launcher>(self)->turretAngleX = f[0];
-        f[14] = f[21];
+        easeRate = turnRate;
         call.leave(v0, cs());
         // type: v0 HierCsPool
-        f[15] = f[20];
-        f[13] = as<LauncherUpdateHearseFrame>(call.sp())->aimHeading;
+        easeTolerance = f[20];
+        easeTo = as<LauncherUpdateHearseFrame>(call.sp())->aimHeading;
         f[0] = as<HierCsPool>(call.reg(v0))->roll;
-        f[12] = as<Launcher>(self)->turretAngleZ;
+        easeFrom = as<Launcher>(self)->turretAngleZ;
         goto yaw;
     idle:
         // No target: the angles ease back to zero.
         f[20] = 0;
-        f[21] = call.read<uint32_t>(call.gpRelative(kIdleRate));
-        f[22] = call.read<uint32_t>(call.gpRelative(kIdleTiny));
-        f[13] = 0u;
-        f[12] = as<Launcher>(self)->turretAngleX;
-        f[14] = f[21];
-        f[15] = f[22];
+        turnRate = call.read<uint32_t>(call.gpRelative(kIdleRate));
+        idleTolerance = call.read<uint32_t>(call.gpRelative(kIdleTiny));
+        easeTo = 0u;
+        easeFrom = as<Launcher>(self)->turretAngleX;
+        easeRate = turnRate;
+        easeTolerance = idleTolerance;
         if (call.callGuest(8, kEaseAngle, kEasedPitchIdle))
             return;
         [[fallthrough]];
     case kEasedPitchIdle:
         as<Launcher>(self)->turretAngleX = f[0];
-        f[13] = f[20];
+        easeTo = f[20];
         call.leave(v0, cs());
         // type: v0 HierCsPool
-        f[14] = f[21];
-        f[12] = as<Launcher>(self)->turretAngleZ;
-        f[15] = f[22];
+        easeRate = turnRate;
+        easeFrom = as<Launcher>(self)->turretAngleZ;
+        easeTolerance = idleTolerance;
         f[0] = as<HierCsPool>(call.reg(v0))->roll;
     yaw:
         f[0] ^= kSign;
@@ -993,6 +1004,8 @@ TMB_ROUTINE(0x151358, "UpdateTanker__8LauncherP7Vehicle", calls, none)
     uint32_t self = call.reg(s3); // what s3 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &turnRate = f[20]; // f20
+    uint32_t &turnTolerance = f[21]; // f21
     // type: s2 Vehicle
     const auto cs = [&] { return as<Vehicle>(vehicle)->cs; };
     switch (call.from)
@@ -1125,9 +1138,9 @@ TMB_ROUTINE(0x151358, "UpdateTanker__8LauncherP7Vehicle", calls, none)
             f[2] = aimRoll;
             f[3] = turretAngle2;
         }
-        f[20] = call.read<uint32_t>(call.gpRelative(kRate));
+        turnRate = call.read<uint32_t>(call.gpRelative(kRate));
         as<LauncherUpdateTankerFrame>(aim)->aimPitch = f[0];
-        f[21] = call.read<uint32_t>(call.gpRelative(kTiny));
+        turnTolerance = call.read<uint32_t>(call.gpRelative(kTiny));
         {
             const uint32_t roll = as<HierCsPool>(frame)->roll;
             const uint32_t difference3 = bozo::fsub(ctx, aimRoll, roll);
@@ -1155,17 +1168,17 @@ TMB_ROUTINE(0x151358, "UpdateTanker__8LauncherP7Vehicle", calls, none)
     case kBound2:
         // type: s3 Launcher
         f[12] = as<Launcher>(self)->turretAngleX;
-        f[14] = f[20];
+        f[14] = turnRate;
         f[13] = as<LauncherUpdateTankerFrame>(call.sp())->aimPitch;
-        f[15] = f[21];
+        f[15] = turnTolerance;
         if (call.callGuest(8, kEaseAngle, kEasedFirst))
             return;
         [[fallthrough]];
     case kEasedFirst:
         as<Launcher>(self)->turretAngleY = 0;
-        f[14] = f[20];
+        f[14] = turnRate;
         f[12] = as<Launcher>(self)->turretAngleZ;
-        f[15] = f[21];
+        f[15] = turnTolerance;
         f[13] = as<LauncherUpdateTankerFrame>(call.sp())->aimHeading;
         as<Launcher>(self)->turretAngleX = f[0];
         if (call.callGuest(8, kEaseAngle, kEasedThird))
@@ -1243,6 +1256,7 @@ TMB_ROUTINE(0x150538, "UpdateSweetTooth__8LauncherP7Vehicle", calls, none)
     uint32_t vehicle = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &zeroAngle = f[20]; // f20
     const auto lit = [&](int16_t offset) { return call.read<uint32_t>(call.gpRelative(offset)); };
     switch (call.from)
     {
@@ -1317,7 +1331,7 @@ TMB_ROUTINE(0x150538, "UpdateSweetTooth__8LauncherP7Vehicle", calls, none)
             f[2] = positionWord;
             f[12] = difference2;
             f[13] = difference;
-            f[20] = 0u;
+            zeroAngle = 0u;
         }
         if (bozo::fcond(ctx))
             f[13] = lit(kCarMinDz);
@@ -1353,7 +1367,7 @@ TMB_ROUTINE(0x150538, "UpdateSweetTooth__8LauncherP7Vehicle", calls, none)
             f[2] = f2Value;
             f[12] = difference4;
             f[13] = difference3;
-            f[20] = 0u;
+            zeroAngle = 0u;
         }
         if (bozo::fcond(ctx))
             f[13] = lit(kPointMinDz);
@@ -1371,8 +1385,8 @@ TMB_ROUTINE(0x150538, "UpdateSweetTooth__8LauncherP7Vehicle", calls, none)
     case kBounded:
     {
         const uint32_t self = launcher;
-        as<Launcher>(self)->turretAngleY = f[20];
-        as<Launcher>(self)->turretAngleX = f[20];
+        as<Launcher>(self)->turretAngleY = zeroAngle;
+        as<Launcher>(self)->turretAngleX = zeroAngle;
         cs = as<Vehicle>(vehicle)->cs;
         call.leave(v0, cs);
         // type: v0 HierCsPool
@@ -1533,6 +1547,10 @@ TMB_ROUTINE(0x150b60, "UpdateTowTruck__8LauncherP7Vehicle", calls, none)
     uint32_t launcher = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &armLimit = f[3]; // f3
+    uint32_t &easeTolerance = f[15]; // f15
+    uint32_t &cableRate = f[20]; // f20
+    uint32_t &cableTolerance = f[21]; // f21
     const auto lit = [&](int16_t offset) { return call.read<uint32_t>(call.gpRelative(offset)); };
     const auto cs = [&] { return as<Vehicle>(vehicleKeptSaved)->cs; };
     switch (call.from)
@@ -1598,20 +1616,20 @@ TMB_ROUTINE(0x150b60, "UpdateTowTruck__8LauncherP7Vehicle", calls, none)
         f[0] = kSixty;
         call.leave(v0, cs());
         f[1] = bozo::fmul(ctx, f[1], f[0]);
-        f[3] = lit(kMaxArm);
+        armLimit = lit(kMaxArm);
         call.write<uint32_t>(arm, 0);
         f[2] = f[1] & 0x7fffffffu;
         call.write<uint32_t>(arm + 4, f[1]);
         yaw = as<HierCsPool>(call.reg(v0))->yaw;
         f[0] = yaw;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[2]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(armLimit, f[2]));
         call.write<uint32_t>(arm + 8, yaw);
         if (bozo::fcond(ctx))
         {
             f[0] = call.read<uint32_t>(arm);
             bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
             if (bozo::fcond(ctx))
-                call.write<uint32_t>(arm + 4, f[3]);
+                call.write<uint32_t>(arm + 4, armLimit);
             else
             {
                 f[0] = lit(kMinArm);
@@ -1647,12 +1665,12 @@ TMB_ROUTINE(0x150b60, "UpdateTowTruck__8LauncherP7Vehicle", calls, none)
     case kCableSetFlipped:
         call.leave(s0, call.sp() + offsetof(LauncherUpdateTowTruckFrame, armMatrix));
         call.move(a1, s5);
-        f[20] = lit(kRate);
+        cableRate = lit(kRate);
         if (call.callGuest(8, kRotMatrix, kArmMatrix, {argIn64(a0, call.reg64(s0))}))
             return;
         [[fallthrough]];
     case kArmMatrix:
-        f[21] = lit(kTiny);
+        cableTolerance = lit(kTiny);
         call.leave(a1, sym::towTruckCable);
         call.move(a0, s0);
         call.move(a2, s5);
@@ -1666,26 +1684,26 @@ TMB_ROUTINE(0x150b60, "UpdateTowTruck__8LauncherP7Vehicle", calls, none)
         [[fallthrough]];
     case kCableAdded:
         f[12] = as<Launcher>(launcher)->towCableEndX;
-        f[14] = f[20];
+        f[14] = cableRate;
         f[13] = as<LauncherUpdateTowTruckFrame>(call.sp())->cableX;
-        f[15] = f[21];
+        easeTolerance = cableTolerance;
         if (call.callGuest(8, kEaseIn, kEasedX))
             return;
         [[fallthrough]];
     case kEasedX:
         f[13] = as<LauncherUpdateTowTruckFrame>(call.sp())->cableY;
-        f[14] = f[20];
+        f[14] = cableRate;
         f[12] = as<Launcher>(launcher)->towCableEndY;
-        f[15] = f[21];
+        easeTolerance = cableTolerance;
         as<Launcher>(launcher)->towCableEndX = f[0];
         if (call.callGuest(8, kEaseIn, kEasedY))
             return;
         [[fallthrough]];
     case kEasedY:
         f[13] = as<LauncherUpdateTowTruckFrame>(call.sp())->cableZ;
-        f[14] = f[20];
+        f[14] = cableRate;
         f[12] = as<Launcher>(launcher)->towCableEndZ;
-        f[15] = f[21];
+        easeTolerance = cableTolerance;
         as<Launcher>(launcher)->towCableEndY = f[0];
         if (call.callGuest(8, kEaseIn, kEasedZ))
             return;
@@ -1846,6 +1864,11 @@ TMB_ROUTINE(0x151060, "UpdateMinion__8LauncherP7Vehicle", calls, none)
     uint32_t vehicle = call.reg(s3); // what s3 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &easeFrom = f[12]; // f12
+    uint32_t &easeTo = f[13]; // f13
+    uint32_t &easeRate = f[14]; // f14
+    uint32_t &easeTolerance = f[15]; // f15
+    uint32_t &restTolerance = f[22]; // f22
     const auto lit = [&](int16_t offset) { return call.read<uint32_t>(call.gpRelative(offset)); };
     // type: s3 Vehicle
     const auto cs = [&] { return as<Vehicle>(vehicle)->cs; };
@@ -1886,11 +1909,11 @@ TMB_ROUTINE(0x151060, "UpdateMinion__8LauncherP7Vehicle", calls, none)
         {
             f[20] = 0;
             f[21] = lit(kRestRate);
-            f[22] = lit(kRestTiny);
-            f[13] = f[20];
-            f[12] = as<Launcher>(self)->turretAngleX;
-            f[14] = f[21];
-            f[15] = f[22];
+            restTolerance = lit(kRestTiny);
+            easeTo = f[20];
+            easeFrom = as<Launcher>(self)->turretAngleX;
+            easeRate = f[21];
+            easeTolerance = restTolerance;
             if (call.callGuest(8, kEaseAngle, kRestedFirst))
                 return;
             goto restedFirst;
@@ -2094,20 +2117,20 @@ TMB_ROUTINE(0x151060, "UpdateMinion__8LauncherP7Vehicle", calls, none)
         [[fallthrough]];
     case kBound2:
         // type: s2 Launcher
-        f[12] = as<Launcher>(self)->turretAngleX;
-        f[14] = f[20];
-        f[13] = as<LauncherUpdateMinionFrame>(call.sp())->aimPitch;
-        f[15] = f[21];
+        easeFrom = as<Launcher>(self)->turretAngleX;
+        easeRate = f[20];
+        easeTo = as<LauncherUpdateMinionFrame>(call.sp())->aimPitch;
+        easeTolerance = f[21];
         if (call.callGuest(8, kEaseAngle, kEasedFirst))
             return;
         [[fallthrough]];
     case kEasedFirst:
         aimRoll2 = as<LauncherUpdateMinionFrame>(call.sp())->aimRoll;
         f[1] = aimRoll2;
-        f[14] = f[20];
-        f[13] = as<LauncherUpdateMinionFrame>(call.sp())->aimHeading;
-        f[15] = f[21];
-        f[12] = as<Launcher>(self)->turretAngleZ;
+        easeRate = f[20];
+        easeTo = as<LauncherUpdateMinionFrame>(call.sp())->aimHeading;
+        easeTolerance = f[21];
+        easeFrom = as<Launcher>(self)->turretAngleZ;
         as<Launcher>(self)->turretAngleX = f[0];
         as<Launcher>(self)->turretAngleY = aimRoll2;
         goto third;
@@ -2115,11 +2138,11 @@ TMB_ROUTINE(0x151060, "UpdateMinion__8LauncherP7Vehicle", calls, none)
     restedFirst:
         // type: s2 Launcher
         as<Launcher>(self)->turretAngleY = f[20];
-        f[13] = f[20];
-        f[12] = as<Launcher>(self)->turretAngleZ;
-        f[14] = f[21];
+        easeTo = f[20];
+        easeFrom = as<Launcher>(self)->turretAngleZ;
+        easeRate = f[21];
         as<Launcher>(self)->turretAngleX = f[0];
-        f[15] = f[22];
+        easeTolerance = restTolerance;
     third:
         if (call.callGuest(8, kEaseAngle, kEasedThird))
             return;
@@ -2493,6 +2516,9 @@ TMB_ROUTINE(0x146e98, "InitForReplay__8LauncherP7Vehicle", calls, none)
     uint32_t car = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &vecY = f[13]; // f13
+    uint32_t &vecZ = f[14]; // f14
+    uint32_t &zeroFloat = f[20]; // f20
     switch (call.from)
     {
     case 0:
@@ -2665,14 +2691,14 @@ framed:
     as<Launcher>(self)->zoomieFrames = 0;
     as<Launcher>(self)->salvoStamp = 0;
     as<Launcher>(self)->salvoHits = 0;
-    f[20] = 0;
+    zeroFloat = 0;
     sdata->envAttackActive = 0;
     as<Launcher>(self)->specialTarget = 0;
     f[12] = 0u;
     sdata->envAttackOwner = 0;
-    f[13] = 0u;
+    vecY = 0u;
     as<Launcher>(self)->envAttackRunning = 0;
-    f[14] = 0u;
+    vecZ = 0u;
     as<Launcher>(self)->envAttackTimer = 0;
     as<Launcher>(self)->specialRechargeTimer = 0;
     as<Launcher>(self)->specialActive = 0;
@@ -2683,11 +2709,11 @@ aimZeroed:
     as<Launcher>(self)->derbyArcSide = 0;
     call.move(a0, s5);
     as<Launcher>(self)->derbyArcTimer = 0;
-    f[12] = f[20];
-    as<Launcher>(self)->derbyIdleArcAngle = f[20];
-    f[13] = f[20];
+    f[12] = zeroFloat;
+    as<Launcher>(self)->derbyIdleArcAngle = zeroFloat;
+    vecY = zeroFloat;
     as<Launcher>(self)->towHookReady = 0;
-    f[14] = f[20];
+    vecZ = zeroFloat;
     as<Launcher>(self)->hearseGunPopup = 0;
     as<Launcher>(self)->copLaserOnTarget = 0;
     as<Launcher>(self)->lockedOn = 0;
@@ -2741,8 +2767,8 @@ towTruck:
         tOW_TRUCK_NORMAL_PITCH = sdata->TOW_TRUCK_NORMAL_PITCH;
         f[0] = tOW_TRUCK_NORMAL_PITCH;
         const uint32_t turretNode_23e0 = as<Launcher>(self)->turretNode_23e0;
-        as<Launcher>(self)->turretAngleZ = f[20];
-        as<Launcher>(self)->turretAngleY = f[20];
+        as<Launcher>(self)->turretAngleZ = zeroFloat;
+        as<Launcher>(self)->turretAngleY = zeroFloat;
         const uint32_t angles = turretNode_23e0 + 0x10;
         as<Launcher>(self)->turretAngleX = tOW_TRUCK_NORMAL_PITCH;
         call.leave(v0, towHookNode);
@@ -2761,51 +2787,51 @@ kind1e0:
     call.leave(a0, self + 0x3a0);
     if (wide(state) == call.reg64(s1))
     {
-        f[13] = 0xc151999au; // -13.1f
-        f[14] = 0x4136147bu; // 11.38f
-        f[12] = f[20];
+        vecY = 0xc151999au; // -13.1f
+        vecZ = 0x4136147bu; // 11.38f
+        f[12] = zeroFloat;
         if (call.callGuest(8, kMathfSetFVector, kOffsetA1)) return;
     offsetA1:
-        f[13] = 0x4171eb85u; // 15.12f
+        vecY = 0x4171eb85u; // 15.12f
         call.leave(a0, self + 0x3b0);
-        f[14] = 0x4005c28fu; // 2.09f
-        f[12] = f[20];
+        vecZ = 0x4005c28fu; // 2.09f
+        f[12] = zeroFloat;
         if (call.callGuest(8, kMathfSetFVector, kOffsetB1)) return;
     offsetB1:
-        f[13] = 0x40a88312u; // 5.266f
+        vecY = 0x40a88312u; // 5.266f
         call.leave(a0, self + 0x310);
-        f[14] = 0x41034fdfu; // 8.207f
-        f[12] = f[20];
+        vecZ = 0x41034fdfu; // 8.207f
+        f[12] = zeroFloat;
         if (call.callGuest(8, kMathfSetFVector, kOffsetC1)) return;
     offsetC1:
-        f[13] = 0x40d8d4feu; // 6.776f
-        f[12] = f[20];
-        f[14] = 0xbfcb645au; // -1.589f
+        vecY = 0x40d8d4feu; // 6.776f
+        f[12] = zeroFloat;
+        vecZ = 0xbfcb645au; // -1.589f
         if (call.callGuest(8, kMathfSetFVector, kOffsetD1, {argIn(a0, self + 0x320)})) return;
     offsetD1:
         call.move(a0, s6);
         goto sounds;
     }
-    f[13] = 0xc176ac08u; // -15.417f
-    f[14] = 0x41b3db23u; // 22.482f
-    f[12] = f[20];
+    vecY = 0xc176ac08u; // -15.417f
+    vecZ = 0x41b3db23u; // 22.482f
+    f[12] = zeroFloat;
     if (call.callGuest(8, kMathfSetFVector, kOffsetA)) return;
 offsetA:
-    f[13] = 0x41f4126fu; // 30.509f
+    vecY = 0x41f4126fu; // 30.509f
     call.leave(a0, self + 0x3b0);
-    f[14] = 0x408cdd2fu; // 4.402f
-    f[12] = f[20];
+    vecZ = 0x408cdd2fu; // 4.402f
+    f[12] = zeroFloat;
     if (call.callGuest(8, kMathfSetFVector, kOffsetB)) return;
 offsetB:
-    f[13] = 0x4136b021u; // 11.418f
+    vecY = 0x4136b021u; // 11.418f
     call.leave(a0, self + 0x310);
-    f[14] = 0x4188fbe7u; // 17.123f
-    f[12] = f[20];
+    vecZ = 0x4188fbe7u; // 17.123f
+    f[12] = zeroFloat;
     if (call.callGuest(8, kMathfSetFVector, kOffsetC)) return;
 offsetC:
-    f[13] = 0x416e7efau; // 14.906f
-    f[12] = f[20];
-    f[14] = 0xc033a5e3u; // -2.807f
+    vecY = 0x416e7efau; // 14.906f
+    f[12] = zeroFloat;
+    vecZ = 0xc033a5e3u; // -2.807f
     if (call.callGuest(8, kMathfSetFVector, kKindDone, {argIn(a0, self + 0x320)})) return;
 kindDone:
     call.move(a0, s6);
@@ -2912,6 +2938,13 @@ TMB_ROUTINE(0x14ba40, "GetLockOn__8LauncherP7VehiclePP7VehiclePP8_fvectorf", cal
     uint32_t ptrCell = call.reg(s7); // what s7 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &deltaY = f[20]; // f20
+    uint32_t &lockDistance = f[21]; // f21
+    uint32_t &deltaX = f[22]; // f22
+    uint32_t &deltaZ = f[23]; // f23
+    uint32_t &nearestDistance = f[24]; // f24
+    uint32_t &coneDegrees = f[25]; // f25
+    uint32_t &keptHeading = f[26]; // f26
     switch (call.from)
     {
     case 0:
@@ -2963,9 +2996,9 @@ TMB_ROUTINE(0x14ba40, "GetLockOn__8LauncherP7VehiclePP7VehiclePP8_fvectorf", cal
         as<LauncherGetLockOnFrame>(call.sp())->savedF21 = f[21];
         as<LauncherGetLockOnFrame>(call.sp())->savedF20 = f[20];
         vehicleCount = fieldAt<&TheGame::vehicleCount>(gameHigh + 0x3db4);
-        f[24] = 0x461c4000u; // 10000.0f
-        f[26] = 0;
-        f[25] = f[12];
+        nearestDistance = 0x461c4000u; // 10000.0f
+        keptHeading = 0;
+        coneDegrees = f[12];
         call.leave(v0, gameHigh);
         call.leave(t0, game);
         call.leave64(s0, vehicle3);
@@ -3075,28 +3108,28 @@ notMate:
                 f[1] = positionZ;
                 f[2] = positionWord4;
                 f[4] = positionY;
-                f[20] = difference2;
-                f[22] = difference;
-                f[23] = difference3;
+                deltaY = difference2;
+                deltaX = difference;
+                deltaZ = difference3;
             }
             call.leave(v0, cs);
             if (call.callGuest(8, kMathfManhatDist, kCarDistance, {argIn(a0, positionAt)})) return;
         }
     carDistance:
         f[1] = 0;
-        bozo::fcompare(ctx, bozo::ps2f::eq(f[20], 0u));
-        f[21] = f[0];
+        bozo::fcompare(ctx, bozo::ps2f::eq(deltaY, 0u));
+        lockDistance = f[0];
         if (bozo::fcond(ctx))
         {
-            f[20] = 0x3c23d70au; // 0.01f
+            deltaY = 0x3c23d70au; // 0.01f
         }
-        bozo::fcompare(ctx, bozo::ps2f::eq(f[21], 0u));
-        f[12] = f[22];
+        bozo::fcompare(ctx, bozo::ps2f::eq(lockDistance, 0u));
+        f[12] = deltaX;
         if (bozo::fcond(ctx))
         {
-            f[21] = 0x3c23d70au; // 0.01f
+            lockDistance = 0x3c23d70au; // 0.01f
         }
-        f[13] = f[20];
+        f[13] = deltaY;
         if (call.callGuest(8, kAtan2f, kCarHeading)) return;
     carHeading:
         fireBackward = as<Launcher>(launcher)->fireBackward;
@@ -3126,8 +3159,8 @@ notMate:
         as<LauncherGetLockOnFrame>(call.sp())->heading = heading3;
         if (call.callGuest(8, kBoundFAngle, kCarHeadingBound, {argIn64(a0, call.reg64(sp))})) return;
     carHeadingBound:
-        f[12] = f[23];
-        f[13] = f[21];
+        f[12] = deltaZ;
+        f[13] = lockDistance;
         if (call.callGuest(8, kAtan2f, kCarPitch)) return;
     carPitch:
         {
@@ -3148,7 +3181,7 @@ notMate:
         c3_141592 = 0x40490fdbu; // 3.14159f
         call.leave(at, 0x43340000); // 180.0f
         {
-            const uint32_t product = bozo::fmul(ctx, f[25], c3_141592);
+            const uint32_t product = bozo::fmul(ctx, coneDegrees, c3_141592);
             const uint32_t heading = as<LauncherGetLockOnFrame>(call.sp())->heading;
             const uint32_t f2Value = heading & 0x7FFFFFFFu;
             const uint32_t quotient = bozo::fdiv(ctx, product, 0x43340000u);
@@ -3169,14 +3202,14 @@ notMate:
                 index = call.reg(s1);
                 goto nextVehicleCounted;
             }
-            bozo::fcompare(ctx, bozo::ps2f::lt(f[21], f[24]));
+            bozo::fcompare(ctx, bozo::ps2f::lt(lockDistance, nearestDistance));
             call.leave(v0, 0xffffffff);
             if (!bozo::fcond(ctx))
                 goto nextVehicle;
             as<Vehicle>(call.reg(s4) - 0x2018)->cs = call.reg(s2);
             as<Vehicle>(car)->lockOnIndex = call.reg(v0);
-            f[24] = f[21];
-            f[26] = f[3];
+            nearestDistance = lockDistance;
+            keptHeading = f[3];
         }
     }
 nextVehicle:
@@ -3212,7 +3245,7 @@ aimZeroed:
         if (call.reg64(s4) != 0)
         {
             call.leave(a2, as<Vehicle>(call.reg(s4) - 0x2018)->cs);
-            f[12] = f[26];
+            f[12] = keptHeading;
             if (call.callGuest(8, kComputeWarningShot, kWarned, {argIn64(a1, call.reg64(s0))})) return;
         }
     warned:
@@ -3262,9 +3295,9 @@ point:
             f[1] = positionZ2;
             f[2] = positionX;
             f[3] = positionWord82;
-            f[20] = difference6;
-            f[22] = difference5;
-            f[23] = difference7;
+            deltaY = difference6;
+            deltaX = difference5;
+            deltaZ = difference7;
         }
         call.leave(v0, lockOnPointAt);
         call.leave(v1, lockOnPoints);
@@ -3275,19 +3308,19 @@ point:
     if (call.callGuest(8, kMathfManhatDist, kPointDistance)) return;
 pointDistance:
     f[1] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[20], 0u));
-    f[21] = f[0];
+    bozo::fcompare(ctx, bozo::ps2f::eq(deltaY, 0u));
+    lockDistance = f[0];
     if (bozo::fcond(ctx))
     {
-        f[20] = 0x3c23d70au; // 0.01f
+        deltaY = 0x3c23d70au; // 0.01f
     }
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[21], 0u));
-    f[12] = f[22];
+    bozo::fcompare(ctx, bozo::ps2f::eq(lockDistance, 0u));
+    f[12] = deltaX;
     if (bozo::fcond(ctx))
     {
-        f[21] = 0x3c23d70au; // 0.01f
+        lockDistance = 0x3c23d70au; // 0.01f
     }
-    f[13] = f[20];
+    f[13] = deltaY;
     if (call.callGuest(8, kAtan2f, kPointHeading)) return;
 pointHeading:
     {
@@ -3305,8 +3338,8 @@ pointHeading:
         if (call.callGuest(8, kBoundFAngle, kPointHeadingBound, {argIn64(a0, angle2)})) return;
     }
 pointHeadingBound:
-    f[12] = f[23];
-    f[13] = f[21];
+    f[12] = deltaZ;
+    f[13] = lockDistance;
     if (call.callGuest(8, kAtan2f, kPointPitch)) return;
 pointPitch:
     {
@@ -3327,7 +3360,7 @@ pointPitchBound:
     c3_141593 = 0x40490fdbu; // 3.14159f
     call.leave(at, 0x43340000); // 180.0f
     {
-        const uint32_t product2 = bozo::fmul(ctx, f[25], c3_141593);
+        const uint32_t product2 = bozo::fmul(ctx, coneDegrees, c3_141593);
         const uint32_t heading2 = as<LauncherGetLockOnFrame>(call.sp())->heading;
         const uint32_t f0Value = heading2 & 0x7FFFFFFFu;
         const uint32_t quotient2 = bozo::fdiv(ctx, product2, 0x43340000u);
@@ -3344,12 +3377,12 @@ pointPitchBound:
         call.leave(t0, sdata->game);
         if (!bozo::fcond(ctx))
             goto nextPoint;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[21], f[24]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(lockDistance, nearestDistance));
         call.leave(v0, call.reg(t0) + call.reg(s5));
         if (!bozo::fcond(ctx))
             goto nextPoint;
         {
-            f[24] = f[21];
+            nearestDistance = lockDistance;
             as<Vehicle>(car)->lockOnIndex = index;
             const uint32_t bestPointAt = call.reg(v0) + call.reg(s2);
             const uint32_t lockOnPoints2 = element<&TheGame::lockOnPoints>(bestPointAt + 0x3be0);
@@ -3459,6 +3492,10 @@ TMB_ROUTINE(0x14ff58, "UpdateCopSUV__8LauncherP7Vehicle", calls, none)
     uint32_t vehicle3Saved = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &easeFrom = f[12]; // f12
+    uint32_t &easeTo = f[13]; // f13
+    uint32_t &easeRate = f[14]; // f14
+    uint32_t &easeTolerance = f[15]; // f15
     switch (call.from)
     {
     case 0:
@@ -3806,17 +3843,17 @@ relPitch:
 relRoll:
     if (call.callGuest(8, kBoundFAngle, kRelHeading, {argIn64(a0, call.reg64(sp) | 0x8ull)})) return;
 relHeading:
-    f[12] = as<Launcher>(self)->turretAngleX;
-    f[14] = f[20];
-    f[13] = as<LauncherUpdateCopSUVFrame>(call.sp())->aimPitch;
-    f[15] = f[21];
+    easeFrom = as<Launcher>(self)->turretAngleX;
+    easeRate = f[20];
+    easeTo = as<LauncherUpdateCopSUVFrame>(call.sp())->aimPitch;
+    easeTolerance = f[21];
     if (call.callGuest(8, kSmoothEasyInAngle, kPitchEased)) return;
 pitchEased:
     as<Launcher>(self)->turretAngleY = 0;
-    f[14] = f[20];
-    f[12] = as<Launcher>(self)->turretAngleZ;
-    f[15] = f[21];
-    f[13] = as<LauncherUpdateCopSUVFrame>(call.sp())->aimHeading;
+    easeRate = f[20];
+    easeFrom = as<Launcher>(self)->turretAngleZ;
+    easeTolerance = f[21];
+    easeTo = as<LauncherUpdateCopSUVFrame>(call.sp())->aimHeading;
     as<Launcher>(self)->turretAngleX = f[0];
     if (call.callGuest(8, kSmoothEasyInAngle, kHeadingEased)) return;
 headingEased:
@@ -4014,17 +4051,17 @@ closest2:
     relRoll2:
         if (call.callGuest(8, kBoundFAngle, kRelHeading2, {argIn64(a0, call.reg64(sp) | 0x8ull)})) return;
     relHeading2:
-        f[12] = as<Launcher>(self)->turretAngleX;
-        f[14] = f[20];
-        f[13] = as<LauncherUpdateCopSUVFrame>(call.sp())->aimPitch;
-        f[15] = f[21];
+        easeFrom = as<Launcher>(self)->turretAngleX;
+        easeRate = f[20];
+        easeTo = as<LauncherUpdateCopSUVFrame>(call.sp())->aimPitch;
+        easeTolerance = f[21];
         if (call.callGuest(8, kSmoothEasyInAngle, kPitchEased2)) return;
     pitchEased2:
         as<Launcher>(self)->turretAngleY = 0;
-        f[14] = f[20];
-        f[12] = as<Launcher>(self)->turretAngleZ;
-        f[15] = f[21];
-        f[13] = as<LauncherUpdateCopSUVFrame>(call.sp())->aimHeading;
+        easeRate = f[20];
+        easeFrom = as<Launcher>(self)->turretAngleZ;
+        easeTolerance = f[21];
+        easeTo = as<LauncherUpdateCopSUVFrame>(call.sp())->aimHeading;
         as<Launcher>(self)->turretAngleX = f[0];
         goto easeHeading;
     }
@@ -4034,19 +4071,19 @@ noTarget:
     f[21] = c0_02;
     c0_00013 = 0x38d1b717u; // 0.0001f
     f[22] = c0_00013;
-    f[13] = 0u;
+    easeTo = 0u;
     as<Launcher>(self)->specialAimCs = 0;
-    f[14] = c0_02;
-    f[12] = as<Launcher>(self)->turretAngleX;
-    f[15] = c0_00013;
+    easeRate = c0_02;
+    easeFrom = as<Launcher>(self)->turretAngleX;
+    easeTolerance = c0_00013;
     if (call.callGuest(8, kSmoothEasyInAngle, kPitchRelaxed)) return;
 pitchRelaxed:
     as<Launcher>(self)->turretAngleY = f[20];
-    f[13] = f[20];
-    f[12] = as<Launcher>(self)->turretAngleZ;
-    f[14] = f[21];
+    easeTo = f[20];
+    easeFrom = as<Launcher>(self)->turretAngleZ;
+    easeRate = f[21];
     as<Launcher>(self)->turretAngleX = f[0];
-    f[15] = f[22];
+    easeTolerance = f[22];
 easeHeading:
      if (call.callGuest(8, kSmoothEasyInAngle, kHeadingDone)) return;
 headingDone:
@@ -4126,6 +4163,7 @@ TMB_ROUTINE(0x14d3a0, "UpdateEnvWeapon__8LauncherP7Vehicle", calls, none)
     uint32_t launcherSaved = call.reg(s4); // what s4 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &nearestBearing = f[22]; // f22
     [[maybe_unused]] uint8_t *const rdram = call.ram;
     [[maybe_unused]] Runtime *const rt = call.rt;
     switch (call.from)
@@ -4225,7 +4263,7 @@ TMB_ROUTINE(0x14d3a0, "UpdateEnvWeapon__8LauncherP7Vehicle", calls, none)
         const uint32_t envAttackTimer2 = envAttackTimer - 0x1;
         as<Launcher>(static_cast<uint32_t>(launcher))->fireTimer = 0;
         as<Launcher>(static_cast<uint32_t>(launcher))->envAttackTimer = envAttackTimer2;
-        f[22] = 0x40490fdbu; // 3.14159f
+        nearestBearing = 0x40490fdbu; // 3.14159f
         const uint32_t level = fieldAt<&TheGame::level>(gameHigh + 0x3db0);
         levelBelow19 = wide(level) < 0x13ull;
         call.leave(at, 0x447a0000);
@@ -4345,7 +4383,7 @@ turretCar:
         }
         f[21] = f[20];
         call.move(s6, s0);
-        f[22] = f[1];
+        nearestBearing = f[1];
     }
 nextTurretVehicle:
     call.leave(s2, index + 1);
@@ -4406,7 +4444,7 @@ aim:
     pitchEased:
         {
             const uint32_t game3 = sdata->game;
-            f[13] = f[22];
+            f[13] = nearestBearing;
             f[14] = f[21];
             f[15] = f[20];
             const uint32_t junkyardBase5 = game3 + call.reg(s0);
@@ -5446,6 +5484,8 @@ TMB_ROUTINE(0x144ff0, "InitLauncher__8LauncherP7Vehicle", calls, none)
     uint32_t launcher = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &vecY = f[13]; // f13
+    uint32_t &vecZ = f[14]; // f14
     switch (call.from)
     {
     case 0:
@@ -6246,9 +6286,9 @@ weapon1Reversed:
     as<Launcher>(launcher)->weaponAmmo[2] = 2u;
     f[12] = 0u;
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->turretAnglesPtr);
-    f[13] = 0u;
+    vecY = 0u;
     as<Launcher>(launcher)->skillReticleTimer = call.reg(v1);
-    f[14] = 0u;
+    vecZ = 0u;
     as<Launcher>(launcher)->skillInsideTimeMax = call.reg(a1);
     as<Launcher>(launcher)->chargerChargeMax = call.reg(a2);
     as<Launcher>(launcher)->weaponAmmo[1] = slotLoop;
@@ -6281,8 +6321,8 @@ initVec290:
     as<Launcher>(launcher)->derbyArcSide = 0;
     f[12] = f[20];
     as<Launcher>(launcher)->derbyArcTimer = 0;
-    f[13] = f[12];
-    f[14] = f[12];
+    vecY = f[12];
+    vecZ = f[12];
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->aimPointPtr);
     as<Launcher>(launcher)->derbyIdleArcAngle = f[20];
     as<Launcher>(launcher)->towHookReady = 0;
@@ -6509,8 +6549,8 @@ kind20:
         c1_73 = 0x3fdd70a4u; // 1.73f
         f[22] = c1_73;
         f[12] = 0x3f6b851fu; // 0.92f
-        f[13] = c6_94;
-        f[14] = c1_73;
+        vecY = c6_94;
+        vecZ = c1_73;
         as<Launcher>(launcher)->weaponDelay[1] = call.reg(v0);
         as<Launcher>(launcher)->specialRechargeMax = mEDIUM_RECHARGE_MAX;
         call.leave(v1, mEDIUM_RECHARGE_MAX);
@@ -6519,24 +6559,24 @@ kind20:
 kind20Vec3d0:
     f[20] = 0;
     f[12] = 0x3fc8f5c3u; // 1.57f
-    f[13] = f[21];
-    f[14] = f[22];
+    vecY = f[21];
+    vecZ = f[22];
     if (call.callGuest(8, kMathfSetFVector, kKind20Vec3e0, {argIn64(a0, call.reg64(s4))})) return;
 kind20Vec3e0:
     {
         f[25] = 0x40000000u;
         const uint32_t vector = launcher + 0x3f0;
         f[12] = f[20];
-        f[13] = f[20];
-        f[14] = f[20];
+        vecY = f[20];
+        vecZ = f[20];
         call.leave(at, 0x40000000);
         if (call.callGuest(8, kMathfSetFVector, kKind20Vec3f0, {argIn(a0, vector)})) return;
     }
 kind20Vec3f0:
     f[24] = 0x3f8d0e56u; // 1.102f
-    f[13] = 0x410b1687u; // 8.693f
+    vecY = 0x410b1687u; // 8.693f
     call.move(a0, s5);
-    f[14] = 0x402c1893u; // 2.689f
+    vecZ = 0x402c1893u; // 2.689f
     f[23] = 0xc093ef9eu; // -4.623f
     f[12] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind20Vec400)) return;
@@ -6544,8 +6584,8 @@ kind20Vec400:
     {
         f[22] = 0x4063d70au; // 3.56f
         f[12] = 0xc07a1cacu; // -3.908f
-        f[13] = 0xc0c1f3b6u; // -6.061f
-        f[14] = 0x3ef9db23u; // 0.488f
+        vecY = 0xc0c1f3b6u; // -6.061f
+        vecZ = 0x3ef9db23u; // 0.488f
         f[21] = 0x41000000u;
         const uint64_t vector27 = call.reg64(s6);
         call.leave(at, 0x41000000);
@@ -6553,65 +6593,65 @@ kind20Vec400:
     }
 kind20Vec410:
     f[12] = 0x407d9168u; // 3.962f
-    f[13] = 0xc0c71aa0u; // -6.222f
-    f[14] = 0x3f01cac1u; // 0.507f
+    vecY = 0xc0c71aa0u; // -6.222f
+    vecZ = 0x3f01cac1u; // 0.507f
     if (call.callGuest(8, kMathfSetFVector, kKind20Vec420, {argIn64(a0, call.reg64(s7))})) return;
 kind20Vec420:
     f[12] = 0x407c5a1du; // 3.943f
-    f[13] = 0x40bce560u; // 5.903f
-    f[14] = 0x3f4e147bu; // 0.805f
+    vecY = 0x40bce560u; // 5.903f
+    vecZ = 0x3f4e147bu; // 0.805f
     if (call.callGuest(8, kMathfSetFVector, kKind20Vec450, {argIn64(a0, call.reg64(fp))})) return;
 kind20Vec450:
-    f[13] = 0xc0c01893u; // -6.003f
+    vecY = 0xc0c01893u; // -6.003f
     f[12] = f[20];
-    f[14] = 0xbe3020c5u; // -0.172f
+    vecZ = 0xbe3020c5u; // -0.172f
     if (call.callGuest(8, kMathfSetFVector, kKind20Vec430, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec430Ptr)})) return;
 kind20Vec430:
     f[12] = 0x3d883127u; // 0.0665f
-    f[14] = f[25];
-    f[13] = 0xc007be77u; // -2.121f
+    vecZ = f[25];
+    vecY = 0xc007be77u; // -2.121f
     if (call.callGuest(8, kMathfSetFVector, kKind20Vec460, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec460Ptr)})) return;
 kind20Vec460:
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec4a0Ptr);
     f[12] = f[24];
-    f[13] = f[23];
-    f[14] = f[22];
+    vecY = f[23];
+    vecZ = f[22];
     if (call.callGuest(8, kMathfSetFVector, kKind20Vec4a0)) return;
 kind20Vec4a0:
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec4b0Ptr);
     f[12] = f[20];
-    f[13] = f[21];
-    f[14] = f[20];
+    vecY = f[21];
+    vecZ = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind20Vec4b0)) return;
 kind20Vec4b0:
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->launchPointPtr);
     f[12] = f[24];
-    f[13] = f[23];
-    f[14] = f[22];
+    vecY = f[23];
+    vecZ = f[22];
     if (call.callGuest(8, kMathfSetFVector, kKind20Vec4c0)) return;
 kind20Vec4c0:
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec4d0Ptr);
-    f[13] = f[21];
-    f[14] = f[25];
+    vecY = f[21];
+    vecZ = f[25];
     f[12] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind20Vec4d0)) return;
 kind20Vec4d0:
     {
-        f[13] = 0xc114c49cu; // -9.298f
+        vecY = 0xc114c49cu; // -9.298f
         f[12] = f[20];
-        f[14] = 0xbf800000u;
+        vecZ = 0xbf800000u;
         const uint32_t vec4e0Ptr = as<LauncherInitLauncherFrame>(call.sp())->vec4e0Ptr;
         call.leave(at, 0xbf800000u);
         if (call.callGuest(8, kMathfSetFVector, kKind20Vec4e0, {argIn(a0, vec4e0Ptr)})) return;
     }
 kind20Vec4e0:
-    f[14] = 0x4023126fu; // 2.548f
+    vecZ = 0x4023126fu; // 2.548f
     f[12] = f[20];
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec310Ptr);
-    f[13] = f[20];
+    vecY = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind20Vec310)) return;
 kind20Vec310:
-    f[14] = 0xbfceb852u; // -1.615f
+    vecZ = 0xbfceb852u; // -1.615f
     f[12] = f[20];
     goto commonVector;
 kind40:
@@ -6622,9 +6662,9 @@ kind40:
         c2_976 = 0x403e76c9u; // 2.976f
         f[22] = c2_976;
         const uint32_t fAST_RECHARGE_MAX = sdata->FAST_RECHARGE_MAX;
-        f[13] = c3_624;
+        vecY = c3_624;
         f[12] = 0x3edcac08u; // 0.431f
-        f[14] = c2_976;
+        vecZ = c2_976;
         as<Launcher>(launcher)->specialRechargeMax = fAST_RECHARGE_MAX;
         call.leave(v0, fAST_RECHARGE_MAX);
         if (call.callGuest(8, kMathfSetFVector, kKind40Vec3d0, {argIn64(a0, vector13)})) return;
@@ -6633,8 +6673,8 @@ kind40Vec3d0:
     {
         f[20] = 0;
         f[12] = 0xbee7ef9eu; // -0.453f
-        f[13] = f[21];
-        f[14] = f[22];
+        vecY = f[21];
+        vecZ = f[22];
         f[24] = 0x40000000u;
         f[23] = 0x3c84b5ddu; // 0.0162f
         const uint64_t vector20 = call.reg64(s4);
@@ -6645,60 +6685,60 @@ kind40Vec3e0:
     f[22] = 0xc095999au; // -4.675f
     call.move(a0, s5);
     f[12] = f[20];
-    f[13] = f[20];
-    f[14] = f[24];
+    vecY = f[20];
+    vecZ = f[24];
     if (call.callGuest(8, kMathfSetFVector, kKind40Vec400)) return;
 kind40Vec400:
     f[21] = 0x408ced91u; // 4.404f
     f[12] = 0x408b9581u; // 4.362f
-    f[13] = 0xc0ce353fu; // -6.444f
-    f[14] = 0x400fced9u; // 2.247f
+    vecY = 0xc0ce353fu; // -6.444f
+    vecZ = 0x400fced9u; // 2.247f
     if (call.callGuest(8, kMathfSetFVector, kKind40Vec410, {argIn64(a0, call.reg64(s6))})) return;
 kind40Vec410:
     f[12] = 0xc08d1687u; // -4.409f
-    f[13] = 0xc0ce7efau; // -6.453f
-    f[14] = 0x40158106u; // 2.336f
+    vecY = 0xc0ce7efau; // -6.453f
+    vecZ = 0x40158106u; // 2.336f
     if (call.callGuest(8, kMathfSetFVector, kKind40Vec420, {argIn64(a0, call.reg64(s7))})) return;
 kind40Vec420:
     f[12] = 0x4099b22du; // 4.803f
-    f[13] = 0x3e8ac083u; // 0.271f
-    f[14] = 0x3f64dd2fu; // 0.894f
+    vecY = 0x3e8ac083u; // 0.271f
+    vecZ = 0x3f64dd2fu; // 0.894f
     if (call.callGuest(8, kMathfSetFVector, kKind40Vec450, {argIn64(a0, call.reg64(fp))})) return;
 kind40Vec450:
     f[12] = 0x3e570a3du; // 0.21f
-    f[13] = 0xc13d8937u; // -11.846f
-    f[14] = 0x3fda7efau; // 1.707f
+    vecY = 0xc13d8937u; // -11.846f
+    vecZ = 0x3fda7efau; // 1.707f
     if (call.callGuest(8, kMathfSetFVector, kKind40Vec430, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec430Ptr)})) return;
 kind40Vec430:
     f[12] = 0x3dbb98c8u; // 0.0916f
-    f[13] = 0x41079168u; // 8.473f
-    f[14] = 0x40684189u; // 3.629f
+    vecY = 0x41079168u; // 8.473f
+    vecZ = 0x40684189u; // 3.629f
     if (call.callGuest(8, kMathfSetFVector, kKind40Vec460, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec460Ptr)})) return;
 kind40Vec460:
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec4a0Ptr);
     f[12] = f[23];
-    f[13] = f[22];
-    f[14] = f[21];
+    vecY = f[22];
+    vecZ = f[21];
     if (call.callGuest(8, kMathfSetFVector, kKind40Vec4a0)) return;
 kind40Vec4a0:
     {
-        f[13] = 0x40c00000u;
+        vecY = 0x40c00000u;
         f[12] = f[20];
         const uint32_t vec4b0Ptr = as<LauncherInitLauncherFrame>(call.sp())->vec4b0Ptr;
-        f[14] = f[20];
+        vecZ = f[20];
         call.leave(at, 0x40c00000);
         if (call.callGuest(8, kMathfSetFVector, kKind40Vec4b0, {argIn(a0, vec4b0Ptr)})) return;
     }
 kind40Vec4b0:
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->launchPointPtr);
     f[12] = f[23];
-    f[13] = f[22];
-    f[14] = f[21];
+    vecY = f[22];
+    vecZ = f[21];
     if (call.callGuest(8, kMathfSetFVector, kKind40Vec4c0)) return;
 kind40Vec4c0:
     {
-        f[13] = 0x41000000u;
-        f[14] = f[24];
+        vecY = 0x41000000u;
+        vecZ = f[24];
         const uint32_t vec4d0Ptr = as<LauncherInitLauncherFrame>(call.sp())->vec4d0Ptr;
         f[12] = f[20];
         call.leave(at, 0x41000000);
@@ -6706,20 +6746,20 @@ kind40Vec4c0:
     }
 kind40Vec4d0:
     {
-        f[13] = 0xc114c49cu; // -9.298f
+        vecY = 0xc114c49cu; // -9.298f
         f[12] = f[20];
-        f[14] = 0xbf800000u;
+        vecZ = 0xbf800000u;
         const uint32_t vec4e0Ptr2 = as<LauncherInitLauncherFrame>(call.sp())->vec4e0Ptr;
         call.leave(at, 0xbf800000u);
         if (call.callGuest(8, kMathfSetFVector, kKind40Vec4e0, {argIn(a0, vec4e0Ptr2)})) return;
     }
 kind40Vec4e0:
-    f[13] = 0xbead9168u; // -0.339f
+    vecY = 0xbead9168u; // -0.339f
     f[12] = f[20];
-    f[14] = 0x4035a1cbu; // 2.838f
+    vecZ = 0x4035a1cbu; // 2.838f
     if (call.callGuest(8, kMathfSetFVector, kKind40Vec310, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec310Ptr)})) return;
 kind40Vec310:
-    f[14] = 0xc0018937u; // -2.024f
+    vecZ = 0xc0018937u; // -2.024f
     f[12] = f[20];
     goto commonVector;
 kind60:
@@ -6731,8 +6771,8 @@ kind60:
         c2_798 = 0x4033126fu; // 2.798f
         f[22] = c2_798;
         f[12] = 0x3fb872b0u; // 1.441f
-        f[13] = c7_353;
-        f[14] = c2_798;
+        vecY = c7_353;
+        vecZ = c2_798;
         as<Launcher>(launcher)->weaponDelay[1] = call.reg(v0);
         as<Launcher>(launcher)->specialRechargeMax = mEDIUM_RECHARGE_MAX2;
         call.leave(v1, mEDIUM_RECHARGE_MAX2);
@@ -6741,94 +6781,94 @@ kind60:
 kind60Vec3d0:
     f[20] = 0;
     f[12] = 0x3f795810u; // 0.974f
-    f[13] = f[21];
-    f[14] = f[22];
+    vecY = f[21];
+    vecZ = f[22];
     if (call.callGuest(8, kMathfSetFVector, kKind60Vec3e0, {argIn64(a0, call.reg64(s4))})) return;
 kind60Vec3e0:
     f[23] = 0xbf789375u; // -0.971f
     call.leave(a0, launcher + 0x3f0);
     f[12] = f[20];
-    f[13] = f[20];
-    f[14] = f[20];
+    vecY = f[20];
+    vecZ = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind60Vec3f0)) return;
 kind60Vec3f0:
     f[22] = 0xc0e7ced9u; // -7.244f
     f[12] = 0x4076e979u; // 3.858f
-    f[13] = 0x3f6ac083u; // 0.917f
-    f[14] = 0x3f3c6a7fu; // 0.736f
+    vecY = 0x3f6ac083u; // 0.917f
+    vecZ = 0x3f3c6a7fu; // 0.736f
     f[21] = 0x40b38d50u; // 5.611f
     if (call.callGuest(8, kMathfSetFVector, kKind60Vec400, {argIn64(a0, call.reg64(s5))})) return;
 kind60Vec400:
     f[12] = 0x3f9d0e56u; // 1.227f
-    f[13] = 0xc0e645a2u; // -7.196f
-    f[14] = 0x40b7a5e3u; // 5.739f
+    vecY = 0xc0e645a2u; // -7.196f
+    vecZ = 0x40b7a5e3u; // 5.739f
     if (call.callGuest(8, kMathfSetFVector, kKind60Vec410, {argIn64(a0, call.reg64(s6))})) return;
 kind60Vec410:
     f[12] = 0x40aa8f5cu; // 5.33f
-    f[13] = 0xc0af4396u; // -5.477f
-    f[14] = 0x403570a4u; // 2.835f
+    vecY = 0xc0af4396u; // -5.477f
+    vecZ = 0x403570a4u; // 2.835f
     if (call.callGuest(8, kMathfSetFVector, kKind60Vec420, {argIn64(a0, call.reg64(s7))})) return;
 kind60Vec420:
     f[12] = 0xc0928f5cu; // -4.58f
-    f[13] = 0xc0b29fbeu; // -5.582f
-    f[14] = 0x403f0a3du; // 2.985f
+    vecY = 0xc0b29fbeu; // -5.582f
+    vecZ = 0x403f0a3du; // 2.985f
     if (call.callGuest(8, kMathfSetFVector, kKind60Vec450, {argIn64(a0, call.reg64(fp))})) return;
 kind60Vec450:
     f[12] = 0x3e87ae14u; // 0.265f
-    f[13] = 0xc12bd70au; // -10.74f
-    f[14] = 0x4075e354u; // 3.842f
+    vecY = 0xc12bd70au; // -10.74f
+    vecZ = 0x4075e354u; // 3.842f
     if (call.callGuest(8, kMathfSetFVector, kKind60Vec430, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec430Ptr)})) return;
 kind60Vec430:
     f[12] = 0xc0f126e9u; // -7.536f
-    f[13] = 0xc0f9c28fu; // -7.805f
-    f[14] = 0x3f45a1cbu; // 0.772f
+    vecY = 0xc0f9c28fu; // -7.805f
+    vecZ = 0x3f45a1cbu; // 0.772f
     if (call.callGuest(8, kMathfSetFVector, kKind60Vec460, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec460Ptr)})) return;
 kind60Vec460:
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec4a0Ptr);
     f[12] = f[23];
-    f[13] = f[22];
-    f[14] = f[21];
+    vecY = f[22];
+    vecZ = f[21];
     if (call.callGuest(8, kMathfSetFVector, kKind60Vec4a0)) return;
 kind60Vec4a0:
     {
-        f[13] = 0x40c00000u;
+        vecY = 0x40c00000u;
         f[12] = f[20];
         const uint32_t vec4b0Ptr2 = as<LauncherInitLauncherFrame>(call.sp())->vec4b0Ptr;
-        f[14] = f[20];
+        vecZ = f[20];
         call.leave(at, 0x40c00000);
         if (call.callGuest(8, kMathfSetFVector, kKind60Vec4b0, {argIn(a0, vec4b0Ptr2)})) return;
     }
 kind60Vec4b0:
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->launchPointPtr);
     f[12] = f[23];
-    f[13] = f[22];
-    f[14] = f[21];
+    vecY = f[22];
+    vecZ = f[21];
     if (call.callGuest(8, kMathfSetFVector, kKind60Vec4c0)) return;
 kind60Vec4c0:
     {
-        f[13] = 0x41000000u;
+        vecY = 0x41000000u;
         f[12] = f[20];
-        f[14] = 0x40000000u;
+        vecZ = 0x40000000u;
         const uint32_t vec4d0Ptr2 = as<LauncherInitLauncherFrame>(call.sp())->vec4d0Ptr;
         call.leave(at, 0x40000000);
         if (call.callGuest(8, kMathfSetFVector, kKind60Vec4d0, {argIn(a0, vec4d0Ptr2)})) return;
     }
 kind60Vec4d0:
     {
-        f[13] = 0xc115be77u; // -9.359f
+        vecY = 0xc115be77u; // -9.359f
         f[12] = f[20];
-        f[14] = 0xc0000000u;
+        vecZ = 0xc0000000u;
         const uint32_t vec4e0Ptr3 = as<LauncherInitLauncherFrame>(call.sp())->vec4e0Ptr;
         call.leave(at, 0xc0000000u);
         if (call.callGuest(8, kMathfSetFVector, kKind60Vec4e0, {argIn(a0, vec4e0Ptr3)})) return;
     }
 kind60Vec4e0:
-    f[13] = 0xbf7f3b64u; // -0.997f
+    vecY = 0xbf7f3b64u; // -0.997f
     f[12] = f[20];
-    f[14] = 0x40af9581u; // 5.487f
+    vecZ = 0x40af9581u; // 5.487f
     if (call.callGuest(8, kMathfSetFVector, kKind60Vec310, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec310Ptr)})) return;
 kind60Vec310:
-    f[14] = 0xbff8f5c3u; // -1.945f
+    vecZ = 0xbff8f5c3u; // -1.945f
     f[12] = f[20];
     goto commonVector;
 kind80:
@@ -6842,102 +6882,102 @@ kind80:
         f[12] = c2_672;
         c2_731 = 0x402ec8b4u; // 2.731f
         f[23] = c2_731;
-        f[13] = c3_929;
+        vecY = c3_929;
         as<Launcher>(launcher)->specialRechargeMax = mEDIUM_RECHARGE_MAX3;
         f[20] = 0;
-        f[14] = c2_731;
+        vecZ = c2_731;
         call.leave(v0, mEDIUM_RECHARGE_MAX3);
         if (call.callGuest(8, kMathfSetFVector, kKind80Vec3d0, {argIn64(a0, vector15)})) return;
     }
 kind80Vec3d0:
     f[24] = 0xbedd2f1bu; // -0.432f
     f[12] = f[21];
-    f[13] = f[22];
+    vecY = f[22];
     call.move(a0, s4);
-    f[14] = f[23];
+    vecZ = f[23];
     if (call.callGuest(8, kMathfSetFVector, kKind80Vec3e0)) return;
 kind80Vec3e0:
     f[22] = 0x40816873u; // 4.044f
     call.leave(a0, launcher + 0x3f0);
     f[12] = f[20];
-    f[13] = f[20];
-    f[14] = f[20];
+    vecY = f[20];
+    vecZ = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind80Vec3f0)) return;
 kind80Vec3f0:
     {
         f[21] = 0x41000000u;
         f[12] = 0x4076e979u; // 3.858f
-        f[13] = 0x3f6ac083u; // 0.917f
-        f[14] = 0x3f3c6a7fu; // 0.736f
+        vecY = 0x3f6ac083u; // 0.917f
+        vecZ = 0x3f3c6a7fu; // 0.736f
         const uint64_t vector23 = call.reg64(s5);
         call.leave(at, 0x41000000);
         if (call.callGuest(8, kMathfSetFVector, kKind80Vec400, {argIn64(a0, vector23)})) return;
     }
 kind80Vec400:
     f[12] = 0x3f75c28fu; // 0.96f
-    f[13] = 0xbf0978d5u; // -0.537f
-    f[14] = 0x4066147bu; // 3.595f
+    vecY = 0xbf0978d5u; // -0.537f
+    vecZ = 0x4066147bu; // 3.595f
     if (call.callGuest(8, kMathfSetFVector, kKind80Vec410, {argIn64(a0, call.reg64(s6))})) return;
 kind80Vec410:
     f[12] = 0xc083a5e3u; // -4.114f
-    f[13] = 0x40191687u; // 2.392f
-    f[14] = 0x3f8147aeu; // 1.01f
+    vecY = 0x40191687u; // 2.392f
+    vecZ = 0x3f8147aeu; // 1.01f
     if (call.callGuest(8, kMathfSetFVector, kKind80Vec420, {argIn64(a0, call.reg64(s7))})) return;
 kind80Vec420:
     f[12] = 0x407b9581u; // 3.931f
-    f[13] = 0x401f8d50u; // 2.493f
-    f[14] = 0x3f824dd3u; // 1.018f
+    vecY = 0x401f8d50u; // 2.493f
+    vecZ = 0x3f824dd3u; // 1.018f
     if (call.callGuest(8, kMathfSetFVector, kKind80Vec450, {argIn64(a0, call.reg64(fp))})) return;
 kind80Vec450:
     f[12] = 0x3ec51eb8u; // 0.385f
-    f[13] = 0xc1110a3du; // -9.065f
-    f[14] = 0x400947aeu; // 2.145f
+    vecY = 0xc1110a3du; // -9.065f
+    vecZ = 0x400947aeu; // 2.145f
     if (call.callGuest(8, kMathfSetFVector, kKind80Vec430, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec430Ptr)})) return;
 kind80Vec430:
     f[12] = 0xc09ca3d7u; // -4.895f
-    f[13] = 0xc101f7cfu; // -8.123f
-    f[14] = 0x3fa47ae1u; // 1.285f
+    vecY = 0xc101f7cfu; // -8.123f
+    vecZ = 0x3fa47ae1u; // 1.285f
     if (call.callGuest(8, kMathfSetFVector, kKind80Vec460, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec460Ptr)})) return;
 kind80Vec460:
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec4a0Ptr);
     f[12] = f[20];
-    f[13] = f[24];
-    f[14] = f[22];
+    vecY = f[24];
+    vecZ = f[22];
     if (call.callGuest(8, kMathfSetFVector, kKind80Vec4a0)) return;
 kind80Vec4a0:
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec4b0Ptr);
     f[12] = f[20];
-    f[13] = f[21];
-    f[14] = f[20];
+    vecY = f[21];
+    vecZ = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind80Vec4b0)) return;
 kind80Vec4b0:
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->launchPointPtr);
-    f[13] = f[24];
-    f[14] = f[22];
+    vecY = f[24];
+    vecZ = f[22];
     f[12] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind80Vec4c0)) return;
 kind80Vec4c0:
     {
-        f[14] = 0x40000000u;
-        f[13] = f[21];
+        vecZ = 0x40000000u;
+        vecY = f[21];
         const uint32_t vec4d0Ptr3 = as<LauncherInitLauncherFrame>(call.sp())->vec4d0Ptr;
         f[12] = f[20];
         call.leave(at, 0x40000000);
         if (call.callGuest(8, kMathfSetFVector, kKind80Vec4d0, {argIn(a0, vec4d0Ptr3)})) return;
     }
 kind80Vec4d0:
-    f[13] = 0xc0f7ae14u; // -7.74f
+    vecY = 0xc0f7ae14u; // -7.74f
     f[12] = f[20];
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec4e0Ptr);
-    f[14] = f[20];
+    vecZ = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind80Vec4e0)) return;
 kind80Vec4e0:
-    f[13] = 0xbfd3f7cfu; // -1.656f
+    vecY = 0xbfd3f7cfu; // -1.656f
     f[12] = f[20];
-    f[14] = 0x404a9fbeu; // 3.166f
+    vecZ = 0x404a9fbeu; // 3.166f
     if (call.callGuest(8, kMathfSetFVector, kKind80Vec310, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec310Ptr)})) return;
 kind80Vec310:
-    f[14] = 0xbf63126fu; // -0.887f
+    vecZ = 0xbf63126fu; // -0.887f
     f[12] = f[20];
     goto commonVector;
 kindA0:
@@ -6951,85 +6991,85 @@ kindA0:
         c0_966 = 0x3f774bc7u; // 0.966f
         f[21] = c0_966;
         f[12] = cminus3_117;
-        f[13] = cminus1_468;
+        vecY = cminus1_468;
         as<Launcher>(launcher)->specialRechargeMax = specialRechargeMax;
         f[20] = 0;
-        f[14] = c0_966;
+        vecZ = c0_966;
         call.leave(v0, specialRechargeMax);
         if (call.callGuest(8, kMathfSetFVector, kKindA0Vec3d0, {argIn64(a0, vector16)})) return;
     }
 kindA0Vec3d0:
     f[24] = 0x4072f1aau; // 3.796f
     f[12] = f[22];
-    f[13] = f[23];
-    f[14] = f[21];
+    vecY = f[23];
+    vecZ = f[21];
     if (call.callGuest(8, kMathfSetFVector, kKindA0Vec3e0, {argIn64(a0, call.reg64(s4))})) return;
 kindA0Vec3e0:
     f[23] = 0xc041db23u; // -3.029f
     call.leave(a0, launcher + 0x3f0);
     f[12] = f[20];
-    f[13] = f[20];
-    f[14] = f[20];
+    vecY = f[20];
+    vecZ = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKindA0Vec3f0)) return;
 kindA0Vec3f0:
     f[22] = 0x3fd8f5c3u; // 1.695f
     call.move(a0, s5);
     f[12] = f[20];
-    f[13] = f[20];
-    f[14] = f[20];
+    vecY = f[20];
+    vecZ = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKindA0Vec400)) return;
 kindA0Vec400:
     {
         f[21] = 0x41000000u;
-        f[13] = 0xc00ab021u; // -2.167f
+        vecY = 0xc00ab021u; // -2.167f
         const uint64_t vector28 = call.reg64(s6);
-        f[14] = 0x4056a7f0u; // 3.354f
+        vecZ = 0x4056a7f0u; // 3.354f
         f[12] = f[20];
         call.leave(at, 0x41000000);
         if (call.callGuest(8, kMathfSetFVector, kKindA0Vec410, {argIn64(a0, vector28)})) return;
     }
 kindA0Vec410:
     f[12] = 0x404d1eb8u; // 3.205f
-    f[13] = 0x40af74bcu; // 5.483f
-    f[14] = 0x3fa70a3du; // 1.305f
+    vecY = 0x40af74bcu; // 5.483f
+    vecZ = 0x3fa70a3du; // 1.305f
     if (call.callGuest(8, kMathfSetFVector, kKindA0Vec420, {argIn64(a0, call.reg64(s7))})) return;
 kindA0Vec420:
     f[12] = 0xc0759168u; // -3.837f
-    f[13] = 0x40bbe76du; // 5.872f
-    f[14] = 0x3f872b02u; // 1.056f
+    vecY = 0x40bbe76du; // 5.872f
+    vecZ = 0x3f872b02u; // 1.056f
     if (call.callGuest(8, kMathfSetFVector, kKindA0Vec450, {argIn64(a0, call.reg64(fp))})) return;
 kindA0Vec450:
     f[12] = 0x3da5e354u; // 0.081f
-    f[13] = 0xbf30e560u; // -0.691f
-    f[14] = 0x40391687u; // 2.892f
+    vecY = 0xbf30e560u; // -0.691f
+    vecZ = 0x40391687u; // 2.892f
     if (call.callGuest(8, kMathfSetFVector, kKindA0Vec430, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec430Ptr)})) return;
 kindA0Vec430:
     f[12] = 0x4082f1aau; // 4.092f
-    f[13] = 0x3f5ef9dbu; // 0.871f
-    f[14] = 0x3f591687u; // 0.848f
+    vecY = 0x3f5ef9dbu; // 0.871f
+    vecZ = 0x3f591687u; // 0.848f
     if (call.callGuest(8, kMathfSetFVector, kKindA0Vec460, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec460Ptr)})) return;
 kindA0Vec460:
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec4a0Ptr);
     f[12] = f[24];
-    f[13] = f[23];
-    f[14] = f[22];
+    vecY = f[23];
+    vecZ = f[22];
     if (call.callGuest(8, kMathfSetFVector, kKindA0Vec4a0)) return;
 kindA0Vec4a0:
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec4b0Ptr);
     f[12] = f[20];
-    f[13] = f[21];
-    f[14] = f[20];
+    vecY = f[21];
+    vecZ = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKindA0Vec4b0)) return;
 kindA0Vec4b0:
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->launchPointPtr);
     f[12] = f[24];
-    f[13] = f[23];
-    f[14] = f[22];
+    vecY = f[23];
+    vecZ = f[22];
     if (call.callGuest(8, kMathfSetFVector, kKindA0Vec4c0)) return;
 kindA0Vec4c0:
     {
-        f[14] = 0x40000000u;
-        f[13] = f[21];
+        vecZ = 0x40000000u;
+        vecY = f[21];
         const uint32_t vec4d0Ptr4 = as<LauncherInitLauncherFrame>(call.sp())->vec4d0Ptr;
         f[12] = f[20];
         call.leave(at, 0x40000000);
@@ -7037,21 +7077,21 @@ kindA0Vec4c0:
     }
 kindA0Vec4d0:
     {
-        f[13] = 0xc10add2fu; // -8.679f
+        vecY = 0xc10add2fu; // -8.679f
         f[12] = f[20];
-        f[14] = 0xbfc00000u;
+        vecZ = 0xbfc00000u;
         const uint32_t vec4e0Ptr4 = as<LauncherInitLauncherFrame>(call.sp())->vec4e0Ptr;
         call.leave(at, 0xbfc00000u);
         if (call.callGuest(8, kMathfSetFVector, kKindA0Vec4e0, {argIn(a0, vec4e0Ptr4)})) return;
     }
 kindA0Vec4e0:
-    f[14] = 0x4050d4feu; // 3.263f
+    vecZ = 0x4050d4feu; // 3.263f
     f[12] = f[20];
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec310Ptr);
-    f[13] = f[20];
+    vecY = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKindA0Vec310)) return;
 kindA0Vec310:
-    f[14] = 0xc00cdd2fu; // -2.201f
+    vecZ = 0xc00cdd2fu; // -2.201f
     f[12] = f[20];
     goto commonVector;
 kindC0:
@@ -7062,9 +7102,9 @@ kindC0:
         c0_352 = 0x3eb43958u; // 0.352f
         f[22] = c0_352;
         const uint32_t sLOW_RECHARGE_MAX = sdata->SLOW_RECHARGE_MAX;
-        f[13] = c9_419;
+        vecY = c9_419;
         f[12] = 0x409b9581u; // 4.862f
-        f[14] = c0_352;
+        vecZ = c0_352;
         as<Launcher>(launcher)->specialRechargeMax = sLOW_RECHARGE_MAX;
         call.leave(v0, sLOW_RECHARGE_MAX);
         if (call.callGuest(8, kMathfSetFVector, kKindC0Vec3d0, {argIn64(a0, vector17)})) return;
@@ -7072,94 +7112,94 @@ kindC0:
 kindC0Vec3d0:
     f[20] = 0;
     f[12] = 0xc09ae979u; // -4.841f
-    f[13] = f[21];
-    f[14] = f[22];
+    vecY = f[21];
+    vecZ = f[22];
     if (call.callGuest(8, kMathfSetFVector, kKindC0Vec3e0, {argIn64(a0, call.reg64(s4))})) return;
 kindC0Vec3e0:
     f[23] = 0xc09c3958u; // -4.882f
     call.leave(a0, launcher + 0x3f0);
     f[12] = f[20];
-    f[13] = f[20];
-    f[14] = f[20];
+    vecY = f[20];
+    vecZ = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKindC0Vec3f0)) return;
 kindC0Vec3f0:
     f[22] = 0x3bc49ba6u; // 0.006f
     f[12] = 0xc0dd4fdfu; // -6.916f
-    f[13] = 0x40c08312u; // 6.016f
-    f[14] = 0x410a9fbeu; // 8.664f
+    vecY = 0x40c08312u; // 6.016f
+    vecZ = 0x410a9fbeu; // 8.664f
     f[21] = 0x40675c29u; // 3.615f
     if (call.callGuest(8, kMathfSetFVector, kKindC0Vec400, {argIn64(a0, call.reg64(s5))})) return;
 kindC0Vec400:
     f[12] = 0x40a50e56u; // 5.158f
-    f[13] = 0xc0aaf1aau; // -5.342f
-    f[14] = 0x3f358106u; // 0.709f
+    vecY = 0xc0aaf1aau; // -5.342f
+    vecZ = 0x3f358106u; // 0.709f
     if (call.callGuest(8, kMathfSetFVector, kKindC0Vec410, {argIn64(a0, call.reg64(s6))})) return;
 kindC0Vec410:
     f[12] = 0xc0ad47aeu; // -5.415f
-    f[13] = 0xc0a451ecu; // -5.135f
-    f[14] = 0x3f36872bu; // 0.713f
+    vecY = 0xc0a451ecu; // -5.135f
+    vecZ = 0x3f36872bu; // 0.713f
     if (call.callGuest(8, kMathfSetFVector, kKindC0Vec420, {argIn64(a0, call.reg64(s7))})) return;
 kindC0Vec420:
     f[12] = 0x40a3ae14u; // 5.115f
-    f[13] = 0x3f0ac083u; // 0.542f
-    f[14] = 0x402570a4u; // 2.585f
+    vecY = 0x3f0ac083u; // 0.542f
+    vecZ = 0x402570a4u; // 2.585f
     if (call.callGuest(8, kMathfSetFVector, kKindC0Vec450, {argIn64(a0, call.reg64(fp))})) return;
 kindC0Vec450:
     f[12] = 0xc0b5c28fu; // -5.68f
-    f[13] = 0xc0234396u; // -2.551f
-    f[14] = 0x400c8b44u; // 2.196f
+    vecY = 0xc0234396u; // -2.551f
+    vecZ = 0x400c8b44u; // 2.196f
     if (call.callGuest(8, kMathfSetFVector, kKindC0Vec430, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec430Ptr)})) return;
 kindC0Vec430:
     f[12] = 0x40aa2d0eu; // 5.318f
-    f[13] = 0xc004dd2fu; // -2.076f
-    f[14] = 0x400ab021u; // 2.167f
+    vecY = 0xc004dd2fu; // -2.076f
+    vecZ = 0x400ab021u; // 2.167f
     if (call.callGuest(8, kMathfSetFVector, kKindC0Vec460, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec460Ptr)})) return;
 kindC0Vec460:
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec4a0Ptr);
     f[12] = f[23];
-    f[13] = f[22];
-    f[14] = f[21];
+    vecY = f[22];
+    vecZ = f[21];
     if (call.callGuest(8, kMathfSetFVector, kKindC0Vec4a0)) return;
 kindC0Vec4a0:
     {
-        f[13] = 0x40c00000u;
+        vecY = 0x40c00000u;
         f[12] = f[20];
         const uint32_t vec4b0Ptr3 = as<LauncherInitLauncherFrame>(call.sp())->vec4b0Ptr;
-        f[14] = f[20];
+        vecZ = f[20];
         call.leave(at, 0x40c00000);
         if (call.callGuest(8, kMathfSetFVector, kKindC0Vec4b0, {argIn(a0, vec4b0Ptr3)})) return;
     }
 kindC0Vec4b0:
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->launchPointPtr);
     f[12] = f[23];
-    f[13] = f[22];
-    f[14] = f[21];
+    vecY = f[22];
+    vecZ = f[21];
     if (call.callGuest(8, kMathfSetFVector, kKindC0Vec4c0)) return;
 kindC0Vec4c0:
     {
-        f[13] = 0x41000000u;
+        vecY = 0x41000000u;
         f[12] = f[20];
-        f[14] = 0x40000000u;
+        vecZ = 0x40000000u;
         const uint32_t vec4d0Ptr5 = as<LauncherInitLauncherFrame>(call.sp())->vec4d0Ptr;
         call.leave(at, 0x40000000);
         if (call.callGuest(8, kMathfSetFVector, kKindC0Vec4d0, {argIn(a0, vec4d0Ptr5)})) return;
     }
 kindC0Vec4d0:
     {
-        f[13] = 0xc11d6042u; // -9.836f
+        vecY = 0xc11d6042u; // -9.836f
         f[12] = f[20];
-        f[14] = 0xc0600000u;
+        vecZ = 0xc0600000u;
         const uint32_t vec4e0Ptr5 = as<LauncherInitLauncherFrame>(call.sp())->vec4e0Ptr;
         call.leave(at, 0xc0600000u);
         if (call.callGuest(8, kMathfSetFVector, kKindC0Vec4e0, {argIn(a0, vec4e0Ptr5)})) return;
     }
 kindC0Vec4e0:
-    f[13] = 0x404e147bu; // 3.22f
+    vecY = 0x404e147bu; // 3.22f
     f[12] = f[20];
-    f[14] = 0x4080c49cu; // 4.024f
+    vecZ = 0x4080c49cu; // 4.024f
     if (call.callGuest(8, kMathfSetFVector, kKindC0Vec310, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec310Ptr)})) return;
 kindC0Vec310:
-    f[14] = 0xc031ba5eu; // -2.777f
+    vecZ = 0xc031ba5eu; // -2.777f
     f[12] = f[20];
     goto commonVector;
 kindE0:
@@ -7173,9 +7213,9 @@ kindE0:
         c1_79 = 0x3fe51eb8u; // 1.79f
         f[23] = c1_79;
         f[12] = c3_788;
-        f[13] = cminus0_766;
+        vecY = cminus0_766;
         as<Launcher>(launcher)->specialRechargeMax = call.reg(v0);
-        f[14] = c1_79;
+        vecZ = c1_79;
         as<Launcher>(launcher)->weaponDelay[1] = hAL_LAUNCH_DELAY;
         call.leave(v1, hAL_LAUNCH_DELAY);
         if (call.callGuest(8, kMathfSetFVector, kKindE0Vec3d0, {argIn64(a0, vector18)})) return;
@@ -7183,21 +7223,21 @@ kindE0:
 kindE0Vec3d0:
     f[20] = 0;
     f[12] = f[21];
-    f[13] = f[22];
-    f[14] = f[23];
+    vecY = f[22];
+    vecZ = f[23];
     if (call.callGuest(8, kMathfSetFVector, kKindE0Vec3e0, {argIn64(a0, call.reg64(s4))})) return;
 kindE0Vec3e0:
     f[24] = 0x4078c49cu; // 3.887f
     call.leave(a0, launcher + 0x3f0);
     f[12] = f[20];
-    f[13] = f[20];
-    f[14] = f[20];
+    vecY = f[20];
+    vecZ = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKindE0Vec3f0)) return;
 kindE0Vec3f0:
     f[23] = 0x40b1fbe7u; // 5.562f
-    f[13] = 0x411ec49cu; // 9.923f
+    vecY = 0x411ec49cu; // 9.923f
     call.move(a0, s5);
-    f[14] = 0x3f86c8b4u; // 1.053f
+    vecZ = 0x3f86c8b4u; // 1.053f
     f[21] = 0x3f0fdf3bu; // 0.562f
     f[12] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKindE0Vec400)) return;
@@ -7205,54 +7245,54 @@ kindE0Vec400:
     {
         f[22] = 0x41000000u;
         f[12] = 0xc085374cu; // -4.163f
-        f[13] = 0x40b353f8u; // 5.604f
-        f[14] = 0x3f1df3b6u; // 0.617f
+        vecY = 0x40b353f8u; // 5.604f
+        vecZ = 0x3f1df3b6u; // 0.617f
         const uint64_t vector29 = call.reg64(s6);
         call.leave(at, 0x41000000);
         if (call.callGuest(8, kMathfSetFVector, kKindE0Vec410, {argIn64(a0, vector29)})) return;
     }
 kindE0Vec410:
     f[12] = 0xc082353fu; // -4.069f
-    f[13] = 0xc09178d5u; // -4.546f
-    f[14] = 0x3f0353f8u; // 0.513f
+    vecY = 0xc09178d5u; // -4.546f
+    vecZ = 0x3f0353f8u; // 0.513f
     if (call.callGuest(8, kMathfSetFVector, kKindE0Vec420, {argIn64(a0, call.reg64(s7))})) return;
 kindE0Vec420:
     f[12] = 0xc09147aeu; // -4.54f
-    f[13] = 0xbfc2b021u; // -1.521f
-    f[14] = 0xbdd2f1aau; // -0.103f
+    vecY = 0xbfc2b021u; // -1.521f
+    vecZ = 0xbdd2f1aau; // -0.103f
     if (call.callGuest(8, kMathfSetFVector, kKindE0Vec450, {argIn64(a0, call.reg64(fp))})) return;
 kindE0Vec450:
-    f[13] = 0xc0416873u; // -3.022f
+    vecY = 0xc0416873u; // -3.022f
     f[12] = f[20];
-    f[14] = 0x3fda7efau; // 1.707f
+    vecZ = 0x3fda7efau; // 1.707f
     if (call.callGuest(8, kMathfSetFVector, kKindE0Vec430, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec430Ptr)})) return;
 kindE0Vec430:
     f[12] = 0x40b30a3du; // 5.595f
-    f[13] = 0xc10dfbe7u; // -8.874f
-    f[14] = 0xbf36872bu; // -0.713f
+    vecY = 0xc10dfbe7u; // -8.874f
+    vecZ = 0xbf36872bu; // -0.713f
     if (call.callGuest(8, kMathfSetFVector, kKindE0Vec460, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec460Ptr)})) return;
 kindE0Vec460:
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec4a0Ptr);
     f[12] = f[24];
-    f[13] = f[23];
-    f[14] = f[21];
+    vecY = f[23];
+    vecZ = f[21];
     if (call.callGuest(8, kMathfSetFVector, kKindE0Vec4a0)) return;
 kindE0Vec4a0:
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec4b0Ptr);
     f[12] = f[20];
-    f[13] = f[22];
-    f[14] = f[20];
+    vecY = f[22];
+    vecZ = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKindE0Vec4b0)) return;
 kindE0Vec4b0:
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->launchPointPtr);
     f[12] = f[24];
-    f[13] = f[23];
-    f[14] = f[21];
+    vecY = f[23];
+    vecZ = f[21];
     if (call.callGuest(8, kMathfSetFVector, kKindE0Vec4c0)) return;
 kindE0Vec4c0:
     {
-        f[14] = 0x40000000u;
-        f[13] = f[22];
+        vecZ = 0x40000000u;
+        vecY = f[22];
         const uint32_t vec4d0Ptr6 = as<LauncherInitLauncherFrame>(call.sp())->vec4d0Ptr;
         f[12] = f[20];
         call.leave(at, 0x40000000);
@@ -7260,20 +7300,20 @@ kindE0Vec4c0:
     }
 kindE0Vec4d0:
     {
-        f[13] = 0xc11547aeu; // -9.33f
+        vecY = 0xc11547aeu; // -9.33f
         f[12] = f[20];
-        f[14] = 0xbfc00000u;
+        vecZ = 0xbfc00000u;
         const uint32_t vec4e0Ptr6 = as<LauncherInitLauncherFrame>(call.sp())->vec4e0Ptr;
         call.leave(at, 0xbfc00000u);
         if (call.callGuest(8, kMathfSetFVector, kKindE0Vec4e0, {argIn(a0, vec4e0Ptr6)})) return;
     }
 kindE0Vec4e0:
-    f[13] = 0xbebced91u; // -0.369f
+    vecY = 0xbebced91u; // -0.369f
     f[12] = f[20];
-    f[14] = 0x40301062u; // 2.751f
+    vecZ = 0x40301062u; // 2.751f
     if (call.callGuest(8, kMathfSetFVector, kKindE0Vec310, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec310Ptr)})) return;
 kindE0Vec310:
-    f[14] = 0xbff6872bu; // -1.926f
+    vecZ = 0xbff6872bu; // -1.926f
     f[12] = f[20];
     goto commonVector;
 kind100:
@@ -7286,8 +7326,8 @@ kind100:
         c1_004 = 0x3f808312u; // 1.004f
         f[22] = c1_004;
         f[12] = 0xc0900000u;
-        f[13] = c12_102;
-        f[14] = c1_004;
+        vecY = c12_102;
+        vecZ = c1_004;
         as<Launcher>(launcher)->specialRechargeMax = fAST_RECHARGE_MAX2;
         as<Launcher>(launcher)->weaponDelay[1] = tOWTRUCK_SPECIAL_LAUNCH_DELAY;
         call.leave(at, 0xc0900000u);
@@ -7299,8 +7339,8 @@ kind100Vec3d0:
     {
         f[20] = 0;
         f[12] = 0x40900000u;
-        f[13] = f[21];
-        f[14] = f[22];
+        vecY = f[21];
+        vecZ = f[22];
         const uint64_t vector21 = call.reg64(s4);
         call.leave(at, 0x40900000);
         if (call.callGuest(8, kMathfSetFVector, kKind100Vec3e0, {argIn64(a0, vector21)})) return;
@@ -7309,14 +7349,14 @@ kind100Vec3e0:
     f[24] = 0xc076c8b4u; // -3.856f
     call.leave(a0, launcher + 0x3f0);
     f[12] = f[20];
-    f[13] = f[20];
-    f[14] = f[20];
+    vecY = f[20];
+    vecZ = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind100Vec3f0)) return;
 kind100Vec3f0:
     f[23] = 0xc0de6e98u; // -6.951f
-    f[13] = 0x411ec49cu; // 9.923f
+    vecY = 0x411ec49cu; // 9.923f
     call.move(a0, s5);
-    f[14] = 0x3f86c8b4u; // 1.053f
+    vecZ = 0x3f86c8b4u; // 1.053f
     f[21] = 0x4098ac08u; // 4.771f
     f[12] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind100Vec400)) return;
@@ -7324,54 +7364,54 @@ kind100Vec400:
     {
         f[22] = 0x41000000u;
         f[12] = 0xc077ced9u; // -3.872f
-        f[13] = 0xc0d8fdf4u; // -6.781f
-        f[14] = 0x4096b021u; // 4.709f
+        vecY = 0xc0d8fdf4u; // -6.781f
+        vecZ = 0x4096b021u; // 4.709f
         const uint64_t vector30 = call.reg64(s6);
         call.leave(at, 0x41000000);
         if (call.callGuest(8, kMathfSetFVector, kKind100Vec410, {argIn64(a0, vector30)})) return;
     }
 kind100Vec410:
     f[12] = 0xc078e560u; // -3.889f
-    f[13] = 0xc0d92f1bu; // -6.787f
-    f[14] = 0x409753f8u; // 4.729f
+    vecY = 0xc0d92f1bu; // -6.787f
+    vecZ = 0x409753f8u; // 4.729f
     if (call.callGuest(8, kMathfSetFVector, kKind100Vec420, {argIn64(a0, call.reg64(s7))})) return;
 kind100Vec420:
     f[12] = 0xc0e2a7f0u; // -7.083f
-    f[13] = 0xbeb126e9u; // -0.346f
-    f[14] = 0xbf97ef9eu; // -1.187f
+    vecY = 0xbeb126e9u; // -0.346f
+    vecZ = 0xbf97ef9eu; // -1.187f
     if (call.callGuest(8, kMathfSetFVector, kKind100Vec450, {argIn64(a0, call.reg64(fp))})) return;
 kind100Vec450:
     f[12] = 0x40edc28fu; // 7.43f
-    f[13] = 0xc086b021u; // -4.209f
-    f[14] = 0x403f7ceeu; // 2.992f
+    vecY = 0xc086b021u; // -4.209f
+    vecZ = 0x403f7ceeu; // 2.992f
     if (call.callGuest(8, kMathfSetFVector, kKind100Vec430, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec430Ptr)})) return;
 kind100Vec430:
     f[12] = 0x40e15810u; // 7.042f
-    f[13] = 0xc0dfef9eu; // -6.998f
-    f[14] = 0x401a2d0eu; // 2.409f
+    vecY = 0xc0dfef9eu; // -6.998f
+    vecZ = 0x401a2d0eu; // 2.409f
     if (call.callGuest(8, kMathfSetFVector, kKind100Vec460, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec460Ptr)})) return;
 kind100Vec460:
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec4a0Ptr);
     f[12] = f[24];
-    f[13] = f[23];
-    f[14] = f[21];
+    vecY = f[23];
+    vecZ = f[21];
     if (call.callGuest(8, kMathfSetFVector, kKind100Vec4a0)) return;
 kind100Vec4a0:
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec4b0Ptr);
     f[12] = f[20];
-    f[13] = f[22];
-    f[14] = f[20];
+    vecY = f[22];
+    vecZ = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind100Vec4b0)) return;
 kind100Vec4b0:
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->launchPointPtr);
     f[12] = f[24];
-    f[13] = f[23];
-    f[14] = f[21];
+    vecY = f[23];
+    vecZ = f[21];
     if (call.callGuest(8, kMathfSetFVector, kKind100Vec4c0)) return;
 kind100Vec4c0:
     {
-        f[14] = 0x40000000u;
-        f[13] = f[22];
+        vecZ = 0x40000000u;
+        vecY = f[22];
         const uint32_t vec4d0Ptr7 = as<LauncherInitLauncherFrame>(call.sp())->vec4d0Ptr;
         f[12] = f[20];
         call.leave(at, 0x40000000);
@@ -7379,22 +7419,22 @@ kind100Vec4c0:
     }
 kind100Vec4d0:
     {
-        f[13] = 0xc159eb85u; // -13.62f
+        vecY = 0xc159eb85u; // -13.62f
         f[12] = f[20];
-        f[14] = 0xc0800000u;
+        vecZ = 0xc0800000u;
         const uint32_t vec4e0Ptr7 = as<LauncherInitLauncherFrame>(call.sp())->vec4e0Ptr;
         call.leave(at, 0xc0800000u);
         if (call.callGuest(8, kMathfSetFVector, kKind100Vec4e0, {argIn(a0, vec4e0Ptr7)})) return;
     }
 kind100Vec4e0:
-    f[13] = 0x403d2f1bu; // 2.956f
+    vecY = 0x403d2f1bu; // 2.956f
     f[12] = f[20];
-    f[14] = 0x40c11eb8u; // 6.035f
+    vecZ = 0x40c11eb8u; // 6.035f
     if (call.callGuest(8, kMathfSetFVector, kKind100Vec310, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec310Ptr)})) return;
 kind100Vec310:
-    f[13] = 0x404c49bau; // 3.192f
+    vecY = 0x404c49bau; // 3.192f
     f[12] = f[20];
-    f[14] = 0xc05bf7cfu; // -3.437f
+    vecZ = 0xc05bf7cfu; // -3.437f
     if (call.callGuest(8, kMathfSetFVector, kKind100Vec320, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec320Ptr)})) return;
 kind100Vec320:
     {
@@ -7455,8 +7495,8 @@ kind120:
         f[21] = cminus1_144;
         const uint32_t specialRechargeMax2 = call.reg(v0) + 0x258;
         f[12] = 0xc0843127u; // -4.131f
-        f[14] = 0x3f581062u; // 0.844f
-        f[13] = cminus1_144;
+        vecZ = 0x3f581062u; // 0.844f
+        vecY = cminus1_144;
         as<Launcher>(launcher)->specialRechargeMax = specialRechargeMax2;
         call.leave(v0, specialRechargeMax2);
         if (call.callGuest(8, kMathfSetFVector, kKind120Vec3d0, {argIn64(a0, vector4)})) return;
@@ -7464,23 +7504,23 @@ kind120:
 kind120Vec3d0:
     f[20] = 0;
     f[12] = 0x40861cacu; // 4.191f
-    f[13] = f[21];
-    f[14] = 0x3f79999au; // 0.975f
+    vecY = f[21];
+    vecZ = 0x3f79999au; // 0.975f
     f[24] = 0xc08a76c9u; // -4.327f
     if (call.callGuest(8, kMathfSetFVector, kKind120Vec3e0, {argIn64(a0, call.reg64(s4))})) return;
 kind120Vec3e0:
     f[23] = 0xc05cdd2fu; // -3.451f
     call.leave(a0, launcher + 0x3f0);
     f[12] = f[20];
-    f[13] = f[20];
-    f[14] = f[20];
+    vecY = f[20];
+    vecZ = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind120Vec3f0)) return;
 kind120Vec3f0:
     {
         f[22] = 0x402624ddu; // 2.596f
-        f[13] = 0x411ec49cu; // 9.923f
+        vecY = 0x411ec49cu; // 9.923f
         const uint64_t vector24 = call.reg64(s5);
-        f[14] = 0x3f86c8b4u; // 1.053f
+        vecZ = 0x3f86c8b4u; // 1.053f
         f[21] = 0x41000000u;
         f[12] = f[20];
         call.leave(at, 0x41000000);
@@ -7488,51 +7528,51 @@ kind120Vec3f0:
     }
 kind120Vec400:
     f[12] = 0xc0a6d917u; // -5.214f
-    f[13] = 0xc0d5e354u; // -6.684f
-    f[14] = 0x3f483127u; // 0.782f
+    vecY = 0xc0d5e354u; // -6.684f
+    vecZ = 0x3f483127u; // 0.782f
     if (call.callGuest(8, kMathfSetFVector, kKind120Vec410, {argIn64(a0, call.reg64(s6))})) return;
 kind120Vec410:
     f[12] = 0x40a72b02u; // 5.224f
-    f[13] = 0xc0d11687u; // -6.534f
-    f[14] = 0x3f49fbe7u; // 0.789f
+    vecY = 0xc0d11687u; // -6.534f
+    vecZ = 0x3f49fbe7u; // 0.789f
     if (call.callGuest(8, kMathfSetFVector, kKind120Vec420, {argIn64(a0, call.reg64(s7))})) return;
 kind120Vec420:
     f[12] = 0x4092d0e5u; // 4.588f
-    f[13] = 0xbf8e147bu; // -1.11f
-    f[14] = 0x3fd851ecu; // 1.69f
+    vecY = 0xbf8e147bu; // -1.11f
+    vecZ = 0x3fd851ecu; // 1.69f
     if (call.callGuest(8, kMathfSetFVector, kKind120Vec450, {argIn64(a0, call.reg64(fp))})) return;
 kind120Vec450:
     f[12] = 0x3a83126fu; // 0.001f
-    f[13] = 0xc10e28f6u; // -8.885f
-    f[14] = 0x4065e354u; // 3.592f
+    vecY = 0xc10e28f6u; // -8.885f
+    vecZ = 0x4065e354u; // 3.592f
     if (call.callGuest(8, kMathfSetFVector, kKind120Vec430, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec430Ptr)})) return;
 kind120Vec430:
     f[12] = 0x3b03126fu; // 0.002f
-    f[13] = 0xc0445a1du; // -3.068f
-    f[14] = 0x403820c5u; // 2.877f
+    vecY = 0xc0445a1du; // -3.068f
+    vecZ = 0x403820c5u; // 2.877f
     if (call.callGuest(8, kMathfSetFVector, kKind120Vec460, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec460Ptr)})) return;
 kind120Vec460:
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec4a0Ptr);
     f[12] = f[24];
-    f[13] = f[23];
-    f[14] = f[22];
+    vecY = f[23];
+    vecZ = f[22];
     if (call.callGuest(8, kMathfSetFVector, kKind120Vec4a0)) return;
 kind120Vec4a0:
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec4b0Ptr);
     f[12] = f[20];
-    f[13] = f[21];
-    f[14] = f[20];
+    vecY = f[21];
+    vecZ = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind120Vec4b0)) return;
 kind120Vec4b0:
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->launchPointPtr);
     f[12] = f[24];
-    f[13] = f[23];
-    f[14] = f[22];
+    vecY = f[23];
+    vecZ = f[22];
     if (call.callGuest(8, kMathfSetFVector, kKind120Vec4c0)) return;
 kind120Vec4c0:
     {
-        f[14] = 0x40000000u;
-        f[13] = f[21];
+        vecZ = 0x40000000u;
+        vecY = f[21];
         const uint32_t vec4d0Ptr8 = as<LauncherInitLauncherFrame>(call.sp())->vec4d0Ptr;
         f[12] = f[20];
         call.leave(at, 0x40000000);
@@ -7540,21 +7580,21 @@ kind120Vec4c0:
     }
 kind120Vec4d0:
     {
-        f[13] = 0xc124c083u; // -10.297f
+        vecY = 0xc124c083u; // -10.297f
         f[12] = f[20];
-        f[14] = 0xbfc00000u;
+        vecZ = 0xbfc00000u;
         const uint32_t vec4e0Ptr8 = as<LauncherInitLauncherFrame>(call.sp())->vec4e0Ptr;
         call.leave(at, 0xbfc00000u);
         if (call.callGuest(8, kMathfSetFVector, kKind120Vec4e0, {argIn(a0, vec4e0Ptr8)})) return;
     }
 kind120Vec4e0:
-    f[14] = 0x4026147bu; // 2.595f
+    vecZ = 0x4026147bu; // 2.595f
     f[12] = f[20];
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec310Ptr);
-    f[13] = f[20];
+    vecY = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind120Vec310)) return;
 kind120Vec310:
-    f[14] = 0xc00c3958u; // -2.191f
+    vecZ = 0xc00c3958u; // -2.191f
     f[12] = f[20];
     goto commonVector;
 kind160:
@@ -7564,8 +7604,8 @@ kind160:
         c3_715 = 0x406dc28fu; // 3.715f
         f[21] = c3_715;
         f[12] = 0xbfe89375u; // -1.817f
-        f[14] = 0xbfa1eb85u; // -1.265f
-        f[13] = c3_715;
+        vecZ = 0xbfa1eb85u; // -1.265f
+        vecY = c3_715;
         as<Launcher>(launcher)->specialRechargeMax = call.reg(v1);
         as<Launcher>(launcher)->weaponDelay[1] = aXLE_SPECIAL_LAUNCH_DELAY;
         call.leave(v0, aXLE_SPECIAL_LAUNCH_DELAY);
@@ -7574,60 +7614,60 @@ kind160:
 kind160Vec3d0:
     f[20] = 0;
     f[12] = 0x40077ceeu; // 2.117f
-    f[13] = f[21];
-    f[14] = 0xbf9ced91u; // -1.226f
+    vecY = f[21];
+    vecZ = 0xbf9ced91u; // -1.226f
     f[23] = 0x4017ef9eu; // 2.374f
     if (call.callGuest(8, kMathfSetFVector, kKind160Vec3e0, {argIn64(a0, call.reg64(s4))})) return;
 kind160Vec3e0:
     f[22] = 0x3ef2b021u; // 0.474f
     call.leave(a0, launcher + 0x3f0);
     f[12] = f[20];
-    f[13] = f[20];
-    f[14] = f[20];
+    vecY = f[20];
+    vecZ = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind160Vec3f0)) return;
 kind160Vec3f0:
     f[21] = 0x40af020cu; // 5.469f
-    f[13] = 0x411ec49cu; // 9.923f
+    vecY = 0x411ec49cu; // 9.923f
     call.move(a0, s5);
-    f[14] = 0x3f86c8b4u; // 1.053f
+    vecZ = 0x3f86c8b4u; // 1.053f
     f[12] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind160Vec400)) return;
 kind160Vec400:
     f[12] = 0xc01947aeu; // -2.395f
-    f[13] = 0xbe8d4fdfu; // -0.276f
-    f[14] = 0x40b33b64u; // 5.601f
+    vecY = 0xbe8d4fdfu; // -0.276f
+    vecZ = 0x40b33b64u; // 5.601f
     if (call.callGuest(8, kMathfSetFVector, kKind160Vec410, {argIn64(a0, call.reg64(s6))})) return;
 kind160Vec410:
     f[12] = 0xc018f5c3u; // -2.39f
-    f[13] = 0xbec20c4au; // -0.379f
-    f[14] = 0x40b1e354u; // 5.559f
+    vecY = 0xbec20c4au; // -0.379f
+    vecZ = 0x40b1e354u; // 5.559f
     if (call.callGuest(8, kMathfSetFVector, kKind160Vec420, {argIn64(a0, call.reg64(s7))})) return;
 kind160Vec420:
     f[12] = 0x401872b0u; // 2.382f
-    f[13] = 0xbc8b4396u; // -0.017f
-    f[14] = 0x40b1f3b6u; // 5.561f
+    vecY = 0xbc8b4396u; // -0.017f
+    vecZ = 0x40b1f3b6u; // 5.561f
     if (call.callGuest(8, kMathfSetFVector, kKind160Vec450, {argIn64(a0, call.reg64(fp))})) return;
 kind160Vec450:
     f[12] = 0x3eab020cu; // 0.334f
-    f[13] = 0xc0a2b852u; // -5.085f
-    f[14] = 0x3f64dd2fu; // 0.894f
+    vecY = 0xc0a2b852u; // -5.085f
+    vecZ = 0x3f64dd2fu; // 0.894f
     if (call.callGuest(8, kMathfSetFVector, kKind160Vec430, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec430Ptr)})) return;
 kind160Vec430:
-    f[13] = 0x403d70a4u; // 2.96f
+    vecY = 0x403d70a4u; // 2.96f
     f[12] = f[20];
-    f[14] = 0x3e25e354u; // 0.162f
+    vecZ = 0x3e25e354u; // 0.162f
     if (call.callGuest(8, kMathfSetFVector, kKind160Vec460, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec460Ptr)})) return;
 kind160Vec460:
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec4a0Ptr);
     f[12] = f[23];
-    f[13] = f[22];
-    f[14] = f[21];
+    vecY = f[22];
+    vecZ = f[21];
     if (call.callGuest(8, kMathfSetFVector, kKind160Vec4a0)) return;
 kind160Vec4a0:
     {
-        f[13] = 0x40800000u;
+        vecY = 0x40800000u;
         f[12] = f[20];
-        f[14] = 0x40400000u;
+        vecZ = 0x40400000u;
         const uint32_t vec4b0Ptr4 = as<LauncherInitLauncherFrame>(call.sp())->vec4b0Ptr;
         call.leave(at, 0x40400000);
         if (call.callGuest(8, kMathfSetFVector, kKind160Vec4b0, {argIn(a0, vec4b0Ptr4)})) return;
@@ -7635,33 +7675,33 @@ kind160Vec4a0:
 kind160Vec4b0:
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->launchPointPtr);
     f[12] = f[23];
-    f[13] = f[22];
-    f[14] = f[21];
+    vecY = f[22];
+    vecZ = f[21];
     if (call.callGuest(8, kMathfSetFVector, kKind160Vec4c0)) return;
 kind160Vec4c0:
     {
-        f[13] = 0x41000000u;
+        vecY = 0x41000000u;
         f[12] = f[20];
-        f[14] = 0x40000000u;
+        vecZ = 0x40000000u;
         const uint32_t vec4d0Ptr9 = as<LauncherInitLauncherFrame>(call.sp())->vec4d0Ptr;
         call.leave(at, 0x40000000);
         if (call.callGuest(8, kMathfSetFVector, kKind160Vec4d0, {argIn(a0, vec4d0Ptr9)})) return;
     }
 kind160Vec4d0:
-    f[13] = 0xc0c66666u; // -6.2f
+    vecY = 0xc0c66666u; // -6.2f
     f[12] = f[20];
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec4e0Ptr);
-    f[14] = f[20];
+    vecZ = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind160Vec4e0)) return;
 kind160Vec4e0:
     f[12] = 0x3db22d0eu; // 0.087f
-    f[13] = 0xbec9374cu; // -0.393f
-    f[14] = 0x40ab9db2u; // 5.363f
+    vecY = 0xbec9374cu; // -0.393f
+    vecZ = 0x40ab9db2u; // 5.363f
     if (call.callGuest(8, kMathfSetFVector, kKind160Vec310, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec310Ptr)})) return;
 kind160Vec310:
-    f[13] = 0xbdd0e560u; // -0.102f
+    vecY = 0xbdd0e560u; // -0.102f
     f[12] = f[20];
-    f[14] = 0xc0449ba6u; // -3.072f
+    vecZ = 0xc0449ba6u; // -3.072f
     if (call.callGuest(8, kMathfSetFVector, kKind160Vec320, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec320Ptr)})) return;
 kind160Vec320:
     as<Launcher>(launcher)->axleSpecialState = 0;
@@ -7675,9 +7715,9 @@ kind1a0:
         c1_999 = 0x3fffdf3bu; // 1.999f
         f[22] = c1_999;
         f[12] = 0xc0a4a3d7u; // -5.145f
-        f[13] = c14_15;
+        vecY = c14_15;
         as<Launcher>(launcher)->specialRechargeMax = call.reg(v0);
-        f[14] = c1_999;
+        vecZ = c1_999;
         as<Launcher>(launcher)->weaponDelay[1] = sEMI_LAUNCH_DELAY;
         call.leave(v1, sEMI_LAUNCH_DELAY);
         if (call.callGuest(8, kMathfSetFVector, kKind1a0Vec3d0, {argIn64(a0, vector6)})) return;
@@ -7685,85 +7725,85 @@ kind1a0:
 kind1a0Vec3d0:
     f[20] = 0;
     f[12] = 0x40a4a3d7u; // 5.145f
-    f[13] = f[21];
+    vecY = f[21];
     call.move(a0, s4);
-    f[14] = f[22];
+    vecZ = f[22];
     if (call.callGuest(8, kMathfSetFVector, kKind1a0Vec3e0)) return;
 kind1a0Vec3e0:
     f[21] = 0xc0810625u; // -4.032f
     call.leave(a0, launcher + 0x3f0);
     f[12] = f[20];
-    f[13] = f[20];
-    f[14] = f[20];
+    vecY = f[20];
+    vecZ = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind1a0Vec3f0)) return;
 kind1a0Vec3f0:
-    f[13] = 0x411ec49cu; // 9.923f
+    vecY = 0x411ec49cu; // 9.923f
     call.move(a0, s5);
-    f[14] = 0x3f86c8b4u; // 1.053f
+    vecZ = 0x3f86c8b4u; // 1.053f
     f[12] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind1a0Vec400)) return;
 kind1a0Vec400:
-    f[13] = 0xc14122d1u; // -12.071f
+    vecY = 0xc14122d1u; // -12.071f
     call.move(a0, s6);
-    f[14] = 0x4112147bu; // 9.13f
+    vecZ = 0x4112147bu; // 9.13f
     f[12] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind1a0Vec410)) return;
 kind1a0Vec410:
     f[12] = 0xc0df645au; // -6.981f
-    f[13] = 0xc068f5c3u; // -3.64f
-    f[14] = 0x40fc5a1du; // 7.886f
+    vecY = 0xc068f5c3u; // -3.64f
+    vecZ = 0x40fc5a1du; // 7.886f
     if (call.callGuest(8, kMathfSetFVector, kKind1a0Vec420, {argIn64(a0, call.reg64(s7))})) return;
 kind1a0Vec420:
     f[12] = 0xc042c083u; // -3.043f
-    f[13] = 0xc054cccdu; // -3.325f
-    f[14] = 0x4108353fu; // 8.513f
+    vecY = 0xc054cccdu; // -3.325f
+    vecZ = 0x4108353fu; // 8.513f
     if (call.callGuest(8, kMathfSetFVector, kKind1a0Vec450, {argIn64(a0, call.reg64(fp))})) return;
 kind1a0Vec450:
     f[12] = 0x40fda9fcu; // 7.927f
-    f[13] = 0xc1061cacu; // -8.382f
-    f[14] = 0x401b9581u; // 2.431f
+    vecY = 0xc1061cacu; // -8.382f
+    vecZ = 0x401b9581u; // 2.431f
     if (call.callGuest(8, kMathfSetFVector, kKind1a0Vec430, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec430Ptr)})) return;
 kind1a0Vec430:
     f[12] = 0xc0ff3333u; // -7.975f
-    f[13] = 0xc181c6a8u; // -16.222f
-    f[14] = 0x40173b64u; // 2.363f
+    vecY = 0xc181c6a8u; // -16.222f
+    vecZ = 0x40173b64u; // 2.363f
     if (call.callGuest(8, kMathfSetFVector, kKind1a0Vec460, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec460Ptr)})) return;
 kind1a0Vec460:
     f[12] = 0x40e2b021u; // 7.084f
-    f[13] = f[21];
-    f[14] = 0x40faf9dbu; // 7.843f
+    vecY = f[21];
+    vecZ = 0x40faf9dbu; // 7.843f
     if (call.callGuest(8, kMathfSetFVector, kKind1a0Vec4a0, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec4a0Ptr)})) return;
 kind1a0Vec4a0:
-    f[13] = 0x416ab439u; // 14.669f
+    vecY = 0x416ab439u; // 14.669f
     f[12] = f[20];
-    f[14] = 0x3fc16873u; // 1.511f
+    vecZ = 0x3fc16873u; // 1.511f
     if (call.callGuest(8, kMathfSetFVector, kKind1a0Vec4b0, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec4b0Ptr)})) return;
 kind1a0Vec4b0:
     f[12] = 0x40e7126fu; // 7.221f
-    f[13] = f[21];
-    f[14] = 0x40e96873u; // 7.294f
+    vecY = f[21];
+    vecZ = 0x40e96873u; // 7.294f
     if (call.callGuest(8, kMathfSetFVector, kKind1a0Vec4c0, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->launchPointPtr)})) return;
 kind1a0Vec4c0:
     {
-        f[13] = 0x41000000u;
+        vecY = 0x41000000u;
         f[12] = f[20];
-        f[14] = 0x40000000u;
+        vecZ = 0x40000000u;
         const uint32_t vec4d0Ptr10 = as<LauncherInitLauncherFrame>(call.sp())->vec4d0Ptr;
         call.leave(at, 0x40000000);
         if (call.callGuest(8, kMathfSetFVector, kKind1a0Vec4d0, {argIn(a0, vec4d0Ptr10)})) return;
     }
 kind1a0Vec4d0:
-    f[13] = 0xc1a551ecu; // -20.665f
+    vecY = 0xc1a551ecu; // -20.665f
     f[12] = f[20];
-    f[14] = 0xc0733333u; // -3.8f
+    vecZ = 0xc0733333u; // -3.8f
     if (call.callGuest(8, kMathfSetFVector, kKind1a0Vec4e0, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec4e0Ptr)})) return;
 kind1a0Vec4e0:
-    f[13] = 0x4051374cu; // 3.269f
+    vecY = 0x4051374cu; // 3.269f
     f[12] = f[20];
-    f[14] = 0x40fca3d7u; // 7.895f
+    vecZ = 0x40fca3d7u; // 7.895f
     if (call.callGuest(8, kMathfSetFVector, kKind1a0Vec310, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec310Ptr)})) return;
 kind1a0Vec310:
-    f[14] = 0xc01d0e56u; // -2.454f
+    vecZ = 0xc01d0e56u; // -2.454f
     f[12] = f[20];
     goto commonVector;
 kind140:
@@ -7778,9 +7818,9 @@ kind140:
         c1_401 = 0x3fb353f8u; // 1.401f
         f[23] = c1_401;
         f[12] = cminus2_279;
-        f[13] = cminus0_287;
+        vecY = cminus0_287;
         as<Launcher>(launcher)->specialRechargeMax = fAST_RECHARGE_MAX3;
-        f[14] = c1_401;
+        vecZ = c1_401;
         as<Launcher>(launcher)->weaponDelay[1] = mRGRIM_SPECIAL_LAUNCH_DELAY;
         call.leave(v0, fAST_RECHARGE_MAX3);
         call.leave(v1, mRGRIM_SPECIAL_LAUNCH_DELAY);
@@ -7789,22 +7829,22 @@ kind140:
 kind140Vec3d0:
     f[20] = 0;
     f[12] = f[21];
-    f[13] = f[22];
-    f[14] = f[23];
+    vecY = f[22];
+    vecZ = f[23];
     if (call.callGuest(8, kMathfSetFVector, kKind140Vec3e0, {argIn64(a0, call.reg64(s4))})) return;
 kind140Vec3e0:
     f[23] = 0xc0a8bc6au; // -5.273f
     call.leave(a0, launcher + 0x3f0);
     f[12] = f[20];
-    f[13] = f[20];
-    f[14] = f[20];
+    vecY = f[20];
+    vecZ = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind140Vec3f0)) return;
 kind140Vec3f0:
     {
         f[22] = 0xc0396873u; // -2.897f
         f[12] = 0x3fe7ced9u; // 1.811f
-        f[13] = 0x40272b02u; // 2.612f
-        f[14] = 0x4026147bu; // 2.595f
+        vecY = 0x40272b02u; // 2.612f
+        vecZ = 0x4026147bu; // 2.595f
         f[21] = 0x3e000000u;
         const uint64_t vector25 = call.reg64(s5);
         call.leave(at, 0x3e000000);
@@ -7812,73 +7852,73 @@ kind140Vec3f0:
     }
 kind140Vec400:
     f[12] = 0xc0798937u; // -3.899f
-    f[13] = 0x3df5c28fu; // 0.12f
-    f[14] = 0x3fb3f7cfu; // 1.406f
+    vecY = 0x3df5c28fu; // 0.12f
+    vecZ = 0x3fb3f7cfu; // 1.406f
     if (call.callGuest(8, kMathfSetFVector, kKind140Vec410, {argIn64(a0, call.reg64(s6))})) return;
 kind140Vec410:
     f[12] = 0xc044ed91u; // -3.077f
-    f[13] = 0x3eaf1aa0u; // 0.342f
-    f[14] = 0x3fb1cac1u; // 1.389f
+    vecY = 0x3eaf1aa0u; // 0.342f
+    vecZ = 0x3fb1cac1u; // 1.389f
     if (call.callGuest(8, kMathfSetFVector, kKind140Vec420, {argIn64(a0, call.reg64(s7))})) return;
 kind140Vec420:
     f[12] = 0xc0adb22du; // -5.428f
-    f[13] = 0x3f29ba5eu; // 0.663f
-    f[14] = 0xbf4ccccdu; // -0.8f
+    vecY = 0x3f29ba5eu; // 0.663f
+    vecZ = 0xbf4ccccdu; // -0.8f
     if (call.callGuest(8, kMathfSetFVector, kKind140Vec450, {argIn64(a0, call.reg64(fp))})) return;
 kind140Vec450:
     f[12] = 0xc06df3b6u; // -3.718f
-    f[13] = 0xc0978d50u; // -4.736f
-    f[14] = 0x3fa51eb8u; // 1.29f
+    vecY = 0xc0978d50u; // -4.736f
+    vecZ = 0x3fa51eb8u; // 1.29f
     if (call.callGuest(8, kMathfSetFVector, kKind140Vec430, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec430Ptr)})) return;
 kind140Vec430:
     f[12] = 0xc059cac1u; // -3.403f
-    f[13] = 0xc071999au; // -3.775f
-    f[14] = 0x3fae76c9u; // 1.363f
+    vecY = 0xc071999au; // -3.775f
+    vecZ = 0x3fae76c9u; // 1.363f
     if (call.callGuest(8, kMathfSetFVector, kKind140Vec460, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec460Ptr)})) return;
 kind140Vec460:
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec4a0Ptr);
     f[12] = f[23];
-    f[13] = f[22];
-    f[14] = f[21];
+    vecY = f[22];
+    vecZ = f[21];
     if (call.callGuest(8, kMathfSetFVector, kKind140Vec4a0)) return;
 kind140Vec4a0:
     {
-        f[13] = 0x40800000u;
+        vecY = 0x40800000u;
         f[12] = f[20];
         const uint32_t vec4b0Ptr5 = as<LauncherInitLauncherFrame>(call.sp())->vec4b0Ptr;
-        f[14] = f[20];
+        vecZ = f[20];
         call.leave(at, 0x40800000);
         if (call.callGuest(8, kMathfSetFVector, kKind140Vec4b0, {argIn(a0, vec4b0Ptr5)})) return;
     }
 kind140Vec4b0:
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->launchPointPtr);
     f[12] = f[23];
-    f[13] = f[22];
-    f[14] = f[21];
+    vecY = f[22];
+    vecZ = f[21];
     if (call.callGuest(8, kMathfSetFVector, kKind140Vec4c0)) return;
 kind140Vec4c0:
     {
-        f[13] = 0x41000000u;
+        vecY = 0x41000000u;
         f[12] = f[20];
-        f[14] = 0x40000000u;
+        vecZ = 0x40000000u;
         const uint32_t vec4d0Ptr11 = as<LauncherInitLauncherFrame>(call.sp())->vec4d0Ptr;
         call.leave(at, 0x40000000);
         if (call.callGuest(8, kMathfSetFVector, kKind140Vec4d0, {argIn(a0, vec4d0Ptr11)})) return;
     }
 kind140Vec4d0:
-    f[13] = 0xc099999au; // -4.8f
+    vecY = 0xc099999au; // -4.8f
     f[12] = f[20];
-    f[14] = 0xbfe66666u; // -1.8f
+    vecZ = 0xbfe66666u; // -1.8f
     if (call.callGuest(8, kMathfSetFVector, kKind140Vec4e0, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec4e0Ptr)})) return;
 kind140Vec4e0:
     f[12] = 0xc0443958u; // -3.066f
-    f[13] = 0xc016353fu; // -2.347f
-    f[14] = 0x3f628f5cu; // 0.885f
+    vecY = 0xc016353fu; // -2.347f
+    vecZ = 0x3f628f5cu; // 0.885f
     if (call.callGuest(8, kMathfSetFVector, kKind140Vec310, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec310Ptr)})) return;
 kind140Vec310:
     f[12] = 0x3e79db23u; // 0.244f
-    f[13] = 0xbf34bc6au; // -0.706f
-    f[14] = 0xc009eb85u; // -2.155f
+    vecY = 0xbf34bc6au; // -0.706f
+    vecZ = 0xc009eb85u; // -2.155f
     if (call.callGuest(8, kMathfSetFVector, kKind140Vec320, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec320Ptr)})) return;
 kind140Vec320:
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->launcherSoundPtr);
@@ -7891,9 +7931,9 @@ kind1c0:
         c4_74 = 0x4097ae14u; // 4.74f
         f[22] = c4_74;
         const uint32_t fAST_RECHARGE_MAX4 = sdata->FAST_RECHARGE_MAX;
-        f[13] = c10_119;
+        vecY = c10_119;
         f[12] = 0xc0d126e9u; // -6.536f
-        f[14] = c4_74;
+        vecZ = c4_74;
         as<Launcher>(launcher)->specialRechargeMax = fAST_RECHARGE_MAX4;
         call.leave(v0, fAST_RECHARGE_MAX4);
         if (call.callGuest(8, kMathfSetFVector, kKind1c0Vec3d0, {argIn64(a0, vector8)})) return;
@@ -7901,94 +7941,94 @@ kind1c0:
 kind1c0Vec3d0:
     f[20] = 0;
     f[12] = 0x40d126e9u; // 6.536f
-    f[13] = f[21];
-    f[14] = f[22];
+    vecY = f[21];
+    vecZ = f[22];
     if (call.callGuest(8, kMathfSetFVector, kKind1c0Vec3e0, {argIn64(a0, call.reg64(s4))})) return;
 kind1c0Vec3e0:
     f[23] = 0x41231aa0u; // 10.194f
     call.leave(a0, launcher + 0x3f0);
     f[12] = f[20];
-    f[13] = f[20];
-    f[14] = f[20];
+    vecY = f[20];
+    vecZ = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind1c0Vec3f0)) return;
 kind1c0Vec3f0:
     f[22] = 0xc145126fu; // -12.317f
-    f[13] = 0x411ec49cu; // 9.923f
+    vecY = 0x411ec49cu; // 9.923f
     call.move(a0, s5);
-    f[14] = 0x3f86c8b4u; // 1.053f
+    vecZ = 0x3f86c8b4u; // 1.053f
     f[21] = 0x40f88b44u; // 7.767f
     f[12] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind1c0Vec400)) return;
 kind1c0Vec400:
     f[12] = 0x40f06a7fu; // 7.513f
-    f[13] = 0xc153df3bu; // -13.242f
-    f[14] = 0x41286a7fu; // 10.526f
+    vecY = 0xc153df3bu; // -13.242f
+    vecZ = 0x41286a7fu; // 10.526f
     if (call.callGuest(8, kMathfSetFVector, kKind1c0Vec410, {argIn64(a0, call.reg64(s6))})) return;
 kind1c0Vec410:
     f[12] = 0xc0f072b0u; // -7.514f
-    f[13] = 0xc14e5604u; // -12.896f
-    f[14] = 0x4128b852u; // 10.545f
+    vecY = 0xc14e5604u; // -12.896f
+    vecZ = 0x4128b852u; // 10.545f
     if (call.callGuest(8, kMathfSetFVector, kKind1c0Vec420, {argIn64(a0, call.reg64(s7))})) return;
 kind1c0Vec420:
     f[12] = 0xc1209375u; // -10.036f
-    f[13] = 0xc14ed0e5u; // -12.926f
-    f[14] = 0x40f80831u; // 7.751f
+    vecY = 0xc14ed0e5u; // -12.926f
+    vecZ = 0x40f80831u; // 7.751f
     if (call.callGuest(8, kMathfSetFVector, kKind1c0Vec450, {argIn64(a0, call.reg64(fp))})) return;
 kind1c0Vec450:
-    f[13] = 0xc1a5d917u; // -20.731f
+    vecY = 0xc1a5d917u; // -20.731f
     f[12] = f[20];
-    f[14] = 0x411578d5u; // 9.342f
+    vecZ = 0x411578d5u; // 9.342f
     if (call.callGuest(8, kMathfSetFVector, kKind1c0Vec430, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec430Ptr)})) return;
 kind1c0Vec430:
     f[12] = 0xc10c51ecu; // -8.77f
-    f[13] = 0xc1934bc7u; // -18.412f
-    f[14] = 0x3fa47ae1u; // 1.285f
+    vecY = 0xc1934bc7u; // -18.412f
+    vecZ = 0x3fa47ae1u; // 1.285f
     if (call.callGuest(8, kMathfSetFVector, kKind1c0Vec460, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec460Ptr)})) return;
 kind1c0Vec460:
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec4a0Ptr);
     f[12] = f[23];
-    f[13] = f[22];
-    f[14] = f[21];
+    vecY = f[22];
+    vecZ = f[21];
     if (call.callGuest(8, kMathfSetFVector, kKind1c0Vec4a0)) return;
 kind1c0Vec4a0:
     {
-        f[13] = 0x41200000u;
+        vecY = 0x41200000u;
         f[12] = f[20];
         const uint32_t vec4b0Ptr6 = as<LauncherInitLauncherFrame>(call.sp())->vec4b0Ptr;
-        f[14] = f[20];
+        vecZ = f[20];
         call.leave(at, 0x41200000);
         if (call.callGuest(8, kMathfSetFVector, kKind1c0Vec4b0, {argIn(a0, vec4b0Ptr6)})) return;
     }
 kind1c0Vec4b0:
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->launchPointPtr);
     f[12] = f[23];
-    f[13] = f[22];
-    f[14] = f[21];
+    vecY = f[22];
+    vecZ = f[21];
     if (call.callGuest(8, kMathfSetFVector, kKind1c0Vec4c0)) return;
 kind1c0Vec4c0:
     {
-        f[13] = 0x41000000u;
+        vecY = 0x41000000u;
         f[12] = f[20];
-        f[14] = 0x40000000u;
+        vecZ = 0x40000000u;
         const uint32_t vec4d0Ptr12 = as<LauncherInitLauncherFrame>(call.sp())->vec4d0Ptr;
         call.leave(at, 0x40000000);
         if (call.callGuest(8, kMathfSetFVector, kKind1c0Vec4d0, {argIn(a0, vec4d0Ptr12)})) return;
     }
 kind1c0Vec4d0:
-    f[13] = 0xc189999au; // -17.2f
+    vecY = 0xc189999au; // -17.2f
     f[12] = f[20];
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec4e0Ptr);
-    f[14] = f[20];
+    vecZ = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind1c0Vec4e0)) return;
 kind1c0Vec4e0:
-    f[13] = 0x41093f7du; // 8.578f
+    vecY = 0x41093f7du; // 8.578f
     f[12] = f[20];
-    f[14] = 0x4132a7f0u; // 11.166f
+    vecZ = 0x4132a7f0u; // 11.166f
     if (call.callGuest(8, kMathfSetFVector, kKind1c0Vec310, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec310Ptr)})) return;
 kind1c0Vec310:
-    f[13] = 0x40bee148u; // 5.965f
+    vecY = 0x40bee148u; // 5.965f
     f[12] = f[20];
-    f[14] = 0xc0184189u; // -2.379f
+    vecZ = 0xc0184189u; // -2.379f
     if (call.callGuest(8, kMathfSetFVector, kKind1c0Vec320, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec320Ptr)})) return;
 kind1c0Vec320:
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->launcherSoundPtr);
@@ -8001,9 +8041,9 @@ kind180:
         c0_82 = 0x3f51eb85u; // 0.82f
         f[22] = c0_82;
         const uint32_t fAST_RECHARGE_MAX5 = sdata->FAST_RECHARGE_MAX;
-        f[13] = c6_569;
+        vecY = c6_569;
         f[12] = 0xc089b22du; // -4.303f
-        f[14] = c0_82;
+        vecZ = c0_82;
         as<Launcher>(launcher)->specialRechargeMax = fAST_RECHARGE_MAX5;
         call.leave(v0, fAST_RECHARGE_MAX5);
         if (call.callGuest(8, kMathfSetFVector, kKind180Vec3d0, {argIn64(a0, vector9)})) return;
@@ -8011,98 +8051,98 @@ kind180:
 kind180Vec3d0:
     f[20] = 0;
     f[12] = 0x4089b22du; // 4.303f
-    f[13] = f[21];
-    f[14] = f[22];
+    vecY = f[21];
+    vecZ = f[22];
     if (call.callGuest(8, kMathfSetFVector, kKind180Vec3e0, {argIn64(a0, call.reg64(s4))})) return;
 kind180Vec3e0:
     f[21] = 0x40955810u; // 4.667f
     call.leave(a0, launcher + 0x3f0);
     f[12] = f[20];
-    f[13] = f[20];
-    f[14] = f[20];
+    vecY = f[20];
+    vecZ = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind180Vec3f0)) return;
 kind180Vec3f0:
     f[22] = 0xc025f3b6u; // -2.593f
-    f[13] = 0x41549ba6u; // 13.288f
+    vecY = 0x41549ba6u; // 13.288f
     call.move(a0, s5);
-    f[14] = 0x408e24ddu; // 4.442f
+    vecZ = 0x408e24ddu; // 4.442f
     f[25] = 0xc0a3645au; // -5.106f
     f[12] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind180Vec400)) return;
 kind180Vec400:
     f[24] = 0xbeac8b44u; // -0.337f
-    f[14] = f[21];
+    vecZ = f[21];
     call.move(a0, s6);
     f[12] = f[20];
-    f[13] = f[22];
+    vecY = f[22];
     if (call.callGuest(8, kMathfSetFVector, kKind180Vec410)) return;
 kind180Vec410:
     f[23] = 0x3f1ba5e3u; // 0.608f
-    f[14] = f[21];
+    vecZ = f[21];
     call.move(a0, s7);
-    f[13] = f[22];
+    vecY = f[22];
     f[12] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind180Vec420)) return;
 kind180Vec420:
     {
         f[21] = 0x41000000u;
         f[12] = 0xc081d2f2u; // -4.057f
-        f[13] = 0xc0f90e56u; // -7.783f
-        f[14] = 0x40423d71u; // 3.035f
+        vecY = 0xc0f90e56u; // -7.783f
+        vecZ = 0x40423d71u; // 3.035f
         const uint64_t vector2 = call.reg64(fp);
         call.leave(at, 0x41000000);
         if (call.callGuest(8, kMathfSetFVector, kKind180Vec450, {argIn64(a0, vector2)})) return;
     }
 kind180Vec450:
-    f[13] = 0x3d1fbe77u; // 0.039f
+    vecY = 0x3d1fbe77u; // 0.039f
     f[12] = f[20];
-    f[14] = 0x406c8b44u; // 3.696f
+    vecZ = 0x406c8b44u; // 3.696f
     if (call.callGuest(8, kMathfSetFVector, kKind180Vec430, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec430Ptr)})) return;
 kind180Vec430:
     f[12] = 0xc0d3e76du; // -6.622f
-    f[13] = 0xc12876c9u; // -10.529f
-    f[14] = 0xc02af1aau; // -2.671f
+    vecY = 0xc12876c9u; // -10.529f
+    vecZ = 0xc02af1aau; // -2.671f
     if (call.callGuest(8, kMathfSetFVector, kKind180Vec460, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec460Ptr)})) return;
 kind180Vec460:
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec4a0Ptr);
     f[12] = f[25];
-    f[13] = f[24];
-    f[14] = f[23];
+    vecY = f[24];
+    vecZ = f[23];
     if (call.callGuest(8, kMathfSetFVector, kKind180Vec4a0)) return;
 kind180Vec4a0:
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec4b0Ptr);
     f[12] = f[20];
-    f[13] = f[21];
-    f[14] = f[20];
+    vecY = f[21];
+    vecZ = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind180Vec4b0)) return;
 kind180Vec4b0:
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->launchPointPtr);
     f[12] = f[25];
-    f[13] = f[24];
-    f[14] = f[23];
+    vecY = f[24];
+    vecZ = f[23];
     if (call.callGuest(8, kMathfSetFVector, kKind180Vec4c0)) return;
 kind180Vec4c0:
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec4d0Ptr);
-    f[13] = f[21];
+    vecY = f[21];
     f[12] = f[20];
-    f[14] = f[20];
+    vecZ = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind180Vec4d0)) return;
 kind180Vec4d0:
-    f[13] = 0xc11ccccdu; // -9.8f
+    vecY = 0xc11ccccdu; // -9.8f
     f[12] = f[20];
-    f[14] = 0xc0733333u; // -3.8f
+    vecZ = 0xc0733333u; // -3.8f
     if (call.callGuest(8, kMathfSetFVector, kKind180Vec4e0, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec4e0Ptr)})) return;
 kind180Vec4e0:
-    f[13] = 0xbead0e56u; // -0.338f
+    vecY = 0xbead0e56u; // -0.338f
     f[12] = f[20];
-    f[14] = 0x40809ba6u; // 4.019f
+    vecZ = 0x40809ba6u; // 4.019f
     if (call.callGuest(8, kMathfSetFVector, kKind180Vec310, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec310Ptr)})) return;
 kind180Vec310:
     f[12] = f[20];
-    f[14] = 0xc07b851fu; // -3.93f
+    vecZ = 0xc07b851fu; // -3.93f
 commonVector:
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec320Ptr);
-    f[13] = f[12];
+    vecY = f[12];
     if (call.callGuest(8, kMathfSetFVector, kCommonVec320)) return;
 commonVec320:
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->launcherSoundPtr);
@@ -8115,9 +8155,9 @@ kind1e0:
         c1_343 = 0x3fabe76du; // 1.343f
         f[21] = c1_343;
         const uint32_t sLOW_RECHARGE_MAX2 = sdata->SLOW_RECHARGE_MAX;
-        f[13] = c14_188;
+        vecY = c14_188;
         f[12] = 0xc000a3d7u; // -2.01f
-        f[14] = c1_343;
+        vecZ = c1_343;
         as<Launcher>(launcher)->specialRechargeMax = sLOW_RECHARGE_MAX2;
         call.leave(v0, sLOW_RECHARGE_MAX2);
         if (call.callGuest(8, kMathfSetFVector, kKind1e0Vec3d0, {argIn64(a0, vector10)})) return;
@@ -8125,84 +8165,84 @@ kind1e0:
 kind1e0Vec3d0:
     f[23] = 0;
     f[12] = 0x4000a3d7u; // 2.01f
-    f[13] = f[20];
-    f[14] = f[21];
+    vecY = f[20];
+    vecZ = f[21];
     if (call.callGuest(8, kMathfSetFVector, kKind1e0Vec3e0, {argIn64(a0, call.reg64(s4))})) return;
 kind1e0Vec3e0:
     f[22] = 0x4103eb85u; // 8.245f
     call.leave(a0, launcher + 0x3f0);
     f[12] = f[23];
-    f[13] = f[23];
-    f[14] = f[23];
+    vecY = f[23];
+    vecZ = f[23];
     if (call.callGuest(8, kMathfSetFVector, kKind1e0Vec3f0)) return;
 kind1e0Vec3f0:
     f[21] = 0xc0bb9db2u; // -5.863f
-    f[13] = 0xc15326e9u; // -13.197f
+    vecY = 0xc15326e9u; // -13.197f
     call.move(a0, s5);
-    f[14] = 0x4132c083u; // 11.172f
+    vecZ = 0x4132c083u; // 11.172f
     f[20] = 0x40ff53f8u; // 7.979f
     f[12] = f[23];
     if (call.callGuest(8, kMathfSetFVector, kKind1e0Vec400)) return;
 kind1e0Vec400:
     f[12] = 0x4103e354u; // 8.243f
-    f[13] = 0xc11e9375u; // -9.911f
-    f[14] = 0x40ffd70au; // 7.995f
+    vecY = 0xc11e9375u; // -9.911f
+    vecZ = 0x40ffd70au; // 7.995f
     if (call.callGuest(8, kMathfSetFVector, kKind1e0Vec410, {argIn64(a0, call.reg64(s6))})) return;
 kind1e0Vec410:
     f[12] = 0xc1066a7fu; // -8.401f
-    f[13] = 0xc1280831u; // -10.502f
-    f[14] = 0x41019168u; // 8.098f
+    vecY = 0xc1280831u; // -10.502f
+    vecZ = 0x41019168u; // 8.098f
     if (call.callGuest(8, kMathfSetFVector, kKind1e0Vec420, {argIn64(a0, call.reg64(s7))})) return;
 kind1e0Vec420:
     f[12] = 0xc1065a1du; // -8.397f
-    f[13] = 0xc0b36c8bu; // -5.607f
-    f[14] = 0x4101b646u; // 8.107f
+    vecY = 0xc0b36c8bu; // -5.607f
+    vecZ = 0x4101b646u; // 8.107f
     if (call.callGuest(8, kMathfSetFVector, kKind1e0Vec450, {argIn64(a0, call.reg64(fp))})) return;
 kind1e0Vec450:
     f[12] = 0xc03d3f7du; // -2.957f
-    f[13] = 0xc1c78b44u; // -24.943f
-    f[14] = 0x4126b021u; // 10.418f
+    vecY = 0xc1c78b44u; // -24.943f
+    vecZ = 0x4126b021u; // 10.418f
     if (call.callGuest(8, kMathfSetFVector, kKind1e0Vec430, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec430Ptr)})) return;
 kind1e0Vec430:
     f[12] = 0x40ede354u; // 7.434f
-    f[13] = 0xc1d8fdf4u; // -27.124f
-    f[14] = 0x4103d70au; // 8.24f
+    vecY = 0xc1d8fdf4u; // -27.124f
+    vecZ = 0x4103d70au; // 8.24f
     if (call.callGuest(8, kMathfSetFVector, kKind1e0Vec460, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec460Ptr)})) return;
 kind1e0Vec460:
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec4a0Ptr);
     f[12] = f[22];
-    f[13] = f[21];
-    f[14] = f[20];
+    vecY = f[21];
+    vecZ = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind1e0Vec4a0)) return;
 kind1e0Vec4a0:
     {
-        f[13] = 0x41200000u;
+        vecY = 0x41200000u;
         f[12] = f[23];
         const uint32_t vec4b0Ptr7 = as<LauncherInitLauncherFrame>(call.sp())->vec4b0Ptr;
-        f[14] = f[23];
+        vecZ = f[23];
         call.leave(at, 0x41200000);
         if (call.callGuest(8, kMathfSetFVector, kKind1e0Vec4b0, {argIn(a0, vec4b0Ptr7)})) return;
     }
 kind1e0Vec4b0:
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->launchPointPtr);
     f[12] = f[22];
-    f[13] = f[21];
-    f[14] = f[20];
+    vecY = f[21];
+    vecZ = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind1e0Vec4c0)) return;
 kind1e0Vec4c0:
     {
-        f[13] = 0x41000000u;
+        vecY = 0x41000000u;
         f[12] = f[23];
-        f[14] = 0x40000000u;
+        vecZ = 0x40000000u;
         const uint32_t vec4d0Ptr13 = as<LauncherInitLauncherFrame>(call.sp())->vec4d0Ptr;
         call.leave(at, 0x40000000);
         if (call.callGuest(8, kMathfSetFVector, kKind1e0Vec4d0, {argIn(a0, vec4d0Ptr13)})) return;
     }
 kind1e0Vec4d0:
     {
-        f[13] = 0xc1d80000u;
+        vecY = 0xc1d80000u;
         f[12] = f[23];
-        f[14] = 0xbf800000u;
+        vecZ = 0xbf800000u;
         const uint32_t vec4e0Ptr9 = as<LauncherInitLauncherFrame>(call.sp())->vec4e0Ptr;
         call.leave(at, 0xbf800000u);
         if (call.callGuest(8, kMathfSetFVector, kKind1e0Vec4e0, {argIn(a0, vec4e0Ptr9)})) return;
@@ -8218,14 +8258,14 @@ kind1e0Vec4e0:
     }
     if (wide(state2) == 1ull)
     {
-        f[13] = 0xc151999au; // -13.1f
-        f[14] = 0x4136147bu; // 11.38f
+        vecY = 0xc151999au; // -13.1f
+        vecZ = 0x4136147bu; // 11.38f
         f[12] = f[23];
         if (call.callGuest(8, kMathfSetFVector, kKind1e0State1Vec3a0)) return;
     kind1e0State1Vec3a0:
-        f[13] = 0x4171eb85u; // 15.12f
+        vecY = 0x4171eb85u; // 15.12f
         f[12] = f[23];
-        f[14] = 0x4005c28fu; // 2.09f
+        vecZ = 0x4005c28fu; // 2.09f
         if (call.callGuest(8, kMathfSetFVector, kKind1e0State1Vec3b0, {argIn(a0, launcher + 0x3b0)})) return;
     kind1e0State1Vec3b0:
         call.leave(v0, as<LauncherInitLauncherFrame>(call.sp())->car);
@@ -8233,14 +8273,14 @@ kind1e0Vec4e0:
     else
     {
     kind1e0Other:
-        f[13] = 0xc176ac08u; // -15.417f
-        f[14] = 0x41b3db23u; // 22.482f
+        vecY = 0xc176ac08u; // -15.417f
+        vecZ = 0x41b3db23u; // 22.482f
         f[12] = f[23];
         if (call.callGuest(8, kMathfSetFVector, kKind1e0Vec3a0)) return;
     kind1e0Vec3a0:
-        f[13] = 0x41f4126fu; // 30.509f
+        vecY = 0x41f4126fu; // 30.509f
         f[12] = f[23];
-        f[14] = 0x408cdd2fu; // 4.402f
+        vecZ = 0x408cdd2fu; // 4.402f
         if (call.callGuest(8, kMathfSetFVector, kKind1e0Vec3b0, {argIn(a0, launcher + 0x3b0)})) return;
     kind1e0Vec3b0:
         call.leave(v0, as<LauncherInitLauncherFrame>(call.sp())->car);
@@ -8254,14 +8294,14 @@ kind1e0Rear:
     if (wide(state3) == 1ull)
     {
         f[20] = 0;
-        f[13] = 0x40a88312u; // 5.266f
-        f[14] = 0x41034fdfu; // 8.207f
+        vecY = 0x40a88312u; // 5.266f
+        vecZ = 0x41034fdfu; // 8.207f
         f[12] = 0u;
         if (call.callGuest(8, kMathfSetFVector, kKind1e0State1Vec310)) return;
     kind1e0State1Vec310:
-        f[13] = 0x40d8d4feu; // 6.776f
+        vecY = 0x40d8d4feu; // 6.776f
         f[12] = f[20];
-        f[14] = 0xbfcb645au; // -1.589f
+        vecZ = 0xbfcb645au; // -1.589f
         if (call.callGuest(8, kMathfSetFVector, kKind1e0State1Vec320, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec320Ptr)})) return;
     kind1e0State1Vec320:
         call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->launcherSoundPtr);
@@ -8269,14 +8309,14 @@ kind1e0Rear:
     }
 kind1e0OtherRear:
     f[20] = 0;
-    f[13] = 0x4136b021u; // 11.418f
-    f[14] = 0x4188fbe7u; // 17.123f
+    vecY = 0x4136b021u; // 11.418f
+    vecZ = 0x4188fbe7u; // 17.123f
     f[12] = 0u;
     if (call.callGuest(8, kMathfSetFVector, kKind1e0Vec310)) return;
 kind1e0Vec310:
-    f[13] = 0x416e7efau; // 14.906f
+    vecY = 0x416e7efau; // 14.906f
     f[12] = f[20];
-    f[14] = 0xc033a5e3u; // -2.807f
+    vecZ = 0xc033a5e3u; // -2.807f
     if (call.callGuest(8, kMathfSetFVector, kKind1e0Vec320, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec320Ptr)})) return;
 kind1e0Vec320:
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->launcherSoundPtr);
@@ -8287,109 +8327,109 @@ kind220:
     c4_742 = 0x4097ae14u; // 4.74f
     f[22] = c4_742;
     call.leave(v0, sdata->SLOW_RECHARGE_MAX);
-    f[13] = c10_1192;
+    vecY = c10_1192;
     f[12] = 0xc0d126e9u; // -6.536f
-    f[14] = c4_742;
+    vecZ = c4_742;
     as<Launcher>(launcher)->specialRechargeMax = call.reg(v0);
     if (call.callGuest(8, kMathfSetFVector, kKind220Vec3d0)) return;
 kind220Vec3d0:
     f[20] = 0;
     f[12] = 0x40d126e9u; // 6.536f
-    f[13] = f[21];
-    f[14] = f[22];
+    vecY = f[21];
+    vecZ = f[22];
     if (call.callGuest(8, kMathfSetFVector, kKind220Vec3e0, {argIn64(a0, call.reg64(s4))})) return;
 kind220Vec3e0:
     f[21] = 0x40f80831u; // 7.751f
     call.leave(a0, launcher + 0x3f0);
     f[12] = f[20];
-    f[13] = f[20];
-    f[14] = f[20];
+    vecY = f[20];
+    vecZ = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind220Vec3f0)) return;
 kind220Vec3f0:
     f[23] = 0x412ebc6au; // 10.921f
-    f[13] = 0xc15326e9u; // -13.197f
+    vecY = 0xc15326e9u; // -13.197f
     call.move(a0, s5);
-    f[14] = 0x4132c083u; // 11.172f
+    vecZ = 0x4132c083u; // 11.172f
     f[22] = 0xc147c6a8u; // -12.486f
     f[12] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kKind220Vec400)) return;
 kind220Vec400:
     f[12] = 0x410672b0u; // 8.403f
-    f[13] = 0xc14afdf4u; // -12.687f
-    f[14] = 0x41286a7fu; // 10.526f
+    vecY = 0xc14afdf4u; // -12.687f
+    vecZ = 0x41286a7fu; // 10.526f
     if (call.callGuest(8, kMathfSetFVector, kKind220Vec410, {argIn64(a0, call.reg64(s6))})) return;
 kind220Vec410:
     f[12] = 0xc0d39581u; // -6.612f
-    f[13] = 0xc1563958u; // -13.389f
-    f[14] = 0x4128b852u; // 10.545f
+    vecY = 0xc1563958u; // -13.389f
+    vecZ = 0x4128b852u; // 10.545f
     if (call.callGuest(8, kMathfSetFVector, kKind220Vec420, {argIn64(a0, call.reg64(s7))})) return;
 kind220Vec420:
     {
         f[12] = 0xc1120000u;
         const uint64_t vector3 = call.reg64(fp);
-        f[13] = 0xc159851fu; // -13.595f
-        f[14] = f[21];
+        vecY = 0xc159851fu; // -13.595f
+        vecZ = f[21];
         call.leave(at, 0xc1120000u);
         if (call.callGuest(8, kMathfSetFVector, kKind220Vec450, {argIn64(a0, vector3)})) return;
     }
 kind220Vec450:
     f[12] = 0x3fd51eb8u; // 1.665f
-    f[13] = 0xc1a551ecu; // -20.665f
-    f[14] = 0x411578d5u; // 9.342f
+    vecY = 0xc1a551ecu; // -20.665f
+    vecZ = 0x411578d5u; // 9.342f
     if (call.callGuest(8, kMathfSetFVector, kKind220Vec430, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec430Ptr)})) return;
 kind220Vec430:
     f[12] = 0xc0ef5c29u; // -7.48f
-    f[13] = 0xc197d4feu; // -18.979f
-    f[14] = 0x3fa47ae1u; // 1.285f
+    vecY = 0xc197d4feu; // -18.979f
+    vecZ = 0x3fa47ae1u; // 1.285f
     if (call.callGuest(8, kMathfSetFVector, kKind220Vec460, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec460Ptr)})) return;
 kind220Vec460:
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec4a0Ptr);
     f[12] = f[23];
-    f[13] = f[22];
-    f[14] = f[21];
+    vecY = f[22];
+    vecZ = f[21];
     if (call.callGuest(8, kMathfSetFVector, kKind220Vec4a0)) return;
 kind220Vec4a0:
     {
-        f[13] = 0x41200000u;
+        vecY = 0x41200000u;
         f[12] = f[20];
         const uint32_t vec4b0Ptr8 = as<LauncherInitLauncherFrame>(call.sp())->vec4b0Ptr;
-        f[14] = f[20];
+        vecZ = f[20];
         call.leave(at, 0x41200000);
         if (call.callGuest(8, kMathfSetFVector, kKind220Vec4b0, {argIn(a0, vec4b0Ptr8)})) return;
     }
 kind220Vec4b0:
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->launchPointPtr);
     f[12] = f[23];
-    f[13] = f[22];
-    f[14] = f[21];
+    vecY = f[22];
+    vecZ = f[21];
     if (call.callGuest(8, kMathfSetFVector, kKind220Vec4c0)) return;
 kind220Vec4c0:
     {
-        f[13] = 0x41000000u;
+        vecY = 0x41000000u;
         f[12] = f[20];
-        f[14] = 0x40000000u;
+        vecZ = 0x40000000u;
         const uint32_t vec4d0Ptr14 = as<LauncherInitLauncherFrame>(call.sp())->vec4d0Ptr;
         call.leave(at, 0x40000000);
         if (call.callGuest(8, kMathfSetFVector, kKind220Vec4d0, {argIn(a0, vec4d0Ptr14)})) return;
     }
 kind220Vec4d0:
     {
-        f[13] = 0xc217b74cu; // -37.929f
+        vecY = 0xc217b74cu; // -37.929f
         f[12] = f[20];
-        f[14] = 0xc1400000u;
+        vecZ = 0xc1400000u;
         const uint32_t vec4e0Ptr10 = as<LauncherInitLauncherFrame>(call.sp())->vec4e0Ptr;
         call.leave(at, 0xc1400000u);
         if (call.callGuest(8, kMathfSetFVector, kKind220Vec4e0, {argIn(a0, vec4e0Ptr10)})) return;
     }
 kind220Vec4e0:
-    f[13] = 0x41bfc49cu; // 23.971f
+    vecY = 0x41bfc49cu; // 23.971f
     f[12] = f[20];
-    f[14] = 0x41890a3du; // 17.13f
+    vecZ = 0x41890a3du; // 17.13f
     if (call.callGuest(8, kMathfSetFVector, kKind220Vec310, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec310Ptr)})) return;
 kind220Vec310:
-    f[13] = 0x41cb978du; // 25.449f
+    vecY = 0x41cb978du; // 25.449f
     f[12] = f[20];
-    f[14] = 0xc1132f1bu; // -9.199f
+    vecZ = 0xc1132f1bu; // -9.199f
     if (call.callGuest(8, kMathfSetFVector, kKind220Vec320, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec320Ptr)})) return;
 kind220Vec320:
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->launcherSoundPtr);
@@ -8402,9 +8442,9 @@ kindOther:
         c1_732 = 0x3fdd70a4u; // 1.73f
         f[22] = c1_732;
         const uint32_t mEDIUM_RECHARGE_MAX4 = sdata->MEDIUM_RECHARGE_MAX;
-        f[13] = c6_942;
+        vecY = c6_942;
         f[12] = 0x3f6b851fu; // 0.92f
-        f[14] = c1_732;
+        vecZ = c1_732;
         as<Launcher>(launcher)->specialRechargeMax = mEDIUM_RECHARGE_MAX4;
         call.leave(v0, mEDIUM_RECHARGE_MAX4);
         if (call.callGuest(8, kMathfSetFVector, kKindOtherVec3d0, {argIn64(a0, vector11)})) return;
@@ -8413,8 +8453,8 @@ kindOtherVec3d0:
     {
         f[21] = 0x3f800000u;
         f[12] = 0x3fc8f5c3u; // 1.57f
-        f[13] = f[20];
-        f[14] = f[22];
+        vecY = f[20];
+        vecZ = f[22];
         const uint64_t vector22 = call.reg64(s4);
         call.leave(at, 0x3f800000);
         if (call.callGuest(8, kMathfSetFVector, kKindOtherVec3e0, {argIn64(a0, vector22)})) return;
@@ -8422,8 +8462,8 @@ kindOtherVec3d0:
 kindOtherVec3e0:
     {
         f[22] = 0xc0800000u;
-        f[13] = 0x40be6666u; // 5.95f
-        f[14] = f[21];
+        vecY = 0x40be6666u; // 5.95f
+        vecZ = f[21];
         f[23] = 0xc0d51eb8u; // -6.66f
         f[12] = 0xc0800000u;
         f[20] = 0;
@@ -8435,8 +8475,8 @@ kindOtherVec400:
     {
         f[27] = 0x41000000u;
         f[12] = f[22];
-        f[13] = f[23];
-        f[14] = f[21];
+        vecY = f[23];
+        vecZ = f[21];
         const uint64_t vector31 = call.reg64(s6);
         call.leave(at, 0x41000000);
         if (call.callGuest(8, kMathfSetFVector, kKindOtherVec410, {argIn64(a0, vector31)})) return;
@@ -8445,33 +8485,33 @@ kindOtherVec410:
     {
         f[24] = 0x3e4ccccdu; // 0.2f
         f[12] = 0x40800000u;
-        f[13] = f[23];
-        f[14] = f[21];
+        vecY = f[23];
+        vecZ = f[21];
         const uint64_t vector32 = call.reg64(s7);
         call.leave(at, 0x40800000);
         if (call.callGuest(8, kMathfSetFVector, kKindOtherVec420, {argIn64(a0, vector32)})) return;
     }
 kindOtherVec420:
     f[23] = 0xc0e1eb85u; // -7.06f
-    f[14] = f[21];
+    vecZ = f[21];
     call.move(a0, fp);
     f[12] = f[20];
-    f[13] = f[27];
+    vecY = f[27];
     if (call.callGuest(8, kMathfSetFVector, kKindOtherVec450)) return;
 kindOtherVec450:
     c0_95 = 0x3f733333u; // 0.95f
     f[22] = c0_95;
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec430Ptr);
     f[12] = f[24];
-    f[13] = f[23];
-    f[14] = c0_95;
+    vecY = f[23];
+    vecZ = c0_95;
     if (call.callGuest(8, kMathfSetFVector, kKindOtherVec430)) return;
 kindOtherVec430:
     f[26] = 0x3f8b851fu; // 1.09f
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec460Ptr);
     f[12] = f[24];
-    f[13] = f[23];
-    f[14] = f[22];
+    vecY = f[23];
+    vecZ = f[22];
     if (call.callGuest(8, kMathfSetFVector, kKindOtherVec460)) return;
 kindOtherVec460:
     cminus4_2 = 0xc0866666u; // -4.2f
@@ -8480,28 +8520,28 @@ kindOtherVec460:
     f[21] = c4_16;
     f[12] = f[26];
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->vec4a0Ptr);
-    f[13] = cminus4_2;
-    f[14] = c4_16;
+    vecY = cminus4_2;
+    vecZ = c4_16;
     if (call.callGuest(8, kMathfSetFVector, kKindOtherVec4a0)) return;
 kindOtherVec4a0:
     {
-        f[13] = 0x40c00000u;
+        vecY = 0x40c00000u;
         f[12] = f[20];
         const uint32_t vec4b0Ptr9 = as<LauncherInitLauncherFrame>(call.sp())->vec4b0Ptr;
-        f[14] = f[20];
+        vecZ = f[20];
         call.leave(at, 0x40c00000);
         if (call.callGuest(8, kMathfSetFVector, kKindOtherVec4b0, {argIn(a0, vec4b0Ptr9)})) return;
     }
 kindOtherVec4b0:
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->launchPointPtr);
     f[12] = f[26];
-    f[13] = f[25];
-    f[14] = f[21];
+    vecY = f[25];
+    vecZ = f[21];
     if (call.callGuest(8, kMathfSetFVector, kKindOtherVec4c0)) return;
 kindOtherVec4c0:
     {
-        f[14] = 0x40000000u;
-        f[13] = f[27];
+        vecZ = 0x40000000u;
+        vecY = f[27];
         const uint32_t vec4d0Ptr15 = as<LauncherInitLauncherFrame>(call.sp())->vec4d0Ptr;
         f[12] = f[20];
         call.leave(at, 0x40000000);
@@ -8509,26 +8549,26 @@ kindOtherVec4c0:
     }
 kindOtherVec4d0:
     {
-        f[13] = 0xc1000000u;
+        vecY = 0xc1000000u;
         f[12] = f[20];
         const uint32_t vec4e0Ptr11 = as<LauncherInitLauncherFrame>(call.sp())->vec4e0Ptr;
-        f[14] = f[20];
+        vecZ = f[20];
         call.leave(at, 0xc1000000u);
         if (call.callGuest(8, kMathfSetFVector, kKindOtherVec4e0, {argIn(a0, vec4e0Ptr11)})) return;
     }
 kindOtherVec4e0:
     {
-        f[13] = 0x40a00000u;
+        vecY = 0x40a00000u;
         f[12] = f[20];
-        f[14] = 0x41200000u;
+        vecZ = 0x41200000u;
         const uint32_t vec310Ptr = as<LauncherInitLauncherFrame>(call.sp())->vec310Ptr;
         call.leave(at, 0x41200000);
         if (call.callGuest(8, kMathfSetFVector, kKindOtherVec310, {argIn(a0, vec310Ptr)})) return;
     }
 kindOtherVec310:
-    f[13] = 0xbdd0e560u; // -0.102f
+    vecY = 0xbdd0e560u; // -0.102f
     f[12] = f[20];
-    f[14] = 0xc0449ba6u; // -3.072f
+    vecZ = 0xc0449ba6u; // -3.072f
     if (call.callGuest(8, kMathfSetFVector, kKindOtherVec320, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->vec320Ptr)})) return;
 kindOtherVec320:
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->launcherSoundPtr);
@@ -10950,6 +10990,8 @@ TMB_ROUTINE(0x148210, "UpdateWeaponToggle__8LauncherP7Vehicle", calls, none)
     uint32_t vehicleSaved = call.reg(s4); // what s4 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &animSpeed = f[12]; // f12
+    uint32_t &toggleSpeed = f[20]; // f20
     switch (call.from)
     {
     case 0:
@@ -11414,11 +11456,11 @@ backHasAmmo:
         }
     backFoldSound:
         {
-            f[20] = 0x40000000u;
+            toggleSpeed = 0x40000000u;
             const uint64_t handle5 = call.reg64(s3);
             const uint32_t foldHandleAt = self + 0x928;
             const uint32_t foldHandleAt2 = self + 0x934;
-            f[12] = 0x40000000u;
+            animSpeed = 0x40000000u;
             call.leave(at, 0x40000000);
             call.leave64(a0, handle5);
             call.leave(s0, foldHandleAt);
@@ -11429,12 +11471,12 @@ backHasAmmo:
         if (call.callGuest(8, kAnimationStartReverse, kBackFoldA, {argIn64(a0, call.reg64(s3)), argIn(a1, 0)})) return;
     backFoldA:
         call.move(a0, s0);
-        f[12] = f[20];
+        animSpeed = toggleSpeed;
         if (call.callGuest(8, kAnimationSetSpeed, kBackFoldSpeedB)) return;
     backFoldSpeedB:
         if (call.callGuest(8, kAnimationStartReverse, kBackFoldB, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)})) return;
     backFoldB:
-        f[12] = f[20];
+        animSpeed = toggleSpeed;
         if (call.callGuest(8, kAnimationSetSpeed, kBackFoldSpeedC, {argIn64(a0, call.reg64(s1))})) return;
     backFoldSpeedC:
         if (call.callGuest(8, kAnimationStartReverse, kBackFoldC, {argIn64(a0, call.reg64(s1)), argIn(a1, 0)})) return;
@@ -11457,14 +11499,14 @@ backNotFolding:
     if (call.reg64(s3) != call.reg64(v0))
         goto backReverseOld;
     {
-        f[20] = 0x3f800000u;
+        toggleSpeed = 0x3f800000u;
         call.leave(at, 0x3f800000);
         if (call.callGuest(8, kRequestAnimation, kBackUnfoldRequested, {argIn(a1, 1), argIn(a2, 0xf0)})) return;
     }
 backUnfoldRequested:
     call.leave(s0, self + 0x910);
     call.move(a0, s0);
-    f[12] = f[20];
+    animSpeed = toggleSpeed;
     if (call.callGuest(8, kAnimationSetSpeed, kBackUnfoldSpeedA)) return;
 backUnfoldSpeedA:
     call.leave(s1, self + 0x928);
@@ -11472,12 +11514,12 @@ backUnfoldSpeedA:
 backUnfoldA:
     call.leave(s0, self + 0x934);
     call.move(a0, s1);
-    f[12] = f[20];
+    animSpeed = toggleSpeed;
     if (call.callGuest(8, kAnimationSetSpeed, kBackUnfoldSpeedB)) return;
 backUnfoldSpeedB:
     if (call.callGuest(8, kAnimationStart, kBackUnfoldB, {argIn64(a0, call.reg64(s1)), argIn(a1, 0)})) return;
 backUnfoldB:
-    f[12] = f[20];
+    animSpeed = toggleSpeed;
     if (call.callGuest(8, kAnimationSetSpeed, kBackUnfoldSpeedC, {argIn64(a0, call.reg64(s0))})) return;
 backUnfoldSpeedC:
     if (call.callGuest(8, kAnimationStart, kBackUnfoldC, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)})) return;
@@ -11510,7 +11552,7 @@ backNotUnfolding:
         if (wide(backAmmoBelow2) != 0)
             goto backReverseOld;
         {
-            f[12] = 0x3f800000u;
+            animSpeed = 0x3f800000u;
             const uint64_t car = call.reg64(s4);
             call.leave(at, 0x3f800000);
             if (call.callGuest(8, kStartAnimation, kBackWeapon4Started, {argIn64(a1, car), argIn(a2, 4)})) return;
@@ -11545,7 +11587,7 @@ backNotUnfolding:
 backStartPlain:
     {
         const uint64_t selfArg2 = call.reg64(s2);
-        f[12] = 0x3f800000u;
+        animSpeed = 0x3f800000u;
         const uint64_t car5 = call.reg64(s4);
         const uint32_t animSoundAt = self + 0x770;
         call.leave(at, 0x3f800000);
@@ -11584,7 +11626,7 @@ backEmpty:
     if (call.reg64(s5) == call.reg64(s3))
         goto checkForward;
     {
-        f[12] = 0x40000000u;
+        animSpeed = 0x40000000u;
         const uint64_t selfArg3 = call.reg64(s2);
         const uint64_t car6 = call.reg64(s4);
         call.leave(at, 0x40000000);
@@ -11599,7 +11641,7 @@ backReverseOld:
     if (call.reg64(s5) != call.reg64(s3))
     {
         {
-            f[12] = 0x40000000u;
+            animSpeed = 0x40000000u;
             const uint64_t selfArg4 = call.reg64(s2);
             const uint64_t car7 = call.reg64(s4);
             call.leave(at, 0x40000000);
@@ -11829,11 +11871,11 @@ fwdLoadCount:
         }
     fwdFoldSound:
         {
-            f[20] = 0x40000000u;
+            toggleSpeed = 0x40000000u;
             const uint64_t handle6 = call.reg64(s3);
             const uint32_t foldHandleAt3 = self + 0x928;
             const uint32_t foldHandleAt4 = self + 0x934;
-            f[12] = 0x40000000u;
+            animSpeed = 0x40000000u;
             call.leave(at, 0x40000000);
             call.leave64(a0, handle6);
             call.leave(s0, foldHandleAt3);
@@ -11844,12 +11886,12 @@ fwdLoadCount:
         if (call.callGuest(8, kAnimationStartReverse, kFwdFoldA, {argIn64(a0, call.reg64(s3)), argIn(a1, 0)})) return;
     fwdFoldA:
         call.move(a0, s0);
-        f[12] = f[20];
+        animSpeed = toggleSpeed;
         if (call.callGuest(8, kAnimationSetSpeed, kFwdFoldSpeedB)) return;
     fwdFoldSpeedB:
         if (call.callGuest(8, kAnimationStartReverse, kFwdFoldB, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)})) return;
     fwdFoldB:
-        f[12] = f[20];
+        animSpeed = toggleSpeed;
         if (call.callGuest(8, kAnimationSetSpeed, kFwdFoldSpeedC, {argIn64(a0, call.reg64(s1))})) return;
     fwdFoldSpeedC:
         if (call.callGuest(8, kAnimationStartReverse, kFwdFoldC, {argIn64(a0, call.reg64(s1)), argIn(a1, 0)})) return;
@@ -11872,14 +11914,14 @@ fwdNotFolding:
     if (call.reg64(s3) != call.reg64(v0))
         goto fwdReverseOld;
     {
-        f[20] = 0x3f800000u;
+        toggleSpeed = 0x3f800000u;
         call.leave(at, 0x3f800000);
         if (call.callGuest(8, kRequestAnimation, kFwdUnfoldRequested, {argIn(a1, 1), argIn(a2, 0xf0)})) return;
     }
 fwdUnfoldRequested:
     call.leave(s0, self + 0x910);
     call.move(a0, s0);
-    f[12] = f[20];
+    animSpeed = toggleSpeed;
     if (call.callGuest(8, kAnimationSetSpeed, kFwdUnfoldSpeedA)) return;
 fwdUnfoldSpeedA:
     call.leave(s1, self + 0x928);
@@ -11887,12 +11929,12 @@ fwdUnfoldSpeedA:
 fwdUnfoldA:
     call.leave(s0, self + 0x934);
     call.move(a0, s1);
-    f[12] = f[20];
+    animSpeed = toggleSpeed;
     if (call.callGuest(8, kAnimationSetSpeed, kFwdUnfoldSpeedB)) return;
 fwdUnfoldSpeedB:
     if (call.callGuest(8, kAnimationStart, kFwdUnfoldB, {argIn64(a0, call.reg64(s1)), argIn(a1, 0)})) return;
 fwdUnfoldB:
-    f[12] = f[20];
+    animSpeed = toggleSpeed;
     if (call.callGuest(8, kAnimationSetSpeed, kFwdUnfoldSpeedC, {argIn64(a0, call.reg64(s0))})) return;
 fwdUnfoldSpeedC:
     if (call.callGuest(8, kAnimationStart, kFwdUnfoldC, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)})) return;
@@ -11925,7 +11967,7 @@ fwdNotUnfolding:
         if (wide(fwdAmmoBelow2) != 0)
             goto fwdReverseOld;
         {
-            f[12] = 0x3f800000u;
+            animSpeed = 0x3f800000u;
             const uint64_t car8 = call.reg64(s4);
             call.leave(at, 0x3f800000);
             if (call.callGuest(8, kStartAnimation, kFwdWeapon4Started, {argIn64(a1, car8), argIn(a2, 4)})) return;
@@ -11960,7 +12002,7 @@ fwdNotUnfolding:
 fwdStartPlain:
     {
         const uint64_t selfArg6 = call.reg64(s2);
-        f[12] = 0x3f800000u;
+        animSpeed = 0x3f800000u;
         const uint64_t car9 = call.reg64(s4);
         const uint32_t animSoundAt2 = self + 0x770;
         call.leave(at, 0x3f800000);
@@ -11999,7 +12041,7 @@ fwdEmpty:
     if (call.reg64(s5) == call.reg64(s3))
         goto done;
     {
-        f[12] = 0x40000000u;
+        animSpeed = 0x40000000u;
         const uint64_t selfArg7 = call.reg64(s2);
         const uint64_t car10 = call.reg64(s4);
         call.leave(at, 0x40000000);
@@ -12014,7 +12056,7 @@ fwdReverseOld:
     if (call.reg64(s5) != call.reg64(s3))
     {
         {
-            f[12] = 0x40000000u;
+            animSpeed = 0x40000000u;
             const uint64_t selfArg8 = call.reg64(s2);
             const uint64_t car11 = call.reg64(s4);
             call.leave(at, 0x40000000);
@@ -12122,6 +12164,8 @@ TMB_ROUTINE(0x14c1f8, "StartAnimation__8LauncherP7Vehicleif", calls, none)
     uint32_t vehicle = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &animSpeed = f[12]; // f12
+    uint32_t &keptSpeed = f[20]; // f20
     switch (call.from)
     {
     case 0:
@@ -12353,7 +12397,7 @@ TMB_ROUTINE(0x14c1f8, "StartAnimation__8LauncherP7Vehicleif", calls, none)
         const uint64_t vehicle2 = call.reg64(a1);
         as<LauncherStartAnimationFrame>(call.sp())->savedF20 = f[20];
         const uint64_t thisIn = call.reg64(a0);
-        f[20] = f[12];
+        keptSpeed = animSpeed;
         weaponBelow9 = static_cast<int64_t>(weaponIn) < 9;
         as<LauncherStartAnimationFrame>(call.sp())->savedS0 = call.reg64(s0);
         call.leave(v0, weaponBelow9);
@@ -12383,7 +12427,7 @@ mapped:
     call.leave(s5, 0xc);
     call.move(s1, v0);
     mapping = call.reg(s1);
-    f[12] = f[20];
+    animSpeed = keptSpeed;
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, mapping, 0xcu));
     {
         const uint32_t slotOffset = call.reg(v0) + 0x820;
@@ -12545,10 +12589,10 @@ kind60Shown:
             goto kind60NotWeapon1;
     }
     {
-        f[20] = 0x3f800000u;
+        keptSpeed = 0x3f800000u;
         const uint32_t handle3 = self + 0x988;
         const uint32_t extraSlot2At = self + 0x994;
-        f[12] = 0x3f800000u;
+        animSpeed = 0x3f800000u;
         call.leave(at, 0x3f800000);
         call.leave(a0, handle3);
         call.leave(s0, handle3);
@@ -12559,7 +12603,7 @@ kind60Shown:
 kind60PopupSpeedA:
     if (call.callGuest(8, kAnimationStart, kKind60PopupA, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)})) return;
 kind60PopupA:
-    f[12] = f[20];
+    animSpeed = keptSpeed;
     if (call.callGuest(8, kAnimationSetSpeed, kKind60PopupSpeedB, {argIn64(a0, call.reg64(s1))})) return;
 kind60PopupSpeedB:
     if (call.callGuest(8, kAnimationStart, kKind60PopupB, {argIn64(a0, call.reg64(s1)), argIn(a1, 0)})) return;
@@ -12575,7 +12619,7 @@ kind60NotWeapon1:
         if (!c)
         {
             {
-                f[12] = 0x40000000u;
+                animSpeed = 0x40000000u;
                 const uint32_t extraSlot2At2 = self + 0x994;
                 call.leave(at, 0x40000000);
                 call.leave(s0, extraSlot2At2);
@@ -12602,7 +12646,7 @@ kind60NotWeapon2:
     }
 kind60Skill:
     {
-        f[12] = 0x40000000u;
+        animSpeed = 0x40000000u;
         const uint32_t extraSlotAt = self + 0x988;
         call.leave(at, 0x40000000);
         call.leave(s0, extraSlotAt);
@@ -12814,7 +12858,7 @@ kind100Not5:
 kind100Hook:
     {
         const uint32_t handle4 = self + 0x988;
-        f[12] = 0x3f800000u;
+        animSpeed = 0x3f800000u;
         call.leave(at, 0x3f800000);
         call.leave(a0, handle4);
         call.leave(s0, handle4);
@@ -12993,7 +13037,7 @@ kind160NotWeapon6:
     call.leave(s0, self + 0x994);
     if (wide(weaponVariant2) == call.reg64(s5))
         goto checkWeapon5;
-    f[12] = f[20];
+    animSpeed = keptSpeed;
     goto extraSetSpeed;
 kind180:
     if (call.callGuest(8, kAnimationStart, kKind180Started, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)})) return;
@@ -13019,7 +13063,7 @@ kind180Shown:
 extraFirst:
     call.leave(s0, self + 0x988);
 extraAtSpeed:
-    f[12] = f[20];
+    animSpeed = keptSpeed;
 extraSetSpeed:
     if (call.callGuest(8, kAnimationSetSpeed, kExtraSpeedSet, {argIn64(a0, call.reg64(s0))})) return;
 extraSpeedSet:
@@ -13168,6 +13212,8 @@ TMB_ROUTINE(0x14c958, "ReverseAnimation__8LauncherP7Vehicleifi", calls, none)
     uint32_t vehicle = call.reg(s5); // what s5 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &animSpeed = f[12]; // f12
+    uint32_t &keptSpeed = f[20]; // f20
     switch (call.from)
     {
     case 0:
@@ -13410,7 +13456,7 @@ TMB_ROUTINE(0x14c958, "ReverseAnimation__8LauncherP7Vehicleifi", calls, none)
     self = call.reg(s1);
     as<LauncherReverseAnimationFrame>(call.sp())->savedF20 = f[20];
     call.move(s6, a3);
-    f[20] = f[12];
+    keptSpeed = animSpeed;
     call.move(a1, s3);
     as<LauncherReverseAnimationFrame>(call.sp())->savedS0 = call.reg64(s0);
     if (call.callGuest(8, kGetWeaponMapping, kMapped)) return;
@@ -13445,7 +13491,7 @@ mapped:
             call.leave(s0, 0xc);
             if (call.reg64(s2) == 0x20ull)
                 goto kind20;
-            f[12] = f[20];
+            animSpeed = keptSpeed;
             goto plainKind;
         }
     }
@@ -13459,7 +13505,7 @@ kindsAbove60:
     call.leave(s0, 0xc);
     if (call.reg64(s2) == call.reg64(v0))
         goto kindE0;
-    f[12] = f[20];
+    animSpeed = keptSpeed;
     goto plainKind;
 kindsAbove100:
     {
@@ -13476,7 +13522,7 @@ kindsAbove100:
             call.leave(s0, 0xc);
             if (call.reg64(s2) == 0x120ull)
                 goto kind120;
-            f[12] = f[20];
+            animSpeed = keptSpeed;
             goto plainKind;
         }
     }
@@ -13490,11 +13536,11 @@ kindsAbove140:
     call.leave(s0, 0xc);
     if (call.reg64(s2) == call.reg64(v0))
         goto kind180;
-    f[12] = f[20];
+    animSpeed = keptSpeed;
     goto plainKind;
 kind20:
     call.leave(s0, 0xc);
-    f[12] = f[20];
+    animSpeed = keptSpeed;
     call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, mapping, 0xcu));
     {
         const uint32_t slotOffset = call.reg(s0) + 0x820;
@@ -13554,7 +13600,7 @@ kind20Weapon4:
     call.leave(s0, self + 0x988);
     if (wide(weapon2) != call.reg64(v0))
     {
-        f[12] = f[20];
+        animSpeed = keptSpeed;
         if (call.callGuest(8, kAnimationSetSpeed, kKind20ExtraSpeedSet, {argIn64(a0, call.reg64(s0))})) return;
     kind20ExtraSpeedSet:
         if (call.callGuest(8, kAnimationStartReverse, kKind20ExtraReversed, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)})) return;
@@ -13570,7 +13616,7 @@ kind20Weapon7:
     goto extraUnlessSelected;
 kind60:
     call.leave(s0, 0xc);
-    f[12] = f[20];
+    animSpeed = keptSpeed;
     call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, mapping, 0xcu));
     {
         const uint32_t slotOffset2 = call.reg(s0) + 0x820;
@@ -13645,12 +13691,12 @@ kind60Weapon1:
         if (call.reg64(v1) == call.reg64(v0))
             goto kind60PopupB;
         call.leave(at, 0x3f000000); // 0.5f
-        f[12] = 0x3f000000u;
+        animSpeed = 0x3f000000u;
          goto kind60PopupStart;
     }
 kind60PopupHalf:
     {
-        f[12] = 0x3f000000u;
+        animSpeed = 0x3f000000u;
         const uint64_t extraSlotArg = call.reg64(s0);
         call.leave(at, 0x3f000000);
         call.leave64(a0, extraSlotArg);
@@ -13667,7 +13713,7 @@ kind60PopupB:
     if (call.reg64(a1) == 2ull)
         goto kind60Weapon2Check;
     {
-        f[12] = 0x3f000000u;
+        animSpeed = 0x3f000000u;
         const uint64_t handle10 = call.reg64(s0);
         call.leave(at, 0x3f000000);
         if (call.callGuest(8, kAnimationSetSpeed, kKind60PopupSpeedB, {argIn64(a0, handle10)})) return;
@@ -13690,7 +13736,7 @@ kind60Weapon2Check:
     if (wide(weapon4) != 1ull)
     {
         {
-            f[12] = 0x3f000000u;
+            animSpeed = 0x3f000000u;
             const uint64_t handle11 = call.reg64(s0);
             call.leave(at, 0x3f000000);
             if (call.callGuest(8, kAnimationSetSpeed, kKind60Weapon2Speed, {argIn64(a0, handle11)})) return;
@@ -13711,10 +13757,10 @@ kind60Weapon5Check:
     if (wide(weapon5) == 1ull)
         goto restore;
     call.leave(at, 0x3f800000); // 1.0f
-    f[12] = 0x3f800000u;
+    animSpeed = 0x3f800000u;
      goto extraStart;
 kindE0:
-    f[12] = f[20];
+    animSpeed = keptSpeed;
     call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, mapping, call.reg(s0)));
     {
         const uint32_t slotOffset3 = call.reg(s0) + 0x820;
@@ -13770,7 +13816,7 @@ kindE0Mapped1:
     goto hideNodeOff;
 kind100:
     call.leave(s0, 0xc);
-    f[12] = f[20];
+    animSpeed = keptSpeed;
     call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, mapping, 0xcu));
     {
         const uint32_t slotOffset4 = call.reg(s0) + 0x820;
@@ -13842,7 +13888,7 @@ kind100Weapon4:
             call.leave(s0, self + 0x988);
             if (call.reg64(a1) == call.reg64(v0))
                 goto kind100Weapon7;
-            f[12] = 0x3e4ccccdu; // 0.2f
+            animSpeed = 0x3e4ccccdu; // 0.2f
             call.move(a0, s0);
             goto kind100HookStart;
         }
@@ -13863,7 +13909,7 @@ kind100Weapon7:
     call.leave(s0, self + 0x988);
     if (call.reg64(a1) == call.reg64(s3))
         goto kind100Selected;
-    f[12] = 0x3e4ccccdu; // 0.2f
+    animSpeed = 0x3e4ccccdu; // 0.2f
     call.move(a0, s0);
 kind100HookStart:
      if (call.callGuest(8, kAnimationSetSpeed, kKind100HookSpeedSet)) return;
@@ -13896,7 +13942,7 @@ kind100SelectedAmmo:
     }
     if (static_cast<int64_t>(wide(weaponAmmo2)) <= 0)
     {
-        f[12] = 0x3e4ccccdu; // 0.2f
+        animSpeed = 0x3e4ccccdu; // 0.2f
         if (call.callGuest(8, kAnimationSetSpeed, kKind100EmptySpeedSet, {argIn64(a0, call.reg64(s0))})) return;
     kind100EmptySpeedSet:
         if (call.callGuest(8, kAnimationStartReverse, kKind100Node, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)})) return;
@@ -13914,7 +13960,7 @@ kind100Node:
     call.leave(a1, 0);
     goto hideNode;
 kind120:
-    f[12] = f[20];
+    animSpeed = keptSpeed;
     call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, mapping, call.reg(s0)));
     {
         const uint32_t slotOffset5 = call.reg(s0) + 0x820;
@@ -13939,7 +13985,7 @@ kind120Reversed:
     goto hideNode;
 kind140:
     call.leave(s0, 0xc);
-    f[12] = f[20];
+    animSpeed = keptSpeed;
     call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, mapping, 0xcu));
     {
         const uint32_t slotOffset6 = call.reg(s0) + 0x820;
@@ -14049,7 +14095,7 @@ kind140Weapon7:
     call.leave(s0, self + 0x994);
     if (wide(weapon9) == 4ull)
         goto restore;
-    f[12] = f[20];
+    animSpeed = keptSpeed;
     goto extraStart;
 kind160:
     call.leave(v0, 1);
@@ -14059,7 +14105,7 @@ kind160:
         axleSpecialState = as<Launcher>(self)->axleSpecialState;
         call.leave(v1, axleSpecialState);
         call.leave(v0, 2);
-        f[12] = f[20];
+        animSpeed = keptSpeed;
         if (wide(axleSpecialState) != 2ull)
             goto kind160SlotSpeed;
         if (call.callGuest(8, kAnimationStartReverse, kKind160HookReversed, {argIn(a0, self + 0x91c), argIn(a1, 1)})) return;
@@ -14068,7 +14114,7 @@ kind160:
         goto kind160Node;
     }
 kind160Slot:
-    f[12] = f[20];
+    animSpeed = keptSpeed;
 kind160SlotSpeed:
     call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, mapping, call.reg(s0)));
     {
@@ -14169,11 +14215,11 @@ kind160Weapon5:
     call.leave(s0, self + 0x994);
     if (wide(weapon13) == 6ull)
         goto restore;
-    f[12] = f[20];
+    animSpeed = keptSpeed;
     goto extraStart;
 kind180:
     call.leave(v0, 1);
-    f[12] = f[20];
+    animSpeed = keptSpeed;
     if (call.reg64(s3) == 1ull)
     {
         specialActive = as<Launcher>(self)->specialActive;
@@ -14266,7 +14312,7 @@ extraUnlessSelected:
     if (call.reg64(v1) == call.reg64(v0))
         goto done;
 extraAtSpeed:
-    f[12] = f[20];
+    animSpeed = keptSpeed;
 extraStart:
     if (call.callGuest(8, kAnimationSetSpeed, kExtraSpeedSet, {argIn64(a0, call.reg64(s0))})) return;
 extraSpeedSet:

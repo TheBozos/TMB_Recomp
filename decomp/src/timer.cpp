@@ -206,6 +206,7 @@ TMB_ROUTINE(0x1f67f0, "timerEndOfRealTimeProcessing__Fv", calls, none)
     };
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &frameLoad = f[13]; // f13
     const auto finish = [&] { call.close64(0x10, {{ra, 0}}); };
     switch (call.from)
     {
@@ -238,11 +239,11 @@ gotTics:
             f[0] = asFloat;
             f[1] = c9601_92;
             f[12] = overloadScaleValue;
-            f[13] = quotient;
+            frameLoad = quotient;
         }
         call.leave(v1, lastFrameTics);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(overloadScaleValue, f[13]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(overloadScaleValue, frameLoad));
     sdata->lastFrameTics = lastFrameTics;
     if (bozo::fcond(ctx))
     {
@@ -255,7 +256,7 @@ gotTics:
     else
     {
     drop:
-        sdata->overloadScaleValue = f[13];
+        sdata->overloadScaleValue = frameLoad;
     }
 done:
     return finish();

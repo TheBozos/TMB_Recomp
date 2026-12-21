@@ -497,6 +497,8 @@ TMB_ROUTINE(0x157b00, "InitForReplay__6Prison", calls, none)
     constexpr uint32_t kF20 = 0x90, kF21 = 0x98;
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
+    uint32_t &one = f[20]; // f20
+    uint32_t &zero = f[21]; // f21
     // particleCreateFx's arguments (a0 the wave; f12, f13, a1..t1 as the original sets them).
     const auto createFx = [&](uint32_t wave, uint32_t back) {
         call.leave(a0, wave);
@@ -505,8 +507,8 @@ TMB_ROUTINE(0x157b00, "InitForReplay__6Prison", calls, none)
         call.move(t0, s2);
         call.leave64(t1, 0);
         call.move(a1, s0);
-        f[12] = f[20];
-        f[13] = f[21];
+        f[12] = one;
+        f[13] = zero;
         return call.callGuest(8, kParticleCreateFx, back);
     };
     switch (call.from)
@@ -516,8 +518,8 @@ TMB_ROUTINE(0x157b00, "InitForReplay__6Prison", calls, none)
         {
             const uint64_t prison64 = call.reg64(a0);
             self = static_cast<uint32_t>(prison64);
-            call.write<uint32_t>(call.sp() + kF21, f[21]);
-            call.write<uint32_t>(call.sp() + kF20, f[20]);
+            call.write<uint32_t>(call.sp() + kF21, zero);
+            call.write<uint32_t>(call.sp() + kF20, one);
             const uint64_t destination = call.reg64(sp);
             call.leave64(a0, destination);
             call.leave64(a1, 0ull);
@@ -531,8 +533,8 @@ TMB_ROUTINE(0x157b00, "InitForReplay__6Prison", calls, none)
     {
         const uint32_t frame = call.sp();
         call.leave(at, kOne);
-        f[20] = kOne;
-        f[21] = 0;
+        one = kOne;
+        zero = 0;
         call.leave(v0, kMatrix);
         // The matrix, a doubleword at a time, in the original's registers.
         const uint64_t d0 = call.read<uint64_t>(kMatrix), d1 = call.read<uint64_t>(kMatrix + 8),
@@ -605,8 +607,8 @@ TMB_ROUTINE(0x157b00, "InitForReplay__6Prison", calls, none)
     f[1] = sixThousand;
     as<Prison>(prison)->state = 0;
     as<Prison>(prison)->innerDoorClock = 0;
-    f[21] = call.read<uint32_t>(call.sp() + kF21);
-    f[20] = call.read<uint32_t>(call.sp() + kF20);
+    zero = call.read<uint32_t>(call.sp() + kF21);
+    one = call.read<uint32_t>(call.sp() + kF20);
     as<hiertranslate>(first)->y = std::bit_cast<float>(static_cast<uint32_t>(sixThousand));
     call.write<uint32_t>(sym::starbPartic_4fbdf8, call.reg(v0));
     call.close64(0xa0, {{ra, 0x80}, {s2, 0x70}, {s1, 0x60}, {s0, 0x50}});
@@ -629,6 +631,7 @@ TMB_ROUTINE(0x157fc0, "prisonUpdateBowWaves__Fv", leaf, none)
     };
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &emission = f[0]; // f0
     const uint32_t handle = sdata->portHandle;
     call.leave(v1, handle);
     const uint32_t count = sdata->count_4fb9c8;
@@ -678,7 +681,7 @@ TMB_ROUTINE(0x157fc0, "prisonUpdateBowWaves__Fv", leaf, none)
     // type: starbPartic Fx
     // type: portPartic Fx
     uint32_t emitAddend = 0x442f0000u;
-    f[0] = 0;
+    emission = 0;
     if (!bozo::fcond(ctx))
     {
         {
@@ -687,12 +690,12 @@ TMB_ROUTINE(0x157fc0, "prisonUpdateBowWaves__Fv", leaf, none)
             const uint32_t f1Value3 = emitAddend;
             const uint32_t product4 = bozo::fmul(ctx, asFloat, f0Value2);
             const uint32_t sum4 = bozo::fadd(ctx, product4, f1Value3);
-            f[0] = sum4;
+            emission = sum4;
             f[1] = f1Value3;
         }
     }
-    as<Fx>(portPartic)->emitRate = f[0];
-    as<Fx>(starbPartic)->emitRate = f[0];
+    as<Fx>(portPartic)->emitRate = emission;
+    as<Fx>(starbPartic)->emitRate = emission;
 
     call.leave(at, emitAddend);
     call.leave(v0, portPartic);
@@ -824,6 +827,7 @@ TMB_ROUTINE(0x158578, "prisonUpdateIslandTrans__6Prison", calls, none)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &speed = f[12]; // f12
     uint32_t island = 0;
     switch (call.from)
     {
@@ -860,7 +864,7 @@ TMB_ROUTINE(0x158578, "prisonUpdateIslandTrans__6Prison", calls, none)
 waved:
     f[20] = 0x3f2aaaabu; // 2/3
     islandSpeed = as<Prison>(self)->islandSpeed;
-    f[12] = islandSpeed;
+    speed = islandSpeed;
     bozo::fcompare(ctx, bozo::ps2f::lt(0x3f2aaaabu, islandSpeed));
     island = as<Prison>(self)->islandNode;
     call.leave(v0, island);
@@ -884,7 +888,7 @@ waved:
                 return;
         killedStarb:
             sdata->portHandle = noHandle;
-            f[12] = as<Prison>(self)->islandSpeed;
+            speed = as<Prison>(self)->islandSpeed;
         }
         f[14] = 0x3b03126fu; // 0.002
         f[13] = f[20];
@@ -909,11 +913,11 @@ eased:
     island = as<Prison>(self)->islandNode;
     call.leave(v0, island);
     as<Prison>(self)->levelSound[0].islandSpeed = f[0];
-    f[12] = f[0];
+    speed = f[0];
     f[0] = call.read<uint32_t>(island + 0x14);
 sink:
     // type: v0 hiertranslate
-    difference = bozo::fsub(ctx, f[0], f[12]);
+    difference = bozo::fsub(ctx, f[0], speed);
     f[0] = difference;
     as<hiertranslate>(call.reg(v0))->y = std::bit_cast<float>(static_cast<uint32_t>(difference));
 done:
@@ -1260,6 +1264,7 @@ TMB_ROUTINE(0x1597b8, "initAfter__17ElectrocutionPeds", calls, none)
     uint32_t charXCursor = call.reg(s3); // what s3 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &pedScale = f[20]; // f20
     switch (call.from)
     {
     case 0:
@@ -1306,7 +1311,7 @@ allocated0:
 allocated1:
     allocPedDbIdResult = call.reg(v0);
     call.leave(at, 0x3fc00000u);
-    f[20] = 0x3fc00000u; // 1.5
+    pedScale = 0x3fc00000u; // 1.5
     as<ElectrocutionPeds>(call.reg(s0))->peds[1] = allocPedDbIdResult;
     if (call.callGuest(8, kAllocPedDbId, kAllocated2, {argIn(a0, 0xc08)}))
         return;
@@ -1356,12 +1361,12 @@ switched:
         call.leave(v0, node);
         call.leave(a1, 1);
         const uint32_t entry = element<&ElectrocutionPeds::peds>(pedCursor);
-        as<hierscale>(node)->scaleZ = std::bit_cast<float>(static_cast<uint32_t>(f[20]));
+        as<hierscale>(node)->scaleZ = std::bit_cast<float>(static_cast<uint32_t>(pedScale));
         call.leave(s1, pedCursor + 4);
         pedCursor = call.reg(s1);
         call.leave(a0, entry + 0x64);
-        as<hierscale>(node)->scaleX = std::bit_cast<float>(static_cast<uint32_t>(f[20]));
-        as<hierscale>(node)->scaleY = std::bit_cast<float>(static_cast<uint32_t>(f[20]));
+        as<hierscale>(node)->scaleX = std::bit_cast<float>(static_cast<uint32_t>(pedScale));
+        as<hierscale>(node)->scaleY = std::bit_cast<float>(static_cast<uint32_t>(pedScale));
     }
     if (call.callGuest(8, kAnimationStart, kStarted))
         return;
@@ -2149,6 +2154,7 @@ TMB_ROUTINE(0x157c58, "prisonInitAfter__6Prison", calls, none)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &firstFrame = f[12]; // f12
     const auto finish = [&] { call.close64(0x80, {{s1, 0x10}, {s0, 0}, {ra, 0x70}, {s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}}); };
     switch (call.from)
     {
@@ -2241,7 +2247,7 @@ handle9:
     else
     {
         {
-            f[12] = 0x3f800000u;
+            firstFrame = 0x3f800000u;
             const uint64_t handle = call.reg64(s0);
             call.leave(at, 0x3f800000);
             if (call.callGuest(8, kAnimationSetToFrame, kFrame9, {argIn64(a0, handle)})) return;
@@ -2261,7 +2267,7 @@ handle10:
     else
     {
         {
-            f[12] = 0x3f800000u;
+            firstFrame = 0x3f800000u;
             const uint64_t handle2 = call.reg64(s0);
             call.leave(at, 0x3f800000);
             if (call.callGuest(8, kAnimationSetToFrame, kFrame10, {argIn64(a0, handle2)})) return;
@@ -2293,7 +2299,7 @@ sixHandles:
         else
         {
             {
-                f[12] = 0x3f800000u;
+                firstFrame = 0x3f800000u;
                 const uint64_t handle11 = call.reg64(s0);
                 call.leave(at, 0x3f800000);
                 if (call.callGuest(8, kAnimationSetToFrame, kFrameOfSix, {argIn64(a0, handle11)})) return;
@@ -2317,7 +2323,7 @@ handle20:
     if (wide(charInstance4) != 0)
     {
         {
-            f[12] = 0x3f800000u;
+            firstFrame = 0x3f800000u;
             const uint64_t handle12 = call.reg64(s4);
             call.leave(at, 0x3f800000);
             if (call.callGuest(8, kAnimationSetToFrame, kFrame20, {argIn64(a0, handle12)})) return;
@@ -3229,6 +3235,7 @@ TMB_ROUTINE(0x1592f0, "update__17ElectrocutionPeds", calls, none)
     uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &chairCount = f[21]; // f21
     [[maybe_unused]] uint8_t *const rdram = call.ram;
     [[maybe_unused]] Runtime *const rt = call.rt;
     switch (call.from)
@@ -3427,7 +3434,7 @@ frame:
         const uint32_t timer2 = call.reg(v1) - 0x1;
         sdata->s_plightIntensity_843 = 0;
         as<ElectrocutionPeds>(self)->timer = timer2;
-        f[21] = 0x40400000u;
+        chairCount = 0x40400000u;
         // s7: s_chairShockOffsets (0x24cd40)
         // fp: s_chairShockPoints (0x24ccf0)
         const uint32_t arcEndPtr2 = call.sp() + offsetof(ElectrocutionPedsUpdateFrame, pointX);
@@ -3454,7 +3461,7 @@ chair:
     boltRoll:
         {
             const uint32_t s_boltPercent = sdata->s_boltPercent;
-            const uint32_t quotient = bozo::fdiv(ctx, s_boltPercent, f[21]);
+            const uint32_t quotient = bozo::fdiv(ctx, s_boltPercent, chairCount);
             bozo::fcompare(ctx, bozo::ps2f::lt(f[0], quotient));
             f[1] = quotient;
         }
@@ -3572,7 +3579,7 @@ chair:
     sparkRoll:
         {
             const uint32_t s_sparkPercent = sdata->s_sparkPercent;
-            const uint32_t quotient2 = bozo::fdiv(ctx, s_sparkPercent, f[21]);
+            const uint32_t quotient2 = bozo::fdiv(ctx, s_sparkPercent, chairCount);
             bozo::fcompare(ctx, bozo::ps2f::lt(f[0], quotient2));
             f[1] = quotient2;
         }

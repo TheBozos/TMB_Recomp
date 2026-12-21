@@ -122,6 +122,7 @@ TMB_ROUTINE(0x1097c8, "attractGetCenterOfGroup__15AttractorPointsP8_fvectori", c
     uint32_t fvector = call.reg(s2); // what s2 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &zero = f[20]; // f20
     uint32_t record = 0, center = 0;
     switch (call.from)
     {
@@ -132,7 +133,7 @@ TMB_ROUTINE(0x1097c8, "attractGetCenterOfGroup__15AttractorPointsP8_fvectori", c
             {
                 const uint32_t groupOffset = call.reg(a2) << 2;
                 const uint32_t groupSlotAt = call.reg(a0) + groupOffset;
-                call.write<uint32_t>(call.sp() + kF20, f[20]);
+                call.write<uint32_t>(call.sp() + kF20, zero);
                 const uint32_t attractGroup = element<&AttractorPoints::groups>(groupSlotAt + 0x8);
                 // type: attractGroup AttractGroup
                 rotation = as<AttractGroup>(attractGroup)->rotation;
@@ -176,7 +177,7 @@ TMB_ROUTINE(0x1097c8, "attractGetCenterOfGroup__15AttractorPointsP8_fvectori", c
         call.leave(at, k180);
         f[1] = k180;
         call.leave(s0, call.sp() + offsetof(AttractorPointsAttractGetCenterOfGroupFrame, halfSizeX));
-        f[20] = 0;
+        zero = 0;
         call.move(a0, s0);
         product3 = bozo::fmul(ctx, asFloat, pi);
         f[12] = 0u;
@@ -204,7 +205,7 @@ TMB_ROUTINE(0x1097c8, "attractGetCenterOfGroup__15AttractorPointsP8_fvectori", c
             const uint32_t product4 = bozo::fmul(ctx, f[1], f[2]);
             as<AttractorPointsAttractGetCenterOfGroupFrame>(sp)->halfSizeX = product4;
             const uint32_t f0Value3 = call.read<uint32_t>(record + 0x14);
-            as<AttractorPointsAttractGetCenterOfGroupFrame>(sp)->halfSizeZ = f[20];
+            as<AttractorPointsAttractGetCenterOfGroupFrame>(sp)->halfSizeZ = zero;
             const uint32_t product5 = bozo::fmul(ctx, f0Value3, f[2]);
             as<AttractorPointsAttractGetCenterOfGroupFrame>(sp)->halfSizeY = product5;
             f[0] = product5;
@@ -242,7 +243,7 @@ done:
     call.write<uint32_t>(center + 4, f[0]);
     f[1] = call.read<uint32_t>(record + 8);
     call.write<uint32_t>(center + 8, f[1]);
-    f[20] = call.read<uint32_t>(call.sp() + kF20);
+    zero = call.read<uint32_t>(call.sp() + kF20);
     call.close64(kFrame, {{ra, 0x90}, {s2, 0x80}, {s1, 0x70}, {s0, 0x60}});
 }
 TMB_RESUMES(0x1097c8, 0x109830u, 0x10983cu, 0x109870u);
@@ -267,6 +268,7 @@ TMB_ROUTINE(0x108e78, "attractGetClosestGroupToTestPoint__15AttractorPointsP8_fv
     uint32_t group = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &bestDistance = f[20]; // f20
     int step = 0; // 0 the centre, 1 the distance, 2 the comparison
     switch (call.from)
     {
@@ -279,7 +281,7 @@ TMB_ROUTINE(0x108e78, "attractGetClosestGroupToTestPoint__15AttractorPointsP8_fv
             const uint64_t selfWide = call.reg64(a0);
             const uint64_t point = call.reg64(a1);
             as<AttractorPointsAttractGetClosestGroupToTestPointFrame>(call.sp())->savedF20 = f[20];
-            f[20] = kFar;
+            bestDistance = kFar;
             const uint32_t count = fieldAt<&TheGame::attractNumGroups>(static_cast<uint32_t>(selfWide) + 0x250);
             const uint64_t levelXor4 = static_cast<uint64_t>(static_cast<int64_t>(std::bit_cast<int32_t>(fieldAt<&TheGame::level>(game + 0x3db0)))) ^ 4;
             const uint32_t countMinus2 = count - 2;
@@ -328,10 +330,10 @@ TMB_ROUTINE(0x108e78, "attractGetClosestGroupToTestPoint__15AttractorPointsP8_fv
                 return;
         }
         step = 0;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], bestDistance));
         if (bozo::fcond(ctx))
         {
-            f[20] = f[0];
+            bestDistance = f[0];
             call.move(s2, s0);
         }
         call.leave(s0, group + 1);
@@ -1067,6 +1069,7 @@ TMB_ROUTINE(0x108c60, "attractGetGroupTestPointIsIn__15AttractorPointsP8_fvector
     uint32_t fvector = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &zero = f[20]; // f20
     switch (call.from)
     {
     case 0:
@@ -1138,7 +1141,7 @@ group:
             c3_14159 = 0x40490fdbu; // 3.14159f
             f[0] = c3_14159;
             f[1] = 0x43340000u;
-            f[20] = 0;
+            zero = 0;
             const uint64_t vector = call.reg64(s0);
             product = bozo::fmul(ctx, asFloat, c3_14159);
             f[12] = 0u;
@@ -1178,7 +1181,7 @@ group:
     local:
         localX2 = as<AttractorPointsAttractGetGroupTestPointIsInFrame>(call.sp())->localX;
         f[1] = localX2;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[20], localX2));
+        bozo::fcompare(ctx, bozo::ps2f::lt(zero, localX2));
         if (!bozo::fcond(ctx))
         {
             call.leave(a0, fieldAt<&TheGame::attractNumGroups>(self + 0x250));
@@ -1193,7 +1196,7 @@ group:
         f[1] = as<AttractorPointsAttractGetGroupTestPointIsInFrame>(call.sp())->localY;
         if (!bozo::fcond(ctx))
             goto reloadCount;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[1]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(zero, f[1]));
         if (!bozo::fcond(ctx))
         {
             call.leave(a0, fieldAt<&TheGame::attractNumGroups>(self + 0x250));
@@ -1302,6 +1305,7 @@ TMB_ROUTINE(0x108f90, "attractGetClosestPointInGroup__15AttractorPointsP8_fvecto
     uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &bestDistanceSq = f[20]; // f20
     switch (call.from)
     {
     case 0:
@@ -1319,7 +1323,7 @@ TMB_ROUTINE(0x108f90, "attractGetClosestPointInGroup__15AttractorPointsP8_fvecto
         const uint64_t group = call.reg64(a2);
         const uint64_t selfWide = call.reg64(a0);
         as<AttractorPointsAttractGetClosestPointInGroupFrame>(call.sp())->savedF20 = f[20];
-        f[20] = 0x4c742400u; // 6.4e+07f
+        bestDistanceSq = 0x4c742400u; // 6.4e+07f
         attractNumPoints = fieldAt<&TheGame::attractNumPoints>(static_cast<uint32_t>(selfWide) + 0x248);
         const uint32_t attractPoints = fieldAt<&TheGame::attractPoints>(static_cast<uint32_t>(selfWide));
         call.leave(v1, attractNumPoints);
@@ -1358,7 +1362,7 @@ offset:
         const uint32_t product3 = bozo::fmul(ctx, diffZ, diffZ);
         const uint32_t sum = bozo::fadd(ctx, product, product2);
         const uint32_t sum2 = bozo::fadd(ctx, sum, product3);
-        bozo::fcompare(ctx, bozo::ps2f::lt(sum2, f[20]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(sum2, bestDistanceSq));
         f[0] = sum2;
         f[1] = product3;
         f[2] = product2;
@@ -1366,7 +1370,7 @@ offset:
     call.leave(v1, fieldAt<&TheGame::attractNumPoints>(self + 0x248));
     if (bozo::fcond(ctx))
     {
-        f[20] = f[0];
+        bestDistanceSq = f[0];
         call.move(s4, s0);
     }
     call.leave(s0, call.reg(s0) + 1);
@@ -1426,6 +1430,7 @@ TMB_ROUTINE(0x109080, "attractGetClosestPointInGroupWithPathToIt__15AttractorPoi
     uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &bestDistanceSq = f[20]; // f20
     switch (call.from)
     {
     case 0:
@@ -1447,7 +1452,7 @@ TMB_ROUTINE(0x109080, "attractGetClosestPointInGroupWithPathToIt__15AttractorPoi
         const uint64_t group2 = call.reg64(a2);
         const uint64_t selfWide = call.reg64(a0);
         as<AttractorPointsAttractGetClosestPointInGroupWithPathToItFrame>(call.sp())->savedF20 = f[20];
-        f[20] = 0x4c742400u; // 6.4e+07f
+        bestDistanceSq = 0x4c742400u; // 6.4e+07f
         attractNumPoints = fieldAt<&TheGame::attractNumPoints>(static_cast<uint32_t>(selfWide) + 0x248);
         const uint32_t attractPoints = fieldAt<&TheGame::attractPoints>(static_cast<uint32_t>(selfWide));
         call.leave(t3, attractNumPoints);
@@ -1486,7 +1491,7 @@ offset:
         const uint32_t product3 = bozo::fmul(ctx, diffZ, diffZ);
         const uint32_t sum = bozo::fadd(ctx, product, product2);
         const uint32_t sum2 = bozo::fadd(ctx, sum, product3);
-        bozo::fcompare(ctx, bozo::ps2f::lt(sum2, f[20]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(sum2, bestDistanceSq));
         f[0] = sum2;
         f[1] = product3;
         f[2] = product2;
@@ -1535,7 +1540,7 @@ backLink:
     }
     if (links2 == call.reg64(s1))
     {
-        f[20] = f[0];
+        bestDistanceSq = f[0];
         call.move(s4, s1);
     }
     {
@@ -1632,6 +1637,7 @@ TMB_ROUTINE(0x109228, "attractGetClosestPointThisSideOfPlane__15AttractorPointsP
     uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &bestDistanceSq = f[21]; // f21
     switch (call.from)
     {
     case 0:
@@ -1654,7 +1660,7 @@ TMB_ROUTINE(0x109228, "attractGetClosestPointThisSideOfPlane__15AttractorPointsP
         as<AttractorPointsAttractGetClosestPointThisSideOfPlaneFrame>(call.sp())->savedF21 = f[21];
         as<AttractorPointsAttractGetClosestPointThisSideOfPlaneFrame>(call.sp())->savedF22 = f[22];
         as<AttractorPointsAttractGetClosestPointThisSideOfPlaneFrame>(call.sp())->savedF20 = f[20];
-        f[21] = 0x4c742400u; // 6.4e+07f
+        bestDistanceSq = 0x4c742400u; // 6.4e+07f
         attractNumPoints = fieldAt<&TheGame::attractNumPoints>(static_cast<uint32_t>(selfWide) + 0x248);
         const uint32_t attractPoints = fieldAt<&TheGame::attractPoints>(static_cast<uint32_t>(selfWide));
         call.leave(v1, attractNumPoints);
@@ -1695,7 +1701,7 @@ offset:
         const uint32_t product3 = bozo::fmul(ctx, diffZ, diffZ);
         const uint32_t sum = bozo::fadd(ctx, product, product2);
         const uint32_t sum2 = bozo::fadd(ctx, sum, product3);
-        bozo::fcompare(ctx, bozo::ps2f::lt(sum2, f[21]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(sum2, bestDistanceSq));
         f[0] = sum;
         f[1] = product3;
         f[2] = product2;
@@ -1712,7 +1718,7 @@ offset:
             call.leave(v1, fieldAt<&TheGame::attractNumPoints>(self + 0x248));
             goto next;
         }
-        f[21] = f[20];
+        bestDistanceSq = f[20];
         call.move(s4, s1);
     }
     call.leave(v1, fieldAt<&TheGame::attractNumPoints>(self + 0x248));
@@ -1888,6 +1894,7 @@ TMB_ROUTINE(0x109518, "attractGetClosestStartPoint__15AttractorPointsP8_fvector"
     uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &bestDistance = f[20]; // f20
     switch (call.from)
     {
     case 0:
@@ -1906,7 +1913,7 @@ TMB_ROUTINE(0x109518, "attractGetClosestStartPoint__15AttractorPointsP8_fvector"
         const uint64_t point2 = call.reg64(a1);
         const uint64_t selfWide = call.reg64(a0);
         as<AttractorPointsAttractGetClosestStartPointFrame>(call.sp())->savedF20 = f[20];
-        f[20] = 0x4996b43eu; // 1.23457e+06f
+        bestDistance = 0x4996b43eu; // 1.23457e+06f
         attractNumStartPoints = fieldAt<&TheGame::attractNumStartPoints>(static_cast<uint32_t>(selfWide) + 0x24c);
         call.leave(a1, attractNumStartPoints);
         call.leave(s1, 0);
@@ -1948,12 +1955,12 @@ entry:
         }
         if (call.callGuest(8, kMathfManhatDist, kMeasured)) return;
     measured:
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], bestDistance));
         call.leave(a1, fieldAt<&TheGame::attractNumStartPoints>(self + 0x24c));
         if (bozo::fcond(ctx))
         {
             call.move(s3, s0);
-            f[20] = f[0];
+            bestDistance = f[0];
         }
         call.leave(s1, entryIndex + 1);
         entryIndex = call.reg(s1);
@@ -2278,6 +2285,9 @@ TMB_ROUTINE(0x1098e8, "attractGetRandomPositionInGroup__15AttractorPointsP8_fvec
     uint32_t fvector = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &zero = f[20]; // f20
+    uint32_t &randomX = f[21]; // f21
+    uint32_t &randomY = f[22]; // f22
     switch (call.from)
     {
     case 0:
@@ -2304,7 +2314,7 @@ TMB_ROUTINE(0x1098e8, "attractGetRandomPositionInGroup__15AttractorPointsP8_fvec
         as<AttractorPointsAttractGetRandomPositionInGroupFrame>(call.sp())->savedF21 = f[21];
         as<AttractorPointsAttractGetRandomPositionInGroupFrame>(call.sp())->savedF20 = f[20];
         const uint32_t attractGroup = element<&AttractorPoints::groups>(groupSlotAt + 0x8);
-        f[20] = 0;
+        zero = 0;
         // type: attractGroup AttractGroup
         f[13] = as<AttractGroup>(attractGroup)->width;
         f[12] = 0u;
@@ -2319,14 +2329,14 @@ TMB_ROUTINE(0x1098e8, "attractGetRandomPositionInGroup__15AttractorPointsP8_fvec
 widthDrawn:
     // type: s1 AttractGroup
     f[13] = as<AttractGroup>(attractGroupSaved)->depth;
-    f[21] = f[0];
-    f[12] = f[20];
+    randomX = f[0];
+    f[12] = zero;
     if (call.callGuest(8, kMathfRandf, kDepthDrawn)) return;
 depthDrawn:
     // type: s1 AttractGroup
     rotation = as<AttractGroup>(attractGroupSaved)->rotation;
     call.leave(v0, rotation);
-    f[22] = f[0];
+    randomY = f[0];
     if (wide(rotation) != 0)
     {
         {
@@ -2335,9 +2345,9 @@ depthDrawn:
             f[0] = c3_14159;
             f[1] = 0x43340000u;
             const uint32_t vector = call.sp() + offsetof(AttractorPointsAttractGetRandomPositionInGroupFrame, offsetX);
-            f[12] = f[20];
+            f[12] = zero;
             product = bozo::fmul(ctx, asFloat, c3_14159);
-            f[13] = f[20];
+            f[13] = zero;
             f[14] = bozo::fdiv(ctx, product, 0x43340000u);
             call.leave(at, 0x43340000);
             call.leave(a0, vector);
@@ -2347,11 +2357,11 @@ depthDrawn:
     angleSet:
         if (call.callGuest(8, kMathfRotMatrixRPH, kRotated, {argIn64(a0, call.reg64(sp)), argIn64(a1, call.reg64(s0))})) return;
     rotated:
-        as<AttractorPointsAttractGetRandomPositionInGroupFrame>(call.sp())->offsetX = f[21];
+        as<AttractorPointsAttractGetRandomPositionInGroupFrame>(call.sp())->offsetX = randomX;
         call.move(a1, s0);
-        as<AttractorPointsAttractGetRandomPositionInGroupFrame>(call.sp())->offsetY = f[22];
+        as<AttractorPointsAttractGetRandomPositionInGroupFrame>(call.sp())->offsetY = randomY;
         call.move(a0, sp);
-        as<AttractorPointsAttractGetRandomPositionInGroupFrame>(call.sp())->offsetZ = f[20];
+        as<AttractorPointsAttractGetRandomPositionInGroupFrame>(call.sp())->offsetZ = zero;
         if (call.callGuest(8, kMathfMulVec, kTurned, {argIn(a2, call.sp() + offsetof(AttractorPointsAttractGetRandomPositionInGroupFrame, rotatedX))})) return;
     turned:
         {
@@ -2375,10 +2385,10 @@ depthDrawn:
         {
              // type: s1 AttractGroup
             const uint32_t x2 = as<AttractGroup>(attractGroupSaved)->x;
-            const uint32_t sum3 = bozo::fadd(ctx, x2, f[21]);
+            const uint32_t sum3 = bozo::fadd(ctx, x2, randomX);
             as<FVector>(fvector)->x = std::bit_cast<float>(static_cast<uint32_t>(sum3));
             const uint32_t y2 = as<AttractGroup>(attractGroupSaved)->y;
-            const uint32_t sum4 = bozo::fadd(ctx, y2, f[22]);
+            const uint32_t sum4 = bozo::fadd(ctx, y2, randomY);
             as<FVector>(fvector)->y = std::bit_cast<float>(static_cast<uint32_t>(sum4));
             const uint32_t z2 = as<AttractGroup>(attractGroupSaved)->z;
             as<FVector>(fvector)->z = std::bit_cast<float>(static_cast<uint32_t>(z2));

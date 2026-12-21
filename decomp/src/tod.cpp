@@ -415,6 +415,7 @@ TMB_ROUTINE(0x1f6bf8, "todCalculateValue__Fiff", calls, f0)
     constexpr uint32_t kSteps = 0x40b00000u, kOne = 0x3f800000u; // 5.5, 1
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &fromValue = f[21]; // f21
     if (call.from == 0)
     {
         f[0] = bozo::ps2f::fromInt(call.reg(a0));
@@ -435,7 +436,7 @@ TMB_ROUTINE(0x1f6bf8, "todCalculateValue__Fiff", calls, f0)
             f[2] = one;
             f[12] = product;
             f[20] = f20Value;
-            f[21] = f21Value;
+            fromValue = f21Value;
         }
         if (call.callGuest(8, drw_kCosf, kCos))
             return;
@@ -443,10 +444,10 @@ TMB_ROUTINE(0x1f6bf8, "todCalculateValue__Fiff", calls, f0)
     else if (call.from != kCos)
         return;
     {
-        const uint32_t difference2 = bozo::fsub(ctx, f[20], f[21]);
+        const uint32_t difference2 = bozo::fsub(ctx, f[20], fromValue);
         const uint32_t product2 = bozo::fmul(ctx, f[0], difference2);
         const uint32_t savedF20 = as<TodCalculateValueFrame>(call.sp())->savedF20;
-        const uint32_t sum = bozo::fadd(ctx, f[21], product2);
+        const uint32_t sum = bozo::fadd(ctx, fromValue, product2);
         const uint32_t savedF21 = as<TodCalculateValueFrame>(call.sp())->savedF21;
         f[0] = sum;
         f[20] = savedF20;
@@ -474,20 +475,23 @@ TMB_ROUTINE(0x1f6b58, "todBoundAngle__FPf", calls, none)
     constexpr uint32_t kHalf = 0x43340000u, kMinusHalf = 0xc3340000u, kTurn = 0x43b40000u; // 180, -180, 360
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &angle = f[0]; // f0
+    uint32_t &bound = f[2]; // f2
+    uint32_t &fullTurn = f[3]; // f3
     bool down = false, up = false;
     switch (call.from)
     {
     case 0:
         value2 = as<FloatCell>(call.reg(a0))->value;
-        f[0] = value2;
+        angle = value2;
         call.leave(at, kHalf);
-        f[2] = kHalf;
-        bozo::fcompare(ctx, bozo::ps2f::le(f[2], value2));
+        bound = kHalf;
+        bozo::fcompare(ctx, bozo::ps2f::le(bound, value2));
         f[1] = value2;
         if (bozo::fcond(ctx))
         {
             call.leave(at, kTurn);
-            f[3] = kTurn;
+            fullTurn = kTurn;
             down = true;
         }
         break;
@@ -504,9 +508,9 @@ TMB_ROUTINE(0x1f6b58, "todBoundAngle__FPf", calls, none)
     {
         while (down)
         {
-            value3 = bozo::fsub(ctx, f[1], f[3]);
-            f[0] = value3;
-            bozo::fcompare(ctx, bozo::ps2f::le(f[2], value3));
+            value3 = bozo::fsub(ctx, f[1], fullTurn);
+            angle = value3;
+            bozo::fcompare(ctx, bozo::ps2f::le(bound, value3));
             as<FloatCell>(call.reg(a0))->value = value3;
             f[1] = value3;
             if (!bozo::fcond(ctx))
@@ -515,26 +519,26 @@ TMB_ROUTINE(0x1f6b58, "todBoundAngle__FPf", calls, none)
                 return;
         }
         call.leave(at, kMinusHalf);
-        f[2] = kMinusHalf;
-        f[1] = f[0];
-        bozo::fcompare(ctx, bozo::ps2f::le(f[1], f[2]));
+        bound = kMinusHalf;
+        f[1] = angle;
+        bozo::fcompare(ctx, bozo::ps2f::le(f[1], bound));
         if (!bozo::fcond(ctx))
             return;
         call.leave(at, kTurn);
-        f[3] = kTurn;
+        fullTurn = kTurn;
     }
     for (;;)
     {
-        sum = bozo::fadd(ctx, f[1], f[3]);
-        f[0] = sum;
-        bozo::fcompare(ctx, bozo::ps2f::le(sum, f[2]));
+        sum = bozo::fadd(ctx, f[1], fullTurn);
+        angle = sum;
+        bozo::fcompare(ctx, bozo::ps2f::le(sum, bound));
         f[1] = sum;
         if (!bozo::fcond(ctx))
             break;
         if (call.checkpoint(32, kUp))
             return;
     }
-    as<FloatCell>(call.reg(a0))->value = f[0];
+    as<FloatCell>(call.reg(a0))->value = angle;
 }
 TMB_RESUMES(0x1f6b58, 0x1f6b84u, 0x1f6bccu);
 
@@ -813,6 +817,18 @@ TMB_ROUTINE(0x1f6c60, "todInit__Fv", calls, none)
     uint32_t infoFieldsAt = call.reg(s4); // what s4 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &fromValue = f[12]; // f12
+    uint32_t &toValue = f[13]; // f13
+    uint32_t &twenty = f[20]; // f20
+    uint32_t &one = f[21]; // f21
+    uint32_t &seventy = f[22]; // f22
+    uint32_t &ten = f[23]; // f23
+    uint32_t &ninety = f[24]; // f24
+    uint32_t &thirty = f[25]; // f25
+    uint32_t &oneTwentyEight = f[26]; // f26
+    uint32_t &fifty = f[27]; // f27
+    uint32_t &twoHundred = f[28]; // f28
+    uint32_t &eightThousand = f[29]; // f29
     switch (call.from)
     {
     case 0:
@@ -892,17 +908,17 @@ clearSky:
         if (call.checkpoint(32, kClearSky)) return;
     }
     {
-        f[23] = 0x41200000u;
+        ten = 0x41200000u;
         // todInfo;
-        f[25] = 0x41f00000u;
-        f[29] = 0x45fa0000u;
-        f[20] = 0x41a00000u;
-        f[27] = 0x42480000u;
-        f[24] = 0x42b40000u;
-        f[22] = 0x428c0000u;
-        f[28] = 0x43480000u;
-        f[26] = 0x43000000u;
-        f[21] = 0x3f800000u;
+        thirty = 0x41f00000u;
+        eightThousand = 0x45fa0000u;
+        twenty = 0x41a00000u;
+        fifty = 0x42480000u;
+        ninety = 0x42b40000u;
+        seventy = 0x428c0000u;
+        twoHundred = 0x43480000u;
+        oneTwentyEight = 0x43000000u;
+        one = 0x3f800000u;
         call.leave(at, 0x3f800000);
         call.leave(v0, 0x4d0000);
         call.leave(s1, sym::todInfo.address);
@@ -915,8 +931,8 @@ clearSky:
     {
 nextInfo:
         call.move(a0, s2);
-        f[12] = f[23];
-        f[13] = f[25];
+        fromValue = ten;
+        toValue = thirty;
         call.leave(s0, call.reg(s2) << 7);
         if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue1)) return;
     afterTodCalculateValue1:
@@ -925,8 +941,8 @@ nextInfo:
             const uint32_t entryField4At = call.reg(s0) + todInfoPlus4;
             const uint64_t step = call.reg64(s2);
             element<&GameData::todInfo>(entryField4At) = f[0];
-            f[12] = f[23];
-            f[13] = f[25];
+            fromValue = ten;
+            toValue = thirty;
             call.leave(v0, entryField4At);
             call.leave64(a0, step);
             call.leave(s4, todInfoPlus4);
@@ -938,8 +954,8 @@ nextInfo:
             const uint32_t infoEntry2 = infoTable + call.reg(s0);
             const uint64_t step4 = call.reg64(s2);
             element<&GameData::todInfo>(infoEntry2 + 0x8) = f[0];
-            f[12] = f[23];
-            f[13] = f[25];
+            fromValue = ten;
+            toValue = thirty;
             call.leave(v0, infoEntry2);
             if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue3, {argIn64(a0, step4)})) return;
         }
@@ -952,11 +968,11 @@ nextInfo:
             element<&GameData::todInfo>(infoEntry3 + 0x10) = todInfo;
             f[0] = 0x437f0000u;
             const uint64_t step5 = call.reg64(s2);
-            element<&GameData::todInfo>(infoEntry3 + 0x14) = f[29];
-            f[12] = f[20];
+            element<&GameData::todInfo>(infoEntry3 + 0x14) = eightThousand;
+            fromValue = twenty;
             element<&GameData::todInfo>(infoEntry3 + 0x18) = 0x437f0000u;
-            f[13] = f[27];
-            element<&GameData::todInfo>(infoEntry3 + 0x1c) = f[29];
+            toValue = fifty;
+            element<&GameData::todInfo>(infoEntry3 + 0x1c) = eightThousand;
             call.leave(at, 0x437f0000);
             call.leave(v0, infoEntry3);
             call.leave(v1, infoEntry3);
@@ -967,8 +983,8 @@ nextInfo:
             const uint32_t infoEntry4 = infoTable + call.reg(s0);
             const uint64_t step6 = call.reg64(s2);
             element<&GameData::todInfo>(infoEntry4 + 0x20) = f[0];
-            f[12] = f[20];
-            f[13] = f[27];
+            fromValue = twenty;
+            toValue = fifty;
             call.leave(v0, infoEntry4);
             if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue5, {argIn64(a0, step6)})) return;
         }
@@ -977,8 +993,8 @@ nextInfo:
             const uint32_t infoEntry5 = infoTable + call.reg(s0);
             const uint64_t step7 = call.reg64(s2);
             element<&GameData::todInfo>(infoEntry5 + 0x24) = f[0];
-            f[12] = f[20];
-            f[13] = f[27];
+            fromValue = twenty;
+            toValue = fifty;
             call.leave(v0, infoEntry5);
             if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue6, {argIn64(a0, step7)})) return;
         }
@@ -987,8 +1003,8 @@ nextInfo:
             const uint32_t infoEntry6 = infoTable + call.reg(s0);
             const uint64_t step8 = call.reg64(s2);
             element<&GameData::todInfo>(infoEntry6 + 0x28) = f[0];
-            f[12] = f[20];
-            f[13] = f[24];
+            fromValue = twenty;
+            toValue = ninety;
             call.leave(v0, infoEntry6);
             if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue7, {argIn64(a0, step8)})) return;
         }
@@ -997,8 +1013,8 @@ nextInfo:
             const uint32_t infoEntry7 = infoTable + call.reg(s0);
             const uint64_t step9 = call.reg64(s2);
             element<&GameData::todInfo>(infoEntry7 + 0x2c) = f[0];
-            f[12] = f[20];
-            f[13] = f[24];
+            fromValue = twenty;
+            toValue = ninety;
             call.leave(v0, infoEntry7);
             if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue8, {argIn64(a0, step9)})) return;
         }
@@ -1007,8 +1023,8 @@ nextInfo:
             const uint32_t infoEntry8 = infoTable + call.reg(s0);
             const uint64_t step10 = call.reg64(s2);
             element<&GameData::todInfo>(infoEntry8 + 0x30) = f[0];
-            f[12] = f[20];
-            f[13] = f[24];
+            fromValue = twenty;
+            toValue = ninety;
             call.leave(v0, infoEntry8);
             if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue9, {argIn64(a0, step10)})) return;
         }
@@ -1018,8 +1034,8 @@ nextInfo:
             const uint64_t step11 = call.reg64(s2);
             element<&GameData::todInfo>(infoEntry9 + 0x34) = f[0];
             element<&GameData::todInfo>(infoEntry9 + 0x38) = 0;
-            f[12] = f[22];
-            f[13] = f[22];
+            fromValue = seventy;
+            toValue = seventy;
             call.leave(v0, infoEntry9);
             call.leave(v1, infoEntry9);
             if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue10, {argIn64(a0, step11)})) return;
@@ -1029,8 +1045,8 @@ nextInfo:
             const uint32_t infoEntry10 = infoTable + call.reg(s0);
             const uint64_t step2 = call.reg64(s2);
             element<&GameData::todInfo>(infoEntry10 + 0x40) = f[0];
-            f[12] = f[22];
-            f[13] = f[28];
+            fromValue = seventy;
+            toValue = twoHundred;
             call.leave(v0, infoEntry10);
             if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue11, {argIn64(a0, step2)})) return;
         }
@@ -1039,8 +1055,8 @@ nextInfo:
             const uint32_t infoEntry11 = infoTable + call.reg(s0);
             const uint64_t step3 = call.reg64(s2);
             element<&GameData::todInfo>(infoEntry11 + 0x44) = f[0];
-            f[12] = f[22];
-            f[13] = f[28];
+            fromValue = seventy;
+            toValue = twoHundred;
             const uint32_t nextStep = call.reg(s2) + 1;
             call.leave(v0, infoEntry11);
             call.leave64(a0, step3);
@@ -1051,19 +1067,19 @@ nextInfo:
         {
             const uint32_t infoEntry12 = infoTable + call.reg(s0);
             element<&GameData::todInfo>(infoEntry12 + 0x48) = f[0];
-            element<&GameData::todInfo>(infoEntry12 + 0x4c) = f[20];
-            element<&GameData::todInfo>(infoEntry12 + 0x50) = f[26];
-            element<&GameData::todInfo>(infoEntry12 + 0x54) = f[26];
-            element<&GameData::todInfo>(infoEntry12 + 0x58) = f[26];
+            element<&GameData::todInfo>(infoEntry12 + 0x4c) = twenty;
+            element<&GameData::todInfo>(infoEntry12 + 0x50) = oneTwentyEight;
+            element<&GameData::todInfo>(infoEntry12 + 0x54) = oneTwentyEight;
+            element<&GameData::todInfo>(infoEntry12 + 0x58) = oneTwentyEight;
             element<&GameData::todInfo>(infoEntry12 + 0x60) = 0;
-            element<&GameData::todInfo>(infoEntry12 + 0x64) = f[21];
-            element<&GameData::todInfo>(infoEntry12 + 0x68) = f[21];
-            element<&GameData::todInfo>(infoEntry12 + 0x6c) = f[21];
-            element<&GameData::todInfo>(infoEntry12 + 0x70) = f[21];
-            element<&GameData::todInfo>(infoEntry12 + 0x74) = f[21];
+            element<&GameData::todInfo>(infoEntry12 + 0x64) = one;
+            element<&GameData::todInfo>(infoEntry12 + 0x68) = one;
+            element<&GameData::todInfo>(infoEntry12 + 0x6c) = one;
+            element<&GameData::todInfo>(infoEntry12 + 0x70) = one;
+            element<&GameData::todInfo>(infoEntry12 + 0x74) = one;
             moreSteps = static_cast<int64_t>(call.reg64(s2)) < 12;
-            element<&GameData::todInfo>(infoEntry12 + 0x78) = f[21];
-            element<&GameData::todInfo>(entryTail) = f[21];
+            element<&GameData::todInfo>(infoEntry12 + 0x78) = one;
+            element<&GameData::todInfo>(entryTail) = one;
             const uint32_t nextEntryEnd = entryTail + 0x80;
             call.leave(v0, moreSteps);
             call.leave(v1, infoEntry12);
@@ -1088,18 +1104,18 @@ nextInfo:
         f[9] = 0x43870000u;
         f[10] = 0x43960000u;
         f[11] = 0x43a50000u;
-        f[12] = 0x42700000u;
-        f[13] = 0x42f00000u;
+        fromValue = 0x42700000u;
+        toValue = 0x42f00000u;
         f[14] = 0x43160000u;
         element<&GameData::todInfo>(0x4d0000u + 0xe70) = 0;
         // todInfo;
         f[15] = 0x43340000u;
         element<&GameData::todInfo>(todInfoBase + 0x200) = 0x41000000u;
-        element<&GameData::todInfo>(todInfoBase + 0x280) = f[23];
+        element<&GameData::todInfo>(todInfoBase + 0x280) = ten;
         element<&GameData::todInfo>(todInfoBase + 0x300) = 0x41400000u;
-        element<&GameData::todInfo>(todInfoBase + 0x500) = f[20];
-        element<&GameData::todInfo>(todInfoBase + 0x23c) = f[25];
-        element<&GameData::todInfo>(todInfoBase + 0x33c) = f[24];
+        element<&GameData::todInfo>(todInfoBase + 0x500) = twenty;
+        element<&GameData::todInfo>(todInfoBase + 0x23c) = thirty;
+        element<&GameData::todInfo>(todInfoBase + 0x33c) = ninety;
         element<&GameData::todInfo>(todInfoBase + 0x80) = 0x40000000u;
         element<&GameData::todInfo>(todInfoBase + 0x100) = 0x40800000u;
         element<&GameData::todInfo>(todInfoBase + 0x180) = 0x40c00000u;
@@ -1512,6 +1528,8 @@ TMB_ROUTINE(0x1f7e40, "todSetTOD__FifPvf", calls, none)
     uint32_t resetTodSlot = call.reg(fp); // what fp holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &minutesPerSecond = f[12]; // f12
+    uint32_t &version = f[13]; // f13
     switch (call.from)
     {
     case 0:
@@ -1543,14 +1561,14 @@ TMB_ROUTINE(0x1f7e40, "todSetTOD__FifPvf", calls, none)
     }
     call.leave(at, 0x42700000); // 60.0f
     f[0] = 0x42700000u;
-    bozo::fcompare(ctx, bozo::ps2f::le(f[12], 0x42700000u));
+    bozo::fcompare(ctx, bozo::ps2f::le(minutesPerSecond, 0x42700000u));
     if (bozo::fcond(ctx))
     {
         f[0] = 0;
-        bozo::fcompare(ctx, bozo::ps2f::le(0u, f[12]));
+        bozo::fcompare(ctx, bozo::ps2f::le(0u, minutesPerSecond));
         if (!bozo::fcond(ctx))
             goto defaultRate;
-        sdata->todTimeOfDayMinutesPerSecond = f[12];
+        sdata->todTimeOfDayMinutesPerSecond = minutesPerSecond;
         goto version10;
     }
 defaultRate:
@@ -1559,7 +1577,7 @@ defaultRate:
 version10:
     call.leave(at, 0x3f800000); // 1.0f
     f[0] = 0x3f800000u;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[13], 0x3f800000u));
+    bozo::fcompare(ctx, bozo::ps2f::eq(version, 0x3f800000u));
     call.leave(v0, 0x4d0000);
     if (bozo::fcond(ctx))
     {
@@ -1609,7 +1627,7 @@ version10:
     }
     c1_1 = 0x3f8ccccdu; // 1.1f
     f[0] = c1_1;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[13], c1_1));
+    bozo::fcompare(ctx, bozo::ps2f::eq(version, c1_1));
     call.leave(v0, 0x4d0000);
     if (bozo::fcond(ctx))
     {
@@ -1667,7 +1685,7 @@ version10:
     }
     c1_2 = 0x3f99999au; // 1.2f
     f[0] = c1_2;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[13], c1_2));
+    bozo::fcompare(ctx, bozo::ps2f::eq(version, c1_2));
     call.leave(v0, 0x4d0000);
     if (bozo::fcond(ctx))
     {
@@ -1748,7 +1766,7 @@ version10:
     }
     c1_3 = 0x3fa66666u; // 1.3f
     f[0] = c1_3;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[13], c1_3));
+    bozo::fcompare(ctx, bozo::ps2f::eq(version, c1_3));
     call.leave(v0, 0x4d0000);
     if (bozo::fcond(ctx))
     {
@@ -1852,7 +1870,7 @@ version10:
     }
     c1_4 = 0x3fb33333u; // 1.4f
     f[0] = c1_4;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[13], c1_4));
+    bozo::fcompare(ctx, bozo::ps2f::eq(version, c1_4));
     call.leave(v0, 0x4d0000);
     if (bozo::fcond(ctx))
     {
@@ -2125,6 +2143,9 @@ TMB_ROUTINE(0x1f7088, "todUpdate__Fi", calls, none)
     uint32_t viewportSaved = call.reg(fp); // what fp holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &blend = f[22]; // f22
+    uint32_t &one = f[23]; // f23
+    uint32_t &zero = f[24]; // f24
     switch (call.from)
     {
     case 0:
@@ -2355,7 +2376,7 @@ advance:
         // type: todInfo1412 TodInfo14 0xc
         ambientRed = as<TodInfo14>(todInfo1468 - 0x4)->ambientRed;
         quotient6 = bozo::fdiv(ctx, difference32, difference33);
-        f[22] = quotient6;
+        blend = quotient6;
         ambientGreen = as<TodInfo14>(todInfo148 - 0x8)->ambientGreen;
         ambientBlue2 = as<TodInfo14>(todInfo1412 - 0xc)->ambientBlue;
         const uint32_t dirHeadingBase = todInfoBase + 0x38;
@@ -2436,7 +2457,7 @@ afterTodBoundAngle3:
         angleFrom5 = as<TodUpdateFrame>(call.sp())->angleFrom;
         const uint32_t todInfo1470 = toSlotOffset + dirPitchBase;
         // type: todInfo1470 TodInfo14 0x3c
-        product46 = bozo::fmul(ctx, f[22], angleDelta3);
+        product46 = bozo::fmul(ctx, blend, angleDelta3);
         f[0] = product46;
         const uint32_t todInfo1458 = slotOffsetSaved + dirPitchBase;
         // type: todInfo1458 TodInfo14 0x3c
@@ -2474,7 +2495,7 @@ afterTodBoundAngle6:
     call.move(a0, sp);
     {
         const uint32_t angleFrom3 = as<TodUpdateFrame>(call.sp())->angleFrom;
-        const uint32_t product5 = bozo::fmul(ctx, f[22], angleDelta4);
+        const uint32_t product5 = bozo::fmul(ctx, blend, angleDelta4);
         const uint32_t todDirHeading = sdata->todDirHeading;
         const uint32_t sum6 = bozo::fadd(ctx, angleFrom3, product5);
         sdata->todDirPitch = sum6;
@@ -2527,7 +2548,7 @@ afterMathfRotationFromVector:
         {
              // type: todInfo1471 TodInfo14 0x48
             const uint32_t dirRed = as<TodInfo14>(todInfo1459 - 0x40)->dirRed;
-            const uint32_t product6 = bozo::fmul(ctx, f[22], difference34);
+            const uint32_t product6 = bozo::fmul(ctx, blend, difference34);
             const uint32_t dirGreen = as<TodInfo14>(todInfo1431 - 0x44)->dirGreen;
             const uint32_t dirBlue = as<TodInfo14>(todInfo1471 - 0x48)->dirBlue;
             const uint32_t dirRed2 = as<TodInfo14>(todInfo1413 - 0x40)->dirRed;
@@ -2539,17 +2560,17 @@ afterMathfRotationFromVector:
             const uint32_t backHeadingRad = as<TodUpdateFrame>(call.sp())->backHeadingRad;
             const uint32_t difference7 = bozo::fsub(ctx, dirBlue2, dirBlue);
             const uint32_t backPitchRad2 = as<TodUpdateFrame>(call.sp())->backPitchRad;
-            const uint32_t product7 = bozo::fmul(ctx, f[22], difference5);
+            const uint32_t product7 = bozo::fmul(ctx, blend, difference5);
             const uint32_t product8 = bozo::fmul(ctx, backHeadingRad, 0x43340000u);
             const uint32_t c3_14159 = 0x40490fdbu; // 3.14159f
             const uint32_t product9 = bozo::fmul(ctx, backPitchRad2, 0x43340000u);
-            const uint32_t product10 = bozo::fmul(ctx, f[22], difference6);
+            const uint32_t product10 = bozo::fmul(ctx, blend, difference6);
             const uint32_t todDirHeading2 = sdata->todDirHeading;
             const uint32_t quotient3 = bozo::fdiv(ctx, sum7, 0x42c80000u);
             const uint32_t todDirPitch = sdata->todDirPitch;
             const uint32_t quotient4 = bozo::fdiv(ctx, product9, c3_14159);
             const uint32_t quotient5 = bozo::fdiv(ctx, product8, c3_14159);
-            const uint32_t product11 = bozo::fmul(ctx, f[22], difference7);
+            const uint32_t product11 = bozo::fmul(ctx, blend, difference7);
             const uint32_t sum8 = bozo::fadd(ctx, dirRed, product7);
             const uint32_t sum9 = bozo::fadd(ctx, dirGreen, product10);
             const uint32_t sum10 = bozo::fadd(ctx, dirBlue, product11);
@@ -2671,9 +2692,9 @@ checkIntensity:
                     sdata->todDirRed = product16;
                     const uint32_t difference10 = bozo::fsub(ctx, backGreen, product17);
                     sdata->todDirGreen = product17;
-                    const uint32_t product18 = bozo::fmul(ctx, f[22], difference8);
-                    const uint32_t product19 = bozo::fmul(ctx, f[22], difference9);
-                    const uint32_t product20 = bozo::fmul(ctx, f[22], difference10);
+                    const uint32_t product18 = bozo::fmul(ctx, blend, difference8);
+                    const uint32_t product19 = bozo::fmul(ctx, blend, difference9);
+                    const uint32_t product20 = bozo::fmul(ctx, blend, difference10);
                     const uint32_t sum11 = bozo::fadd(ctx, product15, product18);
                     const uint32_t sum12 = bozo::fadd(ctx, product16, product19);
                     const uint32_t sum13 = bozo::fadd(ctx, product17, product20);
@@ -2740,9 +2761,9 @@ checkIntensity:
                 sdata->todDirGreen = product22;
                 const uint32_t difference13 = bozo::fsub(ctx, product23, backRed2);
                 sdata->todDirRed = product23;
-                const uint32_t product24 = bozo::fmul(ctx, f[22], difference11);
-                const uint32_t product25 = bozo::fmul(ctx, f[22], difference12);
-                const uint32_t product26 = bozo::fmul(ctx, f[22], difference13);
+                const uint32_t product24 = bozo::fmul(ctx, blend, difference11);
+                const uint32_t product25 = bozo::fmul(ctx, blend, difference12);
+                const uint32_t product26 = bozo::fmul(ctx, blend, difference13);
                 const uint32_t sum14 = bozo::fadd(ctx, backBlue2, product24);
                 const uint32_t sum15 = bozo::fadd(ctx, backGreen2, product25);
                 const uint32_t sum16 = bozo::fadd(ctx, backRed2, product26);
@@ -2794,9 +2815,9 @@ blendBackColours:
             const uint32_t difference14 = bozo::fsub(ctx, backRed4, backRed3);
             const uint32_t difference15 = bozo::fsub(ctx, backGreen4, backGreen3);
             const uint32_t difference16 = bozo::fsub(ctx, backBlue4, backBlue3);
-            const uint32_t product27 = bozo::fmul(ctx, f[22], difference14);
-            const uint32_t product28 = bozo::fmul(ctx, f[22], difference15);
-            const uint32_t product29 = bozo::fmul(ctx, f[22], difference16);
+            const uint32_t product27 = bozo::fmul(ctx, blend, difference14);
+            const uint32_t product28 = bozo::fmul(ctx, blend, difference15);
+            const uint32_t product29 = bozo::fmul(ctx, blend, difference16);
             const uint32_t sum17 = bozo::fadd(ctx, backRed3, product27);
             const uint32_t sum18 = bozo::fadd(ctx, backGreen3, product28);
             const uint32_t sum19 = bozo::fadd(ctx, backBlue3, product29);
@@ -2823,16 +2844,16 @@ setLights:
     call.leave(s1, 1);
     f[14] = sdata->todBackBlue;
     f[15] = sdata->todBackHeading;
-    f[24] = 0;
+    zero = 0;
     f[16] = sdata->todBackPitch;
     if (call.callGuest(8, kPlightSetTODParaLight, kAfterPlightSetTODParaLight2)) return;
 afterPlightSetTODParaLight2:
     call.leave(a0, 2);
-    f[12] = f[24];
-    f[13] = f[24];
-    f[14] = f[24];
-    f[15] = f[24];
-    f[16] = f[24];
+    f[12] = zero;
+    f[13] = zero;
+    f[14] = zero;
+    f[15] = zero;
+    f[16] = zero;
     if (call.callGuest(8, kPlightSetTODParaLight, kAfterPlightSetTODParaLight3)) return;
 afterPlightSetTODParaLight3:
     {
@@ -2876,12 +2897,12 @@ afterPlightUpdateParaLights2:
         difference36 = bozo::fsub(ctx, fogGreen2, fogGreen);
         const uint32_t todInfo1410 = fromSlotOffset + fogBlueBase;
         // type: todInfo1410 TodInfo14 0x28
-        product47 = bozo::fmul(ctx, f[22], difference35);
+        product47 = bozo::fmul(ctx, blend, difference35);
         fogBlue = as<TodInfo14>(todInfo1410 - 0x28)->fogBlue;
         const uint32_t todInfo1441 = toSlotOffset + fogFarClipBase;
         // type: todInfo1441 TodInfo14 0x1c
         fogBlue2 = as<TodInfo14>(todInfo1428 - 0x28)->fogBlue;
-        product48 = bozo::fmul(ctx, f[22], difference36);
+        product48 = bozo::fmul(ctx, blend, difference36);
         const uint32_t todInfo1416 = fromSlotOffset + fogFarClipBase;
         // type: todInfo1416 TodInfo14 0x1c
         sum37 = bozo::fadd(ctx, fogRed2, product47);
@@ -2909,19 +2930,19 @@ afterPlightUpdateParaLights2:
             fogMin = as<TodInfo14>(todInfo1453 - 0x10)->fogMin;
             const uint32_t difference17 = bozo::fsub(ctx, fogFarClip2, fogFarClip);
             fogMost = as<TodInfo14>(todInfo146 - 0x18)->fogMost;
-            const uint32_t product30 = bozo::fmul(ctx, f[22], difference37);
+            const uint32_t product30 = bozo::fmul(ctx, blend, difference37);
             fogMax = as<TodInfo14>(todInfo1464 - 0x14)->fogMax;
             const uint32_t fogMin2 = as<TodInfo14>(todInfo1422 - 0x10)->fogMin;
-            const uint32_t product31 = bozo::fmul(ctx, f[22], difference17);
+            const uint32_t product31 = bozo::fmul(ctx, blend, difference17);
             const uint32_t fogMax2 = as<TodInfo14>(todInfo1429 - 0x14)->fogMax;
             const uint32_t sum21 = bozo::fadd(ctx, fogBlue, product30);
             const uint32_t fogMost2 = as<TodInfo14>(todInfo1438 - 0x18)->fogMost;
             const uint32_t difference18 = bozo::fsub(ctx, fogMin2, fogMin);
             const uint32_t difference19 = bozo::fsub(ctx, fogMax2, fogMax);
             const uint32_t difference20 = bozo::fsub(ctx, fogMost2, fogMost);
-            const uint32_t product32 = bozo::fmul(ctx, f[22], difference18);
-            const uint32_t product33 = bozo::fmul(ctx, f[22], difference19);
-            const uint32_t product34 = bozo::fmul(ctx, f[22], difference20);
+            const uint32_t product32 = bozo::fmul(ctx, blend, difference18);
+            const uint32_t product33 = bozo::fmul(ctx, blend, difference19);
+            const uint32_t product34 = bozo::fmul(ctx, blend, difference20);
             const uint32_t sum22 = bozo::fadd(ctx, fogFarClip, product31);
             asInt2 = bozo::ps2f::toInt(sum37);
             f[1] = product34;
@@ -2996,9 +3017,9 @@ afterFogSetTODFogParms:
             const uint32_t difference21 = bozo::fsub(ctx, bgRed2, bgRed);
             const uint32_t difference22 = bozo::fsub(ctx, bgBlue2, bgBlue);
             const uint32_t difference23 = bozo::fsub(ctx, bgGreen2, bgGreen);
-            const uint32_t product35 = bozo::fmul(ctx, f[22], difference21);
-            const uint32_t product36 = bozo::fmul(ctx, f[22], difference22);
-            const uint32_t product37 = bozo::fmul(ctx, f[22], difference23);
+            const uint32_t product35 = bozo::fmul(ctx, blend, difference21);
+            const uint32_t product36 = bozo::fmul(ctx, blend, difference22);
+            const uint32_t product37 = bozo::fmul(ctx, blend, difference23);
             const uint32_t sum26 = bozo::fadd(ctx, bgRed, product35);
             const uint32_t sum27 = bozo::fadd(ctx, bgBlue, product36);
             const uint32_t sum28 = bozo::fadd(ctx, bgGreen, product37);
@@ -3074,7 +3095,7 @@ afterViewSetTODBgColor:
              // type: todInfo1443 TodInfo14 0x7c
             const uint32_t skyMod1 = as<TodInfo14>(todInfo1455 - 0x64)->skyMod1;
             const uint32_t skyMod2 = as<TodInfo14>(todInfo1466 - 0x68)->skyMod2;
-            const uint32_t f13Value = f[24];
+            const uint32_t f13Value = zero;
             const uint32_t skyMod3 = as<TodInfo14>(todInfo1411 - 0x6c)->skyMod3;
             const uint32_t skyMod0 = as<TodInfo14>(todInfo1424 - 0x60)->skyMod0;
             const uint32_t skyMod4 = as<TodInfo14>(todInfo1430 - 0x70)->skyMod4;
@@ -3097,14 +3118,14 @@ afterViewSetTODBgColor:
             const uint32_t difference29 = bozo::fsub(ctx, skyMod42, skyMod4);
             const uint32_t difference30 = bozo::fsub(ctx, skyMod62, skyMod6);
             const uint32_t difference31 = bozo::fsub(ctx, skyMod72, skyMod7);
-            const uint32_t product38 = bozo::fmul(ctx, f[22], difference25);
-            const uint32_t product39 = bozo::fmul(ctx, f[22], difference26);
-            const uint32_t product40 = bozo::fmul(ctx, f[22], difference27);
-            const uint32_t product41 = bozo::fmul(ctx, f[22], difference28);
-            const uint32_t product42 = bozo::fmul(ctx, f[22], difference29);
-            const uint32_t product43 = bozo::fmul(ctx, f[22], difference24);
-            const uint32_t product44 = bozo::fmul(ctx, f[22], difference30);
-            const uint32_t product45 = bozo::fmul(ctx, f[22], difference31);
+            const uint32_t product38 = bozo::fmul(ctx, blend, difference25);
+            const uint32_t product39 = bozo::fmul(ctx, blend, difference26);
+            const uint32_t product40 = bozo::fmul(ctx, blend, difference27);
+            const uint32_t product41 = bozo::fmul(ctx, blend, difference28);
+            const uint32_t product42 = bozo::fmul(ctx, blend, difference29);
+            const uint32_t product43 = bozo::fmul(ctx, blend, difference24);
+            const uint32_t product44 = bozo::fmul(ctx, blend, difference30);
+            const uint32_t product45 = bozo::fmul(ctx, blend, difference31);
             const uint32_t sum29 = bozo::fadd(ctx, skyMod4, product42);
             const uint32_t sum30 = bozo::fadd(ctx, skyMod5, product43);
             const uint32_t sum31 = bozo::fadd(ctx, skyMod6, product44);
@@ -3143,7 +3164,7 @@ afterViewSetTODBgColor:
             f[19] = sum36;
             f[20] = sum34;
             f[21] = sum33;
-            f[23] = 0x3f800000u;
+            one = 0x3f800000u;
         }
         call.leave(at, 0x3f800000);
         call.leave(v0, todInfo1455);
@@ -3181,14 +3202,14 @@ afterTodSetSkyObjects3:
     }
     if (wide(skyMode2) != wide(skyMode))
     {
-        f[12] = bozo::fsub(ctx, f[23], f[22]);
+        f[12] = bozo::fsub(ctx, one, blend);
     }
     else
     {
         f[14] = sdata->todSkyFogBurnThru;
-        f[12] = f[23];
+        f[12] = one;
         f[15] = sdata->todSkyRedMod;
-        f[13] = f[24];
+        f[13] = zero;
         f[16] = sdata->todSkyGreenMod;
         call.move(a0, s0);
         f[17] = sdata->todSkyBlueMod;
@@ -3215,16 +3236,16 @@ afterTodSetSkyObjects3:
         call.leave(a0, 0);
         goto setSkyNode;
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[12], f[24]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[12], zero));
     if (bozo::fcond(ctx))
     {
-        f[12] = f[24];
+        f[12] = zero;
     }
-    f[20] = f[22];
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[23], f[20]));
+    f[20] = blend;
+    bozo::fcompare(ctx, bozo::ps2f::lt(one, f[20]));
     if (bozo::fcond(ctx))
     {
-        f[20] = f[23];
+        f[20] = one;
     }
     call.leave(s3, 0x70);
     call.leave(v0, 0x4d0000);
@@ -3266,7 +3287,7 @@ afterViewSetSkyNode4:
     f[15] = sdata->todSkyRedMod;
     f[12] = f[20];
     f[16] = sdata->todSkyGreenMod;
-    f[13] = f[24];
+    f[13] = zero;
     f[17] = sdata->todSkyBlueMod;
     if (call.callGuest(8, kTodSetSkyObjects, kAfterTodSetSkyObjects6)) return;
 afterTodSetSkyObjects6:

@@ -43,13 +43,14 @@ class ReleaseTests(unittest.TestCase):
             build = tmb_build.Build.__new__(tmb_build.Build)
             build.cmake_build = folder
             build.disc_dir = folder
-            build.args = SimpleNamespace(build_type='Release', debug_info='no')
+            build.args = SimpleNamespace(build_type='Release', debug_info='no', with_original=False)
             build.ffmpeg_root = folder
             build.toolchain_key = lambda: 'relocated compiler'
             build.tool = lambda name: name
             build.elf = lambda: str(root / 'own-elf')
             build.fetch_args = lambda: []
-            def configure(_command):
+            def configure(command):
+                self.assertIn('-DTMB_NO_GENERATED=ON', command)  # a player's build: no recompiled code
                 self.assertFalse(cache.exists())
                 self.assertFalse((root / 'CMakeFiles').exists())
             build.run = configure

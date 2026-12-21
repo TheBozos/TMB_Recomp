@@ -134,6 +134,7 @@ TMB_WAITS(0x201dd8);
 TMB_ROUTINE(0x201e18, "removeCs__6CsListP3_cs", calls, none)
 {
     constexpr uint32_t kScan = 0x201e50, kFreed = 0x201e80;
+    const RegVar csList{call, v1}; // v1, role 2
     const RegVar nextNode{call, s0}; // s0, role 1
     const RegVar prevLink{call, s1}; // s1
     const auto finish = [&] { call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}}); };
@@ -164,8 +165,8 @@ TMB_ROUTINE(0x201e18, "removeCs__6CsListP3_cs", calls, none)
     if (call.from != kScan)
     {
         call.open64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
-        call.move(v1, a0); // this
-        const uint32_t head = as<CsList>(call.reg(v1))->head;
+        csList.setFull(call.reg64(a0)); // this
+        const uint32_t head = as<CsList>(csList)->head;
         call.leave(a0, head);
         if (head == 0)
             return finish();

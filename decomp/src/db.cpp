@@ -47,6 +47,7 @@ TMB_ROUTINE(0x11ffb8, "dbGetCSForModel__FP9_hierhead", calls, none)
         kCsCreate = 0x1d4e58, kHierSetCsEpNode = 0x1d4ed8, kHierCsAddToCsList = 0x1d4eb8, kCreated = 0x11ffd0,
         kNodeSet = 0x11ffec, kAdded = 0x11fff4
     };
+    const RegVar createdCs{call, v0}; // v0, role 1
     const RegVar newCs{call, s0}; // s0, role 1
     uint32_t cs = call.reg(s0); // what s0 holds (a resume re-enters here)
     switch (call.from)
@@ -58,7 +59,7 @@ TMB_ROUTINE(0x11ffb8, "dbGetCSForModel__FP9_hierhead", calls, none)
             return;
         [[fallthrough]];
     case kCreated:
-        newCs.setFull(call.reg64(v0));
+        newCs.setFull(createdCs.full());
         cs = newCs;
         call.leave(v0, 1);
         if (newCs.full() == 0)
@@ -101,6 +102,10 @@ TMB_ROUTINE(0x11f8e8, "dbInitDb__FP9_dbheader10_vramAddrs", calls, none)
     {
         kAnimationSetInstance = 0x1bfc50, kAnimationSetGlobal = 0x1bfe50, kDbsTraverse = 0x1c0300, kDbsRelocateViaPtrListFile = 0x1c0c28, kGetNgpFilesLoaded = 0x1c25a0, kGetNgpAddr = 0x1c2620, kHdSaveColGrid = 0x1c8780, kAfterHdSaveColGrid = 0x11f91c, kAfterGetNgpAddr = 0x11f930, kAfterDbsRelocateViaPtrListFile = 0x11f940, kAfterAnimationSetGlobal = 0x11f980, kAfterAnimationSetInstance = 0x11fa04, kAfterDbsTraverse = 0x11fa14, kAfterGetNgpFilesLoaded = 0x11fa30, kNextGlobal = 0x11f958, kNextNode = 0x11f9b0, kNextFile = 0x11f928
     };
+    const RegVar ngpAddr{call, v0}; // v0, role 2
+    const RegVar moreInList{call, v0}; // v0, role 7,13
+    const RegVar filesLoaded{call, v0}; // v0, role 14
+    const RegVar moreFiles{call, v0}; // v0, role 15
     const RegVar fileList{call, s1}; // s1, role 1
     const RegVar procCodePage{call, s5}; // s5, role 1
     const RegVar listIndex{call, s0}; // s0
@@ -154,7 +159,7 @@ nextFile:
     nodeIndex = listIndex;
     if (call.callGuest(8, kGetNgpAddr, kAfterGetNgpAddr)) return;
 afterGetNgpAddr:
-    fileList.setFull(call.reg64(v0));
+    fileList.setFull(ngpAddr.full());
     ngpFile = fileList;
     if (call.callGuest(8, kDbsRelocateViaPtrListFile, kAfterDbsRelocateViaPtrListFile, {argIn64(a0, ngpIndex.full()), argIn64(a1, call.reg64(s6))})) return;
 afterDbsRelocateViaPtrListFile:
@@ -187,9 +192,9 @@ nextGlobal:
     afterAnimationSetGlobal:
         call.leave(t0, as<NgpFile>(ngpFile)->rootCount);
     }
-    call.leave(v0, static_cast<int64_t>(listIndex.full()) < static_cast<int64_t>(call.reg64(t0)));
+    moreInList = static_cast<int64_t>(listIndex.full()) < static_cast<int64_t>(call.reg64(t0));
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = moreInList.full() != 0;
         call.leave(v0, nodeIndex << 2);
         if (c)
         {
@@ -260,9 +265,9 @@ nextNode:
         call.leave(t0, as<NgpFile>(ngpFile)->rootCount);
     }
 nodeDone:
-    call.leave(v0, static_cast<int64_t>(listIndex.full()) < static_cast<int64_t>(call.reg64(t0)));
+    moreInList = static_cast<int64_t>(listIndex.full()) < static_cast<int64_t>(call.reg64(t0));
     call.leave(a0, nodeIndex << 2);
-    if (call.reg64(v0) != 0)
+    if (moreInList.full() != 0)
     {
         if (call.checkpoint(32, kNextNode)) return;
         goto nextNode;
@@ -272,9 +277,9 @@ nodeDone:
 checkFile:
      if (call.callGuest(8, kGetNgpFilesLoaded, kAfterGetNgpFilesLoaded)) return;
 afterGetNgpFilesLoaded:
-    call.leave(v0, static_cast<int64_t>(ngpIndex.full()) < static_cast<int64_t>(call.reg64(v0)));
+    moreFiles = static_cast<int64_t>(ngpIndex.full()) < static_cast<int64_t>(filesLoaded.full());
     call.move(a0, s3);
-    if (call.reg64(v0) != 0)
+    if (moreFiles.full() != 0)
     {
         if (call.checkpoint(32, kNextFile)) return;
         goto nextFile;
@@ -322,6 +327,15 @@ TMB_ROUTINE(0x11fa68, "dbProcInteractive__FP9_hierheadP8_fvectorPA3_f", calls, n
     {
         kCityInit = 0x115110, kPrisonAddNode = 0x120010, kAddDestruct = 0x1212d0, kFreewayAddNode = 0x12e0c8, kVehicleParse = 0x130bc0, kFodderParse = 0x130fc8, kAddStand = 0x1372d0, kParseHudElements = 0x13acb0, kHighwayLoopAddNode = 0x142cf0, kJunkyardInit = 0x144140, kAddPedEpNode = 0x153470, kAddPickupEpNode = 0x1556a0, kPrisonShipParseNode = 0x159950, kAddEpNode = 0x1628d0, kSuburbInit = 0x1870a0, kAddWeaponEpNode = 0x1ba2e8, kParticleParseTexture = 0x1dfa68, kTdSetEpNode = 0x1eeb28, kViewSetWorldEpNode = 0x1fd268, kViewSetSkyEntry = 0x1fd318, kAfterViewSetWorldEpNode = 0x11fc58, kAfterViewSetSkyEntry1 = 0x11fc74, kAfterViewSetSkyEntry2 = 0x11fc80, kAfterViewSetSkyEntry3 = 0x11fc8c, kAfterViewSetSkyEntry4 = 0x11fc98, kAfterTdSetEpNode = 0x11fcc0, kAfterVehicleParse = 0x11fce0, kAfterFodderParse = 0x11fcfc, kAfterAddPedEpNode = 0x11fd14, kAfterAddWeaponEpNode = 0x11fd3c, kAfterAddPickupEpNode = 0x11fd68, kAfterAddStand = 0x11fd9c, kAfterAddDestruct = 0x11fdb8, kAfterParticleParseTexture = 0x11fdd8, kAfterParseHudElements = 0x11fe64, kAfterAddEpNode = 0x11fe84, kAfterJunkyardInit = 0x11fea8, kAfterPrisonAddNode = 0x11fed4, kAfterFreewayAddNode = 0x11ff00, kAfterSuburbInit = 0x11ff1c, kAfterCityInit = 0x11ff38, kAfterHighwayLoopAddNode = 0x11ff60, kAfterPrisonShipParseNode = 0x11ffa8, kFindCar180 = 0x11fb20, kFindCar1c0 = 0x11fb88, kFindCar40 = 0x11fbf0
     };
+    const RegVar belowIdLimit{call, v0}; // v0, role 36,51,54,58,63,65,67,68,70,71,73,76,78,83
+    const RegVar gameBase{call, v0}; // v0, role 43,45,74,81
+    const RegVar alignMask{call, v0}; // v0, role 56
+    const RegVar specialId{call, v0}; // v0, role 59
+    const RegVar flaggedWord{call, v0}; // v0, role 62
+    const RegVar wordKind{call, v1}; // v1, role 1
+    const RegVar hierArg{call, a0}; // a0, role 0
+    const RegVar positionArg{call, a1}; // a1, role 0
+    const RegVar matrixArg{call, a2}; // a2, role 0
     const RegVar procNode{call, s0}; // s0, role 1
     uint32_t hierhead2Saved = call.reg(s0); // what s0 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x20, {{s0, 0}, {ra, 0x10}}); };
@@ -386,9 +400,9 @@ TMB_ROUTINE(0x11fa68, "dbProcInteractive__FP9_hierheadP8_fvectorPA3_f", calls, n
     }
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
     {
-        const uint64_t matrix = call.reg64(a2);
-        const uint64_t atArg = call.reg64(a1);
-        const uint64_t hierhead2 = call.reg64(a0);
+        const uint64_t matrix = matrixArg.full();
+        const uint64_t atArg = positionArg.full();
+        const uint64_t hierhead2 = hierArg.full();
         word = as<hierhead>(static_cast<uint32_t>(hierhead2))->word;
         nodeId = word >> 18;
         call.leave(a0, word);
@@ -401,9 +415,9 @@ TMB_ROUTINE(0x11fa68, "dbProcInteractive__FP9_hierheadP8_fvectorPA3_f", calls, n
     }
     if (wide(nodeId) == 0)
     {
-        call.leave64(v1, wide(word) & 0x3full);
+        wordKind.setFull(wide(word) & 0x3full);
         {
-            const bool c = call.reg64(v1) != 0x1full;
+            const bool c = wordKind.full() != 0x1full;
             call.leave(v0, 0xd);
             if (c)
                 goto checkId13;
@@ -676,9 +690,9 @@ afterTdSetEpNode:
     call.leave(sp, call.sp() + 0x20);
     return;
 highIds:
-    call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 1025);
+    belowIdLimit = static_cast<int64_t>(call.reg64(a2)) < 1025;
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = belowIdLimit.full() == 0;
         call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 3000);
         if (c)
             goto checkFodder;
@@ -718,13 +732,13 @@ afterAddPedEpNode:
 checkWeapon:
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, sdata->game);
+        gameBase = sdata->game;
         if (c)
             goto checkPickup;
     }
     {
         const uint64_t weaponId = call.reg64(a2);
-        const uint32_t weapons = call.reg(v0) + 0x190c20u;
+        const uint32_t weapons = gameBase + 0x190c20u;
         const uint64_t node = call.reg64(s0);
         if (call.callGuest(8, kAddWeaponEpNode, kAfterAddWeaponEpNode, {argIn(a0, weapons), argIn64(a1, weaponId), argIn64(a2, node)})) return;
     }
@@ -741,13 +755,13 @@ checkPickup:
     }
     {
         const bool c = wide(isPickupId) == 0;
-        call.leave(v0, sdata->game);
+        gameBase = sdata->game;
         if (c)
             goto checkStand;
     }
     {
         const uint64_t node5 = call.reg64(s0);
-        const uint32_t pickupsAt = call.reg(v0) + 0x19be40u;
+        const uint32_t pickupsAt = gameBase + 0x19be40u;
         if (call.callGuest(8, kAddPickupEpNode, kAfterAddPickupEpNode, {argIn(a0, pickupsAt), argIn64(a2, node5)})) return;
     }
 afterAddPickupEpNode:
@@ -787,9 +801,9 @@ checkDestruct:
         call.leave(sp, call.sp() + 0x20);
         return;
     }
-    call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 7200);
+    belowIdLimit = static_cast<int64_t>(call.reg64(a2)) < 7200;
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = belowIdLimit.full() == 0;
         call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 7400);
         if (c)
             goto checkFlagged;
@@ -808,9 +822,9 @@ checkFlagged:
         call.leave(sp, call.sp() + 0x20);
         return;
     }
-    call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 7533);
+    belowIdLimit = static_cast<int64_t>(call.reg64(a2)) < 7533;
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = belowIdLimit.full() == 0;
         call.leave(v0, 0x30000);
         if (!c)
         {
@@ -819,7 +833,7 @@ checkFlagged:
             }
             {
                 const bool c = idFlags == 0;
-                call.leave(v0, 0xffffffc0);
+                alignMask = 0xffffffc0;
                 if (c)
                 {
                     call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
@@ -827,19 +841,19 @@ checkFlagged:
                     return;
                 }
             }
-            call.leave64(v0, call.reg64(t1) & call.reg64(v0));
+            call.leave64(v0, call.reg64(t1) & alignMask.full());
             goto setOpcode9;
         }
     }
-    call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 8000);
+    belowIdLimit = static_cast<int64_t>(call.reg64(a2)) < 8000;
     {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x1edd);
+        const bool c = belowIdLimit.full() == 0;
+        specialId = 0x1edd;
         if (c)
             goto checkHud;
     }
     call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
-    if (call.reg64(a2) != call.reg64(v0))
+    if (call.reg64(a2) != specialId.full())
     {
         call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
         call.leave(sp, call.sp() + 0x20);
@@ -857,13 +871,13 @@ checkFlagged:
 maskOpcode:
     call.leave64(v0, call.reg64(v0) & call.reg64(a0));
 setOpcode9:
-    call.leave64(v0, call.reg64(v0) | 0x9ull);
-    as<hierhead>(hierhead2Saved)->word = call.reg(v0);
+    flaggedWord.setFull(call.reg64(v0) | 0x9ull);
+    as<hierhead>(hierhead2Saved)->word = flaggedWord;
     goto afterPrisonShipParseNode;
 checkHud:
-    call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 9000);
+    belowIdLimit = static_cast<int64_t>(call.reg64(a2)) < 9000;
     call.leave(a1, call.reg(a0) >> 7);
-    if (call.reg64(v0) != 0)
+    if (belowIdLimit.full() != 0)
     {
         if (call.callGuest(8, kParseHudElements, kAfterParseHudElements, {argIn64(a0, call.reg64(a2)), argIn64(a1, call.reg64(a1) & 0x7ffull), argIn64(a2, call.reg64(s0))})) return;
     afterParseHudElements:
@@ -872,9 +886,9 @@ checkHud:
         call.leave(sp, call.sp() + 0x20);
         return;
     }
-    call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 10000);
+    belowIdLimit = static_cast<int64_t>(call.reg64(a2)) < 10000;
     call.leave(a1, call.reg(a2) - 0x2328);
-    if (call.reg64(v0) != 0)
+    if (belowIdLimit.full() != 0)
     {
         if (call.callGuest(8, kAddEpNode, kAfterAddEpNode, {argIn(a0, sdata->shell), argIn64(a2, call.reg64(s0))})) return;
     afterAddEpNode:
@@ -883,15 +897,15 @@ checkHud:
         call.leave(sp, call.sp() + 0x20);
         return;
     }
-    call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 16000);
+    belowIdLimit = static_cast<int64_t>(call.reg64(a2)) < 16000;
     {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 10099);
+        const bool c = belowIdLimit.full() == 0;
+        belowIdLimit = static_cast<int64_t>(call.reg64(a2)) < 10099;
         if (c)
             goto afterPrisonShipParseNode;
     }
     call.move(a0, s0);
-    if (call.reg64(v0) != 0)
+    if (belowIdLimit.full() != 0)
     {
         if (call.callGuest(8, kJunkyardInit, kAfterJunkyardInit, {argIn64(a1, call.reg64(a3))})) return;
     afterJunkyardInit:
@@ -900,17 +914,17 @@ checkHud:
         call.leave(sp, call.sp() + 0x20);
         return;
     }
-    call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 10111);
+    belowIdLimit = static_cast<int64_t>(call.reg64(a2)) < 10111;
     call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
-    if (call.reg64(v0) != 0)
+    if (belowIdLimit.full() != 0)
     {
         call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
         call.leave(sp, call.sp() + 0x20);
         return;
     }
-    call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 10221);
+    belowIdLimit = static_cast<int64_t>(call.reg64(a2)) < 10221;
     call.move(a1, a2);
-    if (call.reg64(v0) != 0)
+    if (belowIdLimit.full() != 0)
     {
         if (call.callGuest(8, kPrisonAddNode, kAfterPrisonAddNode, {argIn(a0, sdata->game), argIn64(a2, call.reg64(s0))})) return;
     afterPrisonAddNode:
@@ -919,16 +933,16 @@ checkHud:
         call.leave(sp, call.sp() + 0x20);
         return;
     }
-    call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 10400);
+    belowIdLimit = static_cast<int64_t>(call.reg64(a2)) < 10400;
     {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, sdata->game);
+        const bool c = belowIdLimit.full() == 0;
+        gameBase = sdata->game;
         if (c)
             goto checkSuburb;
     }
     {
         const uint64_t freewayId = call.reg64(a2);
-        const uint32_t freewayAt = call.reg(v0) + 0x163070u;
+        const uint32_t freewayAt = gameBase + 0x163070u;
         const uint64_t node2 = call.reg64(s0);
         if (call.callGuest(8, kFreewayAddNode, kAfterFreewayAddNode, {argIn(a0, freewayAt), argIn64(a1, freewayId), argIn64(a2, node2)})) return;
     }
@@ -938,9 +952,9 @@ afterFreewayAddNode:
     call.leave(sp, call.sp() + 0x20);
     return;
 checkSuburb:
-    call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 10450);
+    belowIdLimit = static_cast<int64_t>(call.reg64(a2)) < 10450;
     call.move(a0, s0);
-    if (call.reg64(v0) != 0)
+    if (belowIdLimit.full() != 0)
     {
         if (call.callGuest(8, kSuburbInit, kAfterSuburbInit, {argIn64(a1, call.reg64(a3))})) return;
     afterSuburbInit:
@@ -949,9 +963,9 @@ checkSuburb:
         call.leave(sp, call.sp() + 0x20);
         return;
     }
-    call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 10500);
+    belowIdLimit = static_cast<int64_t>(call.reg64(a2)) < 10500;
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = belowIdLimit.full() == 0;
         call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 10620);
         if (c)
             goto checkHighway;
@@ -965,13 +979,13 @@ afterCityInit:
 checkHighway:
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, sdata->game);
+        gameBase = sdata->game;
         if (c)
             goto check0x297c;
     }
     {
         const uint64_t loopId = call.reg64(a2);
-        const uint32_t highwayLoopAt = call.reg(v0) + 0x1633e0u;
+        const uint32_t highwayLoopAt = gameBase + 0x1633e0u;
         const uint64_t node3 = call.reg64(s0);
         if (call.callGuest(8, kHighwayLoopAddNode, kAfterHighwayLoopAddNode, {argIn(a0, highwayLoopAt), argIn64(a1, loopId), argIn64(a2, node3)})) return;
     }
@@ -981,9 +995,9 @@ afterHighwayLoopAddNode:
     call.leave(sp, call.sp() + 0x20);
     return;
 check0x297c:
-    call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 10631);
+    belowIdLimit = static_cast<int64_t>(call.reg64(a2)) < 10631;
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = belowIdLimit.full() == 0;
         call.leave(v0, 0x297c);
         if (!c)
         {

@@ -254,6 +254,7 @@ TMB_ROUTINE(0x142c08, "_GLOBAL_$D$hudInfo", calls, none)
         kNext = 0x142c38, kGone = 0x142c44, kDone = 0x142c4c
     };
     constexpr uint32_t kHudSize = 0xa00;
+    const RegVar hudRecords{call, v0}; // v0, role 1
     const RegVar recordsEnd{call, s0}; // s0, role 1
     const RegVar hudRecord{call, s0}; // s0, role 2,3
     const auto finish = [&] { call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}}); };
@@ -262,11 +263,11 @@ TMB_ROUTINE(0x142c08, "_GLOBAL_$D$hudInfo", calls, none)
     if (from == 0)
     {
         call.open64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
-        call.leave(v0, sym::hudInfo);
-        if (call.reg64(v0) == 0)
+        hudRecords = sym::hudInfo;
+        if (hudRecords.full() == 0)
             return finish();
-        recordsEnd = call.reg(v0) + 4 * kHudSize;
-        const bool empty = recordsEnd.full() == call.reg64(v0);
+        recordsEnd = hudRecords + 4 * kHudSize;
+        const bool empty = recordsEnd.full() == hudRecords.full();
         call.move(s1, v0);
         if (empty)
             return finish();
@@ -311,6 +312,14 @@ TMB_ROUTINE(0x153698, "_GLOBAL_$I$_10Pedestrian$s_animConfig", calls, none)
     {
         kRigidBodyCtor = 0x1ecf60, kAfterCorpseBody = 0x15372c, kAfterAccessoryBody = 0x15378c, kNextTriple = 0x1536e0, kNextGroup = 0x1536d0, kNextCorpse = 0x153720, kNextCorpseSlot = 0x153740, kNextAccessory = 0x153780, kNextAccessorySlot = 0x1537a0, kEmptyLoop = 0x1537c8
     };
+    const RegVar configCursor{call, v0}; // v0, role 1
+    const RegVar corpseSlotAt{call, v0}; // v0, role 6
+    const RegVar accessorySlot{call, v0}; // v0, role 10,11
+    const RegVar spinsLeft{call, v0}; // v0, role 12,13
+    const RegVar groupsLeft{call, v1}; // v1, role 1,4
+    const RegVar triplesLeft{call, v1}; // v1, role 2,3
+    const RegVar corpseSlot{call, v1}; // v1, role 6,7
+    const RegVar accessorySlotAt{call, v1}; // v1, role 10
     const RegVar corpseBody{call, s0}; // s0, role 1,2
     const RegVar accessoriesLeft{call, s0}; // s0, role 3,4
     const RegVar corpsesLeft{call, s1}; // s1, role 1,2
@@ -354,30 +363,30 @@ TMB_ROUTINE(0x153698, "_GLOBAL_$I$_10Pedestrian$s_animConfig", calls, none)
         f[1] = 0x3dcccccdu; // 0.1f
         one = 0x3f800000u;
         call.leave(at, 0x3f800000);
-        call.leave(v0, sym::Pedestrian_s_animConfig.address);
-        call.leave(v1, 0x18);
+        configCursor = sym::Pedestrian_s_animConfig.address;
+        groupsLeft = 0x18;
         call.leave(a2, 0xffffffffu);
     }
 nextGroup:
-    call.leave(a1, call.reg(v1) - 0x1);
-    call.leave(a0, call.reg(v0) + 0x78);
-    call.leave(v1, 9);
+    call.leave(a1, groupsLeft - 0x1);
+    call.leave(a0, configCursor + 0x78);
+    triplesLeft = 9;
     while (true)
     {
 nextTriple:
         // type: v0 Pedestrian_s_animConfig
-        as<Pedestrian_s_animConfig>(call.reg(v0) - 0x4)->turnScale = f[1];
-        call.leave(v1, call.reg(v1) - 0x1);
-        as<Pedestrian_s_animConfig>(call.reg(v0))->turnScale = one;
-        as<Pedestrian_s_animConfig>(call.reg(v0))->animSpeed = one;
-        call.leave(v0, call.reg(v0) + 0xc);
-        if (call.reg64(v1) == call.reg64(a2))
+        as<Pedestrian_s_animConfig>(configCursor - 0x4)->turnScale = f[1];
+        triplesLeft = triplesLeft - 0x1;
+        as<Pedestrian_s_animConfig>(configCursor)->turnScale = one;
+        as<Pedestrian_s_animConfig>(configCursor)->animSpeed = one;
+        call.leave(v0, configCursor + 0xc);
+        if (triplesLeft.full() == call.reg64(a2))
             break;
         if (call.checkpoint(32, kNextTriple)) return;
     }
-    call.move(v1, a1);
+    groupsLeft.setFull(call.reg64(a1));
     call.move(v0, a0);
-    if (call.reg64(v1) != call.reg64(a2))
+    if (groupsLeft.full() != call.reg64(a2))
     {
         if (call.checkpoint(32, kNextGroup)) return;
         goto nextGroup;
@@ -404,17 +413,17 @@ nextCorpse:
     }
     {
         const uint32_t freeListLastAt = corpsePool + 0x925du;
-        call.leave(v0, freeListLastAt);
-        call.leave(v1, 0x1d);
+        corpseSlotAt = freeListLastAt;
+        corpseSlot = 0x1d;
     }
     // type: v0 CorpseStrategy_s_corpsePool 0x925d
     while (true)
     {
 nextCorpseSlot:
-        element<&CorpseStrategy_s_corpsePool::slotList>(call.reg(v0)) = call.reg(v1);
-        call.leave(v0, call.reg(v0) - 0x1);
-        call.leave(v1, call.reg(v1) - 0x1);
-        if (static_cast<int64_t>(call.reg64(v1)) < 0)
+        element<&CorpseStrategy_s_corpsePool::slotList>(corpseSlotAt) = corpseSlot;
+        call.leave(v0, corpseSlotAt - 0x1);
+        corpseSlot = corpseSlot - 0x1;
+        if (static_cast<int64_t>(corpseSlot.full()) < 0)
             break;
         if (call.checkpoint(32, kNextCorpseSlot)) return;
     }
@@ -445,27 +454,27 @@ nextAccessory:
             break;
         if (call.checkpoint(32, kNextAccessory)) return;
     }
-    call.leave(v1, accessoryFreeList + 0x1d);
+    accessorySlotAt = accessoryFreeList + 0x1d;
     // type: v1 CorpseStrategy_s_accessoryPool 0x1e1d
-    call.leave(v0, 0x1d);
+    accessorySlot = 0x1d;
     while (true)
     {
 nextAccessorySlot:
-        element<&CorpseStrategy_s_accessoryPool::slotList>(call.reg(v1)) = call.reg(v0);
-        call.leave(v1, call.reg(v1) - 0x1);
-        call.leave(v0, call.reg(v0) - 0x1);
-        if (static_cast<int64_t>(call.reg64(v0)) < 0)
+        element<&CorpseStrategy_s_accessoryPool::slotList>(accessorySlotAt) = accessorySlot;
+        call.leave(v1, accessorySlotAt - 0x1);
+        accessorySlot = accessorySlot - 0x1;
+        if (static_cast<int64_t>(accessorySlot.full()) < 0)
             break;
         if (call.checkpoint(32, kNextAccessorySlot)) return;
     }
     element<&GameData::corpseStrategy_s_accessoryPool>(accessoryPool).usedCount = 0;
-    call.leave(v0, 0x5f);
+    spinsLeft = 0x5f;
     call.leave(v1, 0xffffffff);
     while (true)
     {
 emptyLoop:
-        call.leave(v0, call.reg(v0) - 0x1);
-        if (call.reg64(v0) == call.reg64(v1))
+        spinsLeft = spinsLeft - 0x1;
+        if (spinsLeft.full() == call.reg64(v1))
             break;
         if (call.checkpoint(32, kEmptyLoop)) return;
     }
@@ -490,6 +499,19 @@ TMB_ROUTINE(0x1632c0, "__7TheGame", calls, none)
     {
         kHudCtor = 0x13aca0, kPhoneSoundCtor = 0x176570, kAmbientSoundManagerCtor = 0x1816f0, kRigidBodyCtor = 0x1ecf60, kAfterGameBody = 0x163324, kAfterHud = 0x163424, kAfterDebrisBody = 0x16344c, kAfterAmbientSoundManager = 0x163464, kAfterPhoneSound = 0x163474, kNextRecord = 0x1632f8, kNextEntry = 0x163340, kNextPed = 0x163380, kNextPedSlot = 0x1633a8, kNextStrategy = 0x1633e8, kNextHud = 0x163418, kNextBody = 0x163440
     };
+    const RegVar recordCursor{call, v0}; // v0, role 1
+    const RegVar groupCursor{call, v0}; // v0, role 4
+    const RegVar pedCursor{call, v0}; // v0, role 6
+    const RegVar freePedIndex{call, v0}; // v0, role 8,9
+    const RegVar corpseStrategyVtable{call, v0}; // v0, role 10
+    const RegVar recordsLeft{call, v1}; // v1, role 1,2
+    const RegVar groupsLeft{call, v1}; // v1, role 4,5
+    const RegVar attractPedVtable{call, v1}; // v1, role 6
+    const RegVar freeSlotAt{call, v1}; // v1, role 7
+    const RegVar strategyCursor{call, v1}; // v1, role 9
+    const RegVar pedWorld{call, a0}; // a0, role 3
+    const RegVar pedsLeft{call, a0}; // a0, role 4,5
+    const RegVar strategiesLeft{call, a0}; // a0, role 6,7
     const RegVar hudsLeft{call, s1}; // s1, role 1,2
     const RegVar bodiesLeft{call, s1}; // s1, role 3,4
     const RegVar objectAt{call, s0}; // s0
@@ -534,8 +556,8 @@ TMB_ROUTINE(0x1632c0, "__7TheGame", calls, none)
             const uint32_t firstRecordAt = static_cast<uint32_t>(selfArg) + 0x15057cu;
             const uint64_t selfSaved = selfArg;
             self = static_cast<uint32_t>(selfSaved);
-            call.leave(v0, firstRecordAt);
-            call.leave(v1, 1);
+            recordCursor = firstRecordAt;
+            recordsLeft = 1;
             call.leave(a0, 0xffffffffu);
             call.leave(a1, 1);
             call.leave64(s2, selfSaved);
@@ -545,12 +567,12 @@ TMB_ROUTINE(0x1632c0, "__7TheGame", calls, none)
     {
 nextRecord:
         // type: v0 Highway
-        as<Highway>(call.reg(v0))->lanes = call.reg(a1);
-        call.leave(v1, call.reg(v1) - 0x1);
-        as<Highway>(call.reg(v0))->waypointCount = 0;
-        as<Highway>(call.reg(v0))->roadblockCount = 0;
-        call.leave(v0, call.reg(v0) + 0x2454);
-        if (call.reg64(v1) == call.reg64(a0))
+        as<Highway>(recordCursor)->lanes = call.reg(a1);
+        recordsLeft = recordsLeft - 0x1;
+        as<Highway>(recordCursor)->waypointCount = 0;
+        as<Highway>(recordCursor)->roadblockCount = 0;
+        call.leave(v0, recordCursor + 0x2454);
+        if (recordsLeft.full() == call.reg64(a0))
             break;
         if (call.checkpoint(32, kNextRecord)) return;
     }
@@ -563,30 +585,30 @@ afterGameBody:
         const uint32_t pedWorldAt = self + 0x19e2d0u;
         fieldAt<&PedWorldManager::groupCount>(pedWorldAt) = 0;
         const uint32_t groupPairsAt = pedWorldAt + 0x10;
-        call.leave(v0, groupPairsAt);
-        call.leave(v1, 0x13);
-        call.leave(a0, pedWorldAt);
+        groupCursor = groupPairsAt;
+        groupsLeft = 0x13;
+        pedWorld = pedWorldAt;
         call.leave(a1, 0xffffffffu);
     }
     while (true)
     {
 nextEntry:
         // type: v0 TheGame 0x19e2e0
-        fieldAt<&PedAttractGroup::pointCount>(call.reg(v0)) = 0;
-        call.leave(v1, call.reg(v1) - 0x1);
-        fieldAt<&PedAttractGroup::spawnCount>(call.reg(v0) + 0x1) = 0;
-        call.leave(v0, call.reg(v0) + 0x670);
-        if (call.reg64(v1) == call.reg64(a1))
+        fieldAt<&PedAttractGroup::pointCount>(groupCursor) = 0;
+        groupsLeft = groupsLeft - 0x1;
+        fieldAt<&PedAttractGroup::spawnCount>(groupCursor + 0x1) = 0;
+        call.leave(v0, groupCursor + 0x670);
+        if (groupsLeft.full() == call.reg64(a1))
             break;
         if (call.checkpoint(32, kNextEntry)) return;
     }
     {
-        const uint32_t attractPedsAt = call.reg(a0) + 0x80d0u;
+        const uint32_t attractPedsAt = pedWorld + 0x80d0u;
         // o_vt_10AttractPed;
         const uint32_t attractPedsEnd = attractPedsAt + 0x3600;
-        call.leave(v0, attractPedsAt);
-        call.leave(v1, sym::o_vt_10AttractPed.address);
-        call.leave(a0, 0x5f);
+        pedCursor = attractPedsAt;
+        attractPedVtable = sym::o_vt_10AttractPed.address;
+        pedsLeft = 0x5f;
         call.leave(a1, attractPedsAt);
         call.leave(a2, 0xffffffffu);
         call.leave(a3, attractPedsEnd);
@@ -594,23 +616,23 @@ nextEntry:
     while (true)
     {
 nextPed:
-        as<AttractPed>(call.reg(v0))->vtable = call.reg(v1);
-        call.leave(a0, call.reg(a0) - 0x1);
-        call.leave(v0, call.reg(v0) + 0x90);
-        if (call.reg64(a0) == call.reg64(a2))
+        as<AttractPed>(pedCursor)->vtable = attractPedVtable;
+        pedsLeft = pedsLeft - 0x1;
+        call.leave(v0, pedCursor + 0x90);
+        if (pedsLeft.full() == call.reg64(a2))
             break;
         if (call.checkpoint(32, kNextPed)) return;
     }
-    call.leave(v1, call.reg(a3) + 0x5f);
+    freeSlotAt = call.reg(a3) + 0x5f;
     // type: v1 PedWorldManager 0xb72f
-    call.leave(v0, 0x5f);
+    freePedIndex = 0x5f;
     while (true)
     {
 nextPedSlot:
-        element<&PedWorldManager::freeAttractPeds>(call.reg(v1)) = call.reg(v0);
-        call.leave(v1, call.reg(v1) - 0x1);
-        call.leave(v0, call.reg(v0) - 0x1);
-        if (static_cast<int64_t>(call.reg64(v0)) < 0)
+        element<&PedWorldManager::freeAttractPeds>(freeSlotAt) = freePedIndex;
+        call.leave(v1, freeSlotAt - 0x1);
+        freePedIndex = freePedIndex - 0x1;
+        if (static_cast<int64_t>(freePedIndex.full()) < 0)
             break;
         if (call.checkpoint(32, kNextPedSlot)) return;
     }
@@ -618,19 +640,19 @@ nextPedSlot:
         fieldAt<&PedWorldManager::freeAttractPedCount>(call.reg(a1) + 0x3660) = 0;
         // o_vt_14CorpseStrategy;
         const uint32_t strategiesAt = self + 0x1aace0u;
-        call.leave(v0, sym::o_vt_14CorpseStrategy.address);
-        call.leave(v1, strategiesAt);
-        call.leave(a0, 2);
+        corpseStrategyVtable = sym::o_vt_14CorpseStrategy.address;
+        strategyCursor = strategiesAt;
+        strategiesLeft = 2;
         call.leave(a1, 0xffffffffu);
     }
     while (true)
     {
 nextStrategy:
         // type: v1 BurnMan
-        as<BurnMan>(call.reg(v1))->strategy[0].vtable = call.reg(v0);
-        call.leave(a0, call.reg(a0) - 0x1);
-        call.leave(v1, call.reg(v1) + 0x50);
-        if (call.reg64(a0) == call.reg64(a1))
+        as<BurnMan>(strategyCursor)->strategy[0].vtable = corpseStrategyVtable;
+        strategiesLeft = strategiesLeft - 0x1;
+        call.leave(v1, strategyCursor + 0x50);
+        if (strategiesLeft.full() == call.reg64(a1))
             break;
         if (call.checkpoint(32, kNextStrategy)) return;
     }

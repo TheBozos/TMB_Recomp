@@ -96,6 +96,8 @@ TMB_ROUTINE(0x143108, "InitJetAfter__7JunkJet", calls, none)
     {
         kRegisterFodderLock = 0x133eb0, kAdd = 0x142d40, kInitJetSound = 0x1781f8, kCsCreate = 0x1d4e58, kHierCsAddToCsList = 0x1d4eb8, kMathfRotMatrixRPH = 0x1db230, kMathfSetFVector = 0x1dc008, kAfterMathfSetFVector1 = 0x143160, kAfterMathfSetFVector2 = 0x14317c, kAfterMathfSetFVector3 = 0x143194, kAfterMathfSetFVector4 = 0x1431ac, kAfterMathfSetFVector5 = 0x1431c4, kAfterMathfSetFVector6 = 0x1431d8, kAfterMathfSetFVector7 = 0x1431f4, kAfterMathfSetFVector8 = 0x143210, kAfterCsCreate = 0x143218, kAfterHierCsAddToCsList = 0x143228, kAfterMathfSetFVector9 = 0x143244, kAfterMathfSetFVector10 = 0x14325c, kAfterMathfRotMatrixRPH = 0x14326c, kAfterAdd = 0x14329c, kAfterRegisterFodderLock = 0x1432d4
     };
+    const RegVar createdCs{call, v0}; // v0, role 9
+    const RegVar addedHandle{call, v0}; // v0, role 15
     const RegVar thisJet{call, s0}; // s0, role 1
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -230,10 +232,10 @@ afterMathfSetFVector7:
 afterMathfSetFVector8:
      if (call.callGuest(8, kCsCreate, kAfterCsCreate)) return;
 afterCsCreate:
-    fieldAt<&JunkJet::cs>(self + 0x70) = call.reg(v0);
-    if (call.reg64(v0) != 0)
+    fieldAt<&JunkJet::cs>(self + 0x70) = createdCs;
+    if (createdCs.full() != 0)
     {
-        if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList, {argIn64(a0, call.reg64(v0))})) return;
+        if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList, {argIn64(a0, createdCs.full())})) return;
     afterHierCsAddToCsList:
         {
             const uint32_t cs = fieldAt<&JunkJet::cs>(self + 0x70);
@@ -279,7 +281,7 @@ afterCsCreate:
     afterAdd:
         {
             const uint32_t cs7 = fieldAt<&JunkJet::cs>(self + 0x70);
-            const uint64_t nodeId = call.reg64(v0) & 0x7ffull;
+            const uint64_t nodeId = addedHandle.full() & 0x7ffull;
             const uint32_t epNode = as<HierCsPool>(cs7)->epNode;
             const uint32_t idBits = static_cast<uint32_t>(nodeId) << 7;
             const uint32_t game = sdata->game;
@@ -345,6 +347,7 @@ TMB_ROUTINE(0x143310, "UpdateJet__7JunkJet", calls, none)
     {
         kUpdateDeath = 0x143728, kUpdateJetSound = 0x1782f0, kBoundFAngle = 0x1bffc8, kHdReparentCsGrid = 0x1c89e8, kMulTransVec = 0x1da298, kMathfAddVector = 0x1daef0, kMathfCopyVector = 0x1daf88, kMathfRotMatrixRPH = 0x1db230, kMathfManhatDist = 0x1dbb28, kMathfSetFVector = 0x1dc008, kSmoothEasyIn = 0x1ee1c8, kSmoothEasyInAngle = 0x1ee258, kAtan2f = 0x213ca0, kAfterUpdateJetSound1 = 0x14335c, kAfterUpdateDeath = 0x143364, kAfterAtan2f = 0x1433a8, kAfterBoundFAngle1 = 0x1433b4, kAfterBoundFAngle2 = 0x1433d0, kAfterSmoothEasyInAngle = 0x1433e8, kAfterSmoothEasyIn1 = 0x143428, kAfterMathfRotMatrixRPH1 = 0x14343c, kAfterSmoothEasyIn2 = 0x143450, kAfterMulTransVec = 0x143468, kAfterMathfAddVector = 0x14347c, kAfterMathfManhatDist = 0x143498, kAfterMathfCopyVector1 = 0x1434e8, kAfterMathfSetFVector1 = 0x143500, kAfterMathfCopyVector2 = 0x143528, kAfterMathfSetFVector2 = 0x143544, kAfterMathfRotMatrixRPH2 = 0x143554, kAfterUpdateJetSound2 = 0x143568, kAfterHdReparentCsGrid = 0x143570
     };
+    const RegVar jetCs{call, a1}; // a1, role 1
     const RegVar thisJet{call, s0}; // s0, role 1
     const RegVar jetSoundAt{call, s1}; // s1, role 2,3
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
@@ -414,7 +417,7 @@ TMB_ROUTINE(0x143310, "UpdateJet__7JunkJet", calls, none)
         epNode = as<HierCsPool>(cs)->epNode;
         const uint64_t savedS1 = as<JunkJetUpdateJetFrame>(call.sp())->savedS1;
         call.leave(v0, epNode);
-        call.leave(a1, cs);
+        jetCs = cs;
         call.leave64(s1, savedS1);
     }
     if (wide(epNode) == 0)
@@ -427,7 +430,7 @@ TMB_ROUTINE(0x143310, "UpdateJet__7JunkJet", calls, none)
     }
     else
     {
-        if (call.callGuest(8, kUpdateJetSound, kAfterUpdateJetSound1, {argIn(a1, call.reg(a1) + 0x10), argIn(a0, self + 0x104)})) return;
+        if (call.callGuest(8, kUpdateJetSound, kAfterUpdateJetSound1, {argIn(a1, jetCs + 0x10), argIn(a0, self + 0x104)})) return;
     afterUpdateJetSound1:
         if (call.callGuest(8, kUpdateDeath, kAfterUpdateDeath, {argIn64(a0, thisJet.full())})) return;
     afterUpdateDeath:
@@ -659,6 +662,9 @@ TMB_ROUTINE(0x143588, "TakeHit__7JunkJetP8_fvectorii", calls, none)
     {
         kIsInteractiveAVehicle = 0x133e00, kBoundFAngle = 0x1bffc8, kParticleCreateFx = 0x1e67d0, kAtan2f = 0x213ca0, kAfterIsInteractiveAVehicle = 0x1435c4, kAfterAtan2f = 0x143628, kAfterBoundFAngle1 = 0x143634, kAfterBoundFAngle2 = 0x143650, kAfterParticleCreateFx1 = 0x1436b0, kAfterParticleCreateFx2 = 0x1436e0, kAfterParticleCreateFx3 = 0x14370c
     };
+    const RegVar isVehicle{call, v0}; // v0, role 3
+    const RegVar smokeFx{call, v0}; // v0, role 13,14
+    const RegVar shooterOffset{call, a0}; // a0, role 3
     const RegVar thisJet{call, s0}; // s0, role 1
     uint32_t junkJetSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -708,15 +714,15 @@ TMB_ROUTINE(0x143588, "TakeHit__7JunkJetP8_fvectorii", calls, none)
     afterIsInteractiveAVehicle:
         shooterIndex = as<JunkJetTakeHitFrame>(call.sp())->shooterIndex;
         call.leave(a0, shooterIndex);
-        if (call.reg64(v0) != 0)
+        if (isVehicle.full() != 0)
         {
             call.leave(v1, 0x2d00);
             game = sdata->game;
             call.leave(v0, game);
             call.leave(a1, 1);
-            call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, shooterIndex, 0x2d00u));
+            shooterOffset.setFull(bozo::mult(ctx->hi, ctx->lo, shooterIndex, 0x2d00u));
             {
-                const uint32_t vehicle = game + call.reg(a0);
+                const uint32_t vehicle = game + shooterOffset;
                 state = as<Vehicle>(vehicle)->state;
                 const uint64_t savedRa = as<JunkJetTakeHitFrame>(call.sp())->savedRa;
                 call.leave(v0, vehicle);
@@ -810,14 +816,14 @@ TMB_ROUTINE(0x143588, "TakeHit__7JunkJetP8_fvectorii", calls, none)
         {
             const uint32_t cs4 = as<JunkJet>(junkJetSaved)->cs;
             f[12] = f[21];
-            as<JunkJet>(junkJetSaved)->smokeFx0 = call.reg(v0);
+            as<JunkJet>(junkJetSaved)->smokeFx0 = smokeFx;
             f[13] = zero;
             const uint32_t cs4Plus32 = cs4 + 0x20;
             const uint32_t cs4Plus16 = cs4 + 0x10;
             if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx3, {argIn(a0, cs4Plus16), argIn(a1, cs4Plus32), argIn(a2, 0x37), argIn(a3, 0), argIn(t0, 0), argIn(t1, 0)})) return;
         }
     afterParticleCreateFx3:
-        as<JunkJet>(junkJetSaved)->smokeFx1 = call.reg(v0);
+        as<JunkJet>(junkJetSaved)->smokeFx1 = smokeFx;
     }
     call.leave64(ra, as<JunkJetTakeHitFrame>(call.sp())->savedRa);
 doneNotHit:
@@ -858,6 +864,8 @@ TMB_ROUTINE(0x143728, "UpdateDeath__7JunkJet", calls, none)
     {
         kBlowDebris = 0x10de38, kBlowCarsInJetCrash = 0x143c38, kJunkyardAddPointsAfterJetCrash = 0x144f30, kTerminateJetSound = 0x178228, kBoundFAngle = 0x1bffc8, kHierSetSwitch = 0x1d4ff8, kMulTransVec = 0x1da298, kMathfAddVector = 0x1daef0, kMathfRotMatrixRPH = 0x1db230, kMathfManhatDist = 0x1dbb28, kMathfSetFVector = 0x1dc008, kMathfRandf = 0x1dc1d0, kMathfRand = 0x1dc248, kParticleCreateFx = 0x1e6610, kParticleKillFx = 0x1e70b0, kSmoothEasyIn = 0x1ee1c8, kSmoothEasyInAngle = 0x1ee258, kAtan2f = 0x213ca0, kRand = 0x21d228, kAfterAtan2f1 = 0x143784, kAfterBoundFAngle1 = 0x143794, kAfterSmoothEasyInAngle1 = 0x1437b0, kAfterMathfManhatDist = 0x1437d0, kAfterAtan2f2 = 0x1437ec, kAfterBoundFAngle2 = 0x1437fc, kAfterSmoothEasyInAngle2 = 0x143814, kAfterSmoothEasyIn1 = 0x143830, kAfterMathfRotMatrixRPH = 0x143850, kAfterMulTransVec1 = 0x143864, kAfterMathfAddVector1 = 0x143878, kAfterSmoothEasyIn2 = 0x1438ac, kAfterMathfRand = 0x1438bc, kAfterRand = 0x1438d0, kAfterMathfRandf1 = 0x143910, kAfterMathfRandf2 = 0x143928, kAfterMulTransVec2 = 0x143940, kAfterMathfAddVector2 = 0x143954, kAfterMathfRandf3 = 0x14396c, kAfterMulTransVec3 = 0x1439bc, kAfterMathfAddVector3 = 0x1439d8, kAfterParticleCreateFx1 = 0x1439f0, kAfterMulTransVec4 = 0x143a18, kAfterMathfAddVector4 = 0x143a2c, kAfterParticleCreateFx2 = 0x143a44, kAfterParticleCreateFx3 = 0x143a60, kAfterBlowCarsInJetCrash = 0x143a70, kAfterMathfSetFVector = 0x143a8c, kAfterHierSetSwitch = 0x143aa0, kAfterBlowDebris = 0x143adc, kAfterMulTransVec5 = 0x143b0c, kAfterMathfAddVector5 = 0x143b20, kAfterParticleCreateFx4 = 0x143b38, kAfterMulTransVec6 = 0x143b60, kAfterMathfAddVector6 = 0x143b74, kAfterParticleCreateFx5 = 0x143b8c, kAfterParticleCreateFx6 = 0x143ba8, kAfterTerminateJetSound = 0x143bb8, kAfterParticleKillFx1 = 0x143bc0, kAfterParticleKillFx2 = 0x143bc8, kAfterJunkyardAddPointsAfterJetCrash = 0x143bd8
     };
+    const RegVar randomRoll{call, v0}; // v0, role 19
+    const RegVar randomValue{call, v0}; // v0, role 20
     const RegVar thisJet{call, s0}; // s0, role 1
     const RegVar jetVelocity{call, s1}; // s1, role 1
     uint32_t junkJetSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
@@ -1107,12 +1115,12 @@ afterSmoothEasyIn2:
 afterMathfRand:
     call.leave(v1, 1);
     call.leave64(ra, as<JunkJetUpdateDeathFrame>(call.sp())->savedRa);
-    if (call.reg64(v0) != 1ull)
+    if (randomRoll.full() != 1ull)
         goto done;
      if (call.callGuest(8, kRand, kAfterRand)) return;
 afterRand:
     {
-        const uint64_t randLow = call.reg64(v0) & 0xffffull;
+        const uint64_t randLow = randomValue.full() & 0xffffull;
         below32767 = static_cast<int64_t>(randLow) < 32767;
         call.leave(v0, below32767);
     }
@@ -1407,6 +1415,9 @@ TMB_ROUTINE(0x143c38, "BlowCarsInJetCrash__Fv", calls, none)
     {
         kAttractGetClosestPoint = 0x108f70, kAddMessage = 0x112358, kGameGetStartPoint = 0x133ed8, kDispatchHit = 0x142d98, kMathfSubVector = 0x1daf28, kMemset = 0x21d0b8, kAfterMemset = 0x143cac, kAfterMathfSubVector1 = 0x143d40, kAfterMathfSubVector2 = 0x143d80, kAfterAddMessage1 = 0x143dfc, kAfterAttractGetClosestPoint1 = 0x143e14, kAfterGameGetStartPoint1 = 0x143e24, kAfterAddMessage2 = 0x143e54, kAfterDispatchHit1 = 0x143e80, kAfterMathfSubVector3 = 0x143ef8, kAfterMathfSubVector4 = 0x143f38, kAfterAddMessage3 = 0x143f98, kAfterAttractGetClosestPoint2 = 0x143fb0, kAfterGameGetStartPoint2 = 0x143fc0, kAfterAddMessage4 = 0x143ff0, kAfterDispatchHit2 = 0x14401c, kClearFlags = 0x143cc8, kPlayer = 0x143d00, kAiCar = 0x143eb8
     };
+    const RegVar flagCursor{call, v0}; // v0, role 3
+    const RegVar carHasCamera{call, v0}; // v0, role 12
+    const RegVar closestPoint{call, v0}; // v0, role 15,30
     const RegVar carDelta{call, s1}; // s1, role 1,2
     const RegVar carPosition{call, s2}; // s2, role 1,2
     const RegVar carInRange{call, s3}; // s3, role 1,2,3,4,5,6
@@ -1498,16 +1509,16 @@ afterMemset:
         as<BlowCarsInJetCrashFrame>(call.sp())->hitInfoScale = 0x3f800000u;
         const uint32_t game = sdata->game;
         call.leave(at, 0x3f800000);
-        call.leave(v0, messageFlagAt);
+        flagCursor = messageFlagAt;
         call.leave(a0, game);
     }
     while (true)
     {
 clearFlags:
-        call.write<uint32_t>(call.reg(v0), 0);
+        call.write<uint32_t>(flagCursor, 0);
         carIndex = index - 0x1;
         index = carIndex;
-        call.leave(v0, call.reg(v0) - 0x4);
+        call.leave(v0, flagCursor - 0x4);
         if (static_cast<int64_t>(carIndex.full()) < 0)
             break;
         if (call.checkpoint(32, kClearFlags)) return;
@@ -1609,10 +1620,10 @@ afterMathfSubVector2:
             call.leave(a3, as<Vehicle>(car)->viewIndex);
             goto playerHit;
         }
-        call.leave(v0, as<Vehicle>(car)->hasCamera);
+        carHasCamera = as<Vehicle>(car)->hasCamera;
     }
     call.leave(a1, 0xe5);
-    if (call.reg64(v0) != 0)
+    if (carHasCamera.full() != 0)
     {
         if (call.callGuest(8, kAddMessage, kAfterAddMessage1, {argIn(a0, sdata->game), argIn(a3, as<Vehicle>(car)->viewIndex), argIn(a2, 1), argIn(t0, 0)})) return;
     }
@@ -1625,7 +1636,7 @@ afterAddMessage1:
         if (call.callGuest(8, kAttractGetClosestPoint, kAfterAttractGetClosestPoint1, {argIn(a0, attractPoints), argIn(a1, point)})) return;
     }
 afterAttractGetClosestPoint1:
-    if (call.callGuest(8, kGameGetStartPoint, kAfterGameGetStartPoint1, {argIn(a0, sdata->game), argIn64(a1, thisCar.full()), argIn64(a2, call.reg64(v0))})) return;
+    if (call.callGuest(8, kGameGetStartPoint, kAfterGameGetStartPoint1, {argIn(a0, sdata->game), argIn64(a1, thisCar.full()), argIn64(a2, closestPoint.full())})) return;
 afterGameGetStartPoint1:
     call.leave(a0, sdata->game);
     goto nextPlayer;
@@ -1779,7 +1790,7 @@ afterAddMessage3:
         if (call.callGuest(8, kAttractGetClosestPoint, kAfterAttractGetClosestPoint2, {argIn(a0, attractPoints2), argIn(a1, point2)})) return;
     }
 afterAttractGetClosestPoint2:
-    if (call.callGuest(8, kGameGetStartPoint, kAfterGameGetStartPoint2, {argIn(a0, sdata->game), argIn64(a1, thisCar.full()), argIn64(a2, call.reg64(v0))})) return;
+    if (call.callGuest(8, kGameGetStartPoint, kAfterGameGetStartPoint2, {argIn(a0, sdata->game), argIn64(a1, thisCar.full()), argIn64(a2, closestPoint.full())})) return;
 afterGameGetStartPoint2:
     call.leave(a0, sdata->game);
     goto nextAiCar;

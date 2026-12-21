@@ -1217,6 +1217,7 @@ TMB_ROUTINE(0x153e98, "InitPickupsAfter__7Pickups", calls, none)
     {
         kCsCreate = 0x1d4e58, kHierCsAddToCsList = 0x1d4eb8, kCsMade = 0x153ef8, kCsListed = 0x153f08, kCsSlot = 0x153ee8, kClearRegen = 0x153f30, kLevel1Fill1 = 0x153fb0, kLevel1Fill2 = 0x153ff0, kLevel0Fill1 = 0x154088, kLevel0Fill2 = 0x1540b0, kLevel3Fill1 = 0x154140, kLevel3Fill2 = 0x154180, kLevel3Fill3 = 0x1541d0, kLevel2Fill1 = 0x154238, kLevel2Fill2 = 0x154280, kLevel6Fill1 = 0x154310, kLevel6Fill2 = 0x154350, kLevel6Fill3 = 0x1543b0, kLevel5Fill1 = 0x154418, kLevel5Fill2 = 0x154458, kLevel4Fill1 = 0x1544f0, kLevel4Fill2 = 0x154530, kLevel4Fill3 = 0x154590, kLevel7Fill1 = 0x154600, kLevel7Fill2 = 0x154640, kLevel7Fill3 = 0x1546a0, kLevel8Fill1 = 0x154710, kLevel8Fill2 = 0x154750, kLevel8Fill3 = 0x1547a0, kLevel9Fill1 = 0x154810, kLevel9Fill2 = 0x154850, kLevel9Fill3 = 0x154898, kLevel10Fill1 = 0x154908, kLevel10Fill2 = 0x154948, kLevel10Fill3 = 0x154988, kLevel11Fill1 = 0x1549f0, kLevel11Fill2 = 0x154a30, kLevel11Fill3 = 0x154a90, kLevel12Fill1 = 0x154b00, kLevel12Fill2 = 0x154b58, kLevel12Fill3 = 0x154bc0, kLevel14Fill1 = 0x154c30, kLevel14Fill2 = 0x154c70, kLevel14Fill3 = 0x154cc0, kLevel20Fill1 = 0x154d30, kLevel20Fill2 = 0x154db0, kLevel20Fill3 = 0x154e08, kLevel15Fill1 = 0x154e78, kLevel15Fill2 = 0x154eb8, kLevel15Fill3 = 0x154f08, kLevel16Fill1 = 0x154f78, kLevel16Fill2 = 0x154fb8, kLevel16Fill3 = 0x155018, kLevel18Fill1 = 0x155080, kLevel18Fill2 = 0x1550b0, kLevel13Fill1 = 0x155110, kLevel17Fill1 = 0x155150, kLevel19Fill1 = 0x1551a8, kMode4Scale = 0x155200, kTweakCopy = 0x155288, kLevel0 = 0x154054, kLevel1 = 0x153f7c, kLevel2 = 0x154200, kLevel3 = 0x1540fc, kLevel4 = 0x1544ac, kLevel5 = 0x1543e0, kLevel6 = 0x1542cc, kLevel7 = 0x1545c0, kLevel8 = 0x1546d0, kLevel9 = 0x1547d0, kLevel10 = 0x1548c8, kLevel11 = 0x1549ac, kLevel12 = 0x154ac0, kLevel13 = 0x1550f4, kLevel14 = 0x154bf0, kLevel15 = 0x154e38, kLevel16 = 0x154f38, kLevel17 = 0x155134, kLevel18 = 0x155048, kLevelDefault = 0x155188, kLevel20 = 0x154cf0
     };
+    const RegVar createdCs{call, v0}; // v0, role 2
     const RegVar minRegenBase{call, s1}; // s1, role 1
     const RegVar maxRegenBase{call, s2}; // s2, role 1
     const RegVar regenCountAt{call, s5}; // s5, role 1
@@ -1431,10 +1432,10 @@ csSlot:
          if (call.callGuest(8, kCsCreate, kCsMade)) return;
     csMade:
         // type: s0 PickupSlot 0x8
-        as<PickupSlot>(slotCsCursor - 0x8)->cs = call.reg(v0);
-        if (call.reg64(v0) != 0)
+        as<PickupSlot>(slotCsCursor - 0x8)->cs = createdCs;
+        if (createdCs.full() != 0)
         {
-            if (call.callGuest(8, kHierCsAddToCsList, kCsListed, {argIn64(a0, call.reg64(v0))})) return;
+            if (call.callGuest(8, kHierCsAddToCsList, kCsListed, {argIn64(a0, createdCs.full())})) return;
         csListed:
             // type: s0 PickupSlot 0x8
             cs2 = as<PickupSlot>(slotCsCursor - 0x8)->cs;
@@ -3528,6 +3529,7 @@ TMB_ROUTINE(0x1553e0, "CreatePickup__7PickupsiP8_fvector", calls, none)
     {
         kAddPickupsByTypeEntry = 0x1559a0, kBoundFAngle = 0x1bffc8, kHdReparentCsGrid = 0x1c89e8, kHierSetCsEpNode = 0x1d4ed8, kMathfRotMatrixRPH = 0x1db230, kRand = 0x21d228, kAdded = 0x1554cc, kRandomised = 0x1554ec, kAngleBounded = 0x15551c, kRotated = 0x15552c, kNodeSet = 0x155558, kReparented = 0x155560
     };
+    const RegVar randValue{call, v0}; // v0, role 12
     const RegVar pickupKind{call, s3}; // s3, role 1
     uint32_t kindArgSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t pickupSlotSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
@@ -3684,7 +3686,7 @@ added:
     if (call.callGuest(8, kRand, kRandomised)) return;
 randomised:
     {
-        const uint64_t randomDegrees = call.reg64(v0) & 0x1ffull;
+        const uint64_t randomDegrees = randValue.full() & 0x1ffull;
         c3_14159 = 0x40490fdbu; // 3.14159f
         f[2] = c3_14159;
         f[0] = static_cast<uint32_t>(randomDegrees);
@@ -4106,6 +4108,7 @@ TMB_ROUTINE(0x155c10, "TakeHit__7PickupsP7VehicleP3_csb", calls, none)
     {
         kAddMessage = 0x112358, kStartAnimation = 0x14c1f8, kSoundPlayPickupSound = 0x186920, kVehicleRestoreHealth = 0x1ae0c8, kMathfRand = 0x1dc248, kPickupMessage = 0x155cc4, kWeaponAnimated = 0x155d78, kFullMessage = 0x155dcc, kSpecialFullMessage = 0x155e90, kSpecialPicked = 0x155f04, kSpecialMessage = 0x155f38, kSpecialAnimated = 0x155f8c, kHealthRestored = 0x156040, kSounded = 0x156290, kWeaponTotal = 0x155d38, kSpecialTotal = 0x155e28, kSpecialCount = 0x155f48, kKindSlot0 = 0x155ce4, kKindWeapon = 0x155d1c, kKindSpecial = 0x155dec, kKindHealth = 0x155f9c, kKindRepair = 0x155fec, kKindUnlock10 = 0x156048, kKindUnlock11 = 0x156098, kKindUnlock12 = 0x1560ec, kKindUnlock13 = 0x15613c, kKindUnlock14 = 0x15618c, kKindUnlock15 = 0x1561dc, kKindUnlock16 = 0x15622c
     };
+    const RegVar randomPick{call, v0}; // v0, role 34
     const RegVar totalAmmo{call, s0}; // s0, role 2,8
     const RegVar ammoAmount{call, s0}; // s0, role 3,4,6,7
     const RegVar pickupType{call, s7}; // s7, role 1
@@ -4539,7 +4542,7 @@ randomSpecial:
     if (call.callGuest(8, kMathfRand, kSpecialPicked, {argIn(a1, 2)})) return;
 specialPicked:
     {
-        const uint32_t weaponVariant2 = call.reg(v0) + 0xb;
+        const uint32_t weaponVariant2 = randomPick + 0xb;
         as<Vehicle>(takingCar)->weaponVariant[5] = weaponVariant2;
         state2 = as<Vehicle>(takingCar)->state;
         call.leave(v0, 1);
@@ -4959,6 +4962,7 @@ TMB_ROUTINE(0x1562c0, "GetClosestPickup__7PickupsP8_fvectori", calls, none)
     {
         kMathfDist3Squared = 0x1dbae8, kSlotMeasured = 0x156330, kKindMeasured = 0x1563bc, kSlot = 0x156318, kKindSlot = 0x156388
     };
+    const RegVar slotTotal{call, v1}; // v1, role 3
     const RegVar targetPosition{call, s6}; // s6, role 1
     const RegVar kindByteOffset{call, a2}; // a2
     const RegVar slotIndex{call, s0}; // s0
@@ -5031,7 +5035,7 @@ TMB_ROUTINE(0x1562c0, "GetClosestPickup__7PickupsP8_fvectori", calls, none)
                 if (call.callGuest(8, kMathfDist3Squared, kSlotMeasured, {argIn64(a0, targetPosition.full())})) return;
             slotMeasured:
                 bozo::fcompare(ctx, bozo::ps2f::lt(distSquared, bestDistSquared));
-                call.leave(v1, fieldAt<&Pickups::slotCount>(self + 0x2158));
+                slotTotal = fieldAt<&Pickups::slotCount>(self + 0x2158);
                 if (bozo::fcond(ctx))
                 {
                     bestDistSquared = distSquared;
@@ -5042,7 +5046,7 @@ TMB_ROUTINE(0x1562c0, "GetClosestPickup__7PickupsP8_fvectori", calls, none)
             {
                 {
                     const uint32_t nextIndex = index + 1;
-                    moreSlots = static_cast<int64_t>(wide(nextIndex)) < static_cast<int64_t>(call.reg64(v1));
+                    moreSlots = static_cast<int64_t>(wide(nextIndex)) < static_cast<int64_t>(slotTotal.full());
                     const uint32_t pickupSlotPlus12 = pickupSlot + 0xc;
                     const uint32_t moreSlotsCopy = moreSlots;
                     pickupSlot = pickupSlotPlus12;

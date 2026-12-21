@@ -673,8 +673,9 @@ TMB_ROUTINE(0x172e48, "startBuildingFallingSound__20BuildingFallingSoundi", leaf
     {
         v0 = 2, a1 = 5
     };
+    const RegVar which{call, a1}; // a1, role 0
     call.leave(v0, 1);
-    call.write<uint32_t>(buildingFallingSound + (call.reg64(a1) != 0 ? 0x14 : 0x10), 1);
+    call.write<uint32_t>(buildingFallingSound + (which.full() != 0 ? 0x14 : 0x10), 1);
 }
 TMB_WAITS(0x172e48);
 
@@ -1615,8 +1616,10 @@ TMB_WAITS(0x1797c0);
 TMB_ROUTINE(0x179560, "_$_10ShellSound", calls, none)
 {
     using namespace soundJ_reg;
-    call.leave64(a1, call.reg64(a1) & 1);
-    if (call.reg64(a1) != 0)
+    const RegVar deleteFlags{call, a1}; // a1, role 0
+    const RegVar freeMemory{call, a1}; // a1, role 1
+    freeMemory.setFull(deleteFlags.full() & 1);
+    if (freeMemory.full() != 0)
         call.jumpGuest(soundJ_kBuiltinDelete);
 }
 TMB_WAITS(0x179560);
@@ -1685,6 +1688,7 @@ TMB_ROUTINE(0x1769a8, "initRooftopACUnitsSound__19RooftopACUnitsSound", calls, n
     const uint32_t rooftopACUnitsSound = call.arg(0);
     using namespace soundJ_reg;
     constexpr uint32_t kLoop = 0x1769c0;
+    const RegVar unitsLeft{call, a1}; // a1, role 1,2
     if (call.from == 0)
     {
         const uint32_t self = rooftopACUnitsSound;
@@ -1692,20 +1696,20 @@ TMB_ROUTINE(0x1769a8, "initRooftopACUnitsSound__19RooftopACUnitsSound", calls, n
         call.leave(v0, self + 0x40);
         call.leave(a2, 1);
         call.leave(a0, self + 0x20);
-        call.leave(a1, 7);
+        unitsLeft = 7;
     }
     else if (call.from != kLoop)
         return;
     for (;;)
     {
         call.write<uint32_t>(call.reg(v1), 0);
-        call.leave(a1, call.reg(a1) - 1);
+        unitsLeft = unitsLeft - 1;
         call.write<uint32_t>(call.reg(a0), call.reg(a2));
         call.leave(v1, call.reg(v1) + 4);
         call.write<uint32_t>(call.reg(v0), 0);
         call.leave(a0, call.reg(a0) + 4);
         call.leave(v0, call.reg(v0) + 4);
-        if (static_cast<int32_t>(call.reg(a1)) < 0)
+        if (static_cast<int32_t>(unitsLeft) < 0)
             break;
         if (call.checkpoint(32, kLoop))
             return;
@@ -2126,10 +2130,11 @@ TMB_ROUTINE(0x17bfd0, "triggerTaxiSpecialFireSound__13LauncherSoundP7Vehicle", c
     {
         kMixed = 0x17c000, kPlayed = 0x17c024
     };
+    const RegVar specialVehicle{call, a1}; // a1, role 0
     switch (call.from)
     {
     case 0:
-        call.leave(a0, call.reg(a1) + soundJ_kVehiclePosition);
+        call.leave(a0, specialVehicle + soundJ_kVehiclePosition);
         call.open64(0x20, {{ra, 0x10}});
         call.leave(v0, soundJ_kFullVolume);
         soundJ_mixArgs(call, sdata->gInnerWeaponSoundRange,
@@ -2169,11 +2174,12 @@ TMB_ROUTINE(0x17c998, "triggerSemiSpecialHornSound__13LauncherSoundP7Vehicle", c
     {
         kMixed = 0x17c9c8, kPlayed = 0x17c9e8
     };
+    const RegVar specialVehicle{call, a1}; // a1, role 0
     switch (call.from)
     {
     case 0:
         call.open64(0x20, {{ra, 0x10}});
-        call.leave(a0, call.reg(a1) + soundJ_kVehiclePosition);
+        call.leave(a0, specialVehicle + soundJ_kVehiclePosition);
         call.leave(v0, soundJ_kFullVolume);
         soundJ_mixSlots(call);
         soundJ_mixArgs(call, 60, 1000);
@@ -2207,11 +2213,12 @@ TMB_ROUTINE(0x17c9f8, "triggerDumpSpecialLaunchSound__13LauncherSoundP7Vehicle",
     {
         kMixed = 0x17ca28, kPlayed = 0x17ca4c
     };
+    const RegVar vehicle{call, a1}; // a1, role 0
     switch (call.from)
     {
     case 0:
         call.open64(0x20, {{ra, 0x10}});
-        call.leave(a0, call.reg(a1) + soundJ_kVehiclePosition);
+        call.leave(a0, vehicle + soundJ_kVehiclePosition);
         call.leave(v0, soundJ_kFullVolume);
         soundJ_mixSlots(call);
         soundJ_mixArgs(call, 60, 1000);
@@ -2434,6 +2441,7 @@ TMB_ROUTINE(0x17bf48, "triggerSweetSpecialFireSound__13LauncherSoundP7Vehicle", 
     {
         kMixed = 0x17bf80, kPlayed = 0x17bfb0, kCounted = 0x17bfb8
     };
+    const RegVar specialVehicle{call, a1}; // a1, role 0
     const RegVar launcherSound{call, s0}; // s0, role 1
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     switch (call.from)
@@ -2443,7 +2451,7 @@ TMB_ROUTINE(0x17bf48, "triggerSweetSpecialFireSound__13LauncherSoundP7Vehicle", 
         call.leave(v0, soundJ_kFullVolume);
         launcherSound.setFull(call.reg64(a0));
         self = launcherSound;
-        call.leave(a0, call.reg(a1) + soundJ_kVehiclePosition);
+        call.leave(a0, specialVehicle + soundJ_kVehiclePosition);
         soundJ_mixSlots(call);
         soundJ_mixArgs(call, 200, 1000);
         if (call.callGuest(8, soundJ_kMixVolPan, kMixed))
@@ -2600,9 +2608,11 @@ TMB_ROUTINE(0x1869c0, "soundPlayVAGCB__FUiUl", leaf, none)
     {
         a0 = 4, a1 = 5
     };
-    call.leave(a1, call.reg(a1));
+    const RegVar soundHandle{call, a0}; // a0, role 0
+    const RegVar handleSlot{call, a1}; // a1, role 0,1
+    handleSlot = handleSlot;
     // type: a1 SoundHandleSlot
-    as<SoundHandleSlot>(call.reg(a1))->handle = call.reg(a0);
+    as<SoundHandleSlot>(handleSlot)->handle = soundHandle;
 }
 TMB_WAITS(0x1869c0);
 
@@ -2613,9 +2623,11 @@ TMB_ROUTINE(0x1869d0, "soundPlayCB__FUiUl", leaf, none)
     {
         a0 = 4, a1 = 5
     };
-    call.leave(a1, call.reg(a1));
+    const RegVar soundHandle{call, a0}; // a0, role 0
+    const RegVar handleSlot{call, a1}; // a1, role 0,1
+    handleSlot = handleSlot;
     // type: a1 SoundHandleSlot
-    as<SoundHandleSlot>(call.reg(a1))->handle = call.reg(a0);
+    as<SoundHandleSlot>(handleSlot)->handle = soundHandle;
 }
 TMB_WAITS(0x1869d0);
 
@@ -2672,8 +2684,10 @@ TMB_ROUTINE(0x184948, "_$_14StreamingSound", calls, none)
     {
         a1 = 5
     };
-    call.leave64(a1, call.reg64(a1) & 1);
-    if (call.reg64(a1) != 0)
+    const RegVar deleteFlags{call, a1}; // a1, role 0
+    const RegVar freeMemory{call, a1}; // a1, role 1
+    freeMemory.setFull(deleteFlags.full() & 1);
+    if (freeMemory.full() != 0)
         call.jumpGuest(soundK_kDelete);
 }
 TMB_WAITS(0x184948);
@@ -2685,8 +2699,10 @@ TMB_ROUTINE(0x185c38, "_$_17ErrantLoopManager", calls, none)
     {
         a1 = 5
     };
-    call.leave64(a1, call.reg64(a1) & 1);
-    if (call.reg64(a1) != 0)
+    const RegVar deleteFlags{call, a1}; // a1, role 0
+    const RegVar freeMemory{call, a1}; // a1, role 1
+    freeMemory.setFull(deleteFlags.full() & 1);
+    if (freeMemory.full() != 0)
         call.jumpGuest(soundK_kDelete);
 }
 TMB_WAITS(0x185c38);
@@ -2755,26 +2771,29 @@ TMB_ROUTINE(0x185c08, "__17ErrantLoopManager", calls, none)
         v0 = 2, v1 = 3, a0 = 4
     };
     constexpr uint32_t kLoop = 0x185c10;
+    const RegVar slotCursor{call, v0}; // v0, role 1
+    const RegVar slotsLeft{call, v1}; // v1, role 1,2
+    const RegVar manager{call, a0}; // a0, role 0
     if (call.from == 0)
     {
-        call.leave(v1, 0x31);
-        call.leave(v0, errantLoopManager + 0xc4);
+        slotsLeft = 0x31;
+        slotCursor = errantLoopManager + 0xc4;
     }
     else if (call.from != kLoop)
         return;
     for (;;)
     {
-        call.write<uint32_t>(call.reg(v0), 0);
-        call.leave(v1, call.reg(v1) - 1);
-        call.leave(v0, call.reg(v0) - 4);
-        if (static_cast<int64_t>(call.reg64(v1)) < 0)
+        call.write<uint32_t>(slotCursor, 0);
+        slotsLeft = slotsLeft - 1;
+        call.leave(v0, slotCursor - 4);
+        if (static_cast<int64_t>(slotsLeft.full()) < 0)
             break;
         if (call.checkpoint(32, kLoop))
             return;
     }
     call.move(v0, a0);
     // type: a0 ErrantLoopManager
-    as<ErrantLoopManager>(call.reg(a0))->count = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
+    as<ErrantLoopManager>(manager)->count = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
 }
 TMB_RESUMES(0x185c08, 0x185c10u);
 TMB_WAITS(0x185c08);
@@ -2887,10 +2906,11 @@ TMB_ROUTINE(0x186a10, "terminateLoop__FPUi", calls, none)
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5
     };
-    call.move(a1, a0);
+    const RegVar handleSlot{call, a1}; // a1, role 1
+    handleSlot.setFull(call.reg64(a0));
     // type: a1 SoundHandleSlot
     call.leave(v0, 0xffffffffu);
-    const int32_t handle = std::bit_cast<int32_t>(as<SoundHandleSlot>(call.reg(a1))->handle);
+    const int32_t handle = std::bit_cast<int32_t>(as<SoundHandleSlot>(handleSlot)->handle);
     call.leave(v1, static_cast<uint32_t>(handle));
     if (handle == -1)
     {
@@ -3227,11 +3247,12 @@ TMB_ROUTINE(0x17ca58, "triggerTowTruckSpecialLaunchSound__13LauncherSoundP7Vehic
         v0 = 2, a0 = 4, a1 = 5, ra = 31
     };
     constexpr uint32_t kMixed = 0x17ca88, kPlayed = 0x17caac;
+    const RegVar specialVehicle{call, a1}; // a1, role 0
     switch (call.from)
     {
     case 0:
         call.open64(0x20, {{ra, 0x10}});
-        call.leave(a0, call.reg(a1) + 0x1d0);
+        call.leave(a0, specialVehicle + 0x1d0);
         soundK_prime(call, 0);
         if (soundK_mix(call, 60, 1000, 0, kMixed))
             return;
@@ -3264,11 +3285,12 @@ TMB_ROUTINE(0x17d648, "activateSUVMachineGunPopupSound__FP7Vehicle", calls, none
         v0 = 2, a0 = 4, a1 = 5, ra = 31
     };
     constexpr uint32_t kMixed = 0x17d678, kPlayed = 0x17d698;
+    const RegVar popupVehicle{call, a0}; // a0, role 0
     switch (call.from)
     {
     case 0:
         call.open64(0x20, {{ra, 0x10}});
-        call.leave(a0, call.reg(a0) + 0x1d0);
+        call.leave(a0, popupVehicle + 0x1d0);
         soundK_prime(call, 0);
         if (soundK_mix(call, sdata->gInnerWeaponSoundRange,
                        sdata->gMaxWeaponSoundRange, 0, kMixed))
@@ -3300,11 +3322,12 @@ TMB_ROUTINE(0x17d6a8, "activateHearseMachineGunPopupSound__FP7Vehicle", calls, n
         v0 = 2, a0 = 4, a1 = 5, ra = 31
     };
     constexpr uint32_t kMixed = 0x17d6d8, kFirst = 0x17d6fc, kSecond = 0x17d71c;
+    const RegVar vehicle{call, a0}; // a0, role 0
     switch (call.from)
     {
     case 0:
         call.open64(0x20, {{ra, 0x10}});
-        call.leave(a0, call.reg(a0) + 0x1d0);
+        call.leave(a0, vehicle + 0x1d0);
         soundK_prime(call, 0);
         if (soundK_mix(call, sdata->gInnerWeaponSoundRange,
                        sdata->gMaxWeaponSoundRange, 0, kMixed))
@@ -3836,10 +3859,11 @@ TMB_ROUTINE(0x16a748, "playTowTruckAnimationSound__14AnimationSound", calls, non
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, ra = 31
     };
     constexpr uint32_t kPanned = 0x16a774;
+    const RegVar animationSound{call, a0}; // a0, role 0
     if (call.from == 0)
     {
         call.open64(0x10, {{ra, 0}});
-        const uint32_t vehicle = as<Launcher>(call.reg(a0) - 0x770)->animSoundVehicle;
+        const uint32_t vehicle = as<Launcher>(animationSound - 0x770)->animSoundVehicle;
         call.leave(a0, vehicle);
         const uint32_t local = call.read<uint32_t>(vehicle + drab_kVehicleIsLocal);
         call.leave(v0, 1);
@@ -3880,6 +3904,8 @@ TMB_ROUTINE(0x184ca8, "setState__14StreamingSound18_ambientSoundState", calls, n
         v0 = 2, a0 = 4, a1 = 5, s0 = 16, ra = 31
     };
     constexpr uint32_t kStampedStart = 0x184cc8, kStampedStop = 0x184ce4;
+    const RegVar fieldCount{call, v0}; // v0, role 1
+    const RegVar newState{call, a1}; // a1, role 0
     const RegVar streamingSound{call, s0}; // s0, role 1
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     switch (call.from)
@@ -3888,12 +3914,12 @@ TMB_ROUTINE(0x184ca8, "setState__14StreamingSound18_ambientSoundState", calls, n
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         streamingSound.setFull(call.reg64(a0));
         self = streamingSound;
-        as<StreamingSound>(self)->state = call.reg(a1);
-        if (call.reg64(a1) == 0)
+        as<StreamingSound>(self)->state = newState;
+        if (newState.full() == 0)
         {
             if (call.callGuest(8, drab_kFieldCount, kStampedStart))
                 return;
-            as<StreamingSound>(self)->stopStart = call.reg(v0);
+            as<StreamingSound>(self)->stopStart = fieldCount;
             break;
         }
         call.leave(v0, 3);
@@ -3927,6 +3953,9 @@ TMB_ROUTINE(0x185c58, "addErrantLoop__17ErrantLoopManagerPUi", calls, none)
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8
     };
     constexpr uint32_t kScan = 0x185c70;
+    const RegVar slotAt{call, v0}; // v0, role 5
+    const RegVar loop{call, a1}; // a1, role 0
+    const RegVar slotOffset{call, a2}; // a2, role 2
     const uint32_t self = errantLoopManager;
     // type: self ErrantLoopManager
     if (call.from == 0)
@@ -3939,7 +3968,7 @@ TMB_ROUTINE(0x185c58, "addErrantLoop__17ErrantLoopManagerPUi", calls, none)
             {
                 const uint32_t count = std::bit_cast<uint32_t>(as<ErrantLoopManager>(self)->count);
                 const uint32_t newCount = count + 1;
-                as<ErrantLoopManager>(self)->loops[0] = call.reg(a1);
+                as<ErrantLoopManager>(self)->loops[0] = loop;
                 as<ErrantLoopManager>(self)->count = std::bit_cast<int32_t>(static_cast<uint32_t>(newCount));
                 call.leave(v0, self);
                 call.leave(v1, newCount);
@@ -3957,15 +3986,15 @@ TMB_ROUTINE(0x185c58, "addErrantLoop__17ErrantLoopManagerPUi", calls, none)
     {
         const int32_t index = static_cast<int32_t>(call.reg(a3));
         call.leave(v0, index < 50 ? 1 : 0);
-        call.leave(a2, static_cast<uint32_t>(index) << 2);
+        slotOffset = static_cast<uint32_t>(index) << 2;
         if (index >= 50)
         {
-            call.leave(v0, self + call.reg(a2));
+            call.leave(v0, self + slotOffset);
             call.leave(v1, call.reg(t0) + 1);
             break;
         }
-        call.leave(v0, self + call.reg(a2));
-        const uint32_t used = call.read<uint32_t>(call.reg(v0));
+        slotAt = self + slotOffset;
+        const uint32_t used = call.read<uint32_t>(slotAt);
         call.leave(v1, used);
         call.leave(a3, index + 1);
         if (used == 0)
@@ -3976,7 +4005,7 @@ TMB_ROUTINE(0x185c58, "addErrantLoop__17ErrantLoopManagerPUi", calls, none)
         if (call.checkpoint(32, kScan))
             return;
     }
-    call.write<uint32_t>(call.reg(v0), call.reg(a1));
+    call.write<uint32_t>(slotAt, loop);
     as<ErrantLoopManager>(self)->count = std::bit_cast<int32_t>(static_cast<uint32_t>(call.reg(v1)));
 }
 TMB_RESUMES(0x185c58, 0x185c70u);
@@ -4091,11 +4120,12 @@ TMB_ROUTINE(0x171a18, "soundTerminateSkillCycleSound__8HudSoundP7Vehicle", calls
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, ra = 31
     };
     constexpr uint32_t kStopped = 0x171a30, kPanned = 0x171a50;
+    const RegVar hudSound{call, a0}; // a0, role 0
     switch (call.from)
     {
     case 0:
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
-        call.leave(a0, call.reg(a0) + 8);
+        call.leave(a0, hudSound + 8);
         call.move(s0, a1);
         if (call.callGuest(8, drab_kStopSoundAt, kStopped))
             return;
@@ -4623,6 +4653,7 @@ TMB_ROUTINE(0x185cb0, "updateErrantLoops__17ErrantLoopManager", calls, none)
         v0 = 2, a0 = 4, s0 = 16, s1 = 17, s2 = 18, s3 = 19, ra = 31
     };
     constexpr uint32_t kSlot = 0x185ce8, kStopped = 0x185d10;
+    const RegVar newCount{call, v0}; // v0, role 4
     const RegVar loopManager{call, s1}; // s1, role 1
     const RegVar loopSlotAt{call, s0}; // s0
     const RegVar slotsLeft{call, s3}; // s3
@@ -4677,8 +4708,8 @@ TMB_ROUTINE(0x185cb0, "updateErrantLoops__17ErrantLoopManager", calls, none)
         }
     stopped:
         element<&ErrantLoopManager::loops>(slot) = 0;
-        call.leave(v0, std::bit_cast<uint32_t>(as<ErrantLoopManager>(self)->count) - 1);
-        as<ErrantLoopManager>(self)->count = std::bit_cast<int32_t>(static_cast<uint32_t>(call.reg(v0)));
+        newCount = std::bit_cast<uint32_t>(as<ErrantLoopManager>(self)->count) - 1;
+        as<ErrantLoopManager>(self)->count = std::bit_cast<int32_t>(static_cast<uint32_t>(newCount));
     next:
         loopSlotAt = slot + 4;
         slot = loopSlotAt;
@@ -5968,18 +5999,20 @@ TMB_ROUTINE(0x186920, "soundPlayPickupSound__FP7Vehiclei", calls, none)
     constexpr uint32_t kKindTable = 0x4eabe0;
     constexpr uint32_t kSound5 = 0x186954, kSound6 = 0x186960, kSound3 = 0x186988;
     constexpr uint32_t kPlayed = 0x186980, kPlayed3 = 0x1869a8;
+    const RegVar vehicle{call, a0}; // a0, role 0
+    const RegVar kind{call, a1}; // a1, role 0
     if (call.from == 0)
     {
         call.open64(0x10, {{ra, 0}});
-        const bool heard = as<Vehicle>(call.reg(a0))->hasCamera != 0;
-        const bool known = call.reg64(a1) < 10;
+        const bool heard = as<Vehicle>(vehicle)->hasCamera != 0;
+        const bool known = kind.full() < 10;
         call.leave(v0, known ? 1 : 0);
         if (!heard)
             return call.close64(0x10, {{ra, 0}});
         call.leave(v0, 0x4f0000);
         if (!known)
             return call.close64(0x10, {{ra, 0}});
-        const uint32_t entry = (call.reg(a1) << 2) + kKindTable;
+        const uint32_t entry = (kind << 2) + kKindTable;
         call.leave(v1, entry);
         call.leave(v0, kKindTable);
         const uint32_t target = element<&GameConst::soundPlayPickupSoundJumps>(entry);
@@ -6384,6 +6417,7 @@ TMB_ROUTINE(0x17ccc0, "updateTankerTorchSound__13LauncherSoundP7Vehicle", calls,
 {
     using namespace draj_reg;
     constexpr uint32_t kMixed = 0x17cd18, kStarted = 0x17cd54, kUpdated = 0x17cd88;
+    const RegVar torchVehicle{call, v1}; // v1, role 1
     const RegVar launcherSound{call, s0}; // s0, role 1
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     if (call.from == 0)
@@ -6396,13 +6430,13 @@ TMB_ROUTINE(0x17ccc0, "updateTankerTorchSound__13LauncherSoundP7Vehicle", calls,
         const uint32_t level = fieldAt<&ShellInfo::level>(shellState + 0x2354);
         call.leave(a0, level);
         call.leave(a2, draj_kFullVolume);
-        call.move(v1, a1);
+        torchVehicle.setFull(call.reg64(a1));
         as<LauncherSoundUpdateTankerTorchSoundFrame>(call.sp())->volume = draj_kFullVolume;
         call.leave(v0, 0x14);
         as<LauncherSoundUpdateTankerTorchSoundFrame>(call.sp())->pan = 0;
         if (level != 0x14)
             return call.close64(0x30, {{ra, 0x20}, {s0, 0x10}});
-        call.leave(a0, call.reg(v1) + 0x1d0);
+        call.leave(a0, torchVehicle + 0x1d0);
         if (draj_mix(call, sdata->gInnerWeaponSoundRange,
                      sdata->gMaxWeaponSoundRange, kMixed))
             return;
@@ -7212,6 +7246,8 @@ TMB_ROUTINE(0x16a9e8, "playFodderCarDiesScreamSound__12VehicleSoundP8_fvector", 
     constexpr uint32_t kScreams = 0x1b0000;  // game + this: the scream's slot (+0x2a50) and time (+0x2a54)
     constexpr uint32_t kStreams = 0x1b2f50;  // game + this: the StreamingSounds, 0x50 bytes each
     constexpr uint32_t kCounted = 0x16aa14, kRolled = 0x16aa3c, kStateSet = 0x16aaac, kStamped = 0x16aab4;
+    const RegVar streamOffset{call, v0}; // v0, role 7
+    const RegVar vehicleSound{call, a0}; // a0, role 0
     uint32_t fvector = call.reg(s1); // what s1 holds (a resume re-enters here)
     switch (call.from)
     {
@@ -7219,7 +7255,7 @@ TMB_ROUTINE(0x16a9e8, "playFodderCarDiesScreamSound__12VehicleSoundP8_fvector", 
     {
         call.open64(0x30, {{s1, 0x10}, {ra, 0x20}, {s0, 0}});
         call.leave(v1, 0x8f0);
-        const uint32_t vehicle = as<VehicleSound>(call.reg(a0))->soundVehicle;
+        const uint32_t vehicle = as<VehicleSound>(vehicleSound)->soundVehicle;
         call.leave(a2, vehicle);
         const uint32_t model = as<Vehicle>(vehicle)->vehicleKind;
         {
@@ -7274,9 +7310,9 @@ TMB_ROUTINE(0x16a9e8, "playFodderCarDiesScreamSound__12VehicleSoundP8_fvector", 
                 call.leave(a3, screams);
                 call.leave(t0, 0x50);
             }
-            call.leave64(v0, bozo::mult(call.ctx->hi, call.ctx->lo, ambientStreamPick, 0x50));
+            streamOffset.setFull(bozo::mult(call.ctx->hi, call.ctx->lo, ambientStreamPick, 0x50));
             {
-                const uint32_t stream = call.reg(v0) + game + kStreams;
+                const uint32_t stream = streamOffset + game + kStreams;
                 // type: stream StreamingSound
                 as<StreamingSound>(stream)->positionXY = xy;
                 const uint64_t zw = as<FVector>(fvector)->zw;
@@ -7991,6 +8027,7 @@ TMB_ROUTINE(0x179428, "updateTimedFireSound__14TimedFireSound", calls, none)
     using namespace draj_reg;
     constexpr uint32_t kCounted = 0x179444, kMixed = 0x179478, kOutStopped = 0x179544;
     constexpr draj_LoopUpdate kLoop{0, sym::gGeneralBank, 0x48, 5, 0x1794c0, 0x1794f0, 0x179518};
+    const RegVar elapsedFields{call, v0}; // v0, role 5
     const RegVar timedFireSound{call, s0}; // s0, role 1
     if (call.from == 0)
     {
@@ -8016,11 +8053,11 @@ TMB_ROUTINE(0x179428, "updateTimedFireSound__14TimedFireSound", calls, none)
     call.leave(v1, startStamp);
     const uint32_t burning = as<TimedFireSound>(self)->burning;
     call.leave(a0, burning);
-    call.leave(v0, call.reg(v0) - startStamp);
+    elapsedFields = call.reg(v0) - startStamp;
     bool on = burning != 0;
     if (on)
     {
-        on = static_cast<int32_t>(call.reg(v0)) < 600;
+        on = static_cast<int32_t>(elapsedFields) < 600;
         call.leave(v0, on ? 1 : 0);
         call.leave(a0, self + 0x20);
     }
@@ -8183,6 +8220,7 @@ TMB_ROUTINE(0x175138, "updatePrisonPedElectrocutionSound__16PrisonLevelSoundi", 
     constexpr uint32_t kX = 0xc1600000, kY = 0x44ad0000, kZ = 0xc2340000; // -14.0f, 1384.0f, -45.0f
     constexpr uint32_t kMixed = 0x175194, kOffStopped = 0x17525c;
     constexpr draj_LevelLoop kLoop{4, 0x1751d8, 0x175208, 0x175230, 0xc};
+    const RegVar electrocuting{call, a1}; // a1, role 0
     if (call.from == 0)
     {
         call.open64(0x40, {{s0, 0x20}, {ra, 0x30}});
@@ -8198,7 +8236,7 @@ TMB_ROUTINE(0x175138, "updatePrisonPedElectrocutionSound__16PrisonLevelSoundi", 
         as<PrisonLevelSoundUpdatePrisonPedElectrocutionSoundFrame>(frame)->posZ = f[2];
         as<PrisonLevelSoundUpdatePrisonPedElectrocutionSoundFrame>(frame)->volume = 0;
         as<PrisonLevelSoundUpdatePrisonPedElectrocutionSoundFrame>(frame)->pan = 0;
-        if (static_cast<int64_t>(call.reg64(a1)) > 0)
+        if (static_cast<int64_t>(electrocuting.full()) > 0)
         {
             if (call.callGuest(8, draj_kMixVolPan, kMixed, {argIn64(a0, call.reg64(sp)), argIn(a1, 0x96), argIn(a2, 0x15e), argIn(a3, frame + offsetof(PrisonLevelSoundUpdatePrisonPedElectrocutionSoundFrame, volume)), argIn(t0, frame + offsetof(PrisonLevelSoundUpdatePrisonPedElectrocutionSoundFrame, pan)), argIn(t1, 0)}))
                 return;
@@ -8399,6 +8437,7 @@ TMB_ROUTINE(0x186f00, "calculatePanAngle__FP7VehicleP8_fvector", calls, v0)
     constexpr uint32_t kDegreesPerRadian = 0x42652ee1 /* 57.2958f */;
     constexpr uint32_t k360 = 0x43b40000, k180 = 0x43340000, kZero = 0;
     constexpr uint32_t kSubtracted = 0x186f54, kAngled = 0x186f68;
+    const RegVar vehicle{call, a0}; // a0, role 0
     R5900Context *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     uint32_t &vehicleHeading = f[20]; // f20
@@ -8420,7 +8459,7 @@ TMB_ROUTINE(0x186f00, "calculatePanAngle__FP7VehicleP8_fvector", calls, v0)
         zero = f[2];
         degreesPerRadian = kDegreesPerRadian;
         f[22] = degreesPerRadian;
-        const uint32_t heading = as<Vehicle>(call.reg(a0))->cs;
+        const uint32_t heading = as<Vehicle>(vehicle)->cs;
         // type: heading HierCsPool
         call.leave(v0, heading);
         yaw = as<HierCsPool>(heading)->yaw;
@@ -8428,7 +8467,7 @@ TMB_ROUTINE(0x186f00, "calculatePanAngle__FP7VehicleP8_fvector", calls, v0)
         product = bozo::fmul(ctx, yaw, degreesPerRadian);
         vehicleHeading = product;
         const bool negative = fcmp(bozo::ps2f::lt(vehicleHeading, zero));
-        call.leave(a2, call.reg(a0) + 0x1d0);
+        call.leave(a2, vehicle + 0x1d0);
         if (negative)
         {
             call.leave(at, k360);
@@ -8544,6 +8583,10 @@ TMB_ROUTINE(0x186190, "playLightPoleBounceSound__17TimberDebrisSoundP8_fvectorf"
     {
         kCalcDualMonoMixVolPan = 0x186b10, kSndPlaySoundVolPanPMPBA = 0x1bb8d0, kTimerGetFieldCount = 0x1f6a48, kDpmul = 0x218018, kDpdiv = 0x2182c0, kDpcmp = 0x218540, kLitodp = 0x218590, kDptoli = 0x218648, kFptodp = 0x219b38, kNow = 0x1861c0, kGapToDouble = 0x1861e4, kGapCompared = 0x1861f4, kStamped = 0x186204, kMixed = 0x186224, kVolumeToDouble = 0x186248, kSpeedToDouble = 0x186254, kSpeedScaled = 0x186264, kVolumeScaled = 0x186270, kVolumeToInt = 0x186278, kPlayed = 0x1862a0
     };
+    const RegVar fieldCount{call, v0}; // v0, role 2,5
+    const RegVar gapCompare{call, v0}; // v0, role 4
+    const RegVar scaledVolume{call, v0}; // v0, role 11
+    const RegVar bounceVolume{call, a2}; // a2, role 12
     const RegVar debrisSound{call, s0}; // s0, role 1
     const RegVar volumeDouble{call, s0}; // s0, role 2
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
@@ -8601,7 +8644,7 @@ now:
         call.leave(v1, lastStamp);
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(0x40000000u, speed));
-    call.leave(a0, call.reg(v0) - lastStamp);
+    call.leave(a0, fieldCount - lastStamp);
     if (bozo::fcond(ctx))
     {
          if (call.callGuest(8, kLitodp, kGapToDouble)) return;
@@ -8613,11 +8656,11 @@ now:
         }
     gapCompared:
         call.leave64(ra, as<TimberDebrisSoundPlayLightPoleBounceSoundFrame>(call.sp())->savedRa);
-        if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+        if (static_cast<int64_t>(gapCompare.full()) <= 0)
             goto restoreSaved;
          if (call.callGuest(8, kTimerGetFieldCount, kStamped)) return;
     stamped:
-        as<TimberDebrisSound>(self)->lastStamp = call.reg(v0);
+        as<TimberDebrisSound>(self)->lastStamp = fieldCount;
         if (call.callGuest(8, kCalcDualMonoMixVolPan, kMixed, {argIn64(a0, call.reg64(s1)), argIn(a1, 0xa), argIn(a2, 0x12c), argIn64(a3, call.reg64(sp)), argIn64(t0, call.reg64(sp) | 0x4ull), argIn(t1, 0)})) return;
     mixed:
         call.leave(at, 0x40a00000); // 5.0f
@@ -8643,11 +8686,11 @@ now:
         volumeScaled:
             if (call.callGuest(8, kDptoli, kVolumeToInt, {argIn64(a0, call.reg64(v0))})) return;
         volumeToInt:
-            as<TimberDebrisSoundPlayLightPoleBounceSoundFrame>(call.sp())->volume = call.reg(v0);
-            call.leave(a2, as<TimberDebrisSoundPlayLightPoleBounceSoundFrame>(call.sp())->volume);
+            as<TimberDebrisSoundPlayLightPoleBounceSoundFrame>(call.sp())->volume = scaledVolume;
+            bounceVolume = as<TimberDebrisSoundPlayLightPoleBounceSoundFrame>(call.sp())->volume;
         }
         call.leave(v0, 0x480000);
-        if (static_cast<int64_t>(call.reg64(a2)) > 0)
+        if (static_cast<int64_t>(bounceVolume.full()) > 0)
         {
             if (call.callGuest(8, kSndPlaySoundVolPanPMPBA, kPlayed, {argIn(a3, as<TimberDebrisSoundPlayLightPoleBounceSoundFrame>(call.sp())->pan), argIn(a0, element<&GameData::gGeneralBank>(0x480000u + 0x60e0)), argIn(a1, 0x18), argIn(t0, 0), argIn(t1, 0)})) return;
         }
@@ -8860,6 +8903,8 @@ TMB_ROUTINE(0x182bf0, "fadeBattleMusicIn__19AmbientSoundManager", calls, none)
     {
         kSndSoundIsStillPlayingCB = 0x1bba90, kSndSetSoundParamsA = 0x1bbd10, kSndPlayVAGStreamByLocCB = 0x1bc728, kTimerGetFieldCount = 0x1f6a48, kStartStamped = 0x182c2c, kAfterSndPlayVAGStreamByLocCB = 0x182c80, kAfterSndSoundIsStillPlayingCB = 0x182cac, kNow = 0x182cc0
     };
+    const RegVar fieldCount{call, v0}; // v0, role 4,9
+    const RegVar battleHandle{call, a0}; // a0, role 2
     const RegVar ambientManager{call, s0}; // s0, role 1
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -8903,10 +8948,10 @@ TMB_ROUTINE(0x182bf0, "fadeBattleMusicIn__19AmbientSoundManager", calls, none)
             call.leave(sp, call.sp() + 0x40);
             return;
         }
-        call.leave(a0, fieldAt<&AmbientSoundManager::battleTrackHandle>(self + 0x7a8));
+        battleHandle = fieldAt<&AmbientSoundManager::battleTrackHandle>(self + 0x7a8);
     }
     call.leave(v0, 1);
-    if (call.reg64(a0) == 0)
+    if (battleHandle.full() == 0)
     {
         fieldAt<&AmbientSoundManager::battleFadingIn>(self + 0x7d0) = 1u;
         if (call.callGuest(8, kTimerGetFieldCount, kStartStamped)) return;
@@ -8918,7 +8963,7 @@ TMB_ROUTINE(0x182bf0, "fadeBattleMusicIn__19AmbientSoundManager", calls, none)
             const uint64_t battleHandleShifted = wide(battleHandleAt) << 32;
             const uint32_t battleTrackSectorL = fieldAt<&AmbientSoundManager::battleTrackSectorL>(self + 0x7bc);
             const uint64_t vagCallbackData = battleHandleShifted >> 32;
-            fieldAt<&AmbientSoundManager::battleFadeInStart>(self + 0x7d4) = call.reg(v0);
+            fieldAt<&AmbientSoundManager::battleFadeInStart>(self + 0x7d4) = fieldCount;
             as<AmbientSoundManagerFadeBattleMusicInFrame>(call.sp())->vagCallback = 0x1869d0u;
             as<AmbientSoundManagerFadeBattleMusicInFrame>(call.sp())->vagCallbackData = vagCallbackData;
             as<AmbientSoundManagerFadeBattleMusicInFrame>(call.sp())->vagStackArg0 = 0;
@@ -8965,7 +9010,7 @@ afterSndSoundIsStillPlayingCB:
 now:
     {
         const uint32_t battleFadeInStart = fieldAt<&AmbientSoundManager::battleFadeInStart>(self + 0x7d4);
-        fadeFields = call.reg(v0) - battleFadeInStart;
+        fadeFields = fieldCount - battleFadeInStart;
         isFading = static_cast<int64_t>(wide(fadeFields)) < 120;
         call.leave(v0, isFading);
         call.leave(v1, fadeFields);
@@ -9188,6 +9233,9 @@ TMB_ROUTINE(0x180558, "loadShellSoundBanks__12SoundManager", calls, none)
     {
         kSndBankLoadByLoc = 0x1bb2d8, kSndResolveBankXREFS = 0x1bb680, kSndCloseVAGStreaming = 0x1bc648, kFileCdSearchFile = 0x1c3148, kCdPrepare = 0x211f50, kCdReady = 0x2124b8, kPrint = 0x21d1c8, kStreamingClosed = 0x180590, kCdPrepared = 0x180598, kNotReadyPrinted = 0x1805b0, kReadyAsked = 0x1805b8, kSfxPrinted = 0x1805d8, kSfxSearched = 0x1805e4, kSfxLoaded = 0x1805f8, kCarsPrinted = 0x180608, kCarsSearched = 0x180614, kCarsLoaded = 0x180628, kMusicPrinted = 0x180638, kMusicSearched = 0x180644, kMusicLoaded = 0x180654, kResolved = 0x18065c, kNotReady = 0x1805a8, kSfxNotFound = 0x1805d0, kCarsNotFound = 0x180600, kMusicNotFound = 0x180630
     };
+    const RegVar cdStatus{call, v0}; // v0, role 5
+    const RegVar fileFound{call, v0}; // v0, role 7,10,13
+    const RegVar loadedBank{call, v0}; // v0, role 8,11,14
     const RegVar sfxStringPage{call, s1}; // s1, role 1
     const RegVar carsStringPage{call, s3}; // s3, role 1
     const RegVar musicStringPage{call, s4}; // s4, role 1
@@ -9275,7 +9323,7 @@ notReadyPrinted:
 readyAsked:
     call.leave(v1, 2);
     call.leave(a0, 0x4f0000);
-    if (call.reg64(v0) != 2ull)
+    if (cdStatus.full() != 2ull)
     {
         if (call.checkpoint(32, kNotReady)) return;
         goto notReady;
@@ -9289,7 +9337,7 @@ sfxPrinted:
     if (call.callGuest(8, kFileCdSearchFile, kSfxSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, stringBase - 0x69e8)})) return;
 sfxSearched:
     call.leave(a0, as<SoundManagerLoadShellSoundBanksFrame>(call.sp())->fileLocation);
-    if (call.reg64(v0) == 0)
+    if (fileFound.full() == 0)
     {
         if (call.checkpoint(32, kSfxNotFound)) return;
         goto sfxNotFound;
@@ -9299,7 +9347,7 @@ sfxSearched:
     stringBase = bankNameHigh;
     if (call.callGuest(8, kSndBankLoadByLoc, kSfxLoaded)) return;
 sfxLoaded:
-    sdata->gShellSFXBank = call.reg(v0);
+    sdata->gShellSFXBank = loadedBank;
     goto carsPrinted;
 carsNotFound:
     if (call.callGuest(8, kPrint, kCarsPrinted, {argIn(a0, stringBase - 0x6998)})) return;
@@ -9307,7 +9355,7 @@ carsPrinted:
     if (call.callGuest(8, kFileCdSearchFile, kCarsSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, carsStringBase - 0x69b0)})) return;
 carsSearched:
     call.leave(a0, as<SoundManagerLoadShellSoundBanksFrame>(call.sp())->fileLocation);
-    if (call.reg64(v0) == 0)
+    if (fileFound.full() == 0)
     {
         if (call.checkpoint(32, kCarsNotFound)) return;
         goto carsNotFound;
@@ -9317,7 +9365,7 @@ carsSearched:
     stringBase = bankNameHigh;
     if (call.callGuest(8, kSndBankLoadByLoc, kCarsLoaded)) return;
 carsLoaded:
-    sdata->gShellCarsBank = call.reg(v0);
+    sdata->gShellCarsBank = loadedBank;
     goto musicPrinted;
 musicNotFound:
     if (call.callGuest(8, kPrint, kMusicPrinted, {argIn(a0, stringBase - 0x6960)})) return;
@@ -9325,14 +9373,14 @@ musicPrinted:
     if (call.callGuest(8, kFileCdSearchFile, kMusicSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, musicStringBase - 0x6978)})) return;
 musicSearched:
     call.leave(a0, as<SoundManagerLoadShellSoundBanksFrame>(call.sp())->fileLocation);
-    if (call.reg64(v0) == 0)
+    if (fileFound.full() == 0)
     {
         if (call.checkpoint(32, kMusicNotFound)) return;
         goto musicNotFound;
     }
     if (call.callGuest(8, kSndBankLoadByLoc, kMusicLoaded, {argIn(a1, 0)})) return;
 musicLoaded:
-    sdata->gShellMusicBank = call.reg(v0);
+    sdata->gShellMusicBank = loadedBank;
     if (call.callGuest(8, kSndResolveBankXREFS, kResolved)) return;
 resolved:
     call.leave(v0, 1);
@@ -9359,6 +9407,8 @@ TMB_ROUTINE(0x186688, "playRigidDebrisSound__16RigidDebrisSoundP8_fvectorP12Dest
     {
         kCalcDualMonoMixVolPan = 0x186b10, kSndPlaySoundVolPanPMPBA = 0x1bb8d0, kTimerGetFieldCount = 0x1f6a48, kDpcmp = 0x218540, kLitodp = 0x218590, kNow = 0x1866b8, kGapToDouble = 0x1866c4, kGapCompared = 0x1866d4, kStamped = 0x1866e4, kMixed = 0x186704, kPlayed = 0x186784, kPlayed3 = 0x1867a4
     };
+    const RegVar fieldCount{call, v0}; // v0, role 2,5
+    const RegVar gapCompare{call, v0}; // v0, role 4
     const RegVar debrisSound{call, s0}; // s0, role 1
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     switch (call.from)
@@ -9399,7 +9449,7 @@ TMB_ROUTINE(0x186688, "playRigidDebrisSound__16RigidDebrisSoundP8_fvectorP12Dest
 now:
     {
         const uint32_t lastStamp = as<RigidDebrisSound>(self)->lastStamp;
-        const uint32_t integer = call.reg(v0) - lastStamp;
+        const uint32_t integer = fieldCount - lastStamp;
         if (call.callGuest(8, kLitodp, kGapToDouble, {argIn(a0, integer)})) return;
     }
 gapToDouble:
@@ -9410,11 +9460,11 @@ gapToDouble:
     }
 gapCompared:
     call.leave64(ra, as<RigidDebrisSoundPlayRigidDebrisSoundFrame>(call.sp())->savedRa);
-    if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+    if (static_cast<int64_t>(gapCompare.full()) <= 0)
         goto restore;
      if (call.callGuest(8, kTimerGetFieldCount, kStamped)) return;
 stamped:
-    as<RigidDebrisSound>(self)->lastStamp = call.reg(v0);
+    as<RigidDebrisSound>(self)->lastStamp = fieldCount;
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kMixed, {argIn64(a0, call.reg64(s1)), argIn(a1, 0x41), argIn(a2, 0x258), argIn64(a3, call.reg64(sp)), argIn64(t0, call.reg64(sp) | 0x4ull), argIn(t1, 0)})) return;
 mixed:
     volume = as<RigidDebrisSoundPlayRigidDebrisSoundFrame>(call.sp())->volume;
@@ -9515,6 +9565,8 @@ TMB_ROUTINE(0x17ddc8, "startElevatorSound__13ElevatorSoundii", calls, none)
     {
         kCalcDualMonoMixVolPan = 0x186b10, kSndPlaySoundVolPanPMPBCB = 0x1bb918, kFirstMixed = 0x17de2c, kFirstStarted = 0x17de6c, kSecondMixed = 0x17dec4, kSecondStarted = 0x17df04
     };
+    const RegVar elevator{call, a1}; // a1, role 0
+    const RegVar top{call, a2}; // a2, role 0
     const RegVar elevatorSound{call, s0}; // s0, role 1
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -9543,7 +9595,7 @@ TMB_ROUTINE(0x17ddc8, "startElevatorSound__13ElevatorSoundii", calls, none)
         elevatorSound.setFull(selfWide);
         self = elevatorSound;
     }
-    if (call.reg64(a1) == 0)
+    if (elevator.full() == 0)
     {
         pointX = 0xc3c17831u; // -386.939f
         f[2] = pointX;
@@ -9555,7 +9607,7 @@ TMB_ROUTINE(0x17ddc8, "startElevatorSound__13ElevatorSoundii", calls, none)
         as<ElevatorSoundStartElevatorSoundFrame>(call.sp())->pointX = pointX;
         as<ElevatorSoundStartElevatorSoundFrame>(call.sp())->pointY = pointY;
         as<ElevatorSoundStartElevatorSoundFrame>(call.sp())->pointZ = pointZ;
-        if (call.reg64(a2) == 1ull)
+        if (top.full() == 1ull)
         {
             pointZ2 = 0x42a4bceeu; // 82.369f
             f[0] = pointZ2;
@@ -9659,6 +9711,8 @@ TMB_ROUTINE(0x16fe90, "stopVehicleSounds__12VehicleSound", calls, none)
     {
         kTerminateHudSounds = 0x171be0, kSetState = 0x184ca8, kTerminateLoop = 0x186a10, kEnded40 = 0x16fea8, kEnded44 = 0x16feb0, kEnded48 = 0x16feb8, kEnded50 = 0x16fec0, kEnded54 = 0x16fec8, kEnded58 = 0x16fed0, kEnded60 = 0x16fed8, kEnded64 = 0x16fee0, kEnded5c = 0x16fee8, kEnded6c = 0x16fef0, kHudEnded = 0x16ff48, kFirstStreamSet = 0x16ff9c
     };
+    const RegVar playerOffset{call, v1}; // v1, role 14
+    const RegVar gameBase{call, a1}; // a1, role 13,15
     const RegVar vehicleSound{call, s0}; // s0, role 1
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -9747,9 +9801,9 @@ ended6c:
         call.leave(v0, 0x1a0000);
         game = sdata->game;
         call.leave(a0, game);
-        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, playerIndex, call.reg(a1)));
+        playerOffset.setFull(bozo::mult(ctx->hi, ctx->lo, playerIndex, call.reg(a1)));
         {
-            const uint32_t hudOffset = call.reg(v1) + 0x1abe50u;
+            const uint32_t hudOffset = playerOffset + 0x1abe50u;
             const uint32_t hudBase = game + hudOffset;
             const uint32_t hudSoundAt = hudBase + 0x7e4;
             call.leave64(v0, 0x1abe50ull);
@@ -9771,7 +9825,7 @@ kindRead:
         f[1] = health2;
         f[0] = 0;
         bozo::fcompare(ctx, bozo::ps2f::le(health2, 0u));
-        call.leave(a1, sdata->game);
+        gameBase = sdata->game;
         if (!bozo::fcond(ctx))
         {
             call.leave64(s0, as<VehicleSoundStopVehicleSoundsFrame>(call.sp())->savedS0);
@@ -9779,7 +9833,7 @@ kindRead:
             return;
         }
         {
-            const uint32_t streamingSound = call.reg(a1) + 0x1b3090u;
+            const uint32_t streamingSound = gameBase + 0x1b3090u;
             // type: streamingSound TheGame 0x1b3090
             state = as<StreamingSound>(streamingSound)->state;
             call.leave(v0, 0x1b0000);
@@ -9792,12 +9846,12 @@ kindRead:
         {
             if (call.callGuest(8, kSetState, kFirstStreamSet, {argIn(a1, 0)})) return;
         firstStreamSet:
-            call.leave(a1, sdata->game);
+            gameBase = sdata->game;
             call.leave(v0, 0x1b0000);
         }
         {
             const uint64_t secondStreamOffset = call.reg64(v0) | 0x30e0ull;
-            const uint32_t secondStreamAt = call.reg(a1) + static_cast<uint32_t>(secondStreamOffset);
+            const uint32_t secondStreamAt = gameBase + static_cast<uint32_t>(secondStreamOffset);
             // type: secondStreamAt TheGame 0x1b30e0
             secondStreamState = element<&TheGame::ambientSound>(secondStreamAt - 0x690).sweetToothShort[0].state;
             const uint64_t savedRa = as<VehicleSoundStopVehicleSoundsFrame>(call.sp())->savedRa;
@@ -10171,6 +10225,7 @@ TMB_ROUTINE(0x16ffd8, "playVehicleSkid__12VehicleSoundPUiii", calls, none)
     {
         kSndPlaySoundVolPanPMPBCB = 0x1bb918, kMathfRand = 0x1dc248, kAfterMathfRand = 0x170080, kPlayed = 0x1700dc, kOtherPlayed = 0x170118
     };
+    const RegVar vehicleSound{call, a0}; // a0, role 0
     const RegVar handleArg{call, s1}; // s1, role 1
     const RegVar volumeArg{call, s2}; // s2, role 1
     const RegVar panArg{call, s3}; // s3, role 1
@@ -10193,10 +10248,10 @@ TMB_ROUTINE(0x16ffd8, "playVehicleSkid__12VehicleSoundPUiii", calls, none)
     {
         const uint64_t pan2 = call.reg64(a3);
         const uint64_t handle = call.reg64(a1);
-        vehicle = as<VehicleSound>(call.reg(a0))->soundVehicle;
+        vehicle = as<VehicleSound>(vehicleSound)->soundVehicle;
         // type: vehicle Vehicle
         const uint32_t suspensionSetting = as<Vehicle>(vehicle)->suspensionSetting;
-        as<VehicleSound>(call.reg(a0))->soundSkidSurface = suspensionSetting;
+        as<VehicleSound>(vehicleSound)->soundSkidSurface = suspensionSetting;
         vehicleKind = as<Vehicle>(vehicle)->vehicleKind;
         const uint64_t volume = call.reg64(a2);
         call.leave(v0, suspensionSetting);
@@ -10347,6 +10402,7 @@ TMB_ROUTINE(0x170e28, "triggerAxleShockWaveSound__13LauncherSoundP8_fvector", ca
     {
         kCalcDualMonoMixVolPan = 0x186b10, kSndPlaySoundVolPanPMPBCB = 0x1bb918, kTimerGetFieldCount = 0x1f6a48, kAfterCalcDualMonoMixVolPan = 0x170e60, kFirstWaveStarted = 0x170ea8, kFirstBlastStarted = 0x170ed4, kFirstStamped = 0x170edc, kSecondWaveStarted = 0x170f28, kSecondBlastStarted = 0x170f54, kSecondStamped = 0x170f5c
     };
+    const RegVar fieldCount{call, v0}; // v0, role 13
     const RegVar soundCallback{call, s0}; // s0, role 1,2
     uint32_t noHandle = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
@@ -10467,7 +10523,7 @@ secondWaveStarted:
 secondBlastStarted:
      if (call.callGuest(8, kTimerGetFieldCount, kSecondStamped)) return;
 secondStamped:
-    as<LauncherSound>(self)->shockwaveBStamp = call.reg(v0);
+    as<LauncherSound>(self)->shockwaveBStamp = fieldCount;
 restoreAll:
     call.leave64(ra, as<LauncherSoundTriggerAxleShockWaveSoundFrame>(call.sp())->savedRa);
 restore:
@@ -11016,6 +11072,7 @@ TMB_ROUTINE(0x170cb0, "updateAxleShockWaveSound__13LauncherSoundP8_fvector", cal
     {
         kSoundStopSound = 0x1869e0, kCalcDualMonoMixVolPan = 0x186b10, kSndSetSoundParamsA = 0x1bbd10, kTimerGetFieldCount = 0x1f6a48, kAfterTimerGetFieldCount1 = 0x170cd4, kAfterTimerGetFieldCount2 = 0x170cf8, kAfterSoundStopSound1 = 0x170d14, kAfterSoundStopSound2 = 0x170d1c, kAfterCalcDualMonoMixVolPan1 = 0x170d3c, kAfterSndSetSoundParamsA1 = 0x170d58, kFirstPairDone = 0x170d74, kAfterTimerGetFieldCount3 = 0x170d98, kAfterSoundStopSound3 = 0x170db4, kAfterSoundStopSound4 = 0x170dbc, kAfterCalcDualMonoMixVolPan2 = 0x170ddc, kAfterSndSetSoundParamsA3 = 0x170df8, kAfterSndSetSoundParamsA4 = 0x170e14
     };
+    const RegVar fieldCount{call, v0}; // v0, role 3,11
     const RegVar whereArg{call, s1}; // s1, role 1
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     switch (call.from)
@@ -11073,7 +11130,7 @@ afterTimerGetFieldCount1:
     afterTimerGetFieldCount2:
         {
             const uint32_t shockwaveAStamp = as<LauncherSound>(self)->shockwaveAStamp;
-            const uint32_t fieldsSinceA = call.reg(v0) - shockwaveAStamp;
+            const uint32_t fieldsSinceA = fieldCount - shockwaveAStamp;
             isWaveAYoung = static_cast<int64_t>(wide(fieldsSinceA)) < 121;
             const uint64_t whereWide = whereArg.full();
             call.leave(v0, isWaveAYoung);
@@ -11116,7 +11173,7 @@ firstPairDone:
     afterTimerGetFieldCount3:
         {
             const uint32_t shockwaveBStamp = as<LauncherSound>(self)->shockwaveBStamp;
-            const uint32_t fieldsSinceB = call.reg(v0) - shockwaveBStamp;
+            const uint32_t fieldsSinceB = fieldCount - shockwaveBStamp;
             isWaveBYoung = static_cast<int64_t>(wide(fieldsSinceB)) < 121;
             const uint64_t whereWide2 = call.reg64(s1);
             call.leave(v0, isWaveBYoung);
@@ -11172,6 +11229,9 @@ TMB_ROUTINE(0x1819c8, "updateStream__19AmbientSoundManagerP14StreamingSound", ca
     {
         kUpdateStreamingSound = 0x184968, kSetState = 0x184ca8, kTimerGetFieldCount = 0x1f6a48, kAfterTimerGetFieldCount = 0x1819f8, kStarted = 0x181a6c, kStopUpdated = 0x181afc, kSlot = 0x181a40
     };
+    const RegVar fieldCount{call, v0}; // v0, role 2
+    const RegVar slotFree{call, v0}; // v0, role 6
+    const RegVar streamState{call, v1}; // v1, role 8
     const RegVar voiceSlotAt{call, s0}; // s0
     const RegVar ambientManager{call, s2}; // s2
     uint32_t streamSlot = voiceSlotAt; // what s0 holds (a resume re-enters here)
@@ -11212,7 +11272,7 @@ afterTimerGetFieldCount:
         const uint32_t waitStart = as<StreamingSound>(streamingSound4Saved)->waitStart;
         maxWaitSeconds = as<StreamingSound>(streamingSound4Saved)->maxWaitSeconds;
         f[2] = 0x42700000u;
-        const uint32_t fieldsWaiting = call.reg(v0) - waitStart;
+        const uint32_t fieldsWaiting = fieldCount - waitStart;
         f[1] = bozo::ps2f::fromInt(fieldsWaiting);
         f[0] = bozo::fmul(ctx, maxWaitSeconds, 0x42700000u);
         call.leave(at, 0x42700000);
@@ -11240,26 +11300,26 @@ slotCheck:
     }
     else
     {
-        call.leave(v0, fieldAt<&StreamVoiceSlot::free>(streamSlot));
-        if (call.reg64(v0) != call.reg64(a0))
+        slotFree = fieldAt<&StreamVoiceSlot::free>(streamSlot);
+        if (slotFree.full() != call.reg64(a0))
         {
             voiceSlotAt = streamSlot + 8;
             streamSlot = voiceSlotAt;
             if (call.checkpoint(32, kSlot)) return;
             goto slot;
         }
-        as<StreamingSound>(streamingSound4Saved)->state = call.reg(v0);
+        as<StreamingSound>(streamingSound4Saved)->state = slotFree;
         call.move(a0, s1);
         as<StreamingSound>(streamingSound4Saved)->voiceSlot = call.reg(v1);
         if (call.callGuest(8, kUpdateStreamingSound, kStarted)) return;
     started:
         fieldAt<&StreamVoiceSlot::stream>(streamSlot + 0x4) = streamingSound4Saved;
         fieldAt<&StreamVoiceSlot::free>(streamSlot) = 0;
-        call.leave(v1, as<StreamingSound>(streamingSound4Saved)->state);
+        streamState = as<StreamingSound>(streamingSound4Saved)->state;
     }
     call.leave(v0, 3);
     call.leave64(ra, as<AmbientSoundManagerUpdateStreamFrame>(call.sp())->savedRa);
-    if (call.reg64(v1) != 3ull)
+    if (streamState.full() != 3ull)
         goto restore;
     {
         const uint32_t stream = fieldAt<&StreamVoiceSlot::stream>(ambientManager + 0x40);
@@ -11372,6 +11432,9 @@ TMB_ROUTINE(0x16ac80, "initCrossFadeLevels__12VehicleSound", calls, none)
     {
         kMathfRand = 0x1dc248, kDpmul = 0x218018, kDpdiv = 0x2182c0, kDptoli = 0x218648, kFptodp = 0x219b38, kAfterFptodp1 = 0x16aca8, kAfterFptodp2 = 0x16acb8, kAfterDpdiv1 = 0x16acc4, kAfterDpmul1 = 0x16acd0, kIdleLevel = 0x16acd8, kAfterFptodp3 = 0x16ace4, kAfterFptodp4 = 0x16acf4, kAfterDpdiv2 = 0x16ad00, kAfterDpmul2 = 0x16ad0c, kMidFirstLevel = 0x16ad14, kAfterFptodp5 = 0x16ad20, kAfterFptodp6 = 0x16ad30, kAfterDpdiv3 = 0x16ad3c, kAfterDpmul3 = 0x16ad48, kMidSecondLevel = 0x16ad50, kAfterFptodp7 = 0x16ad5c, kAfterFptodp8 = 0x16ad6c, kAfterDpdiv4 = 0x16ad78, kAfterDpmul4 = 0x16ad84, kHighLevel = 0x16ad8c, kRateRolled = 0x16adac, kRangeRolled = 0x16adbc
     };
+    const RegVar crossFadeLevel{call, v0}; // v0, role 5,10,15,20
+    const RegVar rolledStep{call, v0}; // v0, role 21
+    const RegVar rolledAim{call, v0}; // v0, role 22
     const RegVar ninetyScale{call, s2}; // s2, role 1
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -11456,7 +11519,7 @@ afterDpmul1:
     if (call.callGuest(8, kDptoli, kIdleLevel, {argIn64(a0, call.reg64(v0))})) return;
 idleLevel:
     f[12] = as<VehicleSound>(self)->soundTopSpeed;
-    as<VehicleSound>(self)->soundIdleCFVel = call.reg(v0);
+    as<VehicleSound>(self)->soundIdleCFVel = crossFadeLevel;
     if (call.callGuest(8, kFptodp, kAfterFptodp3)) return;
 afterFptodp3:
     gMidrangeVolFirstCFVel = sdata->gMidrangeVolFirstCFVel;
@@ -11471,7 +11534,7 @@ afterDpmul2:
     if (call.callGuest(8, kDptoli, kMidFirstLevel, {argIn64(a0, call.reg64(v0))})) return;
 midFirstLevel:
     f[12] = as<VehicleSound>(self)->soundTopSpeed;
-    as<VehicleSound>(self)->soundMidFirstCFVel = call.reg(v0);
+    as<VehicleSound>(self)->soundMidFirstCFVel = crossFadeLevel;
     if (call.callGuest(8, kFptodp, kAfterFptodp5)) return;
 afterFptodp5:
     gMidrangeVolSecondCFVel = sdata->gMidrangeVolSecondCFVel;
@@ -11486,7 +11549,7 @@ afterDpmul3:
     if (call.callGuest(8, kDptoli, kMidSecondLevel, {argIn64(a0, call.reg64(v0))})) return;
 midSecondLevel:
     f[12] = as<VehicleSound>(self)->soundTopSpeed;
-    as<VehicleSound>(self)->soundMidSecondCFVel = call.reg(v0);
+    as<VehicleSound>(self)->soundMidSecondCFVel = crossFadeLevel;
     if (call.callGuest(8, kFptodp, kAfterFptodp7)) return;
 afterFptodp7:
     gHighendVolFirstCFVel = sdata->gHighendVolFirstCFVel;
@@ -11504,7 +11567,7 @@ highLevel:
         const uint32_t gSpeedVariationRange = sdata->gSpeedVariationRange;
         const uint32_t gSpeedVariationRate = sdata->gSpeedVariationRate;
         as<VehicleSound>(self)->soundSpeedVarRange = gSpeedVariationRange;
-        as<VehicleSound>(self)->soundHighFirstCFVel = call.reg(v0);
+        as<VehicleSound>(self)->soundHighFirstCFVel = crossFadeLevel;
         as<VehicleSound>(self)->soundSpeedVarRate = gSpeedVariationRate;
         call.leave(v1, gSpeedVariationRate);
         if (call.callGuest(8, kMathfRand, kRateRolled, {argIn(a0, 1), argIn(a1, gSpeedVariationRate)})) return;
@@ -11512,10 +11575,10 @@ highLevel:
 rateRolled:
     call.leave(a1, as<VehicleSound>(self)->soundSpeedVarRange);
     call.leave(a0, 1);
-    as<VehicleSound>(self)->soundWobbleStep = call.reg(v0);
+    as<VehicleSound>(self)->soundWobbleStep = rolledStep;
     if (call.callGuest(8, kMathfRand, kRangeRolled)) return;
 rangeRolled:
-    as<VehicleSound>(self)->soundWobbleAim = call.reg(v0);
+    as<VehicleSound>(self)->soundWobbleAim = rolledAim;
     return finish();
 }
 TMB_RESUMES(0x16ac80, 0x16aca8u, 0x16acb8u, 0x16acc4u, 0x16acd0u, 0x16acd8u, 0x16ace4u, 0x16acf4u, 0x16ad00u, 0x16ad0cu, 0x16ad14u, 0x16ad20u, 0x16ad30u, 0x16ad3cu, 0x16ad48u, 0x16ad50u, 0x16ad5cu, 0x16ad6cu, 0x16ad78u, 0x16ad84u, 0x16ad8cu, 0x16adacu, 0x16adbcu);
@@ -11541,6 +11604,8 @@ TMB_ROUTINE(0x17b968, "activateMachineGunSound__13LauncherSoundP7Vehiclei", call
     {
         kCalcDualMonoMixVolPan = 0x186b10, kSndPlaySoundVolPanPMPBA = 0x1bb8d0, kMathfRand = 0x1dc248, kDpmul = 0x218018, kDpcmp = 0x218540, kFptodp = 0x219b38, kAfterCalcDualMonoMixVolPan = 0x17b9b0, kFullPlayed = 0x17b9e4, kShotPlayed = 0x17ba20, kOtherShotPlayed = 0x17ba48, kSpeedToDouble = 0x17ba58, kTopToDouble = 0x17ba64, kTopScaled = 0x17ba74, kCompared = 0x17ba80, kSoundRolled = 0x17ba9c, kPitchRolled = 0x17bab8, kExtraPlayed = 0x17bad4
     };
+    const RegVar topCompare{call, v0}; // v0, role 14
+    const RegVar soundRoll{call, v0}; // v0, role 16
     const RegVar muzzleFlag{call, s0}; // s0, role 1
     const RegVar generalBank{call, s0}; // s0, role 3
     const RegVar soundPage{call, s2}; // s2, role 1
@@ -11665,7 +11730,7 @@ kindZero:
         if (call.callGuest(8, kDpcmp, kCompared, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(v0))})) return;
     compared:
         call.leave64(ra, as<LauncherSoundActivateMachineGunSoundFrame>(call.sp())->savedRa);
-        if (static_cast<int64_t>(call.reg64(v0)) < 0)
+        if (static_cast<int64_t>(topCompare.full()) < 0)
         {
             hasCamera = as<Vehicle>(vehicle)->hasCamera;
             call.leave(v0, hasCamera);
@@ -11675,7 +11740,7 @@ kindZero:
             if (call.callGuest(8, kMathfRand, kSoundRolled, {argIn(a1, 1)})) return;
         soundRolled:
             generalBank = soundPage + 0x60d0;
-            call.leave(s1, call.reg(v0) + 2);
+            call.leave(s1, soundRoll + 2);
             vehicle = call.reg(s1);
             extraVolume = as<LauncherSoundActivateMachineGunSoundFrame>(call.sp())->volume;
             call.leave(s3, as<LauncherSoundActivateMachineGunSoundFrame>(call.sp())->pan);
@@ -11714,6 +11779,8 @@ TMB_ROUTINE(0x16a868, "initVehicleSound__12VehicleSoundP7Vehicle", calls, none)
     {
         kInitCrossFadeLevels = 0x16ac80, kAnimationGetHandle = 0x1bdc20, kMathfRand = 0x1dc248, kTimerGetFieldCount = 0x1f6a48, kAfterInitCrossFadeLevels = 0x16a890, kHandled = 0x16a8c8, kAfterTimerGetFieldCount1 = 0x16a8ec, kAfterTimerGetFieldCount2 = 0x16a8f4, kAfterTimerGetFieldCount3 = 0x16a914, kAfterTimerGetFieldCount4 = 0x16a938, kAfterTimerGetFieldCount5 = 0x16a940, kAfterTimerGetFieldCount6 = 0x16a94c, kFirstRolled = 0x16a95c, kAfterTimerGetFieldCount7 = 0x16a974, kAfterTimerGetFieldCount8 = 0x16a988, kAfterTimerGetFieldCount9 = 0x16a990, kAfterTimerGetFieldCount10 = 0x16a998, kAfterTimerGetFieldCount11 = 0x16a9a0, kSecondRolled = 0x16a9b0, kAfterTimerGetFieldCount12 = 0x16a9c0, kAfterTimerGetFieldCount13 = 0x16a9c8
     };
+    const RegVar fieldCount{call, v0}; // v0, role 5,6,7,8,9,10,12,13,14,15,16,18,19
+    const RegVar rolledInterval{call, v0}; // v0, role 11,17
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t vehicle = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -11803,7 +11870,7 @@ handled:
     as<VehicleSound>(self)->soundEngineCheckCountdown = 0x3cu;
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount1)) return;
 afterTimerGetFieldCount1:
-    as<VehicleSound>(self)->soundTurboStartStamp = call.reg(v0);
+    as<VehicleSound>(self)->soundTurboStartStamp = fieldCount;
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount2)) return;
 afterTimerGetFieldCount2:
     as<VehicleSound>(self)->soundIdleLoop = 0;
@@ -11812,7 +11879,7 @@ afterTimerGetFieldCount2:
     as<VehicleSound>(self)->soundRevLoop = 0;
     as<VehicleSound>(self)->soundMinionLevelLoop = 0;
     as<VehicleSound>(self)->soundContactLoop = 0;
-    as<VehicleSound>(self)->soundTurboStopStamp = call.reg(v0);
+    as<VehicleSound>(self)->soundTurboStopStamp = fieldCount;
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount3)) return;
 afterTimerGetFieldCount3:
     as<VehicleSound>(self)->soundRoofBossLoop = 0;
@@ -11822,53 +11889,53 @@ afterTimerGetFieldCount3:
     as<VehicleSound>(self)->soundAxleSmashLoop = 0;
     as<VehicleSound>(self)->soundCloakLoop = 0;
     as<VehicleSound>(self)->soundRoofLoop = 0;
-    as<VehicleSound>(self)->soundContactStamp = call.reg(v0);
+    as<VehicleSound>(self)->soundContactStamp = fieldCount;
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount4)) return;
 afterTimerGetFieldCount4:
-    as<VehicleSound>(self)->soundCloakStamp = call.reg(v0);
+    as<VehicleSound>(self)->soundCloakStamp = fieldCount;
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount5)) return;
 afterTimerGetFieldCount5:
     as<VehicleSound>(self)->soundRevPlayed = 0;
-    as<VehicleSound>(self)->soundCollisionStamp = call.reg(v0);
+    as<VehicleSound>(self)->soundCollisionStamp = fieldCount;
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount6)) return;
 afterTimerGetFieldCount6:
-    as<VehicleSound>(self)->soundStreamStamp = call.reg(v0);
+    as<VehicleSound>(self)->soundStreamStamp = fieldCount;
     if (call.callGuest(8, kMathfRand, kFirstRolled, {argIn(a0, 0x78), argIn(a1, 0xf0)})) return;
 firstRolled:
     as<VehicleSound>(self)->soundStreamToggle = 0;
     call.leave(v1, 1);
     as<VehicleSound>(self)->soundAirborne = 0;
-    as<VehicleSound>(self)->soundStreamInterval = call.reg(v0);
+    as<VehicleSound>(self)->soundStreamInterval = rolledInterval;
     as<VehicleSound>(self)->soundPrevState = 1u;
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount7)) return;
 afterTimerGetFieldCount7:
     as<VehicleSound>(self)->soundRpm = 0;
     call.leave(v1, 0x12);
-    as<VehicleSound>(self)->soundAirStamp = call.reg(v0);
+    as<VehicleSound>(self)->soundAirStamp = fieldCount;
     as<VehicleSound>(self)->soundRollOverSound = 0x12u;
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount8)) return;
 afterTimerGetFieldCount8:
-    as<VehicleSound>(self)->soundAxleSmashStamp = call.reg(v0);
+    as<VehicleSound>(self)->soundAxleSmashStamp = fieldCount;
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount9)) return;
 afterTimerGetFieldCount9:
-    as<VehicleSound>(self)->soundFenceStamp = call.reg(v0);
+    as<VehicleSound>(self)->soundFenceStamp = fieldCount;
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount10)) return;
 afterTimerGetFieldCount10:
-    as<VehicleSound>(self)->soundHornStamp = call.reg(v0);
+    as<VehicleSound>(self)->soundHornStamp = fieldCount;
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount11)) return;
 afterTimerGetFieldCount11:
-    as<VehicleSound>(self)->soundIdleAnimStamp = call.reg(v0);
+    as<VehicleSound>(self)->soundIdleAnimStamp = fieldCount;
     if (call.callGuest(8, kMathfRand, kSecondRolled, {argIn(a0, 8), argIn(a1, 0x19)})) return;
 secondRolled:
     as<VehicleSound>(self)->soundIdleAnimArmed = 0;
     as<VehicleSound>(self)->soundInitZeroDc = 0;
-    as<VehicleSound>(self)->soundIdleAnimInterval = call.reg(v0);
+    as<VehicleSound>(self)->soundIdleAnimInterval = rolledInterval;
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount12)) return;
 afterTimerGetFieldCount12:
-    as<VehicleSound>(self)->soundSemiHitStamp = call.reg(v0);
+    as<VehicleSound>(self)->soundSemiHitStamp = fieldCount;
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount13)) return;
 afterTimerGetFieldCount13:
-    as<VehicleSound>(self)->soundExplosionStamp = call.reg(v0);
+    as<VehicleSound>(self)->soundExplosionStamp = fieldCount;
     as<VehicleSound>(self)->soundLandingPending = 0;
     return finish();
 }
@@ -12373,6 +12440,8 @@ TMB_ROUTINE(0x172518, "updatePrisonFence__12VehicleSoundiii", calls, none)
     {
         kSoundStopSound = 0x1869e0, kSndPlaySoundVolPanPMPBCB = 0x1bb918, kSndSetSoundParamsA = 0x1bbd10, kTimerGetFieldCount = 0x1f6a48, kDpcmp = 0x218540, kLitodp = 0x218590, kNow = 0x172544, kTouched = 0x172558, kGapToDouble = 0x172688, kGapCompared = 0x172698
     };
+    const RegVar fieldCount{call, v0}; // v0, role 1,2
+    const RegVar gapCompare{call, v0}; // v0, role 11
     const RegVar volumeArg{call, s2}; // s2, role 1
     const RegVar panArg{call, s3}; // s3, role 1
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
@@ -12402,7 +12471,7 @@ TMB_ROUTINE(0x172518, "updatePrisonFence__12VehicleSoundiii", calls, none)
 now:
     {
         const uint32_t soundFenceStamp = as<VehicleSound>(self)->soundFenceStamp;
-        const uint32_t fieldsSinceTouch = call.reg(v0) - soundFenceStamp;
+        const uint32_t fieldsSinceTouch = fieldCount - soundFenceStamp;
         call.leave(v1, soundFenceStamp);
         call.leave(a0, fieldsSinceTouch);
     }
@@ -12412,7 +12481,7 @@ now:
     touched:
         soundFenceLoop3 = as<VehicleSound>(self)->soundFenceLoop;
         call.leave(a0, soundFenceLoop3);
-        as<VehicleSound>(self)->soundFenceStamp = call.reg(v0);
+        as<VehicleSound>(self)->soundFenceStamp = fieldCount;
         if (wide(soundFenceLoop3) == 0)
         {
             {
@@ -12515,7 +12584,7 @@ now:
         }
     gapCompared:
         call.leave64(ra, as<VehicleSoundUpdatePrisonFenceFrame>(call.sp())->savedRa);
-        if (static_cast<int64_t>(call.reg64(v0)) > 0)
+        if (static_cast<int64_t>(gapCompare.full()) > 0)
         {
             call.leave(a0, self + 0x7c);
             call.leave64(s3, as<VehicleSoundUpdatePrisonFenceFrame>(call.sp())->savedS3);
@@ -12777,6 +12846,8 @@ TMB_ROUTINE(0x185da8, "updateHealthStandSound__16HealthStandSoundP8_fvectori", c
     {
         kSoundStopSound = 0x1869e0, kCalcDualMonoMixVolPan = 0x186b10, kSndPlaySoundVolPanPMPBCB = 0x1bb918, kSndSoundIsStillPlayingCB = 0x1bba90, kSndSetSoundParamsA = 0x1bbd10, kTimerGetFieldCount = 0x1f6a48, kChecked = 0x185df0, kAfterCalcDualMonoMixVolPan = 0x185e0c, kStarted = 0x185e54, kStartStamped = 0x185e5c, kNow = 0x185e6c, kPitched = 0x185eb4, kSecondStarted = 0x185ef4, kSecondUpdated = 0x185f28, kSilencedStopped = 0x185f50, kOffStopped = 0x185f7c
     };
+    const RegVar fieldCount{call, v0}; // v0, role 8,9
+    const RegVar state{call, a2}; // a2, role 0
     const RegVar healthStandSound{call, s0}; // s0, role 1
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -12813,7 +12884,7 @@ TMB_ROUTINE(0x185da8, "updateHealthStandSound__16HealthStandSoundP8_fvectori", c
     call.move(s1, a1);
     healthStandSound.setFull(call.reg64(a0));
     self = healthStandSound;
-    if (call.reg64(a2) == 2ull)
+    if (state.full() == 2ull)
     {
         {
             humLoop = as<HealthStandSound>(self)->humLoop;
@@ -12861,7 +12932,7 @@ TMB_ROUTINE(0x185da8, "updateHealthStandSound__16HealthStandSoundP8_fvectori", c
             started:
                  if (call.callGuest(8, kTimerGetFieldCount, kStartStamped)) return;
             startStamped:
-                as<HealthStandSound>(self)->chargeStart = call.reg(v0);
+                as<HealthStandSound>(self)->chargeStart = fieldCount;
             }
             else
             {
@@ -12870,7 +12941,7 @@ TMB_ROUTINE(0x185da8, "updateHealthStandSound__16HealthStandSoundP8_fvectori", c
                 {
                     const uint32_t chargeStart = as<HealthStandSound>(self)->chargeStart;
                     f[2] = 0x42700000u;
-                    const uint32_t chargeFields = call.reg(v0) - chargeStart;
+                    const uint32_t chargeFields = fieldCount - chargeStart;
                     c32767 = 0x46fffe00u; // 32767.0f
                     asFloat = bozo::ps2f::fromInt(chargeFields);
                     const uint32_t pan2 = as<HealthStandSoundUpdateHealthStandSoundFrame>(call.sp())->pan;
@@ -13007,6 +13078,7 @@ TMB_ROUTINE(0x178f40, "updateBlimpSound__10BlimpSoundP8_fvectori", calls, none)
     {
         kSoundStopSound = 0x1869e0, kCalcDualMonoMixVolPan = 0x186b10, kSndPlaySoundVolPanPMPBCB = 0x1bb918, kSndSetSoundParamsA = 0x1bbd10, kMixed = 0x179034, kStarted = 0x1790a8, kUpdated = 0x1790d8, kSilencedStopped = 0x179100, kDone = 0x179128, kClear = 0x178f98, kListener = 0x178fd0
     };
+    const RegVar gone{call, a2}; // a2, role 0
     const RegVar blimpSound{call, s0}; // s0, role 1
     const RegVar blimpFrame{call, fp}; // fp, role 1
     uint32_t frame = call.reg(fp); // what fp holds (a resume re-enters here)
@@ -13145,7 +13217,7 @@ nextListener:
         }
     }
 mix:
-    if (call.reg64(a2) != 0)
+    if (gone.full() != 0)
     {
         call.leave(v1, as<BlimpSound>(self)->loopHandle);
     }
@@ -13257,11 +13329,12 @@ TMB_ROUTINE(0x1840f8, "updateScream__19AmbientSoundManageriP8_fvector", leaf, no
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, sp = 29
     };
+    const RegVar car{call, a1}; // a1, role 0
     const RegVar ambientManager{call, a0}; // a0
     const RegVar screamFrom{call, a2}; // a2
     {
-        const bool c = call.reg64(a1) == 0x100ull;
-        call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 257);
+        const bool c = car.full() == 0x100ull;
+        call.leave(v0, static_cast<int64_t>(car.full()) < 257);
         if (c)
             goto car100;
     }
@@ -13271,8 +13344,8 @@ TMB_ROUTINE(0x1840f8, "updateScream__19AmbientSoundManageriP8_fvector", leaf, no
         if (!c)
         {
             {
-                const bool c = call.reg64(a1) == 0x80ull;
-                call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 129);
+                const bool c = car.full() == 0x80ull;
+                call.leave(v0, static_cast<int64_t>(car.full()) < 129);
                 if (c)
                     goto car80;
             }
@@ -13282,8 +13355,8 @@ TMB_ROUTINE(0x1840f8, "updateScream__19AmbientSoundManageriP8_fvector", leaf, no
                 if (!c)
                 {
                     {
-                        const bool c = call.reg64(a1) == 0x40ull;
-                        call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 65);
+                        const bool c = car.full() == 0x40ull;
+                        call.leave(v0, static_cast<int64_t>(car.full()) < 65);
                         if (c)
                             goto car40;
                     }
@@ -13292,7 +13365,7 @@ TMB_ROUTINE(0x1840f8, "updateScream__19AmbientSoundManageriP8_fvector", leaf, no
                         call.leave(v0, 0x20);
                         if (!c)
                         {
-                            if (call.reg64(a1) == 0x20ull)
+                            if (car.full() == 0x20ull)
                             {
                                 call.leave64(v0, as<FVector>(fvector)->xy);
                                 goto car20;
@@ -13301,7 +13374,7 @@ TMB_ROUTINE(0x1840f8, "updateScream__19AmbientSoundManageriP8_fvector", leaf, no
                         }
                     }
                     call.leave(v0, 0x60);
-                    if (call.reg64(a1) == 0x60ull)
+                    if (car.full() == 0x60ull)
                     {
                         call.leave64(v0, as<FVector>(screamFrom)->xy);
                         goto car60;
@@ -13310,8 +13383,8 @@ TMB_ROUTINE(0x1840f8, "updateScream__19AmbientSoundManageriP8_fvector", leaf, no
                 }
             }
             {
-                const bool c = call.reg64(a1) == 0xc0ull;
-                call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 193);
+                const bool c = car.full() == 0xc0ull;
+                call.leave(v0, static_cast<int64_t>(car.full()) < 193);
                 if (c)
                     goto carC0;
             }
@@ -13320,7 +13393,7 @@ TMB_ROUTINE(0x1840f8, "updateScream__19AmbientSoundManageriP8_fvector", leaf, no
                 call.leave(v0, 0xa0);
                 if (!c)
                 {
-                    if (call.reg64(a1) == 0xa0ull)
+                    if (car.full() == 0xa0ull)
                     {
                         call.leave64(v0, as<FVector>(screamFrom)->xy);
                         goto carA0;
@@ -13329,7 +13402,7 @@ TMB_ROUTINE(0x1840f8, "updateScream__19AmbientSoundManageriP8_fvector", leaf, no
                 }
             }
             call.leave(v0, 0xe0);
-            if (call.reg64(a1) == 0xe0ull)
+            if (car.full() == 0xe0ull)
             {
                 call.leave64(v0, as<FVector>(screamFrom)->xy);
                 goto carE0;
@@ -13338,8 +13411,8 @@ TMB_ROUTINE(0x1840f8, "updateScream__19AmbientSoundManageriP8_fvector", leaf, no
         }
     }
     {
-        const bool c = call.reg64(a1) == 0x180ull;
-        call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 385);
+        const bool c = car.full() == 0x180ull;
+        call.leave(v0, static_cast<int64_t>(car.full()) < 385);
         if (c)
             goto car180;
     }
@@ -13349,8 +13422,8 @@ TMB_ROUTINE(0x1840f8, "updateScream__19AmbientSoundManageriP8_fvector", leaf, no
         if (!c)
         {
             {
-                const bool c = call.reg64(a1) == 0x140ull;
-                call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 321);
+                const bool c = car.full() == 0x140ull;
+                call.leave(v0, static_cast<int64_t>(car.full()) < 321);
                 if (c)
                     goto car140;
             }
@@ -13359,7 +13432,7 @@ TMB_ROUTINE(0x1840f8, "updateScream__19AmbientSoundManageriP8_fvector", leaf, no
                 call.leave(v0, 0x120);
                 if (!c)
                 {
-                    if (call.reg64(a1) == 0x120ull)
+                    if (car.full() == 0x120ull)
                     {
                         call.leave64(v0, as<FVector>(screamFrom)->xy);
                         goto car120;
@@ -13368,7 +13441,7 @@ TMB_ROUTINE(0x1840f8, "updateScream__19AmbientSoundManageriP8_fvector", leaf, no
                 }
             }
             call.leave(v0, 0x160);
-            if (call.reg64(a1) == 0x160ull)
+            if (car.full() == 0x160ull)
             {
                 call.leave64(v0, as<FVector>(screamFrom)->xy);
                 goto car160;
@@ -13377,8 +13450,8 @@ TMB_ROUTINE(0x1840f8, "updateScream__19AmbientSoundManageriP8_fvector", leaf, no
         }
     }
     {
-        const bool c = call.reg64(a1) == 0x1c0ull;
-        call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 449);
+        const bool c = car.full() == 0x1c0ull;
+        call.leave(v0, static_cast<int64_t>(car.full()) < 449);
         if (c)
             goto car1c0;
     }
@@ -13387,7 +13460,7 @@ TMB_ROUTINE(0x1840f8, "updateScream__19AmbientSoundManageriP8_fvector", leaf, no
         call.leave(v0, 0x1a0);
         if (!c)
         {
-            if (call.reg64(a1) == 0x1a0ull)
+            if (car.full() == 0x1a0ull)
             {
                 call.leave64(v0, as<FVector>(screamFrom)->xy);
                 goto car1a0;
@@ -13396,7 +13469,7 @@ TMB_ROUTINE(0x1840f8, "updateScream__19AmbientSoundManageriP8_fvector", leaf, no
         }
     }
     call.leave(v0, 0x1e0);
-    if (call.reg64(a1) == 0x1e0ull)
+    if (car.full() == 0x1e0ull)
     {
         call.leave64(v0, as<FVector>(screamFrom)->xy);
         goto car1e0;
@@ -13753,6 +13826,7 @@ TMB_ROUTINE(0x182d40, "updateRhythmFadeoutState__19AmbientSoundManageri", calls,
     {
         kSoundStopSound = 0x1869e0, kSndSoundIsStillPlayingCB = 0x1bba90, kSndSetSoundParamsA = 0x1bbd10, kSndPauseVAGStream = 0x1bc790, kTimerGetFieldCount = 0x1f6a48, kRestartNow = 0x182d98, kStartNow = 0x182e1c, kNow = 0x182e3c, kVolumeSet = 0x182eb4, kPaused = 0x182ed4, kFadeEnded = 0x182ee4
     };
+    const RegVar fieldCount{call, v0}; // v0, role 4,8,10
     const RegVar ambientManager{call, s0}; // s0
     const RegVar rhythmFading{call, s1}; // s1
     uint32_t fadingOut = rhythmFading; // what s1 holds (a resume re-enters here)
@@ -13832,7 +13906,7 @@ restartNow:
             f[1] = asInt;
         }
         const uint32_t elapsedFields = asInt;
-        const uint32_t backdatedStart = call.reg(v0) - elapsedFields;
+        const uint32_t backdatedStart = fieldCount - elapsedFields;
         fieldAt<&AmbientSoundManager::rhythmFadeOutStart>(self + 0x7e4) = backdatedStart;
         call.leave(at, 0x42700000);
         call.leave(v0, backdatedStart);
@@ -13862,7 +13936,7 @@ fadeState:
     if (call.callGuest(8, kTimerGetFieldCount, kStartNow)) return;
 startNow:
     call.leave(v1, 1);
-    fieldAt<&AmbientSoundManager::rhythmFadeOutStart>(self + 0x7e4) = call.reg(v0);
+    fieldAt<&AmbientSoundManager::rhythmFadeOutStart>(self + 0x7e4) = fieldCount;
     fieldAt<&AmbientSoundManager::rhythmFadingOut>(self + 0x7ec) = 1u;
 atTarget:
     call.leave(v0, 1);
@@ -13878,7 +13952,7 @@ fadingCheck:
         {
             const uint32_t rhythmFadeOutStart = fieldAt<&AmbientSoundManager::rhythmFadeOutStart>(self + 0x7e4);
             rhythmFadeDownRate2 = fieldAt<&AmbientSoundManager::rhythmFadeDownRate>(self + 0x30);
-            const uint32_t fadeElapsed = call.reg(v0) - rhythmFadeOutStart;
+            const uint32_t fadeElapsed = fieldCount - rhythmFadeOutStart;
             asFloat3 = bozo::ps2f::fromInt(fadeElapsed);
             f[3] = asFloat3;
             const uint32_t rhythmMinVolume2 = fieldAt<&AmbientSoundManager::rhythmMinVolume>(self + 0x10);
@@ -14006,6 +14080,7 @@ TMB_ROUTINE(0x1829e0, "updateAmbientFadeoutState__19AmbientSoundManageri", calls
     {
         kSoundStopSound = 0x1869e0, kSndSoundIsStillPlayingCB = 0x1bba90, kSndSetSoundParamsA = 0x1bbd10, kSndPauseVAGStream = 0x1bc790, kTimerGetFieldCount = 0x1f6a48, kRestartNow = 0x182a38, kStartNow = 0x182abc, kNow = 0x182adc, kVolumeSet = 0x182b54, kPaused = 0x182b74, kFadeEnded = 0x182b84
     };
+    const RegVar fieldCount{call, v0}; // v0, role 4,8,10
     const RegVar ambientFading{call, s1}; // s1
     uint32_t fadingOut = ambientFading; // what s1 holds (a resume re-enters here)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
@@ -14092,7 +14167,7 @@ restartNow:
             f[1] = asInt;
         }
         const uint32_t elapsedFields = asInt;
-        const uint32_t backdatedStart = call.reg(v0) - elapsedFields;
+        const uint32_t backdatedStart = fieldCount - elapsedFields;
         fieldAt<&AmbientSoundManager::ambientFadeOutStart>(self + 0x7dc) = backdatedStart;
         call.leave(at, 0x42700000);
         call.leave(v0, backdatedStart);
@@ -14122,7 +14197,7 @@ fadeState:
     if (call.callGuest(8, kTimerGetFieldCount, kStartNow)) return;
 startNow:
     call.leave(v1, 1);
-    fieldAt<&AmbientSoundManager::ambientFadeOutStart>(self + 0x7dc) = call.reg(v0);
+    fieldAt<&AmbientSoundManager::ambientFadeOutStart>(self + 0x7dc) = fieldCount;
     fieldAt<&AmbientSoundManager::ambientFadingOut>(self + 0x7f0) = 1u;
 atTarget:
     call.leave(v0, 1);
@@ -14134,7 +14209,7 @@ fadingCheck:
         {
             const uint32_t ambientFadeOutStart = fieldAt<&AmbientSoundManager::ambientFadeOutStart>(self + 0x7dc);
             ambientFadeDownRate2 = fieldAt<&AmbientSoundManager::ambientFadeDownRate>(self + 0x38);
-            const uint32_t fadeElapsed = call.reg(v0) - ambientFadeOutStart;
+            const uint32_t fadeElapsed = fieldCount - ambientFadeOutStart;
             asFloat3 = bozo::ps2f::fromInt(fadeElapsed);
             f[3] = asFloat3;
             const uint32_t ambientMinVolume2 = fieldAt<&AmbientSoundManager::ambientMinVolume>(self + 0x14);
@@ -14271,6 +14346,7 @@ TMB_ROUTINE(0x184968, "updateStreamingSound__14StreamingSound", calls, none)
     {
         kSoundStopSound = 0x1869e0, kCalcDualMonoMixVolPan = 0x186b10, kSndSoundIsStillPlayingCB = 0x1bba90, kSndSetSoundParamsA = 0x1bbd10, kSndPlayVAGStreamByLocCB = 0x1bc728, kMathfManhatDist = 0x1dbb28, kTimerGetFieldCount = 0x1f6a48, kAfterTimerGetFieldCount = 0x184994, kStopped = 0x1849d0, kFaded = 0x184a1c, kStartMixed = 0x184a50, kStartMeasured = 0x184a70, kStarted = 0x184ac8, kPlayMixed = 0x184af8, kPlayMeasured = 0x184b18, kUpdated = 0x184b48, kChecked = 0x184b5c
     };
+    const RegVar fieldCount{call, v0}; // v0, role 1
     const RegVar mixTarget{call, s0}; // s0, role 1,2
     const RegVar streamSound{call, s1}; // s1, role 1
     uint32_t streamingSoundSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
@@ -14322,7 +14398,7 @@ TMB_ROUTINE(0x184968, "updateStreamingSound__14StreamingSound", calls, none)
             const uint32_t stopStart = as<StreamingSound>(streamingSoundSaved)->stopStart;
             fadeSeconds = as<StreamingSound>(streamingSoundSaved)->fadeSeconds;
             f[0] = 0x42700000u;
-            const uint32_t stopFields = call.reg(v0) - stopStart;
+            const uint32_t stopFields = fieldCount - stopStart;
             elapsedFields = bozo::ps2f::fromInt(stopFields);
             f[1] = bozo::fmul(ctx, fadeSeconds, 0x42700000u);
             call.leave(at, 0x42700000);
@@ -14690,6 +14766,12 @@ TMB_ROUTINE(0x17eb18, "initSound__12SoundManager", calls, none)
     {
         kSndSetMasterVolume = 0x1bb758, kSndSetPlaybackMode = 0x1bb7e8, kSndSetReverbDepth = 0x1bcc10, kDpmul = 0x218018, kLitodp = 0x218590, kDptoli = 0x218648, kAfterSndSetPlaybackMode1 = 0x17eb50, kAfterSndSetPlaybackMode2 = 0x17eb60, kAfterSndSetMasterVolume1 = 0x17eb6c, kAfterSndSetMasterVolume2 = 0x17eb78, kAfterLitodp1 = 0x17eb80, kAfterDpmul1 = 0x17eb94, kAfterDptoli1 = 0x17eb9c, kAfterSndSetMasterVolume3 = 0x17eba8, kAfterDpmul2 = 0x17ebb8, kAfterDptoli2 = 0x17ebc0, kAfterLitodp2 = 0x17ec00, kAfterLitodp3 = 0x17ec20, kAfterDpmul3 = 0x17ec30, kAfterDptoli3 = 0x17ec38, kAfterSndSetMasterVolume4 = 0x17ec44, kAfterLitodp4 = 0x17ec54, kAfterDpmul4 = 0x17ec64, kAfterDptoli4 = 0x17ec6c, kAfterSndSetMasterVolume5 = 0x17ec78, kAfterSndSetReverbDepth = 0x17ec88, kClearBanks = 0x17eca0, kClearGeneral = 0x17ecd0
     };
+    const RegVar shellGameMode{call, v0}; // v0, role 13
+    const RegVar weaponBankCursor{call, v0}; // v0, role 26
+    const RegVar generalBankCursor{call, v0}; // v0, role 28
+    const RegVar vehicleBankCursor{call, v1}; // v1, role 23
+    const RegVar generalLeft{call, v1}; // v1, role 25,26
+    const RegVar banksLeft{call, a0}; // a0, role 25,26
     const RegVar effectsInt{call, s0}; // s0, role 1
     const RegVar effectsAsDouble{call, s0}; // s0, role 2
     const RegVar scaledEffects{call, s0}; // s0, role 3
@@ -14811,9 +14893,9 @@ afterDptoli2:
     }
     if (wide(numPlayers) == 1ull)
         goto setEffects;
-    call.leave(v0, fieldAt<&ShellInfo::gameMode>(call.reg(a0) + 0x235c));
+    shellGameMode = fieldAt<&ShellInfo::gameMode>(call.reg(a0) + 0x235c);
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = shellGameMode.full() == 0;
         call.leave(v0, 2);
         if (c)
             goto setEffects;
@@ -14874,35 +14956,35 @@ afterSndSetReverbDepth:
     {
         // gSpWeaponBanks;
         // gVehicleBanks;
-        call.leave(v0, sym::gSpWeaponBanks.address);
-        call.leave(v1, sym::gVehicleBanks.address);
-        call.leave(a0, 0xf);
+        weaponBankCursor = sym::gSpWeaponBanks.address;
+        vehicleBankCursor = sym::gVehicleBanks.address;
+        banksLeft = 0xf;
     }
     while (true)
     {
 clearBanks:
-        call.write<uint32_t>(call.reg(v1), 0);
-        call.leave(a0, call.reg(a0) - 0x1);
-        call.write<uint32_t>(call.reg(v0), 0);
-        call.leave(v1, call.reg(v1) + 4);
-        call.leave(v0, call.reg(v0) + 4);
-        if (static_cast<int64_t>(call.reg64(a0)) < 0)
+        call.write<uint32_t>(vehicleBankCursor, 0);
+        banksLeft = banksLeft - 0x1;
+        call.write<uint32_t>(weaponBankCursor, 0);
+        call.leave(v1, vehicleBankCursor + 4);
+        call.leave(v0, weaponBankCursor + 4);
+        if (static_cast<int64_t>(banksLeft.full()) < 0)
             break;
         if (call.checkpoint(32, kClearBanks)) return;
     }
     {
         // gGeneralBank;
-        call.leave(v0, (sym::gGeneralBank.address + 0x1c));
-        call.leave(v1, 7);
+        generalBankCursor = (sym::gGeneralBank.address + 0x1c);
+        generalLeft = 7;
     }
     // type: v0 GameData 0x2513ec
     while (true)
     {
 clearGeneral:
-        element<&GameData::gGeneralBank>(call.reg(v0)) = 0;
-        call.leave(v1, call.reg(v1) - 0x1);
-        call.leave(v0, call.reg(v0) - 0x4);
-        if (static_cast<int64_t>(call.reg64(v1)) < 0)
+        element<&GameData::gGeneralBank>(generalBankCursor) = 0;
+        generalLeft = generalLeft - 0x1;
+        call.leave(v0, generalBankCursor - 0x4);
+        if (static_cast<int64_t>(generalLeft.full()) < 0)
             break;
         if (call.checkpoint(32, kClearGeneral)) return;
     }
@@ -14943,6 +15025,7 @@ TMB_ROUTINE(0x17a298, "updateFanSound__8FanSound", calls, none)
     {
         kSoundStopSound = 0x1869e0, kCalcDualMonoMixVolPan = 0x186b10, kSndPlaySoundVolPanPMPBCB = 0x1bb918, kSndSetSoundParamsA = 0x1bbd10, kMixed = 0x17a414, kStarted = 0x17a44c, kUpdated = 0x17a474, kStopped = 0x17a494, kCopyPositions = 0x17a2e0, kSetWords = 0x17a350, kListener = 0x17a388, kFan = 0x17a3f8
     };
+    const RegVar playerWord{call, v0}; // v0, role 8
     const RegVar fanPosition{call, s2}; // s2, role 1,2
     const RegVar fanFrame{call, fp}; // fp, role 1
     const RegVar fanHandleAt{call, s0}; // s0
@@ -15082,8 +15165,8 @@ listener:
         call.leave(v1, 0x150000);
         if (!c)
         {
-            call.leave(v0, words + playerOffset);
-            call.write<uint32_t>(call.reg(v0), 0);
+            playerWord = words + playerOffset;
+            call.write<uint32_t>(playerWord, 0);
         }
     }
     {
@@ -15218,6 +15301,9 @@ TMB_ROUTINE(0x1766b0, "updatePhoneSound__10PhoneSoundi", calls, none)
     {
         kSoundStopSound = 0x1869e0, kCalcDualMonoMixVolPan = 0x186b10, kSndPlaySoundVolPanPMPBA = 0x1bb8d0, kSndPlaySoundVolPanPMPBCB = 0x1bb918, kSndSetSoundParamsA = 0x1bbd10, kTimerGetFieldCount = 0x1f6a48, kDpcmp = 0x218540, kLitodp = 0x218590, kNow = 0x1766e0, kRingNow = 0x1766f4, kRingToDouble = 0x176700, kRingCompared = 0x176710, kQuietStamped = 0x176720, kQuietNow = 0x176730, kQuietToDouble = 0x17673c, kQuietCompared = 0x17674c, kRingStamped = 0x17675c, kRingMixed = 0x1767b4, kStarted = 0x1767ec, kUpdated = 0x176814, kSilencedStopped = 0x176834, kQuietMixed = 0x17686c, kQuietStopped = 0x176874, kHungUp = 0x176890, kOffStopped = 0x1768b0, kPhone = 0x176780
     };
+    const RegVar fieldCount{call, v0}; // v0, role 2,5,6,10
+    const RegVar elapsedCompare{call, v0}; // v0, role 4,8
+    const RegVar slotHandle{call, v0}; // v0, role 19
     const RegVar phonePosition{call, s3}; // s3, role 1,2
     const RegVar panSlot{call, s5}; // s5, role 1
     const RegVar phonesLeft{call, s6}; // s6, role 1,2
@@ -15287,7 +15373,7 @@ now:
     ringNow:
         {
             const uint32_t ringStart = as<PhoneSound>(self)->ringStart;
-            const uint32_t integer = call.reg(v0) - ringStart;
+            const uint32_t integer = fieldCount - ringStart;
             if (call.callGuest(8, kLitodp, kRingToDouble, {argIn(a0, integer)})) return;
         }
     ringToDouble:
@@ -15297,12 +15383,12 @@ now:
             if (call.callGuest(8, kDpcmp, kRingCompared, {argIn64(a0, lhs), argIn64(a1, rhs)})) return;
         }
     ringCompared:
-        if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+        if (static_cast<int64_t>(elapsedCompare.full()) <= 0)
             goto phones;
         as<PhoneSound>(self)->ringing = 0;
         if (call.callGuest(8, kTimerGetFieldCount, kQuietStamped)) return;
     quietStamped:
-        as<PhoneSound>(self)->quietStart = call.reg(v0);
+        as<PhoneSound>(self)->quietStart = fieldCount;
     }
     else
     {
@@ -15310,7 +15396,7 @@ now:
     quietNow:
         {
             const uint32_t quietStart = as<PhoneSound>(self)->quietStart;
-            const uint32_t integer2 = call.reg(v0) - quietStart;
+            const uint32_t integer2 = fieldCount - quietStart;
             if (call.callGuest(8, kLitodp, kQuietToDouble, {argIn(a0, integer2)})) return;
         }
     quietToDouble:
@@ -15321,7 +15407,7 @@ now:
         }
     quietCompared:
         {
-            const bool c = static_cast<int64_t>(call.reg64(v0)) <= 0;
+            const bool c = static_cast<int64_t>(elapsedCompare.full()) <= 0;
             call.leave(v0, 1);
             if (c)
                 goto phones;
@@ -15329,7 +15415,7 @@ now:
         as<PhoneSound>(self)->ringing = call.reg(v0);
         if (call.callGuest(8, kTimerGetFieldCount, kRingStamped)) return;
     ringStamped:
-        as<PhoneSound>(self)->ringStart = call.reg(v0);
+        as<PhoneSound>(self)->ringStart = fieldCount;
     }
 phones:
     {
@@ -15428,18 +15514,18 @@ phone:
         // type: s0 SoundHandleSlot
         {
             const bool c = call.reg64(v0) != 0;
-            call.leave(v0, as<SoundHandleSlot>(soundHandleSlot)->handle);
+            slotHandle = as<SoundHandleSlot>(soundHandleSlot)->handle;
             if (c)
                 goto off;
         }
-        if (call.reg64(v0) == call.reg64(s1))
+        if (slotHandle.full() == call.reg64(s1))
         {
             phoneHandleAt = soundHandleSlot + 4;
             soundHandleSlot = phoneHandleAt;
             goto next;
         }
         call.leave(a1, 0x46);
-        if (call.reg64(v0) == 0)
+        if (slotHandle.full() == 0)
             goto offStopped;
         if (call.callGuest(8, kCalcDualMonoMixVolPan, kQuietMixed, {argIn64(a0, phonePosition.full()), argIn(a2, 0x12c), argIn64(a3, call.reg64(sp)), argIn64(t0, panSlot.full()), argIn(t1, 0)})) return;
     quietMixed:
@@ -15534,6 +15620,8 @@ TMB_ROUTINE(0x1769e8, "updateACSound__19RooftopACUnitsSound", calls, none)
     {
         kSoundStopSound = 0x1869e0, kCalcDualMonoMixVolPan = 0x186b10, kSndPlaySoundVolPanPMPBCB = 0x1bb918, kSndSetSoundParamsA = 0x1bbd10, kTimerGetFieldCount = 0x1f6a48, kDpcmp = 0x218540, kLitodp = 0x218590, kOnMixed = 0x176ab8, kStarted = 0x176af4, kUpdated = 0x176b1c, kSilencedStopped = 0x176b3c, kOffNow = 0x176b54, kOffToDouble = 0x176b64, kOffCompared = 0x176b74, kDownMixed = 0x176b98, kWoundDown = 0x176bd8, kOffStopped = 0x176bf8, kCopyPositions = 0x176a38, kUnit = 0x176a90
     };
+    const RegVar fieldCount{call, v0}; // v0, role 10
+    const RegVar offCompare{call, v0}; // v0, role 12
     const RegVar unitPosition{call, s3}; // s3, role 1,2
     const RegVar panSlot{call, s6}; // s6, role 1
     const RegVar volumeSlot{call, s7}; // s7, role 1
@@ -15703,7 +15791,7 @@ unit:
 offNow:
     {
         const uint32_t unitOffField = element<&RooftopACUnitsSound::unitOffField>(timeOff);
-        const uint32_t integer = call.reg(v0) - unitOffField;
+        const uint32_t integer = fieldCount - unitOffField;
         call.leave(v1, unitOffField);
         call.leave(a0, integer);
         call.leave(s1, integer);
@@ -15718,7 +15806,7 @@ offToDouble:
         if (call.callGuest(8, kDpcmp, kOffCompared, {argIn64(a0, lhs), argIn64(a1, rhs)})) return;
     }
 offCompared:
-    if (static_cast<int64_t>(call.reg64(v0)) >= 0)
+    if (static_cast<int64_t>(offCompare.full()) >= 0)
     {
         call.leave(v0, element<&RooftopACUnitsSound::unitHandle>(handle));
     }
@@ -15826,6 +15914,7 @@ TMB_ROUTINE(0x172a70, "updateTrainSound__10TrainSoundi", calls, none)
     {
         kSoundStopSound = 0x1869e0, kCalcDualMonoMixVolPan = 0x186b10, kSndPlaySoundVolPanPMPBCB = 0x1bb918, kSndSetSoundParamsA = 0x1bbd10, kListenersMixed = 0x172bc8, kAllMixed = 0x172be8, kStarted = 0x172c2c, kUpdated = 0x172c5c, kSilencedStopped = 0x172c84, kDone = 0x172cb0, kClear = 0x172ad0, kListener = 0x172b68
     };
+    const RegVar running{call, a1}; // a1, role 0
     const RegVar trainFrame{call, fp}; // fp, role 1
     uint32_t frame = call.reg(fp); // what fp holds (a resume re-enters here)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
@@ -15925,7 +16014,7 @@ position:
     positionZ = call.read<uint32_t>(call.reg(a2) + 0x38);
     f[1] = positionZ;
     as<TrainSoundUpdateTrainSoundFrame>(frame)->positionZ = positionZ;
-    if (call.reg64(a1) != 1ull)
+    if (running.full() != 1ull)
         goto stopped;
     {
         const uint32_t shell = sdata->shell;
@@ -16638,6 +16727,8 @@ TMB_ROUTINE(0x16a188, "startAnimationSound__14AnimationSoundP7VehicleG11_animHan
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, sp = 29
     };
+    const RegVar animRecord{call, v0}; // v0, role 8
+    const RegVar animVehicle{call, v1}; // v1, role 6
     const RegVar animationSound{call, t0}; // t0
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -16665,7 +16756,7 @@ TMB_ROUTINE(0x16a188, "startAnimationSound__14AnimationSoundP7VehicleG11_animHan
         return;
     }
     animSoundVehicle = as<Launcher>(animationSound - 0x770)->animSoundVehicle;
-    call.leave(v1, animSoundVehicle);
+    animVehicle = animSoundVehicle;
     // type: v1 Vehicle
     if (wide(animSoundVehicle) == 0)
     {
@@ -16677,7 +16768,7 @@ TMB_ROUTINE(0x16a188, "startAnimationSound__14AnimationSoundP7VehicleG11_animHan
         call.leave(sp, call.sp() + 0x10);
         return;
     }
-    health = as<Vehicle>(call.reg(v1))->health;
+    health = as<Vehicle>(animVehicle)->health;
     f[1] = health;
     f[0] = 0;
     bozo::fcompare(ctx, bozo::ps2f::le(health, 0u));
@@ -16687,21 +16778,21 @@ TMB_ROUTINE(0x16a188, "startAnimationSound__14AnimationSoundP7VehicleG11_animHan
         call.leave(sp, call.sp() + 0x10);
         return;
     }
-    state = as<Vehicle>(call.reg(v1))->state;
+    state = as<Vehicle>(animVehicle)->state;
     call.leave(a0, state);
     if (wide(state) == call.reg64(v0))
     {
         call.leave(sp, call.sp() + 0x10);
         return;
     }
-    hasCamera = as<Vehicle>(call.reg(v1))->hasCamera;
+    hasCamera = as<Vehicle>(animVehicle)->hasCamera;
     {
         const bool c = wide(hasCamera) != 0;
         call.leave(v0, as<AnimationSoundStartAnimationSoundFrame>(call.sp())->handleWord1);
         if (!c)
         {
             const bool c = call.reg64(a0) != 1ull;
-            call.leave(v0, as<AnimationSoundStartAnimationSoundFrame>(call.sp())->handleWord1);
+            animRecord = as<AnimationSoundStartAnimationSoundFrame>(call.sp())->handleWord1;
             if (c)
             {
                 call.leave(sp, call.sp() + 0x10);
@@ -16710,13 +16801,13 @@ TMB_ROUTINE(0x16a188, "startAnimationSound__14AnimationSoundP7VehicleG11_animHan
         }
     }
     call.leave(a2, 1);
-    if (call.reg64(v0) == 0)
+    if (animRecord.full() == 0)
     {
         call.leave(sp, call.sp() + 0x10);
         return;
     }
     {
-        const uint32_t transform = as<AnimRecord>(call.reg(v0))->transform;
+        const uint32_t transform = as<AnimRecord>(animRecord)->transform;
         const uint32_t handleWord0 = as<AnimationSoundStartAnimationSoundFrame>(call.sp())->handleWord0;
         const uint64_t angleChannel0 = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(transform)->angleChannel0)));
         const uint32_t channelValues = as<animCharInstance>(handleWord0)->channelValues;
@@ -16981,6 +17072,10 @@ TMB_ROUTINE(0x177ed0, "playSmasherClosing__12SmasherSoundG11_animHandle", calls,
     {
         kTerminateLoop = 0x186a10, kCalcDualMonoMixVolPan = 0x186b10, kSndPlaySoundVolPanPMPBA = 0x1bb8d0, kSndPlaySoundVolPanPMPBCB = 0x1bb918, kSndSetSoundParamsA = 0x1bbd10, kAnimationGetCurrentFrame = 0x1be048, kDpadd = 0x217f58, kDpmul = 0x218018, kDpdiv = 0x2182c0, kLitodp = 0x218590, kDptoli = 0x218648, kFptodp = 0x219b38, kMixed = 0x177f50, kFrame = 0x177f58, kAfterLitodp1 = 0x177fa8, kAfterDpmul1 = 0x177fb8, kStartVolume = 0x177fc0, kStarted = 0x177fe8, kAfterLitodp2 = 0x178010, kAfterFptodp1 = 0x17802c, kAfterDpdiv1 = 0x17803c, kAfterDpmul2 = 0x17804c, kAfterDpadd = 0x17805c, kAfterDpmul3 = 0x178068, kVolume = 0x178070, kAfterFptodp2 = 0x178084, kAfterDpdiv2 = 0x178094, kAfterDpmul4 = 0x1780a4, kPitch = 0x1780ac, kUpdated = 0x1780cc, kEnded = 0x1780dc, kSlammed = 0x178108
     };
+    const RegVar closingVolume{call, v0}; // v0, role 23
+    const RegVar closingPitch{call, v0}; // v0, role 27
+    const RegVar closeHandle{call, v1}; // v1, role 8
+    const RegVar animHandle{call, a1}; // a1, role 0,1,2
     const RegVar volumeScale{call, s1}; // s1, role 1
     const RegVar closingPan{call, s1}; // s1, role 2
     const RegVar smasherFrame{call, s3}; // s3, role 1
@@ -17042,9 +17137,9 @@ TMB_ROUTINE(0x177ed0, "playSmasherClosing__12SmasherSoundG11_animHandle", calls,
         const uint64_t selfWide = call.reg64(a0);
         const uint32_t pointAt = call.sp() + offsetof(SmasherSoundPlaySmasherClosingFrame, pointX);
         as<SmasherSoundPlaySmasherClosingFrame>(call.sp())->savedF20 = f[20];
-        const uint64_t handleLeft = tmb::decomp::lifted::ldl(call, (call.reg(a1) + 7), call.reg64(v1));
-        const uint64_t handleBytes = tmb::decomp::lifted::ldr(call, call.reg(a1), handleLeft);
-        indexWord = as<AnimHandle>(call.reg(a1))->indexWord;
+        const uint64_t handleLeft = tmb::decomp::lifted::ldl(call, (animHandle + 7), call.reg64(v1));
+        const uint64_t handleBytes = tmb::decomp::lifted::ldr(call, animHandle, handleLeft);
+        indexWord = as<AnimHandle>(animHandle)->indexWord;
         tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(SmasherSoundPlaySmasherClosingFrame, handleSdlEnd)), handleBytes);
         tmb::decomp::lifted::sdr(call, call.sp(), handleBytes);
         call.leave(v0, 0x400);
@@ -17096,11 +17191,11 @@ frame:
     smasherSoundArmed = fieldAt<&TheGame::smasherSoundArmed>(self + 0x8);
     {
         const bool c = wide(smasherSoundArmed) != call.reg64(v0);
-        call.leave(v1, fieldAt<&TheGame::smasherSoundCloseHandle>(self + 0x4));
+        closeHandle = fieldAt<&TheGame::smasherSoundCloseHandle>(self + 0x4);
         if (c)
             goto closing;
     }
-    if (call.reg64(v1) == 0)
+    if (closeHandle.full() == 0)
     {
         {
             fieldAt<&TheGame::smasherSoundArmed>(self + 0x8) = 0;
@@ -17180,10 +17275,10 @@ afterDpadd:
 afterDpmul3:
     if (call.callGuest(8, kDptoli, kVolume, {argIn64(a0, call.reg64(v0))})) return;
 volume:
-    call.leave(v1, static_cast<int64_t>(call.reg64(v0)) < 1025);
+    call.leave(v1, static_cast<int64_t>(closingVolume.full()) < 1025);
     closingPan = as<SmasherSoundPlaySmasherClosingFrame>(call.sp())->pan;
     if (call.reg64(v1) != 0)
-        call.leave64(s0, call.reg64(v0));
+        call.leave64(s0, closingVolume.full());
     f[12] = f[20];
     if (call.callGuest(8, kFptodp, kAfterFptodp2)) return;
 afterFptodp2:
@@ -17205,7 +17300,7 @@ afterDpmul4:
 pitch:
     {
         const uint32_t smasherSoundCloseHandle = fieldAt<&TheGame::smasherSoundCloseHandle>(self + 0x4);
-        const uint32_t bend = 0x7fffu - call.reg(v0);
+        const uint32_t bend = 0x7fffu - closingPitch;
         const uint64_t vol = call.reg64(s0);
         const uint64_t pan3 = closingPan.full();
         if (call.callGuest(8, kSndSetSoundParamsA, kUpdated, {argIn(a0, smasherSoundCloseHandle), argIn(a1, 0x15), argIn64(a2, vol), argIn64(a3, pan3), argIn(t0, 0), argIn(t1, bend)})) return;
@@ -17254,9 +17349,10 @@ TMB_ROUTINE(0x179d08, "playCarsGetInfoSound__10ShellSoundi", calls, none)
     {
         kSndPlaySoundVolPanPMPBA = 0x1bb8d0
     };
+    const RegVar infoCar{call, a1}; // a1, role 0
     {
-        const bool c = call.reg64(a1) == 0x100ull;
-        call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 257);
+        const bool c = infoCar.full() == 0x100ull;
+        call.leave(v0, static_cast<int64_t>(infoCar.full()) < 257);
         if (c)
             goto car100;
     }
@@ -17266,8 +17362,8 @@ TMB_ROUTINE(0x179d08, "playCarsGetInfoSound__10ShellSoundi", calls, none)
         if (!c)
         {
             {
-                const bool c = call.reg64(a1) == 0x80ull;
-                call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 129);
+                const bool c = infoCar.full() == 0x80ull;
+                call.leave(v0, static_cast<int64_t>(infoCar.full()) < 129);
                 if (c)
                     goto car80;
             }
@@ -17277,8 +17373,8 @@ TMB_ROUTINE(0x179d08, "playCarsGetInfoSound__10ShellSoundi", calls, none)
                 if (!c)
                 {
                     {
-                        const bool c = call.reg64(a1) == 0x40ull;
-                        call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 65);
+                        const bool c = infoCar.full() == 0x40ull;
+                        call.leave(v0, static_cast<int64_t>(infoCar.full()) < 65);
                         if (c)
                             goto car40;
                     }
@@ -17288,21 +17384,21 @@ TMB_ROUTINE(0x179d08, "playCarsGetInfoSound__10ShellSoundi", calls, none)
                         if (!c)
                         {
                             call.leave(a0, sdata->gShellCarsBank);
-                            if (call.reg64(a1) == 0x20ull)
+                            if (infoCar.full() == 0x20ull)
                                 goto car20;
                             return;
                         }
                     }
                     call.leave(v0, 0x60);
                     call.leave(a0, sdata->gShellCarsBank);
-                    if (call.reg64(a1) == 0x60ull)
+                    if (infoCar.full() == 0x60ull)
                         goto car60;
                     return;
                 }
             }
             {
-                const bool c = call.reg64(a1) == 0xc0ull;
-                call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 193);
+                const bool c = infoCar.full() == 0xc0ull;
+                call.leave(v0, static_cast<int64_t>(infoCar.full()) < 193);
                 if (c)
                     goto carC0;
             }
@@ -17312,21 +17408,21 @@ TMB_ROUTINE(0x179d08, "playCarsGetInfoSound__10ShellSoundi", calls, none)
                 if (!c)
                 {
                     call.leave(a0, sdata->gShellCarsBank);
-                    if (call.reg64(a1) == 0xa0ull)
+                    if (infoCar.full() == 0xa0ull)
                         goto carA0;
                     return;
                 }
             }
             call.leave(v0, 0xe0);
             call.leave(a0, sdata->gShellCarsBank);
-            if (call.reg64(a1) == 0xe0ull)
+            if (infoCar.full() == 0xe0ull)
                 goto carE0;
             return;
         }
     }
     {
-        const bool c = call.reg64(a1) == 0x180ull;
-        call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 385);
+        const bool c = infoCar.full() == 0x180ull;
+        call.leave(v0, static_cast<int64_t>(infoCar.full()) < 385);
         if (c)
             goto car180;
     }
@@ -17336,8 +17432,8 @@ TMB_ROUTINE(0x179d08, "playCarsGetInfoSound__10ShellSoundi", calls, none)
         if (!c)
         {
             {
-                const bool c = call.reg64(a1) == 0x140ull;
-                call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 321);
+                const bool c = infoCar.full() == 0x140ull;
+                call.leave(v0, static_cast<int64_t>(infoCar.full()) < 321);
                 if (c)
                     goto car140;
             }
@@ -17347,21 +17443,21 @@ TMB_ROUTINE(0x179d08, "playCarsGetInfoSound__10ShellSoundi", calls, none)
                 if (!c)
                 {
                     call.leave(a0, sdata->gShellCarsBank);
-                    if (call.reg64(a1) == 0x120ull)
+                    if (infoCar.full() == 0x120ull)
                         goto car120;
                     return;
                 }
             }
             call.leave(v0, 0x160);
             call.leave(a0, sdata->gShellCarsBank);
-            if (call.reg64(a1) == 0x160ull)
+            if (infoCar.full() == 0x160ull)
                 goto car160;
             return;
         }
     }
     {
-        const bool c = call.reg64(a1) == 0x1c0ull;
-        call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 449);
+        const bool c = infoCar.full() == 0x1c0ull;
+        call.leave(v0, static_cast<int64_t>(infoCar.full()) < 449);
         if (c)
             goto car1c0;
     }
@@ -17371,14 +17467,14 @@ TMB_ROUTINE(0x179d08, "playCarsGetInfoSound__10ShellSoundi", calls, none)
         if (!c)
         {
             call.leave(a0, sdata->gShellCarsBank);
-            if (call.reg64(a1) == 0x1a0ull)
+            if (infoCar.full() == 0x1a0ull)
                 goto car1a0;
             return;
         }
     }
     call.leave(v0, 0x1e0);
     call.leave(a0, sdata->gShellCarsBank);
-    if (call.reg64(a1) == 0x1e0ull)
+    if (infoCar.full() == 0x1e0ull)
         goto car1e0;
     return;
 car20:
@@ -17470,6 +17566,7 @@ TMB_ROUTINE(0x16e2f8, "calculateEnginePitchRandomness__12VehicleSoundi", calls, 
     {
         kSndSetSoundParamsA = 0x1bbd10, kRandom = 0x21d228, kChangedSet = 0x16e3fc, kWobbleSet = 0x16e494, kPitchSet = 0x16e4c4, kStepRolled = 0x16e4cc, kAimUpRolled = 0x16e4fc, kAimDownRolled = 0x16e520
     };
+    const RegVar randomValue{call, v0}; // v0, role 14,16,17
     const RegVar enginePitch{call, s1}; // s1, role 1
     uint32_t vehicleSoundSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t lo = call.reg(s1); // what s1 holds (a resume re-enters here)
@@ -17667,7 +17764,7 @@ pitchSet:
 stepRolled:
     soundSpeedVarRate = as<VehicleSound>(vehicleSoundSaved)->soundSpeedVarRate;
     call.leave(v1, soundSpeedVarRate);
-    bozo::div(ctx->hi, ctx->lo, call.reg(v0), soundSpeedVarRate);
+    bozo::div(ctx->hi, ctx->lo, randomValue, soundSpeedVarRate);
     if (wide(soundSpeedVarRate) == 0)
     {
         ctx->pc = 0x16e4d8;
@@ -17687,7 +17784,7 @@ stepRolled:
     aimUpRolled:
         soundSpeedVarRange = as<VehicleSound>(vehicleSoundSaved)->soundSpeedVarRange;
         call.leave(v1, soundSpeedVarRange);
-        bozo::div(ctx->hi, ctx->lo, call.reg(v0), soundSpeedVarRange);
+        bozo::div(ctx->hi, ctx->lo, randomValue, soundSpeedVarRange);
         if (wide(soundSpeedVarRange) == 0)
         {
             ctx->pc = 0x16e508;
@@ -17702,7 +17799,7 @@ stepRolled:
     aimDownRolled:
         soundSpeedVarRange2 = as<VehicleSound>(vehicleSoundSaved)->soundSpeedVarRange;
         call.leave(v1, soundSpeedVarRange2);
-        bozo::div(ctx->hi, ctx->lo, call.reg(v0), soundSpeedVarRange2);
+        bozo::div(ctx->hi, ctx->lo, randomValue, soundSpeedVarRange2);
         if (wide(soundSpeedVarRange2) == 0)
         {
             ctx->pc = 0x16e52c;
@@ -17762,6 +17859,7 @@ TMB_ROUTINE(0x175708, "updateFoldingRampSound__16PrisonLevelSound", calls, none)
     {
         kSoundStopSound = 0x1869e0, kCalcDualMonoMixVolPan = 0x186b10, kSndPlaySoundVolPanPMPBA = 0x1bb8d0, kSndPlaySoundVolPanPMPBCB = 0x1bb918, kSndSetSoundParamsA = 0x1bbd10, kAnimationGetCurrentFrame = 0x1be048, kAnimationIsRunning = 0x1be660, kFrame = 0x17573c, kRunning = 0x17574c, kFirstMixed = 0x175794, kFirstStarted = 0x1757e0, kFirstUpdated = 0x175810, kFirstEnded = 0x175824, kFirstLanded = 0x175840, kSecond = 0x17586c, kSecondMixed = 0x1758a8, kSecondStarted = 0x1758f4, kSecondUpdated = 0x175924, kSecondEnded = 0x175938, kSecondLanded = 0x175954, kDone = 0x175980
     };
+    const RegVar rampRunning{call, v0}; // v0, role 2
     const RegVar rampAnimation{call, s0}; // s0, role 1
     const RegVar volumeSlot{call, s0}; // s0, role 2
     const RegVar rampFrame{call, s2}; // s2, role 1
@@ -17822,7 +17920,7 @@ frame:
     if (call.callGuest(8, kAnimationIsRunning, kRunning, {argIn64(a0, rampAnimation.full())})) return;
 running:
     volumeSlot = call.sp() + offsetof(PrisonLevelSoundUpdateFoldingRampSoundFrame, volume);
-    if (call.reg64(v0) == 0)
+    if (rampRunning.full() == 0)
         goto done;
     {
         f[0] = 0x43750000u;
@@ -18034,6 +18132,7 @@ TMB_ROUTINE(0x17c030, "updateDerbySpecialSound__13LauncherSoundP7Vehicle", calls
     {
         kTerminateLoop = 0x186a10, kCalcDualMonoMixVolPan = 0x186b10, kSndPlaySoundVolPanPMPBCB = 0x1bb918, kSndSetSoundParamsA = 0x1bbd10, kAfterCalcDualMonoMixVolPan = 0x17c0ac, kFirstEnded = 0x17c0c0, kSecondStarted = 0x17c100, kSecondUpdated = 0x17c134, kSecondEnded = 0x17c144, kFirstStarted = 0x17c184, kMainDone = 0x17c1b8, kExtraStarted = 0x17c244, kExtraUpdated = 0x17c278, kExtraEnded70 = 0x17c288, kExtraEnded74 = 0x17c290, kEnded68 = 0x17c2a0, kEnded6c = 0x17c2a8, kEnded70 = 0x17c2b0, kAllEnded = 0x17c2b8
     };
+    const RegVar gameDataPage{call, v1}; // v1, role 11,12
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t vehicleSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -18201,13 +18300,13 @@ extra:
     {
         derbySpecialArcLoop2 = as<LauncherSound>(self)->derbySpecialArcLoop;
         call.leave(a0, derbySpecialArcLoop2);
-        call.leave(v1, 0x480000);
+        gameDataPage = 0x480000;
         if (wide(derbySpecialArcLoop2) != 0)
             goto extraPlaying;
         {
             const uint32_t pan3 = as<LauncherSoundUpdateDerbySpecialSoundFrame>(call.sp())->pan;
             const uint32_t volume3 = as<LauncherSoundUpdateDerbySpecialSoundFrame>(call.sp())->volume;
-            const uint32_t gSpWeaponBanks3 = element<&GameData::gSpWeaponBanks>(call.reg(v1) + 0x6134);
+            const uint32_t gSpWeaponBanks3 = element<&GameData::gSpWeaponBanks>(gameDataPage + 0x6134);
             as<LauncherSound>(self)->derbySpecialArcLoop = 0xffffffffu;
             const uint32_t loop74At = self + 0x74;
             call.leave64(v0, 0xffffffffffffffffull);
@@ -18220,13 +18319,13 @@ extra:
         }
         goto extraStart;
     }
-    call.leave(v1, 0x480000);
+    gameDataPage = 0x480000;
     if (call.reg64(a0) != 0)
         goto extraPlaying;
     {
         const uint32_t pan4 = as<LauncherSoundUpdateDerbySpecialSoundFrame>(call.sp())->pan;
         const uint32_t volume4 = as<LauncherSoundUpdateDerbySpecialSoundFrame>(call.sp())->volume;
-        const uint32_t gSpWeaponBanks4 = element<&GameData::gSpWeaponBanks>(call.reg(v1) + 0x6134);
+        const uint32_t gSpWeaponBanks4 = element<&GameData::gSpWeaponBanks>(gameDataPage + 0x6134);
         as<LauncherSound>(self)->derbySpecialLoop = 0xffffffffu;
         const uint32_t loop70At = self + 0x70;
         call.leave64(v0, 0xffffffffffffffffull);
@@ -18323,6 +18422,8 @@ TMB_ROUTINE(0x16df90, "calculateSpeedAdjustment__12VehicleSound", calls, none)
     {
         kOverTop = 0x16e2d4
     };
+    const RegVar isAirborne{call, v0}; // v0, role 16
+    const RegVar fudgeEasing{call, v1}; // v1, role 3
     const RegVar vehicleSound{call, a0}; // a0
     const RegVar padVehicle{call, a1}; // a1
     const RegVar motionVehicle{call, a2}; // a2
@@ -18429,10 +18530,10 @@ throttleNegative:
             f[0] = sum4;
             f[3] = sum4;
         }
-        call.leave(v1, as<VehicleSound>(vehicleSound)->soundFudgeEasing);
+        fudgeEasing = as<VehicleSound>(vehicleSound)->soundFudgeEasing;
     }
     call.leave(v0, 1);
-    if (call.reg64(v1) == 1ull)
+    if (fudgeEasing.full() == 1ull)
     {
         as<VehicleSound>(vehicleSound)->soundFudgeEasing = 0;
         goto sum;
@@ -18640,9 +18741,9 @@ capTop:
         f[0] = soundRpmFudge6;
         as<VehicleSound>(vehicleSound)->soundRpmFudge = soundRpmFudge6;
         f[3] = soundRpmFudge6;
-        call.leave(v0, as<Vehicle>(motionVehicle)->airborne);
+        isAirborne = as<Vehicle>(motionVehicle)->airborne;
     }
-    if (call.reg64(v0) == 0)
+    if (isAirborne.full() == 0)
     {
         as<VehicleSound>(vehicleSound)->soundAirFudge = 0u;
     }
@@ -18736,6 +18837,13 @@ TMB_ROUTINE(0x177a70, "updatePizzaManSound__13PizzaManSound", calls, none)
     {
         kCalcDualMonoMixVolPan = 0x186b10, kSndPlaySoundVolPanPMPBA = 0x1bb8d0, kSndPlaySoundVolPanPMPBCB = 0x1bb918, kSndSoundIsStillPlayingCB = 0x1bba90, kSndSetSoundParamsA = 0x1bbd10, kMathfRand = 0x1dc248, kTimerGetFieldCount = 0x1f6a48, kNow = 0x177a84, kStartMixed = 0x177ae8, kFirstRolled = 0x177b08, kFirstStarted = 0x177b38, kSecondRolled = 0x177b44, kSecondStarted = 0x177b74, kThirdRolled = 0x177b80, kThirdStarted = 0x177bac, kStamped = 0x177bb4, kGapRolled = 0x177bc4, kPlayMixed = 0x177c24, kFirstChecked = 0x177c4c, kFirstUpdated = 0x177c68, kSecondChecked = 0x177c90, kSecondUpdated = 0x177cac, kThirdChecked = 0x177cd4, kThirdUpdated = 0x177cf0, kLaterNow = 0x177d08, kLaterMixed = 0x177d3c, kLaterPlayed = 0x177d5c
     };
+    const RegVar fieldCount{call, v0}; // v0, role 1,15,29
+    const RegVar intervalFields{call, v0}; // v0, role 4
+    const RegVar callDue{call, v0}; // v0, role 5
+    const RegVar coinFlip{call, v0}; // v0, role 9,11,13
+    const RegVar rolledSeconds{call, v0}; // v0, role 16
+    const RegVar secondHandle{call, v1}; // v1, role 15
+    const RegVar thirdHandle{call, v1}; // v1, role 17
     const RegVar pizzaSound{call, s0}; // s0, role 1
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -18798,7 +18906,7 @@ now:
         f[1] = pointX;
         pointY = 0x44444000u; // 785.0f
         f[2] = pointY;
-        fieldsSinceCall = call.reg(v0) - lastCallField;
+        fieldsSinceCall = fieldCount - lastCallField;
         f[0] = 0x42b40000u;
         dead = as<PizzaManSound>(self)->dead;
         as<PizzaManSoundUpdatePizzaManSoundFrame>(call.sp())->pointX = pointX;
@@ -18816,10 +18924,10 @@ now:
         intervalSeconds = as<PizzaManSound>(self)->intervalSeconds;
         call.leave(v0, intervalSeconds);
         call.leave(v1, 0x3c);
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, intervalSeconds, 0x3cu));
-        call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(wide(fieldsSinceCall)));
+        intervalFields.setFull(bozo::mult(ctx->hi, ctx->lo, intervalSeconds, 0x3cu));
+        callDue = static_cast<int64_t>(intervalFields.full()) < static_cast<int64_t>(wide(fieldsSinceCall));
         call.move(a0, sp);
-        if (call.reg64(v0) == 0)
+        if (callDue.full() == 0)
             goto playing;
         if (call.callGuest(8, kCalcDualMonoMixVolPan, kStartMixed, {argIn(a1, 0xc8), argIn(a2, 0x12c), argIn(a3, call.sp() + offsetof(PizzaManSoundUpdatePizzaManSoundFrame, volume)), argIn(t0, call.sp() + offsetof(PizzaManSoundUpdatePizzaManSoundFrame, pan)), argIn(t1, 0)})) return;
     startMixed:
@@ -18835,7 +18943,7 @@ now:
         }
     firstRolled:
         call.leave(a0, 0);
-        if (call.reg64(v0) == 0)
+        if (coinFlip.full() == 0)
         {
             {
                 const uint32_t gLevelBank = sdata->gLevelBank;
@@ -18850,7 +18958,7 @@ now:
         if (call.callGuest(8, kMathfRand, kSecondRolled, {argIn(a1, 1)})) return;
     secondRolled:
         call.leave(a0, 0);
-        if (call.reg64(v0) == 0)
+        if (coinFlip.full() == 0)
         {
             {
                 const uint32_t gLevelBank2 = sdata->gLevelBank;
@@ -18865,17 +18973,17 @@ now:
         if (call.callGuest(8, kMathfRand, kThirdRolled, {argIn(a1, 1)})) return;
     thirdRolled:
         call.leave(t2, 0x180000);
-        if (call.reg64(v0) == 0)
+        if (coinFlip.full() == 0)
         {
             if (call.callGuest(8, kSndPlaySoundVolPanPMPBCB, kThirdStarted, {argIn(a0, sdata->gLevelBank), argIn(a2, as<PizzaManSoundUpdatePizzaManSoundFrame>(call.sp())->volume), argIn(t2, 0x180000u + 0x69d0), argIn(a3, as<PizzaManSoundUpdatePizzaManSoundFrame>(call.sp())->pan), argIn(a1, 8), argIn(t0, 0), argIn(t1, 0), argIn(t3, self + 8)})) return;
         }
     thirdStarted:
          if (call.callGuest(8, kTimerGetFieldCount, kStamped)) return;
     stamped:
-        as<PizzaManSound>(self)->lastCallField = call.reg(v0);
+        as<PizzaManSound>(self)->lastCallField = fieldCount;
         if (call.callGuest(8, kMathfRand, kGapRolled, {argIn(a0, 3), argIn(a1, 6)})) return;
     gapRolled:
-        as<PizzaManSound>(self)->intervalSeconds = call.reg(v0);
+        as<PizzaManSound>(self)->intervalSeconds = rolledSeconds;
     }
 playing:
     {
@@ -18893,9 +19001,9 @@ playing:
         call.move(a0, sp);
         if (call.reg64(v1) != 0)
             goto mix;
-        call.leave(v1, as<PizzaManSound>(self)->handle[1]);
+        secondHandle = as<PizzaManSound>(self)->handle[1];
     }
-    if (call.reg64(v1) == call.reg64(v0))
+    if (secondHandle.full() == call.reg64(v0))
     {
         call.leave(v1, as<PizzaManSound>(self)->handle[2]);
     }
@@ -18904,9 +19012,9 @@ playing:
         call.move(a0, sp);
         if (call.reg64(v1) != 0)
             goto mix;
-        call.leave(v1, as<PizzaManSound>(self)->handle[2]);
+        thirdHandle = as<PizzaManSound>(self)->handle[2];
     }
-    if (call.reg64(v1) == call.reg64(v0))
+    if (thirdHandle.full() == call.reg64(v0))
     {
         call.leave(v1, as<PizzaManSound>(self)->deathSoundPending);
         goto later;
@@ -18978,7 +19086,7 @@ later:
     laterNow:
         {
             const uint32_t deathField = as<PizzaManSound>(self)->deathField;
-            const uint32_t fieldsSinceDeath = call.reg(v0) - deathField;
+            const uint32_t fieldsSinceDeath = fieldCount - deathField;
             isDeathRecent = static_cast<int64_t>(wide(fieldsSinceDeath)) < 181;
             const uint64_t savedRa = as<PizzaManSoundUpdatePizzaManSoundFrame>(call.sp())->savedRa;
             call.leave(v0, isDeathRecent);
@@ -19407,6 +19515,10 @@ TMB_ROUTINE(0x1797f8, "updateShellSFXSoundSample__10ShellSoundi", calls, none)
     {
         kSoundStopSound = 0x1869e0, kSndPlaySoundVolPanPMPBCB = 0x1bb918, kSndSetSoundParamsA = 0x1bbd10, kTimerGetFieldCount = 0x1f6a48, kFirstStamped = 0x179820, kFirstStarted = 0x179858, kSecondStamped = 0x17986c, kSecondStarted = 0x1798a4, kRiseNow = 0x1798cc, kRisen = 0x179928, kThirdStamped = 0x17993c, kFirstStopped = 0x179a1c, kFirstStopStamped = 0x179a24, kSecondStopped = 0x179a4c, kSecondStopStamped = 0x179a54, kFadeNow = 0x179a60
     };
+    const RegVar fieldCount{call, v0}; // v0, role 2,4,7,10,17,20,21
+    const RegVar secondSfxHandle{call, v1}; // v1, role 5
+    const RegVar thirdSfxHandle{call, v1}; // v1, role 18
+    const RegVar enable{call, a1}; // a1, role 0
     const RegVar shellSound{call, s0}; // s0
     uint32_t self = shellSound; // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -19446,7 +19558,7 @@ TMB_ROUTINE(0x1797f8, "updateShellSFXSoundSample__10ShellSoundi", calls, none)
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
     call.move(s0, a0);
     self = shellSound;
-    if (call.reg64(a1) == 0)
+    if (enable.full() == 0)
         goto off;
     sfxHandle8 = as<ShellSound>(self)->sfxHandle[0];
     call.leave(v0, sfxHandle8);
@@ -19460,22 +19572,22 @@ TMB_ROUTINE(0x1797f8, "updateShellSFXSoundSample__10ShellSoundi", calls, none)
     firstStamped:
         {
             const uint32_t gShellSFXBank = sdata->gShellSFXBank;
-            as<ShellSound>(self)->sfxStartField = call.reg(v0);
+            as<ShellSound>(self)->sfxStartField = fieldCount;
             as<ShellSound>(self)->sfxHandle[0] = 0xffffffffu;
             const uint64_t data = shellSound.full();
             call.leave64(v1, 0xffffffffffffffffull);
             if (call.callGuest(8, kSndPlaySoundVolPanPMPBCB, kFirstStarted, {argIn(a0, gShellSFXBank), argIn(a1, 8), argIn(a2, 0x400), argIn(a3, 0), argIn(t0, 0), argIn(t1, 0), argIn(t2, 0x1869d0u), argIn64(t3, data)})) return;
         }
     firstStarted:
-        call.leave(v1, as<ShellSound>(self)->sfxHandle[1]);
+        secondSfxHandle = as<ShellSound>(self)->sfxHandle[1];
     }
-    if (call.reg64(v1) == 0)
+    if (secondSfxHandle.full() == 0)
     {
          if (call.callGuest(8, kTimerGetFieldCount, kSecondStamped)) return;
     secondStamped:
         {
             const uint32_t gShellSFXBank2 = sdata->gShellSFXBank;
-            as<ShellSound>(self)->sfxStartField = call.reg(v0);
+            as<ShellSound>(self)->sfxStartField = fieldCount;
             as<ShellSound>(self)->sfxHandle[1] = 0xffffffffu;
             const uint32_t data2 = self + 4;
             call.leave64(v1, 0xffffffffffffffffull);
@@ -19504,7 +19616,7 @@ TMB_ROUTINE(0x1797f8, "updateShellSFXSoundSample__10ShellSoundi", calls, none)
     riseNow:
         {
             const uint32_t sfxStartField = as<ShellSound>(self)->sfxStartField;
-            fieldsSinceStart = call.reg(v0) - sfxStartField;
+            fieldsSinceStart = fieldCount - sfxStartField;
             isRising = static_cast<int64_t>(wide(fieldsSinceStart)) < 360;
             call.leave(v0, isRising);
             call.leave(v1, fieldsSinceStart);
@@ -19545,7 +19657,7 @@ third:
          if (call.callGuest(8, kTimerGetFieldCount, kThirdStamped)) return;
     thirdStamped:
         {
-            as<ShellSound>(self)->sfxStartField = call.reg(v0);
+            as<ShellSound>(self)->sfxStartField = fieldCount;
             const uint32_t thirdHandleAt = self + 8;
             as<ShellSound>(self)->sfxHandle[2] = 0xffffffffu;
             const uint32_t gShellSFXBank3 = sdata->gShellSFXBank;
@@ -19611,12 +19723,12 @@ off:
     {
         if (call.reg64(v1) != 0)
             goto stopping;
-        call.leave(v1, as<ShellSound>(self)->sfxHandle[2]);
+        thirdSfxHandle = as<ShellSound>(self)->sfxHandle[2];
     }
     call.leave64(ra, as<ShellSoundUpdateShellSFXSoundSampleFrame>(call.sp())->savedRa);
-    if (call.reg64(v1) == call.reg64(v0))
+    if (thirdSfxHandle.full() == call.reg64(v0))
         goto restore;
-    if (call.reg64(v1) == 0)
+    if (thirdSfxHandle.full() == 0)
     {
         savedS02 = as<ShellSoundUpdateShellSFXSoundSampleFrame>(call.sp())->savedS0;
         shellSound.setFull(savedS02);
@@ -19638,7 +19750,7 @@ stopping:
          if (call.callGuest(8, kTimerGetFieldCount, kFirstStopStamped)) return;
     firstStopStamped:
         // type: s0 ShellSound
-        as<ShellSound>(self)->sfxStopField = call.reg(v0);
+        as<ShellSound>(self)->sfxStopField = fieldCount;
     }
 stopSecond:
     {
@@ -19657,7 +19769,7 @@ stopSecond:
          if (call.callGuest(8, kTimerGetFieldCount, kSecondStopStamped)) return;
     secondStopStamped:
         // type: s0 ShellSound
-        as<ShellSound>(self)->sfxStopField = call.reg(v0);
+        as<ShellSound>(self)->sfxStopField = fieldCount;
     }
 fade:
      if (call.callGuest(8, kTimerGetFieldCount, kFadeNow)) return;
@@ -19665,7 +19777,7 @@ fadeNow:
     // type: s0 ShellSound
     {
         const uint32_t sfxStopField = as<ShellSound>(self)->sfxStopField;
-        const uint32_t fieldsSinceStop = call.reg(v0) - sfxStopField;
+        const uint32_t fieldsSinceStop = fieldCount - sfxStopField;
         isFading = static_cast<int64_t>(wide(fieldsSinceStop)) < 120;
         call.leave(v0, isFading);
         call.leave(v1, fieldsSinceStop);
@@ -19772,6 +19884,7 @@ TMB_ROUTINE(0x17df18, "updateElevatorSound__13ElevatorSound", calls, none)
     {
         kTerminateLoop = 0x186a10, kCalcDualMonoMixVolPan = 0x186b10, kSndPlaySoundVolPanPMPBA = 0x1bb8d0, kSndSetSoundParamsA = 0x1bbd10, kAnimationGetCurrentFrame = 0x1be048, kDpadd = 0x217f58, kDpmul = 0x218018, kDpdiv = 0x2182c0, kDptofp = 0x2187e8, kFptodp = 0x219b38, kFirstFrame = 0x17df40, kAfterFptodp1 = 0x17df84, kAfterDpdiv1 = 0x17df94, kAfterDpmul1 = 0x17dfa4, kAfterDpadd1 = 0x17dfb4, kFirstHeight = 0x17dfbc, kFirstMixed = 0x17dfdc, kFirstUpdated = 0x17e000, kFirstEnded = 0x17e01c, kFirstStopPlayed = 0x17e038, kFirstTopMixed = 0x17e078, kFirstTopPlayed = 0x17e094, kSecondFrame = 0x17e0a0, kAfterFptodp2 = 0x17e0ec, kAfterDpdiv2 = 0x17e0fc, kAfterDpmul2 = 0x17e10c, kAfterDpadd2 = 0x17e11c, kSecondHeight = 0x17e124, kSecondMixed = 0x17e144, kSecondUpdated = 0x17e168, kSecondEnded = 0x17e184, kSecondStopPlayed = 0x17e1a0, kSecondTopMixed = 0x17e1e4, kSecondTopPlayed = 0x17e200
     };
+    const RegVar loopHandle{call, v1}; // v1, role 2,15
     const RegVar elevatorSound{call, s1}; // s1, role 1
     const RegVar elevatorFrame{call, s0}; // s0
     uint32_t frame = elevatorFrame; // what s0 holds (a resume re-enters here)
@@ -19851,7 +19964,7 @@ firstFrame:
         asInt = bozo::ps2f::toInt(f[0]);
         f[1] = asInt;
         const uint32_t elevator0Frame = asInt;
-        call.leave(v1, elevator0Loop);
+        loopHandle = elevator0Loop;
         elevatorFrame = elevator0Frame;
         frame = elevatorFrame;
     }
@@ -19861,7 +19974,7 @@ firstFrame:
         if (c)
             goto firstTop;
     }
-    if (call.reg64(v1) != 0)
+    if (loopHandle.full() != 0)
     {
         {
             const uint32_t cminus386_939 = 0xc3c17831u; // -386.939f
@@ -19958,7 +20071,7 @@ secondFrame:
         asInt2 = bozo::ps2f::toInt(f[0]);
         f[1] = asInt2;
         const uint32_t elevator1Frame = asInt2;
-        call.leave(v1, elevator1Loop);
+        loopHandle = elevator1Loop;
         elevatorFrame = elevator1Frame;
         frame = elevatorFrame;
     }
@@ -19968,7 +20081,7 @@ secondFrame:
         if (c)
             goto secondTop;
     }
-    if (call.reg64(v1) != 0)
+    if (loopHandle.full() != 0)
     {
         pointX2 = 0x43c4fc08u; // 393.969f
         f[1] = pointX2;
@@ -20081,6 +20194,7 @@ TMB_ROUTINE(0x184318, "requestScream__19AmbientSoundManageriP8_fvector", calls, 
     {
         kSetState = 0x184ca8, kAfterSetState1 = 0x18444c, kAfterSetState2 = 0x18446c, kAfterSetState3 = 0x18448c, kAfterSetState4 = 0x1844ac, kAfterSetState5 = 0x1844cc, kAfterSetState6 = 0x1844ec, kAfterSetState7 = 0x18450c, kAfterSetState8 = 0x18452c, kAfterSetState9 = 0x18454c, kAfterSetState10 = 0x18456c, kAfterSetState11 = 0x18458c, kAfterSetState12 = 0x1845ac, kAfterSetState13 = 0x1845cc, kAfterSetState14 = 0x1845ec, kAfterSetState15 = 0x18460c
     };
+    const RegVar car{call, a1}; // a1, role 0
     const RegVar screamPosition{call, s1}; // s1
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t fVector = screamPosition; // what s1 holds (a resume re-enters here)
@@ -20131,17 +20245,17 @@ TMB_ROUTINE(0x184318, "requestScream__19AmbientSoundManageriP8_fvector", calls, 
         self = call.reg(s0);
         screamPosition.setFull(where);
     }
-    if (call.reg64(a1) == 0x100ull)
+    if (car.full() == 0x100ull)
         goto car100;
-    call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 257);
+    call.leave(v0, static_cast<int64_t>(car.full()) < 257);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x80);
         if (!c)
         {
             {
-                const bool c = call.reg64(a1) == 0x80ull;
-                call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 129);
+                const bool c = car.full() == 0x80ull;
+                call.leave(v0, static_cast<int64_t>(car.full()) < 129);
                 if (c)
                     goto car80;
             }
@@ -20151,8 +20265,8 @@ TMB_ROUTINE(0x184318, "requestScream__19AmbientSoundManageriP8_fvector", calls, 
                 if (!c)
                 {
                     {
-                        const bool c = call.reg64(a1) == 0x40ull;
-                        call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 65);
+                        const bool c = car.full() == 0x40ull;
+                        call.leave(v0, static_cast<int64_t>(car.full()) < 65);
                         if (c)
                             goto car40;
                     }
@@ -20162,7 +20276,7 @@ TMB_ROUTINE(0x184318, "requestScream__19AmbientSoundManageriP8_fvector", calls, 
                         if (!c)
                         {
                             call.leave64(ra, as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedRa);
-                            if (call.reg64(a1) == 0x20ull)
+                            if (car.full() == 0x20ull)
                                 goto car20;
                             savedS12 = as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedS1;
                             screamPosition.setFull(savedS12);
@@ -20174,7 +20288,7 @@ TMB_ROUTINE(0x184318, "requestScream__19AmbientSoundManageriP8_fvector", calls, 
                     }
                     call.leave(v0, 0x60);
                     call.leave64(ra, as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedRa);
-                    if (call.reg64(a1) == 0x60ull)
+                    if (car.full() == 0x60ull)
                         goto car60;
                     savedS13 = as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedS1;
                     screamPosition.setFull(savedS13);
@@ -20185,8 +20299,8 @@ TMB_ROUTINE(0x184318, "requestScream__19AmbientSoundManageriP8_fvector", calls, 
                 }
             }
             {
-                const bool c = call.reg64(a1) == 0xc0ull;
-                call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 193);
+                const bool c = car.full() == 0xc0ull;
+                call.leave(v0, static_cast<int64_t>(car.full()) < 193);
                 if (c)
                     goto carC0;
             }
@@ -20196,7 +20310,7 @@ TMB_ROUTINE(0x184318, "requestScream__19AmbientSoundManageriP8_fvector", calls, 
                 if (!c)
                 {
                     call.leave64(ra, as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedRa);
-                    if (call.reg64(a1) == 0xa0ull)
+                    if (car.full() == 0xa0ull)
                         goto carA0;
                     savedS14 = as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedS1;
                     screamPosition.setFull(savedS14);
@@ -20208,7 +20322,7 @@ TMB_ROUTINE(0x184318, "requestScream__19AmbientSoundManageriP8_fvector", calls, 
             }
             call.leave(v0, 0xe0);
             call.leave64(ra, as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedRa);
-            if (call.reg64(a1) == 0xe0ull)
+            if (car.full() == 0xe0ull)
                 goto carE0;
             savedS15 = as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedS1;
             screamPosition.setFull(savedS15);
@@ -20219,8 +20333,8 @@ TMB_ROUTINE(0x184318, "requestScream__19AmbientSoundManageriP8_fvector", calls, 
         }
     }
     {
-        const bool c = call.reg64(a1) == 0x180ull;
-        call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 385);
+        const bool c = car.full() == 0x180ull;
+        call.leave(v0, static_cast<int64_t>(car.full()) < 385);
         if (c)
             goto car180;
     }
@@ -20230,8 +20344,8 @@ TMB_ROUTINE(0x184318, "requestScream__19AmbientSoundManageriP8_fvector", calls, 
         if (!c)
         {
             {
-                const bool c = call.reg64(a1) == 0x140ull;
-                call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 321);
+                const bool c = car.full() == 0x140ull;
+                call.leave(v0, static_cast<int64_t>(car.full()) < 321);
                 if (c)
                     goto car140;
             }
@@ -20241,7 +20355,7 @@ TMB_ROUTINE(0x184318, "requestScream__19AmbientSoundManageriP8_fvector", calls, 
                 if (!c)
                 {
                     call.leave64(ra, as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedRa);
-                    if (call.reg64(a1) == 0x120ull)
+                    if (car.full() == 0x120ull)
                         goto car120;
                     savedS16 = as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedS1;
                     screamPosition.setFull(savedS16);
@@ -20253,7 +20367,7 @@ TMB_ROUTINE(0x184318, "requestScream__19AmbientSoundManageriP8_fvector", calls, 
             }
             call.leave(v0, 0x160);
             call.leave64(ra, as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedRa);
-            if (call.reg64(a1) == 0x160ull)
+            if (car.full() == 0x160ull)
                 goto car160;
             savedS17 = as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedS1;
             screamPosition.setFull(savedS17);
@@ -20264,8 +20378,8 @@ TMB_ROUTINE(0x184318, "requestScream__19AmbientSoundManageriP8_fvector", calls, 
         }
     }
     {
-        const bool c = call.reg64(a1) == 0x1c0ull;
-        call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 449);
+        const bool c = car.full() == 0x1c0ull;
+        call.leave(v0, static_cast<int64_t>(car.full()) < 449);
         if (c)
             goto car1c0;
     }
@@ -20275,7 +20389,7 @@ TMB_ROUTINE(0x184318, "requestScream__19AmbientSoundManageriP8_fvector", calls, 
         if (!c)
         {
             call.leave64(ra, as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedRa);
-            if (call.reg64(a1) == 0x1a0ull)
+            if (car.full() == 0x1a0ull)
                 goto car1a0;
             savedS18 = as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedS1;
             screamPosition.setFull(savedS18);
@@ -20287,7 +20401,7 @@ TMB_ROUTINE(0x184318, "requestScream__19AmbientSoundManageriP8_fvector", calls, 
     }
     call.leave(v0, 0x1e0);
     call.leave64(ra, as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedRa);
-    if (call.reg64(a1) == 0x1e0ull)
+    if (car.full() == 0x1e0ull)
         goto car1e0;
     savedS19 = as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedS1;
     screamPosition.setFull(savedS19);
@@ -20523,6 +20637,10 @@ TMB_ROUTINE(0x186348, "playRigidDebrisSoundBounce__16RigidDebrisSoundP8_fvectori
     {
         kCalcDualMonoMixVolPan = 0x186b10, kSndPlaySoundVolPanPMPBA = 0x1bb8d0, kTimerGetFieldCount = 0x1f6a48, kDpmul = 0x218018, kDpdiv = 0x2182c0, kDpcmp = 0x218540, kLitodp = 0x218590, kDptoli = 0x218648, kFptodp = 0x219b38, kNow = 0x186384, kAfterLitodp1 = 0x18639c, kAfterDpcmp1 = 0x1863ac, kAfterLitodp2 = 0x1863e4, kAfterDpcmp2 = 0x1863f4, kAfterLitodp3 = 0x186428, kAfterDpcmp3 = 0x186438, kAfterLitodp4 = 0x18646c, kAfterDpcmp4 = 0x18647c, kStamped = 0x1864a8, kMixed = 0x1864c8, kAfterLitodp5 = 0x18652c, kAfterFptodp1 = 0x186538, kAfterDpdiv1 = 0x186548, kAfterDpmul1 = 0x186554, kAfterDptoli1 = 0x18655c, kAfterLitodp6 = 0x18659c, kAfterFptodp2 = 0x1865a8, kAfterDpdiv2 = 0x1865b8, kAfterDpmul2 = 0x1865c4, kAfterDptoli2 = 0x1865cc, kPlayed = 0x1865ec, kAfterLitodp7 = 0x186618, kAfterFptodp3 = 0x186624, kAfterDpdiv3 = 0x186634, kAfterDpmul3 = 0x186640, kAfterDptoli3 = 0x186648, kPlayed3 = 0x186668
     };
+    const RegVar fieldCount{call, v0}; // v0, role 2,17
+    const RegVar gapCompare{call, v0}; // v0, role 4,9,13,16
+    const RegVar scaledVolume{call, v0}; // v0, role 28,34,40
+    const RegVar gameDataPage{call, v0}; // v0, role 29
     const RegVar kindArg{call, s0}; // s0, role 1
     const RegVar bounceGap{call, s1}; // s1, role 1
     uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
@@ -20612,7 +20730,7 @@ TMB_ROUTINE(0x186348, "playRigidDebrisSoundBounce__16RigidDebrisSoundP8_fvectori
 now:
     {
         const uint32_t lastStamp = as<RigidDebrisSound>(self)->lastStamp;
-        const uint32_t fieldsSinceBounce = call.reg(v0) - lastStamp;
+        const uint32_t fieldsSinceBounce = fieldCount - lastStamp;
         call.leave(v1, lastStamp);
         call.leave(a0, 0x1a93);
         bounceGap = fieldsSinceBounce;
@@ -20628,7 +20746,7 @@ now:
         }
     afterDpcmp1:
         {
-            const bool c = static_cast<int64_t>(call.reg64(v0)) <= 0;
+            const bool c = static_cast<int64_t>(gapCompare.full()) <= 0;
             call.leave(v0, 0x1a92);
             if (c)
                 goto kind92;
@@ -20656,7 +20774,7 @@ afterLitodp2:
     }
 afterDpcmp2:
     {
-        const bool c = static_cast<int64_t>(call.reg64(v0)) <= 0;
+        const bool c = static_cast<int64_t>(gapCompare.full()) <= 0;
         call.leave(v0, 0x1a91);
         if (!c)
         {
@@ -20683,7 +20801,7 @@ afterLitodp3:
     }
 afterDpcmp3:
     {
-        const bool c = static_cast<int64_t>(call.reg64(v0)) <= 0;
+        const bool c = static_cast<int64_t>(gapCompare.full()) <= 0;
         call.leave(v0, 0x1a90);
         if (!c)
         {
@@ -20707,7 +20825,7 @@ afterLitodp4:
     }
 afterDpcmp4:
     call.leave64(ra, as<RigidDebrisSoundPlayRigidDebrisSoundBounceFrame>(call.sp())->savedRa);
-    if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+    if (static_cast<int64_t>(gapCompare.full()) <= 0)
         goto restore;
     call.leave(at, 0x42f00000); // 120.0f
     speedLimit = 0x42f00000u;
@@ -20720,7 +20838,7 @@ afterDpcmp4:
 bounce:
      if (call.callGuest(8, kTimerGetFieldCount, kStamped)) return;
 stamped:
-    as<RigidDebrisSound>(self)->lastStamp = call.reg(v0);
+    as<RigidDebrisSound>(self)->lastStamp = fieldCount;
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kMixed, {argIn64(a0, call.reg64(s3)), argIn(a1, 0x41), argIn(a2, 0x258), argIn64(a3, call.reg64(sp)), argIn64(t0, call.reg64(sp) | 0x4ull), argIn(t1, 0)})) return;
 mixed:
     volume = as<RigidDebrisSoundPlayRigidDebrisSoundBounceFrame>(call.sp())->volume;
@@ -20776,13 +20894,13 @@ general:
     afterDpmul1:
         if (call.callGuest(8, kDptoli, kAfterDptoli1, {argIn64(a0, call.reg64(v0))})) return;
     afterDptoli1:
-        as<RigidDebrisSoundPlayRigidDebrisSoundBounceFrame>(call.sp())->volume = call.reg(v0);
+        as<RigidDebrisSoundPlayRigidDebrisSoundBounceFrame>(call.sp())->volume = scaledVolume;
         call.move(a2, v0);
-        call.leave(v0, 0x480000);
+        gameDataPage = 0x480000;
     }
     call.leave(a3, as<RigidDebrisSoundPlayRigidDebrisSoundBounceFrame>(call.sp())->pan);
     // type: v0 GameData 0x24b300
-    call.leave(a0, element<&GameData::gGeneralBank>(call.reg(v0) + 0x60e0));
+    call.leave(a0, element<&GameData::gGeneralBank>(gameDataPage + 0x60e0));
     call.leave(a1, 0x17);
     goto play;
 level4:
@@ -20809,7 +20927,7 @@ level4:
     afterDpmul2:
         if (call.callGuest(8, kDptoli, kAfterDptoli2, {argIn64(a0, call.reg64(v0))})) return;
     afterDptoli2:
-        as<RigidDebrisSoundPlayRigidDebrisSoundBounceFrame>(call.sp())->volume = call.reg(v0);
+        as<RigidDebrisSoundPlayRigidDebrisSoundBounceFrame>(call.sp())->volume = scaledVolume;
         call.move(a2, v0);
         call.leave(a3, as<RigidDebrisSoundPlayRigidDebrisSoundBounceFrame>(call.sp())->pan);
     }
@@ -20844,7 +20962,7 @@ level3:
     afterDpmul3:
         if (call.callGuest(8, kDptoli, kAfterDptoli3, {argIn64(a0, call.reg64(v0))})) return;
     afterDptoli3:
-        as<RigidDebrisSoundPlayRigidDebrisSoundBounceFrame>(call.sp())->volume = call.reg(v0);
+        as<RigidDebrisSoundPlayRigidDebrisSoundBounceFrame>(call.sp())->volume = scaledVolume;
         call.move(a2, v0);
         call.leave(a3, as<RigidDebrisSoundPlayRigidDebrisSoundBounceFrame>(call.sp())->pan);
     }
@@ -43694,6 +43812,8 @@ TMB_ROUTINE(0x176d28, "updateWindSound__9WindSound", calls, none)
     {
         kSoundStopSound = 0x1869e0, kSndPlaySoundVolPanPMPBCB = 0x1bb918, kSndSetSoundParamsA = 0x1bbd10, kMathfRandf = 0x1dc1d0, kMathfRand = 0x1dc248, kTimerGetFieldCount = 0x1f6a48, kGustANow = 0x176e6c, kGustALength = 0x176ebc, kGustAStamped = 0x176ec4, kGustAPitch = 0x176ed4, kGustAVolume = 0x176f18, kGustBNow = 0x176f50, kGustBLength = 0x176fa0, kGustBStamped = 0x176fa8, kGustBPitch = 0x176fb8, kGustBVolume = 0x176ffc, kSingleStopped = 0x177358, kPairFirstStopped = 0x177380, kPairStopped = 0x1773a4, kSingleSet = 0x1775e0, kPair8Started = 0x177648, kPair9Started = 0x1776a8, kPair1Started = 0x177714, kPair0Started = 0x177780, kPair4Started = 0x1777ec, kPair14Started = 0x177850, kPair3Started = 0x1778b4, kPair10Started = 0x177914, kStarted = 0x17793c, kPairFirstSet = 0x177980, kDone = 0x1779ac, kClearLoop = 0x176db8, kMark3Loop = 0x177118, kMark0Loop = 0x177198, kMark1Loop = 0x177210, kPanLoop = 0x177288
     };
+    const RegVar fieldCount{call, v0}; // v0, role 7,11,18,22
+    const RegVar markFlag{call, v0}; // v0, role 50,51,52,53
     const RegVar levelNumber{call, s0}; // s0, role 1
     const RegVar markArray{call, s1}; // s1, role 1
     const RegVar callbackPage{call, s1}; // s1, role 10
@@ -43897,7 +44017,7 @@ gusts:
             const uint32_t longGustStart = as<WindSound>(self)->longGustStart;
             longGustSeconds2 = as<WindSound>(self)->longGustSeconds;
             f[2] = 0x42700000u;
-            const uint32_t fieldsSinceLongGust = call.reg(v0) - longGustStart;
+            const uint32_t fieldsSinceLongGust = fieldCount - longGustStart;
             f[1] = bozo::ps2f::fromInt(fieldsSinceLongGust);
             f[0] = bozo::fmul(ctx, longGustSeconds2, 0x42700000u);
             call.leave(at, 0x42700000);
@@ -43927,7 +44047,7 @@ gusts:
         gustAStamped:
             call.leave(a0, as<WindSound>(self)->longPitchLowest);
             call.leave(a1, as<WindSound>(self)->longPitchHighest);
-            as<WindSound>(self)->longGustStart = call.reg(v0);
+            as<WindSound>(self)->longGustStart = fieldCount;
             if (call.callGuest(8, kMathfRand, kGustAPitch)) return;
         gustAPitch:
             {
@@ -43987,7 +44107,7 @@ gusts:
             const uint32_t shortGustStart = as<WindSound>(self)->shortGustStart;
             shortGustSeconds2 = as<WindSound>(self)->shortGustSeconds;
             f[2] = 0x42700000u;
-            const uint32_t fieldsSinceShortGust = call.reg(v0) - shortGustStart;
+            const uint32_t fieldsSinceShortGust = fieldCount - shortGustStart;
             f[1] = bozo::ps2f::fromInt(fieldsSinceShortGust);
             f[0] = bozo::fmul(ctx, shortGustSeconds2, 0x42700000u);
             call.leave(at, 0x42700000);
@@ -44017,7 +44137,7 @@ gusts:
         gustBStamped:
             call.leave(a0, as<WindSound>(self)->shortPitchLowest);
             call.leave(a1, as<WindSound>(self)->shortPitchHighest);
-            as<WindSound>(self)->shortGustStart = call.reg(v0);
+            as<WindSound>(self)->shortGustStart = fieldCount;
             if (call.callGuest(8, kMathfRand, kGustBPitch)) return;
         gustBPitch:
             {
@@ -44358,8 +44478,8 @@ pan:
 panLoop:
     if (call.reg64(a0) == 0)
     {
-        call.leave(v0, call.read<uint32_t>(markArray));
-        if (call.reg64(v0) == 0)
+        markFlag = call.read<uint32_t>(markArray);
+        if (markFlag.full() == 0)
         {
             call.leave(s4, 1);
             goto panNext;
@@ -44367,8 +44487,8 @@ panLoop:
     }
     if (call.reg64(a0) == call.reg64(a1))
     {
-        call.leave(v0, call.read<uint32_t>(markArray + 4));
-        if (call.reg64(v0) != 0)
+        markFlag = call.read<uint32_t>(markArray + 4);
+        if (markFlag.full() != 0)
             goto panThird;
         call.leave(s3, 1);
         goto panNext;
@@ -44376,8 +44496,8 @@ panLoop:
 panThird:
     if (call.reg64(a0) == call.reg64(t1))
     {
-        call.leave(v0, call.read<uint32_t>(markArray + 8));
-        if (call.reg64(v0) != 0)
+        markFlag = call.read<uint32_t>(markArray + 8);
+        if (markFlag.full() != 0)
             goto panFourth;
         call.leave(s4, 1);
         goto panNext;
@@ -44388,8 +44508,8 @@ panFourth:
         call.leave(a0, call.reg(a0) + 1);
         goto panCount;
     }
-    call.leave(v0, call.read<uint32_t>(markArray + 0xc));
-    if (call.reg64(v0) == 0)
+    markFlag = call.read<uint32_t>(markArray + 0xc);
+    if (markFlag.full() == 0)
         call.leave64(s3, call.reg64(a1));
 panNext:
     call.leave(a0, call.reg(a0) + 1);
@@ -45172,6 +45292,12 @@ TMB_ROUTINE(0x181b60, "updateAmbientSound__19AmbientSoundManager", calls, none)
     {
         kEvaluateStreamState = 0x1818f0, kEvaluateSFXState = 0x181928, kUpdateStream = 0x1819c8, kUpdateAmbientFadeoutState = 0x1829e0, kFadeBattleMusicIn = 0x182bf0, kUpdateRhythmFadeoutState = 0x182d40, kSetState = 0x184ca8, kUpdateSFXStreamingSound = 0x184cf8, kUpdateInteriorSFXStreamingSound = 0x1850a0, kUpdateErrantLoops = 0x185cb0, kSoundStopSound = 0x1869e0, kSndSoundIsStillPlayingCB = 0x1bba90, kSndSetSoundParamsA = 0x1bbd10, kSndPlayVAGStreamByLocCB = 0x1bc728, kSndContinueVAGStream = 0x1bc7c0, kSndSetReverbDepth = 0x1bcc10, kFontSpritePrintCenteredXY = 0x1c44d8, kMathfManhatDist = 0x1dbb28, kMathfRand = 0x1dc248, kTimerGetFieldCount = 0x1f6a48, kSprintf = 0x21d6f0, kErrantLoopsUpdated = 0x181ba0, kReverbSet = 0x181c04, kReverbCleared = 0x181c54, kStreamUpdated = 0x181d3c, kStreamEvaluated = 0x181d4c, kLevel3StreamUpdated = 0x181d6c, kLevel3StreamEvaluated = 0x181d78, kIndexedStreamUpdated = 0x181d94, kIndexedStreamEvaluated = 0x181dac, kLevel20StreamUpdated = 0x181dc4, kLevel20StreamEvaluated = 0x181dd0, kSfx6e0Updated = 0x181dfc, kSfx6e0Evaluated = 0x181e08, kSfxA00Updated = 0x181e20, kSfxA60Updated = 0x181e38, kSfxPickEvaluated = 0x181e44, kSfxAc0Updated = 0x181e54, kSfxAc0Evaluated = 0x181e60, kSfxRepicked = 0x181e90, kSfx9a0Updated = 0x181e9c, kSfx9a0Evaluated = 0x181ea8, kSfxB20Updated = 0x181eb0, kSfxB20Evaluated = 0x181ebc, kSfx820Updated = 0x181ec4, kSfx820Evaluated = 0x181ed0, kInteriorB80Updated = 0x181ed8, kInteriorB80Evaluated = 0x181ee4, kInterior880Updated = 0x181efc, kInterior8e0Updated = 0x181f14, kInteriorPickEvaluated = 0x181f20, kInterior940Updated = 0x181f30, kInterior940Evaluated = 0x181f3c, kInteriorRepicked = 0x181f70, kSfxCa0Updated = 0x181f80, kSfxCa0Evaluated = 0x181f8c, kInteriorD00Updated = 0x181f94, kSfxBe0Reset = 0x181fec, kSfxBe0Updated = 0x181ff4, kSfxBe0Evaluated = 0x182000, kSfx740Updated = 0x182008, kSfx740Evaluated = 0x182014, kInteriorC40Updated = 0x18201c, kLevel15Sfx740Updated = 0x18202c, kSfxLastEvaluated = 0x182038, kLevel16InteriorUpdated = 0x182048, kSfxDone = 0x182054, kStream640Updated = 0x182064, kStream640Evaluated = 0x182070, kStream690Updated = 0x18207c, kStream690Evaluated = 0x182088, kHunterMeasured = 0x18216c, kHunterBattleStamped = 0x18218c, kMeasured = 0x1821b4, kBattleStamped = 0x1821d4, kBattleNow = 0x182390, kRhythmStartStamped = 0x1823f0, kRhythmStarted = 0x182444, kRhythmContinued = 0x18246c, kRhythmContinueStamped = 0x182474, kRhythmChecked = 0x1824a8, kRhythmRestartStamped = 0x1824c0, kRhythmFadeNow = 0x18252c, kRhythmVolumeSet = 0x1825c0, kAmbientFadedOut = 0x1825cc, kRhythmFadedOut = 0x1825dc, kAmbientStartStamped = 0x1825fc, kAmbientStarted = 0x18264c, kAmbientContinued = 0x182674, kAmbientContinueStamped = 0x18267c, kAmbientChecked = 0x1826b0, kAmbientRestartStamped = 0x1826c8, kAmbientFadeNow = 0x182734, kAmbientVolumeSet = 0x1827c8, kBattleAmbientFaded = 0x1827f0, kBattleRhythmFaded = 0x1827fc, kBattleMusicFaded = 0x182804, kPlainAmbientStarted = 0x182874, kPlainAmbientChecked = 0x1828b0, kRhythmStopped = 0x1828dc, kAmbientStopped = 0x182900, kTrack7a8Stopped = 0x182924, kAmbientVolumeFormatted = 0x182940, kAmbientVolumePrinted = 0x182954, kRhythmVolumeFormatted = 0x182968, kVolumesPrinted = 0x18297c, kStreams = 0x181d30, kBattleCars = 0x1820d0, kBattlePlayers = 0x1820b8, kCountPlayers = 0x182298, kClearIds = 0x182990, kSfxLevel0 = 0x181df4, kSfxLevel2 = 0x181f78, kSfxLevel3 = 0x181f9c, kSfxLevel15 = 0x182024, kSfxLevel16 = 0x182040
     };
+    const RegVar randomPick{call, v0}; // v0, role 32,49
+    const RegVar fieldCount{call, v0}; // v0, role 79,82,114,117,122,127,129,138,143,148,151
+    const RegVar livesLeft{call, v0}; // v0, role 94
+    const RegVar idsLeft{call, v1}; // v1, role 139
+    const RegVar pickIndex{call, a1}; // a1, role 11
+    const RegVar pickOffset{call, a1}; // a1, role 12,15
     const RegVar streamCursor{call, s0}; // s0, role 1
     const RegVar battlePlayer{call, s0}; // s0, role 4
     const RegVar thisManager{call, s1}; // s1, role 1
@@ -45552,13 +45678,13 @@ streams:
     level3StreamUpdated:
         if (call.callGuest(8, kEvaluateStreamState, kLevel3StreamEvaluated, {argIn64(a1, level3Stream.full()), argIn64(a0, thisManager.full())})) return;
     level3StreamEvaluated:
-        call.leave(a1, fieldAt<&AmbientSoundManager::ambientStreamPick>(self));
+        pickIndex = fieldAt<&AmbientSoundManager::ambientStreamPick>(self);
     }
     call.leave(s0, 0x50);
     call.move(a0, s1);
-    call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), 0x50u));
+    pickOffset.setFull(bozo::mult(ctx->hi, ctx->lo, pickIndex, 0x50u));
     {
-        const uint32_t pickedOffset = call.reg(a1) + 0x500;
+        const uint32_t pickedOffset = pickOffset + 0x500;
         const uint32_t stream = self + pickedOffset;
         if (call.callGuest(8, kUpdateStream, kIndexedStreamUpdated, {argIn(a1, stream)})) return;
     }
@@ -45566,9 +45692,9 @@ indexedStreamUpdated:
     ambientStreamPick = fieldAt<&AmbientSoundManager::ambientStreamPick>(self);
     call.leave(a1, ambientStreamPick);
     call.move(a0, s1);
-    call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, ambientStreamPick, call.reg(s0)));
+    pickOffset.setFull(bozo::mult(ctx->hi, ctx->lo, ambientStreamPick, call.reg(s0)));
     {
-        const uint32_t pickedOffset2 = call.reg(a1) + 0x500;
+        const uint32_t pickedOffset2 = pickOffset + 0x500;
         const uint32_t stream2 = self + pickedOffset2;
         if (call.callGuest(8, kEvaluateStreamState, kIndexedStreamEvaluated, {argIn(a1, stream2)})) return;
     }
@@ -45666,7 +45792,7 @@ sfxRepick:
             goto sfxRest;
         if (call.callGuest(8, kMathfRand, kSfxRepicked, {argIn(a1, 3)})) return;
     sfxRepicked:
-        fieldAt<&AmbientSoundManager::hoodSfxPick>(self + 0x7cc) = call.reg(v0);
+        fieldAt<&AmbientSoundManager::hoodSfxPick>(self + 0x7cc) = randomPick;
     }
 sfxRest:
     if (call.callGuest(8, kUpdateSFXStreamingSound, kSfx9a0Updated, {argIn(a0, as<AmbientSoundManagerUpdateAmbientSoundFrame>(call.sp())->sfx9a0)})) return;
@@ -45733,7 +45859,7 @@ interiorRepick:
     }
     if (call.callGuest(8, kMathfRand, kInteriorRepicked, {argIn(a0, 1), argIn(a1, 3)})) return;
 interiorRepicked:
-    fieldAt<&AmbientSoundManager::asylumSfxPick>(self + 0x7c8) = call.reg(v0);
+    fieldAt<&AmbientSoundManager::asylumSfxPick>(self + 0x7c8) = randomPick;
     goto sfxDone;
 sfxLevel2:
     if (call.callGuest(8, kUpdateSFXStreamingSound, kSfxCa0Updated, {argIn(a0, as<AmbientSoundManagerUpdateAmbientSoundFrame>(call.sp())->sfxCa0)})) return;
@@ -45935,7 +46061,7 @@ hunterMeasured:
 hunterBattleStamped:
     call.leave(a0, 1);
     as<AmbientSoundManagerUpdateAmbientSoundFrame>(call.sp())->inBattle = 1u;
-    fieldAt<&AmbientSoundManager::lastBattleField>(self + 0x7d8) = call.reg(v0);
+    fieldAt<&AmbientSoundManager::lastBattleField>(self + 0x7d8) = fieldCount;
     goto playerDone;
 distance:
     {
@@ -45963,7 +46089,7 @@ measured:
     battleStamped:
         call.leave(t1, 1);
         as<AmbientSoundManagerUpdateAmbientSoundFrame>(call.sp())->inBattle = 1u;
-        fieldAt<&AmbientSoundManager::lastBattleField>(self + 0x7d8) = call.reg(v0);
+        fieldAt<&AmbientSoundManager::lastBattleField>(self + 0x7d8) = fieldCount;
         goto playerDone;
     }
 nextCarLoad:
@@ -46067,11 +46193,11 @@ countEntries:
             }
             else
             {
-                call.leave(v0, element<&ShellInfo::playerLives>(call.reg(a1) + 0x2378));
+                livesLeft = element<&ShellInfo::playerLives>(call.reg(a1) + 0x2378);
             }
             {
                 const uint32_t playerCount = as<AmbientSoundManagerUpdateAmbientSoundFrame>(call.sp())->playerCount;
-                const uint32_t isAlive = int64_t(0) < static_cast<int64_t>(call.reg64(v0));
+                const uint32_t isAlive = int64_t(0) < static_cast<int64_t>(livesLeft.full());
                 const uint32_t nextLivesAt = call.reg(a0) + 4;
                 entriesLeft = call.reg(v1) - 0x1;
                 const uint32_t playerCount5 = isAlive + playerCount;
@@ -46214,7 +46340,7 @@ battleNow:
     {
         const uint32_t lastBattleField = fieldAt<&AmbientSoundManager::lastBattleField>(self + 0x7d8);
         inBattle = as<AmbientSoundManagerUpdateAmbientSoundFrame>(call.sp())->inBattle;
-        fieldsSinceBattle = call.reg(v0) - lastBattleField;
+        fieldsSinceBattle = fieldCount - lastBattleField;
         call.leave(v0, fieldsSinceBattle);
         call.leave(v1, lastBattleField);
         call.leave(a0, inBattle);
@@ -46257,7 +46383,7 @@ battleNow:
             const uint64_t rhythmTrackHigh = wide(rhythmTrack) << 32;
             const uint32_t rhythmMinVolume = fieldAt<&AmbientSoundManager::rhythmMinVolume>(self + 0x10);
             const uint64_t vagCallbackData = rhythmTrackHigh >> 32;
-            fieldAt<&AmbientSoundManager::rhythmFadeInStart>(self + 0x7e8) = call.reg(v0);
+            fieldAt<&AmbientSoundManager::rhythmFadeInStart>(self + 0x7e8) = fieldCount;
             fieldAt<&AmbientSoundManager::rhythmTrackHandle>(self + 0x7a4) = 0xffffffffu;
             as<AmbientSoundManagerUpdateAmbientSoundFrame>(call.sp())->vagCallback = 0x1869d0u;
             as<AmbientSoundManagerUpdateAmbientSoundFrame>(call.sp())->vagCallbackData = vagCallbackData;
@@ -46293,7 +46419,7 @@ rhythmPaused:
     rhythmContinueStamped:
         rhythmMinVolume5 = fieldAt<&AmbientSoundManager::rhythmMinVolume>(self + 0x10);
         call.leave(v1, rhythmMinVolume5);
-        fieldAt<&AmbientSoundManager::rhythmFadeInStart>(self + 0x7e8) = call.reg(v0);
+        fieldAt<&AmbientSoundManager::rhythmFadeInStart>(self + 0x7e8) = fieldCount;
         fieldAt<&AmbientSoundManager::rhythmVolume>(self + 0x1c) = rhythmMinVolume5;
     }
     else
@@ -46343,7 +46469,7 @@ rhythmPaused:
                         f[1] = asInt2;
                     }
                     const uint32_t rhythmFadeFields = asInt2;
-                    const uint32_t rhythmFadeStart = call.reg(v0) - rhythmFadeFields;
+                    const uint32_t rhythmFadeStart = fieldCount - rhythmFadeFields;
                     fieldAt<&AmbientSoundManager::rhythmFadeInStart>(self + 0x7e8) = rhythmFadeStart;
                     const uint32_t rhythmFadingIn = fieldAt<&AmbientSoundManager::rhythmFadingIn>(self + 0x7f4);
                     call.leave(at, 0x42700000);
@@ -46361,7 +46487,7 @@ rhythmPaused:
                 const uint32_t rhythmFadeInStart = fieldAt<&AmbientSoundManager::rhythmFadeInStart>(self + 0x7e8);
                 rhythmFadeUpRate2 = fieldAt<&AmbientSoundManager::rhythmFadeUpRate>(self + 0x2c);
                 f[0] = 0x42700000u;
-                const uint32_t fieldsSinceRhythmFade = call.reg(v0) - rhythmFadeInStart;
+                const uint32_t fieldsSinceRhythmFade = fieldCount - rhythmFadeInStart;
                 f[2] = bozo::ps2f::fromInt(fieldsSinceRhythmFade);
                 f[1] = bozo::fmul(ctx, rhythmFadeUpRate2, 0x42700000u);
                 call.leave(at, 0x42700000);
@@ -46435,7 +46561,7 @@ rhythmFadedOut:
             const uint32_t ambientTrackSectorR = fieldAt<&AmbientSoundManager::ambientTrackSectorR>(self + 0x7b0);
             const uint64_t vagCallbackData2 = ambientTrackHigh >> 32;
             const uint32_t ambientMinVolume = fieldAt<&AmbientSoundManager::ambientMinVolume>(self + 0x14);
-            fieldAt<&AmbientSoundManager::ambientFadeInStart>(self + 0x7e0) = call.reg(v0);
+            fieldAt<&AmbientSoundManager::ambientFadeInStart>(self + 0x7e0) = fieldCount;
             fieldAt<&AmbientSoundManager::ambientTrackHandle>(self + 0x7a0) = 0xffffffffu;
             as<AmbientSoundManagerUpdateAmbientSoundFrame>(call.sp())->vagCallback = 0x1869d0u;
             as<AmbientSoundManagerUpdateAmbientSoundFrame>(call.sp())->vagCallbackData = vagCallbackData2;
@@ -46471,7 +46597,7 @@ ambientPaused:
     ambientContinueStamped:
         ambientMinVolume5 = fieldAt<&AmbientSoundManager::ambientMinVolume>(self + 0x14);
         call.leave(v1, ambientMinVolume5);
-        fieldAt<&AmbientSoundManager::ambientFadeInStart>(self + 0x7e0) = call.reg(v0);
+        fieldAt<&AmbientSoundManager::ambientFadeInStart>(self + 0x7e0) = fieldCount;
         fieldAt<&AmbientSoundManager::ambientVolume>(self + 0x18) = ambientMinVolume5;
         goto track7a8Stopped;
     }
@@ -46520,7 +46646,7 @@ ambientChecked:
                 f[1] = asInt4;
             }
             const uint32_t ambientFadeFields = asInt4;
-            const uint32_t ambientFadeStart = call.reg(v0) - ambientFadeFields;
+            const uint32_t ambientFadeStart = fieldCount - ambientFadeFields;
             fieldAt<&AmbientSoundManager::ambientFadeInStart>(self + 0x7e0) = ambientFadeStart;
             const uint32_t ambientFadingIn = fieldAt<&AmbientSoundManager::ambientFadingIn>(self + 0x7f8);
             call.leave(at, 0x42700000);
@@ -46542,7 +46668,7 @@ ambientFadeNow:
         const uint32_t ambientFadeInStart = fieldAt<&AmbientSoundManager::ambientFadeInStart>(self + 0x7e0);
         ambientFadeUpRate2 = fieldAt<&AmbientSoundManager::ambientFadeUpRate>(self + 0x34);
         f[0] = 0x42700000u;
-        const uint32_t fieldsSinceAmbientFade = call.reg(v0) - ambientFadeInStart;
+        const uint32_t fieldsSinceAmbientFade = fieldCount - ambientFadeInStart;
         f[2] = bozo::ps2f::fromInt(fieldsSinceAmbientFade);
         f[1] = bozo::fmul(ctx, ambientFadeUpRate2, 0x42700000u);
         call.leave(at, 0x42700000);
@@ -46733,9 +46859,9 @@ volumesPrinted:
     {
 clearIds:
         element<&GameData::gCurrentId1>(call.reg(v0)) = 0;
-        call.leave(v1, call.reg(v1) - 0x1);
+        idsLeft = call.reg(v1) - 0x1;
         call.leave(v0, call.reg(v0) - 0x4);
-        if (static_cast<int64_t>(call.reg64(v1)) < 0)
+        if (static_cast<int64_t>(idsLeft.full()) < 0)
             break;
         if (call.checkpoint(32, kClearIds)) return;
     }
@@ -46806,6 +46932,14 @@ TMB_ROUTINE(0x17ed10, "loadRTSoundBanks__12SoundManager", calls, none)
     {
         kUnloadShellSoundBanks = 0x180688, kLoadVehicleAndSpWeaponSoundBank = 0x1806e0, kLoadAISpWeaponSoundBank = 0x181098, kSoundUpdate = 0x1869b8, kSndBankLoadByLoc = 0x1bb2d8, kSndResolveBankXREFS = 0x1bb680, kSndStopAllSounds = 0x1bb9f0, kSndInitVAGStreamingEx = 0x1bc578, kFileCdSearchFile = 0x1c3148, kInformProgressBar = 0x1fc8d0, kCdPrepare = 0x211f50, kCdReady = 0x2124b8, kPrint = 0x21d1c8, kStopped = 0x17ed6c, kUpdated = 0x17ed74, kShellUnloaded = 0x17ed88, kStreamingReady = 0x17eda4, kCdPrepared = 0x17edac, kCdNotReadyPrinted = 0x17ede0, kCdPolled = 0x17ede8, kExplosLooking = 0x17ee08, kExplosSearched = 0x17ee14, kExplosLoaded = 0x17ee28, kExplosCounted = 0x17ee44, kGenWeapnLooking = 0x17ee58, kGenWeapnSearched = 0x17ee64, kGenWeapnLoaded = 0x17ee78, kGenWeapnCounted = 0x17ee98, kPickupsLooking = 0x17eea8, kPickupsSearched = 0x17eeb4, kPickupsLoaded = 0x17eec8, kPickupsCounted = 0x17eee8, kSrvoclnkLooking = 0x17eef8, kSrvoclnkSearched = 0x17ef04, kSrvoclnkLoaded = 0x17ef18, kSrvoclnkCounted = 0x17ef38, kGenVehicLooking = 0x17ef48, kGenVehicSearched = 0x17ef54, kGenVehicLoaded = 0x17ef68, kGenVehicCounted = 0x17ef88, kEnergyLooking = 0x17ef98, kEnergySearched = 0x17efa4, kEnergyLoaded = 0x17efb4, kEnergyCounted = 0x17efd4, kGenEngsLooking = 0x17f038, kGenEngsSearched = 0x17f044, kGenEngsLoaded = 0x17f058, kGenEngsCounted = 0x17f078, kVehicleLoaded = 0x17f0c8, kVehicleCounted = 0x17f104, kVehicleMode7Loaded = 0x17f160, kVehicleMode7Counted = 0x17f19c, kVehicleOtherLoaded = 0x17f1f0, kVehicleOtherCounted = 0x17f22c, kAiWeaponLoaded = 0x17f288, kAiWeaponCounted = 0x17f2c4, kSuburbsLooking = 0x17f324, kSuburbsSearched = 0x17f330, kSuburbsLoaded = 0x17f344, kSuburbsCounted = 0x17f360, kSuburbsPedsLooking = 0x17f370, kSuburbsPedsSearched = 0x17f37c, kSuburbsPedsLoaded = 0x17f38c, kJunkyardLooking = 0x17f3c4, kJunkyardSearched = 0x17f3d0, kJunkyardLoaded = 0x17f3e4, kJunkyardCounted = 0x17f400, kJunkyardPedsLooking = 0x17f410, kJunkyardPedsSearched = 0x17f41c, kJunkyardPedsLoaded = 0x17f42c, kFreewayLooking = 0x17f464, kFreewaySearched = 0x17f470, kFreewayLoaded = 0x17f484, kFreewayCounted = 0x17f4a0, kFreewayPedsLooking = 0x17f4b0, kFreewayPedsSearched = 0x17f4bc, kFreewayPedsLoaded = 0x17f4cc, kPrison1Looking = 0x17f504, kPrison1Searched = 0x17f510, kPrison1Loaded = 0x17f524, kPrison1Counted = 0x17f540, kPrison2Looking = 0x17f550, kPrison2Searched = 0x17f55c, kPrison2Loaded = 0x17f570, kPrison2Counted = 0x17f58c, kPrisonPedsLooking = 0x17f5a0, kPrisonPedsSearched = 0x17f5ac, kPrisonPedsLoaded = 0x17f5bc, kMiniIsleLooking = 0x17f5f4, kMiniIsleSearched = 0x17f600, kMiniIsleLoaded = 0x17f614, kMiniIsleCounted = 0x17f630, kMiniIslePedsLooking = 0x17f640, kMiniIslePedsSearched = 0x17f64c, kMiniIslePedsLoaded = 0x17f65c, kMiniShipLooking = 0x17f694, kMiniShipSearched = 0x17f6a0, kMiniShipLoaded = 0x17f6b4, kMiniShipCounted = 0x17f6d0, kMiniShipPedsLooking = 0x17f6e0, kMiniShipPedsSearched = 0x17f6ec, kMiniShipPedsLoaded = 0x17f6fc, kRooftopsLooking = 0x17f728, kRooftopsSearched = 0x17f734, kCityLooking = 0x17f75c, kCitySearched = 0x17f768, kCityLoaded = 0x17f77c, kCityCounted = 0x17f798, kCityPedsLooking = 0x17f7a8, kCityPedsSearched = 0x17f7b4, kCityPedsLoaded = 0x17f7c4, kFwayLoopLooking = 0x17f7f0, kFwayLoopSearched = 0x17f7fc, kDeath1Looking = 0x17f820, kDeath1Searched = 0x17f82c, kDeath2Looking = 0x17f850, kDeath2Searched = 0x17f85c, kDeath3Looking = 0x17f880, kDeath3Searched = 0x17f88c, kDeath4Looking = 0x17f8b0, kDeath4Searched = 0x17f8bc, kDeath5Looking = 0x17f8e0, kDeath5Searched = 0x17f8ec, kDeath6Looking = 0x17f914, kDeath6Searched = 0x17f920, kDeath6Loaded = 0x17f934, kDeath6Counted = 0x17f950, kDeath6PedsLooking = 0x17f960, kDeath6PedsSearched = 0x17f96c, kDeath6PedsLoaded = 0x17f97c, kMinionLooking = 0x17f9e8, kMinionSearched = 0x17f9f4, kMinionLoaded = 0x17fa08, kMinionCounted = 0x17fa28, kStadiumLooking = 0x17fa40, kStadiumSearched = 0x17fa4c, kLevelBankLoaded = 0x17fa5c, kLevelBankCounted = 0x17fa78, kHeliBossLooking = 0x17fac8, kHeliBossSearched = 0x17fad4, kHeliBossLoaded = 0x17fae8, kHeliBossCounted = 0x17fb04, kRoofBossLooking = 0x17fb20, kRoofBossSearched = 0x17fb2c, kRoofBossLoaded = 0x17fb40, kRoofBossCounted = 0x17fb5c, kRoofBossPedsLooking = 0x17fb70, kRoofBossPedsSearched = 0x17fb7c, kRoofBossPedsLoaded = 0x17fb8c, kRoofBossPedsCounted = 0x17fbac, kResolved = 0x17fbb4, kCdPoll = 0x17edd8, kRetryExplos = 0x17ee00, kRetryGenWeapn = 0x17ee50, kRetryPickups = 0x17eea0, kRetrySrvoclnk = 0x17eef0, kRetryGenVehic = 0x17ef40, kRetryEnergy = 0x17ef90, kRetryGenEngs = 0x17f030, kVehicleLoop = 0x17f0b0, kVehicleMode7Loop = 0x17f148, kVehicleOtherLoop = 0x17f1d8, kAiWeaponLoop = 0x17f270, kRetrySuburbs = 0x17f318, kRetrySuburbsPeds = 0x17f368, kRetryJunkyard = 0x17f3b8, kRetryJunkyardPeds = 0x17f408, kRetryFreeway = 0x17f458, kRetryFreewayPeds = 0x17f4a8, kRetryPrison1 = 0x17f4f8, kRetryPrison2 = 0x17f548, kRetryPrisonPeds = 0x17f598, kRetryMiniIsle = 0x17f5e8, kRetryMiniIslePeds = 0x17f638, kRetryMiniShip = 0x17f688, kRetryMiniShipPeds = 0x17f6d8, kRetryRooftops = 0x17f720, kRetryCity = 0x17f750, kRetryCityPeds = 0x17f7a0, kRetryFwayLoop = 0x17f7e8, kRetryDeath1 = 0x17f818, kRetryDeath2 = 0x17f848, kRetryDeath3 = 0x17f878, kRetryDeath4 = 0x17f8a8, kRetryDeath5 = 0x17f8d8, kRetryDeath6 = 0x17f908, kRetryDeath6Peds = 0x17f958, kRetryMinion = 0x17f9e0, kRetryStadium = 0x17fa38, kRetryHeliBoss = 0x17fac0, kRetryRoofBoss = 0x17fb18, kRetryRoofBossPeds = 0x17fb68, kLevelSuburbs = 0x17f30c, kLevelJunkyard = 0x17f3a8, kLevelFreeway = 0x17f448, kLevelPrison = 0x17f4e8, kLevelRooftops = 0x17f718, kLevelCity = 0x17f744, kLevelFwayLoop = 0x17f7e0, kLevelDeath1 = 0x17f80c, kLevelDeath2 = 0x17f83c, kLevelDeath3 = 0x17f86c, kLevelDeath4 = 0x17f89c, kLevelDeath5 = 0x17f8cc, kLevelDeath6 = 0x17f8fc, kLevelStadium = 0x17f998, kLevelMiniShip = 0x17f678, kLevelMiniIsle = 0x17f5d8, kLevelRoofBoss = 0x17fa80
     };
+    const RegVar streamingOpen{call, v0}; // v0, role 7
+    const RegVar cdStatus{call, v0}; // v0, role 12
+    const RegVar searchResult{call, v0}; // v0, role 14,18,22,26,30,34,42,78,82,85,89,92,96,99,103,107,110,114,117,121,124,126,130,133,135,137,139,141,143,145,149,154,158,164,168,172
+    const RegVar bankId{call, v0}; // v0, role 15,19,23,27,31,35,43,79,83,86,90,93,97,100,104,108,111,115,118,122,127,131,146,150,155,159,165,169,173
+    const RegVar loadResult{call, v0}; // v0, role 49,57,63,70
+    const RegVar lmsRounds{call, v0}; // v0, role 55
+    const RegVar levelEntry{call, a0}; // a0, role 61
+    const RegVar levelIndex{call, a0}; // a0, role 73
     const RegVar stringPage{call, s0}; // s0, role 2,3,4,5,6,7,9,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,39,41,42,44,45
     const RegVar carSlotOffset{call, s0}; // s0, role 10,11,12,13
     const RegVar searchPage{call, s1}; // s1, role 1,6,9
@@ -47263,10 +47397,10 @@ updated:
     {
         if (call.callGuest(8, kUnloadShellSoundBanks, kShellUnloaded, {argIn64(a0, thisManager.full())})) return;
     shellUnloaded:
-        call.leave(v0, as<SoundManager>(self)->vagStreamingOpen);
+        streamingOpen = as<SoundManager>(self)->vagStreamingOpen;
     }
     call.leave(a0, 6);
-    if (call.reg64(v0) == 0)
+    if (streamingOpen.full() == 0)
     {
         as<SoundManager>(self)->vagStreamingOpen = call.reg(s0);
         if (call.callGuest(8, kSndInitVAGStreamingEx, kStreamingReady, {argIn64(a1, 0 | 0xfa00ull), argIn(a2, 0)})) return;
@@ -47299,7 +47433,7 @@ cdNotReadyPrinted:
 cdPolled:
     call.leave(v1, 2);
     call.leave(a0, 0x4f0000);
-    if (call.reg64(v0) != 2ull)
+    if (cdStatus.full() != 2ull)
     {
         if (call.checkpoint(32, kCdPoll)) return;
         goto cdPoll;
@@ -47312,7 +47446,7 @@ explosLooking:
     if (call.callGuest(8, kFileCdSearchFile, kExplosSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, searchPage - 0x7048)})) return;
 explosSearched:
     call.leave(a0, as<SoundManagerLoadRTSoundBanksFrame>(call.sp())->fileLocation);
-    if (call.reg64(v0) == 0)
+    if (searchResult.full() == 0)
     {
         if (call.checkpoint(32, kRetryExplos)) return;
         goto retryExplos;
@@ -47325,7 +47459,7 @@ explosLoaded:
         const uint32_t gWhichMicroSection = sdata->gWhichMicroSection;
         progressStep = 0x3f800000u;
         const uint32_t gWhichMicroSection40 = gWhichMicroSection + 1;
-        element<&GameData::gGeneralBank>(bankBase + 0x60d0) = call.reg(v0);
+        element<&GameData::gGeneralBank>(bankBase + 0x60d0) = bankId;
         sdata->gWhichMicroSection = gWhichMicroSection40;
         call.leave(at, 0x3f800000);
         call.leave(v1, gWhichMicroSection40);
@@ -47342,7 +47476,7 @@ searchGenWeapn:
     if (call.callGuest(8, kFileCdSearchFile, kGenWeapnSearched, {argIn(a1, namesPage - 0x7018)})) return;
 genWeapnSearched:
     call.leave(a0, as<SoundManagerLoadRTSoundBanksFrame>(call.sp())->fileLocation);
-    if (call.reg64(v0) == 0)
+    if (searchResult.full() == 0)
     {
         if (call.checkpoint(32, kRetryGenWeapn)) return;
         goto retryGenWeapn;
@@ -47356,7 +47490,7 @@ genWeapnLoaded:
         const uint32_t generalBanks = bankBase + 0x60d0;
         progressStep = 0x3f800000u;
         const uint32_t gWhichMicroSection46 = gWhichMicroSection2 + 1;
-        element<&GameData::gGeneralBank>(generalBanks + 0x4) = call.reg(v0);
+        element<&GameData::gGeneralBank>(generalBanks + 0x4) = bankId;
         sdata->gWhichMicroSection = gWhichMicroSection46;
         call.leave(at, 0x3f800000);
         call.leave(v1, gWhichMicroSection46);
@@ -47373,7 +47507,7 @@ searchPickups:
     if (call.callGuest(8, kFileCdSearchFile, kPickupsSearched, {argIn(a1, pickupsPage - 0x6fe0)})) return;
 pickupsSearched:
     call.leave(a0, as<SoundManagerLoadRTSoundBanksFrame>(call.sp())->fileLocation);
-    if (call.reg64(v0) == 0)
+    if (searchResult.full() == 0)
     {
         if (call.checkpoint(32, kRetryPickups)) return;
         goto retryPickups;
@@ -47387,7 +47521,7 @@ pickupsLoaded:
         const uint32_t generalBanks2 = bankBase + 0x60d0;
         progressStep = 0x3f800000u;
         const uint32_t gWhichMicroSection52 = gWhichMicroSection3 + 1;
-        element<&GameData::gGeneralBank>(generalBanks2 + 0x8) = call.reg(v0);
+        element<&GameData::gGeneralBank>(generalBanks2 + 0x8) = bankId;
         sdata->gWhichMicroSection = gWhichMicroSection52;
         call.leave(at, 0x3f800000);
         call.leave(v1, gWhichMicroSection52);
@@ -47404,7 +47538,7 @@ searchSrvoclnk:
     if (call.callGuest(8, kFileCdSearchFile, kSrvoclnkSearched, {argIn(a1, servoNameBase - 0x6fa8)})) return;
 srvoclnkSearched:
     call.leave(a0, as<SoundManagerLoadRTSoundBanksFrame>(call.sp())->fileLocation);
-    if (call.reg64(v0) == 0)
+    if (searchResult.full() == 0)
     {
         if (call.checkpoint(32, kRetrySrvoclnk)) return;
         goto retrySrvoclnk;
@@ -47418,7 +47552,7 @@ srvoclnkLoaded:
         const uint32_t generalBanks3 = bankBase + 0x60d0;
         progressStep = 0x3f800000u;
         const uint32_t gWhichMicroSection54 = gWhichMicroSection4 + 1;
-        element<&GameData::gGeneralBank>(generalBanks3 + 0xc) = call.reg(v0);
+        element<&GameData::gGeneralBank>(generalBanks3 + 0xc) = bankId;
         sdata->gWhichMicroSection = gWhichMicroSection54;
         call.leave(at, 0x3f800000);
         call.leave(v1, gWhichMicroSection54);
@@ -47435,7 +47569,7 @@ searchGenVehic:
     if (call.callGuest(8, kFileCdSearchFile, kGenVehicSearched, {argIn(a1, genVehicNameBase - 0x6f70)})) return;
 genVehicSearched:
     call.leave(a0, as<SoundManagerLoadRTSoundBanksFrame>(call.sp())->fileLocation);
-    if (call.reg64(v0) == 0)
+    if (searchResult.full() == 0)
     {
         if (call.checkpoint(32, kRetryGenVehic)) return;
         goto retryGenVehic;
@@ -47449,7 +47583,7 @@ genVehicLoaded:
         const uint32_t generalBanks4 = bankBase + 0x60d0;
         progressStep = 0x3f800000u;
         const uint32_t gWhichMicroSection55 = gWhichMicroSection5 + 1;
-        element<&GameData::gGeneralBank>(generalBanks4 + 0x10) = call.reg(v0);
+        element<&GameData::gGeneralBank>(generalBanks4 + 0x10) = bankId;
         sdata->gWhichMicroSection = gWhichMicroSection55;
         call.leave(at, 0x3f800000);
         call.leave(v1, gWhichMicroSection55);
@@ -47466,7 +47600,7 @@ searchEnergy:
     if (call.callGuest(8, kFileCdSearchFile, kEnergySearched, {argIn(a1, energyNameBase - 0x6f38)})) return;
 energySearched:
     call.leave(a0, as<SoundManagerLoadRTSoundBanksFrame>(call.sp())->fileLocation);
-    if (call.reg64(v0) == 0)
+    if (searchResult.full() == 0)
     {
         if (call.checkpoint(32, kRetryEnergy)) return;
         goto retryEnergy;
@@ -47478,7 +47612,7 @@ energyLoaded:
         const uint32_t generalBanks5 = bankBase + 0x60d0;
         progressStep = 0x3f800000u;
         const uint32_t gWhichMicroSection56 = gWhichMicroSection6 + 1;
-        element<&GameData::gGeneralBank>(generalBanks5 + 0x14) = call.reg(v0);
+        element<&GameData::gGeneralBank>(generalBanks5 + 0x14) = bankId;
         sdata->gWhichMicroSection = gWhichMicroSection56;
         call.leave(at, 0x3f800000);
         call.leave(v1, gWhichMicroSection56);
@@ -47529,7 +47663,7 @@ genEngsLooking:
     if (call.callGuest(8, kFileCdSearchFile, kGenEngsSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, stringPage - 0x6f08)})) return;
 genEngsSearched:
     call.leave(a0, 0x4f0000);
-    if (call.reg64(v0) == 0)
+    if (searchResult.full() == 0)
     {
         if (call.checkpoint(32, kRetryGenEngs)) return;
         goto retryGenEngs;
@@ -47541,7 +47675,7 @@ genEngsLoaded:
         const uint32_t generalBanks6 = bankBase + 0x60d0;
         progressStep = 0x3f800000u;
         const uint32_t gWhichMicroSection57 = gWhichMicroSection7 + 1;
-        element<&GameData::gGeneralBank>(generalBanks6 + 0x1c) = call.reg(v0);
+        element<&GameData::gGeneralBank>(generalBanks6 + 0x1c) = bankId;
         sdata->gWhichMicroSection = gWhichMicroSection57;
         call.leave(at, 0x3f800000);
         call.leave(v1, gWhichMicroSection57);
@@ -47593,7 +47727,7 @@ vehiclesShellOffset:
             if (call.callGuest(8, kLoadVehicleAndSpWeaponSoundBank, kVehicleLoaded)) return;
         vehicleLoaded:
             {
-                const bool c = call.reg64(v0) == 0;
+                const bool c = loadResult.full() == 0;
                 shell7 = sdata->shell;
                 call.leave(v0, shell7);
                 if (!c)
@@ -47636,19 +47770,19 @@ vehiclesShellOffset:
                 break;
             if (call.checkpoint(32, kVehicleLoop)) return;
         }
-        call.leave(a0, as<SoundManagerLoadRTSoundBanksFrame>(call.sp())->levelInTable);
+        levelEntry = as<SoundManagerLoadRTSoundBanksFrame>(call.sp())->levelInTable;
         goto levelBanks;
     }
-    if (call.reg64(a0) != call.reg64(v0))
+    if (levelEntry.full() != call.reg64(v0))
     {
         call.leave(v0, fieldAt<&ShellInfo::numPlayers>(call.reg(v1) + 0x2360));
     }
     else
     {
         // type: v1 ShellInfo 0x18000
-        call.leave(v0, fieldAt<&ShellInfo::lastManStandingRounds>(call.reg(v1) + 0x238c));
+        lmsRounds = fieldAt<&ShellInfo::lastManStandingRounds>(call.reg(v1) + 0x238c);
         carIndex = 0;
-        if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+        if (static_cast<int64_t>(lmsRounds.full()) <= 0)
             goto levelCheck;
         {
             const uint32_t bankIdList2 = self + 0x10;
@@ -47673,7 +47807,7 @@ vehiclesShellOffset:
             if (call.callGuest(8, kLoadVehicleAndSpWeaponSoundBank, kVehicleMode7Loaded)) return;
         vehicleMode7Loaded:
             {
-                const bool c = call.reg64(v0) == 0;
+                const bool c = loadResult.full() == 0;
                 shell8 = sdata->shell;
                 call.leave(v0, shell8);
                 if (!c)
@@ -47745,7 +47879,7 @@ vehiclesShellOffset:
             if (call.callGuest(8, kLoadVehicleAndSpWeaponSoundBank, kVehicleOtherLoaded)) return;
         vehicleOtherLoaded:
             {
-                const bool c = call.reg64(v0) == 0;
+                const bool c = loadResult.full() == 0;
                 shell9 = sdata->shell;
                 call.leave(v0, shell9);
                 if (!c)
@@ -47821,7 +47955,7 @@ vehiclesShellOffset:
             if (call.callGuest(8, kLoadAISpWeaponSoundBank, kAiWeaponLoaded)) return;
         aiWeaponLoaded:
             {
-                const bool c = call.reg64(v0) == 0;
+                const bool c = loadResult.full() == 0;
                 shell10 = sdata->shell;
                 call.leave(v0, shell10);
                 if (!c)
@@ -47870,12 +48004,12 @@ levelCheck:
 levelBanks:
     {
         const bool c = call.reg64(a0) == 0;
-        call.leave(a0, as<SoundManagerLoadRTSoundBanksFrame>(call.sp())->level);
+        levelIndex = as<SoundManagerLoadRTSoundBanksFrame>(call.sp())->level;
         if (c)
             goto roofBossPedsCounted;
     }
     {
-        const uint32_t jumpOffset = call.reg(a0) << 2;
+        const uint32_t jumpOffset = levelIndex << 2;
         const uint32_t jumpEntryAt = jumpOffset + 0x4e9560u;
         loadRTSoundBanksJumps = element<&GameConst::loadRTSoundBanksJumps>(jumpEntryAt);
         call.leave(v0, 0x4e9560u);
@@ -47940,7 +48074,7 @@ suburbsLooking:
     if (call.callGuest(8, kFileCdSearchFile, kSuburbsSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, stringPage - 0x6ed0)})) return;
 suburbsSearched:
     call.leave(a1, 0);
-    if (call.reg64(v0) == 0)
+    if (searchResult.full() == 0)
     {
         if (call.checkpoint(32, kRetrySuburbs)) return;
         goto retrySuburbs;
@@ -47953,7 +48087,7 @@ suburbsLoaded:
         const uint32_t gWhichMicroSection12 = sdata->gWhichMicroSection;
         progressStep = 0x3f800000u;
         const uint32_t gWhichMicroSection38 = gWhichMicroSection12 + 1;
-        sdata->gLevelBank = call.reg(v0);
+        sdata->gLevelBank = bankId;
         sdata->gWhichMicroSection = gWhichMicroSection38;
         call.leave(at, 0x3f800000);
         call.leave(v1, gWhichMicroSection38);
@@ -47970,7 +48104,7 @@ searchSuburbsPeds:
     if (call.callGuest(8, kFileCdSearchFile, kSuburbsPedsSearched, {argIn(a1, namesPage - 0x6e98)})) return;
 suburbsPedsSearched:
     call.leave(a0, as<SoundManagerLoadRTSoundBanksFrame>(call.sp())->fileLocation);
-    if (call.reg64(v0) == 0)
+    if (searchResult.full() == 0)
     {
         if (call.checkpoint(32, kRetrySuburbsPeds)) return;
         goto retrySuburbsPeds;
@@ -47982,7 +48116,7 @@ suburbsPedsLoaded:
         const uint32_t generalBanks7 = bankBase + 0x60d0;
         progressStep = 0x3f800000u;
         const uint32_t nextMicroSection = gWhichMicroSection13 + 1;
-        element<&GameData::gGeneralBank>(generalBanks7 + 0x18) = call.reg(v0);
+        element<&GameData::gGeneralBank>(generalBanks7 + 0x18) = bankId;
         call.leave(at, 0x3f800000);
         call.leave(v1, nextMicroSection);
         call.leave(a0, generalBanks7);
@@ -48000,7 +48134,7 @@ junkyardLooking:
     if (call.callGuest(8, kFileCdSearchFile, kJunkyardSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, stringPage - 0x6e70)})) return;
 junkyardSearched:
     call.leave(a1, 0);
-    if (call.reg64(v0) == 0)
+    if (searchResult.full() == 0)
     {
         if (call.checkpoint(32, kRetryJunkyard)) return;
         goto retryJunkyard;
@@ -48013,7 +48147,7 @@ junkyardLoaded:
         const uint32_t gWhichMicroSection14 = sdata->gWhichMicroSection;
         progressStep = 0x3f800000u;
         const uint32_t gWhichMicroSection39 = gWhichMicroSection14 + 1;
-        sdata->gLevelBank = call.reg(v0);
+        sdata->gLevelBank = bankId;
         sdata->gWhichMicroSection = gWhichMicroSection39;
         call.leave(at, 0x3f800000);
         call.leave(v1, gWhichMicroSection39);
@@ -48030,7 +48164,7 @@ searchJunkyardPeds:
     if (call.callGuest(8, kFileCdSearchFile, kJunkyardPedsSearched, {argIn(a1, namesPage - 0x6e98)})) return;
 junkyardPedsSearched:
     call.leave(a0, as<SoundManagerLoadRTSoundBanksFrame>(call.sp())->fileLocation);
-    if (call.reg64(v0) == 0)
+    if (searchResult.full() == 0)
     {
         if (call.checkpoint(32, kRetryJunkyardPeds)) return;
         goto retryJunkyardPeds;
@@ -48042,7 +48176,7 @@ junkyardPedsLoaded:
         const uint32_t generalBanks8 = bankBase + 0x60d0;
         progressStep = 0x3f800000u;
         const uint32_t nextMicroSection2 = gWhichMicroSection15 + 1;
-        element<&GameData::gGeneralBank>(generalBanks8 + 0x18) = call.reg(v0);
+        element<&GameData::gGeneralBank>(generalBanks8 + 0x18) = bankId;
         call.leave(at, 0x3f800000);
         call.leave(v1, nextMicroSection2);
         call.leave(a0, generalBanks8);
@@ -48060,7 +48194,7 @@ freewayLooking:
     if (call.callGuest(8, kFileCdSearchFile, kFreewaySearched, {argIn64(a0, call.reg64(sp)), argIn(a1, stringPage - 0x6e38)})) return;
 freewaySearched:
     call.leave(a1, 0);
-    if (call.reg64(v0) == 0)
+    if (searchResult.full() == 0)
     {
         if (call.checkpoint(32, kRetryFreeway)) return;
         goto retryFreeway;
@@ -48073,7 +48207,7 @@ freewayLoaded:
         const uint32_t gWhichMicroSection16 = sdata->gWhichMicroSection;
         progressStep = 0x3f800000u;
         const uint32_t gWhichMicroSection41 = gWhichMicroSection16 + 1;
-        sdata->gLevelBank = call.reg(v0);
+        sdata->gLevelBank = bankId;
         sdata->gWhichMicroSection = gWhichMicroSection41;
         call.leave(at, 0x3f800000);
         call.leave(v1, gWhichMicroSection41);
@@ -48090,7 +48224,7 @@ searchFreewayPeds:
     if (call.callGuest(8, kFileCdSearchFile, kFreewayPedsSearched, {argIn(a1, namesPage - 0x6e98)})) return;
 freewayPedsSearched:
     call.leave(a0, as<SoundManagerLoadRTSoundBanksFrame>(call.sp())->fileLocation);
-    if (call.reg64(v0) == 0)
+    if (searchResult.full() == 0)
     {
         if (call.checkpoint(32, kRetryFreewayPeds)) return;
         goto retryFreewayPeds;
@@ -48102,7 +48236,7 @@ freewayPedsLoaded:
         const uint32_t generalBanks9 = bankBase + 0x60d0;
         progressStep = 0x3f800000u;
         const uint32_t nextMicroSection3 = gWhichMicroSection17 + 1;
-        element<&GameData::gGeneralBank>(generalBanks9 + 0x18) = call.reg(v0);
+        element<&GameData::gGeneralBank>(generalBanks9 + 0x18) = bankId;
         call.leave(at, 0x3f800000);
         call.leave(v1, nextMicroSection3);
         call.leave(a0, generalBanks9);
@@ -48121,7 +48255,7 @@ prison1Looking:
     if (call.callGuest(8, kFileCdSearchFile, kPrison1Searched, {argIn64(a0, call.reg64(sp)), argIn(a1, stringPage - 0x6e00)})) return;
 prison1Searched:
     call.leave(a1, 0);
-    if (call.reg64(v0) == 0)
+    if (searchResult.full() == 0)
     {
         if (call.checkpoint(32, kRetryPrison1)) return;
         goto retryPrison1;
@@ -48134,7 +48268,7 @@ prison1Loaded:
         const uint32_t gWhichMicroSection18 = sdata->gWhichMicroSection;
         progressStep = 0x3f800000u;
         const uint32_t gWhichMicroSection42 = gWhichMicroSection18 + 1;
-        sdata->gLevelBank = call.reg(v0);
+        sdata->gLevelBank = bankId;
         sdata->gWhichMicroSection = gWhichMicroSection42;
         call.leave(at, 0x3f800000);
         call.leave(v1, gWhichMicroSection42);
@@ -48151,7 +48285,7 @@ searchPrison2:
     if (call.callGuest(8, kFileCdSearchFile, kPrison2Searched, {argIn(a1, searchPage - 0x6dc8)})) return;
 prison2Searched:
     call.leave(a0, as<SoundManagerLoadRTSoundBanksFrame>(call.sp())->fileLocation);
-    if (call.reg64(v0) == 0)
+    if (searchResult.full() == 0)
     {
         if (call.checkpoint(32, kRetryPrison2)) return;
         goto retryPrison2;
@@ -48164,7 +48298,7 @@ prison2Loaded:
         const uint32_t gWhichMicroSection19 = sdata->gWhichMicroSection;
         progressStep = 0x3f800000u;
         const uint32_t gWhichMicroSection43 = gWhichMicroSection19 + 1;
-        sdata->gPrisonLevel2Bank = call.reg(v0);
+        sdata->gPrisonLevel2Bank = bankId;
         sdata->gWhichMicroSection = gWhichMicroSection43;
         call.leave(at, 0x3f800000);
         call.leave(v1, gWhichMicroSection43);
@@ -48181,7 +48315,7 @@ searchPrisonPeds:
     if (call.callGuest(8, kFileCdSearchFile, kPrisonPedsSearched, {argIn(a1, namesPage - 0x6e98)})) return;
 prisonPedsSearched:
     call.leave(a0, as<SoundManagerLoadRTSoundBanksFrame>(call.sp())->fileLocation);
-    if (call.reg64(v0) == 0)
+    if (searchResult.full() == 0)
     {
         if (call.checkpoint(32, kRetryPrisonPeds)) return;
         goto retryPrisonPeds;
@@ -48193,7 +48327,7 @@ prisonPedsLoaded:
         const uint32_t generalBanks10 = bankBase + 0x60d0;
         progressStep = 0x3f800000u;
         const uint32_t nextMicroSection4 = gWhichMicroSection20 + 1;
-        element<&GameData::gGeneralBank>(generalBanks10 + 0x18) = call.reg(v0);
+        element<&GameData::gGeneralBank>(generalBanks10 + 0x18) = bankId;
         call.leave(at, 0x3f800000);
         call.leave(v1, nextMicroSection4);
         call.leave(a0, generalBanks10);
@@ -48211,7 +48345,7 @@ miniIsleLooking:
     if (call.callGuest(8, kFileCdSearchFile, kMiniIsleSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, stringPage - 0x6d90)})) return;
 miniIsleSearched:
     call.leave(a1, 0);
-    if (call.reg64(v0) == 0)
+    if (searchResult.full() == 0)
     {
         if (call.checkpoint(32, kRetryMiniIsle)) return;
         goto retryMiniIsle;
@@ -48224,7 +48358,7 @@ miniIsleLoaded:
         const uint32_t gWhichMicroSection21 = sdata->gWhichMicroSection;
         progressStep = 0x3f800000u;
         const uint32_t gWhichMicroSection44 = gWhichMicroSection21 + 1;
-        sdata->gLevelBank = call.reg(v0);
+        sdata->gLevelBank = bankId;
         sdata->gWhichMicroSection = gWhichMicroSection44;
         call.leave(at, 0x3f800000);
         call.leave(v1, gWhichMicroSection44);
@@ -48241,7 +48375,7 @@ searchMiniIslePeds:
     if (call.callGuest(8, kFileCdSearchFile, kMiniIslePedsSearched, {argIn(a1, namesPage - 0x6e98)})) return;
 miniIslePedsSearched:
     call.leave(a0, as<SoundManagerLoadRTSoundBanksFrame>(call.sp())->fileLocation);
-    if (call.reg64(v0) == 0)
+    if (searchResult.full() == 0)
     {
         if (call.checkpoint(32, kRetryMiniIslePeds)) return;
         goto retryMiniIslePeds;
@@ -48253,7 +48387,7 @@ miniIslePedsLoaded:
         const uint32_t generalBanks11 = bankBase + 0x60d0;
         progressStep = 0x3f800000u;
         const uint32_t nextMicroSection5 = gWhichMicroSection22 + 1;
-        element<&GameData::gGeneralBank>(generalBanks11 + 0x18) = call.reg(v0);
+        element<&GameData::gGeneralBank>(generalBanks11 + 0x18) = bankId;
         call.leave(at, 0x3f800000);
         call.leave(v1, nextMicroSection5);
         call.leave(a0, generalBanks11);
@@ -48271,7 +48405,7 @@ miniShipLooking:
     if (call.callGuest(8, kFileCdSearchFile, kMiniShipSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, stringPage - 0x6d58)})) return;
 miniShipSearched:
     call.leave(a1, 0);
-    if (call.reg64(v0) == 0)
+    if (searchResult.full() == 0)
     {
         if (call.checkpoint(32, kRetryMiniShip)) return;
         goto retryMiniShip;
@@ -48284,7 +48418,7 @@ miniShipLoaded:
         const uint32_t gWhichMicroSection23 = sdata->gWhichMicroSection;
         progressStep = 0x3f800000u;
         const uint32_t gWhichMicroSection45 = gWhichMicroSection23 + 1;
-        sdata->gLevelBank = call.reg(v0);
+        sdata->gLevelBank = bankId;
         sdata->gWhichMicroSection = gWhichMicroSection45;
         call.leave(at, 0x3f800000);
         call.leave(v1, gWhichMicroSection45);
@@ -48301,7 +48435,7 @@ searchMiniShipPeds:
     if (call.callGuest(8, kFileCdSearchFile, kMiniShipPedsSearched, {argIn(a1, namesPage - 0x6e98)})) return;
 miniShipPedsSearched:
     call.leave(a0, as<SoundManagerLoadRTSoundBanksFrame>(call.sp())->fileLocation);
-    if (call.reg64(v0) == 0)
+    if (searchResult.full() == 0)
     {
         if (call.checkpoint(32, kRetryMiniShipPeds)) return;
         goto retryMiniShipPeds;
@@ -48313,7 +48447,7 @@ miniShipPedsLoaded:
         const uint32_t generalBanks12 = bankBase + 0x60d0;
         progressStep = 0x3f800000u;
         const uint32_t nextMicroSection6 = gWhichMicroSection24 + 1;
-        element<&GameData::gGeneralBank>(generalBanks12 + 0x18) = call.reg(v0);
+        element<&GameData::gGeneralBank>(generalBanks12 + 0x18) = bankId;
         call.leave(at, 0x3f800000);
         call.leave(v1, nextMicroSection6);
         call.leave(a0, generalBanks12);
@@ -48328,7 +48462,7 @@ rooftopsLooking:
     if (call.callGuest(8, kFileCdSearchFile, kRooftopsSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, stringPage - 0x6d20)})) return;
 rooftopsSearched:
     call.leave(a0, 0x4f0000);
-    if (call.reg64(v0) == 0)
+    if (searchResult.full() == 0)
     {
         if (call.checkpoint(32, kRetryRooftops)) return;
         goto retryRooftops;
@@ -48347,7 +48481,7 @@ cityLooking:
     if (call.callGuest(8, kFileCdSearchFile, kCitySearched, {argIn64(a0, call.reg64(sp)), argIn(a1, stringPage - 0x6ce8)})) return;
 citySearched:
     call.leave(a1, 0);
-    if (call.reg64(v0) == 0)
+    if (searchResult.full() == 0)
     {
         if (call.checkpoint(32, kRetryCity)) return;
         goto retryCity;
@@ -48360,7 +48494,7 @@ cityLoaded:
         const uint32_t gWhichMicroSection25 = sdata->gWhichMicroSection;
         progressStep = 0x3f800000u;
         const uint32_t gWhichMicroSection47 = gWhichMicroSection25 + 1;
-        sdata->gLevelBank = call.reg(v0);
+        sdata->gLevelBank = bankId;
         sdata->gWhichMicroSection = gWhichMicroSection47;
         call.leave(at, 0x3f800000);
         call.leave(v1, gWhichMicroSection47);
@@ -48377,7 +48511,7 @@ searchCityPeds:
     if (call.callGuest(8, kFileCdSearchFile, kCityPedsSearched, {argIn(a1, namesPage - 0x6e98)})) return;
 cityPedsSearched:
     call.leave(a0, as<SoundManagerLoadRTSoundBanksFrame>(call.sp())->fileLocation);
-    if (call.reg64(v0) == 0)
+    if (searchResult.full() == 0)
     {
         if (call.checkpoint(32, kRetryCityPeds)) return;
         goto retryCityPeds;
@@ -48389,7 +48523,7 @@ cityPedsLoaded:
         const uint32_t generalBanks13 = bankBase + 0x60d0;
         progressStep = 0x3f800000u;
         const uint32_t nextMicroSection7 = gWhichMicroSection26 + 1;
-        element<&GameData::gGeneralBank>(generalBanks13 + 0x18) = call.reg(v0);
+        element<&GameData::gGeneralBank>(generalBanks13 + 0x18) = bankId;
         call.leave(at, 0x3f800000);
         call.leave(v1, nextMicroSection7);
         call.leave(a0, generalBanks13);
@@ -48404,7 +48538,7 @@ fwayLoopLooking:
     if (call.callGuest(8, kFileCdSearchFile, kFwayLoopSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, stringPage - 0x6cc0)})) return;
 fwayLoopSearched:
     call.leave(a0, 0x4f0000);
-    if (call.reg64(v0) == 0)
+    if (searchResult.full() == 0)
     {
         if (call.checkpoint(32, kRetryFwayLoop)) return;
         goto retryFwayLoop;
@@ -48420,7 +48554,7 @@ death1Looking:
     if (call.callGuest(8, kFileCdSearchFile, kDeath1Searched, {argIn64(a0, call.reg64(sp)), argIn(a1, stringPage - 0x6c88)})) return;
 death1Searched:
     call.leave(a0, 0x4f0000);
-    if (call.reg64(v0) == 0)
+    if (searchResult.full() == 0)
     {
         if (call.checkpoint(32, kRetryDeath1)) return;
         goto retryDeath1;
@@ -48436,7 +48570,7 @@ death2Looking:
     if (call.callGuest(8, kFileCdSearchFile, kDeath2Searched, {argIn64(a0, call.reg64(sp)), argIn(a1, stringPage - 0x6c58)})) return;
 death2Searched:
     call.leave(a0, 0x4f0000);
-    if (call.reg64(v0) == 0)
+    if (searchResult.full() == 0)
     {
         if (call.checkpoint(32, kRetryDeath2)) return;
         goto retryDeath2;
@@ -48452,7 +48586,7 @@ death3Looking:
     if (call.callGuest(8, kFileCdSearchFile, kDeath3Searched, {argIn64(a0, call.reg64(sp)), argIn(a1, stringPage - 0x6c28)})) return;
 death3Searched:
     call.leave(a0, 0x4f0000);
-    if (call.reg64(v0) == 0)
+    if (searchResult.full() == 0)
     {
         if (call.checkpoint(32, kRetryDeath3)) return;
         goto retryDeath3;
@@ -48468,7 +48602,7 @@ death4Looking:
     if (call.callGuest(8, kFileCdSearchFile, kDeath4Searched, {argIn64(a0, call.reg64(sp)), argIn(a1, stringPage - 0x6bf8)})) return;
 death4Searched:
     call.leave(a0, 0x4f0000);
-    if (call.reg64(v0) == 0)
+    if (searchResult.full() == 0)
     {
         if (call.checkpoint(32, kRetryDeath4)) return;
         goto retryDeath4;
@@ -48484,7 +48618,7 @@ death5Looking:
     if (call.callGuest(8, kFileCdSearchFile, kDeath5Searched, {argIn64(a0, call.reg64(sp)), argIn(a1, stringPage - 0x6bc8)})) return;
 death5Searched:
     call.leave(a0, 0x4f0000);
-    if (call.reg64(v0) == 0)
+    if (searchResult.full() == 0)
     {
         if (call.checkpoint(32, kRetryDeath5)) return;
         goto retryDeath5;
@@ -48503,7 +48637,7 @@ death6Looking:
     if (call.callGuest(8, kFileCdSearchFile, kDeath6Searched, {argIn64(a0, call.reg64(sp)), argIn(a1, stringPage - 0x6bb0)})) return;
 death6Searched:
     call.leave(a1, 0);
-    if (call.reg64(v0) == 0)
+    if (searchResult.full() == 0)
     {
         if (call.checkpoint(32, kRetryDeath6)) return;
         goto retryDeath6;
@@ -48516,7 +48650,7 @@ death6Loaded:
         const uint32_t gWhichMicroSection27 = sdata->gWhichMicroSection;
         progressStep = 0x3f800000u;
         const uint32_t gWhichMicroSection48 = gWhichMicroSection27 + 1;
-        sdata->gLevelBank = call.reg(v0);
+        sdata->gLevelBank = bankId;
         sdata->gWhichMicroSection = gWhichMicroSection48;
         call.leave(at, 0x3f800000);
         call.leave(v1, gWhichMicroSection48);
@@ -48533,7 +48667,7 @@ searchDeath6Peds:
     if (call.callGuest(8, kFileCdSearchFile, kDeath6PedsSearched, {argIn(a1, namesPage - 0x6e98)})) return;
 death6PedsSearched:
     call.leave(a0, as<SoundManagerLoadRTSoundBanksFrame>(call.sp())->fileLocation);
-    if (call.reg64(v0) == 0)
+    if (searchResult.full() == 0)
     {
         if (call.checkpoint(32, kRetryDeath6Peds)) return;
         goto retryDeath6Peds;
@@ -48545,7 +48679,7 @@ death6PedsLoaded:
         const uint32_t generalBanks14 = bankBase + 0x60d0;
         progressStep = 0x3f800000u;
         const uint32_t nextMicroSection8 = gWhichMicroSection28 + 1;
-        element<&GameData::gGeneralBank>(generalBanks14 + 0x18) = call.reg(v0);
+        element<&GameData::gGeneralBank>(generalBanks14 + 0x18) = bankId;
         call.leave(at, 0x3f800000);
         call.leave(v1, nextMicroSection8);
         call.leave(a0, generalBanks14);
@@ -48585,7 +48719,7 @@ minionLooking:
     if (call.callGuest(8, kFileCdSearchFile, kMinionSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, stringPage - 0x6b80)})) return;
 minionSearched:
     call.leave(a0, 0x4f0000);
-    if (call.reg64(v0) == 0)
+    if (searchResult.full() == 0)
     {
         if (call.checkpoint(32, kRetryMinion)) return;
         goto retryMinion;
@@ -48597,7 +48731,7 @@ minionLoaded:
         const uint32_t vehicleBanks = soundPage + 0x60f0;
         progressStep = 0x3f800000u;
         const uint32_t gWhichMicroSection49 = gWhichMicroSection29 + 1;
-        element<&GameData::gVehicleBanks>(vehicleBanks + 0x38) = call.reg(v0);
+        element<&GameData::gVehicleBanks>(vehicleBanks + 0x38) = bankId;
         sdata->gWhichMicroSection = gWhichMicroSection49;
         call.leave(at, 0x3f800000);
         call.leave(v1, gWhichMicroSection49);
@@ -48615,7 +48749,7 @@ stadiumLooking:
     if (call.callGuest(8, kFileCdSearchFile, kStadiumSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, namesPage - 0x6b50)})) return;
 stadiumSearched:
     call.leave(a0, as<SoundManagerLoadRTSoundBanksFrame>(call.sp())->fileLocation);
-    if (call.reg64(v0) == 0)
+    if (searchResult.full() == 0)
     {
         if (call.checkpoint(32, kRetryStadium)) return;
         goto retryStadium;
@@ -48627,7 +48761,7 @@ levelBankLoaded:
         const uint32_t gWhichMicroSection30 = sdata->gWhichMicroSection;
         progressStep = 0x3f800000u;
         const uint32_t nextMicroSection9 = gWhichMicroSection30 + 1;
-        sdata->gLevelBank = call.reg(v0);
+        sdata->gLevelBank = bankId;
         call.leave(at, 0x3f800000);
         call.leave(v1, nextMicroSection9);
     }
@@ -48668,7 +48802,7 @@ heliBossLooking:
     if (call.callGuest(8, kFileCdSearchFile, kHeliBossSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, stringPage - 0x6b18)})) return;
 heliBossSearched:
     call.leave(a0, 0x4f0000);
-    if (call.reg64(v0) == 0)
+    if (searchResult.full() == 0)
     {
         if (call.checkpoint(32, kRetryHeliBoss)) return;
         goto retryHeliBoss;
@@ -48679,7 +48813,7 @@ heliBossLoaded:
         const uint32_t gWhichMicroSection31 = sdata->gWhichMicroSection;
         progressStep = 0x3f800000u;
         const uint32_t gWhichMicroSection50 = gWhichMicroSection31 + 1;
-        sdata->gRoofBossBank = call.reg(v0);
+        sdata->gRoofBossBank = bankId;
         sdata->gWhichMicroSection = gWhichMicroSection50;
         call.leave(at, 0x3f800000);
         call.leave(v1, gWhichMicroSection50);
@@ -48698,7 +48832,7 @@ roofBossLooking:
     if (call.callGuest(8, kFileCdSearchFile, kRoofBossSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, searchPage - 0x6ae0)})) return;
 roofBossSearched:
     call.leave(a0, as<SoundManagerLoadRTSoundBanksFrame>(call.sp())->fileLocation);
-    if (call.reg64(v0) == 0)
+    if (searchResult.full() == 0)
     {
         if (call.checkpoint(32, kRetryRoofBoss)) return;
         goto retryRoofBoss;
@@ -48711,7 +48845,7 @@ roofBossLoaded:
         const uint32_t gWhichMicroSection32 = sdata->gWhichMicroSection;
         progressStep = 0x3f800000u;
         const uint32_t gWhichMicroSection51 = gWhichMicroSection32 + 1;
-        sdata->gLevelBank = call.reg(v0);
+        sdata->gLevelBank = bankId;
         sdata->gWhichMicroSection = gWhichMicroSection51;
         call.leave(at, 0x3f800000);
         call.leave(v1, gWhichMicroSection51);
@@ -48728,7 +48862,7 @@ searchRoofBossPeds:
     if (call.callGuest(8, kFileCdSearchFile, kRoofBossPedsSearched, {argIn(a1, namesPage - 0x6e98)})) return;
 roofBossPedsSearched:
     call.leave(a0, as<SoundManagerLoadRTSoundBanksFrame>(call.sp())->fileLocation);
-    if (call.reg64(v0) == 0)
+    if (searchResult.full() == 0)
     {
         if (call.checkpoint(32, kRetryRoofBossPeds)) return;
         goto retryRoofBossPeds;
@@ -48740,7 +48874,7 @@ roofBossPedsLoaded:
         const uint32_t generalBanks15 = bankBase + 0x60d0;
         progressStep = 0x3f800000u;
         const uint32_t gWhichMicroSection53 = gWhichMicroSection33 + 1;
-        element<&GameData::gGeneralBank>(generalBanks15 + 0x18) = call.reg(v0);
+        element<&GameData::gGeneralBank>(generalBanks15 + 0x18) = bankId;
         sdata->gWhichMicroSection = gWhichMicroSection53;
         call.leave(at, 0x3f800000);
         call.leave(v1, gWhichMicroSection53);
@@ -48796,6 +48930,14 @@ TMB_ROUTINE(0x182f48, "initAmbientSound__19AmbientSoundManager", calls, none)
     {
         kInitStreamingSoundSectorLocations = 0x184630, kInitSFXStreamingSound = 0x184bb8, kSndGetMasterVolume = 0x1bb790, kSndSoundIsStillPlayingCB = 0x1bba90, kSndPlayVAGStreamByLocCB = 0x1bc728, kFileCdSearchFile = 0x1c3148, kMathfRand = 0x1dc248, kTimerGetFieldCount = 0x1f6a48, kCdReady = 0x2124b8, kPrint = 0x21d1c8, kExit = 0x2231c0, kSfxVolumeRead = 0x182fa0, kMusicVolumeRead = 0x182fac, kVehicleVolumeRead = 0x182fb8, kSfxStreamVolumeRead = 0x182fc4, kCdIsReady = 0x18303c, kSearchedRoofexl = 0x183070, kReportedRoofexl = 0x183084, kExitedRoofexl = 0x18308c, kSearchedRoofexr = 0x1830a4, kReportedRoofexr = 0x1830b8, kExitedRoofexr = 0x1830c0, kSearchedBurbaml = 0x1830d8, kReportedBurbaml = 0x1830ec, kExitedBurbaml = 0x1830f4, kSearchedBurbamr = 0x18310c, kReportedBurbamr = 0x183120, kExitedBurbamr = 0x183128, kSearchedBurbbtl = 0x183140, kReportedBurbbtl = 0x183154, kExitedBurbbtl = 0x18315c, kSearchedBurbbtr = 0x183174, kReportedBurbbtr = 0x183188, kExitedBurbbtr = 0x183190, kCarnvambSet = 0x1831d0, kCountrySet = 0x183210, kAsylum1Set = 0x183248, kAsylum2Set = 0x183280, kAsylum3Set = 0x1832b0, kSeagullsSet = 0x1832e4, kTheHoodSet = 0x183314, kTheHood2Set = 0x183344, kStripperSet = 0x183380, kMallSet = 0x1833b4, kSearchedJnkexl = 0x1833d0, kReportedJnkexl = 0x1833e4, kExitedJnkexl = 0x1833ec, kSearchedJnkexr = 0x183404, kReportedJnkexr = 0x183418, kExitedJnkexr = 0x183420, kSearchedJnkaml = 0x183438, kReportedJnkaml = 0x18344c, kExitedJnkaml = 0x183454, kSearchedJnkamr = 0x18346c, kReportedJnkamr = 0x183480, kExitedJnkamr = 0x183488, kSearchedJnkbtl = 0x1834a0, kReportedJnkbtl = 0x1834b4, kExitedJnkbtl = 0x1834bc, kSearchedJnkbtr = 0x1834d4, kSearchedFrewyexl = 0x1834f8, kReportedFrewyexl = 0x18350c, kExitedFrewyexl = 0x183514, kSearchedFrewyexr = 0x18352c, kReportedFrewyexr = 0x183540, kExitedFrewyexr = 0x183548, kSearchedFrewyaml = 0x183560, kReportedFrewyaml = 0x183574, kExitedFrewyaml = 0x18357c, kSearchedFrewyamr = 0x183594, kReportedFrewyamr = 0x1835a8, kExitedFrewyamr = 0x1835b0, kSearchedFrewybtl = 0x1835c8, kReportedFrewybtl = 0x1835dc, kExitedFrewybtl = 0x1835e4, kSearchedFrewybtr = 0x1835fc, kReportedFrewybtr = 0x183610, kExitedFrewybtr = 0x183618, kRacetrkSet = 0x18365c, kHospitalSet = 0x183694, kSearchedPrisnexl = 0x1836ac, kReportedPrisnexl = 0x1836c0, kExitedPrisnexl = 0x1836c8, kSearchedPrisnexr = 0x1836e0, kReportedPrisnexr = 0x1836f4, kExitedPrisnexr = 0x1836fc, kSearchedPrisnaml = 0x183714, kReportedPrisnaml = 0x183728, kExitedPrisnaml = 0x183730, kSearchedPrisnamr = 0x183748, kReportedPrisnamr = 0x18375c, kExitedPrisnamr = 0x183764, kSearchedPrisnbtl = 0x18377c, kReportedPrisnbtl = 0x183790, kExitedPrisnbtl = 0x183798, kSearchedPrisnbtr = 0x1837b0, kReportedPrisnbtr = 0x1837c4, kExitedPrisnbtr = 0x1837cc, kPrisirenSet = 0x183828, kBoatSet = 0x18385c, kAsylumprSet = 0x1838c0, kLevel15BoatSet = 0x1838f4, kSearchedBurbexl = 0x18390c, kReportedBurbexl = 0x183920, kExitedBurbexl = 0x183928, kSearchedBurbexr = 0x183940, kReportedBurbexr = 0x183954, kExitedBurbexr = 0x18395c, kSearchedRoofaml = 0x183974, kReportedRoofaml = 0x183988, kExitedRoofaml = 0x183990, kSearchedRoofamr = 0x1839a8, kReportedRoofamr = 0x1839bc, kExitedRoofamr = 0x1839c4, kSearchedRoofbtl = 0x1839dc, kReportedRoofbtl = 0x1839f0, kExitedRoofbtl = 0x1839f8, kSearchedRoofbtr = 0x183a10, kSearchedRvrexl = 0x183a34, kReportedRvrexl = 0x183a48, kExitedRvrexl = 0x183a50, kSearchedRvrexr = 0x183a68, kReportedRvrexr = 0x183a7c, kExitedRvrexr = 0x183a84, kSearchedRvraml = 0x183a9c, kReportedRvraml = 0x183ab0, kExitedRvraml = 0x183ab8, kSearchedRvramr = 0x183ad0, kReportedRvramr = 0x183ae4, kExitedRvramr = 0x183aec, kSearchedRvrbtl = 0x183b04, kReportedRvrbtl = 0x183b18, kExitedRvrbtl = 0x183b20, kSearchedRvrbtr = 0x183b38, kSearchedSnowaml = 0x183b5c, kReportedSnowaml = 0x183b70, kExitedSnowaml = 0x183b78, kSearchedSnowamr = 0x183b90, kReportedSnowamr = 0x183ba4, kExitedSnowamr = 0x183bac, kSearchedSnowbtl = 0x183bc4, kReportedSnowbtl = 0x183bd8, kExitedSnowbtl = 0x183be0, kSearchedSnowbtr = 0x183bf8, kReportedBattleRight = 0x183c10, kExitedBattleRight = 0x183c18, kSearchedBoss2l = 0x183c34, kReportedBoss2l = 0x183c48, kExitedBoss2l = 0x183c50, kSearchedBoss2r = 0x183c68, kSearchedBoss1l = 0x183c8c, kReportedBoss1l = 0x183ca0, kExitedBoss1l = 0x183ca8, kSearchedBoss1r = 0x183cc0, kSearchedDeath1l = 0x183ce4, kReportedDeath1l = 0x183cf8, kExitedDeath1l = 0x183d00, kSearchedDeath1r = 0x183d18, kSearchedDeath2l = 0x183d3c, kReportedDeath2l = 0x183d50, kExitedDeath2l = 0x183d58, kSearchedDeath2r = 0x183d70, kReportedAmbientRight = 0x183d88, kExitedAmbientRight = 0x183d90, kSfxPicked = 0x183dec, kInteriorPicked = 0x183dfc, kStamp7d8 = 0x183e10, kStamp7dc = 0x183e18, kStamp7e0 = 0x183e20, kStamp7e4 = 0x183e28, kStamp7e8 = 0x183e30, kAmbientStarted = 0x183eac, kAmbientChecked = 0x183ee8, kSectorsLocated = 0x183efc, kStamp4 = 0x184070, kStamp8 = 0x1840b4, kClearReverb = 0x182fd8, kClearIds = 0x183008, kResetStreams = 0x183f30, kLevel0 = 0x183060, kLevel1 = 0x1833c0, kLevel2 = 0x1834e8, kLevel3 = 0x18369c, kLevel4 = 0x1838fc, kLevel5 = 0x183a24, kLevel7 = 0x183cd4, kLevel8 = 0x183b4c, kLevel10 = 0x183d2c, kLevel14 = 0x183c7c, kLevel20 = 0x183c24
     };
+    const RegVar masterVolume{call, v0}; // v0, role 1,2,3,4
+    const RegVar searchResult{call, v0}; // v0, role 14,19,24,29,34,39,54,59,64,69,74,79,81,86,91,96,101,106,113,118,123,128,133,138,149,154,159,164,169,174,176,181,186,191,196,201,203,208,213,218,223,228,230,235,237,242,244,249
+    const RegVar foundSector{call, v0}; // v0, role 18,23,28,33,38,43,58,63,68,73,78,85,90,95,100,105,110,117,122,127,132,137,142,153,158,163,168,173,180,185,190,195,200,207,212,217,222,227,234,241,248,253
+    const RegVar randomPick{call, v0}; // v0, role 255,256
+    const RegVar fieldCount{call, v0}; // v0, role 257,258,259,260,261,272,274
+    const RegVar idsLeft{call, v1}; // v1, role 8
+    const RegVar levelInRange{call, v1}; // v1, role 10
+    const RegVar reverbLeft{call, a0}; // a0, role 7
     const RegVar ambientLevel{call, s0}; // s0, role 1
     const RegVar thisManager{call, s2}; // s2, role 1
     const RegVar stream500At{call, s3}; // s3, role 1
@@ -49210,16 +49352,16 @@ TMB_ROUTINE(0x182f48, "initAmbientSound__19AmbientSoundManager", calls, none)
     }
     if (call.callGuest(8, kSndGetMasterVolume, kSfxVolumeRead)) return;
 sfxVolumeRead:
-    sdata->gSFXVolume = call.reg(v0);
+    sdata->gSFXVolume = masterVolume;
     if (call.callGuest(8, kSndGetMasterVolume, kMusicVolumeRead, {argIn(a0, 1)})) return;
 musicVolumeRead:
-    sdata->gMusicVolume = call.reg(v0);
+    sdata->gMusicVolume = masterVolume;
     if (call.callGuest(8, kSndGetMasterVolume, kVehicleVolumeRead, {argIn(a0, 3)})) return;
 vehicleVolumeRead:
-    sdata->gVehicleVolume = call.reg(v0);
+    sdata->gVehicleVolume = masterVolume;
     if (call.callGuest(8, kSndGetMasterVolume, kSfxStreamVolumeRead, {argIn(a0, 4)})) return;
 sfxStreamVolumeRead:
-    sdata->gSFXStreamVolume = call.reg(v0);
+    sdata->gSFXStreamVolume = masterVolume;
     call.leave(v1, ambientSoundManager + 0x7fc);
     call.leave(a1, sdata->shell);
     call.leave(v0, ambientSoundManager + 0x80c);
@@ -49228,11 +49370,11 @@ sfxStreamVolumeRead:
     {
 clearReverb:
         element<&AmbientSoundManager::reverbTarget>(call.reg(v0)) = 0;
-        call.leave(a0, call.reg(a0) - 0x1);
+        reverbLeft = call.reg(a0) - 0x1;
         element<&AmbientSoundManager::reverbDepth>(call.reg(v1)) = 0;
         call.leave(v0, call.reg(v0) + 4);
         call.leave(v1, call.reg(v1) + 4);
-        if (static_cast<int64_t>(call.reg64(a0)) < 0)
+        if (static_cast<int64_t>(reverbLeft.full()) < 0)
             break;
         if (call.checkpoint(32, kClearReverb)) return;
     }
@@ -49246,9 +49388,9 @@ clearReverb:
     {
 clearIds:
         fieldAt<&AmbientSoundManager::ambientTrackSectorL>(call.reg(v0)) = 0;
-        call.leave(v1, call.reg(v1) - 0x1);
+        idsLeft = call.reg(v1) - 0x1;
         call.leave(v0, call.reg(v0) - 0x4);
-        if (static_cast<int64_t>(call.reg64(v1)) < 0)
+        if (static_cast<int64_t>(idsLeft.full()) < 0)
             break;
         if (call.checkpoint(32, kClearIds)) return;
     }
@@ -49261,9 +49403,9 @@ clearIds:
     }
     if (call.callGuest(8, kCdReady, kCdIsReady)) return;
 cdIsReady:
-    call.leave(v1, ambientLevel.full() < 0x15ull);
+    levelInRange = ambientLevel.full() < 0x15ull;
     call.leave(v0, 0x4f0000);
-    if (call.reg64(v1) == 0)
+    if (levelInRange.full() == 0)
         goto level10;
     {
         const uint32_t jumpOffset = ambientLevel << 2;
@@ -49313,7 +49455,7 @@ level0:
     }
 searchedRoofexl:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = searchResult.full() != 0;
         call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
         if (c)
             goto foundRoofexl;
@@ -49324,16 +49466,16 @@ searchedRoofexl:
 reportedRoofexl:
     if (call.callGuest(8, kExit, kExitedRoofexl, {argIn(a0, 0xffffffff)})) return;
 exitedRoofexl:
-    call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
+    foundSector = as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector;
 foundRoofexl:
     {
         const uint32_t file14 = call.sp() + offsetof(AmbientSoundManagerInitAmbientSoundFrame, fileSector);
-        fieldAt<&AmbientSoundManager::rhythmTrackSectorL>(ambientSoundManager + 0x7b4) = call.reg(v0);
+        fieldAt<&AmbientSoundManager::rhythmTrackSectorL>(ambientSoundManager + 0x7b4) = foundSector;
         if (call.callGuest(8, kFileCdSearchFile, kSearchedRoofexr, {argIn(a0, file14), argIn(a1, 0x4e9d30u)})) return;
     }
 searchedRoofexr:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = searchResult.full() != 0;
         call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
         if (c)
             goto foundRoofexr;
@@ -49344,16 +49486,16 @@ searchedRoofexr:
 reportedRoofexr:
     if (call.callGuest(8, kExit, kExitedRoofexr, {argIn(a0, 0xffffffff)})) return;
 exitedRoofexr:
-    call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
+    foundSector = as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector;
 foundRoofexr:
     {
         const uint32_t file21 = call.sp() + offsetof(AmbientSoundManagerInitAmbientSoundFrame, fileSector);
-        fieldAt<&AmbientSoundManager::rhythmTrackSectorR>(ambientSoundManager + 0x7b8) = call.reg(v0);
+        fieldAt<&AmbientSoundManager::rhythmTrackSectorR>(ambientSoundManager + 0x7b8) = foundSector;
         if (call.callGuest(8, kFileCdSearchFile, kSearchedBurbaml, {argIn(a0, file21), argIn(a1, 0x4e9d70u)})) return;
     }
 searchedBurbaml:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = searchResult.full() != 0;
         call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
         if (c)
             goto foundBurbaml;
@@ -49364,16 +49506,16 @@ searchedBurbaml:
 reportedBurbaml:
     if (call.callGuest(8, kExit, kExitedBurbaml, {argIn(a0, 0xffffffff)})) return;
 exitedBurbaml:
-    call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
+    foundSector = as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector;
 foundBurbaml:
     {
         const uint32_t file31 = call.sp() + offsetof(AmbientSoundManagerInitAmbientSoundFrame, fileSector);
-        fieldAt<&AmbientSoundManager::ambientTrackSectorL>(ambientSoundManager + 0x7ac) = call.reg(v0);
+        fieldAt<&AmbientSoundManager::ambientTrackSectorL>(ambientSoundManager + 0x7ac) = foundSector;
         if (call.callGuest(8, kFileCdSearchFile, kSearchedBurbamr, {argIn(a0, file31), argIn(a1, 0x4e9db0u)})) return;
     }
 searchedBurbamr:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = searchResult.full() != 0;
         call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
         if (c)
             goto foundBurbamr;
@@ -49384,16 +49526,16 @@ searchedBurbamr:
 reportedBurbamr:
     if (call.callGuest(8, kExit, kExitedBurbamr, {argIn(a0, 0xffffffff)})) return;
 exitedBurbamr:
-    call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
+    foundSector = as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector;
 foundBurbamr:
     {
         const uint32_t file42 = call.sp() + offsetof(AmbientSoundManagerInitAmbientSoundFrame, fileSector);
-        fieldAt<&AmbientSoundManager::ambientTrackSectorR>(ambientSoundManager + 0x7b0) = call.reg(v0);
+        fieldAt<&AmbientSoundManager::ambientTrackSectorR>(ambientSoundManager + 0x7b0) = foundSector;
         if (call.callGuest(8, kFileCdSearchFile, kSearchedBurbbtl, {argIn(a0, file42), argIn(a1, 0x4e9df0u)})) return;
     }
 searchedBurbbtl:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = searchResult.full() != 0;
         call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
         if (c)
             goto foundBurbbtl;
@@ -49404,16 +49546,16 @@ searchedBurbbtl:
 reportedBurbbtl:
     if (call.callGuest(8, kExit, kExitedBurbbtl, {argIn(a0, 0xffffffff)})) return;
 exitedBurbbtl:
-    call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
+    foundSector = as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector;
 foundBurbbtl:
     {
         const uint32_t file48 = call.sp() + offsetof(AmbientSoundManagerInitAmbientSoundFrame, fileSector);
-        fieldAt<&AmbientSoundManager::battleTrackSectorL>(ambientSoundManager + 0x7bc) = call.reg(v0);
+        fieldAt<&AmbientSoundManager::battleTrackSectorL>(ambientSoundManager + 0x7bc) = foundSector;
         if (call.callGuest(8, kFileCdSearchFile, kSearchedBurbbtr, {argIn(a0, file48), argIn(a1, 0x4e9e30u)})) return;
     }
 searchedBurbbtr:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = searchResult.full() != 0;
         call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
         if (c)
             goto foundBurbbtr;
@@ -49424,14 +49566,14 @@ searchedBurbbtr:
 reportedBurbbtr:
     if (call.callGuest(8, kExit, kExitedBurbbtr, {argIn(a0, 0xffffffff)})) return;
 exitedBurbbtr:
-    call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
+    foundSector = as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector;
 foundBurbbtr:
     {
         streamX = 0xc5645000u; // -3653.0f
         streamY = 0x4440c000u; // 771.0f
         const uint32_t sfx6e0 = ambientSoundManager + 0x6e0;
         streamZ = 0x432b0000u;
-        fieldAt<&AmbientSoundManager::battleTrackSectorR>(ambientSoundManager + 0x7c0) = call.reg(v0);
+        fieldAt<&AmbientSoundManager::battleTrackSectorR>(ambientSoundManager + 0x7c0) = foundSector;
         f[21] = 0x449ae000u; // 1239.0f
         call.leave(at, 0x432b0000);
         if (call.callGuest(8, kInitSFXStreamingSound, kCarnvambSet, {argIn(a0, sfx6e0), argIn(a1, 0x4e9e70u), argIn(a2, 0x320), argIn(a3, 0x64), argIn(t0, 0x258), argIn(t1, 0x28), argIn(t2, 0)})) return;
@@ -49529,7 +49671,7 @@ level1:
     }
 searchedJnkexl:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = searchResult.full() != 0;
         call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
         if (c)
             goto foundJnkexl;
@@ -49540,16 +49682,16 @@ searchedJnkexl:
 reportedJnkexl:
     if (call.callGuest(8, kExit, kExitedJnkexl, {argIn(a0, 0xffffffff)})) return;
 exitedJnkexl:
-    call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
+    foundSector = as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector;
 foundJnkexl:
     {
         const uint32_t file2 = call.sp() + offsetof(AmbientSoundManagerInitAmbientSoundFrame, fileSector);
-        fieldAt<&AmbientSoundManager::rhythmTrackSectorL>(ambientSoundManager + 0x7b4) = call.reg(v0);
+        fieldAt<&AmbientSoundManager::rhythmTrackSectorL>(ambientSoundManager + 0x7b4) = foundSector;
         if (call.callGuest(8, kFileCdSearchFile, kSearchedJnkexr, {argIn(a0, file2), argIn(a1, 0x4e9f50u)})) return;
     }
 searchedJnkexr:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = searchResult.full() != 0;
         call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
         if (c)
             goto foundJnkexr;
@@ -49560,16 +49702,16 @@ searchedJnkexr:
 reportedJnkexr:
     if (call.callGuest(8, kExit, kExitedJnkexr, {argIn(a0, 0xffffffff)})) return;
 exitedJnkexr:
-    call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
+    foundSector = as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector;
 foundJnkexr:
     {
         const uint32_t file4 = call.sp() + offsetof(AmbientSoundManagerInitAmbientSoundFrame, fileSector);
-        fieldAt<&AmbientSoundManager::rhythmTrackSectorR>(ambientSoundManager + 0x7b8) = call.reg(v0);
+        fieldAt<&AmbientSoundManager::rhythmTrackSectorR>(ambientSoundManager + 0x7b8) = foundSector;
         if (call.callGuest(8, kFileCdSearchFile, kSearchedJnkaml, {argIn(a0, file4), argIn(a1, 0x4e9f90u)})) return;
     }
 searchedJnkaml:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = searchResult.full() != 0;
         call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
         if (c)
             goto foundJnkaml;
@@ -49580,16 +49722,16 @@ searchedJnkaml:
 reportedJnkaml:
     if (call.callGuest(8, kExit, kExitedJnkaml, {argIn(a0, 0xffffffff)})) return;
 exitedJnkaml:
-    call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
+    foundSector = as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector;
 foundJnkaml:
     {
         const uint32_t file5 = call.sp() + offsetof(AmbientSoundManagerInitAmbientSoundFrame, fileSector);
-        fieldAt<&AmbientSoundManager::ambientTrackSectorL>(ambientSoundManager + 0x7ac) = call.reg(v0);
+        fieldAt<&AmbientSoundManager::ambientTrackSectorL>(ambientSoundManager + 0x7ac) = foundSector;
         if (call.callGuest(8, kFileCdSearchFile, kSearchedJnkamr, {argIn(a0, file5), argIn(a1, 0x4e9fd0u)})) return;
     }
 searchedJnkamr:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = searchResult.full() != 0;
         call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
         if (c)
             goto foundJnkamr;
@@ -49600,16 +49742,16 @@ searchedJnkamr:
 reportedJnkamr:
     if (call.callGuest(8, kExit, kExitedJnkamr, {argIn(a0, 0xffffffff)})) return;
 exitedJnkamr:
-    call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
+    foundSector = as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector;
 foundJnkamr:
     {
         const uint32_t file6 = call.sp() + offsetof(AmbientSoundManagerInitAmbientSoundFrame, fileSector);
-        fieldAt<&AmbientSoundManager::ambientTrackSectorR>(ambientSoundManager + 0x7b0) = call.reg(v0);
+        fieldAt<&AmbientSoundManager::ambientTrackSectorR>(ambientSoundManager + 0x7b0) = foundSector;
         if (call.callGuest(8, kFileCdSearchFile, kSearchedJnkbtl, {argIn(a0, file6), argIn(a1, 0x4ea010u)})) return;
     }
 searchedJnkbtl:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = searchResult.full() != 0;
         call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
         if (c)
             goto foundJnkbtl;
@@ -49620,16 +49762,16 @@ searchedJnkbtl:
 reportedJnkbtl:
     if (call.callGuest(8, kExit, kExitedJnkbtl, {argIn(a0, 0xffffffff)})) return;
 exitedJnkbtl:
-    call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
+    foundSector = as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector;
 foundJnkbtl:
     {
         const uint32_t file7 = call.sp() + offsetof(AmbientSoundManagerInitAmbientSoundFrame, fileSector);
-        fieldAt<&AmbientSoundManager::battleTrackSectorL>(ambientSoundManager + 0x7bc) = call.reg(v0);
+        fieldAt<&AmbientSoundManager::battleTrackSectorL>(ambientSoundManager + 0x7bc) = foundSector;
         if (call.callGuest(8, kFileCdSearchFile, kSearchedJnkbtr, {argIn(a0, file7), argIn(a1, 0x4ea050u)})) return;
     }
 searchedJnkbtr:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = searchResult.full() != 0;
         call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
         if (c)
             goto storeBattleRight;
@@ -49645,7 +49787,7 @@ level2:
     }
 searchedFrewyexl:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = searchResult.full() != 0;
         call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
         if (c)
             goto foundFrewyexl;
@@ -49656,16 +49798,16 @@ searchedFrewyexl:
 reportedFrewyexl:
     if (call.callGuest(8, kExit, kExitedFrewyexl, {argIn(a0, 0xffffffff)})) return;
 exitedFrewyexl:
-    call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
+    foundSector = as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector;
 foundFrewyexl:
     {
         const uint32_t file9 = call.sp() + offsetof(AmbientSoundManagerInitAmbientSoundFrame, fileSector);
-        fieldAt<&AmbientSoundManager::rhythmTrackSectorL>(ambientSoundManager + 0x7b4) = call.reg(v0);
+        fieldAt<&AmbientSoundManager::rhythmTrackSectorL>(ambientSoundManager + 0x7b4) = foundSector;
         if (call.callGuest(8, kFileCdSearchFile, kSearchedFrewyexr, {argIn(a0, file9), argIn(a1, 0x4ea0d0u)})) return;
     }
 searchedFrewyexr:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = searchResult.full() != 0;
         call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
         if (c)
             goto foundFrewyexr;
@@ -49676,16 +49818,16 @@ searchedFrewyexr:
 reportedFrewyexr:
     if (call.callGuest(8, kExit, kExitedFrewyexr, {argIn(a0, 0xffffffff)})) return;
 exitedFrewyexr:
-    call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
+    foundSector = as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector;
 foundFrewyexr:
     {
         const uint32_t file10 = call.sp() + offsetof(AmbientSoundManagerInitAmbientSoundFrame, fileSector);
-        fieldAt<&AmbientSoundManager::rhythmTrackSectorR>(ambientSoundManager + 0x7b8) = call.reg(v0);
+        fieldAt<&AmbientSoundManager::rhythmTrackSectorR>(ambientSoundManager + 0x7b8) = foundSector;
         if (call.callGuest(8, kFileCdSearchFile, kSearchedFrewyaml, {argIn(a0, file10), argIn(a1, 0x4ea110u)})) return;
     }
 searchedFrewyaml:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = searchResult.full() != 0;
         call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
         if (c)
             goto foundFrewyaml;
@@ -49696,16 +49838,16 @@ searchedFrewyaml:
 reportedFrewyaml:
     if (call.callGuest(8, kExit, kExitedFrewyaml, {argIn(a0, 0xffffffff)})) return;
 exitedFrewyaml:
-    call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
+    foundSector = as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector;
 foundFrewyaml:
     {
         const uint32_t file11 = call.sp() + offsetof(AmbientSoundManagerInitAmbientSoundFrame, fileSector);
-        fieldAt<&AmbientSoundManager::ambientTrackSectorL>(ambientSoundManager + 0x7ac) = call.reg(v0);
+        fieldAt<&AmbientSoundManager::ambientTrackSectorL>(ambientSoundManager + 0x7ac) = foundSector;
         if (call.callGuest(8, kFileCdSearchFile, kSearchedFrewyamr, {argIn(a0, file11), argIn(a1, 0x4ea150u)})) return;
     }
 searchedFrewyamr:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = searchResult.full() != 0;
         call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
         if (c)
             goto foundFrewyamr;
@@ -49716,16 +49858,16 @@ searchedFrewyamr:
 reportedFrewyamr:
     if (call.callGuest(8, kExit, kExitedFrewyamr, {argIn(a0, 0xffffffff)})) return;
 exitedFrewyamr:
-    call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
+    foundSector = as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector;
 foundFrewyamr:
     {
         const uint32_t file12 = call.sp() + offsetof(AmbientSoundManagerInitAmbientSoundFrame, fileSector);
-        fieldAt<&AmbientSoundManager::ambientTrackSectorR>(ambientSoundManager + 0x7b0) = call.reg(v0);
+        fieldAt<&AmbientSoundManager::ambientTrackSectorR>(ambientSoundManager + 0x7b0) = foundSector;
         if (call.callGuest(8, kFileCdSearchFile, kSearchedFrewybtl, {argIn(a0, file12), argIn(a1, 0x4ea190u)})) return;
     }
 searchedFrewybtl:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = searchResult.full() != 0;
         call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
         if (c)
             goto foundFrewybtl;
@@ -49736,16 +49878,16 @@ searchedFrewybtl:
 reportedFrewybtl:
     if (call.callGuest(8, kExit, kExitedFrewybtl, {argIn(a0, 0xffffffff)})) return;
 exitedFrewybtl:
-    call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
+    foundSector = as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector;
 foundFrewybtl:
     {
         const uint32_t file13 = call.sp() + offsetof(AmbientSoundManagerInitAmbientSoundFrame, fileSector);
-        fieldAt<&AmbientSoundManager::battleTrackSectorL>(ambientSoundManager + 0x7bc) = call.reg(v0);
+        fieldAt<&AmbientSoundManager::battleTrackSectorL>(ambientSoundManager + 0x7bc) = foundSector;
         if (call.callGuest(8, kFileCdSearchFile, kSearchedFrewybtr, {argIn(a0, file13), argIn(a1, 0x4ea1d0u)})) return;
     }
 searchedFrewybtr:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = searchResult.full() != 0;
         call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
         if (c)
             goto foundFrewybtr;
@@ -49756,10 +49898,10 @@ searchedFrewybtr:
 reportedFrewybtr:
     if (call.callGuest(8, kExit, kExitedFrewybtr, {argIn(a0, 0xffffffff)})) return;
 exitedFrewybtr:
-    call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
+    foundSector = as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector;
 foundFrewybtr:
     call.leave(v1, 2);
-    fieldAt<&AmbientSoundManager::battleTrackSectorR>(ambientSoundManager + 0x7c0) = call.reg(v0);
+    fieldAt<&AmbientSoundManager::battleTrackSectorR>(ambientSoundManager + 0x7c0) = foundSector;
     if (ambientLevel.full() != 2ull)
         goto common;
     {
@@ -49789,7 +49931,7 @@ level3:
     }
 searchedPrisnexl:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = searchResult.full() != 0;
         call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
         if (c)
             goto foundPrisnexl;
@@ -49800,16 +49942,16 @@ searchedPrisnexl:
 reportedPrisnexl:
     if (call.callGuest(8, kExit, kExitedPrisnexl, {argIn(a0, 0xffffffff)})) return;
 exitedPrisnexl:
-    call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
+    foundSector = as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector;
 foundPrisnexl:
     {
         const uint32_t file16 = call.sp() + offsetof(AmbientSoundManagerInitAmbientSoundFrame, fileSector);
-        fieldAt<&AmbientSoundManager::rhythmTrackSectorL>(ambientSoundManager + 0x7b4) = call.reg(v0);
+        fieldAt<&AmbientSoundManager::rhythmTrackSectorL>(ambientSoundManager + 0x7b4) = foundSector;
         if (call.callGuest(8, kFileCdSearchFile, kSearchedPrisnexr, {argIn(a0, file16), argIn(a1, 0x4ea270u)})) return;
     }
 searchedPrisnexr:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = searchResult.full() != 0;
         call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
         if (c)
             goto foundPrisnexr;
@@ -49820,16 +49962,16 @@ searchedPrisnexr:
 reportedPrisnexr:
     if (call.callGuest(8, kExit, kExitedPrisnexr, {argIn(a0, 0xffffffff)})) return;
 exitedPrisnexr:
-    call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
+    foundSector = as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector;
 foundPrisnexr:
     {
         const uint32_t file17 = call.sp() + offsetof(AmbientSoundManagerInitAmbientSoundFrame, fileSector);
-        fieldAt<&AmbientSoundManager::rhythmTrackSectorR>(ambientSoundManager + 0x7b8) = call.reg(v0);
+        fieldAt<&AmbientSoundManager::rhythmTrackSectorR>(ambientSoundManager + 0x7b8) = foundSector;
         if (call.callGuest(8, kFileCdSearchFile, kSearchedPrisnaml, {argIn(a0, file17), argIn(a1, 0x4ea2b0u)})) return;
     }
 searchedPrisnaml:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = searchResult.full() != 0;
         call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
         if (c)
             goto foundPrisnaml;
@@ -49840,16 +49982,16 @@ searchedPrisnaml:
 reportedPrisnaml:
     if (call.callGuest(8, kExit, kExitedPrisnaml, {argIn(a0, 0xffffffff)})) return;
 exitedPrisnaml:
-    call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
+    foundSector = as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector;
 foundPrisnaml:
     {
         const uint32_t file18 = call.sp() + offsetof(AmbientSoundManagerInitAmbientSoundFrame, fileSector);
-        fieldAt<&AmbientSoundManager::ambientTrackSectorL>(ambientSoundManager + 0x7ac) = call.reg(v0);
+        fieldAt<&AmbientSoundManager::ambientTrackSectorL>(ambientSoundManager + 0x7ac) = foundSector;
         if (call.callGuest(8, kFileCdSearchFile, kSearchedPrisnamr, {argIn(a0, file18), argIn(a1, 0x4ea2f0u)})) return;
     }
 searchedPrisnamr:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = searchResult.full() != 0;
         call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
         if (c)
             goto foundPrisnamr;
@@ -49860,16 +50002,16 @@ searchedPrisnamr:
 reportedPrisnamr:
     if (call.callGuest(8, kExit, kExitedPrisnamr, {argIn(a0, 0xffffffff)})) return;
 exitedPrisnamr:
-    call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
+    foundSector = as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector;
 foundPrisnamr:
     {
         const uint32_t file19 = call.sp() + offsetof(AmbientSoundManagerInitAmbientSoundFrame, fileSector);
-        fieldAt<&AmbientSoundManager::ambientTrackSectorR>(ambientSoundManager + 0x7b0) = call.reg(v0);
+        fieldAt<&AmbientSoundManager::ambientTrackSectorR>(ambientSoundManager + 0x7b0) = foundSector;
         if (call.callGuest(8, kFileCdSearchFile, kSearchedPrisnbtl, {argIn(a0, file19), argIn(a1, 0x4ea330u)})) return;
     }
 searchedPrisnbtl:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = searchResult.full() != 0;
         call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
         if (c)
             goto foundPrisnbtl;
@@ -49880,16 +50022,16 @@ searchedPrisnbtl:
 reportedPrisnbtl:
     if (call.callGuest(8, kExit, kExitedPrisnbtl, {argIn(a0, 0xffffffff)})) return;
 exitedPrisnbtl:
-    call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
+    foundSector = as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector;
 foundPrisnbtl:
     {
         const uint32_t file20 = call.sp() + offsetof(AmbientSoundManagerInitAmbientSoundFrame, fileSector);
-        fieldAt<&AmbientSoundManager::battleTrackSectorL>(ambientSoundManager + 0x7bc) = call.reg(v0);
+        fieldAt<&AmbientSoundManager::battleTrackSectorL>(ambientSoundManager + 0x7bc) = foundSector;
         if (call.callGuest(8, kFileCdSearchFile, kSearchedPrisnbtr, {argIn(a0, file20), argIn(a1, 0x4ea370u)})) return;
     }
 searchedPrisnbtr:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = searchResult.full() != 0;
         call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
         if (c)
             goto foundPrisnbtr;
@@ -49900,10 +50042,10 @@ searchedPrisnbtr:
 reportedPrisnbtr:
     if (call.callGuest(8, kExit, kExitedPrisnbtr, {argIn(a0, 0xffffffff)})) return;
 exitedPrisnbtr:
-    call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
+    foundSector = as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector;
 foundPrisnbtr:
     call.leave(v1, 3);
-    fieldAt<&AmbientSoundManager::battleTrackSectorR>(ambientSoundManager + 0x7c0) = call.reg(v0);
+    fieldAt<&AmbientSoundManager::battleTrackSectorR>(ambientSoundManager + 0x7c0) = foundSector;
     if (ambientLevel.full() == 3ull)
     {
         {
@@ -49981,7 +50123,7 @@ level4:
     }
 searchedBurbexl:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = searchResult.full() != 0;
         call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
         if (c)
             goto foundBurbexl;
@@ -49992,16 +50134,16 @@ searchedBurbexl:
 reportedBurbexl:
     if (call.callGuest(8, kExit, kExitedBurbexl, {argIn(a0, 0xffffffff)})) return;
 exitedBurbexl:
-    call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
+    foundSector = as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector;
 foundBurbexl:
     {
         const uint32_t file23 = call.sp() + offsetof(AmbientSoundManagerInitAmbientSoundFrame, fileSector);
-        fieldAt<&AmbientSoundManager::rhythmTrackSectorL>(ambientSoundManager + 0x7b4) = call.reg(v0);
+        fieldAt<&AmbientSoundManager::rhythmTrackSectorL>(ambientSoundManager + 0x7b4) = foundSector;
         if (call.callGuest(8, kFileCdSearchFile, kSearchedBurbexr, {argIn(a0, file23), argIn(a1, 0x4ea420u)})) return;
     }
 searchedBurbexr:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = searchResult.full() != 0;
         call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
         if (c)
             goto foundBurbexr;
@@ -50012,16 +50154,16 @@ searchedBurbexr:
 reportedBurbexr:
     if (call.callGuest(8, kExit, kExitedBurbexr, {argIn(a0, 0xffffffff)})) return;
 exitedBurbexr:
-    call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
+    foundSector = as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector;
 foundBurbexr:
     {
         const uint32_t file24 = call.sp() + offsetof(AmbientSoundManagerInitAmbientSoundFrame, fileSector);
-        fieldAt<&AmbientSoundManager::rhythmTrackSectorR>(ambientSoundManager + 0x7b8) = call.reg(v0);
+        fieldAt<&AmbientSoundManager::rhythmTrackSectorR>(ambientSoundManager + 0x7b8) = foundSector;
         if (call.callGuest(8, kFileCdSearchFile, kSearchedRoofaml, {argIn(a0, file24), argIn(a1, 0x4ea460u)})) return;
     }
 searchedRoofaml:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = searchResult.full() != 0;
         call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
         if (c)
             goto foundRoofaml;
@@ -50032,16 +50174,16 @@ searchedRoofaml:
 reportedRoofaml:
     if (call.callGuest(8, kExit, kExitedRoofaml, {argIn(a0, 0xffffffff)})) return;
 exitedRoofaml:
-    call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
+    foundSector = as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector;
 foundRoofaml:
     {
         const uint32_t file25 = call.sp() + offsetof(AmbientSoundManagerInitAmbientSoundFrame, fileSector);
-        fieldAt<&AmbientSoundManager::ambientTrackSectorL>(ambientSoundManager + 0x7ac) = call.reg(v0);
+        fieldAt<&AmbientSoundManager::ambientTrackSectorL>(ambientSoundManager + 0x7ac) = foundSector;
         if (call.callGuest(8, kFileCdSearchFile, kSearchedRoofamr, {argIn(a0, file25), argIn(a1, 0x4ea4a0u)})) return;
     }
 searchedRoofamr:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = searchResult.full() != 0;
         call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
         if (c)
             goto foundRoofamr;
@@ -50052,16 +50194,16 @@ searchedRoofamr:
 reportedRoofamr:
     if (call.callGuest(8, kExit, kExitedRoofamr, {argIn(a0, 0xffffffff)})) return;
 exitedRoofamr:
-    call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
+    foundSector = as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector;
 foundRoofamr:
     {
         const uint32_t file26 = call.sp() + offsetof(AmbientSoundManagerInitAmbientSoundFrame, fileSector);
-        fieldAt<&AmbientSoundManager::ambientTrackSectorR>(ambientSoundManager + 0x7b0) = call.reg(v0);
+        fieldAt<&AmbientSoundManager::ambientTrackSectorR>(ambientSoundManager + 0x7b0) = foundSector;
         if (call.callGuest(8, kFileCdSearchFile, kSearchedRoofbtl, {argIn(a0, file26), argIn(a1, 0x4ea4e0u)})) return;
     }
 searchedRoofbtl:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = searchResult.full() != 0;
         call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
         if (c)
             goto foundRoofbtl;
@@ -50072,16 +50214,16 @@ searchedRoofbtl:
 reportedRoofbtl:
     if (call.callGuest(8, kExit, kExitedRoofbtl, {argIn(a0, 0xffffffff)})) return;
 exitedRoofbtl:
-    call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
+    foundSector = as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector;
 foundRoofbtl:
     {
         const uint32_t file27 = call.sp() + offsetof(AmbientSoundManagerInitAmbientSoundFrame, fileSector);
-        fieldAt<&AmbientSoundManager::battleTrackSectorL>(ambientSoundManager + 0x7bc) = call.reg(v0);
+        fieldAt<&AmbientSoundManager::battleTrackSectorL>(ambientSoundManager + 0x7bc) = foundSector;
         if (call.callGuest(8, kFileCdSearchFile, kSearchedRoofbtr, {argIn(a0, file27), argIn(a1, 0x4ea520u)})) return;
     }
 searchedRoofbtr:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = searchResult.full() != 0;
         call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
         if (c)
             goto storeBattleRight;
@@ -50097,7 +50239,7 @@ level5:
     }
 searchedRvrexl:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = searchResult.full() != 0;
         call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
         if (c)
             goto foundRvrexl;
@@ -50108,16 +50250,16 @@ searchedRvrexl:
 reportedRvrexl:
     if (call.callGuest(8, kExit, kExitedRvrexl, {argIn(a0, 0xffffffff)})) return;
 exitedRvrexl:
-    call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
+    foundSector = as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector;
 foundRvrexl:
     {
         const uint32_t file29 = call.sp() + offsetof(AmbientSoundManagerInitAmbientSoundFrame, fileSector);
-        fieldAt<&AmbientSoundManager::rhythmTrackSectorL>(ambientSoundManager + 0x7b4) = call.reg(v0);
+        fieldAt<&AmbientSoundManager::rhythmTrackSectorL>(ambientSoundManager + 0x7b4) = foundSector;
         if (call.callGuest(8, kFileCdSearchFile, kSearchedRvrexr, {argIn(a0, file29), argIn(a1, 0x4ea5a0u)})) return;
     }
 searchedRvrexr:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = searchResult.full() != 0;
         call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
         if (c)
             goto foundRvrexr;
@@ -50128,16 +50270,16 @@ searchedRvrexr:
 reportedRvrexr:
     if (call.callGuest(8, kExit, kExitedRvrexr, {argIn(a0, 0xffffffff)})) return;
 exitedRvrexr:
-    call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
+    foundSector = as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector;
 foundRvrexr:
     {
         const uint32_t file30 = call.sp() + offsetof(AmbientSoundManagerInitAmbientSoundFrame, fileSector);
-        fieldAt<&AmbientSoundManager::rhythmTrackSectorR>(ambientSoundManager + 0x7b8) = call.reg(v0);
+        fieldAt<&AmbientSoundManager::rhythmTrackSectorR>(ambientSoundManager + 0x7b8) = foundSector;
         if (call.callGuest(8, kFileCdSearchFile, kSearchedRvraml, {argIn(a0, file30), argIn(a1, 0x4ea5e0u)})) return;
     }
 searchedRvraml:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = searchResult.full() != 0;
         call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
         if (c)
             goto foundRvraml;
@@ -50148,16 +50290,16 @@ searchedRvraml:
 reportedRvraml:
     if (call.callGuest(8, kExit, kExitedRvraml, {argIn(a0, 0xffffffff)})) return;
 exitedRvraml:
-    call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
+    foundSector = as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector;
 foundRvraml:
     {
         const uint32_t file32 = call.sp() + offsetof(AmbientSoundManagerInitAmbientSoundFrame, fileSector);
-        fieldAt<&AmbientSoundManager::ambientTrackSectorL>(ambientSoundManager + 0x7ac) = call.reg(v0);
+        fieldAt<&AmbientSoundManager::ambientTrackSectorL>(ambientSoundManager + 0x7ac) = foundSector;
         if (call.callGuest(8, kFileCdSearchFile, kSearchedRvramr, {argIn(a0, file32), argIn(a1, 0x4ea620u)})) return;
     }
 searchedRvramr:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = searchResult.full() != 0;
         call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
         if (c)
             goto foundRvramr;
@@ -50168,16 +50310,16 @@ searchedRvramr:
 reportedRvramr:
     if (call.callGuest(8, kExit, kExitedRvramr, {argIn(a0, 0xffffffff)})) return;
 exitedRvramr:
-    call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
+    foundSector = as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector;
 foundRvramr:
     {
         const uint32_t file33 = call.sp() + offsetof(AmbientSoundManagerInitAmbientSoundFrame, fileSector);
-        fieldAt<&AmbientSoundManager::ambientTrackSectorR>(ambientSoundManager + 0x7b0) = call.reg(v0);
+        fieldAt<&AmbientSoundManager::ambientTrackSectorR>(ambientSoundManager + 0x7b0) = foundSector;
         if (call.callGuest(8, kFileCdSearchFile, kSearchedRvrbtl, {argIn(a0, file33), argIn(a1, 0x4ea660u)})) return;
     }
 searchedRvrbtl:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = searchResult.full() != 0;
         call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
         if (c)
             goto foundRvrbtl;
@@ -50188,16 +50330,16 @@ searchedRvrbtl:
 reportedRvrbtl:
     if (call.callGuest(8, kExit, kExitedRvrbtl, {argIn(a0, 0xffffffff)})) return;
 exitedRvrbtl:
-    call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
+    foundSector = as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector;
 foundRvrbtl:
     {
         const uint32_t file34 = call.sp() + offsetof(AmbientSoundManagerInitAmbientSoundFrame, fileSector);
-        fieldAt<&AmbientSoundManager::battleTrackSectorL>(ambientSoundManager + 0x7bc) = call.reg(v0);
+        fieldAt<&AmbientSoundManager::battleTrackSectorL>(ambientSoundManager + 0x7bc) = foundSector;
         if (call.callGuest(8, kFileCdSearchFile, kSearchedRvrbtr, {argIn(a0, file34), argIn(a1, 0x4ea6a0u)})) return;
     }
 searchedRvrbtr:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = searchResult.full() != 0;
         call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
         if (c)
             goto storeBattleRight;
@@ -50213,7 +50355,7 @@ level8:
     }
 searchedSnowaml:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = searchResult.full() != 0;
         call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
         if (c)
             goto foundSnowaml;
@@ -50224,16 +50366,16 @@ searchedSnowaml:
 reportedSnowaml:
     if (call.callGuest(8, kExit, kExitedSnowaml, {argIn(a0, 0xffffffff)})) return;
 exitedSnowaml:
-    call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
+    foundSector = as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector;
 foundSnowaml:
     {
         const uint32_t file36 = call.sp() + offsetof(AmbientSoundManagerInitAmbientSoundFrame, fileSector);
-        fieldAt<&AmbientSoundManager::ambientTrackSectorL>(ambientSoundManager + 0x7ac) = call.reg(v0);
+        fieldAt<&AmbientSoundManager::ambientTrackSectorL>(ambientSoundManager + 0x7ac) = foundSector;
         if (call.callGuest(8, kFileCdSearchFile, kSearchedSnowamr, {argIn(a0, file36), argIn(a1, 0x4ea720u)})) return;
     }
 searchedSnowamr:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = searchResult.full() != 0;
         call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
         if (c)
             goto foundSnowamr;
@@ -50244,16 +50386,16 @@ searchedSnowamr:
 reportedSnowamr:
     if (call.callGuest(8, kExit, kExitedSnowamr, {argIn(a0, 0xffffffff)})) return;
 exitedSnowamr:
-    call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
+    foundSector = as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector;
 foundSnowamr:
     {
         const uint32_t file37 = call.sp() + offsetof(AmbientSoundManagerInitAmbientSoundFrame, fileSector);
-        fieldAt<&AmbientSoundManager::ambientTrackSectorR>(ambientSoundManager + 0x7b0) = call.reg(v0);
+        fieldAt<&AmbientSoundManager::ambientTrackSectorR>(ambientSoundManager + 0x7b0) = foundSector;
         if (call.callGuest(8, kFileCdSearchFile, kSearchedSnowbtl, {argIn(a0, file37), argIn(a1, 0x4ea760u)})) return;
     }
 searchedSnowbtl:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = searchResult.full() != 0;
         call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
         if (c)
             goto foundSnowbtl;
@@ -50264,16 +50406,16 @@ searchedSnowbtl:
 reportedSnowbtl:
     if (call.callGuest(8, kExit, kExitedSnowbtl, {argIn(a0, 0xffffffff)})) return;
 exitedSnowbtl:
-    call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
+    foundSector = as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector;
 foundSnowbtl:
     {
         const uint32_t file38 = call.sp() + offsetof(AmbientSoundManagerInitAmbientSoundFrame, fileSector);
-        fieldAt<&AmbientSoundManager::battleTrackSectorL>(ambientSoundManager + 0x7bc) = call.reg(v0);
+        fieldAt<&AmbientSoundManager::battleTrackSectorL>(ambientSoundManager + 0x7bc) = foundSector;
         if (call.callGuest(8, kFileCdSearchFile, kSearchedSnowbtr, {argIn(a0, file38), argIn(a1, 0x4ea7a0u)})) return;
     }
 searchedSnowbtr:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = searchResult.full() != 0;
         call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
         if (c)
             goto storeBattleRight;
@@ -50286,9 +50428,9 @@ battleRightMissing:
 reportedBattleRight:
     if (call.callGuest(8, kExit, kExitedBattleRight, {argIn(a0, 0xffffffff)})) return;
 exitedBattleRight:
-    call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
+    foundSector = as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector;
 storeBattleRight:
-    fieldAt<&AmbientSoundManager::battleTrackSectorR>(ambientSoundManager + 0x7c0) = call.reg(v0);
+    fieldAt<&AmbientSoundManager::battleTrackSectorR>(ambientSoundManager + 0x7c0) = foundSector;
     goto common;
 level20:
     {
@@ -50297,7 +50439,7 @@ level20:
     }
 searchedBoss2l:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = searchResult.full() != 0;
         call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
         if (c)
             goto foundBoss2l;
@@ -50308,16 +50450,16 @@ searchedBoss2l:
 reportedBoss2l:
     if (call.callGuest(8, kExit, kExitedBoss2l, {argIn(a0, 0xffffffff)})) return;
 exitedBoss2l:
-    call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
+    foundSector = as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector;
 foundBoss2l:
     {
         const uint32_t file40 = call.sp() + offsetof(AmbientSoundManagerInitAmbientSoundFrame, fileSector);
-        fieldAt<&AmbientSoundManager::ambientTrackSectorL>(ambientSoundManager + 0x7ac) = call.reg(v0);
+        fieldAt<&AmbientSoundManager::ambientTrackSectorL>(ambientSoundManager + 0x7ac) = foundSector;
         if (call.callGuest(8, kFileCdSearchFile, kSearchedBoss2r, {argIn(a0, file40), argIn(a1, 0x4ea820u)})) return;
     }
 searchedBoss2r:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = searchResult.full() != 0;
         call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
         if (c)
             goto storeAmbientRight;
@@ -50333,7 +50475,7 @@ level14:
     }
 searchedBoss1l:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = searchResult.full() != 0;
         call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
         if (c)
             goto foundBoss1l;
@@ -50344,16 +50486,16 @@ searchedBoss1l:
 reportedBoss1l:
     if (call.callGuest(8, kExit, kExitedBoss1l, {argIn(a0, 0xffffffff)})) return;
 exitedBoss1l:
-    call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
+    foundSector = as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector;
 foundBoss1l:
     {
         const uint32_t file43 = call.sp() + offsetof(AmbientSoundManagerInitAmbientSoundFrame, fileSector);
-        fieldAt<&AmbientSoundManager::ambientTrackSectorL>(ambientSoundManager + 0x7ac) = call.reg(v0);
+        fieldAt<&AmbientSoundManager::ambientTrackSectorL>(ambientSoundManager + 0x7ac) = foundSector;
         if (call.callGuest(8, kFileCdSearchFile, kSearchedBoss1r, {argIn(a0, file43), argIn(a1, 0x4ea8a0u)})) return;
     }
 searchedBoss1r:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = searchResult.full() != 0;
         call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
         if (c)
             goto storeAmbientRight;
@@ -50369,7 +50511,7 @@ level7:
     }
 searchedDeath1l:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = searchResult.full() != 0;
         call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
         if (c)
             goto foundDeath1l;
@@ -50380,16 +50522,16 @@ searchedDeath1l:
 reportedDeath1l:
     if (call.callGuest(8, kExit, kExitedDeath1l, {argIn(a0, 0xffffffff)})) return;
 exitedDeath1l:
-    call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
+    foundSector = as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector;
 foundDeath1l:
     {
         const uint32_t file45 = call.sp() + offsetof(AmbientSoundManagerInitAmbientSoundFrame, fileSector);
-        fieldAt<&AmbientSoundManager::ambientTrackSectorL>(ambientSoundManager + 0x7ac) = call.reg(v0);
+        fieldAt<&AmbientSoundManager::ambientTrackSectorL>(ambientSoundManager + 0x7ac) = foundSector;
         if (call.callGuest(8, kFileCdSearchFile, kSearchedDeath1r, {argIn(a0, file45), argIn(a1, 0x4ea920u)})) return;
     }
 searchedDeath1r:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = searchResult.full() != 0;
         call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
         if (c)
             goto storeAmbientRight;
@@ -50405,7 +50547,7 @@ level10:
     }
 searchedDeath2l:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = searchResult.full() != 0;
         call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
         if (c)
             goto foundDeath2l;
@@ -50416,16 +50558,16 @@ searchedDeath2l:
 reportedDeath2l:
     if (call.callGuest(8, kExit, kExitedDeath2l, {argIn(a0, 0xffffffff)})) return;
 exitedDeath2l:
-    call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
+    foundSector = as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector;
 foundDeath2l:
     {
         const uint32_t file47 = call.sp() + offsetof(AmbientSoundManagerInitAmbientSoundFrame, fileSector);
-        fieldAt<&AmbientSoundManager::ambientTrackSectorL>(ambientSoundManager + 0x7ac) = call.reg(v0);
+        fieldAt<&AmbientSoundManager::ambientTrackSectorL>(ambientSoundManager + 0x7ac) = foundSector;
         if (call.callGuest(8, kFileCdSearchFile, kSearchedDeath2r, {argIn(a0, file47), argIn(a1, 0x4ea9a0u)})) return;
     }
 searchedDeath2r:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = searchResult.full() != 0;
         call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
         if (c)
             goto storeAmbientRight;
@@ -50438,9 +50580,9 @@ ambientRightMissing:
 reportedAmbientRight:
     if (call.callGuest(8, kExit, kExitedAmbientRight, {argIn(a0, 0xffffffff)})) return;
 exitedAmbientRight:
-    call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
+    foundSector = as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector;
 storeAmbientRight:
-    fieldAt<&AmbientSoundManager::ambientTrackSectorR>(ambientSoundManager + 0x7b0) = call.reg(v0);
+    fieldAt<&AmbientSoundManager::ambientTrackSectorR>(ambientSoundManager + 0x7b0) = foundSector;
 common:
     attritionSeconds = sdata->gAttritiontime;
 commonLoaded:
@@ -50474,30 +50616,30 @@ commonLoaded:
     }
     if (call.callGuest(8, kMathfRand, kSfxPicked)) return;
 sfxPicked:
-    fieldAt<&AmbientSoundManager::asylumSfxPick>(ambientSoundManager + 0x7c8) = call.reg(v0);
+    fieldAt<&AmbientSoundManager::asylumSfxPick>(ambientSoundManager + 0x7c8) = randomPick;
     if (call.callGuest(8, kMathfRand, kInteriorPicked, {argIn(a0, 1), argIn(a1, 3)})) return;
 interiorPicked:
     fieldAt<&AmbientSoundManager::ambientTrackHandle>(ambientSoundManager + 0x7a0) = 0;
     fieldAt<&AmbientSoundManager::rhythmTrackHandle>(ambientSoundManager + 0x7a4) = 0;
     fieldAt<&AmbientSoundManager::battleTrackHandle>(ambientSoundManager + 0x7a8) = 0;
-    fieldAt<&AmbientSoundManager::hoodSfxPick>(ambientSoundManager + 0x7cc) = call.reg(v0);
+    fieldAt<&AmbientSoundManager::hoodSfxPick>(ambientSoundManager + 0x7cc) = randomPick;
     if (call.callGuest(8, kTimerGetFieldCount, kStamp7d8)) return;
 stamp7d8:
-    fieldAt<&AmbientSoundManager::lastBattleField>(ambientSoundManager + 0x7d8) = call.reg(v0);
+    fieldAt<&AmbientSoundManager::lastBattleField>(ambientSoundManager + 0x7d8) = fieldCount;
     if (call.callGuest(8, kTimerGetFieldCount, kStamp7dc)) return;
 stamp7dc:
-    fieldAt<&AmbientSoundManager::ambientFadeOutStart>(ambientSoundManager + 0x7dc) = call.reg(v0);
+    fieldAt<&AmbientSoundManager::ambientFadeOutStart>(ambientSoundManager + 0x7dc) = fieldCount;
     if (call.callGuest(8, kTimerGetFieldCount, kStamp7e0)) return;
 stamp7e0:
-    fieldAt<&AmbientSoundManager::ambientFadeInStart>(ambientSoundManager + 0x7e0) = call.reg(v0);
+    fieldAt<&AmbientSoundManager::ambientFadeInStart>(ambientSoundManager + 0x7e0) = fieldCount;
     if (call.callGuest(8, kTimerGetFieldCount, kStamp7e4)) return;
 stamp7e4:
-    fieldAt<&AmbientSoundManager::rhythmFadeOutStart>(ambientSoundManager + 0x7e4) = call.reg(v0);
+    fieldAt<&AmbientSoundManager::rhythmFadeOutStart>(ambientSoundManager + 0x7e4) = fieldCount;
     if (call.callGuest(8, kTimerGetFieldCount, kStamp7e8)) return;
 stamp7e8:
     ambientTrackHandle = fieldAt<&AmbientSoundManager::ambientTrackHandle>(ambientSoundManager + 0x7a0);
     call.leave(a0, ambientTrackHandle);
-    fieldAt<&AmbientSoundManager::rhythmFadeInStart>(ambientSoundManager + 0x7e8) = call.reg(v0);
+    fieldAt<&AmbientSoundManager::rhythmFadeInStart>(ambientSoundManager + 0x7e8) = fieldCount;
     fieldAt<&StreamVoiceSlot::free>(ambientSoundManager + 0x44) = call.reg(s0);
     fieldAt<&AmbientSoundManager::rhythmFadingOut>(ambientSoundManager + 0x7ec) = 0;
     fieldAt<&AmbientSoundManager::ambientFadingOut>(ambientSoundManager + 0x7f0) = 0;
@@ -50666,7 +50808,7 @@ stamp4:
     {
         const uint64_t zeroPair2 = as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->zeroPair;
         const uint64_t zeroPair482 = as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->zeroPair48;
-        fieldAt<&AmbientSoundManager::lastFodderScreamField>(ambientSoundManager + 0x4) = call.reg(v0);
+        fieldAt<&AmbientSoundManager::lastFodderScreamField>(ambientSoundManager + 0x4) = fieldCount;
         as<StreamingSound>(ambientSoundManager + 0x5a0)->state = self;
         as<StreamingSound>(ambientSoundManager + 0x5a0)->voiceSlot = call.reg(s0);
         as<StreamingSound>(ambientSoundManager + 0x5a0)->priority = 0x32u;
@@ -50682,7 +50824,7 @@ stamp4:
         if (call.callGuest(8, kTimerGetFieldCount, kStamp8, {argIn64(a0, zeroPair482), argIn64(a1, zeroPair2), argIn(a2, 0x64)})) return;
     }
 stamp8:
-    fieldAt<&AmbientSoundManager::lastCorpseScreamField>(ambientSoundManager + 0x8) = call.reg(v0);
+    fieldAt<&AmbientSoundManager::lastCorpseScreamField>(ambientSoundManager + 0x8) = fieldCount;
     call.leave64(ra, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->savedRa);
     call.leave64(s6, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->savedS6);
     call.leave64(s5, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->savedS5);
@@ -50858,6 +51000,11 @@ TMB_ROUTINE(0x16b7d8, "updateGeneralVehicleSounds__12VehicleSoundii", calls, non
     {
         kGetVehicleFromName = 0x130e48, kPlayVehicleSkid = 0x16ffd8, kUpdateVehicleSkid = 0x170138, kPlayVehicleCollision = 0x170288, kTerminateAxleSmashing = 0x172400, kUpdateAxleSmashing = 0x172408, kUpdatePrisonFence = 0x172518, kSetState = 0x184ca8, kSoundStopSound = 0x1869e0, kTerminateLoop = 0x186a10, kSndPlaySoundVolPanPMPBA = 0x1bb8d0, kSndPlaySoundVolPanPMPBCB = 0x1bb918, kSndSoundIsStillPlayingCB = 0x1bba90, kSndSetSoundParamsA = 0x1bbd10, kAnimationGetCurrentFrame = 0x1be048, kMathfRand = 0x1dc248, kTimerGetFieldCount = 0x1f6a48, kDpsub = 0x217fb0, kDpmul = 0x218018, kDpdiv = 0x2182c0, kDpcmp = 0x218540, kLitodp = 0x218590, kDptoli = 0x218648, kFptodp = 0x219b38, kNow38 = 0x16b848, kAge38ToDouble = 0x16b854, kAge38Compared = 0x16b864, kSound38Set = 0x16b884, kSound38Stopped = 0x16b894, kNow34 = 0x16b8b8, kAge34ToDouble = 0x16b8c4, kAge34Compared = 0x16b8d4, kSound34Set = 0x16b8f4, kSound34Stopped = 0x16b904, kFrame = 0x16b944, kPreacherNow = 0x16b960, kPreacherStamped = 0x16b9a0, kPreacherDelay = 0x16b9b0, kPreacherSoundPicked = 0x16b9c8, kPreacherPlayed = 0x16b9e4, kFrameSoundPicked = 0x16ba08, kFrameParamPicked = 0x16ba18, kFramePlayed = 0x16ba34, kField410ToDouble = 0x16ba4c, kField410Compared = 0x16ba5c, kLoop50Stamped = 0x16ba74, kLoop50Started = 0x16bab0, kLoop50Set = 0x16bae4, kLoop54Stamped = 0x16baf8, kLoop54Started = 0x16bb34, kLoop54Now = 0x16bb5c, kLoop54Set = 0x16bbb8, kLoop58Stamped = 0x16bbcc, kLoop58Started = 0x16bc08, kLoop58Set = 0x16bc3c, kLoop50Stopped = 0x16bca4, kLoop50StopStamped = 0x16bcac, kLoop54Stopped = 0x16bcd4, kLoop54StopStamped = 0x16bcdc, kLoop58FadeNow = 0x16bce8, kLoop58Faded = 0x16bd54, kLoop58Stopped = 0x16bd80, kIdleSpeedToDouble = 0x16be60, kIdleSpeedDivided = 0x16be70, kIdleParamScaled = 0x16be80, kIdleParamToInt = 0x16be88, kIdleGapToDouble = 0x16be98, kIdleTopToDouble = 0x16bea4, kIdleTopGap = 0x16beb4, kIdleFraction = 0x16bec0, kIdleVolumeToDouble = 0x16becc, kIdleVolumeScaled = 0x16bed8, kIdleVolumeToInt = 0x16bee0, kIdleLoopStarted = 0x16bf24, kIdleLoopSet = 0x16bf54, kIdleRandomChance = 0x16bfcc, kIdleRandomSide = 0x16c000, kIdleRandomSoundPicked = 0x16c020, kIdleRandomParamPicked = 0x16c030, kIdleRandomPlayed = 0x16c04c, kIdleLoopStopped = 0x16c078, kSkidStarted = 0x16c13c, kSkidUpdated = 0x16c154, kSkidStopped = 0x16c180, kStreamNow = 0x16c19c, kStreamFirstStamped = 0x16c1c4, kStreamSecondStamped = 0x16c208, kStreamDelay = 0x16c248, kStreamFirstStarted = 0x16c274, kStreamSecondStarted = 0x16c2a4, kStreamDefaultStarted = 0x16c2d4, kPrisonLowPlayed = 0x16c34c, kPrisonMidPlayed = 0x16c384, kPrisonHighPlayed = 0x16c3a8, kLevel16LowPlayed = 0x16c3ec, kLevel16MidPlayed = 0x16c424, kLevel16HighPlayed = 0x16c448, kLevel4LowPlayed = 0x16c494, kLevel4HighPlayed = 0x16c4b4, kStateEntryPlayed = 0x16c524, kLoop68SpeedToDouble = 0x16c5d4, kLoop68Divided = 0x16c5e4, kLoop68Scaled = 0x16c5f4, kLoop68ToInt = 0x16c5fc, kLoop68Started = 0x16c63c, kLoop68Set = 0x16c66c, kLoop68Stopped = 0x16c698, kState8Or4Played = 0x16c704, kCollisionNow = 0x16c720, kCollisionStamped = 0x16c72c, kCollisionGapToDouble = 0x16c738, kCollisionGapCompared = 0x16c748, kCollisionPlayed = 0x16c75c, kMinionFound = 0x16c7f4, kMinionStamped = 0x16c830, kFenceUpdated = 0x16c8ac, kAxleUpdated = 0x16c8c4, kFenceIdle = 0x16c8d8, kAxleTerminated = 0x16c900, kDropToDouble = 0x16c918, kDropCompared = 0x16c928, kLandNow = 0x16c95c, kAirTimeToDouble = 0x16c968, kAirTimeCompared = 0x16c978, kLandParam = 0x16c9a0, kLandPlayed = 0x16c9bc, kLandStatePlayed = 0x16ca58, kFlag80Param = 0x16ca74, kFlag80Played = 0x16ca90, kAirStamped = 0x16caa8, kMovePolled = 0x16cafc, kMoveXToDouble = 0x16cb10, kMoveXCompared = 0x16cb1c, kMoveYToDouble = 0x16cb2c, kMoveYCompared = 0x16cb38, kMoveZToDouble = 0x16cb48, kMoveZCompared = 0x16cb54, kMoveParam = 0x16cba4, kMoveStarted = 0x16cbcc, kMoveStopped = 0x16cc30, kStreamCopy = 0x16c1d8, kStreamCopyFirst = 0x16c1cc, kFenceNext = 0x16c870, kFenceLoop = 0x16c874
     };
+    const RegVar fieldCount{call, v0}; // v0, role 2,8,18,21,32,36,39,42,49,52,53,110,111,115,172,173,188,206,223
+    const RegVar compareResult{call, v0}; // v0, role 4,10,31,175,203,208,229,232,235
+    const RegVar randomValue{call, v0}; // v0, role 22,26,86,120,239
+    const RegVar idleIntervalFields{call, v1}; // v1, role 17
+    const RegVar hitResultAt{call, v1}; // v1, role 171
     const RegVar soundCar{call, s0}; // s0, role 4,9,13,18,26,27,29,30,33,39,41,42,43,44,45,49,50,52,53,54,56,58,59,60,63,64
     const RegVar weaponBanks{call, s0}; // s0, role 6,8
     const RegVar generalBank{call, s0}; // s0, role 25,55,57,61
@@ -51161,7 +51308,7 @@ TMB_ROUTINE(0x16b7d8, "updateGeneralVehicleSounds__12VehicleSoundii", calls, non
     now38:
         {
             const uint32_t soundRoofStamp = as<VehicleSound>(vehicleSoundSaved)->soundRoofStamp;
-            const uint32_t integer2 = call.reg(v0) - soundRoofStamp;
+            const uint32_t integer2 = fieldCount - soundRoofStamp;
             if (call.callGuest(8, kLitodp, kAge38ToDouble, {argIn(a0, integer2)})) return;
         }
     age38ToDouble:
@@ -51172,7 +51319,7 @@ TMB_ROUTINE(0x16b7d8, "updateGeneralVehicleSounds__12VehicleSoundii", calls, non
         }
     age38Compared:
         call.leave(a1, 0xd);
-        if (static_cast<int64_t>(call.reg64(v0)) < 0)
+        if (static_cast<int64_t>(compareResult.full()) < 0)
         {
             if (call.callGuest(8, kSndSetSoundParamsA, kSound38Set, {argIn(a0, as<VehicleSound>(vehicleSoundSaved)->soundRoofLoop), argIn64(a2, volumeValue.full()), argIn64(a3, panValue.full()), argIn(t0, 0), argIn(t1, 0)})) return;
         sound38Set:
@@ -51204,7 +51351,7 @@ sound38Stopped:
     now34:
         {
             const uint32_t soundContactStamp = as<VehicleSound>(vehicleSoundSaved)->soundContactStamp;
-            const uint32_t integer3 = call.reg(v0) - soundContactStamp;
+            const uint32_t integer3 = fieldCount - soundContactStamp;
             if (call.callGuest(8, kLitodp, kAge34ToDouble, {argIn(a0, integer3)})) return;
         }
     age34ToDouble:
@@ -51215,7 +51362,7 @@ sound38Stopped:
         }
     age34Compared:
         call.leave(a1, 0xd);
-        if (static_cast<int64_t>(call.reg64(v0)) < 0)
+        if (static_cast<int64_t>(compareResult.full()) < 0)
         {
             if (call.callGuest(8, kSndSetSoundParamsA, kSound34Set, {argIn(a0, as<VehicleSound>(vehicleSoundSaved)->soundContactLoop), argIn64(a2, volumeValue.full()), argIn64(a3, panValue.full()), argIn(t0, 0), argIn(t1, 0)})) return;
         sound34Set:
@@ -51267,10 +51414,10 @@ frame:
         call.leave(a0, 0x3c);
         soundIdleAnimStamp = as<VehicleSound>(vehicleSoundSaved)->soundIdleAnimStamp;
         call.leave(a1, soundIdleAnimStamp);
-        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, soundIdleAnimInterval, 0x3cu));
+        idleIntervalFields.setFull(bozo::mult(ctx->hi, ctx->lo, soundIdleAnimInterval, 0x3cu));
         {
-            const uint32_t fieldsSinceIdleAnim = call.reg(v0) - soundIdleAnimStamp;
-            idleDue = static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(wide(fieldsSinceIdleAnim));
+            const uint32_t fieldsSinceIdleAnim = fieldCount - soundIdleAnimStamp;
+            idleDue = static_cast<int64_t>(idleIntervalFields.full()) < static_cast<int64_t>(wide(fieldsSinceIdleAnim));
             call.leave(v0, 1);
             call.leave(v1, idleDue);
             call.leave(s0, fieldsSinceIdleAnim);
@@ -51290,11 +51437,11 @@ frame:
         as<VehicleSound>(vehicleSoundSaved)->soundIdleAnimArmed = 0;
         if (call.callGuest(8, kTimerGetFieldCount, kPreacherStamped)) return;
     preacherStamped:
-        as<VehicleSound>(vehicleSoundSaved)->soundIdleAnimStamp = call.reg(v0);
+        as<VehicleSound>(vehicleSoundSaved)->soundIdleAnimStamp = fieldCount;
         if (call.callGuest(8, kMathfRand, kPreacherDelay, {argIn(a0, 0x1e), argIn(a1, 0x3c)})) return;
     preacherDelay:
         {
-            as<VehicleSound>(vehicleSoundSaved)->soundIdleAnimInterval = call.reg(v0);
+            as<VehicleSound>(vehicleSoundSaved)->soundIdleAnimInterval = randomValue;
             // gSpWeaponBanks;
             call.leave(a0, 0);
             call.leave(a1, 9);
@@ -51323,7 +51470,7 @@ preacherPlayed:
     }
     if (call.callGuest(8, kMathfRand, kFrameSoundPicked)) return;
 frameSoundPicked:
-    randomSoundId = call.reg(v0) + 0x12;
+    randomSoundId = randomValue + 0x12;
     if (call.callGuest(8, kMathfRand, kFrameParamPicked, {argIn(a0, 0), argIn(a1, 0x7fff)})) return;
 frameParamPicked:
     if (call.callGuest(8, kSndPlaySoundVolPanPMPBA, kFramePlayed, {argIn(a0, element<&GameData::gSpWeaponBanks>(weaponBanks + 0x10)), argIn64(a1, randomSoundId.full()), argIn64(t1, call.reg64(v0)), argIn64(a2, volumeValue.full()), argIn64(a3, panValue.full()), argIn(t0, 0)})) return;
@@ -51351,7 +51498,7 @@ field410ToDouble:
     }
 field410Compared:
     call.leave(a0, as<VehicleSound>(vehicleSoundSaved)->soundTurboLoop[0]);
-    if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+    if (static_cast<int64_t>(compareResult.full()) <= 0)
         goto loopsOff;
     if (call.reg64(a0) == 0)
     {
@@ -51360,7 +51507,7 @@ field410Compared:
         {
             const uint32_t gGeneralBank2 = element<&GameData::gGeneralBank>(0x480000u + 0x60e0);
             // gGeneralBank+0x10;
-            as<VehicleSound>(vehicleSoundSaved)->soundTurboStartStamp = call.reg(v0);
+            as<VehicleSound>(vehicleSoundSaved)->soundTurboStartStamp = fieldCount;
             as<VehicleSound>(vehicleSoundSaved)->soundTurboLoop[0] = 0xffffffffu;
             const uint64_t vol3 = volumeValue.full();
             const uint64_t pan2 = panValue.full();
@@ -51398,7 +51545,7 @@ loop54:
         {
             const uint32_t gGeneralBank3 = element<&GameData::gGeneralBank>(0x480000u + 0x60e0);
             // gGeneralBank+0x10;
-            as<VehicleSound>(vehicleSoundSaved)->soundTurboStartStamp = call.reg(v0);
+            as<VehicleSound>(vehicleSoundSaved)->soundTurboStartStamp = fieldCount;
             as<VehicleSound>(vehicleSoundSaved)->soundTurboLoop[1] = 0xffffffffu;
             const uint64_t vol4 = volumeValue.full();
             const uint64_t pan3 = panValue.full();
@@ -51429,7 +51576,7 @@ loop54:
     loop54Now:
         {
             const uint32_t soundTurboStartStamp = as<VehicleSound>(vehicleSoundSaved)->soundTurboStartStamp;
-            fieldsSinceTurboStart = call.reg(v0) - soundTurboStartStamp;
+            fieldsSinceTurboStart = fieldCount - soundTurboStartStamp;
             turboStartRecent = static_cast<int64_t>(wide(fieldsSinceTurboStart)) < 360;
             call.leave(v0, turboStartRecent);
             call.leave(v1, soundTurboStartStamp);
@@ -51473,7 +51620,7 @@ loop58:
         {
             const uint32_t gGeneralBank4 = element<&GameData::gGeneralBank>(0x480000u + 0x60e0);
             // gGeneralBank+0x10;
-            as<VehicleSound>(vehicleSoundSaved)->soundTurboStartStamp = call.reg(v0);
+            as<VehicleSound>(vehicleSoundSaved)->soundTurboStartStamp = fieldCount;
             as<VehicleSound>(vehicleSoundSaved)->soundTurboLoop[2] = 0xffffffffu;
             const uint64_t vol5 = volumeValue.full();
             const uint64_t pan4 = panValue.full();
@@ -51551,7 +51698,7 @@ stopLoops:
     loop50Stopped:
          if (call.callGuest(8, kTimerGetFieldCount, kLoop50StopStamped)) return;
     loop50StopStamped:
-        as<VehicleSound>(vehicleSoundSaved)->soundTurboStopStamp = call.reg(v0);
+        as<VehicleSound>(vehicleSoundSaved)->soundTurboStopStamp = fieldCount;
     }
 stopLoop54:
     {
@@ -51568,14 +51715,14 @@ stopLoop54:
     loop54Stopped:
          if (call.callGuest(8, kTimerGetFieldCount, kLoop54StopStamped)) return;
     loop54StopStamped:
-        as<VehicleSound>(vehicleSoundSaved)->soundTurboStopStamp = call.reg(v0);
+        as<VehicleSound>(vehicleSoundSaved)->soundTurboStopStamp = fieldCount;
     }
 fadeLoop58:
      if (call.callGuest(8, kTimerGetFieldCount, kLoop58FadeNow)) return;
 loop58FadeNow:
     {
         const uint32_t soundTurboStopStamp = as<VehicleSound>(vehicleSoundSaved)->soundTurboStopStamp;
-        fieldsSinceTurboStop = call.reg(v0) - soundTurboStopStamp;
+        fieldsSinceTurboStop = fieldCount - soundTurboStopStamp;
         turboStopRecent = static_cast<int64_t>(wide(fieldsSinceTurboStop)) < 120;
         call.leave(v0, turboStopRecent);
         call.leave(v1, soundTurboStopStamp);
@@ -51872,7 +52019,7 @@ idleRandomChance:
     idleRandomSide:
         call.leave(s3, 0x10e);
         call.leave(v1, 0x5a);
-        if (call.reg64(v0) == 0)
+        if (randomValue.full() == 0)
             call.leave64(s3, 0x5aull);
     }
     {
@@ -52043,7 +52190,7 @@ streamNow:
         const uint32_t shortStream = theGame + static_cast<uint32_t>(shortStreamOffset);
         // type: shortStream TheGame 0x1b30e0
         shortStreamState = element<&TheGame::ambientSound>(shortStream - 0x690).sweetToothShort[0].state;
-        const uint32_t fieldsSinceStream = call.reg(v0) - soundStreamStamp;
+        const uint32_t fieldsSinceStream = fieldCount - soundStreamStamp;
         call.leave(v1, soundStreamStamp);
         call.leave(a0, shortStream);
         call.leave(a1, shortStreamState);
@@ -52056,7 +52203,7 @@ streamNow:
         goto streamSecond;
      if (call.callGuest(8, kTimerGetFieldCount, kStreamFirstStamped)) return;
 streamFirstStamped:
-    as<VehicleSound>(vehicleSoundSaved)->soundStreamStamp = call.reg(v0);
+    as<VehicleSound>(vehicleSoundSaved)->soundStreamStamp = fieldCount;
     call.leave(a1, as<VehicleSound>(vehicleSoundSaved)->soundVehicle);
     // type: a1 Vehicle
 streamCopyFirst:
@@ -52093,7 +52240,7 @@ streamSecond:
          if (call.callGuest(8, kTimerGetFieldCount, kStreamSecondStamped)) return;
     streamSecondStamped:
         {
-            as<VehicleSound>(vehicleSoundSaved)->soundStreamStamp = call.reg(v0);
+            as<VehicleSound>(vehicleSoundSaved)->soundStreamStamp = fieldCount;
             const uint32_t vehicle3 = as<VehicleSound>(vehicleSoundSaved)->soundVehicle;
             // type: vehicle3 Vehicle
             const uint32_t game3 = sdata->game;
@@ -52127,7 +52274,7 @@ streamDelay:
     {
         const uint32_t vehicle4 = as<VehicleSound>(vehicleSoundSaved)->soundVehicle;
         // type: vehicle4 Vehicle
-        as<VehicleSound>(vehicleSoundSaved)->soundStreamInterval = call.reg(v0);
+        as<VehicleSound>(vehicleSoundSaved)->soundStreamInterval = randomValue;
         state = as<Vehicle>(vehicle4)->state;
         const uint32_t game4 = sdata->game;
         call.leave(v0, state);
@@ -52577,13 +52724,13 @@ collisionCheck:
 collisionNow:
     {
         const uint32_t soundCollisionStamp = as<VehicleSound>(vehicleSoundSaved)->soundCollisionStamp;
-        const uint32_t fieldsSinceCollision = call.reg(v0) - soundCollisionStamp;
+        const uint32_t fieldsSinceCollision = fieldCount - soundCollisionStamp;
         call.leave(v1, soundCollisionStamp);
         fieldsSinceHit = fieldsSinceCollision;
     }
     if (call.callGuest(8, kTimerGetFieldCount, kCollisionStamped)) return;
 collisionStamped:
-    as<VehicleSound>(vehicleSoundSaved)->soundCollisionStamp = call.reg(v0);
+    as<VehicleSound>(vehicleSoundSaved)->soundCollisionStamp = fieldCount;
     if (call.callGuest(8, kLitodp, kCollisionGapToDouble, {argIn64(a0, fieldsSinceHit.full())})) return;
 collisionGapToDouble:
     {
@@ -52593,7 +52740,7 @@ collisionGapToDouble:
     }
 collisionGapCompared:
     call.move(a0, s2);
-    if (static_cast<int64_t>(call.reg64(v0)) > 0)
+    if (static_cast<int64_t>(compareResult.full()) > 0)
     {
         if (call.callGuest(8, kPlayVehicleCollision, kCollisionPlayed, {argIn64(a1, volumeValue.full()), argIn64(a2, panValue.full())})) return;
     collisionPlayed:
@@ -52698,7 +52845,7 @@ minionFound:
 minionHit:
      if (call.callGuest(8, kTimerGetFieldCount, kMinionStamped)) return;
 minionStamped:
-    as<VehicleSound>(vehicleSoundSaved)->soundContactStamp = call.reg(v0);
+    as<VehicleSound>(vehicleSoundSaved)->soundContactStamp = fieldCount;
     goto fenceIdle;
 fenceLevel:
     {
@@ -52727,11 +52874,11 @@ fenceNext:
 fenceLoop:
     // type: a3 Vehicle
     call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(s7)));
-    call.leave(v1, call.reg(a3) + call.reg(a0));
+    hitResultAt = call.reg(a3) + call.reg(a0);
     // type: v1 HitResult
     if (call.reg64(v0) == 0)
         goto axleCheck;
-    hit = static_cast<uint64_t>(static_cast<int8_t>(as<HitResult>(call.reg(v1))->hit));
+    hit = static_cast<uint64_t>(static_cast<int8_t>(as<HitResult>(hitResultAt)->hit));
     call.leave64(v0, hit);
     call.leave(a0, call.reg(a0) + 0x40);
     if (hit == 0)
@@ -52739,7 +52886,7 @@ fenceLoop:
         if (call.checkpoint(32, kFenceNext)) return;
         goto fenceNext;
     }
-    surface = as<HitResult>(call.reg(v1))->surface;
+    surface = as<HitResult>(hitResultAt)->surface;
     call.leave(v0, surface);
     call.leave(a1, call.reg(a1) + 1);
     if (wide(surface) != call.reg64(a2))
@@ -52802,7 +52949,7 @@ dropCheck:
             if (call.callGuest(8, kDpcmp, kDropCompared, {argIn64(a0, lhs9), argIn64(a1, rhs5)})) return;
         }
     dropCompared:
-        if (static_cast<int64_t>(call.reg64(v0)) >= 0)
+        if (static_cast<int64_t>(compareResult.full()) >= 0)
         {
             call.leave(s1, as<Vehicle>(soundCar)->airborne);
             goto airCheck;
@@ -52832,7 +52979,7 @@ airCheck:
 landNow:
     {
         const uint32_t soundAirStamp = as<VehicleSound>(vehicleSoundSaved)->soundAirStamp;
-        const uint32_t integer = call.reg(v0) - soundAirStamp;
+        const uint32_t integer = fieldCount - soundAirStamp;
         if (call.callGuest(8, kLitodp, kAirTimeToDouble, {argIn(a0, integer)})) return;
     }
 airTimeToDouble:
@@ -52844,7 +52991,7 @@ airTimeToDouble:
 airTimeCompared:
     soundCar = as<VehicleSound>(vehicleSoundSaved)->soundVehicle;
     // type: s0 Vehicle
-    if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+    if (static_cast<int64_t>(compareResult.full()) <= 0)
         goto flag490;
     {
         const uint32_t tiresInAir = as<Vehicle>(soundCar)->tiresInAir;
@@ -52942,7 +53089,7 @@ airborne:
     }
      if (call.callGuest(8, kTimerGetFieldCount, kAirStamped)) return;
 airStamped:
-    as<VehicleSound>(vehicleSoundSaved)->soundAirStamp = call.reg(v0);
+    as<VehicleSound>(vehicleSoundSaved)->soundAirStamp = fieldCount;
     as<VehicleSound>(vehicleSoundSaved)->soundAirborne = call.reg(s1);
 landDone:
     soundCar = as<VehicleSound>(vehicleSoundSaved)->soundVehicle;
@@ -52988,7 +53135,7 @@ moveCheck:
 moveXToDouble:
     if (call.callGuest(8, kDpcmp, kMoveXCompared, {argIn64(a0, call.reg64(v0)), argIn64(a1, moveLimit.full())})) return;
 moveXCompared:
-    if (static_cast<int64_t>(call.reg64(v0)) >= 0)
+    if (static_cast<int64_t>(compareResult.full()) >= 0)
     {
         call.leave(v0, as<VehicleSound>(vehicleSoundSaved)->soundRollOverHandle);
     }
@@ -52999,7 +53146,7 @@ moveXCompared:
     moveYToDouble:
         if (call.callGuest(8, kDpcmp, kMoveYCompared, {argIn64(a0, call.reg64(v0)), argIn64(a1, moveLimit.full())})) return;
     moveYCompared:
-        if (static_cast<int64_t>(call.reg64(v0)) >= 0)
+        if (static_cast<int64_t>(compareResult.full()) >= 0)
         {
             call.leave(v0, as<VehicleSound>(vehicleSoundSaved)->soundRollOverHandle);
             goto moving;
@@ -53010,7 +53157,7 @@ moveXCompared:
         if (call.callGuest(8, kDpcmp, kMoveZCompared, {argIn64(a0, call.reg64(v0)), argIn64(a1, moveLimit.full())})) return;
     moveZCompared:
         call.leave(v1, sdata->numberFramesStopped_958);
-        if (static_cast<int64_t>(call.reg64(v0)) < 0)
+        if (static_cast<int64_t>(compareResult.full()) < 0)
             goto moveStill;
         call.leave(v0, as<VehicleSound>(vehicleSoundSaved)->soundRollOverHandle);
     }
@@ -53045,7 +53192,7 @@ moveParam:
         const uint32_t soundRollOverSound = as<VehicleSound>(vehicleSoundSaved)->soundRollOverSound;
         const uint64_t vol6 = volumeValue.full();
         const uint64_t pan7 = panValue.full();
-        const uint64_t bend2 = call.reg64(v0);
+        const uint64_t bend2 = randomValue.full();
         const uint32_t data6 = vehicleSoundSaved + 0x64;
         if (call.callGuest(8, kSndPlaySoundVolPanPMPBCB, kMoveStarted, {argIn(a0, gGeneralBank7), argIn(a1, soundRollOverSound), argIn64(a2, vol6), argIn64(a3, pan7), argIn(t0, 0), argIn64(t1, bend2), argIn(t2, 0x1869d0u), argIn(t3, data6)})) return;
     }

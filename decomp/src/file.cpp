@@ -1151,6 +1151,14 @@ TMB_ROUTINE(0x1c2c30, "fileMakeDirTree__Fv", calls, none)
     {
         kFourCharsToInt = 0x1c3088, kFileCdRead = 0x1c3100, kFileHierAddrOfSect = 0x1c33d0, kPrintf = 0x21d1c8, kVolumeRead = 0x1c2cf8, kRootExtent = 0x1c2d00, kRootSize = 0x1c2d0c, kSectorRead = 0x1c2df8, kExtentRead = 0x1c2e20, kSizeRead = 0x1c2e30, kParentFound = 0x1c2e90, kMissPrinted = 0x1c2eb0, kClearSector = 0x1c2c98, kClearToc = 0x1c2cc0, kNameChar = 0x1c2f90, kReserveSector = 0x1c2fe0, kRecord = 0x1c2e18, kSector = 0x1c2de0, kDirectory = 0x1c2d68
     };
+    const RegVar rootExtentValue{call, v0}; // v0, role 6
+    const RegVar rootSizeValue{call, v0}; // v0, role 7
+    const RegVar queueIndex{call, v0}; // v0, role 10
+    const RegVar extentValue{call, v0}; // v0, role 18
+    const RegVar sizeValue{call, v0}; // v0, role 19
+    const RegVar sectorBufferPtr{call, v0}; // v0, role 22
+    const RegVar dirRecord{call, v0}; // v0, role 30
+    const RegVar childWasAdded{call, v0}; // v0, role 31
     const RegVar sectorClearBase{call, v1}; // v1, role 1
     const RegVar tocBufferAt{call, v1}; // v1, role 2
     const RegVar queueColumn{call, v1}; // v1, role 8
@@ -1282,13 +1290,13 @@ clearToc:
 volumeRead:
     if (call.callGuest(8, kFourCharsToInt, kRootExtent, {argIn(a0, 0x9e)})) return;
 rootExtent:
-    as<FileMakeDirTreeFrame>(call.sp())->dirStart = call.reg(v0);
+    as<FileMakeDirTreeFrame>(call.sp())->dirStart = rootExtentValue;
     if (call.callGuest(8, kFourCharsToInt, kRootSize, {argIn(a0, 0xa6)})) return;
 rootSize:
     {
-        rootSizeRounded = call.reg(v0) + 0x7ff;
+        rootSizeRounded = rootSizeValue + 0x7ff;
         isNonNegative = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(wide(rootSizeRounded));
-        const uint32_t rootSizeBiased = call.reg(v0) + 0xffe;
+        const uint32_t rootSizeBiased = rootSizeValue + 0xffe;
         call.leave(v0, rootSizeBiased);
         call.leave(v1, isNonNegative);
         call.leave(a1, rootSizeRounded);
@@ -1307,7 +1315,7 @@ rootSize:
         call.write<uint64_t>(queueCountAt, wide(dirSectorCount));
         queueNext = as<FileMakeDirTreeFrame>(call.sp())->queueNext;
         queuedCount = as<FileMakeDirTreeFrame>(call.sp())->queuedCount;
-        call.leave(v0, queueNext);
+        queueIndex = queueNext;
         call.leave(a0, queueStartAt);
     }
     {
@@ -1317,7 +1325,7 @@ rootSize:
             goto done;
     }
     {
-        const uint32_t queueOffset = call.reg(v0) << 4;
+        const uint32_t queueOffset = queueIndex << 4;
         const uint32_t queueEntry4 = queueOffset + queueColumn;
         as<FileMakeDirTreeFrame>(call.sp())->queueEntry = queueEntry4;
         const uint32_t queueNext2 = as<FileMakeDirTreeFrame>(call.sp())->queueNext;
@@ -1397,12 +1405,12 @@ record:
     if (call.callGuest(8, kFourCharsToInt, kExtentRead)) return;
 extentRead:
     nameLenSlot = recordOffset + 0x20;
-    entryExtent.setFull(call.reg64(v0));
+    entryExtent.setFull(extentValue.full());
     if (call.callGuest(8, kFourCharsToInt, kSizeRead, {argIn(a0, recordOffset + 0xa)})) return;
 sizeRead:
     {
         const uint64_t nameLenOffset = nameLenSlot.full();
-        const uint64_t recordSize = call.reg64(v0);
+        const uint64_t recordSize = sizeValue.full();
         // cdSectorBuffer;
         const uint32_t nameLenAt = nameLenSlot + sym::cdSectorBuffer.address;
         const uint32_t cdSectorBuffer2 = element<&GameData::cdSectorBuffer>(nameLenAt);
@@ -1418,13 +1426,13 @@ sizeRead:
     {
         const uint32_t nameCharAt = recordOffset + call.reg(a0);
         cdSectorBuffer3 = element<&GameData::cdSectorBuffer>(nameCharAt + 0x21);
-        call.leave(v0, cdSectorBuffer3);
+        sectorBufferPtr = cdSectorBuffer3;
         call.leave(v1, 1);
         entryAdded = 0;
     }
     if (wide(cdSectorBuffer3) == 1ull)
         goto entryMade;
-    if (call.reg64(v0) != 0)
+    if (sectorBufferPtr.full() != 0)
     {
         // type: s5 CdFileSystemEntry
         call.leave(v1, as<CdFileSystemEntry>(currentDirEntry)->childCount);
@@ -1482,14 +1490,14 @@ addChild:
     }
 entryMade:
     // type: s3 CdFileSystemEntry
-    call.leave(v0, recordOffset + sectorBufferAt);
+    dirRecord = recordOffset + sectorBufferAt;
     // type: v0 IsoDirRecord
     if (entryAdded.full() == 0)
         goto nextRecord;
     {
         const uint64_t sizeShifted = recordBytes.full() << 32;
         const uint64_t size = static_cast<uint64_t>(static_cast<int64_t>(sizeShifted) >> 32);
-        flags = as<IsoDirRecord>(call.reg(v0))->flags;
+        flags = as<IsoDirRecord>(dirRecord)->flags;
         const uint64_t extentShifted = entryExtent.full() << 32;
         const uint64_t extent = static_cast<uint64_t>(static_cast<int64_t>(extentShifted) >> 32);
         as<CdFileSystemEntry>(tocCursor)->size = static_cast<uint32_t>(size);
@@ -1501,9 +1509,9 @@ entryMade:
     }
     if (wide(flags) == 2ull)
     {
-        call.leave(v0, as<FileMakeDirTreeFrame>(call.sp())->childAdded);
+        childWasAdded = as<FileMakeDirTreeFrame>(call.sp())->childAdded;
         queuedTotal = as<FileMakeDirTreeFrame>(call.sp())->queuedCount;
-        if (call.reg64(v0) == 0)
+        if (childWasAdded.full() == 0)
             goto copyName;
         {
             const uint32_t queueOffset4 = queuedTotal << 4;
@@ -1715,6 +1723,14 @@ TMB_ROUTINE(0x1c3148, "fileCdSearchFile__FP10sceCdlFILEPCc", calls, none)
     {
         kFileStringCompare = 0x1c3570, kPrintf = 0x21d1c8, kComponentCompared = 0x1c3224, kRestCompared = 0x1c32f8, kMissPrinted = 0x1c339c, kComponentChar = 0x1c31b8, kClearName = 0x1c3260, kCopyName = 0x1c3288, kChild = 0x1c3210, kClearName2 = 0x1c3320, kCopyName2 = 0x1c3348, kRestChild = 0x1c32e8
     };
+    const RegVar componentMatch{call, v0}; // v0, role 5
+    const RegVar restMatch{call, v0}; // v0, role 12
+    const RegVar fileOut{call, a0}; // a0, role 0
+    const RegVar pathChar{call, a0}; // a0, role 1,2
+    const RegVar pathIn{call, a1}; // a1, role 0
+    const RegVar matchChar{call, a1}; // a1, role 1
+    const RegVar copyChar{call, a1}; // a1, role 2,3
+    const RegVar clearLeft{call, a1}; // a1, role 8,14
     const RegVar componentCursor{call, s4}; // s4, role 1,2
     const RegVar childSlotOffset{call, s4}; // s4, role 4,5
     const RegVar pathName{call, s7}; // s7, role 1
@@ -1762,10 +1778,10 @@ TMB_ROUTINE(0x1c3148, "fileCdSearchFile__FP10sceCdlFILEPCc", calls, none)
     {
         {
             const uint32_t restDefaultAt = call.sp() + offsetof(FileCdSearchFileFrame, restDefault);
-            const uint64_t path = call.reg64(a1);
+            const uint64_t path = pathIn.full();
             // cdFileSystemToc;
             const uint64_t componentBuffer = call.reg64(sp);
-            const uint64_t file = call.reg64(a0);
+            const uint64_t file = fileOut.full();
             const uint64_t firstCharRead = static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(static_cast<uint32_t>(path))));
             as<FileCdSearchFileFrame>(call.sp())->enteredDirectory = 0;
             firstChar = firstCharRead;
@@ -1774,7 +1790,7 @@ TMB_ROUTINE(0x1c3148, "fileCdSearchFile__FP10sceCdlFILEPCc", calls, none)
             const uint64_t componentStart = componentBuffer;
             const uint64_t pathArg = path;
             call.leave(v0, 0x5c);
-            call.leave64(a1, firstChar);
+            matchChar.setFull(firstChar);
             call.leave64(s3, fileArg);
             componentCursor.setFull(componentStart);
             address = sym::cdFileSystemToc.address;
@@ -1787,15 +1803,15 @@ TMB_ROUTINE(0x1c3148, "fileCdSearchFile__FP10sceCdlFILEPCc", calls, none)
     }
     if (firstChar != 0x5cull)
         goto missPrinted;
-    call.leave64(a0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(pathArgSaved + 1))));
+    pathChar.setFull(static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(pathArgSaved + 1))));
     call.leave(v1, pathArgSaved + 1);
     call.leave(v0, call.read<uint8_t>((pathArgSaved + 1)));
-    if (call.reg64(a0) == call.reg64(a1))
+    if (pathChar.full() == matchChar.full())
         goto emptyComponent;
-    call.move(a1, v0);
-    if (call.reg64(a0) == 0)
+    copyChar.setFull(call.reg64(v0));
+    if (pathChar.full() == 0)
         goto emptyComponent;
-    call.write<uint8_t>(componentCursor, call.reg(a1));
+    call.write<uint8_t>(componentCursor, copyChar);
 componentChar:
     {
         const uint32_t charAt = call.reg(v1) + 1;
@@ -1803,15 +1819,15 @@ componentChar:
         nextChar = static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(charAt)));
         call.leave(v0, 0x5c);
         call.leave(v1, charAt);
-        call.leave64(a0, nextChar);
-        call.leave64(a1, nextChar);
+        pathChar.setFull(nextChar);
+        copyChar.setFull(nextChar);
         componentCursor = componentWrite;
     }
     if (nextChar == 0x5cull)
         goto endComponent;
-    if (call.reg64(a0) != 0)
+    if (pathChar.full() != 0)
     {
-        call.write<uint8_t>(componentCursor, call.reg(a1));
+        call.write<uint8_t>(componentCursor, copyChar);
         if (call.checkpoint(32, kComponentChar)) return;
         goto componentChar;
     }
@@ -1856,7 +1872,7 @@ child:
     }
     if (call.callGuest(8, kFileStringCompare, kComponentCompared)) return;
 componentCompared:
-    if (call.reg64(v0) == 0)
+    if (componentMatch.full() == 0)
     {
         // type: s6 CdFileSystemEntry
         call.leave(a0, as<CdFileSystemEntry>(directoryEntry)->childCount);
@@ -1895,9 +1911,9 @@ componentCompared:
             {
         clearName:
                 element<&SceCdlFile::date>(call.reg(a2)) = 0;
-                call.leave(a1, call.reg(a1) - 0x1);
+                clearLeft = call.reg(a1) - 0x1;
                 call.leave(a2, call.reg(a2) - 0x1);
-                if (static_cast<int64_t>(call.reg64(a1)) < 0)
+                if (static_cast<int64_t>(clearLeft.full()) < 0)
                     break;
                 if (call.checkpoint(32, kClearName)) return;
             }
@@ -1977,7 +1993,7 @@ restChild:
     if (call.callGuest(8, kFileStringCompare, kRestCompared)) return;
 restCompared:
     call.leave(a2, sceCdlFILE + 0x1f);
-    if (call.reg64(v0) != 0)
+    if (restMatch.full() != 0)
     {
         {
             const uint32_t cdFileSystemEntry2 = call.read<uint32_t>(childSlot);
@@ -1997,9 +2013,9 @@ restCompared:
         {
     clearName2:
             element<&SceCdlFile::date>(call.reg(a2)) = 0;
-            call.leave(a1, call.reg(a1) - 0x1);
+            clearLeft = call.reg(a1) - 0x1;
             call.leave(a2, call.reg(a2) - 0x1);
-            if (static_cast<int64_t>(call.reg64(a1)) < 0)
+            if (static_cast<int64_t>(clearLeft.full()) < 0)
                 break;
             if (call.checkpoint(32, kClearName2)) return;
         }
@@ -2077,6 +2093,8 @@ TMB_ROUTINE(0x1c35c0, "fileTrimPath__FPc", calls, none)
     {
         kClear = 0x1c35d0, kSkipDirectory = 0x1c3600, kCopy = 0x1c3650
     };
+    const RegVar secondChar{call, v1}; // v1, role 1
+    const RegVar charsLeft{call, a3}; // a3, role 2
     const RegVar pathText{call, a0}; // a0
     const RegVar outLength{call, t0}; // t0
     switch (call.from)
@@ -2102,16 +2120,16 @@ TMB_ROUTINE(0x1c35c0, "fileTrimPath__FPc", calls, none)
     {
 clear:
         element<&GameBss::shortFileName_126>(call.reg(v0)) = 0;
-        call.leave(a3, call.reg(a3) - 0x1);
+        charsLeft = call.reg(a3) - 0x1;
         call.leave(v0, call.reg(v0) - 0x1);
-        if (static_cast<int64_t>(call.reg64(a3)) < 0)
+        if (static_cast<int64_t>(charsLeft.full()) < 0)
             break;
         if (call.checkpoint(32, kClear)) return;
     }
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(pathText + 1))));
+    secondChar.setFull(static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(pathText + 1))));
     call.leave(v0, 0x5c);
     call.leave(a3, 1);
-    if (call.reg64(v1) != 0x5cull)
+    if (secondChar.full() != 0x5cull)
     {
         call.leave(a1, 0x5c);
         while (true)
@@ -2212,6 +2230,10 @@ TMB_ROUTINE(0x1c28a0, "fileAddNgpFile__FPci", leaf, none)
     {
         kDone = 0x1c2934
     };
+    const RegVar offsetArg{call, a0}; // a0, role 0
+    const RegVar sizeArg{call, a1}; // a1, role 0
+    const RegVar statusBase{call, a2}; // a2, role 1
+    const RegVar statusEntries{call, a3}; // a3, role 1
     switch (call.from)
     {
     case 0:
@@ -2228,7 +2250,7 @@ TMB_ROUTINE(0x1c28a0, "fileAddNgpFile__FPci", leaf, none)
         const uint32_t entryOffset = static_cast<uint32_t>(static_cast<int32_t>(countShifted) >> 22);
         element<&GameData::fileStatus>(sym::fileStatus.address + 0x74).lowByte = std::bit_cast<int8_t>(static_cast<uint8_t>(countPlus1));
         const uint32_t fileStatus7 = entryOffset + (sym::fileStatus.address + 0x3c);
-        as<FileStatus>(fileStatus7)->offset = call.reg(a0);
+        as<FileStatus>(fileStatus7)->offset = offsetArg;
         const uint64_t fileStatus3 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(element<&GameData::fileStatus>(sym::fileStatus.address + 0x74).lowByte)));
         const uint32_t fileStatus3Minus1 = static_cast<uint32_t>(fileStatus3) - 0x1;
         const uint32_t prevEntryOffset = fileStatus3Minus1 << 2;
@@ -2236,7 +2258,7 @@ TMB_ROUTINE(0x1c28a0, "fileAddNgpFile__FPci", leaf, none)
         const uint32_t fileStatus8 = prevEntryOffset + (sym::fileStatus.address + 0x3c);
         const uint32_t fileStatus = newEntryOffset + (sym::fileStatus.address + 0x3c);
         const uint32_t offset = as<FileStatus>(fileStatus8)->offset;
-        const uint32_t offset4 = offset + call.reg(a1);
+        const uint32_t offset4 = offset + sizeArg;
         as<FileStatus>(fileStatus)->offset = offset4;
         const uint64_t fileStatus4 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(element<&GameData::fileStatus>(sym::fileStatus.address + 0x74).lowByte)));
         const uint32_t lastEntryOffset = static_cast<uint32_t>(fileStatus4) << 2;
@@ -2247,8 +2269,8 @@ TMB_ROUTINE(0x1c28a0, "fileAddNgpFile__FPci", leaf, none)
         call.leave(v1, fileStatus9);
         call.leave64(a0, endMisalign);
         call.leave(a1, offset2);
-        call.leave(a2, sym::fileStatus.address);
-        call.leave(a3, (sym::fileStatus.address + 0x3c));
+        statusBase = sym::fileStatus.address;
+        statusEntries = (sym::fileStatus.address + 0x3c);
     }
     if (endMisalign != 0)
     {
@@ -2257,9 +2279,9 @@ TMB_ROUTINE(0x1c28a0, "fileAddNgpFile__FPci", leaf, none)
         const uint32_t padSigned = static_cast<uint32_t>(static_cast<int32_t>(padShifted) >> 24);
         const uint32_t offset5 = offset2 + padSigned;
         as<FileStatus>(fileStatus9)->offset = offset5;
-        const uint64_t fileStatus5 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(element<&GameData::fileStatus>(call.reg(a2) + 0x74).lowByte)));
+        const uint64_t fileStatus5 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(element<&GameData::fileStatus>(statusBase + 0x74).lowByte)));
         const uint32_t lastEntryOffset2 = static_cast<uint32_t>(fileStatus5) << 2;
-        const uint32_t fileStatus6 = lastEntryOffset2 + call.reg(a3);
+        const uint32_t fileStatus6 = lastEntryOffset2 + statusEntries;
         const uint32_t offset3 = as<FileStatus>(fileStatus6)->offset;
         const uint32_t offset6 = offset3 + 0x80;
         as<FileStatus>(fileStatus6)->offset = offset6;
@@ -2287,6 +2309,9 @@ TMB_ROUTINE(0x1c2b18, "fileOnlyNgpFile__FPci", leaf, none)
     {
         kDone = 0x1c2b58
     };
+    const RegVar offsetArg{call, a0}; // a0, role 0
+    const RegVar sizeArg{call, a1}; // a1, role 0
+    const RegVar statusBase{call, a2}; // a2, role 1
     switch (call.from)
     {
     case 0:
@@ -2297,15 +2322,15 @@ TMB_ROUTINE(0x1c2b18, "fileOnlyNgpFile__FPci", leaf, none)
         return;
     }
     {
-        offset2 = call.reg(a0) + call.reg(a1);
+        offset2 = offsetArg + sizeArg;
         endMisalign = wide(offset2) & 0x7full;
-        as<FileStatus>(sym::fileStatus.address + 0x3c)->offset = call.reg(a0);
+        as<FileStatus>(sym::fileStatus.address + 0x3c)->offset = offsetArg;
         element<&GameData::fileStatus>(sym::fileStatus.address + 0x74).lowByte = std::bit_cast<int8_t>(static_cast<uint8_t>(1u));
         as<FileStatus>(sym::fileStatus.address + 0x40)->offset = offset2;
         call.leave(v0, 1);
         call.leave(v1, offset2);
         call.leave64(a1, endMisalign);
-        call.leave(a2, sym::fileStatus.address);
+        statusBase = sym::fileStatus.address;
     }
     if (endMisalign != 0)
     {
@@ -2314,7 +2339,7 @@ TMB_ROUTINE(0x1c2b18, "fileOnlyNgpFile__FPci", leaf, none)
         const uint32_t padSigned = static_cast<uint32_t>(static_cast<int32_t>(padShifted) >> 24);
         const uint32_t roundedEnd = offset2 + padSigned;
         const uint32_t offset = roundedEnd + 0x80;
-        as<FileStatus>(call.reg(a2) + 0x40)->offset = offset;
+        as<FileStatus>(statusBase + 0x40)->offset = offset;
         call.leave(v0, offset);
     }
 done:
@@ -2340,6 +2365,9 @@ TMB_ROUTINE(0x1c2940, "fileAddTexFile__FPci", leaf, none)
     {
         kDone = 0x1c29d0
     };
+    const RegVar offsetArg{call, a0}; // a0, role 0
+    const RegVar sizeArg{call, a1}; // a1, role 0
+    const RegVar statusBase{call, a2}; // a2, role 1
     switch (call.from)
     {
     case 0:
@@ -2356,7 +2384,7 @@ TMB_ROUTINE(0x1c2940, "fileAddTexFile__FPci", leaf, none)
         const uint32_t entryOffset = static_cast<uint32_t>(static_cast<int32_t>(countShifted) >> 22);
         element<&GameData::fileStatus>(sym::fileStatus.address + 0x38).lowByte = std::bit_cast<int8_t>(static_cast<uint8_t>(countPlus1));
         const uint32_t fileStatus7 = entryOffset + sym::fileStatus.address;
-        as<FileStatus>(fileStatus7)->offset = call.reg(a0);
+        as<FileStatus>(fileStatus7)->offset = offsetArg;
         const uint64_t fileStatus3 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(element<&GameData::fileStatus>(sym::fileStatus.address + 0x38).lowByte)));
         const uint32_t fileStatus3Minus1 = static_cast<uint32_t>(fileStatus3) - 0x1;
         const uint32_t prevEntryOffset = fileStatus3Minus1 << 2;
@@ -2364,7 +2392,7 @@ TMB_ROUTINE(0x1c2940, "fileAddTexFile__FPci", leaf, none)
         const uint32_t fileStatus8 = prevEntryOffset + sym::fileStatus.address;
         const uint32_t fileStatus = newEntryOffset + sym::fileStatus.address;
         const uint32_t offset = as<FileStatus>(fileStatus8)->offset;
-        const uint32_t offset4 = offset + call.reg(a1);
+        const uint32_t offset4 = offset + sizeArg;
         as<FileStatus>(fileStatus)->offset = offset4;
         const uint64_t fileStatus4 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(element<&GameData::fileStatus>(sym::fileStatus.address + 0x38).lowByte)));
         const uint32_t lastEntryOffset = static_cast<uint32_t>(fileStatus4) << 2;
@@ -2375,7 +2403,7 @@ TMB_ROUTINE(0x1c2940, "fileAddTexFile__FPci", leaf, none)
         call.leave(v1, fileStatus9);
         call.leave64(a0, endMisalign);
         call.leave(a1, offset2);
-        call.leave(a2, sym::fileStatus.address);
+        statusBase = sym::fileStatus.address;
     }
     if (endMisalign != 0)
     {
@@ -2384,9 +2412,9 @@ TMB_ROUTINE(0x1c2940, "fileAddTexFile__FPci", leaf, none)
         const uint32_t padSigned = static_cast<uint32_t>(static_cast<int32_t>(padShifted) >> 24);
         const uint32_t offset5 = offset2 + padSigned;
         as<FileStatus>(fileStatus9)->offset = offset5;
-        const uint64_t fileStatus5 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(element<&GameData::fileStatus>(call.reg(a2) + 0x38).lowByte)));
+        const uint64_t fileStatus5 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(element<&GameData::fileStatus>(statusBase + 0x38).lowByte)));
         const uint32_t lastEntryOffset2 = static_cast<uint32_t>(fileStatus5) << 2;
-        const uint32_t fileStatus6 = lastEntryOffset2 + call.reg(a2);
+        const uint32_t fileStatus6 = lastEntryOffset2 + statusBase;
         const uint32_t offset3 = as<FileStatus>(fileStatus6)->offset;
         const uint32_t offset6 = offset3 + 0x70;
         as<FileStatus>(fileStatus6)->offset = offset6;
@@ -2414,6 +2442,9 @@ TMB_ROUTINE(0x1c2b60, "fileOnlyTexFile__FPci", leaf, none)
     {
         kDone = 0x1c2ba0
     };
+    const RegVar offsetArg{call, a0}; // a0, role 0
+    const RegVar sizeArg{call, a1}; // a1, role 0
+    const RegVar statusBase{call, a3}; // a3, role 1
     switch (call.from)
     {
     case 0:
@@ -2424,8 +2455,8 @@ TMB_ROUTINE(0x1c2b60, "fileOnlyTexFile__FPci", leaf, none)
         return;
     }
     {
-        offset = call.reg(a0) + call.reg(a1);
-        call.write<uint32_t>(0x4a0000u - 0xbf0, call.reg(a0)); // fileStatus
+        offset = offsetArg + sizeArg;
+        call.write<uint32_t>(0x4a0000u - 0xbf0, offsetArg); // fileStatus
         endMisalign = wide(offset) & 0x7full;
         element<&GameData::fileStatus>(sym::fileStatus.address + 0x38).lowByte = std::bit_cast<int8_t>(static_cast<uint8_t>(1u));
         as<FileStatus>(sym::fileStatus.address + 0x4)->offset = offset;
@@ -2433,7 +2464,7 @@ TMB_ROUTINE(0x1c2b60, "fileOnlyTexFile__FPci", leaf, none)
         call.leave(v1, 0x4a0000);
         call.leave(a1, offset);
         call.leave64(a2, endMisalign);
-        call.leave(a3, sym::fileStatus.address);
+        statusBase = sym::fileStatus.address;
     }
     if (endMisalign != 0)
     {
@@ -2442,7 +2473,7 @@ TMB_ROUTINE(0x1c2b60, "fileOnlyTexFile__FPci", leaf, none)
         const uint32_t padSigned = static_cast<uint32_t>(static_cast<int32_t>(padShifted) >> 24);
         const uint32_t roundedEnd = offset + padSigned;
         const uint32_t offset2 = roundedEnd + 0x70;
-        as<FileStatus>(call.reg(a3) + 0x4)->offset = offset2;
+        as<FileStatus>(statusBase + 0x4)->offset = offset2;
         call.leave(v0, offset2);
     }
 done:
@@ -2468,6 +2499,10 @@ TMB_ROUTINE(0x1c29d8, "fileAddResFile__FPci", leaf, none)
     {
         kDone = 0x1c2a6c
     };
+    const RegVar offsetArg{call, a0}; // a0, role 0
+    const RegVar sizeArg{call, a1}; // a1, role 0
+    const RegVar statusBase{call, a2}; // a2, role 1
+    const RegVar statusEntries{call, a3}; // a3, role 1
     switch (call.from)
     {
     case 0:
@@ -2484,7 +2519,7 @@ TMB_ROUTINE(0x1c29d8, "fileAddResFile__FPci", leaf, none)
         const uint32_t entryOffset = static_cast<uint32_t>(static_cast<int32_t>(countShifted) >> 22);
         element<&GameData::fileStatus>(sym::fileStatus.address + 0xb0).lowByte = std::bit_cast<int8_t>(static_cast<uint8_t>(countPlus1));
         const uint32_t fileStatus7 = entryOffset + (sym::fileStatus.address + 0x78);
-        as<FileStatus>(fileStatus7)->offset = call.reg(a0);
+        as<FileStatus>(fileStatus7)->offset = offsetArg;
         const uint64_t fileStatus3 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(element<&GameData::fileStatus>(sym::fileStatus.address + 0xb0).lowByte)));
         const uint32_t fileStatus3Minus1 = static_cast<uint32_t>(fileStatus3) - 0x1;
         const uint32_t prevEntryOffset = fileStatus3Minus1 << 2;
@@ -2492,7 +2527,7 @@ TMB_ROUTINE(0x1c29d8, "fileAddResFile__FPci", leaf, none)
         const uint32_t fileStatus8 = prevEntryOffset + (sym::fileStatus.address + 0x78);
         const uint32_t fileStatus = newEntryOffset + (sym::fileStatus.address + 0x78);
         const uint32_t offset = as<FileStatus>(fileStatus8)->offset;
-        const uint32_t offset4 = offset + call.reg(a1);
+        const uint32_t offset4 = offset + sizeArg;
         as<FileStatus>(fileStatus)->offset = offset4;
         const uint64_t fileStatus4 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(element<&GameData::fileStatus>(sym::fileStatus.address + 0xb0).lowByte)));
         const uint32_t lastEntryOffset = static_cast<uint32_t>(fileStatus4) << 2;
@@ -2503,8 +2538,8 @@ TMB_ROUTINE(0x1c29d8, "fileAddResFile__FPci", leaf, none)
         call.leave(v1, fileStatus9);
         call.leave64(a0, endMisalign);
         call.leave(a1, offset2);
-        call.leave(a2, sym::fileStatus.address);
-        call.leave(a3, (sym::fileStatus.address + 0x78));
+        statusBase = sym::fileStatus.address;
+        statusEntries = (sym::fileStatus.address + 0x78);
     }
     if (endMisalign != 0)
     {
@@ -2513,9 +2548,9 @@ TMB_ROUTINE(0x1c29d8, "fileAddResFile__FPci", leaf, none)
         const uint32_t padSigned = static_cast<uint32_t>(static_cast<int32_t>(padShifted) >> 24);
         const uint32_t offset5 = offset2 + padSigned;
         as<FileStatus>(fileStatus9)->offset = offset5;
-        const uint64_t fileStatus5 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(element<&GameData::fileStatus>(call.reg(a2) + 0xb0).lowByte)));
+        const uint64_t fileStatus5 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(element<&GameData::fileStatus>(statusBase + 0xb0).lowByte)));
         const uint32_t lastEntryOffset2 = static_cast<uint32_t>(fileStatus5) << 2;
-        const uint32_t fileStatus6 = lastEntryOffset2 + call.reg(a3);
+        const uint32_t fileStatus6 = lastEntryOffset2 + statusEntries;
         const uint32_t offset3 = as<FileStatus>(fileStatus6)->offset;
         const uint32_t offset6 = offset3 + 0x70;
         as<FileStatus>(fileStatus6)->offset = offset6;
@@ -2543,6 +2578,9 @@ TMB_ROUTINE(0x1c2ba8, "fileOnlyResFile__FPci", leaf, none)
     {
         kDone = 0x1c2be8
     };
+    const RegVar offsetArg{call, a0}; // a0, role 0
+    const RegVar sizeArg{call, a1}; // a1, role 0
+    const RegVar statusBase{call, a2}; // a2, role 1
     switch (call.from)
     {
     case 0:
@@ -2553,15 +2591,15 @@ TMB_ROUTINE(0x1c2ba8, "fileOnlyResFile__FPci", leaf, none)
         return;
     }
     {
-        offset2 = call.reg(a0) + call.reg(a1);
+        offset2 = offsetArg + sizeArg;
         endMisalign = wide(offset2) & 0x7full;
-        as<FileStatus>(sym::fileStatus.address + 0x78)->offset = call.reg(a0);
+        as<FileStatus>(sym::fileStatus.address + 0x78)->offset = offsetArg;
         element<&GameData::fileStatus>(sym::fileStatus.address + 0xb0).lowByte = std::bit_cast<int8_t>(static_cast<uint8_t>(1u));
         as<FileStatus>(sym::fileStatus.address + 0x7c)->offset = offset2;
         call.leave(v0, 1);
         call.leave(v1, offset2);
         call.leave64(a1, endMisalign);
-        call.leave(a2, sym::fileStatus.address);
+        statusBase = sym::fileStatus.address;
     }
     if (endMisalign != 0)
     {
@@ -2570,7 +2608,7 @@ TMB_ROUTINE(0x1c2ba8, "fileOnlyResFile__FPci", leaf, none)
         const uint32_t padSigned = static_cast<uint32_t>(static_cast<int32_t>(padShifted) >> 24);
         const uint32_t roundedEnd = offset2 + padSigned;
         const uint32_t offset = roundedEnd + 0x70;
-        as<FileStatus>(call.reg(a2) + 0x7c)->offset = offset;
+        as<FileStatus>(statusBase + 0x7c)->offset = offset;
         call.leave(v0, offset);
     }
 done:
@@ -2598,6 +2636,10 @@ TMB_ROUTINE(0x1c21d0, "fileReadf__FPcPv", calls, none)
     {
         kFileCdSearchFile = 0x1c3148, kSceCdRead = 0x2116d8, kSceCdSync = 0x211f50, kSceCdGetError = 0x2128b8, kPrintf = 0x21d1c8, kSearched = 0x1c221c, kNotFoundPrinted = 0x1c2238, kSynced = 0x1c2248, kReadIssued = 0x1c2278, kReadSynced = 0x1c2288, kErrorChecked = 0x1c2290, kErrorFetched = 0x1c22a0, kErrorPrinted = 0x1c22ac, kRetry = 0x1c22e0, kRead = 0x1c2260, kFound = 0x1c2240, kNotIssued = 0x1c22b4, kRemainder = 0x1c22cc, kPrintNotIssued = 0x1c22d8, kDone = 0x1c22ec, kNotFoundText = 0x4f20d0, kErrorText = 0x4f20f8, kNotIssuedText = 0x4f2108, kRetryEvery = 200
     };
+    const RegVar searchResult{call, v0}; // v0, role 1
+    const RegVar readResult{call, v0}; // v0, role 5
+    const RegVar cdError{call, v0}; // v0, role 7
+    const RegVar nameArg{call, a0}; // a0, role 0
     const RegVar fileName{call, s0}; // s0, role 1
     const RegVar readDone{call, s0}; // s0, role 2,3,4
     const RegVar retryInterval{call, s2}; // s2, role 1
@@ -2651,7 +2693,7 @@ TMB_ROUTINE(0x1c21d0, "fileReadf__FPcPv", calls, none)
     }
     call.open64(0xa0, {{s3, 0x50}, {s0, 0x20}, {s1, 0x30}, {ra, 0x90}, {s6, 0x80}, {s5, 0x70}, {s4, 0x60}, {s2, 0x40}});
     call.move(s3, a1);
-    fileName.setFull(call.reg64(a0));
+    fileName.setFull(nameArg.full());
     failedIssues = 0;
     index = failedIssues;
     call.move(a0, sp);
@@ -2663,7 +2705,7 @@ TMB_ROUTINE(0x1c21d0, "fileReadf__FPcPv", calls, none)
     if (call.callGuest(8, kFileCdSearchFile, kSearched)) return;
 searched:
     call.leave(a0, 0x4f0000);
-    if (call.reg64(v0) == 0)
+    if (searchResult.full() == 0)
     {
         if (call.callGuest(8, kPrintf, kNotFoundPrinted, {argIn(a0, kNotFoundText), argIn64(a1, fileName.full()), argIn(a2, sym::cdFileSystemToc)})) return;
     notFoundPrinted:
@@ -2696,14 +2738,14 @@ read:
     }
 readIssued:
     call.leave(a0, 0);
-    if (call.reg64(v0) != 0)
+    if (readResult.full() != 0)
     {
         readDone = 1;
         if (call.callGuest(8, kSceCdSync, kReadSynced)) return;
     readSynced:
          if (call.callGuest(8, kSceCdGetError, kErrorChecked)) return;
     errorChecked:
-        if (call.reg64(v0) == 0)
+        if (cdError.full() == 0)
             goto retry;
         readDone = 0;
         if (call.callGuest(8, kSceCdGetError, kErrorFetched)) return;
@@ -2770,6 +2812,8 @@ TMB_ROUTINE(0x1c3420, "filePrintCdFiles__FP13_cdFileSystemi", calls, none)
     {
         kFilePrintCdFiles = 0x1c3420, kPrintf = 0x21d1c8, kRootPrinted = 0x1c346c, kIndented = 0x1c34a0, kDirNamePrinted = 0x1c34e0, kDirTagPrinted = 0x1c34ec, kSubtreePrinted = 0x1c34f8, kFileNamePrinted = 0x1c3508, kFileSizePrinted = 0x1c3530, kIndentLoop = 0x1c3498, kEntryLoop = 0x1c3480, kHaveDir = 0x1c3458, kEntries = 0x1c3470, kNoIndent = 0x1c34b4, kEntry = 0x1c34c0, kFile = 0x1c3500, kNextEntry = 0x1c3534, kEpilogue = 0x1c3544
     };
+    const RegVar moreEntries{call, v0}; // v0, role 14
+    const RegVar nextEntryAt{call, v1}; // v1, role 12
     const RegVar indent{call, s0}; // s0, role 1,2
     const RegVar entrySlot{call, s0}; // s0, role 3,4
     const RegVar textPage{call, s2}; // s2, role 1
@@ -2931,9 +2975,9 @@ entry:
         call.leave(v0, call.read<uint16_t>((dirEntry + 0x16)));
     }
 nextEntry:
-    call.move(v1, next);
-    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(v0)));
-    if (call.reg64(v0) != 0) { if (call.checkpoint(32, kEntryLoop)) { return; } goto entryLoop; }
+    nextEntryAt.setFull(call.reg64(next));
+    moreEntries = static_cast<int64_t>(nextEntryAt.full()) < static_cast<int64_t>(call.reg64(v0));
+    if (moreEntries.full() != 0) { if (call.checkpoint(32, kEntryLoop)) { return; } goto entryLoop; }
 epilogue:
     savedRa = as<FilePrintCdFilesFrame>(call.sp())->savedRa;
     call.leave64(ra, savedRa);

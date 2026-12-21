@@ -300,6 +300,13 @@ TMB_ROUTINE(0x1dee30, "updateMpegMovieDecoding__Fb", calls, none)
     {
         kStartDisplay = 0x1c1a10, kEndDisplay = 0x1c1a48, kSwitchThread = 0x1df4c0, kIsAudioOK = 0x1df4c8, kTermAll = 0x1df738, kProceedAudio = 0x1df810, kReadBufBeginPut = 0x1ec620, kReadBufEndPut = 0x1ec650, kReadBufBeginGet = 0x1ec698, kReadBufEndGet = 0x1ec6e0, kStrFileRead = 0x1eeab0, kVideoDecAbort = 0x1fe710, kVideoDecGetState = 0x1fe720, kVideoDecFlush = 0x1fe7d0, kVideoDecIsFlushed = 0x1fe8a0, kVoBufIsFull = 0x1fee00, kAudioDecReset = 0x200c80, kAudioDecStart = 0x200e28, kDemux207b68 = 0x207b68, kAfterVideoDecGetState1 = 0x1dee70, kAfterEndDisplay1 = 0x1dee80, kAfterAudioDecReset1 = 0x1dee94, kAfterProceedAudio1 = 0x1deec0, kAfterAudioDecReset2 = 0x1deecc, kAfterVideoDecAbort1 = 0x1deed4, kAfterSwitchThread1 = 0x1deee8, kAfterVideoDecFlush1 = 0x1deef0, kAfterSwitchThread2 = 0x1def10, kAfterVideoDecIsFlushed1 = 0x1def18, kAfterVideoDecGetState2 = 0x1def28, kAfterEndDisplay2 = 0x1def38, kAfterTermAll = 0x1def40, kAfterStartDisplay1 = 0x1def50, kAfterAudioDecStart1 = 0x1def64, kAfterVideoDecIsFlushed2 = 0x1def70, kAfterVideoDecGetState3 = 0x1def80, kAfterSwitchThread3 = 0x1def90, kAfterVideoDecAbort2 = 0x1def98, kAfterVideoDecGetState4 = 0x1defb0, kAfterReadBufBeginPut = 0x1defc4, kAfterStrFileRead = 0x1deff0, kAfterReadBufEndPut = 0x1df000, kAfterSwitchThread4 = 0x1df018, kAfterReadBufBeginGet = 0x1df024, kAfterDemux = 0x1df04c, kAfterReadBufEndGet = 0x1df05c, kAfterProceedAudio2 = 0x1df07c, kAfterVoBufIsFull = 0x1df094, kAfterIsAudioOK = 0x1df0a4, kAfterStartDisplay2 = 0x1df0b4, kAfterAudioDecStart2 = 0x1df0c8, kAfterStartDisplay3 = 0x1df0e8, kAfterAudioDecStart3 = 0x1df0fc, kAfterSwitchThread5 = 0x1df130, kAfterVideoDecFlush2 = 0x1df138, kAfterVideoDecGetState5 = 0x1df148, kAfterVideoDecIsFlushed3 = 0x1df15c, kAfterVideoDecGetState6 = 0x1df16c, kAfterSwitchThread6 = 0x1df180, kFlushStop = 0x1deee0, kDrainStop = 0x1def08, kFlushEnd = 0x1df128
     };
+    const RegVar decState{call, v0}; // v0, role 2,16,23,29,60,62
+    const RegVar withAudio{call, v0}; // v0, role 7
+    const RegVar flushDone{call, v0}; // v0, role 12,59
+    const RegVar isFlushed{call, v0}; // v0, role 15,22,61
+    const RegVar bytesRead{call, v0}; // v0, role 33
+    const RegVar voBufFull{call, v0}; // v0, role 45
+    const RegVar audioOk{call, v0}; // v0, role 46
     const RegVar videoDecoder{call, s0}; // s0, role 3,5,6,7,8
     const RegVar movieDataPage{call, s2}; // s2, role 1
     uint32_t moviePage = call.reg(s2); // what s2 holds (a resume re-enters here)
@@ -417,7 +424,7 @@ TMB_ROUTINE(0x1dee30, "updateMpegMovieDecoding__Fb", calls, none)
     call.leave(s3, 3);
     if (call.callGuest(8, kVideoDecGetState, kAfterVideoDecGetState1)) return;
 afterVideoDecGetState1:
-    if (call.reg64(v0) == call.reg64(s3))
+    if (decState.full() == call.reg64(s3))
     {
          if (call.callGuest(8, kEndDisplay, kAfterEndDisplay1)) return;
     afterEndDisplay1:
@@ -436,11 +443,11 @@ afterVideoDecGetState1:
     isStarted = sdata->isStarted;
     {
         const bool c = wide(isStarted) == 0;
-        call.leave(v0, sdata->isWithAudio);
+        withAudio = sdata->isWithAudio;
         if (c)
             goto start;
     }
-    if (call.reg64(v0) != 0)
+    if (withAudio.full() != 0)
     {
          if (call.callGuest(8, kProceedAudio, kAfterProceedAudio1)) return;
     afterProceedAudio1:
@@ -458,7 +465,7 @@ afterSwitchThread1:
     if (call.callGuest(8, kVideoDecFlush, kAfterVideoDecFlush1, {argIn(a0, moviePage + 0x4a30)})) return;
 afterVideoDecFlush1:
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = flushDone.full() == 0;
         call.leave(v0, 0x4c0000);
         if (c)
         {
@@ -474,11 +481,11 @@ drainStop:
 afterSwitchThread2:
     if (call.callGuest(8, kVideoDecIsFlushed, kAfterVideoDecIsFlushed1, {argIn64(a0, videoDecoder.full())})) return;
 afterVideoDecIsFlushed1:
-    if (call.reg64(v0) == 0)
+    if (isFlushed.full() == 0)
     {
         if (call.callGuest(8, kVideoDecGetState, kAfterVideoDecGetState2, {argIn64(a0, videoDecoder.full())})) return;
     afterVideoDecGetState2:
-        if (call.reg64(v0) != call.reg64(s1))
+        if (decState.full() != call.reg64(s1))
         {
             if (call.checkpoint(32, kDrainStop)) return;
             goto drainStop;
@@ -504,11 +511,11 @@ afterAudioDecStart1:
     sdata->isStarted = startedValue;
     if (call.callGuest(8, kVideoDecIsFlushed, kAfterVideoDecIsFlushed2, {argIn64(a0, call.reg64(s1))})) return;
 afterVideoDecIsFlushed2:
-    if (call.reg64(v0) == 0)
+    if (isFlushed.full() == 0)
     {
         if (call.callGuest(8, kVideoDecGetState, kAfterVideoDecGetState3, {argIn64(a0, call.reg64(s1))})) return;
     afterVideoDecGetState3:
-        if (call.reg64(v0) != call.reg64(s3))
+        if (decState.full() != call.reg64(s3))
         {
              if (call.callGuest(8, kSwitchThread, kAfterSwitchThread3)) return;
         }
@@ -529,7 +536,7 @@ checkRest:
 afterVideoDecGetState4:
     call.leave(v1, 3);
     call.leave(a0, sdata->readBuf);
-    if (call.reg64(v0) == 3ull)
+    if (decState.full() == 3ull)
         goto ended;
     if (call.callGuest(8, kReadBufBeginPut, kAfterReadBufBeginPut, {argIn64(a1, call.reg64(sp))})) return;
 afterReadBufBeginPut:
@@ -549,7 +556,7 @@ afterReadBufBeginPut:
     afterStrFileRead:
         call.leave(a0, sdata->readBuf);
         call.move(a1, v0);
-        sdata->count2 = call.reg(v0);
+        sdata->count2 = bytesRead;
         if (call.callGuest(8, kReadBufEndPut, kAfterReadBufEndPut)) return;
     afterReadBufEndPut:
         {
@@ -611,12 +618,12 @@ checkStart:
     }
 afterVoBufIsFull:
     call.leave64(ra, as<UpdateMpegMovieDecodingFrame>(call.sp())->savedRa);
-    if (call.reg64(v0) == 0)
+    if (voBufFull.full() == 0)
         goto done;
      if (call.callGuest(8, kIsAudioOK, kAfterIsAudioOK)) return;
 afterIsAudioOK:
     call.leave64(ra, as<UpdateMpegMovieDecodingFrame>(call.sp())->savedRa);
-    if (call.reg64(v0) == 0)
+    if (audioOk.full() == 0)
         goto done;
     if (call.callGuest(8, kStartDisplay, kAfterStartDisplay2, {argIn(a0, 1)})) return;
 afterStartDisplay2:
@@ -671,14 +678,14 @@ flushEnd:
 afterSwitchThread5:
     if (call.callGuest(8, kVideoDecFlush, kAfterVideoDecFlush2, {argIn64(a0, videoDecoder.full())})) return;
 afterVideoDecFlush2:
-    if (call.reg64(v0) != 0)
+    if (flushDone.full() != 0)
     {
         videoDecoder = moviePage + 0x4a30;
         goto drainCheck;
     }
     if (call.callGuest(8, kVideoDecGetState, kAfterVideoDecGetState5, {argIn64(a0, videoDecoder.full())})) return;
 afterVideoDecGetState5:
-    if (call.reg64(v0) != call.reg64(s1))
+    if (decState.full() != call.reg64(s1))
     {
         if (call.checkpoint(32, kFlushEnd)) return;
         goto flushEnd;
@@ -689,13 +696,13 @@ drainCheck:
     if (call.callGuest(8, kVideoDecIsFlushed, kAfterVideoDecIsFlushed3, {argIn64(a0, videoDecoder.full())})) return;
 afterVideoDecIsFlushed3:
     call.leave64(ra, as<UpdateMpegMovieDecodingFrame>(call.sp())->savedRa);
-    if (call.reg64(v0) != 0)
+    if (isFlushed.full() != 0)
         goto done;
     if (call.callGuest(8, kVideoDecGetState, kAfterVideoDecGetState6, {argIn64(a0, videoDecoder.full())})) return;
 afterVideoDecGetState6:
     call.leave(v1, 3);
     call.leave64(ra, as<UpdateMpegMovieDecodingFrame>(call.sp())->savedRa);
-    if (call.reg64(v0) == 3ull)
+    if (decState.full() == 3ull)
         goto done;
      if (call.callGuest(8, kSwitchThread, kAfterSwitchThread6)) return;
 afterSwitchThread6:
@@ -737,6 +744,14 @@ TMB_ROUTINE(0x1df1a0, "readMpeg__FP8VideoDecP7ReadBufP7StrFile", calls, none)
     {
         kSndPlaySoundVolPanPMPBA = 0x1bb8d0, kStartDisplay = 0x1c1a10, kEndDisplay = 0x1c1a48, kSwitchThread = 0x1df4c0, kIsAudioOK = 0x1df4c8, kProceedAudio = 0x1df810, kReadBufBeginPut = 0x1ec620, kReadBufEndPut = 0x1ec650, kReadBufBeginGet = 0x1ec698, kReadBufEndGet = 0x1ec6e0, kStrFileRead = 0x1eeab0, kVideoDecAbort = 0x1fe710, kVideoDecGetState = 0x1fe720, kVideoDecFlush = 0x1fe7d0, kVideoDecIsFlushed = 0x1fe8a0, kVoBufIsFull = 0x1fee00, kAudioDecReset = 0x200c80, kAudioDecStart = 0x200e28, kAudioDecPause = 0x2012b0, kAudioDecResume = 0x2012f0, kPad205560 = 0x205560, kDemux207b68 = 0x207b68, kPrintf21d1c8 = 0x21d1c8, kAfterPrintf1 = 0x1df1f8, kAfterPrintf2 = 0x1df218, kAfterPad = 0x1df228, kAfterSndPlaySoundVolPanPMPBA1 = 0x1df2a0, kAfterStartDisplay1 = 0x1df2a8, kAfterAudioDecResume = 0x1df2bc, kAfterSndPlaySoundVolPanPMPBA2 = 0x1df2dc, kAfterEndDisplay1 = 0x1df2e4, kAfterAudioDecPause = 0x1df2f8, kAfterVideoDecAbort = 0x1df314, kAfterReadBufBeginPut = 0x1df320, kAfterStrFileRead = 0x1df344, kAfterReadBufEndPut = 0x1df354, kAfterSwitchThread1 = 0x1df35c, kAfterReadBufBeginGet = 0x1df368, kAfterDemux = 0x1df388, kAfterReadBufEndGet = 0x1df398, kAfterProceedAudio = 0x1df3a0, kAfterVoBufIsFull = 0x1df3b4, kAfterIsAudioOK = 0x1df3c4, kAfterStartDisplay2 = 0x1df3d4, kAfterAudioDecStart = 0x1df3e8, kAfterVideoDecGetState1 = 0x1df408, kAfterSwitchThread2 = 0x1df428, kAfterVideoDecFlush = 0x1df430, kAfterSwitchThread3 = 0x1df448, kAfterVideoDecIsFlushed = 0x1df450, kAfterVideoDecGetState2 = 0x1df460, kAfterEndDisplay2 = 0x1df470, kAfterAudioDecReset = 0x1df488, kNextPass = 0x1df210, kFlush = 0x1df420, kDrain = 0x1df440
     };
+    const RegVar bytesRead{call, v0}; // v0, role 21
+    const RegVar bytesAvailable{call, v0}; // v0, role 24
+    const RegVar bytesDemuxed{call, v0}; // v0, role 26
+    const RegVar voBufFull{call, v0}; // v0, role 29
+    const RegVar audioOk{call, v0}; // v0, role 30
+    const RegVar decState{call, v0}; // v0, role 36,42
+    const RegVar flushDone{call, v0}; // v0, role 39
+    const RegVar isFlushed{call, v0}; // v0, role 41
     const RegVar readBuf{call, s0}; // s0, role 1
     const RegVar videoDecoder{call, s1}; // s1, role 1
     const RegVar movieDataPage{call, s6}; // s6, role 1
@@ -957,7 +972,7 @@ afterReadBufBeginPut:
     afterStrFileRead:
         call.move(a0, s0);
         call.move(a1, v0);
-        call.leave(s4, call.reg(s4) - call.reg(v0));
+        call.leave(s4, call.reg(s4) - bytesRead);
         if (call.callGuest(8, kReadBufEndPut, kAfterReadBufEndPut)) return;
     }
 afterReadBufEndPut:
@@ -966,7 +981,7 @@ afterSwitchThread1:
     if (call.callGuest(8, kReadBufBeginGet, kAfterReadBufBeginGet, {argIn64(a0, readBuf.full()), argIn(a1, call.sp() + offsetof(ReadMpegFrame, getPtr))})) return;
 afterReadBufBeginGet:
     call.move(a2, v0);
-    if (static_cast<int64_t>(call.reg64(v0)) > 0)
+    if (static_cast<int64_t>(bytesAvailable.full()) > 0)
     {
         {
             const uint32_t getPtr2 = as<ReadMpegFrame>(call.sp())->getPtr;
@@ -981,7 +996,7 @@ afterReadBufBeginGet:
     afterDemux:
         call.move(a0, s0);
         call.move(a1, v0);
-        call.leave(s2, call.reg(s2) - call.reg(v0));
+        call.leave(s2, call.reg(s2) - bytesDemuxed);
         if (call.callGuest(8, kReadBufEndGet, kAfterReadBufEndGet)) return;
     }
 afterReadBufEndGet:
@@ -993,11 +1008,11 @@ afterProceedAudio:
             if (call.callGuest(8, kVoBufIsFull, kAfterVoBufIsFull, {argIn(a0, sym::voBuf.address)})) return;
         }
     afterVoBufIsFull:
-        if (call.reg64(v0) == 0)
+        if (voBufFull.full() == 0)
             goto checkLoop;
          if (call.callGuest(8, kIsAudioOK, kAfterIsAudioOK)) return;
     afterIsAudioOK:
-        if (call.reg64(v0) == 0)
+        if (audioOk.full() == 0)
             goto checkLoop;
         if (call.callGuest(8, kStartDisplay, kAfterStartDisplay2, {argIn(a0, 1)})) return;
     afterStartDisplay2:
@@ -1024,7 +1039,7 @@ checkLoop:
 afterVideoDecGetState1:
     call.leave(v1, 3);
     {
-        const bool c = call.reg64(v0) != 3ull;
+        const bool c = decState.full() != 3ull;
         call.leave(v0, 0x4f0000);
         if (c)
         {
@@ -1039,7 +1054,7 @@ afterSwitchThread2:
     if (call.callGuest(8, kVideoDecFlush, kAfterVideoDecFlush, {argIn64(a0, videoDecoder.full())})) return;
 afterVideoDecFlush:
     call.leave(s0, 3);
-    if (call.reg64(v0) == 0)
+    if (flushDone.full() == 0)
     {
         if (call.checkpoint(32, kFlush)) return;
         goto flush;
@@ -1050,11 +1065,11 @@ drain:
 afterSwitchThread3:
     if (call.callGuest(8, kVideoDecIsFlushed, kAfterVideoDecIsFlushed, {argIn64(a0, videoDecoder.full())})) return;
 afterVideoDecIsFlushed:
-    if (call.reg64(v0) == 0)
+    if (isFlushed.full() == 0)
     {
         if (call.callGuest(8, kVideoDecGetState, kAfterVideoDecGetState2, {argIn64(a0, videoDecoder.full())})) return;
     afterVideoDecGetState2:
-        if (call.reg64(v0) != call.reg64(s0))
+        if (decState.full() != call.reg64(s0))
         {
             if (call.checkpoint(32, kDrain)) return;
             goto drain;
@@ -1224,6 +1239,15 @@ TMB_ROUTINE(0x1df500, "initAll__FPc", calls, none)
     {
         kReadBufCreate = 0x1ec5f8, kStrFileOpen = 0x1ee8d8, kVideoDecCreate = 0x1fe590, kVideoDecSetStream = 0x1fe698, kVoBufCreate = 0x1fed98, kAudioDecCreate = 0x200c08, kSceMpegInit = 0x2086b8, kExit = 0x2231c0, kAddIntcHandler = 0x223280, kAddDmacHandler = 0x2232b0, kCreateThread = 0x2233a0, kStartThread = 0x2233c0, kEnableIntc = 0x224090, kReadBufMade = 0x1df550, kMpegReady = 0x1df558, kVideoDecMade = 0x1df590, kAudioDecMade = 0x1df5ac, kVideoStreamSet = 0x1df5c8, kAudioStreamSet = 0x1df5ec, kVoBufMade = 0x1df618, kDefaultThreadMade = 0x1df660, kDefaultThreadStarted = 0x1df670, kDecoderThreadMade = 0x1df6ac, kDecoderThreadStarted = 0x1df6bc, kOpened = 0x1df6cc, kExited = 0x1df6dc, kVblankHandlerAdded = 0x1df6f0, kVblankEnabled = 0x1df6fc, kDmacHandlerAdded = 0x1df710, kHandlers = 0x1df6e0
     };
+    const RegVar dmaCtrl{call, v0}; // v0, role 1
+    const RegVar newDmaCtrl{call, v0}; // v0, role 2
+    const RegVar defaultThreadParam{call, v0}; // v0, role 14
+    const RegVar threadId{call, v0}; // v0, role 15,18
+    const RegVar fileOpened{call, v0}; // v0, role 20
+    const RegVar handlerId{call, v0}; // v0, role 22,24
+    const RegVar decoderThreadParam{call, v1}; // v1, role 17
+    const RegVar dmaCtrlReg{call, a1}; // a1, role 1,2
+    const RegVar defaultStack{call, a1}; // a1, role 15
     const RegVar threadGp{call, gpValue}; // gpValue
     const auto finish = [&] { call.close64(0x50, {{file, 0x30}, {videoDecP, 0x20}, {ra, 0x40}, {priority, 0x10}, {gpValue, 0}}); };
     switch (call.from)
@@ -1270,7 +1294,7 @@ TMB_ROUTINE(0x1df500, "initAll__FPc", calls, none)
     call.open64(0x50, {{file, 0x30}, {videoDecP, 0x20}, {ra, 0x40}, {priority, 0x10}, {gpValue, 0}});
     {
         sdata->movieIsCompletelyFinished = 0;
-        call.leave64(a1, 0x1000e000ull);
+        dmaCtrlReg.setFull(0x1000e000ull);
     }
     call.move(file, a0);
     {
@@ -1279,9 +1303,9 @@ TMB_ROUTINE(0x1df500, "initAll__FPc", calls, none)
         call.leave(a0, readBuf);
         call.leave(a2, 4);
     }
-    call.leave(v0, tmb::decomp::lifted::ld<uint32_t>(call, call.reg(a1))); // D_CTRL
-    call.leave64(v0, call.reg64(v0) | 0x3ull);
-    tmb::decomp::lifted::st<uint32_t>(call, call.reg(a1), call.reg(v0)); // D_CTRL
+    dmaCtrl = tmb::decomp::lifted::ld<uint32_t>(call, dmaCtrlReg); // D_CTRL
+    newDmaCtrl.setFull(dmaCtrl.full() | 0x3ull);
+    tmb::decomp::lifted::st<uint32_t>(call, dmaCtrlReg, newDmaCtrl); // D_CTRL
     tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), call.reg(a2)); // D_STAT
     if (call.callGuest(8, kReadBufCreate, kReadBufMade))
         return;
@@ -1347,28 +1371,28 @@ audioStreamSet:
 voBufMade:
     call.leave(priority, 1);
     {
-        call.leave(v0, sym::th_param01.address);
+        defaultThreadParam = sym::th_param01.address;
         call.leave(v1, 0x1df7e8u);
-        call.leave(a1, sym::defStack.address);
+        defaultStack = sym::defStack.address;
     }
     threadGp = 0x500000;
     threadGp = threadGp - 0x1190; // o_gp
     {
-        element<&GameData::th_param01>(call.reg(v0) + 0x4) = 0x1df7e8u;
-        const uint64_t threadParamAt = call.reg64(v0);
-        element<&GameData::th_param01>(call.reg(v0) + 0x8) = call.reg(a1);
-        element<&GameData::th_param01>(call.reg(v0) + 0xc) = 0x800u;
+        element<&GameData::th_param01>(defaultThreadParam + 0x4) = 0x1df7e8u;
+        const uint64_t threadParamAt = defaultThreadParam.full();
+        element<&GameData::th_param01>(defaultThreadParam + 0x8) = defaultStack;
+        element<&GameData::th_param01>(defaultThreadParam + 0xc) = 0x800u;
         call.leave64(a0, threadParamAt);
         call.leave(a2, 0x800);
     }
-    element<&GameData::th_param01>(call.reg(v0) + 0x14) = call.reg(priority);
-    element<&GameData::th_param01>(call.reg(v0) + 0x10) = threadGp;
-    element<&GameData::th_param01>(call.reg(v0) + 0x20) = 0;
+    element<&GameData::th_param01>(defaultThreadParam + 0x14) = call.reg(priority);
+    element<&GameData::th_param01>(defaultThreadParam + 0x10) = threadGp;
+    element<&GameData::th_param01>(defaultThreadParam + 0x20) = 0;
     if (call.callGuest(8, kCreateThread, kDefaultThreadMade)) return;
 defaultThreadMade:
     call.leave(a1, 0);
     call.move(a0, v0);
-    sdata->defaultTh = call.reg(v0);
+    sdata->defaultTh = threadId;
     if (call.callGuest(8, kStartThread, kDefaultThreadStarted)) return;
 defaultThreadStarted:
     {
@@ -1376,18 +1400,18 @@ defaultThreadStarted:
         element<&GameData::th_param02>(sym::th_param02.address + 0x4) = 0x1fe8e8u;
         element<&GameData::th_param02>(sym::th_param02.address + 0xc) = 0x4000u;
         call.leave(v0, 0x1fe8e8u);
-        call.leave(v1, sym::th_param02.address);
+        decoderThreadParam = sym::th_param02.address;
         call.leave(a0, sym::th_param02.address);
         call.leave(a1, 0x4000);
     }
-    element<&GameData::th_param02>(call.reg(v1) + 0x14) = call.reg(priority);
-    element<&GameData::th_param02>(call.reg(v1) + 0x10) = threadGp;
-    element<&GameData::th_param02>(call.reg(v1) + 0x20) = 0;
+    element<&GameData::th_param02>(decoderThreadParam + 0x14) = call.reg(priority);
+    element<&GameData::th_param02>(decoderThreadParam + 0x10) = threadGp;
+    element<&GameData::th_param02>(decoderThreadParam + 0x20) = 0;
     if (call.callGuest(8, kCreateThread, kDecoderThreadMade)) return;
 decoderThreadMade:
     call.move(a1, videoDecP);
     call.move(a0, v0);
-    sdata->videoDecTh = call.reg(v0);
+    sdata->videoDecTh = threadId;
     if (call.callGuest(8, kStartThread, kDecoderThreadStarted)) return;
 decoderThreadStarted:
     call.leave(a0, 0x4c0000);
@@ -1396,7 +1420,7 @@ decoderThreadStarted:
     if (call.callGuest(8, kStrFileOpen, kOpened)) return;
 opened:
     call.leave(a1, 0x1c0000);
-    if (call.reg64(v0) == 0)
+    if (fileOpened.full() == 0)
     {
         if (call.callGuest(8, kExit, kExited, {argIn(a0, 1)})) return;
     exited:
@@ -1405,14 +1429,14 @@ opened:
 handlers:
     if (call.callGuest(8, kAddIntcHandler, kVblankHandlerAdded, {argIn(a0, 2), argIn(a1, call.reg(a1) + 0x1890), argIn(a2, 0)})) return;
 vblankHandlerAdded:
-    as<VideoDec>(call.reg(videoDecP))->vblankHandlerId = call.reg(v0);
+    as<VideoDec>(call.reg(videoDecP))->vblankHandlerId = handlerId;
     if (call.callGuest(8, kEnableIntc, kVblankEnabled, {argIn(a0, 2)})) return;
 vblankEnabled:
     {
         if (call.callGuest(8, kAddDmacHandler, kDmacHandlerAdded, {argIn(a0, 2), argIn(a1, 0x1c19d8u), argIn(a2, 0)})) return;
     }
 dmacHandlerAdded:
-    as<VideoDec>(call.reg(videoDecP))->dmacHandlerId = call.reg(v0);
+    as<VideoDec>(call.reg(videoDecP))->dmacHandlerId = handlerId;
     call.leave(a0, 2);
     finish();
     call.tailGuest(0x224160); // EnableDmac(2)

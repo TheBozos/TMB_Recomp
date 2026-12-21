@@ -47,6 +47,9 @@ TMB_ROUTINE(0x108778, "attachAddTire__7VehicleiP9_hierhead", calls, none)
     {
         kPrintf = 0x21d1c8, kBadNodeFormat = 0x4e4968, kRotateOpcode = 4, kFlags = 0x3ff80, kTireSize = 0xf0
     };
+    const RegVar tireRecord{call, v0}; // v0, role 4
+    const RegVar tireOffset{call, a0}; // a0, role 3
+    const RegVar tireSlot{call, a1}; // a1, role 2
     call.move(v1, a0);
     const uint32_t self = call.reg(v1);
     const uint32_t word = as<hierhead>(call.reg(a2))->word;
@@ -64,7 +67,7 @@ TMB_ROUTINE(0x108778, "attachAddTire__7VehicleiP9_hierhead", calls, none)
         return;
     }
     const uint32_t node = call.reg(a2);
-    call.leave(a1, call.reg(a0) - 1);
+    tireSlot = call.reg(a0) - 1;
     if (call.reg64(a2) == 0)
         return;
     call.leave(v0, word & kFlags);
@@ -73,14 +76,14 @@ TMB_ROUTINE(0x108778, "attachAddTire__7VehicleiP9_hierhead", calls, none)
         call.leave(v0, kTireSize);
         const uint32_t f0 = std::bit_cast<uint32_t>(as<hierrotate>(node)->translationZ);
         call.ctx->fu[0] = f0;
-        call.leave64(a0, bozo::mult(call.ctx->hi, call.ctx->lo, call.reg(a1), kTireSize));
-        call.leave(v0, call.reg(a0) + self);
+        tireOffset.setFull(bozo::mult(call.ctx->hi, call.ctx->lo, tireSlot, kTireSize));
+        tireRecord = tireOffset + self;
         // type: v0 Vehicle
-        as<Vehicle>(call.reg(v0))->tires[0].nodeBaseZ = f0;
-        as<Vehicle>(call.reg(v0))->tires[0].node = node;
+        as<Vehicle>(tireRecord)->tires[0].nodeBaseZ = f0;
+        as<Vehicle>(tireRecord)->tires[0].node = node;
         return;
     }
-    const uint64_t tire = call.reg64(a1);
+    const uint64_t tire = tireSlot.full();
     call.leave(v0, 3);
     if (tire == 2)
         as<Vehicle>(self)->tire2ExtraNode = node;
@@ -145,6 +148,7 @@ TMB_ROUTINE(0x108350, "attachInit__7Vehicle", calls, none)
     {
         kSetFVector = 0x1dc008, kTire = 0x108388, kSet = 0x1083a0, kClear = 0x1083b8, kTireSize = 0xf0
     };
+    const RegVar wordCursor{call, v0}; // v0, role 2
     const RegVar tiresLeft{call, s1}; // s1, role 1,2
     const RegVar wordsLeft{call, s1}; // s1, role 3,4
     const RegVar clearEnd{call, s3}; // s3, role 1
@@ -206,14 +210,14 @@ set:
         goto tire;
     }
     as<Vehicle>(self)->shadowCs = 0;
-    call.leave(v0, wordsEndSaved + 0x88);
+    wordCursor = wordsEndSaved + 0x88;
     wordsLeft = 0x22;
 clear:
     for (;;)
     {
-        as<Vehicle>(call.reg(v0) - 0x27f8)->weaponNode[34] = 0;
+        as<Vehicle>(wordCursor - 0x27f8)->weaponNode[34] = 0;
         wordsLeft = wordsLeft - 1;
-        call.leave(v0, call.reg(v0) - 4);
+        call.leave(v0, wordCursor - 4);
         if (static_cast<int64_t>(wordsLeft.full()) < 0)
             break;
         if (call.checkpoint(32, kClear))
@@ -247,6 +251,10 @@ TMB_ROUTINE(0x108808, "attachAddShadow__7VehicleP9_hierhead", calls, none)
     {
         kDbGetCSForModel = 0x11ffb8, kShadowRockLoader2nd = 0x15e388, kShadowMinion2nd = 0x15e490, kHierSetCsDrawMe = 0x1d4f28, kMathfUnitMatrix = 0x1db098, kAfterShadowRockLoader2nd = 0x108888, kAfterShadowMinion2nd = 0x1088b0, kAfterDbGetCSForModel = 0x1088c0, kAfterHierSetCsDrawMe = 0x1088e8, kAfterMathfUnitMatrix = 0x1088f4
     };
+    const RegVar modelCs{call, v0}; // v0, role 8
+    const RegVar nodeWord{call, v1}; // v1, role 1,2
+    const RegVar vehicleIn{call, a0}; // a0, role 0
+    const RegVar carKind{call, a0}; // a0, role 3
     const RegVar shadowHier{call, s1}; // s1, role 1
     const RegVar car{call, s0}; // s0
     const auto finish = [&] { call.close64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}}); };
@@ -272,9 +280,9 @@ TMB_ROUTINE(0x108808, "attachAddShadow__7VehicleP9_hierhead", calls, none)
         const uint64_t hierhead2 = call.reg64(a1);
         const uint32_t word = as<hierhead>(static_cast<uint32_t>(hierhead2))->word;
         nodeOpcode = wide(word) & 0x3full;
-        vehicle = call.reg64(a0);
+        vehicle = vehicleIn.full();
         call.leave(v0, 1);
-        call.leave(v1, word);
+        nodeWord = word;
         call.leave64(a1, nodeOpcode);
         car.setFull(vehicle);
         shadowHier.setFull(hierhead2);
@@ -302,7 +310,7 @@ TMB_ROUTINE(0x108808, "attachAddShadow__7VehicleP9_hierhead", calls, none)
             goto checkMinion;
     }
     {
-        flagBits = call.reg64(v1) & 0x3ff80ull;
+        flagBits = nodeWord.full() & 0x3ff80ull;
     }
     {
         const bool c = flagBits == 0;
@@ -316,14 +324,14 @@ afterShadowRockLoader2nd:
     goto done;
 checkMinion:
     {
-        const bool c = call.reg64(a0) != call.reg64(v0);
+        const bool c = carKind.full() != call.reg64(v0);
         call.leave(v0, 0x30000);
         if (c)
             goto plainShadow;
     }
     {
         const uint64_t flagMask = call.reg64(v0) | 0xff80ull;
-        flagMatch = call.reg64(v1) & flagMask;
+        flagMatch = nodeWord.full() & flagMask;
         const uint64_t vehicleArg = car.full();
         call.leave64(v0, flagMatch);
         call.leave64(a0, vehicleArg);
@@ -340,7 +348,7 @@ plainShadow:
 afterDbGetCSForModel:
     {
         firstChild = as<hiergroup>(shadowHier)->firstChild;
-        as<Vehicle>(car)->shadowCs = call.reg(v0);
+        as<Vehicle>(car)->shadowCs = modelCs;
         const uint32_t word2 = as<hierhead>(firstChild)->word;
         childOpcode = wide(word2) & 0x3full;
         call.leave64(v0, childOpcode);
@@ -567,6 +575,8 @@ TMB_ROUTINE(0x1083f8, "attachAdd__7VehicleiP9_hierhead", calls, none)
     {
         kAttachAddTire = 0x108778, kAttachAddShadow = 0x108808, kAttachAddFodderParts = 0x108908, kAttachAddTurbo = 0x108998, kAddVehicleDestruct = 0x1253e0, kAfterAddVehicleDestruct1 = 0x1084c0, kAfterAddVehicleDestruct2 = 0x1084f8
     };
+    const RegVar carKind{call, v1}; // v1, role 24,26
+    const RegVar kind{call, a1}; // a1, role 0,1,3,4,5,6,8
     const RegVar modelNode{call, a2}; // a2
     const RegVar car{call, s0}; // s0
     uint32_t self = car; // what s0 holds (a resume re-enters here)
@@ -584,7 +594,7 @@ TMB_ROUTINE(0x1083f8, "attachAdd__7VehicleiP9_hierhead", calls, none)
     }
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
     {
-        kindBelow5 = static_cast<int64_t>(call.reg64(a1)) < 5;
+        kindBelow5 = static_cast<int64_t>(kind.full()) < 5;
         const uint64_t vehicleArg = call.reg64(a0);
         self = static_cast<uint32_t>(vehicleArg);
         call.leave(v0, kindBelow5);
@@ -597,7 +607,7 @@ TMB_ROUTINE(0x1083f8, "attachAdd__7VehicleiP9_hierhead", calls, none)
         return;
     }
     {
-        const bool c = call.reg64(a1) != 5ull;
+        const bool c = kind.full() != 5ull;
         call.leave(v0, 7);
         if (!c)
         {
@@ -609,8 +619,8 @@ TMB_ROUTINE(0x1083f8, "attachAdd__7VehicleiP9_hierhead", calls, none)
         }
     }
     {
-        const bool c = call.reg64(a1) != call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 12);
+        const bool c = kind.full() != call.reg64(v0);
+        call.leave(v0, static_cast<int64_t>(kind.full()) < 12);
         if (!c)
         {
             {
@@ -646,7 +656,7 @@ TMB_ROUTINE(0x1083f8, "attachAdd__7VehicleiP9_hierhead", calls, none)
         }
     }
     {
-        const bool c = call.reg64(a1) != call.reg64(v0);
+        const bool c = kind.full() != call.reg64(v0);
         call.leave(v0, 0x12);
         if (c)
             goto checkKind18;
@@ -668,7 +678,7 @@ afterAddVehicleDestruct1:
     goto done;
 checkKind18:
     {
-        const bool c = call.reg64(a1) != call.reg64(v0);
+        const bool c = kind.full() != call.reg64(v0);
         call.leave(v0, 0x13);
         if (c)
             goto checkKind19;
@@ -690,7 +700,7 @@ afterAddVehicleDestruct2:
     goto done;
 checkKind19:
     {
-        const bool c = call.reg64(a1) != call.reg64(v0);
+        const bool c = kind.full() != call.reg64(v0);
         call.leave(v0, 0x14);
         if (!c)
         {
@@ -720,7 +730,7 @@ checkKind19:
     }
     // type: s0 Vehicle
     {
-        const bool c = call.reg64(a1) != call.reg64(v0);
+        const bool c = kind.full() != call.reg64(v0);
         call.leave(v0, 0x15);
         if (!c)
         {
@@ -750,7 +760,7 @@ checkKind19:
     }
     // type: s0 Vehicle
     {
-        const bool c = call.reg64(a1) != call.reg64(v0);
+        const bool c = kind.full() != call.reg64(v0);
         call.leave(v0, 0x16);
         if (!c)
         {
@@ -780,7 +790,7 @@ checkKind19:
     }
     // type: s0 Vehicle
     {
-        const bool c = call.reg64(a1) != call.reg64(v0);
+        const bool c = kind.full() != call.reg64(v0);
         call.leave(v0, 0x18);
         if (!c)
         {
@@ -809,7 +819,7 @@ checkKind19:
         }
     }
     {
-        const bool c = call.reg64(a1) != call.reg64(v0);
+        const bool c = kind.full() != call.reg64(v0);
         call.leave(v0, 0xd);
         if (!c)
         {
@@ -829,7 +839,7 @@ checkKind19:
         }
     }
     {
-        const bool c = call.reg64(a1) != call.reg64(v0);
+        const bool c = kind.full() != call.reg64(v0);
         call.leave(v0, 0xe);
         if (!c)
         {
@@ -841,7 +851,7 @@ checkKind19:
         }
     }
     {
-        const bool c = call.reg64(a1) != call.reg64(v0);
+        const bool c = kind.full() != call.reg64(v0);
         call.leave(v0, 0xf);
         if (!c)
         {
@@ -862,7 +872,7 @@ checkKind19:
         }
     }
     {
-        const bool c = call.reg64(a1) != call.reg64(v0);
+        const bool c = kind.full() != call.reg64(v0);
         call.leave(v0, 0x19);
         if (c)
             goto checkKind26;
@@ -891,7 +901,7 @@ clearFlagBits:
     goto done;
 checkKind26:
     {
-        const bool c = call.reg64(a1) != call.reg64(v0);
+        const bool c = kind.full() != call.reg64(v0);
         call.leave(v0, 0x1a);
         if (!c)
         {
@@ -914,7 +924,7 @@ checkKind26:
     }
 checkKind28:
     {
-        const bool c = call.reg64(a1) != call.reg64(v0);
+        const bool c = kind.full() != call.reg64(v0);
         call.leave(v0, 0x1c);
         if (!c)
         {
@@ -932,13 +942,13 @@ checkKind28:
         }
     }
     {
-        const bool c = call.reg64(a1) != call.reg64(v0);
+        const bool c = kind.full() != call.reg64(v0);
         call.leave(v0, 0x1e);
         if (c)
             goto checkKind31;
     }
     vehicleKind7 = as<Vehicle>(self)->vehicleKind;
-    call.leave(v1, vehicleKind7);
+    carKind = vehicleKind7;
     {
         const bool c = wide(vehicleKind7) == 0x1c0ull;
         call.leave(v0, 0x140);
@@ -951,7 +961,7 @@ checkKind28:
                     goto store1ec8;
             }
             {
-                const bool c = call.reg64(v1) != call.reg64(v0);
+                const bool c = carKind.full() != call.reg64(v0);
                 call.leave(v0, 0x60);
                 if (c)
                     goto check23e0;
@@ -963,25 +973,25 @@ store1ec8:
     goto done;
 check23e0:
     {
-        const bool c = call.reg64(v1) == call.reg64(v0);
+        const bool c = carKind.full() == call.reg64(v0);
         call.leave(v0, 0x100);
         if (c)
             goto store23e0;
     }
     {
-        const bool c = call.reg64(v1) == call.reg64(v0);
+        const bool c = carKind.full() == call.reg64(v0);
         call.leave(v0, 0x120);
         if (c)
             goto store23e0;
     }
     call.leave64(ra, as<VehicleAttachAddFrame>(call.sp())->savedRa);
-    if (call.reg64(v1) != call.reg64(v0))
+    if (carKind.full() != call.reg64(v0))
         goto skip;
     as<Vehicle>(self)->turretNode_23e0 = modelNode;
     goto skip;
 checkKind31:
     {
-        const bool c = call.reg64(a1) != call.reg64(v0);
+        const bool c = kind.full() != call.reg64(v0);
         call.leave(v0, 0x1f);
         if (!c)
         {
@@ -997,10 +1007,10 @@ checkKind31:
         }
     }
     call.leave64(ra, as<VehicleAttachAddFrame>(call.sp())->savedRa);
-    if (call.reg64(a1) != call.reg64(v0))
+    if (kind.full() != call.reg64(v0))
         goto skip;
     vehicleKind8 = as<Vehicle>(self)->vehicleKind;
-    call.leave(v1, vehicleKind8);
+    carKind = vehicleKind8;
     {
         const bool c = wide(vehicleKind8) != 0x100ull;
         call.leave(v0, 0x20);
@@ -1010,7 +1020,7 @@ checkKind31:
             goto skip;
         }
     }
-    if (call.reg64(v1) != call.reg64(v0))
+    if (carKind.full() != call.reg64(v0))
     {
         as<Vehicle>(self)->turretNode_23e0 = modelNode;
         goto done;

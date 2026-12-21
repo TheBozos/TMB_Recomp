@@ -626,6 +626,7 @@ TMB_ROUTINE(0x1532b8, "update__14CorpseStrategy", calls, none)
     };
     constexpr uint32_t kIsResting = 0x152c28, kCorpseUpdate = 0x152758, kAccessoryUpdate = 0x152d98;
     constexpr uint32_t kRestingAsked = 0x1532dc, kCorpseUpdated = 0x1532f0;
+    const RegVar notResting{call, v0}; // v0, role 3
     const RegVar strategy{call, s0}; // s0
     const auto finish = [&] { call.close64(0x20, {{ra, 0x10}, {s0, 0}}); };
     switch (call.from)
@@ -645,8 +646,8 @@ TMB_ROUTINE(0x1532b8, "update__14CorpseStrategy", calls, none)
     }
     case kRestingAsked:
         isResting = call.reg64(v0);
-        call.leave(v0, isResting < 1 ? 1 : 0);
-        if (call.reg64(v0) == 0)
+        notResting = isResting < 1 ? 1 : 0;
+        if (notResting.full() == 0)
             return finish();
         if (call.callGuest(8, kCorpseUpdate, kCorpseUpdated, {argIn(a0, as<CorpseStrategy>(strategy)->corpse)}))
             return;
@@ -943,6 +944,7 @@ TMB_ROUTINE(0x153908, "isDead__14CorpseStrategy", calls, v0)
         v0 = 2, a0 = 4, ra = 31
     };
     constexpr uint32_t kIsResting = 0x152c28, kAsked = 0x153924;
+    const RegVar restState{call, v0}; // v0, role 2
     if (call.from == 0)
     {
         call.open64(0x10, {{ra, 0}});
@@ -953,7 +955,7 @@ TMB_ROUTINE(0x153908, "isDead__14CorpseStrategy", calls, v0)
         {
             if (call.callGuest(8, kIsResting, kAsked))
                 return;
-            call.leave(v0, call.reg64(v0) != 0 ? 1 : 0);
+            call.leave(v0, restState.full() != 0 ? 1 : 0);
         }
     }
     else if (call.from == kAsked)
@@ -973,6 +975,7 @@ TMB_ROUTINE(0x153938, "isDying__14CorpseStrategy", calls, v0)
         v0 = 2, a0 = 4, ra = 31
     };
     constexpr uint32_t kIsResting = 0x152c28, kAsked = 0x153954;
+    const RegVar restState{call, v0}; // v0, role 2
     if (call.from == 0)
     {
         call.open64(0x10, {{ra, 0}});
@@ -983,7 +986,7 @@ TMB_ROUTINE(0x153938, "isDying__14CorpseStrategy", calls, v0)
         {
             if (call.callGuest(8, kIsResting, kAsked))
                 return;
-            call.leave(v0, call.reg64(v0) == 0 ? 1 : 0);
+            call.leave(v0, restState.full() == 0 ? 1 : 0);
         }
     }
     else if (call.from == kAsked)
@@ -1074,6 +1077,8 @@ TMB_ROUTINE(0x1523c0, "init__10PedestrianP9_hierhead", calls, none)
                        kAddInteractive = 0x142d40;
     constexpr uint32_t kCreated = 0x1523f8, kListed = 0x152404, kLoop = 0x152410, kHandleGot = 0x152430,
                        kPaused = 0x152438, kAdded = 0x15245c;
+    const RegVar createdCs{call, v0}; // v0, role 1
+    const RegVar interactiveHandle{call, v0}; // v0, role 7
     const RegVar handleAt{call, s0}; // s0, role 1,2
     const RegVar selfPed{call, s1}; // s1, role 1
     const RegVar nodeArg{call, s3}; // s3, role 1
@@ -1113,7 +1118,7 @@ TMB_ROUTINE(0x1523c0, "init__10PedestrianP9_hierhead", calls, none)
     }
     case kCreated:
         call.move(a0, v0);
-        as<PedPimp_s_ped>(self + 0x4)->word = call.reg(v0);
+        as<PedPimp_s_ped>(self + 0x4)->word = createdCs;
         if (call.callGuest(8, kAddToCsList, kListed))
             return;
         [[fallthrough]];
@@ -1170,7 +1175,7 @@ TMB_ROUTINE(0x1523c0, "init__10PedestrianP9_hierhead", calls, none)
     }
     {
         const uint32_t node = nodeCopySaved;
-        const uint32_t csIndex = call.reg(v0) & 0x7ff;
+        const uint32_t csIndex = interactiveHandle & 0x7ff;
         const uint32_t word = (as<hierhead>(node)->word & 0xfffc007fu) | (csIndex << 7);
         const uint32_t csIndexField = csIndex << 7;
         as<hierhead>(node)->word = word;
@@ -1200,6 +1205,7 @@ TMB_ROUTINE(0x152c38, "init__Q214CorpseStrategy9AccessoryP9_hierheadR8_fvectorPA
     constexpr uint32_t kCreated = 0x152c74, kListed = 0x152c80, kPlaced = 0x152ca0, kTurned = 0x152cb0,
                        kNoded = 0x152cbc, kShaped = 0x152cec, kCentred = 0x152d00;
     constexpr uint32_t kFive = 0x40a00000;
+    const RegVar createdCs{call, v0}; // v0, role 2
     const RegVar rigidBodyAt{call, s1}; // s1, role 1
     const RegVar positionArg{call, s2}; // s2, role 1
     uint32_t rigidBody = call.reg(s1); // what s1 holds (a resume re-enters here)
@@ -1236,7 +1242,7 @@ TMB_ROUTINE(0x152c38, "init__Q214CorpseStrategy9AccessoryP9_hierheadR8_fvectorPA
     }
     case kCreated:
         call.move(a0, v0);
-        as<CorpseAccessorySlot>(corpseAccessorySlot)->cs = call.reg(v0);
+        as<CorpseAccessorySlot>(corpseAccessorySlot)->cs = createdCs;
         if (call.callGuest(8, kAddToCsList, kListed))
             return;
         [[fallthrough]];
@@ -1802,6 +1808,9 @@ TMB_ROUTINE(0x152758, "update__Q214CorpseStrategy6Corpse", calls, none)
     {
         kPlayPedImpactSound = 0x17e5e8, kSetState = 0x184ca8, kHdCsTest = 0x1c4ca8, kHdReparentCsGrid = 0x1c89e8, kMathfScaleVector = 0x1daf60, kMathfCopyVector = 0x1daf88, kMathfCopyMatrix = 0x1daff8, kMathfSetFVector = 0x1dc008, kDeltaTrans = 0x1ed088, kClearForces = 0x1ed380, kApplyWorldForce = 0x1ed3d0, kResolveCollision = 0x1ed9c8, kResolveForces = 0x1ede08, kTimerGetUpdateRate = 0x1f6a40, kTimerGetFieldCount = 0x1f6a48, kDpcmp = 0x218540, kLitodp = 0x218590, kGravityApplied = 0x1527cc, kRate = 0x1527d4, kResolved = 0x1527f4, kCleared = 0x1527fc, kTested = 0x152818, kPushCleared = 0x152834, kPushScaled = 0x15288c, kHitResolved = 0x152908, kImpactClock = 0x15292c, kFieldsAsDouble = 0x152938, kFieldsCompared = 0x152948, kImpactStamped = 0x152990, kNextHitCount = 0x15299c, kSpinDamped = 0x152a08, kAfterSpin = 0x152a18, kPushed = 0x152a28, kVelocityDamped = 0x152a38, kRightingScaled = 0x152ac8, kRighted = 0x152ad4, kPositionCopied = 0x152af8, kMatrixCopied = 0x152b04, kSoundClock = 0x152b28, kSoundStarted = 0x152ba0, kSoundStamped = 0x152bac, kReparented = 0x152bf4, kHit = 0x152848
     };
+    const RegVar updateRate{call, v0}; // v0, role 3
+    const RegVar fieldCount{call, v0}; // v0, role 15,19,34,42
+    const RegVar fieldsCmp{call, v0}; // v0, role 17
     const RegVar corpse{call, s0}; // s0, role 1
     const RegVar hitNormal{call, s1}; // s1, role 1
     const RegVar rightingForce{call, s1}; // s1, role 2
@@ -1908,7 +1917,7 @@ gravityApplied:
      if (call.callGuest(8, kTimerGetUpdateRate, kRate)) return;
 rate:
     {
-        f[0] = call.reg(v0);
+        f[0] = updateRate;
         asFloat = bozo::ps2f::fromInt(f[0]);
         f[0] = asFloat;
         const uint64_t selfArg = corpse.full();
@@ -2020,7 +2029,7 @@ hit:
 impactClock:
     {
         const uint32_t lastImpactField = as<CorpseSlot>(corpseSlotSaved)->lastImpactField;
-        const uint32_t integer = call.reg(v0) - lastImpactField;
+        const uint32_t integer = fieldCount - lastImpactField;
         if (call.callGuest(8, kLitodp, kFieldsAsDouble, {argIn(a0, integer)})) return;
     }
 fieldsAsDouble:
@@ -2031,7 +2040,7 @@ fieldsAsDouble:
     }
 fieldsCompared:
     {
-        const bool c = static_cast<int64_t>(call.reg64(v0)) <= 0;
+        const bool c = static_cast<int64_t>(fieldsCmp.full()) <= 0;
         call.leave(v0, corpseSlotSaved + 0xb0);
         if (c)
             goto nextHitCount;
@@ -2062,7 +2071,7 @@ fieldsCompared:
     }
      if (call.callGuest(8, kTimerGetFieldCount, kImpactStamped)) return;
 impactStamped:
-    as<CorpseStrategy_s_corpsePool>(corpseSlotSaved - 0x4e0)->corpses[1].lastImpactField = call.reg(v0);
+    as<CorpseStrategy_s_corpsePool>(corpseSlotSaved - 0x4e0)->corpses[1].lastImpactField = fieldCount;
     if (call.callGuest(8, kPlayPedImpactSound, kNextHitCount, {argIn64(a0, modelCentre.full())})) return;
 nextHitCount:
     call.leave(a0, as<CorpseSlot>(corpseSlotSaved)->testPointCount);
@@ -2218,7 +2227,7 @@ soundClock:
         const uint32_t gameHigh2 = game + gamePage;
         // type: gameHigh2 TheGame 0x1b0000
         const uint32_t lastCorpseScreamField = element<&TheGame::ambientSound>(gameHigh2 + 0x2a50).lastCorpseScreamField;
-        const uint32_t sinceLastScream = call.reg(v0) - lastCorpseScreamField;
+        const uint32_t sinceLastScream = fieldCount - lastCorpseScreamField;
         screamTooSoon = static_cast<int64_t>(wide(sinceLastScream)) < 361;
         call.leave(v0, screamTooSoon);
         call.leave(v1, gameHigh2);
@@ -2265,7 +2274,7 @@ soundClock:
                 const uint32_t game2 = sdata->game;
                 const uint32_t gameHigh3 = game2 + gamePage;
                 // type: gameHigh3 TheGame 0x1b0000
-                element<&TheGame::ambientSound>(gameHigh3 + 0x2a50).lastCorpseScreamField = call.reg(v0);
+                element<&TheGame::ambientSound>(gameHigh3 + 0x2a50).lastCorpseScreamField = fieldCount;
                 call.leave(v1, gameHigh3);
                 call.leave(a2, game2);
             }
@@ -2368,6 +2377,11 @@ TMB_ROUTINE(0x152ee8, "takeHit__14CorpseStrategyP8_fvectorii", calls, none)
     {
         kGetDbId = 0x10e0b8, kIsInteractiveAVehicle = 0x133e00, kCorpseInitFn = 0x152538, kCorpseTakeHit = 0x1526e8, kAccessoryInitFn = 0x152c38, kAccessoryTakeHit = 0x152d28, kPlayPedImpactSound = 0x17e5e8, kSoundPlayPickupSound = 0x186920, kVehicleRestoreHealth = 0x1ae0c8, kAnimationTransitionInto = 0x1bd530, kAnimationSetSpeed = 0x1be2e0, kMathfNormalize = 0x1da778, kMathfScaleVector = 0x1daf60, kMathfCopyVector = 0x1daf88, kMathfRandf = 0x1dc1d0, kTimerGetFieldCount = 0x1f6a48, kFoundCar = 0x152f44, kPushReversed = 0x152f88, kPushCopied = 0x152f98, kPositionCopied = 0x152fc8, kRaised = 0x152fdc, kMercyHealed = 0x15306c, kMercySound = 0x153078, kNoCarPush = 0x15308c, kNoCarPosition = 0x1530a4, kNoCarRaised = 0x1530b8, kPushNormalized = 0x1530e0, kAnimated = 0x153110, kDbId = 0x153120, kSpeedSet = 0x153148, kCorpseInit = 0x1531ac, kCorpseHit = 0x1531c0, kAccessoryInit = 0x153230, kAccessoryPoint = 0x153240, kAccessoryStrength = 0x153264, kAccessoryHit = 0x153278, kStamped = 0x153280, kDone = 0x153290
     };
+    const RegVar isCarHit{call, v0}; // v0, role 2
+    const RegVar pedDbId{call, v0}; // v0, role 23
+    const RegVar fieldCount{call, v0}; // v0, role 39
+    const RegVar corpsePed{call, a0}; // a0, role 19
+    const RegVar accessoryPool{call, a2}; // a2, role 20
     const RegVar hitDir{call, s0}; // s0, role 1
     const RegVar animation{call, s0}; // s0, role 2
     const RegVar accessoryPointAt{call, s0}; // s0, role 3
@@ -2460,7 +2474,7 @@ TMB_ROUTINE(0x152ee8, "takeHit__14CorpseStrategyP8_fvectorii", calls, none)
     if (call.callGuest(8, kIsInteractiveAVehicle, kFoundCar, {argIn64(a0, call.reg64(a2)), argIn(a2, call.sp() + offsetof(CorpseStrategyTakeHitFrame, carIndex))})) return;
 foundCar:
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = isCarHit.full() == 0;
         call.leave(v0, as<CorpseStrategyTakeHitFrame>(call.sp())->carIndex);
         if (c)
             goto noCar;
@@ -2620,11 +2634,11 @@ pushNormalized:
     if (wide(word3) != 0)
     {
         as<hierswitch>(word3)->selected = 0;
-        call.leave(a0, as<CorpseStrategy>(corpseStrategySaved)->ped);
+        corpsePed = as<CorpseStrategy>(corpseStrategySaved)->ped;
     }
     {
         f[12] = 0x43000000u;
-        const uint32_t animHandle = call.reg(a0) + 0x4c;
+        const uint32_t animHandle = corpsePed + 0x4c;
         call.leave(at, 0x43000000);
         if (call.callGuest(8, kAnimationTransitionInto, kAnimated, {argIn(a0, animHandle), argIn(a1, 1)})) return;
     }
@@ -2638,7 +2652,7 @@ animated:
     if (call.callGuest(8, kGetDbId, kDbId)) return;
 dbId:
     {
-        const uint32_t dbIdOffset = call.reg(v0) - 0xbb8;
+        const uint32_t dbIdOffset = pedDbId - 0xbb8;
         pedType = static_cast<uint32_t>(static_cast<int32_t>(dbIdOffset) >> 3);
         call.leave(v0, pedType);
         call.leave(v1, 0x240000);
@@ -2729,7 +2743,7 @@ corpseHit:
         accessoryFree = usedAccessories < 0x1eull;
         call.leave(v1, usedCount2);
         call.leave64(a0, usedAccessories);
-        call.leave(a2, sym::CorpseStrategy_s_accessoryPool.address);
+        accessoryPool = sym::CorpseStrategy_s_accessoryPool.address;
     }
     {
         const bool c = wide(accessoryFree) == 0;
@@ -2737,11 +2751,11 @@ corpseHit:
         if (!c)
         {
             {
-                const uint32_t accessoryFreeAt = call.reg(a2) + static_cast<uint32_t>(usedAccessories);
-                element<&GameData::corpseStrategy_s_accessoryPool>(call.reg(a2)).usedCount = call.reg(v0);
+                const uint32_t accessoryFreeAt = accessoryPool + static_cast<uint32_t>(usedAccessories);
+                element<&GameData::corpseStrategy_s_accessoryPool>(accessoryPool).usedCount = call.reg(v0);
                 const uint32_t slotList2 = element<&CorpseStrategy_s_accessoryPool::slotList>(accessoryFreeAt + 0x1e00);
                 const uint32_t accessoryOffset = slotList2 << 8;
-                const uint32_t accessoryAt = accessoryOffset + call.reg(a2);
+                const uint32_t accessoryAt = accessoryOffset + accessoryPool;
                 call.leave(v0, accessoryAt);
                 call.leave(v1, accessoryOffset);
                 call.leave(a0, accessoryFreeAt);
@@ -2782,7 +2796,7 @@ stamped:
     {
         const uint32_t corpse = as<CorpseStrategy>(corpseStrategySaved)->corpse;
         const uint64_t where = modelPosition.full();
-        as<CorpseSlot>(corpse)->lastImpactField = call.reg(v0);
+        as<CorpseSlot>(corpse)->lastImpactField = fieldCount;
         call.leave(v1, corpse);
         if (call.callGuest(8, kPlayPedImpactSound, kDone, {argIn64(a0, where)})) return;
     }

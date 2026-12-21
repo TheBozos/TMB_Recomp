@@ -120,6 +120,9 @@ TMB_ROUTINE(0x1c20d8, "drawcRenderAsm__FiP6QwData", calls, none)
     {
         kNextVertex = 0x1c20e0, kAdvance = 0x1c2140, kDone = 0x1c2198
     };
+    const RegVar tagWordA{call, v1}; // v1, role 8,9,17,18
+    const RegVar tagWordB{call, a0}; // a0, role 8,9,17,18
+    const RegVar clipBits{call, a1}; // a1, role 7,8
     const RegVar gsBlock{call, dst}; // dst
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
@@ -155,17 +158,17 @@ nextVertex:
             bozo_vu0_callms(call.ram, call.ctx, call.rt, 0x5e0);
         }
         tmb::decomp::lifted::st128(call, (gsBlock + 0x50), &call.ctx->r[a0]);
-        call.leave64(a1, call.reg64(left) & 0x1ull);
-        call.leave64(a1, call.reg64(clipped) | call.reg64(a1));
+        clipBits.setFull(call.reg64(left) & 0x1ull);
+        clipBits.setFull(call.reg64(clipped) | clipBits.full());
         call.leave(left, call.reg(left) - 0x1);
-        if (static_cast<int64_t>(call.reg64(a1)) > 0)
+        if (static_cast<int64_t>(clipBits.full()) > 0)
         {
-            call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(gsBlock + 0x2c))));
-            call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(gsBlock + 0x5c))));
-            call.leave64(v1, call.reg64(v1) | 0x8000ull);
-            call.leave64(a0, call.reg64(a0) | 0x8000ull);
-            call.write<uint16_t>(gsBlock + 0x2c, call.reg(v1));
-            call.write<uint16_t>(gsBlock + 0x5c, call.reg(a0));
+            tagWordA.setFull(static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(gsBlock + 0x2c))));
+            tagWordB.setFull(static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(gsBlock + 0x5c))));
+            tagWordA.setFull(tagWordA.full() | 0x8000ull);
+            tagWordB.setFull(tagWordB.full() | 0x8000ull);
+            call.write<uint16_t>(gsBlock + 0x2c, tagWordA);
+            call.write<uint16_t>(gsBlock + 0x5c, tagWordB);
         }
     advance:
         gsBlock = gsBlock + 0x60;
@@ -184,12 +187,12 @@ nextVertex:
     tmb::decomp::lifted::st128(call, (gsBlock + 0x50), &call.ctx->r[a0]);
     if (static_cast<int64_t>(call.reg64(clipped)) > 0)
     {
-        call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(gsBlock + 0x2c))));
-        call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(gsBlock + 0x5c))));
-        call.leave64(v1, call.reg64(v1) | 0x8000ull);
-        call.leave64(a0, call.reg64(a0) | 0x8000ull);
-        call.write<uint16_t>(gsBlock + 0x2c, call.reg(v1));
-        call.write<uint16_t>(gsBlock + 0x5c, call.reg(a0));
+        tagWordA.setFull(static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(gsBlock + 0x2c))));
+        tagWordB.setFull(static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(gsBlock + 0x5c))));
+        tagWordA.setFull(tagWordA.full() | 0x8000ull);
+        tagWordB.setFull(tagWordB.full() | 0x8000ull);
+        call.write<uint16_t>(gsBlock + 0x2c, tagWordA);
+        call.write<uint16_t>(gsBlock + 0x5c, tagWordB);
     }
 done:
     return;
@@ -225,10 +228,11 @@ TMB_ROUTINE(0x1c21b0, "drawcSetupAsm__FPA3_fP6QwData", leaf, none)
     {
         v1 = 3, a0 = 4, a1 = 5
     };
+    const RegVar qwDataIn{call, a1}; // a1, role 0
     const RegVar matrix{call, a0}; // a0
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
-    tmb::decomp::lifted::ld128(call, call.reg(a1), &call.ctx->r[v1]);
+    tmb::decomp::lifted::ld128(call, qwDataIn, &call.ctx->r[v1]);
     call.leaveVf(30, &call.ctx->r[v1]);
     tmb::decomp::lifted::ld128(call, matrix, &vf[17]);
     tmb::decomp::lifted::ld128(call, (matrix + 0x10), &vf[18]);
@@ -256,6 +260,8 @@ TMB_ROUTINE(0x1c1b20, "drawInit__Fv", calls, none)
     {
         kSceGsSyncPath = 0x203c18, kFlushCache = 0x223820, kFlushed = 0x1c1b30, kSynced = 0x1c1b3c
     };
+    const RegVar qwcAddr{call, v1}; // v1, role 4
+    const RegVar tadrAddr{call, a0}; // a0, role 6
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint8_t *const rdram = call.ram;
     [[maybe_unused]] Runtime *const rt = call.rt;
@@ -281,16 +287,16 @@ synced:
     call.leave(chain, 0x230000);
     {
         call.leave64(v0, 0xfffffffull);
-        call.leave64(v1, 0x10008020ull);
+        qwcAddr.setFull(0x10008020ull);
     }
     call.leave(chain, call.reg(chain) + 0x37d0);
     call.leave(a0, 0x10000000);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c1b58))
-        tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), 0); // D0_QWC
+        tmb::decomp::lifted::st<uint32_t>(call, qwcAddr, 0); // D0_QWC
     call.leave64(chain, call.reg64(chain) & call.reg64(v0));
-    call.leave64(a0, call.reg64(a0) | 0x8030ull);
+    tadrAddr.setFull(call.reg64(a0) | 0x8030ull);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c1b64))
-        tmb::decomp::lifted::st<uint32_t>(call, call.reg(a0), call.reg(chain)); // D0_TADR
+        tmb::decomp::lifted::st<uint32_t>(call, tadrAddr, call.reg(chain)); // D0_TADR
     {
         call.leave64(v1, 0x1000e010ull);
         call.leave(a0, 1);
@@ -333,6 +339,13 @@ TMB_ROUTINE(0x1c1b98, "drawNonTexSprite__FiG6QwDataP6QwDataT2", calls, none)
     {
         kDrawcRenderAsm = 0x1c20d8, kDrawcFirstPtAsm = 0x1c21a0, kDrawcSetupAsm = 0x1c21b0, kMathfUnitMatrix = 0x1db098, kViewGetWeTrans = 0x1fd2e8, kSceGsSyncPath = 0x203c18, kFlushCache = 0x223820, kUnit = 0x1c1cec, kHaveTrans = 0x1c1cf4, kSetUp = 0x1c1d24, kFirstPoint = 0x1c1d30, kRendered = 0x1c1d64, kFlushed = 0x1c1d6c, kSynced = 0x1c1d78, kSent = 0x1c1dd0, kCopyPoints = 0x1c1c58, kCopyColors = 0x1c1ca0, kCopyOnes = 0x1c1cc8, kNoPoints = 0x1c1c80, kColors = 0x1c1c94, kOnes = 0x1c1cbc, kMatrix = 0x1c1ce4
     };
+    const RegVar pointAddr{call, v0}; // v0, role 6
+    const RegVar weTrans{call, v0}; // v0, role 14
+    const RegVar dStatAddr{call, v0}; // v0, role 29
+    const RegVar spriteTag{call, v1}; // v1, role 18
+    const RegVar tadrAddr{call, v1}; // v1, role 26
+    const RegVar qwcAddr{call, a0}; // a0, role 26
+    const RegVar qwDataIn{call, a1}; // a1, role 0
     const RegVar viewMatrixAt{call, s1}; // s1, role 1,2
     const RegVar gifBufAt{call, s3}; // s3, role 1
     const RegVar gifBufNext{call, s3}; // s3, role 2
@@ -383,7 +396,7 @@ TMB_ROUTINE(0x1c1b98, "drawNonTexSprite__FiG6QwDataP6QwDataT2", calls, none)
     call.open64(0x120, {{s7, 0xf0}, {twoN, 0xc0}, {s3, 0xb0}, {n, 0x80}, {ra, 0x110}, {fp, 0x100}, {last, 0xe0}, {fourN, 0xd0}, {s2, 0xa0}, {s1, 0x90}});
     call.leaveCopy(v1, 0);
     vuCursor = 0x11000000;
-    qwDataArg.setFull(call.reg64(a1));
+    qwDataArg.setFull(qwDataIn.full());
     // type: s7 QwData
     vuCursor.setFull(vuCursor.full() | 0x4000ull);
     call.leave(a1, 0);
@@ -428,10 +441,10 @@ copyPoints:
         const uint32_t pointOffset = call.reg(a1) << 4;
         const uint32_t pointAt = pointOffset + call.reg(a2);
         const uint32_t pointIndexNext = call.reg(a1) + 1;
-        call.leave(v0, pointAt);
+        pointAddr = pointAt;
         call.leave(a1, pointIndexNext);
     }
-    tmb::decomp::lifted::ld128(call, call.reg(v0), &call.ctx->r[v1]);
+    tmb::decomp::lifted::ld128(call, pointAddr, &call.ctx->r[v1]);
     call.leave(a0, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(spriteCount.full()));
     tmb::decomp::lifted::st128(call, vuCursor, &call.ctx->r[v1]);
     vuCursor = vuCursor + 0x10;
@@ -471,14 +484,14 @@ unit:
 haveTrans:
     // type: v0 FVector
     {
-        f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->x);
+        f[1] = std::bit_cast<uint32_t>(as<FVector>(weTrans)->x);
         const uint64_t matrix2 = viewMatrixAt.full();
         f[2] = 0x3f800000u;
         const uint64_t scale = call.reg64(s2);
         as<DrawNonTexSpriteFrame>(call.sp())->transX = f[1];
-        f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->y);
+        f[0] = std::bit_cast<uint32_t>(as<FVector>(weTrans)->y);
         as<DrawNonTexSpriteFrame>(call.sp())->transY = f[0];
-        f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->z);
+        f[1] = std::bit_cast<uint32_t>(as<FVector>(weTrans)->z);
         as<DrawNonTexSpriteFrame>(call.sp())->transW = 0x3f800000u;
         as<DrawNonTexSpriteFrame>(call.sp())->transZ = f[1];
         call.leave(at, 0x3f800000);
@@ -494,8 +507,8 @@ firstPoint:
     call.leave64(v0, 0x70000000ull | 0x1ull);
     call.leaveCopy(a0, 0);
     tmb::decomp::lifted::st128(call, gifBufAt, &call.ctx->r[a0]);
-    call.leave64(v1, call.reg64(v1) | call.reg64(v0));
-    element<&GameData::drawGifBuf>(gifBufAt) = call.reg(v1);
+    spriteTag.setFull(call.reg64(v1) | call.reg64(v0));
+    element<&GameData::drawGifBuf>(gifBufAt) = spriteTag;
     call.move(a0, last);
     gifBufNext.setFull(call.reg64(fp));
     tmb::decomp::lifted::ld128(call, stackQword, &call.ctx->r[v0]);
@@ -511,16 +524,16 @@ synced:
         const uint64_t gifBufPhys = 0x48df00ull & 0x7fffffffull;
         call.leave64(v0, 0x7fffffffull);
         call.leave(v1, 0x10000000);
-        call.leave64(a0, 0x1000a020ull);
+        qwcAddr.setFull(0x1000a020ull);
         call.leave64(a1, gifBufPhys);
     }
-    tmb::decomp::lifted::st<uint32_t>(call, call.reg(a0), 0); // D2_QWC
-    call.leave64(v1, call.reg64(v1) | 0xa030ull);
+    tmb::decomp::lifted::st<uint32_t>(call, qwcAddr, 0); // D2_QWC
+    tadrAddr.setFull(call.reg64(v1) | 0xa030ull);
     call.leave(v0, 0x10000000);
-    tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), call.reg(a1)); // D2_TADR
-    call.leave64(v0, call.reg64(v0) | 0xe010ull);
+    tmb::decomp::lifted::st<uint32_t>(call, tadrAddr, call.reg(a1)); // D2_TADR
+    dStatAddr.setFull(call.reg64(v0) | 0xe010ull);
     call.leave(a0, 4);
-    tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), call.reg(a0)); // D_STAT
+    tmb::decomp::lifted::st<uint32_t>(call, dStatAddr, call.reg(a0)); // D_STAT
     {
         call.leave(v0, 0x145);
         call.leave64(v1, 0x1000a000ull);
@@ -554,6 +567,16 @@ TMB_ROUTINE(0x1c1e00, "drawLines__FiG6QwDataP6QwDataT2", calls, none)
     {
         kDrawcRenderLinesAsm = 0x1c2070, kDrawcFirstLineAsm = 0x1c20c0, kMathfUnitMatrix = 0x1db098, kViewGetWeTrans = 0x1fd2e8, kSceGsSyncPath = 0x203c18, kFlushCache = 0x223820, kUnit = 0x1c1f5c, kHaveTrans = 0x1c1f64, kFirstLine = 0x1c1fa8, kRendered = 0x1c1fd8, kFlushed = 0x1c1fe0, kSynced = 0x1c1fec, kSent = 0x1c2040, kCopyPoints = 0x1c1ec0, kCopyColors = 0x1c1f10, kCopyOnes = 0x1c1f38, kNoPoints = 0x1c1ee8, kColors = 0x1c1f04, kOnes = 0x1c1f2c, kMatrix = 0x1c1f54
     };
+    const RegVar pointAddr{call, v0}; // v0, role 6
+    const RegVar weTrans{call, v0}; // v0, role 14
+    const RegVar lineTag{call, v0}; // v0, role 24
+    const RegVar dStatAddr{call, v0}; // v0, role 34
+    const RegVar chcrValue{call, v0}; // v0, role 36
+    const RegVar tadrAddr{call, v1}; // v1, role 29
+    const RegVar chcrAddr{call, v1}; // v1, role 33
+    const RegVar qwcAddr{call, a0}; // a0, role 27
+    const RegVar qwDataIn{call, a1}; // a1, role 0
+    const RegVar lineBytes{call, t2}; // t2, role 8
     const RegVar lineBufAt{call, s1}; // s1, role 1
     const RegVar lineBufNext{call, s1}; // s1, role 2
     const RegVar qwDataArg{call, s5}; // s5, role 1
@@ -606,7 +629,7 @@ TMB_ROUTINE(0x1c1e00, "drawLines__FiG6QwDataP6QwDataT2", calls, none)
     call.leaveCopy(v1, 0);
     call.move(n, a0);
     vuCursor = 0x11000000;
-    qwDataArg.setFull(call.reg64(a1));
+    qwDataArg.setFull(qwDataIn.full());
     // type: s5 QwData
     vuCursor.setFull(vuCursor.full() | 0x4000ull);
     {
@@ -649,10 +672,10 @@ copyPoints:
         const uint32_t pointOffset = call.reg(a1) << 4;
         const uint32_t pointAt = pointOffset + call.reg(a2);
         const uint32_t pointIndexNext = call.reg(a1) + 1;
-        call.leave(v0, pointAt);
+        pointAddr = pointAt;
         call.leave(a1, pointIndexNext);
     }
-    tmb::decomp::lifted::ld128(call, call.reg(v0), &call.ctx->r[v1]);
+    tmb::decomp::lifted::ld128(call, pointAddr, &call.ctx->r[v1]);
     call.leave(a0, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(lineCount.full()));
     tmb::decomp::lifted::st128(call, vuCursor, &call.ctx->r[v1]);
     vuCursor = vuCursor + 0x10;
@@ -660,13 +683,13 @@ copyPoints:
     vuCursor = vuCursor + call.reg(t2);
     goto colors;
 noPoints:
-    call.leave(t2, lineCount << 4);
+    lineBytes = lineCount << 4;
     viewMatrixAt = call.sp() + offsetof(DrawLinesFrame, viewMatrix);
     call.leave(s3, call.sp() + offsetof(DrawLinesFrame, scaleX));
     call.leave(twoN, lineCount << 1);
     call.leave(s6, lineBufAt + 0x10);
     call.leave(last, lineCount - 0x1);
-    vuCursor = vuCursor + call.reg(t2);
+    vuCursor = vuCursor + lineBytes;
 colors:
     if (static_cast<int64_t>(lineCount.full()) <= 0)
         goto ones;
@@ -694,13 +717,13 @@ unit:
     if (call.callGuest(8, kViewGetWeTrans, kHaveTrans, {argIn(a0, 0)})) return;
 haveTrans:
     // type: v0 FVector
-    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->x);
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(weTrans)->x);
     call.leave(at, 0x3f800000); // 1.0f
     f[2] = 0x3f800000u;
     as<DrawLinesFrame>(call.sp())->transX = f[0];
-    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->y);
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(weTrans)->y);
     as<DrawLinesFrame>(call.sp())->transY = f[1];
-    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->z);
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(weTrans)->z);
     as<DrawLinesFrame>(call.sp())->transW = 0x3f800000u;
     as<DrawLinesFrame>(call.sp())->transZ = f[0];
     tmb::decomp::lifted::ld128(call, call.reg(s3), &call.ctx->r[v1]);
@@ -720,9 +743,9 @@ firstLine:
     call.leaveCopy(v1, 0);
     call.leave64(v0, call.reg64(v0) | 0x1ull);
     tmb::decomp::lifted::st128(call, lineBufAt, &call.ctx->r[v1]);
-    call.leave64(v0, call.reg64(twoN) | call.reg64(v0));
+    lineTag.setFull(call.reg64(twoN) | call.reg64(v0));
     call.move(a0, last);
-    element<&GameData::drawGifLineBuf>(lineBufAt) = call.reg(v0);
+    element<&GameData::drawGifLineBuf>(lineBufAt) = lineTag;
     lineBufNext.setFull(call.reg64(s6));
     tmb::decomp::lifted::ld128(call, stackQword, &call.ctx->r[v0]);
     call.leave(a1, lineBufNext + 0x10);
@@ -738,21 +761,21 @@ synced:
         const uint64_t lineGifBufPhys = wide(lineGifBufAt) & 0x7fffffffull;
         call.leave64(v0, 0x7fffffffull);
         call.leave(v1, 0x10000000);
-        call.leave64(a0, 0x1000a020ull);
+        qwcAddr.setFull(0x1000a020ull);
         call.leave64(a1, lineGifBufPhys);
     }
-    tmb::decomp::lifted::st<uint32_t>(call, call.reg(a0), 0); // D2_QWC
-    call.leave64(v1, call.reg64(v1) | 0xa030ull);
+    tmb::decomp::lifted::st<uint32_t>(call, qwcAddr, 0); // D2_QWC
+    tadrAddr.setFull(call.reg64(v1) | 0xa030ull);
     call.leave(v0, 0x10000000);
-    tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), call.reg(a1)); // D2_TADR
-    call.leave64(v0, call.reg64(v0) | 0xe010ull);
+    tmb::decomp::lifted::st<uint32_t>(call, tadrAddr, call.reg(a1)); // D2_TADR
+    dStatAddr.setFull(call.reg64(v0) | 0xe010ull);
     call.leave(a0, 4);
     call.leave(v1, 0x10000000);
-    tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), call.reg(a0)); // D_STAT
-    call.leave64(v1, call.reg64(v1) | 0xa000ull);
-    call.leave(v0, 0x145);
+    tmb::decomp::lifted::st<uint32_t>(call, dStatAddr, call.reg(a0)); // D_STAT
+    chcrAddr.setFull(call.reg64(v1) | 0xa000ull);
+    chcrValue = 0x145;
     call.leave(a0, 0);
-    tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), call.reg(v0)); // D2_CHCR
+    tmb::decomp::lifted::st<uint32_t>(call, chcrAddr, chcrValue); // D2_CHCR
     if (call.callGuest(8, kSceGsSyncPath, kSent, {argIn(a1, 0)})) return;
 sent:
     return finish();

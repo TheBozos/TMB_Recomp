@@ -246,6 +246,8 @@ TMB_ROUTINE(0x1871e0, "SuburbUpdate__Fv", calls, none)
     {
         kBlowDebris = 0x10de38, kCarUnlockUpdate = 0x125530, kPlayDestructibleSound = 0x185f90, kThunderstormUpdate = 0x189160, kMathfSetFVector = 0x1dc008, kMathfRandInit = 0x1dc180, kMathfRandf = 0x1dc1d0, kParticleCreateFx = 0x1e6610, kTimerGetCurTics = 0x1f6a28, kTimerGetFieldsLastFrame = 0x1f6a50, kAfterThunderstormUpdate = 0x187214, kAfterCarUnlockUpdate = 0x187220, kAfterTimerGetFieldsLastFrame = 0x187264, kAfterTimerGetCurTics = 0x1872e0, kAfterMathfRandInit = 0x1872f4, kAfterPlayDestructibleSound = 0x187344, kAfterMathfRandf1 = 0x187350, kAfterParticleCreateFx1 = 0x187368, kAfterMathfRandf2 = 0x187374, kAfterMathfRandf3 = 0x18738c, kAfterMathfRandf4 = 0x1873ac, kAfterParticleCreateFx2 = 0x1873c4, kAfterMathfRandf5 = 0x1873d0, kAfterMathfRandf6 = 0x1873e8, kAfterMathfRandf7 = 0x187408, kAfterParticleCreateFx3 = 0x187420, kAfterMathfRandf8 = 0x18742c, kAfterMathfRandf9 = 0x187444, kAfterMathfRandf10 = 0x187464, kAfterParticleCreateFx4 = 0x18747c, kAfterMathfSetFVector = 0x18749c, kAfterBlowDebris = 0x1874d0
     };
+    const RegVar fieldsLastFrame{call, v0}; // v0, role 12
+    const RegVar dataPage{call, v1}; // v1, role 14
     const RegVar blastIndex{call, s0}; // s0, role 1
     const RegVar blastPoint{call, s0}; // s0, role 2
     const RegVar scratchVector{call, s1}; // s1, role 1
@@ -363,12 +365,12 @@ afterCarUnlockUpdate:
             const uint32_t delayAt = call.sp() + blastOffset;
             const uint32_t gameMid2 = game2 + gameMidOffset;
             const uint32_t levelAnimWord29c8 = fieldAt<&TheGame::levelAnimWord29c8>(gameMid2 + 0x29c8);
-            const uint32_t elapsed = levelAnimWord29c8 + call.reg(v0);
+            const uint32_t elapsed = levelAnimWord29c8 + fieldsLastFrame;
             fieldAt<&TheGame::levelAnimWord29c8>(gameMid2 + 0x29c8) = elapsed;
             const uint32_t blastDelay = call.read<uint32_t>(delayAt);
             delayPassed = static_cast<int64_t>(wide(blastDelay)) < static_cast<int64_t>(wide(elapsed));
             call.leave(v0, delayPassed);
-            call.leave(v1, 0x4f0000);
+            dataPage = 0x4f0000;
             call.leave(a0, gameMid2);
             call.leave(a1, delayAt);
         }
@@ -376,8 +378,8 @@ afterCarUnlockUpdate:
             goto afterBlowDebris;
         {
             minFxSize = 0x41200000u;
-            const uint32_t blastPointsSource = call.reg(v1) - 0x53d0;
-            const uint64_t blastPoints02 = call.read<uint64_t>(call.reg(v1) - 0x53d0);
+            const uint32_t blastPointsSource = dataPage - 0x53d0;
+            const uint64_t blastPoints02 = call.read<uint64_t>(dataPage - 0x53d0);
             const uint64_t suburbBlastPoints = element<&GameConst::suburbBlastPoints>(blastPointsSource + 0x38);
             const uint64_t suburbBlastPoints2 = element<&GameConst::suburbBlastPoints>(blastPointsSource + 0x8);
             const uint64_t suburbBlastPoints3 = element<&GameConst::suburbBlastPoints>(blastPointsSource + 0x10);

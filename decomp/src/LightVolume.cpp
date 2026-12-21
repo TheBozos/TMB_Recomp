@@ -47,11 +47,12 @@ TMB_ROUTINE(0x1da0b8, "getLightVolWeight__FP16_hierlightvolumeP8_fvector", calls
     {
         kSetColor = 0x1d9c30, kColored = 0x1da0cc, kThird = 0x3eaaaaab /* 0.333333f */
     };
+    const RegVar lightVol{call, a0}; // a0, role 0
     uint32_t *f = call.ctx->fu;
     if (call.from == 0)
     {
         call.open64(0x20, {{ra, 0x10}});
-        if (call.reg64(a0) == 0)
+        if (lightVol.full() == 0)
         {
             call.leave(at, lightvolume_k255);
             f[0] = lightvolume_k255;
@@ -229,6 +230,24 @@ TMB_ROUTINE(0x1d9c30, "setColor__FP16_hierlightvolumeP8_fvectorP14ColorUnionType
     {
         kTransform1da298 = 0x1da298, kDpsub = 0x217fb0, kDpcmp = 0x218540, kDptofp = 0x2187e8, kFptodp = 0x219b38, kAfterTransform = 0x1d9cac, kAfterFptodp1 = 0x1d9e44, kAfterDpcmp1 = 0x1d9e54, kAfterDpsub1 = 0x1d9e64, kAfterDpsub2 = 0x1d9e7c, kAfterDptofp1 = 0x1d9e84, kAfterFptodp2 = 0x1d9eac, kAfterDpcmp2 = 0x1d9ebc, kAfterDpsub3 = 0x1d9ed0, kAfterDpsub4 = 0x1d9ee0, kAfterDptofp2 = 0x1d9ee8, kReadTexel = 0x1d9dc0, kBlendTexel = 0x1d9f10
     };
+    const RegVar texelIndex{call, v0}; // v0, role 8
+    const RegVar fracXOrder{call, v0}; // v0, role 13
+    const RegVar fracYOrder{call, v0}; // v0, role 19
+    const RegVar blendBitX{call, v0}; // v0, role 23
+    const RegVar blendBitY{call, v0}; // v0, role 24
+    const RegVar redLowBit{call, v0}; // v0, role 26
+    const RegVar texelBits{call, v0}; // v0, role 27
+    const RegVar lightVol{call, a0}; // a0, role 0
+    const RegVar cornerBitY{call, a0}; // a0, role 5
+    const RegVar rowOffset{call, a0}; // a0, role 7
+    const RegVar texelCursor{call, a0}; // a0, role 21
+    const RegVar noTexelData{call, a1}; // a1, role 5
+    const RegVar channel{call, a1}; // a1, role 18
+    const RegVar outRecord{call, a2}; // a2, role 0
+    const RegVar corner{call, a2}; // a2, role 3
+    const RegVar texelOut{call, a3}; // a3, role 3
+    const RegVar rowEntries{call, t0}; // t0, role 3
+    const RegVar columnEntries{call, t1}; // t1, role 2
     const RegVar texelHeight{call, s0}; // s0, role 1
     const RegVar fracX{call, s0}; // s0, role 2,3
     const RegVar fracY{call, s0}; // s0, role 4,5
@@ -281,8 +300,8 @@ TMB_ROUTINE(0x1d9c30, "setColor__FP16_hierlightvolumeP8_fvectorP14ColorUnionType
     call.open64(0xd0, {{s4, 0x80}, {s3, 0x70}, {s2, 0x60}, {s1, 0x50}, {s0, 0x40}, {ra, 0xa0}, {s5, 0x90}});
     {
         // texInfo;
-        const uint64_t out2 = call.reg64(a2);
-        const uint64_t hierlightvolume2 = call.reg64(a0);
+        const uint64_t out2 = outRecord.full();
+        const uint64_t hierlightvolume2 = lightVol.full();
         const uint32_t hierlightvolume2Plus16 = static_cast<uint32_t>(hierlightvolume2) + 0x10;
         const uint64_t out = call.reg64(sp);
         as<SetColorFrame>(call.sp())->savedF22 = f[22];
@@ -385,11 +404,11 @@ afterTransform:
     call.leave(s5, call.sp() + offsetof(SetColorFrame, texels));
     f[0] = f[2];
     sampleY = f[1];
-    call.leave(a2, 0);
-    call.leave(t1, call.sp() + offsetof(SetColorFrame, column0));
+    corner = 0;
+    columnEntries = call.sp() + offsetof(SetColorFrame, column0);
     call.leave(t2, 4);
-    call.leave(t0, call.sp() + offsetof(SetColorFrame, row0));
-    call.move(a3, s5);
+    rowEntries = call.sp() + offsetof(SetColorFrame, row0);
+    texelOut.setFull(call.reg64(s5));
     hi = ctx->hi;
     call.leave64(a0, hi);
     hi1 = ctx->hi1;
@@ -403,47 +422,47 @@ afterTransform:
     hi12 = ctx->hi1;
     call.leave64(v1, hi12);
     as<SetColorFrame>(call.sp())->row0 = static_cast<uint32_t>(hi2);
-    call.leave(a1, as<hierlightvolume>(lightVolume)->noTexels);
+    noTexelData = as<hierlightvolume>(lightVolume)->noTexels;
     as<SetColorFrame>(call.sp())->row1 = static_cast<uint32_t>(hi12);
     while (true)
     {
 readTexel:
-        call.leave64(a0, call.reg64(a2) & 0x2ull);
+        cornerBitY.setFull(corner.full() & 0x2ull);
         call.move(v0, t2);
-        if (call.reg64(a0) == 0)
+        if (cornerBitY.full() == 0)
             call.leave64(v0, 0);
         {
-            const uint64_t cornerBitX = call.reg64(a2) & 0x1ull;
-            const uint32_t rowEntryAt = call.reg(t0) + call.reg(v0);
+            const uint64_t cornerBitX = corner.full() & 0x1ull;
+            const uint32_t rowEntryAt = rowEntries + call.reg(v0);
             const uint32_t cornerOffset = static_cast<uint32_t>(cornerBitX) << 2;
             rowEntry = call.read<uint32_t>(rowEntryAt);
-            const uint32_t columnEntryAt = call.reg(t1) + cornerOffset;
+            const uint32_t columnEntryAt = columnEntries + cornerOffset;
             columnEntry = call.read<uint32_t>(columnEntryAt);
             call.leave(v0, columnEntry);
             call.leave(v1, columnEntryAt);
             call.leave(a0, rowEntry);
         }
-        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, texelWidth, rowEntry));
-        call.leave(v0, columnEntry + call.reg(a0));
-        if (call.reg64(a1) == 0)
+        rowOffset.setFull(bozo::mult(ctx->hi, ctx->lo, texelWidth, rowEntry));
+        texelIndex = columnEntry + rowOffset;
+        if (noTexelData.full() == 0)
         {
             {
-                const uint32_t texelOffset = call.reg(v0) << 2;
+                const uint32_t texelOffset = texelIndex << 2;
                 const uint32_t texelAt = texelOffset + texelBase;
                 const uint32_t texel = call.read<uint32_t>(texelAt);
-                call.write<uint32_t>(call.reg(a3), texel);
+                call.write<uint32_t>(texelOut, texel);
                 call.leave(v0, texelAt);
                 call.leave(v1, texel);
             }
         }
         else
         {
-            call.write<uint32_t>(call.reg(a3), 0);
+            call.write<uint32_t>(texelOut, 0);
         }
         {
-            const uint32_t cornerIndex = call.reg(a2) + 1;
+            const uint32_t cornerIndex = corner + 1;
             moreCorners = static_cast<int64_t>(wide(cornerIndex)) < 4;
-            const uint32_t nextTexelOut = call.reg(a3) + 4;
+            const uint32_t nextTexelOut = texelOut + 4;
             call.leave(v0, moreCorners);
             call.leave(a2, cornerIndex);
             call.leave(a3, nextTexelOut);
@@ -474,7 +493,7 @@ afterFptodp1:
     if (call.callGuest(8, kDpcmp, kAfterDpcmp1, {argIn64(a1, call.reg64(s1)), argIn64(a0, fracX.full())})) return;
 afterDpcmp1:
     call.move(a1, s0);
-    if (static_cast<int64_t>(call.reg64(v0)) < 0)
+    if (static_cast<int64_t>(fracXOrder.full()) < 0)
     {
         if (call.callGuest(8, kDpsub, kAfterDpsub1, {argIn64(a0, call.reg64(s1))})) return;
     afterDpsub1:
@@ -507,7 +526,7 @@ afterFptodp2:
     fracY.setFull(call.reg64(v0));
     if (call.callGuest(8, kDpcmp, kAfterDpcmp2, {argIn64(a1, call.reg64(s1)), argIn64(a0, fracY.full())})) return;
 afterDpcmp2:
-    if (static_cast<int64_t>(call.reg64(v0)) >= 0)
+    if (static_cast<int64_t>(fracYOrder.full()) >= 0)
     {
         call.move(a0, s2);
     }
@@ -531,18 +550,18 @@ afterDptofp2:
         f[5] = 0u;
         f[6] = 0u;
         call.leave(at, 0x3f800000);
-        call.leave64(a0, s5Value);
-        call.leave(a1, 0);
+        texelCursor.setFull(s5Value);
+        channel = 0;
     }
 blendTexel:
-    call.leave64(v0, call.reg64(a1) & 0x1ull);
+    blendBitX.setFull(channel.full() & 0x1ull);
     f[1] = f[22];
-    if (call.reg64(v0) != 0)
+    if (blendBitX.full() != 0)
     {
         f[1] = bozo::fsub(ctx, one, f[1]);
     }
-    call.leave64(v0, call.reg64(a1) & 0x2ull);
-    if (call.reg64(v0) == 0)
+    blendBitY.setFull(channel.full() & 0x2ull);
+    if (blendBitY.full() == 0)
     {
         f[1] = bozo::fmul(ctx, f[1], f[3]);
     }
@@ -553,14 +572,14 @@ blendTexel:
         f[1] = bozo::fmul(ctx, f[1], difference6);
     }
     {
-        texelWord = call.read<uint32_t>(call.reg(a0));
+        texelWord = call.read<uint32_t>(texelCursor);
         redByte = wide(texelWord) & 0xffull;
         call.leave(v0, texelWord);
         call.leave64(v1, redByte);
     }
     if (static_cast<int64_t>(redByte) < 0)
     {
-        call.leave64(v0, wide(texelWord) & 0x1ull);
+        redLowBit.setFull(wide(texelWord) & 0x1ull);
     }
     else
     {
@@ -574,7 +593,7 @@ blendTexel:
     }
     {
         const uint32_t redHalf = call.reg(v1) >> 1;
-        const uint64_t redRounded = call.reg64(v0) | wide(redHalf);
+        const uint64_t redRounded = redLowBit.full() | wide(redHalf);
         {
             const uint32_t f0Value5 = static_cast<uint32_t>(redRounded);
             const uint32_t asFloat8 = bozo::ps2f::fromInt(f0Value5);
@@ -582,12 +601,12 @@ blendTexel:
             const uint32_t product4 = bozo::fmul(ctx, sum3, f[1]);
             f[0] = product4;
         }
-        const uint32_t texelWord2 = call.read<uint32_t>(call.reg(a0));
-        call.leave(v0, texelWord2);
+        const uint32_t texelWord2 = call.read<uint32_t>(texelCursor);
+        texelBits = texelWord2;
     }
 green:
     {
-        greenShifted = call.reg(v0) >> 8;
+        greenShifted = texelBits >> 8;
         greenByte = wide(greenShifted) & 0xffull;
         f[5] = bozo::fadd(ctx, f[5], f[0]);
         call.leave(v0, greenShifted);
@@ -616,7 +635,7 @@ green:
         }
     }
     {
-        blueHalfword = call.read<uint16_t>((call.reg(a0) + 2));
+        blueHalfword = call.read<uint16_t>((texelCursor + 2));
         blueByte = wide(blueHalfword) & 0xffull;
         f[2] = bozo::fadd(ctx, f[2], f[0]);
         call.leave(v0, blueHalfword);
@@ -645,7 +664,7 @@ green:
         }
     }
     {
-        alphaByte = call.read<uint8_t>((call.reg(a0) + 3));
+        alphaByte = call.read<uint8_t>((texelCursor + 3));
         alphaByteMasked = wide(alphaByte) & 0xffull;
         f[6] = bozo::fadd(ctx, f[6], f[0]);
         call.leave(v0, alphaByte);
@@ -675,8 +694,8 @@ green:
         call.leave(v1, alphaHalf);
     }
     {
-        const uint32_t channelIndex = call.reg(a1) + 1;
-        const uint32_t nextChannelAt = call.reg(a0) + 4;
+        const uint32_t channelIndex = channel + 1;
+        const uint32_t nextChannelAt = texelCursor + 4;
         moreChannels = static_cast<int64_t>(wide(channelIndex)) < 4;
         f[4] = bozo::fadd(ctx, f[4], f[0]);
         call.leave(v0, moreChannels);

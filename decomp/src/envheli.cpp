@@ -92,13 +92,14 @@ TMB_ROUTINE(0x129798, "Update__7EnvHeli", calls, none)
         kUpdateDeath = 0x12a0f0, kUpdateEnvHeli = 0x1297e8, kDied = 0x1297c0, kCheckShown = 0x1297c8,
         kUpdated = 0x1297d8, kEnd = 0x1297dc
     };
+    const RegVar heliArg{call, a0}; // a0, role 0
     const auto finish = [&] { call.close64(0x10, {{ra, 0}}); };
     switch (call.from)
     {
     case 0:
     {
         call.open64(0x10, {{ra, 0}});
-        const uint32_t self = call.reg(a0);
+        const uint32_t self = heliArg;
         cs = as<EnvHeli>(self)->cs;
         call.leave(v1, cs);
         // type: v1 HierCsPool
@@ -149,6 +150,8 @@ TMB_ROUTINE(0x12a310, "GetHeading__7EnvHeliP8_fvectorT1", calls, none)
         kAtan2f = 0x213ca0, kBoundFAngle = 0x1bffc8, kAtan = 0x12a344, kAngle = 0x12a34c, kBounded = 0x12a358
     };
     constexpr uint32_t kZeroDy = 0x3c23d70a /* 0.01f */;
+    const RegVar fromArg{call, a1}; // a1, role 0
+    const RegVar toArg{call, a2}; // a2, role 0
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     uint32_t &headingAngle = f[0]; // f0
@@ -157,7 +160,7 @@ TMB_ROUTINE(0x12a310, "GetHeading__7EnvHeliP8_fvectorT1", calls, none)
     case 0:
     {
         call.open64(0x20, {{ra, 0x10}});
-        const uint32_t from = call.reg(a1), to = call.reg(a2);
+        const uint32_t from = fromArg, to = toArg;
         {
              // type: to FVector
              // type: from FVector
@@ -211,6 +214,7 @@ TMB_ROUTINE(0x129568, "InitBefore__7EnvHeli", calls, none)
         kSetFVector = 0x1dc008, kSet = 0x1295a8
     };
     constexpr uint32_t kHundred = 0x42c80000, kTwoHundred = 0x43480000;
+    const RegVar heliArg{call, a0}; // a0, role 0
     uint32_t envHeliSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
     if (call.from == 0)
@@ -219,7 +223,7 @@ TMB_ROUTINE(0x129568, "InitBefore__7EnvHeli", calls, none)
         {
             {
                 f[12] = 0;
-                const uint64_t envHeli = call.reg64(a0);
+                const uint64_t envHeli = heliArg.full();
                 const uint32_t self = static_cast<uint32_t>(envHeli);
                 as<EnvHeli>(self)->hier = 0;
                 const uint32_t velocityXAt = self + offsetof(EnvHeli, velocityX);
@@ -270,6 +274,7 @@ TMB_ROUTINE(0x129e38, "UpdateTrans__7EnvHeli", calls, none)
         kTurned = 0x129e58, kAdded = 0x129e6c, kEased = 0x129e84, kReparented = 0x129e90
     };
     constexpr uint32_t kEaseRate = 0x3c23d70a /* 0.01f */, kEaseLimit = 0x3a83126f /* 0.001f */;
+    const RegVar heliArg{call, a0}; // a0, role 0
     const RegVar thisHeli{call, s0}; // s0
     uint32_t *f = call.ctx->fu;
     switch (call.from)
@@ -278,7 +283,7 @@ TMB_ROUTINE(0x129e38, "UpdateTrans__7EnvHeli", calls, none)
         call.open64(0x30, {{s0, 0x10}, {ra, 0x20}});
         {
             const uint64_t out = call.reg64(sp);
-            const uint64_t envHeliArg = call.reg64(a0);
+            const uint64_t envHeliArg = heliArg.full();
             const uint32_t matrix = static_cast<uint32_t>(envHeliArg) + 0x40;
             const uint32_t vector = static_cast<uint32_t>(envHeliArg) + 0x30;
             call.leave(a0, matrix);
@@ -338,6 +343,7 @@ TMB_ROUTINE(0x129f90, "GetClosestAttractPt__7EnvHeli", calls, none)
         kManhatDist2D = 0x1dbbf0, kLoop = 0x129fc8, kMeasured = 0x129fd4, kNext = 0x129ff0
     };
     constexpr uint32_t kFarthest = 0x461c4000 /* 10000f */;
+    const RegVar heliArg{call, a0}; // a0, role 0
     const RegVar tryIndex{call, s0}; // s0
     const RegVar bestSlot{call, s2}; // s2
     uint32_t index = tryIndex; // what s0 holds (a resume re-enters here)
@@ -355,7 +361,7 @@ TMB_ROUTINE(0x129f90, "GetClosestAttractPt__7EnvHeli", calls, none)
         {
             {
                 as<EnvHeliGetClosestAttractPtFrame>(call.sp())->savedF20 = f[20];
-                const uint64_t envHeli = call.reg64(a0);
+                const uint64_t envHeli = heliArg.full();
                 const uint32_t attractPoints = static_cast<uint32_t>(envHeli) + 0xa0;
                 bestDistance = kFarthest;
                 const uint32_t cs = as<EnvHeli>(static_cast<uint32_t>(envHeli))->cs;
@@ -430,6 +436,9 @@ TMB_ROUTINE(0x1295d8, "InitAfter__7EnvHeli", calls, none)
     {
         kRegen = 0x12a228, kRegisterFodderLock = 0x133eb0, kAdd = 0x142d40, kInitHelicopterSound = 0x178838, kCsCreate = 0x1d4e58, kHierCsAddToCsList = 0x1d4eb8, kMathfSetFVector = 0x1dc008, kAfterMathfSetFVector1 = 0x129628, kAfterMathfSetFVector2 = 0x129654, kAfterMathfSetFVector3 = 0x129680, kAfterMathfSetFVector4 = 0x1296a8, kAfterMathfSetFVector5 = 0x1296d4, kAfterCsCreate = 0x1296e8, kAfterHierCsAddToCsList = 0x1296f8, kAfterAdd = 0x129728, kAfterRegisterFodderLock = 0x129760, kAfterRegen = 0x12976c
     };
+    const RegVar newCs{call, v0}; // v0, role 6
+    const RegVar addedNode{call, v0}; // v0, role 9
+    const RegVar heliArg{call, a0}; // a0, role 0
     const RegVar thisHeli{call, s4}; // s4, role 1
     const RegVar pointCursor{call, s3}; // s3
     uint32_t attractPoint = pointCursor; // what s3 holds (a resume re-enters here)
@@ -472,7 +481,7 @@ TMB_ROUTINE(0x1295d8, "InitAfter__7EnvHeli", calls, none)
     {
         {
             pointX = 0x42c80000u;
-            const uint64_t envHeliArg = call.reg64(a0);
+            const uint64_t envHeliArg = heliArg.full();
             const uint32_t vector = static_cast<uint32_t>(envHeliArg) + 0xa0;
             pointY = 0x43e28000u; // 453.0f
             pointZ = sdata->HELI_HEIGHT;
@@ -555,10 +564,10 @@ afterMathfSetFVector5:
     as<EnvHeli>(attractPoint - 0x160)->attractPoints[4].neighbours[0] = call.reg(s5);
     if (call.callGuest(8, kCsCreate, kAfterCsCreate)) return;
 afterCsCreate:
-    as<EnvHeli>(envHeli)->cs = call.reg(v0);
-    if (call.reg64(v0) != 0)
+    as<EnvHeli>(envHeli)->cs = newCs;
+    if (newCs.full() != 0)
     {
-        if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList, {argIn64(a0, call.reg64(v0))})) return;
+        if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList, {argIn64(a0, newCs.full())})) return;
     }
 afterHierCsAddToCsList:
     {
@@ -582,7 +591,7 @@ afterAdd:
     {
         const uint32_t hierCsPool3 = as<EnvHeli>(envHeli)->cs;
         // type: hierCsPool3 HierCsPool
-        const uint64_t nodeId = call.reg64(v0) & 0x7ffull;
+        const uint64_t nodeId = addedNode.full() & 0x7ffull;
         const uint32_t hierhead2 = as<HierCsPool>(hierCsPool3)->epNode;
         // type: hierhead2 hierhead
         const uint32_t idBits = static_cast<uint32_t>(nodeId) << 7;
@@ -667,6 +676,9 @@ TMB_ROUTINE(0x1297e8, "UpdateEnvHeli__7EnvHeli", calls, none)
     {
         kUpdateRot = 0x129ce0, kUpdateTrans = 0x129e38, kGetNextAttractPt = 0x129ea0, kGetClosestAttractPt = 0x129f90, kGetHeading = 0x12a310, kGetClosestCar = 0x14bea0, kUpdateHelicopterSound = 0x178848, kCreateStaticWeapon = 0x1b7590, kBoundFAngle = 0x1bffc8, kMulTransVec = 0x1da298, kMathfAddVector = 0x1daef0, kMathfManhatDist2D = 0x1dbbf0, kMathfRotationFromPointToPoint = 0x1dbd58, kSmoothEasyInTC = 0x1ee778, kSmoothEasyInAngleTC = 0x1ee828, kAfterGetHeading = 0x129854, kAfterBoundFAngle1 = 0x129870, kAfterSmoothEasyInTC1 = 0x129890, kAfterSmoothEasyInAngleTC1 = 0x1298ac, kAfterUpdateRot1 = 0x1298c0, kAfterUpdateTrans1 = 0x1298c8, kAfterMathfManhatDist2D1 = 0x1298d8, kAfterGetNextAttractPt = 0x129900, kAfterSmoothEasyInTC2 = 0x12994c, kAfterSmoothEasyInTC3 = 0x12997c, kAfterSmoothEasyInTC4 = 0x1299c0, kAfterSmoothEasyInTC5 = 0x1299f4, kAfterSmoothEasyInTC6 = 0x129a1c, kAfterGetClosestCar = 0x129a40, kAfterGetClosestAttractPt = 0x129a6c, kAfterUpdateTrans2 = 0x129a7c, kAfterMathfRotationFromPointToPoint = 0x129a94, kAfterBoundFAngle2 = 0x129adc, kAfterSmoothEasyInTC7 = 0x129afc, kAfterSmoothEasyInAngleTC2 = 0x129b18, kAfterSmoothEasyInAngleTC3 = 0x129b34, kAfterUpdateRot2 = 0x129b48, kAfterMathfManhatDist2D2 = 0x129b58, kAfterMathfManhatDist2D3 = 0x129b78, kAfterMathfManhatDist2D4 = 0x129b9c, kAfterSmoothEasyInTC8 = 0x129be4, kAfterMulTransVec = 0x129c48, kAfterMathfAddVector = 0x129c5c, kAfterCreateStaticWeapon = 0x129c98, kAfterUpdateTrans3 = 0x129ca0, kAfterUpdateHelicopterSound = 0x129cb8
     };
+    const RegVar closestCar{call, v0}; // v0, role 28
+    const RegVar heliArg{call, a0}; // a0, role 0
+    const RegVar attackFrameCount{call, a0}; // a0, role 33
     const RegVar attractOffset{call, s0}; // s0, role 2
     const RegVar targetPoint{call, s0}; // s0, role 3
     const RegVar attractTable{call, s0}; // s0, role 4
@@ -751,7 +763,7 @@ TMB_ROUTINE(0x1297e8, "UpdateEnvHeli__7EnvHeli", calls, none)
     }
     call.open64(0x80, {{s1, 0x40}, {ra, 0x50}, {s0, 0x30}});
     {
-        const uint64_t envHeli = call.reg64(a0);
+        const uint64_t envHeli = heliArg.full();
         as<EnvHeliUpdateEnvHeliFrame>(call.sp())->savedF23 = f[23];
         as<EnvHeliUpdateEnvHeliFrame>(call.sp())->savedF22 = f[22];
         as<EnvHeliUpdateEnvHeliFrame>(call.sp())->savedF21 = f[21];
@@ -975,7 +987,7 @@ attack:
     }
 afterGetClosestCar:
     {
-        targetCar4 = call.reg64(v0);
+        targetCar4 = closestCar.full();
         const uint32_t attackFrames2 = as<EnvHeli>(envHeliSaved)->attackFrames;
         below601 = static_cast<int64_t>(wide(attackFrames2)) < 601;
         as<EnvHeli>(envHeliSaved)->targetCar = static_cast<uint32_t>(targetCar4);
@@ -1153,13 +1165,13 @@ afterSmoothEasyInTC8:
     call.leave(v0, 0x1e);
     if (bozo::fcond(ctx))
     {
-        call.leave(a0, as<EnvHeli>(envHeliSaved)->attackFrames);
+        attackFrameCount = as<EnvHeli>(envHeliSaved)->attackFrames;
         if (0x1eull == 0)
         {
             ctx->pc = 0x129c08;
             bozo_break(rdram, ctx, rt, 0x7);
         }
-        bozo::div(ctx->hi, ctx->lo, call.reg(a0), 0x1eu);
+        bozo::div(ctx->hi, ctx->lo, attackFrameCount, 0x1eu);
         hi = ctx->hi;
         call.leave64(v1, hi);
         call.leave(v0, 0x4e0000);
@@ -1251,6 +1263,7 @@ TMB_ROUTINE(0x129ce0, "UpdateRot__7EnvHelif", calls, none)
     {
         kBoundFAngle = 0x1bffc8, kMathfRotMatrixH = 0x1db120, kMathfRotMatrixRPH = 0x1db230, kSmoothEasyInTC = 0x1ee778, kAfterMathfRotMatrixH = 0x129d08, kAfterBoundFAngle = 0x129d20, kAfterSmoothEasyInTC = 0x129e0c, kAfterMathfRotMatrixRPH = 0x129e20
     };
+    const RegVar heliArg{call, a0}; // a0, role 0
     const RegVar thisHeli{call, s0}; // s0, role 1
     const RegVar heliCs{call, v0}; // v0
     uint32_t envHeliSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
@@ -1277,7 +1290,7 @@ TMB_ROUTINE(0x129ce0, "UpdateRot__7EnvHelif", calls, none)
     call.open64(0x40, {{s0, 0x10}, {ra, 0x20}});
     {
         as<EnvHeliUpdateRotFrame>(call.sp())->savedF20 = f[20];
-        const uint64_t envHeli = call.reg64(a0);
+        const uint64_t envHeli = heliArg.full();
         f[20] = f[12];
         const uint32_t envHeliPlus64 = static_cast<uint32_t>(envHeli) + 0x40;
         const uint32_t hierCsPool = as<EnvHeli>(static_cast<uint32_t>(envHeli))->cs;
@@ -1421,6 +1434,9 @@ TMB_ROUTINE(0x129ea0, "GetNextAttractPt__7EnvHeli", calls, none)
     {
         kRegen = 0x12a228, kMathfRand = 0x1dc248, kAfterMathfRand = 0x129f30
     };
+    const RegVar pointOffsetBytes{call, v0}; // v0, role 2
+    const RegVar randomResult{call, v0}; // v0, role 9
+    const RegVar heliArg{call, a0}; // a0, role 0
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t envHeliAttractPointSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -1438,7 +1454,7 @@ TMB_ROUTINE(0x129ea0, "GetNextAttractPt__7EnvHeli", calls, none)
     call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
     {
         {
-            const uint64_t envHeli = call.reg64(a0);
+            const uint64_t envHeli = heliArg.full();
             attractPoint = as<EnvHeli>(static_cast<uint32_t>(envHeli))->attractPoint;
             const uint32_t currentPoint = attractPoint;
             const uint64_t envHeliArg = envHeli;
@@ -1448,10 +1464,10 @@ TMB_ROUTINE(0x129ea0, "GetNextAttractPt__7EnvHeli", calls, none)
             call.leave64(s0, envHeliArg);
         }
     }
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, attractPoint, 0x30u));
+    pointOffsetBytes.setFull(bozo::mult(ctx->hi, ctx->lo, attractPoint, 0x30u));
     {
         {
-            const uint32_t pointOffset = call.reg(v0) + 0xa0;
+            const uint32_t pointOffset = pointOffsetBytes + 0xa0;
             const uint32_t envHeliAttractPoint = self + pointOffset;
             // type: envHeliAttractPoint EnvHeliAttractPoint
             neighbourCount = as<EnvHeliAttractPoint>(envHeliAttractPoint)->neighbourCount;
@@ -1505,7 +1521,7 @@ random:
 afterMathfRand:
     // type: s1 EnvHeliAttractPoint
     {
-        randomPick = call.reg64(v0);
+        randomPick = randomResult.full();
         neighboursAt = envHeliAttractPointSaved + 0x14;
         const uint32_t pickOffset = static_cast<uint32_t>(randomPick) << 2;
         prevAttractPoint = as<EnvHeli>(self)->prevAttractPoint;
@@ -1568,6 +1584,8 @@ TMB_ROUTINE(0x12a020, "TakeHit__7EnvHeliP8_fvectorii", calls, none)
     {
         kPlayDestructibleSound = 0x185f90, kMathfRand = 0x1dc248, kParticleCreateFx = 0x1e67d0, kAfterParticleCreateFx = 0x12a088, kAfterMathfRand = 0x12a09c, kAfterPlayDestructibleSound = 0x12a0b4
     };
+    const RegVar heliArg{call, a0}; // a0, role 0
+    const RegVar damageArg{call, a2}; // a2, role 0
     const RegVar thisHeli{call, s1}; // s1, role 1
     uint32_t envHeliSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -1587,9 +1605,9 @@ TMB_ROUTINE(0x12a020, "TakeHit__7EnvHeliP8_fvectorii", calls, none)
     }
     call.open64(0x40, {{s1, 0x10}, {ra, 0x30}, {s2, 0x20}, {s0, 0}});
     {
-        const uint64_t envHeli = call.reg64(a0);
+        const uint64_t envHeli = heliArg.full();
         const uint32_t hitPoints = as<EnvHeli>(static_cast<uint32_t>(envHeli))->hitPoints;
-        hitPoints2 = hitPoints - call.reg(a2);
+        hitPoints2 = hitPoints - damageArg;
         as<EnvHeli>(static_cast<uint32_t>(envHeli))->hitPoints = hitPoints2;
         call.leave(v0, hitPoints2);
         thisHeli.setFull(envHeli);
@@ -1674,6 +1692,7 @@ TMB_ROUTINE(0x12a0f0, "UpdateDeath__7EnvHeli", calls, none)
     {
         kBlowDebris = 0x10de38, kRegen = 0x12a228, kTerminateHelicopterSound = 0x178840, kPlayDestructibleSound = 0x185f90, kMulTransVec = 0x1da298, kMathfAddVector = 0x1daef0, kMathfRotMatrixRPH = 0x1db230, kSmoothEasyIn = 0x1ee1c8, kAfterMathfRotMatrixRPH = 0x12a14c, kAfterSmoothEasyIn = 0x12a168, kAfterMulTransVec = 0x12a180, kAfterMathfAddVector = 0x12a194, kAfterBlowDebris = 0x12a1dc, kAfterTerminateHelicopterSound = 0x12a1ec, kAfterPlayDestructibleSound = 0x12a208, kAfterRegen = 0x12a210
     };
+    const RegVar heliArg{call, a0}; // a0, role 0
     const RegVar thisHeli{call, s0}; // s0, role 1
     uint32_t envHeliSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -1703,7 +1722,7 @@ TMB_ROUTINE(0x12a0f0, "UpdateDeath__7EnvHeli", calls, none)
     }
     call.open64(0x40, {{s0, 0x10}, {ra, 0x20}});
     {
-        const uint64_t envHeli = call.reg64(a0);
+        const uint64_t envHeli = heliArg.full();
         as<EnvHeliUpdateDeathFrame>(call.sp())->savedF20 = f[20];
         const uint32_t deathFrame = as<EnvHeli>(static_cast<uint32_t>(envHeli))->deathFrame;
         const uint32_t deathFrame2 = deathFrame + 1;
@@ -1825,6 +1844,7 @@ TMB_ROUTINE(0x12a228, "Regen__7EnvHeli", calls, none)
     {
         kMathfCopyVector = 0x1daf88, kMathfRotMatrixRPH = 0x1db230, kMathfSetFVector = 0x1dc008, kAfterMathfCopyVector = 0x12a27c, kAfterMathfSetFVector1 = 0x12a2a4, kAfterMathfSetFVector2 = 0x12a2bc, kAfterMathfSetFVector3 = 0x12a2d0, kAfterMathfRotMatrixRPH1 = 0x12a2e0, kAfterMathfRotMatrixRPH2 = 0x12a2f0
     };
+    const RegVar heliArg{call, a0}; // a0, role 0
     const RegVar thisHeli{call, s0}; // s0
     uint32_t self = thisHeli; // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -1855,7 +1875,7 @@ TMB_ROUTINE(0x12a228, "Regen__7EnvHeli", calls, none)
     call.open64(0x40, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
     {
         as<EnvHeliRegenFrame>(call.sp())->savedF20 = f[20];
-        const uint64_t envHeli = call.reg64(a0);
+        const uint64_t envHeli = heliArg.full();
         const uint32_t source = static_cast<uint32_t>(envHeli) + 0x160;
         as<EnvHeli>(static_cast<uint32_t>(envHeli))->alive = 1u;
         const uint32_t cs = as<EnvHeli>(static_cast<uint32_t>(envHeli))->cs;

@@ -865,6 +865,23 @@ TMB_ROUTINE(0x109bb0, "attractiReadPointsFromDisk__Fv", calls, none)
     {
         kAttractiCountStartPoints = 0x109ff0, kAttractiCheckGroups = 0x10a130, kReadFile1c21d0 = 0x1c21d0, kMemcpy21d008 = 0x21d008, kPrintf21d1c8 = 0x21d1c8, kStrcpy21dcd0 = 0x21dcd0, kAfterName = 0x109c34, kAfterRead = 0x109c44, kAfterReport = 0x109c54, kAfterCopyPoints = 0x109c64, kAfterCopyStarts = 0x109ca0, kAfterAttractiCountStartPoints1 = 0x109cd4, kAfterAttractiCountStartPoints2 = 0x109d90, kAfterCopyGroups = 0x109da4, kAfterCopyGroupIndex = 0x109ddc, kAfterCopyGroupData = 0x109e18, kAfterAttractiCheckGroups = 0x109e20, kClearPoint = 0x109c70, kClearStart = 0x109cb0, kShiftStart = 0x109d30, kCompareStart = 0x109d08, kNextStart = 0x109cf0, kClearGroup = 0x109db0, kResetIndex = 0x109de8
     };
+    const RegVar startEntryAt{call, v0}; // v0, role 7
+    const RegVar moveOffset{call, v0}; // v0, role 11
+    const RegVar pairInTable{call, v0}; // v0, role 17
+    const RegVar candidateOffset{call, v1}; // v1, role 8
+    const RegVar groupPointAt{call, v1}; // v1, role 14
+    const RegVar moveIndex{call, a0}; // a0, role 10
+    const RegVar indexCursor{call, a0}; // a0, role 16
+    const RegVar fileNames{call, a1}; // a1, role 1
+    const RegVar pointsLeft{call, a1}; // a1, role 7,8
+    const RegVar entriesLeft{call, a1}; // a1, role 10,11
+    const RegVar outerIndex{call, a1}; // a1, role 13
+    const RegVar nextCandidate{call, a1}; // a1, role 15
+    const RegVar groupPointsLeft{call, a1}; // a1, role 19,20
+    const RegVar pairIndex{call, a1}; // a1, role 22
+    const RegVar levelIndex{call, a2}; // a2, role 2
+    const RegVar candidate{call, a2}; // a2, role 10,11,12
+    const RegVar candidateInRange{call, a3}; // a3, role 8,10
     const RegVar startCount{call, t0}; // t0, role 8
     const RegVar laterIndex{call, t1}; // t1, role 7
     const RegVar outerOffset{call, t2}; // t2, role 7
@@ -937,7 +954,7 @@ TMB_ROUTINE(0x109bb0, "attractiReadPointsFromDisk__Fv", calls, none)
         call.leave(v0, levelBelow22);
         call.leave(v1, groupsBase);
         call.leave64(a0, 0x15ba50ull);
-        call.leave(a1, sym::dbFilenames_234d88.address);
+        fileNames = sym::dbFilenames_234d88.address;
         call.leave(a2, 0x15);
         call.leave64(a3, 0x155290ull);
         call.leave(t0, level);
@@ -946,12 +963,12 @@ TMB_ROUTINE(0x109bb0, "attractiReadPointsFromDisk__Fv", calls, none)
         groupDataAt = groupData;
     }
     if (wide(levelBelow22) != 0)
-        call.leave64(a2, wide(level));
+        levelIndex.setFull(wide(level));
     {
         const uint32_t groupsAt = groupsBase + 0x260;
-        const uint32_t entryOffset = call.reg(a2) << 5;
+        const uint32_t entryOffset = levelIndex << 5;
         const uint64_t destination = call.reg64(sp);
-        const uint32_t source = entryOffset + call.reg(a1);
+        const uint32_t source = entryOffset + fileNames;
         const uint32_t pointsAt = pointsBase + 0x260;
         call.leave64(a0, destination);
         call.leave(a1, source);
@@ -974,15 +991,15 @@ afterReport:
     if (call.callGuest(8, kMemcpy21d008, kAfterCopyPoints, {argIn64(a0, pointsDestination.full()), argIn(a1, 0x900000), argIn(a2, 0x3c00)})) return;
 afterCopyPoints:
     call.leave(s0, pointsTable + 0x3e4c);
-    call.leave(a1, 0x1df);
+    pointsLeft = 0x1df;
     while (true)
     {
 clearPoint:
         // type: s0 AttractPoint 0xc
         as<AttractPoint>(call.reg(s0) - 0xc)->occupants = 0;
-        call.leave(a1, call.reg(a1) - 0x1);
+        pointsLeft = pointsLeft - 0x1;
         call.leave(s0, call.reg(s0) - 0x20);
-        if (static_cast<int64_t>(call.reg64(a1)) < 0)
+        if (static_cast<int64_t>(pointsLeft.full()) < 0)
             break;
         if (call.checkpoint(32, kClearPoint)) return;
     }
@@ -993,41 +1010,41 @@ clearPoint:
 afterCopyStarts:
     {
         const uint32_t v0Value3 = startPoints + 0xbe;
-        call.leave(v0, v0Value3);
-        call.leave(a1, 0x2f);
+        startEntryAt = v0Value3;
+        entriesLeft = 0x2f;
         groupIndexSource.setFull(0x906240ull);
     }
     while (true)
     {
 clearStart:
         // type: v0 StartPoint 0xbe
-        element<&StartPoint::entries>(call.reg(v0) - 0x2).taken = 0;
-        call.leave(a1, call.reg(a1) - 0x1);
-        call.leave(v0, call.reg(v0) - 0x4);
-        if (static_cast<int64_t>(call.reg64(a1)) < 0)
+        element<&StartPoint::entries>(startEntryAt - 0x2).taken = 0;
+        entriesLeft = entriesLeft - 0x1;
+        call.leave(v0, startEntryAt - 0x4);
+        if (static_cast<int64_t>(entriesLeft.full()) < 0)
             break;
         if (call.checkpoint(32, kClearStart)) return;
     }
     if (call.callGuest(8, kAttractiCountStartPoints, kAfterAttractiCountStartPoints1, {argIn64(a0, startTable.full())})) return;
 afterAttractiCountStartPoints1:
     startCount.setFull(call.reg64(v0));
-    call.leave(a1, 0);
+    outerIndex = 0;
     if (static_cast<int64_t>(startCount.full()) <= 0)
         goto countStarts;
     lastStartIndex = 0x2f;
     noStartId = 0xffffffff;
-    laterIndex = call.reg(a1) + 1;
+    laterIndex = outerIndex + 1;
 nextStart:
-    call.leave(a3, static_cast<int64_t>(laterIndex.full()) < static_cast<int64_t>(startCount.full()));
-    call.move(a2, t1);
-    if (call.reg64(a3) == 0)
+    candidateInRange = static_cast<int64_t>(laterIndex.full()) < static_cast<int64_t>(startCount.full());
+    candidate.setFull(call.reg64(t1));
+    if (candidateInRange.full() == 0)
         goto startDone;
-    outerOffset = call.reg(a1) << 2;
-    call.leave(v1, call.reg(a2) << 2);
+    outerOffset = outerIndex << 2;
+    candidateOffset = candidate << 2;
 compareStart:
     {
         const uint32_t startPoint3 = outerOffset + startPoints;
-        const uint32_t startPoint = call.reg(v1) + startPoints;
+        const uint32_t startPoint = candidateOffset + startPoints;
         // type: startPoint StartPoint
         // type: startPoint3 StartPoint
         laterStartId = static_cast<uint64_t>(static_cast<int16_t>(as<StartPoint>(startPoint3)->entries[0].point));
@@ -1038,55 +1055,55 @@ compareStart:
     }
     {
         const bool c = laterStartId != startId;
-        call.leave(a1, call.reg(a2) + 1);
+        call.leave(a1, candidate + 1);
         if (c)
             goto different;
     }
-    call.move(a0, a2);
-    if (call.reg64(a3) != 0)
+    moveIndex.setFull(candidate.full());
+    if (candidateInRange.full() != 0)
     {
-        call.leave(a1, call.reg(a2) + 1);
+        nextCandidate = candidate + 1;
         while (true)
         {
     shiftStart:
-            call.leave(v0, call.reg(a0) << 2);
-            if (call.reg64(a0) == lastStartIndex.full())
+            moveOffset = moveIndex << 2;
+            if (moveIndex.full() == lastStartIndex.full())
             {
                 as<StartPoint>(startPoints)->entries[47].point = noStartId;
             }
             else
             {
-                const uint32_t startPoint2 = call.reg(v0) + startPoints;
+                const uint32_t startPoint2 = moveOffset + startPoints;
                 // type: startPoint2 StartPoint
                 const uint32_t nextStartId = as<StartPoint>(startPoint2)->entries[1].point;
                 as<StartPoint>(startPoint2)->entries[0].point = nextStartId;
                 call.leave(v1, nextStartId);
             }
             {
-                const uint32_t startPlusOne = call.reg(a0) + 1;
+                const uint32_t startPlusOne = moveIndex + 1;
                 startsLeft = static_cast<int64_t>(wide(startPlusOne)) < static_cast<int64_t>(startCount.full());
-                const uint64_t a1Value5 = call.reg64(a1);
+                const uint64_t a1Value5 = nextCandidate.full();
                 call.leave(v0, startsLeft);
                 call.leave(a0, startPlusOne);
-                call.leave64(a2, a1Value5);
+                candidate.setFull(a1Value5);
             }
             if (wide(startsLeft) == 0)
                 break;
             if (call.checkpoint(32, kShiftStart)) return;
         }
-        call.leave(a3, static_cast<int64_t>(call.reg64(a2)) < static_cast<int64_t>(startCount.full()));
+        call.leave(a3, static_cast<int64_t>(candidate.full()) < static_cast<int64_t>(startCount.full()));
         goto nextCompare;
     }
 different:
     {
-        const uint64_t a1Value6 = call.reg64(a1);
+        const uint64_t a1Value6 = nextCandidate.full();
         const uint32_t inBounds = static_cast<int64_t>(a1Value6) < static_cast<int64_t>(startCount.full());
-        call.leave64(a2, a1Value6);
-        call.leave(a3, inBounds);
+        candidate.setFull(a1Value6);
+        candidateInRange = inBounds;
     }
 nextCompare:
-    call.leave(v1, call.reg(a2) << 2);
-    if (call.reg64(a3) != 0)
+    call.leave(v1, candidate << 2);
+    if (candidateInRange.full() != 0)
     {
         if (call.checkpoint(32, kCompareStart)) return;
         goto compareStart;
@@ -1115,37 +1132,37 @@ afterAttractiCountStartPoints2:
         if (call.callGuest(8, kMemcpy21d008, kAfterCopyGroups, {argIn64(a0, destination3), argIn64(a1, 0x903cc0ull), argIn(a2, 0x2580)})) return;
     }
 afterCopyGroups:
-    call.leave(v1, groupsAtSaved + 0x256c);
-    call.leave(a1, 0x12b);
+    groupPointAt = groupsAtSaved + 0x256c;
+    groupPointsLeft = 0x12b;
     while (true)
     {
 clearGroup:
         // type: v1 AttractPoint 0xc
-        as<AttractPoint>(call.reg(v1) - 0xc)->occupants = 0;
-        call.leave(a1, call.reg(a1) - 0x1);
-        call.leave(v1, call.reg(v1) - 0x20);
-        if (static_cast<int64_t>(call.reg64(a1)) < 0)
+        as<AttractPoint>(groupPointAt - 0xc)->occupants = 0;
+        groupPointsLeft = groupPointsLeft - 0x1;
+        call.leave(v1, groupPointAt - 0x20);
+        if (static_cast<int64_t>(groupPointsLeft.full()) < 0)
             break;
         if (call.checkpoint(32, kClearGroup)) return;
     }
     if (call.callGuest(8, kMemcpy21d008, kAfterCopyGroupIndex, {argIn64(a1, groupIndexSource.full()), argIn64(a0, call.reg64(s4)), argIn(a2, 0xc0)})) return;
 afterCopyGroupIndex:
     call.leave(v1, 0xffffffff);
-    call.move(a0, s4);
-    call.leave(a1, 0);
+    indexCursor.setFull(call.reg64(s4));
+    pairIndex = 0;
     while (true)
     {
 resetIndex:
-        call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 50);
-        if (call.reg64(v0) == 0)
+        pairInTable = static_cast<int64_t>(pairIndex.full()) < 50;
+        if (pairInTable.full() == 0)
         {
-            call.write<uint16_t>(call.reg(a0), call.reg(v1));
+            call.write<uint16_t>(indexCursor, call.reg(v1));
         }
         {
-            call.write<uint16_t>(call.reg(a0) + 2, 0);
-            const uint32_t nextPair = call.reg(a1) + 1;
+            call.write<uint16_t>(indexCursor + 2, 0);
+            const uint32_t nextPair = pairIndex + 1;
             pairsLeft = static_cast<int64_t>(wide(nextPair)) < 48;
-            const uint32_t nextWordAt = call.reg(a0) + 4;
+            const uint32_t nextWordAt = indexCursor + 4;
             call.leave(v0, pairsLeft);
             call.leave(a0, nextWordAt);
             call.leave(a1, nextPair);
@@ -1181,6 +1198,10 @@ TMB_ROUTINE(0x109e48, "attractiWritePointsToDisk__Fv", calls, none)
     {
         kFileWritef = 0x1c2480, kMemcpy21d008 = 0x21d008, kStrcpy21dcd0 = 0x21dcd0, kAfterName = 0x109ec4, kAfterCopyPoints = 0x109ed8, kAfterCopyStarts = 0x109f10, kAfterCopyGroups = 0x109f28, kAfterCopyGroupIndex = 0x109f70, kAfterCopyGroupData = 0x109f80, kAfterFileWritef = 0x109f98, kClearStart = 0x109ee0, kClearIndex = 0x109f40
     };
+    const RegVar indexCursor{call, v0}; // v0, role 6
+    const RegVar entriesLeft{call, v1}; // v1, role 4,5,8,9
+    const RegVar fileNames{call, a1}; // a1, role 1
+    const RegVar levelIndex{call, a2}; // a2, role 2
     const RegVar pointsSource{call, s0}; // s0, role 1
     const RegVar startCursor{call, s0}; // s0, role 2,3
     const RegVar groupDataDest{call, s0}; // s0, role 4
@@ -1229,7 +1250,7 @@ TMB_ROUTINE(0x109e48, "attractiWritePointsToDisk__Fv", calls, none)
         call.leave(v0, levelBelow22);
         call.leave(v1, groupsBase);
         call.leave64(a0, 0x15ba50ull);
-        call.leave(a1, sym::dbFilenames_234d88.address);
+        fileNames = sym::dbFilenames_234d88.address;
         call.leave(a2, 0x15);
         call.leave64(a3, 0x155290ull);
         call.leave(t0, level);
@@ -1237,12 +1258,12 @@ TMB_ROUTINE(0x109e48, "attractiWritePointsToDisk__Fv", calls, none)
         call.leave(s4, groupData);
     }
     if (wide(levelBelow22) != 0)
-        call.leave64(a2, wide(level));
+        levelIndex.setFull(wide(level));
     {
         const uint32_t groupIndex = groupsBase + 0x27e0;
-        const uint32_t entryOffset = call.reg(a2) << 5;
+        const uint32_t entryOffset = levelIndex << 5;
         const uint32_t groups = groupsBase + 0x260;
-        const uint32_t source = entryOffset + call.reg(a1);
+        const uint32_t source = entryOffset + fileNames;
         const uint64_t destination = call.reg64(sp);
         call.leave64(a0, destination);
         call.leave(a1, source);
@@ -1257,15 +1278,15 @@ afterName:
     if (call.callGuest(8, kMemcpy21d008, kAfterCopyPoints, {argIn(a1, pointsSource + 0x260), argIn(a0, 0x900000), argIn(a2, 0x3c00)})) return;
 afterCopyPoints:
     startCursor = pointsSource + 0x3f1e;
-    call.leave(v1, 0x2f);
+    entriesLeft = 0x2f;
     while (true)
     {
 clearStart:
         // type: s0 StartPoint 0xbe
         element<&StartPoint::entries>(startCursor - 0x2).taken = 0;
-        call.leave(v1, call.reg(v1) - 0x1);
+        entriesLeft = entriesLeft - 0x1;
         startCursor = startCursor - 0x4;
-        if (static_cast<int64_t>(call.reg64(v1)) < 0)
+        if (static_cast<int64_t>(entriesLeft.full()) < 0)
             break;
         if (call.checkpoint(32, kClearStart)) return;
     }
@@ -1286,18 +1307,18 @@ afterCopyGroups:
     {
         const uint64_t s1Value2 = writeBuffer.full() | 0x6240ull;
         const uint32_t v0Value3 = groupIndexSaved + 0xbe;
-        call.leave(v0, v0Value3);
-        call.leave(v1, 0x2f);
+        indexCursor = v0Value3;
+        entriesLeft = 0x2f;
         groupDataDest.setFull(0x906300ull);
         groupIndexDest.setFull(s1Value2);
     }
     while (true)
     {
 clearIndex:
-        call.write<uint16_t>(call.reg(v0), 0);
-        call.leave(v1, call.reg(v1) - 0x1);
-        call.leave(v0, call.reg(v0) - 0x4);
-        if (static_cast<int64_t>(call.reg64(v1)) < 0)
+        call.write<uint16_t>(indexCursor, 0);
+        entriesLeft = entriesLeft - 0x1;
+        call.leave(v0, indexCursor - 0x4);
+        if (static_cast<int64_t>(entriesLeft.full()) < 0)
             break;
         if (call.checkpoint(32, kClearIndex)) return;
     }
@@ -1379,6 +1400,7 @@ TMB_ROUTINE(0x10a130, "attractiCheckGroups__FP8GroupDat", calls, none)
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, sp = 29
     };
+    const RegVar jumpTablePage{call, v0}; // v0, role 1
     const RegVar currentGroup{call, a1}; // a1
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -1390,7 +1412,7 @@ TMB_ROUTINE(0x10a130, "attractiCheckGroups__FP8GroupDat", calls, none)
         const uint32_t gameHi = game + 0x1b0000u;
         const uint32_t level = fieldAt<&TheGame::level>(gameHi + 0x3db0);
         levelBelow14 = wide(level) < 0xeull;
-        call.leave(v0, 0x4e0000);
+        jumpTablePage = 0x4e0000;
         call.leave(v1, levelBelow14);
         call.leave(a0, level);
         currentGroup.setFull(attractGroup);
@@ -1399,7 +1421,7 @@ TMB_ROUTINE(0x10a130, "attractiCheckGroups__FP8GroupDat", calls, none)
         goto done;
     {
         const uint32_t levelOffset = call.reg(a0) << 2;
-        const uint32_t jumpTable = call.reg(v0) + 0x4ad0;
+        const uint32_t jumpTable = jumpTablePage + 0x4ad0;
         const uint32_t jumpAt = levelOffset + jumpTable;
         attractiCheckGroupsJumps = element<&GameConst::attractiCheckGroupsJumps>(jumpAt);
         call.leave(v0, jumpTable);
@@ -1695,6 +1717,9 @@ TMB_ROUTINE(0x10a6e0, "attractiInitGroupIndirection__FPii", calls, none)
     {
         kAttractiInsertIndirection = 0x10aa10, kAfterAttractiInsertIndirection1 = 0x10a768, kAfterAttractiInsertIndirection2 = 0x10a77c, kAfterAttractiInsertIndirection3 = 0x10a790, kAfterAttractiInsertIndirection4 = 0x10a7a4, kAfterAttractiInsertIndirection5 = 0x10a7b8, kAfterAttractiInsertIndirection6 = 0x10a7cc, kAfterAttractiInsertIndirection7 = 0x10a7e0, kAfterAttractiInsertIndirection8 = 0x10a7f4, kAfterAttractiInsertIndirection9 = 0x10a808, kAfterAttractiInsertIndirection10 = 0x10a81c, kAfterAttractiInsertIndirection11 = 0x10a830, kAfterAttractiInsertIndirection12 = 0x10a844, kAfterAttractiInsertIndirection13 = 0x10a858, kAfterAttractiInsertIndirection14 = 0x10a86c, kAfterAttractiInsertIndirection15 = 0x10a880, kAfterAttractiInsertIndirection16 = 0x10a894, kAfterAttractiInsertIndirection17 = 0x10a8f0, kAfterAttractiInsertIndirection18 = 0x10a904, kAfterAttractiInsertIndirection19 = 0x10a93c, kAfterAttractiInsertIndirection20 = 0x10a950, kAfterAttractiInsertIndirection21 = 0x10a964, kAfterAttractiInsertIndirection22 = 0x10a978, kAfterAttractiInsertIndirection23 = 0x10a98c, kAfterAttractiInsertIndirection24 = 0x10a9a0, kAfterAttractiInsertIndirection25 = 0x10a9b4, kSetIndex = 0x10a708
     };
+    const RegVar tableCursor{call, v0}; // v0, role 1
+    const RegVar jumpTablePage{call, v0}; // v0, role 3
+    const RegVar groupIndex{call, v1}; // v1, role 1,2
     const RegVar groupTable{call, s0}; // s0, role 1
     const RegVar tableCount{call, s1}; // s1, role 1
     const auto finish = [&] { call.close64(0x30, {{s0, 0}, {s1, 0x10}, {ra, 0x20}}); };
@@ -1763,8 +1788,8 @@ TMB_ROUTINE(0x10a6e0, "attractiInitGroupIndirection__FPii", calls, none)
         const uint64_t count = call.reg64(a1);
         const uint32_t game = sdata->game;
         const uint32_t tableEnd = static_cast<uint32_t>(table) + 0x11c;
-        call.leave(v0, tableEnd);
-        call.leave(v1, 0x47);
+        tableCursor = tableEnd;
+        groupIndex = 0x47;
         call.leave(a0, game);
         groupTable.setFull(table);
         tableCount.setFull(count);
@@ -1772,10 +1797,10 @@ TMB_ROUTINE(0x10a6e0, "attractiInitGroupIndirection__FPii", calls, none)
     while (true)
     {
 setIndex:
-        call.write<uint32_t>(call.reg(v0), call.reg(v1));
-        call.leave(v0, call.reg(v0) - 0x4);
-        call.leave(v1, call.reg(v1) - 0x1);
-        if (static_cast<int64_t>(call.reg64(v1)) < 0)
+        call.write<uint32_t>(tableCursor, groupIndex);
+        call.leave(v0, tableCursor - 0x4);
+        groupIndex = groupIndex - 0x1;
+        if (static_cast<int64_t>(groupIndex.full()) < 0)
             break;
         if (call.checkpoint(32, kSetIndex)) return;
     }
@@ -1783,7 +1808,7 @@ setIndex:
         const uint32_t gameHi = call.reg(a0) + 0x1b0000u;
         const uint32_t level = fieldAt<&TheGame::level>(gameHi + 0x3db0);
         levelBelow7 = wide(level) < 0x7ull;
-        call.leave(v0, 0x4e0000);
+        jumpTablePage = 0x4e0000;
         call.leave(v1, levelBelow7);
         call.leave(a0, level);
     }
@@ -1791,7 +1816,7 @@ setIndex:
         goto done;
     {
         const uint32_t levelOffset = call.reg(a0) << 2;
-        const uint32_t jumpTable = call.reg(v0) + 0x4b10;
+        const uint32_t jumpTable = jumpTablePage + 0x4b10;
         const uint32_t jumpAt = levelOffset + jumpTable;
         jtAttractGroupIndirection = fieldAt<&GameConst::jtAttractGroupIndirection>(jumpAt);
         call.leave(v0, jumpTable);

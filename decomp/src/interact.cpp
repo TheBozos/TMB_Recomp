@@ -92,22 +92,25 @@ TMB_ROUTINE(0x142d08, "Init__12Interactives", calls, none)
         v0 = 2, v1 = 3, a0 = 4, a1 = 5
     };
     constexpr uint32_t kNext = 0x142d18;
+    const RegVar tableCursor{call, v0}; // v0, role 1
+    const RegVar secondTableCursor{call, v1}; // v1, role 1
+    const RegVar wordsLeft{call, a1}; // a1, role 1,2
     if (call.from == 0)
     {
-        call.leave(a1, 0x7ff);
-        call.leave(v1, interactives + 0x2000);
-        call.move(v0, a0);
+        wordsLeft = 0x7ff;
+        secondTableCursor = interactives + 0x2000;
+        tableCursor.setFull(call.reg64(a0));
     }
     else if (call.from != kNext)
         return;
     for (;;)
     {
-        call.write<uint32_t>(call.reg(v0), 0);
-        call.leave(a1, call.reg(a1) - 1);
-        call.write<uint32_t>(call.reg(v1), 0);
-        call.leave(v0, call.reg(v0) + 4);
-        call.leave(v1, call.reg(v1) + 4);
-        if (static_cast<int64_t>(call.reg64(a1)) < 0)
+        call.write<uint32_t>(tableCursor, 0);
+        wordsLeft = wordsLeft - 1;
+        call.write<uint32_t>(secondTableCursor, 0);
+        call.leave(v0, tableCursor + 4);
+        call.leave(v1, secondTableCursor + 4);
+        if (static_cast<int64_t>(wordsLeft.full()) < 0)
             break;
         if (call.checkpoint(32, kNext))
             return;
@@ -172,6 +175,9 @@ TMB_ROUTINE(0x142d98, "DispatchHit__12InteractivesP8_fvectoriii", calls, none)
     {
         kBlimpTakeHit = 0x10ed38, kFinalBossTakeHit = 0x111a70, kDestructibleTakeHit = 0x121bd0, kEnvHeliTakeHit = 0x12a020, kFodderTakeHit = 0x12ba78, kIsInteractiveAVehicle = 0x133e00, kGasTankTakeHit = 0x136378, kHelicopterTakeHit = 0x1390c0, kJunkJetTakeHit = 0x143588, kLoopTankTakeHit = 0x152058, kVehicleTakeHit = 0x1ad208, kAfterIsInteractiveAVehicle1 = 0x142dd8, kAfterVehicleTakeHit = 0x142e78, kAfterFodderTakeHit = 0x142e94, kAfterIsInteractiveAVehicle2 = 0x142edc, kAfterHelicopterTakeHit = 0x142f18, kAfterIsInteractiveAVehicle3 = 0x142f30, kAfterEnvHeliTakeHit = 0x142f6c, kAfterIsInteractiveAVehicle4 = 0x142f84, kAfterJunkJetTakeHit = 0x142fc0, kAfterIsInteractiveAVehicle5 = 0x142fd8, kAfterBlimpTakeHit = 0x143014, kAfterDestructibleTakeHit = 0x143030, kAfterIsInteractiveAVehicle6 = 0x143048, kAfterGasTankTakeHit = 0x143084, kAfterIsInteractiveAVehicle7 = 0x14309c, kAfterLoopTankTakeHit = 0x1430b4, kAfterFinalBossTakeHit = 0x1430d0, kAfterVirtualHit = 0x142ec4
     };
+    const RegVar isVehicle{call, v0}; // v0, role 1,14,18,22,26,31,35
+    const RegVar hitterOffset{call, v0}; // v0, role 3
+    const RegVar vehicleOffset{call, a0}; // a0, role 12,16,20,24,29
     const RegVar hitIndex{call, s0}; // s0, role 1
     const RegVar interactiveIndex{call, s1}; // s1, role 1
     const RegVar hitObject{call, s1}; // s1, role 2
@@ -235,7 +241,7 @@ TMB_ROUTINE(0x142d98, "DispatchHit__12InteractivesP8_fvectoriii", calls, none)
     if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle1, {argIn64(a1, hitIndex.full()), argIn64(a2, call.reg64(sp))})) return;
 afterIsInteractiveAVehicle1:
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = isVehicle.full() == 0;
         hitterCarIndex = as<InteractivesDispatchHitFrame>(call.sp())->hitterCarIndex;
         call.leave(v0, hitterCarIndex);
         if (!c)
@@ -243,9 +249,9 @@ afterIsInteractiveAVehicle1:
             call.leave(v1, 0x2d00);
             game = sdata->game;
             call.leave(a1, game);
-            call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, hitterCarIndex, 0x2d00u));
+            hitterOffset.setFull(bozo::mult(ctx->hi, ctx->lo, hitterCarIndex, 0x2d00u));
             {
-                const uint32_t vehicle2 = game + call.reg(v0);
+                const uint32_t vehicle2 = game + hitterOffset;
                 flags488Byte5 = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(vehicle2)->flags488Byte5));
                 call.leave(v0, 0x150000);
                 call.leave64(v1, flags488Byte5);
@@ -348,15 +354,15 @@ helicopter:
     if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle2, {argIn(a0, sdata->game), argIn64(a1, hitIndex.full()), argIn64(a2, call.reg64(sp) | 0x4ull)})) return;
 afterIsInteractiveAVehicle2:
     call.leave(a0, as<InteractivesDispatchHitFrame>(call.sp())->heliHitterIndex);
-    if (call.reg64(v0) == 0)
+    if (isVehicle.full() == 0)
         goto afterFinalBossTakeHit;
     call.leave(v1, 0x2d00);
     game2 = sdata->game;
     call.leave(v0, game2);
     call.leave(a1, 1);
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0x2d00u));
+    vehicleOffset.setFull(bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0x2d00u));
     {
-        const uint32_t vehicle6 = game2 + call.reg(a0);
+        const uint32_t vehicle6 = game2 + vehicleOffset;
         state = as<Vehicle>(vehicle6)->state;
         const uint64_t savedRa = as<InteractivesDispatchHitFrame>(call.sp())->savedRa;
         call.leave(v0, vehicle6);
@@ -373,15 +379,15 @@ envHeli:
     if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle3, {argIn(a0, sdata->game), argIn64(a1, hitIndex.full()), argIn64(a2, call.reg64(sp) | 0x8ull)})) return;
 afterIsInteractiveAVehicle3:
     call.leave(a0, as<InteractivesDispatchHitFrame>(call.sp())->envHeliHitterIndex);
-    if (call.reg64(v0) == 0)
+    if (isVehicle.full() == 0)
         goto afterFinalBossTakeHit;
     call.leave(v1, 0x2d00);
     game3 = sdata->game;
     call.leave(v0, game3);
     call.leave(a1, 1);
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0x2d00u));
+    vehicleOffset.setFull(bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0x2d00u));
     {
-        const uint32_t vehicle7 = game3 + call.reg(a0);
+        const uint32_t vehicle7 = game3 + vehicleOffset;
         state2 = as<Vehicle>(vehicle7)->state;
         const uint64_t savedRa2 = as<InteractivesDispatchHitFrame>(call.sp())->savedRa;
         call.leave(v0, vehicle7);
@@ -398,15 +404,15 @@ junkJet:
     if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle4, {argIn(a0, sdata->game), argIn64(a1, hitIndex.full()), argIn64(a2, call.reg64(sp) | 0xcull)})) return;
 afterIsInteractiveAVehicle4:
     call.leave(a0, as<InteractivesDispatchHitFrame>(call.sp())->junkJetHitterIndex);
-    if (call.reg64(v0) == 0)
+    if (isVehicle.full() == 0)
         goto afterFinalBossTakeHit;
     call.leave(v1, 0x2d00);
     game4 = sdata->game;
     call.leave(v0, game4);
     call.leave(a1, 1);
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0x2d00u));
+    vehicleOffset.setFull(bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0x2d00u));
     {
-        const uint32_t vehicle3 = game4 + call.reg(a0);
+        const uint32_t vehicle3 = game4 + vehicleOffset;
         state3 = as<Vehicle>(vehicle3)->state;
         const uint64_t savedRa3 = as<InteractivesDispatchHitFrame>(call.sp())->savedRa;
         call.leave(v0, vehicle3);
@@ -423,15 +429,15 @@ blimp:
     if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle5, {argIn(a0, sdata->game), argIn64(a1, hitIndex.full()), argIn(a2, call.sp() + offsetof(InteractivesDispatchHitFrame, blimpHitterIndex))})) return;
 afterIsInteractiveAVehicle5:
     call.leave(a0, as<InteractivesDispatchHitFrame>(call.sp())->blimpHitterIndex);
-    if (call.reg64(v0) == 0)
+    if (isVehicle.full() == 0)
         goto afterFinalBossTakeHit;
     call.leave(v1, 0x2d00);
     game5 = sdata->game;
     call.leave(v0, game5);
     call.leave(a1, 1);
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0x2d00u));
+    vehicleOffset.setFull(bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0x2d00u));
     {
-        const uint32_t vehicle4 = game5 + call.reg(a0);
+        const uint32_t vehicle4 = game5 + vehicleOffset;
         state4 = as<Vehicle>(vehicle4)->state;
         const uint64_t savedRa4 = as<InteractivesDispatchHitFrame>(call.sp())->savedRa;
         call.leave(v0, vehicle4);
@@ -453,15 +459,15 @@ gasTank:
     if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle6, {argIn(a0, sdata->game), argIn64(a1, hitIndex.full()), argIn(a2, call.sp() + offsetof(InteractivesDispatchHitFrame, gasTankHitterIndex))})) return;
 afterIsInteractiveAVehicle6:
     call.leave(a0, as<InteractivesDispatchHitFrame>(call.sp())->gasTankHitterIndex);
-    if (call.reg64(v0) == 0)
+    if (isVehicle.full() == 0)
         goto afterFinalBossTakeHit;
     call.leave(v1, 0x2d00);
     game6 = sdata->game;
     call.leave(v0, game6);
     call.leave(a1, 1);
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0x2d00u));
+    vehicleOffset.setFull(bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0x2d00u));
     {
-        const uint32_t vehicle5 = game6 + call.reg(a0);
+        const uint32_t vehicle5 = game6 + vehicleOffset;
         state5 = as<Vehicle>(vehicle5)->state;
         const uint64_t savedRa5 = as<InteractivesDispatchHitFrame>(call.sp())->savedRa;
         call.leave(v0, vehicle5);
@@ -478,7 +484,7 @@ loopTank:
     if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle7, {argIn(a0, sdata->game), argIn64(a1, hitIndex.full()), argIn(a2, call.sp() + offsetof(InteractivesDispatchHitFrame, loopTankHitterIndex))})) return;
 afterIsInteractiveAVehicle7:
     call.move(a0, s1);
-    if (call.reg64(v0) == 0)
+    if (isVehicle.full() == 0)
         goto afterFinalBossTakeHit;
     if (call.callGuest(8, kLoopTankTakeHit, kAfterLoopTankTakeHit, {argIn64(a1, hitPosition.full()), argIn64(a2, hitDamage.full()), argIn64(a3, hitIndex.full())})) return;
 afterLoopTankTakeHit:

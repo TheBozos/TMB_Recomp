@@ -71,6 +71,7 @@ TMB_ROUTINE(0x125860, "UpdateDriveIn__7DriveIn", calls, none)
     {
         kUpdateFalling = 0x125940, kHierSetSwitch = 0x1d4ff8, kAfterHierSetSwitch1 = 0x1258f4, kAfterHierSetSwitch2 = 0x125924, kAfterUpdateFalling = 0x125934
     };
+    const RegVar driveInArg{call, a0}; // a0, role 0
     const RegVar thisDriveIn{call, a2}; // a2
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -91,7 +92,7 @@ TMB_ROUTINE(0x125860, "UpdateDriveIn__7DriveIn", calls, none)
     }
     call.open64(0x10, {{ra, 0}});
     {
-        const uint64_t driveIn = call.reg64(a0);
+        const uint64_t driveIn = driveInArg.full();
         fallen = as<DriveIn>(static_cast<uint32_t>(driveIn))->fallen;
         const uint64_t savedRa = as<DriveInUpdateDriveInFrame>(call.sp())->savedRa;
         call.leave(v0, fallen);
@@ -215,6 +216,8 @@ TMB_ROUTINE(0x125758, "InitDriveInAfter__7DriveIn", calls, none)
     {
         kHdReparentCsGrid = 0x1c89e8, kCsCreate = 0x1d4e58, kHierCsAddToCsList = 0x1d4eb8, kHierSetSwitch = 0x1d4ff8, kMathfRotMatrixRPH = 0x1db230, kMathfSetFVector = 0x1dc008, kAfterMathfSetFVector1 = 0x125798, kAfterMathfSetFVector2 = 0x1257ac, kAfterCsCreate = 0x1257c0, kAfterHierCsAddToCsList = 0x1257d0, kAfterMathfSetFVector3 = 0x1257ec, kAfterMathfSetFVector4 = 0x125804, kAfterMathfRotMatrixRPH = 0x125814, kAfterHdReparentCsGrid = 0x125838, kAfterHierSetSwitch = 0x12584c
     };
+    const RegVar newCs{call, v0}; // v0, role 3
+    const RegVar driveInArg{call, a0}; // a0, role 0
     const RegVar thisDriveIn{call, s0}; // s0, role 1
     uint32_t driveInSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -248,7 +251,7 @@ TMB_ROUTINE(0x125758, "InitDriveInAfter__7DriveIn", calls, none)
     call.open64(0x30, {{s0, 0}, {ra, 0x10}});
     {
         as<DriveInInitDriveInAfterFrame>(call.sp())->savedF20 = f[20];
-        const uint64_t driveIn = call.reg64(a0);
+        const uint64_t driveIn = driveInArg.full();
         const uint32_t driveInPlus48 = static_cast<uint32_t>(driveIn) + 0x30;
         zero = 0;
         as<DriveIn>(static_cast<uint32_t>(driveIn))->falling = 0;
@@ -277,10 +280,10 @@ afterMathfSetFVector2:
     {
          if (call.callGuest(8, kCsCreate, kAfterCsCreate)) return;
     afterCsCreate:
-        as<DriveIn>(driveInSaved)->cs = call.reg(v0);
-        if (call.reg64(v0) == 0)
+        as<DriveIn>(driveInSaved)->cs = newCs;
+        if (newCs.full() == 0)
             goto afterHierSetSwitch;
-        if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList, {argIn64(a0, call.reg64(v0))})) return;
+        if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList, {argIn64(a0, newCs.full())})) return;
     afterHierCsAddToCsList:
         call.leave(a0, as<DriveIn>(driveInSaved)->cs);
     }
@@ -367,6 +370,8 @@ TMB_ROUTINE(0x125940, "UpdateFalling__7DriveIn", calls, none)
     {
         kDispatchHit = 0x142d98, kBoundFAngle = 0x1bffc8, kMathfAddVector = 0x1daef0, kMathfRotMatrixRPH = 0x1db230, kMathfSetFVector = 0x1dc008, kMathfRandf = 0x1dc1d0, kMathfRand = 0x1dc248, kParticleCreateFx = 0x1e6610, kSmoothEasyIn = 0x1ee1c8, kMemset21d0b8 = 0x21d0b8, kAfterClear = 0x125970, kAfterSmoothEasyIn1 = 0x12598c, kAfterSmoothEasyIn2 = 0x1259a4, kAfterMathfAddVector = 0x1259bc, kAfterBoundFAngle1 = 0x1259c8, kAfterBoundFAngle2 = 0x1259d4, kAfterBoundFAngle3 = 0x1259e0, kAfterMathfRotMatrixRPH = 0x1259f0, kAfterMathfRand = 0x125a3c, kAfterMathfRandf1 = 0x125a60, kAfterMathfRandf2 = 0x125a80, kAfterMathfRandf3 = 0x125aa8, kAfterParticleCreateFx = 0x125ac0, kAfterMathfSetFVector = 0x125af0, kAfterDispatchHit1 = 0x125b1c, kAfterDispatchHit2 = 0x125b40, kAfterDispatchHit3 = 0x125b60, kAfterDispatchHit4 = 0x125b78
     };
+    const RegVar randPick{call, v0}; // v0, role 10
+    const RegVar driveInArg{call, a0}; // a0, role 0
     const RegVar thisDriveIn{call, s0}; // s0, role 1
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -416,7 +421,7 @@ TMB_ROUTINE(0x125940, "UpdateFalling__7DriveIn", calls, none)
     }
     call.open64(0x50, {{s0, 0x10}, {s1, 0x20}, {ra, 0x30}});
     {
-        const uint64_t selfArg = call.reg64(a0);
+        const uint64_t selfArg = driveInArg.full();
         as<DriveInUpdateFallingFrame>(call.sp())->savedF21 = f[21];
         const uint64_t destination = call.reg64(sp);
         as<DriveInUpdateFallingFrame>(call.sp())->savedF20 = f[20];
@@ -512,7 +517,7 @@ afterMathfRotMatrixRPH:
     {
         if (call.callGuest(8, kMathfRand, kAfterMathfRand, {argIn(a1, 3)})) return;
     afterMathfRand:
-        if (call.reg64(v0) != 0)
+        if (randPick.full() != 0)
         {
             call.leave(v0, as<DriveIn>(self)->cs);
             goto checkDown;

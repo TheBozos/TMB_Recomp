@@ -86,9 +86,11 @@ TMB_ROUTINE(0x1c15d8, "setDMAscTag__FPUiUiPvUiUiUiUi", leaf, v0)
 // NLOOP and EOP in the first word, PRE, PRIM, FLG and NREG in the second, then the register list.
 TMB_ROUTINE(0x1c1630, "setGIFtag__FPUiUlUiUiUiUiUiUi", leaf, v0)
 {
+    const RegVar nregArg{call, a2}; // a2, role 0
     const uint32_t tag = call.arg(0);
-    const uint64_t regs = call.reg64(a1);
-    const uint32_t nreg = call.reg(a2) << 28, flg = call.reg(a3) << 26, prim = call.reg(t0) << 15;
+    const RegVar regsArg{call, a1}; // a1, role 0
+    const uint64_t regs = regsArg.full();
+    const uint32_t nreg = nregArg << 28, flg = call.reg(a3) << 26, prim = call.reg(t0) << 15;
     const uint32_t pre = call.reg(t1) << 14, eop = call.reg(t2) << 15;
     const uint64_t first = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(eop))) | call.reg64(t3);
     const uint32_t second = pre | nreg | flg | prim;
@@ -111,7 +113,8 @@ TMB_ROUTINE(0x1c1630, "setGIFtag__FPUiUlUiUiUiUiUiUi", leaf, v0)
 TMB_ROUTINE(0x1c1688, "setGIFad__FPUiUiUl", leaf, v0)
 {
     const uint32_t tag = call.arg(0);
-    const uint64_t data = call.reg64(a2);
+    const RegVar dataArg{call, a2}; // a2, role 0
+    const uint64_t data = dataArg.full();
     as<GifAdQword>(tag)->reg = call.arg(1);
     as<GifAdQword>(tag)->pad = 0;
     as<GifAdQword>(tag)->dataLo = static_cast<uint32_t>(data);
@@ -123,25 +126,28 @@ TMB_ROUTINE(0x1c1688, "setGIFad__FPUiUiUl", leaf, v0)
 // u_int *setBITBLTBUF(u_int *tag, u_int dbp, u_int dbw, u_int dpsm): BITBLTBUF (0x50), the destination half.
 TMB_ROUTINE(0x1c16b8, "setBITBLTBUF__FPUiUiUiUi", calls, v0)
 {
+    const RegVar destBase{call, a1}; // a1, role 0
     if (call.from == 0)
         call.leave64(a3, (call.reg64(a3) << 56) | (call.reg64(a2) << 48));
-    adWord(call, 0x50, call.reg64(a3) | (call.reg64(a1) << 32), 0x1c16dc);
+    adWord(call, 0x50, call.reg64(a3) | (destBase.full() << 32), 0x1c16dc);
 }
 TMB_RESUMES(0x1c16b8, 0x1c16dcu);
 
 // u_int *setTRXPOS(u_int *tag, u_int dir, u_int dsax, u_int dsay): TRXPOS (0x51), the destination corner.
 TMB_ROUTINE(0x1c16e8, "setTRXPOS__FPUiUiUiUi", calls, v0)
 {
+    const RegVar dirArg{call, a1}; // a1, role 0
     if (call.from == 0)
         call.leave64(a3, call.reg64(a3) << 48);
-    adWord(call, 0x51, (call.reg64(a1) << 59) | call.reg64(a3) | (call.reg64(a2) << 32), 0x1c170c);
+    adWord(call, 0x51, (dirArg.full() << 59) | call.reg64(a3) | (call.reg64(a2) << 32), 0x1c170c);
 }
 TMB_RESUMES(0x1c16e8, 0x1c170cu);
 
 // u_int *setTRXREG(u_int *tag, u_int rrw, u_int rrh): TRXREG (0x52), the area's size.
 TMB_ROUTINE(0x1c1718, "setTRXREG__FPUiUiUi", calls, v0)
 {
-    adWord(call, 0x52, (call.reg64(a2) << 32) | low(call, a1), 0x1c1738);
+    const RegVar heightArg{call, a2}; // a2, role 0
+    adWord(call, 0x52, (heightArg.full() << 32) | low(call, a1), 0x1c1738);
 }
 TMB_RESUMES(0x1c1718, 0x1c1738u);
 
@@ -207,34 +213,39 @@ TMB_ROUTINE(0x1c1310, "dispCreate__FP8_Displayii", calls, none)
     {
         kSetDoubleBuffer = 0x203538, kSet = 0x1c1398
     };
+    const RegVar rowBytes{call, v0}; // v0, role 1
+    const RegVar pagesNeeded{call, v1}; // v1, role 2
+    const RegVar displayPtr{call, a0}; // a0, role 0
+    const RegVar widthArg{call, t1}; // t1, role 1
+    const RegVar heightArg{call, t2}; // t2, role 1
     const RegVar displayArg{call, s0}; // s0, role 1
     uint32_t thisDisplay = call.reg(s0); // what s0 holds (a resume re-enters here)
     if (call.from == 0)
     {
         const uint32_t width = call.arg(1), height = call.arg(2);
-        call.move(t2, a2);
-        call.move(t1, a1);
+        heightArg.setFull(call.reg64(a2));
+        widthArg.setFull(call.reg64(a1));
         // The divisions rounded up, as C's signed division by a power of two.
         const auto roundUp = [](uint32_t n, uint32_t add, int shift) {
             const uint32_t up = n + add;
             return static_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(up) < 0 ? up + add : up) >> shift);
         };
         const uint32_t rows = roundUp(height, 0x1f, 5), columns = roundUp(width, 0x3f, 6);
-        call.leave(v0, rows << 11);
+        rowBytes = rows << 11;
         sdata->isCountVblank = 0;
-        call.leave64(v1, bozo::mult(call.ctx->hi, call.ctx->lo, columns, call.reg(v0)));
+        call.leave64(v1, bozo::mult(call.ctx->hi, call.ctx->lo, columns, rowBytes));
         sdata->isFrameEnd = 0;
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         sdata->isUp = 0;
-        displayArg.setFull(call.reg64(a0));
+        displayArg.setFull(displayPtr.full());
         thisDisplay = displayArg;
-        call.leave(v1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 11));
+        pagesNeeded = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 11);
         sdata->handler_error = 0;
         const uint32_t display = thisDisplay;
-        as<Display>(display)->width = call.reg(t1);
+        as<Display>(display)->width = widthArg;
         as<Display>(display)->createCleared = 0;
-        as<Display>(display)->pageCount = call.reg(v1);
-        as<Display>(display)->height = call.reg(t2);
+        as<Display>(display)->pageCount = pagesNeeded;
+        as<Display>(display)->height = heightArg;
         if (call.callGuest(8, kSetDoubleBuffer, kSet, {argIn(a1, 0), argIn(a2, 0x280), argIn(a3, 0x1c0), argIn(t0, 0), argIn(t1, 0)}))
             return;
     }
@@ -266,6 +277,11 @@ TMB_ROUTINE(0x1c13c0, "dispSetTags__FP8_DisplayPUiPviiiiiii", calls, none)
     {
         kSetDMAscTag = 0x1c15d8, kSetGIFtag = 0x1c1630, kSetBITBLTBUF = 0x1c16b8, kSetTRXPOS = 0x1c16e8, kSetTRXREG = 0x1c1718, kSetTRXDIR = 0x1c1748, kAfterSetDMAscTag1 = 0x1c1428, kAfterSetGIFtag1 = 0x1c144c, kAfterSetBITBLTBUF = 0x1c1460, kAfterSetTRXREG = 0x1c1470, kAfterSetDMAscTag2 = 0x1c14b0, kAfterSetGIFtag2 = 0x1c14d4, kAfterSetTRXPOS = 0x1c14e8, kAfterSetTRXDIR = 0x1c14f8, kAfterSetGIFtag3 = 0x1c151c, kAfterSetDMAscTag3 = 0x1c1548, kAfterSetDMAscTag4 = 0x1c1590, kNextBlock = 0x1c1498, kNextRow = 0x1c1480
     };
+    const RegVar gifTagResult{call, v0}; // v0, role 10
+    const RegVar moreBlocksX{call, v0}; // v0, role 12
+    const RegVar moreBlocksY{call, v0}; // v0, role 13
+    const RegVar tagArg{call, a1}; // a1, role 0
+    const RegVar dataArg{call, a2}; // a2, role 0
     const RegVar blockCountX{call, s4}; // s4, role 1
     const RegVar blockCountY{call, s5}; // s5, role 1
     const RegVar blockIndex{call, s0}; // s0
@@ -308,12 +324,12 @@ TMB_ROUTINE(0x1c13c0, "dispSetTags__FP8_DisplayPUiPviiiiiii", calls, none)
     call.open64(0x70, {{s4, 0x40}, {s5, 0x50}, {s1, 0x10}, {ra, 0x60}, {s3, 0x30}, {s2, 0x20}});
     {
         const uint32_t width = as<DispSetTagsFrame>(call.sp())->width;
-        const uint64_t tagPhys = call.reg64(a1) & 0xfffffffull;
+        const uint64_t tagPhys = tagArg.full() & 0xfffffffull;
         const uint32_t height = as<DispSetTagsFrame>(call.sp())->height;
         const uint32_t blocksX = static_cast<uint32_t>(static_cast<int32_t>(width) >> 4);
         const uint32_t blocksY = static_cast<uint32_t>(static_cast<int32_t>(height) >> 4);
         const uint64_t tagUncached = tagPhys | 0x20000000ull;
-        const uint64_t data = call.reg64(a2);
+        const uint64_t data = dataArg.full();
         as<DispSetTagsFrame>(call.sp())->savedS0 = blockIndex.full();
         call.leave(v0, 0x20000000);
         call.leave(v1, height);
@@ -362,7 +378,7 @@ nextRow:
             if (call.callGuest(8, kSetGIFtag, kAfterSetGIFtag3, {argIn64(a0, call.reg64(v0)), argIn(a1, 0), argIn(a2, 0), argIn(a3, 2), argIn(t0, 0), argIn(t1, 0), argIn(t2, 0), argIn(t3, 0x40)})) return;
         afterSetGIFtag3:
             {
-                const uint64_t tag = call.reg64(v0);
+                const uint64_t tag = gifTagResult.full();
                 const uint64_t addr = imageData.full() & 0xfffffffull;
                 const uint32_t nextData = dataCursor + 0x400;
                 call.leave64(a0, tag);
@@ -378,9 +394,9 @@ nextRow:
             if (call.callGuest(8, kSetDMAscTag, kAfterSetDMAscTag3)) return;
         afterSetDMAscTag3:
             call.move(a0, v0);
-            call.leave(v0, static_cast<int64_t>(blockIndex.full()) < static_cast<int64_t>(blockCountX.full()));
+            moreBlocksX = static_cast<int64_t>(blockIndex.full()) < static_cast<int64_t>(blockCountX.full());
             call.leave(a1, 0);
-            if (call.reg64(v0) == 0)
+            if (moreBlocksX.full() == 0)
                 break;
             if (call.checkpoint(32, kNextBlock)) return;
         }
@@ -391,8 +407,8 @@ nextRow:
         call.leave(s2, call.reg(a2) + 1);
         call.move(a2, s2);
     }
-    call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < static_cast<int64_t>(blockCountY.full()));
-    if (call.reg64(v0) != 0)
+    moreBlocksY = static_cast<int64_t>(call.reg64(a2)) < static_cast<int64_t>(blockCountY.full());
+    if (moreBlocksY.full() != 0)
     {
         if (call.checkpoint(32, kNextRow)) return;
         goto nextRow;
@@ -493,6 +509,14 @@ TMB_ROUTINE(0x1c1770, "setPMODE__F12PMODESetting", leaf, none)
     {
         kCheckPlayed = 0x1c1780, kNot0x170 = 0x1c17a0, kHaveOffset = 0x1c17a8, kModeNot0 = 0x1c17c8, kMode2 = 0x1c17d8, kWrite = 0x1c17dc, kDone = 0x1c1884
     };
+    const RegVar pmodeReg{call, v0}; // v0, role 5
+    const RegVar dispFbValue{call, v0}; // v0, role 7
+    const RegVar display1Value{call, v0}; // v0, role 9
+    const RegVar display2Reg{call, v0}; // v0, role 13
+    const RegVar pmodeBits{call, v1}; // v1, role 2
+    const RegVar settingArg{call, a0}; // a0, role 0
+    const RegVar displayBits{call, a0}; // a0, role 8
+    const RegVar dispFb1Reg{call, a1}; // a1, role 4
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint8_t *const rdram = call.ram;
     [[maybe_unused]] Runtime *const rt = call.rt;
@@ -551,7 +575,7 @@ haveOffset:
     if (wide(movieHasPlayed_45) == 0)
         return;
     call.leave(v0, 1);
-    if (call.reg64(a0) == 0)
+    if (settingArg.full() == 0)
     {
         sdata->chan2 = 0;
         sdata->chan1 = 1u;
@@ -560,7 +584,7 @@ haveOffset:
     {
     modeNot0:
         sdata->chan2 = call.reg(v0);
-        if (call.reg64(a0) == call.reg64(v0))
+        if (settingArg.full() == call.reg64(v0))
         {
             sdata->chan1 = call.reg(v0);
             goto write;
@@ -578,22 +602,22 @@ write:
         const uint64_t chanBits = wide(chan1) | chan2Bits;
         const uint32_t width = as<VideoDec>(call.reg(a2) + 0x4a30)->width;
         const uint64_t pmodeValue = chanBits | 0xff00ull;
-        call.leave(v0, 0x12000000);
-        call.leave64(v1, pmodeValue);
+        pmodeReg = 0x12000000;
+        pmodeBits.setFull(pmodeValue);
         call.leave(a0, videoDec);
         call.leave(a1, 0xff00);
         call.leave(a2, width);
         call.leave(t0, height2);
     }
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c1804))
-        tmb::decomp::lifted::st<uint64_t>(call, call.reg(v0), call.reg64(v1)); // GS_PMODE
+        tmb::decomp::lifted::st<uint64_t>(call, pmodeReg, pmodeBits.full()); // GS_PMODE
     call.leave(a1, 0x12000000);
     call.leave(a0, call.reg(yOffset) + 0x32);
-    call.leave64(a1, 0x12000000ull | 0x70ull);
-    call.leave(v0, 0x1573);
+    dispFb1Reg.setFull(0x12000000ull | 0x70ull);
+    dispFbValue = 0x1573;
     call.leave(a2, call.reg(a2) << 2);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c181c))
-        tmb::decomp::lifted::st<uint64_t>(call, call.reg(a1), call.reg64(v0)); // GS_DISPFB1
+        tmb::decomp::lifted::st<uint64_t>(call, dispFb1Reg, dispFbValue.full()); // GS_DISPFB1
     call.leave(yOffset, 0x12000000);
     {
         const uint64_t display1High = 0x1bfa00ull << 16;
@@ -603,7 +627,7 @@ write:
         display2Bits = 0x180027cull;
         const uint32_t heightMinus1 = call.reg(t0) - 0x1;
         bufferBits = call.reg64(a2) << 32;
-        call.leave64(v0, display1);
+        display1Value.setFull(display1);
         call.leave64(a1, display2Bits);
         call.leave64(a2, bufferBits);
         call.leave(t0, heightMinus1);
@@ -611,7 +635,7 @@ write:
     call.leave64(yOffset, call.reg64(yOffset) | 0x80ull);
     call.leave64(a2, bufferBits | display2Bits);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c1854))
-        tmb::decomp::lifted::st<uint64_t>(call, call.reg(yOffset), call.reg64(v0)); // GS_DISPLAY1
+        tmb::decomp::lifted::st<uint64_t>(call, call.reg(yOffset), display1Value.full()); // GS_DISPLAY1
     {
         const uint64_t offsetBits = call.reg64(a0) << 12;
         const uint64_t heightBits = call.reg64(t0) << 44;
@@ -624,10 +648,10 @@ write:
     }
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c1874))
         tmb::decomp::lifted::st<uint64_t>(call, call.reg(v1), call.reg64(a1)); // GS_DISPFB2
-    call.leave64(a0, call.reg64(a0) | call.reg64(a2));
-    call.leave64(v0, call.reg64(v0) | 0xa0ull);
+    displayBits.setFull(call.reg64(a0) | call.reg64(a2));
+    display2Reg.setFull(call.reg64(v0) | 0xa0ull);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c1880))
-        tmb::decomp::lifted::st<uint64_t>(call, call.reg(v0), call.reg64(a0)); // GS_DISPLAY2
+        tmb::decomp::lifted::st<uint64_t>(call, display2Reg, displayBits.full()); // GS_DISPLAY2
 done:
     return;
 }
@@ -649,6 +673,8 @@ TMB_ROUTINE(0x1c1a58, "blitLastMovieFrame__Fv", calls, none)
     {
         kLoadImage = 0x1df838, kVideoDecSetState = 0x1fe728, kVoBufGetTag = 0x1feef0, kSceGsSyncPath = 0x203c18, kFlushCache = 0x223820, kStateSet = 0x1c1ab0, kHaveTag = 0x1c1ab8, kFlushed = 0x1c1adc, kSynced = 0x1c1ae8, kFirstHalf = 0x1c1af8, kSecondHalf = 0x1c1b00, kSyncedAgain = 0x1c1b0c, kFlush = 0x1c1ad4
     };
+    const RegVar tagResult{call, v0}; // v0, role 4
+    const RegVar gsCsrAddr{call, v1}; // v1, role 1
     const RegVar voBuffer{call, s0}; // s0, role 1
     const RegVar voTag{call, s0}; // s0, role 2
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -681,12 +707,12 @@ TMB_ROUTINE(0x1c1a58, "blitLastMovieFrame__Fv", calls, none)
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
     {
         const uint32_t lastWriteValue = sdata->lastWriteValue;
-        call.leave64(v1, 0x12001000ull);
+        gsCsrAddr.setFull(0x12001000ull);
         call.leave(a2, lastWriteValue);
         voBuffer = sym::voBuf.address;
     }
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c1a78))
-        call.leave64(v0, tmb::decomp::lifted::ld<uint64_t>(call, call.reg(v1))); // GS_CSR
+        call.leave64(v0, tmb::decomp::lifted::ld<uint64_t>(call, gsCsrAddr)); // GS_CSR
     {
         const uint64_t csrShifted = call.reg64(v0) >> 13;
         const uint64_t fieldBit = csrShifted & 0x1ull;
@@ -705,7 +731,7 @@ TMB_ROUTINE(0x1c1a58, "blitLastMovieFrame__Fv", calls, none)
 stateSet:
     if (call.callGuest(8, kVoBufGetTag, kHaveTag, {argIn64(a0, voBuffer.full())})) return;
 haveTag:
-    voTag.setFull(call.reg64(v0));
+    voTag.setFull(tagResult.full());
     tempflag_61 = sdata->tempflag_61;
     {
         const bool c = wide(tempflag_61) != 0;
@@ -770,6 +796,9 @@ TMB_ROUTINE(0x1c1890, "vblankHandler__Fi", calls, none)
     {
         kGsCsr = 0x12001000, kLoadImage = 0x1df838, kVoBufGetTag = 0x1feef0, kSceGsSyncPath = 0x203c18, kPathsChecked = 0x1c18dc, kGotTag = 0x1c18f8, kSecondSent = 0x1c195c, kSecondDone = 0x1c1968, kFirstSent = 0x1c1994, kFirstDone = 0x1c19a0, kHaveTag = 0x1c1910, kDivide = 0x1c1928, kOddField = 0x1c1974, kPlaying = 0x1c19a8, kEnable = 0x1c19b4, kDone = 0x1c19c0
     };
+    const RegVar syncResult{call, v0}; // v0, role 4
+    const RegVar voPage{call, v0}; // v0, role 5
+    const RegVar imagePage{call, a0}; // a0, role 6
     const RegVar voBuffer{call, s1}; // s1, role 1
     const RegVar frameEndStatus{call, s1}; // s1, role 2
     const RegVar voTag{call, s0}; // s0
@@ -828,15 +857,15 @@ TMB_ROUTINE(0x1c1890, "vblankHandler__Fi", calls, none)
         goto playing;
     if (call.callGuest(8, kSceGsSyncPath, kPathsChecked, {argIn(a1, 0)})) return;
 pathsChecked:
-    sdata->handler_error = call.reg(v0);
+    sdata->handler_error = syncResult;
     handler_error = sdata->handler_error;
     {
         const bool c = wide(handler_error) != 0;
-        call.leave(v0, 0x4c0000);
+        voPage = 0x4c0000;
         if (c)
             goto playing;
     }
-    voBuffer = call.reg(v0) + 0x4a18; // voBuf
+    voBuffer = voPage + 0x4a18; // voBuf
     if (call.callGuest(8, kVoBufGetTag, kGotTag, {argIn64(a0, voBuffer.full())})) return;
 gotTag:
     call.move(s0, v0);
@@ -874,11 +903,11 @@ divide:
         status = as<VoTag>(voTag)->status;
         call.leave(v1, status);
         call.leave(v0, 2);
-        call.leave(a0, 0x10000);
+        imagePage = 0x10000;
         if (wide(status) != 2ull)
             goto oddField;
         {
-            const uint64_t secondImageOffset = call.reg64(a0) | 0xab40ull; // kSecondImage
+            const uint64_t secondImageOffset = imagePage.full() | 0xab40ull; // kSecondImage
             const uint32_t chain = voTag + static_cast<uint32_t>(secondImageOffset);
             call.leave(a0, chain);
             call.leave(s2, 1);

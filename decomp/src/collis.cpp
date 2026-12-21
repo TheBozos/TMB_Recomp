@@ -474,6 +474,8 @@ TMB_ROUTINE(0x117b88, "collisCheckDefaultHeight__7VehicleP9_hdResult", calls, no
         int reg;
         uint32_t offset;
     } kFloats[] = {{22, 0x70}, {21, 0x68}, {20, 0x60}};
+    const RegVar heightBase{call, v0}; // v0, role 2
+    const RegVar vehicleArg{call, a0}; // a0, role 0
     const RegVar tireResult{call, s0}; // s0
     const RegVar tireRecord{call, s1}; // s1
     const RegVar tiresToGo{call, s2}; // s2
@@ -494,7 +496,7 @@ TMB_ROUTINE(0x117b88, "collisCheckDefaultHeight__7VehicleP9_hdResult", calls, no
         call.leave(s3, 1);
         tiresToGo = 3;
         tiresLeft = tiresToGo;
-        tireRecord = call.reg(a0) + 0x1a90;
+        tireRecord = vehicleArg + 0x1a90;
         tireCursor = tireRecord;
         call.move(s0, a1);
         resultCursor = tireResult;
@@ -523,12 +525,12 @@ TMB_ROUTINE(0x117b88, "collisCheckDefaultHeight__7VehicleP9_hdResult", calls, no
                 goto counted;
             }
             pointX = call.read<uint32_t>(tire + 0x30);
-            call.leave(v0, call.reg(v1) + call.reg(s4));
+            heightBase = call.reg(v1) + call.reg(s4);
             {
                 as<HdResult>(result)->pointX = pointX;
                 const uint32_t pointY = call.read<uint32_t>(tire + 0x34);
                 as<HdResult>(result)->pointY = pointY;
-                const uint32_t defaultGroundHeight = fieldAt<&TheGame::defaultGroundHeight>(call.reg(v0) + 0x3d78);
+                const uint32_t defaultGroundHeight = fieldAt<&TheGame::defaultGroundHeight>(heightBase + 0x3d78);
                 as<HdResult>(result)->pointZ = defaultGroundHeight;
                 const uint32_t f1Value2 = call.read<uint32_t>(tire + 0x38);
                 const uint32_t difference = bozo::fsub(ctx, defaultGroundHeight, f1Value2);
@@ -586,14 +588,16 @@ TMB_ROUTINE(0x11a260, "collisSlideVehicle__7VehicleP8_fvectorff", calls, none)
     {
         kCopyVector = 0x1daf88, kFive = 0x40a00000
     };
+    const RegVar thisVehicle{call, v0}; // v0, role 1
+    const RegVar slideVector{call, a1}; // a1, role 0
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     f[1] = 0;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[12], 0u));
-    call.move(v0, a0);
+    thisVehicle.setFull(call.reg64(a0));
     if (bozo::fcond(ctx))
         return;
-    const uint32_t self = call.reg(v0), v = call.reg(a1);
+    const uint32_t self = thisVehicle, v = slideVector;
     bool zero = true;
     for (uint32_t offset = 0; offset < 12 && zero; offset += 4)
     {
@@ -631,6 +635,9 @@ TMB_ROUTINE(0x1180f8, "collisCheckExtraPoints__7Vehicle", calls, none)
     {
         kCheckBodyResult = 0x118178, kNext = 0x118130, kChecked = 0x118144
     };
+    const RegVar hasExtraPoints{call, v0}; // v0, role 1
+    const RegVar extraPoints{call, v1}; // v1, role 1,4
+    const RegVar thisVehicle{call, a0}; // a0, role 0
     const RegVar resultCursor{call, s0}; // s0
     const RegVar bodyIndex{call, s1}; // s1
     uint32_t pointIndex = bodyIndex; // what s1 holds (a resume re-enters here)
@@ -643,12 +650,12 @@ TMB_ROUTINE(0x1180f8, "collisCheckExtraPoints__7Vehicle", calls, none)
         call.open64(0x40, {{s2, 0x20}, {ra, 0x30}, {s1, 0x10}, {s0, 0}});
         {
             {
-                const uint64_t vehicle = call.reg64(a0);
+                const uint64_t vehicle = thisVehicle.full();
                 extraPointCount = as<Vehicle>(static_cast<uint32_t>(vehicle))->extraPointCount;
                 const uint32_t extraPointCountSaved = extraPointCount;
                 const uint64_t selfIn = vehicle;
                 self = static_cast<uint32_t>(selfIn);
-                call.leave(v1, extraPointCountSaved);
+                extraPoints = extraPointCountSaved;
                 bodyIndex = 15;
                 pointIndex = bodyIndex;
                 call.leave64(s2, selfIn);
@@ -656,10 +663,10 @@ TMB_ROUTINE(0x1180f8, "collisCheckExtraPoints__7Vehicle", calls, none)
         }
         if (wide(extraPointCount) == 0)
             return finish();
-        call.leave(v0, 15 < static_cast<int32_t>(call.reg(v1) + 15));
+        hasExtraPoints = 15 < static_cast<int32_t>(extraPoints + 15);
         resultCursor = self + 0xf00;
         result = resultCursor;
-        if (call.reg64(v0) == 0)
+        if (hasExtraPoints.full() == 0)
             return finish();
         break;
     case kNext:
@@ -679,12 +686,12 @@ TMB_ROUTINE(0x1180f8, "collisCheckExtraPoints__7Vehicle", calls, none)
         {
             if (call.callGuest(8, kCheckBodyResult, kChecked, {argIn64(a1, bodyIndex.full())}))
                 return;
-            call.leave(v1, as<Vehicle>(self)->extraPointCount);
+            extraPoints = as<Vehicle>(self)->extraPointCount;
         }
     next:
         {
             const uint32_t nextIndex = pointIndex + 1;
-            const uint32_t pointEnd = call.reg(v1) + 15;
+            const uint32_t pointEnd = extraPoints + 15;
             morePoints = static_cast<int32_t>(nextIndex) < static_cast<int32_t>(pointEnd);
             const uint32_t resultPlus64 = result + 0x40;
             call.leave(v0, morePoints);
@@ -717,6 +724,8 @@ TMB_ROUTINE(0x11b4f0, "collisCheckCar2CarRollover__7VehiclefP7Vehicle", calls, n
     {
         kBoundFAngle = 0x1bffc8, kInitRollOver = 0x1ac7e8, kBounded = 0x11b534, kRolled = 0x11b56c
     };
+    const RegVar thisVehicle{call, a0}; // a0, role 0
+    const RegVar otherVehicle{call, a1}; // a1, role 0
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t vehicle = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -732,9 +741,9 @@ TMB_ROUTINE(0x11b4f0, "collisCheckCar2CarRollover__7VehiclefP7Vehicle", calls, n
         call.open64(0x40, {{s1, 0x20}, {s0, 0x10}, {ra, 0x30}});
         bozo::fcompare(ctx, bozo::ps2f::lt(f[12], f[0]));
         {
-            const uint64_t selfIn = call.reg64(a0);
+            const uint64_t selfIn = thisVehicle.full();
             self = static_cast<uint32_t>(selfIn);
-            const uint64_t other = call.reg64(a1);
+            const uint64_t other = otherVehicle.full();
             vehicle = static_cast<uint32_t>(other);
             call.leave64(s0, selfIn);
             call.leave64(s1, other);
@@ -800,6 +809,9 @@ TMB_ROUTINE(0x11a9b0, "collisResolveCsToCsCollisions__7Vehicle", calls, none)
     {
         kCsToCsCollision = 0x11aa48, kNext = 0x11aa00, kResolved = 0x11aa20
     };
+    const RegVar firstIndexOffset{call, v0}; // v0, role 3
+    const RegVar thisVehicle{call, a0}; // a0, role 0
+    const RegVar testPoints{call, a1}; // a1, role 1
     const RegVar firstIndex{call, s1}; // s1, role 2
     const RegVar recordCount{call, s1}; // s1, role 3,4
     const RegVar thisCar{call, s2}; // s2, role 1
@@ -816,7 +828,7 @@ TMB_ROUTINE(0x11a9b0, "collisResolveCsToCsCollisions__7Vehicle", calls, none)
     case 0:
     {
         call.open64(0x40, {{s2, 0x20}, {ra, 0x30}, {s1, 0x10}, {s0, 0}});
-        thisCar.setFull(call.reg64(a0));
+        thisCar.setFull(thisVehicle.full());
         vehicle = thisCar;
         const uint32_t self = vehicle;
         objectHit = as<Vehicle>(self)->objectHit;
@@ -827,17 +839,17 @@ TMB_ROUTINE(0x11a9b0, "collisResolveCsToCsCollisions__7Vehicle", calls, none)
         carCollisionTest = as<Vehicle>(self)->carCollisionTest;
         call.leave(a0, carCollisionTest);
         testPointCount = as<Vehicle>(self)->testPointCount;
-        call.leave(a1, testPointCount);
+        testPoints = testPointCount;
         call.leave(s1, 15);
         if (wide(carCollisionTest) == 0)
             firstIndex.setFull(call.reg64(v1));
         const bool any = static_cast<int32_t>(firstIndex) < static_cast<int32_t>(testPointCount);
-        call.leave(v0, firstIndex << 6);
+        firstIndexOffset = firstIndex << 6;
         if (!any)
             return finish();
         {
-            const uint32_t firstRecordOffset = call.reg(v0) + 0xb10;
-            const uint32_t recordsLeft = call.reg(a1) - firstIndex;
+            const uint32_t firstRecordOffset = firstIndexOffset + 0xb10;
+            const uint32_t recordsLeft = testPoints - firstIndex;
             const uint32_t firstRecord = firstRecordOffset + self;
             call.leave(v0, firstRecordOffset);
             recordCursor = firstRecord;
@@ -901,6 +913,11 @@ TMB_ROUTINE(0x1187b8, "collisCheckSkidPlateResult__7Vehiclei", calls, none)
     {
         kIsDrivableSlope = 0x18b6b8, kSloped = 0x118804, kTire = 0x118830
     };
+    const RegVar slopeDrivable{call, v0}; // v0, role 3
+    const RegVar tireCursor{call, v1}; // v1, role 4
+    const RegVar thisVehicle{call, a0}; // a0, role 0
+    const RegVar tiresToCheck{call, a0}; // a0, role 3
+    const RegVar recordIndex{call, a1}; // a1, role 0
     uint32_t vehicle = call.reg(s0); // what s0 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x20, {{ra, 0x10}, {s0, 0}}); };
     switch (call.from)
@@ -909,10 +926,10 @@ TMB_ROUTINE(0x1187b8, "collisCheckSkidPlateResult__7Vehiclei", calls, none)
     {
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         {
-            const uint32_t i = call.reg(a1);
+            const uint32_t i = recordIndex;
             surfaceWordOffset = i << 2;
             recordOffset = i << 6;
-            const uint64_t selfIn = call.reg64(a0);
+            const uint64_t selfIn = thisVehicle.full();
             vehicle = static_cast<uint32_t>(selfIn);
             call.leave64(s0, selfIn);
         }
@@ -946,7 +963,7 @@ TMB_ROUTINE(0x1187b8, "collisCheckSkidPlateResult__7Vehiclei", calls, none)
     }
         [[fallthrough]];
     case kSloped:
-        isDrivableSlope = call.reg64(v0);
+        isDrivableSlope = slopeDrivable.full();
     {
         if (isDrivableSlope == 0)
             return finish();
@@ -964,7 +981,7 @@ TMB_ROUTINE(0x1187b8, "collisCheckSkidPlateResult__7Vehiclei", calls, none)
         if (wide(fewTiresInAir) == 0)
             return finish();
         call.leave(a1, 1);
-        call.leave(v1, self + 0x1b48);
+        tireCursor = self + 0x1b48;
         break;
     }
     case kTire:
@@ -974,13 +991,13 @@ TMB_ROUTINE(0x1187b8, "collisCheckSkidPlateResult__7Vehiclei", calls, none)
     }
     for (;;)
     {
-        inAir = as<Vehicle>(call.reg(v1) - 0x1b48)->tires[0].inAir;
+        inAir = as<Vehicle>(tireCursor - 0x1b48)->tires[0].inAir;
         call.leave(v0, inAir);
         if (wide(inAir) != 0)
             as<Vehicle>(vehicle)->skidPlateContact = call.reg(a1);
-        call.leave(a0, call.reg(a0) - 1);
-        call.leave(v1, call.reg(v1) + 0xf0);
-        if (static_cast<int32_t>(call.reg(a0)) < 0)
+        tiresToCheck = call.reg(a0) - 1;
+        call.leave(v1, tireCursor + 0xf0);
+        if (static_cast<int32_t>(tiresToCheck) < 0)
             break;
         if (call.checkpoint(32, kTire))
             return;
@@ -1007,23 +1024,26 @@ TMB_ROUTINE(0x117c80, "collisResolveEnvironmentCollisions__7Vehicle", calls, non
         kCheckHdResults = 0x117d48, kReactToCollision = 0x118868, kSmoothEasyIn = 0x1ee1c8,
         kClapperUpdate = 0x115910, kChecked = 0x117c94, kReacted = 0x117cc4, kEased = 0x117d08
     };
+    const RegVar wordValue{call, v0}; // v0, role 1
+    const RegVar byteValue{call, v0}; // v0, role 2
+    const RegVar thisVehicle{call, a0}; // a0, role 0
     const RegVar thisCar{call, s0}; // s0, role 1
     uint32_t vehicle = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     const auto readWord = [&](uint32_t offset) {
-        call.leave(v0, call.read<uint32_t>(vehicle + offset));
-        return call.reg64(v0) != 0;
+        wordValue = call.read<uint32_t>(vehicle + offset);
+        return wordValue.full() != 0;
     };
     const auto readByte = [&](uint32_t offset) {
-        call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.read<int8_t>(vehicle + offset))));
-        return call.reg64(v0) != 0;
+        byteValue.setFull(static_cast<uint64_t>(static_cast<int64_t>(call.read<int8_t>(vehicle + offset))));
+        return byteValue.full() != 0;
     };
     switch (call.from)
     {
     case 0:
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
-        thisCar.setFull(call.reg64(a0));
+        thisCar.setFull(thisVehicle.full());
         vehicle = thisCar;
         if (call.callGuest(8, kCheckHdResults, kChecked))
             return;
@@ -1108,6 +1128,10 @@ TMB_ROUTINE(0x119f88, "collisCheckSolidAICollision__7VehicleP8_fvector", calls, 
         kThisSideOfPlane = 0x127d88, kInFrontOfVehicle = 0x127e38,
         kSubtracted = 0x119fbc, kCopied = 0x119fcc, kDotted = 0x119fd8, kPicked = 0x11a01c, kPickedAhead = 0x11a03c
     };
+    const RegVar hasFreeHitSlot{call, v0}; // v0, role 4
+    const RegVar gameBase{call, v1}; // v1, role 4
+    const RegVar thisVehicle{call, a0}; // a0, role 0
+    const RegVar pointArg{call, a1}; // a1, role 0
     const RegVar pointCopy{call, s0}; // s0, role 1
     const RegVar thisCar{call, s1}; // s1, role 1
     const RegVar planePoint{call, s2}; // s2, role 1
@@ -1121,8 +1145,8 @@ TMB_ROUTINE(0x119f88, "collisCheckSolidAICollision__7VehicleP8_fvector", calls, 
         call.open64(0x60, {{s2, 0x40}, {s1, 0x30}, {ra, 0x50}, {s0, 0x20}});
         {
             {
-                const uint64_t point = call.reg64(a1);
-                const uint64_t vehicle = call.reg64(a0);
+                const uint64_t point = pointArg.full();
+                const uint64_t vehicle = thisVehicle.full();
                 driver = as<Vehicle>(static_cast<uint32_t>(vehicle))->driver;
                 const uint32_t differenceAt = call.sp();
                 const uint64_t selfIn = vehicle;
@@ -1152,16 +1176,16 @@ TMB_ROUTINE(0x119f88, "collisCheckSolidAICollision__7VehicleP8_fvector", calls, 
     {
         f[1] = 0;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0u));
-        call.leave(v1, sdata->game);
+        gameBase = sdata->game;
         if (!bozo::fcond(ctx))
             return finish();
         {
-            hitInfoAt = call.reg(v1) + 0x150560u;
+            hitInfoAt = gameBase + 0x150560u;
             call.leave(v1, hitInfoAt);
         }
         const int32_t count = fieldAt<&TheGame::hitInfoCount14>(hitInfoAt + 0x14);
-        call.leave(v0, count < 16);
-        if (count != 0 && call.reg64(v0) != 0)
+        hasFreeHitSlot = count < 16;
+        if (count != 0 && hasFreeHitSlot.full() != 0)
         {
             {
                 const uint32_t recentHitCount = as<Vehicle>(self)->recentHitCount;

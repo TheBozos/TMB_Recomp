@@ -36,6 +36,10 @@ TMB_ROUTINE(0x120078, "Death3Update__Fv", calls, none)
     {
         kMathfAddVector = 0x1daef0, kMathfRandf = 0x1dc1d0, kMathfRand = 0x1dc248, kParticleElectricArc = 0x1e74c0, kRand21d228 = 0x21d228, kAfterRand1 = 0x1200f8, kAfterParticleElectricArc1 = 0x120130, kAfterMathfRandf1 = 0x120168, kAfterMathfRandf2 = 0x120178, kAfterMathfRandf3 = 0x120188, kAfterMathfRand = 0x120198, kAfterMathfAddVector = 0x1201b8, kAfterRand2 = 0x1201c0, kAfterParticleElectricArc2 = 0x1201f8, kNextArc = 0x1200d8
     };
+    const RegVar randValue{call, v0}; // v0, role 3,11
+    const RegVar pointPick{call, v0}; // v0, role 9
+    const RegVar conductorDiff{call, v1}; // v1, role 2
+    const RegVar conductorInRange{call, v1}; // v1, role 5
     const RegVar conductors{call, s3}; // s3, role 1
     const RegVar conductorIndex{call, s1}; // s1
     const RegVar conductorAt{call, s2}; // s2
@@ -101,10 +105,10 @@ TMB_ROUTINE(0x120078, "Death3Update__Fv", calls, none)
         {
     nextArc:
             call.leave(s0, pointIndex + 1);
-            call.leave64(v1, conductorIndex.full() ^ 0xbull);
+            conductorDiff.setFull(conductorIndex.full() ^ 0xbull);
             if (call.reg64(v0) == 0)
                 call.leave64(s0, 0);
-            if (call.reg64(v1) == 0)
+            if (conductorDiff.full() == 0)
                 call.leave64(s0, call.reg64(s4));
             {
                 const uint32_t pointIndexNext = pointIndex + 1;
@@ -122,7 +126,7 @@ TMB_ROUTINE(0x120078, "Death3Update__Fv", calls, none)
                 f[13] = 0x41200000u;
                 const uint64_t arcTo = call.reg64(s0);
                 f[15] = 0x3dcccccdu; // 0.1f
-                const uint64_t seed = call.reg64(v0);
+                const uint64_t seed = randValue.full();
                 f[12] = f[20];
                 f[14] = f[20];
                 const uint32_t arcFromNext = fromPointCursor + 0x10;
@@ -139,9 +143,9 @@ TMB_ROUTINE(0x120078, "Death3Update__Fv", calls, none)
             }
             if (call.callGuest(8, kParticleElectricArc, kAfterParticleElectricArc1)) return;
         afterParticleElectricArc1:
-            call.leave(v1, static_cast<int64_t>(conductorIndex.full()) < 12);
+            conductorInRange = static_cast<int64_t>(conductorIndex.full()) < 12;
             call.leave64(v0, conductorIndex.full() ^ 0x3ull);
-            if (call.reg64(v1) == 0)
+            if (conductorInRange.full() == 0)
                 break;
             if (call.checkpoint(32, kNextArc)) return;
         }
@@ -174,7 +178,7 @@ TMB_ROUTINE(0x120078, "Death3Update__Fv", calls, none)
         if (call.callGuest(8, kMathfRand, kAfterMathfRand, {argIn(a1, 3)})) return;
     afterMathfRand:
         {
-            const uint32_t pointOffset2 = call.reg(v0) << 4;
+            const uint32_t pointOffset2 = pointPick << 4;
             // conductorPos;
             const uint64_t sum = call.reg64(sp);
             const uint32_t lhs = pointOffset2 + sym::conductorPos.address;
@@ -195,7 +199,7 @@ TMB_ROUTINE(0x120078, "Death3Update__Fv", calls, none)
             f[13] = 0x40a00000u;
             const uint64_t from = call.reg64(s0);
             f[15] = 0x3f000000u;
-            const uint64_t seed2 = call.reg64(v0);
+            const uint64_t seed2 = randValue.full();
             const uint64_t arcToBuffer = call.reg64(sp);
             f[14] = f[12];
             call.leave(at, 0x3f000000);

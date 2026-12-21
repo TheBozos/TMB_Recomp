@@ -23,12 +23,14 @@ TMB_ROUTINE(0x1eeb08, "sysZeroLabelA", calls, none)
         v0 = 2, v1 = 3, a1 = 5
     };
     constexpr uint32_t kLoop = 0x1eeb08; // the routine itself: a stop runs it again from its entry
+    const RegVar cursor{call, v0}; // v0, role 0
+    const RegVar quadsLeft{call, a1}; // a1, role 0
     for (;;)
     {
-        tmb::decomp::sq(call.ram, call.reg(v0), &call.ctx->r[v1]);
-        call.leave(v0, call.reg(v0) + 16);
-        const bool more = static_cast<int64_t>(call.reg64(a1)) > 0;
-        call.leave(a1, call.reg(a1) - 1);
+        tmb::decomp::sq(call.ram, cursor, &call.ctx->r[v1]);
+        call.leave(v0, cursor + 16);
+        const bool more = static_cast<int64_t>(quadsLeft.full()) > 0;
+        call.leave(a1, quadsLeft - 1);
         if (!more || call.checkpoint(32, kLoop))
             return;
     }
@@ -42,10 +44,11 @@ TMB_ROUTINE(0x1eeafc, "sysZeroQBuf", calls, none)
         v0 = 2, v1 = 3, a0 = 4, a1 = 5
     };
     constexpr uint32_t kLabelA = 0x1eeb08;
+    const RegVar quadwords{call, a1}; // a1, role 0
     const uint32_t zero[4] = {};
     call.leaveQuad(v1, zero);
     call.move(v0, a0);
-    call.jumpGuest(kLabelA, {argIn(a1, call.reg(a1) - 1)});
+    call.jumpGuest(kLabelA, {argIn(a1, quadwords - 1)});
 }
 // (drafts/ba) the symbols this block uses: the file did not include them yet.
 #include "symbols.h"
@@ -82,6 +85,9 @@ TMB_ROUTINE(0x1ee8d8, "strFileOpen__FP7StrFilePc", calls, none)
     {
         kFileCdSearchFile = 0x1c3148, kSceCdDiskReady = 0x2124b8, kSceCdStInit = 0x213070, kSceCdStStart = 0x2130a0, kPrintf = 0x21d1c8, kSprintf = 0x21d6f0, kStrlen = 0x21dde4, kSceSifInitIopHeap = 0x2279c0, kSceSifAllocIopHeap = 0x227a48, kAfterStrlen = 0x1ee910, kAfterSprintf = 0x1ee9c4, kAfterSceSifInitIopHeap = 0x1ee9d8, kAfterSceCdDiskReady = 0x1ee9e8, kAfterSceSifAllocIopHeap = 0x1ee9fc, kAfterSceCdStInit = 0x1eea18, kAfterFileCdSearchFile = 0x1eea24, kAfterPrintf = 0x1eea3c, kAfterSceCdStStart = 0x1eea60, kNextChar = 0x1ee938, kInitIopHeap = 0x1ee9d0, kNotSlash = 0x1ee95c, kCharDone = 0x1ee980, kEmptyName = 0x1ee998, kTerminate = 0x1ee9b0, kAllocIopBuf = 0x1ee9f4, kFound = 0x1eea44, kFinish = 0x1eea64
     };
+    const RegVar heapStatus{call, v0}; // v0, role 10
+    const RegVar iopBuffer{call, v0}; // v0, role 12
+    const RegVar fileFound{call, v0}; // v0, role 14
     const RegVar fileName{call, s2}; // s2, role 1
     const RegVar nameBuffer{call, a3}; // a3
     const RegVar nameOut{call, s0}; // s0
@@ -246,7 +252,7 @@ afterSprintf:
 initIopHeap:
      if (call.callGuest(8, kSceSifInitIopHeap, kAfterSceSifInitIopHeap)) return;
 afterSceSifInitIopHeap:
-    if (call.reg64(v0) != 0)
+    if (heapStatus.full() != 0)
     {
         if (call.checkpoint(32, kInitIopHeap)) return;
         goto initIopHeap;
@@ -262,16 +268,16 @@ allocIopBuf:
     if (call.callGuest(8, kSceSifAllocIopHeap, kAfterSceSifAllocIopHeap, {argIn64(a0, call.reg64(a0) | 0x8010ull)})) return;
 afterSceSifAllocIopHeap:
     {
-        const uint32_t bufPlus15 = call.reg(v0) + 0xf;
+        const uint32_t bufPlus15 = iopBuffer + 0xf;
         const uint32_t bufBlocks = bufPlus15 >> 4;
-        as<Infile>(strFile)->iopBuf = call.reg(v0);
+        as<Infile>(strFile)->iopBuf = iopBuffer;
         const uint32_t alignedBuf = bufBlocks << 4;
         if (call.callGuest(8, kSceCdStInit, kAfterSceCdStInit, {argIn(a0, 0x50), argIn(a1, 5), argIn(a2, alignedBuf)})) return;
     }
 afterSceCdStInit:
     if (call.callGuest(8, kFileCdSearchFile, kAfterFileCdSearchFile, {argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(sp))})) return;
 afterFileCdSearchFile:
-    if (call.reg64(v0) != 0)
+    if (fileFound.full() != 0)
     {
         call.leave(v0, as<Infile>(strFile)->fileSize);
     }
@@ -351,6 +357,7 @@ TMB_ROUTINE(0x1eeab0, "strFileRead__FP7StrFilePvi", calls, none)
     {
         kSceCdStRead = 0x213170, kAfterSceCdStRead = 0x1eeac8
     };
+    const RegVar sectorsRead{call, v0}; // v0, role 1
     const auto finish = [&] { call.close64(0x10, {{ra, 0}}); };
     switch (call.from)
     {
@@ -364,7 +371,7 @@ TMB_ROUTINE(0x1eeab0, "strFileRead__FP7StrFilePvi", calls, none)
     call.open64(0x10, {{ra, 0}});
     if (call.callGuest(8, kSceCdStRead, kAfterSceCdStRead, {argIn(a0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a2)) >> 11)), argIn(a3, sym::err_18), argIn(a2, 1)})) return;
 afterSceCdStRead:
-    call.leave(v0, call.reg(v0) << 11);
+    call.leave(v0, sectorsRead << 11);
     return finish();
 }
 TMB_RESUMES(0x1eeab0, 0x1eeac8u);

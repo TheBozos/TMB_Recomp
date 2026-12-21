@@ -184,6 +184,9 @@ TMB_ROUTINE(0x1d6a78, "ilnkListInit__FP9_ilnklistiPi", calls, none)
     {
         kNextNode = 0x1d6a80, kSetHead = 0x1d6a9c
     };
+    const RegVar noLink{call, v0}; // v0, role 1
+    const RegVar nodesLeft{call, a1}; // a1, role 0,1
+    const RegVar headOut{call, a2}; // a2, role 0
     const RegVar nodeCursor{call, a0}; // a0
     switch (call.from)
     {
@@ -196,26 +199,26 @@ TMB_ROUTINE(0x1d6a78, "ilnkListInit__FP9_ilnklistiPi", calls, none)
     default:
         return;
     }
-    call.leave(v0, 0xffffffff);
-    if (static_cast<int64_t>(call.reg64(a1)) > 0)
+    noLink = 0xffffffff;
+    if (static_cast<int64_t>(nodesLeft.full()) > 0)
     {
         while (true)
         {
     nextNode:
             // type: a0 IlnkList
             as<IlnkList>(nodeCursor)->inUse = 0;
-            call.leave(a1, call.reg(a1) - 0x1);
-            as<IlnkList>(nodeCursor)->next = call.reg(v0);
-            as<IlnkList>(nodeCursor)->prev = call.reg(v0);
+            nodesLeft = nodesLeft - 0x1;
+            as<IlnkList>(nodeCursor)->next = noLink;
+            as<IlnkList>(nodeCursor)->prev = noLink;
             nodeCursor = nodeCursor + 0xc;
-            if (call.reg64(a1) == 0)
+            if (nodesLeft.full() == 0)
                 break;
             if (call.checkpoint(32, kNextNode)) return;
         }
     }
 setHead:
     call.leave(v0, 0xffffffff);
-    as<IntCell>(call.reg(a2))->value = 0xffffffffu;
+    as<IntCell>(headOut)->value = 0xffffffffu;
     return;
 }
 TMB_RESUMES(0x1d6a78, 0x1d6a80u, 0x1d6a9cu);
@@ -234,6 +237,10 @@ TMB_ROUTINE(0x1d6aa8, "ilnkListFill__FP9_ilnklistiPib", calls, none)
     {
         kNextNode = 0x1d6ab8, kLastNode = 0x1d6adc
     };
+    const RegVar nodeCount{call, a1}; // a1, role 0
+    const RegVar lastIndex{call, a1}; // a1, role 1
+    const RegVar headOut{call, a2}; // a2, role 0
+    const RegVar inUseFlag{call, a3}; // a3, role 0
     const RegVar nodeCursor{call, a0}; // a0
     const RegVar nodeIndex{call, t0}; // t0
     switch (call.from)
@@ -247,9 +254,9 @@ TMB_ROUTINE(0x1d6aa8, "ilnkListFill__FP9_ilnklistiPib", calls, none)
     default:
         return;
     }
-    call.leave(a1, call.reg(a1) - 0x1);
+    lastIndex = nodeCount - 0x1;
     nodeIndex = 0;
-    if (static_cast<int64_t>(call.reg64(a1)) > 0)
+    if (static_cast<int64_t>(lastIndex.full()) > 0)
     {
         while (true)
         {
@@ -258,8 +265,8 @@ TMB_ROUTINE(0x1d6aa8, "ilnkListFill__FP9_ilnklistiPib", calls, none)
                 const uint32_t next = nodeIndex - 0x1;
                 const uint32_t prev = nodeIndex + 1;
                 as<IlnkList>(nodeCursor)->next = next;
-                as<IlnkList>(nodeCursor)->inUse = call.reg(a3);
-                moreNodes = static_cast<int64_t>(wide(prev)) < static_cast<int64_t>(call.reg64(a1));
+                as<IlnkList>(nodeCursor)->inUse = inUseFlag;
+                moreNodes = static_cast<int64_t>(wide(prev)) < static_cast<int64_t>(lastIndex.full());
                 as<IlnkList>(nodeCursor)->prev = prev;
                 const uint32_t nextNodeAt = nodeCursor + 0xc;
                 call.leave(v0, prev);
@@ -276,9 +283,9 @@ lastNode:
     {
         const uint32_t next2 = nodeIndex - 0x1;
         as<IlnkList>(nodeCursor)->prev = 0xffffffffu;
-        as<IlnkList>(nodeCursor)->inUse = call.reg(a3);
+        as<IlnkList>(nodeCursor)->inUse = inUseFlag;
         as<IlnkList>(nodeCursor)->next = next2;
-        as<IntCell>(call.reg(a2))->value = nodeIndex;
+        as<IntCell>(headOut)->value = nodeIndex;
         call.leave(v0, 0xffffffffu);
         call.leave(v1, next2);
     }

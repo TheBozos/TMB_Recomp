@@ -50,6 +50,15 @@ TMB_ROUTINE(0x13aab8, "readHighwaysFromDisk__12HighwayPToolP7Highwayi", calls, n
     {
         kReadFile1c21d0 = 0x1c21d0, kMemcpy21d008 = 0x21d008, kPrintf21d1c8 = 0x21d1c8, kStrcpy21dcd0 = 0x21dcd0, kAfterName = 0x13ab0c, kAfterRead = 0x13ab18, kAfterReportMissing = 0x13ab64, kAfterReportVersion = 0x13abcc, kAfterCopyPoints = 0x13ac24, kEmptyMissing = 0x13ab30, kEmptyVersion = 0x13ab90, kClearPoint = 0x13ac38, kNextWay = 0x13abf0
     };
+    const RegVar readResult{call, v0}; // v0, role 3
+    const RegVar highwayOffset{call, v0}; // v0, role 14,18
+    const RegVar hasNextWay{call, v0}; // v0, role 20
+    const RegVar clearedOffset{call, v1}; // v1, role 5,8
+    const RegVar stringPage{call, a0}; // a0, role 5,8
+    const RegVar pointIndex{call, a0}; // a0, role 12
+    const RegVar missingWayIndex{call, a1}; // a1, role 4
+    const RegVar versionWayIndex{call, a2}; // a2, role 5
+    const RegVar versionBase{call, a2}; // a2, role 8
     const RegVar wayLimit{call, s0}; // s0, role 1
     const RegVar pointsSize{call, s0}; // s0, role 2
     const RegVar waypointCursor{call, s1}; // s1, role 1,2
@@ -119,12 +128,12 @@ afterName:
 afterRead:
     call.leave(v1, 0xfffffffe);
     {
-        const bool c = call.reg64(v0) != 0xfffffffffffffffeull;
+        const bool c = readResult.full() != 0xfffffffffffffffeull;
         call.leave(v0, 0x6100000);
         if (c)
             goto checkVersion;
     }
-    call.leave(a1, 0);
+    missingWayIndex = 0;
     if (static_cast<int64_t>(wayLimit.full()) > 0)
     {
         call.leave(a0, 0x4e0000);
@@ -132,10 +141,10 @@ afterRead:
         {
     emptyMissing:
             call.leave(v0, 0x2454);
-            call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), 0x2454u));
+            clearedOffset.setFull(bozo::mult(ctx->hi, ctx->lo, missingWayIndex, 0x2454u));
             {
-                const uint32_t wayIndexNext = call.reg(a1) + 1;
-                const uint32_t highway = call.reg(v1) + self;
+                const uint32_t wayIndexNext = missingWayIndex + 1;
+                const uint32_t highway = clearedOffset + self;
                 // type: highway Highway
                 moreWays = static_cast<int64_t>(wide(wayIndexNext)) < static_cast<int64_t>(wayLimit.full());
                 as<Highway>(highway)->lanes = 0;
@@ -150,9 +159,9 @@ afterRead:
         }
          goto report;
     }
-    call.leave(a0, 0x4e0000);
+    stringPage = 0x4e0000;
 report:
-    if (call.callGuest(8, kPrintf21d1c8, kAfterReportMissing, {argIn(a0, call.reg(a0) + 0x57b8)})) return;
+    if (call.callGuest(8, kPrintf21d1c8, kAfterReportMissing, {argIn(a0, stringPage + 0x57b8)})) return;
 afterReportMissing:
     call.leave(v0, 0);
     goto finished;
@@ -167,7 +176,7 @@ checkVersion:
     }
     if (wide(version) != expectedVersion)
     {
-        call.leave(a2, 0);
+        versionWayIndex = 0;
         if (static_cast<int64_t>(wayLimit.full()) > 0)
         {
             call.leave(a0, 0x4e0000);
@@ -175,10 +184,10 @@ checkVersion:
             {
         emptyVersion:
                 call.leave(v0, 0x2454);
-                call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a2), 0x2454u));
+                clearedOffset.setFull(bozo::mult(ctx->hi, ctx->lo, versionWayIndex, 0x2454u));
                 {
-                    const uint32_t wayIndexNext2 = call.reg(a2) + 1;
-                    const uint32_t highway2 = call.reg(v1) + self;
+                    const uint32_t wayIndexNext2 = versionWayIndex + 1;
+                    const uint32_t highway2 = clearedOffset + self;
                     // type: highway2 Highway
                     moreWays2 = static_cast<int64_t>(wide(wayIndexNext2)) < static_cast<int64_t>(wayLimit.full());
                     as<Highway>(highway2)->lanes = 0;
@@ -195,10 +204,10 @@ checkVersion:
         }
         else
         {
-            call.leave(a0, 0x4e0000);
-            call.leave(a2, 0x6100000);
+            stringPage = 0x4e0000;
+            versionBase = 0x6100000;
         }
-        if (call.callGuest(8, kPrintf21d1c8, kAfterReportVersion, {argIn(a0, call.reg(a0) + 0x57d8), argIn64(a2, call.reg64(a2) | 0x2000ull)})) return;
+        if (call.callGuest(8, kPrintf21d1c8, kAfterReportVersion, {argIn(a0, stringPage + 0x57d8), argIn64(a2, versionBase.full() | 0x2000ull)})) return;
     afterReportVersion:
         call.leave(v0, 0);
         goto finished;
@@ -216,10 +225,10 @@ checkVersion:
         goto done;
     highwaySize = 0x2454;
     highwayStride = highwaySize;
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, wayIndex, 0x2454u));
+    highwayOffset.setFull(bozo::mult(ctx->hi, ctx->lo, wayIndex, 0x2454u));
 nextWay:
     {
-        const uint32_t highway3 = call.reg(v0) + self;
+        const uint32_t highway3 = highwayOffset + self;
         // type: highway3 Highway
         const uint32_t pointCount = as<HighwayPointFileWay>(fileCursor)->pointCount;
         const uint32_t highwayPointFileWay = fileCursor + 4;
@@ -245,18 +254,18 @@ afterCopyPoints:
     fileCursor = fileReadAt;
     waypointCount2 = as<Highway>(waypointCursor)->waypointCount;
     call.leave(v0, waypointCount2);
-    call.leave(a0, 0);
+    pointIndex = 0;
     if (static_cast<int64_t>(wide(waypointCount2)) > 0)
     {
         call.leave(a1, wayIndex + 1);
         while (true)
         {
     clearPoint:
-            call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, wayIndex, highwayStride));
+            highwayOffset.setFull(bozo::mult(ctx->hi, ctx->lo, wayIndex, highwayStride));
             {
                 as<Waypoint>(waypointCursor)->occupants = 0;
-                const uint32_t pointIndexNext = call.reg(a0) + 1;
-                const uint32_t highway4 = call.reg(v0) + self;
+                const uint32_t pointIndexNext = pointIndex + 1;
+                const uint32_t highway4 = highwayOffset + self;
                 // type: highway4 Highway
                 const uint32_t waypointCount = as<Highway>(highway4)->waypointCount;
                 morePoints = static_cast<int64_t>(wide(pointIndexNext)) < static_cast<int64_t>(wide(waypointCount));
@@ -279,9 +288,9 @@ afterCopyPoints:
         call.move(s3, a1);
         wayIndex = wayNumber;
     }
-    call.leave(v0, static_cast<int64_t>(wayNumber.full()) < static_cast<int64_t>(call.reg64(s5)));
+    hasNextWay = static_cast<int64_t>(wayNumber.full()) < static_cast<int64_t>(call.reg64(s5));
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = hasNextWay.full() != 0;
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, wayIndex, highwayStride));
         if (c)
         {

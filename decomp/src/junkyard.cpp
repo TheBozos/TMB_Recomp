@@ -226,6 +226,11 @@ TMB_ROUTINE(0x144f30, "junkyardAddPointsAfterJetCrash__Fv", calls, none)
     {
         kLoop = 0x144f60, kNext = 0x144f7c, kEnd = 0x144f8c
     };
+    const RegVar groupIndex{call, v1}; // v1, role 1,2
+    const RegVar pathPointAt{call, a0}; // a0, role 1
+    const RegVar nextGroupBase{call, a1}; // a1, role 2
+    const RegVar gameBase{call, a1}; // a1, role 3
+    const RegVar groupCount{call, a2}; // a2, role 1
     // Where to start: the loop's head (0), its test (1), the end (2).
     int part;
     switch (call.from)
@@ -237,16 +242,16 @@ TMB_ROUTINE(0x144f30, "junkyardAddPointsAfterJetCrash__Fv", calls, none)
         const uint32_t record = game + 0x15ba50;
         call.leave(v0, record);
         const int32_t count = std::bit_cast<int32_t>(fieldAt<&TheGame::attractGroupCount>(record + 0x71a0));
-        call.leave(a2, static_cast<uint32_t>(count));
-        call.leave64(v1, 0);
+        groupCount = static_cast<uint32_t>(count);
+        groupIndex.setFull(0);
         if (count <= 0)
         {
             part = 2;
             break;
         }
-        call.leave(a0, record + 0x340);
+        pathPointAt = record + 0x340;
         call.leave(t0, 0xb3);
-        call.leave(a1, record + 0x3d0);
+        nextGroupBase = record + 0x3d0;
         // type: a1 TheGame 0x15be20
         call.leave(a3, 0x27);
         part = 0;
@@ -261,22 +266,22 @@ TMB_ROUTINE(0x144f30, "junkyardAddPointsAfterJetCrash__Fv", calls, none)
     {
         if (part == 0)
         {
-            const int32_t index = static_cast<int32_t>(call.reg(v1));
+            const int32_t index = static_cast<int32_t>(groupIndex);
             call.leave(v0, index < 33);
             if (index >= 33)
             {
-                element<&AttractGroup::pathPoint>(call.reg(a0)) = std::bit_cast<int16_t>(static_cast<uint16_t>(static_cast<uint16_t>(call.reg(t0))));
-                call.leave(v0, call.reg(a1) + call.reg(v1));
+                element<&AttractGroup::pathPoint>(pathPointAt) = std::bit_cast<int16_t>(static_cast<uint16_t>(static_cast<uint16_t>(call.reg(t0))));
+                call.leave(v0, nextGroupBase + groupIndex);
                 as<AttractGroup>(call.reg(v0) - 0xb0)->pathNextGroup[0] = std::bit_cast<int8_t>(static_cast<uint8_t>(static_cast<uint8_t>(call.reg(a3))));
             }
-            call.leave(v1, call.reg(v1) + 1);
+            groupIndex = groupIndex + 1;
         }
-        const bool more = static_cast<int32_t>(call.reg(v1)) < static_cast<int32_t>(call.reg(a2));
+        const bool more = static_cast<int32_t>(groupIndex) < static_cast<int32_t>(groupCount);
         call.leave(v0, more);
-        call.leave(a0, call.reg(a0) + 2);
+        call.leave(a0, pathPointAt + 2);
         if (!more)
         {
-            call.leave(a1, sdata->game);
+            gameBase = sdata->game;
             break;
         }
         if (call.checkpoint(32, kLoop))
@@ -285,7 +290,7 @@ TMB_ROUTINE(0x144f30, "junkyardAddPointsAfterJetCrash__Fv", calls, none)
     }
     call.leave(a0, 2);
     call.leave(v1, 0x8f);
-    const uint32_t record = call.reg(a1) + 0x155290;
+    const uint32_t record = gameBase + 0x155290;
     call.leave(v0, record);
     call.write<uint16_t>(record + 0x18d2, 0x8f);
     call.write<uint8_t>(record + 0x18de, 2);
@@ -311,6 +316,9 @@ TMB_ROUTINE(0x144140, "JunkyardInit__FP9_hierheadP8_fvector", calls, none)
     {
         kAddHeliEpNode = 0x138178, kAddEpNode = 0x143c00, kJunkyardAddToSkyList = 0x144098, kCsCreate = 0x1d4e58, kHierCsAddToCsList = 0x1d4eb8, kMathfRotMatrixRPH = 0x1db230, kMathfSetFVector = 0x1dc008, kAfterCsCreate = 0x144214, kAfterHierCsAddToCsList = 0x144228, kAfterMathfSetFVector1 = 0x144264, kAfterMathfSetFVector2 = 0x144284, kCase1441b4 = 0x1441b4, kCase1442dc = 0x1442dc, kCase1441e0 = 0x1441e0, kCase144188 = 0x144188, kCase1442c0 = 0x1442c0
     };
+    const RegVar jumpTablePage{call, v0}; // v0, role 1
+    const RegVar createdCs{call, v0}; // v0, role 11
+    const RegVar nodeTypeIndex{call, v1}; // v1, role 1
     const RegVar gameOffset{call, s0}; // s0, role 1
     const RegVar yardHierarchy{call, s1}; // s1, role 1
     uint32_t gameHighOffset = call.reg(s0); // what s0 holds (a resume re-enters here)
@@ -350,7 +358,7 @@ TMB_ROUTINE(0x144140, "JunkyardInit__FP9_hierheadP8_fvector", calls, none)
         const uint32_t nodeType = word >> 18;
         const uint32_t typeIndex = nodeType - 0x2713;
         typeInRange = wide(typeIndex) < 0x12ull;
-        call.leave(v1, typeIndex);
+        nodeTypeIndex = typeIndex;
         call.leave(a1, nodeType);
         call.leave(a2, word);
         yardHierarchy.setFull(hierhead2);
@@ -358,13 +366,13 @@ TMB_ROUTINE(0x144140, "JunkyardInit__FP9_hierheadP8_fvector", calls, none)
     }
     {
         const bool c = wide(typeInRange) == 0;
-        call.leave(v0, 0x4e0000);
+        jumpTablePage = 0x4e0000;
         if (c)
             goto ignored;
     }
     {
-        const uint32_t jumpOffset = call.reg(v1) << 2;
-        const uint32_t jumpTable = call.reg(v0) + 0x6fd0;
+        const uint32_t jumpOffset = nodeTypeIndex << 2;
+        const uint32_t jumpTable = jumpTablePage + 0x6fd0;
         const uint32_t jumpAt = jumpOffset + jumpTable;
         junkyardInitJumps = element<&GameConst::junkyardInitJumps>(jumpAt);
         call.leave(v0, jumpTable);
@@ -431,9 +439,9 @@ flaggedNode:
 afterCsCreate:
     {
         const uint32_t game3 = sdata->game;
-        const uint64_t newCs = call.reg64(v0);
+        const uint64_t newCs = createdCs.full();
         const uint32_t csFieldBase = game3 + gameHighOffset;
-        fieldAt<&TheGame::junkyardCs>(csFieldBase + 0x2a3c) = call.reg(v0);
+        fieldAt<&TheGame::junkyardCs>(csFieldBase + 0x2a3c) = createdCs;
         call.leave(v1, csFieldBase);
         if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList, {argIn64(a0, newCs)})) return;
     }
@@ -548,6 +556,7 @@ TMB_ROUTINE(0x144318, "JunkyardAnimateRainfall__Fi", calls, none)
     {
         kUpdateRainSound = 0x173e10, kFogSetFogParms = 0x1c3bf0, kParticleRainSetPrecipitation = 0x1e85c0, kAfterFogSetFogParms = 0x1445e8, kAfterParticleRainSetPrecipitation = 0x1445f0, kAfterUpdateRainSound = 0x144654, kSkyObject = 0x144608
     };
+    const RegVar timerLowByte{call, v0}; // v0, role 3
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     uint32_t &rainAmount = f[22]; // f22
@@ -597,20 +606,20 @@ TMB_ROUTINE(0x144318, "JunkyardAnimateRainfall__Fi", calls, none)
     call.leave(v0, call.reg64(a0) < 0x2700ull);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave64(v0, call.reg64(a0) & 0xffull);
+        timerLowByte.setFull(call.reg64(a0) & 0xffull);
         if (c)
             goto done;
     }
     call.leave(v1, call.reg(a0) >> 8);
-    if (static_cast<int64_t>(call.reg64(v0)) >= 0)
+    if (static_cast<int64_t>(timerLowByte.full()) >= 0)
     {
-        f[1] = call.reg(v0);
+        f[1] = timerLowByte;
         f[1] = bozo::ps2f::fromInt(f[1]);
         call.leave(a2, 0x240000);
     }
     else
     {
-        const uint32_t timerHalf = call.reg(v0) >> 1;
+        const uint32_t timerHalf = timerLowByte >> 1;
         const uint64_t timerLowBit = call.reg64(a0) & 0x1ull;
         const uint64_t timerHalfRounded = timerLowBit | wide(timerHalf);
         {
@@ -893,6 +902,9 @@ TMB_ROUTINE(0x1446d0, "JunkyardTunnelDoorUpdate__Fv", calls, none)
     {
         kPlayTunnelDoorOpenSound = 0x17db38, kPlayTunnelDoorCloseSound = 0x17dcf0, kAnimationGetHandle = 0x1bdc20, kAnimationStart = 0x1bde30, kAnimationIsRunning = 0x1be660, kAfterAnimationGetHandle1 = 0x144728, kAfterAnimationGetHandle2 = 0x14473c, kAfterAnimationStart1 = 0x144760, kAfterPlayTunnelDoorOpenSound = 0x14476c, kAfterAnimationIsRunning1 = 0x144780, kAfterAnimationStart2 = 0x1447b0, kAfterAnimationIsRunning2 = 0x1447cc, kAfterPlayTunnelDoorCloseSound = 0x1447e0, kCase144710 = 0x144710, kCase144748 = 0x144748, kCase144774 = 0x144774, kCase144794 = 0x144794, kCase1447bc = 0x1447bc
     };
+    const RegVar jumpTablePage{call, v0}; // v0, role 1
+    const RegVar doorRunning{call, v0}; // v0, role 12,19
+    const RegVar doorState{call, a0}; // a0, role 1
     const RegVar doorAt{call, s0}; // s0, role 1,2,3,4
     const RegVar secondHandleAt{call, s0}; // s0, role 5
     const RegVar yardPage{call, s1}; // s1, role 1
@@ -936,17 +948,17 @@ TMB_ROUTINE(0x1446d0, "JunkyardTunnelDoorUpdate__Fv", calls, none)
         // tunnelDoor;
         const uint32_t state = as<TunnelDoor>(sym::tunnelDoor.address + 0x18)->state;
         stateBelow5 = wide(state) < 0x5ull;
-        call.leave(v0, 0x4e0000);
+        jumpTablePage = 0x4e0000;
         call.leave(v1, stateBelow5);
-        call.leave(a0, state);
+        doorState = state;
         yardPage = 0x240000;
         junkyardPage = yardPage;
     }
     if (wide(stateBelow5) == 0)
         goto afterPlayTunnelDoorCloseSound;
     {
-        const uint32_t jumpOffset = call.reg(a0) << 2;
-        const uint32_t jumpTable = call.reg(v0) + 0x7020;
+        const uint32_t jumpOffset = doorState << 2;
+        const uint32_t jumpTable = jumpTablePage + 0x7020;
         const uint32_t jumpAt = jumpOffset + jumpTable;
         junkyardTunnelDoorUpdateJumps = element<&GameConst::junkyardTunnelDoorUpdateJumps>(jumpAt);
         call.leave(v0, jumpTable);
@@ -991,7 +1003,7 @@ opening:
     if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning1, {argIn64(a0, doorAt.full())})) return;
 afterAnimationIsRunning1:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = doorRunning.full() != 0;
         call.leave(v0, junkyardPage - 0x3160);
         if (c)
             goto clearRequests;
@@ -1026,7 +1038,7 @@ closing:
     if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning2)) return;
 afterAnimationIsRunning2:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = doorRunning.full() != 0;
         call.leave(v0, junkyardPage - 0x3160);
         if (c)
             goto clearRequests;
@@ -1089,6 +1101,8 @@ TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
     {
         kBlowDebris = 0x10de38, kCheckCarsInPizzaHat = 0x144db0, kSetPizzaManDead = 0x177a38, kPlayPizzaManHatSound = 0x17dd68, kPlayPizzaManExplosion = 0x185ae8, kAnimationGetHandle = 0x1bdc20, kAnimationStart = 0x1bde30, kMathfSetFVector = 0x1dc008, kMathfRandf = 0x1dc1d0, kMathfRand = 0x1dc248, kParticleCreateFx = 0x1e6610, kAfterPlayPizzaManHatSound = 0x14485c, kAfterMathfRand1 = 0x144880, kAfterMathfRand2 = 0x144894, kAfterMathfRand3 = 0x1448c0, kAfterMathfRand4 = 0x1448e4, kAfterMathfRandf1 = 0x144910, kAfterParticleCreateFx1 = 0x144928, kAfterPlayPizzaManExplosion1 = 0x144940, kAfterMathfRand5 = 0x14494c, kAfterMathfRand6 = 0x144960, kAfterMathfRand7 = 0x14498c, kAfterMathfRand8 = 0x1449b0, kAfterMathfRandf2 = 0x1449dc, kAfterParticleCreateFx2 = 0x1449f4, kAfterPlayPizzaManExplosion2 = 0x144a0c, kAfterParticleCreateFx3 = 0x144a4c, kAfterParticleCreateFx4 = 0x144a70, kAfterParticleCreateFx5 = 0x144a88, kAfterParticleCreateFx6 = 0x144aa0, kAfterMathfRand9 = 0x144aac, kAfterMathfRand10 = 0x144ad0, kAfterMathfRand11 = 0x144af4, kAfterMathfRandf3 = 0x144b18, kAfterParticleCreateFx7 = 0x144b30, kAfterMathfSetFVector1 = 0x144b48, kAfterMathfRandf4 = 0x144b54, kAfterParticleCreateFx8 = 0x144b6c, kAfterMathfSetFVector2 = 0x144b8c, kAfterBlowDebris = 0x144bc0, kAfterSetPizzaManDead = 0x144bd4, kAfterAnimationGetHandle = 0x144bec, kAfterAnimationStart = 0x144bf8, kAfterMathfRand12 = 0x144c14, kAfterMathfRand13 = 0x144c4c, kAfterParticleCreateFx9 = 0x144c84, kAfterMathfRand14 = 0x144c90, kAfterMathfRand15 = 0x144cb4, kAfterParticleCreateFx10 = 0x144cec, kAfterMathfRand16 = 0x144cf8, kAfterMathfRand17 = 0x144d1c, kAfterParticleCreateFx11 = 0x144d54, kAfterParticleCreateFx12 = 0x144d6c, kAfterCheckCarsInPizzaHat = 0x144d74
     };
+    const RegVar chanceRoll{call, v0}; // v0, role 5,12
+    const RegVar pizzaJet{call, a0}; // a0, role 1
     const RegVar boyPosition{call, s0}; // s0, role 1,3
     const RegVar boxPosition{call, s0}; // s0, role 2
     const RegVar pizzaAnimAt{call, s0}; // s0, role 4
@@ -1209,7 +1223,7 @@ TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
             const uint32_t wasActive = pizzaHatActive;
             destructible = pizzaManRecord;
             call.leave(v0, wasActive);
-            call.leave(a0, pizzaBase);
+            pizzaJet = pizzaBase;
             call.leave(a1, game);
             pizzaOffset.setFull(0x1a8000ull);
             call.leave(s3, pizzaManRecord);
@@ -1219,9 +1233,9 @@ TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
     if (wide(pizzaHatActive) == 0)
         goto doneIdle;
     {
-        const uint32_t pizzaHatFrame = fieldAt<&JunkJet::pizzaHatFrame>(call.reg(a0) + 0x2944);
+        const uint32_t pizzaHatFrame = fieldAt<&JunkJet::pizzaHatFrame>(pizzaJet + 0x2944);
         nextFrame = pizzaHatFrame + 1;
-        fieldAt<&JunkJet::pizzaHatFrame>(call.reg(a0) + 0x2944) = nextFrame;
+        fieldAt<&JunkJet::pizzaHatFrame>(pizzaJet + 0x2944) = nextFrame;
         call.leave(v0, nextFrame);
         call.leave(v1, 0x177);
     }
@@ -1243,7 +1257,7 @@ TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
     {
         if (call.callGuest(8, kMathfRand, kAfterMathfRand1, {argIn(a0, 0), argIn(a1, 0xf)})) return;
     afterMathfRand1:
-        if (call.reg64(v0) != 0)
+        if (chanceRoll.full() != 0)
         {
             call.leave(a0, 0);
         }
@@ -1314,7 +1328,7 @@ TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
         if (call.callGuest(8, kMathfRand, kAfterMathfRand5, {argIn(a1, 0xf)})) return;
     afterMathfRand5:
         call.leave64(ra, as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedRa);
-        if (call.reg64(v0) != 0)
+        if (chanceRoll.full() != 0)
             goto done;
         if (call.callGuest(8, kMathfRand, kAfterMathfRand6, {argIn(a0, 0xffffffce), argIn(a1, 0x32)})) return;
     afterMathfRand6:

@@ -1733,12 +1733,14 @@ TMB_ROUTINE(0x1dc248, "mathfRand__Fii", calls, v0)
         at = 1, v0 = 2, a0 = 4, a1 = 5, ra = 31
     };
     constexpr uint32_t kRandf = 0x1dc1d0, kDrawn = 0x1dc290, kOne = 0x3f800000;
+    const RegVar lowBound{call, a0}; // a0, role 0
+    const RegVar highBound{call, a1}; // a1, role 0
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     if (call.from != kDrawn)
     {
         call.open64(0x10, {{ra, 0}});
-        const int32_t low = static_cast<int32_t>(call.reg(a0)), high = static_cast<int32_t>(call.reg(a1));
+        const int32_t low = static_cast<int32_t>(lowBound), high = static_cast<int32_t>(highBound);
         if (low == high)
         {
             call.move(v0, a1);
@@ -1750,10 +1752,10 @@ TMB_ROUTINE(0x1dc248, "mathfRand__Fii", calls, v0)
             return call.close64(0x10, {{ra, 0}});
         }
         call.move(v0, a0);
-        asFloat = bozo::ps2f::fromInt(call.reg(a1));
+        asFloat = bozo::ps2f::fromInt(highBound);
         f[0] = asFloat;
         call.leave(at, kOne);
-        f[12] = bozo::ps2f::fromInt(call.reg(a0));
+        f[12] = bozo::ps2f::fromInt(lowBound);
         f[13] = bozo::fadd(ctx, asFloat, kOne);
         if (call.callGuest(8, kRandf, kDrawn))
             return;
@@ -1870,12 +1872,13 @@ TMB_ROUTINE(0x1dbe58, "mathfHeadingFromVector__FP8_fvector", calls, f0)
         a0 = 4, ra = 31
     };
     constexpr uint32_t kAtan2f = 0x213ca0, kTurned = 0x1dbe6c;
+    const RegVar vectorIn{call, a0}; // a0, role 0
     uint32_t *f = call.ctx->fu;
     if (call.from != kTurned)
     {
         call.open64(0x10, {{ra, 0}});
-        f[12] = std::bit_cast<uint32_t>(as<FVector>(call.reg(a0))->x);
-        f[13] = std::bit_cast<uint32_t>(as<FVector>(call.reg(a0))->y);
+        f[12] = std::bit_cast<uint32_t>(as<FVector>(vectorIn)->x);
+        f[13] = std::bit_cast<uint32_t>(as<FVector>(vectorIn)->y);
         if (call.callGuest(8, kAtan2f, kTurned))
             return;
     }
@@ -2463,6 +2466,7 @@ TMB_ROUTINE(0x1dc180, "mathfRandInit__Fi", calls, none)
     };
     constexpr uint32_t kSceCdReadClock = 0x212c90, kSrand = 0x21d218;
     constexpr uint32_t kClockRead = 0x1dc19c, kSeeded = 0x1dc1bc;
+    const RegVar minuteSeconds{call, v0}; // v0, role 3
     const RegVar seedArg{call, s0}; // s0, role 1
     auto *ctx = call.ctx;
     switch (call.from)
@@ -2486,8 +2490,8 @@ TMB_ROUTINE(0x1dc180, "mathfRandInit__Fi", calls, none)
             call.leave(v1, 60);
             clockSecond = as<MathfRandInitFrame>(call.sp())->clockSecond;
             call.leave(a0, clockSecond);
-            call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, clockMinute, 60u));
-            call.leave(s0, clockSecond + call.reg(v0));
+            minuteSeconds.setFull(bozo::mult(ctx->hi, ctx->lo, clockMinute, 60u));
+            call.leave(s0, clockSecond + minuteSeconds);
         }
         goto seed;
     }
@@ -3327,6 +3331,7 @@ TMB_ROUTINE(0x1dc2a8, "mathfRandVector__FP8_fvectorf", calls, none)
         int reg;
         uint32_t offset;
     } kFloats[] = {{20, 0x30}, {23, 0x48}, {22, 0x40}, {21, 0x38}};
+    const RegVar randBits{call, v0}; // v0, role 4
     const RegVar mantissaMask{call, s0}; // s0, role 1
     uint32_t fvector = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -3400,7 +3405,7 @@ second:
         return;
 angle:
     {
-        const uint64_t randMantissa = call.reg64(v0) & mantissaMask.full();
+        const uint64_t randMantissa = randBits.full() & mantissaMask.full();
         const uint32_t oneBits = kOne;
         const uint64_t randIn1To2 = randMantissa | wide(oneBits);
         {
@@ -4248,6 +4253,7 @@ TMB_ROUTINE(0x1db878, "mathfDumpMatrix__FPA3_f", calls, none)
     {
         kFptodp = 0x219b38, kPrintf = 0x21d1c8, kRow0X = 0x1db8a8, kRow0Y = 0x1db8b4, kRow0Z = 0x1db8c0, kRow0W = 0x1db8cc, kRow0Printed = 0x1db8e4, kRow1X = 0x1db8ec, kRow1Y = 0x1db8f8, kRow1Z = 0x1db904, kRow1W = 0x1db910, kRow1Printed = 0x1db928, kRow2X = 0x1db930, kRow2Y = 0x1db93c, kRow2Z = 0x1db948, kRow2W = 0x1db954, kRow2Printed = 0x1db96c, kRow3X = 0x1db97c, kRow3Y = 0x1db988, kRow3Z = 0x1db994, kRow3W = 0x1db9a0
     };
+    const RegVar wAsDouble{call, v0}; // v0, role 4,9,14
     const RegVar dumpedMatrix{call, s0}; // s0
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -4320,7 +4326,7 @@ row0Z:
     call.move(s1, v0);
     if (call.callGuest(8, kFptodp, kRow0W)) return;
 row0W:
-    if (call.callGuest(8, kPrintf, kRow0Printed, {argIn64(a1, call.reg64(s4)), argIn64(a2, call.reg64(s2)), argIn64(a3, call.reg64(s1)), argIn64(a0, call.reg64(s3)), argIn64(t0, call.reg64(v0))})) return;
+    if (call.callGuest(8, kPrintf, kRow0Printed, {argIn64(a1, call.reg64(s4)), argIn64(a2, call.reg64(s2)), argIn64(a3, call.reg64(s1)), argIn64(a0, call.reg64(s3)), argIn64(t0, wAsDouble.full())})) return;
 row0Printed:
     matrixValue = std::bit_cast<uint32_t>(as<Matrix4>(dumpedMatrix)->m10);
     if (call.callGuest(8, kFptodp, kRow1X)) return;
@@ -4337,7 +4343,7 @@ row1Z:
     call.move(s1, v0);
     if (call.callGuest(8, kFptodp, kRow1W)) return;
 row1W:
-    if (call.callGuest(8, kPrintf, kRow1Printed, {argIn64(a1, call.reg64(s4)), argIn64(a2, call.reg64(s2)), argIn64(a3, call.reg64(s1)), argIn64(a0, call.reg64(s3)), argIn64(t0, call.reg64(v0))})) return;
+    if (call.callGuest(8, kPrintf, kRow1Printed, {argIn64(a1, call.reg64(s4)), argIn64(a2, call.reg64(s2)), argIn64(a3, call.reg64(s1)), argIn64(a0, call.reg64(s3)), argIn64(t0, wAsDouble.full())})) return;
 row1Printed:
     matrixValue = std::bit_cast<uint32_t>(as<Matrix4>(dumpedMatrix)->m20);
     if (call.callGuest(8, kFptodp, kRow2X)) return;
@@ -4354,7 +4360,7 @@ row2Z:
     call.move(s1, v0);
     if (call.callGuest(8, kFptodp, kRow2W)) return;
 row2W:
-    if (call.callGuest(8, kPrintf, kRow2Printed, {argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(s4)), argIn64(a2, call.reg64(s2)), argIn64(a3, call.reg64(s1)), argIn64(t0, call.reg64(v0))})) return;
+    if (call.callGuest(8, kPrintf, kRow2Printed, {argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(s4)), argIn64(a2, call.reg64(s2)), argIn64(a3, call.reg64(s1)), argIn64(t0, wAsDouble.full())})) return;
 row2Printed:
     {
         matrixValue = std::bit_cast<uint32_t>(as<Matrix4>(dumpedMatrix)->m30);

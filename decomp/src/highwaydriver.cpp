@@ -107,10 +107,11 @@ TMB_ROUTINE(0x13a648, "getRangeToDriver2__13HighwayDriverP13HighwayDriver", leaf
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5
     };
+    const RegVar thisDriver{call, a0}; // a0, role 0
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     const uint32_t otherCs = as<HighwayDriver>(highwayDriver)->cs;
-    const uint32_t cs = as<HighwayDriver>(call.reg(a0))->cs;
+    const uint32_t cs = as<HighwayDriver>(thisDriver)->cs;
     {
         const uint32_t positionY = as<HierCsPool>(otherCs)->positionY;
         const uint32_t positionY2 = as<HierCsPool>(cs)->positionY;
@@ -547,6 +548,7 @@ TMB_ROUTINE(0x13aa48, "handleEndOfHighway__13HighwayDriver", calls, none)
         kIndexed = 0x13aa6c,
         kDivided = 0x13aa80,
     };
+    const RegVar waypointIndex{call, v0}; // v0, role 1
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t highway2Saved = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -578,7 +580,7 @@ TMB_ROUTINE(0x13aa48, "handleEndOfHighway__13HighwayDriver", calls, none)
         const uint32_t lanes = as<Highway>(highway2Saved)->lanes;
         call.leave(v1, lanes);
         call.move(a0, s0);
-        bozo::div(ctx->hi, ctx->lo, call.reg(v0), lanes);
+        bozo::div(ctx->hi, ctx->lo, waypointIndex, lanes);
         if (lanes == 0)
         {
             ctx->pc = 0x13aa7cu;

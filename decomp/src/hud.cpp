@@ -235,8 +235,10 @@ TMB_ROUTINE(0x142cb8, "_$_3Hud", calls, none)
         a1 = 5
     };
     constexpr uint32_t kDelete = 0x21ac58; // __builtin_delete
-    call.leave64(a1, call.reg64(a1) & 1);
-    if (call.reg64(a1) != 0)
+    const RegVar deleteFlags{call, a1}; // a1, role 0
+    const RegVar freeBit{call, a1}; // a1, role 1
+    freeBit.setFull(deleteFlags.full() & 1);
+    if (freeBit.full() != 0)
         call.jumpGuest(kDelete);
 }
 TMB_WAITS(0x142cb8);
@@ -443,6 +445,7 @@ TMB_ROUTINE(0x13c4d0, "updateMachineGunOverheat__3Hud", calls, none)
     };
     constexpr uint64_t kThreeQuarters = 0x3fe8000000000000ull; // 0.75 as a double (0xffa0 << 46)
     constexpr uint32_t k576 = 0x44100000;
+    const RegVar ticsNow{call, v0}; // v0, role 10
     const RegVar gunVehicle{call, s0}; // s0, role 1
     const RegVar heatValue{call, s0}; // s0, role 2
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
@@ -537,7 +540,7 @@ TMB_ROUTINE(0x13c4d0, "updateMachineGunOverheat__3Hud", calls, none)
     {
         const uint32_t hud = self;
         const uint32_t phase = as<Hud>(hud)->overheatFlashPhase;
-        as<Hud>(hud)->overheatFlashTics = call.reg(v0);
+        as<Hud>(hud)->overheatFlashTics = ticsNow;
         as<Hud>(hud)->overheatFlashPhase = phase != 1 ? 1u : 0u;
         call.leave(v1, as<Hud>(hud)->overheatFlashPhase);
         break;
@@ -587,6 +590,11 @@ TMB_ROUTINE(0x13d4d8, "InitBeforeDbLoad__3Hudi", calls, none)
         kView = 0x13d50c, kCentred = 0x13d51c, kSlot = 0x13d570, kRadar = 0x13d600, kWeapon = 0x13d630
     };
     constexpr int32_t kSlots = 100;
+    const RegVar blinkCounterRow{call, t0}; // t0, role 3
+    const RegVar blinkOnRow{call, t1}; // t1, role 3
+    const RegVar blipBlueRow{call, t2}; // t2, role 3
+    const RegVar blipGreenRow{call, t3}; // t3, role 3
+    const RegVar blipRedRow{call, t4}; // t4, role 3
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     // A run of four words cleared from the last down (a1 the count left, v0 the word).
     const auto clearDown = [&](uint32_t label) {
@@ -647,11 +655,11 @@ TMB_ROUTINE(0x13d4d8, "InitBeforeDbLoad__3Hudi", calls, none)
         as<Hud>(hud)->healthBarRed = 0;
         as<Hud>(hud)->healthBarBlack = 0;
         as<Hud>(hud)->barFlagsEnd = 0;
-        call.leave(t4, hud + 0x340);
-        call.leave(t3, hud + 0x3a4);
-        call.leave(t2, hud + 0x408);
-        call.leave(t1, hud + 0x46c);
-        call.leave(t0, hud + 0x4d0);
+        blipRedRow = hud + 0x340;
+        blipGreenRow = hud + 0x3a4;
+        blipBlueRow = hud + 0x408;
+        blinkOnRow = hud + 0x46c;
+        blinkCounterRow = hud + 0x4d0;
         call.leave(a1, 0);
         call.leave(a3, hud + 0x1b0);
         call.leave(a2, hud + 0x20);
@@ -681,12 +689,12 @@ TMB_ROUTINE(0x13d4d8, "InitBeforeDbLoad__3Hudi", calls, none)
                 // type: t0 Hud 0x4d0
                 element<&Hud::blipX>(call.reg(a2)) = 0;
                 element<&Hud::blipY>(call.reg(a3)) = 0;
-                call.write<uint8_t>(call.reg(t4) + j, 0);
-                call.write<uint8_t>(call.reg(t3) + j, 0);
-                const uint32_t run3ByteAt = call.reg(t2) + j;
+                call.write<uint8_t>(blipRedRow + j, 0);
+                call.write<uint8_t>(blipGreenRow + j, 0);
+                const uint32_t run3ByteAt = blipBlueRow + j;
                 call.write<uint8_t>(run3ByteAt, 0);
-                call.write<uint8_t>(call.reg(t1) + j, 0);
-                const uint32_t run5ByteAt = call.reg(t0) + j;
+                call.write<uint8_t>(blinkOnRow + j, 0);
+                const uint32_t run5ByteAt = blinkCounterRow + j;
                 call.write<uint8_t>(run5ByteAt, 0);
                 call.leave(v1, run5ByteAt);
                 call.leave(a0, run3ByteAt);
@@ -755,6 +763,8 @@ TMB_ROUTINE(0x140098, "updateClosestEnemyInfo__3Hudi", calls, none)
         kAfterViewIsRearLargeActive = 0x1401bc, kAfterFontSetCharSizesInPixels2 = 0x140220,
         kAfterFontSetColor = 0x140240
     };
+    const RegVar vehicleOffset{call, v0}; // v0, role 3
+    const RegVar rearLarge{call, v0}; // v0, role 15
     auto *ctx = call.ctx;
     switch (call.from)
     {
@@ -782,9 +792,9 @@ afterViewGetScreenDisplay:
         call.leave(v0, 0x2d00);
         game3 = sdata->game;
         call.leave(v1, game3);
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0x2d00u));
+        vehicleOffset.setFull(bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0x2d00u));
         {
-            const uint32_t vehicle = game3 + call.reg(v0);
+            const uint32_t vehicle = game3 + vehicleOffset;
             const uint32_t vehicleKind = as<Vehicle>(vehicle)->vehicleKind;
             const uint32_t carEntry = static_cast<uint32_t>(static_cast<int32_t>(vehicleKind) >> 5);
             call.leave(v1, vehicle);
@@ -893,7 +903,7 @@ afterFontSetCharSizesInPixels:
     if (call.callGuest(8, kViewIsRearLargeActive, kAfterViewIsRearLargeActive))
         return;
 afterViewIsRearLargeActive:
-    if (call.reg64(v0) != 0)
+    if (rearLarge.full() != 0)
     {
         call.leave(s1, 0x61);
         call.leave(s0, 3);
@@ -996,6 +1006,11 @@ TMB_ROUTINE(0x13d660, "InitAfterDbLoad__3Hud", calls, none)
         kAfterAnimationPause = 0x13d894, kAfterAnimationSetToFrame = 0x13d8a0, kAfterCsCreate3 = 0x13d8a8,
         kAfterHierCsAddToCsList3 = 0x13d8b8, kAfterHierSetCsEpNode3 = 0x13d8d0
     };
+    const RegVar viewVehicleOffset{call, v0}; // v0, role 7
+    const RegVar aimCs{call, v0}; // v0, role 11
+    const RegVar markerCs{call, v0}; // v0, role 15
+    const RegVar lockOnCs{call, v0}; // v0, role 22
+    const RegVar blinksLeft{call, a2}; // a2, role 2
     const RegVar nodeTableBase{call, s0}; // s0
     uint32_t nodeTableOffset = nodeTableBase; // what s0 holds (a resume re-enters here)
     uint32_t nodeOffsetLow = call.reg(s1); // what s1 holds (a resume re-enters here)
@@ -1157,13 +1172,13 @@ L_13d778:
         call.leave(a2, 0xd);
         call.leave(a3, hudSound);
     }
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, viewVehicle, 0x2d00u));
+    viewVehicleOffset.setFull(bozo::mult(ctx->hi, ctx->lo, viewVehicle, 0x2d00u));
     {
         as<Hud>(self)->lastEnemiesLeft = 0;
         as<Hud>(self)->enemiesDialTarget = 0;
         as<Hud>(self)->enemiesDialAngle = 0;
         as<Hud>(self)->enemiesTensDialTarget = 0;
-        const uint32_t vehicle = call.reg(v0) + game;
+        const uint32_t vehicle = viewVehicleOffset + game;
         as<Hud>(self)->enemiesTensDialAngle = 0;
         as<Hud>(self)->vehicle = vehicle;
         const uint32_t lastBlinkAt = self + 0x7dc;
@@ -1172,9 +1187,9 @@ L_13d778:
     }
 loop1:
     as<RadarBlink>(call.reg(v0))->state = 0;
-    call.leave(a2, call.reg(a2) - 0x1);
+    blinksLeft = call.reg(a2) - 0x1;
     call.leave(v0, call.reg(v0) - 0x8);
-    if (static_cast<int64_t>(call.reg64(a2)) >= 0)
+    if (static_cast<int64_t>(blinksLeft.full()) >= 0)
     {
         if (call.checkpoint(32, kLoop1))
             return;
@@ -1193,9 +1208,9 @@ afterInitHudSound:
 afterCsCreate:
     call.leave64(s1, 0x8000ull);
     nodeOffsetLow = call.reg(s1);
-    as<Hud>(self)->specialAimCs = call.reg(v0);
+    as<Hud>(self)->specialAimCs = aimCs;
     // type: v0 HierCsPool
-    as<HierCsPool>(call.reg(v0))->drawMe = 0;
+    as<HierCsPool>(aimCs)->drawMe = 0;
     if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList, {argIn(a0, as<Hud>(self)->specialAimCs)}))
         return;
 afterHierCsAddToCsList:
@@ -1220,9 +1235,9 @@ afterHierSetCsEpNode:
     if (call.callGuest(8, kCsCreate, kAfterCsCreate2))
         return;
 afterCsCreate2:
-    as<Hud>(self)->specialMarkerCs = call.reg(v0);
+    as<Hud>(self)->specialMarkerCs = markerCs;
     // type: v0 HierCsPool
-    as<HierCsPool>(call.reg(v0))->drawMe = 0;
+    as<HierCsPool>(markerCs)->drawMe = 0;
     if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList2, {argIn(a0, as<Hud>(self)->specialMarkerCs)}))
         return;
 afterHierCsAddToCsList2:
@@ -1252,9 +1267,9 @@ afterAnimationSetToFrame:
     if (call.callGuest(8, kCsCreate, kAfterCsCreate3))
         return;
 afterCsCreate3:
-    as<Hud>(self)->spectreLockOnCs = call.reg(v0);
+    as<Hud>(self)->spectreLockOnCs = lockOnCs;
     // type: v0 HierCsPool
-    as<HierCsPool>(call.reg(v0))->drawMe = 0;
+    as<HierCsPool>(lockOnCs)->drawMe = 0;
     if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList3, {argIn(a0, as<Hud>(self)->spectreLockOnCs)}))
         return;
 afterHierCsAddToCsList3:
@@ -1324,6 +1339,10 @@ TMB_ROUTINE(0x13c1a8, "updateHealthBar__3Hud", calls, none)
         kAfterTimerGetFieldCount2 = 0x13c2e8, kAfterPlayLowHealthBeepSound = 0x13c304,
         kAfterHierSetSwitch3 = 0x13c314, kAfterHierSetSwitch4 = 0x13c3c0
     };
+    const RegVar fieldCount{call, v0}; // v0, role 10,14
+    const RegVar flashPhase{call, v0}; // v0, role 15
+    const RegVar enemyOffset{call, v0}; // v0, role 22
+    const RegVar enemyVehicle{call, a1}; // a1, role 7
     const RegVar thisHud{call, s0}; // s0, role 1
     uint32_t hudSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -1454,7 +1473,7 @@ TMB_ROUTINE(0x13c1a8, "updateHealthBar__3Hud", calls, none)
             return;
     afterTimerGetFieldCount:
         {
-            const uint64_t fieldPhase = call.reg64(v0) & 0x3full;
+            const uint64_t fieldPhase = fieldCount.full() & 0x3full;
             inFirstHalf = static_cast<int64_t>(fieldPhase) < 32;
             call.leave(v0, inFirstHalf);
         }
@@ -1469,9 +1488,9 @@ TMB_ROUTINE(0x13c1a8, "updateHealthBar__3Hud", calls, none)
         if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount2))
             return;
     afterTimerGetFieldCount2:
-        call.leave64(v0, call.reg64(v0) & 0x3full);
+        flashPhase.setFull(fieldCount.full() & 0x3full);
         call.leave(v1, 0x20);
-        if (call.reg64(v0) != 0x20ull)
+        if (flashPhase.full() != 0x20ull)
         {
             call.leave(v0, as<Hud>(hudSaved)->enemyHealthBar);
             goto L_13c318;
@@ -1497,14 +1516,14 @@ L_13c318:
         goto L_13c494;
     game = sdata->game;
     call.leave(a2, game);
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0)));
-    call.leave(a1, game + call.reg(v0));
-    if (call.reg64(a1) == 0)
+    enemyOffset.setFull(bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0)));
+    enemyVehicle = game + enemyOffset;
+    if (enemyVehicle.full() == 0)
     {
         call.leave(a0, as<Hud>(hudSaved)->enemyHealthBarSwitch);
         goto L_13c478;
     }
-    health4 = as<Vehicle>(call.reg(a1))->health;
+    health4 = as<Vehicle>(enemyVehicle)->health;
     f[3] = health4;
     f[0] = 0;
     bozo::fcompare(ctx, bozo::ps2f::lt(0u, health4));
@@ -1520,7 +1539,7 @@ L_13c318:
     }
     if (wide(level) != 0x14ull)
     {
-        f[0] = as<Vehicle>(call.reg(a1))->maxHealth;
+        f[0] = as<Vehicle>(enemyVehicle)->maxHealth;
     }
     else
     {
@@ -1533,11 +1552,11 @@ L_13c318:
         }
         if (wide(cs) != 0)
         {
-            vehicleKind = as<Vehicle>(call.reg(a1))->vehicleKind;
+            vehicleKind = as<Vehicle>(enemyVehicle)->vehicleKind;
             call.leave(v1, vehicleKind);
             if (wide(vehicleKind) != 0x200ull)
             {
-                f[0] = as<Vehicle>(call.reg(a1))->maxHealth;
+                f[0] = as<Vehicle>(enemyVehicle)->maxHealth;
                 goto L_13c3b0;
             }
             {
@@ -1552,7 +1571,7 @@ L_13c318:
             }
             goto L_13c3b4;
         }
-        f[0] = as<Vehicle>(call.reg(a1))->maxHealth;
+        f[0] = as<Vehicle>(enemyVehicle)->maxHealth;
     }
 L_13c3b0:
     healthFraction = bozo::fdiv(ctx, f[3], f[0]);
@@ -1689,6 +1708,12 @@ TMB_ROUTINE(0x142918, "UpdateMessage__3Hud", calls, none)
         kAfterFontSetDefaultColor2 = 0x142b9c, kAfterFontSetDefaultSize = 0x142ba4, kAfterFontSetColor5 = 0x142bb8,
         kAfterFontSpritePrintCenteredXY3 = 0x142bec, kAfterFontSetDefaultColor3 = 0x142bf4
     };
+    const RegVar messageTimeLeft{call, v0}; // v0, role 9
+    const RegVar displayMode{call, v0}; // v0, role 12
+    const RegVar viewCount{call, v0}; // v0, role 15
+    const RegVar rearSmall{call, v0}; // v0, role 17
+    const RegVar messageId{call, v1}; // v1, role 16
+    const RegVar currentMessage{call, a2}; // a2, role 17
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     switch (call.from)
     {
@@ -1809,10 +1834,10 @@ L_142984:
         call.leave64(ra, as<HudUpdateMessageFrame>(call.sp())->savedRa);
         if (wide(messageBlinkOn3) != 0)
             goto L_142bf8;
-        call.leave(v0, as<Hud>(self)->messageTime);
+        messageTimeLeft = as<Hud>(self)->messageTime;
     }
     call.leave64(ra, as<HudUpdateMessageFrame>(call.sp())->savedRa);
-    if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+    if (static_cast<int64_t>(messageTimeLeft.full()) <= 0)
         goto L_142bf8;
     if (call.callGuest(8, kViewGetCurView, kAfterViewGetCurView))
         return;
@@ -1825,7 +1850,7 @@ afterViewGetWH:
 afterViewGetScreenDisplay:
     call.leave(v1, 1);
     call.leave(a0, 1);
-    if (call.reg64(v0) == 1ull)
+    if (displayMode.full() == 1ull)
     {
         if (call.callGuest(8, kFontSetColor, kAfterFontSetColor, {argIn(a1, 0x50), argIn(a2, 0x44), argIn(a3, 0x2c)}))
             return;
@@ -1853,7 +1878,7 @@ afterViewGetScreenDisplay:
         if (call.callGuest(8, kViewGetNumViews, kAfterViewGetNumViews))
             return;
     afterViewGetNumViews:
-        call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 3);
+        call.leave(v0, static_cast<int64_t>(viewCount.full()) < 3);
         call.leave(a0, 1);
         if (call.reg64(v0) != 0)
         {
@@ -1861,7 +1886,7 @@ afterViewGetScreenDisplay:
                 return;
         afterViewIsRearSmallActive:
             call.leave(a0, 1);
-            if (call.reg64(v0) == 0)
+            if (rearSmall.full() == 0)
                 goto L_142abc;
         }
         if (call.callGuest(8, kFontSetColor, kAfterFontSetColor2, {argIn(a1, 0x50), argIn(a2, 0x44), argIn(a3, 0x2c)}))
@@ -1898,7 +1923,7 @@ L_142abc:
         const uint32_t messageFromCc = message3 - 0xcc;
         inCcRange = wide(messageFromCc) < 0x11ull;
         call.leave(v0, inCcRange);
-        call.leave(v1, message3);
+        messageId = message3;
         call.leave(a0, 0);
     }
     if (wide(inCcRange) == 0)
@@ -1921,19 +1946,19 @@ L_142abc:
                 goto L_142b08;
         }
         {
-            const bool taken = call.reg64(v1) == call.reg64(v0);
+            const bool taken = messageId.full() == call.reg64(v0);
             call.leave(v0, 0xde);
             if (taken)
                 goto L_142b08;
         }
         {
-            const bool taken = call.reg64(v1) == call.reg64(v0);
+            const bool taken = messageId.full() == call.reg64(v0);
             call.leave(v0, 0xe8);
             if (taken)
                 goto L_142b08;
         }
         call.leave(a1, 0x50);
-        if (call.reg64(v1) != call.reg64(v0))
+        if (messageId.full() != call.reg64(v0))
             goto L_142bac;
         call.leave(a0, 0);
     }
@@ -1965,11 +1990,11 @@ afterFontSetSpacing:
         if (call.callGuest(8, kFontSetColor, kAfterFontSetColor4, {argIn(a1, 0x50), argIn(a2, 0x44), argIn(a3, 0x2c)}))
             return;
     afterFontSetColor4:
-        call.leave(a2, as<Hud>(self)->message);
+        currentMessage = as<Hud>(self)->message;
     }
     {
         const uint32_t viewWidth3 = as<HudUpdateMessageFrame>(call.sp())->viewWidth;
-        const uint32_t messageSlot3 = call.reg(a2) << 2;
+        const uint32_t messageSlot3 = currentMessage << 2;
         const uint32_t messageAt3 = messageSlot3 + sym::messageBuf.address;
         const uint32_t widthSign3 = viewWidth3 >> 31;
         const uint32_t widthRounded3 = viewWidth3 + widthSign3;
@@ -2080,6 +2105,11 @@ TMB_ROUTINE(0x1402a0, "AddRadarSignal__3HudiP8_fvector9_bliptypef", calls, none)
     {
         kGetBlipColor = 0x140808, kTransform = 0x1da1e8, kCosf = 0x2138b0, kSinf = 0x213aa0, kAtan2f = 0x213ca0, kSqrtf = 0x2142d0, kDpadd = 0x217f58, kDpcmp = 0x218540, kDptofp = 0x2187e8, kFptodp = 0x219b38, kPrint = 0x21d1c8, kTransformed = 0x14037c, kSqrtDone = 0x1403c8, kEdgeAngle = 0x140448, kWrapToDouble = 0x140474, kWrapAdded = 0x140480, kWrapAddedTwice = 0x14048c, kWrapped = 0x140494, kAngleToDouble1 = 0x1404b4, kComparedUpTo2355 = 0x1404c4, kAngleToDouble2 = 0x1404dc, kComparedOver2355 = 0x1404ec, kAngleToDouble3 = 0x1404fc, kComparedUpTo3925 = 0x14050c, kAngleToDouble4 = 0x140524, kComparedOver3925 = 0x140534, kAngleToDouble5 = 0x140544, kComparedUpTo5495 = 0x140554, kRimAngle = 0x1405a0, kRimSin = 0x1405b0, kRimCos = 0x1405bc, kColoured = 0x1406b8, kPrinted = 0x1407d0
     };
+    const RegVar blipShownAt{call, v0}; // v0, role 7
+    const RegVar angleCompare{call, v0}; // v0, role 14,17,19,22,25
+    const RegVar roomForBlip{call, v1}; // v1, role 31
+    const RegVar blipRedTable{call, a0}; // a0, role 24
+    const RegVar blipIndex{call, a2}; // a2, role 5,26,29,31,32
     const RegVar angleWrap{call, s0}; // s0, role 1
     const RegVar thisHud{call, s1}; // s1, role 1
     const RegVar blipPos{call, s2}; // s2, role 1
@@ -2259,7 +2289,7 @@ transformed:
     {
          if (call.callGuest(8, kSqrtf, kSqrtDone)) return;
     sqrtDone:
-        call.leave(a2, as<Hud>(hudSaved)->blipCount);
+        blipIndex = as<Hud>(hudSaved)->blipCount;
         blipDistance = f[0];
     }
     call.leave(at, 0x447a0000); // 1000.0f
@@ -2294,9 +2324,9 @@ transformed:
     f[12] = as<HudAddRadarSignalFrame>(call.sp())->radarX;
     if (signalType.full() != 0)
         goto checkRim;
-    call.leave(v0, shownFlags + call.reg(a2));
+    blipShownAt = shownFlags + blipIndex;
     f[13] = as<HudAddRadarSignalFrame>(call.sp())->radarY;
-    element<&Hud::blipShown>(call.reg(v0)) = 0;
+    element<&Hud::blipShown>(blipShownAt) = 0;
     if (call.callGuest(8, kAtan2f, kEdgeAngle)) return;
 edgeAngle:
     f[1] = 0;
@@ -2335,7 +2365,7 @@ edgeAngle:
             if (call.callGuest(8, kDpcmp, kComparedUpTo2355, {argIn64(a0, lhs), argIn64(a1, dblAngleBound2355)})) return;
         }
     comparedUpTo2355:
-        if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+        if (static_cast<int64_t>(angleCompare.full()) <= 0)
         {
             call.leave(v0, std::bit_cast<uint32_t>(as<Hud>(hudSaved)->radarArrowRight));
             goto showArrow;
@@ -2351,7 +2381,7 @@ angleToDouble2:
         if (call.callGuest(8, kDpcmp, kComparedOver2355, {argIn64(a0, lhs2), argIn64(a1, dblAngleBound2355b)})) return;
     }
 comparedOver2355:
-    if (static_cast<int64_t>(call.reg64(v0)) > 0)
+    if (static_cast<int64_t>(angleCompare.full()) > 0)
     {
         f[12] = blipAngle;
         if (call.callGuest(8, kFptodp, kAngleToDouble3)) return;
@@ -2363,7 +2393,7 @@ comparedOver2355:
             if (call.callGuest(8, kDpcmp, kComparedUpTo3925, {argIn64(a0, lhs3), argIn64(a1, dblAngleBound3925)})) return;
         }
     comparedUpTo3925:
-        if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+        if (static_cast<int64_t>(angleCompare.full()) <= 0)
         {
             call.leave(v0, std::bit_cast<uint32_t>(as<Hud>(hudSaved)->radarArrowBehind));
             goto showArrow;
@@ -2379,7 +2409,7 @@ angleToDouble4:
         if (call.callGuest(8, kDpcmp, kComparedOver3925, {argIn64(a0, lhs4), argIn64(a1, dblAngleBound3925b)})) return;
     }
 comparedOver3925:
-    if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+    if (static_cast<int64_t>(angleCompare.full()) <= 0)
     {
         call.leave(v0, std::bit_cast<uint32_t>(as<Hud>(hudSaved)->radarArrowAhead));
     }
@@ -2395,7 +2425,7 @@ comparedOver3925:
             if (call.callGuest(8, kDpcmp, kComparedUpTo5495, {argIn64(a0, lhs5), argIn64(a1, dblAngleBound5495)})) return;
         }
     comparedUpTo5495:
-        if (static_cast<int64_t>(call.reg64(v0)) > 0)
+        if (static_cast<int64_t>(angleCompare.full()) > 0)
         {
             call.leave(v0, std::bit_cast<uint32_t>(as<Hud>(hudSaved)->radarArrowAhead));
             goto showArrow;
@@ -2457,12 +2487,12 @@ checkRim:
         }
         else
         {
-            call.leave(a2, as<Hud>(hudSaved)->blipCount);
+            blipIndex = as<Hud>(hudSaved)->blipCount;
         }
         f[1] = as<HudAddRadarSignalFrame>(call.sp())->radarX;
     }
     {
-        const uint32_t slotOffset2 = call.reg(a2) << 2;
+        const uint32_t slotOffset2 = blipIndex << 2;
         const uint32_t vehicle2 = as<Hud>(hudSaved)->vehicle;
         const uint32_t hud3 = hudSaved + slotOffset2;
         {
@@ -2534,16 +2564,16 @@ checkRim:
         as<Hud>(hud2 - 0x4d1)->blipBlinkCounter[1] = 0;
         const uint32_t blipCount7 = as<Hud>(hudSaved)->blipCount;
         call.leave(a0, hud2);
-        call.leave(a2, blipCount7);
+        blipIndex = blipCount7;
     }
     {
-        const uint32_t blinkOnAt = blinkOns + call.reg(a2);
+        const uint32_t blinkOnAt = blinkOns + blipIndex;
         blipBlinkOn2 = static_cast<uint64_t>(static_cast<int8_t>(element<&Hud::blipBlinkOn>(blinkOnAt)));
         call.leave(v0, blinkOnAt);
     }
     {
         const bool c = blipBlinkOn2 == 0;
-        call.leave(v1, shownFlags + call.reg(a2));
+        call.leave(v1, shownFlags + blipIndex);
         if (c)
             goto hide;
     }
@@ -2569,7 +2599,7 @@ hide:
     }
 checkFade:
     blipCount14 = as<Hud>(hudSaved)->blipCount;
-    call.leave(a2, blipCount14);
+    blipIndex = blipCount14;
     if (signalType.full() == call.reg64(v0))
     {
         {
@@ -2584,12 +2614,12 @@ checkFade:
         call.leave(at, 0x3f800000); // 1.0f
         f[0] = 0x3f800000u;
         bozo::fcompare(ctx, bozo::ps2f::lt(fade, 0x3f800000u));
-        call.leave(a0, hudSaved + 0x340);
+        blipRedTable = hudSaved + 0x340;
         if (!bozo::fcond(ctx))
             goto storeCount;
         {
             const uint32_t blipGreens = hudSaved + 0x3a4;
-            const uint32_t blipRedAt = call.reg(a0) + call.reg(a2);
+            const uint32_t blipRedAt = blipRedTable + blipIndex;
             const uint32_t blipRed = element<&Hud::blipRed>(blipRedAt);
             const uint32_t blipBlues = hudSaved + 0x408;
             {
@@ -2627,14 +2657,14 @@ checkFade:
             const uint32_t blipCount13 = as<Hud>(hudSaved)->blipCount;
             call.leave(a0, blipRedAt);
             call.leave(a1, blipGreenAt);
-            call.leave(a2, blipCount13);
+            blipIndex = blipCount13;
         }
     }
-    call.leave(v0, call.reg(a2) + 1);
+    call.leave(v0, blipIndex + 1);
 storeCount:
-    call.leave(v1, static_cast<int64_t>(call.reg64(v0)) < 100);
+    roomForBlip = static_cast<int64_t>(call.reg64(v0)) < 100;
     as<Hud>(hudSaved)->blipCount = call.reg(v0);
-    if (call.reg64(v1) == 0)
+    if (roomForBlip.full() == 0)
     {
         {
             as<Hud>(hudSaved)->blipCount = 0x63u;
@@ -2723,6 +2753,7 @@ TMB_ROUTINE(0x13c5f0, "updateWeaponDisplay__3Hud", calls, none)
     {
         kRow = 0x13c670, kHideIcon = 0x13c980, kSeekNext = 0x13cad0, kSeekPrevious = 0x13cb30
     };
+    const RegVar ammoCount{call, a3}; // a3, role 2
     const RegVar nameColumnAt{call, s1}; // s1, role 1
     const RegVar onesColumnAt{call, s2}; // s2, role 1
     const RegVar weaponSlotOffset{call, s3}; // s3, role 1
@@ -2806,8 +2837,8 @@ row:
         call.leave(t5, weaponIndex);
     }
     if (wide(ammoBelow100) == 0)
-        call.leave64(a3, call.reg64(s5));
-    if (static_cast<int64_t>(call.reg64(a3)) <= 0)
+        ammoCount.setFull(call.reg64(s5));
+    if (static_cast<int64_t>(ammoCount.full()) <= 0)
     {
         call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), rowStride));
     }
@@ -2819,7 +2850,7 @@ row:
         call.leave(a2, 0);
         if (flags488Byte43 == 0)
         {
-            bozo::div(ctx->hi, ctx->lo, call.reg(a3), call.reg(t1));
+            bozo::div(ctx->hi, ctx->lo, ammoCount, call.reg(t1));
             if (call.reg64(t1) == call.reg64(s0))
             {
                 ctx->pc = 0x13c6a4;
@@ -3602,6 +3633,13 @@ TMB_ROUTINE(0x141fc0, "BuildReticleStuff__3HudP6QwData", calls, none)
     {
         kGetLockOn = 0x14ba40, kPlayOutOfReticleCountdownBeep = 0x171a88, kAnimationGetHandle = 0x1bdc20, kAnimationStart = 0x1bde30, kAnimationStartReverse = 0x1bdee0, kAnimationSetToFrame = 0x1bdf90, kAnimationPause = 0x1be190, kAnimationSetSpeed = 0x1be2e0, kFontSetColor = 0x1c4258, kFontSetDefaultColor = 0x1c4320, kPrintAt = 0x1c44a8, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kMathfTransform3dTo2d = 0x1dc3a8, kViewGetCurView = 0x1fd230, kViewGetCenter = 0x1fddb0, kViewGetWH = 0x1fddd8, kViewGetScreenDisplay = 0x1fe510, kFormatNumber = 0x21d6f0, kHaveView = 0x141fe0, kHaveCenter = 0x141ffc, kHaveSize = 0x142018, kTwoPlayerDisplay = 0x142058, kLockedNear = 0x14207c, kLockedFar = 0x1420a0, kToTarget = 0x1420e4, kAimPoint = 0x142134, kProjected = 0x142144, kGrowHandle = 0x1421dc, kGrowSpeed = 0x1421ec, kGrowLooping = 0x142204, kGrowStarted = 0x142214, kRestHandle = 0x142234, kRestFrame = 0x142240, kHoldHandle = 0x142270, kHoldStarted = 0x14227c, kShrinkHandle = 0x1422c4, kShrinkSpeed = 0x1422d4, kShrinkStarted = 0x1422e0, kShrinkHoldHandle = 0x1422f8, kShrinkHoldPaused = 0x142300, kLostHandle = 0x14234c, kLostSpeed = 0x14235c, kLostStarted = 0x142368, kLostHoldHandle = 0x142380, kLostHoldPaused = 0x142388, kHaveDisplay = 0x1423e4, kColourSet = 0x1423fc, kBeeped = 0x142440, kFormatted1 = 0x142488, kPrinted1 = 0x14249c, kFormatted2 = 0x1424dc, kPrinted2 = 0x1424f0, kFormatted3 = 0x142530, kPrinted3 = 0x142544, kFormatted4 = 0x142580, kPrinted = 0x142594, kColourReset = 0x14259c
     };
+    const RegVar displayMode{call, v0}; // v0, role 6
+    const RegVar boxRight{call, v0}; // v0, role 14
+    const RegVar boxBottom{call, v0}; // v0, role 16
+    const RegVar lockTarget{call, v0}; // v0, role 46
+    const RegVar ticksPerSecond{call, v0}; // v0, role 70
+    const RegVar reticleCenterY{call, v1}; // v1, role 14
+    const RegVar ownVehicle{call, a0}; // a0, role 7
     const RegVar viewPlayers{call, s0}; // s0, role 1
     const RegVar targetDelta{call, s0}; // s0, role 2
     const RegVar reticleAnimSlot{call, s0}; // s0, role 3,4,5
@@ -3747,8 +3785,8 @@ haveSize:
         }
          if (call.callGuest(8, kViewGetScreenDisplay, kTwoPlayerDisplay)) return;
     twoPlayerDisplay:
-        call.leave(a0, as<Hud>(self)->vehicle);
-        if (call.reg64(v0) != viewPlayers.full())
+        ownVehicle = as<Hud>(self)->vehicle;
+        if (displayMode.full() != viewPlayers.full())
             goto lockOnFar;
         {
             const uint32_t targetOut2 = call.sp() + offsetof(HudBuildReticleStuffFrame, target);
@@ -3757,7 +3795,7 @@ haveSize:
             call.leave(a2, targetOut2);
         }
     }
-    if (call.callGuest(8, kGetLockOn, kLockedNear, {argIn(a3, call.sp() + offsetof(HudBuildReticleStuffFrame, lockOnOut)), argIn64(a1, call.reg64(a0)), argIn(a0, call.reg(a0) + 0x2140)})) return;
+    if (call.callGuest(8, kGetLockOn, kLockedNear, {argIn(a3, call.sp() + offsetof(HudBuildReticleStuffFrame, lockOnOut)), argIn64(a1, ownVehicle.full()), argIn(a0, ownVehicle + 0x2140)})) return;
 lockedNear:
     call.leave(a0, as<Hud>(self)->vehicle);
     goto haveLockOn;
@@ -3852,25 +3890,25 @@ projected:
     }
     {
         const bool c = wide(rightOfLeft) == 0;
-        call.leave(v0, centerX2 + 0x9e);
+        boxRight = centerX2 + 0x9e;
         if (c)
             goto outsideBox;
     }
-    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(v0)));
-    call.leave(v1, as<HudBuildReticleStuffFrame>(call.sp())->centerY);
+    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(boxRight.full()));
+    reticleCenterY = as<HudBuildReticleStuffFrame>(call.sp())->centerY;
     if (call.reg64(v0) == 0)
         goto outsideBox;
     {
-        const uint32_t boxTop = call.reg(v1) - 0x40;
+        const uint32_t boxTop = reticleCenterY - 0x40;
         belowTop = static_cast<int64_t>(wide(boxTop)) < static_cast<int64_t>(call.reg64(a1));
     }
     {
         const bool c = wide(belowTop) == 0;
-        call.leave(v0, call.reg(v1) + 0x40);
+        boxBottom = reticleCenterY + 0x40;
         if (c)
             goto outsideBox;
     }
-    call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(v0)));
+    call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(boxBottom.full()));
     call.leave(s1, 1);
     if (call.reg64(v0) == 0)
         goto outsideBox;
@@ -4080,20 +4118,20 @@ noTarget:
             const uint32_t vehicle6 = as<Hud>(self)->vehicle;
             // type: vehicle6 Vehicle
             const uint32_t specialTarget = as<Vehicle>(vehicle6)->specialTarget;
-            call.leave(v0, specialTarget);
+            lockTarget = specialTarget;
             call.leave(a0, vehicle6);
         }
     // type: v0 Vehicle
     }
 // type: a0 Vehicle
 // type: v0 Vehicle
-    if (call.reg64(v0) == 0)
+    if (lockTarget.full() == 0)
     {
         call.leave(v1, as<Vehicle>(call.reg(a0))->launcherWeapon);
         goto checkWeapon;
     }
     as<Vehicle>(call.reg(a0))->specialTarget = 0;
-    as<Vehicle>(call.reg(v0))->lockedOn = 0;
+    as<Vehicle>(lockTarget)->lockedOn = 0;
 reticleDone:
     call.leave(a0, as<Hud>(self)->vehicle);
 // type: a0 Vehicle
@@ -4261,7 +4299,7 @@ printed3:
 notDisplay2:
     {
         const bool c = call.reg64(s0) != call.reg64(v0);
-        call.leave(v0, 0x3c);
+        ticksPerSecond = 0x3c;
         if (c)
             goto printed;
     }
@@ -4275,13 +4313,13 @@ notDisplay2:
         call.leave(a2, skillReticleTimer5);
         call.leave(s0, textBuf4);
     }
-    if (call.reg64(v0) == 0)
+    if (ticksPerSecond.full() == 0)
     {
         ctx->pc = 0x142568;
         bozo_break(rdram, ctx, rt, 0x7);
     }
     call.leave(a1, 0x500000u - 0x54d0);
-    bozo::div(ctx->hi, ctx->lo, skillReticleTimer5, call.reg(v0));
+    bozo::div(ctx->hi, ctx->lo, skillReticleTimer5, ticksPerSecond);
     if (call.callGuest(8, kFormatNumber, kFormatted4, {argIn64(a2, ctx->lo), argIn64(a0, call.reg64(s0))})) return;
 formatted4:
     if (call.callGuest(8, kPrintAt, kPrinted, {argIn64(a3, call.reg64(s0)), argIn(a0, 0), argIn(a1, 0xf0), argIn(a2, 0x3f)})) return;
@@ -4366,6 +4404,10 @@ TMB_ROUTINE(0x13b880, "updateCounters__3Hud", calls, none)
     {
         kMathfRotMatrixRPHNoTrans = 0x1db4c0, kDpadd = 0x217f58, kDpmul = 0x218018, kLitodp = 0x218590, kDptofp = 0x2187e8, kFptodp = 0x219b38, kNUpDouble = 0x13b91c, kNUpScaled = 0x13b92c, kNUpAngle = 0x13b934, kNDialJumped = 0x13b958, kNDownDouble = 0x13b9d0, kNDownScaled = 0x13b9e0, kNDownAngle = 0x13b9e8, kNStepDouble = 0x13ba0c, kNStepAdded = 0x13ba1c, kNStepAngle = 0x13ba24, kNDialStepped = 0x13ba44, kTensFixed = 0x13bb50, kTensUpDouble = 0x13bb80, kTensUpScaled = 0x13bb90, kTensUpAngle = 0x13bb98, kTensJumped = 0x13bbbc, kTensDownDouble = 0x13bbdc, kTensDownScaled = 0x13bbec, kTensDownAngle = 0x13bbf4, kTensStepDouble = 0x13bc18, kTensStepAdded = 0x13bc28, kTensStepAngle = 0x13bc30, kEightsFromTensDouble = 0x13bc78, kEightsFromTensScaled = 0x13bc88, kEightsFromTensAdded = 0x13bc98, kEightsFromTensAngle = 0x13bca0, kEightsUpDouble = 0x13bcc8, kEightsUpScaled = 0x13bcd8, kEightsUpAngle = 0x13bce0, kEightsJumped = 0x13bd0c, kEightsDownDouble = 0x13bd28, kEightsDownScaled = 0x13bd38, kEightsDownAngle = 0x13bd40, kEightsStepDouble = 0x13bd64, kEightsStepAdded = 0x13bd74, kEightsStepAngle = 0x13bd7c, kEightsStepped = 0x13bd9c, kEightsSecondDouble = 0x13bdbc, kEightsSecondAdded = 0x13bdcc, kEightsSecondAngle = 0x13bdd4, kFoursFromEightsDouble = 0x13be24, kFoursFromEightsScaled = 0x13be34, kFoursFromEightsAdded = 0x13be44, kFoursUpDouble = 0x13be60, kFoursUpScaled = 0x13be70, kFoursUpAngle = 0x13be78, kFoursJumped = 0x13be9c, kFoursDownDouble = 0x13beb8, kFoursDownScaled = 0x13bec8, kFoursDownAngle = 0x13bed0, kFoursStepDouble = 0x13bef4, kFoursStepAdded = 0x13bf04, kFoursStepAngle = 0x13bf0c, kDialStepped = 0x13bf2c, kOnesFromFoursDouble = 0x13bf6c, kOnesFromFoursScaled = 0x13bf7c, kOnesFromFoursAdded = 0x13bf8c, kOnesUpDouble = 0x13bfa4, kOnesUpScaled = 0x13bfb4, kOnesUpAngle = 0x13bfbc, kOnesJumped = 0x13bfe0, kOnesDownDouble = 0x13bff8, kOnesDownScaled = 0x13c008, kOnesDownAngle = 0x13c010, kOnesStepDouble = 0x13c034, kOnesStepAdded = 0x13c044, kOnesStepAngle = 0x13c04c, kOnesStepped = 0x13c06c, kCountEntries = 0x13bad8
     };
+    const RegVar livesNow{call, v0}; // v0, role 3,7,14,19,34
+    const RegVar singleDigit{call, v0}; // v0, role 37
+    const RegVar ownVehicle{call, a2}; // a2, role 1
+    const RegVar shellBase{call, t0}; // t0, role 1
     const RegVar onSelection{call, s1}; // s1
     const RegVar enemiesLeft{call, s2}; // s2
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
@@ -4533,8 +4575,8 @@ TMB_ROUTINE(0x13b880, "updateCounters__3Hud", calls, none)
             call.leave(v1, gameMode);
             call.leave(a0, shellUpper);
             call.leave(a1, playerIndex);
-            call.leave(a2, vehicle);
-            call.leave(t0, shell);
+            ownVehicle = vehicle;
+            shellBase = shell;
             call.leave64(s0, hudArg);
             enemiesLeft = 0;
         }
@@ -4549,11 +4591,11 @@ TMB_ROUTINE(0x13b880, "updateCounters__3Hud", calls, none)
         const uint32_t playerOffset = playerIndex << 2;
         const uint32_t livesBase = shellUpper + playerOffset;
         const uint32_t playerLives = element<&ShellInfo::playerLives>(livesBase + 0x2370);
-        call.leave(v0, playerLives);
+        livesNow = playerLives;
     }
     {
         const uint32_t lastLives = as<Hud>(self)->lastLives;
-        livesRose = static_cast<int64_t>(wide(lastLives)) < static_cast<int64_t>(call.reg64(v0));
+        livesRose = static_cast<int64_t>(wide(lastLives)) < static_cast<int64_t>(livesNow.full());
         call.leave(t1, lastLives);
     }
     {
@@ -4564,9 +4606,9 @@ TMB_ROUTINE(0x13b880, "updateCounters__3Hud", calls, none)
     }
     {
         const uint64_t shellOffset = call.reg64(v0) | 0x8000ull;
-        shellUpper2 = call.reg(t0) + static_cast<uint32_t>(shellOffset);
+        shellUpper2 = shellBase + static_cast<uint32_t>(shellOffset);
         gameMode2 = fieldAt<&ShellInfo::gameMode>(shellUpper2 + 0x235c);
-        playerIndex2 = as<Vehicle>(call.reg(a2))->playerIndex;
+        playerIndex2 = as<Vehicle>(ownVehicle)->playerIndex;
         call.leave64(v0, shellOffset);
         call.leave(v1, gameMode2);
         call.leave(a0, 4);
@@ -4583,10 +4625,10 @@ TMB_ROUTINE(0x13b880, "updateCounters__3Hud", calls, none)
         const uint32_t playerOffset2 = playerIndex2 << 2;
         const uint32_t livesBase2 = shellUpper2 + playerOffset2;
         const uint32_t playerLives2 = element<&ShellInfo::playerLives>(livesBase2 + 0x2370);
-        call.leave(v0, playerLives2);
+        livesNow = playerLives2;
     }
     {
-        const uint32_t integer7 = 2u - call.reg(v0);
+        const uint32_t integer7 = 2u - livesNow;
         if (call.callGuest(8, kLitodp, kNUpDouble, {argIn(a0, integer7)})) return;
     }
 nUpDouble:
@@ -4635,9 +4677,9 @@ checkNDown:
         const uint32_t playerOffset3 = playerIndex3 << 2;
         const uint32_t livesBase3 = shellUpper3 + playerOffset3;
         const uint32_t playerLives3 = element<&ShellInfo::playerLives>(livesBase3 + 0x2370);
-        call.leave(v0, playerLives3);
+        livesNow = playerLives3;
     }
-    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(t1)));
+    call.leave(v0, static_cast<int64_t>(livesNow.full()) < static_cast<int64_t>(call.reg64(t1)));
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x10000);
@@ -4665,10 +4707,10 @@ checkNDown:
         const uint32_t playerOffset4 = playerIndex4 << 2;
         const uint32_t livesBase4 = shellUpper4 + playerOffset4;
         const uint32_t playerLives4 = element<&ShellInfo::playerLives>(livesBase4 + 0x2370);
-        call.leave(v0, playerLives4);
+        livesNow = playerLives4;
     }
     {
-        const uint32_t integer8 = 2u - call.reg(v0);
+        const uint32_t integer8 = 2u - livesNow;
         if (call.callGuest(8, kLitodp, kNDownDouble, {argIn(a0, integer8)})) return;
     }
 nDownDouble:
@@ -4790,10 +4832,10 @@ byEntries:
             else
             {
                 // type: a1 ShellInfo 0x18000
-                call.leave(v0, element<&ShellInfo::playerLives>(call.reg(a1) + 0x2378));
+                livesNow = element<&ShellInfo::playerLives>(call.reg(a1) + 0x2378);
             }
             {
-                const uint32_t hasLives = 0 < static_cast<int64_t>(call.reg64(v0));
+                const uint32_t hasLives = 0 < static_cast<int64_t>(livesNow.full());
                 const uint32_t nextLivesAt = call.reg(a0) + 4;
                 entriesLeft = call.reg(v1) - 0x1;
                 const uint32_t aliveCount = hasLives + enemiesLeft;
@@ -4825,9 +4867,9 @@ byRange:
     }
     if (wide(gameMode8) == 0)
         enemiesLeft.setFull(1ull);
-    call.leave(v0, static_cast<int64_t>(enemiesLeft.full()) < 10);
+    singleDigit = static_cast<int64_t>(enemiesLeft.full()) < 10;
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = singleDigit.full() != 0;
         call.leave(v0, static_cast<int64_t>(enemiesLeft.full()) < 8);
         if (c)
             goto notTens;
@@ -5478,6 +5520,13 @@ TMB_ROUTINE(0x13acb0, "ParseHudElements__FiiP9_hierhead", calls, none)
     {
         kCsCreate = 0x1d4e58, kHierCsAddToCsList = 0x1d4eb8, kHierSetCsEpNode = 0x1d4ed8, kRadarCsMade = 0x13ad3c, kRadarCsSet = 0x13ad60, kWeaponCsMade = 0x13ada8, kWeaponCsSet = 0x13adcc, kWeaponFourPlayerCsMade = 0x13ae00, kWeaponFourPlayerCsSet = 0x13ae24
     };
+    const RegVar playerInRange{call, v0}; // v0, role 4,10,16
+    const RegVar radarCs{call, v0}; // v0, role 7
+    const RegVar weaponCs{call, v0}; // v0, role 13
+    const RegVar weaponCs4p{call, v0}; // v0, role 17
+    const RegVar elementId{call, a0}; // a0, role 0
+    const RegVar playerNumber{call, a1}; // a1, role 0
+    const RegVar barPlayerOffset{call, a1}; // a1, role 15,17,19,21
     const RegVar hierHead{call, s1}; // s1
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -5508,9 +5557,9 @@ TMB_ROUTINE(0x13acb0, "ParseHudElements__FiiP9_hierhead", calls, none)
         const uint32_t shell = sdata->shell;
         const uint32_t shellUpper = shell + 0x18000u;
         const uint64_t hier = call.reg64(a2);
-        const uint32_t idIndex = call.reg(a0) - 0x1f41;
+        const uint32_t idIndex = elementId - 0x1f41;
         const uint32_t numPlayers = fieldAt<&ShellInfo::numPlayers>(shellUpper + 0x2360);
-        const uint32_t playerLess2 = call.reg(a1) - 0x2;
+        const uint32_t playerLess2 = playerNumber - 0x2;
         idInTable = wide(idIndex) < 0xd8ull;
         fewerThan3 = static_cast<int64_t>(wide(numPlayers)) < 3;
         call.leave(v0, idInTable);
@@ -5522,7 +5571,7 @@ TMB_ROUTINE(0x13acb0, "ParseHudElements__FiiP9_hierhead", calls, none)
         hierHead.setFull(hier);
     }
     if (wide(fewerThan3) != 0)
-        call.leave64(s0, call.reg64(a1));
+        call.leave64(s0, playerNumber.full());
     if (wide(idInTable) == 0)
         goto done;
     {
@@ -5540,9 +5589,9 @@ TMB_ROUTINE(0x13acb0, "ParseHudElements__FiiP9_hierhead", calls, none)
         return;
     }
 radar:
-    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(a3)));
+    playerInRange = static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(a3));
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = playerInRange.full() != 0;
         call.leave(v0, 0x10000);
         if (!c)
         {
@@ -5572,9 +5621,9 @@ radarCsMade:
         // hudRadarCS;
         const uint32_t radarCsAt = call.reg(s0) + sym::hudRadarCS.address;
         const uint64_t node = hierHead.full();
-        element<&GameData::hudRadarCS>(radarCsAt) = call.reg(v0);
+        element<&GameData::hudRadarCS>(radarCsAt) = radarCs;
         // type: v0 HierCsPool
-        as<HierCsPool>(call.reg(v0))->drawMe = 1u;
+        as<HierCsPool>(radarCs)->drawMe = 1u;
         const uint32_t hudRadarCS2 = element<&GameData::hudRadarCS>(radarCsAt);
         call.leave(v1, sym::hudRadarCS.address);
         call.leave(a0, hudRadarCS2);
@@ -5588,9 +5637,9 @@ radarCsSet:
     call.jumpGuest(kHierCsAddToCsList);
     return;
 weapon:
-    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(a3)));
+    playerInRange = static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(a3));
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = playerInRange.full() != 0;
         call.leave(v0, 0x10000);
         if (!c)
         {
@@ -5620,9 +5669,9 @@ weaponCsMade:
         // hudWeaponCS;
         const uint32_t weaponCsAt = call.reg(s0) + sym::hudWeaponCS.address;
         const uint64_t node2 = hierHead.full();
-        element<&GameData::hudWeaponCS>(weaponCsAt) = call.reg(v0);
+        element<&GameData::hudWeaponCS>(weaponCsAt) = weaponCs;
         // type: v0 HierCsPool
-        as<HierCsPool>(call.reg(v0))->drawMe = 1u;
+        as<HierCsPool>(weaponCs)->drawMe = 1u;
         const uint32_t hudWeaponCS2 = element<&GameData::hudWeaponCS>(weaponCsAt);
         call.leave(v1, sym::hudWeaponCS.address);
         call.leave(a0, hudWeaponCS2);
@@ -5636,9 +5685,9 @@ weaponCsSet:
     call.jumpGuest(kHierCsAddToCsList);
     return;
 weaponFourPlayer:
-    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(a3)));
+    playerInRange = static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(a3));
     call.leave64(ra, as<ParseHudElementsFrame>(call.sp())->savedRa);
-    if (call.reg64(v0) == 0)
+    if (playerInRange.full() == 0)
         goto doneKeepRa;
     if (call.reg64(a2) != 0)
     {
@@ -5654,9 +5703,9 @@ weaponFourPlayerCsMade:
         // hudWeaponCS;
         const uint32_t weaponCsAt2 = call.reg(s0) + sym::hudWeaponCS.address;
         const uint64_t node3 = hierHead.full();
-        element<&GameData::hudWeaponCS>(weaponCsAt2) = call.reg(v0);
+        element<&GameData::hudWeaponCS>(weaponCsAt2) = weaponCs4p;
         // type: v0 HierCsPool
-        as<HierCsPool>(call.reg(v0))->drawMe = 1u;
+        as<HierCsPool>(weaponCs4p)->drawMe = 1u;
         const uint32_t hudWeaponCS3 = element<&GameData::hudWeaponCS>(weaponCsAt2);
         call.leave(v1, sym::hudWeaponCS.address);
         call.leave(a0, hudWeaponCS3);
@@ -6428,11 +6477,11 @@ healthBar:
         call.leave(a1, 0xa00);
         game58 = sdata->game;
         call.leave(v0, game58);
-        call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
+        barPlayerOffset.setFull(bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
         {
             const uint32_t vuData = as<hierobject>(hierHead)->vuData;
             const uint32_t vu1ObjData = vuData + 0x20;
-            const uint32_t barHudBase = game58 + call.reg(a1);
+            const uint32_t barHudBase = game58 + barPlayerOffset;
             const uint32_t hud = barHudBase + 0x1a8000u;
             {
                 as<Hud>(hud + 0x3e50)->healthBar = hierHead;
@@ -6482,11 +6531,11 @@ turboBar:
         call.leave(a1, 0xa00);
         game60 = sdata->game;
         call.leave(v0, game60);
-        call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
+        barPlayerOffset.setFull(bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
         {
             const uint32_t vuData2 = as<hierobject>(hierHead)->vuData;
             const uint32_t vu1ObjData2 = vuData2 + 0x20;
-            const uint32_t barHudBase2 = game60 + call.reg(a1);
+            const uint32_t barHudBase2 = game60 + barPlayerOffset;
             const uint32_t hud2 = barHudBase2 + 0x1a8000u;
             {
                 as<Hud>(hud2 + 0x3e50)->turboBar = hierHead;
@@ -6536,11 +6585,11 @@ energyBar:
         call.leave(a1, 0xa00);
         game62 = sdata->game;
         call.leave(v0, game62);
-        call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
+        barPlayerOffset.setFull(bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
         {
             const uint32_t vuData3 = as<hierobject>(hierHead)->vuData;
             const uint32_t vu1ObjData3 = vuData3 + 0x20;
-            const uint32_t barHudBase3 = game62 + call.reg(a1);
+            const uint32_t barHudBase3 = game62 + barPlayerOffset;
             const uint32_t hud3 = barHudBase3 + 0x1a8000u;
             {
                 as<Hud>(hud3 + 0x3e50)->energyBar = hierHead;
@@ -6591,11 +6640,11 @@ enemyHealthBar:
             call.leave(a1, 0xa00);
             game64 = sdata->game;
             call.leave(v0, game64);
-            call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
+            barPlayerOffset.setFull(bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
             {
                 const uint32_t vuData4 = as<hierobject>(hierHead)->vuData;
                 const uint32_t vu1ObjData4 = vuData4 + 0x20;
-                const uint32_t barHudBase4 = game64 + call.reg(a1);
+                const uint32_t barHudBase4 = game64 + barPlayerOffset;
                 const uint32_t hud4 = barHudBase4 + 0x1a8000u;
                 {
                     as<Hud>(hud4 + 0x3e50)->enemyHealthBar = hierHead;
@@ -6649,6 +6698,8 @@ TMB_ROUTINE(0x1418a8, "build4PEnergyBar__3HudP6QwDataiiii", calls, none)
     {
         kViewGetCurView = 0x1fd230, kTagRegs = 0x551, kRed = 0x89, kGreen = 0x44, kAlpha = 0x20, kSpriteZ = 0xffff28, kViewGetCenter = 0x1fddb0, kViewGetWH = 0x1fddd8, kGotView = 0x141930, kGotCenter = 0x141940, kGotViewAgain = 0x141948, kGotSize = 0x141958, kDivide = 0x141904
     };
+    const RegVar packetQwCount{call, v0}; // v0, role 2
+    const RegVar energyPositive{call, a0}; // a0, role 2
     const RegVar barWidth{call, s3}; // s3, role 1
     const RegVar emptyWidth{call, s3}; // s3, role 2
     const RegVar self{call, s0}; // s0
@@ -6706,10 +6757,10 @@ TMB_ROUTINE(0x1418a8, "build4PEnergyBar__3HudP6QwDataiiii", calls, none)
         bozo_break(call.ram, call.ctx, call.rt, 0x7);
     }
 divide:
-    call.leave(a0, static_cast<int64_t>(call.reg64(t2)) < static_cast<int64_t>(call.reg64(a0)));
-    call.leave(v0, as<Hud>(self)->qwCount);
+    energyPositive = static_cast<int64_t>(call.reg64(t2)) < static_cast<int64_t>(call.reg64(a0));
+    packetQwCount = as<Hud>(self)->qwCount;
     bozo::div(ctx->hi, ctx->lo, barFill, call.reg(v1));
-    call.leave(v0, call.reg(v0) + 1);
+    call.leave(v0, packetQwCount + 1);
     as<Hud>(self)->qwCount = call.reg(v0);
     barFill.setFull(ctx->lo);
     {
@@ -6720,7 +6771,7 @@ divide:
     }
     if (wide(overMax) != 0)
         barFill.setFull(call.reg64(t0));
-    if (call.reg64(a0) == 0)
+    if (energyPositive.full() == 0)
         barFill.setFull(0);
     if (call.callGuest(8, kViewGetCurView, kGotView)) return;
 gotView:
@@ -7106,6 +7157,9 @@ TMB_ROUTINE(0x1415a0, "build4PHealthBar__3HudP6QwDataiiii", calls, none)
     {
         kViewGetCurView = 0x1fd230, kTagRegs = 0x551, kViewGetCenter = 0x1fddb0, kViewGetWH = 0x1fddd8, kCompareDoubles = 0x218540, kFloatToDouble = 0x219b38, kQuarterConverted = 0x141638, kQuarterCompared = 0x141648, kHalfConverted = 0x141664, kHalfCompared = 0x141674, kGotView = 0x1416b0, kGotCenter = 0x1416c0, kGotViewAgain = 0x1416c8, kGotSize = 0x1416d8, kFraction = 0x14162c, kAboveQuarter = 0x14165c, kAboveHalf = 0x14168c, kStoreColor = 0x141694, kColored = 0x141750, kAlpha = 0x14178c
     };
+    const RegVar quarterCompare{call, v0}; // v0, role 4
+    const RegVar halfCompare{call, v0}; // v0, role 7
+    const RegVar barHeight{call, t1}; // t1, role 0
     const RegVar fillLength{call, s2}; // s2, role 1,2,3
     const RegVar self{call, s0}; // s0
     const RegVar packet{call, s1}; // s1
@@ -7151,7 +7205,7 @@ TMB_ROUTINE(0x1415a0, "build4PHealthBar__3HudP6QwDataiiii", calls, none)
     }
     call.open64(0x90, {{s5, 0x60}, {s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}, {ra, 0x70}});
     {
-        heightLess4 = call.reg(t1) - 0x4;
+        heightLess4 = barHeight - 0x4;
         f[0] = bozo::ps2f::fromInt(heightLess4);
         const uint64_t width2 = call.reg64(t0);
         const uint64_t xArg = call.reg64(a2);
@@ -7205,7 +7259,7 @@ quarterConverted:
     }
 quarterCompared:
     {
-        const bool c = static_cast<int64_t>(call.reg64(v0)) >= 0;
+        const bool c = static_cast<int64_t>(quarterCompare.full()) >= 0;
         call.leave(v0, 0xcc);
         if (!c)
         {
@@ -7225,7 +7279,7 @@ halfConverted:
     }
 halfCompared:
     {
-        const bool c = static_cast<int64_t>(call.reg64(v0)) >= 0;
+        const bool c = static_cast<int64_t>(halfCompare.full()) >= 0;
         call.leave(v0, 0x4a);
         if (!c)
         {
@@ -7435,6 +7489,12 @@ TMB_ROUTINE(0x13e140, "BuildSeparator__3HudP6QwData", calls, none)
     {
         kViewGetCurView = 0x1fd230, kTagRegs = 0x551, kAlpha = 0x80, kViewIsRearLargeActive = 0x1fdc40, kViewGetCenter = 0x1fddb0, kViewGetWH = 0x1fddd8, kViewGetScreenDisplay = 0x1fe510, kGotDisplay = 0x13e178, kGotFirstView = 0x13e18c, kGotView = 0x13e1dc, kGotCenter = 0x13e1ec, kGotViewAgain = 0x13e1f4, kGotSize = 0x13e204, kRearChecked = 0x13e268, kRearCheckedAgain = 0x13e33c, kRearTop = 0x13e280, kBottomEdge = 0x13e284, kNotDisplay2 = 0x13e2a0, kOtherDisplay = 0x13e2d0, kFirstCorner = 0x13e2d4, kBottom = 0x13e358, kSecondCorner = 0x13e364, kDone = 0x13e3bc
     };
+    const RegVar curView{call, v0}; // v0, role 2
+    const RegVar rearLarge{call, v0}; // v0, role 10,20
+    const RegVar packetQwCount{call, v0}; // v0, role 16
+    const RegVar sepHeight{call, v0}; // v0, role 21
+    const RegVar halfSepWidth{call, v1}; // v1, role 14
+    const RegVar qwCountAgain{call, v1}; // v1, role 19
     const RegVar firstCornerY{call, s2}; // s2, role 1,2,3,4
     const RegVar secondCornerY{call, s2}; // s2, role 5,6
     const RegVar displayIndex{call, s3}; // s3, role 1
@@ -7497,7 +7557,7 @@ gotDisplay:
      if (call.callGuest(8, kViewGetCurView, kGotFirstView)) return;
 gotFirstView:
     call.leave64(ra, as<HudBuildSeparatorFrame>(call.sp())->savedRa);
-    if (call.reg64(v0) != 0)
+    if (curView.full() != 0)
         goto done;
     {
         const uint32_t qwCount = as<Hud>(self)->qwCount;
@@ -7565,7 +7625,7 @@ gotSize:
     if (call.callGuest(8, kViewIsRearLargeActive, kRearChecked)) return;
 rearChecked:
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = rearLarge.full() == 0;
         call.leave(v0, as<HudBuildSeparatorFrame>(call.sp())->height);
         if (c)
             goto bottomEdge;
@@ -7624,13 +7684,13 @@ notDisplay2:
 otherDisplay:
     call.leave(a3, as<HudBuildSeparatorFrame>(call.sp())->centerX);
 firstCorner:
-    call.leave(v0, as<Hud>(self)->qwCount);
-    call.leave(v1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(t0)) >> 1));
+    packetQwCount = as<Hud>(self)->qwCount;
+    halfSepWidth = static_cast<uint32_t>(static_cast<int32_t>(call.reg(t0)) >> 1);
     call.ctx->r[t0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
     {
         const uint32_t firstXFixed = firstCornerX << 4;
-        const uint32_t cornerQwOffset = call.reg(v0) << 4;
-        const uint32_t rightX2 = call.reg(a3) + call.reg(v1);
+        const uint32_t cornerQwOffset = packetQwCount << 4;
+        const uint32_t rightX2 = call.reg(a3) + halfSepWidth;
         const uint32_t cornerQwSlot = cornerQwOffset + packet;
         const uint32_t firstYFixed = firstCornerY << 4;
         call.leave(v0, cornerQwSlot);
@@ -7660,13 +7720,13 @@ firstCorner:
     }
 rearCheckedAgain:
     {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, as<HudBuildSeparatorFrame>(call.sp())->height);
+        const bool c = rearLarge.full() == 0;
+        sepHeight = as<HudBuildSeparatorFrame>(call.sp())->height;
         if (!c)
         {
             {
                 const uint32_t centerY4 = as<HudBuildSeparatorFrame>(call.sp())->centerY;
-                const uint32_t halfHeight4 = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 1);
+                const uint32_t halfHeight4 = static_cast<uint32_t>(static_cast<int32_t>(sepHeight) >> 1);
                 const uint32_t topY3 = centerY4 - halfHeight4;
                 const uint32_t bandBottomY = topY3 + 2;
                 call.leave(v0, halfHeight4);
@@ -7685,12 +7745,12 @@ bottom:
         secondCornerY = bottomY2;
     }
 secondCorner:
-    call.leave(v1, as<Hud>(self)->qwCount);
+    qwCountAgain = as<Hud>(self)->qwCount;
     call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
     {
         const uint32_t secondXFixed = secondCornerX << 4;
         const uint32_t secondYFixed = secondCornerY << 4;
-        const uint32_t cornerQwOffset2 = call.reg(v1) << 4;
+        const uint32_t cornerQwOffset2 = qwCountAgain << 4;
         const uint32_t cornerQwSlot2 = cornerQwOffset2 + packet;
         call.leave(v1, cornerQwSlot2);
         call.leave64(a0, 0xffff28ull);
@@ -8336,6 +8396,9 @@ TMB_ROUTINE(0x140aa8, "BuildChargeUpBar__3HudP6QwData", calls, none)
     {
         kSmoothEasyIn = 0x1ee1c8, kTagRegs = 0x551, kAlpha = 0x30, kBarLength = 0x6c, kFlashPeriod = 0x1e, kViewGetCurView = 0x1fd230, kViewGetCenter = 0x1fddb0, kViewGetWH = 0x1fddd8, kRedEased = 0x140b48, kGreenEased = 0x140b8c, kGreenEasedFlashing = 0x140bc0, kGotView = 0x140c08, kGotCenter = 0x140c18, kGotViewAgain = 0x140c20, kGotSize = 0x140c30, kDivide = 0x140ae8, kAbove50 = 0x140b18, kAbove75 = 0x140b64, kAbove85 = 0x140ba0, kRemainder = 0x140be4, kNoFlash = 0x140bfc, kDraw = 0x140c00, kColor = 0x140cc8, kCorners = 0x140d14
     };
+    const RegVar chargeBelow75{call, v0}; // v0, role 3
+    const RegVar packetQwCount{call, v0}; // v0, role 18
+    const RegVar chargeBelow50{call, v1}; // v1, role 3
     const RegVar self{call, s0}; // s0
     const RegVar qwList{call, s1}; // s1
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -8417,9 +8480,9 @@ divide:
     bozo::div(ctx->hi1, ctx->lo1, call.reg(a0), call.reg(v0));
     call.leave64(a1, ctx->lo);
     call.leave64(s2, ctx->lo1);
-    call.leave(v1, static_cast<int64_t>(call.reg64(a1)) < 50);
+    chargeBelow50 = static_cast<int64_t>(call.reg64(a1)) < 50;
     call.leave(v0, 0xff);
-    if (call.reg64(v1) != 0)
+    if (chargeBelow50.full() != 0)
     {
         as<Hud>(self)->chargeUpRed = 0;
         as<Hud>(self)->chargeUpGreen = 0xffu;
@@ -8428,9 +8491,9 @@ divide:
         goto draw;
     }
 above50:
-    call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 75);
+    chargeBelow75 = static_cast<int64_t>(call.reg64(a1)) < 75;
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = chargeBelow75.full() == 0;
         call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 85);
         if (c)
             goto above75;
@@ -8597,11 +8660,11 @@ gotSize:
         }
     }
 corners:
-    call.leave(v0, as<Hud>(self)->qwCount);
+    packetQwCount = as<Hud>(self)->qwCount;
     call.ctx->r[a0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
     {
         const uint32_t centerX = as<HudBuildChargeUpBarFrame>(call.sp())->centerX;
-        const uint32_t cornerQwOffset = call.reg(v0) << 4;
+        const uint32_t cornerQwOffset = packetQwCount << 4;
         const uint32_t height = as<HudBuildChargeUpBarFrame>(call.sp())->height;
         const uint32_t cornerQwSlot = cornerQwOffset + qwList;
         const uint32_t centerXMinus54 = centerX - 0x36;
@@ -9068,6 +9131,15 @@ TMB_ROUTINE(0x141af0, "BuildHealthBar__3HudP6QwDataiiiiP7Vehicle", calls, none)
     {
         kViewGetCurView = 0x1fd230, kTagRegs = 0x551, kAlpha = 0x40, kSpecialMode = 0x14, kSpecialKind = 0x200, kViewGetCenter = 0x1fddb0, kViewGetWH = 0x1fddd8, kCompareDoubles = 0x218540, kFloatToDouble = 0x219b38, kQuarterConverted = 0x141c2c, kQuarterCompared = 0x141c3c, kHalfConverted = 0x141c58, kHalfCompared = 0x141c68, kGotView = 0x141cd0, kGotCenter = 0x141ce0, kGotViewAgain = 0x141ce8, kGotSize = 0x141cf8, kDivide = 0x141b9c, kHealth = 0x141bcc, kHealthLength = 0x141bd0, kHealthFraction = 0x141c20, kColor = 0x141c24, kAboveQuarter = 0x141c50, kAboveHalf = 0x141c80, kDraw = 0x141c88, kBarColor = 0x141e68, kBarCorners = 0x141e88
     };
+    const RegVar quarterCompare{call, v0}; // v0, role 7
+    const RegVar halfCompare{call, v0}; // v0, role 10
+    const RegVar qwOffset{call, v0}; // v0, role 22
+    const RegVar packetQwCount{call, v0}; // v0, role 24
+    const RegVar targetKind{call, v1}; // v1, role 3
+    const RegVar scaledHealth{call, v1}; // v1, role 6
+    const RegVar hasHealth{call, a0}; // a0, role 2
+    const RegVar bossBase{call, a2}; // a2, role 1
+    const RegVar healthVehicle{call, t2}; // t2, role 0
     const RegVar fillLength{call, s4}; // s4, role 1,2,3,4,5,6
     const RegVar barOffsetX{call, s6}; // s6, role 1
     const RegVar barOffsetY{call, s7}; // s7, role 1
@@ -9156,20 +9228,20 @@ TMB_ROUTINE(0x141af0, "BuildHealthBar__3HudP6QwDataiiiiP7Vehicle", calls, none)
             const uint32_t specialKind = kSpecialKind;
             call.leave(v0, specialKind);
             call.leave(v1, cs);
-            call.leave(a2, finalBossBase);
+            bossBase = finalBossBase;
         }
         if (wide(cs) == 0)
             goto health;
-        call.leave(v1, as<Vehicle>(call.reg(t2))->vehicleKind);
+        targetKind = as<Vehicle>(healthVehicle)->vehicleKind;
         {
-            const bool c = call.reg64(v1) != call.reg64(v0);
+            const bool c = targetKind.full() != call.reg64(v0);
             call.leave(v1, barWidth - 0x4);
             if (c)
                 goto healthLength;
         }
-        call.leave(a0, fieldAt<&FinalBoss::health>(call.reg(a2) + 0x343c));
+        call.leave(a0, fieldAt<&FinalBoss::health>(bossBase + 0x343c));
         call.leave(a1, barWidth - 0x4);
-        call.leave(v0, fieldAt<&FinalBoss::initialHealth>(call.reg(a2) + 0x3438));
+        call.leave(v0, fieldAt<&FinalBoss::initialHealth>(bossBase + 0x3438));
         call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(a0)));
         call.leave(a2, 0);
         f[1] = call.reg(a0);
@@ -9182,29 +9254,29 @@ TMB_ROUTINE(0x141af0, "BuildHealthBar__3HudP6QwDataiiiiP7Vehicle", calls, none)
     divide:
         f[0] = call.reg(v0);
         f[0] = bozo::ps2f::fromInt(f[0]);
-        call.leave(a0, static_cast<int64_t>(call.reg64(a2)) < static_cast<int64_t>(call.reg64(a0)));
+        hasHealth = static_cast<int64_t>(call.reg64(a2)) < static_cast<int64_t>(call.reg64(a0));
         bozo::div(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0));
         fraction = bozo::fdiv(ctx, f[1], f[0]);
-        call.leave64(v1, ctx->lo);
+        scaledHealth.setFull(ctx->lo);
         {
-            const uint32_t barLen = call.reg(v1) + 1;
+            const uint32_t barLen = scaledHealth + 1;
             overMaxLen = static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(wide(barLen));
             call.leave(v0, overMaxLen);
             fillLength = barLen;
         }
         if (wide(overMaxLen) != 0)
             fillLength.setFull(call.reg64(a1));
-        if (call.reg64(a0) == 0)
+        if (hasHealth.full() == 0)
             fillLength.setFull(0);
         goto color;
     }
 health:
     call.leave(v1, barWidth - 0x4);
 healthLength:
-    f[12] = as<Vehicle>(call.reg(t2))->health;
+    f[12] = as<Vehicle>(healthVehicle)->health;
     f[0] = call.reg(v1);
     f[0] = bozo::ps2f::fromInt(f[0]);
-    healthMax = as<Vehicle>(call.reg(t2))->maxHealth;
+    healthMax = as<Vehicle>(healthVehicle)->maxHealth;
     call.leave(at, 0x3f800000); // 1.0f
     f[2] = 0x3f800000u;
     f[0] = bozo::fmul(ctx, f[0], f[12]);
@@ -9241,7 +9313,7 @@ quarterConverted:
     }
 quarterCompared:
     {
-        const bool c = static_cast<int64_t>(call.reg64(v0)) >= 0;
+        const bool c = static_cast<int64_t>(quarterCompare.full()) >= 0;
         call.leave(v0, 0xff);
         if (!c)
         {
@@ -9261,7 +9333,7 @@ halfConverted:
     }
 halfCompared:
     {
-        const bool c = static_cast<int64_t>(call.reg64(v0)) >= 0;
+        const bool c = static_cast<int64_t>(halfCompare.full()) >= 0;
         call.leave(v0, 0xff);
         if (!c)
         {
@@ -9411,11 +9483,11 @@ gotSize:
     }
     {
         const bool c = wide(healthBarBlack) == 0;
-        call.leave(v0, qwCount30 << 4);
+        qwOffset = qwCount30 << 4;
         if (!c)
         {
             {
-                const uint32_t qwData11 = call.reg(v0) + qwList;
+                const uint32_t qwData11 = qwOffset + qwList;
                 as<QwData>(qwData11)->word0 = 0;
                 const uint32_t qwCount14 = as<Hud>(self)->qwCount;
                 const uint32_t qwOffset14 = qwCount14 << 4;
@@ -9452,14 +9524,14 @@ barCorners:
         as<QwData>(qwData14)->word3 = call.reg(t2);
         as<Hud>(self)->qwCount = qwCount32;
         const uint32_t qwCount18 = as<Hud>(self)->qwCount;
-        call.leave(v0, qwCount18);
+        packetQwCount = qwCount18;
         call.leave(v1, qwCount32);
     }
     call.ctx->r[a0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
     {
         const uint32_t halfWidth2 = static_cast<uint32_t>(static_cast<int32_t>(call.reg(t3)) >> 1);
         const uint32_t emptyWidth = barWidth - fillLength;
-        const uint32_t barQwOffset = call.reg(v0) << 4;
+        const uint32_t barQwOffset = packetQwCount << 4;
         const uint32_t viewLeft2 = call.reg(t4) - halfWidth2;
         const uint32_t barQwSlot = barQwOffset + qwList;
         const uint32_t barShift = barOffsetX + emptyWidth;
@@ -9577,6 +9649,9 @@ TMB_ROUTINE(0x140df8, "BuildOverheatBar__3HudP6QwData", calls, none)
     {
         kSmoothEasyIn = 0x1ee1c8, kTagRegs = 0x551, kAlpha = 0x30, kFlashPeriod = 0x1e, kViewGetCurView = 0x1fd230, kViewGetCenter = 0x1fddb0, kViewGetWH = 0x1fddd8, kViewGetScreenDisplay = 0x1fe510, kGotDisplay = 0x140e34, kCoolEased = 0x140e88, kWarmRedEased = 0x140ed8, kHotRedEased = 0x140f1c, kGreenEased = 0x140f44, kOverheatEased = 0x140f78, kGotView = 0x141000, kGotCenter = 0x141010, kGotViewAgain = 0x141018, kGotSize = 0x141028, kDivide = 0x140e54, kAbove50 = 0x140ea4, kAbove75 = 0x140eec, kEaseGreen = 0x140f2c, kAbove85 = 0x140f58, kRemainder = 0x140f9c, kNoFlash = 0x140fb4, kDraw = 0x140fb8, kNotDisplay2 = 0x1410a4, kLow = 0x1410ac, kPlaced = 0x1410c8, kFrame = 0x1410cc, kColor = 0x141208, kLight = 0x141254
     };
+    const RegVar packetQwCount{call, v0}; // v0, role 30
+    const RegVar heatPercent{call, v1}; // v1, role 4
+    const RegVar belowHalf{call, a0}; // a0, role 3
     const RegVar displayMode{call, s2}; // s2, role 1
     const RegVar self{call, s0}; // s0
     const RegVar packet{call, s1}; // s1
@@ -9677,10 +9752,10 @@ gotDisplay:
     }
 divide:
     bozo::div(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0));
-    call.leave64(v1, ctx->lo);
-    call.leave(a0, static_cast<int64_t>(call.reg64(v1)) < 50);
-    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 75);
-    if (call.reg64(a0) != 0)
+    heatPercent.setFull(ctx->lo);
+    belowHalf = static_cast<int64_t>(heatPercent.full()) < 50;
+    call.leave(v0, static_cast<int64_t>(heatPercent.full()) < 75);
+    if (belowHalf.full() != 0)
     {
         easeCurrent = as<Hud>(self)->overheatRed;
         easeCurrent = bozo::ps2f::fromInt(easeCurrent);
@@ -10036,12 +10111,12 @@ frame:
         }
     }
 light:
-    call.leave(v0, as<Hud>(self)->qwCount);
+    packetQwCount = as<Hud>(self)->qwCount;
     call.ctx->r[v1] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
     {
         const uint32_t innerLeft = barLeft + 2;
         const uint32_t innerTop = barTop + 1;
-        const uint32_t innerQwOffset = call.reg(v0) << 4;
+        const uint32_t innerQwOffset = packetQwCount << 4;
         const uint32_t innerLeftFixed = innerLeft << 4;
         const uint32_t innerQwSlot = innerQwOffset + packet;
         const uint32_t innerTopFixed = innerTop << 4;
@@ -10171,6 +10246,33 @@ TMB_ROUTINE(0x13cc90, "updateHUDPosition__3Hud", calls, none)
     {
         kUpdateCounters = 0x13b880, kUpdateEnergyAndTurbo = 0x13c088, kUpdateHealthBar = 0x13c1a8, kUpdateMachineGunOverheat = 0x13c4d0, kUpdateWeaponDisplay = 0x13c5f0, kActivateSpectreLockedOnWarning = 0x171b38, kTerminateSpectreLockedOnWarning = 0x171c08, kMathfAddVector = 0x1daef0, kMathfCopyMatrix = 0x1daff8, kMathfRotMatrixPH = 0x1db180, kMathfRotationFromPointToPoint = 0x1dbd58, kMathfSetFVector = 0x1dc008, kMathfTransform3dTo2d = 0x1dc3a8, kViewGetMat = 0x1fd190, kViewGetTrans = 0x1fd1b0, kViewGetCurView = 0x1fd230, kViewIsRearView = 0x1fdb90, kViewIsRearLargeActive = 0x1fdc40, kViewGetScreenDisplay = 0x1fe510, kAfterViewGetScreenDisplay = 0x13ccf0, kAfterViewGetCurView = 0x13ccf8, kAfterViewIsRearView = 0x13cd28, kAfterViewGetMat = 0x13cdb4, kAfterViewGetTrans = 0x13cdc0, kAfterRadarRearLarge = 0x13ce20, kAfterRadarScreen = 0x13ceec, kAfterWeaponRearLarge = 0x13cfec, kAfterUpdateHealthBar = 0x13d148, kAfterUpdateCounters = 0x13d150, kAfterUpdateEnergyAndTurbo = 0x13d158, kWeaponDisplay = 0x13d160, kAfterUpdateWeaponDisplay = 0x13d168, kAfterAimAngles = 0x13d1e4, kAfterAimMatrix = 0x13d1f4, kAfterAimOffset = 0x13d210, kAfterAimPlace = 0x13d25c, kMarker = 0x13d284, kAfterMarkerOffset = 0x13d2c8, kAfterMarkerLow = 0x13d2e8, kAfterMarkerPlace = 0x13d33c, kAfterMarkerMatrix = 0x13d364, kAfterSpectreAngles = 0x13d3dc, kAfterSpectreMatrix = 0x13d3ec, kAfterSpectreOffset = 0x13d408, kAfterSpectrePlace = 0x13d454, kAfterSpectreCamera = 0x13d47c, kAfterSpectreOn = 0x13d494, kRestoreRa = 0x13d4a4, kHideRearObjects = 0x13cd58, kHidePlayer = 0x13d078, kPlace = 0x13cda8, kRadarOffset = 0x13ce18, kRadarDefault = 0x13ce60, kRadarOffsetSet = 0x13ce68, kPlaceRadar = 0x13ce74, kRoundXDown = 0x13cf28, kRoundY = 0x13cf44, kRoundYDown = 0x13cf6c, kStoreY = 0x13cf7c, kWeaponOffset = 0x13cfe4, kWeaponDefault = 0x13d028, kWeaponOffsetSet = 0x13d030, kPlaceWeapon = 0x13d03c, kNoPlayers = 0x13d104, kShow = 0x13d110, kBars = 0x13d138, kMarkerHeight = 0x13d2a0, kMarkerOffset = 0x13d2c0, kMarkerLow = 0x13d2d0, kPlaceMarker = 0x13d2ec, kSpectre = 0x13d374, kSpectreLocked = 0x13d378, kSpectreWarning = 0x13d3ac, kNoSpectre = 0x13d49c, kRestore = 0x13d4a8
     };
+    const RegVar displayMode{call, v0}; // v0, role 4
+    const RegVar rearView{call, v0}; // v0, role 7
+    const RegVar radarRearLarge{call, v0}; // v0, role 23
+    const RegVar weaponRearLarge{call, v0}; // v0, role 51
+    const RegVar ownVehicle{call, v0}; // v0, role 62
+    const RegVar specialAim{call, v0}; // v0, role 63
+    const RegVar launcher{call, v0}; // v0, role 69
+    const RegVar launcherAmmo{call, v0}; // v0, role 71
+    const RegVar launcherOff{call, v0}; // v0, role 74
+    const RegVar targetInReticle{call, v0}; // v0, role 76
+    const RegVar viewPlayer{call, v0}; // v0, role 87,90,97,105,112,122,125
+    const RegVar screenMode{call, v1}; // v1, role 24,50
+    const RegVar weaponCsTable{call, v1}; // v1, role 58
+    const RegVar inReticle{call, v1}; // v1, role 60
+    const RegVar launcherVariant{call, v1}; // v1, role 67
+    const RegVar playerNumber{call, v1}; // v1, role 68
+    const RegVar gameBase{call, v1}; // v1, role 78,82,97,113,117
+    const RegVar cameraTable{call, v1}; // v1, role 79,83,98,114,118
+    const RegVar specialMarker{call, v1}; // v1, role 101
+    const RegVar spectreMarker{call, v1}; // v1, role 121
+    const RegVar aimCs{call, a0}; // a0, role 75,77
+    const RegVar markerCs{call, a0}; // a0, role 88,91
+    const RegVar lockOnCs{call, a0}; // a0, role 103,105
+    const RegVar morePlayers{call, a1}; // a1, role 53
+    const RegVar playerHudOffset{call, a2}; // a2, role 50
+    const RegVar hudVehicle{call, a2}; // a2, role 56
+    const RegVar targetVehicle{call, a2}; // a2, role 57
     const RegVar radarPosition{call, s0}; // s0, role 1
     const RegVar weaponPosition{call, s0}; // s0, role 2
     const RegVar aimAngleSlot{call, s0}; // s0, role 3,5
@@ -10341,7 +10443,7 @@ TMB_ROUTINE(0x13cc90, "updateHUDPosition__3Hud", calls, none)
     call.leave(players, fieldAt<&ShellInfo::numPlayers>(shellHigh + 0x2360));
     if (call.callGuest(8, kViewGetScreenDisplay, kAfterViewGetScreenDisplay)) return;
 afterViewGetScreenDisplay:
-    as<HudUpdateHUDPositionFrame>(call.sp())->screenDisplay = call.reg(v0);
+    as<HudUpdateHUDPositionFrame>(call.sp())->screenDisplay = displayMode;
     if (call.callGuest(8, kViewGetCurView, kAfterViewGetCurView)) return;
 afterViewGetCurView:
     {
@@ -10361,7 +10463,7 @@ afterViewGetCurView:
     if (call.callGuest(8, kViewIsRearView, kAfterViewIsRearView, {argIn64(a0, hudView.full())})) return;
 afterViewIsRearView:
     call.leave(v1, 0x240000);
-    if (call.reg64(v0) != 0)
+    if (rearView.full() != 0)
     {
         {
             const uint32_t hierCsPool3 = call.read<uint32_t>(0x240000u - 0x3aa8);
@@ -10435,11 +10537,11 @@ afterViewGetTrans:
     call.leave(v1, 2);
     {
         const bool c = call.reg64(players) != 2ull;
-        call.leave(v1, as<HudUpdateHUDPositionFrame>(call.sp())->screenDisplay);
+        screenMode = as<HudUpdateHUDPositionFrame>(call.sp())->screenDisplay;
         if (!c)
         {
             call.leave(v0, 1);
-            if (call.reg64(v1) != 1ull)
+            if (screenMode.full() != 1ull)
                 goto radarOffset;
             f[0] = element<&GameConst::EXCEPTION_TABLE_4f6e14>(thisHud + 0x830);
             f[1] = call.read<uint32_t>(thisHud + 0x834);
@@ -10450,7 +10552,7 @@ afterViewGetTrans:
 radarOffset:
     if (call.callGuest(8, kViewIsRearLargeActive, kAfterRadarRearLarge)) return;
 afterRadarRearLarge:
-    if (call.reg64(v0) == 0)
+    if (radarRearLarge.full() == 0)
     {
         f[0] = as<Hud>(thisHud)->radarOffsetX;
     }
@@ -10601,11 +10703,11 @@ storeY:
     call.leave(v1, 2);
     {
         const bool c = call.reg64(players) != 2ull;
-        call.leave(v1, as<HudUpdateHUDPositionFrame>(call.sp())->screenDisplay);
+        screenMode = as<HudUpdateHUDPositionFrame>(call.sp())->screenDisplay;
         if (!c)
         {
             call.leave(v0, 1);
-            if (call.reg64(v1) != 1ull)
+            if (screenMode.full() != 1ull)
                 goto weaponOffset;
             f[0] = call.read<uint32_t>(thisHud + 0x840);
             f[1] = call.read<uint32_t>(thisHud + 0x844);
@@ -10616,7 +10718,7 @@ storeY:
 weaponOffset:
     if (call.callGuest(8, kViewIsRearLargeActive, kAfterWeaponRearLarge)) return;
 afterWeaponRearLarge:
-    if (call.reg64(v0) == 0)
+    if (weaponRearLarge.full() == 0)
     {
         f[0] = as<Hud>(thisHud)->weaponOffsetX;
     }
@@ -10683,15 +10785,15 @@ placeWeapon:
                 playerSlotOffset = playerIndex << 2;
                 radarCsAt2 = playerSlotOffset + sym::hudRadarCS.address;
                 call.leave(v0, radarCsAt2);
-                call.leave(v1, sym::hudWeaponCS.address);
+                weaponCsTable = sym::hudWeaponCS.address;
                 call.leave(a0, playerSlotOffset);
                 call.leave(a1, 0x240000);
                 call.leave(a2, 0xa00);
             }
-            call.leave64(a2, bozo::mult(ctx->hi, ctx->lo, playerIndex, 0xa00u));
+            playerHudOffset.setFull(bozo::mult(ctx->hi, ctx->lo, playerIndex, 0xa00u));
             {
                 const uint32_t hudRadarCS2 = element<&GameData::hudRadarCS>(radarCsAt2);
-                weaponCsAt2 = playerSlotOffset + call.reg(v1);
+                weaponCsAt2 = playerSlotOffset + weaponCsTable;
                 nextPlayer = playerIndex + 1;
                 // type: hudRadarCS2 HierCsPool
                 as<HierCsPool>(hudRadarCS2)->drawMe = 0;
@@ -10701,30 +10803,30 @@ placeWeapon:
                 call.leave64(a3, gameUpperOffset2);
                 playerIndex = nextPlayer;
             }
-            call.leave(a1, static_cast<int64_t>(wide(nextPlayer)) < static_cast<int64_t>(call.reg64(players)));
+            morePlayers = static_cast<int64_t>(wide(nextPlayer)) < static_cast<int64_t>(call.reg64(players));
             {
                 const uint32_t hierCsPool2 = element<&GameData::hudWeaponCS>(weaponCsAt2);
                 // type: hierCsPool2 HierCsPool
                 as<HierCsPool>(hierCsPool2)->drawMe = 0;
                 const uint32_t game5 = sdata->game;
-                const uint32_t playerHudBase4 = game5 + call.reg(a2);
+                const uint32_t playerHudBase4 = game5 + playerHudOffset;
                 const uint32_t hud3 = playerHudBase4 + static_cast<uint32_t>(gameUpperOffset2);
                 const uint32_t specialAimCs2 = as<Hud>(hud3 + 0x3e50)->specialAimCs;
                 as<HierCsPool>(specialAimCs2)->drawMe = 0;
                 const uint32_t game6 = sdata->game;
-                const uint32_t playerHudBase5 = game6 + call.reg(a2);
+                const uint32_t playerHudBase5 = game6 + playerHudOffset;
                 const uint32_t hud4 = playerHudBase5 + static_cast<uint32_t>(gameUpperOffset2);
                 const uint32_t specialMarkerCs2 = as<Hud>(hud4 + 0x3e50)->specialMarkerCs;
                 as<HierCsPool>(specialMarkerCs2)->drawMe = 0;
                 const uint32_t game7 = sdata->game;
-                const uint32_t playerHudBase6 = game7 + call.reg(a2);
+                const uint32_t playerHudBase6 = game7 + playerHudOffset;
                 const uint32_t hud5 = playerHudBase6 + static_cast<uint32_t>(gameUpperOffset2);
                 const uint32_t spectreLockOnCs2 = as<Hud>(hud5 + 0x3e50)->spectreLockOnCs;
                 as<HierCsPool>(spectreLockOnCs2)->drawMe = 0;
                 call.leave(v0, hud5);
                 call.leave(v1, spectreLockOnCs2);
             }
-            if (call.reg64(a1) == 0)
+            if (morePlayers.full() == 0)
                 break;
             if (call.checkpoint(32, kHidePlayer)) return;
         }
@@ -10744,13 +10846,13 @@ show:
         call.write<uint8_t>(radarHierCs + 0xc, 1u);
         // type: s4 HierCsPool
         as<HierCsPool>(weaponCs)->drawMe = 1u;
-        call.leave(v0, as<Hud>(thisHud)->vehicle);
-        call.leave(v1, as<Vehicle>(call.reg(v0))->skillTargetInReticle);
-        if (call.reg64(v1) == 0)
+        ownVehicle = as<Hud>(thisHud)->vehicle;
+        inReticle = as<Vehicle>(ownVehicle)->skillTargetInReticle;
+        if (inReticle.full() == 0)
             goto bars;
-        call.leave(v0, call.read<uint32_t>(thisHud + 0x5d4));
+        specialAim = call.read<uint32_t>(thisHud + 0x5d4);
         // type: v0 HierCsPool
-        as<HierCsPool>(call.reg(v0))->drawMe = call.reg(a0);
+        as<HierCsPool>(specialAim)->drawMe = call.reg(a0);
     }
 bars:
     if (underThreePlayers.full() != 0)
@@ -10771,48 +10873,48 @@ weaponDisplay:
     call.move(a0, self);
     if (call.callGuest(8, kUpdateWeaponDisplay, kAfterUpdateWeaponDisplay)) return;
 afterUpdateWeaponDisplay:
-    call.leave(a2, as<Hud>(thisHud)->vehicle);
+    hudVehicle = as<Hud>(thisHud)->vehicle;
     call.leave(v1, 5);
-    call.leave(v0, as<Vehicle>(call.reg(a2))->launcherWeapon);
-    if (call.reg64(v0) != 5ull)
+    launcher = as<Vehicle>(hudVehicle)->launcherWeapon;
+    if (launcher.full() != 5ull)
     {
-        call.leave(v0, as<Vehicle>(call.reg(a2))->lockedOn);
+        call.leave(v0, as<Vehicle>(hudVehicle)->lockedOn);
         goto spectreLocked;
     }
-    call.leave(v0, as<Vehicle>(call.reg(a2))->weaponAmmo[5]);
+    launcherAmmo = as<Vehicle>(hudVehicle)->weaponAmmo[5];
     {
-        const bool c = static_cast<int64_t>(call.reg64(v0)) <= 0;
+        const bool c = static_cast<int64_t>(launcherAmmo.full()) <= 0;
         call.leave(v0, 0xb);
         if (c)
             goto spectre;
     }
-    call.leave(v1, as<Vehicle>(call.reg(a2))->weaponVariant[5]);
-    if (call.reg64(v1) != call.reg64(v0))
+    launcherVariant = as<Vehicle>(hudVehicle)->weaponVariant[5];
+    if (launcherVariant.full() != call.reg64(v0))
     {
-        call.leave(v0, as<Vehicle>(call.reg(a2))->lockedOn);
+        call.leave(v0, as<Vehicle>(hudVehicle)->lockedOn);
         goto spectreLocked;
     }
-    call.leave(v0, as<Vehicle>(call.reg(a2))->launcherDisabled);
-    if (call.reg64(v0) != 0)
+    launcherOff = as<Vehicle>(hudVehicle)->launcherDisabled;
+    if (launcherOff.full() != 0)
     {
-        call.leave(v0, as<Vehicle>(call.reg(a2))->lockedOn);
+        call.leave(v0, as<Vehicle>(hudVehicle)->lockedOn);
         goto spectreLocked;
     }
-    call.leave(v0, as<Vehicle>(call.reg(a2))->skillTargetInReticle);
+    targetInReticle = as<Vehicle>(hudVehicle)->skillTargetInReticle;
     aimOffsetAt = call.sp() + offsetof(HudUpdateHUDPositionFrame, aimOffset);
-    if (call.reg64(v0) != 0)
+    if (targetInReticle.full() != 0)
     {
-        call.leave(a2, as<Vehicle>(call.reg(a2))->specialTarget);
+        targetVehicle = as<Vehicle>(hudVehicle)->specialTarget;
         call.leave(v0, sdata->game);
-        if (call.reg64(a2) == 0)
+        if (targetVehicle.full() == 0)
             goto marker;
         cameraHigh = 0x150000;
-        call.leave(v1, call.read<uint32_t>(thisHud + 8));
+        playerNumber = call.read<uint32_t>(thisHud + 8);
         {
             const uint32_t angles = call.sp() + offsetof(HudUpdateHUDPositionFrame, aimAngles);
             const uint32_t cameraBase = call.reg(v0) + 0x150000u;
-            const uint32_t targetPos = call.reg(a2) + 0x1d0;
-            const uint32_t cameraOffset = call.reg(v1) << 2;
+            const uint32_t targetPos = targetVehicle + 0x1d0;
+            const uint32_t cameraOffset = playerNumber << 2;
             const uint32_t cameraAt = cameraBase + cameraOffset;
             const uint32_t cs = element<&Camera::cs>(cameraAt + 0x370);
             const uint32_t from = cs + 0x10;
@@ -10855,15 +10957,15 @@ afterUpdateWeaponDisplay:
             bozo::vu0::madd(ctx, vf[16], ctx->vu0_acc, vf[13], bozo::vu0::bc(vf[15], 2), 14);
         if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13d22c))
             tmb::decomp::lifted::st128(call, aimOffsetAt, &vf[16]);
-        call.leave(v1, sdata->game);
+        gameBase = sdata->game;
         call.move(a2, s4);
-        call.leave(v0, call.read<uint32_t>(thisHud + 8));
-        call.leave(v1, call.reg(v1) + cameraHigh);
-        call.leave(a0, call.read<uint32_t>(thisHud + 0x5d4));
+        viewPlayer = call.read<uint32_t>(thisHud + 8);
+        cameraTable = gameBase + cameraHigh;
+        aimCs = call.read<uint32_t>(thisHud + 0x5d4);
         {
-            const uint32_t cameraOffset2 = call.reg(v0) << 2;
-            const uint32_t cameraAt2 = call.reg(v1) + cameraOffset2;
-            const uint32_t sum6 = call.reg(a0) + 0x10;
+            const uint32_t cameraOffset2 = viewPlayer << 2;
+            const uint32_t cameraAt2 = cameraTable + cameraOffset2;
+            const uint32_t sum6 = aimCs + 0x10;
             const uint32_t cs2 = element<&Camera::cs>(cameraAt2 + 0x370);
             const uint32_t cs2Plus16 = cs2 + 0x10;
             call.leave(v0, cameraOffset2);
@@ -10871,14 +10973,14 @@ afterUpdateWeaponDisplay:
             if (call.callGuest(8, kMathfAddVector, kAfterAimPlace, {argIn(a0, sum6), argIn(a1, cs2Plus16)})) return;
         }
     afterAimPlace:
-        call.leave(v1, sdata->game);
-        call.leave(v0, call.read<uint32_t>(thisHud + 8));
-        call.leave(v1, call.reg(v1) + cameraHigh);
-        call.leave(a0, call.read<uint32_t>(thisHud + 0x5d4));
+        gameBase = sdata->game;
+        viewPlayer = call.read<uint32_t>(thisHud + 8);
+        cameraTable = gameBase + cameraHigh;
+        aimCs = call.read<uint32_t>(thisHud + 0x5d4);
         {
-            const uint32_t cameraOffset3 = call.reg(v0) << 2;
-            const uint32_t cameraAt3 = call.reg(v1) + cameraOffset3;
-            const uint32_t destination = call.reg(a0) + 0x20;
+            const uint32_t cameraOffset3 = viewPlayer << 2;
+            const uint32_t cameraAt3 = cameraTable + cameraOffset3;
+            const uint32_t destination = aimCs + 0x20;
             const uint32_t cs3 = element<&Camera::cs>(cameraAt3 + 0x370);
             const uint32_t cs3Plus32 = cs3 + 0x20;
             call.leave(v0, cameraOffset3);
@@ -10936,10 +11038,10 @@ afterMarkerLow:
     call.leave(v1, sdata->game);
 placeMarker:
     cameraPage = 0x150000;
-    call.leave(v0, call.read<uint32_t>(thisHud + 8));
+    viewPlayer = call.read<uint32_t>(thisHud + 8);
     {
         const uint32_t cameraBase2 = call.reg(v1) + 0x150000u;
-        const uint32_t cameraOffset4 = call.reg(v0) << 2;
+        const uint32_t cameraOffset4 = viewPlayer << 2;
         const uint32_t cameraAt4 = cameraBase2 + cameraOffset4;
         // type: cameraAt4 TheGame 0x150000
         const uint32_t cameraCs = element<&TheGame::camera>(cameraAt4 - 0x3f30).cs[0];
@@ -10964,20 +11066,20 @@ placeMarker:
         bozo::vu0::madd(ctx, vf[16], ctx->vu0_acc, vf[13], bozo::vu0::bc(vf[15], 2), 14);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13d324))
         tmb::decomp::lifted::st128(call, aimOffsetAt, &vf[16]);
-    call.leave(a0, call.read<uint32_t>(thisHud + 0x5d8));
+    markerCs = call.read<uint32_t>(thisHud + 0x5d8);
     call.leave(a1, call.reg(a1) + 0x10);
     call.move(a2, s4);
-    call.leave(a0, call.reg(a0) + 0x10);
+    call.leave(a0, markerCs + 0x10);
     if (call.callGuest(8, kMathfAddVector, kAfterMarkerPlace)) return;
 afterMarkerPlace:
-    call.leave(v1, sdata->game);
-    call.leave(v0, call.read<uint32_t>(thisHud + 8));
-    call.leave(v1, call.reg(v1) + cameraPage);
-    call.leave(a0, call.read<uint32_t>(thisHud + 0x5d8));
+    gameBase = sdata->game;
+    viewPlayer = call.read<uint32_t>(thisHud + 8);
+    cameraTable = gameBase + cameraPage;
+    markerCs = call.read<uint32_t>(thisHud + 0x5d8);
     {
-        const uint32_t cameraOffset5 = call.reg(v0) << 2;
-        const uint32_t cameraAt5 = call.reg(v1) + cameraOffset5;
-        const uint32_t destination2 = call.reg(a0) + 0x20;
+        const uint32_t cameraOffset5 = viewPlayer << 2;
+        const uint32_t cameraAt5 = cameraTable + cameraOffset5;
+        const uint32_t destination2 = markerCs + 0x20;
         const uint32_t cs4 = element<&Camera::cs>(cameraAt5 + 0x370);
         const uint32_t cs4Plus32 = cs4 + 0x20;
         call.leave(v0, cameraOffset5);
@@ -10985,10 +11087,10 @@ afterMarkerPlace:
         if (call.callGuest(8, kMathfCopyMatrix, kAfterMarkerMatrix, {argIn(a0, destination2), argIn(a1, cs4Plus32)})) return;
     }
 afterMarkerMatrix:
-    call.leave(v1, call.read<uint32_t>(thisHud + 0x5d8));
+    specialMarker = call.read<uint32_t>(thisHud + 0x5d8);
     call.leave(v0, 1);
     // type: v1 HierCsPool
-    as<HierCsPool>(call.reg(v1))->drawMe = 1u;
+    as<HierCsPool>(specialMarker)->drawMe = 1u;
     call.leave(a2, call.read<uint32_t>(thisHud + 0x5e0));
 spectre:
     // type: a2 Vehicle
@@ -11024,11 +11126,11 @@ spectreWarning:
         aimAngleSlot = aimAnglesAt;
         cameraHigh = 0x150000;
     }
-    call.leave(v0, call.read<uint32_t>(thisHud + 8));
+    viewPlayer = call.read<uint32_t>(thisHud + 8);
     {
         const uint64_t angles2 = aimAngleSlot.full();
         const uint32_t vehiclePos = call.reg(a2) + 0x1d0;
-        const uint32_t cameraOffset6 = call.reg(v0) << 2;
+        const uint32_t cameraOffset6 = viewPlayer << 2;
         const uint32_t cameraAt6 = cameraBase3 + cameraOffset6;
         const uint32_t cs5 = element<&Camera::cs>(cameraAt6 + 0x370);
         const uint32_t from2 = cs5 + 0x10;
@@ -11067,15 +11169,15 @@ afterSpectreOffset:
         bozo::vu0::madd(ctx, vf[16], ctx->vu0_acc, vf[13], bozo::vu0::bc(vf[15], 2), 14);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13d424))
         tmb::decomp::lifted::st128(call, spectreOffset, &vf[16]);
-    call.leave(v1, sdata->game);
+    gameBase = sdata->game;
     call.move(a2, s0);
-    call.leave(v0, call.read<uint32_t>(thisHud + 8));
-    call.leave(v1, call.reg(v1) + cameraHigh);
-    call.leave(a0, call.read<uint32_t>(thisHud + 0x5dc));
+    viewPlayer = call.read<uint32_t>(thisHud + 8);
+    cameraTable = gameBase + cameraHigh;
+    lockOnCs = call.read<uint32_t>(thisHud + 0x5dc);
     {
-        const uint32_t cameraOffset7 = call.reg(v0) << 2;
-        const uint32_t cameraAt7 = call.reg(v1) + cameraOffset7;
-        const uint32_t sum7 = call.reg(a0) + 0x10;
+        const uint32_t cameraOffset7 = viewPlayer << 2;
+        const uint32_t cameraAt7 = cameraTable + cameraOffset7;
+        const uint32_t sum7 = lockOnCs + 0x10;
         const uint32_t cs6 = element<&Camera::cs>(cameraAt7 + 0x370);
         const uint32_t cs6Plus16 = cs6 + 0x10;
         call.leave(v0, cameraOffset7);
@@ -11083,14 +11185,14 @@ afterSpectreOffset:
         if (call.callGuest(8, kMathfAddVector, kAfterSpectrePlace, {argIn(a0, sum7), argIn(a1, cs6Plus16)})) return;
     }
 afterSpectrePlace:
-    call.leave(v1, sdata->game);
-    call.leave(v0, call.read<uint32_t>(thisHud + 8));
-    call.leave(v1, call.reg(v1) + cameraHigh);
-    call.leave(a0, call.read<uint32_t>(thisHud + 0x5dc));
+    gameBase = sdata->game;
+    viewPlayer = call.read<uint32_t>(thisHud + 8);
+    cameraTable = gameBase + cameraHigh;
+    lockOnCs = call.read<uint32_t>(thisHud + 0x5dc);
     {
-        const uint32_t cameraOffset8 = call.reg(v0) << 2;
-        const uint32_t cameraAt8 = call.reg(v1) + cameraOffset8;
-        const uint32_t destination3 = call.reg(a0) + 0x20;
+        const uint32_t cameraOffset8 = viewPlayer << 2;
+        const uint32_t cameraAt8 = cameraTable + cameraOffset8;
+        const uint32_t destination3 = lockOnCs + 0x20;
         const uint32_t cs7 = element<&Camera::cs>(cameraAt8 + 0x370);
         const uint32_t cs7Plus32 = cs7 + 0x20;
         call.leave(v0, cameraOffset8);
@@ -11098,11 +11200,11 @@ afterSpectrePlace:
         if (call.callGuest(8, kMathfCopyMatrix, kAfterSpectreCamera, {argIn(a0, destination3), argIn(a1, cs7Plus32)})) return;
     }
 afterSpectreCamera:
-    call.leave(v1, call.read<uint32_t>(thisHud + 0x5dc));
+    spectreMarker = call.read<uint32_t>(thisHud + 0x5dc);
     {
         const uint64_t lockOnWarning = lockOnWarningAt.full();
         // type: v1 HierCsPool
-        as<HierCsPool>(call.reg(v1))->drawMe = 1u;
+        as<HierCsPool>(spectreMarker)->drawMe = 1u;
         call.leave(v0, 1);
         call.leave64(a0, lockOnWarning);
     }
@@ -11184,6 +11286,15 @@ TMB_ROUTINE(0x13d908, "Update__3Hudi", calls, none)
     {
         kBuildSeparator = 0x13e140, kBuildRearViewEdge = 0x13e3e0, kBuild4pSeparater = 0x13e838, kBuildRadarStuff = 0x13eb40, kBuild4PTurboBar = 0x141338, kBuild4PHealthBar = 0x1415a0, kBuild4PEnergyBar = 0x1418a8, kBuildReticleStuff = 0x141fc0, kBuildLaserStuff = 0x1425b8, kUpdateMessage = 0x142918, kUpdateHudSound = 0x171990, kAnimationGetHandle = 0x1bdc20, kAnimationSetToFrame = 0x1bdf90, kFontDimColor = 0x1c41e8, kFontSetColor = 0x1c4258, kFontSetSize = 0x1c4330, kFontSetDefaultSize = 0x1c4398, kFontSetSpacing = 0x1c4400, kFontSpritePrintXY = 0x1c44a8, kFontSpritePrintCenteredXY = 0x1c44d8, kTimerGetFieldCount = 0x1f6a48, kViewIsRearView = 0x1fdb90, kViewIsRearViewSmall = 0x1fdc00, kViewIsRearLargeActive = 0x1fdc40, kViewGetScreenDisplay = 0x1fe510, kSceGsSyncPath = 0x203c18, kPrintf = 0x21d1c8, kSprintf = 0x21d6f0, kFlushCache = 0x223820, kHaveFields = 0x13d98c, kDemoSized = 0x13d9a8, kDemoSpaced = 0x13d9b4, kDemoColoured = 0x13d9c8, kDemoPrinted = 0x13d9e0, kDemoDone = 0x13d9e8, kSmallRearKnown = 0x13d9f8, kStarted = 0x13da24, kSmallRearKnown2 = 0x13da68, kRearEdgeBuilt = 0x13da84, kRearKnown = 0x13da94, kRadar4p = 0x13dacc, kTurbo4p = 0x13dae8, kEnergy4p = 0x13db04, kHealth4p = 0x13db20, kSeparator4p = 0x13db30, kKillsColoured = 0x13db50, kKillsDimmed = 0x13db58, kKillsFormatted = 0x13db74, kKillsPrinted = 0x13db88, kKillsDone = 0x13db90, kPositionSized = 0x13dbbc, kPositionGreen = 0x13dbe8, kPositionGreyed = 0x13dc00, kPositionFormatted = 0x13dc2c, kPositionPrinted = 0x13dc40, kScoreSized = 0x13dc50, kScoreColoured = 0x13dc64, kScoreFormatted = 0x13dc80, kScorePrinted = 0x13dc94, kReticleBuilt4p = 0x13dcdc, kReticleHandle1 = 0x13dd08, kReticleReset1 = 0x13dd14, kReticleHandle2 = 0x13dd2c, kReticleReset2 = 0x13dd38, kLaserBuilt4p = 0x13dd60, kRadarBuilt = 0x13dd7c, kHaveDisplay = 0x13dd94, kKillsColoured2 = 0x13ddac, kKillsDimmed2 = 0x13ddb4, kKillsSized2 = 0x13ddbc, kRearLargeKnown = 0x13ddc4, kKillsFormattedRear = 0x13dde4, kKillsPrintedRear = 0x13ddf8, kKillsFormatted0 = 0x13de24, kKillsPrinted0 = 0x13de38, kKillsFormatted2 = 0x13de64, kKillsPrinted2 = 0x13de78, kKillsFormatted1 = 0x13dea4, kKillsPrinted1 = 0x13deb8, kKillsFormatted3 = 0x13dee4, kKillsSized3 = 0x13def0, kKillsPrinted3 = 0x13df04, kKillsDone3 = 0x13df0c, kReticleBuilt = 0x13df54, kReticleHandle3 = 0x13df7c, kReticleReset3 = 0x13df88, kReticleHandle4 = 0x13dfa0, kReticleReset4 = 0x13dfac, kLaserBuilt = 0x13dfd0, kSeparatorBuilt = 0x13dfdc, kOverflowReported = 0x13dff8, kSynced = 0x13e018, kFlushed = 0x13e020, kSmallRearKnown3 = 0x13e06c, kMessageUpdated = 0x13e08c, kKillsFormattedMode3 = 0x13e0d4, kKillsColouredMode3 = 0x13e0e8, kMessagesDone = 0x13e0fc, kRearKnown2 = 0x13e104, kSoundUpdated = 0x13e118, kRadarCleared = 0x13d96c, kDemo = 0x13d984, kPlaying = 0x13d9f0, kStart = 0x13da0c, kFullView = 0x13da8c, kPositionGrey = 0x13dbf0, kPositionFormat = 0x13dc04, kScore = 0x13dc48, kReticle4p = 0x13dc98, kNoReticle4p = 0x13dce4, kResetReticle4p = 0x13dce8, kLaser4p = 0x13dd3c, kFewPlayers = 0x13dd68, kDisplay0 = 0x13de00, kDisplay2 = 0x13de40, kDisplay1 = 0x13de80, kDisplay3 = 0x13dec0, kReticle = 0x13df10, kReticleCheck = 0x13df14, kResetReticle = 0x13df5c, kLaser = 0x13dfb0, kSeparator = 0x13dfd4, kEndTag = 0x13dffc, kEndTagReady = 0x13e000, kSent = 0x13e064, kEpilogue = 0x13e11c
     };
+    const RegVar radarCsTable{call, v0}; // v0, role 3
+    const RegVar fieldCount{call, v0}; // v0, role 6
+    const RegVar smallRear{call, v0}; // v0, role 13,17,116
+    const RegVar rearView{call, v0}; // v0, role 20,123
+    const RegVar playerVehicle{call, v0}; // v0, role 30,35,67,71,75,79,82
+    const RegVar rearLarge{call, v0}; // v0, role 66
+    const RegVar underQwLimit{call, v0}; // v0, role 100
+    const RegVar d2Qwc{call, v0}; // v0, role 109
+    const RegVar d2Chcr{call, v0}; // v0, role 114
     const RegVar packetBufAt{call, s0}; // s0, role 1,12
     const RegVar textBuffer{call, s0}; // s0, role 2,4,11,13
     const RegVar viewerPlayer{call, s0}; // s0, role 3
@@ -11412,10 +11523,10 @@ TMB_ROUTINE(0x13d908, "Update__3Hudi", calls, none)
     {
         call.leave(v0, 0x240000);
         call.leave(a0, call.reg(view) << 2);
-        call.leave(v0, 0x240000u - 0x3ab8); // hudRadarCS
+        radarCsTable = 0x240000u - 0x3ab8; // hudRadarCS
         call.write<uint32_t>(thisHud, 0);
         {
-            const uint32_t radarCsAt = call.reg(a0) + call.reg(v0);
+            const uint32_t radarCsAt = call.reg(a0) + radarCsTable;
             hudRadarCS2 = element<&GameData::hudRadarCS>(radarCsAt);
             call.leave(v0, hudRadarCS2);
         }
@@ -11440,7 +11551,7 @@ TMB_ROUTINE(0x13d908, "Update__3Hudi", calls, none)
             return;
     haveFields:
         {
-            const uint64_t fieldPhase = call.reg64(v0) & 0x7full;
+            const uint64_t fieldPhase = fieldCount.full() & 0x7full;
             firstHalf = static_cast<int64_t>(fieldPhase) < 64;
             const uint64_t savedRa = as<HudUpdateFrame>(call.sp())->savedRa;
             call.leave(v0, firstHalf);
@@ -11468,7 +11579,7 @@ playing:
     if (call.callGuest(8, kViewIsRearViewSmall, kSmallRearKnown)) return;
 smallRearKnown:
     call.leave(a3, 0x500000);
-    if (call.reg64(v0) == 0)
+    if (smallRear.full() == 0)
     {
         active = as<Hud>(thisHud)->active;
         call.leave(v0, active);
@@ -11505,7 +11616,7 @@ started:
     if (call.callGuest(8, kViewIsRearViewSmall, kSmallRearKnown2)) return;
 smallRearKnown2:
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = smallRear.full() == 0;
         call.leave(v0, 4);
         if (c)
             goto fullView;
@@ -11523,7 +11634,7 @@ fullView:
     if (call.callGuest(8, kViewIsRearView, kRearKnown)) return;
 rearKnown:
     call.leave64(ra, as<HudUpdateFrame>(call.sp())->savedRa);
-    if (call.reg64(v0) != 0)
+    if (rearView.full() != 0)
         goto epilogue;
     {
         const uint32_t game2 = sdata->game;
@@ -11582,11 +11693,11 @@ separator4p:
     killsColoured:
         if (call.callGuest(8, kFontDimColor, kKillsDimmed, {argIn(a0, 1)})) return;
     killsDimmed:
-        call.leave(v0, call.read<uint32_t>(thisHud + 0x5e0));
+        playerVehicle = call.read<uint32_t>(thisHud + 0x5e0);
         {
             const uint32_t buffer = call.sp() + offsetof(HudUpdateFrame, killsText);
             // type: v0 Vehicle
-            const uint32_t weaponAmmo = as<Vehicle>(call.reg(v0))->weaponAmmo[0];
+            const uint32_t weaponAmmo = as<Vehicle>(playerVehicle)->weaponAmmo[0];
             call.leave(a0, buffer);
             call.leave(a1, 0x4fab20u);
             call.leave(a2, weaponAmmo);
@@ -11610,9 +11721,9 @@ killsDone:
     }
     if (wide(fourPlayerDmMode) == 1ull)
     {
-        call.leave(v0, call.read<uint32_t>(thisHud + 0x5e0));
+        playerVehicle = call.read<uint32_t>(thisHud + 0x5e0);
         // type: v0 Vehicle
-        viewerPlayer = as<Vehicle>(call.reg(v0))->playerIndex;
+        viewerPlayer = as<Vehicle>(playerVehicle)->playerIndex;
         if (call.callGuest(8, kFontSetDefaultSize, kPositionSized)) return;
     positionSized:
         {
@@ -11792,13 +11903,13 @@ killsSized2:
         return;
 rearLargeKnown:
     call.leave(a1, 0x500000);
-    if (call.reg64(v0) != 0)
+    if (rearLarge.full() != 0)
     {
-        call.leave(v0, call.read<uint32_t>(thisHud + 0x5e0));
+        playerVehicle = call.read<uint32_t>(thisHud + 0x5e0);
         call.leave(s0, call.sp() + offsetof(HudUpdateFrame, killsText));
         call.move(a0, s0);
         // type: v0 Vehicle
-        if (call.callGuest(8, kSprintf, kKillsFormattedRear, {argIn(a2, as<Vehicle>(call.reg(v0))->weaponAmmo[0]), argIn(a1, 0x500000u - 0x54e0)})) return;
+        if (call.callGuest(8, kSprintf, kKillsFormattedRear, {argIn(a2, as<Vehicle>(playerVehicle)->weaponAmmo[0]), argIn(a1, 0x500000u - 0x54e0)})) return;
     killsFormattedRear:
         if (call.callGuest(8, kFontSpritePrintXY, kKillsPrintedRear, {argIn64(a3, call.reg64(s0)), argIn(a0, 1), argIn(a1, 0x221), argIn(a2, 0x41)})) return;
     killsPrintedRear:
@@ -11809,11 +11920,11 @@ display0:
     call.leave(v0, 2);
     if (call.reg64(s0) == 0)
     {
-        call.leave(v0, call.read<uint32_t>(thisHud + 0x5e0));
+        playerVehicle = call.read<uint32_t>(thisHud + 0x5e0);
         {
             const uint32_t buffer4 = call.sp() + offsetof(HudUpdateFrame, killsText);
             // type: v0 Vehicle
-            const uint32_t weaponAmmo2 = as<Vehicle>(call.reg(v0))->weaponAmmo[0];
+            const uint32_t weaponAmmo2 = as<Vehicle>(playerVehicle)->weaponAmmo[0];
             call.leave(a0, buffer4);
             call.leave(a1, 0x4fab20u);
             call.leave(a2, weaponAmmo2);
@@ -11833,11 +11944,11 @@ display2:
         if (c)
             goto display1;
     }
-    call.leave(v0, call.read<uint32_t>(thisHud + 0x5e0));
+    playerVehicle = call.read<uint32_t>(thisHud + 0x5e0);
     {
         const uint32_t buffer5 = call.sp() + offsetof(HudUpdateFrame, killsText);
         // type: v0 Vehicle
-        const uint32_t weaponAmmo3 = as<Vehicle>(call.reg(v0))->weaponAmmo[0];
+        const uint32_t weaponAmmo3 = as<Vehicle>(playerVehicle)->weaponAmmo[0];
         call.leave(a0, buffer5);
         call.leave(a1, 0x4fab20u);
         call.leave(a2, weaponAmmo3);
@@ -11856,11 +11967,11 @@ display1:
         if (c)
             goto display3;
     }
-    call.leave(v0, call.read<uint32_t>(thisHud + 0x5e0));
+    playerVehicle = call.read<uint32_t>(thisHud + 0x5e0);
     {
         const uint32_t buffer6 = call.sp() + offsetof(HudUpdateFrame, killsText);
         // type: v0 Vehicle
-        const uint32_t weaponAmmo4 = as<Vehicle>(call.reg(v0))->weaponAmmo[0];
+        const uint32_t weaponAmmo4 = as<Vehicle>(playerVehicle)->weaponAmmo[0];
         call.leave(a0, buffer6);
         call.leave(a1, 0x4fab20u);
         call.leave(a2, weaponAmmo4);
@@ -11879,11 +11990,11 @@ display3:
     }
     else
     {
-        call.leave(v0, call.read<uint32_t>(thisHud + 0x5e0));
+        playerVehicle = call.read<uint32_t>(thisHud + 0x5e0);
         {
             const uint32_t buffer7 = call.sp() + offsetof(HudUpdateFrame, killsText);
             // type: v0 Vehicle
-            const uint32_t weaponAmmo5 = as<Vehicle>(call.reg(v0))->weaponAmmo[0];
+            const uint32_t weaponAmmo5 = as<Vehicle>(playerVehicle)->weaponAmmo[0];
             call.leave(a0, buffer7);
             call.leave(a1, 0x4fab20u);
             call.leave(a2, weaponAmmo5);
@@ -11979,9 +12090,9 @@ separator:
 separatorBuilt:
     qwCount = as<Hud>(thisHud)->qwCount;
     call.leave(a1, qwCount);
-    call.leave(v0, static_cast<int64_t>(wide(qwCount)) < 400);
+    underQwLimit = static_cast<int64_t>(wide(qwCount)) < 400;
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = underQwLimit.full() != 0;
         call.leave(v0, 0x70000000);
         if (c)
             goto endTagReady;
@@ -12011,11 +12122,11 @@ flushed:
         if (!c)
         {
             {
-                call.leave64(v0, 0x1000a020ull);
+                d2Qwc.setFull(0x1000a020ull);
                 call.leave64(v1, 0x1000a030ull);
             }
             if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13e03c))
-                tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), 0); // D2_QWC
+                tmb::decomp::lifted::st<uint32_t>(call, d2Qwc, 0); // D2_QWC
             call.leave(a0, 0x10000000);
             if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13e044))
                 tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), packetBufAt); // D2_TADR
@@ -12024,10 +12135,10 @@ flushed:
             call.leave(v0, 0x10000000);
             if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13e054))
                 tmb::decomp::lifted::st<uint32_t>(call, call.reg(a0), call.reg(v1)); // D_STAT
-            call.leave64(v0, call.reg64(v0) | 0xa000ull);
+            d2Chcr.setFull(call.reg64(v0) | 0xa000ull);
             call.leave(v1, 0x145);
             if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13e060))
-                tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), call.reg(v1)); // D2_CHCR
+                tmb::decomp::lifted::st<uint32_t>(call, d2Chcr, call.reg(v1)); // D2_CHCR
         }
     }
 sent:
@@ -12035,7 +12146,7 @@ sent:
     if (call.callGuest(8, kViewIsRearViewSmall, kSmallRearKnown3)) return;
 smallRearKnown3:
     call.move(a0, self);
-    if (call.reg64(v0) == 0)
+    if (smallRear.full() == 0)
     {
         as<Hud>(thisHud)->blipCount = 0;
         as<Hud>(thisHud)->frameClear2 = 0;
@@ -12083,7 +12194,7 @@ messagesDone:
     if (call.callGuest(8, kViewIsRearView, kRearKnown2)) return;
 rearKnown2:
     call.leave64(ra, as<HudUpdateFrame>(call.sp())->savedRa);
-    if (call.reg64(v0) == 0)
+    if (rearView.full() == 0)
     {
         if (call.callGuest(8, kUpdateHudSound, kSoundUpdated, {argIn(a1, as<Hud>(thisHud)->vehicle), argIn(a0, thisHud + 0x7e4)})) return;
     soundUpdated:
@@ -12183,6 +12294,34 @@ TMB_ROUTINE(0x13eb40, "BuildRadarStuff__3HudP6QwDatai", calls, none)
     {
         kUpdateClosestEnemyInfo = 0x140098, kGetIdColor = 0x140828, kBuildHealthBar = 0x141af0, kMathfMulVec = 0x1da1e8, kMathfCopyVector = 0x1daf88, kMathfManhatDist = 0x1dbb28, kMathfTransform3dTo2d = 0x1dc3a8, kTimerGetFieldCount = 0x1f6a48, kViewGetCurView = 0x1fd230, kViewGetCenter = 0x1fddb0, kViewGetWH = 0x1fddd8, kSqrtf = 0x2142d0, kDpsub = 0x217fb0, kDpmul = 0x218018, kDpdiv = 0x2182c0, kDptoli = 0x218648, kFptodp = 0x219b38, kAfterViewGetCenter = 0x13ebac, kAfterViewGetWH = 0x13ebc4, kAfterGetIdColor1 = 0x13f410, kAfterMathfManhatDist1 = 0x13f4dc, kAfterMathfManhatDist2 = 0x13f520, kAfterMathfManhatDist3 = 0x13f564, kAfterMathfManhatDist4 = 0x13f5bc, kAfterMathfCopyVector1 = 0x13f624, kAfterMathfCopyVector2 = 0x13f634, kAfterViewGetCurView1 = 0x13f690, kAfterMathfTransform3dTo2d1 = 0x13f6a0, kAfterMathfMulVec1 = 0x13f814, kAfterSqrtf1 = 0x13f844, kAfterFptodp = 0x13f8a8, kAfterDpsub = 0x13f8b8, kAfterDpdiv = 0x13f8c8, kAfterDpmul = 0x13f8d8, kAfterDptoli = 0x13f8e0, kAfterTimerGetFieldCount = 0x13fab4, kAfterGetIdColor2 = 0x13fba0, kAfterMathfCopyVector3 = 0x13fbc8, kAfterMathfCopyVector4 = 0x13fbdc, kAfterViewGetCurView2 = 0x13fc38, kAfterMathfTransform3dTo2d2 = 0x13fc48, kAfterMathfMulVec2 = 0x13fe54, kAfterSqrtf2 = 0x13fe84, kAfterBuildHealthBar = 0x13ff74, kAfterUpdateClosestEnemyInfo = 0x140060, kMarkerCrossHalf = 0x13ef18, kMarkerDiamondHalf = 0x13f1f8, kMarker = 0x13ebf0, kBlipPickup = 0x13f4b8, kBlip = 0x13f378, kBlink = 0x13faa0, kBar = 0x13fb10, kMarkerCross = 0x13ed88, kMarkerDiamond = 0x13f03c, kMarkerNone = 0x13f328, kNextMarker = 0x13f32c, kNoMarkers = 0x13f344, kBlips = 0x13f350, kBlipColour = 0x13f3f4, kBlipWhite = 0x13f47c, kBlipHidden = 0x13f488, kBlipHiddenTest = 0x13f48c, kBlipPickups = 0x13f4a0, kBlipSatellite = 0x13f500, kBlipWreckingBall = 0x13f544, kBlipNextPickup = 0x13f584, kBlipPickupCount = 0x13f588, kBlipFlagged = 0x13f5dc, kBlipFlaggedTest = 0x13f5e0, kBlipPosition = 0x13f5f8, kBlipOwnPosition = 0x13f62c, kBlipRaise = 0x13f638, kBlipLower = 0x13f660, kBlipLift = 0x13f678, kBlipProject = 0x13f688, kBlipRoundXDown = 0x13f6c4, kBlipY = 0x13f6c8, kBlipRoundYDown = 0x13f6f4, kBlipDepth = 0x13f6f8, kBlipClip = 0x13f720, kBlipOffscreen = 0x13f7a4, kBlipOffscreenTest = 0x13f7a8, kBlipVisible = 0x13f7b0, kBlipDistance = 0x13f804, kBlipDistanceDone = 0x13f848, kBlipAlpha = 0x13f84c, kBlipAlphaDone = 0x13f8e4, kBlipDraw = 0x13f8e8, kNextBlip = 0x13fa6c, kBlinks = 0x13fa80, kBlinkNext = 0x13fac8, kBlinkCount = 0x13facc, kBarColour = 0x13fb84, kBarOwnPosition = 0x13fbd0, kBarRaise = 0x13fbe0, kBarLower = 0x13fc08, kBarLift = 0x13fc20, kBarProject = 0x13fc30, kBarRoundXDown = 0x13fc78, kBarY = 0x13fc88, kBarRoundYDown = 0x13fca8, kBarDepth = 0x13fcac, kBarClip = 0x13fcd4, kBarOffscreen = 0x13fd58, kBarOffscreenTest = 0x13fd5c, kBarTeamTest = 0x13fde4, kBarTeam = 0x13fde8, kBarNoTeam = 0x13fdf8, kBarMode = 0x13fdfc, kBarNoDistance = 0x13fe3c, kBarDistance = 0x13fe48, kBarDistanceDone = 0x13fe88, kBarClosest = 0x13fe8c, kBarNotClosest = 0x13feac, kBarRange = 0x13feb8, kBarShown = 0x13fef8, kBarBuild = 0x13ff2c, kBarHidden = 0x13ff7c, kBarHiddenTeam = 0x13ffcc, kBarHiddenTeamTest = 0x13ffd0, kBarHiddenMode = 0x13ffe0, kBarHiddenGame = 0x140000, kBarHiddenSkip = 0x140020, kBarHiddenNext = 0x140024, kNextBar = 0x140028, kNextBarCount = 0x14002c, kClosest = 0x140038
     };
+    const RegVar packetQwCount{call, v0}; // v0, role 18,29
+    const RegVar viewerVehicle{call, v0}; // v0, role 39,100
+    const RegVar isCloaked{call, v0}; // v0, role 41,102
+    const RegVar isDead{call, v0}; // v0, role 42,103
+    const RegVar targetKind{call, v0}; // v0, role 44,67,105,109
+    const RegVar weaponShadow{call, v0}; // v0, role 63
+    const RegVar toothArmed{call, v0}; // v0, role 72,114
+    const RegVar curView{call, v0}; // v0, role 73,115
+    const RegVar blipAlreadyShown{call, v0}; // v0, role 77
+    const RegVar blinkPhaseStart{call, v0}; // v0, role 96
+    const RegVar fieldCount{call, v0}; // v0, role 97
+    const RegVar barVehicleCount{call, v0}; // v0, role 99
+    const RegVar barPlayerIndex{call, v0}; // v0, role 133
+    const RegVar nearestDist{call, v0}; // v0, role 136
+    const RegVar caughtInTrap{call, v0}; // v0, role 137
+    const RegVar moreBars{call, v0}; // v0, role 149
+    const RegVar vehicleOffset{call, v1}; // v1, role 38,80
+    const RegVar bossPhase{call, v1}; // v1, role 92,105
+    const RegVar markerQw{call, a0}; // a0, role 5
+    const RegVar blipRedAt{call, a2}; // a2, role 4
+    const RegVar blipGreenAt{call, t0}; // t0, role 3
+    const RegVar blipXSlot{call, t0}; // t0, role 7
+    const RegVar blipBlueAt{call, t1}; // t1, role 3
+    const RegVar markerXAt{call, t1}; // t1, role 14
+    const RegVar blipYSlot{call, t2}; // t2, role 6
+    const RegVar blipXAt{call, t3}; // t3, role 3
+    const RegVar markerYAt{call, t3}; // t3, role 12
+    const RegVar blipYAt{call, t5}; // t5, role 3
     const RegVar radarView{call, s0}; // s0, role 1
     const RegVar giftagDword{call, s0}; // s0, role 2
     const RegVar diamondHalf{call, s0}; // s0, role 3,4
@@ -12545,31 +12684,31 @@ marker:
             const uint32_t qwSlot93 = qwOffset93 + radarPacket;
             call.leave(v0, qwData43);
             call.leave(v1, qwCount93);
-            call.leave(a0, qwSlot93);
+            markerQw = qwSlot93;
             call.leave(a1, tagRegs);
-            call.leave(a2, markerByteAt);
+            blipRedAt = markerByteAt;
             call.leave(a3, 0xff0000);
-            call.leave(t0, markerByteAt);
-            call.leave(t1, markerByteAt);
+            blipGreenAt = markerByteAt;
+            blipBlueAt = markerByteAt;
             call.leave(t2, 0xff);
-            call.leave(t3, markerWordAt);
+            blipXAt = markerWordAt;
             call.leave(t4, originXFixed);
-            call.leave(t5, markerWordAt);
+            blipYAt = markerWordAt;
             call.leave(t6, originYFixed);
         }
         call.ctx->r[a1] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
         {
-            const uint32_t blipRed = as<Hud>(call.reg(a2))->blipRed[0];
+            const uint32_t blipRed = as<Hud>(blipRedAt)->blipRed[0];
             const uint64_t zFixed = call.reg64(a3) | 0xff28ull;
             const uint32_t nextMarkerSlot = markerIndex + 1;
-            as<QwData>(call.reg(a0))->word0 = blipRed;
+            as<QwData>(markerQw)->word0 = blipRed;
             const uint32_t qwCount3 = as<Hud>(self)->qwCount;
-            const uint32_t blipGreen = as<Hud>(call.reg(t0))->blipGreen[0];
+            const uint32_t blipGreen = as<Hud>(blipGreenAt)->blipGreen[0];
             const uint32_t qwOffset3 = qwCount3 << 4;
             const uint32_t qwData53 = qwOffset3 + radarPacket;
             as<QwData>(qwData53)->word1 = blipGreen;
             const uint32_t qwCount4 = as<Hud>(self)->qwCount;
-            const uint32_t blipBlue = as<Hud>(call.reg(t1))->blipBlue[0];
+            const uint32_t blipBlue = as<Hud>(blipBlueAt)->blipBlue[0];
             const uint32_t qwOffset4 = qwCount4 << 4;
             const uint32_t qwData68 = qwOffset4 + radarPacket;
             as<QwData>(qwData68)->word2 = blipBlue;
@@ -12581,8 +12720,8 @@ marker:
             const uint32_t qwOffset83 = qwCount83 << 4;
             as<Hud>(self)->qwCount = qwCount83;
             const uint32_t qwSlot83 = qwOffset83 + radarPacket;
-            const uint32_t blipX = as<Hud>(call.reg(t3))->blipX[0];
-            const uint32_t blipY2 = as<Hud>(call.reg(t5))->blipY[0];
+            const uint32_t blipX = as<Hud>(blipXAt)->blipX[0];
+            const uint32_t blipY2 = as<Hud>(blipYAt)->blipY[0];
             call.leave(v0, blipX);
             call.leave(v1, qwSlot83);
             call.leave(a0, blipY2);
@@ -12702,9 +12841,9 @@ markerCross:
         call.leave(a1, tagRegs2);
         call.leave64(a2, 0xffff28ull);
         call.leave(a3, 0xff);
-        call.leave(t0, markerWordAt2);
+        blipXSlot = markerWordAt2;
         call.leave(t1, originXFixed2);
-        call.leave(t2, markerWordAt2);
+        blipYSlot = markerWordAt2;
         call.leave(t3, originYFixed2);
         call.leave(t4, 0xff);
         call.leave64(t5, 0xffff28ull);
@@ -12714,8 +12853,8 @@ markerCross:
         nextMarkerNumber = nextMarkerSlot2;
     }
     call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
-    call.leave(v1, element<&Hud::blipX>(call.reg(t0) + 0x20));
-    call.leave(a1, element<&Hud::blipY>(call.reg(t2) + 0x1b0));
+    call.leave(v1, element<&Hud::blipX>(blipXSlot + 0x20));
+    call.leave(a1, element<&Hud::blipY>(blipYSlot + 0x1b0));
     tmb::decomp::lifted::st128(call, call.reg(a0), &call.ctx->r[v0]);
     {
         const uint32_t crossX = call.reg(t1) + call.reg(v1);
@@ -12776,13 +12915,13 @@ markerCross:
     while (true)
     {
 markerCrossHalf:
-        call.leave(v0, as<Hud>(self)->qwCount);
+        packetQwCount = as<Hud>(self)->qwCount;
         call.move(a1, t0);
         if (call.reg64(t7) == 0)
             call.leave64(a1, call.reg64(t1));
         {
             const uint64_t crossXPlus8Saved = call.reg64(t0);
-            const uint32_t halfQwOffset = call.reg(v0) << 4;
+            const uint32_t halfQwOffset = packetQwCount << 4;
             crossLeft = crossCentreX - 0x8;
             qwData28 = halfQwOffset + radarPacket;
             call.leave(v0, qwData28);
@@ -12937,9 +13076,9 @@ markerDiamond:
         call.leave(a2, hud3);
         call.leave(a3, hud4);
         call.leave64(t0, 0xffff28ull);
-        call.leave(t1, markerWordAt3);
+        markerXAt = markerWordAt3;
         call.leave(t2, originXFixed3);
-        call.leave(t3, markerWordAt3);
+        markerYAt = markerWordAt3;
         call.leave(t4, originYFixed3);
         call.leave(t5, 0xff);
         call.leave(t6, hud4);
@@ -12952,8 +13091,8 @@ markerDiamond:
         call.leave64(t9, tagDword2);
     }
     call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
-    call.leave(v1, as<Hud>(call.reg(t1) - 0x1c)->blipX[7]);
-    call.leave(a1, as<Hud>(call.reg(t3) - 0x1c)->blipY[7]);
+    call.leave(v1, as<Hud>(markerXAt - 0x1c)->blipX[7]);
+    call.leave(a1, as<Hud>(markerYAt - 0x1c)->blipY[7]);
     tmb::decomp::lifted::st128(call, call.reg(a0), &call.ctx->r[v0]);
     {
         const uint32_t diamondX = call.reg(t2) + call.reg(v1);
@@ -13014,13 +13153,13 @@ markerDiamond:
     while (true)
     {
 markerDiamondHalf:
-        call.leave(v0, as<Hud>(self)->qwCount);
+        packetQwCount = as<Hud>(self)->qwCount;
         call.move(a1, t2);
         if (diamondHalf.full() == 0)
             call.leave64(a1, call.reg64(t1));
         {
             const uint32_t diamondLeft = diamondCentreX - 0x8;
-            const uint32_t halfQwOffset2 = call.reg(v0) << 4;
+            const uint32_t halfQwOffset2 = packetQwCount << 4;
             qwData46 = halfQwOffset2 + radarPacket;
             call.leave(v0, qwData46);
             call.leave(a2, diamondLeft);
@@ -13155,12 +13294,12 @@ blips:
         call.leave(v1, carSize);
     }
 blip:
-    call.leave(v0, as<Hud>(self)->vehicle);
-    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, blipIndex, call.reg(v1)));
+    viewerVehicle = as<Hud>(self)->vehicle;
+    vehicleOffset.setFull(bozo::mult(ctx->hi, ctx->lo, blipIndex, call.reg(v1)));
     {
         const uint32_t game2 = sdata->game;
-        ownerId = as<Vehicle>(call.reg(v0))->ownerId;
-        const uint32_t vehicle4 = game2 + call.reg(v1);
+        ownerId = as<Vehicle>(viewerVehicle)->ownerId;
+        const uint32_t vehicle4 = game2 + vehicleOffset;
         ownerId2 = as<Vehicle>(vehicle4)->ownerId;
         call.leave(v0, ownerId2);
         call.leave(a0, ownerId);
@@ -13172,14 +13311,14 @@ blip:
         nextBlipNumber = blipIndex + 1;
         goto nextBlip;
     }
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(blipVehicle)->cloaked)));
-    if (call.reg64(v0) != 0)
+    isCloaked.setFull(static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(blipVehicle)->cloaked)));
+    if (isCloaked.full() != 0)
     {
         nextBlipNumber = blipIndex + 1;
         goto nextBlip;
     }
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(blipVehicle)->dead)));
-    if (call.reg64(v0) != 0)
+    isDead.setFull(static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(blipVehicle)->dead)));
+    if (isDead.full() != 0)
     {
         nextBlipNumber = blipIndex + 1;
         goto nextBlip;
@@ -13194,9 +13333,9 @@ blip:
         call.leave(v0, 1);
         if (!c)
         {
-            call.leave(v0, as<Vehicle>(blipVehicle)->vehicleKind);
+            targetKind = as<Vehicle>(blipVehicle)->vehicleKind;
             call.leave(a0, 0x200);
-            if (call.reg64(v0) != 0x200ull)
+            if (targetKind.full() != 0x200ull)
             {
                 nextBlipNumber = blipIndex + 1;
                 goto nextBlip;
@@ -13396,13 +13535,13 @@ blipPickupCount:
     }
     else
     {
-        call.leave(v0, as<Vehicle>(vehicle)->shadowWeapon);
+        weaponShadow = as<Vehicle>(vehicle)->shadowWeapon;
         call.leave(a0, blipVehicle + 0x1d0);
-        if (call.reg64(v0) != 0)
+        if (weaponShadow.full() != 0)
         {
             // type: v0 Weapon
             {
-                const uint32_t model = as<Weapon>(call.reg(v0))->model;
+                const uint32_t model = as<Weapon>(weaponShadow)->model;
                 const uint32_t modelPlus16 = model + 0x10;
                 if (call.callGuest(8, kMathfManhatDist, kAfterMathfManhatDist4, {argIn(a1, modelPlus16)})) return;
             }
@@ -13430,9 +13569,9 @@ blipFlaggedTest:
         as<Vehicle>(blipVehicle)->targeted = 0;
     }
 blipPosition:
-    call.leave(v0, as<Vehicle>(blipVehicle)->vehicleKind);
+    targetKind = as<Vehicle>(blipVehicle)->vehicleKind;
     {
-        const bool c = call.reg64(v0) != 0x200ull;
+        const bool c = targetKind.full() != 0x200ull;
         call.move(a0, s7);
         if (c)
             goto blipOwnPosition;
@@ -13458,9 +13597,9 @@ blipRaise:
     call.leave(a1, 0x200);
     if (call.reg64(v1) == 0xc0ull)
     {
-        call.leave(v0, as<Vehicle>(blipVehicle)->sweetToothArmed);
+        toothArmed = as<Vehicle>(blipVehicle)->sweetToothArmed;
         f[0] = as<HudBuildRadarStuffFrame>(call.sp())->pointZ;
-        if (call.reg64(v0) == 0)
+        if (toothArmed.full() == 0)
             goto blipLower;
         call.leave(at, 0x41a00000); // 20.0f
         f[1] = 0x41a00000u;
@@ -13486,7 +13625,7 @@ blipProject:
     as<HudBuildRadarStuffFrame>(call.sp())->pointZ = f[0];
     if (call.callGuest(8, kViewGetCurView, kAfterViewGetCurView1)) return;
 afterViewGetCurView1:
-    if (call.callGuest(8, kMathfTransform3dTo2d, kAfterMathfTransform3dTo2d1, {argIn64(a0, call.reg64(v0)), argIn64(a1, radarPoint.full()), argIn64(a2, call.reg64(sp))})) return;
+    if (call.callGuest(8, kMathfTransform3dTo2d, kAfterMathfTransform3dTo2d1, {argIn64(a0, curView.full()), argIn64(a1, radarPoint.full()), argIn64(a2, call.reg64(sp))})) return;
 afterMathfTransform3dTo2d1:
     projX = as<HudBuildRadarStuffFrame>(call.sp())->screenX;
     f[0] = 0;
@@ -13593,9 +13732,9 @@ blipOffscreenTest:
         as<Hud>(self)->carBlipShown = 0;
     }
 blipVisible:
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Hud>(self)->carBlipShown)));
+    blipAlreadyShown.setFull(static_cast<uint64_t>(static_cast<int8_t>(as<Hud>(self)->carBlipShown)));
     call.leave(v1, 0x200);
-    if (call.reg64(v0) == 0)
+    if (blipAlreadyShown.full() == 0)
         goto nextBlip;
     {
         const uint32_t vehicle2 = as<Hud>(self)->vehicle;
@@ -13862,8 +14001,8 @@ blinks:
     while (true)
     {
 blink:
-        call.leave(v0, as<Hud>(blinkCursor - 0x7a0)->radarBlinks[5].startField);
-        if (call.reg64(v0) != call.reg64(s4))
+        blinkPhaseStart = as<Hud>(blinkCursor - 0x7a0)->radarBlinks[5].startField;
+        if (blinkPhaseStart.full() != call.reg64(s4))
         {
             blinkStart = blinkStart + 8;
         }
@@ -13874,7 +14013,7 @@ blink:
             // type: s2 RadarBlink 4
             {
                 const uint32_t state2 = as<RadarBlink>(blinkStart)->state;
-                const uint32_t blinkAge = call.reg(v0) - state2;
+                const uint32_t blinkAge = fieldCount - state2;
                 blinkActive = static_cast<int64_t>(wide(blinkAge)) < 121;
                 call.leave(v0, blinkActive);
                 call.leave(v1, state2);
@@ -13893,9 +14032,9 @@ blink:
             break;
         if (call.checkpoint(32, kBlink)) return;
     }
-    call.leave(v0, as<HudBuildRadarStuffFrame>(call.sp())->vehicleCount);
+    barVehicleCount = as<HudBuildRadarStuffFrame>(call.sp())->vehicleCount;
     barIndex = 0;
-    if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+    if (static_cast<int64_t>(barVehicleCount.full()) <= 0)
         goto closest;
     {
         const uint32_t pointVector = call.sp() + offsetof(HudBuildRadarStuffFrame, pointX);
@@ -13909,12 +14048,12 @@ blink:
         call.leave(fp, 1);
     }
 bar:
-    call.leave(v0, as<Hud>(self)->vehicle);
-    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, barIndex, call.reg(v1)));
+    viewerVehicle = as<Hud>(self)->vehicle;
+    vehicleOffset.setFull(bozo::mult(ctx->hi, ctx->lo, barIndex, call.reg(v1)));
     {
         const uint32_t game6 = sdata->game;
-        ownerId3 = as<Vehicle>(call.reg(v0))->ownerId;
-        const uint32_t vehicle5 = game6 + call.reg(v1);
+        ownerId3 = as<Vehicle>(viewerVehicle)->ownerId;
+        const uint32_t vehicle5 = game6 + vehicleOffset;
         ownerId4 = as<Vehicle>(vehicle5)->ownerId;
         call.leave(v0, ownerId4);
         call.leave(a1, game6);
@@ -13926,11 +14065,11 @@ bar:
         if (c)
             goto nextBar;
     }
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(barVehicle)->cloaked)));
-    if (call.reg64(v0) != 0)
+    isCloaked.setFull(static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(barVehicle)->cloaked)));
+    if (isCloaked.full() != 0)
         goto nextBar;
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(barVehicle)->dead)));
-    if (call.reg64(v0) != 0)
+    isDead.setFull(static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(barVehicle)->dead)));
+    if (isDead.full() != 0)
     {
         barIndex = barIndex + 1;
         goto nextBarCount;
@@ -13945,9 +14084,9 @@ bar:
         call.leave(v0, 1);
         if (!c)
         {
-            call.leave(v0, as<Vehicle>(barVehicle)->vehicleKind);
+            targetKind = as<Vehicle>(barVehicle)->vehicleKind;
             {
-                const bool c = call.reg64(v0) != 0x200ull;
+                const bool c = targetKind.full() != 0x200ull;
                 call.leave(a0, as<HudBuildRadarStuffFrame>(call.sp())->vehicleCount);
                 if (c)
                     goto nextBar;
@@ -13972,10 +14111,10 @@ barColour:
     as<Hud>(self)->carBlipShown = call.reg(v0);
     if (call.callGuest(8, kGetIdColor, kAfterGetIdColor2, {argIn(a2, self + 0x59d), argIn(a3, self + 0x59e), argIn(t0, self + 0x59f), argIn(a1, as<Vehicle>(barVehicle)->vehicleKind)})) return;
 afterGetIdColor2:
-    call.leave(v0, as<Vehicle>(barVehicle)->vehicleKind);
+    targetKind = as<Vehicle>(barVehicle)->vehicleKind;
     call.leave(v1, 0x200);
     radarPoint = as<HudBuildRadarStuffFrame>(call.sp())->pointVector;
-    if (call.reg64(v0) == 0x200ull)
+    if (targetKind.full() == 0x200ull)
     {
         {
             const uint32_t game7 = sdata->game;
@@ -14001,9 +14140,9 @@ barRaise:
     call.leave(a0, 0x200);
     if (call.reg64(v1) == 0xc0ull)
     {
-        call.leave(v0, as<Vehicle>(barVehicle)->sweetToothArmed);
+        toothArmed = as<Vehicle>(barVehicle)->sweetToothArmed;
         f[0] = as<HudBuildRadarStuffFrame>(call.sp())->pointZ;
-        if (call.reg64(v0) == 0)
+        if (toothArmed.full() == 0)
             goto barLower;
         call.leave(at, 0x41a00000); // 20.0f
         f[1] = 0x41a00000u;
@@ -14029,7 +14168,7 @@ barProject:
     as<HudBuildRadarStuffFrame>(call.sp())->pointZ = f[0];
     if (call.callGuest(8, kViewGetCurView, kAfterViewGetCurView2)) return;
 afterViewGetCurView2:
-    if (call.callGuest(8, kMathfTransform3dTo2d, kAfterMathfTransform3dTo2d2, {argIn64(a0, call.reg64(v0)), argIn64(a1, radarPoint.full()), argIn64(a2, call.reg64(sp))})) return;
+    if (call.callGuest(8, kMathfTransform3dTo2d, kAfterMathfTransform3dTo2d2, {argIn64(a0, curView.full()), argIn64(a1, radarPoint.full()), argIn64(a2, call.reg64(sp))})) return;
 afterMathfTransform3dTo2d2:
     projX = as<HudBuildRadarStuffFrame>(call.sp())->screenX;
     f[0] = 0;
@@ -14201,9 +14340,9 @@ barOffscreenTest:
         }
     barTeam:
         // type: v0 TheGame 0x1a8000
-        call.leave(v1, fieldAt<&FinalBoss::phase>(call.reg(v0) + 0x3430));
+        bossPhase = fieldAt<&FinalBoss::phase>(call.reg(v0) + 0x3430);
         call.leave(v0, 3);
-        if (call.reg64(v1) == 3ull)
+        if (bossPhase.full() == 3ull)
             goto barNoDistance;
     }
 barNoTeam:
@@ -14273,12 +14412,12 @@ barClosest:
     call.leave(a0, 2);
     {
         const bool c = call.reg64(v0) != 2ull;
-        call.leave(v0, as<Vehicle>(barVehicle)->playerIndex);
+        barPlayerIndex = as<Vehicle>(barVehicle)->playerIndex;
         if (!c)
         {
             {
                 const uint32_t blinkStates2 = as<HudBuildRadarStuffFrame>(call.sp())->blinkStates;
-                const uint32_t blinkIndex = call.reg(v0) + 4;
+                const uint32_t blinkIndex = barPlayerIndex + 4;
                 const uint32_t blinkOffset = blinkIndex << 3;
                 const uint32_t blinkAt = blinkStates2 + blinkOffset;
                 call.leave(v0, blinkAt);
@@ -14310,16 +14449,16 @@ barRange:
         call.leave(at, 0x43fa0000); // 500.0f
         f[0] = 0x43fa0000u;
         bozo::fcompare(ctx, bozo::ps2f::lt(carDistance, 0x43fa0000u));
-        call.leave(v0, as<HudBuildRadarStuffFrame>(call.sp())->closestDist);
-        as<Hud>(self)->closestEnemyDist = call.reg(v0);
+        nearestDist = as<HudBuildRadarStuffFrame>(call.sp())->closestDist;
+        as<Hud>(self)->closestEnemyDist = nearestDist;
         if (!bozo::fcond(ctx))
             goto barShown;
         as<Hud>(self)->closestEnemy = barIndex;
     }
 barShown:
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Vehicle>(barVehicle)->caughtInTrapByte))));
+    caughtInTrap.setFull(static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Vehicle>(barVehicle)->caughtInTrapByte))));
     call.leave(a0, as<HudBuildRadarStuffFrame>(call.sp())->vehicleCount);
-    if (call.reg64(v0) != 0)
+    if (caughtInTrap.full() != 0)
         goto nextBar;
     call.leave(at, 0x43fa0000); // 500.0f
     f[0] = 0x43fa0000u;
@@ -14402,9 +14541,9 @@ barHidden:
         }
     barHiddenTeamTest:
         // type: v0 TheGame 0x1a8000
-        call.leave(v1, fieldAt<&FinalBoss::phase>(call.reg(v0) + 0x3430));
+        bossPhase = fieldAt<&FinalBoss::phase>(call.reg(v0) + 0x3430);
         {
-            const bool c = call.reg64(v1) == 3ull;
+            const bool c = bossPhase.full() == 3ull;
             call.leave(v0, 0x1e0);
             if (c)
                 goto barHiddenSkip;
@@ -14450,9 +14589,9 @@ barHiddenNext:
 nextBar:
     barIndex = barIndex + 1;
 nextBarCount:
-    call.leave(v0, static_cast<int64_t>(barIndex.full()) < static_cast<int64_t>(call.reg64(a0)));
+    moreBars = static_cast<int64_t>(barIndex.full()) < static_cast<int64_t>(call.reg64(a0));
     call.leave(v1, kCarSize);
-    if (call.reg64(v0) != 0)
+    if (moreBars.full() != 0)
     {
         if (call.checkpoint(32, kBar)) return;
         goto bar;

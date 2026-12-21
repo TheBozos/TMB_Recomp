@@ -88,6 +88,12 @@ TMB_ROUTINE(0x1c0248, "dbsPop__FP9_dbsstackPP9_hierhead", calls, v0)
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, ra = 31
     };
     constexpr uint32_t kCopyMatrix = 0x1daff8, kCopied = 0x1c02b4;
+    const RegVar stackBase{call, v0}; // v0, role 1
+    const RegVar nodesLeft{call, v0}; // v0, role 5
+    const RegVar entryOffset{call, v1}; // v1, role 1
+    const RegVar newDepth{call, a2}; // a2, role 4
+    const RegVar stackOut{call, a3}; // a3, role 1
+    const RegVar headOut{call, t0}; // t0, role 1
     const RegVar topEntry{call, s0}; // s0, role 1
     uint32_t stackEntry = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -96,12 +102,12 @@ TMB_ROUTINE(0x1c0248, "dbsPop__FP9_dbsstackPP9_hierhead", calls, v0)
     {
         const int32_t depth = std::bit_cast<int32_t>(sdata->dbsStackIdx);
         call.leave(a2, static_cast<uint32_t>(depth));
-        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, static_cast<uint32_t>(depth), 0x60));
-        call.leave(v0, sym::dbsStack - 0x60);
+        entryOffset.setFull(bozo::mult(ctx->hi, ctx->lo, static_cast<uint32_t>(depth), 0x60));
+        stackBase = sym::dbsStack - 0x60;
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
-        call.move(a3, a0);
-        call.move(t0, a1);
-        topEntry = call.reg(v1) + call.reg(v0);
+        stackOut.setFull(call.reg64(a0));
+        headOut.setFull(call.reg64(a1));
+        topEntry = entryOffset + stackBase;
         stackEntry = topEntry;
         if (depth <= 0)
         {
@@ -113,7 +119,7 @@ TMB_ROUTINE(0x1c0248, "dbsPop__FP9_dbsstackPP9_hierhead", calls, v0)
             }
             return call.close64(0x20, {{ra, 0x10}, {s0, 0}});
         }
-        const uint32_t entry = stackEntry, out = call.reg(a3);
+        const uint32_t entry = stackEntry, out = stackOut;
         {
             // type: entry DbsStack
             x = as<DbsStack>(entry)->x;
@@ -125,7 +131,7 @@ TMB_ROUTINE(0x1c0248, "dbsPop__FP9_dbsstackPP9_hierhead", calls, v0)
             y = as<DbsStack>(entry)->y;
             const uint32_t animInst = as<DbsStack>(entry)->animInst;
             call.write<uint32_t>(out + 4, y);
-            element<&GameData::dbsStack>(call.reg(t0)) = head;
+            element<&GameData::dbsStack>(headOut) = head;
             z = as<DbsStack>(entry)->z;
             f[0] = z;
             call.write<uint32_t>(out + 0x58, animInst);
@@ -140,12 +146,12 @@ TMB_ROUTINE(0x1c0248, "dbsPop__FP9_dbsstackPP9_hierhead", calls, v0)
     }
     const uint32_t entry = stackEntry;
     // type: entry DbsStack
-    call.leave(v0, as<DbsStack>(entry)->nodeCount - 1);
-    as<DbsStack>(entry)->nodeCount = call.reg(v0);
-    if (call.reg64(v0) == 0)
+    nodesLeft = as<DbsStack>(entry)->nodeCount - 1;
+    as<DbsStack>(entry)->nodeCount = nodesLeft;
+    if (nodesLeft.full() == 0)
     {
-        call.leave(a2, sdata->dbsStackIdx - 1);
-        sdata->dbsStackIdx = call.reg(a2);
+        newDepth = sdata->dbsStackIdx - 1;
+        sdata->dbsStackIdx = newDepth;
     }
     else
     {
@@ -171,6 +177,12 @@ TMB_ROUTINE(0x1c01d0, "dbsPush__FPP9_hierheadP8_fvectorUiPA3_fP17_animCharInstan
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, ra = 31
     };
     constexpr uint32_t kCopyMatrix = 0x1daff8, kCopied = 0x1c0224;
+    const RegVar entryOffset{call, v0}; // v0, role 1
+    const RegVar newDepth{call, v0}; // v0, role 4
+    const RegVar nodesArg{call, a0}; // a0, role 0
+    const RegVar countArg{call, a2}; // a2, role 0
+    const RegVar animInstArg{call, t0}; // t0, role 0
+    const RegVar positionIn{call, t2}; // t2, role 1
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     if (call.from != kCopied)
@@ -178,12 +190,12 @@ TMB_ROUTINE(0x1c01d0, "dbsPush__FPP9_hierheadP8_fvectorUiPA3_fP17_animCharInstan
         const uint32_t depth = sdata->dbsStackIdx;
         call.leave(t1, 0x60);
         call.open64(0x10, {{ra, 0}});
-        call.move(t2, a1);
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, depth, 0x60));
+        positionIn.setFull(call.reg64(a1));
+        entryOffset.setFull(bozo::mult(ctx->hi, ctx->lo, depth, 0x60));
         call.move(a1, a3);
-        const uint32_t position = call.reg(t2);
+        const uint32_t position = positionIn;
         call.leave(v1, sym::dbsStack);
-        const uint32_t entry = call.reg(v0) + sym::dbsStack;
+        const uint32_t entry = entryOffset + sym::dbsStack;
         // type: entry DbsStack
         call.leave(v0, entry);
         for (uint32_t i = 0; i < 3; ++i)
@@ -191,17 +203,17 @@ TMB_ROUTINE(0x1c01d0, "dbsPush__FPP9_hierheadP8_fvectorUiPA3_fP17_animCharInstan
             f[0] = call.read<uint32_t>(position + 4 * i);
             call.write<uint32_t>(entry + 4 * i, f[0]);
         }
-        as<DbsStack>(entry)->nodes = call.reg(a0);
-        as<DbsStack>(entry)->nodeCount = call.reg(a2);
-        as<DbsStack>(entry)->animInst = call.reg(t0);
+        as<DbsStack>(entry)->nodes = nodesArg;
+        as<DbsStack>(entry)->nodeCount = countArg;
+        as<DbsStack>(entry)->animInst = animInstArg;
         if (call.callGuest(8, kCopyMatrix, kCopied, {argIn(a0, entry + 0x10)}))
             return;
     }
     const int32_t depth = std::bit_cast<int32_t>(sdata->dbsStackIdx);
     call.leave(v1, static_cast<uint32_t>(depth));
-    call.leave(v0, static_cast<uint32_t>(depth + 1));
+    newDepth = static_cast<uint32_t>(depth + 1);
     if (depth < 150)
-        sdata->dbsStackIdx = call.reg(v0);
+        sdata->dbsStackIdx = newDepth;
     call.close64(0x10, {{ra, 0}});
 }
 TMB_RESUMES(0x1c01d0, 0x1c0224u);
@@ -227,6 +239,15 @@ TMB_ROUTINE(0x1c1030, "dbsRelocateFileZero__F10_vramAddrsb", calls, none)
     {
         kReadFile1c21d0 = 0x1c21d0, kGetNextNgpLoadAddr = 0x1c25c0, kGetNgpAddr = 0x1c2620, kGetGenericName = 0x1c26b0, kMemset21d0b8 = 0x21d0b8, kPrintf21d1c8 = 0x21d1c8, kSprintf21d6f0 = 0x21d6f0, kStrcmp21db8c = 0x21db8c, kAfterGetNextNgpLoadAddr1 = 0x1c1050, kAfterClearName = 0x1c107c, kAfterGetNgpAddr = 0x1c1084, kAfterGetGenericName1 = 0x1c1090, kAfterCompareLower = 0x1c10a0, kAfterGetGenericName2 = 0x1c10b0, kAfterCompareUpper = 0x1c10c0, kAfterShellName = 0x1c10d8, kAfterGetGenericName3 = 0x1c10ec, kAfterLevelName = 0x1c10fc, kAfterGetNextNgpLoadAddr2 = 0x1c1104, kAfterRead = 0x1c1110, kAfterReport = 0x1c1128, kNextPointer = 0x1c1178
     };
+    const RegVar nextLoadAddr{call, v0}; // v0, role 1
+    const RegVar fileZeroAddr{call, v0}; // v0, role 4
+    const RegVar genericName{call, v0}; // v0, role 5,7
+    const RegVar cmpLower{call, v0}; // v0, role 6
+    const RegVar cmpUpper{call, v0}; // v0, role 8
+    const RegVar readResult{call, v0}; // v0, role 13
+    const RegVar vramArg{call, a0}; // a0, role 0
+    const RegVar texWordAt{call, a0}; // a0, role 17
+    const RegVar wordsLeft{call, a1}; // a1, role 18
     const RegVar stringPage{call, s0}; // s0, role 1
     const RegVar levelNameFormat{call, s0}; // s0, role 2
     const RegVar vramAddrs{call, s1}; // s1, role 1
@@ -271,13 +292,13 @@ TMB_ROUTINE(0x1c1030, "dbsRelocateFileZero__F10_vramAddrsb", calls, none)
         return;
     }
     call.open64(0x70, {{s1, 0x30}, {s3, 0x50}, {s2, 0x40}, {ra, 0x60}});
-    vramAddrs.setFull(call.reg64(a0));
+    vramAddrs.setFull(vramArg.full());
     vramBase = vramAddrs;
     as<DbsRelocateFileZeroFrame>(call.sp())->savedS0 = call.reg64(s0);
     if (call.callGuest(8, kGetNextNgpLoadAddr, kAfterGetNextNgpLoadAddr1)) return;
 afterGetNextNgpLoadAddr1:
     {
-        const uint64_t loadAddr = call.reg64(v0);
+        const uint64_t loadAddr = nextLoadAddr.full();
         const uint64_t destination = call.reg64(sp) | 0x2ull;
         const uint64_t ptrNameInit0 = static_cast<uint64_t>(static_cast<int8_t>(fieldAt<&GameConst::ptrNameInit0>(0x4f2060u)));
         const uint64_t ptrNameInit1 = static_cast<uint64_t>(static_cast<int8_t>(fieldAt<&GameConst::ptrNameInit1>(0x4f2060u + 0x1)));
@@ -297,16 +318,16 @@ afterGetNextNgpLoadAddr1:
 afterClearName:
     if (call.callGuest(8, kGetNgpAddr, kAfterGetNgpAddr, {argIn(a0, 0)})) return;
 afterGetNgpAddr:
-    fileZero.setFull(call.reg64(v0));
+    fileZero.setFull(fileZeroAddr.full());
     fileZeroAt = fileZero;
     if (call.callGuest(8, kGetGenericName, kAfterGetGenericName1, {argIn(a0, 0)})) return;
 afterGetGenericName1:
     {
-        const uint64_t lhs = call.reg64(v0);
+        const uint64_t lhs = genericName.full();
         if (call.callGuest(8, kStrcmp21db8c, kAfterCompareLower, {argIn64(a0, lhs), argIn(a1, 0x4fb780u)})) return;
     }
 afterCompareLower:
-    if (call.reg64(v0) == 0)
+    if (cmpLower.full() == 0)
     {
         call.leave(a1, 0x4f0000);
     }
@@ -315,12 +336,12 @@ afterCompareLower:
         if (call.callGuest(8, kGetGenericName, kAfterGetGenericName2, {argIn(a0, 0)})) return;
     afterGetGenericName2:
         {
-            const uint64_t lhs2 = call.reg64(v0);
+            const uint64_t lhs2 = genericName.full();
             if (call.callGuest(8, kStrcmp21db8c, kAfterCompareUpper, {argIn64(a0, lhs2), argIn(a1, 0x4fb788u)})) return;
         }
     afterCompareUpper:
         stringPage = 0x4f0000;
-        if (call.reg64(v0) != 0)
+        if (cmpUpper.full() != 0)
             goto levelName;
         call.leave(a1, 0x4f0000);
     }
@@ -338,7 +359,7 @@ afterLevelName:
 afterGetNextNgpLoadAddr2:
     if (call.callGuest(8, kReadFile1c21d0, kAfterRead, {argIn64(a1, call.reg64(v0)), argIn64(a0, call.reg64(sp))})) return;
 afterRead:
-    if (static_cast<int64_t>(call.reg64(v0)) >= 0)
+    if (static_cast<int64_t>(readResult.full()) >= 0)
     {
         call.leave(v0, as<PtrFile>(pointerFile)->count);
     }
@@ -388,10 +409,10 @@ afterRead:
             offset = as<PtrFilePair>(call.reg(a2))->offset;
             {
                 const bool c = wide(offset) == 0;
-                call.leave(a0, offset + fileZeroAt);
+                texWordAt = offset + fileZeroAt;
                 if (!c)
                 {
-                    const uint64_t word = as<GsTexWord>(call.reg(a0))->word;
+                    const uint64_t word = as<GsTexWord>(texWordAt)->word;
                     const uint64_t wordHigh = word >> 37;
                     const uint64_t clutBase = wordHigh & 0x3fffull;
                     const uint64_t wordKept = word & call.reg64(t0);
@@ -399,14 +420,14 @@ afterRead:
                     const uint64_t clutBaseWrapped = clutBaseMoved & 0x3fffull;
                     const uint64_t clutBaseBits = clutBaseWrapped << 37;
                     const uint64_t word2 = wordKept | clutBaseBits;
-                    as<GsTexWord>(call.reg(a0))->word = word2;
+                    as<GsTexWord>(texWordAt)->word = word2;
                     call.leave64(v0, clutBaseBits);
                     call.leave64(v1, word2);
                 }
             }
-            call.leave(a1, call.reg(a1) - 0x1);
+            wordsLeft = call.reg(a1) - 0x1;
             call.leave(a2, call.reg(a2) + 8);
-            if (call.reg64(a1) == 0)
+            if (wordsLeft.full() == 0)
                 break;
             if (call.checkpoint(32, kNextPointer)) return;
         }
@@ -459,6 +480,18 @@ TMB_ROUTINE(0x1c0c28, "dbsRelocateViaPtrListFile__Fi10_vramAddrs", calls, none)
     {
         kFind = 0x1c12a0, kReadFile1c21d0 = 0x1c21d0, kGetNgpAddr = 0x1c2620, kGetGenericName = 0x1c26b0, kGetMaxTexId = 0x1c26e0, kGetMaxTexAddr = 0x1c26f8, kGetMaxResAddr = 0x1c2710, kPrintf21d1c8 = 0x21d1c8, kSprintf21d6f0 = 0x21d6f0, kAfterGetNgpAddr1 = 0x1c0ce0, kAfterGetGenericName = 0x1c0cfc, kAfterBaseName = 0x1c0d0c, kAfterCarName = 0x1c0d64, kAfterReportName = 0x1c0d78, kAfterRead = 0x1c0dc8, kAfterReportRead = 0x1c0ddc, kAfterGetNgpAddr2 = 0x1c0de4, kAfterGetNgpAddr3 = 0x1c0e30, kAfterGetMaxTexId = 0x1c0ee4, kAfterFind = 0x1c0f00, kAfterGetMaxTexAddr = 0x1c0f50, kAfterGetMaxResAddr = 0x1c0fc0, kNextNameByte = 0x1c0d98, kNextOwnPointer = 0x1c0df8, kNextOffset = 0x1c0e48, kNextTexture = 0x1c0ed0
     };
+    const RegVar ngpAddr{call, v0}; // v0, role 27,38
+    const RegVar readResult{call, v0}; // v0, role 36
+    const RegVar maxTexIdResult{call, v0}; // v0, role 44
+    const RegVar texAddrLimit{call, v0}; // v0, role 49
+    const RegVar expectedFormat{call, v0}; // v0, role 52
+    const RegVar resAddrLimit{call, v0}; // v0, role 53
+    const RegVar pastListEnd{call, v0}; // v0, role 54
+    const RegVar nameByte{call, v1}; // v1, role 30
+    const RegVar dupMapNode{call, v1}; // v1, role 48
+    const RegVar formatField{call, v1}; // v1, role 50
+    const RegVar fileIndexArg{call, a0}; // a0, role 0
+    const RegVar nameScratch{call, a2}; // a2, role 1
     const RegVar nameFormat{call, s0}; // s0, role 1
     const RegVar pointerFileName{call, s0}; // s0, role 2
     const RegVar nextWordAt{call, s0}; // s0, role 3,4,5,6
@@ -531,7 +564,7 @@ TMB_ROUTINE(0x1c0c28, "dbsRelocateViaPtrListFile__Fi10_vramAddrs", calls, none)
         const uint32_t frameTop = static_cast<uint32_t>(frameSize) + call.sp();
         call.write<uint64_t>(frameTop - 0x40, fileId.full());
         call.write<uint64_t>(frameTop - 0x90, call.reg64(s1));
-        const uint64_t file2 = call.reg64(a0);
+        const uint64_t file2 = fileIndexArg.full();
         call.write<uint64_t>(frameTop - 0x50, call.reg64(s5));
         const uint32_t nameBufferAt = call.sp() + 0x10000u;
         call.write<uint64_t>(frameTop - 0x10, call.reg64(ra));
@@ -541,14 +574,14 @@ TMB_ROUTINE(0x1c0c28, "dbsRelocateViaPtrListFile__Fi10_vramAddrs", calls, none)
         call.write<uint64_t>(frameTop - 0x70, listLimit.full());
         call.write<uint64_t>(frameTop - 0x80, call.reg64(s2));
         call.write<uint64_t>(frameTop - 0xa0, call.reg64(s0));
-        call.leave(a2, 0x4f1ff0u);
+        nameScratch = 0x4f1ff0u;
         call.leave(t5, frameTop);
         nameBuffer = nameBufferAt;
         fileId.setFull(file2);
         fileNumber = fileId;
     }
     {
-        const uint64_t nameWord0Left = tmb::decomp::lifted::ldl(call, (call.reg(a2) + 7), call.reg64(v0));
+        const uint64_t nameWord0Left = tmb::decomp::lifted::ldl(call, (nameScratch + 7), call.reg64(v0));
         const uint64_t nameWord0 = tmb::decomp::lifted::ldr(call, call.reg(a2), nameWord0Left);
         const uint64_t nameWord1Left = tmb::decomp::lifted::ldl(call, (call.reg(a2) + 0xf), call.reg64(a0));
         const uint64_t nameWord1 = tmb::decomp::lifted::ldr(call, (call.reg(a2) + 8), nameWord1Left);
@@ -579,7 +612,7 @@ TMB_ROUTINE(0x1c0c28, "dbsRelocateViaPtrListFile__Fi10_vramAddrs", calls, none)
     }
 afterGetNgpAddr1:
     {
-        const uint32_t ngpOffset = call.reg(v0) + 0xff680000u;
+        const uint32_t ngpOffset = ngpAddr + 0xff680000u;
         call.leave(v1, 0xff680000u);
         ngpDelta = ngpOffset;
     }
@@ -598,7 +631,7 @@ afterBaseName:
         const uint32_t nameByte3 = call.read<uint8_t>((nameBuffer + 3));
         const uint32_t nameByte3High = nameByte3 << 24;
         nameByte3Signed = static_cast<uint32_t>(static_cast<int32_t>(nameByte3High) >> 24);
-        call.leave(v1, nameByte3Signed);
+        nameByte = nameByte3Signed;
     }
     {
         const bool c = wide(nameByte3Signed) != 0x50ull;
@@ -613,12 +646,12 @@ afterBaseName:
         }
     }
     {
-        const bool c = call.reg64(v1) == call.reg64(v0);
+        const bool c = nameByte.full() == call.reg64(v0);
         call.leave(v0, 0x42);
         if (!c)
         {
             call.leave(a0, 0x4f0000);
-            if (call.reg64(v1) != 0x42ull)
+            if (nameByte.full() != 0x42ull)
                 goto badName;
         }
     }
@@ -675,7 +708,7 @@ nextNameByte:
     if (call.callGuest(8, kReadFile1c21d0, kAfterRead)) return;
 afterRead:
     call.leave(a0, 0x4f0000);
-    if (static_cast<int64_t>(call.reg64(v0)) < 0)
+    if (static_cast<int64_t>(readResult.full()) < 0)
     {
         if (call.callGuest(8, kPrintf21d1c8, kAfterReportRead, {argIn64(a1, pointerFileName.full()), argIn(a0, 0x4f0000u + 0x2038)})) return;
     }
@@ -683,7 +716,7 @@ afterReportRead:
     if (call.callGuest(8, kGetNgpAddr, kAfterGetNgpAddr2, {argIn64(a0, fileId.full())})) return;
 afterGetNgpAddr2:
     {
-        const uint64_t ngpFile = call.reg64(v0);
+        const uint64_t ngpFile = ngpAddr.full();
         rootCount = as<NgpFile>(static_cast<uint32_t>(ngpFile))->rootCount;
         call.leave(a0, 0);
         call.leave(a1, rootCount);
@@ -811,7 +844,7 @@ nextTexture:
             const uint32_t findNameAt = texNameBuffer + 0x40;
             const uint32_t findTableAt = texmPage + 0x18e0;
             const uint64_t texWordSaved = texNode.full();
-            const uint32_t texId2 = texId + call.reg(v0);
+            const uint32_t texId2 = texId + maxTexIdResult;
             as<NgpTexNode>(texNode)->texId = texId2;
             call.leave(v1, texId2);
             if (call.callGuest(8, kFind, kAfterFind, {argIn(a0, findNameAt), argIn(a1, findTableAt), argIn64(a2, texWordSaved)})) return;
@@ -826,14 +859,14 @@ nextTexture:
             // type: texDupMapNode TexDupMapNode
             dupMapHead = call.read<uint32_t>(dupMapHeadSlot);
             call.leave(v0, dupMapHead);
-            call.leave(v1, texDupMapNode);
+            dupMapNode = texDupMapNode;
         }
         if (wide(texDupMapNode) == wide(dupMapHead))
         {
             listCursor = listCursor + 4;
             goto textureWord;
         }
-        mappedId = as<TexDupMapNode>(call.reg(v1))->mappedId;
+        mappedId = as<TexDupMapNode>(dupMapNode)->mappedId;
         as<NgpTexNode>(texNode)->texId = mappedId;
     }
     listCursor = listCursor + 4;
@@ -856,7 +889,7 @@ textureWord:
     afterGetMaxTexAddr:
         {
             const uint64_t word = as<GsTexWord>(texWord)->word;
-            const uint64_t maxTexAddr = call.reg64(v0) & 0xffffull;
+            const uint64_t maxTexAddr = texAddrLimit.full() & 0xffffull;
             const uint64_t keepMaskStep1 = 0xfffffffffff8001full << 16;
             const uint64_t keepMaskStep2 = keepMaskStep1 | 0xffffull;
             const uint64_t keepMaskStep3 = keepMaskStep2 << 16;
@@ -877,18 +910,18 @@ textureWord:
     {
         formatBits = call.reg64(v0) & 0x3f00000ull;
         call.leave(v0, 0x2c00000);
-        call.leave64(v1, formatBits);
+        formatField.setFull(formatBits);
         call.leave(a0, 0x1b00000);
     }
     if (formatBits != 0x1b00000ull)
     {
         {
             const bool c = formatBits == 0x2c00000ull;
-            call.leave(v0, 0x2400000);
+            expectedFormat = 0x2400000;
             if (c)
                 goto resource;
         }
-        if (call.reg64(v1) != call.reg64(v0))
+        if (formatField.full() != expectedFormat.full())
         {
             entryIndex = index + 1;
             index = entryIndex;
@@ -900,7 +933,7 @@ resource:
 afterGetMaxResAddr:
     {
         const uint64_t word3 = as<GsTexWord>(texWord)->word;
-        const uint64_t maxResAddr = call.reg64(v0) & 0xffffull;
+        const uint64_t maxResAddr = resAddrLimit.full() & 0xffffull;
         const uint64_t texBase = word3 & 0x3fffull;
         const uint64_t texBaseMoved = texBase + maxResAddr;
         const uint64_t wordHighPart = word3 & 0xffffffffffffc000ull;
@@ -915,9 +948,9 @@ next:
     entryIndex = index + 1;
     index = entryIndex;
 checkEnd:
-    call.leave(v0, listLimit.full() < entryIndex.full());
+    pastListEnd = listLimit.full() < entryIndex.full();
     listCursor = listCursor + 4;
-    if (call.reg64(v0) == 0)
+    if (pastListEnd.full() == 0)
     {
         if (call.checkpoint(32, kNextTexture)) return;
         goto nextTexture;
@@ -1046,6 +1079,18 @@ TMB_ROUTINE(0x1c0300, "dbsTraverse__FPP9_hierheadPFP9_hierheadP8_fvectorPA3_f_vP
     {
         kDbsPush = 0x1c01d0, kDbsPop = 0x1c0248, kHdSaveColGrid = 0x1c8780, kHierRegisterLocator = 0x1d4400, kInverseTransform1da1e8 = 0x1da1e8, kMathfMulMatrix = 0x1da318, kMathfMulMatrix3x3 = 0x1da428, kMathfMulMatrixTP3x3 = 0x1da4e0, kMathfAddVector = 0x1daef0, kMathfCopyVector = 0x1daf88, kMathfCopyMatrix = 0x1daff8, kMathfUnitMatrix = 0x1db098, kMathfRotMatrixPRH = 0x1db370, kParticleLensFlareAddToDeBounceList = 0x1dfba0, kParticleCreateModeledFx = 0x1e6980, kTerrainAddTerrainNode = 0x1ef3c0, kPrintf21d1c8 = 0x21d1c8, kAfterMathfUnitMatrix1 = 0x1c0348, kAfterDbsPush1 = 0x1c0360, kAfterPrintf1 = 0x1c0488, kAfterPrintf2 = 0x1c04b8, kAfterDbsPush2 = 0x1c05c0, kAfterInverseTransform1 = 0x1c0684, kAfterMathfCopyMatrix1 = 0x1c0690, kAfterMathfMulMatrixTP3x31 = 0x1c06a0, kAfterMathfRotMatrixPRH = 0x1c07d8, kAfterMathfMulMatrix1 = 0x1c0804, kAfterMathfMulMatrix2 = 0x1c0814, kAfterMathfMulMatrix3 = 0x1c0828, kAfterMathfCopyMatrix2 = 0x1c0834, kAfterMathfCopyMatrix3 = 0x1c0850, kAfterMathfMulMatrix4 = 0x1c0860, kAfterMathfAddVector1 = 0x1c0874, kAfterInverseTransform2 = 0x1c0884, kAfterMathfCopyMatrix4 = 0x1c0890, kAfterMathfMulMatrixTP3x32 = 0x1c08a0, kAfterDbsPush3 = 0x1c09ac, kAfterTerrainAddTerrainNode = 0x1c09e8, kAfterHdSaveColGrid = 0x1c0a10, kAfterDbsPush4 = 0x1c0a40, kAfterInverseTransform3 = 0x1c0a70, kAfterMathfAddVector2 = 0x1c0a80, kAfterParticleCreateModeledFx = 0x1c0a8c, kAfterHierRegisterLocator = 0x1c0ab0, kAfterMathfCopyVector = 0x1c0ad0, kAfterMathfUnitMatrix2 = 0x1c0ae0, kAfterMathfCopyMatrix5 = 0x1c0b6c, kAfterMathfMulMatrix3x3 = 0x1c0b7c, kAfterDbsPush5 = 0x1c0bd4, kAfterParticleLensFlareAddToDeBounceList = 0x1c0be4, kAfterDbsPop = 0x1c0bf0, kAfterVisit1 = 0x1c04dc, kAfterVisit2 = 0x1c0538, kAfterVisit3 = 0x1c0584, kAfterVisit4 = 0x1c0624, kAfterVisit5 = 0x1c06c4, kAfterVisit6 = 0x1c08c4, kAfterVisit7 = 0x1c0904, kAfterVisit8 = 0x1c0944, kAfterVisit9 = 0x1c0980, kAfterVisit10 = 0x1c0ba0, kNextNode = 0x1c03a0, kPushSibling = 0x1c05a8, kNode = 0x1c03a4, kPushStage = 0x1c0990, kOpcode0 = 0x1c03d4, kOpcode1 = 0x1c04e4, kOpcode2 = 0x1c0558, kOpcode3 = 0x1c05d4, kOpcode4 = 0x1c0644, kOpcode5 = 0x1c0bdc, kOpcode6 = 0x1c08e4, kOpcode8 = 0x1c09c4, kOpcode13 = 0x1c09e0, kOpcode15 = 0x1c0a08, kOpcode17 = 0x1c06e4, kOpcode22 = 0x1c0a48, kOpcode23 = 0x1c0a18, kOpcode25 = 0x1c0a24, kOpcode30 = 0x1c0ad8, kOpcode31 = 0x1c0924
     };
+    const RegVar kindIndex{call, v0}; // v0, role 4
+    const RegVar shiftedFlags{call, v0}; // v0, role 17
+    const RegVar flagBit{call, v0}; // v0, role 58
+    const RegVar flagSet{call, v0}; // v0, role 59,64
+    const RegVar popResult{call, v0}; // v0, role 109
+    const RegVar secondHalf{call, v1}; // v1, role 7
+    const RegVar channelByteOffset{call, v1}; // v1, role 32,33,34,35,36
+    const RegVar nodeFlags{call, v1}; // v1, role 39
+    const RegVar rootArg{call, a0}; // a0, role 0
+    const RegVar firstHalf{call, a0}; // a0, role 7
+    const RegVar visitCallback{call, a1}; // a1, role 0
+    const RegVar positionArg{call, a2}; // a2, role 0
     const RegVar rootMatrixAt{call, s0}; // s0, role 1
     const RegVar childAt{call, s0}; // s0, role 2,3
     const RegVar translationAt{call, s0}; // s0, role 4,5,6
@@ -1205,10 +1250,10 @@ TMB_ROUTINE(0x1c0300, "dbsTraverse__FPP9_hierheadPFP9_hierheadP8_fvectorPA3_f_vP
     call.open64(0x1e0, {{s2, 0x160}, {s0, 0x140}, {s5, 0x190}, {s1, 0x150}, {fp, 0x1c0}, {s7, 0x1b0}, {s6, 0x1a0}, {s4, 0x180}, {s3, 0x170}, {ra, 0x1d0}});
     {
         sdata->dbsStackIdx = 0;
-        const uint64_t root = call.reg64(a0);
+        const uint64_t root = rootArg.full();
         const uint32_t matrix2 = call.sp() + offsetof(DbsTraverseFrame, rootMatrix);
-        const uint64_t visitArg = call.reg64(a1);
-        const uint64_t pos = call.reg64(a2);
+        const uint64_t visitArg = visitCallback.full();
+        const uint64_t pos = positionArg.full();
         hierLink = static_cast<uint32_t>(pos);
         call.leave(a0, matrix2);
         rootMatrixAt = matrix2;
@@ -1255,14 +1300,14 @@ node:
         const uint64_t nodeKind = wide(word2) & 0x3full;
         kindBelow32 = nodeKind < 0x20ull;
         const uint64_t nodeArg = call.reg64(s1);
-        call.leave64(v0, nodeKind);
+        kindIndex.setFull(nodeKind);
         call.leave(v1, kindBelow32);
         hierNode.setFull(nodeArg);
     }
     if (wide(kindBelow32) == 0)
         goto afterParticleLensFlareAddToDeBounceList;
     {
-        const uint32_t kindJumpOffset = call.reg(v0) << 2;
+        const uint32_t kindJumpOffset = kindIndex << 2;
         const uint32_t kindJumpAt = kindJumpOffset + 0x4f1f70u;
         dbsTraverseJumps = element<&GameConst::dbsTraverseJumps>(kindJumpAt);
         call.leave(v0, kindJumpAt);
@@ -1282,39 +1327,39 @@ node:
 opcode0:
     chanOffsetX = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(hierLink)->chanOffsetX)));
     call.leave64(v0, chanOffsetX);
-    call.leave(a0, as<animtransform>(hierLink)->translationXHalf);
+    firstHalf = as<animtransform>(hierLink)->translationXHalf;
     if (static_cast<int64_t>(chanOffsetX) >= 0)
         goto setFlag;
     chanOffsetY = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(hierNode)->chanOffsetY)));
     call.leave64(v0, chanOffsetY);
-    call.leave(v1, as<animtransform>(hierNode)->translationXHalf2);
+    secondHalf = as<animtransform>(hierNode)->translationXHalf2;
     if (static_cast<int64_t>(chanOffsetY) < 0)
     {
         chanColorR = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(hierNode)->chanColorR)));
         {
             const bool c = static_cast<int64_t>(chanColorR) >= 0;
-            call.leave(v0, call.reg(a0) << 16);
+            call.leave(v0, firstHalf << 16);
             if (c)
                 goto checkFirstSlot;
         }
         chanColorG = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(hierNode)->chanColorG)));
         {
             const bool c = static_cast<int64_t>(chanColorG) >= 0;
-            call.leave(v0, call.reg(a0) << 16);
+            call.leave(v0, firstHalf << 16);
             if (c)
                 goto checkFirstSlot;
         }
         chanColorB = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(hierNode)->chanColorB)));
         {
             const bool c = static_cast<int64_t>(chanColorB) >= 0;
-            call.leave(v0, call.reg(a0) << 16);
+            call.leave(v0, firstHalf << 16);
             if (c)
                 goto checkFirstSlot;
         }
         chanColorA = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(hierNode)->chanColorA)));
         {
             const bool c = static_cast<int64_t>(chanColorA) >= 0;
-            call.leave(v0, call.reg(a0) << 16);
+            call.leave(v0, firstHalf << 16);
             if (c)
                 goto checkFirstSlot;
         }
@@ -1326,15 +1371,15 @@ opcode0:
             goto visitCharacter;
         }
     }
-    call.leave(v0, call.reg(a0) << 16);
+    call.leave(v0, firstHalf << 16);
 checkFirstSlot:
     if (static_cast<int64_t>(call.reg64(v0)) >= 0)
     {
         call.leave64(v0, call.read<uint64_t>(hierNode + 8));
         goto orFlag;
     }
-    call.leave(v0, call.reg(v1) << 16);
-    if (static_cast<int64_t>(call.reg64(v0)) < 0)
+    shiftedFlags = secondHalf << 16;
+    if (static_cast<int64_t>(shiftedFlags.full()) < 0)
     {
         call.leave64(v0, as<hierobject>(hierNode)->flags);
         goto clearFlag;
@@ -1687,11 +1732,11 @@ opcode17:
     angleChannel1 = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(hierNode)->angleChannel1)));
     {
         const bool c = static_cast<int64_t>(angleChannel1) < 0;
-        call.leave(v1, static_cast<uint32_t>(angleChannel1) << 2);
+        channelByteOffset = static_cast<uint32_t>(angleChannel1) << 2;
         if (!c)
         {
             const uint32_t channelValues2 = as<animCharInstance>(call.reg(a0) - 0x4)->channelValues;
-            const uint32_t animchannel3 = call.reg(v1) + channelValues2;
+            const uint32_t animchannel3 = channelByteOffset + channelValues2;
             f[0] = std::bit_cast<uint32_t>(as<animchannel>(animchannel3)->value);
             as<animtransform>(hierNode)->angle1 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
             call.leave(v0, channelValues2);
@@ -1700,11 +1745,11 @@ opcode17:
     angleChannel2 = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(hierNode)->angleChannel2)));
     {
         const bool c = static_cast<int64_t>(angleChannel2) < 0;
-        call.leave(v1, static_cast<uint32_t>(angleChannel2) << 2);
+        channelByteOffset = static_cast<uint32_t>(angleChannel2) << 2;
         if (!c)
         {
             const uint32_t channelValues3 = as<animCharInstance>(call.reg(a0) - 0x4)->channelValues;
-            const uint32_t animchannel4 = call.reg(v1) + channelValues3;
+            const uint32_t animchannel4 = channelByteOffset + channelValues3;
             f[0] = std::bit_cast<uint32_t>(as<animchannel>(animchannel4)->value);
             as<animtransform>(hierNode)->angle2 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
             call.leave(v0, channelValues3);
@@ -1713,11 +1758,11 @@ opcode17:
     moveChannel0 = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(hierNode)->moveChannel0)));
     {
         const bool c = static_cast<int64_t>(moveChannel0) < 0;
-        call.leave(v1, static_cast<uint32_t>(moveChannel0) << 2);
+        channelByteOffset = static_cast<uint32_t>(moveChannel0) << 2;
         if (!c)
         {
             const uint32_t channelValues4 = as<animCharInstance>(call.reg(a0) - 0x4)->channelValues;
-            const uint32_t animchannel5 = call.reg(v1) + channelValues4;
+            const uint32_t animchannel5 = channelByteOffset + channelValues4;
             f[0] = std::bit_cast<uint32_t>(as<animchannel>(animchannel5)->value);
             as<animtransform>(hierNode)->translationX = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
             call.leave(v0, channelValues4);
@@ -1726,11 +1771,11 @@ opcode17:
     moveChannel1 = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(hierNode)->moveChannel1)));
     {
         const bool c = static_cast<int64_t>(moveChannel1) < 0;
-        call.leave(v1, static_cast<uint32_t>(moveChannel1) << 2);
+        channelByteOffset = static_cast<uint32_t>(moveChannel1) << 2;
         if (!c)
         {
             const uint32_t channelValues5 = as<animCharInstance>(call.reg(a0) - 0x4)->channelValues;
-            const uint32_t animchannel6 = call.reg(v1) + channelValues5;
+            const uint32_t animchannel6 = channelByteOffset + channelValues5;
             f[0] = std::bit_cast<uint32_t>(as<animchannel>(animchannel6)->value);
             as<animtransform>(hierNode)->translationY = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
             call.leave(v0, channelValues5);
@@ -1739,11 +1784,11 @@ opcode17:
     moveChannel2 = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(hierNode)->moveChannel2)));
     {
         const bool c = static_cast<int64_t>(moveChannel2) < 0;
-        call.leave(v1, static_cast<uint32_t>(moveChannel2) << 2);
+        channelByteOffset = static_cast<uint32_t>(moveChannel2) << 2;
         if (!c)
         {
             const uint32_t channelValues6 = as<animCharInstance>(call.reg(a0) - 0x4)->channelValues;
-            const uint32_t animchannel7 = call.reg(v1) + channelValues6;
+            const uint32_t animchannel7 = channelByteOffset + channelValues6;
             f[0] = std::bit_cast<uint32_t>(as<animchannel>(animchannel7)->value);
             as<animtransform>(hierNode)->translationZ = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
             call.leave(v0, channelValues6);
@@ -1768,17 +1813,17 @@ afterMathfRotMatrixPRH:
     {
         const uint64_t flags = as<animtransform>(hierNode)->flags;
         flag16 = flags & 0x10000ull;
-        call.leave64(v1, flags);
+        nodeFlags.setFull(flags);
     }
     {
         const bool c = flag16 == 0;
-        call.leave(v0, 0x20000);
+        flagBit = 0x20000;
         if (c)
             goto secondMatrix;
     }
-    call.leave64(v0, call.reg64(v1) & call.reg64(v0));
+    flagSet.setFull(nodeFlags.full() & flagBit.full());
     call.move(a0, s7);
-    if (call.reg64(v0) != 0)
+    if (flagSet.full() != 0)
     {
         if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix1, {argIn(a1, hierNode + 0x40), argIn64(a2, slotMatrix.full())})) return;
     afterMathfMulMatrix1:
@@ -1794,9 +1839,9 @@ afterMathfCopyMatrix2:
     translationAt = slotMatrix + 0x30;
     goto animOffset;
 secondMatrix:
-    call.leave64(v0, call.reg64(v1) & call.reg64(v0));
+    flagSet.setFull(call.reg64(v1) & call.reg64(v0));
     call.move(a0, s7);
-    if (call.reg64(v0) != 0)
+    if (flagSet.full() != 0)
     {
         if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix3, {argIn64(a1, slotMatrix.full())})) return;
     afterMathfCopyMatrix3:
@@ -2189,7 +2234,7 @@ afterDbsPop:
     node6 = as<DbsTraverseFrame>(call.sp())->node;
     call.leave(s1, node6);
     hierLink = call.reg(s1);
-    if (static_cast<int64_t>(call.reg64(v0)) >= 0)
+    if (static_cast<int64_t>(popResult.full()) >= 0)
     {
         if (call.checkpoint(32, kNode)) return;
         goto node;

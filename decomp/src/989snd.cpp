@@ -68,6 +68,8 @@ TMB_ROUTINE(0x1bb058, "snd_GotReturns", calls, v0)
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, ra = 31
     };
     constexpr uint32_t kFlush = 0x223820, kFlushed = 0x1bb068;
+    const RegVar awaitedSlot{call, v1}; // v1, role 2
+    const RegVar firstWord{call, a1}; // a1, role 2
     if (call.from != kFlushed)
     {
         call.open64(0x10, {{ra, 0}});
@@ -81,12 +83,12 @@ TMB_ROUTINE(0x1bb058, "snd_GotReturns", calls, v0)
     uint32_t got = 1;
     if (busy != 0)
     {
-        call.leave(a1, call.read<uint32_t>(busy));
+        firstWord = call.read<uint32_t>(busy);
         got = 0;
-        if (call.reg(a1) == 0xffffffffu)
+        if (firstWord == 0xffffffffu)
         {
-            call.leave(v1, (fieldAt<&GameData::gAwaitingInts>(sym::gAwaitingInts) << 2) + busy);
-            if (call.read<uint32_t>(call.reg(v1) + 4) == 0xffffffffu)
+            awaitedSlot = (fieldAt<&GameData::gAwaitingInts>(sym::gAwaitingInts) << 2) + busy;
+            if (call.read<uint32_t>(awaitedSlot + 4) == 0xffffffffu)
             {
                 fieldAt<&GameData::gCommBusy>(sym::gCommBusy) = 0;
                 got = 1;
@@ -551,11 +553,12 @@ TMB_WAITS(0x1bbaf0);
 TMB_ROUTINE(0x1bbb28, "snd_SetSoundVolPan", calls, none)
 {
     using namespace snd989_regs;
+    const RegVar volume{call, v0}; // v0, role 2
     snd989_wrap(call, 0x20, 0x10, snd989_kSendNoWait, 0x1bbb58, [&] {
-        call.move(v0, a1);
+        volume.setFull(call.reg64(a1));
         as<Snd_SetSoundVolPanFrame>(call.sp())->handle = call.reg(a0);
         as<Snd_SetSoundVolPanFrame>(call.sp())->pan = call.reg(a2);
-        as<Snd_SetSoundVolPanFrame>(call.sp())->vol = call.reg(v0);
+        as<Snd_SetSoundVolPanFrame>(call.sp())->vol = volume;
         snd989_command(call, 0x1b, 3);
         call.leave(a3, 0);
         call.leave(t0, 0);
@@ -1594,6 +1597,7 @@ TMB_ROUTINE(0x1bb2d8, "snd_BankLoadByLoc", calls, none)
     };
     constexpr uint32_t kSynced = 0x1bb2f8, kPrinted = 0x1bb310, kLoaded = 0x1bb32c;
     static constexpr std::initializer_list<Call::Save> kSaves = {{s0, 0x10}, {s1, 0x20}, {ra, 0x30}};
+    const RegVar syncResult{call, v0}; // v0, role 1
     switch (call.from)
     {
     case kSynced: goto synced;
@@ -1608,7 +1612,7 @@ TMB_ROUTINE(0x1bb2d8, "snd_BankLoadByLoc", calls, none)
         return;
 synced:
     call.leave(v1, 1);
-    if (call.reg(v0) != 1)
+    if (syncResult != 1)
     {
         as<Snd_BankLoadByLocFrame>(call.sp())->loc = call.reg(s0);
         as<Snd_BankLoadByLocFrame>(call.sp())->offset = call.reg(s1);
@@ -1647,6 +1651,8 @@ TMB_ROUTINE(0x1baca0, "snd_StartSoundSystem", calls, none)
     {
         kPrintf = 0x21d1c8, kSetSreg225668 = 0x225668, kLib225d80 = 0x225d80, kBindRpc226410 = 0x226410, kRpcReady = 0x1bad38, kBindTried = 0x1bad50, kHang = 0x1bad68, kSreg8Set = 0x1badbc, kSreg9Set = 0x1badc8, kDelay = 0x1bad88, kBindTry = 0x1bad40
     };
+    const RegVar bindResult{call, v0}; // v0, role 3
+    const RegVar delayLeft{call, v0}; // v0, role 6
     const RegVar slClientPage{call, s0}; // s0, role 1
     const RegVar sourcePage{call, s1}; // s1, role 1
     const RegVar stringPage{call, s2}; // s2, role 1
@@ -1734,7 +1740,7 @@ bindTry:
     if (call.callGuest(8, kBindRpc226410, kBindTried, {argIn(a0, clientPage - 0x1690), argIn64(a1, call.reg64(a1) | 0x3456ull), argIn(a2, 0)})) return;
 bindTried:
     {
-        const bool c = static_cast<int64_t>(call.reg64(v0)) >= 0;
+        const bool c = static_cast<int64_t>(bindResult.full()) >= 0;
         call.leave(v0, 0x2710);
         if (c)
             goto bound;
@@ -1750,8 +1756,8 @@ bound:
     while (true)
     {
 delay:
-        call.leave(v0, call.reg(v0) - 0x1);
-        if (call.reg64(v0) == call.reg64(v1))
+        delayLeft = call.reg(v0) - 0x1;
+        if (delayLeft.full() == call.reg64(v1))
             break;
         if (call.checkpoint(32, kDelay)) return;
     }
@@ -1811,6 +1817,12 @@ TMB_ROUTINE(0x1bae00, "snd_FlushSoundCommands", calls, none)
     {
         kSndGotReturns = 0x1bb058, kSndSendPendingLoadCommand = 0x1bb378, kSndSendCurrentBatch = 0x1bc448, kSndStreamSafeCdSync = 0x1bca70, kReturnsChecked = 0x1bae34, kLoadSent = 0x1baf40, kBatchSent = 0x1baf80, kStreamSynced = 0x1baf94, kLoadCallbackDone = 0x1bae64, kCommandCallbackDone = 0x1baef0, kCdCallbackDone = 0x1bafbc, kCommand = 0x1baeb0
     };
+    const RegVar gotReturns{call, v0}; // v0, role 2
+    const RegVar loadingFromFs{call, v0}; // v0, role 3
+    const RegVar returnDefs{call, v0}; // v0, role 7
+    const RegVar commBusy{call, v0}; // v0, role 13,26
+    const RegVar ssRead{call, v0}; // v0, role 20
+    const RegVar cdCallback{call, v0}; // v0, role 24
     const RegVar soundPage{call, s0}; // s0, role 1,4
     const RegVar commandIndex{call, s0}; // s0, role 2,3
     const RegVar loadingPage{call, s1}; // s1, role 1
@@ -1860,11 +1872,11 @@ TMB_ROUTINE(0x1bae00, "snd_FlushSoundCommands", calls, none)
          if (call.callGuest(8, kSndGotReturns, kReturnsChecked)) return;
     returnsChecked:
         loadingPage = 0x480000;
-        if (call.reg64(v0) == 0)
+        if (gotReturns.full() == 0)
             goto idle;
-        call.leave(v0, fieldAt<&GameData::gLoadingFromFS>(loadingPage + 0x6fd8));
+        loadingFromFs = fieldAt<&GameData::gLoadingFromFS>(loadingPage + 0x6fd8);
         soundPage = 0x480000;
-        if (call.reg64(v0) != 0)
+        if (loadingFromFs.full() != 0)
         {
             gLoadCB = fieldAt<&GameData::gLoadCB>(0x480000u + 0x7000);
             call.leave(a2, gLoadCB);
@@ -1907,7 +1919,7 @@ TMB_ROUTINE(0x1bae00, "snd_FlushSoundCommands", calls, none)
         if (static_cast<int64_t>(wide(count)) <= 0)
             goto idle;
         {
-            call.leave(v0, sym::gSndCommandReturnDefPtr.address);
+            returnDefs = sym::gSndCommandReturnDefPtr.address;
             returnDefBase = 0x480000;
             returnDefPage = returnDefBase;
             ssReadBase = 0x480000;
@@ -1919,7 +1931,7 @@ TMB_ROUTINE(0x1bae00, "snd_FlushSoundCommands", calls, none)
     command:
             {
                 bufferOffset = commandBufferOffset.full();
-                const uint32_t returnDefSlot = static_cast<uint32_t>(bufferOffset) + call.reg(v0);
+                const uint32_t returnDefSlot = static_cast<uint32_t>(bufferOffset) + returnDefs;
                 const uint32_t returnDefOffset = commandIndex << 4;
                 const uint32_t gSndCommandReturnDef1 = element<&GameData::gSndCommandReturnDefPtr>(returnDefSlot);
                 // type: gSndCommandReturnDef1 GSndCommandReturnDef1
@@ -1976,10 +1988,10 @@ idle:
     ssReadBase = 0x480000;
     ssReadPage = ssReadBase;
 checkBusy:
-    call.leave(v0, fieldAt<&GameData::gCommBusy>(commBusyPage + 0x6fc0));
+    commBusy = fieldAt<&GameData::gCommBusy>(commBusyPage + 0x6fc0);
 checkSend:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = commBusy.full() != 0;
         call.leave(v0, fieldAt<&GameData::gSSRead>(ssReadPage + 0x6fd0));
         if (c)
             goto checkStream;
@@ -2022,10 +2034,10 @@ checkSend:
         }
     }
 batchSent:
-    call.leave(v0, fieldAt<&GameData::gSSRead>(ssReadPage + 0x6fd0));
+    ssRead = fieldAt<&GameData::gSSRead>(ssReadPage + 0x6fd0);
 checkStream:
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = ssRead.full() == 0;
         call.leave(v0, fieldAt<&GameData::gCommBusy>(commBusyPage + 0x6fc0));
         if (c)
             goto done;
@@ -2045,22 +2057,22 @@ streamSynced:
             // type: s5 GameData 0x24b300
             fieldAt<&GameData::gSSRead>(ssReadPage + 0x6fd0) = 0;
             gCdCallback = fieldAt<&GameData::gCdCallback>(0x480000u + 0x6fcc);
-            call.leave(v0, gCdCallback);
+            cdCallback = gCdCallback;
             fieldAt<&GameData::gSSReadDone>(0x480000u + 0x6fd4) = 0;
             if (wide(gCdCallback) == 0)
                 goto cdCallbackDone;
             {
-                const uint32_t target = call.reg(v0);
+                const uint32_t target = cdCallback;
                 if (call.callGuest(8, target, kCdCallbackDone, {argIn(a0, 1)})) return;
             }
         }
     }
 cdCallbackDone:
-    call.leave(v0, fieldAt<&GameData::gCommBusy>(commBusyPage + 0x6fc0));
+    commBusy = fieldAt<&GameData::gCommBusy>(commBusyPage + 0x6fc0);
 done:
     call.leave64(ra, as<Snd_FlushSoundCommandsFrame>(call.sp())->savedRa);
     ssReadBase.setFull(as<Snd_FlushSoundCommandsFrame>(call.sp())->savedS5);
-    call.leave(v0, 0 < call.reg64(v0));
+    call.leave(v0, 0 < commBusy.full());
     call.leave64(s4, as<Snd_FlushSoundCommandsFrame>(call.sp())->savedS4);
     call.leave64(s3, as<Snd_FlushSoundCommandsFrame>(call.sp())->savedS3);
     call.leave64(s2, as<Snd_FlushSoundCommandsFrame>(call.sp())->savedS2);
@@ -2090,6 +2102,12 @@ TMB_ROUTINE(0x1bb0e8, "snd_BankLoad", calls, none)
     {
         kSndFlushSoundCommands = 0x1bae00, kSndGotReturns = 0x1bb058, kSndPrepareReturnBuffer = 0x1bb0c0, kSndSendCurrentBatch = 0x1bc448, kPrintf = 0x21d1c8, kStrcpy = 0x21dcd0, kStrlen = 0x21dde4, kFlush = 0x223820, kCallRpc = 0x2265e0, kRpcBusy2267d0 = 0x2267d0, kNameCopied = 0x1bb12c, kFlushed = 0x1bb150, kPrepared = 0x1bb17c, kCollisionPrinted = 0x1bb190, kCollisionFlushed = 0x1bb198, kCacheFlushed = 0x1bb1a0, kRpcChecked = 0x1bb1a8, kMeasured = 0x1bb1b8, kAwaitReturns = 0x1bb1e0, kReturnsChecked = 0x1bb1e8, kBatchSent = 0x1bb21c, kWaitIdle = 0x1bb148, kCollision = 0x1bb188
     };
+    const RegVar commBusy{call, v0}; // v0, role 2,4
+    const RegVar rpcBusy{call, v0}; // v0, role 9
+    const RegVar nameLength{call, v0}; // v0, role 10
+    const RegVar gotReturns{call, v0}; // v0, role 12
+    const RegVar fillBuffer{call, v0}; // v0, role 13
+    const RegVar offset{call, a1}; // a1, role 0
     const RegVar soundPage{call, s0}; // s0, role 1
     const RegVar stringPage{call, s0}; // s0, role 2
     const RegVar stringBufPage{call, s2}; // s2, role 1
@@ -2138,7 +2156,7 @@ TMB_ROUTINE(0x1bb0e8, "snd_BankLoad", calls, none)
     call.open64(0x90, {{s3, 0x40}, {s2, 0x30}, {s0, 0x10}, {ra, 0x80}, {s6, 0x70}, {s5, 0x60}, {s4, 0x50}});
     {
         const uint64_t source = call.reg64(a0);
-        element<&GameData::gSyncStringBuffer>(0x480000u + 0x70c0) = call.reg(a1);
+        element<&GameData::gSyncStringBuffer>(0x480000u + 0x70c0) = offset;
         // gSyncStringBuffer;
         // gSyncStringBuffer;
         as<Snd_BankLoadFrame>(call.sp())->savedS1 = slClientBase.full();
@@ -2151,10 +2169,10 @@ TMB_ROUTINE(0x1bb0e8, "snd_BankLoad", calls, none)
     }
     if (call.callGuest(8, kStrcpy, kNameCopied)) return;
 nameCopied:
-    call.leave(v0, fieldAt<&GameData::gCommBusy>(soundPage + 0x6fc0));
+    commBusy = fieldAt<&GameData::gCommBusy>(soundPage + 0x6fc0);
     syncBufPage = 0x480000;
     syncBufferPage = syncBufPage;
-    if (call.reg64(v0) == 0)
+    if (commBusy.full() == 0)
         goto idle;
     slClientBase = 0x500000;
     clientPage = slClientBase;
@@ -2165,9 +2183,9 @@ nameCopied:
 waitIdle:
      if (call.callGuest(8, kSndFlushSoundCommands, kFlushed)) return;
 flushed:
-    call.leave(v0, fieldAt<&GameData::gCommBusy>(soundPage + 0x6fc0));
+    commBusy = fieldAt<&GameData::gCommBusy>(soundPage + 0x6fc0);
     call.leave(a0, syncBufferPage + 0x7040);
-    if (call.reg64(v0) != 0)
+    if (commBusy.full() != 0)
     {
         if (call.checkpoint(32, kWaitIdle)) return;
         goto waitIdle;
@@ -2195,7 +2213,7 @@ collisionFlushed:
 cacheFlushed:
     if (call.callGuest(8, kRpcBusy2267d0, kRpcChecked, {argIn(a0, clientPage - 0x1690)})) return;
 rpcChecked:
-    if (call.reg64(v0) != 0)
+    if (rpcBusy.full() != 0)
     {
         if (call.checkpoint(32, kCollision)) return;
         goto collision;
@@ -2204,16 +2222,16 @@ rpcChecked:
 measured:
     call.leave(a0, clientPage - 0x1690);
     call.leave(a3, syncStringPage + 0x70c0);
-    call.leave(t0, call.reg(v0) + 4);
+    call.leave(t0, nameLength + 4);
     as<Snd_BankLoadFrame>(call.sp())->rpcArg9 = 0;
     if (call.callGuest(8, kCallRpc, kAwaitReturns, {argIn(a1, 2), argIn(a2, 1), argIn(t1, syncBufferPage + 0x7040), argIn(t2, 0xc), argIn(t3, 0)})) return;
 awaitReturns:
      if (call.callGuest(8, kSndGotReturns, kReturnsChecked)) return;
 returnsChecked:
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = gotReturns.full() == 0;
         // type: s5 GameData 0x24b300
-        call.leave(v0, fieldAt<&GameData::gCommandFillBuffer>(fillBufferPage + 0x6ff8));
+        fillBuffer = fieldAt<&GameData::gCommandFillBuffer>(fillBufferPage + 0x6ff8);
         if (c)
         {
             if (call.checkpoint(32, kAwaitReturns)) return;
@@ -2223,7 +2241,7 @@ returnsChecked:
     {
         const uint32_t commandBufferTable = commandBufferPage + 0x6fe0;
         const uint32_t syncBufferBase = syncBufferPage + 0x7040;
-        const uint32_t bufferOffset = call.reg(v0) << 2;
+        const uint32_t bufferOffset = fillBuffer << 2;
         const uint32_t gSyncBuffer = element<&GameData::gSyncBuffer>(syncBufferBase + 0x4);
         const uint32_t commandBufferSlot = bufferOffset + commandBufferTable;
         const uint32_t sndCommandBuffer = element<&GameData::gSndCommandBuffePtr>(commandBufferSlot);
@@ -2269,6 +2287,8 @@ TMB_ROUTINE(0x1bb378, "snd_SendPendingLoadCommand", calls, none)
     {
         kSndFlushSoundCommands = 0x1bae00, kSndPrepareReturnBuffer = 0x1bb0c0, kPrintf = 0x21d1c8, kStrlen = 0x21dde4, kFlush = 0x223820, kCallRpc = 0x2265e0, kRpcBusy2267d0 = 0x2267d0, kPrepared = 0x1bb3b8, kCollisionPrinted = 0x1bb3d0, kCollisionFlushed = 0x1bb3d8, kCacheFlushed = 0x1bb3e0, kRpcChecked = 0x1bb3ec, kMeasured = 0x1bb400, kSent = 0x1bb428, kCollision = 0x1bb3c8
     };
+    const RegVar rpcBusy{call, v0}; // v0, role 6
+    const RegVar nameLength{call, v0}; // v0, role 7
     const RegVar rpcClientPage{call, s0}; // s0, role 1
     const RegVar loadName{call, s0}; // s0, role 2
     const RegVar stringBase{call, s2}; // s2, role 1
@@ -2334,7 +2354,7 @@ cacheFlushed:
     if (call.callGuest(8, kRpcBusy2267d0, kRpcChecked, {argIn64(a0, call.reg64(s1))})) return;
 rpcChecked:
     call.leave(a0, 0x4f0000);
-    if (call.reg64(v0) != 0)
+    if (rpcBusy.full() != 0)
     {
         if (call.checkpoint(32, kCollision)) return;
         goto collision;
@@ -2346,7 +2366,7 @@ measured:
     call.move(a0, s1);
     call.leave(a3, loadName - 0x4);
     call.leave(t1, syncBufferPage + 0x7040);
-    call.leave(t0, call.reg(v0) + 4);
+    call.leave(t0, nameLength + 4);
     as<Snd_SendPendingLoadCommandFrame>(call.sp())->rpcArg9 = 0;
     if (call.callGuest(8, kCallRpc, kSent, {argIn(a2, 1), argIn(t2, 0xc), argIn(t3, 0)})) return;
 sent:
@@ -2372,6 +2392,11 @@ TMB_ROUTINE(0x1bb448, "snd_MMDLoad", calls, none)
     {
         kSndFlushSoundCommands = 0x1bae00, kSndGotReturns = 0x1bb058, kSndPrepareReturnBuffer = 0x1bb0c0, kSndSendCurrentBatch = 0x1bc448, kPrintf = 0x21d1c8, kStrcpy = 0x21dcd0, kStrlen = 0x21dde4, kFlush = 0x223820, kCallRpc = 0x2265e0, kRpcBusy2267d0 = 0x2267d0, kNameCopied = 0x1bb484, kFlushed = 0x1bb4b4, kPrepared = 0x1bb4c0, kCollisionPrinted = 0x1bb4d0, kCollisionFlushed = 0x1bb4d8, kCacheFlushed = 0x1bb4e0, kRpcChecked = 0x1bb4e8, kMeasured = 0x1bb4f8, kAwaitReturns = 0x1bb520, kReturnsChecked = 0x1bb528, kBatchSent = 0x1bb564, kSpinBusy = 0x1bb490, kCollision = 0x1bb4c8
     };
+    const RegVar commBusy{call, v0}; // v0, role 2
+    const RegVar rpcBusy{call, v0}; // v0, role 8
+    const RegVar nameLength{call, v0}; // v0, role 9
+    const RegVar gotReturns{call, v0}; // v0, role 11
+    const RegVar offset{call, a1}; // a1, role 0
     const RegVar clientPage{call, s0}; // s0, role 1
     const RegVar loadResult{call, s0}; // s0, role 2
     const RegVar stringPageBase{call, s1}; // s1, role 1
@@ -2417,7 +2442,7 @@ TMB_ROUTINE(0x1bb448, "snd_MMDLoad", calls, none)
     call.open64(0x70, {{s4, 0x50}, {s1, 0x20}, {s3, 0x40}, {s0, 0x10}, {ra, 0x60}, {s2, 0x30}});
     {
         const uint64_t source = call.reg64(a0);
-        element<&GameData::gSyncStringBuffer>(0x480000u + 0x70c0) = call.reg(a1);
+        element<&GameData::gSyncStringBuffer>(0x480000u + 0x70c0) = offset;
         // gSyncStringBuffer;
         // gSyncStringBuffer;
         call.leave(a0, (sym::gSyncStringBuffer.address + 0x4));
@@ -2432,14 +2457,14 @@ TMB_ROUTINE(0x1bb448, "snd_MMDLoad", calls, none)
 nameCopied:
     {
         const uint32_t gCommBusy2 = fieldAt<&GameData::gCommBusy>(0x480000u + 0x6fc0);
-        call.leave(v0, gCommBusy2);
+        commBusy = gCommBusy2;
         clientPage = 0x500000;
     }
     // gCommBusy;
     while (true)
     {
 spinBusy:
-        if (call.reg64(v0) == 0)
+        if (commBusy.full() == 0)
             break;
         if (call.checkpoint(32, kSpinBusy)) return;
     }
@@ -2459,7 +2484,7 @@ collisionFlushed:
 cacheFlushed:
     if (call.callGuest(8, kRpcBusy2267d0, kRpcChecked, {argIn(a0, clientPage - 0x1690)})) return;
 rpcChecked:
-    if (call.reg64(v0) != 0)
+    if (rpcBusy.full() != 0)
     {
         if (call.checkpoint(32, kCollision)) return;
         goto collision;
@@ -2468,14 +2493,14 @@ rpcChecked:
 measured:
     call.leave(a0, clientPage - 0x1690);
     call.leave(a3, syncStringPage + 0x70c0);
-    call.leave(t0, call.reg(v0) + 4);
+    call.leave(t0, nameLength + 4);
     as<Snd_MMDLoadFrame>(call.sp())->rpcArg9 = 0;
     if (call.callGuest(8, kCallRpc, kAwaitReturns, {argIn(a1, 4), argIn(a2, 1), argIn(t1, syncBufferPage + 0x7040), argIn(t2, 4), argIn(t3, 0)})) return;
 awaitReturns:
      if (call.callGuest(8, kSndGotReturns, kReturnsChecked)) return;
 returnsChecked:
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = gotReturns.full() == 0;
         call.leave(v0, 0x480000);
         if (c)
         {
@@ -2533,6 +2558,13 @@ TMB_ROUTINE(0x1bc188, "snd_SendIOPCommandNoWait", calls, none)
     {
         kSndFlushSoundCommands = 0x1bae00, kSndPrepareReturnBuffer = 0x1bb0c0, kSndPostMessage = 0x1bc418, kPrintf = 0x21d1c8, kFlush = 0x223820, kCallRpc = 0x2265e0, kRpcBusy2267d0 = 0x2267d0, kPrepared = 0x1bc208, kCollisionPrinted = 0x1bc218, kCollisionFlushed = 0x1bc220, kCacheFlushed = 0x1bc228, kRpcChecked = 0x1bc230, kFullFlushed = 0x1bc28c, kFullPrinted = 0x1bc2bc, kContinuePrinted = 0x1bc300, kSent = 0x1bc3e8, kCollision = 0x1bc210, kBufferFull = 0x1bc270, kCopyArg = 0x1bc340
     };
+    const RegVar rpcBusy{call, v0}; // v0, role 8
+    const RegVar fillBuffer{call, v0}; // v0, role 9
+    const RegVar caching{call, v0}; // v0, role 11
+    const RegVar fillIndex{call, a0}; // a0, role 13
+    const RegVar argDest{call, a0}; // a0, role 17
+    const RegVar argWordsLeft{call, a1}; // a1, role 12
+    const RegVar argSource{call, a2}; // a2, role 9
     const RegVar rpcClientPage{call, s0}; // s0, role 1
     const RegVar waitCount{call, s0}; // s0, role 2,3
     const RegVar argCount{call, s3}; // s3, role 1
@@ -2640,7 +2672,7 @@ cacheFlushed:
     if (call.callGuest(8, kRpcBusy2267d0, kRpcChecked, {argIn(a0, waits - 0x1690)})) return;
 rpcChecked:
     call.leave(a0, 0x4f0000);
-    if (call.reg64(v0) != 0)
+    if (rpcBusy.full() != 0)
     {
         if (call.checkpoint(32, kCollision)) return;
         goto collision;
@@ -2654,11 +2686,11 @@ queueBusy:
     gameDataBase = 0x480000;
     gameDataPage = gameDataBase;
 queueArgs:
-    call.leave(v0, fieldAt<&GameData::gCommandFillBuffer>(fillBufferPage + 0x6ff8));
+    fillBuffer = fieldAt<&GameData::gCommandFillBuffer>(fillBufferPage + 0x6ff8);
 queue:
     {
         const uint32_t commandBufferTable = gameDataPage + 0x6fe0;
-        const uint32_t bufferOffset = call.reg(v0) << 2;
+        const uint32_t bufferOffset = fillBuffer << 2;
         const uint32_t commandBufferSlot = bufferOffset + commandBufferTable;
         const uint32_t sndCommandBuffer = element<&GameData::gSndCommandBuffePtr>(commandBufferSlot);
         // type: sndCommandBuffer SndCommandBuffer
@@ -2677,9 +2709,9 @@ queue:
         while (true)
         {
     bufferFull:
-            call.leave(v0, fieldAt<&GameData::gCaching>(cachingPage + 0x6ffc));
+            caching = fieldAt<&GameData::gCaching>(cachingPage + 0x6ffc);
             {
-                const bool c = call.reg64(v0) == 0;
+                const bool c = caching.full() == 0;
                 call.leave(v0, 0x480000);
                 if (!c)
                 {
@@ -2710,12 +2742,12 @@ queue:
                 }
             fullPrinted:
                 // type: s2 GameData 0x24b300
-                call.leave(a0, fieldAt<&GameData::gCommandFillBuffer>(fillBufferPage + 0x6ff8));
+                fillIndex = fieldAt<&GameData::gCommandFillBuffer>(fillBufferPage + 0x6ff8);
             }
             {
                 const uint32_t commandBufferTable5 = gameDataPage + 0x6fe0;
                 // type: commandBufferSlot3 GameData 0x2522e0
-                const uint32_t bufferOffset2 = call.reg(a0) << 2;
+                const uint32_t bufferOffset2 = fillIndex << 2;
                 const uint32_t commandBufferSlot3 = bufferOffset2 + commandBufferTable5;
                 const uint32_t sndCommandBuffer3 = element<&GameData::gSndCommandBuffePtr>(commandBufferSlot3);
                 // type: sndCommandBuffer3 SndCommandBuffer
@@ -2762,21 +2794,21 @@ continuePrinted:
         as<SndCommand>(sndCommand)->command = iopCommand;
         call.leave(v0, commandArgsOffset);
         call.leave(v1, commandBufferSlot4);
-        call.leave(a0, sndCommand);
+        argDest = sndCommand;
     }
     if (static_cast<int64_t>(argCount.full()) > 0)
     {
-        call.leave(a2, as<Snd_SendIOPCommandNoWaitFrame>(call.sp())->args);
-        call.move(a1, s3);
+        argSource = as<Snd_SendIOPCommandNoWaitFrame>(call.sp())->args;
+        argWordsLeft.setFull(call.reg64(s3));
         while (true)
         {
     copyArg:
             {
-                const uint32_t args = call.read<uint32_t>(call.reg(a2));
-                wordsLeft = call.reg(a1) - 0x1;
-                const uint32_t nextSource = call.reg(a2) + 4;
-                element<&SndCommand::args>(call.reg(a0)) = args;
-                const uint32_t nextDest = call.reg(a0) + 4;
+                const uint32_t args = call.read<uint32_t>(argSource);
+                wordsLeft = argWordsLeft - 0x1;
+                const uint32_t nextSource = argSource + 4;
+                element<&SndCommand::args>(argDest) = args;
+                const uint32_t nextDest = argDest + 4;
                 call.leave(v0, args);
                 call.leave(a0, nextDest);
                 call.leave(a1, wordsLeft);
@@ -2866,6 +2898,7 @@ TMB_ROUTINE(0x1bc448, "snd_SendCurrentBatch", calls, none)
     {
         kSndFlushSoundCommands = 0x1bae00, kSndPrepareReturnBuffer = 0x1bb0c0, kPrintf = 0x21d1c8, kFlush = 0x223820, kCallRpc = 0x2265e0, kRpcBusy2267d0 = 0x2267d0, kPrepared = 0x1bc498, kCollisionPrinted = 0x1bc4a8, kCollisionFlushed = 0x1bc4b0, kCacheFlushed = 0x1bc4b8, kRpcChecked = 0x1bc4c4, kSent = 0x1bc518, kCollision = 0x1bc4a0
     };
+    const RegVar rpcBusy{call, v0}; // v0, role 6
     const RegVar slClientPage{call, s0}; // s0, role 1
     const RegVar commandTable{call, s0}; // s0, role 2
     const RegVar clientData{call, s1}; // s1, role 1
@@ -2937,7 +2970,7 @@ cacheFlushed:
     if (call.callGuest(8, kRpcBusy2267d0, kRpcChecked, {argIn64(a0, clientData.full())})) return;
 rpcChecked:
     call.leave(a0, 0x4f0000);
-    if (call.reg64(v0) != 0)
+    if (rpcBusy.full() != 0)
     {
         if (call.checkpoint(32, kCollision)) return;
         goto collision;
@@ -3007,6 +3040,7 @@ TMB_ROUTINE(0x1bc9a8, "snd_StreamSafeCdRead", calls, none)
     {
         kSndSendIOPCommandNoWait = 0x1bc188, kSndStreamSafeCdSync = 0x1bca70, kSceCdRead = 0x2116d8, kSetSreg225668 = 0x225668, kReadDirect = 0x1bc9e0, kSynced = 0x1bc9f4, kSreg8Set = 0x1bca0c, kSreg9Set = 0x1bca18, kSent = 0x1bca3c
     };
+    const RegVar syncResult{call, v0}; // v0, role 3
     const RegVar readLsn{call, s0}; // s0, role 1
     const RegVar readSectors{call, s1}; // s1, role 1
     const RegVar readBuffer{call, s2}; // s2, role 1
@@ -3063,7 +3097,7 @@ TMB_ROUTINE(0x1bc9a8, "snd_StreamSafeCdRead", calls, none)
         if (call.callGuest(8, kSndStreamSafeCdSync, kSynced)) return;
     synced:
         call.leave(a0, 8);
-        if (call.reg64(v0) == busyFlag.full())
+        if (syncResult.full() == busyFlag.full())
         {
             call.leave(v0, 0);
         }
@@ -3117,6 +3151,9 @@ TMB_ROUTINE(0x1bca70, "snd_StreamSafeCdSync", calls, none)
     {
         kSndFlushSoundCommands = 0x1bae00, kSceCdSync = 0x211f50, kSceSifGetSreg = 0x225650, kSyncedDirect = 0x1bca98, kPolled = 0x1bcaac, kWaitPolled = 0x1bcae0, kWaitFlushed = 0x1bcaec, kWait = 0x1bcad8
     };
+    const RegVar streamSreg{call, v0}; // v0, role 3,7
+    const RegVar isReadDone{call, v0}; // v0, role 8
+    const RegVar ssReadDone{call, v1}; // v1, role 7
     const RegVar syncMode{call, s0}; // s0, role 1
     const RegVar pollPage{call, s0}; // s0, role 2
     const RegVar soundPage{call, s1}; // s1, role 1
@@ -3161,7 +3198,7 @@ TMB_ROUTINE(0x1bca70, "snd_StreamSafeCdSync", calls, none)
     if (call.callGuest(8, kSceSifGetSreg, kPolled)) return;
 polled:
     {
-        readDone = call.reg64(v0) < 0x1ull;
+        readDone = streamSreg.full() < 0x1ull;
         fieldAt<&GameData::gSSReadDone>(gameDataPage + 0x6fd4) = readDone;
         call.leave(v0, readDone);
         call.leave(v1, 1);
@@ -3185,12 +3222,12 @@ polled:
     wait:
             if (call.callGuest(8, kSceSifGetSreg, kWaitPolled, {argIn(a0, 8)})) return;
         waitPolled:
-            call.leave(v0, call.reg64(v0) < 0x1ull);
-            fieldAt<&GameData::gSSReadDone>(pollPage + 0x6fd4) = call.reg(v0);
+            isReadDone = streamSreg.full() < 0x1ull;
+            fieldAt<&GameData::gSSReadDone>(pollPage + 0x6fd4) = isReadDone;
             if (call.callGuest(8, kSndFlushSoundCommands, kWaitFlushed)) return;
         waitFlushed:
-            call.leave(v1, fieldAt<&GameData::gSSReadDone>(pollPage + 0x6fd4));
-            if (call.reg64(v1) != 0)
+            ssReadDone = fieldAt<&GameData::gSSReadDone>(pollPage + 0x6fd4);
+            if (ssReadDone.full() != 0)
                 break;
             if (call.checkpoint(32, kWait)) return;
         }
@@ -3228,6 +3265,13 @@ TMB_ROUTINE(0x1bbfc0, "snd_SendIOPCommandAndWait", calls, none)
     {
         kSndFlushSoundCommands = 0x1bae00, kSndGotReturns = 0x1bb058, kSndPrepareReturnBuffer = 0x1bb0c0, kSndSendCurrentBatch = 0x1bc448, kPrintf = 0x21d1c8, kFlushCache = 0x223820, kSceSifCallRpc = 0x2265e0, kSceSifCheckStatRpc = 0x2267d0, kBusyFlushed = 0x1bc060, kBusyCheck = 0x1bc068, kReturnReady = 0x1bc07c, kCollisionPrinted = 0x1bc090, kCollisionFlushed = 0x1bc098, kRpcCheck = 0x1bc0a0, kRpcChecked = 0x1bc0a8, kSentWithArgs = 0x1bc0e0, kWaitReturns = 0x1bc110, kReturnsChecked = 0x1bc118, kBatchSent = 0x1bc158, kCopyArg = 0x1bc010, kWhileBusy = 0x1bc058, kCollision = 0x1bc088, kNoArgs = 0x1bc03c, kBusy = 0x1bc06c, kSendNoArgs = 0x1bc0e8, kDone = 0x1bc15c
     };
+    const RegVar commBusy{call, v0}; // v0, role 5
+    const RegVar rpcBusy{call, v0}; // v0, role 10
+    const RegVar gotReturns{call, v0}; // v0, role 13
+    const RegVar fillBuffer{call, v0}; // v0, role 14
+    const RegVar args{call, a2}; // a2, role 0
+    const RegVar wordIndex{call, a3}; // a3, role 1
+    const RegVar sendBufferPage{call, t0}; // t0, role 1
     const RegVar argCount{call, s0}; // s0, role 1
     const RegVar soundPage{call, s1}; // s1, role 1,2
     const RegVar stringPage{call, s1}; // s1, role 3
@@ -3283,13 +3327,13 @@ TMB_ROUTINE(0x1bbfc0, "snd_SendIOPCommandAndWait", calls, none)
         return;
     }
     call.open64(0x90, {{s3, 0x40}, {s0, 0x10}, {ra, 0x80}, {s6, 0x70}, {s5, 0x60}, {s4, 0x50}, {s2, 0x30}});
-    call.leave(a3, 0);
+    wordIndex = 0;
     call.move(s3, a0);
     argCount.setFull(call.reg64(a1));
     as<Snd_SendIOPCommandAndWaitFrame>(call.sp())->savedS1 = call.reg64(s1);
     if (static_cast<int64_t>(argCount.full()) > 0)
     {
-        call.leave(t0, 0x480000);
+        sendBufferPage = 0x480000;
         soundPage = 0x480000;
         syncBufBase = 0x480000;
         syncBufferPage = syncBufBase;
@@ -3303,10 +3347,10 @@ TMB_ROUTINE(0x1bbfc0, "snd_SendIOPCommandAndWait", calls, none)
         {
     copyArg:
             {
-                const uint32_t wordOffset = call.reg(a3) << 2;
-                const uint32_t sendBufferBase = call.reg(t0) + 0x7080; // gSyncSendBuffer
-                const uint32_t argAt = wordOffset + call.reg(a2);
-                const uint32_t nextWord = call.reg(a3) + 1;
+                const uint32_t wordOffset = wordIndex << 2;
+                const uint32_t sendBufferBase = sendBufferPage + 0x7080; // gSyncSendBuffer
+                const uint32_t argAt = wordOffset + args;
+                const uint32_t nextWord = wordIndex + 1;
                 const uint32_t gSyncSendBuffer2 = call.read<uint32_t>(argAt);
                 const uint32_t sendSlotAt = wordOffset + sendBufferBase;
                 wordBelowCount = static_cast<int64_t>(wide(nextWord)) < static_cast<int64_t>(argCount.full());
@@ -3340,10 +3384,10 @@ whileBusy:
 busyFlushed:
     if (call.callGuest(8, kFlushCache, kBusyCheck, {argIn(a0, 0)})) return;
 busyCheck:
-    call.leave(v0, fieldAt<&GameData::gCommBusy>(soundPage + 0x6fc0));
+    commBusy = fieldAt<&GameData::gCommBusy>(soundPage + 0x6fc0);
 busy:
     call.leave(a0, syncBufferPage + 0x7040);
-    if (call.reg64(v0) != 0)
+    if (commBusy.full() != 0)
     {
         if (call.checkpoint(32, kWhileBusy)) return;
         goto whileBusy;
@@ -3362,7 +3406,7 @@ collisionFlushed:
 rpcCheck:
     if (call.callGuest(8, kSceSifCheckStatRpc, kRpcChecked, {argIn(a0, clientPage - 0x1690)})) return;
 rpcChecked:
-    if (call.reg64(v0) != 0)
+    if (rpcBusy.full() != 0)
     {
         if (call.checkpoint(32, kCollision)) return;
         goto collision;
@@ -3388,8 +3432,8 @@ waitReturns:
      if (call.callGuest(8, kSndGotReturns, kReturnsChecked)) return;
 returnsChecked:
     {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, fieldAt<&GameData::gCommandFillBuffer>(fillBufferPage + 0x6ff8));
+        const bool c = gotReturns.full() == 0;
+        fillBuffer = fieldAt<&GameData::gCommandFillBuffer>(fillBufferPage + 0x6ff8);
         if (c)
         {
             if (call.checkpoint(32, kWaitReturns)) return;
@@ -3399,7 +3443,7 @@ returnsChecked:
     {
         const uint32_t commandBufferTable = commandBufferPage + 0x6fe0;
         const uint32_t syncBufferBase = syncBufferPage + 0x7040;
-        const uint32_t bufferOffset = call.reg(v0) << 2;
+        const uint32_t bufferOffset = fillBuffer << 2;
         const uint32_t gSyncBuffer = element<&GameData::gSyncBuffer>(syncBufferBase + 0x4);
         const uint32_t commandBufferSlot = bufferOffset + commandBufferTable;
         const uint32_t sndCommandBuffer = element<&GameData::gSndCommandBuffePtr>(commandBufferSlot);

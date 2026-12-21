@@ -380,6 +380,8 @@ TMB_ROUTINE(0x1ee460, "smoothEasyOutEasyIn__FP10_smoothDat", calls, none)
     {
         kBoundFAngle = 0x1bffc8, kSmoothCanIncreaseToMax = 0x1ee380, kSmoothCanDecreaseToMinusMax = 0x1ee3f0, kAfterBoundFAngle = 0x1ee4b8, kAfterSmoothCanIncreaseToMax = 0x1ee548, kAfterSmoothCanDecreaseToMinusMax = 0x1ee604
     };
+    const RegVar canIncrease{call, v0}; // v0, role 7
+    const RegVar canDecrease{call, v0}; // v0, role 9
     const RegVar smoothData{call, s0}; // s0, role 1
     uint32_t smoothDatSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -492,7 +494,7 @@ direction:
         if (call.callGuest(8, kSmoothCanIncreaseToMax, kAfterSmoothCanIncreaseToMax)) return;
     afterSmoothCanIncreaseToMax:
         {
-            const bool c = call.reg64(v0) == 0;
+            const bool c = canIncrease.full() == 0;
             speed3 = as<SmoothDat>(smoothDatSaved)->speed;
             call.leave(v0, speed3);
             // type: v0 FloatCell
@@ -570,7 +572,7 @@ direction:
         f[12] = as<FloatCell>(call.reg(v0))->value;
         if (call.callGuest(8, kSmoothCanDecreaseToMinusMax, kAfterSmoothCanDecreaseToMinusMax)) return;
     afterSmoothCanDecreaseToMinusMax:
-        if (call.reg64(v0) == 0)
+        if (canDecrease.full() == 0)
         {
             f[0] = as<SmoothDat>(smoothDatSaved)->accel;
             goto cannotDecrease;

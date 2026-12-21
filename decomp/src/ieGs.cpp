@@ -90,33 +90,38 @@ TMB_ROUTINE(0x1d61a8, "calcFrameBufferPositions__24IncognitoEntertainmentGSPQ224
     {
         v0 = 2, v1 = 3, a1 = 5, a2 = 6, t0 = 8, t1 = 9, t2 = 10
     };
+    const RegVar pixelCount{call, a1}; // a1, role 2
+    const RegVar bufferHeight{call, a2}; // a2, role 0
+    const RegVar pagesOut{call, t0}; // t0, role 0
+    const RegVar doubledPagesOut{call, t1}; // t1, role 0
+    const RegVar zeroPagesOut{call, t2}; // t2, role 0
     [[maybe_unused]] auto *ctx = call.ctx;
     // type: t2 ShortCell
     // type: t1 ShortCell
     // type: t0 ShortCell
     {
         const uint32_t widthShifted = incognitoEntertainmentGs << 16;
-        const uint32_t heightShifted = call.reg(a2) << 16;
+        const uint32_t heightShifted = bufferHeight << 16;
         widthSigned = static_cast<uint32_t>(static_cast<int32_t>(widthShifted) >> 16);
         heightSigned = static_cast<uint32_t>(static_cast<int32_t>(heightShifted) >> 16);
         call.leave(a1, widthSigned);
         call.leave(a2, heightSigned);
     }
-    call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, widthSigned, heightSigned));
+    pixelCount.setFull(bozo::mult(ctx->hi, ctx->lo, widthSigned, heightSigned));
     {
-        as<ShortCell>(call.reg(t2))->value = std::bit_cast<int16_t>(static_cast<uint16_t>(0));
-        isNonNegative = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(call.reg64(a1));
-        const uint32_t productRounded = call.reg(a1) + 0x7ff;
+        as<ShortCell>(zeroPagesOut)->value = std::bit_cast<int16_t>(static_cast<uint16_t>(0));
+        isNonNegative = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(pixelCount.full());
+        const uint32_t productRounded = pixelCount + 0x7ff;
         call.leave(v0, productRounded);
         call.leave(v1, isNonNegative);
     }
     if (wide(isNonNegative) != 0)
-        call.leave64(v0, call.reg64(a1));
+        call.leave64(v0, pixelCount.full());
     {
         const uint32_t pageCount = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 11);
-        as<ShortCell>(call.reg(t0))->value = std::bit_cast<int16_t>(static_cast<uint16_t>(pageCount));
+        as<ShortCell>(pagesOut)->value = std::bit_cast<int16_t>(static_cast<uint16_t>(pageCount));
         const uint32_t doubledPages = pageCount << 1;
-        as<ShortCell>(call.reg(t1))->value = std::bit_cast<int16_t>(static_cast<uint16_t>(doubledPages));
+        as<ShortCell>(doubledPagesOut)->value = std::bit_cast<int16_t>(static_cast<uint16_t>(doubledPages));
         call.leave(v0, doubledPages);
     }
     return;
@@ -141,6 +146,7 @@ TMB_ROUTINE(0x1d61e8, "ieGsSetDefDBuffDc__24IncognitoEntertainmentGSPQ224Incogni
     {
         kCalcFrameBufferPositions = 0x1d61a8, kSceGsSetDefDispEnv = 0x203538, kSceGsSetDefDrawEnv = 0x2037a8, kSceGsSetDefClear = 0x203990, kSceGsSetDefDrawEnv2 = 0x204b50, kAfterCalcFrameBufferPositions = 0x1d6278, kAfterSceGsSetDefDispEnv1 = 0x1d62a0, kAfterSceGsSetDefDrawEnv1 = 0x1d6378, kAfterSceGsSetDefDrawEnv21 = 0x1d6394, kAfterSceGsSetDefClear1 = 0x1d64b4, kAfterSceGsSetDefDispEnv2 = 0x1d64d0, kAfterSceGsSetDefDrawEnv2 = 0x1d65a8, kAfterSceGsSetDefDrawEnv22 = 0x1d65c4, kAfterSceGsSetDefClear2 = 0x1d66d4, kSized = 0x1d6254, kFirstBuffer = 0x1d627c, kZTest1 = 0x1d63e0, kTags1 = 0x1d63f8, kZTest2 = 0x1d6608, kTags2 = 0x1d6620
     };
+    const RegVar pixelFormat{call, a1}; // a1, role 0
     const RegVar ztestValue{call, s2}; // s2, role 1
     const RegVar psmValue{call, s3}; // s3, role 1
     const RegVar zpsmValue{call, s4}; // s4, role 1
@@ -188,7 +194,7 @@ TMB_ROUTINE(0x1d61e8, "ieGsSetDefDBuffDc__24IncognitoEntertainmentGSPQ224Incogni
     }
     call.open64(0xd0, {{s4, 0x70}, {s3, 0x60}, {s2, 0x50}, {s1, 0x40}, {s0, 0x30}, {ra, 0xc0}, {fp, 0xb0}, {s7, 0xa0}, {s6, 0x90}, {s5, 0x80}});
     {
-        const uint32_t psmShifted = call.reg(a1) << 16;
+        const uint32_t psmShifted = pixelFormat << 16;
         const uint32_t ztestShifted = call.reg(a3) << 16;
         const uint32_t zpsmShifted = call.reg(t0) << 16;
         const uint32_t psmSigned = static_cast<uint32_t>(static_cast<int32_t>(psmShifted) >> 16);
@@ -559,6 +565,9 @@ TMB_ROUTINE(0x1d6708, "ieGsPutDispEnv__24IncognitoEntertainmentGSPQ224IncognitoE
     {
         kFinish = 0x1d679c
     };
+    const RegVar doubleBuffer{call, a0}; // a0, role 0
+    const RegVar bufferId{call, a1}; // a1, role 0
+    const RegVar fieldMode{call, a2}; // a2, role 0
     const RegVar dispEnv{call, t2}; // t2
     [[maybe_unused]] auto *ctx = call.ctx;
     switch (call.from)
@@ -571,11 +580,11 @@ TMB_ROUTINE(0x1d6708, "ieGsPutDispEnv__24IncognitoEntertainmentGSPQ224IncognitoE
         return;
     }
     {
-        const uint32_t bufferOffset = call.reg(a1) << 6;
-        const uint32_t incognitoEntertainmentGs = call.reg(a0) + bufferOffset;
+        const uint32_t bufferOffset = bufferId << 6;
+        const uint32_t incognitoEntertainmentGs = doubleBuffer + bufferOffset;
         // type: incognitoEntertainmentGs IncognitoEntertainmentGs
         const uint32_t disp0PmodeLow = as<IncognitoEntertainmentGs>(incognitoEntertainmentGs)->disp0PmodeLow;
-        const uint32_t isFieldPositive = 0 < call.reg64(a2);
+        const uint32_t isFieldPositive = 0 < fieldMode.full();
         const uint64_t pmodeCleared = wide(disp0PmodeLow) & 0xfffffffffffffffeull;
         const uint64_t pmodeWithEn1 = pmodeCleared | wide(isFieldPositive);
         const uint64_t disp0PmodeLow2 = pmodeWithEn1 | 0x2ull;
@@ -642,6 +651,8 @@ TMB_ROUTINE(0x1d67a8, "ieGsPutDrawEnv__24IncognitoEntertainmentGSPQ224IncognitoE
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9
     };
+    const RegVar bufferId{call, a1}; // a1, role 0
+    const RegVar fieldFlag{call, a2}; // a2, role 0
     {
         incognitoEntertainmentGS = call.reg64(a0);
         giftag1Lo = as<IncognitoEntertainmentGs>(static_cast<uint32_t>(incognitoEntertainmentGS))->giftag1Lo;
@@ -653,7 +664,7 @@ TMB_ROUTINE(0x1d67a8, "ieGsPutDrawEnv__24IncognitoEntertainmentGSPQ224IncognitoE
         call.leave64(t0, giftag0Lo);
         call.leave64(t1, incognitoEntertainmentGS);
     }
-    if (call.reg64(a2) != 0)
+    if (fieldFlag.full() != 0)
         call.leave64(v1, 0x16ull);
     {
         const uint64_t giftag1Cleared = giftag1Lo & 0xffffffffffff8000ull;
@@ -668,7 +679,7 @@ TMB_ROUTINE(0x1d67a8, "ieGsPutDrawEnv__24IncognitoEntertainmentGSPQ224IncognitoE
         call.leave64(a3, giftag1Lo2);
         call.leave64(t0, giftag0Lo2);
     }
-    if (call.reg64(a1) == 0)
+    if (bufferId.full() == 0)
         call.leave64(a0, wide(drawEnv0At));
     as<IncognitoEntertainmentGs>(static_cast<uint32_t>(incognitoEntertainmentGS))->giftag0Lo = giftag0Lo2;
     call.tailGuest(0x203a98);
@@ -737,6 +748,8 @@ TMB_ROUTINE(0x1d6848, "ieGsSetHalfOffsetDc__24IncognitoEntertainmentGSiPQ224Inco
     {
         kTimerGetUpdateRate = 0x1f6a40, kViewIsRearViewLarge = 0x1fdc20, kViewGetDef = 0x1fe560, kAfterViewGetDef = 0x1d6888, kAfterViewIsRearViewLarge = 0x1d6968, kAfterTimerGetUpdateRate = 0x1d69ec, kView1Or2 = 0x1d68d4, kManyViews = 0x1d6920, kRearView = 0x1d6960, kCentreX = 0x1d6970, kStoreXY = 0x1d698c, kCentreXY = 0x1d69ac, kHalfLine = 0x1d69dc, kFinish = 0x1d6a10
     };
+    const RegVar rearViewLarge{call, v0}; // v0, role 9
+    const RegVar updateRate{call, v0}; // v0, role 13
     const RegVar halfView{call, s0}; // s0, role 1
     const RegVar drawEnvAt{call, s0}; // s0, role 2,3
     const RegVar viewSlot{call, s5}; // s5, role 1
@@ -886,7 +899,7 @@ manyViews:
 rearView:
     if (call.callGuest(8, kViewIsRearViewLarge, kAfterViewIsRearViewLarge, {argIn64(a0, viewSlot.full())})) return;
 afterViewIsRearViewLarge:
-    if (call.reg64(v0) == 0)
+    if (rearViewLarge.full() == 0)
     {
         // type: s3 ViewportDef
         call.leave(v0, as<ViewportDef>(viewportDef)->bufferWidth);
@@ -942,7 +955,7 @@ halfLine:
     afterTimerGetUpdateRate:
         call.leave(v1, 0x3c);
         call.leave64(ra, as<IncognitoEntertainmentGSIeGsSetHalfOffsetDcFrame>(call.sp())->savedRa);
-        if (call.reg64(v0) == 0x3cull)
+        if (updateRate.full() == 0x3cull)
         {
             const uint32_t half4 = as<ViewDb>(firstDrawEnv + 0x20)->half4;
             const uint32_t half44 = half4 + 8;

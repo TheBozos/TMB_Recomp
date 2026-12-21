@@ -444,6 +444,8 @@ body of a `for` without braces): v65's first run missed that in `uiFlashButtonLe
 
 ## Next
 
+- The calling convention stays (decided 2026-12-21, `NATIVE_CALLS.md`): the registers, the guest stack and the
+  scheduler's stops are what keeps the run the PS2's to the cycle; Dark Cloud's decomp ends there too.
 - Naming is past the mechanical passes: every register role read twice or more that has one meaning has a name
   (11.5k RegVars, 3.2k float references), the lifter's arithmetic names are gone (about 80 left where one name holds
   two things). What reads raw now is mostly a single read of a callee's result (`call.reg(v0)` right after the call),

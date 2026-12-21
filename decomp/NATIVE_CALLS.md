@@ -46,3 +46,8 @@ interrupts see and when, so the record changes. Nothing in this step can keep `a
 
 3. **Both, by mode.** Keep option 1's exact build as `TMB_DECOMP=on` and grow option 2 beside it. Every routine would
    exist twice for the whole change; the cost is high and the two drift.
+
+## Decided (2026-12-21): option 1
+
+The decomp stops at bit-exact, as Dark Cloud's does: the registers, the guest stack and the cycle-timed scheduler stay
+as the routines' calling convention, and every version keeps the PS2 record (`ac0c42592b3f`).

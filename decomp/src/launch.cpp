@@ -382,14 +382,14 @@ TMB_ROUTINE(0x14bea0, "GetClosestCar__8LauncherP8_fvectorP7Vehicle", calls, v0)
             {
                 const uint32_t v0Value = game + 0x1b0000;
                 const uint64_t a0Value = call.reg64(a0);
-                const uint64_t a1Value = call.reg64(a1);
+                const uint64_t position = call.reg64(a1);
                 const uint64_t a2Value = call.reg64(a2);
                 as<LauncherGetClosestCarFrame>(call.sp())->savedF20 = f[20];
                 const uint32_t vehicleCount = fieldAt<&TheGame::vehicleCount>(v0Value + 0x3db4);
                 f[20] = kFarthest;
                 vehicleCountSaved = vehicleCount;
                 const uint64_t s5Value = a2Value;
-                const uint64_t s6Value = a1Value;
+                const uint64_t s6Value = position;
                 const uint64_t fpValue = a0Value;
                 self = static_cast<uint32_t>(fpValue);
                 call.leave(v0, v0Value);
@@ -743,16 +743,16 @@ TMB_ROUTINE(0x150e68, "UpdateHearse__8LauncherP7Vehicle", calls, none)
         call.open64(0xa0, {{s2, 0x50}, {s3, 0x60}, {s1, 0x40}, {ra, 0x70}, {s0, 0x30}});
         {
             {
-                const uint64_t a1Value = call.reg64(a1);
-                const uint32_t position = static_cast<uint32_t>(a1Value) + 0x1d0;
+                const uint64_t vehicle2 = call.reg64(a1);
+                const uint32_t position = static_cast<uint32_t>(vehicle2) + 0x1d0;
                 const uint64_t a0Value = call.reg64(a0);
                 as<LauncherUpdateHearseFrame>(call.sp())->savedF22 = f[22];
                 as<LauncherUpdateHearseFrame>(call.sp())->savedF21 = f[21];
                 as<LauncherUpdateHearseFrame>(call.sp())->savedF20 = f[20];
-                const uint64_t a2Value = a1Value;
+                const uint64_t a2Value = vehicle2;
                 const uint64_t s1Value = a0Value;
                 self = static_cast<uint32_t>(s1Value);
-                const uint64_t s2Value = a1Value;
+                const uint64_t s2Value = vehicle2;
                 vehicle = static_cast<uint32_t>(s2Value);
                 call.leave(a1, position);
                 call.leave64(a2, a2Value);
@@ -996,13 +996,13 @@ TMB_ROUTINE(0x151358, "UpdateTanker__8LauncherP7Vehicle", calls, none)
         call.open64(0xf0, {{s2, 0xa0}, {s4, 0xc0}, {s3, 0xb0}, {ra, 0xd0}, {s1, 0x90}, {s0, 0x80}});
         {
             {
-                const uint64_t a1Value = call.reg64(a1);
-                const uint32_t position = static_cast<uint32_t>(a1Value) + 0x1d0;
+                const uint64_t vehicle2 = call.reg64(a1);
+                const uint32_t position = static_cast<uint32_t>(vehicle2) + 0x1d0;
                 const uint64_t a0Value = call.reg64(a0);
                 as<LauncherUpdateTankerFrame>(call.sp())->savedF21 = f[21];
                 as<LauncherUpdateTankerFrame>(call.sp())->savedF20 = f[20];
-                const uint64_t a2Value = a1Value;
-                const uint64_t s2Value = a1Value;
+                const uint64_t a2Value = vehicle2;
+                const uint64_t s2Value = vehicle2;
                 vehicle = static_cast<uint32_t>(s2Value);
                 const uint64_t s3Value = a0Value;
                 self = static_cast<uint32_t>(s3Value);
@@ -1246,7 +1246,7 @@ TMB_ROUTINE(0x150538, "UpdateSweetTooth__8LauncherP7Vehicle", calls, none)
         call.open64(0x50, {{s1, 0x20}, {s0, 0x10}, {ra, 0x30}});
         {
             {
-                const uint64_t a1Value = call.reg64(a1);
+                const uint64_t vehicle2 = call.reg64(a1);
                 const uint64_t launcher2 = call.reg64(a0);
                 as<LauncherUpdateSweetToothFrame>(call.sp())->savedF20 = f[20];
                 sweetToothArmed = as<Launcher>(static_cast<uint32_t>(launcher2))->sweetToothArmed;
@@ -1254,7 +1254,7 @@ TMB_ROUTINE(0x150538, "UpdateSweetTooth__8LauncherP7Vehicle", calls, none)
                 as<LauncherUpdateSweetToothFrame>(call.sp())->lockPoint = 0;
                 const uint64_t s0Value = launcher2;
                 launcher = static_cast<uint32_t>(s0Value);
-                const uint64_t s1Value = a1Value;
+                const uint64_t s1Value = vehicle2;
                 vehicle = static_cast<uint32_t>(s1Value);
                 call.leave(v0, sweetToothArmed);
                 call.leave64(s0, s0Value);
@@ -1859,10 +1859,10 @@ TMB_ROUTINE(0x151060, "UpdateMinion__8LauncherP7Vehicle", calls, none)
         f[20] = lit(kFar);
         {
             weapon = as<Launcher>(self)->weapon;
-            const uint64_t a1Value2 = call.reg64(a1);
-            vehicle = static_cast<uint32_t>(a1Value2);
+            const uint64_t vehicle2 = call.reg64(a1);
+            vehicle = static_cast<uint32_t>(vehicle2);
             call.leave(v1, weapon);
-            call.leave64(s3, a1Value2);
+            call.leave64(s3, vehicle2);
         }
         bool resting = wide(weapon) == 5;
         if (resting)
@@ -2548,7 +2548,7 @@ TMB_ROUTINE(0x146e98, "InitForReplay__8LauncherP7Vehicle", calls, none)
         as<LauncherInitForReplayFrame>(call.sp())->savedS2 = call.reg64(s2);
         const uint32_t s7Value = static_cast<uint32_t>(launcher) + 0x770;
         as<LauncherInitForReplayFrame>(call.sp())->savedRa = call.reg64(ra);
-        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t car2 = call.reg64(a1);
         as<LauncherInitForReplayFrame>(call.sp())->savedS1 = call.reg64(s1);
         as<LauncherInitForReplayFrame>(call.sp())->savedF20 = f[20];
         const uint32_t v0Value = static_cast<uint32_t>(launcher) + 0x180;
@@ -2577,7 +2577,7 @@ TMB_ROUTINE(0x146e98, "InitForReplay__8LauncherP7Vehicle", calls, none)
         call.leave64(s0, launcher);
         self = call.reg(s0);
         call.leave(s2, 0x22);
-        call.leave64(s3, a1Value);
+        call.leave64(s3, car2);
         car = call.reg(s3);
         call.leave(s4, s4Value);
         call.leave(s5, s5Value);
@@ -2941,11 +2941,11 @@ TMB_ROUTINE(0x14ba40, "GetLockOn__8LauncherP7VehiclePP7VehiclePP8_fvectorf", cal
     {
         const uint32_t game = sdata->game;
         const uint32_t v0Value = game + 0x1b0000u;
-        const uint64_t a2Value = call.reg64(a2);
+        const uint64_t target = call.reg64(a2);
         const uint64_t a0Value = call.reg64(a0);
-        const uint64_t a3Value = call.reg64(a3);
+        const uint64_t lockPoint = call.reg64(a3);
         as<LauncherGetLockOnFrame>(call.sp())->savedF26 = f[26];
-        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t vehicle3 = call.reg64(a1);
         as<LauncherGetLockOnFrame>(call.sp())->savedF25 = f[25];
         as<LauncherGetLockOnFrame>(call.sp())->savedF24 = f[24];
         as<LauncherGetLockOnFrame>(call.sp())->savedF23 = f[23];
@@ -2958,15 +2958,15 @@ TMB_ROUTINE(0x14ba40, "GetLockOn__8LauncherP7VehiclePP7VehiclePP8_fvectorf", cal
         f[25] = f[12];
         call.leave(v0, v0Value);
         call.leave(t0, game);
-        call.leave64(s0, a1Value);
+        call.leave64(s0, vehicle3);
         car = call.reg(s0);
         call.leave(s1, 0);
         index = call.reg(s1);
         call.leave64(s3, a0Value);
         launcher = call.reg(s3);
-        call.leave64(s4, a2Value);
+        call.leave64(s4, target);
         call.leave(s6, vehicleCount);
-        call.leave64(s7, a3Value);
+        call.leave64(s7, lockPoint);
         ptrCell = call.reg(s7);
     }
     if (static_cast<int64_t>(wide(vehicleCount)) <= 0)
@@ -4205,7 +4205,7 @@ TMB_ROUTINE(0x14d3a0, "UpdateEnvWeapon__8LauncherP7Vehicle", calls, none)
         as<LauncherUpdateEnvWeaponFrame>(call.sp())->savedF22 = f[22];
         const uint64_t launcher = call.reg64(a0);
         as<LauncherUpdateEnvWeaponFrame>(call.sp())->savedF21 = f[21];
-        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t car2 = call.reg64(a1);
         as<LauncherUpdateEnvWeaponFrame>(call.sp())->savedF25 = f[25];
         as<LauncherUpdateEnvWeaponFrame>(call.sp())->savedF24 = f[24];
         as<LauncherUpdateEnvWeaponFrame>(call.sp())->savedF23 = f[23];
@@ -4229,7 +4229,7 @@ TMB_ROUTINE(0x14d3a0, "UpdateEnvWeapon__8LauncherP7Vehicle", calls, none)
         launcherSaved = call.reg(s4);
         call.leave(s5, vehicleCount);
         call.leave(s6, 0);
-        call.leave64(fp, a1Value);
+        call.leave64(fp, car2);
         car = call.reg(fp);
     }
     if (wide(levelBelow19) == 0)
@@ -12332,7 +12332,7 @@ TMB_ROUTINE(0x14c1f8, "StartAnimation__8LauncherP7Vehicleif", calls, none)
     call.open64(0x90, {{s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {ra, 0x70}, {s5, 0x60}, {s1, 0x20}});
     {
         a2Value = call.reg64(a2);
-        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t vehicle2 = call.reg64(a1);
         as<LauncherStartAnimationFrame>(call.sp())->savedF20 = f[20];
         const uint64_t a0Value = call.reg64(a0);
         f[20] = f[12];
@@ -12341,7 +12341,7 @@ TMB_ROUTINE(0x14c1f8, "StartAnimation__8LauncherP7Vehicleif", calls, none)
         call.leave(v0, v0Value);
         call.leave64(s2, a0Value);
         self = call.reg(s2);
-        call.leave64(s3, a1Value);
+        call.leave64(s3, vehicle2);
         vehicle = call.reg(s3);
         call.leave64(s4, a2Value);
     }
@@ -14684,7 +14684,7 @@ TMB_ROUTINE(0x148af0, "FireCurrentWeapon__8LauncherP7Vehicle", calls, none)
     }
     call.open64(0x120, {{s5, 0xc0}, {s3, 0xa0}, {ra, 0x100}, {fp, 0xf0}, {s7, 0xe0}, {s6, 0xd0}, {s4, 0xb0}, {s1, 0x80}, {s0, 0x70}, {s2, 0x90}});
     {
-        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t car5 = call.reg64(a1);
         const uint64_t launcher = call.reg64(a0);
         as<LauncherFireCurrentWeaponFrame>(call.sp())->savedF21 = f[21];
         as<LauncherFireCurrentWeaponFrame>(call.sp())->savedF20 = f[20];
@@ -14699,7 +14699,7 @@ TMB_ROUTINE(0x148af0, "FireCurrentWeapon__8LauncherP7Vehicle", calls, none)
         kind = call.reg(s2);
         call.leave64(s3, launcher);
         launcherSaved = call.reg(s3);
-        call.leave64(s5, a1Value);
+        call.leave64(s5, car5);
         car = call.reg(s5);
     }
     if (wide(weaponMinus1Below8) == 0)

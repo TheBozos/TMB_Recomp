@@ -373,7 +373,7 @@ TMB_ROUTINE(0x11fa68, "dbProcInteractive__FP9_hierheadP8_fvectorPA3_f", calls, n
     }
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
     {
-        const uint64_t a2Value = call.reg64(a2);
+        const uint64_t matrix = call.reg64(a2);
         const uint64_t a1Value = call.reg64(a1);
         const uint64_t hierhead2 = call.reg64(a0);
         word = as<hierhead>(static_cast<uint32_t>(hierhead2))->word;
@@ -381,7 +381,7 @@ TMB_ROUTINE(0x11fa68, "dbProcInteractive__FP9_hierheadP8_fvectorPA3_f", calls, n
         call.leave(a0, word);
         call.leave(a2, a2Value2);
         call.leave64(a3, a1Value);
-        call.leave64(t0, a2Value);
+        call.leave64(t0, matrix);
         call.leave(t1, word);
         call.leave64(s0, hierhead2);
         hierhead2Saved = call.reg(s0);

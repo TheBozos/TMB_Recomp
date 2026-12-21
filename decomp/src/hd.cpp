@@ -267,10 +267,10 @@ TMB_ROUTINE(0x1c4ca8, "hdCsTest__FP12_hdCsTestPtsP8_fvectorPA3_A3_fP9_hdResult",
         call.open64(0x30, {{s1, 0x10}, {ra, 0x20}, {s0, 0}});
         {
             hdPrevPt_4fbe50 = call.reg64(a1);
-            const uint64_t a0Value2 = call.reg64(a0);
-            hdCsTestPts = static_cast<uint32_t>(a0Value2);
+            const uint64_t pts = call.reg64(a0);
+            hdCsTestPts = static_cast<uint32_t>(pts);
             call.leave64(t1, hdPrevPt_4fbe50);
-            call.leave64(s1, a0Value2);
+            call.leave64(s1, pts);
         }
         const uint32_t cs = as<HdCsTestPts>(hdCsTestPts)->cs;
         // type: cs HierCsPool
@@ -466,12 +466,12 @@ TMB_ROUTINE(0x1c4ec0, "hdCsToCsTest__FP12_hdCsTestPtsP3_csP8_fvectorPA3_A3_fP9_h
     }
     call.open64(0x60, {{s3, 0x40}, {s2, 0x30}, {ra, 0x50}, {s1, 0x20}, {s0, 0x10}});
     {
-        const uint64_t a0Value = call.reg64(a0);
-        hdCsTestPts = static_cast<uint32_t>(a0Value);
+        const uint64_t pts2 = call.reg64(a0);
+        hdCsTestPts = static_cast<uint32_t>(pts2);
         a1Value2 = call.reg64(a1);
         hierCsPool = static_cast<uint32_t>(a1Value2);
         call.leave64(s2, a1Value2);
-        call.leave64(s3, a0Value);
+        call.leave64(s3, pts2);
     }
     {
         const uint32_t cs = as<HdCsTestPts>(hdCsTestPts)->cs;
@@ -652,21 +652,21 @@ TMB_ROUTINE(0x1c87a0, "hdGetSphereGridCells__FR8_fvectorfPiRi", calls, none)
     }
     call.open64(0x70, {{s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}, {ra, 0x50}});
     {
-        const uint64_t a2Value = call.reg64(a2);
-        const uint64_t a1Value = call.reg64(a1);
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t count2 = call.reg64(a2);
+        const uint64_t cells2 = call.reg64(a1);
+        const uint64_t center = call.reg64(a0);
         as<HdGetSphereGridCellsFrame>(call.sp())->savedF21 = f[21];
         f[21] = f[12];
         as<HdGetSphereGridCellsFrame>(call.sp())->savedF20 = f[20];
-        as<IntCell>(static_cast<uint32_t>(a2Value))->value = 0;
-        call.write<uint32_t>(static_cast<uint32_t>(a1Value) + 0xc, 0xffffffffu);
-        as<IntCell>(static_cast<uint32_t>(a1Value))->value = 0xffffffffu;
-        call.write<uint32_t>(static_cast<uint32_t>(a1Value) + 0x4, 0xffffffffu);
-        call.write<uint32_t>(static_cast<uint32_t>(a1Value) + 0x8, 0xffffffffu);
+        as<IntCell>(static_cast<uint32_t>(count2))->value = 0;
+        call.write<uint32_t>(static_cast<uint32_t>(cells2) + 0xc, 0xffffffffu);
+        as<IntCell>(static_cast<uint32_t>(cells2))->value = 0xffffffffu;
+        call.write<uint32_t>(static_cast<uint32_t>(cells2) + 0x4, 0xffffffffu);
+        call.write<uint32_t>(static_cast<uint32_t>(cells2) + 0x8, 0xffffffffu);
         call.leave(s0, 0);
-        call.leave64(s1, a0Value);
-        call.leave64(s2, a1Value);
-        call.leave64(s3, a2Value);
+        call.leave64(s1, center);
+        call.leave64(s2, cells2);
+        call.leave64(s3, count2);
     }
 corner:
     {
@@ -4729,13 +4729,13 @@ TMB_ROUTINE(0x1c73a0, "hdAnimTransNode__FP14_animtransformPP9_hierhead", calls, 
     {
         // hdCurStack_512730;
         {
-            const uint64_t a0Value = call.reg64(a0);
-            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t node = call.reg64(a0);
+            const uint64_t next = call.reg64(a1);
             animInst = as<HdCurStack>(sym::hdCurStack_512730.address)->animInst;
             v1Value = animInst + 4;
-            const uint64_t a1Value5 = a0Value;
-            const uint64_t s1Value = a0Value;
-            const uint64_t s5Value = a1Value;
+            const uint64_t a1Value5 = node;
+            const uint64_t s1Value = node;
+            const uint64_t s5Value = next;
             hierHeadRef = static_cast<uint32_t>(s5Value);
             call.leave(v0, animInst);
             call.leave(v1, v1Value);

@@ -1713,15 +1713,15 @@ TMB_ROUTINE(0x10a6e0, "attractiInitGroupIndirection__FPii", calls, none)
     }
     call.open64(0x30, {{s0, 0}, {s1, 0x10}, {ra, 0x20}});
     {
-        const uint64_t a0Value = call.reg64(a0);
-        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t table = call.reg64(a0);
+        const uint64_t count = call.reg64(a1);
         const uint32_t game = sdata->game;
-        const uint32_t v0Value = static_cast<uint32_t>(a0Value) + 0x11c;
+        const uint32_t v0Value = static_cast<uint32_t>(table) + 0x11c;
         call.leave(v0, v0Value);
         call.leave(v1, 0x47);
         call.leave(a0, game);
-        call.leave64(s0, a0Value);
-        call.leave64(s1, a1Value);
+        call.leave64(s0, table);
+        call.leave64(s1, count);
     }
     while (true)
     {

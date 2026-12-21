@@ -158,15 +158,15 @@ TMB_ROUTINE(0x1cf9b0, "hdPop__FP8_hdstackPP9_hierhead", calls, v0)
         {
             const uint32_t v0Value = sym::hdStack_53a6b0 - 0x40;
             const uint32_t v1Value = index << 6;
-            const uint64_t a0Value = call.reg64(a0);
-            hdstack = static_cast<uint32_t>(a0Value);
+            const uint64_t out = call.reg64(a0);
+            hdstack = static_cast<uint32_t>(out);
             const uint32_t s0Value2 = (index << 6) + sym::hdStack_53a6b0 - 0x40;
-            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t head = call.reg64(a1);
             call.leave(v0, v0Value);
             call.leave(v1, v1Value);
-            call.leave64(a3, a1Value);
+            call.leave64(a3, head);
             call.leave(s0, s0Value2);
-            call.leave64(s1, a0Value);
+            call.leave64(s1, out);
         }
         if (static_cast<int32_t>(index) <= 0)
         {
@@ -362,14 +362,14 @@ TMB_ROUTINE(0x1cfa60, "hdLodNode__FP8_hierlodPP9_hierhead", calls, none)
         call.open64(0x50, {{s2, 0x30}, {s1, 0x20}, {s0, 0x10}, {ra, 0x40}});
         {
             {
-                const uint64_t a1Value = call.reg64(a1);
-                const uint64_t a0Value = call.reg64(a0);
-                const uint32_t rhs = static_cast<uint32_t>(a0Value) + 0x10;
+                const uint64_t out = call.reg64(a1);
+                const uint64_t lod = call.reg64(a0);
+                const uint32_t rhs = static_cast<uint32_t>(lod) + 0x10;
                 const uint32_t lhs = sym::hdCurStack_53cc30 + 0x10;
                 const uint64_t a0Value2 = call.reg64(sp);
                 const uint64_t difference = a0Value2;
-                const uint64_t s1Value = a0Value;
-                const uint64_t s2Value = a1Value;
+                const uint64_t s1Value = lod;
+                const uint64_t s2Value = out;
                 hierHeadRef = static_cast<uint32_t>(s2Value);
                 call.leave64(a0, difference);
                 call.leave(a1, lhs);
@@ -623,9 +623,9 @@ TMB_ROUTINE(0x1cec90, "hdHatTest__FP8_fvectorT0P14ColorUnionType", calls, none)
     call.open64(0xf0, {{s2, 0xb0}, {s1, 0xa0}, {s0, 0x90}, {ra, 0xc0}});
     {
         const uint64_t hdStartPt_4fbeb4 = call.reg64(a0);
-        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t normal = call.reg64(a1);
         as<HdHatTestFrame>(call.sp())->savedF23 = f[23];
-        const uint64_t a2Value = call.reg64(a2);
+        const uint64_t color = call.reg64(a2);
         as<HdHatTestFrame>(call.sp())->savedF22 = f[22];
         const uint64_t destination = call.reg64(sp);
         as<HdHatTestFrame>(call.sp())->savedF21 = f[21];
@@ -633,8 +633,8 @@ TMB_ROUTINE(0x1cec90, "hdHatTest__FP8_fvectorT0P14ColorUnionType", calls, none)
         sdata->hdStartPt_4fbeb4 = static_cast<uint32_t>(hdStartPt_4fbeb4);
         call.leave64(a0, destination);
         call.leave64(a1, hdStartPt_4fbeb4);
-        call.leave64(s0, a2Value);
-        call.leave64(s1, a1Value);
+        call.leave64(s0, color);
+        call.leave64(s1, normal);
         call.leave64(s2, hdStartPt_4fbeb4);
         hdStartPt_4fbeb = call.reg(s2);
     }
@@ -2559,13 +2559,13 @@ TMB_ROUTINE(0x1cfe38, "hdAnimTransNode__FP14_animtransformPP9_hierhead", calls, 
     {
         {
             {
-                const uint64_t a0Value = call.reg64(a0);
-                const uint64_t a1Value = call.reg64(a1);
+                const uint64_t node = call.reg64(a0);
+                const uint64_t head2 = call.reg64(a1);
                 animInst = as<HdCurStack>(sym::hdCurStack_53cc30.address)->animInst;
                 v1Value = animInst + 4;
-                const uint64_t a1Value4 = a0Value;
-                const uint64_t s1Value = a0Value;
-                const uint64_t s5Value = a1Value;
+                const uint64_t a1Value4 = node;
+                const uint64_t s1Value = node;
+                const uint64_t s5Value = head2;
                 hierHeadRef = static_cast<uint32_t>(s5Value);
                 const uint32_t v0Value4 = animInst;
                 const uint32_t v1Value9 = v1Value;

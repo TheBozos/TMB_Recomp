@@ -256,6 +256,8 @@ TMB_ROUTINE(0x12ce88, "forceFieldCreate__FPA3_A3_fP8_fvectorifffff", calls, none
     {
         kGetVehicleFromName = 0x130e48, kAfterGetVehicleFromName1 = 0x12cf08, kAfterGetVehicleFromName2 = 0x12cf3c, kResetClut = 0x12cfb8
     };
+    uint32_t matSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t posSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -278,9 +280,9 @@ TMB_ROUTINE(0x12ce88, "forceFieldCreate__FPA3_A3_fP8_fvectorifffff", calls, none
         const uint32_t v0Value = shell + 0x18000u;
         // type: v0Value ShellInfo 0x18000
         as<ForceFieldCreateFrame>(call.sp())->savedF23 = f[23];
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t mat = call.reg64(a0);
         as<ForceFieldCreateFrame>(call.sp())->savedF22 = f[22];
-        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t pos = call.reg64(a1);
         as<ForceFieldCreateFrame>(call.sp())->savedF21 = f[21];
         f[24] = f[12];
         as<ForceFieldCreateFrame>(call.sp())->savedF20 = f[20];
@@ -292,8 +294,10 @@ TMB_ROUTINE(0x12ce88, "forceFieldCreate__FPA3_A3_fP8_fvectorifffff", calls, none
         call.leave(v0, 0xe);
         call.leave(v1, level);
         call.leave(a3, 0);
-        call.leave64(s0, a0Value);
-        call.leave64(s1, a1Value);
+        call.leave64(s0, mat);
+        matSaved = call.reg(s0);
+        call.leave64(s1, pos);
+        posSaved = call.reg(s1);
     }
     if (wide(level) == 0xeull)
     {
@@ -330,12 +334,12 @@ checkBoss:
     if (call.reg64(a0) != 0)
     {
         {
-            sdata->mat = call.reg(s0);
+            sdata->mat = matSaved;
             // scale;
             call.write<uint32_t>(0x500000u - 0x3c70, f[21]);
             // scale;
             element<&GameBss::scale>(sym::scale.address + 0x8) = f[20];
-            sdata->pos = call.reg(s1);
+            sdata->pos = posSaved;
             element<&GameBss::scale>(sym::scale.address + 0x4) = f[22];
             sdata->isHit = 0;
             sdata->hitMemory = 0;

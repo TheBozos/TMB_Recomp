@@ -362,6 +362,8 @@ TMB_ROUTINE(0x155a68, "ChangePickupType__7Pickupsii", calls, none)
     {
         kRemove = 0x1558b0, kSetCsEpNode = 0x1d4ed8, kAddByType = 0x1559a0, kRemoved = 0x155a8c, kNoded = 0x155ab4
     };
+    uint32_t entrySaved = call.reg(s1); // what s1 holds (a resume re-enters here)
+    uint32_t type2Saved = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t pickups = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     switch (call.from)
@@ -369,13 +371,15 @@ TMB_ROUTINE(0x155a68, "ChangePickupType__7Pickupsii", calls, none)
     case 0:
         call.open64(0x40, {{s1, 0x10}, {s0, 0}, {s2, 0x20}, {ra, 0x30}});
         {
-            const uint64_t a1Value2 = call.reg64(a1);
+            const uint64_t entry = call.reg64(a1);
             const uint64_t a0Value = call.reg64(a0);
             pickups = static_cast<uint32_t>(a0Value);
-            const uint64_t a2Value = call.reg64(a2);
+            const uint64_t type2 = call.reg64(a2);
             call.leave64(s0, a0Value);
-            call.leave64(s1, a1Value2);
-            call.leave64(s2, a2Value);
+            call.leave64(s1, entry);
+            entrySaved = call.reg(s1);
+            call.leave64(s2, type2);
+            type2Saved = call.reg(s2);
         }
         if (call.callGuest(8, kRemove, kRemoved))
             return;
@@ -383,10 +387,10 @@ TMB_ROUTINE(0x155a68, "ChangePickupType__7Pickupsii", calls, none)
     case kRemoved:
     {
         // type: s0 Pickups
-        const uint32_t self = pickups, type = call.reg(s2);
+        const uint32_t self = pickups, type = type2Saved;
         call.leave(v0, 0xc);
         call.leave(v1, self + (type << 2));
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), 0xc));
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, entrySaved, 0xc));
         {
             const uint32_t node = call.read<uint32_t>(call.reg(v1));
             const uint32_t pickupSlot = self + call.reg(v0) + 0x44;
@@ -1023,14 +1027,14 @@ TMB_ROUTINE(0x1564d0, "hidePickupsOutsideOfBoat__7Pickupsb", calls, none)
                 const uint32_t self = call.reg(a0), game = sdata->game;
                 const uint32_t v0Value = game;
                 const uint32_t v1Value = kAttractorPoints;
-                const uint64_t a1Value = call.reg64(a1);
+                const uint64_t hide = call.reg64(a1);
                 const uint32_t byTypeListAt = self + offsetof(Pickups, byTypeList[0]);
                 const uint32_t gamePlusKAttractorPoints = game + kAttractorPoints;
-                const uint64_t s3Value = a1Value ^ 1;
+                const uint64_t s3Value = hide ^ 1;
                 const uint32_t slotsAt = self + offsetof(Pickups, slots[0]);
                 const uint32_t csAt = self + offsetof(Pickups, slots[0].cs);
                 pickupSlot = slotsAt;
-                const uint64_t s2Value = a1Value;
+                const uint64_t s2Value = hide;
                 const uint64_t s3Value2 = s3Value;
                 call.leave(v0, v0Value);
                 call.leave(v1, v1Value);
@@ -3586,7 +3590,7 @@ TMB_ROUTINE(0x1553e0, "CreatePickup__7PickupsiP8_fvector", calls, none)
     uint32_t cs3;
     uint32_t suppressed;
     uint32_t gameMode;
-    uint32_t v0Value;
+    uint32_t kindBelow17;
     uint32_t v0Value2;
     uint32_t v0Value6;
     enum
@@ -3625,22 +3629,22 @@ TMB_ROUTINE(0x1553e0, "CreatePickup__7PickupsiP8_fvector", calls, none)
     call.open64(0x60, {{s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {ra, 0x50}, {s0, 0x10}});
     {
         {
-            const uint64_t a1Value = call.reg64(a1);
-            const uint64_t a2Value = call.reg64(a2);
+            const uint64_t kind = call.reg64(a1);
+            const uint64_t position = call.reg64(a2);
             const uint64_t a0Value = call.reg64(a0);
             const uint64_t pickupAnglesXY = fieldAt<&GameConst::pickupAnglesXY>(0x4e0000u + 0x7640);
             const uint64_t pickupAnglesZW = fieldAt<&GameConst::pickupAnglesZW>(0x4e7640u + 0x8);
-            v0Value = a1Value < 0x11ull;
+            kindBelow17 = kind < 0x11ull;
             as<PickupsCreatePickupFrame>(call.sp())->anglesXY = pickupAnglesXY;
             as<PickupsCreatePickupFrame>(call.sp())->anglesZW = pickupAnglesZW;
             const uint64_t a1Value6 = pickupAnglesXY;
             const uint64_t a3Value = pickupAnglesZW;
             const uint64_t s1Value = a0Value;
             self = static_cast<uint32_t>(s1Value);
-            const uint64_t s2Value = a2Value;
+            const uint64_t s2Value = position;
             fvector = static_cast<uint32_t>(s2Value);
-            const uint64_t s3Value = a1Value;
-            call.leave(v0, v0Value);
+            const uint64_t s3Value = kind;
+            call.leave(v0, kindBelow17);
             call.leave(v1, 0x4e7640u);
             call.leave64(a1, a1Value6);
             call.leave64(a3, a3Value);
@@ -3649,7 +3653,7 @@ TMB_ROUTINE(0x1553e0, "CreatePickup__7PickupsiP8_fvector", calls, none)
             call.leave64(s3, s3Value);
         }
     }
-    if (wide(v0Value) == 0)
+    if (wide(kindBelow17) == 0)
         goto refuse;
     {
         const uint32_t a1Value2 = call.reg(s3) - 0xa;
@@ -3858,9 +3862,9 @@ TMB_ROUTINE(0x1557b8, "KillPickup__7Pickupsi", calls, none)
     {
         const uint64_t a0Value = call.reg64(a0);
         self = static_cast<uint32_t>(a0Value);
-        const uint64_t a1Value = call.reg64(a1);
-        call.leave64(s0, a1Value);
-        call.leave64(s1, a1Value);
+        const uint64_t slot = call.reg64(a1);
+        call.leave64(s0, slot);
+        call.leave64(s1, slot);
         slotIndex = call.reg(s1);
         call.leave64(s2, a0Value);
     }
@@ -4228,7 +4232,7 @@ TMB_ROUTINE(0x155c10, "TakeHit__7PickupsP7VehicleP3_csb", calls, none)
     call.open64(0xb0, {{fp, 0x90}, {s1, 0x20}, {s0, 0x10}, {ra, 0xa0}, {s7, 0x80}, {s6, 0x70}, {s5, 0x60}, {s4, 0x50}, {s3, 0x40}, {s2, 0x30}});
     {
         {
-            const uint64_t a2Value = call.reg64(a2);
+            const uint64_t pickup = call.reg64(a2);
             const uint64_t vehicle = call.reg64(a1);
             const uint32_t state = as<Vehicle>(static_cast<uint32_t>(vehicle))->state;
             as<PickupsTakeHitFrame>(call.sp())->taken = 1u;
@@ -4239,7 +4243,7 @@ TMB_ROUTINE(0x155c10, "TakeHit__7PickupsP7VehicleP3_csb", calls, none)
             const uint64_t s0Value8 = a0Value;
             self = static_cast<uint32_t>(s0Value8);
             const uint64_t s1Value4 = vehicle;
-            const uint64_t fpValue = a2Value;
+            const uint64_t fpValue = pickup;
             call.leave(v0, v0Value38);
             call.leave(t0, state);
             call.leave64(s0, s0Value8);

@@ -108,9 +108,9 @@ TMB_ROUTINE(0x201dd8, "pushCsFront__6CsListP3_cs", calls, none)
         {
             const uint64_t a0Value = call.reg64(a0); // this
             self = static_cast<uint32_t>(a0Value);
-            const uint64_t a1Value = call.reg64(a1); // cs
-            hierCsPool = static_cast<uint32_t>(a1Value);
-            call.leave64(s0, a1Value);
+            const uint64_t csObject = call.reg64(a1); // cs
+            hierCsPool = static_cast<uint32_t>(csObject);
+            call.leave64(s0, csObject);
             call.leave64(s1, a0Value);
         }
         if (call.callGuest(8, kAllocate, kAllocated))

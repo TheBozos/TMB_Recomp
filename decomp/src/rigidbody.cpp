@@ -853,15 +853,15 @@ TMB_ROUTINE(0x1ed598, "applyWorldTorque__9RigidBodyR8_fvectorT1", calls, none)
     case 0:
         call.open64(0x60, {{s0, 0x20}, {s1, 0x30}, {s2, 0x40}, {ra, 0x50}});
         {
-            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t torque = call.reg64(a1);
             const uint64_t a0Value = call.reg64(a0);
-            const uint64_t a2Value = call.reg64(a2);
+            const uint64_t point = call.reg64(a2);
             const uint32_t a2Value2 = static_cast<uint32_t>(a0Value) + 0x40;
             const uint32_t a0Value2 = call.sp();
             call.leave(a0, a0Value2);
-            call.leave64(a1, a2Value);
+            call.leave64(a1, point);
             call.leave(a2, a2Value2);
-            call.leave64(s0, a1Value);
+            call.leave64(s0, torque);
             call.leave64(s1, a0Value);
         }
         if (call.callGuest(8, kRigidbodySubVector, kArm))
@@ -909,14 +909,14 @@ TMB_ROUTINE(0x1ed650, "applyWorldImpulse__9RigidBodyR8_fvectorT1", calls, none)
         call.open64(0x80, {{s4, 0x60}, {s1, 0x30}, {s3, 0x50}, {s2, 0x40}, {s0, 0x20}, {ra, 0x70}});
         {
             {
-                const uint64_t a1Value = call.reg64(a1);
+                const uint64_t impulse = call.reg64(a1);
                 const uint64_t a0Value = call.reg64(a0);
-                const uint64_t a2Value = call.reg64(a2);
+                const uint64_t point = call.reg64(a2);
                 const uint32_t s2Value = static_cast<uint32_t>(a0Value) + 0x60;
                 const uint64_t s1Value = a0Value;
                 self = static_cast<uint32_t>(s1Value);
-                const uint64_t s3Value = a2Value;
-                const uint64_t s4Value = a1Value;
+                const uint64_t s3Value = point;
+                const uint64_t s4Value = impulse;
                 call.leave64(s1, s1Value);
                 call.leave(s2, s2Value);
                 call.leave64(s3, s3Value);
@@ -1119,15 +1119,15 @@ TMB_ROUTINE(0x1ee0a0, "getPointVelocity__9RigidBodyR8_fvectorT1", calls, none)
         call.open64(0x40, {{s1, 0x20}, {s0, 0x10}, {ra, 0x30}});
         {
             {
-                const uint64_t a1Value = call.reg64(a1);
+                const uint64_t out = call.reg64(a1);
                 const uint64_t a0Value = call.reg64(a0);
-                const uint64_t a2Value = call.reg64(a2);
+                const uint64_t point = call.reg64(a2);
                 const uint32_t a2Value2 = static_cast<uint32_t>(a0Value) + 0x40;
                 const uint32_t a0Value2 = call.sp();
-                const uint64_t a1Value2 = a2Value;
+                const uint64_t a1Value2 = point;
                 const uint64_t s0Value = a0Value;
                 self = static_cast<uint32_t>(s0Value);
-                const uint64_t s1Value = a1Value;
+                const uint64_t s1Value = out;
                 call.leave(a0, a0Value2);
                 call.leave64(a1, a1Value2);
                 call.leave(a2, a2Value2);
@@ -1257,9 +1257,9 @@ TMB_ROUTINE(0x1edc98, "resolveCollision__9RigidBodyR8_fvectorT1T1fff", calls, no
     {
         const uint64_t lhs = call.reg64(a2);
         const uint64_t a0Value = call.reg64(a0);
-        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t point = call.reg64(a1);
         as<RigidBodyResolveCollisionFrame>(call.sp())->savedF22 = f[22];
-        const uint64_t a3Value = call.reg64(a3);
+        const uint64_t normal = call.reg64(a3);
         f[22] = f[12];
         const uint64_t difference = call.reg64(sp);
         as<RigidBodyResolveCollisionFrame>(call.sp())->savedF21 = f[21];
@@ -1268,10 +1268,10 @@ TMB_ROUTINE(0x1edc98, "resolveCollision__9RigidBodyR8_fvectorT1T1fff", calls, no
         call.leave64(a0, difference);
         call.leave64(a1, lhs);
         call.leave(a2, rhs);
-        call.leave64(s1, a1Value);
+        call.leave64(s1, point);
         call.leave64(s3, a0Value);
         self = call.reg(s3);
-        call.leave64(s4, a3Value);
+        call.leave64(s4, normal);
         call.leave64(s5, lhs);
     }
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector1)) return;
@@ -1591,9 +1591,9 @@ TMB_ROUTINE(0x1ed9c8, "resolveCollision__9RigidBodyR8_fvectorT1fff", calls, none
     {
         const uint64_t a0Value = call.reg64(a0);
         const uint32_t rhs = static_cast<uint32_t>(a0Value) + 0x40;
-        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t point = call.reg64(a1);
         as<RigidBodyResolveCollision2Frame>(call.sp())->savedF25 = f[25];
-        const uint64_t a2Value = call.reg64(a2);
+        const uint64_t normal = call.reg64(a2);
         as<RigidBodyResolveCollision2Frame>(call.sp())->savedF24 = f[24];
         f[25] = f[14];
         as<RigidBodyResolveCollision2Frame>(call.sp())->savedF20 = f[20];
@@ -1608,10 +1608,10 @@ TMB_ROUTINE(0x1ed9c8, "resolveCollision__9RigidBodyR8_fvectorT1fff", calls, none
         as<RigidBodyResolveCollision2Frame>(call.sp())->savedF21 = f[21];
         call.leave64(a0, difference);
         call.leave(a2, rhs);
-        call.leave64(s1, a2Value);
+        call.leave64(s1, normal);
         call.leave64(s4, a0Value);
         self = call.reg(s4);
-        call.leave64(s5, a1Value);
+        call.leave64(s5, point);
         call.leave(s6, rhs);
         call.leave(s7, s7Value);
         call.leave(fp, fpValue);
@@ -1839,10 +1839,10 @@ TMB_ROUTINE(0x1ed7a8, "resolveCollision__9RigidBodyR9RigidBodyR8_fvectorT2fff", 
     call.open64(0x110, {{s7, 0xd0}, {s6, 0xc0}, {s5, 0xb0}, {s3, 0x90}, {s4, 0xa0}, {s2, 0x80}, {s1, 0x70}, {s0, 0x60}, {ra, 0xe0}});
     {
         const uint64_t lhs = call.reg64(a2);
-        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t other = call.reg64(a1);
         const uint64_t a0Value = call.reg64(a0);
         as<RigidBodyResolveCollision3Frame>(call.sp())->savedF22 = f[22];
-        const uint64_t a3Value = call.reg64(a3);
+        const uint64_t normal = call.reg64(a3);
         f[22] = f[12];
         const uint64_t difference = call.reg64(sp);
         const uint32_t rhs = static_cast<uint32_t>(a0Value) + 0x40;
@@ -1851,10 +1851,10 @@ TMB_ROUTINE(0x1ed7a8, "resolveCollision__9RigidBodyR9RigidBodyR8_fvectorT2fff", 
         call.leave64(a0, difference);
         call.leave64(a1, lhs);
         call.leave(a2, rhs);
-        call.leave64(s3, a3Value);
+        call.leave64(s3, normal);
         call.leave64(s5, a0Value);
         self = call.reg(s5);
-        call.leave64(s6, a1Value);
+        call.leave64(s6, other);
         rigidBody = call.reg(s6);
         call.leave64(s7, lhs);
     }

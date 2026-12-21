@@ -400,6 +400,7 @@ body of a `for` without braces): v65's first run missed that in `uiFlashButtonLe
 | argnames (balanced prototypes, library) | prototypes with parenthesized parameters (`float (*matrix)[3]`) parse; libgcc's soft double and the C library's string/memory routines get their parameter names from a table (`lhs`, `rhs`, `buffer`, `format`); more prototype comments: 934 locals | v81 |
 | protos | tools/tmb_decomp_protos.py <spec>: prototype comments from `0xADDR|prototype` specs (a header's own leading prototype replaced, else one added above it); the 48 most-called callees with generic arguments: 592 locals | v82 |
 | protos (every called routine) | prototype comments for all 926 called routines that had none (agents, from bodies, headers, mangling and callers; specs\protos2-out*.txt): 873 headers' leading prototypes replaced, 53 added; 179 locals | v83 |
+| ownparams | a routine's first use of an argument register, when a copy into a generic local, takes its own prototype's parameter name (502), and the passes again (67 saved, 15 renames) | v84 |
 
 ## Done
 

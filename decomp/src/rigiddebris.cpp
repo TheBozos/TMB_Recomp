@@ -439,13 +439,13 @@ TMB_ROUTINE(0x15a400, "initCS__11RigidDebrisP9_hierheadP8_fvectorT2", calls, non
     {
         call.open64(0x50, {{s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x40}});
         {
-            const uint64_t a1Value = call.reg64(a1);
-            const uint64_t a3Value = call.reg64(a3);
+            const uint64_t node = call.reg64(a1);
+            const uint64_t rph = call.reg64(a3);
             const uint64_t a0Value = call.reg64(a0);
             self = static_cast<uint32_t>(a0Value);
             call.leave64(s0, a0Value);
-            call.leave64(s2, a3Value);
-            call.leave64(s3, a1Value);
+            call.leave64(s2, rph);
+            call.leave64(s3, node);
         }
         const uint32_t cs = call.read<uint32_t>(debris() + 0x110);
         call.leave(a0, cs);
@@ -536,7 +536,7 @@ TMB_ROUTINE(0x159df8, "takeHit__11RigidDebrisP3_csfP8_fvectorP10TakeHitDat", cal
     {
         call.open64(0x60, {{s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x40}});
         {
-            const uint64_t a2Value = call.reg64(a2);
+            const uint64_t hit = call.reg64(a2);
             const uint64_t a1Value = call.reg64(a1);
             const uint64_t hierCsPool = call.reg64(a0);
             as<RigidDebrisTakeHitFrame>(call.sp())->savedF20 = f[20];
@@ -548,7 +548,7 @@ TMB_ROUTINE(0x159df8, "takeHit__11RigidDebrisP3_csfP8_fvectorP10TakeHitDat", cal
             call.leave(a0, csId);
             call.leave64(s1, hierCsPool);
             call.leave64(s2, a1Value);
-            call.leave64(s3, a2Value);
+            call.leave64(s3, hit);
         }
         if (call.callGuest(8, kGetExisting, kFound))
             return;
@@ -615,13 +615,13 @@ TMB_ROUTINE(0x15ad58, "configPointCloud__11RigidDebrisiffff", calls, none)
                 gravity = bozo::fmul(ctx, f[0], f[2]);
                 f[0] = gravity;
                 const uint32_t rigidDebrisPlus32 = static_cast<uint32_t>(rigidDebris) + 0x20;
-                const uint64_t a1Value = call.reg64(a1);
+                const uint64_t count2 = call.reg64(a1);
                 f[14] = f[12];
                 as<RigidDebris>(static_cast<uint32_t>(rigidDebris))->kind = 5;
                 as<RigidDebris>(static_cast<uint32_t>(rigidDebris))->gravity = gravity;
                 const uint64_t s1Value = rigidDebris;
                 self = static_cast<uint32_t>(s1Value);
-                const uint64_t s2Value = a1Value;
+                const uint64_t s2Value = count2;
                 call.leave(v0, 5);
                 call.leave(a0, rigidDebrisPlus32);
                 call.leave(s0, rigidDebrisPlus32);
@@ -1051,12 +1051,12 @@ TMB_ROUTINE(0x15adf8, "takeHit__11RigidDebrisfP8_fvectorP10TakeHitDat", calls, n
             const uint64_t a0Value = call.reg64(a0);
             self = static_cast<uint32_t>(a0Value);
             as<RigidDebrisTakeHit2Frame>(call.sp())->savedF20 = f[20];
-            const uint64_t a2Value = call.reg64(a2);
-            takeHitDat = static_cast<uint32_t>(a2Value);
+            const uint64_t hit2 = call.reg64(a2);
+            takeHitDat = static_cast<uint32_t>(hit2);
             f[20] = f[12];
             const uint64_t a0Value2 = call.reg64(29);
             call.leave64(a0, a0Value2);
-            call.leave64(s2, a2Value);
+            call.leave64(s2, hit2);
             call.leave64(s3, a0Value);
             call.leave64(s4, a1Value);
         }
@@ -1191,7 +1191,7 @@ TMB_ROUTINE(0x159ce0, "takeHit__11RigidDebrisP12DestructiblefP8_fvectorP10TakeHi
         {
             {
                 const uint64_t a1Value = call.reg64(a1);
-                const uint64_t a2Value = call.reg64(a2);
+                const uint64_t hit2 = call.reg64(a2);
                 const uint64_t destructible = call.reg64(a0);
                 as<RigidDebrisTakeHit3Frame>(call.sp())->savedF20 = f[20];
                 f[20] = f[12];
@@ -1200,7 +1200,7 @@ TMB_ROUTINE(0x159ce0, "takeHit__11RigidDebrisP12DestructiblefP8_fvectorP10TakeHi
                 const uint32_t csId = (as<hierhead>(node)->word >> 7) & 0x7ff;
                 const uint64_t s1Value = destructible;
                 self = static_cast<uint32_t>(s1Value);
-                const uint64_t s2Value = a2Value;
+                const uint64_t s2Value = hit2;
                 fvector = static_cast<uint32_t>(s2Value);
                 const uint64_t s3Value = a1Value;
                 call.leave(v0, node);
@@ -1321,11 +1321,11 @@ TMB_ROUTINE(0x15a0a0, "initFromCS__11RigidDebrisP3_cs", calls, none)
         {
             {
                 const uint64_t a0Value = call.reg64(a0);
-                const uint64_t a1Value = call.reg64(a1);
+                const uint64_t coordSys = call.reg64(a1);
                 as<RigidDebrisInitFromCSFrame>(call.sp())->savedF21 = f[21];
                 as<RigidDebrisInitFromCSFrame>(call.sp())->savedF20 = f[20];
-                const uint32_t position = static_cast<uint32_t>(a1Value) + 0x10;
-                const uint64_t s0Value = a1Value;
+                const uint32_t position = static_cast<uint32_t>(coordSys) + 0x10;
+                const uint64_t s0Value = coordSys;
                 hierCsPool = static_cast<uint32_t>(s0Value);
                 const uint64_t s1Value = a0Value;
                 self = static_cast<uint32_t>(s1Value);
@@ -1455,9 +1455,9 @@ TMB_ROUTINE(0x15a6a0, "configTent__11RigidDebrisfffif", calls, none)
             f[0] = bozo::fmul(ctx, f[0], f[2]);
             const uint64_t a0Value = call.reg64(a0);
             self = static_cast<uint32_t>(a0Value);
-            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t ends2 = call.reg64(a1);
             call.leave64(s2, a0Value);
-            call.leave64(s3, a1Value);
+            call.leave64(s3, ends2);
             call.leave(s4, 1);
         }
         call.leave(s1, debris() + 0x1f0);
@@ -2009,7 +2009,7 @@ TMB_ROUTINE(0x15ab30, "configCylinder__11RigidDebrisfffP8_fvector", calls, none)
         const uint64_t rigidDebris = call.reg64(a0);
         as<RigidDebrisConfigCylinderFrame>(call.sp())->savedS3 = call.reg64(s3);
         as<RigidDebrisConfigCylinderFrame>(call.sp())->savedS0 = call.reg64(s0);
-        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t offset = call.reg64(a1);
         gravity = bozo::fmul(ctx, product, c1_9);
         f[0] = gravity;
         as<RigidDebrisConfigCylinderFrame>(call.sp())->savedF25 = f[25];
@@ -2035,7 +2035,7 @@ TMB_ROUTINE(0x15ab30, "configCylinder__11RigidDebrisfffP8_fvector", calls, none)
         call.leave(s1, s1Value);
         call.leave64(s2, rigidDebris);
         rigidDebrisSaved = call.reg(s2);
-        call.leave64(s3, a1Value);
+        call.leave64(s3, offset);
     }
     if (call.callGuest(8, kRigidBodyInitCylindrical, kAfterRigidBodyInitCylindrical)) return;
 afterRigidBodyInitCylindrical:

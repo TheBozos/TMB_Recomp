@@ -1624,7 +1624,7 @@ TMB_ROUTINE(0x11c750, "Update__5ComboP7Vehicle", calls, none)
     call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
     {
         {
-            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t car = call.reg64(a1);
             const uint64_t combo6 = call.reg64(a0);
             as<Combo>(static_cast<uint32_t>(combo6))->comboCode = 0;
             const uint32_t framesSinceClear = as<Combo>(static_cast<uint32_t>(combo6))->framesSinceClear;
@@ -1633,7 +1633,7 @@ TMB_ROUTINE(0x11c750, "Update__5ComboP7Vehicle", calls, none)
             as<Combo>(static_cast<uint32_t>(combo6))->framesSinceClear = framesSinceClear2;
             const uint64_t s0Value = combo6;
             self = static_cast<uint32_t>(s0Value);
-            const uint64_t s1Value = a1Value;
+            const uint64_t s1Value = car;
             vehicle = static_cast<uint32_t>(s1Value);
             call.leave(v0, framesSinceClear2);
             call.leave(a0, 0x10);

@@ -480,18 +480,18 @@ TMB_ROUTINE(0x202740, "viBufBeginPut__FP5ViBufPPUcPiT1T2", calls, none)
     }
     call.open64(0x60, {{s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x50}});
     {
-        const uint64_t a3Value = call.reg64(a3);
-        const uint64_t a1Value = call.reg64(a1);
-        const uint64_t t0Value = call.reg64(t0);
-        const uint64_t a2Value = call.reg64(a2);
+        const uint64_t ptr1 = call.reg64(a3);
+        const uint64_t ptr0 = call.reg64(a1);
+        const uint64_t len1 = call.reg64(t0);
+        const uint64_t len0 = call.reg64(a2);
         const uint64_t videoDec = call.reg64(a0);
         const uint32_t sema = as<VideoDec>(static_cast<uint32_t>(videoDec) - 0x48)->sema;
         call.leave(a0, sema);
         call.leave64(s0, videoDec);
-        call.leave64(s1, a2Value);
-        call.leave64(s2, t0Value);
-        call.leave64(s3, a1Value);
-        call.leave64(s4, a3Value);
+        call.leave64(s1, len0);
+        call.leave64(s2, len1);
+        call.leave64(s3, ptr0);
+        call.leave64(s4, ptr1);
     }
     if (call.callGuest(8, kWaitSema, kAfterWaitSema)) return;
 afterWaitSema:
@@ -596,12 +596,12 @@ TMB_ROUTINE(0x202828, "viBufEndPut__FP5ViBufi", calls, none)
     }
     call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
     {
-        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t size = call.reg64(a1);
         const uint64_t videoDec = call.reg64(a0);
         const uint32_t sema = as<VideoDec>(static_cast<uint32_t>(videoDec) - 0x48)->sema;
         call.leave(a0, sema);
         call.leave64(s0, videoDec);
-        call.leave64(s1, a1Value);
+        call.leave64(s1, size);
     }
     if (call.callGuest(8, kWaitSema, kAfterWaitSema)) return;
 afterWaitSema:
@@ -1923,12 +1923,12 @@ TMB_ROUTINE(0x203130, "viBufPutTs__FP5ViBufP9TimeStamp", calls, none)
     call.open64(0x40, {{s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x30}});
     {
         {
-            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t timeStamp3 = call.reg64(a1);
             const uint64_t viBuf2 = call.reg64(a0);
             const uint32_t sema = as<ViBuf>(static_cast<uint32_t>(viBuf2))->sema;
             const uint64_t s0Value2 = viBuf2;
             viBuf = static_cast<uint32_t>(s0Value2);
-            const uint64_t s1Value = a1Value;
+            const uint64_t s1Value = timeStamp3;
             call.leave(a0, sema);
             call.leave64(s0, s0Value2);
             call.leave64(s1, s1Value);
@@ -2072,13 +2072,13 @@ TMB_ROUTINE(0x203220, "viBufGetTs__FP5ViBufP9TimeStamp", calls, none)
     }
     call.open64(0x70, {{s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {ra, 0x60}, {s1, 0x10}, {s0, 0}});
     {
-        const uint64_t a1Value = call.reg64(a1);
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t timeStamp2 = call.reg64(a1);
+        const uint64_t viBuf = call.reg64(a0);
         call.leave64(v0, 0x1000b410ull);
         call.leave64(v1, 0x10002020ull);
-        call.leave64(s2, a0Value);
+        call.leave64(s2, viBuf);
         call.leave(s4, 0);
-        call.leave64(s5, a1Value);
+        call.leave64(s5, timeStamp2);
     }
     call.leave(s0, tmb::decomp::lifted::ld<uint32_t>(call, call.reg(v0)));
     call.leave(v0, tmb::decomp::lifted::ld<uint32_t>(call, call.reg(v1)));

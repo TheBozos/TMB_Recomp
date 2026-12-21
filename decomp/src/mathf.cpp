@@ -1166,6 +1166,7 @@ TMB_ROUTINE(0x1dc3a8, "mathfTransform3dTo2d__FiP8_fvectorT1", calls, none)
         kTranslation = 0x1dc3d4, kMatrix = 0x1dc3e0, kApplied = 0x1dc438
     };
     constexpr uint32_t kFrame = 0x80, kF20 = 0x70, kOne = 0x3f800000;
+    uint32_t out2Saved = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t fvector = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -1174,14 +1175,15 @@ TMB_ROUTINE(0x1dc3a8, "mathfTransform3dTo2d__FiP8_fvectorT1", calls, none)
     case 0:
         call.open64(kFrame, {{s0, 0x20}, {s3, 0x50}, {s1, 0x30}, {s2, 0x40}, {ra, 0x60}});
         {
-            const uint64_t a0Value = call.reg64(a0);
-            const uint64_t a2Value = call.reg64(a2);
-            const uint64_t a1Value = call.reg64(a1);
-            fvector = static_cast<uint32_t>(a1Value);
+            const uint64_t view = call.reg64(a0);
+            const uint64_t out2 = call.reg64(a2);
+            const uint64_t point2 = call.reg64(a1);
+            fvector = static_cast<uint32_t>(point2);
             call.write<uint32_t>(call.sp() + kF20, f[20]);
-            call.leave64(s0, a0Value);
-            call.leave64(s1, a1Value);
-            call.leave64(s3, a2Value);
+            call.leave64(s0, view);
+            call.leave64(s1, point2);
+            call.leave64(s3, out2);
+            out2Saved = call.reg(s3);
         }
         if (call.callGuest(8, kGetWeTrans, kTranslation))
             return;
@@ -1229,7 +1231,7 @@ TMB_ROUTINE(0x1dc3a8, "mathfTransform3dTo2d__FiP8_fvectorT1", calls, none)
     }
     case kApplied:
     {
-        const uint32_t sp = call.sp(), out = call.reg(s3);
+        const uint32_t sp = call.sp(), out = out2Saved;
         {
             const uint32_t screenW = as<MathfTransform3dTo2dFrame>(sp)->screenW;
             const uint32_t screenX2 = as<MathfTransform3dTo2dFrame>(sp)->screenX;
@@ -1904,10 +1906,10 @@ TMB_ROUTINE(0x1dbea0, "mathfPitchFromVector__FP8_fvector", calls, f0)
     case 0:
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         {
-            const uint64_t a0Value = call.reg64(a0);
-            fvector = static_cast<uint32_t>(a0Value);
+            const uint64_t vector = call.reg64(a0);
+            fvector = static_cast<uint32_t>(vector);
             call.leave(a1, 0);
-            call.leave64(s0, a0Value);
+            call.leave64(s0, vector);
         }
         if (call.callGuest(8, kManhatDist, kMeasured))
             return;
@@ -2635,12 +2637,12 @@ TMB_ROUTINE(0x1dc030, "mathfOrthonormalize__FPA3_f", calls, none)
     case 0:
         call.open64(0x40, {{s0, 0}, {s2, 0x20}, {s1, 0x10}, {ra, 0x30}});
         {
-            const uint64_t a0Value = call.reg64(a0);
-            const uint32_t rhs = static_cast<uint32_t>(a0Value) + 0x20;
-            const uint32_t lhs = static_cast<uint32_t>(a0Value) + 0x10;
+            const uint64_t matrix = call.reg64(a0);
+            const uint32_t rhs = static_cast<uint32_t>(matrix) + 0x20;
+            const uint32_t lhs = static_cast<uint32_t>(matrix) + 0x10;
             call.leave(a1, lhs);
             call.leave(a2, rhs);
-            call.leave64(s0, a0Value);
+            call.leave64(s0, matrix);
             call.leave(s1, lhs);
             call.leave(s2, rhs);
         }
@@ -2797,12 +2799,12 @@ TMB_ROUTINE(0x1db5d0, "mathfHPtoVector__FP8_fvectorff", calls, none)
             f[23] = k180;
             quotient2 = bozo::fdiv(ctx, product4, f[23]);
             f[20] = quotient2;
-            const uint64_t a0Value = call.reg64(a0);
-            fvector = static_cast<uint32_t>(a0Value);
+            const uint64_t vector = call.reg64(a0);
+            fvector = static_cast<uint32_t>(vector);
             f[21] = f[13];
             f[12] = quotient2;
             call.leave(at, atValue);
-            call.leave64(s0, a0Value);
+            call.leave64(s0, vector);
         }
         if (call.callGuest(8, kSinf, kSinH))
             return;
@@ -2874,13 +2876,13 @@ TMB_ROUTINE(0x1dcad8, "mathfUnitizeQuaternion__FP8_fvectorT0f", calls, none)
         {
             const uint32_t atValue = kOne;
             f[3] = kOne;
-            const uint64_t a1Value = call.reg64(a1);
-            fvector = static_cast<uint32_t>(a1Value);
+            const uint64_t src2 = call.reg64(a1);
+            fvector = static_cast<uint32_t>(src2);
             const uint64_t a0Value = call.reg64(a0);
             fVector = static_cast<uint32_t>(a0Value);
             call.leave(at, atValue);
             call.leave64(s0, a0Value);
-            call.leave64(s1, a1Value);
+            call.leave64(s1, src2);
         }
         const uint32_t q = fVector, src = fvector;
         {
@@ -3480,11 +3482,11 @@ TMB_ROUTINE(0x1daa30, "mathfRotAxisToMatrix__FPA3_fP8_fvector", calls, none)
         call.open64(0x40, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         {
             as<MathfRotAxisToMatrixFrame>(call.sp())->savedF20 = f[20];
-            const uint64_t a0Value = call.reg64(a0);
+            const uint64_t rotAxis = call.reg64(a0);
             const uint64_t fVector = call.reg64(a1);
             f[12] = std::bit_cast<uint32_t>(as<FVector>(static_cast<uint32_t>(fVector))->w);
             call.leave64(s0, fVector);
-            call.leave64(s1, a0Value);
+            call.leave64(s1, rotAxis);
         }
         if (call.callGuest(8, kSinf, kSined))
             return;
@@ -3642,7 +3644,7 @@ TMB_ROUTINE(0x1dab78, "mathfMatricesToRotAxis__FP8_fvectorPA3_fT1", calls, none)
     {
         const uint64_t a1Value = call.reg64(a1);
         const uint64_t a2Value = call.reg64(a2);
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t axis = call.reg64(a0);
         const uint32_t a1Value2 = call.sp() + offsetof(MathfMatricesToRotAxisFrame, rowLenSq0);
         as<MathfMatricesToRotAxisFrame>(call.sp())->savedF21 = f[21];
         as<MathfMatricesToRotAxisFrame>(call.sp())->savedF20 = f[20];
@@ -3650,7 +3652,7 @@ TMB_ROUTINE(0x1dab78, "mathfMatricesToRotAxis__FP8_fvectorPA3_fT1", calls, none)
         call.leave(a1, a1Value2);
         call.leave(s1, 0);
         call.leave64(s2, a1Value);
-        call.leave64(s4, a0Value);
+        call.leave64(s4, axis);
         fvector = call.reg(s4);
         call.leave64(s5, a2Value);
     }
@@ -3989,16 +3991,16 @@ TMB_ROUTINE(0x1db678, "mathfViewScreenMatrix__FPA3_fT0T0fffffffffff", calls, non
         const uint32_t matrix3 = call.sp() + offsetof(MathfViewScreenMatrixFrame, screenScrz0);
         product7 = bozo::fmul(ctx, f20Value, c1024);
         f[1] = product7;
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t view = call.reg64(a0);
         product8 = bozo::fmul(ctx, f[25], f[21]);
         sum6 = bozo::fadd(ctx, f0Value, argFar);
         f[0] = sum6;
         sum7 = bozo::fadd(ctx, f[22], f[17]);
         as<MathfViewScreenMatrixFrame>(call.sp())->savedF31 = f[31];
         as<MathfViewScreenMatrixFrame>(call.sp())->savedF30 = f[30];
-        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t proj = call.reg64(a1);
         as<MathfViewScreenMatrixFrame>(call.sp())->savedF29 = f[29];
-        const uint64_t a2Value = call.reg64(a2);
+        const uint64_t clip = call.reg64(a2);
         as<MathfViewScreenMatrixFrame>(call.sp())->savedF28 = f[28];
         f[31] = bozo::fdiv(ctx, product7, f27Value);
         as<MathfViewScreenMatrixFrame>(call.sp())->savedF23 = f[23];
@@ -4013,10 +4015,10 @@ TMB_ROUTINE(0x1db678, "mathfViewScreenMatrix__FPA3_fT0T0fffffffffff", calls, non
         f[26] = bozo::fadd(ctx, f20Value, f20Value);
         call.leave(at, 0x44800000);
         call.leave(a0, matrix3);
-        call.leave64(s0, a1Value);
-        call.leave64(s1, a2Value);
+        call.leave64(s0, proj);
+        call.leave64(s1, clip);
         call.leave(s2, matrix3);
-        call.leave64(s3, a0Value);
+        call.leave64(s3, view);
     }
     if (call.callGuest(8, kMathfUnitMatrix, kScreenUnit)) return;
 screenUnit:
@@ -4340,9 +4342,9 @@ TMB_ROUTINE(0x1dc488, "mathfMatrixFromCsAndPlane__FPA3_fP3_csP8_fvector", calls,
             const uint64_t a0Value = call.reg64(a0);
             const uint64_t a1Value = call.reg64(a1);
             const uint32_t destination = static_cast<uint32_t>(a0Value) + 0x20;
-            const uint64_t a2Value = call.reg64(a2);
+            const uint64_t normal = call.reg64(a2);
             const uint32_t s1Value = static_cast<uint32_t>(a0Value) + 0x10;
-            const uint64_t source = a2Value;
+            const uint64_t source = normal;
             const uint64_t s0Value = a0Value;
             matrix4 = static_cast<uint32_t>(s0Value);
             const uint64_t s3Value = a1Value;

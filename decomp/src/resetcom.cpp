@@ -105,11 +105,11 @@ TMB_ROUTINE(0x1ec748, "__8resetcom11CREATOR_KEY", calls, none)
     {
         {
             const uint64_t resetObj = call.reg64(a0);
-            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t creator = call.reg64(a1);
             as<ResetObj>(static_cast<uint32_t>(resetObj))->vtable = sym::o_vt_8resetcom.address;
             const uint64_t s0Value = resetObj;
             self = static_cast<uint32_t>(s0Value);
-            const uint64_t s1Value = a1Value;
+            const uint64_t s1Value = creator;
             call.leave(v0, sym::o_vt_8resetcom.address);
             call.leave64(s0, s0Value);
             call.leave64(s1, s1Value);

@@ -435,16 +435,16 @@ TMB_ROUTINE(0x186a48, "findApproachingSpeed__FP8_fvectorPiPf", calls, none)
         {
             {
                 const uint32_t v1Value = sdata->game + 0x14c0d0;
-                const uint64_t a1Value = call.reg64(a1);
-                const uint64_t a2Value = call.reg64(a2);
+                const uint64_t speed = call.reg64(a1);
+                const uint64_t distance2 = call.reg64(a2);
                 const uint32_t vehicle = element<&Camera::vehicle>(v1Value + 0x42c0);
                 // type: vehicle Vehicle
                 const uint64_t fvector = call.reg64(a0);
                 const uint32_t positionAt = vehicle + offsetof(Vehicle, position);
                 const uint64_t target = fvector;
-                const uint64_t s0Value = a2Value;
+                const uint64_t s0Value = distance2;
                 floatCell = static_cast<uint32_t>(s0Value);
-                const uint64_t s1Value = a1Value;
+                const uint64_t s1Value = speed;
                 intCell = static_cast<uint32_t>(s1Value);
                 call.leave(v0, vehicle);
                 call.leave(v1, v1Value);
@@ -4487,11 +4487,11 @@ TMB_ROUTINE(0x17cde0, "playOverchargeSound__13LauncherSoundP7Vehicle", calls, no
         call.open64(0x30, {{s0, 0}, {s1, 0x10}, {ra, 0x20}});
         {
             const uint64_t a0Value = call.reg64(a0);
-            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t vehicle2 = call.reg64(a1);
             const uint32_t a0Value2 = static_cast<uint32_t>(a0Value) + 0x20;
             call.leave(a0, a0Value2);
             call.leave64(s0, a0Value);
-            call.leave64(s1, a1Value);
+            call.leave64(s1, vehicle2);
         }
         if (call.callGuest(8, drab_kTerminateLoop, kFirstGone))
             return;
@@ -5215,9 +5215,9 @@ TMB_ROUTINE(0x170ac8, "terminateProjectileSound__15ProjectileSoundi", calls, non
         {
             {
                 const uint64_t a0Value = call.reg64(a0);
-                const uint64_t a1Value = call.reg64(a1);
+                const uint64_t kind2 = call.reg64(a1);
                 const uint32_t a0Value2 = static_cast<uint32_t>(a0Value) + 0x20;
-                const uint64_t s0Value = a1Value;
+                const uint64_t s0Value = kind2;
                 const uint64_t s1Value = a0Value;
                 self = static_cast<uint32_t>(s1Value);
                 call.leave(a0, a0Value2);
@@ -5393,12 +5393,12 @@ TMB_ROUTINE(0x16a7a8, "playAnimationSound__14AnimationSoundii", calls, none)
     {
         call.open64(0x50, {{s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x40}});
         {
-            const uint64_t a2Value = call.reg64(a2);
+            const uint64_t arg = call.reg64(a2);
             const uint64_t a0Value = call.reg64(a0);
             animationSound = static_cast<uint32_t>(a0Value);
             call.leave64(s0, a0Value);
             call.leave(s1, 0xffffffffu);
-            call.leave64(s3, a2Value);
+            call.leave64(s3, arg);
         }
         const uint32_t handle = as<Launcher>(animationSound - 0x770)->animSoundHandle;
         call.leave(v0, handle);
@@ -6560,13 +6560,13 @@ TMB_ROUTINE(0x17c2d0, "updateHearseMachineGunSpecial__13LauncherSoundP7Vehicle",
         call.open64(0x30, {{s0, 0x10}, {ra, 0x20}});
         {
             const uint32_t v0Value = draj_kFullVolume;
-            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t vehicle = call.reg64(a1);
             as<LauncherSoundUpdateHearseMachineGunSpecialFrame>(call.sp())->volumeSigned = std::bit_cast<int32_t>(static_cast<uint32_t>(draj_kFullVolume));
-            const uint32_t handle = static_cast<uint32_t>(a1Value) + 0x2a50;
+            const uint32_t handle = static_cast<uint32_t>(vehicle) + 0x2a50;
             as<LauncherSoundUpdateHearseMachineGunSpecialFrame>(call.sp())->pan = 0;
             call.leave(v0, v0Value);
             call.leave(a0, handle);
-            call.leave64(s0, a1Value);
+            call.leave64(s0, vehicle);
         }
         if (call.callGuest(8, kGetCurrentFrame, kFramed))
             return;
@@ -7137,10 +7137,10 @@ TMB_ROUTINE(0x16a9e8, "playFodderCarDiesScreamSound__12VehicleSoundP8_fvector", 
         call.leave(a2, vehicle);
         const uint32_t model = as<Vehicle>(vehicle)->vehicleKind;
         {
-            const uint64_t a1Value = call.reg64(a1);
-            fvector = static_cast<uint32_t>(a1Value);
+            const uint64_t where = call.reg64(a1);
+            fvector = static_cast<uint32_t>(where);
             call.leave(v0, model);
-            call.leave64(s1, a1Value);
+            call.leave64(s1, where);
         }
         if (model == 0x8f0)
             break;
@@ -7358,6 +7358,7 @@ TMB_ROUTINE(0x16cc70, "playCloakingSound__12VehicleSound", calls, none)
 {
     using namespace draj_reg;
     constexpr uint32_t kTerminated = 0x16ccc8, kPanned = 0x16cce0, kPlayed = 0x16cd08, kCounted = 0x16cd10;
+    uint32_t vehicleSound = call.reg(s2); // what s2 holds (a resume re-enters here)
     const auto close = [&] { call.close64(0x40, {{ra, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}}); };
     bool pan = false;
     switch (call.from)
@@ -7366,7 +7367,8 @@ TMB_ROUTINE(0x16cc70, "playCloakingSound__12VehicleSound", calls, none)
     {
         call.open64(0x40, {{s2, 0x20}, {ra, 0x30}, {s1, 0x10}, {s0, 0}});
         call.move(s2, a0);
-        const uint32_t vehicle = as<VehicleSound>(call.reg(s2))->soundVehicle;
+        vehicleSound = call.reg(s2);
+        const uint32_t vehicle = as<VehicleSound>(vehicleSound)->soundVehicle;
         call.leave(a0, vehicle);
         const uint32_t local = as<Vehicle>(vehicle)->hasCamera;
         call.leave(v0, 1);
@@ -7378,7 +7380,7 @@ TMB_ROUTINE(0x16cc70, "playCloakingSound__12VehicleSound", calls, none)
                 return close();
         }
         call.leave(v0, 0xffffffffu);
-        const uint32_t loop = as<VehicleSound>(call.reg(s2))->soundCloakLoop;
+        const uint32_t loop = as<VehicleSound>(vehicleSound)->soundCloakLoop;
         call.leave(v1, loop);
         if (loop == 0)
         {
@@ -7387,17 +7389,17 @@ TMB_ROUTINE(0x16cc70, "playCloakingSound__12VehicleSound", calls, none)
         }
         if (loop == 0xffffffffu)
             return close();
-        if (call.callGuest(8, draj_kTerminateLoop, kTerminated, {argIn(a0, call.reg(s2) + 0x74)}))
+        if (call.callGuest(8, draj_kTerminateLoop, kTerminated, {argIn(a0, vehicleSound + 0x74)}))
             return;
         [[fallthrough]];
     }
     case kTerminated:
     {
-        const uint32_t loop = as<VehicleSound>(call.reg(s2))->soundCloakLoop;
+        const uint32_t loop = as<VehicleSound>(vehicleSound)->soundCloakLoop;
         call.leave(v1, loop);
         if (loop != 0)
             return close();
-        call.leave(a0, as<VehicleSound>(call.reg(s2))->soundVehicle);
+        call.leave(a0, as<VehicleSound>(vehicleSound)->soundVehicle);
         // type: a0 Vehicle
         pan = true;
         break;
@@ -7439,7 +7441,7 @@ TMB_ROUTINE(0x16cc70, "playCloakingSound__12VehicleSound", calls, none)
             return;
         break;
     }
-    const uint32_t self = call.reg(s2);
+    const uint32_t self = vehicleSound;
     call.leave(v1, 0xffffffffu);
     call.leave(a1, 1);
     as<VehicleSound>(self)->soundCloaking = 1;
@@ -7524,15 +7526,15 @@ TMB_ROUTINE(0x172408, "updateAxleSmashing__12VehicleSoundiii", calls, none)
     case 0:
         call.open64(0x50, {{s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x40}});
         {
-            const uint64_t a3Value = call.reg64(a3);
+            const uint64_t pan = call.reg64(a3);
             a1Value = call.reg64(a1);
-            const uint64_t a2Value = call.reg64(a2);
+            const uint64_t volume = call.reg64(a2);
             const uint64_t a0Value2 = call.reg64(a0);
             vehicleSound = static_cast<uint32_t>(a0Value2);
             call.leave64(s0, a0Value2);
-            call.leave64(s1, a2Value);
+            call.leave64(s1, volume);
             call.leave64(s2, a1Value);
-            call.leave64(s3, a3Value);
+            call.leave64(s3, pan);
         }
         if (a1Value != 0)
         {
@@ -7630,10 +7632,10 @@ TMB_ROUTINE(0x184bb8, "initSFXStreamingSound__17SFXStreamingSoundPcfffiiiii", ca
         {
             const uint64_t a0Value2 = call.reg64(a0);
             sFXStreamingSound = static_cast<uint32_t>(a0Value2);
-            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t name = call.reg64(a1);
             call.leave(v0, 4);
             call.leave(v1, 0xffffffffu);
-            call.leave64(s0, a1Value);
+            call.leave64(s0, name);
             call.leave64(s1, a0Value2);
         }
         const uint32_t self = sFXStreamingSound;
@@ -8477,7 +8479,7 @@ TMB_ROUTINE(0x186190, "playLightPoleBounceSound__17TimberDebrisSoundP8_fvectorf"
     }
     call.open64(0x50, {{s1, 0x20}, {s0, 0x10}, {ra, 0x30}});
     {
-        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t where = call.reg64(a1);
         as<TimberDebrisSoundPlayLightPoleBounceSoundFrame>(call.sp())->savedF20 = f[20];
         const uint64_t a0Value = call.reg64(a0);
         f[20] = f[12];
@@ -8486,7 +8488,7 @@ TMB_ROUTINE(0x186190, "playLightPoleBounceSound__17TimberDebrisSoundP8_fvectorf"
         call.leave(v0, 0x400);
         call.leave64(s0, a0Value);
         self = call.reg(s0);
-        call.leave64(s1, a1Value);
+        call.leave64(s1, where);
     }
     if (call.callGuest(8, kTimerGetFieldCount, kNow)) return;
 now:
@@ -9264,16 +9266,16 @@ TMB_ROUTINE(0x186688, "playRigidDebrisSound__16RigidDebrisSoundP8_fvectorP12Dest
     }
     call.open64(0x50, {{s2, 0x30}, {s1, 0x20}, {s0, 0x10}, {ra, 0x40}});
     {
-        const uint64_t a2Value = call.reg64(a2);
-        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t what2 = call.reg64(a2);
+        const uint64_t where = call.reg64(a1);
         const uint64_t a0Value = call.reg64(a0);
         as<RigidDebrisSoundPlayRigidDebrisSoundFrame>(call.sp())->volume = 0x400u;
         as<RigidDebrisSoundPlayRigidDebrisSoundFrame>(call.sp())->pan = 0;
         call.leave(v0, 0x400);
         call.leave64(s0, a0Value);
         self = call.reg(s0);
-        call.leave64(s1, a1Value);
-        call.leave64(s2, a2Value);
+        call.leave64(s1, where);
+        call.leave64(s2, what2);
     }
     if (call.callGuest(8, kTimerGetFieldCount, kNow)) return;
 now:
@@ -9749,14 +9751,14 @@ TMB_ROUTINE(0x17ce68, "updateChargerSpecialOverchargeSound__13LauncherSoundP7Veh
     call.open64(0x40, {{s1, 0x10}, {s2, 0x20}, {s0, 0}, {ra, 0x30}});
     {
         {
-            const uint64_t a2Value = call.reg64(a2);
-            f[12] = static_cast<uint32_t>(a2Value);
+            const uint64_t charge = call.reg64(a2);
+            f[12] = static_cast<uint32_t>(charge);
             f[12] = bozo::ps2f::fromInt(f[12]);
-            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t car = call.reg64(a1);
             const uint64_t a0Value = call.reg64(a0);
-            const uint64_t s0Value = a1Value;
+            const uint64_t s0Value = car;
             vehicle = static_cast<uint32_t>(s0Value);
-            const uint64_t s1Value = a2Value;
+            const uint64_t s1Value = charge;
             const uint64_t s2Value = a0Value;
             call.leave64(s0, s0Value);
             call.leave64(s1, s1Value);
@@ -10055,22 +10057,22 @@ TMB_ROUTINE(0x16ffd8, "playVehicleSkid__12VehicleSoundPUiii", calls, none)
     }
     call.open64(0x50, {{s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {ra, 0x40}, {s0, 0}});
     {
-        const uint64_t a3Value = call.reg64(a3);
-        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t pan2 = call.reg64(a3);
+        const uint64_t handle = call.reg64(a1);
         vehicle = as<VehicleSound>(call.reg(a0))->soundVehicle;
         // type: vehicle Vehicle
         const uint32_t suspensionSetting = as<Vehicle>(vehicle)->suspensionSetting;
         as<VehicleSound>(call.reg(a0))->soundSkidSurface = suspensionSetting;
         vehicleKind = as<Vehicle>(vehicle)->vehicleKind;
-        const uint64_t a2Value = call.reg64(a2);
+        const uint64_t volume = call.reg64(a2);
         call.leave(v0, suspensionSetting);
         call.leave(v1, vehicleKind);
         call.leave(a1, 0x160);
         call.leave(t0, vehicle);
-        call.leave64(s1, a1Value);
+        call.leave64(s1, handle);
         intCell = call.reg(s1);
-        call.leave64(s2, a2Value);
-        call.leave64(s3, a3Value);
+        call.leave64(s2, volume);
+        call.leave64(s3, pan2);
     }
     if (wide(vehicleKind) == 0x160ull)
     {
@@ -11423,11 +11425,11 @@ TMB_ROUTINE(0x17b968, "activateMachineGunSound__13LauncherSoundP7Vehiclei", call
     call.open64(0x60, {{s1, 0x20}, {s0, 0x10}, {ra, 0x50}, {s3, 0x40}, {s2, 0x30}});
     {
         const uint64_t volume3 = call.reg64(sp);
-        const uint64_t a1Value = call.reg64(a1);
-        const uint64_t a2Value = call.reg64(a2);
+        const uint64_t car = call.reg64(a1);
+        const uint64_t muzzle = call.reg64(a2);
         const uint32_t gInnerWeaponSoundRange = sdata->gInnerWeaponSoundRange;
         const uint32_t gMaxWeaponSoundRange = sdata->gMaxWeaponSoundRange;
-        const uint32_t where = static_cast<uint32_t>(a1Value) + 0x1d0;
+        const uint32_t where = static_cast<uint32_t>(car) + 0x1d0;
         const uint64_t pan3 = call.reg64(sp) | 0x4ull;
         as<LauncherSoundActivateMachineGunSoundFrame>(call.sp())->volume = 0x400u;
         as<LauncherSoundActivateMachineGunSoundFrame>(call.sp())->pan = 0;
@@ -11438,8 +11440,8 @@ TMB_ROUTINE(0x17b968, "activateMachineGunSound__13LauncherSoundP7Vehiclei", call
         call.leave64(a3, volume3);
         call.leave64(t0, pan3);
         call.leave(t1, 0);
-        call.leave64(s0, a2Value);
-        call.leave64(s1, a1Value);
+        call.leave64(s0, muzzle);
+        call.leave64(s1, car);
         vehicle = call.reg(s1);
     }
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kAfterCalcDualMonoMixVolPan)) return;
@@ -12004,7 +12006,7 @@ TMB_ROUTINE(0x16dc88, "updateAIVehicleEngine__12VehicleSoundfif", calls, none)
     {
         c40_90912 = 0x4223a2e9u; // 40.9091f
         f[1] = c40_90912;
-        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t pan3 = call.reg64(a1);
         as<VehicleSoundUpdateAIVehicleEngineFrame>(call.sp())->savedF22 = f[22];
         const uint64_t vehicleSound = call.reg64(a0);
         as<VehicleSoundUpdateAIVehicleEngineFrame>(call.sp())->savedF21 = f[21];
@@ -12028,7 +12030,7 @@ TMB_ROUTINE(0x16dc88, "updateAIVehicleEngine__12VehicleSoundfif", calls, none)
         call.leave(a2, vehicle);
         call.leave64(s0, vehicleSound);
         vehicleSoundSaved = call.reg(s0);
-        call.leave64(s1, a1Value);
+        call.leave64(s1, pan3);
     }
     if (static_cast<int64_t>(wide(soundEngineCheckCountdown2)) <= 0)
     {
@@ -12869,7 +12871,7 @@ TMB_ROUTINE(0x178f40, "updateBlimpSound__10BlimpSoundP8_fvectori", calls, none)
         {
             const uint64_t fpValue = call.reg64(sp);
             const uint64_t a0Value = call.reg64(a0);
-            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t where = call.reg64(a1);
             const uint32_t game = sdata->game;
             const uint32_t t0Value = game + 0x150000u;
             // type: t0Value TheGame 0x150000
@@ -12879,7 +12881,7 @@ TMB_ROUTINE(0x178f40, "updateBlimpSound__10BlimpSoundP8_fvectori", calls, none)
             const uint32_t v0Value3 = v0Value2 + 0xf;
             const uint32_t v0Value4 = v0Value3 >> 4;
             v0Value5 = v0Value4 << 4;
-            const uint64_t a0Value2 = a1Value;
+            const uint64_t a0Value2 = where;
             const uint64_t s0Value = a0Value;
             self = static_cast<uint32_t>(s0Value);
             const uint64_t fpValue2 = fpValue;
@@ -13425,13 +13427,13 @@ TMB_ROUTINE(0x163020, "_$_19AmbientSoundManager", calls, none)
     call.open64(0x60, {{s2, 0x20}, {s1, 0x10}, {s4, 0x40}, {s0, 0}, {ra, 0x50}, {s3, 0x30}});
     {
         const uint64_t a0Value = call.reg64(a0);
-        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t flags = call.reg64(a1);
         const uint32_t a0Value2 = static_cast<uint32_t>(a0Value) + 0xd00;
         const uint32_t s0Value = static_cast<uint32_t>(a0Value) + 0x5a0;
         call.leave(a0, a0Value2);
         call.leave(a1, 2);
         call.leave(s0, s0Value);
-        call.leave64(s1, a1Value);
+        call.leave64(s1, flags);
         call.leave64(s2, a0Value);
     }
     if (call.callGuest(8, kSFXStreamingSoundDtor, kAfter17SFXStreamingSound1)) return;
@@ -13604,12 +13606,12 @@ TMB_ROUTINE(0x182d40, "updateRhythmFadeoutState__19AmbientSoundManageri", calls,
         v0Value = 0xffffffffffffffffull;
         const uint64_t a0Value = call.reg64(a0);
         rhythmTrackHandle = fieldAt<&AmbientSoundManager::rhythmTrackHandle>(static_cast<uint32_t>(a0Value) + 0x7a4);
-        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t stop = call.reg64(a1);
         call.leave64(v0, v0Value);
         call.leave(v1, rhythmTrackHandle);
         call.leave64(s0, a0Value);
         self = call.reg(s0);
-        call.leave64(s2, a1Value);
+        call.leave64(s2, stop);
     }
     if (wide(rhythmTrackHandle) == v0Value)
         goto restoreAll;
@@ -13852,12 +13854,12 @@ TMB_ROUTINE(0x1829e0, "updateAmbientFadeoutState__19AmbientSoundManageri", calls
             v0Value = 0xffffffffffffffffull;
             const uint64_t a0Value = call.reg64(a0);
             ambientTrackHandle = fieldAt<&AmbientSoundManager::ambientTrackHandle>(static_cast<uint32_t>(a0Value) + 0x7a0);
-            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t stop = call.reg64(a1);
             const uint64_t v0Value6 = v0Value;
             const uint32_t v1Value3 = ambientTrackHandle;
             const uint64_t s0Value = a0Value;
             self = static_cast<uint32_t>(s0Value);
-            const uint64_t s2Value = a1Value;
+            const uint64_t s2Value = stop;
             call.leave64(v0, v0Value6);
             call.leave(v1, v1Value3);
             call.leave64(s0, s0Value);
@@ -15320,6 +15322,7 @@ TMB_ROUTINE(0x1769e8, "updateACSound__19RooftopACUnitsSound", calls, none)
     {
         kSoundStopSound = 0x1869e0, kCalcDualMonoMixVolPan = 0x186b10, kSndPlaySoundVolPanPMPBCB = 0x1bb918, kSndSetSoundParamsA = 0x1bbd10, kTimerGetFieldCount = 0x1f6a48, kDpcmp = 0x218540, kLitodp = 0x218590, kOnMixed = 0x176ab8, kStarted = 0x176af4, kUpdated = 0x176b1c, kSilencedStopped = 0x176b3c, kOffNow = 0x176b54, kOffToDouble = 0x176b64, kOffCompared = 0x176b74, kDownMixed = 0x176b98, kWoundDown = 0x176bd8, kOffStopped = 0x176bf8, kCopyPositions = 0x176a38, kUnit = 0x176a90
     };
+    uint32_t integerSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t handle = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t state = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t timeOff = call.reg(s5); // what s5 holds (a resume re-enters here)
@@ -15483,6 +15486,7 @@ offNow:
         call.leave(v1, unitOffField);
         call.leave(a0, integer);
         call.leave(s1, integer);
+        integerSaved = call.reg(s1);
     }
     if (call.callGuest(8, kLitodp, kOffToDouble)) return;
 offToDouble:
@@ -15502,7 +15506,7 @@ offCompared:
         if (call.callGuest(8, kCalcDualMonoMixVolPan, kDownMixed, {argIn64(a0, call.reg64(s3)), argIn(a1, 0x46), argIn(a2, 0x12c), argIn64(a3, call.reg64(s7)), argIn64(t0, call.reg64(s6)), argIn(t1, 0)})) return;
     downMixed:
         {
-            f[0] = call.reg(s1);
+            f[0] = integerSaved;
             asFloat = bozo::ps2f::fromInt(f[0]);
             const uint32_t unitHandle = element<&RooftopACUnitsSound::unitHandle>(handle);
             const uint32_t volume2 = as<RooftopACUnitsSoundUpdateACSoundFrame>(call.sp())->volume;
@@ -16415,7 +16419,7 @@ TMB_ROUTINE(0x16a188, "startAnimationSound__14AnimationSoundP7VehicleG11_animHan
     {
         const uint64_t a0Value = call.reg64(a0);
         a1Value = call.reg64(a1);
-        const uint64_t a3Value = call.reg64(a3);
+        const uint64_t soundId = call.reg64(a3);
         const uint64_t v0Value2 = tmb::decomp::lifted::ldl(call, (call.reg(a2) + 7), call.reg64(v0));
         const uint64_t v0Value3 = tmb::decomp::lifted::ldr(call, call.reg(a2), v0Value2);
         const uint32_t vehicle = as<Launcher>(call.reg(a2) - 0x7b4)->animSoundVehicle;
@@ -16427,7 +16431,7 @@ TMB_ROUTINE(0x16a188, "startAnimationSound__14AnimationSoundP7VehicleG11_animHan
         call.leave(v1, vehicle);
         call.leave64(t0, a0Value);
         call.leave64(t1, a1Value);
-        call.leave64(t2, a3Value);
+        call.leave64(t2, soundId);
     }
     if (a1Value == 0)
     {
@@ -19875,13 +19879,13 @@ TMB_ROUTINE(0x184318, "requestScream__19AmbientSoundManageriP8_fvector", calls, 
     }
     call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
     {
-        const uint64_t a2Value = call.reg64(a2);
-        fVector = static_cast<uint32_t>(a2Value);
+        const uint64_t where = call.reg64(a2);
+        fVector = static_cast<uint32_t>(where);
         const uint64_t a0Value = call.reg64(a0);
         call.leave(v0, 0x100);
         call.leave64(s0, a0Value);
         self = call.reg(s0);
-        call.leave64(s1, a2Value);
+        call.leave64(s1, where);
     }
     if (call.reg64(a1) == 0x100ull)
         goto car100;
@@ -20343,18 +20347,18 @@ TMB_ROUTINE(0x186348, "playRigidDebrisSoundBounce__16RigidDebrisSoundP8_fvectori
     }
     call.open64(0x70, {{s3, 0x40}, {s2, 0x30}, {s0, 0x10}, {s1, 0x20}, {ra, 0x50}});
     {
-        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t where = call.reg64(a1);
         const uint64_t a0Value = call.reg64(a0);
         as<RigidDebrisSoundPlayRigidDebrisSoundBounceFrame>(call.sp())->savedF20 = f[20];
-        const uint64_t a2Value = call.reg64(a2);
+        const uint64_t kind = call.reg64(a2);
         f[20] = f[12];
         as<RigidDebrisSoundPlayRigidDebrisSoundBounceFrame>(call.sp())->volume = 0x400u;
         as<RigidDebrisSoundPlayRigidDebrisSoundBounceFrame>(call.sp())->pan = 0;
         call.leave(v0, 0x400);
-        call.leave64(s0, a2Value);
+        call.leave64(s0, kind);
         call.leave64(s2, a0Value);
         self = call.reg(s2);
-        call.leave64(s3, a1Value);
+        call.leave64(s3, where);
     }
     if (call.callGuest(8, kTimerGetFieldCount, kNow)) return;
 now:
@@ -21429,6 +21433,7 @@ TMB_ROUTINE(0x186b10, "calcDualMonoMixVolPan__FP8_fvectoriiRiT3Pi", calls, none)
     {
         kCalculateRangedVolume = 0x186e68, kCalculatePanAngle = 0x186f00, kRanged = 0x186c14, kPanned = 0x186c94, kFillQuiet = 0x186b70, kNextPlayer = 0x186bd8
     };
+    uint32_t panSaved = call.reg(s6); // what s6 holds (a resume re-enters here)
     uint32_t intCell = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -21453,8 +21458,8 @@ TMB_ROUTINE(0x186b10, "calcDualMonoMixVolPan__FP8_fvectoriiRiT3Pi", calls, none)
     call.open64(0xd0, {{s6, 0x90}, {fp, 0xb0}, {s3, 0x60}, {ra, 0xc0}, {s7, 0xa0}, {s5, 0x80}, {s4, 0x70}, {s2, 0x50}, {s1, 0x40}, {s0, 0x30}});
     {
         const uint32_t shell = sdata->shell;
-        const uint64_t t0Value = call.reg64(t0);
-        const uint64_t t1Value2 = call.reg64(t1);
+        const uint64_t pan = call.reg64(t0);
+        const uint64_t skip = call.reg64(t1);
         as<CalcDualMonoMixVolPanFrame>(call.sp())->where = call.reg(a0);
         const uint64_t intCell2 = call.reg64(a3);
         intCell = static_cast<uint32_t>(intCell2);
@@ -21470,8 +21475,9 @@ TMB_ROUTINE(0x186b10, "calcDualMonoMixVolPan__FP8_fvectoriiRiT3Pi", calls, none)
         call.leave(t2, game);
         call.leave(t3, shell);
         call.leave64(s3, intCell2);
-        call.leave64(s6, t0Value);
-        call.leave64(fp, t1Value2);
+        call.leave64(s6, pan);
+        panSaved = call.reg(s6);
+        call.leave64(fp, skip);
     }
     while (true)
     {
@@ -21581,7 +21587,7 @@ audibleCheck:
     if (call.reg64(t0) == 0)
     {
         as<IntCell>(intCell)->value = 0;
-        as<IntCell>(call.reg(s6))->value = 0;
+        as<IntCell>(panSaved)->value = 0;
         goto done;
     }
     {
@@ -21609,7 +21615,7 @@ audibleCheck:
         // type: a0 Vehicle
         if (call.callGuest(8, kCalculatePanAngle, kPanned)) return;
     panned:
-        as<IntCell>(call.reg(s6))->value = call.reg(v0);
+        as<IntCell>(panSaved)->value = call.reg(v0);
         goto done;
     }
     call.leave(t1, as<CalcDualMonoMixVolPanFrame>(call.sp())->volume3);
@@ -21677,7 +21683,7 @@ audibleCheck:
         if (wide(volume2) != 0)
             goto checkRight;
         as<IntCell>(intCell)->value = call.reg(a2);
-        as<IntCell>(call.reg(s6))->value = call.reg(v0);
+        as<IntCell>(panSaved)->value = call.reg(v0);
         goto done;
     }
 checkRight:
@@ -21689,7 +21695,7 @@ checkRight:
 leftOnly:
     as<IntCell>(intCell)->value = call.reg(a1);
     call.leave(v0, 0x10e);
-    as<IntCell>(call.reg(s6))->value = 0x10eu;
+    as<IntCell>(panSaved)->value = 0x10eu;
     goto done;
 bothSides:
     {
@@ -21709,7 +21715,7 @@ leftLouder:
     bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(a1));
     lo = ctx->lo;
     call.leave(v0, static_cast<uint32_t>(lo) + 0x10e);
-    as<IntCell>(call.reg(s6))->value = call.reg(v0);
+    as<IntCell>(panSaved)->value = call.reg(v0);
     goto done;
 rightLouder:
     call.leave(v1, 0x5a);
@@ -21726,7 +21732,7 @@ rightPan:
     call.leave64(v0, lo2);
     call.leave(v1, call.reg(v1) - static_cast<uint32_t>(lo2));
 storePan:
-    as<IntCell>(call.reg(s6))->value = call.reg(v1);
+    as<IntCell>(panSaved)->value = call.reg(v1);
 done:
     return finish();
 }
@@ -22588,7 +22594,7 @@ TMB_ROUTINE(0x17e768, "playMachineGunExplosion__14ExplosionSoundP8_fvectoriii", 
     uint32_t volume7;
     uint32_t vehicle;
     uint32_t playMachineGunExplosionJumps;
-    uint32_t v0Value;
+    uint32_t kindSavedMinus1Below31;
     uint32_t vehicleKind;
     enum
     {
@@ -22598,6 +22604,7 @@ TMB_ROUTINE(0x17e768, "playMachineGunExplosion__14ExplosionSoundP8_fvectoriii", 
     {
         kIsInteractiveAVehicle = 0x133e00, kCalcDualMonoMixVolPan = 0x186b10, kSndPlaySoundVolPanPMPBA = 0x1bb8d0, kMathfRand = 0x1dc248, kInteractiveChecked = 0x17e7b4, kMixed = 0x17e838, kRicochetRolled = 0x17e884, kRicochetPicked = 0x17e89c, kRicochetPitched = 0x17e8b8, kRicochetPlayed = 0x17e8d4, kVehicleHitRolled = 0x17e8f0, kVehicleHit8Pitched = 0x17e910, kSound6Pitched = 0x17e974, kSound5Pitched = 0x17e9a8, kSound7Pitched = 0x17e9dc, kSound8Pitched = 0x17ea10, kSound10Pitched = 0x17ea44, kSound9Pitched = 0x17ea78, kHitPlayed = 0x17ea94, kOtherPitched = 0x17eab8, kOtherPlayed = 0x17ead4, kSound6 = 0x17e958, kSound10 = 0x17ea28, kSound5 = 0x17e98c, kOtherKind = 0x17ea9c, kSound9 = 0x17ea5c, kSound8 = 0x17e9f4, kSound7 = 0x17e9c0
     };
+    uint32_t kindSaved = call.reg(s4); // what s4 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -22657,19 +22664,20 @@ TMB_ROUTINE(0x17e768, "playMachineGunExplosion__14ExplosionSoundP8_fvectoriii", 
     }
     call.open64(0x90, {{s4, 0x50}, {s0, 0x10}, {s6, 0x70}, {s5, 0x60}, {ra, 0x80}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}});
     {
-        const uint64_t a2Value = call.reg64(a2);
-        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t kind = call.reg64(a2);
+        const uint64_t where = call.reg64(a1);
         const uint32_t game = sdata->game;
-        const uint64_t a3Value = call.reg64(a3);
+        const uint64_t who = call.reg64(a3);
         const uint64_t index = call.reg64(sp);
         as<ExplosionSoundPlayMachineGunExplosionFrame>(call.sp())->volume = 0x400u;
         as<ExplosionSoundPlayMachineGunExplosionFrame>(call.sp())->pan = 0;
         call.leave(v0, 0x400);
         call.leave(a0, game);
-        call.leave64(a1, a3Value);
+        call.leave64(a1, who);
         call.leave64(a2, index);
-        call.leave64(s0, a1Value);
-        call.leave64(s4, a2Value);
+        call.leave64(s0, where);
+        call.leave64(s4, kind);
+        kindSaved = call.reg(s4);
         call.leave(s5, 0);
     }
     if (call.callGuest(8, kIsInteractiveAVehicle, kInteractiveChecked)) return;
@@ -22820,12 +22828,12 @@ ricochetPlayed:
     if (call.reg64(s5) != 0)
         goto restoreS6;
     {
-        const uint32_t v1Value = call.reg(s4) - 0x1;
-        v0Value = wide(v1Value) < 0x1full;
-        call.leave(v1, v1Value);
+        const uint32_t kindSavedMinus1 = kindSaved - 0x1;
+        kindSavedMinus1Below31 = wide(kindSavedMinus1) < 0x1full;
+        call.leave(v1, kindSavedMinus1);
     }
     {
-        const bool c = wide(v0Value) == 0;
+        const bool c = wide(kindSavedMinus1Below31) == 0;
         call.leave(v0, 0x4f0000);
         if (c)
             goto otherKind;
@@ -23528,12 +23536,12 @@ TMB_ROUTINE(0x171f50, "updateBossSound__14FinalBossSoundP8_fvectoriii", calls, n
     }
     call.open64(0x80, {{s5, 0x60}, {s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}, {ra, 0x70}});
     {
-        const uint64_t a3Value = call.reg64(a3);
-        const uint64_t t0Value = call.reg64(t0);
+        const uint64_t phase = call.reg64(a3);
+        const uint64_t timer = call.reg64(t0);
         const uint64_t where = call.reg64(a1);
         const uint32_t pan2 = call.sp() + offsetof(FinalBossSoundUpdateBossSoundFrame, pan);
         const uint64_t a0Value = call.reg64(a0);
-        const uint64_t a2Value = call.reg64(a2);
+        const uint64_t mode = call.reg64(a2);
         as<FinalBossSoundUpdateBossSoundFrame>(call.sp())->pan = 0;
         as<FinalBossSoundUpdateBossSoundFrame>(call.sp())->volume = 0x400u;
         const uint64_t volume3 = call.reg64(sp);
@@ -23544,13 +23552,13 @@ TMB_ROUTINE(0x171f50, "updateBossSound__14FinalBossSoundP8_fvectoriii", calls, n
         call.leave64(a3, volume3);
         call.leave(t0, pan2);
         call.leave(t1, 0);
-        call.leave64(s0, a2Value);
+        call.leave64(s0, mode);
         call.leave64(s1, a0Value);
         self = call.reg(s1);
         call.leave(s2, pan2);
         call.leave64(s3, where);
-        call.leave64(s4, t0Value);
-        call.leave64(s5, a3Value);
+        call.leave64(s4, timer);
+        call.leave64(s5, phase);
     }
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kFirstMixed)) return;
 firstMixed:
@@ -24328,8 +24336,8 @@ TMB_ROUTINE(0x170288, "playVehicleCollision__12VehicleSoundii", calls, none)
     }
     call.open64(0x60, {{s4, 0x40}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x50}, {s3, 0x30}});
     {
-        const uint64_t a2Value = call.reg64(a2);
-        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t pan3 = call.reg64(a2);
+        const uint64_t volume = call.reg64(a1);
         const uint64_t vehicleSound = call.reg64(a0);
         vehicle = as<VehicleSound>(static_cast<uint32_t>(vehicleSound))->soundVehicle;
         // type: vehicle Vehicle
@@ -24342,8 +24350,8 @@ TMB_ROUTINE(0x170288, "playVehicleCollision__12VehicleSoundii", calls, none)
         call.leave(a3, vehicle);
         call.leave64(s0, vehicleSound);
         vehicleSoundSaved = call.reg(s0);
-        call.leave64(s1, a1Value);
-        call.leave64(s2, a2Value);
+        call.leave64(s1, volume);
+        call.leave64(s2, pan3);
         call.leave(s3, testPointCount);
         call.leave(s4, 0);
     }
@@ -24741,10 +24749,10 @@ TMB_ROUTINE(0x16f460, "playAIVehicleEngine__12VehicleSoundPUiiii", calls, none)
         const uint32_t vehicle = as<VehicleSound>(call.reg(a0))->soundVehicle;
         // type: vehicle Vehicle
         vehicleKind = as<Vehicle>(vehicle)->vehicleKind;
-        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t handle = call.reg64(a1);
         call.leave(v0, 0x100);
         call.leave(v1, vehicleKind);
-        call.leave64(t3, a1Value);
+        call.leave64(t3, handle);
     }
     if (wide(vehicleKind) == 0x100ull)
         goto tow;
@@ -24901,11 +24909,11 @@ charger:
     {
         // type: t3 VehicleSound 0x44
         as<VehicleSound>(call.reg(t3) - 0x44)->soundEngineLoop = 0xffffffffu;
-        const uint64_t t0Value = call.reg64(t0);
+        const uint64_t pitchBend = call.reg64(t0);
         // type: v1 GameData 0x24b300
         const uint32_t gGeneralBank2 = element<&GameData::gGeneralBank>(call.reg(v1) + 0x60ec);
         call.leave64(v0, 0xffffffffffffffffull);
-        call.jumpGuest(kSndPlaySoundVolPanPMPBCB, {argIn(a0, gGeneralBank2), argIn(a1, 1), argIn(t0, 0), argIn64(t1, t0Value), argIn(t2, 0x1869d0u)});
+        call.jumpGuest(kSndPlaySoundVolPanPMPBCB, {argIn(a0, gGeneralBank2), argIn(a1, 1), argIn(t0, 0), argIn64(t1, pitchBend), argIn(t2, 0x1869d0u)});
     }
     return;
 derby:
@@ -28292,6 +28300,7 @@ TMB_ROUTINE(0x1850a0, "updateInteriorSFXStreamingSound__17SFXStreamingSound", ca
     {
         kSetState = 0x184ca8, kSoundStopSound = 0x1869e0, kSndSoundIsStillPlayingCB = 0x1bba90, kSndSetSoundParamsA = 0x1bbd10, kSndPlayVAGStreamByLocCB = 0x1bc728, kTimerGetFieldCount = 0x1f6a48, kDpcmp = 0x218540, kLitodp = 0x218590, kNow = 0x1853b0, kElapsedToDouble = 0x1853c0, kElapsedCompared = 0x1853d0, kFadedStopped = 0x1853e0, kFadeVolumeSet = 0x185440, kStreamStarted = 0x1854b0, kParamsSet = 0x1854fc, kStillPlayingChecked = 0x185510, kDone = 0x185538, kClearMarks = 0x185108, kMarkRoom1 = 0x185168, kMarkRoom2 = 0x1851d0, kMarkRoom3 = 0x185238, kMarkRoom4 = 0x1852a0, kPanPlayers = 0x185310
     };
+    uint32_t integerSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -28736,6 +28745,7 @@ now:
         call.leave(v1, stopStart);
         call.leave(a0, integer);
         call.leave(s1, integer);
+        integerSaved = call.reg(s1);
     }
     if (call.callGuest(8, kLitodp, kElapsedToDouble)) return;
 elapsedToDouble:
@@ -28767,7 +28777,7 @@ elapsedCompared:
     {
         {
             {
-                const uint32_t f0Value = call.reg(s1);
+                const uint32_t f0Value = integerSaved;
                 const uint32_t asFloat = bozo::ps2f::fromInt(f0Value);
                 const uint32_t quotient = bozo::fdiv(ctx, asFloat, 0x42400000u);
                 const uint32_t product = bozo::fmul(ctx, quotient, 0x44800000u);
@@ -29515,21 +29525,21 @@ TMB_ROUTINE(0x17d0b8, "activateWeaponSound__11WeaponSoundP7VehicleP8_fvectoriPUi
         const uint32_t v1Value = shell + 0x18000u;
         // type: v1Value ShellInfo 0x18000
         const uint64_t a0Value = call.reg64(a0);
-        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t vehicle2 = call.reg64(a1);
         level = fieldAt<&ShellInfo::level>(v1Value + 0x2354);
-        const uint64_t a2Value = call.reg64(a2);
+        const uint64_t where = call.reg64(a2);
         a3Value = call.reg64(a3);
-        const uint64_t t0Value = call.reg64(t0);
+        const uint64_t handle = call.reg64(t0);
         as<WeaponSoundActivateWeaponSoundFrame>(call.sp())->volume = 0x400u;
         as<WeaponSoundActivateWeaponSoundFrame>(call.sp())->pan = 0;
         call.leave(v0, 0x21);
         call.leave(v1, v1Value);
-        call.leave64(a0, a2Value);
+        call.leave64(a0, where);
         call.leave(t1, 0x400);
         call.leave64(s0, a3Value);
-        call.leave64(s1, a1Value);
+        call.leave64(s1, vehicle2);
         vehicle = call.reg(s1);
-        call.leave64(s2, t0Value);
+        call.leave64(s2, handle);
         call.leave64(s3, a0Value);
         self = call.reg(s3);
         call.leave(s4, level);
@@ -30154,7 +30164,7 @@ TMB_ROUTINE(0x1782f0, "updateJetSound__8JetSoundP8_fvector", calls, none)
     call.open64(0xc0, {{fp, 0x90}, {s2, 0x60}, {s1, 0x50}, {s0, 0x40}, {ra, 0xa0}, {s4, 0x80}, {s3, 0x70}});
     {
         const uint64_t fpValue = call.reg64(sp);
-        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t where2 = call.reg64(a1);
         const uint64_t a0Value = call.reg64(a0);
         as<JetSoundUpdateJetSoundFrame>(call.sp())->savedF21 = f[21];
         as<JetSoundUpdateJetSoundFrame>(call.sp())->savedF20 = f[20];
@@ -30181,7 +30191,7 @@ TMB_ROUTINE(0x1782f0, "updateJetSound__8JetSoundP8_fvector", calls, none)
         call.leave(t3, game);
         call.leave64(s0, a0Value);
         self = call.reg(s0);
-        call.leave64(s1, a1Value);
+        call.leave64(s1, where2);
         call.leave(s2, 0);
         call.leave64(fp, fpValue);
     }
@@ -30642,10 +30652,10 @@ TMB_ROUTINE(0x16f8a8, "playFodderVehicleEngine__12VehicleSoundPUiiii", calls, no
     }
     call.open64(0x50, {{s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x40}});
     {
-        const uint64_t t0Value = call.reg64(t0);
-        const uint64_t a3Value = call.reg64(a3);
-        const uint64_t a1Value = call.reg64(a1);
-        const uint64_t a2Value = call.reg64(a2);
+        const uint64_t bend = call.reg64(t0);
+        const uint64_t pan = call.reg64(a3);
+        const uint64_t handle = call.reg64(a1);
+        const uint64_t volume = call.reg64(a2);
         const uint32_t shell = sdata->shell;
         const uint32_t vehicle = as<VehicleSound>(call.reg(a0))->soundVehicle;
         // type: vehicle Vehicle
@@ -30658,10 +30668,10 @@ TMB_ROUTINE(0x16f8a8, "playFodderVehicleEngine__12VehicleSoundPUiiii", calls, no
         call.leave(a0, vehicleKind);
         call.leave(a1, level);
         call.leave(t1, vehicle);
-        call.leave64(s0, a2Value);
-        call.leave64(s1, a1Value);
-        call.leave64(s2, a3Value);
-        call.leave64(s3, t0Value);
+        call.leave64(s0, volume);
+        call.leave64(s1, handle);
+        call.leave64(s2, pan);
+        call.leave64(s3, bend);
     }
     if (wide(vehicleKind) != 0x890ull)
     {
@@ -32094,8 +32104,8 @@ TMB_ROUTINE(0x178848, "updateHelicopterSound__15HelicopterSoundP8_fvectorii", ca
     {
         {
             const uint64_t fpValue = call.reg64(sp);
-            const uint64_t a3Value = call.reg64(a3);
-            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t boss = call.reg64(a3);
+            const uint64_t where = call.reg64(a1);
             const uint64_t a0Value = call.reg64(a0);
             const uint32_t game = sdata->game;
             const uint32_t shell = sdata->shell;
@@ -32112,8 +32122,8 @@ TMB_ROUTINE(0x178848, "updateHelicopterSound__15HelicopterSoundP8_fvectorii", ca
             v0Value6 = v0Value5 << 4;
             const uint64_t s1Value18 = a0Value;
             self = static_cast<uint32_t>(s1Value18);
-            const uint64_t s2Value = a1Value;
-            const uint64_t s4Value = a3Value;
+            const uint64_t s2Value = where;
+            const uint64_t s4Value = boss;
             const uint64_t fpValue2 = fpValue;
             call.leave(v0, v0Value6);
             call.leave(v1, v1Value);
@@ -33027,7 +33037,7 @@ TMB_ROUTINE(0x16d338, "updateVehicleEngine__12VehicleSoundfif", calls, none)
         f[3] = c40_9091;
         const uint64_t vehicleSound = call.reg64(a0);
         as<VehicleSoundUpdateVehicleEngineFrame>(call.sp())->savedF23 = f[23];
-        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t pan10 = call.reg64(a1);
         as<VehicleSoundUpdateVehicleEngineFrame>(call.sp())->savedF22 = f[22];
         as<VehicleSoundUpdateVehicleEngineFrame>(call.sp())->savedF21 = f[21];
         f[22] = f[13];
@@ -33055,7 +33065,7 @@ TMB_ROUTINE(0x16d338, "updateVehicleEngine__12VehicleSoundfif", calls, none)
         }
         call.leave(v1, vehicle);
         call.leave(a0, vehicle);
-        call.leave64(s0, a1Value);
+        call.leave64(s0, pan10);
         call.leave64(s3, vehicleSound);
         vehicleSoundSaved = call.reg(s3);
     }
@@ -36218,13 +36228,13 @@ TMB_ROUTINE(0x17fbe8, "unloadRTSoundBanks__12SoundManageri", calls, none)
     {
         {
             const uint64_t soundManager = call.reg64(a0);
-            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t level = call.reg64(a1);
             // gGeneralBank;
             as<SoundManager>(static_cast<uint32_t>(soundManager))->gameBanksLoaded = 0;
             const uint32_t gGeneralBank2 = element<&GameData::gGeneralBank>(0x480000u + 0x60d0);
             const uint64_t s2Value = soundManager;
             self = static_cast<uint32_t>(s2Value);
-            const uint64_t s6Value = a1Value;
+            const uint64_t s6Value = level;
             call.leave(a0, gGeneralBank2);
             call.leave(s0, sym::gGeneralBank.address);
             call.leave64(s2, s2Value);
@@ -39593,6 +39603,7 @@ TMB_ROUTINE(0x173e10, "updateRainSound__9RainSoundi", calls, none)
     {
         kSoundStopSound = 0x1869e0, kSndPlaySoundVolPanPMPBCB = 0x1bb918, kSndSetSoundParamsA = 0x1bbd10, kDpadd = 0x217f58, kDpsub = 0x217fb0, kDpmul = 0x218018, kDpdiv = 0x2182c0, kLitodp = 0x218590, kDptoli = 0x218648, kFptodp = 0x219b38, kLightStarted = 0x1740a4, kLightAmountToDouble = 0x174110, kLightShare = 0x17411c, kLightSpanToDouble = 0x17412c, kLightScaled = 0x174138, kLightRaised = 0x174148, kLightVolume = 0x174150, kLightPitchToDouble = 0x17415c, kLightPitchShare = 0x174168, kLightPitchScaled = 0x174178, kLightPitch = 0x174180, kLightSet = 0x17419c, kLightPairFirstStarted = 0x174204, kLightPairSecondStarted = 0x17422c, kLightPairOtherStarted = 0x17427c, kPairAmountToDouble = 0x1742d4, kPairShare = 0x1742e0, kPairSpanToDouble = 0x1742f0, kPairScaled = 0x174300, kPairRaised = 0x17430c, kPairVolume = 0x174314, kPairPitchToDouble = 0x174320, kPairPitchShare = 0x17432c, kPairPitchScaled = 0x174338, kPairPitch = 0x174340, kPairFirstSet = 0x17435c, kPair2AmountToDouble = 0x174364, kPair2Share = 0x174370, kPair2Scaled = 0x17437c, kPair2Raised = 0x174388, kPair2Volume = 0x174390, kPair2PitchToDouble = 0x17439c, kPair2PitchShare = 0x1743a8, kPair2PitchScaled = 0x1743b4, kPair2Pitch = 0x1743bc, kLightPairFirstStopped = 0x17441c, kLightStopped = 0x174440, kHeavyGapToDouble = 0x1744d0, kHeavyShare = 0x1744e0, kHeavyScaled = 0x1744ec, kHeavyLowered = 0x1744f8, kHeavyPitch = 0x174500, kHeavyPairFirstStarted = 0x174544, kHeavyStarted = 0x17456c, kHeavyPairGapToDouble = 0x1745b4, kHeavyPairShare = 0x1745c0, kHeavyPairScaled = 0x1745cc, kHeavyPairLowered = 0x1745d8, kHeavyPairPitch = 0x1745e0, kHeavyPairFirstSet = 0x1745fc, kHeavyPair2GapToDouble = 0x174604, kHeavyPair2Share = 0x174610, kHeavyPair2Scaled = 0x17461c, kHeavyPair2Lowered = 0x174628, kHeavyPair2Pitch = 0x174630, kHeavySet = 0x17464c, kHeavyPairFirstStopped = 0x17468c, kHeavyPairStopped = 0x1746b0, kQuietFirstStopped = 0x1746f0, kQuietStopped = 0x174714, kQuietPair1Stopped = 0x17473c, kQuietPair2Stopped = 0x174760, kQuietPair3Stopped = 0x174784, kDone = 0x1747a8, kClearLoop = 0x173ea8, kFlagLoop = 0x173f00, kPanLoop = 0x173f98, kLightStart = 0x17408c, kLightPairSecond = 0x174214, kSetLoop = 0x174184
     };
+    uint32_t amountSaved = call.reg(s7); // what s7 holds (a resume re-enters here)
     uint32_t self = call.reg(s5); // what s5 holds (a resume re-enters here)
     uint32_t rainSoundUpdateRainSoundFrameSaved = call.reg(fp); // what fp holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -39747,7 +39758,7 @@ TMB_ROUTINE(0x173e10, "updateRainSound__9RainSoundi", calls, none)
     call.open64(0xe0, {{fp, 0xb0}, {s7, 0xa0}, {s6, 0x90}, {s5, 0x80}, {ra, 0xc0}, {s4, 0x70}, {s3, 0x60}, {s2, 0x50}, {s1, 0x40}, {s0, 0x30}});
     {
         const uint64_t rainSoundUpdateRainSoundFrame = call.reg64(sp);
-        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t amount = call.reg64(a1);
         const uint64_t a0Value = call.reg64(a0);
         as<RainSoundUpdateRainSoundFrame>(call.sp())->savedF20 = f[20];
         const uint32_t game = sdata->game;
@@ -39771,7 +39782,8 @@ TMB_ROUTINE(0x173e10, "updateRainSound__9RainSoundi", calls, none)
         call.leave64(s5, a0Value);
         self = call.reg(s5);
         call.leave(s6, 0);
-        call.leave64(s7, a1Value);
+        call.leave64(s7, amount);
+        amountSaved = call.reg(s7);
         call.leave64(fp, rainSoundUpdateRainSoundFrame);
         rainSoundUpdateRainSoundFrameSaved = call.reg(fp);
     }
@@ -40044,7 +40056,7 @@ lightPlaying:
             goto heavyCheck;
     }
     {
-        f[20] = call.reg(s7);
+        f[20] = amountSaved;
         asFloat2 = bozo::ps2f::fromInt(f[20]);
         f[20] = asFloat2;
         const uint64_t s1Value = call.read<uint64_t>(0x4f0000u - 0x7458);
@@ -40199,7 +40211,7 @@ lightPairPlaying:
             goto heavyCheck;
     }
     {
-        f[20] = call.reg(s7);
+        f[20] = amountSaved;
         asFloat3 = bozo::ps2f::fromInt(f[20]);
         f[20] = asFloat3;
         const uint64_t s1Value2 = call.read<uint64_t>(0x4f0000u - 0x7448);
@@ -40379,7 +40391,7 @@ heavyCheck:
             goto done;
         {
             const uint64_t s0Value3 = call.read<uint64_t>(0x4f0000u - 0x7438);
-            const uint32_t v0Value34 = call.reg(v0) - call.reg(s7);
+            const uint32_t v0Value34 = call.reg(v0) - amountSaved;
             f[12] = bozo::ps2f::fromInt(v0Value34);
             call.leave(at, 0x4f0000);
             call.leave(v0, v0Value34);
@@ -40449,7 +40461,7 @@ heavyPairPlaying:
         goto done;
     {
         const uint64_t s1Value4 = call.read<uint64_t>(0x4f0000u - 0x7428);
-        const uint32_t v0Value37 = call.reg(v0) - call.reg(s7);
+        const uint32_t v0Value37 = call.reg(v0) - amountSaved;
         const uint64_t s0Value5 = call.read<uint64_t>(0x4f0000u - 0x7420);
         {
             const uint32_t f20Value3 = v0Value37;
@@ -41985,6 +41997,7 @@ TMB_ROUTINE(0x1759b0, "updatePrisonLevelSound__16PrisonLevelSoundifiii", calls, 
     {
         kSetState = 0x184ca8, kSoundStopSound = 0x1869e0, kCalcDualMonoMixVolPan = 0x186b10, kSndPlaySoundVolPanPMPBA = 0x1bb8d0, kSndPlaySoundVolPanPMPBCB = 0x1bb918, kSndSetSoundParamsA = 0x1bbd10, kAnimationGetCurrentFrame = 0x1be048, kAnimationIsRunning = 0x1be660, kMathfRandf = 0x1dc1d0, kTimerGetFieldCount = 0x1f6a48, kDpadd = 0x217f58, kLitodp = 0x218590, kDptofp = 0x2187e8, kRequestFarMixed = 0x175ad8, kRequestMixed = 0x175b0c, kRequestStarted = 0x175b50, kRequestSet = 0x175b80, kRequestSilenced = 0x175ba8, kRequestDone = 0x175bd0, kFirstDelay = 0x175c18, kFirstStamped = 0x175c20, kNow = 0x175c2c, kNextDelay = 0x175c80, kRestamped = 0x175c88, kLeftRestarted = 0x175d00, kLeftMixed = 0x175d44, kLeftStarted = 0x175da0, kLeftSet = 0x175de8, kLeftStopped = 0x175e10, kRightRestarted = 0x175e60, kRightMixed = 0x175e9c, kRightStarted = 0x175ef8, kRightSet = 0x175f40, kRightStopped = 0x175f68, kFlagOffLeftStopped = 0x175f90, kSidesDone = 0x175fb4, kFrame = 0x175fe0, kFirstAmountToDouble = 0x175ffc, kFirstLowered = 0x17600c, kFirstToFloat = 0x176014, kFirstMixed = 0x176048, kFirstStarted = 0x17608c, kFirstSet = 0x1760bc, kFirstEndPlayed = 0x176100, kFirstEndStopped = 0x176124, kFirstDone = 0x17614c, kSecondAmountToDouble = 0x17615c, kSecondLowered = 0x17616c, kSecondToFloat = 0x176174, kSecondMixed = 0x1761a0, kSecondStarted = 0x1761e4, kSecondSet = 0x176214, kSecondEndPlayed = 0x17625c, kSecondEndStopped = 0x176280, kOtherFirstStopped = 0x1762a8, kOtherSecondStopped = 0x1762cc, kDoorMixed = 0x176310, kDoorChecked = 0x17631c, kDoorEndPlayed = 0x176348, kDoorStarted = 0x176390, kDoorSet = 0x1763c0, kDoorSilenced = 0x1763e8, kDoorDone = 0x176414, kRecordReset = 0x176444, kDone = 0x176474, kClearLoop = 0x175a58
     };
+    uint32_t amountSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t prisonLevelSoundUpdatePrisonLevelSoundFrameSaved = call.reg(fp); // what fp holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -42105,10 +42118,10 @@ TMB_ROUTINE(0x1759b0, "updatePrisonLevelSound__16PrisonLevelSoundifiii", calls, 
     call.open64(0xf0, {{fp, 0xb0}, {s5, 0x90}, {s4, 0x80}, {s2, 0x60}, {s1, 0x50}, {s0, 0x40}, {ra, 0xc0}, {s6, 0xa0}, {s3, 0x70}});
     {
         const uint64_t prisonLevelSoundUpdatePrisonLevelSoundFrame = call.reg64(sp);
-        const uint64_t a1Value = call.reg64(a1);
-        const uint64_t t0Value = call.reg64(t0);
-        const uint64_t a3Value = call.reg64(a3);
-        const uint64_t a2Value = call.reg64(a2);
+        const uint64_t stage2 = call.reg64(a1);
+        const uint64_t step = call.reg64(t0);
+        const uint64_t amount = call.reg64(a3);
+        const uint64_t flag = call.reg64(a2);
         as<PrisonLevelSoundUpdatePrisonLevelSoundFrame>(call.sp())->savedF22 = f[22];
         const uint64_t a0Value = call.reg64(a0);
         as<PrisonLevelSoundUpdatePrisonLevelSoundFrame>(call.sp())->savedF21 = f[21];
@@ -42133,10 +42146,11 @@ TMB_ROUTINE(0x1759b0, "updatePrisonLevelSound__16PrisonLevelSoundifiii", calls, 
         call.leave(t1, game);
         call.leave64(s0, a0Value);
         self = call.reg(s0);
-        call.leave64(s1, a2Value);
-        call.leave64(s2, a3Value);
-        call.leave64(s4, t0Value);
-        call.leave64(s5, a1Value);
+        call.leave64(s1, flag);
+        call.leave64(s2, amount);
+        amountSaved = call.reg(s2);
+        call.leave64(s4, step);
+        call.leave64(s5, stage2);
         call.leave64(fp, prisonLevelSoundUpdatePrisonLevelSoundFrame);
         prisonLevelSoundUpdatePrisonLevelSoundFrameSaved = call.reg(fp);
     }
@@ -42144,7 +42158,7 @@ TMB_ROUTINE(0x1759b0, "updatePrisonLevelSound__16PrisonLevelSoundifiii", calls, 
     call.move(a1, sp);
     if (static_cast<int64_t>(wide(viewCount)) <= 0)
         goto cleared;
-    f[20] = call.reg(s2);
+    f[20] = amountSaved;
     f[20] = bozo::ps2f::fromInt(f[20]);
     call.leave(s6, static_cast<int64_t>(call.reg64(s2)) < 1020);
     call.leave(v0, call.reg(a0) << 2);
@@ -42172,7 +42186,7 @@ clearLoop:
     call.leave(v0, as<PrisonLevelSound>(self)->blimpWeaponState);
     goto request;
 cleared:
-    f[20] = call.reg(s2);
+    f[20] = amountSaved;
     f[20] = bozo::ps2f::fromInt(f[20]);
     call.leave(s6, static_cast<int64_t>(call.reg64(s2)) < 1020);
     call.leave(v0, as<PrisonLevelSound>(self)->blimpWeaponState);
@@ -50280,6 +50294,7 @@ TMB_ROUTINE(0x16b7d8, "updateGeneralVehicleSounds__12VehicleSoundii", calls, non
     {
         kGetVehicleFromName = 0x130e48, kPlayVehicleSkid = 0x16ffd8, kUpdateVehicleSkid = 0x170138, kPlayVehicleCollision = 0x170288, kTerminateAxleSmashing = 0x172400, kUpdateAxleSmashing = 0x172408, kUpdatePrisonFence = 0x172518, kSetState = 0x184ca8, kSoundStopSound = 0x1869e0, kTerminateLoop = 0x186a10, kSndPlaySoundVolPanPMPBA = 0x1bb8d0, kSndPlaySoundVolPanPMPBCB = 0x1bb918, kSndSoundIsStillPlayingCB = 0x1bba90, kSndSetSoundParamsA = 0x1bbd10, kAnimationGetCurrentFrame = 0x1be048, kMathfRand = 0x1dc248, kTimerGetFieldCount = 0x1f6a48, kDpsub = 0x217fb0, kDpmul = 0x218018, kDpdiv = 0x2182c0, kDpcmp = 0x218540, kLitodp = 0x218590, kDptoli = 0x218648, kFptodp = 0x219b38, kNow38 = 0x16b848, kAge38ToDouble = 0x16b854, kAge38Compared = 0x16b864, kSound38Set = 0x16b884, kSound38Stopped = 0x16b894, kNow34 = 0x16b8b8, kAge34ToDouble = 0x16b8c4, kAge34Compared = 0x16b8d4, kSound34Set = 0x16b8f4, kSound34Stopped = 0x16b904, kFrame = 0x16b944, kPreacherNow = 0x16b960, kPreacherStamped = 0x16b9a0, kPreacherDelay = 0x16b9b0, kPreacherSoundPicked = 0x16b9c8, kPreacherPlayed = 0x16b9e4, kFrameSoundPicked = 0x16ba08, kFrameParamPicked = 0x16ba18, kFramePlayed = 0x16ba34, kField410ToDouble = 0x16ba4c, kField410Compared = 0x16ba5c, kLoop50Stamped = 0x16ba74, kLoop50Started = 0x16bab0, kLoop50Set = 0x16bae4, kLoop54Stamped = 0x16baf8, kLoop54Started = 0x16bb34, kLoop54Now = 0x16bb5c, kLoop54Set = 0x16bbb8, kLoop58Stamped = 0x16bbcc, kLoop58Started = 0x16bc08, kLoop58Set = 0x16bc3c, kLoop50Stopped = 0x16bca4, kLoop50StopStamped = 0x16bcac, kLoop54Stopped = 0x16bcd4, kLoop54StopStamped = 0x16bcdc, kLoop58FadeNow = 0x16bce8, kLoop58Faded = 0x16bd54, kLoop58Stopped = 0x16bd80, kIdleSpeedToDouble = 0x16be60, kIdleSpeedDivided = 0x16be70, kIdleParamScaled = 0x16be80, kIdleParamToInt = 0x16be88, kIdleGapToDouble = 0x16be98, kIdleTopToDouble = 0x16bea4, kIdleTopGap = 0x16beb4, kIdleFraction = 0x16bec0, kIdleVolumeToDouble = 0x16becc, kIdleVolumeScaled = 0x16bed8, kIdleVolumeToInt = 0x16bee0, kIdleLoopStarted = 0x16bf24, kIdleLoopSet = 0x16bf54, kIdleRandomChance = 0x16bfcc, kIdleRandomSide = 0x16c000, kIdleRandomSoundPicked = 0x16c020, kIdleRandomParamPicked = 0x16c030, kIdleRandomPlayed = 0x16c04c, kIdleLoopStopped = 0x16c078, kSkidStarted = 0x16c13c, kSkidUpdated = 0x16c154, kSkidStopped = 0x16c180, kStreamNow = 0x16c19c, kStreamFirstStamped = 0x16c1c4, kStreamSecondStamped = 0x16c208, kStreamDelay = 0x16c248, kStreamFirstStarted = 0x16c274, kStreamSecondStarted = 0x16c2a4, kStreamDefaultStarted = 0x16c2d4, kPrisonLowPlayed = 0x16c34c, kPrisonMidPlayed = 0x16c384, kPrisonHighPlayed = 0x16c3a8, kLevel16LowPlayed = 0x16c3ec, kLevel16MidPlayed = 0x16c424, kLevel16HighPlayed = 0x16c448, kLevel4LowPlayed = 0x16c494, kLevel4HighPlayed = 0x16c4b4, kStateEntryPlayed = 0x16c524, kLoop68SpeedToDouble = 0x16c5d4, kLoop68Divided = 0x16c5e4, kLoop68Scaled = 0x16c5f4, kLoop68ToInt = 0x16c5fc, kLoop68Started = 0x16c63c, kLoop68Set = 0x16c66c, kLoop68Stopped = 0x16c698, kState8Or4Played = 0x16c704, kCollisionNow = 0x16c720, kCollisionStamped = 0x16c72c, kCollisionGapToDouble = 0x16c738, kCollisionGapCompared = 0x16c748, kCollisionPlayed = 0x16c75c, kMinionFound = 0x16c7f4, kMinionStamped = 0x16c830, kFenceUpdated = 0x16c8ac, kAxleUpdated = 0x16c8c4, kFenceIdle = 0x16c8d8, kAxleTerminated = 0x16c900, kDropToDouble = 0x16c918, kDropCompared = 0x16c928, kLandNow = 0x16c95c, kAirTimeToDouble = 0x16c968, kAirTimeCompared = 0x16c978, kLandParam = 0x16c9a0, kLandPlayed = 0x16c9bc, kLandStatePlayed = 0x16ca58, kFlag80Param = 0x16ca74, kFlag80Played = 0x16ca90, kAirStamped = 0x16caa8, kMovePolled = 0x16cafc, kMoveXToDouble = 0x16cb10, kMoveXCompared = 0x16cb1c, kMoveYToDouble = 0x16cb2c, kMoveYCompared = 0x16cb38, kMoveZToDouble = 0x16cb48, kMoveZCompared = 0x16cb54, kMoveParam = 0x16cba4, kMoveStarted = 0x16cbcc, kMoveStopped = 0x16cc30, kStreamCopy = 0x16c1d8, kStreamCopyFirst = 0x16c1cc, kFenceNext = 0x16c870, kFenceLoop = 0x16c874
     };
+    uint32_t volumeSaved = call.reg(s6); // what s6 holds (a resume re-enters here)
     uint32_t vehicleSoundSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -50534,8 +50549,8 @@ TMB_ROUTINE(0x16b7d8, "updateGeneralVehicleSounds__12VehicleSoundii", calls, non
     {
         c40_9091 = 0x4223a2e9u; // 40.9091f
         f[1] = c40_9091;
-        const uint64_t a1Value = call.reg64(a1);
-        const uint64_t a2Value = call.reg64(a2);
+        const uint64_t volume = call.reg64(a1);
+        const uint64_t pan8 = call.reg64(a2);
         as<VehicleSoundUpdateGeneralVehicleSoundsFrame>(call.sp())->savedF20 = f[20];
         const uint64_t vehicleSound = call.reg64(a0);
         v0Value = 0xffffffffffffffffull;
@@ -50552,8 +50567,9 @@ TMB_ROUTINE(0x16b7d8, "updateGeneralVehicleSounds__12VehicleSoundii", calls, non
         call.leave(a0, soundRoofLoop);
         call.leave64(s2, vehicleSound);
         vehicleSoundSaved = call.reg(s2);
-        call.leave64(s4, a2Value);
-        call.leave64(s6, a1Value);
+        call.leave64(s4, pan8);
+        call.leave64(s6, volume);
+        volumeSaved = call.reg(s6);
         call.leave(s7, testPointCount);
     }
     if (wide(soundRoofLoop) != v0Value)
@@ -50992,7 +51008,7 @@ loop58FadeNow:
                 const uint32_t f0Value2 = s0Value3;
                 asFloat2 = bozo::ps2f::fromInt(f0Value2);
                 c120 = 0x42f00000u;
-                const uint32_t f3Value = call.reg(s6);
+                const uint32_t f3Value = volumeSaved;
                 asFloat3 = bozo::ps2f::fromInt(f3Value);
                 c327672 = 0x46fffe00u; // 32767.0f
             }

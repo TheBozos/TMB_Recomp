@@ -110,12 +110,12 @@ TMB_ROUTINE(0x189050, "thunderstormCreate__FP8_fvectorf", calls, none)
         const uint32_t handle = sdata->ThunderstormHandle;
         {
             as<ThunderstormCreateFrame>(call.sp())->savedF20 = f[20];
-            const uint64_t a0Value = call.reg64(a0);
-            fvector = static_cast<uint32_t>(a0Value);
+            const uint64_t where = call.reg64(a0);
+            fvector = static_cast<uint32_t>(where);
             f[20] = f[12];
             call.leave(v0, 0xffffffffu);
             call.leave(v1, handle);
-            call.leave64(s1, a0Value);
+            call.leave64(s1, where);
         }
         if (handle != 0xffffffffu)
             goto done;

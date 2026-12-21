@@ -216,12 +216,12 @@ TMB_ROUTINE(0x15f5b8, "_$_5Shell", calls, none)
         {
             const uint32_t v0Value = kShellSound;
             const uint64_t a0Value = call.reg64(a0);
-            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t flags = call.reg64(a1);
             const uint32_t a0Value2 = static_cast<uint32_t>(a0Value) + kShellSound;
             call.leave(v0, v0Value);
             call.leave(a0, a0Value2);
             call.leave(a1, 2);
-            call.leave64(s0, a1Value);
+            call.leave64(s0, flags);
             call.leave64(s1, a0Value);
         }
         if (call.callGuest(8, kSoundDtor, kSound))
@@ -1499,14 +1499,14 @@ TMB_ROUTINE(0x162b48, "formatFilename__5ShellPcPCcT2T2", calls, none)
     {
         {
             const uint64_t a0Value = call.reg64(a0);
-            const uint64_t a2Value = call.reg64(a2);
-            const uint64_t a1Value = call.reg64(a1);
-            const uint64_t a3Value = call.reg64(a3);
+            const uint64_t dir = call.reg64(a2);
+            const uint64_t out = call.reg64(a1);
+            const uint64_t name = call.reg64(a3);
             const uint64_t a0Value2 = call.reg64(sp) | 0xcull;
             const uint64_t destination = a0Value2;
-            const uint64_t s0Value = a3Value;
-            const uint64_t s1Value = a1Value;
-            const uint64_t s2Value = a2Value;
+            const uint64_t s0Value = name;
+            const uint64_t s1Value = out;
+            const uint64_t s2Value = dir;
             const uint64_t s4Value = a0Value;
             self = static_cast<uint32_t>(s4Value);
             call.leave(v0, 0x4f0000);
@@ -1610,14 +1610,14 @@ TMB_ROUTINE(0x162c28, "formatMovieFilename__5ShellPcPCcT2T2", calls, none)
     {
         {
             const uint64_t a0Value = call.reg64(a0);
-            const uint64_t a2Value = call.reg64(a2);
-            const uint64_t a1Value = call.reg64(a1);
-            const uint64_t a3Value = call.reg64(a3);
+            const uint64_t dir = call.reg64(a2);
+            const uint64_t out = call.reg64(a1);
+            const uint64_t name = call.reg64(a3);
             const uint64_t a0Value2 = call.reg64(sp) | 0x9ull;
             const uint64_t destination = a0Value2;
-            const uint64_t s0Value = a3Value;
-            const uint64_t s1Value = a1Value;
-            const uint64_t s2Value = a2Value;
+            const uint64_t s0Value = name;
+            const uint64_t s1Value = out;
+            const uint64_t s2Value = dir;
             const uint64_t s4Value = a0Value;
             self = static_cast<uint32_t>(s4Value);
             call.leave(v0, 0x4f0000);
@@ -1727,18 +1727,18 @@ TMB_ROUTINE(0x162978, "formatFilename__5ShellPcPCcT2Q25Shell11_shFileType", call
     }
     call.open64(0x130, {{s2, 0xe0}, {s1, 0xd0}, {s0, 0xc0}, {ra, 0x120}, {s5, 0x110}, {s4, 0x100}});
     {
-        const uint64_t a1Value = call.reg64(a1);
-        const uint64_t a3Value = call.reg64(a3);
-        const uint64_t a2Value = call.reg64(a2);
+        const uint64_t out = call.reg64(a1);
+        const uint64_t ext = call.reg64(a3);
+        const uint64_t name = call.reg64(a2);
         const uint64_t a0Value = call.reg64(sp);
         v0Value = 0x4e8000ull & 0x7ull;
         as<ShellFormatFilenameFrame>(call.sp())->savedS3 = call.reg64(s3);
         call.leave64(v0, v0Value);
         call.leave(v1, 0x4e8000u);
         call.leave64(a0, a0Value);
-        call.leave64(s0, a2Value);
-        call.leave64(s1, a3Value);
-        call.leave64(s2, a1Value);
+        call.leave64(s0, name);
+        call.leave64(s1, ext);
+        call.leave64(s2, out);
     }
     if (v0Value != 0)
     {
@@ -3972,7 +3972,7 @@ TMB_ROUTINE(0x160610, "EvaluateMultiPlayerBattleStatus__5Shelli", calls, none)
         const uint32_t shell = sdata->shell;
         const uint32_t v0Value2 = shell + 0x18000u;
         const uint64_t a0Value = call.reg64(a0);
-        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t how = call.reg64(a1);
         as<ShellEvaluateMultiPlayerBattleStatusFrame>(call.sp())->savedF20 = f[20];
         // type: v0Value2 ShellInfo 0x18000
         numPlayers = fieldAt<&ShellInfo::numPlayers>(v0Value2 + 0x2360);
@@ -3981,7 +3981,7 @@ TMB_ROUTINE(0x160610, "EvaluateMultiPlayerBattleStatus__5Shelli", calls, none)
         call.leave(v1, numPlayers);
         call.leave(t2, shell);
         call.leave(t3, shell);
-        call.leave64(t4, a1Value);
+        call.leave64(t4, how);
         call.leave(s0, 0);
         index = call.reg(s0);
         call.leave64(s4, a0Value);
@@ -5085,11 +5085,11 @@ TMB_ROUTINE(0x15ebc0, "RandomlySelectAI__5Shelliii", calls, none)
     {
         const uint64_t shellInfo = call.reg64(a0);
         // type: shellInfo ShellInfo
-        const uint64_t a2Value = call.reg64(a2);
+        const uint64_t last = call.reg64(a2);
         call.leave(v0, 0x4e0000);
         call.leave(t0, 0x4e7ae0u);
         call.leave64(t3, shellInfo);
-        call.leave64(s3, a2Value);
+        call.leave64(s3, last);
         call.leave(s4, 0);
         misses = call.reg(s4);
     }
@@ -5124,11 +5124,11 @@ TMB_ROUTINE(0x15ebc0, "RandomlySelectAI__5Shelliii", calls, none)
         tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(ShellRandomlySelectAIFrame, aiIdsDw6End)), v1Value14);
         tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(ShellRandomlySelectAIFrame, aiIds12)), v1Value14);
         as<ShellRandomlySelectAIFrame>(call.sp())->lastAiId = aiCarIds;
-        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t first = call.reg64(a1);
         call.leave64(v1, v1Value14);
         call.leave(a0, aiCarIds);
         call.leave64(a2, a2Value7);
-        call.leave64(s1, a1Value);
+        call.leave64(s1, first);
         index = call.reg(s1);
     }
     if (call.reg64(a3) != 0)

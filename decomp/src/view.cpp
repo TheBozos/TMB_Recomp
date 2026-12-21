@@ -1257,18 +1257,18 @@ TMB_ROUTINE(0x1fca00, "viewCreate__F10_viewportsi", calls, none)
     call.open64(0x60, {{s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x50}, {s4, 0x40}, {s3, 0x30}});
     {
         // viewInfo;
-        const uint64_t a1Value = call.reg64(a1);
-        const uint32_t v1Value = static_cast<uint32_t>(a1Value) << 4;
+        const uint64_t view = call.reg64(a1);
+        const uint32_t v1Value = static_cast<uint32_t>(view) << 4;
         const uint32_t s0Value = v1Value + sym::viewInfo.address;
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t viewport = call.reg64(a0);
         const uint32_t viewInfo2 = element<&GameData::viewInfo>(s0Value + 0x8);
         viewInfo3 = element<&GameData::viewInfo>(s0Value);
         element<&GameData::viewInfo>(s0Value + 0xc) = viewInfo2;
         call.leave(v0, viewInfo2);
         call.leave(v1, viewInfo3);
         call.leave(s0, s0Value);
-        call.leave64(s1, a0Value);
-        call.leave64(s2, a1Value);
+        call.leave64(s1, viewport);
+        call.leave64(s2, view);
     }
     if (wide(viewInfo3) == 0)
     {
@@ -2002,6 +2002,7 @@ TMB_ROUTINE(0x1fd318, "viewSetSkyEntry__FP9_hierheadi", calls, none)
     {
         kCsCreate = 0x1d4e58, kTodSetSkyEntry = 0x1f8468, kSkyCs = 0x1fd358, kSecondCs = 0x1fd370, kThirdCs = 0x1fd388
     };
+    uint32_t skySaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t context = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -2030,11 +2031,12 @@ TMB_ROUTINE(0x1fd318, "viewSetSkyEntry__FP9_hierheadi", calls, none)
     {
         const uint32_t s0Value = call.reg(a1) + call.reg(v0);
         worldCtx2 = element<&GameData::worldCtx>(s0Value + 0x4);
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t sky = call.reg64(a0);
         call.leave(v1, worldCtx2);
         call.leave(s0, s0Value);
         context = call.reg(s0);
-        call.leave64(s1, a0Value);
+        call.leave64(s1, sky);
+        skySaved = call.reg(s1);
     }
     if (wide(worldCtx2) == 0)
     {
@@ -2057,14 +2059,14 @@ TMB_ROUTINE(0x1fd318, "viewSetSkyEntry__FP9_hierheadi", calls, none)
     }
     if (call.reg64(v0) != 0)
     {
-        call.leave(v1, as<hierhead>(call.reg(s1))->word);
+        call.leave(v1, as<hierhead>(skySaved)->word);
     }
     else
     {
          if (call.callGuest(8, kCsCreate, kThirdCs)) return;
     thirdCs:
         element<&GameData::worldCtx>(context + 0xc) = call.reg(v0);
-        call.leave(v1, as<hierhead>(call.reg(s1))->word);
+        call.leave(v1, as<hierhead>(skySaved)->word);
     }
     {
         a0Value2 = 0x3ff80ull;
@@ -2078,9 +2080,9 @@ TMB_ROUTINE(0x1fd318, "viewSetSkyEntry__FP9_hierheadi", calls, none)
     {
         const uint32_t worldCtx3 = element<&GameData::worldCtx>(context + 0x4);
         const uint32_t worldCtx4 = element<&GameData::worldCtx>(context + 0x8);
-        as<HierCsPool>(worldCtx3)->epNode = call.reg(s1);
+        as<HierCsPool>(worldCtx3)->epNode = skySaved;
         as<HierCsPool>(worldCtx4)->epNode = 0;
-        const uint32_t word = as<hierhead>(call.reg(s1))->word;
+        const uint32_t word = as<hierhead>(skySaved)->word;
         const uint64_t v1Value2 = wide(word) & a0Value2;
         call.leave64(v1, v1Value2);
     }
@@ -2090,7 +2092,7 @@ TMB_ROUTINE(0x1fd318, "viewSetSkyEntry__FP9_hierheadi", calls, none)
         worldCtx5 = element<&GameData::worldCtx>(context + 0xc);
         call.leave(v0, worldCtx5);
         // type: v0 HierCsPool
-        as<HierCsPool>(worldCtx5)->epNode = call.reg(s1);
+        as<HierCsPool>(worldCtx5)->epNode = skySaved;
     }
     call.leave64(ra, as<ViewSetSkyEntryFrame>(call.sp())->savedRa);
     if (call.reg64(s2) == 0)
@@ -2171,9 +2173,9 @@ TMB_ROUTINE(0x1fd428, "viewSetSkyTrans__FP8_fvectori", calls, none)
         // worldCtx;
         const uint32_t v0Value = call.reg(v0) + sym::worldCtx.address;
         worldCtx2 = element<&GameData::worldCtx>(v0Value + 0x4);
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t position = call.reg64(a0);
         call.leave(v0, worldCtx2);
-        call.leave64(s0, a0Value);
+        call.leave64(s0, position);
         fvector = call.reg(s0);
         call.leave(s2, sym::worldCtx.address);
         call.leave(s3, 0x4a0000);

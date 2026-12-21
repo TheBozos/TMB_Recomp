@@ -479,7 +479,7 @@ TMB_ROUTINE(0x1125d0, "SpawnLoc__7BurnManP7VehicleP8_fvector", calls, none)
     call.open64(0x80, {{s2, 0x30}, {s1, 0x20}, {s4, 0x50}, {ra, 0x60}, {s3, 0x40}, {s0, 0x10}});
     {
         const uint64_t burnMan = call.reg64(a0);
-        const uint64_t a2Value = call.reg64(a2);
+        const uint64_t position = call.reg64(a2);
         as<BurnManSpawnLocFrame>(call.sp())->savedF20 = f[20];
         as<BurnMan>(static_cast<uint32_t>(burnMan))->fields = 0;
         as<BurnMan>(static_cast<uint32_t>(burnMan))->active = 1u;
@@ -489,7 +489,7 @@ TMB_ROUTINE(0x1125d0, "SpawnLoc__7BurnManP7VehicleP8_fvector", calls, none)
         call.leave(s1, 1);
         call.leave64(s2, burnMan);
         burnManSaved = call.reg(s2);
-        call.leave64(s4, a2Value);
+        call.leave64(s4, position);
     }
     if (call.callGuest(8, kAllocPedDbId, kAfterAllocPedDbId)) return;
 afterAllocPedDbId:
@@ -1309,11 +1309,11 @@ TMB_ROUTINE(0x112cb8, "UpdateTippingOver__7BurnManP8_fvector", calls, none)
             const uint32_t pedestrian = as<BurnMan>(static_cast<uint32_t>(burnMan))->ped;
             // type: pedestrian Pedestrian
             cs = as<Pedestrian>(pedestrian)->cs;
-            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t normal = call.reg64(a1);
             csSaved = cs;
             const uint64_t s2Value = burnMan;
             self = static_cast<uint32_t>(s2Value);
-            const uint64_t s3Value = a1Value;
+            const uint64_t s3Value = normal;
             call.leave(v0, pedestrian);
             call.leave(s1, cs);
             call.leave64(s2, s2Value);

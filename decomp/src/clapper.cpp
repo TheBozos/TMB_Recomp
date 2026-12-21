@@ -970,9 +970,9 @@ TMB_ROUTINE(0x115910, "ClapperUpdate__8ClappersP7Vehicle", calls, none)
         {
             const uint64_t clappers = call.reg64(a0);
             closed2 = as<Clappers>(static_cast<uint32_t>(clappers))->closed;
-            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t car = call.reg64(a1);
             const uint64_t s0Value = clappers;
-            const uint64_t s1Value = a1Value;
+            const uint64_t s1Value = car;
             vehicle = static_cast<uint32_t>(s1Value);
             call.leave(v0, closed2);
             call.leave64(s0, s0Value);

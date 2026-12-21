@@ -262,13 +262,13 @@ TMB_ROUTINE(0x10cde8, "getClosestVehicle__10AttractPedPf", calls, v0)
                 const uint32_t v1Value = game + 0x1b0000;
                 call.write<uint32_t>(call.sp() + kF20, f[20]);
                 const uint32_t s0Value = game + 0x1b28b0;
-                const uint64_t a1Value = call.reg64(a1);
+                const uint64_t distance = call.reg64(a1);
                 playerCount = fieldAt<&TheGame::playerCount>(game + 0x1b3db8);
                 const uint32_t pedestrian = as<AttractPed>(call.reg(a0))->pedestrian;
                 const uint32_t word = as<PedPimp_s_ped>(pedestrian + 0x4)->word;
                 f[20] = call.read<uint32_t>(kFarthest);
                 wordSaved = word;
-                const uint64_t s4Value = a1Value;
+                const uint64_t s4Value = distance;
                 floatCell = static_cast<uint32_t>(s4Value);
                 call.leave(v0, 0x1b28b0);
                 call.leave(v1, v1Value);
@@ -977,13 +977,13 @@ TMB_ROUTINE(0x10ca00, "changePts__10AttractPedP15PedAttractPointT1", calls, none
         const uint64_t nextPoint = call.reg64(a2);
         const uint64_t attractPed = call.reg64(a0);
         as<AttractPed>(static_cast<uint32_t>(attractPed))->nextPoint = static_cast<uint32_t>(nextPoint);
-        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t current = call.reg64(a1);
         const uint32_t currentPoint = as<AttractPed>(static_cast<uint32_t>(attractPed))->currentPoint;
         const uint32_t difference = static_cast<uint32_t>(attractPed) + 0x50;
         call.leave64(v0, nextPoint);
         call.leave(a0, difference);
         call.leave(a3, currentPoint);
-        call.leave64(t0, a1Value);
+        call.leave64(t0, current);
         call.leave(t1, 0xfffffff8u);
         call.leave64(s0, attractPed);
         self = call.reg(s0);
@@ -1274,6 +1274,8 @@ TMB_ROUTINE(0x10b1b0, "init__10AttractPedP10PedestrianP15PedAttractGroupiQ210Att
         kBehaved = 0x10b29c
     };
     constexpr uint32_t kFrame = 0x60;
+    uint32_t pointSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
+    uint32_t behaviorSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t vtableEntry = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t pedAttractGroup = call.reg(s2); // what s2 holds (a resume re-enters here)
@@ -1293,14 +1295,16 @@ TMB_ROUTINE(0x10b1b0, "init__10AttractPedP10PedestrianP15PedAttractGroupiQ210Att
     {
         const uint64_t a0Value2 = call.reg64(a0);
         self = static_cast<uint32_t>(a0Value2);
-        const uint64_t t0Value3 = call.reg64(t0);
-        const uint64_t a2Value = call.reg64(a2);
-        pedAttractGroup = static_cast<uint32_t>(a2Value);
-        const uint64_t a3Value = call.reg64(a3);
+        const uint64_t behavior = call.reg64(t0);
+        const uint64_t group = call.reg64(a2);
+        pedAttractGroup = static_cast<uint32_t>(group);
+        const uint64_t point = call.reg64(a3);
         call.leave64(s0, a0Value2);
-        call.leave64(s1, a3Value);
-        call.leave64(s2, a2Value);
-        call.leave64(s3, t0Value3);
+        call.leave64(s1, point);
+        pointSaved = call.reg(s1);
+        call.leave64(s2, group);
+        call.leave64(s3, behavior);
+        behaviorSaved = call.reg(s3);
     }
     if (call.callGuest(8, kCorpseInit, kInited))
         return;
@@ -1323,10 +1327,10 @@ zeroed:
         if (static_cast<int64_t>(call.reg64(s1)) < 0)
             call.leave(v0, 0);
         else
-            call.leave(v0, pedAttractGroup + ((call.reg(s1) << 5) + 0x30));
+            call.leave(v0, pedAttractGroup + ((pointSaved << 5) + 0x30));
         {
             as<AttractPed>(self)->homePoint = call.reg(v0);
-            t0Value = call.reg(s3) << 3;
+            t0Value = behaviorSaved << 3;
             as<AttractPed>(self)->currentPoint = 0;
             attractPed_s_behaviorInit2 = t0Value + sym::AttractPed_s_behaviorInit;
             as<AttractPed>(self)->nextPoint = 0;
@@ -5555,9 +5559,9 @@ TMB_ROUTINE(0x10ced0, "takeHit__10AttractPedP8_fvectorii", calls, none)
     call.open64(0x90, {{s0, 0x20}, {s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {ra, 0x70}, {s1, 0x30}});
     {
         const uint64_t attractPed = call.reg64(a0);
-        const uint64_t a2Value = call.reg64(a2);
-        const uint64_t a1Value = call.reg64(a1);
-        const uint64_t a3Value = call.reg64(a3);
+        const uint64_t damage = call.reg64(a2);
+        const uint64_t from = call.reg64(a1);
+        const uint64_t who = call.reg64(a3);
         as<AttractPedTakeHitFrame>(call.sp())->savedF20 = f[20];
         const uint32_t game = sdata->game;
         down = as<AttractPed>(static_cast<uint32_t>(attractPed))->down;
@@ -5568,9 +5572,9 @@ TMB_ROUTINE(0x10ced0, "takeHit__10AttractPedP8_fvectorii", calls, none)
         call.leave(a1, a1Value2);
         call.leave64(s0, attractPed);
         attractPedSaved = call.reg(s0);
-        call.leave64(s2, a3Value);
-        call.leave64(s3, a1Value);
-        call.leave64(s4, a2Value);
+        call.leave64(s2, who);
+        call.leave64(s3, from);
+        call.leave64(s4, damage);
     }
     if (wide(down) != 0)
         goto done;
@@ -5910,8 +5914,8 @@ TMB_ROUTINE(0x10d2a0, "regenPed__10AttractPedb", calls, none)
         const uint64_t attractPed = call.reg64(a0);
         as<AttractPedRegenPedFrame>(call.sp())->savedF20 = f[20];
         homePoint = as<AttractPed>(static_cast<uint32_t>(attractPed))->homePoint;
-        const uint64_t a1Value = call.reg64(a1);
-        call.leave64(s0, a1Value);
+        const uint64_t checkVehicles = call.reg64(a1);
+        call.leave64(s0, checkVehicles);
         call.leave64(s2, attractPed);
         attractPedSaved = call.reg(s2);
         call.leave(s3, homePoint);

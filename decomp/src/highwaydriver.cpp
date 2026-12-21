@@ -231,10 +231,10 @@ TMB_ROUTINE(0x13a580, "changeWaypoints__13HighwayDriverPQ27Highway8Waypoint", ca
             {
                 const uint64_t highwayDriver = call.reg64(a0);
                 waypoint = as<HighwayDriver>(static_cast<uint32_t>(highwayDriver))->waypoint;
-                const uint64_t a1Value = call.reg64(a1);
+                const uint64_t waypoint2 = call.reg64(a1);
                 const uint64_t s0Value = highwayDriver;
                 highwayDriverSaved = static_cast<uint32_t>(s0Value);
-                const uint64_t s1Value = a1Value;
+                const uint64_t s1Value = waypoint2;
                 call.leave(a0, waypoint);
                 call.leave64(s0, s0Value);
                 call.leave64(s1, s1Value);
@@ -1647,13 +1647,13 @@ TMB_ROUTINE(0x13a108, "isLaneClear__13HighwayDriverPQ27Highway8Waypointiii", cal
         {
             const uint64_t a1Value = call.reg64(a1);
             const uint64_t highwayDriver = call.reg64(a0);
-            const uint64_t t0Value = call.reg64(t0);
-            const uint64_t a3Value = call.reg64(a3);
-            const uint64_t a2Value = call.reg64(a2);
+            const uint64_t ahead = call.reg64(t0);
+            const uint64_t back = call.reg64(a3);
+            const uint64_t laneOffset = call.reg64(a2);
             const uint32_t highway = as<HighwayDriver>(static_cast<uint32_t>(highwayDriver))->highway;
-            const uint64_t s1Value = a2Value;
-            const uint64_t s2Value2 = a3Value;
-            const uint64_t s3Value2 = t0Value;
+            const uint64_t s1Value = laneOffset;
+            const uint64_t s2Value2 = back;
+            const uint64_t s3Value2 = ahead;
             const uint64_t s4Value = highwayDriver;
             self = static_cast<uint32_t>(s4Value);
             const uint64_t s5Value2 = a1Value;
@@ -1996,6 +1996,7 @@ TMB_ROUTINE(0x13a380, "dodgeVehicle__13HighwayDriverP7Vehicle", calls, none)
     {
         kPlayBlowHornSound = 0x16d0d0, kSqrtf = 0x2142d0, kRooted = 0x13a42c, kHonked = 0x13a4f0
     };
+    uint32_t otherSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t highwayDriverSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -2016,20 +2017,21 @@ TMB_ROUTINE(0x13a380, "dodgeVehicle__13HighwayDriverP7Vehicle", calls, none)
         as<HighwayDriverDodgeVehicleFrame>(call.sp())->savedF21 = f[21];
         as<HighwayDriverDodgeVehicleFrame>(call.sp())->savedF20 = f[20];
         state = as<HighwayDriver>(static_cast<uint32_t>(highwayDriver))->state;
-        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t other = call.reg64(a1);
         call.leave(v0, state);
         call.leave64(s0, highwayDriver);
         highwayDriverSaved = call.reg(s0);
-        call.leave64(s1, a1Value);
+        call.leave64(s1, other);
+        otherSaved = call.reg(s1);
     }
     if (wide(state) == 0)
         goto honked;
     {
         const uint32_t vehicle = as<HighwayDriver>(highwayDriverSaved)->vehicle;
-        speed = as<Vehicle>(call.reg(s1))->speed;
+        speed = as<Vehicle>(otherSaved)->speed;
         // type: vehicle Vehicle
         speed2 = as<Vehicle>(vehicle)->speed;
-        const uint32_t cs = as<Vehicle>(call.reg(s1))->cs;
+        const uint32_t cs = as<Vehicle>(otherSaved)->cs;
         product13 = bozo::fmul(ctx, speed, speed);
         const uint32_t cs2 = as<HighwayDriver>(highwayDriverSaved)->cs;
         {
@@ -2104,7 +2106,7 @@ TMB_ROUTINE(0x13a380, "dodgeVehicle__13HighwayDriverP7Vehicle", calls, none)
     call.leave64(ra, as<HighwayDriverDodgeVehicleFrame>(call.sp())->savedRa);
     if (bozo::fcond(ctx))
         goto done;
-    cs3 = as<Vehicle>(call.reg(s1))->cs;
+    cs3 = as<Vehicle>(otherSaved)->cs;
     call.leave(v0, cs3);
     {
          // type: a0 HierCsPool

@@ -501,10 +501,10 @@ TMB_ROUTINE(0x1f02b8, "terrainGetQuickHAT__FP8_fvector", calls, f0)
         call.open64(kFrame, {{s0, 0x90}, {ra, 0xa0}});
         {
             noTerrain = sdata->noTerrain;
-            const uint64_t a0Value = call.reg64(a0);
-            fvector = static_cast<uint32_t>(a0Value);
+            const uint64_t point = call.reg64(a0);
+            fvector = static_cast<uint32_t>(point);
             call.leave(v0, noTerrain);
-            call.leave64(s0, a0Value);
+            call.leave64(s0, point);
         }
         const uint32_t sp = call.sp();
         call.write<uint32_t>(sp + kF20, f[20]);
@@ -1364,19 +1364,19 @@ TMB_ROUTINE(0x1f54b8, "terrainDrawGridSpaceGSLine__FP8_fvectorT0T0T0P15_terrainc
     call.open64(0x80, {{s1, 0x30}, {s3, 0x50}, {s0, 0x20}, {s4, 0x60}, {s2, 0x40}, {ra, 0x70}});
     {
         const uint64_t a1Value = call.reg64(a1);
-        const uint64_t a2Value = call.reg64(a2);
+        const uint64_t fromColour = call.reg64(a2);
         const uint64_t vector = call.reg64(t0);
         terraincontext = static_cast<uint32_t>(vector);
         const uint64_t out = call.reg64(a0);
-        const uint64_t a3Value = call.reg64(a3);
+        const uint64_t toColour = call.reg64(a3);
         const uint64_t result = call.reg64(sp);
         call.leave64(a0, vector);
         call.leave64(a1, out);
         call.leave64(a2, result);
         call.leave64(s0, vector);
         call.leave64(s1, a1Value);
-        call.leave64(s3, a2Value);
-        call.leave64(s4, a3Value);
+        call.leave64(s3, fromColour);
+        call.leave64(s4, toColour);
     }
     if (call.callGuest(8, kMulVec, kFromTurned))
         return;
@@ -2095,11 +2095,11 @@ TMB_ROUTINE(0x1efa38, "terrainGetHAT__FP8_fvectorfP9_hdResultP14ColorUnionType",
         noTerrain = sdata->noTerrain;
         const uint64_t a0Value3 = call.reg64(a0);
         fvector = static_cast<uint32_t>(a0Value3);
-        const uint64_t a1Value2 = call.reg64(a1);
-        hdResult = static_cast<uint32_t>(a1Value2);
+        const uint64_t result2 = call.reg64(a1);
+        hdResult = static_cast<uint32_t>(result2);
         as<TerrainGetHATFrame>(call.sp())->savedF20 = f[20];
         call.leave(v0, noTerrain);
-        call.leave64(s0, a1Value2);
+        call.leave64(s0, result2);
         call.leave64(s1, a0Value3);
     }
     if (wide(noTerrain) != 0)
@@ -4393,13 +4393,13 @@ TMB_ROUTINE(0x1f2140, "terrainCollision__FP8_fvectorT0P9_hdResult", calls, v0)
         call.open64(0xe0, {{fp, 0xc0}, {s7, 0xb0}, {s1, 0x50}, {ra, 0xd0}, {s6, 0xa0}, {s5, 0x90}, {s4, 0x80},
                            {s3, 0x70}, {s2, 0x60}, {s0, 0x40}});
         {
-            const uint64_t a0Value2 = call.reg64(a0);
+            const uint64_t from2 = call.reg64(a0);
             const uint64_t a1Value = call.reg64(a1);
-            const uint64_t a2Value = call.reg64(a2);
-            hdResult = static_cast<uint32_t>(a2Value);
-            call.leave64(s1, a2Value);
+            const uint64_t result2 = call.reg64(a2);
+            hdResult = static_cast<uint32_t>(result2);
+            call.leave64(s1, result2);
             call.leave64(s7, a1Value);
-            call.leave64(fp, a0Value2);
+            call.leave64(fp, from2);
         }
         if (none != 0)
         {
@@ -7423,6 +7423,7 @@ TMB_ROUTINE(0x1ef3c0, "terrainAddTerrainNode__FP12_terrainnode", calls, none)
     {
         kMulVec = 0x1da1e8, kMathfAddVector = 0x1daef0, kCorner0Turned = 0x1ef44c, kCorner0 = 0x1ef45c, kCorner1Turned = 0x1ef484, kCorner1 = 0x1ef494, kCorner2Turned = 0x1ef4c0, kCorner2 = 0x1ef4d4, kCorner3Turned = 0x1ef4fc, kCorner3 = 0x1ef510, kLowestTurned = 0x1ef68c, kLowest = 0x1ef69c, kHighestTurned = 0x1ef6d4, kHighest = 0x1ef6e4, kCorner = 0x1ef530, kCell = 0x1ef5c8, kRow = 0x1ef5b8
     };
+    uint32_t terrainnode2Plus = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t terrainnode2Saved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -7497,6 +7498,7 @@ TMB_ROUTINE(0x1ef3c0, "terrainAddTerrainNode__FP12_terrainnode", calls, none)
         terrainnode2Saved = call.reg(s0);
         call.leave(s1, result);
         call.leave(s2, terrainnode2Plus16);
+        terrainnode2Plus = call.reg(s2);
         call.leave(s3, out);
         call.leave(s4, 0x4d0000);
     }
@@ -7743,7 +7745,7 @@ highest:
     as<Limits>(call.reg(v0) - 0x68)->nodes[1].maxZ = f[22];
     as<Limits>(call.reg(v0) - 0x68)->nodes[1].context = f[24];
     as<TerrainNodeLimits>(call.reg(v0))->maxZ = highestZ;
-    as<TerrainNodeLimits>(call.reg(v0))->context = call.reg(s2);
+    as<TerrainNodeLimits>(call.reg(v0))->context = terrainnode2Plus;
     f[0] = call.read<uint32_t>(call.reg(s4) - 0x1d70);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[21], f[0]));
     if (bozo::fcond(ctx))

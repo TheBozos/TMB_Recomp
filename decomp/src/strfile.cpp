@@ -129,14 +129,14 @@ TMB_ROUTINE(0x1ee8d8, "strFileOpen__FP7StrFilePc", calls, none)
     call.open64(0x2a0, {{s2, 0x270}, {s1, 0x260}, {s0, 0x250}, {ra, 0x290}, {s3, 0x280}});
     {
         {
-            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t name = call.reg64(a1);
             const uint32_t backslashPrefix2 = call.read<uint16_t>((0x500000u - 0x4590));
-            const uint64_t a0Value = call.reg64(a0);
+            const uint64_t file = call.reg64(a0);
             as<StrFileOpenFrame>(call.sp())->backslashPrefix = backslashPrefix2;
-            const uint64_t text = a1Value;
-            const uint64_t s1Value = a0Value;
+            const uint64_t text = name;
+            const uint64_t s1Value = file;
             strFile = static_cast<uint32_t>(s1Value);
-            const uint64_t s2Value = a1Value;
+            const uint64_t s2Value = name;
             call.leave(v0, 0x500000);
             call.leave(v1, backslashPrefix2);
             call.leave64(a0, text);

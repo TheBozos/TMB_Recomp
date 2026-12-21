@@ -301,14 +301,14 @@ TMB_ROUTINE(0x1e07e8, "loadColors__FPUiP13_ParticleTypePUsii", calls, none)
             const uint64_t a1Value = call.reg64(a1);
             colorSequenceMap = sdata->colorSequenceMap;
             const uint32_t colorSequence = as<Fx>(type)->colorSequence;
-            const uint64_t a0Value = call.reg64(a0);
+            const uint64_t out = call.reg64(a0);
             colorCount = as<Fx>(type)->colorCount;
-            const uint64_t a2Value = call.reg64(a2);
+            const uint64_t ages = call.reg64(a2);
             v1Value = colorSequence << 2;
             call.leave(v0, colorSequenceMap);
             call.leave(v1, v1Value);
-            call.leave64(t1, a0Value);
-            call.leave64(t2, a2Value);
+            call.leave64(t1, out);
+            call.leave64(t2, ages);
             call.leave(t4, colorCount);
             call.leave64(t5, a1Value);
         }
@@ -468,10 +468,10 @@ TMB_ROUTINE(0x1df890, "utilGenerateRandomNormalizedVector__FP8_fvectorf", calls,
         call.open64(kFrame, {{s0, 0}, {s1, 0x10}, {ra, 0x20}});
         {
             const uint32_t a1Value = kMultiplier;
-            const uint64_t a0Value2 = call.reg64(a0);
-            fvector = static_cast<uint32_t>(a0Value2);
+            const uint64_t out2 = call.reg64(a0);
+            fvector = static_cast<uint32_t>(out2);
             call.leave(a1, a1Value);
-            call.leave64(s0, a0Value2);
+            call.leave64(s0, out2);
         }
         for (const auto &k : kFloats)
             call.write<uint32_t>(call.sp() + k.offset, f[k.reg]);
@@ -2510,9 +2510,9 @@ TMB_ROUTINE(0x1e4298, "utilUpdateEmitterMatrices__FP11EmitterTypeP8_fvectorT1", 
     call.open64(0xc0, {{s4, 0xa0}, {s3, 0x90}, {s1, 0x70}, {ra, 0xb0}, {s2, 0x80}, {s0, 0x60}});
     {
         const uint64_t a1Value = call.reg64(a1);
-        const uint64_t a0Value = call.reg64(a0);
-        emitterType = static_cast<uint32_t>(a0Value);
-        call.leave64(s1, a0Value);
+        const uint64_t emitter = call.reg64(a0);
+        emitterType = static_cast<uint32_t>(emitter);
+        call.leave64(s1, emitter);
         call.leave64(s4, a1Value);
     }
     call.leave(a0, field(0xd4));
@@ -3723,6 +3723,7 @@ TMB_ROUTINE(0x1e7f70, "particleElectricArcAddPair__FiP8_fvectorT1i", calls, none
         kMinCopied = 0x1e7fe8, kMaxCopied = 0x1e7ff8, kSized = 0x1e8150, kRooted = 0x1e81c4, kFromCopied = 0x1e81f0,
         kToCopied = 0x1e8200, kHalf = 0x3f000000
     };
+    uint32_t fx2Plus = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t fVector = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t fxSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t fvector = call.reg(s3); // what s3 holds (a resume re-enters here)
@@ -3750,10 +3751,10 @@ TMB_ROUTINE(0x1e7f70, "particleElectricArcAddPair__FiP8_fvectorT1i", calls, none
             const uint64_t a3Value = call.reg64(a3);
             const uint64_t a2Value = call.reg64(a2);
             fvector = static_cast<uint32_t>(a2Value);
-            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t from2 = call.reg64(a1);
             as<ParticleElectricArcAddPairFrame>(call.sp())->savedF20 = f[20];
             call.leave(v0, 0xffffffffu);
-            call.leave64(s1, a1Value);
+            call.leave64(s1, from2);
             fVector = call.reg(s1);
             call.leave64(s3, a2Value);
             call.leave64(s5, a3Value);
@@ -3788,6 +3789,7 @@ TMB_ROUTINE(0x1e7f70, "particleElectricArcAddPair__FiP8_fvectorT1i", calls, none
             call.leave64(v0, 0xfffffffffffffff0ull);
             call.leave64(v1, fx2);
             call.leave(s4, fx2Plus16);
+            fx2Plus = call.reg(s4);
         }
         if (call.reg64(a0) == 0)
         {
@@ -3953,7 +3955,7 @@ TMB_ROUTINE(0x1e7f70, "particleElectricArcAddPair__FiP8_fvectorT1i", calls, none
             f[0] = product7;
             const uint64_t source = call.reg64(s1);
             const uint32_t s0Value = v0Value4 << 5;
-            const uint32_t destination2 = call.reg(s4) + s0Value;
+            const uint32_t destination2 = fx2Plus + s0Value;
             const uint32_t v0Value5 = v0Value4 + 1;
             call.write<uint32_t>(record + 0x2e70, v0Value5);
             call.write<uint32_t>(record + 0x2c8c, product7);
@@ -3973,7 +3975,7 @@ TMB_ROUTINE(0x1e7f70, "particleElectricArcAddPair__FiP8_fvectorT1i", calls, none
         {
             const uint32_t s0Value2 = call.reg(s0) + 0x10;
             const uint64_t source2 = call.reg64(s3);
-            const uint32_t destination = call.reg(s4) + s0Value2;
+            const uint32_t destination = fx2Plus + s0Value2;
             call.leave(a0, destination);
             call.leave64(a1, source2);
             call.leave(s0, s0Value2);
@@ -4241,16 +4243,16 @@ TMB_ROUTINE(0x1e7c00, "particleFlatArcs__FP8_fvectorT0", calls, none)
     }
     call.open64(0x100, {{s3, 0x90}, {ra, 0xe0}, {s7, 0xd0}, {s6, 0xc0}, {s5, 0xb0}, {s4, 0xa0}, {s2, 0x80}, {s1, 0x70}, {s0, 0x60}});
     {
-        const uint64_t a1Value = call.reg64(a1);
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t dir = call.reg64(a1);
+        const uint64_t pos = call.reg64(a0);
         as<ParticleFlatArcsFrame>(call.sp())->savedF20 = f[20];
         const uint32_t fxInactiveTop = sdata->fxInactiveTop;
         call.leave(v0, 0x500000);
         call.leave(a2, 0x4fb9d0u);
         call.leave(a3, 0xffffffffu);
         call.leave(t2, fxInactiveTop);
-        call.leave64(t4, a1Value);
-        call.leave64(s3, a0Value);
+        call.leave64(t4, dir);
+        call.leave64(s3, pos);
         fvector = call.reg(s3);
     }
     {
@@ -4836,8 +4838,8 @@ TMB_ROUTINE(0x1e3960, "particleEmitFromBurningMan__FP13_ParticleTypeiiffP8_fvect
     }
     call.open64(0xf0, {{s6, 0x90}, {s5, 0x80}, {s4, 0x70}, {s3, 0x60}, {s2, 0x50}, {ra, 0xc0}, {fp, 0xb0}, {s7, 0xa0}, {s1, 0x40}, {s0, 0x30}});
     {
-        const uint64_t a2Value = call.reg64(a2);
-        const uint64_t a3Value = call.reg64(a3);
+        const uint64_t steps = call.reg64(a2);
+        const uint64_t drift = call.reg64(a3);
         const uint64_t fx = call.reg64(a0);
         as<ParticleEmitFromBurningManFrame>(call.sp())->savedF22 = f[22];
         as<ParticleEmitFromBurningManFrame>(call.sp())->savedF20 = f[20];
@@ -4858,13 +4860,13 @@ TMB_ROUTINE(0x1e3960, "particleEmitFromBurningMan__FP13_ParticleTypeiiffP8_fvect
         call.leave(v1, velocities);
         call.leave(a0, a0Value2);
         call.leave(a2, positions);
-        call.leave64(t2, a2Value);
+        call.leave64(t2, steps);
         call.leave(s2, s2Value);
         call.leave(s3, s3Value);
         index = call.reg(s3);
         call.leave64(s4, fx);
         call.leave(s5, s5Value);
-        call.leave64(s6, a3Value);
+        call.leave64(s6, drift);
     }
     if (wide(v0Value) == 0)
         goto bounds;
@@ -5251,7 +5253,7 @@ TMB_ROUTINE(0x1e74c0, "particleElectricArc__FP8_fvectorT0UiUiffffiUiUi", calls, 
         as<ParticleElectricArcFrame>(call.sp())->savedF25 = f[25];
         f[26] = f[14];
         f[25] = f[12];
-        const uint64_t t1Value = call.reg64(t1);
+        const uint64_t seed2 = call.reg64(t1);
         as<ParticleElectricArcFrame>(call.sp())->savedF24 = f[24];
         as<ParticleElectricArcFrame>(call.sp())->savedF23 = f[23];
         as<ParticleElectricArcFrame>(call.sp())->savedF22 = f[22];
@@ -5265,7 +5267,7 @@ TMB_ROUTINE(0x1e74c0, "particleElectricArc__FP8_fvectorT0UiUiffffiUiUi", calls, 
         call.leave64(t6, colour1);
         call.leave64(s0, a1Value);
         healthStand = call.reg(s0);
-        call.leave64(s4, t1Value);
+        call.leave64(s4, seed2);
         seed = call.reg(s4);
         call.leave64(s6, a0Value);
     }
@@ -6216,14 +6218,14 @@ TMB_ROUTINE(0x1e4cb8, "emitterMove__FP13_ParticleType", calls, none)
     }
     call.open64(0xb0, {{s0, 0x50}, {s2, 0x70}, {ra, 0x90}, {s3, 0x80}, {s1, 0x60}});
     {
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t fx = static_cast<uint32_t>(a0Value) + 0x2c90;
+        const uint64_t particleType = call.reg64(a0);
+        const uint32_t fx = static_cast<uint32_t>(particleType) + 0x2c90;
         as<EmitterMoveFrame>(call.sp())->savedF20 = f[20];
         const uint64_t startDelay = static_cast<uint64_t>(static_cast<int16_t>(as<Fx>(fx - 0x2c90)->startDelay));
         v0Value = static_cast<int64_t>(startDelay) < 2;
         const uint64_t savedRa = as<EmitterMoveFrame>(call.sp())->savedRa;
         call.leave(v0, v0Value);
-        call.leave64(s0, a0Value);
+        call.leave64(s0, particleType);
         call.leave(s2, fx);
         fxSaved = call.reg(s2);
         call.leave64(ra, savedRa);
@@ -10028,7 +10030,7 @@ TMB_ROUTINE(0x1e2670, "electricArcPacketUpdate__FiPUiP8_fvectorPA3_fT2", calls, 
     uint32_t a1Value2;
     uint32_t inUse;
     uint32_t kind;
-    uint32_t v0Value2;
+    uint32_t slotMinus1Below63;
     uint32_t v0Value8;
     enum
     {
@@ -10058,15 +10060,15 @@ TMB_ROUTINE(0x1e2670, "electricArcPacketUpdate__FiPUiP8_fvectorPA3_fT2", calls, 
         return;
     }
     {
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t v0Value = static_cast<uint32_t>(a0Value) - 0x1;
-        v0Value2 = wide(v0Value) < 0x3full;
-        const uint64_t a1Value = call.reg64(a1);
-        call.leave(v0, v0Value2);
-        call.leave64(t1, a0Value);
-        call.leave64(t3, a1Value);
+        const uint64_t slot = call.reg64(a0);
+        const uint32_t slotMinus1 = static_cast<uint32_t>(slot) - 0x1;
+        slotMinus1Below63 = wide(slotMinus1) < 0x3full;
+        const uint64_t colors = call.reg64(a1);
+        call.leave(v0, slotMinus1Below63);
+        call.leave64(t1, slot);
+        call.leave64(t3, colors);
     }
-    if (wide(v0Value2) == 0)
+    if (wide(slotMinus1Below63) == 0)
         return;
     call.leave(a0, kEffectSize);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(t1), call.reg(a0)));
@@ -10708,8 +10710,8 @@ TMB_ROUTINE(0x1dfe00, "particleLensFlareTestZbuffer__Fi", calls, none)
     {
         const uint32_t v0Value = sym::lensFlareList;
         const uint32_t randomYPtr2 = call.sp() + offsetof(ParticleLensFlareTestZbufferFrame, randomY);
-        const uint64_t a0Value = call.reg64(a0);
-        const uint64_t listSide = a0Value & 0x1ull;
+        const uint64_t view3 = call.reg64(a0);
+        const uint64_t listSide = view3 & 0x1ull;
         const uint32_t s0Value = static_cast<uint32_t>(listSide) << 2;
         const uint32_t v0Value2 = s0Value + v0Value;
         as<ParticleLensFlareTestZbufferFrame>(call.sp())->savedF23 = f[23];
@@ -10730,7 +10732,7 @@ TMB_ROUTINE(0x1dfe00, "particleLensFlareTestZbuffer__Fi", calls, none)
         call.leave(s3, s3Value);
         recordRead = call.reg(s3);
         call.leave(s5, 0);
-        call.leave64(s7, a0Value);
+        call.leave64(s7, view3);
         call.leave(fp, fpValue);
     }
     // type: s3 LensFlare
@@ -11898,18 +11900,18 @@ TMB_ROUTINE(0x1e01c8, "particleLensFlareRender__FP6QwDatai", calls, none)
         {
             const uint64_t a2Value = call.reg64(sp) | 0x4ull;
             const uint64_t a0Value = call.reg64(a0);
-            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t view = call.reg64(a1);
             const uint64_t a1Value2 = call.reg64(sp);
-            const uint64_t s7Value = a1Value & 0x1ull;
+            const uint64_t s7Value = view & 0x1ull;
             const uint32_t s0Value = static_cast<uint32_t>(s7Value) << 2;
             as<ParticleLensFlareRenderFrame>(call.sp())->savedF22 = f[22];
             as<ParticleLensFlareRenderFrame>(call.sp())->savedF21 = f[21];
             as<ParticleLensFlareRenderFrame>(call.sp())->savedF20 = f[20];
-            const uint64_t viewIndex = a1Value;
+            const uint64_t viewIndex = view;
             const uint64_t zNear = a1Value2;
             const uint64_t zFar = a2Value;
             lensFlare = s0Value;
-            const uint64_t s1Value3 = a1Value;
+            const uint64_t s1Value3 = view;
             const uint64_t s4Value4 = a0Value;
             const uint64_t s7Value2 = s7Value;
             call.leave64(a0, viewIndex);

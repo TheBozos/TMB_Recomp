@@ -409,11 +409,11 @@ TMB_ROUTINE(0x169d48, "SmasherHit__8SmashersP7Vehicle", calls, none)
         const uint32_t state = as<Smashers>(static_cast<uint32_t>(smashers))->state;
         const uint32_t stateMinus2 = state - 0x2;
         stateMinus2Below3 = wide(stateMinus2) < 0x3ull;
-        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t car = call.reg64(a1);
         call.leave(v0, stateMinus2Below3);
         call.leave64(s1, smashers);
         smashersSaved = call.reg(s1);
-        call.leave64(s2, a1Value);
+        call.leave64(s2, car);
     }
     if (wide(stateMinus2Below3) == 0)
         goto afterDetachCamera;

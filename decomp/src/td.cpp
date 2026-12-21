@@ -506,13 +506,13 @@ TMB_ROUTINE(0x1ef090, "tdAnimTransNode__FP14_animtransformPP9_hierhead", calls, 
     {
         // tdCurStack;
         {
-            const uint64_t a0Value = call.reg64(a0);
-            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t node2 = call.reg64(a0);
+            const uint64_t next = call.reg64(a1);
             v0Value = call.read<uint32_t>(sym::tdCurStack.address + 0x20);
             v1Value = v0Value + 4;
-            const uint64_t a1Value2 = a0Value;
-            const uint64_t s1Value2 = a0Value;
-            const uint64_t s4Value = a1Value;
+            const uint64_t a1Value2 = node2;
+            const uint64_t s1Value2 = node2;
+            const uint64_t s4Value = next;
             hierHeadRef = static_cast<uint32_t>(s4Value);
             call.leave(v0, v0Value);
             call.leave(v1, v1Value);

@@ -334,12 +334,12 @@ TMB_ROUTINE(0x1d8380, "inputAnyKey__Fi", calls, v0)
     {
         call.open64(0x30, {{s0, 0}, {s1, 0x10}, {ra, 0x20}});
         {
-            const uint64_t a0Value = call.reg64(a0);
-            const uint32_t ready = sym::padReady + (static_cast<uint32_t>(a0Value) << 2);
+            const uint64_t pad = call.reg64(a0);
+            const uint32_t ready = sym::padReady + (static_cast<uint32_t>(pad) << 2);
             padReady = element<&GameBss::padReady>(ready);
             call.leave(v0, padReady);
             call.leave(v1, ready);
-            call.leave64(s0, a0Value);
+            call.leave64(s0, pad);
             call.leave(s1, 0);
         }
         if (wide(padReady) == 0)
@@ -406,13 +406,13 @@ TMB_ROUTINE(0x1d84a0, "inputGetPadAnalog__Fi", calls, v0)
     {
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         {
-            const uint64_t a0Value = call.reg64(a0);
-            const uint32_t ready = sym::padReady + (static_cast<uint32_t>(a0Value) << 2);
+            const uint64_t pad = call.reg64(a0);
+            const uint32_t ready = sym::padReady + (static_cast<uint32_t>(pad) << 2);
             padReady = element<&GameBss::padReady>(ready);
             call.leave(v0, padReady);
             call.leave(v1, ready);
             call.leave(s0, 0);
-            call.leave64(s1, a0Value);
+            call.leave64(s1, pad);
         }
         if (wide(padReady) == 0)
         {
@@ -475,14 +475,14 @@ TMB_ROUTINE(0x1d8710, "inputGetAnyInput__Fi", calls, v0)
     {
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         {
-            const uint64_t a0Value = call.reg64(a0);
-            const uint32_t v1Value = static_cast<uint32_t>(a0Value) << 2;
-            const uint32_t s0Value = sym::keyWasAlreadyDown + (static_cast<uint32_t>(a0Value) << 2);
+            const uint64_t pad = call.reg64(a0);
+            const uint32_t v1Value = static_cast<uint32_t>(pad) << 2;
+            const uint32_t s0Value = sym::keyWasAlreadyDown + (static_cast<uint32_t>(pad) << 2);
             keyWasAlreadyDown = element<&GameBss::keyWasAlreadyDown>(s0Value);
             call.leave(v0, 0);
             call.leave(v1, v1Value);
             call.leave(a0, keyWasAlreadyDown);
-            call.leave64(a1, a0Value);
+            call.leave64(a1, pad);
             call.leave(s0, s0Value);
         }
         if (wide(keyWasAlreadyDown) != 0)
@@ -634,10 +634,10 @@ TMB_ROUTINE(0x1d9900, "inputStopLgSmallActuatorEffect__Fi", calls, none)
         call.open64(0x40, {{s1, 0x10}, {s0, 0}, {s2, 0x20}, {ra, 0x30}});
         {
             const uint32_t v0Value = sym::smallActuatorStarted;
-            const uint64_t a0Value = call.reg64(a0);
-            const uint32_t v1Value = (static_cast<uint32_t>(a0Value) << 2) + sym::smallActuatorStarted;
+            const uint64_t pad = call.reg64(a0);
+            const uint32_t v1Value = (static_cast<uint32_t>(pad) << 2) + sym::smallActuatorStarted;
             const uint32_t s0Value = sym::smallActuatorEffectId;
-            const uint32_t s2Value = static_cast<uint32_t>(a0Value) << 3;
+            const uint32_t s2Value = static_cast<uint32_t>(pad) << 3;
             const uint32_t a1Value = s2Value + s0Value;
             element<&GameBss::smallActuatorStarted>(v1Value) = 0;
             call.leave(v0, v0Value);
@@ -645,7 +645,7 @@ TMB_ROUTINE(0x1d9900, "inputStopLgSmallActuatorEffect__Fi", calls, none)
             call.leave(a1, a1Value);
             call.leave(s0, s0Value);
             idTable = call.reg(s0);
-            call.leave64(s1, a0Value);
+            call.leave64(s1, pad);
             call.leave(s2, s2Value);
         }
         if (call.callGuest(8, dru_kInputStopLgEffect, kStopped))
@@ -681,11 +681,11 @@ TMB_ROUTINE(0x1d9870, "inputStartLgSmallActuatorEffect__Fi", calls, none)
         call.open64(0x40, {{s2, 0x20}, {ra, 0x30}, {s1, 0x10}, {s0, 0}});
         {
             const uint32_t v0Value = sym::smallActuatorStarted;
-            const uint64_t a0Value = call.reg64(a0);
-            v1Value = (static_cast<uint32_t>(a0Value) << 2) + sym::smallActuatorStarted;
+            const uint64_t pad = call.reg64(a0);
+            v1Value = (static_cast<uint32_t>(pad) << 2) + sym::smallActuatorStarted;
             call.leave(v0, v0Value);
             call.leave(v1, v1Value);
-            call.leave64(s2, a0Value);
+            call.leave64(s2, pad);
         }
         const uint32_t started = element<&GameBss::smallActuatorStarted>(v1Value);
         call.leave(a0, started);
@@ -787,11 +787,11 @@ TMB_ROUTINE(0x1d7188, "inputClearInputs__Fi", calls, none)
         {
             {
                 const uint32_t v0Value = sym::ctlpadBuf;
-                const uint64_t a0Value = call.reg64(a0);
-                const uint32_t destination = (static_cast<uint32_t>(a0Value) << 5) + sym::ctlpadBuf;
+                const uint64_t pad2 = call.reg64(a0);
+                const uint32_t destination = (static_cast<uint32_t>(pad2) << 5) + sym::ctlpadBuf;
                 const uint32_t ctlpadBuf = element<&GameBss::ctlpadBuf>(destination + 0x1);
                 const uint32_t ctlpadBuf2 = element<&GameBss::ctlpadBuf>(destination);
-                const uint64_t s1Value3 = a0Value;
+                const uint64_t s1Value3 = pad2;
                 ctlpadBufSaved = ctlpadBuf;
                 ctlpadBuf2Saved = ctlpadBuf2;
                 call.leave(v0, v0Value);
@@ -1402,19 +1402,19 @@ TMB_ROUTINE(0x1d73e8, "inputUpdateState__Fii", calls, none)
     call.open64(0x80, {{s3, 0x30}, {s2, 0x20}, {s4, 0x40}, {s1, 0x10}, {ra, 0x70}, {s6, 0x60}, {s5, 0x50}, {s0, 0}});
     {
         // portAndSlotMap;
-        const uint64_t a1Value = call.reg64(a1);
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t v0Value = static_cast<uint32_t>(a1Value) << 2;
-        const uint32_t a0Value2 = static_cast<uint32_t>(a0Value) << 4;
+        const uint64_t slot = call.reg64(a1);
+        const uint64_t port = call.reg64(a0);
+        const uint32_t v0Value = static_cast<uint32_t>(slot) << 2;
+        const uint32_t a0Value2 = static_cast<uint32_t>(port) << 4;
         const uint32_t v0Value2 = v0Value + a0Value2;
         const uint32_t v0Value3 = v0Value2 + sym::portAndSlotMap.address;
         const uint32_t portAndSlotMap2 = element<&GameBss::portAndSlotMap>(v0Value3);
         call.leave(v0, v0Value3);
         call.leave(v1, sym::portAndSlotMap.address);
-        call.leave64(a0, a0Value);
+        call.leave64(a0, port);
         call.leave(s0, portAndSlotMap2);
-        call.leave64(s2, a0Value);
-        call.leave64(s3, a1Value);
+        call.leave64(s2, port);
+        call.leave64(s3, slot);
     }
     if (call.callGuest(8, kPadGetState2055e0, kStateRead)) return;
 stateRead:
@@ -2567,6 +2567,8 @@ TMB_ROUTINE(0x1d80b8, "inputSetActuator__FiUcUci", calls, none)
     {
         kSetLgLargeActuatorEffect = 0x1d9968, kInputStartLgLargeActuatorEffect = 0x1d9ab0, kInputStopLgLargeActuatorEffect = 0x1d9ac8, kSetActDirect205bb0 = 0x205bb0, kSent = 0x1d8200, kLgEffectSet = 0x1d8288
     };
+    uint32_t padSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t durationSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     const auto finish = [&] { call.close64(0x60, {{s0, 0}, {s3, 0x30}, {s4, 0x40}, {s2, 0x20}, {s1, 0x10}, {ra, 0x50}}); };
@@ -2584,19 +2586,21 @@ TMB_ROUTINE(0x1d80b8, "inputSetActuator__FiUcUci", calls, none)
     call.open64(0x60, {{s0, 0}, {s3, 0x30}, {s4, 0x40}, {s2, 0x20}, {s1, 0x10}, {ra, 0x50}});
     {
         // useActuator;
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t s3Value = static_cast<uint32_t>(a0Value) << 2;
+        const uint64_t pad = call.reg64(a0);
+        const uint32_t s3Value = static_cast<uint32_t>(pad) << 2;
         const uint32_t v0Value = s3Value + sym::useActuator.address;
-        const uint64_t a3Value = call.reg64(a3);
+        const uint64_t duration = call.reg64(a3);
         const uint64_t t0Value = call.reg64(a1) & 0xffull;
         useActuator2 = element<&GameBss::useActuator>(v0Value);
         const uint64_t s1Value = call.reg64(a2) & 0xffull;
         call.leave(v0, v0Value);
         call.leave(v1, useActuator2);
         call.leave64(t0, t0Value);
-        call.leave64(s0, a0Value);
+        call.leave64(s0, pad);
+        padSaved = call.reg(s0);
         call.leave64(s1, s1Value);
-        call.leave64(s2, a3Value);
+        call.leave64(s2, duration);
+        durationSaved = call.reg(s2);
         call.leave(s3, s3Value);
         call.leave(s4, s3Value);
     }
@@ -2606,11 +2610,11 @@ TMB_ROUTINE(0x1d80b8, "inputSetActuator__FiUcUci", calls, none)
     if (call.reg64(s2) == 0)
     {
         call.leave(t1, 0x670000);
-        call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 6u));
+        call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, padSaved, 6u));
         {
             const uint32_t a0Value2 = 0x670000u - 0x2f0;
             // actDirect;
-            const uint32_t v0Value2 = call.reg(s0) << 3;
+            const uint32_t v0Value2 = padSaved << 3;
             // actDuration;
             const uint32_t a3Value2 = v0Value2 + sym::actDuration.address;
             const uint32_t a2Value = call.reg(a1) + a0Value2;
@@ -2633,14 +2637,14 @@ TMB_ROUTINE(0x1d80b8, "inputSetActuator__FiUcUci", calls, none)
         if (call.reg64(t0) != 0)
         {
             call.leave(v1, 0x670000);
-            call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 6u));
+            call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, padSaved, 6u));
             {
                 const uint32_t v1Value2 = 0x670000u - 0x2c0;
                 // actDuration;
-                const uint32_t v0Value3 = call.reg(s0) << 3;
+                const uint32_t v0Value3 = padSaved << 3;
                 // actDirect;
                 const uint32_t v0Value4 = v0Value3 + v1Value2;
-                element<&GameBss::actDuration>(v0Value4) = call.reg(s2);
+                element<&GameBss::actDuration>(v0Value4) = durationSaved;
                 const uint32_t a0Value4 = call.reg(a0) + sym::actDirect.address;
                 element<&GameBss::actDirect>(a0Value4) = call.reg(t0);
                 call.leave(v0, v0Value4);
@@ -2658,7 +2662,7 @@ TMB_ROUTINE(0x1d80b8, "inputSetActuator__FiUcUci", calls, none)
         if (call.reg64(s1) != 0)
         {
             {
-                const uint32_t a0Value5 = call.reg(s0) << 3;
+                const uint32_t a0Value5 = padSaved << 3;
                 const uint32_t v0Value5 = 0x670000u - 0x2c0;
                 const uint32_t v0Value6 = v0Value5 + 4;
                 const uint32_t a1Value = a0Value5 + v0Value6;
@@ -2672,7 +2676,7 @@ TMB_ROUTINE(0x1d80b8, "inputSetActuator__FiUcUci", calls, none)
             if (wide(v1Value3) == 0)
                 goto send;
             call.leave(v1, call.reg(t1) - 0x2f0);
-            call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), call.reg(a0)));
+            call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, padSaved, call.reg(a0)));
             {
                 const uint32_t v1Value4 = call.reg(v1) + 1;
                 const uint32_t a0Value6 = call.reg(a0) + v1Value4;
@@ -2688,14 +2692,14 @@ TMB_ROUTINE(0x1d80b8, "inputSetActuator__FiUcUci", calls, none)
                 goto sendAt;
             }
             element<&GameBss::actDirect>(call.reg(a0)) = call.reg(s1);
-            element<&GameBss::actDuration>(call.reg(a1)) = call.reg(s2);
+            element<&GameBss::actDuration>(call.reg(a1)) = durationSaved;
         }
     }
 send:
     call.leave(a2, 6);
 sendAt:
     call.leave(v1, 0x670000);
-    call.leave64(a2, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), call.reg(a2)));
+    call.leave64(a2, bozo::mult(ctx->hi, ctx->lo, padSaved, call.reg(a2)));
     {
         const uint32_t v1Value5 = 0x670000u - 0x4e0;
         // padPortMap;
@@ -2800,16 +2804,16 @@ TMB_ROUTINE(0x1d8c58, "inputGetShellAnalogInput__Fii", calls, none)
     call.open64(0x70, {{s0, 0}, {s5, 0x50}, {s1, 0x10}, {ra, 0x60}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}});
     {
         // padReady;
-        const uint64_t a1Value = call.reg64(a1);
-        const uint32_t a1Value2 = static_cast<uint32_t>(a1Value) << 2;
+        const uint64_t pad2 = call.reg64(a1);
+        const uint32_t a1Value2 = static_cast<uint32_t>(pad2) << 2;
         const uint32_t v0Value = a1Value2 + sym::padReady.address;
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t direction = call.reg64(a0);
         padReady2 = element<&GameBss::padReady>(v0Value);
         call.leave(v0, v0Value);
         call.leave(v1, padReady2);
         call.leave(a1, a1Value2);
-        call.leave64(s0, a1Value);
-        call.leave64(s1, a0Value);
+        call.leave64(s0, pad2);
+        call.leave64(s1, direction);
         call.leave(s5, 0);
     }
     if (wide(padReady2) == 0)

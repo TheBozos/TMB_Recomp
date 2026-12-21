@@ -501,7 +501,7 @@ TMB_ROUTINE(0x1c0c28, "dbsRelocateViaPtrListFile__Fi10_vramAddrs", calls, none)
         const uint32_t t5Value = static_cast<uint32_t>(t4Value) + call.sp();
         call.write<uint64_t>(t5Value - 0x40, call.reg64(s6));
         call.write<uint64_t>(t5Value - 0x90, call.reg64(s1));
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t file2 = call.reg64(a0);
         call.write<uint64_t>(t5Value - 0x50, call.reg64(s5));
         const uint32_t s1Value = call.sp() + 0x10000u;
         call.write<uint64_t>(t5Value - 0x10, call.reg64(ra));
@@ -514,7 +514,7 @@ TMB_ROUTINE(0x1c0c28, "dbsRelocateViaPtrListFile__Fi10_vramAddrs", calls, none)
         call.leave(a2, 0x4f1ff0u);
         call.leave(t5, t5Value);
         call.leave(s1, s1Value);
-        call.leave64(s6, a0Value);
+        call.leave64(s6, file2);
     }
     {
         const uint64_t v0Value17 = tmb::decomp::lifted::ldl(call, (call.reg(a2) + 7), call.reg64(v0));
@@ -1154,15 +1154,15 @@ TMB_ROUTINE(0x1c0300, "dbsTraverse__FPP9_hierheadPFP9_hierheadP8_fvectorPA3_f_vP
     call.open64(0x1e0, {{s2, 0x160}, {s0, 0x140}, {s5, 0x190}, {s1, 0x150}, {fp, 0x1c0}, {s7, 0x1b0}, {s6, 0x1a0}, {s4, 0x180}, {s3, 0x170}, {ra, 0x1d0}});
     {
         sdata->dbsStackIdx = 0;
-        const uint64_t a0Value7 = call.reg64(a0);
+        const uint64_t root = call.reg64(a0);
         const uint32_t matrix2 = call.sp() + offsetof(DbsTraverseFrame, rootMatrix);
         const uint64_t a1Value3 = call.reg64(a1);
-        const uint64_t a2Value11 = call.reg64(a2);
-        hierLink = static_cast<uint32_t>(a2Value11);
+        const uint64_t pos = call.reg64(a2);
+        hierLink = static_cast<uint32_t>(pos);
         call.leave(a0, matrix2);
         call.leave(s0, matrix2);
-        call.leave64(s1, a2Value11);
-        call.leave64(s2, a0Value7);
+        call.leave64(s1, pos);
+        call.leave64(s2, root);
         call.leave64(s5, a1Value3);
     }
     if (call.callGuest(8, kMathfUnitMatrix, kAfterMathfUnitMatrix1)) return;

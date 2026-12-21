@@ -102,6 +102,9 @@ TMB_ROUTINE(0x1fc530, "initProgressBar__Fiiib", calls, none)
     {
         kF203b80 = 0x203b80, kF204a68 = 0x204a68, kAfterF203b80 = 0x1fc5f4, kAfterF204a68 = 0x1fc608, kClearWeight = 0x1fc5b8, kClearRow = 0x1fc5a8, kFillSection0 = 0x1fc648, kFillSection2 = 0x1fc750, kFillSection3 = 0x1fc7a0, kFillSection4 = 0x1fc830, kSumWeights = 0x1fc870
     };
+    uint32_t partsSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t bytesSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
+    uint32_t totalSaved = call.reg(s7); // what s7 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     [[maybe_unused]] uint8_t *const rdram = call.ram;
@@ -135,32 +138,35 @@ TMB_ROUTINE(0x1fc530, "initProgressBar__Fiiib", calls, none)
     call.open64(0xb0, {{s0, 0x10}, {s7, 0x80}, {s4, 0x50}, {s1, 0x20}, {fp, 0x90}, {s6, 0x70}, {s5, 0x60}, {s3, 0x40}, {s2, 0x30}, {ra, 0xa0}});
     {
         const uint64_t a3Value = call.reg64(a3) ^ 0x1ull;
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t partsTimes42 = static_cast<uint32_t>(a0Value) << 2;
-        const uint32_t section4Parts2 = static_cast<uint32_t>(a0Value) + 0xa;
-        const uint64_t a2Value = call.reg64(a2);
-        const uint64_t a1Value = call.reg64(a1);
-        const uint32_t s5Value = static_cast<uint32_t>(a0Value) + 1;
-        const uint32_t s6Value = static_cast<uint32_t>(a0Value) << 1;
-        const uint32_t s2Value = static_cast<uint32_t>(a0Value) << 4;
+        const uint64_t parts = call.reg64(a0);
+        const uint32_t partsTimes42 = static_cast<uint32_t>(parts) << 2;
+        const uint32_t section4Parts2 = static_cast<uint32_t>(parts) + 0xa;
+        const uint64_t bytes = call.reg64(a2);
+        const uint64_t total = call.reg64(a1);
+        const uint32_t s5Value = static_cast<uint32_t>(parts) + 1;
+        const uint32_t s6Value = static_cast<uint32_t>(parts) << 1;
+        const uint32_t s2Value = static_cast<uint32_t>(parts) << 4;
         as<InitProgressBarFrame>(call.sp())->partsTimes4 = partsTimes42;
         // partWeight;
         as<InitProgressBarFrame>(call.sp())->section4Parts = section4Parts2;
-        const uint32_t s3Value = static_cast<uint32_t>(a2Value) + 0x3ff;
+        const uint32_t s3Value = static_cast<uint32_t>(bytes) + 0x3ff;
         call.leave(v0, partsTimes42);
         call.leave(v1, section4Parts2);
         call.leave(a1, 0x50);
         call.leave(a2, sym::partWeight.address);
         call.leave64(a3, a3Value);
         call.leave(t4, 0);
-        call.leave64(s0, a0Value);
-        call.leave64(s1, a2Value);
+        call.leave64(s0, parts);
+        partsSaved = call.reg(s0);
+        call.leave64(s1, bytes);
+        bytesSaved = call.reg(s1);
         call.leave(s2, s2Value);
         call.leave(s3, s3Value);
         call.leave(s4, 0x750000);
         call.leave(s5, s5Value);
         call.leave(s6, s6Value);
-        call.leave64(s7, a1Value);
+        call.leave64(s7, total);
+        totalSaved = call.reg(s7);
         call.leave(fp, 0x750000);
     }
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, 0u, 0x50u));
@@ -209,7 +215,7 @@ clearWeight:
     }
 afterF204a68:
     {
-        const uint32_t v1Value4 = call.reg(s2) - call.reg(s0);
+        const uint32_t v1Value4 = call.reg(s2) - partsSaved;
         const uint32_t v1Value5 = v1Value4 + 0x190;
         const uint32_t v0Value6 = call.reg(s5) << 1;
         asFloat3 = bozo::ps2f::fromInt(v1Value5);
@@ -233,7 +239,7 @@ afterF204a68:
         {
     fillSection0:
             {
-                const uint32_t v0Value8 = call.reg(s2) - call.reg(s0);
+                const uint32_t v0Value8 = call.reg(s2) - partsSaved;
                 const uint32_t v0Value9 = v0Value8 + 0x190;
                 const uint32_t v1Value6 = call.reg(t4) + 1;
                 asFloat4 = bozo::ps2f::fromInt(v0Value9);
@@ -263,11 +269,11 @@ afterF204a68:
         call.leave64(a0, a0Value3);
         call.leave64(a1, a1Value2);
     }
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), static_cast<uint32_t>(a0Value3)));
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, partsSaved, static_cast<uint32_t>(a0Value3)));
     call.leave64(v1, 0x10000ull | 0x3880ull);
-    bozo::div(ctx->hi, ctx->lo, call.reg(s1), static_cast<uint32_t>(a1Value2));
+    bozo::div(ctx->hi, ctx->lo, bytesSaved, static_cast<uint32_t>(a1Value2));
     call.leave(v0, 0xffffffff);
-    bozo::div(ctx->hi1, ctx->lo1, call.reg(s7), call.reg(v1));
+    bozo::div(ctx->hi1, ctx->lo1, totalSaved, call.reg(v1));
     call.leave(v0, static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(call.reg64(s1)));
     if (call.reg64(v0) != 0)
         call.leave64(s3, call.reg64(s1));
@@ -309,7 +315,7 @@ afterF204a68:
     element<&GameBss::numSections>(call.reg(t0) + 0x8) = call.reg(s5);
     lo2 = ctx->lo;
     call.leave64(a0, lo2);
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xc8u));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, partsSaved, 0xc8u));
     {
         const uint32_t portionWeight3 = static_cast<uint32_t>(lo) + static_cast<uint32_t>(lo2);
         element<&GameBss::portionWeight>(t2Value + 0x8) = portionWeight3;
@@ -353,7 +359,7 @@ afterF204a68:
     {
         const uint32_t partsTimes4 = as<InitProgressBarFrame>(call.sp())->partsTimes4;
         // numSections;
-        const uint32_t portionWeight4 = partsTimes4 + call.reg(s0);
+        const uint32_t portionWeight4 = partsTimes4 + partsSaved;
         const uint32_t v1Value11 = call.reg(fp) - 0x7820;
         element<&GameBss::portionWeight>(v1Value11 + 0xc) = portionWeight4;
         element<&GameBss::numSections>(sym::numSections.address + 0xc) = call.reg(s6);
@@ -365,7 +371,7 @@ afterF204a68:
     }
     if (static_cast<int64_t>(call.reg64(s6)) <= 0)
         goto section4;
-    f[2] = call.reg(s0);
+    f[2] = partsSaved;
     f[2] = bozo::ps2f::fromInt(f[2]);
     call.leave(v0, static_cast<int64_t>(call.reg64(t4)) < static_cast<int64_t>(call.reg64(s0)));
 fillSection3:
@@ -1034,8 +1040,8 @@ TMB_ROUTINE(0x1fbd20, "blitToZBuffer__10BlitMasteriiibi", calls, none)
     if (call.reg64(t0) != 0)
     {
         {
-            const uint64_t t1Value = call.reg64(t1);
-            const uint64_t v0Value2 = t1Value << 8;
+            const uint64_t fbw = call.reg64(t1);
+            const uint64_t v0Value2 = fbw << 8;
             const uint64_t v0Value3 = v0Value2 | 0x23ull;
             call.leave64(v0, v0Value3);
             call.leave(v1, 0x12000000);

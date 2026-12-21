@@ -2241,15 +2241,15 @@ TMB_ROUTINE(0x105118, "aiIsGoodWeaponChoice__7Vehiclei", calls, none)
         {
             {
                 f[1] = 0;
-                const uint64_t a1Value = call.reg64(a1);
+                const uint64_t weapon = call.reg64(a1);
                 const uint64_t vehicle = call.reg64(a0);
-                const uint32_t v1Value = static_cast<uint32_t>(a1Value) << 2;
+                const uint32_t v1Value = static_cast<uint32_t>(weapon) << 2;
                 const uint32_t ai2 = as<Vehicle>(static_cast<uint32_t>(vehicle))->ai;
                 const uint32_t aiRecord = ai2 + v1Value;
                 f[0] = as<AiRecord>(aiRecord - 0x4)->fwdWeaponWeight[1];
                 const uint64_t s0Value = vehicle;
                 vehicleSaved = static_cast<uint32_t>(s0Value);
-                const uint64_t s1Value = a1Value;
+                const uint64_t s1Value = weapon;
                 call.leave(v0, aiRecord);
                 call.leave(v1, v1Value);
                 call.leave64(s0, s0Value);
@@ -9408,14 +9408,14 @@ TMB_ROUTINE(0x1010b8, "aiSetAggressiveness__7Vehiclei", calls, none)
     {
         {
             f[1] = 0x42c80000u;
-            const uint64_t a1Value = call.reg64(a1);
-            f[0] = static_cast<uint32_t>(a1Value);
+            const uint64_t level = call.reg64(a1);
+            f[0] = static_cast<uint32_t>(level);
             asFloat = bozo::ps2f::fromInt(f[0]);
             f[0] = asFloat;
             as<VehicleAiSetAggressivenessFrame>(call.sp())->savedF20 = f[20];
             const uint64_t a0Value = call.reg64(a0);
             f[20] = bozo::fdiv(ctx, asFloat, 0x42c80000u);
-            const uint64_t s0Value = a1Value;
+            const uint64_t s0Value = level;
             const uint64_t s1Value = a0Value;
             self = static_cast<uint32_t>(s1Value);
             call.leave(at, 0x42c80000);

@@ -1286,8 +1286,8 @@ TMB_ROUTINE(0x152058, "TakeHit__8LoopTankP8_fvectorii", calls, none)
     }
     call.open64(0x80, {{s2, 0x40}, {s1, 0x30}, {s0, 0x20}, {ra, 0x60}, {s3, 0x50}});
     {
-        const uint64_t a1Value = call.reg64(a1);
-        const uint64_t a3Value = call.reg64(a3);
+        const uint64_t where = call.reg64(a1);
+        const uint64_t damage = call.reg64(a3);
         const uint64_t loopTank = call.reg64(a0);
         as<LoopTankTakeHitFrame>(call.sp())->savedF21 = f[21];
         as<LoopTankTakeHitFrame>(call.sp())->savedF20 = f[20];
@@ -1297,8 +1297,8 @@ TMB_ROUTINE(0x152058, "TakeHit__8LoopTankP8_fvectorii", calls, none)
         call.leave(v0, hitPoints2);
         call.leave64(s0, loopTank);
         loopTankSaved = call.reg(s0);
-        call.leave64(s1, a3Value);
-        call.leave64(s2, a1Value);
+        call.leave64(s1, damage);
+        call.leave64(s2, where);
     }
     if (static_cast<int64_t>(wide(hitPoints2)) > 0)
         goto afterDispatchHit;

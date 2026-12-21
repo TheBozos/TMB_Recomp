@@ -473,15 +473,15 @@ TMB_ROUTINE(0x1c4568, "fontSpritePrintCentered__FiPc", calls, none)
     {
         call.open64(0x40, {{s1, 0x10}, {s0, 0}, {s2, 0x20}, {ra, 0x30}});
         {
-            const uint64_t a0Value = call.reg64(a0);
-            const uint32_t fontInfo = sym::fontInfo + (static_cast<uint32_t>(a0Value) << 5);
-            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t font2 = call.reg64(a0);
+            const uint32_t fontInfo = sym::fontInfo + (static_cast<uint32_t>(font2) << 5);
+            const uint64_t text = call.reg64(a1);
             as<FontInfo>(fontInfo)->centred = 1;
             call.leave(v0, 1);
             call.leave(s0, fontInfo);
             fontInfoSaved = call.reg(s0);
-            call.leave64(s1, a0Value);
-            call.leave64(s2, a1Value);
+            call.leave64(s1, font2);
+            call.leave64(s2, text);
         }
         if (call.callGuest(8, kStringWidth, kMeasured))
             return;
@@ -749,18 +749,18 @@ TMB_ROUTINE(0x1c47d8, "fontSpritePrint__FiPc", calls, none)
     call.open64(0x40, {{s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x30}});
     {
         // fontInfo;
-        const uint64_t a0Value = call.reg64(a0);
-        const uint64_t a1Value = call.reg64(a1);
-        const uint32_t v1Value = static_cast<uint32_t>(a0Value) << 5;
+        const uint64_t font2 = call.reg64(a0);
+        const uint64_t text = call.reg64(a1);
+        const uint32_t v1Value = static_cast<uint32_t>(font2) << 5;
         fontInfo2 = v1Value + sym::fontInfo.address;
-        a1Value2 = call.read<uint8_t>(static_cast<uint32_t>(a1Value));
+        a1Value2 = call.read<uint8_t>(static_cast<uint32_t>(text));
         call.leave(v0, a1Value2);
         call.leave(v1, v1Value);
         call.leave(a1, a1Value2);
         call.leave(s0, fontInfo2);
         fontInfo2Saved = call.reg(s0);
-        call.leave64(s1, a1Value);
-        call.leave64(s2, a0Value);
+        call.leave64(s1, text);
+        call.leave64(s2, font2);
     }
     if (wide(a1Value2) == 0)
     {
@@ -900,13 +900,13 @@ TMB_ROUTINE(0x1c44a8, "fontSpritePrintXY__FiiiPc", calls, none)
         const uint32_t fontInfo = v1Value + v0Value;
         const uint32_t penY = call.reg(a2) << 4;
         as<FontInfo>(fontInfo)->penX = penX;
-        const uint64_t a3Value = call.reg64(a3);
+        const uint64_t text = call.reg64(a3);
         as<FontInfo>(fontInfo)->penY = penY;
         as<FontInfo>(fontInfo)->centred = 0;
         as<FontInfo>(fontInfo)->lineStartX = penX;
         call.leave(v0, v0Value);
         call.leave(v1, fontInfo);
-        call.jumpGuest(kFontSpritePrint, {argIn64(a1, a3Value), argIn(a2, penY), argIn(t0, penX)});
+        call.jumpGuest(kFontSpritePrint, {argIn64(a1, text), argIn(a2, penY), argIn(t0, penX)});
     }
     return;
 }
@@ -940,8 +940,8 @@ TMB_ROUTINE(0x1c44d8, "fontSpritePrintCenteredXY__FiiiPc", calls, none)
     call.open64(0x60, {{s3, 0x30}, {s1, 0x10}, {s4, 0x40}, {s0, 0}, {s2, 0x20}, {ra, 0x50}});
     {
         const uint32_t v0Value = sym::fontInfo;
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t s1Value = static_cast<uint32_t>(a0Value) << 5;
+        const uint64_t font = call.reg64(a0);
+        const uint32_t s1Value = static_cast<uint32_t>(font) << 5;
         const uint32_t fontInfo = s1Value + v0Value;
         const uint64_t text = call.reg64(a3);
         const uint64_t a1Value = call.reg64(a1);
@@ -953,7 +953,7 @@ TMB_ROUTINE(0x1c44d8, "fontSpritePrintCenteredXY__FiiiPc", calls, none)
         call.leave(s1, fontInfo);
         fontInfoSaved = call.reg(s1);
         call.leave64(s2, a2Value);
-        call.leave64(s3, a0Value);
+        call.leave64(s3, font);
         call.leave64(s4, text);
     }
     if (call.callGuest(8, kFontStringWidth, kMeasured)) return;
@@ -994,7 +994,7 @@ TMB_ROUTINE(0x1c3e48, "fontInit__F10_vramAddrs", calls, none)
     uint32_t a0Value2;
     uint32_t a2Value;
     uint32_t v0Value;
-    uint32_t v1Value;
+    uint32_t addrsSavedMinus64;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, sp = 29, ra = 31
@@ -1003,6 +1003,7 @@ TMB_ROUTINE(0x1c3e48, "fontInit__F10_vramAddrs", calls, none)
     {
         kFontSetDefaultColor = 0x1c4320, kFontSetDefaultSize = 0x1c4398, kFontInitPacket = 0x1c4ad8, kSceGsSetDefLoadImage = 0x203f30, kFont0Colored = 0x1c3eb8, kFont0Sized = 0x1c3ec4, kFont1Colored = 0x1c3ef0, kFont1Sized = 0x1c3ef8, kTextureSet = 0x1c3f50, kClutSet = 0x1c3f78, kPacketReady = 0x1c3f88
     };
+    uint32_t addrsSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x70, {{s1, 0x10}, {s0, 0}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {ra, 0x60}}); };
     switch (call.from)
     {
@@ -1028,7 +1029,7 @@ TMB_ROUTINE(0x1c3e48, "fontInit__F10_vramAddrs", calls, none)
     call.open64(0x70, {{s1, 0x10}, {s0, 0}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {ra, 0x60}});
     {
         as<FontInfo>(0x500000u + 0x4540)->cellStepU = 0x100u; // fontInfo
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t addrs = call.reg64(a0);
         sdata->fontFirstFrame = 1u;
         as<FontInfo>(sym::fontInfo.address)->cellStepV = 0x100u;
         as<FontInfo>(sym::fontInfo.address)->glyphSizeU = 0xc0u;
@@ -1042,7 +1043,8 @@ TMB_ROUTINE(0x1c3e48, "fontInit__F10_vramAddrs", calls, none)
         call.leave(a0, 0);
         call.leave(s0, sym::fontInfo.address);
         call.leave(s1, 0x100);
-        call.leave64(s2, a0Value);
+        call.leave64(s2, addrs);
+        addrsSaved = call.reg(s2);
         call.leave(s3, 0xc0);
         call.leave(s4, 0xf0);
         call.leave(s5, 0x1400);
@@ -1067,23 +1069,23 @@ font1Colored:
     if (call.callGuest(8, kFontSetDefaultSize, kFont1Sized, {argIn(a0, 1)})) return;
 font1Sized:
     {
-        a2Value = call.reg(s2) - 0x840;
+        a2Value = addrsSaved - 0x840;
         a0Value2 = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(wide(a2Value));
-        v1Value = call.reg(s2) - 0x40;
-        v0Value = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(wide(v1Value));
-        const uint32_t a1Value = call.reg(s2) - 0x801;
-        const uint32_t s0Value = call.reg(s2) - 0x1;
+        addrsSavedMinus64 = addrsSaved - 0x40;
+        v0Value = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(wide(addrsSavedMinus64));
+        const uint32_t a1Value = addrsSaved - 0x801;
+        const uint32_t addrsSavedMinus1 = addrsSaved - 0x1;
         call.leave(v0, v0Value);
-        call.leave(v1, v1Value);
+        call.leave(v1, addrsSavedMinus64);
         call.leave(a0, a0Value2);
         call.leave(a1, a1Value);
         call.leave(a2, a2Value);
-        call.leave(s0, s0Value);
+        call.leave(s0, addrsSavedMinus1);
     }
     if (wide(a0Value2) != 0)
         call.leave64(a1, wide(a2Value));
     if (wide(v0Value) != 0)
-        call.leave64(s0, wide(v1Value));
+        call.leave64(s0, wide(addrsSavedMinus64));
     {
         const uint32_t a1Value2 = call.reg(a1) << 10;
         const uint32_t s0Value2 = call.reg(s0) << 10;
@@ -1172,9 +1174,9 @@ TMB_ROUTINE(0x1c4918, "fontBuildPrim__FicP6QwData", calls, none)
             const uint32_t v0Value = sym::fontInfo;
             const uint32_t s1Value = static_cast<uint32_t>(static_cast<int32_t>(a1Value) >> 24);
             const uint32_t s0Value = a0Value + v0Value;
-            const uint64_t a2Value = call.reg64(a2);
+            const uint64_t packet = call.reg64(a2);
             fontInfo = s0Value;
-            const uint64_t s2Value = a2Value;
+            const uint64_t s2Value = packet;
             call.leave(v0, v0Value);
             call.leave(a0, a0Value);
             call.leave(a1, a1Value);

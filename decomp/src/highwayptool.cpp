@@ -85,13 +85,13 @@ TMB_ROUTINE(0x13aab8, "readHighwaysFromDisk__12HighwayPToolP7Highwayi", calls, n
             const uint32_t v1Value = game + 0x1b0000u;
             // dbFilenames_239680;
             const uint64_t a0Value = call.reg64(a0);
-            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t ways = call.reg64(a1);
             const uint64_t a0Value2 = call.reg64(sp);
             const uint32_t level = fieldAt<&TheGame::level>(v1Value + 0x3db0);
             const uint32_t v0Value = level << 5;
             const uint32_t source = v0Value + sym::dbFilenames_239680.address;
             const uint64_t destination = a0Value2;
-            const uint64_t s0Value2 = a1Value;
+            const uint64_t s0Value2 = ways;
             const uint64_t s4Value = a0Value;
             self = static_cast<uint32_t>(s4Value);
             call.leave(v0, v0Value);

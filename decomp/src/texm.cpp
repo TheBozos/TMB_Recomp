@@ -342,13 +342,13 @@ TMB_ROUTINE(0x1f98e8, "texmFindVramSpace__Fi", calls, v0)
         return;
     }
     {
-        const uint64_t a0Value = call.reg64(a0);
-        t6Value = static_cast<uint32_t>(a0Value) << 4;
+        const uint64_t tex = call.reg64(a0);
+        t6Value = static_cast<uint32_t>(tex) << 4;
         texBins = sdata->texBins;
         call.leave(a0, texBins);
         call.leave(t5, 0x4d0000);
         call.leave(t6, t6Value);
-        call.leave64(t7, a0Value);
+        call.leave64(t7, tex);
     }
     {
         const uint32_t info = sym::texInfo + t6Value;
@@ -496,15 +496,15 @@ TMB_ROUTINE(0x1f91e8, "texmParticleTexture__FiP6QwDataT1", calls, v0)
     call.open64(0x50, {{s3, 0x30}, {s2, 0x20}, {ra, 0x40}, {s1, 0x10}, {s0, 0}});
     {
         {
-            const uint64_t a0Value = call.reg64(a0);
-            v0Value = static_cast<int64_t>(a0Value) < 1000;
-            const uint64_t a1Value = call.reg64(a1);
-            const uint64_t a2Value = call.reg64(a2);
+            const uint64_t tex = call.reg64(a0);
+            v0Value = static_cast<int64_t>(tex) < 1000;
+            const uint64_t tex0 = call.reg64(a1);
+            const uint64_t tag = call.reg64(a2);
             const uint32_t v0Value3 = v0Value;
-            const uint64_t a3Value = a0Value;
-            const uint64_t s2Value = a2Value;
+            const uint64_t a3Value = tex;
+            const uint64_t s2Value = tag;
             qwData = static_cast<uint32_t>(s2Value);
-            const uint64_t s3Value = a1Value;
+            const uint64_t s3Value = tex0;
             call.leave(v0, v0Value3);
             call.leave64(a3, a3Value);
             call.leave64(s2, s2Value);
@@ -2077,14 +2077,14 @@ TMB_ROUTINE(0x1fa388, "texmResRelocate__FPc10_vramAddrs", calls, none)
     call.open64(0x90, {{s3, 0x30}, {s1, 0x10}, {s0, 0}, {ra, 0x80}, {s7, 0x70}, {s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s2, 0x20}});
     {
         const uint64_t texfile2 = call.reg64(a0);
-        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t vram = call.reg64(a1);
         const uint32_t recordOffset = as<texfile>(static_cast<uint32_t>(texfile2))->recordOffset;
         const uint32_t v0Value = recordOffset << 4;
         const uint32_t s0Value = static_cast<uint32_t>(texfile2) + v0Value;
         call.leave(v0, v0Value);
         call.leave64(v1, texfile2);
         call.leave(s0, s0Value);
-        call.leave64(s3, a1Value);
+        call.leave64(s3, vram);
     }
     if (call.callGuest(8, kGetIdxOfResAddr, kAfterGetIdxOfResAddr)) return;
 afterGetIdxOfResAddr:
@@ -2592,18 +2592,18 @@ TMB_ROUTINE(0x1f9a30, "texmAllocateBinSpace__FP8_texbins", calls, none)
     call.open64(0x150, {{s6, 0x100}, {fp, 0x120}, {s7, 0x110}, {s1, 0xb0}, {ra, 0x130}, {s5, 0xf0}, {s4, 0xe0}, {s3, 0xd0}, {s2, 0xc0}, {s0, 0xa0}});
     {
         const uint32_t wanted3 = call.sp() + offsetof(TexmAllocateBinSpaceFrame, wantedTable);
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t bins3 = call.reg64(a0);
         const uint32_t foundBinPtr3 = call.sp() + offsetof(TexmAllocateBinSpaceFrame, foundBin);
         as<TexmAllocateBinSpaceFrame>(call.sp())->foundBinPtr = foundBinPtr3;
         as<TexmAllocateBinSpaceFrame>(call.sp())->wanted = wanted3;
         const uint64_t v1Value = call.reg64(sp);
         as<TexmAllocateBinSpaceFrame>(call.sp())->savedF20 = f[20];
-        call.leave64(v0, a0Value);
+        call.leave64(v0, bins3);
         call.leave64(v1, v1Value);
         call.leave(a0, wanted3);
         call.leave(t0, 0);
         call.leave(s1, 0xe);
-        call.leave64(s6, a0Value);
+        call.leave64(s6, bins3);
         call.leave(s7, 0);
         call.leave(fp, 0);
     }
@@ -3461,7 +3461,7 @@ TMB_ROUTINE(0x1f89b8, "texmLoadResTexture__FP6QwData", calls, none)
     call.open64(0x120, {{s4, 0xc0}, {s0, 0x80}, {fp, 0x100}, {s7, 0xf0}, {s6, 0xe0}, {s5, 0xd0}, {s3, 0xb0}, {ra, 0x110}, {s2, 0xa0}});
     {
         const uint32_t destination = call.sp() + offsetof(TexmLoadResTextureFrame, count16);
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t packet = call.reg64(a0);
         const uint64_t fpValue = 0xd800ull << 21;
         const uint64_t s7Value = 0xb000ull << 22;
         const uint64_t s6Value = 0x9000ull << 22;
@@ -3469,7 +3469,7 @@ TMB_ROUTINE(0x1f89b8, "texmLoadResTexture__FP6QwData", calls, none)
         call.leave(a0, destination);
         call.leave(a1, 0);
         call.leave(a2, 8);
-        call.leave64(s0, a0Value);
+        call.leave64(s0, packet);
         call.leave(s3, 1);
         call.leave(s4, destination);
         call.leave(s5, 0);
@@ -3827,11 +3827,11 @@ TMB_ROUTINE(0x1f9500, "texmActivateBitBlitTexture__FiP6QwData", calls, none)
     }
     call.open64(0x60, {{regs, 0x40}, {info, 0x30}, {dest, 0x20}, {ra, 0x50}});
     {
-        const uint64_t a0Value = call.reg64(a0);
-        v1Value = static_cast<uint32_t>(a0Value) << 4;
+        const uint64_t tex = call.reg64(a0);
+        v1Value = static_cast<uint32_t>(tex) << 4;
         call.leave(v0, sym::texInfo.address);
         call.leave(v1, v1Value);
-        call.leave64(a2, a0Value);
+        call.leave64(a2, tex);
     }
     call.leave(info, v1Value + call.reg(v0));
     call.leave(a0, sdata->texLastUsedCnt);

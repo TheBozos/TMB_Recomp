@@ -409,13 +409,13 @@ TMB_ROUTINE(0x207f70, "_pack_header", calls, none)
     }
     call.open64(0x80, {{s6, 0x60}, {s3, 0x30}, {s5, 0x50}, {s4, 0x40}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x70}});
     {
-        const uint64_t a1Value = call.reg64(a1);
-        mpegPack = static_cast<uint32_t>(a1Value);
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t pack = call.reg64(a1);
+        mpegPack = static_cast<uint32_t>(pack);
+        const uint64_t bits2 = call.reg64(a0);
         call.leave(a1, 0x22);
-        call.leave64(s3, a0Value);
+        call.leave64(s3, bits2);
         call.leave(s5, 0);
-        call.leave64(s6, a1Value);
+        call.leave64(s6, pack);
     }
     if (call.callGuest(8, kSysbitGet, kAfterSysbitGet1)) return;
 afterSysbitGet1:

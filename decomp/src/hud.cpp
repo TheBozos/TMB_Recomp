@@ -2066,6 +2066,7 @@ TMB_ROUTINE(0x1402a0, "AddRadarSignal__3HudiP8_fvector9_bliptypef", calls, none)
     {
         kGetBlipColor = 0x140808, kTransform = 0x1da1e8, kCosf = 0x2138b0, kSinf = 0x213aa0, kAtan2f = 0x213ca0, kSqrtf = 0x2142d0, kDpadd = 0x217f58, kDpcmp = 0x218540, kDptofp = 0x2187e8, kFptodp = 0x219b38, kPrint = 0x21d1c8, kTransformed = 0x14037c, kSqrtDone = 0x1403c8, kEdgeAngle = 0x140448, kWrapToDouble = 0x140474, kWrapAdded = 0x140480, kWrapAddedTwice = 0x14048c, kWrapped = 0x140494, kAngleToDouble1 = 0x1404b4, kComparedUpTo2355 = 0x1404c4, kAngleToDouble2 = 0x1404dc, kComparedOver2355 = 0x1404ec, kAngleToDouble3 = 0x1404fc, kComparedUpTo3925 = 0x14050c, kAngleToDouble4 = 0x140524, kComparedOver3925 = 0x140534, kAngleToDouble5 = 0x140544, kComparedUpTo5495 = 0x140554, kRimAngle = 0x1405a0, kRimSin = 0x1405b0, kRimCos = 0x1405bc, kColoured = 0x1406b8, kPrinted = 0x1407d0
     };
+    uint32_t type2Saved = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t hudSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t fvector = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -2124,8 +2125,8 @@ TMB_ROUTINE(0x1402a0, "AddRadarSignal__3HudiP8_fvector9_bliptypef", calls, none)
     call.open64(0xb0, {{s5, 0x70}, {s4, 0x60}, {s2, 0x40}, {s1, 0x30}, {ra, 0x80}, {s3, 0x50}, {s0, 0x20}});
     {
         const uint64_t a1Value = call.reg64(a1);
-        const uint64_t a3Value = call.reg64(a3);
-        const uint64_t a2Value = call.reg64(a2);
+        const uint64_t type2 = call.reg64(a3);
+        const uint64_t pos = call.reg64(a2);
         as<HudAddRadarSignalFrame>(call.sp())->savedF23 = f[23];
         const uint64_t hud = call.reg64(a0);
         {
@@ -2145,9 +2146,10 @@ TMB_ROUTINE(0x1402a0, "AddRadarSignal__3HudiP8_fvector9_bliptypef", calls, none)
         call.leave(v0, active);
         call.leave64(s1, hud);
         hudSaved = call.reg(s1);
-        call.leave64(s2, a2Value);
+        call.leave64(s2, pos);
         fvector = call.reg(s2);
-        call.leave64(s4, a3Value);
+        call.leave64(s4, type2);
+        type2Saved = call.reg(s4);
         call.leave64(s5, a1Value);
     }
     if (wide(active) == 0)
@@ -2225,7 +2227,7 @@ transformed:
         call.leave(a2, blipCount2);
     }
     bozo::fcompare(ctx, bozo::ps2f::eq(f[20], f[20]));
-    as<Hud>(hud9)->blipType[0] = call.reg(s4);
+    as<Hud>(hud9)->blipType[0] = type2Saved;
     if (!bozo::fcond(ctx))
     {
          if (call.callGuest(8, kSqrtf, kSqrtDone)) return;
@@ -5453,7 +5455,7 @@ TMB_ROUTINE(0x13acb0, "ParseHudElements__FiiP9_hierhead", calls, none)
     {
         const uint32_t shell = sdata->shell;
         const uint32_t v0Value2 = shell + 0x18000u;
-        const uint64_t a2Value = call.reg64(a2);
+        const uint64_t hier = call.reg64(a2);
         const uint32_t v1Value = call.reg(a0) - 0x1f41;
         const uint32_t numPlayers = fieldAt<&ShellInfo::numPlayers>(v0Value2 + 0x2360);
         const uint32_t s0Value = call.reg(a1) - 0x2;
@@ -5465,7 +5467,7 @@ TMB_ROUTINE(0x13acb0, "ParseHudElements__FiiP9_hierhead", calls, none)
         call.leave(a3, numPlayers);
         call.leave(t0, shell);
         call.leave(s0, s0Value);
-        call.leave64(s1, a2Value);
+        call.leave64(s1, hier);
     }
     if (wide(a2Value2) != 0)
         call.leave64(s0, call.reg64(a1));
@@ -6585,7 +6587,7 @@ TMB_ROUTINE(0x1418a8, "build4PEnergyBar__3HudP6QwDataiiii", calls, none)
 {
     uint32_t energy;
     uint32_t energyMax;
-    uint32_t t0Value2;
+    uint32_t width2Minus4;
     uint32_t v0Value;
     enum
     {
@@ -6618,11 +6620,11 @@ TMB_ROUTINE(0x1418a8, "build4PEnergyBar__3HudP6QwDataiiii", calls, none)
     }
     call.open64(0x90, {{s6, 0x70}, {s5, 0x60}, {s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}, {ra, 0x80}});
     {
-        const uint64_t t1Value = call.reg64(t1);
+        const uint64_t height2 = call.reg64(t1);
         const uint64_t a3Value = call.reg64(a3);
         const uint64_t a2Value = call.reg64(a2);
-        const uint64_t t0Value = call.reg64(t0);
-        t0Value2 = static_cast<uint32_t>(t0Value) - 0x4;
+        const uint64_t width2 = call.reg64(t0);
+        width2Minus4 = static_cast<uint32_t>(width2) - 0x4;
         const uint64_t a1Value = call.reg64(a1);
         const uint64_t hud = call.reg64(a0);
         const uint32_t vehicle = as<Hud>(static_cast<uint32_t>(hud))->vehicle;
@@ -6631,16 +6633,16 @@ TMB_ROUTINE(0x1418a8, "build4PEnergyBar__3HudP6QwDataiiii", calls, none)
         call.leave(v0, vehicle);
         call.leave(v1, energyMax);
         call.leave(a0, energy);
-        call.leave(t0, t0Value2);
+        call.leave(t0, width2Minus4);
         call.leave(t2, 0);
         call.leave64(s0, hud);
         call.leave64(s2, a1Value);
-        call.leave64(s3, t0Value);
+        call.leave64(s3, width2);
         call.leave64(s4, a2Value);
         call.leave64(s5, a3Value);
-        call.leave64(s6, t1Value);
+        call.leave64(s6, height2);
     }
-    call.leave64(s1, bozo::mult(ctx->hi, ctx->lo, t0Value2, energy));
+    call.leave64(s1, bozo::mult(ctx->hi, ctx->lo, width2Minus4, energy));
     if (wide(energyMax) == 0ull)
     {
         ctx->pc = 0x141900;
@@ -6797,7 +6799,7 @@ TMB_ROUTINE(0x141338, "build4PTurboBar__3HudP6QwDataiiii", calls, none)
 {
     uint32_t asInt;
     uint32_t v0Value;
-    uint32_t v1Value;
+    uint32_t width2Minus4;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, sp = 29, ra = 31
@@ -6828,12 +6830,12 @@ TMB_ROUTINE(0x141338, "build4PTurboBar__3HudP6QwDataiiii", calls, none)
     call.open64(0x90, {{s6, 0x70}, {s5, 0x60}, {s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}, {ra, 0x80}});
     {
         f[4] = 0x42c80000u;
-        const uint64_t t1Value = call.reg64(t1);
+        const uint64_t height2 = call.reg64(t1);
         const uint64_t a3Value = call.reg64(a3);
         const uint64_t a2Value = call.reg64(a2);
-        const uint64_t t0Value = call.reg64(t0);
-        v1Value = static_cast<uint32_t>(t0Value) - 0x4;
-        f[0] = bozo::ps2f::fromInt(v1Value);
+        const uint64_t width2 = call.reg64(t0);
+        width2Minus4 = static_cast<uint32_t>(width2) - 0x4;
+        f[0] = bozo::ps2f::fromInt(width2Minus4);
         const uint64_t hud = call.reg64(a0);
         f[3] = 0x3f800000u;
         const uint64_t a1Value = call.reg64(a1);
@@ -6842,13 +6844,13 @@ TMB_ROUTINE(0x141338, "build4PTurboBar__3HudP6QwDataiiii", calls, none)
         f[0] = bozo::fmul(ctx, f[0], f[2]);
         call.leave(at, 0x3f800000);
         call.leave(v0, vehicle);
-        call.leave(v1, v1Value);
+        call.leave(v1, width2Minus4);
         call.leave64(s0, hud);
         call.leave64(s1, a1Value);
-        call.leave64(s3, t0Value);
+        call.leave64(s3, width2);
         call.leave64(s4, a2Value);
         call.leave64(s5, a3Value);
-        call.leave64(s6, t1Value);
+        call.leave64(s6, height2);
     }
     bozo::fcompare(ctx, bozo::ps2f::le(f[2], 0u));
     {
@@ -6860,12 +6862,12 @@ TMB_ROUTINE(0x141338, "build4PTurboBar__3HudP6QwDataiiii", calls, none)
             f[1] = asInt;
         }
         const uint32_t s2Value = asInt;
-        v0Value = static_cast<int64_t>(wide(v1Value)) < static_cast<int64_t>(wide(s2Value));
+        v0Value = static_cast<int64_t>(wide(width2Minus4)) < static_cast<int64_t>(wide(s2Value));
         call.leave(v0, v0Value);
         call.leave(s2, s2Value);
     }
     if (wide(v0Value) != 0)
-        call.leave64(s2, wide(v1Value));
+        call.leave64(s2, wide(width2Minus4));
     if (bozo::fcond(ctx))
     {
         call.leave(s2, 0);
@@ -7084,7 +7086,7 @@ TMB_ROUTINE(0x1415a0, "build4PHealthBar__3HudP6QwDataiiii", calls, none)
     {
         t1Value = call.reg(t1) - 0x4;
         f[0] = bozo::ps2f::fromInt(t1Value);
-        const uint64_t t0Value = call.reg64(t0);
+        const uint64_t width2 = call.reg64(t0);
         const uint64_t a2Value = call.reg64(a2);
         const uint64_t a3Value = call.reg64(a3);
         const uint64_t a1Value = call.reg64(a1);
@@ -7102,7 +7104,7 @@ TMB_ROUTINE(0x1415a0, "build4PHealthBar__3HudP6QwDataiiii", calls, none)
         call.leave64(s1, a1Value);
         call.leave64(s3, a3Value);
         call.leave64(s4, a2Value);
-        call.leave64(s5, t0Value);
+        call.leave64(s5, width2);
     }
     bozo::fcompare(ctx, bozo::ps2f::le(f[2], 0u));
     {
@@ -9015,22 +9017,22 @@ TMB_ROUTINE(0x141af0, "BuildHealthBar__3HudP6QwDataiiiiP7Vehicle", calls, none)
         const uint32_t v0Value = game + 0x1b0000u;
         const uint64_t a3Value = call.reg64(a3);
         const uint64_t a2Value = call.reg64(a2);
-        const uint64_t t0Value = call.reg64(t0);
+        const uint64_t width2 = call.reg64(t0);
         const uint64_t a1Value = call.reg64(a1);
         const uint64_t a0Value = call.reg64(a0);
         as<HudBuildHealthBarFrame>(call.sp())->savedF20 = f[20];
         level = fieldAt<&TheGame::level>(v0Value + 0x3db0);
         v0Value2 = kSpecialMode;
-        const uint64_t t1Value = call.reg64(t1);
+        const uint64_t height2 = call.reg64(t1);
         call.leave(v0, v0Value2);
         call.leave(v1, level);
         call.leave(t3, game);
         call.leave64(s2, a0Value);
         call.leave64(s3, a1Value);
-        call.leave64(s5, t0Value);
+        call.leave64(s5, width2);
         call.leave64(s6, a2Value);
         call.leave64(s7, a3Value);
-        call.leave64(fp, t1Value);
+        call.leave64(fp, height2);
     }
     if (wide(level) == wide(v0Value2))
     {

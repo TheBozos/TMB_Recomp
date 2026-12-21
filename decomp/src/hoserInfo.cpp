@@ -192,9 +192,9 @@ TMB_ROUTINE(0x1d5c08, "hoserInfoInit__FP9HoserInfo", calls, none)
     call.open64(0x60, {{s0, 0}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {ra, 0x50}});
     {
         {
-            const uint64_t a0Value = call.reg64(a0);
-            const uint32_t s4Value = static_cast<uint32_t>(a0Value) + 0x12c0;
-            const uint64_t s0Value = a0Value;
+            const uint64_t info = call.reg64(a0);
+            const uint32_t s4Value = static_cast<uint32_t>(info) + 0x12c0;
+            const uint64_t s0Value = info;
             hoserInfo = static_cast<uint32_t>(s0Value);
             call.leave(a0, 0x4f2a30u);
             call.leave(a1, 0x1340);
@@ -330,13 +330,13 @@ TMB_ROUTINE(0x1d5db8, "hoserAddBookmark__FP9HoserInfoPA3_fP8_fvector", calls, no
     }
     call.open64(0x50, {{s1, 0x10}, {s3, 0x30}, {s0, 0}, {s2, 0x20}, {ra, 0x40}});
     {
-        const uint64_t a0Value2 = call.reg64(a0);
-        hoserInfo = static_cast<uint32_t>(a0Value2);
-        const uint64_t a1Value = call.reg64(a1);
-        const uint64_t a2Value = call.reg64(a2);
-        call.leave64(s0, a2Value);
-        call.leave64(s1, a0Value2);
-        call.leave64(s3, a1Value);
+        const uint64_t info = call.reg64(a0);
+        hoserInfo = static_cast<uint32_t>(info);
+        const uint64_t matrix = call.reg64(a1);
+        const uint64_t position = call.reg64(a2);
+        call.leave64(s0, position);
+        call.leave64(s1, info);
+        call.leave64(s3, matrix);
     }
     if (call.callGuest(8, kHoserFindFreeBookmark, kFound)) return;
 found:
@@ -684,14 +684,14 @@ TMB_ROUTINE(0x1d60d0, "hoserClosestBookmark__FP9HoserInfoP8_fvector", calls, non
     {
         {
             as<HoserClosestBookmarkFrame>(call.sp())->savedF20 = f[20];
-            const uint64_t a0Value = call.reg64(a0);
-            const uint64_t a1Value = call.reg64(a1);
-            const uint32_t s1Value = static_cast<uint32_t>(a0Value) + 0xd0;
-            const uint32_t s0Value = static_cast<uint32_t>(a0Value) + 0x80;
+            const uint64_t info = call.reg64(a0);
+            const uint64_t position = call.reg64(a1);
+            const uint32_t s1Value = static_cast<uint32_t>(info) + 0xd0;
+            const uint32_t s0Value = static_cast<uint32_t>(info) + 0x80;
             f[20] = 0x4b18967fu; // 1e+07f
             hoserBookmark = s0Value;
-            const uint64_t s3Value = a0Value;
-            const uint64_t s5Value = a1Value;
+            const uint64_t s3Value = info;
+            const uint64_t s5Value = position;
             call.leave(s0, s0Value);
             call.leave(s1, s1Value);
             call.leave(s2, 0);

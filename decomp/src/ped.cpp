@@ -1075,7 +1075,7 @@ TMB_ROUTINE(0x1523c0, "init__10PedestrianP9_hierhead", calls, none)
         {
             {
                 const uint64_t a0Value = call.reg64(a0);
-                const uint64_t a1Value = call.reg64(a1);
+                const uint64_t node2 = call.reg64(a1);
                 const uint32_t ped = static_cast<uint32_t>(a0Value);
                 const uint32_t pedPlus16 = ped + 0x10;
                 call.write<uint32_t>(ped + 0x8, 0);
@@ -1083,7 +1083,7 @@ TMB_ROUTINE(0x1523c0, "init__10PedestrianP9_hierhead", calls, none)
                 as<Pedestrian>(ped)->strategy = 0;
                 const uint64_t s1Value = a0Value;
                 self = static_cast<uint32_t>(s1Value);
-                const uint64_t s3Value = a1Value;
+                const uint64_t s3Value = node2;
                 call.leave(s0, pedPlus16);
                 call.leave64(s1, s1Value);
                 call.leave(s2, 0);
@@ -1193,13 +1193,13 @@ TMB_ROUTINE(0x152c38, "init__Q214CorpseStrategy9AccessoryP9_hierheadR8_fvectorPA
     {
         call.open64(0x60, {{s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s0, 0}, {ra, 0x50}, {s1, 0x10}});
         {
-            const uint64_t a1Value = call.reg64(a1);
-            const uint64_t a3Value = call.reg64(a3);
+            const uint64_t node = call.reg64(a1);
+            const uint64_t matrix = call.reg64(a3);
             const uint64_t a0Value = call.reg64(a0);
             corpseAccessorySlot = static_cast<uint32_t>(a0Value);
             call.leave64(s0, a0Value);
-            call.leave64(s3, a3Value);
-            call.leave64(s4, a1Value);
+            call.leave64(s3, matrix);
+            call.leave64(s4, node);
         }
         const uint32_t cs = as<CorpseAccessorySlot>(corpseAccessorySlot)->cs;
         call.leave(a0, cs);
@@ -2386,8 +2386,8 @@ TMB_ROUTINE(0x152ee8, "takeHit__14CorpseStrategyP8_fvectorii", calls, none)
         const uint32_t game = sdata->game;
         const uint64_t corpseStrategy = call.reg64(a0);
         const uint32_t v0Value2 = game + 0x150560u;
-        const uint64_t a1Value = call.reg64(a1);
-        const uint64_t a3Value = call.reg64(a3);
+        const uint64_t dir = call.reg64(a1);
+        const uint64_t vehicle = call.reg64(a3);
         as<CorpseStrategyTakeHitFrame>(call.sp())->savedF20 = f[20];
         const uint32_t ped = as<CorpseStrategy>(static_cast<uint32_t>(corpseStrategy))->ped;
         hitInfoByWeapon = fieldAt<&TheGame::hitInfoByWeapon>(v0Value2 + 0x8);
@@ -2395,9 +2395,9 @@ TMB_ROUTINE(0x152ee8, "takeHit__14CorpseStrategyP8_fvectorii", calls, none)
         call.leave(v0, v0Value2);
         call.leave(v1, ped);
         call.leave(a0, hitInfoByWeapon);
-        call.leave64(a1, a3Value);
+        call.leave64(a1, vehicle);
         call.leave(a2, game);
-        call.leave64(s0, a1Value);
+        call.leave64(s0, dir);
         call.leave64(s2, corpseStrategy);
         corpseStrategySaved = call.reg(s2);
         call.leave(s5, word);

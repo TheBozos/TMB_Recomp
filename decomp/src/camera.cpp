@@ -366,11 +366,11 @@ TMB_ROUTINE(0x1134b8, "DetachCamera__6CameraiP8_fvector", calls, none)
         {
             // type: slot Camera
             {
-                const uint64_t a2Value = call.reg64(a2);
+                const uint64_t position = call.reg64(a2);
                 const uint32_t cs = element<&Camera::cs>(slot + 0x42a0);
                 const uint32_t csFollowed = element<&Camera::csFollowed>(slot + 0x42b0);
                 const uint32_t csPlus16 = cs + 0x10;
-                const uint64_t a1Value = a2Value;
+                const uint64_t a1Value = position;
                 hierCsPool = cs;
                 csFollowedSaved = csFollowed;
                 call.leave(v0, slot);
@@ -829,8 +829,8 @@ TMB_ROUTINE(0x113180, "SetCameraPOV__6Camerai10_cameraPOV", calls, none)
     call.open64(0xa0, {{s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s7, 0x70}, {s2, 0x20}, {s1, 0x10}, {ra, 0x80}, {s3, 0x30}, {s0, 0}});
     {
         {
-            const uint64_t a1Value = call.reg64(a1);
-            const uint32_t s5Value = static_cast<uint32_t>(a1Value) << 2;
+            const uint64_t view = call.reg64(a1);
+            const uint32_t s5Value = static_cast<uint32_t>(view) << 2;
             const uint64_t a0Value = call.reg64(a0);
             const uint32_t v0Value = static_cast<uint32_t>(a0Value) + s5Value;
             const uint64_t pov = call.reg64(a2);
@@ -841,7 +841,7 @@ TMB_ROUTINE(0x113180, "SetCameraPOV__6Camerai10_cameraPOV", calls, none)
             camFullPov = 0u;
             const uint64_t s2Value = pov;
             const uint64_t s4Value = a0Value;
-            const uint64_t s6Value = a1Value;
+            const uint64_t s6Value = view;
             call.leave(v0, v0Value);
             call.leave(v1, v0Value);
             call.leave(s0, s0Value);
@@ -1486,8 +1486,8 @@ TMB_ROUTINE(0x114ad0, "SetCameraOffsets__6Cameraiffffff", calls, none)
     call.open64(0xa0, {{s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s1, 0x10}, {ra, 0x60}, {s2, 0x20}, {s0, 0}});
     {
         {
-            const uint64_t a1Value = call.reg64(a1);
-            const uint32_t s4Value = static_cast<uint32_t>(a1Value) << 2;
+            const uint64_t view = call.reg64(a1);
+            const uint32_t s4Value = static_cast<uint32_t>(view) << 2;
             const uint64_t a0Value = call.reg64(a0);
             as<CameraSetCameraOffsetsFrame>(call.sp())->savedF24 = f[24];
             const uint32_t camera = static_cast<uint32_t>(a0Value) + s4Value;
@@ -1505,7 +1505,7 @@ TMB_ROUTINE(0x114ad0, "SetCameraOffsets__6Cameraiffffff", calls, none)
             const uint32_t s0Value = vehicle;
             camFullPov = 0u;
             const uint64_t s3Value = a0Value;
-            const uint64_t s5Value = a1Value;
+            const uint64_t s5Value = view;
             call.leave(v0, camera);
             call.leave(s0, s0Value);
             call.leave(s1, 0);
@@ -1820,6 +1820,7 @@ TMB_ROUTINE(0x114de0, "UpdateMotionBlur__6Camerai", calls, none)
     {
         kSetAlpha = 0x1bd2b0, kSetEnable = 0x1bd318, kSetEnlarge = 0x1bd330, kMathfSetFVector = 0x1dc008, kSmoothEasyIn = 0x1ee1c8, kAlphaUp = 0x114e98, kEnlargeUp = 0x114eb8, kAlphaSetUp = 0x114ec8, kEnlargeSet = 0x114ed4, kAlphaDown = 0x114f40, kVectorCleared = 0x114f6c, kBlurOff = 0x114f78, kEnlargeDown = 0x114fa4, kAlphaSetDown = 0x114fb4
     };
+    uint32_t viewSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -1850,8 +1851,8 @@ TMB_ROUTINE(0x114de0, "UpdateMotionBlur__6Camerai", calls, none)
     }
     call.open64(0x70, {{s2, 0x20}, {s3, 0x30}, {s0, 0}, {ra, 0x40}, {s1, 0x10}});
     {
-        const uint64_t a1Value = call.reg64(a1);
-        const uint32_t s3Value = static_cast<uint32_t>(a1Value) << 2;
+        const uint64_t view = call.reg64(a1);
+        const uint32_t s3Value = static_cast<uint32_t>(view) << 2;
         const uint64_t a0Value = call.reg64(a0);
         const uint32_t v1Value = static_cast<uint32_t>(a0Value) + s3Value;
         as<CameraUpdateMotionBlurFrame>(call.sp())->savedF23 = f[23];
@@ -1866,7 +1867,8 @@ TMB_ROUTINE(0x114de0, "UpdateMotionBlur__6Camerai", calls, none)
         call.leave(a1, vehicle);
         call.leave64(s0, a0Value);
         self = call.reg(s0);
-        call.leave64(s2, a1Value);
+        call.leave64(s2, view);
+        viewSaved = call.reg(s2);
         call.leave(s3, s3Value);
     }
     if (wide(vehicleKind) != 0x1a0ull)
@@ -1900,7 +1902,7 @@ TMB_ROUTINE(0x114de0, "UpdateMotionBlur__6Camerai", calls, none)
             goto fade;
     }
     {
-        const uint32_t v0Value3 = call.reg(s2) << 4;
+        const uint32_t v0Value3 = viewSaved << 4;
         f[0] = 0xc1a00000u;
         const uint32_t camera = self + v0Value3;
         const uint32_t s1Value = self + 0x4390;
@@ -1988,7 +1990,7 @@ alphaDown:
     if (bozo::fcond(ctx))
     {
         {
-            const uint32_t a0Value2 = call.reg(s2) << 4;
+            const uint32_t a0Value2 = viewSaved << 4;
             f[12] = f[20];
             const uint32_t a0Value3 = a0Value2 + 0x4260;
             f[13] = f[20];

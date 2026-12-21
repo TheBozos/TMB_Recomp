@@ -309,8 +309,8 @@ TMB_ROUTINE(0x12e390, "BlowUpCar__12FreewayTrainP9_hierheadifP8_fvector", calls,
         call.open64(0x60, {{s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x40}});
         {
             as<FreewayTrainBlowUpCarFrame>(call.sp())->savedF20 = f[20];
-            const uint64_t a1Value = call.reg64(a1);
-            hierhead = static_cast<uint32_t>(a1Value);
+            const uint64_t node = call.reg64(a1);
+            hierhead = static_cast<uint32_t>(node);
             const uint64_t a3Value = call.reg64(a3);
             const uint64_t a0Value = call.reg64(a0);
             f[20] = f[12];
@@ -318,7 +318,7 @@ TMB_ROUTINE(0x12e390, "BlowUpCar__12FreewayTrainP9_hierheadifP8_fvector", calls,
             index = call.reg(s0);
             call.leave64(s1, a0Value);
             call.leave64(s2, a3Value);
-            call.leave64(s3, a1Value);
+            call.leave64(s3, node);
         }
     }
     else if (call.from != kLoop && !resumed)
@@ -677,7 +677,7 @@ TMB_ROUTINE(0x12e788, "finishExplosion__15FreewayTrainCarP8_fvectorb", calls, no
         const uint64_t freewayTrainCar = call.reg64(a0);
         const uint64_t vector = call.reg64(sp);
         as<FreewayTrainCarFinishExplosionFrame>(call.sp())->savedF20 = f[20];
-        const uint64_t a2Value = call.reg64(a2);
+        const uint64_t flip = call.reg64(a2);
         f[20] = 0;
         const uint32_t hierCsPool = as<FreewayTrainCar>(static_cast<uint32_t>(freewayTrainCar))->hier;
         // type: hierCsPool HierCsPool
@@ -689,7 +689,7 @@ TMB_ROUTINE(0x12e788, "finishExplosion__15FreewayTrainCarP8_fvectorb", calls, no
         call.leave(v0, hierCsPool);
         call.leave(v1, 2);
         call.leave64(a0, vector);
-        call.leave64(s0, a2Value);
+        call.leave64(s0, flip);
         call.leave64(s2, freewayTrainCar);
         freewayTrainCarSaved = call.reg(s2);
         call.leave64(s3, a1Value);

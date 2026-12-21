@@ -365,13 +365,13 @@ TMB_ROUTINE(0x121bd0, "TakeHit__12DestructibleP8_fvectorii", calls, none)
         {
             const uint64_t a1Value = call.reg64(a1);
             const uint64_t a3Value = call.reg64(a3);
-            const uint64_t a2Value = call.reg64(a2);
+            const uint64_t damage3 = call.reg64(a2);
             const uint64_t destructible = call.reg64(a0);
             const uint32_t game = sdata->game;
             const uint32_t health = as<Destructible>(static_cast<uint32_t>(destructible))->health;
             const uint32_t takeHitDat2 = game + 0x150560u;
             const uint32_t node = as<Destructible>(static_cast<uint32_t>(destructible))->node;
-            const uint32_t healthLeft = health - static_cast<uint32_t>(a2Value);
+            const uint32_t healthLeft = health - static_cast<uint32_t>(damage3);
             // type: takeHitDat2 TakeHitDat
             as<TakeHitDat>(takeHitDat2)->bounce = 0;
             as<TakeHitDat>(takeHitDat2)->healthLeft = healthLeft;
@@ -380,7 +380,7 @@ TMB_ROUTINE(0x121bd0, "TakeHit__12DestructibleP8_fvectorii", calls, none)
             a0Value2 = wide(word) & 0x3full;
             const uint64_t a0Value3 = a0Value2;
             destructible2 = destructible;
-            s1Value3 = a2Value;
+            s1Value3 = damage3;
             takeHitDat = takeHitDat2;
             const uint64_t s3Value3 = a3Value;
             const uint64_t s4Value3 = a1Value;
@@ -667,7 +667,7 @@ TMB_ROUTINE(0x125028, "GenericTakeHit__12DestructibleP8_fvectoriiii", calls, non
     {
         {
             const uint64_t a0Value = call.reg64(a0);
-            const uint64_t a2Value = call.reg64(a2);
+            const uint64_t health4 = call.reg64(a2);
             destructNode = element<&GameData::shellDestructibles>(static_cast<uint32_t>(a0Value) + 0x10);
             const uint32_t game = sdata->game;
             // type: destructNode DestructNode
@@ -682,7 +682,7 @@ TMB_ROUTINE(0x125028, "GenericTakeHit__12DestructibleP8_fvectoriiii", calls, non
             const uint32_t stageCountMinus1 = stageCount - 0x1;
             as<DestructibleGenericTakeHitFrame>(call.sp())->damage = call.reg(t1);
             v0Value2 = static_cast<int64_t>(wide(a0Value3)) < static_cast<int64_t>(wide(stageCountMinus1));
-            const uint64_t s1Value = a2Value;
+            const uint64_t s1Value = health4;
             const uint64_t s3Value2 = a0Value;
             self = static_cast<uint32_t>(s3Value2);
             damagePerStageSaved = damagePerStage;
@@ -1398,16 +1398,16 @@ TMB_ROUTINE(0x1212d0, "AddDestruct__13DestructiblesiP9_hierheadP8_fvectorPA3_f",
         {
             const uint64_t a0Value = call.reg64(a0);
             const uint64_t t0Value = call.reg64(t0);
-            const uint64_t a2Value = call.reg64(a2);
-            const uint64_t a3Value = call.reg64(a3);
+            const uint64_t node = call.reg64(a2);
+            const uint64_t pos = call.reg64(a3);
             const uint32_t s1Value = static_cast<uint32_t>(a0Value) + 0x18000u;
             const uint32_t shellDestructibles = element<&GameData::shellDestructibles>(s1Value + 0x3d54);
             v0Value2 = static_cast<int64_t>(wide(shellDestructibles)) < 1500;
             const uint64_t a1Value = call.reg64(a1);
             const uint64_t s0Value = a1Value;
-            const uint64_t s2Value = a3Value;
+            const uint64_t s2Value = pos;
             fvector = static_cast<uint32_t>(s2Value);
-            const uint64_t s4Value = a2Value;
+            const uint64_t s4Value = node;
             const uint64_t s5Value2 = t0Value;
             const uint64_t s6Value = a0Value;
             self = static_cast<uint32_t>(s6Value);
@@ -3152,13 +3152,13 @@ TMB_ROUTINE(0x121dc0, "DoEffect__12DestructibleP8_fvectoriiP9_hierheadii", calls
     {
         {
             const uint32_t game = sdata->game;
-            const uint64_t a2Value = call.reg64(a2);
+            const uint64_t damage = call.reg64(a2);
             const uint64_t a1Value = call.reg64(a1);
             as<DestructibleDoEffectFrame>(call.sp())->by = call.reg(a3);
             const uint64_t a0Value = call.reg64(a0);
             const uint32_t index = call.sp() + offsetof(DestructibleDoEffectFrame, vehicleIndex);
             const uint32_t s7Value = game + 0x150560u;
-            const uint64_t t0Value = call.reg64(t0);
+            const uint64_t node24 = call.reg64(t0);
             const uint64_t t1Value = call.reg64(t1);
             const uint64_t a3Value = call.reg64(a3);
             as<DestructibleDoEffectFrame>(call.sp())->savedF24 = f[24];
@@ -3174,8 +3174,8 @@ TMB_ROUTINE(0x121dc0, "DoEffect__12DestructibleP8_fvectoriiP9_hierheadii", calls
             const uint64_t s1Value13 = a0Value;
             self = static_cast<uint32_t>(s1Value13);
             const uint64_t s3Value7 = a1Value;
-            const uint64_t s4Value26 = t0Value;
-            const uint64_t s5Value = a2Value;
+            const uint64_t s4Value26 = node24;
+            const uint64_t s5Value = damage;
             call.leave64(v0, 0x150560ull);
             call.leave(v1, game);
             call.leave(a0, game);

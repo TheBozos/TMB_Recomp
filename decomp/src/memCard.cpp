@@ -394,7 +394,7 @@ TMB_ROUTINE(0x1dd990, "getFileAttr__10MemoryCardPc", calls, v0)
         call.open64(0x70, {{s0, 0x50}, {ra, 0x60}});
         {
             const uint32_t sp = call.sp();
-            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t name = call.reg64(a1);
             const uint64_t a0Value = call.reg64(a0);
             const uint32_t a0Value2 = call.read<uint32_t>(static_cast<uint32_t>(a0Value) + memp_port);
             const uint32_t a1Value2 = call.read<uint32_t>(static_cast<uint32_t>(a0Value) + memp_slot);
@@ -402,7 +402,7 @@ TMB_ROUTINE(0x1dd990, "getFileAttr__10MemoryCardPc", calls, v0)
             call.leave(v0, 0xd);
             call.leave(a0, a0Value2);
             call.leave(a1, a1Value2);
-            call.leave64(a2, a1Value);
+            call.leave64(a2, name);
             call.leave(a3, 0);
             call.leave(t0, 1);
             call.leave(t1, sp);
@@ -445,14 +445,14 @@ TMB_ROUTINE(0x1dd928, "doesFileExist__10MemoryCardPc", calls, v0)
     case 0:
         call.open64(0x70, {{s0, 0x50}, {ra, 0x60}});
         {
-            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t name = call.reg64(a1);
             const uint64_t a0Value = call.reg64(a0);
             const uint32_t t1Value = call.sp();
             const uint32_t a0Value2 = call.read<uint32_t>(static_cast<uint32_t>(a0Value) + memp_port);
             const uint32_t a1Value2 = call.read<uint32_t>(static_cast<uint32_t>(a0Value) + memp_slot);
             call.leave(a0, a0Value2);
             call.leave(a1, a1Value2);
-            call.leave64(a2, a1Value);
+            call.leave64(a2, name);
             call.leave(a3, 0);
             call.leave(t0, 1);
             call.leave(t1, t1Value);
@@ -825,12 +825,12 @@ TMB_ROUTINE(0x1ddd08, "readSaveDataSinglePlayer__10MemoryCardP14MemoryCardData",
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         {
             const uint64_t a0Value = call.reg64(a0);
-            const uint64_t a1Value = call.reg64(a1);
-            memoryCardData = static_cast<uint32_t>(a1Value);
-            call.leave64(a0, a1Value);
+            const uint64_t data2 = call.reg64(a1);
+            memoryCardData = static_cast<uint32_t>(data2);
+            call.leave64(a0, data2);
             call.leave(a1, 0);
             call.leave(a2, 0x10);
-            call.leave64(s0, a1Value);
+            call.leave64(s0, data2);
             call.leave64(s1, a0Value);
         }
         if (call.callGuest(8, memp_memset, kCleared))
@@ -871,7 +871,7 @@ TMB_ROUTINE(0x1dcfe0, "getCardInfo__10MemoryCardPi", calls, v0)
     case 0:
         call.open64(0x40, {{s1, 0x20}, {s0, 0x10}, {ra, 0x30}});
         {
-            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t free = call.reg64(a1);
             const uint32_t a2Value = call.sp();
             const uint32_t t0Value = call.sp() + offsetof(MemoryCardGetCardInfoFrame, cardFormat);
             const uint64_t a0Value = call.reg64(a0);
@@ -880,7 +880,7 @@ TMB_ROUTINE(0x1dcfe0, "getCardInfo__10MemoryCardPi", calls, v0)
             call.leave(a0, a0Value2);
             call.leave(a1, a1Value2);
             call.leave(a2, a2Value);
-            call.leave64(a3, a1Value);
+            call.leave64(a3, free);
             call.leave(t0, t0Value);
             call.leave64(s0, a0Value);
             call.leave(s1, 1);
@@ -1454,13 +1454,13 @@ TMB_ROUTINE(0x1ddbc8, "getUserDirectoryListing__10MemoryCardPA31_cPi", calls, v0
         call.open64(0x60, {{s1, 0x30}, {s2, 0x40}, {s0, 0x20}, {ra, 0x50}});
         // type: a2 IntCell
         {
-            const uint64_t a2Value = call.reg64(a2);
-            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t count = call.reg64(a2);
+            const uint64_t names = call.reg64(a1);
             const uint64_t a0Value = call.reg64(a0);
-            as<IntCell>(static_cast<uint32_t>(a2Value))->value = 0;
+            as<IntCell>(static_cast<uint32_t>(count))->value = 0;
             call.leave64(s0, a0Value);
-            call.leave64(s1, a2Value);
-            call.leave64(s2, a1Value);
+            call.leave64(s1, count);
+            call.leave64(s2, names);
         }
         if (call.callGuest(8, memp_checkMemoryCardStatus, kStatus))
             return;

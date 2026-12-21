@@ -440,9 +440,9 @@ TMB_ROUTINE(0x19e2d8, "uiSetPov__Fib", calls, none)
     constexpr uint32_t kSetPov = 0x18f658;
     uint32_t *f = call.ctx->fu;
     {
-        const uint64_t a1Value = call.reg64(a1);
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t point = a1Value != 0 ? static_cast<uint32_t>(a1Value) : static_cast<uint32_t>(a0Value);
+        const uint64_t other = call.reg64(a1);
+        const uint64_t point2 = call.reg64(a0);
+        const uint32_t point = other != 0 ? static_cast<uint32_t>(other) : static_cast<uint32_t>(point2);
         const uint32_t offset = point << 2;
         const uint32_t v1Value = sym::pov_x + offset;
         const uint32_t a0Value2 = sym::pov_z + offset;
@@ -453,7 +453,7 @@ TMB_ROUTINE(0x19e2d8, "uiSetPov__Fib", calls, none)
         f[13] = element<&GameData::pov_y>(v0Value);
         call.leave(v0, v0Value);
         call.leave(v1, v1Value);
-        call.jumpGuest(kSetPov, {argIn(a0, a0Value2), argIn(a1, a1Value2), argIn64(a2, a0Value)});
+        call.jumpGuest(kSetPov, {argIn(a0, a0Value2), argIn(a1, a1Value2), argIn64(a2, point2)});
     }
 }
 
@@ -479,7 +479,7 @@ TMB_ROUTINE(0x19de38, "blankSliders__Fi", calls, none)
         {
             const uint32_t shell2 = sdata->shell;
             call.write<uint32_t>(call.sp() + kF20, f[20]);
-            const uint64_t a0Value = call.reg64(a0);
+            const uint64_t keep = call.reg64(a0);
             const uint32_t atValue = kAway;
             f[20] = kAway;
             const uint32_t switchNode = element<&ShellInfo::switches>(shell2 + 0x320).item[2];
@@ -487,7 +487,7 @@ TMB_ROUTINE(0x19de38, "blankSliders__Fi", calls, none)
             call.leave(v0, shell2);
             call.leave(a0, switchNode);
             call.leave(a1, 0);
-            call.leave64(s0, a0Value);
+            call.leave64(s0, keep);
         }
         if (call.callGuest(8, kSetSwitch, kFirst))
             return;
@@ -898,13 +898,13 @@ TMB_ROUTINE(0x19c140, "textShake__FiPi", calls, none)
     {
         call.open64(0x50, {{s3, 0x30}, {s1, 0x10}, {s0, 0}, {s2, 0x20}, {ra, 0x40}});
         {
-            const uint64_t a0Value = call.reg64(a0);
-            const uint64_t a1Value = call.reg64(a1);
-            intCell = static_cast<uint32_t>(a1Value);
+            const uint64_t row = call.reg64(a0);
+            const uint64_t columns = call.reg64(a1);
+            intCell = static_cast<uint32_t>(columns);
             call.leave(a0, 1);
             call.leave(a1, 100);
-            call.leave64(s1, a1Value);
-            call.leave64(s3, a0Value);
+            call.leave64(s1, columns);
+            call.leave64(s3, row);
         }
         if (call.callGuest(8, kRand, kRolled))
             return;
@@ -3090,7 +3090,7 @@ TMB_ROUTINE(0x19ded0, "levelLoadCharBlurb__Fiif", calls, none)
 {
     uint32_t asInt;
     uint32_t levelLoadCharBlurbJumps;
-    uint32_t v0Value;
+    uint32_t levelBelow21;
     uint64_t v0Value2;
     uint32_t v1Value3;
     uint32_t v1Value5;
@@ -3102,6 +3102,7 @@ TMB_ROUTINE(0x19ded0, "levelLoadCharBlurb__Fiif", calls, none)
     {
         kFontSetColor = 0x1c4258, kFontSpritePrintCentered = 0x1c4568, kFontSetCharSizesInSubPixels = 0x1c4700, kFontSetCursorAtSubPixel = 0x1c47b8, kPrintf = 0x21d1c8, kInvalidReported = 0x19df8c, kColoured = 0x19e07c, kSized = 0x19e0a0, kCursorSet = 0x19e0d0, kLinePrinted = 0x19e0e4, kCopyUnaligned = 0x19dfc0, kCopy = 0x19e034, kLine = 0x19e0c0
     };
+    uint32_t pageSaved = call.reg(s7); // what s7 holds (a resume re-enters here)
     uint32_t blurb = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -3130,24 +3131,25 @@ TMB_ROUTINE(0x19ded0, "levelLoadCharBlurb__Fiif", calls, none)
     }
     call.open64(0xc90, {{s7, 0xc70}, {s0, 0xc00}, {ra, 0xc80}, {s6, 0xc60}, {s5, 0xc50}, {s4, 0xc40}, {s3, 0xc30}, {s2, 0xc20}});
     {
-        const uint64_t a1Value = call.reg64(a1);
-        const uint64_t a0Value = call.reg64(a0);
-        v0Value = a0Value < 0x15ull;
+        const uint64_t page = call.reg64(a1);
+        const uint64_t level = call.reg64(a0);
+        levelBelow21 = level < 0x15ull;
         asInt = bozo::ps2f::toInt(f[12]);
         f[0] = asInt;
         const uint32_t a1Value2 = asInt;
         as<LevelLoadCharBlurbFrame>(call.sp())->savedS1 = call.reg64(s1);
-        call.leave(v0, v0Value);
+        call.leave(v0, levelBelow21);
         call.leave(a1, a1Value2);
         call.leave(a2, 0x13);
         call.leave(a3, 0xfffffffcu);
         call.leave(t0, 3);
         call.leave(t1, 0x12);
-        call.leave64(s0, a0Value);
+        call.leave64(s0, level);
         blurb = call.reg(s0);
-        call.leave64(s7, a1Value);
+        call.leave64(s7, page);
+        pageSaved = call.reg(s7);
     }
-    if (wide(v0Value) == 0)
+    if (wide(levelBelow21) == 0)
         goto invalid;
     {
         const uint32_t v1Value = blurb << 2;
@@ -3311,7 +3313,7 @@ sized:
     call.leave(v1, 0x18);
     call.leave(v0, 0x180);
     call.leave64(v0, bozo::mult(ctx->hi1, ctx->lo1, blurb, 0x180u));
-    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s7), 0x18u));
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, pageSaved, 0x18u));
     {
         const uint32_t v1Value4 = call.reg(v1) + call.reg(v0);
         const uint32_t s0Value2 = v1Value4 + call.sp();
@@ -5501,6 +5503,7 @@ TMB_ROUTINE(0x19cef8, "displayWarning__Fi", calls, none)
     {
         kFontSetColor = 0x1c4258, kFontSetSize = 0x1c4330, kFontSpritePrintCentered = 0x1c4568, kFontSetCharSizesInSubPixels = 0x1c4700, kFontSetCursorAtSubPixel = 0x1c47b8, kPrintf = 0x21d1c8, kSizeSet = 0x19cf6c, kColourSet = 0x19cf88, kCarSized = 0x19d018, kCarLine1At = 0x19d028, kCarLine1Printed = 0x19d034, kCarLine2At = 0x19d044, kCarLine2Printed = 0x19d050, kCarLine3At = 0x19d068, kTeamSized = 0x19d0d4, kTeamLine1At = 0x19d0e4, kTeamLine1Printed = 0x19d0f0, kTeamLine2At = 0x19d100, kLastLinePrinted = 0x19d10c, kPad2Sized = 0x19d178, kPad2Line1At = 0x19d188, kPad2Line1Printed = 0x19d198, kNoPadSized = 0x19d204, kNoPadLine1At = 0x19d214, kNoPadLine1Printed = 0x19d224, kMultitapSized = 0x19d29c, kMultitapLine1At = 0x19d2ac, kMultitapLine1Printed = 0x19d2bc, kMultitapLine2At = 0x19d2cc, kMultitapLine2Printed = 0x19d2dc, kP1UnpluggedSized = 0x19d348, kP1UnpluggedLine1At = 0x19d358, kP1UnpluggedLine1Printed = 0x19d368, kP2UnpluggedSized = 0x19d3d4, kP2UnpluggedLine1At = 0x19d3e4, kP2UnpluggedLine1Printed = 0x19d3f4, kP3UnpluggedSized = 0x19d460, kP3UnpluggedLine1At = 0x19d470, kP3UnpluggedLine1Printed = 0x19d480, kP4UnpluggedSized = 0x19d4ec, kP4UnpluggedLine1At = 0x19d4fc, kP4UnpluggedLine1Printed = 0x19d50c, kPressAnySized = 0x19d578, kPressAnyLine1At = 0x19d588, kPressAnyLine1Printed = 0x19d598, kSuburbsSized = 0x19d604, kSuburbsLine1At = 0x19d614, kSuburbsLine1Printed = 0x19d624, kSuburbsLine2At = 0x19d634, kSuburbsLine2Printed = 0x19d644, kSnowyKillsSized = 0x19d6b0, kSnowyKillsLine1At = 0x19d6c0, kSnowyKillsLine1Printed = 0x19d6d0, kSnowyKillsLine2At = 0x19d6e0, kSnowyKillsLine2Printed = 0x19d6f0, kWarhawkSized = 0x19d75c, kWarhawkLine1At = 0x19d76c, kWarhawkLine1Printed = 0x19d77c, kWarhawkLine2At = 0x19d78c, kWarhawkLine2Printed = 0x19d79c, kHighwayLoopSized = 0x19d808, kHighwayLoopLine1At = 0x19d818, kHighwayLoopLine1Printed = 0x19d828, kHighwayLoopLine2At = 0x19d838, kHighwayLoopLine2Printed = 0x19d848, kSnowyRoadsSized = 0x19d8b4, kSnowyRoadsLine1At = 0x19d8c4, kSnowyRoadsLine1Printed = 0x19d8d4, kSnowyRoadsLine2At = 0x19d8e4, kSnowyRoadsLine2Printed = 0x19d8f4, kSkyscrapersSized = 0x19d960, kSkyscrapersLine1At = 0x19d970, kSkyscrapersLine1Printed = 0x19d980, kSkyscrapersLine2At = 0x19d990, kSkyscrapersLine2Printed = 0x19d9a0, kDowntownSized = 0x19da0c, kDowntownLine1At = 0x19da1c, kDowntownLine1Printed = 0x19da2c, kDowntownLine2At = 0x19da3c, kDowntownLine2Printed = 0x19da4c, kJunkyardSized = 0x19dab8, kJunkyardLine1At = 0x19dac8, kJunkyardLine1Printed = 0x19dad8, kJunkyardLine2At = 0x19dae8, kJunkyardLine2Printed = 0x19daf8, kJunkyardKillsSized = 0x19db64, kJunkyardKillsLine1At = 0x19db74, kJunkyardKillsLine1Printed = 0x19db84, kJunkyardKillsLine2At = 0x19db94, kJunkyardKillsLine2Printed = 0x19dba4, kDriveInKillsSized = 0x19dc10, kDriveInKillsLine1At = 0x19dc20, kDriveInKillsLine1Printed = 0x19dc30, kDriveInKillsLine2At = 0x19dc40, kDriveInKillsLine2Printed = 0x19dc50, kP1TurnSized = 0x19dcbc, kP1TurnLine1At = 0x19dccc, kP1TurnLine1Printed = 0x19dcdc, kP2TurnSized = 0x19dd48, kP2TurnLine1At = 0x19dd58, kP2TurnLine1Printed = 0x19dd68, kNothingOrInvalid = 0x19dd7c
     };
+    uint32_t messageSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -5704,7 +5707,7 @@ TMB_ROUTINE(0x19cef8, "displayWarning__Fi", calls, none)
     }
     call.open64(0x80, {{s2, 0x40}, {s3, 0x50}, {s1, 0x30}, {s0, 0x20}, {ra, 0x60}});
     {
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t message = call.reg64(a0);
         as<DisplayWarningFrame>(call.sp())->savedF21 = f[21];
         as<DisplayWarningFrame>(call.sp())->savedF20 = f[20];
         call.leave(v0, 0x4f0000);
@@ -5712,7 +5715,8 @@ TMB_ROUTINE(0x19cef8, "displayWarning__Fi", calls, none)
         call.leave(a3, 0x4ec6c0u);
         call.leave(s0, 0xc);
         call.leave(s1, 0xd);
-        call.leave64(s2, a0Value);
+        call.leave64(s2, message);
+        messageSaved = call.reg(s2);
         call.leave(s3, 0x122);
     }
     {
@@ -5748,7 +5752,7 @@ colourSet:
             goto invalid;
     }
     {
-        const uint32_t v1Value = call.reg(s2) << 2;
+        const uint32_t v1Value = messageSaved << 2;
         const uint32_t v0Value2 = call.reg(v0) - 0x3630;
         const uint32_t v1Value2 = v1Value + v0Value2;
         displayWarningJumps = element<&GameConst::displayWarningJumps>(v1Value2);

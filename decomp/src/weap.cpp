@@ -718,17 +718,17 @@ TMB_ROUTINE(0x1ba6c8, "CreateFire__7WeaponsP8_fvectorfiT1f", calls, none)
                     weapons = call.reg64(a0);
                     as<WeaponsCreateFireFrame>(call.sp())->savedF20 = f[20];
                     const uint32_t weapons2 = static_cast<uint32_t>(weapons) + 0x8000;
-                    const uint64_t a2Value = call.reg64(a2);
+                    const uint64_t kind = call.reg64(a2);
                     const uint64_t fvector = call.reg64(a1);
-                    const uint64_t a3Value = call.reg64(a3);
+                    const uint64_t dir = call.reg64(a3);
                     f[20] = f[13];
                     v1Value = as<Weapons>(weapons2 - 0x8000)->fires[0].inUse;
                     const uint32_t v1Value2 = v1Value;
                     const uint64_t t0Value = weapons;
-                    const uint64_t t1Value = a2Value;
+                    const uint64_t t1Value = kind;
                     const uint64_t s0Value = fvector;
                     fvectorSaved = static_cast<uint32_t>(s0Value);
-                    const uint64_t s1Value = a3Value;
+                    const uint64_t s1Value = dir;
                     call.leave(v0, weapons2);
                     call.leave(v1, v1Value2);
                     call.leave64(a2, 0ull);
@@ -832,15 +832,15 @@ TMB_ROUTINE(0x1b7200, "ComputeReflection__7WeaponsP6WeaponP8_fvectorT2", calls, 
         {
             {
                 const uint32_t difference = call.sp();
-                const uint64_t a3Value = call.reg64(a3);
-                const uint64_t a2Value = call.reg64(a2);
+                const uint64_t out = call.reg64(a3);
+                const uint64_t normal2 = call.reg64(a2);
                 const uint32_t weapon = call.reg(a1);
                 const uint32_t rhs = weapon + 0x80;
                 const uint32_t model = as<Weapon>(weapon)->model;
                 const uint32_t modelPlus16 = model + 0x10;
-                const uint64_t s0Value = a2Value;
+                const uint64_t s0Value = normal2;
                 fvector = static_cast<uint32_t>(s0Value);
-                const uint64_t s1Value = a3Value;
+                const uint64_t s1Value = out;
                 call.leave(v0, model);
                 call.leave(a0, difference);
                 call.leave(a1, modelPlus16);
@@ -3561,7 +3561,7 @@ TMB_ROUTINE(0x1b7590, "CreateStaticWeapon__7WeaponsiP7VehicleT2P8_fvectorT4i", c
     uint32_t homingFactor;
     uint32_t weapon;
     uint32_t inUse;
-    uint32_t v0Value;
+    uint32_t weaponTypeBelow36;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, s0 = 16, s1 = 17, s2 = 18, s3 = 19,
@@ -3603,21 +3603,21 @@ TMB_ROUTINE(0x1b7590, "CreateStaticWeapon__7WeaponsiP7VehicleT2P8_fvectorT4i", c
     call.open64(0xa0, {{s4, 0x40}, {s7, 0x70}, {s3, 0x30}, {s2, 0x20}, {s0, 0x0}, {ra, 0x80}, {s6, 0x60}, {s5, 0x50},
                        {s1, 0x10}});
     {
-        const uint64_t a1Value = call.reg64(a1);
-        const uint64_t t1Value = call.reg64(t1);
+        const uint64_t weaponType = call.reg64(a1);
+        const uint64_t angles = call.reg64(t1);
         const uint64_t vehicle = call.reg64(a2);
         // type: vehicle Vehicle
-        const uint64_t t0Value = call.reg64(t0);
-        v0Value = a1Value < 0x24ull;
+        const uint64_t position = call.reg64(t0);
+        weaponTypeBelow36 = weaponType < 0x24ull;
         as<WeaponsCreateStaticWeaponFrame>(call.sp())->savedF20 = f[20];
-        call.leave(v0, v0Value);
+        call.leave(v0, weaponTypeBelow36);
         call.leave(s0, 0);
-        call.leave64(s2, t0Value);
+        call.leave64(s2, position);
         call.leave64(s3, vehicle);
-        call.leave64(s4, a1Value);
-        call.leave64(s7, t1Value);
+        call.leave64(s4, weaponType);
+        call.leave64(s7, angles);
     }
-    if (wide(v0Value) == 0)
+    if (wide(weaponTypeBelow36) == 0)
         goto L_1b77a0;
     {
         const uint32_t v1Value = call.reg(s4) << 2;
@@ -6423,7 +6423,7 @@ TMB_ROUTINE(0x1b72f0, "CreateWeapon__7WeaponsiP7VehicleT2P8_fvector", calls, non
     uint32_t dropped;
     uint32_t weapon;
     uint32_t inUse;
-    uint32_t v0Value;
+    uint32_t weaponKindBelow36;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, sp = 29, ra = 31
@@ -6470,18 +6470,18 @@ TMB_ROUTINE(0x1b72f0, "CreateWeapon__7WeaponsiP7VehicleT2P8_fvector", calls, non
     }
     call.open64(0xb0, {{s4, 0x60}, {s1, 0x30}, {s0, 0x20}, {ra, 0x90}, {s6, 0x80}, {s5, 0x70}, {s3, 0x50}, {s2, 0x40}});
     {
-        const uint64_t a1Value = call.reg64(a1);
-        const uint64_t a2Value = call.reg64(a2);
-        v0Value = a1Value < 0x24ull;
+        const uint64_t weaponKind = call.reg64(a1);
+        const uint64_t owner = call.reg64(a2);
+        weaponKindBelow36 = weaponKind < 0x24ull;
         as<WeaponsCreateWeaponFrame>(call.sp())->savedF20 = f[20];
-        call.leave(v0, v0Value);
+        call.leave(v0, weaponKindBelow36);
         call.leave(s0, 0);
-        call.leave64(s1, a2Value);
+        call.leave64(s1, owner);
         vehicle = call.reg(s1);
-        call.leave64(s4, a1Value);
+        call.leave64(s4, weaponKind);
         kind = call.reg(s4);
     }
-    if (wide(v0Value) == 0)
+    if (wide(weaponKindBelow36) == 0)
         goto sounded;
     {
         const uint32_t v1Value = kind << 2;
@@ -6809,12 +6809,12 @@ TMB_ROUTINE(0x1ba050, "DecrementWeaponCount__7WeaponsP7Vehiclei", calls, none)
         const uint64_t vehicle = call.reg64(a1);
         const uint32_t launcherWeapon = as<Vehicle>(static_cast<uint32_t>(vehicle))->launcherWeapon;
         v0Value = static_cast<int64_t>(wide(launcherWeapon)) < 9;
-        const uint64_t a2Value = call.reg64(a2);
+        const uint64_t kind2 = call.reg64(a2);
         call.leave(v0, v0Value);
         call.leave(v1, launcherWeapon);
         call.leave64(s0, vehicle);
         vehicleSaved = call.reg(s0);
-        call.leave64(s1, a2Value);
+        call.leave64(s1, kind2);
         kind = call.reg(s1);
         call.leave(s3, 0);
     }
@@ -16162,7 +16162,7 @@ TMB_ROUTINE(0x1b9b68, "DetonateWeapon__7WeaponsP6Weaponf", calls, none)
         const uint32_t v0Value = game + 0x1b0000u;
         const uint64_t a0Value = call.reg64(a0);
         as<WeaponsDetonateWeaponFrame>(call.sp())->savedF20 = f[20];
-        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t weapon4 = call.reg64(a1);
         f[20] = f[12];
         as<WeaponsDetonateWeaponFrame>(call.sp())->savedF22 = f[22];
         as<WeaponsDetonateWeaponFrame>(call.sp())->savedF21 = f[21];
@@ -16171,7 +16171,7 @@ TMB_ROUTINE(0x1b9b68, "DetonateWeapon__7WeaponsP6Weaponf", calls, none)
         call.leave(v0, 0x14);
         call.leave(v1, level);
         call.leave(a2, game);
-        call.leave64(s0, a1Value);
+        call.leave64(s0, weapon4);
         weapon = call.reg(s0);
         call.leave(s3, 0);
         car = call.reg(s3);

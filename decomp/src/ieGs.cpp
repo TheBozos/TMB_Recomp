@@ -762,17 +762,17 @@ TMB_ROUTINE(0x1d6848, "ieGsSetHalfOffsetDc__24IncognitoEntertainmentGSiPQ224Inco
     call.open64(0x80, {{s5, 0x50}, {s6, 0x60}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {s4, 0x40}, {s3, 0x30}, {ra, 0x70}});
     {
         const uint64_t a0Value = call.reg64(a0);
-        const uint64_t a3Value = call.reg64(a3);
-        const uint64_t t0Value = call.reg64(t0);
+        const uint64_t frame = call.reg64(a3);
+        const uint64_t halfOff = call.reg64(t0);
         const uint64_t a2Value = call.reg64(a2);
-        const uint64_t a1Value = call.reg64(a1);
-        const uint32_t s4Value = static_cast<uint32_t>(a1Value) + 0x200;
-        call.leave64(s0, a1Value);
+        const uint64_t view = call.reg64(a1);
+        const uint32_t s4Value = static_cast<uint32_t>(view) + 0x200;
+        call.leave64(s0, view);
         call.leave64(s1, a2Value);
-        call.leave64(s2, t0Value);
+        call.leave64(s2, halfOff);
         call.leave(s4, s4Value);
         call.leave64(s5, a0Value);
-        call.leave64(s6, a3Value);
+        call.leave64(s6, frame);
     }
     if (call.callGuest(8, kViewGetDef, kAfterViewGetDef)) return;
 afterViewGetDef:

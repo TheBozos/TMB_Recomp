@@ -304,11 +304,11 @@ TMB_ROUTINE(0x1c3570, "fileStringCompare__FPcT0", calls, v0)
     if (call.from != kNext)
     {
         {
-            const uint64_t a0Value = call.reg64(a0);
-            const uint32_t v0Value = static_cast<uint32_t>(a0Value);
+            const uint64_t first = call.reg64(a0);
+            const uint32_t v0Value = static_cast<uint32_t>(first);
             call.leave(v0, v0Value);
             call.leave(a2, 0);
-            call.leave64(a3, a0Value);
+            call.leave64(a3, first);
         }
     }
     for (;;)
@@ -1691,17 +1691,17 @@ TMB_ROUTINE(0x1c3148, "fileCdSearchFile__FP10sceCdlFILEPCc", calls, none)
     {
         {
             const uint32_t fpValue = call.sp() + offsetof(FileCdSearchFileFrame, restDefault);
-            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t path = call.reg64(a1);
             // cdFileSystemToc;
             const uint64_t s4Value = call.reg64(sp);
-            const uint64_t a0Value = call.reg64(a0);
-            const uint64_t a1Value2 = static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(static_cast<uint32_t>(a1Value))));
+            const uint64_t file = call.reg64(a0);
+            const uint64_t a1Value2 = static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(static_cast<uint32_t>(path))));
             as<FileCdSearchFileFrame>(call.sp())->enteredDirectory = 0;
             a1Value5 = a1Value2;
-            const uint64_t s3Value = a0Value;
+            const uint64_t s3Value = file;
             sceCdlFILE = static_cast<uint32_t>(s3Value);
             const uint64_t s4Value5 = s4Value;
-            const uint64_t s7Value2 = a1Value;
+            const uint64_t s7Value2 = path;
             call.leave(v0, 0x5c);
             call.leave64(a1, a1Value5);
             call.leave64(s3, s3Value);

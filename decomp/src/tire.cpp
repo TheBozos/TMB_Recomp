@@ -201,14 +201,14 @@ TMB_ROUTINE(0x18b6b8, "tireIsDrivableSlope__7VehicleP8_fvector", calls, v0)
     case 0:
         call.open64(kFrame, {{s2, 0x30}, {s0, 0x10}, {s1, 0x20}, {ra, 0x40}});
         {
-            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t normal = call.reg64(a1);
             const uint64_t a0Value = call.reg64(a0);
             self = static_cast<uint32_t>(a0Value);
             const uint32_t destination = call.sp();
             call.leave(a0, destination);
             call.leave64(s0, a0Value);
             call.leave(s1, 1);
-            call.leave64(s2, a1Value);
+            call.leave64(s2, normal);
         }
         if (call.callGuest(8, kCopyVector, kCopied))
             return;

@@ -417,8 +417,8 @@ TMB_ROUTINE(0x1e9bc0, "pktAddVu1Obj__FP9Vu1DmaPktP6QwDataP11_hierobjecti", calls
     call.open64(0xc0, {{s7, 0xa0}, {s5, 0x80}, {s3, 0x60}, {s2, 0x50}, {s1, 0x40}, {s0, 0x30}, {ra, 0xb0}, {s6, 0x90}, {s4, 0x70}});
     {
         // type: hierScratchpad3 HierScratchpad
-        const uint64_t a1Value = call.reg64(a1);
-        const uint64_t a2Value = call.reg64(a2);
+        const uint64_t extra2 = call.reg64(a1);
+        const uint64_t obj = call.reg64(a2);
         const uint64_t vu1DmaPkt = call.reg64(a0);
         const uint32_t hierExtraBlock = as<HierScratchpad>(0x70000000u)->extraBlock;
         // type: hierExtraBlock HierExtraBlock
@@ -427,11 +427,11 @@ TMB_ROUTINE(0x1e9bc0, "pktAddVu1Obj__FP9Vu1DmaPktP6QwDataP11_hierobjecti", calls
         call.leave(v0, 0x70000000u);
         call.leave(a0, animState);
         call.leave64(s0, vu1DmaPkt);
-        call.leave64(s1, a2Value);
+        call.leave64(s1, obj);
         call.leave(s2, 1);
         call.leave(s3, 0);
         call.leave(s4, hierExtraBlock);
-        call.leave64(s5, a1Value);
+        call.leave64(s5, extra2);
         call.leave(s6, cursor);
         call.leave(s7, 0);
     }

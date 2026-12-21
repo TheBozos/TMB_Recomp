@@ -136,9 +136,9 @@ TMB_ROUTINE(0x1097c8, "attractGetCenterOfGroup__15AttractorPointsP8_fvectori", c
                 const uint32_t attractGroup = element<&AttractorPoints::groups>(a0Value + 0x8);
                 // type: attractGroup AttractGroup
                 rotation = as<AttractGroup>(attractGroup)->rotation;
-                const uint64_t a1Value = call.reg64(a1);
+                const uint64_t center2 = call.reg64(a1);
                 attractGroupSaved = attractGroup;
-                const uint64_t s2Value = a1Value;
+                const uint64_t s2Value = center2;
                 fvector = static_cast<uint32_t>(s2Value);
                 call.leave(v0, rotation);
                 call.leave(a0, a0Value);
@@ -276,7 +276,7 @@ TMB_ROUTINE(0x108e78, "attractGetClosestGroupToTestPoint__15AttractorPointsP8_fv
             const uint32_t game = sdata->game + 0x1b0000;
             // type: game TheGame 0x1b0000
             const uint64_t a0Value = call.reg64(a0);
-            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t point = call.reg64(a1);
             as<AttractorPointsAttractGetClosestGroupToTestPointFrame>(call.sp())->savedF20 = f[20];
             f[20] = kFar;
             const uint32_t count = fieldAt<&TheGame::attractNumGroups>(static_cast<uint32_t>(a0Value) + 0x250);
@@ -291,7 +291,7 @@ TMB_ROUTINE(0x108e78, "attractGetClosestGroupToTestPoint__15AttractorPointsP8_fv
             call.leave(s1, s1Value);
             call.leave(s2, 0);
             call.leave64(s3, a0Value);
-            call.leave64(s4, a1Value);
+            call.leave64(s4, point);
         }
         if (static_cast<int32_t>(s1Value) <= 0)
         {
@@ -943,12 +943,12 @@ TMB_ROUTINE(0x109ae8, "attractGetNumGroupsFromPlayer__15AttractorPointsiP8_fvect
     }
     call.open64(0x40, {{s0, 0}, {s2, 0x20}, {s1, 0x10}, {ra, 0x30}});
     {
-        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t group2 = call.reg64(a1);
         a2Value = call.reg64(a2);
         const uint64_t a0Value = call.reg64(a0);
         self = static_cast<uint32_t>(a0Value);
         call.leave64(a1, a2Value);
-        call.leave64(s0, a1Value);
+        call.leave64(s0, group2);
         group = call.reg(s0);
         call.leave64(s1, a0Value);
         call.leave(s2, 0);
@@ -1081,11 +1081,11 @@ TMB_ROUTINE(0x108c60, "attractGetGroupTestPointIsIn__15AttractorPointsP8_fvector
         const uint64_t a0Value = call.reg64(a0);
         as<AttractorPointsAttractGetGroupTestPointIsInFrame>(call.sp())->savedF20 = f[20];
         attractNumGroups = fieldAt<&TheGame::attractNumGroups>(static_cast<uint32_t>(a0Value) + 0x250);
-        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t point = call.reg64(a1);
         call.leave(a0, attractNumGroups);
         call.leave64(s2, a0Value);
         self = call.reg(s2);
-        call.leave64(s3, a1Value);
+        call.leave64(s3, point);
         fvector = call.reg(s3);
         call.leave(s5, 0);
         call.leave(s6, 0);
@@ -1301,7 +1301,7 @@ TMB_ROUTINE(0x108f90, "attractGetClosestPointInGroup__15AttractorPointsP8_fvecto
     call.open64(0xa0, {{s5, 0x60}, {s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s0, 0x10}, {ra, 0x80}, {s6, 0x70}, {s1, 0x20}});
     {
         const uint64_t a1Value = call.reg64(a1);
-        const uint64_t a2Value = call.reg64(a2);
+        const uint64_t group = call.reg64(a2);
         const uint64_t a0Value = call.reg64(a0);
         as<AttractorPointsAttractGetClosestPointInGroupFrame>(call.sp())->savedF20 = f[20];
         f[20] = 0x4c742400u; // 6.4e+07f
@@ -1312,7 +1312,7 @@ TMB_ROUTINE(0x108f90, "attractGetClosestPointInGroup__15AttractorPointsP8_fvecto
         call.leave(s1, attractPoints);
         call.leave64(s2, a0Value);
         self = call.reg(s2);
-        call.leave64(s3, a2Value);
+        call.leave64(s3, group);
         call.leave(s4, 0xffffffffu);
         call.leave64(s5, a1Value);
     }
@@ -1425,7 +1425,7 @@ TMB_ROUTINE(0x109080, "attractGetClosestPointInGroupWithPathToIt__15AttractorPoi
     call.open64(0x90, {{s5, 0x60}, {s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {ra, 0x70}, {s0, 0x10}});
     {
         const uint64_t a1Value = call.reg64(a1);
-        const uint64_t a2Value = call.reg64(a2);
+        const uint64_t group2 = call.reg64(a2);
         const uint64_t a0Value = call.reg64(a0);
         as<AttractorPointsAttractGetClosestPointInGroupWithPathToItFrame>(call.sp())->savedF20 = f[20];
         f[20] = 0x4c742400u; // 6.4e+07f
@@ -1436,7 +1436,7 @@ TMB_ROUTINE(0x109080, "attractGetClosestPointInGroupWithPathToIt__15AttractorPoi
         call.leave(s1, 0);
         call.leave64(s2, a0Value);
         self = call.reg(s2);
-        call.leave64(s3, a2Value);
+        call.leave64(s3, group2);
         call.leave(s4, 0xffffffffu);
         call.leave64(s5, a1Value);
     }
@@ -1623,8 +1623,8 @@ TMB_ROUTINE(0x109228, "attractGetClosestPointThisSideOfPlane__15AttractorPointsP
     call.open64(0xc0, {{s6, 0x70}, {s5, 0x60}, {s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {ra, 0x90}, {s7, 0x80}, {s0, 0x10}});
     {
         const uint64_t a1Value = call.reg64(a1);
-        const uint64_t a3Value = call.reg64(a3);
-        const uint64_t a2Value = call.reg64(a2);
+        const uint64_t normal = call.reg64(a3);
+        const uint64_t group = call.reg64(a2);
         const uint64_t a0Value = call.reg64(a0);
         as<AttractorPointsAttractGetClosestPointThisSideOfPlaneFrame>(call.sp())->savedF21 = f[21];
         as<AttractorPointsAttractGetClosestPointThisSideOfPlaneFrame>(call.sp())->savedF22 = f[22];
@@ -1637,9 +1637,9 @@ TMB_ROUTINE(0x109228, "attractGetClosestPointThisSideOfPlane__15AttractorPointsP
         call.leave(s1, 0);
         call.leave64(s2, a0Value);
         self = call.reg(s2);
-        call.leave64(s3, a2Value);
+        call.leave64(s3, group);
         call.leave(s4, 0xffffffffu);
-        call.leave64(s5, a3Value);
+        call.leave64(s5, normal);
         call.leave64(s6, a1Value);
     }
     if (static_cast<int64_t>(wide(attractNumPoints)) <= 0)
@@ -1877,7 +1877,7 @@ TMB_ROUTINE(0x109518, "attractGetClosestStartPoint__15AttractorPointsP8_fvector"
     }
     call.open64(0x70, {{s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {ra, 0x50}, {s0, 0}});
     {
-        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t point2 = call.reg64(a1);
         const uint64_t a0Value = call.reg64(a0);
         as<AttractorPointsAttractGetClosestStartPointFrame>(call.sp())->savedF20 = f[20];
         f[20] = 0x4996b43eu; // 1.23457e+06f
@@ -1888,7 +1888,7 @@ TMB_ROUTINE(0x109518, "attractGetClosestStartPoint__15AttractorPointsP8_fvector"
         call.leave64(s2, a0Value);
         self = call.reg(s2);
         call.leave(s3, 0xffffffffu);
-        call.leave64(s4, a1Value);
+        call.leave64(s4, point2);
     }
     if (static_cast<int64_t>(wide(attractNumStartPoints)) <= 0)
         goto checkFound;
@@ -2017,14 +2017,14 @@ TMB_ROUTINE(0x1095f0, "attractGetStartPointInRange__15AttractorPointsii", calls,
     }
     call.open64(0x60, {{s3, 0x30}, {s1, 0x10}, {s4, 0x40}, {ra, 0x50}, {s2, 0x20}});
     {
-        const uint64_t a1Value = call.reg64(a1);
-        const uint64_t a2Value = call.reg64(a2);
+        const uint64_t lowIndex = call.reg64(a1);
+        const uint64_t highIndex = call.reg64(a2);
         const uint64_t a0Value = call.reg64(a0);
-        v0Value = static_cast<int64_t>(a1Value) < static_cast<int64_t>(a2Value);
+        v0Value = static_cast<int64_t>(lowIndex) < static_cast<int64_t>(highIndex);
         as<AttractorPointsAttractGetStartPointInRangeFrame>(call.sp())->savedS0 = call.reg64(s0);
         call.leave(v0, v0Value);
-        call.leave64(s1, a2Value);
-        call.leave64(s3, a1Value);
+        call.leave64(s1, highIndex);
+        call.leave64(s3, lowIndex);
         call.leave64(s4, a0Value);
         self = call.reg(s4);
     }
@@ -2274,7 +2274,7 @@ TMB_ROUTINE(0x1098e8, "attractGetRandomPositionInGroup__15AttractorPointsP8_fvec
         const uint32_t a2Value = call.reg(a2) << 2;
         const uint32_t a0Value = call.reg(a0) + a2Value;
         as<AttractorPointsAttractGetRandomPositionInGroupFrame>(call.sp())->savedF22 = f[22];
-        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t out = call.reg64(a1);
         as<AttractorPointsAttractGetRandomPositionInGroupFrame>(call.sp())->savedF21 = f[21];
         as<AttractorPointsAttractGetRandomPositionInGroupFrame>(call.sp())->savedF20 = f[20];
         const uint32_t attractGroup = element<&AttractorPoints::groups>(a0Value + 0x8);
@@ -2286,7 +2286,7 @@ TMB_ROUTINE(0x1098e8, "attractGetRandomPositionInGroup__15AttractorPointsP8_fvec
         call.leave(a2, a2Value);
         call.leave(s1, attractGroup);
         attractGroupSaved = call.reg(s1);
-        call.leave64(s2, a1Value);
+        call.leave64(s2, out);
         fvector = call.reg(s2);
     }
     if (call.callGuest(8, kMathfRandf, kWidthDrawn)) return;

@@ -522,13 +522,13 @@ TMB_ROUTINE(0x12cb70, "isIntersectionClear__12FodderDriverP12AttractPoint", call
         call.open64(0x40, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         {
             {
-                const uint64_t a1Value = call.reg64(a1);
-                attractPoint = static_cast<uint32_t>(a1Value);
+                const uint64_t point = call.reg64(a1);
+                attractPoint = static_cast<uint32_t>(point);
                 call.write<uint32_t>(call.sp() + kF20, f[20]);
                 const uint64_t a0Value = call.reg64(a0);
                 const uint64_t s0Value = a0Value;
                 vehicle = static_cast<uint32_t>(s0Value);
-                const uint64_t s1Value = a1Value;
+                const uint64_t s1Value = point;
                 call.leave64(s0, s0Value);
                 call.leave64(s1, s1Value);
             }
@@ -819,8 +819,8 @@ TMB_ROUTINE(0x12c7f8, "getClosestCarInPath__12FodderDriverPfP12AttractPoint", ca
         call.open64(0x90, {{s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {ra, 0x50}, {s0, 0x10}});
         const uint32_t frame = call.sp();
         {
-            const uint64_t a1Value3 = call.reg64(a1);
-            floatCell = static_cast<uint32_t>(a1Value3);
+            const uint64_t distance = call.reg64(a1);
+            floatCell = static_cast<uint32_t>(distance);
             call.write<uint32_t>(frame + kF22, f[22]);
             call.write<uint32_t>(frame + kF25, f[25]);
             call.write<uint32_t>(frame + kF24, f[24]);
@@ -828,7 +828,7 @@ TMB_ROUTINE(0x12c7f8, "getClosestCarInPath__12FodderDriverPfP12AttractPoint", ca
             call.write<uint32_t>(frame + kF21, f[21]);
             call.write<uint32_t>(frame + kF20, f[20]);
             call.leave64(s2, 0ull);
-            call.leave64(s3, a1Value3);
+            call.leave64(s3, distance);
         }
         const uint32_t occupant = as<AttractPoint>(call.reg(a2))->occupants;
         {
@@ -1395,6 +1395,7 @@ TMB_ROUTINE(0x12bfc0, "updatePosition__12FodderDriverb", calls, none)
     {
         kGetDistFromPrev = 0x12cd80, kBoundFAngle = 0x1bffc8, kHdReparentCsGrid = 0x1c89e8, kMathfAddVector = 0x1daef0, kMathfScaleVector = 0x1daf60, kMathfCopyVector = 0x1daf88, kMathfRotMatrixH = 0x1db120, kSmoothEasyInTC = 0x1ee778, kTimerGetUpdateRate = 0x1f6a40, kRated = 0x12bff4, kYawBounded = 0x12c064, kRotated = 0x12c074, kEased = 0x12c0bc, kScaled = 0x12c0f0, kMoved = 0x12c104, kMeasured = 0x12c114, kCopied = 0x12c140, kReparented = 0x12c148
     };
+    uint32_t vehiclePlus = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t controls = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t fodderDriverSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -1436,6 +1437,7 @@ TMB_ROUTINE(0x12bfc0, "updatePosition__12FodderDriverb", calls, none)
         const uint32_t s2Value = vehicle + 0x300;
         call.leave(v0, vehicle);
         call.leave(s0, vehiclePlus16);
+        vehiclePlus = call.reg(s0);
         call.leave64(s1, fodderDriver);
         fodderDriverSaved = call.reg(s1);
         call.leave(s2, s2Value);
@@ -1467,7 +1469,7 @@ rated:
         call.leave(v0, padDriveByte6);
         if (wide(padDriveByte6) == 0)
         {
-            as<Vehicle>(call.reg(s0) - 0x10)->angularStepWord8 = 0;
+            as<Vehicle>(vehiclePlus - 0x10)->angularStepWord8 = 0;
             goto straight;
         }
         f[1] = 0x3ee66666u; // 0.45f
@@ -1478,8 +1480,8 @@ rated:
 turn:
     {
         angularStepWord8 = bozo::fmul(ctx, f[0], f[1]);
-        as<Vehicle>(call.reg(s0) - 0x10)->angularStepWord8 = angularStepWord8;
-        angularStepWord82 = as<Vehicle>(call.reg(s0) - 0x10)->angularStepWord8;
+        as<Vehicle>(vehiclePlus - 0x10)->angularStepWord8 = angularStepWord8;
+        angularStepWord82 = as<Vehicle>(vehiclePlus - 0x10)->angularStepWord8;
         const uint32_t hierCsPool = as<FodderDriver>(fodderDriverSaved)->cs;
         // type: hierCsPool HierCsPool
         product = bozo::fmul(ctx, angularStepWord82, f[20]);
@@ -1501,12 +1503,12 @@ yawBounded:
         if (call.callGuest(8, kMathfRotMatrixH, kRotated, {argIn(a0, matrixRow0At)})) return;
     }
 rotated:
-    f[12] = as<Vehicle>(call.reg(s0) - 0x10)->speed;
+    f[12] = as<Vehicle>(vehiclePlus - 0x10)->speed;
     goto speed;
 straight:
-    f[12] = as<Vehicle>(call.reg(s0) - 0x10)->speed;
+    f[12] = as<Vehicle>(vehiclePlus - 0x10)->speed;
 speed:
-    as<Vehicle>(call.reg(s0) - 0x10)->lastSpeed = f[12];
+    as<Vehicle>(vehiclePlus - 0x10)->lastSpeed = f[12];
     padDriveByte4 = as<Vehicle>(controls - 0x584)->padDriveByte4;
     call.leave(v0, padDriveByte4);
     if (wide(padDriveByte4) == 0)
@@ -1526,8 +1528,8 @@ ease:
     f[15] = 0x3a83126fu; // 0.001f
      if (call.callGuest(8, kSmoothEasyInTC, kEased)) return;
 eased:
-    as<Vehicle>(call.reg(s0) - 0x10)->speed = f[0];
-    speed2 = as<Vehicle>(call.reg(s0) - 0x10)->speed;
+    as<Vehicle>(vehiclePlus - 0x10)->speed = f[0];
+    speed2 = as<Vehicle>(vehiclePlus - 0x10)->speed;
     f[12] = speed2;
     f[0] = 0;
     bozo::fcompare(ctx, bozo::ps2f::eq(speed2, 0u));
@@ -1559,7 +1561,7 @@ eased:
         {
             laneDirZ = as<FodderDriver>(fodderDriverSaved)->laneDirZ;
             f[2] = laneDirZ;
-            const uint32_t destination = call.reg(s0) + 0x1c0;
+            const uint32_t destination = vehiclePlus + 0x1c0;
             laneStartZ = as<FodderDriver>(fodderDriverSaved)->laneStartZ;
             product2 = bozo::fmul(ctx, f[0], laneDirZ);
             f[0] = product2;
@@ -2099,7 +2101,7 @@ TMB_ROUTINE(0x12c958, "isThreeWayIntersectionClear__12FodderDriverb", calls, non
     }
     call.open64(0x90, {{s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {ra, 0x50}, {s0, 0x10}});
     {
-        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t right = call.reg64(a1);
         as<FodderDriverIsThreeWayIntersectionClearFrame>(call.sp())->savedF22 = f[22];
         const uint64_t fodderDriver2 = call.reg64(a0);
         as<FodderDriverIsThreeWayIntersectionClearFrame>(call.sp())->savedF20 = f[20];
@@ -2111,7 +2113,7 @@ TMB_ROUTINE(0x12c958, "isThreeWayIntersectionClear__12FodderDriverb", calls, non
         call.leave64(s1, fodderDriver2);
         fodderDriver2Saved = call.reg(s1);
         call.leave(s2, 0);
-        call.leave64(s3, a1Value);
+        call.leave64(s3, right);
     }
     if (call.callGuest(8, kGetHalfLaneWidth, kHalfLane1)) return;
 halfLane1:

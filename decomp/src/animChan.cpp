@@ -1655,12 +1655,13 @@ TMB_ROUTINE(0x1bf058, "animationUpdateActiveTree__FP9_hierheadP17_animCharInstan
     {
         kProcessActiveTree = 0x1bf108, kProcessed21 = 0x1bf0a0, kProcessed22 = 0x1bf0f4
     };
+    uint32_t instance2Saved = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t hierhead2Saved = call.reg(s0); // what s0 holds (a resume re-enters here)
     const auto close = [&] { call.close64(0x40, {{ra, 0x30}, {s1, 0x20}, {s0, 0x10}}); };
     // The instance's three words to the node at `to`.
     const auto copy = [&](uint32_t to) {
         {
-            const uint32_t instance = call.reg(s1), node = hierhead2Saved;
+            const uint32_t instance = instance2Saved, node = hierhead2Saved;
             const uint32_t channelValues = as<animCharInstance>(instance)->channelValues;
             const uint64_t s0Value = call.reg64(s0);
             const uint32_t dirtyBits = as<animCharInstance>(instance)->dirtyBits;
@@ -1682,13 +1683,14 @@ TMB_ROUTINE(0x1bf058, "animationUpdateActiveTree__FP9_hierheadP17_animCharInstan
             const uint64_t hierhead2 = call.reg64(a0);
             const uint32_t word = as<hierhead>(static_cast<uint32_t>(hierhead2))->word;
             a0Value2 = wide(word) & 0x3f;
-            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t instance2 = call.reg64(a1);
             call.leave(v0, word);
             call.leave(v1, 0x21);
             call.leave64(a0, a0Value2);
             call.leave64(s0, hierhead2);
             hierhead2Saved = call.reg(s0);
-            call.leave64(s1, a1Value);
+            call.leave64(s1, instance2);
+            instance2Saved = call.reg(s1);
         }
         if (static_cast<uint32_t>(a0Value2) == 0x21)
         {
@@ -1719,7 +1721,7 @@ processed21:
         {
             const uint32_t sp = call.sp();
             const uint32_t animation2 = as<animControlNode>(hierhead2Saved)->animation;
-            as<AnimationUpdateActiveTreeFrame>(sp)->handleInstance = call.reg(s1);
+            as<AnimationUpdateActiveTreeFrame>(sp)->handleInstance = instance2Saved;
             const uint32_t index = as<animation>(animation2)->index;
             as<AnimationUpdateActiveTreeFrame>(sp)->handleAnimation = hierhead2Saved;
             as<AnimationUpdateActiveTreeFrame>(sp)->handleIndex = static_cast<uint16_t>(index);
@@ -1966,11 +1968,11 @@ TMB_ROUTINE(0x1be508, "animationSetDirection__FR11_animHandleb", calls, none)
             {
                 const uint64_t animHandle = call.reg64(a0);
                 charInstance = as<AnimHandle>(static_cast<uint32_t>(animHandle))->charInstance;
-                const uint64_t a1Value = call.reg64(a1);
+                const uint64_t forward = call.reg64(a1);
                 const uint32_t v0Value3 = charInstance;
                 const uint64_t s0Value = animHandle;
                 animHandleSaved = static_cast<uint32_t>(s0Value);
-                const uint64_t s1Value = a1Value;
+                const uint64_t s1Value = forward;
                 call.leave(v0, v0Value3);
                 call.leave64(s0, s0Value);
                 call.leave64(s1, s1Value);
@@ -2213,7 +2215,7 @@ TMB_ROUTINE(0x1bd530, "animationTransitionInto__FR11_animHandlefi", calls, none)
     }
     call.open64(0x70, {{s3, 0x30}, {s1, 0x10}, {ra, 0x50}, {s4, 0x40}, {s2, 0x20}, {s0, 0}});
     {
-        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t restart = call.reg64(a1);
         as<AnimationTransitionIntoFrame>(call.sp())->savedF20 = f[20];
         const uint64_t animHandle = call.reg64(a0);
         charInstance = as<AnimHandle>(static_cast<uint32_t>(animHandle))->charInstance;
@@ -2221,7 +2223,7 @@ TMB_ROUTINE(0x1bd530, "animationTransitionInto__FR11_animHandlefi", calls, none)
         call.leave(a0, charInstance);
         call.leave64(s1, animHandle);
         animHandleSaved = call.reg(s1);
-        call.leave64(s3, a1Value);
+        call.leave64(s3, restart);
     }
     if (wide(charInstance) == 0)
         goto done;
@@ -3082,8 +3084,8 @@ TMB_ROUTINE(0x1bdc20, "animationGetHandle__FP11_animHandleUiUiUi", calls, none)
     call.open64(0x70, {{s0, 0}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {ra, 0x60}});
     {
         const uint64_t animHandle = call.reg64(a0);
-        const uint64_t a1Value = call.reg64(a1);
-        const uint64_t a2Value = call.reg64(a2);
+        const uint64_t kind = call.reg64(a1);
+        const uint64_t sub = call.reg64(a2);
         const uint64_t a3Value = call.reg64(a3);
         as<AnimHandle>(static_cast<uint32_t>(animHandle))->index = 0xffffffffu;
         as<AnimHandle>(static_cast<uint32_t>(animHandle))->charInstance = 0;
@@ -3093,9 +3095,9 @@ TMB_ROUTINE(0x1bdc20, "animationGetHandle__FP11_animHandleUiUiUi", calls, none)
         call.leave64(s0, animHandle);
         animHandleSaved = call.reg(s0);
         call.leave64(s1, a3Value);
-        call.leave64(s2, a2Value);
+        call.leave64(s2, sub);
         call.leave(s3, 0);
-        call.leave64(s4, a1Value);
+        call.leave64(s4, kind);
         call.leave(s5, sym::globalAnimation.address);
     }
     goto checkFiles;
@@ -3331,7 +3333,7 @@ TMB_ROUTINE(0x1beb80, "animationChannelEvaluate__FP12_animchannelfPUsP21_animati
     // type: a1 AnimKeyCursor
     {
         {
-            const uint64_t a2Value = call.reg64(a2);
+            const uint64_t out = call.reg64(a2);
             const uint64_t animKeyCursor2 = call.reg64(a1);
             // type: animKeyCursor2 AnimKeyCursor
             as<AnimationChannelEvaluateFrame>(call.sp())->savedF24 = f[24];
@@ -3354,7 +3356,7 @@ TMB_ROUTINE(0x1beb80, "animationChannelEvaluate__FP12_animchannelfPUsP21_animati
             const uint32_t s2Value2 = s2Value;
             const uint64_t s3Value = animKeyCursor2;
             animKeyCursor = static_cast<uint32_t>(s3Value);
-            const uint64_t s5Value = a2Value;
+            const uint64_t s5Value = out;
             call.leave(v0, 0x14);
             call.leave(v1, v1Value10);
             call.leave64(a0, a0Value5);

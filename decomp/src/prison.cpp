@@ -966,7 +966,7 @@ TMB_ROUTINE(0x159010, "prisonTriggerCraneDestruct__6Prisonb", calls, v0)
     {
         {
             f[4] = 0xc3240000u; // -164
-            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t second = call.reg64(a1);
             const uint64_t prison = call.reg64(a0);
             f[3] = 0xc3600000u; // -224
             flags = as<Prison>(static_cast<uint32_t>(prison))->craneFlags;
@@ -976,7 +976,7 @@ TMB_ROUTINE(0x159010, "prisonTriggerCraneDestruct__6Prisonb", calls, v0)
             f[0] = 0x451aa000u; // 2474
             const uint64_t s0Value = prison;
             self = static_cast<uint32_t>(s0Value);
-            const uint64_t s1Value = a1Value;
+            const uint64_t s1Value = second;
             call.leave(at, 0x43600000u);
             call.leave(a0, a0Value2);
             call.leave64(s0, s0Value);

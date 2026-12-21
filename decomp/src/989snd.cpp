@@ -700,16 +700,16 @@ TMB_ROUTINE(0x1bbd20, "snd_SetSoundParams_CB", calls, none)
             const uint32_t sp = call.sp();
             const uint64_t pan = call.reg64(a3);
             as<Snd_SetSoundParams_CBFrame>(sp)->handle = call.reg(a0);
-            const uint64_t t2Value = call.reg64(t2);
+            const uint64_t callback = call.reg64(t2);
             as<Snd_SetSoundParams_CBFrame>(sp)->pitchMod = call.reg(t0);
             as<Snd_SetSoundParams_CBFrame>(sp)->mask = call.reg(a1);
-            const uint64_t t3Value = call.reg64(t3);
+            const uint64_t data = call.reg64(t3);
             as<Snd_SetSoundParams_CBFrame>(sp)->vol = call.reg(a2);
             as<Snd_SetSoundParams_CBFrame>(sp)->pan = static_cast<uint32_t>(pan);
             as<Snd_SetSoundParams_CBFrame>(sp)->bend = call.reg(t1);
             call.leave64(v0, pan);
-            call.leave64(a3, t2Value);
-            call.leave64(t0, t3Value);
+            call.leave64(a3, callback);
+            call.leave64(t0, data);
         }
         snd989_command(call, 0x21, 6);
     });
@@ -996,15 +996,15 @@ TMB_ROUTINE(0x1bc578, "snd_InitVAGStreamingEx", calls, none)
     }
     call.open64(0x70, kSaves);
     {
-        const uint64_t a2Value = call.reg64(a2);
-        const uint64_t a1Value = call.reg64(a1);
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t streamType = call.reg64(a2);
+        const uint64_t bufferSize = call.reg64(a1);
+        const uint64_t numChannels = call.reg64(a0);
         gStreamingInited2 = fieldAt<&GameData::gStreamingInited>(0x480000u + 0x6fc8); // gStreamingInited
         call.leave(v0, gStreamingInited2);
         call.leave(s0, 1);
-        call.leave64(s1, a0Value);
-        call.leave64(s2, a1Value);
-        call.leave64(s3, a2Value);
+        call.leave64(s1, numChannels);
+        call.leave64(s2, bufferSize);
+        call.leave64(s3, streamType);
         call.leave(s4, 0x480000);
     }
     if (gStreamingInited2 != 1)
@@ -2487,19 +2487,19 @@ TMB_ROUTINE(0x1bc188, "snd_SendIOPCommandNoWait", calls, none)
     }
     call.open64(0xc0, {{s4, 0x60}, {s7, 0x90}, {s6, 0x80}, {s5, 0x70}, {s3, 0x50}, {ra, 0xb0}, {fp, 0xa0}, {s2, 0x40}, {s1, 0x30}, {s0, 0x20}});
     {
-        const uint64_t a0Value = call.reg64(a0);
-        const uint64_t a3Value = call.reg64(a3);
+        const uint64_t command = call.reg64(a0);
+        const uint64_t callback = call.reg64(a3);
         gCaching2 = fieldAt<&GameData::gCaching>(0x480000u + 0x6ffc);
         // gCaching;
-        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t count6 = call.reg64(a1);
         as<Snd_SendIOPCommandNoWaitFrame>(call.sp())->args = call.reg(a2);
         as<Snd_SendIOPCommandNoWaitFrame>(call.sp())->userData = call.reg64(t0);
         call.leave(v0, gCaching2);
-        call.leave64(s3, a1Value);
+        call.leave64(s3, count6);
         call.leave(s4, 0x480000);
         call.leave(s5, 0);
-        call.leave64(s6, a3Value);
-        call.leave64(s7, a0Value);
+        call.leave64(s6, callback);
+        call.leave64(s7, command);
     }
     if (wide(gCaching2) != 0)
         goto queueCaching;
@@ -2883,6 +2883,9 @@ TMB_ROUTINE(0x1bc9a8, "snd_StreamSafeCdRead", calls, none)
     {
         kSndSendIOPCommandNoWait = 0x1bc188, kSndStreamSafeCdSync = 0x1bca70, kSceCdRead = 0x2116d8, kSetSreg225668 = 0x225668, kReadDirect = 0x1bc9e0, kSynced = 0x1bc9f4, kSreg8Set = 0x1bca0c, kSreg9Set = 0x1bca18, kSent = 0x1bca3c
     };
+    uint32_t lsnSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t sectorsSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
+    uint32_t bufferSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -2902,17 +2905,20 @@ TMB_ROUTINE(0x1bc9a8, "snd_StreamSafeCdRead", calls, none)
     }
     call.open64(0x60, {{s2, 0x30}, {s1, 0x20}, {s0, 0x10}, {ra, 0x50}});
     {
-        const uint64_t a2Value = call.reg64(a2);
-        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t buffer = call.reg64(a2);
+        const uint64_t sectors = call.reg64(a1);
         gStreamingInited2 = fieldAt<&GameData::gStreamingInited>(0x480000u + 0x6fc8);
         // gStreamingInited;
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t lsn = call.reg64(a0);
         as<Snd_StreamSafeCdReadFrame>(call.sp())->savedS3 = call.reg64(s3);
         call.leave(v0, 0x480000);
         call.leave(v1, gStreamingInited2);
-        call.leave64(s0, a0Value);
-        call.leave64(s1, a1Value);
-        call.leave64(s2, a2Value);
+        call.leave64(s0, lsn);
+        lsnSaved = call.reg(s0);
+        call.leave64(s1, sectors);
+        sectorsSaved = call.reg(s1);
+        call.leave64(s2, buffer);
+        bufferSaved = call.reg(s2);
     }
     if (wide(gStreamingInited2) == 0)
     {
@@ -2937,11 +2943,11 @@ TMB_ROUTINE(0x1bc9a8, "snd_StreamSafeCdRead", calls, none)
         sreg8Set:
             if (call.callGuest(8, kSetSreg225668, kSreg9Set, {argIn(a0, 9), argIn(a1, 0)})) return;
         sreg9Set:
-            as<Snd_StreamSafeCdReadFrame>(call.sp())->lsn = call.reg(s0);
+            as<Snd_StreamSafeCdReadFrame>(call.sp())->lsn = lsnSaved;
             call.leave(a0, 0x38);
-            as<Snd_StreamSafeCdReadFrame>(call.sp())->sectors = call.reg(s1);
+            as<Snd_StreamSafeCdReadFrame>(call.sp())->sectors = sectorsSaved;
             call.leave(a1, 3);
-            as<Snd_StreamSafeCdReadFrame>(call.sp())->buffer = call.reg(s2);
+            as<Snd_StreamSafeCdReadFrame>(call.sp())->buffer = bufferSaved;
             if (call.callGuest(8, kSndSendIOPCommandNoWait, kSent, {argIn64(a2, call.reg64(sp)), argIn(a3, 0), argIn(t0, 0)})) return;
         sent:
             {
@@ -3002,11 +3008,11 @@ TMB_ROUTINE(0x1bca70, "snd_StreamSafeCdSync", calls, none)
     {
         gStreamingInited2 = fieldAt<&GameData::gStreamingInited>(0x480000u + 0x6fc8);
         // gStreamingInited;
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t mode = call.reg64(a0);
         as<Snd_StreamSafeCdSyncFrame>(call.sp())->savedS1 = call.reg64(s1);
         call.leave(v0, gStreamingInited2);
         call.leave(v1, 0x480000);
-        call.leave64(s0, a0Value);
+        call.leave64(s0, mode);
     }
     if (wide(gStreamingInited2) == 0)
     {

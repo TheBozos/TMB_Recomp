@@ -303,13 +303,13 @@ TMB_ROUTINE(0x1c13c0, "dispSetTags__FP8_DisplayPUiPviiiiiii", calls, none)
         const uint32_t s4Value = static_cast<uint32_t>(static_cast<int32_t>(width) >> 4);
         const uint32_t s5Value = static_cast<uint32_t>(static_cast<int32_t>(height) >> 4);
         const uint64_t a0Value = a1Value | 0x20000000ull;
-        const uint64_t a2Value = call.reg64(a2);
+        const uint64_t data = call.reg64(a2);
         as<DispSetTagsFrame>(call.sp())->savedS0 = call.reg64(s0);
         call.leave(v0, 0x20000000);
         call.leave(v1, height);
         call.leave64(a0, a0Value);
         call.leave64(a1, a1Value);
-        call.leave64(s1, a2Value);
+        call.leave64(s1, data);
         call.leave(s4, s4Value);
         call.leave(s5, s5Value);
     }

@@ -1216,7 +1216,7 @@ TMB_ROUTINE(0x1f7c10, "todGetTOD__FPiPfP10_todInfo14", calls, none)
         const uint32_t todTimeOfDayOn = sdata->todTimeOfDayOn;
         as<TodGetTODFrame>(call.sp())->savedFp = call.reg64(fp);
         as<TodGetTODFrame>(call.sp())->sourceCursor = sym::todInfo.address;
-        const uint64_t a2Value = call.reg64(a2);
+        const uint64_t info = call.reg64(a2);
         as<TodGetTODFrame>(call.sp())->savedS7 = call.reg64(s7);
         as<TodGetTODFrame>(call.sp())->savedS6 = call.reg64(s6);
         as<TodGetTODFrame>(call.sp())->savedS5 = call.reg64(s5);
@@ -1232,7 +1232,7 @@ TMB_ROUTINE(0x1f7c10, "todGetTOD__FPiPfP10_todInfo14", calls, none)
         as<FloatCell>(call.reg(a1))->value = todTimeOfDayMinutesPerSecond;
         as<TodGetTODFrame>(call.sp())->infoIndex = 0;
         call.leave(t9, sourceCursor);
-        call.leave64(fp, a2Value);
+        call.leave64(fp, info);
     }
     while (true)
     {
@@ -2099,6 +2099,7 @@ TMB_ROUTINE(0x1f7088, "todUpdate__Fi", calls, none)
     {
         kFogSetChanged = 0x1c3818, kFogSetTODFogParms = 0x1c3d60, kMathfHPtoVector = 0x1db5d0, kMathfRotationFromVector = 0x1dbd98, kPlightUpdateParaLights = 0x1ebc00, kPlightSetTODParaLight = 0x1ebf18, kTodBoundAngle = 0x1f6b58, kTodSetSkyObjects = 0x1f85a0, kViewSetSkyNode = 0x1fd590, kViewSetTODBgColor = 0x1fda48, kAfterFogSetChanged = 0x1f710c, kAfterPlightUpdateParaLights1 = 0x1f7118, kAfterTodSetSkyObjects1 = 0x1f7138, kAfterViewSetSkyNode1 = 0x1f7148, kAfterViewSetSkyNode2 = 0x1f7154, kAfterTodSetSkyObjects2 = 0x1f717c, kAfterTodBoundAngle1 = 0x1f72dc, kAfterTodBoundAngle2 = 0x1f72e8, kAfterTodBoundAngle3 = 0x1f7304, kAfterTodBoundAngle4 = 0x1f733c, kAfterTodBoundAngle5 = 0x1f7344, kAfterTodBoundAngle6 = 0x1f735c, kAfterMathfHPtoVector = 0x1f7380, kAfterMathfRotationFromVector = 0x1f73b0, kAfterPlightSetTODParaLight1 = 0x1f7494, kAfterPlightSetTODParaLight2 = 0x1f76fc, kAfterPlightSetTODParaLight3 = 0x1f7718, kAfterPlightUpdateParaLights2 = 0x1f773c, kAfterFogSetTODFogParms = 0x1f787c, kAfterViewSetTODBgColor = 0x1f7908, kAfterTodSetSkyObjects3 = 0x1f7a5c, kAfterTodSetSkyObjects4 = 0x1f7a98, kAfterViewSetSkyNode3 = 0x1f7ac0, kAfterTodSetSkyObjects5 = 0x1f7b20, kAfterViewSetSkyNode4 = 0x1f7b2c, kAfterTodSetSkyObjects6 = 0x1f7b5c, kAfterViewSetSkyNode5 = 0x1f7b68, kAfterViewSetSkyNode6 = 0x1f7b98, kAfterViewSetSkyNode7 = 0x1f7ba4, kClearSky = 0x1f7b88
     };
+    uint32_t viewportSaved = call.reg(fp); // what fp holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -2170,7 +2171,7 @@ TMB_ROUTINE(0x1f7088, "todUpdate__Fi", calls, none)
     }
     call.open64(0x100, {{fp, 0xb0}, {s1, 0x40}, {ra, 0xc0}, {s7, 0xa0}, {s6, 0x90}, {s5, 0x80}, {s4, 0x70}, {s3, 0x60}, {s2, 0x50}, {s0, 0x30}});
     {
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t viewport = call.reg64(a0);
         todSetTimeOfDay = sdata->todSetTimeOfDay;
         as<TodUpdateFrame>(call.sp())->savedF24 = f[24];
         as<TodUpdateFrame>(call.sp())->savedF23 = f[23];
@@ -2180,7 +2181,8 @@ TMB_ROUTINE(0x1f7088, "todUpdate__Fi", calls, none)
         call.leave(v0, 0x230000);
         call.leave(v1, todSetTimeOfDay);
         call.leave(s1, 0x2336d8u);
-        call.leave64(fp, a0Value);
+        call.leave64(fp, viewport);
+        viewportSaved = call.reg(fp);
     }
     if (wide(todSetTimeOfDay) != 0)
     {
@@ -2805,7 +2807,7 @@ afterPlightSetTODParaLight2:
     if (call.callGuest(8, kPlightSetTODParaLight, kAfterPlightSetTODParaLight3)) return;
 afterPlightSetTODParaLight3:
     {
-        const uint32_t v1Value12 = call.reg(fp) << 2;
+        const uint32_t v1Value12 = viewportSaved << 2;
         // s_todPlightsEnabled;
         const uint32_t todTimeOfDayOn = sdata->todTimeOfDayOn;
         const uint32_t v1Value13 = v1Value12 + sym::s_todPlightsEnabled.address;

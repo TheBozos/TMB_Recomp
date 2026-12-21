@@ -300,12 +300,12 @@ TMB_ROUTINE(0x1898c0, "TestHAT__12TimberDebrisP8_fvectorT1", calls, none)
     {
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         {
-            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t pos = call.reg64(a1);
             const uint32_t hierhead2 = as<TimberDebris>(call.arg(0))->hier;
             // type: hierhead2 hierhead
             v0Value = as<hierhead>(hierhead2)->word >> 7;
             call.leave(v0, v0Value);
-            call.leave64(s0, a1Value);
+            call.leave64(s0, pos);
         }
         const uint32_t type = v0Value & 0x7ff;
         call.leave(v1, type);

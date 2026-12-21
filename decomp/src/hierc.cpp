@@ -444,6 +444,7 @@ TMB_ROUTINE(0x1d4390, "hierKillLocator", calls, none)
         kKillFx = 0x1e70b0, kKilled = 0x1d43c4
     };
     constexpr uint32_t kFrame = 0x40;
+    uint32_t word2Saved = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t slot = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t locator = call.reg(s2); // what s2 holds (a resume re-enters here)
     if (call.from != kKilled)
@@ -451,23 +452,24 @@ TMB_ROUTINE(0x1d4390, "hierKillLocator", calls, none)
         call.open64(kFrame, {{s2, 0x20}, {s0, 0}, {s1, 0x10}, {ra, 0x30}});
         {
             const uint32_t v0Value = sym::FxToKill;
-            const uint64_t a0Value = call.reg64(a0);
-            const uint32_t s0Value = (static_cast<uint32_t>(a0Value) << 2) + sym::FxToKill;
-            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t locator2 = call.reg64(a0);
+            const uint32_t s0Value = (static_cast<uint32_t>(locator2) << 2) + sym::FxToKill;
+            const uint64_t word2 = call.reg64(a1);
             const uint32_t fxToKill = element<&GameData::fxToKill>(s0Value);
             call.leave(v0, v0Value);
             call.leave(a0, fxToKill);
             call.leave(s0, s0Value);
             slot = call.reg(s0);
-            call.leave64(s1, a1Value);
-            call.leave64(s2, a0Value);
+            call.leave64(s1, word2);
+            word2Saved = call.reg(s1);
+            call.leave64(s2, locator2);
             locator = call.reg(s2);
         }
         if (call.callGuest(8, kKillFx, kKilled))
             return;
     }
     {
-        const uint32_t word = call.reg(s1);
+        const uint32_t word = word2Saved;
         // type: word IntCell
         element<&GameData::fxToKill>(slot) = word;
         const uint32_t value2 = (as<IntCell>(word)->value & 0x3ffff) | (locator << 18);
@@ -704,14 +706,14 @@ TMB_ROUTINE(0x1d3d58, "hierTranslateNode__FP14_hiertranslateP14_hierstackinfoP10
     call.open64(kFrame, {{s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x30}});
     {
         {
-            const uint64_t a3Value = call.reg64(a3);
+            const uint64_t next = call.reg64(a3);
             const uint64_t hiertranslate2 = call.reg64(a0);
             childCountHalf = as<hiertranslate>(static_cast<uint32_t>(hiertranslate2))->childCountHalf;
-            const uint64_t a2Value = call.reg64(a2);
+            const uint64_t stack2 = call.reg64(a2);
             const uint64_t s0Value = hiertranslate2;
-            const uint64_t s1Value = a2Value;
+            const uint64_t s1Value = stack2;
             hierstack = static_cast<uint32_t>(s1Value);
-            const uint64_t s2Value = a3Value;
+            const uint64_t s2Value = next;
             hierHeadRef = static_cast<uint32_t>(s2Value);
             call.leave(v0, childCountHalf);
             call.leave64(s0, s0Value);
@@ -805,14 +807,14 @@ TMB_ROUTINE(0x1d3e00, "hierRotateNode__FP11_hierrotateP10_hierstackPP9_hierhead"
     call.open64(kFrame, {{s3, 0x30}, {s1, 0x10}, {s0, 0}, {ra, 0x40}, {s2, 0x20}});
     {
         {
-            const uint64_t a2Value = call.reg64(a2);
+            const uint64_t next = call.reg64(a2);
             const uint64_t hierrotate2 = call.reg64(a0);
             childCountHalf = as<hierrotate>(static_cast<uint32_t>(hierrotate2))->childCountHalf;
-            const uint64_t a1Value = call.reg64(a1);
-            const uint64_t s0Value = a1Value;
+            const uint64_t stack2 = call.reg64(a1);
+            const uint64_t s0Value = stack2;
             hierstack = static_cast<uint32_t>(s0Value);
             const uint64_t s1Value = hierrotate2;
-            const uint64_t s3Value = a2Value;
+            const uint64_t s3Value = next;
             hierHeadRef = static_cast<uint32_t>(s3Value);
             call.leave(v0, childCountHalf);
             call.leave64(s0, s0Value);
@@ -922,17 +924,17 @@ TMB_ROUTINE(0x1d3878, "hierGroupNode__FP10_hiergroupP10_hierstackPP9_hierheadi",
     {
         {
             v0Value = kBurnManGroup;
-            const uint64_t a2Value = call.reg64(a2);
-            const uint64_t a3Value = call.reg64(a3);
+            const uint64_t next = call.reg64(a2);
+            const uint64_t view = call.reg64(a3);
             const uint64_t hiergroup2 = call.reg64(a0);
             const uint32_t a0Value2 = kTypeMask;
             v1Value = as<hiergroup>(static_cast<uint32_t>(hiergroup2))->word & kTypeMask;
-            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t stack2 = call.reg64(a1);
             const uint64_t s0Value = hiergroup2;
-            const uint64_t s1Value = a1Value;
+            const uint64_t s1Value = stack2;
             hierstack = static_cast<uint32_t>(s1Value);
-            const uint64_t s2Value = a3Value;
-            const uint64_t s3Value = a2Value;
+            const uint64_t s2Value = view;
+            const uint64_t s3Value = next;
             hierHeadRef = static_cast<uint32_t>(s3Value);
             call.leave(v0, v0Value);
             call.leave(v1, v1Value);
@@ -1060,15 +1062,15 @@ TMB_ROUTINE(0x1d4960, "hierLod__FP8_hierlodfPP9_hierheadP10_hierstackP14_hiersta
     call.open64(kFrame, {{ra, 0}});
     {
         const uint64_t hierlod2 = call.reg64(a0);
-        const uint64_t a2Value = call.reg64(a2);
+        const uint64_t stack2 = call.reg64(a2);
         f[3] = f[12];
-        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t next = call.reg64(a1);
         levelCount = as<hierlod>(static_cast<uint32_t>(hierlod2))->levelCount;
         call.leave(a2, 0);
         call.leave64(a3, hierlod2);
         call.leave(t1, levelCount);
-        call.leave64(t2, a2Value);
-        call.leave64(t3, a1Value);
+        call.leave64(t2, stack2);
+        call.leave64(t3, next);
     }
     if (wide(levelCount) == 0)
         goto none;
@@ -1268,17 +1270,17 @@ TMB_ROUTINE(0x1d4498, "hierParticleNode", calls, none)
         call.open64(kFrame, {{s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {s1, 0x30}, {ra, 0x70}, {s0, 0x20}});
         {
             const uint64_t s4Value = kMade;
-            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t view = call.reg64(a1);
             const uint64_t hierParticleEmitter = call.reg64(a0);
             const uint64_t flags = as<HierParticleEmitter>(static_cast<uint32_t>(hierParticleEmitter))->flags;
             v0Value = flags & s4Value;
-            const uint64_t a2Value = call.reg64(a2);
+            const uint64_t matrix = call.reg64(a2);
             call.leave64(v0, v0Value);
             call.leave64(v1, flags);
             call.leave64(s1, hierParticleEmitter);
             emitter = call.reg(s1);
-            call.leave64(s2, a2Value);
-            call.leave64(s3, a1Value);
+            call.leave64(s2, matrix);
+            call.leave64(s3, view);
             call.leave64(s4, s4Value);
         }
         if (v0Value == 0)
@@ -1375,12 +1377,12 @@ TMB_ROUTINE(0x1d4210, "hierLightNode", calls, none)
             const uint64_t a2Value = call.reg64(a2);
             const uint64_t hierLight = call.reg64(a0);
             v0Value = as<HierLight>(static_cast<uint32_t>(hierLight))->flags & kLight;
-            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t view = call.reg64(a1);
             call.leave64(v0, v0Value);
             call.leave64(v1, v1Value);
             call.leave64(s1, hierLight);
             hierLightSaved = call.reg(s1);
-            call.leave64(s2, a1Value);
+            call.leave64(s2, view);
             call.leave64(s3, a2Value);
         }
         if (v0Value != kLight)
@@ -1526,12 +1528,12 @@ TMB_ROUTINE(0x1d3ec8, "hierAnimTransNode", calls, v0)
             a1Value = call.reg64(a1);
             const uint64_t a0Value = call.reg64(a0);
             const uint32_t v0Value = static_cast<uint32_t>(a1Value) + 4;
-            const uint64_t a2Value = call.reg64(a2);
+            const uint64_t matrixMade = call.reg64(a2);
             call.leave(v0, v0Value);
             call.leave(s0, 0);
             call.leave64(s1, a0Value);
             call.leave64(s2, a1Value);
-            call.leave64(s3, a2Value);
+            call.leave64(s3, matrixMade);
             intCell = call.reg(s3);
         }
         if (a1Value != 0)

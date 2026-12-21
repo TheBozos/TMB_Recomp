@@ -3538,13 +3538,13 @@ TMB_ROUTINE(0x2008f0, "zipInflateBlock__FPi", calls, none)
     }
     call.open64(0x50, {{s0, 0}, {s2, 0x20}, {s1, 0x10}, {ra, 0x40}, {s3, 0x30}});
     {
-        const uint64_t a0Value3 = call.reg64(a0);
-        intCell = static_cast<uint32_t>(a0Value3);
+        const uint64_t lastBlock = call.reg64(a0);
+        intCell = static_cast<uint32_t>(lastBlock);
         g_bitCount = sdata->G_bitCount;
         const uint64_t g_bitBucket = sdata->G_bitBucket;
         call.leave(s0, g_bitCount);
         call.leave64(s1, g_bitBucket);
-        call.leave64(s2, a0Value3);
+        call.leave64(s2, lastBlock);
     }
     if (wide(g_bitCount) != 0)
         goto haveBits;

@@ -680,9 +680,9 @@ TMB_ROUTINE(0x143588, "TakeHit__7JunkJetP8_fvectorii", calls, none)
         as<JunkJetTakeHitFrame>(call.sp())->savedF21 = f[21];
         as<JunkJetTakeHitFrame>(call.sp())->savedF20 = f[20];
         crashing = as<JunkJet>(static_cast<uint32_t>(junkJet))->crashing;
-        const uint64_t a3Value = call.reg64(a3);
+        const uint64_t damage = call.reg64(a3);
         call.leave(v0, crashing);
-        call.leave64(a1, a3Value);
+        call.leave64(a1, damage);
         call.leave64(s0, junkJet);
         junkJetSaved = call.reg(s0);
     }

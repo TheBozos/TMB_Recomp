@@ -93,14 +93,14 @@ TMB_ROUTINE(0x1da110, "doFogVolume__FiP14_hierfogvolumeP8_fvector", calls, none)
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         {
             {
-                const uint64_t a0Value = call.reg64(a0);
+                const uint64_t which = call.reg64(a0);
                 const uint64_t hierfogvolume = call.reg64(a1);
                 const uint64_t fvector = call.reg64(a2);
                 const uint32_t lightVolume = as<HierFogVolume>(static_cast<uint32_t>(hierfogvolume))->lightVolume;
                 const uint64_t point = fvector;
                 const uint64_t s0Value = hierfogvolume;
                 hierfogvolumeSaved = static_cast<uint32_t>(s0Value);
-                const uint64_t s1Value = a0Value;
+                const uint64_t s1Value = which;
                 call.leave(a0, lightVolume);
                 call.leave64(a1, point);
                 call.leave64(s0, s0Value);
@@ -147,14 +147,14 @@ TMB_ROUTINE(0x1da170, "doAmbientVolume__FiP18_hierambientvolumeP8_fvector", call
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         {
             {
-                const uint64_t a0Value = call.reg64(a0);
+                const uint64_t which = call.reg64(a0);
                 const uint64_t hierambientvolume = call.reg64(a1);
                 const uint64_t fvector = call.reg64(a2);
                 const uint32_t lightVolume = as<HierAmbientVolume>(static_cast<uint32_t>(hierambientvolume))->lightVolume;
                 const uint64_t point = fvector;
                 const uint64_t s0Value = hierambientvolume;
                 hierambientvolumeSaved = static_cast<uint32_t>(s0Value);
-                const uint64_t s1Value = a0Value;
+                const uint64_t s1Value = which;
                 call.leave(a0, lightVolume);
                 call.leave64(a1, point);
                 call.leave64(s0, s0Value);
@@ -268,7 +268,7 @@ TMB_ROUTINE(0x1d9c30, "setColor__FP16_hierlightvolumeP8_fvectorP14ColorUnionType
     call.open64(0xd0, {{s4, 0x80}, {s3, 0x70}, {s2, 0x60}, {s1, 0x50}, {s0, 0x40}, {ra, 0xa0}, {s5, 0x90}});
     {
         // texInfo;
-        const uint64_t a2Value = call.reg64(a2);
+        const uint64_t out2 = call.reg64(a2);
         const uint64_t hierlightvolume2 = call.reg64(a0);
         const uint32_t hierlightvolume2Plus16 = static_cast<uint32_t>(hierlightvolume2) + 0x10;
         const uint64_t out = call.reg64(sp);
@@ -296,7 +296,7 @@ TMB_ROUTINE(0x1d9c30, "setColor__FP16_hierlightvolumeP8_fvectorP14ColorUnionType
         call.leave(s0, s0Value);
         call.leave(s1, s1Value);
         call.leave64(s2, hierlightvolume2);
-        call.leave64(s3, a2Value);
+        call.leave64(s3, out2);
         call.leave(s4, s4Value);
     }
     if (call.callGuest(8, kTransform1da298, kAfterTransform)) return;

@@ -120,10 +120,10 @@ TMB_ROUTINE(0x1d1bc0, "hdPush__FPP9_hierheadiP8_fvectorT2UiP17_animCharInstance"
             as<HdStack>(entry)->nodes = call.reg(a0);
             as<HdStack>(entry)->matrixIndex = static_cast<uint16_t>(call.reg(a1));
             as<HdStack>(entry)->nodeCount = call.reg(t0);
-            const uint64_t a2Value = call.reg64(a2);
+            const uint64_t from = call.reg64(a2);
             as<HdStack>(entry)->animInst = call.reg(t1);
             call.leave(a0, entry);
-            call.leave64(a1, a2Value);
+            call.leave64(a1, from);
             call.leave64(s0, a3Value);
             call.leave(s1, entry);
         }
@@ -197,15 +197,15 @@ TMB_ROUTINE(0x1d1c98, "hdPop__FP8_hdstackPP9_hierhead", calls, v0)
         {
             const uint32_t v0Value = sym::hdStack_54f8c0 - 0x40;
             const uint32_t v1Value2 = index << 6;
-            const uint64_t a0Value = call.reg64(a0);
-            hdstack = static_cast<uint32_t>(a0Value);
+            const uint64_t out2 = call.reg64(a0);
+            hdstack = static_cast<uint32_t>(out2);
             const uint32_t s0Value2 = (index << 6) + sym::hdStack_54f8c0 - 0x40;
-            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t head = call.reg64(a1);
             call.leave(v0, v0Value);
             call.leave(v1, v1Value2);
-            call.leave64(a3, a1Value);
+            call.leave64(a3, head);
             call.leave(s0, s0Value2);
-            call.leave64(s1, a0Value);
+            call.leave64(s1, out2);
         }
         if (static_cast<int32_t>(index) <= 0)
         {
@@ -3683,13 +3683,13 @@ TMB_ROUTINE(0x1d2178, "hdAnimTransNode__FP14_animtransformPP9_hierhead", calls, 
     {
         {
             {
-                const uint64_t a0Value = call.reg64(a0);
-                const uint64_t a1Value = call.reg64(a1);
+                const uint64_t node = call.reg64(a0);
+                const uint64_t head = call.reg64(a1);
                 animInst = element<&GameBss::hdCurStack_551e40>(sym::hdCurStack_551e40.address).animInst;
                 v1Value = animInst + 4;
-                const uint64_t a1Value4 = a0Value;
-                const uint64_t s1Value = a0Value;
-                const uint64_t s5Value = a1Value;
+                const uint64_t a1Value4 = node;
+                const uint64_t s1Value = node;
+                const uint64_t s5Value = head;
                 hierHeadRef = static_cast<uint32_t>(s5Value);
                 const uint32_t v0Value14 = animInst;
                 const uint32_t v1Value16 = v1Value;

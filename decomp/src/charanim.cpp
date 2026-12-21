@@ -107,12 +107,12 @@ TMB_ROUTINE(0x201708, "skeletonPush__FPP9_hierheadsPA3_A3_f", calls, none)
         const uint32_t stackIndex = call.read<uint16_t>(sym::curStackIndex);
         as<SkeletonStackEntry>(entry)->nodes = static_cast<uint16_t>(call.reg(a1));
         as<SkeletonStackEntry>(entry)->heads = call.reg(a0);
-        const uint64_t a2Value = call.reg64(a2);
+        const uint64_t matrix = call.reg64(a2);
         const uint32_t a0Value = (index << 6) + sym::animMatStack;
         as<SkeletonStackEntry>(entry)->stackIndex = static_cast<uint16_t>(stackIndex);
         call.leave(v0, v0Value);
         call.leave(v1, entry);
-        call.jumpGuest(kCopyMatrix, {argIn(a0, a0Value), argIn64(a1, a2Value), argIn(a3, stackIndex), argIn(t0, t0Value)});
+        call.jumpGuest(kCopyMatrix, {argIn(a0, a0Value), argIn64(a1, matrix), argIn(a3, stackIndex), argIn(t0, t0Value)});
     }
 }
 // void skeletonTraverse(_hierhead *skel, int set, _animInst *inst): walks the skeleton's nodes with a stack
@@ -151,6 +151,8 @@ TMB_ROUTINE(0x2017b8, "skeletonTraverse", calls, none)
     {
         kAnimationCheckDirty = 0x1be768, kAnimationClearDirty = 0x1be8c0, kMathfMulMatrix = 0x1da318, kMathfAddVector = 0x1daef0, kMathfCopyMatrix = 0x1daff8, kMathfUnitMatrix = 0x1db098, kMathfRotMatrixPRH = 0x1db370, kSkeletonPush = 0x201708, kSkeletonPop = 0x201750, kAfterMathfUnitMatrix1 = 0x201808, kAfterSkeletonPush1 = 0x201818, kAfterAnimationCheckDirty = 0x2018a4, kAfterMathfRotMatrixPRH = 0x201a04, kAfterMathfMulMatrix1 = 0x201a30, kAfterMathfMulMatrix2 = 0x201a40, kAfterMathfMulMatrix3 = 0x201a54, kAfterMathfCopyMatrix1 = 0x201a60, kAfterMathfCopyMatrix2 = 0x201a7c, kAfterMathfMulMatrix4 = 0x201a8c, kAfterMathfAddVector1 = 0x201a9c, kAfterMathfMulMatrix5 = 0x201ac0, kAfterMathfMulMatrix6 = 0x201af8, kAfterAnimationClearDirty = 0x201b04, kAfterMathfCopyMatrix3 = 0x201b38, kAfterMathfMulMatrix7 = 0x201b70, kAfterMathfUnitMatrix2 = 0x201b94, kAfterMathfAddVector2 = 0x201ba4, kAfterMathfMulMatrix8 = 0x201bc0, kAfterMathfMulMatrix9 = 0x201bf8, kAfterMathfMulMatrix10 = 0x201c30, kAfterMathfMulMatrix11 = 0x201c68, kAfterSkeletonPush2 = 0x201c84, kAfterSkeletonPop = 0x201c98, kNextNode = 0x201858
     };
+    uint32_t instSaved = call.reg(s4); // what s4 holds (a resume re-enters here)
+    uint32_t skelSaved = call.reg(fp); // what fp holds (a resume re-enters here)
     uint32_t node = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t channelValues = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -215,20 +217,22 @@ TMB_ROUTINE(0x2017b8, "skeletonTraverse", calls, none)
     }
     call.open64(0x190, {{fp, 0x170}, {s4, 0x130}, {s0, 0xf0}, {s7, 0x160}, {s6, 0x150}, {s5, 0x140}, {s3, 0x120}, {s2, 0x110}, {s1, 0x100}, {ra, 0x180}});
     {
-        const uint64_t a0Value = call.reg64(a0);
-        const uint64_t a2Value = call.reg64(a2);
-        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t skel = call.reg64(a0);
+        const uint64_t inst = call.reg64(a2);
+        const uint64_t set = call.reg64(a1);
         const uint64_t matrix = call.reg64(sp);
         sdata->curStackIndex = 0xffffffffu;
-        const uint32_t s3Value = static_cast<uint32_t>(a2Value) + 4;
+        const uint32_t s3Value = static_cast<uint32_t>(inst) + 4;
         call.leave(v0, 0xffffffffu);
         call.leave64(a0, matrix);
-        call.leave64(s0, a1Value);
+        call.leave64(s0, set);
         call.leave(s3, s3Value);
         channelValues = call.reg(s3);
-        call.leave64(s4, a2Value);
+        call.leave64(s4, inst);
+        instSaved = call.reg(s4);
         call.leave(s6, 0);
-        call.leave64(fp, a0Value);
+        call.leave64(fp, skel);
+        skelSaved = call.reg(fp);
     }
     if (call.callGuest(8, kMathfUnitMatrix, kAfterMathfUnitMatrix1)) return;
 afterMathfUnitMatrix1:
@@ -236,7 +240,7 @@ afterMathfUnitMatrix1:
 afterSkeletonPush1:
     {
         const uint32_t anglesPtr = call.sp() + offsetof(SkeletonTraverseFrame, negAngle0);
-        const uint32_t skinIndexBase5 = call.reg(fp) + 8;
+        const uint32_t skinIndexBase5 = skelSaved + 8;
         as<SkeletonTraverseFrame>(call.sp())->anglesPtr = anglesPtr;
         as<SkeletonTraverseFrame>(call.sp())->skinIndexBase = skinIndexBase5;
         const uint32_t setOffset5 = call.reg(s0) << 2;
@@ -324,7 +328,7 @@ checkWeight:
         goto popNext;
     {
         const uint32_t matrixIndex = as<animtransform>(node)->matrixIndex;
-        const uint32_t matrices = as<animCharInstance>(call.reg(s4))->matrices;
+        const uint32_t matrices = as<animCharInstance>(instSaved)->matrices;
         const uint32_t v0Value4 = matrixIndex << 6;
         animated = as<animtransform>(node)->animated;
         const uint32_t s0Value2 = matrices + v0Value4;
@@ -532,10 +536,10 @@ afterMathfMulMatrix5:
         if (!c)
         {
             {
-                const uint32_t skins = as<animCharInstance>(call.reg(s4))->skins;
+                const uint32_t skins = as<animCharInstance>(instSaved)->skins;
                 const uint32_t setOffset = as<SkeletonTraverseFrame>(call.sp())->setOffset;
                 const uint64_t rhs4 = call.reg64(s2);
-                const uint32_t bindMatrices = as<Skeleton>(call.reg(fp))->bindMatrices;
+                const uint32_t bindMatrices = as<Skeleton>(skelSaved)->bindMatrices;
                 const uint32_t skinMatrixSlot = setOffset + skins;
                 // type: skinMatrixSlot SkinMatrixSlot
                 const uint32_t matrices2 = as<SkinMatrixSlot>(skinMatrixSlot)->matrices;
@@ -588,10 +592,10 @@ afterMathfCopyMatrix3:
         if (!c)
         {
             {
-                const uint32_t skins2 = as<animCharInstance>(call.reg(s4))->skins;
+                const uint32_t skins2 = as<animCharInstance>(instSaved)->skins;
                 const uint32_t setOffset2 = as<SkeletonTraverseFrame>(call.sp())->setOffset;
                 const uint64_t rhs5 = call.reg64(s2);
-                const uint32_t bindMatrices2 = as<Skeleton>(call.reg(fp))->bindMatrices;
+                const uint32_t bindMatrices2 = as<Skeleton>(skelSaved)->bindMatrices;
                 const uint32_t skinMatrixSlot2 = setOffset2 + skins2;
                 // type: skinMatrixSlot2 SkinMatrixSlot
                 const uint32_t matrices3 = as<SkinMatrixSlot>(skinMatrixSlot2)->matrices;
@@ -652,10 +656,10 @@ afterMathfMulMatrix8:
         if (!c)
         {
             {
-                const uint32_t skins3 = as<animCharInstance>(call.reg(s4))->skins;
+                const uint32_t skins3 = as<animCharInstance>(instSaved)->skins;
                 const uint32_t setOffset3 = as<SkeletonTraverseFrame>(call.sp())->setOffset;
                 const uint64_t rhs6 = call.reg64(s2);
-                const uint32_t bindMatrices3 = as<Skeleton>(call.reg(fp))->bindMatrices;
+                const uint32_t bindMatrices3 = as<Skeleton>(skelSaved)->bindMatrices;
                 const uint32_t skinMatrixSlot3 = setOffset3 + skins3;
                 // type: skinMatrixSlot3 SkinMatrixSlot
                 const uint32_t matrices4 = as<SkinMatrixSlot>(skinMatrixSlot3)->matrices;
@@ -708,10 +712,10 @@ afterMathfMulMatrix10:
         if (!c)
         {
             {
-                const uint32_t skins4 = as<animCharInstance>(call.reg(s4))->skins;
+                const uint32_t skins4 = as<animCharInstance>(instSaved)->skins;
                 const uint32_t setOffset4 = as<SkeletonTraverseFrame>(call.sp())->setOffset;
                 const uint64_t rhs7 = call.reg64(s2);
-                const uint32_t bindMatrices4 = as<Skeleton>(call.reg(fp))->bindMatrices;
+                const uint32_t bindMatrices4 = as<Skeleton>(skelSaved)->bindMatrices;
                 const uint32_t skinMatrixSlot4 = setOffset4 + skins4;
                 // type: skinMatrixSlot4 SkinMatrixSlot
                 const uint32_t matrices5 = as<SkinMatrixSlot>(skinMatrixSlot4)->matrices;

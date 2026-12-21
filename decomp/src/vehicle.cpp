@@ -4666,10 +4666,10 @@ TMB_ROUTINE(0x1ac7e8, "vehicleInitRollOver__7VehicleP8_fvector", calls, none)
         as<VehicleVehicleInitRollOverFrame>(call.sp())->savedF21 = f[21];
         as<VehicleVehicleInitRollOverFrame>(call.sp())->savedF20 = f[20];
         vehicleKind = as<Vehicle>(static_cast<uint32_t>(vehicle))->vehicleKind;
-        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t hit = call.reg64(a1);
         call.leave(v0, 0xc0);
         call.leave(v1, vehicleKind);
-        call.leave64(s0, a1Value);
+        call.leave64(s0, hit);
         call.leave64(s1, vehicle);
         vehicleSaved = call.reg(s1);
     }
@@ -12262,17 +12262,17 @@ TMB_ROUTINE(0x1ad208, "vehicleTakeHit__7VehicleP8_fvectorii", calls, none)
     }
     call.open64(0xa0, {{s7, 0x80}, {s6, 0x70}, {s4, 0x50}, {s3, 0x40}, {ra, 0x90}, {s5, 0x60}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}});
     {
-        const uint64_t a3Value = call.reg64(a3);
-        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t attacker = call.reg64(a3);
+        const uint64_t pos = call.reg64(a1);
         const uint64_t vehicle = call.reg64(a0);
         state = as<Vehicle>(static_cast<uint32_t>(vehicle))->state;
-        const uint64_t a2Value = call.reg64(a2);
+        const uint64_t damage = call.reg64(a2);
         call.leave(v0, state);
         call.leave64(s3, vehicle);
         vehicleSaved = call.reg(s3);
-        call.leave64(s4, a2Value);
-        call.leave64(s6, a1Value);
-        call.leave64(s7, a3Value);
+        call.leave64(s4, damage);
+        call.leave64(s6, pos);
+        call.leave64(s7, attacker);
     }
     if (wide(state) == 0)
     {

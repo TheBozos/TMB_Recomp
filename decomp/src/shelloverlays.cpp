@@ -2634,8 +2634,8 @@ TMB_ROUTINE(0x164ba8, "rank34Players__FPiPf", calls, none)
         const uint32_t shell = sdata->shell;
         const uint32_t v1Value = shell + 0x18000u;
         const uint32_t destination = call.sp() + 0x10;
-        const uint64_t a0Value = call.reg64(a0);
-        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t order = call.reg64(a0);
+        const uint64_t scores = call.reg64(a1);
         // type: v1Value ShellInfo 0x18000
         const uint32_t numPlayers = fieldAt<&ShellInfo::numPlayers>(v1Value + 0x2360);
         call.leave64(v0, 0x18000ull);
@@ -2645,8 +2645,8 @@ TMB_ROUTINE(0x164ba8, "rank34Players__FPiPf", calls, none)
         call.leave(a2, 0x10);
         call.leave(s0, numPlayers);
         call.leave(s1, destination);
-        call.leave64(s2, a1Value);
-        call.leave64(s3, a0Value);
+        call.leave64(s2, scores);
+        call.leave64(s3, order);
     }
     if (call.callGuest(8, kMemset, kCleared)) return;
 cleared:
@@ -4413,8 +4413,8 @@ TMB_ROUTINE(0x164eb8, "twoPBattleEnd__FP13_shellOverlay", calls, none)
     call.open64(0xe0, {{fp, 0xc0}, {ra, 0xd0}, {s7, 0xb0}, {s6, 0xa0}, {s5, 0x90}, {s4, 0x80}, {s3, 0x70}, {s2, 0x60}, {s1, 0x50}, {s0, 0x40}});
     {
         {
-            const uint64_t a0Value = call.reg64(a0);
-            const uint64_t fpValue = a0Value;
+            const uint64_t overlay = call.reg64(a0);
+            const uint64_t fpValue = overlay;
             shellOverlay = static_cast<uint32_t>(fpValue);
             call.leave(v0, 0x4f0000);
             call.leave(a0, 0);
@@ -4856,12 +4856,12 @@ TMB_ROUTINE(0x165ae8, "selectNext34PlayLevel__FP13_shellOverlay", calls, none)
         // mapMenu2LevelNum;
         {
             const uint32_t shell = sdata->shell;
-            const uint64_t a0Value = call.reg64(a0);
+            const uint64_t overlay = call.reg64(a0);
             const uint32_t mapMenu2LevelNum2 = element<&GameData::mapMenu2LevelNum>(sym::mapMenu2LevelNum.address + 0x14);
             const uint32_t v1Value = shell + 0x18000u;
             const uint32_t a2Value = v1Value + 0x21cc;
             const uint32_t v0Value = mapMenu2LevelNum2 << 2;
-            const uint64_t s2Value = a0Value;
+            const uint64_t s2Value = overlay;
             shellOverlay = static_cast<uint32_t>(s2Value);
             call.leave(v0, v0Value);
             call.leave(v1, v1Value);
@@ -5272,6 +5272,7 @@ TMB_ROUTINE(0x164078, "display34TeamResults__FP13_shellOverlay", calls, none)
     {
         kInitPlayers = 0x15eeb0, kInitPlayerLives = 0x160eb0, kCheckInputForExit = 0x167580, kSetMenuFont = 0x167810, kSetTitleFont = 0x167ac8, kGetCurrentMenuSelection = 0x167af8, kFontSetColor = 0x1c4258, kFontSetSize = 0x1c4330, kFontSpritePrintXY = 0x1c44a8, kFontSpritePrintCenteredXY = 0x1c44d8, kMemset = 0x21d0b8, kSprintf = 0x21d6f0, kRanksCleared = 0x1640b8, kKillsCleared = 0x16410c, kDeathsCleared = 0x164120, kHitPointsCleared = 0x164134, kTitleSize = 0x16425c, kTieColour = 0x1642a4, kTieGrey = 0x1642c0, kTieShown = 0x1642d8, kWhiteColour = 0x16430c, kWhiteWins = 0x164324, kGreenColour = 0x164340, kGreenWins = 0x164358, kTableSize = 0x16436c, kHeadingColour = 0x164380, kTeamHeading = 0x164394, kRankHeading = 0x1643a8, kKillsHeading = 0x1643bc, kHitPointsHeading = 0x1643d4, kDeathsHeading = 0x1643ec, kRowColour = 0x164400, kFirstWhite = 0x164434, kFirstGreen = 0x164450, kFirstRank = 0x164468, kFirstKillsText = 0x16448c, kFirstKills = 0x1644a0, kFirstHitPointsText = 0x1644bc, kFirstHitPoints = 0x1644d0, kFirstDeathsText = 0x1644ec, kFirstDeaths = 0x164500, kSecondGreen = 0x164534, kSecondWhite = 0x164550, kSecondTied = 0x164574, kSecondRank = 0x164590, kSecondKillsText = 0x1645b4, kSecondKills = 0x1645c8, kSecondHitPointsText = 0x1645e4, kSecondHitPoints = 0x1645f8, kSecondDeathsText = 0x164614, kSecondDeaths = 0x164628, kSelected = 0x164634, kFirstItemFont = 0x164640, kFirstItem = 0x164654, kSecondItemFont = 0x16465c, kSecondItem = 0x164670, kThirdItemFont = 0x164678, kThirdItem = 0x16468c, kTitleFont = 0x164694, kTitle = 0x1646a8, kExitChecked = 0x1646b0, kPlayersInitialised = 0x1646c8, kLivesInitialised = 0x1646d0, kPlayer = 0x164158, kCap = 0x164210, kClearStats = 0x164700
     };
+    uint32_t destinationSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -5426,6 +5427,7 @@ ranksCleared:
         call.leave(a1, 0);
         call.leave(a2, 8);
         call.leave(s2, destination);
+        destinationSaved = call.reg(s2);
         call.leave(s5, numPlayers);
     }
     if (call.callGuest(8, kMemset, kKillsCleared)) return;
@@ -5468,7 +5470,7 @@ hitPointsCleared:
                 const uint32_t t2Value = call.reg(t2) + 1;
                 const uint32_t a0Value2 = playerTeam << 2;
                 t0Value = static_cast<int64_t>(wide(t2Value)) < static_cast<int64_t>(call.reg64(s5));
-                const uint32_t a1Value = call.reg(s2) + a0Value2;
+                const uint32_t a1Value = destinationSaved + a0Value2;
                 const uint32_t a2Value = call.reg(s3) + a0Value2;
                 const uint32_t v0Value5 = call.read<uint32_t>(a1Value);
                 const uint32_t a0Value3 = call.reg(s4) + a0Value2;
@@ -5689,7 +5691,7 @@ firstRank:
         const uint32_t whiteRank = as<Display34TeamResultsFrame>(call.sp())->whiteRank;
         const uint64_t buffer = call.reg64(s1);
         const uint32_t v0Value17 = whiteRank << 2;
-        const uint32_t v0Value18 = call.reg(s2) + v0Value17;
+        const uint32_t v0Value18 = destinationSaved + v0Value17;
         const uint32_t a2Value2 = call.read<uint32_t>(v0Value18);
         call.leave(v0, v0Value18);
         call.leave(v1, 0x500000);
@@ -5772,7 +5774,7 @@ secondStats:
     {
         const uint64_t buffer4 = call.reg64(s1);
         const uint32_t v0Value24 = call.reg(v0) << 2;
-        const uint32_t v0Value25 = call.reg(s2) + v0Value24;
+        const uint32_t v0Value25 = destinationSaved + v0Value24;
         const uint32_t a2Value5 = call.read<uint32_t>(v0Value25);
         call.leave(v0, v0Value25);
         call.leave64(a0, buffer4);
@@ -6112,7 +6114,7 @@ TMB_ROUTINE(0x1652b8, "selectNextMultPlayBattleLevel__FP13_shellOverlay", calls,
     }
     call.open64(0xf0, {{fp, 0xd0}, {s1, 0x60}, {ra, 0xe0}, {s7, 0xc0}, {s6, 0xb0}, {s5, 0xa0}, {s4, 0x90}, {s3, 0x80}, {s2, 0x70}});
     {
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t overlay = call.reg64(a0);
         const uint64_t a0Value2 = call.reg64(sp);
         v0Value = 0x4e84c8ull & 0x7ull;
         as<SelectNextMultPlayBattleLevelFrame>(call.sp())->savedS0 = call.reg64(s0);
@@ -6120,7 +6122,7 @@ TMB_ROUTINE(0x1652b8, "selectNextMultPlayBattleLevel__FP13_shellOverlay", calls,
         call.leave64(a0, a0Value2);
         call.leave(a2, 0x4e84c8u);
         call.leave(s1, 9);
-        call.leave64(fp, a0Value);
+        call.leave64(fp, overlay);
         shellOverlay = call.reg(fp);
     }
     if (v0Value != 0)

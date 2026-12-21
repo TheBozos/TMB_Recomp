@@ -277,13 +277,13 @@ TMB_ROUTINE(0x1cafa0, "hdLodNode__FP8_hierlodPP9_hierhead", calls, none)
         call.open64(0x50, {{s2, 0x30}, {s1, 0x20}, {s0, 0x10}, {ra, 0x40}});
         {
             {
-                const uint64_t a1Value = call.reg64(a1);
-                const uint64_t a0Value = call.reg64(a0);
-                const uint32_t rhs = static_cast<uint32_t>(a0Value) + 0x10;
+                const uint64_t out = call.reg64(a1);
+                const uint64_t lod2 = call.reg64(a0);
+                const uint32_t rhs = static_cast<uint32_t>(lod2) + 0x10;
                 const uint32_t pointAt = stack + offsetof(HdCurStack, point);
                 const uint32_t difference = call.sp();
-                const uint64_t s1Value = a0Value;
-                const uint64_t s2Value = a1Value;
+                const uint64_t s1Value = lod2;
+                const uint64_t s2Value = out;
                 hierHeadRef = static_cast<uint32_t>(s2Value);
                 call.leave(a0, difference);
                 call.leave(a1, pointAt);
@@ -1156,11 +1156,11 @@ TMB_ROUTINE(0x1ce738, "hdStartOut__FP8_fvectorT0i", calls, none)
     {
         call.open64(0x70, {{s2, 0x40}, {s1, 0x30}, {ra, 0x60}, {s3, 0x50}, {s0, 0x20}});
         {
-            const uint64_t a1Value = call.reg64(a1);
-            fvector = static_cast<uint32_t>(a1Value);
+            const uint64_t start2 = call.reg64(a1);
+            fvector = static_cast<uint32_t>(start2);
             a2Value2 = call.reg64(a2);
             call.leave64(s1, a2Value2);
-            call.leave64(s2, a1Value);
+            call.leave64(s2, start2);
         }
         const uint32_t corner = static_cast<uint32_t>(a2Value2);
         if (corner == 4)
@@ -1358,6 +1358,7 @@ TMB_ROUTINE(0x1ce958, "hdEndOut__FP8_fvectorT0iP9_hierhead", calls, none)
         kEndAdded = 0x1cebc0,
         kSlot = 0x1ceb90, kDone = 0x1cebcc, kPoint = 0x1ce9ec, // (no resumes: the slot check, the end, the point)
     };
+    uint32_t corner2Saved = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t fvector = call.reg(s2); // what s2 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -1374,12 +1375,13 @@ TMB_ROUTINE(0x1ce958, "hdEndOut__FP8_fvectorT0iP9_hierhead", calls, none)
         call.open64(0xa0, {{s4, 0x80}, {s3, 0x70}, {s2, 0x60}, {ra, 0x90}, {s1, 0x50}, {s0, 0x40}});
         {
             hierhead2 = call.reg64(a3);
-            const uint64_t a2Value2 = call.reg64(a2);
-            const uint64_t a0Value2 = call.reg64(a0);
-            fvector = static_cast<uint32_t>(a0Value2);
+            const uint64_t corner2 = call.reg64(a2);
+            const uint64_t end2 = call.reg64(a0);
+            fvector = static_cast<uint32_t>(end2);
             from = kPoint;
-            call.leave64(s2, a0Value2);
-            call.leave64(s3, a2Value2);
+            call.leave64(s2, end2);
+            call.leave64(s3, corner2);
+            corner2Saved = call.reg(s3);
             call.leave64(s4, hierhead2);
         }
         if (hierhead2 != 0)
@@ -1425,7 +1427,7 @@ TMB_ROUTINE(0x1ce958, "hdEndOut__FP8_fvectorT0iP9_hierhead", calls, none)
     }
     if (from == kPoint)
     {
-        const uint32_t corner = call.reg(s3);
+        const uint32_t corner = corner2Saved;
         call.leave(v0, 4);
         if (corner == 4)
             call.leave(s1, 0);
@@ -1466,7 +1468,7 @@ TMB_ROUTINE(0x1ce958, "hdEndOut__FP8_fvectorT0iP9_hierhead", calls, none)
     }
     if (from == kTurned)
     {
-        const uint32_t corner = call.reg(s3), sp = call.sp(), end = fvector;
+        const uint32_t corner = corner2Saved, sp = call.sp(), end = fvector;
         call.leave(at, kFive);
         f[1] = kFive;
         call.leave(v0, 6);
@@ -1640,15 +1642,15 @@ TMB_ROUTINE(0x1cba48, "hdPunt__FP8_fvectorT0PA3_A3_fP20_hiercollisionvolume", ca
     call.open64(0xc0, {{s6, 0x90}, {s5, 0x80}, {s2, 0x50}, {ra, 0xb0}, {s7, 0xa0}, {s4, 0x70}, {s3, 0x60}, {s1, 0x40}, {s0, 0x30}});
     {
         {
-            const uint64_t a2Value = call.reg64(a2);
+            const uint64_t mat = call.reg64(a2);
             const uint64_t hiercollisionvolume2 = call.reg64(a3);
             const uint64_t pushPlane = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<hiercollisionvolume>(static_cast<uint32_t>(hiercollisionvolume2))->pushPlane)));
-            const uint64_t a0Value = call.reg64(a0);
+            const uint64_t start = call.reg64(a0);
             s0Value4 = pushPlane;
             const uint64_t s2Value = hiercollisionvolume2;
-            const uint64_t s5Value = a0Value;
+            const uint64_t s5Value = start;
             fvector = static_cast<uint32_t>(s5Value);
-            const uint64_t s6Value2 = a2Value;
+            const uint64_t s6Value2 = mat;
             call.leave64(s0, s0Value4);
             hierColPlane = call.reg(s0);
             call.leave64(s2, s2Value);
@@ -1982,15 +1984,15 @@ TMB_ROUTINE(0x1cc2b8, "hdLineTest__FP8_fvectorT0P20_hiercollisionvolume", calls,
         const uint64_t hiercollisionvolume2 = call.reg64(a2);
         const uint64_t from = call.reg64(a0);
         as<HdLineTestFrame>(call.sp())->savedF20 = f[20];
-        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t end = call.reg64(a1);
         const uint32_t center = static_cast<uint32_t>(hiercollisionvolume2) + 0x10;
         f[20] = 0;
         f[12] = std::bit_cast<uint32_t>(as<hiercollisionvolume>(static_cast<uint32_t>(hiercollisionvolume2))->radiusSq);
         as<HdLineTestFrame>(call.sp())->keptFace = 0;
         call.leave(a0, center);
         call.leave64(a1, from);
-        call.leave64(a2, a1Value);
-        call.leave64(s3, a1Value);
+        call.leave64(a2, end);
+        call.leave64(s3, end);
         fvector = call.reg(s3);
         call.leave64(s4, from);
         fromSaved = call.reg(s4);
@@ -2278,6 +2280,7 @@ TMB_ROUTINE(0x1cce58, "hdTerrainCheckPt__Fi", calls, none)
     {
         kTransform = 0x1da298, kMathfNormalize = 0x1da778, kMathfAddVector = 0x1daef0, kMathfCopyVector = 0x1daf88, kSysZeroQBuf = 0x1eeafc, kTerrainGetHAT = 0x1efa38, kTerrainGetQuickHAT = 0x1f02b8, kTerrainCollision = 0x1f2140, kFptodp = 0x219b38, kPrint = 0x21d1c8, kEndTurned = 0x1ccec8, kEndPlaced = 0x1ccee0, kStartTurned = 0x1ccef8, kStartPlaced = 0x1ccf08, kStartAtStack = 0x1ccf94, kNormalized = 0x1ccfa4, kStartNear = 0x1ccfb4, kStartFar = 0x1ccfcc, kCleared = 0x1ccfdc, kHat = 0x1cd008, kHatDepth = 0x1cd090, kHatPrinted = 0x1cd09c, kQuickHat = 0x1cd0b0, kRaised = 0x1cd0d4, kCollided = 0x1cd114, kDepth = 0x1cd148, kPrinted = 0x1cd154
     };
+    uint32_t pointIndexSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -2324,21 +2327,22 @@ TMB_ROUTINE(0x1cce58, "hdTerrainCheckPt__Fi", calls, none)
     call.open64(0xa0, {{s1, 0x30}, {ra, 0x90}, {s6, 0x80}, {s5, 0x70}, {s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {s0, 0x20}});
     {
         const uint32_t hdCsTestPts_4fbe78 = sdata->hdCsTestPts_4fbe78;
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t hdCsTestPts = hdCsTestPts_4fbe78 + static_cast<uint32_t>(a0Value);
+        const uint64_t pointIndex = call.reg64(a0);
+        const uint32_t hdCsTestPts = hdCsTestPts_4fbe78 + static_cast<uint32_t>(pointIndex);
         pointActive = static_cast<uint64_t>(static_cast<int8_t>(as<HdCsTestPts>(hdCsTestPts - 0xf)->pointActive[15]));
         const uint64_t savedRa = as<HdTerrainCheckPtFrame>(call.sp())->savedRa;
         call.leave(v0, hdCsTestPts);
         call.leave64(v1, pointActive);
         call.leave(a1, hdCsTestPts_4fbe78);
-        call.leave64(s1, a0Value);
+        call.leave64(s1, pointIndex);
+        pointIndexSaved = call.reg(s1);
         call.leave64(ra, savedRa);
     }
     if (pointActive != 0)
         goto skip;
     {
         const uint32_t hdResult_4fbe88 = sdata->hdResult_4fbe88;
-        const uint32_t s5Value = call.reg(s1) << 6;
+        const uint32_t s5Value = pointIndexSaved << 6;
         const uint32_t hdResult = s5Value + hdResult_4fbe88;
         // type: hdResult HdResult
         hit = static_cast<uint64_t>(static_cast<int8_t>(as<HdResult>(hdResult)->hit));
@@ -2351,7 +2355,7 @@ TMB_ROUTINE(0x1cce58, "hdTerrainCheckPt__Fi", calls, none)
         goto skip;
     {
         const uint32_t cs = as<HdCsTestPts>(call.reg(a1))->cs;
-        const uint32_t s0Value = call.reg(s1) << 4;
+        const uint32_t s0Value = pointIndexSaved << 4;
         const uint32_t s0Value2 = s0Value + 0x70;
         const uint64_t out = call.reg64(sp);
         const uint32_t csPlus32 = cs + 0x20;
@@ -2444,7 +2448,7 @@ clear:
 cleared:
     {
         const uint32_t hdCsTestPts_4fbe783 = sdata->hdCsTestPts_4fbe78;
-        const uint32_t hdCsTestPts2 = hdCsTestPts_4fbe783 + call.reg(s1);
+        const uint32_t hdCsTestPts2 = hdCsTestPts_4fbe783 + pointIndexSaved;
         pointFlagged = static_cast<uint64_t>(static_cast<int8_t>(as<HdCsTestPts>(hdCsTestPts2 - 0xf)->pointFlagged[15]));
         hdResult_4fbe882 = sdata->hdResult_4fbe88;
         call.leave(v0, hdCsTestPts2);
@@ -2700,13 +2704,13 @@ TMB_ROUTINE(0x1cd180, "hdAnimTransNode__FP14_animtransformPP9_hierhead", calls, 
     {
         // hdCurStack_527a00;
         {
-            const uint64_t a0Value = call.reg64(a0);
-            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t node = call.reg64(a0);
+            const uint64_t out = call.reg64(a1);
             animInst = as<HdCurStack>(sym::hdCurStack_527a00.address)->animInst;
             v1Value = animInst + 4;
-            const uint64_t a1Value4 = a0Value;
-            const uint64_t s1Value = a0Value;
-            const uint64_t s5Value = a1Value;
+            const uint64_t a1Value4 = node;
+            const uint64_t s1Value = node;
+            const uint64_t s5Value = out;
             hierHeadRef = static_cast<uint32_t>(s5Value);
             call.leave(v0, animInst);
             call.leave(v1, v1Value);
@@ -9516,7 +9520,7 @@ TMB_ROUTINE(0x1c8db0, "hdCarTest__FP12_hdCsTestPtsP8_fvectorPA3_A3_fP9_hdResult"
     }
     call.open64(0x140, {{ra, 0x110}, {fp, 0x100}, {s7, 0xf0}, {s6, 0xe0}, {s5, 0xd0}, {s4, 0xc0}, {s3, 0xb0}, {s2, 0xa0}, {s1, 0x90}, {s0, 0x80}});
     {
-        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t start = call.reg64(a1);
         as<HdCarTestFrame>(call.sp())->savedF23 = f[23];
         as<HdCarTestFrame>(call.sp())->savedF22 = f[22];
         as<HdCarTestFrame>(call.sp())->savedF21 = f[21];
@@ -9524,11 +9528,11 @@ TMB_ROUTINE(0x1c8db0, "hdCarTest__FP12_hdCsTestPtsP8_fvectorPA3_A3_fP9_hdResult"
         as<HdCarTestFrame>(call.sp())->pts = call.reg(a0);
         cs = as<HdCsTestPts>(call.reg(a0))->cs;
         epNode = as<HierCsPool>(cs)->epNode;
-        const uint64_t a3Value = call.reg64(a3);
+        const uint64_t res = call.reg64(a3);
         call.leave(v0, epNode);
         call.leave(t0, cs);
-        call.leave64(t1, a1Value);
-        call.leave64(t2, a3Value);
+        call.leave64(t1, start);
+        call.leave64(t2, res);
     }
     if (wide(epNode) == 0)
     {

@@ -27,7 +27,7 @@ using tmb::decomp::argIn;
 // audioDecEndPut(&audioDec, copied). Returns copied > 0.
 TMB_ROUTINE(0x1ec3e8, "pcmCallback__FP7sceMpegP16sceMpegCbDataStrPv", calls, none)
 {
-    uint32_t s0Value;
+    uint32_t data2PlusSize;
     uint32_t lenMinus4;
     uint32_t v0Value2;
     uint32_t v0Value3;
@@ -57,8 +57,8 @@ TMB_ROUTINE(0x1ec3e8, "pcmCallback__FP7sceMpegP16sceMpegCbDataStrPv", calls, non
     call.open64(0x70, {{s3, 0x40}, {s4, 0x50}, {s0, 0x10}, {ra, 0x60}, {s2, 0x30}, {s1, 0x20}});
     {
         const uint64_t a3Value = call.reg64(sp) | 0x8ull;
-        const uint64_t a2Value = call.reg64(a2);
-        const uint32_t readBuf = static_cast<uint32_t>(a2Value) + 0x50000u;
+        const uint64_t data2 = call.reg64(a2);
+        const uint32_t readBuf = static_cast<uint32_t>(data2) + 0x50000u;
         // type: readBuf ReadBuf 0x50000
         const uint32_t len = as<SceMpegCbDataStr>(call.reg(a1))->len;
         const uint64_t a2Value2 = call.reg64(sp) | 0x4ull;
@@ -66,10 +66,10 @@ TMB_ROUTINE(0x1ec3e8, "pcmCallback__FP7sceMpegP16sceMpegCbDataStrPv", calls, non
         const uint64_t t0Value = call.reg64(sp) | 0xcull;
         const uint32_t data = as<SceMpegCbDataStr>(call.reg(a1))->data;
         lenMinus4 = len - 0x4;
-        s0Value = static_cast<uint32_t>(a2Value) + size;
+        data2PlusSize = static_cast<uint32_t>(data2) + size;
         const uint64_t a1Value = call.reg64(sp);
         const uint32_t s2Value = data + 4;
-        v0Value2 = wide(s2Value) < wide(s0Value);
+        v0Value2 = wide(s2Value) < wide(data2PlusSize);
         v1Value = s2Value - size;
         call.leave(v0, v0Value2);
         call.leave(v1, v1Value);
@@ -78,16 +78,16 @@ TMB_ROUTINE(0x1ec3e8, "pcmCallback__FP7sceMpegP16sceMpegCbDataStrPv", calls, non
         call.leave64(a2, a2Value2);
         call.leave64(a3, a3Value);
         call.leave64(t0, t0Value);
-        call.leave(s0, s0Value);
+        call.leave(s0, data2PlusSize);
         call.leave(s1, lenMinus4);
         call.leave(s2, s2Value);
-        call.leave64(s3, a2Value);
+        call.leave64(s3, data2);
         call.leave(s4, sym::audioDec.address);
     }
     if (wide(v0Value2) == 0)
         call.leave64(s2, wide(v1Value));
     {
-        const uint32_t s0Value2 = s0Value - call.reg(s2);
+        const uint32_t s0Value2 = data2PlusSize - call.reg(s2);
         v0Value3 = static_cast<int64_t>(wide(lenMinus4)) < static_cast<int64_t>(wide(s0Value2));
         call.leave(v0, v0Value3);
         call.leave(s0, s0Value2);
@@ -124,6 +124,10 @@ TMB_ROUTINE(0x1ec4c0, "copy2area__FPUciT0iT0iT0i", calls, none)
     {
         kMemcpy = 0x21d008, kAfterMemcpy1 = 0x1ec538, kAfterMemcpy2 = 0x1ec548, kAfterMemcpy3 = 0x1ec55c, kAfterMemcpy4 = 0x1ec57c, kAfterMemcpy5 = 0x1ec58c, kAfterMemcpy6 = 0x1ec5a0, kAfterMemcpy7 = 0x1ec5b4, kAfterMemcpy8 = 0x1ec5c4, kS0FitsD0 = 0x1ec564, kAllInD0 = 0x1ec5a8, kFinish = 0x1ec5c8
     };
+    uint32_t ps = call.reg(s2); // what s2 holds (a resume re-enters here)
+    uint32_t pd = call.reg(s4); // what s4 holds (a resume re-enters here)
+    uint32_t ps1Saved = call.reg(s5); // what s5 holds (a resume re-enters here)
+    uint32_t pd1Saved = call.reg(s7); // what s7 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0xa0, {{s6, 0x60}, {s1, 0x10}, {s0, 0}, {fp, 0x80}, {s7, 0x70}, {s5, 0x50}, {s4, 0x40}, {s2, 0x20}, {ra, 0x90}, {s3, 0x30}}); };
     switch (call.from)
     {
@@ -161,20 +165,24 @@ TMB_ROUTINE(0x1ec4c0, "copy2area__FPUciT0iT0iT0i", calls, none)
         t1Value = call.reg64(t1);
         const uint32_t a3Value = static_cast<uint32_t>(a1Value) + call.reg(a3);
         const uint32_t fpValue = static_cast<uint32_t>(t1Value) + static_cast<uint32_t>(t3Value);
-        const uint64_t a2Value = call.reg64(a2);
-        const uint64_t a0Value = call.reg64(a0);
-        const uint64_t t0Value = call.reg64(t0);
-        const uint64_t t2Value = call.reg64(t2);
+        const uint64_t pd1 = call.reg64(a2);
+        const uint64_t pd0 = call.reg64(a0);
+        const uint64_t ps0 = call.reg64(t0);
+        const uint64_t ps1 = call.reg64(t2);
         a3Value2 = static_cast<int64_t>(wide(a3Value)) < static_cast<int64_t>(wide(fpValue));
         call.leave(v0, 0);
         call.leave(a3, a3Value2);
         call.leave64(s0, t1Value);
         call.leave64(s1, a1Value);
-        call.leave64(s2, t0Value);
-        call.leave64(s4, a0Value);
-        call.leave64(s5, t2Value);
+        call.leave64(s2, ps0);
+        ps = call.reg(s2);
+        call.leave64(s4, pd0);
+        pd = call.reg(s4);
+        call.leave64(s5, ps1);
+        ps1Saved = call.reg(s5);
         call.leave64(s6, t3Value);
-        call.leave64(s7, a2Value);
+        call.leave64(s7, pd1);
+        pd1Saved = call.reg(s7);
         call.leave(fp, fpValue);
     }
     if (wide(a3Value2) == 0)
@@ -185,10 +193,10 @@ TMB_ROUTINE(0x1ec4c0, "copy2area__FPUciT0iT0iT0i", calls, none)
         {
             if (call.callGuest(8, kMemcpy, kAfterMemcpy1, {argIn64(a0, call.reg64(s4)), argIn64(a1, call.reg64(s2)), argIn64(a2, call.reg64(s1))})) return;
         afterMemcpy1:
-            if (call.callGuest(8, kMemcpy, kAfterMemcpy2, {argIn(a1, call.reg(s2) + call.reg(s1)), argIn64(a0, call.reg64(s7)), argIn(a2, call.reg(s0) - call.reg(s1))})) return;
+            if (call.callGuest(8, kMemcpy, kAfterMemcpy2, {argIn(a1, ps + call.reg(s1)), argIn64(a0, call.reg64(s7)), argIn(a2, call.reg(s0) - call.reg(s1))})) return;
         afterMemcpy2:
             {
-                const uint32_t a0Value2 = call.reg(s7) + call.reg(s0);
+                const uint32_t a0Value2 = pd1Saved + call.reg(s0);
                 const uint64_t source2 = call.reg64(s5);
                 const uint32_t destination = a0Value2 - call.reg(s1);
                 const uint64_t size2 = call.reg64(s6);
@@ -205,10 +213,10 @@ TMB_ROUTINE(0x1ec4c0, "copy2area__FPUciT0iT0iT0i", calls, none)
         {
             if (call.callGuest(8, kMemcpy, kAfterMemcpy4, {argIn64(a0, call.reg64(s4)), argIn64(a2, call.reg64(s0))})) return;
         afterMemcpy4:
-            if (call.callGuest(8, kMemcpy, kAfterMemcpy5, {argIn(a0, call.reg(s4) + call.reg(s0)), argIn64(a1, call.reg64(s5)), argIn64(a2, call.reg64(s3))})) return;
+            if (call.callGuest(8, kMemcpy, kAfterMemcpy5, {argIn(a0, pd + call.reg(s0)), argIn64(a1, call.reg64(s5)), argIn64(a2, call.reg64(s3))})) return;
         afterMemcpy5:
             {
-                const uint32_t a1Value2 = call.reg(s5) + call.reg(s1);
+                const uint32_t a1Value2 = ps1Saved + call.reg(s1);
                 const uint32_t size = call.reg(s6) - call.reg(s3);
                 const uint32_t source = a1Value2 - call.reg(s0);
                 const uint64_t destination2 = call.reg64(s7);
@@ -221,7 +229,7 @@ TMB_ROUTINE(0x1ec4c0, "copy2area__FPUciT0iT0iT0i", calls, none)
     allInD0:
         if (call.callGuest(8, kMemcpy, kAfterMemcpy7, {argIn64(a0, call.reg64(s4)), argIn64(a2, call.reg64(s0))})) return;
     afterMemcpy7:
-        if (call.callGuest(8, kMemcpy, kAfterMemcpy8, {argIn(a0, call.reg(s4) + call.reg(s0)), argIn64(a1, call.reg64(s5)), argIn64(a2, call.reg64(s6))})) return;
+        if (call.callGuest(8, kMemcpy, kAfterMemcpy8, {argIn(a0, pd + call.reg(s0)), argIn64(a1, call.reg64(s5)), argIn64(a2, call.reg64(s6))})) return;
     afterMemcpy8:
         call.move(v0, fp);
     }

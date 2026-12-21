@@ -803,13 +803,13 @@ TMB_ROUTINE(0x1df1a0, "readMpeg__FP8VideoDecP7ReadBufP7StrFile", calls, none)
     }
     call.open64(0xd0, {{s1, 0x40}, {fp, 0xb0}, {s7, 0xa0}, {s6, 0x90}, {s5, 0x80}, {s4, 0x70}, {s3, 0x60}, {s0, 0x30}, {ra, 0xc0}, {s2, 0x50}});
     {
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t dec = call.reg64(a0);
         const uint64_t strFile = call.reg64(a2);
-        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t buf = call.reg64(a1);
         const uint32_t size = as<StrFile>(static_cast<uint32_t>(strFile))->size;
         call.leave(a0, 0x4f2fb0u);
-        call.leave64(s0, a1Value);
-        call.leave64(s1, a0Value);
+        call.leave64(s0, buf);
+        call.leave64(s1, dec);
         videoDec = call.reg(s1);
         call.leave(s2, size);
         call.leave(s3, 0);

@@ -350,13 +350,13 @@ TMB_ROUTINE(0x19e388, "reset__9UiMemCardb", calls, none)
     case 0:
         call.open64(0x30, {{s0, 0}, {s1, 0x10}, {ra, 0x20}});
         {
-            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t full2 = call.reg64(a1);
             const uint64_t a0Value = call.reg64(a0);
             const uint32_t a0Value2 = static_cast<uint32_t>(a0Value) + 0x148;
             const uint32_t a1Value2 = kSlotName;
             call.leave(a0, a0Value2);
             call.leave(a1, a1Value2);
-            call.leave64(s0, a1Value);
+            call.leave64(s0, full2);
             call.leave64(s1, a0Value);
         }
         if (call.callGuest(8, memo_kSprintf, kNamed))
@@ -978,15 +978,15 @@ TMB_ROUTINE(0x1a39e8, "doStandardAccessChecks__9UiMemCardP9_MCStatus", calls, v0
         {
             const uint32_t s1Value = memo_kCard;
             memo_kCardSaved = s1Value;
-            const uint64_t a1Value2 = call.reg64(a1);
-            mCStatus = static_cast<uint32_t>(a1Value2);
+            const uint64_t status = call.reg64(a1);
+            mCStatus = static_cast<uint32_t>(status);
             const uint64_t a0Value2 = call.reg64(a0);
             uiMemCard = static_cast<uint32_t>(a0Value2);
             const uint32_t shell2 = std::bit_cast<int32_t>(sdata->shell);
             call.leave(a0, shell2);
             call.leave64(s0, a0Value2);
             call.leave(s1, s1Value);
-            call.leave64(s3, a1Value2);
+            call.leave64(s3, status);
         }
         break;
     case kAsk:
@@ -3827,9 +3827,9 @@ TMB_ROUTINE(0x19f118, "textSize__9UiMemCardbbb", calls, none)
     }
     call.open64(0x90, {{s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x70}});
     {
-        const uint64_t a1Value = call.reg64(a1);
-        const uint64_t a2Value = call.reg64(a2);
-        const uint64_t a3Value = call.reg64(a3);
+        const uint64_t title = call.reg64(a1);
+        const uint64_t small = call.reg64(a2);
+        const uint64_t lines = call.reg64(a3);
         const uint64_t a0Value = call.reg64(a0);
         as<UiMemCardTextSizeFrame>(call.sp())->savedF20 = f[20];
         const uint64_t s0Value2 = 0xff80ull << 46;
@@ -3840,9 +3840,9 @@ TMB_ROUTINE(0x19f118, "textSize__9UiMemCardbbb", calls, none)
         call.leave64(s1, a0Value);
         self = call.reg(s1);
         call.leave(s3, 0xb);
-        call.leave64(s4, a3Value);
-        call.leave64(s5, a2Value);
-        call.leave64(s6, a1Value);
+        call.leave64(s4, lines);
+        call.leave64(s5, small);
+        call.leave64(s6, title);
     }
     if (call.callGuest(8, kLitodp, kHeightN)) return;
 heightN:
@@ -5138,16 +5138,16 @@ TMB_ROUTINE(0x1a3230, "printSavedGameList__9UiMemCardRbP17TmCoopMemCardDataP15Tm
     {
         {
             const uint32_t numSavedGames_1036 = sdata->numSavedGames_1036;
-            const uint64_t t0Value = call.reg64(t0);
-            const uint32_t v1Value = static_cast<uint32_t>(t0Value) - 0x1;
-            v0Value = numSavedGames_1036 + v1Value;
+            const uint64_t saving = call.reg64(t0);
+            const uint32_t savingMinus1 = static_cast<uint32_t>(saving) - 0x1;
+            v0Value = numSavedGames_1036 + savingMinus1;
             const uint64_t intCell2 = call.reg64(a1);
             // type: intCell2 IntCell
             const uint64_t a0Value = call.reg64(a0);
             v1Value2 = wide(v0Value) < 0xaull;
             const uint32_t v0Value16 = v0Value;
             const uint32_t v1Value6 = v1Value2;
-            const uint64_t s0Value2 = t0Value;
+            const uint64_t s0Value2 = saving;
             const uint64_t s1Value3 = a0Value;
             const uint64_t s2Value3 = intCell2;
             intCell = static_cast<uint32_t>(s2Value3);

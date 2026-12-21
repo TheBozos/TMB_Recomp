@@ -9,6 +9,7 @@
 // font's packet, which fontDmaFontData sends to the GS. Here the same sprite is drawn natively, and fontDmaFontData
 // only resets what it would after sending (the font's texture from the texture pack: no upload).
 
+#include "tmb_own_pass.h"
 #include "tmb_port.h"
 #include "bozo/render/renderer.h"
 #include "bozo/libs/crt_math.h"
@@ -58,11 +59,6 @@ namespace tmb::native
     bool menusDrawn();
 }
 
-namespace tmb::ownpass
-{
-    int localView();
-}
-
 namespace tmb::twod
 {
     void publish();
@@ -72,9 +68,43 @@ namespace tmb::twod
     {
         // The 2D on the overlay. Online, when this PC shows only its player's view (ownView), the other views' 2D (their
         // radars, scores, gauges) is left out: the window's bars beside the picture would show it.
+        // The own pass's picture (tmb_own_pass.cpp): the own view's 2D, kept until the frame's publish, laid out there.
+        struct OwnDraw
+        {
+            bozo::render::Material material;
+            std::vector<bozo::render::Vertex> vertices;
+            std::shared_ptr<const bozo::render::Texture> texture;
+            float box[4]; // left, top, right, bottom
+        };
+        std::mutex g_ownMutex;
+        std::vector<OwnDraw> g_ownDraws; // under g_ownMutex
+
         void overlay(const bozo::render::Material &material, const bozo::render::Vertex *v, uint32_t count,
                      std::shared_ptr<const bozo::render::Texture> texture)
         {
+            if (tmb::ownpass::Layout layout; tmb::ownpass::ownLayout(layout))
+            {
+                // Its triangles whose middle is in the own view.
+                const float *own = layout.view;
+                OwnDraw draw{material, {}, std::move(texture), {1e9f, 1e9f, -1e9f, -1e9f}};
+                for (uint32_t i = 0; i + 3u <= count; i += 3u)
+                {
+                    const float x0 = std::min({v[i].x, v[i + 1].x, v[i + 2].x}), x1 = std::max({v[i].x, v[i + 1].x, v[i + 2].x});
+                    const float y0 = std::min({v[i].y, v[i + 1].y, v[i + 2].y}), y1 = std::max({v[i].y, v[i + 1].y, v[i + 2].y});
+                    const float mx = (x0 + x1) * 0.5f, my = (y0 + y1) * 0.5f;
+                    if (mx < own[0] || mx > own[0] + own[2] || my < own[1] || my > own[1] + own[3])
+                        continue;
+                    draw.vertices.insert(draw.vertices.end(), v + i, v + i + 3);
+                    draw.box[0] = std::min(draw.box[0], x0), draw.box[1] = std::min(draw.box[1], y0);
+                    draw.box[2] = std::max(draw.box[2], x1), draw.box[3] = std::max(draw.box[3], y1);
+                }
+                if (!draw.vertices.empty())
+                {
+                    std::lock_guard<std::mutex> lock(g_ownMutex);
+                    g_ownDraws.push_back(std::move(draw));
+                }
+                return;
+            }
             float own[4];
             if (!ownView(own))
             {
@@ -569,6 +599,8 @@ namespace tmb::twod
             if (!on())
                 return;
             setWord(rdram, hud + 4u, 1u);
+            if (tmb::ownpass::on() && tmb::ownpass::lens())
+                return; // the own pass's picture is one view: no line between two
             const int display = screenDisplay(rdram);
             if (display == 0 || word(rdram, gp + kGpCurView) != 0u)
                 return;
@@ -1148,6 +1180,81 @@ namespace tmb::twod
         return true;
     }
 
+    namespace
+    {
+        // The own view's 2D on the whole screen (the 3D's layout, tmb_own_pass.cpp): each piece out by the screen's room
+        // on its side of the view, left or right (by thirds of a 640 layout: before 240, past 400, as widescreen moves
+        // the one-player HUD), up or down (its top or bottom 40%). A line of glyphs (one height, each one after the
+        // last) moves as one, by where the whole line is. The picture: the screen's size about the view's centre, in the
+        // view's pixels.
+        void publishOwn(const tmb::ownpass::Layout &layout)
+        {
+            std::vector<OwnDraw> draws;
+            {
+                std::lock_guard<std::mutex> lock(g_ownMutex);
+                draws.swap(g_ownDraws);
+            }
+            const float *view = layout.view;
+            // The radar (its point, Hud +0x800 / +0x804 in GS pixels, as Hud::updateHUDPosition left it for the view):
+            // the blips about it go with its ring, out by the side of the view it is on (as tmb_own_pass.cpp's ring).
+            float radar[2] = {-1e9f, -1e9f};
+            if (const uint8_t *rdram = g_rdram.load(std::memory_order_relaxed); rdram && g_gp.load(std::memory_order_relaxed))
+            {
+                const uint32_t game = word(rdram, g_gp.load(std::memory_order_relaxed) - 0x4154u);
+                const uint32_t hud = game + 0x1abe50u + static_cast<uint32_t>(tmb::ownpass::localView()) * 0xa00u;
+                radar[0] = static_cast<float>(static_cast<int32_t>(word(rdram, hud + 0x800u)));
+                radar[1] = static_cast<float>(static_cast<int32_t>(word(rdram, hud + 0x804u)));
+            }
+            const float radarReach = 0.35f * std::min(view[2], view[3]);
+            const auto shift = [&](const float (&box)[4], float &dx, float &dy) {
+                const float mx = (box[0] + box[2]) * 0.5f, my = (box[1] + box[3]) * 0.5f;
+                if (std::hypot(mx - radar[0], my - radar[1]) < radarReach)
+                {
+                    dx = (radar[0] < view[0] + view[2] * 0.5f ? -layout.roomX : layout.roomX) / layout.scale;
+                    dy = (radar[1] < view[1] + view[3] * 0.5f ? -layout.roomY : layout.roomY) / layout.scale;
+                    return;
+                }
+                const float fx = (mx - view[0]) / view[2], fy = (my - view[1]) / view[3];
+                dx = (fx < 0.375f ? -layout.roomX : fx > 0.625f ? layout.roomX : 0.0f) / layout.scale;
+                dy = (fy < 0.4f ? -layout.roomY : fy > 0.6f ? layout.roomY : 0.0f) / layout.scale;
+            };
+            const auto font = tmb::textures::font();
+            bozo::render::Renderer &renderer = bozo::render::Renderer::instance();
+            for (size_t i = 0; i < draws.size();)
+            {
+                // A run: this draw, and when it is a glyph the glyphs after it on its line.
+                size_t end = i + 1;
+                float box[4] = {draws[i].box[0], draws[i].box[1], draws[i].box[2], draws[i].box[3]};
+                const bool glyph = font && draws[i].texture == font;
+                if (glyph)
+                    while (end < draws.size() && draws[end].texture == font &&
+                           std::fabs(draws[end].box[1] - draws[end - 1].box[1]) < 0.5f &&
+                           std::fabs(draws[end].box[3] - draws[end - 1].box[3]) < 0.5f &&
+                           draws[end].box[0] >= draws[end - 1].box[0] &&
+                           draws[end].box[0] <= draws[end - 1].box[2] + (draws[end - 1].box[3] - draws[end - 1].box[1]) * 1.5f)
+                    {
+                        box[2] = std::max(box[2], draws[end].box[2]);
+                        ++end;
+                    }
+                float dx = 0, dy = 0;
+                shift(box, dx, dy);
+                for (; i < end; ++i)
+                {
+                    for (bozo::render::Vertex &vertex : draws[i].vertices)
+                        vertex.x += dx, vertex.y += dy;
+                    renderer.drawOverlay(draws[i].material, draws[i].vertices.data(), static_cast<uint32_t>(draws[i].vertices.size()),
+                                         draws[i].texture);
+                }
+            }
+            bozo::render::Screen screen;
+            screen.width = layout.screenWidth / layout.scale;
+            screen.height = 224.0f / layout.scale;
+            screen.originX = view[0] + view[2] * 0.5f - screen.width * 0.5f;
+            screen.originY = view[1] + view[3] * 0.5f - screen.height * 0.5f;
+            renderer.publishOverlay(screen);
+        }
+    }
+
     // At the end of a game frame (the adapter's publish): the 2D drawn since the last one goes on screen once the game
     // sent it (fontDmaFontData); a frame end with nothing sent since leaves what shows (the menus end frames twice).
     void publish()
@@ -1196,7 +1303,12 @@ namespace tmb::twod
         screen.originY = top;
         screen.width = right - left;
         screen.height = bottom - top;
-        // Online: this PC's player's view only, as the 3D frame (tmb_native.cpp).
+        // Online: this PC's player's view only, as the 3D frame (tmb_native.cpp): by the own pass, on the whole screen.
+        if (tmb::ownpass::Layout layout; tmb::ownpass::ownLayout(layout))
+        {
+            publishOwn(layout);
+            return;
+        }
         if (float own[4]; ownView(own))
             screen.originX = own[0], screen.originY = own[1], screen.width = own[2], screen.height = own[3];
         bozo::render::Renderer::instance().publishOverlay(screen);

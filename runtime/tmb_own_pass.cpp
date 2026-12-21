@@ -13,6 +13,7 @@
 // TMB_OWN_PASS=0: the earlier behaviour (the split screen's own quarter, enlarged). TMB_OWN_PASS_VIEW=n: a test outside
 // a session, this PC showing view n. TMB_OWN_PASS_LENS=0: the own view with the game's quarter lens. TMB_OWN_PASS_TIMING:
 // the passes' cost. TMB_OWN_PASS_FULL=1: save all of the memory, not the pages written (the default outside Windows).
+#include "tmb_own_pass.h"
 #include "tmb_port.h"
 
 #include "bozo/net/rules.h"
@@ -35,6 +36,10 @@
 namespace tmb::twod
 {
     bool ownView(float (&rect)[4]);
+}
+namespace tmb::widescreen
+{
+    bool ownWide();
 }
 namespace tmb::ownpass
 {
@@ -93,6 +98,24 @@ namespace tmb::ownpass
             return false;
         float rect[4];
         return tmb::twod::ownView(rect);
+    }
+
+    // How the own view's picture is laid out on the whole screen (see Layout in tmb_port.h's declaration below): its
+    // split-screen view scaled evenly to fit the one-player screen (640 x 224, widescreen 853 x 224), the room left
+    // beside and above it.
+    bool ownLayout(Layout &layout)
+    {
+        if (!on() || !lens())
+            return false;
+        float rect[4];
+        if (!tmb::twod::ownView(rect) || !(rect[2] > 0.0f) || !(rect[3] > 0.0f))
+            return false;
+        layout.view[0] = rect[0], layout.view[1] = rect[1], layout.view[2] = rect[2], layout.view[3] = rect[3];
+        layout.screenWidth = tmb::widescreen::ownWide() ? 853.0f : 640.0f;
+        layout.scale = std::min(640.0f / rect[2], 224.0f / rect[3]);
+        layout.roomX = (layout.screenWidth - layout.scale * rect[2]) * 0.5f;
+        layout.roomY = (224.0f - layout.scale * rect[3]) * 0.5f;
+        return true;
     }
 
     // A draw now is the game's own drawing of its views, which this PC keeps off the screen.
@@ -280,24 +303,30 @@ namespace tmb::ownpass
         uint32_t gameDef = 0;
         std::memcpy(&gameDef, rdram + kViews + static_cast<uint32_t>(view) * 16u + 4u, 4);
         gameDef &= 0x1ffffffu;
-        float focal0 = 0, focal = 0;
-        int16_t width0 = 0, width = 0;
+        float focal0 = 0, focal = 0, aspect0 = 0;
         std::memcpy(&focal0, rdram + kViewDef, 4);
-        std::memcpy(&width0, rdram + kViewDef + 4u, 2);
+        std::memcpy(&aspect0, rdram + kViewDef + 0x20u, 4);
         std::memcpy(&focal, rdram + gameDef, 4);
-        std::memcpy(&width, rdram + gameDef + 4u, 2);
+        Layout layout;
+        const bool laidOut = ownLayout(layout);
 
         static Journal journal;
         journal.begin(rdram, bozo::port::scratchpad(runtime));
         const Clock::time_point t1 = timing ? Clock::now() : Clock::time_point{};
 
-        // The view as one player's: the whole screen's viewport definition and kind (TMB_OWN_PASS_LENS=0: as the game's).
+        // The view as one player's: the whole screen's viewport definition and kind (TMB_OWN_PASS_LENS=0: as the game's),
+        // widescreen 853 pixels wide about the same centre (as tmb_widescreen.cpp widens a one-player match's).
         if (lens())
         {
             const uint32_t info = kViews + static_cast<uint32_t>(view) * 16u;
             const uint32_t def = kViewDef, kind = 0u;
             std::memcpy(rdram + info + 4u, &def, 4);
             std::memcpy(rdram + info + 8u, &kind, 4);
+            if (laidOut)
+            {
+                const int16_t w = static_cast<int16_t>(layout.screenWidth + 0.5f);
+                std::memcpy(rdram + kViewDef + 4u, &w, 2);
+            }
         }
 
         g_inPass = true;
@@ -323,23 +352,40 @@ namespace tmb::ownpass
             std::memcpy(&game, rdram + ((getRegU32(ctx, 28) + static_cast<uint32_t>(kGpGame)) & 0x1ffffffu), 4);
             SET_GPR_U32(&call, 4, game);
             SET_GPR_U32(&call, 5, static_cast<uint32_t>(view));
-            // Their offsets from the camera (Hud +0x810 radar, +0x820 weapon, +0x830 / +0x840 their two-player forms;
-            // x, depth, y) are the split screen's: on the one-player screen the pieces keep their place and size
-            // relative to the view, its layout enlarged. A piece's screen offset is focal * x / depth, its size focal /
-            // depth: the depth alone scaled by (one-player focal * view width) / (view focal * one-player width).
-            if (focal > 0.0f && width0 > 0 && width > 0)
-            {
-                const float scale = (focal0 * static_cast<float>(width)) / (focal * static_cast<float>(width0));
-                const uint32_t hud = game + kHuds + static_cast<uint32_t>(view) * kHudStride;
+            const uint32_t hud = game + kHuds + static_cast<uint32_t>(view) * kHudStride;
+            // Their offsets from the camera (Hud +0x810 radar, +0x820 weapon, +0x830 / +0x840 their side-by-side forms;
+            // x right, depth, z up) are the split screen's. A piece lands focal * x / depth right of the view's centre,
+            // focal * aspect * z / depth above it (aspect: the definition's +0x20, 0.47 in every one), its size focal /
+            // depth. On the whole screen it keeps its place and size relative to the view, enlarged by the layout's
+            // scale (the depth by focal / (one-player focal * scale)), then pushed out by the room the screen has
+            // beyond the enlarged view: left or right by the side it is on, up or down likewise (the 2D the same way:
+            // tmb_2d.cpp).
+            int32_t gameRadar[2] = {0, 0};
+            std::memcpy(gameRadar, rdram + ((hud + 0x800u) & 0x1ffffffu), 8);
+            if (laidOut && focal > 0.0f && focal0 > 0.0f && aspect0 > 0.0f)
                 for (const uint32_t piece : {0x810u, 0x820u, 0x830u, 0x840u})
                 {
-                    float depth = 0;
-                    std::memcpy(&depth, rdram + ((hud + piece + 4u) & 0x1ffffffu), 4);
-                    depth *= scale;
-                    std::memcpy(rdram + ((hud + piece + 4u) & 0x1ffffffu), &depth, 4);
+                    float o[3];
+                    std::memcpy(o, rdram + ((hud + piece) & 0x1ffffffu), 12);
+                    o[1] *= focal0 / (focal * layout.scale);
+                    o[0] += (o[0] < 0.0f ? -1.0f : 1.0f) * layout.roomX * o[1] / focal0;
+                    o[2] += (o[2] < 0.0f ? -1.0f : 1.0f) * layout.roomY * o[1] / (focal0 * aspect0);
+                    std::memcpy(rdram + ((hud + piece) & 0x1ffffffu), o, 12);
                 }
-            }
             HudUpdateHUDPosition__7TheGamei_0x15bd20(rdram, &call, runtime);
+            // TMB_OWN_PASS_DEBUG: where the radar's point lands against where the layout puts it.
+            static const bool debug = std::getenv("TMB_OWN_PASS_DEBUG") != nullptr;
+            static uint32_t debugCount = 0;
+            if (debug && laidOut && ++debugCount % 300u == 0u)
+            {
+                int32_t own[2] = {0, 0}, centre[2] = {0, 0};
+                std::memcpy(own, rdram + ((hud + 0x800u) & 0x1ffffffu), 8);
+                std::memcpy(centre, rdram + gameDef + 0x18u, 8);
+                std::fprintf(stderr, "[tmb:own] radar at %d %d, the layout's %.1f %.1f (scale %.2f, room %.1f %.1f)\n", own[0], own[1],
+                             2048.0f + layout.scale * static_cast<float>(gameRadar[0] - centre[0]) + (gameRadar[0] < centre[0] ? -layout.roomX : layout.roomX),
+                             2048.0f + layout.scale * static_cast<float>(gameRadar[1] - centre[1]) + (gameRadar[1] < centre[1] ? -layout.roomY : layout.roomY),
+                             layout.scale, layout.roomX, layout.roomY);
+            }
         }
         call = *ctx;
         SET_GPR_U32(&call, 4, static_cast<uint32_t>(view));

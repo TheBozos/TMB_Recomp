@@ -8,6 +8,7 @@
 //
 // TMB_NATIVE=1 (the default) turns it on.
 
+#include "tmb_own_pass.h"
 #include "tmb_port.h"
 
 #include "bozo/app/determinism.h"
@@ -27,16 +28,6 @@ namespace tmb::widescreen
     float screenWidth();
 }
 
-namespace tmb::ownpass
-{
-    bool muted();
-    bool inPass();
-    bool on();
-    bool lens();
-    int localView();
-    void beforeHier(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void withOwnLens(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, void (*body)(uint8_t *, R5900Context *, PS2Runtime *));
-}
 namespace tmb::twod
 {
     void publish();
@@ -142,8 +133,11 @@ namespace tmb::native
         bozo::render::Screen screen()
         {
             bozo::render::Screen screen = fullScreen();
-            // The own pass draws the PC's view on the whole screen (tmb_own_pass.cpp); else its quarter, enlarged.
-            if (float own[4]; !(tmb::ownpass::on() && tmb::ownpass::lens()) && tmb::twod::ownView(own))
+            // The own pass draws the PC's view on the whole screen, as wide as its picture (tmb_own_pass.cpp); else its
+            // quarter, enlarged.
+            if (tmb::ownpass::Layout layout; tmb::ownpass::ownLayout(layout))
+                screen.width = layout.screenWidth, screen.originX = 2048.0f - layout.screenWidth * 0.5f;
+            else if (float own[4]; !(tmb::ownpass::on() && tmb::ownpass::lens()) && tmb::twod::ownView(own))
                 screen.originX = own[0], screen.originY = own[1], screen.width = own[2], screen.height = own[3];
             return screen;
         }

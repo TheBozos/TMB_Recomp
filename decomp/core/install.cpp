@@ -83,6 +83,26 @@ namespace tmb::decomp
                                        [](const Bound &b, uint32_t a) { return b.routine->address < a; });
             return it != g_bound.end() && it->routine->address == address ? &*it : nullptr;
         }
+        void entry(uint8_t *ram, R5900Context *ctx, Runtime *rt);
+        // The routine callGuest can run directly at an address (on mode): one whose function-table entry is entry()
+        // itself (no port's override there, asked at the first call, once every override is in), else null. A
+        // direct-mapped cache over find(), asked at every call between routines (Dark Cloud's `resident`).
+        Bound *direct(uint32_t address, Runtime *rt)
+        {
+            struct Cached
+            {
+                uint32_t address;
+                Bound *bound;
+            };
+            static Cached cache[4096] = {};
+            Cached &c = cache[(address >> 2) & 4095];
+            if (c.address != address)
+            {
+                Bound *b = find(address);
+                c = Cached{address, b && b->entry && !b->skip && rt->functions.override(address) == &entry ? b : nullptr};
+            }
+            return c.bound;
+        }
         void finish(const Call &call)
         {
             call.ctx->pc = call.ctx->r[31].uw[0];
@@ -711,7 +731,18 @@ namespace tmb::decomp
             // stubs and recompiled routines alike. On the thread's context: a stop in it leaves (kernel.md 3b), and so
             // does a recursive call's return there; the thread then runs on from there in recompiled code.
             const uint64_t before = blocks::native();
-            dispatch(ram, ctx, rt, callee, before);
+            if (Bound *b = g_mode == Mode::on ? direct(callee, rt) : nullptr)
+            {
+                // A routine of ours, run directly: what bozo_call_indirect does for its function-table entry (the
+                // callee's address as the pc, entry() -> run(), then the return address unless a stop was deferred),
+                // without the table's lookup and find()'s search. As Dark Cloud's callGuest.
+                ctx->pc = callee;
+                run(b, 0, ram, ctx, rt);
+                if (!rt->stopDeferred)
+                    ctx->pc = ctx->r[31].uw[0];
+            }
+            else
+                dispatch(ram, ctx, rt, callee, before);
             if (before)
                 blocks::returned(callee, before);
             if (ctx->leaving)

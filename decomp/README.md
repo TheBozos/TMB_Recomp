@@ -298,6 +298,14 @@ named), Launcher, VehicleSound, Driver, Weapon, Hud, Helicopter, AttractPed, Com
 Next: TheGame's own fields (the rest of shellGame), shellInfo, then the heap's classes (a census of the heap range,
 instances found from their allocations).
 
+## Speed
+
+`Call::callGuest` runs a callee that is one of ours directly (on mode): when the function table's entry at the
+address is `entry()` itself (no port's override there), it does what `bozo_call_indirect` does for it (the callee as
+the pc, `run()`, then the return address unless a stop was deferred) without the table's lookup and `find()`'s
+search, through a direct-mapped cache (Dark Cloud's `resident`). The 1P route, headless, on mode: 96-97 s before,
+74-92 s after (median 82 s), with nothing bound 80-81 s; the same record and the same 101.5 million calls.
+
 ## Without the recompiled code
 
 `TMB_CMAKE_ARGS=-DTMB_NO_GENERATED=ON python tools/tmb_build.py ...` builds the game without its recompiled MIPS:

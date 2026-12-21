@@ -67,7 +67,8 @@ external of the generated code, so every call to it, direct or indirect, reaches
 ## Verifying
 
 Three checks, all needed before a routine counts as done, on the deterministic 1P route (9,500 frames from power-on
-through the menus into a match, headless; `D:/BozoScratch/tmb/net/run1p.sh`, its pad script `ch1p_frames.txt`):
+through the menus into a match, headless; `D:/BozoScratch/tmb/net/run1p.sh`, its pad script `ch1p_frames.txt`), in
+a build made with `tools/tmb_build.py --with-original` (a player's build has only the C++, so it runs 3 alone):
 
 1. `TMB_DECOMP=off`: every routine bound, each calling its recompiled original. The run must be the baseline's, bit
    for bit (`TMB_DECOMP=none` binds nothing: the baseline itself).
@@ -308,7 +309,8 @@ search, through a direct-mapped cache (Dark Cloud's `resident`). The 1P route, h
 
 ## Without the recompiled code
 
-`TMB_CMAKE_ARGS=-DTMB_NO_GENERATED=ON python tools/tmb_build.py ...` builds the game without its recompiled MIPS:
+`python tools/tmb_build.py ...` builds the game without its recompiled MIPS (`-DTMB_NO_GENERATED=ON`; `--with-original`
+builds it too, for the check and the off mode):
 the generated functions' table stays (the addresses the dispatcher and the resumes go by, the keys `tmb::original`
 finds the decompiled routines by), each generated function an abort that names it (`tools/tmb_no_generated.py`).
 Only `TMB_DECOMP=on` runs it; the check and off need the generated code beside the decompiled.

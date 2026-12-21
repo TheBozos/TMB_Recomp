@@ -31,6 +31,8 @@ namespace tmb::blocks
     // page. pageAt() reads it without a branch.
     extern intptr_t g_pageDelta[kBlockPages + 1];
     extern uint32_t g_pageSkew;
+    // Every block back to its native home now (null: none is armed). Guest RAM's pages under a block at home are closed.
+    extern void (*g_allHome)();
 
     // Where the bytes at a RAM address (masked to RAM by the caller) live now, for an access inside one host page (any
     // aligned one of up to 16 bytes: blocks start and end on host pages, which fall on 64-byte guest boundaries). No

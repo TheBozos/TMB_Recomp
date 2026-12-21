@@ -317,7 +317,13 @@ namespace tmb::decomp
         {
             ctx->pc = pc;
             jumped = true;
+            returnedCtx = ctx, returnedPc = pc;
         }
+        // The last returnTo's context and address, for its caller (callGuest): a call of a bound function goes on at ra
+        // (bozo_call_indirect), and ra need not be the address (texmActivateTextureAsm returns through t9, ra its own
+        // label by then). On the thread's context bozo_jump has left before it; on a copied one it has not.
+        static inline const R5900Context *returnedCtx = nullptr;
+        static inline uint32_t returnedPc = 0;
         // Set by jumpGuest: ctx->pc is already the return (the install leaves it as it is).
         mutable bool jumped = false;
         bool left() const { return ctx->leaving != 0; }

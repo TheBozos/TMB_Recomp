@@ -731,6 +731,7 @@ namespace tmb::decomp
             // stubs and recompiled routines alike. On the thread's context: a stop in it leaves (kernel.md 3b), and so
             // does a recursive call's return there; the thread then runs on from there in recompiled code.
             const uint64_t before = blocks::native();
+            returnedCtx = nullptr;
             if (Bound *b = g_mode == Mode::on ? direct(callee, rt) : nullptr)
             {
                 // A routine of ours, run directly: what bozo_call_indirect does for its function-table entry (the
@@ -747,6 +748,11 @@ namespace tmb::decomp
                 blocks::returned(callee, before);
             if (ctx->leaving)
                 return true;
+            if (BOZO_UNLIKELY(returnedCtx == ctx)) // it (or the routine it ended in) returned by returnTo
+            {
+                ctx->pc = returnedPc;
+                returnedCtx = nullptr;
+            }
             if (ctx->pc != site)
             {
                 // As the generated code's check after a call: the callee went on elsewhere (a thread's end), and the
@@ -810,6 +816,7 @@ namespace tmb::decomp
         if (!g_noStops)
         {
             const uint64_t before = blocks::native();
+            returnedCtx = nullptr; // (a returnTo in the callee is for this routine's caller)
             go(ctx, before);
             if (before)
                 blocks::returned(callee, before);

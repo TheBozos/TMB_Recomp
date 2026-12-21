@@ -215,6 +215,17 @@ namespace tmb::decomp
                 g_armed = true;
             }
 
+            // Every armed block home, whatever frame it went out in (the own pass's undo: runtime/tmb_own_pass.cpp).
+            void allHome()
+            {
+                if (!g_out.load(std::memory_order_relaxed))
+                    return;
+                std::lock_guard<std::mutex> lock(g_mutex);
+                for (int i = 0; i < kBlocks; ++i)
+                    if (g_state[i].armed && !g_blocks[i].native)
+                        bringHome(i);
+            }
+
             // The heap's blocks, once the kernel's SetupHeap has placed it (crt0 runs decompiled code before it).
             void armHeap()
             {
@@ -262,6 +273,7 @@ namespace tmb::decomp
             for (const Spec &spec : kSpecs)
                 arm(spec);
             index();
+            tmb::blocks::g_allHome = &allHome;
             g_heapPending = !(std::getenv("TMB_BLOCKS_HEAP") && std::getenv("TMB_BLOCKS_HEAP")[0] == '0');
 #else
             (void)ram;

@@ -8,4 +8,5 @@ namespace tmb::blocks
     uint8_t g_blockPage[kBlockPages] = {};
     intptr_t g_pageDelta[kBlockPages + 1] = {};
     uint32_t g_pageSkew = 0;
+    void (*g_allHome)() = nullptr;
 }

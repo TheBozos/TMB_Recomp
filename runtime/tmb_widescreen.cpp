@@ -31,6 +31,7 @@
 // Off (the default) or in the headless program (no hooks), nothing changes: replays and the reference check are the
 // game's own picture.
 
+#include "tmb_own_pass.h"
 #include "tmb_port.h"
 #include "tmb_native_blocks.h"
 #include "tmb_original.h"
@@ -124,6 +125,13 @@ namespace tmb::widescreen
     }
 
     bool wide() { return g_wide.load(std::memory_order_relaxed); }
+
+    // Online, the own pass's picture (tmb_own_pass.cpp): this PC's own setting, drawn without touching the game.
+    bool ownWide()
+    {
+        const tmb::menu::Hooks h = tmb::menu::currentHooks();
+        return h.setPictureAspect && h.widescreen && h.widescreen();
+    }
     float screenWidth() { return wide() ? kNarrow * 4.0f / 3.0f : static_cast<float>(kNarrow); }
 
     // At a frame's end: in a match (`match`), the views widened or narrowed as the setting and the layout want; at
@@ -173,7 +181,10 @@ namespace tmb::widescreen
         float aspect = anyWide ? kWideAspect : 0.0f;
         // Online, one player's view of a split match (tmb_2d.cpp's ownView): the picture that view's shape, a quarter
         // of the screen 4:3 like the whole, half of it 8:3 (one over the other) or 2:3 (side by side).
-        if (float own[4]; tmb::twod::ownView(own) && own[3] > 0.0f)
+        // (The own pass draws it as one player's, on the whole screen, 16:9 with this PC's widescreen: tmb_own_pass.cpp.)
+        if (tmb::ownpass::Layout layout; tmb::ownpass::ownLayout(layout))
+            aspect = layout.screenWidth > 640.0f ? kWideAspect : 0.0f;
+        else if (float own[4]; !tmb::ownpass::on() && tmb::twod::ownView(own) && own[3] > 0.0f)
         {
             const float shape = (own[2] / static_cast<float>(kNarrow)) / (own[3] / 224.0f) * (4.0f / 3.0f);
             aspect = std::fabs(shape - 4.0f / 3.0f) < 0.01f ? 0.0f : shape;

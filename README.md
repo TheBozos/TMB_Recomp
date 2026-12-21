@@ -4,8 +4,8 @@
 
 # TMB_Recomp
 
-**A native Linux and Windows port of *Twisted Metal: Black* (USA `SCUS-97101`), made by statically recompiling the game's PlayStation 2 code to C++ on BozoEngine.**<br>
-The game's own MIPS R5900 code runs as a PC program. Its meshes, textures, menus, effects, sound and movies use native
+**A native Linux and Windows port of *Twisted Metal: Black* (USA `SCUS-97101`), made of the game's code decompiled to C++, on BozoEngine.**<br>
+The game's routines are C++ written from its MIPS R5900 code (`decomp/`), checked against it bit for bit. Its meshes, textures, menus, effects, sound and movies use native
 PC services. BozoEngine replaces the PS2Recomp fork completely; the player build has no IOP, SPU2, GS, VIF or VU interpreter.
 
 ![Platform](https://img.shields.io/badge/platform-Linux%20%7C%20Windows-1b8cff)
@@ -16,7 +16,8 @@ PC services. BozoEngine replaces the PS2Recomp fork completely; the player build
 </div>
 
 > [!IMPORTANT]
-> No game files are included: no ELF, IRX modules, data archives, or code generated from them.
+> No game files are included: no ELF, IRX modules, data archives, or code generated from them. The game's routines in
+> `decomp/` are C++ written by hand and with tools from its code (a decompilation).
 > You need **your own copy** of the game: the USA release, PS2 ID **`SCUS-97101`**. The port is built against its
 > executable:
 >
@@ -151,7 +152,7 @@ with PC timing and services. In this project BozoEngine now supplies the runtime
 
 | Layer | |
 |---|:---:|
-| EE functions statically recompiled to C++, with native kernel/library calls | ✅ |
+| EE functions decompiled to C++ (`decomp/`), with native kernel/library calls; no recompiled code in the player's build | ✅ |
 | IOP-facing services handled by native drivers; no IOP interpreter or recompiled IRX dependency in the player | ✅ |
 | 989SND sound banks played by the native mixer; no SPU2 emulator | ✅ |
 | Frame loop and sound on the PC's clock | ✅ |
@@ -246,6 +247,8 @@ python tools\tmb_build.py --disc "D:\Discs\Twisted Metal - Black (USA).iso" --ou
   A same-drive ISO is hard-linked; another drive or a raw BIN/CUE is copied/converted. The original image is never modified.
 - `--game <dir>` stages elsewhere; `--check` only verifies the disc. `--stop-after <step>` stops at a step;
   `--redo <step>` repeats it and the steps after it. Finished steps with matching inputs are skipped.
+- `--with-original` also builds the game's recompiled original code, which only the decompilation's checks use
+  (`TMB_DECOMP=check`, `off` or `none`; `decomp/README.md`).
 - `--toolchain <dir>` chooses the compiler/tools; `--engine <dir>` selects another BozoEngine tree. `--no-kit`
   uses installed tools instead of an automatically discovered kit. `--fetch-cache <dir>` supplies cached SDL3/ImGui sources.
 - Python tools use the standard library. The build reports `PROGRESS`, `PERCENT`, `SKIP`, `DONE`, `ERROR` and `RESULT`
@@ -570,6 +573,7 @@ captures, generated game code and disc data are local-only and never release con
 |---|---|
 | `BozoEngine/` | the native recompiler/runtime (MIT): the release `cmake/bozo_engine.json` pins, fetched, not committed |
 | `bozo/` | TMB's windowed host, headless host and recorded-run checker |
+| `decomp/` | the game's routines in C++, its data types, and the checks against the original code |
 | `cmake/bozo.cmake` | the native game build and generated-code integration |
 | `recomp/` | game-specific recompiler declarations |
 | `runtime/` | TMB's own drawing hooks, bindings and cheats |

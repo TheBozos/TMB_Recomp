@@ -101,6 +101,16 @@ namespace tmb::textures::dump
     bool enabled();
 }
 
+namespace tmb::ownpass
+{
+    bool muted();
+    bool inPass();
+    bool on();
+    int localView();
+    void beforeHier(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
+    void withOwnLens(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, void (*body)(uint8_t *, R5900Context *, PS2Runtime *));
+}
+
 namespace tmb::native
 {
     bool enabled();
@@ -1597,7 +1607,7 @@ namespace tmb::meshes
         // buckets from the farthest, each bucket's newest first.
         void submitList(ViewList &list)
         {
-            if (list.empty())
+            if (list.empty() || tmb::ownpass::muted()) // online, the game's own views: kept off the screen (tmb_own_pass.cpp)
             {
                 list.clear();
                 return;

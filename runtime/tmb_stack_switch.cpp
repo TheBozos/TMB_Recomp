@@ -17,6 +17,11 @@
 #include <algorithm>
 #include <array>
 
+namespace tmb::ownpass
+{
+    bool inPass();
+}
+
 namespace tmb::stackSwitch
 {
     namespace
@@ -25,10 +30,13 @@ namespace tmb::stackSwitch
         constexpr uint32_t kRestoreSp = 0x001d5718u, kRestoreSpDelay = 0x001d5734u; // ld sp, 0x270(s0)
         constexpr uint32_t kSysSetSp = 0x001eeae0u, kSysRestoreSp = 0x001eeaf0u;
 
-        bool parks(R5900Context *ctx, Runtime *rt)
+        // Guest code on a copy of the thread's context (the decomp's check, the own pass: tmb_own_pass.cpp): not the
+        // thread's frame, and it takes no callback (its events wait for the thread's own code).
+        bool copied(R5900Context *ctx, Runtime *rt)
         {
-            return bozo::port::nativeGraphics(rt) && !bozo::port::dispatcher(rt).ownContext(ctx);
+            return bozo::port::dispatcher(rt).ownContext(ctx) || tmb::ownpass::inPass();
         }
+        bool parks(R5900Context *ctx, Runtime *rt) { return bozo::port::nativeGraphics(rt) && !copied(ctx, rt); }
 
         // bozo:native kStackSwitch (literals: tools/tmb_overrides_list.py reads them)
         constexpr uint32_t kStackSwitch[] = {0x001d5450u, 0x001d5718u, 0x001d5734u};
@@ -61,13 +69,13 @@ namespace tmb::stackSwitch
             return false;
         if (pc == kParkSp)
         {
-            if (!bozo::port::dispatcher(rt).ownContext(ctx))
+            if (!copied(ctx, rt))
                 bozo::port::kernel(rt).parkThreadStack(getRegU32(ctx, 29));
             ctx->r[29].ud[0] = 0;
             return true;
         }
         ctx->r[29].ud[0] = tmb::blocks::load<uint64_t>(ram, ctx, rt, getRegU32(ctx, 16) + 0x270u);
-        if (!bozo::port::dispatcher(rt).ownContext(ctx))
+        if (!copied(ctx, rt))
             bozo::port::kernel(rt).resumeThreadStack(getRegU32(ctx, 29));
         return true;
     }

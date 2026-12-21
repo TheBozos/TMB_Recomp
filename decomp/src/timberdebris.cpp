@@ -71,8 +71,9 @@ TMB_ROUTINE(0x189580, "InitBefore__16TimberDebrisPool", calls, none)
         v0 = 2, a0 = 4
     };
     constexpr uint32_t kNext = 0x189588, kDebrisSize = 0x110;
+    const RegVar recordsLeft{call, v0}; // v0, role 1,2
     if (call.from == 0)
-        call.leave(v0, 10);
+        recordsLeft = 10;
     else if (call.from != kNext)
         return;
     for (;;)
@@ -80,10 +81,10 @@ TMB_ROUTINE(0x189580, "InitBefore__16TimberDebrisPool", calls, none)
         const uint32_t debris = call.reg(a0);
         // type: debris TimberDebris
         as<TimberDebris>(debris)->state = 0;
-        call.leave(v0, call.reg(v0) - 1);
+        recordsLeft = recordsLeft - 1;
         as<TimberDebris>(debris)->cs = 0;
         call.leave(a0, debris + kDebrisSize);
-        if (call.reg64(v0) == 0)
+        if (recordsLeft.full() == 0)
             break;
         if (call.checkpoint(32, kNext))
             return;
@@ -104,6 +105,7 @@ TMB_ROUTINE(0x1895b0, "InitAfter__16TimberDebrisPool", calls, none)
         kCsCreate = 0x1d4e58, kAddToCsList = 0x1d4eb8, kNext = 0x1895c8, kCreated = 0x1895d0, kAdded = 0x1895dc
     };
     constexpr uint32_t kDebrisSize = 0x110;
+    const RegVar newCs{call, v0}; // v0, role 1
     const RegVar nextDebris{call, s0}; // s0, role 2
     const RegVar piecesLeft{call, s1}; // s1, role 1,2
     uint32_t timberDebris = call.reg(s0); // what s0 holds (a resume re-enters here)
@@ -132,8 +134,8 @@ TMB_ROUTINE(0x1895b0, "InitAfter__16TimberDebrisPool", calls, none)
         if (from == kCreated)
         {
             // type: s0 TimberDebris
-            as<TimberDebris>(timberDebris)->cs = call.reg(v0);
-            if (call.callGuest(8, kAddToCsList, kAdded, {argIn64(a0, call.reg64(v0))}))
+            as<TimberDebris>(timberDebris)->cs = newCs;
+            if (call.callGuest(8, kAddToCsList, kAdded, {argIn64(a0, newCs.full())}))
                 return;
         }
         const bool more = piecesLeft.full() != 0;
@@ -377,6 +379,9 @@ TMB_ROUTINE(0x1897b8, "Init__12TimberDebrisP12Destructible", calls, none)
         kSkipped = 0x1897f0, kAttached = 0x18981c, kPlaced = 0x18983c, kTurned = 0x18984c, kShaped = 0x189878,
         kCentered = 0x189890, kReady = 0x189898
     };
+    const RegVar sourceHier{call, v0}; // v0, role 1
+    const RegVar debrisCs{call, v0}; // v0, role 4,7
+    const RegVar csPool{call, v1}; // v1, role 4
     const RegVar debrisBody{call, s3}; // s3, role 1
     uint32_t body = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t timberDebris = call.reg(s0); // what s0 holds (a resume re-enters here)
@@ -419,7 +424,7 @@ TMB_ROUTINE(0x1897b8, "Init__12TimberDebrisP12Destructible", calls, none)
         const uint32_t self = timberDebris;
         {
             // type: s2 hierswitch
-            as<TimberDebris>(self)->hier = call.reg(v0);
+            as<TimberDebris>(self)->hier = sourceHier;
             const uint32_t hierhead2 = as<Destructible>(destructible)->node;
             // type: hierhead2 hierhead
             const uint32_t sourceType = as<hierhead>(hierhead2)->word >> 18;
@@ -438,13 +443,13 @@ TMB_ROUTINE(0x1897b8, "Init__12TimberDebrisP12Destructible", calls, none)
     }
         [[fallthrough]];
     case kAttached:
-        call.leave(v1, cs());
+        csPool = cs();
         call.leave(a1, destructible + 0x20);
         // type: v1 HierCsPool
-        as<HierCsPool>(call.reg(v1))->drawMe = static_cast<uint8_t>(call.reg(s4));
-        call.leave(v0, cs());
+        as<HierCsPool>(csPool)->drawMe = static_cast<uint8_t>(call.reg(s4));
+        debrisCs = cs();
         // type: v0 HierCsPool
-        as<HierCsPool>(call.reg(v0))->collideMe = 0;
+        as<HierCsPool>(debrisCs)->collideMe = 0;
         call.leave(a0, cs() + 0x10);
         if (call.callGuest(8, kCopyVector, kPlaced))
             return;
@@ -456,14 +461,14 @@ TMB_ROUTINE(0x1897b8, "Init__12TimberDebrisP12Destructible", calls, none)
             return;
         [[fallthrough]];
     case kTurned:
-        call.leave(v0, cs());
+        debrisCs = cs();
         call.move(a0, s3);
         f[12] = 0x41200000; // 10
         call.leave(a1, 2);
         f[13] = 0x41c80000; // 25
         call.leave(at, 0x42480000);
         f[14] = 0x42480000; // 50
-        as<TimberDebris>(body - 0x10)->body[0].frame = call.reg(v0);
+        as<TimberDebris>(body - 0x10)->body[0].frame = debrisCs;
         if (call.callGuest(8, kInitCylindrical, kShaped))
             return;
         [[fallthrough]];
@@ -510,6 +515,7 @@ TMB_ROUTINE(0x189650, "BlowDebris__16TimberDebrisPoolP12DestructiblefP8_fvectorP
     {
         kInit = 0x1897b8, kDeactivate = 0x189c08, kMathfNormalize = 0x1da778, kMathfScaleVector = 0x1daf60, kResolveCollision = 0x1edc98, kAfterDeactivate = 0x1896c4, kAfterInit = 0x1896d8, kAfterMathfNormalize = 0x1896ec, kAfterMathfScaleVector = 0x189748, kAfterResolveCollision = 0x189768, kNextPiece = 0x1896a0
     };
+    const RegVar piecesLeft{call, v1}; // v1, role 1,2,3
     const RegVar blowDirection{call, s1}; // s1, role 1
     const RegVar hitInfo{call, s3}; // s3, role 1
     const RegVar debrisPiece{call, s0}; // s0
@@ -555,29 +561,29 @@ TMB_ROUTINE(0x189650, "BlowDebris__16TimberDebrisPoolP12DestructiblefP8_fvectorP
         const uint64_t timberDebrisPool = call.reg64(a0);
         firstState = as<TimberDebrisPool>(static_cast<uint32_t>(timberDebrisPool))->pieces[0].state;
         call.leave(v0, firstState);
-        call.leave(v1, 0xa);
+        piecesLeft = 0xa;
         debrisPiece.setFull(timberDebrisPool);
         timberDebris = debrisPiece;
     }
     if (wide(firstState) == 0)
         goto checkFree;
-    call.leave(v1, call.reg(v1) - 0x1);
+    piecesLeft = piecesLeft - 0x1;
 nextPiece:
     debrisPiece = timberDebris + 0x110;
     timberDebris = debrisPiece;
-    if (call.reg64(v1) == 0)
+    if (piecesLeft.full() == 0)
         goto reuseFirst;
     state = as<TimberDebris>(timberDebris)->state;
     call.leave(v0, state);
     if (wide(state) != 0)
     {
-        call.leave(v1, call.reg(v1) - 0x1);
+        piecesLeft = piecesLeft - 0x1;
         if (call.checkpoint(32, kNextPiece)) return;
         goto nextPiece;
     }
 checkFree:
     call.leave(v0, 1);
-    if (call.reg64(v1) != 0)
+    if (piecesLeft.full() != 0)
         goto take;
 reuseFirst:
     call.move(s0, a0);
@@ -668,6 +674,9 @@ TMB_ROUTINE(0x189948, "Update__12TimberDebris", calls, none)
     {
         kPlayLightPoleBounceSound = 0x186190, kTestHAT = 0x1898c0, kDeactivate = 0x189c08, kMathfDotProduct = 0x1da710, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kMathfScaleVector = 0x1daf60, kMathfSetFVector = 0x1dc008, kDeltaTrans = 0x1ed088, kClearForces = 0x1ed380, kApplyWorldForce = 0x1ed3d0, kResolveCollision = 0x1ed9c8, kResolveForces = 0x1ede08, kTimerGetUpdateRate = 0x1f6a40, kAfterApplyWorldForce = 0x1899a8, kAfterTimerGetUpdateRate = 0x1899b4, kAfterResolveForces = 0x1899d4, kAfterClearForces = 0x1899dc, kAfterMathfDotProduct = 0x1899ec, kAfterMathfScaleVector1 = 0x189a08, kAfterMathfSubVector = 0x189a18, kAfterTestHAT1 = 0x189a30, kAfterResolveCollision1 = 0x189a60, kAfterMathfScaleVector2 = 0x189a7c, kAfterMathfAddVector = 0x189a90, kAfterTestHAT2 = 0x189aa0, kAfterDeactivate = 0x189ad4, kAfterResolveCollision2 = 0x189b0c, kAfterMathfScaleVector3 = 0x189b1c, kAfterPlayLightPoleBounceSound = 0x189b78, kAfterMathfSetFVector = 0x189ba0, kAfterDeltaTrans = 0x189bac
     };
+    const RegVar gamePage{call, v0}; // v0, role 1
+    const RegVar updateRate{call, v0}; // v0, role 3
+    const RegVar bodyAt{call, v0}; // v0, role 18
     const RegVar upPart{call, s0}; // s0, role 1
     const RegVar testPoint{call, s0}; // s0, role 2
     const RegVar liftVector{call, s0}; // s0, role 3
@@ -736,14 +745,14 @@ TMB_ROUTINE(0x189948, "Update__12TimberDebris", calls, none)
     }
     {
         const bool c = wide(stateBelow20) == 0;
-        call.leave(v0, 0x4f0000);
+        gamePage = 0x4f0000;
         if (c)
             goto resting;
     }
     {
         const uint32_t timberDebrisSavedPlus16 = timberDebrisSaved + 0x10;
-        const uint64_t gravityXY = call.read<uint64_t>(call.reg(v0) - 0x52c0);
-        const uint32_t gravityAt = call.reg(v0) - 0x52c0;
+        const uint64_t gravityXY = call.read<uint64_t>(gamePage - 0x52c0);
+        const uint32_t gravityAt = gamePage - 0x52c0;
         const uint64_t gravityZW = call.read<uint64_t>(gravityAt + 8);
         as<TimberDebrisUpdateFrame>(call.sp())->gravityXY = gravityXY;
         const uint32_t velocityAt = timberDebrisSaved + 0x70;
@@ -762,7 +771,7 @@ afterApplyWorldForce:
      if (call.callGuest(8, kTimerGetUpdateRate, kAfterTimerGetUpdateRate)) return;
 afterTimerGetUpdateRate:
     {
-        f[0] = call.reg(v0);
+        f[0] = updateRate;
         asFloat = bozo::ps2f::fromInt(f[0]);
         f[0] = asFloat;
         const uint64_t bodySaved = debrisBody.full();
@@ -886,12 +895,12 @@ afterTestHAT2:
         f[12] = 0x3f5eb852u; // 0.87f
         if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector3, {argIn64(a1, call.reg64(a0))})) return;
     afterMathfScaleVector3:
-        call.leave(v0, timberDebrisSaved + 0xc0);
+        bodyAt = timberDebrisSaved + 0xc0;
         {
             const uint32_t velocityX = as<TimberDebris>(timberDebrisSaved)->body[0].velocityX;
-            const uint32_t velocityY = as<TimberDebris>(call.reg(v0) - 0xc0)->body[0].velocityY;
+            const uint32_t velocityY = as<TimberDebris>(bodyAt - 0xc0)->body[0].velocityY;
             const uint32_t product = bozo::fmul(ctx, velocityX, velocityX);
-            const uint32_t velocityZ = as<TimberDebris>(call.reg(v0) - 0xc0)->body[0].velocityZ;
+            const uint32_t velocityZ = as<TimberDebris>(bodyAt - 0xc0)->body[0].velocityZ;
             const uint32_t product2 = bozo::fmul(ctx, velocityY, velocityY);
             const uint32_t c0_8 = 0x3f4ccccdu; // 0.8f
             const uint32_t product3 = bozo::fmul(ctx, velocityZ, velocityZ);

@@ -111,6 +111,7 @@ TMB_ROUTINE(0x1f6868, "timerSetFrameStart__Fv", calls, none)
     {
         kGetCurTics = 0x1f6a28, kGot = 0x1f6878
     };
+    const RegVar begTics{call, v0}; // v0, role 1
     if (call.from == 0)
     {
         call.open64(0x10, {{ra, 0}});
@@ -120,7 +121,7 @@ TMB_ROUTINE(0x1f6868, "timerSetFrameStart__Fv", calls, none)
     else if (call.from != kGot)
         return;
     call.close64(0x10, {{ra, 0}});
-    sdata->begFrameTics = call.reg(v0);
+    sdata->begFrameTics = begTics;
 }
 TMB_RESUMES(0x1f6868, 0x1f6878u);
 TMB_WAITS(0x1f6868);
@@ -137,6 +138,7 @@ TMB_ROUTINE(0x1f6a68, "timerSetMinUpdateRate__Fi", calls, none)
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6
     };
     constexpr uint32_t kFifth = 0x1f6ab8;
+    const RegVar fullRate{call, a1}; // a1, role 1
     auto *ctx = call.ctx;
     const auto under = [&](int r) { return static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(r)); };
     const auto set = [&](int r) { sdata->minUpdateRate = call.reg(r); };
@@ -145,7 +147,7 @@ TMB_ROUTINE(0x1f6a68, "timerSetMinUpdateRate__Fi", calls, none)
     if (call.from != 0)
         return;
     updateRate = sdata->updateRate;
-    call.leave(a1, updateRate);
+    fullRate = updateRate;
     const uint32_t rate = updateRate;
     const bool belowFull = under(a1);
     call.leave(v0, rate >> 31);
@@ -163,7 +165,7 @@ TMB_ROUTINE(0x1f6a68, "timerSetMinUpdateRate__Fi", calls, none)
         return set(a2);
     {
         const uint32_t ratePlus3 = rate + 3;
-        rateNonNegative = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(call.reg64(a1));
+        rateNonNegative = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(fullRate.full());
         call.leave(v0, rateNonNegative);
         call.leave(v1, ratePlus3);
     }
@@ -205,6 +207,7 @@ TMB_ROUTINE(0x1f67f0, "timerEndOfRealTimeProcessing__Fv", calls, none)
     {
         kSmoothEasyIn = 0x1ee1c8, kTimerGetCurTics = 0x1f6a28, kGotTics = 0x1f6800, kEased = 0x1f6844, kDrop = 0x1f684c, kDone = 0x1f6850
     };
+    const RegVar endTics{call, v0}; // v0, role 1
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     uint32_t &frameLoad = f[13]; // f13
@@ -231,11 +234,11 @@ gotTics:
         const uint32_t begFrameTics = sdata->begFrameTics;
         {
             const uint32_t c9601_92 = 0x461607aeu; // 9601.92f
-            lastFrameTics = call.reg(v0) - begFrameTics;
+            lastFrameTics = endTics - begFrameTics;
             overloadScaleValue = sdata->overloadScaleValue;
             const uint32_t f0Value = lastFrameTics;
             const uint32_t asFloat = bozo::ps2f::fromInt(f0Value);
-            sdata->endFrameTics = call.reg(v0);
+            sdata->endFrameTics = endTics;
             const uint32_t quotient = bozo::fdiv(ctx, asFloat, c9601_92);
             f[0] = asFloat;
             f[1] = c9601_92;
@@ -273,10 +276,11 @@ TMB_ROUTINE(0x1f6a28, "timerGetCurTics__Fv", leaf, none)
     {
         v0 = 2, count = 3, a0 = 4
     };
+    const RegVar countNow{call, v0}; // v0, role 1
     call.leave(count, 0x10000000);
     call.leave(a0, sdata->totalTics);
-    call.leave(v0, tmb::decomp::lifted::ld<uint32_t>(call, call.reg(count))); // T0_COUNT
-    call.leave(v0, call.reg(a0) + call.reg(v0));
+    countNow = tmb::decomp::lifted::ld<uint32_t>(call, call.reg(count)); // T0_COUNT
+    call.leave(v0, call.reg(a0) + countNow);
     return;
 }
 
@@ -294,6 +298,9 @@ TMB_ROUTINE(0x1f6788, "timerInit__Fi", calls, none)
     {
         kTimerSetMinUpdateRate = 0x1f6a68, kRateSet = 0x1f67c8
     };
+    const RegVar t0Mode{call, v0}; // v0, role 3
+    const RegVar modeBits{call, a0}; // a0, role 2
+    const RegVar refreshRate{call, a1}; // a1, role 1
     switch (call.from)
     {
     case 0:
@@ -303,7 +310,7 @@ TMB_ROUTINE(0x1f6788, "timerInit__Fi", calls, none)
     default:
         return;
     }
-    call.move(a1, a0);
+    refreshRate.setFull(call.reg64(a0));
     call.leave(sp, call.sp() - 0x10);
     {
         as<TimerInitFrame>(call.sp())->savedRa = call.reg64(ra);
@@ -316,18 +323,18 @@ TMB_ROUTINE(0x1f6788, "timerInit__Fi", calls, none)
         sdata->fieldCount = 0;
         sdata->oldFieldCount = 0;
         sdata->overloadScaleValue = 0;
-        sdata->lastFrameHZ = call.reg(a1);
+        sdata->lastFrameHZ = refreshRate;
         call.leave(v0, 1);
         call.leave(v1, 0x3c);
     }
     if (call.callGuest(8, kTimerSetMinUpdateRate, kRateSet)) return;
 rateSet:
     {
-        call.leave64(v0, 0x10000010ull);
+        t0Mode.setFull(0x10000010ull);
         call.leave(v1, 0x10000000);
-        call.leave(a0, 0x82);
+        modeBits = 0x82;
     }
-    tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), call.reg(a0)); // T0_MODE
+    tmb::decomp::lifted::st<uint32_t>(call, t0Mode, modeBits); // T0_MODE
     call.leave64(ra, as<TimerInitFrame>(call.sp())->savedRa);
     tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), 0); // T0_COUNT
     call.leave(sp, call.sp() + 0x10);
@@ -360,6 +367,10 @@ TMB_ROUTINE(0x1f6918, "timerWaitForMinUpdateRate__FPUi", calls, none)
     {
         kTimerGetCurTics = 0x1f6a28, kSceGsSyncV = 0x203b80, kSyncedOdd = 0x1f69b4, kSynced = 0x1f69c8, kHaveTics = 0x1f6a10, kWaitLoop = 0x1f6990, kFieldsClamped = 0x1f6950, kDivideRate = 0x1f696c, kRateDivide = 0x1f6974, kSyncPlain = 0x1f69c0, kRateRecomputed = 0x1f69e8, kAddTics = 0x1f69f8
     };
+    const RegVar syncField{call, v0}; // v0, role 6
+    const RegVar curTics{call, v0}; // v0, role 14
+    const RegVar fieldsElapsed{call, v1}; // v1, role 2
+    const RegVar ticsTotal{call, v1}; // v1, role 13
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint8_t *const rdram = call.ram;
     [[maybe_unused]] Runtime *const rt = call.rt;
@@ -397,13 +408,13 @@ TMB_ROUTINE(0x1f6918, "timerWaitForMinUpdateRate__FPUi", calls, none)
     call.leave(v0, oldFieldCount);
     sdata->oldFieldCount = fieldCount;
     as<TimerWaitForMinUpdateRateFrame>(call.sp())->savedS1 = call.reg64(vsyncOdd);
-    call.leave(v1, fieldCount - oldFieldCount);
+    fieldsElapsed = fieldCount - oldFieldCount;
     as<TimerWaitForMinUpdateRateFrame>(call.sp())->savedS0 = call.reg64(waitsLeft);
     call.move(vsyncOdd, a0);
     as<TimerWaitForMinUpdateRateFrame>(call.sp())->savedRa = call.reg64(ra);
     call.leave(waitsLeft, 0xf);
-    sdata->fieldsLastFrame = call.reg(v1);
-    if (static_cast<int64_t>(call.reg64(v1)) <= 0)
+    sdata->fieldsLastFrame = fieldsElapsed;
+    if (static_cast<int64_t>(fieldsElapsed.full()) <= 0)
     {
         sdata->fieldsLastFrame = 1u;
     }
@@ -455,7 +466,7 @@ waitLoop:
     {
         if (call.callGuest(8, kSceGsSyncV, kSyncedOdd, {argIn(a0, 0)})) return;
     syncedOdd:
-        call.leave(v0, call.reg64(v0) < 0x1ull);
+        call.leave(v0, syncField.full() < 0x1ull);
         call.write<uint32_t>(call.reg(vsyncOdd), call.reg(v0));
     }
     else
@@ -487,14 +498,14 @@ addTics:
     call.leave(v1, sdata->totalTics);
     call.leave(a0, tmb::decomp::lifted::ld<uint32_t>(call, call.reg(v0)));
     tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), 0);
-    call.leave(v1, call.reg(v1) + call.reg(a0));
-    sdata->totalTics = call.reg(v1);
+    ticsTotal = call.reg(v1) + call.reg(a0);
+    sdata->totalTics = ticsTotal;
     if (call.callGuest(8, kTimerGetCurTics, kHaveTics)) return;
 haveTics:
     call.leave64(ra, as<TimerWaitForMinUpdateRateFrame>(call.sp())->savedRa);
     call.leave64(vsyncOdd, as<TimerWaitForMinUpdateRateFrame>(call.sp())->savedS1);
     call.leave64(waitsLeft, as<TimerWaitForMinUpdateRateFrame>(call.sp())->savedS0);
-    sdata->begFrameTics = call.reg(v0);
+    sdata->begFrameTics = curTics;
     call.leave(sp, call.sp() + 0x30);
     return;
 }
@@ -519,6 +530,8 @@ TMB_ROUTINE(0x1f6888, "timer1Handler__FPUi", calls, none)
     {
         kT0Count = 0x10000000, kSceGsSyncV = 0x203b80, kGotField = 0x1f68c8, kCount = 0x1f68dc, kField = 0x1f68e0, kNoWoke = 0x1f68d4, kDone = 0x1f68f4
     };
+    const RegVar ticsTotal{call, v0}; // v0, role 4
+    const RegVar syncField{call, v0}; // v0, role 5
     const RegVar ticksLeft{call, s0}; // s0, role 1,2
     const RegVar fieldsLeft{call, s1}; // s1, role 1,2
     const RegVar fieldCounter{call, s2}; // s2, role 1
@@ -547,13 +560,13 @@ TMB_ROUTINE(0x1f6888, "timer1Handler__FPUi", calls, none)
     call.leave(v0, sdata->totalTics);
     ticksLeft = tmb::decomp::lifted::ld<uint32_t>(call, kT0Count);
     tmb::decomp::lifted::st<uint32_t>(call, kT0Count, 0);
-    call.leave(v0, call.reg(v0) + ticksLeft);
-    sdata->totalTics = call.reg(v0);
+    ticsTotal = call.reg(v0) + ticksLeft;
+    sdata->totalTics = ticsTotal;
     if (fieldCounter.full() != 0)
     {
         if (call.callGuest(8, kSceGsSyncV, kGotField, {argIn(a0, 0)})) return;
     gotField:
-        call.leave(v0, call.reg64(v0) < 0x1ull);
+        call.leave(v0, syncField.full() < 0x1ull);
         as<IntCell>(fieldCounter)->value = call.reg(v0);
     }
     else

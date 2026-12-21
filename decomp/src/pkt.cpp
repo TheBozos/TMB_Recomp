@@ -58,27 +58,32 @@ TMB_ROUTINE(0x1ea710, "pktInitReverseAlphaOT__FP9Vu1DmaPktP6QwDataPP6QwData", ca
         v0 = 2, v1 = 3, a1 = 5, a2 = 6, a3 = 7
     };
     constexpr uint32_t kNextTag = 0x20000000, kEndTag = 0x70000000, kSlot = 0x1ea728;
+    const RegVar slotsRemaining{call, v1}; // v1, role 1
+    const RegVar alphaTable{call, v1}; // v1, role 3
+    const RegVar otTagAt{call, a1}; // a1, role 1
+    const RegVar headSlotAt{call, a2}; // a2, role 1
+    const RegVar nextTagWord{call, a3}; // a3, role 1
     const uint32_t pkt = vu1DmaPkt;
     if (call.from != kSlot)
     {
         as<Vu1DmaPkt>(pkt)->alphaOT = qwData;
-        call.leave(v1, 0x80);
+        slotsRemaining = 0x80;
         as<Vu1DmaPkt>(pkt)->alphaHeads = call.arg(2);
-        call.leave(a1, qwData + 0x800);
-        call.leave(a2, call.arg(2) + 0x200);
-        call.leave(a3, kNextTag);
+        otTagAt = qwData + 0x800;
+        headSlotAt = call.arg(2) + 0x200;
+        nextTagWord = kNextTag;
     }
     for (;;)
     {
         {
-            const uint32_t tag = call.reg(a1);
+            const uint32_t tag = otTagAt;
             // type: tag QwData
             const uint32_t word1 = tag - 16;
-            as<QwData>(tag)->word0 = call.reg(a3);
+            as<QwData>(tag)->word0 = nextTagWord;
             as<QwData>(tag)->word1 = word1;
-            slotsLeft = call.reg(v1) - 1;
-            call.write<uint32_t>(call.reg(a2), tag);
-            const uint32_t prevSlotAt = call.reg(a2) - 4;
+            slotsLeft = slotsRemaining - 1;
+            call.write<uint32_t>(headSlotAt, tag);
+            const uint32_t prevSlotAt = headSlotAt - 4;
             call.leave(v0, word1);
             call.leave(v1, slotsLeft);
             call.leave(a1, word1);
@@ -89,10 +94,10 @@ TMB_ROUTINE(0x1ea710, "pktInitReverseAlphaOT__FP9Vu1DmaPktP6QwDataPP6QwData", ca
         if (call.checkpoint(32, kSlot))
             return;
     }
-    call.leave(v1, as<Vu1DmaPkt>(pkt)->alphaOT);
+    alphaTable = as<Vu1DmaPkt>(pkt)->alphaOT;
     const uint32_t end[4] = {kEndTag, 0, 0, 0};
     call.leaveQuad(v0, end);
-    tmb::decomp::sq(call.ram, call.reg(v1), end);
+    tmb::decomp::sq(call.ram, alphaTable, end);
 }
 TMB_RESUMES(0x1ea710, 0x1ea728u);
 
@@ -197,12 +202,15 @@ TMB_ROUTINE(0x1ea760, "pktAttachAlphaOT__FP9Vu1DmaPktT0", leaf, none)
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, sp = 29
     };
+    const RegVar alphaTable{call, v0}; // v0, role 1
+    const RegVar toCursor{call, a0}; // a0, role 2
+    const RegVar toPkt{call, a1}; // a1, role 0
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
-    call.leave(v0, as<Vu1DmaPkt>(vu1DmaPkt)->alphaOT);
-    call.leave(a0, as<Vu1DmaPkt>(call.reg(a1))->cursor);
-    tmb::decomp::lifted::ld128(call, (call.reg(v0) + 0x800), &call.ctx->r[v1]);
-    tmb::decomp::lifted::st128(call, call.reg(a0), &call.ctx->r[v1]);
+    alphaTable = as<Vu1DmaPkt>(vu1DmaPkt)->alphaOT;
+    call.leave(a0, as<Vu1DmaPkt>(toPkt)->cursor);
+    tmb::decomp::lifted::ld128(call, (alphaTable + 0x800), &call.ctx->r[v1]);
+    tmb::decomp::lifted::st128(call, toCursor, &call.ctx->r[v1]);
     return;
 }
 // void pktAddVu1Tex(Vu1DmaPkt *pkt, unsigned int *tex): adds a DMA "call" to a texture chain at the packet's write
@@ -219,17 +227,19 @@ TMB_ROUTINE(0x1ea5c8, "pktAddVu1Tex__FP9Vu1DmaPktPUi", leaf, none)
     {
         kTagCall = 0x50000000, kVifFlush = 0x11000000
     };
+    const RegVar tex{call, a1}; // a1, role 1
+    const RegVar tagAt{call, a2}; // a2, role 1
     const RegVar dmaPacket{call, a0}; // a0
     [[maybe_unused]] auto *ctx = call.ctx;
-    call.leave(a2, as<Vu1DmaPkt>(vu1DmaPkt)->cursor);
+    tagAt = as<Vu1DmaPkt>(vu1DmaPkt)->cursor;
     call.ctx->r[v1] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
     call.leave(v1, kTagCall);
     call.leave(v0, 0xfff0000);
     call.leave(a3, kVifFlush);
-    tmb::decomp::lifted::st128(call, call.reg(a2), &call.ctx->r[v1]);
+    tmb::decomp::lifted::st128(call, tagAt, &call.ctx->r[v1]);
     {
         const uint64_t addrMask = call.reg64(v0) | 0xffffull;
-        const uint64_t word1 = call.reg64(a1) & addrMask;
+        const uint64_t word1 = tex.full() & addrMask;
         const uint32_t qwData = as<Vu1DmaPkt>(dmaPacket)->cursor;
         // type: qwData QwData
         as<QwData>(qwData)->word1 = static_cast<uint32_t>(word1);
@@ -297,6 +307,40 @@ TMB_ROUTINE(0x1e9bc0, "pktAddVu1Obj__FP9Vu1DmaPktP6QwDataP11_hierobjecti", calls
     {
         kIsEnabled = 0x1c00f0, kFogGetFogValues = 0x1c3b90, kFogGetFogParms = 0x1c3bb0, kFogGetTODFogValues = 0x1c3d00, kFogGetTODFogParms = 0x1c3d20, kPktClipUVScroll = 0x1e9af0, kPktGetMatrix = 0x1ea5a0, kPktGetLightDir = 0x1ea5b8, kPlightRenderObj = 0x1ec298, kPlightGetPktPtr = 0x1ec2b8, kTodActive = 0x1f7c00, kTodGetAmbient = 0x1f8448, kViewGetAmbient = 0x1fdf60, kMatrixWritten = 0x1e9c90, kLightDirWritten = 0x1e9cd0, kUvClipped = 0x1e9e24, kGotEnabled = 0x1e9f6c, kGotTodActive = 0x1e9fec, kGotViewAmbient = 0x1ea044, kGotFog = 0x1ea084, kGotFogParms = 0x1ea0b8, kGotTodAmbient = 0x1ea0d4, kGotTodFog = 0x1ea114, kGotTodFogParms = 0x1ea148, kGotPointLights = 0x1ea28c, kGotPointLightPacket = 0x1ea29c, kLight = 0x1e9d50, kExtra = 0x1ea248, kPointLight = 0x1ea2d0, kObjectAddress = 0x1e9c50, kCallTag = 0x1e9c5c, kNoMatrices = 0x1e9cdc, kSkipHeader = 0x1e9ce4, kLights = 0x1e9ce8, kUvScroll = 0x1e9db8, kUvScrollV = 0x1e9dfc, kClipUv = 0x1e9e18, kTexture = 0x1e9e28, kColor = 0x1e9ea4, kColorG = 0x1e9ef8, kColorB = 0x1e9f18, kColorA = 0x1e9f38, kTint = 0x1e9f5c, kAmbient = 0x1e9fdc, kTodAmbient = 0x1ea0c0, kFogColor = 0x1ea14c, kBase = 0x1ea1c8, kExtraBlock = 0x1ea22c, kNoExtra = 0x1ea27c, kPointLights = 0x1ea284, kProgram = 0x1ea300, kObjectProgram = 0x1ea348, kMatrixedNotBit40 = 0x1ea3b0, kMatrixedMode = 0x1ea3d0, kMatrixedDefault = 0x1ea3ec, kPlainProgram = 0x1ea3f8, kPlainBits37 = 0x1ea44c, kPlainBit38 = 0x1ea474, kPlainBit42 = 0x1ea490, kListedMode = 0x1ea4c4, kListedDefault = 0x1ea4e0, kPlainLights = 0x1ea4ec, kPlainBit40 = 0x1ea500, kPlainMode = 0x1ea520, kPlainDefault = 0x1ea53c, kMscal = 0x1ea544, kEnd = 0x1ea554, kEndTag = 0x1ea558
     };
+    const RegVar objLightCount{call, v0}; // v0, role 14
+    const RegVar packetCursor{call, v0}; // v0, role 15,47,55,64,72
+    const RegVar chanR{call, v0}; // v0, role 35
+    const RegVar chanROffset{call, v0}; // v0, role 36
+    const RegVar chanG{call, v0}; // v0, role 37
+    const RegVar chanGOffset{call, v0}; // v0, role 38
+    const RegVar chanB{call, v0}; // v0, role 39
+    const RegVar chanBOffset{call, v0}; // v0, role 40
+    const RegVar chanA{call, v0}; // v0, role 41
+    const RegVar chanAOffset{call, v0}; // v0, role 42
+    const RegVar enabledFlag{call, v0}; // v0, role 45
+    const RegVar todIsActive{call, v0}; // v0, role 50
+    const RegVar pointLightsWanted{call, v0}; // v0, role 80
+    const RegVar objSkeleton{call, v1}; // v1, role 2
+    const RegVar lightQw0At{call, v1}; // v1, role 13
+    const RegVar chanX{call, v1}; // v1, role 24
+    const RegVar chanXOffset{call, v1}; // v1, role 25
+    const RegVar chanY{call, v1}; // v1, role 26
+    const RegVar chanYOffset{call, v1}; // v1, role 27
+    const RegVar scratchAnimState{call, a0}; // a0, role 2
+    const RegVar lightOffset{call, a0}; // a0, role 12,13
+    const RegVar lightQw2At{call, a0}; // a0, role 17
+    const RegVar extraDone{call, a1}; // a1, role 41
+    const RegVar pointLightSrc{call, a1}; // a1, role 45,46
+    const RegVar lightQw1At{call, a2}; // a2, role 8
+    const RegVar extraIndex{call, a2}; // a2, role 35,37
+    const RegVar pointLightQwLeft{call, a2}; // a2, role 43,45
+    const RegVar lightDest{call, a3}; // a3, role 7
+    const RegVar qwCountBeforeExtra{call, a3}; // a3, role 36
+    const RegVar lightIndex{call, t0}; // t0, role 6,13
+    const RegVar extraLastIndex{call, t0}; // t0, role 35,36
+    const RegVar lightQw2Base{call, t1}; // t1, role 7
+    const RegVar lightQw1Base{call, t2}; // t2, role 6
+    const RegVar lightQw0Base{call, t3}; // t3, role 6
     const RegVar matrixSetList{call, s3}; // s3, role 1,2
     const RegVar pointLightsOn{call, s3}; // s3, role 3,4
     const RegVar extraData{call, s5}; // s5, role 1
@@ -450,11 +494,11 @@ TMB_ROUTINE(0x1e9bc0, "pktAddVu1Obj__FP9Vu1DmaPktP6QwDataP11_hierobjecti", calls
     // type: s6 QwData
     call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
     tmb::decomp::lifted::st128(call, tagAt, &call.ctx->r[v0]);
-    call.leave(v0, call.reg(a0) + 4);
-    call.leave(v1, as<hierobject>(hierObject)->skeleton);
-    if (call.reg64(a0) != 0)
+    call.leave(v0, scratchAnimState + 4);
+    objSkeleton = as<hierobject>(hierObject)->skeleton;
+    if (scratchAnimState.full() != 0)
         matrixSetList.setFull(call.reg64(v0));
-    if (call.reg64(v1) != 0)
+    if (objSkeleton.full() != 0)
     {
         {
             // type: hierScratchpad4 HierScratchpad
@@ -551,14 +595,14 @@ callTag:
 skipHeader:
     as<Vu1DmaPkt>(dmaPacket)->cursor = call.reg(v0);
 lights:
-    call.leave(v0, std::bit_cast<uint16_t>(as<hierobject>(hierObject)->lightCount));
+    objLightCount = std::bit_cast<uint16_t>(as<hierobject>(hierObject)->lightCount);
     call.ctx->r[v1] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
-    if (call.reg64(v0) != 0)
+    if (objLightCount.full() != 0)
     {
-        call.leave(v0, as<Vu1DmaPkt>(dmaPacket)->cursor);
+        packetCursor = as<Vu1DmaPkt>(dmaPacket)->cursor;
         call.leave(a0, 0x6c000000);
         qwCount = qwCount + 1;
-        tmb::decomp::lifted::st128(call, call.reg(v0), &call.ctx->r[v1]);
+        tmb::decomp::lifted::st128(call, packetCursor, &call.ctx->r[v1]);
         {
             const uint64_t lightTagBits = call.reg64(a0) | 0x96ull;
             const uint32_t lightCount = std::bit_cast<uint16_t>(as<hierobject>(hierObject)->lightCount);
@@ -577,27 +621,27 @@ lights:
             call.leave(v1, cursor46);
             call.leave64(a0, lightTagBits);
             call.leave(a1, qwData6);
-            call.leave(t0, 0);
+            lightIndex = 0;
             call.leave(s7, cursor46);
         }
         if (wide(lightCount2) == 0)
             goto uvScroll;
-        call.leave(t3, hierObject + 0x70);
-        call.leave(t2, hierObject + 0x80);
+        lightQw0Base = hierObject + 0x70;
+        lightQw1Base = hierObject + 0x80;
         call.leave(t1, hierObject + 0x90);
         while (true)
         {
     light:
             call.leave(a0, 0x30);
             call.leave(a3, as<Vu1DmaPkt>(dmaPacket)->cursor);
-            call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(t0), 0x30u));
+            lightOffset.setFull(bozo::mult(ctx->hi, ctx->lo, lightIndex, 0x30u));
             qwCount = qwCount + 3;
-            call.leave(t0, call.reg(t0) + 1);
-            call.leave(v1, call.reg(t3) + call.reg(a0));
-            call.leave(a2, call.reg(t2) + call.reg(a0));
-            tmb::decomp::lifted::ld128(call, call.reg(v1), &call.ctx->r[v0]);
-            call.leave(a0, call.reg(t1) + call.reg(a0));
-            tmb::decomp::lifted::st128(call, call.reg(a3), &call.ctx->r[v0]);
+            call.leave(t0, lightIndex + 1);
+            lightQw0At = lightQw0Base + lightOffset;
+            call.leave(a2, lightQw1Base + lightOffset);
+            tmb::decomp::lifted::ld128(call, lightQw0At, &call.ctx->r[v0]);
+            call.leave(a0, lightQw2Base + lightOffset);
+            tmb::decomp::lifted::st128(call, lightDest, &call.ctx->r[v0]);
             {
                 const uint32_t cursor8 = as<Vu1DmaPkt>(dmaPacket)->cursor;
                 const uint32_t cursor47 = cursor8 + 0x10;
@@ -605,7 +649,7 @@ lights:
                 call.leave(v1, cursor47);
                 call.leave(a1, cursor8);
             }
-            tmb::decomp::lifted::ld128(call, call.reg(a2), &call.ctx->r[v0]);
+            tmb::decomp::lifted::ld128(call, lightQw1At, &call.ctx->r[v0]);
             tmb::decomp::lifted::st128(call, (call.reg(a1) + 0x10), &call.ctx->r[v0]);
             {
                 const uint32_t cursor9 = as<Vu1DmaPkt>(dmaPacket)->cursor;
@@ -614,13 +658,13 @@ lights:
                 call.leave(v1, cursor48);
                 call.leave(a2, cursor9);
             }
-            tmb::decomp::lifted::ld128(call, call.reg(a0), &call.ctx->r[v0]);
+            tmb::decomp::lifted::ld128(call, lightQw2At, &call.ctx->r[v0]);
             tmb::decomp::lifted::st128(call, (call.reg(a2) + 0x10), &call.ctx->r[v0]);
             {
                 const uint32_t cursor10 = as<Vu1DmaPkt>(dmaPacket)->cursor;
                 const uint32_t lightCount3 = std::bit_cast<uint16_t>(as<hierobject>(hierObject)->lightCount);
                 const uint32_t cursor49 = cursor10 + 0x10;
-                moreLights = static_cast<int64_t>(call.reg64(t0)) < static_cast<int64_t>(wide(lightCount3));
+                moreLights = static_cast<int64_t>(lightIndex.full()) < static_cast<int64_t>(wide(lightCount3));
                 as<Vu1DmaPkt>(dmaPacket)->cursor = cursor49;
                 call.leave(v0, moreLights);
                 call.leave(v1, cursor49);
@@ -648,16 +692,16 @@ uvScroll:
             call.leave(v0, as<Vu1DmaPkt>(dmaPacket)->cursor);
             goto texture;
         }
-        call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(hierObject)->chanOffsetX))));
+        chanX.setFull(static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(hierObject)->chanOffsetX))));
         {
-            const bool c = static_cast<int64_t>(call.reg64(v1)) < 0;
-            call.leave(v1, call.reg(v1) << 2);
+            const bool c = static_cast<int64_t>(chanX.full()) < 0;
+            chanXOffset = chanX << 2;
             if (!c)
             {
                 // type: s3 animCharInstance 0x4
                 {
                     const uint32_t channelValues = as<animCharInstance>(matrixSetList - 0x4)->channelValues;
-                    const uint32_t animChannelArray = call.reg(v1) + channelValues;
+                    const uint32_t animChannelArray = chanXOffset + channelValues;
                     // type: animChannelArray AnimChannelArray
                     f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray)->value);
                     as<PktAddVu1ObjFrame>(call.sp())->uvScrollU = f[0];
@@ -666,16 +710,16 @@ uvScroll:
             }
         }
     uvScrollV:
-        call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(hierObject)->chanOffsetY))));
+        chanY.setFull(static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(hierObject)->chanOffsetY))));
         {
-            const bool c = static_cast<int64_t>(call.reg64(v1)) < 0;
-            call.leave(v1, call.reg(v1) << 2);
+            const bool c = static_cast<int64_t>(chanY.full()) < 0;
+            chanYOffset = chanY << 2;
             if (!c)
             {
                 // type: s3 animCharInstance 0x4
                 {
                     const uint32_t channelValues2 = as<animCharInstance>(matrixSetList - 0x4)->channelValues;
-                    const uint32_t animChannelArray2 = call.reg(v1) + channelValues2;
+                    const uint32_t animChannelArray2 = chanYOffset + channelValues2;
                     // type: animChannelArray2 AnimChannelArray
                     f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray2)->value);
                     as<PktAddVu1ObjFrame>(call.sp())->uvScrollV = f[0];
@@ -756,10 +800,10 @@ color:
     }
     if (matrixSetList.full() != 0)
     {
-        call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(hierObject)->chanColorR))));
+        chanR.setFull(static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(hierObject)->chanColorR))));
         {
-            const bool c = static_cast<int64_t>(call.reg64(v0)) < 0;
-            call.leave(v0, call.reg(v0) << 2);
+            const bool c = static_cast<int64_t>(chanR.full()) < 0;
+            chanROffset = chanR << 2;
             if (!c)
             {
                 // type: s3 animCharInstance 0x4
@@ -767,7 +811,7 @@ color:
                     const uint32_t channelValues3 = as<animCharInstance>(matrixSetList - 0x4)->channelValues;
                     const uint32_t qwData15 = as<Vu1DmaPkt>(dmaPacket)->cursor;
                     // type: qwData15 QwData
-                    const uint32_t animChannelArray3 = call.reg(v0) + channelValues3;
+                    const uint32_t animChannelArray3 = chanROffset + channelValues3;
                     // type: animChannelArray3 AnimChannelArray
                     f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray3)->value);
                     as<QwData>(qwData15)->word0 = f[0];
@@ -777,10 +821,10 @@ color:
             }
         }
     colorG:
-        call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(hierObject)->chanColorG))));
+        chanG.setFull(static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(hierObject)->chanColorG))));
         {
-            const bool c = static_cast<int64_t>(call.reg64(v0)) < 0;
-            call.leave(v0, call.reg(v0) << 2);
+            const bool c = static_cast<int64_t>(chanG.full()) < 0;
+            chanGOffset = chanG << 2;
             if (!c)
             {
                 // type: s3 animCharInstance 0x4
@@ -788,7 +832,7 @@ color:
                     const uint32_t channelValues4 = as<animCharInstance>(matrixSetList - 0x4)->channelValues;
                     const uint32_t qwData16 = as<Vu1DmaPkt>(dmaPacket)->cursor;
                     // type: qwData16 QwData
-                    const uint32_t animChannelArray4 = call.reg(v0) + channelValues4;
+                    const uint32_t animChannelArray4 = chanGOffset + channelValues4;
                     // type: animChannelArray4 AnimChannelArray
                     f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray4)->value);
                     as<QwData>(qwData16)->word1 = f[0];
@@ -798,10 +842,10 @@ color:
             }
         }
     colorB:
-        call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(hierObject)->chanColorB))));
+        chanB.setFull(static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(hierObject)->chanColorB))));
         {
-            const bool c = static_cast<int64_t>(call.reg64(v0)) < 0;
-            call.leave(v0, call.reg(v0) << 2);
+            const bool c = static_cast<int64_t>(chanB.full()) < 0;
+            chanBOffset = chanB << 2;
             if (!c)
             {
                 // type: s3 animCharInstance 0x4
@@ -809,7 +853,7 @@ color:
                     const uint32_t channelValues5 = as<animCharInstance>(matrixSetList - 0x4)->channelValues;
                     const uint32_t qwData17 = as<Vu1DmaPkt>(dmaPacket)->cursor;
                     // type: qwData17 QwData
-                    const uint32_t animChannelArray5 = call.reg(v0) + channelValues5;
+                    const uint32_t animChannelArray5 = chanBOffset + channelValues5;
                     // type: animChannelArray5 AnimChannelArray
                     f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray5)->value);
                     as<QwData>(qwData17)->word2 = f[0];
@@ -819,10 +863,10 @@ color:
             }
         }
     colorA:
-        call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(hierObject)->chanColorA))));
+        chanA.setFull(static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(hierObject)->chanColorA))));
         {
-            const bool c = static_cast<int64_t>(call.reg64(v0)) < 0;
-            call.leave(v0, call.reg(v0) << 2);
+            const bool c = static_cast<int64_t>(chanA.full()) < 0;
+            chanAOffset = chanA << 2;
             if (!c)
             {
                 // type: s3 animCharInstance 0x4
@@ -830,7 +874,7 @@ color:
                     const uint32_t channelValues6 = as<animCharInstance>(matrixSetList - 0x4)->channelValues;
                     const uint32_t qwData18 = as<Vu1DmaPkt>(dmaPacket)->cursor;
                     // type: qwData18 QwData
-                    const uint32_t animChannelArray6 = call.reg(v0) + channelValues6;
+                    const uint32_t animChannelArray6 = chanAOffset + channelValues6;
                     {
                          // type: animChannelArray6 AnimChannelArray
                         const uint32_t f0Value3 = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray6)->value);
@@ -854,7 +898,7 @@ tint:
     {
          if (call.callGuest(8, kIsEnabled, kGotEnabled)) return;
     gotEnabled:
-        if (call.reg64(v0) == 0)
+        if (enabledFlag.full() == 0)
         {
             call.leave(v0, as<Vu1DmaPkt>(dmaPacket)->cursor);
             goto ambient;
@@ -867,15 +911,15 @@ tint:
         }
         {
             const bool c = hasBit36 != 0;
-            call.leave(v0, as<Vu1DmaPkt>(dmaPacket)->cursor);
+            packetCursor = as<Vu1DmaPkt>(dmaPacket)->cursor;
             // type: v0 QwData
             if (!c)
             {
                 {
                     const uint32_t colorScaleX = as<HierExtraBlock>(colorExtra)->colorScaleX;
-                    const uint32_t word04 = as<QwData>(call.reg(v0))->word0;
+                    const uint32_t word04 = as<QwData>(packetCursor)->word0;
                     const uint32_t product2 = bozo::fmul(ctx, word04, colorScaleX);
-                    as<QwData>(call.reg(v0))->word0 = product2;
+                    as<QwData>(packetCursor)->word0 = product2;
                 }
                 const uint32_t qwData19 = as<Vu1DmaPkt>(dmaPacket)->cursor;
                 {
@@ -920,7 +964,7 @@ ambient:
     if (call.callGuest(8, kTodActive, kGotTodActive)) return;
 gotTodActive:
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = todIsActive.full() == 0;
         call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
         if (c)
             goto base;
@@ -954,12 +998,12 @@ gotTodActive:
         tmb::decomp::lifted::st128(call, (call.reg(a0) + 0x10), &call.ctx->r[v1]);
         if (call.callGuest(8, kViewGetAmbient, kGotViewAmbient, {argIn(a2, call.sp() + offsetof(PktAddVu1ObjFrame, ambientB)), argIn64(a0, call.reg64(sp) | 0x8ull)})) return;
     gotViewAmbient:
-        call.leave(v0, as<Vu1DmaPkt>(dmaPacket)->cursor);
+        packetCursor = as<Vu1DmaPkt>(dmaPacket)->cursor;
         // type: v0 QwData
         call.ctx->r[a0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
         {
             f[0] = as<PktAddVu1ObjFrame>(call.sp())->ambientR;
-            as<QwData>(call.reg(v0))->word0 = f[0];
+            as<QwData>(packetCursor)->word0 = f[0];
             const uint32_t qwData23 = as<Vu1DmaPkt>(dmaPacket)->cursor;
             // type: qwData23 QwData
             f[0] = as<PktAddVu1ObjFrame>(call.sp())->ambientG;
@@ -1005,12 +1049,12 @@ gotTodActive:
         tmb::decomp::lifted::st128(call, (call.reg(a0) + 0x10), &call.ctx->r[v1]);
         if (call.callGuest(8, kTodGetAmbient, kGotTodAmbient, {argIn(a2, call.sp() + offsetof(PktAddVu1ObjFrame, ambientB)), argIn64(a0, call.reg64(sp) | 0x8ull)})) return;
     gotTodAmbient:
-        call.leave(v0, as<Vu1DmaPkt>(dmaPacket)->cursor);
+        packetCursor = as<Vu1DmaPkt>(dmaPacket)->cursor;
         // type: v0 QwData
         call.ctx->r[a0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
         {
             f[0] = as<PktAddVu1ObjFrame>(call.sp())->ambientR;
-            as<QwData>(call.reg(v0))->word0 = f[0];
+            as<QwData>(packetCursor)->word0 = f[0];
             const uint32_t qwData25 = as<Vu1DmaPkt>(dmaPacket)->cursor;
             // type: qwData25 QwData
             f[0] = as<PktAddVu1ObjFrame>(call.sp())->ambientG;
@@ -1102,10 +1146,10 @@ base:
         call.ctx->r[v1] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
         if (matrixSetList.full() == 0)
             goto extraBlock;
-        call.leave(v0, as<Vu1DmaPkt>(dmaPacket)->cursor);
+        packetCursor = as<Vu1DmaPkt>(dmaPacket)->cursor;
         call.leave(a0, 0x60010000);
         qwCount = qwCount + 1;
-        tmb::decomp::lifted::st128(call, call.reg(v0), &call.ctx->r[v1]);
+        tmb::decomp::lifted::st128(call, packetCursor, &call.ctx->r[v1]);
         {
             const uint64_t word0 = call.reg64(a0) | 0x1full;
             const uint32_t qwData31 = as<Vu1DmaPkt>(dmaPacket)->cursor;
@@ -1136,7 +1180,7 @@ extraBlock:
             const uint32_t half6 = as<QwData>(extraData)->half6;
             half6Negative = static_cast<int64_t>(wide(half6)) < 0;
             call.leave(v0, half6Negative);
-            call.leave(a2, 0);
+            extraIndex = 0;
             call.leave(t0, half6);
         }
         if (wide(half6Negative) == 0)
@@ -1146,16 +1190,16 @@ extraBlock:
             {
         extra:
                 {
-                    const uint32_t extraOffset = call.reg(a2) << 4;
+                    const uint32_t extraOffset = extraIndex << 4;
                     const uint32_t cursor21 = as<Vu1DmaPkt>(dmaPacket)->cursor;
                     const uint32_t extraAt = extraOffset + extraData;
-                    const uint32_t nextExtra = call.reg(a2) + 1;
+                    const uint32_t nextExtra = extraIndex + 1;
                     call.leave(v0, extraAt);
                     call.leave(a0, cursor21);
                     call.leave(a2, nextExtra);
                 }
                 tmb::decomp::lifted::ld128(call, call.reg(v0), &call.ctx->r[v1]);
-                call.leave(a1, static_cast<int64_t>(call.reg64(t0)) < static_cast<int64_t>(call.reg64(a2)));
+                call.leave(a1, static_cast<int64_t>(extraLastIndex.full()) < static_cast<int64_t>(extraIndex.full()));
                 tmb::decomp::lifted::st128(call, call.reg(a0), &call.ctx->r[v1]);
                 {
                     const uint32_t cursor22 = as<Vu1DmaPkt>(dmaPacket)->cursor;
@@ -1163,17 +1207,17 @@ extraBlock:
                     as<Vu1DmaPkt>(dmaPacket)->cursor = cursor39;
                     call.leave(v0, cursor39);
                 }
-                if (call.reg64(a1) != 0)
+                if (extraDone.full() != 0)
                     break;
                 if (call.checkpoint(32, kExtra)) return;
             }
-            qwCount = call.reg(a3) + call.reg(t0);
+            qwCount = qwCountBeforeExtra + extraLastIndex;
             goto pointLights;
         }
     noExtra:
         {
             const uint32_t qwCountPlus1 = qwCount + 1;
-            const uint32_t qwCountTotal = qwCountPlus1 + call.reg(t0);
+            const uint32_t qwCountTotal = qwCountPlus1 + extraLastIndex;
             call.leave(a3, qwCountPlus1);
             qwCount = qwCountTotal;
         }
@@ -1182,7 +1226,7 @@ pointLights:
     pointLightsOn = 0;
     if (call.callGuest(8, kPlightRenderObj, kGotPointLights)) return;
 gotPointLights:
-    if (call.reg64(v0) == 0)
+    if (pointLightsWanted.full() == 0)
     {
         call.leave64(v0, as<hierobject>(hierObject)->flags);
     }
@@ -1213,10 +1257,10 @@ gotPointLights:
         while (true)
         {
     pointLight:
-            tmb::decomp::lifted::ld128(call, call.reg(a1), &call.ctx->r[v0]);
-            call.leave(a2, call.reg(a2) - 0x1);
+            tmb::decomp::lifted::ld128(call, pointLightSrc, &call.ctx->r[v0]);
+            call.leave(a2, pointLightQwLeft - 0x1);
             call.leave(a0, as<Vu1DmaPkt>(dmaPacket)->cursor);
-            call.leave(a1, call.reg(a1) + 0x10);
+            call.leave(a1, pointLightSrc + 0x10);
             tmb::decomp::lifted::st128(call, call.reg(a0), &call.ctx->r[v0]);
             {
                 const uint32_t cursor24 = as<Vu1DmaPkt>(dmaPacket)->cursor;
@@ -1224,7 +1268,7 @@ gotPointLights:
                 as<Vu1DmaPkt>(dmaPacket)->cursor = cursor44;
                 call.leave(v1, cursor44);
             }
-            if (static_cast<int64_t>(call.reg64(a2)) < 0)
+            if (static_cast<int64_t>(pointLightQwLeft.full()) < 0)
                 break;
             if (call.checkpoint(32, kPointLight)) return;
         }
@@ -1583,6 +1627,15 @@ TMB_ROUTINE(0x1ea658, "pktLinkAlphaObj__FP9Vu1DmaPktP6QwDataf", leaf, none)
     {
         kScale = 0x1ea69c, kLink = 0x1ea6bc
     };
+    const RegVar writePointer{call, v0}; // v0, role 5
+    const RegVar nextWritePointer{call, v0}; // v0, role 6
+    const RegVar tagCursor{call, v1}; // v1, role 1
+    const RegVar bucketTable{call, v1}; // v1, role 3,5
+    const RegVar addrMask{call, a0}; // a0, role 3
+    const RegVar alphaBucket{call, a1}; // a1, role 2
+    const RegVar bucketOffset{call, a1}; // a1, role 4
+    const RegVar bucketEntry{call, a1}; // a1, role 5
+    const RegVar newTag{call, a2}; // a2, role 2
     const RegVar dmaPacket{call, pkt}; // pkt
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -1624,37 +1677,37 @@ TMB_ROUTINE(0x1ea658, "pktLinkAlphaObj__FP9Vu1DmaPktP6QwDataf", leaf, none)
             const uint32_t depthBucket = asInt;
             const uint32_t bucketPlusOne = depthBucket + 1;
             call.leave(at, 0x3e000000);
-            call.leave(a1, bucketPlusOne);
+            alphaBucket = bucketPlusOne;
         }
     }
 link:
-    call.leave(v1, call.read<uint32_t>(dmaPacket + 8));
+    tagCursor = call.read<uint32_t>(dmaPacket + 8);
     call.leaveCopy(v0, 0);
     call.leave(v0, 0x20000000);
-    call.leave(a1, call.reg(a1) << 4);
+    call.leave(a1, alphaBucket << 4);
     call.leave(a0, 0xfff0000);
-    tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
-    call.leave64(a0, call.reg64(a0) | 0xffffull);
-    call.leave64(obj, call.reg64(obj) & call.reg64(a0));
-    call.leave(v1, call.read<uint32_t>(dmaPacket + 0x10));
-    call.leave(a2, call.read<uint32_t>(dmaPacket + 8));
+    tmb::decomp::lifted::st128(call, tagCursor, &call.ctx->r[v0]);
+    addrMask.setFull(call.reg64(a0) | 0xffffull);
+    call.leave64(obj, call.reg64(obj) & addrMask.full());
+    bucketTable = call.read<uint32_t>(dmaPacket + 0x10);
+    newTag = call.read<uint32_t>(dmaPacket + 8);
     // type: a2 QwData
     {
-        const uint32_t qwData = call.reg(a1) + call.reg(v1);
+        const uint32_t qwData = bucketOffset + bucketTable;
         // type: qwData QwData
         const uint32_t word1 = as<QwData>(qwData)->word1;
-        const uint64_t word12 = wide(word1) & call.reg64(a0);
-        as<QwData>(call.reg(a2))->word1 = static_cast<uint32_t>(word12);
+        const uint64_t word12 = wide(word1) & addrMask.full();
+        as<QwData>(newTag)->word1 = static_cast<uint32_t>(word12);
         call.leave64(v0, word12);
         call.leave(v1, qwData);
     }
-    call.leave(v1, call.read<uint32_t>(dmaPacket + 0x10));
-    call.leave(a1, call.reg(a1) + call.reg(v1));
+    bucketTable = call.read<uint32_t>(dmaPacket + 0x10);
+    bucketEntry = bucketOffset + bucketTable;
     // type: a1 QwData
-    as<QwData>(call.reg(a1))->word1 = call.reg(obj);
-    call.leave(v0, call.read<uint32_t>(dmaPacket + 8));
-    call.leave(v0, call.reg(v0) + 0x10);
-    call.write<uint32_t>(dmaPacket + 8, call.reg(v0));
+    as<QwData>(bucketEntry)->word1 = call.reg(obj);
+    writePointer = call.read<uint32_t>(dmaPacket + 8);
+    nextWritePointer = writePointer + 0x10;
+    call.write<uint32_t>(dmaPacket + 8, nextWritePointer);
     return;
 }
 TMB_RESUMES(0x1ea658, 0x1ea69cu, 0x1ea6bcu);
@@ -1702,6 +1755,19 @@ TMB_ROUTINE(0x1ea778, "pktCacheForAsm__FP6QwData", calls, none)
     {
         kIsEnabled = 0x1c00f0, kFogGetFogValues = 0x1c3b90, kFogGetFogParms = 0x1c3bb0, kFogGetTODFogValues = 0x1c3d00, kFogGetTODFogParms = 0x1c3d20, kTodActive = 0x1f7c00, kTodGetAmbient = 0x1f8448, kViewGetAmbient = 0x1fdf60, kEnabled = 0x1ea8fc, kTodSaved = 0x1ea904, kTodChecked = 0x1ea90c, kViewAmbient = 0x1ea92c, kViewFogValues = 0x1ea950, kViewFogParms = 0x1ea980, kTodAmbient = 0x1ea9bc, kTodFogValues = 0x1ea9e0, kTodFogParms = 0x1eaa00, kVifCodes = 0x1eaa50
     };
+    const RegVar enabledFlag{call, v0}; // v0, role 2
+    const RegVar todIsActive{call, v0}; // v0, role 3,4
+    const RegVar todFogGreen{call, v0}; // v0, role 14
+    const RegVar viewFogBlue{call, v1}; // v1, role 10
+    const RegVar todFogBlue{call, v1}; // v1, role 16
+    const RegVar todFogRed{call, a0}; // a0, role 17
+    const RegVar todFogRedGreen{call, a0}; // a0, role 19
+    const RegVar todFogRgb{call, a0}; // a0, role 20
+    const RegVar directCode{call, a1}; // a1, role 18
+    const RegVar giftagRegs{call, a2}; // a2, role 17
+    const RegVar viewFogRedGreen{call, a3}; // a3, role 9
+    const RegVar viewFogRgb{call, a3}; // a3, role 11
+    const RegVar fogGifTag{call, a3}; // a3, role 17
     const RegVar fogParmsAt{call, s0}; // s0, role 3
     const RegVar cacheBlock{call, cache}; // cache
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -1828,14 +1894,14 @@ TMB_ROUTINE(0x1ea778, "pktCacheForAsm__FP6QwData", calls, none)
     call.write<uint32_t>(cacheBlock + 0x1e8, static_cast<uint32_t>(offsetCode2));
     if (call.callGuest(8, kIsEnabled, kEnabled)) return;
 enabled:
-    call.write<uint32_t>(cacheBlock + 0x8c, call.reg(v0));
+    call.write<uint32_t>(cacheBlock + 0x8c, enabledFlag);
     if (call.callGuest(8, kTodActive, kTodSaved)) return;
 todSaved:
-    call.write<uint32_t>(cacheBlock + 0x90, call.reg(v0));
+    call.write<uint32_t>(cacheBlock + 0x90, todIsActive);
     if (call.callGuest(8, kTodActive, kTodChecked)) return;
 todChecked:
     call.leave(s1, call.sp() + offsetof(PktCacheForAsmFrame, ambientG));
-    if (call.reg64(v0) != 0)
+    if (todIsActive.full() != 0)
     {
         call.leave(s2, call.sp() + offsetof(PktCacheForAsmFrame, ambientB));
         call.move(a0, sp);
@@ -1872,15 +1938,15 @@ todChecked:
             call.leave(v1, fogB2);
             call.leave64(a1, green);
             call.leave64(a2, blue);
-            call.leave64(a3, fogRedGreen);
+            viewFogRedGreen.setFull(fogRedGreen);
         }
         call.write<uint64_t>(cacheBlock + 0x148, call.reg64(fogcolReg));
-        call.leave64(v1, wide(fogB2) << 16);
+        viewFogBlue.setFull(wide(fogB2) << 16);
         call.leaveCopy(v0, 0);
-        call.leave64(a3, call.reg64(a3) | call.reg64(v1));
+        call.leave64(a3, viewFogRedGreen.full() | viewFogBlue.full());
         tmb::decomp::lifted::st128(call, (cacheBlock + 0x190), &call.ctx->r[v0]);
         call.move(a0, sp);
-        call.write<uint64_t>(cacheBlock + 0x140, call.reg64(a3));
+        call.write<uint64_t>(cacheBlock + 0x140, viewFogRgb.full());
         if (call.callGuest(8, kTodGetAmbient, kTodAmbient)) return;
     todAmbient:
         ambientRed = as<PktCacheForAsmFrame>(call.sp())->ambientR;
@@ -1902,14 +1968,14 @@ todChecked:
         call.move(a3, a0);
         if (call.callGuest(8, kFogGetTODFogParms, kTodFogParms)) return;
     todFogParms:
-        call.leave(v0, as<PktCacheForAsmFrame>(call.sp())->fogG);
+        todFogGreen = as<PktCacheForAsmFrame>(call.sp())->fogG;
         call.leave(a1, 0x50000000);
-        call.leave(a0, as<PktCacheForAsmFrame>(call.sp())->fogR);
+        todFogRed = as<PktCacheForAsmFrame>(call.sp())->fogR;
         call.leaveCopy(t0, 0);
         {
             const uint32_t fogB3 = as<PktCacheForAsmFrame>(call.sp())->fogB;
-            const uint64_t todGreenShifted = call.reg64(v0) << 8;
-            const uint64_t todRedGreen = call.reg64(a0) | todGreenShifted;
+            const uint64_t todGreenShifted = todFogGreen.full() << 8;
+            const uint64_t todRedGreen = todFogRed.full() | todGreenShifted;
             const uint64_t giftagHigh = 0x10000000ull << 32;
             const uint64_t giftagWord = giftagHigh | 0x8001ull;
             const uint64_t todBlueShifted = wide(fogB3) << 16;
@@ -1920,13 +1986,13 @@ todChecked:
             call.leave64(a3, giftagWord);
         }
         tmb::decomp::lifted::st128(call, (cacheBlock + 0x190), &call.ctx->r[t0]);
-        call.leave64(a0, call.reg64(a0) | call.reg64(v1));
-        call.leave64(a1, call.reg64(a1) | 0x2ull);
-        call.write<uint64_t>(cacheBlock + 0x170, call.reg64(a0));
+        todFogRgb.setFull(todFogRedGreen.full() | todFogBlue.full());
+        directCode.setFull(call.reg64(a1) | 0x2ull);
+        call.write<uint64_t>(cacheBlock + 0x170, todFogRgb.full());
         call.write<uint64_t>(cacheBlock + 0x178, call.reg64(fogcolReg));
-        call.write<uint64_t>(cacheBlock + 0x180, call.reg64(a3));
-        call.write<uint64_t>(cacheBlock + 0x188, call.reg64(a2));
-        call.write<uint32_t>(cacheBlock + 0x19c, call.reg(a1));
+        call.write<uint64_t>(cacheBlock + 0x180, fogGifTag.full());
+        call.write<uint64_t>(cacheBlock + 0x188, giftagRegs.full());
+        call.write<uint32_t>(cacheBlock + 0x19c, directCode);
     }
 vifCodes:
     call.leaveCopy(v0, 0);

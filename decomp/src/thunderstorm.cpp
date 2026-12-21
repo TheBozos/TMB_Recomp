@@ -101,6 +101,7 @@ TMB_ROUTINE(0x189050, "thunderstormCreate__FP8_fvectorf", calls, none)
         kMemset = 0x21d0b8, kCopyVector = 0x1daf88, kParticleCreateFx = 0x1e67d0, kCleared = 0x189088,
         kCopied = 0x1890a4, kCreated = 0x1890d0, kOne = 0x3f800000, kStormFx = 0x24
     };
+    const RegVar stormHandle{call, v0}; // v0, role 4
     const RegVar smoothCloud{call, s0}; // s0, role 1
     uint32_t fvector = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
@@ -141,7 +142,7 @@ TMB_ROUTINE(0x189050, "thunderstormCreate__FP8_fvectorf", calls, none)
             return;
         [[fallthrough]];
     case kCreated:
-        sdata->ThunderstormHandle = call.reg(v0);
+        sdata->ThunderstormHandle = stormHandle;
         break;
     default:
         return;
@@ -193,6 +194,22 @@ TMB_ROUTINE(0x189160, "thunderstormUpdate__Fv", calls, none)
     {
         kTerminateCloudSound = 0x1734b8, kMathfAddVector = 0x1daef0, kMathfCopyVector = 0x1daf88, kF1e22f0 = 0x1e22f0, kParticleGetParticle = 0x1e7088, kParticleElectricArc = 0x1e74c0, kParticleElectricArcPairs = 0x1e7e98, kParticleElectricArcAddPair = 0x1e7f70, kTimerGetFieldsLastFrame = 0x1f6a50, kCosf = 0x2138b0, kRand21d228 = 0x21d228, kAfterParticleGetParticle1 = 0x1891a4, kAfterTimerGetFieldsLastFrame = 0x1891ac, kAfterMathfCopyVector = 0x1891d0, kAfterMathfAddVector1 = 0x1891e8, kAfterRandDelay = 0x189204, kAfterRandDuration = 0x189214, kAfterRandGlow = 0x189224, kAfterRandShape = 0x18923c, kAfterRandHue = 0x18924c, kAfterTerminateCloudSound = 0x189274, kAfterRandPairColor = 0x189288, kAfterParticleElectricArcPairs = 0x1892bc, kAfterRandPairShape = 0x1892dc, kAfterMathfAddVector2 = 0x1892f4, kAfterParticleElectricArcAddPair = 0x18938c, kAfterParticleGetParticle2 = 0x1893b0, kAfterF1e22f0 = 0x1893c8, kAfterRandArcColor = 0x1893e8, kAfterParticleElectricArc = 0x189430, kAfterRandFlicker = 0x189470, kAfterCosf = 0x18953c, kNextTarget = 0x189310
     };
+    const RegVar stormFx{call, v0}; // v0, role 3
+    const RegVar fieldsLastFrame{call, v0}; // v0, role 4
+    const RegVar delayRand{call, v0}; // v0, role 7
+    const RegVar durationRand{call, v0}; // v0, role 9
+    const RegVar glowRand{call, v0}; // v0, role 11
+    const RegVar shapeRand{call, v0}; // v0, role 13
+    const RegVar hueRand{call, v0}; // v0, role 14
+    const RegVar pairColorRand{call, v0}; // v0, role 18
+    const RegVar shapeCounter{call, v0}; // v0, role 21
+    const RegVar shapePhase{call, v0}; // v0, role 22
+    const RegVar pairShapeRand{call, v0}; // v0, role 23
+    const RegVar seedProduct{call, v0}; // v0, role 27
+    const RegVar arcColorRand{call, v0}; // v0, role 34
+    const RegVar flickerRand{call, v0}; // v0, role 42
+    const RegVar bobPhase{call, v1}; // v1, role 34
+    const RegVar bobCount{call, a0}; // a0, role 27
     const RegVar lightningEndAt{call, s0}; // s0, role 1
     const RegVar hueTable{call, s0}; // s0, role 2
     const RegVar targetIndex{call, s0}; // s0, role 3,4
@@ -284,13 +301,13 @@ TMB_ROUTINE(0x189160, "thunderstormUpdate__Fv", calls, none)
         goto done;
      if (call.callGuest(8, kParticleGetParticle, kAfterParticleGetParticle1)) return;
 afterParticleGetParticle1:
-    stormSlot.setFull(call.reg64(v0));
+    stormSlot.setFull(stormFx.full());
     stormParticle = stormSlot;
     if (call.callGuest(8, kTimerGetFieldsLastFrame, kAfterTimerGetFieldsLastFrame)) return;
 afterTimerGetFieldsLastFrame:
     {
         const uint32_t lightningStrikeTime = sdata->LightningStrikeTime;
-        lightningStrikeTime2 = lightningStrikeTime - call.reg(v0);
+        lightningStrikeTime2 = lightningStrikeTime - fieldsLastFrame;
         sdata->LightningStrikeTime = lightningStrikeTime2;
         call.leave(v1, lightningStrikeTime2);
     }
@@ -327,7 +344,7 @@ afterTimerGetFieldsLastFrame:
         if (call.callGuest(8, kRand21d228, kAfterRandDelay)) return;
     afterRandDelay:
         {
-            const uint64_t randByte = call.reg64(v0) & 0xffull;
+            const uint64_t randByte = delayRand.full() & 0xffull;
             const uint32_t lightningStrikeTime3 = static_cast<uint32_t>(randByte) + 0x1f;
             sdata->LightningStrikeTime = lightningStrikeTime3;
             call.leave64(v0, randByte);
@@ -336,7 +353,7 @@ afterTimerGetFieldsLastFrame:
         if (call.callGuest(8, kRand21d228, kAfterRandDuration)) return;
     afterRandDuration:
         {
-            const uint64_t randDuration = call.reg64(v0) & 0x1full;
+            const uint64_t randDuration = durationRand.full() & 0x1full;
             const uint32_t lightningStrikeDuration4 = static_cast<uint32_t>(randDuration) + 1;
             sdata->LightningStrikeDuration = lightningStrikeDuration4;
             call.leave(v0, lightningStrikeDuration4);
@@ -345,7 +362,7 @@ afterTimerGetFieldsLastFrame:
     afterRandGlow:
         {
             const uint32_t lightningStrikeDuration = sdata->LightningStrikeDuration;
-            const uint64_t randGlow = call.reg64(v0) & 0x1full;
+            const uint64_t randGlow = glowRand.full() & 0x1full;
             sdata->LightningStrikeTarget = 0;
             const uint32_t lightningStrikeCloudGlow = lightningStrikeDuration + static_cast<uint32_t>(randGlow);
             sdata->LightningStrikeCloudGlow = lightningStrikeCloudGlow;
@@ -355,13 +372,13 @@ afterTimerGetFieldsLastFrame:
         if (call.callGuest(8, kRand21d228, kAfterRandShape)) return;
     afterRandShape:
         {
-            sdata->LightningStrikeShape = call.reg(v0);
+            sdata->LightningStrikeShape = shapeRand;
             hueTable = sym::hue_804.address;
         }
         if (call.callGuest(8, kRand21d228, kAfterRandHue)) return;
     afterRandHue:
         {
-            const uint64_t hueIndex = call.reg64(v0) & 0x3ull;
+            const uint64_t hueIndex = hueRand.full() & 0x3ull;
             const uint32_t game = sdata->game;
             const uint32_t hueOffset = static_cast<uint32_t>(hueIndex) << 2;
             const uint32_t hueAt = hueOffset + hueTable;
@@ -382,7 +399,7 @@ afterTerminateCloudSound:
      if (call.callGuest(8, kRand21d228, kAfterRandPairColor)) return;
 afterRandPairColor:
     {
-        const uint64_t randBits = call.reg64(v0) & 0xaaull;
+        const uint64_t randBits = pairColorRand.full() & 0xaaull;
         const uint32_t alphaBits = static_cast<uint32_t>(randBits) << 24;
         const uint64_t pairColorB = wide(alphaBits) | 0x8808080ull;
         f[12] = 0x41200000u;
@@ -396,11 +413,11 @@ afterRandPairColor:
     }
 afterParticleElectricArcPairs:
     particleSlot.setFull(call.reg64(v0));
-    call.leave(v0, sdata->shapeCount);
+    shapeCounter = sdata->shapeCount;
     if (particleSlot.full() == call.reg64(s2))
         goto noPairs;
-    call.leave64(v0, call.reg64(v0) & 0x3ull);
-    if (call.reg64(v0) != 0)
+    shapePhase.setFull(shapeCounter.full() & 0x3ull);
+    if (shapePhase.full() != 0)
     {
         call.leave(a1, call.read<uint32_t>(stormParticle + 0x2d60));
     }
@@ -408,7 +425,7 @@ afterParticleElectricArcPairs:
     {
          if (call.callGuest(8, kRand21d228, kAfterRandPairShape)) return;
     afterRandPairShape:
-        sdata->LightningStrikeShape = call.reg(v0);
+        sdata->LightningStrikeShape = pairShapeRand;
         call.leave(a1, call.read<uint32_t>(stormParticle + 0x2d60));
     }
     call.leave(a0, call.sp() + offsetof(ThunderstormUpdateFrame, cloudX));
@@ -441,7 +458,7 @@ afterMathfAddVector2:
                 call.leave(v1, targetAt);
                 call.leave(t0, lightningTarget);
             }
-            call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, shapeSeed, static_cast<uint32_t>(lcgMultiplier)));
+            seedProduct.setFull(bozo::mult(ctx->hi, ctx->lo, shapeSeed, static_cast<uint32_t>(lcgMultiplier)));
             {
                 cloudY = as<ThunderstormUpdateFrame>(call.sp())->cloudY;
                 const uint64_t targetArg = wide(lightningTarget);
@@ -449,7 +466,7 @@ afterMathfAddVector2:
                 cloudZ = as<ThunderstormUpdateFrame>(call.sp())->cloudZ;
                 f[4] = 0x42480000u;
                 const uint64_t slot = particleSlot.full();
-                const uint32_t nextSeed = call.reg(v0) + 0x3039;
+                const uint32_t nextSeed = seedProduct + 0x3039;
                 const uint64_t from = targetPoint.full();
                 product3 = bozo::fmul(ctx, difference3, 0x3e4ccccdu);
                 targetZ = bozo::fadd(ctx, cloudZ, 0x42480000u);
@@ -523,7 +540,7 @@ single:
 afterRandArcColor:
     {
         f[14] = 0x3f000000u;
-        const uint64_t randBits2 = call.reg64(v0) & 0xaaull;
+        const uint64_t randBits2 = arcColorRand.full() & 0xaaull;
         const uint32_t lightningStrikeColor = sdata->LightningStrikeColor;
         const uint32_t alphaBits2 = static_cast<uint32_t>(randBits2) << 24;
         f[12] = 0x3a83126fu; // 0.001f
@@ -571,7 +588,7 @@ glowTime:
      if (call.callGuest(8, kRand21d228, kAfterRandFlicker)) return;
 afterRandFlicker:
     {
-        const uint64_t randByte2 = call.reg64(v0) & 0xffull;
+        const uint64_t randByte2 = flickerRand.full() & 0xffull;
         const uint32_t randTwice = static_cast<uint32_t>(randByte2) << 1;
         const uint32_t randThrice = randTwice + static_cast<uint32_t>(randByte2);
         const uint32_t randScaled = static_cast<uint32_t>(static_cast<int32_t>(randThrice) >> 3);
@@ -588,7 +605,7 @@ bob:
     {
         shapeCount = sdata->shapeCount;
         shapeBits = wide(shapeCount) & 0x600ull;
-        call.leave(a0, shapeCount);
+        bobCount = shapeCount;
     }
     {
         const bool c = shapeBits != 0;
@@ -597,17 +614,17 @@ bob:
             goto bobFast;
     }
     smoothCloudAt = cloudPage + 0x61e0;
-    call.leave64(v1, call.reg64(a0) & 0x1ffull);
+    bobPhase.setFull(bobCount.full() & 0x1ffull);
     cloudPosAt = sdata->cloudPos_4fbe10;
-    if (static_cast<int64_t>(call.reg64(v1)) >= 0)
+    if (static_cast<int64_t>(bobPhase.full()) >= 0)
     {
-        f[0] = call.reg(v1);
+        f[0] = bobPhase;
         f[0] = bozo::ps2f::fromInt(f[0]);
          goto bobSlow;
     }
     {
-        const uint64_t lowBit = call.reg64(a0) & 0x1ull;
-        const uint32_t halfValue = call.reg(v1) >> 1;
+        const uint64_t lowBit = bobCount.full() & 0x1ull;
+        const uint32_t halfValue = bobPhase >> 1;
         const uint64_t roundedHalf = lowBit | wide(halfValue);
         {
             const uint32_t f0Value3 = static_cast<uint32_t>(roundedHalf);

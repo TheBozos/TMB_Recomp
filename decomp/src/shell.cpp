@@ -3551,6 +3551,7 @@ TMB_ROUTINE(0x160248, "EvaluateTwoPlayerCoopStatus__5Shelli", calls, none)
     {
         kSetCameraPOV = 0x113180, kPlayerInit = 0x1566f8, kDisplayDialog = 0x163500, kSndStopAllSounds = 0x1bb9f0, kFirstCamera = 0x160310, kFirstRestarted = 0x160340, kFirstOverCamera0 = 0x160384, kFirstOverCamera1 = 0x1603a4, kFirstOver = 0x1603bc, kSecondCamera = 0x16042c, kSecondRestarted = 0x16045c, kSecondOverCamera0 = 0x16049c, kSecondOverCamera1 = 0x1604bc, kWonDialog = 0x160514, kModeDialog = 0x160554, kFinal = 0x1605b0
     };
+    const RegVar stillAlive{call, a0}; // a0, role 3
     const RegVar shellInfoAt{call, s0}; // s0, role 1
     const RegVar camerasOffset{call, s0}; // s0, role 2,4
     const RegVar secondInfoAt{call, s0}; // s0, role 3
@@ -3619,8 +3620,8 @@ TMB_ROUTINE(0x160248, "EvaluateTwoPlayerCoopStatus__5Shelli", calls, none)
             call.leave64(v1, 0x1a8000ull);
             call.leave(a0, health);
         }
-        call.leave(a0, int64_t{0} < static_cast<int64_t>(wide(health)));
-        if (call.reg64(a0) == 0)
+        stillAlive = int64_t{0} < static_cast<int64_t>(wide(health));
+        if (stillAlive.full() == 0)
             call.leave64(a1, 0);
         call.move(a0, a1);
     }
@@ -5184,6 +5185,8 @@ TMB_ROUTINE(0x15ebc0, "RandomlySelectAI__5Shelliii", calls, none)
     {
         kMathfRand = 0x1dc248, kPicked = 0x15ee30, kPlayerId = 0x15eca4, kPlayer = 0x15ec98, kUnlocked = 0x15ed70, kChosenId = 0x15edcc, kChosen = 0x15edc0, kPick = 0x15ee28
     };
+    const RegVar idInRange{call, v0}; // v0, role 33
+    const RegVar underTryLimit{call, v0}; // v0, role 51
     const RegVar lastPick{call, s3}; // s3, role 1
     const RegVar aiSlot{call, s0}; // s0
     const RegVar aiIndex{call, s1}; // s1
@@ -5304,9 +5307,9 @@ playerId:
     {
         call.write<uint32_t>(idAt, 0xffffffffu);
     }
-    call.leave(v0, static_cast<int64_t>(wide(nextId)) < 15);
+    idInRange = static_cast<int64_t>(wide(nextId)) < 15;
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = idInRange.full() != 0;
         call.leave(v0, 0x10000);
         if (c)
         {
@@ -5502,9 +5505,9 @@ toPick:
                 missCount = 0x1u;
                 misses = missCount;
             }
-            call.leave(v0, static_cast<int64_t>(missCount.full()) < 201);
+            underTryLimit = static_cast<int64_t>(missCount.full()) < 201;
             {
-                const bool c = call.reg64(v0) != 0;
+                const bool c = underTryLimit.full() != 0;
                 call.leave(v0, static_cast<int64_t>(aiIndex.full()) < static_cast<int64_t>(lastPick.full()));
                 if (!c)
                 {
@@ -5558,6 +5561,12 @@ TMB_ROUTINE(0x15eeb0, "InitPlayers__5Shell", calls, none)
     {
         kSetCameraPOV = 0x113180, kInitTypeOfVehicles = 0x12f1b8, kSetPlayerCar = 0x131268, kSetAICar = 0x131360, kInitializeFodderCars = 0x131600, kTypes = 0x15ef28, kCameraReset = 0x15f000, kPlayerCarAgain = 0x15f030, kPlayerCarNew = 0x15f050, kAICarAgain = 0x15f158, kAICarNew = 0x15f178, kFodder = 0x15f1a8, kClear = 0x15ef00, kPlayerLookup = 0x15ef90, kPlayer = 0x15ef78, kAILookup = 0x15f0d8, kAI = 0x15f0c0
     };
+    const RegVar clearCursor{call, v0}; // v0, role 1
+    const RegVar entryOffset{call, v0}; // v0, role 6,19
+    const RegVar moreEntries{call, v0}; // v0, role 7,21
+    const RegVar clearsLeft{call, v1}; // v1, role 1,2
+    const RegVar lookupIndex{call, a1}; // a1, role 3,4,5
+    const RegVar aiLookupIndex{call, a2}; // a2, role 11,12,13
     const RegVar playerNumber{call, s0}; // s0, role 1
     const RegVar aiCarSlotAt{call, s0}; // s0, role 3
     const RegVar playerCarKind{call, s1}; // s1, role 1
@@ -5615,8 +5624,8 @@ TMB_ROUTINE(0x15eeb0, "InitPlayers__5Shell", calls, none)
         as<ShellInitPlayersFrame>(call.sp())->counts = counts3;
         const uint32_t lastCountAt = call.sp() + offsetof(ShellInitPlayersFrame, lastPairCount);
         as<ShellInitPlayersFrame>(call.sp())->self = call.reg(a0);
-        call.leave(v0, lastCountAt);
-        call.leave(v1, 0xd);
+        clearCursor = lastCountAt;
+        clearsLeft = 0xd;
         tableEntries = 0;
         index = tableEntries;
         call.leave(s7, 0);
@@ -5626,10 +5635,10 @@ TMB_ROUTINE(0x15eeb0, "InitPlayers__5Shell", calls, none)
     while (true)
     {
 clear:
-        call.write<uint32_t>(call.reg(v0), 0);
-        call.leave(v1, call.reg(v1) - 0x1);
-        call.leave(v0, call.reg(v0) - 0x8);
-        if (static_cast<int64_t>(call.reg64(v1)) < 0)
+        call.write<uint32_t>(clearCursor, 0);
+        clearsLeft = clearsLeft - 0x1;
+        call.leave(v0, clearCursor - 0x8);
+        if (static_cast<int64_t>(clearsLeft.full()) < 0)
             break;
         if (call.checkpoint(32, kClear)) return;
     }
@@ -5676,35 +5685,35 @@ player:
         const uint32_t playerCarAt = cars + call.reg(a2);
         const uint32_t playerCar = element<&ShellInfo::playerCar>(playerCarAt);
         call.leave(v0, playerCarAt);
-        call.leave(a1, 0);
+        lookupIndex = 0;
         playerCarKind = playerCar;
     }
     if (static_cast<int64_t>(tableEntries.full()) <= 0)
         goto playerTableEmpty;
     call.leave(s2, playerNumber + 1);
-    call.leave(v0, call.reg(a1) << 3);
+    entryOffset = lookupIndex << 3;
 playerLookup:
     {
-        const uint32_t entryAt = call.sp() + call.reg(v0);
+        const uint32_t entryAt = call.sp() + entryOffset;
         numAiCars = fieldAt<&ShellInfo::numAiCars>(entryAt);
         call.leave(v1, entryAt);
         call.leave(a0, numAiCars);
     }
     if (playerCarKind.full() != wide(numAiCars))
     {
-        call.leave(a1, call.reg(a1) + 1);
+        lookupIndex = lookupIndex + 1;
     }
     else
     {
         matchFound = 1;
         call.move(fp, a1);
         foundIndex = matchIndex;
-        call.leave(a1, call.reg(a1) + 1);
+        lookupIndex = lookupIndex + 1;
     }
-    call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(tableEntries.full()));
+    moreEntries = static_cast<int64_t>(lookupIndex.full()) < static_cast<int64_t>(tableEntries.full());
     {
-        const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.reg(a1) << 3);
+        const bool c = moreEntries.full() != 0;
+        call.leave(v0, lookupIndex << 3);
         if (c)
         {
             if (call.checkpoint(32, kPlayerLookup)) return;
@@ -5821,17 +5830,17 @@ aiCars:
     }
     // type: s1 ShellInfo 0x19db4
 aI:
-    call.leave(a2, 0);
+    aiLookupIndex = 0;
     if (static_cast<int64_t>(tableEntries.full()) <= 0)
         goto aiTableEmpty;
     call.leave(s3, call.reg(a3) + 1);
     call.leave(s2, call.reg(t0) + 1);
     call.leave(a3, call.reg(a3) << 2);
-    call.leave(v0, call.reg(a2) << 3);
+    entryOffset = aiLookupIndex << 3;
 aILookup:
     {
         const uint32_t aiCarAt = aiCarListAt + call.reg(a3);
-        const uint32_t aiEntryAt = call.sp() + call.reg(v0);
+        const uint32_t aiEntryAt = call.sp() + entryOffset;
         aiCar = element<&ShellInfo::aiCar>(aiCarAt);
         tableCar = call.read<uint32_t>(aiEntryAt);
         call.leave(v0, tableCar);
@@ -5841,19 +5850,19 @@ aILookup:
     }
     if (wide(aiCar) != wide(tableCar))
     {
-        call.leave(a2, call.reg(a2) + 1);
+        aiLookupIndex = aiLookupIndex + 1;
     }
     else
     {
         matchFound = 1;
         call.move(fp, a2);
         foundIndex = matchIndex;
-        call.leave(a2, call.reg(a2) + 1);
+        aiLookupIndex = aiLookupIndex + 1;
     }
-    call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < static_cast<int64_t>(tableEntries.full()));
+    moreEntries = static_cast<int64_t>(aiLookupIndex.full()) < static_cast<int64_t>(tableEntries.full());
     {
-        const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.reg(a2) << 3);
+        const bool c = moreEntries.full() != 0;
+        call.leave(v0, aiLookupIndex << 3);
         if (c)
         {
             if (call.checkpoint(32, kAILookup)) return;
@@ -6207,6 +6216,7 @@ TMB_ROUTINE(0x161100, "ResolveCommandLineLevel__5Shell", calls, none)
     {
         kStrcmp = 0x21db8c, kIsSuburb = 0x161124, kIsJunkyard = 0x161150, kIsFreeway = 0x161178, kIsPrison = 0x1611a0, kIsRooftop = 0x1611c8, kIsCity = 0x1611f0, kIsLoop = 0x161218, kIsDeath1 = 0x161240, kIsDeath2 = 0x161268, kIsDeath3 = 0x161290, kIsDeath4 = 0x1612b8, kIsDeath5 = 0x1612e0, kIsDeath6 = 0x161308, kIsRooftop2 = 0x161330, kIsStadium = 0x161358, kIsShip = 0x161380, kIsAsylum = 0x1613a8, kIsMinicity = 0x1613d0, kIsMiniburb = 0x1613f8, kIsJunk2 = 0x161420, kIsRoofboss = 0x161448
     };
+    const RegVar nameCompare{call, v0}; // v0, role 2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42
     const RegVar whichLevelName{call, s0}; // s0, role 1
     const RegVar levelNamePtr{call, a1}; // a1
     const auto finish = [&] { call.close64(0x20, {{s0, 0}, {ra, 0x10}}); };
@@ -6270,7 +6280,7 @@ TMB_ROUTINE(0x161100, "ResolveCommandLineLevel__5Shell", calls, none)
     if (call.callGuest(8, kStrcmp, kIsSuburb)) return;
 isSuburb:
     levelNamePtr = 0x4e0000;
-    if (call.reg64(v0) == 0)
+    if (nameCompare.full() == 0)
     {
         {
             const uint32_t shell = sdata->shell;
@@ -6284,7 +6294,7 @@ isSuburb:
     if (call.callGuest(8, kStrcmp, kIsJunkyard, {argIn64(a0, whichLevelName.full()), argIn(a1, levelNamePtr + 0x7c48)})) return;
 isJunkyard:
     levelNamePtr = 0x500000;
-    if (call.reg64(v0) == 0)
+    if (nameCompare.full() == 0)
     {
         {
             const uint32_t shell2 = sdata->shell;
@@ -6298,7 +6308,7 @@ isJunkyard:
         if (call.callGuest(8, kStrcmp, kIsFreeway, {argIn64(a0, whichLevelName.full()), argIn(a1, 0x500000u - 0x5388)})) return;
     isFreeway:
         levelNamePtr = 0x500000;
-        if (call.reg64(v0) == 0)
+        if (nameCompare.full() == 0)
         {
             {
                 const uint32_t shell3 = sdata->shell;
@@ -6311,7 +6321,7 @@ isJunkyard:
         if (call.callGuest(8, kStrcmp, kIsPrison, {argIn64(a0, whichLevelName.full()), argIn(a1, levelNamePtr - 0x5380)})) return;
     isPrison:
         levelNamePtr = 0x500000;
-        if (call.reg64(v0) == 0)
+        if (nameCompare.full() == 0)
         {
             {
                 const uint32_t shell4 = sdata->shell;
@@ -6324,7 +6334,7 @@ isJunkyard:
         if (call.callGuest(8, kStrcmp, kIsRooftop, {argIn64(a0, whichLevelName.full()), argIn(a1, levelNamePtr - 0x5378)})) return;
     isRooftop:
         levelNamePtr = 0x500000;
-        if (call.reg64(v0) == 0)
+        if (nameCompare.full() == 0)
         {
             {
                 const uint32_t shell5 = sdata->shell;
@@ -6337,7 +6347,7 @@ isJunkyard:
         if (call.callGuest(8, kStrcmp, kIsCity, {argIn64(a0, whichLevelName.full()), argIn(a1, levelNamePtr - 0x5370)})) return;
     isCity:
         levelNamePtr = 0x500000;
-        if (call.reg64(v0) == 0)
+        if (nameCompare.full() == 0)
         {
             {
                 const uint32_t shell6 = sdata->shell;
@@ -6350,7 +6360,7 @@ isJunkyard:
         if (call.callGuest(8, kStrcmp, kIsLoop, {argIn64(a0, whichLevelName.full()), argIn(a1, levelNamePtr - 0x5368)})) return;
     isLoop:
         levelNamePtr = 0x500000;
-        if (call.reg64(v0) == 0)
+        if (nameCompare.full() == 0)
         {
             {
                 const uint32_t shell7 = sdata->shell;
@@ -6363,7 +6373,7 @@ isJunkyard:
         if (call.callGuest(8, kStrcmp, kIsDeath1, {argIn64(a0, whichLevelName.full()), argIn(a1, levelNamePtr - 0x5360)})) return;
     isDeath1:
         levelNamePtr = 0x500000;
-        if (call.reg64(v0) == 0)
+        if (nameCompare.full() == 0)
         {
             {
                 const uint32_t shell8 = sdata->shell;
@@ -6376,7 +6386,7 @@ isJunkyard:
         if (call.callGuest(8, kStrcmp, kIsDeath2, {argIn64(a0, whichLevelName.full()), argIn(a1, levelNamePtr - 0x5358)})) return;
     isDeath2:
         levelNamePtr = 0x500000;
-        if (call.reg64(v0) == 0)
+        if (nameCompare.full() == 0)
         {
             {
                 const uint32_t shell9 = sdata->shell;
@@ -6389,7 +6399,7 @@ isJunkyard:
         if (call.callGuest(8, kStrcmp, kIsDeath3, {argIn64(a0, whichLevelName.full()), argIn(a1, levelNamePtr - 0x5350)})) return;
     isDeath3:
         levelNamePtr = 0x500000;
-        if (call.reg64(v0) == 0)
+        if (nameCompare.full() == 0)
         {
             {
                 const uint32_t shell10 = sdata->shell;
@@ -6402,7 +6412,7 @@ isJunkyard:
         if (call.callGuest(8, kStrcmp, kIsDeath4, {argIn64(a0, whichLevelName.full()), argIn(a1, levelNamePtr - 0x5348)})) return;
     isDeath4:
         levelNamePtr = 0x500000;
-        if (call.reg64(v0) == 0)
+        if (nameCompare.full() == 0)
         {
             {
                 const uint32_t shell11 = sdata->shell;
@@ -6415,7 +6425,7 @@ isJunkyard:
         if (call.callGuest(8, kStrcmp, kIsDeath5, {argIn64(a0, whichLevelName.full()), argIn(a1, levelNamePtr - 0x5340)})) return;
     isDeath5:
         levelNamePtr = 0x500000;
-        if (call.reg64(v0) == 0)
+        if (nameCompare.full() == 0)
         {
             {
                 const uint32_t shell12 = sdata->shell;
@@ -6428,7 +6438,7 @@ isJunkyard:
         if (call.callGuest(8, kStrcmp, kIsDeath6, {argIn64(a0, whichLevelName.full()), argIn(a1, levelNamePtr - 0x5338)})) return;
     isDeath6:
         levelNamePtr = 0x4e0000;
-        if (call.reg64(v0) == 0)
+        if (nameCompare.full() == 0)
         {
             {
                 const uint32_t shell13 = sdata->shell;
@@ -6441,7 +6451,7 @@ isJunkyard:
         if (call.callGuest(8, kStrcmp, kIsRooftop2, {argIn64(a0, whichLevelName.full()), argIn(a1, levelNamePtr + 0x7c58)})) return;
     isRooftop2:
         levelNamePtr = 0x500000;
-        if (call.reg64(v0) == 0)
+        if (nameCompare.full() == 0)
         {
             {
                 const uint32_t shell14 = sdata->shell;
@@ -6454,7 +6464,7 @@ isJunkyard:
         if (call.callGuest(8, kStrcmp, kIsStadium, {argIn64(a0, whichLevelName.full()), argIn(a1, levelNamePtr - 0x5330)})) return;
     isStadium:
         levelNamePtr = 0x500000;
-        if (call.reg64(v0) == 0)
+        if (nameCompare.full() == 0)
         {
             {
                 const uint32_t shell15 = sdata->shell;
@@ -6467,7 +6477,7 @@ isJunkyard:
         if (call.callGuest(8, kStrcmp, kIsShip, {argIn64(a0, whichLevelName.full()), argIn(a1, levelNamePtr - 0x5328)})) return;
     isShip:
         levelNamePtr = 0x500000;
-        if (call.reg64(v0) == 0)
+        if (nameCompare.full() == 0)
         {
             {
                 const uint32_t shell16 = sdata->shell;
@@ -6480,7 +6490,7 @@ isJunkyard:
         if (call.callGuest(8, kStrcmp, kIsAsylum, {argIn64(a0, whichLevelName.full()), argIn(a1, levelNamePtr - 0x5320)})) return;
     isAsylum:
         levelNamePtr = 0x4e0000;
-        if (call.reg64(v0) == 0)
+        if (nameCompare.full() == 0)
         {
             {
                 const uint32_t shell17 = sdata->shell;
@@ -6493,7 +6503,7 @@ isJunkyard:
         if (call.callGuest(8, kStrcmp, kIsMinicity, {argIn64(a0, whichLevelName.full()), argIn(a1, levelNamePtr + 0x7c68)})) return;
     isMinicity:
         levelNamePtr = 0x4e0000;
-        if (call.reg64(v0) == 0)
+        if (nameCompare.full() == 0)
         {
             {
                 const uint32_t shell18 = sdata->shell;
@@ -6506,7 +6516,7 @@ isJunkyard:
         if (call.callGuest(8, kStrcmp, kIsMiniburb, {argIn64(a0, whichLevelName.full()), argIn(a1, levelNamePtr + 0x7c78)})) return;
     isMiniburb:
         levelNamePtr = 0x500000;
-        if (call.reg64(v0) == 0)
+        if (nameCompare.full() == 0)
         {
             {
                 const uint32_t shell19 = sdata->shell;
@@ -6519,7 +6529,7 @@ isJunkyard:
         if (call.callGuest(8, kStrcmp, kIsJunk2, {argIn64(a0, whichLevelName.full()), argIn(a1, levelNamePtr - 0x5318)})) return;
     isJunk2:
         levelNamePtr = 0x4e0000;
-        if (call.reg64(v0) == 0)
+        if (nameCompare.full() == 0)
         {
             {
                 const uint32_t shell20 = sdata->shell;
@@ -6532,7 +6542,7 @@ isJunkyard:
         if (call.callGuest(8, kStrcmp, kIsRoofboss, {argIn64(a0, whichLevelName.full()), argIn(a1, levelNamePtr + 0x7c88)})) return;
     isRoofboss:
         {
-            const bool c = call.reg64(v0) != 0;
+            const bool c = nameCompare.full() != 0;
             call.leave(v0, sdata->shell);
             if (!c)
             {
@@ -6595,6 +6605,8 @@ TMB_ROUTINE(0x1615a8, "LoadLevelResTexture__5Shell", calls, none)
     {
         kFormatFilename = 0x162978, kGetVramAddr = 0x162d00, kFileReadf = 0x1c21d0, kGetNextResLoadAddr = 0x1c2600, kFileAddResFile = 0x1c29d8, kFileOnlyResFile = 0x1c2ba8, kTexmResInit = 0x1f88f8, kPrintf = 0x21d1c8, kSprintf = 0x21d6f0, kLevelNamed = 0x161630, kHostNamed = 0x161648, kLevelRead = 0x161658, kLevelNoted = 0x161668, kRoundPCarNamed = 0x161718, kRoundCarNamed = 0x161738, kRoundAddr = 0x161740, kRoundRead = 0x16174c, kRoundAddAddr = 0x161754, kRoundAdded = 0x161760, kRoundNext = 0x16177c, kPlayerPCarNamed = 0x161840, kPlayerACarNamed = 0x161860, kPlayerCarNamed = 0x161880, kPlayerAddr = 0x161888, kPlayerRead = 0x161894, kPlayerAddAddr = 0x16189c, kPlayerAdded = 0x1618a8, kPlayerNext = 0x1618c4, kAICarNamed = 0x16198c, kAIAddr = 0x161994, kAIRead = 0x1619a0, kAIAddAddr = 0x1619a8, kAIAdded = 0x1619b4, kAIUnknown = 0x1619d0, kVram = 0x1619e8, kInitialised = 0x1619f8, kRoundCar = 0x1616e0, kRound = 0x1616c8, kPlayer = 0x1617e8, kAI = 0x161960
     };
+    const RegVar lmsRounds{call, v0}; // v0, role 10
+    const RegVar moreAiCars{call, v0}; // v0, role 53
     const RegVar fileSize{call, s0}; // s0, role 1,2,3
     const RegVar shellInfoOffset{call, s2}; // s2, role 1
     const RegVar playerCarAt{call, s2}; // s2, role 2
@@ -6785,10 +6797,10 @@ levelNoted:
     }
 round:
     // type: v1 ShellInfo 0x18000
-    call.leave(v0, fieldAt<&ShellInfo::lastManStandingRounds>(call.reg(v1) + 0x238c));
+    lmsRounds = fieldAt<&ShellInfo::lastManStandingRounds>(call.reg(v1) + 0x238c);
     carIndex = 0;
     index = carIndex;
-    if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+    if (static_cast<int64_t>(lmsRounds.full()) <= 0)
         goto noRounds;
     roundsDone = call.reg(a0) + 1;
     count = roundsDone;
@@ -7079,9 +7091,9 @@ ai:
                 carIndex = index + 1;
                 index = carIndex;
             }
-            call.leave(v0, static_cast<int64_t>(carIndex.full()) < static_cast<int64_t>(aiCarCount.full()));
+            moreAiCars = static_cast<int64_t>(carIndex.full()) < static_cast<int64_t>(aiCarCount.full());
             call.leave(s2, aiCarCursor + 4);
-            if (call.reg64(v0) == 0)
+            if (moreAiCars.full() == 0)
                 break;
             if (call.checkpoint(32, kAI)) return;
         }
@@ -7136,6 +7148,8 @@ TMB_ROUTINE(0x161a28, "LoadLevelTexture__5Shell", calls, none)
     {
         kFormatFilename = 0x162978, kGetVramAddr = 0x162d00, kFileReadf = 0x1c21d0, kGetNextTexLoadAddr = 0x1c25e0, kFileAddTexFile = 0x1c2940, kFileOnlyTexFile = 0x1c2b60, kTexmInit = 0x1f8868, kZipInflateAll = 0x200a20, kPrintf = 0x21d1c8, kSprintf = 0x21d6f0, kLevelNamed = 0x161ab0, kHostNamed = 0x161ac8, kLevelRead = 0x161ad8, kLevelNoted = 0x161ae8, kRoundPCarNamed = 0x161b98, kRoundCarNamed = 0x161bb8, kRoundAddr = 0x161bc0, kRoundRead = 0x161bcc, kRoundAddAddr = 0x161bd4, kRoundAdded = 0x161be0, kRoundNext = 0x161bfc, kPlayerPCarNamed = 0x161cc0, kPlayerACarNamed = 0x161ce0, kPlayerCarNamed = 0x161d00, kPlayerAddr = 0x161d08, kPlayerRead = 0x161d14, kPlayerAddAddr = 0x161d1c, kPlayerAdded = 0x161d28, kPlayerNext = 0x161d44, kAICarNamed = 0x161e0c, kAIAddr = 0x161e14, kAIRead = 0x161e20, kAIAddAddr = 0x161e28, kAIAdded = 0x161e34, kAIUnknown = 0x161e50, kVram = 0x161e68, kInitialised = 0x161e70, kRoundCar = 0x161b60, kRound = 0x161b48, kPlayer = 0x161c68, kAI = 0x161de0
     };
+    const RegVar lmsRounds{call, v0}; // v0, role 10
+    const RegVar moreAiCars{call, v0}; // v0, role 53
     const RegVar fileSize{call, s0}; // s0, role 1,2,3
     const RegVar shellInfoOffset{call, s2}; // s2, role 1
     const RegVar playerCarAt{call, s2}; // s2, role 2
@@ -7326,10 +7340,10 @@ levelNoted:
     }
 round:
     // type: v1 ShellInfo 0x18000
-    call.leave(v0, fieldAt<&ShellInfo::lastManStandingRounds>(call.reg(v1) + 0x238c));
+    lmsRounds = fieldAt<&ShellInfo::lastManStandingRounds>(call.reg(v1) + 0x238c);
     carIndex = 0;
     index = carIndex;
-    if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+    if (static_cast<int64_t>(lmsRounds.full()) <= 0)
         goto noRounds;
     roundsDone = call.reg(a0) + 1;
     count = roundsDone;
@@ -7620,9 +7634,9 @@ ai:
                 carIndex = index + 1;
                 index = carIndex;
             }
-            call.leave(v0, static_cast<int64_t>(carIndex.full()) < static_cast<int64_t>(aiCarCount.full()));
+            moreAiCars = static_cast<int64_t>(carIndex.full()) < static_cast<int64_t>(aiCarCount.full());
             call.leave(s2, aiCarCursor + 4);
-            if (call.reg64(v0) == 0)
+            if (moreAiCars.full() == 0)
                 break;
             if (call.checkpoint(32, kAI)) return;
         }
@@ -7674,6 +7688,8 @@ TMB_ROUTINE(0x162040, "LoadCarsDB__5Shell", calls, none)
     {
         kDbInitDb = 0x11f8e8, kFormatFilename = 0x162978, kGetVramAddr = 0x162d00, kFileReadf = 0x1c21d0, kGetNextNgpLoadAddr = 0x1c25c0, kFileAddNgpFile = 0x1c28a0, kFileAddName = 0x1c2a78, kFileTrimPath = 0x1c35c0, kPrintf = 0x21d1c8, kRoundPCarNamed = 0x162110, kRoundCarNamed = 0x162130, kRoundAddr = 0x162138, kRoundRead = 0x162144, kRoundAddAddr = 0x16214c, kRoundAdded = 0x162158, kRoundTrimmed = 0x162160, kRoundNamed = 0x162168, kRoundNext = 0x162184, kPlayerPCarNamed = 0x162248, kPlayerACarNamed = 0x162268, kPlayerCarNamed = 0x162288, kPlayerAddr = 0x162290, kPlayerRead = 0x16229c, kPlayerAddAddr = 0x1622a4, kPlayerAdded = 0x1622b0, kPlayerTrimmed = 0x1622b8, kPlayerNamed = 0x1622c0, kPlayerNext = 0x1622dc, kAICarNamed = 0x1623a4, kAIAddr = 0x1623ac, kAIRead = 0x1623b8, kAIAddAddr = 0x1623c0, kAIAdded = 0x1623cc, kAITrimmed = 0x1623d4, kAINamed = 0x1623dc, kAIUnknown = 0x1623f8, kVram = 0x162498, kInitialised = 0x1624a4, kRoundCar = 0x1620d8, kRound = 0x1620c0, kPlayer = 0x1621f0, kAI = 0x162378
     };
+    const RegVar lmsRounds{call, v0}; // v0, role 4
+    const RegVar moreAiCars{call, v0}; // v0, role 53
     const RegVar fileSize{call, s0}; // s0, role 1,2,3
     const RegVar shellInfoOffset{call, s2}; // s2, role 1
     const RegVar playerCarAt{call, s2}; // s2, role 2
@@ -7810,10 +7826,10 @@ TMB_ROUTINE(0x162040, "LoadCarsDB__5Shell", calls, none)
     }
 round:
     // type: v1 ShellInfo 0x18000
-    call.leave(v0, fieldAt<&ShellInfo::lastManStandingRounds>(call.reg(v1) + 0x238c));
+    lmsRounds = fieldAt<&ShellInfo::lastManStandingRounds>(call.reg(v1) + 0x238c);
     carIndex = 0;
     index = carIndex;
-    if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+    if (static_cast<int64_t>(lmsRounds.full()) <= 0)
         goto noRounds;
     roundsDone = call.reg(a0) + 1;
     count = roundsDone;
@@ -8116,9 +8132,9 @@ ai:
                 carIndex = index + 1;
                 index = carIndex;
             }
-            call.leave(v0, static_cast<int64_t>(carIndex.full()) < static_cast<int64_t>(aiCarCount.full()));
+            moreAiCars = static_cast<int64_t>(carIndex.full()) < static_cast<int64_t>(aiCarCount.full());
             call.leave(s2, aiCarCursor + 4);
-            if (call.reg64(v0) == 0)
+            if (moreAiCars.full() == 0)
                 break;
             if (call.checkpoint(32, kAI)) return;
         }
@@ -8222,6 +8238,8 @@ TMB_ROUTINE(0x162d90, "LoadLevelFiles__5Shellb", calls, none)
     {
         kLoadLevelResTexture = 0x1615a8, kLoadLevelTexture = 0x161a28, kLoadLevelDB = 0x161ea0, kLoadCarsDB = 0x162040, kGetLevelName = 0x162d68, kLoadRTSoundBanks = 0x17ed10, kSetPMODE = 0x1c1770, kFileCdSearchFile = 0x1c3148, kBuildProgressBar = 0x1fc2a8, kInitProgressBar = 0x1fc530, kInformProgressBar = 0x1fc8d0, kViewCreate = 0x1fca00, kSceGsSyncPath = 0x203c18, kSprintf = 0x21d6f0, kFlushCache = 0x223820, kPmodeOff = 0x162dcc, kFlushed = 0x162e14, kSynced = 0x162e20, kScanMaskSent = 0x162e70, kViewCreatedFromGame = 0x162e7c, kViewCreated = 0x162e90, kHaveName1 = 0x162ea4, kNgpNamed = 0x162ec4, kNgpFound = 0x162ed4, kHaveName2 = 0x162ee8, kTexNamed = 0x162efc, kTexFound = 0x162f08, kBarBuilt = 0x162f14, kBarReady = 0x162f3c, kResTextureLoaded = 0x162f44, kStep1 = 0x162f5c, kLevelDbLoaded = 0x162f64, kStep2 = 0x162f7c, kLevelTextureLoaded = 0x162f84, kStep3 = 0x162f9c, kCarsDbLoaded = 0x162fa4, kStep4 = 0x162fbc, kSoundBanksLoaded = 0x162fd0, kStep5 = 0x162fe8, kScanMaskPacket = 0x162e00, kFirstLoad = 0x162e84, kFindFiles = 0x162e94, kFindTex = 0x162ee0, kEpilogue = 0x162ffc
     };
+    const RegVar levelShellInfo{call, v0}; // v0, role 27
+    const RegVar packetAddress{call, a1}; // a1, role 9
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     uint32_t &progress = f[12]; // f12
@@ -8332,10 +8350,10 @@ TMB_ROUTINE(0x162d90, "LoadLevelFiles__5Shellb", calls, none)
         }
         if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x162e34))
             tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), 0); // D2_QWC
-        call.leave64(a1, call.reg64(sp) & call.reg64(v0));
+        packetAddress.setFull(call.reg64(sp) & call.reg64(v0));
         call.leave64(a0, call.reg64(a0) | 0xa030ull);
         if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x162e40))
-            tmb::decomp::lifted::st<uint32_t>(call, call.reg(a0), call.reg(a1)); // D2_TADR
+            tmb::decomp::lifted::st<uint32_t>(call, call.reg(a0), packetAddress); // D2_TADR
         {
             call.leave64(v1, 0x1000e010ull);
             call.leave(a0, 4);
@@ -8405,11 +8423,11 @@ barBuilt:
     call.move(a1, ngpSize);
     call.leave64(v0, 0x10000ull | 0x8000ull);
     call.move(a2, s0);
-    call.leave(v0, call.reg(self) + call.reg(v0));
+    levelShellInfo = call.reg(self) + call.reg(v0);
     call.move(a3, fromGame);
     {
-        const uint32_t numPlayers = fieldAt<&ShellInfo::numPlayers>(call.reg(v0) + 0x2360);
-        const uint32_t numAiCars = fieldAt<&ShellInfo::numAiCars>(call.reg(v0) + 0x2368);
+        const uint32_t numPlayers = fieldAt<&ShellInfo::numPlayers>(levelShellInfo + 0x2360);
+        const uint32_t numAiCars = fieldAt<&ShellInfo::numAiCars>(levelShellInfo + 0x2368);
         const uint32_t parts = numAiCars + numPlayers;
         call.leave(v1, numPlayers);
         if (call.callGuest(8, kInitProgressBar, kBarReady, {argIn(a0, parts)})) return;

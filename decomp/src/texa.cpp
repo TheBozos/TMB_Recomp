@@ -69,6 +69,15 @@ TMB_ROUTINE(0x1fb9f0, "texmActivateTextureAsm", calls, none)
     {
         kMipLoop = 0x1fbab4, kMipNext = 0x1fbb0c, kMipsResident = 0x1fba94, kSlotSearch = 0x1fbc34, kSkip = 0x1fba20, kDisplayBuffer = 0x1fba28, kActivate = 0x1fba54, kResidentMarked = 0x1fba84, kMipSlotTaken = 0x1fbad4, kMipResident = 0x1fbb3c, kMarkUsed = 0x1fbb64, kNotResident = 0x1fbb8c, kSlotTaken = 0x1fbba4, kTakeSlot = 0x1fbbec, kSlotUsed = 0x1fbc4c, kSlotNext = 0x1fbc64, kSlotFound = 0x1fbc6c, kSlotFreed = 0x1fbcac
     };
+    const RegVar bankOffset{call, v0}; // v0, role 9
+    const RegVar binTableAt{call, v1}; // v1, role 11
+    const RegVar slotBankOffset{call, a3}; // a3, role 9
+    const RegVar texInfoEntry{call, t1}; // t1, role 3
+    const RegVar mipCursor{call, t7}; // t7, role 3
+    const RegVar slotIndex{call, t8}; // t8, role 9,10
+    const RegVar mipBankOffset{call, t9}; // t9, role 6
+    const RegVar binSlotsAt{call, t9}; // t9, role 12
+    const RegVar slotCursor{call, t9}; // t9, role 13
     const RegVar entryAge{call, s2}; // s2, role 1
     const RegVar slotsRemaining{call, s3}; // s3, role 1,2
     const RegVar victimSlot{call, s3}; // s3, role 3
@@ -223,7 +232,7 @@ activate:
         const uint32_t vramTopBits = vramWord >> 25;
         const uint64_t vramLow = wide(vramWord) & 0x3fffull;
         call.leave64(v1, vramLow);
-        call.leave(t1, texInfo2);
+        texInfoEntry = texInfo2;
         call.leave(t3, vramWord);
         call.leave(t4, vramTopBits);
         call.leave(t8, nextUseCount);
@@ -233,7 +242,7 @@ activate:
     {
         const uint64_t highBits = call.reg64(t5) & 0xc000ull;
         const uint64_t lowBits3 = call.reg64(t4) & 0x7ull;
-        const uint32_t slot = as<TexInfo>(call.reg(t1))->slot;
+        const uint32_t slot = as<TexInfo>(texInfoEntry)->slot;
         const uint32_t returnSite = call.reg(ra) + 0;
         const uint64_t mergedWord = highBits | call.reg64(v1);
         recursed = true;
@@ -271,12 +280,12 @@ mipsResident:
         call.leave(a0, nextMip);
         call.leave(t1, 0);
         call.leave(t3, mipOffset);
-        call.leave(t7, mipAt);
+        mipCursor = mipAt;
     }
 mipLoop:
     {
-        vramWord2 = as<TexInfo>(call.reg(t7))->vramWord;
-        const uint32_t slot2 = as<TexInfo>(call.reg(t7))->slot;
+        vramWord2 = as<TexInfo>(mipCursor)->vramWord;
+        const uint32_t slot2 = as<TexInfo>(mipCursor)->slot;
         const uint64_t vramLow20 = wide(vramWord2) & 0xfffffull;
         call.leave64(v1, 0xfffffull);
         call.leave(t2, slot2);
@@ -293,7 +302,7 @@ mipLoop:
     goto takeSlot;
 mipSlotTaken:
     {
-        const uint32_t uploadPacket = as<TexInfo>(call.reg(t7))->uploadPacket;
+        const uint32_t uploadPacket = as<TexInfo>(mipCursor)->uploadPacket;
         // type: a2 Vu1DmaPkt
         const uint32_t qwData = as<Vu1DmaPkt>(dmaPacket)->cursor;
         // type: qwData QwData
@@ -373,10 +382,10 @@ mipResident:
         call.leave(t3, binSlots);
         call.leave(t9, 0x960);
     }
-    call.leave64(t9, bozo::mult(ctx->hi, ctx->lo, 0x960u, static_cast<uint32_t>(bankIndex2)));
+    mipBankOffset.setFull(bozo::mult(ctx->hi, ctx->lo, 0x960u, static_cast<uint32_t>(bankIndex2)));
     {
         const uint32_t slotOffset = call.reg(t2) << 3;
-        const uint32_t binBase = call.reg(t9) + binSlots;
+        const uint32_t binBase = mipBankOffset + binSlots;
         const uint32_t texBinE2 = binBase + slotOffset;
         as<TexBinE>(texBinE2)->lastUse = call.reg(t8);
         call.leave(t2, slotOffset);
@@ -394,10 +403,10 @@ markUsed:
         call.leave(t2, binSlots2);
         call.leave64(t6, bankIndex);
     }
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, 0x960u, static_cast<uint32_t>(bankIndex)));
+    bankOffset.setFull(bozo::mult(ctx->hi, ctx->lo, 0x960u, static_cast<uint32_t>(bankIndex)));
     {
         const uint32_t slotOffset2 = call.reg(t7) << 3;
-        const uint32_t binBase2 = call.reg(v0) + binSlots2;
+        const uint32_t binBase2 = bankOffset + binSlots2;
         texBinE3 = binBase2 + slotOffset2;
         call.leave(v0, texBinE3);
         call.leave(t7, slotOffset2);
@@ -492,17 +501,17 @@ takeSlot:
     // type: s0 HierScratchpad
     as<HierScratchpad>(hierScratch)->savedS3 = call.reg(s3);
     as<HierScratchpad>(hierScratch)->savedA3 = call.reg(a3);
-    call.leave(v1, as<HierScratchpad>(hierScratch)->binTable);
+    binTableAt = as<HierScratchpad>(hierScratch)->binTable;
     call.leave(a3, 0x960);
-    call.leave(t9, as<HierScratchpad>(hierScratch)->binSlots);
+    binSlotsAt = as<HierScratchpad>(hierScratch)->binSlots;
     call.leave64(t3, call.reg64(t3) & 0x1full);
-    call.leave64(a3, bozo::mult(ctx->hi, ctx->lo, 0x960u, call.reg(t3)));
+    slotBankOffset.setFull(bozo::mult(ctx->hi, ctx->lo, 0x960u, call.reg(t3)));
     {
         as<HierScratchpad>(hierScratch)->savedS1 = slotUseCounter;
         const uint32_t binOffset = call.reg(t3) << 3;
         as<HierScratchpad>(hierScratch)->savedS2 = call.reg(s2);
-        const uint32_t allBinsAt = call.reg(v1) + binOffset;
-        const uint32_t bankSlots2 = call.reg(t9) + call.reg(a3);
+        const uint32_t allBinsAt = binTableAt + binOffset;
+        const uint32_t bankSlots2 = binSlotsAt + slotBankOffset;
         const uint32_t texAllBins = element<&GameData::texAllBins>(allBinsAt);
         as<HierScratchpad>(hierScratch)->bankSlots = bankSlots2;
         const uint32_t useCounter3 = as<HierScratchpad>(hierScratch)->useCounter;
@@ -511,12 +520,12 @@ takeSlot:
         call.leave(t3, binOffset);
         slotUseCounter = useCounter3;
         slotsRemaining = texAllBins;
-        call.leave(t8, 0x0u);
-        call.leave(t9, bankSlots2);
+        slotIndex = 0x0u;
+        slotCursor = bankSlots2;
     }
 slotSearch:
     {
-        lastUse = as<TexBinE>(call.reg(t9))->lastUse;
+        lastUse = as<TexBinE>(slotCursor)->lastUse;
         const uint32_t slotsLeft = slotsRemaining - 0x1;
         const uint32_t slotAge = slotUseCounter - lastUse;
         call.leave(v1, lastUse);
@@ -525,17 +534,17 @@ slotSearch:
     }
     if (wide(lastUse) == 0)
     {
-        call.leave(t2, call.reg(t8) + 0);
+        call.leave(t2, slotIndex + 0);
     }
     else
     {
     slotUsed:
         call.leave(v1, static_cast<int64_t>(call.reg64(a3)) < static_cast<int64_t>(entryAge.full()));
-        call.leave(t9, call.reg(t9) + 8);
-        call.leave(t8, call.reg(t8) + 1);
+        call.leave(t9, slotCursor + 8);
+        slotIndex = slotIndex + 1;
         if (call.reg64(v1) != 0)
         {
-            call.leave(t2, call.reg(t8) - 0x1);
+            call.leave(t2, slotIndex - 0x1);
             call.leave(a3, entryAge + 0);
         }
     slotNext:

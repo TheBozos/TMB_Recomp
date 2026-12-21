@@ -980,6 +980,11 @@ TMB_ROUTINE(0x1edf78, "computeAuxiliarys__9RigidBody", calls, none)
     };
     constexpr uint32_t kScaled = 0x1edfbc, kRow = 0x1edfc8, kColumn = 0x1edfe0, kMultiplied = 0x1ee020,
                        kTurned = 0x1ee030;
+    const RegVar productAt{call, v0}; // v0, role 3
+    const RegVar rowOffset{call, v1}; // v1, role 2
+    const RegVar matrixCursor{call, v1}; // v1, role 3
+    const RegVar rowIndex{call, a0}; // a0, role 3,6
+    const RegVar columnsLeft{call, a0}; // a0, role 4,5
     const RegVar frameMatrix{call, s1}; // s1, role 1
     const RegVar invInertiaAt{call, s2}; // s2, role 1
     uint32_t frameMatrixAtSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
@@ -1018,8 +1023,8 @@ TMB_ROUTINE(0x1edf78, "computeAuxiliarys__9RigidBody", calls, none)
             return;
         [[fallthrough]];
     case kScaled:
-        call.leave(a0, 0);
-        call.leave(v1, 0);
+        rowIndex = 0;
+        rowOffset = 0;
         goto row;
     case kRow:
         goto row;
@@ -1034,24 +1039,24 @@ TMB_ROUTINE(0x1edf78, "computeAuxiliarys__9RigidBody", calls, none)
     }
 row:
     {
-        const uint32_t i = call.reg(a0);
-        call.leave(v0, (i << 4) + call.sp());
-        call.leave(a1, call.reg(v1) + self);
+        const uint32_t i = rowIndex;
+        productAt = (i << 4) + call.sp();
+        call.leave(a1, rowOffset + self);
         call.leave(a2, i + 1);
-        call.leave(v1, frameMatrixAtSaved + call.reg(v1));
-        call.leave(a0, 2);
+        matrixCursor = frameMatrixAtSaved + rowOffset;
+        columnsLeft = 2;
     }
 column:
     {
-        f[1] = call.read<uint32_t>(call.reg(v1));
-        call.leave(a0, call.reg(a0) - 1);
+        f[1] = call.read<uint32_t>(matrixCursor);
+        columnsLeft = columnsLeft - 1;
         f[0] = call.read<uint32_t>(call.reg(a1) + 0x20);
-        call.leave(v1, call.reg(v1) + 0x10);
+        call.leave(v1, matrixCursor + 0x10);
         product = bozo::fmul(ctx, f[0], f[1]);
         f[0] = product;
-        call.write<uint32_t>(call.reg(v0), product);
-        const bool more = static_cast<int64_t>(call.reg64(a0)) >= 0;
-        call.leave(v0, call.reg(v0) + 4);
+        call.write<uint32_t>(productAt, product);
+        const bool more = static_cast<int64_t>(columnsLeft.full()) >= 0;
+        call.leave(v0, productAt + 4);
         if (more)
         {
             if (call.checkpoint(32, kColumn))
@@ -1060,10 +1065,10 @@ column:
         }
     }
     {
-        call.move(a0, a2);
-        const bool more = static_cast<int64_t>(call.reg64(a0)) < 3;
+        rowIndex.setFull(call.reg64(a2));
+        const bool more = static_cast<int64_t>(rowIndex.full()) < 3;
         call.leave(v0, more ? 1 : 0);
-        call.leave(v1, call.reg(a0) << 2);
+        call.leave(v1, rowIndex << 2);
         if (more)
         {
             if (call.checkpoint(32, kRow))

@@ -183,6 +183,7 @@ TMB_ROUTINE(0x1566f8, "playerInit__7Vehicle", calls, none)
     {
         kComboInit = 0x11c718, kGameGetStartPoint = 0x133ed8, kVehicleInit = 0x1a3ef8, kInputGetPlayerPad = 0x1d8658, kMathfCopyVector = 0x1daf88, kMathfCopyMatrix = 0x1daff8, kPadFound = 0x15671c, kVehicleReady = 0x156734, kComboReady = 0x1567d0, kPlaced = 0x1567e0, kVectorCopied = 0x1567ec, kMatrixCopied = 0x1567f8
     };
+    const RegVar playerPad{call, v0}; // v0, role 1
     const RegVar thisCar{call, s1}; // s1, role 1
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -227,8 +228,8 @@ padFound:
         const uint32_t controller = as<Vehicle>(self)->controller;
         const uint64_t carSaved = thisCar.full();
         as<Vehicle>(self)->swapSteering = 0;
-        as<Combo>(controller)->inputPad = call.reg(v0);
-        as<Combo>(controller)->padPort = call.reg(v0);
+        as<Combo>(controller)->inputPad = playerPad;
+        as<Combo>(controller)->padPort = playerPad;
         call.leave(v1, controller);
         if (call.callGuest(8, kVehicleInit, kVehicleReady, {argIn64(a0, carSaved)})) return;
     }
@@ -428,6 +429,26 @@ TMB_ROUTINE(0x156810, "playerUpdateInputs__7Vehicle", calls, none)
     {
         kTogglePOV = 0x1082c8, kComboInit = 0x11c718, kComboUpdate = 0x11c750, kToggleWeaponDisplay = 0x13cc70, kPlayerCheckForBrakeDoubleTap = 0x1575b8, kPlayerCheckForTurboDoubleTap = 0x157878, kRtReturnToShell = 0x15bb58, kShellSetPlayerThatPaused = 0x168148, kUpdateOutOfTurboSound = 0x16aad8, kVehicleInitJump = 0x1abd80, kVehicleSaveAndClearPadFlags = 0x1af010, kInputSetActuator = 0x1d80b8, kInputIsCtlAvailable = 0x1d8418, kInputGetPlayerPad = 0x1d8658, kInputGetInput = 0x1d8770, kInputUsingUSB = 0x1d8d70, kInputFixAnalogValue = 0x1d8da8, kInputScaleAnalogButton = 0x1d9148, kInputStartLgSmallActuatorEffect = 0x1d9870, kInputStopLgSmallActuatorEffect = 0x1d9900, kInputUsingTypeAWheel = 0x1d9bb0, kInputGetLogitechCombo = 0x1d9c00, kInputClearLogitechCombo = 0x1d9c18, kTimerGetFieldCount = 0x1f6a48, kViewToggleSplitScreen = 0x1fe348, kPadFound = 0x156840, kCtlChecked = 0x156858, kFieldsCounted = 0x156868, kPaused = 0x15687c, kPauseSet = 0x156884, kFlagsSaved = 0x15688c, kComboUpdated = 0x1568b0, kComboReset = 0x1568c0, kRead584 = 0x1568cc, kRead585 = 0x1568dc, kRead591 = 0x1568ec, kRead592 = 0x1568fc, kRead593 = 0x15690c, kRead594 = 0x15691c, kWheelChecked = 0x156934, kComboRead = 0x156948, kCombo1Cleared = 0x156984, kCombo2Cleared = 0x1569a4, kCombo34Cleared = 0x1569d4, kCombo5Cleared = 0x156a04, kJumped = 0x156aa4, kRead58e = 0x156acc, kRead58d = 0x156adc, kStick2 = 0x156b04, kUsb58e = 0x156b40, kUsb58d = 0x156ba0, kStick3 = 0x156bf0, kUsbDrift = 0x156c10, kRead586 = 0x156c48, kScaled58e = 0x156c80, kScaled58d = 0x156ce0, kRead586b = 0x156d38, kRead587 = 0x156d64, kRead58f = 0x156d74, kRead590 = 0x156d84, kStick3Aim = 0x156dac, kRead58c = 0x156de0, kBrakeTapped = 0x156dec, kScaled58c = 0x156e20, kTurboTapped = 0x156e7c, kRead58b = 0x156e94, kStick1Turbo = 0x156eac, kRead58bSquare = 0x156f00, kRead58bUp = 0x156f18, kReadTurboSound = 0x156f44, kTurboTappedSound = 0x156f54, kTurboSounded = 0x156f70, kEffectStarted = 0x156fd0, kEffectStopped = 0x156fe8, kRead58a = 0x157028, kRead588 = 0x157064, kRead588Up = 0x1570a4, kScaled588 = 0x1570d0, kScaled58a = 0x157124, kStick1 = 0x157188, kUsbReverse = 0x1571ac, kRead58aDown = 0x157204, kRumbled = 0x1572f4, kReadPov = 0x1573d0, kReadRight = 0x1573e0, kPovToggled = 0x15740c, kReadSplit = 0x157470, kSplitToggled = 0x1574b4, kReadWeaponDisplay = 0x1574c8, kWeaponDisplayToggled = 0x1574f0, kReadL1 = 0x157520, kReadL2 = 0x157530, kReadR1 = 0x157540, kReadR2 = 0x157550, kRead595 = 0x157570, kSplitToggled2 = 0x157594, kCombo1 = 0x156970, kCombo2 = 0x15698c, kCombo3 = 0x1569ac, kCombo4 = 0x1569b8, kCombo5 = 0x1569dc
     };
+    const RegVar playerPad{call, v0}; // v0, role 1
+    const RegVar ctlAvailable{call, v0}; // v0, role 2
+    const RegVar fieldCount{call, v0}; // v0, role 3
+    const RegVar fieldsBelow5{call, v0}; // v0, role 4
+    const RegVar typeAWheel{call, v0}; // v0, role 19
+    const RegVar logitechCombo{call, v0}; // v0, role 21
+    const RegVar usingUsb{call, v0}; // v0, role 62,70,76,160
+    const RegVar turboDoubleTapped{call, v0}; // v0, role 108,117
+    const RegVar turboButton{call, v0}; // v0, role 116
+    const RegVar reverseScale{call, v0}; // v0, role 152
+    const RegVar stickAxis1{call, v0}; // v0, role 157
+    const RegVar swapSteer{call, v0}; // v0, role 174
+    const RegVar rightButton{call, v0}; // v0, role 188
+    const RegVar splitButton{call, v0}; // v0, role 194
+    const RegVar weaponDisplayButton{call, v0}; // v0, role 198
+    const RegVar l1Button{call, v0}; // v0, role 204
+    const RegVar l2Button{call, v0}; // v0, role 205
+    const RegVar r1Button{call, v0}; // v0, role 206
+    const RegVar r2Button{call, v0}; // v0, role 207
+    const RegVar viewOffset{call, a0}; // a0, role 109
     const RegVar thisCar{call, s0}; // s0, role 1
     const RegVar povPressed{call, s1}; // s1, role 2
     const RegVar padNumber{call, s2}; // s2, role 1
@@ -609,20 +630,20 @@ TMB_ROUTINE(0x156810, "playerUpdateInputs__7Vehicle", calls, none)
 padFound:
     {
         const uint32_t controller = as<Vehicle>(vehicleSaved)->controller;
-        const uint64_t pad2 = call.reg64(v0);
-        as<Combo>(controller)->inputPad = call.reg(v0);
-        as<Combo>(controller)->padPort = call.reg(v0);
+        const uint64_t pad2 = playerPad.full();
+        as<Combo>(controller)->inputPad = playerPad;
+        as<Combo>(controller)->padPort = playerPad;
         call.leave(v1, controller);
         if (call.callGuest(8, kInputIsCtlAvailable, kCtlChecked, {argIn64(a0, pad2), argIn(a1, 0)})) return;
     }
 ctlChecked:
-    if (call.reg64(v0) == 0)
+    if (ctlAvailable.full() == 0)
     {
          if (call.callGuest(8, kTimerGetFieldCount, kFieldsCounted)) return;
     fieldsCounted:
-        call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 5);
+        fieldsBelow5 = static_cast<int64_t>(fieldCount.full()) < 5;
         call.leave(a0, 6);
-        if (call.reg64(v0) != 0)
+        if (fieldsBelow5.full() != 0)
             goto pauseSet;
         if (call.callGuest(8, kRtReturnToShell, kPaused, {argIn(a1, 0)})) return;
     paused:
@@ -685,7 +706,7 @@ read594:
         if (call.callGuest(8, kInputUsingTypeAWheel, kWheelChecked, {argIn(a0, padPort2)})) return;
     }
 wheelChecked:
-    if (call.reg64(v0) == 0)
+    if (typeAWheel.full() == 0)
     {
         call.leave(v1, as<Vehicle>(vehicleSaved)->padButtonsByte1);
         goto checkShoulders;
@@ -699,7 +720,7 @@ wheelChecked:
     }
 comboRead:
     {
-        const uint32_t comboIndex = call.reg(v0) - 0x1;
+        const uint32_t comboIndex = logitechCombo - 0x1;
         comboInRange = wide(comboIndex) < 0x5ull;
         call.leave(v1, comboIndex);
     }
@@ -935,7 +956,7 @@ stick2:
     }
     if (call.callGuest(8, kInputUsingUSB, kUsb58e, {argIn64(a0, padNumber.full())})) return;
 usb58e:
-    if (call.reg64(v0) != 0)
+    if (usingUsb.full() != 0)
     {
         call.leave(v1, as<Vehicle>(vehicleSaved)->padDriveByte6);
     }
@@ -981,7 +1002,7 @@ steer6:
     }
     if (call.callGuest(8, kInputUsingUSB, kUsb58d, {argIn64(a0, padNumber.full())})) return;
 usb58d:
-    if (call.reg64(v0) != 0)
+    if (usingUsb.full() != 0)
     {
         call.leave(v1, as<Vehicle>(vehicleSaved)->padDriveByte5);
     }
@@ -1031,7 +1052,7 @@ stick3:
     if (call.callGuest(8, kInputUsingUSB, kUsbDrift, {argIn64(a0, padNumber.full())})) return;
 usbDrift:
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = usingUsb.full() == 0;
         call.leave(v0, 1);
         if (!c)
         {
@@ -1256,8 +1277,8 @@ brakeTapped:
     {
         if (call.callGuest(8, kPlayerCheckForTurboDoubleTap, kTurboTapped, {argIn64(a0, thisCar.full())})) return;
     turboTapped:
-        call.leave64(v1, call.reg64(v0) & 0xffull);
-        as<Vehicle>(vehicleSaved)->padDriveByte3 = call.reg(v0);
+        call.leave64(v1, turboDoubleTapped.full() & 0xffull);
+        as<Vehicle>(vehicleSaved)->padDriveByte3 = turboDoubleTapped;
         if (call.reg64(v1) != 0)
             goto turbo7;
         if (call.callGuest(8, kInputGetInput, kRead58b, {argIn(a0, 4), argIn64(a1, padNumber.full())})) return;
@@ -1315,7 +1336,7 @@ brakeTapped:
     call.leave(s3, 0);
     if (call.callGuest(8, kInputGetInput, kReadTurboSound, {argIn(a0, 4), argIn64(a1, padNumber.full())})) return;
 readTurboSound:
-    if (call.reg64(v0) != 0)
+    if (turboButton.full() != 0)
     {
         call.leave(s3, 1);
     }
@@ -1324,7 +1345,7 @@ readTurboSound:
         if (call.callGuest(8, kPlayerCheckForTurboDoubleTap, kTurboTappedSound, {argIn64(a0, thisCar.full())})) return;
     turboTappedSound:
         call.move(a0, s1);
-        if (call.reg64(v0) == 0)
+        if (turboDoubleTapped.full() == 0)
             goto turbo6;
         call.leave(s3, 1);
     }
@@ -1518,10 +1539,10 @@ accel7:
                     as<Vehicle>(vehicleSaved)->padDriveByte3 = 2u;
                 }
             }
-            call.leave(v0, as<Vehicle>(vehicleSaved)->reverseAnalogScale);
+            reverseScale = as<Vehicle>(vehicleSaved)->reverseAnalogScale;
         }
         call.leave(a1, 0);
-        if (call.reg64(v0) != 0)
+        if (reverseScale.full() != 0)
         {
             if (call.callGuest(8, kInputScaleAnalogButton, kScaled58a, {argIn(a2, 0x7f)})) return;
         scaled58a:
@@ -1563,7 +1584,7 @@ accel7:
     if (call.callGuest(8, kInputFixAnalogValue, kStick1, {argIn(a0, 1), argIn64(a1, padNumber.full())})) return;
 stick1:
     {
-        const uint32_t padDriveByte = 0 - call.reg(v0);
+        const uint32_t padDriveByte = 0 - stickAxis1;
         as<Vehicle>(vehicleSaved)->padDriveByte2 = 0;
         accelStickShifted = padDriveByte << 24;
         as<Vehicle>(vehicleSaved)->padDriveByte = padDriveByte;
@@ -1580,7 +1601,7 @@ stick1:
         if (call.callGuest(8, kInputUsingUSB, kUsbReverse, {argIn64(a0, pad)})) return;
     }
 usbReverse:
-    if (call.reg64(v0) == 0)
+    if (usingUsb.full() == 0)
     {
         call.leave(a1, as<Vehicle>(vehicleSaved)->padDriveByte2);
     }
@@ -1702,10 +1723,10 @@ checkRumble:
             goto rumble2;
         if (call.callGuest(8, kInputSetActuator, kRumbled, {argIn64(a0, padNumber.full()), argIn(a1, 1), argIn(a2, 0), argIn(a3, 0xa)})) return;
     rumbled:
-        call.leave(v0, as<Vehicle>(vehicleSaved)->swapSteering);
+        swapSteer = as<Vehicle>(vehicleSaved)->swapSteering;
         goto checkSwap;
     }
-    if (call.reg64(v0) != 0)
+    if (swapSteer.full() != 0)
     {
         as<Vehicle>(vehicleSaved)->rumbleTimer = 0;
     }
@@ -1794,7 +1815,7 @@ readPov:
     povPressed = 0 < call.reg64(v0);
     if (call.callGuest(8, kInputGetInput, kReadRight, {argIn(a0, 0x20), argIn64(a1, padNumber.full())})) return;
 readRight:
-    call.leave(v1, 0 < call.reg64(v0));
+    call.leave(v1, 0 < rightButton.full());
     flags478Byte1 = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(vehicleSaved)->flags478Byte1));
     call.leave64(v0, flags478Byte1);
     if (flags478Byte1 != 0)
@@ -1855,7 +1876,7 @@ view3:
     readSplit:
         game2 = sdata->game;
         call.leave(a0, game2);
-        if (call.reg64(v0) != 0)
+        if (splitButton.full() != 0)
         {
             {
                 const uint32_t gameModePage = game2 + 0x1a8000u;
@@ -1883,16 +1904,16 @@ view3:
         if (call.callGuest(8, kInputGetInput, kReadWeaponDisplay, {argIn(a0, 0x20), argIn64(a1, padNumber.full())})) return;
     readWeaponDisplay:
         call.leave(v1, 0xa00);
-        if (call.reg64(v0) != 0)
+        if (weaponDisplayButton.full() != 0)
         {
             viewIndex = as<Vehicle>(vehicleSaved)->viewIndex;
             call.leave(a0, viewIndex);
             call.leave(v0, 0x1a0000);
             game3 = sdata->game;
             call.leave(a1, game3);
-            call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, viewIndex, 0xa00u));
+            viewOffset.setFull(bozo::mult(ctx->hi, ctx->lo, viewIndex, 0xa00u));
             {
-                const uint32_t weaponDisplayOffset = call.reg(a0) + 0x1abe50u;
+                const uint32_t weaponDisplayOffset = viewOffset + 0x1abe50u;
                 const uint32_t weaponDisplayAt = game3 + weaponDisplayOffset;
                 call.leave64(v0, 0x1abe50ull);
                 if (call.callGuest(8, kToggleWeaponDisplay, kWeaponDisplayToggled, {argIn(a0, weaponDisplayAt)})) return;
@@ -1920,22 +1941,22 @@ checkPause:
     if (call.callGuest(8, kInputGetInput, kReadL1, {argIn64(a1, padNumber.full())})) return;
 readL1:
     call.leave(a0, 0x100);
-    if (call.reg64(v0) != 0)
+    if (l1Button.full() != 0)
     {
         if (call.callGuest(8, kInputGetInput, kReadL2, {argIn64(a1, padNumber.full())})) return;
     readL2:
         call.leave(a0, 0x800);
-        if (call.reg64(v0) == 0)
+        if (l2Button.full() == 0)
             goto checkMenu;
         if (call.callGuest(8, kInputGetInput, kReadR1, {argIn64(a1, padNumber.full())})) return;
     readR1:
         call.leave(a0, 0x200);
-        if (call.reg64(v0) == 0)
+        if (r1Button.full() == 0)
             goto checkMenu;
         if (call.callGuest(8, kInputGetInput, kReadR2, {argIn64(a1, padNumber.full())})) return;
     readR2:
         call.leave64(ra, as<VehiclePlayerUpdateInputsFrame>(call.sp())->savedRa);
-        if (call.reg64(v0) != 0)
+        if (r2Button.full() != 0)
             goto done;
     }
 checkMenu:
@@ -1997,6 +2018,9 @@ TMB_ROUTINE(0x1575b8, "playerCheckForBrakeDoubleTap__7Vehicle", calls, none)
     {
         kPlayerTimeButtonPressed = 0x1577c8, kPlayerTimeButtonReleased = 0x157820, kInputGetPadType = 0x1d8470, kInputGetInput = 0x1d8770, kInputGetAnalogButton = 0x1d8a00, kInputFixAnalogValue = 0x1d8da8, kAnalogRead = 0x1575e4, kDigitalRead = 0x15760c, kStickRead = 0x157628, kPressTimed = 0x157660, kReleaseTimed = 0x1576a0, kPadTyped = 0x157704
     };
+    const RegVar stickValue{call, v0}; // v0, role 7
+    const RegVar stickLow{call, v0}; // v0, role 8
+    const RegVar padType{call, v0}; // v0, role 19
     const RegVar thisCar{call, s0}; // s0, role 1
     const RegVar brakePressed{call, s1}; // s1, role 1,2,3,4
     uint32_t vehicleSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
@@ -2065,8 +2089,8 @@ checkPressed:
             if (call.callGuest(8, kInputFixAnalogValue, kStickRead, {argIn(a0, 1), argIn(a1, padPort2)})) return;
         }
     stickRead:
-        call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 106);
-        if (call.reg64(v0) != 0)
+        stickLow = static_cast<int64_t>(stickValue.full()) < 106;
+        if (stickLow.full() != 0)
         {
             as<Vehicle>(vehicleSaved)->flags478Byte3 = 0;
         }
@@ -2161,7 +2185,7 @@ doubleTap:
     }
 padTyped:
     call.leave(v1, 7);
-    if (call.reg64(v0) != 7ull)
+    if (padType.full() != 7ull)
     {
         call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(vehicleSaved)->flags478Byte4)));
         goto checkSlowingRead;
@@ -2254,6 +2278,8 @@ TMB_ROUTINE(0x157878, "playerCheckForTurboDoubleTap__7Vehicle", calls, none)
     {
         kPlayerTimeButtonPressed = 0x1577c8, kPlayerTimeButtonReleased = 0x157820, kInputGetInput = 0x1d8770, kInputGetAnalogButton = 0x1d8a00, kInputFixAnalogValue = 0x1d8da8, kAnalogRead = 0x15789c, kDigitalRead = 0x1578c4, kStickRead = 0x1578e0, kPressTimed = 0x15790c, kReleaseTimed = 0x157948
     };
+    const RegVar stickValue{call, v0}; // v0, role 7
+    const RegVar turboHeld{call, v1}; // v1, role 6
     const RegVar turboPressed{call, s0}; // s0, role 1,2,3,4
     const RegVar thisCar{call, s1}; // s1, role 1
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
@@ -2325,7 +2351,7 @@ checkPressed:
         }
     stickRead:
         {
-            const uint32_t stickNegated = 0 - call.reg(v0);
+            const uint32_t stickNegated = 0 - stickValue;
             const uint32_t belowTapPush = static_cast<int64_t>(wide(stickNegated)) < 106;
             notPushed = wide(belowTapPush) ^ 0x1ull;
             const uint32_t controller3 = as<Vehicle>(self)->controller;
@@ -2362,11 +2388,11 @@ releaseTimed:
 result:
     turboDoubleTap = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Combo>(call.reg(a0))->turboDoubleTap)));
     call.leave64(v0, turboDoubleTap);
-    call.leave(v1, 0 < turboPressed.full());
+    turboHeld = 0 < turboPressed.full();
     if (turboDoubleTap != 0)
     {
         call.leave(v0, 1);
-        if (call.reg64(v1) == 0)
+        if (turboHeld.full() == 0)
             goto done;
         as<Combo>(call.reg(a0))->turboDoubleTapUsed = call.reg(v0);
     }
@@ -2396,6 +2422,8 @@ TMB_ROUTINE(0x157988, "playerCheckForXDoubleTap__7Vehicle", calls, none)
     {
         kPlayerTimeButtonPressed = 0x1577c8, kPlayerTimeButtonReleased = 0x157820, kInputGetInput = 0x1d8770, kRead = 0x1579ac, kPressTimed = 0x1579d0, kReleaseTimed = 0x157a10
     };
+    const RegVar buttonHeld{call, v1}; // v1, role 4
+    const RegVar controllerCombo{call, a0}; // a0, role 7
     const RegVar thisCar{call, s0}; // s0, role 1
     const RegVar buttonDown{call, s1}; // s1, role 1
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
@@ -2470,18 +2498,18 @@ read:
         }
         if (call.callGuest(8, kPlayerTimeButtonReleased, kReleaseTimed, {argIn(a1, call.reg(a3) + 0x7c8), argIn(a2, call.reg(a3) + 0x7cc), argIn64(a0, thisCar.full()), argIn(a3, call.reg(a3) + 0x7de)})) return;
     releaseTimed:
-        call.leave(a0, as<Vehicle>(self)->controller);
+        controllerCombo = as<Vehicle>(self)->controller;
     }
     // type: a0 Combo
-    xDoubleTap = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Combo>(call.reg(a0))->xDoubleTap)));
+    xDoubleTap = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Combo>(controllerCombo)->xDoubleTap)));
     call.leave64(v0, xDoubleTap);
-    call.leave(v1, 0 < buttonDown.full());
+    buttonHeld = 0 < buttonDown.full();
     if (xDoubleTap != 0)
     {
         call.leave(v0, 1);
-        if (call.reg64(v1) == 0)
+        if (buttonHeld.full() == 0)
             goto done;
-        as<Combo>(call.reg(a0))->xDoubleTapUsed = call.reg(v0);
+        as<Combo>(controllerCombo)->xDoubleTapUsed = call.reg(v0);
     }
     else
     {

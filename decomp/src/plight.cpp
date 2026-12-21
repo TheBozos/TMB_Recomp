@@ -544,25 +544,28 @@ TMB_ROUTINE(0x1eb030, "plightFindLight__FP11_pointlight", calls, v0)
     {
         kLoop = 0x1eb040
     };
+    const RegVar lightNumber{call, v1}; // v1, role 1,2
+    const RegVar soughtLight{call, a0}; // a0, role 0
+    const RegVar lightCursor{call, a1}; // a1, role 1
     if (call.from == 0)
     {
         call.leave(v0, 0x4d0000);
-        call.leave(v1, 0);
-        call.leave(a1, sym::pLights);
+        lightNumber = 0;
+        lightCursor = sym::pLights;
     }
     else if (call.from != kLoop)
         return;
     for (;;)
     {
-        if (call.reg64(a1) == call.reg64(a0))
+        if (lightCursor.full() == soughtLight.full())
         {
             call.move(v0, v1);
             return;
         }
-        call.leave(v1, call.reg(v1) + 1);
-        const bool more = static_cast<int32_t>(call.reg(v1)) < drw_kLights;
+        lightNumber = lightNumber + 1;
+        const bool more = static_cast<int32_t>(lightNumber) < drw_kLights;
         call.leave(v0, more);
-        call.leave(a1, call.reg(a1) + drw_kLightSize);
+        call.leave(a1, lightCursor + drw_kLightSize);
         if (!more)
         {
             call.leave(v0, 0xffffffffu);
@@ -587,10 +590,11 @@ TMB_ROUTINE(0x1eb0f0, "plightCreate__Fv", calls, v0)
     {
         kLoop = 0x1eb100
     };
+    const RegVar lightsTried{call, a0}; // a0, role 1,2
     if (call.from == 0)
     {
         call.leave(v0, 0x4d0000);
-        call.leave(a0, 0);
+        lightsTried = 0;
         call.leave(v1, sym::pLights);
         call.leave(a1, 1);
     }
@@ -602,14 +606,14 @@ TMB_ROUTINE(0x1eb0f0, "plightCreate__Fv", calls, v0)
         // type: light PointLight
         inUse = as<PointLight>(light)->inUse;
         call.leave(v0, inUse);
-        call.leave(a0, call.reg(a0) + 1);
+        lightsTried = lightsTried + 1;
         if (wide(inUse) == 0)
         {
             as<PointLight>(light)->inUse = call.reg(a1);
             call.move(v0, v1);
             return;
         }
-        const bool more = static_cast<int32_t>(call.reg(a0)) < drw_kLights;
+        const bool more = static_cast<int32_t>(lightsTried) < drw_kLights;
         call.leave(v0, more);
         call.leave(v1, light + drw_kLightSize);
         if (!more)
@@ -636,6 +640,7 @@ TMB_ROUTINE(0x1eb068, "plightInit__Fv", calls, none)
         kLoop = 0x1eb090
     };
     constexpr uint32_t kGrey = 0x43000000u, kRange = 0x43fa0000u, kIntensity = 0x42800000u; // 128, 500, 64
+    const RegVar lightsLeft{call, v1}; // v1, role 1,2
     uint32_t *f = call.ctx->fu;
     if (call.from == 0)
     {
@@ -644,7 +649,7 @@ TMB_ROUTINE(0x1eb068, "plightInit__Fv", calls, none)
         call.leave(v0, sym::pLights);
         call.leave(at, kIntensity);
         f[1] = kIntensity;
-        call.leave(v1, drw_kLights - 1);
+        lightsLeft = drw_kLights - 1;
     }
     else if (call.from != kLoop)
         return;
@@ -653,7 +658,7 @@ TMB_ROUTINE(0x1eb068, "plightInit__Fv", calls, none)
         const uint32_t light = call.reg(v0);
         // type: light PointLight
         as<PointLight>(light)->red = f[0];
-        call.leave(v1, call.reg(v1) - 1);
+        lightsLeft = lightsLeft - 1;
         as<PointLight>(light)->green = f[0];
         as<PointLight>(light)->blue = f[0];
         as<PointLight>(light)->range = f[2];
@@ -668,7 +673,7 @@ TMB_ROUTINE(0x1eb068, "plightInit__Fv", calls, none)
         as<PointLight>(light)->inUse = 0;
         as<PointLight>(light)->positional = 0;
         call.leave(v0, light + drw_kLightSize);
-        if (static_cast<int32_t>(call.reg(v1)) < 0)
+        if (static_cast<int32_t>(lightsLeft) < 0)
             break;
         if (call.checkpoint(32, kLoop))
             return;
@@ -912,6 +917,11 @@ TMB_ROUTINE(0x1eb328, "plightInObject__FPA3_fP9_fvector4T1fT1P3_cs", calls, none
     {
         kInverseTransform1da1e8 = 0x1da1e8, kMathfDotProduct = 0x1da710, kAfterInverseTransform1 = 0x1eb4d4, kAfterInverseTransform2 = 0x1eb58c, kAfterMathfDotProduct = 0x1eb628, kClearOut = 0x1eb3c0, kNextLight = 0x1eb450
     };
+    const RegVar outCursor{call, v0}; // v0, role 4
+    const RegVar lightDirectional{call, v0}; // v0, role 11
+    const RegVar rowsLeft{call, v1}; // v1, role 1,2
+    const RegVar lightOffsetVec{call, a0}; // a0, role 2
+    const RegVar objectCs{call, t0}; // t0, role 0
     const RegVar lightAt{call, s0}; // s0, role 1
     const RegVar spotDirAt{call, s1}; // s1, role 1
     const RegVar outOffsetSlot{call, s2}; // s2, role 1
@@ -965,10 +975,10 @@ TMB_ROUTINE(0x1eb328, "plightInObject__FPA3_fP9_fvector4T1fT1P3_cs", calls, none
     sdata->plightRender = 0;
     if (wide(ptLightsActive) == 0)
         goto none;
-    if (call.reg64(t0) != 0)
+    if (objectCs.full() != 0)
     {
         // type: t0 HierCsPool
-        ptLightMe = std::bit_cast<uint8_t>(as<HierCsPool>(call.reg(t0))->ptLightMe);
+        ptLightMe = std::bit_cast<uint8_t>(as<HierCsPool>(objectCs)->ptLightMe);
         {
             const bool c = wide(ptLightMe) == 0;
             call.leave(v0, 0);
@@ -986,24 +996,24 @@ TMB_ROUTINE(0x1eb328, "plightInObject__FPA3_fP9_fvector4T1fT1P3_cs", calls, none
     }
     {
         // plightOut;
-        call.leave(v0, sym::plightOut.address);
-        call.leave(v1, 3);
+        outCursor = sym::plightOut.address;
+        rowsLeft = 3;
     }
     while (true)
     {
 clearOut:
         // type: v0 GameData 0x295550
-        element<&GameData::plightOut>(call.reg(v0)) = 0;
-        call.leave(v1, call.reg(v1) - 0x1);
-        element<&GameData::plightOut>(call.reg(v0) + 0x10) = 0;
-        element<&GameData::plightOut>(call.reg(v0) + 0x20) = 0;
-        element<&GameData::plightOut>(call.reg(v0) + 0x30) = 0;
-        element<&GameData::plightOut>(call.reg(v0) + 0x70) = 0;
-        element<&GameData::plightOut>(call.reg(v0) + 0x80) = 0;
-        element<&GameData::plightOut>(call.reg(v0) + 0x90) = 0;
-        element<&GameData::plightOut>(call.reg(v0) + 0xa0) = 0;
-        call.leave(v0, call.reg(v0) + 4);
-        if (static_cast<int64_t>(call.reg64(v1)) < 0)
+        element<&GameData::plightOut>(outCursor) = 0;
+        rowsLeft = rowsLeft - 0x1;
+        element<&GameData::plightOut>(outCursor + 0x10) = 0;
+        element<&GameData::plightOut>(outCursor + 0x20) = 0;
+        element<&GameData::plightOut>(outCursor + 0x30) = 0;
+        element<&GameData::plightOut>(outCursor + 0x70) = 0;
+        element<&GameData::plightOut>(outCursor + 0x80) = 0;
+        element<&GameData::plightOut>(outCursor + 0x90) = 0;
+        element<&GameData::plightOut>(outCursor + 0xa0) = 0;
+        call.leave(v0, outCursor + 4);
+        if (static_cast<int64_t>(rowsLeft.full()) < 0)
             break;
         if (call.checkpoint(32, kClearOut)) return;
     }
@@ -1053,14 +1063,14 @@ nextLight:
     }
     if (wide(belowSlot4) == 0)
         goto lightDone;
-    call.leave(a0, as<PlightInObjectFrame>(call.sp())->lightOffset);
+    lightOffsetVec = as<PlightInObjectFrame>(call.sp())->lightOffset;
     // type: a0 FVector
     if (static_cast<int64_t>(call.reg64(a2)) < 0)
         goto lightDone;
     {
         f[3] = call.read<uint32_t>(lightRecordSaved);
         const uint32_t out = call.sp() + offsetof(PlightInObjectFrame, lightPosX);
-        f[2] = std::bit_cast<uint32_t>(as<FVector>(call.reg(a0))->x);
+        f[2] = std::bit_cast<uint32_t>(as<FVector>(lightOffsetVec)->x);
         const uint64_t result = call.reg64(sp);
         const uint32_t fVector = as<PlightInObjectFrame>(call.sp())->lightOffset;
         // type: fVector FVector
@@ -1161,9 +1171,9 @@ afterInverseTransform1:
         if (call.callGuest(8, kInverseTransform1da1e8, kAfterInverseTransform2, {argIn(a0, as<PlightInObjectFrame>(call.sp())->matrix), argIn(a1, lightRecordSaved + 0x10), argIn64(a2, spotDirAt.full())})) return;
     afterInverseTransform2:
         f[20] = 0;
-        call.leave(v0, call.read<uint32_t>(lightRecordSaved + 0x38));
+        lightDirectional = call.read<uint32_t>(lightRecordSaved + 0x38);
         {
-            const bool c = call.reg64(v0) == 0;
+            const bool c = lightDirectional.full() == 0;
             call.leave(v0, outOffsetSaved + plightOutBase);
             // type: v0 GameData 0x295550
             if (!c)
@@ -1402,6 +1412,8 @@ TMB_ROUTINE(0x1ebc00, "plightUpdateParaLights__Fv", calls, none)
     {
         kTodActive = 0x1f7c00, kCosf = 0x2138b0, kSinf = 0x213aa0, kAfterTodActive1 = 0x1ebc44, kAfterTodActive2 = 0x1ebd78, kAfterSinf1 = 0x1ebdc4, kAfterCosf1 = 0x1ebdd4, kAfterCosf2 = 0x1ebde4, kAfterCosf3 = 0x1ebdf0, kAfterSinf2 = 0x1ebe00, kNextDirection = 0x1ebd70
     };
+    const RegVar todIsActive{call, v0}; // v0, role 1,4
+    const RegVar headingAt{call, v0}; // v0, role 6
     const RegVar lightBlock{call, s0}; // s0, role 1
     const RegVar paraLSlot{call, s0}; // s0, role 2
     const RegVar directionOffset{call, s1}; // s1, role 2,3
@@ -1461,7 +1473,7 @@ TMB_ROUTINE(0x1ebc00, "plightUpdateParaLights__Fv", calls, none)
     if (call.callGuest(8, kTodActive, kAfterTodActive1)) return;
 afterTodActive1:
     call.leave(a0, 0x4d0000);
-    if (call.reg64(v0) != 0)
+    if (todIsActive.full() != 0)
     {
         {
             f[0] = 0x3c000000u;
@@ -1596,7 +1608,7 @@ nextDirection:
      if (call.callGuest(8, kTodActive, kAfterTodActive2)) return;
 afterTodActive2:
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = todIsActive.full() == 0;
         call.leave(v0, cursor + todHeadingBase);
         if (!c)
         {
@@ -1604,11 +1616,11 @@ afterTodActive2:
             goto angles;
         }
     }
-    call.leave(v0, cursor + headingBase);
+    headingAt = cursor + headingBase;
     f[0] = element<&GameData::paraLightP>(pitchAt);
 angles:
     {
-        const uint32_t paraLightH2 = element<&GameData::paraLightH>(call.reg(v0));
+        const uint32_t paraLightH2 = element<&GameData::paraLightH>(headingAt);
         const uint32_t product15 = bozo::fmul(ctx, f[0], piConst);
         as<PlightUpdateParaLightsFrame>(call.sp())->zero = 0;
         const uint32_t product16 = bozo::fmul(ctx, paraLightH2, piConst);
@@ -1707,6 +1719,35 @@ TMB_ROUTINE(0x1ebf88, "plightClosestPts__Fi", calls, none)
     {
         kViewGetWeTrans = 0x1fd2e8, kDpcmp = 0x218540, kFptodp = 0x219b38, kHaveEye = 0x1ebfbc, kHaveDouble = 0x1ec110, kCompared = 0x1ec11c, kDistanceLoop = 0x1ec000, kSearchLoop = 0x1ec108, kSlotLoop = 0x1ec0e8, kUploadLoop = 0x1ec220, kOff = 0x1ec088, kNextLight = 0x1ec08c, kFirstFound = 0x1ec0c4, kNextCandidate = 0x1ec150, kNotOmni = 0x1ec19c, kSlotTaken = 0x1ec1a0, kNextSlot = 0x1ec1d0, kNextUpload = 0x1ec254, kDone = 0x1ec260, kEpilogue = 0x1ec264
     };
+    const RegVar lightOn{call, v0}; // v0, role 2
+    const RegVar lightPositional{call, v0}; // v0, role 3
+    const RegVar lightOmni{call, v0}; // v0, role 4
+    const RegVar firstClosest{call, v0}; // v0, role 6
+    const RegVar firstTakenOffset{call, v0}; // v0, role 8
+    const RegVar firstTakenAt{call, v0}; // v0, role 9
+    const RegVar distanceCompare{call, v0}; // v0, role 11
+    const RegVar alreadyTaken{call, v0}; // v0, role 12
+    const RegVar moreToSearch{call, v0}; // v0, role 13
+    const RegVar slotBit{call, v0}; // v0, role 16
+    const RegVar moreSlots{call, v0}; // v0, role 21
+    const RegVar lightCursor{call, v1}; // v1, role 2
+    const RegVar takenArray{call, v1}; // v1, role 5
+    const RegVar closestIndex{call, v1}; // v1, role 14
+    const RegVar closestOffset{call, v1}; // v1, role 15
+    const RegVar closestRecord{call, v1}; // v1, role 16,18,20
+    const RegVar distanceCursor{call, a0}; // a0, role 2
+    const RegVar vu0Qw2At{call, a0}; // a0, role 24,25
+    const RegVar scanIndex{call, a1}; // a1, role 2
+    const RegVar vu0Qw1At{call, a1}; // a1, role 13,14
+    const RegVar eyePosition{call, a2}; // a2, role 2
+    const RegVar vu0Qw0At{call, a2}; // a2, role 10,11
+    const RegVar closestCursor{call, a3}; // a3, role 2
+    const RegVar uploadsLeft{call, a3}; // a3, role 15,16
+    const RegVar takenCursor{call, t0}; // t0, role 2
+    const RegVar uploadSlotAt{call, t0}; // t0, role 9,15
+    const RegVar gameDataPage{call, t1}; // t1, role 2
+    const RegVar lightTable{call, t1}; // t1, role 8
+    const RegVar noLightIndex{call, t2}; // t2, role 2
     const RegVar distanceAt{call, distance}; // distance
     const RegVar lightIndex{call, light}; // light
     const RegVar omniBits{call, omniMask}; // omniMask
@@ -1776,48 +1817,48 @@ haveEye:
         const uint32_t distances = as<PlightClosestPtsFrame>(call.sp())->distances;
         const uint32_t takenFlags = as<PlightClosestPtsFrame>(call.sp())->takenFlags;
         call.leave(at, 0xbf800000u);
-        call.leave(v1, sym::pLights.address);
-        call.leave(a0, distances);
-        call.leave(a1, 0);
-        call.leave64(a2, eyeTrans);
-        call.leave(a3, sym::closestLights.address);
-        call.leave(t0, takenFlags);
-        call.leave(t1, 0x4d0000);
-        call.leave(t2, 0xffffffffu);
+        lightCursor = sym::pLights.address;
+        distanceCursor = distances;
+        scanIndex = 0;
+        eyePosition.setFull(eyeTrans);
+        closestCursor = sym::closestLights.address;
+        takenCursor = takenFlags;
+        gameDataPage = 0x4d0000;
+        noLightIndex = 0xffffffffu;
     }
 distanceLoop:
     // type: a3 GameData 0x295530
-    call.leave(v0, element<&GameData::pLights>(call.reg(v1) + 0x30));
-    element<&GameData::closestLights>(call.reg(a3)) = call.reg(t2);
-    call.write<uint32_t>(call.reg(t0), 0);
-    if (call.reg64(v0) != 0)
+    lightOn = element<&GameData::pLights>(lightCursor + 0x30);
+    element<&GameData::closestLights>(closestCursor) = noLightIndex;
+    call.write<uint32_t>(takenCursor, 0);
+    if (lightOn.full() != 0)
     {
-        call.leave(v0, element<&GameData::pLights>(call.reg(v1) + 0x34));
-        if (call.reg64(v0) == 0)
+        lightPositional = element<&GameData::pLights>(lightCursor + 0x34);
+        if (lightPositional.full() == 0)
         {
-            call.write<uint32_t>(call.reg(a0), noDistance);
+            call.write<uint32_t>(distanceCursor, noDistance);
             goto nextLight;
         }
         {
-            const uint32_t pLights = element<&GameData::pLights>(call.reg(v1));
-            const uint32_t worldCtx = element<&GameData::worldCtx>(call.reg(a2));
-            const uint32_t pLights3 = element<&GameData::pLights>(call.reg(v1) + 0x4);
+            const uint32_t pLights = element<&GameData::pLights>(lightCursor);
+            const uint32_t worldCtx = element<&GameData::worldCtx>(eyePosition);
+            const uint32_t pLights3 = element<&GameData::pLights>(lightCursor + 0x4);
             const uint32_t sum = bozo::fadd(ctx, worldCtx, pLights);
-            const uint32_t pLights4 = element<&GameData::pLights>(call.reg(v1) + 0x8);
+            const uint32_t pLights4 = element<&GameData::pLights>(lightCursor + 0x8);
             as<PlightClosestPtsFrame>(call.sp())->offsetX = sum;
             const uint32_t product = bozo::fmul(ctx, sum, sum);
-            const uint32_t worldCtx2 = element<&GameData::worldCtx>(call.reg(a2) + 0x4);
+            const uint32_t worldCtx2 = element<&GameData::worldCtx>(eyePosition + 0x4);
             const uint32_t sum2 = bozo::fadd(ctx, worldCtx2, pLights3);
             as<PlightClosestPtsFrame>(call.sp())->offsetY = sum2;
             const uint32_t product2 = bozo::fmul(ctx, sum2, sum2);
-            const uint32_t worldCtx3 = element<&GameData::worldCtx>(call.reg(a2) + 0x8);
+            const uint32_t worldCtx3 = element<&GameData::worldCtx>(eyePosition + 0x8);
             const uint32_t sum3 = bozo::fadd(ctx, worldCtx3, pLights4);
             const uint32_t sum4 = bozo::fadd(ctx, product, product2);
             const uint32_t sum5 = bozo::fadd(ctx, sum3, sum3);
             as<PlightClosestPtsFrame>(call.sp())->offsetZ = sum3;
             const uint32_t sum6 = bozo::fadd(ctx, sum4, sum5);
             bozo::fcompare(ctx, bozo::ps2f::lt(sum6, bestDistance));
-            call.write<uint32_t>(call.reg(a0), sum6);
+            call.write<uint32_t>(distanceCursor, sum6);
             f[0] = sum5;
             f[1] = sum3;
             f[2] = sum6;
@@ -1825,25 +1866,25 @@ distanceLoop:
         }
         if (!bozo::fcond(ctx))
             goto nextLight;
-        call.leave(v0, element<&GameData::pLights>(call.reg(v1) + 0x38));
+        lightOmni = element<&GameData::pLights>(lightCursor + 0x38);
         bestDistance = f[2];
-        call.write<uint32_t>(call.reg(t1) - 0x5dd0, call.reg(a1));
-        omniBits = 0 < call.reg64(v0);
+        call.write<uint32_t>(gameDataPage - 0x5dd0, scanIndex);
+        omniBits = 0 < lightOmni.full();
         sdata->omniDirMask = omniBits;
     }
     else
     {
     off:
-        call.write<uint32_t>(call.reg(a0), noDistance);
+        call.write<uint32_t>(distanceCursor, noDistance);
     }
 nextLight:
     {
-        const uint32_t nextLightIndex = call.reg(a1) + 1;
-        const uint32_t nextDistanceAt = call.reg(a0) + 4;
-        const uint32_t nextLightRecord = call.reg(v1) + 0x40;
-        const uint32_t nextTakenAt = call.reg(t0) + 4;
+        const uint32_t nextLightIndex = scanIndex + 1;
+        const uint32_t nextDistanceAt = distanceCursor + 4;
+        const uint32_t nextLightRecord = lightCursor + 0x40;
+        const uint32_t nextTakenAt = takenCursor + 4;
         const uint32_t moreLights = static_cast<int64_t>(wide(nextLightIndex)) < 30;
-        const uint32_t nextClosestAt = call.reg(a3) + 4;
+        const uint32_t nextClosestAt = closestCursor + 4;
         call.leave(v0, moreLights);
         call.leave(v1, nextLightRecord);
         call.leave(a0, nextDistanceAt);
@@ -1852,9 +1893,9 @@ nextLight:
         call.leave(t0, nextTakenAt);
     }
     if (call.reg64(v0) != 0) { if (call.checkpoint(32, kDistanceLoop)) { return; } goto distanceLoop; }
-    call.leave(v0, call.read<uint32_t>(call.reg(t1) - 0x5dd0));
+    firstClosest = call.read<uint32_t>(gameDataPage - 0x5dd0);
     call.leave(v1, as<PlightClosestPtsFrame>(call.sp())->takenFlags);
-    if (static_cast<int64_t>(call.reg64(v0)) < 0)
+    if (static_cast<int64_t>(firstClosest.full()) < 0)
     {
         call.leave(at, 0x11000000);
         if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1ec0b8))
@@ -1863,12 +1904,12 @@ nextLight:
         goto epilogue;
     }
 firstFound:
-    call.leave(v0, call.reg(v0) << 2);
+    firstTakenOffset = call.reg(v0) << 2;
     call.leave(a0, 1);
     call.leave(count, 1);
-    call.leave(v0, call.reg(v1) + call.reg(v0));
+    firstTakenAt = takenArray + firstTakenOffset;
     slotIndex = 1;
-    call.write<uint32_t>(call.reg(v0), 1u);
+    call.write<uint32_t>(firstTakenAt, 1u);
     omniBits = sdata->omniDirMask;
     call.leave(a0, 0x4d0000);
 slotLoop:
@@ -1886,7 +1927,7 @@ searchLoop:
 haveDouble:
     if (call.callGuest(8, kDpcmp, kCompared, {argIn64(a0, call.reg64(v0)), argIn(a1, 0)})) return;
 compared:
-    if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+    if (static_cast<int64_t>(distanceCompare.full()) <= 0)
     {
         lightIndex = lightIndex + 1;
     }
@@ -1899,8 +1940,8 @@ compared:
             lightIndex = lightIndex + 1;
             goto nextCandidate;
         }
-        call.leave(v0, call.read<uint32_t>(call.reg(taken)));
-        if (call.reg64(v0) != 0)
+        alreadyTaken = call.read<uint32_t>(call.reg(taken));
+        if (alreadyTaken.full() != 0)
         {
             lightIndex = lightIndex + 1;
             goto nextCandidate;
@@ -1911,9 +1952,9 @@ compared:
     }
 nextCandidate:
     call.leave(taken, call.reg(taken) + 4);
-    call.leave(v0, static_cast<int64_t>(lightIndex.full()) < 30);
+    moreToSearch = static_cast<int64_t>(lightIndex.full()) < 30;
     distanceAt = distanceAt + 4;
-    if (call.reg64(v0) != 0) { if (call.checkpoint(32, kSearchLoop)) { return; } goto searchLoop; }
+    if (moreToSearch.full() != 0) { if (call.checkpoint(32, kSearchLoop)) { return; } goto searchLoop; }
     {
         const uint32_t closestSlotAt = slotOffset + sym::closestLights.address;
         const uint32_t closestLights2 = element<&GameData::closestLights>(closestSlotAt);
@@ -1936,8 +1977,8 @@ nextCandidate:
         call.leave(v1, 1);
         if (!c)
         {
-            call.leave(v0, 1u << (slotIndex & 31u));
-            call.leave64(v0, omniBits.full() | call.reg64(v0));
+            slotBit = 1u << (slotIndex & 31u);
+            call.leave64(v0, omniBits.full() | slotBit.full());
             goto slotTaken;
         }
     }
@@ -1962,9 +2003,9 @@ slotTaken:
     call.write<uint32_t>(call.reg(v0), 1u);
 nextSlot:
     call.move(slot, s7);
-    call.leave(v0, static_cast<int64_t>(slotIndex.full()) < 8);
+    moreSlots = static_cast<int64_t>(slotIndex.full()) < 8;
     call.leave(a0, 0x4d0000);
-    if (call.reg64(v0) != 0) { if (call.checkpoint(32, kSlotLoop)) { return; } goto slotLoop; }
+    if (moreSlots.full() != 0) { if (call.checkpoint(32, kSlotLoop)) { return; } goto slotLoop; }
     call.leave(a2, 0x11000000);
     call.leave(a1, 0x11000000);
     call.leave(a0, 0x11000000);
@@ -1982,36 +2023,36 @@ nextSlot:
     {
         call.leave(v0, 0x4d0000);
         call.leave(v1, 0x4d0000);
-        call.leave(t0, sym::closestLights.address);
-        call.leave(t1, sym::pLights.address);
+        uploadSlotAt = sym::closestLights.address;
+        lightTable = sym::pLights.address;
     }
     call.move(a3, count);
 uploadLoop:
-    call.leave(v1, element<&GameData::closestLights>(call.reg(t0)));
+    closestIndex = element<&GameData::closestLights>(uploadSlotAt);
     {
-        const bool c = static_cast<int64_t>(call.reg64(v1)) < 0;
-        call.leave(v1, call.reg(v1) << 6);
+        const bool c = static_cast<int64_t>(closestIndex.full()) < 0;
+        closestOffset = closestIndex << 6;
         if (!c)
         {
-            call.leave(v1, call.reg(v1) + call.reg(t1));
-            tmb::decomp::lifted::ld128(call, call.reg(v1), &call.ctx->r[v0]);
+            closestRecord = closestOffset + lightTable;
+            tmb::decomp::lifted::ld128(call, closestRecord, &call.ctx->r[v0]);
             if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1ec234))
-                tmb::decomp::lifted::st128(call, call.reg(a2), /* VU0 data memory +0x160 + 0x10 * n */ &call.ctx->r[v0]);
-            call.leave(a2, call.reg(a2) + 0x10);
-            tmb::decomp::lifted::ld128(call, (call.reg(v1) + 0x10), &call.ctx->r[v0]);
+                tmb::decomp::lifted::st128(call, vu0Qw0At, /* VU0 data memory +0x160 + 0x10 * n */ &call.ctx->r[v0]);
+            call.leave(a2, vu0Qw0At + 0x10);
+            tmb::decomp::lifted::ld128(call, (closestRecord + 0x10), &call.ctx->r[v0]);
             if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1ec240))
-                tmb::decomp::lifted::st128(call, call.reg(a1), /* VU0 data memory +0x1e0 + 0x10 * n */ &call.ctx->r[v0]);
-            call.leave(a1, call.reg(a1) + 0x10);
-            tmb::decomp::lifted::ld128(call, (call.reg(v1) + 0x20), &call.ctx->r[v0]);
+                tmb::decomp::lifted::st128(call, vu0Qw1At, /* VU0 data memory +0x1e0 + 0x10 * n */ &call.ctx->r[v0]);
+            call.leave(a1, vu0Qw1At + 0x10);
+            tmb::decomp::lifted::ld128(call, (closestRecord + 0x20), &call.ctx->r[v0]);
             if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1ec24c))
-                tmb::decomp::lifted::st128(call, call.reg(a0), /* VU0 data memory +0x260 + 0x10 * n */ &call.ctx->r[v0]);
-            call.leave(a0, call.reg(a0) + 0x10);
+                tmb::decomp::lifted::st128(call, vu0Qw2At, /* VU0 data memory +0x260 + 0x10 * n */ &call.ctx->r[v0]);
+            call.leave(a0, vu0Qw2At + 0x10);
         }
     }
 nextUpload:
-    call.leave(a3, call.reg(a3) - 0x1);
-    call.leave(t0, call.reg(t0) + 4);
-    if (call.reg64(a3) != 0) { if (call.checkpoint(32, kUploadLoop)) { return; } goto uploadLoop; }
+    uploadsLeft = uploadsLeft - 0x1;
+    call.leave(t0, uploadSlotAt + 4);
+    if (uploadsLeft.full() != 0) { if (call.checkpoint(32, kUploadLoop)) { return; } goto uploadLoop; }
 done:
     call.leave64(ra, as<PlightClosestPtsFrame>(call.sp())->savedRa);
 epilogue:

@@ -41,6 +41,7 @@ TMB_ROUTINE(0x1ec3e8, "pcmCallback__FP7sceMpegP16sceMpegCbDataStrPv", calls, non
     {
         kCopy2area = 0x1ec4c0, kAudioDecBeginPut = 0x200cf0, kAudioDecEndPut = 0x200d90, kAfterAudioDecBeginPut = 0x1ec464, kAfterCopy2area = 0x1ec488, kAfterAudioDecEndPut = 0x1ec498
     };
+    const RegVar callbackData{call, a1}; // a1, role 0
     const RegVar firstLength{call, s0}; // s0, role 2,3
     const RegVar copiedBytes{call, s0}; // s0, role 4
     const RegVar packetAt{call, s2}; // s2, role 1,2
@@ -64,11 +65,11 @@ TMB_ROUTINE(0x1ec3e8, "pcmCallback__FP7sceMpegP16sceMpegCbDataStrPv", calls, non
         const uint64_t data2 = call.reg64(a2);
         const uint32_t readBuf = static_cast<uint32_t>(data2) + 0x50000u;
         // type: readBuf ReadBuf 0x50000
-        const uint32_t len = as<SceMpegCbDataStr>(call.reg(a1))->len;
+        const uint32_t len = as<SceMpegCbDataStr>(callbackData)->len;
         const uint64_t len0At = call.reg64(sp) | 0x4ull;
         const uint32_t size = std::bit_cast<uint32_t>(as<ReadBuf>(readBuf - 0x50000)->size);
         const uint64_t len1At = call.reg64(sp) | 0xcull;
-        const uint32_t data = as<SceMpegCbDataStr>(call.reg(a1))->data;
+        const uint32_t data = as<SceMpegCbDataStr>(callbackData)->data;
         lenMinus4 = len - 0x4;
         data2PlusSize = static_cast<uint32_t>(data2) + size;
         const uint64_t ptr0At = call.reg64(sp);
@@ -128,6 +129,9 @@ TMB_ROUTINE(0x1ec4c0, "copy2area__FPUciT0iT0iT0i", calls, none)
     {
         kMemcpy = 0x21d008, kAfterMemcpy1 = 0x1ec538, kAfterMemcpy2 = 0x1ec548, kAfterMemcpy3 = 0x1ec55c, kAfterMemcpy4 = 0x1ec57c, kAfterMemcpy5 = 0x1ec58c, kAfterMemcpy6 = 0x1ec5a0, kAfterMemcpy7 = 0x1ec5b4, kAfterMemcpy8 = 0x1ec5c4, kS0FitsD0 = 0x1ec564, kAllInD0 = 0x1ec5a8, kFinish = 0x1ec5c8
     };
+    const RegVar srcFits{call, v0}; // v0, role 2
+    const RegVar secondFits{call, v0}; // v0, role 7
+    const RegVar destSize1{call, a3}; // a3, role 0
     const RegVar firstSrcSize{call, s0}; // s0, role 1
     const RegVar firstDestSize{call, s1}; // s1, role 1
     const RegVar firstSrc{call, s2}; // s2, role 1
@@ -179,7 +183,7 @@ TMB_ROUTINE(0x1ec4c0, "copy2area__FPUciT0iT0iT0i", calls, none)
         const uint64_t srcSize1 = call.reg64(t3);
         destSize0 = call.reg64(a1);
         srcSize0 = call.reg64(t1);
-        const uint32_t destTotal = static_cast<uint32_t>(destSize0) + call.reg(a3);
+        const uint32_t destTotal = static_cast<uint32_t>(destSize0) + destSize1;
         const uint32_t srcTotal = static_cast<uint32_t>(srcSize0) + static_cast<uint32_t>(srcSize1);
         const uint64_t pd1 = call.reg64(a2);
         const uint64_t pd0 = call.reg64(a0);
@@ -206,10 +210,10 @@ TMB_ROUTINE(0x1ec4c0, "copy2area__FPUciT0iT0iT0i", calls, none)
     }
     if (wide(doesNotFit) == 0)
     {
-        call.leave(v0, static_cast<int64_t>(srcSize0) < static_cast<int64_t>(destSize0));
+        srcFits = static_cast<int64_t>(srcSize0) < static_cast<int64_t>(destSize0);
         destSpare = static_cast<uint32_t>(destSize0) - static_cast<uint32_t>(srcSize0);
         sizeDifference = destSpare;
-        if (call.reg64(v0) == 0)
+        if (srcFits.full() == 0)
         {
             if (call.callGuest(8, kMemcpy, kAfterMemcpy1, {argIn64(a0, firstDest.full()), argIn64(a1, firstSrc.full()), argIn64(a2, firstDestSize.full())})) return;
         afterMemcpy1:
@@ -227,9 +231,9 @@ TMB_ROUTINE(0x1ec4c0, "copy2area__FPUciT0iT0iT0i", calls, none)
             goto finish;
         }
     s0FitsD0:
-        call.leave(v0, static_cast<int64_t>(secondSrcSize.full()) < static_cast<int64_t>(destSpare.full()));
+        secondFits = static_cast<int64_t>(secondSrcSize.full()) < static_cast<int64_t>(destSpare.full());
         call.move(a1, s2);
-        if (call.reg64(v0) == 0)
+        if (secondFits.full() == 0)
         {
             if (call.callGuest(8, kMemcpy, kAfterMemcpy4, {argIn64(a0, firstDest.full()), argIn64(a2, firstSrcSize.full())})) return;
         afterMemcpy4:

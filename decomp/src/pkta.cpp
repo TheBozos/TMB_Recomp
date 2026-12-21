@@ -49,6 +49,13 @@ TMB_ROUTINE(0x1eaf84, "pktLinkAlphaObjAsm", leaf, none)
     {
         kNativeHookPc = 0x1eaf84, kNear8 = 0x41000000, kFar1024 = 0x44800000, kClamp1016 = 0x447e0000, kEighth = 0x3e000000, kTagNext = 0x20000000, kScaled = 0x1eafc8, kNear = 0x1eaff4, kLink = 0x1eb000
     };
+    const RegVar alphaTable{call, v1}; // v1, role 2
+    const RegVar linkedObj{call, a1}; // a1, role 1
+    const RegVar objDepth{call, t0}; // t0, role 1
+    const RegVar depthClamp{call, t0}; // t0, role 2
+    const RegVar bucketScale{call, t1}; // t1, role 2
+    const RegVar alphaBucket{call, t3}; // t3, role 2
+    const RegVar bucketOffset{call, t3}; // t3, role 4
     const RegVar packetState{call, a0}; // a0
     const RegVar writeCursor{call, t4}; // t4
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -71,7 +78,7 @@ TMB_ROUTINE(0x1eaf84, "pktLinkAlphaObjAsm", leaf, none)
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, kNativeHookPc))
         call.leaveQuad(t0, &vf[30]);
     {
-        depth = call.reg(t0);
+        depth = objDepth;
         nearLimit = kNear8; // 8.0f
         f[2] = nearLimit;
         farLimit = kFar1024; // 1024.0f
@@ -85,24 +92,24 @@ TMB_ROUTINE(0x1eaf84, "pktLinkAlphaObjAsm", leaf, none)
     if (bozo::fcond(ctx))
     {
         f[2] = farLimit;
-        call.leave(t0, kClamp1016); // 1016.0f
+        depthClamp = kClamp1016; // 1016.0f
         bozo::fcompare(ctx, bozo::ps2f::lt(farLimit, depth));
-        call.leave(t1, kEighth); // 0.125f
+        bucketScale = kEighth; // 0.125f
         if (bozo::fcond(ctx))
         {
-            depth = call.reg(t0);
+            depth = depthClamp;
         }
     scaled:
         call.ctx->r[t2] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
         {
-            f[4] = call.reg(t1);
+            f[4] = bucketScale;
             const uint32_t nextTag = kTagNext;
             f[4] = bozo::fmul(ctx, f[4], depth);
             f[2] = bozo::ps2f::toInt(f[4]);
             const uint32_t bucketIndex = f[2];
             const uint32_t bucketPlus1 = bucketIndex + 1;
             call.leave(t2, nextTag);
-            call.leave(t3, bucketPlus1);
+            alphaBucket = bucketPlus1;
         }
     }
     else
@@ -115,14 +122,14 @@ link:
     // type: t4 QwData
     // type: a0 Vu1DmaPkt
     call.leave(v1, as<Vu1DmaPkt>(packetState)->alphaOT);
-    call.leave(t3, call.reg(t3) << 4);
+    call.leave(t3, alphaBucket << 4);
     tmb::decomp::lifted::st128(call, writeCursor, &call.ctx->r[t2]);
     {
-        const uint32_t qwData = call.reg(v1) + call.reg(t3);
+        const uint32_t qwData = alphaTable + bucketOffset;
         // type: qwData QwData
         const uint32_t cursor = writeCursor + 0x10;
         const uint32_t word1 = as<QwData>(qwData)->word1;
-        as<QwData>(qwData)->word1 = call.reg(a1);
+        as<QwData>(qwData)->word1 = linkedObj;
         as<QwData>(writeCursor)->word1 = word1;
         as<Vu1DmaPkt>(packetState)->cursor = cursor;
         call.leave(v0, cursor);
@@ -169,6 +176,40 @@ TMB_ROUTINE(0x1eaae8, "pktAddVu1ObjAsm", calls, none)
     {
         kLight = 0x1eabc4, kExtra = 0x1eadb8, kObjectAddress = 0x1eab38, kCallTag = 0x1eab40, kNoMatrices = 0x1eab8c, kLights = 0x1eab94, kBase = 0x1eabf8, kOffsets = 0x1eac38, kOffsetY = 0x1eac80, kStoreOffsetY = 0x1eaca0, kColor = 0x1eaca8, kScale = 0x1eacd0, kColorG = 0x1ead10, kColorB = 0x1ead28, kColorA = 0x1ead40, kTint = 0x1ead58, kExtraBlock = 0x1eada0, kClip = 0x1eadd0, kClipOther = 0x1eae08, kStoreClip = 0x1eae14, kVu0Block = 0x1eae34, kCount = 0x1eae94, kProgram = 0x1eaeb4, kProgramByFlags = 0x1eaeec, kProgramOther = 0x1eaf44, kEnd = 0x1eaf64
     };
+    const RegVar hasFlagBit11{call, v0}; // v0, role 24
+    const RegVar colorChannels{call, v0}; // v0, role 29
+    const RegVar hasFlagBit4{call, v0}; // v0, role 30
+    const RegVar extraLeft{call, v0}; // v0, role 32,34
+    const RegVar hasFlagBit9{call, v0}; // v0, role 39
+    const RegVar objectTag{call, v0}; // v0, role 65
+    const RegVar objSkeleton{call, v0}; // v0, role 67
+    const RegVar colorBChannel{call, v1}; // v1, role 30
+    const RegVar flagBits5to6{call, v1}; // v1, role 67
+    const RegVar extraBlockAt{call, t1}; // t1, role 7
+    const RegVar lightsLeft{call, t1}; // t1, role 21,22
+    const RegVar vu0BlockWanted{call, t1}; // t1, role 45
+    const RegVar hasFlagBit12{call, t1}; // t1, role 59
+    const RegVar hasFlagBit10{call, t1}; // t1, role 66
+    const RegVar objFlagBit10{call, t2}; // t2, role 20
+    const RegVar objVuOffsets{call, t2}; // t2, role 22
+    const RegVar colorGChannel{call, t2}; // t2, role 27
+    const RegVar colorAChannel{call, t2}; // t2, role 28
+    const RegVar objVuWordsHigh{call, t3}; // t3, role 23
+    const RegVar tintBlock{call, t3}; // t3, role 29
+    const RegVar hasSkeleton{call, t4}; // t4, role 2
+    const RegVar lightQwCount{call, t4}; // t4, role 20,21
+    const RegVar objVuWords{call, t4}; // t4, role 23
+    const RegVar chanX{call, t4}; // t4, role 24
+    const RegVar chanYOffset{call, t4}; // t4, role 26
+    const RegVar blockScaling{call, t4}; // t4, role 32
+    const RegVar flagBits1to3{call, t4}; // t4, role 69
+    const RegVar lightTagAt{call, t5}; // t5, role 20
+    const RegVar colorAOffset{call, t5}; // t5, role 29
+    const RegVar colorAEntry{call, t5}; // t5, role 30
+    const RegVar mscalCode{call, t5}; // t5, role 79
+    const RegVar lightSrc{call, t6}; // t6, role 15,16,17,21
+    const RegVar hasFlagBit8{call, t6}; // t6, role 61,63
+    const RegVar extraQuadsWanted{call, t8}; // t8, role 26
     const RegVar packetState{call, a0}; // a0
     const RegVar writeCursor{call, a1}; // a1
     const RegVar quadwordCount{call, a2}; // a2
@@ -257,7 +298,7 @@ TMB_ROUTINE(0x1eaae8, "pktAddVu1ObjAsm", calls, none)
     matrixSetList = 0;
     if (call.reg64(s7) != 0)
         matrixSetList.setFull(call.reg64(v1));
-    if (call.reg64(t4) != 0)
+    if (hasSkeleton.full() != 0)
     {
         {
             const uint32_t skeletonSet = as<hierobject>(hierObj)->skeletonSet;
@@ -295,10 +336,10 @@ callTag:
         if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1eab58))
             tmb::decomp::lifted::st128(call, (writeCursor + 0x40), &vf[6]);
             // type: s0 HierScratchpad
-        call.leave(t1, as<HierScratchpad>(hierScratch)->extraBlock);
+        extraBlockAt = as<HierScratchpad>(hierScratch)->extraBlock;
         writeCursor = writeCursor + 0x50;
         quadwordCount = 5;
-        if (call.reg64(t1) == 0)
+        if (extraBlockAt.full() == 0)
             goto lights;
         tmb::decomp::lifted::ld128(call, (hierScratch + 0x200), &call.ctx->r[t7]);
         quadwordCount = quadwordCount + 4;
@@ -339,9 +380,9 @@ lights:
     // type: s0 HierScratchpad
     as<HierScratchpad>(hierScratch)->lightsStart = writeCursor;
 light:
-    tmb::decomp::lifted::ld128(call, call.reg(t6), &call.ctx->r[t7]);
-    tmb::decomp::lifted::ld128(call, (call.reg(t6) + 0x10), &call.ctx->r[t8]);
-    tmb::decomp::lifted::ld128(call, (call.reg(t6) + 0x20), &call.ctx->r[t9]);
+    tmb::decomp::lifted::ld128(call, lightSrc, &call.ctx->r[t7]);
+    tmb::decomp::lifted::ld128(call, (lightSrc + 0x10), &call.ctx->r[t8]);
+    tmb::decomp::lifted::ld128(call, (lightSrc + 0x20), &call.ctx->r[t9]);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1eabd0))
         tmb::decomp::lifted::st128(call, writeCursor, &call.ctx->r[t7]);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1eabd4))
@@ -349,21 +390,21 @@ light:
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1eabd8))
         tmb::decomp::lifted::st128(call, (writeCursor + 0x20), &call.ctx->r[t9]);
     writeCursor = writeCursor + 0x30;
-    call.leave(t1, call.reg(t1) - 0x1);
+    lightsLeft = lightsLeft - 0x1;
     quadwordCount = quadwordCount + 3;
-    call.leave(t4, call.reg(t4) + 3);
-    if (call.reg64(t1) != 0)
+    lightQwCount = lightQwCount + 3;
+    if (lightsLeft.full() != 0)
     {
-        call.leave(t6, call.reg(t6) + 0x30);
+        call.leave(t6, lightSrc + 0x30);
         if (call.checkpoint(32, kLight)) return;
         goto light;
     }
     // type: t5 QwData
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1eabf4))
-        call.write<uint8_t>(call.reg(t5) + 0xe, call.reg(t4));
+        call.write<uint8_t>(lightTagAt + 0xe, lightQwCount);
 base:
     call.leave64(t4, as<hierobject>(hierObj)->vuWords);
-    if (call.reg64(t2) != 0)
+    if (objFlagBit10.full() != 0)
     {
         call.ctx->r[t3] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
         call.leave(t3, 0x60010000);
@@ -391,28 +432,28 @@ base:
             call.write<uint32_t>(writeCursor - 0xc, call.reg(v1));
     }
 offsets:
-    call.leave64(t2, as<hierobject>(hierObj)->vuOffsets);
-    call.leave64(t3, call.reg64(t4) >> 32);
+    objVuOffsets.setFull(as<hierobject>(hierObj)->vuOffsets);
+    objVuWordsHigh.setFull(objVuWords.full() >> 32);
     // type: a1 QwData
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1eac40))
-        call.write<uint64_t>(writeCursor + 0x10, call.reg64(t2));
+        call.write<uint64_t>(writeCursor + 0x10, objVuOffsets.full());
     call.leave(v0, objectFlags >> 11);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1eac48))
-        call.write<uint32_t>(writeCursor + 0x1c, call.reg(t4));
+        call.write<uint32_t>(writeCursor + 0x1c, objVuWords);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1eac54))
-        call.write<uint32_t>(writeCursor + 0x18, call.reg(t3));
+        call.write<uint32_t>(writeCursor + 0x18, objVuWordsHigh);
     if (matrixSetList.full() != 0)
     {
-        call.leave64(t4, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(hierObj)->chanOffsetX))));
-        call.leave64(v0, call.reg64(v0) & 0x1ull);
+        chanX.setFull(static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(hierObj)->chanOffsetX))));
+        hasFlagBit11.setFull(call.reg64(v0) & 0x1ull);
         call.leave64(t3, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(hierObj)->chanOffsetY))));
-        if (call.reg64(v0) == 0)
+        if (hasFlagBit11.full() == 0)
             goto color;
         f[1] = 0;
-        if (static_cast<int64_t>(call.reg64(t4)) >= 0)
+        if (static_cast<int64_t>(chanX.full()) >= 0)
         {
             const uint32_t channelValues2 = as<animCharInstance>(matrixSetList - 0x4)->channelValues;
-            const uint32_t chanOffset = call.reg(t4) << 2;
+            const uint32_t chanOffset = chanX << 2;
             const uint32_t animchannel2 = channelValues2 + chanOffset;
             f[1] = std::bit_cast<uint32_t>(as<animchannel>(animchannel2)->value);
             call.leave(v1, channelValues2);
@@ -422,12 +463,12 @@ offsets:
         // type: a1 QwData
         if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1eac80))
             call.write<uint32_t>(writeCursor + 0x10, f[1]);
-        call.leave(t4, call.reg(t3) << 2);
+        chanYOffset = call.reg(t3) << 2;
         f[1] = 0;
         if (static_cast<int64_t>(call.reg64(t3)) >= 0)
         {
             const uint32_t channelValues3 = as<animCharInstance>(matrixSetList - 0x4)->channelValues;
-            const uint32_t animchannel3 = channelValues3 + call.reg(t4);
+            const uint32_t animchannel3 = channelValues3 + chanYOffset;
             f[1] = std::bit_cast<uint32_t>(as<animchannel>(animchannel3)->value);
             call.leave(v1, channelValues3);
             call.leave(t4, animchannel3);
@@ -469,9 +510,9 @@ scale:
             const uint32_t colorROffset = static_cast<uint32_t>(chanColorR) << 2;
             const uint64_t chanColorG = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(hierObj)->chanColorG)));
             animchannel4 = channelValues4 + colorROffset;
-            call.leave(v0, channelValues4);
+            colorChannels = channelValues4;
             call.leave64(v1, chanColorR);
-            call.leave64(t2, chanColorG);
+            colorGChannel.setFull(chanColorG);
             call.leave(t5, animchannel4);
         }
         if (static_cast<int64_t>(chanColorR) >= 0)
@@ -483,13 +524,13 @@ scale:
         }
     colorG:
         {
-            const uint32_t colorGOffset = call.reg(t2) << 2;
+            const uint32_t colorGOffset = colorGChannel << 2;
             const uint64_t chanColorB = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(hierObj)->chanColorB)));
-            animchannel5 = call.reg(v0) + colorGOffset;
-            call.leave64(v1, chanColorB);
+            animchannel5 = colorChannels + colorGOffset;
+            colorBChannel.setFull(chanColorB);
             call.leave(t5, animchannel5);
         }
-        if (static_cast<int64_t>(call.reg64(t2)) >= 0)
+        if (static_cast<int64_t>(colorGChannel.full()) >= 0)
         {
             f[1] = std::bit_cast<uint32_t>(as<animchannel>(animchannel5)->value);
             // type: a1 QwData
@@ -498,13 +539,13 @@ scale:
         }
     colorB:
         {
-            const uint32_t colorBOffset = call.reg(v1) << 2;
+            const uint32_t colorBOffset = colorBChannel << 2;
             const uint64_t chanColorA = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(hierObj)->chanColorA)));
-            animchannel6 = call.reg(v0) + colorBOffset;
-            call.leave64(t2, chanColorA);
+            animchannel6 = colorChannels + colorBOffset;
+            colorAChannel.setFull(chanColorA);
             call.leave(t5, animchannel6);
         }
-        if (static_cast<int64_t>(call.reg64(v1)) >= 0)
+        if (static_cast<int64_t>(colorBChannel.full()) >= 0)
         {
             f[1] = std::bit_cast<uint32_t>(as<animchannel>(animchannel6)->value);
             // type: a1 QwData
@@ -512,11 +553,11 @@ scale:
                 call.write<uint32_t>(writeCursor + 0x28, f[1]);
         }
     colorA:
-        call.leave(t5, call.reg(t2) << 2);
-        if (static_cast<int64_t>(call.reg64(t2)) >= 0)
+        colorAOffset = colorAChannel << 2;
+        if (static_cast<int64_t>(colorAChannel.full()) >= 0)
         {
-            call.leave(t5, call.reg(v0) + call.reg(t5));
-            f[1] = std::bit_cast<uint32_t>(as<animchannel>(call.reg(t5))->value);
+            colorAEntry = colorChannels + colorAOffset;
+            f[1] = std::bit_cast<uint32_t>(as<animchannel>(colorAEntry)->value);
             f[4] = bozo::fmul(ctx, f[1], f[3]);
             // type: a1 QwData
             if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1ead54))
@@ -526,22 +567,22 @@ scale:
 tint:
     // type: t3 HierExtraBlock
     writeCursor = writeCursor + 0x30;
-    if (call.reg64(t3) != 0)
+    if (tintBlock.full() != 0)
     {
-        call.leave64(v0, objectFlags.full() & 0x10ull);
-        if (call.reg64(t4) == 0)
+        hasFlagBit4.setFull(objectFlags.full() & 0x10ull);
+        if (blockScaling.full() == 0)
             goto extraBlock;
-        if (call.reg64(v0) != 0)
+        if (hasFlagBit4.full() != 0)
             goto extraBlock;
-        scaledX = as<HierExtraBlock>(call.reg(t3))->colorScaleX;
+        scaledX = as<HierExtraBlock>(tintBlock)->colorScaleX;
         if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1ead74))
             f[1] = call.read<uint32_t>(writeCursor - 0x10);
-        scaledY = as<HierExtraBlock>(call.reg(t3))->colorScaleY;
+        scaledY = as<HierExtraBlock>(tintBlock)->colorScaleY;
         if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1ead7c))
             f[3] = call.read<uint32_t>(writeCursor - 0xc);
         scaledX = bozo::fmul(ctx, scaledX, f[1]);
         scaledY = bozo::fmul(ctx, scaledY, f[3]);
-        f[1] = as<HierExtraBlock>(call.reg(t3))->colorScaleZ;
+        f[1] = as<HierExtraBlock>(tintBlock)->colorScaleZ;
         if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1ead8c))
             f[3] = call.read<uint32_t>(writeCursor - 0x8);
         f[1] = bozo::fmul(ctx, f[1], f[3]);
@@ -567,25 +608,25 @@ extraBlock:
         {
     extra:
             tmb::decomp::lifted::ld128(call, extraCursor, &call.ctx->r[v1]);
-            call.leave(v0, call.reg(v0) - 0x1);
+            call.leave(v0, extraLeft - 0x1);
             extraCursor = extraCursor + 0x10;
             if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1eadc4))
                 tmb::decomp::lifted::st128(call, writeCursor, &call.ctx->r[v1]);
             writeCursor = writeCursor + 0x10;
-            if (static_cast<int64_t>(call.reg64(v0)) < 0)
+            if (static_cast<int64_t>(extraLeft.full()) < 0)
                 break;
             if (call.checkpoint(32, kExtra)) return;
         }
     }
 clip:
     call.leave(v0, objectFlags >> 9);
-    if (call.reg64(t8) == 0)
+    if (extraQuadsWanted.full() == 0)
         goto vu0Block;
     tmb::decomp::lifted::ld128(call, (hierScratch + 0x1f0), &call.ctx->r[v1]);
     call.leave64(v0, call.reg64(v0) & 0x1ull);
     tmb::decomp::lifted::ld128(call, (hierScratch + 0x180), &call.ctx->r[t1]);
     tmb::decomp::lifted::ld128(call, (hierScratch + 0x190), &call.ctx->r[t2]);
-    if (call.reg64(v0) != 0)
+    if (hasFlagBit9.full() != 0)
     {
         tmb::decomp::lifted::ld128(call, (hierScratch + 0x120), &call.ctx->r[t3]);
         tmb::decomp::lifted::ld128(call, (hierScratch + 0x130), &call.ctx->r[t4]);
@@ -613,9 +654,9 @@ storeClip:
     writeCursor = writeCursor + 0x60;
 vu0Block:
     // type: s0 HierScratchpad
-    call.leave(t1, as<HierScratchpad>(hierScratch)->vu0BlockOn);
+    vu0BlockWanted = as<HierScratchpad>(hierScratch)->vu0BlockOn;
     call.leave(t8, 0 + 0);
-    if (call.reg64(t1) != 0)
+    if (vu0BlockWanted.full() != 0)
     {
         if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1eae44))
             call.leave64(t3, ctx->vi[14] & 0xFFFFu);
@@ -652,11 +693,11 @@ vu0Block:
     }
 count:
     // type: a0 Vu1DmaPkt
-    call.leave(v0, as<Vu1DmaPkt>(packetState)->cursor);
-    call.leave64(t1, objectFlags.full() & 0x1000ull);
+    objectTag = as<Vu1DmaPkt>(packetState)->cursor;
+    hasFlagBit12.setFull(objectFlags.full() & 0x1000ull);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1eaea0))
-        as<QwData>(call.reg(v0))->half0 = quadwordCount;
-    if (call.reg64(t1) != 0)
+        as<QwData>(objectTag)->half0 = quadwordCount;
+    if (hasFlagBit12.full() != 0)
     {
         call.ctx->r[t2] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
         if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1eaea8))
@@ -667,19 +708,19 @@ count:
     else
     {
     program:
-        call.leave(v0, as<hierobject>(hierObj)->skeleton);
+        objSkeleton = as<hierobject>(hierObj)->skeleton;
         call.leave(t4, objectFlags >> 1);
         call.leave(t2, 1);
         call.leave(v1, objectFlags >> 5);
         call.leave64(t6, objectFlags.full() & 0x100ull);
-        if (call.reg64(v0) != 0)
+        if (objSkeleton.full() != 0)
         {
             tmb::decomp::lifted::ld128(call, (hierScratch + 0x1e0), &call.ctx->r[t1]);
             if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1eaed0))
                 tmb::decomp::lifted::st128(call, writeCursor, &call.ctx->r[t1]);
                 // type: s0 HierScratchpad
             call.leave(t5, as<HierScratchpad>(hierScratch)->mscalWords[10]);
-            if (call.reg64(t6) != 0)
+            if (hasFlagBit8.full() != 0)
                 goto end;
             call.leave(t5, as<HierScratchpad>(hierScratch)->mscalWords[11]);
             if (call.reg64(s6) == call.reg64(t2))
@@ -697,19 +738,19 @@ count:
             tmb::decomp::lifted::st128(call, writeCursor, &call.ctx->r[t7]);
             // type: s0 HierScratchpad
         call.leave(t5, as<HierScratchpad>(hierScratch)->mscalWords[8]);
-        if (call.reg64(t4) == 0)
+        if (flagBits1to3.full() == 0)
         {
             call.leave(t5, as<HierScratchpad>(hierScratch)->mscalWords[0]);
-            if (call.reg64(t2) == call.reg64(v1))
+            if (call.reg64(t2) == flagBits5to6.full())
                 goto end;
             call.leave(t5, as<HierScratchpad>(hierScratch)->mscalWords[1]);
-            if (call.reg64(v0) == call.reg64(v1))
+            if (call.reg64(v0) == flagBits5to6.full())
                 goto end;
-            call.leave64(t1, call.reg64(t1) & 0x1ull);
-            if (call.reg64(t1) != 0)
+            hasFlagBit10.setFull(call.reg64(t1) & 0x1ull);
+            if (hasFlagBit10.full() != 0)
             {
                 call.leave(t5, as<HierScratchpad>(hierScratch)->mscalWords[2]);
-                if (call.reg64(t6) != 0)
+                if (hasFlagBit8.full() != 0)
                     goto end;
                 call.leave(t5, as<HierScratchpad>(hierScratch)->mscalWords[3]);
                 if (call.reg64(s6) == call.reg64(t2))
@@ -723,12 +764,12 @@ count:
             if (call.reg64(t8) == 0)
             {
                 call.leave(t5, as<HierScratchpad>(hierScratch)->mscalWords[5]);
-                if (call.reg64(t6) != 0)
+                if (hasFlagBit8.full() != 0)
                     goto end;
                 call.leave(t5, as<HierScratchpad>(hierScratch)->mscalWords[6]);
                 if (call.reg64(s6) == call.reg64(t2))
                     goto end;
-                call.leave(t5, as<HierScratchpad>(hierScratch)->mscalWords[7]);
+                mscalCode = as<HierScratchpad>(hierScratch)->mscalWords[7];
             }
         }
     }
@@ -736,7 +777,7 @@ end:
     // type: a1 QwData
     call.ctx->r[v1] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1eaf68))
-        as<QwData>(writeCursor)->word3 = call.reg(t5);
+        as<QwData>(writeCursor)->word3 = mscalCode;
     call.leave(v1, 0x70000000);
     // type: s0 HierScratchpad
     call.leave(v0, as<HierScratchpad>(hierScratch)->lightsStart);

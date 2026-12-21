@@ -95,6 +95,7 @@ TMB_ROUTINE(0x15bdc8, "writeKeys__5resetPc", calls, none)
     {
         kCsColorSave = 0x1c0170, kMathfCopyMatrixNotAligned = 0x1dafa8, kMathfUnitMatrix = 0x1db098, kResetcomWriteKeys = 0x1ec790, kAfterWriteKeys = 0x15bdfc, kAfterMathfCopyMatrixNotAligned = 0x15be64, kAfterMathfUnitMatrix = 0x15be80, kAfterSave = 0x15beb8, kNextPlayer = 0x15be28, kNoVehicle = 0x15be6c, kPlayerDone = 0x15be84
     };
+    const RegVar morePlayers{call, v0}; // v0, role 5
     const RegVar playersKey{call, s3}; // s3, role 1
     const RegVar bufArg{call, s4}; // s4, role 1
     const RegVar gamePage{call, s6}; // s6, role 1
@@ -205,9 +206,9 @@ nextPlayer:
     playerDone:
         keyWriteAt = writeCursor + 0x10;
         writeCursor = keyWriteAt;
-        call.leave(v0, static_cast<int64_t>(playerNumber.full()) < 4);
+        morePlayers = static_cast<int64_t>(playerNumber.full()) < 4;
         call.leave(s1, call.reg(s1) + 0x40);
-        if (call.reg64(v0) == 0)
+        if (morePlayers.full() == 0)
             break;
         if (call.checkpoint(32, kNextPlayer)) return;
     }
@@ -307,6 +308,9 @@ TMB_ROUTINE(0x15bf88, "readKey__5resetPc", calls, none)
     {
         kSetGravity = 0x133e68, kSetDefaultGroundHeight = 0x15ca08, kSetTrafficDensity = 0x18d768, kCsColorLoad = 0x1c0120, kMathfCopyMatrixNotAligned = 0x1dafa8, kResetcomReadKey = 0x1ec9e0, kAfterMathfCopyMatrixNotAligned = 0x15c04c, kAfterLoad = 0x15c070, kAfterSetGravity = 0x15c088, kAfterSetDefaultGroundHeight = 0x15c09c, kAfterSetTrafficDensity1 = 0x15c0b8, kAfterSetTrafficDensity2 = 0x15c0d0, kAfterReadKey = 0x15c0e0, kNextPlayer = 0x15c010, kAbove2001 = 0x15bfd8, kPlayers = 0x15c000, kColors = 0x15c068, kGravitySize = 0x15c078, kGravity = 0x15c080, kGroundHeight = 0x15c090, kTraffic = 0x15c0a4, kCommon = 0x15c0d8, kReturnSize = 0x15c0e4, kFinish = 0x15c0e8
     };
+    const RegVar below2002{call, v0}; // v0, role 2
+    const RegVar below2003{call, v0}; // v0, role 5
+    const RegVar keyType{call, v1}; // v1, role 1
     const RegVar positionAt{call, s0}; // s0, role 2,3
     const RegVar keyAt{call, s1}; // s1, role 1
     const RegVar matrixAt{call, s1}; // s1, role 2
@@ -366,25 +370,25 @@ TMB_ROUTINE(0x15bf88, "readKey__5resetPc", calls, none)
         const uint64_t resetObj = call.reg64(a1);
         playersKeyType = as<ResetObj>(static_cast<uint32_t>(resetObj) - 0xb14)->playersKeyType;
         call.leave(v0, 0x7d1);
-        call.leave(v1, playersKeyType);
+        keyType = playersKeyType;
         call.leave(s0, 0xffffffffu);
         keyAt.setFull(resetObj);
     }
     if (wide(playersKeyType) == 0x7d1ull)
         goto gravitySize;
-    call.leave(v0, call.reg64(v1) < 0x7d2ull);
+    below2002 = keyType.full() < 0x7d2ull;
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = below2002.full() == 0;
         call.leave(v0, 0xa);
         if (!c)
         {
             {
-                const bool c = call.reg64(v1) == 0xaull;
+                const bool c = keyType.full() == 0xaull;
                 call.leave(v0, 0x7d0);
                 if (c)
                     goto players;
             }
-            if (call.reg64(v1) == call.reg64(v0))
+            if (keyType.full() == call.reg64(v0))
             {
                 call.leave(a0, keyAt + 8);
                 goto colors;
@@ -394,18 +398,18 @@ TMB_ROUTINE(0x15bf88, "readKey__5resetPc", calls, none)
     }
 above2001:
     {
-        const bool c = call.reg64(v1) == 0x7d3ull;
-        call.leave(v0, call.reg64(v1) < 0x7d3ull);
+        const bool c = keyType.full() == 0x7d3ull;
+        below2003 = keyType.full() < 0x7d3ull;
         if (c)
             goto groundHeight;
     }
-    if (call.reg64(v0) != 0)
+    if (below2003.full() != 0)
     {
         keyValue = as<ResetObj>(keyAt - 0x10d0)->gravity;
         goto gravity;
     }
     {
-        const bool c = call.reg64(v1) == 0x7d4ull;
+        const bool c = keyType.full() == 0x7d4ull;
         call.leave(v0, sdata->game);
         if (c)
             goto traffic;
@@ -569,6 +573,9 @@ TMB_ROUTINE(0x15c108, "oldStyleRead__5resetPc", calls, none)
     {
         kSetGravity = 0x133e68, kSetDefaultGroundHeight = 0x15ca08, kSetTrafficDensity = 0x18d768, kCsColorLoad = 0x1c0120, kFogSetFogParms = 0x1c3bf0, kHoserGetHoserInfo = 0x1d6198, kMathfCopyMatrixNotAligned = 0x1dafa8, kPlightUpdateParaLights = 0x1ebc00, kPlightSetParaLight = 0x1ebec0, kViewSetTOD = 0x1fd168, kViewSetBgColor = 0x1fd950, kViewSetAmbient = 0x1fdef8, kAfterMathfCopyMatrixNotAligned1 = 0x15c1c4, kAfterViewSetBgColor1 = 0x15c204, kAfterFogSetFogParms1 = 0x15c224, kAfterViewSetAmbient1 = 0x15c234, kAfterSetGravity1 = 0x15c240, kAfterSetDefaultGroundHeight1 = 0x15c24c, kAfterPlightSetParaLight1 = 0x15c280, kAfterSetTrafficDensity1 = 0x15c2a4, kAfterSetTrafficDensity2 = 0x15c2bc, kAfterViewSetTOD1 = 0x15c2d0, kAfterMathfCopyMatrixNotAligned2 = 0x15c36c, kAfterViewSetBgColor2 = 0x15c3ac, kAfterFogSetFogParms2 = 0x15c3cc, kAfterViewSetAmbient2 = 0x15c3dc, kAfterSetGravity2 = 0x15c3e8, kAfterSetDefaultGroundHeight2 = 0x15c3f4, kAfterPlightSetParaLight2 = 0x15c428, kAfterPlightUpdateParaLights1 = 0x15c43c, kAfterViewSetTOD2 = 0x15c450, kAfterHoserGetHoserInfo1 = 0x15c458, kAfterMathfCopyMatrixNotAligned3 = 0x15c524, kAfterViewSetBgColor3 = 0x15c564, kAfterFogSetFogParms3 = 0x15c584, kAfterViewSetAmbient3 = 0x15c594, kAfterSetGravity3 = 0x15c5a0, kAfterSetDefaultGroundHeight3 = 0x15c5ac, kAfterPlightSetParaLight3 = 0x15c5e0, kAfterPlightUpdateParaLights2 = 0x15c5f4, kAfterViewSetTOD3 = 0x15c608, kAfterHoserGetHoserInfo2 = 0x15c610, kAfterMathfCopyMatrixNotAligned4 = 0x15c6dc, kAfterViewSetBgColor4 = 0x15c718, kAfterFogSetFogParms4 = 0x15c738, kAfterViewSetAmbient4 = 0x15c748, kAfterSetGravity4 = 0x15c754, kAfterSetDefaultGroundHeight4 = 0x15c760, kAfterPlightSetParaLight4 = 0x15c798, kAfterPlightUpdateParaLights3 = 0x15c7ac, kAfterViewSetTOD4 = 0x15c7c0, kAfterHoserGetHoserInfo3 = 0x15c7c8, kAfterMathfCopyMatrixNotAligned5 = 0x15c89c, kAfterViewSetBgColor5 = 0x15c8d8, kAfterFogSetFogParms5 = 0x15c8f8, kAfterViewSetAmbient5 = 0x15c908, kAfterSetGravity5 = 0x15c914, kAfterSetDefaultGroundHeight5 = 0x15c920, kAfterPlightSetParaLight5 = 0x15c958, kAfterPlightUpdateParaLights4 = 0x15c96c, kAfterViewSetTOD5 = 0x15c980, kAfterHoserGetHoserInfo4 = 0x15c988, kAfterLoad = 0x15c9c8, kV10Player = 0x15c188, kV10Light = 0x15c250, kV11Player = 0x15c330, kV11Light = 0x15c3f8, kV11Hoser = 0x15c45c, kV12Player = 0x15c4e8, kV12Light = 0x15c5b0, kV12Hoser = 0x15c614, kV13Player = 0x15c6a0, kV13Light = 0x15c768, kV13Hoser = 0x15c7cc, kV14Player = 0x15c860, kV14Light = 0x15c928, kV14Hoser = 0x15c98c, kNotV10 = 0x15c2d8, kNotV11 = 0x15c498, kNotV12 = 0x15c650, kNotV13 = 0x15c808, kUnknownVersion = 0x15c9d0, kFinish = 0x15c9d4
     };
+    const RegVar moreLights{call, v0}; // v0, role 11,27,42,57,73
+    const RegVar hoserDest{call, v0}; // v0, role 30,45,60,76
+    const RegVar hoserSource{call, v1}; // v1, role 23,36,49,62
     const RegVar resetBuffer{call, s0}; // s0, role 1
     const RegVar positionCursor{call, s1}; // s1, role 1,2,5,6,9,10,13,14,17,18
     const RegVar redAt{call, s1}; // s1, role 3,4,7,8,11,12,15,16,19,20
@@ -858,8 +865,8 @@ v10Light:
     redAt = redAt + 0x14;
     if (call.callGuest(8, kPlightSetParaLight, kAfterPlightSetParaLight1)) return;
 afterPlightSetParaLight1:
-    call.leave(v0, static_cast<int64_t>(lightIndex.full()) < 3);
-    if (call.reg64(v0) != 0)
+    moreLights = static_cast<int64_t>(lightIndex.full()) < 3;
+    if (moreLights.full() != 0)
     {
         f[12] = call.read<uint32_t>(redAt);
         if (call.checkpoint(32, kV10Light)) return;
@@ -1009,8 +1016,8 @@ v11Light:
     redAt = redAt + 0x14;
     if (call.callGuest(8, kPlightSetParaLight, kAfterPlightSetParaLight2)) return;
 afterPlightSetParaLight2:
-    call.leave(v0, static_cast<int64_t>(lightIndex.full()) < 3);
-    if (call.reg64(v0) != 0)
+    moreLights = static_cast<int64_t>(lightIndex.full()) < 3;
+    if (moreLights.full() != 0)
     {
         f[12] = call.read<uint32_t>(redAt);
         if (call.checkpoint(32, kV11Light)) return;
@@ -1024,22 +1031,22 @@ afterPlightUpdateParaLights1:
 afterViewSetTOD2:
      if (call.callGuest(8, kHoserGetHoserInfo, kAfterHoserGetHoserInfo1)) return;
 afterHoserGetHoserInfo1:
-    call.leave(v1, as<ResetOldStyleReadFrame>(call.sp())->hoserSourceV11);
+    hoserSource = as<ResetOldStyleReadFrame>(call.sp())->hoserSourceV11;
     while (true)
     {
 v11Hoser:
         {
-            const uint64_t hoserWord0V11 = call.read<uint64_t>(call.reg(v1)); // block copy
-            const uint64_t hoserWord8V11 = call.read<uint64_t>(call.reg(v1) + 8); // block copy
-            const uint64_t hoserWord16V11 = call.read<uint64_t>(call.reg(v1) + 0x10); // block copy
-            const uint64_t hoserWord24V11 = call.read<uint64_t>(call.reg(v1) + 0x18); // block copy
-            call.write<uint64_t>(call.reg(v0), hoserWord0V11); // block copy
-            call.write<uint64_t>(call.reg(v0) + 8, hoserWord8V11); // block copy
-            call.write<uint64_t>(call.reg(v0) + 0x10, hoserWord16V11); // block copy
-            call.write<uint64_t>(call.reg(v0) + 0x18, hoserWord24V11); // block copy
+            const uint64_t hoserWord0V11 = call.read<uint64_t>(hoserSource); // block copy
+            const uint64_t hoserWord8V11 = call.read<uint64_t>(hoserSource + 8); // block copy
+            const uint64_t hoserWord16V11 = call.read<uint64_t>(hoserSource + 0x10); // block copy
+            const uint64_t hoserWord24V11 = call.read<uint64_t>(hoserSource + 0x18); // block copy
+            call.write<uint64_t>(hoserDest, hoserWord0V11); // block copy
+            call.write<uint64_t>(hoserDest + 8, hoserWord8V11); // block copy
+            call.write<uint64_t>(hoserDest + 0x10, hoserWord16V11); // block copy
+            call.write<uint64_t>(hoserDest + 0x18, hoserWord24V11); // block copy
             hoserEndV11 = as<ResetOldStyleReadFrame>(call.sp())->hoserEndV11;
-            nextHoserSourceV11 = call.reg(v1) + 0x20;
-            const uint32_t nextHoserDestV11 = call.reg(v0) + 0x20;
+            nextHoserSourceV11 = hoserSource + 0x20;
+            const uint32_t nextHoserDestV11 = hoserDest + 0x20;
             call.leave(v0, nextHoserDestV11);
             call.leave(v1, nextHoserSourceV11);
             call.leave64(a0, hoserWord16V11);
@@ -1174,8 +1181,8 @@ v12Light:
     redAt = redAt + 0x14;
     if (call.callGuest(8, kPlightSetParaLight, kAfterPlightSetParaLight3)) return;
 afterPlightSetParaLight3:
-    call.leave(v0, static_cast<int64_t>(lightIndex.full()) < 3);
-    if (call.reg64(v0) != 0)
+    moreLights = static_cast<int64_t>(lightIndex.full()) < 3;
+    if (moreLights.full() != 0)
     {
         f[12] = call.read<uint32_t>(redAt);
         if (call.checkpoint(32, kV12Light)) return;
@@ -1189,22 +1196,22 @@ afterPlightUpdateParaLights2:
 afterViewSetTOD3:
      if (call.callGuest(8, kHoserGetHoserInfo, kAfterHoserGetHoserInfo2)) return;
 afterHoserGetHoserInfo2:
-    call.leave(v1, as<ResetOldStyleReadFrame>(call.sp())->hoserSourceV12);
+    hoserSource = as<ResetOldStyleReadFrame>(call.sp())->hoserSourceV12;
     while (true)
     {
 v12Hoser:
         {
-            const uint64_t hoserWord0V12 = call.read<uint64_t>(call.reg(v1)); // block copy
-            const uint64_t hoserWord8V12 = call.read<uint64_t>(call.reg(v1) + 8); // block copy
-            const uint64_t hoserWord16V12 = call.read<uint64_t>(call.reg(v1) + 0x10); // block copy
-            const uint64_t hoserWord24V12 = call.read<uint64_t>(call.reg(v1) + 0x18); // block copy
-            call.write<uint64_t>(call.reg(v0), hoserWord0V12); // block copy
-            call.write<uint64_t>(call.reg(v0) + 8, hoserWord8V12); // block copy
-            call.write<uint64_t>(call.reg(v0) + 0x10, hoserWord16V12); // block copy
-            call.write<uint64_t>(call.reg(v0) + 0x18, hoserWord24V12); // block copy
+            const uint64_t hoserWord0V12 = call.read<uint64_t>(hoserSource); // block copy
+            const uint64_t hoserWord8V12 = call.read<uint64_t>(hoserSource + 8); // block copy
+            const uint64_t hoserWord16V12 = call.read<uint64_t>(hoserSource + 0x10); // block copy
+            const uint64_t hoserWord24V12 = call.read<uint64_t>(hoserSource + 0x18); // block copy
+            call.write<uint64_t>(hoserDest, hoserWord0V12); // block copy
+            call.write<uint64_t>(hoserDest + 8, hoserWord8V12); // block copy
+            call.write<uint64_t>(hoserDest + 0x10, hoserWord16V12); // block copy
+            call.write<uint64_t>(hoserDest + 0x18, hoserWord24V12); // block copy
             hoserEndV12 = as<ResetOldStyleReadFrame>(call.sp())->hoserEndV12;
-            nextHoserSourceV12 = call.reg(v1) + 0x20;
-            const uint32_t nextHoserDestV12 = call.reg(v0) + 0x20;
+            nextHoserSourceV12 = hoserSource + 0x20;
+            const uint32_t nextHoserDestV12 = hoserDest + 0x20;
             call.leave(v0, nextHoserDestV12);
             call.leave(v1, nextHoserSourceV12);
             call.leave64(a0, hoserWord16V12);
@@ -1338,8 +1345,8 @@ v13Light:
     redAt = redAt + 0x14;
     if (call.callGuest(8, kPlightSetParaLight, kAfterPlightSetParaLight4)) return;
 afterPlightSetParaLight4:
-    call.leave(v0, static_cast<int64_t>(lightIndex.full()) < 3);
-    if (call.reg64(v0) != 0)
+    moreLights = static_cast<int64_t>(lightIndex.full()) < 3;
+    if (moreLights.full() != 0)
     {
         f[12] = call.read<uint32_t>(redAt);
         if (call.checkpoint(32, kV13Light)) return;
@@ -1353,22 +1360,22 @@ afterPlightUpdateParaLights3:
 afterViewSetTOD4:
      if (call.callGuest(8, kHoserGetHoserInfo, kAfterHoserGetHoserInfo3)) return;
 afterHoserGetHoserInfo3:
-    call.leave(v1, as<ResetOldStyleReadFrame>(call.sp())->hoserSourceV13);
+    hoserSource = as<ResetOldStyleReadFrame>(call.sp())->hoserSourceV13;
     while (true)
     {
 v13Hoser:
         {
-            const uint64_t hoserWord0V13 = call.read<uint64_t>(call.reg(v1)); // block copy
-            const uint64_t hoserWord8V13 = call.read<uint64_t>(call.reg(v1) + 8); // block copy
-            const uint64_t hoserWord16V13 = call.read<uint64_t>(call.reg(v1) + 0x10); // block copy
-            const uint64_t hoserWord24V13 = call.read<uint64_t>(call.reg(v1) + 0x18); // block copy
-            call.write<uint64_t>(call.reg(v0), hoserWord0V13); // block copy
-            call.write<uint64_t>(call.reg(v0) + 8, hoserWord8V13); // block copy
-            call.write<uint64_t>(call.reg(v0) + 0x10, hoserWord16V13); // block copy
-            call.write<uint64_t>(call.reg(v0) + 0x18, hoserWord24V13); // block copy
+            const uint64_t hoserWord0V13 = call.read<uint64_t>(hoserSource); // block copy
+            const uint64_t hoserWord8V13 = call.read<uint64_t>(hoserSource + 8); // block copy
+            const uint64_t hoserWord16V13 = call.read<uint64_t>(hoserSource + 0x10); // block copy
+            const uint64_t hoserWord24V13 = call.read<uint64_t>(hoserSource + 0x18); // block copy
+            call.write<uint64_t>(hoserDest, hoserWord0V13); // block copy
+            call.write<uint64_t>(hoserDest + 8, hoserWord8V13); // block copy
+            call.write<uint64_t>(hoserDest + 0x10, hoserWord16V13); // block copy
+            call.write<uint64_t>(hoserDest + 0x18, hoserWord24V13); // block copy
             hoserEndV13 = as<ResetOldStyleReadFrame>(call.sp())->hoserEndV13;
-            nextHoserSourceV13 = call.reg(v1) + 0x20;
-            const uint32_t nextHoserDestV13 = call.reg(v0) + 0x20;
+            nextHoserSourceV13 = hoserSource + 0x20;
+            const uint32_t nextHoserDestV13 = hoserDest + 0x20;
             call.leave(v0, nextHoserDestV13);
             call.leave(v1, nextHoserSourceV13);
             call.leave64(a0, hoserWord16V13);
@@ -1504,8 +1511,8 @@ v14Light:
     redAt = redAt + 0x14;
     if (call.callGuest(8, kPlightSetParaLight, kAfterPlightSetParaLight5)) return;
 afterPlightSetParaLight5:
-    call.leave(v0, static_cast<int64_t>(lightIndex.full()) < 3);
-    if (call.reg64(v0) != 0)
+    moreLights = static_cast<int64_t>(lightIndex.full()) < 3;
+    if (moreLights.full() != 0)
     {
         f[12] = call.read<uint32_t>(redAt);
         if (call.checkpoint(32, kV14Light)) return;
@@ -1519,22 +1526,22 @@ afterPlightUpdateParaLights4:
 afterViewSetTOD5:
      if (call.callGuest(8, kHoserGetHoserInfo, kAfterHoserGetHoserInfo4)) return;
 afterHoserGetHoserInfo4:
-    call.leave(v1, as<ResetOldStyleReadFrame>(call.sp())->hoserSourceV14);
+    hoserSource = as<ResetOldStyleReadFrame>(call.sp())->hoserSourceV14;
     while (true)
     {
 v14Hoser:
         {
-            const uint64_t hoserWord0V14 = call.read<uint64_t>(call.reg(v1)); // block copy
-            const uint64_t hoserWord8V14 = call.read<uint64_t>(call.reg(v1) + 8); // block copy
-            const uint64_t hoserWord16V14 = call.read<uint64_t>(call.reg(v1) + 0x10); // block copy
-            const uint64_t hoserWord24V14 = call.read<uint64_t>(call.reg(v1) + 0x18); // block copy
-            call.write<uint64_t>(call.reg(v0), hoserWord0V14); // block copy
-            call.write<uint64_t>(call.reg(v0) + 8, hoserWord8V14); // block copy
-            call.write<uint64_t>(call.reg(v0) + 0x10, hoserWord16V14); // block copy
-            call.write<uint64_t>(call.reg(v0) + 0x18, hoserWord24V14); // block copy
+            const uint64_t hoserWord0V14 = call.read<uint64_t>(hoserSource); // block copy
+            const uint64_t hoserWord8V14 = call.read<uint64_t>(hoserSource + 8); // block copy
+            const uint64_t hoserWord16V14 = call.read<uint64_t>(hoserSource + 0x10); // block copy
+            const uint64_t hoserWord24V14 = call.read<uint64_t>(hoserSource + 0x18); // block copy
+            call.write<uint64_t>(hoserDest, hoserWord0V14); // block copy
+            call.write<uint64_t>(hoserDest + 8, hoserWord8V14); // block copy
+            call.write<uint64_t>(hoserDest + 0x10, hoserWord16V14); // block copy
+            call.write<uint64_t>(hoserDest + 0x18, hoserWord24V14); // block copy
             hoserEndV14 = as<ResetOldStyleReadFrame>(call.sp())->hoserEndV14;
-            nextHoserSourceV14 = call.reg(v1) + 0x20;
-            const uint32_t nextHoserDestV14 = call.reg(v0) + 0x20;
+            nextHoserSourceV14 = hoserSource + 0x20;
+            const uint32_t nextHoserDestV14 = hoserDest + 0x20;
             call.leave(v0, nextHoserDestV14);
             call.leave(v1, nextHoserSourceV14);
             call.leave64(a0, hoserWord8V14);

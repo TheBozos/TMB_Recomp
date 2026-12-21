@@ -131,6 +131,15 @@ TMB_ROUTINE(0x1559e8, "ChangePickupsByTypeEntry__7Pickupsii", calls, none)
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10
     };
     constexpr uint32_t kNext = 0x155a30;
+    const RegVar entryOffset{call, v0}; // v0, role 1
+    const RegVar typeCount{call, v0}; // v0, role 4
+    const RegVar matchedSlotAt{call, v0}; // v0, role 6
+    const RegVar typeCountAt{call, v1}; // v1, role 4
+    const RegVar rowOffset{call, v1}; // v1, role 5
+    const RegVar fromEntry{call, a1}; // a1, role 0
+    const RegVar toEntry{call, a2}; // a2, role 0
+    const RegVar kindOffset{call, t0}; // t0, role 1
+    const RegVar countKindOffset{call, t2}; // t2, role 1
     const RegVar byTypeLists{call, a0}; // a0
     const RegVar listPosition{call, a3}; // a3
     const RegVar typeCountBase{call, t1}; // t1
@@ -149,9 +158,9 @@ TMB_ROUTINE(0x1559e8, "ChangePickupsByTypeEntry__7Pickupsii", calls, none)
         call.leave(v1, 0xc);
         typeCountBase = self + 0x2114;
         // type: t1 Pickups 0x2114
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), 0xc));
+        entryOffset.setFull(bozo::mult(ctx->hi, ctx->lo, fromEntry, 0xc));
         {
-            const uint32_t pickupSlot = call.reg(v0) + self;
+            const uint32_t pickupSlot = entryOffset + self;
             // type: pickupSlot PickupSlot -0x44
             const uint32_t kind = as<PickupSlot>(pickupSlot + 0x44)->kind;
             const uint32_t typeOffset = kind << 2;
@@ -160,8 +169,8 @@ TMB_ROUTINE(0x1559e8, "ChangePickupsByTypeEntry__7Pickupsii", calls, none)
             call.leave(v0, byTypeCountAt);
             call.leave(v1, byTypeCount);
             listPosition = 0;
-            call.leave(t0, typeOffset);
-            call.leave(t2, typeOffset);
+            kindOffset = typeOffset;
+            countKindOffset = typeOffset;
         }
         if (static_cast<int32_t>(byTypeCount) <= 0)
             return;
@@ -169,35 +178,35 @@ TMB_ROUTINE(0x1559e8, "ChangePickupsByTypeEntry__7Pickupsii", calls, none)
     }
     // type: a0 Pickups 0x530
     {
-        byTypeListAt = byTypeLists + call.reg(t0);
+        byTypeListAt = byTypeLists + kindOffset;
         byTypeList = element<&Pickups::byTypeList>(byTypeListAt);
         call.leave(v0, byTypeList);
         call.leave(v1, byTypeListAt);
     }
-    if (wide(byTypeList) == call.reg64(a1))
+    if (wide(byTypeList) == fromEntry.full())
     {
-        element<&Pickups::byTypeList>(byTypeListAt) = call.reg(a2);
+        element<&Pickups::byTypeList>(byTypeListAt) = toEntry;
         return;
     }
-    call.leave(v1, typeCountBase + call.reg(t2));
+    typeCountAt = typeCountBase + countKindOffset;
 next:
     listPosition = listPosition + 1;
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    typeCount = call.read<uint32_t>(typeCountAt);
     {
-        const bool more = static_cast<int32_t>(listPosition) < static_cast<int32_t>(call.reg(v0));
+        const bool more = static_cast<int32_t>(listPosition) < static_cast<int32_t>(typeCount);
         call.leave(v0, 0x44);
         if (!more)
             return;
     }
-    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, listPosition, call.reg(v0)));
+    rowOffset.setFull(bozo::mult(ctx->hi, ctx->lo, listPosition, call.reg(v0)));
     {
-        const uint32_t listEntryAt = byTypeLists + call.reg(v1) + call.reg(t0);
+        const uint32_t listEntryAt = byTypeLists + rowOffset + kindOffset;
         listEntry = call.read<uint32_t>(listEntryAt);
-        call.leave(v0, listEntryAt);
+        matchedSlotAt = listEntryAt;
     }
     {
-        const bool other = wide(listEntry) != call.reg64(a1);
-        call.leave(v1, typeCountBase + call.reg(t2));
+        const bool other = wide(listEntry) != fromEntry.full();
+        call.leave(v1, typeCountBase + countKindOffset);
         if (other)
         {
             if (call.checkpoint(32, kNext))
@@ -205,7 +214,7 @@ next:
             goto next;
         }
     }
-    call.write<uint32_t>(call.reg(v0), call.reg(a2));
+    call.write<uint32_t>(matchedSlotAt, toEntry);
 }
 TMB_RESUMES(0x1559e8, 0x155a30u);
 
@@ -230,6 +239,19 @@ TMB_ROUTINE(0x1558b0, "RemovePickupsByTypeEntry__7Pickupsi", calls, none)
     {
         kFind = 0x1558f0, kShift = 0x155930
     };
+    const RegVar reducedCount{call, v0}; // v0, role 7,9
+    const RegVar entryOffset{call, v1}; // v1, role 1
+    const RegVar countAt{call, v1}; // v1, role 6,8
+    const RegVar typeLists{call, a0}; // a0, role 1
+    const RegVar rowOffset{call, a1}; // a1, role 1
+    const RegVar kindOffset{call, a2}; // a2, role 1
+    const RegVar searchPosition{call, a3}; // a3, role 1
+    const RegVar shiftRowOffset{call, a3}; // a3, role 2
+    const RegVar shiftPosition{call, t1}; // t1, role 2
+    const RegVar removedEntry{call, t2}; // t2, role 1
+    const RegVar listsBase{call, t2}; // t2, role 2
+    const RegVar finalKindOffset{call, t4}; // t4, role 1
+    const RegVar countsAt{call, t5}; // t5, role 1
     const RegVar typeByteOffset{call, t0}; // t0
     const RegVar typeCountBase{call, t3}; // t3
     auto *ctx = call.ctx;
@@ -247,12 +269,12 @@ TMB_ROUTINE(0x1558b0, "RemovePickupsByTypeEntry__7Pickupsi", calls, none)
     {
         const uint32_t self = call.reg(a0);
         call.leave(v0, 0xc);
-        call.move(t2, a1);
-        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(t2), 0xc));
+        removedEntry.setFull(call.reg64(a1));
+        entryOffset.setFull(bozo::mult(ctx->hi, ctx->lo, removedEntry, 0xc));
         {
             const uint32_t byTypeCountAt = self + offsetof(Pickups, byTypeCount[0]);
             // type: byTypeCountAt Pickups 0x2114
-            const uint32_t pickupSlot = call.reg(v1) + self;
+            const uint32_t pickupSlot = entryOffset + self;
             // type: pickupSlot PickupSlot -0x44
             const uint32_t kind = as<PickupSlot>(pickupSlot + 0x44)->kind;
             const uint32_t typeOffset = kind << 2;
@@ -260,53 +282,53 @@ TMB_ROUTINE(0x1558b0, "RemovePickupsByTypeEntry__7Pickupsi", calls, none)
             byTypeCount = element<&Pickups::byTypeCount>(typeCountAt);
             call.leave(v0, typeCountAt);
             call.leave(v1, byTypeCount);
-            call.leave(a3, 0);
+            searchPosition = 0;
             call.leave(t1, typeOffset);
             typeCountBase = byTypeCountAt;
-            call.leave(t4, typeOffset);
-            call.leave(t5, byTypeCountAt);
+            finalKindOffset = typeOffset;
+            countsAt = byTypeCountAt;
         }
         if (static_cast<int32_t>(byTypeCount) <= 0)
             goto last;
-        call.leave(a0, self + 0x530);
+        typeLists = self + 0x530;
         call.leave(v0, 0x44);
     }
 find:
-    call.move(a2, t1);
-    call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(a3), call.reg(v0)));
+    kindOffset.setFull(call.reg64(t1));
+    rowOffset.setFull(bozo::mult(ctx->hi, ctx->lo, searchPosition, call.reg(v0)));
     {
-        const uint32_t listEntryAt = call.reg(a0) + call.reg(a2) + call.reg(a1);
+        const uint32_t listEntryAt = typeLists + kindOffset + rowOffset;
         listEntry = call.read<uint32_t>(listEntryAt);
-        const uint64_t typeOffsetSaved = call.reg64(a2);
+        const uint64_t typeOffsetSaved = kindOffset.full();
         call.leave(v0, listEntryAt);
         call.leave(v1, listEntry);
         typeByteOffset.setFull(typeOffsetSaved);
     }
-    if (wide(listEntry) != call.reg64(t2))
+    if (wide(listEntry) != removedEntry.full())
         goto miss;
     {
-        const uint32_t typeCountAt2 = typeCountBase + call.reg(a2);
-        positionFound = call.reg64(a3);
+        const uint32_t typeCountAt2 = typeCountBase + kindOffset;
+        positionFound = searchPosition.full();
         lastPosition = element<&Pickups::byTypeCount>(typeCountAt2) - 1;
         call.leave(v1, typeCountAt2);
-        call.leave64(t1, positionFound);
+        shiftPosition.setFull(positionFound);
     }
     {
         const bool more = static_cast<int32_t>(static_cast<uint32_t>(positionFound)) < static_cast<int32_t>(lastPosition);
         call.leave(v0, more);
-        call.move(t2, a0);
+        listsBase.setFull(call.reg64(a0));
         if (!more)
             goto last;
     }
-    call.move(a3, a1);
+    shiftRowOffset.setFull(call.reg64(a1));
 shift:
     {
-        const uint32_t nextRowOffset = call.reg(a3) + 0x44;
-        const uint32_t listSlotAt = call.reg(t2) + typeByteOffset + call.reg(a3);
-        const uint32_t nextSlotAt = call.reg(t2) + typeByteOffset + nextRowOffset;
+        const uint32_t nextRowOffset = shiftRowOffset + 0x44;
+        const uint32_t listSlotAt = listsBase + typeByteOffset + shiftRowOffset;
+        const uint32_t nextSlotAt = listsBase + typeByteOffset + nextRowOffset;
         const uint32_t byTypeList = element<&Pickups::byTypeList>(nextSlotAt);
-        const uint32_t typeCountAtShift = call.reg(t5) + typeByteOffset;
-        nextShiftPosition = call.reg(t1) + 1;
+        const uint32_t typeCountAtShift = countsAt + typeByteOffset;
+        nextShiftPosition = shiftPosition + 1;
         call.write<uint32_t>(listSlotAt, byTypeList);
         shiftLimit = element<&Pickups::byTypeCount>(typeCountAtShift) - 1;
         call.leave(v1, typeCountAtShift);
@@ -326,9 +348,9 @@ shift:
             goto shift;
         }
     }
-    call.leave(v1, typeCountBase + call.reg(t4));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)) - 1);
-    call.write<uint32_t>(call.reg(v1), call.reg(v0));
+    countAt = typeCountBase + finalKindOffset;
+    reducedCount = call.read<uint32_t>(countAt) - 1;
+    call.write<uint32_t>(countAt, reducedCount);
     return;
 miss:
     {
@@ -349,9 +371,9 @@ miss:
         }
     }
 last:
-    call.leave(v1, typeCountBase + call.reg(t4));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)) - 1);
-    call.write<uint32_t>(call.reg(v1), call.reg(v0));
+    countAt = typeCountBase + finalKindOffset;
+    reducedCount = call.read<uint32_t>(countAt) - 1;
+    call.write<uint32_t>(countAt, reducedCount);
 }
 TMB_RESUMES(0x1558b0, 0x1558f0u, 0x155930u);
 

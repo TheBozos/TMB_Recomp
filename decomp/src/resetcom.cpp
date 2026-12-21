@@ -370,6 +370,7 @@ TMB_ROUTINE(0x1ec920, "write__8resetcomPc", calls, none)
     {
         kFptodp = 0x219b38, kAfterFptodp1 = 0x1ec9a8, kAfterFptodp2 = 0x1ec9b4, kAfterWriteKeys = 0x1ec97c
     };
+    const RegVar keyBytes{call, v0}; // v0, role 2
     const RegVar thisReset{call, s2}; // s2, role 1
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -423,9 +424,9 @@ TMB_ROUTINE(0x1ec920, "write__8resetcomPc", calls, none)
 afterWriteKeys:
     {
         f[12] = as<ResetCom>(call.reg(s0))->version;
-        const uint32_t endKeyOffset = call.reg(v0) + 0xc;
+        const uint32_t endKeyOffset = keyBytes + 0xc;
         const uint32_t resetKey = thisReset + endKeyOffset;
-        const uint32_t fileSize = call.reg(v0) + 0x14;
+        const uint32_t fileSize = keyBytes + 0x14;
         // type: resetKey ResetKey
         as<ResetKey>(resetKey)->size = 8u;
         as<ResetKey>(resetKey)->type = 1u;
@@ -472,6 +473,11 @@ TMB_ROUTINE(0x1ec9e0, "readKey__8resetcomPc", calls, none)
     {
         kFogSetFogParms = 0x1c3bf0, kHoserInfoInit = 0x1d5c08, kHoserGetHoserInfo = 0x1d6198, kPlightUpdateParaLights = 0x1ebc00, kPlightSetParaLight = 0x1ebec0, kViewSetTOD = 0x1fd168, kViewSetBgColor = 0x1fd950, kViewSetAmbient = 0x1fdef8, kAfterViewSetBgColor = 0x1eca48, kAfterViewSetAmbient = 0x1eca60, kAfterFogSetFogParms = 0x1eca88, kAfterPlightSetParaLight = 0x1ecae0, kAfterPlightUpdateParaLights = 0x1ecaf4, kAfterViewSetTOD = 0x1ecb10, kAfterHoserGetHoserInfo1 = 0x1ecb20, kAfterHoserGetHoserInfo2 = 0x1ecb68, kAfterHoserGetHoserInfo3 = 0x1ecb7c, kAfterHoserInfoInit = 0x1ecb84, kNextLight = 0x1ecab0, kCopyHoser = 0x1ecb2c, kBgColor = 0x1eca34, kAmbient = 0x1eca50, kFog = 0x1eca68, kParaLights = 0x1eca90, kTimeOfDay = 0x1ecafc, kHoserInfo = 0x1ecb18, kFinish = 0x1ecb88
     };
+    const RegVar moreLights{call, v0}; // v0, role 8
+    const RegVar hoserSource{call, v0}; // v0, role 12
+    const RegVar hoserInfoAt{call, v0}; // v0, role 14
+    const RegVar hoserDest{call, v1}; // v1, role 11
+    const RegVar hoserEnd{call, a0}; // a0, role 13
     const RegVar keyAt{call, s0}; // s0, role 1
     const RegVar lightIndex{call, s4}; // s4, role 1,2
     const RegVar field20At{call, s1}; // s1
@@ -619,8 +625,8 @@ nextLight:
     lightRedCursor = redCursor;
     if (call.callGuest(8, kPlightSetParaLight, kAfterPlightSetParaLight)) return;
 afterPlightSetParaLight:
-    call.leave(v0, static_cast<int64_t>(lightIndex.full()) < 3);
-    if (call.reg64(v0) != 0)
+    moreLights = static_cast<int64_t>(lightIndex.full()) < 3;
+    if (moreLights.full() != 0)
     {
         f[12] = call.read<uint32_t>(lightRedCursor);
         if (call.checkpoint(32, kNextLight)) return;
@@ -642,23 +648,23 @@ afterViewSetTOD:
 hoserInfo:
      if (call.callGuest(8, kHoserGetHoserInfo, kAfterHoserGetHoserInfo1)) return;
 afterHoserGetHoserInfo1:
-    call.move(v1, v0);
-    call.leave(a0, call.reg(s0) + 0x1350);
-    call.leave(v0, call.reg(s0) + 0x10);
+    hoserDest.setFull(call.reg64(v0));
+    hoserEnd = call.reg(s0) + 0x1350;
+    hoserSource = call.reg(s0) + 0x10;
     while (true)
     {
 copyHoser:
         {
-            const uint64_t copyWord0 = call.read<uint64_t>(call.reg(v0)); // block copy
-            const uint64_t copyWord1 = call.read<uint64_t>(call.reg(v0) + 8); // block copy
-            const uint64_t copyWord2 = call.read<uint64_t>(call.reg(v0) + 0x10); // block copy
-            const uint64_t copyWord3 = call.read<uint64_t>(call.reg(v0) + 0x18); // block copy
-            call.write<uint64_t>(call.reg(v1), copyWord0); // block copy
-            call.write<uint64_t>(call.reg(v1) + 8, copyWord1); // block copy
-            call.write<uint64_t>(call.reg(v1) + 0x10, copyWord2); // block copy
-            call.write<uint64_t>(call.reg(v1) + 0x18, copyWord3); // block copy
-            nextSource = call.reg(v0) + 0x20;
-            const uint32_t nextDest = call.reg(v1) + 0x20;
+            const uint64_t copyWord0 = call.read<uint64_t>(hoserSource); // block copy
+            const uint64_t copyWord1 = call.read<uint64_t>(hoserSource + 8); // block copy
+            const uint64_t copyWord2 = call.read<uint64_t>(hoserSource + 0x10); // block copy
+            const uint64_t copyWord3 = call.read<uint64_t>(hoserSource + 0x18); // block copy
+            call.write<uint64_t>(hoserDest, copyWord0); // block copy
+            call.write<uint64_t>(hoserDest + 8, copyWord1); // block copy
+            call.write<uint64_t>(hoserDest + 0x10, copyWord2); // block copy
+            call.write<uint64_t>(hoserDest + 0x18, copyWord3); // block copy
+            nextSource = hoserSource + 0x20;
+            const uint32_t nextDest = hoserDest + 0x20;
             call.leave(v0, nextSource);
             call.leave(v1, nextDest);
             call.leave64(a1, copyWord0);
@@ -666,14 +672,14 @@ copyHoser:
             call.leave64(a3, copyWord2);
             call.leave64(t0, copyWord3);
         }
-        if (wide(nextSource) == call.reg64(a0))
+        if (wide(nextSource) == hoserEnd.full())
             break;
         if (call.checkpoint(32, kCopyHoser)) return;
     }
      if (call.callGuest(8, kHoserGetHoserInfo, kAfterHoserGetHoserInfo2)) return;
 afterHoserGetHoserInfo2:
     // type: v0 HoserInfo
-    settings = as<HoserInfo>(call.reg(v0))->settings[1];
+    settings = as<HoserInfo>(hoserInfoAt)->settings[1];
     call.leave(v1, settings);
     call.leave(a1, 0x1750);
     if (wide(settings) == 0)
@@ -713,6 +719,7 @@ TMB_ROUTINE(0x1ecbb0, "read__8resetcomPc", calls, none)
     {
         kFptodp = 0x219b38, kPrintf = 0x21d1c8, kAfterPrintf = 0x1ecd00, kAfterFptodp1 = 0x1ecd0c, kAfterFptodp2 = 0x1ecd1c, kNextKey = 0x1ecc88, kAfterOldStyleRead = 0x1ecc4c, kBelow1 = 0x1ecc54, kIsVersion2 = 0x1ecc60, kAfterReadKey = 0x1ecc9c, kCounted = 0x1ecca8, kNoKeys = 0x1ecccc, kEndKey = 0x1eccd0, kIllegalVersion = 0x1eccdc, kNotResetFile = 0x1eccec, kComplain = 0x1eccf8, kReport = 0x1ecd04
     };
+    const RegVar keyResult{call, v0}; // v0, role 5
     const RegVar keyAt{call, s0}; // s0, role 1,2
     const RegVar thisReset{call, s1}; // s1, role 1
     const RegVar bytesRead{call, s3}; // s3, role 1,2
@@ -832,7 +839,7 @@ isVersion2:
                     if (call.callGuest(8, target, 0x1ecc9c, {argIn(a0, thisReset + static_cast<uint32_t>(readKeyDelta))})) return;
                 }
             afterReadKey:
-                if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+                if (static_cast<int64_t>(keyResult.full()) <= 0)
                 {
                     call.leave(s5, call.reg(s5) + 1);
                 }
@@ -949,6 +956,7 @@ TMB_ROUTINE(0x1ecd70, "update__8resetcom", calls, none)
     {
         kFileReadf = 0x1c21d0, kFileWritef = 0x1c2480, kWrite = 0x1ec920, kRead = 0x1ecbb0, kPrintf = 0x21d1c8, kSprintf = 0x21d6f0, kAfterSprintf1 = 0x1ecdec, kAfterSprintf2 = 0x1ece0c, kAfterFileReadf = 0x1ece28, kAfterPrintf1 = 0x1ece3c, kAfterRead = 0x1ece4c, kAfterPrintf2 = 0x1ece78, kAfterWrite = 0x1ece84, kAfterFileWritef = 0x1ece94, kNotMdr = 0x1ecdb0, kNotRst = 0x1ecdcc, kMakePath = 0x1ecde0, kDefaultRst = 0x1ecdf4, kPathMade = 0x1ece10, kReadIt = 0x1ece44, kReadDone = 0x1ece50, kCheckWrite = 0x1ece60, kFinish = 0x1ece98, kClose = 0x1ece9c
     };
+    const RegVar bytesRead{call, v0}; // v0, role 8
     const RegVar thisReset{call, s0}; // s0, role 1
     const RegVar nameText{call, s1}; // s1, role 1,2,3,4
     const RegVar pathText{call, s2}; // s2, role 1,2,3
@@ -1074,7 +1082,7 @@ pathMade:
     }
     if (call.callGuest(8, kFileReadf, kAfterFileReadf, {argIn(a1, as<ResetObj>(self)->buffer), argIn64(a0, pathText.full())})) return;
 afterFileReadf:
-    if (static_cast<int64_t>(call.reg64(v0)) >= 0)
+    if (static_cast<int64_t>(bytesRead.full()) >= 0)
     {
         call.leave(a1, as<ResetObj>(self)->buffer);
     }
@@ -1262,6 +1270,7 @@ TMB_ROUTINE(0x1ecf20, "__tf8resetcom", calls, none)
     {
         kRttiuser = 0x21aeb0, kAfterRttiuser = 0x1ecf48
     };
+    const RegVar typeInfoBuilt{call, v0}; // v0, role 1
     const auto finish = [&] { call.close64(0x20, {{s0, 0}}); };
     switch (call.from)
     {
@@ -1273,10 +1282,10 @@ TMB_ROUTINE(0x1ecf20, "__tf8resetcom", calls, none)
         return;
     }
     call.open64(0x20, {{s0, 0}});
-    call.leave(v0, call.read<uint32_t>(sym::o__ti8resetcom));
+    typeInfoBuilt = call.read<uint32_t>(sym::o__ti8resetcom);
     call.leave(s0, sym::o__ti8resetcom);
     as<Ctor4Frame>(call.sp())->savedRa = call.reg64(ra);
-    if (call.reg64(v0) == 0)
+    if (typeInfoBuilt.full() == 0)
     {
         {
             const uint64_t typeInfo = call.reg64(s0);

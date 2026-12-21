@@ -54,6 +54,9 @@ TMB_ROUTINE(0x15e320, "shadowRestoreVp__7Vehicle", calls, none)
     {
         kCopy = 0x15e350, kSlotSize = 0x140
     };
+    const RegVar vpSource{call, v1}; // v1, role 1,2
+    const RegVar quadsLeft{call, a0}; // a0, role 3,5
+    const RegVar nodeDest{call, a1}; // a1, role 3,4
     if (call.from == 0)
     {
         {
@@ -71,20 +74,20 @@ TMB_ROUTINE(0x15e320, "shadowRestoreVp__7Vehicle", calls, none)
         const uint32_t offset = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, slot, kSlotSize));
         call.leave(v0, sym::shadowVpCopy);
         call.leave(a0, 0x13);
-        call.leave(v1, offset + sym::shadowVpCopy);
+        vpSource = offset + sym::shadowVpCopy;
     }
     else if (call.from != kCopy)
         return;
     for (;;)
     {
         alignas(16) uint8_t q[16];
-        tmb::decomp::lifted::ld128(call, call.reg(v1), q);
+        tmb::decomp::lifted::ld128(call, vpSource, q);
         call.leaveQuad(v0, q);
-        call.leave(a0, call.reg(a0) - 1);
-        call.leave(v1, call.reg(v1) + 0x10);
-        tmb::decomp::lifted::st128(call, call.reg(a1), q);
-        call.leave(a1, call.reg(a1) + 0x10);
-        if (static_cast<int64_t>(call.reg64(a0)) < 0)
+        call.leave(a0, quadsLeft - 1);
+        call.leave(v1, vpSource + 0x10);
+        tmb::decomp::lifted::st128(call, nodeDest, q);
+        call.leave(a1, nodeDest + 0x10);
+        if (static_cast<int64_t>(quadsLeft.full()) < 0)
             break;
         if (call.checkpoint(32, kCopy))
             return;
@@ -107,6 +110,7 @@ TMB_ROUTINE(0x15e598, "shadow2ndOnOff__7Vehiclei", leaf, none)
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6
     };
     constexpr uint32_t kRocky = 0x1c0, kMinion = 0x1e0;
+    const RegVar enable{call, a1}; // a1, role 0
     call.move(a2, a0);
     const uint32_t self = call.reg(a2);
     const auto set = [&](uint32_t table) {
@@ -114,7 +118,7 @@ TMB_ROUTINE(0x15e598, "shadow2ndOnOff__7Vehiclei", leaf, none)
             const uint32_t tableBase = table;
             const uint32_t entryAt = (as<Vehicle>(self)->carId << 2) + table;
             const uint32_t shadowRocky = element<&GameData::shadowRocky>(entryAt);
-            as<HierCsPool>(shadowRocky)->drawMe = static_cast<uint8_t>(call.reg(a1));
+            as<HierCsPool>(shadowRocky)->drawMe = static_cast<uint8_t>(enable);
             call.leave(v0, entryAt);
             call.leave(v1, tableBase);
             call.leave(a0, shadowRocky);
@@ -153,6 +157,11 @@ TMB_ROUTINE(0x15de98, "shadowInit__7Vehicle", calls, none)
     {
         kPrintf21d1c8 = 0x21d1c8, kAfterReport = 0x15df18, kNextQuad = 0x15ded8
     };
+    const RegVar existingShadowCs{call, v0}; // v0, role 1
+    const RegVar vpOffset{call, v1}; // v1, role 2
+    const RegVar quadDest{call, v1}; // v1, role 4,5
+    const RegVar quadsLeft{call, a0}; // a0, role 3,5
+    const RegVar quadSource{call, a1}; // a1, role 2,3
     const RegVar thisVehicle{call, a2}; // a2
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -181,20 +190,20 @@ TMB_ROUTINE(0x15de98, "shadowInit__7Vehicle", calls, none)
         call.leave(sp, call.sp() + 0x10);
         return;
     }
-    call.leave(v0, as<Vehicle>(thisVehicle)->shadowCs);
+    existingShadowCs = as<Vehicle>(thisVehicle)->shadowCs;
     call.leave(a0, 0x140);
-    if (call.reg64(v0) == 0)
+    if (existingShadowCs.full() == 0)
     {
         call.leave(sp, call.sp() + 0x10);
         return;
     }
     call.leave(v1, as<Vehicle>(thisVehicle)->playerIndex);
     call.leave(v0, 0x250000);
-    call.leave(a1, as<hierobject>(call.reg(a1))->vuData);
-    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a0)));
+    quadSource = as<hierobject>(call.reg(a1))->vuData;
+    vpOffset.setFull(bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a0)));
     {
         // shadowVpCopy;
-        const uint32_t vpCopyAt = call.reg(v1) + sym::shadowVpCopy.address;
+        const uint32_t vpCopyAt = vpOffset + sym::shadowVpCopy.address;
         call.leave(v0, sym::shadowVpCopy.address);
         call.leave(v1, vpCopyAt);
         call.leave(a0, 0x13);
@@ -202,12 +211,12 @@ TMB_ROUTINE(0x15de98, "shadowInit__7Vehicle", calls, none)
     while (true)
     {
 nextQuad:
-        tmb::decomp::lifted::ld128(call, call.reg(a1), &call.ctx->r[v0]);
-        call.leave(a0, call.reg(a0) - 0x1);
-        call.leave(a1, call.reg(a1) + 0x10);
-        tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
-        call.leave(v1, call.reg(v1) + 0x10);
-        if (static_cast<int64_t>(call.reg64(a0)) < 0)
+        tmb::decomp::lifted::ld128(call, quadSource, &call.ctx->r[v0]);
+        call.leave(a0, quadsLeft - 0x1);
+        call.leave(a1, quadSource + 0x10);
+        tmb::decomp::lifted::st128(call, quadDest, &call.ctx->r[v0]);
+        call.leave(v1, quadDest + 0x10);
+        if (static_cast<int64_t>(quadsLeft.full()) < 0)
             break;
         if (call.checkpoint(32, kNextQuad)) return;
     }
@@ -266,6 +275,9 @@ TMB_ROUTINE(0x15e388, "shadowRockLoader2nd__7VehicleP9_hierhead", calls, none)
     {
         kDbGetCSForModel = 0x11ffb8, kHierSetCsDrawMe = 0x1d4f28, kMathfUnitMatrix = 0x1db098, kAfterDbGetCSForModel = 0x15e3bc, kAfterHierSetCsDrawMe = 0x15e450, kAfterMathfUnitMatrix = 0x15e468, kNextQuad = 0x15e418
     };
+    const RegVar quadDest{call, a0}; // a0, role 5,6
+    const RegVar quadSource{call, a1}; // a1, role 3,4
+    const RegVar quadsLeft{call, a2}; // a2, role 4,6
     const RegVar shadowRockyTable{call, s0}; // s0
     const RegVar hierNode{call, s1}; // s1
     const RegVar thisVehicle{call, s2}; // s2
@@ -337,18 +349,18 @@ TMB_ROUTINE(0x15e388, "shadowRockLoader2nd__7VehicleP9_hierhead", calls, none)
                 call.leave(v0, objSlotAt);
                 call.leave(v1, sym::shadow2ndCopy.address);
                 call.leave(a0, copyAt);
-                call.leave(a1, vuData);
+                quadSource = vuData;
                 call.leave(a2, 0x13);
             }
             while (true)
             {
         nextQuad:
-                tmb::decomp::lifted::ld128(call, call.reg(a1), &call.ctx->r[v0]);
-                call.leave(a2, call.reg(a2) - 0x1);
-                call.leave(a1, call.reg(a1) + 0x10);
-                tmb::decomp::lifted::st128(call, call.reg(a0), &call.ctx->r[v0]);
-                call.leave(a0, call.reg(a0) + 0x10);
-                if (static_cast<int64_t>(call.reg64(a2)) < 0)
+                tmb::decomp::lifted::ld128(call, quadSource, &call.ctx->r[v0]);
+                call.leave(a2, quadsLeft - 0x1);
+                call.leave(a1, quadSource + 0x10);
+                tmb::decomp::lifted::st128(call, quadDest, &call.ctx->r[v0]);
+                call.leave(a0, quadDest + 0x10);
+                if (static_cast<int64_t>(quadsLeft.full()) < 0)
                     break;
                 if (call.checkpoint(32, kNextQuad)) return;
             }
@@ -402,6 +414,9 @@ TMB_ROUTINE(0x15e490, "shadowMinion2nd__7VehicleP9_hierhead", calls, none)
     {
         kDbGetCSForModel = 0x11ffb8, kHierSetCsDrawMe = 0x1d4f28, kMathfUnitMatrix = 0x1db098, kAfterDbGetCSForModel = 0x15e4c4, kAfterHierSetCsDrawMe = 0x15e558, kAfterMathfUnitMatrix = 0x15e570, kNextQuad = 0x15e520
     };
+    const RegVar quadDest{call, a0}; // a0, role 5,6
+    const RegVar quadSource{call, a1}; // a1, role 3,4
+    const RegVar quadsLeft{call, a2}; // a2, role 4,6
     const RegVar shadowMinionTable{call, s0}; // s0
     const RegVar hierNode{call, s1}; // s1
     const RegVar thisVehicle{call, s2}; // s2
@@ -475,18 +490,18 @@ TMB_ROUTINE(0x15e490, "shadowMinion2nd__7VehicleP9_hierhead", calls, none)
                 call.leave(v0, objSlotAt);
                 call.leave(v1, sym::shadow2ndMinionCopy.address);
                 call.leave(a0, copyAt);
-                call.leave(a1, word4);
+                quadSource = word4;
                 call.leave(a2, 0x13);
             }
             while (true)
             {
         nextQuad:
-                tmb::decomp::lifted::ld128(call, call.reg(a1), &call.ctx->r[v0]);
-                call.leave(a2, call.reg(a2) - 0x1);
-                call.leave(a1, call.reg(a1) + 0x10);
-                tmb::decomp::lifted::st128(call, call.reg(a0), &call.ctx->r[v0]);
-                call.leave(a0, call.reg(a0) + 0x10);
-                if (static_cast<int64_t>(call.reg64(a2)) < 0)
+                tmb::decomp::lifted::ld128(call, quadSource, &call.ctx->r[v0]);
+                call.leave(a2, quadsLeft - 0x1);
+                call.leave(a1, quadSource + 0x10);
+                tmb::decomp::lifted::st128(call, quadDest, &call.ctx->r[v0]);
+                call.leave(a0, quadDest + 0x10);
+                if (static_cast<int64_t>(quadsLeft.full()) < 0)
                     break;
                 if (call.checkpoint(32, kNextQuad)) return;
             }
@@ -575,6 +590,14 @@ TMB_ROUTINE(0x15df38, "shadowUpdate__7Vehiclei", calls, none)
     {
         kHdHatTest = 0x1cec90, kTransform1da298 = 0x1da298, kMathfMulMatrix3x3 = 0x1da428, kMathfCopyVector = 0x1daf88, kMathfCopyMatrix = 0x1daff8, kAfterMathfMulMatrix3x3 = 0x15e018, kAfterHdHatTest1 = 0x15e17c, kAfterTransform = 0x15e1b8, kAfterHdHatTest2 = 0x15e200, kAfterMathfCopyVector = 0x15e2b0, kAfterMathfCopyMatrix = 0x15e2bc, kAfterHdHatTest3 = 0x15e2d0, kNextColumn = 0x15e070, kNextRow = 0x15e058, kNextVertex = 0x15e190
     };
+    const RegVar columnSource{call, v0}; // v0, role 8
+    const RegVar vpOffset{call, v1}; // v1, role 7
+    const RegVar columnDest{call, v1}; // v1, role 8
+    const RegVar vehicleState{call, v1}; // v1, role 11
+    const RegVar rowSource{call, a0}; // a0, role 7
+    const RegVar columnsLeft{call, a0}; // a0, role 8,9
+    const RegVar rowsRemaining{call, a2}; // a2, role 4
+    const RegVar rowDest{call, t0}; // t0, role 2
     const RegVar thisVehicle{call, s0}; // s0, role 1
     const RegVar shadowCsPool{call, s1}; // s1, role 2
     const RegVar shadowMatrixBase{call, s5}; // s5, role 1,2
@@ -695,17 +718,17 @@ copyMatrix:
     call.leave(a0, 0x140);
     call.leave(v0, 0x250000);
     shadowMatrixBase = call.sp() + offsetof(VehicleShadowUpdateFrame, shadowMatrix);
-    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), 0x140u));
+    vpOffset.setFull(bozo::mult(ctx->hi, ctx->lo, call.reg(v1), 0x140u));
     {
         // shadowVpCopy;
         const uint32_t shadowNode = as<Vehicle>(self)->shadowNode;
         const uint64_t shadowMatrixAt = shadowMatrixBase.full();
         const uint32_t shadowCs = as<Vehicle>(self)->shadowCs;
         const uint32_t carMatrixAt = self + 0xd0;
-        const uint32_t vpCopyAt = call.reg(v1) + sym::shadowVpCopy.address;
-        call.leave(a0, carMatrixAt);
-        call.leave(a2, 3);
-        call.leave64(t0, shadowMatrixAt);
+        const uint32_t vpCopyAt = vpOffset + sym::shadowVpCopy.address;
+        rowSource = carMatrixAt;
+        rowsRemaining = 3;
+        rowDest.setFull(shadowMatrixAt);
         call.leave(t1, 0xffffffffu);
         shadowCsPool = shadowCs;
         copyCursor = vpCopyAt;
@@ -715,14 +738,14 @@ copyMatrix:
     }
 nextRow:
     {
-        const uint64_t sourceRow = call.reg64(a0);
-        const uint64_t destRow = call.reg64(t0);
+        const uint64_t sourceRow = rowSource.full();
+        const uint64_t destRow = rowDest.full();
         const uint32_t nextDestRow = static_cast<uint32_t>(destRow) + 0x10;
         const uint32_t nextSourceRow = static_cast<uint32_t>(sourceRow) + 0x10;
-        const uint32_t rowsLeft = call.reg(a2) - 0x1;
-        call.leave64(v0, sourceRow);
-        call.leave64(v1, destRow);
-        call.leave(a0, 3);
+        const uint32_t rowsLeft = rowsRemaining - 0x1;
+        columnSource.setFull(sourceRow);
+        columnDest.setFull(destRow);
+        columnsLeft = 3;
         call.leave(a1, nextSourceRow);
         call.leave(a2, rowsLeft);
         call.leave(a3, nextDestRow);
@@ -730,12 +753,12 @@ nextRow:
     while (true)
     {
 nextColumn:
-        f[0] = call.read<uint32_t>(call.reg(v0));
-        call.leave(a0, call.reg(a0) - 0x1);
-        call.leave(v0, call.reg(v0) + 4);
-        call.write<uint32_t>(call.reg(v1), f[0]);
-        call.leave(v1, call.reg(v1) + 4);
-        if (call.reg64(a0) == call.reg64(t1))
+        f[0] = call.read<uint32_t>(columnSource);
+        columnsLeft = columnsLeft - 0x1;
+        call.leave(v0, columnSource + 4);
+        call.write<uint32_t>(columnDest, f[0]);
+        call.leave(v1, columnDest + 4);
+        if (columnsLeft.full() == call.reg64(t1))
             break;
         if (call.checkpoint(32, kNextColumn)) return;
     }
@@ -769,10 +792,10 @@ place:
             call.leave64(fp, as<VehicleShadowUpdateFrame>(call.sp())->savedFp);
             goto hidden;
         }
-        call.leave(v1, as<Vehicle>(self)->state);
+        vehicleState = as<Vehicle>(self)->state;
     }
     call.leave(v0, 1);
-    if (call.reg64(v1) != 1ull)
+    if (vehicleState.full() != 1ull)
     {
         call.leave(a1, call.reg(a1) + 0x10);
         goto otherCar;

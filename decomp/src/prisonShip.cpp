@@ -4,6 +4,7 @@
 #include "smalldata.h"
 #include <bit>
 using tmb::decomp::sdata;
+using tmb::decomp::RegVar;
 using tmb::decomp::argIn64;
 using tmb::decomp::argIn;
 #include "tmb/decomp/routine.h"
@@ -209,6 +210,9 @@ TMB_ROUTINE(0x159aa0, "prisonShipUpdate__Fv", calls, none)
     {
         kUpdateShipLevelSound = 0x1747f0, kMathfRotMatrixRPH = 0x1db230, kSinf = 0x213aa0, kAfterSinf1 = 0x159c3c, kAfterSinf2 = 0x159c48, kAfterMathfRotMatrixRPH = 0x159c80, kAfterUpdateShipLevelSound = 0x159c94
     };
+    const RegVar starbFx{call, v1}; // v1, role 2
+    const RegVar wavePhase{call, v1}; // v1, role 3
+    const RegVar portFx{call, a3}; // a3, role 1
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     uint32_t &waveTime = f[7]; // f7
@@ -231,7 +235,7 @@ TMB_ROUTINE(0x159aa0, "prisonShipUpdate__Fv", calls, none)
     }
     call.open64(0x30, {{ra, 0x10}});
     portPartic = sdata->portPartic;
-    call.leave(a3, portPartic);
+    portFx = portPartic;
     as<PrisonShipUpdateFrame>(call.sp())->savedF21 = f[21];
     as<PrisonShipUpdateFrame>(call.sp())->savedF20 = f[20];
     if (wide(portPartic) == 0)
@@ -306,7 +310,7 @@ TMB_ROUTINE(0x159aa0, "prisonShipUpdate__Fv", calls, none)
     element<&GameData::starbWave_24cda0>(call.reg(v0) + 0x4) = f[5];
     element<&GameData::portWave_24cd90>(call.reg(a0) + 0x4) = f[5];
     f[0] = 0;
-    call.leave(v1, sdata->starbPartic);
+    starbFx = sdata->starbPartic;
     if (!bozo::fcond(ctx))
     {
         c9_76563eminus05 = 0x38cccccdu; // 9.76563e-05f
@@ -320,23 +324,23 @@ TMB_ROUTINE(0x159aa0, "prisonShipUpdate__Fv", calls, none)
     }
     // type: a3 Fx
     // type: v1 Fx
-    as<Fx>(call.reg(a3))->emitRate = f[0];
+    as<Fx>(portFx)->emitRate = f[0];
     skyRocking2 = sdata->skyRocking;
     call.leave(v0, skyRocking2);
-    as<Fx>(call.reg(v1))->emitRate = f[0];
+    as<Fx>(starbFx)->emitRate = f[0];
     if (wide(skyRocking2) == 0)
         goto sound;
-    call.leave64(v1, call.reg64(a2) & 0x1ffull);
+    wavePhase.setFull(call.reg64(a2) & 0x1ffull);
     call.leave(v0, 0x1af);
-    if (static_cast<int64_t>(call.reg64(v1)) >= 0)
+    if (static_cast<int64_t>(wavePhase.full()) >= 0)
     {
-        f[12] = call.reg(v1);
+        f[12] = wavePhase;
         f[12] = bozo::ps2f::fromInt(f[12]);
          goto angles;
     }
     {
         const uint64_t lowBit = call.reg64(t0) & 0x1ull;
-        const uint32_t halved = call.reg(v1) >> 1;
+        const uint32_t halved = wavePhase >> 1;
         const uint64_t halvedRounded = lowBit | wide(halved);
         {
             const uint32_t f12Value2 = static_cast<uint32_t>(halvedRounded);

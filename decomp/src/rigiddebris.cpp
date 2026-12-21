@@ -237,6 +237,7 @@ TMB_ROUTINE(0x15a348, "getExistingInstance__11RigidDebrisUi", calls, v0)
 {
     using namespace drr_r;
     constexpr uint32_t kLoop = 0x15a358;
+    const RegVar csId{call, a0}; // a0, role 0
     uint32_t record = drr_kPool, left = drr_kRecords;
     if (call.from == kLoop)
         record = call.reg(a1), left = call.reg(a2);
@@ -260,7 +261,7 @@ TMB_ROUTINE(0x15a348, "getExistingInstance__11RigidDebrisUi", calls, v0)
                 // type: node hierhead
                 call.leave(v1, node);
                 const uint32_t id = (as<hierhead>(node)->word >> 7) & 0x7ff;
-                const bool found = id == call.reg64(a0);
+                const bool found = id == csId.full();
                 call.leave(v0, record);
                 if (found)
                     return;
@@ -436,6 +437,7 @@ TMB_ROUTINE(0x15a400, "initCS__11RigidDebrisP9_hierheadP8_fvectorT2", calls, non
         kCreated = 0x15a438, kListed = 0x15a448, kCsPlaced = 0x15a460, kPlaced = 0x15a46c, kTurned = 0x15a47c,
         kMatrixCopied = 0x15a48c, kNodeSet = 0x15a498
     };
+    const RegVar newCs{call, v0}; // v0, role 1
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     const auto debris = [&] { return self; };
     switch (call.from)
@@ -463,8 +465,8 @@ TMB_ROUTINE(0x15a400, "initCS__11RigidDebrisP9_hierheadP8_fvectorT2", calls, non
         [[fallthrough]];
     case kCreated:
         call.move(a0, v0);
-        call.write<uint32_t>(debris() + 0x110, call.reg(v0));
-        call.write<uint32_t>(debris() + 0x170, call.reg(v0));
+        call.write<uint32_t>(debris() + 0x110, newCs);
+        call.write<uint32_t>(debris() + 0x170, newCs);
         if (call.callGuest(8, kAddToCsList, kListed))
             return;
         [[fallthrough]];
@@ -1994,6 +1996,10 @@ TMB_ROUTINE(0x15ab30, "configCylinder__11RigidDebrisfffP8_fvector", calls, none)
     {
         kMathfAddVector = 0x1daef0, kMathfSetFVector = 0x1dc008, kRigidBodyInitCylindrical = 0x1ed1b0, kRigidBodyReset = 0x1ed320, kDpmul = 0x218018, kDptofp = 0x2187e8, kFptodp = 0x219b38, kAfterRigidBodyInitCylindrical = 0x15aba8, kAfterRigidBodyReset = 0x15abb4, kAfterFptodp = 0x15abd8, kAfterDpmul = 0x15abec, kAfterDptofp = 0x15abf4, kAfterMathfSetFVector1 = 0x15ac10, kAfterMathfSetFVector2 = 0x15ac24, kAfterMathfSetFVector3 = 0x15ac3c, kAfterMathfSetFVector4 = 0x15ac54, kAfterMathfSetFVector5 = 0x15ac6c, kAfterMathfSetFVector6 = 0x15ac84, kAfterMathfSetFVector7 = 0x15ac9c, kAfterMathfSetFVector8 = 0x15acb4, kAfterMathfAddVector = 0x15acdc, kOffsetPoint = 0x15acc8, kClearFlag = 0x15ad00
     };
+    const RegVar pointFlagCursor{call, v0}; // v0, role 19
+    const RegVar flagIndex{call, a0}; // a0, role 25
+    const RegVar contactFlagBase{call, a1}; // a1, role 17
+    const RegVar pointFlagBase{call, a2}; // a2, role 16
     const RegVar debrisBody{call, s0}; // s0, role 1
     const RegVar pointsLeft{call, s0}; // s0, role 3,4
     const RegVar contactPoints{call, s1}; // s1, role 1
@@ -2198,23 +2204,23 @@ afterMathfSetFVector8:
         call.leave(v0, as<RigidDebris>(rigidDebrisSaved)->pointCount);
     }
 clearFlags:
-    call.leave(a0, 0);
+    flagIndex = 0;
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
         goto done;
     {
         const uint32_t pointFlagsAt = rigidDebrisSaved + 0x178;
         const uint32_t contactFlagsAt = rigidDebrisSaved + 0x1aa;
         // type: contactFlagAt RigidDebris 0x1aa
-        const uint32_t pointFlagAt = pointFlagsAt + call.reg(a0);
-        call.leave(v0, pointFlagAt);
-        call.leave(a1, contactFlagsAt);
-        call.leave(a2, pointFlagsAt);
+        const uint32_t pointFlagAt = pointFlagsAt + flagIndex;
+        pointFlagCursor = pointFlagAt;
+        contactFlagBase = contactFlagsAt;
+        pointFlagBase = pointFlagsAt;
     }
 clearFlag:
     {
-        const uint32_t contactFlagAt = call.reg(a1) + call.reg(a0);
-        call.write<uint8_t>(call.reg(v0), 0);
-        nextPoint = call.reg(a0) + 1;
+        const uint32_t contactFlagAt = contactFlagBase + flagIndex;
+        call.write<uint8_t>(pointFlagCursor, 0);
+        nextPoint = flagIndex + 1;
         element<&RigidDebris::contactFlags>(contactFlagAt) = 0;
         const uint32_t pointCount = as<RigidDebris>(rigidDebrisSaved)->pointCount;
         pointBelowCount = static_cast<int64_t>(wide(nextPoint)) < static_cast<int64_t>(wide(pointCount));
@@ -2223,7 +2229,7 @@ clearFlag:
     }
     {
         const bool c = wide(pointBelowCount) != 0;
-        call.leave(v0, call.reg(a2) + nextPoint);
+        call.leave(v0, pointFlagBase + nextPoint);
         if (c)
         {
             if (call.checkpoint(32, kClearFlag)) return;
@@ -2295,6 +2301,9 @@ TMB_ROUTINE(0x15afe8, "update__11RigidDebris", calls, none)
     {
         kGetInteractive = 0x142d88, kInitFromDestructible = 0x159e90, kCreateInstance = 0x15a2f8, kGetExistingInstance = 0x15a348, kPlayRigidDebrisSoundBounce = 0x186348, kHdReparentCsGrid = 0x1c89e8, kMathfScaleVector = 0x1daf60, kMathfCopyVector = 0x1daf88, kMathfCopyMatrix = 0x1daff8, kMathfSetFVector = 0x1dc008, kDeltaTrans = 0x1ed088, kClearForces = 0x1ed380, kApplyWorldForce = 0x1ed3d0, kResolveCollisionBodies = 0x1ed7a8, kResolveCollisionWorld = 0x1ed9c8, kResolveForces = 0x1ede08, kTimerGetUpdateRate = 0x1f6a40, kAfterMathfSetFVector1 = 0x15b048, kAfterApplyWorldForce = 0x15b054, kAfterTimerGetUpdateRate = 0x15b05c, kAfterResolveForces = 0x15b07c, kAfterMathfSetFVector2 = 0x15b0bc, kAfterMathfScaleVector = 0x15b118, kAfterDeltaTrans = 0x15b1b0, kAfterMathfCopyVector1 = 0x15b1c8, kAfterMathfCopyMatrix1 = 0x15b1d8, kAfterGetInteractive = 0x15b22c, kAfterGetExistingInstance = 0x15b238, kAfterCreateInstance = 0x15b24c, kAfterInitFromDestructible = 0x15b25c, kAfterResolveCollisionBodies = 0x15b284, kAfterResolveCollisionWorld = 0x15b2d0, kAfterPlayRigidDebrisSoundBounce = 0x15b330, kAfterMathfCopyVector2 = 0x15b390, kAfterMathfCopyMatrix2 = 0x15b3a0, kAfterHdReparentCsGrid = 0x15b3a8, kAfterClearForces = 0x15b3b0, kAfterCollide = 0x15b0a4, kNextPush = 0x15b0d0, kNextContact = 0x15b1e8
     };
+    const RegVar updateRate{call, v0}; // v0, role 3
+    const RegVar restBelow20{call, v0}; // v0, role 28
+    const RegVar restBelow2{call, v0}; // v0, role 31
     const RegVar csPosition{call, s0}; // s0, role 1
     const RegVar otherDebris{call, s0}; // s0, role 2
     const RegVar contactAt{call, s1}; // s1, role 3,4
@@ -2396,7 +2405,7 @@ afterApplyWorldForce:
      if (call.callGuest(8, kTimerGetUpdateRate, kAfterTimerGetUpdateRate)) return;
 afterTimerGetUpdateRate:
     {
-        f[0] = call.reg(v0);
+        f[0] = updateRate;
         asFloat = bozo::ps2f::fromInt(f[0]);
         f[0] = asFloat;
         const uint64_t bodyArg = debrisBody.full();
@@ -2693,9 +2702,9 @@ afterPlayRigidDebrisSoundBounce:
     call.leave(v1, restCount2);
     if (bozo::fcond(ctx))
     {
-        call.leave(v0, static_cast<int64_t>(wide(restCount2)) < 20);
+        restBelow20 = static_cast<int64_t>(wide(restCount2)) < 20;
         {
-            const bool c = call.reg64(v0) != 0;
+            const bool c = restBelow20.full() != 0;
             call.leave(v0, restCount2 + 1);
             if (!c)
             {
@@ -2707,9 +2716,9 @@ afterPlayRigidDebrisSoundBounce:
         as<RigidDebris>(self)->restCount = call.reg(v0);
         goto afterMathfCopyMatrix2;
     }
-    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 2);
+    restBelow2 = static_cast<int64_t>(call.reg64(v1)) < 2;
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = restBelow2.full() != 0;
         call.leave(v0, 1);
         if (!c)
         {

@@ -185,6 +185,13 @@ TMB_ROUTINE(0x15ca70, "RoofTopUpdate__Fv", calls, none)
     {
         kPlayRooftopSparkySound = 0x17d810, kPlayDestructibleSound = 0x185f90, kMathfRandInit = 0x1dc180, kMathfRandf = 0x1dc1d0, kMathfRand = 0x1dc248, kArcColor1e22f0 = 0x1e22f0, kArcUpdate1e2670 = 0x1e2670, kParticleCreateFx = 0x1e6610, kParticleGetParticle = 0x1e7088, kParticleElectricArcPairs = 0x1e7e98, kParticleElectricArcAddPair = 0x1e7f70, kTimerGetCurTics = 0x1f6a28, kTimerGetFieldsLastFrame = 0x1f6a50, kRand21d228 = 0x21d228, kAfterTimerGetFieldsLastFrame1 = 0x15cb38, kAfterTimerGetCurTics1 = 0x15cb54, kAfterMathfRandInit1 = 0x15cb5c, kAfterMathfRand1 = 0x15cba0, kAfterMathfRand2 = 0x15cbb4, kAfterMathfRandf1 = 0x15cbc8, kAfterMathfRandf2 = 0x15cbe0, kAfterMathfRandf3 = 0x15cc00, kAfterMathfRandf4 = 0x15cc20, kAfterParticleCreateFx1 = 0x15cc38, kAfterMathfRandf5 = 0x15cc50, kAfterParticleCreateFx2 = 0x15cc68, kAfterMathfRand3 = 0x15cc74, kAfterMathfRand4 = 0x15cc88, kAfterPlayDestructibleSound1 = 0x15cca0, kAfterMathfRandf6 = 0x15ccb0, kAfterMathfRandf7 = 0x15ccc8, kAfterMathfRandf8 = 0x15cce8, kAfterMathfRandf9 = 0x15cd08, kAfterParticleCreateFx3 = 0x15cd20, kAfterMathfRandf10 = 0x15cd38, kAfterParticleCreateFx4 = 0x15cd50, kAfterMathfRand5 = 0x15cd5c, kAfterMathfRand6 = 0x15cd70, kAfterPlayDestructibleSound2 = 0x15cd88, kAfterMathfRand7 = 0x15cdb4, kAfterMathfRandf11 = 0x15cde0, kAfterMathfRandf12 = 0x15cdf8, kAfterMathfRandf13 = 0x15ce14, kAfterMathfRandf14 = 0x15ce34, kAfterParticleCreateFx5 = 0x15ce4c, kAfterMathfRandf15 = 0x15ce64, kAfterParticleCreateFx6 = 0x15ce7c, kAfterMathfRand8 = 0x15ce88, kAfterMathfRand9 = 0x15ce9c, kAfterPlayDestructibleSound3 = 0x15ceb4, kAfterMathfRand10 = 0x15cec0, kAfterMathfRandf16 = 0x15ceec, kAfterMathfRandf17 = 0x15cf04, kAfterMathfRandf18 = 0x15cf20, kAfterMathfRandf19 = 0x15cf40, kAfterParticleCreateFx7 = 0x15cf58, kAfterMathfRandf20 = 0x15cf70, kAfterParticleCreateFx8 = 0x15cf88, kAfterMathfRand11 = 0x15cf94, kAfterMathfRand12 = 0x15cfac, kAfterPlayDestructibleSound4 = 0x15cfc4, kBurst1 = 0x15cff8, kAfterMathfRandf21 = 0x15d010, kAfterMathfRandf22 = 0x15d02c, kAfterMathfRandf23 = 0x15d050, kAfterParticleCreateFx10 = 0x15d068, kAfterTimerGetFieldsLastFrame2 = 0x15d100, kAfterTimerGetCurTics2 = 0x15d11c, kAfterMathfRandInit2 = 0x15d124, kAfterMathfRand13 = 0x15d168, kAfterMathfRand14 = 0x15d17c, kAfterMathfRandf24 = 0x15d190, kAfterMathfRandf25 = 0x15d1a8, kAfterMathfRandf26 = 0x15d1c8, kAfterMathfRandf27 = 0x15d1e8, kAfterParticleCreateFx11 = 0x15d200, kAfterMathfRandf28 = 0x15d218, kAfterParticleCreateFx12 = 0x15d230, kAfterMathfRand15 = 0x15d23c, kAfterMathfRand16 = 0x15d250, kAfterPlayDestructibleSound5 = 0x15d268, kAfterMathfRandf29 = 0x15d278, kAfterMathfRandf30 = 0x15d290, kAfterMathfRandf31 = 0x15d2b0, kAfterMathfRandf32 = 0x15d2d0, kAfterParticleCreateFx13 = 0x15d2e8, kAfterMathfRandf33 = 0x15d300, kAfterParticleCreateFx14 = 0x15d318, kAfterMathfRand17 = 0x15d324, kAfterMathfRand18 = 0x15d338, kAfterPlayDestructibleSound6 = 0x15d350, kAfterMathfRand19 = 0x15d37c, kAfterMathfRandf34 = 0x15d3a8, kAfterMathfRandf35 = 0x15d3c0, kAfterMathfRandf36 = 0x15d3d8, kAfterMathfRandf37 = 0x15d3f8, kAfterParticleCreateFx15 = 0x15d410, kAfterMathfRandf38 = 0x15d428, kAfterParticleCreateFx16 = 0x15d440, kAfterMathfRand20 = 0x15d44c, kAfterMathfRand21 = 0x15d460, kAfterPlayDestructibleSound7 = 0x15d478, kAfterMathfRand22 = 0x15d484, kAfterMathfRandf39 = 0x15d4b0, kAfterMathfRandf40 = 0x15d4c8, kAfterMathfRandf41 = 0x15d4e4, kAfterMathfRandf42 = 0x15d504, kAfterParticleCreateFx17 = 0x15d51c, kAfterMathfRandf43 = 0x15d534, kAfterParticleCreateFx18 = 0x15d54c, kAfterMathfRand23 = 0x15d558, kAfterMathfRand24 = 0x15d570, kAfterPlayDestructibleSound8 = 0x15d588, kAfterParticleCreateFx19 = 0x15d5c4, kAfterMathfRandf44 = 0x15d5d0, kAfterMathfRandf45 = 0x15d5ec, kAfterMathfRandf46 = 0x15d614, kAfterParticleCreateFx20 = 0x15d62c, kAfterTimerGetFieldsLastFrame3 = 0x15d6ac, kAfterTimerGetCurTics3 = 0x15d6c8, kAfterMathfRandInit3 = 0x15d6d0, kAfterMathfRand25 = 0x15d710, kAfterMathfRand26 = 0x15d724, kAfterMathfRandf47 = 0x15d738, kAfterMathfRandf48 = 0x15d750, kAfterMathfRandf49 = 0x15d770, kAfterMathfRandf50 = 0x15d790, kAfterParticleCreateFx21 = 0x15d7a8, kAfterMathfRandf51 = 0x15d7c0, kAfterParticleCreateFx22 = 0x15d7d8, kAfterMathfRand27 = 0x15d7e4, kAfterMathfRand28 = 0x15d7f8, kAfterPlayDestructibleSound9 = 0x15d810, kAfterMathfRandf52 = 0x15d820, kAfterMathfRandf53 = 0x15d838, kAfterMathfRandf54 = 0x15d858, kAfterMathfRandf55 = 0x15d878, kAfterParticleCreateFx23 = 0x15d890, kAfterMathfRandf56 = 0x15d8a8, kAfterParticleCreateFx24 = 0x15d8c0, kAfterMathfRand29 = 0x15d8cc, kAfterMathfRand30 = 0x15d8e0, kAfterPlayDestructibleSound10 = 0x15d8f8, kAfterMathfRand31 = 0x15d924, kAfterMathfRandf57 = 0x15d950, kAfterMathfRandf58 = 0x15d968, kAfterMathfRandf59 = 0x15d984, kAfterMathfRandf60 = 0x15d9a4, kAfterParticleCreateFx25 = 0x15d9bc, kAfterMathfRandf61 = 0x15d9d4, kAfterParticleCreateFx26 = 0x15d9ec, kAfterMathfRand32 = 0x15d9f8, kAfterMathfRand33 = 0x15da0c, kAfterPlayDestructibleSound11 = 0x15da24, kAfterMathfRand34 = 0x15da30, kAfterMathfRandf62 = 0x15da5c, kAfterMathfRandf63 = 0x15da74, kAfterMathfRandf64 = 0x15da90, kAfterMathfRandf65 = 0x15dab0, kAfterParticleCreateFx27 = 0x15dac8, kAfterMathfRandf66 = 0x15dae0, kAfterParticleCreateFx28 = 0x15daf8, kAfterMathfRand35 = 0x15db04, kAfterMathfRand36 = 0x15db1c, kAfterPlayDestructibleSound12 = 0x15db34, kAfterParticleCreateFx29 = 0x15db70, kAfterMathfRandf67 = 0x15db80, kAfterMathfRandf68 = 0x15db9c, kAfterMathfRandf69 = 0x15dbc4, kAfterParticleCreateFx30 = 0x15dbdc, kAfterRand1 = 0x15dbf8, kAfterRand2 = 0x15dc10, kAfterParticleElectricArcPairs = 0x15dc3c, kAfterRand3 = 0x15dc58, kAfterRand4 = 0x15dcbc, kAfterParticleElectricArcAddPair = 0x15dcd0, kAfterParticleGetParticle = 0x15dcd8, kAfterArcColor = 0x15dcfc, kAfterPlayRooftopSparkySound = 0x15dd04, kAfterArcUpdate = 0x15dd78, kCopyPoints1 = 0x15cafc, kFirePoint1 = 0x15cb98, kCopyPoints2 = 0x15d0c4, kFirePoint2 = 0x15d160, kBurst2 = 0x15d5c8, kCopyPoints3 = 0x15d670, kFirePoint3 = 0x15d708, kBurst3 = 0x15db78, kUpdateArc = 0x15dd38
     };
+    const RegVar copyDest{call, v0}; // v0, role 2,61,118
+    const RegVar fieldsLastFrame{call, v0}; // v0, role 4,63,120
+    const RegVar roll{call, v0}; // v0, role 8,9,17,27,31,39,42,50,67,68,76,86,90,98,101,109,124,125,133,143,148,156,159,168
+    const RegVar arcFx{call, v0}; // v0, role 193
+    const RegVar moreArcs{call, v0}; // v0, role 201
+    const RegVar copyEnd{call, v1}; // v1, role 2,60,118
+    const RegVar copySource{call, a1}; // a1, role 1,62,123
     const RegVar flameXBase{call, s2}; // s2, role 1,2
     const RegVar spawnSlot{call, s2}; // s2, role 3
     const RegVar firePointsLeft{call, s3}; // s3, role 1,2,5,6,9,10
@@ -591,9 +598,9 @@ TMB_ROUTINE(0x15ca70, "RoofTopUpdate__Fv", calls, none)
         as<RoofTopUpdateFrame>(call.sp())->centreHigh = rooftop0Centre2;
         const uint32_t flameXAt = call.sp() + offsetof(RoofTopUpdateFrame, flameX);
         const uint32_t clutOffsAt = sym::clutOffs;
-        call.leave(v0, firePointsAt);
-        call.leave(v1, 0x4e79a0u);
-        call.leave(a1, 0x4e7920u);
+        copyDest = firePointsAt;
+        copyEnd = 0x4e79a0u;
+        copySource = 0x4e7920u;
         flameXBase = flameXAt;
         firePointsBase = firePointsAt;
         firstConstPage = 0x4e0000;
@@ -609,16 +616,16 @@ TMB_ROUTINE(0x15ca70, "RoofTopUpdate__Fv", calls, none)
     {
 copyPoints1:
         {
-            const uint64_t copy0Word0 = call.read<uint64_t>(call.reg(a1)); // block copy
-            const uint64_t copy0Word1 = call.read<uint64_t>(call.reg(a1) + 8); // block copy
-            const uint64_t copy0Word2 = call.read<uint64_t>(call.reg(a1) + 0x10); // block copy
-            const uint64_t copy0Word3 = call.read<uint64_t>(call.reg(a1) + 0x18); // block copy
-            call.write<uint64_t>(call.reg(v0), copy0Word0); // block copy
-            call.write<uint64_t>(call.reg(v0) + 8, copy0Word1); // block copy
-            call.write<uint64_t>(call.reg(v0) + 0x10, copy0Word2); // block copy
-            call.write<uint64_t>(call.reg(v0) + 0x18, copy0Word3); // block copy
-            copySrcNext0 = call.reg(a1) + 0x20;
-            const uint32_t copyDstNext0 = call.reg(v0) + 0x20;
+            const uint64_t copy0Word0 = call.read<uint64_t>(copySource); // block copy
+            const uint64_t copy0Word1 = call.read<uint64_t>(copySource + 8); // block copy
+            const uint64_t copy0Word2 = call.read<uint64_t>(copySource + 0x10); // block copy
+            const uint64_t copy0Word3 = call.read<uint64_t>(copySource + 0x18); // block copy
+            call.write<uint64_t>(copyDest, copy0Word0); // block copy
+            call.write<uint64_t>(copyDest + 8, copy0Word1); // block copy
+            call.write<uint64_t>(copyDest + 0x10, copy0Word2); // block copy
+            call.write<uint64_t>(copyDest + 0x18, copy0Word3); // block copy
+            copySrcNext0 = copySource + 0x20;
+            const uint32_t copyDstNext0 = copyDest + 0x20;
             call.leave(v0, copyDstNext0);
             call.leave64(a0, copy0Word0);
             call.leave(a1, copySrcNext0);
@@ -626,7 +633,7 @@ copyPoints1:
             call.leave64(a3, copy0Word2);
             call.leave64(t0, copy0Word3);
         }
-        if (wide(copySrcNext0) == call.reg64(v1))
+        if (wide(copySrcNext0) == copyEnd.full())
             break;
         if (call.checkpoint(32, kCopyPoints1)) return;
     }
@@ -638,7 +645,7 @@ afterTimerGetFieldsLastFrame1:
         const uint64_t highOffset0 = gamePage.full() | 0x8000ull;
         const uint32_t rooftop0FieldsBase = game2 + static_cast<uint32_t>(highOffset0);
         const uint32_t rooftop0Fields = fieldAt<&TheGame::rooftop0Fields>(rooftop0FieldsBase + 0x29dc);
-        const uint32_t rooftop0FieldsSum = rooftop0Fields + call.reg(v0);
+        const uint32_t rooftop0FieldsSum = rooftop0Fields + fieldsLastFrame;
         fieldAt<&TheGame::rooftop0Fields>(rooftop0FieldsBase + 0x29dc) = rooftop0FieldsSum;
         call.leave(v1, rooftop0FieldsSum);
         call.leave(a0, rooftop0FieldsBase);
@@ -674,7 +681,7 @@ afterMathfRandInit1:
 firePoint1:
     if (call.callGuest(8, kMathfRand, kAfterMathfRand1, {argIn(a1, 5)})) return;
 afterMathfRand1:
-    if (call.reg64(v0) != 0)
+    if (roll.full() != 0)
     {
         firePoint = firePoint + 0x10;
     }
@@ -684,7 +691,7 @@ afterMathfRand1:
     afterMathfRand2:
         call.leave(s4, 1);
         f[12] = f[22];
-        if (call.reg64(v0) == 1ull)
+        if (roll.full() == 1ull)
         {
             f[13] = f[21];
             if (call.callGuest(8, kMathfRandf, kAfterMathfRandf1)) return;
@@ -750,7 +757,7 @@ afterMathfRand1:
         afterParticleCreateFx2:
             if (call.callGuest(8, kMathfRand, kAfterMathfRand3, {argIn(a0, 0), argIn(a1, 3)})) return;
         afterMathfRand3:
-            if (call.reg64(v0) != call.reg64(s4))
+            if (roll.full() != call.reg64(s4))
             {
                 firePoint = firePoint + 0x10;
                 goto nextPoint1;
@@ -826,7 +833,7 @@ afterMathfRand1:
     afterParticleCreateFx4:
         if (call.callGuest(8, kMathfRand, kAfterMathfRand5, {argIn(a0, 0), argIn(a1, 3)})) return;
     afterMathfRand5:
-        if (call.reg64(v0) != call.reg64(s4))
+        if (roll.full() != call.reg64(s4))
         {
             firePoint = firePoint + 0x10;
             goto nextPoint1;
@@ -855,7 +862,7 @@ late1:
     if (call.callGuest(8, kMathfRand, kAfterMathfRand7, {argIn(a1, 5)})) return;
 afterMathfRand7:
     call.leave(a0, 0);
-    if (call.reg64(v0) == 0)
+    if (roll.full() == 0)
     {
         {
             f[20] = 0xc2b40000u;
@@ -923,7 +930,7 @@ afterMathfRand7:
     afterMathfRand8:
         call.leave(v1, 1);
         call.leave(a0, 0);
-        if (call.reg64(v0) != 1ull)
+        if (roll.full() != 1ull)
             goto centreFlame1;
         if (call.callGuest(8, kMathfRand, kAfterMathfRand9, {argIn(a1, 0x11)})) return;
     afterMathfRand9:
@@ -935,7 +942,7 @@ centreFlame1:
     if (call.callGuest(8, kMathfRand, kAfterMathfRand10, {argIn(a1, 5)})) return;
 afterMathfRand10:
     call.leave(a0, sdata->game);
-    if (call.reg64(v0) != 0)
+    if (roll.full() != 0)
         goto rooftop2;
     {
         f[20] = 0xc2b40000u;
@@ -1003,7 +1010,7 @@ afterParticleCreateFx8:
 afterMathfRand11:
     call.leave(v1, 1);
     call.leave(a0, sdata->game);
-    if (call.reg64(v0) != 1ull)
+    if (roll.full() != 1ull)
         goto rooftop2;
     if (call.callGuest(8, kMathfRand, kAfterMathfRand12, {argIn(a0, 0), argIn(a1, 0x11)})) return;
 afterMathfRand12:
@@ -1101,24 +1108,24 @@ checkRooftop2:
         as<RoofTopUpdateFrame>(call.sp())->centre = rooftop1Centre;
         as<RoofTopUpdateFrame>(call.sp())->centreHigh = rooftop1Centre2;
         const uint64_t firePointsDest1 = firePointsBase.full();
-        call.leave64(v0, firePointsDest1);
-        call.leave(v1, 0x4e7a10u);
-        call.leave(a1, 0x4e79b0u);
+        copyDest.setFull(firePointsDest1);
+        copyEnd = 0x4e7a10u;
+        copySource = 0x4e79b0u;
     }
     while (true)
     {
 copyPoints2:
         {
-            const uint64_t copy1Word0 = call.read<uint64_t>(call.reg(a1)); // block copy
-            const uint64_t copy1Word1 = call.read<uint64_t>(call.reg(a1) + 8); // block copy
-            const uint64_t copy1Word2 = call.read<uint64_t>(call.reg(a1) + 0x10); // block copy
-            const uint64_t copy1Word3 = call.read<uint64_t>(call.reg(a1) + 0x18); // block copy
-            call.write<uint64_t>(call.reg(v0), copy1Word0); // block copy
-            call.write<uint64_t>(call.reg(v0) + 8, copy1Word1); // block copy
-            call.write<uint64_t>(call.reg(v0) + 0x10, copy1Word2); // block copy
-            call.write<uint64_t>(call.reg(v0) + 0x18, copy1Word3); // block copy
-            copySrcNext1 = call.reg(a1) + 0x20;
-            const uint32_t copyDstNext1 = call.reg(v0) + 0x20;
+            const uint64_t copy1Word0 = call.read<uint64_t>(copySource); // block copy
+            const uint64_t copy1Word1 = call.read<uint64_t>(copySource + 8); // block copy
+            const uint64_t copy1Word2 = call.read<uint64_t>(copySource + 0x10); // block copy
+            const uint64_t copy1Word3 = call.read<uint64_t>(copySource + 0x18); // block copy
+            call.write<uint64_t>(copyDest, copy1Word0); // block copy
+            call.write<uint64_t>(copyDest + 8, copy1Word1); // block copy
+            call.write<uint64_t>(copyDest + 0x10, copy1Word2); // block copy
+            call.write<uint64_t>(copyDest + 0x18, copy1Word3); // block copy
+            copySrcNext1 = copySource + 0x20;
+            const uint32_t copyDstNext1 = copyDest + 0x20;
             call.leave(v0, copyDstNext1);
             call.leave64(a0, copy1Word0);
             call.leave(a1, copySrcNext1);
@@ -1126,7 +1133,7 @@ copyPoints2:
             call.leave64(a3, copy1Word2);
             call.leave64(t0, copy1Word3);
         }
-        if (wide(copySrcNext1) == call.reg64(v1))
+        if (wide(copySrcNext1) == copyEnd.full())
             break;
         if (call.checkpoint(32, kCopyPoints2)) return;
     }
@@ -1138,7 +1145,7 @@ afterTimerGetFieldsLastFrame2:
         const uint64_t highOffset1 = gamePage.full() | 0x8000ull;
         const uint32_t rooftop1FieldsBase = game4 + static_cast<uint32_t>(highOffset1);
         const uint32_t rooftop1Fields = fieldAt<&TheGame::rooftop1Fields>(rooftop1FieldsBase + 0x29e8);
-        const uint32_t rooftop1FieldsSum = rooftop1Fields + call.reg(v0);
+        const uint32_t rooftop1FieldsSum = rooftop1Fields + fieldsLastFrame;
         fieldAt<&TheGame::rooftop1Fields>(rooftop1FieldsBase + 0x29e8) = rooftop1FieldsSum;
         call.leave(v1, rooftop1FieldsSum);
         call.leave(a0, rooftop1FieldsBase);
@@ -1174,7 +1181,7 @@ afterMathfRandInit2:
 firePoint2:
     if (call.callGuest(8, kMathfRand, kAfterMathfRand13, {argIn(a1, 0xa)})) return;
 afterMathfRand13:
-    if (call.reg64(v0) != 0)
+    if (roll.full() != 0)
     {
         firePoint = firePoint + 0x10;
     }
@@ -1184,7 +1191,7 @@ afterMathfRand13:
     afterMathfRand14:
         call.leave(s4, 1);
         f[12] = f[22];
-        if (call.reg64(v0) == 1ull)
+        if (roll.full() == 1ull)
         {
             f[13] = f[21];
             if (call.callGuest(8, kMathfRandf, kAfterMathfRandf24)) return;
@@ -1250,7 +1257,7 @@ afterMathfRand13:
         afterParticleCreateFx12:
             if (call.callGuest(8, kMathfRand, kAfterMathfRand15, {argIn(a0, 0), argIn(a1, 3)})) return;
         afterMathfRand15:
-            if (call.reg64(v0) != call.reg64(s4))
+            if (roll.full() != call.reg64(s4))
             {
                 firePoint = firePoint + 0x10;
                 goto nextPoint2;
@@ -1326,7 +1333,7 @@ afterMathfRand13:
     afterParticleCreateFx14:
         if (call.callGuest(8, kMathfRand, kAfterMathfRand17, {argIn(a0, 0), argIn(a1, 3)})) return;
     afterMathfRand17:
-        if (call.reg64(v0) != call.reg64(s4))
+        if (roll.full() != call.reg64(s4))
         {
             firePoint = firePoint + 0x10;
             goto nextPoint2;
@@ -1355,7 +1362,7 @@ late2:
     if (call.callGuest(8, kMathfRand, kAfterMathfRand19, {argIn(a1, 0xa)})) return;
 afterMathfRand19:
     call.leave(a0, 0);
-    if (call.reg64(v0) == 0)
+    if (roll.full() == 0)
     {
         {
             f[20] = 0x42200000u;
@@ -1426,7 +1433,7 @@ afterMathfRand19:
     afterMathfRand20:
         call.leave(v1, 1);
         call.leave(a0, 0);
-        if (call.reg64(v0) != 1ull)
+        if (roll.full() != 1ull)
             goto centreFlame2;
         if (call.callGuest(8, kMathfRand, kAfterMathfRand21, {argIn(a1, 0x11)})) return;
     afterMathfRand21:
@@ -1438,7 +1445,7 @@ centreFlame2:
     if (call.callGuest(8, kMathfRand, kAfterMathfRand22, {argIn(a1, 0xa)})) return;
 afterMathfRand22:
     call.leave(a0, sdata->game);
-    if (call.reg64(v0) != 0)
+    if (roll.full() != 0)
         goto rooftop3;
     {
         f[20] = 0xc2200000u;
@@ -1506,7 +1513,7 @@ afterParticleCreateFx18:
 afterMathfRand23:
     call.leave(v1, 1);
     call.leave(a0, sdata->game);
-    if (call.reg64(v0) != 1ull)
+    if (roll.full() != 1ull)
         goto rooftop3;
     if (call.callGuest(8, kMathfRand, kAfterMathfRand24, {argIn(a0, 0), argIn(a1, 0x11)})) return;
 afterMathfRand24:
@@ -1594,24 +1601,24 @@ rooftop3:
         as<RoofTopUpdateFrame>(call.sp())->centre = rooftop2Centre;
         as<RoofTopUpdateFrame>(call.sp())->centreHigh = rooftop2Centre2;
         const uint64_t firePointsDest2 = firePointsBase.full();
-        call.leave64(v0, firePointsDest2);
-        call.leave(v1, 0x4e7a80u);
-        call.leave(a1, 0x4e7a20u);
+        copyDest.setFull(firePointsDest2);
+        copyEnd = 0x4e7a80u;
+        copySource = 0x4e7a20u;
     }
     while (true)
     {
 copyPoints3:
         {
-            const uint64_t copy2Word0 = call.read<uint64_t>(call.reg(a1)); // block copy
-            const uint64_t copy2Word1 = call.read<uint64_t>(call.reg(a1) + 8); // block copy
-            const uint64_t copy2Word2 = call.read<uint64_t>(call.reg(a1) + 0x10); // block copy
-            const uint64_t copy2Word3 = call.read<uint64_t>(call.reg(a1) + 0x18); // block copy
-            call.write<uint64_t>(call.reg(v0), copy2Word0); // block copy
-            call.write<uint64_t>(call.reg(v0) + 8, copy2Word1); // block copy
-            call.write<uint64_t>(call.reg(v0) + 0x10, copy2Word2); // block copy
-            call.write<uint64_t>(call.reg(v0) + 0x18, copy2Word3); // block copy
-            copySrcNext2 = call.reg(a1) + 0x20;
-            const uint32_t copyDstNext2 = call.reg(v0) + 0x20;
+            const uint64_t copy2Word0 = call.read<uint64_t>(copySource); // block copy
+            const uint64_t copy2Word1 = call.read<uint64_t>(copySource + 8); // block copy
+            const uint64_t copy2Word2 = call.read<uint64_t>(copySource + 0x10); // block copy
+            const uint64_t copy2Word3 = call.read<uint64_t>(copySource + 0x18); // block copy
+            call.write<uint64_t>(copyDest, copy2Word0); // block copy
+            call.write<uint64_t>(copyDest + 8, copy2Word1); // block copy
+            call.write<uint64_t>(copyDest + 0x10, copy2Word2); // block copy
+            call.write<uint64_t>(copyDest + 0x18, copy2Word3); // block copy
+            copySrcNext2 = copySource + 0x20;
+            const uint32_t copyDstNext2 = copyDest + 0x20;
             call.leave(v0, copyDstNext2);
             call.leave64(a0, copy2Word0);
             call.leave(a1, copySrcNext2);
@@ -1619,7 +1626,7 @@ copyPoints3:
             call.leave64(a3, copy2Word2);
             call.leave64(t0, copy2Word3);
         }
-        if (wide(copySrcNext2) == call.reg64(v1))
+        if (wide(copySrcNext2) == copyEnd.full())
             break;
         if (call.checkpoint(32, kCopyPoints3)) return;
     }
@@ -1631,7 +1638,7 @@ afterTimerGetFieldsLastFrame3:
         const uint64_t highOffset2 = gamePage.full() | 0x8000ull;
         const uint32_t rooftop2FieldsBase = game6 + static_cast<uint32_t>(highOffset2);
         const uint32_t rooftop2Fields = fieldAt<&TheGame::rooftop2Fields>(rooftop2FieldsBase + 0x29f4);
-        const uint32_t rooftop2FieldsSum = rooftop2Fields + call.reg(v0);
+        const uint32_t rooftop2FieldsSum = rooftop2Fields + fieldsLastFrame;
         fieldAt<&TheGame::rooftop2Fields>(rooftop2FieldsBase + 0x29f4) = rooftop2FieldsSum;
         call.leave(v1, rooftop2FieldsSum);
         call.leave(a0, rooftop2FieldsBase);
@@ -1667,7 +1674,7 @@ afterMathfRandInit3:
 firePoint3:
     if (call.callGuest(8, kMathfRand, kAfterMathfRand25, {argIn(a1, 0xa)})) return;
 afterMathfRand25:
-    if (call.reg64(v0) != 0)
+    if (roll.full() != 0)
     {
         firePoint = firePoint + 0x10;
     }
@@ -1677,7 +1684,7 @@ afterMathfRand25:
     afterMathfRand26:
         call.leave(s4, 1);
         f[12] = f[22];
-        if (call.reg64(v0) == 1ull)
+        if (roll.full() == 1ull)
         {
             f[13] = f[21];
             if (call.callGuest(8, kMathfRandf, kAfterMathfRandf47)) return;
@@ -1743,7 +1750,7 @@ afterMathfRand25:
         afterParticleCreateFx22:
             if (call.callGuest(8, kMathfRand, kAfterMathfRand27, {argIn(a0, 0), argIn(a1, 3)})) return;
         afterMathfRand27:
-            if (call.reg64(v0) != call.reg64(s4))
+            if (roll.full() != call.reg64(s4))
             {
                 firePoint = firePoint + 0x10;
                 goto nextPoint3;
@@ -1819,7 +1826,7 @@ afterMathfRand25:
     afterParticleCreateFx24:
         if (call.callGuest(8, kMathfRand, kAfterMathfRand29, {argIn(a0, 0), argIn(a1, 0x1f)})) return;
     afterMathfRand29:
-        if (call.reg64(v0) != call.reg64(s4))
+        if (roll.full() != call.reg64(s4))
         {
             firePoint = firePoint + 0x10;
             goto nextPoint3;
@@ -1848,7 +1855,7 @@ late3:
     if (call.callGuest(8, kMathfRand, kAfterMathfRand31, {argIn(a1, 0xa)})) return;
 afterMathfRand31:
     call.leave(a0, 0);
-    if (call.reg64(v0) == 0)
+    if (roll.full() == 0)
     {
         {
             f[20] = 0xc2700000u;
@@ -1916,7 +1923,7 @@ afterMathfRand31:
     afterMathfRand32:
         call.leave(v1, 1);
         call.leave(a0, 0);
-        if (call.reg64(v0) != 1ull)
+        if (roll.full() != 1ull)
             goto centreFlame3;
         if (call.callGuest(8, kMathfRand, kAfterMathfRand33, {argIn(a1, 0x11)})) return;
     afterMathfRand33:
@@ -1928,7 +1935,7 @@ centreFlame3:
     if (call.callGuest(8, kMathfRand, kAfterMathfRand34, {argIn(a1, 0xa)})) return;
 afterMathfRand34:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = roll.full() != 0;
         call.leave(v0, sdata->count_4fb9c8);
         if (c)
             goto arcSlot;
@@ -1999,7 +2006,7 @@ afterParticleCreateFx28:
 afterMathfRand35:
     call.leave(v1, 1);
     {
-        const bool c = call.reg64(v0) != 1ull;
+        const bool c = roll.full() != 1ull;
         call.leave(v0, sdata->count_4fb9c8);
         if (c)
             goto arcSlot;
@@ -2170,8 +2177,8 @@ afterRand1:
     afterParticleGetParticle:
         {
             const uint32_t arcClutAt = spawnSlot + clutOffsTable;
-            as<Fx>(call.reg(v0))->colorCount = 8u;
-            const uint64_t type2 = call.reg64(v0);
+            as<Fx>(arcFx)->colorCount = 8u;
+            const uint64_t type2 = arcFx.full();
             const uint64_t clutIndex = static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(arcClutAt)));
             const uint32_t clutOffset = static_cast<uint32_t>(clutIndex) << 2;
             const uint32_t colors = arcColors + clutOffset;
@@ -2235,8 +2242,8 @@ updateArc:
     afterArcUpdate:
         call.leave(t1, sdata->count_4fb9c8);
     }
-    call.leave(v0, static_cast<int64_t>(arcNumber.full()) < 8);
-    if (call.reg64(v0) != 0)
+    moreArcs = static_cast<int64_t>(arcNumber.full()) < 8;
+    if (moreArcs.full() != 0)
     {
         call.leave(v0, call.reg(t1) - arcNumber);
         if (call.checkpoint(32, kUpdateArc)) return;

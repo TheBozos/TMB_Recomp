@@ -43,6 +43,7 @@ TMB_ROUTINE(0x1565d8, "readPointsFromDisk__11PickupPToolP7Pickups", calls, none)
     {
         kCreatePickup = 0x1553e0, kKillPickups = 0x1556c0, kReadFile1c21d0 = 0x1c21d0, kPrintf21d1c8 = 0x21d1c8, kStrcpy21dcd0 = 0x21dcd0, kAfterKillPickups = 0x1565fc, kAfterName = 0x156624, kAfterRead = 0x156630, kAfterReport = 0x156658, kAfterCreatePickup = 0x1566cc, kNextPoint = 0x156680
     };
+    const RegVar morePoints{call, v1}; // v1, role 19
     const RegVar pickupRecordAt{call, s0}; // s0
     const RegVar pickupIndex{call, s1}; // s1
     uint32_t recordCursor = pickupRecordAt; // what s0 holds (a resume re-enters here)
@@ -148,8 +149,8 @@ afterRead:
                 }
                 if (call.callGuest(8, kCreatePickup, kAfterCreatePickup)) return;
             afterCreatePickup:
-                call.leave(v1, static_cast<int64_t>(pickupIndex.full()) < static_cast<int64_t>(call.reg64(s3)));
-                if (call.reg64(v1) == 0)
+                morePoints = static_cast<int64_t>(pickupIndex.full()) < static_cast<int64_t>(call.reg64(s3));
+                if (morePoints.full() == 0)
                     break;
                 if (call.checkpoint(32, kNextPoint)) return;
             }

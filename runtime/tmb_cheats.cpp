@@ -217,15 +217,19 @@ namespace tmb::cheats
             const uint32_t gp = getRegU32(ctx, 28);
             applyUnlocks(rdram, gp);
             Screen(rdram, ctx, runtime);
-            // TMB_TEST_LEVEL=<n> (testing; every PC of an online session the same): the level select's choice replaced
-            // by level n (the level table's index, kLevelNames), as it leaves it, before the game loads it.
-            if constexpr (Screen == &uiLvlSel__Fv_0x1976b0)
+            // TMB_TEST_LEVEL=<n> (testing; every PC of an online session the same): the level replaced by level n (the
+            // level table's index, kLevelNames) before the game loads it: the level select's choice, as it leaves it,
+            // and for 2P co-op, which has no level select, the story's first level (the Junkyard, nothing won yet)
+            // at the vehicle select.
+            constexpr bool kLevelSelect = Screen == &uiLvlSel__Fv_0x1976b0;
+            if constexpr (kLevelSelect || Screen == &uiCarSel__Fv_0x1963b0)
             {
                 static const int s_level = [] { const char *v = std::getenv("TMB_TEST_LEVEL"); return v && *v ? std::atoi(v) : -1; }();
                 if (s_level >= 0 && s_level < kLevelCount)
                 {
                     const uint32_t progress = word(rdram, gp - kGpShell) + kShellProgress;
-                    if (static_cast<int32_t>(word(rdram, progress + kStoryLevel)) != s_level)
+                    const int32_t level = static_cast<int32_t>(word(rdram, progress + kStoryLevel));
+                    if (level != s_level && (kLevelSelect || (level == 1 && word(rdram, progress + kStoryLastWon) == 0u)))
                     {
                         setWord(rdram, progress + kStoryLevel, static_cast<uint32_t>(s_level));
                         std::fprintf(stderr, "[tmb:cheats] test level %s\n", kLevelNames[s_level]);

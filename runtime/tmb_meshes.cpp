@@ -99,6 +99,11 @@ namespace tmb::textures::dump
     bool enabled();
 }
 
+namespace tmb::twod
+{
+    int ownViewIndex();
+}
+
 namespace tmb::native
 {
     bool enabled();
@@ -379,6 +384,7 @@ namespace tmb::meshes
             // Built by hier2p: sent only by hier2pFlushDma. On the frame a split screen ends hier2p builds its view once
             // more and nothing sends it (the game drops the chain), so it is dropped too rather than drawn in the next view.
             bool hier2p = false;
+            int view = -1; // the game's view it is (hier__Fi's, or hier2p's: the one after it), -1 unknown (the menus)
             void clear()
             {
                 for (Drawn &drawn : opaque)
@@ -388,10 +394,13 @@ namespace tmb::meshes
                         recycleVertices(drawn);
                 MeshViewList<Drawn>::clear();
                 hier2p = false;
+                view = -1;
             }
         };
         // The view being built (the hook's objects): hier__Fi's until its kick, hier2p's until hier2pFlushDma.
         ViewList g_lists[1];
+        int g_hierView = -1;      // the view of the last hier__Fi (hierView)
+        uint64_t g_otherViews = 0; // objects of views this PC does not show, not drawn
         constexpr int g_building = 0;
 
         // The GS registers the hier objects' draws depend on, as their context and register blocks leave them in the
@@ -1579,6 +1588,15 @@ namespace tmb::meshes
         // buckets from the farthest, each bucket's newest first.
         void submitList(ViewList &list)
         {
+            // Online, a split match: this PC shows only its player's view (tmb_2d.cpp's ownViewIndex), so another
+            // view's objects are never drawn. The game built them all the same: which cars a view sees is game state
+            // (collisCheapTires for a car none sees), the same on every PC.
+            if (const int own = tmb::twod::ownViewIndex(); own >= 0 && list.view >= 0 && list.view != own)
+            {
+                g_otherViews += list.size();
+                list.clear();
+                return;
+            }
             if (list.empty())
             {
                 list.clear();
@@ -1665,11 +1683,15 @@ namespace tmb::meshes
             {
                 sendUnkicked(g_lists[0]);
                 g_lists[0].hier2p = getRegU32(ctx, 31) == kHier2pCacheReturn;
+                // hier2p builds the view after hier__Fi's (rtMain: 1 after 0, 3 after 2).
+                g_lists[0].view = g_hierView < 0 ? -1 : g_hierView + (g_lists[0].hier2p ? 1 : 0);
             }
         }
     }
 
     bool enabled() { return active(); }
+
+    void hierView(uint32_t view) { g_hierView = view < 4u ? static_cast<int>(view) : -1; }
 
     std::string packPath(const char *envName, const char *builtIn)
     {

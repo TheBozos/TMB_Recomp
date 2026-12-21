@@ -68,6 +68,7 @@ TMB_ROUTINE(0x1515e8, "InitLoopTankAfter__8LoopTank", calls, none)
     uint32_t loopTankSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &zero = f[20]; // f20
     switch (call.from)
     {
     case 0:
@@ -159,7 +160,7 @@ TMB_ROUTINE(0x1515e8, "InitLoopTankAfter__8LoopTank", calls, none)
     f[13] = 0xc4ea06c9u; // -1872.21f
     call.move(a0, s0);
     f[14] = 0x430812b0u; // 136.073f
-    f[20] = 0;
+    zero = 0;
     call.leave(s1, loopTankSaved + 0x90);
     body = call.reg(s1);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
@@ -167,25 +168,25 @@ afterMathfSetFVector1:
     f[12] = 0xc3679646u; // -231.587f
     call.leave(a0, loopTankSaved + 0x30);
     f[13] = 0xc4cb3971u; // -1625.8f
-    f[14] = f[20];
+    f[14] = zero;
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
 afterMathfSetFVector2:
     f[12] = 0xc4024000u; // -521.0f
     call.leave(a0, loopTankSaved + 0x40);
     f[13] = 0xc4e610f6u; // -1840.53f
-    f[14] = f[20];
+    f[14] = zero;
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3)) return;
 afterMathfSetFVector3:
     f[12] = 0xc455acfeu; // -854.703f
     call.leave(a0, loopTankSaved + 0x50);
     f[13] = 0xc4d40158u; // -1696.04f
-    f[14] = f[20];
+    f[14] = zero;
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4)) return;
 afterMathfSetFVector4:
     f[12] = 0xc4cce000u; // -1639.0f
     call.leave(a0, loopTankSaved + 0x60);
     f[13] = 0xc4d86000u; // -1731.0f
-    f[14] = f[20];
+    f[14] = zero;
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector5)) return;
 afterMathfSetFVector5:
     {
@@ -199,7 +200,7 @@ afterMathfCopyVector1:
 afterMathfCopyVector2:
     {
         const uint32_t cs3 = as<LoopTank>(loopTankSaved)->cs;
-        f[12] = f[20];
+        f[12] = zero;
         f[13] = f[12];
         f[14] = f[12];
         const uint32_t vector = cs3 + 0x60;
@@ -308,6 +309,7 @@ TMB_ROUTINE(0x1517a8, "update__8LoopTank", calls, none)
     uint32_t loopTankSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &dimLevel = f[21]; // f21
     [[maybe_unused]] uint8_t *const rdram = call.ram;
     [[maybe_unused]] Runtime *const rt = call.rt;
     switch (call.from)
@@ -757,7 +759,7 @@ afterDrawInit:
         const uint64_t matrixArg = call.reg64(s3);
         as<LoopTankUpdateFrame>(call.sp())->lightColorLow = lightColorLow2;
         as<LoopTankUpdateFrame>(call.sp())->lightColorHigh = lightColorHigh;
-        f[21] = 0x42480000u;
+        dimLevel = 0x42480000u;
         const uint64_t segmentsArg = call.reg64(s4);
         call.leave(at, 0x42480000);
         call.leave(v0, lightColorSource);
@@ -815,8 +817,8 @@ segment:
             {
                 f[12] = 0x43480000u;
                 f[15] = 0x437f0000u;
-                f[13] = f[21];
-                f[14] = f[21];
+                f[13] = dimLevel;
+                f[14] = dimLevel;
                 call.leave(at, 0x437f0000);
             }
             if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
@@ -1118,6 +1120,8 @@ TMB_ROUTINE(0x151f28, "killBall__8LoopTank", calls, none)
     uint32_t loopTankSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &zero = f[20]; // f20
+    uint32_t &fxScale = f[21]; // f21
     switch (call.from)
     {
     case 0:
@@ -1146,10 +1150,10 @@ TMB_ROUTINE(0x151f28, "killBall__8LoopTank", calls, none)
         as<LoopTank>(static_cast<uint32_t>(loopTank))->rolling = 0;
         const uint32_t hierCsPool = as<LoopTank>(static_cast<uint32_t>(loopTank))->cs;
         // type: hierCsPool HierCsPool
-        f[20] = 0;
+        zero = 0;
         as<HierCsPool>(hierCsPool)->drawMe = 0;
         f[13] = 0u;
-        f[21] = 0x40a00000u;
+        fxScale = 0x40a00000u;
         const uint32_t cs = as<LoopTank>(static_cast<uint32_t>(loopTank))->cs;
         const uint32_t csPlus16 = cs + 0x10;
         call.leave(at, 0x40a00000);
@@ -1164,7 +1168,7 @@ TMB_ROUTINE(0x151f28, "killBall__8LoopTank", calls, none)
 afterParticleCreateFx1:
     {
         const uint32_t cs2 = as<LoopTank>(loopTankSaved)->cs;
-        f[13] = f[20];
+        f[13] = zero;
         f[12] = 0x41000000u;
         const uint32_t cs2Plus16 = cs2 + 0x10;
         call.leave(at, 0x41000000);
@@ -1173,16 +1177,16 @@ afterParticleCreateFx1:
 afterParticleCreateFx2:
     {
         const uint32_t cs3 = as<LoopTank>(loopTankSaved)->cs;
-        f[12] = f[21];
-        f[13] = f[20];
+        f[12] = fxScale;
+        f[13] = zero;
         const uint32_t cs3Plus16 = cs3 + 0x10;
         if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx3, {argIn(a0, cs3Plus16), argIn(a1, 8), argIn(a2, 0)})) return;
     }
 afterParticleCreateFx3:
     {
         const uint32_t cs4 = as<LoopTank>(loopTankSaved)->cs;
-        f[12] = f[21];
-        f[13] = f[20];
+        f[12] = fxScale;
+        f[13] = zero;
         const uint32_t cs4Plus16 = cs4 + 0x10;
         if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx4, {argIn(a0, cs4Plus16), argIn(a1, 0x35), argIn(a2, 0)})) return;
     }
@@ -1257,6 +1261,8 @@ TMB_ROUTINE(0x152058, "TakeHit__8LoopTankP8_fvectorii", calls, none)
     uint32_t loopTankSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &zero = f[20]; // f20
+    uint32_t &fxScale = f[21]; // f21
     switch (call.from)
     {
     case 0:
@@ -1335,8 +1341,8 @@ TMB_ROUTINE(0x152058, "TakeHit__8LoopTankP8_fvectorii", calls, none)
         if (wide(state) != 1ull)
             goto done;
         {
-            f[21] = 0x40a00000u;
-            f[20] = 0;
+            fxScale = 0x40a00000u;
+            zero = 0;
             const uint32_t cs = as<LoopTank>(loopTankSaved)->cs;
             f[12] = 0x40a00000u;
             as<LoopTank>(loopTankSaved)->rolling = call.reg(v0);
@@ -1348,24 +1354,24 @@ TMB_ROUTINE(0x152058, "TakeHit__8LoopTankP8_fvectorii", calls, none)
     afterParticleCreateFx1:
         {
             const uint32_t cs2 = as<LoopTank>(loopTankSaved)->cs;
-            f[12] = f[21];
+            f[12] = fxScale;
             const uint32_t cs2Plus16 = cs2 + 0x10;
-            f[13] = f[20];
+            f[13] = zero;
             if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx2, {argIn(a0, cs2Plus16), argIn(a1, 3), argIn(a2, 0)})) return;
         }
     afterParticleCreateFx2:
         {
             const uint32_t cs3 = as<LoopTank>(loopTankSaved)->cs;
-            f[12] = f[21];
+            f[12] = fxScale;
             const uint32_t cs3Plus16 = cs3 + 0x10;
-            f[13] = f[20];
+            f[13] = zero;
             if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx3, {argIn(a0, cs3Plus16), argIn(a1, 8), argIn(a2, 0)})) return;
         }
     afterParticleCreateFx3:
         {
             const uint32_t cs4 = as<LoopTank>(loopTankSaved)->cs;
-            f[12] = f[21];
-            f[13] = f[20];
+            f[12] = fxScale;
+            f[13] = zero;
             const uint32_t cs4Plus16 = cs4 + 0x10;
             if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx4, {argIn(a0, cs4Plus16), argIn(a1, 0x35), argIn(a2, 0)})) return;
         }

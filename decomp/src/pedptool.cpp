@@ -69,6 +69,10 @@ TMB_ROUTINE(0x153a20, "readPointsFromDisk__8PedPToolP8PedWorld", calls, none)
     uint32_t copyTarget = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &vectorX = f[12]; // f12
+    uint32_t &vectorY = f[13]; // f13
+    uint32_t &vectorZ = f[14]; // f14
+    uint32_t &zero = f[20]; // f20
     switch (call.from)
     {
     case 0:
@@ -167,7 +171,7 @@ read:
     as<PedWorldManager>(pedWorldManager)->groupCount = 0;
     call.leave(s0, pedWorldManager + 0x10);
     copyTarget = call.reg(s0);
-    f[20] = 0;
+    zero = 0;
     call.leave(s1, pedWorldManager + 0x20);
     pedWorldManager = call.reg(s1);
     call.leave(s2, 0x13);
@@ -176,17 +180,17 @@ clearMissing:
     call.write<uint8_t>(copyTarget, 0);
     call.move(a0, s1);
     call.write<uint8_t>(copyTarget + 1, 0);
-    f[12] = f[20];
-    f[13] = f[20];
-    f[14] = f[20];
+    vectorX = zero;
+    vectorY = zero;
+    vectorZ = zero;
     if (call.callGuest(8, kMathfSetFVector, kMissingVec1)) return;
 missingVec1:
     call.leave(s1, pedWorldManager + 0x670);
     pedWorldManager = call.reg(s1);
     call.leave(a0, copyTarget + 0x20);
-    f[12] = f[20];
-    f[13] = f[20];
-    f[14] = f[20];
+    vectorX = zero;
+    vectorY = zero;
+    vectorZ = zero;
     if (call.callGuest(8, kMathfSetFVector, kMissingVec2)) return;
 missingVec2:
     call.leave(s2, pedPointFileGroup - 0x1);
@@ -227,7 +231,7 @@ checkVersion:
 wrongVersion:
     call.leave(s0, pedWorldManager + 0x10);
     copyTarget = call.reg(s0);
-    f[20] = 0;
+    zero = 0;
     call.leave(s1, pedWorldManager + 0x20);
     pedWorldManager = call.reg(s1);
     call.leave(s2, 0x13);
@@ -236,17 +240,17 @@ clearWrong:
     call.write<uint8_t>(copyTarget, 0);
     call.move(a0, s1);
     call.write<uint8_t>(copyTarget + 1, 0);
-    f[12] = f[20];
-    f[13] = f[20];
-    f[14] = f[20];
+    vectorX = zero;
+    vectorY = zero;
+    vectorZ = zero;
     if (call.callGuest(8, kMathfSetFVector, kWrongVec1)) return;
 wrongVec1:
     call.leave(s1, pedWorldManager + 0x670);
     pedWorldManager = call.reg(s1);
     call.leave(a0, copyTarget + 0x20);
-    f[12] = f[20];
-    f[13] = f[20];
-    f[14] = f[20];
+    vectorX = zero;
+    vectorY = zero;
+    vectorZ = zero;
     if (call.callGuest(8, kMathfSetFVector, kWrongVec2)) return;
 wrongVec2:
     call.leave(s2, pedPointFileGroup - 0x1);

@@ -703,6 +703,7 @@ TMB_ROUTINE(0x12da30, "updateTrainWreck__7Freeway", calls, none)
     uint32_t self = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &currentFrame = f[20]; // f20
     switch (call.from)
     {
     case 0:
@@ -869,7 +870,7 @@ chunks:
     if (call.callGuest(8, kAnimationGetCurrentFrame, kAfterAnimationGetCurrentFrame1)) return;
 afterAnimationGetCurrentFrame1:
     {
-        f[20] = f[0];
+        currentFrame = f[0];
         // s_bridgeChunkTimes;
         call.leave(v0, 0x4e0000);
         call.leave(v1, 0x230000);
@@ -883,7 +884,7 @@ nextChunk:
         {
             const uint32_t s_bridgeChunkTimes2 = element<&GameConst::s_bridgeChunkTimes>(call.reg(s1));
             const uint32_t asFloat = bozo::ps2f::fromInt(s_bridgeChunkTimes2);
-            bozo::fcompare(ctx, bozo::ps2f::eq(f[20], asFloat));
+            bozo::fcompare(ctx, bozo::ps2f::eq(currentFrame, asFloat));
             f[0] = asFloat;
         }
         call.move(a0, s0);
@@ -934,7 +935,7 @@ nextTrainWindow:
             f20Value = f[0];
             bozo::fcompare(ctx, bozo::ps2f::le(asFloat2, f20Value));
             f[1] = asFloat2;
-            f[20] = f20Value;
+            currentFrame = f20Value;
         }
         call.leave(v1, 0);
         if (bozo::fcond(ctx))
@@ -1029,7 +1030,7 @@ afterAnimationGetCurrentFrame3:
     call.leave(a1, 0x17dd);
     if (call.reg64(s2) != 0)
         call.leave64(a1, 0x17deull);
-    f[20] = f[0];
+    currentFrame = f[0];
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle3, {argIn64(a0, call.reg64(s0)), argIn(a2, 0), argIn(a3, 1)})) return;
 afterAnimationGetHandle3:
     {
@@ -1053,7 +1054,7 @@ afterAnimationGetHandle3:
             call.leave(v1, trainStartAt);
             call.leave(a0, sym::s_trainsStartEnd.address);
         }
-        bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[20]));
+        bozo::fcompare(ctx, bozo::ps2f::le(f[0], currentFrame));
         call.leave(v0, train << 3);
         if (!bozo::fcond(ctx))
             goto trainNext;
@@ -1064,7 +1065,7 @@ afterAnimationGetHandle3:
             f[0] = bozo::ps2f::fromInt(s_trainsStartEnd4);
             call.leave(v0, trainEndAt);
         }
-        bozo::fcompare(ctx, bozo::ps2f::le(f[20], f[0]));
+        bozo::fcompare(ctx, bozo::ps2f::le(currentFrame, f[0]));
         call.move(a0, s0);
         if (!bozo::fcond(ctx))
             goto trainNext;
@@ -1079,8 +1080,8 @@ afterAnimationGetHandle3:
     if (call.callGuest(8, kAnimationGetCurrentFrame, kAfterAnimationGetCurrentFrame4, {argIn64(a0, call.reg64(s0))})) return;
 afterAnimationGetCurrentFrame4:
     f[1] = 0;
-    f[20] = f[0];
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[20], 0u));
+    currentFrame = f[0];
+    bozo::fcompare(ctx, bozo::ps2f::eq(currentFrame, 0u));
     call.leave(s6, train + 1);
     if (bozo::fcond(ctx))
         goto trainAdvance;
@@ -1108,7 +1109,7 @@ nextCar:
         {
             const uint32_t f0Value = call.read<uint32_t>(puffFrameCursor);
             const uint32_t asFloat4 = bozo::ps2f::fromInt(f0Value);
-            bozo::fcompare(ctx, bozo::ps2f::eq(asFloat4, f[20]));
+            bozo::fcompare(ctx, bozo::ps2f::eq(asFloat4, currentFrame));
             f[0] = asFloat4;
         }
         call.leave(a0, self + 0x60);
@@ -1129,7 +1130,7 @@ nextCar:
         {
             const uint32_t f0Value2 = call.read<uint32_t>(call.reg(v0));
             const uint32_t asFloat5 = bozo::ps2f::fromInt(f0Value2);
-            bozo::fcompare(ctx, bozo::ps2f::eq(asFloat5, f[20]));
+            bozo::fcompare(ctx, bozo::ps2f::eq(asFloat5, currentFrame));
             f[0] = asFloat5;
         }
         call.leave(a0, self + 0x60);
@@ -1143,7 +1144,7 @@ nextCar:
     {
         const uint32_t f0Value3 = call.read<uint32_t>(trainPuffFrameCursor);
         const uint32_t asFloat6 = bozo::ps2f::fromInt(f0Value3);
-        bozo::fcompare(ctx, bozo::ps2f::eq(asFloat6, f[20]));
+        bozo::fcompare(ctx, bozo::ps2f::eq(asFloat6, currentFrame));
         f[0] = asFloat6;
     }
     call.leave(s1, carWordOffset + call.reg(a2));
@@ -1164,7 +1165,7 @@ afterParticleCreateFx3:
     {
         const uint32_t f0Value4 = call.read<uint32_t>(call.reg(v0));
         const uint32_t asFloat7 = bozo::ps2f::fromInt(f0Value4);
-        bozo::fcompare(ctx, bozo::ps2f::eq(asFloat7, f[20]));
+        bozo::fcompare(ctx, bozo::ps2f::eq(asFloat7, currentFrame));
         f[0] = asFloat7;
     }
     call.leave(a0, self + 0x1e0);

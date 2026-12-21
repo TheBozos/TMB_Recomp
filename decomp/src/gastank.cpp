@@ -57,6 +57,7 @@ TMB_ROUTINE(0x135a00, "InitGasTankAfter__7GasTanki", calls, none)
     uint32_t gasTankSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &zero = f[20]; // f20
     switch (call.from)
     {
     case 0:
@@ -92,7 +93,7 @@ TMB_ROUTINE(0x135a00, "InitGasTankAfter__7GasTanki", calls, none)
         as<GasTankInitGasTankAfterFrame>(call.sp())->savedF20 = f[20];
         const uint64_t gasTank = call.reg64(a0);
         const uint32_t gasTankPlus32 = static_cast<uint32_t>(gasTank) + 0x20;
-        f[20] = 0;
+        zero = 0;
         as<GasTank>(static_cast<uint32_t>(gasTank))->falling = 0;
         as<GasTank>(static_cast<uint32_t>(gasTank))->dead = 0;
         f[12] = 0u;
@@ -110,9 +111,9 @@ TMB_ROUTINE(0x135a00, "InitGasTankAfter__7GasTanki", calls, none)
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
 afterMathfSetFVector1:
     call.leave(a0, gasTankSaved + 0x30);
-    f[12] = f[20];
-    f[13] = f[20];
-    f[14] = f[20];
+    f[12] = zero;
+    f[13] = zero;
+    f[14] = zero;
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
 afterMathfSetFVector2:
     cs6 = as<GasTank>(gasTankSaved)->cs;
@@ -165,7 +166,7 @@ afterMathfSetFVector2:
     afterMathfSetFVector3:
         {
             const uint32_t cs2 = as<GasTank>(gasTankSaved)->cs;
-            f[12] = f[20];
+            f[12] = zero;
             f[14] = 0x4016cbe4u; // 2.35619f
             f[13] = f[12];
             const uint32_t vector = cs2 + 0x60;
@@ -183,7 +184,7 @@ afterMathfSetFVector2:
     afterMathfSetFVector5:
         {
             const uint32_t cs3 = as<GasTank>(gasTankSaved)->cs;
-            f[12] = f[20];
+            f[12] = zero;
             f[14] = 0x40148ffcu; // 2.32129f
             f[13] = f[12];
             const uint32_t vector2 = cs3 + 0x60;
@@ -241,6 +242,7 @@ TMB_ROUTINE(0x135b88, "InitForReplay__7GasTanki", calls, none)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &zero = f[20]; // f20
     switch (call.from)
     {
     case 0:
@@ -270,7 +272,7 @@ TMB_ROUTINE(0x135b88, "InitForReplay__7GasTanki", calls, none)
         as<GasTankInitForReplayFrame>(call.sp())->savedF20 = f[20];
         const uint32_t tankOffset = call.reg(v0) + 0x1aabc0u;
         as<GasTankInitForReplayFrame>(call.sp())->savedRa = call.reg64(ra);
-        f[20] = 0;
+        zero = 0;
         const uint32_t gasTank = game + tankOffset;
         call.leave(v0, tankOffset);
         call.leave64(v1, 0x1aabc0ull);
@@ -283,14 +285,14 @@ TMB_ROUTINE(0x135b88, "InitForReplay__7GasTanki", calls, none)
 afterInitGasTankAfter:
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle1, {argIn64(a0, call.reg64(sp)), argIn(a1, 0x28d6), argIn(a2, 0), argIn(a3, 0)})) return;
 afterAnimationGetHandle1:
-    f[12] = f[20];
+    f[12] = zero;
     if (call.callGuest(8, kAnimationSetToFrame, kAfterAnimationSetToFrame1, {argIn64(a0, call.reg64(sp))})) return;
 afterAnimationSetToFrame1:
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch, {argIn(a0, as<GasTank>(self)->switchNode), argIn(a1, 0)})) return;
 afterHierSetSwitch:
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle2, {argIn64(a0, call.reg64(sp)), argIn(a1, 0x28d8), argIn(a2, 0), argIn(a3, 0)})) return;
 afterAnimationGetHandle2:
-    f[12] = f[20];
+    f[12] = zero;
     if (call.callGuest(8, kAnimationSetToFrame, kAfterAnimationSetToFrame2, {argIn64(a0, call.reg64(sp))})) return;
 afterAnimationSetToFrame2:
     call.leave64(ra, as<GasTankInitForReplayFrame>(call.sp())->savedRa);
@@ -336,6 +338,10 @@ TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
     uint32_t gasTankSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &zero = f[20]; // f20
+    uint32_t &fxSize = f[21]; // f21
+    uint32_t &spreadMax = f[22]; // f22
+    uint32_t &spreadMin = f[23]; // f23
     switch (call.from)
     {
     case 0:
@@ -591,55 +597,55 @@ TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
         }
         {
             const uint32_t which2 = as<GasTank>(gasTankSaved)->which;
-            f[20] = 0;
+            zero = 0;
             const uint32_t buildingSound = call.reg(v0) + 0x1b3938u;
             if (call.callGuest(8, kStartBuildingFallingSound, kAfterStartBuildingFallingSound, {argIn(a0, buildingSound), argIn(a1, which2)})) return;
         }
     afterStartBuildingFallingSound:
         {
-            f[21] = 0x41700000u;
+            fxSize = 0x41700000u;
             f[12] = 0x3fc90fdbu; // 1.5708f
             const uint64_t vector = call.reg64(s2);
-            f[13] = f[20];
-            f[14] = f[20];
+            f[13] = zero;
+            f[14] = zero;
             call.leave(at, 0x41700000);
             if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector, {argIn64(a0, vector)})) return;
         }
     afterMathfSetFVector:
         {
-            f[24] = f[20];
+            f[24] = zero;
             const uint32_t cs4 = as<GasTank>(gasTankSaved)->cs;
-            f[12] = f[21];
+            f[12] = fxSize;
             const uint32_t cs4Plus16 = cs4 + 0x10;
-            f[13] = f[20];
+            f[13] = zero;
             if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx2, {argIn(a0, cs4Plus16), argIn(a1, 0x17), argIn(a2, 0)})) return;
         }
     afterParticleCreateFx2:
         {
-            f[23] = 0xc3160000u;
+            spreadMin = 0xc3160000u;
             const uint32_t cs5 = as<GasTank>(gasTankSaved)->cs;
-            f[12] = f[21];
+            f[12] = fxSize;
             const uint32_t cs5Plus16 = cs5 + 0x10;
-            f[13] = f[20];
+            f[13] = zero;
             call.leave(at, 0xc3160000u);
             if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx3, {argIn(a0, cs5Plus16), argIn(a1, 3), argIn(a2, 0)})) return;
         }
     afterParticleCreateFx3:
         {
-            f[22] = 0x43160000u;
+            spreadMax = 0x43160000u;
             const uint32_t cs6 = as<GasTank>(gasTankSaved)->cs;
-            f[12] = f[21];
+            f[12] = fxSize;
             const uint32_t cs6Plus16 = cs6 + 0x10;
-            f[13] = f[20];
+            f[13] = zero;
             call.leave(at, 0x43160000);
             if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx4, {argIn(a0, cs6Plus16), argIn(a1, 8), argIn(a2, 0)})) return;
         }
     afterParticleCreateFx4:
         {
             const uint32_t cs7 = as<GasTank>(gasTankSaved)->cs;
-            f[12] = f[21];
+            f[12] = fxSize;
             const uint32_t cs7Plus16 = cs7 + 0x10;
-            f[13] = f[20];
+            f[13] = zero;
             call.leave(a0, cs7Plus16);
             call.leave(a1, 0x35);
             call.leave(a2, 0);
@@ -647,18 +653,18 @@ TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
         }
         if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx5)) return;
     afterParticleCreateFx5:
-        f[12] = f[23];
+        f[12] = spreadMin;
         while (true)
         {
     debrisFx:
-            f[13] = f[22];
+            f[13] = spreadMax;
             if (call.callGuest(8, kMathfRandf, kAfterMathfRandf1)) return;
         afterMathfRandf1:
             {
                 const uint32_t fxLeft = call.reg(s3) - 0x1;
                 const uint32_t which3 = as<GasTank>(gasTankSaved)->which;
-                f[12] = f[23];
-                f[13] = f[22];
+                f[12] = spreadMin;
+                f[13] = spreadMax;
                 const uint32_t landingOffset2 = which3 << 4;
                 const uint32_t landingAt2 = landingTableSaved + landingOffset2;
                 {
@@ -713,7 +719,7 @@ TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
             f[13] = f[24];
             if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx6)) return;
         afterParticleCreateFx6:
-            f[12] = f[23];
+            f[12] = spreadMin;
             if (static_cast<int64_t>(call.reg64(s3)) < 0)
                 break;
             if (call.checkpoint(32, kDebrisFx)) return;
@@ -763,6 +769,7 @@ TMB_ROUTINE(0x135fd8, "UpdateFalling__7GasTank", calls, none)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &fxSizeMin = f[22]; // f22
     switch (call.from)
     {
     case 0:
@@ -988,7 +995,7 @@ afterAnimationGetCurrentPercent:
             f[20] = 0;
             f[13] = 0x40c8f5c3u; // 6.28f
             call.leave(at, 0x41200000); // 10.0f
-            f[22] = 0x41200000u;
+            fxSizeMin = 0x41200000u;
             f[12] = 0u;
             if (call.callGuest(8, kMathfRandf, kAfterMathfRandf5)) return;
         afterMathfRandf5:
@@ -1029,7 +1036,7 @@ afterAnimationGetCurrentPercent:
         afterMathfRandf6:
             {
                 const uint32_t which6 = as<GasTank>(self)->which;
-                f[12] = f[22];
+                f[12] = fxSizeMin;
                 f[13] = f[21];
                 const uint32_t landingOffset5 = which6 << 4;
                 const uint32_t landingAt5 = call.sp() + landingOffset5;
@@ -1051,7 +1058,7 @@ afterAnimationGetCurrentPercent:
             f[13] = f[20];
             if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx2)) return;
         afterParticleCreateFx2:
-            f[12] = f[22];
+            f[12] = fxSizeMin;
             f[13] = f[21];
             if (call.callGuest(8, kMathfRandf, kAfterMathfRandf8)) return;
         afterMathfRandf8:
@@ -1158,6 +1165,8 @@ TMB_ROUTINE(0x136378, "TakeHit__7GasTankP8_fvectorii", calls, none)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &zero = f[20]; // f20
+    uint32_t &fxSize = f[21]; // f21
     switch (call.from)
     {
     case 0:
@@ -1190,8 +1199,8 @@ TMB_ROUTINE(0x136378, "TakeHit__7GasTankP8_fvectorii", calls, none)
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
     {
         {
-            f[21] = 0x41200000u;
-            f[20] = 0;
+            fxSize = 0x41200000u;
+            zero = 0;
             const uint32_t cs = as<GasTank>(self)->cs;
             f[12] = 0x41200000u;
             f[0] = 0x3fc00000u;
@@ -1207,24 +1216,24 @@ TMB_ROUTINE(0x136378, "TakeHit__7GasTankP8_fvectorii", calls, none)
     afterParticleCreateFx1:
         {
             const uint32_t cs2 = as<GasTank>(self)->cs;
-            f[12] = f[21];
-            f[13] = f[20];
+            f[12] = fxSize;
+            f[13] = zero;
             const uint32_t cs2Plus16 = cs2 + 0x10;
             if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx2, {argIn(a0, cs2Plus16), argIn(a1, 3), argIn(a2, 0)})) return;
         }
     afterParticleCreateFx2:
         {
             const uint32_t cs3 = as<GasTank>(self)->cs;
-            f[12] = f[21];
-            f[13] = f[20];
+            f[12] = fxSize;
+            f[13] = zero;
             const uint32_t cs3Plus16 = cs3 + 0x10;
             if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx3, {argIn(a0, cs3Plus16), argIn(a1, 8), argIn(a2, 0)})) return;
         }
     afterParticleCreateFx3:
         {
             const uint32_t cs4 = as<GasTank>(self)->cs;
-            f[12] = f[21];
-            f[13] = f[20];
+            f[12] = fxSize;
+            f[13] = zero;
             const uint64_t savedRa = as<GasTankTakeHitFrame>(call.sp())->savedRa;
             const uint64_t savedS0 = as<GasTankTakeHitFrame>(call.sp())->savedS0;
             f[21] = as<GasTankTakeHitFrame>(call.sp())->savedF21;

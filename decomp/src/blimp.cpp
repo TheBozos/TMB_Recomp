@@ -193,6 +193,11 @@ TMB_ROUTINE(0x10e8e0, "InitBlimpAfter__5Blimp", calls, none)
     uint32_t blimpSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &pathNearY = f[20]; // f20
+    uint32_t &pathFarY = f[21]; // f21
+    uint32_t &zero = f[22]; // f22
+    uint32_t &pathZ = f[23]; // f23
+    uint32_t &pathStartX = f[24]; // f24
     switch (call.from)
     {
     case 0:
@@ -237,14 +242,14 @@ TMB_ROUTINE(0x10e8e0, "InitBlimpAfter__5Blimp", calls, none)
         as<BlimpInitBlimpAfterFrame>(call.sp())->savedF23 = f[23];
         as<BlimpInitBlimpAfterFrame>(call.sp())->savedF21 = f[21];
         as<BlimpInitBlimpAfterFrame>(call.sp())->savedF20 = f[20];
-        f[22] = 0;
+        zero = 0;
         as<Blimp>(static_cast<uint32_t>(blimp))->active = 0;
         f[12] = 0u;
         as<Blimp>(static_cast<uint32_t>(blimp))->dying = 0;
         f[13] = 0u;
         as<Blimp>(static_cast<uint32_t>(blimp))->deathFrames = 0;
         f[14] = 0u;
-        f[23] = 0x43af0000u;
+        pathZ = 0x43af0000u;
         as<Blimp>(static_cast<uint32_t>(blimp))->pathPoint = 1u;
         call.leave(at, 0x43af0000);
         call.leave(a0, blimpPlus16);
@@ -255,53 +260,53 @@ TMB_ROUTINE(0x10e8e0, "InitBlimpAfter__5Blimp", calls, none)
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
 afterMathfSetFVector1:
     {
-        f[24] = 0xc5a17000u; // -5166.0f
+        pathStartX = 0xc5a17000u; // -5166.0f
         f[13] = 0x3f800000u;
         const uint32_t blimpSavedPlus32 = blimpSaved + 0x20;
-        f[12] = f[22];
-        f[14] = f[22];
+        f[12] = zero;
+        f[14] = zero;
         call.leave(at, 0x3f800000);
         if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2, {argIn(a0, blimpSavedPlus32)})) return;
     }
 afterMathfSetFVector2:
-    f[21] = 0x45674000u; // 3700.0f
+    pathFarY = 0x45674000u; // 3700.0f
     call.leave(a0, blimpSaved + 0x40);
-    f[12] = f[24];
-    f[13] = f[22];
-    f[14] = f[23];
+    f[12] = pathStartX;
+    f[13] = zero;
+    f[14] = pathZ;
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3)) return;
 afterMathfSetFVector3:
     {
-        f[20] = 0x44c16000u; // 1547.0f
+        pathNearY = 0x44c16000u; // 1547.0f
         f[12] = 0xc4ac0000u;
         const uint32_t vector = blimpSaved + 0x50;
-        f[13] = f[21];
-        f[14] = f[23];
+        f[13] = pathFarY;
+        f[14] = pathZ;
         call.leave(at, 0xc4ac0000u);
         if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4, {argIn(a0, vector)})) return;
     }
 afterMathfSetFVector4:
     f[12] = 0xc4b7c000u; // -1470.0f
     call.leave(a0, blimpSaved + 0x60);
-    f[13] = f[20];
-    f[14] = f[23];
+    f[13] = pathNearY;
+    f[14] = pathZ;
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector5)) return;
 afterMathfSetFVector5:
     f[12] = 0x44ac2000u; // 1377.0f
-    f[13] = f[20];
+    f[13] = pathNearY;
     call.leave(a0, blimpSaved + 0x70);
-    f[14] = f[23];
+    f[14] = pathZ;
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector6)) return;
 afterMathfSetFVector6:
     f[12] = 0x44a04000u; // 1282.0f
-    f[13] = f[21];
+    f[13] = pathFarY;
     call.leave(a0, blimpSaved + 0x80);
-    f[14] = f[23];
+    f[14] = pathZ;
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector7)) return;
 afterMathfSetFVector7:
     cs7 = as<Blimp>(blimpSaved)->cs;
     call.leave(a0, cs7);
-    f[12] = f[24];
+    f[12] = pathStartX;
     if (wide(cs7) == 0)
     {
          if (call.callGuest(8, kCsCreate, kAfterCsCreate)) return;
@@ -312,15 +317,15 @@ afterMathfSetFVector7:
         if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList, {argIn64(a0, call.reg64(v0))})) return;
     afterHierCsAddToCsList:
         call.leave(a0, as<Blimp>(blimpSaved)->cs);
-        f[12] = f[24];
+        f[12] = pathStartX;
     }
-    f[14] = f[23];
-    f[13] = f[22];
+    f[14] = pathZ;
+    f[13] = zero;
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector8, {argIn(a0, call.reg(a0) + 0x10)})) return;
 afterMathfSetFVector8:
     {
         const uint32_t cs = as<Blimp>(blimpSaved)->cs;
-        f[12] = f[22];
+        f[12] = zero;
         f[13] = f[12];
         f[14] = f[12];
         const uint32_t vector2 = cs + 0x60;
@@ -427,6 +432,8 @@ TMB_ROUTINE(0x10eae8, "UpdateBlimp__5Blimp", calls, none)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &easeRate = f[14]; // f14
+    uint32_t &easeMinStep = f[15]; // f15
     switch (call.from)
     {
     case 0:
@@ -558,8 +565,8 @@ afterBoundFAngle2:
     else
     {
         f[13] = 0x3b449ba6u; // 0.003f
-        f[14] = 0x3c23d70au; // 0.01f
-        f[15] = 0x3a83126fu; // 0.001f
+        easeRate = 0x3c23d70au; // 0.01f
+        easeMinStep = 0x3a83126fu; // 0.001f
         f[12] = call.read<uint32_t>(self + 0x18);
         if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn1)) return;
     afterSmoothEasyIn1:
@@ -576,8 +583,8 @@ afterBoundFAngle2:
     }
     call.leave(v0, call.read<uint32_t>(self + 0x30));
     f[13] = as<BlimpUpdateBlimpFrame>(call.sp())->targetHeading;
-    f[14] = 0x3c23d70au; // 0.01f
-    f[15] = 0x3a83126fu; // 0.001f
+    easeRate = 0x3c23d70au; // 0.01f
+    easeMinStep = 0x3a83126fu; // 0.001f
     // type: v0 HierCsPool
     f[12] = as<HierCsPool>(call.reg(v0))->yaw;
     if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle)) return;
@@ -604,8 +611,8 @@ afterMathfRotMatrixRPH:
     {
         call.leave(at, 0x3f800000); // 1.0f
         f[13] = 0x3f800000u;
-        f[14] = 0x3ba3d70au; // 0.005f
-        f[15] = 0x3a83126fu; // 0.001f
+        easeRate = 0x3ba3d70au; // 0.005f
+        easeMinStep = 0x3a83126fu; // 0.001f
         f[12] = call.read<uint32_t>(self + 0x24);
         if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn2)) return;
     afterSmoothEasyIn2:

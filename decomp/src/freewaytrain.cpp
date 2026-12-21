@@ -652,6 +652,7 @@ TMB_ROUTINE(0x12e788, "finishExplosion__15FreewayTrainCarP8_fvectorb", calls, no
     uint32_t freewayTrainCarSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &zero = f[20]; // f20
     switch (call.from)
     {
     case 0:
@@ -682,7 +683,7 @@ TMB_ROUTINE(0x12e788, "finishExplosion__15FreewayTrainCarP8_fvectorb", calls, no
         const uint64_t vector = call.reg64(sp);
         as<FreewayTrainCarFinishExplosionFrame>(call.sp())->savedF20 = f[20];
         const uint64_t flip = call.reg64(a2);
-        f[20] = 0;
+        zero = 0;
         const uint32_t hierCsPool = as<FreewayTrainCar>(static_cast<uint32_t>(freewayTrainCar))->hier;
         // type: hierCsPool HierCsPool
         as<FreewayTrainCar>(static_cast<uint32_t>(freewayTrainCar))->state = 2u;
@@ -717,7 +718,7 @@ afterMathfScaleVector:
     {
         f[12] = 0x40800000u;
         const uint64_t atSaved = call.reg64(s3);
-        f[13] = f[20];
+        f[13] = zero;
         call.leave(at, 0x40800000);
         if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx, {argIn64(a0, atSaved), argIn(a1, 0x14), argIn(a2, 0)})) return;
     }
@@ -726,7 +727,7 @@ afterParticleCreateFx:
         const uint32_t cs = as<FreewayTrainCar>(freewayTrainCarSaved)->cs;
         const uint64_t push = call.reg64(s1);
         f[15] = 0x3ca3d70au; // 0.02f
-        f[13] = f[20];
+        f[13] = zero;
         const uint32_t game = sdata->game;
         const uint64_t position = call.reg64(s3);
         const uint32_t positionY = as<HierCsPool>(cs)->positionY;
@@ -799,6 +800,7 @@ TMB_ROUTINE(0x12e408, "update__15FreewayTrainCar", calls, none)
     uint32_t freewayTrainCarSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &zero = f[22]; // f22
     switch (call.from)
     {
     case 0:
@@ -1026,7 +1028,7 @@ afterMathfRandf1:
                 f[12] = f12Value;
                 f[13] = 0x3f800000u;
                 f[20] = 0x3f800000u;
-                f[22] = 0u;
+                zero = 0u;
             }
             call.leave(at, 0x3f800000);
             call.leave(v0, zVelAt);
@@ -1064,14 +1066,14 @@ afterMathfRandf1:
             f[12] = 0x40400000u;
             const uint64_t position = call.reg64(s3);
             const uint32_t hier7Plus32 = hier7 + 0x20;
-            f[13] = f[22];
+            f[13] = zero;
             call.leave(at, 0x40400000);
             if (call.callGuest(8, kParticleCreateFx2, kAfterParticleCreateFx1, {argIn64(a0, position), argIn(a1, hier7Plus32), argIn(a2, 0x44), argIn(a3, 0), argIn(t0, 0), argIn(t1, 0)})) return;
         }
     afterParticleCreateFx1:
         {
             f[12] = 0x40800000u;
-            f[13] = f[22];
+            f[13] = zero;
             const uint64_t vectorArg = call.reg64(s0);
             call.leave(at, 0x40800000);
             if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx2, {argIn64(a0, vectorArg), argIn(a1, 0x14), argIn(a2, 0)})) return;

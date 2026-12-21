@@ -105,6 +105,7 @@ TMB_ROUTINE(0x1bd330, "setEnlarge__12MotionBlurAAfi", calls, none)
     uint32_t motionBlurPacket = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &enlargement = f[12]; // f12
     switch (call.from)
     {
     case 0:
@@ -119,7 +120,7 @@ TMB_ROUTINE(0x1bd330, "setEnlarge__12MotionBlurAAfi", calls, none)
     {
         {
             as<MotionBlurAASetEnlargeFrame>(call.sp())->savedS1 = call.reg64(s1);
-            f[12] = bozo::fmul(ctx, f[12], 0x43000000u);
+            enlargement = bozo::fmul(ctx, enlargement, 0x43000000u);
             f[1] = 0x42c80000u;
             as<MotionBlurAASetEnlargeFrame>(call.sp())->savedS2 = call.reg64(s2);
             motionBlurPacket = 0x140u;
@@ -132,8 +133,8 @@ TMB_ROUTINE(0x1bd330, "setEnlarge__12MotionBlurAAfi", calls, none)
     motionBlurPacket = call.reg(s1);
     {
         {
-            quotient = bozo::fdiv(ctx, f[12], 0x42c80000u);
-            f[12] = quotient;
+            quotient = bozo::fdiv(ctx, enlargement, 0x42c80000u);
+            enlargement = quotient;
             // fb1Packet;
             const uint32_t fb0PacketBase = 0x500000u - 0x1660;
             // fb0Packet;

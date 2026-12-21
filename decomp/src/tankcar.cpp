@@ -205,6 +205,11 @@ TMB_ROUTINE(0x188ca8, "tankCarUpdateTrack__7Vehicle", calls, none)
     uint32_t vehicleSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &easeTo = f[13]; // f13
+    uint32_t &easeRate = f[14]; // f14
+    uint32_t &easeEpsilon = f[15]; // f15
+    uint32_t &rightSpeed = f[20]; // f20
+    uint32_t &leftSpeed = f[21]; // f21
     switch (call.from)
     {
     case 0:
@@ -346,10 +351,10 @@ afterAnimationIsRunning2:
             topSpeed = as<Vehicle>(vehicleSaved)->topSpeed;
             const uint32_t trackSpeedBase = 0x500000u - 0x1c00;
             const uint32_t slotOffset = carId2 << 2;
-            f[14] = 0x3d23d70au; // 0.04f
+            easeRate = 0x3d23d70au; // 0.04f
             const uint32_t trackSpeedAt = slotOffset + trackSpeedBase;
-            f[13] = bozo::fadd(ctx, topSpeed, topSpeed);
-            f[15] = 0x3c23d70au; // 0.01f
+            easeTo = bozo::fadd(ctx, topSpeed, topSpeed);
+            easeEpsilon = 0x3c23d70au; // 0.01f
             f[12] = element<&GameBss::trackSpeed>(trackSpeedAt);
             call.leave(v0, trackSpeedAt);
             call.leave(s0, trackSpeedBase);
@@ -366,10 +371,10 @@ afterAnimationIsRunning2:
                 const uint32_t carId3 = as<Vehicle>(vehicleSaved)->carId;
                 topSpeed2 = as<Vehicle>(vehicleSaved)->topSpeed;
                 const uint32_t slotOffset2 = carId3 << 2;
-                f[14] = 0x3d23d70au; // 0.04f
+                easeRate = 0x3d23d70au; // 0.04f
                 const uint32_t tableAt = slotOffset2 + call.reg(s0);
-                f[13] = topSpeed2 ^ 0x80000000;
-                f[15] = 0x3c23d70au; // 0.01f
+                easeTo = topSpeed2 ^ 0x80000000;
+                easeEpsilon = 0x3c23d70au; // 0.01f
                 f[12] = element<&GameConst::EXCEPTION_TABLE_4f6e14>(tableAt);
                 call.leave(v0, tableAt);
             }
@@ -383,8 +388,8 @@ afterAnimationIsRunning2:
             {
                 const uint32_t carId4 = as<Vehicle>(vehicleSaved)->carId;
                 const uint32_t trackSpeedBase2 = 0x500000u - 0x1c00;
-                f[13] = 0;
-                f[14] = 0x3e19999au; // 0.15f
+                easeTo = 0;
+                easeRate = 0x3e19999au; // 0.15f
                 const uint32_t slotOffset3 = carId4 << 2;
                 call.leave(v0, slotOffset3);
                 call.leave(s0, trackSpeedBase2);
@@ -394,14 +399,14 @@ afterAnimationIsRunning2:
         {
             const uint32_t carId5 = as<Vehicle>(vehicleSaved)->carId;
             const uint32_t trackSpeedBase3 = 0x500000u - 0x1c00;
-            f[13] = 0;
+            easeTo = 0;
             const uint32_t slotOffset4 = carId5 << 2;
-            f[14] = 0x3b03126fu; // 0.002f
+            easeRate = 0x3b03126fu; // 0.002f
             call.leave(v0, slotOffset4);
             call.leave(s0, trackSpeedBase3);
         }
         call.leave(v0, call.reg(v0) + call.reg(s0));
-        f[15] = 0x3c23d70au; // 0.01f
+        easeEpsilon = 0x3c23d70au; // 0.01f
         f[12] = element<&GameBss::trackSpeed>(call.reg(v0));
     }
 ease:
@@ -416,8 +421,8 @@ afterSmoothEasyIn:
         const uint32_t slotOffset6 = carId6 << 2;
         const uint32_t trackSpeedAt3 = slotOffset6 + trackSpeedBase4;
         trackSpeed = element<&GameBss::trackSpeed>(trackSpeedAt3);
-        f[20] = trackSpeed;
-        f[21] = trackSpeed;
+        rightSpeed = trackSpeed;
+        leftSpeed = trackSpeed;
         call.leave(v0, trackSpeedAt3);
         call.leave(v1, trackSpeedBase4);
         call.leave(a0, carId6);
@@ -433,19 +438,19 @@ ground:
         f[0] = c0_244444;
         f[1] = 0x40e00000u;
         f[2] = absSpeed;
-        f[20] = product;
-        f[21] = product;
+        rightSpeed = product;
+        leftSpeed = product;
     }
     if (bozo::fcond(ctx))
     {
         {
             const uint32_t steerRatio = as<Vehicle>(vehicleSaved)->steerRatio;
             const uint32_t sum = bozo::fadd(ctx, steerRatio, steerRatio);
-            const uint32_t sum2 = bozo::fadd(ctx, f[20], sum);
-            const uint32_t difference = bozo::fsub(ctx, f[20], sum);
+            const uint32_t sum2 = bozo::fadd(ctx, rightSpeed, sum);
+            const uint32_t difference = bozo::fsub(ctx, rightSpeed, sum);
             f[0] = sum;
-            f[20] = difference;
-            f[21] = sum2;
+            rightSpeed = difference;
+            leftSpeed = sum2;
         }
     }
     {
@@ -453,14 +458,14 @@ ground:
         // trackSpeed;
         const uint32_t slotOffset7 = carId7 << 2;
         const uint32_t trackSpeedAt4 = slotOffset7 + sym::trackSpeed.address;
-        element<&GameBss::trackSpeed>(trackSpeedAt4) = f[21];
+        element<&GameBss::trackSpeed>(trackSpeedAt4) = leftSpeed;
         call.leave(v0, trackSpeedAt4);
         call.leave(v1, sym::trackSpeed.address);
         call.leave(a0, carId7);
     }
 leftDirection:
     f[0] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[21], 0u));
+    bozo::fcompare(ctx, bozo::ps2f::lt(leftSpeed, 0u));
     call.leave(s2, 0xc);
     if (bozo::fcond(ctx))
     {
@@ -494,7 +499,7 @@ afterAnimationGetDirection2:
     }
 afterAnimationSetDirection2:
     f[0] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], 0u));
+    bozo::fcompare(ctx, bozo::ps2f::lt(rightSpeed, 0u));
     call.leave(s2, 0xc);
     if (bozo::fcond(ctx))
     {
@@ -533,7 +538,7 @@ afterAnimationSetDirection4:
     call.leave(a0, as<Vehicle>(vehicleSaved)->carId);
 setSpeeds:
     call.leave(s0, 0xc);
-    f[12] = f[21] & 0x7FFFFFFFu;
+    f[12] = leftSpeed & 0x7FFFFFFFu;
     call.leave(v0, leftTrackPage - 0x1cf0);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0xcu));
     call.leave(a0, call.reg(a0) + call.reg(v0));
@@ -542,7 +547,7 @@ afterAnimationSetSpeed:
     carId16 = as<Vehicle>(vehicleSaved)->carId;
     call.leave(a0, carId16);
     call.leave(v0, rightTrackPage - 0x1c78);
-    f[12] = f[20] & 0x7FFFFFFFu;
+    f[12] = rightSpeed & 0x7FFFFFFFu;
     call.leave64(ra, as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedRa);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, carId16, call.reg(s0)));
     call.leave64(s5, as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedS5);

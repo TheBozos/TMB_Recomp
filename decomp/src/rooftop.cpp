@@ -45,6 +45,8 @@ TMB_ROUTINE(0x15ddc8, "RoofTopInitForReplay__Fv", calls, none)
     uint32_t levelBlockOffset = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &targetFrame = f[12]; // f12
+    uint32_t &zero = f[20]; // f20
     switch (call.from)
     {
     case 0:
@@ -68,7 +70,7 @@ TMB_ROUTINE(0x15ddc8, "RoofTopInitForReplay__Fv", calls, none)
     call.leave(a1, 0x2910);
     as<RoofTopInitForReplayFrame>(call.sp())->savedF20 = f[20];
     call.move(a0, sp);
-    f[20] = 0;
+    zero = 0;
     call.leave(a2, 0);
     call.leave(a3, 1);
     call.leave(s0, 0x1a0000);
@@ -77,7 +79,7 @@ TMB_ROUTINE(0x15ddc8, "RoofTopInitForReplay__Fv", calls, none)
 afterAnimationGetHandle1:
     call.leave64(s0, call.reg64(s0) | 0x8000ull);
     levelBlockOffset = call.reg(s0);
-    f[12] = f[20];
+    targetFrame = zero;
     if (call.callGuest(8, kAnimationSetToFrame, kAfterAnimationSetToFrame1, {argIn64(a0, call.reg64(sp))})) return;
 afterAnimationSetToFrame1:
     {
@@ -91,7 +93,7 @@ afterAnimationSetToFrame1:
         if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle2, {argIn64(a0, animHandle), argIn(a1, 0x2911), argIn(a2, 0), argIn(a3, 1)})) return;
     }
 afterAnimationGetHandle2:
-    f[12] = f[20];
+    targetFrame = zero;
     if (call.callGuest(8, kAnimationSetToFrame, kAfterAnimationSetToFrame2, {argIn64(a0, call.reg64(sp))})) return;
 afterAnimationSetToFrame2:
     {
@@ -105,7 +107,7 @@ afterAnimationSetToFrame2:
         if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle3, {argIn64(a0, animHandle2), argIn(a1, 0x2912), argIn(a2, 0), argIn(a3, 1)})) return;
     }
 afterAnimationGetHandle3:
-    f[12] = f[20];
+    targetFrame = zero;
     if (call.callGuest(8, kAnimationSetToFrame, kAfterAnimationSetToFrame3, {argIn64(a0, call.reg64(sp))})) return;
 afterAnimationSetToFrame3:
     {

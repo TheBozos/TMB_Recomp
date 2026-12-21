@@ -187,6 +187,8 @@ TMB_ROUTINE(0x10e828, "axleSetLandingSpeed__7Vehicle", calls, none)
     uint32_t carIdSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &landingSpeed = f[0]; // f0
+    uint32_t &speedBound = f[1]; // f1
     switch (call.from)
     {
     case 0:
@@ -217,17 +219,17 @@ TMB_ROUTINE(0x10e828, "axleSetLandingSpeed__7Vehicle", calls, none)
         [[fallthrough]];
     case kNarrowed:
         call.leave(at, kOne);
-        f[1] = kOne;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        speedBound = kOne;
+        bozo::fcompare(ctx, bozo::ps2f::lt(landingSpeed, speedBound));
         if (bozo::fcond(ctx))
-            f[0] = f[1];
+            landingSpeed = speedBound;
         else
         {
             call.leave(at, kThree);
-            f[1] = kThree;
-            bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+            speedBound = kThree;
+            bozo::fcompare(ctx, bozo::ps2f::lt(speedBound, landingSpeed));
             if (bozo::fcond(ctx))
-                f[0] = f[1];
+                landingSpeed = speedBound;
         }
         [[fallthrough]];
     case kHeld:
@@ -236,7 +238,7 @@ TMB_ROUTINE(0x10e828, "axleSetLandingSpeed__7Vehicle", calls, none)
     case kSet:
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, carIdSaved, call.reg(v0)));
         call.leave(a0, call.reg(v0) + sym::axleLanding);
-        f[12] = f[0];
+        f[12] = landingSpeed;
         call.close64(0x20, {{ra, 0x10}, {s0, 0}});
         call.jumpGuest(kSetSpeed);
         break;
@@ -810,6 +812,7 @@ TMB_ROUTINE(0x10e280, "axleUpdate__7Vehicle", calls, none)
     uint32_t vehicleSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &steerTarget = f[13]; // f13
     switch (call.from)
     {
     case 0:
@@ -899,41 +902,41 @@ TMB_ROUTINE(0x10e280, "axleUpdate__7Vehicle", calls, none)
                 goto resetHeading;
             }
             steerRatio = as<Vehicle>(vehicleSaved)->steerRatio;
-            f[13] = steerRatio;
+            steerTarget = steerRatio;
             call.leave(at, 0x3f800000); // 1.0f
             f[0] = 0x3f800000u;
             bozo::fcompare(ctx, bozo::ps2f::lt(0x3f800000u, steerRatio));
             if (bozo::fcond(ctx))
             {
-                f[13] = 0x3f800000u;
+                steerTarget = 0x3f800000u;
             }
             else
             {
                 call.leave(at, 0xbf800000); // -1.0f
                 f[0] = 0xbf800000u;
-                bozo::fcompare(ctx, bozo::ps2f::lt(f[13], 0xbf800000u));
+                bozo::fcompare(ctx, bozo::ps2f::lt(steerTarget, 0xbf800000u));
                 if (bozo::fcond(ctx))
                 {
-                    f[13] = 0xbf800000u;
+                    steerTarget = 0xbf800000u;
                 }
             }
             {
                 {
-                    const uint32_t sum = bozo::fadd(ctx, f[13], 0x3f800000u);
+                    const uint32_t sum = bozo::fadd(ctx, steerTarget, 0x3f800000u);
                     c0_98 = 0x3f7ae148u; // 0.98f
                     const uint32_t product = bozo::fmul(ctx, sum, 0x3f000000u);
                     const uint32_t difference = bozo::fsub(ctx, 0x3f800000u, product);
                     f[0] = 0x3f000000u;
                     f[1] = 0x3f800000u;
                     f[2] = c0_98;
-                    f[13] = difference;
+                    steerTarget = difference;
                 }
                 call.leave(at, 0x3f000000);
             }
-            bozo::fcompare(ctx, bozo::ps2f::lt(c0_98, f[13]));
+            bozo::fcompare(ctx, bozo::ps2f::lt(c0_98, steerTarget));
             if (bozo::fcond(ctx))
             {
-                f[13] = c0_98;
+                steerTarget = c0_98;
             }
             {
                 const uint32_t carId2 = as<Vehicle>(vehicleSaved)->carId;

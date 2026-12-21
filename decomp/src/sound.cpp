@@ -8191,9 +8191,10 @@ TMB_ROUTINE(0x16de40, "updateFodderVehicleEngine__12VehicleSoundfif", calls, non
     uint32_t vehicleSound = call.reg(s0); // what s0 holds (a resume re-enters here)
     R5900Context *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &engineRpm = f[20]; // f20
     const auto finish = [&] {
         // type: s0 VehicleSound
-        as<VehicleSound>(vehicleSound)->soundRpm = f[20];
+        as<VehicleSound>(vehicleSound)->soundRpm = engineRpm;
         f[20] = as<VehicleSoundUpdateFodderVehicleEngineFrame>(call.sp())->savedF20;
         call.close64(0x30, {{ra, 0x10}, {s0, 0}});
     };
@@ -8225,46 +8226,46 @@ TMB_ROUTINE(0x16de40, "updateFodderVehicleEngine__12VehicleSoundfif", calls, non
         const uint32_t sum2 = bozo::fadd(ctx, sum, f[13]);
         bozo::fcompare(ctx, bozo::ps2f::lt(f[1], sum2));
         f[13] = sum2;
-        f[20] = sum;
+        engineRpm = sum;
     }
     if (bozo::fcond(ctx))
-        f[20] = f[1];
+        engineRpm = f[1];
     // Rising at most gRPMUpMaxDelta.
     soundRpm = as<VehicleSound>(self)->soundRpm;
     f[1] = soundRpm;
-    bozo::fcompare(ctx, bozo::ps2f::lt(soundRpm, f[20]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(soundRpm, engineRpm));
     f[3] = soundRpm;
     if (bozo::fcond(ctx))
     {
         {
-            const uint32_t difference = bozo::fsub(ctx, f[20], soundRpm);
+            const uint32_t difference = bozo::fsub(ctx, engineRpm, soundRpm);
             gRPMUpMaxDelta2 = sdata->gRPMUpMaxDelta;
             bozo::fcompare(ctx, bozo::ps2f::lt(gRPMUpMaxDelta2, difference));
             f[0] = difference;
             f[2] = gRPMUpMaxDelta2;
         }
         if (bozo::fcond(ctx))
-            f[20] = bozo::fadd(ctx, soundRpm, gRPMUpMaxDelta2);
+            engineRpm = bozo::fadd(ctx, soundRpm, gRPMUpMaxDelta2);
     }
     // Falling at most gRPMDownMaxDelta.
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], soundRpm));
+    bozo::fcompare(ctx, bozo::ps2f::lt(engineRpm, soundRpm));
     if (bozo::fcond(ctx))
     {
         {
-            const uint32_t difference2 = bozo::fsub(ctx, soundRpm, f[20]);
+            const uint32_t difference2 = bozo::fsub(ctx, soundRpm, engineRpm);
             gRPMDownMaxDelta2 = sdata->gRPMDownMaxDelta;
             bozo::fcompare(ctx, bozo::ps2f::lt(gRPMDownMaxDelta2, difference2));
             f[0] = difference2;
             f[2] = gRPMDownMaxDelta2;
         }
         if (bozo::fcond(ctx))
-            f[20] = bozo::fsub(ctx, soundRpm, gRPMDownMaxDelta2);
+            engineRpm = bozo::fsub(ctx, soundRpm, gRPMDownMaxDelta2);
     }
     soundTopSpeed = as<VehicleSound>(self)->soundTopSpeed;
     // The pitch.
     call.leave(v1, 0x7fff);
     pitchScale = kPitchScale;
-    quotient = bozo::fdiv(ctx, f[20], soundTopSpeed);
+    quotient = bozo::fdiv(ctx, engineRpm, soundTopSpeed);
     const uint32_t loop = as<VehicleSound>(self)->soundEngineLoop;
     call.leave(a0, loop);
     product3 = bozo::fmul(ctx, quotient, pitchScale);
@@ -8336,6 +8337,8 @@ TMB_ROUTINE(0x186f00, "calculatePanAngle__FP7VehicleP8_fvector", calls, v0)
     constexpr uint32_t kSubtracted = 0x186f54, kAngled = 0x186f68;
     R5900Context *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &vehicleHeading = f[20]; // f20
+    uint32_t &zero = f[21]; // f21
     const auto fcmp = [&](bool c) {
         bozo::fcompare(ctx, c);
         return bozo::fcond(ctx);
@@ -8350,7 +8353,7 @@ TMB_ROUTINE(0x186f00, "calculatePanAngle__FP7VehicleP8_fvector", calls, v0)
         as<CalculatePanAngleFrame>(frame)->savedF22 = f[22];
         as<CalculatePanAngleFrame>(frame)->savedF21 = f[21];
         as<CalculatePanAngleFrame>(frame)->savedF20 = f[20];
-        f[21] = f[2];
+        zero = f[2];
         degreesPerRadian = kDegreesPerRadian;
         f[22] = degreesPerRadian;
         const uint32_t heading = as<Vehicle>(call.reg(a0))->cs;
@@ -8359,14 +8362,14 @@ TMB_ROUTINE(0x186f00, "calculatePanAngle__FP7VehicleP8_fvector", calls, v0)
         yaw = as<HierCsPool>(heading)->yaw;
         f[0] = yaw;
         product = bozo::fmul(ctx, yaw, degreesPerRadian);
-        f[20] = product;
-        const bool negative = fcmp(bozo::ps2f::lt(f[20], f[21]));
+        vehicleHeading = product;
+        const bool negative = fcmp(bozo::ps2f::lt(vehicleHeading, zero));
         call.leave(a2, call.reg(a0) + 0x1d0);
         if (negative)
         {
             call.leave(at, k360);
             f[0] = k360;
-            f[20] = bozo::fadd(ctx, f[20], f[0]);
+            vehicleHeading = bozo::fadd(ctx, vehicleHeading, f[0]);
         }
         if (call.callGuest(8, kSubVector, kSubtracted, {argIn64(a0, call.reg64(sp))}))
             return;
@@ -8386,14 +8389,14 @@ TMB_ROUTINE(0x186f00, "calculatePanAngle__FP7VehicleP8_fvector", calls, v0)
     const uint32_t frame = call.sp();
     offsetX = as<CalculatePanAngleFrame>(frame)->offsetX; // d.x
     f[1] = offsetX;
-    const bool xZero = fcmp(bozo::ps2f::eq(f[1], f[21]));
+    const bool xZero = fcmp(bozo::ps2f::eq(f[1], zero));
     f[2] = bozo::fmul(ctx, f[0], f[22]); // the angle in degrees
     bool centred = false;
     if (xZero)
     {
         offsetY = as<CalculatePanAngleFrame>(frame)->offsetY;
         f[0] = offsetY;
-        centred = fcmp(bozo::ps2f::eq(f[0], f[21]));
+        centred = fcmp(bozo::ps2f::eq(f[0], zero));
         call.leave(v0, 0);
     }
     if (!centred)
@@ -8436,14 +8439,14 @@ TMB_ROUTINE(0x186f00, "calculatePanAngle__FP7VehicleP8_fvector", calls, v0)
                     }
                     else
                     {
-                        f[1] = bozo::fsub(ctx, f[2], f[20]);
+                        f[1] = bozo::fsub(ctx, f[2], vehicleHeading);
                         done = true;
                     }
                 }
             }
         }
         if (!done)
-            f[1] = bozo::fsub(ctx, f[2], f[20]);
+            f[1] = bozo::fsub(ctx, f[2], vehicleHeading);
         f[0] = kZero;
         if (fcmp(bozo::ps2f::lt(f[1], f[0])))
         {
@@ -8480,6 +8483,7 @@ TMB_ROUTINE(0x186190, "playLightPoleBounceSound__17TimberDebrisSoundP8_fvectorf"
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &speed = f[20]; // f20
     switch (call.from)
     {
     case 0:
@@ -8514,7 +8518,7 @@ TMB_ROUTINE(0x186190, "playLightPoleBounceSound__17TimberDebrisSoundP8_fvectorf"
         const uint64_t where = call.reg64(a1);
         as<TimberDebrisSoundPlayLightPoleBounceSoundFrame>(call.sp())->savedF20 = f[20];
         const uint64_t selfWide = call.reg64(a0);
-        f[20] = f[12];
+        speed = f[12];
         as<TimberDebrisSoundPlayLightPoleBounceSoundFrame>(call.sp())->volume = 0x400u;
         as<TimberDebrisSoundPlayLightPoleBounceSoundFrame>(call.sp())->pan = 0;
         call.leave(v0, 0x400);
@@ -8530,7 +8534,7 @@ now:
         call.leave(at, 0x40000000);
         call.leave(v1, lastStamp);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(0x40000000u, f[20]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(0x40000000u, speed));
     call.leave(a0, call.reg(v0) - lastStamp);
     if (bozo::fcond(ctx))
     {
@@ -8552,7 +8556,7 @@ now:
     mixed:
         call.leave(at, 0x40a00000); // 5.0f
         f[0] = 0x40a00000u;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[20], 0x40a00000u));
+        bozo::fcompare(ctx, bozo::ps2f::lt(speed, 0x40a00000u));
         call.leave(a2, as<TimberDebrisSoundPlayLightPoleBounceSoundFrame>(call.sp())->volume);
         if (bozo::fcond(ctx))
         {
@@ -8560,7 +8564,7 @@ now:
         volumeToDouble:
             call.move(s0, v0);
             self = call.reg(s0);
-            f[12] = f[20];
+            f[12] = speed;
             if (call.callGuest(8, kFptodp, kSpeedToDouble)) return;
         speedToDouble:
             {
@@ -9767,6 +9771,7 @@ TMB_ROUTINE(0x17ce68, "updateChargerSpecialOverchargeSound__13LauncherSoundP7Veh
     uint32_t vehicle = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &chargeAsFloat = f[12]; // f12
     const auto finish = [&] { call.close64(0x40, {{s1, 0x10}, {s2, 0x20}, {s0, 0}, {ra, 0x30}}); };
     switch (call.from)
     {
@@ -9793,8 +9798,8 @@ TMB_ROUTINE(0x17ce68, "updateChargerSpecialOverchargeSound__13LauncherSoundP7Veh
     {
         {
             const uint64_t charge = call.reg64(a2);
-            f[12] = static_cast<uint32_t>(charge);
-            f[12] = bozo::ps2f::fromInt(f[12]);
+            chargeAsFloat = static_cast<uint32_t>(charge);
+            chargeAsFloat = bozo::ps2f::fromInt(chargeAsFloat);
             const uint64_t car = call.reg64(a1);
             const uint64_t selfWide = call.reg64(a0);
             const uint64_t carWide = car;
@@ -10578,6 +10583,9 @@ TMB_ROUTINE(0x1728f8, "updateHouseSound__10HouseSound", calls, none)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &houseZ = f[0]; // f0
+    uint32_t &houseY = f[1]; // f1
+    uint32_t &houseX = f[2]; // f2
     switch (call.from)
     {
     case 0:
@@ -10609,10 +10617,10 @@ TMB_ROUTINE(0x1728f8, "updateHouseSound__10HouseSound", calls, none)
     }
     if (wide(level) == 8ull)
     {
-        f[2] = 0x44b68000u; // 1460.0f
+        houseX = 0x44b68000u; // 1460.0f
         call.leave(a1, 0x4b);
-        f[1] = 0x44354000u; // 725.0f
-        f[0] = 0x43fc8000u; // 505.0f
+        houseY = 0x44354000u; // 725.0f
+        houseZ = 0x43fc8000u; // 505.0f
         call.leave(a2, 0xfa);
     }
     else
@@ -10622,9 +10630,9 @@ TMB_ROUTINE(0x1728f8, "updateHouseSound__10HouseSound", calls, none)
         if (wide(level) == 0xbull)
         {
             {
-                f[2] = 0x44088000u; // 546.0f
-                f[1] = 0xc4080000u;
-                f[0] = 0x41800000u;
+                houseX = 0x44088000u; // 546.0f
+                houseY = 0xc4080000u;
+                houseZ = 0x41800000u;
                 call.leave(at, 0x41800000);
                 call.leave(a1, 0xaf);
                 call.leave(a2, 0x44c);
@@ -10632,17 +10640,17 @@ TMB_ROUTINE(0x1728f8, "updateHouseSound__10HouseSound", calls, none)
             goto mix;
         }
         {
-            f[2] = 0xc44e0000u;
-            f[1] = 0x44454000u; // 789.0f
-            f[0] = 0x43120000u;
+            houseX = 0xc44e0000u;
+            houseY = 0x44454000u; // 789.0f
+            houseZ = 0x43120000u;
             call.leave(at, 0x43120000);
             call.leave(a2, 0x3e8);
         }
     }
 mix:
-    as<HouseSoundUpdateHouseSoundFrame>(call.sp())->pointX = f[2];
-    as<HouseSoundUpdateHouseSoundFrame>(call.sp())->pointY = f[1];
-    as<HouseSoundUpdateHouseSoundFrame>(call.sp())->pointZ = f[0];
+    as<HouseSoundUpdateHouseSoundFrame>(call.sp())->pointX = houseX;
+    as<HouseSoundUpdateHouseSoundFrame>(call.sp())->pointY = houseY;
+    as<HouseSoundUpdateHouseSoundFrame>(call.sp())->pointZ = houseZ;
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kAfterCalcDualMonoMixVolPan, {argIn64(a0, call.reg64(sp)), argIn(a3, call.sp() + offsetof(HouseSoundUpdateHouseSoundFrame, volume)), argIn(t0, call.sp() + offsetof(HouseSoundUpdateHouseSoundFrame, pan)), argIn(t1, 0)})) return;
 afterCalcDualMonoMixVolPan:
     volume2 = as<HouseSoundUpdateHouseSoundFrame>(call.sp())->volume;
@@ -11443,6 +11451,7 @@ TMB_ROUTINE(0x17b968, "activateMachineGunSound__13LauncherSoundP7Vehiclei", call
     uint32_t vehicle = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &carSpeed = f[0]; // f0
     switch (call.from)
     {
     case 0:
@@ -11526,7 +11535,7 @@ kindZero:
                 if (call.callGuest(8, kSndPlaySoundVolPanPMPBA, kShotPlayed, {argIn(a0, gGeneralBank), argIn(a1, 1), argIn(a2, volume), argIn(a3, pan), argIn(t0, 0), argIn(t1, 0)})) return;
             }
         shotPlayed:
-            f[0] = as<Vehicle>(vehicle)->speed;
+            carSpeed = as<Vehicle>(vehicle)->speed;
         }
         else
         {
@@ -11539,10 +11548,10 @@ kindZero:
                 if (call.callGuest(8, kSndPlaySoundVolPanPMPBA, kOtherShotPlayed, {argIn(a0, gGeneralBank2), argIn(a1, 0), argIn(a2, volume2), argIn(a3, pan2), argIn(t0, 0), argIn(t1, 0)})) return;
             }
         otherShotPlayed:
-            f[0] = as<Vehicle>(vehicle)->speed;
+            carSpeed = as<Vehicle>(vehicle)->speed;
         }
         c40_9091 = 0x4223a2e9u; // 40.9091f
-        f[12] = bozo::fmul(ctx, f[0], c40_9091);
+        f[12] = bozo::fmul(ctx, carSpeed, c40_9091);
         if (call.callGuest(8, kFptodp, kSpeedToDouble)) return;
     speedToDouble:
         f[12] = as<Vehicle>(vehicle)->topSpeedBase;
@@ -12041,6 +12050,9 @@ TMB_ROUTINE(0x16dc88, "updateAIVehicleEngine__12VehicleSoundfif", calls, none)
     uint32_t vehicleSoundSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &rpm = f[20]; // f20
+    uint32_t &boost = f[21]; // f21
+    uint32_t &engineVolume = f[22]; // f22
     switch (call.from)
     {
     case 0:
@@ -12062,9 +12074,9 @@ TMB_ROUTINE(0x16dc88, "updateAIVehicleEngine__12VehicleSoundfif", calls, none)
         as<VehicleSoundUpdateAIVehicleEngineFrame>(call.sp())->savedF22 = f[22];
         const uint64_t vehicleSound = call.reg64(a0);
         as<VehicleSoundUpdateAIVehicleEngineFrame>(call.sp())->savedF21 = f[21];
-        f[22] = f[12];
+        engineVolume = f[12];
         as<VehicleSoundUpdateAIVehicleEngineFrame>(call.sp())->savedF20 = f[20];
-        f[21] = f[13];
+        boost = f[13];
         const uint32_t vehicle = as<VehicleSound>(static_cast<uint32_t>(vehicleSound))->soundVehicle;
         // type: vehicle Vehicle
         const uint32_t soundEngineCheckCountdown = as<VehicleSound>(static_cast<uint32_t>(vehicleSound))->soundEngineCheckCountdown;
@@ -12074,9 +12086,9 @@ TMB_ROUTINE(0x16dc88, "updateAIVehicleEngine__12VehicleSoundfif", calls, none)
             const uint32_t product = bozo::fmul(ctx, speed, c40_90912);
             as<VehicleSound>(static_cast<uint32_t>(vehicleSound))->soundEngineCheckCountdown = soundEngineCheckCountdown2;
             const uint32_t f0Value = product & 0x7FFFFFFFu;
-            const uint32_t sum = bozo::fadd(ctx, f0Value, f[21]);
+            const uint32_t sum = bozo::fadd(ctx, f0Value, boost);
             f[0] = f0Value;
-            f[20] = sum;
+            rpm = sum;
         }
         call.leave(v0, soundEngineCheckCountdown2);
         call.leave(a2, vehicle);
@@ -12114,7 +12126,7 @@ cap:
     f[0] = as<Vehicle>(call.reg(a2))->turboTopSpeed;
 capRead:
     {
-        const uint32_t sum2 = bozo::fadd(ctx, f[20], f[21]);
+        const uint32_t sum2 = bozo::fadd(ctx, rpm, boost);
         const uint32_t c40_9091 = 0x4223a2e9u; // 40.9091f
         const uint32_t product2 = bozo::fmul(ctx, f[0], c40_9091);
         bozo::fcompare(ctx, bozo::ps2f::lt(product2, sum2));
@@ -12124,16 +12136,16 @@ capRead:
     }
     if (bozo::fcond(ctx))
     {
-        f[20] = f[0];
+        rpm = f[0];
     }
     soundRpm = as<VehicleSound>(vehicleSoundSaved)->soundRpm;
     f[1] = soundRpm;
-    bozo::fcompare(ctx, bozo::ps2f::lt(soundRpm, f[20]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(soundRpm, rpm));
     f[3] = soundRpm;
     if (bozo::fcond(ctx))
     {
         {
-            const uint32_t difference = bozo::fsub(ctx, f[20], soundRpm);
+            const uint32_t difference = bozo::fsub(ctx, rpm, soundRpm);
             gRPMUpMaxDelta = sdata->gRPMUpMaxDelta;
             bozo::fcompare(ctx, bozo::ps2f::lt(gRPMUpMaxDelta, difference));
             f[0] = difference;
@@ -12141,10 +12153,10 @@ capRead:
         }
         if (bozo::fcond(ctx))
         {
-            f[20] = bozo::fadd(ctx, soundRpm, gRPMUpMaxDelta);
+            rpm = bozo::fadd(ctx, soundRpm, gRPMUpMaxDelta);
         }
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], soundRpm));
+    bozo::fcompare(ctx, bozo::ps2f::lt(rpm, soundRpm));
     if (!bozo::fcond(ctx))
     {
         f[0] = as<VehicleSound>(vehicleSoundSaved)->soundTopSpeed;
@@ -12152,7 +12164,7 @@ capRead:
     else
     {
         {
-            const uint32_t difference2 = bozo::fsub(ctx, soundRpm, f[20]);
+            const uint32_t difference2 = bozo::fsub(ctx, soundRpm, rpm);
             gRPMDownMaxDelta = sdata->gRPMDownMaxDelta;
             bozo::fcompare(ctx, bozo::ps2f::lt(gRPMDownMaxDelta, difference2));
             f[0] = difference2;
@@ -12160,14 +12172,14 @@ capRead:
         }
         if (bozo::fcond(ctx))
         {
-            f[20] = bozo::fsub(ctx, soundRpm, gRPMDownMaxDelta);
+            rpm = bozo::fsub(ctx, soundRpm, gRPMDownMaxDelta);
         }
         f[0] = as<VehicleSound>(vehicleSoundSaved)->soundTopSpeed;
     }
     {
         {
             const uint32_t c32767 = 0x46fffe00u; // 32767.0f
-            const uint32_t quotient = bozo::fdiv(ctx, f[20], f[0]);
+            const uint32_t quotient = bozo::fdiv(ctx, rpm, f[0]);
             const uint32_t product3 = bozo::fmul(ctx, quotient, c32767);
             asInt = bozo::ps2f::toInt(product3);
             f[0] = product3;
@@ -12186,7 +12198,7 @@ capRead:
         {
             const uint64_t pan = call.reg64(s1);
             const uint64_t selfWide = call.reg64(s0);
-            product4 = bozo::fmul(ctx, f[22], 0x44800000u);
+            product4 = bozo::fmul(ctx, engineVolume, 0x44800000u);
             f[0] = product4;
             asInt2 = bozo::ps2f::toInt(product4);
             f[1] = asInt2;
@@ -12196,7 +12208,7 @@ capRead:
             if (call.callGuest(8, kPlayAIVehicleEngine, kStarted, {argIn64(a0, selfWide), argIn(a1, handle), argIn(a2, volume), argIn64(a3, pan)})) return;
         }
     started:
-        as<VehicleSound>(vehicleSoundSaved)->soundRpm = f[20];
+        as<VehicleSound>(vehicleSoundSaved)->soundRpm = rpm;
     }
     else
     {
@@ -12206,7 +12218,7 @@ capRead:
         }
         if (call.reg64(a0) == invalidHandle2)
         {
-            as<VehicleSound>(vehicleSoundSaved)->soundRpm = f[20];
+            as<VehicleSound>(vehicleSoundSaved)->soundRpm = rpm;
             goto restore;
         }
         call.move(t1, t0);
@@ -12214,7 +12226,7 @@ capRead:
         {
             {
                 const uint64_t pan2 = call.reg64(s1);
-                product5 = bozo::fmul(ctx, f[22], 0x44800000u);
+                product5 = bozo::fmul(ctx, engineVolume, 0x44800000u);
                 f[0] = product5;
                 asInt3 = bozo::ps2f::toInt(product5);
                 f[1] = asInt3;
@@ -12224,7 +12236,7 @@ capRead:
             }
         }
     updated:
-        as<VehicleSound>(vehicleSoundSaved)->soundRpm = f[20];
+        as<VehicleSound>(vehicleSoundSaved)->soundRpm = rpm;
     }
 restore:
     call.leave64(ra, as<VehicleSoundUpdateAIVehicleEngineFrame>(call.sp())->savedRa);
@@ -14145,6 +14157,7 @@ TMB_ROUTINE(0x184968, "updateStreamingSound__14StreamingSound", calls, none)
     uint32_t streamingSoundSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &elapsedFields = f[2]; // f2
     switch (call.from)
     {
     case 0:
@@ -14191,13 +14204,13 @@ TMB_ROUTINE(0x184968, "updateStreamingSound__14StreamingSound", calls, none)
             fadeSeconds = as<StreamingSound>(streamingSoundSaved)->fadeSeconds;
             f[0] = 0x42700000u;
             const uint32_t stopFields = call.reg(v0) - stopStart;
-            f[2] = bozo::ps2f::fromInt(stopFields);
+            elapsedFields = bozo::ps2f::fromInt(stopFields);
             f[1] = bozo::fmul(ctx, fadeSeconds, 0x42700000u);
             call.leave(at, 0x42700000);
             call.leave(v0, stopFields);
             call.leave(v1, stopStart);
         }
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[2]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], elapsedFields));
         if (!bozo::fcond(ctx))
         {
             call.leave(a0, as<StreamingSound>(streamingSoundSaved)->handle);
@@ -14223,7 +14236,7 @@ TMB_ROUTINE(0x184968, "updateStreamingSound__14StreamingSound", calls, none)
             goto setState;
         {
             {
-                const uint32_t quotient = bozo::fdiv(ctx, f[2], f[1]);
+                const uint32_t quotient = bozo::fdiv(ctx, elapsedFields, f[1]);
                 const uint32_t product = bozo::fmul(ctx, quotient, 0x44800000u);
                 const uint32_t difference = bozo::fsub(ctx, 0x44800000u, product);
                 asInt = bozo::ps2f::toInt(difference);
@@ -15392,6 +15405,7 @@ TMB_ROUTINE(0x1769e8, "updateACSound__19RooftopACUnitsSound", calls, none)
     uint32_t timeOff = call.reg(s5); // what s5 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &maxPitch = f[20]; // f20
     switch (call.from)
     {
     case 0:
@@ -15465,7 +15479,7 @@ copyPositions:
         if (call.checkpoint(32, kCopyPositions)) return;
     }
     {
-        f[20] = 0x46fffe00u; // 32767.0f
+        maxPitch = 0x46fffe00u; // 32767.0f
         const uint64_t firstHandleWide = call.reg64(a0);
         const uint64_t offTimesWide = call.reg64(v1);
         const uint64_t statesWide = call.reg64(a2);
@@ -15576,8 +15590,8 @@ offCompared:
             const uint32_t volume2 = as<RooftopACUnitsSoundUpdateACSoundFrame>(call.sp())->volume;
             {
                 const uint32_t quotient = bozo::fdiv(ctx, asFloat, 0x42b40000u);
-                const uint32_t product = bozo::fmul(ctx, quotient, f[20]);
-                const uint32_t difference = bozo::fsub(ctx, f[20], product);
+                const uint32_t product = bozo::fmul(ctx, quotient, maxPitch);
+                const uint32_t difference = bozo::fsub(ctx, maxPitch, product);
                 asInt = bozo::ps2f::toInt(difference);
                 f[0] = difference;
                 f[1] = asInt;
@@ -15957,6 +15971,7 @@ TMB_ROUTINE(0x1747f0, "updateShipLevelSound__14ShipLevelSoundf", calls, none)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &speed = f[20]; // f20
     switch (call.from)
     {
     case 0:
@@ -15989,7 +16004,7 @@ TMB_ROUTINE(0x1747f0, "updateShipLevelSound__14ShipLevelSoundf", calls, none)
     as<ShipLevelSoundUpdateShipLevelSoundFrame>(call.sp())->savedF20 = f[20];
     call.move(s0, a0);
     self = call.reg(s0);
-    f[20] = f[12];
+    speed = f[12];
     lastSpeed = as<ShipLevelSound>(self)->lastSpeed;
     f[0] = lastSpeed;
     as<ShipLevelSoundUpdateShipLevelSoundFrame>(call.sp())->volume = 0;
@@ -15997,7 +16012,7 @@ TMB_ROUTINE(0x1747f0, "updateShipLevelSound__14ShipLevelSoundf", calls, none)
     as<ShipLevelSoundUpdateShipLevelSoundFrame>(call.sp())->pan = 0;
     if (bozo::fcond(ctx))
     {
-        bozo::fcompare(ctx, bozo::ps2f::lt(0u, f[20]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(0u, speed));
         if (!bozo::fcond(ctx))
             goto firstRestarted;
         {
@@ -16100,7 +16115,7 @@ second:
     bozo::fcompare(ctx, bozo::ps2f::eq(f[0], 0u));
     if (bozo::fcond(ctx))
     {
-        bozo::fcompare(ctx, bozo::ps2f::lt(0u, f[20]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(0u, speed));
         if (!bozo::fcond(ctx))
             goto secondRestarted;
         {
@@ -16153,7 +16168,7 @@ secondMixed:
                 if (call.callGuest(8, kSndPlaySoundVolPanPMPBCB, kSecondStarted, {argIn(a0, gLevelBank2), argIn(a1, 9), argIn(a3, pan3), argIn(t0, 0), argIn(t1, 0), argIn(t2, 0x1869d0u), argIn(t3, data2)})) return;
             }
         secondStarted:
-            as<ShipLevelSound>(self)->lastSpeed = f[20];
+            as<ShipLevelSound>(self)->lastSpeed = speed;
             goto restore;
         }
         {
@@ -16162,7 +16177,7 @@ secondMixed:
         }
         if (call.reg64(a0) == invalidHandle5)
         {
-            as<ShipLevelSound>(self)->lastSpeed = f[20];
+            as<ShipLevelSound>(self)->lastSpeed = speed;
             goto restore;
         }
         call.leave(a3, as<ShipLevelSoundUpdateShipLevelSoundFrame>(call.sp())->pan);
@@ -16170,7 +16185,7 @@ secondMixed:
             goto secondStopped;
         if (call.callGuest(8, kSndSetSoundParamsA, kSecondUpdated, {argIn(a1, 5), argIn(t0, 0), argIn(t1, 0)})) return;
     secondUpdated:
-        as<ShipLevelSound>(self)->lastSpeed = f[20];
+        as<ShipLevelSound>(self)->lastSpeed = speed;
         goto restore;
     }
     {
@@ -16179,17 +16194,17 @@ secondMixed:
     }
     if (call.reg64(v1) == invalidHandle6)
     {
-        as<ShipLevelSound>(self)->lastSpeed = f[20];
+        as<ShipLevelSound>(self)->lastSpeed = speed;
         goto restore;
     }
     if (call.reg64(v1) == 0)
     {
-        as<ShipLevelSound>(self)->lastSpeed = f[20];
+        as<ShipLevelSound>(self)->lastSpeed = speed;
         goto restore;
     }
     if (call.callGuest(8, kSoundStopSound, kSecondStopped, {argIn(a0, self + 4)})) return;
 secondStopped:
-    as<ShipLevelSound>(self)->lastSpeed = f[20];
+    as<ShipLevelSound>(self)->lastSpeed = speed;
 restore:
     call.leave64(ra, as<ShipLevelSoundUpdateShipLevelSoundFrame>(call.sp())->savedRa);
     call.leave64(s2, as<ShipLevelSoundUpdateShipLevelSoundFrame>(call.sp())->savedS2);
@@ -17308,6 +17323,7 @@ TMB_ROUTINE(0x16e2f8, "calculateEnginePitchRandomness__12VehicleSoundi", calls, 
     uint32_t lo = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &topSpeed = f[5]; // f5
     [[maybe_unused]] uint8_t *const rdram = call.ram;
     [[maybe_unused]] Runtime *const rt = call.rt;
     switch (call.from)
@@ -17337,12 +17353,12 @@ TMB_ROUTINE(0x16e2f8, "calculateEnginePitchRandomness__12VehicleSoundi", calls, 
         as<VehicleSoundCalculateEnginePitchRandomnessFrame>(call.sp())->savedF20 = f[20];
         const uint32_t vehicle = as<VehicleSound>(static_cast<uint32_t>(vehicleSound))->soundVehicle;
         // type: vehicle Vehicle
-        f[5] = as<Vehicle>(vehicle)->topSpeedBase;
+        topSpeed = as<Vehicle>(vehicle)->topSpeedBase;
         call.leave(v0, vehicle);
         call.leave64(s0, vehicleSound);
         vehicleSoundSaved = call.reg(s0);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[5], f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(topSpeed, f[0]));
     if (!bozo::fcond(ctx))
     {
         call.leave(v0, 0x5a);
@@ -17352,11 +17368,11 @@ TMB_ROUTINE(0x16e2f8, "calculateEnginePitchRandomness__12VehicleSoundi", calls, 
         {
             {
                 const uint32_t turboTopSpeed = as<Vehicle>(call.reg(v0))->turboTopSpeed;
-                const uint32_t difference = bozo::fsub(ctx, f[0], f[5]);
+                const uint32_t difference = bozo::fsub(ctx, f[0], topSpeed);
                 const uint32_t c40_9091 = 0x4223a2e9u; // 40.9091f
                 const uint32_t product = bozo::fmul(ctx, turboTopSpeed, c40_9091);
                 const uint32_t product2 = bozo::fmul(ctx, difference, 0x41200000u);
-                const uint32_t difference2 = bozo::fsub(ctx, product, f[5]);
+                const uint32_t difference2 = bozo::fsub(ctx, product, topSpeed);
                 const uint32_t quotient = bozo::fdiv(ctx, product2, difference2);
                 const uint32_t sum = bozo::fadd(ctx, quotient, 0x42b40000u);
                 f[0] = sum;
@@ -17373,7 +17389,7 @@ TMB_ROUTINE(0x16e2f8, "calculateEnginePitchRandomness__12VehicleSoundi", calls, 
     {
         const uint32_t f0Value2 = call.reg(v0);
         const uint32_t asFloat = bozo::ps2f::fromInt(f0Value2);
-        const uint32_t quotient2 = bozo::fdiv(ctx, asFloat, f[5]);
+        const uint32_t quotient2 = bozo::fdiv(ctx, asFloat, topSpeed);
         f[0] = quotient2;
     }
 target:
@@ -18154,6 +18170,7 @@ TMB_ROUTINE(0x16df90, "calculateSpeedAdjustment__12VehicleSound", calls, none)
     };
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &carSpeed = f[5]; // f5
     switch (call.from)
     {
     case 0:
@@ -18179,7 +18196,7 @@ TMB_ROUTINE(0x16df90, "calculateSpeedAdjustment__12VehicleSound", calls, none)
             f[1] = product;
             f[2] = c40_9091;
             f[3] = speed;
-            f[5] = f5Value;
+            carSpeed = f5Value;
         }
         call.leave(v0, padDriveByte);
         call.leave(a1, vehicle);
@@ -18187,7 +18204,7 @@ TMB_ROUTINE(0x16df90, "calculateSpeedAdjustment__12VehicleSound", calls, none)
     }
     if (wide(padDriveByte) == 0)
         goto noThrottle;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[5], f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::eq(carSpeed, f[0]));
     if (!bozo::fcond(ctx))
     {
         f[3] = as<VehicleSound>(call.reg(a0))->soundRpmFudge;
@@ -18262,7 +18279,7 @@ throttleNegative:
         as<VehicleSound>(call.reg(a0))->soundFudgeEasing = 0;
         goto sum;
     }
-    f[0] = bozo::fadd(ctx, f[5], f[3]);
+    f[0] = bozo::fadd(ctx, carSpeed, f[3]);
     goto capTop;
 noThrottle:
     padDriveByte22 = as<Vehicle>(call.reg(a1))->padDriveByte2;
@@ -18272,7 +18289,7 @@ noThrottle:
         f[2] = as<VehicleSound>(call.reg(a0))->soundRpmFudge;
         goto coasting;
     }
-    bozo::fcompare(ctx, bozo::ps2f::le(f[5], f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::le(carSpeed, f[0]));
     if (!bozo::fcond(ctx))
     {
         f[3] = as<VehicleSound>(call.reg(a0))->soundRpmFudge;
@@ -18334,7 +18351,7 @@ brakeNegative:
     }
     if (call.reg64(v0) == 0)
     {
-        f[0] = bozo::fadd(ctx, f[5], f[3]);
+        f[0] = bozo::fadd(ctx, carSpeed, f[3]);
         goto capTop;
     }
     {
@@ -18349,12 +18366,12 @@ coasting:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], 0u));
     if (!bozo::fcond(ctx))
     {
-        f[1] = bozo::fsub(ctx, f[2], f[5]);
+        f[1] = bozo::fsub(ctx, f[2], carSpeed);
     }
     else
     {
         {
-            const uint32_t sum8 = bozo::fadd(ctx, f[5], f[2]);
+            const uint32_t sum8 = bozo::fadd(ctx, carSpeed, f[2]);
             const uint32_t gRPMFudgeDownCuttoffSpeed = sdata->gRPMFudgeDownCuttoffSpeed;
             const uint32_t asFloat3 = bozo::ps2f::fromInt(gRPMFudgeDownCuttoffSpeed);
             bozo::fcompare(ctx, bozo::ps2f::lt(asFloat3, sum8));
@@ -18387,12 +18404,12 @@ coasting:
             call.leave(v0, 1);
             as<VehicleSound>(call.reg(a0))->soundEaseFudge = f[2];
             as<VehicleSound>(call.reg(a0))->soundFudgeEasing = 1u;
-            as<VehicleSound>(call.reg(a0))->soundEaseSpeed = f[5];
+            as<VehicleSound>(call.reg(a0))->soundEaseSpeed = carSpeed;
             f[3] = as<VehicleSound>(call.reg(a0))->soundEaseSpeed;
         }
         call.leave(at, 0x3f800000); // 1.0f
         {
-            const uint32_t difference = bozo::fsub(ctx, f[3], f[5]);
+            const uint32_t difference = bozo::fsub(ctx, f[3], carSpeed);
             const uint32_t soundEaseFudge = as<VehicleSound>(call.reg(a0))->soundEaseFudge;
             const uint32_t quotient = bozo::fdiv(ctx, difference, f[3]);
             const uint32_t difference2 = bozo::fsub(ctx, 0x3f800000u, quotient);
@@ -18434,21 +18451,21 @@ setFudge:
 keepFudge:
     f[3] = f[0];
 sum:
-    f[0] = bozo::fadd(ctx, f[5], f[3]);
+    f[0] = bozo::fadd(ctx, carSpeed, f[3]);
 capTop:
     soundTopSpeed = as<VehicleSound>(call.reg(a0))->soundTopSpeed;
     f[1] = soundTopSpeed;
     bozo::fcompare(ctx, bozo::ps2f::lt(soundTopSpeed, f[0]));
     if (!bozo::fcond(ctx))
     {
-        f[0] = bozo::fadd(ctx, f[5], f[3]);
+        f[0] = bozo::fadd(ctx, carSpeed, f[3]);
     }
     else
     {
         {
-            const uint32_t difference3 = bozo::fsub(ctx, soundTopSpeed, f[5]);
+            const uint32_t difference3 = bozo::fsub(ctx, soundTopSpeed, carSpeed);
             as<VehicleSound>(call.reg(a0))->soundRpmFudge = difference3;
-            const uint32_t sum9 = bozo::fadd(ctx, f[5], difference3);
+            const uint32_t sum9 = bozo::fadd(ctx, carSpeed, difference3);
             f[0] = sum9;
             f[3] = difference3;
         }
@@ -18461,7 +18478,7 @@ capTop:
     }
     else
     {
-        soundRpmFudge6 = f[5] ^ 0x80000000;
+        soundRpmFudge6 = carSpeed ^ 0x80000000;
         f[0] = soundRpmFudge6;
         as<VehicleSound>(call.reg(a0))->soundRpmFudge = soundRpmFudge6;
         f[3] = soundRpmFudge6;
@@ -18481,7 +18498,7 @@ capTop:
         }
         if (airInputs == 0)
         {
-            f[0] = bozo::fadd(ctx, f[5], f[3]);
+            f[0] = bozo::fadd(ctx, carSpeed, f[3]);
             goto total;
         }
         soundAirFudge2 = as<VehicleSound>(call.reg(a0))->soundAirFudge;
@@ -18493,7 +18510,7 @@ capTop:
             f[1] = 0x40000000u;
         }
     }
-    f[0] = bozo::fadd(ctx, f[5], f[3]);
+    f[0] = bozo::fadd(ctx, carSpeed, f[3]);
 total:
     {
         const uint32_t turboTopSpeed = as<Vehicle>(call.reg(a2))->turboTopSpeed;
@@ -18513,7 +18530,7 @@ total:
         goto underTop;
     }
 overTop:
-    f[0] = bozo::fsub(ctx, f[2], f[5]);
+    f[0] = bozo::fsub(ctx, f[2], carSpeed);
     return;
 underTop:
     if (call.reg64(v0) != 0)
@@ -20345,6 +20362,8 @@ TMB_ROUTINE(0x186348, "playRigidDebrisSoundBounce__16RigidDebrisSoundP8_fvectori
     uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &speedLimit = f[0]; // f0
+    uint32_t &speed = f[20]; // f20
     switch (call.from)
     {
     case 0:
@@ -20414,7 +20433,7 @@ TMB_ROUTINE(0x186348, "playRigidDebrisSoundBounce__16RigidDebrisSoundP8_fvectori
         const uint64_t selfWide = call.reg64(a0);
         as<RigidDebrisSoundPlayRigidDebrisSoundBounceFrame>(call.sp())->savedF20 = f[20];
         const uint64_t kind = call.reg64(a2);
-        f[20] = f[12];
+        speed = f[12];
         as<RigidDebrisSoundPlayRigidDebrisSoundBounceFrame>(call.sp())->volume = 0x400u;
         as<RigidDebrisSoundPlayRigidDebrisSoundBounceFrame>(call.sp())->pan = 0;
         call.leave(v0, 0x400);
@@ -20449,8 +20468,8 @@ now:
                 goto kind92;
         }
         call.leave(at, 0x42a00000); // 80.0f
-        f[0] = 0x42a00000u;
-        bozo::fcompare(ctx, bozo::ps2f::lt(0x42a00000u, f[20]));
+        speedLimit = 0x42a00000u;
+        bozo::fcompare(ctx, bozo::ps2f::lt(0x42a00000u, speed));
         if (bozo::fcond(ctx))
             goto bounce;
     }
@@ -20476,8 +20495,8 @@ afterDpcmp2:
         if (!c)
         {
             call.leave(at, 0x43c80000); // 400.0f
-            f[0] = 0x43c80000u;
-            bozo::fcompare(ctx, bozo::ps2f::lt(0x43c80000u, f[20]));
+            speedLimit = 0x43c80000u;
+            bozo::fcompare(ctx, bozo::ps2f::lt(0x43c80000u, speed));
             if (bozo::fcond(ctx))
                 goto bounce;
         }
@@ -20503,8 +20522,8 @@ afterDpcmp3:
         if (!c)
         {
             call.leave(at, 0x43c80000); // 400.0f
-            f[0] = 0x43c80000u;
-            bozo::fcompare(ctx, bozo::ps2f::lt(0x43c80000u, f[20]));
+            speedLimit = 0x43c80000u;
+            bozo::fcompare(ctx, bozo::ps2f::lt(0x43c80000u, speed));
             if (bozo::fcond(ctx))
                 goto bounce;
         }
@@ -20525,8 +20544,8 @@ afterDpcmp4:
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
         goto restore;
     call.leave(at, 0x42f00000); // 120.0f
-    f[0] = 0x42f00000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(0x42f00000u, f[20]));
+    speedLimit = 0x42f00000u;
+    bozo::fcompare(ctx, bozo::ps2f::lt(0x42f00000u, speed));
     if (!bozo::fcond(ctx))
     {
         call.leave64(s3, as<RigidDebrisSoundPlayRigidDebrisSoundBounceFrame>(call.sp())->savedS3);
@@ -20569,15 +20588,15 @@ mixed:
     goto restoreRest;
 general:
     call.leave(at, 0x43520000); // 210.0f
-    f[0] = 0x43520000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], 0x43520000u));
+    speedLimit = 0x43520000u;
+    bozo::fcompare(ctx, bozo::ps2f::lt(speed, 0x43520000u));
     call.leave(v0, 0x480000);
     if (bozo::fcond(ctx))
     {
         if (call.callGuest(8, kLitodp, kAfterLitodp5, {argIn64(a0, call.reg64(a2))})) return;
     afterLitodp5:
         call.move(s0, v0);
-        f[12] = f[20];
+        f[12] = speed;
         if (call.callGuest(8, kFptodp, kAfterFptodp1)) return;
     afterFptodp1:
         {
@@ -20602,15 +20621,15 @@ general:
     goto play;
 level4:
     call.leave(at, 0x43f50000); // 490.0f
-    f[0] = 0x43f50000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], 0x43f50000u));
+    speedLimit = 0x43f50000u;
+    bozo::fcompare(ctx, bozo::ps2f::lt(speed, 0x43f50000u));
     call.leave(a3, as<RigidDebrisSoundPlayRigidDebrisSoundBounceFrame>(call.sp())->pan);
     if (bozo::fcond(ctx))
     {
         if (call.callGuest(8, kLitodp, kAfterLitodp6, {argIn64(a0, call.reg64(a2))})) return;
     afterLitodp6:
         call.move(s0, v0);
-        f[12] = f[20];
+        f[12] = speed;
         if (call.callGuest(8, kFptodp, kAfterFptodp2)) return;
     afterFptodp2:
         {
@@ -20637,15 +20656,15 @@ played:
     goto restore;
 level3:
     call.leave(at, 0x432a0000); // 170.0f
-    f[0] = 0x432a0000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], 0x432a0000u));
+    speedLimit = 0x432a0000u;
+    bozo::fcompare(ctx, bozo::ps2f::lt(speed, 0x432a0000u));
     call.leave(a3, as<RigidDebrisSoundPlayRigidDebrisSoundBounceFrame>(call.sp())->pan);
     if (bozo::fcond(ctx))
     {
         if (call.callGuest(8, kLitodp, kAfterLitodp7, {argIn64(a0, call.reg64(a2))})) return;
     afterLitodp7:
         call.move(s0, v0);
-        f[12] = f[20];
+        f[12] = speed;
         if (call.callGuest(8, kFptodp, kAfterFptodp3)) return;
     afterFptodp3:
         {
@@ -23570,6 +23589,7 @@ TMB_ROUTINE(0x171f50, "updateBossSound__14FinalBossSoundP8_fvectoriii", calls, n
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &closestDistance = f[0]; // f0
     switch (call.from)
     {
     case 0:
@@ -23818,12 +23838,12 @@ checkFinal:
     {
         f[1] = 0x44480000u;
         const uint32_t gameUpper = call.reg(v1) + 0x1a8000u;
-        f[0] = fieldAt<&FinalBoss::closestPlayerDistance>(gameUpper + 0x3504);
+        closestDistance = fieldAt<&FinalBoss::closestPlayerDistance>(gameUpper + 0x3504);
         call.leave(at, 0x44480000);
         call.leave64(v0, 0x1a8000ull);
         call.leave(v1, gameUpper);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0x44480000u));
+    bozo::fcompare(ctx, bozo::ps2f::lt(closestDistance, 0x44480000u));
     call.move(a0, s3);
     if (bozo::fcond(ctx))
     {
@@ -23891,11 +23911,11 @@ checkRoar:
         const uint32_t game = sdata->game;
         f[1] = 0x44228000u; // 650.0f
         const uint32_t gameUpper2 = game + 0x1a8000u;
-        f[0] = fieldAt<&FinalBoss::closestPlayerDistance>(gameUpper2 + 0x3504);
+        closestDistance = fieldAt<&FinalBoss::closestPlayerDistance>(gameUpper2 + 0x3504);
         call.leave64(v0, 0x1a8000ull);
         call.leave(v1, gameUpper2);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0x44228000u));
+    bozo::fcompare(ctx, bozo::ps2f::lt(closestDistance, 0x44228000u));
     call.leave(v0, 7);
     if (!bozo::fcond(ctx))
         goto restoreS5;
@@ -33062,6 +33082,9 @@ TMB_ROUTINE(0x16d338, "updateVehicleEngine__12VehicleSoundfif", calls, none)
     uint32_t vehicleSoundSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &rpm = f[20]; // f20
+    uint32_t &engineVolume = f[21]; // f21
+    uint32_t &boost = f[22]; // f22
     switch (call.from)
     {
     case 0:
@@ -33144,9 +33167,9 @@ TMB_ROUTINE(0x16d338, "updateVehicleEngine__12VehicleSoundfif", calls, none)
         const uint64_t pan10 = call.reg64(a1);
         as<VehicleSoundUpdateVehicleEngineFrame>(call.sp())->savedF22 = f[22];
         as<VehicleSoundUpdateVehicleEngineFrame>(call.sp())->savedF21 = f[21];
-        f[22] = f[13];
+        boost = f[13];
         as<VehicleSoundUpdateVehicleEngineFrame>(call.sp())->savedF20 = f[20];
-        f[21] = f[12];
+        engineVolume = f[12];
         const uint32_t vehicle = as<VehicleSound>(static_cast<uint32_t>(vehicleSound))->soundVehicle;
         {
              // type: vehicle Vehicle
@@ -33159,13 +33182,13 @@ TMB_ROUTINE(0x16d338, "updateVehicleEngine__12VehicleSoundfif", calls, none)
             const uint32_t product3 = bozo::fmul(ctx, turboTopSpeed, c40_9091);
             const uint32_t f0Value = product & 0x7FFFFFFFu;
             const uint32_t sum = bozo::fadd(ctx, product2, soundBoost);
-            const uint32_t sum2 = bozo::fadd(ctx, f0Value, f[22]);
-            const uint32_t sum3 = bozo::fadd(ctx, sum2, f[22]);
+            const uint32_t sum2 = bozo::fadd(ctx, f0Value, boost);
+            const uint32_t sum3 = bozo::fadd(ctx, sum2, boost);
             f[0] = sum3;
             f[1] = sum;
             f[2] = product3;
             f[4] = soundBoost;
-            f[20] = sum2;
+            rpm = sum2;
         }
         call.leave(v1, vehicle);
         call.leave(a0, vehicle);
@@ -33177,16 +33200,16 @@ TMB_ROUTINE(0x16d338, "updateVehicleEngine__12VehicleSoundfif", calls, none)
     f[23] = f[1] & 0x7FFFFFFFu;
     if (bozo::fcond(ctx))
     {
-        f[20] = f[2];
+        rpm = f[2];
     }
     soundRpm = as<VehicleSound>(vehicleSoundSaved)->soundRpm;
     f[1] = soundRpm;
-    bozo::fcompare(ctx, bozo::ps2f::lt(soundRpm, f[20]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(soundRpm, rpm));
     f[3] = soundRpm;
     if (bozo::fcond(ctx))
     {
         {
-            const uint32_t difference = bozo::fsub(ctx, f[20], soundRpm);
+            const uint32_t difference = bozo::fsub(ctx, rpm, soundRpm);
             gRPMUpMaxDelta = sdata->gRPMUpMaxDelta;
             bozo::fcompare(ctx, bozo::ps2f::lt(gRPMUpMaxDelta, difference));
             f[0] = difference;
@@ -33194,15 +33217,15 @@ TMB_ROUTINE(0x16d338, "updateVehicleEngine__12VehicleSoundfif", calls, none)
         }
         if (bozo::fcond(ctx))
         {
-            f[20] = bozo::fadd(ctx, soundRpm, gRPMUpMaxDelta);
+            rpm = bozo::fadd(ctx, soundRpm, gRPMUpMaxDelta);
         }
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], soundRpm));
+    bozo::fcompare(ctx, bozo::ps2f::lt(rpm, soundRpm));
     call.leave(v0, sdata->gIdleOn);
     if (bozo::fcond(ctx))
     {
         {
-            const uint32_t difference2 = bozo::fsub(ctx, soundRpm, f[20]);
+            const uint32_t difference2 = bozo::fsub(ctx, soundRpm, rpm);
             gRPMDownMaxDelta = sdata->gRPMDownMaxDelta;
             bozo::fcompare(ctx, bozo::ps2f::lt(gRPMDownMaxDelta, difference2));
             f[0] = difference2;
@@ -33210,7 +33233,7 @@ TMB_ROUTINE(0x16d338, "updateVehicleEngine__12VehicleSoundfif", calls, none)
         }
         if (bozo::fcond(ctx))
         {
-            f[20] = bozo::fsub(ctx, soundRpm, gRPMDownMaxDelta);
+            rpm = bozo::fsub(ctx, soundRpm, gRPMDownMaxDelta);
             goto idle;
         }
         call.leave(v0, sdata->gIdleOn);
@@ -33223,7 +33246,7 @@ idle:
     }
     soundTopSpeed2 = as<VehicleSound>(vehicleSoundSaved)->soundTopSpeed;
     f[0] = soundTopSpeed2;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], soundTopSpeed2));
+    bozo::fcompare(ctx, bozo::ps2f::lt(rpm, soundTopSpeed2));
     if (!bozo::fcond(ctx))
     {
         call.leave(v1, as<Vehicle>(call.reg(a0))->vehicleKind);
@@ -33256,14 +33279,14 @@ idle:
         {
             const uint32_t soundIdleCFVel = as<VehicleSound>(vehicleSoundSaved)->soundIdleCFVel;
             asFloat = bozo::ps2f::fromInt(soundIdleCFVel);
-            bozo::fcompare(ctx, bozo::ps2f::lt(f[20], asFloat));
+            bozo::fcompare(ctx, bozo::ps2f::lt(rpm, asFloat));
             f[0] = asFloat;
         }
         call.leave(a1, 5);
         if (bozo::fcond(ctx))
         {
             {
-                quotient5 = bozo::fdiv(ctx, f[20], asFloat);
+                quotient5 = bozo::fdiv(ctx, rpm, asFloat);
                 c819 = 0x444cc000u; // 819.0f
                 f[2] = c819;
                 const uint32_t soundIdleLoop = as<VehicleSound>(vehicleSoundSaved)->soundIdleLoop;
@@ -33271,7 +33294,7 @@ idle:
                 {
                     const uint32_t product4 = bozo::fmul(ctx, quotient5, c819);
                     const uint32_t difference3 = bozo::fsub(ctx, 0x44800000u, product4);
-                    const uint32_t product5 = bozo::fmul(ctx, f[21], difference3);
+                    const uint32_t product5 = bozo::fmul(ctx, engineVolume, difference3);
                     asInt = bozo::ps2f::toInt(product5);
                     f[0] = asInt;
                     f[1] = product5;
@@ -33287,7 +33310,7 @@ idle:
         {
             const uint32_t soundIdleLoop2 = as<VehicleSound>(vehicleSoundSaved)->soundIdleLoop;
             const uint64_t pan4 = call.reg64(s0);
-            product20 = bozo::fmul(ctx, f[21], 0x434d0000u);
+            product20 = bozo::fmul(ctx, engineVolume, 0x434d0000u);
             f[0] = product20;
             asInt8 = bozo::ps2f::toInt(product20);
             f[1] = asInt8;
@@ -33302,12 +33325,12 @@ idle:
     {
         f[2] = 0x43190000u;
         const uint64_t pan5 = call.reg64(s0);
-        quotient6 = bozo::fdiv(ctx, f[20], f[0]);
+        quotient6 = bozo::fdiv(ctx, rpm, f[0]);
         const uint32_t soundIdleLoop3 = as<VehicleSound>(vehicleSoundSaved)->soundIdleLoop;
         {
             const uint32_t product6 = bozo::fmul(ctx, quotient6, 0x43190000u);
             const uint32_t difference4 = bozo::fsub(ctx, 0x44800000u, product6);
-            const uint32_t product7 = bozo::fmul(ctx, f[21], difference4);
+            const uint32_t product7 = bozo::fmul(ctx, engineVolume, difference4);
             asInt2 = bozo::ps2f::toInt(product7);
             f[0] = asInt2;
             f[1] = product7;
@@ -33322,7 +33345,7 @@ idlePitch:
     call.leave(a1, 0x10);
     c32767 = 0x46fffe00u; // 32767.0f
     call.leave(a2, 0);
-    quotient7 = bozo::fdiv(ctx, f[20], f[0]);
+    quotient7 = bozo::fdiv(ctx, rpm, f[0]);
     call.leave(a0, as<VehicleSound>(vehicleSoundSaved)->soundIdleLoop);
     call.leave(a3, 0);
     product21 = bozo::fmul(ctx, quotient7, c32767);
@@ -33443,14 +33466,14 @@ midStarted:
     {
         const uint32_t soundMidFirstCFVel = as<VehicleSound>(vehicleSoundSaved)->soundMidFirstCFVel;
         asFloat2 = bozo::ps2f::fromInt(soundMidFirstCFVel);
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[20], asFloat2));
+        bozo::fcompare(ctx, bozo::ps2f::lt(rpm, asFloat2));
         f[0] = asFloat2;
     }
     call.leave(a1, 5);
     if (bozo::fcond(ctx))
     {
         {
-            quotient8 = bozo::fdiv(ctx, f[20], asFloat2);
+            quotient8 = bozo::fdiv(ctx, rpm, asFloat2);
             f[1] = 0x44640000u;
             f[2] = 0x42e00000u;
             const uint32_t soundEngineLoop2 = as<VehicleSound>(vehicleSoundSaved)->soundEngineLoop;
@@ -33458,7 +33481,7 @@ midStarted:
             {
                 const uint32_t product8 = bozo::fmul(ctx, quotient8, 0x44640000u);
                 const uint32_t sum4 = bozo::fadd(ctx, product8, 0x42e00000u);
-                const uint32_t product9 = bozo::fmul(ctx, f[21], sum4);
+                const uint32_t product9 = bozo::fmul(ctx, engineVolume, sum4);
                 f[0] = product9;
             }
             call.leave(at, 0x42e00000);
@@ -33470,14 +33493,14 @@ midStarted:
     }
     else
     {
-        bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[20]));
+        bozo::fcompare(ctx, bozo::ps2f::le(f[0], rpm));
         call.leave(v0, as<VehicleSound>(vehicleSoundSaved)->soundMidSecondCFVel);
         if (!bozo::fcond(ctx))
             goto midAboveFull;
         {
             const uint32_t f0Value2 = call.reg(v0);
             const uint32_t asFloat3 = bozo::ps2f::fromInt(f0Value2);
-            bozo::fcompare(ctx, bozo::ps2f::le(f[20], asFloat3));
+            bozo::fcompare(ctx, bozo::ps2f::le(rpm, asFloat3));
             f[0] = asFloat3;
         }
         call.leave(a1, 5);
@@ -33486,7 +33509,7 @@ midStarted:
         {
             const uint32_t soundEngineLoop3 = as<VehicleSound>(vehicleSoundSaved)->soundEngineLoop;
             const uint64_t panIn2 = call.reg64(s0);
-            f[0] = bozo::fmul(ctx, f[21], 0x44800000u);
+            f[0] = bozo::fmul(ctx, engineVolume, 0x44800000u);
             call.leave(at, 0x44800000);
             call.leave(a0, soundEngineLoop3);
             call.leave64(a3, panIn2);
@@ -33504,12 +33527,12 @@ midAboveFull:
     f[0] = call.reg(v0);
     f[0] = bozo::ps2f::fromInt(f[0]);
 midFalling:
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], rpm));
     if (bozo::fcond(ctx))
     {
         soundTopSpeed3 = as<VehicleSound>(vehicleSoundSaved)->soundTopSpeed;
         f[2] = soundTopSpeed3;
-        bozo::fcompare(ctx, bozo::ps2f::le(f[20], soundTopSpeed3));
+        bozo::fcompare(ctx, bozo::ps2f::le(rpm, soundTopSpeed3));
         call.leave(a1, 5);
         if (!bozo::fcond(ctx))
             goto midOverMax;
@@ -33517,14 +33540,14 @@ midFalling:
             difference9 = bozo::fsub(ctx, f[2], f[0]);
             f[2] = difference9;
             f[3] = 0x434d0000u;
-            difference10 = bozo::fsub(ctx, f[20], f[0]);
+            difference10 = bozo::fsub(ctx, rpm, f[0]);
             const uint32_t soundEngineLoop4 = as<VehicleSound>(vehicleSoundSaved)->soundEngineLoop;
             const uint64_t pan6 = call.reg64(s0);
             {
                 const uint32_t quotient = bozo::fdiv(ctx, difference10, difference9);
                 const uint32_t product10 = bozo::fmul(ctx, quotient, 0x434d0000u);
                 const uint32_t difference5 = bozo::fsub(ctx, 0x44800000u, product10);
-                const uint32_t product11 = bozo::fmul(ctx, f[21], difference5);
+                const uint32_t product11 = bozo::fmul(ctx, engineVolume, difference5);
                 asInt3 = bozo::ps2f::toInt(product11);
                 f[0] = asInt3;
                 f[1] = product11;
@@ -33541,14 +33564,14 @@ midOverMax:
     call.leave(a1, 5);
     call.leave(a0, as<VehicleSound>(vehicleSoundSaved)->soundEngineLoop);
     call.move(a3, s0);
-    product22 = bozo::fmul(ctx, f[21], c8192);
+    product22 = bozo::fmul(ctx, engineVolume, c8192);
     f[0] = product22;
     call.leave(t0, 0);
     asInt11 = bozo::ps2f::toInt(product22);
     f[1] = asInt11;
     if (call.callGuest(8, kSndSetSoundParamsA, kMidVolumeSet, {argIn(a2, asInt11), argIn(t1, 0)})) return;
 midVolumeSet:
-    asInt12 = bozo::ps2f::toInt(f[20]);
+    asInt12 = bozo::ps2f::toInt(rpm);
     f[0] = asInt12;
     if (call.callGuest(8, kCalculateEnginePitchRandomness, kMidPitched, {argIn(a1, asInt12), argIn64(a0, call.reg64(s3))})) return;
 midPitched:
@@ -33613,17 +33636,17 @@ high:
             high160Started:
                 f[0] = as<VehicleSound>(vehicleSoundSaved)->soundTopSpeed;
             }
-            bozo::fcompare(ctx, bozo::ps2f::le(f[20], f[0]));
+            bozo::fcompare(ctx, bozo::ps2f::le(rpm, f[0]));
             call.leave(a1, 5);
             if (bozo::fcond(ctx))
             {
                 {
-                    quotient9 = bozo::fdiv(ctx, f[20], f[0]);
+                    quotient9 = bozo::fdiv(ctx, rpm, f[0]);
                     const uint32_t soundHighLoop = as<VehicleSound>(vehicleSoundSaved)->soundHighLoop;
                     const uint64_t pan7 = call.reg64(s0);
                     {
                         const uint32_t product12 = bozo::fmul(ctx, quotient9, 0x44800000u);
-                        const uint32_t product13 = bozo::fmul(ctx, f[21], product12);
+                        const uint32_t product13 = bozo::fmul(ctx, engineVolume, product12);
                         asInt4 = bozo::ps2f::toInt(product13);
                         f[0] = product13;
                         f[1] = asInt4;
@@ -33641,7 +33664,7 @@ high:
                 {
                     const uint32_t soundHighLoop2 = as<VehicleSound>(vehicleSoundSaved)->soundHighLoop;
                     const uint64_t pan8 = call.reg64(s0);
-                    product23 = bozo::fmul(ctx, f[21], 0x44800000u);
+                    product23 = bozo::fmul(ctx, engineVolume, 0x44800000u);
                     f[0] = product23;
                     asInt13 = bozo::ps2f::toInt(product23);
                     f[1] = asInt13;
@@ -33664,7 +33687,7 @@ high:
             call.leave(t0, 0);
             {
                 const uint32_t product14 = bozo::fmul(ctx, turboTopSpeed2, c40_90912);
-                const uint32_t quotient2 = bozo::fdiv(ctx, f[20], product14);
+                const uint32_t quotient2 = bozo::fdiv(ctx, rpm, product14);
                 const uint32_t product15 = bozo::fmul(ctx, quotient2, c327672);
                 asInt5 = bozo::ps2f::toInt(product15);
                 f[0] = product15;
@@ -33678,7 +33701,7 @@ high:
         {
             const uint32_t soundHighFirstCFVel = as<VehicleSound>(vehicleSoundSaved)->soundHighFirstCFVel;
             const uint32_t asFloat4 = bozo::ps2f::fromInt(soundHighFirstCFVel);
-            bozo::fcompare(ctx, bozo::ps2f::le(asFloat4, f[20]));
+            bozo::fcompare(ctx, bozo::ps2f::le(asFloat4, rpm));
             f[0] = asFloat4;
         }
         if (!bozo::fcond(ctx))
@@ -33699,7 +33722,7 @@ high:
             highStarted:
                 f[1] = as<VehicleSound>(vehicleSoundSaved)->soundTopSpeed;
             }
-            bozo::fcompare(ctx, bozo::ps2f::le(f[20], f[1]));
+            bozo::fcompare(ctx, bozo::ps2f::le(rpm, f[1]));
             call.leave(a1, 5);
             if (bozo::fcond(ctx))
             {
@@ -33712,11 +33735,11 @@ high:
                     const uint64_t pan9 = call.reg64(s0);
                     {
                         const uint32_t difference6 = bozo::fsub(ctx, f[1], asFloat5);
-                        const uint32_t difference7 = bozo::fsub(ctx, f[20], asFloat5);
+                        const uint32_t difference7 = bozo::fsub(ctx, rpm, asFloat5);
                         const uint32_t quotient3 = bozo::fdiv(ctx, difference7, difference6);
                         const uint32_t product16 = bozo::fmul(ctx, quotient3, 0x44640000u);
                         const uint32_t sum5 = bozo::fadd(ctx, product16, 0x42e00000u);
-                        const uint32_t product17 = bozo::fmul(ctx, f[21], sum5);
+                        const uint32_t product17 = bozo::fmul(ctx, engineVolume, sum5);
                         asInt6 = bozo::ps2f::toInt(product17);
                         f[0] = product17;
                         f[1] = asInt6;
@@ -33734,7 +33757,7 @@ high:
                 {
                     const uint32_t soundHighLoop4 = as<VehicleSound>(vehicleSoundSaved)->soundHighLoop;
                     const uint64_t pan2 = call.reg64(s0);
-                    product24 = bozo::fmul(ctx, f[21], 0x44800000u);
+                    product24 = bozo::fmul(ctx, engineVolume, 0x44800000u);
                     f[0] = product24;
                     asInt14 = bozo::ps2f::toInt(product24);
                     f[1] = asInt14;
@@ -33754,7 +33777,7 @@ high:
             call.leave(a1, 0x10);
             turboTopSpeed3 = as<Vehicle>(call.reg(v0))->turboTopSpeed;
             call.leave(a2, 0);
-            difference11 = bozo::fsub(ctx, f[20], asFloat6);
+            difference11 = bozo::fsub(ctx, rpm, asFloat6);
             c327673 = 0x46fffe00u; // 32767.0f
             f[3] = c327673;
             product25 = bozo::fmul(ctx, turboTopSpeed3, c40_90913);
@@ -33865,7 +33888,7 @@ revChecked:
     {
         const uint32_t soundTopSpeed = as<VehicleSound>(vehicleSoundSaved)->soundTopSpeed;
         const uint32_t product19 = bozo::fmul(ctx, f[0], soundTopSpeed);
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[20], product19));
+        bozo::fcompare(ctx, bozo::ps2f::lt(rpm, product19));
         f[0] = product19;
         f[1] = soundTopSpeed;
     }
@@ -33960,7 +33983,7 @@ revVolume:
         {
             {
                 const uint64_t pan3 = call.reg64(s0);
-                product26 = bozo::fmul(ctx, f[21], 0x44800000u);
+                product26 = bozo::fmul(ctx, engineVolume, 0x44800000u);
                 f[0] = product26;
                 asInt15 = bozo::ps2f::toInt(product26);
                 f[1] = asInt15;
@@ -33972,10 +33995,10 @@ revVolume:
     revVolumeSet:
         as<VehicleSound>(vehicleSoundSaved)->soundRevPlayed = call.reg(s1);
     }
-    as<VehicleSound>(vehicleSoundSaved)->soundBoost = f[22];
+    as<VehicleSound>(vehicleSoundSaved)->soundBoost = boost;
     call.leave(v0, sdata->gPrintSpeedOn);
 storeSpeed:
-    as<VehicleSound>(vehicleSoundSaved)->soundRpm = f[20];
+    as<VehicleSound>(vehicleSoundSaved)->soundRpm = rpm;
     if (call.reg64(v0) != 0)
     {
         {
@@ -34004,7 +34027,7 @@ storeSpeed:
         if (call.callGuest(8, kFptodp, kRawSpeedToDouble)) return;
     rawSpeedToDouble:
         call.move(s1, v0);
-        f[12] = f[20];
+        f[12] = rpm;
         if (call.callGuest(8, kFptodp, kSpeedToDouble)) return;
     speedToDouble:
         call.leave(t0, as<VehicleSound>(vehicleSoundSaved)->soundPitch);
@@ -34079,6 +34102,10 @@ TMB_ROUTINE(0x17aac8, "initLevelObjectSound__16LevelObjectSound", calls, none)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &soundX = f[12]; // f12
+    uint32_t &soundY = f[13]; // f13
+    uint32_t &soundZ = f[14]; // f14
+    uint32_t &sharedHeight = f[20]; // f20
     switch (call.from)
     {
     case 0:
@@ -34322,7 +34349,7 @@ TMB_ROUTINE(0x17aac8, "initLevelObjectSound__16LevelObjectSound", calls, none)
     }
 level1:
     {
-        f[20] = 0xc1a00000u;
+        sharedHeight = 0xc1a00000u;
         const uint64_t selfArg = call.reg64(s0);
         call.leave(at, 0xc1a00000u);
         if (call.callGuest(8, kInitPizzaManSound, kL1PizzaMan, {argIn64(a0, selfArg)})) return;
@@ -34333,33 +34360,33 @@ l1Fan:
     if (call.callGuest(8, kInitWindSound, kL1Wind, {argIn(a0, self + 0x5c)})) return;
 l1Wind:
     {
-        f[12] = 0x43f18000u; // 483.0f
+        soundX = 0x43f18000u; // 483.0f
         const uint32_t fireSound = self + 0x360;
-        f[13] = 0xc3cc0000u;
-        f[14] = f[20];
+        soundY = 0xc3cc0000u;
+        soundZ = sharedHeight;
         call.leave(at, 0xc3cc0000u);
         if (call.callGuest(8, kInitFireSound, kL1Fire1, {argIn(a0, fireSound), argIn(a1, 1), argIn(a2, 0x96)})) return;
     }
 l1Fire1:
-    f[12] = 0x43c38000u; // 391.0f
+    soundX = 0x43c38000u; // 391.0f
     call.leave(a0, self + 0x380);
-    f[13] = 0xc3e48000u; // -457.0f
-    f[14] = f[20];
+    soundY = 0xc3e48000u; // -457.0f
+    soundZ = sharedHeight;
     if (call.callGuest(8, kInitFireSound, kL1Fire2, {argIn(a1, 1), argIn(a2, 0x96)})) return;
 l1Fire2:
     {
-        f[12] = 0x43a40000u;
+        soundX = 0x43a40000u;
         const uint32_t fireSound2 = self + 0x3a0;
-        f[13] = 0xc4030000u;
-        f[14] = f[20];
+        soundY = 0xc4030000u;
+        soundZ = sharedHeight;
         call.leave(at, 0xc4030000u);
         if (call.callGuest(8, kInitFireSound, kL1Fire3, {argIn(a0, fireSound2), argIn(a1, 1), argIn(a2, 0x96)})) return;
     }
 l1Fire3:
     {
-        f[12] = 0x43968000u; // 301.0f
-        f[14] = f[20];
-        f[13] = 0xc41b0000u;
+        soundX = 0x43968000u; // 301.0f
+        soundZ = sharedHeight;
+        soundY = 0xc41b0000u;
         const uint32_t fireSound3 = self + 0x3c0;
         call.leave(at, 0xc41b0000u);
         if (call.callGuest(8, kInitFireSound, kL1Fire4, {argIn(a0, fireSound3), argIn(a1, 1), argIn(a2, 0x96)})) return;
@@ -34372,9 +34399,9 @@ l1Fire4:
 l1CarSecret:
     {
         const uint32_t carRevealSound = self + 0x3f0;
-        f[12] = 0x42a00000u;
-        f[13] = 0x43960000u;
-        f[14] = 0xc2d80000u;
+        soundX = 0x42a00000u;
+        soundY = 0x43960000u;
+        soundZ = 0xc2d80000u;
         const uint64_t savedRa = as<LevelObjectSoundInitLevelObjectSoundFrame>(call.sp())->savedRa;
         const uint64_t savedS1 = as<LevelObjectSoundInitLevelObjectSoundFrame>(call.sp())->savedS1;
         const uint64_t savedS0 = as<LevelObjectSoundInitLevelObjectSoundFrame>(call.sp())->savedS0;
@@ -34393,19 +34420,19 @@ l1CarSecret:
     return;
 level0:
     {
-        f[12] = 0xc4594000u; // -869.0f
+        soundX = 0xc4594000u; // -869.0f
         const uint32_t timedFireSound = self + 0x2d0;
-        f[13] = 0x42f80000u;
-        f[14] = 0x42bc0000u;
+        soundY = 0x42f80000u;
+        soundZ = 0x42bc0000u;
         call.leave(at, 0x42bc0000);
         if (call.callGuest(8, kInitTimedFireSound, kL0TimedFire1, {argIn(a0, timedFireSound), argIn(a1, 0x64), argIn(a2, 0x190)})) return;
     }
 l0TimedFire1:
     {
-        f[12] = 0x45485000u; // 3205.0f
+        soundX = 0x45485000u; // 3205.0f
         const uint32_t timedFireSound2 = self + 0x300;
-        f[13] = 0x442fc000u; // 703.0f
-        f[14] = 0x43270000u;
+        soundY = 0x442fc000u; // 703.0f
+        soundZ = 0x43270000u;
         call.leave(at, 0x43270000);
         if (call.callGuest(8, kInitTimedFireSound, kL0TimedFire2, {argIn(a0, timedFireSound2), argIn(a1, 0x64), argIn(a2, 0x190)})) return;
     }
@@ -34422,9 +34449,9 @@ l0Wind:
 l0CarSecret:
     {
         const uint32_t carRevealSound2 = self + 0x3f0;
-        f[12] = 0xc553e000u; // -3390.0f
-        f[13] = 0xc3a08000u; // -321.0f
-        f[14] = 0x42c20000u;
+        soundX = 0xc553e000u; // -3390.0f
+        soundY = 0xc3a08000u; // -321.0f
+        soundZ = 0x42c20000u;
         const uint64_t savedRa2 = as<LevelObjectSoundInitLevelObjectSoundFrame>(call.sp())->savedRa;
         const uint64_t savedS12 = as<LevelObjectSoundInitLevelObjectSoundFrame>(call.sp())->savedS1;
         const uint64_t savedS02 = as<LevelObjectSoundInitLevelObjectSoundFrame>(call.sp())->savedS0;
@@ -34454,9 +34481,9 @@ l2Train2:
     }
 l2CarSecret:
     {
-        f[12] = 0xc50fe000u; // -2302.0f
-        f[13] = 0xc4d80000u;
-        f[14] = 0x42960000u;
+        soundX = 0xc50fe000u; // -2302.0f
+        soundY = 0xc4d80000u;
+        soundZ = 0x42960000u;
         const uint32_t carRevealSound3 = self + 0x3f0;
         call.leave(at, 0x42960000);
         if (call.callGuest(8, kInitCarRevealSound, kL2CarReveal, {argIn(a0, carRevealSound3)})) return;
@@ -34489,43 +34516,43 @@ l2FreewayCrane0:
     return;
 level3:
     {
-        f[20] = 0x43050000u;
+        sharedHeight = 0x43050000u;
         const uint32_t windSound = self + 0x5c;
         call.leave(at, 0x43050000);
         if (call.callGuest(8, kInitWindSound, kL3Wind, {argIn(a0, windSound)})) return;
     }
 l3Wind:
     {
-        f[12] = 0x44da6000u; // 1747.0f
+        soundX = 0x44da6000u; // 1747.0f
         const uint32_t fireSound4 = self + 0x290;
-        f[13] = 0x457c4000u; // 4036.0f
-        f[14] = 0x42d00000u;
+        soundY = 0x457c4000u; // 4036.0f
+        soundZ = 0x42d00000u;
         call.leave(at, 0x42d00000);
         if (call.callGuest(8, kInitFireSound, kL3Fire1, {argIn(a0, fireSound4), argIn(a1, 0x3c), argIn(a2, 0xf0)})) return;
     }
 l3Fire1:
     {
-        f[12] = 0x450c7000u; // 2247.0f
+        soundX = 0x450c7000u; // 2247.0f
         const uint32_t fireSound5 = self + 0x2b0;
-        f[13] = 0x45488000u; // 3208.0f
-        f[14] = 0x42e00000u;
+        soundY = 0x45488000u; // 3208.0f
+        soundZ = 0x42e00000u;
         call.leave(at, 0x42e00000);
         if (call.callGuest(8, kInitFireSound, kL3Fire2, {argIn(a0, fireSound5), argIn(a1, 0x3c), argIn(a2, 0xf0)})) return;
     }
 l3Fire2:
     {
-        f[12] = 0xc31d0000u;
+        soundX = 0xc31d0000u;
         const uint32_t fireSound6 = self + 0x360;
-        f[13] = 0x453f2000u; // 3058.0f
-        f[14] = f[20];
+        soundY = 0x453f2000u; // 3058.0f
+        soundZ = sharedHeight;
         call.leave(at, 0xc31d0000u);
         if (call.callGuest(8, kInitFireSound, kL3Fire3, {argIn(a0, fireSound6), argIn(a1, 0x41), argIn(a2, 0x11d)})) return;
     }
 l3Fire3:
     {
-        f[12] = 0x43150000u;
-        f[14] = f[20];
-        f[13] = 0x453f8000u; // 3064.0f
+        soundX = 0x43150000u;
+        soundZ = sharedHeight;
+        soundY = 0x453f8000u; // 3064.0f
         const uint32_t fireSound7 = self + 0x380;
         call.leave(at, 0x43150000);
         if (call.callGuest(8, kInitFireSound, kL3Fire4, {argIn(a0, fireSound7), argIn(a1, 0x41), argIn(a2, 0x11d)})) return;
@@ -34537,9 +34564,9 @@ l3Fire4:
     }
 l3CarSecret:
     {
-        f[12] = 0xc3480000u;
-        f[13] = 0x44928000u; // 1172.0f
-        f[14] = 0xc3140000u;
+        soundX = 0xc3480000u;
+        soundY = 0x44928000u; // 1172.0f
+        soundZ = 0xc3140000u;
         const uint32_t carRevealSound4 = self + 0x3f0;
         call.leave(at, 0xc3140000u);
         if (call.callGuest(8, kInitCarRevealSound, kL3CarReveal, {argIn(a0, carRevealSound4)})) return;
@@ -34678,106 +34705,106 @@ l5BuildingFalling:
     {
         {
             cminus3_1 = 0xc0466666u; // -3.1f
-            f[20] = cminus3_1;
-            f[12] = 0xc4470000u;
+            sharedHeight = cminus3_1;
+            soundX = 0xc4470000u;
             const uint64_t phoneSound = call.reg64(s0);
-            f[13] = 0x45109666u; // 2313.4f
+            soundY = 0x45109666u; // 2313.4f
             f[21] = 0xc0666666u; // -3.6f
-            f[14] = cminus3_1;
+            soundZ = cminus3_1;
             call.leave(at, 0xc4470000u);
             if (call.callGuest(8, kInitPhoneSound, kL5Phone0, {argIn64(a0, phoneSound), argIn(a1, 0)})) return;
         }
     l5Phone0:
-        f[12] = 0xc4906000u; // -1155.0f
+        soundX = 0xc4906000u; // -1155.0f
         call.move(a0, s0);
-        f[13] = 0x44d94ccdu; // 1738.4f
-        f[14] = 0xc06a0c4au; // -3.657f
+        soundY = 0x44d94ccdu; // 1738.4f
+        soundZ = 0xc06a0c4au; // -3.657f
         if (call.callGuest(8, kInitPhoneSound, kL5Phone1, {argIn(a1, 1)})) return;
     l5Phone1:
-        f[12] = 0xc33ee666u; // -190.9f
+        soundX = 0xc33ee666u; // -190.9f
         call.move(a0, s0);
-        f[13] = 0x44c3eccdu; // 1567.4f
+        soundY = 0x44c3eccdu; // 1567.4f
         call.leave(a1, 2);
-        f[14] = f[20];
+        soundZ = sharedHeight;
         if (call.callGuest(8, kInitPhoneSound, kL5Phone2)) return;
     l5Phone2:
         {
-            f[12] = 0x433c0000u;
+            soundX = 0x433c0000u;
             const uint64_t phoneSound2 = call.reg64(s0);
-            f[13] = 0x45066666u; // 2150.4f
-            f[14] = f[21];
+            soundY = 0x45066666u; // 2150.4f
+            soundZ = f[21];
             call.leave(at, 0x433c0000);
             if (call.callGuest(8, kInitPhoneSound, kL5Phone3, {argIn64(a0, phoneSound2), argIn(a1, 3)})) return;
         }
     l5Phone3:
-        f[12] = 0x44478000u; // 798.0f
+        soundX = 0x44478000u; // 798.0f
         call.move(a0, s0);
-        f[13] = 0x4515e666u; // 2398.4f
+        soundY = 0x4515e666u; // 2398.4f
         call.leave(a1, 4);
-        f[14] = f[21];
+        soundZ = f[21];
         if (call.callGuest(8, kInitPhoneSound, kL5Phone4)) return;
     l5Phone4:
         {
-            f[12] = 0xc33e0000u;
+            soundX = 0xc33e0000u;
             const uint64_t phoneSound3 = call.reg64(s0);
-            f[13] = 0xc4640000u;
-            f[14] = f[20];
+            soundY = 0xc4640000u;
+            soundZ = sharedHeight;
             call.leave(at, 0xc4640000u);
             if (call.callGuest(8, kInitPhoneSound, kL5Phone5, {argIn64(a0, phoneSound3), argIn(a1, 5)})) return;
         }
     l5Phone5:
         {
-            f[12] = 0x44488000u; // 802.0f
+            soundX = 0x44488000u; // 802.0f
             const uint64_t phoneSound4 = call.reg64(s0);
-            f[13] = 0xc5120000u;
-            f[14] = f[21];
+            soundY = 0xc5120000u;
+            soundZ = f[21];
             call.leave(at, 0xc5120000u);
             if (call.callGuest(8, kInitPhoneSound, kL5Phone6, {argIn64(a0, phoneSound4), argIn(a1, 6)})) return;
         }
     l5Phone6:
-        f[12] = 0x44abc000u; // 1374.0f
-        f[14] = f[21];
-        f[13] = 0xc4e34ccdu; // -1818.4f
+        soundX = 0x44abc000u; // 1374.0f
+        soundZ = f[21];
+        soundY = 0xc4e34ccdu; // -1818.4f
         if (call.callGuest(8, kInitPhoneSound, kL5Phone7, {argIn64(a0, call.reg64(s0)), argIn(a1, 7)})) return;
     l5Phone7:
         {
-            f[12] = 0x433e0000u;
+            soundX = 0x433e0000u;
             const uint64_t phoneSound5 = call.reg64(s0);
-            f[13] = 0xc4e0e000u; // -1799.0f
-            f[14] = f[20];
+            soundY = 0xc4e0e000u; // -1799.0f
+            soundZ = sharedHeight;
             call.leave(at, 0x433e0000);
             if (call.callGuest(8, kInitPhoneSound, kL5Phone8, {argIn64(a0, phoneSound5), argIn(a1, 8)})) return;
         }
     l5Phone8:
-        f[12] = 0xc4108000u; // -578.0f
+        soundX = 0xc4108000u; // -578.0f
         call.move(a0, s0);
-        f[13] = 0xc5066e66u; // -2150.9f
-        f[14] = f[20];
+        soundY = 0xc5066e66u; // -2150.9f
+        soundZ = sharedHeight;
         if (call.callGuest(8, kInitPhoneSound, kL5Phone9, {argIn(a1, 9)})) return;
     l5Phone9:
         call.leave(a0, 0x500000);
     }
     else
     {
-        f[12] = 0xc4906000u; // -1155.0f
-        f[13] = 0x44d94ccdu; // 1738.4f
+        soundX = 0xc4906000u; // -1155.0f
+        soundY = 0x44d94ccdu; // 1738.4f
         call.move(a0, s0);
-        f[14] = 0xc06a0c4au; // -3.657f
-        f[20] = 0xc0466666u; // -3.1f
+        soundZ = 0xc06a0c4au; // -3.657f
+        sharedHeight = 0xc0466666u; // -3.1f
         if (call.callGuest(8, kInitPhoneSound, kL17Phone1, {argIn(a1, 1)})) return;
     l17Phone1:
-        f[12] = 0xc33ee666u; // -190.9f
+        soundX = 0xc33ee666u; // -190.9f
         call.move(a0, s0);
-        f[13] = 0x44c3eccdu; // 1567.4f
+        soundY = 0x44c3eccdu; // 1567.4f
         call.leave(a1, 2);
-        f[14] = f[20];
+        soundZ = sharedHeight;
         if (call.callGuest(8, kInitPhoneSound, kL17Phone2)) return;
     l17Phone2:
         {
-            f[12] = 0xc33e0000u;
+            soundX = 0xc33e0000u;
             const uint64_t phoneSound6 = call.reg64(s0);
-            f[13] = 0xc4640000u;
-            f[14] = f[20];
+            soundY = 0xc4640000u;
+            soundZ = sharedHeight;
             call.leave(at, 0xc4640000u);
             if (call.callGuest(8, kInitPhoneSound, kL17Phone5, {argIn64(a0, phoneSound6), argIn(a1, 5)})) return;
         }
@@ -34846,19 +34873,19 @@ l8House:
     if (wide(fewPlayers) != 0)
     {
         {
-            f[12] = 0x438c8000u; // 281.0f
+            soundX = 0x438c8000u; // 281.0f
             const uint32_t fireSound8 = self + 0x290;
-            f[13] = 0xc2860000u;
-            f[14] = 0x43ff8000u; // 511.0f
+            soundY = 0xc2860000u;
+            soundZ = 0x43ff8000u; // 511.0f
             call.leave(at, 0xc2860000u);
             if (call.callGuest(8, kInitFireSound, kL8Fire1, {argIn(a0, fireSound8), argIn(a2, 0xf0)})) return;
         }
     l8Fire1:
         {
-            f[12] = 0x442c4000u; // 689.0f
+            soundX = 0x442c4000u; // 689.0f
             const uint32_t fireSound9 = self + 0x2b0;
-            f[13] = 0xc2540000u;
-            f[14] = 0x44000000u;
+            soundY = 0xc2540000u;
+            soundZ = 0x44000000u;
             call.leave(at, 0x44000000);
             if (call.callGuest(8, kInitFireSound, kL8Fire2, {argIn(a0, fireSound9), argIn(a1, 0x3c), argIn(a2, 0xf0)})) return;
         }
@@ -34868,25 +34895,25 @@ l8Fire2:
         cminus1705 = 0xc4d52000u; // -1705.0f
         f[21] = cminus1705;
         const uint32_t timedFireSound3 = self + 0x2d0;
-        f[20] = 0x43fc0000u;
-        f[13] = 0xc415c000u; // -599.0f
-        f[12] = cminus1705;
-        f[14] = 0x43fc0000u;
+        sharedHeight = 0x43fc0000u;
+        soundY = 0xc415c000u; // -599.0f
+        soundX = cminus1705;
+        soundZ = 0x43fc0000u;
         call.leave(at, 0x43fc0000);
         if (call.callGuest(8, kInitTimedFireSound, kL8TimedFire1, {argIn(a0, timedFireSound3), argIn(a1, 0x64), argIn(a2, 0x190)})) return;
     }
 l8TimedFire1:
-    f[13] = 0xc402c000u; // -523.0f
+    soundY = 0xc402c000u; // -523.0f
     call.leave(a0, self + 0x300);
-    f[12] = f[21];
-    f[14] = f[20];
+    soundX = f[21];
+    soundZ = sharedHeight;
     if (call.callGuest(8, kInitTimedFireSound, kL8TimedFire2, {argIn(a1, 0x64), argIn(a2, 0x190)})) return;
 l8TimedFire2:
     {
         const uint32_t timedFireSound4 = self + 0x330;
-        f[12] = f[21];
-        f[14] = f[20];
-        f[13] = 0xc3dd0000u;
+        soundX = f[21];
+        soundZ = sharedHeight;
+        soundY = 0xc3dd0000u;
         const uint64_t savedRa7 = as<LevelObjectSoundInitLevelObjectSoundFrame>(call.sp())->savedRa;
         const uint64_t savedS17 = as<LevelObjectSoundInitLevelObjectSoundFrame>(call.sp())->savedS1;
         const uint64_t savedS07 = as<LevelObjectSoundInitLevelObjectSoundFrame>(call.sp())->savedS0;
@@ -37693,6 +37720,8 @@ TMB_ROUTINE(0x16add8, "updateVehicleSound__12VehicleSound", calls, none)
     uint32_t vehicleSoundSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &volumeScale = f[20]; // f20
+    uint32_t &speedAdjustment = f[21]; // f21
     switch (call.from)
     {
     case 0:
@@ -37833,7 +37862,7 @@ speedAdjusted:
     {
         vehicle2 = as<VehicleSound>(vehicleSoundSaved)->soundVehicle;
         // type: vehicle2 Vehicle
-        f[21] = f[0];
+        speedAdjustment = f[0];
         hasCamera = as<Vehicle>(vehicle2)->hasCamera;
         call.leave(v0, hasCamera);
         call.leave(a0, vehicle2);
@@ -37894,7 +37923,7 @@ speedAdjusted:
         call.leave(a1, as<VehicleSoundUpdateVehicleSoundFrame>(call.sp())->pan);
     }
     {
-        f[13] = f[21];
+        f[13] = speedAdjustment;
         f[12] = 0x3f800000u;
         const uint64_t vehicleSound2 = call.reg64(s3);
         call.leave(at, 0x3f800000);
@@ -37922,7 +37951,7 @@ aIMixed:
         {
             asFloat3 = bozo::ps2f::fromInt(volume3);
             f[0] = asFloat3;
-            f[13] = f[21];
+            f[13] = speedAdjustment;
             const uint64_t vehicleSound3 = call.reg64(s3);
             f[12] = bozo::fmul(ctx, asFloat3, 0x3a800000u);
             call.leave(at, 0x3a800000);
@@ -38314,7 +38343,7 @@ fodderVolume:
         f[0] = 0x3a800000u;
         const uint32_t gameHi5 = call.reg(v1) + 0x1b0000u;
         level3 = fieldAt<&TheGame::level>(gameHi5 + 0x3db0);
-        f[20] = bozo::fmul(ctx, asFloat4, 0x3a800000u);
+        volumeScale = bozo::fmul(ctx, asFloat4, 0x3a800000u);
         call.leave(at, 0x3a800000);
         call.leave(v0, level3);
         call.leave(v1, gameHi5);
@@ -38322,7 +38351,7 @@ fodderVolume:
     }
     if (wide(level3) != 2ull)
     {
-        f[12] = f[20];
+        f[12] = volumeScale;
         if (call.callGuest(8, kFptodp, kVolumeToDouble)) return;
     volumeToDouble:
         {
@@ -38360,8 +38389,8 @@ fodderVolume:
 horned:
     call.leave(a1, as<VehicleSoundUpdateVehicleSoundFrame>(call.sp())->pan);
 fodderRun:
-    f[12] = f[20];
-    f[13] = f[21];
+    f[12] = volumeScale;
+    f[13] = speedAdjustment;
     if (call.callGuest(8, kUpdateFodderVehicleEngine, kFodderEngine, {argIn64(a0, call.reg64(s3))})) return;
 fodderEngine:
     {
@@ -42176,6 +42205,9 @@ TMB_ROUTINE(0x1759b0, "updatePrisonLevelSound__16PrisonLevelSoundifiii", calls, 
     uint32_t prisonLevelSoundUpdatePrisonLevelSoundFrameSaved = call.reg(fp); // what fp holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &amountAsFloat = f[20]; // f20
+    uint32_t &engineLevel = f[21]; // f21
+    uint32_t &volumeScale = f[22]; // f22
     switch (call.from)
     {
     case 0:
@@ -42299,9 +42331,9 @@ TMB_ROUTINE(0x1759b0, "updatePrisonLevelSound__16PrisonLevelSoundifiii", calls, 
         as<PrisonLevelSoundUpdatePrisonLevelSoundFrame>(call.sp())->savedF22 = f[22];
         const uint64_t selfIn = call.reg64(a0);
         as<PrisonLevelSoundUpdatePrisonLevelSoundFrame>(call.sp())->savedF21 = f[21];
-        f[21] = f[12];
+        engineLevel = f[12];
         as<PrisonLevelSoundUpdatePrisonLevelSoundFrame>(call.sp())->savedF20 = f[20];
-        f[22] = 0x3f800000u;
+        volumeScale = 0x3f800000u;
         const uint32_t game = sdata->game;
         const uint32_t gameHi = game + 0x150000u;
         // type: gameHi TheGame 0x150000
@@ -42332,8 +42364,8 @@ TMB_ROUTINE(0x1759b0, "updatePrisonLevelSound__16PrisonLevelSoundifiii", calls, 
     call.move(a1, sp);
     if (static_cast<int64_t>(wide(viewCount)) <= 0)
         goto cleared;
-    f[20] = amountSaved;
-    f[20] = bozo::ps2f::fromInt(f[20]);
+    amountAsFloat = amountSaved;
+    amountAsFloat = bozo::ps2f::fromInt(amountAsFloat);
     call.leave(s6, static_cast<int64_t>(call.reg64(s2)) < 1020);
     call.leave(v0, call.reg(a0) << 2);
 clearLoop:
@@ -42360,8 +42392,8 @@ clearLoop:
     call.leave(v0, as<PrisonLevelSound>(self)->blimpWeaponState);
     goto request;
 cleared:
-    f[20] = amountSaved;
-    f[20] = bozo::ps2f::fromInt(f[20]);
+    amountAsFloat = amountSaved;
+    amountAsFloat = bozo::ps2f::fromInt(amountAsFloat);
     call.leave(s6, static_cast<int64_t>(call.reg64(s2)) < 1020);
     call.leave(v0, as<PrisonLevelSound>(self)->blimpWeaponState);
 request:
@@ -42462,7 +42494,7 @@ request:
 requestDone:
     call.leave(at, 0x44fa0000); // 2000.0f
     f[0] = 0x44fa0000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], 0x44fa0000u));
+    bozo::fcompare(ctx, bozo::ps2f::lt(amountAsFloat, 0x44fa0000u));
     call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < 201);
     if (bozo::fcond(ctx))
     {
@@ -42505,7 +42537,7 @@ requestDone:
             {
                 f[12] = 0x40800000u;
                 f[13] = 0x40c00000u;
-                f[21] = 0x3f800000u;
+                engineLevel = 0x3f800000u;
                 call.leave(at, 0x3f800000);
             }
              if (call.callGuest(8, kMathfRandf, kNextDelay)) return;
@@ -42518,11 +42550,11 @@ requestDone:
         }
         else
         {
-            f[21] = 0;
+            engineLevel = 0;
         }
         call.leave(at, 0x44fa0000); // 2000.0f
         f[0] = 0x44fa0000u;
-        f[22] = bozo::fdiv(ctx, f[20], 0x44fa0000u);
+        volumeScale = bozo::fdiv(ctx, amountAsFloat, 0x44fa0000u);
     }
 sides:
     if (call.reg64(s1) == 0)
@@ -42536,7 +42568,7 @@ sides:
     bozo::fcompare(ctx, bozo::ps2f::eq(engineLastLevel, 0u));
     if (bozo::fcond(ctx))
     {
-        bozo::fcompare(ctx, bozo::ps2f::lt(0u, f[21]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(0u, engineLevel));
         if (!bozo::fcond(ctx))
             goto leftRestarted;
         {
@@ -42593,7 +42625,7 @@ leftMixed:
                     const uint32_t f0Value = call.reg(v1);
                     const uint32_t asFloat = bozo::ps2f::fromInt(f0Value);
                     as<PrisonLevelSound>(self)->shipEngineLoopA = 0xffffffffu;
-                    const uint32_t product = bozo::fmul(ctx, asFloat, f[22]);
+                    const uint32_t product = bozo::fmul(ctx, asFloat, volumeScale);
                     f[0] = product;
                 }
                 const uint32_t gPrisonLevel2Bank = sdata->gPrisonLevel2Bank;
@@ -42624,7 +42656,7 @@ leftMixed:
         asFloat3 = bozo::ps2f::fromInt(f[0]);
         call.leave(a1, 5);
         call.leave(t0, 0);
-        product3 = bozo::fmul(ctx, asFloat3, f[22]);
+        product3 = bozo::fmul(ctx, asFloat3, volumeScale);
         f[0] = product3;
         asInt2 = bozo::ps2f::toInt(product3);
         f[1] = asInt2;
@@ -42655,7 +42687,7 @@ right:
     bozo::fcompare(ctx, bozo::ps2f::eq(f[0], 0u));
     if (bozo::fcond(ctx))
     {
-        bozo::fcompare(ctx, bozo::ps2f::lt(0u, f[21]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(0u, engineLevel));
         if (!bozo::fcond(ctx))
             goto rightRestarted;
         {
@@ -42704,7 +42736,7 @@ rightMixed:
                     const uint32_t f0Value3 = call.reg(v1);
                     const uint32_t asFloat2 = bozo::ps2f::fromInt(f0Value3);
                     as<PrisonLevelSound>(self)->shipEngineLoopB = 0xffffffffu;
-                    const uint32_t product2 = bozo::fmul(ctx, asFloat2, f[22]);
+                    const uint32_t product2 = bozo::fmul(ctx, asFloat2, volumeScale);
                     f[0] = product2;
                 }
                 const uint32_t gPrisonLevel2Bank2 = sdata->gPrisonLevel2Bank;
@@ -42716,7 +42748,7 @@ rightMixed:
                 if (call.callGuest(8, kSndPlaySoundVolPanPMPBCB, kRightStarted, {argIn(a0, gPrisonLevel2Bank2), argIn(a1, 9), argIn(a2, vol2), argIn(t0, 0), argIn(t1, 0), argIn(t2, 0x1869d0u), argIn(t3, data4)})) return;
             }
         rightStarted:
-            as<PrisonLevelSound>(self)->engineLastLevel = f[21];
+            as<PrisonLevelSound>(self)->engineLastLevel = engineLevel;
             goto sidesDone;
         }
         {
@@ -42725,7 +42757,7 @@ rightMixed:
         }
         if (call.reg64(a0) == noHandle8)
         {
-            as<PrisonLevelSound>(self)->engineLastLevel = f[21];
+            as<PrisonLevelSound>(self)->engineLastLevel = engineLevel;
             goto sidesDone;
         }
         call.leave(a3, as<PrisonLevelSoundUpdatePrisonLevelSoundFrame>(prisonLevelSoundUpdatePrisonLevelSoundFrameSaved)->pan);
@@ -42735,13 +42767,13 @@ rightMixed:
         asFloat4 = bozo::ps2f::fromInt(f[0]);
         call.leave(a1, 5);
         call.leave(t0, 0);
-        product4 = bozo::fmul(ctx, asFloat4, f[22]);
+        product4 = bozo::fmul(ctx, asFloat4, volumeScale);
         f[0] = product4;
         asInt4 = bozo::ps2f::toInt(product4);
         f[1] = asInt4;
         if (call.callGuest(8, kSndSetSoundParamsA, kRightSet, {argIn(a2, asInt4), argIn(t1, 0)})) return;
     rightSet:
-        as<PrisonLevelSound>(self)->engineLastLevel = f[21];
+        as<PrisonLevelSound>(self)->engineLastLevel = engineLevel;
         goto sidesDone;
     }
     {
@@ -42750,17 +42782,17 @@ rightMixed:
     }
     if (call.reg64(v1) == noHandle9)
     {
-        as<PrisonLevelSound>(self)->engineLastLevel = f[21];
+        as<PrisonLevelSound>(self)->engineLastLevel = engineLevel;
         goto sidesDone;
     }
     if (call.reg64(v1) == 0)
     {
-        as<PrisonLevelSound>(self)->engineLastLevel = f[21];
+        as<PrisonLevelSound>(self)->engineLastLevel = engineLevel;
         goto sidesDone;
     }
     if (call.callGuest(8, kSoundStopSound, kRightStopped, {argIn(a0, self + 0x14)})) return;
 rightStopped:
-    as<PrisonLevelSound>(self)->engineLastLevel = f[21];
+    as<PrisonLevelSound>(self)->engineLastLevel = engineLevel;
     goto sidesDone;
 flagOff:
     {
@@ -43349,6 +43381,7 @@ TMB_ROUTINE(0x176d28, "updateWindSound__9WindSound", calls, none)
     uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &fieldsPerSecond = f[20]; // f20
     switch (call.from)
     {
     case 0:
@@ -43589,7 +43622,7 @@ gusts:
                 longGustSeconds3 = as<WindSound>(self)->longGustSeconds;
                 longPitchDelta2 = as<WindSound>(self)->longPitchDelta;
                 asFloat3 = bozo::ps2f::fromInt(longPitchDelta2);
-                f[20] = 0x42700000u;
+                fieldsPerSecond = 0x42700000u;
                 const uint32_t longVolumeLowest = as<WindSound>(self)->longVolumeLowest;
                 product3 = bozo::fmul(ctx, longGustSeconds3, 0x42700000u);
                 f[0] = product3;
@@ -43617,7 +43650,7 @@ gusts:
                 const uint32_t longGustSeconds = as<WindSound>(self)->longGustSeconds;
                 const uint32_t longVolumeDelta2 = as<WindSound>(self)->longVolumeDelta;
                 const uint32_t asFloat = bozo::ps2f::fromInt(longVolumeDelta2);
-                const uint32_t product = bozo::fmul(ctx, longGustSeconds, f[20]);
+                const uint32_t product = bozo::fmul(ctx, longGustSeconds, fieldsPerSecond);
                 const uint32_t quotient = bozo::fdiv(ctx, asFloat, product);
                 as<WindSound>(self)->longVolumeStep = quotient;
                 f[0] = product;
@@ -43679,7 +43712,7 @@ gusts:
                 shortGustSeconds3 = as<WindSound>(self)->shortGustSeconds;
                 shortPitchDelta2 = as<WindSound>(self)->shortPitchDelta;
                 asFloat4 = bozo::ps2f::fromInt(shortPitchDelta2);
-                f[20] = 0x42700000u;
+                fieldsPerSecond = 0x42700000u;
                 const uint32_t shortVolumeLowest = as<WindSound>(self)->shortVolumeLowest;
                 product4 = bozo::fmul(ctx, shortGustSeconds3, 0x42700000u);
                 f[0] = product4;
@@ -43707,7 +43740,7 @@ gusts:
                 const uint32_t shortGustSeconds = as<WindSound>(self)->shortGustSeconds;
                 const uint32_t shortVolumeDelta2 = as<WindSound>(self)->shortVolumeDelta;
                 const uint32_t asFloat2 = bozo::ps2f::fromInt(shortVolumeDelta2);
-                const uint32_t product2 = bozo::fmul(ctx, shortGustSeconds, f[20]);
+                const uint32_t product2 = bozo::fmul(ctx, shortGustSeconds, fieldsPerSecond);
                 const uint32_t quotient2 = bozo::fdiv(ctx, asFloat2, product2);
                 as<WindSound>(self)->shortVolumeStep = quotient2;
                 f[0] = product2;
@@ -44818,6 +44851,7 @@ TMB_ROUTINE(0x181b60, "updateAmbientSound__19AmbientSoundManager", calls, none)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &zero = f[20]; // f20
     switch (call.from)
     {
     case 0:
@@ -45027,7 +45061,7 @@ TMB_ROUTINE(0x181b60, "updateAmbientSound__19AmbientSoundManager", calls, none)
     }
     if (call.callGuest(8, kUpdateErrantLoops, kErrantLoopsUpdated)) return;
 errantLoopsUpdated:
-    f[20] = 0;
+    zero = 0;
     reverbTarget = element<&AmbientSoundManager::reverbTarget>(self + 0x80c);
     f[1] = reverbTarget;
     bozo::fcompare(ctx, bozo::ps2f::lt(0u, reverbTarget));
@@ -45051,7 +45085,7 @@ errantLoopsUpdated:
         bozo::fcompare(ctx, bozo::ps2f::eq(reverbDepth, f[1]));
         if (bozo::fcond(ctx))
         {
-            element<&AmbientSoundManager::reverbTarget>(self + 0x80c) = f[20];
+            element<&AmbientSoundManager::reverbTarget>(self + 0x80c) = zero;
             goto reverbCleared;
         }
         c32767 = 0x46fffe00u; // 32767.0f
@@ -45070,7 +45104,7 @@ errantLoopsUpdated:
         reverbTarget2 = element<&AmbientSoundManager::reverbTarget>(self + 0x80c);
         f[0] = reverbTarget2;
         element<&AmbientSoundManager::reverbDepth>(self + 0x7fc) = reverbTarget2;
-        element<&AmbientSoundManager::reverbTarget>(self + 0x80c) = f[20];
+        element<&AmbientSoundManager::reverbTarget>(self + 0x80c) = zero;
         goto reverbCleared;
     }
 noReverbTarget:
@@ -46441,6 +46475,7 @@ TMB_ROUTINE(0x17ed10, "loadRTSoundBanks__12SoundManager", calls, none)
     uint32_t self = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &progressStep = f[12]; // f12
     const auto finish = [&] { call.close64(0xd0, {{s3, 0x60}, {s0, 0x30}, {ra, 0xc0}, {fp, 0xb0}, {s7, 0xa0}, {s6, 0x90}, {s5, 0x80}, {s4, 0x70}, {s2, 0x50}, {s1, 0x40}}); };
     switch (call.from)
     {
@@ -46934,7 +46969,7 @@ explosSearched:
 explosLoaded:
     {
         const uint32_t gWhichMicroSection = sdata->gWhichMicroSection;
-        f[12] = 0x3f800000u;
+        progressStep = 0x3f800000u;
         const uint32_t gWhichMicroSection40 = gWhichMicroSection + 1;
         element<&GameData::gGeneralBank>(bankBase + 0x60d0) = call.reg(v0);
         sdata->gWhichMicroSection = gWhichMicroSection40;
@@ -46965,7 +47000,7 @@ genWeapnLoaded:
     {
         const uint32_t gWhichMicroSection2 = sdata->gWhichMicroSection;
         const uint32_t generalBanks = bankBase + 0x60d0;
-        f[12] = 0x3f800000u;
+        progressStep = 0x3f800000u;
         const uint32_t gWhichMicroSection46 = gWhichMicroSection2 + 1;
         element<&GameData::gGeneralBank>(generalBanks + 0x4) = call.reg(v0);
         sdata->gWhichMicroSection = gWhichMicroSection46;
@@ -46996,7 +47031,7 @@ pickupsLoaded:
     {
         const uint32_t gWhichMicroSection3 = sdata->gWhichMicroSection;
         const uint32_t generalBanks2 = bankBase + 0x60d0;
-        f[12] = 0x3f800000u;
+        progressStep = 0x3f800000u;
         const uint32_t gWhichMicroSection52 = gWhichMicroSection3 + 1;
         element<&GameData::gGeneralBank>(generalBanks2 + 0x8) = call.reg(v0);
         sdata->gWhichMicroSection = gWhichMicroSection52;
@@ -47027,7 +47062,7 @@ srvoclnkLoaded:
     {
         const uint32_t gWhichMicroSection4 = sdata->gWhichMicroSection;
         const uint32_t generalBanks3 = bankBase + 0x60d0;
-        f[12] = 0x3f800000u;
+        progressStep = 0x3f800000u;
         const uint32_t gWhichMicroSection54 = gWhichMicroSection4 + 1;
         element<&GameData::gGeneralBank>(generalBanks3 + 0xc) = call.reg(v0);
         sdata->gWhichMicroSection = gWhichMicroSection54;
@@ -47058,7 +47093,7 @@ genVehicLoaded:
     {
         const uint32_t gWhichMicroSection5 = sdata->gWhichMicroSection;
         const uint32_t generalBanks4 = bankBase + 0x60d0;
-        f[12] = 0x3f800000u;
+        progressStep = 0x3f800000u;
         const uint32_t gWhichMicroSection55 = gWhichMicroSection5 + 1;
         element<&GameData::gGeneralBank>(generalBanks4 + 0x10) = call.reg(v0);
         sdata->gWhichMicroSection = gWhichMicroSection55;
@@ -47087,7 +47122,7 @@ energyLoaded:
     {
         const uint32_t gWhichMicroSection6 = sdata->gWhichMicroSection;
         const uint32_t generalBanks5 = bankBase + 0x60d0;
-        f[12] = 0x3f800000u;
+        progressStep = 0x3f800000u;
         const uint32_t gWhichMicroSection56 = gWhichMicroSection6 + 1;
         element<&GameData::gGeneralBank>(generalBanks5 + 0x14) = call.reg(v0);
         sdata->gWhichMicroSection = gWhichMicroSection56;
@@ -47150,7 +47185,7 @@ genEngsLoaded:
     {
         const uint32_t gWhichMicroSection7 = sdata->gWhichMicroSection;
         const uint32_t generalBanks6 = bankBase + 0x60d0;
-        f[12] = 0x3f800000u;
+        progressStep = 0x3f800000u;
         const uint32_t gWhichMicroSection57 = gWhichMicroSection7 + 1;
         element<&GameData::gGeneralBank>(generalBanks6 + 0x1c) = call.reg(v0);
         sdata->gWhichMicroSection = gWhichMicroSection57;
@@ -47213,7 +47248,7 @@ vehiclesShellOffset:
                         const uint32_t gWhichMicroSection8 = sdata->gWhichMicroSection;
                         const uint32_t shellHi5 = shell7 + call.reg(s1);
                         // type: aiCarAt2 ShellInfo 0x18000
-                        f[12] = 0x3f800000u;
+                        progressStep = 0x3f800000u;
                         const uint32_t aiCarAt2 = shellHi5 + call.reg(s0);
                         const uint32_t gWhichMicroSection36 = gWhichMicroSection8 + 1;
                         const uint32_t aiCar2 = element<&ShellInfo::aiCar>(aiCarAt2 + 0x1db4);
@@ -47293,7 +47328,7 @@ vehiclesShellOffset:
                         const uint32_t gWhichMicroSection9 = sdata->gWhichMicroSection;
                         const uint32_t shellHi8 = shell8 + call.reg(s1);
                         // type: aiCarAt4 ShellInfo 0x18000
-                        f[12] = 0x3f800000u;
+                        progressStep = 0x3f800000u;
                         const uint32_t aiCarAt4 = shellHi8 + call.reg(s0);
                         const uint32_t gWhichMicroSection37 = gWhichMicroSection9 + 1;
                         const uint32_t aiCar4 = element<&ShellInfo::aiCar>(aiCarAt4 + 0x1db4);
@@ -47365,7 +47400,7 @@ vehiclesShellOffset:
                         const uint32_t gWhichMicroSection10 = sdata->gWhichMicroSection;
                         const uint32_t shellHi11 = shell9 + call.reg(s1);
                         // type: playerCarAt2 ShellInfo 0x18000
-                        f[12] = 0x3f800000u;
+                        progressStep = 0x3f800000u;
                         const uint32_t playerCarAt2 = shellHi11 + call.reg(s0);
                         const uint32_t gWhichMicroSection34 = gWhichMicroSection10 + 1;
                         const uint32_t playerCar2 = element<&ShellInfo::playerCar>(playerCarAt2 + 0x1da4);
@@ -47441,7 +47476,7 @@ vehiclesShellOffset:
                         const uint32_t gWhichMicroSection11 = sdata->gWhichMicroSection;
                         const uint32_t shellHi15 = shell10 + call.reg(s1);
                         // type: aiCarAt6 ShellInfo 0x18000
-                        f[12] = 0x3f800000u;
+                        progressStep = 0x3f800000u;
                         const uint32_t aiCarAt6 = shellHi15 + call.reg(s0);
                         const uint32_t gWhichMicroSection35 = gWhichMicroSection11 + 1;
                         const uint32_t aiCar6 = element<&ShellInfo::aiCar>(aiCarAt6 + 0x1db4);
@@ -47562,7 +47597,7 @@ suburbsSearched:
 suburbsLoaded:
     {
         const uint32_t gWhichMicroSection12 = sdata->gWhichMicroSection;
-        f[12] = 0x3f800000u;
+        progressStep = 0x3f800000u;
         const uint32_t gWhichMicroSection38 = gWhichMicroSection12 + 1;
         sdata->gLevelBank = call.reg(v0);
         sdata->gWhichMicroSection = gWhichMicroSection38;
@@ -47591,7 +47626,7 @@ suburbsPedsLoaded:
     {
         const uint32_t gWhichMicroSection13 = sdata->gWhichMicroSection;
         const uint32_t generalBanks7 = bankBase + 0x60d0;
-        f[12] = 0x3f800000u;
+        progressStep = 0x3f800000u;
         const uint32_t nextMicroSection = gWhichMicroSection13 + 1;
         element<&GameData::gGeneralBank>(generalBanks7 + 0x18) = call.reg(v0);
         call.leave(at, 0x3f800000);
@@ -47622,7 +47657,7 @@ junkyardSearched:
 junkyardLoaded:
     {
         const uint32_t gWhichMicroSection14 = sdata->gWhichMicroSection;
-        f[12] = 0x3f800000u;
+        progressStep = 0x3f800000u;
         const uint32_t gWhichMicroSection39 = gWhichMicroSection14 + 1;
         sdata->gLevelBank = call.reg(v0);
         sdata->gWhichMicroSection = gWhichMicroSection39;
@@ -47651,7 +47686,7 @@ junkyardPedsLoaded:
     {
         const uint32_t gWhichMicroSection15 = sdata->gWhichMicroSection;
         const uint32_t generalBanks8 = bankBase + 0x60d0;
-        f[12] = 0x3f800000u;
+        progressStep = 0x3f800000u;
         const uint32_t nextMicroSection2 = gWhichMicroSection15 + 1;
         element<&GameData::gGeneralBank>(generalBanks8 + 0x18) = call.reg(v0);
         call.leave(at, 0x3f800000);
@@ -47682,7 +47717,7 @@ freewaySearched:
 freewayLoaded:
     {
         const uint32_t gWhichMicroSection16 = sdata->gWhichMicroSection;
-        f[12] = 0x3f800000u;
+        progressStep = 0x3f800000u;
         const uint32_t gWhichMicroSection41 = gWhichMicroSection16 + 1;
         sdata->gLevelBank = call.reg(v0);
         sdata->gWhichMicroSection = gWhichMicroSection41;
@@ -47711,7 +47746,7 @@ freewayPedsLoaded:
     {
         const uint32_t gWhichMicroSection17 = sdata->gWhichMicroSection;
         const uint32_t generalBanks9 = bankBase + 0x60d0;
-        f[12] = 0x3f800000u;
+        progressStep = 0x3f800000u;
         const uint32_t nextMicroSection3 = gWhichMicroSection17 + 1;
         element<&GameData::gGeneralBank>(generalBanks9 + 0x18) = call.reg(v0);
         call.leave(at, 0x3f800000);
@@ -47743,7 +47778,7 @@ prison1Searched:
 prison1Loaded:
     {
         const uint32_t gWhichMicroSection18 = sdata->gWhichMicroSection;
-        f[12] = 0x3f800000u;
+        progressStep = 0x3f800000u;
         const uint32_t gWhichMicroSection42 = gWhichMicroSection18 + 1;
         sdata->gLevelBank = call.reg(v0);
         sdata->gWhichMicroSection = gWhichMicroSection42;
@@ -47773,7 +47808,7 @@ prison2Searched:
 prison2Loaded:
     {
         const uint32_t gWhichMicroSection19 = sdata->gWhichMicroSection;
-        f[12] = 0x3f800000u;
+        progressStep = 0x3f800000u;
         const uint32_t gWhichMicroSection43 = gWhichMicroSection19 + 1;
         sdata->gPrisonLevel2Bank = call.reg(v0);
         sdata->gWhichMicroSection = gWhichMicroSection43;
@@ -47802,7 +47837,7 @@ prisonPedsLoaded:
     {
         const uint32_t gWhichMicroSection20 = sdata->gWhichMicroSection;
         const uint32_t generalBanks10 = bankBase + 0x60d0;
-        f[12] = 0x3f800000u;
+        progressStep = 0x3f800000u;
         const uint32_t nextMicroSection4 = gWhichMicroSection20 + 1;
         element<&GameData::gGeneralBank>(generalBanks10 + 0x18) = call.reg(v0);
         call.leave(at, 0x3f800000);
@@ -47833,7 +47868,7 @@ miniIsleSearched:
 miniIsleLoaded:
     {
         const uint32_t gWhichMicroSection21 = sdata->gWhichMicroSection;
-        f[12] = 0x3f800000u;
+        progressStep = 0x3f800000u;
         const uint32_t gWhichMicroSection44 = gWhichMicroSection21 + 1;
         sdata->gLevelBank = call.reg(v0);
         sdata->gWhichMicroSection = gWhichMicroSection44;
@@ -47862,7 +47897,7 @@ miniIslePedsLoaded:
     {
         const uint32_t gWhichMicroSection22 = sdata->gWhichMicroSection;
         const uint32_t generalBanks11 = bankBase + 0x60d0;
-        f[12] = 0x3f800000u;
+        progressStep = 0x3f800000u;
         const uint32_t nextMicroSection5 = gWhichMicroSection22 + 1;
         element<&GameData::gGeneralBank>(generalBanks11 + 0x18) = call.reg(v0);
         call.leave(at, 0x3f800000);
@@ -47893,7 +47928,7 @@ miniShipSearched:
 miniShipLoaded:
     {
         const uint32_t gWhichMicroSection23 = sdata->gWhichMicroSection;
-        f[12] = 0x3f800000u;
+        progressStep = 0x3f800000u;
         const uint32_t gWhichMicroSection45 = gWhichMicroSection23 + 1;
         sdata->gLevelBank = call.reg(v0);
         sdata->gWhichMicroSection = gWhichMicroSection45;
@@ -47922,7 +47957,7 @@ miniShipPedsLoaded:
     {
         const uint32_t gWhichMicroSection24 = sdata->gWhichMicroSection;
         const uint32_t generalBanks12 = bankBase + 0x60d0;
-        f[12] = 0x3f800000u;
+        progressStep = 0x3f800000u;
         const uint32_t nextMicroSection6 = gWhichMicroSection24 + 1;
         element<&GameData::gGeneralBank>(generalBanks12 + 0x18) = call.reg(v0);
         call.leave(at, 0x3f800000);
@@ -47969,7 +48004,7 @@ citySearched:
 cityLoaded:
     {
         const uint32_t gWhichMicroSection25 = sdata->gWhichMicroSection;
-        f[12] = 0x3f800000u;
+        progressStep = 0x3f800000u;
         const uint32_t gWhichMicroSection47 = gWhichMicroSection25 + 1;
         sdata->gLevelBank = call.reg(v0);
         sdata->gWhichMicroSection = gWhichMicroSection47;
@@ -47998,7 +48033,7 @@ cityPedsLoaded:
     {
         const uint32_t gWhichMicroSection26 = sdata->gWhichMicroSection;
         const uint32_t generalBanks13 = bankBase + 0x60d0;
-        f[12] = 0x3f800000u;
+        progressStep = 0x3f800000u;
         const uint32_t nextMicroSection7 = gWhichMicroSection26 + 1;
         element<&GameData::gGeneralBank>(generalBanks13 + 0x18) = call.reg(v0);
         call.leave(at, 0x3f800000);
@@ -48125,7 +48160,7 @@ death6Searched:
 death6Loaded:
     {
         const uint32_t gWhichMicroSection27 = sdata->gWhichMicroSection;
-        f[12] = 0x3f800000u;
+        progressStep = 0x3f800000u;
         const uint32_t gWhichMicroSection48 = gWhichMicroSection27 + 1;
         sdata->gLevelBank = call.reg(v0);
         sdata->gWhichMicroSection = gWhichMicroSection48;
@@ -48154,7 +48189,7 @@ death6PedsLoaded:
     {
         const uint32_t gWhichMicroSection28 = sdata->gWhichMicroSection;
         const uint32_t generalBanks14 = bankBase + 0x60d0;
-        f[12] = 0x3f800000u;
+        progressStep = 0x3f800000u;
         const uint32_t nextMicroSection8 = gWhichMicroSection28 + 1;
         element<&GameData::gGeneralBank>(generalBanks14 + 0x18) = call.reg(v0);
         call.leave(at, 0x3f800000);
@@ -48206,7 +48241,7 @@ minionLoaded:
     {
         const uint32_t gWhichMicroSection29 = sdata->gWhichMicroSection;
         const uint32_t vehicleBanks = call.reg(s1) + 0x60f0;
-        f[12] = 0x3f800000u;
+        progressStep = 0x3f800000u;
         const uint32_t gWhichMicroSection49 = gWhichMicroSection29 + 1;
         element<&GameData::gVehicleBanks>(vehicleBanks + 0x38) = call.reg(v0);
         sdata->gWhichMicroSection = gWhichMicroSection49;
@@ -48236,7 +48271,7 @@ loadLevelBank:
 levelBankLoaded:
     {
         const uint32_t gWhichMicroSection30 = sdata->gWhichMicroSection;
-        f[12] = 0x3f800000u;
+        progressStep = 0x3f800000u;
         const uint32_t nextMicroSection9 = gWhichMicroSection30 + 1;
         sdata->gLevelBank = call.reg(v0);
         call.leave(at, 0x3f800000);
@@ -48288,7 +48323,7 @@ heliBossSearched:
 heliBossLoaded:
     {
         const uint32_t gWhichMicroSection31 = sdata->gWhichMicroSection;
-        f[12] = 0x3f800000u;
+        progressStep = 0x3f800000u;
         const uint32_t gWhichMicroSection50 = gWhichMicroSection31 + 1;
         sdata->gRoofBossBank = call.reg(v0);
         sdata->gWhichMicroSection = gWhichMicroSection50;
@@ -48320,7 +48355,7 @@ roofBossSearched:
 roofBossLoaded:
     {
         const uint32_t gWhichMicroSection32 = sdata->gWhichMicroSection;
-        f[12] = 0x3f800000u;
+        progressStep = 0x3f800000u;
         const uint32_t gWhichMicroSection51 = gWhichMicroSection32 + 1;
         sdata->gLevelBank = call.reg(v0);
         sdata->gWhichMicroSection = gWhichMicroSection51;
@@ -48349,7 +48384,7 @@ roofBossPedsLoaded:
     {
         const uint32_t gWhichMicroSection33 = sdata->gWhichMicroSection;
         const uint32_t generalBanks15 = bankBase + 0x60d0;
-        f[12] = 0x3f800000u;
+        progressStep = 0x3f800000u;
         const uint32_t gWhichMicroSection53 = gWhichMicroSection33 + 1;
         element<&GameData::gGeneralBank>(generalBanks15 + 0x18) = call.reg(v0);
         sdata->gWhichMicroSection = gWhichMicroSection53;
@@ -48415,6 +48450,14 @@ TMB_ROUTINE(0x182f48, "initAmbientSound__19AmbientSoundManager", calls, none)
     uint32_t ambientSoundManager = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &attritionSeconds = f[4]; // f4
+    uint32_t &streamX = f[12]; // f12
+    uint32_t &streamY = f[13]; // f13
+    uint32_t &streamZ = f[14]; // f14
+    uint32_t &asylumY = f[22]; // f22
+    uint32_t &hoodZ = f[23]; // f23
+    uint32_t &hoodY = f[24]; // f24
+    uint32_t &hoodX = f[25]; // f25
     switch (call.from)
     {
     case 0:
@@ -49024,10 +49067,10 @@ exitedBurbbtr:
     call.leave(v0, as<AmbientSoundManagerInitAmbientSoundFrame>(call.sp())->fileSector);
 foundBurbbtr:
     {
-        f[12] = 0xc5645000u; // -3653.0f
-        f[13] = 0x4440c000u; // 771.0f
+        streamX = 0xc5645000u; // -3653.0f
+        streamY = 0x4440c000u; // 771.0f
         const uint32_t sfx6e0 = ambientSoundManager + 0x6e0;
-        f[14] = 0x432b0000u;
+        streamZ = 0x432b0000u;
         fieldAt<&AmbientSoundManager::battleTrackSectorR>(ambientSoundManager + 0x7c0) = call.reg(v0);
         f[21] = 0x449ae000u; // 1239.0f
         call.leave(at, 0x432b0000);
@@ -49035,10 +49078,10 @@ foundBurbbtr:
     }
 carnvambSet:
     {
-        f[22] = 0xc4b36000u; // -1435.0f
-        f[12] = 0xc40f8000u; // -574.0f
-        f[13] = 0xc30a0000u;
-        f[14] = 0x42b60000u;
+        asylumY = 0xc4b36000u; // -1435.0f
+        streamX = 0xc40f8000u; // -574.0f
+        streamY = 0xc30a0000u;
+        streamZ = 0x42b60000u;
         const uint32_t sfx820 = ambientSoundManager + 0x820;
         f[20] = 0x439b8000u; // 311.0f
         call.leave(at, 0x42b60000);
@@ -49046,37 +49089,37 @@ carnvambSet:
     }
 countrySet:
     {
-        f[25] = 0xc4a82000u; // -1345.0f
+        hoodX = 0xc4a82000u; // -1345.0f
         const uint32_t interior880 = ambientSoundManager + 0x880;
-        f[12] = f[21];
-        f[13] = f[22];
-        f[14] = f[20];
-        f[24] = 0xc468c000u; // -931.0f
+        streamX = f[21];
+        streamY = asylumY;
+        streamZ = f[20];
+        hoodY = 0xc468c000u; // -931.0f
         if (call.callGuest(8, kInitSFXStreamingSound, kAsylum1Set, {argIn(a0, interior880), argIn(a1, 0x4e9e90u), argIn(a2, 0x2bc), argIn(a3, 0xe6), argIn(t0, 0x15e), argIn(t1, 0x28), argIn(t2, 3)})) return;
     }
 asylum1Set:
     {
-        f[23] = 0x42ae0000u;
+        hoodZ = 0x42ae0000u;
         const uint32_t interior8e0 = ambientSoundManager + 0x8e0;
-        f[12] = f[21];
-        f[13] = f[22];
-        f[14] = f[20];
+        streamX = f[21];
+        streamY = asylumY;
+        streamZ = f[20];
         call.leave(at, 0x42ae0000);
         if (call.callGuest(8, kInitSFXStreamingSound, kAsylum2Set, {argIn(a0, interior8e0), argIn(a1, 0x4e9ea0u), argIn(a2, 0x2bc), argIn(a3, 0xe6), argIn(t0, 0x15e), argIn(t1, 0x28), argIn(t2, 3)})) return;
     }
 asylum2Set:
     {
-        f[12] = f[21];
-        f[13] = f[22];
-        f[14] = f[20];
+        streamX = f[21];
+        streamY = asylumY;
+        streamZ = f[20];
         const uint32_t interior940 = ambientSoundManager + 0x940;
         if (call.callGuest(8, kInitSFXStreamingSound, kAsylum3Set, {argIn(a0, interior940), argIn(a1, 0x4e9eb0u), argIn(a2, 0x2bc), argIn(a3, 0xe6), argIn(t0, 0x15e), argIn(t1, 0x28), argIn(t2, 3)})) return;
     }
 asylum3Set:
     {
-        f[12] = 0xc532a000u; // -2858.0f
-        f[13] = 0xc530f000u; // -2831.0f
-        f[14] = 0x428c0000u;
+        streamX = 0xc532a000u; // -2858.0f
+        streamY = 0xc530f000u; // -2831.0f
+        streamZ = 0x428c0000u;
         const uint32_t sfx9a0 = ambientSoundManager + 0x9a0;
         call.leave(at, 0x428c0000);
         if (call.callGuest(8, kInitSFXStreamingSound, kSeagullsSet, {argIn(a0, sfx9a0), argIn(a1, 0x4e9ec0u), argIn(a2, 0x79e), argIn(a3, 0x6d6), argIn(t0, 0x76c), argIn(t1, 0x28), argIn(t2, 0)})) return;
@@ -49084,33 +49127,33 @@ asylum3Set:
 seagullsSet:
     {
         const uint32_t sfxA00 = ambientSoundManager + 0xa00;
-        f[12] = f[25];
-        f[13] = f[24];
-        f[14] = f[23];
+        streamX = hoodX;
+        streamY = hoodY;
+        streamZ = hoodZ;
         if (call.callGuest(8, kInitSFXStreamingSound, kTheHoodSet, {argIn(a0, sfxA00), argIn(a1, 0x4e9ed0u), argIn(a2, 0x1c2), argIn(a3, 0x15e), argIn(t0, 0x190), argIn(t1, 0x28), argIn(t2, 0)})) return;
     }
 theHoodSet:
     {
-        f[12] = f[25];
-        f[13] = f[24];
-        f[14] = f[23];
+        streamX = hoodX;
+        streamY = hoodY;
+        streamZ = hoodZ;
         const uint32_t sfxA60 = ambientSoundManager + 0xa60;
         if (call.callGuest(8, kInitSFXStreamingSound, kTheHood2Set, {argIn(a0, sfxA60), argIn(a1, 0x4e9ee0u), argIn(a2, 0x1c2), argIn(a3, 0x15e), argIn(t0, 0x190), argIn(t1, 0x28), argIn(t2, 0)})) return;
     }
 theHood2Set:
     {
-        f[12] = 0xc4b70000u;
-        f[13] = 0x430b0000u;
-        f[14] = 0x42b40000u;
+        streamX = 0xc4b70000u;
+        streamY = 0x430b0000u;
+        streamZ = 0x42b40000u;
         const uint32_t sfxB20 = ambientSoundManager + 0xb20;
         call.leave(at, 0x42b40000);
         if (call.callGuest(8, kInitSFXStreamingSound, kStripperSet, {argIn(a0, sfxB20), argIn(a1, 0x4e9ef0u), argIn(a2, 0x1ae), argIn(a3, 0x64), argIn(t0, 0xf0), argIn(t1, 0x28), argIn(t2, 0)})) return;
     }
 stripperSet:
     {
-        f[12] = 0x4545b000u; // 3163.0f
-        f[13] = 0x44b66000u; // 1459.0f
-        f[14] = 0x43270000u;
+        streamX = 0x4545b000u; // 3163.0f
+        streamY = 0x44b66000u; // 1459.0f
+        streamZ = 0x43270000u;
         const uint32_t interiorB80 = ambientSoundManager + 0xb80;
         call.leave(at, 0x43270000);
         if (call.callGuest(8, kInitSFXStreamingSound, kMallSet, {argIn(a0, interiorB80), argIn(a1, 0x4e9f00u), argIn(a2, 0x190), argIn(a3, 0x64), argIn(t0, 0xc8), argIn(t1, 0x28), argIn(t2, 4)})) return;
@@ -49360,24 +49403,24 @@ foundFrewybtr:
     if (call.reg64(s0) != 2ull)
         goto common;
     {
-        f[12] = 0xc4b2c000u; // -1430.0f
-        f[13] = 0x45152000u; // 2386.0f
-        f[14] = 0xc2860000u;
+        streamX = 0xc4b2c000u; // -1430.0f
+        streamY = 0x45152000u; // 2386.0f
+        streamZ = 0xc2860000u;
         const uint32_t sfxCa0 = ambientSoundManager + 0xca0;
         call.leave(at, 0xc2860000u);
         if (call.callGuest(8, kInitSFXStreamingSound, kRacetrkSet, {argIn(a0, sfxCa0), argIn(a1, 0x4ea210u), argIn(a2, 0x514), argIn(a3, 0x307), argIn(t0, 0x44c), argIn(t1, 0x28), argIn(t2, 0)})) return;
     }
 racetrkSet:
     {
-        f[12] = 0xc3960000u;
-        f[13] = 0xc5878000u; // -4336.0f
-        f[14] = 0x43050000u;
+        streamX = 0xc3960000u;
+        streamY = 0xc5878000u; // -4336.0f
+        streamZ = 0x43050000u;
         const uint32_t interiorD00 = ambientSoundManager + 0xd00;
         call.leave(at, 0x43050000);
         if (call.callGuest(8, kInitSFXStreamingSound, kHospitalSet, {argIn(a0, interiorD00), argIn(a1, 0x4ea220u), argIn(a2, 0x5dc), argIn(a3, 0x47e), argIn(t0, 0x514), argIn(t1, 3), argIn(t2, 2)})) return;
     }
 hospitalSet:
-    f[4] = sdata->gAttritiontime;
+    attritionSeconds = sdata->gAttritiontime;
     goto commonLoaded;
 level3:
     {
@@ -49516,9 +49559,9 @@ foundPrisnbtr:
         if (wide(numPlayers) == 1ull)
         {
             {
-                f[12] = 0xc43ea000u; // -762.5f
-                f[13] = 0x4510d000u; // 2317.0f
-                f[14] = 0x434b6666u; // 203.4f
+                streamX = 0xc43ea000u; // -762.5f
+                streamY = 0x4510d000u; // 2317.0f
+                streamZ = 0x434b6666u; // 203.4f
                 if (call.callGuest(8, kInitSFXStreamingSound, kPrisirenSet, {argIn(a1, 0x4ea3b0u), argIn(a2, 0x898), argIn(a3, 0x2bc), argIn(t0, 0x708), argIn(t1, 3), argIn(t2, 5)})) return;
             }
         }
@@ -49526,16 +49569,16 @@ foundPrisnbtr:
         {
             f[20] = 0;
             const uint32_t sfx740 = ambientSoundManager + 0x740;
-            f[12] = 0u;
-            f[13] = 0u;
-            f[14] = 0u;
+            streamX = 0u;
+            streamY = 0u;
+            streamZ = 0u;
             if (call.callGuest(8, kInitSFXStreamingSound, kBoatSet, {argIn(a0, sfx740), argIn(a1, 0x4ea3c0u), argIn(a2, 0xce4), argIn(a3, 0xbb8), argIn(t0, 0xc1c), argIn(t1, 3), argIn(t2, 6)})) return;
         }
     boatSet:
         {
-            f[13] = 0x45320000u;
-            f[14] = 0xc3130000u;
-            f[12] = f[20];
+            streamY = 0x45320000u;
+            streamZ = 0xc3130000u;
+            streamX = f[20];
             call.leave(at, 0xc3130000u);
             call.leave(a1, 0x4ea3d0u);
         }
@@ -49549,27 +49592,27 @@ foundPrisnbtr:
             goto level15;
         }
         {
-            f[12] = 0;
-            f[13] = 0x45320000u;
-            f[14] = 0xc3130000u;
+            streamX = 0;
+            streamY = 0x45320000u;
+            streamZ = 0xc3130000u;
             call.leave(at, 0xc3130000u);
             call.leave(a1, 0x4ea3d0u);
         }
     }
     if (call.callGuest(8, kInitSFXStreamingSound, kAsylumprSet, {argIn(a0, ambientSoundManager + 0xc40), argIn(a2, 0x2bc), argIn(a3, 0x190), argIn(t0, 0x1f4), argIn(t1, 3), argIn(t2, 1)})) return;
 asylumprSet:
-    f[4] = sdata->gAttritiontime;
+    attritionSeconds = sdata->gAttritiontime;
     goto commonLoaded;
 level15:
-    f[12] = 0;
+    streamX = 0;
     call.leave(a1, call.reg(a1) - 0x5c40);
     call.leave(a0, ambientSoundManager + 0x740);
     call.leave(a2, 0x8fc);
-    f[13] = 0u;
-    f[14] = 0u;
+    streamY = 0u;
+    streamZ = 0u;
     if (call.callGuest(8, kInitSFXStreamingSound, kLevel15BoatSet, {argIn(a3, 0x7d0), argIn(t0, 0x834), argIn(t1, 3), argIn(t2, 6)})) return;
 level15BoatSet:
-    f[4] = sdata->gAttritiontime;
+    attritionSeconds = sdata->gAttritiontime;
     goto commonLoaded;
 level4:
     {
@@ -50039,7 +50082,7 @@ exitedAmbientRight:
 storeAmbientRight:
     fieldAt<&AmbientSoundManager::ambientTrackSectorR>(ambientSoundManager + 0x7b0) = call.reg(v0);
 common:
-    f[4] = sdata->gAttritiontime;
+    attritionSeconds = sdata->gAttritiontime;
 commonLoaded:
     {
         gRhythmFadeUpRate = sdata->gRhythmFadeUpRate;
@@ -50055,7 +50098,7 @@ commonLoaded:
         const uint32_t gAmbientMinVolume = sdata->gAmbientMinVolume;
         fieldAt<&AmbientSoundManager::ambientFadingIn>(ambientSoundManager + 0x7f8) = 1u;
         fieldAt<&AmbientSoundManager::rhythmTriggerRange>(ambientSoundManager + 0xc) = gRhythmTriggerRange;
-        fieldAt<&AmbientSoundManager::attritionTime>(ambientSoundManager + 0x28) = f[4];
+        fieldAt<&AmbientSoundManager::attritionTime>(ambientSoundManager + 0x28) = attritionSeconds;
         fieldAt<&AmbientSoundManager::rhythmFadeUpRate>(ambientSoundManager + 0x2c) = gRhythmFadeUpRate;
         fieldAt<&AmbientSoundManager::rhythmFadeDownRate>(ambientSoundManager + 0x30) = gRhythmFadeDownRate;
         fieldAt<&AmbientSoundManager::ambientFadeUpRate>(ambientSoundManager + 0x34) = gAmbientFadeUpRate;
@@ -50459,6 +50502,7 @@ TMB_ROUTINE(0x16b7d8, "updateGeneralVehicleSounds__12VehicleSoundii", calls, non
     uint32_t vehicleSoundSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &carSpeed = f[20]; // f20
     switch (call.from)
     {
     case 0:
@@ -50722,7 +50766,7 @@ TMB_ROUTINE(0x16b7d8, "updateGeneralVehicleSounds__12VehicleSoundii", calls, non
         const uint32_t testPointCount = as<Vehicle>(vehicle)->testPointCount;
         product5 = bozo::fmul(ctx, speed, c40_9091);
         f[0] = product5;
-        f[20] = product5 & 0x7FFFFFFFu;
+        carSpeed = product5 & 0x7FFFFFFFu;
         call.leave64(v0, noHandle);
         call.leave(v1, vehicle);
         call.leave(a0, soundRoofLoop);
@@ -50825,7 +50869,7 @@ animationSound:
     }
     call.leave(at, 0x40a00000); // 5.0f
     f[0] = 0x40a00000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], 0x40a00000u));
+    bozo::fcompare(ctx, bozo::ps2f::lt(carSpeed, 0x40a00000u));
     if (!bozo::fcond(ctx))
     {
         call.leave(v0, as<Vehicle>(call.reg(s0))->padDriveByte3);
@@ -51258,7 +51302,7 @@ idleStateCheck:
 idleRange:
     soundTopSpeed = as<VehicleSound>(vehicleSoundSaved)->soundTopSpeed;
     f[0] = soundTopSpeed;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], soundTopSpeed));
+    bozo::fcompare(ctx, bozo::ps2f::lt(carSpeed, soundTopSpeed));
     if (!bozo::fcond(ctx))
     {
         call.leave(v1, as<Vehicle>(call.reg(s0))->suspensionSetting);
@@ -51267,7 +51311,7 @@ idleRange:
     {
         call.leave(at, 0x40400000); // 3.0f
         f[0] = 0x40400000u;
-        bozo::fcompare(ctx, bozo::ps2f::lt(0x40400000u, f[20]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(0x40400000u, carSpeed));
         call.leave(v0, 1);
         if (bozo::fcond(ctx))
         {
@@ -51288,7 +51332,7 @@ idleStill:
     if (call.reg64(v1) == call.reg64(v0))
         goto idleLoopStop;
     f[0] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[20], 0u));
+    bozo::fcompare(ctx, bozo::ps2f::eq(carSpeed, 0u));
     call.leave(v1, 1);
     if (!bozo::fcond(ctx))
         goto idleLoopStop;
@@ -51304,14 +51348,14 @@ idleStill:
 idleLoop:
     call.leave(at, 0x42c80000); // 100.0f
     f[0] = 0x42c80000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], 0x42c80000u));
+    bozo::fcompare(ctx, bozo::ps2f::lt(carSpeed, 0x42c80000u));
     if (!bozo::fcond(ctx))
     {
         f[12] = as<VehicleSound>(vehicleSoundSaved)->soundTopSpeed;
     }
     else
     {
-        f[12] = f[20];
+        f[12] = carSpeed;
         call.move(s0, s6);
         if (call.callGuest(8, kFptodp, kIdleSpeedToDouble)) return;
     idleSpeedToDouble:
@@ -51333,7 +51377,7 @@ idleLoop:
         call.move(t1, v0);
         goto idleLoopPlay;
     }
-    f[12] = bozo::fsub(ctx, f[12], f[20]);
+    f[12] = bozo::fsub(ctx, f[12], carSpeed);
     if (call.callGuest(8, kFptodp, kIdleGapToDouble)) return;
 idleGapToDouble:
     f[12] = as<VehicleSound>(vehicleSoundSaved)->soundTopSpeed;
@@ -51389,18 +51433,18 @@ idleLoopPlay:
 idleLoopSet:
     call.leave(at, 0x42200000); // 40.0f
     f[0] = 0x42200000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], 0x42200000u));
+    bozo::fcompare(ctx, bozo::ps2f::lt(carSpeed, 0x42200000u));
     if (bozo::fcond(ctx))
     {
         call.leave(at, 0x40400000); // 3.0f
         f[0] = 0x40400000u;
-        bozo::fcompare(ctx, bozo::ps2f::lt(0x40400000u, f[20]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(0x40400000u, carSpeed));
         call.leave(a0, 0);
         if (bozo::fcond(ctx))
             goto idleRandom;
     }
     f[0] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[20], 0u));
+    bozo::fcompare(ctx, bozo::ps2f::eq(carSpeed, 0u));
     call.leave(v1, 1);
     if (!bozo::fcond(ctx))
         goto idleLoopStopped;
@@ -51807,7 +51851,7 @@ state1cCheck:
     {
         call.leave(at, 0x42480000); // 50.0f
         f[0] = 0x42480000u;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[20], 0x42480000u));
+        bozo::fcompare(ctx, bozo::ps2f::lt(carSpeed, 0x42480000u));
         call.leave(a0, sdata->gPrisonLevel2Bank);
         if (bozo::fcond(ctx))
         {
@@ -51819,7 +51863,7 @@ state1cCheck:
         }
         call.leave(at, 0x42c60000); // 99.0f
         f[0] = 0x42c60000u;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[20], 0x42c60000u));
+        bozo::fcompare(ctx, bozo::ps2f::lt(carSpeed, 0x42c60000u));
         call.leave(a1, 0xf);
         if (bozo::fcond(ctx))
         {
@@ -51843,7 +51887,7 @@ state1cCheck:
     }
     call.leave(at, 0x42480000); // 50.0f
     f[0] = 0x42480000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], 0x42480000u));
+    bozo::fcompare(ctx, bozo::ps2f::lt(carSpeed, 0x42480000u));
     call.leave(a0, sdata->gLevelBank);
     if (bozo::fcond(ctx))
     {
@@ -51855,7 +51899,7 @@ state1cCheck:
     }
     call.leave(at, 0x42c60000); // 99.0f
     f[0] = 0x42c60000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], 0x42c60000u));
+    bozo::fcompare(ctx, bozo::ps2f::lt(carSpeed, 0x42c60000u));
     call.leave(a1, 5);
     if (bozo::fcond(ctx))
     {
@@ -51885,7 +51929,7 @@ state1cLevel4:
     }
     call.leave(at, 0x42820000); // 65.0f
     f[0] = 0x42820000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], 0x42820000u));
+    bozo::fcompare(ctx, bozo::ps2f::lt(carSpeed, 0x42820000u));
     call.leave(a0, sdata->gLevelBank);
     if (bozo::fcond(ctx))
     {
@@ -51978,7 +52022,7 @@ loop68Check:
     }
     call.leave(at, 0x40400000); // 3.0f
     f[0] = 0x40400000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(0x40400000u, f[20]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(0x40400000u, carSpeed));
     call.leave(v0, 1);
     if (bozo::fcond(ctx))
     {
@@ -51999,7 +52043,7 @@ loop68StateCheck:
         }
     }
     f[0] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[20], 0u));
+    bozo::fcompare(ctx, bozo::ps2f::eq(carSpeed, 0u));
     call.leave(v1, 1);
     if (!bozo::fcond(ctx))
         goto loop68Stop;
@@ -52015,11 +52059,11 @@ loop68StateCheck:
 loop68:
     call.leave(at, 0x42b40000); // 90.0f
     f[0] = 0x42b40000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], 0x42b40000u));
+    bozo::fcompare(ctx, bozo::ps2f::lt(carSpeed, 0x42b40000u));
     call.leave(t1, 0x7fff);
     if (bozo::fcond(ctx))
     {
-        f[12] = f[20];
+        f[12] = carSpeed;
         if (call.callGuest(8, kFptodp, kLoop68SpeedToDouble)) return;
     loop68SpeedToDouble:
         {
@@ -52452,7 +52496,7 @@ landPlayed:
     if (wide(hasCamera) != 0)
     {
         f[0] = 0;
-        bozo::fcompare(ctx, bozo::ps2f::lt(0u, f[20]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(0u, carSpeed));
         call.leave(v0, 3);
         if (!bozo::fcond(ctx))
             goto landStatePlayed;
@@ -52475,7 +52519,7 @@ landPlayed:
             }
             f[0] = as<VehicleSound>(vehicleSoundSaved)->soundTopSpeed;
         }
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(carSpeed, f[0]));
         if (!bozo::fcond(ctx))
         {
             call.leave(v0, as<VehicleSound>(vehicleSoundSaved)->soundLandingPending);
@@ -52483,7 +52527,7 @@ landPlayed:
         }
         call.leave(at, 0x40a00000); // 5.0f
         f[0] = 0x40a00000u;
-        bozo::fcompare(ctx, bozo::ps2f::lt(0x40a00000u, f[20]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(0x40a00000u, carSpeed));
         call.leave(v0, 1);
         if (bozo::fcond(ctx))
         {

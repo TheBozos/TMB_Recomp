@@ -380,6 +380,14 @@ TMB_ROUTINE(0x128a78, "Init__8Elevator", calls, none)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &pointX = f[12]; // f12
+    uint32_t &pointY = f[13]; // f13
+    uint32_t &pointZ = f[14]; // f14
+    uint32_t &zero = f[20]; // f20
+    uint32_t &pointXNeg = f[21]; // f21
+    uint32_t &pointYPos = f[22]; // f22
+    uint32_t &pointYNeg = f[23]; // f23
+    uint32_t &pointXPos = f[24]; // f24
     switch (call.from)
     {
     case 0:
@@ -441,11 +449,11 @@ TMB_ROUTINE(0x128a78, "Init__8Elevator", calls, none)
         const uint32_t timerAt = static_cast<uint32_t>(selfWide) + 0x1e0;
         const uint32_t carSlotAt = static_cast<uint32_t>(selfWide) + 0x40;
         const uint32_t liftHandleAt = static_cast<uint32_t>(selfWide) + 0x50;
-        f[24] = 0x440f8000u; // 574.0f
-        f[23] = 0xc2c00000u;
-        f[20] = 0;
-        f[22] = 0x42be0000u;
-        f[21] = 0xc4084000u; // -545.0f
+        pointXPos = 0x440f8000u; // 574.0f
+        pointYNeg = 0xc2c00000u;
+        zero = 0;
+        pointYPos = 0x42be0000u;
+        pointXNeg = 0xc4084000u; // -545.0f
         as<ElevatorInitFrame>(call.sp())->elevatorsLeft = 3u;
         call.leave(at, 0x42be0000);
         call.leave(s0, liftHandleAt);
@@ -515,26 +523,26 @@ afterAnimationGetHandle3:
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle4, {argIn(a0, liftHandleCursor + 0xf0), argIn(a1, 0x13ee), argIn(a2, 0), argIn64(a3, call.reg64(s2))})) return;
 afterAnimationGetHandle4:
     call.move(a0, s1);
-    f[12] = f[24];
-    f[13] = f[23];
-    f[14] = f[20];
+    pointX = pointXPos;
+    pointY = pointYNeg;
+    pointZ = zero;
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
 afterMathfSetFVector1:
     call.leave(a0, self + 0x10);
-    f[12] = f[24];
-    f[13] = f[22];
-    f[14] = f[20];
+    pointX = pointXPos;
+    pointY = pointYPos;
+    pointZ = zero;
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
 afterMathfSetFVector2:
     call.leave(a0, self + 0x20);
-    f[12] = f[21];
-    f[13] = f[23];
-    f[14] = f[20];
+    pointX = pointXNeg;
+    pointY = pointYNeg;
+    pointZ = zero;
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3)) return;
 afterMathfSetFVector3:
     call.leave(a0, self + 0x30);
-    f[12] = f[21];
-    f[13] = f[22];
+    pointX = pointXNeg;
+    pointY = pointYPos;
     goto lastPoint;
 level10:
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle5, {argIn64(a0, call.reg64(s0)), argIn(a1, 0x13f0), argIn(a2, 0), argIn64(a3, call.reg64(s3))})) return;
@@ -542,10 +550,10 @@ afterAnimationGetHandle5:
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle6, {argIn(a0, liftHandleCursor + 0x30), argIn(a1, 0x13f0), argIn(a2, 0), argIn64(a3, call.reg64(s2))})) return;
 afterAnimationGetHandle6:
     call.move(a0, s1);
-    f[12] = f[20];
-    f[13] = f[20];
+    pointX = zero;
+    pointY = zero;
 lastPoint:
-    f[14] = f[20];
+    pointZ = zero;
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4)) return;
 afterMathfSetFVector4:
     as<AnimHandle>(handleB0Cursor)->charInstance = 0;
@@ -559,14 +567,14 @@ afterAnimationGetHandle8:
 afterAnimationGetHandle9:
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle10, {argIn(a0, liftHandleCursor + 0xf0), argIn(a1, 0x13f2), argIn(a2, 0), argIn64(a3, call.reg64(s2))})) return;
 afterAnimationGetHandle10:
-    f[12] = 0xc3c17831u; // -386.939f
-    f[13] = 0xc44fba1du; // -830.908f
-    f[14] = 0xc0943127u; // -4.631f
+    pointX = 0xc3c17831u; // -386.939f
+    pointY = 0xc44fba1du; // -830.908f
+    pointZ = 0xc0943127u; // -4.631f
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector5, {argIn64(a0, call.reg64(s1))})) return;
 afterMathfSetFVector5:
-    f[12] = 0x43c4fc08u; // 393.969f
-    f[13] = 0xc436a9fcu; // -730.656f
-    f[14] = 0xc0c43127u; // -6.131f
+    pointX = 0x43c4fc08u; // 393.969f
+    pointY = 0xc436a9fcu; // -730.656f
+    pointZ = 0xc0c43127u; // -6.131f
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector6, {argIn(a0, self + 0x10)})) return;
 afterMathfSetFVector6:
     as<AnimHandle>(handleB0Cursor)->charInstance = 0;

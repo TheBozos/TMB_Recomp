@@ -2591,6 +2591,8 @@ TMB_ROUTINE(0x1f9a30, "texmAllocateBinSpace__FP8_texbins", calls, none)
     };
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &scaledCount = f[12]; // f12
+    uint32_t &binScale = f[20]; // f20
     switch (call.from)
     {
     case 0:
@@ -2854,7 +2856,7 @@ scaleWanted:
             const uint32_t asFloat2 = bozo::ps2f::fromInt(f0Value);
             const uint32_t quotient = bozo::fdiv(ctx, f[1], asFloat2);
             f[0] = asFloat2;
-            f[20] = quotient;
+            binScale = quotient;
         }
     }
     else
@@ -2867,16 +2869,16 @@ scaleWanted:
             const uint32_t sum2 = bozo::fadd(ctx, asFloat3, asFloat3);
             const uint32_t quotient2 = bozo::fdiv(ctx, f[1], sum2);
             f[0] = sum2;
-            f[20] = quotient2;
+            binScale = quotient2;
         }
         call.leave64(v0, wantedHalfRounded);
     }
     call.leave(at, 0x3f800000); // 1.0f
     f[0] = 0x3f800000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(0x3f800000u, f[20]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(0x3f800000u, binScale));
     if (bozo::fcond(ctx))
     {
-        f[20] = 0x3f800000u;
+        binScale = 0x3f800000u;
     }
     call.leave(s1, 0);
     if (call.reg64(s7) == 0)
@@ -2892,7 +2894,7 @@ shareBins:
     }
     if (static_cast<int64_t>(wide(binCount)) >= 0)
     {
-        f[12] = bozo::ps2f::fromInt(binCount);
+        scaledCount = bozo::ps2f::fromInt(binCount);
          goto scaleCount;
     }
     {
@@ -2902,12 +2904,12 @@ shareBins:
             const uint32_t f12Value2 = static_cast<uint32_t>(binCountHalfRounded);
             const uint32_t asFloat4 = bozo::ps2f::fromInt(f12Value2);
             const uint32_t sum3 = bozo::fadd(ctx, asFloat4, asFloat4);
-            f[12] = sum3;
+            scaledCount = sum3;
         }
         call.leave64(v0, binCountHalfRounded);
     }
 scaleCount:
-    f[12] = bozo::fmul(ctx, f[12], f[20]);
+    scaledCount = bozo::fmul(ctx, scaledCount, binScale);
     if (call.callGuest(8, kFptoui, kAfterFptoui1)) return;
 afterFptoui1:
     {
@@ -2925,8 +2927,8 @@ afterFptoui1:
     call.move(s3, s0);
     if (static_cast<int64_t>(call.reg64(a0)) >= 0)
     {
-        f[12] = call.reg(a0);
-        f[12] = bozo::ps2f::fromInt(f[12]);
+        scaledCount = call.reg(a0);
+        scaledCount = bozo::ps2f::fromInt(scaledCount);
          goto scaleBytes;
     }
     {
@@ -2937,13 +2939,13 @@ afterFptoui1:
             const uint32_t f12Value4 = static_cast<uint32_t>(countHalfRounded);
             const uint32_t asFloat5 = bozo::ps2f::fromInt(f12Value4);
             const uint32_t sum4 = bozo::fadd(ctx, asFloat5, asFloat5);
-            f[12] = sum4;
+            scaledCount = sum4;
         }
         call.leave64(v0, countHalfRounded);
         call.leave(v1, countHalf);
     }
 scaleBytes:
-    f[12] = bozo::fmul(ctx, f[12], f[20]);
+    scaledCount = bozo::fmul(ctx, scaledCount, binScale);
     if (call.callGuest(8, kFptoui, kAfterFptoui2)) return;
 afterFptoui2:
     {

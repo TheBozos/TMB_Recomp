@@ -470,6 +470,9 @@ TMB_ROUTINE(0x1cf7f8, "hdSphereTest__FP8_fvectorfT0T0", calls, none)
     constexpr uint32_t kHugeRadius = 0x48742400 /* 250000f */;
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &radius = f[20]; // f20
+    uint32_t &distanceSq = f[21]; // f21
+    uint32_t &zero = f[22]; // f22
     const auto finish = [&](uint32_t result) {
         call.leave(v0, result);
         call.close64(0, {{ra, 0x70}, {s3, 0x60}, {s2, 0x50}, {s1, 0x40}, {s0, 0x30}});
@@ -494,12 +497,12 @@ TMB_ROUTINE(0x1cf7f8, "hdSphereTest__FP8_fvectorfT0T0", calls, none)
         hugeRadius = kHugeRadius;
         f[0] = hugeRadius;
         as<HdSphereTest3Frame>(call.sp())->savedF20 = f[20];
-        f[20] = f[12];
+        radius = f[12];
         call.move(s3, a0);
         call.move(s1, a1);
         call.move(s2, a2);
         as<HdSphereTest3Frame>(call.sp())->savedF22 = f[22];
-        const bool huge = less(f[0], f[20]);
+        const bool huge = less(f[0], radius);
         as<HdSphereTest3Frame>(call.sp())->savedF21 = f[21];
         if (huge)
             return finish(1);
@@ -513,13 +516,13 @@ TMB_ROUTINE(0x1cf7f8, "hdSphereTest__FP8_fvectorfT0T0", calls, none)
             return;
         [[fallthrough]];
     case kToASquared:
-        f[21] = f[0];
-        if (less(f[21], f[20]))
+        distanceSq = f[0];
+        if (less(distanceSq, radius))
             return finish(1);
         call.leave(v0, 1);
         call.move(a2, s1);
         call.move(a0, sp);
-        f[22] = 0;
+        zero = 0;
         if (call.callGuest(8, kSubVector, kDirection, {argIn64(a1, call.reg64(s2))}))
             return;
         [[fallthrough]];
@@ -533,17 +536,17 @@ TMB_ROUTINE(0x1cf7f8, "hdSphereTest__FP8_fvectorfT0T0", calls, none)
         [[fallthrough]];
     case kAlong:
         f[1] = f[0];
-        if (!notMore(f[22], f[1]))
+        if (!notMore(zero, f[1]))
             return finish(0);
         {
-            const uint32_t difference = bozo::fsub(ctx, f[20], f[21]);
+            const uint32_t difference = bozo::fsub(ctx, radius, distanceSq);
             const uint32_t product = bozo::fmul(ctx, f[1], f[1]);
             const uint32_t sum = bozo::fadd(ctx, difference, product);
             f[0] = sum;
             f[1] = product;
         }
         {
-            const bool reaches = less(f[22], f[0]);
+            const bool reaches = less(zero, f[0]);
             call.leave(s0, call.sp() + offsetof(HdSphereTest3Frame, centerFromB));
             if (!reaches)
                 return finish(0);
@@ -556,14 +559,14 @@ TMB_ROUTINE(0x1cf7f8, "hdSphereTest__FP8_fvectorfT0T0", calls, none)
             return;
         [[fallthrough]];
     case kToBSquared:
-        if (less(f[0], f[20]))
+        if (less(f[0], radius))
             return finish(1);
         call.leave(v0, 1);
         if (call.callGuest(8, kDotProduct, kPast, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(sp))}))
             return;
         [[fallthrough]];
     case kPast:
-        return finish(notMore(f[22], f[0]) ? 0 : 1);
+        return finish(notMore(zero, f[0]) ? 0 : 1);
     default:
         return;
     }
@@ -598,6 +601,8 @@ TMB_ROUTINE(0x1cec90, "hdHatTest__FP8_fvectorT0P14ColorUnionType", calls, none)
     uint32_t hdStartPt_4fbeb = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &objectZ = f[21]; // f21
+    uint32_t &objectHeight = f[23]; // f23
     switch (call.from)
     {
     case 0:
@@ -649,7 +654,7 @@ TMB_ROUTINE(0x1cec90, "hdHatTest__FP8_fvectorT0P14ColorUnionType", calls, none)
 endSet:
     {
         cminus10000 = 0xc61c4000u; // -10000.0f
-        f[21] = cminus10000;
+        objectZ = cminus10000;
         endPtZ = as<HdHatTestFrame>(call.sp())->endPtZ;
         const uint32_t hdResult_4fbebc2 = call.sp() + offsetof(HdHatTestFrame, terrainResult);
         {
@@ -662,7 +667,7 @@ endSet:
             f[1] = 0x42c80000u;
             f[20] = 0u;
             f[22] = f22Value;
-            f[23] = 0u;
+            objectHeight = 0u;
         }
         call.leave(at, 0x42c80000);
         call.leave(v0, hdResult_4fbebc2);
@@ -699,7 +704,7 @@ terrainTested:
         if (!bozo::fcond(ctx))
             goto objects;
         as<HdHatTestFrame>(call.sp())->terrainHit = 0;
-        f[22] = f[21];
+        f[22] = objectZ;
     }
     call.leave(v0, call.sp() + offsetof(HdHatTestFrame, objectResult));
 objects:
@@ -728,15 +733,15 @@ objectsTested:
             const uint32_t f0Value = std::bit_cast<uint32_t>(as<FVector>(hdStartPt_4fbeb)->z);
             const uint32_t difference2 = bozo::fsub(ctx, f0Value, f21Value);
             f[0] = f0Value;
-            f[21] = f21Value;
-            f[23] = difference2;
+            objectZ = f21Value;
+            objectHeight = difference2;
         }
     }
     if (call.reg64(v0) != 0)
     {
         if (call.reg64(v1) != 0)
         {
-            bozo::fcompare(ctx, bozo::ps2f::lt(f[22], f[21]));
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[22], objectZ));
             if (bozo::fcond(ctx))
                 goto useObject;
             call.move(a0, s1);
@@ -767,7 +772,7 @@ useObject:
         if (call.callGuest(8, kMathfCopyVector, kObjectNormal, {argIn(a1, call.reg(s0) + 0x10)})) return;
     }
 objectNormal:
-    f[0] = f[23];
+    f[0] = objectHeight;
     goto done;
 useDefault:
     hdDefaultHeight = sdata->hdDefaultHeight;
@@ -2154,6 +2159,8 @@ TMB_ROUTINE(0x1cfb10, "hdColNode__FP20_hiercollisionvolume", calls, none)
     uint32_t hiercollisionvolume2Saved = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &zero = f[22]; // f22
+    uint32_t &largestDistance = f[23]; // f23
     switch (call.from)
     {
     case 0:
@@ -2205,7 +2212,7 @@ TMB_ROUTINE(0x1cfb10, "hdColNode__FP20_hiercollisionvolume", calls, none)
         as<HdColNode3Frame>(call.sp())->savedF22 = f[22];
         as<HdColNode3Frame>(call.sp())->savedF21 = f[21];
         as<HdColNode3Frame>(call.sp())->savedF20 = f[20];
-        f[23] = 0;
+        largestDistance = 0;
         f[12] = std::bit_cast<uint32_t>(as<hiercollisionvolume>(static_cast<uint32_t>(hiercollisionvolume2))->radiusSq);
         call.leave(a0, hiercollisionvolume2Plus16);
         call.leave(a1, sym::hdCurStack_53cc30.address);
@@ -2236,7 +2243,7 @@ endCopied:
     call.leave(s4, 0x4a0000);
     if (static_cast<int64_t>(wide(planeCount)) <= 0)
         goto hit;
-    f[22] = f[23];
+    zero = largestDistance;
     call.leave(s0, hiercollisionvolume2Saved + 0x30);
 plane:
     if (call.callGuest(8, kMathfDotProduct, kStartDistance, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(sp))})) return;
@@ -2248,27 +2255,27 @@ startDistance:
     if (call.callGuest(8, kMathfDotProduct, kEndDistance)) return;
 endDistance:
     f[1] = std::bit_cast<uint32_t>(as<HierColPlane>(call.reg(s0))->distance);
-    bozo::fcompare(ctx, bozo::ps2f::le(f[22], f[21]));
+    bozo::fcompare(ctx, bozo::ps2f::le(zero, f[21]));
     difference4 = bozo::fsub(ctx, f[0], f[1]);
     f[20] = difference4;
     if (bozo::fcond(ctx))
     {
-        bozo::fcompare(ctx, bozo::ps2f::le(f[22], difference4));
+        bozo::fcompare(ctx, bozo::ps2f::le(zero, difference4));
         call.leave64(ra, as<HdColNode3Frame>(call.sp())->savedRa);
         if (bozo::fcond(ctx))
             goto done;
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[21], f[22]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[21], zero));
     call.move(a0, s0);
     if (bozo::fcond(ctx))
     {
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[22]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[20], zero));
         if (bozo::fcond(ctx))
         {
             call.leave(v0, as<hiercollisionvolume>(hiercollisionvolume2Saved)->planeCount);
             goto next;
         }
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[21], f[22]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[21], zero));
         if (!bozo::fcond(ctx))
             goto checkEnd;
         if (call.callGuest(8, kMathfDotProduct, kEndClipped, {argIn(a1, call.reg(s4) - 0xa10)})) return;
@@ -2286,7 +2293,7 @@ endDistance:
         goto nextLoad;
     }
 checkEnd:
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[22]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], zero));
     if (!bozo::fcond(ctx))
     {
         call.leave(v0, as<hiercollisionvolume>(hiercollisionvolume2Saved)->planeCount);
@@ -2313,13 +2320,13 @@ startClipped:
     }
     if (countsAsTop != 0)
     {
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[23], f[21]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(largestDistance, f[21]));
         if (!bozo::fcond(ctx))
         {
             call.leave(v0, as<hiercollisionvolume>(hiercollisionvolume2Saved)->planeCount);
             goto next;
         }
-        f[23] = f[21];
+        largestDistance = f[21];
         call.move(s5, s2);
     }
 nextLoad:
@@ -2544,6 +2551,7 @@ TMB_ROUTINE(0x1cfe38, "hdAnimTransNode__FP14_animtransformPP9_hierhead", calls, 
     uint32_t hierHeadRef = call.reg(s5); // what s5 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &weight = f[1]; // f1
     const auto finish = [&] { call.close64(0xd0, {{s2, 0x80}, {s5, 0xb0}, {s1, 0x70}, {s0, 0x60}, {ra, 0xc0}, {s4, 0xa0}, {s3, 0x90}}); };
     switch (call.from)
     {
@@ -2633,19 +2641,19 @@ dirtyChecked:
     else
     {
         call.leave(at, 0x3f800000); // 1.0f
-        f[1] = 0x3f800000u;
+        weight = 0x3f800000u;
         goto checkWeight;
     }
     {
         const uint32_t animChannelArray = call.reg(a0) << 2;
         const uint32_t animChannelArray2 = animChannelArray + call.reg(v1);
         // type: animChannelArray2 AnimChannelArray
-        f[1] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray2)->value);
+        weight = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray2)->value);
         call.leave(v0, animChannelArray2);
     }
 checkWeight:
     f[0] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], 0u));
+    bozo::fcompare(ctx, bozo::ps2f::eq(weight, 0u));
     call.leave(v0, 0);
     if (bozo::fcond(ctx))
         goto done;

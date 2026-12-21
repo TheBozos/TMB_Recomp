@@ -452,6 +452,11 @@ TMB_ROUTINE(0x113050, "SetCameraToFollowVehicle__6CameraiP7VehicleP3_cs", calls,
     uint32_t camera = call.reg(s3); // what s3 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &vectorX = f[12]; // f12
+    uint32_t &vectorY = f[13]; // f13
+    uint32_t &vectorZ = f[14]; // f14
+    uint32_t &zero = f[20]; // f20
+    uint32_t &minusOne = f[21]; // f21
     switch (call.from)
     {
     case 0:
@@ -469,8 +474,8 @@ TMB_ROUTINE(0x113050, "SetCameraToFollowVehicle__6CameraiP7VehicleP3_cs", calls,
         {
             viewOffset = cam << 2;
             vehicleAt = self + 0x42c0 + viewOffset;
-            call.write<uint32_t>(call.sp() + kF21, f[21]);
-            call.write<uint32_t>(call.sp() + kF20, f[20]);
+            call.write<uint32_t>(call.sp() + kF21, minusOne);
+            call.write<uint32_t>(call.sp() + kF20, zero);
             vehicle2 = element<&Camera::vehicle>(vehicleAt);
             call.leave(v0, vehicle2);
             call.leave(v1, vehicleAt);
@@ -483,17 +488,17 @@ TMB_ROUTINE(0x113050, "SetCameraToFollowVehicle__6CameraiP7VehicleP3_cs", calls,
             as<Vehicle>(vehicle2)->hasCamera = 0;
             as<Vehicle>(vehicle2)->viewIndex = cam;
         }
-        f[20] = 0;
+        zero = 0;
         call.leave64(s1, bozo::mult(ctx->hi, ctx->lo, cam, 0x390));
         {
             const uint32_t minusOneConst = kMinusOne;
-            f[21] = kMinusOne;
+            minusOne = kMinusOne;
             const uint32_t viewSlotAt = self + viewOffset;
-            f[12] = 0u;
-            f[13] = f[21];
+            vectorX = 0u;
+            vectorY = minusOne;
             const uint32_t vehicle = call.reg(a2);
             as<Vehicle>(vehicle)->hasCamera = 1;
-            f[14] = 0u;
+            vectorZ = 0u;
             as<Vehicle>(vehicle)->viewIndex = cam;
             const uint32_t s0Value = self + call.reg(s1) + 0x20;
             element<&Camera::csFollowed>(viewSlotAt + 0x42b0) = call.reg(a3);
@@ -511,27 +516,27 @@ TMB_ROUTINE(0x113050, "SetCameraToFollowVehicle__6CameraiP7VehicleP3_cs", calls,
         [[fallthrough]];
     }
     case kUp:
-        f[12] = f[21];
+        vectorX = minusOne;
         call.leave(a0, cameraBlock + 0x80);
-        f[13] = f[20];
-        f[14] = f[20];
+        vectorY = zero;
+        vectorZ = zero;
         if (call.callGuest(8, kSetFVector, kLeft))
             return;
         [[fallthrough]];
     case kLeft:
         call.leave(at, kOne);
-        f[12] = kOne;
+        vectorX = kOne;
         call.leave(a0, cameraBlock + 0x90);
-        f[13] = f[20];
-        f[14] = f[20];
+        vectorY = zero;
+        vectorZ = zero;
         if (call.callGuest(8, kSetFVector, kRight))
             return;
         [[fallthrough]];
     case kRight:
-        f[12] = f[20];
+        vectorX = zero;
         call.leave(a0, camera + (viewArgSaved << 4) + 0x4260);
-        f[13] = f[12];
-        f[14] = f[12];
+        vectorY = vectorX;
+        vectorZ = vectorX;
         if (call.callGuest(8, kSetFVector, kCleared))
             return;
         [[fallthrough]];
@@ -559,8 +564,8 @@ TMB_ROUTINE(0x113050, "SetCameraToFollowVehicle__6CameraiP7VehicleP3_cs", calls,
     case kPointed:
         call.leave(v0, camera + viewOffsetSaved);
         element<&Camera::reset>(call.reg(v0) + 0x4404) = call.reg(s2);
-        f[21] = call.read<uint32_t>(call.sp() + kF21);
-        f[20] = call.read<uint32_t>(call.sp() + kF20);
+        minusOne = call.read<uint32_t>(call.sp() + kF21);
+        zero = call.read<uint32_t>(call.sp() + kF20);
         call.close64(0x80, {{ra, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
         return;
     default:
@@ -600,6 +605,7 @@ TMB_ROUTINE(0x112e50, "Init__6Camera", calls, none)
     uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &zero = f[20]; // f20
     switch (call.from)
     {
     case 0:
@@ -683,7 +689,7 @@ haveCs:
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, viewIndex, 0x390u));
     {
         const uint32_t povAt = self + call.reg(s0);
-        f[20] = 0;
+        zero = 0;
         const uint32_t cameraView = call.reg(v1) + self;
         const uint32_t csAt = csArray2 + call.reg(s0);
         const uint32_t csFollowedArray = as<CameraInitFrame>(call.sp())->csFollowedArray;
@@ -703,17 +709,17 @@ haveCs:
 povSet:
     {
         const uint32_t collisionAArray = as<CameraInitFrame>(call.sp())->collisionAArray;
-        f[12] = f[20];
+        f[12] = zero;
         transSmoother = 0x3db851ecu; // 0.09f
         f[0] = transSmoother;
-        f[13] = f[20];
+        f[13] = zero;
         const uint32_t collisionAAt = collisionAArray + call.reg(s0);
         collisionX = 0x3c9374bcu; // 0.018f
         f[1] = collisionX;
         element<&Camera::collisionA>(collisionAAt) = call.reg(s1);
         const uint32_t vectorOffset = viewIndex << 4;
         const uint32_t vectorFieldOffset = vectorOffset + 0x4260;
-        f[14] = f[20];
+        f[14] = zero;
         const uint32_t transSmootherArray = as<CameraInitFrame>(call.sp())->transSmootherArray;
         const uint32_t vector = self + vectorFieldOffset;
         const uint32_t transSmootherAt = transSmootherArray + call.reg(s0);
@@ -738,19 +744,19 @@ vectorCleared:
         const uint32_t pitchZoomArray = as<CameraInitFrame>(call.sp())->pitchZoomArray;
         const uint32_t nextView = viewIndex + 1;
         const uint32_t pitchAt = pitchArray + call.reg(s0);
-        element<&Camera::pitch>(pitchAt) = f[20];
+        element<&Camera::pitch>(pitchAt) = zero;
         const uint32_t pitchZoomAt = pitchZoomArray + call.reg(s0);
-        element<&Camera::pitchZoom>(pitchZoomAt) = f[20];
+        element<&Camera::pitchZoom>(pitchZoomAt) = zero;
         const uint32_t spareOffsetAt = spareOffsetArraySaved + call.reg(s0);
-        element<&Camera::spareOffset>(spareOffsetAt) = f[20];
+        element<&Camera::spareOffset>(spareOffsetAt) = zero;
         const uint32_t allowPov4At = allowPov4ArraySaved + call.reg(s0);
         const uint32_t blurAlphaAt = blurAlphaArraySaved + call.reg(s0);
         const uint32_t slopeAdjustAt = slopeAdjustArraySaved + call.reg(s0);
         element<&Camera::allowPov4>(allowPov4At) = call.reg(s1);
         const uint32_t blurEnlargeAt = blurEnlargeArraySaved + call.reg(s0);
-        element<&Camera::blurAlpha>(blurAlphaAt) = f[20];
+        element<&Camera::blurAlpha>(blurAlphaAt) = zero;
         element<&Camera::slopeAdjust>(slopeAdjustAt) = call.reg(s1);
-        element<&Camera::blurEnlarge>(blurEnlargeAt) = f[20];
+        element<&Camera::blurEnlarge>(blurEnlargeAt) = zero;
         call.leave(v0, blurAlphaAt);
         call.leave(v1, allowPov4At);
         call.leave(a0, 0);
@@ -2293,6 +2299,7 @@ TMB_ROUTINE(0x1135d0, "Update__6Camera", calls, none)
     uint32_t camera = call.reg(s4); // what s4 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &zero = f[23]; // f23
     [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
     switch (call.from)
     {
@@ -3135,7 +3142,7 @@ afterMathfCopyVector4:
 noReset:
     vehicle20 = as<CameraUpdateFrame>(call.sp())->vehicle;
     call.leave(v0, vehicle20);
-    f[23] = 0;
+    zero = 0;
     grip = as<Vehicle>(vehicle20)->grip;
     f[0] = grip;
     bozo::fcompare(ctx, bozo::ps2f::eq(grip, 0u));
@@ -3234,7 +3241,7 @@ noReset:
         call.leave(a1, vehicle21);
         call.leave(v0, call.reg(self) + viewOffsetSaved);
         {
-            f[12] = f[23];
+            f[12] = zero;
             // type: a1 Vehicle
             topHeightMid3 = as<Vehicle>(vehicle21)->topHeightMid;
             f[0] = topHeightMid3;
@@ -3296,8 +3303,8 @@ chase:
     {
         const uint32_t vehicle8 = as<CameraUpdateFrame>(call.sp())->vehicle;
         const uint32_t workVector5 = call.sp() + offsetof(CameraUpdateFrame, workX);
-        f[12] = f[23];
-        f[13] = f[23];
+        f[12] = zero;
+        f[13] = zero;
         const uint32_t cs5 = as<Vehicle>(vehicle8)->cs;
         as<CameraUpdateFrame>(call.sp())->workVector = workVector5;
         f[14] = as<HierCsPool>(cs5)->yaw;
@@ -3331,16 +3338,16 @@ afterMathfSetFVector4:
     }
     if (wide(losClear) != 0)
     {
-        f[13] = f[23];
+        f[13] = zero;
     }
 pitchTarget:
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[23], f[13]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(zero, f[13]));
     if (bozo::fcond(ctx))
     {
         {
             const uint32_t c0_0872665 = 0x3db2b8c3u; // 0.0872665f
             const uint32_t difference2 = bozo::fsub(ctx, f[13], c0_0872665);
-            bozo::fcompare(ctx, bozo::ps2f::lt(difference2, f[23]));
+            bozo::fcompare(ctx, bozo::ps2f::lt(difference2, zero));
             f[0] = c0_0872665;
             f[13] = difference2;
         }
@@ -3351,7 +3358,7 @@ pitchTarget:
         {
             const uint32_t c0_08726652 = 0x3db2b8c3u; // 0.0872665f
             const uint32_t sum6 = bozo::fadd(ctx, f[13], c0_08726652);
-            bozo::fcompare(ctx, bozo::ps2f::lt(f[23], sum6));
+            bozo::fcompare(ctx, bozo::ps2f::lt(zero, sum6));
             f[0] = c0_08726652;
             f[13] = sum6;
         }
@@ -3359,7 +3366,7 @@ pitchTarget:
 pitchClamp:
     if (bozo::fcond(ctx))
     {
-        f[13] = f[23];
+        f[13] = zero;
     }
 pitchEase:
     call.leave(s0, call.reg(self) + 0x4330);

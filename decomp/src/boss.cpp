@@ -140,6 +140,8 @@ TMB_ROUTINE(0x111980, "GetClosestAttractPt__9FinalBoss", calls, none)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &distance = f[0]; // f0
+    uint32_t &nearestDistance = f[20]; // f20
     // a0 the body's position.
     const auto position = [&] {
         // type: s0 FinalBoss
@@ -177,7 +179,7 @@ TMB_ROUTINE(0x111980, "GetClosestAttractPt__9FinalBoss", calls, none)
     if (at == kFirstMeasured)
     {
         as<FinalBoss>(self)->waypoint = 0;
-        f[20] = f[0];
+        nearestDistance = distance;
         at = kNextPoint;
     }
     for (;;)
@@ -190,12 +192,12 @@ TMB_ROUTINE(0x111980, "GetClosestAttractPt__9FinalBoss", calls, none)
         }
         else if (at != kMeasured)
             return;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(distance, nearestDistance));
         if (bozo::fcond(ctx))
         {
             // type: s0 FinalBoss
             as<FinalBoss>(self)->waypoint = index;
-            f[20] = f[0];
+            nearestDistance = distance;
         }
         call.leave(s2, index + 1);
         index = call.reg(s2);
@@ -236,6 +238,7 @@ TMB_ROUTINE(0x1117c0, "GetClosestPlayer__9FinalBoss", calls, none)
     uint32_t playerCountSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &distance = f[0]; // f0
     const auto finish = [&] {
         call.close64(0x60, {{ra, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
     };
@@ -249,7 +252,7 @@ TMB_ROUTINE(0x1117c0, "GetClosestPlayer__9FinalBoss", calls, none)
                 const uint32_t gameHigh = game + 0x1b0000;
                 const uint64_t finalBoss = call.reg64(a0);
                 closestPlayerDistance = kFar;
-                f[0] = closestPlayerDistance;
+                distance = closestPlayerDistance;
                 const uint32_t playerCount = fieldAt<&TheGame::playerCount>(gameHigh + 0x3db8);
                 as<FinalBoss>(static_cast<uint32_t>(finalBoss))->closestPlayerDistance = closestPlayerDistance;
                 const uint64_t bossArg = finalBoss;
@@ -299,12 +302,12 @@ TMB_ROUTINE(0x1117c0, "GetClosestPlayer__9FinalBoss", calls, none)
         // type: self FinalBoss
         closestPlayerDistance2 = as<FinalBoss>(self)->closestPlayerDistance;
         f[1] = closestPlayerDistance2;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], closestPlayerDistance2));
+        bozo::fcompare(ctx, bozo::ps2f::lt(distance, closestPlayerDistance2));
         call.leave(s2, player + 1);
         player = call.reg(s2);
         if (bozo::fcond(ctx))
         {
-            as<FinalBoss>(self)->closestPlayerDistance = f[0];
+            as<FinalBoss>(self)->closestPlayerDistance = distance;
             as<FinalBoss>(self)->closestPlayer = playerVehiclesSaved;
         }
         const bool more = static_cast<int32_t>(player) < static_cast<int32_t>(playerCountSaved);
@@ -337,6 +340,7 @@ TMB_ROUTINE(0x10f1c0, "InitBossBefore__9FinalBoss", calls, none)
     constexpr uint32_t kHalf = 0x3f000000;
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &zero = f[20]; // f20
     switch (call.from)
     {
     case 0:
@@ -349,7 +353,7 @@ TMB_ROUTINE(0x10f1c0, "InitBossBefore__9FinalBoss", calls, none)
         call.move(s0, a0);
         const uint32_t self = call.reg(s0);
         call.leave(a0, self + 0x40);
-        f[20] = 0;
+        zero = 0;
         as<FinalBoss>(self)->started = 1;
         as<FinalBoss>(self)->state = 0;
         f[12] = 0u;
@@ -373,8 +377,8 @@ TMB_ROUTINE(0x10f1c0, "InitBossBefore__9FinalBoss", calls, none)
         call.leave(at, kHalf);
         f[13] = kHalf;
         call.leave(a0, call.reg(s0) + 0x50);
-        f[12] = f[20];
-        f[14] = f[20];
+        f[12] = zero;
+        f[14] = zero;
         if (call.callGuest(8, kSetFVector, kSecondSet))
             return;
         [[fallthrough]];
@@ -384,9 +388,9 @@ TMB_ROUTINE(0x10f1c0, "InitBossBefore__9FinalBoss", calls, none)
         call.leave(v0, 0xffffffffu);
         as<FinalBoss>(self)->waypoint = 0;
         as<FinalBoss>(self)->previousWaypoint = 0xffffffffu;
-        as<FinalBoss>(self)->closestPlayerDistance = f[20];
-        call.write<uint32_t>(self + 0x90, f[20]);
-        call.write<uint32_t>(self + 0x94, f[20]);
+        as<FinalBoss>(self)->closestPlayerDistance = zero;
+        call.write<uint32_t>(self + 0x90, zero);
+        call.write<uint32_t>(self + 0x94, zero);
         as<FinalBoss>(self)->closestPlayer = 0;
         sdata->firstField = call.reg(s1);
         as<FinalBoss>(self)->epNode = 0;
@@ -421,10 +425,11 @@ TMB_ROUTINE(0x111e80, "RegenBoss__9FinalBoss", calls, none)
     };
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &zeroFloat = f[20]; // f20
     const auto zero = [&] {
-        f[12] = f[20];
-        f[13] = f[20];
-        f[14] = f[20];
+        f[12] = zeroFloat;
+        f[13] = zeroFloat;
+        f[14] = zeroFloat;
     };
     // type: s0 FinalBoss
     const auto body = [&] { return as<FinalBoss>(call.reg(s0))->cs; };
@@ -455,7 +460,7 @@ TMB_ROUTINE(0x111e80, "RegenBoss__9FinalBoss", calls, none)
     case kChosen:
     {
         const uint32_t self = call.reg(s0);
-        f[20] = 0;
+        zeroFloat = 0;
         call.leave(a0, body());
         call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x30));
         {
@@ -979,6 +984,7 @@ TMB_ROUTINE(0x111c50, "UpdateDeath__9FinalBoss", calls, none)
     constexpr uint32_t kDrop = 0x3e19999a /* 0.15f */, kTurn = 0x3d567750 /* 0.0523599f */;
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &zero = f[22]; // f22
     const auto finish = [&] {
         const uint32_t sp = call.sp();
         f[22] = as<FinalBossUpdateDeathFrame>(sp)->savedF22;
@@ -1004,7 +1010,7 @@ TMB_ROUTINE(0x111c50, "UpdateDeath__9FinalBoss", calls, none)
         call.leave(a0, call.sp());
         call.leave(a1, kind);
         call.leave(a2, 0);
-        f[13] = f[22];
+        f[13] = zero;
     };
     // A random size (8 to 15) for the next effect.
     const auto size = [&] {
@@ -1052,7 +1058,7 @@ TMB_ROUTINE(0x111c50, "UpdateDeath__9FinalBoss", calls, none)
             f[0] = sum;
             f[1] = difference;
             f[2] = turn;
-            f[22] = 0u;
+            zero = 0u;
         }
         if (call.callGuest(8, kRotMatrixRPH, kTurned))
             return;
@@ -1077,7 +1083,7 @@ TMB_ROUTINE(0x111c50, "UpdateDeath__9FinalBoss", calls, none)
             return;
         [[fallthrough]];
     case kTested:
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[22]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], zero));
         call.leave(v0, 0x78);
         if (bozo::fcond(ctx))
             as<FinalBoss>(call.reg(s0))->deathTimer = 0x78;
@@ -1239,6 +1245,7 @@ TMB_ROUTINE(0x111340, "UpdateRot__9FinalBossf", calls, none)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &easeRate = f[14]; // f14
     const auto less = [&](uint32_t x, uint32_t y) {
         bozo::fcompare(ctx, bozo::ps2f::lt(x, y));
         return bozo::fcond(ctx);
@@ -1305,13 +1312,13 @@ TMB_ROUTINE(0x111340, "UpdateRot__9FinalBossf", calls, none)
                     call.leave(v0, body());
                     // type: v0 HierCsPool
                     f[13] = sdata->rollWhenHover;
-                    f[14] = kHoverRollRate;
+                    easeRate = kHoverRollRate;
                     f[12] = as<HierCsPool>(call.reg(v0))->roll;
                     set = true;
                 }
                 else
                 {
-                    f[14] = kHoverLevelRateLeft;
+                    easeRate = kHoverLevelRateLeft;
                     call.leave(v0, body());
                 }
             }
@@ -1323,12 +1330,12 @@ TMB_ROUTINE(0x111340, "UpdateRot__9FinalBossf", calls, none)
                 {
                     f[13] = sdata->rollWhenHover;
                     call.leave(v0, body());
-                    f[14] = kHoverRollRateRight;
+                    easeRate = kHoverRollRateRight;
                     f[13] ^= kSign;
                 }
                 else
                 {
-                    f[14] = kHoverLevelRateRight;
+                    easeRate = kHoverLevelRateRight;
                     call.leave(v0, body());
                 }
             }
@@ -1340,19 +1347,19 @@ TMB_ROUTINE(0x111340, "UpdateRot__9FinalBossf", calls, none)
             const bool past = left ? less(f[0], f[1]) : less(f[1], f[0]);
             call.leave(v0, body());
             if (!past)
-                f[14] = kFlyLevelRate;
+                easeRate = kFlyLevelRate;
             else if (left)
             {
                 // type: v0 HierCsPool
                 f[13] = sdata->rollWhenFly;
-                f[14] = kFlyRollRate;
+                easeRate = kFlyRollRate;
                 f[12] = as<HierCsPool>(call.reg(v0))->roll;
                 set = true;
             }
             else
             {
                 f[13] = sdata->rollWhenFly;
-                f[14] = kFlyRollRateRight;
+                easeRate = kFlyRollRateRight;
                 f[13] ^= kSign;
             }
         }
@@ -1396,7 +1403,7 @@ TMB_ROUTINE(0x111340, "UpdateRot__9FinalBossf", calls, none)
             if (mode == 0)
             {
                 f[12] = as<HierCsPool>(b)->pitch;
-                f[14] = kPitchRateHover;
+                easeRate = kPitchRateHover;
                 f[13] = sdata->pitchWhenHover;
             }
             else
@@ -1405,7 +1412,7 @@ TMB_ROUTINE(0x111340, "UpdateRot__9FinalBossf", calls, none)
                 if (mode == 1)
                 {
                     f[12] = as<HierCsPool>(b)->pitch;
-                    f[14] = kPitchRateAcc;
+                    easeRate = kPitchRateAcc;
                     f[13] = sdata->pitchWhenAcc;
                 }
                 else
@@ -1413,14 +1420,14 @@ TMB_ROUTINE(0x111340, "UpdateRot__9FinalBossf", calls, none)
                     f[13] = sdata->pitchWhenFly;
                     if (mode == 2)
                     {
-                        f[14] = kPitchRateFly;
+                        easeRate = kPitchRateFly;
                         f[12] = as<HierCsPool>(b)->pitch;
                     }
                     else
                     {
                         f[12] = as<HierCsPool>(b)->pitch;
                         f[13] = call.read<uint32_t>(mode == 4 ? kPitchOther : static_cast<uint32_t>(sym::pitchWhenRising));
-                        f[14] = kPitchRateOther;
+                        easeRate = kPitchRateOther;
                     }
                 }
             }
@@ -1488,6 +1495,10 @@ TMB_ROUTINE(0x111550, "UpdateTrans__9FinalBoss", calls, none)
     uint32_t finalBossSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &easeCurrent = f[12]; // f12
+    uint32_t &easeTarget = f[13]; // f13
+    uint32_t &easeRate = f[14]; // f14
+    uint32_t &climbEaseRate = f[21]; // f21
     switch (call.from)
     {
     case 0:
@@ -1523,7 +1534,7 @@ TMB_ROUTINE(0x111550, "UpdateTrans__9FinalBoss", calls, none)
     if (wide(state) == 0)
     {
         {
-            f[13] = 0xc2c80000u;
+            easeTarget = 0xc2c80000u;
             const uint32_t cs = as<FinalBoss>(finalBossSaved)->cs;
             call.leave(at, 0xc2c80000u);
             call.leave(v0, cs);
@@ -1544,9 +1555,9 @@ TMB_ROUTINE(0x111550, "UpdateTrans__9FinalBoss", calls, none)
     }
     // type: v0 HierCsPool
     call.leave(at, 0x43af0000); // 350.0f
-    f[13] = 0x43af0000u;
-    f[14] = 0x3ba3d70au; // 0.005f
-    f[12] = as<HierCsPool>(call.reg(v0))->positionZ;
+    easeTarget = 0x43af0000u;
+    easeRate = 0x3ba3d70au; // 0.005f
+    easeCurrent = as<HierCsPool>(call.reg(v0))->positionZ;
     goto easeHeightRate;
 checkState3:
     {
@@ -1555,7 +1566,7 @@ checkState3:
         if (!c)
         {
             {
-                f[13] = 0x43960000u;
+                easeTarget = 0x43960000u;
                 const uint32_t cs2 = as<FinalBoss>(finalBossSaved)->cs;
                 call.leave(at, 0x43960000);
                 call.leave(v0, cs2);
@@ -1578,17 +1589,17 @@ checkState3:
             }
             bozo::fcompare(ctx, bozo::ps2f::lt(0x437a0000u, f[0]));
             deltaVertical = sdata->deltaVertical;
-            f[13] = deltaVertical;
+            easeTarget = deltaVertical;
             if (bozo::fcond(ctx))
             {
-                f[12] = as<FinalBoss>(finalBossSaved)->climbSpeed;
-                f[14] = 0x3c23d70au; // 0.01f
-                f[13] = deltaVertical ^ 0x80000000;
+                easeCurrent = as<FinalBoss>(finalBossSaved)->climbSpeed;
+                easeRate = 0x3c23d70au; // 0.01f
+                easeTarget = deltaVertical ^ 0x80000000;
                 goto easeClimb;
             }
-            f[13] = 0;
-            f[14] = 0x3d23d70au; // 0.04f
-            f[12] = as<FinalBoss>(finalBossSaved)->climbSpeed;
+            easeTarget = 0;
+            easeRate = 0x3d23d70au; // 0.04f
+            easeCurrent = as<FinalBoss>(finalBossSaved)->climbSpeed;
             goto easeClimb;
         }
     }
@@ -1600,21 +1611,21 @@ checkState3:
     }
     flightMode = as<FinalBoss>(finalBossSaved)->flightMode;
     call.leave(v0, flightMode);
-    f[13] = sdata->deltaVertical;
+    easeTarget = sdata->deltaVertical;
     if (wide(flightMode) == 0)
         goto move;
     c0_02 = 0x3ca3d70au; // 0.02f
-    f[21] = c0_02;
-    f[13] = f[13] ^ 0x80000000;
+    climbEaseRate = c0_02;
+    easeTarget = easeTarget ^ 0x80000000;
     c0_001 = 0x3a83126fu; // 0.001f
     f[20] = c0_001;
-    f[12] = as<FinalBoss>(finalBossSaved)->climbSpeed;
-    f[14] = c0_02;
+    easeCurrent = as<FinalBoss>(finalBossSaved)->climbSpeed;
+    easeRate = c0_02;
     f[15] = c0_001;
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn1)) return;
 afterSmoothEasyIn1:
     climbSpeed = f[0];
-    f[12] = climbSpeed;
+    easeCurrent = climbSpeed;
     cs5 = as<FinalBoss>(finalBossSaved)->cs;
     call.leave(v0, cs5);
     // type: v0 HierCsPool
@@ -1625,16 +1636,16 @@ afterSmoothEasyIn1:
     f[0] = positionZ;
     bozo::fcompare(ctx, bozo::ps2f::lt(c265, positionZ));
     deltaVertical2 = sdata->deltaVertical;
-    f[13] = deltaVertical2;
+    easeTarget = deltaVertical2;
     if (bozo::fcond(ctx))
     {
-        f[14] = f[21];
+        easeRate = climbEaseRate;
         f[15] = f[20];
-        f[13] = deltaVertical2 ^ 0x80000000;
+        easeTarget = deltaVertical2 ^ 0x80000000;
         goto easeClimbRate;
     }
-    f[13] = 0;
-    f[14] = 0x3d23d70au; // 0.04f
+    easeTarget = 0;
+    easeRate = 0x3d23d70au; // 0.04f
     f[15] = f[20];
     goto easeClimbRate;
 checkState7:
@@ -1642,22 +1653,22 @@ checkState7:
     {
         flightMode2 = as<FinalBoss>(finalBossSaved)->flightMode;
         call.leave(v0, flightMode2);
-        f[13] = sdata->deltaVertical;
+        easeTarget = sdata->deltaVertical;
         if (wide(flightMode2) == 0)
             goto move;
         c0_022 = 0x3ca3d70au; // 0.02f
-        f[21] = c0_022;
-        f[13] = f[13] ^ 0x80000000;
+        climbEaseRate = c0_022;
+        easeTarget = easeTarget ^ 0x80000000;
         c0_0012 = 0x3a83126fu; // 0.001f
         f[20] = c0_0012;
-        f[12] = as<FinalBoss>(finalBossSaved)->climbSpeed;
-        f[14] = c0_022;
+        easeCurrent = as<FinalBoss>(finalBossSaved)->climbSpeed;
+        easeRate = c0_022;
         f[15] = c0_0012;
         if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn2)) return;
     afterSmoothEasyIn2:
         {
             climbSpeed2 = f[0];
-            f[12] = climbSpeed2;
+            easeCurrent = climbSpeed2;
             const uint32_t hierCsPool2 = as<FinalBoss>(finalBossSaved)->cs;
             // type: hierCsPool2 HierCsPool
             as<FinalBoss>(finalBossSaved)->climbSpeed = climbSpeed2;
@@ -1668,16 +1679,16 @@ checkState7:
         }
         bozo::fcompare(ctx, bozo::ps2f::lt(0x43610000u, f[0]));
         deltaVertical3 = sdata->deltaVertical;
-        f[13] = deltaVertical3;
+        easeTarget = deltaVertical3;
         if (bozo::fcond(ctx))
         {
-            f[14] = f[21];
+            easeRate = climbEaseRate;
             f[15] = f[20];
-            f[13] = deltaVertical3 ^ 0x80000000;
+            easeTarget = deltaVertical3 ^ 0x80000000;
             goto easeClimbRate;
         }
-        f[13] = 0;
-        f[14] = 0x3d23d70au; // 0.04f
+        easeTarget = 0;
+        easeRate = 0x3d23d70au; // 0.04f
         f[15] = f[20];
         goto easeClimbRate;
     }
@@ -1688,9 +1699,9 @@ checkState7:
         cs6 = as<FinalBoss>(finalBossSaved)->cs;
         call.leave(v0, cs6);
         // type: v0 HierCsPool
-        f[13] = 0x43898000u; // 275.0f
-        f[14] = 0x3cf5c28fu; // 0.03f
-        f[12] = as<HierCsPool>(cs6)->positionZ;
+        easeTarget = 0x43898000u; // 275.0f
+        easeRate = 0x3cf5c28fu; // 0.03f
+        easeCurrent = as<HierCsPool>(cs6)->positionZ;
         goto easeHeightRate;
     }
     {
@@ -1701,14 +1712,14 @@ checkState7:
     }
     {
         const uint32_t cs3 = as<FinalBoss>(finalBossSaved)->cs;
-        f[13] = 0x43c80000u;
+        easeTarget = 0x43c80000u;
         call.leave(at, 0x43c80000);
         call.leave(v0, cs3);
     }
 easeHeight:
     // type: v0 HierCsPool
-    f[12] = as<HierCsPool>(call.reg(v0))->positionZ;
-    f[14] = 0x3c23d70au; // 0.01f
+    easeCurrent = as<HierCsPool>(call.reg(v0))->positionZ;
+    easeRate = 0x3c23d70au; // 0.01f
 easeHeightRate:
     f[15] = 0x3a83126fu; // 0.001f
      if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn3)) return;
@@ -1725,9 +1736,9 @@ checkState2:
         goto transform;
     }
     deltaVertical4 = sdata->deltaVertical;
-    f[12] = as<FinalBoss>(finalBossSaved)->climbSpeed;
-    f[13] = deltaVertical4 ^ 0x80000000;
-    f[14] = 0x3ca3d70au; // 0.02f
+    easeCurrent = as<FinalBoss>(finalBossSaved)->climbSpeed;
+    easeTarget = deltaVertical4 ^ 0x80000000;
+    easeRate = 0x3ca3d70au; // 0.02f
 easeClimb:
     f[15] = 0x3a83126fu; // 0.001f
 easeClimbRate:
@@ -1788,6 +1799,10 @@ TMB_ROUTINE(0x111f80, "CheckCollision__9FinalBoss", calls, none)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &sparkMax = f[20]; // f20
+    uint32_t &sparkMin = f[21]; // f21
+    uint32_t &zero = f[22]; // f22
+    uint32_t &one = f[23]; // f23
     switch (call.from)
     {
     case 0:
@@ -1865,11 +1880,11 @@ TMB_ROUTINE(0x111f80, "CheckCollision__9FinalBoss", calls, none)
         const uint32_t toPlayerAt = static_cast<uint32_t>(bossArg) + 0x70;
         const uint32_t contactPoint = static_cast<uint32_t>(bossArg) + 0x710;
         const uint32_t hdResultAt = static_cast<uint32_t>(bossArg) + 0x7a0;
-        f[21] = 0xc1200000u;
+        sparkMin = 0xc1200000u;
         as<FinalBossCheckCollisionFrame>(call.sp())->ramSound = ramSound2;
-        f[20] = 0x41200000u;
-        f[23] = 0x3f800000u;
-        f[22] = 0;
+        sparkMax = 0x41200000u;
+        one = 0x3f800000u;
+        zero = 0;
         call.leave(at, 0x3f800000);
         call.leave(v0, ramSound2);
         call.leave64(s0, bossArg);
@@ -2002,16 +2017,16 @@ afterMathfSubVector2:
         if (call.callGuest(8, kInverseTransform1da1e8, kAfterInverseTransform, {argIn(a0, cs5Plus32), argIn64(a1, out), argIn64(a2, result2)})) return;
     }
 afterInverseTransform:
-    f[12] = f[21];
-    f[13] = f[20];
+    f[12] = sparkMin;
+    f[13] = sparkMax;
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf1)) return;
 afterMathfRandf1:
     closestPlayer3 = as<FinalBoss>(self)->closestPlayer;
     call.leave(v0, closestPlayer3);
     {
          // type: v0 Vehicle
-        const uint32_t f12Value = f[21];
-        const uint32_t f13Value = f[20];
+        const uint32_t f12Value = sparkMin;
+        const uint32_t f13Value = sparkMax;
         const uint32_t positionWord = as<Vehicle>(closestPlayer3)->positionWord;
         const uint32_t sum = bozo::fadd(ctx, positionWord, f[0]);
         as<FinalBossCheckCollisionFrame>(call.sp())->sparkX = sum;
@@ -2025,8 +2040,8 @@ afterMathfRandf2:
     call.leave(v0, closestPlayer4);
     {
          // type: v0 Vehicle
-        const uint32_t f12Value2 = f[21];
-        const uint32_t f13Value2 = f[20];
+        const uint32_t f12Value2 = sparkMin;
+        const uint32_t f13Value2 = sparkMax;
         const uint32_t positionWord4 = as<Vehicle>(closestPlayer4)->positionWord4;
         const uint32_t sum2 = bozo::fadd(ctx, positionWord4, f[0]);
         as<FinalBossCheckCollisionFrame>(call.sp())->sparkY = sum2;
@@ -2041,9 +2056,9 @@ afterMathfRandf3:
         // type: vehicle Vehicle
         const uint64_t sparkPos = call.reg64(sp);
         {
-            const uint32_t f12Value3 = f[23];
+            const uint32_t f12Value3 = one;
             const uint32_t positionWord8 = as<Vehicle>(vehicle)->positionWord8;
-            const uint32_t f13Value3 = f[22];
+            const uint32_t f13Value3 = zero;
             const uint32_t sum3 = bozo::fadd(ctx, positionWord8, f[0]);
             as<FinalBossCheckCollisionFrame>(call.sp())->sparkZ = sum3;
             f[1] = sum3;
@@ -2054,16 +2069,16 @@ afterMathfRandf3:
         if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx1, {argIn64(a0, sparkPos), argIn(a1, 0x1a), argIn(a2, 0)})) return;
     }
 afterParticleCreateFx1:
-    f[12] = f[21];
-    f[13] = f[20];
+    f[12] = sparkMin;
+    f[13] = sparkMax;
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf4)) return;
 afterMathfRandf4:
     closestPlayer5 = as<FinalBoss>(self)->closestPlayer;
     call.leave(v0, closestPlayer5);
     {
          // type: v0 Vehicle
-        const uint32_t f12Value4 = f[21];
-        const uint32_t f13Value4 = f[20];
+        const uint32_t f12Value4 = sparkMin;
+        const uint32_t f13Value4 = sparkMax;
         const uint32_t positionWord2 = as<Vehicle>(closestPlayer5)->positionWord;
         const uint32_t sum4 = bozo::fadd(ctx, positionWord2, f[0]);
         as<FinalBossCheckCollisionFrame>(call.sp())->sparkX = sum4;
@@ -2077,8 +2092,8 @@ afterMathfRandf5:
     call.leave(v0, closestPlayer6);
     {
          // type: v0 Vehicle
-        const uint32_t f12Value5 = f[21];
-        const uint32_t f13Value5 = f[20];
+        const uint32_t f12Value5 = sparkMin;
+        const uint32_t f13Value5 = sparkMax;
         const uint32_t positionWord42 = as<Vehicle>(closestPlayer6)->positionWord4;
         const uint32_t sum5 = bozo::fadd(ctx, positionWord42, f[0]);
         as<FinalBossCheckCollisionFrame>(call.sp())->sparkY = sum5;
@@ -2093,9 +2108,9 @@ afterMathfRandf6:
         // type: vehicle2 Vehicle
         const uint64_t sparkPos2 = call.reg64(sp);
         {
-            const uint32_t f12Value6 = f[23];
+            const uint32_t f12Value6 = one;
             const uint32_t positionWord82 = as<Vehicle>(vehicle2)->positionWord8;
-            const uint32_t f13Value6 = f[22];
+            const uint32_t f13Value6 = zero;
             const uint32_t sum6 = bozo::fadd(ctx, positionWord82, f[0]);
             as<FinalBossCheckCollisionFrame>(call.sp())->sparkZ = sum6;
             f[1] = sum6;
@@ -2106,16 +2121,16 @@ afterMathfRandf6:
         if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx2, {argIn64(a0, sparkPos2), argIn(a1, 0x1a), argIn(a2, 0)})) return;
     }
 afterParticleCreateFx2:
-    f[12] = f[21];
-    f[13] = f[20];
+    f[12] = sparkMin;
+    f[13] = sparkMax;
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf7)) return;
 afterMathfRandf7:
     closestPlayer7 = as<FinalBoss>(self)->closestPlayer;
     call.leave(v0, closestPlayer7);
     {
          // type: v0 Vehicle
-        const uint32_t f12Value7 = f[21];
-        const uint32_t f13Value7 = f[20];
+        const uint32_t f12Value7 = sparkMin;
+        const uint32_t f13Value7 = sparkMax;
         const uint32_t positionWord3 = as<Vehicle>(closestPlayer7)->positionWord;
         const uint32_t sum7 = bozo::fadd(ctx, positionWord3, f[0]);
         as<FinalBossCheckCollisionFrame>(call.sp())->sparkX = sum7;
@@ -2129,8 +2144,8 @@ afterMathfRandf8:
     call.leave(v0, closestPlayer8);
     {
          // type: v0 Vehicle
-        const uint32_t f12Value8 = f[21];
-        const uint32_t f13Value8 = f[20];
+        const uint32_t f12Value8 = sparkMin;
+        const uint32_t f13Value8 = sparkMax;
         const uint32_t positionWord43 = as<Vehicle>(closestPlayer8)->positionWord4;
         const uint32_t sum8 = bozo::fadd(ctx, positionWord43, f[0]);
         as<FinalBossCheckCollisionFrame>(call.sp())->sparkY = sum8;
@@ -2145,9 +2160,9 @@ afterMathfRandf9:
         // type: vehicle3 Vehicle
         const uint64_t sparkPos3 = call.reg64(sp);
         {
-            const uint32_t f12Value9 = f[23];
+            const uint32_t f12Value9 = one;
             const uint32_t positionWord83 = as<Vehicle>(vehicle3)->positionWord8;
-            const uint32_t f13Value9 = f[22];
+            const uint32_t f13Value9 = zero;
             const uint32_t sum9 = bozo::fadd(ctx, positionWord83, f[0]);
             as<FinalBossCheckCollisionFrame>(call.sp())->sparkZ = sum9;
             f[1] = sum9;
@@ -2281,6 +2296,9 @@ TMB_ROUTINE(0x10f288, "InitBossAfter__9FinalBoss", calls, none)
     uint32_t vehicle = call.reg(s5); // what s5 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &vectorX = f[12]; // f12
+    uint32_t &vectorY = f[13]; // f13
+    uint32_t &vectorZ = f[14]; // f14
     switch (call.from)
     {
     case 0:
@@ -2388,12 +2406,12 @@ afterGetVehicleFromName:
     {
         {
             f[25] = 0xc42a0000u;
-            f[12] = f[22];
+            vectorX = f[22];
             const uint64_t razorVehicle = call.reg64(v0);
             const uint64_t attractPtArg = call.reg64(s4);
-            f[13] = f[24];
+            vectorY = f[24];
             f[21] = 0x43838000u; // 263.0f
-            f[14] = f[20];
+            vectorZ = f[20];
             const uint64_t vector2 = attractPtArg;
             const uint64_t vehicleSaved = razorVehicle;
             vehicle = static_cast<uint32_t>(vehicleSaved);
@@ -2408,81 +2426,81 @@ afterMathfSetFVector1:
     as<FinalBoss>(firstWaypoint - 0x100)->waypoints[0].nextCount = call.reg(s0);
     call.move(a0, s2);
     as<FinalBoss>(firstWaypoint - 0x100)->waypoints[0].next[0] = call.reg(s0);
-    f[12] = f[22];
+    vectorX = f[22];
     as<FinalBoss>(firstWaypoint - 0x100)->waypoints[0].next[1] = call.reg(s1);
-    f[13] = f[25];
-    f[14] = f[20];
+    vectorY = f[25];
+    vectorZ = f[20];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
 afterMathfSetFVector2:
     as<FinalBoss>(waypointAt - 0x130)->waypoints[1].next[1] = call.reg(s0);
-    f[12] = f[22];
+    vectorX = f[22];
     as<FinalBoss>(waypointAt - 0x130)->waypoints[1].nextCount = call.reg(s0);
-    f[13] = f[21];
+    vectorY = f[21];
     as<FinalBoss>(waypointAt - 0x130)->waypoints[1].next[0] = 0;
-    f[14] = f[20];
+    vectorZ = f[20];
     call.leave(s2, self + 0x160);
     waypointAt = call.reg(s2);
     f[22] = 0x45326000u; // 2854.0f
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3, {argIn64(a0, call.reg64(s2))})) return;
 afterMathfSetFVector3:
     as<FinalBoss>(waypointAt - 0x160)->waypoints[2].next[1] = call.reg(s6);
-    f[12] = f[23];
+    vectorX = f[23];
     as<FinalBoss>(waypointAt - 0x160)->waypoints[2].nextCount = call.reg(s0);
-    f[13] = f[21];
+    vectorY = f[21];
     as<FinalBoss>(waypointAt - 0x160)->waypoints[2].next[0] = 0;
-    f[14] = f[20];
+    vectorZ = f[20];
     call.leave(s2, self + 0x190);
     waypointAt = call.reg(s2);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4, {argIn64(a0, call.reg64(s2))})) return;
 afterMathfSetFVector4:
     as<FinalBoss>(waypointAt - 0x190)->waypoints[3].next[1] = call.reg(s6);
-    f[13] = f[21];
+    vectorY = f[21];
     as<FinalBoss>(waypointAt - 0x190)->waypoints[3].nextCount = call.reg(s0);
-    f[12] = f[22];
+    vectorX = f[22];
     as<FinalBoss>(waypointAt - 0x190)->waypoints[3].next[0] = call.reg(s0);
-    f[14] = f[20];
+    vectorZ = f[20];
     call.leave(s2, self + 0x1c0);
     waypointAt = call.reg(s2);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector5, {argIn64(a0, call.reg64(s2))})) return;
 afterMathfSetFVector5:
     as<FinalBoss>(waypointAt - 0x1c0)->waypoints[4].next[1] = call.reg(s1);
-    f[12] = f[22];
+    vectorX = f[22];
     as<FinalBoss>(waypointAt - 0x1c0)->waypoints[4].nextCount = call.reg(s0);
-    f[13] = f[25];
+    vectorY = f[25];
     as<FinalBoss>(waypointAt - 0x1c0)->waypoints[4].next[0] = call.reg(s0);
-    f[14] = f[20];
+    vectorZ = f[20];
     call.leave(s2, self + 0x1f0);
     waypointAt = call.reg(s2);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector6, {argIn64(a0, call.reg64(s2))})) return;
 afterMathfSetFVector6:
     as<FinalBoss>(waypointAt - 0x1f0)->waypoints[5].next[1] = call.reg(s1);
-    f[12] = f[22];
+    vectorX = f[22];
     as<FinalBoss>(waypointAt - 0x1f0)->waypoints[5].nextCount = call.reg(s0);
-    f[13] = f[24];
+    vectorY = f[24];
     as<FinalBoss>(waypointAt - 0x1f0)->waypoints[5].next[0] = call.reg(s6);
-    f[14] = f[20];
+    vectorZ = f[20];
     call.leave(s2, self + 0x220);
     waypointAt = call.reg(s2);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector7, {argIn64(a0, call.reg64(s2))})) return;
 afterMathfSetFVector7:
     as<FinalBoss>(waypointAt - 0x220)->waypoints[6].next[1] = call.reg(s6);
-    f[13] = f[24];
+    vectorY = f[24];
     as<FinalBoss>(waypointAt - 0x220)->waypoints[6].nextCount = call.reg(s0);
-    f[14] = f[20];
+    vectorZ = f[20];
     as<FinalBoss>(waypointAt - 0x220)->waypoints[6].next[0] = 0;
-    f[12] = f[23];
+    vectorX = f[23];
     call.leave(s2, self + 0x250);
     waypointAt = call.reg(s2);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector8, {argIn64(a0, call.reg64(s2))})) return;
 afterMathfSetFVector8:
     {
         as<FinalBoss>(waypointAt - 0x250)->waypoints[7].next[1] = call.reg(s1);
-        f[12] = f[23];
+        vectorX = f[23];
         as<FinalBoss>(waypointAt - 0x250)->waypoints[7].nextCount = call.reg(s0);
-        f[13] = f[25];
+        vectorY = f[25];
         as<FinalBoss>(waypointAt - 0x250)->waypoints[7].next[0] = 0;
         const uint32_t vector3 = self + 0x280;
-        f[14] = 0x43570000u;
+        vectorZ = 0x43570000u;
         call.leave(at, 0x43570000);
         call.leave(a0, vector3);
         call.leave(s2, vector3);
@@ -2549,11 +2567,11 @@ afterMathfCopyVector:
     if (call.callGuest(8, kPlightCreateBossLight, kAfterPlightCreateBossLight, {argIn(a0, as<FinalBoss>(self)->cs)})) return;
 afterPlightCreateBossLight:
     {
-        f[14] = 0xbf800000u;
+        vectorZ = 0xbf800000u;
         const uint64_t light = call.reg64(v0);
         as<FinalBoss>(self)->light = call.reg(v0);
-        f[12] = f[20];
-        f[13] = f[20];
+        vectorX = f[20];
+        vectorY = f[20];
         call.leave(at, 0xbf800000u);
         if (call.callGuest(8, kPlightSetDirection, kAfterPlightSetDirection, {argIn64(a0, light)})) return;
     }
@@ -2565,9 +2583,9 @@ afterPlightSetDirection:
         const uint32_t cs3Plus16 = cs3 + 0x10;
         f[15] = 0x43480000u;
         f[16] = 0x42960000u;
-        f[12] = f[27];
-        f[14] = 0x42c80000u;
-        f[13] = f[20];
+        vectorX = f[27];
+        vectorZ = 0x42c80000u;
+        vectorY = f[20];
         as<PointLight>(pointLight)->positional = 1u;
         const uint32_t cs3Plus32 = cs3 + 0x20;
         call.leave(at, 0x42c80000);
@@ -2578,58 +2596,58 @@ afterPlightSetDirection:
 afterForceFieldCreate:
     if (call.callGuest(8, kForceFieldSetState, kAfterForceFieldSetState, {argIn(a0, 2)})) return;
 afterForceFieldSetState:
-    f[12] = 0xc0b90625u; // -5.782f
+    vectorX = 0xc0b90625u; // -5.782f
     call.leave(a0, self + 0x710);
-    f[13] = f[24];
-    f[14] = f[23];
+    vectorY = f[24];
+    vectorZ = f[23];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector10)) return;
 afterMathfSetFVector10:
-    f[12] = 0x40b90625u; // 5.782f
-    f[13] = f[24];
-    f[14] = f[23];
+    vectorX = 0x40b90625u; // 5.782f
+    vectorY = f[24];
+    vectorZ = f[23];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector11, {argIn(a0, self + 0x720)})) return;
 afterMathfSetFVector11:
-    f[13] = 0x42e6449cu; // 115.134f
-    f[12] = f[20];
-    f[14] = 0xc18c45a2u; // -17.534f
+    vectorY = 0x42e6449cu; // 115.134f
+    vectorX = f[20];
+    vectorZ = 0xc18c45a2u; // -17.534f
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector12, {argIn(a0, self + 0x730)})) return;
 afterMathfSetFVector12:
-    f[12] = 0xc2bc30a4u; // -94.095f
+    vectorX = 0xc2bc30a4u; // -94.095f
     call.leave(a0, self + 0x740);
-    f[13] = f[22];
-    f[14] = f[21];
+    vectorY = f[22];
+    vectorZ = f[21];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector13)) return;
 afterMathfSetFVector13:
-    f[12] = 0x42bc30a4u; // 94.095f
+    vectorX = 0x42bc30a4u; // 94.095f
     call.leave(a0, self + 0x750);
-    f[13] = f[22];
-    f[14] = f[21];
+    vectorY = f[22];
+    vectorZ = f[21];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector14)) return;
 afterMathfSetFVector14:
-    f[12] = f[27];
+    vectorX = f[27];
     call.leave(a0, self + 0x760);
-    f[13] = f[22];
-    f[14] = f[21];
+    vectorY = f[22];
+    vectorZ = f[21];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector15)) return;
 afterMathfSetFVector15:
     {
-        f[12] = 0x42480000u;
-        f[13] = f[22];
-        f[14] = f[21];
+        vectorX = 0x42480000u;
+        vectorY = f[22];
+        vectorZ = f[21];
         const uint32_t vector = self + 0x770;
         call.leave(at, 0x42480000);
         if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector16, {argIn(a0, vector)})) return;
     }
 afterMathfSetFVector16:
-    f[12] = 0xc1945a1du; // -18.544f
+    vectorX = 0xc1945a1du; // -18.544f
     call.leave(a0, self + 0x780);
-    f[13] = f[26];
-    f[14] = f[25];
+    vectorY = f[26];
+    vectorZ = f[25];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector17)) return;
 afterMathfSetFVector17:
-    f[12] = 0x41945a1du; // 18.544f
-    f[13] = f[26];
-    f[14] = f[25];
+    vectorX = 0x41945a1du; // 18.544f
+    vectorY = f[26];
+    vectorZ = f[25];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector18, {argIn(a0, self + 0x790)})) return;
 afterMathfSetFVector18:
     {

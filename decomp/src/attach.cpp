@@ -148,6 +148,7 @@ TMB_ROUTINE(0x108350, "attachInit__7Vehicle", calls, none)
     uint32_t record = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
+    uint32_t &zero = f[20]; // f20
     switch (call.from)
     {
     case 0:
@@ -158,7 +159,7 @@ TMB_ROUTINE(0x108350, "attachInit__7Vehicle", calls, none)
                 const uint64_t vehicleArg = call.reg64(a0);
                 const uint32_t wordsEnd = static_cast<uint32_t>(vehicleArg) + 0x2770;
                 const uint32_t vehicle = static_cast<uint32_t>(vehicleArg) + 0x1a90;
-                f[20] = 0;
+                zero = 0;
                 as<Vehicle>(vehicle - 0x1a90)->tires[0].node = 0;
                 const uint64_t vehicleSaved = vehicleArg;
                 self = static_cast<uint32_t>(vehicleSaved);
@@ -182,9 +183,9 @@ TMB_ROUTINE(0x108350, "attachInit__7Vehicle", calls, none)
     }
 tire:
     call.leave(a0, record + 0x10);
-    f[12] = f[20];
-    f[13] = f[20];
-    f[14] = f[20];
+    f[12] = zero;
+    f[13] = zero;
+    f[14] = zero;
     call.leave(s0, record + kTireSize);
     record = call.reg(s0);
     if (call.callGuest(8, kSetFVector, kSet))

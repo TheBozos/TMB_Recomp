@@ -211,6 +211,7 @@ TMB_ROUTINE(0x159aa0, "prisonShipUpdate__Fv", calls, none)
     };
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &waveTime = f[7]; // f7
     [[maybe_unused]] uint8_t *const rdram = call.ram;
     [[maybe_unused]] Runtime *const rt = call.rt;
     switch (call.from)
@@ -251,7 +252,7 @@ TMB_ROUTINE(0x159aa0, "prisonShipUpdate__Fv", calls, none)
             const uint32_t asFloat = bozo::ps2f::fromInt(f7Value);
             const uint32_t product = bozo::fmul(ctx, asFloat, asFloat);
             f[3] = product;
-            f[7] = asFloat;
+            waveTime = asFloat;
         }
     }
     else
@@ -263,24 +264,24 @@ TMB_ROUTINE(0x159aa0, "prisonShipUpdate__Fv", calls, none)
             const uint32_t sum = bozo::fadd(ctx, asFloat2, asFloat2);
             const uint32_t product2 = bozo::fmul(ctx, sum, sum);
             f[3] = product2;
-            f[7] = sum;
+            waveTime = sum;
         }
     }
     {
         {
             const uint32_t c0_15 = 0x3e19999au; // 0.15f
             const uint32_t c6_5eminus05 = 0x3888509cu; // 6.5e-05f
-            const uint32_t product3 = bozo::fmul(ctx, f[7], c0_15);
+            const uint32_t product3 = bozo::fmul(ctx, waveTime, c0_15);
             const uint32_t product4 = bozo::fmul(ctx, f[3], c6_5eminus05);
             const uint32_t cminus2002_5 = 0xc4fa5000u; // -2002.5f
              // starbWave_24cda0;
             const uint32_t sum2 = bozo::fadd(ctx, product3, 0xc3870000u);
             const uint32_t c1997_5 = 0x44f9b000u; // 1997.5f
-            const uint32_t sum3 = bozo::fadd(ctx, f[7], 0x43df0000u);
-            const uint32_t sum4 = bozo::fadd(ctx, f[7], cminus2002_5);
+            const uint32_t sum3 = bozo::fadd(ctx, waveTime, 0x43df0000u);
+            const uint32_t sum4 = bozo::fadd(ctx, waveTime, cminus2002_5);
              // portWave_24cd90;
             element<&GameData::starbWave_24cda0>(sym::starbWave_24cda0.address + 0x8) = sum2;
-            const uint32_t difference = bozo::fsub(ctx, c1997_5, f[7]);
+            const uint32_t difference = bozo::fsub(ctx, c1997_5, waveTime);
             const uint32_t difference2 = bozo::fsub(ctx, sum3, product4);
             c700 = 0x442f0000u;
             call.write<uint32_t>(0x250000u - 0x3270, sum4);
@@ -311,7 +312,7 @@ TMB_ROUTINE(0x159aa0, "prisonShipUpdate__Fv", calls, none)
         c9_76563eminus05 = 0x38cccccdu; // 9.76563e-05f
         call.leave(at, 0x3e800000); // 0.25f
         {
-            const uint32_t product5 = bozo::fmul(ctx, f[7], c9_76563eminus05);
+            const uint32_t product5 = bozo::fmul(ctx, waveTime, c9_76563eminus05);
             const uint32_t sum5 = bozo::fadd(ctx, product5, 0x3e800000u);
             f[0] = sum5;
             f[1] = 0x3e800000u;

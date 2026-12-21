@@ -120,6 +120,7 @@ TMB_ROUTINE(0x1ed380, "clearForces__9RigidBody", calls, none)
     constexpr uint32_t kSetFVector = 0x1dc008, kCleared = 0x1ed3ac;
     uint32_t rigidBodySaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
+    uint32_t &zero = f[12]; // f12
     if (call.from != kCleared)
     {
         call.open64(0x30, {{s0, 0}, {ra, 0x10}});
@@ -128,7 +129,7 @@ TMB_ROUTINE(0x1ed380, "clearForces__9RigidBody", calls, none)
                 as<RigidBodyClearForcesFrame>(call.sp())->savedF20 = f[20];
                 f[20] = 0;
                 const uint64_t rigidBody = call.reg64(a0);
-                f[12] = f[13] = f[14] = 0;
+                zero = f[13] = f[14] = 0;
                 const uint32_t vector = static_cast<uint32_t>(rigidBody) + 0xd0;
                 const uint64_t bodyArg = rigidBody;
                 rigidBodySaved = static_cast<uint32_t>(bodyArg);
@@ -139,10 +140,10 @@ TMB_ROUTINE(0x1ed380, "clearForces__9RigidBody", calls, none)
         if (call.callGuest(8, kSetFVector, kCleared))
             return;
     }
-    f[12] = f[20];
+    zero = f[20];
     call.leave(a0, rigidBodySaved + 0xe0);
-    f[13] = f[12];
-    f[14] = f[12];
+    f[13] = zero;
+    f[14] = zero;
     f[20] = as<RigidBodyClearForcesFrame>(call.sp())->savedF20;
     call.close64(0x30, {{ra, 0x10}, {s0, 0}});
     call.jumpGuest(kSetFVector);
@@ -288,13 +289,14 @@ TMB_ROUTINE(0x1ecff8, "setTensor__9RigidBodyfff", calls, none)
     };
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &one = f[0]; // f0
     constexpr uint32_t kOne = 0x3f800000;
     call.leave(at, kOne);
-    f[0] = kOne;
+    one = kOne;
     call.leave(a0, rigidBody + 0x20);
-    f[14] = bozo::fdiv(ctx, f[0], f[14]);
-    f[12] = bozo::fdiv(ctx, f[0], f[12]);
-    f[13] = bozo::fdiv(ctx, f[0], f[13]);
+    f[14] = bozo::fdiv(ctx, one, f[14]);
+    f[12] = bozo::fdiv(ctx, one, f[12]);
+    f[13] = bozo::fdiv(ctx, one, f[13]);
     call.jumpGuest(kRigidbodySetFVector);
 }
 
@@ -480,6 +482,7 @@ TMB_ROUTINE(0x1ed0d8, "initBlock__9RigidBodyffff", calls, none)
     constexpr uint32_t kTensorSet = 0x1ed124;
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &massTwelfth = f[1]; // f1
     if (call.from != kTensorSet)
     {
         call.open64(0x30, {{s0, 0}, {ra, 0x10}});
@@ -491,7 +494,7 @@ TMB_ROUTINE(0x1ed0d8, "initBlock__9RigidBodyffff", calls, none)
             const uint32_t f20Value = f[15];
             const uint32_t product = bozo::fmul(ctx, f[14], f[14]);
             const uint32_t quotient = bozo::fdiv(ctx, f20Value, 0x41400000u);
-            f[1] = quotient;
+            massTwelfth = quotient;
             f[14] = product;
             f[20] = f20Value;
         }
@@ -500,9 +503,9 @@ TMB_ROUTINE(0x1ed0d8, "initBlock__9RigidBodyffff", calls, none)
             const uint32_t sum = bozo::fadd(ctx, f[0], f[12]);
             const uint32_t sum2 = bozo::fadd(ctx, f[0], f[14]);
             const uint32_t sum3 = bozo::fadd(ctx, f[12], f[14]);
-            const uint32_t product2 = bozo::fmul(ctx, sum, f[1]);
-            const uint32_t product3 = bozo::fmul(ctx, sum2, f[1]);
-            const uint32_t product4 = bozo::fmul(ctx, sum3, f[1]);
+            const uint32_t product2 = bozo::fmul(ctx, sum, massTwelfth);
+            const uint32_t product3 = bozo::fmul(ctx, sum2, massTwelfth);
+            const uint32_t product4 = bozo::fmul(ctx, sum3, massTwelfth);
             f[0] = sum2;
             f[2] = sum;
             f[12] = product4;
@@ -575,6 +578,7 @@ TMB_ROUTINE(0x1ed1b0, "initCylindrical__9RigidBodyffif", calls, none)
     constexpr uint32_t kAlongX = 0x1ed248, kAlongY = 0x1ed260, kAlongZ = 0x1ed270;
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &mass = f[20]; // f20
     if (call.from == 0)
     {
         call.leave(at, 0x40400000u); // 3.0
@@ -584,8 +588,8 @@ TMB_ROUTINE(0x1ed1b0, "initCylindrical__9RigidBodyffif", calls, none)
         f[13] = product3;
         as<RigidBodyInitCylindricalFrame>(call.sp())->savedF20 = f[20];
         product4 = bozo::fmul(ctx, f[12], f[0]);
-        f[20] = f[14];
-        product5 = bozo::fmul(ctx, f[20], f[12]);
+        mass = f[14];
+        product5 = bozo::fmul(ctx, mass, f[12]);
         f[2] = 0x3f000000u; // 0.5
         call.leave(at, 0x41400000u); // 12.0
         f[3] = 0x41400000u;
@@ -597,7 +601,7 @@ TMB_ROUTINE(0x1ed1b0, "initCylindrical__9RigidBodyffif", calls, none)
         {
             const uint32_t sum = bozo::fadd(ctx, product6, product3);
             const uint32_t product = bozo::fmul(ctx, product7, 0x3f000000u); // along
-            const uint32_t product2 = bozo::fmul(ctx, f[20], sum);
+            const uint32_t product2 = bozo::fmul(ctx, mass, sum);
             const uint32_t quotient = bozo::fdiv(ctx, product2, 0x41400000u); // across
             f[0] = product2;
             f[12] = quotient;
@@ -703,6 +707,7 @@ TMB_ROUTINE(0x1ed320, "reset__9RigidBody", calls, none)
     constexpr uint32_t kMomentumZeroed = 0x1ed34c, kSpinZeroed = 0x1ed360, kComputed = 0x1ed368;
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
+    uint32_t &zero = f[12]; // f12
     switch (call.from)
     {
     case 0:
@@ -712,7 +717,7 @@ TMB_ROUTINE(0x1ed320, "reset__9RigidBody", calls, none)
                 as<RigidBodyResetFrame>(call.sp())->savedF20 = f[20];
                 f[20] = 0;
                 const uint64_t bodyParam = call.reg64(a0);
-                f[12] = 0u;
+                zero = 0u;
                 const uint32_t momentumAt = static_cast<uint32_t>(bodyParam) + 0x50;
                 f[13] = 0u;
                 f[14] = 0u;
@@ -726,10 +731,10 @@ TMB_ROUTINE(0x1ed320, "reset__9RigidBody", calls, none)
             return;
         [[fallthrough]];
     case kMomentumZeroed:
-        f[12] = f[20];
+        zero = f[20];
         call.leave(a0, self + 0x60);
-        f[13] = f[12];
-        f[14] = f[12];
+        f[13] = zero;
+        f[14] = zero;
         if (call.callGuest(8, kRigidbodySetFVector, kSpinZeroed))
             return;
         [[fallthrough]];
@@ -1226,6 +1231,8 @@ TMB_ROUTINE(0x1edc98, "resolveCollision__9RigidBodyR8_fvectorT1T1fff", calls, no
     uint32_t self = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &impulseNumerator = f[20]; // f20
+    uint32_t &denominator = f[21]; // f21
     switch (call.from)
     {
     case 0:
@@ -1305,12 +1312,12 @@ afterMathfDotProduct1:
         }
         {
             const uint64_t result = call.reg64(s2);
-            f[21] = as<CorpseStrategy_s_corpsePool>(self)->corpses[0].invMass;
+            denominator = as<CorpseStrategy_s_corpsePool>(self)->corpses[0].invMass;
             const uint64_t lhs2 = call.reg64(sp);
             sum = bozo::fadd(ctx, f[22], 0x3f800000u);
             const uint64_t rhs2 = call.reg64(s4);
-            f[20] = sum ^ 0x80000000;
-            f[20] = bozo::fmul(ctx, f[20], f[12]);
+            impulseNumerator = sum ^ 0x80000000;
+            impulseNumerator = bozo::fmul(ctx, impulseNumerator, f[12]);
             call.leave(at, 0x3f800000);
             if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct2, {argIn64(a0, result), argIn64(a1, lhs2), argIn64(a2, rhs2)})) return;
         }
@@ -1322,11 +1329,11 @@ afterMathfDotProduct1:
     afterMathfCrossProduct3:
         if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct2, {argIn64(a0, call.reg64(s4)), argIn64(a1, call.reg64(s2))})) return;
     afterMathfDotProduct2:
-        sum2 = bozo::fadd(ctx, f[21], f[0]);
-        f[21] = sum2;
+        sum2 = bozo::fadd(ctx, denominator, f[0]);
+        denominator = sum2;
         call.move(a1, s4);
         call.move(a0, s2);
-        f[12] = bozo::fdiv(ctx, f[20], sum2);
+        f[12] = bozo::fdiv(ctx, impulseNumerator, sum2);
         if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector)) return;
     afterMathfScaleVector:
         if (call.callGuest(8, kApplyWorldImpulse, kAfterApplyWorldImpulse, {argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(s2)), argIn64(a2, call.reg64(s5))})) return;
@@ -1534,6 +1541,10 @@ TMB_ROUTINE(0x1ed9c8, "resolveCollision__9RigidBodyR8_fvectorT1fff", calls, none
     uint32_t self = call.reg(s4); // what s4 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &friction = f[13]; // f13
+    uint32_t &denominator = f[21]; // f21
+    uint32_t &tangentSpeed = f[22]; // f22
+    uint32_t &minusOne = f[23]; // f23
     switch (call.from)
     {
     case 0:
@@ -1599,7 +1610,7 @@ TMB_ROUTINE(0x1ed9c8, "resolveCollision__9RigidBodyR8_fvectorT1fff", calls, none
         as<RigidBodyResolveCollision2Frame>(call.sp())->savedF24 = f[24];
         f[25] = f[14];
         as<RigidBodyResolveCollision2Frame>(call.sp())->savedF20 = f[20];
-        f[24] = f[13];
+        f[24] = friction;
         f[20] = f[12];
         const uint64_t difference = call.reg64(sp);
         const uint32_t angularVelocityAt = static_cast<uint32_t>(bodyArg) + 0xc0;
@@ -1645,14 +1656,14 @@ afterMathfDotProduct1:
         {
             f[26] = 0x3f800000u;
             const uint32_t result = call.sp() + offsetof(RigidBodyResolveCollision2Frame, impulse);
-            f[21] = as<CorpseStrategy_s_corpsePool>(self)->corpses[0].invMass;
+            denominator = as<CorpseStrategy_s_corpsePool>(self)->corpses[0].invMass;
             const uint32_t inverseInertia = self + 0x70;
             sum2 = bozo::fadd(ctx, f[20], 0x3f800000u);
             const uint64_t lhs = call.reg64(sp);
             const uint64_t rhs2 = call.reg64(s1);
             as<RigidBodyResolveCollision2Frame>(call.sp())->inverseInertia = inverseInertia;
             f[20] = sum2 ^ 0x80000000;
-            f[23] = 0xbf800000u;
+            minusOne = 0xbf800000u;
             f[20] = bozo::fmul(ctx, f[20], f[12]);
             call.leave(at, 0xbf800000u);
             call.leave(v0, inverseInertia);
@@ -1670,8 +1681,8 @@ afterMathfDotProduct1:
     afterMathfCrossProduct3:
         if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct2, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s3))})) return;
     afterMathfDotProduct2:
-        sum3 = bozo::fadd(ctx, f[21], f[0]);
-        f[21] = sum3;
+        sum3 = bozo::fadd(ctx, denominator, f[0]);
+        denominator = sum3;
         call.move(a0, s3);
         call.move(a1, s1);
         f[12] = bozo::fdiv(ctx, f[20], sum3);
@@ -1695,30 +1706,30 @@ afterMathfDotProduct1:
     afterMathfSubVector3:
         if (call.callGuest(8, kMathfNormalize, kAfterMathfNormalize, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s2))})) return;
     afterMathfNormalize:
-        f[22] = f[0];
+        tangentSpeed = f[0];
         call.move(a0, s2);
         call.move(a1, s2);
-        f[12] = f[23];
+        f[12] = minusOne;
         if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector3)) return;
     afterMathfScaleVector3:
         call.leave(at, 0x40d00000); // 6.5f
         f[0] = 0x40d00000u;
-        bozo::fcompare(ctx, bozo::ps2f::lt(0x40d00000u, f[22]));
-        f[13] = f[24];
+        bozo::fcompare(ctx, bozo::ps2f::lt(0x40d00000u, tangentSpeed));
+        friction = f[24];
         if (bozo::fcond(ctx))
         {
-            f[13] = f[25];
+            friction = f[25];
         }
-        sum4 = bozo::fadd(ctx, f[13], f[23]);
+        sum4 = bozo::fadd(ctx, friction, minusOne);
         call.leave(s1, call.sp() + offsetof(RigidBodyResolveCollision2Frame, rCrossTangent));
-        f[21] = as<CorpseStrategy_s_corpsePool>(self)->corpses[0].invMass;
+        denominator = as<CorpseStrategy_s_corpsePool>(self)->corpses[0].invMass;
         call.move(a0, s1);
         call.move(a1, sp);
         call.move(a2, s2);
         {
             const uint32_t sum = bozo::fadd(ctx, sum4, f[26]);
             const uint32_t f20Value3 = sum ^ 0x80000000;
-            const uint32_t product = bozo::fmul(ctx, f20Value3, f[22]);
+            const uint32_t product = bozo::fmul(ctx, f20Value3, tangentSpeed);
             f[20] = product;
         }
         if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct5)) return;
@@ -1730,8 +1741,8 @@ afterMathfDotProduct1:
     afterMathfCrossProduct6:
         if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct4, {argIn64(a1, call.reg64(s1)), argIn64(a0, call.reg64(s2))})) return;
     afterMathfDotProduct4:
-        sum5 = bozo::fadd(ctx, f[21], f[0]);
-        f[21] = sum5;
+        sum5 = bozo::fadd(ctx, denominator, f[0]);
+        denominator = sum5;
         call.move(a1, s2);
         call.move(a0, s3);
         quotient = bozo::fdiv(ctx, f[20], sum5);
@@ -1791,6 +1802,8 @@ TMB_ROUTINE(0x1ed7a8, "resolveCollision__9RigidBodyR9RigidBodyR8_fvectorT2fff", 
     uint32_t rigidBody = call.reg(s6); // what s6 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &denominator = f[20]; // f20
+    uint32_t &impulseNumerator = f[21]; // f21
     switch (call.from)
     {
     case 0:
@@ -1903,9 +1916,9 @@ afterMathfDotProduct1:
             invMass2 = as<RigidBody>(rigidBody)->invMass;
             f[0] = invMass2;
             const uint64_t rhs2 = call.reg64(s3);
-            f[20] = bozo::fadd(ctx, invMass, invMass2);
-            f[21] = sum ^ 0x80000000;
-            f[21] = bozo::fmul(ctx, f[21], f[12]);
+            denominator = bozo::fadd(ctx, invMass, invMass2);
+            impulseNumerator = sum ^ 0x80000000;
+            impulseNumerator = bozo::fmul(ctx, impulseNumerator, f[12]);
             call.leave(at, 0x3f800000);
             if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct3, {argIn64(a0, result), argIn64(a1, lhs2), argIn64(a2, rhs2)})) return;
         }
@@ -1917,7 +1930,7 @@ afterMathfDotProduct1:
     afterMathfCrossProduct4:
         if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct2, {argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(s2))})) return;
     afterMathfDotProduct2:
-        f[20] = bozo::fadd(ctx, f[20], f[0]);
+        denominator = bozo::fadd(ctx, denominator, f[0]);
         if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct5, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s4)), argIn64(a2, call.reg64(s3))})) return;
     afterMathfCrossProduct5:
         if (call.callGuest(8, kInverseInertia1da1e8, kAfterInverseInertia2, {argIn(a0, rigidBody + 0x70), argIn64(a1, call.reg64(s2)), argIn64(a2, call.reg64(s0))})) return;
@@ -1926,11 +1939,11 @@ afterMathfDotProduct1:
     afterMathfCrossProduct6:
         if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct3, {argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(s2))})) return;
     afterMathfDotProduct3:
-        sum2 = bozo::fadd(ctx, f[20], f[0]);
-        f[20] = sum2;
+        sum2 = bozo::fadd(ctx, denominator, f[0]);
+        denominator = sum2;
         call.move(a1, s3);
         call.move(a0, s2);
-        f[12] = bozo::fdiv(ctx, f[21], sum2);
+        f[12] = bozo::fdiv(ctx, impulseNumerator, sum2);
         if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector1)) return;
     afterMathfScaleVector1:
         if (call.callGuest(8, kApplyWorldImpulse, kAfterApplyWorldImpulse1, {argIn64(a0, call.reg64(s5)), argIn64(a1, call.reg64(s2)), argIn64(a2, call.reg64(s7))})) return;

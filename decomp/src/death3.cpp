@@ -40,6 +40,7 @@ TMB_ROUTINE(0x120078, "Death3Update__Fv", calls, none)
     uint32_t conductorBase = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &maxOffset = f[21]; // f21
     switch (call.from)
     {
     case 0:
@@ -146,7 +147,7 @@ TMB_ROUTINE(0x120078, "Death3Update__Fv", calls, none)
     {
         {
             f[20] = 0xc1200000u;
-            f[21] = 0x41200000u;
+            maxOffset = 0x41200000u;
             f[12] = 0xc1200000u;
             f[22] = 0;
             f[13] = 0x41200000u;
@@ -156,12 +157,12 @@ TMB_ROUTINE(0x120078, "Death3Update__Fv", calls, none)
     afterMathfRandf1:
         as<Death3UpdateFrame>(call.sp())->offsetX = f[0];
         f[12] = f[20];
-        f[13] = f[21];
+        f[13] = maxOffset;
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf2)) return;
     afterMathfRandf2:
         f[12] = f[20];
         as<Death3UpdateFrame>(call.sp())->offsetY = f[0];
-        f[13] = f[21];
+        f[13] = maxOffset;
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf3)) return;
     afterMathfRandf3:
         call.leave(a0, 0);

@@ -515,6 +515,8 @@ TMB_ROUTINE(0x12cb70, "isIntersectionClear__12FodderDriverP12AttractPoint", call
     uint32_t attractPoint = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &laneFactor = f[1]; // f1
+    uint32_t &clearLimit = f[20]; // f20
     bool done = false, measured = false;
     switch (call.from)
     {
@@ -524,7 +526,7 @@ TMB_ROUTINE(0x12cb70, "isIntersectionClear__12FodderDriverP12AttractPoint", call
             {
                 const uint64_t point = call.reg64(a1);
                 attractPoint = static_cast<uint32_t>(point);
-                call.write<uint32_t>(call.sp() + kF20, f[20]);
+                call.write<uint32_t>(call.sp() + kF20, clearLimit);
                 const uint64_t driverParam = call.reg64(a0);
                 const uint64_t driverArg = driverParam;
                 vehicle = static_cast<uint32_t>(driverArg);
@@ -537,25 +539,25 @@ TMB_ROUTINE(0x12cb70, "isIntersectionClear__12FodderDriverP12AttractPoint", call
             return;
         [[fallthrough]];
     case kWidth1:
-        f[20] = f[0];
+        clearLimit = f[0];
         if (call.callGuest(8, kGetHalfLaneWidth, kWidth2, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1))}))
             return;
         [[fallthrough]];
     case kWidth2:
     {
         call.leave(at, kFive);
-        f[1] = kFive;
+        laneFactor = kFive;
         const uint32_t occupant = std::bit_cast<uint32_t>(as<FVector>(attractPoint)->w);
         // type: occupant Vehicle
         call.leave(s0, occupant);
         {
             vehicle = call.reg(s0);
              // type: s0 Vehicle
-            const uint32_t product = bozo::fmul(ctx, f[0], f[1]);
-            const uint32_t product2 = bozo::fmul(ctx, f[20], f[1]);
+            const uint32_t product = bozo::fmul(ctx, f[0], laneFactor);
+            const uint32_t product2 = bozo::fmul(ctx, clearLimit, laneFactor);
             const uint32_t product3 = bozo::fmul(ctx, product2, product); // (5 * width1) * (5 * width2)
             f[0] = product;
-            f[20] = product3;
+            clearLimit = product3;
         }
         if (occupant == 0)
         {
@@ -583,7 +585,7 @@ TMB_ROUTINE(0x12cb70, "isIntersectionClear__12FodderDriverP12AttractPoint", call
                 return;
         }
         measured = false;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], clearLimit));
         call.leave64(v0, 0);
         if (bozo::fcond(ctx))
             break;
@@ -600,7 +602,7 @@ TMB_ROUTINE(0x12cb70, "isIntersectionClear__12FodderDriverP12AttractPoint", call
         if (call.checkpoint(32, kLoop))
             return;
     }
-    f[20] = call.read<uint32_t>(call.sp() + kF20);
+    clearLimit = call.read<uint32_t>(call.sp() + kF20);
     call.close64(0x40, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x12cb70, 0x12cb90u, 0x12cba0u, 0x12cbc0u, 0x12cbccu);
@@ -706,6 +708,7 @@ TMB_ROUTINE(0x12cc08, "computeLane__12FodderDriver", calls, none)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &halfWidth = f[20]; // f20
     switch (call.from)
     {
     case 0:
@@ -715,7 +718,7 @@ TMB_ROUTINE(0x12cc08, "computeLane__12FodderDriver", calls, none)
                 const uint64_t acrossAt = call.reg64(sp);
                 const uint64_t driverParam = call.reg64(a0);
                 const uint32_t nextDirAt = static_cast<uint32_t>(driverParam) + 0x50;
-                call.write<uint32_t>(call.sp() + kF20, f[20]);
+                call.write<uint32_t>(call.sp() + kF20, halfWidth);
                 const uint32_t laneStartAt = static_cast<uint32_t>(driverParam) + 0x30;
                 const uint32_t laneDirAt = static_cast<uint32_t>(driverParam) + 0x40;
                 const uint64_t acrossAt2 = acrossAt;
@@ -742,9 +745,9 @@ TMB_ROUTINE(0x12cc08, "computeLane__12FodderDriver", calls, none)
             return;
         [[fallthrough]];
     case kWidth:
-        f[20] = f[0];
+        halfWidth = f[0];
         call.move(a0, sp);
-        f[12] = f[20];
+        f[12] = halfWidth;
         if (call.callGuest(8, kMathfScaleVector, kScaled, {argIn64(a1, call.reg64(sp))}))
             return;
         [[fallthrough]];
@@ -753,7 +756,7 @@ TMB_ROUTINE(0x12cc08, "computeLane__12FodderDriver", calls, none)
             return;
         [[fallthrough]];
     case kDotted:
-        f[12] = bozo::fmul(ctx, f[0], f[20]);
+        f[12] = bozo::fmul(ctx, f[0], halfWidth);
         if (call.callGuest(8, kMathfScaleVector, kAlong, {argIn64(a1, call.reg64(s2)), argIn64(a0, call.reg64(s1))}))
             return;
         [[fallthrough]];
@@ -781,7 +784,7 @@ TMB_ROUTINE(0x12cc08, "computeLane__12FodderDriver", calls, none)
         return;
     }
     as<FodderDriver>(self)->laneLength = f[0];
-    f[20] = call.read<uint32_t>(call.sp() + kF20);
+    halfWidth = call.read<uint32_t>(call.sp() + kF20);
     call.close64(0x90, {{ra, 0x70}, {s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {s1, 0x30}, {s0, 0x20}});
 }
 TMB_RESUMES(0x12cc08, 0x12cc44u, 0x12cc58u, 0x12cc64u, 0x12cc78u, 0x12cc84u, 0x12cc94u, 0x12cca4u, 0x12ccb4u, 0x12ccc4u, 0x12ccd0u);
@@ -807,6 +810,12 @@ TMB_ROUTINE(0x12c7f8, "getClosestCarInPath__12FodderDriverPfP12AttractPoint", ca
     uint32_t floatCell = call.reg(s3); // what s3 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &aheadDot = f[20]; // f20
+    uint32_t &distanceSq = f[21]; // f21
+    uint32_t &closestDistSq = f[22]; // f22
+    uint32_t &sideLimit = f[23]; // f23
+    uint32_t &zero = f[24]; // f24
+    uint32_t &nearLimitSq = f[25]; // f25
     // The stages of one occupant's test, where the routine runs on.
     enum Stage
     {
@@ -822,19 +831,19 @@ TMB_ROUTINE(0x12c7f8, "getClosestCarInPath__12FodderDriverPfP12AttractPoint", ca
         {
             const uint64_t distance = call.reg64(a1);
             floatCell = static_cast<uint32_t>(distance);
-            call.write<uint32_t>(frame + kF22, f[22]);
-            call.write<uint32_t>(frame + kF25, f[25]);
-            call.write<uint32_t>(frame + kF24, f[24]);
-            call.write<uint32_t>(frame + kF23, f[23]);
-            call.write<uint32_t>(frame + kF21, f[21]);
-            call.write<uint32_t>(frame + kF20, f[20]);
+            call.write<uint32_t>(frame + kF22, closestDistSq);
+            call.write<uint32_t>(frame + kF25, nearLimitSq);
+            call.write<uint32_t>(frame + kF24, zero);
+            call.write<uint32_t>(frame + kF23, sideLimit);
+            call.write<uint32_t>(frame + kF21, distanceSq);
+            call.write<uint32_t>(frame + kF20, aheadDot);
             call.leave64(s2, 0ull);
             call.leave64(s3, distance);
         }
         const uint32_t occupant = as<AttractPoint>(call.reg(a2))->occupants;
         {
             // type: occupant Vehicle
-            f[22] = call.read<uint32_t>(kFarAway);
+            closestDistSq = call.read<uint32_t>(kFarAway);
             const uint64_t driverArg = call.reg64(a0);
             self = static_cast<uint32_t>(driverArg);
             call.leave(s0, occupant);
@@ -848,10 +857,10 @@ TMB_ROUTINE(0x12c7f8, "getClosestCarInPath__12FodderDriverPfP12AttractPoint", ca
         }
         {
             const uint32_t nearLimit = kNear;
-            f[25] = kNear;
-            f[24] = 0;
+            nearLimitSq = kNear;
+            zero = 0;
             const uint32_t farLimit = kFifteen;
-            f[23] = kFifteen;
+            sideLimit = kFifteen;
             const uint32_t vehicle2 = as<FodderDriver>(self)->vehicle;
             call.leave(at, farLimit);
             call.leave(v0, vehicle2);
@@ -899,11 +908,11 @@ TMB_ROUTINE(0x12c7f8, "getClosestCarInPath__12FodderDriverPfP12AttractPoint", ca
                 const uint32_t product3 = bozo::fmul(ctx, deltaZ, deltaZ);
                 const uint32_t sum = bozo::fadd(ctx, product, product2);
                 const uint32_t sum2 = bozo::fadd(ctx, sum, product3);
-                bozo::fcompare(ctx, bozo::ps2f::lt(sum2, f[25]));
+                bozo::fcompare(ctx, bozo::ps2f::lt(sum2, nearLimitSq));
                 f[0] = product3;
                 f[1] = sum;
                 f[2] = product2;
-                f[21] = sum2;
+                distanceSq = sum2;
             }
             if (bozo::fcond(ctx))
             {
@@ -926,7 +935,7 @@ TMB_ROUTINE(0x12c7f8, "getClosestCarInPath__12FodderDriverPfP12AttractPoint", ca
         case kAfterAhead:
             {
                 const uint32_t cs2 = as<FodderDriver>(self)->cs;
-                f[20] = f[0];
+                aheadDot = f[0];
                 const uint64_t offsetAt2 = call.reg64(sp);
                 const uint32_t cs2Plus32 = cs2 + 0x20;
                 call.leave64(a0, offsetAt2);
@@ -939,20 +948,20 @@ TMB_ROUTINE(0x12c7f8, "getClosestCarInPath__12FodderDriverPfP12AttractPoint", ca
         {
             // f0: the dot to the side. Ahead, within 15 to the side, and closer: the closest so far.
             bool closer = false;
-            bozo::fcompare(ctx, bozo::ps2f::lt(f[24], f[20]));
+            bozo::fcompare(ctx, bozo::ps2f::lt(zero, aheadDot));
             if (bozo::fcond(ctx))
             {
                 f[0] &= 0x7fffffffu;
-                bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[23]));
+                bozo::fcompare(ctx, bozo::ps2f::lt(f[0], sideLimit));
                 if (bozo::fcond(ctx))
                 {
-                    bozo::fcompare(ctx, bozo::ps2f::lt(f[21], f[22]));
+                    bozo::fcompare(ctx, bozo::ps2f::lt(distanceSq, closestDistSq));
                     closer = bozo::fcond(ctx);
                 }
             }
             if (closer)
             {
-                f[22] = f[21];
+                closestDistSq = distanceSq;
                 call.move(s2, s0);
             }
             break;
@@ -972,14 +981,14 @@ TMB_ROUTINE(0x12c7f8, "getClosestCarInPath__12FodderDriverPfP12AttractPoint", ca
         stage = kTest;
     }
     const uint32_t frame = call.sp();
-    as<FloatCell>(floatCell)->value = f[22];
+    as<FloatCell>(floatCell)->value = closestDistSq;
     call.move(v0, s2);
-    f[25] = call.read<uint32_t>(frame + kF25);
-    f[24] = call.read<uint32_t>(frame + kF24);
-    f[23] = call.read<uint32_t>(frame + kF23);
-    f[22] = call.read<uint32_t>(frame + kF22);
-    f[21] = call.read<uint32_t>(frame + kF21);
-    f[20] = call.read<uint32_t>(frame + kF20);
+    nearLimitSq = call.read<uint32_t>(frame + kF25);
+    zero = call.read<uint32_t>(frame + kF24);
+    sideLimit = call.read<uint32_t>(frame + kF23);
+    closestDistSq = call.read<uint32_t>(frame + kF22);
+    distanceSq = call.read<uint32_t>(frame + kF21);
+    aheadDot = call.read<uint32_t>(frame + kF20);
     call.close64(0x90, {{ra, 0x50}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}});
 }
 TMB_RESUMES(0x12c7f8, 0x12c858u, 0x12c874u, 0x12c8acu, 0x12c8bcu, 0x12c8d0u);
@@ -1170,6 +1179,7 @@ TMB_ROUTINE(0x12c600, "getRandomNextPoint__12FodderDriver", calls, none)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &zero = f[20]; // f20
     const auto linkCount = [&](uint32_t next) {
         return static_cast<uint32_t>(static_cast<int32_t>(call.read<int8_t>(next + 0x1e)));
     };
@@ -1187,7 +1197,7 @@ TMB_ROUTINE(0x12c600, "getRandomNextPoint__12FodderDriver", calls, none)
         call.open64(0x80, {{s0, 0}, {ra, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}});
         call.move(s0, a0);
         self = call.reg(s0);
-        call.write<uint32_t>(call.sp() + kF20, f[20]);
+        call.write<uint32_t>(call.sp() + kF20, zero);
         const uint32_t driver = self;
         const uint32_t next = as<FodderDriver>(driver)->nextPoint;
         call.leave(a3, next);
@@ -1269,7 +1279,7 @@ TMB_ROUTINE(0x12c600, "getRandomNextPoint__12FodderDriver", calls, none)
                 stage = kLast;
                 continue;
             }
-            f[20] = 0;
+            zero = 0;
             call.move(s2, s4);
             [[fallthrough]];
         }
@@ -1313,7 +1323,7 @@ TMB_ROUTINE(0x12c600, "getRandomNextPoint__12FodderDriver", calls, none)
                 return;
             [[fallthrough]];
         case kAfterDot:
-            bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
+            bozo::fcompare(ctx, bozo::ps2f::lt(zero, f[0]));
             if (bozo::fcond(ctx))
             {
                 as<FodderDriver>(self)->afterPoint = candidatePoint;
@@ -1363,7 +1373,7 @@ TMB_ROUTINE(0x12c600, "getRandomNextPoint__12FodderDriver", calls, none)
         call.leave(a3, as<FodderDriver>(self)->nextPoint);
         stage = kTry;
     }
-    f[20] = call.read<uint32_t>(call.sp() + kF20);
+    zero = call.read<uint32_t>(call.sp() + kF20);
     call.close64(0x80, {{ra, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x12c600, 0x12c664u, 0x12c670u, 0x12c694u, 0x12c6b0u, 0x12c6f8u, 0x12c704u, 0x12c714u, 0x12c758u, 0x12c764u);
@@ -1410,6 +1420,7 @@ TMB_ROUTINE(0x12bfc0, "updatePosition__12FodderDriverb", calls, none)
     uint32_t fodderDriverSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &frameScale = f[20]; // f20
     [[maybe_unused]] uint8_t *const rdram = call.ram;
     [[maybe_unused]] Runtime *const rt = call.rt;
     switch (call.from)
@@ -1468,8 +1479,8 @@ rated:
     call.leave(v0, padDriveByte5);
     lo = ctx->lo;
     call.leave64(v1, lo);
-    f[20] = static_cast<uint32_t>(lo);
-    f[20] = bozo::ps2f::fromInt(f[20]);
+    frameScale = static_cast<uint32_t>(lo);
+    frameScale = bozo::ps2f::fromInt(frameScale);
     if (wide(padDriveByte5) != 0)
     {
         f[0] = as<Vehicle>(tuningAtSaved - 0x300)->yawRate;
@@ -1495,7 +1506,7 @@ turn:
         angularStepWord82 = as<Vehicle>(vehiclePlus - 0x10)->angularStepWord8;
         const uint32_t hierCsPool = as<FodderDriver>(fodderDriverSaved)->cs;
         // type: hierCsPool HierCsPool
-        product = bozo::fmul(ctx, angularStepWord82, f[20]);
+        product = bozo::fmul(ctx, angularStepWord82, frameScale);
         f[1] = product;
         yaw = as<HierCsPool>(hierCsPool)->yaw;
         const uint32_t angle = hierCsPool + 0x68;
@@ -1549,7 +1560,7 @@ eased:
     {
         {
             const uint32_t cs = as<FodderDriver>(fodderDriverSaved)->cs;
-            f[12] = bozo::fmul(ctx, speed2, f[20]);
+            f[12] = bozo::fmul(ctx, speed2, frameScale);
             const uint64_t out = call.reg64(sp);
             const uint32_t csPlus48 = cs + 0x30;
             if (call.callGuest(8, kMathfScaleVector, kScaled, {argIn64(a0, out), argIn(a1, csPlus48)})) return;
@@ -1650,6 +1661,9 @@ TMB_ROUTINE(0x12c180, "updateSteering__12FodderDriver", calls, none)
     uint32_t fodderDriverSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &turnDot = f[20]; // f20
+    uint32_t &lookAhead = f[21]; // f21
+    uint32_t &sideDot = f[22]; // f22
     switch (call.from)
     {
     case 0:
@@ -1717,12 +1731,12 @@ measured:
             f[2] = 0x41200000u;
             f[3] = 0x42280000u;
             f[4] = laneLength;
-            f[21] = sum2;
+            lookAhead = sum2;
         }
         call.leave(at, 0x42280000);
         call.leave(v0, vehicle);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(laneLength, f[21]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(laneLength, lookAhead));
     call.move(a0, sp);
     if (bozo::fcond(ctx))
     {
@@ -1732,7 +1746,7 @@ measured:
         goto done;
     }
     call.leave(a1, fodderDriverSaved + 0x40);
-    f[12] = f[21];
+    f[12] = lookAhead;
     if (call.callGuest(8, kMathfScaleVector, kScaled)) return;
 scaled:
     if (call.callGuest(8, kMathfAddVector, kAhead, {argIn64(a0, call.reg64(sp)), argIn64(a1, call.reg64(sp)), argIn(a2, fodderDriverSaved + 0x20)})) return;
@@ -1769,10 +1783,10 @@ normalized:
     }
 side:
     // type: s2 Vehicle 0x584
-    f[22] = f[0];
+    sideDot = f[0];
     c0_075 = 0x3d99999au; // 0.075f
     f[0] = c0_075;
-    bozo::fcompare(ctx, bozo::ps2f::lt(c0_075, f[22]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(c0_075, sideDot));
     call.leave(v0, 1);
     if (bozo::fcond(ctx))
     {
@@ -1783,7 +1797,7 @@ side:
         // type: s2 Vehicle 0x584
         cminus0_075 = 0xbd99999au; // -0.075f
         f[0] = cminus0_075;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[22], cminus0_075));
+        bozo::fcompare(ctx, bozo::ps2f::lt(sideDot, cminus0_075));
         call.move(a0, s1);
         if (!bozo::fcond(ctx))
             goto findClosest;
@@ -1889,13 +1903,13 @@ segmentEnd:
         if (call.callGuest(8, kMathfDotProduct, kTurn, {argIn64(a0, call.reg64(s0)), argIn(a1, fodderDriverSaved + 0x50)})) return;
     turn:
         call.leave(a1, as<FodderDriver>(fodderDriverSaved)->nextPoint);
-        f[20] = f[0];
+        turnDot = f[0];
         if (call.callGuest(8, kGetHalfLaneWidth, kHalfLane, {argIn64(a0, call.reg64(s1))})) return;
     halfLane:
         {
             const uint32_t vehicle3 = as<FodderDriver>(fodderDriverSaved)->vehicle;
             // type: vehicle3 Vehicle
-            sum7 = bozo::fadd(ctx, f[20], 0x40400000u);
+            sum7 = bozo::fadd(ctx, turnDot, 0x40400000u);
             f[2] = sum7;
             speed6 = as<Vehicle>(vehicle3)->speed;
             f[3] = speed6;
@@ -1918,17 +1932,17 @@ segmentEnd:
         }
         if (linkCount2 == 3ull)
         {
-            f[1] = f[20] & 0x7FFFFFFFu;
+            f[1] = turnDot & 0x7FFFFFFFu;
             c0_3 = 0x3e99999au; // 0.3f
             f[0] = c0_3;
             bozo::fcompare(ctx, bozo::ps2f::lt(c0_3, f[1]));
             if (!bozo::fcond(ctx))
             {
-                f[3] = f[22] & 0x7FFFFFFFu;
+                f[3] = sideDot & 0x7FFFFFFFu;
                 goto gas;
             }
             {
-                const uint32_t sum5 = bozo::fadd(ctx, f[21], f[12]);
+                const uint32_t sum5 = bozo::fadd(ctx, lookAhead, f[12]);
                 const uint32_t laneLength2 = as<FodderDriver>(fodderDriverSaved)->laneLength;
                 bozo::fcompare(ctx, bozo::ps2f::lt(laneLength2, sum5));
                 f[0] = laneLength2;
@@ -1936,7 +1950,7 @@ segmentEnd:
             }
             if (!bozo::fcond(ctx))
             {
-                f[3] = f[22] & 0x7FFFFFFFu;
+                f[3] = sideDot & 0x7FFFFFFFu;
                 goto gas;
             }
             topSpeed2 = as<Vehicle>(call.reg(a0))->topSpeed;
@@ -1951,7 +1965,7 @@ segmentEnd:
             if (!bozo::fcond(ctx))
                 goto setBrake;
             f[0] = 0;
-            bozo::fcompare(ctx, bozo::ps2f::lt(0u, f[20]));
+            bozo::fcompare(ctx, bozo::ps2f::lt(0u, turnDot));
             call.leave(a1, 1);
             if (!bozo::fcond(ctx))
             {
@@ -1970,11 +1984,11 @@ segmentEnd:
         call.leave(v0, 4);
         if (call.reg64(a1) != 4ull)
         {
-            f[3] = f[22] & 0x7FFFFFFFu;
+            f[3] = sideDot & 0x7FFFFFFFu;
             goto gas;
         }
         {
-            const uint32_t sum6 = bozo::fadd(ctx, f[21], f[12]);
+            const uint32_t sum6 = bozo::fadd(ctx, lookAhead, f[12]);
             const uint32_t laneLength3 = as<FodderDriver>(fodderDriverSaved)->laneLength;
             bozo::fcompare(ctx, bozo::ps2f::lt(laneLength3, sum6));
             f[0] = laneLength3;
@@ -1982,7 +1996,7 @@ segmentEnd:
         }
         if (!bozo::fcond(ctx))
         {
-            f[3] = f[22] & 0x7FFFFFFFu;
+            f[3] = sideDot & 0x7FFFFFFFu;
             goto gas;
         }
         // type: a0 Vehicle
@@ -2008,7 +2022,7 @@ segmentEnd:
         goto setBrake;
     }
 gasSide:
-    f[3] = f[22] & 0x7FFFFFFFu;
+    f[3] = sideDot & 0x7FFFFFFFu;
 gas:
     call.leave(at, 0x3f800000); // 1.0f
     {
@@ -2089,6 +2103,8 @@ TMB_ROUTINE(0x12c958, "isThreeWayIntersectionClear__12FodderDriverb", calls, non
     uint32_t fodderDriver2Saved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &blockLimit = f[20]; // f20
+    uint32_t &sideOffset = f[21]; // f21
     switch (call.from)
     {
     case 0:
@@ -2132,7 +2148,7 @@ TMB_ROUTINE(0x12c958, "isThreeWayIntersectionClear__12FodderDriverb", calls, non
     if (call.callGuest(8, kGetHalfLaneWidth, kHalfLane1)) return;
 halfLane1:
     call.leave(a1, as<FodderDriver>(fodderDriver2Saved)->nextPoint);
-    f[20] = f[0];
+    blockLimit = f[0];
     if (call.callGuest(8, kGetHalfLaneWidth, kHalfLane2, {argIn64(a0, call.reg64(s1))})) return;
 halfLane2:
     {
@@ -2140,12 +2156,12 @@ halfLane2:
         const uint32_t nextPoint2 = as<FodderDriver>(fodderDriver2Saved)->nextPoint;
         {
             const uint32_t product = bozo::fmul(ctx, f[0], 0x40a00000u);
-            const uint32_t product2 = bozo::fmul(ctx, f[20], 0x40a00000u);
+            const uint32_t product2 = bozo::fmul(ctx, blockLimit, 0x40a00000u);
              // type: nextPoint2 AttractPoint
             linkCount = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<AttractPoint>(nextPoint2)->linkCount)));
             const uint32_t product3 = bozo::fmul(ctx, product2, product);
             f[0] = product;
-            f[20] = product2;
+            blockLimit = product2;
             f[22] = product3;
         }
         call.leave(at, 0x40a00000);
@@ -2254,13 +2270,13 @@ across:
         const uint32_t product4 = bozo::fmul(ctx, speed, f[23]);
         const uint32_t sum = bozo::fadd(ctx, f[22], product4);
         f[0] = product4;
-        f[20] = sum;
-        f[21] = f21Value;
+        blockLimit = sum;
+        sideOffset = f21Value;
     }
     if (call.reg64(s3) != 0)
     {
         f[0] = f21Value & 0x7FFFFFFFu;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], blockLimit));
          goto blocked;
     }
     // type: s0 Vehicle
@@ -2273,15 +2289,15 @@ across:
     }
 facing:
     f[1] = f[0];
-    f[0] = f[20] ^ 0x80000000;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[21]));
+    f[0] = blockLimit ^ 0x80000000;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], sideOffset));
     if (!bozo::fcond(ctx))
     {
         call.leave(a3, as<FodderDriver>(fodderDriver2Saved)->nextPoint);
         goto nextCarCounted;
     }
     f[0] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[21], 0u));
+    bozo::fcompare(ctx, bozo::ps2f::lt(sideOffset, 0u));
     if (!bozo::fcond(ctx))
     {
         call.leave(a3, as<FodderDriver>(fodderDriver2Saved)->nextPoint);

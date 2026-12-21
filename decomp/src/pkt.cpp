@@ -133,6 +133,7 @@ TMB_ROUTINE(0x1e9af0, "pktClipUVScroll__FPfT0", leaf, none)
     constexpr uint32_t kHalf = 0x3f000000, kMinusHalf = 0xbf000000, kOne = 0x3f800000;
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &scrollValue = f[1]; // f1
     const uint32_t u = call.arg(0), v = call.arg(1);
     // type: u FloatCell
     const auto constant = [&](uint32_t bits) {
@@ -142,22 +143,22 @@ TMB_ROUTINE(0x1e9af0, "pktClipUVScroll__FPfT0", leaf, none)
     // u
     constant(kHalf);
     value2 = as<FloatCell>(u)->value;
-    f[1] = value2;
+    scrollValue = value2;
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], value2));
     bool wrap = true;
     if (bozo::fcond(ctx))
     {
         constant(kOne);
-        f[0] = bozo::fsub(ctx, f[1], f[0]);
+        f[0] = bozo::fsub(ctx, scrollValue, f[0]);
     }
     else
     {
         constant(kMinusHalf);
-        bozo::fcompare(ctx, bozo::ps2f::le(f[1], f[0]));
+        bozo::fcompare(ctx, bozo::ps2f::le(scrollValue, f[0]));
         if (bozo::fcond(ctx))
         {
             constant(kOne);
-            f[0] = bozo::fadd(ctx, f[1], f[0]);
+            f[0] = bozo::fadd(ctx, scrollValue, f[0]);
         }
         else
             wrap = false;
@@ -165,23 +166,23 @@ TMB_ROUTINE(0x1e9af0, "pktClipUVScroll__FPfT0", leaf, none)
     if (wrap)
         as<FloatCell>(u)->value = f[0];
     // v
-    f[1] = call.read<uint32_t>(v);
+    scrollValue = call.read<uint32_t>(v);
     constant(kHalf);
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], scrollValue));
     if (bozo::fcond(ctx))
     {
         constant(kOne);
-        difference = bozo::fsub(ctx, f[1], f[0]);
+        difference = bozo::fsub(ctx, scrollValue, f[0]);
         f[0] = difference;
         call.write<uint32_t>(v, difference);
         return;
     }
     constant(kMinusHalf);
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(scrollValue, f[0]));
     if (bozo::fcond(ctx))
     {
         constant(kOne);
-        sum = bozo::fadd(ctx, f[1], f[0]);
+        sum = bozo::fadd(ctx, scrollValue, f[0]);
         f[0] = sum;
         call.write<uint32_t>(v, sum);
     }
@@ -296,6 +297,7 @@ TMB_ROUTINE(0x1e9bc0, "pktAddVu1Obj__FP9Vu1DmaPktP6QwDataP11_hierobjecti", calls
     };
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &fadeScale = f[2]; // f2
     const auto finish = [&] { call.close64(0xc0, {{s7, 0xa0}, {s5, 0x80}, {s3, 0x60}, {s2, 0x50}, {s1, 0x40}, {s0, 0x30}, {ra, 0xb0}, {s6, 0x90}, {s4, 0x70}}); };
     switch (call.from)
     {
@@ -684,7 +686,7 @@ texture:
     tmb::decomp::lifted::st128(call, call.reg(v0), &call.ctx->r[a0]);
     {
         const uint64_t word38 = call.reg64(v1) | 0x4ull;
-        f[2] = 0x3f800000u;
+        fadeScale = 0x3f800000u;
         const uint32_t qwData7 = as<Vu1DmaPkt>(call.reg(s0))->cursor;
         // type: qwData7 QwData
         as<QwData>(qwData7)->word3 = static_cast<uint32_t>(word38);
@@ -720,7 +722,7 @@ texture:
     as<Vu1DmaPkt>(call.reg(s0))->cursor = call.reg(v0);
     if (bozo::fcond(ctx))
     {
-        f[2] = f[0];
+        fadeScale = f[0];
     }
 color:
     {
@@ -737,7 +739,7 @@ color:
         f[0] = std::bit_cast<uint32_t>(as<hierobject>(call.reg(s1))->colorScale);
         const uint32_t qwData14 = as<Vu1DmaPkt>(call.reg(s0))->cursor;
         // type: qwData14 QwData
-        f[0] = bozo::fmul(ctx, f[2], f[0]);
+        f[0] = bozo::fmul(ctx, fadeScale, f[0]);
         as<QwData>(qwData14)->word3 = f[0];
         call.leave(v0, qwData14);
         call.leave(v1, qwData13);
@@ -822,7 +824,7 @@ color:
                     {
                          // type: animChannelArray6 AnimChannelArray
                         const uint32_t f0Value3 = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray6)->value);
-                        const uint32_t product = bozo::fmul(ctx, f[2], f0Value3);
+                        const uint32_t product = bozo::fmul(ctx, fadeScale, f0Value3);
                         as<QwData>(qwData18)->word3 = product;
                         f[0] = product;
                     }
@@ -1571,6 +1573,7 @@ TMB_ROUTINE(0x1ea658, "pktLinkAlphaObj__FP9Vu1DmaPktP6QwDataf", leaf, none)
     };
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &depth = f[12]; // f12
     switch (call.from)
     {
     case 0:
@@ -1586,21 +1589,21 @@ TMB_ROUTINE(0x1ea658, "pktLinkAlphaObj__FP9Vu1DmaPktP6QwDataf", leaf, none)
     f[0] = 0x41000000u;
     call.move(obj, a1);
     call.move(pkt, a0);
-    bozo::fcompare(ctx, bozo::ps2f::lt(0x41000000u, f[12]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(0x41000000u, depth));
     call.leave(a1, 1);
     if (bozo::fcond(ctx))
     {
         call.leave(at, 0x44800000); // 1024.0f
         f[0] = 0x44800000u;
-        bozo::fcompare(ctx, bozo::ps2f::lt(0x44800000u, f[12]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(0x44800000u, depth));
         if (bozo::fcond(ctx))
         {
-            f[12] = 0x447e0000u;
+            depth = 0x447e0000u;
         }
     scale:
         {
             {
-                const uint32_t product = bozo::fmul(ctx, f[12], 0x3e000000u);
+                const uint32_t product = bozo::fmul(ctx, depth, 0x3e000000u);
                 asInt = bozo::ps2f::toInt(product);
                 f[0] = product;
                 f[1] = asInt;
@@ -1688,6 +1691,9 @@ TMB_ROUTINE(0x1ea778, "pktCacheForAsm__FP6QwData", calls, none)
     };
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &ambientGreen = f[0]; // f0
+    uint32_t &ambientBlue = f[1]; // f1
+    uint32_t &ambientRed = f[2]; // f2
     const auto finish = [&] { call.close64(0xb0, {{s1, 0x30}, {s0, 0x20}, {cache, 0x90}, {s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {ra, 0xa0}, {fogcolReg, 0x80}, {s5, 0x70}}); };
     switch (call.from)
     {
@@ -1823,14 +1829,14 @@ todChecked:
         call.leave(fogcolReg, 0x3d);
         if (call.callGuest(8, kViewGetAmbient, kViewAmbient)) return;
     viewAmbient:
-        f[2] = as<PktCacheForAsmFrame>(call.sp())->ambientR;
+        ambientRed = as<PktCacheForAsmFrame>(call.sp())->ambientR;
         call.leave(a0, call.reg(cache) + 0x130);
-        f[0] = as<PktCacheForAsmFrame>(call.sp())->ambientG;
-        f[1] = as<PktCacheForAsmFrame>(call.sp())->ambientB;
+        ambientGreen = as<PktCacheForAsmFrame>(call.sp())->ambientG;
+        ambientBlue = as<PktCacheForAsmFrame>(call.sp())->ambientB;
         call.write<uint32_t>(call.reg(cache) + 0x12c, 0);
-        call.write<uint32_t>(call.reg(cache) + 0x120, f[2]);
-        call.write<uint32_t>(call.reg(cache) + 0x124, f[0]);
-        call.write<uint32_t>(call.reg(cache) + 0x128, f[1]);
+        call.write<uint32_t>(call.reg(cache) + 0x120, ambientRed);
+        call.write<uint32_t>(call.reg(cache) + 0x124, ambientGreen);
+        call.write<uint32_t>(call.reg(cache) + 0x128, ambientBlue);
         if (call.callGuest(8, kFogGetFogValues, kViewFogValues)) return;
     viewFogValues:
         call.leave(s0, call.sp() + offsetof(PktCacheForAsmFrame, fogParmScratch));
@@ -1862,14 +1868,14 @@ todChecked:
         call.write<uint64_t>(call.reg(cache) + 0x140, call.reg64(a3));
         if (call.callGuest(8, kTodGetAmbient, kTodAmbient)) return;
     todAmbient:
-        f[2] = as<PktCacheForAsmFrame>(call.sp())->ambientR;
+        ambientRed = as<PktCacheForAsmFrame>(call.sp())->ambientR;
         call.leave(a0, call.reg(cache) + 0x160);
-        f[0] = as<PktCacheForAsmFrame>(call.sp())->ambientG;
-        f[1] = as<PktCacheForAsmFrame>(call.sp())->ambientB;
+        ambientGreen = as<PktCacheForAsmFrame>(call.sp())->ambientG;
+        ambientBlue = as<PktCacheForAsmFrame>(call.sp())->ambientB;
         call.write<uint32_t>(call.reg(cache) + 0x15c, 0);
-        call.write<uint32_t>(call.reg(cache) + 0x150, f[2]);
-        call.write<uint32_t>(call.reg(cache) + 0x154, f[0]);
-        call.write<uint32_t>(call.reg(cache) + 0x158, f[1]);
+        call.write<uint32_t>(call.reg(cache) + 0x150, ambientRed);
+        call.write<uint32_t>(call.reg(cache) + 0x154, ambientGreen);
+        call.write<uint32_t>(call.reg(cache) + 0x158, ambientBlue);
         if (call.callGuest(8, kFogGetTODFogValues, kTodFogValues)) return;
     todFogValues:
         call.move(a0, s0);

@@ -2562,6 +2562,9 @@ TMB_ROUTINE(0x164ba8, "rank34Players__FPiPf", calls, none)
     };
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &deathTotal = f[3]; // f3
+    uint32_t &killTerm = f[4]; // f4
+    uint32_t &damageTerm = f[5]; // f5
     const auto finish = [&] { call.close64(0x80, {{s3, 0x60}, {s2, 0x50}, {s1, 0x40}, {ra, 0x70}, {s0, 0x30}}); };
     switch (call.from)
     {
@@ -2669,7 +2672,7 @@ score:
     call.leave(a1, sdata->game);
     if (call.reg64(t4) == 0)
     {
-        f[5] = 0;
+        damageTerm = 0;
         call.leave(a2, call.reg(t1) << 2);
     }
     else
@@ -2697,7 +2700,7 @@ score:
                 const uint32_t asFloat = bozo::ps2f::fromInt(f0Value);
                 const uint32_t quotient = bozo::fdiv(ctx, asFloat, f[1]);
                 f[0] = asFloat;
-                f[5] = quotient;
+                damageTerm = quotient;
             }
             call.leave(v0, vehicle3);
             call.leave(v1, damageDealt2);
@@ -2706,7 +2709,7 @@ score:
     call.leave(a1, sdata->game);
     if (call.reg64(t3) == 0)
     {
-        f[4] = 0;
+        killTerm = 0;
          goto deathShare;
     }
     {
@@ -2730,7 +2733,7 @@ score:
             const uint32_t asFloat2 = bozo::ps2f::fromInt(f0Value2);
             const uint32_t quotient2 = bozo::fdiv(ctx, asFloat2, f[1]);
             f[0] = asFloat2;
-            f[4] = quotient2;
+            killTerm = quotient2;
         }
         call.leave(v0, vehicle4);
         call.leave(v1, kills3);
@@ -2740,14 +2743,14 @@ deathShare:
     if (call.reg64(t2) == 0)
     {
         f[2] = 0;
-        f[0] = bozo::fadd(ctx, f[5], f[4]);
+        f[0] = bozo::fadd(ctx, damageTerm, killTerm);
     }
     else
     {
         {
             const uint32_t deathsViewVehicles = call.reg(a0) + 0x1b3dd4u;
-            f[3] = call.reg(t2);
-            f[3] = bozo::ps2f::fromInt(f[3]);
+            deathTotal = call.reg(t2);
+            deathTotal = bozo::ps2f::fromInt(deathTotal);
             const uint32_t deathsViewVehicleAt = deathsViewVehicles + call.reg(a2);
             // type: deathsViewVehicleAt TheGame 0x1b3dd4
             viewVehicle5 = element<&TheGame::viewVehicle>(deathsViewVehicleAt);
@@ -2764,10 +2767,10 @@ deathShare:
             {
                 const uint32_t f0Value3 = deaths2;
                 const uint32_t asFloat3 = bozo::ps2f::fromInt(f0Value3);
-                const uint32_t quotient3 = bozo::fdiv(ctx, asFloat3, f[3]);
+                const uint32_t quotient3 = bozo::fdiv(ctx, asFloat3, deathTotal);
                 const uint32_t difference = bozo::fsub(ctx, 0x3f800000u, quotient3);
                 const uint32_t product = bozo::fmul(ctx, difference, 0x41200000u);
-                const uint32_t sum = bozo::fadd(ctx, f[5], f[4]);
+                const uint32_t sum = bozo::fadd(ctx, damageTerm, killTerm);
                 f[0] = sum;
                 f[1] = difference;
                 f[2] = product;

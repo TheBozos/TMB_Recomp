@@ -98,6 +98,8 @@ TMB_ROUTINE(0x136bc8, "grimSetLandingSpeed__7Vehicle", calls, none)
     uint32_t carIdSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &landingSpeed = f[0]; // f0
+    uint32_t &limit = f[1]; // f1
     switch (call.from)
     {
     case 0:
@@ -132,22 +134,22 @@ TMB_ROUTINE(0x136bc8, "grimSetLandingSpeed__7Vehicle", calls, none)
         return;
     }
     call.leave(at, kOne);
-    f[1] = kOne;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    limit = kOne;
+    bozo::fcompare(ctx, bozo::ps2f::lt(landingSpeed, limit));
     if (bozo::fcond(ctx))
-        f[0] = f[1];
+        landingSpeed = limit;
     else
     {
         call.leave(at, kThree);
-        f[1] = kThree;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        limit = kThree;
+        bozo::fcompare(ctx, bozo::ps2f::lt(limit, landingSpeed));
         if (bozo::fcond(ctx))
-            f[0] = f[1];
+            landingSpeed = limit;
     }
     call.leave(v0, 12);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, carIdSaved, 12u));
     call.leave(a0, call.reg(v0) + sym::grimLanding);
-    f[12] = f[0];
+    f[12] = landingSpeed;
     call.close64(0x20, {{ra, 0x10}, {s0, 0}});
     call.jumpGuest(kSetSpeed);
 }

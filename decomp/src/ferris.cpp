@@ -82,6 +82,7 @@ TMB_ROUTINE(0x12a3c8, "InitFerrisWheelAfter__11FerrisWheel", calls, none)
     uint32_t ferrisWheelSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &zero = f[20]; // f20
     switch (call.from)
     {
     case 0:
@@ -126,7 +127,7 @@ TMB_ROUTINE(0x12a3c8, "InitFerrisWheelAfter__11FerrisWheel", calls, none)
     {
         as<FerrisWheelInitFerrisWheelAfterFrame>(call.sp())->savedF20 = f[20];
         const uint64_t ferrisWheel = call.reg64(a0);
-        f[20] = 0;
+        zero = 0;
         const uint32_t ferrisWheelPlus32 = static_cast<uint32_t>(ferrisWheel) + 0x20;
         f[12] = 0u;
         as<FerrisWheel>(static_cast<uint32_t>(ferrisWheel))->running = 0;
@@ -141,9 +142,9 @@ TMB_ROUTINE(0x12a3c8, "InitFerrisWheelAfter__11FerrisWheel", calls, none)
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
 afterMathfSetFVector1:
     call.leave(a0, ferrisWheelSaved + 0x30);
-    f[12] = f[20];
-    f[13] = f[20];
-    f[14] = f[20];
+    f[12] = zero;
+    f[13] = zero;
+    f[14] = zero;
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
 afterMathfSetFVector2:
     {
@@ -205,7 +206,7 @@ afterMathfSetFVector6:
 afterMathfSetFVector7:
     {
         const uint32_t cs = as<FerrisWheel>(ferrisWheelSaved)->cs;
-        f[12] = f[20];
+        f[12] = zero;
         f[14] = 0x4019161au; // 2.39197f
         f[13] = f[12];
         const uint32_t vector5 = cs + 0x60;

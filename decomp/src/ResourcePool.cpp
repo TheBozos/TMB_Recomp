@@ -308,6 +308,7 @@ TMB_ROUTINE(0x153698, "_GLOBAL_$I$_10Pedestrian$s_animConfig", calls, none)
     uint32_t accessoryPool = call.reg(s4); // what s4 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &one = f[0]; // f0
     const auto finish = [&] { call.close64(0x60, {{ra, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}}); };
     switch (call.from)
     {
@@ -338,7 +339,7 @@ TMB_ROUTINE(0x153698, "_GLOBAL_$I$_10Pedestrian$s_animConfig", calls, none)
     {
         // Pedestrian_s_animConfig;
         f[1] = 0x3dcccccdu; // 0.1f
-        f[0] = 0x3f800000u;
+        one = 0x3f800000u;
         call.leave(at, 0x3f800000);
         call.leave(v0, sym::Pedestrian_s_animConfig.address);
         call.leave(v1, 0x18);
@@ -354,8 +355,8 @@ nextTriple:
         // type: v0 Pedestrian_s_animConfig
         as<Pedestrian_s_animConfig>(call.reg(v0) - 0x4)->turnScale = f[1];
         call.leave(v1, call.reg(v1) - 0x1);
-        as<Pedestrian_s_animConfig>(call.reg(v0))->turnScale = f[0];
-        as<Pedestrian_s_animConfig>(call.reg(v0))->animSpeed = f[0];
+        as<Pedestrian_s_animConfig>(call.reg(v0))->turnScale = one;
+        as<Pedestrian_s_animConfig>(call.reg(v0))->animSpeed = one;
         call.leave(v0, call.reg(v0) + 0xc);
         if (call.reg64(v1) == call.reg64(a2))
             break;

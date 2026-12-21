@@ -67,6 +67,7 @@ TMB_ROUTINE(0x2015c8, "bspPointTest__FP8_hierbspP8_fvector", calls, v0)
     constexpr uint32_t kFrame = 0x40, kF20 = 0x30;
     uint32_t bspNode = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
+    uint32_t &zero = f[20]; // f20
     switch (call.from)
     {
     case kNode: goto node;
@@ -78,10 +79,10 @@ TMB_ROUTINE(0x2015c8, "bspPointTest__FP8_hierbspP8_fvector", calls, v0)
     call.move(s1, a1);
     call.move(s0, a0);
     bspNode = call.reg(s0);
-    call.write<uint32_t>(call.sp() + kF20, f[20]);
+    call.write<uint32_t>(call.sp() + kF20, zero);
     if (call.reg64(s0) == 0)
         goto done;
-    f[20] = 0;
+    zero = 0;
     call.leave(a0, bspNode + 0x10);
 node:
     call.move(a1, s1);
@@ -89,7 +90,7 @@ node:
         return;
 tested:
     {
-        bozo::fcompare(call.ctx, bozo::ps2f::lt(f[0], f[20]));
+        bozo::fcompare(call.ctx, bozo::ps2f::lt(f[0], zero));
         const bool back = bozo::fcond(call.ctx);
         {
             const uint32_t isBack = back;
@@ -111,7 +112,7 @@ tested:
         }
     }
 done:
-    f[20] = call.read<uint32_t>(call.sp() + kF20);
+    zero = call.read<uint32_t>(call.sp() + kF20);
     call.close64(kFrame, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x2015c8, 0x2015f8u, 0x201600u);

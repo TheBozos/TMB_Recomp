@@ -73,6 +73,7 @@ TMB_ROUTINE(0x12d038, "forceFieldTakeHit__FP8_fvector", calls, none)
     uint32_t dataPage = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &negB = f[21]; // f21
     [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
     switch (call.from)
     {
@@ -179,7 +180,7 @@ TMB_ROUTINE(0x12d038, "forceFieldTakeHit__FP8_fvector", calls, none)
         f[20] = f[0];
         call.move(a0, sp);
         call.move(a1, sp);
-        f[21] = f[20] ^ 0x80000000;
+        negB = f[20] ^ 0x80000000;
         if (call.callGuest(8, kMathfDotProduct, kAfterDotOO)) return;
     afterDotOO:
         call.leave(at, 0x3f800000); // 1.0f
@@ -196,13 +197,13 @@ TMB_ROUTINE(0x12d038, "forceFieldTakeHit__FP8_fvector", calls, none)
         }
         if (bozo::fcond(ctx))
         {
-            f[1] = bozo::fadd(ctx, f[21], f[0]);
+            f[1] = bozo::fadd(ctx, negB, f[0]);
         }
         else
         {
             if (call.callGuest(8, kSqrtf, kAfterSqrtf)) return;
         afterSqrtf:
-            f[1] = bozo::fadd(ctx, f[21], f[0]);
+            f[1] = bozo::fadd(ctx, negB, f[0]);
         }
     scaleDir:
         f[2] = call.read<uint32_t>(dataPage - 0x3c60);
@@ -508,6 +509,10 @@ TMB_ROUTINE(0x12d1c0, "forceFieldUpdate__Fv", calls, none)
     uint32_t fxHandlesPage = call.reg(s4); // what s4 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &newScaleY = f[4]; // f4
+    uint32_t &newScaleX = f[5]; // f5
+    uint32_t &newScaleZ = f[6]; // f6
+    uint32_t &phase = f[21]; // f21
     [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
     switch (call.from)
     {
@@ -691,7 +696,7 @@ TMB_ROUTINE(0x12d1c0, "forceFieldUpdate__Fv", calls, none)
 phaseBoss1:
     c0_15 = 0x3e19999au; // 0.15f
     f[0] = c0_15;
-    f[21] = bozo::fmul(ctx, f[12], c0_15);
+    phase = bozo::fmul(ctx, f[12], c0_15);
     goto amplitude;
 phaseOther:
     call.leave(v1, call.reg(v0) >> 1);
@@ -718,7 +723,7 @@ phaseOther:
 phaseOtherScale:
     c0_314 = 0x3ea0c49cu; // 0.314f
     f[0] = c0_314;
-    f[21] = bozo::fmul(ctx, f[12], c0_314);
+    phase = bozo::fmul(ctx, f[12], c0_314);
 amplitude:
     f[12] = sdata->amplitude;
     call.leave(s2, 0x500000);
@@ -743,12 +748,12 @@ afterDpadd:
     if (call.callGuest(8, kDptofp, kAfterDptofp, {argIn64(a0, call.reg64(v0))})) return;
 afterDptofp:
     sdata->amplitude = f[0];
-    f[12] = f[21];
+    f[12] = phase;
     if (call.callGuest(8, kSinf, kAfterSinX)) return;
 afterSinX:
     c2_0944 = 0x40060a92u; // 2.0944f
     f[20] = f[0];
-    f[12] = bozo::fadd(ctx, f[21], c2_0944);
+    f[12] = bozo::fadd(ctx, phase, c2_0944);
     if (call.callGuest(8, kSinf, kAfterSinY)) return;
 afterSinY:
     {
@@ -774,20 +779,20 @@ afterSinY:
             f[0] = sum4;
             f[1] = sum5;
             f[2] = f2Value;
-            f[4] = product5;
-            f[5] = product4;
-            f[6] = product6;
+            newScaleY = product5;
+            newScaleX = product4;
+            newScaleZ = product6;
             f[20] = sum3;
         }
         call.leave(at, 0x3f800000);
         call.leave(v0, scaleAt);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[5], f[4]));
-    as<ForceFieldUpdateFrame>(call.sp())->scaleY = f[4];
-    as<ForceFieldUpdateFrame>(call.sp())->scaleZ = f[6];
+    bozo::fcompare(ctx, bozo::ps2f::lt(newScaleX, newScaleY));
+    as<ForceFieldUpdateFrame>(call.sp())->scaleY = newScaleY;
+    as<ForceFieldUpdateFrame>(call.sp())->scaleZ = newScaleZ;
     if (bozo::fcond(ctx))
     {
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[4], f[6]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(newScaleY, newScaleZ));
         f[1] = as<ForceFieldUpdateFrame>(call.sp())->scaleZ;
         if (bozo::fcond(ctx))
             goto byBoss;
@@ -796,7 +801,7 @@ afterSinY:
     else
     {
     xNotUnderY:
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[5], f[6]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(newScaleX, newScaleZ));
         f[1] = as<ForceFieldUpdateFrame>(call.sp())->scaleZ;
         if (bozo::fcond(ctx))
             goto byBoss;

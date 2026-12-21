@@ -530,6 +530,8 @@ TMB_ROUTINE(0x1fc8d0, "informProgressBar__Ff", calls, none)
     };
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &partSum = f[2]; // f2
+    uint32_t &fraction = f[3]; // f3
     [[maybe_unused]] uint8_t *const rdram = call.ram;
     [[maybe_unused]] Runtime *const rt = call.rt;
     switch (call.from)
@@ -557,13 +559,13 @@ TMB_ROUTINE(0x1fc8d0, "informProgressBar__Ff", calls, none)
     }
     call.leave(at, 0x3f800000); // 1.0f
     f[0] = 0x3f800000u;
-    f[3] = f[12];
-    f[2] = 0;
+    fraction = f[12];
+    partSum = 0;
     bozo::fcompare(ctx, bozo::ps2f::lt(0x3f800000u, f[12]));
     call.leave(t2, 0);
     if (bozo::fcond(ctx))
     {
-        f[3] = 0x3f800000u;
+        fraction = 0x3f800000u;
     }
 clamped:
     gOkToDrawProgressBar = sdata->gOkToDrawProgressBar;
@@ -627,7 +629,7 @@ parts:
             f[0] = partWeight;
             call.leave(a1, call.reg(a1) - 0x1);
             call.leave(v1, call.reg(v1) + 4);
-            f[2] = bozo::fadd(ctx, f[2], partWeight);
+            partSum = bozo::fadd(ctx, partSum, partWeight);
             if (call.reg64(a1) == 0)
                 break;
             if (call.checkpoint(32, kPart)) return;
@@ -655,13 +657,13 @@ divided:
         const uint32_t currentPartAt = partOffset + call.reg(a2);
         {
             const uint32_t partWeight2 = element<&GameBss::partWeight>(currentPartAt);
-            const uint32_t product = bozo::fmul(ctx, f[3], partWeight2);
-            const uint32_t sum = bozo::fadd(ctx, f[2], product);
+            const uint32_t product = bozo::fmul(ctx, fraction, partWeight2);
+            const uint32_t sum = bozo::fadd(ctx, partSum, product);
             const uint32_t product2 = bozo::fmul(ctx, sum, asFloat);
             asInt = bozo::ps2f::toInt(product2);
             f[0] = asInt;
             f[1] = product2;
-            f[2] = sum;
+            partSum = sum;
         }
         const uint32_t partProgress = asInt;
         const uint32_t progressWeight = call.reg(t2) + partProgress;

@@ -1056,6 +1056,8 @@ TMB_ROUTINE(0x1d4960, "hierLod__FP8_hierlodfPP9_hierheadP10_hierstackP14_hiersta
     constexpr uint32_t kFrame = 0x10, kOne = 0x3f800000, kHalf = 0x3f000000;
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &farDist = f[2]; // f2
+    uint32_t &distance = f[3]; // f3
     switch (call.from)
     {
     case kLevel:
@@ -1069,7 +1071,7 @@ TMB_ROUTINE(0x1d4960, "hierLod__FP8_hierlodfPP9_hierheadP10_hierstackP14_hiersta
     {
         const uint64_t hierlod2 = call.reg64(a0);
         const uint64_t stack2 = call.reg64(a2);
-        f[3] = f[12];
+        distance = f[12];
         const uint64_t next = call.reg64(a1);
         levelCount = as<hierlod>(static_cast<uint32_t>(hierlod2))->levelCount;
         call.leave(a2, 0);
@@ -1086,8 +1088,8 @@ level:
     {
         call.leave(v0, call.reg(v1) + call.reg(a0));
         // type: v0 hierlod 0x24
-        f[2] = std::bit_cast<uint32_t>(as<hierlod>(call.reg(v0) - 0x24)->levelRangeSq);
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[2]));
+        farDist = std::bit_cast<uint32_t>(as<hierlod>(call.reg(v0) - 0x24)->levelRangeSq);
+        bozo::fcompare(ctx, bozo::ps2f::lt(distance, farDist));
         const bool within = bozo::fcond(ctx);
         call.leave(t0, call.reg(a3) + 0x28);
         if (!within)
@@ -1119,16 +1121,16 @@ level:
         call.leave(v0, 1);
         if (!positive)
             goto finish;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[3]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], distance));
         const bool past = bozo::fcond(ctx);
         call.leave(v1, call.reg(a2) + 1);
         if (!past)
             goto finish;
-        difference = bozo::fsub(ctx, f[2], f[1]);
+        difference = bozo::fsub(ctx, farDist, f[1]);
         f[0] = difference;
         call.leave(at, kOne);
         f[12] = kOne;
-        difference2 = bozo::fsub(ctx, f[3], f[1]);
+        difference2 = bozo::fsub(ctx, distance, f[1]);
         call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(t1)));
         quotient = bozo::fdiv(ctx, difference2, difference);
         fade = bozo::fsub(ctx, f[12], quotient);
@@ -1524,6 +1526,7 @@ TMB_ROUTINE(0x1d3ec8, "hierAnimTransNode", calls, v0)
     uint32_t intCell = call.reg(s3); // what s3 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &firstAngle = f[2]; // f2
     const auto close = [&] { call.close64(0xa0, {{ra, 0x90}, {s3, 0x80}, {s2, 0x70}, {s1, 0x60}, {s0, 0x50}}); };
     const auto translate = [&] { call.leave(a0, call.reg(s2) + 0x30); };
     switch (call.from)
@@ -1611,15 +1614,15 @@ TMB_ROUTINE(0x1d3ec8, "hierAnimTransNode", calls, v0)
                 call.leave(v1, animChannelArray);
             }
         }
-        f[2] = std::bit_cast<uint32_t>(as<animtransform>(node)->angle0);
+        firstAngle = std::bit_cast<uint32_t>(as<animtransform>(node)->angle0);
         call.move(a0, s2);
         f[1] = std::bit_cast<uint32_t>(as<animtransform>(node)->angle1);
         call.move(a1, sp);
         f[0] = std::bit_cast<uint32_t>(as<animtransform>(node)->angle2);
-        f[2] ^= 0x80000000u;
+        firstAngle ^= 0x80000000u;
         f[1] ^= 0x80000000u;
         f[0] ^= 0x80000000u;
-        as<HierAnimTransNodeFrame>(call.sp())->angle0 = f[2];
+        as<HierAnimTransNodeFrame>(call.sp())->angle0 = firstAngle;
         as<HierAnimTransNodeFrame>(call.sp())->angle1 = f[1];
         as<HierAnimTransNodeFrame>(call.sp())->angle2 = f[0];
         if (call.callGuest(8, kRotMatrixPRH, kRotated))
@@ -3110,6 +3113,7 @@ TMB_ROUTINE(0x1d45c8, "hierScaleNode", calls, none)
     };
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &one = f[20]; // f20
     switch (call.from)
     {
     case 0:
@@ -3177,7 +3181,7 @@ TMB_ROUTINE(0x1d45c8, "hierScaleNode", calls, none)
     if (call.reg64(v0) != 0)
     {
         {
-            f[20] = 0x3f800000u;
+            one = 0x3f800000u;
             const uint64_t matrix = call.reg64(sp);
             call.leave(at, 0x3f800000);
             if (call.callGuest(8, kMathfUnitMatrix, kUnit, {argIn64(a0, matrix)})) return;
@@ -3202,10 +3206,10 @@ TMB_ROUTINE(0x1d45c8, "hierScaleNode", calls, none)
         {
             const uint32_t f6Value = std::bit_cast<uint32_t>(as<hierscale>(call.reg(node))->scaleY);
             const uint32_t f7Value = std::bit_cast<uint32_t>(as<hierscale>(call.reg(node))->scaleZ);
-            const uint32_t quotient = bozo::fdiv(ctx, f[20], f[8]);
-            const uint32_t quotient2 = bozo::fdiv(ctx, f[20], f6Value);
+            const uint32_t quotient = bozo::fdiv(ctx, one, f[8]);
+            const uint32_t quotient2 = bozo::fdiv(ctx, one, f6Value);
             const uint32_t f3Value = std::bit_cast<uint32_t>(as<hierscale>(call.reg(node))->offsetX);
-            const uint32_t quotient3 = bozo::fdiv(ctx, f[20], f7Value);
+            const uint32_t quotient3 = bozo::fdiv(ctx, one, f7Value);
             const uint32_t f4Value = std::bit_cast<uint32_t>(as<hierscale>(call.reg(node))->offsetY);
             const uint32_t f5Value = std::bit_cast<uint32_t>(as<hierscale>(call.reg(node))->offsetZ);
             const uint32_t eyeOffsetX2 = as<HierScaleNodeFrame>(call.sp())->eyeOffsetX;
@@ -3298,9 +3302,9 @@ TMB_ROUTINE(0x1d45c8, "hierScaleNode", calls, none)
         {
             const uint32_t f1Value = std::bit_cast<uint32_t>(as<hierscale>(call.reg(node))->scaleX);
             const uint32_t f2Value = std::bit_cast<uint32_t>(as<hierscale>(call.reg(node))->scaleY);
-            const uint32_t quotient4 = bozo::fdiv(ctx, f[20], f[0]);
-            const uint32_t quotient5 = bozo::fdiv(ctx, f[20], f1Value);
-            const uint32_t quotient6 = bozo::fdiv(ctx, f[20], f2Value);
+            const uint32_t quotient4 = bozo::fdiv(ctx, one, f[0]);
+            const uint32_t quotient5 = bozo::fdiv(ctx, one, f1Value);
+            const uint32_t quotient6 = bozo::fdiv(ctx, one, f2Value);
             as<HierScaleNodeFrame>(call.sp())->scaleZ = quotient4;
             as<HierScaleNodeFrame>(call.sp())->scaleX = quotient5;
             as<HierScaleNodeFrame>(call.sp())->scaleY = quotient6;

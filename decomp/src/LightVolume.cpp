@@ -232,6 +232,8 @@ TMB_ROUTINE(0x1d9c30, "setColor__FP16_hierlightvolumeP8_fvectorP14ColorUnionType
     uint32_t texelBase = call.reg(s4); // what s4 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &one = f[7]; // f7
+    uint32_t &sampleY = f[21]; // f21
     [[maybe_unused]] uint8_t *const rdram = call.ram;
     [[maybe_unused]] Runtime *const rt = call.rt;
     switch (call.from)
@@ -373,7 +375,7 @@ afterTransform:
     }
     call.leave(s5, call.sp() + offsetof(SetColorFrame, texels));
     f[0] = f[2];
-    f[21] = f[1];
+    sampleY = f[1];
     call.leave(a2, 0);
     call.leave(t1, call.sp() + offsetof(SetColorFrame, column0));
     call.leave(t2, 4);
@@ -481,13 +483,13 @@ afterDpsub2:
     if (call.callGuest(8, kDptofp, kAfterDptofp1, {argIn64(a0, call.reg64(v0))})) return;
 afterDptofp1:
     f[22] = f[0];
-    asInt4 = bozo::ps2f::toInt(f[21]);
+    asInt4 = bozo::ps2f::toInt(sampleY);
     f[0] = asInt4;
     call.leave(v0, asInt4);
     {
         const uint32_t f12Value2 = asInt4;
         const uint32_t asFloat6 = bozo::ps2f::fromInt(f12Value2);
-        const uint32_t difference4 = bozo::fsub(ctx, f[21], asFloat6);
+        const uint32_t difference4 = bozo::fsub(ctx, sampleY, asFloat6);
         const uint32_t difference5 = bozo::fsub(ctx, difference4, f[20]);
         f[12] = difference5;
     }
@@ -514,7 +516,7 @@ afterDptofp2:
     {
         f[2] = 0;
         f[3] = f[0];
-        f[7] = 0x3f800000u;
+        one = 0x3f800000u;
         const uint64_t s5Value = call.reg64(s5);
         f[4] = 0u;
         f[5] = 0u;
@@ -528,7 +530,7 @@ blendTexel:
     f[1] = f[22];
     if (call.reg64(v0) != 0)
     {
-        f[1] = bozo::fsub(ctx, f[7], f[1]);
+        f[1] = bozo::fsub(ctx, one, f[1]);
     }
     call.leave64(v0, call.reg64(a1) & 0x2ull);
     if (call.reg64(v0) == 0)
@@ -537,7 +539,7 @@ blendTexel:
     }
     else
     {
-        difference6 = bozo::fsub(ctx, f[7], f[3]);
+        difference6 = bozo::fsub(ctx, one, f[3]);
         f[0] = difference6;
         f[1] = bozo::fmul(ctx, f[1], difference6);
     }

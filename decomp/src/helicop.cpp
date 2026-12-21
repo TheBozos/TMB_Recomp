@@ -57,6 +57,7 @@ TMB_ROUTINE(0x1394f8, "GetHeading__10HelicopterP8_fvectorT1", calls, f0)
     constexpr uint32_t kTinyY = 0x3c23d70a /* 0.01f */;
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &bearing = f[0]; // f0
     switch (call.from)
     {
     case 0:
@@ -72,7 +73,7 @@ TMB_ROUTINE(0x1394f8, "GetHeading__10HelicopterP8_fvectorT1", calls, f0)
             const uint32_t f0Value2 = std::bit_cast<uint32_t>(as<FVector>(from)->x);
             bozo::fcompare(ctx, bozo::ps2f::eq(difference, 0u));
             const uint32_t difference2 = bozo::fsub(ctx, f1Value, f0Value2);
-            f[0] = f0Value2;
+            bearing = f0Value2;
             f[1] = f1Value;
             f[2] = f2Value;
             f[3] = 0u;
@@ -86,12 +87,12 @@ TMB_ROUTINE(0x1394f8, "GetHeading__10HelicopterP8_fvectorT1", calls, f0)
         [[fallthrough]];
     }
     case kTurned:
-        as<HelicopterGetHeadingFrame>(call.sp())->heading = f[0];
+        as<HelicopterGetHeadingFrame>(call.sp())->heading = bearing;
         if (call.callGuest(8, kBoundFAngle, kBounded, {argIn(a0, call.sp())}))
             return;
         [[fallthrough]];
     case kBounded:
-        f[0] = as<HelicopterGetHeadingFrame>(call.sp())->heading;
+        bearing = as<HelicopterGetHeadingFrame>(call.sp())->heading;
         break;
     default:
         break;
@@ -341,6 +342,7 @@ TMB_ROUTINE(0x138eb8, "GetClosestPlayer__10Helicopter", calls, none)
     uint32_t kGamePageSaved = call.reg(s4); // what s4 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &playerDistance = f[0]; // f0
     const auto more = [&] { return static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(s3)); };
     const auto measure = [&](uint32_t site) {
         // type: s1 Helicopter
@@ -397,7 +399,7 @@ TMB_ROUTINE(0x138eb8, "GetClosestPlayer__10Helicopter", calls, none)
             return;
     }
 firstMeasured:
-    as<Helicopter>(self)->closestPlayerDist = f[0];
+    as<Helicopter>(self)->closestPlayerDist = playerDistance;
     call.leave(s2, 1);
     index = call.reg(s2);
 compare:
@@ -436,10 +438,10 @@ next:
         if (measure(kMeasured))
             return;
     measured:
-        closestPlayerDist = f[0];
+        closestPlayerDist = playerDistance;
         f[1] = closestPlayerDist;
         closestPlayerDist2 = as<Helicopter>(self)->closestPlayerDist;
-        f[0] = closestPlayerDist2;
+        playerDistance = closestPlayerDist2;
         bozo::fcompare(ctx, bozo::ps2f::lt(closestPlayerDist, closestPlayerDist2));
         call.leave(s2, index + 1);
         index = call.reg(s2);
@@ -1097,6 +1099,7 @@ TMB_ROUTINE(0x139250, "UpdateDeath__10Helicopter", calls, none)
     uint32_t helicopter = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &zeroSpeed = f[20]; // f20
     const auto k = [&](int16_t offset) { return call.read<uint32_t>(call.gpRelative(offset)); };
     const auto finish = [&] {
         call.close64(0, {{ra, 0x20}, {s0, 0x10}});
@@ -1149,15 +1152,15 @@ TMB_ROUTINE(0x139250, "UpdateDeath__10Helicopter", calls, none)
     case kRotated:
         call.write<uint32_t>(helicopter + 0x30, 0);
         f[12] = as<Helicopter>(helicopter)->speed;
-        f[20] = call.read<uint32_t>(helicopter + 0x30);
+        zeroSpeed = call.read<uint32_t>(helicopter + 0x30);
         f[14] = k(kEaseRate);
         f[15] = k(kEaseMin);
-        f[13] = f[20];
+        f[13] = zeroSpeed;
         if (call.callGuest(8, kSmoothEase, kEased))
             return;
         [[fallthrough]];
     case kEased:
-        as<Helicopter>(helicopter)->climbRate = f[20];
+        as<Helicopter>(helicopter)->climbRate = zeroSpeed;
         call.leave(a0, helicopter + 0x50);
         as<Helicopter>(helicopter)->speed = f[0];
         if (call.callGuest(8, kMulTransVec, kTransformed, {argIn(a1, helicopter + 0x30), argIn(a2, call.sp())}))
@@ -1178,7 +1181,7 @@ TMB_ROUTINE(0x139250, "UpdateDeath__10Helicopter", calls, none)
         if (timer != 60)
             return finish();
         const uint32_t object = as<Helicopter>(helicopter)->model;
-        f[12] = f[20];
+        f[12] = zeroSpeed;
         call.leave(a0, sdata->game);
         f[13] = f[21];
         call.leave(a3, object + 0x60);
@@ -1252,11 +1255,12 @@ TMB_ROUTINE(0x139390, "Regen__10Helicopter", calls, none)
     uint32_t helicopter = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &zeroX = f[12]; // f12
     const auto zeroes = [&](uint32_t vector, uint32_t site) {
         call.leave(a0, vector);
-        f[12] = f[20];
-        f[13] = f[12];
-        f[14] = f[12];
+        zeroX = f[20];
+        f[13] = zeroX;
+        f[14] = zeroX;
         return call.callGuest(8, kSetFVector, site);
     };
     const auto finish = [&] {
@@ -1626,6 +1630,7 @@ TMB_ROUTINE(0x137d78, "InitHelisBefore__11Helicopters", calls, none)
     uint32_t selfSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &zero = f[20]; // f20
     switch (call.from)
     {
     case 0:
@@ -1673,7 +1678,7 @@ TMB_ROUTINE(0x137d78, "InitHelisBefore__11Helicopters", calls, none)
         as<HelicoptersInitHelisBeforeFrame>(sp)->savedF20 = f[20];
         call.open64(0, {{ra, 0x90}});
         as<Helicopters>(self)->active = 1;
-        f[20] = 0;
+        zero = 0;
         f[23] = k40;
         f[22] = k50;
         call.leave(at, k20);
@@ -1688,11 +1693,11 @@ nextHeli:
         as<Helicopter>(heli)->health = 3;
         call.move(a0, s2);
         as<Helicopter>(heli)->dying = std::bit_cast<int8_t>(static_cast<uint8_t>(0));
-        f[12] = f[20];
+        f[12] = zero;
         as<Helicopter>(heli)->deathTimer = 0;
-        f[13] = f[20];
+        f[13] = zero;
         as<Helicopter>(heli)->attackCooldown = 0;
-        f[14] = f[20];
+        f[14] = zero;
         as<Helicopter>(heli)->attackTimer = 0;
         as<Helicopter>(heli)->tooLow = 0;
         as<Helicopter>(heli)->model = 0;
@@ -2704,6 +2709,7 @@ TMB_ROUTINE(0x138980, "UpdateTrans__10Helicopter", calls, none)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &frameScale = f[22]; // f22
     [[maybe_unused]] uint8_t *const rdram = call.ram;
     [[maybe_unused]] Runtime *const rt = call.rt;
     switch (call.from)
@@ -2799,8 +2805,8 @@ rated:
     lo = ctx->lo;
     call.leave64(v1, lo);
     call.leave64(a2, bozo::mult(ctx->hi, ctx->lo, previousPoint, remaining));
-    f[22] = static_cast<uint32_t>(lo);
-    f[22] = bozo::ps2f::fromInt(f[22]);
+    frameScale = static_cast<uint32_t>(lo);
+    frameScale = bozo::ps2f::fromInt(frameScale);
     if (call.callGuest(8, kMathfSubVector, kOffset, {argIn(a2, points + call.reg(a2))})) return;
 offset:
     if (call.callGuest(8, kMathfDotProduct, kProgress, {argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(s2))})) return;
@@ -2819,7 +2825,7 @@ progress:
     {
         const uint32_t heliPoint = as<Helicopter>(self)->points;
         // type: heliPoint HeliPoint
-        product9 = bozo::fmul(ctx, speed, f[22]);
+        product9 = bozo::fmul(ctx, speed, frameScale);
         const uint32_t heliPoint4 = call.reg(a2) + heliPoint;
         f[5] = 0x40a00000u;
         difference5 = bozo::fsub(ctx, 0x3f800000u, quotient);
@@ -3116,7 +3122,7 @@ climb:
     f[12] = as<Helicopter>(self)->speed;
     if (call.callGuest(8, kMathfScaleVector, kVelocity)) return;
 velocity:
-    f[12] = f[22];
+    f[12] = frameScale;
     if (call.callGuest(8, kMathfScaleVector, kVelocityScaled, {argIn64(a0, call.reg64(sp)), argIn64(a1, call.reg64(sp))})) return;
 velocityScaled:
     {

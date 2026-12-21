@@ -169,6 +169,8 @@ TMB_ROUTINE(0x112378, "Spawn__7BurnManP7Vehicle", calls, none)
     uint32_t wordSaved = call.reg(s6); // what s6 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &zero = f[20]; // f20
+    uint32_t &height = f[21]; // f21
     switch (call.from)
     {
     case 0:
@@ -231,10 +233,10 @@ TMB_ROUTINE(0x112378, "Spawn__7BurnManP7Vehicle", calls, none)
     }
     if (call.callGuest(8, kHdHatTest, kAfterHdHatTest)) return;
 afterHdHatTest:
-    f[21] = f[0];
+    height = f[0];
     call.leave(at, 0x41200000); // 10.0f
     f[0] = 0x41200000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[21], 0x41200000u));
+    bozo::fcompare(ctx, bozo::ps2f::lt(height, 0x41200000u));
     call.leave64(ra, as<BurnManSpawnFrame>(call.sp())->savedRa);
     if (!bozo::fcond(ctx))
         goto tooHigh;
@@ -259,7 +261,7 @@ afterAllocPedDbId:
         if (call.callGuest(8, kHierSetCsDrawMe, kAfterHierSetCsDrawMe, {argIn64(a0, call.reg64(s6)), argIn(a1, 1)})) return;
     afterHierSetCsDrawMe:
         {
-            f[20] = 0;
+            zero = 0;
             as<HierCsPool>(wordSaved)->collideMe = call.reg(s1);
             const uint32_t offsetAt = call.sp() + offsetof(BurnManSpawnFrame, offsetX);
             f[12] = 0x3f800000u;
@@ -278,11 +280,11 @@ afterAllocPedDbId:
             const uint32_t targetAt = self + 0x20;
             const uint32_t vehicle = fieldAt<&BurnMan::vehicle>(self + 0x34);
             const uint64_t angles2 = call.reg64(s4);
-            as<HierCsPool>(wordSaved)->pitch = f[20];
+            as<HierCsPool>(wordSaved)->pitch = zero;
             const uint32_t angles3 = wordSaved + 0x60;
             const uint32_t cs2 = as<Vehicle>(vehicle)->cs;
             const uint32_t wordSavedPlus16 = wordSaved + 0x10;
-            as<HierCsPool>(wordSaved)->roll = f[20];
+            as<HierCsPool>(wordSaved)->roll = zero;
             fieldAt<&BurnMan::fireFx>(self + 0x1c) = call.reg(v0);
             yaw = as<HierCsPool>(cs2)->yaw;
             f[0] = yaw;
@@ -342,9 +344,9 @@ afterAllocPedDbId:
             const uint64_t out = call.reg64(s2);
             {
                 const uint32_t bodyWidth = as<Vehicle>(vehicle4)->bodyWidth;
-                as<BurnManSpawnFrame>(call.sp())->offsetY = f[20];
+                as<BurnManSpawnFrame>(call.sp())->offsetY = zero;
                 const uint32_t f0Value = bodyWidth ^ 0x80000000;
-                as<BurnManSpawnFrame>(call.sp())->headingOrOffsetZ = f[20];
+                as<BurnManSpawnFrame>(call.sp())->headingOrOffsetZ = zero;
                 const uint32_t product = bozo::fmul(ctx, f0Value, 0x3f000000u);
                 as<BurnManSpawnFrame>(call.sp())->offsetX = product;
                 f[0] = product;
@@ -369,14 +371,14 @@ afterAllocPedDbId:
         {
             positionZ = as<HierCsPool>(wordSaved)->positionZ;
             const uint32_t ped2 = fieldAt<&BurnMan::ped>(self + 0x30);
-            positionZ2 = bozo::fsub(ctx, positionZ, f[21]);
+            positionZ2 = bozo::fsub(ctx, positionZ, height);
             f[0] = positionZ2;
             speed = 0x3ecccccdu; // 0.4f
             f[1] = speed;
             f[12] = 0x3fc00000u;
             const uint32_t handle = ped2 + 0x34;
             as<HierCsPool>(wordSaved)->positionZ = positionZ2;
-            fieldAt<&BurnMan::fallTime>(self + 0x38) = f[20];
+            fieldAt<&BurnMan::fallTime>(self + 0x38) = zero;
             fieldAt<&BurnMan::speed>(self + 0x44) = speed;
             call.leave(at, 0x3fc00000);
             if (call.callGuest(8, kAnimationSetSpeed, kAfterAnimationSetSpeed, {argIn(a0, handle)})) return;
@@ -443,6 +445,7 @@ TMB_ROUTINE(0x1125d0, "SpawnLoc__7BurnManP7VehicleP8_fvector", calls, none)
     uint32_t csSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &zero = f[20]; // f20
     switch (call.from)
     {
     case 0:
@@ -514,7 +517,7 @@ afterAllocPedDbId:
         if (call.callGuest(8, kHierSetCsDrawMe, kAfterHierSetCsDrawMe, {argIn64(a0, call.reg64(s3)), argIn(a1, 1)})) return;
     afterHierSetCsDrawMe:
         {
-            f[20] = 0;
+            zero = 0;
             as<HierCsPool>(csSaved)->collideMe = call.reg(s1);
             const uint64_t fxPosition = call.reg64(sp);
             f[12] = 0x3f800000u;
@@ -524,11 +527,11 @@ afterAllocPedDbId:
         }
     afterParticleCreateFx:
         call.leave(s1, burnManSaved + 0x20);
-        as<HierCsPool>(csSaved)->pitch = f[20];
+        as<HierCsPool>(csSaved)->pitch = zero;
         call.leave(a0, csSaved + 0x20);
-        as<HierCsPool>(csSaved)->roll = f[20];
+        as<HierCsPool>(csSaved)->roll = zero;
         call.leave(a1, csSaved + 0x60);
-        as<HierCsPool>(csSaved)->yaw = f[20];
+        as<HierCsPool>(csSaved)->yaw = zero;
         as<BurnMan>(burnManSaved)->fireFx = call.reg(v0);
         if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
     afterMathfRotMatrixRPH:
@@ -572,7 +575,7 @@ afterAllocPedDbId:
             const uint32_t ped = as<BurnMan>(burnManSaved)->ped;
             speed = 0x3ecccccdu; // 0.4f
             f[0] = speed;
-            as<BurnMan>(burnManSaved)->fallTime = f[20];
+            as<BurnMan>(burnManSaved)->fallTime = zero;
             const uint32_t handle = ped + 0x34;
             f[12] = 0x3fc00000u;
             as<BurnMan>(burnManSaved)->speed = speed;
@@ -623,6 +626,7 @@ TMB_ROUTINE(0x112750, "Update__7BurnMan", calls, none)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &fieldCount = f[1]; // f1
     switch (call.from)
     {
     case 0:
@@ -697,9 +701,9 @@ screamUpdated:
     call.leave(v0, fieldAt<&BurnMan::active>(self));
     goto checkDone;
 noPed:
-    f[1] = call.reg(v1);
-    asFloat = bozo::ps2f::fromInt(f[1]);
-    f[1] = asFloat;
+    fieldCount = call.reg(v1);
+    asFloat = bozo::ps2f::fromInt(fieldCount);
+    fieldCount = asFloat;
     call.leave(at, 0x41f00000); // 30.0f
     f[0] = 0x41f00000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(asFloat, 0x41f00000u));

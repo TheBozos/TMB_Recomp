@@ -1532,6 +1532,7 @@ TMB_ROUTINE(0x1fccb8, "viewUpdate__Fi", calls, none)
     uint32_t viewCurViewSaved = call.reg(fp); // what fp holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &keepShare = f[20]; // f20
     switch (call.from)
     {
     case 0:
@@ -1843,7 +1844,7 @@ packetSet:
         // s_viewAmbientVolRed;
         // s_viewAmbientVolGreen;
         difference5 = bozo::fsub(ctx, 0x3f800000u, s_viewAmbientVolBlend);
-        f[20] = difference5;
+        keepShare = difference5;
         const uint32_t volRedAt = viewWordOffset + sym::s_viewAmbientVolRed.address;
         // s_viewAmbientVolBlue;
         const uint32_t volGreenAt = viewWordOffset + sym::s_viewAmbientVolGreen.address;
@@ -1932,10 +1933,10 @@ haveTodAmbient:
         const uint32_t viewTODAmbientGreen = sdata->viewTODAmbientGreen;
         const uint32_t product24 = bozo::fmul(ctx, s_viewAmbientVolBlend2, s_viewAmbientVolGreen2);
         const uint32_t viewTODAmbientBlue = sdata->viewTODAmbientBlue;
-        const uint32_t product25 = bozo::fmul(ctx, viewTODAmbientRed, f[20]);
-        const uint32_t product26 = bozo::fmul(ctx, viewTODAmbientGreen, f[20]);
+        const uint32_t product25 = bozo::fmul(ctx, viewTODAmbientRed, keepShare);
+        const uint32_t product26 = bozo::fmul(ctx, viewTODAmbientGreen, keepShare);
         element<&GameData::s_viewAmbientVolBlend>(cs) = 0;
-        const uint32_t product27 = bozo::fmul(ctx, viewTODAmbientBlue, f[20]);
+        const uint32_t product27 = bozo::fmul(ctx, viewTODAmbientBlue, keepShare);
         f[0] = product27;
         f[1] = product24;
         f[2] = product25;
@@ -2156,6 +2157,8 @@ TMB_ROUTINE(0x1fd428, "viewSetSkyTrans__FP8_fvectori", calls, none)
     uint32_t fvector = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &posZ = f[0]; // f0
+    uint32_t &posY = f[1]; // f1
     switch (call.from)
     {
     case 0:
@@ -2191,10 +2194,10 @@ TMB_ROUTINE(0x1fd428, "viewSetSkyTrans__FP8_fvectori", calls, none)
         positionX = as<HierCsPool>(fvector - 0x10)->positionX;
         as<HierCsPool>(worldCtx2)->positionX = positionX;
         positionY = as<HierCsPool>(fvector - 0x10)->positionY;
-        f[1] = positionY;
+        posY = positionY;
         as<HierCsPool>(worldCtx2)->positionY = positionY;
         positionZ = as<HierCsPool>(fvector - 0x10)->positionZ;
-        f[0] = positionZ;
+        posZ = positionZ;
         as<HierCsPool>(worldCtx2)->positionZ = positionZ;
         if (call.callGuest(8, kViewGameIsInRearViewMode, kRear1)) return;
     rear1:
@@ -2214,10 +2217,10 @@ TMB_ROUTINE(0x1fd428, "viewSetSkyTrans__FP8_fvectori", calls, none)
         worldCtx = element<&GameData::worldCtx>(worldCtxBase + 0xf4);
         as<HierCsPool>(worldCtx)->positionX = positionX2;
         positionY2 = as<HierCsPool>(fvector - 0x10)->positionY;
-        f[1] = positionY2;
+        posY = positionY2;
         as<HierCsPool>(worldCtx)->positionY = positionY2;
         positionZ2 = as<HierCsPool>(fvector - 0x10)->positionZ;
-        f[0] = positionZ2;
+        posZ = positionZ2;
         as<HierCsPool>(worldCtx)->positionZ = positionZ2;
     }
     call.leave(v0, 0xf0);
@@ -2240,10 +2243,10 @@ secondBase:
         positionX3 = as<HierCsPool>(fvector - 0x10)->positionX;
         as<HierCsPool>(call.reg(v0))->positionX = positionX3;
         positionY3 = as<HierCsPool>(fvector - 0x10)->positionY;
-        f[1] = positionY3;
+        posY = positionY3;
         as<HierCsPool>(call.reg(v0))->positionY = positionY3;
         positionZ3 = as<HierCsPool>(fvector - 0x10)->positionZ;
-        f[0] = positionZ3;
+        posZ = positionZ3;
         as<HierCsPool>(call.reg(v0))->positionZ = positionZ3;
         if (call.callGuest(8, kViewGameIsInRearViewMode, kRear2)) return;
     rear2:
@@ -2263,10 +2266,10 @@ secondBase:
                     const uint32_t worldCtx4 = element<&GameData::worldCtx>(worldCtxBase + 0xf8);
                     as<HierCsPool>(worldCtx4)->positionX = positionX4;
                     positionY4 = as<HierCsPool>(fvector - 0x10)->positionY;
-                    f[1] = positionY4;
+                    posY = positionY4;
                     as<HierCsPool>(worldCtx4)->positionY = positionY4;
                     positionZ4 = as<HierCsPool>(fvector - 0x10)->positionZ;
-                    f[0] = positionZ4;
+                    posZ = positionZ4;
                     as<HierCsPool>(worldCtx4)->positionZ = positionZ4;
                     call.leave(v0, 0xf0);
                 }
@@ -2289,10 +2292,10 @@ thirdBase:
         positionX5 = as<HierCsPool>(fvector - 0x10)->positionX;
         as<HierCsPool>(worldCtx5)->positionX = positionX5;
         positionY5 = as<HierCsPool>(fvector - 0x10)->positionY;
-        f[1] = positionY5;
+        posY = positionY5;
         as<HierCsPool>(worldCtx5)->positionY = positionY5;
         positionZ5 = as<HierCsPool>(fvector - 0x10)->positionZ;
-        f[0] = positionZ5;
+        posZ = positionZ5;
         as<HierCsPool>(worldCtx5)->positionZ = positionZ5;
         if (call.callGuest(8, kViewGameIsInRearViewMode, kRear3)) return;
     rear3:
@@ -2307,10 +2310,10 @@ thirdBase:
                 const uint32_t worldCtx6 = element<&GameData::worldCtx>(worldCtxBase + 0xfc);
                 as<HierCsPool>(worldCtx6)->positionX = positionX6;
                 positionY6 = as<HierCsPool>(fvector - 0x10)->positionY;
-                f[1] = positionY6;
+                posY = positionY6;
                 as<HierCsPool>(worldCtx6)->positionY = positionY6;
                 positionZ6 = as<HierCsPool>(fvector - 0x10)->positionZ;
-                f[0] = positionZ6;
+                posZ = positionZ6;
                 as<HierCsPool>(worldCtx6)->positionZ = positionZ6;
                 const uint64_t savedRa2 = as<ViewSetSkyTransFrame>(call.sp())->savedRa;
                 call.leave(v0, worldCtx6);
@@ -2350,6 +2353,7 @@ TMB_ROUTINE(0x1fdc90, "viewSetRearViewPos__FP3_csif", calls, none)
     uint32_t hierCsPool = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &rearDistance = f[20]; // f20
     switch (call.from)
     {
     case 0:
@@ -2369,7 +2373,7 @@ TMB_ROUTINE(0x1fdc90, "viewSetRearViewPos__FP3_csif", calls, none)
     hierCsPool = call.reg(s1);
     call.move(s0, a1);
     as<ViewSetRearViewPosFrame>(call.sp())->savedF20 = f[20];
-    f[20] = f[12];
+    rearDistance = f[12];
     if (call.callGuest(8, kMemset, kCleared, {argIn64(a0, call.reg64(sp)), argIn(a1, 0)})) return;
 cleared:
     call.leave64(ra, as<ViewSetRearViewPosFrame>(call.sp())->savedRa);
@@ -2380,20 +2384,20 @@ cleared:
     call.leave(v0, 1);
     if (wide(viewRearViewConfig) != 1ull)
     {
-        f[0] = bozo::fadd(ctx, f[20], f[20]);
+        f[0] = bozo::fadd(ctx, rearDistance, rearDistance);
     }
     else
     {
         {
             {
-                const uint32_t difference = bozo::fsub(ctx, 0u, f[20]);
+                const uint32_t difference = bozo::fsub(ctx, 0u, rearDistance);
                 as<ViewSetRearViewPosFrame>(call.sp())->offsetZ = 0x40000000u;
                 const uint32_t product = bozo::fmul(ctx, difference, 0x40800000u);
                 as<ViewSetRearViewPosFrame>(call.sp())->offsetY = product;
                 f[0] = 0x40000000u;
                 f[1] = product;
                 f[2] = 0u;
-                f[20] = difference;
+                rearDistance = difference;
             }
             call.leave(at, 0x40000000);
         }
@@ -2489,6 +2493,7 @@ TMB_ROUTINE(0x1fdfc8, "viewSetFov__Fiff", calls, none)
     uint32_t definition = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &fovH = f[20]; // f20
     switch (call.from)
     {
     case 0:
@@ -2525,7 +2530,7 @@ TMB_ROUTINE(0x1fdfc8, "viewSetFov__Fiff", calls, none)
     as<ViewSetFovFrame>(call.sp())->savedF22 = f[22];
     as<ViewSetFovFrame>(call.sp())->savedF20 = f[20];
     f[22] = f[13];
-    f[20] = f[12];
+    fovH = f[12];
     as<ViewSetFovFrame>(call.sp())->savedF21 = f[21];
     if (call.callGuest(8, kMemset, kCleared, {argIn(a0, call.sp() + offsetof(ViewSetFovFrame, eyePoint))})) return;
 cleared:
@@ -2545,7 +2550,7 @@ cleared:
         const uint32_t eyePointAt = call.sp() + offsetof(ViewSetFovFrame, eyePoint);
         const uint32_t width = as<ViewportDef>(viewportDef)->width;
         const uint32_t out = viewportDef + 0x40;
-        as<ViewDefRec>(viewportDef)->word = std::bit_cast<int32_t>(static_cast<uint32_t>(f[20]));
+        as<ViewDefRec>(viewportDef)->word = std::bit_cast<int32_t>(static_cast<uint32_t>(fovH));
         const uint32_t planesAt = viewportDef + 0x70;
         const uint32_t halfWidth = width >> 1;
         as<ViewDefRec>(viewportDef + 0x34)->word = std::bit_cast<int32_t>(static_cast<uint32_t>(0x3f800000u));
@@ -2555,7 +2560,7 @@ cleared:
         as<ViewDefRec>(viewportDef + 0x38)->word = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
         const uint32_t viewportDefPlus48 = viewportDef + 0x30;
         as<ViewDefRec>(viewportDef + 0x3c)->word = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
-        as<ViewSetFovFrame>(call.sp())->pointBY = f[20];
+        as<ViewSetFovFrame>(call.sp())->pointBY = fovH;
         as<ViewSetFovFrame>(call.sp())->pointBX = pointBX2;
         as<ViewSetFovFrame>(call.sp())->pointBZ = 0;
         call.leave(at, 0x3f800000);
@@ -2577,7 +2582,7 @@ rightPlane:
     {
         const uint32_t width2 = as<ViewportDef>(definition)->width;
         const uint32_t out2 = definition + 0x50;
-        as<ViewSetFovFrame>(call.sp())->pointBY = f[20];
+        as<ViewSetFovFrame>(call.sp())->pointBY = fovH;
         const uint64_t pointBSaved = call.reg64(s1);
         const uint32_t halfWidth2 = width2 >> 1;
         const uint64_t pointASaved = call.reg64(s2);
@@ -2607,7 +2612,7 @@ leftPlane:
             asFloat2 = bozo::ps2f::fromInt(f0Value4);
             const uint32_t f1Value = negHalfWidth2;
             asFloat3 = bozo::ps2f::fromInt(f1Value);
-            as<ViewSetFovFrame>(call.sp())->pointBY = f[20];
+            as<ViewSetFovFrame>(call.sp())->pointBY = fovH;
             f[0] = asFloat2;
             f[1] = asFloat3;
         }
@@ -2628,7 +2633,7 @@ topPlane:
         const uint32_t highHalf2 = as<ViewDefRec>(definition + 0x4)->highHalf;
         const uint64_t pointASaved3 = call.reg64(s2);
         const uint32_t halfWidth4 = width4 >> 1;
-        as<ViewSetFovFrame>(call.sp())->pointBY = f[20];
+        as<ViewSetFovFrame>(call.sp())->pointBY = fovH;
         const uint32_t negHalfWidth3 = 0 - halfWidth4;
         const uint32_t negHighHalf = 0 - highHalf2;
         pointAX = bozo::ps2f::fromInt(negHalfWidth3);
@@ -2658,7 +2663,7 @@ bottomPlane:
             as<ViewDefRec>(definition + 0x98)->word = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
             as<ViewDefRec>(definition + 0x9c)->word = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
             as<ViewDefRec>(definition + 0x94)->word = std::bit_cast<int32_t>(static_cast<uint32_t>(0xbf800000u));
-            const uint32_t quotient = bozo::fdiv(ctx, asFloat4, f[20]);
+            const uint32_t quotient = bozo::fdiv(ctx, asFloat4, fovH);
             f[12] = quotient;
         }
         call.leave(at, 0xbf800000u);
@@ -2696,7 +2701,7 @@ halfAngle:
             f[18] = c1_67772e07;
         }
         const uint32_t clip = viewMatOffset + sym::viewFovMats.address;
-        sdata->viewFovH = f[20];
+        sdata->viewFovH = fovH;
         const uint32_t view = viewMatOffset + sym::viewScreenMats.address;
         const uint32_t highHalf3 = as<ViewDefRec>(definition + 0x4)->highHalf;
         viewDegrees = bozo::fadd(ctx, f[0], f[0]);

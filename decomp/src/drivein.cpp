@@ -72,6 +72,8 @@ TMB_ROUTINE(0x125860, "UpdateDriveIn__7DriveIn", calls, none)
     };
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &spinX = f[0]; // f0
+    uint32_t &spinY = f[1]; // f1
     switch (call.from)
     {
     case 0:
@@ -129,8 +131,8 @@ TMB_ROUTINE(0x125860, "UpdateDriveIn__7DriveIn", calls, none)
             call.leave(v0, 1);
             if (!c)
             {
-                f[0] = 0x3c8efa35u; // 0.0174533f
-                f[1] = 0xbb64c389u; // -0.00349066f
+                spinX = 0x3c8efa35u; // 0.0174533f
+                spinY = 0xbb64c389u; // -0.00349066f
                 call.leave(a1, 1);
                 goto startFall;
             }
@@ -146,14 +148,14 @@ TMB_ROUTINE(0x125860, "UpdateDriveIn__7DriveIn", calls, none)
         if (c)
             goto checkBothFront;
     }
-    f[0] = 0x3c8efa35u; // 0.0174533f
-    f[1] = 0x3b64c389u; // 0.00349066f
+    spinX = 0x3c8efa35u; // 0.0174533f
+    spinY = 0x3b64c389u; // 0.00349066f
     call.leave(a1, 1);
 startFall:
     call.leave(a0, as<DriveIn>(call.reg(a2))->switchNode);
     as<DriveIn>(call.reg(a2))->falling = call.reg(v0);
-    as<DriveIn>(call.reg(a2))->targetSpinX = f[0];
-    as<DriveIn>(call.reg(a2))->targetSpinY = f[1];
+    as<DriveIn>(call.reg(a2))->targetSpinX = spinX;
+    as<DriveIn>(call.reg(a2))->targetSpinY = spinY;
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch1)) return;
 afterHierSetSwitch1:
     call.leave64(ra, as<DriveInUpdateDriveInFrame>(call.sp())->savedRa);
@@ -174,7 +176,7 @@ checkBothFront:
     }
         // type: a2 DriveIn
     targetSpinX = 0x3c8efa35u; // 0.0174533f
-    f[0] = targetSpinX;
+    spinX = targetSpinX;
     call.leave(a0, as<DriveIn>(call.reg(a2))->switchNode);
     call.leave(a1, 1);
     as<DriveIn>(call.reg(a2))->falling = call.reg(v0);
@@ -214,6 +216,7 @@ TMB_ROUTINE(0x125758, "InitDriveInAfter__7DriveIn", calls, none)
     uint32_t driveInSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &zero = f[20]; // f20
     switch (call.from)
     {
     case 0:
@@ -244,7 +247,7 @@ TMB_ROUTINE(0x125758, "InitDriveInAfter__7DriveIn", calls, none)
         as<DriveInInitDriveInAfterFrame>(call.sp())->savedF20 = f[20];
         const uint64_t driveIn = call.reg64(a0);
         const uint32_t driveInPlus48 = static_cast<uint32_t>(driveIn) + 0x30;
-        f[20] = 0;
+        zero = 0;
         as<DriveIn>(static_cast<uint32_t>(driveIn))->falling = 0;
         as<DriveIn>(static_cast<uint32_t>(driveIn))->fallen = 0;
         f[12] = 0u;
@@ -260,9 +263,9 @@ TMB_ROUTINE(0x125758, "InitDriveInAfter__7DriveIn", calls, none)
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
 afterMathfSetFVector1:
     call.leave(a0, driveInSaved + 0x40);
-    f[12] = f[20];
-    f[13] = f[20];
-    f[14] = f[20];
+    f[12] = zero;
+    f[13] = zero;
+    f[14] = zero;
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
 afterMathfSetFVector2:
     cs4 = as<DriveIn>(driveInSaved)->cs;
@@ -289,7 +292,7 @@ afterMathfSetFVector2:
 afterMathfSetFVector3:
     {
         const uint32_t cs = as<DriveIn>(driveInSaved)->cs;
-        f[12] = f[20];
+        f[12] = zero;
         f[13] = f[12];
         f[14] = f[12];
         const uint32_t vector2 = cs + 0x60;

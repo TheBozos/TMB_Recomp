@@ -462,6 +462,7 @@ TMB_ROUTINE(0x1df890, "utilGenerateRandomNormalizedVector__FP8_fvectorf", calls,
     uint32_t fvector = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &radius = f[21]; // f21
     switch (call.from)
     {
     case 0:
@@ -501,14 +502,14 @@ TMB_ROUTINE(0x1df890, "utilGenerateRandomNormalizedVector__FP8_fvectorf", calls,
                 f[0] = product;
                 f[1] = product2;
                 f[12] = difference2;
-                f[21] = root;
+                radius = root;
                 f[22] = sum;
             }
             call.leave(v0, randomBits);
             call.leave(v1, 0x40000000);
             call.leave64(a0, seedArg);
         }
-        bozo::fcompare(ctx, bozo::ps2f::eq(f[21], f[21]));
+        bozo::fcompare(ctx, bozo::ps2f::eq(radius, radius));
         const bool number = bozo::fcond(ctx);
         sdata->seed = seed;
         if (!number)
@@ -516,7 +517,7 @@ TMB_ROUTINE(0x1df890, "utilGenerateRandomNormalizedVector__FP8_fvectorf", calls,
             if (call.callGuest(8, kSqrtf, kRooted))
                 return;
             call.leave64(a0, sdata->seed);
-            f[21] = f[0];
+            radius = f[0];
         }
         if (call.callGuest(8, kMuldi3, kSecond, {argIn(a1, kMultiplier)}))
             return;
@@ -524,7 +525,7 @@ TMB_ROUTINE(0x1df890, "utilGenerateRandomNormalizedVector__FP8_fvectorf", calls,
     }
     case kRooted:
         call.leave64(a0, sdata->seed);
-        f[21] = f[0];
+        radius = f[0];
         if (call.callGuest(8, kMuldi3, kSecond, {argIn(a1, kMultiplier)}))
             return;
         goto second;
@@ -563,7 +564,7 @@ second:
             return;
     }
 sine:
-    product4 = bozo::fmul(ctx, f[0], f[21]);
+    product4 = bozo::fmul(ctx, f[0], radius);
     f[0] = product4;
     f[12] = f[20];
     as<FVector>(fvector)->x = std::bit_cast<float>(static_cast<uint32_t>(product4));
@@ -572,7 +573,7 @@ sine:
 cosine:
     {
         const uint32_t out = fvector;
-        product5 = bozo::fmul(ctx, f[0], f[21]);
+        product5 = bozo::fmul(ctx, f[0], radius);
         f[0] = product5;
         as<FVector>(out)->w = std::bit_cast<float>(static_cast<uint32_t>(f[23]));
         as<FVector>(out)->z = std::bit_cast<float>(static_cast<uint32_t>(f[22]));
@@ -725,6 +726,10 @@ TMB_ROUTINE(0x1df9d8, "utilGenerateMatrixFromZvector__FPA3_fP8_fvector", calls, 
     constexpr uint32_t kMatrixFromNormal = 0x1dbef0, kMade = 0x1df9ec, kSign = 0x80000000u;
     uint32_t matrix = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
+    uint32_t &rowTwoY = f[0]; // f0
+    uint32_t &rowTwoZ = f[1]; // f1
+    uint32_t &rowTwoX = f[2]; // f2
+    uint32_t &rowOneElement = f[3]; // f3
     if (call.from != kMade)
     {
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
@@ -735,21 +740,21 @@ TMB_ROUTINE(0x1df9d8, "utilGenerateMatrixFromZvector__FPA3_fP8_fvector", calls, 
     }
     const uint32_t m = matrix;
     // type: m Matrix4
-    f[3] = std::bit_cast<uint32_t>(as<Matrix4>(m)->m10);
-    f[2] = std::bit_cast<uint32_t>(as<Matrix4>(m)->m20);
-    as<Matrix4>(m)->m20 = std::bit_cast<float>(static_cast<uint32_t>(f[3]));
-    f[3] = std::bit_cast<uint32_t>(as<Matrix4>(m)->m11);
-    f[2] ^= kSign;
-    f[0] = std::bit_cast<uint32_t>(as<Matrix4>(m)->m21);
-    f[1] = std::bit_cast<uint32_t>(as<Matrix4>(m)->m22);
-    as<Matrix4>(m)->m21 = std::bit_cast<float>(static_cast<uint32_t>(f[3]));
-    f[0] ^= kSign;
-    f[1] ^= kSign;
-    f[3] = std::bit_cast<uint32_t>(as<Matrix4>(m)->m12);
-    as<Matrix4>(m)->m10 = std::bit_cast<float>(static_cast<uint32_t>(f[2]));
-    as<Matrix4>(m)->m22 = std::bit_cast<float>(static_cast<uint32_t>(f[3]));
-    as<Matrix4>(m)->m11 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-    as<Matrix4>(m)->m12 = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
+    rowOneElement = std::bit_cast<uint32_t>(as<Matrix4>(m)->m10);
+    rowTwoX = std::bit_cast<uint32_t>(as<Matrix4>(m)->m20);
+    as<Matrix4>(m)->m20 = std::bit_cast<float>(static_cast<uint32_t>(rowOneElement));
+    rowOneElement = std::bit_cast<uint32_t>(as<Matrix4>(m)->m11);
+    rowTwoX ^= kSign;
+    rowTwoY = std::bit_cast<uint32_t>(as<Matrix4>(m)->m21);
+    rowTwoZ = std::bit_cast<uint32_t>(as<Matrix4>(m)->m22);
+    as<Matrix4>(m)->m21 = std::bit_cast<float>(static_cast<uint32_t>(rowOneElement));
+    rowTwoY ^= kSign;
+    rowTwoZ ^= kSign;
+    rowOneElement = std::bit_cast<uint32_t>(as<Matrix4>(m)->m12);
+    as<Matrix4>(m)->m10 = std::bit_cast<float>(static_cast<uint32_t>(rowTwoX));
+    as<Matrix4>(m)->m22 = std::bit_cast<float>(static_cast<uint32_t>(rowOneElement));
+    as<Matrix4>(m)->m11 = std::bit_cast<float>(static_cast<uint32_t>(rowTwoY));
+    as<Matrix4>(m)->m12 = std::bit_cast<float>(static_cast<uint32_t>(rowTwoZ));
     call.close64(0x20, {{ra, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x1df9d8, 0x1df9ecu);
@@ -869,6 +874,7 @@ TMB_ROUTINE(0x1e1d00, "kitePacketBuild__FP13_ParticleType", calls, none)
     uint32_t texListSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &remainingLife = f[1]; // f1
     if (call.from != kLoaded)
     {
         call.open64(0x30, {{s0, 0}, {ra, 0x20}, {s1, 0x10}});
@@ -899,7 +905,7 @@ TMB_ROUTINE(0x1e1d00, "kitePacketBuild__FP13_ParticleType", calls, none)
         const uint32_t matrixBit = call.reg64(v0) != 0 ? 0x8000 : 0;
         const uint32_t count = as<Fx>(type)->count | matrixBit;
         const uint32_t oneBits = kOne;
-        f[1] = kOne;
+        remainingLife = kOne;
         call.write<uint32_t>(header + 0x74, count);
         const uint32_t last = (as<Fx>(type)->count - 1) << 1;
         const int16_t lifetime = std::bit_cast<int16_t>(as<Fx>(type)->lifetime);
@@ -909,10 +915,10 @@ TMB_ROUTINE(0x1e1d00, "kitePacketBuild__FP13_ParticleType", calls, none)
         {
             const uint32_t asFloat = bozo::ps2f::fromInt(age);
             const uint32_t quotient = bozo::fdiv(ctx, asFloat, asFloat2);
-            const uint32_t difference = bozo::fsub(ctx, f[1], quotient);
+            const uint32_t difference = bozo::fsub(ctx, remainingLife, quotient);
             call.write<uint32_t>(header + 0x80, difference);
             f[0] = quotient;
-            f[1] = difference;
+            remainingLife = difference;
         }
         call.leave(at, oneBits);
         call.leave(v0, last);
@@ -945,19 +951,21 @@ TMB_ROUTINE(0x1e85c0, "particleRainSetPrecipitation__Ff", calls, none)
                        kFactor = 0x40200000;
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &viewCount = f[20]; // f20
+    uint32_t &amount = f[21]; // f21
     switch (call.from)
     {
     case 0:
         call.open64(0x20, {{ra, 0}});
         as<ParticleRainSetPrecipitationFrame>(call.sp())->savedF21 = f[21];
         as<ParticleRainSetPrecipitationFrame>(call.sp())->savedF20 = f[20];
-        f[21] = f[12];
+        amount = f[12];
         if (call.callGuest(8, kNumViews, kViews))
             return;
         [[fallthrough]];
     case kViews:
         numViews = call.reg(v0);
-        f[20] = bozo::ps2f::fromInt(numViews);
+        viewCount = bozo::ps2f::fromInt(numViews);
         if (call.callGuest(8, kOverloadScale, kScale))
             return;
         [[fallthrough]];
@@ -968,7 +976,7 @@ TMB_ROUTINE(0x1e85c0, "particleRainSetPrecipitation__Ff", calls, none)
         if (!bozo::fcond(ctx))
         {
             {
-                const uint32_t quotient = bozo::fdiv(ctx, f[21], f[20]);
+                const uint32_t quotient = bozo::fdiv(ctx, amount, viewCount);
                 capPlain = kCapPlain;
                 bozo::fcompare(ctx, bozo::ps2f::lt(quotient, capPlain));
                 f[0] = capPlain;
@@ -988,8 +996,8 @@ TMB_ROUTINE(0x1e85c0, "particleRainSetPrecipitation__Ff", calls, none)
             const uint32_t difference = bozo::fsub(ctx, f[1], f[0]);
             cap = kCap;
             const uint32_t product = bozo::fmul(ctx, difference, factor);
-            const uint32_t product2 = bozo::fmul(ctx, product, f[21]);
-            const uint32_t quotient2 = bozo::fdiv(ctx, product2, f[20]);
+            const uint32_t product2 = bozo::fmul(ctx, product, amount);
+            const uint32_t quotient2 = bozo::fdiv(ctx, product2, viewCount);
             bozo::fcompare(ctx, bozo::ps2f::lt(quotient2, cap));
             f[1] = quotient2;
             f[2] = factor;
@@ -1361,6 +1369,7 @@ TMB_ROUTINE(0x1e8670, "particleUpdateRain__Fv", calls, none)
     uint32_t rainPosition = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &wrapBound = f[2]; // f2
     if (call.from != kMoved)
     {
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
@@ -1384,10 +1393,10 @@ TMB_ROUTINE(0x1e8670, "particleUpdateRain__Fv", calls, none)
     }
     const uint32_t position = rainPosition;
     // type: position GameData 0x294cc0
-    f[2] = 0;
+    wrapBound = 0;
     // Each axis below 0 gets 80 added.
     const auto lift = [&](int reg, uint32_t address) {
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[reg], f[2]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[reg], wrapBound));
         if (bozo::fcond(ctx))
         {
             call.leave(at, kWrap);
@@ -1408,12 +1417,12 @@ TMB_ROUTINE(0x1e8670, "particleUpdateRain__Fv", calls, none)
     lift(1, position + 8);
     // Each at 80 or above gets 80 taken off.
     call.leave(at, kWrap);
-    f[2] = kWrap;
+    wrapBound = kWrap;
     const auto drop = [&](int reg, uint32_t address) {
-        bozo::fcompare(ctx, bozo::ps2f::le(f[2], f[reg]));
+        bozo::fcompare(ctx, bozo::ps2f::le(wrapBound, f[reg]));
         if (bozo::fcond(ctx))
         {
-            difference = bozo::fsub(ctx, f[reg], f[2]);
+            difference = bozo::fsub(ctx, f[reg], wrapBound);
             f[0] = difference;
             call.write<uint32_t>(address, difference);
         }
@@ -2672,6 +2681,9 @@ TMB_ROUTINE(0x1e67d0, "particleCreateFx__FP8_fvectorPA3_fifT0T1bf", calls, none)
     uint32_t fvector = call.reg(s7); // what s7 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &scaleParam = f[12]; // f12
+    uint32_t &size = f[20]; // f20
+    uint32_t &scale = f[21]; // f21
     const auto finish = [&] {
         f[21] = as<ParticleCreateFxFrame>(call.sp())->savedF21;
         f[20] = as<ParticleCreateFxFrame>(call.sp())->savedF20;
@@ -2714,15 +2726,15 @@ TMB_ROUTINE(0x1e67d0, "particleCreateFx__FP8_fvectorPA3_fifT0T1bf", calls, none)
     as<ParticleCreateFxFrame>(call.sp())->savedF21 = f[21];
     call.move(s1, a3);
     as<ParticleCreateFxFrame>(call.sp())->savedF20 = f[20];
-    f[21] = f[12];
-    f[20] = f[13];
+    scale = scaleParam;
+    size = f[13];
     if (wide(colorSequenceMap) == 0)
     {
         call.leave(v0, kNone);
         return finish();
     }
     call.move(a0, s4);
-    f[12] = f[21];
+    scaleParam = scale;
     if (call.callGuest(8, kInitFx, kInited))
         return;
 inited:
@@ -2810,12 +2822,12 @@ kind:
     if (call.reg64(v1) == 7ull)
         as<Fx>(effectSaved)->particleFlags = 0;
     f[0] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[20], 0u));
+    bozo::fcompare(ctx, bozo::ps2f::eq(size, 0u));
     if (!bozo::fcond(ctx))
-        as<Fx>(effectSaved)->drawSize = f[20];
+        as<Fx>(effectSaved)->drawSize = size;
     call.move(a0, s7);
     call.move(a1, s0);
-    f[12] = f[21];
+    scaleParam = scale;
     if (call.callGuest(8, kPostInitFx, kPosted))
         return;
 posted:
@@ -3067,6 +3079,8 @@ TMB_ROUTINE(0x1e6610, "particleCreateFx__FP8_fvectorifPA3_ff", calls, v0)
     uint32_t fx = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &scale = f[20]; // f20
+    uint32_t &size = f[21]; // f21
     const auto finish = [&]
     {
         const uint32_t sp = call.sp();
@@ -3086,15 +3100,15 @@ TMB_ROUTINE(0x1e6610, "particleCreateFx__FP8_fvectorifPA3_ff", calls, v0)
         call.move(s3, a1);
         effectKind = call.reg(s3);
         as<ParticleCreateFx2Frame>(call.sp())->savedF20 = f[20];
-        f[21] = f[13];
-        f[20] = f[12];
+        size = f[13];
+        scale = f[12];
         if (map == 0)
         {
             call.leave(v0, 0xffffffff);
             return finish();
         }
         call.move(a0, s3);
-        f[12] = f[20];
+        f[12] = scale;
         if (call.callGuest(8, kInitFx, kInitDone))
             return;
         from = kInitDone;
@@ -3130,7 +3144,7 @@ TMB_ROUTINE(0x1e6610, "particleCreateFx__FP8_fvectorifPA3_ff", calls, v0)
         call.leave(at, 0x3e800000); // 0.25f
         call.move(a0, s0);
         call.move(a1, a0);
-        f[12] = bozo::fmul(ctx, f[20], 0x3e800000u);
+        f[12] = bozo::fmul(ctx, scale, 0x3e800000u);
         if (call.callGuest(8, kScaleVector, kScaled))
             return;
         from = kScaled;
@@ -3228,12 +3242,12 @@ TMB_ROUTINE(0x1e6610, "particleCreateFx__FP8_fvectorifPA3_ff", calls, v0)
     if (oriented || from == kPosted + 1)
     {
         f[0] = 0;
-        bozo::fcompare(ctx, bozo::ps2f::eq(f[21], 0u));
+        bozo::fcompare(ctx, bozo::ps2f::eq(size, 0u));
         if (!bozo::fcond(ctx))
-            as<Fx>(fx)->drawSize = f[21];
+            as<Fx>(fx)->drawSize = size;
         call.move(a0, s5);
         call.move(a1, s1);
-        f[12] = f[20];
+        f[12] = scale;
         if (call.callGuest(8, kPostInitFx, kPosted))
             return;
         from = kPosted;
@@ -3275,6 +3289,7 @@ TMB_ROUTINE(0x1e92d8, "particleClearBuffers__Fv", calls, none)
     };
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &windProduct = f[20]; // f20
     const auto constant = [&](int i) { return element<&GameConst::EXCEPTION_TABLE_4f6e14>(kConstants + 4 * i); };
     // The frame count (in v0) as an unsigned int's float, into f0.
     const auto countFloat = [&]
@@ -3322,14 +3337,14 @@ TMB_ROUTINE(0x1e92d8, "particleClearBuffers__Fv", calls, none)
         {
         case 1: case 4:
             call.leave(v0, sdata->count_4fb9c8);
-            f[20] = f[0];
+            windProduct = f[0];
             break;
         case 2: case 5:
             call.leave(v0, sdata->count_4fb9c8);
-            f[20] = bozo::fmul(ctx, f[20], f[0]);
+            windProduct = bozo::fmul(ctx, windProduct, f[0]);
             break;
         case 3:
-            f[0] = bozo::fmul(ctx, f[20], f[0]);
+            f[0] = bozo::fmul(ctx, windProduct, f[0]);
             f[1] = constant(3);
             f[2] = constant(4);
             call.leave(v0, sdata->count_4fb9c8);
@@ -3358,14 +3373,14 @@ TMB_ROUTINE(0x1e92d8, "particleClearBuffers__Fv", calls, none)
         {
         case 1: case 4:
             call.leave(v0, sdata->count_4fb9c8);
-            f[20] = f[0];
+            windProduct = f[0];
             break;
         case 2: case 5:
             call.leave(v0, sdata->count_4fb9c8);
-            f[20] = bozo::fmul(ctx, f[20], f[0]);
+            windProduct = bozo::fmul(ctx, windProduct, f[0]);
             break;
         case 3:
-            f[0] = bozo::fmul(ctx, f[20], f[0]);
+            f[0] = bozo::fmul(ctx, windProduct, f[0]);
             f[1] = constant(3);
             f[2] = constant(4);
             call.leave(v0, sdata->count_4fb9c8);
@@ -3381,7 +3396,7 @@ TMB_ROUTINE(0x1e92d8, "particleClearBuffers__Fv", calls, none)
         }
     }
     // smokeWind.y, then the other winds.
-    f[0] = bozo::fmul(ctx, f[20], f[0]);
+    f[0] = bozo::fmul(ctx, windProduct, f[0]);
     f[2] = constant(8);
     f[3] = constant(9);
     call.leave(v1, 0x4c0000);
@@ -3761,6 +3776,7 @@ TMB_ROUTINE(0x1e7f70, "particleElectricArcAddPair__FiP8_fvectorT1i", calls, none
     uint32_t fvector = call.reg(s3); // what s3 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &half = f[20]; // f20
     const auto finish = [&]
     {
         f[20] = as<ParticleElectricArcAddPairFrame>(call.sp())->savedF20;
@@ -3922,7 +3938,7 @@ TMB_ROUTINE(0x1e7f70, "particleElectricArcAddPair__FiP8_fvectorT1i", calls, none
         call.move(a1, s0);
         call.leave(a0, call.sp() + offsetof(ParticleElectricArcAddPairFrame, diagonal));
         call.leave(at, kHalf);
-        f[20] = kHalf;
+        half = kHalf;
         if (call.callGuest(8, kSubVector, kSized, {argIn64(a2, call.reg64(sp))}))
             return;
         from = kSized;
@@ -3948,10 +3964,10 @@ TMB_ROUTINE(0x1e7f70, "particleElectricArcAddPair__FiP8_fvectorT1i", calls, none
             const uint32_t sum3 = bozo::fadd(ctx, boundsMinY, boundsMaxY);
             const uint32_t sum4 = bozo::fadd(ctx, sum, product3);
             const uint32_t sum5 = bozo::fadd(ctx, boundsMinZ, boundsMaxZ);
-            const uint32_t product4 = bozo::fmul(ctx, sum2, f[20]);
+            const uint32_t product4 = bozo::fmul(ctx, sum2, half);
             const uint32_t root = bozo::fsqrt(ctx, sum4);
-            const uint32_t product5 = bozo::fmul(ctx, sum3, f[20]);
-            const uint32_t product6 = bozo::fmul(ctx, sum5, f[20]);
+            const uint32_t product5 = bozo::fmul(ctx, sum3, half);
+            const uint32_t product6 = bozo::fmul(ctx, sum5, half);
             call.write<uint32_t>(record + 0x2c80, product4);
             call.write<uint32_t>(record + 0x2c84, product5);
             bozo::fcompare(ctx, bozo::ps2f::eq(root, root));
@@ -3984,7 +4000,7 @@ TMB_ROUTINE(0x1e7f70, "particleElectricArcAddPair__FiP8_fvectorT1i", calls, none
         {
             const uint32_t record = fxSaved;
             const uint32_t pairCount = call.read<uint32_t>(record + 0x2e70);
-            product7 = bozo::fmul(ctx, f[3], f[20]);
+            product7 = bozo::fmul(ctx, f[3], half);
             f[0] = product7;
             const uint64_t source = call.reg64(s1);
             const uint32_t pairOffset = pairCount << 5;
@@ -4047,6 +4063,8 @@ TMB_ROUTINE(0x1e8e88, "particleCreateFadingFlame__FP8_fvectoriT0f", calls, none)
     };
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &fadeRate = f[0]; // f0
+    uint32_t &scale = f[21]; // f21
     switch (call.from)
     {
     case 0:
@@ -4075,7 +4093,7 @@ TMB_ROUTINE(0x1e8e88, "particleCreateFadingFlame__FP8_fvectoriT0f", calls, none)
     call.move(s3, a0);
     as<ParticleCreateFadingFlameFrame>(call.sp())->savedF21 = f[21];
     call.move(s2, a2);
-    f[21] = f[12];
+    scale = f[12];
     as<ParticleCreateFadingFlameFrame>(call.sp())->savedF22 = f[22];
     as<ParticleCreateFadingFlameFrame>(call.sp())->savedF20 = f[20];
     if (call.reg64(s2) != 0)
@@ -4100,7 +4118,7 @@ TMB_ROUTINE(0x1e8e88, "particleCreateFadingFlame__FP8_fvectoriT0f", calls, none)
         f[13] = 0;
         call.move(a0, s3);
         call.leave(a1, 0x15);
-        f[12] = f[21];
+        f[12] = scale;
         if (call.callGuest(8, kParticleCreateFx, kFlameWithMatrix, {argIn64(a2, call.reg64(sp))})) return;
     flameWithMatrix:
         call.leave(s1, 0xffffffff);
@@ -4110,7 +4128,7 @@ TMB_ROUTINE(0x1e8e88, "particleCreateFadingFlame__FP8_fvectoriT0f", calls, none)
         f[13] = 0;
         call.move(a0, s3);
         call.leave(a1, 0x15);
-        f[12] = f[21];
+        f[12] = scale;
         if (call.callGuest(8, kParticleCreateFx, kFlameWithoutMatrix, {argIn(a2, 0)})) return;
     flameWithoutMatrix:
         call.leave(s1, 0xffffffff);
@@ -4139,12 +4157,12 @@ TMB_ROUTINE(0x1e8e88, "particleCreateFadingFlame__FP8_fvectoriT0f", calls, none)
             as<Fx>(call.reg(s0))->life = call.reg(s4);
             const uint32_t fadeTicks = lifeShort + halfLifetime;
             f[14] = 0u;
-            f[0] = bozo::ps2f::fromInt(fadeTicks);
+            fadeRate = bozo::ps2f::fromInt(fadeTicks);
             const uint32_t vector = call.reg(s0) + 0x2d00;
             f[12] = 0u;
             f[13] = 0u;
-            f[0] = bozo::fdiv(ctx, 0x3f800000u, f[0]);
-            as<Fx>(call.reg(s0))->fadeStep = f[0];
+            fadeRate = bozo::fdiv(ctx, 0x3f800000u, fadeRate);
+            as<Fx>(call.reg(s0))->fadeStep = fadeRate;
             call.leave(at, 0x3f800000);
             call.leave(v0, halfLifetime);
             call.leave(v1, fadeTicks);
@@ -4152,11 +4170,11 @@ TMB_ROUTINE(0x1e8e88, "particleCreateFadingFlame__FP8_fvectoriT0f", calls, none)
         }
     velocityZeroed:
         // type: s0 Fx
-        as<Fx>(call.reg(s0))->bounceMax = f[21];
+        as<Fx>(call.reg(s0))->bounceMax = scale;
         call.move(a0, s3);
         f[13] = f[20];
         call.leave(a1, 0x20);
-        f[12] = f[21];
+        f[12] = scale;
         if (call.callGuest(8, kParticleCreateFx, kSecondMade, {argIn(a2, 0)})) return;
     secondMade:
         call.leave64(ra, as<ParticleCreateFadingFlameFrame>(call.sp())->savedRa);
@@ -4176,16 +4194,16 @@ TMB_ROUTINE(0x1e8e88, "particleCreateFadingFlame__FP8_fvectoriT0f", calls, none)
             const uint32_t flags2 = as<Fx>(call.reg(v0))->flags;
             const uint32_t fadeTicks2 = life2Short + halfLifetime2;
             const uint32_t startDelay = as<Fx>(call.reg(s0))->startDelay;
-            f[0] = bozo::ps2f::fromInt(fadeTicks2);
+            fadeRate = bozo::ps2f::fromInt(fadeTicks2);
             const uint64_t flags3 = wide(flags2) | 0x140ull;
             const uint32_t offset = call.reg(v0) + 0x2cf0;
-            as<Fx>(call.reg(v0))->bounceMax = f[21];
+            as<Fx>(call.reg(v0))->bounceMax = scale;
             as<Fx>(call.reg(v0))->flags = static_cast<uint32_t>(flags3);
-            f[0] = bozo::fdiv(ctx, f[22], f[0]);
+            fadeRate = bozo::fdiv(ctx, f[22], fadeRate);
             as<Fx>(call.reg(v0))->offset = offset;
             as<Fx>(call.reg(v0))->startDelay = startDelay;
             as<Fx>(call.reg(v0))->parent = call.reg(s0);
-            as<Fx>(call.reg(v0))->fadeStep = f[0];
+            as<Fx>(call.reg(v0))->fadeStep = fadeRate;
             const uint64_t savedRa = as<ParticleCreateFadingFlameFrame>(call.sp())->savedRa;
             call.leave(v1, offset);
             call.leave(a0, fadeTicks2);
@@ -4250,6 +4268,7 @@ TMB_ROUTINE(0x1e7c00, "particleFlatArcs__FP8_fvectorT0", calls, none)
     uint32_t fvector = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &flatScale = f[20]; // f20
     switch (call.from)
     {
     case 0:
@@ -4398,7 +4417,7 @@ TMB_ROUTINE(0x1e7c00, "particleFlatArcs__FP8_fvectorT0", calls, none)
             centerY = std::bit_cast<uint32_t>(as<FVector>(fvector)->y);
             const uint32_t coloursAt = call.sp() + offsetof(ParticleFlatArcsFrame, colours);
             as<Fx>(fx3Saved)->positions = positions;
-            f[20] = 0x41a00000u;
+            flatScale = 0x41a00000u;
             as<Fx>(fx3Saved)->centerY = centerY;
             const uint32_t fx2Plus32 = static_cast<uint32_t>(fx2) + 0x20;
             centerZ = std::bit_cast<uint32_t>(as<FVector>(fvector)->z);
@@ -4453,10 +4472,10 @@ TMB_ROUTINE(0x1e7c00, "particleFlatArcs__FP8_fvectorT0", calls, none)
             call.move(a2, s0);
             flatVectorY = as<ParticleFlatArcsFrame>(call.sp())->flatVectorY;
             call.move(a0, s5);
-            flatVectorX2 = bozo::fmul(ctx, flatVectorX, f[20]);
+            flatVectorX2 = bozo::fmul(ctx, flatVectorX, flatScale);
             f[1] = flatVectorX2;
             as<ParticleFlatArcsFrame>(call.sp())->flatVectorZ = 0;
-            flatVectorY2 = bozo::fmul(ctx, flatVectorY, f[20]);
+            flatVectorY2 = bozo::fmul(ctx, flatVectorY, flatScale);
             f[0] = flatVectorY2;
             call.move(a1, sp);
             as<ParticleFlatArcsFrame>(call.sp())->flatVectorX = flatVectorX2;
@@ -4543,6 +4562,8 @@ TMB_ROUTINE(0x1e6da8, "particleScrapeSparks__FP8_fvectorT0T0", calls, none)
     uint32_t slot = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &dirDotNormal = f[20]; // f20
+    uint32_t &sparkLength = f[21]; // f21
     switch (call.from)
     {
     case 0:
@@ -4592,10 +4613,10 @@ TMB_ROUTINE(0x1e6da8, "particleScrapeSparks__FP8_fvectorT0T0", calls, none)
     {
         if (call.callGuest(8, kMathfDotProduct, kDotted, {argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(s1))})) return;
     dotted:
-        f[20] = f[0];
+        dirDotNormal = f[0];
         call.move(a1, s0);
         call.move(a0, sp);
-        f[12] = f[20];
+        f[12] = dirDotNormal;
         if (call.callGuest(8, kMathfScaleVector, kScaled)) return;
     scaled:
         call.leave(s4, call.sp() + offsetof(ParticleScrapeSparksFrame, acrossX));
@@ -4634,15 +4655,15 @@ TMB_ROUTINE(0x1e6da8, "particleScrapeSparks__FP8_fvectorT0T0", calls, none)
         }
         if (call.callGuest(8, kMathfNormalize, kNormalized)) return;
     normalized:
-        f[21] = f[0];
+        sparkLength = f[0];
         c0_1 = 0x3dcccccdu; // 0.1f
         f[0] = c0_1;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[21], c0_1));
+        bozo::fcompare(ctx, bozo::ps2f::lt(sparkLength, c0_1));
         call.leave(v0, 0xffffffff);
         if (bozo::fcond(ctx))
             goto done;
         f[0] = 0;
-        bozo::fcompare(ctx, bozo::ps2f::lt(0u, f[20]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(0u, dirDotNormal));
         if (!bozo::fcond(ctx))
             goto make;
     }
@@ -4666,7 +4687,7 @@ slotTaken:
     {
         // fx;
         const uint64_t zAxis = call.reg64(s0);
-        f[20] = f[20] ^ 0x80000000;
+        dirDotNormal = dirDotNormal ^ 0x80000000;
         const uint32_t sparkFx = call.reg(v1) + sym::fx.address;
         const uint32_t matrix = sparkFx + 0x2d10;
         const uint32_t trailAt = sparkFx + 0x2cf0;
@@ -4709,7 +4730,7 @@ startSet:
 length:
     {
         {
-            const uint32_t product7 = bozo::fmul(ctx, f[20], f[0]);
+            const uint32_t product7 = bozo::fmul(ctx, dirDotNormal, f[0]);
             c0_125 = 0x3e000000u;
             const uint32_t product8 = bozo::fmul(ctx, product7, 0x40400000u);
             two = 0x40000000u;
@@ -4720,7 +4741,7 @@ length:
         }
         const uint32_t kind = as<Fx>(particle)->kind;
         const uint32_t flags = as<Fx>(particle)->flags;
-        spreadMin = bozo::fmul(ctx, f[21], c0_125);
+        spreadMin = bozo::fmul(ctx, sparkLength, c0_125);
         f[2] = spreadMin;
         asInt = bozo::ps2f::toInt(f[0]);
         f[3] = asInt;
@@ -4734,7 +4755,7 @@ length:
         const uint32_t lifetime = lifeTicks + 3;
         as<Fx>(particle)->spreadMin = spreadMin;
         kindMinus1Below9 = wide(kindMinus1) < 0x9ull;
-        as<Fx>(particle)->spreadMax = f[21];
+        as<Fx>(particle)->spreadMax = sparkLength;
         as<Fx>(particle)->life = 2u;
         as<Fx>(particle)->emitRate = emitRate;
         as<Fx>(particle)->lifetime = lifetime;
@@ -4742,7 +4763,7 @@ length:
         as<Fx>(particle)->attachMatrix = sym::Up.address;
         as<Fx>(particle)->flags = static_cast<uint32_t>(flags2);
         as<Fx>(particle)->speedMin = spreadMin;
-        as<Fx>(particle)->speedMax = f[21];
+        as<Fx>(particle)->speedMax = sparkLength;
         as<Fx>(particle)->startDelay = 0;
         call.leave(at, 0x40000000);
         call.leave(v0, lifetime);
@@ -4864,6 +4885,8 @@ TMB_ROUTINE(0x1e3960, "particleEmitFromBurningMan__FP13_ParticleTypeiiffP8_fvect
     uint32_t index = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &emitTime = f[20]; // f20
+    uint32_t &stepCount = f[21]; // f21
     switch (call.from)
     {
     case 0:
@@ -4887,7 +4910,7 @@ TMB_ROUTINE(0x1e3960, "particleEmitFromBurningMan__FP13_ParticleTypeiiffP8_fvect
         as<ParticleEmitFromBurningManFrame>(call.sp())->savedF22 = f[22];
         as<ParticleEmitFromBurningManFrame>(call.sp())->savedF20 = f[20];
         f[22] = f[13];
-        f[20] = f[12];
+        emitTime = f[12];
         as<ParticleEmitFromBurningManFrame>(call.sp())->savedF21 = f[21];
         const uint32_t count = as<Fx>(static_cast<uint32_t>(fx))->count;
         const uint32_t positions = as<Fx>(static_cast<uint32_t>(fx))->positions;
@@ -4917,8 +4940,8 @@ TMB_ROUTINE(0x1e3960, "particleEmitFromBurningMan__FP13_ParticleTypeiiffP8_fvect
     }
     if (wide(anyToEmit) == 0)
         goto bounds;
-    f[21] = call.reg(t2);
-    f[21] = bozo::ps2f::fromInt(f[21]);
+    stepCount = call.reg(t2);
+    stepCount = bozo::ps2f::fromInt(stepCount);
     call.leave(fp, particleType + 0x2940);
     particleAges = call.reg(fp);
     call.leave(s7, particleType + 0x2b40);
@@ -4993,7 +5016,7 @@ alongRandom:
             const uint32_t burningManSkelOld3 = element<&GameBss::burningManSkelOld>(oldNextJoint);
             const uint32_t difference2 = bozo::fsub(ctx, f0Value, 0x3f800000u);
             burningManSkelOld4 = element<&GameBss::burningManSkelOld>(oldJoint + 0x8);
-            const uint32_t quotient = bozo::fdiv(ctx, 0x3f800000u, f[21]);
+            const uint32_t quotient = bozo::fdiv(ctx, 0x3f800000u, stepCount);
             const uint32_t difference3 = bozo::fsub(ctx, burningManSkelOld3, burningManSkelOld2);
             burningManSkelNew2 = element<&GameBss::burningManSkelNew>(newJoint + 0x8);
             const uint32_t product = bozo::fmul(ctx, difference2, difference);
@@ -5074,21 +5097,21 @@ alongRandom:
             const uint32_t oldPointX = as<ParticleEmitFromBurningManFrame>(call.sp())->oldPointX;
             const uint32_t newPointX = as<ParticleEmitFromBurningManFrame>(call.sp())->newPointX;
             const uint32_t difference14 = bozo::fsub(ctx, newPointX, oldPointX);
-            const uint32_t product7 = bozo::fmul(ctx, difference14, f[20]);
+            const uint32_t product7 = bozo::fmul(ctx, difference14, emitTime);
             const uint32_t sum7 = bozo::fadd(ctx, oldPointX, product7);
             as<FVector>(positionCursor)->x = std::bit_cast<float>(static_cast<uint32_t>(sum7));
             const uint32_t oldPointY2 = as<ParticleEmitFromBurningManFrame>(call.sp())->oldPointY;
             const uint32_t newPointY2 = as<ParticleEmitFromBurningManFrame>(call.sp())->newPointY;
             const uint32_t difference15 = bozo::fsub(ctx, newPointY2, oldPointY2);
-            const uint32_t product8 = bozo::fmul(ctx, difference15, f[20]);
+            const uint32_t product8 = bozo::fmul(ctx, difference15, emitTime);
             const uint32_t sum8 = bozo::fadd(ctx, oldPointY2, product8);
             as<FVector>(positionCursor)->y = std::bit_cast<float>(static_cast<uint32_t>(sum8));
             const uint32_t oldPointZ2 = as<ParticleEmitFromBurningManFrame>(call.sp())->oldPointZ;
             const uint32_t newPointZ2 = as<ParticleEmitFromBurningManFrame>(call.sp())->newPointZ;
             as<FxParticleAge>(fxParticleAge)->ticks = 0;
             const uint32_t difference16 = bozo::fsub(ctx, newPointZ2, oldPointZ2);
-            const uint32_t product9 = bozo::fmul(ctx, difference16, f[20]);
-            const uint32_t sum9 = bozo::fadd(ctx, f[20], f[22]);
+            const uint32_t product9 = bozo::fmul(ctx, difference16, emitTime);
+            const uint32_t sum9 = bozo::fadd(ctx, emitTime, f[22]);
             const uint32_t sum10 = bozo::fadd(ctx, oldPointZ2, product9);
             as<FVector>(positionCursor)->z = std::bit_cast<float>(static_cast<uint32_t>(sum10));
             const uint32_t sizeMin = as<Fx>(particleType)->sizeMin;
@@ -5096,7 +5119,7 @@ alongRandom:
             f[0] = sizeMin;
             f[1] = sum10;
             f[2] = sum8;
-            f[20] = sum9;
+            emitTime = sum9;
         }
         call.leave(at, 0x3f800000);
         call.leave(v0, fxParticleAge);
@@ -5265,6 +5288,10 @@ TMB_ROUTINE(0x1e74c0, "particleElectricArc__FP8_fvectorT0UiUiffffiUiUi", calls, 
     uint32_t fVector = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &coneRadius = f[21]; // f21
+    uint32_t &arcLength = f[24]; // f24
+    uint32_t &startRadius = f[25]; // f25
+    uint32_t &spread = f[26]; // f26
     switch (call.from)
     {
     case 0:
@@ -5313,8 +5340,8 @@ TMB_ROUTINE(0x1e74c0, "particleElectricArc__FP8_fvectorT0UiUiffffiUiUi", calls, 
         as<ParticleElectricArcFrame>(call.sp())->savedF26 = f[26];
         toVector = call.reg64(a1);
         as<ParticleElectricArcFrame>(call.sp())->savedF25 = f[25];
-        f[26] = f[14];
-        f[25] = f[12];
+        spread = f[14];
+        startRadius = f[12];
         const uint64_t seed2 = call.reg64(t1);
         as<ParticleElectricArcFrame>(call.sp())->savedF24 = f[24];
         as<ParticleElectricArcFrame>(call.sp())->savedF23 = f[23];
@@ -5423,14 +5450,14 @@ TMB_ROUTINE(0x1e74c0, "particleElectricArc__FP8_fvectorT0UiUiffffiUiUi", calls, 
     length:
         {
             const uint32_t matrixPtr = call.sp() + offsetof(ParticleElectricArcFrame, arcMatrix);
-            f[24] = f[0];
+            arcLength = f[0];
             as<ParticleElectricArcFrame>(call.sp())->matrixPtr = matrixPtr;
             const uint64_t zAxis = call.reg64(sp);
             call.leave(v1, matrixPtr);
             if (call.callGuest(8, kUtilGenerateMatrixFromZvector, kMatrixMade, {argIn(a0, matrixPtr), argIn64(a1, zAxis)})) return;
         }
     matrixMade:
-        f[12] = f[26];
+        f[12] = spread;
         if (call.callGuest(8, kFptodp, kSpreadDouble)) return;
     spreadDouble:
         {
@@ -5450,7 +5477,7 @@ TMB_ROUTINE(0x1e74c0, "particleElectricArc__FP8_fvectorT0UiUiffffiUiUi", calls, 
         call.leave(at, 0x3f000000); // 0.5f
         {
             const uint32_t sum = bozo::fadd(ctx, x2, x);
-            const uint32_t product = bozo::fmul(ctx, f[24], 0x3f000000u);
+            const uint32_t product = bozo::fmul(ctx, arcLength, 0x3f000000u);
             const uint32_t product2 = bozo::fmul(ctx, sum, 0x3f000000u);
             as<Fx>(particle)->centerX = product2;
             const uint32_t y = as<HealthStand>(healthStand)->y;
@@ -5478,7 +5505,7 @@ atFrom:
     f[1] = lightningStart_805;
     as<Fx>(particle)->centerY = lightningStart_805;
     f[0] = element<&GameBss::lightningStart_805>(fromPoint + 0x8);
-    as<Fx>(particle)->radius = f[24];
+    as<Fx>(particle)->radius = arcLength;
 positioned:
     {
         {
@@ -5535,7 +5562,7 @@ pair:
         {
             const uint32_t f0Value = static_cast<uint32_t>(zRandom);
             const uint32_t difference = bozo::fsub(ctx, f0Value, 0x40800000u);
-            const uint32_t product5 = bozo::fmul(ctx, difference, f[26]);
+            const uint32_t product5 = bozo::fmul(ctx, difference, spread);
             const uint32_t sum4 = bozo::fadd(ctx, product5, 0x3f800000u);
             const uint32_t product6 = bozo::fmul(ctx, sum4, sum4);
             const uint32_t difference2 = bozo::fsub(ctx, 0x3f800000u, product6);
@@ -5543,7 +5570,7 @@ pair:
             f[0] = product5;
             f[1] = product6;
             f[12] = difference2;
-            f[21] = root;
+            coneRadius = root;
             f[22] = sum4;
         }
         call.leave64(v0, zRandom);
@@ -5552,13 +5579,13 @@ pair:
         call.leave64(fp, unitRandomBits);
         unitRandom = call.reg(fp);
     }
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[21], f[21]));
+    bozo::fcompare(ctx, bozo::ps2f::eq(coneRadius, coneRadius));
     call.leave64(s2, 0x7f0000ull | 0xffffull);
     if (!bozo::fcond(ctx))
     {
          if (call.callGuest(8, kSqrtf, kRadiusSqrtf)) return;
     radiusSqrtf:
-        f[21] = f[0];
+        coneRadius = f[0];
     }
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, seed, healthStand));
     {
@@ -5583,13 +5610,13 @@ pair:
     }
     if (call.callGuest(8, kSinf, kSine)) return;
 sine:
-    coneX2 = bozo::fmul(ctx, f[0], f[21]);
+    coneX2 = bozo::fmul(ctx, f[0], coneRadius);
     f[0] = coneX2;
     f[12] = f[20];
     as<ParticleElectricArcFrame>(call.sp())->coneX = coneX2;
     if (call.callGuest(8, kCosf, kCosine)) return;
 cosine:
-    coneY = bozo::fmul(ctx, f[0], f[21]);
+    coneY = bozo::fmul(ctx, f[0], coneRadius);
     f[0] = coneY;
     call.leave(a0, as<ParticleElectricArcFrame>(call.sp())->matrixPtr);
     call.leave(a1, as<ParticleElectricArcFrame>(call.sp())->conePtr);
@@ -5600,12 +5627,12 @@ cosine:
     if (call.callGuest(8, kMulTransVec, kTurned)) return;
 turned:
     f[0] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::lt(0u, f[25]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(0u, startRadius));
     call.move(a1, sp);
     if (bozo::fcond(ctx))
     {
         call.move(a0, s1);
-        f[12] = f[25];
+        f[12] = startRadius;
         if (call.callGuest(8, kMathfScaleVector, kInnerScaled)) return;
     innerScaled:
         if (call.callGuest(8, kMathfAddVector, kInnerPlaced, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(s6))})) return;
@@ -5617,7 +5644,7 @@ innerSet:
     {
         f[20] = unitRandom;
         const uint64_t source = call.reg64(sp);
-        f[12] = f[24];
+        f[12] = arcLength;
         const uint32_t nextPair = pairIndex + 1;
         // type: s1 FVector
         call.write<uint32_t>(fVector + 0xc, f[20]);
@@ -7422,6 +7449,10 @@ TMB_ROUTINE(0x1e5ce8, "particleInitFx__Fif", calls, none)
     uint32_t particleInfoPage = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &lightGreen = f[13]; // f13
+    uint32_t &lightBlue = f[14]; // f14
+    uint32_t &scaleFactor = f[21]; // f21
+    uint32_t &scale = f[22]; // f22
     switch (call.from)
     {
     case 0:
@@ -7462,7 +7493,7 @@ TMB_ROUTINE(0x1e5ce8, "particleInitFx__Fif", calls, none)
         as<ParticleInitFxFrame>(call.sp())->savedF20 = f[20];
         const uint32_t particleInfo = element<&GameData::particleInfo>(particleInfoAt);
         noOverloadFlag = wide(particleInfo) & 0x10ull;
-        f[22] = f[12];
+        scale = f[12];
         call.leave64(v0, noOverloadFlag);
         call.leave(v1, particleInfoAt);
         call.leave(s1, sym::ParticleInfo.address);
@@ -7741,16 +7772,16 @@ checkScale:
     // type: s0 Fx
     call.leave(at, 0x3f800000); // 1.0f
     f[3] = 0x3f800000u;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[22], 0x3f800000u));
+    bozo::fcompare(ctx, bozo::ps2f::eq(scale, 0x3f800000u));
     if (bozo::fcond(ctx))
     {
         call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(as<Fx>(call.reg(s0))->life)));
         goto minimumLife;
     }
     {
-        const uint32_t difference3 = bozo::fsub(ctx, f[22], f[3]);
+        const uint32_t difference3 = bozo::fsub(ctx, scale, f[3]);
         const uint32_t c0_2 = 0x3e4ccccdu; // 0.2f
-        const uint32_t root = bozo::fsqrt(ctx, f[22]);
+        const uint32_t root = bozo::fsqrt(ctx, scale);
         const uint32_t dragRampAge2 = as<Fx>(call.reg(s0))->dragRampAge;
         const uint32_t asFloat = bozo::ps2f::fromInt(dragRampAge2);
         const uint32_t product2 = bozo::fmul(ctx, difference3, c0_2);
@@ -7764,11 +7795,11 @@ checkScale:
         f[2] = c0_2;
         f[3] = root;
         f[20] = root;
-        f[21] = sum;
+        scaleFactor = sum;
     }
     if (!bozo::fcond(ctx))
     {
-        f[12] = f[22];
+        f[12] = scale;
         if (call.callGuest(8, kSqrtf, kRootForSize)) return;
     rootForSize:
         // type: s0 Fx
@@ -7786,7 +7817,7 @@ checkScale:
     }
     if (!bozo::fcond(ctx))
     {
-        f[12] = f[22];
+        f[12] = scale;
         if (call.callGuest(8, kSqrtf, kRootForSpeed)) return;
     rootForSpeed:
         // type: s0 Fx
@@ -7800,7 +7831,7 @@ checkScale:
             const uint32_t f1Value = static_cast<uint32_t>(life);
             const uint32_t asFloat2 = bozo::ps2f::fromInt(f1Value);
             const uint32_t product5 = bozo::fmul(ctx, lightMax, f[2]);
-            const uint32_t product6 = bozo::fmul(ctx, asFloat2, f[21]);
+            const uint32_t product6 = bozo::fmul(ctx, asFloat2, scaleFactor);
             as<Fx>(call.reg(s0))->lightMax = product5;
             asInt2 = bozo::ps2f::toInt(product6);
             f[0] = asInt2;
@@ -7816,8 +7847,8 @@ checkScale:
         {
             const uint32_t speedMin = as<Fx>(call.reg(s0))->speedMin;
             const uint32_t speedMax = as<Fx>(call.reg(s0))->speedMax;
-            const uint32_t product7 = bozo::fmul(ctx, speedMin, f[22]);
-            const uint32_t product8 = bozo::fmul(ctx, speedMax, f[22]);
+            const uint32_t product7 = bozo::fmul(ctx, speedMin, scale);
+            const uint32_t product8 = bozo::fmul(ctx, speedMax, scale);
             f[0] = product7;
             f[1] = product8;
         }
@@ -7828,8 +7859,8 @@ checkScale:
              // type: s0 Fx
             const uint32_t speedMin2 = as<Fx>(call.reg(s0))->speedMin;
             const uint32_t speedMax2 = as<Fx>(call.reg(s0))->speedMax;
-            const uint32_t product9 = bozo::fmul(ctx, speedMin2, f[21]);
-            const uint32_t product10 = bozo::fmul(ctx, speedMax2, f[21]);
+            const uint32_t product9 = bozo::fmul(ctx, speedMin2, scaleFactor);
+            const uint32_t product10 = bozo::fmul(ctx, speedMax2, scaleFactor);
             f[0] = product9;
             f[1] = product10;
         }
@@ -7842,7 +7873,7 @@ checkScale:
         const uint64_t growAge = static_cast<uint64_t>(static_cast<int16_t>(as<Fx>(call.reg(s0))->growAge));
         const uint64_t lifetime = static_cast<uint64_t>(static_cast<int16_t>(as<Fx>(call.reg(s0))->lifetime));
         {
-            const uint32_t quotient2 = bozo::fdiv(ctx, emitRate2, f[21]);
+            const uint32_t quotient2 = bozo::fdiv(ctx, emitRate2, scaleFactor);
             const uint32_t f9Value = static_cast<uint32_t>(growAge);
             const uint32_t asFloat3 = bozo::ps2f::fromInt(f9Value);
             const uint32_t spreadMin = as<Fx>(call.reg(s0))->spreadMin;
@@ -7850,19 +7881,19 @@ checkScale:
             const uint32_t asFloat4 = bozo::ps2f::fromInt(f10Value);
             const uint32_t spreadMax = as<Fx>(call.reg(s0))->spreadMax;
             const uint32_t sizeMin = as<Fx>(call.reg(s0))->sizeMin;
-            const uint32_t product11 = bozo::fmul(ctx, spreadMin, f[22]);
-            const uint32_t product12 = bozo::fmul(ctx, asFloat3, f[21]);
+            const uint32_t product11 = bozo::fmul(ctx, spreadMin, scale);
+            const uint32_t product12 = bozo::fmul(ctx, asFloat3, scaleFactor);
             const uint32_t sizeMax = as<Fx>(call.reg(s0))->sizeMax;
-            const uint32_t product13 = bozo::fmul(ctx, asFloat4, f[21]);
+            const uint32_t product13 = bozo::fmul(ctx, asFloat4, scaleFactor);
             randomSizeMin = as<Fx>(call.reg(s0))->randomSizeMin;
             const uint32_t randomSizeMax = as<Fx>(call.reg(s0))->randomSizeMax;
-            const uint32_t product14 = bozo::fmul(ctx, spreadMax, f[22]);
+            const uint32_t product14 = bozo::fmul(ctx, spreadMax, scale);
             growBase = as<Fx>(call.reg(s0))->growBase;
-            const uint32_t product15 = bozo::fmul(ctx, sizeMin, f[22]);
+            const uint32_t product15 = bozo::fmul(ctx, sizeMin, scale);
             growRate = as<Fx>(call.reg(s0))->growRate;
-            const uint32_t product16 = bozo::fmul(ctx, randomSizeMax, f[22]);
+            const uint32_t product16 = bozo::fmul(ctx, randomSizeMax, scale);
             as<Fx>(call.reg(s0))->emitRate = quotient2;
-            const uint32_t product17 = bozo::fmul(ctx, sizeMax, f[22]);
+            const uint32_t product17 = bozo::fmul(ctx, sizeMax, scale);
             asInt3 = bozo::ps2f::toInt(product12);
             f[2] = product16;
             f[4] = product11;
@@ -7874,13 +7905,13 @@ checkScale:
         }
         const uint32_t growAge2 = asInt3;
         frameStep = as<Fx>(call.reg(s0))->frameStep;
-        randomSizeMin2 = bozo::fmul(ctx, randomSizeMin, f[22]);
+        randomSizeMin2 = bozo::fmul(ctx, randomSizeMin, scale);
         f[8] = randomSizeMin2;
         as<Fx>(call.reg(s0))->spreadMin = f[4];
-        growBase2 = bozo::fmul(ctx, growBase, f[21]);
+        growBase2 = bozo::fmul(ctx, growBase, scaleFactor);
         f[1] = growBase2;
         as<Fx>(call.reg(s0))->spreadMax = f[5];
-        growRate2 = bozo::fmul(ctx, growRate, f[21]);
+        growRate2 = bozo::fmul(ctx, growRate, scaleFactor);
         f[0] = growRate2;
         as<Fx>(call.reg(s0))->sizeMin = f[6];
         asInt4 = bozo::ps2f::toInt(f[10]);
@@ -7918,7 +7949,7 @@ checkScale:
     }
 divideStep:
     // type: s0 Fx
-    f[12] = bozo::fdiv(ctx, f[12], f[21]);
+    f[12] = bozo::fdiv(ctx, f[12], scaleFactor);
     if (call.callGuest(8, kFptoui, kStepScaled)) return;
 stepScaled:
     // type: s0 Fx
@@ -7946,7 +7977,7 @@ stepScaled:
     }
 divideRate:
     // type: s0 Fx
-    f[12] = bozo::fdiv(ctx, f[12], f[21]);
+    f[12] = bozo::fdiv(ctx, f[12], scaleFactor);
     if (call.callGuest(8, kFptoui, kRateScaled)) return;
 rateScaled:
     // type: s0 Fx
@@ -8119,8 +8150,8 @@ minimumLife:
     call.leave64(v0, call.reg64(v0) & 0x1ull);
     if (static_cast<int64_t>(call.reg64(v1)) >= 0)
     {
-        f[13] = call.reg(v1);
-        f[13] = bozo::ps2f::fromInt(f[13]);
+        lightGreen = call.reg(v1);
+        lightGreen = bozo::ps2f::fromInt(lightGreen);
         call.leave(v0, call.reg(a0) >> 16);
     }
     else
@@ -8133,7 +8164,7 @@ minimumLife:
                 const uint32_t f13Value2 = static_cast<uint32_t>(greenRounded);
                 const uint32_t asFloat9 = bozo::ps2f::fromInt(f13Value2);
                 const uint32_t sum5 = bozo::fadd(ctx, asFloat9, asFloat9);
-                f[13] = sum5;
+                lightGreen = sum5;
             }
             const uint32_t blueWord = call.reg(a0) >> 16;
             call.leave(v0, blueWord);
@@ -8144,8 +8175,8 @@ minimumLife:
     call.leave64(v0, call.reg64(v0) & 0x1ull);
     if (static_cast<int64_t>(call.reg64(v1)) >= 0)
     {
-        f[14] = call.reg(v1);
-        f[14] = bozo::ps2f::fromInt(f[14]);
+        lightBlue = call.reg(v1);
+        lightBlue = bozo::ps2f::fromInt(lightBlue);
          goto makeLight;
     }
     // type: s0 Fx
@@ -8156,7 +8187,7 @@ minimumLife:
             const uint32_t f14Value2 = static_cast<uint32_t>(blueRounded);
             const uint32_t asFloat10 = bozo::ps2f::fromInt(f14Value2);
             const uint32_t sum6 = bozo::fadd(ctx, asFloat10, asFloat10);
-            f[14] = sum6;
+            lightBlue = sum6;
         }
         call.leave64(v0, blueRounded);
         call.leave(v1, blueHalf);
@@ -8295,6 +8326,9 @@ TMB_ROUTINE(0x1e4400, "particleEmit__FP13_ParticleTypeP8_fvectorT1", calls, none
     uint32_t fVector = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &randomMax = f[21]; // f21
+    uint32_t &speed = f[22]; // f22
+    uint32_t &emitFraction = f[23]; // f23
     switch (call.from)
     {
     case 0:
@@ -8514,7 +8548,7 @@ checkCount:
         const uint32_t flags3 = as<Fx>(fx)->flags;
         f[20] = 0x3f800000u;
         quotient2 = bozo::fdiv(ctx, 0x3f800000u, asFloat3);
-        f[23] = quotient2;
+        emitFraction = quotient2;
         const uint32_t count6 = count3 + call.reg(a1);
         as<Fx>(fx)->count = count6;
         burningManFlag = wide(flags3) & 0x8000ull;
@@ -8641,7 +8675,7 @@ direction:
         f[0] = product2;
         f[1] = zScale;
         f[20] = speedMin;
-        f[21] = speedMax;
+        randomMax = speedMax;
     }
     if (bozo::fcond(ctx))
     {
@@ -8656,7 +8690,7 @@ direction:
             const uint64_t speedMantissa = speedBits & 0x7fffffull;
             f[2] = 0x3f800000u;
             const uint64_t speedOneToTwo = speedMantissa | 0x3f800000ull;
-            difference7 = bozo::fsub(ctx, f[21], f[20]);
+            difference7 = bozo::fsub(ctx, randomMax, f[20]);
             const uint64_t speedShifted = speedOneToTwo << 32;
             const uint64_t speedRandomFloat = static_cast<uint64_t>(static_cast<int64_t>(speedShifted) >> 32);
             {
@@ -8667,7 +8701,7 @@ direction:
                 const uint32_t sum2 = bozo::fadd(ctx, product3, f[20]);
                 f[0] = difference2;
                 f[1] = product3;
-                f[22] = sum2;
+                speed = sum2;
             }
             call.leave(at, 0x3f800000);
             call.leave64(v0, speedRandomFloat);
@@ -8678,10 +8712,10 @@ direction:
     }
     else
     {
-        f[22] = f[20];
+        speed = f[20];
     }
     spreadMax = as<Fx>(fx)->spreadMax;
-    f[21] = spreadMax;
+    randomMax = spreadMax;
     spreadMin = as<Fx>(fx)->spreadMin;
     f[20] = spreadMin;
     bozo::fcompare(ctx, bozo::ps2f::lt(spreadMin, spreadMax));
@@ -8699,7 +8733,7 @@ direction:
             const uint64_t spreadMantissa = spreadBits & 0x7fffffull;
             f[2] = 0x3f800000u;
             const uint64_t spreadOneToTwo = spreadMantissa | 0x3f800000ull;
-            difference8 = bozo::fsub(ctx, f[21], f[20]);
+            difference8 = bozo::fsub(ctx, randomMax, f[20]);
             const uint64_t spreadShifted = spreadOneToTwo << 32;
             const uint64_t spreadRandomFloat = static_cast<uint64_t>(static_cast<int64_t>(spreadShifted) >> 32);
             {
@@ -8727,7 +8761,7 @@ turned:
     {
         dirX2 = as<ParticleEmitFrame>(call.sp())->dirX;
         baseX2 = as<ParticleEmitFrame>(call.sp())->baseX;
-        product17 = bozo::fmul(ctx, dirX2, f[22]);
+        product17 = bozo::fmul(ctx, dirX2, speed);
         const uint32_t kind = as<Fx>(fx)->kind;
         const uint32_t kindMinus7 = kind - 0x7;
         {
@@ -8736,19 +8770,19 @@ turned:
             as<FVector>(call.reg(s4))->x = std::bit_cast<float>(static_cast<uint32_t>(sum4));
             const uint32_t dirY = as<ParticleEmitFrame>(call.sp())->dirY;
             const uint32_t baseY = as<ParticleEmitFrame>(call.sp())->baseY;
-            const uint32_t product5 = bozo::fmul(ctx, dirY, f[22]);
+            const uint32_t product5 = bozo::fmul(ctx, dirY, speed);
             const uint32_t sum5 = bozo::fadd(ctx, product5, baseY);
             as<FVector>(call.reg(s4))->y = std::bit_cast<float>(static_cast<uint32_t>(sum5));
             const uint32_t dirZ2 = as<ParticleEmitFrame>(call.sp())->dirZ;
             const uint32_t baseZ = as<ParticleEmitFrame>(call.sp())->baseZ;
-            const uint32_t product6 = bozo::fmul(ctx, dirZ2, f[22]);
+            const uint32_t product6 = bozo::fmul(ctx, dirZ2, speed);
             const uint32_t sum6 = bozo::fadd(ctx, product6, baseZ);
             as<FVector>(call.reg(s4))->z = std::bit_cast<float>(static_cast<uint32_t>(sum6));
             const uint32_t dirX3 = as<ParticleEmitFrame>(call.sp())->dirX;
             const uint32_t lastEmitX = as<Fx>(fx)->lastEmitX;
             const uint32_t product7 = bozo::fmul(ctx, dirX3, f[20]);
             const uint32_t moveX2 = as<ParticleEmitFrame>(call.sp())->moveX;
-            const uint32_t product8 = bozo::fmul(ctx, moveX2, f[23]);
+            const uint32_t product8 = bozo::fmul(ctx, moveX2, emitFraction);
             const uint32_t sum7 = bozo::fadd(ctx, lastEmitX, product7);
             const uint32_t sum8 = bozo::fadd(ctx, sum7, product8);
             as<FVector>(fVector)->x = std::bit_cast<float>(static_cast<uint32_t>(sum8));
@@ -8756,7 +8790,7 @@ turned:
             const uint32_t lastEmitY = as<Fx>(fx)->lastEmitY;
             const uint32_t product9 = bozo::fmul(ctx, dirY2, f[20]);
             const uint32_t moveY = as<ParticleEmitFrame>(call.sp())->moveY;
-            const uint32_t product10 = bozo::fmul(ctx, moveY, f[23]);
+            const uint32_t product10 = bozo::fmul(ctx, moveY, emitFraction);
             const uint32_t sum9 = bozo::fadd(ctx, lastEmitY, product9);
             const uint32_t sum10 = bozo::fadd(ctx, sum9, product10);
             as<FVector>(fVector)->y = std::bit_cast<float>(static_cast<uint32_t>(sum10));
@@ -8764,7 +8798,7 @@ turned:
             const uint32_t lastEmitZ = as<Fx>(fx)->lastEmitZ;
             const uint32_t product11 = bozo::fmul(ctx, dirZ3, f[20]);
             const uint32_t moveZ = as<ParticleEmitFrame>(call.sp())->moveZ;
-            const uint32_t product12 = bozo::fmul(ctx, moveZ, f[23]);
+            const uint32_t product12 = bozo::fmul(ctx, moveZ, emitFraction);
             const uint32_t sum11 = bozo::fadd(ctx, lastEmitZ, product11);
             const uint32_t sum12 = bozo::fadd(ctx, sum11, product12);
             as<FVector>(fVector)->z = std::bit_cast<float>(static_cast<uint32_t>(sum12));
@@ -8805,7 +8839,7 @@ turned:
         // type: s3 FVector
         // type: s4 FVector
         sizeMax = as<Fx>(fx)->sizeMax;
-        f[21] = sizeMax;
+        randomMax = sizeMax;
         sizeMin = as<Fx>(fx)->sizeMin;
         f[20] = sizeMin;
         bozo::fcompare(ctx, bozo::ps2f::lt(sizeMin, sizeMax));
@@ -8828,7 +8862,7 @@ turned:
                 const uint64_t sizeMantissa = sizeBits & 0x7fffffull;
                 f[2] = 0x3f800000u;
                 const uint64_t sizeOneToTwo = sizeMantissa | 0x3f800000ull;
-                difference9 = bozo::fsub(ctx, f[21], f[20]);
+                difference9 = bozo::fsub(ctx, randomMax, f[20]);
                 const uint64_t sizeShifted = sizeOneToTwo << 32;
                 const uint64_t sizeRandomFloat = static_cast<uint64_t>(static_cast<int64_t>(sizeShifted) >> 32);
                 {
@@ -9052,7 +9086,7 @@ maskRandom:
             element<&Fx::randomBits>(particleByteAt) = static_cast<uint32_t>(randomBits);
             const uint32_t count5 = as<Fx>(fx)->count;
             moreParticles = static_cast<int64_t>(wide(nextIndex)) < static_cast<int64_t>(wide(count5));
-            f[23] = bozo::fadd(ctx, f[23], f[24]);
+            emitFraction = bozo::fadd(ctx, emitFraction, f[24]);
             const uint32_t moreParticlesReg = moreParticles;
             const uint64_t randomBitsReg = randomBits;
             fVector = fVectorPlus16;
@@ -11587,6 +11621,7 @@ TMB_ROUTINE(0x1e8238, "particlePrecipitationCreate__Fb", calls, none)
     uint32_t isRain = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &unitValue = f[12]; // f12
     switch (call.from)
     {
     case 0:
@@ -11626,7 +11661,7 @@ TMB_ROUTINE(0x1e8238, "particlePrecipitationCreate__Fb", calls, none)
             f[13] = 0;
         call.leave(a0, sym::NoOffset);
         call.leave(a1, kRainEffect);
-        f[12] = 0x3f800000u;
+        unitValue = 0x3f800000u;
         if (call.callGuest(8, kParticleCreateFx, kCreated, {argIn(a2, 0)})) return;
     created:
         call.move(a0, v0);
@@ -11647,7 +11682,7 @@ TMB_ROUTINE(0x1e8238, "particlePrecipitationCreate__Fb", calls, none)
             as<Fx>(call.reg(t7))->count = 0xau;
             const uint64_t fx = wide(fxPlus12) & alignMask;
             // type: fx Fx
-            f[12] = f[20];
+            unitValue = f[20];
             const uint32_t fxPlus16 = static_cast<uint32_t>(fx) + 0x10;
             const uint32_t fogShelterCountAt = sym::fogShelterCount;
             const uint32_t rainShelterCountAt = sym::rainShelterCount;
@@ -11664,7 +11699,7 @@ TMB_ROUTINE(0x1e8238, "particlePrecipitationCreate__Fb", calls, none)
     shelter:
             element<&GameBss::rainShelterCount>(call.reg(a3)) = 0;
             call.leave(v0, call.reg(v0) - 0x1);
-            element<&GameBss::rainShelterFactor>(call.reg(t0)) = f[12];
+            element<&GameBss::rainShelterFactor>(call.reg(t0)) = unitValue;
             call.leave(a3, call.reg(a3) + 4);
             element<&GameBss::fogShelterCount>(call.reg(a2)) = 0;
             call.leave(t0, call.reg(t0) + 4);
@@ -11932,6 +11967,9 @@ TMB_ROUTINE(0x1e01c8, "particleLensFlareRender__FP6QwDatai", calls, none)
     uint32_t lensFlare = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &visibleCount = f[20]; // f20
+    uint32_t &innerOffset = f[21]; // f21
+    uint32_t &outerOffset = f[22]; // f22
     switch (call.from)
     {
     case 0:
@@ -12076,10 +12114,10 @@ packetBuilt:
     call.leave(v1, sym::EmitterNodeList + 0x1e0); // the flare history (doubt: past EmitterNodeList's use)
         call.leave(a0, call.reg(a0) + call.reg(v1));
     {
-        f[22] = 0x40000000u;
+        outerOffset = 0x40000000u;
         as<ParticleLensFlareRenderFrame>(call.sp())->historyRow = call.reg(a0);
         const uint32_t zBuffSampleBase = sym::zBuffSample;
-        f[21] = 0x3f800000u;
+        innerOffset = 0x3f800000u;
         as<ParticleLensFlareRenderFrame>(call.sp())->flareCountPtr = call.reg(s3);
         call.leave(at, 0x3f800000);
         call.leave(fp, zBuffSampleBase);
@@ -12089,7 +12127,7 @@ flare:
     // type: s0 LensFlare
     {
         const uint32_t flags = as<LensFlare>(lensFlare)->flags;
-        f[20] = 0;
+        visibleCount = 0;
         farFlag = flags >> 7;
         call.leave(v0, farFlag);
         call.leave(s1, 0);
@@ -12144,7 +12182,7 @@ farSample:
         }
         else
         {
-            f[20] = bozo::fadd(ctx, f[20], f[0]);
+            visibleCount = bozo::fadd(ctx, visibleCount, f[0]);
             call.leave(s1, call.reg(s1) + call.reg(a0));
             call.leave(s3, call.reg(s3) + call.reg(a1));
             call.leave(a0, call.reg(a0) + 1);
@@ -12171,7 +12209,7 @@ farSample:
     }
     call.leave(at, 0x3d800000); // 0.0625f
     {
-        const uint32_t product = bozo::fmul(ctx, f[20], 0x3d800000u);
+        const uint32_t product = bozo::fmul(ctx, visibleCount, 0x3d800000u);
         const uint32_t product2 = bozo::fmul(ctx, f[1], product);
         as<LensFlare>(lensFlare)->brightness = product2;
         f[0] = product2;
@@ -12181,7 +12219,7 @@ farSample:
         {
             const uint32_t f0Value = call.reg(s1);
             const uint32_t asFloat = bozo::ps2f::fromInt(f0Value);
-            const uint32_t quotient = bozo::fdiv(ctx, asFloat, f[20]);
+            const uint32_t quotient = bozo::fdiv(ctx, asFloat, visibleCount);
             f[0] = quotient;
         }
     }
@@ -12196,7 +12234,7 @@ farSample:
                 const uint32_t f0Value2 = static_cast<uint32_t>(farColsRounded);
                 const uint32_t asFloat2 = bozo::ps2f::fromInt(f0Value2);
                 const uint32_t sum = bozo::fadd(ctx, asFloat2, asFloat2);
-                const uint32_t quotient2 = bozo::fdiv(ctx, sum, f[20]);
+                const uint32_t quotient2 = bozo::fdiv(ctx, sum, visibleCount);
                 f[0] = quotient2;
             }
             call.leave64(v0, farColsRounded);
@@ -12206,7 +12244,7 @@ farSample:
 farCols:
     {
          // type: s0 LensFlare
-        const uint32_t difference = bozo::fsub(ctx, f[0], f[22]);
+        const uint32_t difference = bozo::fsub(ctx, f[0], outerOffset);
         const uint32_t sum2 = bozo::fadd(ctx, f[2], difference);
         as<LensFlare>(lensFlare)->x = sum2;
         f[0] = sum2;
@@ -12216,7 +12254,7 @@ farCols:
         {
             const uint32_t f0Value3 = call.reg(s3);
             const uint32_t asFloat3 = bozo::ps2f::fromInt(f0Value3);
-            const uint32_t quotient3 = bozo::fdiv(ctx, asFloat3, f[20]);
+            const uint32_t quotient3 = bozo::fdiv(ctx, asFloat3, visibleCount);
             f[0] = quotient3;
         }
     }
@@ -12231,7 +12269,7 @@ farCols:
                 const uint32_t f0Value4 = static_cast<uint32_t>(farRowsRounded);
                 const uint32_t asFloat4 = bozo::ps2f::fromInt(f0Value4);
                 const uint32_t sum3 = bozo::fadd(ctx, asFloat4, asFloat4);
-                const uint32_t quotient4 = bozo::fdiv(ctx, sum3, f[20]);
+                const uint32_t quotient4 = bozo::fdiv(ctx, sum3, visibleCount);
                 f[0] = quotient4;
             }
             call.leave64(v0, farRowsRounded);
@@ -12239,7 +12277,7 @@ farCols:
         }
     }
 farRows:
-    f[0] = bozo::fsub(ctx, f[0], f[22]);
+    f[0] = bozo::fsub(ctx, f[0], outerOffset);
     goto moveY;
 near:
     // type: s0 LensFlare
@@ -12308,7 +12346,7 @@ nearSample:
         }
         else
         {
-            f[20] = bozo::fadd(ctx, f[20], f[0]);
+            visibleCount = bozo::fadd(ctx, visibleCount, f[0]);
             call.leave(s1, call.reg(s1) + call.reg(a0));
             call.leave(s3, call.reg(s3) + call.reg(a1));
             call.leave(a0, call.reg(a0) + 1);
@@ -12336,7 +12374,7 @@ nearSample:
     }
     call.leave(at, 0x3e800000); // 0.25f
     {
-        const uint32_t product4 = bozo::fmul(ctx, f[20], 0x3e800000u);
+        const uint32_t product4 = bozo::fmul(ctx, visibleCount, 0x3e800000u);
         const uint32_t product5 = bozo::fmul(ctx, f[1], product4);
         as<LensFlare>(lensFlare)->brightness = product5;
         f[0] = product5;
@@ -12346,7 +12384,7 @@ nearSample:
         {
             const uint32_t f0Value5 = call.reg(s1);
             const uint32_t asFloat5 = bozo::ps2f::fromInt(f0Value5);
-            const uint32_t quotient6 = bozo::fdiv(ctx, asFloat5, f[20]);
+            const uint32_t quotient6 = bozo::fdiv(ctx, asFloat5, visibleCount);
             f[0] = quotient6;
         }
     }
@@ -12361,7 +12399,7 @@ nearSample:
                 const uint32_t f0Value6 = static_cast<uint32_t>(nearColsRounded);
                 const uint32_t asFloat6 = bozo::ps2f::fromInt(f0Value6);
                 const uint32_t sum5 = bozo::fadd(ctx, asFloat6, asFloat6);
-                const uint32_t quotient7 = bozo::fdiv(ctx, sum5, f[20]);
+                const uint32_t quotient7 = bozo::fdiv(ctx, sum5, visibleCount);
                 f[0] = quotient7;
             }
             call.leave64(v0, nearColsRounded);
@@ -12371,7 +12409,7 @@ nearSample:
 nearCols:
     {
          // type: s0 LensFlare
-        const uint32_t difference2 = bozo::fsub(ctx, f[0], f[21]);
+        const uint32_t difference2 = bozo::fsub(ctx, f[0], innerOffset);
         const uint32_t sum6 = bozo::fadd(ctx, f[2], difference2);
         as<LensFlare>(lensFlare)->x = sum6;
         f[0] = sum6;
@@ -12381,7 +12419,7 @@ nearCols:
         {
             const uint32_t f0Value7 = call.reg(s3);
             const uint32_t asFloat7 = bozo::ps2f::fromInt(f0Value7);
-            const uint32_t quotient8 = bozo::fdiv(ctx, asFloat7, f[20]);
+            const uint32_t quotient8 = bozo::fdiv(ctx, asFloat7, visibleCount);
             f[0] = quotient8;
         }
     }
@@ -12396,7 +12434,7 @@ nearCols:
                 const uint32_t f0Value8 = static_cast<uint32_t>(nearRowsRounded);
                 const uint32_t asFloat8 = bozo::ps2f::fromInt(f0Value8);
                 const uint32_t sum7 = bozo::fadd(ctx, asFloat8, asFloat8);
-                const uint32_t quotient9 = bozo::fdiv(ctx, sum7, f[20]);
+                const uint32_t quotient9 = bozo::fdiv(ctx, sum7, visibleCount);
                 f[0] = quotient9;
             }
             call.leave64(v0, nearRowsRounded);
@@ -12404,7 +12442,7 @@ nearCols:
         }
     }
 nearRows:
-    f[0] = bozo::fsub(ctx, f[0], f[21]);
+    f[0] = bozo::fsub(ctx, f[0], innerOffset);
 moveY:
     // type: s0 LensFlare
     y = bozo::fadd(ctx, f[3], f[0]);
@@ -14474,6 +14512,7 @@ TMB_ROUTINE(0x1e1d98, "stripePacketInit__FP13_ParticleType", calls, none)
     uint32_t labelPage = call.reg(s4); // what s4 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &colorSpan = f[5]; // f5
     [[maybe_unused]] uint8_t *const rdram = call.ram;
     [[maybe_unused]] Runtime *const rt = call.rt;
     const auto finish = [&] { call.close64(0x60, {{type, 0x10}, {s4, 0x40}, {s3, 0x30}, {header, 0x20}, {cursor, 0}, {ra, 0x50}}); };
@@ -14716,8 +14755,8 @@ matrixAdded:
     call.leave(cursor, call.reg(cursor) + 0x10);
     if (static_cast<int64_t>(call.reg64(v0)) >= 0)
     {
-        f[5] = call.reg(v0);
-        f[5] = bozo::ps2f::fromInt(f[5]);
+        colorSpan = call.reg(v0);
+        colorSpan = bozo::ps2f::fromInt(colorSpan);
         call.leave(v1, labelPage + 0x10);
     }
     else
@@ -14731,7 +14770,7 @@ matrixAdded:
                 const uint32_t f5Value2 = static_cast<uint32_t>(roundedHalf);
                 const uint32_t asFloat = bozo::ps2f::fromInt(f5Value2);
                 const uint32_t sum = bozo::fadd(ctx, asFloat, asFloat);
-                f[5] = sum;
+                colorSpan = sum;
             }
             const uint32_t microcodeStart = labelPage + 0x10;
             call.leave(v1, microcodeStart);
@@ -14769,7 +14808,7 @@ constants:
         const uint32_t wordBeforeCursor = as<Fx>(call.reg(a1) + 0x6f18)->packet[269].w;
         f[4] = 0xc1000000u;
         maskedWord = wide(wordBeforeCursor) & 0xfffffffffc000000ull;
-        f[1] = bozo::fdiv(ctx, f[5], product2);
+        f[1] = bozo::fdiv(ctx, colorSpan, product2);
         call.leave(at, 0xc1000000u);
         call.leave64(v0, maskedWord);
         call.leave(v1, 0xfc000000u);
@@ -16037,6 +16076,9 @@ TMB_ROUTINE(0x1e9540, "particleDraw__Fi", calls, none)
     };
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &halfWidthSlope = f[21]; // f21
+    uint32_t &heightSlope = f[22]; // f22
+    uint32_t &quarter = f[23]; // f23
     switch (call.from)
     {
     case 0:
@@ -16156,7 +16198,7 @@ draw:
     {
         const uint32_t view = as<ParticleDrawFrame>(call.sp())->view;
         const uint32_t width3 = call.sp() + offsetof(ParticleDrawFrame, width);
-        f[23] = 0x3e800000u;
+        quarter = 0x3e800000u;
         const uint32_t height4 = call.sp() + offsetof(ParticleDrawFrame, height);
         call.leave(at, 0x3e800000);
         if (call.callGuest(8, kViewGetWH, kGotSize, {argIn(a0, view), argIn(a1, width3), argIn(a2, height4)})) return;
@@ -16188,7 +16230,7 @@ gotFov:
             const uint32_t asFloat3 = bozo::ps2f::fromInt(f0Value);
             const uint32_t product = bozo::fmul(ctx, asFloat, 0x3f000000u);
             const uint32_t product2 = bozo::fmul(ctx, asFloat2, 0x3f000000u);
-            const uint32_t product3 = bozo::fmul(ctx, asFloat3, f[23]);
+            const uint32_t product3 = bozo::fmul(ctx, asFloat3, quarter);
             const uint32_t product4 = bozo::fmul(ctx, product, quotient);
             const uint32_t sum = bozo::fadd(ctx, product3, product14);
             const uint32_t root = bozo::fsqrt(ctx, sum);
@@ -16197,13 +16239,13 @@ gotFov:
             f[2] = product;
             f[3] = 0x3f000000u;
             f[12] = sum;
-            f[22] = product4;
+            heightSlope = product4;
         }
         call.leave(at, 0x3f000000);
         call.leave(a0, width2);
     }
     bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[0]));
-    f[21] = bozo::fmul(ctx, f[1], quotient);
+    halfWidthSlope = bozo::fmul(ctx, f[1], quotient);
     if (!bozo::fcond(ctx))
     {
          if (call.callGuest(8, kSqrtf, kSlopeY)) return;
@@ -16218,7 +16260,7 @@ gotSlopeY:
         const uint32_t product6 = bozo::fmul(ctx, f[5], f[5]);
         const uint32_t f0Value2 = call.reg(v0);
         const uint32_t asFloat4 = bozo::ps2f::fromInt(f0Value2);
-        const uint32_t product7 = bozo::fmul(ctx, asFloat4, f[23]);
+        const uint32_t product7 = bozo::fmul(ctx, asFloat4, quarter);
         const uint32_t sum2 = bozo::fadd(ctx, product7, product6);
         const uint32_t root2 = bozo::fsqrt(ctx, sum2);
         bozo::fcompare(ctx, bozo::ps2f::eq(root2, root2));
@@ -16325,7 +16367,7 @@ inView:
         const uint32_t product8 = bozo::fmul(ctx, f[4], f[20]);
         const uint32_t f6Value = f[5] ^ 0x80000000;
         const uint32_t sum4 = bozo::fadd(ctx, f[2], product8);
-        const uint32_t product9 = bozo::fmul(ctx, f6Value, f[21]);
+        const uint32_t product9 = bozo::fmul(ctx, f6Value, halfWidthSlope);
         bozo::fcompare(ctx, bozo::ps2f::lt(product9, sum4));
         f[0] = product9;
         f[1] = sum4;
@@ -16337,7 +16379,7 @@ inView:
         goto nextEffect;
     {
         const uint32_t difference = bozo::fsub(ctx, f[2], f[3]);
-        const uint32_t product10 = bozo::fmul(ctx, f[5], f[21]);
+        const uint32_t product10 = bozo::fmul(ctx, f[5], halfWidthSlope);
         bozo::fcompare(ctx, bozo::ps2f::lt(difference, product10));
         const uint32_t viewY = as<ParticleDrawFrame>(call.sp())->viewY;
         f[0] = product10;
@@ -16348,7 +16390,7 @@ inView:
         goto nextEffect;
     {
         const uint32_t product11 = bozo::fmul(ctx, f[4], f[24]);
-        const uint32_t product12 = bozo::fmul(ctx, f[6], f[22]);
+        const uint32_t product12 = bozo::fmul(ctx, f[6], heightSlope);
         const uint32_t sum5 = bozo::fadd(ctx, f[2], product11);
         bozo::fcompare(ctx, bozo::ps2f::lt(product12, sum5));
         f[0] = sum5;
@@ -16359,7 +16401,7 @@ inView:
         goto nextEffect;
     {
         const uint32_t difference2 = bozo::fsub(ctx, f[2], f[3]);
-        const uint32_t product13 = bozo::fmul(ctx, f[5], f[22]);
+        const uint32_t product13 = bozo::fmul(ctx, f[5], heightSlope);
         bozo::fcompare(ctx, bozo::ps2f::lt(difference2, product13));
         f[0] = product13;
         f[1] = difference2;
@@ -16757,6 +16799,10 @@ TMB_ROUTINE(0x1e5158, "particleMove__Fv", calls, none)
     };
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &particleZ = f[21]; // f21
+    uint32_t &elapsed = f[22]; // f22
+    uint32_t &one = f[23]; // f23
+    uint32_t &zero = f[24]; // f24
     switch (call.from)
     {
     case 0:
@@ -16933,8 +16979,8 @@ gotDt:
     as<ParticleMoveFrame>(call.sp())->fieldsLastFrame = call.reg(v0);
     call.leave(v1, as<ParticleMoveFrame>(call.sp())->nextId);
     call.leave(v0, 0xffffffff);
-    f[22] = as<ParticleMoveFrame>(call.sp())->fieldsLastFrame;
-    f[22] = bozo::ps2f::fromInt(f[22]);
+    elapsed = as<ParticleMoveFrame>(call.sp())->fieldsLastFrame;
+    elapsed = bozo::ps2f::fromInt(elapsed);
     call.leave64(ra, as<ParticleMoveFrame>(call.sp())->savedRa);
     if (call.reg64(v1) == 0xffffffffffffffffull)
         goto done;
@@ -17073,7 +17119,7 @@ age:
     {
         f[0] = as<Fx>(call.reg(s1))->fadeStep;
         f[1] = as<Fx>(call.reg(s1))->fade;
-        f[0] = bozo::fmul(ctx, f[0], f[22]);
+        f[0] = bozo::fmul(ctx, f[0], elapsed);
         const uint32_t flags = as<Fx>(call.reg(s1))->flags;
         hasEmitterMove = wide(flags) & 0x100ull;
         f[1] = bozo::fadd(ctx, f[1], f[0]);
@@ -17095,9 +17141,9 @@ particles:
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
         goto emit;
     {
-        f[24] = 0;
+        zero = 0;
         as<ParticleMoveFrame>(call.sp())->particlesLeft = call.reg(v0);
-        f[23] = 0x3f800000u;
+        one = 0x3f800000u;
         call.leave(at, 0x3f800000);
         call.leave(a2, 0);
         call.leave(s5, 0);
@@ -17138,7 +17184,7 @@ particle:
         call.leave64(v1, ageTicks);
         call.leave(a0, fVector);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[24], drag));
+    bozo::fcompare(ctx, bozo::ps2f::lt(zero, drag));
     call.move(s2, s5);
     if (!bozo::fcond(ctx))
         goto noDrag;
@@ -17207,7 +17253,7 @@ dragClamp:
     {
         {
             half = 0x3f000000u;
-            const uint32_t product7 = bozo::fmul(ctx, f[0], f[22]);
+            const uint32_t product7 = bozo::fmul(ctx, f[0], elapsed);
             const uint32_t sum5 = bozo::fadd(ctx, product7, 0x3f800000u);
             const uint32_t quotient = bozo::fdiv(ctx, 0x3f800000u, sum5);
             f[0] = sum5;
@@ -17290,14 +17336,14 @@ move:
              // type: v1 FVector
             const uint32_t f1Value4 = std::bit_cast<uint32_t>(as<FVector>(call.reg(s4))->x);
             const uint32_t sum7 = bozo::fadd(ctx, f[0], f[2]);
-            const uint32_t product12 = bozo::fmul(ctx, sum7, f[22]);
+            const uint32_t product12 = bozo::fmul(ctx, sum7, elapsed);
             const uint32_t sum8 = bozo::fadd(ctx, f1Value4, product12);
             as<FVector>(call.reg(v1))->x = std::bit_cast<float>(static_cast<uint32_t>(sum8));
             const uint32_t f2Value = std::bit_cast<uint32_t>(as<FVector>(call.reg(a0))->y);
             const uint32_t f0Value6 = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->y);
             const uint32_t f1Value5 = std::bit_cast<uint32_t>(as<FVector>(call.reg(s4))->y);
             const uint32_t sum9 = bozo::fadd(ctx, f0Value6, f2Value);
-            const uint32_t product13 = bozo::fmul(ctx, sum9, f[22]);
+            const uint32_t product13 = bozo::fmul(ctx, sum9, elapsed);
             const uint32_t sum10 = bozo::fadd(ctx, f1Value5, product13);
             as<FVector>(call.reg(v1))->y = std::bit_cast<float>(static_cast<uint32_t>(sum10));
             const uint32_t f0Value7 = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->z);
@@ -17319,12 +17365,12 @@ move:
         call.leave(v1, call.reg(s5) + call.reg(s4));
         {
              // type: v1 FVector
-            const uint32_t product14 = bozo::fmul(ctx, f[0], f[22]);
+            const uint32_t product14 = bozo::fmul(ctx, f[0], elapsed);
             const uint32_t sum12 = bozo::fadd(ctx, f[1], product14);
             as<FVector>(call.reg(v1))->x = std::bit_cast<float>(static_cast<uint32_t>(sum12));
             const uint32_t f0Value8 = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->y);
             const uint32_t f1Value7 = std::bit_cast<uint32_t>(as<FVector>(call.reg(s4))->y);
-            const uint32_t product15 = bozo::fmul(ctx, f0Value8, f[22]);
+            const uint32_t product15 = bozo::fmul(ctx, f0Value8, elapsed);
             const uint32_t sum13 = bozo::fadd(ctx, f1Value7, product15);
             as<FVector>(call.reg(v1))->y = std::bit_cast<float>(static_cast<uint32_t>(sum13));
             const uint32_t f0Value9 = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->z);
@@ -17337,7 +17383,7 @@ moveZ:
     // type: v1 FVector
     {
         {
-            const uint32_t product16 = bozo::fmul(ctx, f[0], f[22]);
+            const uint32_t product16 = bozo::fmul(ctx, f[0], elapsed);
             const uint32_t sum14 = bozo::fadd(ctx, f[1], product16);
             as<FVector>(call.reg(v1))->z = std::bit_cast<float>(static_cast<uint32_t>(sum14));
         }
@@ -17360,8 +17406,8 @@ moveZ:
     call.leave(s2, call.reg(s2) + call.reg(s4));
     // type: s2 FVector
     f[20] = as<Fx>(call.reg(s7) - 0x2dc0)->floor;
-    f[21] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s2))->z);
-    bozo::fcompare(ctx, bozo::ps2f::le(f[21], f[20]));
+    particleZ = std::bit_cast<uint32_t>(as<FVector>(call.reg(s2))->z);
+    bozo::fcompare(ctx, bozo::ps2f::le(particleZ, f[20]));
     call.leave64(v0, call.reg64(s6) & 0x4ull);
     if (!bozo::fcond(ctx))
         goto box;
@@ -17371,7 +17417,7 @@ moveZ:
         goto drop;
     }
     {
-        const uint32_t product17 = bozo::fmul(ctx, f[1], f[22]);
+        const uint32_t product17 = bozo::fmul(ctx, f[1], elapsed);
         const uint32_t cminus1eminus05 = 0xb727c5acu; // -1e-05f
         bozo::fcompare(ctx, bozo::ps2f::lt(product17, cminus1eminus05));
         f[0] = cminus1eminus05;
@@ -17400,11 +17446,11 @@ moveZ:
             const uint64_t bounceShifted = bounceOneToTwo << 32;
             const uint64_t bounceRandomBits = static_cast<uint64_t>(static_cast<int64_t>(bounceShifted) >> 32);
             {
-                const uint32_t difference2 = bozo::fsub(ctx, f[21], f[20]);
+                const uint32_t difference2 = bozo::fsub(ctx, particleZ, f[20]);
                 const uint32_t f2Value3 = static_cast<uint32_t>(bounceRandomBits);
                 const uint32_t difference3 = bozo::fsub(ctx, f[0], f[7]);
                 const uint32_t f1Value10 = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
-                const uint32_t difference4 = bozo::fsub(ctx, f2Value3, f[23]);
+                const uint32_t difference4 = bozo::fsub(ctx, f2Value3, one);
                 f5Value = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->x);
                 const uint32_t quotient2 = bozo::fdiv(ctx, difference2, f1Value10);
                 f4Value = std::bit_cast<uint32_t>(as<FVector>(call.reg(s2))->x);
@@ -17418,8 +17464,8 @@ moveZ:
                 const uint32_t product18 = bozo::fmul(ctx, f[0], f[2]);
                 sdata->seed = seed;
                 const uint32_t sum16 = bozo::fadd(ctx, f[7], product18);
-                const uint32_t difference5 = bozo::fsub(ctx, f[23], sum16);
-                const uint32_t sum17 = bozo::fadd(ctx, sum16, f[23]);
+                const uint32_t difference5 = bozo::fsub(ctx, one, sum16);
+                const uint32_t sum17 = bozo::fadd(ctx, sum16, one);
                 const uint32_t f2Value4 = sum16 ^ 0x80000000;
                 const uint32_t product19 = bozo::fmul(ctx, f[3], difference5);
                 const uint32_t product20 = bozo::fmul(ctx, f[3], sum17);
@@ -17432,7 +17478,7 @@ moveZ:
                 as<FVector>(call.reg(s2))->y = std::bit_cast<float>(static_cast<uint32_t>(difference7));
                 const uint32_t f0Value11 = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
                 const uint32_t product23 = bozo::fmul(ctx, f0Value11, product20);
-                const uint32_t difference8 = bozo::fsub(ctx, f[21], product23);
+                const uint32_t difference8 = bozo::fsub(ctx, particleZ, product23);
                 as<FVector>(call.reg(s2))->z = std::bit_cast<float>(static_cast<uint32_t>(difference8));
                 const uint32_t f1Value11 = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
                 const uint32_t product24 = bozo::fmul(ctx, f1Value11, f2Value4);
@@ -17569,7 +17615,7 @@ boxMaxZ:
     }
 size:
     f[4] = as<Fx>(call.reg(s1))->growRate;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[4], f[24]));
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[4], zero));
     call.leave(s0, as<Fx>(call.reg(s1))->kind);
     if (!bozo::fcond(ctx))
     {
@@ -17622,7 +17668,7 @@ size:
     }
 sizeRandom:
     f[20] = as<Fx>(call.reg(s1))->randomSizeMax;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[24], f[20]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(zero, f[20]));
     call.leave64(a0, sdata->seed);
     if (bozo::fcond(ctx))
     {
@@ -17648,7 +17694,7 @@ sizeRandom:
                 const uint32_t difference10 = bozo::fsub(ctx, f[20], f[2]);
                 const uint32_t f1Value14 = static_cast<uint32_t>(sizeRandomBits);
                 sdata->seed = seed2;
-                const uint32_t difference11 = bozo::fsub(ctx, f1Value14, f[23]);
+                const uint32_t difference11 = bozo::fsub(ctx, f1Value14, one);
                 const uint32_t product28 = bozo::fmul(ctx, difference10, difference11);
                 const uint32_t sum20 = bozo::fadd(ctx, product28, f[2]);
                 as<FVector>(fVector3)->w = std::bit_cast<float>(static_cast<uint32_t>(sum20));

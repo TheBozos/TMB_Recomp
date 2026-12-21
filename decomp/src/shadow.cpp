@@ -575,6 +575,10 @@ TMB_ROUTINE(0x15df38, "shadowUpdate__7Vehiclei", calls, none)
     {
         kHdHatTest = 0x1cec90, kTransform1da298 = 0x1da298, kMathfMulMatrix3x3 = 0x1da428, kMathfCopyVector = 0x1daf88, kMathfCopyMatrix = 0x1daff8, kAfterMathfMulMatrix3x3 = 0x15e018, kAfterHdHatTest1 = 0x15e17c, kAfterTransform = 0x15e1b8, kAfterHdHatTest2 = 0x15e200, kAfterMathfCopyVector = 0x15e2b0, kAfterMathfCopyMatrix = 0x15e2bc, kAfterHdHatTest3 = 0x15e2d0, kNextColumn = 0x15e070, kNextRow = 0x15e058, kNextVertex = 0x15e190
     };
+    const RegVar thisVehicle{call, s0}; // s0, role 1
+    const RegVar shadowCsPool{call, s1}; // s1, role 2
+    const RegVar shadowMatrixBase{call, s5}; // s5, role 1,2
+    const RegVar vertexTotal{call, fp}; // fp, role 2
     const RegVar copyCursor{call, s2}; // s2
     const RegVar vertexIndex{call, s3}; // s3
     const RegVar shadowObject{call, s6}; // s6
@@ -614,8 +618,8 @@ TMB_ROUTINE(0x15df38, "shadowUpdate__7Vehiclei", calls, none)
         return;
     }
     call.open64(0x130, {{s0, 0x80}, {ra, 0x110}, {fp, 0x100}, {s7, 0xf0}, {s6, 0xe0}, {s5, 0xd0}, {s4, 0xc0}, {s3, 0xb0}, {s2, 0xa0}, {s1, 0x90}});
-    call.move(s0, a0);
-    self = call.reg(s0);
+    thisVehicle.setFull(call.reg64(a0));
+    self = thisVehicle;
     as<VehicleShadowUpdateFrame>(call.sp())->savedF21 = f[21];
     as<VehicleShadowUpdateFrame>(call.sp())->savedF20 = f[20];
     if (call.reg64(a1) == 0)
@@ -675,14 +679,14 @@ TMB_ROUTINE(0x15df38, "shadowUpdate__7Vehiclei", calls, none)
     }
     // shadow2ndMinionCopy;
 secondShadow:
-    call.leave(s5, call.sp() + offsetof(VehicleShadowUpdateFrame, shadowMatrix));
+    shadowMatrixBase = call.sp() + offsetof(VehicleShadowUpdateFrame, shadowMatrix);
     call.leave(s1, element<&GameData::shadowRocky>(call.reg(a0)));
     copyCursor = call.reg(a3) + call.reg(v1);
     vpCopyCursor = copyCursor;
     shadowRockyObj = element<&GameData::shadowRockyObj>(call.reg(v0));
     shadowObject = shadowRockyObj;
     object = shadowObject;
-    if (call.callGuest(8, kMathfMulMatrix3x3, kAfterMathfMulMatrix3x3, {argIn(a2, call.reg(a2) + 0x10), argIn64(a0, call.reg64(s5)), argIn(a1, self + 0xd0)})) return;
+    if (call.callGuest(8, kMathfMulMatrix3x3, kAfterMathfMulMatrix3x3, {argIn(a2, call.reg(a2) + 0x10), argIn64(a0, shadowMatrixBase.full()), argIn(a1, self + 0xd0)})) return;
 afterMathfMulMatrix3x3:
      goto place;
 firstShadow:
@@ -690,12 +694,12 @@ firstShadow:
 copyMatrix:
     call.leave(a0, 0x140);
     call.leave(v0, 0x250000);
-    call.leave(s5, call.sp() + offsetof(VehicleShadowUpdateFrame, shadowMatrix));
+    shadowMatrixBase = call.sp() + offsetof(VehicleShadowUpdateFrame, shadowMatrix);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), 0x140u));
     {
         // shadowVpCopy;
         const uint32_t shadowNode = as<Vehicle>(self)->shadowNode;
-        const uint64_t shadowMatrixAt = call.reg64(s5);
+        const uint64_t shadowMatrixAt = shadowMatrixBase.full();
         const uint32_t shadowCs = as<Vehicle>(self)->shadowCs;
         const uint32_t carMatrixAt = self + 0xd0;
         const uint32_t vpCopyAt = call.reg(v1) + sym::shadowVpCopy.address;
@@ -703,7 +707,7 @@ copyMatrix:
         call.leave(a2, 3);
         call.leave64(t0, shadowMatrixAt);
         call.leave(t1, 0xffffffffu);
-        call.leave(s1, shadowCs);
+        shadowCsPool = shadowCs;
         copyCursor = vpCopyAt;
         vpCopyCursor = copyCursor;
         shadowObject = shadowNode;
@@ -744,7 +748,7 @@ nextColumn:
     }
 place:
     call.leave64(ra, as<VehicleShadowUpdateFrame>(call.sp())->savedRa);
-    if (call.reg64(s1) == 0)
+    if (shadowCsPool.full() == 0)
         goto noCs;
     {
         const uint32_t cs = as<Vehicle>(self)->cs;
@@ -758,7 +762,7 @@ place:
     }
     else
     {
-        viewBits2 = as<HierCsPool>(call.reg(s1))->viewBits;
+        viewBits2 = as<HierCsPool>(shadowCsPool)->viewBits;
         call.leave(v0, viewBits2);
         if (wide(viewBits2) == 0)
         {
@@ -815,7 +819,7 @@ place:
         call.leave(v1, steepContact);
         call.leave(a0, 1);
         call.leave(s1, vuDataPlus20);
-        call.leave(fp, vertexCount);
+        vertexTotal = vertexCount;
     }
     if (wide(steepContact) == 0)
     {
@@ -846,7 +850,7 @@ place:
 vertices:
     vertexIndex = 0;
     count = vertexIndex;
-    if (call.reg64(fp) != 0)
+    if (vertexTotal.full() != 0)
     {
         call.leave(s7, call.sp() + offsetof(VehicleShadowUpdateFrame, vertexInX));
         call.leave(s4, call.sp() + offsetof(VehicleShadowUpdateFrame, vertexOutX));
@@ -921,7 +925,7 @@ vertices:
                 const uint32_t nextVpVertexAt = vpCopyCursor + 0xc;
                 {
                     const uint32_t difference = bozo::fsub(ctx, f[0], drop);
-                    moreVertices = wide(nextCount) < call.reg64(fp);
+                    moreVertices = wide(nextCount) < vertexTotal.full();
                     as<VehicleShadowUpdateFrame>(call.sp())->vertexOutZ = difference;
                     as<PackedVec3>(call.reg(s1))->x = std::bit_cast<float>(static_cast<uint32_t>(vertexOutX3));
                     const uint32_t vertexOutY2 = as<VehicleShadowUpdateFrame>(call.sp())->vertexOutY;
@@ -958,7 +962,7 @@ otherCarRecord:
 otherCar:
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector, {argIn(a0, call.reg(s1) + 0x10)})) return;
 afterMathfCopyVector:
-    if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix, {argIn64(a1, call.reg64(s5)), argIn(a0, call.reg(s1) + 0x20)})) return;
+    if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix, {argIn64(a1, shadowMatrixBase.full()), argIn(a0, call.reg(s1) + 0x20)})) return;
 afterMathfCopyMatrix:
     {
         const uint32_t cs2 = as<Vehicle>(self)->cs;

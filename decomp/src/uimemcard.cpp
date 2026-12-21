@@ -199,6 +199,7 @@ TMB_ROUTINE(0x19edd0, "prep__9UiMemCard", calls, none)
     {
         kPrepped = 0x19ee00, kInfo = 0x19ee10
     };
+    const RegVar memCardOffset{call, s0}; // s0, role 1
     uint32_t cardOffsetSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     switch (call.from)
@@ -217,8 +218,8 @@ TMB_ROUTINE(0x19edd0, "prep__9UiMemCard", calls, none)
                 const uint64_t selfKept = thisCard;
                 self = static_cast<uint32_t>(selfKept);
                 call.leave(a0, shellPlusMemo_kCard);
-                call.leave(s0, cardOffset);
-                cardOffsetSaved = call.reg(s0);
+                memCardOffset = cardOffset;
+                cardOffsetSaved = memCardOffset;
                 call.leave64(s1, selfKept);
             }
         }

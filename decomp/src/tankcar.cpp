@@ -48,6 +48,7 @@ TMB_ROUTINE(0x188bb0, "tankCarInit__7Vehicle", calls, none)
     {
         kAnimationGetHandle = 0x1bdc20, kAnimationStart = 0x1bde30, kAnimationLoop = 0x1be2c0, kAfterAnimationGetHandle1 = 0x188bec, kAfterAnimationLoop1 = 0x188c10, kAfterAnimationStart = 0x188c24, kAfterAnimationGetHandle2 = 0x188c48, kAfterAnimationLoop2 = 0x188c68
     };
+    const RegVar thisVehicle{call, s0}; // s0, role 1
     const RegVar trackHandles{call, s1}; // s1
     uint32_t trackHandleTable = trackHandles; // what s1 holds (a resume re-enters here)
     uint32_t handleSize = call.reg(s2); // what s2 holds (a resume re-enters here)
@@ -81,8 +82,8 @@ TMB_ROUTINE(0x188bb0, "tankCarInit__7Vehicle", calls, none)
         call.leave(a1, 0x180);
         call.leave(a2, carId);
         call.leave(a3, 0x1a);
-        call.leave64(s0, vehicle);
-        vehicleSaved = call.reg(s0);
+        thisVehicle.setFull(vehicle);
+        vehicleSaved = thisVehicle;
         trackHandles = sym::leftTrackHandle.address;
         trackHandleTable = trackHandles;
         call.leave(s2, 0xc);
@@ -201,6 +202,14 @@ TMB_ROUTINE(0x188ca8, "tankCarUpdateTrack__7Vehicle", calls, none)
     {
         kAnimationPause = 0x1be190, kAnimationResume = 0x1be210, kAnimationSetSpeed = 0x1be2e0, kAnimationSetDirection = 0x1be508, kAnimationGetDirection = 0x1be5f0, kAnimationIsRunning = 0x1be660, kSmoothEasyIn = 0x1ee1c8, kAfterAnimationPause = 0x188d20, kAfterAnimationIsRunning1 = 0x188d60, kAfterAnimationResume1 = 0x188d74, kAfterAnimationIsRunning2 = 0x188d84, kAfterAnimationResume2 = 0x188d9c, kAfterSmoothEasyIn = 0x188e58, kAfterAnimationGetDirection1 = 0x188ef4, kAfterAnimationSetDirection1 = 0x188f0c, kAfterAnimationGetDirection2 = 0x188f24, kAfterAnimationSetDirection2 = 0x188f3c, kAfterAnimationGetDirection3 = 0x188f68, kAfterAnimationSetDirection3 = 0x188f80, kAfterAnimationGetDirection4 = 0x188f9c, kAfterAnimationSetDirection4 = 0x188fb4, kAfterAnimationSetSpeed = 0x188fd0
     };
+    const RegVar rightTracks{call, s0}; // s0, role 1,9,10
+    const RegVar trackSpeedTable{call, s0}; // s0, role 3,4,5,6
+    const RegVar leftTracks{call, s0}; // s0, role 7,8
+    const RegVar thisVehicle{call, s1}; // s1, role 1
+    const RegVar trackSpeedPage{call, s2}; // s2, role 3,4
+    const RegVar leftTrackBase{call, s3}; // s3, role 1
+    const RegVar leftPageBase{call, s4}; // s4, role 1
+    const RegVar rightPageBase{call, s5}; // s5, role 1
     uint32_t leftTrackTable = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t leftTrackPage = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t rightTrackPage = call.reg(s5); // what s5 holds (a resume re-enters here)
@@ -257,13 +266,13 @@ TMB_ROUTINE(0x188ca8, "tankCarUpdateTrack__7Vehicle", calls, none)
         as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedF20 = f[20];
         carId = as<Vehicle>(static_cast<uint32_t>(vehicle))->carId;
         call.leave(v0, carId);
-        call.leave64(s1, vehicle);
-        vehicleSaved = call.reg(s1);
+        thisVehicle.setFull(vehicle);
+        vehicleSaved = thisVehicle;
         call.leave(s2, 0xc);
-        call.leave(s3, sym::leftTrackHandle.address);
-        leftTrackTable = call.reg(s3);
-        call.leave(s4, 0x500000);
-        leftTrackPage = call.reg(s4);
+        leftTrackBase = sym::leftTrackHandle.address;
+        leftTrackTable = leftTrackBase;
+        leftPageBase = 0x500000;
+        leftTrackPage = leftPageBase;
     }
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, carId, 0xcu));
     {
@@ -271,8 +280,8 @@ TMB_ROUTINE(0x188ca8, "tankCarUpdateTrack__7Vehicle", calls, none)
         animSet = as<LeftTrackHandle>(leftTrackHandle2)->animSet;
         call.leave(v0, animSet);
         call.leave(a0, leftTrackHandle2);
-        call.leave(s5, 0x500000);
-        rightTrackPage = call.reg(s5);
+        rightPageBase = 0x500000;
+        rightTrackPage = rightPageBase;
     }
     if (wide(animSet) == 0)
         goto noLeft;
@@ -283,7 +292,7 @@ TMB_ROUTINE(0x188ca8, "tankCarUpdateTrack__7Vehicle", calls, none)
         const uint64_t savedRa = as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedRa;
         call.leave(v0, rightTrackHandle);
         call.leave(v1, animSet2);
-        call.leave(s0, rightTrackOffset);
+        rightTracks = rightTrackOffset;
         call.leave64(ra, savedRa);
     }
     if (wide(animSet2) == 0)
@@ -302,7 +311,7 @@ TMB_ROUTINE(0x188ca8, "tankCarUpdateTrack__7Vehicle", calls, none)
         call.leave64(s4, as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedS4);
         call.leave64(s3, as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedS3);
         call.leave64(s2, as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedS2);
-        call.leave(a0, call.reg(v0) + call.reg(s0));
+        call.leave(a0, call.reg(v0) + rightTracks);
         call.leave64(s1, as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedS1);
         call.leave64(s0, as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedS0);
         f[21] = as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedF21;
@@ -345,7 +354,7 @@ afterAnimationIsRunning2:
     }
     padDriveByte = as<Vehicle>(vehicleSaved)->padDriveByte;
     call.leave(v0, padDriveByte);
-    call.leave(s2, 0x500000);
+    trackSpeedPage = 0x500000;
     if (wide(padDriveByte) != 0)
     {
         {
@@ -359,14 +368,14 @@ afterAnimationIsRunning2:
             easeEpsilon = 0x3c23d70au; // 0.01f
             f[12] = element<&GameBss::trackSpeed>(trackSpeedAt);
             call.leave(v0, trackSpeedAt);
-            call.leave(s0, trackSpeedBase);
+            trackSpeedTable = trackSpeedBase;
         }
     }
     else
     {
         padDriveByte2 = as<Vehicle>(vehicleSaved)->padDriveByte2;
         call.leave(v0, padDriveByte2);
-        call.leave(s0, 0x500000u - 0x1c00);
+        trackSpeedTable = 0x500000u - 0x1c00;
         if (wide(padDriveByte2) != 0)
         {
             {
@@ -374,7 +383,7 @@ afterAnimationIsRunning2:
                 topSpeed2 = as<Vehicle>(vehicleSaved)->topSpeed;
                 const uint32_t slotOffset2 = carId3 << 2;
                 easeRate = 0x3d23d70au; // 0.04f
-                const uint32_t tableAt = slotOffset2 + call.reg(s0);
+                const uint32_t tableAt = slotOffset2 + trackSpeedTable;
                 easeTo = topSpeed2 ^ 0x80000000;
                 easeEpsilon = 0x3c23d70au; // 0.01f
                 f[12] = element<&GameConst::EXCEPTION_TABLE_4f6e14>(tableAt);
@@ -384,7 +393,7 @@ afterAnimationIsRunning2:
         }
         padDriveByte4 = as<Vehicle>(vehicleSaved)->padDriveByte4;
         call.leave(v0, padDriveByte4);
-        call.leave(s2, 0x500000);
+        trackSpeedPage = 0x500000;
         if (wide(padDriveByte4) != 0)
         {
             {
@@ -394,7 +403,7 @@ afterAnimationIsRunning2:
                 easeRate = 0x3e19999au; // 0.15f
                 const uint32_t slotOffset3 = carId4 << 2;
                 call.leave(v0, slotOffset3);
-                call.leave(s0, trackSpeedBase2);
+                trackSpeedTable = trackSpeedBase2;
             }
         }
         else
@@ -405,9 +414,9 @@ afterAnimationIsRunning2:
             const uint32_t slotOffset4 = carId5 << 2;
             easeRate = 0x3b03126fu; // 0.002f
             call.leave(v0, slotOffset4);
-            call.leave(s0, trackSpeedBase3);
+            trackSpeedTable = trackSpeedBase3;
         }
-        call.leave(v0, call.reg(v0) + call.reg(s0));
+        call.leave(v0, call.reg(v0) + trackSpeedTable);
         easeEpsilon = 0x3c23d70au; // 0.01f
         f[12] = element<&GameBss::trackSpeed>(call.reg(v0));
     }
@@ -417,9 +426,9 @@ afterSmoothEasyIn:
     {
         const uint32_t carId6 = as<Vehicle>(vehicleSaved)->carId;
         const uint32_t slotOffset5 = carId6 << 2;
-        const uint32_t trackSpeedAt2 = slotOffset5 + call.reg(s0);
+        const uint32_t trackSpeedAt2 = slotOffset5 + trackSpeedTable;
         element<&GameBss::trackSpeed>(trackSpeedAt2) = f[0];
-        const uint32_t trackSpeedBase4 = call.reg(s2) - 0x1c00;
+        const uint32_t trackSpeedBase4 = trackSpeedPage - 0x1c00;
         const uint32_t slotOffset6 = carId6 << 2;
         const uint32_t trackSpeedAt3 = slotOffset6 + trackSpeedBase4;
         trackSpeed = element<&GameBss::trackSpeed>(trackSpeedAt3);
@@ -471,9 +480,9 @@ leftDirection:
     call.leave(s2, 0xc);
     if (bozo::fcond(ctx))
     {
-        call.leave(s0, leftTrackPage - 0x1cf0);
+        leftTracks = leftTrackPage - 0x1cf0;
         call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0xcu));
-        call.leave(a0, call.reg(a0) + call.reg(s0));
+        call.leave(a0, call.reg(a0) + leftTracks);
         if (call.callGuest(8, kAnimationGetDirection, kAfterAnimationGetDirection1)) return;
     afterAnimationGetDirection1:
         call.leave(a1, 0);
@@ -482,13 +491,13 @@ leftDirection:
         carId11 = as<Vehicle>(vehicleSaved)->carId;
         call.leave(a0, carId11);
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, carId11, call.reg(s2)));
-        if (call.callGuest(8, kAnimationSetDirection, kAfterAnimationSetDirection1, {argIn(a0, call.reg(v0) + call.reg(s0))})) return;
+        if (call.callGuest(8, kAnimationSetDirection, kAfterAnimationSetDirection1, {argIn(a0, call.reg(v0) + leftTracks)})) return;
     afterAnimationSetDirection1:
          goto afterAnimationSetDirection2;
     }
-    call.leave(s0, leftTrackPage - 0x1cf0);
+    leftTracks = leftTrackPage - 0x1cf0;
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
-    call.leave(a0, call.reg(a0) + call.reg(s0));
+    call.leave(a0, call.reg(a0) + leftTracks);
     if (call.callGuest(8, kAnimationGetDirection, kAfterAnimationGetDirection2)) return;
 afterAnimationGetDirection2:
     call.leave(a1, 1);
@@ -497,7 +506,7 @@ afterAnimationGetDirection2:
         carId12 = as<Vehicle>(vehicleSaved)->carId;
         call.leave(a0, carId12);
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, carId12, call.reg(s2)));
-        if (call.callGuest(8, kAnimationSetDirection, kAfterAnimationSetDirection2, {argIn(a0, call.reg(v0) + call.reg(s0))})) return;
+        if (call.callGuest(8, kAnimationSetDirection, kAfterAnimationSetDirection2, {argIn(a0, call.reg(v0) + leftTracks)})) return;
     }
 afterAnimationSetDirection2:
     f[0] = 0;
@@ -507,9 +516,9 @@ afterAnimationSetDirection2:
     {
         carId13 = as<Vehicle>(vehicleSaved)->carId;
         call.leave(a0, carId13);
-        call.leave(s0, rightTrackPage - 0x1c78);
+        rightTracks = rightTrackPage - 0x1c78;
         call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, carId13, 0xcu));
-        call.leave(a0, call.reg(a0) + call.reg(s0));
+        call.leave(a0, call.reg(a0) + rightTracks);
         if (call.callGuest(8, kAnimationGetDirection, kAfterAnimationGetDirection3)) return;
     afterAnimationGetDirection3:
         call.leave(a1, 0);
@@ -518,16 +527,16 @@ afterAnimationSetDirection2:
         carId14 = as<Vehicle>(vehicleSaved)->carId;
         call.leave(a0, carId14);
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, carId14, call.reg(s2)));
-        if (call.callGuest(8, kAnimationSetDirection, kAfterAnimationSetDirection3, {argIn(a0, call.reg(v0) + call.reg(s0))})) return;
+        if (call.callGuest(8, kAnimationSetDirection, kAfterAnimationSetDirection3, {argIn(a0, call.reg(v0) + rightTracks)})) return;
     afterAnimationSetDirection3:
         call.leave(a0, as<Vehicle>(vehicleSaved)->carId);
         goto setSpeeds;
     }
     carId15 = as<Vehicle>(vehicleSaved)->carId;
     call.leave(a0, carId15);
-    call.leave(s0, rightTrackPage - 0x1c78);
+    rightTracks = rightTrackPage - 0x1c78;
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, carId15, call.reg(s2)));
-    call.leave(a0, call.reg(a0) + call.reg(s0));
+    call.leave(a0, call.reg(a0) + rightTracks);
     if (call.callGuest(8, kAnimationGetDirection, kAfterAnimationGetDirection4)) return;
 afterAnimationGetDirection4:
     call.leave(a0, as<Vehicle>(vehicleSaved)->carId);
@@ -535,7 +544,7 @@ afterAnimationGetDirection4:
         goto setSpeeds;
     call.leave(a1, 1);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
-    if (call.callGuest(8, kAnimationSetDirection, kAfterAnimationSetDirection4, {argIn(a0, call.reg(v0) + call.reg(s0))})) return;
+    if (call.callGuest(8, kAnimationSetDirection, kAfterAnimationSetDirection4, {argIn(a0, call.reg(v0) + rightTracks)})) return;
 afterAnimationSetDirection4:
     call.leave(a0, as<Vehicle>(vehicleSaved)->carId);
 setSpeeds:

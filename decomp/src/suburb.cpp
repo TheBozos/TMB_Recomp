@@ -110,6 +110,7 @@ TMB_ROUTINE(0x1870a0, "SuburbInit__FP9_hierheadP8_fvector", calls, none)
     {
         kCarUnlockInit = 0x1254e8, kFerrisWheelAddEpNode = 0x12aca0, kWaterTowerAddEpNode = 0x1b0d48, kAfterCarUnlockInit = 0x1870dc
     };
+    const RegVar hierNodeId{call, s0}; // s0, role 1
     const RegVar suburbNode{call, s1}; // s1
     uint32_t hierNode = suburbNode; // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -137,16 +138,16 @@ TMB_ROUTINE(0x1870a0, "SuburbInit__FP9_hierheadP8_fvector", calls, none)
         call.leave(a0, sym::s_subCarUnlock.address);
         call.leave(a1, 0x12c);
         call.leave(a2, 0x136);
-        call.leave(s0, nodeId);
+        hierNodeId = nodeId;
         suburbNode.setFull(hierhead2);
         hierNode = suburbNode;
     }
     if (call.callGuest(8, kCarUnlockInit, kAfterCarUnlockInit)) return;
 afterCarUnlockInit:
-    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 10403);
+    call.leave(v0, static_cast<int64_t>(hierNodeId.full()) < 10403);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 10401);
+        call.leave(v0, static_cast<int64_t>(hierNodeId.full()) < 10401);
         if (!c)
         {
             {
@@ -156,7 +157,7 @@ afterCarUnlockInit:
                     goto ferrisWheel;
             }
             call.leave64(ra, as<SuburbInitFrame>(call.sp())->savedRa);
-            if (call.reg64(s0) == call.reg64(v0))
+            if (hierNodeId.full() == call.reg64(v0))
                 goto waterTower;
             suburbNode.setFull(as<SuburbInitFrame>(call.sp())->savedS1);
             call.leave64(s0, as<SuburbInitFrame>(call.sp())->savedS0);
@@ -245,6 +246,10 @@ TMB_ROUTINE(0x1871e0, "SuburbUpdate__Fv", calls, none)
     {
         kBlowDebris = 0x10de38, kCarUnlockUpdate = 0x125530, kPlayDestructibleSound = 0x185f90, kThunderstormUpdate = 0x189160, kMathfSetFVector = 0x1dc008, kMathfRandInit = 0x1dc180, kMathfRandf = 0x1dc1d0, kParticleCreateFx = 0x1e6610, kTimerGetCurTics = 0x1f6a28, kTimerGetFieldsLastFrame = 0x1f6a50, kAfterThunderstormUpdate = 0x187214, kAfterCarUnlockUpdate = 0x187220, kAfterTimerGetFieldsLastFrame = 0x187264, kAfterTimerGetCurTics = 0x1872e0, kAfterMathfRandInit = 0x1872f4, kAfterPlayDestructibleSound = 0x187344, kAfterMathfRandf1 = 0x187350, kAfterParticleCreateFx1 = 0x187368, kAfterMathfRandf2 = 0x187374, kAfterMathfRandf3 = 0x18738c, kAfterMathfRandf4 = 0x1873ac, kAfterParticleCreateFx2 = 0x1873c4, kAfterMathfRandf5 = 0x1873d0, kAfterMathfRandf6 = 0x1873e8, kAfterMathfRandf7 = 0x187408, kAfterParticleCreateFx3 = 0x187420, kAfterMathfRandf8 = 0x18742c, kAfterMathfRandf9 = 0x187444, kAfterMathfRandf10 = 0x187464, kAfterParticleCreateFx4 = 0x18747c, kAfterMathfSetFVector = 0x18749c, kAfterBlowDebris = 0x1874d0
     };
+    const RegVar blastIndex{call, s0}; // s0, role 1
+    const RegVar blastPoint{call, s0}; // s0, role 2
+    const RegVar scratchVector{call, s1}; // s1, role 1
+    const RegVar midBlockOffset{call, s2}; // s2, role 1
     uint32_t gameMidOffset = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -311,8 +316,8 @@ TMB_ROUTINE(0x1871e0, "SuburbUpdate__Fv", calls, none)
         as<SuburbUpdateFrame>(call.sp())->savedF22 = f[22];
         as<SuburbUpdateFrame>(call.sp())->savedF21 = f[21];
         as<SuburbUpdateFrame>(call.sp())->savedF20 = f[20];
-        call.leave64(s2, 0x1a8000ull);
-        gameMidOffset = call.reg(s2);
+        midBlockOffset.setFull(0x1a8000ull);
+        gameMidOffset = midBlockOffset;
     }
     if (call.callGuest(8, kThunderstormUpdate, kAfterThunderstormUpdate)) return;
 afterThunderstormUpdate:
@@ -348,13 +353,13 @@ afterCarUnlockUpdate:
             const uint32_t levelAnimIndex29cc = fieldAt<&TheGame::levelAnimIndex29cc>(call.reg(a0) + 0x29cc);
             const uint32_t levelAnimIndex29ccMinus1 = levelAnimIndex29cc - 0x1;
             call.leave(v1, levelAnimIndex29cc);
-            call.leave(s0, levelAnimIndex29ccMinus1);
+            blastIndex = levelAnimIndex29ccMinus1;
         }
         if (call.callGuest(8, kTimerGetFieldsLastFrame, kAfterTimerGetFieldsLastFrame)) return;
     afterTimerGetFieldsLastFrame:
         {
             const uint32_t game2 = sdata->game;
-            const uint32_t blastOffset = call.reg(s0) << 2;
+            const uint32_t blastOffset = blastIndex << 2;
             const uint32_t delayAt = call.sp() + blastOffset;
             const uint32_t gameMid2 = game2 + gameMidOffset;
             const uint32_t levelAnimWord29c8 = fieldAt<&TheGame::levelAnimWord29c8>(gameMid2 + 0x29c8);
@@ -404,7 +409,7 @@ afterCarUnlockUpdate:
     afterMathfRandInit:
         {
             minSpread = 0xc1f00000u;
-            const uint32_t fxOffset = call.reg(s0) << 4;
+            const uint32_t fxOffset = blastIndex << 4;
             const uint32_t where = call.sp() + offsetof(SuburbUpdateFrame, effectX);
             const uint32_t blastPointsAt = call.sp() + offsetof(SuburbUpdateFrame, blastPoints0);
             const uint32_t fVector = blastPointsAt + fxOffset;
@@ -424,8 +429,8 @@ afterCarUnlockUpdate:
             call.leave(a2, 0x41);
             call.leave(a3, 0x15e);
             call.leave(t0, 0x3e8);
-            call.leave(s0, fVector);
-            call.leave(s1, where);
+            blastPoint = fVector;
+            scratchVector = where;
         }
         if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound)) return;
     afterPlayDestructibleSound:
@@ -445,7 +450,7 @@ afterCarUnlockUpdate:
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf2)) return;
     afterMathfRandf2:
         {
-            const uint32_t f1Value = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->x);
+            const uint32_t f1Value = std::bit_cast<uint32_t>(as<FVector>(blastPoint)->x);
             const uint32_t f12Value = minSpread;
             const uint32_t f13Value = maxSpread;
             const uint32_t sum = bozo::fadd(ctx, f1Value, f[0]);
@@ -457,12 +462,12 @@ afterCarUnlockUpdate:
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf3)) return;
     afterMathfRandf3:
         {
-            const uint32_t f1Value2 = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->y);
+            const uint32_t f1Value2 = std::bit_cast<uint32_t>(as<FVector>(blastPoint)->y);
             const uint32_t f12Value2 = minFxSize;
             const uint32_t f13Value2 = maxFxSize;
             const uint32_t sum2 = bozo::fadd(ctx, f1Value2, f[0]);
             as<SuburbUpdateFrame>(call.sp())->effectY = sum2;
-            const uint32_t effectZ2 = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
+            const uint32_t effectZ2 = std::bit_cast<uint32_t>(as<FVector>(blastPoint)->z);
             as<SuburbUpdateFrame>(call.sp())->effectZ = effectZ2;
             f[0] = effectZ2;
             f[1] = sum2;
@@ -483,7 +488,7 @@ afterCarUnlockUpdate:
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf5)) return;
     afterMathfRandf5:
         {
-            const uint32_t f1Value3 = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->x);
+            const uint32_t f1Value3 = std::bit_cast<uint32_t>(as<FVector>(blastPoint)->x);
             const uint32_t f12Value3 = minSpread;
             const uint32_t f13Value3 = maxSpread;
             const uint32_t sum3 = bozo::fadd(ctx, f1Value3, f[0]);
@@ -495,12 +500,12 @@ afterCarUnlockUpdate:
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf6)) return;
     afterMathfRandf6:
         {
-            const uint32_t f1Value4 = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->y);
+            const uint32_t f1Value4 = std::bit_cast<uint32_t>(as<FVector>(blastPoint)->y);
             const uint32_t f12Value4 = minFxSize;
             const uint32_t f13Value4 = maxFxSize;
             const uint32_t sum4 = bozo::fadd(ctx, f1Value4, f[0]);
             as<SuburbUpdateFrame>(call.sp())->effectY = sum4;
-            const uint32_t effectZ3 = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
+            const uint32_t effectZ3 = std::bit_cast<uint32_t>(as<FVector>(blastPoint)->z);
             as<SuburbUpdateFrame>(call.sp())->effectZ = effectZ3;
             f[0] = effectZ3;
             f[1] = sum4;
@@ -521,7 +526,7 @@ afterCarUnlockUpdate:
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf8)) return;
     afterMathfRandf8:
         {
-            const uint32_t f1Value5 = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->x);
+            const uint32_t f1Value5 = std::bit_cast<uint32_t>(as<FVector>(blastPoint)->x);
             const uint32_t f12Value5 = minSpread;
             const uint32_t f13Value5 = maxSpread;
             const uint32_t sum5 = bozo::fadd(ctx, f1Value5, f[0]);
@@ -533,12 +538,12 @@ afterCarUnlockUpdate:
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf9)) return;
     afterMathfRandf9:
         {
-            const uint32_t f1Value6 = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->y);
+            const uint32_t f1Value6 = std::bit_cast<uint32_t>(as<FVector>(blastPoint)->y);
             const uint32_t f12Value6 = minFxSize;
             const uint32_t f13Value6 = maxFxSize;
             const uint32_t sum6 = bozo::fadd(ctx, f1Value6, f[0]);
             as<SuburbUpdateFrame>(call.sp())->effectY = sum6;
-            const uint32_t effectZ4 = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
+            const uint32_t effectZ4 = std::bit_cast<uint32_t>(as<FVector>(blastPoint)->z);
             as<SuburbUpdateFrame>(call.sp())->effectZ = effectZ4;
             f[0] = effectZ4;
             f[1] = sum6;
@@ -556,7 +561,7 @@ afterCarUnlockUpdate:
     afterParticleCreateFx4:
         {
             const uint32_t game3 = sdata->game;
-            const uint64_t vector = call.reg64(s1);
+            const uint64_t vector = scratchVector.full();
             f[12] = 0xbfc90fdbu; // -1.5708f
             f[13] = zero;
             const uint32_t gameMid3 = game3 + gameMidOffset;
@@ -568,9 +573,9 @@ afterCarUnlockUpdate:
     afterMathfSetFVector:
         {
             const uint32_t game4 = sdata->game;
-            const uint64_t position = call.reg64(s0);
+            const uint64_t position = blastPoint.full();
             f[13] = 0x3f400000u;
-            const uint64_t rotation = call.reg64(s1);
+            const uint64_t rotation = scratchVector.full();
             const uint32_t gameMid4 = game4 + gameMidOffset;
             f[14] = 0x3c23d70au; // 0.01f
             const uint32_t suburbBlastNode = fieldAt<&TheGame::suburbBlastNode>(gameMid4 + 0x29d0);

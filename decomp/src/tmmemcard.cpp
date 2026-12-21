@@ -1417,6 +1417,11 @@ TMB_ROUTINE(0x18c038, "saveGlobalData__17TwistedMemoryCardP19TmGlobalMemCardData
     {
         kDoesTwistedDirectoryExist = 0x18bd68, kCreateUserDirectory = 0x1dd070, kCheckMemoryCardStatus = 0x1de0d0, kMcSeek = 0x1de310, kMcClose = 0x1deb80, kMcOpen = 0x1debd8, kMcWrite = 0x1dec70, kMcRead = 0x1decb8, kStrcpy = 0x21dcd0, kStrncat = 0x21df20, kStatusChecked = 0x18c06c, kDirectoryChecked = 0x18c094, kDirectoryCreated = 0x18c0bc, kPathDirectory = 0x18c0d8, kPathSlash = 0x18c0ec, kPathName = 0x18c100, kOldOpened = 0x18c13c, kOldRead = 0x18c154, kOldClosed = 0x18c34c, kOpened = 0x18c3a0, kFirstWord = 0x18c3b8, kSecondWord = 0x18c3d0, kUnlocksWritten = 0x18c3f0, kUnlockCountWritten = 0x18c408, kUnlocksSkipped = 0x18c428, kRecordsWritten = 0x18c448, kRecordFlagsWritten = 0x18c460, kClosed = 0x18c474, kMergeMasks = 0x18c1f8, kFail = 0x18c0c4
     };
+    const RegVar globalData{call, s0}; // s0, role 1
+    const RegVar thisCard{call, s1}; // s1, role 1
+    const RegVar cardStatus{call, s2}; // s2, role 1
+    const RegVar memCardPage{call, s3}; // s3, role 1,2
+    const RegVar withUnlocks{call, s4}; // s4, role 1
     const RegVar movie1Cursor{call, t0}; // t0
     const RegVar movie2Cursor{call, t1}; // t1
     const RegVar movie3Cursor{call, t2}; // t2
@@ -1471,18 +1476,18 @@ TMB_ROUTINE(0x18c038, "saveGlobalData__17TwistedMemoryCardP19TmGlobalMemCardData
         return;
     }
     call.open64(0x100, {{s1, 0xa0}, {s5, 0xe0}, {s4, 0xd0}, {s0, 0x90}, {s2, 0xb0}, {ra, 0xf0}});
-    call.move(s1, a0);
-    self = call.reg(s1);
+    thisCard.setFull(call.reg64(a0));
+    self = thisCard;
     call.move(s5, a3);
-    call.move(s4, a2);
-    call.move(s0, a1);
-    tmGlobalMemCardData = call.reg(s0);
+    withUnlocks.setFull(call.reg64(a2));
+    globalData.setFull(call.reg64(a1));
+    tmGlobalMemCardData = globalData;
     as<TwistedMemoryCardSaveGlobalDataFrame>(call.sp())->savedS3 = call.reg64(s3);
     if (call.callGuest(8, kCheckMemoryCardStatus, kStatusChecked)) return;
 statusChecked:
-    call.move(s2, v0);
+    cardStatus.setFull(call.reg64(v0));
     {
-        const bool c = call.reg64(s2) != 1ull;
+        const bool c = cardStatus.full() != 1ull;
         call.leave(v0, 0);
         if (c)
             goto done;
@@ -1494,7 +1499,7 @@ statusChecked:
         if (c)
             goto done;
     }
-    if (call.callGuest(8, kDoesTwistedDirectoryExist, kDirectoryChecked, {argIn64(a0, call.reg64(s1)), argIn(a1, call.sp() + offsetof(TwistedMemoryCardSaveGlobalDataFrame, directoryStatus))})) return;
+    if (call.callGuest(8, kDoesTwistedDirectoryExist, kDirectoryChecked, {argIn64(a0, thisCard.full()), argIn(a1, call.sp() + offsetof(TwistedMemoryCardSaveGlobalDataFrame, directoryStatus))})) return;
 directoryChecked:
     {
         const bool c = call.reg64(v0) == 0;
@@ -1502,30 +1507,30 @@ directoryChecked:
         call.leave(v0, directoryStatus2);
         if (!c)
         {
-            call.leave(s3, 0x4c0000);
-            if (wide(directoryStatus2) == call.reg64(s2))
+            memCardPage = 0x4c0000;
+            if (wide(directoryStatus2) == cardStatus.full())
                 goto directoryExists;
         }
     }
     {
-        const uint64_t cardPort = call.reg64(s1);
+        const uint64_t cardPort = thisCard.full();
         // MemoryCard_m_directoryName;
         const uint32_t firstFlag = 0 < 0x4c4940ull;
         call.leave64(a0, cardPort);
         call.leave(a1, firstFlag);
         call.leave(a2, 1);
-        call.leave(s3, 0x4c0000);
+        memCardPage = 0x4c0000;
     }
     if (call.callGuest(8, kCreateUserDirectory, kDirectoryCreated)) return;
 directoryCreated:
-    call.leave(a1, call.reg(s3) + 0x4940);
-    if (call.reg64(v0) == call.reg64(s2))
+    call.leave(a1, memCardPage + 0x4940);
+    if (call.reg64(v0) == cardStatus.full())
         goto buildPath;
 fail:
     call.leave(v0, 0);
     goto done;
 directoryExists:
-    call.leave(a1, call.reg(s3) + 0x4940);
+    call.leave(a1, memCardPage + 0x4940);
 buildPath:
     if (call.callGuest(8, kStrcpy, kPathDirectory, {argIn64(a0, call.reg64(sp))})) return;
 pathDirectory:
@@ -1546,7 +1551,7 @@ pathName:
         const uint64_t maskStep1 = maskHigh | 0x3ull;
         const uint64_t maskStep2 = maskStep1 << 16;
         const uint64_t countFieldMask = maskStep2 | 0xffffull;
-        const uint64_t cardPort2 = call.reg64(s1);
+        const uint64_t cardPort2 = thisCard.full();
         const uint64_t headerCountCleared = header & countFieldMask;
         const uint64_t name = call.reg64(sp);
         const uint64_t header7 = headerCountCleared | 0x4b00000ull;
@@ -1571,7 +1576,7 @@ oldOpened:
             const uint64_t oldHeaderBit0 = static_cast<uint64_t>(static_cast<int64_t>(oldHeaderBit0Shift) >> 32);
             const uint64_t oldFlagBit = wide(oldFlags) & 0x1ull;
             const uint64_t oldBit0Low = oldHeaderBit0 & 0x1ull;
-            const uint64_t flagMerged = call.reg64(s4) | oldFlagBit;
+            const uint64_t flagMerged = withUnlocks.full() | oldFlagBit;
             const uint64_t headerBit0Cleared = header2 & 0xfffffffffffffffeull;
             const uint64_t flagBit = flagMerged & 0x1ull;
             const uint64_t unlocksMerged = call.reg64(s5) | oldBit0Low;
@@ -1729,7 +1734,7 @@ oldOpened:
             const uint64_t lockHighMasked = lockHigh & lockMaskShifted;
             const uint64_t lockBitsLow = call.reg64(a1) & lockLowMask;
             const uint64_t lockHigh23 = lockHighMasked & 0x7fffffull;
-            const uint64_t cardPort3 = call.reg64(s1);
+            const uint64_t cardPort3 = thisCard.full();
             const uint64_t lockHighBits = lockHigh23 << 37;
             const uint64_t lockBits7 = lockBitsLow | lockHighBits;
             as<TmGlobalMemCardData>(tmGlobalMemCardData)->lockBits = lockBits7;
@@ -1748,7 +1753,7 @@ oldOpened:
     }
     {
         const uint64_t header3 = as<TmGlobalMemCardData>(tmGlobalMemCardData)->header;
-        const uint64_t recordsBit = call.reg64(s4) & 0x1ull;
+        const uint64_t recordsBit = withUnlocks.full() & 0x1ull;
         const uint64_t unlocksBit2 = call.reg64(s5) & 0x1ull;
         const uint64_t header3Bit0Cleared = header3 & 0xfffffffffffffffeull;
         const uint64_t header3RecordsSet = header3Bit0Cleared | recordsBit;
@@ -1756,7 +1761,7 @@ oldOpened:
         const uint64_t header3Bit1Cleared = header3RecordsSet & 0xfffffffffffffffdull;
         const uint64_t header6 = header3Bit1Cleared | unlocksBitAt1b;
         as<TmGlobalMemCardData>(tmGlobalMemCardData)->header = header6;
-        const uint64_t cardPort4 = call.reg64(s1);
+        const uint64_t cardPort4 = thisCard.full();
         call.leave64(v0, header6);
         call.leave64(v1, unlocksBitAt1b);
         call.leave64(a0, cardPort4);
@@ -1772,7 +1777,7 @@ opened:
         if (call.checkpoint(32, kFail)) return;
         goto fail;
     }
-    if (call.callGuest(8, kMcWrite, kFirstWord, {argIn64(a1, call.reg64(s0)), argIn(a2, 4)})) return;
+    if (call.callGuest(8, kMcWrite, kFirstWord, {argIn64(a1, globalData.full()), argIn(a2, 4)})) return;
 firstWord:
     result3 = as<TwistedMemoryCard>(self)->result;
     call.leave(v1, result3);
@@ -1790,7 +1795,7 @@ secondWord:
     if (static_cast<int64_t>(wide(result4)) < 0)
         goto done;
     call.move(a0, s1);
-    if (call.reg64(s4) != 0)
+    if (withUnlocks.full() != 0)
     {
         if (call.callGuest(8, kMcWrite, kUnlocksWritten, {argIn(a1, tmGlobalMemCardData + 8), argIn(a2, 8)})) return;
     unlocksWritten:
@@ -1835,7 +1840,7 @@ records:
             if (call.checkpoint(32, kFail)) return;
             goto fail;
         }
-        if (call.callGuest(8, kMcWrite, kRecordFlagsWritten, {argIn64(a0, call.reg64(s1)), argIn(a2, 4)})) return;
+        if (call.callGuest(8, kMcWrite, kRecordFlagsWritten, {argIn64(a0, thisCard.full()), argIn(a2, 4)})) return;
     recordFlagsWritten:
         result9 = as<TwistedMemoryCard>(self)->result;
         call.leave(v1, result9);
@@ -1843,7 +1848,7 @@ records:
         if (static_cast<int64_t>(wide(result9)) < 0)
             goto done;
     }
-    if (call.callGuest(8, kMcClose, kClosed, {argIn64(a0, call.reg64(s1))})) return;
+    if (call.callGuest(8, kMcClose, kClosed, {argIn64(a0, thisCard.full())})) return;
 closed:
     {
         const uint32_t result = as<TwistedMemoryCard>(self)->result;

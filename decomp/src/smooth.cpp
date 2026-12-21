@@ -7,6 +7,7 @@
 #include "records/SmoothDat.h"
 #include "bozo/recomp.h"
 using tmb::decomp::wide;
+using tmb::decomp::RegVar;
 using tmb::decomp::argIn;
 
 namespace sym = tmb::decomp::symbols;
@@ -379,6 +380,7 @@ TMB_ROUTINE(0x1ee460, "smoothEasyOutEasyIn__FP10_smoothDat", calls, none)
     {
         kBoundFAngle = 0x1bffc8, kSmoothCanIncreaseToMax = 0x1ee380, kSmoothCanDecreaseToMinusMax = 0x1ee3f0, kAfterBoundFAngle = 0x1ee4b8, kAfterSmoothCanIncreaseToMax = 0x1ee548, kAfterSmoothCanDecreaseToMinusMax = 0x1ee604
     };
+    const RegVar smoothData{call, s0}; // s0, role 1
     uint32_t smoothDatSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -411,8 +413,8 @@ TMB_ROUTINE(0x1ee460, "smoothEasyOutEasyIn__FP10_smoothDat", calls, none)
             currentGap = difference;
         }
         call.leave(v0, floatCell);
-        call.leave64(s0, smoothDat);
-        smoothDatSaved = call.reg(s0);
+        smoothData.setFull(smoothDat);
+        smoothDatSaved = smoothData;
     }
     bozo::fcompare(ctx, bozo::ps2f::eq(currentGap, 0u));
     as<SmoothDat>(static_cast<uint32_t>(smoothDat))->gap = currentGap;

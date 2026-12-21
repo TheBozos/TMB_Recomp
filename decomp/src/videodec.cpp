@@ -64,6 +64,7 @@ TMB_ROUTINE(0x1fe590, "videoDecCreate__FP8VideoDecPUciPUI80T3iP9TimeStampi", cal
     {
         kVideoDecReset = 0x1fe6c8, kViBufCreate = 0x202580, kSceMpegCreate = 0x208760, kSceMpegAddCallback = 0x208bc0, kAfterSceMpegCreate = 0x1fe5cc, kAfterAddErrorCb = 0x1fe5e4, kAfterAddNodataCb = 0x1fe5fc, kAfterAddStopDmaCb = 0x1fe614, kAfterAddRestartDmaCb = 0x1fe62c, kAfterAddTsCb = 0x1fe644, kAfterVideoDecReset = 0x1fe64c, kAfterViBufCreate = 0x1fe668
     };
+    const RegVar thisDecoder{call, s0}; // s0, role 1
     uint32_t videoDec = call.reg(s0); // what s0 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x70, {{s0, 0}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {ra, 0x60}}); };
     switch (call.from)
@@ -98,7 +99,7 @@ TMB_ROUTINE(0x1fe590, "videoDecCreate__FP8VideoDecPUciPUI80T3iP9TimeStampi", cal
         const uint64_t tagSize = call.reg64(t1);
         const uint64_t tag = call.reg64(t0);
         const uint64_t data = call.reg64(a3);
-        call.leave64(s0, videoDecArg);
+        thisDecoder.setFull(videoDecArg);
         call.leave64(s1, data);
         call.leave64(s2, tag);
         call.leave64(s3, tagSize);
@@ -108,31 +109,31 @@ TMB_ROUTINE(0x1fe590, "videoDecCreate__FP8VideoDecPUciPUI80T3iP9TimeStampi", cal
     if (call.callGuest(8, kSceMpegCreate, kAfterSceMpegCreate)) return;
 afterSceMpegCreate:
     {
-        const uint64_t sceMpeg = call.reg64(s0);
+        const uint64_t sceMpeg = thisDecoder.full();
         if (call.callGuest(8, kSceMpegAddCallback, kAfterAddErrorCb, {argIn64(a0, sceMpeg), argIn(a1, 0), argIn(a2, 0x1feb70u), argIn(a3, 0)})) return;
     }
 afterAddErrorCb:
     {
-        const uint64_t sceMpeg2 = call.reg64(s0);
+        const uint64_t sceMpeg2 = thisDecoder.full();
         if (call.callGuest(8, kSceMpegAddCallback, kAfterAddNodataCb, {argIn64(a0, sceMpeg2), argIn(a1, 1), argIn(a2, 0x1feb98u), argIn(a3, 0)})) return;
     }
 afterAddNodataCb:
     {
-        const uint64_t sceMpeg3 = call.reg64(s0);
+        const uint64_t sceMpeg3 = thisDecoder.full();
         if (call.callGuest(8, kSceMpegAddCallback, kAfterAddStopDmaCb, {argIn64(a0, sceMpeg3), argIn(a1, 2), argIn(a2, 0x1febc8u), argIn(a3, 0)})) return;
     }
 afterAddStopDmaCb:
     {
-        const uint64_t sceMpeg4 = call.reg64(s0);
+        const uint64_t sceMpeg4 = thisDecoder.full();
         if (call.callGuest(8, kSceMpegAddCallback, kAfterAddRestartDmaCb, {argIn64(a0, sceMpeg4), argIn(a1, 3), argIn(a2, 0x1febf0u), argIn(a3, 0)})) return;
     }
 afterAddRestartDmaCb:
     {
-        const uint64_t sceMpeg5 = call.reg64(s0);
+        const uint64_t sceMpeg5 = thisDecoder.full();
         if (call.callGuest(8, kSceMpegAddCallback, kAfterAddTsCb, {argIn64(a0, sceMpeg5), argIn(a1, 5), argIn(a2, 0x1fec18u), argIn(a3, 0)})) return;
     }
 afterAddTsCb:
-    if (call.callGuest(8, kVideoDecReset, kAfterVideoDecReset, {argIn64(a0, call.reg64(s0))})) return;
+    if (call.callGuest(8, kVideoDecReset, kAfterVideoDecReset, {argIn64(a0, thisDecoder.full())})) return;
 afterVideoDecReset:
     if (call.callGuest(8, kViBufCreate, kAfterViBufCreate, {argIn(a0, videoDec + 0x48), argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(s2)), argIn64(a3, call.reg64(s3)), argIn64(t0, call.reg64(s4)), argIn64(t1, call.reg64(s5))})) return;
 afterViBufCreate:
@@ -562,6 +563,7 @@ TMB_ROUTINE(0x1fe8e8, "videoDecMain__FP8VideoDec", calls, none)
     {
         kVideoDecSetState = 0x1fe728, kDecBs0 = 0x1fe958, kVoBufReset = 0x1fede8, kViBufReset = 0x2025f8, kAfterViBufReset = 0x1fe904, kAfterVoBufReset = 0x1fe914, kAfterDecBs0 = 0x1fe91c, kWaitEmpty = 0x1fe920
     };
+    const RegVar voBufBase{call, s0}; // s0, role 1
     uint32_t voBufAt = call.reg(s0); // what s0 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}}); };
     switch (call.from)
@@ -590,8 +592,8 @@ TMB_ROUTINE(0x1fe8e8, "videoDecMain__FP8VideoDec", calls, none)
 afterViBufReset:
     {
         call.leave(a0, sym::voBuf.address);
-        call.leave(s0, sym::voBuf.address);
-        voBufAt = call.reg(s0);
+        voBufBase = sym::voBuf.address;
+        voBufAt = voBufBase;
     }
     if (call.callGuest(8, kVoBufReset, kAfterVoBufReset)) return;
 afterVoBufReset:
@@ -636,6 +638,11 @@ TMB_ROUTINE(0x1fe958, "decBs0__FP8VideoDec", calls, none)
     {
         kDispSetTags = 0x1c13c0, kSwitchThread = 0x1df4c0, kErrMessage = 0x1df800, kVideoDecGetState = 0x1fe720, kVoBufIncCount = 0x1fee18, kVoBufGetData = 0x1fee98, kSceMpegGetPicture = 0x2089e0, kSceMpegIsEnd = 0x208af8, kSceMpegReset = 0x208b18, kAfterWaitTag = 0x1fe9a0, kAfterVoBufGetData = 0x1fe9ac, kAfterSceMpegGetPicture = 0x1fe9c0, kAfterErrMessage = 0x1fe9d4, kAfterSetTopTags = 0x1fea78, kAfterSetBottomTags = 0x1feac4, kAfterVoBufIncCount = 0x1feafc, kAfterYield = 0x1feb04, kAfterSceMpegIsEnd = 0x1feb0c, kAfterVideoDecGetState = 0x1feb1c, kAfterSceMpegReset = 0x1feb38, kWaitTag = 0x1fe998, kNextTagPair = 0x1fea30, kNextPicture = 0x1fe9a4, kGotPicture = 0x1fe9d8, kTagsSet = 0x1feaf0, kPictureDone = 0x1feaf4, kStop = 0x1feb30
     };
+    const RegVar frameWidth{call, s0}; // s0, role 1
+    const RegVar fieldTagBase{call, s3}; // s3, role 1
+    const RegVar originX{call, s5}; // s5, role 1
+    const RegVar originY{call, s7}; // s7, role 1
+    const RegVar fieldHeight{call, fp}; // fp, role 1
     const RegVar entryNumber{call, s1}; // s1
     const RegVar tagByteOffset{call, s4}; // s4
     const RegVar dataByteOffset{call, s6}; // s6
@@ -741,20 +748,20 @@ gotPicture:
             call.leave(v0, spareWidth);
             call.leave(v1, voBuf2);
             call.leave(a1, sym::voBuf.address);
-            call.leave(s0, width);
+            frameWidth = width;
             entryNumber = 0;
             entryIndex = entryNumber;
             call.leave(s2, height);
-            call.leave(s5, offsetX);
-            call.leave(s7, offsetY);
-            call.leave(fp, halfHeight);
+            originX = offsetX;
+            originY = offsetY;
+            fieldHeight = halfHeight;
         }
     }
     if (static_cast<int64_t>(wide(voBuf2)) > 0)
     {
         {
-            call.leave64(s3, 0x1ab40ull);
-            fieldTagOffset = call.reg(s3);
+            fieldTagBase.setFull(0x1ab40ull);
+            fieldTagOffset = fieldTagBase;
             tagByteOffset = 0;
             tagOffset = tagByteOffset;
             dataByteOffset = 0;
@@ -771,10 +778,10 @@ gotPicture:
                 as<DecBs0Frame>(call.sp())->argWidth = widthSaved;
                 const uint32_t tag = tagBase + 0x40;
                 as<DecBs0Frame>(call.sp())->argHeight = heightSaved;
-                const uint64_t offsetX2 = call.reg64(s5);
-                const uint64_t offsetY2 = call.reg64(s7);
-                const uint64_t widthArg = call.reg64(s0);
-                const uint64_t halfHeight2 = call.reg64(fp);
+                const uint64_t offsetX2 = originX.full();
+                const uint64_t offsetY2 = originY.full();
+                const uint64_t widthArg = frameWidth.full();
+                const uint64_t halfHeight2 = fieldHeight.full();
                 call.leave(v0, sym::voBuf.address);
                 call.leave(v1, 0x4c0000);
                 if (call.callGuest(8, kDispSetTags, kAfterSetTopTags, {argIn(a0, sym::display.address), argIn(a1, tag), argIn(a2, data), argIn(a3, 0), argIn64(t0, offsetX2), argIn64(t1, offsetY2), argIn64(t2, widthArg), argIn64(t3, halfHeight2)})) return;
@@ -789,10 +796,10 @@ gotPicture:
                 as<DecBs0Frame>(call.sp())->argWidth = widthSaved;
                 const uint32_t tag2 = tagBase2 + fieldTagOffset;
                 as<DecBs0Frame>(call.sp())->argHeight = heightSaved;
-                const uint64_t offsetX3 = call.reg64(s5);
-                const uint64_t offsetY3 = call.reg64(s7);
-                const uint64_t widthArg2 = call.reg64(s0);
-                const uint64_t halfHeight3 = call.reg64(fp);
+                const uint64_t offsetX3 = originX.full();
+                const uint64_t offsetY3 = originY.full();
+                const uint64_t widthArg2 = frameWidth.full();
+                const uint64_t halfHeight3 = fieldHeight.full();
                 call.leave(v0, sym::voBuf.address);
                 call.leave(v1, 0x4c0000);
                 call.leave(a0, sym::display.address);
@@ -1064,6 +1071,14 @@ TMB_ROUTINE(0x1fec60, "cpy2area__FPUciT0iT0iT0i", calls, none)
     {
         kMemcpy = 0x21d008, kAfterMemcpy1 = 0x1fecd8, kAfterMemcpy2 = 0x1fece8, kAfterMemcpy3 = 0x1fecfc, kAfterMemcpy4 = 0x1fed1c, kAfterMemcpy5 = 0x1fed2c, kAfterMemcpy6 = 0x1fed40, kAfterMemcpy7 = 0x1fed54, kAfterMemcpy8 = 0x1fed64, kS0FitsD0 = 0x1fed04, kAllInD0 = 0x1fed48, kFinish = 0x1fed68
     };
+    const RegVar srcLen0{call, s0}; // s0, role 1
+    const RegVar destLen0{call, s1}; // s1, role 1
+    const RegVar srcPtr0{call, s2}; // s2, role 1
+    const RegVar firstSpare{call, s3}; // s3, role 1
+    const RegVar destPtr0{call, s4}; // s4, role 1
+    const RegVar srcPtr1{call, s5}; // s5, role 1
+    const RegVar srcLen1{call, s6}; // s6, role 1
+    const RegVar destPtr1{call, s7}; // s7, role 1
     uint32_t firstDestSpare = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t srcSize = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t destSize = call.reg(s1); // what s1 holds (a resume re-enters here)
@@ -1116,38 +1131,38 @@ TMB_ROUTINE(0x1fec60, "cpy2area__FPUciT0iT0iT0i", calls, none)
         doesNotFit = static_cast<int64_t>(wide(destTotal)) < static_cast<int64_t>(wide(srcTotal));
         call.leave(v0, 0);
         call.leave(a3, doesNotFit);
-        call.leave64(s0, srcSize0);
-        srcSize = call.reg(s0);
-        call.leave64(s1, destSize0);
-        destSize = call.reg(s1);
-        call.leave64(s2, ps0);
-        ps = call.reg(s2);
-        call.leave64(s4, pd0);
-        pd = call.reg(s4);
-        call.leave64(s5, ps1);
-        ps1Saved = call.reg(s5);
-        call.leave64(s6, srcSize1);
-        srcSize1Saved = call.reg(s6);
-        call.leave64(s7, pd1);
-        pd1Saved = call.reg(s7);
+        srcLen0.setFull(srcSize0);
+        srcSize = srcLen0;
+        destLen0.setFull(destSize0);
+        destSize = destLen0;
+        srcPtr0.setFull(ps0);
+        ps = srcPtr0;
+        destPtr0.setFull(pd0);
+        pd = destPtr0;
+        srcPtr1.setFull(ps1);
+        ps1Saved = srcPtr1;
+        srcLen1.setFull(srcSize1);
+        srcSize1Saved = srcLen1;
+        destPtr1.setFull(pd1);
+        pd1Saved = destPtr1;
         call.leave(fp, srcTotal);
     }
     if (wide(doesNotFit) == 0)
     {
         call.leave(v0, static_cast<int64_t>(srcSize0) < static_cast<int64_t>(destSize0));
-        call.leave(s3, static_cast<uint32_t>(destSize0) - static_cast<uint32_t>(srcSize0));
-        firstDestSpare = call.reg(s3);
+        firstSpare = static_cast<uint32_t>(destSize0) - static_cast<uint32_t>(srcSize0);
+        firstDestSpare = firstSpare;
         if (call.reg64(v0) == 0)
         {
-            if (call.callGuest(8, kMemcpy, kAfterMemcpy1, {argIn64(a0, call.reg64(s4)), argIn64(a1, call.reg64(s2)), argIn64(a2, call.reg64(s1))})) return;
+            if (call.callGuest(8, kMemcpy, kAfterMemcpy1, {argIn64(a0, destPtr0.full()), argIn64(a1, srcPtr0.full()), argIn64(a2, destLen0.full())})) return;
         afterMemcpy1:
-            if (call.callGuest(8, kMemcpy, kAfterMemcpy2, {argIn(a1, ps + destSize), argIn64(a0, call.reg64(s7)), argIn(a2, srcSize - destSize)})) return;
+            if (call.callGuest(8, kMemcpy, kAfterMemcpy2, {argIn(a1, ps + destSize), argIn64(a0, destPtr1.full()), argIn(a2, srcSize - destSize)})) return;
         afterMemcpy2:
             {
                 const uint32_t destEnd1 = pd1Saved + srcSize;
-                const uint64_t source2 = call.reg64(s5);
+                const uint64_t source2 = srcPtr1.full();
                 const uint32_t destination = destEnd1 - destSize;
-                const uint64_t size2 = call.reg64(s6);
+                const uint64_t size2 = srcLen1.full();
                 if (call.callGuest(8, kMemcpy, kAfterMemcpy3, {argIn(a0, destination), argIn64(a1, source2), argIn64(a2, size2)})) return;
             }
         afterMemcpy3:
@@ -1155,19 +1170,19 @@ TMB_ROUTINE(0x1fec60, "cpy2area__FPUciT0iT0iT0i", calls, none)
             goto finish;
         }
     s0FitsD0:
-        call.leave(v0, static_cast<int64_t>(call.reg64(s6)) < static_cast<int64_t>(call.reg64(s3)));
+        call.leave(v0, static_cast<int64_t>(srcLen1.full()) < static_cast<int64_t>(firstSpare.full()));
         call.move(a1, s2);
         if (call.reg64(v0) == 0)
         {
-            if (call.callGuest(8, kMemcpy, kAfterMemcpy4, {argIn64(a0, call.reg64(s4)), argIn64(a2, call.reg64(s0))})) return;
+            if (call.callGuest(8, kMemcpy, kAfterMemcpy4, {argIn64(a0, destPtr0.full()), argIn64(a2, srcLen0.full())})) return;
         afterMemcpy4:
-            if (call.callGuest(8, kMemcpy, kAfterMemcpy5, {argIn(a0, pd + srcSize), argIn64(a1, call.reg64(s5)), argIn64(a2, call.reg64(s3))})) return;
+            if (call.callGuest(8, kMemcpy, kAfterMemcpy5, {argIn(a0, pd + srcSize), argIn64(a1, srcPtr1.full()), argIn64(a2, firstSpare.full())})) return;
         afterMemcpy5:
             {
                 const uint32_t srcEnd1 = ps1Saved + destSize;
                 const uint32_t size = srcSize1Saved - firstDestSpare;
                 const uint32_t source = srcEnd1 - srcSize;
-                const uint64_t destination2 = call.reg64(s7);
+                const uint64_t destination2 = destPtr1.full();
                 if (call.callGuest(8, kMemcpy, kAfterMemcpy6, {argIn64(a0, destination2), argIn(a1, source), argIn(a2, size)})) return;
             }
         afterMemcpy6:
@@ -1175,9 +1190,9 @@ TMB_ROUTINE(0x1fec60, "cpy2area__FPUciT0iT0iT0i", calls, none)
             goto finish;
         }
     allInD0:
-        if (call.callGuest(8, kMemcpy, kAfterMemcpy7, {argIn64(a0, call.reg64(s4)), argIn64(a2, call.reg64(s0))})) return;
+        if (call.callGuest(8, kMemcpy, kAfterMemcpy7, {argIn64(a0, destPtr0.full()), argIn64(a2, srcLen0.full())})) return;
     afterMemcpy7:
-        if (call.callGuest(8, kMemcpy, kAfterMemcpy8, {argIn(a0, pd + srcSize), argIn64(a1, call.reg64(s5)), argIn64(a2, call.reg64(s6))})) return;
+        if (call.callGuest(8, kMemcpy, kAfterMemcpy8, {argIn(a0, pd + srcSize), argIn64(a1, srcPtr1.full()), argIn64(a2, srcLen1.full())})) return;
     afterMemcpy8:
         call.move(v0, fp);
     }

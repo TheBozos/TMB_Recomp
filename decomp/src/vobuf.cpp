@@ -88,13 +88,14 @@ TMB_ROUTINE(0x1fee98, "voBufGetData__FP5VoBuf", calls, v0)
         v0 = 2, v1 = 3, a0 = 4, s0 = 16, ra = 31
     };
     constexpr uint32_t kIsFull = 0x1fee00, kAsked = 0x1feeac;
+    const RegVar thisVoBuf{call, s0}; // s0, role 1
     uint32_t voBuf = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     if (call.from != kAsked)
     {
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
-        call.move(s0, a0);
-        voBuf = call.reg(s0);
+        thisVoBuf.setFull(call.reg64(a0));
+        voBuf = thisVoBuf;
         if (call.callGuest(8, kIsFull, kAsked))
             return;
     }
@@ -286,6 +287,7 @@ TMB_ROUTINE(0x1feef0, "voBufGetTag__FP5VoBuf", calls, none)
     {
         kVoBufIsEmpty = 0x1feee0, kAfterVoBufIsEmpty = 0x1fef04, kOldest = 0x1fef30, kFinish = 0x1fef44
     };
+    const RegVar thisVoBuf{call, s0}; // s0, role 1
     uint32_t voBuf = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint8_t *const rdram = call.ram;
@@ -305,8 +307,8 @@ TMB_ROUTINE(0x1feef0, "voBufGetTag__FP5VoBuf", calls, none)
         return;
     }
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
-    call.move(s0, a0);
-    voBuf = call.reg(s0);
+    thisVoBuf.setFull(call.reg64(a0));
+    voBuf = thisVoBuf;
     if (call.callGuest(8, kVoBufIsEmpty, kAfterVoBufIsEmpty)) return;
 afterVoBufIsEmpty:
     if (call.reg64(v0) != 0)

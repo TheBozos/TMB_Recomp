@@ -103,6 +103,14 @@ TMB_ROUTINE(0x1fc530, "initProgressBar__Fiiib", calls, none)
     {
         kF203b80 = 0x203b80, kF204a68 = 0x204a68, kAfterF203b80 = 0x1fc5f4, kAfterF204a68 = 0x1fc608, kClearWeight = 0x1fc5b8, kClearRow = 0x1fc5a8, kFillSection0 = 0x1fc648, kFillSection2 = 0x1fc750, kFillSection3 = 0x1fc7a0, kFillSection4 = 0x1fc830, kSumWeights = 0x1fc870
     };
+    const RegVar partCount{call, s0}; // s0, role 1
+    const RegVar byteCount{call, s1}; // s1, role 1
+    const RegVar partsBy16{call, s2}; // s2, role 1
+    const RegVar partWeightTable{call, s4}; // s4, role 1
+    const RegVar section0Count{call, s5}; // s5, role 1
+    const RegVar section3Count{call, s6}; // s6, role 1
+    const RegVar progressTotal{call, s7}; // s7, role 1
+    const RegVar portionWeightTable{call, fp}; // fp, role 1
     uint32_t partWeightPage = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t portionWeightPage = call.reg(fp); // what fp holds (a resume re-enters here)
     uint32_t partsTimes = call.reg(s2); // what s2 holds (a resume re-enters here)
@@ -162,23 +170,23 @@ TMB_ROUTINE(0x1fc530, "initProgressBar__Fiiib", calls, none)
         call.leave(a2, sym::partWeight.address);
         call.leave64(a3, doVSync);
         call.leave(t4, 0);
-        call.leave64(s0, parts);
-        partsSaved = call.reg(s0);
-        call.leave64(s1, bytes);
-        bytesSaved = call.reg(s1);
-        call.leave(s2, partsTimes16);
-        partsTimes = call.reg(s2);
+        partCount.setFull(parts);
+        partsSaved = partCount;
+        byteCount.setFull(bytes);
+        bytesSaved = byteCount;
+        partsBy16 = partsTimes16;
+        partsTimes = partsBy16;
         call.leave(s3, bytesRounded);
-        call.leave(s4, 0x750000);
-        partWeightPage = call.reg(s4);
-        call.leave(s5, section0Parts);
-        section0PartsSaved = call.reg(s5);
-        call.leave(s6, section3Parts);
-        section3PartsSaved = call.reg(s6);
-        call.leave64(s7, total);
-        totalSaved = call.reg(s7);
-        call.leave(fp, 0x750000);
-        portionWeightPage = call.reg(fp);
+        partWeightTable = 0x750000;
+        partWeightPage = partWeightTable;
+        section0Count = section0Parts;
+        section0PartsSaved = section0Count;
+        section3Count = section3Parts;
+        section3PartsSaved = section3Count;
+        progressTotal.setFull(total);
+        totalSaved = progressTotal;
+        portionWeightTable = 0x750000;
+        portionWeightPage = portionWeightTable;
     }
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, 0u, 0x50u));
 clearRow:
@@ -244,7 +252,7 @@ afterF204a68:
         call.leave(a1, 0x750000);
         call.leave(t4, 0);
     }
-    if (static_cast<int64_t>(call.reg64(s0)) > 0)
+    if (static_cast<int64_t>(partCount.full()) > 0)
     {
         while (true)
         {
@@ -258,7 +266,7 @@ afterF204a68:
                 const uint32_t partWeightBase2 = partWeightPage - 0x7808;
                 const uint32_t partOffset = partIndexNext << 2;
                 const uint32_t partWeightAt = partOffset + partWeightBase2;
-                moreSection0 = static_cast<int64_t>(wide(partIndexNext)) < static_cast<int64_t>(call.reg64(s0));
+                moreSection0 = static_cast<int64_t>(wide(partIndexNext)) < static_cast<int64_t>(partCount.full());
                 partWeight = bozo::fdiv(ctx, 0x41700000u, asFloat4);
                 f[0] = partWeight;
                 element<&GameBss::partWeight>(partWeightAt) = partWeight;
@@ -285,9 +293,9 @@ afterF204a68:
     bozo::div(ctx->hi, ctx->lo, bytesSaved, static_cast<uint32_t>(bytesDivisor));
     call.leave(v0, 0xffffffff);
     bozo::div(ctx->hi1, ctx->lo1, totalSaved, call.reg(v1));
-    call.leave(v0, static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(call.reg64(s1)));
+    call.leave(v0, static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(byteCount.full()));
     if (call.reg64(v0) != 0)
-        call.leave64(s3, call.reg64(s1));
+        call.leave64(s3, byteCount.full());
     if (call.reg64(v1) == 0)
     {
         ctx->pc = 0x1fc6b8;
@@ -342,7 +350,7 @@ afterF204a68:
         call.leave(a2, section2Divisor);
         call.leave(a3, portionWeight3);
     }
-    if (static_cast<int64_t>(call.reg64(s0)) > 0)
+    if (static_cast<int64_t>(partCount.full()) > 0)
     {
         {
             const uint32_t section2At = partWeightBase + 0xa4;
@@ -357,7 +365,7 @@ afterF204a68:
                 element<&GameBss::partWeight>(call.reg(v1)) = f[0];
                 const uint32_t partIndexNext2 = call.reg(t4) + 1;
                 const uint32_t nextPartAt = call.reg(v1) + 4;
-                moreSection2 = static_cast<int64_t>(wide(partIndexNext2)) < static_cast<int64_t>(call.reg64(s0));
+                moreSection2 = static_cast<int64_t>(wide(partIndexNext2)) < static_cast<int64_t>(partCount.full());
                 call.leave(v0, moreSection2);
                 call.leave(v1, nextPartAt);
                 call.leave(t4, partIndexNext2);
@@ -380,11 +388,11 @@ afterF204a68:
         call.leave(a1, 0x750000);
         call.leave(t4, 0);
     }
-    if (static_cast<int64_t>(call.reg64(s6)) <= 0)
+    if (static_cast<int64_t>(section3Count.full()) <= 0)
         goto section4;
     f[2] = partsSaved;
     f[2] = bozo::ps2f::fromInt(f[2]);
-    call.leave(v0, static_cast<int64_t>(call.reg64(t4)) < static_cast<int64_t>(call.reg64(s0)));
+    call.leave(v0, static_cast<int64_t>(call.reg64(t4)) < static_cast<int64_t>(partCount.full()));
 fillSection3:
     {
         const bool c = call.reg64(v0) == 0;
@@ -417,12 +425,12 @@ storeSection3:
         f[0] = partWeight2;
         element<&GameBss::partWeight>(section3At + 0xf0) = partWeight2;
         partIndexNext3 = call.reg(t4) + 1;
-        moreSection3 = static_cast<int64_t>(wide(partIndexNext3)) < static_cast<int64_t>(call.reg64(s6));
+        moreSection3 = static_cast<int64_t>(wide(partIndexNext3)) < static_cast<int64_t>(section3Count.full());
         call.leave(t4, partIndexNext3);
     }
     {
         const bool c = wide(moreSection3) != 0;
-        call.leave(v0, static_cast<int64_t>(wide(partIndexNext3)) < static_cast<int64_t>(call.reg64(s0)));
+        call.leave(v0, static_cast<int64_t>(wide(partIndexNext3)) < static_cast<int64_t>(partCount.full()));
         if (c)
         {
             if (call.checkpoint(32, kFillSection3)) return;
@@ -851,6 +859,9 @@ TMB_ROUTINE(0x1fbff0, "blitToFrameBuffer__10BlitMasteriii", calls, none)
     {
         kSceGsSyncPath = 0x203c18, kSceGsSetDefLoadImage = 0x203f30, kFlushCache = 0x223820, kStripSet = 0x1fc0a8, kFlushed = 0x1fc110, kSynced = 0x1fc11c, kStripLoop = 0x1fc058, kSend = 0x1fc108
     };
+    const RegVar stripOffset{call, s0}; // s0, role 1
+    const RegVar currentStrip{call, s0}; // s0, role 2
+    const RegVar imagePacket{call, s1}; // s1, role 1
     const RegVar imageAt{call, image}; // image
     const RegVar stripIndex{call, strip}; // strip
     const RegVar stripRows{call, t3}; // t3
@@ -901,17 +912,17 @@ stripLoop:
     call.leave(v0, call.reg(strips) + call.reg(v0));
     call.leave(v1, 0x1200000);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, stripRows, stripIndex));
-    call.leave(s0, call.read<uint32_t>(call.reg(v0)));
+    stripOffset = call.read<uint32_t>(call.reg(v0));
     stripRows = stripRows << 16;
     call.leave64(t2, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(imageAt + 4))));
     {
-        const uint32_t stripAt = call.reg(s0) + 0x1200000u;
+        const uint32_t stripAt = stripOffset + 0x1200000u;
         const uint32_t stripHeight = static_cast<uint32_t>(static_cast<int32_t>(stripRows) >> 16);
         packetAt = stripAt + 0x10;
         call.leave(a1, 0);
         stripRows = stripHeight;
-        call.leave(s0, stripAt);
-        call.leave(s1, packetAt);
+        currentStrip = stripAt;
+        imagePacket = packetAt;
     }
     call.leave(t1, call.reg(a0) + call.reg(x));
     {
@@ -930,8 +941,8 @@ stripSet:
     // type: s0 BlitStrip
     // type: s1 BlitStrip 0x10
     {
-        const uint32_t dmaQwc = as<BlitStrip>(call.reg(s0))->dmaQwc;
-        const uint64_t imageGifTag = as<BlitStrip>(call.reg(s1) - 0x10)->imageGifTag;
+        const uint32_t dmaQwc = as<BlitStrip>(currentStrip)->dmaQwc;
+        const uint64_t imageGifTag = as<BlitStrip>(imagePacket - 0x10)->imageGifTag;
         const uint32_t dmaQwcMinus6 = dmaQwc - 0x6;
         const uint64_t imageMask1 = 0xfffffffff3ffffffull << 16;
         const uint64_t imageMask2 = imageMask1 | 0xffffull;
@@ -944,7 +955,7 @@ stripSet:
         const uint64_t tagWithEop = tagWithNloop | 0x8000ull;
         const uint64_t tagMasked = tagWithEop & imageMask;
         const uint64_t imageGifTag2 = tagMasked | flgImage;
-        as<BlitStrip>(call.reg(s1) - 0x10)->imageGifTag = imageGifTag2;
+        as<BlitStrip>(imagePacket - 0x10)->imageGifTag = imageGifTag2;
         call.leave64(v0, nloopBits);
         call.leave64(v1, imageGifTag2);
         call.leave64(a0, flgImage);
@@ -1009,6 +1020,8 @@ TMB_ROUTINE(0x1fbd20, "blitToZBuffer__10BlitMasteriiibi", calls, none)
     {
         kSceGsSyncPath = 0x203c18, kSceGsSetDefLoadImage = 0x203f30, kFlushCache = 0x223820, kStripSet = 0x1fbe5c, kFlushed = 0x1fbf64, kSynced = 0x1fbf70, kStripLoop = 0x1fbe08, kNoInterlace = 0x1fbda0, kSetPmode = 0x1fbda8, kNoStrips = 0x1fbee8, kSetDisplay2 = 0x1fbefc
     };
+    const RegVar stripOffset{call, s0}; // s0, role 1
+    const RegVar currentStrip{call, s0}; // s0, role 2
     const RegVar imageAt{call, image}; // image
     const RegVar stripPacket{call, s1}; // s1
     const RegVar blitY{call, s4}; // s4
@@ -1116,11 +1129,11 @@ stripLoop:
     call.leave(v0, call.reg(strips) + call.reg(v0));
     call.leave(v1, 0x1200000);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, stripRows, stripIndex));
-    call.leave(s0, call.read<uint32_t>(call.reg(v0)));
+    stripOffset = call.read<uint32_t>(call.reg(v0));
     stripRows = stripRows << 16;
     call.leave64(t2, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(imageAt + 4))));
     {
-        const uint32_t stripAt = call.reg(s0) + 0x1200000u;
+        const uint32_t stripAt = stripOffset + 0x1200000u;
         const uint32_t stripHeight = static_cast<uint32_t>(static_cast<int32_t>(stripRows) >> 16);
         const uint32_t packetAt = stripAt + 0x10;
         const uint32_t stripY = call.reg(a0) + blitY;
@@ -1134,7 +1147,7 @@ stripLoop:
         call.leave(t0, stripX);
         call.leave(t1, stripYSigned);
         stripRows = stripHeight;
-        call.leave(s0, stripAt);
+        currentStrip = stripAt;
         stripPacket = packetAt;
     }
     tmb::decomp::lifted::st128(call, (call.sp() + offsetof(BlitMasterBlitToZBufferFrame, savedT4)), &call.ctx->r[t4]);
@@ -1144,7 +1157,7 @@ stripSet:
     // type: s1 BlitStrip 0x10
     stripIndex = stripIndex + 1;
     {
-        const uint32_t dmaQwc = as<BlitStrip>(call.reg(s0))->dmaQwc;
+        const uint32_t dmaQwc = as<BlitStrip>(currentStrip)->dmaQwc;
         const uint64_t imageGifTag = as<BlitStrip>(stripPacket - 0x10)->imageGifTag;
         const uint32_t dmaQwcMinus6 = dmaQwc - 0x6;
         const uint64_t imageMask1 = 0xfffffffff3ffffffull << 16;
@@ -1300,6 +1313,11 @@ TMB_ROUTINE(0x1fc2a8, "buildProgressBar__FUi", calls, none)
     {
         kD2Chcr = 0x1000a000, kD2Madr = 0x1000a010, kD2Qwc = 0x1000a020, kD2Tadr = 0x1000a030, kDStat = 0x1000e010, kViewGetCenter = 0x1fddb0, kViewGetWH = 0x1fddd8, kSceGsSyncPath = 0x203c18, kFlushCache = 0x223820, kGotCenter = 0x1fc2e4, kGotSize = 0x1fc2f4, kFlushed = 0x1fc494, kSend = 0x1fc4ac, kSent = 0x1fc4fc, kTag = 0x1fc314, kNoFrame = 0x1fc3d8, kBar = 0x1fc3e0, kHalfHeight = 0x1fc45c, kBarEnd = 0x1fc464, kDone = 0x1fc500
     };
+    const RegVar barHeight{call, s1}; // s1, role 1
+    const RegVar loadbarBuffer{call, s1}; // s1, role 2
+    const RegVar progressWidth{call, s2}; // s2, role 1
+    const RegVar percentDone{call, s3}; // s3, role 2
+    const RegVar loadbarPage{call, s4}; // s4, role 1
     const RegVar packetQwords{call, s0}; // s0
     const RegVar loadbarAt{call, t4}; // t4
     const RegVar barTopY{call, t8}; // t8
@@ -1338,14 +1356,14 @@ TMB_ROUTINE(0x1fc2a8, "buildProgressBar__FUi", calls, none)
     call.move(a1, sp);
     call.leave(s3, kMaxPercent);
     if (call.reg64(v0) != 0)
-        call.leave64(s3, call.reg64(a0));
+        percentDone.setFull(call.reg64(a0));
     as<BuildProgressBarFrame>(call.sp())->savedS4 = call.reg64(s4);
     as<BuildProgressBarFrame>(call.sp())->savedS2 = call.reg64(s2);
     call.leave(a0, 0);
     as<BuildProgressBarFrame>(call.sp())->savedS1 = call.reg64(s1);
     call.leave64(a2, call.reg64(sp) | 0x4ull);
     as<BuildProgressBarFrame>(call.sp())->savedS0 = packetQwords.full();
-    sdata->globalPercentDone = call.reg(s3);
+    sdata->globalPercentDone = percentDone;
     if (call.callGuest(8, kViewGetCenter, kGotCenter)) return;
 gotCenter:
     if (call.callGuest(8, kViewGetWH, kGotSize, {argIn(a0, 0), argIn64(a1, call.reg64(sp) | 0x8ull), argIn64(a2, call.reg64(sp) | 0xcull)})) return;
@@ -1388,9 +1406,9 @@ tag:
         loadbarAt = sym::loadbarBuf.address;
         call.leave(t7, barLeft);
         packetQwords = 1;
-        call.leave(s1, height2);
-        call.leave(s2, width);
-        call.leave(s4, 0x4e0000);
+        barHeight = height2;
+        progressWidth = width;
+        loadbarPage = 0x4e0000;
         barTopY = barTop;
     }
     if (call.reg64(t9) != 0)
@@ -1448,7 +1466,7 @@ bar:
         call.leave(v1, loadbarBuf5);
         packetQwords = qwordIndex;
     }
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s3), width2));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, percentDone, width2));
     {
         const uint32_t nextQwordOffset = qwordIndex << 4;
         const uint32_t qwordIndexNext = qwordIndex + 1;
@@ -1461,7 +1479,7 @@ bar:
         as<LoadbarBuf>(loadbarBuf5 - 0x10)->colorB = 0xdu;
         const uint32_t barRight = call.reg(t7) + barWidthScaled;
         const uint32_t loadbarBuf4 = lastQwordOffset + loadbarAt;
-        as<LoadbarBuf>(loadbarBuf2 - 0x20)->barWidth = call.reg(s2);
+        as<LoadbarBuf>(loadbarBuf2 - 0x20)->barWidth = progressWidth;
         const uint32_t corner1X = barRight << 4;
         as<LoadbarBuf>(loadbarBuf2 - 0x20)->corner0X = call.reg(t6);
         as<LoadbarBuf>(loadbarBuf2 - 0x20)->corner0Y = call.reg(t5);
@@ -1480,13 +1498,13 @@ bar:
     }
     if (call.reg64(t9) != 0)
     {
-        call.leave(v0, barTopY + call.reg(s1));
+        call.leave(v0, barTopY + barHeight);
     }
     else
     {
     halfHeight:
         {
-            const uint32_t halfBarHeight = static_cast<uint32_t>(static_cast<int32_t>(call.reg(s1)) >> 1);
+            const uint32_t halfBarHeight = static_cast<uint32_t>(static_cast<int32_t>(barHeight) >> 1);
             const uint32_t barBottom = barTopY + halfBarHeight;
             call.leave(v0, barBottom);
         }
@@ -1494,7 +1512,7 @@ bar:
 barEnd:
     {
         const uint32_t corner1Y = call.reg(v0) << 4;
-        const uint32_t loadbarBuf3 = call.reg(s4) - 0x11d0; // loadbarBuf
+        const uint32_t loadbarBuf3 = loadbarPage - 0x11d0; // loadbarBuf
         as<LoadbarBuf>(call.reg(t2) - 0x30)->corner1Y = corner1Y;
         const uint32_t loadbarBuf6 = call.reg(t3) + loadbarBuf3;
         as<LoadbarBuf>(loadbarBuf6 - 0x30)->corner1W = 0;
@@ -1505,7 +1523,7 @@ barEnd:
         call.leave(v1, loadbarBuf6);
         call.leave(a0, 0);
         packetQwords = qwordCount;
-        call.leave(s1, loadbarBuf3);
+        loadbarBuffer = loadbarBuf3;
     }
     if (call.callGuest(8, kFlushCache, kFlushed)) return;
 flushed:
@@ -1526,7 +1544,7 @@ flushed:
             tmb::decomp::lifted::st<uint32_t>(call, kD2Qwc, packetQwords);
         call.leave(v0, 0x10000000);
         if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1fc4c4))
-            tmb::decomp::lifted::st<uint32_t>(call, kD2Madr, call.reg(s1));
+            tmb::decomp::lifted::st<uint32_t>(call, kD2Madr, loadbarBuffer);
         call.leave64(v0, call.reg64(v0) | 0xa030ull); // kD2Tadr
         call.leave(v1, 0x10000000);
         if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1fc4d0))

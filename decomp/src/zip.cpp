@@ -259,6 +259,7 @@ TMB_ROUTINE(0x1ff158, "zipFlush__FUl", calls, none)
     {
         kZipCrc32 = 0x1fef78, kAfterZipCrc32 = 0x1ff178
     };
+    const RegVar flushBytes{call, s0}; // s0, role 1
     const auto finish = [&] { call.close64(0x20, {{s0, 0}, {ra, 0x10}}); };
     switch (call.from)
     {
@@ -271,15 +272,15 @@ TMB_ROUTINE(0x1ff158, "zipFlush__FUl", calls, none)
     }
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
     call.leave(a1, sdata->outFileBuf);
-    call.move(s0, a0);
-    if (call.callGuest(8, kZipCrc32, kAfterZipCrc32, {argIn64(a0, sdata->G_crc32val), argIn64(a2, call.reg64(s0))})) return;
+    flushBytes.setFull(call.reg64(a0));
+    if (call.callGuest(8, kZipCrc32, kAfterZipCrc32, {argIn64(a0, sdata->G_crc32val), argIn64(a2, flushBytes.full())})) return;
 afterZipCrc32:
     {
         const uint64_t g_outSize = sdata->G_outSize;
-        const uint64_t byteCountShifted = call.reg64(s0) << 32;
+        const uint64_t byteCountShifted = flushBytes.full() << 32;
         const uint64_t byteCountSigned = static_cast<uint64_t>(static_cast<int64_t>(byteCountShifted) >> 32);
         const uint32_t outFileBuf = sdata->outFileBuf;
-        const uint64_t g_outSize2 = g_outSize - call.reg64(s0);
+        const uint64_t g_outSize2 = g_outSize - flushBytes.full();
         sdata->G_crc32val = call.reg64(v0);
         const uint32_t outFileBuf2 = outFileBuf + static_cast<uint32_t>(byteCountSigned);
         sdata->outFileBuf = outFileBuf2;
@@ -309,6 +310,7 @@ TMB_ROUTINE(0x1ff1b0, "zipCheckHeader__FPUi", calls, none)
     {
         kHierGetBigBufAddr = 0x1d5068, kPrintf = 0x21d1c8, kAfterHierGetBigBufAddr = 0x1ff1c4, kAfterPrintf = 0x1ff1e8, kSignatureOk = 0x1ff1f0, kFinish = 0x1ff264
     };
+    const RegVar headerCell{call, s0}; // s0, role 1
     const RegVar zipHeader{call, t0}; // t0
     uint32_t intCell = call.reg(s0); // what s0 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x20, {{s0, 0}, {ra, 0x10}}); };
@@ -328,8 +330,8 @@ TMB_ROUTINE(0x1ff1b0, "zipCheckHeader__FPUi", calls, none)
         return;
     }
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
-    call.move(s0, a0);
-    intCell = call.reg(s0);
+    headerCell.setFull(call.reg64(a0));
+    intCell = headerCell;
     if (call.callGuest(8, kHierGetBigBufAddr, kAfterHierGetBigBufAddr)) return;
 afterHierGetBigBufAddr:
     {
@@ -432,6 +434,8 @@ TMB_ROUTINE(0x1ff278, "zipInflateCodes__FP4huftT0ii", calls, none)
     {
         kZipFlush = 0x1ff158, kZipGetChar = 0x200b80, kMemcpy = 0x21d008, kAfterZipGetChar1 = 0x1ff308, kAfterZipGetChar2 = 0x1ff388, kAfterZipFlush1 = 0x1ff418, kAfterZipGetChar3 = 0x1ff448, kAfterZipGetChar4 = 0x1ff4b0, kAfterZipGetChar5 = 0x1ff538, kAfterZipGetChar6 = 0x1ff5b0, kAfterMemcpy = 0x1ff67c, kAfterZipFlush2 = 0x1ff6c0, kLoop1ff300 = 0x1ff300, kLoop1ff380 = 0x1ff380, kLoop1ff360 = 0x1ff360, kLoop1ff2f0 = 0x1ff2f0, kLoop1ff440 = 0x1ff440, kLoop1ff4a8 = 0x1ff4a8, kLoop1ff530 = 0x1ff530, kLoop1ff508 = 0x1ff508, kLoop1ff5a8 = 0x1ff5a8, kLoop1ff688 = 0x1ff688, kLoop1ff620 = 0x1ff620, kLoop1ff2f4 = 0x1ff2f4, kResume1ff328 = 0x1ff328, kResume1ff3ac = 0x1ff3ac, kResume1ff3b4 = 0x1ff3b4, kResume1ff3e4 = 0x1ff3e4, kResume1ff428 = 0x1ff428, kResume1ff46c = 0x1ff46c, kResume1ff470 = 0x1ff470, kResume1ff4d0 = 0x1ff4d0, kResume1ff510 = 0x1ff510, kResume1ff518 = 0x1ff518, kResume1ff55c = 0x1ff55c, kResume1ff564 = 0x1ff564, kResume1ff594 = 0x1ff594, kResume1ff5d4 = 0x1ff5d4, kResume1ff5e0 = 0x1ff5e0, kResume1ff638 = 0x1ff638, kResume1ff63c = 0x1ff63c, kResume1ff68c = 0x1ff68c, kResume1ff6b0 = 0x1ff6b0, kResume1ff6cc = 0x1ff6cc, kResume1ff6dc = 0x1ff6dc, kResume1ff6f4 = 0x1ff6f4
     };
+    const RegVar bitBuffer{call, s3}; // s3, role 1,2,3,4,5,6,7,8,9,10,11,12,13
+    const RegVar huftEntry{call, s4}; // s4, role 1,2,3,4
     const RegVar bufferedBits{call, s2}; // s2
     const RegVar windowCursor{call, s5}; // s5
     uint32_t bitCount = bufferedBits; // what s2 holds (a resume re-enters here)
@@ -551,7 +555,7 @@ TMB_ROUTINE(0x1ff278, "zipInflateCodes__FP4huftT0ii", calls, none)
         call.leave(a2, mask_bits2);
         bufferedBits = g_bitCount;
         bitCount = bufferedBits;
-        call.leave64(s3, g_bitBucket);
+        bitBuffer.setFull(g_bitBucket);
         windowCursor = g_windowPos;
         windowPos = windowCursor;
     }
@@ -570,7 +574,7 @@ afterZipGetChar1:
         const uint32_t bl = as<ZipInflateCodesFrame>(call.sp())->bl;
         const uint64_t inBits = inByte << (bitCount & 63u);
         const uint32_t bitCount1 = bitCount + 8;
-        const uint64_t bitBucket1 = call.reg64(s3) | inBits;
+        const uint64_t bitBucket1 = bitBuffer.full() | inBits;
         needLiteralBits = wide(bitCount1) < wide(bl);
         const uint32_t ml = as<ZipInflateCodesFrame>(call.sp())->ml;
         call.leave(v0, needLiteralBits);
@@ -578,7 +582,7 @@ afterZipGetChar1:
         call.leave(a3, ml);
         bufferedBits = bitCount1;
         bitCount = bufferedBits;
-        call.leave64(s3, bitBucket1);
+        bitBuffer.setFull(bitBucket1);
     }
     if (wide(needLiteralBits) != 0)
     {
@@ -587,7 +591,7 @@ afterZipGetChar1:
     }
 resume1ff328:
     {
-        const uint64_t bucketShifted = call.reg64(s3) << 32;
+        const uint64_t bucketShifted = bitBuffer.full() << 32;
         const uint64_t bucketSigned = static_cast<uint64_t>(static_cast<int64_t>(bucketShifted) >> 32);
         const uint32_t tl = as<ZipInflateCodesFrame>(call.sp())->tl;
         const uint64_t literalIndex = bucketSigned & call.reg64(a3);
@@ -598,7 +602,7 @@ resume1ff328:
         call.leave(v0, eBelow17);
         call.leave(v1, tl);
         call.leave(s0, e);
-        call.leave(s4, huft2);
+        huftEntry = huft2;
     }
     if (wide(eBelow17) != 0)
     {
@@ -618,15 +622,15 @@ loop1ff360:
             goto resume1ff510;
     }
     {
-        const uint32_t b = as<huft>(call.reg(s4))->b;
+        const uint32_t b = as<huft>(huftEntry)->b;
         const uint32_t bitCount2 = bitCount - b;
         needExtraBits = wide(bitCount2) < call.reg64(s0);
-        const uint64_t bitBucket2 = call.reg64(s3) >> (b & 63u);
+        const uint64_t bitBucket2 = bitBuffer.full() >> (b & 63u);
         call.leave(v0, needExtraBits);
         call.leave(v1, b);
         bufferedBits = bitCount2;
         bitCount = bufferedBits;
-        call.leave64(s3, bitBucket2);
+        bitBuffer.setFull(bitBucket2);
     }
     if (wide(needExtraBits) == 0)
         goto resume1ff3ac;
@@ -638,14 +642,14 @@ afterZipGetChar2:
         const uint64_t inByte2 = call.reg64(v0) & 0xffull;
         const uint64_t inBits2 = inByte2 << (bitCount & 63u);
         const uint32_t bitCount3 = bitCount + 8;
-        const uint64_t bitBucket3 = call.reg64(s3) | inBits2;
+        const uint64_t bitBucket3 = bitBuffer.full() | inBits2;
         needExtraBits2 = wide(bitCount3) < call.reg64(s0);
         const uint32_t extraMaskAt = call.reg(s1) + call.reg(s6);
         call.leave(v0, needExtraBits2);
         call.leave(v1, extraMaskAt);
         bufferedBits = bitCount3;
         bitCount = bufferedBits;
-        call.leave64(s3, bitBucket3);
+        bitBuffer.setFull(bitBucket3);
     }
     if (wide(needExtraBits2) != 0)
     {
@@ -662,10 +666,10 @@ resume1ff3ac:
     }
 resume1ff3b4:
     {
-        const uint64_t bucketShifted2 = call.reg64(s3) << 32;
+        const uint64_t bucketShifted2 = bitBuffer.full() << 32;
         const uint64_t bucketSigned2 = static_cast<uint64_t>(static_cast<int64_t>(bucketShifted2) >> 32);
         const uint32_t mask_bits4 = element<&GameConst::mask_bits>(call.reg(v1));
-        const uint32_t v = as<huft>(call.reg(s4))->v;
+        const uint32_t v = as<huft>(huftEntry)->v;
         const uint64_t subIndex = bucketSigned2 & wide(mask_bits4);
         const uint32_t subEntryOffset = static_cast<uint32_t>(subIndex) << 3;
         const uint32_t huft3 = v + subEntryOffset;
@@ -675,26 +679,26 @@ resume1ff3b4:
         call.leave(a0, mask_bits4);
         call.leave(a1, v);
         call.leave(s0, e2);
-        call.leave(s4, huft3);
+        huftEntry = huft3;
     }
     if (wide(e2Below17) == 0)
     {
         if (call.checkpoint(32, kLoop1ff360)) return;
         goto loop1ff360;
     }
-    call.leave(v0, as<huft>(call.reg(s4))->b);
+    call.leave(v0, as<huft>(huftEntry)->b);
 resume1ff3e4:
     call.leave(v1, 0x10);
     bufferedBits = bitCount - call.reg(v0);
     bitCount = bufferedBits;
-    call.leave64(s3, call.reg64(s3) >> (call.reg(v0) & 63u));
+    bitBuffer.setFull(bitBuffer.full() >> (call.reg(v0) & 63u));
     if (call.reg64(s0) == 0x10ull)
     {
         {
             const uint32_t zipWindow = sdata->outFileBuf;
             // type: zipWindow ZipWindow
             // type: s4 huft
-            const uint32_t literal = as<huft>(call.reg(s4))->literal;
+            const uint32_t literal = as<huft>(huftEntry)->literal;
             const uint32_t literalAt = zipWindow + windowPos;
             nextWindowPos = windowPos + 1;
             element<&ZipWindow::bytes>(literalAt) = literal;
@@ -736,13 +740,13 @@ afterZipGetChar3:
         const uint64_t inByte3 = call.reg64(v0) & 0xffull;
         const uint64_t inBits3 = inByte3 << (bitCount & 63u);
         const uint32_t bitCount4 = bitCount + 8;
-        const uint64_t bitBucket4 = call.reg64(s3) | inBits3;
+        const uint64_t bitBucket4 = bitBuffer.full() | inBits3;
         needLengthBits = wide(bitCount4) < call.reg64(s0);
         call.leave(v0, needLengthBits);
         call.leave(a3, 0x4f0000);
         bufferedBits = bitCount4;
         bitCount = bufferedBits;
-        call.leave64(s3, bitBucket4);
+        bitBuffer.setFull(bitBucket4);
     }
     if (wide(needLengthBits) != 0)
     {
@@ -754,15 +758,15 @@ resume1ff46c:
     call.leave(a3, 0x4f0000);
 resume1ff470:
     {
-        const uint64_t bucketShifted3 = call.reg64(s3) << 32;
+        const uint64_t bucketShifted3 = bitBuffer.full() << 32;
         const uint64_t bucketSigned3 = static_cast<uint64_t>(static_cast<int64_t>(bucketShifted3) >> 32);
         const uint32_t maskBitsBase = call.reg(a3) + 0x3820;
         // type: s4 huft
-        const uint32_t valueN = as<huft>(call.reg(s4))->valueN;
+        const uint32_t valueN = as<huft>(huftEntry)->valueN;
         const uint32_t lengthMaskAt = call.reg(s1) + maskBitsBase;
         const uint32_t bitCount5 = bitCount - call.reg(s0);
         const uint32_t mask_bits5 = element<&GameConst::mask_bits>(lengthMaskAt);
-        const uint64_t bitBucket5 = call.reg64(s3) >> (call.reg(s0) & 63u);
+        const uint64_t bitBucket5 = bitBuffer.full() >> (call.reg(s0) & 63u);
         const uint64_t lengthExtra = bucketSigned3 & wide(mask_bits5);
         const uint32_t bd = as<ZipInflateCodesFrame>(call.sp())->bd;
         needDistanceBits = wide(bitCount5) < wide(bd);
@@ -774,7 +778,7 @@ resume1ff470:
         call.leave(a3, maskBitsBase);
         bufferedBits = bitCount5;
         bitCount = bufferedBits;
-        call.leave64(s3, bitBucket5);
+        bitBuffer.setFull(bitBucket5);
         call.leave(s6, copyLength);
     }
     if (wide(needDistanceBits) == 0)
@@ -787,13 +791,13 @@ afterZipGetChar4:
         const uint32_t bd2 = as<ZipInflateCodesFrame>(call.sp())->bd;
         const uint64_t inBits4 = inByte4 << (bitCount & 63u);
         const uint32_t bitCount6 = bitCount + 8;
-        const uint64_t bitBucket6 = call.reg64(s3) | inBits4;
+        const uint64_t bitBucket6 = bitBuffer.full() | inBits4;
         needDistanceBits2 = wide(bitCount6) < wide(bd2);
         call.leave(v0, needDistanceBits2);
         call.leave(a3, bd2);
         bufferedBits = bitCount6;
         bitCount = bufferedBits;
-        call.leave64(s3, bitBucket6);
+        bitBuffer.setFull(bitBucket6);
     }
     if (wide(needDistanceBits2) != 0)
     {
@@ -803,7 +807,7 @@ afterZipGetChar4:
 resume1ff4d0:
     {
         const uint32_t md = as<ZipInflateCodesFrame>(call.sp())->md;
-        const uint64_t bucketShifted4 = call.reg64(s3) << 32;
+        const uint64_t bucketShifted4 = bitBuffer.full() << 32;
         const uint64_t bucketSigned4 = static_cast<uint64_t>(static_cast<int64_t>(bucketShifted4) >> 32);
         const uint32_t td = as<ZipInflateCodesFrame>(call.sp())->td;
         const uint64_t distanceIndex = bucketSigned4 & wide(md);
@@ -815,7 +819,7 @@ resume1ff4d0:
         call.leave(v1, md);
         call.leave(a0, td);
         call.leave(s0, e3);
-        call.leave(s4, huft4);
+        huftEntry = huft4;
     }
     if (wide(e3Below17) != 0)
     {
@@ -831,7 +835,7 @@ loop1ff508:
     if (call.reg64(s0) != call.reg64(fp))
     {
         // type: s4 huft
-        call.leave(v1, as<huft>(call.reg(s4))->b);
+        call.leave(v1, as<huft>(huftEntry)->b);
         goto resume1ff518;
     }
 resume1ff510:
@@ -842,12 +846,12 @@ resume1ff518:
         const uint32_t distanceExtraBits = call.reg(s0) - 0x10;
         const uint32_t bitCount7 = bitCount - call.reg(v1);
         needDistanceExtra = wide(bitCount7) < wide(distanceExtraBits);
-        const uint64_t bitBucket7 = call.reg64(s3) >> (call.reg(v1) & 63u);
+        const uint64_t bitBucket7 = bitBuffer.full() >> (call.reg(v1) & 63u);
         call.leave(v0, needDistanceExtra);
         call.leave(s0, distanceExtraBits);
         bufferedBits = bitCount7;
         bitCount = bufferedBits;
-        call.leave64(s3, bitBucket7);
+        bitBuffer.setFull(bitBucket7);
     }
     if (wide(needDistanceExtra) == 0)
         goto resume1ff55c;
@@ -859,14 +863,14 @@ afterZipGetChar5:
         const uint64_t inByte5 = call.reg64(v0) & 0xffull;
         const uint64_t inBits5 = inByte5 << (bitCount & 63u);
         const uint32_t bitCount8 = bitCount + 8;
-        const uint64_t bitBucket8 = call.reg64(s3) | inBits5;
+        const uint64_t bitBucket8 = bitBuffer.full() | inBits5;
         needDistanceExtra2 = wide(bitCount8) < call.reg64(s0);
         const uint32_t distExtraMaskAt = call.reg(s1) + call.reg(s7);
         call.leave(v0, needDistanceExtra2);
         call.leave(v1, distExtraMaskAt);
         bufferedBits = bitCount8;
         bitCount = bufferedBits;
-        call.leave64(s3, bitBucket8);
+        bitBuffer.setFull(bitBucket8);
     }
     if (wide(needDistanceExtra2) != 0)
     {
@@ -883,10 +887,10 @@ resume1ff55c:
     }
 resume1ff564:
     {
-        const uint64_t bucketShifted5 = call.reg64(s3) << 32;
+        const uint64_t bucketShifted5 = bitBuffer.full() << 32;
         const uint64_t bucketSigned5 = static_cast<uint64_t>(static_cast<int64_t>(bucketShifted5) >> 32);
         const uint32_t mask_bits6 = element<&GameConst::mask_bits>(call.reg(v1));
-        const uint32_t v2 = as<huft>(call.reg(s4))->v;
+        const uint32_t v2 = as<huft>(huftEntry)->v;
         const uint64_t distSubIndex = bucketSigned5 & wide(mask_bits6);
         const uint32_t distSubEntryOffset = static_cast<uint32_t>(distSubIndex) << 3;
         const uint32_t huft5 = v2 + distSubEntryOffset;
@@ -896,23 +900,23 @@ resume1ff564:
         call.leave(a0, mask_bits6);
         call.leave(a1, v2);
         call.leave(s0, e4);
-        call.leave(s4, huft5);
+        huftEntry = huft5;
     }
     if (wide(e4Below17) == 0)
     {
         if (call.checkpoint(32, kLoop1ff508)) return;
         goto loop1ff508;
     }
-    call.leave(v1, as<huft>(call.reg(s4))->b);
+    call.leave(v1, as<huft>(huftEntry)->b);
 resume1ff594:
     {
         const uint32_t bitCount9 = bitCount - call.reg(v1);
         needDistanceExtra3 = wide(bitCount9) < call.reg64(s0);
-        const uint64_t bitBucket9 = call.reg64(s3) >> (call.reg(v1) & 63u);
+        const uint64_t bitBucket9 = bitBuffer.full() >> (call.reg(v1) & 63u);
         call.leave(v0, needDistanceExtra3);
         bufferedBits = bitCount9;
         bitCount = bufferedBits;
-        call.leave64(s3, bitBucket9);
+        bitBuffer.setFull(bitBucket9);
     }
     if (wide(needDistanceExtra3) == 0)
         goto resume1ff5d4;
@@ -924,11 +928,11 @@ afterZipGetChar6:
         const uint64_t inByte6 = call.reg64(v0) & 0xffull;
         const uint64_t inBits6 = inByte6 << (bitCount & 63u);
         const uint32_t bitCount10 = bitCount + 8;
-        const uint64_t bitBucket10 = call.reg64(s3) | inBits6;
+        const uint64_t bitBucket10 = bitBuffer.full() | inBits6;
         needDistanceExtra4 = wide(bitCount10) < call.reg64(s0);
         bufferedBits = bitCount10;
         bitCount = bufferedBits;
-        call.leave64(s3, bitBucket10);
+        bitBuffer.setFull(bitBucket10);
     }
     {
         const bool c = wide(needDistanceExtra4) != 0;
@@ -940,23 +944,23 @@ afterZipGetChar6:
         }
     }
     // type: s4 huft
-    call.leave(a0, as<huft>(call.reg(s4))->valueN);
+    call.leave(a0, as<huft>(huftEntry)->valueN);
     goto resume1ff5e0;
 resume1ff5d4:
     call.leave(s1, call.reg(s0) << 1);
     call.leave(v0, 0x4f0000);
     // type: s4 huft
-    call.leave(a0, as<huft>(call.reg(s4))->valueN);
+    call.leave(a0, as<huft>(huftEntry)->valueN);
 resume1ff5e0:
     {
         const uint32_t maskBitsTable = call.reg(v0) + 0x3820; // mask_bits
         const uint32_t distMaskAt = call.reg(s1) + maskBitsTable;
         const uint32_t windowMinusBase = windowPos - call.reg(a0);
         const uint32_t mask_bits7 = element<&GameConst::mask_bits>(distMaskAt);
-        const uint64_t bucketShifted6 = call.reg64(s3) << 32;
+        const uint64_t bucketShifted6 = bitBuffer.full() << 32;
         const uint64_t bucketSigned6 = static_cast<uint64_t>(static_cast<int64_t>(bucketShifted6) >> 32);
         const uint32_t bitCount11 = bitCount - call.reg(s0);
-        const uint64_t bitBucket11 = call.reg64(s3) >> (call.reg(s0) & 63u);
+        const uint64_t bitBucket11 = bitBuffer.full() >> (call.reg(s0) & 63u);
         const uint64_t distanceExtra = bucketSigned6 & wide(mask_bits7);
         const uint32_t copySource = windowMinusBase - static_cast<uint32_t>(distanceExtra);
         const uint64_t copySourceWrapped = wide(copySource) & 0x7ffffull;
@@ -966,7 +970,7 @@ resume1ff5e0:
         call.leave64(s1, copySourceWrapped);
         bufferedBits = bitCount11;
         bitCount = bufferedBits;
-        call.leave64(s3, bitBucket11);
+        bitBuffer.setFull(bitBucket11);
         call.leave64(s4, 0x7ffffull);
         call.leave(s7, 0x80000);
         call.leave(fp, 0xfff80000u);
@@ -1070,7 +1074,7 @@ resume1ff6cc:
     goto loop1ff2f4;
 resume1ff6dc:
     {
-        const uint64_t bucketShifted7 = call.reg64(s3) << 32;
+        const uint64_t bucketShifted7 = bitBuffer.full() << 32;
         const uint64_t g_bitBucket2 = static_cast<uint64_t>(static_cast<int64_t>(bucketShifted7) >> 32);
         sdata->G_windowPos = windowPos;
         sdata->G_bitBucket = static_cast<uint32_t>(g_bitBucket2);
@@ -2231,6 +2235,8 @@ TMB_ROUTINE(0x1ffef8, "zipInflateBlockStored__Fv", calls, none)
     {
         kZipFlush = 0x1ff158, kZipGetChar = 0x200b80, kPrintf = 0x21d1c8, kAfterZipGetChar1 = 0x1fff58, kAfterZipGetChar2 = 0x1fff98, kAfterPrintf = 0x1fffd4, kAfterZipGetChar3 = 0x200018, kAfterZipFlush = 0x20005c, kAlignBits = 0x1fff50, kNeedLength = 0x1fff90, kNeedByte = 0x200010, kNextByte = 0x200000, kAligned = 0x1fff74, kHaveLength = 0x1fffb4, kLengthOk = 0x1fffdc, kHaveByte = 0x20003c, kStore = 0x200044, kByteDone = 0x200068, kSave = 0x200078, kFlushFailed = 0x20008c, kFinish = 0x200090
     };
+    const RegVar bitBuffer{call, s1}; // s1, role 1,2,3,4,5,6,7
+    const RegVar storedLeft{call, s3}; // s3, role 2,3,4
     const RegVar bufferedBits{call, s0}; // s0
     const RegVar windowCursor{call, s4}; // s4
     uint32_t bitCount = bufferedBits; // what s0 holds (a resume re-enters here)
@@ -2293,7 +2299,7 @@ TMB_ROUTINE(0x1ffef8, "zipInflateBlockStored__Fv", calls, none)
         call.leave(v1, mask_bits2);
         bufferedBits = bitCount1;
         bitCount = bufferedBits;
-        call.leave64(s1, bitBucket1);
+        bitBuffer.setFull(bitBucket1);
         call.leave64(s3, dropBits);
         windowCursor = g_windowPos;
         windowPos = windowCursor;
@@ -2308,12 +2314,12 @@ afterZipGetChar1:
         const uint64_t inByte = call.reg64(v0) & 0xffull;
         const uint64_t inBits = inByte << (bitCount & 63u);
         const uint32_t bitCount2 = bitCount + 8;
-        const uint64_t bitBucket2 = call.reg64(s1) | inBits;
+        const uint64_t bitBucket2 = bitBuffer.full() | inBits;
         needLengthBits2 = wide(bitCount2) < 0x10ull;
         call.leave(v0, needLengthBits2);
         bufferedBits = bitCount2;
         bitCount = bufferedBits;
-        call.leave64(s1, bitBucket2);
+        bitBuffer.setFull(bitBucket2);
     }
     if (wide(needLengthBits2) != 0)
     {
@@ -2322,17 +2328,17 @@ afterZipGetChar1:
     }
 aligned:
     {
-        const uint64_t bucketShifted = call.reg64(s1) << 32;
+        const uint64_t bucketShifted = bitBuffer.full() << 32;
         const uint64_t bucketSigned = static_cast<uint64_t>(static_cast<int64_t>(bucketShifted) >> 32);
         const uint32_t bitCount3 = bitCount - 0x10;
         const uint64_t storedLength = bucketSigned & 0xffffull;
         needComplementBits = wide(bitCount3) < 0x10ull;
-        const uint64_t bitBucket3 = call.reg64(s1) >> 16;
+        const uint64_t bitBucket3 = bitBuffer.full() >> 16;
         call.leave(v0, needComplementBits);
         bufferedBits = bitCount3;
         bitCount = bufferedBits;
-        call.leave64(s1, bitBucket3);
-        call.leave64(s3, storedLength);
+        bitBuffer.setFull(bitBucket3);
+        storedLeft.setFull(storedLength);
     }
     if (wide(needComplementBits) == 0)
         goto haveLength;
@@ -2343,12 +2349,12 @@ afterZipGetChar2:
         const uint64_t inByte2 = call.reg64(v0) & 0xffull;
         const uint64_t inBits2 = inByte2 << (bitCount & 63u);
         const uint32_t bitCount4 = bitCount + 8;
-        const uint64_t bitBucket4 = call.reg64(s1) | inBits2;
+        const uint64_t bitBucket4 = bitBuffer.full() | inBits2;
         needComplementBits2 = wide(bitCount4) < 0x10ull;
         call.leave(v0, needComplementBits2);
         bufferedBits = bitCount4;
         bitCount = bufferedBits;
-        call.leave64(s1, bitBucket4);
+        bitBuffer.setFull(bitBucket4);
     }
     if (wide(needComplementBits2) != 0)
     {
@@ -2357,14 +2363,14 @@ afterZipGetChar2:
     }
 haveLength:
     {
-        const uint64_t bucketInverted = ~(0 | call.reg64(s1));
+        const uint64_t bucketInverted = ~(0 | bitBuffer.full());
         const uint64_t complement16 = bucketInverted & 0xffffull;
         const uint64_t complementShifted = complement16 << 32;
         complementSigned = static_cast<uint64_t>(static_cast<int64_t>(complementShifted) >> 32);
         call.leave64(v0, complementSigned);
         call.leave(a0, 0x4f0000);
     }
-    if (call.reg64(s3) != complementSigned)
+    if (storedLeft.full() != complementSigned)
     {
         if (call.callGuest(8, kPrintf, kAfterPrintf, {argIn(a0, 0x4f0000u + 0x3740)})) return;
     afterPrintf:
@@ -2373,15 +2379,15 @@ haveLength:
     }
 lengthOk:
     {
-        const uint64_t bitBucket5 = call.reg64(s1) >> 16;
-        bytesLeft = call.reg(s3) - 0x1;
+        const uint64_t bitBucket5 = bitBuffer.full() >> 16;
+        bytesLeft = storedLeft - 0x1;
         endMarker = 0xffffffffffffffffull;
         const uint32_t bitCount5 = bitCount - 0x10;
         call.leave64(v0, endMarker);
         bufferedBits = bitCount5;
         bitCount = bufferedBits;
-        call.leave64(s1, bitBucket5);
-        call.leave(s3, bytesLeft);
+        bitBuffer.setFull(bitBucket5);
+        storedLeft = bytesLeft;
     }
     if (wide(bytesLeft) == endMarker)
         goto save;
@@ -2401,11 +2407,11 @@ afterZipGetChar3:
         const uint64_t inByte3 = call.reg64(v0) & 0xffull;
         const uint64_t inBits3 = inByte3 << (bitCount & 63u);
         const uint32_t bitCount6 = bitCount + 8;
-        const uint64_t bitBucket6 = call.reg64(s1) | inBits3;
+        const uint64_t bitBucket6 = bitBuffer.full() | inBits3;
         needByteBits = wide(bitCount6) < 0x8ull;
         bufferedBits = bitCount6;
         bitCount = bufferedBits;
-        call.leave64(s1, bitBucket6);
+        bitBuffer.setFull(bitBucket6);
     }
     {
         const bool c = wide(needByteBits) != 0;
@@ -2416,11 +2422,11 @@ afterZipGetChar3:
             goto needByte;
         }
     }
-    call.leave64(v1, call.reg64(s1) & 0xffull);
+    call.leave64(v1, bitBuffer.full() & 0xffull);
     goto store;
 haveByte:
     call.leave(v0, sdata->outFileBuf);
-    call.leave64(v1, call.reg64(s1) & 0xffull);
+    call.leave64(v1, bitBuffer.full() & 0xffull);
 store:
     // type: v0 ZipWindow
     {
@@ -2442,18 +2448,18 @@ store:
             goto flushFailed;
     }
 byteDone:
-    call.leave64(s1, call.reg64(s1) >> 8);
-    call.leave(s3, call.reg(s3) - 0x1);
+    bitBuffer.setFull(bitBuffer.full() >> 8);
+    storedLeft = storedLeft - 0x1;
     bufferedBits = bitCount - 0x8;
     bitCount = bufferedBits;
-    if (call.reg64(s3) != call.reg64(s5))
+    if (storedLeft.full() != call.reg64(s5))
     {
         if (call.checkpoint(32, kNextByte)) return;
         goto nextByte;
     }
 save:
     {
-        const uint64_t bucketShifted2 = call.reg64(s1) << 32;
+        const uint64_t bucketShifted2 = bitBuffer.full() << 32;
         const uint64_t g_bitBucket2 = static_cast<uint64_t>(static_cast<int64_t>(bucketShifted2) >> 32);
         sdata->G_windowPos = windowPos;
         sdata->G_bitBucket = static_cast<uint32_t>(g_bitBucket2);
@@ -2702,6 +2708,11 @@ TMB_ROUTINE(0x200260, "zipInflateBlockDynamic__Fv", calls, none)
     {
         kZipInflateCodes = 0x1ff278, kZipFreeHuffmanTable = 0x1ff728, kZipBuildHuffmanTable = 0x1ff768, kZipGetChar = 0x200b80, kPrintf = 0x21d1c8, kAfterZipGetChar1 = 0x2002a8, kAfterZipGetChar2 = 0x200308, kAfterZipGetChar3 = 0x200368, kAfterZipGetChar4 = 0x2003f8, kAfterZipBuildHuffmanTable1 = 0x2004d8, kAfterZipFreeHuffmanTable1 = 0x200500, kAfterPrintf = 0x200510, kAfterZipGetChar5 = 0x200560, kAfterZipGetChar6 = 0x2005f0, kAfterZipGetChar7 = 0x200690, kAfterZipGetChar8 = 0x200720, kAfterZipFreeHuffmanTable2 = 0x2007bc, kAfterZipBuildHuffmanTable2 = 0x2007fc, kAfterZipFreeHuffmanTable3 = 0x20081c, kAfterZipBuildHuffmanTable3 = 0x200854, kAfterZipFreeHuffmanTable4 = 0x200884, kAfterZipInflateCodes = 0x2008a0, kAfterZipFreeHuffmanTable5 = 0x2008ac, kAfterZipFreeHuffmanTable6 = 0x2008b8, kLoop2002a0 = 0x2002a0, kLoop200300 = 0x200300, kLoop200360 = 0x200360, kLoop2003f0 = 0x2003f0, kLoop2003e0 = 0x2003e0, kLoop200488 = 0x200488, kLoop200558 = 0x200558, kLoop2005e8 = 0x2005e8, kLoop200650 = 0x200650, kLoop200688 = 0x200688, kLoop2006f0 = 0x2006f0, kLoop200718 = 0x200718, kLoop200780 = 0x200780, kLoop200548 = 0x200548, kResume2002cc = 0x2002cc, kResume2002d8 = 0x2002d8, kResume20032c = 0x20032c, kResume200338 = 0x200338, kResume200384 = 0x200384, kResume20041c = 0x20041c, kResume200428 = 0x200428, kResume200460 = 0x200460, kResume20047c = 0x20047c, kResume2004b4 = 0x2004b4, kResume200504 = 0x200504, kResume200518 = 0x200518, kResume200580 = 0x200580, kResume2005d0 = 0x2005d0, kResume20060c = 0x20060c, kResume200674 = 0x200674, kResume2006ac = 0x2006ac, kResume200734 = 0x200734, kResume2007a0 = 0x2007a0, kResume2007a4 = 0x2007a4, kResume2007ac = 0x2007ac, kResume200824 = 0x200824, kResume20086c = 0x20086c, kResume20088c = 0x20088c, kResume200894 = 0x200894, kResume2008b0 = 0x2008b0, kResume2008bc = 0x2008bc
     };
+    const RegVar bitBuffer{call, s1}; // s1, role 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17
+    const RegVar codeTotal{call, s5}; // s5, role 1,2
+    const RegVar borderPage{call, s6}; // s6, role 1,2
+    const RegVar maskBitsPage{call, s7}; // s7, role 1,2
+    const RegVar literalTotal{call, fp}; // fp, role 1
     const RegVar bufferedBits{call, s0}; // s0
     uint32_t bitCount = bufferedBits; // what s0 holds (a resume re-enters here)
     uint32_t literalCountSignedSaved = call.reg(fp); // what fp holds (a resume re-enters here)
@@ -2841,11 +2852,11 @@ TMB_ROUTINE(0x200260, "zipInflateBlockDynamic__Fv", calls, none)
         call.leave(v0, g_bitCountBelow5);
         bufferedBits = g_bitCount;
         bitCount = bufferedBits;
-        call.leave64(s1, g_bitBucket);
+        bitBuffer.setFull(g_bitBucket);
     }
     if (wide(g_bitCountBelow5) == 0)
         goto resume2002cc;
-    call.leave(s7, 0x4f0000);
+    maskBitsPage = 0x4f0000;
 loop2002a0:
      if (call.callGuest(8, kZipGetChar, kAfterZipGetChar1)) return;
 afterZipGetChar1:
@@ -2853,15 +2864,15 @@ afterZipGetChar1:
         const uint64_t inByte = call.reg64(v0) & 0xffull;
         const uint64_t inBits = inByte << (bitCount & 63u);
         const uint32_t bitCount1 = bitCount + 8;
-        const uint64_t bitBucket1 = call.reg64(s1) | inBits;
+        const uint64_t bitBucket1 = bitBuffer.full() | inBits;
         needHlitBits = wide(bitCount1) < 0x5ull;
         bufferedBits = bitCount1;
         bitCount = bufferedBits;
-        call.leave64(s1, bitBucket1);
+        bitBuffer.setFull(bitBucket1);
     }
     {
         const bool c = wide(needHlitBits) != 0;
-        call.leave(v0, call.reg(s7) + 0x3820);
+        call.leave(v0, maskBitsPage + 0x3820);
         if (c)
         {
             if (call.checkpoint(32, kLoop2002a0)) return;
@@ -2877,26 +2888,26 @@ resume2002cc:
         call.leave(v0, sym::mask_bits.address);
         bufferedBits = bitCount2;
         bitCount = bufferedBits;
-        call.leave(s7, 0x4f0000);
+        maskBitsPage = 0x4f0000;
     }
 resume2002d8:
     {
         const uint32_t mask_bits2 = element<&GameConst::mask_bits>(call.reg(v0) + 0xa);
         needHdistBits = bufferedBits.full() < 0x5ull;
-        const uint64_t hlitField = call.reg64(s1) & wide(mask_bits2);
+        const uint64_t hlitField = bitBuffer.full() & wide(mask_bits2);
         const uint64_t literalCount = hlitField + 0x101ull;
         const uint64_t literalCountShifted = literalCount << 32;
         const uint64_t literalCountSigned = static_cast<uint64_t>(static_cast<int64_t>(literalCountShifted) >> 32);
-        const uint64_t bitBucket2 = call.reg64(s1) >> 5;
+        const uint64_t bitBucket2 = bitBuffer.full() >> 5;
         call.leave64(v1, literalCount);
         call.leave(a0, needHdistBits);
-        call.leave64(s1, bitBucket2);
-        call.leave64(fp, literalCountSigned);
-        literalCountSignedSaved = call.reg(fp);
+        bitBuffer.setFull(bitBucket2);
+        literalTotal.setFull(literalCountSigned);
+        literalCountSignedSaved = literalTotal;
     }
     if (wide(needHdistBits) == 0)
         goto resume20032c;
-    call.leave(s2, call.reg64(fp) < 0x11full);
+    call.leave(s2, literalTotal.full() < 0x11full);
 loop200300:
      if (call.callGuest(8, kZipGetChar, kAfterZipGetChar2)) return;
 afterZipGetChar2:
@@ -2904,15 +2915,15 @@ afterZipGetChar2:
         const uint64_t inByte2 = call.reg64(v0) & 0xffull;
         const uint64_t inBits2 = inByte2 << (bitCount & 63u);
         const uint32_t bitCount3 = bitCount + 8;
-        const uint64_t bitBucket3 = call.reg64(s1) | inBits2;
+        const uint64_t bitBucket3 = bitBuffer.full() | inBits2;
         needHdistBits2 = wide(bitCount3) < 0x5ull;
         bufferedBits = bitCount3;
         bitCount = bufferedBits;
-        call.leave64(s1, bitBucket3);
+        bitBuffer.setFull(bitBucket3);
     }
     {
         const bool c = wide(needHdistBits2) != 0;
-        call.leave(v0, call.reg(s7) + 0x3820);
+        call.leave(v0, maskBitsPage + 0x3820);
         if (c)
         {
             if (call.checkpoint(32, kLoop200300)) return;
@@ -2923,23 +2934,23 @@ afterZipGetChar2:
     bitCount = bufferedBits;
     goto resume200338;
 resume20032c:
-    call.leave(s2, call.reg64(fp) < 0x11full);
-    call.leave(v0, call.reg(s7) + 0x3820); // mask_bits
+    call.leave(s2, literalTotal.full() < 0x11full);
+    call.leave(v0, maskBitsPage + 0x3820); // mask_bits
     bufferedBits = bitCount - 0x5;
     bitCount = bufferedBits;
 resume200338:
     {
         const uint32_t mask_bits3 = element<&GameConst::mask_bits>(call.reg(v0) + 0xa);
         needHclenBits = bufferedBits.full() < 0x4ull;
-        const uint64_t hdistField = call.reg64(s1) & wide(mask_bits3);
+        const uint64_t hdistField = bitBuffer.full() & wide(mask_bits3);
         const uint64_t distanceCount = hdistField + 0x1ull;
-        const uint64_t bitBucket4 = call.reg64(s1) >> 5;
+        const uint64_t bitBucket4 = bitBuffer.full() >> 5;
         const uint64_t distanceCountShifted = distanceCount << 32;
         const uint64_t nd5 = static_cast<uint64_t>(static_cast<int64_t>(distanceCountShifted) >> 32);
         as<ZipInflateBlockDynamicFrame>(call.sp())->nd = static_cast<uint32_t>(nd5);
         call.leave64(v1, nd5);
         call.leave(a0, needHclenBits);
-        call.leave64(s1, bitBucket4);
+        bitBuffer.setFull(bitBucket4);
     }
     if (wide(needHclenBits) == 0)
         goto resume200384;
@@ -2950,12 +2961,12 @@ afterZipGetChar3:
         const uint64_t inByte3 = call.reg64(v0) & 0xffull;
         const uint64_t inBits3 = inByte3 << (bitCount & 63u);
         const uint32_t bitCount4 = bitCount + 8;
-        const uint64_t bitBucket5 = call.reg64(s1) | inBits3;
+        const uint64_t bitBucket5 = bitBuffer.full() | inBits3;
         needHclenBits2 = wide(bitCount4) < 0x4ull;
         call.leave(v0, needHclenBits2);
         bufferedBits = bitCount4;
         bitCount = bufferedBits;
-        call.leave64(s1, bitBucket5);
+        bitBuffer.setFull(bitBucket5);
     }
     if (wide(needHclenBits2) != 0)
     {
@@ -2964,19 +2975,19 @@ afterZipGetChar3:
     }
 resume200384:
     {
-        const uint32_t maskBitsTable = call.reg(s7) + 0x3820;
+        const uint32_t maskBitsTable = maskBitsPage + 0x3820;
         const uint32_t bitCount5 = bitCount - 0x4;
         const uint32_t mask_bits4 = element<&GameConst::mask_bits>(maskBitsTable + 0x8);
-        const uint64_t hclenField = call.reg64(s1) & wide(mask_bits4);
+        const uint64_t hclenField = bitBuffer.full() & wide(mask_bits4);
         const uint64_t lengthCodeCount = hclenField + 0x4ull;
         const uint64_t lengthCodeCountShifted = lengthCodeCount << 32;
         const uint64_t lengthCodeCountSigned = static_cast<uint64_t>(static_cast<int64_t>(lengthCodeCountShifted) >> 32);
-        const uint64_t bitBucket6 = call.reg64(s1) >> 4;
+        const uint64_t bitBucket6 = bitBuffer.full() >> 4;
         call.leave64(v0, lengthCodeCount);
         call.leave(v1, maskBitsTable);
         bufferedBits = bitCount5;
         bitCount = bufferedBits;
-        call.leave64(s1, bitBucket6);
+        bitBuffer.setFull(bitBucket6);
         call.leave64(s4, lengthCodeCountSigned);
     }
     if (call.reg64(s2) == 0)
@@ -3004,8 +3015,8 @@ resume200384:
         const uint32_t totalCodes = literalCountSignedSaved + nd2;
         call.leave(v1, nd2);
         call.leave(a0, tlPtr2);
-        call.leave(s5, totalCodes);
-        call.leave(s6, 0x4f0000);
+        codeTotal = totalCodes;
+        borderPage = 0x4f0000;
     }
 loop2003e0:
     call.leave(v0, bufferedBits.full() < 0x3ull);
@@ -3020,27 +3031,27 @@ afterZipGetChar4:
         const uint64_t inByte4 = call.reg64(v0) & 0xffull;
         const uint64_t inBits4 = inByte4 << (bitCount & 63u);
         const uint32_t bitCount6 = bitCount + 8;
-        const uint64_t bitBucket7 = call.reg64(s1) | inBits4;
+        const uint64_t bitBucket7 = bitBuffer.full() | inBits4;
         needLengthCodeBits = wide(bitCount6) < 0x3ull;
         bufferedBits = bitCount6;
         bitCount = bufferedBits;
-        call.leave64(s1, bitBucket7);
+        bitBuffer.setFull(bitBucket7);
     }
     {
         const bool c = wide(needLengthCodeBits) != 0;
-        call.leave(v0, call.reg(s6) + 0x3848);
+        call.leave(v0, borderPage + 0x3848);
         if (c)
         {
             if (call.checkpoint(32, kLoop2003f0)) return;
             goto loop2003f0;
         }
     }
-    call.leave64(a1, call.reg64(s1) & 0x7ull);
+    call.leave64(a1, bitBuffer.full() & 0x7ull);
     goto resume200428;
 resume20041c:
     call.leave(s2, call.reg(a2) << 2);
-    call.leave(v0, call.reg(s6) + 0x3848);
-    call.leave64(a1, call.reg64(s1) & 0x7ull);
+    call.leave(v0, borderPage + 0x3848);
+    call.leave64(a1, bitBuffer.full() & 0x7ull);
 resume200428:
     {
         const uint32_t borderAt = call.reg(s2) + call.reg(v0);
@@ -3048,7 +3059,7 @@ resume200428:
         const uint64_t lengthCode = static_cast<uint64_t>(static_cast<int64_t>(lengthCodeShifted) >> 32);
         const uint32_t c_border = element<&GameConst::c_border>(borderAt);
         const uint64_t nextBorderIndex = call.reg64(s3);
-        const uint64_t bitBucket8 = call.reg64(s1) >> 3;
+        const uint64_t bitBucket8 = bitBuffer.full() >> 3;
         const uint32_t bitCount7 = bitCount - 0x3;
         const uint32_t borderOffset = c_border << 2;
         moreLengthCodes = nextBorderIndex < call.reg64(s4);
@@ -3061,7 +3072,7 @@ resume200428:
         call.leave64(a2, nextBorderIndex);
         bufferedBits = bitCount7;
         bitCount = bufferedBits;
-        call.leave64(s1, bitBucket8);
+        bitBuffer.setFull(bitBucket8);
     }
     if (wide(moreLengthCodes) != 0)
     {
@@ -3082,7 +3093,7 @@ resume200460:
         call.leave(v0, below19);
         call.leave(v1, nd3);
         call.leave(a0, tlPtr3);
-        call.leave(s5, totalCodes2);
+        codeTotal = totalCodes2;
     }
 resume20047c:
     {
@@ -3091,13 +3102,13 @@ resume20047c:
         if (c)
             goto resume2004b4;
     }
-    call.leave(s6, 0x4f0000);
+    borderPage = 0x4f0000;
     while (true)
     {
 loop200488:
         {
             const uint32_t borderOffset2 = call.reg(a2) << 2;
-            const uint32_t borderTable = call.reg(s6) + 0x3848;
+            const uint32_t borderTable = borderPage + 0x3848;
             const uint32_t borderAt2 = borderOffset2 + borderTable;
             const uint32_t nextBorderIndex2 = call.reg(a2) + 1;
             const uint32_t c_border2 = element<&GameConst::c_border>(borderAt2);
@@ -3130,7 +3141,7 @@ afterZipBuildHuffmanTable1:
         call.leave64(s2, call.reg64(v0));
     if (call.reg64(s2) == 0)
     {
-        call.leave(v1, call.reg(s7) + 0x3820);
+        call.leave(v1, maskBitsPage + 0x3820);
     }
     else
     {
@@ -3148,14 +3159,14 @@ afterZipBuildHuffmanTable1:
         if (call.callGuest(8, kPrintf, kAfterPrintf, {argIn64(a1, call.reg64(s2)), argIn(a0, call.reg(a0) + 0x3770)})) return;
     afterPrintf:
         call.leave(a0, as<ZipInflateBlockDynamicFrame>(call.sp())->bl);
-        call.leave(v1, call.reg(s7) + 0x3820);
+        call.leave(v1, maskBitsPage + 0x3820);
     }
 resume200518:
     {
         const uint32_t blX2 = call.reg(a0) << 1;
         const uint32_t blMaskAt = blX2 + call.reg(v1);
         const uint32_t mask_bits5 = element<&GameConst::mask_bits>(blMaskAt);
-        haveCodes = 0ull < call.reg64(s5);
+        haveCodes = 0ull < codeTotal.full();
         as<ZipInflateBlockDynamicFrame>(call.sp())->maskBl = mask_bits5;
         call.leave(v0, mask_bits5);
         call.leave(s2, 0);
@@ -3183,12 +3194,12 @@ afterZipGetChar5:
         const uint64_t inBits5 = inByte5 << (bitCount & 63u);
         const uint32_t bitCount8 = bitCount + 8;
         needBlBits = wide(bitCount8) < wide(bl2);
-        const uint64_t bitBucket9 = call.reg64(s1) | inBits5;
+        const uint64_t bitBucket9 = bitBuffer.full() | inBits5;
         call.leave64(v0, inBits5);
         call.leave(v1, needBlBits);
         bufferedBits = bitCount8;
         bitCount = bufferedBits;
-        call.leave64(s1, bitBucket9);
+        bitBuffer.setFull(bitBucket9);
     }
     if (wide(needBlBits) != 0)
     {
@@ -3198,7 +3209,7 @@ afterZipGetChar5:
     call.leave(a0, as<ZipInflateBlockDynamicFrame>(call.sp())->maskBl);
 resume200580:
     {
-        const uint64_t bucketShifted = call.reg64(s1) << 32;
+        const uint64_t bucketShifted = bitBuffer.full() << 32;
         const uint64_t bucketSigned = static_cast<uint64_t>(static_cast<int64_t>(bucketShifted) >> 32);
         const uint32_t tl2 = as<ZipInflateBlockDynamicFrame>(call.sp())->tl;
         const uint64_t codeIndex = bucketSigned & call.reg64(a0);
@@ -3208,14 +3219,14 @@ resume200580:
         // type: huft2 huft
         const uint32_t b = as<huft>(huft2)->b;
         const uint32_t bitCount9 = bitCount - b;
-        const uint64_t bitBucket10 = call.reg64(s1) >> (b & 63u);
+        const uint64_t bitBucket10 = bitBuffer.full() >> (b & 63u);
         valueN = as<huft>(huft2)->valueN;
         valueNBelow16 = wide(valueN) < 0x10ull;
         call.leave(v1, huft2);
         call.leave(a2, valueN);
         bufferedBits = bitCount9;
         bitCount = bufferedBits;
-        call.leave64(s1, bitBucket10);
+        bitBuffer.setFull(bitBucket10);
     }
     {
         const bool c = wide(valueNBelow16) == 0;
@@ -3226,7 +3237,7 @@ resume200580:
                 const uint64_t codeLength = wide(valueN);
                 const uint32_t nextCodeIndex = call.reg(s2) + 1;
                 call.write<uint32_t>(call.reg(s3), static_cast<uint32_t>(codeLength));
-                const uint32_t moreCodes = wide(nextCodeIndex) < call.reg64(s5);
+                const uint32_t moreCodes = wide(nextCodeIndex) < codeTotal.full();
                 const uint32_t nextLengthAt = call.reg(s3) + 4;
                 call.leave(s2, nextCodeIndex);
                 call.leave(s3, nextLengthAt);
@@ -3257,11 +3268,11 @@ afterZipGetChar6:
         const uint64_t inByte6 = call.reg64(v0) & 0xffull;
         const uint64_t inBits6 = inByte6 << (bitCount & 63u);
         const uint32_t bitCount10 = bitCount + 8;
-        const uint64_t bitBucket11 = call.reg64(s1) | inBits6;
+        const uint64_t bitBucket11 = bitBuffer.full() | inBits6;
         needRepeatBits = wide(bitCount10) < 0x2ull;
         bufferedBits = bitCount10;
         bitCount = bufferedBits;
-        call.leave64(s1, bitBucket11);
+        bitBuffer.setFull(bitBucket11);
     }
     {
         const bool c = wide(needRepeatBits) != 0;
@@ -3277,19 +3288,19 @@ resume20060c:
         const uint32_t bitCount11 = bitCount - 0x2;
         const uint32_t maskBitsTable2 = call.reg(v0) + 0x3820; // mask_bits
         const uint32_t mask_bits6 = element<&GameConst::mask_bits>(maskBitsTable2 + 0x4);
-        const uint64_t repeatField = call.reg64(s1) & wide(mask_bits6);
+        const uint64_t repeatField = bitBuffer.full() & wide(mask_bits6);
         const uint64_t repeatCount = repeatField + 0x3ull;
         const uint64_t repeatShifted = repeatCount << 32;
         const uint64_t repeatSigned = static_cast<uint64_t>(static_cast<int64_t>(repeatShifted) >> 32);
         const uint32_t repeatEnd = call.reg(s2) + static_cast<uint32_t>(repeatSigned);
-        repeatOverflows = call.reg64(s5) < wide(repeatEnd);
-        const uint64_t bitBucket12 = call.reg64(s1) >> 2;
+        repeatOverflows = codeTotal.full() < wide(repeatEnd);
+        const uint64_t bitBucket12 = bitBuffer.full() >> 2;
         call.leave(v0, repeatOverflows);
         call.leave64(v1, repeatCount);
         call.leave64(a2, repeatSigned);
         bufferedBits = bitCount11;
         bitCount = bufferedBits;
-        call.leave64(s1, bitBucket12);
+        bitBuffer.setFull(bitBucket12);
     }
     if (wide(repeatOverflows) != 0)
         goto resume20088c;
@@ -3314,7 +3325,7 @@ loop200650:
             break;
         if (call.checkpoint(32, kLoop200650)) return;
     }
-    call.leave(s4, call.reg64(s2) < call.reg64(s5));
+    call.leave(s4, call.reg64(s2) < codeTotal.full());
     goto resume2007a4;
 resume200674:
     {
@@ -3334,13 +3345,13 @@ afterZipGetChar7:
         const uint64_t inByte7 = call.reg64(v0) & 0xffull;
         const uint64_t inBits7 = inByte7 << (bitCount & 63u);
         const uint32_t bitCount12 = bitCount + 8;
-        const uint64_t bitBucket13 = call.reg64(s1) | inBits7;
+        const uint64_t bitBucket13 = bitBuffer.full() | inBits7;
         needZero3Bits = wide(bitCount12) < 0x3ull;
         call.leave(v0, needZero3Bits);
         call.leave(a0, 0x4f0000);
         bufferedBits = bitCount12;
         bitCount = bufferedBits;
-        call.leave64(s1, bitBucket13);
+        bitBuffer.setFull(bitBucket13);
     }
     if (wide(needZero3Bits) != 0)
     {
@@ -3352,20 +3363,20 @@ resume2006ac:
         const uint32_t bitCount13 = bitCount - 0x3;
         const uint32_t maskBitsTable3 = call.reg(a0) + 0x3820;
         const uint32_t mask_bits7 = element<&GameConst::mask_bits>(maskBitsTable3 + 0x6);
-        const uint64_t zero3Field = call.reg64(s1) & wide(mask_bits7);
+        const uint64_t zero3Field = bitBuffer.full() & wide(mask_bits7);
         const uint64_t zero3Count = zero3Field + 0x3ull;
         const uint64_t zero3Shifted = zero3Count << 32;
         const uint64_t zero3Signed = static_cast<uint64_t>(static_cast<int64_t>(zero3Shifted) >> 32);
         const uint32_t zero3End = call.reg(s2) + static_cast<uint32_t>(zero3Signed);
-        zero3Overflows = call.reg64(s5) < wide(zero3End);
-        const uint64_t bitBucket14 = call.reg64(s1) >> 3;
+        zero3Overflows = codeTotal.full() < wide(zero3End);
+        const uint64_t bitBucket14 = bitBuffer.full() >> 3;
         call.leave(v0, zero3Overflows);
         call.leave64(v1, zero3Count);
         call.leave(a0, maskBitsTable3);
         call.leave64(a2, zero3Signed);
         bufferedBits = bitCount13;
         bitCount = bufferedBits;
-        call.leave64(s1, bitBucket14);
+        bitBuffer.setFull(bitBucket14);
     }
     if (wide(zero3Overflows) != 0)
         goto resume20088c;
@@ -3390,7 +3401,7 @@ loop2006f0:
             break;
         if (call.checkpoint(32, kLoop2006f0)) return;
     }
-    call.leave(s4, call.reg64(s2) < call.reg64(s5));
+    call.leave(s4, call.reg64(s2) < codeTotal.full());
     goto resume2007a0;
 loop200718:
      if (call.callGuest(8, kZipGetChar, kAfterZipGetChar8)) return;
@@ -3399,12 +3410,12 @@ afterZipGetChar8:
         const uint64_t inByte8 = call.reg64(v0) & 0xffull;
         const uint64_t inBits8 = inByte8 << (bitCount & 63u);
         const uint32_t bitCount14 = bitCount + 8;
-        const uint64_t bitBucket15 = call.reg64(s1) | inBits8;
+        const uint64_t bitBucket15 = bitBuffer.full() | inBits8;
         const uint32_t needZero7Bits = wide(bitCount14) < 0x7ull;
         call.leave(v0, needZero7Bits);
         bufferedBits = bitCount14;
         bitCount = bufferedBits;
-        call.leave64(s1, bitBucket15);
+        bitBuffer.setFull(bitBucket15);
     }
 resume200734:
     {
@@ -3420,19 +3431,19 @@ resume200734:
         const uint32_t bitCount15 = bitCount - 0x7;
         const uint32_t maskBitsTable4 = call.reg(v0) + 0x3820; // mask_bits
         const uint32_t mask_bits8 = element<&GameConst::mask_bits>(maskBitsTable4 + 0xe);
-        const uint64_t zero7Field = call.reg64(s1) & wide(mask_bits8);
+        const uint64_t zero7Field = bitBuffer.full() & wide(mask_bits8);
         const uint64_t zero7Count = zero7Field + 0xbull;
         const uint64_t zero7Shifted = zero7Count << 32;
         const uint64_t zero7Signed = static_cast<uint64_t>(static_cast<int64_t>(zero7Shifted) >> 32);
         const uint32_t zero7End = call.reg(s2) + static_cast<uint32_t>(zero7Signed);
-        zero7Overflows = call.reg64(s5) < wide(zero7End);
-        const uint64_t bitBucket16 = call.reg64(s1) >> 7;
+        zero7Overflows = codeTotal.full() < wide(zero7End);
+        const uint64_t bitBucket16 = bitBuffer.full() >> 7;
         call.leave(v0, zero7Overflows);
         call.leave64(v1, zero7Count);
         call.leave64(a2, zero7Signed);
         bufferedBits = bitCount15;
         bitCount = bufferedBits;
-        call.leave64(s1, bitBucket16);
+        bitBuffer.setFull(bitBucket16);
     }
     if (wide(zero7Overflows) != 0)
         goto resume20088c;
@@ -3457,7 +3468,7 @@ resume200734:
                 break;
             if (call.checkpoint(32, kLoop200780)) return;
         }
-        call.leave(s4, call.reg64(s2) < call.reg64(s5));
+        call.leave(s4, call.reg64(s2) < codeTotal.full());
     }
 resume2007a0:
     call.leave(s6, 0);
@@ -3475,14 +3486,14 @@ resume2007ac:
     if (call.callGuest(8, kZipFreeHuffmanTable, kAfterZipFreeHuffmanTable2)) return;
 afterZipFreeHuffmanTable2:
     {
-        const uint64_t bucketShifted2 = call.reg64(s1) << 32;
+        const uint64_t bucketShifted2 = bitBuffer.full() << 32;
         const uint64_t g_bitBucket2 = static_cast<uint64_t>(static_cast<int64_t>(bucketShifted2) >> 32);
         const uint32_t tlPtr = as<ZipInflateBlockDynamicFrame>(call.sp())->tlPtr;
         const uint32_t blPtr = as<ZipInflateBlockDynamicFrame>(call.sp())->blPtr;
         sdata->G_bitBucket = static_cast<uint32_t>(g_bitBucket2);
         const uint64_t codeLengths2 = call.reg64(sp);
         sdata->G_bitCount = bitCount;
-        const uint64_t codeCount = call.reg64(fp);
+        const uint64_t codeCount = literalTotal.full();
         as<ZipInflateBlockDynamicFrame>(call.sp())->bl = 9u;
         call.leave(v0, 9);
         call.leave64(v1, g_bitBucket2);
@@ -3520,7 +3531,7 @@ afterZipBuildHuffmanTable3:
     call.move(s2, v0);
     if (wide(bd2) == 0)
     {
-        call.leave(v1, call.reg64(fp) < 0x102ull);
+        call.leave(v1, literalTotal.full() < 0x102ull);
         call.move(s2, s3);
         if (call.reg64(v1) != 0)
             call.leave64(s2, call.reg64(v0));
@@ -3574,6 +3585,7 @@ TMB_ROUTINE(0x2008f0, "zipInflateBlock__FPi", calls, none)
     {
         kZipInflateBlockStored = 0x1ffef8, kZipInflateBlockFixed = 0x2000c0, kZipInflateBlockDynamic = 0x200260, kZipGetChar = 0x200b80, kAfterZipGetChar1 = 0x200928, kAfterZipGetChar2 = 0x200978, kAfterZipInflateBlockStored = 0x2009c8, kAfterZipInflateBlockFixed = 0x2009e4, kAfterZipInflateBlockDynamic = 0x2009fc, kNeedLastBit = 0x200920, kNeedType = 0x200970, kHaveBits = 0x200944, kTakeLastBit = 0x20094c, kHaveType = 0x200994, kNotStored = 0x2009d0, kNotFixed = 0x2009ec, kBadType = 0x200a04, kFinish = 0x200a08
     };
+    const RegVar bitBuffer{call, s1}; // s1, role 1,2,3,4
     const RegVar bufferedBits{call, s0}; // s0
     const RegVar maskBitsHigh{call, s3}; // s3
     uint32_t bitCount = bufferedBits; // what s0 holds (a resume re-enters here)
@@ -3622,7 +3634,7 @@ TMB_ROUTINE(0x2008f0, "zipInflateBlock__FPi", calls, none)
         const uint64_t g_bitBucket = sdata->G_bitBucket;
         bufferedBits = g_bitCount;
         bitCount = bufferedBits;
-        call.leave64(s1, g_bitBucket);
+        bitBuffer.setFull(g_bitBucket);
         call.leave64(s2, lastBlock);
     }
     if (wide(g_bitCount) != 0)
@@ -3636,11 +3648,11 @@ afterZipGetChar1:
         const uint64_t inByte = call.reg64(v0) & 0xffull;
         const uint64_t inBits = inByte << (bitCount & 63u);
         bitCount1 = bitCount + 8;
-        const uint64_t bitBucket1 = call.reg64(s1) | inBits;
+        const uint64_t bitBucket1 = bitBuffer.full() | inBits;
         call.leave64(v0, inBits);
         bufferedBits = bitCount1;
         bitCount = bufferedBits;
-        call.leave64(s1, bitBucket1);
+        bitBuffer.setFull(bitBucket1);
     }
     if (wide(bitCount1) == 0)
     {
@@ -3657,11 +3669,11 @@ haveBits:
     }
 takeLastBit:
     {
-        const uint64_t bucketShifted = call.reg64(s1) << 32;
+        const uint64_t bucketShifted = bitBuffer.full() << 32;
         const uint64_t bucketSigned = static_cast<uint64_t>(static_cast<int64_t>(bucketShifted) >> 32);
         const uint32_t mask_bits2 = element<&GameConst::mask_bits>(call.reg(v1) + 0x2);
         const uint32_t bitCount2 = bitCount - 0x1;
-        const uint64_t bitBucket2 = call.reg64(s1) >> 1;
+        const uint64_t bitBucket2 = bitBuffer.full() >> 1;
         needTypeBits = wide(bitCount2) < 0x2ull;
         const uint64_t value2 = bucketSigned & wide(mask_bits2);
         as<IntCell>(intCell)->value = static_cast<uint32_t>(value2);
@@ -3670,7 +3682,7 @@ takeLastBit:
         call.leave(a0, mask_bits2);
         bufferedBits = bitCount2;
         bitCount = bufferedBits;
-        call.leave64(s1, bitBucket2);
+        bitBuffer.setFull(bitBucket2);
     }
     if (wide(needTypeBits) == 0)
         goto haveType;
@@ -3681,12 +3693,12 @@ afterZipGetChar2:
         const uint64_t inByte2 = call.reg64(v0) & 0xffull;
         const uint64_t inBits2 = inByte2 << (bitCount & 63u);
         const uint32_t bitCount3 = bitCount + 8;
-        const uint64_t bitBucket3 = call.reg64(s1) | inBits2;
+        const uint64_t bitBucket3 = bitBuffer.full() | inBits2;
         needTypeBits2 = wide(bitCount3) < 0x2ull;
         call.leave(v0, needTypeBits2);
         bufferedBits = bitCount3;
         bitCount = bufferedBits;
-        call.leave64(s1, bitBucket3);
+        bitBuffer.setFull(bitBucket3);
     }
     if (wide(needTypeBits2) != 0)
     {
@@ -3696,10 +3708,10 @@ afterZipGetChar2:
 haveType:
     {
         const uint32_t maskBitsTable = maskBitsPage + 0x3820;
-        const uint64_t bucketAfterType = call.reg64(s1) << 30;
+        const uint64_t bucketAfterType = bitBuffer.full() << 30;
         const uint64_t g_bitBucket2 = static_cast<uint64_t>(static_cast<int64_t>(bucketAfterType) >> 32);
         const uint32_t mask_bits3 = element<&GameConst::mask_bits>(maskBitsTable + 0x4);
-        const uint64_t bucketShifted2 = call.reg64(s1) << 32;
+        const uint64_t bucketShifted2 = bitBuffer.full() << 32;
         const uint64_t bucketSigned2 = static_cast<uint64_t>(static_cast<int64_t>(bucketShifted2) >> 32);
         const uint32_t g_bitCount2 = bitCount - 0x2;
         sdata->G_bitBucket = static_cast<uint32_t>(g_bitBucket2);
@@ -3770,6 +3782,10 @@ TMB_ROUTINE(0x200a20, "zipInflateAll__FPcPv", calls, none)
     {
         kFileReads = 0x1c2318, kHierGetBigBufAddr = 0x1d5068, kInformProgressBar = 0x1fc8d0, kZipFlush = 0x1ff158, kZipCheckHeader = 0x1ff1b0, kZipInflateBlock = 0x2008f0, kPrintf = 0x21d1c8, kAfterHierGetBigBufAddr1 = 0x200a68, kAfterFileReads = 0x200a84, kAfterHierGetBigBufAddr2 = 0x200a94, kAfterPrintf1 = 0x200aa4, kAfterZipCheckHeader = 0x200ab4, kAfterPrintf2 = 0x200acc, kAfterPrintf3 = 0x200ae4, kAfterZipInflateBlock = 0x200b18, kAfterInformProgressBar = 0x200b4c, kAfterZipFlush = 0x200b60, kBlockFailed = 0x200ad4, kNextBlock = 0x200b10, kRead = 0x200aac, kHeaderOk = 0x200aec, kBlocks = 0x200af8, kFinish = 0x200b64
     };
+    const RegVar errorFormat{call, s0}; // s0, role 2
+    const RegVar inflateResult{call, s0}; // s0, role 3
+    const RegVar fileName{call, s1}; // s1, role 1
+    const RegVar blocksInflated{call, s1}; // s1, role 2
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     uint32_t &blocksDone = f[0]; // f0
@@ -3817,10 +3833,10 @@ TMB_ROUTINE(0x200a20, "zipInflateAll__FPcPv", calls, none)
     }
     call.open64(0x60, {{s1, 0x20}, {ra, 0x50}, {s3, 0x40}, {s2, 0x30}, {s0, 0x10}});
     sdata->outFileWindow = call.reg(a1);
-    call.move(s1, a0);
+    fileName.setFull(call.reg64(a0));
     as<ZipInflateAllFrame>(call.sp())->lastBlock = 0;
     as<ZipInflateAllFrame>(call.sp())->headerSize = 0;
-    sdata->G_FileName = call.reg(s1);
+    sdata->G_FileName = fileName;
     sdata->G_FileAddr = call.reg(a1);
     sdata->G_bitBucket = 0;
     sdata->G_bitCount = 0;
@@ -3832,7 +3848,7 @@ afterHierGetBigBufAddr1:
     {
         const uint32_t whichHalfMeg = sdata->whichHalfMeg;
         const uint64_t buffer = call.reg64(v0);
-        const uint64_t name = call.reg64(s1);
+        const uint64_t name = fileName.full();
         const uint32_t whichHalfMeg2 = whichHalfMeg + 1;
         sdata->whichHalfMeg = whichHalfMeg2;
         call.leave(v1, whichHalfMeg2);
@@ -3842,10 +3858,10 @@ afterFileReads:
     call.leave(s0, 0x4f0000);
     if (call.reg64(v0) == 0)
     {
-        call.leave(s0, 0x4f0000u + 0x37a8);
+        errorFormat = 0x4f0000u + 0x37a8;
         if (call.callGuest(8, kHierGetBigBufAddr, kAfterHierGetBigBufAddr2)) return;
     afterHierGetBigBufAddr2:
-        if (call.callGuest(8, kPrintf, kAfterPrintf1, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(v0))})) return;
+        if (call.callGuest(8, kPrintf, kAfterPrintf1, {argIn64(a0, errorFormat.full()), argIn64(a1, fileName.full()), argIn64(a2, call.reg64(v0))})) return;
     afterPrintf1:
         call.leave(v0, 0);
         goto finish;
@@ -3884,20 +3900,20 @@ blocks:
     sdata->howManyBlocks = 0;
     lo = ctx->lo;
     call.leave64(v0, lo);
-    call.leave(s1, static_cast<uint32_t>(lo) + 1);
+    blocksInflated = static_cast<uint32_t>(lo) + 1;
     while (true)
     {
 nextBlock:
         if (call.callGuest(8, kZipInflateBlock, kAfterZipInflateBlock, {argIn64(a0, call.reg64(s2))})) return;
     afterZipInflateBlock:
-        call.move(s0, v0);
+        inflateResult.setFull(call.reg64(v0));
         call.leave(v0, sdata->howManyBlocks);
-        if (call.reg64(s0) != 0)
+        if (inflateResult.full() != 0)
         {
             if (call.checkpoint(32, kBlockFailed)) return;
             goto blockFailed;
         }
-        blocksDone = call.reg(s1);
+        blocksDone = blocksInflated;
         asFloat2 = bozo::ps2f::fromInt(blocksDone);
         blocksDone = asFloat2;
         call.leave(v0, call.reg(v0) + 1);

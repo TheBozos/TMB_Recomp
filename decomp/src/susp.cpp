@@ -44,24 +44,25 @@ TMB_ROUTINE(0x187530, "suspUpdateSuspension__7Vehicle", calls, none)
         kCheckTireHeight = 0x187db8, kSMC = 0x187544, kLanding = 0x18754c, kTireRotation = 0x187554,
         kPitchAndRoll = 0x18755c
     };
+    const RegVar thisVehicle{call, s0}; // s0, role 1
     switch (call.from)
     {
     case 0:
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
-        call.move(s0, a0);
+        thisVehicle.setFull(call.reg64(a0));
         if (call.callGuest(8, kCheckSMC, kSMC))
             return;
         [[fallthrough]];
     case kSMC:
-        if (call.callGuest(8, kCheckLanding, kLanding, {argIn64(a0, call.reg64(s0))}))
+        if (call.callGuest(8, kCheckLanding, kLanding, {argIn64(a0, thisVehicle.full())}))
             return;
         [[fallthrough]];
     case kLanding:
-        if (call.callGuest(8, kCheckTireRotation, kTireRotation, {argIn64(a0, call.reg64(s0))}))
+        if (call.callGuest(8, kCheckTireRotation, kTireRotation, {argIn64(a0, thisVehicle.full())}))
             return;
         [[fallthrough]];
     case kTireRotation:
-        if (call.callGuest(8, kCheckPitchAndRoll, kPitchAndRoll, {argIn64(a0, call.reg64(s0))}))
+        if (call.callGuest(8, kCheckPitchAndRoll, kPitchAndRoll, {argIn64(a0, thisVehicle.full())}))
             return;
         [[fallthrough]];
     case kPitchAndRoll:
@@ -752,6 +753,8 @@ TMB_ROUTINE(0x187b68, "suspCheckLanding__7Vehicle", calls, none)
     {
         kVehicleSlowDown = 0x1ae268, kSinf = 0x213aa0, kSine = 0x187c18, kSlowed = 0x187c2c, kTire = 0x187bb0
     };
+    const RegVar thisVehicle{call, s1}; // s1, role 1
+    const RegVar tiresLeft{call, s2}; // s2, role 1,2
     const RegVar tireRecord{call, s0}; // s0
     uint32_t tireCursor = tireRecord; // what s0 holds (a resume re-enters here)
     uint32_t vehicleSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
@@ -787,9 +790,9 @@ TMB_ROUTINE(0x187b68, "suspCheckLanding__7Vehicle", calls, none)
         call.leave(v0, contactMode);
         tireRecord = firstTire;
         tireCursor = tireRecord;
-        call.leave64(s1, vehicle);
-        vehicleSaved = call.reg(s1);
-        call.leave(s2, 3);
+        thisVehicle.setFull(vehicle);
+        vehicleSaved = thisVehicle;
+        tiresLeft = 3;
     }
 tire:
     lastFallTime = as<Vehicle>(tireCursor - 0x1a90)->tires[0].lastFallTime;
@@ -839,17 +842,17 @@ slowDown:
             slowAmount = product3;
         }
     }
-    if (call.callGuest(8, kVehicleSlowDown, kSlowed, {argIn64(a0, call.reg64(s1))})) return;
+    if (call.callGuest(8, kVehicleSlowDown, kSlowed, {argIn64(a0, thisVehicle.full())})) return;
 slowed:
     fallTime2 = as<Vehicle>(tireCursor - 0x1a90)->tires[0].fallTime;
     f[0] = fallTime2;
     call.leave(v0, as<Vehicle>(vehicleSaved)->contactMode);
     as<Vehicle>(tireCursor - 0x1a90)->tires[0].lastFallTime = fallTime2;
 nextTire:
-    call.leave(s2, call.reg(s2) - 0x1);
+    tiresLeft = tiresLeft - 0x1;
     tireRecord = tireCursor + 0xf0;
     tireCursor = tireRecord;
-    if (static_cast<int64_t>(call.reg64(s2)) >= 0)
+    if (static_cast<int64_t>(tiresLeft.full()) >= 0)
     {
         if (call.checkpoint(32, kTire)) return;
         goto tire;
@@ -888,6 +891,7 @@ TMB_ROUTINE(0x187c70, "suspCheckPitchAndRoll__7Vehicle", calls, none)
     {
         kSmoothEasyIn = 0x1ee1c8, kPitchLevelled = 0x187cb8, kPitchEased = 0x187cec, kRollEased = 0x187d9c
     };
+    const RegVar thisVehicle{call, s0}; // s0, role 1
     uint32_t vehicleSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -916,8 +920,8 @@ TMB_ROUTINE(0x187c70, "suspCheckPitchAndRoll__7Vehicle", calls, none)
         airborne = as<Vehicle>(static_cast<uint32_t>(vehicle))->airborne;
         bodyAngle = as<Vehicle>(static_cast<uint32_t>(vehicle))->bodyPitch;
         call.leave(v0, airborne);
-        call.leave64(s0, vehicle);
-        vehicleSaved = call.reg(s0);
+        thisVehicle.setFull(vehicle);
+        vehicleSaved = thisVehicle;
     }
     if (wide(airborne) != 0)
     {
@@ -1065,6 +1069,9 @@ TMB_ROUTINE(0x187db8, "suspCheckTireHeight__7Vehicle", calls, none)
     {
         kSuspCreateSuspensionMat = 0x188738, kSuspCheckRandomBump = 0x188a50, kBoundFAngle = 0x1bffc8, kMulTransVec = 0x1da298, kMathfRotMatrixRPH = 0x1db230, kSmoothEasyIn = 0x1ee1c8, kSinf = 0x213aa0, kTravelEased = 0x187ed8, kBounceEased = 0x187f00, kBumpChecked = 0x187f44, kBumpSine = 0x187f68, kPhaseBounded = 0x187fb8, kMatrixMade = 0x188064, kBodyMatrix = 0x1880a0, kPointTurned = 0x1880e0, kTire = 0x187e00, kNodeTire = 0x1880a8
     };
+    const RegVar tireAt{call, s0}; // s0, role 1
+    const RegVar tirePoint{call, s0}; // s0, role 2,3
+    const RegVar thisVehicle{call, s1}; // s1, role 1
     const RegVar tireRecord{call, s2}; // s2
     const RegVar tireNumber{call, s3}; // s3
     uint32_t tireCursor = tireRecord; // what s2 holds (a resume re-enters here)
@@ -1113,8 +1120,8 @@ TMB_ROUTINE(0x187db8, "suspCheckTireHeight__7Vehicle", calls, none)
         tolerance = 0x3c23d70au; // 0.01f
         zero = 0;
         call.leave(v0, 0xf0);
-        call.leave64(s1, vehicleArg);
-        self = call.reg(s1);
+        thisVehicle.setFull(vehicleArg);
+        self = thisVehicle;
         tireNumber = 0;
         tireIndex = tireNumber;
         call.leave(s4, suspMatrix);
@@ -1126,8 +1133,8 @@ tire:
         const uint32_t tiresOffset = call.reg(v0) + 0x1a90;
         const uint32_t vehicle = self + tiresOffset;
         tireNode = as<Vehicle>(vehicle - 0x1a90)->tires[0].node;
-        call.leave(s0, vehicle);
-        tireDat = call.reg(s0);
+        tireAt = vehicle;
+        tireDat = tireAt;
     }
     {
         const bool c = wide(tireNode) == 0;
@@ -1256,7 +1263,7 @@ checkGrounded:
             f[0] = as<Vehicle>(tireDat - 0x1a90)->tires[0].bumpAmplitude;
             goto checkAmplitude;
         }
-        if (call.callGuest(8, kSuspCheckRandomBump, kBumpChecked, {argIn64(a0, call.reg64(s1)), argIn64(a1, tireNumber.full()), argIn64(a2, call.reg64(s0))})) return;
+        if (call.callGuest(8, kSuspCheckRandomBump, kBumpChecked, {argIn64(a0, thisVehicle.full()), argIn64(a1, tireNumber.full()), argIn64(a2, tireAt.full())})) return;
     bumpChecked:
         f[0] = as<Vehicle>(tireDat - 0x1a90)->tires[0].bumpAmplitude;
     }
@@ -1380,13 +1387,13 @@ loopTest:
     }
     {
         f[20] = 0x3f000000u;
-        const uint64_t vehicleArg2 = call.reg64(s1);
+        const uint64_t vehicleArg2 = thisVehicle.full();
         call.leave(at, 0x3f000000);
         if (call.callGuest(8, kSuspCreateSuspensionMat, kMatrixMade, {argIn64(a0, vehicleArg2)})) return;
     }
 matrixMade:
-    call.leave(s0, self + 0x1ab0);
-    tireDat = call.reg(s0);
+    tirePoint = self + 0x1ab0;
+    tireDat = tirePoint;
     peelSway = as<Vehicle>(self)->peelSway;
     f[2] = peelSway;
     f[21] = f[20];
@@ -1436,7 +1443,7 @@ nodeTire:
         f[0] = as<Vehicle>(tireDat - 0x1ab0)->tires[0].nodeBaseZ;
         goto storeNode;
     }
-    if (call.callGuest(8, kMulTransVec, kPointTurned, {argIn64(a0, call.reg64(s4)), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(s5))})) return;
+    if (call.callGuest(8, kMulTransVec, kPointTurned, {argIn64(a0, call.reg64(s4)), argIn64(a1, tirePoint.full()), argIn64(a2, call.reg64(s5))})) return;
 pointTurned:
     {
         const uint32_t turnedPointZ = as<VehicleSuspCheckTireHeightFrame>(call.sp())->turnedPointZ;
@@ -1480,8 +1487,8 @@ storeNode:
         f[1] = suspTravel;
     }
 nextNodeTire:
-    call.leave(s0, tireDat + 0xf0);
-    tireDat = call.reg(s0);
+    tirePoint = tireDat + 0xf0;
+    tireDat = tirePoint;
     tireNumber = tireIndex - 0x1;
     tireIndex = tireNumber;
     tireRecord = tireCursor + 0xf0;
@@ -1564,6 +1571,10 @@ TMB_ROUTINE(0x188180, "suspCheckTireRotation__7Vehicle", calls, none)
     {
         kTankCarUpdateTrack = 0x188ca8, kBoundFAngle = 0x1bffc8, kMathfCopyMatrixNoTrans = 0x1db048, kMathfRotMatrixRPHNoTrans = 0x1db4c0, kMathfSetFVector = 0x1dc008, kSmoothEasyIn = 0x1ee1c8, kSteerEased1 = 0x1881fc, kSteerEased2 = 0x188234, kSteerEased3 = 0x188278, kSteerEased4 = 0x1882a8, kSteerEased5 = 0x18832c, kSteerEased6 = 0x18836c, kSteerEased7 = 0x188398, kSpinEased = 0x1883b4, kTrackUpdated = 0x1883d0, kTurnBounded = 0x1884dc, kTireSteerEased = 0x188564, kTireMatrix = 0x188578, kCopiedTo1ec0 = 0x188598, kCopiedTo1ec4 = 0x1885c0, kAxleEased = 0x188670, kAxleAngles = 0x188688, kAxleMatrix = 0x188698, kBodyMatrix = 0x1886ec, kTire = 0x1883f8
     };
+    const RegVar tireRecord{call, s0}; // s0, role 1
+    const RegVar thisVehicle{call, s1}; // s1, role 1
+    const RegVar isFrontTire{call, s2}; // s2, role 1
+    const RegVar turnAngleAt{call, s3}; // s3, role 1,2,3
     const RegVar tireIndex{call, s4}; // s4
     uint32_t index = tireIndex; // what s4 holds (a resume re-enters here)
     uint32_t vehicle2Saved = call.reg(s0); // what s0 holds (a resume re-enters here)
@@ -1623,8 +1634,8 @@ TMB_ROUTINE(0x188180, "suspCheckTireRotation__7Vehicle", calls, none)
         as<VehicleSuspCheckTireRotationFrame>(call.sp())->savedF20 = f[20];
         drifting = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(static_cast<uint32_t>(vehicle))->drifting));
         call.leave64(v0, drifting);
-        call.leave64(s1, vehicle);
-        vehicleSaved = call.reg(s1);
+        thisVehicle.setFull(vehicle);
+        vehicleSaved = thisVehicle;
     }
     if (drifting != 0)
     {
@@ -1822,7 +1833,7 @@ spinEased:
     index = tireIndex;
     if (wide(vehicleKind) == 0x180ull)
     {
-        if (call.callGuest(8, kTankCarUpdateTrack, kTrackUpdated, {argIn64(a0, call.reg64(s1))})) return;
+        if (call.callGuest(8, kTankCarUpdateTrack, kTrackUpdated, {argIn64(a0, thisVehicle.full())})) return;
     trackUpdated:
         call.leave64(ra, as<VehicleSuspCheckTireRotationFrame>(call.sp())->savedRa);
         goto L188700;
@@ -1843,14 +1854,14 @@ tire:
         const uint32_t isFront = static_cast<int64_t>(tireIndex.full()) < 2;
         call.leave(v0, tiresOffset);
         call.leave(v1, tireNode);
-        call.leave(s0, vehicle2);
-        vehicle2Saved = call.reg(s0);
-        call.leave(s2, isFront);
+        tireRecord = vehicle2;
+        vehicle2Saved = tireRecord;
+        isFrontTire = isFront;
     }
     if (wide(tireNode) == 0)
         goto L1886a0;
     f[0] = as<Vehicle>(vehicle2Saved - 0x1a90)->tires[0].spinAngle;
-    if (call.reg64(s2) != 0)
+    if (isFrontTire.full() != 0)
     {
         f[1] = as<Vehicle>(vehicleSaved)->wheelSteer;
     }
@@ -1910,33 +1921,33 @@ tire:
         call.write<uint32_t>(vehicle2Saved + 0x10, f[1]);
     }
 L188498:
-    call.leave(s3, vehicle2Saved + 0x10);
+    turnAngleAt = vehicle2Saved + 0x10;
     if (call.reg64(s5) != 0)
     {
         turnSelectedTiresOnly = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(vehicleSaved)->turnSelectedTiresOnly));
         call.leave64(v0, turnSelectedTiresOnly);
         if (turnSelectedTiresOnly != 0)
         {
-            if (call.reg64(s2) == 0)
+            if (isFrontTire.full() == 0)
                 goto L1884d4;
             f[0] = call.read<uint32_t>(vehicle2Saved + 0x10);
         }
         else
         {
-            call.leave(s3, vehicle2Saved + 0x10);
-            if (call.reg64(s2) != 0)
+            turnAngleAt = vehicle2Saved + 0x10;
+            if (isFrontTire.full() != 0)
                 goto L1884d4;
             f[0] = as<Vehicle>(vehicle2Saved - 0x1c70)->tires[2].spinAngle;
         }
         difference4 = bozo::fsub(ctx, f[0], f[22]);
         f[0] = difference4;
         as<Vehicle>(vehicle2Saved - 0x1c70)->tires[2].spinAngle = difference4;
-        call.leave(s3, vehicle2Saved + 0x10);
+        turnAngleAt = vehicle2Saved + 0x10;
     }
 L1884d4:
-    if (call.callGuest(8, kBoundFAngle, kTurnBounded, {argIn64(a0, call.reg64(s3))})) return;
+    if (call.callGuest(8, kBoundFAngle, kTurnBounded, {argIn64(a0, turnAngleAt.full())})) return;
 turnBounded:
-    if (call.reg64(s2) == 0)
+    if (isFrontTire.full() == 0)
     {
         call.leave(a0, as<Vehicle>(vehicle2Saved - 0x1c70)->tires[2].node);
         goto L18856c;
@@ -1991,7 +2002,7 @@ L188528:
         call.leave(a0, as<Vehicle>(vehicle2Saved - 0x1a90)->tires[0].node);
     }
 L18856c:
-    if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kTireMatrix, {argIn64(a1, call.reg64(s3)), argIn(a0, call.reg(a0) + 0x10)})) return;
+    if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kTireMatrix, {argIn64(a1, turnAngleAt.full()), argIn(a0, call.reg(a0) + 0x10)})) return;
 tireMatrix:
     call.leave(v0, 3);
     if (tireIndex.full() == call.reg64(s7))
@@ -2210,6 +2221,7 @@ TMB_ROUTINE(0x188738, "suspCreateSuspensionMat__7Vehicle", calls, none)
     {
         kMulTransVec = 0x1da298, kMathfRotMatrixRPH = 0x1db230, kSmoothEasyIn = 0x1ee1c8, kAtan2f = 0x213ca0, kSqrtf = 0x2142d0, kPitchRoot = 0x1887f4, kPitchAngle = 0x188818, kRollRoot = 0x188868, kRollAngle = 0x188884, kHeightEased = 0x1888b0, kMatrixMade = 0x1888d8, kPointTurned = 0x1888e8
     };
+    const RegVar thisVehicle{call, s1}; // s1, role 1
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -2237,8 +2249,8 @@ TMB_ROUTINE(0x188738, "suspCreateSuspensionMat__7Vehicle", calls, none)
     }
     call.open64(0x60, {{s1, 0x20}, {ra, 0x30}, {s0, 0x10}});
     f[13] = 0;
-    call.move(s1, a0);
-    self = call.reg(s1);
+    thisVehicle.setFull(call.reg64(a0));
+    self = thisVehicle;
     as<VehicleSuspCreateSuspensionMatFrame>(call.sp())->savedF22 = f[22];
     as<VehicleSuspCreateSuspensionMatFrame>(call.sp())->savedF21 = f[21];
     as<VehicleSuspCreateSuspensionMatFrame>(call.sp())->savedF20 = f[20];
@@ -2416,6 +2428,8 @@ TMB_ROUTINE(0x188920, "suspSetBump__7Vehiclefi", calls, none)
     {
         kInputSetActuator = 0x1d80b8, kSmallMotor = 0x188a00, kAllTires = 0x188960
     };
+    const RegVar rumbleLevel{call, s0}; // s0, role 2
+    const RegVar thisVehicle{call, s1}; // s1, role 1
     uint32_t rumbleSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -2436,8 +2450,8 @@ TMB_ROUTINE(0x188920, "suspSetBump__7Vehiclefi", calls, none)
         return;
     }
     call.open64(0x30, {{s1, 0x10}, {ra, 0x20}, {s0, 0}});
-    call.move(s1, a0);
-    self = call.reg(s1);
+    thisVehicle.setFull(call.reg64(a0));
+    self = thisVehicle;
     suspTravelMax = as<Vehicle>(self)->suspTravelMax;
     f[0] = suspTravelMax;
     bozo::fcompare(ctx, bozo::ps2f::lt(suspTravelMax, amount));
@@ -2511,8 +2525,8 @@ setPhase:
             below11 = static_cast<int64_t>(wide(rumble)) < 11;
             call.leave(at, 0x43480000);
             call.leave(v0, below11);
-            call.leave(s0, rumble);
-            rumbleSaved = call.reg(s0);
+            rumbleLevel = rumble;
+            rumbleSaved = rumbleLevel;
         }
         if (wide(below11) != 0)
         {
@@ -2573,6 +2587,8 @@ TMB_ROUTINE(0x188a50, "suspCheckRandomBump__7VehicleiP8_tireDat", calls, none)
     {
         kMathfRandf = 0x1dc1d0, kBumpRandom = 0x188ac0, kTimerRandom = 0x188b30
     };
+    const RegVar thisVehicle{call, s0}; // s0, role 1
+    const RegVar thisTire{call, s1}; // s1, role 1
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t vehicleSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -2595,13 +2611,13 @@ TMB_ROUTINE(0x188a50, "suspCheckRandomBump__7VehicleiP8_tireDat", calls, none)
         as<VehicleSuspCheckRandomBumpFrame>(call.sp())->savedF20 = f[20];
         f[20] = 0;
         f[1] = as<Vehicle>(static_cast<uint32_t>(vehicle) - 0x1a90)->tires[0].randomBumpTimer;
-        call.leave64(s1, vehicle);
-        vehicleSaved = call.reg(s1);
+        thisTire.setFull(vehicle);
+        vehicleSaved = thisTire;
         call.leave64(s2, tireIndex);
     }
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], 0u));
-    call.move(s0, a0);
-    self = call.reg(s0);
+    thisVehicle.setFull(call.reg64(a0));
+    self = thisVehicle;
     if (!bozo::fcond(ctx))
     {
         {

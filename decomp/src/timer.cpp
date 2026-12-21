@@ -4,6 +4,7 @@
 #include "symbols.h"
 #include "smalldata.h"
 using tmb::decomp::sdata;
+using tmb::decomp::RegVar;
 using tmb::decomp::argIn;
 #include "tmb/decomp/routine.h"
 #include "records/IntCell.h"
@@ -518,6 +519,9 @@ TMB_ROUTINE(0x1f6888, "timer1Handler__FPUi", calls, none)
     {
         kT0Count = 0x10000000, kSceGsSyncV = 0x203b80, kGotField = 0x1f68c8, kCount = 0x1f68dc, kField = 0x1f68e0, kNoWoke = 0x1f68d4, kDone = 0x1f68f4
     };
+    const RegVar ticksLeft{call, s0}; // s0, role 1,2
+    const RegVar fieldsLeft{call, s1}; // s1, role 1,2
+    const RegVar fieldCounter{call, s2}; // s2, role 1
     const auto finish = [&] { call.close64(0x40, {{s2, 0x20}, {s1, 0x10}, {ra, 0x30}, {s0, 0}}); };
     switch (call.from)
     {
@@ -538,19 +542,19 @@ TMB_ROUTINE(0x1f6888, "timer1Handler__FPUi", calls, none)
     }
     call.open64(0x40, {{s2, 0x20}, {s1, 0x10}, {ra, 0x30}, {s0, 0}});
     call.leave(v1, 0x10000000);
-    call.move(s2, a0);
-    call.leave(s1, kMaxFields);
+    fieldCounter.setFull(call.reg64(a0));
+    fieldsLeft = kMaxFields;
     call.leave(v0, sdata->totalTics);
-    call.leave(s0, tmb::decomp::lifted::ld<uint32_t>(call, kT0Count));
+    ticksLeft = tmb::decomp::lifted::ld<uint32_t>(call, kT0Count);
     tmb::decomp::lifted::st<uint32_t>(call, kT0Count, 0);
-    call.leave(v0, call.reg(v0) + call.reg(s0));
+    call.leave(v0, call.reg(v0) + ticksLeft);
     sdata->totalTics = call.reg(v0);
-    if (call.reg64(s2) != 0)
+    if (fieldCounter.full() != 0)
     {
         if (call.callGuest(8, kSceGsSyncV, kGotField, {argIn(a0, 0)})) return;
     gotField:
         call.leave(v0, call.reg64(v0) < 0x1ull);
-        as<IntCell>(call.reg(s2))->value = call.reg(v0);
+        as<IntCell>(fieldCounter)->value = call.reg(v0);
     }
     else
     {
@@ -560,12 +564,12 @@ TMB_ROUTINE(0x1f6888, "timer1Handler__FPUi", calls, none)
 count:
     call.leave(v0, sdata->fieldCount);
 field:
-    call.leave(s1, call.reg(s1) - 0x1);
-    if (static_cast<int64_t>(call.reg64(s0)) > 0)
+    fieldsLeft = fieldsLeft - 0x1;
+    if (static_cast<int64_t>(ticksLeft.full()) > 0)
     {
         call.leave(v0, call.reg(v0) + 1);
-        call.leave(s0, call.reg(s0) - kTicksPerField);
-        if (static_cast<int64_t>(call.reg64(s1)) >= 0)
+        ticksLeft = ticksLeft - kTicksPerField;
+        if (static_cast<int64_t>(fieldsLeft.full()) >= 0)
         {
             if (call.checkpoint(32, kField)) return;
             goto field;

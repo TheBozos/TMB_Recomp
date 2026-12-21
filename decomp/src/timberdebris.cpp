@@ -104,6 +104,8 @@ TMB_ROUTINE(0x1895b0, "InitAfter__16TimberDebrisPool", calls, none)
         kCsCreate = 0x1d4e58, kAddToCsList = 0x1d4eb8, kNext = 0x1895c8, kCreated = 0x1895d0, kAdded = 0x1895dc
     };
     constexpr uint32_t kDebrisSize = 0x110;
+    const RegVar nextDebris{call, s0}; // s0, role 2
+    const RegVar piecesLeft{call, s1}; // s1, role 1,2
     uint32_t timberDebris = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t from = call.from;
     if (from == 0)
@@ -113,7 +115,7 @@ TMB_ROUTINE(0x1895b0, "InitAfter__16TimberDebrisPool", calls, none)
             const uint64_t selfArg = call.reg64(a0);
             timberDebris = static_cast<uint32_t>(selfArg);
             call.leave64(s0, selfArg);
-            call.leave(s1, 10);
+            piecesLeft = 10;
         }
     }
     else if (from != kNext && from != kCreated && from != kAdded)
@@ -122,7 +124,7 @@ TMB_ROUTINE(0x1895b0, "InitAfter__16TimberDebrisPool", calls, none)
     {
         if (from == 0 || from == kNext)
         {
-            call.leave(s1, call.reg(s1) - 1);
+            piecesLeft = piecesLeft - 1;
             if (call.callGuest(8, kCsCreate, kCreated))
                 return;
             from = kCreated;
@@ -134,9 +136,9 @@ TMB_ROUTINE(0x1895b0, "InitAfter__16TimberDebrisPool", calls, none)
             if (call.callGuest(8, kAddToCsList, kAdded, {argIn64(a0, call.reg64(v0))}))
                 return;
         }
-        const bool more = call.reg64(s1) != 0;
-        call.leave(s0, timberDebris + kDebrisSize);
-        timberDebris = call.reg(s0);
+        const bool more = piecesLeft.full() != 0;
+        nextDebris = timberDebris + kDebrisSize;
+        timberDebris = nextDebris;
         if (!more)
             break;
         if (call.checkpoint(32, kNext))
@@ -161,6 +163,7 @@ TMB_ROUTINE(0x1895f8, "Update__16TimberDebrisPool", calls, none)
         kDebrisUpdate = 0x189948, kNext = 0x189618, kUpdated = 0x189630
     };
     constexpr uint32_t kDebrisSize = 0x110;
+    const RegVar piecesLeft{call, s1}; // s1, role 1,2
     const RegVar recordCursor{call, s0}; // s0
     uint32_t debrisRecord = recordCursor; // what s0 holds (a resume re-enters here)
     uint32_t from = call.from;
@@ -173,7 +176,7 @@ TMB_ROUTINE(0x1895f8, "Update__16TimberDebrisPool", calls, none)
             call.leave(v0, timberDebris0Active);
             recordCursor.setFull(timberDebrisPool);
             debrisRecord = recordCursor;
-            call.leave(s1, 10);
+            piecesLeft = 10;
         }
     }
     else if (from != kNext && from != kUpdated)
@@ -183,14 +186,14 @@ TMB_ROUTINE(0x1895f8, "Update__16TimberDebrisPool", calls, none)
         if (from != kUpdated)
         {
             call.move(a0, s0);
-            call.leave(s1, call.reg(s1) - 1);
+            piecesLeft = piecesLeft - 1;
             const bool active = call.reg64(v0) != 0;
             recordCursor = debrisRecord + kDebrisSize;
             debrisRecord = recordCursor;
             if (active && call.callGuest(8, kDebrisUpdate, kUpdated))
                 return;
         }
-        if (call.reg64(s1) == 0)
+        if (piecesLeft.full() == 0)
             break;
         call.leave(v0, call.read<uint32_t>(debrisRecord));
         if (call.checkpoint(32, kNext))
@@ -221,6 +224,7 @@ TMB_ROUTINE(0x189c08, "Deactivate__12TimberDebris", calls, none)
         kAngled = 0x189c38, kSkipped = 0x189c44
     };
     constexpr uint32_t kBlowSize = 0x3c23d70a /* 0.01f */, kBlowSpeed = 0x3ca3d70a /* 0.02f */;
+    const RegVar thisDebris{call, s0}; // s0, role 1
     uint32_t timberDebris = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
     switch (call.from)
@@ -228,8 +232,8 @@ TMB_ROUTINE(0x189c08, "Deactivate__12TimberDebris", calls, none)
     case 0:
     {
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
-        call.move(s0, a0);
-        timberDebris = call.reg(s0);
+        thisDebris.setFull(call.reg64(a0));
+        timberDebris = thisDebris;
         const uint32_t self = timberDebris;
         as<TimberDebris>(self)->state = 0;
         cs2 = as<TimberDebris>(self)->cs;
@@ -297,6 +301,7 @@ TMB_ROUTINE(0x1898c0, "TestHAT__12TimberDebrisP8_fvectorT1", calls, none)
         kNormalSet = 0x189918, kTerrainAsked = 0x189920, kHatTested = 0x189934
     };
     constexpr uint32_t kOne = 0x3f800000;
+    const RegVar testPos{call, s0}; // s0, role 1
     uint32_t *f = call.ctx->fu;
     const auto finish = [&] { call.close64(0x20, {{ra, 0x10}, {s0, 0}}); };
     switch (call.from)
@@ -310,7 +315,7 @@ TMB_ROUTINE(0x1898c0, "TestHAT__12TimberDebrisP8_fvectorT1", calls, none)
             // type: hierhead2 hierhead
             hierTypeBits = as<hierhead>(hierhead2)->word >> 7;
             call.leave(v0, hierTypeBits);
-            call.leave64(s0, pos);
+            testPos.setFull(pos);
         }
         const uint32_t type = hierTypeBits & 0x7ff;
         call.leave(v1, type);
@@ -329,7 +334,7 @@ TMB_ROUTINE(0x1898c0, "TestHAT__12TimberDebrisP8_fvectorT1", calls, none)
         call.leave(v0, 1);
         if (type == 1)
         {
-            if (call.callGuest(8, kHatTest, kHatTested, {argIn64(a0, call.reg64(s0)), argIn(a2, 0)}))
+            if (call.callGuest(8, kHatTest, kHatTested, {argIn64(a0, testPos.full()), argIn(a2, 0)}))
                 return;
             return finish();
         }
@@ -345,7 +350,7 @@ TMB_ROUTINE(0x1898c0, "TestHAT__12TimberDebrisP8_fvectorT1", calls, none)
         return;
     }
     // kNormalSet
-    if (call.callGuest(8, kQuickHAT, kTerrainAsked, {argIn64(a0, call.reg64(s0))}))
+    if (call.callGuest(8, kQuickHAT, kTerrainAsked, {argIn64(a0, testPos.full())}))
         return;
     finish();
 }
@@ -372,6 +377,7 @@ TMB_ROUTINE(0x1897b8, "Init__12TimberDebrisP12Destructible", calls, none)
         kSkipped = 0x1897f0, kAttached = 0x18981c, kPlaced = 0x18983c, kTurned = 0x18984c, kShaped = 0x189878,
         kCentered = 0x189890, kReady = 0x189898
     };
+    const RegVar debrisBody{call, s3}; // s3, role 1
     uint32_t body = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t timberDebris = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t destructible = call.reg(s1); // what s1 holds (a resume re-enters here)
@@ -400,8 +406,8 @@ TMB_ROUTINE(0x1897b8, "Init__12TimberDebrisP12Destructible", calls, none)
                 call.leave64(s0, debrisSaved);
                 call.leave64(s1, sourceSaved);
                 call.leave(s2, hierswitch2);
-                call.leave(s3, bodyAt);
-                body = call.reg(s3);
+                debrisBody = bodyAt;
+                body = debrisBody;
                 call.leave(s4, 1);
             }
         }
@@ -471,7 +477,7 @@ TMB_ROUTINE(0x1897b8, "Init__12TimberDebrisP12Destructible", calls, none)
             return;
         [[fallthrough]];
     case kCentered:
-        if (call.callGuest(8, kReset, kReady, {argIn64(a0, call.reg64(s3))}))
+        if (call.callGuest(8, kReset, kReady, {argIn64(a0, debrisBody.full())}))
             return;
         [[fallthrough]];
     case kReady:
@@ -504,6 +510,8 @@ TMB_ROUTINE(0x189650, "BlowDebris__16TimberDebrisPoolP12DestructiblefP8_fvectorP
     {
         kInit = 0x1897b8, kDeactivate = 0x189c08, kMathfNormalize = 0x1da778, kMathfScaleVector = 0x1daf60, kResolveCollision = 0x1edc98, kAfterDeactivate = 0x1896c4, kAfterInit = 0x1896d8, kAfterMathfNormalize = 0x1896ec, kAfterMathfScaleVector = 0x189748, kAfterResolveCollision = 0x189768, kNextPiece = 0x1896a0
     };
+    const RegVar blowDirection{call, s1}; // s1, role 1
+    const RegVar hitInfo{call, s3}; // s3, role 1
     const RegVar debrisPiece{call, s0}; // s0
     uint32_t timberDebris = debrisPiece; // what s0 holds (a resume re-enters here)
     uint32_t takeHitDat = call.reg(s3); // what s3 holds (a resume re-enters here)
@@ -536,9 +544,9 @@ TMB_ROUTINE(0x189650, "BlowDebris__16TimberDebrisPoolP12DestructiblefP8_fvectorP
     force = f[12];
     bozo::fcompare(ctx, bozo::ps2f::lt(force, c0_01));
     call.move(s2, a1);
-    call.move(s1, a2);
-    call.move(s3, a3);
-    takeHitDat = call.reg(s3);
+    blowDirection.setFull(call.reg64(a2));
+    hitInfo.setFull(call.reg64(a3));
+    takeHitDat = hitInfo;
     if (bozo::fcond(ctx))
     {
         force = 0x3dcccccdu; // 0.1f
@@ -587,7 +595,7 @@ afterInit:
     call.move(a0, s1);
     if (wide(contact) == 0)
     {
-        if (call.callGuest(8, kMathfNormalize, kAfterMathfNormalize, {argIn64(a1, call.reg64(s1))})) return;
+        if (call.callGuest(8, kMathfNormalize, kAfterMathfNormalize, {argIn64(a1, blowDirection.full())})) return;
     afterMathfNormalize:
         call.leave(at, 0x3f000000); // 0.5f
         f[1] = 0x3f000000u;
@@ -609,7 +617,7 @@ afterInit:
     }
 kick:
     {
-        const uint64_t source = call.reg64(s1);
+        const uint64_t source = blowDirection.full();
         const uint64_t out = call.reg64(sp);
         f[12] = bozo::fmul(ctx, force, 0x42700000u);
         call.leave(at, 0x42700000);
@@ -660,6 +668,13 @@ TMB_ROUTINE(0x189948, "Update__12TimberDebris", calls, none)
     {
         kPlayLightPoleBounceSound = 0x186190, kTestHAT = 0x1898c0, kDeactivate = 0x189c08, kMathfDotProduct = 0x1da710, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kMathfScaleVector = 0x1daf60, kMathfSetFVector = 0x1dc008, kDeltaTrans = 0x1ed088, kClearForces = 0x1ed380, kApplyWorldForce = 0x1ed3d0, kResolveCollision = 0x1ed9c8, kResolveForces = 0x1ede08, kTimerGetUpdateRate = 0x1f6a40, kAfterApplyWorldForce = 0x1899a8, kAfterTimerGetUpdateRate = 0x1899b4, kAfterResolveForces = 0x1899d4, kAfterClearForces = 0x1899dc, kAfterMathfDotProduct = 0x1899ec, kAfterMathfScaleVector1 = 0x189a08, kAfterMathfSubVector = 0x189a18, kAfterTestHAT1 = 0x189a30, kAfterResolveCollision1 = 0x189a60, kAfterMathfScaleVector2 = 0x189a7c, kAfterMathfAddVector = 0x189a90, kAfterTestHAT2 = 0x189aa0, kAfterDeactivate = 0x189ad4, kAfterResolveCollision2 = 0x189b0c, kAfterMathfScaleVector3 = 0x189b1c, kAfterPlayLightPoleBounceSound = 0x189b78, kAfterMathfSetFVector = 0x189ba0, kAfterDeltaTrans = 0x189bac
     };
+    const RegVar upPart{call, s0}; // s0, role 1
+    const RegVar testPoint{call, s0}; // s0, role 2
+    const RegVar liftVector{call, s0}; // s0, role 3
+    const RegVar thisDebris{call, s1}; // s1, role 1
+    const RegVar groundNormalAt{call, s2}; // s2, role 1
+    const RegVar debrisVelocity{call, s3}; // s3, role 1
+    const RegVar debrisBody{call, s4}; // s4, role 1
     uint32_t timberDebrisSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -716,8 +731,8 @@ TMB_ROUTINE(0x189948, "Update__12TimberDebris", calls, none)
         const uint32_t state = as<TimberDebris>(static_cast<uint32_t>(timberDebris))->state;
         stateBelow20 = static_cast<int64_t>(wide(state)) < 20;
         call.leave(v1, state);
-        call.leave64(s1, timberDebris);
-        timberDebrisSaved = call.reg(s1);
+        thisDebris.setFull(timberDebris);
+        timberDebrisSaved = thisDebris;
     }
     {
         const bool c = wide(stateBelow20) == 0;
@@ -738,8 +753,8 @@ TMB_ROUTINE(0x189948, "Update__12TimberDebris", calls, none)
         call.leave(a0, timberDebrisSavedPlus16);
         call.leave64(a1, force);
         call.leave64(a2, gravityZW);
-        call.leave(s3, velocityAt);
-        call.leave(s4, timberDebrisSavedPlus16);
+        debrisVelocity = velocityAt;
+        debrisBody = timberDebrisSavedPlus16;
     }
     if (call.callGuest(8, kApplyWorldForce, kAfterApplyWorldForce)) return;
 afterApplyWorldForce:
@@ -750,17 +765,17 @@ afterTimerGetUpdateRate:
         f[0] = call.reg(v0);
         asFloat = bozo::ps2f::fromInt(f[0]);
         f[0] = asFloat;
-        const uint64_t bodySaved = call.reg64(s4);
+        const uint64_t bodySaved = debrisBody.full();
         f[12] = bozo::fdiv(ctx, 0x3f800000u, asFloat);
         call.leave(at, 0x3f800000);
         if (call.callGuest(8, kResolveForces, kAfterResolveForces, {argIn64(a0, bodySaved)})) return;
     }
 afterResolveForces:
-    if (call.callGuest(8, kClearForces, kAfterClearForces, {argIn64(a0, call.reg64(s4))})) return;
+    if (call.callGuest(8, kClearForces, kAfterClearForces, {argIn64(a0, debrisBody.full())})) return;
 afterClearForces:
     {
         const uint32_t cs = as<TimberDebris>(timberDebrisSaved)->cs;
-        const uint64_t rhs = call.reg64(s3);
+        const uint64_t rhs = debrisVelocity.full();
         const uint32_t csPlus64 = cs + 0x40;
         if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct, {argIn(a0, csPlus64), argIn64(a1, rhs)})) return;
     }
@@ -773,21 +788,21 @@ afterMathfDotProduct:
         const uint32_t cs2Plus64 = cs2 + 0x40;
         call.leave(a0, out);
         call.leave(a1, cs2Plus64);
-        call.leave(s0, out);
+        upPart = out;
     }
     if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector1)) return;
 afterMathfScaleVector1:
-    if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector, {argIn64(a2, call.reg64(s0)), argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(s3))})) return;
+    if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector, {argIn64(a2, upPart.full()), argIn64(a0, debrisVelocity.full()), argIn64(a1, debrisVelocity.full())})) return;
 afterMathfSubVector:
     {
         const uint32_t cs3 = as<TimberDebris>(timberDebrisSaved)->cs;
         const uint32_t normal = call.sp() + offsetof(TimberDebrisUpdateFrame, groundNormal);
-        const uint64_t hatDebris = call.reg64(s1);
+        const uint64_t hatDebris = thisDebris.full();
         const uint32_t pos = cs3 + 0x10;
         call.leave64(a0, hatDebris);
         call.leave(a1, pos);
         call.leave(a2, normal);
-        call.leave(s2, normal);
+        groundNormalAt = normal;
     }
     if (call.callGuest(8, kTestHAT, kAfterTestHAT1)) return;
 afterTestHAT1:
@@ -799,7 +814,7 @@ afterTestHAT1:
         {
             const uint32_t cs4 = as<TimberDebris>(timberDebrisSaved)->cs;
             f[13] = 0x3f333333u; // 0.7f
-            const uint64_t normal2 = call.reg64(s2);
+            const uint64_t normal2 = groundNormalAt.full();
             f[14] = 0x3f266666u; // 0.65f
             const uint32_t point = cs4 + 0x10;
             f[12] = zero;
@@ -815,19 +830,19 @@ afterResolveCollision1:
         call.leave(at, 0x41c80000);
         call.leave(a0, out2);
         call.leave(a1, cs5Plus64);
-        call.leave(s0, out2);
+        testPoint = out2;
     }
     if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector2)) return;
 afterMathfScaleVector2:
     {
         const uint32_t cs6 = as<TimberDebris>(timberDebrisSaved)->cs;
-        const uint64_t sum3 = call.reg64(s0);
-        const uint64_t lhs = call.reg64(s0);
+        const uint64_t sum3 = testPoint.full();
+        const uint64_t lhs = testPoint.full();
         const uint32_t cs6Plus16 = cs6 + 0x10;
         if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector, {argIn64(a0, sum3), argIn64(a1, lhs), argIn(a2, cs6Plus16)})) return;
     }
 afterMathfAddVector:
-    if (call.callGuest(8, kTestHAT, kAfterTestHAT2, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(s2))})) return;
+    if (call.callGuest(8, kTestHAT, kAfterTestHAT2, {argIn64(a0, thisDebris.full()), argIn64(a1, testPoint.full()), argIn64(a2, groundNormalAt.full())})) return;
 afterTestHAT2:
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], zero));
     if (bozo::fcond(ctx))
@@ -846,7 +861,7 @@ afterTestHAT2:
         }
         if (materialId != 9ull)
         {
-            if (call.callGuest(8, kDeactivate, kAfterDeactivate, {argIn64(a0, call.reg64(s1))})) return;
+            if (call.callGuest(8, kDeactivate, kAfterDeactivate, {argIn64(a0, thisDebris.full())})) return;
         afterDeactivate:
             call.leave64(ra, as<TimberDebrisUpdateFrame>(call.sp())->savedRa);
             goto done;
@@ -858,11 +873,11 @@ afterTestHAT2:
         }
         {
             f[12] = 0x3e800000u;
-            const uint64_t normal3 = call.reg64(s2);
+            const uint64_t normal3 = groundNormalAt.full();
             f[13] = 0x3f333333u; // 0.7f
-            const uint64_t bodySaved2 = call.reg64(s4);
+            const uint64_t bodySaved2 = debrisBody.full();
             f[14] = 0x3f266666u; // 0.65f
-            const uint64_t point2 = call.reg64(s0);
+            const uint64_t point2 = testPoint.full();
             call.leave(at, 0x3e800000);
             if (call.callGuest(8, kResolveCollision, kAfterResolveCollision2, {argIn64(a0, bodySaved2), argIn64(a1, point2), argIn64(a2, normal3)})) return;
         }
@@ -905,20 +920,20 @@ afterTestHAT2:
         call.leave(a0, timberDebrisSaved + 0x104);
         if (call.reg64(v1) == 0x1775ull)
         {
-            if (call.callGuest(8, kPlayLightPoleBounceSound, kAfterPlayLightPoleBounceSound, {argIn64(a1, call.reg64(s0))})) return;
+            if (call.callGuest(8, kPlayLightPoleBounceSound, kAfterPlayLightPoleBounceSound, {argIn64(a1, testPoint.full())})) return;
         }
     }
 afterPlayLightPoleBounceSound:
     f[12] = 0;
     bozo::fcompare(ctx, bozo::ps2f::le(groundOffset, 0u));
-    call.leave(s0, call.sp() + offsetof(TimberDebrisUpdateFrame, liftOffset));
+    liftVector = call.sp() + offsetof(TimberDebrisUpdateFrame, liftOffset);
     if (!bozo::fcond(ctx))
         goto aboveGround;
     f[14] = groundOffset ^ 0x80000000;
     f[13] = f[12];
-    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector, {argIn64(a0, call.reg64(s0))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector, {argIn64(a0, liftVector.full())})) return;
 afterMathfSetFVector:
-    if (call.callGuest(8, kDeltaTrans, kAfterDeltaTrans, {argIn64(a0, call.reg64(s4)), argIn64(a1, call.reg64(s0))})) return;
+    if (call.callGuest(8, kDeltaTrans, kAfterDeltaTrans, {argIn64(a0, debrisBody.full()), argIn64(a1, liftVector.full())})) return;
 afterDeltaTrans:
     call.leave64(ra, as<TimberDebrisUpdateFrame>(call.sp())->savedRa);
     goto done;

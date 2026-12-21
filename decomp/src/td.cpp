@@ -212,6 +212,7 @@ TMB_ROUTINE(0x1eeff0, "tdColTriggerNode__FP21_hiercollisiontriggerP8_fvectorP9_t
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, ra = 31
     };
     constexpr uint32_t kPointTest = 0x2015c8, kTested = 0x1ef010, kOutside = 0x200;
+    const RegVar collisionTrigger{call, s0}; // s0, role 1
     uint32_t triggerArgSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t tdResultSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     if (call.from != kTested)
@@ -226,8 +227,8 @@ TMB_ROUTINE(0x1eeff0, "tdColTriggerNode__FP21_hiercollisiontriggerP8_fvectorP9_t
                 const uint64_t resultsArg = tdResult;
                 tdResultSaved = static_cast<uint32_t>(resultsArg);
                 call.leave(a0, tree);
-                call.leave64(s0, triggerArg);
-                triggerArgSaved = call.reg(s0);
+                collisionTrigger.setFull(triggerArg);
+                triggerArgSaved = collisionTrigger;
                 call.leave64(s1, resultsArg);
             }
         }
@@ -467,6 +468,12 @@ TMB_ROUTINE(0x1ef090, "tdAnimTransNode__FP14_animtransformPP9_hierhead", calls, 
     {
         kAnimationCheckDirty = 0x1be768, kAnimationClearDirty = 0x1be8c0, kInverseTransform1da1e8 = 0x1da1e8, kMathfMulMatrix = 0x1da318, kMathfAddVector = 0x1daef0, kMathfCopyVector = 0x1daf88, kMathfCopyMatrix = 0x1daff8, kMathfRotMatrixPRH = 0x1db370, kTdPush = 0x1eec38, kAfterAnimationCheckDirty = 0x1ef0d8, kAfterMathfRotMatrixPRH = 0x1ef218, kAfterMathfMulMatrix1 = 0x1ef248, kAfterMathfMulMatrix2 = 0x1ef258, kAfterMathfMulMatrix3 = 0x1ef270, kAfterMathfCopyMatrix1 = 0x1ef27c, kAfterMathfCopyMatrix2 = 0x1ef29c, kAfterMathfMulMatrix4 = 0x1ef2ac, kAfterMathfAddVector = 0x1ef2bc, kAfterAnimationClearDirty = 0x1ef2cc, kAfterMathfCopyVector = 0x1ef308, kAfterInverseTransform = 0x1ef318, kAfterTdPush = 0x1ef374
     };
+    const RegVar animValues{call, s0}; // s0, role 1,2
+    const RegVar scratchMatrix{call, s0}; // s0, role 3,4
+    const RegVar stackEntry{call, s0}; // s0, role 5
+    const RegVar animTransform{call, s1}; // s1, role 1
+    const RegVar nodeMatrix{call, s2}; // s2, role 1
+    const RegVar tdStackPage{call, s3}; // s3, role 1
     uint32_t tdStackHigh = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t nodeSavedSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t matrix4 = call.reg(s2); // what s2 holds (a resume re-enters here)
@@ -523,16 +530,16 @@ TMB_ROUTINE(0x1ef090, "tdAnimTransNode__FP14_animtransformPP9_hierhead", calls, 
             call.leave(v1, channelValues);
             call.leave(a0, animRecord);
             call.leave64(a1, nodeArg);
-            call.leave(s0, 0);
-            call.leave64(s1, nodeSaved);
-            nodeSavedSaved = call.reg(s1);
-            call.leave(s3, 0x750000);
-            tdStackHigh = call.reg(s3);
+            animValues = 0;
+            animTransform.setFull(nodeSaved);
+            nodeSavedSaved = animTransform;
+            tdStackPage = 0x750000;
+            tdStackHigh = tdStackPage;
             call.leave64(s4, nextArg);
         }
     }
     if (wide(animRecord) != 0)
-        call.leave64(s0, wide(channelValues));
+        animValues.setFull(wide(channelValues));
     if (call.callGuest(8, kAnimationCheckDirty, kAfterAnimationCheckDirty)) return;
 afterAnimationCheckDirty:
     weightChannel = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(nodeSavedSaved)->weightChannel)));
@@ -541,7 +548,7 @@ afterAnimationCheckDirty:
     if (weightChannel != 0xffffffffffffffffull)
     {
         // type: s0 animCharInstance 4
-        call.leave(v1, as<animCharInstance>(call.reg(s0))->flags);
+        call.leave(v1, as<animCharInstance>(animValues)->flags);
     }
     else
     {
@@ -563,7 +570,7 @@ checkWeight:
     if (bozo::fcond(ctx))
         goto done;
     call.leave(v0, tdStackHigh - 0x7b40);
-    if (call.reg64(s0) == 0)
+    if (animValues.full() == 0)
         goto noValues;
     {
         {
@@ -579,7 +586,7 @@ checkWeight:
             call.leave(v1, matrixOffset);
             call.leave(a0, animCharInstance2);
             call.leave(a1, animated);
-            call.leave(s2, matrixAt);
+            nodeMatrix = matrixAt;
         }
     }
     if (wide(animated) == 0)
@@ -592,7 +599,7 @@ checkWeight:
         {
             // type: s0 animCharInstance 4
             {
-                const uint32_t flags = as<animCharInstance>(call.reg(s0))->flags;
+                const uint32_t flags = as<animCharInstance>(animValues)->flags;
                 const uint32_t animChannelArray3 = call.reg(v1) + flags;
                 // type: animChannelArray3 AnimChannelArray
                 f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray3)->value);
@@ -611,7 +618,7 @@ checkWeight:
     {
         // type: s0 animCharInstance 4
         {
-            const uint32_t flags2 = as<animCharInstance>(call.reg(s0))->flags;
+            const uint32_t flags2 = as<animCharInstance>(animValues)->flags;
             const uint32_t animChannelArray4 = static_cast<uint32_t>(angleChannel1) << 2;
             const uint32_t animChannelArray5 = animChannelArray4 + flags2;
             // type: animChannelArray5 AnimChannelArray
@@ -630,7 +637,7 @@ checkWeight:
     {
         // type: s0 animCharInstance 4
         {
-            const uint32_t flags3 = as<animCharInstance>(call.reg(s0))->flags;
+            const uint32_t flags3 = as<animCharInstance>(animValues)->flags;
             const uint32_t animChannelArray6 = static_cast<uint32_t>(angleChannel2) << 2;
             const uint32_t animChannelArray7 = animChannelArray6 + flags3;
             // type: animChannelArray7 AnimChannelArray
@@ -649,7 +656,7 @@ checkWeight:
     {
         // type: s0 animCharInstance 4
         {
-            const uint32_t flags4 = as<animCharInstance>(call.reg(s0))->flags;
+            const uint32_t flags4 = as<animCharInstance>(animValues)->flags;
             const uint32_t animChannelArray8 = static_cast<uint32_t>(moveChannel0) << 2;
             const uint32_t animChannelArray9 = animChannelArray8 + flags4;
             // type: animChannelArray9 AnimChannelArray
@@ -666,7 +673,7 @@ checkWeight:
         {
             // type: s0 animCharInstance 4
             {
-                const uint32_t flags5 = as<animCharInstance>(call.reg(s0))->flags;
+                const uint32_t flags5 = as<animCharInstance>(animValues)->flags;
                 const uint32_t animChannelArray10 = call.reg(v1) + flags5;
                 // type: animChannelArray10 AnimChannelArray
                 f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray10)->value);
@@ -683,7 +690,7 @@ checkWeight:
         {
             // type: s0 animCharInstance 4
             {
-                const uint32_t flags6 = as<animCharInstance>(call.reg(s0))->flags;
+                const uint32_t flags6 = as<animCharInstance>(animValues)->flags;
                 const uint32_t animChannelArray11 = call.reg(v1) + flags6;
                 // type: animChannelArray11 AnimChannelArray
                 f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray11)->value);
@@ -693,7 +700,7 @@ checkWeight:
             }
         }
     }
-    if (call.callGuest(8, kMathfRotMatrixPRH, kAfterMathfRotMatrixPRH, {argIn64(a0, call.reg64(s2)), argIn(a1, call.sp() + offsetof(TdAnimTransNodeFrame, negAngle0))})) return;
+    if (call.callGuest(8, kMathfRotMatrixPRH, kAfterMathfRotMatrixPRH, {argIn64(a0, nodeMatrix.full()), argIn(a1, call.sp() + offsetof(TdAnimTransNodeFrame, negAngle0))})) return;
 afterMathfRotMatrixPRH:
     {
         const uint64_t flags7 = as<animtransform>(nodeSavedSaved)->flags;
@@ -707,30 +714,30 @@ afterMathfRotMatrixPRH:
             goto checkSecond;
     }
     call.leave64(v0, call.reg64(v1) & call.reg64(v0));
-    call.leave(s0, call.sp() + offsetof(TdAnimTransNodeFrame, tempMatrix));
+    scratchMatrix = call.sp() + offsetof(TdAnimTransNodeFrame, tempMatrix);
     if (call.reg64(v0) != 0)
     {
-        if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix1, {argIn(a1, nodeSavedSaved + 0x40), argIn64(a0, call.reg64(s0)), argIn64(a2, call.reg64(s2))})) return;
+        if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix1, {argIn(a1, nodeSavedSaved + 0x40), argIn64(a0, scratchMatrix.full()), argIn64(a2, nodeMatrix.full())})) return;
     afterMathfMulMatrix1:
-        if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix2, {argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(s2)), argIn(a2, nodeSavedSaved + 0x80)})) return;
+        if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix2, {argIn64(a1, scratchMatrix.full()), argIn64(a0, nodeMatrix.full()), argIn(a2, nodeSavedSaved + 0x80)})) return;
     afterMathfMulMatrix2:
         call.leave(a0, matrix4 + 0x30);
         goto addOffset;
     }
-    if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix3, {argIn(a1, nodeSavedSaved + 0x40), argIn64(a0, call.reg64(s0)), argIn64(a2, call.reg64(s2))})) return;
+    if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix3, {argIn(a1, nodeSavedSaved + 0x40), argIn64(a0, scratchMatrix.full()), argIn64(a2, nodeMatrix.full())})) return;
 afterMathfMulMatrix3:
-    if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix1, {argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(s2))})) return;
+    if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix1, {argIn64(a1, scratchMatrix.full()), argIn64(a0, nodeMatrix.full())})) return;
 afterMathfCopyMatrix1:
     call.leave(a0, matrix4 + 0x30);
     goto addOffset;
 checkSecond:
     call.leave64(v0, call.reg64(v1) & call.reg64(v0));
-    call.leave(s0, call.sp() + offsetof(TdAnimTransNodeFrame, tempMatrix));
+    scratchMatrix = call.sp() + offsetof(TdAnimTransNodeFrame, tempMatrix);
     if (call.reg64(v0) != 0)
     {
-        if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix2, {argIn64(a1, call.reg64(s2)), argIn64(a0, call.reg64(s0))})) return;
+        if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix2, {argIn64(a1, nodeMatrix.full()), argIn64(a0, scratchMatrix.full())})) return;
     afterMathfCopyMatrix2:
-        if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix4, {argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(s2)), argIn(a2, nodeSavedSaved + 0x80)})) return;
+        if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix4, {argIn64(a1, scratchMatrix.full()), argIn64(a0, nodeMatrix.full()), argIn(a2, nodeSavedSaved + 0x80)})) return;
     }
 afterMathfMulMatrix4:
     call.leave(a0, matrix4 + 0x30);
@@ -739,11 +746,11 @@ addOffset:
 afterMathfAddVector:
     {
         const uint32_t curStackEntry = tdStackHigh - 0x7b40;
-        const uint64_t transform = call.reg64(s1);
+        const uint64_t transform = animTransform.full();
         const uint32_t instance = call.read<uint32_t>(curStackEntry + 0x20);
         call.leave(a0, instance);
         call.leave64(a1, transform);
-        call.leave(s0, curStackEntry);
+        stackEntry = curStackEntry;
     }
     if (call.callGuest(8, kAnimationClearDirty, kAfterAnimationClearDirty)) return;
 afterAnimationClearDirty:
@@ -753,16 +760,16 @@ afterAnimationClearDirty:
     f[1] = call.read<uint32_t>(tdStackHigh - 0x7b40);
     call.move(a1, s0);
     {
-        const uint32_t f2Value = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->y);
+        const uint32_t f2Value = std::bit_cast<uint32_t>(as<FVector>(stackEntry)->y);
         const uint32_t difference = bozo::fsub(ctx, f[1], f[0]);
-        const uint32_t f3Value = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
+        const uint32_t f3Value = std::bit_cast<uint32_t>(as<FVector>(stackEntry)->z);
         call.write<uint32_t>(tdStackHigh - 0x7b40, difference);
         const uint32_t f0Value = std::bit_cast<uint32_t>(as<Matrix4>(matrix4)->m31);
         const uint32_t difference2 = bozo::fsub(ctx, f2Value, f0Value);
-        as<FVector>(call.reg(s0))->y = std::bit_cast<float>(static_cast<uint32_t>(difference2));
+        as<FVector>(stackEntry)->y = std::bit_cast<float>(static_cast<uint32_t>(difference2));
         const uint32_t f0Value2 = std::bit_cast<uint32_t>(as<Matrix4>(matrix4)->m32);
         const uint32_t difference3 = bozo::fsub(ctx, f3Value, f0Value2);
-        as<FVector>(call.reg(s0))->z = std::bit_cast<float>(static_cast<uint32_t>(difference3));
+        as<FVector>(stackEntry)->z = std::bit_cast<float>(static_cast<uint32_t>(difference3));
         f[0] = f0Value2;
         f[1] = difference;
         f[2] = difference2;
@@ -770,7 +777,7 @@ afterAnimationClearDirty:
     }
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector)) return;
 afterMathfCopyVector:
-    if (call.callGuest(8, kInverseTransform1da1e8, kAfterInverseTransform, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(sp)), argIn64(a2, call.reg64(s0))})) return;
+    if (call.callGuest(8, kInverseTransform1da1e8, kAfterInverseTransform, {argIn64(a0, nodeMatrix.full()), argIn64(a1, call.reg64(sp)), argIn64(a2, stackEntry.full())})) return;
 afterInverseTransform:
     {
         headWords = as<animtransform>(nodeSavedSaved)->headWords;
@@ -788,11 +795,11 @@ afterInverseTransform:
         const uint64_t idShifted = headWords << 14;
         const uint64_t idHigh = static_cast<uint64_t>(static_cast<int64_t>(idShifted) >> 32);
         const uint64_t triggerIdField = idHigh & 0x3fffull;
-        call.write<uint16_t>(call.reg(s0) + 0x1a, static_cast<uint32_t>(triggerIdField));
+        call.write<uint16_t>(stackEntry + 0x1a, static_cast<uint32_t>(triggerIdField));
         const uint64_t headWords2 = as<animtransform>(nodeSavedSaved)->headWords;
         const uint64_t kindShifted = headWords2 << 25;
         const uint64_t triggerKindField = static_cast<uint64_t>(static_cast<int64_t>(kindShifted) >> 32);
-        call.write<uint8_t>(call.reg(s0) + 0x1e, static_cast<uint32_t>(triggerKindField));
+        call.write<uint8_t>(stackEntry + 0x1e, static_cast<uint32_t>(triggerKindField));
         const uint32_t firstChild = as<animtransform>(nodeSavedSaved)->firstChild;
         call.leave(v0, firstChild);
     }
@@ -807,7 +814,7 @@ afterInverseTransform:
     if (wide(childCountMinus1) != 0)
     {
         {
-            const uint64_t position = call.reg64(s0);
+            const uint64_t position = stackEntry.full();
             const uint32_t node = nodeSavedSaved + 0xd0;
             const uint32_t animInstance = call.read<uint32_t>(static_cast<uint32_t>(position) + 0x20);
             if (call.callGuest(8, kTdPush, kAfterTdPush, {argIn(a0, node), argIn64(a1, position), argIn(a3, animInstance)})) return;
@@ -861,6 +868,9 @@ TMB_ROUTINE(0x1eec98, "tdTraverse__FP8_fvectorP9_tdResult", calls, none)
     {
         kTdPop = 0x1eeba0, kTdPush = 0x1eec38, kTdSphereTest = 0x1eeed8, kTdLodNode = 0x1eef40, kTdColTriggerNode = 0x1eeff0, kTdAnimTransNode = 0x1ef090, kAfterTdSphereTest = 0x1eed1c, kAfterTdPush1 = 0x1eed6c, kAfterTdLodNode = 0x1eed80, kAfterTdPush2 = 0x1eee10, kAfterTdColTriggerNode = 0x1eee68, kAfterTdAnimTransNode = 0x1eee7c, kAfterTdPush3 = 0x1eeea4, kAfterTdPop = 0x1eeeb0, kNextFromSp = 0x1eecc8, kNextNode = 0x1eeccc, kSphereGroup = 0x1eecfc, kLevelOfDetail = 0x1eed74, kTranslateGroup = 0x1eed90, kSwitchNode = 0x1eee18, kCollisionTrigger = 0x1eee58, kAnimTransform = 0x1eee70, kPointerNode = 0x1eee8c
     };
+    const RegVar stackEntry{call, s1}; // s1, role 1
+    const RegVar tdStackPage{call, s2}; // s2, role 1
+    const RegVar jumpTablePage{call, s3}; // s3, role 1
     const RegVar currentNode{call, s0}; // s0
     uint32_t curStack = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t tdStackHigh = call.reg(s2); // what s2 holds (a resume re-enters here)
@@ -914,10 +924,10 @@ TMB_ROUTINE(0x1eec98, "tdTraverse__FP8_fvectorP9_tdResult", calls, none)
     }
     call.open64(0x70, {{s4, 0x50}, {ra, 0x60}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}});
     call.move(s4, a1);
-    call.leave(s3, 0x4f0000);
-    jumpTableHigh = call.reg(s3);
-    call.leave(s2, 0x750000);
-    tdStackHigh = call.reg(s2);
+    jumpTablePage = 0x4f0000;
+    jumpTableHigh = jumpTablePage;
+    tdStackPage = 0x750000;
+    tdStackHigh = tdStackPage;
     goto afterTdPush3;
 nextFromSp:
     nextNode2 = as<TdTraverseFrame>(call.sp())->nextNode;
@@ -959,13 +969,13 @@ sphereGroup:
     // type: a2 hiergroup
     childCount2 = as<hiergroup>(call.reg(a2))->childCount;
     call.leave(v0, childCount2);
-    call.leave(s1, tdStackHigh - 0x7b40);
-    curStack = call.reg(s1);
+    stackEntry = tdStackHigh - 0x7b40;
+    curStack = stackEntry;
     if (wide(childCount2) == 0)
         goto afterTdPush3;
     f[12] = std::bit_cast<uint32_t>(as<hiergroup>(node)->radius);
     f[13] = std::bit_cast<uint32_t>(as<hiergroup>(node)->radiusSq);
-    if (call.callGuest(8, kTdSphereTest, kAfterTdSphereTest, {argIn(a0, node + 0x10), argIn64(a1, call.reg64(s1))})) return;
+    if (call.callGuest(8, kTdSphereTest, kAfterTdSphereTest, {argIn(a0, node + 0x10), argIn64(a1, stackEntry.full())})) return;
 afterTdSphereTest:
     call.leave(a0, tdStackHigh - 0x7b40);
     if (call.reg64(v0) == 0)
@@ -999,7 +1009,7 @@ afterTdSphereTest:
         goto nextFromSp;
     }
     {
-        const uint64_t tdCurStack = call.reg64(s1);
+        const uint64_t tdCurStack = stackEntry.full();
         const uint32_t nodePlus36 = node + 0x24;
         const uint32_t animInst = std::bit_cast<uint32_t>(as<TdCurStack>(static_cast<uint32_t>(tdCurStack))->animInst);
         if (call.callGuest(8, kTdPush, kAfterTdPush1, {argIn(a0, nodePlus36), argIn64(a1, tdCurStack), argIn(a3, animInst)})) return;

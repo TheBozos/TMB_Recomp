@@ -16,6 +16,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from tmb_decomp_regvars import routines, top, leave_stmt, leave64_stmt  # noqa: E402
 
 SAVED = ['s0', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 'fp']
+# --volatile: the registers a call clobbers. A line that calls out (callGuest, callSite, jumpGuest, or hands `call` to
+# a helper) ends the role like a write does (it is listed as a write, `(call)`), and role 0 (the value on entry: an
+# argument) may be named.
+VOLATILE = ['v0', 'v1', 'a0', 'a1', 'a2', 'a3', 't0', 't1', 't2', 't3', 't4', 't5', 't6', 't7', 't8', 't9', 'at']
+CALLS = re.compile(r'\bcall\.(?:callGuest|callSite|jumpGuest|jumpSite)\(|\bcallSite\(|[(,]\s*call\s*[,)]')
+TOKENS = SAVED
 USING = 'using tmb::decomp::RegVar;'
 
 
@@ -35,6 +41,8 @@ def write_kind(code, tok):
 
 
 def any_write(code, tok):
+    if TOKENS is VOLATILE and CALLS.search(code):
+        return True
     return re.search(r'\bcall\.(?:leave|leave64|move|leaveQuad|leaveCopy)\(\s*%s\s*,' % re.escape(tok), code)
 
 
@@ -55,21 +63,42 @@ def process(path, spec, listing, out, stats):
     changed = False
     for addr, name, a, b in reversed(list(routines(lines))):
         code = '\n'.join(l.split('//')[0] for l in lines[a:b])
-        for tok in SAVED:
+        for tok in TOKENS:
             if re.search(r'const RegVar \w+\{call, %s\}' % tok, code):
                 continue
             if not re.search(r'\bcall\.reg(?:64)?\(%s\)' % tok, code):
                 continue
             at, writes, reads = scan(lines, a, b, tok)
-            if reads < 2:
+            if reads < (1 if TOKENS is VOLATILE else 2):
+                continue
+            # the token must name the register where the RegVars are declared: a routine enum at its top, or the
+            # namespace one (then not redeclared further down)
+            decl_re = re.compile(r'\b%s\s*=\s*\d' % tok)
+            head = '\n'.join(l.split('//')[0] for l in lines[a:at + 1])
+            rest = '\n'.join(l.split('//')[0] for l in lines[at + 1:b])
+            if not decl_re.search(head) and decl_re.search(rest):
                 continue
             if listing:
                 out.write('== %s|%s|%s|%s|writes=%d|reads=%d\n' % (os.path.basename(path), addr, name, tok, len(writes),
                                                                   reads))
-                for i, w in enumerate(writes):
-                    out.write('   k=%d line %d: %s\n' % (i + 1, w + 1, lines[w].strip()[:150]))
+                # the roles that have reads (by the text rule), with the lines reading them
+                rd = {}
+                role = 0
+                rr = re.compile(r'\bcall\.reg(?:64)?\(%s\)' % tok)
+                for k in range(at + 1, b):
+                    c = lines[k].split('//')[0]
+                    if rr.search(c):
+                        rd.setdefault(role, []).append(k + 1)
+                    if k in writes:
+                        role += 1
+                for r in sorted(rd):
+                    w = writes[r - 1] if r else None
+                    out.write('   k=%d %s -> reads at %s\n' % (
+                        r, 'entry' if w is None else 'line %d: %s' % (w + 1, lines[w].strip()[:140]),
+                        ','.join(map(str, rd[r]))))
                 continue
-            names = {k: spec[(addr, tok, k)] for k in range(len(writes) + 1) if (addr, tok, k) in spec}
+            names = {k: spec[(addr, tok, k)] for k in range(len(writes) + 1) if (addr, tok, k) in spec and
+                     (k or TOKENS is VOLATILE)}
             if not names:
                 continue
             used = set(re.findall(r'[A-Za-z_]\w*', code))
@@ -124,6 +153,9 @@ if __name__ == '__main__':
     os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
     args = sys.argv[1:]
     out = None
+    if '--volatile' in args:
+        args.remove('--volatile')
+        TOKENS = VOLATILE
     if '--list' in args:
         k = args.index('--list')
         out = open(args[k + 1], 'w', encoding='utf-8')

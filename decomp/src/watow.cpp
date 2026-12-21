@@ -404,6 +404,7 @@ TMB_ROUTINE(0x1b0b40, "UpdateFalling__10WaterTower", calls, none)
     {
         kDispatchHit = 0x142d98, kBoundFAngle = 0x1bffc8, kMathfAddVector = 0x1daef0, kMathfRotMatrixRPH = 0x1db230, kMathfSetFVector = 0x1dc008, kSmoothEasyIn = 0x1ee1c8, kMemset21d0b8 = 0x21d0b8, kAfterClear = 0x1b0b70, kAfterSmoothEasyIn1 = 0x1b0b8c, kAfterSmoothEasyIn2 = 0x1b0ba4, kAfterMathfAddVector = 0x1b0bbc, kAfterBoundFAngle1 = 0x1b0bc8, kAfterBoundFAngle2 = 0x1b0bd4, kAfterBoundFAngle3 = 0x1b0be0, kAfterMathfRotMatrixRPH = 0x1b0bf0, kAfterMathfSetFVector = 0x1b0c70, kAfterDispatchHit1 = 0x1b0c94, kAfterDispatchHit2 = 0x1b0cb8, kAfterDispatchHit3 = 0x1b0cdc, kAfterDispatchHit4 = 0x1b0cfc, kAfterDispatchHit5 = 0x1b0d14
     };
+    const RegVar thisTower{call, s0}; // s0, role 1
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -452,8 +453,8 @@ TMB_ROUTINE(0x1b0b40, "UpdateFalling__10WaterTower", calls, none)
         call.leave64(a0, destination);
         call.leave(a1, 0);
         call.leave(a2, 0x10);
-        call.leave64(s0, selfArg);
-        self = call.reg(s0);
+        thisTower.setFull(selfArg);
+        self = thisTower;
         call.leave(s1, spinAt);
     }
     if (call.callGuest(8, kMemset21d0b8, kAfterClear)) return;

@@ -82,6 +82,7 @@ TMB_ROUTINE(0x1ee8d8, "strFileOpen__FP7StrFilePc", calls, none)
     {
         kFileCdSearchFile = 0x1c3148, kSceCdDiskReady = 0x2124b8, kSceCdStInit = 0x213070, kSceCdStStart = 0x2130a0, kPrintf = 0x21d1c8, kSprintf = 0x21d6f0, kStrlen = 0x21dde4, kSceSifInitIopHeap = 0x2279c0, kSceSifAllocIopHeap = 0x227a48, kAfterStrlen = 0x1ee910, kAfterSprintf = 0x1ee9c4, kAfterSceSifInitIopHeap = 0x1ee9d8, kAfterSceCdDiskReady = 0x1ee9e8, kAfterSceSifAllocIopHeap = 0x1ee9fc, kAfterSceCdStInit = 0x1eea18, kAfterFileCdSearchFile = 0x1eea24, kAfterPrintf = 0x1eea3c, kAfterSceCdStStart = 0x1eea60, kNextChar = 0x1ee938, kInitIopHeap = 0x1ee9d0, kNotSlash = 0x1ee95c, kCharDone = 0x1ee980, kEmptyName = 0x1ee998, kTerminate = 0x1ee9b0, kAllocIopBuf = 0x1ee9f4, kFound = 0x1eea44, kFinish = 0x1eea64
     };
+    const RegVar fileName{call, s2}; // s2, role 1
     const RegVar nameBuffer{call, a3}; // a3
     const RegVar nameOut{call, s0}; // s0
     uint32_t outIndex = nameOut; // what s0 holds (a resume re-enters here)
@@ -148,8 +149,8 @@ TMB_ROUTINE(0x1ee8d8, "strFileOpen__FP7StrFilePc", calls, none)
             nameOut = 0;
             outIndex = nameOut;
             call.leave64(s1, strFileArg);
-            call.leave64(s2, nameArg);
-            nameArgSaved = call.reg(s2);
+            fileName.setFull(nameArg);
+            nameArgSaved = fileName;
         }
     }
     if (call.callGuest(8, kStrlen, kAfterStrlen)) return;
@@ -311,6 +312,7 @@ TMB_ROUTINE(0x1eea80, "strFileClose__FP7StrFile", calls, none)
     {
         kSceCdStStop = 0x213138, kSceSifFreeIopHeap = 0x227ab8, kAfterSceCdStStop = 0x1eea94, kAfterSceSifFreeIopHeap = 0x1eea9c
     };
+    const RegVar thisStrFile{call, s0}; // s0, role 1
     uint32_t strFile = call.reg(s0); // what s0 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x20, {{s0, 0}, {ra, 0x10}}); };
     switch (call.from)
@@ -325,8 +327,8 @@ TMB_ROUTINE(0x1eea80, "strFileClose__FP7StrFile", calls, none)
         return;
     }
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
-    call.move(s0, a0);
-    strFile = call.reg(s0);
+    thisStrFile.setFull(call.reg64(a0));
+    strFile = thisStrFile;
     if (call.callGuest(8, kSceCdStStop, kAfterSceCdStStop)) return;
 afterSceCdStStop:
     if (call.callGuest(8, kSceSifFreeIopHeap, kAfterSceSifFreeIopHeap, {argIn(a0, as<Infile>(strFile)->iopBuf)})) return;

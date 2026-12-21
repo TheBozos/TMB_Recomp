@@ -69,6 +69,9 @@ TMB_ROUTINE(0x1fb9f0, "texmActivateTextureAsm", calls, none)
     {
         kMipLoop = 0x1fbab4, kMipNext = 0x1fbb0c, kMipsResident = 0x1fba94, kSlotSearch = 0x1fbc34, kSkip = 0x1fba20, kDisplayBuffer = 0x1fba28, kActivate = 0x1fba54, kResidentMarked = 0x1fba84, kMipSlotTaken = 0x1fbad4, kMipResident = 0x1fbb3c, kMarkUsed = 0x1fbb64, kNotResident = 0x1fbb8c, kSlotTaken = 0x1fbba4, kTakeSlot = 0x1fbbec, kSlotUsed = 0x1fbc4c, kSlotNext = 0x1fbc64, kSlotFound = 0x1fbc6c, kSlotFreed = 0x1fbcac
     };
+    const RegVar entryAge{call, s2}; // s2, role 1
+    const RegVar slotsRemaining{call, s3}; // s3, role 1,2
+    const RegVar victimSlot{call, s3}; // s3, role 3
     const RegVar tex0Qword{call, a1}; // a1
     const RegVar dmaPacket{call, a2}; // a2
     const RegVar hierScratch{call, s0}; // s0
@@ -507,18 +510,18 @@ takeSlot:
         call.leave(t2, 0x0u);
         call.leave(t3, binOffset);
         slotUseCounter = useCounter3;
-        call.leave(s3, texAllBins);
+        slotsRemaining = texAllBins;
         call.leave(t8, 0x0u);
         call.leave(t9, bankSlots2);
     }
 slotSearch:
     {
         lastUse = as<TexBinE>(call.reg(t9))->lastUse;
-        const uint32_t slotsLeft = call.reg(s3) - 0x1;
+        const uint32_t slotsLeft = slotsRemaining - 0x1;
         const uint32_t slotAge = slotUseCounter - lastUse;
         call.leave(v1, lastUse);
-        call.leave(s2, slotAge);
-        call.leave(s3, slotsLeft);
+        entryAge = slotAge;
+        slotsRemaining = slotsLeft;
     }
     if (wide(lastUse) == 0)
     {
@@ -527,16 +530,16 @@ slotSearch:
     else
     {
     slotUsed:
-        call.leave(v1, static_cast<int64_t>(call.reg64(a3)) < static_cast<int64_t>(call.reg64(s2)));
+        call.leave(v1, static_cast<int64_t>(call.reg64(a3)) < static_cast<int64_t>(entryAge.full()));
         call.leave(t9, call.reg(t9) + 8);
         call.leave(t8, call.reg(t8) + 1);
         if (call.reg64(v1) != 0)
         {
             call.leave(t2, call.reg(t8) - 0x1);
-            call.leave(a3, call.reg(s2) + 0);
+            call.leave(a3, entryAge + 0);
         }
     slotNext:
-        if (static_cast<int64_t>(call.reg64(s3)) > 0) { if (call.checkpoint(32, kSlotSearch)) { return; } goto slotSearch; }
+        if (static_cast<int64_t>(slotsRemaining.full()) > 0) { if (call.checkpoint(32, kSlotSearch)) { return; } goto slotSearch; }
     }
 slotFound:
     // type: s0 HierScratchpad
@@ -550,7 +553,7 @@ slotFound:
         call.leave64(a3, textureId);
         call.leave(t2, slotOffset3);
         call.leave(s2, 0x7fff);
-        call.leave(s3, texBinE);
+        victimSlot = texBinE;
         call.leave(t8, savedT8);
     }
     if (textureId != 0)
@@ -566,11 +569,11 @@ slotFreed:
     {
         const uint32_t slot3 = call.reg(t2) >> 3;
         as<TexInfo>(call.reg(t7))->slot = slot3;
-        const uint64_t vramBase = static_cast<uint64_t>(static_cast<int16_t>(as<TexBinE>(call.reg(s3))->vramBase));
+        const uint64_t vramBase = static_cast<uint64_t>(static_cast<int16_t>(as<TexBinE>(victimSlot)->vramBase));
         // type: t7 TexInfo
         const uint64_t vramBase2 = static_cast<uint64_t>(static_cast<int16_t>(as<TexInfo>(call.reg(t7))->vramBase));
         const uint64_t vramLow2 = 0x3fffull & vramBase;
-        as<TexBinE>(call.reg(s3))->textureId = call.reg(a0);
+        as<TexBinE>(victimSlot)->textureId = call.reg(a0);
         const uint64_t vramFlags2 = static_cast<uint64_t>(static_cast<int16_t>(as<TexInfo>(call.reg(t7))->vramFlags));
         const uint64_t vramHigh = vramBase2 & 0xffffffffffffc000ull;
         // type: s0 HierScratchpad

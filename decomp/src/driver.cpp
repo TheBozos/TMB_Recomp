@@ -4982,12 +4982,12 @@ afterHdLosTest:
         afterMulVec:
             {
                 const uint32_t vehicle8 = as<Driver>(driverSaved)->vehicle;
-                const uint64_t s2Value2 = call.reg64(s2);
+                const uint64_t result2 = call.reg64(s2);
                 const uint32_t out2 = driverSaved + 0x140;
                 const uint32_t vector4 = vehicle8 + 0xd0;
                 call.leave(a0, vector4);
                 call.leave(a1, out2);
-                call.leave64(a2, s2Value2);
+                call.leave64(a2, result2);
             }
             if (call.callGuest(8, kMulVec, kAfterMulVec2))
                 return;
@@ -5457,8 +5457,8 @@ afterBoundFAngle2:
             {
                 const uint32_t vehicle6 = as<Driver>(driverSaved)->vehicle;
                 const uint64_t a1Value6 = call.reg64(sp);
-                const uint32_t a0Value5 = vehicle6 + 0x1d0;
-                call.leave(a0, a0Value5);
+                const uint32_t from4 = vehicle6 + 0x1d0;
+                call.leave(a0, from4);
                 call.leave64(a1, a1Value6);
             }
             if (call.callGuest(8, kMathfManhatDist2D, kAfterMathfManhatDist2D))

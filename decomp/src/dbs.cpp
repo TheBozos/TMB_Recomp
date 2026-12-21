@@ -1155,12 +1155,12 @@ TMB_ROUTINE(0x1c0300, "dbsTraverse__FPP9_hierheadPFP9_hierheadP8_fvectorPA3_f_vP
     {
         sdata->dbsStackIdx = 0;
         const uint64_t a0Value7 = call.reg64(a0);
-        const uint32_t s0Value4 = call.sp() + offsetof(DbsTraverseFrame, rootMatrix);
+        const uint32_t matrix2 = call.sp() + offsetof(DbsTraverseFrame, rootMatrix);
         const uint64_t a1Value3 = call.reg64(a1);
         const uint64_t a2Value11 = call.reg64(a2);
         hierLink = static_cast<uint32_t>(a2Value11);
-        call.leave(a0, s0Value4);
-        call.leave(s0, s0Value4);
+        call.leave(a0, matrix2);
+        call.leave(s0, matrix2);
         call.leave64(s1, a2Value11);
         call.leave64(s2, a0Value7);
         call.leave64(s5, a1Value3);
@@ -2026,7 +2026,7 @@ opcode30:
 afterMathfUnitMatrix2:
     {
         offsetX2 = std::bit_cast<uint32_t>(as<hierscale>(hierLink)->scaleX);
-        const uint64_t s4Value3 = call.reg64(s4);
+        const uint64_t source2 = call.reg64(s4);
         positionX3 = as<DbsTraverseFrame>(call.sp())->positionX;
         as<DbsTraverseFrame>(call.sp())->offsetX = offsetX2;
         positionY3 = as<DbsTraverseFrame>(call.sp())->positionY;
@@ -2066,7 +2066,7 @@ afterMathfUnitMatrix2:
             f[5] = quotient3;
         }
         call.leave(at, 0x3f800000);
-        if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix5, {argIn(a0, anglesPtr), argIn64(a1, s4Value3)})) return;
+        if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix5, {argIn(a0, anglesPtr), argIn64(a1, source2)})) return;
     }
 afterMathfCopyMatrix5:
     if (call.callGuest(8, kMathfMulMatrix3x3, kAfterMathfMulMatrix3x3, {argIn(a2, as<DbsTraverseFrame>(call.sp())->anglesPtr), argIn64(a0, call.reg64(s4)), argIn64(a1, call.reg64(s6))})) return;

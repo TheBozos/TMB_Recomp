@@ -1892,7 +1892,7 @@ listed:
             const uint32_t s0Value = helicopters + 0x620 + v0Value;
             const uint32_t model = as<Helicopter>(heli)->model;
             const uint32_t epNode2 = call.read<uint32_t>(s0Value);
-            const uint64_t s4Value = call.reg64(s4);
+            const uint64_t interactive = call.reg64(s4);
             as<HierCsPool>(model)->drawMe = static_cast<uint8_t>(call.reg(s5));
             as<HierCsPool>(model)->epNode = epNode2;
             const uint32_t model2 = as<Helicopter>(heli)->model;
@@ -1903,7 +1903,7 @@ listed:
             call.leave(v1, epNode2);
             call.leave(a0, interactives);
             call.leave(a1, 4);
-            call.leave64(a2, s4Value);
+            call.leave64(a2, interactive);
             call.leave(a3, modelPlus162);
             call.leave(s0, s0Value);
             slot = call.reg(s0);

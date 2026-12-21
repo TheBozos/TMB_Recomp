@@ -133,7 +133,7 @@ TMB_ROUTINE(0x1bdde8, "animationCalculatePlayTime__FR11_animHandle", leaf, v0)
     }
 }
 
-// animationLoop(_animHandle &, bool)
+// void animationLoop(_animHandle &animHandle, bool loop)
 TMB_ROUTINE(0x1be2c0, "animationLoop__FR11_animHandleb", leaf, v0)
 {
     const uint32_t animHandle = call.arg(0);
@@ -225,7 +225,7 @@ TMB_ROUTINE(0x1be628, "animationGetLastFrame__FR11_animHandle", leaf, v0)
     }
 }
 
-// animationIsRunning(_animHandle &)
+// int animationIsRunning(_animHandle &animHandle)
 TMB_ROUTINE(0x1be660, "animationIsRunning__FR11_animHandle", leaf, v0)
 {
     const uint32_t animHandle = call.arg(0);

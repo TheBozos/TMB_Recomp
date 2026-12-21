@@ -38,6 +38,7 @@ using tmb::decomp::as;
 using tmb::decomp::wide;
 using tmb::decomp::records::Vehicle;
 
+// void HighwayDirector::setTrafficDensity(float density)
 // setTrafficDensity__15HighwayDirectorf
 TMB_ROUTINE(0x18d768, "setTrafficDensity__15HighwayDirectorf", leaf, none)
 {

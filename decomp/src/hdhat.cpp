@@ -1029,13 +1029,13 @@ item:
         const uint64_t v0Value4 = v0Value3 | a0Value2;
         as<HdCurStack>(hdCurStack)->animInst = 0;
         const uint64_t nodeFields3 = v0Value4 & 0xfffffffff800ffffull;
-        const uint32_t a0Value3 = call.reg(fp) - 0x3390;
+        const uint32_t matrix = call.reg(fp) - 0x3390;
         as<HdCurStack>(hdCurStack)->nodeFields = nodeFields3;
         // type: s0 HdCurStack
         as<HdCurStack>(hdCurStack)->matrixIndex = 0;
         call.leave64(v0, nodeFields3);
         call.leave64(v1, v1Value5);
-        call.leave(a0, a0Value3);
+        call.leave(a0, matrix);
         call.leave64(a1, 0xfffffffff800ffffull);
         call.leave(s2, 0);
         nodeIndex = call.reg(s2);
@@ -1268,12 +1268,12 @@ endTurned:
             const uint32_t a0Value7 = call.reg(fp) - 0x3390;
             const uint32_t v0Value14 = hdMatIdx_4fbec42 << 6;
             const uint32_t a1Value4 = a0Value7 - 0x40;
-            const uint32_t a1Value5 = v0Value14 + a1Value4;
-            const uint32_t a0Value8 = v0Value14 + a0Value7;
-            const uint64_t s4Value2 = call.reg64(s4);
+            const uint32_t lhs = v0Value14 + a1Value4;
+            const uint32_t product2 = v0Value14 + a0Value7;
+            const uint64_t rhs3 = call.reg64(s4);
             sdata->hdMatIdx_4fbec4 = hdMatIdx_4fbec42;
             call.leave(v0, v0Value14);
-            if (call.callGuest(8, kMathfMulMatrix3x3, kMatrixStacked, {argIn(a0, a0Value8), argIn(a1, a1Value5), argIn64(a2, s4Value2)})) return;
+            if (call.callGuest(8, kMathfMulMatrix3x3, kMatrixStacked, {argIn(a0, product2), argIn(a1, lhs), argIn64(a2, rhs3)})) return;
         }
     }
 matrixStacked:
@@ -1929,12 +1929,12 @@ endTurned:
             const uint32_t v0Value6 = call.reg(s7) - 0x3390;
             const uint32_t a0Value4 = hdMatIdx_4fbec42 << 6;
             const uint32_t a1Value2 = matrixIndex << 6;
-            const uint32_t a0Value5 = a0Value4 + v0Value6;
-            const uint32_t a1Value3 = a1Value2 + v0Value6;
-            const uint64_t s3Value3 = call.reg64(s3);
+            const uint32_t product = a0Value4 + v0Value6;
+            const uint32_t lhs = a1Value2 + v0Value6;
+            const uint64_t rhs = call.reg64(s3);
             sdata->hdMatIdx_4fbec4 = hdMatIdx_4fbec42;
             call.leave(v0, v0Value6);
-            if (call.callGuest(8, kMathfMulMatrix3x3, kMatrixStacked, {argIn(a0, a0Value5), argIn(a1, a1Value3), argIn64(a2, s3Value3)})) return;
+            if (call.callGuest(8, kMathfMulMatrix3x3, kMatrixStacked, {argIn(a0, product), argIn(a1, lhs), argIn64(a2, rhs)})) return;
         }
     }
 matrixStacked:
@@ -2329,9 +2329,9 @@ hit:
     {
         const uint32_t s1Value = call.reg(s5) << 4;
         const uint32_t s0Value2 = s1Value + 0x30;
-        const uint32_t s0Value3 = hiercollisionvolume2Saved + s0Value2;
-        call.leave(a1, s0Value3);
-        call.leave(s0, s0Value3);
+        const uint32_t rhs = hiercollisionvolume2Saved + s0Value2;
+        call.leave(a1, rhs);
+        call.leave(s0, rhs);
         call.leave(s1, s1Value);
         endCopy = call.reg(s1);
     }
@@ -2359,8 +2359,8 @@ hitDistance:
     if (call.callGuest(8, kMathfMulTransVec, kNormalTurned)) return;
 normalTurned:
     {
-        const uint64_t s0Value5 = call.reg64(s0);
-        if (call.callGuest(8, kMathfDotProduct, kSlope, {argIn64(a0, s0Value5), argIn(a1, sym::hdRayDir.address)})) return;
+        const uint64_t lhs3 = call.reg64(s0);
+        if (call.callGuest(8, kMathfDotProduct, kSlope, {argIn64(a0, lhs3), argIn(a1, sym::hdRayDir.address)})) return;
     }
 slope:
     f[20] = f[0];
@@ -2809,12 +2809,12 @@ endTurned:
             const uint32_t matrixIndex2 = as<HdCurStack>(hdCurStack)->matrixIndex;
             const uint32_t a0Value2 = hdMatIdx_4fbec42 << 6;
             const uint32_t a1Value2 = matrixIndex2 << 6;
-            const uint32_t a1Value3 = a1Value2 + sym::hdMatStack_53cc70.address;
-            const uint32_t a0Value3 = a0Value2 + sym::hdMatStack_53cc70.address;
-            const uint64_t s3Value2 = call.reg64(s3);
+            const uint32_t lhs = a1Value2 + sym::hdMatStack_53cc70.address;
+            const uint32_t product = a0Value2 + sym::hdMatStack_53cc70.address;
+            const uint64_t rhs = call.reg64(s3);
             sdata->hdMatIdx_4fbec4 = hdMatIdx_4fbec42;
             call.leave(v0, sym::hdMatStack_53cc70.address);
-            if (call.callGuest(8, kMathfMulMatrix3x3, kMatrixStacked, {argIn(a0, a0Value3), argIn(a1, a1Value3), argIn64(a2, s3Value2)})) return;
+            if (call.callGuest(8, kMathfMulMatrix3x3, kMatrixStacked, {argIn(a0, product), argIn(a1, lhs), argIn64(a2, rhs)})) return;
         }
     }
 matrixStacked:

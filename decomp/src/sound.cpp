@@ -246,6 +246,7 @@ TMB_ROUTINE(0x176568, "setACUnitDestroyed__16PrisonLevelSoundi", leaf, none)
 
 }
 
+// int FireSound::initFireSound(float posX, float posY, float posZ, int innerRange, int outerRange)
 // initFireSound__9FireSoundfffii
 TMB_ROUTINE(0x179290, "initFireSound__9FireSoundfffii", leaf, v0)
 {
@@ -1831,7 +1832,7 @@ TMB_ROUTINE(0x17a510, "terminateFanSound__15RooftopFanSound", calls, none)
 TMB_RESUMES(0x17a510, 0x17a528u, 0x17a534u);
 TMB_WAITS(0x17a510);
 
-// void ShellSound::playShellSFXSound(int sound): stopShellMusic(this) first for sound 13; then
+// void ShellSound::playShellSFXSound(int soundId): stopShellMusic(this) first for sound 13; then
 // snd_PlaySoundVolPanPMPB_A(gShellSFXBank, sound, 0x400, 0, 0, 0) (jumped to). s0 the sound.
 TMB_ROUTINE(0x179720, "playShellSFXSound__10ShellSoundi", calls, none)
 {
@@ -2219,9 +2220,9 @@ TMB_ROUTINE(0x17c9f8, "triggerDumpSpecialLaunchSound__13LauncherSoundP7Vehicle",
 TMB_RESUMES(0x17c9f8, 0x17ca28u, 0x17ca4cu);
 TMB_WAITS(0x17c9f8);
 
-// void PhoneSound::initPhoneSound(int i, float x, float y, float z): phone i's word at +4i cleared, its +0x28 + 4i
-// set to 1, its position at +0x60 + 16i (x, y, z at +0, +4, +8); +0x50 and +0x54 = timerGetFieldCount(); +0x58
-// cleared. s0 this.
+// void PhoneSound::initPhoneSound(int index, float posX, float posY, float posZ): phone i's word at +4i cleared, its
+// +0x28 + 4i set to 1, its position at +0x60 + 16i (x, y, z at +0, +4, +8); +0x50 and +0x54 = timerGetFieldCount();
+// +0x58 cleared. s0 this.
 TMB_ROUTINE(0x1765a8, "initPhoneSound__10PhoneSoundifff", calls, none)
 {
     using namespace soundJ_reg;
@@ -7595,11 +7596,12 @@ TMB_ROUTINE(0x172408, "updateAxleSmashing__12VehicleSoundiii", calls, none)
 TMB_RESUMES(0x172408, 0x17243cu, 0x172480u, 0x172488u, 0x17249cu, 0x1724acu);
 TMB_WAITS(0x172408);
 
-// void SFXStreamingSound::initSFXStreamingSound(char *name, float x, float y, float z, int a, int b, int c, int d,
-// int e): the position (+0x30..+0x38) and settings (+0x18 a, +0x1c b, +0x20 c, +0x10 d, +0x5c e) stored, +0x40 = 4,
-// +0x14 = -1; then the file's path is built at sp (the 6 bytes at 0x4faf68, strncat name and the suffix at 0x4faf70,
-// 40 bytes each) and searched with fileCdSearchFile(sp + 0x30, path); a missing file prints three messages (0x4eaa50,
-// the path, 0x4faf60) and Exit(-1)s. +0x4 = the file's first word (sp + 0x30); +0x0, +0x50, +0x54 cleared.
+// void SFXStreamingSound::initSFXStreamingSound(char *name, float posX, float posY, float posZ, int range, int
+// mixInner, int mixOuter, int priority, int kind): the position (+0x30..+0x38) and settings (+0x18 a, +0x1c b, +0x20
+// c, +0x10 d, +0x5c e) stored, +0x40 = 4, +0x14 = -1; then the file's path is built at sp (the 6 bytes at 0x4faf68,
+// strncat name and the suffix at 0x4faf70, 40 bytes each) and searched with fileCdSearchFile(sp + 0x30, path); a
+// missing file prints three messages (0x4eaa50, the path, 0x4faf60) and Exit(-1)s. +0x4 = the file's first word (sp +
+// 0x30); +0x0, +0x50, +0x54 cleared.
 TMB_ROUTINE(0x184bb8, "initSFXStreamingSound__17SFXStreamingSoundPcfffiiiii", calls, none)
 {
     uint64_t searchFile;
@@ -16380,15 +16382,15 @@ restore:
 TMB_RESUMES(0x17e218, 0x17e240u, 0x17e284u, 0x17e294u, 0x17e2a4u, 0x17e2b4u, 0x17e2bcu, 0x17e2dcu, 0x17e300u, 0x17e31cu, 0x17e338u, 0x17e344u, 0x17e38cu, 0x17e39cu, 0x17e3acu, 0x17e3bcu, 0x17e3c4u, 0x17e3e4u, 0x17e408u, 0x17e424u, 0x17e440u);
 TMB_WAITS(0x17e218);
 
-// void AnimationSound::startAnimationSound(Vehicle *car, _animHandle handle, int sound): the 12-byte handle (at
-// a2) is copied to sp+0x0 (ldl/ldr/sdl/sdr). For a car with this->+0x4c (the vehicle) and `sound` set, the vehicle
-// alive (+0x3f4 > 0), not of state 3 (+0x580) and either +0x20bc set or a player (+0x580 1), and the handle's second
-// word set: +0x10 = 1, +0x48 = (word 0)->+0x4 + 4 * (short) ((word 1)->+0x4)->+0x12, the handle copied to +0x3c..
-// +0x47, +0x50 = the car kind's (+0x20a8) articulation table (0x20 gChargerWeapArtic, 0x40 gTaxiWeapArtic, 0x60
-// gCopSUVWeapArtic, 0x80 gSpectreWeapArtic, 0xa0 gDerbyCarWeapArtic, 0xc0 gSweetToothWeapArtic, 0xe0
-// gPreacherWeapArtic, 0x100 gTowTruckWeapArtic, 0x120 gHearseWeapArtic, 0x140 gMrGrimWeapArtic, 0x160
-// gAxleWeapArtic, 0x180 gTankCarWeapArtic, 0x1a0 gSemiWeapArtic, 0x1c0 gRockLoaderWeapArtic, 0x1e0
-// gMinionWeapArtic; other kinds leave it), +0x8 = sound, +0x4 = -2. t0 this, t1 car, t2 sound, v1 the vehicle.
+// void AnimationSound::startAnimationSound(Vehicle *vehicle, _animHandle animHandle, int soundId): the 12-byte handle
+// (at a2) is copied to sp+0x0 (ldl/ldr/sdl/sdr). For a car with this->+0x4c (the vehicle) and `sound` set, the
+// vehicle alive (+0x3f4 > 0), not of state 3 (+0x580) and either +0x20bc set or a player (+0x580 1), and the handle's
+// second word set: +0x10 = 1, +0x48 = (word 0)->+0x4 + 4 * (short) ((word 1)->+0x4)->+0x12, the handle copied to
+// +0x3c.. +0x47, +0x50 = the car kind's (+0x20a8) articulation table (0x20 gChargerWeapArtic, 0x40 gTaxiWeapArtic,
+// 0x60 gCopSUVWeapArtic, 0x80 gSpectreWeapArtic, 0xa0 gDerbyCarWeapArtic, 0xc0 gSweetToothWeapArtic, 0xe0
+// gPreacherWeapArtic, 0x100 gTowTruckWeapArtic, 0x120 gHearseWeapArtic, 0x140 gMrGrimWeapArtic, 0x160 gAxleWeapArtic,
+// 0x180 gTankCarWeapArtic, 0x1a0 gSemiWeapArtic, 0x1c0 gRockLoaderWeapArtic, 0x1e0 gMinionWeapArtic; other kinds
+// leave it), +0x8 = sound, +0x4 = -2. t0 this, t1 car, t2 sound, v1 the vehicle.
 TMB_ROUTINE(0x16a188, "startAnimationSound__14AnimationSoundP7VehicleG11_animHandlei", leaf, none)
 {
     uint32_t health;

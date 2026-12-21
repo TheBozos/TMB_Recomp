@@ -1747,9 +1747,9 @@ normalized:
         goto brakeOn;
     {
         const uint32_t cs3 = as<FodderDriver>(fodderDriverSaved)->cs;
-        const uint64_t a0Value3 = call.reg64(sp);
+        const uint64_t lhs2 = call.reg64(sp);
         const uint32_t cs3Plus32 = cs3 + 0x20;
-        if (call.callGuest(8, kMathfDotProduct, kSide, {argIn64(a0, a0Value3), argIn(a1, cs3Plus32)})) return;
+        if (call.callGuest(8, kMathfDotProduct, kSide, {argIn64(a0, lhs2), argIn(a1, cs3Plus32)})) return;
     }
 side:
     // type: s2 Vehicle 0x584
@@ -2217,11 +2217,11 @@ offset:
     {
         const uint32_t vehicle2 = as<FodderDriver>(fodderDriver2Saved)->vehicle;
         // type: vehicle2 Vehicle
-        const uint64_t a1Value3 = call.reg64(sp);
+        const uint64_t rhs = call.reg64(sp);
         const uint32_t cs3 = as<Vehicle>(vehicle2)->cs;
         const uint32_t cs3Plus32 = cs3 + 0x20;
         call.leave(v0, vehicle2);
-        if (call.callGuest(8, kMathfDotProduct, kAcross, {argIn(a0, cs3Plus32), argIn64(a1, a1Value3)})) return;
+        if (call.callGuest(8, kMathfDotProduct, kAcross, {argIn(a0, cs3Plus32), argIn64(a1, rhs)})) return;
     }
 across:
     {

@@ -1489,18 +1489,18 @@ afterParticleCreateFx8:
 afterMathfSetFVector2:
     {
         const uint32_t node2 = as<Destructible>(destructible)->node;
-        const uint64_t t0Value = call.reg64(sp);
+        const uint64_t push = call.reg64(sp);
         f[15] = 0x3ca3d70au; // 0.02f
         const uint32_t game4 = sdata->game;
         const uint32_t destructiblePlus48 = destructible + 0x30;
-        const uint32_t a1Value3 = call.read<uint32_t>(node2 + 0x14);
+        const uint32_t hierarchy = call.read<uint32_t>(node2 + 0x14);
         f[12] = f[20];
         f[13] = 0x3f800000u;
         f[14] = 0x3ba3d70au; // 0.005f
         const uint32_t destructiblePlus32 = destructible + 0x20;
         call.leave(at, 0x3f800000);
         call.leave(v0, node2);
-        if (call.callGuest(8, kBlowDebris, kAfterBlowDebris, {argIn(a0, game4), argIn(a1, a1Value3), argIn(a2, destructiblePlus32), argIn(a3, destructiblePlus48), argIn64(t0, t0Value), argIn(t1, 0x168)})) return;
+        if (call.callGuest(8, kBlowDebris, kAfterBlowDebris, {argIn(a0, game4), argIn(a1, hierarchy), argIn(a2, destructiblePlus32), argIn(a3, destructiblePlus48), argIn64(t0, push), argIn(t1, 0x168)})) return;
     }
 afterBlowDebris:
     {

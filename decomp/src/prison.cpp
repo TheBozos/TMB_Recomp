@@ -1452,12 +1452,12 @@ TMB_ROUTINE(0x1580b8, "prisonUpdate__6Prison", calls, none)
     {
         {
             const uint64_t a0Value = call.reg64(a0);
-            const uint32_t a0Value2 = static_cast<uint32_t>(a0Value) + 0x20;
+            const uint32_t animHandle = static_cast<uint32_t>(a0Value) + 0x20;
             const uint32_t s3Value = static_cast<uint32_t>(a0Value) + 0x11c;
             const uint32_t s5Value = static_cast<uint32_t>(a0Value) + 0xd4;
             const uint64_t s4Value2 = a0Value;
             self = static_cast<uint32_t>(s4Value2);
-            call.leave(a0, a0Value2);
+            call.leave(a0, animHandle);
             call.leave(s3, s3Value);
             call.leave64(s4, s4Value2);
             call.leave(s5, s5Value);

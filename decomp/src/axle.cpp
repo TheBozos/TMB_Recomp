@@ -856,8 +856,8 @@ TMB_ROUTINE(0x10e280, "axleUpdate__7Vehicle", calls, none)
     {
         {
             const uint32_t a0Value2 = 0x500000u - 0x3ef8;
-            const uint32_t a0Value3 = call.reg(a1) + a0Value2;
-            if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning1, {argIn(a0, a0Value3)})) return;
+            const uint32_t animHandle2 = call.reg(a1) + a0Value2;
+            if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning1, {argIn(a0, animHandle2)})) return;
         }
     afterAnimationIsRunning1:
         if (call.reg64(v0) != 0)

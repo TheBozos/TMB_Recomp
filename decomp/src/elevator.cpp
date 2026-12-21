@@ -861,8 +861,8 @@ stateRising:
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s4), 0xcu));
     {
         const uint32_t a0Value5 = call.reg(a0) + 0x50;
-        const uint32_t a0Value6 = self + a0Value5;
-        if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning, {argIn(a0, a0Value6)})) return;
+        const uint32_t animHandle3 = self + a0Value5;
+        if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning, {argIn(a0, animHandle3)})) return;
     }
 afterAnimationIsRunning:
     game4 = sdata->game;
@@ -1213,10 +1213,10 @@ TMB_ROUTINE(0x129358, "ElevatorOverload__8Elevatori", calls, none)
     call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(v0)));
     {
         const uint32_t v1Value = call.reg(s0) + 0x50;
-        const uint32_t s2Value = self + v1Value;
+        const uint32_t animHandle2 = self + v1Value;
         call.leave(v1, v1Value);
-        call.leave(a0, s2Value);
-        call.leave(s2, s2Value);
+        call.leave(a0, animHandle2);
+        call.leave(s2, animHandle2);
     }
     if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning1)) return;
 afterAnimationIsRunning1:
@@ -1249,10 +1249,10 @@ afterAnimationPause1:
 checkDrop:
     {
         const uint32_t v0Value2 = call.reg(s0) + 0x80;
-        const uint32_t s2Value2 = self + v0Value2;
+        const uint32_t animHandle3 = self + v0Value2;
         call.leave(v0, v0Value2);
-        call.leave(a0, s2Value2);
-        call.leave(s2, s2Value2);
+        call.leave(a0, animHandle3);
+        call.leave(s2, animHandle3);
     }
     if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning2)) return;
 afterAnimationIsRunning2:

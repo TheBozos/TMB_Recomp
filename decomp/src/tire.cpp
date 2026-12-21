@@ -687,9 +687,9 @@ TMB_ROUTINE(0x18ba10, "tirePlaneNormRotation__7VehicleP8_fvectorT1", calls, none
         self = static_cast<uint32_t>(a0Value2);
         const uint64_t angles = call.reg64(a1);
         fvector = static_cast<uint32_t>(angles);
-        const uint64_t a2Value = call.reg64(a2);
+        const uint64_t direction = call.reg64(a2);
         call.leave64(a0, angles);
-        call.leave64(a1, a2Value);
+        call.leave64(a1, direction);
         call.leave64(s0, angles);
         call.leave64(s1, a0Value2);
     }
@@ -1965,17 +1965,17 @@ rphChosen:
 fixedRotation:
     {
         const uint32_t cs = as<Vehicle>(vehicleSaved)->cs;
-        const uint64_t a1Value = call.reg64(sp);
-        const uint64_t fpValue = call.reg64(fp);
+        const uint64_t lhs = call.reg64(sp);
+        const uint64_t rhs = call.reg64(fp);
         const uint32_t csPlus32 = cs + 0x20;
-        if (call.callGuest(8, kMathfMulMatrix, kHierarchyTurned, {argIn(a0, csPlus32), argIn64(a1, a1Value), argIn64(a2, fpValue)})) return;
+        if (call.callGuest(8, kMathfMulMatrix, kHierarchyTurned, {argIn(a0, csPlus32), argIn64(a1, lhs), argIn64(a2, rhs)})) return;
     }
 hierarchyTurned:
     {
         const uint32_t cs2 = as<Vehicle>(vehicleSaved)->cs;
-        const uint64_t fpValue2 = call.reg64(fp);
+        const uint64_t destination = call.reg64(fp);
         const uint32_t cs2Plus32 = cs2 + 0x20;
-        if (call.callGuest(8, kMathfCopyMatrix, kHierarchyStored, {argIn64(a0, fpValue2), argIn(a1, cs2Plus32)})) return;
+        if (call.callGuest(8, kMathfCopyMatrix, kHierarchyStored, {argIn64(a0, destination), argIn(a1, cs2Plus32)})) return;
     }
 hierarchyStored:
     keepLastRot3 = as<VehicleTireUpdateCarRotationFrame>(call.sp())->keepLastRot;

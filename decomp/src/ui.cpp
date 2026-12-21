@@ -104,8 +104,8 @@ TMB_ROUTINE(0x19deb0, "unBlankSliders__Fi", leaf, v0)
     }
 }
 
-// void setPov(float x, float y, float z): the first view's camera position (viewGetViewCs(0) + 0x10). f20..f22 z, x, y
-// across the call.
+// void setPov(float posX, float posY, float posZ): the first view's camera position (viewGetViewCs(0) + 0x10).
+// f20..f22 z, x, y across the call.
 TMB_ROUTINE(0x18f658, "setPov__Ffff", calls, none)
 {
     enum
@@ -3291,16 +3291,16 @@ toCopy:
     if (call.callGuest(8, kFontSetColor, kColoured, {argIn(a1, 0x32), argIn(a2, 0x28), argIn(a3, 0x1c)})) return;
 coloured:
     {
-        const uint64_t s2Value = call.reg64(s2);
-        const uint64_t s1Value = call.reg64(s1);
-        const uint64_t s6Value = call.reg64(s6);
-        const uint64_t s5Value = call.reg64(s5);
+        const uint64_t spacingX = call.reg64(s2);
+        const uint64_t spacingY = call.reg64(s1);
+        const uint64_t charWidth = call.reg64(s6);
+        const uint64_t charHeight = call.reg64(s5);
         call.leave(v0, 0x1e);
         call.leave(a0, 0);
-        call.leave64(a1, s6Value);
-        call.leave64(a2, s5Value);
-        call.leave64(a3, s2Value);
-        call.leave64(t0, s1Value);
+        call.leave64(a1, charWidth);
+        call.leave64(a2, charHeight);
+        call.leave64(a3, spacingX);
+        call.leave64(t0, spacingY);
         call.leave(s2, 0x5a0);
         call.leave(s4, 0x1e0u);
     }
@@ -4325,9 +4325,9 @@ digits:
     bigTenThousands:
         {
             const uint32_t a1Value2 = call.reg(s4) + 0x11;
-            const uint32_t a1Value3 = a1Value2 << 4;
-            const uint64_t s2Value2 = call.reg64(s2);
-            if (call.callGuest(8, kFontSetCursorAtSubPixel, kBigThousandsAt, {argIn(a0, 0), argIn(a1, a1Value3), argIn64(a2, s2Value2)})) return;
+            const uint32_t penX7 = a1Value2 << 4;
+            const uint64_t penY5 = call.reg64(s2);
+            if (call.callGuest(8, kFontSetCursorAtSubPixel, kBigThousandsAt, {argIn(a0, 0), argIn(a1, penX7), argIn64(a2, penY5)})) return;
         }
     bigThousandsAt:
         {
@@ -4341,9 +4341,9 @@ digits:
     bigThousands:
         {
             const uint32_t a1Value5 = call.reg(s4) + call.reg(s0);
-            const uint32_t a1Value6 = a1Value5 << 4;
-            const uint64_t s2Value3 = call.reg64(s2);
-            if (call.callGuest(8, kFontSetCursorAtSubPixel, kBigHundredsAt, {argIn(a0, 0), argIn(a1, a1Value6), argIn64(a2, s2Value3)})) return;
+            const uint32_t penX8 = a1Value5 << 4;
+            const uint64_t penY6 = call.reg64(s2);
+            if (call.callGuest(8, kFontSetCursorAtSubPixel, kBigHundredsAt, {argIn(a0, 0), argIn(a1, penX8), argIn64(a2, penY6)})) return;
         }
     bigHundredsAt:
         {
@@ -4358,11 +4358,11 @@ digits:
         {
             const uint32_t s0Value2 = call.reg(s0) + 0x11;
             const uint32_t s0Value3 = call.reg(s4) + s0Value2;
-            const uint64_t s2Value4 = call.reg64(s2);
-            const uint32_t a1Value8 = s0Value3 << 4;
+            const uint64_t penY7 = call.reg64(s2);
+            const uint32_t penX9 = s0Value3 << 4;
             call.leave(a0, 0);
-            call.leave(a1, a1Value8);
-            call.leave64(a2, s2Value4);
+            call.leave(a1, penX9);
+            call.leave64(a2, penY7);
             call.leave(s0, s0Value3);
         }
         if (call.callGuest(8, kFontSetCursorAtSubPixel, kBigTensAt)) return;
@@ -4378,9 +4378,9 @@ digits:
     bigTens:
         {
             const uint32_t a1Value10 = call.reg(s4) + call.reg(s1);
-            const uint32_t a1Value11 = a1Value10 << 4;
-            const uint64_t s2Value5 = call.reg64(s2);
-            if (call.callGuest(8, kFontSetCursorAtSubPixel, kBigUnitsAt, {argIn(a0, 0), argIn(a1, a1Value11), argIn64(a2, s2Value5)})) return;
+            const uint32_t penX = a1Value10 << 4;
+            const uint64_t penY8 = call.reg64(s2);
+            if (call.callGuest(8, kFontSetCursorAtSubPixel, kBigUnitsAt, {argIn(a0, 0), argIn(a1, penX), argIn64(a2, penY8)})) return;
         }
     bigUnitsAt:
         {
@@ -4395,12 +4395,12 @@ digits:
     bigUnits:
         {
             const uint32_t s1Value2 = call.reg(s1) + 0x11;
-            const uint64_t s2Value6 = call.reg64(s2);
+            const uint64_t penY9 = call.reg64(s2);
             const uint32_t s1Value3 = call.reg(s4) + s1Value2;
-            const uint32_t a1Value13 = s1Value3 << 4;
+            const uint32_t penX2 = s1Value3 << 4;
             call.leave(a0, 0);
-            call.leave(a1, a1Value13);
-            call.leave64(a2, s2Value6);
+            call.leave(a1, penX2);
+            call.leave64(a2, penY9);
             call.leave(s1, s1Value3);
         }
         if (call.callGuest(8, kFontSetCursorAtSubPixel, kBigSuffixAt)) return;
@@ -4429,9 +4429,9 @@ digits:
     tenThousands:
         {
             const uint32_t a1Value15 = call.reg(s4) + 0x11;
-            const uint32_t a1Value16 = a1Value15 << 4;
-            const uint64_t s1Value4 = call.reg64(s1);
-            if (call.callGuest(8, kFontSetCursorAtSubPixel, kThousandsAt, {argIn(a0, 0), argIn(a1, a1Value16), argIn64(a2, s1Value4)})) return;
+            const uint32_t penX3 = a1Value15 << 4;
+            const uint64_t penY = call.reg64(s1);
+            if (call.callGuest(8, kFontSetCursorAtSubPixel, kThousandsAt, {argIn(a0, 0), argIn(a1, penX3), argIn64(a2, penY)})) return;
         }
     thousandsAt:
         {
@@ -4445,9 +4445,9 @@ digits:
     thousands:
         {
             const uint32_t a1Value18 = call.reg(s4) + call.reg(s0);
-            const uint32_t a1Value19 = a1Value18 << 4;
-            const uint64_t s1Value5 = call.reg64(s1);
-            if (call.callGuest(8, kFontSetCursorAtSubPixel, kHundredsAt, {argIn(a0, 0), argIn(a1, a1Value19), argIn64(a2, s1Value5)})) return;
+            const uint32_t penX4 = a1Value18 << 4;
+            const uint64_t penY2 = call.reg64(s1);
+            if (call.callGuest(8, kFontSetCursorAtSubPixel, kHundredsAt, {argIn(a0, 0), argIn(a1, penX4), argIn64(a2, penY2)})) return;
         }
     hundredsAt:
         {
@@ -4462,11 +4462,11 @@ digits:
         {
             const uint32_t s0Value5 = call.reg(s0) + 0x11;
             const uint32_t s0Value6 = call.reg(s4) + s0Value5;
-            const uint64_t s1Value6 = call.reg64(s1);
-            const uint32_t a1Value21 = s0Value6 << 4;
+            const uint64_t penY3 = call.reg64(s1);
+            const uint32_t penX5 = s0Value6 << 4;
             call.leave(a0, 0);
-            call.leave(a1, a1Value21);
-            call.leave64(a2, s1Value6);
+            call.leave(a1, penX5);
+            call.leave64(a2, penY3);
             call.leave(s0, s0Value6);
         }
         if (call.callGuest(8, kFontSetCursorAtSubPixel, kTensAt)) return;
@@ -4482,10 +4482,10 @@ digits:
     tens:
         {
             const uint32_t a1Value23 = call.reg(fp) << 2;
-            const uint64_t s1Value7 = call.reg64(s1);
+            const uint64_t penY4 = call.reg64(s1);
             const uint32_t a1Value24 = call.reg(s4) + a1Value23;
-            const uint32_t a1Value25 = a1Value24 << 4;
-            if (call.callGuest(8, kFontSetCursorAtSubPixel, kUnitsAt, {argIn(a0, 0), argIn(a1, a1Value25), argIn64(a2, s1Value7)})) return;
+            const uint32_t penX6 = a1Value24 << 4;
+            if (call.callGuest(8, kFontSetCursorAtSubPixel, kUnitsAt, {argIn(a0, 0), argIn(a1, penX6), argIn64(a2, penY4)})) return;
         }
     unitsAt:
         {
@@ -5784,18 +5784,18 @@ msgCar:
             f[3] = asInt;
             f[4] = product3;
         }
-        const uint32_t a1Value = asInt;
+        const uint32_t charWidth = asInt;
         asInt23 = bozo::ps2f::toInt(f[1]);
         f[2] = asInt23;
-        const uint32_t a2Value = asInt23;
+        const uint32_t charHeight = asInt23;
         asInt24 = bozo::ps2f::toInt(f[0]);
         f[1] = asInt24;
-        const uint32_t a3Value = asInt24;
+        const uint32_t spacingX = asInt24;
         asInt25 = bozo::ps2f::toInt(f[4]);
         f[0] = asInt25;
-        const uint32_t t0Value = asInt25;
+        const uint32_t spacingY = asInt25;
         call.leave(at, 0x41800000);
-        if (call.callGuest(8, kFontSetCharSizesInSubPixels, kCarSized, {argIn(a0, 0), argIn(a1, a1Value), argIn(a2, a2Value), argIn(a3, a3Value), argIn(t0, t0Value)})) return;
+        if (call.callGuest(8, kFontSetCharSizesInSubPixels, kCarSized, {argIn(a0, 0), argIn(a1, charWidth), argIn(a2, charHeight), argIn(a3, spacingX), argIn(t0, spacingY)})) return;
     }
 carSized:
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kCarLine1At, {argIn(a0, 0), argIn(a1, 0xa00), argIn(a2, 0x350)})) return;
@@ -5832,18 +5832,18 @@ msgTeam:
             f[3] = asInt2;
             f[4] = product9;
         }
-        const uint32_t a1Value2 = asInt2;
+        const uint32_t charWidth12 = asInt2;
         asInt26 = bozo::ps2f::toInt(f[1]);
         f[2] = asInt26;
-        const uint32_t a2Value2 = asInt26;
+        const uint32_t charHeight12 = asInt26;
         asInt27 = bozo::ps2f::toInt(f[0]);
         f[1] = asInt27;
-        const uint32_t a3Value2 = asInt27;
+        const uint32_t spacingX12 = asInt27;
         asInt28 = bozo::ps2f::toInt(f[4]);
         f[0] = asInt28;
-        const uint32_t t0Value2 = asInt28;
+        const uint32_t spacingY12 = asInt28;
         call.leave(at, 0x41800000);
-        if (call.callGuest(8, kFontSetCharSizesInSubPixels, kTeamSized, {argIn(a0, 0), argIn(a1, a1Value2), argIn(a2, a2Value2), argIn(a3, a3Value2), argIn(t0, t0Value2)})) return;
+        if (call.callGuest(8, kFontSetCharSizesInSubPixels, kTeamSized, {argIn(a0, 0), argIn(a1, charWidth12), argIn(a2, charHeight12), argIn(a3, spacingX12), argIn(t0, spacingY12)})) return;
     }
 teamSized:
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kTeamLine1At, {argIn(a0, 0), argIn(a1, 0x8c0), argIn(a2, 0x15c0)})) return;
@@ -5878,18 +5878,18 @@ msgPad2:
             f[3] = asInt3;
             f[4] = product15;
         }
-        const uint32_t a1Value3 = asInt3;
+        const uint32_t charWidth16 = asInt3;
         asInt29 = bozo::ps2f::toInt(f[1]);
         f[2] = asInt29;
-        const uint32_t a2Value3 = asInt29;
+        const uint32_t charHeight16 = asInt29;
         asInt30 = bozo::ps2f::toInt(f[0]);
         f[1] = asInt30;
-        const uint32_t a3Value3 = asInt30;
+        const uint32_t spacingX16 = asInt30;
         asInt31 = bozo::ps2f::toInt(f[4]);
         f[0] = asInt31;
-        const uint32_t t0Value3 = asInt31;
+        const uint32_t spacingY16 = asInt31;
         call.leave(at, 0x41800000);
-        if (call.callGuest(8, kFontSetCharSizesInSubPixels, kPad2Sized, {argIn(a0, 0), argIn(a1, a1Value3), argIn(a2, a2Value3), argIn(a3, a3Value3), argIn(t0, t0Value3)})) return;
+        if (call.callGuest(8, kFontSetCharSizesInSubPixels, kPad2Sized, {argIn(a0, 0), argIn(a1, charWidth16), argIn(a2, charHeight16), argIn(a3, spacingX16), argIn(t0, spacingY16)})) return;
     }
 pad2Sized:
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kPad2Line1At, {argIn(a0, 0), argIn(a1, 0x1400), argIn(a2, 0xf0)})) return;
@@ -5920,18 +5920,18 @@ msgNoPad:
             f[3] = asInt4;
             f[4] = product21;
         }
-        const uint32_t a1Value4 = asInt4;
+        const uint32_t charWidth17 = asInt4;
         asInt32 = bozo::ps2f::toInt(f[1]);
         f[2] = asInt32;
-        const uint32_t a2Value4 = asInt32;
+        const uint32_t charHeight17 = asInt32;
         asInt33 = bozo::ps2f::toInt(f[0]);
         f[1] = asInt33;
-        const uint32_t a3Value4 = asInt33;
+        const uint32_t spacingX17 = asInt33;
         asInt34 = bozo::ps2f::toInt(f[4]);
         f[0] = asInt34;
-        const uint32_t t0Value4 = asInt34;
+        const uint32_t spacingY17 = asInt34;
         call.leave(at, 0x41800000);
-        if (call.callGuest(8, kFontSetCharSizesInSubPixels, kNoPadSized, {argIn(a0, 0), argIn(a1, a1Value4), argIn(a2, a2Value4), argIn(a3, a3Value4), argIn(t0, t0Value4)})) return;
+        if (call.callGuest(8, kFontSetCharSizesInSubPixels, kNoPadSized, {argIn(a0, 0), argIn(a1, charWidth17), argIn(a2, charHeight17), argIn(a3, spacingX17), argIn(t0, spacingY17)})) return;
     }
 noPadSized:
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kNoPadLine1At, {argIn(a0, 0), argIn(a1, 0x1400), argIn(a2, 0xf0)})) return;
@@ -5964,16 +5964,16 @@ msgMultitap:
             f[4] = product27;
             f[5] = c1_1;
         }
-        const uint32_t a3Value5 = asInt5;
+        const uint32_t spacingX18 = asInt5;
         asInt35 = bozo::ps2f::toInt(f[3]);
-        const uint32_t a1Value5 = asInt35;
+        const uint32_t charWidth18 = asInt35;
         asInt36 = bozo::ps2f::toInt(f[1]);
-        const uint32_t a2Value5 = asInt36;
+        const uint32_t charHeight18 = asInt36;
         asInt37 = bozo::ps2f::toInt(f[2]);
         f[0] = asInt37;
-        const uint32_t t0Value5 = asInt37;
+        const uint32_t spacingY18 = asInt37;
         call.leave(at, 0x41400000);
-        if (call.callGuest(8, kFontSetCharSizesInSubPixels, kMultitapSized, {argIn(a0, 0), argIn(a1, a1Value5), argIn(a2, a2Value5), argIn(a3, a3Value5), argIn(t0, t0Value5)})) return;
+        if (call.callGuest(8, kFontSetCharSizesInSubPixels, kMultitapSized, {argIn(a0, 0), argIn(a1, charWidth18), argIn(a2, charHeight18), argIn(a3, spacingX18), argIn(t0, spacingY18)})) return;
     }
 multitapSized:
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kMultitapLine1At, {argIn(a0, 0), argIn(a1, 0x1400), argIn(a2, 0x16c0)})) return;
@@ -6010,18 +6010,18 @@ msgP1Unplugged:
             f[3] = asInt6;
             f[4] = product33;
         }
-        const uint32_t a1Value6 = asInt6;
+        const uint32_t charWidth19 = asInt6;
         asInt38 = bozo::ps2f::toInt(f[1]);
         f[2] = asInt38;
-        const uint32_t a2Value6 = asInt38;
+        const uint32_t charHeight19 = asInt38;
         asInt39 = bozo::ps2f::toInt(f[0]);
         f[1] = asInt39;
-        const uint32_t a3Value6 = asInt39;
+        const uint32_t spacingX19 = asInt39;
         asInt40 = bozo::ps2f::toInt(f[4]);
         f[0] = asInt40;
-        const uint32_t t0Value6 = asInt40;
+        const uint32_t spacingY19 = asInt40;
         call.leave(at, 0x41800000);
-        if (call.callGuest(8, kFontSetCharSizesInSubPixels, kP1UnpluggedSized, {argIn(a0, 0), argIn(a1, a1Value6), argIn(a2, a2Value6), argIn(a3, a3Value6), argIn(t0, t0Value6)})) return;
+        if (call.callGuest(8, kFontSetCharSizesInSubPixels, kP1UnpluggedSized, {argIn(a0, 0), argIn(a1, charWidth19), argIn(a2, charHeight19), argIn(a3, spacingX19), argIn(t0, spacingY19)})) return;
     }
 p1UnpluggedSized:
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kP1UnpluggedLine1At, {argIn(a0, 0), argIn(a1, 0x1400), argIn(a2, 0x440)})) return;
@@ -6052,18 +6052,18 @@ msgP2Unplugged:
             f[3] = asInt7;
             f[4] = product39;
         }
-        const uint32_t a1Value7 = asInt7;
+        const uint32_t charWidth20 = asInt7;
         asInt41 = bozo::ps2f::toInt(f[1]);
         f[2] = asInt41;
-        const uint32_t a2Value7 = asInt41;
+        const uint32_t charHeight20 = asInt41;
         asInt42 = bozo::ps2f::toInt(f[0]);
         f[1] = asInt42;
-        const uint32_t a3Value7 = asInt42;
+        const uint32_t spacingX20 = asInt42;
         asInt43 = bozo::ps2f::toInt(f[4]);
         f[0] = asInt43;
-        const uint32_t t0Value7 = asInt43;
+        const uint32_t spacingY20 = asInt43;
         call.leave(at, 0x41800000);
-        if (call.callGuest(8, kFontSetCharSizesInSubPixels, kP2UnpluggedSized, {argIn(a0, 0), argIn(a1, a1Value7), argIn(a2, a2Value7), argIn(a3, a3Value7), argIn(t0, t0Value7)})) return;
+        if (call.callGuest(8, kFontSetCharSizesInSubPixels, kP2UnpluggedSized, {argIn(a0, 0), argIn(a1, charWidth20), argIn(a2, charHeight20), argIn(a3, spacingX20), argIn(t0, spacingY20)})) return;
     }
 p2UnpluggedSized:
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kP2UnpluggedLine1At, {argIn(a0, 0), argIn(a1, 0x1400), argIn(a2, 0x440)})) return;
@@ -6094,18 +6094,18 @@ msgP3Unplugged:
             f[3] = asInt8;
             f[4] = product45;
         }
-        const uint32_t a1Value8 = asInt8;
+        const uint32_t charWidth21 = asInt8;
         asInt44 = bozo::ps2f::toInt(f[1]);
         f[2] = asInt44;
-        const uint32_t a2Value8 = asInt44;
+        const uint32_t charHeight21 = asInt44;
         asInt45 = bozo::ps2f::toInt(f[0]);
         f[1] = asInt45;
-        const uint32_t a3Value8 = asInt45;
+        const uint32_t spacingX21 = asInt45;
         asInt46 = bozo::ps2f::toInt(f[4]);
         f[0] = asInt46;
-        const uint32_t t0Value8 = asInt46;
+        const uint32_t spacingY21 = asInt46;
         call.leave(at, 0x41800000);
-        if (call.callGuest(8, kFontSetCharSizesInSubPixels, kP3UnpluggedSized, {argIn(a0, 0), argIn(a1, a1Value8), argIn(a2, a2Value8), argIn(a3, a3Value8), argIn(t0, t0Value8)})) return;
+        if (call.callGuest(8, kFontSetCharSizesInSubPixels, kP3UnpluggedSized, {argIn(a0, 0), argIn(a1, charWidth21), argIn(a2, charHeight21), argIn(a3, spacingX21), argIn(t0, spacingY21)})) return;
     }
 p3UnpluggedSized:
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kP3UnpluggedLine1At, {argIn(a0, 0), argIn(a1, 0x1400), argIn(a2, 0x440)})) return;
@@ -6136,18 +6136,18 @@ msgP4Unplugged:
             f[3] = asInt9;
             f[4] = product51;
         }
-        const uint32_t a1Value9 = asInt9;
+        const uint32_t charWidth22 = asInt9;
         asInt47 = bozo::ps2f::toInt(f[1]);
         f[2] = asInt47;
-        const uint32_t a2Value9 = asInt47;
+        const uint32_t charHeight22 = asInt47;
         asInt48 = bozo::ps2f::toInt(f[0]);
         f[1] = asInt48;
-        const uint32_t a3Value9 = asInt48;
+        const uint32_t spacingX22 = asInt48;
         asInt49 = bozo::ps2f::toInt(f[4]);
         f[0] = asInt49;
-        const uint32_t t0Value9 = asInt49;
+        const uint32_t spacingY22 = asInt49;
         call.leave(at, 0x41800000);
-        if (call.callGuest(8, kFontSetCharSizesInSubPixels, kP4UnpluggedSized, {argIn(a0, 0), argIn(a1, a1Value9), argIn(a2, a2Value9), argIn(a3, a3Value9), argIn(t0, t0Value9)})) return;
+        if (call.callGuest(8, kFontSetCharSizesInSubPixels, kP4UnpluggedSized, {argIn(a0, 0), argIn(a1, charWidth22), argIn(a2, charHeight22), argIn(a3, spacingX22), argIn(t0, spacingY22)})) return;
     }
 p4UnpluggedSized:
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kP4UnpluggedLine1At, {argIn(a0, 0), argIn(a1, 0x1400), argIn(a2, 0x440)})) return;
@@ -6178,18 +6178,18 @@ msgPressAny:
             f[3] = asInt10;
             f[4] = product57;
         }
-        const uint32_t a1Value10 = asInt10;
+        const uint32_t charWidth2 = asInt10;
         asInt50 = bozo::ps2f::toInt(f[1]);
         f[2] = asInt50;
-        const uint32_t a2Value10 = asInt50;
+        const uint32_t charHeight2 = asInt50;
         asInt51 = bozo::ps2f::toInt(f[0]);
         f[1] = asInt51;
-        const uint32_t a3Value10 = asInt51;
+        const uint32_t spacingX2 = asInt51;
         asInt52 = bozo::ps2f::toInt(f[4]);
         f[0] = asInt52;
-        const uint32_t t0Value10 = asInt52;
+        const uint32_t spacingY2 = asInt52;
         call.leave(at, 0x41800000);
-        if (call.callGuest(8, kFontSetCharSizesInSubPixels, kPressAnySized, {argIn(a0, 0), argIn(a1, a1Value10), argIn(a2, a2Value10), argIn(a3, a3Value10), argIn(t0, t0Value10)})) return;
+        if (call.callGuest(8, kFontSetCharSizesInSubPixels, kPressAnySized, {argIn(a0, 0), argIn(a1, charWidth2), argIn(a2, charHeight2), argIn(a3, spacingX2), argIn(t0, spacingY2)})) return;
     }
 pressAnySized:
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kPressAnyLine1At, {argIn(a0, 0), argIn(a1, 0x1400), argIn(a2, 0xf0)})) return;
@@ -6220,18 +6220,18 @@ msgSuburbs:
             f[3] = asInt11;
             f[4] = product63;
         }
-        const uint32_t a1Value11 = asInt11;
+        const uint32_t charWidth3 = asInt11;
         asInt53 = bozo::ps2f::toInt(f[1]);
         f[2] = asInt53;
-        const uint32_t a2Value11 = asInt53;
+        const uint32_t charHeight3 = asInt53;
         asInt54 = bozo::ps2f::toInt(f[0]);
         f[1] = asInt54;
-        const uint32_t a3Value11 = asInt54;
+        const uint32_t spacingX3 = asInt54;
         asInt55 = bozo::ps2f::toInt(f[4]);
         f[0] = asInt55;
-        const uint32_t t0Value11 = asInt55;
+        const uint32_t spacingY3 = asInt55;
         call.leave(at, 0x41800000);
-        if (call.callGuest(8, kFontSetCharSizesInSubPixels, kSuburbsSized, {argIn(a0, 0), argIn(a1, a1Value11), argIn(a2, a2Value11), argIn(a3, a3Value11), argIn(t0, t0Value11)})) return;
+        if (call.callGuest(8, kFontSetCharSizesInSubPixels, kSuburbsSized, {argIn(a0, 0), argIn(a1, charWidth3), argIn(a2, charHeight3), argIn(a3, spacingX3), argIn(t0, spacingY3)})) return;
     }
 suburbsSized:
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kSuburbsLine1At, {argIn(a2, call.reg(s3) << 4), argIn(a0, 0), argIn(a1, 0x1400)})) return;
@@ -6268,18 +6268,18 @@ msgSnowyKills:
             f[3] = asInt12;
             f[4] = product69;
         }
-        const uint32_t a1Value12 = asInt12;
+        const uint32_t charWidth4 = asInt12;
         asInt56 = bozo::ps2f::toInt(f[1]);
         f[2] = asInt56;
-        const uint32_t a2Value12 = asInt56;
+        const uint32_t charHeight4 = asInt56;
         asInt57 = bozo::ps2f::toInt(f[0]);
         f[1] = asInt57;
-        const uint32_t a3Value12 = asInt57;
+        const uint32_t spacingX4 = asInt57;
         asInt58 = bozo::ps2f::toInt(f[4]);
         f[0] = asInt58;
-        const uint32_t t0Value12 = asInt58;
+        const uint32_t spacingY4 = asInt58;
         call.leave(at, 0x41800000);
-        if (call.callGuest(8, kFontSetCharSizesInSubPixels, kSnowyKillsSized, {argIn(a0, 0), argIn(a1, a1Value12), argIn(a2, a2Value12), argIn(a3, a3Value12), argIn(t0, t0Value12)})) return;
+        if (call.callGuest(8, kFontSetCharSizesInSubPixels, kSnowyKillsSized, {argIn(a0, 0), argIn(a1, charWidth4), argIn(a2, charHeight4), argIn(a3, spacingX4), argIn(t0, spacingY4)})) return;
     }
 snowyKillsSized:
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kSnowyKillsLine1At, {argIn(a2, call.reg(s3) << 4), argIn(a0, 0), argIn(a1, 0x1400)})) return;
@@ -6316,18 +6316,18 @@ msgWarhawk:
             f[3] = asInt13;
             f[4] = product75;
         }
-        const uint32_t a1Value13 = asInt13;
+        const uint32_t charWidth5 = asInt13;
         asInt59 = bozo::ps2f::toInt(f[1]);
         f[2] = asInt59;
-        const uint32_t a2Value13 = asInt59;
+        const uint32_t charHeight5 = asInt59;
         asInt60 = bozo::ps2f::toInt(f[0]);
         f[1] = asInt60;
-        const uint32_t a3Value13 = asInt60;
+        const uint32_t spacingX5 = asInt60;
         asInt61 = bozo::ps2f::toInt(f[4]);
         f[0] = asInt61;
-        const uint32_t t0Value13 = asInt61;
+        const uint32_t spacingY5 = asInt61;
         call.leave(at, 0x41800000);
-        if (call.callGuest(8, kFontSetCharSizesInSubPixels, kWarhawkSized, {argIn(a0, 0), argIn(a1, a1Value13), argIn(a2, a2Value13), argIn(a3, a3Value13), argIn(t0, t0Value13)})) return;
+        if (call.callGuest(8, kFontSetCharSizesInSubPixels, kWarhawkSized, {argIn(a0, 0), argIn(a1, charWidth5), argIn(a2, charHeight5), argIn(a3, spacingX5), argIn(t0, spacingY5)})) return;
     }
 warhawkSized:
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kWarhawkLine1At, {argIn(a2, call.reg(s3) << 4), argIn(a0, 0), argIn(a1, 0x1400)})) return;
@@ -6364,18 +6364,18 @@ msgHighwayLoop:
             f[3] = asInt14;
             f[4] = product81;
         }
-        const uint32_t a1Value14 = asInt14;
+        const uint32_t charWidth6 = asInt14;
         asInt62 = bozo::ps2f::toInt(f[1]);
         f[2] = asInt62;
-        const uint32_t a2Value14 = asInt62;
+        const uint32_t charHeight6 = asInt62;
         asInt63 = bozo::ps2f::toInt(f[0]);
         f[1] = asInt63;
-        const uint32_t a3Value14 = asInt63;
+        const uint32_t spacingX6 = asInt63;
         asInt64 = bozo::ps2f::toInt(f[4]);
         f[0] = asInt64;
-        const uint32_t t0Value14 = asInt64;
+        const uint32_t spacingY6 = asInt64;
         call.leave(at, 0x41800000);
-        if (call.callGuest(8, kFontSetCharSizesInSubPixels, kHighwayLoopSized, {argIn(a0, 0), argIn(a1, a1Value14), argIn(a2, a2Value14), argIn(a3, a3Value14), argIn(t0, t0Value14)})) return;
+        if (call.callGuest(8, kFontSetCharSizesInSubPixels, kHighwayLoopSized, {argIn(a0, 0), argIn(a1, charWidth6), argIn(a2, charHeight6), argIn(a3, spacingX6), argIn(t0, spacingY6)})) return;
     }
 highwayLoopSized:
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kHighwayLoopLine1At, {argIn(a2, call.reg(s3) << 4), argIn(a0, 0), argIn(a1, 0x1400)})) return;
@@ -6412,18 +6412,18 @@ msgSnowyRoads:
             f[3] = asInt15;
             f[4] = product87;
         }
-        const uint32_t a1Value15 = asInt15;
+        const uint32_t charWidth7 = asInt15;
         asInt65 = bozo::ps2f::toInt(f[1]);
         f[2] = asInt65;
-        const uint32_t a2Value15 = asInt65;
+        const uint32_t charHeight7 = asInt65;
         asInt66 = bozo::ps2f::toInt(f[0]);
         f[1] = asInt66;
-        const uint32_t a3Value15 = asInt66;
+        const uint32_t spacingX7 = asInt66;
         asInt67 = bozo::ps2f::toInt(f[4]);
         f[0] = asInt67;
-        const uint32_t t0Value15 = asInt67;
+        const uint32_t spacingY7 = asInt67;
         call.leave(at, 0x41800000);
-        if (call.callGuest(8, kFontSetCharSizesInSubPixels, kSnowyRoadsSized, {argIn(a0, 0), argIn(a1, a1Value15), argIn(a2, a2Value15), argIn(a3, a3Value15), argIn(t0, t0Value15)})) return;
+        if (call.callGuest(8, kFontSetCharSizesInSubPixels, kSnowyRoadsSized, {argIn(a0, 0), argIn(a1, charWidth7), argIn(a2, charHeight7), argIn(a3, spacingX7), argIn(t0, spacingY7)})) return;
     }
 snowyRoadsSized:
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kSnowyRoadsLine1At, {argIn(a2, call.reg(s3) << 4), argIn(a0, 0), argIn(a1, 0x1400)})) return;
@@ -6460,18 +6460,18 @@ msgSkyscrapers:
             f[3] = asInt16;
             f[4] = product93;
         }
-        const uint32_t a1Value16 = asInt16;
+        const uint32_t charWidth8 = asInt16;
         asInt68 = bozo::ps2f::toInt(f[1]);
         f[2] = asInt68;
-        const uint32_t a2Value16 = asInt68;
+        const uint32_t charHeight8 = asInt68;
         asInt69 = bozo::ps2f::toInt(f[0]);
         f[1] = asInt69;
-        const uint32_t a3Value16 = asInt69;
+        const uint32_t spacingX8 = asInt69;
         asInt70 = bozo::ps2f::toInt(f[4]);
         f[0] = asInt70;
-        const uint32_t t0Value16 = asInt70;
+        const uint32_t spacingY8 = asInt70;
         call.leave(at, 0x41800000);
-        if (call.callGuest(8, kFontSetCharSizesInSubPixels, kSkyscrapersSized, {argIn(a0, 0), argIn(a1, a1Value16), argIn(a2, a2Value16), argIn(a3, a3Value16), argIn(t0, t0Value16)})) return;
+        if (call.callGuest(8, kFontSetCharSizesInSubPixels, kSkyscrapersSized, {argIn(a0, 0), argIn(a1, charWidth8), argIn(a2, charHeight8), argIn(a3, spacingX8), argIn(t0, spacingY8)})) return;
     }
 skyscrapersSized:
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kSkyscrapersLine1At, {argIn(a2, call.reg(s3) << 4), argIn(a0, 0), argIn(a1, 0x1400)})) return;
@@ -6508,18 +6508,18 @@ msgDowntown:
             f[3] = asInt17;
             f[4] = product99;
         }
-        const uint32_t a1Value17 = asInt17;
+        const uint32_t charWidth9 = asInt17;
         asInt71 = bozo::ps2f::toInt(f[1]);
         f[2] = asInt71;
-        const uint32_t a2Value17 = asInt71;
+        const uint32_t charHeight9 = asInt71;
         asInt72 = bozo::ps2f::toInt(f[0]);
         f[1] = asInt72;
-        const uint32_t a3Value17 = asInt72;
+        const uint32_t spacingX9 = asInt72;
         asInt73 = bozo::ps2f::toInt(f[4]);
         f[0] = asInt73;
-        const uint32_t t0Value17 = asInt73;
+        const uint32_t spacingY9 = asInt73;
         call.leave(at, 0x41800000);
-        if (call.callGuest(8, kFontSetCharSizesInSubPixels, kDowntownSized, {argIn(a0, 0), argIn(a1, a1Value17), argIn(a2, a2Value17), argIn(a3, a3Value17), argIn(t0, t0Value17)})) return;
+        if (call.callGuest(8, kFontSetCharSizesInSubPixels, kDowntownSized, {argIn(a0, 0), argIn(a1, charWidth9), argIn(a2, charHeight9), argIn(a3, spacingX9), argIn(t0, spacingY9)})) return;
     }
 downtownSized:
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kDowntownLine1At, {argIn(a2, call.reg(s3) << 4), argIn(a0, 0), argIn(a1, 0x1400)})) return;
@@ -6556,18 +6556,18 @@ msgJunkyard:
             f[3] = asInt18;
             f[4] = product105;
         }
-        const uint32_t a1Value18 = asInt18;
+        const uint32_t charWidth10 = asInt18;
         asInt74 = bozo::ps2f::toInt(f[1]);
         f[2] = asInt74;
-        const uint32_t a2Value18 = asInt74;
+        const uint32_t charHeight10 = asInt74;
         asInt75 = bozo::ps2f::toInt(f[0]);
         f[1] = asInt75;
-        const uint32_t a3Value18 = asInt75;
+        const uint32_t spacingX10 = asInt75;
         asInt76 = bozo::ps2f::toInt(f[4]);
         f[0] = asInt76;
-        const uint32_t t0Value18 = asInt76;
+        const uint32_t spacingY10 = asInt76;
         call.leave(at, 0x41800000);
-        if (call.callGuest(8, kFontSetCharSizesInSubPixels, kJunkyardSized, {argIn(a0, 0), argIn(a1, a1Value18), argIn(a2, a2Value18), argIn(a3, a3Value18), argIn(t0, t0Value18)})) return;
+        if (call.callGuest(8, kFontSetCharSizesInSubPixels, kJunkyardSized, {argIn(a0, 0), argIn(a1, charWidth10), argIn(a2, charHeight10), argIn(a3, spacingX10), argIn(t0, spacingY10)})) return;
     }
 junkyardSized:
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kJunkyardLine1At, {argIn(a2, call.reg(s3) << 4), argIn(a0, 0), argIn(a1, 0x1400)})) return;
@@ -6604,18 +6604,18 @@ msgJunkyardKills:
             f[3] = asInt19;
             f[4] = product111;
         }
-        const uint32_t a1Value19 = asInt19;
+        const uint32_t charWidth11 = asInt19;
         asInt77 = bozo::ps2f::toInt(f[1]);
         f[2] = asInt77;
-        const uint32_t a2Value19 = asInt77;
+        const uint32_t charHeight11 = asInt77;
         asInt78 = bozo::ps2f::toInt(f[0]);
         f[1] = asInt78;
-        const uint32_t a3Value19 = asInt78;
+        const uint32_t spacingX11 = asInt78;
         asInt79 = bozo::ps2f::toInt(f[4]);
         f[0] = asInt79;
-        const uint32_t t0Value19 = asInt79;
+        const uint32_t spacingY11 = asInt79;
         call.leave(at, 0x41800000);
-        if (call.callGuest(8, kFontSetCharSizesInSubPixels, kJunkyardKillsSized, {argIn(a0, 0), argIn(a1, a1Value19), argIn(a2, a2Value19), argIn(a3, a3Value19), argIn(t0, t0Value19)})) return;
+        if (call.callGuest(8, kFontSetCharSizesInSubPixels, kJunkyardKillsSized, {argIn(a0, 0), argIn(a1, charWidth11), argIn(a2, charHeight11), argIn(a3, spacingX11), argIn(t0, spacingY11)})) return;
     }
 junkyardKillsSized:
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kJunkyardKillsLine1At, {argIn(a2, call.reg(s3) << 4), argIn(a0, 0), argIn(a1, 0x1400)})) return;
@@ -6652,18 +6652,18 @@ msgDriveInKills:
             f[3] = asInt20;
             f[4] = product117;
         }
-        const uint32_t a1Value20 = asInt20;
+        const uint32_t charWidth13 = asInt20;
         asInt80 = bozo::ps2f::toInt(f[1]);
         f[2] = asInt80;
-        const uint32_t a2Value20 = asInt80;
+        const uint32_t charHeight13 = asInt80;
         asInt81 = bozo::ps2f::toInt(f[0]);
         f[1] = asInt81;
-        const uint32_t a3Value20 = asInt81;
+        const uint32_t spacingX13 = asInt81;
         asInt82 = bozo::ps2f::toInt(f[4]);
         f[0] = asInt82;
-        const uint32_t t0Value20 = asInt82;
+        const uint32_t spacingY13 = asInt82;
         call.leave(at, 0x41800000);
-        if (call.callGuest(8, kFontSetCharSizesInSubPixels, kDriveInKillsSized, {argIn(a0, 0), argIn(a1, a1Value20), argIn(a2, a2Value20), argIn(a3, a3Value20), argIn(t0, t0Value20)})) return;
+        if (call.callGuest(8, kFontSetCharSizesInSubPixels, kDriveInKillsSized, {argIn(a0, 0), argIn(a1, charWidth13), argIn(a2, charHeight13), argIn(a3, spacingX13), argIn(t0, spacingY13)})) return;
     }
 driveInKillsSized:
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kDriveInKillsLine1At, {argIn(a2, call.reg(s3) << 4), argIn(a0, 0), argIn(a1, 0x1400)})) return;
@@ -6700,18 +6700,18 @@ msgP1Turn:
             f[3] = asInt21;
             f[4] = product123;
         }
-        const uint32_t a1Value21 = asInt21;
+        const uint32_t charWidth14 = asInt21;
         asInt83 = bozo::ps2f::toInt(f[1]);
         f[2] = asInt83;
-        const uint32_t a2Value21 = asInt83;
+        const uint32_t charHeight14 = asInt83;
         asInt84 = bozo::ps2f::toInt(f[0]);
         f[1] = asInt84;
-        const uint32_t a3Value21 = asInt84;
+        const uint32_t spacingX14 = asInt84;
         asInt85 = bozo::ps2f::toInt(f[4]);
         f[0] = asInt85;
-        const uint32_t t0Value21 = asInt85;
+        const uint32_t spacingY14 = asInt85;
         call.leave(at, 0x41800000);
-        if (call.callGuest(8, kFontSetCharSizesInSubPixels, kP1TurnSized, {argIn(a0, 0), argIn(a1, a1Value21), argIn(a2, a2Value21), argIn(a3, a3Value21), argIn(t0, t0Value21)})) return;
+        if (call.callGuest(8, kFontSetCharSizesInSubPixels, kP1TurnSized, {argIn(a0, 0), argIn(a1, charWidth14), argIn(a2, charHeight14), argIn(a3, spacingX14), argIn(t0, spacingY14)})) return;
     }
 p1TurnSized:
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kP1TurnLine1At, {argIn(a0, 0), argIn(a1, 0x1310), argIn(a2, 0x14a0)})) return;
@@ -6742,18 +6742,18 @@ msgP2Turn:
             f[3] = asInt22;
             f[4] = product129;
         }
-        const uint32_t a1Value22 = asInt22;
+        const uint32_t charWidth15 = asInt22;
         asInt86 = bozo::ps2f::toInt(f[1]);
         f[2] = asInt86;
-        const uint32_t a2Value22 = asInt86;
+        const uint32_t charHeight15 = asInt86;
         asInt87 = bozo::ps2f::toInt(f[0]);
         f[1] = asInt87;
-        const uint32_t a3Value22 = asInt87;
+        const uint32_t spacingX15 = asInt87;
         asInt88 = bozo::ps2f::toInt(f[4]);
         f[0] = asInt88;
-        const uint32_t t0Value22 = asInt88;
+        const uint32_t spacingY15 = asInt88;
         call.leave(at, 0x41800000);
-        if (call.callGuest(8, kFontSetCharSizesInSubPixels, kP2TurnSized, {argIn(a0, 0), argIn(a1, a1Value22), argIn(a2, a2Value22), argIn(a3, a3Value22), argIn(t0, t0Value22)})) return;
+        if (call.callGuest(8, kFontSetCharSizesInSubPixels, kP2TurnSized, {argIn(a0, 0), argIn(a1, charWidth15), argIn(a2, charHeight15), argIn(a3, spacingX15), argIn(t0, spacingY15)})) return;
     }
 p2TurnSized:
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kP2TurnLine1At, {argIn(a0, 0), argIn(a1, 0x1310), argIn(a2, 0x14a0)})) return;
@@ -26905,19 +26905,19 @@ afterFontSetColor1:
             f[22] = asFloat2;
             f[23] = asFloat;
         }
-        const uint32_t a1Value = asInt;
+        const uint32_t charWidth = asInt;
         asInt23 = bozo::ps2f::toInt(f[0]);
         f[2] = asInt23;
-        const uint32_t a2Value = asInt23;
+        const uint32_t charHeight = asInt23;
         asInt24 = bozo::ps2f::toInt(f[1]);
-        const uint32_t a3Value = asInt24;
+        const uint32_t spacingX = asInt24;
         asInt25 = bozo::ps2f::toInt(f[3]);
         f[0] = asInt25;
-        const uint32_t t0Value = asInt25;
+        const uint32_t spacingY2 = asInt25;
         call.leave(at, 0x41800000);
         call.leave(v0, 0xc);
         call.leave(v1, 0xd);
-        if (call.callGuest(8, kFontSetCharSizesInSubPixels, kAfterFontSetCharSizesInSubPixels1, {argIn(a0, 0), argIn(a1, a1Value), argIn(a2, a2Value), argIn(a3, a3Value), argIn(t0, t0Value)})) return;
+        if (call.callGuest(8, kFontSetCharSizesInSubPixels, kAfterFontSetCharSizesInSubPixels1, {argIn(a0, 0), argIn(a1, charWidth), argIn(a2, charHeight), argIn(a3, spacingX), argIn(t0, spacingY2)})) return;
     }
 afterFontSetCharSizesInSubPixels1:
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kAfterFontSetCursorAtSubPixel1, {argIn(a0, 0), argIn(a1, 0xf0), argIn(a2, 0x19b0)})) return;
@@ -27173,21 +27173,21 @@ afterFontSetColor3:
         f[28] = 0x3ecccccdu; // 0.4f
         asInt26 = bozo::ps2f::toInt(f[1]);
         f[3] = asInt26;
-        const uint32_t a1Value2 = asInt26;
+        const uint32_t charWidth3 = asInt26;
         asInt27 = bozo::ps2f::toInt(f[0]);
         f[1] = asInt27;
-        const uint32_t a2Value2 = asInt27;
+        const uint32_t charHeight3 = asInt27;
         asInt28 = bozo::ps2f::toInt(f[2]);
-        const uint32_t a3Value2 = asInt28;
+        const uint32_t spacingX2 = asInt28;
         asInt29 = bozo::ps2f::toInt(product125);
         f[0] = asInt29;
-        const uint32_t t0Value2 = asInt29;
+        const uint32_t spacingY3 = asInt29;
         call.leave(v0, 0x540u);
         call.leave(a0, 0);
-        call.leave(a1, a1Value2);
-        call.leave(a2, a2Value2);
-        call.leave(a3, a3Value2);
-        call.leave(t0, t0Value2);
+        call.leave(a1, charWidth3);
+        call.leave(a2, charHeight3);
+        call.leave(a3, spacingX2);
+        call.leave(t0, spacingY3);
         call.leave(s2, 0x550);
         call.leave(s3, 0x510);
         call.leave(s4, 0);
@@ -27440,16 +27440,16 @@ afterFontSetColor6:
             f[4] = c0_7;
             f[5] = product42;
         }
-        const uint32_t a1Value3 = asInt6;
+        const uint32_t charWidth4 = asInt6;
         asInt42 = bozo::ps2f::toInt(f[2]);
-        const uint32_t a2Value3 = asInt42;
+        const uint32_t charHeight4 = asInt42;
         asInt43 = bozo::ps2f::toInt(f[1]);
-        const uint32_t a3Value3 = asInt43;
+        const uint32_t spacingX3 = asInt43;
         asInt44 = bozo::ps2f::toInt(f[5]);
         f[0] = asInt44;
-        const uint32_t t0Value3 = asInt44;
+        const uint32_t spacingY4 = asInt44;
         call.leave(at, 0x41800000);
-        if (call.callGuest(8, kFontSetCharSizesInSubPixels, kAfterFontSetCharSizesInSubPixels7, {argIn(a0, 0), argIn(a1, a1Value3), argIn(a2, a2Value3), argIn(a3, a3Value3), argIn(t0, t0Value3)})) return;
+        if (call.callGuest(8, kFontSetCharSizesInSubPixels, kAfterFontSetCharSizesInSubPixels7, {argIn(a0, 0), argIn(a1, charWidth4), argIn(a2, charHeight4), argIn(a3, spacingX3), argIn(t0, spacingY4)})) return;
     }
 afterFontSetCharSizesInSubPixels7:
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kAfterFontSetCursorAtSubPixel12, {argIn(a0, 0), argIn64(a1, call.reg64(s1)), argIn(a2, 0x13b0)})) return;
@@ -28182,10 +28182,10 @@ loopVolumeToFontSetColor:
     }
 settingsToFontSetCursorAtSubPixel:
     {
-        const uint64_t s1Value2 = call.reg64(s1);
+        const uint64_t penX2 = call.reg64(s1);
         call.leave(v0, 0x4f0000);
         call.leave(a0, 0);
-        call.leave64(a1, s1Value2);
+        call.leave64(a1, penX2);
         call.leave(t1, 0x4eb340u);
     }
     {
@@ -28243,18 +28243,18 @@ afterFontSpritePrintCentered4:
                 f[3] = product62;
                 f[4] = asInt11;
             }
-            const uint32_t a1Value4 = asInt11;
+            const uint32_t charWidth5 = asInt11;
             asInt51 = bozo::ps2f::toInt(f[1]);
             f[2] = asInt51;
-            const uint32_t a2Value4 = asInt51;
+            const uint32_t charHeight5 = asInt51;
             asInt52 = bozo::ps2f::toInt(f[0]);
             f[1] = asInt52;
-            const uint32_t a3Value4 = asInt52;
+            const uint32_t spacingX4 = asInt52;
             asInt53 = bozo::ps2f::toInt(f[3]);
             f[0] = asInt53;
-            const uint32_t t0Value4 = asInt53;
+            const uint32_t spacingY5 = asInt53;
             call.leave(at, 0x41800000);
-            if (call.callGuest(8, kFontSetCharSizesInSubPixels, kAfterFontSetCharSizesInSubPixels10, {argIn(a0, 0), argIn(a1, a1Value4), argIn(a2, a2Value4), argIn(a3, a3Value4), argIn(t0, t0Value4)})) return;
+            if (call.callGuest(8, kFontSetCharSizesInSubPixels, kAfterFontSetCharSizesInSubPixels10, {argIn(a0, 0), argIn(a1, charWidth5), argIn(a2, charHeight5), argIn(a3, spacingX4), argIn(t0, spacingY5)})) return;
         }
     afterFontSetCharSizesInSubPixels10:
         call.leave(a0, 0);
@@ -28278,18 +28278,18 @@ afterFontSpritePrintCentered4:
                 f[3] = product68;
                 f[4] = asInt12;
             }
-            const uint32_t a1Value5 = asInt12;
+            const uint32_t charWidth6 = asInt12;
             asInt54 = bozo::ps2f::toInt(f[1]);
             f[2] = asInt54;
-            const uint32_t a2Value5 = asInt54;
+            const uint32_t charHeight6 = asInt54;
             asInt55 = bozo::ps2f::toInt(f[0]);
             f[1] = asInt55;
-            const uint32_t a3Value5 = asInt55;
+            const uint32_t spacingX5 = asInt55;
             asInt56 = bozo::ps2f::toInt(f[3]);
             f[0] = asInt56;
-            const uint32_t t0Value5 = asInt56;
+            const uint32_t spacingY6 = asInt56;
             call.leave(at, 0x41800000);
-            if (call.callGuest(8, kFontSetCharSizesInSubPixels, kAfterFontSetCharSizesInSubPixels11, {argIn(a0, 0), argIn(a1, a1Value5), argIn(a2, a2Value5), argIn(a3, a3Value5), argIn(t0, t0Value5)})) return;
+            if (call.callGuest(8, kFontSetCharSizesInSubPixels, kAfterFontSetCharSizesInSubPixels11, {argIn(a0, 0), argIn(a1, charWidth6), argIn(a2, charHeight6), argIn(a3, spacingX5), argIn(t0, spacingY6)})) return;
         }
     afterFontSetCharSizesInSubPixels11:
         call.leave(a0, 0);
@@ -28373,8 +28373,8 @@ loopSettingsToFontSetColor:
     }
 settingsToFontSetCursorAtSubPixel3:
     {
-        const uint64_t s1Value8 = call.reg64(s1);
-        const uint32_t a2Value13 = call.reg(s2) << 4;
+        const uint64_t penX3 = call.reg64(s1);
+        const uint32_t penY2 = call.reg(s2) << 4;
         const uint32_t t1Value3 = call.reg(v0) - 0x4fc8;
         const uint64_t v1Value26 = tmb::decomp::lifted::ldl(call, (t1Value3 + 7), call.reg64(v1));
         const uint64_t v1Value27 = tmb::decomp::lifted::ldr(call, t1Value3, v1Value26);
@@ -28383,8 +28383,8 @@ settingsToFontSetCursorAtSubPixel3:
         const uint32_t s4Value3 = call.reg(s4) + 1;
         call.leave64(v1, v1Value27);
         call.leave(a0, 0);
-        call.leave64(a1, s1Value8);
-        call.leave(a2, a2Value13);
+        call.leave64(a1, penX3);
+        call.leave(a2, penY2);
         call.leave(t1, t1Value3);
         call.leave(s4, s4Value3);
     }
@@ -28611,21 +28611,21 @@ afterFontSetColor13:
             f[20] = 0x41800000u;
             f[21] = c1_3;
         }
-        const uint32_t a1Value7 = asInt15;
+        const uint32_t charWidth7 = asInt15;
         // type: s2Value GameData 0x251e70
         asInt63 = bozo::ps2f::toInt(f[2]);
-        const uint32_t a2Value6 = asInt63;
+        const uint32_t charHeight7 = asInt63;
         asInt64 = bozo::ps2f::toInt(f[3]);
-        const uint32_t a3Value6 = asInt64;
+        const uint32_t spacingX6 = asInt64;
         asInt65 = bozo::ps2f::toInt(f[0]);
         f[1] = asInt65;
-        const uint32_t t0Value6 = asInt65;
+        const uint32_t spacingY7 = asInt65;
         call.leave(at, 0x41800000);
         call.leave(a0, 0);
-        call.leave(a1, a1Value7);
-        call.leave(a2, a2Value6);
-        call.leave(a3, a3Value6);
-        call.leave(t0, t0Value6);
+        call.leave(a1, charWidth7);
+        call.leave(a2, charHeight7);
+        call.leave(a3, spacingX6);
+        call.leave(t0, spacingY7);
         call.leave(s1, 0x3c0);
         call.leave(s2, sym::uiVibrator.address);
         call.leave(s3, 0x480000);
@@ -29114,18 +29114,18 @@ controlsReadTriangleBtn:
                 f[3] = product102;
                 f[4] = asInt18;
             }
-            const uint32_t a2Value10 = asInt18;
+            const uint32_t charHeight2 = asInt18;
             asInt72 = bozo::ps2f::toInt(f[1]);
             f[2] = asInt72;
-            const uint32_t a1Value11 = asInt72;
+            const uint32_t charWidth2 = asInt72;
             asInt73 = bozo::ps2f::toInt(f[0]);
             f[1] = asInt73;
-            const uint32_t a3Value7 = asInt73;
+            const uint32_t spacingX7 = asInt73;
             asInt74 = bozo::ps2f::toInt(f[3]);
             f[0] = asInt74;
-            const uint32_t t0Value7 = asInt74;
+            const uint32_t spacingY8 = asInt74;
             call.leave(at, 0x41800000);
-            if (call.callGuest(8, kFontSetCharSizesInSubPixels, kAfterFontSetCharSizesInSubPixels17, {argIn(a0, 0), argIn(a1, a1Value11), argIn(a2, a2Value10), argIn(a3, a3Value7), argIn(t0, t0Value7)})) return;
+            if (call.callGuest(8, kFontSetCharSizesInSubPixels, kAfterFontSetCharSizesInSubPixels17, {argIn(a0, 0), argIn(a1, charWidth2), argIn(a2, charHeight2), argIn(a3, spacingX7), argIn(t0, spacingY8)})) return;
         }
     afterFontSetCharSizesInSubPixels17:
         if (call.callGuest(8, kFontSetCursorAtSubPixel, kAfterFontSetCursorAtSubPixel20, {argIn(a0, 0), argIn(a1, 0x1400), argIn(a2, 0xf0)})) return;
@@ -29447,26 +29447,26 @@ afterFontSetColor23:
             f[3] = product120;
             f[4] = asInt21;
         }
-        const uint32_t s4Value = asInt21;
+        const uint32_t charHeight8 = asInt21;
         asInt86 = bozo::ps2f::toInt(f[1]);
         f[2] = asInt86;
-        const uint32_t s1Value7 = asInt86;
+        const uint32_t charWidth8 = asInt86;
         asInt87 = bozo::ps2f::toInt(f[0]);
         f[1] = asInt87;
-        const uint32_t s2Value2 = asInt87;
+        const uint32_t spacingX8 = asInt87;
         asInt88 = bozo::ps2f::toInt(f[3]);
         f[0] = asInt88;
-        const uint32_t s3Value = asInt88;
+        const uint32_t spacingY = asInt88;
         call.leave(at, 0x41800000);
         call.leave(a0, 0);
-        call.leave(a1, s1Value7);
-        call.leave(a2, s4Value);
-        call.leave(a3, s2Value2);
-        call.leave(t0, s3Value);
-        call.leave(s1, s1Value7);
-        call.leave(s2, s2Value2);
-        call.leave(s3, s3Value);
-        call.leave(s4, s4Value);
+        call.leave(a1, charWidth8);
+        call.leave(a2, charHeight8);
+        call.leave(a3, spacingX8);
+        call.leave(t0, spacingY);
+        call.leave(s1, charWidth8);
+        call.leave(s2, spacingX8);
+        call.leave(s3, spacingY);
+        call.leave(s4, charHeight8);
     }
     if (call.callGuest(8, kFontSetCharSizesInSubPixels, kAfterFontSetCharSizesInSubPixels22)) return;
 afterFontSetCharSizesInSubPixels22:
@@ -29487,9 +29487,9 @@ afterFontSetColor24:
 afterFontSetCharSizesInSubPixels23:
     {
         const uint32_t a2Value11 = call.reg(s7) << 6;
-        const uint32_t a1Value15 = call.reg(s6) << 4;
-        const uint32_t a2Value12 = a2Value11 + 0x760;
-        if (call.callGuest(8, kFontSetCursorAtSubPixel, kAfterFontSetCursorAtSubPixel26, {argIn(a0, 0), argIn(a1, a1Value15), argIn(a2, a2Value12)})) return;
+        const uint32_t penX = call.reg(s6) << 4;
+        const uint32_t penY = a2Value11 + 0x760;
+        if (call.callGuest(8, kFontSetCursorAtSubPixel, kAfterFontSetCursorAtSubPixel26, {argIn(a0, 0), argIn(a1, penX), argIn(a2, penY)})) return;
     }
 afterFontSetCursorAtSubPixel26:
     if (call.callGuest(8, kFontSpritePrint, kAfterFontSpritePrint5, {argIn64(a1, call.reg64(s0)), argIn(a0, 0)})) return;

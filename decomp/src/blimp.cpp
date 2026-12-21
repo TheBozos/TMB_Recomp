@@ -329,14 +329,14 @@ afterMathfSetFVector8:
 afterMathfSetFVector9:
     {
         const uint32_t cs2 = as<Blimp>(blimpSaved)->cs;
-        const uint32_t a1Value = cs2 + 0x60;
+        const uint32_t angles2 = cs2 + 0x60;
         const uint32_t angles = cs2 + 0x20;
-        if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH, {argIn(a0, angles), argIn(a1, a1Value)})) return;
+        if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH, {argIn(a0, angles), argIn(a1, angles2)})) return;
     }
 afterMathfRotMatrixRPH:
     {
         const uint32_t cs3 = as<Blimp>(blimpSaved)->cs;
-        const uint64_t s0Value = call.reg64(s0);
+        const uint64_t interactive = call.reg64(s0);
         const uint32_t hier = as<Blimp>(blimpSaved)->hier;
         // type: cs3 HierCsPool
         as<HierCsPool>(cs3)->drawMe = call.reg(s1);
@@ -349,7 +349,7 @@ afterMathfRotMatrixRPH:
         const uint32_t cs4Plus16 = cs4 + 0x10;
         call.leave(v0, hierCsPool);
         call.leave(v1, cs3);
-        if (call.callGuest(8, kAdd, kAfterAdd, {argIn(a0, interactives), argIn(a1, 7), argIn64(a2, s0Value), argIn(a3, cs4Plus16)})) return;
+        if (call.callGuest(8, kAdd, kAfterAdd, {argIn(a0, interactives), argIn(a1, 7), argIn64(a2, interactive), argIn(a3, cs4Plus16)})) return;
     }
 afterAdd:
     {
@@ -591,9 +591,9 @@ boundAngle:
 afterBoundFAngle3:
     {
         const uint32_t a0Value3 = call.read<uint32_t>(self + 0x30);
-        const uint32_t a1Value = a0Value3 + 0x60;
+        const uint32_t angles2 = a0Value3 + 0x60;
         const uint32_t angles = a0Value3 + 0x20;
-        if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH, {argIn(a0, angles), argIn(a1, a1Value)})) return;
+        if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH, {argIn(a0, angles), argIn(a1, angles2)})) return;
     }
 afterMathfRotMatrixRPH:
     headingDelta3 = as<BlimpUpdateBlimpFrame>(call.sp())->headingDelta;

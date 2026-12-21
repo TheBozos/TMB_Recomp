@@ -129,13 +129,13 @@ TMB_ROUTINE(0x1515e8, "InitLoopTankAfter__8LoopTank", calls, none)
             const uint32_t hierCsPool = as<LoopTank>(loopTankSaved)->cs;
             // type: hierCsPool HierCsPool
             const uint32_t hier = as<LoopTank>(loopTankSaved)->hier;
-            const uint64_t s2Value = call.reg64(s2);
+            const uint64_t interactive = call.reg64(s2);
             const uint32_t interactives = sdata->interactives;
             const uint32_t positionAt = hierCsPool + offsetof(HierCsPool, position);
             as<HierCsPool>(hierCsPool)->epNode = hier;
             call.leave(v0, hierCsPool);
             call.leave(v1, hier);
-            if (call.callGuest(8, kAdd, kAfterAdd, {argIn(a0, interactives), argIn(a1, 0xb), argIn64(a2, s2Value), argIn(a3, positionAt)})) return;
+            if (call.callGuest(8, kAdd, kAfterAdd, {argIn(a0, interactives), argIn(a1, 0xb), argIn64(a2, interactive), argIn(a3, positionAt)})) return;
         }
     afterAdd:
         {
@@ -208,9 +208,9 @@ afterMathfCopyVector2:
 afterMathfSetFVector6:
     {
         const uint32_t cs4 = as<LoopTank>(loopTankSaved)->cs;
-        const uint32_t a1Value = cs4 + 0x60;
+        const uint32_t angles2 = cs4 + 0x60;
         const uint32_t angles = cs4 + 0x20;
-        if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH, {argIn(a0, angles), argIn(a1, a1Value)})) return;
+        if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH, {argIn(a0, angles), argIn(a1, angles2)})) return;
     }
 afterMathfRotMatrixRPH:
     {
@@ -910,7 +910,7 @@ afterInitTakeHitInfo:
     // type: v0 TheGame 0x150560
     {
         const uint32_t lightStep4 = as<LoopTank>(loopTankSaved)->lightStep;
-        const uint64_t s7Value7 = call.reg64(s7);
+        const uint64_t position4 = call.reg64(s7);
         const uint32_t losHitId = as<LoopTankUpdateFrame>(call.sp())->losHitId;
         const uint64_t damage = call.reg64(s0);
         const uint32_t v1Value5 = lightStep4 << 4;
@@ -920,7 +920,7 @@ afterInitTakeHitInfo:
         fieldAt<&TheGame::hitInfoFrom>(call.reg(v0)) = v1Value6;
         fieldAt<&TheGame::hitInfoByWeapon>(call.reg(v0) + 0x8) = 0;
         call.leave(v1, v1Value6);
-        if (call.callGuest(8, kDispatchHit, kAfterDispatchHit, {argIn(a0, interactives), argIn64(a1, s7Value7), argIn64(a2, damage), argIn(a3, bodyInteractive), argIn(t0, losHitId)})) return;
+        if (call.callGuest(8, kDispatchHit, kAfterDispatchHit, {argIn(a0, interactives), argIn64(a1, position4), argIn64(a2, damage), argIn(a3, bodyInteractive), argIn(t0, losHitId)})) return;
     }
 afterDispatchHit:
     call.leave(v1, as<LoopTank>(loopTankSaved)->lightStep);
@@ -1062,10 +1062,10 @@ afterMathfNormalize:
         const uint32_t v0Value2 = v0Value - v1Value;
         const uint32_t v0Value3 = v0Value2 + 0x28;
         f[12] = bozo::ps2f::fromInt(v0Value3);
-        const uint64_t a1Value5 = call.reg64(sp);
+        const uint64_t source = call.reg64(sp);
         call.leave(v0, v0Value3);
         call.leave(v1, v1Value);
-        if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector, {argIn64(a0, out), argIn64(a1, a1Value5), argIn(a2, waypoint2)})) return;
+        if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector, {argIn64(a0, out), argIn64(a1, source), argIn(a2, waypoint2)})) return;
     }
 afterMathfScaleVector:
     waypoint3 = as<LoopTank>(self)->waypoint;
@@ -1376,9 +1376,9 @@ TMB_ROUTINE(0x152058, "TakeHit__8LoopTankP8_fvectorii", calls, none)
         goto afterDispatchHit;
     {
         f[12] = 0xbf800000u;
-        const uint64_t s2Value = call.reg64(s2);
+        const uint64_t source = call.reg64(s2);
         call.leave(at, 0xbf800000u);
-        call.leave64(a1, s2Value);
+        call.leave64(a1, source);
         call.leave(s3, 0);
     }
     if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector1)) return;
@@ -1388,10 +1388,10 @@ afterMathfScaleVector1:
 afterMathfNormalize:
     {
         f[12] = 0x40a00000u;
-        const uint64_t s2Value2 = call.reg64(s2);
+        const uint64_t source2 = call.reg64(s2);
         const uint64_t out = call.reg64(sp);
         call.leave(at, 0x40a00000);
-        if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector2, {argIn64(a0, out), argIn64(a1, s2Value2)})) return;
+        if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector2, {argIn64(a0, out), argIn64(a1, source2)})) return;
     }
 afterMathfScaleVector2:
     if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle2, {argIn(a0, sdata->game), argIn64(a1, call.reg64(s1)), argIn(a2, call.sp() + offsetof(LoopTankTakeHitFrame, vehicleIndex))})) return;

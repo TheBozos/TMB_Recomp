@@ -2816,11 +2816,11 @@ afterAttractGetClosestPointInGroup:
             const uint64_t a0Value = call.reg64(sp);
             const uint32_t s2Value = call.reg(v1) + v0Value2;
             const uint64_t angles = a0Value;
-            const uint64_t a1Value = s0Value;
+            const uint64_t direction = s0Value;
             attractPoint = s2Value;
             call.leave(v0, v0Value2);
             call.leave64(a0, angles);
-            call.leave64(a1, a1Value);
+            call.leave64(a1, direction);
             call.leave(s2, s2Value);
         }
     }
@@ -4625,7 +4625,7 @@ separate:
             f[3] = sum9;
             f[0] = std::bit_cast<uint32_t>(as<FVector>(fVector)->x);
             testPositionX = as<Vehicle>(self)->testPositionX;
-            const uint32_t a0Value5 = self + 0x50;
+            const uint32_t destination2 = self + 0x50;
             testPositionY = as<Vehicle>(self)->testPositionY;
             product9 = bozo::fmul(ctx, f[0], sum9);
             const uint32_t cs = as<Vehicle>(self)->cs;
@@ -4641,7 +4641,7 @@ separate:
                 f[1] = sum3;
                 f[2] = sum4;
             }
-            if (call.callGuest(8, kMathfCopyMatrix, kThisMatrixCopied, {argIn(a0, a0Value5), argIn(a1, csPlus32)})) return;
+            if (call.callGuest(8, kMathfCopyMatrix, kThisMatrixCopied, {argIn(a0, destination2), argIn(a1, csPlus32)})) return;
         }
     thisMatrixCopied:
         f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s3))->x);
@@ -6415,9 +6415,9 @@ TMB_ROUTINE(0x11b7d0, "collisSetCar2CarFlags__7VehiclebP7VehicleP8_fvector", cal
         as<Vehicle>(self)->hitThisFrame = 1u;
         const uint32_t angles = self + 0x190;
         as<Vehicle>(self)->carHitStruck = static_cast<uint32_t>(carHitStruck);
-        const uint32_t a1Value2 = self + 0x220;
+        const uint32_t angles2 = self + 0x220;
         call.leave(a0, angles);
-        call.leave(a1, a1Value2);
+        call.leave(a1, angles2);
         call.leave(s0, 1);
         call.leave(s5, angles);
     }
@@ -6543,7 +6543,7 @@ record:
         const uint32_t cs = as<Vehicle>(vehicle)->cs;
         const uint32_t out = self + 0xe0;
         as<Vehicle>(self)->lastHitCarKind = call.reg(v0);
-        const uint32_t a2Value2 = self + 0x280;
+        const uint32_t result = self + 0x280;
         as<Vehicle>(self)->hitCarModel = cs;
         const uint32_t carId = as<Vehicle>(vehicle)->carId;
         as<Vehicle>(self)->lastHitCarIndex = carId;
@@ -6551,7 +6551,7 @@ record:
         call.leave(v1, cs);
         call.leave64(a0, vector2);
         call.leave(a1, out);
-        call.leave(a2, a2Value2);
+        call.leave(a2, result);
         call.leave(s2, 0);
     }
     if (call.callGuest(8, kTransform, kVelocityTurned)) return;
@@ -8127,11 +8127,11 @@ hitRecord:
         const uint32_t ownerId = as<Vehicle>(vehicleSaved)->ownerId;
         const uint32_t point = vehicleSaved + 0x1d0;
         const uint32_t interactives = sdata->interactives;
-        const uint32_t a1Value2 = vehicleSaved + 0x1a0;
+        const uint32_t position = vehicleSaved + 0x1a0;
         as<TakeHitDat>(call.reg(v0))->point = point;
         as<TakeHitDat>(call.reg(v0))->special = 0;
         call.leave(v1, point);
-        if (call.callGuest(8, kDispatchHit, kSelfHit, {argIn(a0, interactives), argIn(a1, a1Value2), argIn(a2, 0x3e8), argIn(a3, ownerId), argIn(t0, ownerId)})) return;
+        if (call.callGuest(8, kDispatchHit, kSelfHit, {argIn(a0, interactives), argIn(a1, position), argIn(a2, 0x3e8), argIn(a3, ownerId), argIn(t0, ownerId)})) return;
     }
 selfHit:
     call.leave(v0, as<Vehicle>(vehicleSaved)->falling);
@@ -10041,11 +10041,11 @@ finalResult:
             const uint32_t normalOut = as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->normalOut;
             const uint32_t v0Value29 = v0Value28 + 0xb10;
             const uint32_t s2Value3 = call.reg(s0) + v0Value29;
-            const uint32_t s1Value2 = s2Value3 + 0x10;
+            const uint32_t rhs5 = s2Value3 + 0x10;
             call.leave(v0, v0Value29);
             call.leave(a0, normalOut);
-            call.leave(a1, s1Value2);
-            call.leave(s1, s1Value2);
+            call.leave(a1, rhs5);
+            call.leave(s1, rhs5);
             call.leave(s2, s2Value3);
         }
         if (call.callGuest(8, kMathfDotProduct, kFacing)) return;
@@ -10211,7 +10211,7 @@ modelPosition:
     {
         const uint32_t floatCell = as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->depthOut;
         // type: floatCell FloatCell
-        const uint32_t a0Value4 = call.reg(s0) + 0x50;
+        const uint32_t destination2 = call.reg(s0) + 0x50;
         f[5] = 0x40000000u;
         f[0] = as<FloatCell>(floatCell)->value;
         const uint32_t normalOut4 = as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->normalOut;
@@ -10250,7 +10250,7 @@ modelPosition:
         call.leave(at, 0x40000000);
         call.leave(v0, normalOut4);
         call.leave(v1, floatCell);
-        if (call.callGuest(8, kMathfCopyMatrix, kModelMatrix, {argIn(a0, a0Value4), argIn(a1, cs2Plus32)})) return;
+        if (call.callGuest(8, kMathfCopyMatrix, kModelMatrix, {argIn(a0, destination2), argIn(a1, cs2Plus32)})) return;
     }
 modelMatrix:
     call.leave64(ra, as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->savedRa);
@@ -11072,10 +11072,10 @@ onTiresTested:
             {
                 f[20] = 0x3f000000u;
                 const uint32_t carMatrixD0 = as<VehicleCollisSetupHitPointsFrame>(call.sp())->carMatrixD0;
-                const uint64_t a2Value = call.reg64(sp);
+                const uint64_t result = call.reg64(sp);
                 const uint32_t axisVector = as<VehicleCollisSetupHitPointsFrame>(call.sp())->axisVector;
                 call.leave(at, 0x3f000000);
-                if (call.callGuest(8, kTransform, kTopUpTurned, {argIn(a0, carMatrixD0), argIn(a1, axisVector), argIn64(a2, a2Value)})) return;
+                if (call.callGuest(8, kTransform, kTopUpTurned, {argIn(a0, carMatrixD0), argIn(a1, axisVector), argIn64(a2, result)})) return;
             }
         topUpTurned:
             topUpY = as<VehicleCollisSetupHitPointsFrame>(call.sp())->topUpY;

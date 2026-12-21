@@ -25,6 +25,7 @@ using tmb::decomp::records::GameData;
 using tmb::decomp::argIn64;
 using tmb::decomp::argIn;
 
+// int _RefImageInit(MpegRefImage *refImage, int width, int height)
 // _RefImageInit
 TMB_ROUTINE(0x2095a0, "_RefImageInit", leaf, v0)
 {
@@ -1092,35 +1093,35 @@ afterRefImageInit2:
 afterRefImageInit3:
     {
         const uint32_t picHeight = fieldAt<&GameData::picHeight>(call.reg(s7) + 0x21d0);
-        const uint64_t s3Value = call.reg64(s3);
+        const uint64_t refImage = call.reg64(s3);
         const uint32_t picWidth = fieldAt<&GameData::picWidth>(call.reg(s6) + 0x21cc);
         const uint32_t v0Value8 = picHeight >> 31;
         const uint32_t a2Value2 = picHeight + v0Value8;
-        const uint32_t a2Value3 = static_cast<uint32_t>(static_cast<int32_t>(a2Value2) >> 1);
+        const uint32_t height3 = static_cast<uint32_t>(static_cast<int32_t>(a2Value2) >> 1);
         call.leave(v0, v0Value8);
-        if (call.callGuest(8, kRefImageInit, kAfterRefImageInit4, {argIn64(a0, s3Value), argIn(a1, picWidth), argIn(a2, a2Value3)})) return;
+        if (call.callGuest(8, kRefImageInit, kAfterRefImageInit4, {argIn64(a0, refImage), argIn(a1, picWidth), argIn(a2, height3)})) return;
     }
 afterRefImageInit4:
     {
         const uint32_t picHeight2 = fieldAt<&GameData::picHeight>(call.reg(s7) + 0x21d0);
-        const uint64_t s4Value = call.reg64(s4);
+        const uint64_t refImage2 = call.reg64(s4);
         const uint32_t picWidth2 = fieldAt<&GameData::picWidth>(call.reg(s6) + 0x21cc);
         const uint32_t v0Value9 = picHeight2 >> 31;
         const uint32_t a2Value4 = picHeight2 + v0Value9;
-        const uint32_t a2Value5 = static_cast<uint32_t>(static_cast<int32_t>(a2Value4) >> 1);
+        const uint32_t height4 = static_cast<uint32_t>(static_cast<int32_t>(a2Value4) >> 1);
         call.leave(v0, v0Value9);
-        if (call.callGuest(8, kRefImageInit, kAfterRefImageInit5, {argIn64(a0, s4Value), argIn(a1, picWidth2), argIn(a2, a2Value5)})) return;
+        if (call.callGuest(8, kRefImageInit, kAfterRefImageInit5, {argIn64(a0, refImage2), argIn(a1, picWidth2), argIn(a2, height4)})) return;
     }
 afterRefImageInit5:
     {
         const uint32_t picHeight3 = fieldAt<&GameData::picHeight>(call.reg(s7) + 0x21d0);
-        const uint64_t s5Value = call.reg64(s5);
+        const uint64_t refImage3 = call.reg64(s5);
         const uint32_t picWidth3 = fieldAt<&GameData::picWidth>(call.reg(s6) + 0x21cc);
         const uint32_t v0Value10 = picHeight3 >> 31;
         const uint32_t a2Value6 = picHeight3 + v0Value10;
-        const uint32_t a2Value7 = static_cast<uint32_t>(static_cast<int32_t>(a2Value6) >> 1);
+        const uint32_t height5 = static_cast<uint32_t>(static_cast<int32_t>(a2Value6) >> 1);
         call.leave(v0, v0Value10);
-        if (call.callGuest(8, kRefImageInit, kAfterRefImageInit6, {argIn64(a0, s5Value), argIn(a1, picWidth3), argIn(a2, a2Value7)})) return;
+        if (call.callGuest(8, kRefImageInit, kAfterRefImageInit6, {argIn64(a0, refImage3), argIn(a1, picWidth3), argIn(a2, height5)})) return;
     }
 afterRefImageInit6:
     {
@@ -1129,9 +1130,9 @@ afterRefImageInit6:
         const uint32_t picWidth4 = fieldAt<&GameData::picWidth>(call.reg(s6) + 0x21cc);
         const uint32_t v0Value11 = picHeight4 >> 31;
         const uint32_t a2Value8 = picHeight4 + v0Value11;
-        const uint32_t a2Value9 = static_cast<uint32_t>(static_cast<int32_t>(a2Value8) >> 1);
+        const uint32_t height6 = static_cast<uint32_t>(static_cast<int32_t>(a2Value8) >> 1);
         call.leave(v0, v0Value11);
-        if (call.callGuest(8, kRefImageInit, kAfterRefImageInit7, {argIn(a0, sym::o_refBot0.address), argIn(a1, picWidth4), argIn(a2, a2Value9)})) return;
+        if (call.callGuest(8, kRefImageInit, kAfterRefImageInit7, {argIn(a0, sym::o_refBot0.address), argIn(a1, picWidth4), argIn(a2, height6)})) return;
     }
 afterRefImageInit7:
     {
@@ -1140,9 +1141,9 @@ afterRefImageInit7:
         const uint32_t picWidth5 = fieldAt<&GameData::picWidth>(call.reg(s6) + 0x21cc);
         const uint32_t v0Value12 = picHeight5 >> 31;
         const uint32_t a2Value10 = picHeight5 + v0Value12;
-        const uint32_t a2Value11 = static_cast<uint32_t>(static_cast<int32_t>(a2Value10) >> 1);
+        const uint32_t height2 = static_cast<uint32_t>(static_cast<int32_t>(a2Value10) >> 1);
         call.leave(v0, v0Value12);
-        if (call.callGuest(8, kRefImageInit, kAfterRefImageInit8, {argIn(a0, sym::o_refBot1.address), argIn(a1, picWidth5), argIn(a2, a2Value11)})) return;
+        if (call.callGuest(8, kRefImageInit, kAfterRefImageInit8, {argIn(a0, sym::o_refBot1.address), argIn(a1, picWidth5), argIn(a2, height2)})) return;
     }
 afterRefImageInit8:
     {

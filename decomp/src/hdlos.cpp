@@ -1666,15 +1666,15 @@ endTurned:
         {
             {
                 const uint32_t hdMatIdx_4fbee43 = hdMatIdx_4fbee4 + 1;
-                const uint64_t s5Value2 = call.reg64(s5);
+                const uint64_t rhs = call.reg64(s5);
                 const uint32_t v0Value28 = hdMatIdx_4fbee43 << 6;
                 const uint32_t a1Value7 = sym::hdMatStack_551e80.address - 0x40;
-                const uint32_t a1Value8 = v0Value28 + a1Value7;
-                const uint32_t a0Value15 = v0Value28 + sym::hdMatStack_551e80.address;
+                const uint32_t lhs = v0Value28 + a1Value7;
+                const uint32_t product4 = v0Value28 + sym::hdMatStack_551e80.address;
                 sdata->hdMatIdx_4fbee4 = hdMatIdx_4fbee43;
                 call.leave(v0, v0Value28);
                 call.leave(v1, hdMatIdx_4fbee43);
-                if (call.callGuest(8, kMathfMulMatrix3x3, kMatrixStacked, {argIn(a0, a0Value15), argIn(a1, a1Value8), argIn64(a2, s5Value2)})) return;
+                if (call.callGuest(8, kMathfMulMatrix3x3, kMatrixStacked, {argIn(a0, product4), argIn(a1, lhs), argIn64(a2, rhs)})) return;
             }
         }
     }
@@ -2138,11 +2138,11 @@ object:
             goto objectTraversed;
         {
             as<HierCsPool>(call.reg(s3))->hdTraceId = call.reg(v1);
-            const uint64_t s1Value2 = call.reg64(s1);
+            const uint64_t source = call.reg64(s1);
             const uint32_t s0Value4 = call.reg(s3) + 0x10;
             call.leave(v0, 0x550000);
             call.leave(a0, sym::hdMatStack_551e80.address);
-            call.leave64(a1, s1Value2);
+            call.leave64(a1, source);
             call.leave(s0, s0Value4);
         }
         if (call.callGuest(8, kMathfCopyMatrix, kObjectMatrix)) return;
@@ -2788,12 +2788,12 @@ endTurned:
             const uint32_t matrixIndex2 = as<HdCurStack>(hdCurStack)->matrixIndex;
             const uint32_t a0Value20 = hdMatIdx_4fbee42 << 6;
             const uint32_t a1Value4 = matrixIndex2 << 6;
-            const uint32_t a1Value5 = a1Value4 + sym::hdMatStack_551e80.address;
-            const uint32_t a0Value21 = a0Value20 + sym::hdMatStack_551e80.address;
-            const uint64_t s2Value2 = call.reg64(s2);
+            const uint32_t lhs = a1Value4 + sym::hdMatStack_551e80.address;
+            const uint32_t product = a0Value20 + sym::hdMatStack_551e80.address;
+            const uint64_t rhs2 = call.reg64(s2);
             sdata->hdMatIdx_4fbee4 = hdMatIdx_4fbee42;
             call.leave(v0, sym::hdMatStack_551e80.address);
-            if (call.callGuest(8, kMathfMulMatrix3x3, kMatrixStacked, {argIn(a0, a0Value21), argIn(a1, a1Value5), argIn64(a2, s2Value2)})) return;
+            if (call.callGuest(8, kMathfMulMatrix3x3, kMatrixStacked, {argIn(a0, product), argIn(a1, lhs), argIn64(a2, rhs2)})) return;
         }
     }
 matrixStacked:
@@ -3936,12 +3936,12 @@ endTurned:
             const uint32_t matrixIndex2 = as<HdCurStack>(hdCurStack)->matrixIndex;
             const uint32_t a0Value2 = hdMatIdx_4fbee42 << 6;
             const uint32_t a1Value2 = matrixIndex2 << 6;
-            const uint32_t a1Value3 = a1Value2 + sym::hdMatStack_551e80.address;
-            const uint32_t a0Value3 = a0Value2 + sym::hdMatStack_551e80.address;
-            const uint64_t s3Value2 = call.reg64(s3);
+            const uint32_t lhs = a1Value2 + sym::hdMatStack_551e80.address;
+            const uint32_t product = a0Value2 + sym::hdMatStack_551e80.address;
+            const uint64_t rhs = call.reg64(s3);
             sdata->hdMatIdx_4fbee4 = hdMatIdx_4fbee42;
             call.leave(v0, sym::hdMatStack_551e80.address);
-            if (call.callGuest(8, kMathfMulMatrix3x3, kMatrixStacked, {argIn(a0, a0Value3), argIn(a1, a1Value3), argIn64(a2, s3Value2)})) return;
+            if (call.callGuest(8, kMathfMulMatrix3x3, kMatrixStacked, {argIn(a0, product), argIn(a1, lhs), argIn64(a2, rhs)})) return;
         }
     }
 matrixStacked:
@@ -4306,10 +4306,10 @@ TMB_ROUTINE(0x1d26f0, "hdLosResult__FP20_hiercollisionvolumei", calls, none)
     {
         const uint32_t s0Value = call.reg(s0) << 4;
         const uint32_t s1Value = s0Value + 0x30;
-        const uint32_t s1Value2 = static_cast<uint32_t>(hiercollisionvolume2) + s1Value;
-        call.leave(a1, s1Value2);
+        const uint32_t rhs = static_cast<uint32_t>(hiercollisionvolume2) + s1Value;
+        call.leave(a1, rhs);
         call.leave(s0, s0Value);
-        call.leave(s1, s1Value2);
+        call.leave(s1, rhs);
     }
     if (call.callGuest(8, kMathfDotProduct, kDistance)) return;
 distance:

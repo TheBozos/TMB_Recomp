@@ -703,9 +703,9 @@ afterMathfCopyVector:
     {
         {
             f[12] = 0xbf800000u;
-            const uint64_t s1Value = call.reg64(s1);
+            const uint64_t source = call.reg64(s1);
             call.leave(at, 0xbf800000u);
-            if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector, {argIn64(a1, s1Value)})) return;
+            if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector, {argIn64(a1, source)})) return;
         }
     }
 afterMathfScaleVector:
@@ -719,18 +719,18 @@ afterMathfScaleVector:
 afterParticleCreateFx:
     {
         const uint32_t cs = as<FreewayTrainCar>(freewayTrainCarSaved)->cs;
-        const uint64_t s1Value2 = call.reg64(s1);
+        const uint64_t push = call.reg64(s1);
         f[15] = 0x3ca3d70au; // 0.02f
         f[13] = f[20];
         const uint32_t game = sdata->game;
-        const uint64_t s3Value2 = call.reg64(s3);
+        const uint64_t position = call.reg64(s3);
         const uint32_t positionY = as<HierCsPool>(cs)->positionY;
         f[12] = 0x3f800000u;
         f[14] = 0x3c23d70au; // 0.01f
-        const uint64_t a3Value = call.reg64(sp);
+        const uint64_t rotation = call.reg64(sp);
         call.leave(at, 0x3f800000);
         call.leave(v0, cs);
-        if (call.callGuest(8, kBlowDebris, kAfterBlowDebris, {argIn(a0, game), argIn(a1, positionY), argIn64(a2, s3Value2), argIn64(a3, a3Value), argIn64(t0, s1Value2), argIn(t1, 0x168)})) return;
+        if (call.callGuest(8, kBlowDebris, kAfterBlowDebris, {argIn(a0, game), argIn(a1, positionY), argIn64(a2, position), argIn64(a3, rotation), argIn64(t0, push), argIn(t1, 0x168)})) return;
     }
 afterBlowDebris:
     if (call.callGuest(8, kMathfRand, kAfterMathfRand, {argIn(a0, 0), argIn(a1, 0x14)})) return;
@@ -953,20 +953,20 @@ afterMathfAddVector2:
 afterMathfRotMatrixPRH:
     {
         const uint32_t node3 = as<FreewayTrainCar>(freewayTrainCarSaved)->node;
-        const uint64_t a0Value5 = call.reg64(sp);
+        const uint64_t product = call.reg64(sp);
         const uint32_t hier4 = as<FreewayTrainCar>(freewayTrainCarSaved)->hier;
         const uint32_t node3Plus64 = node3 + 0x40;
         const uint32_t hier4Plus32 = hier4 + 0x20;
-        if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix1, {argIn64(a0, a0Value5), argIn(a1, node3Plus64), argIn(a2, hier4Plus32)})) return;
+        if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix1, {argIn64(a0, product), argIn(a1, node3Plus64), argIn(a2, hier4Plus32)})) return;
     }
 afterMathfMulMatrix1:
     {
         const uint32_t hier5 = as<FreewayTrainCar>(freewayTrainCarSaved)->hier;
-        const uint64_t a1Value5 = call.reg64(sp);
+        const uint64_t lhs2 = call.reg64(sp);
         const uint32_t node4 = as<FreewayTrainCar>(freewayTrainCarSaved)->node;
         const uint32_t hier5Plus32 = hier5 + 0x20;
-        const uint32_t a2Value3 = node4 + 0x80;
-        if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix2, {argIn(a0, hier5Plus32), argIn64(a1, a1Value5), argIn(a2, a2Value3)})) return;
+        const uint32_t rhs2 = node4 + 0x80;
+        if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix2, {argIn(a0, hier5Plus32), argIn64(a1, lhs2), argIn(a2, rhs2)})) return;
     }
 afterMathfMulMatrix2:
     {
@@ -1057,11 +1057,11 @@ afterMathfRandf1:
         {
             const uint32_t hier7 = as<FreewayTrainCar>(freewayTrainCarSaved)->hier;
             f[12] = 0x40400000u;
-            const uint64_t s3Value3 = call.reg64(s3);
+            const uint64_t position = call.reg64(s3);
             const uint32_t hier7Plus32 = hier7 + 0x20;
             f[13] = f[22];
             call.leave(at, 0x40400000);
-            if (call.callGuest(8, kParticleCreateFx2, kAfterParticleCreateFx1, {argIn64(a0, s3Value3), argIn(a1, hier7Plus32), argIn(a2, 0x44), argIn(a3, 0), argIn(t0, 0), argIn(t1, 0)})) return;
+            if (call.callGuest(8, kParticleCreateFx2, kAfterParticleCreateFx1, {argIn64(a0, position), argIn(a1, hier7Plus32), argIn(a2, 0x44), argIn(a3, 0), argIn(t0, 0), argIn(t1, 0)})) return;
         }
     afterParticleCreateFx1:
         {

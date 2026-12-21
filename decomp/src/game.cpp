@@ -381,8 +381,9 @@ TMB_ROUTINE(0x1082c8, "TogglePOV__7TheGamei", calls, none)
 }
 TMB_WAITS(0x1082c8);
 
-// void TheGame::BlowDebris(_hierhead *, _fvector *, _fvector *, float, _fvector *, float, float, int, float): the
-// debris's (this + 0x1ae670), DebrisStuff::BlowDebris jumped to.
+// void TheGame::BlowDebris(_hierhead *hierarchy, _fvector *position, _fvector *rotation, float upSpeed, _fvector
+// *push, float lift, float spin, int fxLife, float gravity): the debris's (this + 0x1ae670), DebrisStuff::BlowDebris
+// jumped to.
 TMB_ROUTINE(0x10de38, "BlowDebris__7TheGameP9_hierheadP8_fvectorT2fT2ffif", calls, none)
 {
     gameJumpToMember(call, kGameDebris, 0x120480u); // BlowDebris__11DebrisStuffP9_hierheadP8_fvectorT2fT2ffif
@@ -5490,11 +5491,11 @@ player:
         const uint32_t v0Value = call.reg(s4) + call.reg(s2);
         const uint32_t playerVehicles = element<&TheGame::playerVehicles>(v0Value + 0x28b0);
         const uint32_t out = playerVehicles + 0x1f20;
-        const uint32_t a1Value = playerVehicles + 0x1e0;
+        const uint32_t source = playerVehicles + 0x1e0;
         call.leave(at, 0x43960000);
         call.leave(v0, v0Value);
         call.leave(a0, out);
-        call.leave(a1, a1Value);
+        call.leave(a1, source);
         call.leave(s0, playerVehicles);
         call.leave(s1, out);
     }
@@ -6438,9 +6439,9 @@ tiresPass:
     afterMathfCopyVector1:
         {
             const uint32_t testModel2 = as<Vehicle>(call.reg(s3) - 0x90)->testModel;
-            const uint64_t s3Value = call.reg64(s3);
+            const uint64_t destination3 = call.reg64(s3);
             const uint32_t testModel2Plus32 = testModel2 + 0x20;
-            if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix1, {argIn64(a0, s3Value), argIn(a1, testModel2Plus32)})) return;
+            if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix1, {argIn64(a0, destination3), argIn(a1, testModel2Plus32)})) return;
         }
     afterMathfCopyMatrix1:
         {
@@ -6452,9 +6453,9 @@ tiresPass:
     afterMathfCopyVector2:
         {
             const uint32_t cs2 = as<Vehicle>(call.reg(s5) - 0x50)->cs;
-            const uint64_t s5Value = call.reg64(s5);
+            const uint64_t destination4 = call.reg64(s5);
             const uint32_t cs2Plus32 = cs2 + 0x20;
-            if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix2, {argIn64(a0, s5Value), argIn(a1, cs2Plus32)})) return;
+            if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix2, {argIn64(a0, destination4), argIn(a1, cs2Plus32)})) return;
         }
     afterMathfCopyMatrix2:
         call.leave(v0, fieldAt<&TheGame::vehicleCount>(call.reg(s7) + 0x3db4));
@@ -8860,9 +8861,9 @@ cleared1f0:
 cleared1e0:
     {
         const uint32_t cs3 = as<Vehicle>(vehicle)->cs;
-        const uint64_t s1Value2 = call.reg64(s1);
+        const uint64_t destination3 = call.reg64(s1);
         const uint32_t cs3Plus32 = cs3 + 0x20;
-        if (call.callGuest(8, kMathfCopyMatrix, kCopiedMatrixD0, {argIn64(a0, s1Value2), argIn(a1, cs3Plus32)})) return;
+        if (call.callGuest(8, kMathfCopyMatrix, kCopiedMatrixD0, {argIn64(a0, destination3), argIn(a1, cs3Plus32)})) return;
     }
 copiedMatrixD0:
     if (call.callGuest(8, kMathfCopyMatrix, kCopiedMatrix50, {argIn(a0, vehicle + 0x50), argIn64(a1, call.reg64(s1))})) return;
@@ -8905,9 +8906,9 @@ up280:
 modelPlaced:
     {
         const uint32_t cs4 = as<Vehicle>(vehicle)->cs;
-        const uint64_t s1Value3 = call.reg64(s1);
+        const uint64_t source3 = call.reg64(s1);
         const uint32_t cs4Plus32 = cs4 + 0x20;
-        if (call.callGuest(8, kMathfCopyMatrix, kModelTurnedToMatrix, {argIn(a0, cs4Plus32), argIn64(a1, s1Value3)})) return;
+        if (call.callGuest(8, kMathfCopyMatrix, kModelTurnedToMatrix, {argIn(a0, cs4Plus32), argIn64(a1, source3)})) return;
     }
 modelTurnedToMatrix:
     if (call.callGuest(8, kHdReparentCsGrid, kReparented, {argIn(a0, as<Vehicle>(vehicle)->cs)})) return;
@@ -9167,13 +9168,13 @@ TMB_ROUTINE(0x130578, "gameInitFirstFrame__7TheGame", calls, none)
                 // type: s1Value TheGame 0x1b0000
                 const uint32_t a0Value2 = index << 6;
                 const uint32_t s0Value2 = s1Value + 0x28b0;
-                const uint32_t a0Value3 = call.sp() + a0Value2;
+                const uint32_t destination3 = call.sp() + a0Value2;
                 const uint32_t s0Value3 = s0Value2 + v0Value6;
                 const uint32_t playerVehicles = element<&TheGame::playerVehicles>(s0Value3);
-                const uint32_t a1Value2 = playerVehicles + 0xd0;
+                const uint32_t source3 = playerVehicles + 0xd0;
                 call.leave(v0, v0Value6);
-                call.leave(a0, a0Value3);
-                call.leave(a1, a1Value2);
+                call.leave(a0, destination3);
+                call.leave(a1, source3);
                 call.leave(s0, s0Value3);
                 call.leave(s1, s1Value);
             }
@@ -9246,13 +9247,13 @@ ambientReady:
                     // type: s1Value2 TheGame 0x1b0000
                     const uint32_t a1Value4 = index << 6;
                     const uint32_t s0Value4 = s1Value2 + 0x28b0;
-                    const uint32_t a1Value5 = call.sp() + a1Value4;
+                    const uint32_t source4 = call.sp() + a1Value4;
                     const uint32_t s0Value5 = s0Value4 + v0Value9;
                     const uint32_t playerVehicles3 = element<&TheGame::playerVehicles>(s0Value5);
-                    const uint32_t a0Value8 = playerVehicles3 + 0xd0;
+                    const uint32_t destination4 = playerVehicles3 + 0xd0;
                     call.leave(v0, v0Value9);
-                    call.leave(a0, a0Value8);
-                    call.leave(a1, a1Value5);
+                    call.leave(a0, destination4);
+                    call.leave(a1, source4);
                     call.leave(s0, s0Value5);
                     call.leave(s1, s1Value2);
                 }
@@ -9467,14 +9468,14 @@ jitter0:
         // type: cs HierCsPool
         yaw = as<HierCsPool>(cs)->yaw;
         const uint32_t orientationRightAt = playerVehicles7 + offsetof(Vehicle, orientationRight);
-        const uint32_t a1Value8 = cs2 + 0x60;
+        const uint32_t angles2 = cs2 + 0x60;
         yaw2 = bozo::fadd(ctx, yaw, f[0]);
         f[1] = yaw2;
         // type: cs HierCsPool
         as<HierCsPool>(cs)->yaw = yaw2;
         call.leave(v0, playerVehicles7);
         call.leave(v1, cs);
-        if (call.callGuest(8, kMathfRotMatrixRPH, kTurned0, {argIn(a0, orientationRightAt), argIn(a1, a1Value8)})) return;
+        if (call.callGuest(8, kMathfRotMatrixRPH, kTurned0, {argIn(a0, orientationRightAt), argIn(a1, angles2)})) return;
     }
 turned0:
     {
@@ -9519,14 +9520,14 @@ jitter1:
         // type: cs3 HierCsPool
         yaw3 = as<HierCsPool>(cs3)->yaw;
         const uint32_t orientationRightAt2 = playerVehicles11 + offsetof(Vehicle, orientationRight);
-        const uint32_t a1Value10 = cs4 + 0x60;
+        const uint32_t angles = cs4 + 0x60;
         yaw4 = bozo::fadd(ctx, yaw3, f[0]);
         f[1] = yaw4;
         // type: cs3 HierCsPool
         as<HierCsPool>(cs3)->yaw = yaw4;
         call.leave(v0, playerVehicles11);
         call.leave(v1, cs3);
-        if (call.callGuest(8, kMathfRotMatrixRPH, kTurned1, {argIn(a0, orientationRightAt2), argIn(a1, a1Value10)})) return;
+        if (call.callGuest(8, kMathfRotMatrixRPH, kTurned1, {argIn(a0, orientationRightAt2), argIn(a1, angles)})) return;
     }
 turned1:
     call.leave(v0, 0x1b0000);

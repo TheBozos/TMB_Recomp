@@ -2620,13 +2620,13 @@ placed:
 }
 TMB_RESUMES(0x1e4298, 0x1e42d8u, 0x1e42f4u, 0x1e4304u, 0x1e431cu, 0x1e432cu, 0x1e433cu, 0x1e434cu, 0x1e435cu, 0x1e4378u, 0x1e4384u, 0x1e4394u, 0x1e43a4u, 0x1e43b4u, 0x1e43c8u, 0x1e43dcu);
 
-// int particleCreateFx(_fvector *at, float (*matrix)[3], int kind, float scale, _fvector *offset, float
-// (*orientation)[3], bool attach, float size): a new effect of the kind (particleInitFx(kind, scale): its slot, -1 when
-// none, or when no colour sequence map is loaded). Its effect (fx + slot * 0x2e80) gets +0x2d60 at, +0x2d64 matrix,
-// flag 0x40 in +0x2d70, and +0x2d80 the offset: `offset` itself when attached, else a copy of it (or of the kind's
-// EmitterInfo +0x10 without one) at +0x2cf0. +0x2d84 the orientation likewise: itself when attached, else a copy at
-// +0x2d10, or with flag 0x4000 in +0x2d70 a random one there instead (utilGenerateRandomNormalizedVector(sp, 0.5)
-// made a matrix by utilGenerateMatrixFromZvector). Kind 7 (+0x2e40) clears +0x2e10; a size other than 0 goes to
+// int particleCreateFx(_fvector *position, float (*matrix)[3], int kind, float scale, _fvector *offset, float
+// (*orientation)[3], bool attach, float size): a new effect of the kind (particleInitFx(kind, scale): its slot, -1
+// when none, or when no colour sequence map is loaded). Its effect (fx + slot * 0x2e80) gets +0x2d60 at, +0x2d64
+// matrix, flag 0x40 in +0x2d70, and +0x2d80 the offset: `offset` itself when attached, else a copy of it (or of the
+// kind's EmitterInfo +0x10 without one) at +0x2cf0. +0x2d84 the orientation likewise: itself when attached, else a
+// copy at +0x2d10, or with flag 0x4000 in +0x2d70 a random one there instead (utilGenerateRandomNormalizedVector(sp,
+// 0.5) made a matrix by utilGenerateMatrixFromZvector). Kind 7 (+0x2e40) clears +0x2e10; a size other than 0 goes to
 // +0x2e2c; then particlePostInitFx(at, effect, scale). s0 the effect, s3 the slot, s7 at, s5 matrix, s4 kind, s1
 // offset, s2 orientation, s6 attach, f21 scale, f20 size.
 TMB_ROUTINE(0x1e67d0, "particleCreateFx__FP8_fvectorPA3_fifT0T1bf", calls, none)
@@ -4051,11 +4051,11 @@ TMB_ROUTINE(0x1e8e88, "particleCreateFadingFlame__FP8_fvectoriT0f", calls, none)
         tmb::decomp::lifted::ld128(call, call.reg(a0), &call.ctx->r[v0]);
         tmb::decomp::lifted::st128(call, call.reg(s0), &call.ctx->r[v0]);
         {
-            const uint32_t s1Value = call.sp() + offsetof(ParticleCreateFadingFlameFrame, matrixRow2);
+            const uint32_t source = call.sp() + offsetof(ParticleCreateFadingFlameFrame, matrixRow2);
             f[12] = 0xbf800000u;
             call.leave(at, 0xbf800000u);
-            call.leave(a1, s1Value);
-            call.leave(s1, s1Value);
+            call.leave(a1, source);
+            call.leave(s1, source);
         }
         if (call.callGuest(8, kMathfScaleVector, kRowScaled)) return;
     rowScaled:
@@ -5148,21 +5148,21 @@ bounds:
 }
 TMB_RESUMES(0x1e3960, 0x1e39f0u, 0x1e3a00u, 0x1e3a4cu, 0x1e3c08u);
 
-// int particleElectricArc(_fvector *from, _fvector *to, uint colour0, uint colour1, float radius, float size,
-// float spread, float f15, int count, uint seed, uint life): takes a free effect slot (fxInactiveTop, -1 returned
-// when none; unlinked from fxList's 12-byte entries and pushed on fxActiveTop as in particleFlatArcs) and makes it an
-// electric arc (+0x2e40 = 6) of count point pairs: +0x2e48 = 12, +0x2e4c = 2, +0x2e58 = 0x48, +0x2e2a = life
-// (halfword), +0x2d98 = size, +0x2d8c = f15, +0x2e70 = count, +0x2e10 = +0x2e5c = 0. dir = to - from
-// (mathfSubVector into sp), len = mathfNormalize(dir), the matrix sp+0x20 from utilGenerateMatrixFromZvector(dir).
-// When (double)spread < 0.067 (__fptodp, __dpcmp with the double at 0x4f3198) the position +0x2c80 is the middle of
-// from and to with +0x2c8c = len / 2, else from with +0x2c8c = len. The point list +0x2e60 (16-aligned after the
-// particle + 0xc): per pair a direction in a cone from the seed's own generator (seed = seed * 0x41c64e6d + 0x3039,
-// bits >> 9 under an exponent): z = 1 + spread * ([2, 4) - 4), r = sqrt(1 - z * z) (sqrtf on a NaN), angle = ([1, 2)
-// - 1.5) * 2pi (0x4fa704), (sinf * r, cosf * r, z, 1) at sp+0x10 turned by the matrix (0x1da298) into sp; the first
-// point is from + that * radius (radius above 0, else from), the second from + that * len; both get +0xc = a random
-// [1, 2). Then electricArcPacketBuild(particle, 0, &colours (sp+0x60)). Returns the slot.
-// s6 from, s3 the particle, s1 the point, s7 the pair, s4 the seed, s0 / s5 / s2 the generator's constants,
-// fp the [1, 2) random's bits, f24 len, f25 radius, f26 spread, f21 r, f22 z, f20 the angle (then +0xc), f23 1.0;
+// int particleElectricArc(_fvector *from, _fvector *to, unsigned int colour0, unsigned int colour1, float radius,
+// float size, float spread, float thickness, int count, unsigned int seed, unsigned int life): takes a free effect
+// slot (fxInactiveTop, -1 returned when none; unlinked from fxList's 12-byte entries and pushed on fxActiveTop as in
+// particleFlatArcs) and makes it an electric arc (+0x2e40 = 6) of count point pairs: +0x2e48 = 12, +0x2e4c = 2,
+// +0x2e58 = 0x48, +0x2e2a = life (halfword), +0x2d98 = size, +0x2d8c = f15, +0x2e70 = count, +0x2e10 = +0x2e5c = 0.
+// dir = to - from (mathfSubVector into sp), len = mathfNormalize(dir), the matrix sp+0x20 from
+// utilGenerateMatrixFromZvector(dir). When (double)spread < 0.067 (__fptodp, __dpcmp with the double at 0x4f3198) the
+// position +0x2c80 is the middle of from and to with +0x2c8c = len / 2, else from with +0x2c8c = len. The point list
+// +0x2e60 (16-aligned after the particle + 0xc): per pair a direction in a cone from the seed's own generator (seed =
+// seed * 0x41c64e6d + 0x3039, bits >> 9 under an exponent): z = 1 + spread * ([2, 4) - 4), r = sqrt(1 - z * z) (sqrtf
+// on a NaN), angle = ([1, 2) - 1.5) * 2pi (0x4fa704), (sinf * r, cosf * r, z, 1) at sp+0x10 turned by the matrix
+// (0x1da298) into sp; the first point is from + that * radius (radius above 0, else from), the second from + that *
+// len; both get +0xc = a random [1, 2). Then electricArcPacketBuild(particle, 0, &colours (sp+0x60)). Returns the
+// slot. s6 from, s3 the particle, s1 the point, s7 the pair, s4 the seed, s0 / s5 / s2 the generator's constants, fp
+// the [1, 2) random's bits, f24 len, f25 radius, f26 spread, f21 r, f22 z, f20 the angle (then +0xc), f23 1.0;
 // sp+0x70 count, sp+0x74 the slot, sp+0x78 the matrix, sp+0x7c the cone vector, sp+0x80 the colours.
 TMB_ROUTINE(0x1e74c0, "particleElectricArc__FP8_fvectorT0UiUiffffiUiUi", calls, none)
 {
@@ -5548,7 +5548,7 @@ turned:
 innerSet:
     {
         f[20] = call.reg(fp);
-        const uint64_t a1Value3 = call.reg64(sp);
+        const uint64_t source = call.reg64(sp);
         f[12] = f[24];
         const uint32_t s7Value = call.reg(s7) + 1;
         // type: s1 FVector
@@ -5556,7 +5556,7 @@ innerSet:
         const uint32_t out = fVector + 0x10;
         fVector = out;
         call.leave(a0, out);
-        call.leave64(a1, a1Value3);
+        call.leave64(a1, source);
         call.leave(s1, out);
         call.leave(s7, s7Value);
     }
@@ -6609,17 +6609,17 @@ checkBoth:
             {
                 f[12] = 0xbf000000u;
                 const uint64_t out2 = call.reg64(s1);
-                const uint64_t s1Value2 = call.reg64(s1);
+                const uint64_t source2 = call.reg64(s1);
                 call.leave(at, 0xbf000000u);
-                if (call.callGuest(8, kMathfScaleVector, kNormalBounced, {argIn64(a0, out2), argIn64(a1, s1Value2)})) return;
+                if (call.callGuest(8, kMathfScaleVector, kNormalBounced, {argIn64(a0, out2), argIn64(a1, source2)})) return;
             }
         normalBounced:
             {
                 f[12] = 0x3f400000u;
                 const uint64_t out = call.reg64(s0);
-                const uint64_t s0Value3 = call.reg64(s0);
+                const uint64_t source = call.reg64(s0);
                 call.leave(at, 0x3f400000);
-                if (call.callGuest(8, kMathfScaleVector, kTangentDamped, {argIn64(a0, out), argIn64(a1, s0Value3)})) return;
+                if (call.callGuest(8, kMathfScaleVector, kTangentDamped, {argIn64(a0, out), argIn64(a1, source)})) return;
             }
         tangentDamped:
             if (call.callGuest(8, kMathfAddVector, kBounced, {argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(s0)), argIn64(a0, call.reg64(sp))})) return;
@@ -6996,8 +6996,8 @@ precipitation:
     if (call.callGuest(8, kMathfCopyMatrix, kOldViewKept)) return;
 oldViewKept:
     {
-        const uint64_t s0Value4 = call.reg64(s0);
-        if (call.callGuest(8, kMathfCopyMatrix, kViewSet, {argIn64(a0, s0Value4), argIn(a1, 0x230010u)})) return;
+        const uint64_t destination = call.reg64(s0);
+        if (call.callGuest(8, kMathfCopyMatrix, kViewSet, {argIn64(a0, destination), argIn(a1, 0x230010u)})) return;
     }
 viewSet:
     {
@@ -7206,12 +7206,12 @@ thresholds:
 csOffset:
     {
         f[2] = 0x3f000000u;
-        const uint32_t s0Value6 = call.sp() + offsetof(ParticleUpdateRainViewportFrame, csShearMatrix);
+        const uint32_t product11 = call.sp() + offsetof(ParticleUpdateRainViewportFrame, csShearMatrix);
         f[0] = 0x3f400000u;
         const uint32_t hierCsPoolPlus32 = hierCsPool + 0x20;
         f[1] = 0x3fc00000u;
         as<HierCsPool>(hierCsPool)->m03 = 0;
-        const uint32_t a1Value2 = call.sp() + offsetof(ParticleUpdateRainViewportFrame, shearM00);
+        const uint32_t lhs = call.sp() + offsetof(ParticleUpdateRainViewportFrame, shearM00);
         as<HierCsPool>(hierCsPool)->m13 = 0;
         as<HierCsPool>(hierCsPool)->m23 = 0;
         as<HierCsPool>(hierCsPool)->m33 = f[20];
@@ -7232,10 +7232,10 @@ csOffset:
         as<ParticleUpdateRainViewportFrame>(call.sp())->shearM23 = 0;
         as<ParticleUpdateRainViewportFrame>(call.sp())->shearM33 = 0;
         call.leave(at, 0x3fc00000);
-        call.leave(a0, s0Value6);
-        call.leave(a1, a1Value2);
+        call.leave(a0, product11);
+        call.leave(a1, lhs);
         call.leave(a2, hierCsPoolPlus32);
-        call.leave(s0, s0Value6);
+        call.leave(s0, product11);
     }
     if (call.callGuest(8, kMathfMulMatrix, kCsScaled)) return;
 csScaled:

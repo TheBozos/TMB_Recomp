@@ -279,7 +279,7 @@ afterAllocPedDbId:
             const uint32_t vehicle = fieldAt<&BurnMan::vehicle>(self + 0x34);
             const uint64_t angles2 = call.reg64(s4);
             as<HierCsPool>(wordSaved)->pitch = f[20];
-            const uint32_t a1Value3 = wordSaved + 0x60;
+            const uint32_t angles3 = wordSaved + 0x60;
             const uint32_t cs2 = as<Vehicle>(vehicle)->cs;
             const uint32_t wordSavedPlus16 = wordSaved + 0x10;
             as<HierCsPool>(wordSaved)->roll = f[20];
@@ -289,7 +289,7 @@ afterAllocPedDbId:
             as<HierCsPool>(wordSaved)->yaw = yaw;
             call.leave(v1, vehicle);
             call.leave64(a0, angles2);
-            call.leave(a1, a1Value3);
+            call.leave(a1, angles3);
             call.leave(a2, cs2);
             call.leave(s2, wordSavedPlus16);
             call.leave(s3, s3Value);
@@ -958,8 +958,8 @@ afterHdHatTest:
         tipped:
             {
                 const uint32_t ped2 = as<BurnMan>(self)->ped;
-                const uint32_t a0Value3 = ped2 + 0x4c;
-                if (call.callGuest(8, kAnimationIsRunning, kTipChecked, {argIn(a0, a0Value3)})) return;
+                const uint32_t animHandle = ped2 + 0x4c;
+                if (call.callGuest(8, kAnimationIsRunning, kTipChecked, {argIn(a0, animHandle)})) return;
             }
         tipChecked:
             if (call.reg64(v0) != 0)

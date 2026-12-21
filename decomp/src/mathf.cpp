@@ -171,8 +171,8 @@ TMB_ROUTINE(0x1dc018, "mathfSetFVector__FP8_fvectorffff", leaf, none)
     as<FVector>(fvector)->z = call.farg(2);
 }
 
-// void mathfCopyMatrix(float dst[4][4], float src[4][4]): row by row (v1 the row, then the source; v0 the row's
-// offset, then the destination; a2 the columns left; a3 the next row).
+// void mathfCopyMatrix(float (*destination)[3], float (*source)[3]): row by row (v1 the row, then the source; v0 the
+// row's offset, then the destination; a2 the columns left; a3 the next row).
 TMB_ROUTINE(0x1daff8, "mathfCopyMatrix__FPA3_fT0", calls, none)
 {
     enum : uint32_t
@@ -218,7 +218,7 @@ column:
 }
 TMB_RESUMES(0x1daff8, 0x1db000u, 0x1db010u);
 
-// void mathfUnitMatrix(float m[4][4]): ones on the diagonal (a2 the row, a1 the column, v1 the element).
+// void mathfUnitMatrix(float (*matrix)[3]): ones on the diagonal (a2 the row, a1 the column, v1 the element).
 TMB_ROUTINE(0x1db098, "mathfUnitMatrix__FPA3_f", calls, none)
 {
     enum : uint32_t
@@ -265,7 +265,7 @@ column:
 }
 TMB_RESUMES(0x1db098, 0x1db0a8u, 0x1db0b8u);
 
-// mathfManhatDist2D(P8_fvectorT0)
+// float mathfManhatDist2D(_fvector *from, _fvector *to)
 TMB_ROUTINE(0x1dbbf0, "mathfManhatDist2D__FP8_fvectorT0", leaf, f0)
 {
     const uint32_t fvector = call.arg(0);
@@ -344,8 +344,8 @@ TMB_ROUTINE(0x1dbbf0, "mathfManhatDist2D__FP8_fvectorT0", leaf, f0)
     }
 }
 
-// void mathfMulMatrix(float dst[4][4], float a[4][4], float b[4][4]): dst = a b, row by row (v1 the row, then b's
-// column; a3 a's row; v0 dst's element; t0 the columns left; t1 the next row).
+// void mathfMulMatrix(float (*product)[3], float (*lhs)[3], float (*rhs)[3]): dst = a b, row by row (v1 the row, then
+// b's column; a3 a's row; v0 dst's element; t0 the columns left; t1 the next row).
 TMB_ROUTINE(0x1da318, "mathfMulMatrix__FPA3_fT0T0", calls, none)
 {
     enum : uint32_t
@@ -546,8 +546,8 @@ namespace
     }
 }
 
-// void mathfMulMatrix3x3(float dst[4][4], float a[4][4], float b[4][4]): dst's 3x3 part = a's times b's; a's fourth
-// column and row copied.
+// void mathfMulMatrix3x3(float (*product)[3], float (*lhs)[3], float (*rhs)[3]): dst's 3x3 part = a's times b's; a's
+// fourth column and row copied.
 TMB_ROUTINE(0x1da428, "mathfMulMatrix3x3__FPA3_fT0T0", calls, none)
 {
     mul3x3(call, {0x1da430, 0x1da448, 0x1da4b0}, 0x10, 4);
@@ -896,9 +896,9 @@ namespace
     }
 }
 
-// void mathfRotMatrixRPH(float matrix[4][4], _fvector *angles): the rotation for roll (angles z), pitch (x) and heading (y)
-// into matrix's 3x3 (from f22 sin roll, f24 cos roll, f21 sin pitch, f23 cos pitch, f20 sin heading, f0 cos heading); its
-// fourth row and column cleared and matrix[3][3] = 1.
+// void mathfRotMatrixRPH(float (*matrix)[3], _fvector *angles): the rotation for roll (angles z), pitch (x) and
+// heading (y) into matrix's 3x3 (from f22 sin roll, f24 cos roll, f21 sin pitch, f23 cos pitch, f20 sin heading, f0
+// cos heading); its fourth row and column cleared and matrix[3][3] = 1.
 TMB_ROUTINE(0x1db230, "mathfRotMatrixRPH__FPA3_fP8_fvector", calls, none)
 {
     uint32_t product13;
@@ -1035,8 +1035,8 @@ TMB_ROUTINE(0x1db370, "mathfRotMatrixPRH__FPA3_fP8_fvector", calls, none)
 }
 TMB_RESUMES(0x1db370, 0x1db3a4u, 0x1db3b0u, 0x1db3bcu, 0x1db3c8u, 0x1db3d4u, 0x1db3e0u, 0x1db470u);
 
-// void mathfRotMatrixRPHNoTrans(float m[4][4], _fvector *angles): mathfRotMatrixRPH's 3x3 alone (the fourth row and
-// column left as they are), computed in the compiler's other order.
+// void mathfRotMatrixRPHNoTrans(float (*matrix)[3], _fvector *angles): mathfRotMatrixRPH's 3x3 alone (the fourth row
+// and column left as they are), computed in the compiler's other order.
 TMB_ROUTINE(0x1db4c0, "mathfRotMatrixRPHNoTrans__FPA3_fP8_fvector", calls, none)
 {
     constexpr uint32_t kStart = 0x1db4c0;
@@ -1515,8 +1515,8 @@ TMB_ROUTINE(0x1dc1d0, "mathfRandf__Fff", calls, f0)
 }
 TMB_RESUMES(0x1dc1d0, 0x1dc208u);
 
-// void mathfRotationFromVector(_fvector *angles, _fvector *v): the angles pointing along v: x = atan2(v.z, |v.xy|),
-// y = 0, z = atan2(v.x, v.y). s0 v, s1 angles.
+// void mathfRotationFromVector(_fvector *angles, _fvector *direction): the angles pointing along v: x = atan2(v.z,
+// |v.xy|), y = 0, z = atan2(v.x, v.y). s0 v, s1 angles.
 TMB_ROUTINE(0x1dbd98, "mathfRotationFromVector__FP8_fvectorT0", calls, none)
 {
     enum
@@ -2932,9 +2932,9 @@ TMB_ROUTINE(0x1dcad8, "mathfUnitizeQuaternion__FP8_fvectorT0f", calls, none)
 }
 TMB_RESUMES(0x1dcad8, 0x1dcb4cu);
 
-// void mathfRotMatrixPH(float m[4][4], _fvector *angles): m made the unit matrix (mathfUnitMatrixAsm), then its
-// 3x3 the rotation for pitch (angles x) and roll (angles z): rows (cz, -sz, 0), (cx sz, cx cz, sx),
-// (-sx sz, -sx cz, cx). s0 m, s1 angles; f21 sin z, f22 cos z, f20 sin x (saved at sp + 0x38, 0x40, 0x30).
+// void mathfRotMatrixPH(float (*matrix)[3], _fvector *angles): m made the unit matrix (mathfUnitMatrixAsm), then its
+// 3x3 the rotation for pitch (angles x) and roll (angles z): rows (cz, -sz, 0), (cx sz, cx cz, sx), (-sx sz, -sx cz,
+// cx). s0 m, s1 angles; f21 sin z, f22 cos z, f20 sin x (saved at sp + 0x38, 0x40, 0x30).
 TMB_ROUTINE(0x1db180, "mathfRotMatrixPH__FPA3_fP8_fvector", calls, none)
 {
     uint32_t product;
@@ -3796,9 +3796,9 @@ rowLength:
         {
             f[12] = 0x3f000000u;
             const uint64_t out = call.reg64(s0);
-            const uint64_t s0Value2 = call.reg64(s0);
+            const uint64_t source = call.reg64(s0);
             call.leave(at, 0x3f000000);
-            if (call.callGuest(8, kMathfScaleVector, kMidpoint, {argIn64(a0, out), argIn64(a1, s0Value2)})) return;
+            if (call.callGuest(8, kMathfScaleVector, kMidpoint, {argIn64(a0, out), argIn64(a1, source)})) return;
         }
     midpoint:
         call.leave(s5, call.sp() + offsetof(MathfMatricesToRotAxisFrame, projFromMidX));
@@ -3984,7 +3984,7 @@ TMB_ROUTINE(0x1db678, "mathfViewScreenMatrix__FPA3_fT0T0fffffffffff", calls, non
             f[25] = product;
             f[27] = f27Value;
         }
-        const uint32_t s2Value = call.sp() + offsetof(MathfViewScreenMatrixFrame, screenScrz0);
+        const uint32_t matrix3 = call.sp() + offsetof(MathfViewScreenMatrixFrame, screenScrz0);
         product7 = bozo::fmul(ctx, f20Value, c1024);
         f[1] = product7;
         const uint64_t a0Value = call.reg64(a0);
@@ -4010,17 +4010,17 @@ TMB_ROUTINE(0x1db678, "mathfViewScreenMatrix__FPA3_fT0T0fffffffffff", calls, non
         f[23] = as<MathfViewScreenMatrixFrame>(call.sp())->argY;
         f[26] = bozo::fadd(ctx, f20Value, f20Value);
         call.leave(at, 0x44800000);
-        call.leave(a0, s2Value);
+        call.leave(a0, matrix3);
         call.leave64(s0, a1Value);
         call.leave64(s1, a2Value);
-        call.leave(s2, s2Value);
+        call.leave(s2, matrix3);
         call.leave64(s3, a0Value);
     }
     if (call.callGuest(8, kMathfUnitMatrix, kScreenUnit)) return;
 screenUnit:
     {
         f[0] = 0x3f800000u;
-        const uint64_t a0Value2 = call.reg64(sp);
+        const uint64_t matrix = call.reg64(sp);
         as<MathfViewScreenMatrixFrame>(call.sp())->screenScrz0 = f[27];
         as<MathfViewScreenMatrixFrame>(call.sp())->screenScrz1 = f[27];
         as<MathfViewScreenMatrixFrame>(call.sp())->screen22 = 0;
@@ -4028,7 +4028,7 @@ screenUnit:
         as<MathfViewScreenMatrixFrame>(call.sp())->screen32 = 0x3f800000u;
         as<MathfViewScreenMatrixFrame>(call.sp())->screen23 = 0x3f800000u;
         call.leave(at, 0x3f800000);
-        if (call.callGuest(8, kMathfUnitMatrix, kTransformUnit, {argIn64(a0, a0Value2)})) return;
+        if (call.callGuest(8, kMathfUnitMatrix, kTransformUnit, {argIn64(a0, matrix)})) return;
     }
 transformUnit:
     cy = as<MathfViewScreenMatrixFrame>(call.sp())->cy;
@@ -4061,7 +4061,7 @@ projectionUnit:
             f[24] = quotient;
             f[25] = product4;
         }
-        const uint64_t s1Value = call.reg64(s1);
+        const uint64_t matrix2 = call.reg64(s1);
         {
             const uint32_t quotient2 = bozo::fdiv(ctx, f[25], f[1]);
             const uint32_t argX = as<MathfViewScreenMatrixFrame>(call.sp())->argX;
@@ -4082,7 +4082,7 @@ projectionUnit:
             f[31] = quotient5;
         }
         call.leave(at, 0x3f800000);
-        if (call.callGuest(8, kMathfUnitMatrix, kClipUnit, {argIn64(a0, s1Value)})) return;
+        if (call.callGuest(8, kMathfUnitMatrix, kClipUnit, {argIn64(a0, matrix2)})) return;
     }
 clipUnit:
     {
@@ -4498,10 +4498,10 @@ TMB_ROUTINE(0x1da2e8, "mathfMulTransVec4x4__FPA3_fP8_fvectorT1", leaf, none)
     bozo::vu0::madd(ctx, vf[16], ctx->vu0_acc, vf[14], bc(vf[0], 3), kXYZW); // + m[3] * 1.0
     tmb::decomp::lifted::st128(call, call.reg(out), &vf[16]);
 }
-// void mathfMulVec(float matrix[][4], _fvector *vector, _fvector *out): out.xyz = matrix * vector (each row of the
-// 3x3 dotted with the vector),
-// in VU0 macro mode: the rows (vf11..13) are transposed into columns, then out = col0 * v.x + col1 * v.y + col2 *
-// v.z through ACC; out.w is row 0's w. Leaves vf11..13 the columns, vf15 v, vf16 out, vf17 row 1, ACC.
+// void mathfMulVec(float (*matrix)[3], _fvector *vector, _fvector *result): out.xyz = matrix * vector (each row of
+// the 3x3 dotted with the vector), in VU0 macro mode: the rows (vf11..13) are transposed into columns, then out =
+// col0 * v.x + col1 * v.y + col2 * v.z through ACC; out.w is row 0's w. Leaves vf11..13 the columns, vf15 v, vf16
+// out, vf17 row 1, ACC.
 TMB_ROUTINE(0x1da1e8, "mathfMulVec__FPA3_fP8_fvectorT1", leaf, none)
 {
     enum

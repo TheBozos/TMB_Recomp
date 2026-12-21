@@ -2481,9 +2481,9 @@ afterDeltaTrans:
 afterMathfCopyVector1:
     {
         const uint32_t cs2 = as<RigidDebris>(self)->cs;
-        const uint64_t s5Value = call.reg64(s5);
+        const uint64_t destination2 = call.reg64(s5);
         const uint32_t cs2Plus32 = cs2 + 0x20;
-        if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix1, {argIn64(a0, s5Value), argIn(a1, cs2Plus32)})) return;
+        if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix1, {argIn64(a0, destination2), argIn(a1, cs2Plus32)})) return;
     }
 afterMathfCopyMatrix1:
     pointCount2 = as<RigidDebris>(self)->pointCount;
@@ -2662,9 +2662,9 @@ notPushed:
 afterMathfCopyVector2:
     {
         const uint32_t cs4 = as<RigidDebris>(self)->cs;
-        const uint64_t s5Value2 = call.reg64(s5);
+        const uint64_t destination3 = call.reg64(s5);
         const uint32_t cs4Plus32 = cs4 + 0x20;
-        if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix2, {argIn64(a0, s5Value2), argIn(a1, cs4Plus32)})) return;
+        if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix2, {argIn64(a0, destination3), argIn(a1, cs4Plus32)})) return;
     }
 afterMathfCopyMatrix2:
     if (call.callGuest(8, kHdReparentCsGrid, kAfterHdReparentCsGrid, {argIn(a0, as<RigidDebris>(self)->cs)})) return;

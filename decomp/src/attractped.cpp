@@ -588,10 +588,10 @@ TMB_ROUTINE(0x10caa0, "setState__10AttractPedi", calls, none)
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, stateAnim, 0xcu));
         {
             const uint32_t v0Value = call.reg(v0) + 0x10;
-            const uint32_t s0Value = pedestrian + v0Value;
+            const uint32_t animHandle = pedestrian + v0Value;
             call.leave(v0, v0Value);
-            call.leave(a0, s0Value);
-            call.leave(s0, s0Value);
+            call.leave(a0, animHandle);
+            call.leave(s0, animHandle);
         }
         if (call.callGuest(8, kAnimationLoop, kLooped))
             return;
@@ -3583,8 +3583,8 @@ seenNear:
         call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, stateAnim, 0xcu));
         {
             const uint32_t a0Value2 = call.reg(a0) + 0x10;
-            const uint32_t a0Value3 = pedestrian2 + a0Value2;
-            if (call.callGuest(8, kAnimationLoop, kLooped, {argIn(a0, a0Value3)})) return;
+            const uint32_t animHandle = pedestrian2 + a0Value2;
+            if (call.callGuest(8, kAnimationLoop, kLooped, {argIn(a0, animHandle)})) return;
         }
     looped:
         call.leave(a1, as<AttractPed>(attractPedSaved)->nextPoint);
@@ -3622,8 +3622,8 @@ notRunning:
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, stateAnim2, 0xcu));
     {
         const uint32_t a0Value4 = call.reg(a0) + 0x10;
-        const uint32_t a0Value5 = pedestrian3 + a0Value4;
-        if (call.callGuest(8, kAnimationIsRunning, kRunCheck, {argIn(a0, a0Value5)})) return;
+        const uint32_t animHandle2 = pedestrian3 + a0Value4;
+        if (call.callGuest(8, kAnimationIsRunning, kRunCheck, {argIn(a0, animHandle2)})) return;
     }
 runCheck:
     if (call.reg64(v0) != 0)
@@ -4344,8 +4344,8 @@ closest:
                 call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, stateAnim, 0xcu));
                 {
                     const uint32_t a0Value2 = call.reg(a0) + 0x10;
-                    const uint32_t a0Value3 = pedestrian2 + a0Value2;
-                    if (call.callGuest(8, kAnimationLoop, kAimLooped, {argIn(a0, a0Value3)})) return;
+                    const uint32_t animHandle2 = pedestrian2 + a0Value2;
+                    if (call.callGuest(8, kAnimationLoop, kAimLooped, {argIn(a0, animHandle2)})) return;
                 }
             aimLooped:
                 call.leave(a1, as<AttractPed>(attractPedSaved)->nextPoint);
@@ -4368,8 +4368,8 @@ closest:
                 call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, stateAnim2, 0xcu));
                 {
                     const uint32_t a0Value4 = call.reg(a0) + 0x10;
-                    const uint32_t a0Value5 = pedestrian3 + a0Value4;
-                    if (call.callGuest(8, kAnimationLoop, kStandLooped, {argIn(a0, a0Value5)})) return;
+                    const uint32_t animHandle3 = pedestrian3 + a0Value4;
+                    if (call.callGuest(8, kAnimationLoop, kStandLooped, {argIn(a0, animHandle3)})) return;
                 }
             standLooped:
                 call.leave(a1, as<AttractPed>(attractPedSaved)->nextPoint);
@@ -4402,8 +4402,8 @@ closest:
         call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, stateAnim4, 0xcu));
         {
             const uint32_t a0Value6 = call.reg(a0) + 0x10;
-            const uint32_t a0Value7 = pedestrian5 + a0Value6;
-            if (call.callGuest(8, kAnimationIsRunning, kAnimCheck, {argIn(a0, a0Value7)})) return;
+            const uint32_t animHandle4 = pedestrian5 + a0Value6;
+            if (call.callGuest(8, kAnimationIsRunning, kAnimCheck, {argIn(a0, animHandle4)})) return;
         }
     animCheck:
         if (call.reg64(v0) != 0)
@@ -4494,8 +4494,8 @@ drew:
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, stateAnim3, 0xcu));
     {
         const uint32_t a0Value8 = call.reg(a0) + 0x10;
-        const uint32_t a0Value9 = pedestrian4 + a0Value8;
-        if (call.callGuest(8, kAnimationLoop, kDrewLooped, {argIn(a0, a0Value9)})) return;
+        const uint32_t animHandle5 = pedestrian4 + a0Value8;
+        if (call.callGuest(8, kAnimationLoop, kDrewLooped, {argIn(a0, animHandle5)})) return;
     }
 drewLooped:
     call.leave(a1, as<AttractPed>(attractPedSaved)->currentPoint);
@@ -4516,8 +4516,8 @@ notStarting2:
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, stateAnim5, 0xcu));
     {
         const uint32_t a0Value10 = call.reg(a0) + 0x10;
-        const uint32_t a0Value11 = pedestrian6 + a0Value10;
-        if (call.callGuest(8, kAnimationIsRunning, kAnimCheck2, {argIn(a0, a0Value11)})) return;
+        const uint32_t animHandle = pedestrian6 + a0Value10;
+        if (call.callGuest(8, kAnimationIsRunning, kAnimCheck2, {argIn(a0, animHandle)})) return;
     }
 animCheck2:
     if (call.reg64(v0) != 0)
@@ -5801,7 +5801,7 @@ debrisCheck:
             f[12] = 0;
             const uint32_t v0Value8 = v0Value7 + 0x8000u;
             // type: v0Value8 TheGame 0x198c20
-            const uint32_t a3Value3 = cs3 + 0x60;
+            const uint32_t rotation = cs3 + 0x60;
             const uint32_t halDebrisNode = fieldAt<&TheGame::halDebrisNode>(v0Value8 + 0x2fa0);
             const uint32_t cs3Plus16 = cs3 + 0x10;
             f[13] = 0x3dcccccdu; // 0.1f
@@ -5809,7 +5809,7 @@ debrisCheck:
             f[15] = 0x3ca3d70au; // 0.02f
             call.leave(v0, v0Value8);
             call.leave64(v1, 0x8000ull);
-            if (call.callGuest(8, kBlowDebris, kBlown, {argIn(a0, game3), argIn(a1, halDebrisNode), argIn(a2, cs3Plus16), argIn(a3, a3Value3), argIn(t0, 0), argIn(t1, 0x168)})) return;
+            if (call.callGuest(8, kBlowDebris, kBlown, {argIn(a0, game3), argIn(a1, halDebrisNode), argIn(a2, cs3Plus16), argIn(a3, rotation), argIn(t0, 0), argIn(t1, 0x168)})) return;
         }
     blown:
         call.leave64(ra, as<AttractPedTakeHitFrame>(call.sp())->savedRa);

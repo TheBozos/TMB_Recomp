@@ -2620,9 +2620,9 @@ TMB_ROUTINE(0x100268, "aiSetToStartPoint__7Vehicleb", calls, none)
         {
             const uint32_t cs2 = as<Vehicle>(self)->cs;
             const uint32_t angles = self + 0xd0;
-            const uint32_t a1Value2 = cs2 + 0x60;
+            const uint32_t angles2 = cs2 + 0x60;
             call.leave(a0, angles);
-            call.leave(a1, a1Value2);
+            call.leave(a1, angles2);
         }
         if (call.callGuest(8, kRotMatrixRPH, kRotated))
             return;
@@ -3456,7 +3456,7 @@ TMB_ROUTINE(0x102c68, "aiDriveToAttackRange__7Vehicle", calls, none)
             // type: driver Driver
             const uint32_t vector = self + 0xd0;
             speedRatio = as<Vehicle>(self)->speedRatio;
-            const uint64_t a2Value = call.reg64(sp);
+            const uint64_t result = call.reg64(sp);
             stoppingDist = as<Driver>(driver)->stoppingDist;
             f[1] = stoppingDist;
             targetDistance = as<AiRecord>(ai)->targetDistance;
@@ -3468,7 +3468,7 @@ TMB_ROUTINE(0x102c68, "aiDriveToAttackRange__7Vehicle", calls, none)
             f[20] = bozo::fsub(ctx, targetDistance, sum2);
             call.leave(a0, vector);
             call.leave(a1, out);
-            call.leave64(a2, a2Value);
+            call.leave64(a2, result);
         }
         if (call.callGuest(8, kMulVec, kTransformed))
             return;
@@ -4110,13 +4110,13 @@ TMB_ROUTINE(0x105e88, "aiCheckForGoodRearShot__7Vehicleff", calls, none)
             {
                 const uint32_t driver = as<Vehicle>(self)->driver;
                 const uint32_t vector = self + 0xd0;
-                const uint64_t a2Value = call.reg64(sp);
+                const uint64_t result = call.reg64(sp);
                 const uint32_t targetVehicle = as<Driver>(driver)->targetVehicle;
                 const uint32_t out = targetVehicle + 0x1e0;
                 call.leave(v0, driver);
                 call.leave(a0, vector);
                 call.leave(a1, out);
-                call.leave64(a2, a2Value);
+                call.leave64(a2, result);
             }
             if (call.callGuest(8, kMulVec, kTransformed))
                 return;
@@ -11721,11 +11721,11 @@ TMB_ROUTINE(0x104110, "aiUpdateCarToPlayerInfo__7Vehicle", calls, none)
         {
             const uint32_t ai = as<Vehicle>(self)->ai;
             const uint32_t angles = call.sp() + offsetof(VehicleAiUpdateCarToPlayerInfoFrame, rotationPitch);
-            const uint64_t a1Value = call.reg64(sp);
+            const uint64_t direction = call.reg64(sp);
             f[20] = as<AiRecord>(ai)->targetYaw;
             as<AiRecord>(ai)->targetDistance = f[0];
             call.leave(v0, ai);
-            if (call.callGuest(8, kMathfRotationFromVector, kRotationFound, {argIn(a0, angles), argIn64(a1, a1Value)})) return;
+            if (call.callGuest(8, kMathfRotationFromVector, kRotationFound, {argIn(a0, angles), argIn64(a1, direction)})) return;
         }
     rotationFound:
         {
@@ -15272,14 +15272,14 @@ heading:
             const uint32_t hierCsPool4 = as<Vehicle>(vehicleSaved)->cs;
             // type: hierCsPool4 HierCsPool
             const uint32_t targetVehicle4 = as<Driver>(call.reg(a3))->targetVehicle;
-            const uint32_t a2Value = call.sp() + offsetof(VehicleAiMoveBetweenPointsFrame, vectorX);
+            const uint32_t result = call.sp() + offsetof(VehicleAiMoveBetweenPointsFrame, vectorX);
             yaw7 = as<HierCsPool>(hierCsPool4)->yaw;
             const uint32_t out = targetVehicle4 + 0x1e0;
             heading3 = bozo::fadd(ctx, yaw7, f[1]);
             f[0] = heading3;
             as<VehicleAiMoveBetweenPointsFrame>(call.sp())->heading = heading3;
             call.leave(v0, hierCsPool4);
-            if (call.callGuest(8, kTransformVector, kTargetTransformed, {argIn(a1, out), argIn(a2, a2Value)})) return;
+            if (call.callGuest(8, kTransformVector, kTargetTransformed, {argIn(a1, out), argIn(a2, result)})) return;
         }
     targetTransformed:
         vectorX2 = as<VehicleAiMoveBetweenPointsFrame>(call.sp())->vectorX;

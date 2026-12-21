@@ -1917,9 +1917,9 @@ TMB_ROUTINE(0x1b6840, "CopHD__6Weapon", calls, none)
 }
 TMB_RESUMES(0x1b6840, 0x1b688cu, 0x1b6898u, 0x1b68b8u, 0x1b68e0u, 0x1b68f0u, 0x1b6928u, 0x1b6968u, 0x1b6984u, 0x1b6998u, 0x1b69b0u, 0x1b69b8u);
 TMB_WAITS(0x1b6840);
-// void Weapons::CreateWeaponFx(Weapon *weapon, float scale): the frame time (timerGetFrameTime), the explosion
-// sound (playWeaponExplosion: game + 0x1b37b0, the weapon's +0x130 position, +0x14 type, +0x110, +0x44); then the
-// four effect slots of the weapon type (the table at 0x486d10, 0x10 bytes a type): -1 ends, 0x58 makes flying frags
+// void Weapons::CreateWeaponFx(Weapon *weapon, float scale): the frame time (timerGetFrameTime), the explosion sound
+// (playWeaponExplosion: game + 0x1b37b0, the weapon's +0x130 position, +0x14 type, +0x110, +0x44); then the four
+// effect slots of the weapon type (the table at 0x486d10, 0x10 bytes a type): -1 ends, 0x58 makes flying frags
 // (particleCreateFlyingFrags), any other particleCreateFx at the position (scale for the first slot, 1 for the rest;
 // past the first only while the frame time is under 15); a checkpoint per slot. Type 0x17 also blows debris
 // (BlowDebris, the tail jump). s0 weapon, s5 this, f21 scale.
@@ -2861,7 +2861,7 @@ afterInitTakeHitInfo:
 afterMathfSubVector:
     {
         const uint32_t owner = as<Weapon>(self)->owner;
-        const uint64_t a1Value = call.reg64(sp);
+        const uint64_t position = call.reg64(sp);
         const uint32_t hitHandle = as<WeaponDropMineHDFrame>(call.sp())->hitHandle;
         const uint32_t interactives = sdata->interactives;
         // type: owner Vehicle
@@ -2869,7 +2869,7 @@ afterMathfSubVector:
         const uint32_t damage = as<Weapon>(self)->damage;
         call.leave(v0, owner);
         call.leave(a0, interactives);
-        call.leave64(a1, a1Value);
+        call.leave64(a1, position);
         call.leave(a2, damage);
         call.leave(a3, ownerId);
         call.leave(t0, hitHandle);
@@ -3548,10 +3548,11 @@ afterKillWeapon:
 TMB_RESUMES(0x1b69d8, 0x1b6a28u, 0x1b6ac4u, 0x1b6adcu, 0x1b6afcu, 0x1b6b24u, 0x1b6b48u, 0x1b6b58u, 0x1b6b90u, 0x1b6b9cu, 0x1b6bb0u, 0x1b6bc8u, 0x1b6bd0u);
 TMB_WAITS(0x1b69d8);
 
-// Weapon *Weapons::CreateStaticWeapon(int type, Vehicle *owner, Vehicle *target, _fvector *pos, _fvector *rot,
-// int flags): a free weapon slot (a loop with a checkpoint) set up: the type, owner, target and flags (+0, +4, +0xc,
-// +0x14, +0x18, +0x1c ...), the position and angles copied (mathfCopyVector), the matrix (mathfRotMatrixRPH), the
-// velocity vectors cleared (mathfSetFVector), InitWeapon, then the sound (activateWeaponSound, the tail jump).
+// Weapon *Weapons::CreateStaticWeapon(int weaponType, Vehicle *owner, Vehicle *target, _fvector *position, _fvector
+// *angles, int flags): a free weapon slot (a loop with a checkpoint) set up: the type, owner, target and flags (+0,
+// +4, +0xc, +0x14, +0x18, +0x1c ...), the position and angles copied (mathfCopyVector), the matrix
+// (mathfRotMatrixRPH), the velocity vectors cleared (mathfSetFVector), InitWeapon, then the sound
+// (activateWeaponSound, the tail jump).
 TMB_ROUTINE(0x1b7590, "CreateStaticWeapon__7WeaponsiP7VehicleT2P8_fvectorT4i", calls, none)
 {
     uint32_t homingFactor;
@@ -4420,7 +4421,7 @@ afterInitTakeHitInfo2:
 afterMathfSubVector2:
     {
         const uint32_t owner4 = as<Weapon>(self)->owner;
-        const uint64_t a1Value2 = call.reg64(sp);
+        const uint64_t position = call.reg64(sp);
         const uint32_t interactives = sdata->interactives;
         // type: owner4 Vehicle
         const uint32_t ownerId2 = as<Vehicle>(owner4)->ownerId;
@@ -4428,7 +4429,7 @@ afterMathfSubVector2:
         const uint32_t hitHandle = as<WeaponSpikeHDFrame>(call.sp())->hitHandle;
         call.leave(v0, owner4);
         call.leave(a0, interactives);
-        call.leave64(a1, a1Value2);
+        call.leave64(a1, position);
         call.leave(a2, damage);
         call.leave(a3, ownerId2);
         call.leave(t0, hitHandle);
@@ -5069,7 +5070,7 @@ afterInitTakeHitInfo:
 afterMathfSubVector:
     {
         const uint32_t owner4 = as<Weapon>(self)->owner;
-        const uint64_t a1Value = call.reg64(sp);
+        const uint64_t position = call.reg64(sp);
         const uint32_t interactives = sdata->interactives;
         // type: owner4 Vehicle
         const uint32_t ownerId2 = as<Vehicle>(owner4)->ownerId;
@@ -5077,7 +5078,7 @@ afterMathfSubVector:
         const uint32_t hitHandle = as<WeaponHalHDFrame>(call.sp())->hitHandle;
         call.leave(v0, owner4);
         call.leave(a0, interactives);
-        call.leave64(a1, a1Value);
+        call.leave64(a1, position);
         call.leave(a2, damage);
         call.leave(a3, ownerId2);
         call.leave(t0, hitHandle);
@@ -6227,7 +6228,7 @@ offset:
         offsetX = as<WeaponSatelliteHDFrame>(call.sp())->offsetX;
         const uint64_t damage = call.reg64(s0);
         offsetY = as<WeaponSatelliteHDFrame>(call.sp())->offsetY;
-        const uint64_t a1Value = call.reg64(sp);
+        const uint64_t position = call.reg64(sp);
         f[0] = offsetX & 0x7FFFFFFFu;
         c0_1 = 0x3dcccccdu; // 0.1f
         f[2] = c0_1;
@@ -6242,7 +6243,7 @@ offset:
         f[0] = offsetZ;
         as<WeaponSatelliteHDFrame>(call.sp())->offsetZ = offsetZ;
         call.leave(v0, owner);
-        if (call.callGuest(8, kDispatchHit, kDispatched, {argIn(a0, interactives), argIn64(a1, a1Value), argIn64(a2, damage), argIn(a3, ownerId2), argIn(t0, hitHandle)})) return;
+        if (call.callGuest(8, kDispatchHit, kDispatched, {argIn(a0, interactives), argIn64(a1, position), argIn64(a2, damage), argIn(a3, ownerId2), argIn(t0, hitHandle)})) return;
     }
 dispatched:
     if (call.callGuest(8, kIsInteractiveAVehicle, kIsVehicle, {argIn(a0, sdata->game), argIn(a2, call.sp() + offsetof(WeaponSatelliteHDFrame, vehicleIndex)), argIn(a1, as<WeaponSatelliteHDFrame>(call.sp())->hitHandle)})) return;
@@ -6398,15 +6399,16 @@ done:
 TMB_RESUMES(0x1b5938, 0x1b598cu, 0x1b5998u, 0x1b5a08u, 0x1b5a30u, 0x1b5a6cu, 0x1b5a7cu, 0x1b5b10u, 0x1b5b3cu, 0x1b5b5cu, 0x1b5ba4u);
 TMB_WAITS(0x1b5938);
 
-// void Weapons::CreateWeapon(int kind, Vehicle *owner, Vehicle *target, _fvector *point): kind under 0x24 takes the
-// first free of the 100 weapons (0x1c0 apart from +0xa0, free when +0 is 0): +0 = 1, the owner +0x110, the target
-// +0x114 or the point +0x118, the kind +0x14, +0x18 the owner's count for the kind (+0x2238[kind]), +0x30 15, +0x44
-// the owner's +0x20b0, +0x34 its +0x2804, the rest of the header 0; the position +0x120 and the model's (+0x130) +0x10
-// and the weapon's +0x80 copy the owner's +0x2810 / +0x2760; the model's angles +0x60 the owner model's (+0x2018)
-// (turned round, -x and z + pi, when the owner's +0x2144 is set), its matrix (mathfRotMatrixRPH) and +0xc = 1; +0x90,
-// +0xa0, +0xb0 cleared, +0x134/+0x138 -1. Then InitWeapon, +0x4c -1, +0xc 0 when +0x60 is 0; on the ground (owner
-// +0x58a 0) and moving (+0x2c4 > 0) a weapon without target adds the owner's speed to +0x94; ActivateWeaponSound(
-// +0x13c, owner, model position, kind, +0x13c). s0 the weapon, s1 the owner, s3 the index, s4 the kind, s2 owner +0x2760.
+// void Weapons::CreateWeapon(int weaponKind, Vehicle *owner, Vehicle *target, _fvector *targetPoint): kind under 0x24
+// takes the first free of the 100 weapons (0x1c0 apart from +0xa0, free when +0 is 0): +0 = 1, the owner +0x110, the
+// target +0x114 or the point +0x118, the kind +0x14, +0x18 the owner's count for the kind (+0x2238[kind]), +0x30 15,
+// +0x44 the owner's +0x20b0, +0x34 its +0x2804, the rest of the header 0; the position +0x120 and the model's
+// (+0x130) +0x10 and the weapon's +0x80 copy the owner's +0x2810 / +0x2760; the model's angles +0x60 the owner
+// model's (+0x2018) (turned round, -x and z + pi, when the owner's +0x2144 is set), its matrix (mathfRotMatrixRPH)
+// and +0xc = 1; +0x90, +0xa0, +0xb0 cleared, +0x134/+0x138 -1. Then InitWeapon, +0x4c -1, +0xc 0 when +0x60 is 0; on
+// the ground (owner +0x58a 0) and moving (+0x2c4 > 0) a weapon without target adds the owner's speed to +0x94;
+// ActivateWeaponSound( +0x13c, owner, model position, kind, +0x13c). s0 the weapon, s1 the owner, s3 the index, s4
+// the kind, s2 owner +0x2760.
 TMB_ROUTINE(0x1b72f0, "CreateWeapon__7WeaponsiP7VehicleT2P8_fvector", calls, none)
 {
     uint32_t pitch;
@@ -7346,13 +7348,13 @@ filtered:
     offset:
         {
             const uint32_t owner = as<Weapon>(weaponSaved)->owner;
-            const uint64_t a1Value3 = call.reg64(sp);
+            const uint64_t position = call.reg64(sp);
             const uint32_t interactives = sdata->interactives;
             const uint32_t ownerId2 = as<Vehicle>(owner)->ownerId;
             const uint32_t damage = as<Weapon>(weaponSaved)->damage;
             const uint32_t hitHandle = as<WeaponRockHDFrame>(call.sp())->hitHandle;
             call.leave(v0, owner);
-            if (call.callGuest(8, kDispatchHit, kDispatched, {argIn(a0, interactives), argIn64(a1, a1Value3), argIn(a2, damage), argIn(a3, ownerId2), argIn(t0, hitHandle)})) return;
+            if (call.callGuest(8, kDispatchHit, kDispatched, {argIn(a0, interactives), argIn64(a1, position), argIn(a2, damage), argIn(a3, ownerId2), argIn(t0, hitHandle)})) return;
         }
     }
 dispatched:
@@ -10421,9 +10423,9 @@ easePitchKind:
 spun:
     {
         const uint32_t model2 = as<Weapon>(weaponSaved)->model;
-        const uint32_t a1Value = model2 + 0x60;
+        const uint32_t angles3 = model2 + 0x60;
         const uint32_t angles = model2 + 0x20;
-        if (call.callGuest(8, kMathfRotMatrixRPH, kMatrix, {argIn(a0, angles), argIn(a1, a1Value)})) return;
+        if (call.callGuest(8, kMathfRotMatrixRPH, kMatrix, {argIn(a0, angles), argIn(a1, angles3)})) return;
     }
 matrix:
     ownAngles4 = as<Weapon>(weaponSaved)->ownAngles;
@@ -10496,9 +10498,9 @@ rollSpun:
 headingSpun:
     {
         const uint32_t model5 = as<Weapon>(weaponSaved)->model;
-        const uint32_t a1Value2 = model5 + 0x60;
+        const uint32_t angles4 = model5 + 0x60;
         const uint32_t angles2 = model5 + 0x20;
-        if (call.callGuest(8, kMathfRotMatrixRPH, kDone, {argIn(a0, angles2), argIn(a1, a1Value2)})) return;
+        if (call.callGuest(8, kMathfRotMatrixRPH, kDone, {argIn(a0, angles2), argIn(a1, angles4)})) return;
     }
 done:
     call.leave64(ra, as<WeaponUpdateLockOnFodderFrame>(call.sp())->savedRa);
@@ -10788,14 +10790,14 @@ aiDistance:
     aiOffset:
         {
             const uint32_t owner2 = as<Weapon>(weaponSaved)->owner;
-            const uint64_t a1Value2 = call.reg64(sp);
+            const uint64_t position = call.reg64(sp);
             const uint32_t interactives = sdata->interactives;
             // type: owner2 Vehicle
             const uint32_t ownerId3 = as<Vehicle>(owner2)->ownerId;
             const uint32_t damage = as<Weapon>(weaponSaved)->damage;
             const uint32_t ownerId4 = as<Vehicle>(car)->ownerId;
             call.leave(v0, owner2);
-            if (call.callGuest(8, kDispatchHit, kAiDispatched, {argIn(a0, interactives), argIn64(a1, a1Value2), argIn(a2, damage), argIn(a3, ownerId3), argIn(t0, ownerId4)})) return;
+            if (call.callGuest(8, kDispatchHit, kAiDispatched, {argIn(a0, interactives), argIn64(a1, position), argIn(a2, damage), argIn(a3, ownerId3), argIn(t0, ownerId4)})) return;
         }
     aiDispatched:
         kind4 = as<Weapon>(weaponSaved)->kind;
@@ -10925,14 +10927,14 @@ playerCar:
     playerOffset:
         {
             const uint32_t owner4 = as<Weapon>(weaponSaved)->owner;
-            const uint64_t a1Value3 = call.reg64(sp);
+            const uint64_t position2 = call.reg64(sp);
             const uint32_t interactives2 = sdata->interactives;
             // type: owner4 Vehicle
             const uint32_t ownerId7 = as<Vehicle>(owner4)->ownerId;
             const uint32_t damage2 = as<Weapon>(weaponSaved)->damage;
             const uint32_t ownerId8 = as<Vehicle>(car)->ownerId;
             call.leave(v0, owner4);
-            if (call.callGuest(8, kDispatchHit, kPlayerDispatched, {argIn(a0, interactives2), argIn64(a1, a1Value3), argIn(a2, damage2), argIn(a3, ownerId7), argIn(t0, ownerId8)})) return;
+            if (call.callGuest(8, kDispatchHit, kPlayerDispatched, {argIn(a0, interactives2), argIn64(a1, position2), argIn(a2, damage2), argIn(a3, ownerId7), argIn(t0, ownerId8)})) return;
         }
     playerDispatched:
         kind5 = as<Weapon>(weaponSaved)->kind;
@@ -11924,9 +11926,9 @@ easePitchKind:
 spun:
     {
         const uint32_t model = as<Weapon>(weaponSaved)->model;
-        const uint32_t a1Value2 = model + 0x60;
+        const uint32_t angles3 = model + 0x60;
         const uint32_t angles = model + 0x20;
-        if (call.callGuest(8, kMathfRotMatrixRPH, kMatrix, {argIn(a0, angles), argIn(a1, a1Value2)})) return;
+        if (call.callGuest(8, kMathfRotMatrixRPH, kMatrix, {argIn(a0, angles), argIn(a1, angles3)})) return;
     }
 matrix:
     ownAngles4 = as<Weapon>(weaponSaved)->ownAngles;
@@ -11999,9 +12001,9 @@ rollSpun:
 headingSpun:
     {
         const uint32_t model4 = as<Weapon>(weaponSaved)->model;
-        const uint32_t a1Value3 = model4 + 0x60;
+        const uint32_t angles4 = model4 + 0x60;
         const uint32_t angles2 = model4 + 0x20;
-        if (call.callGuest(8, kMathfRotMatrixRPH, kDone, {argIn(a0, angles2), argIn(a1, a1Value3)})) return;
+        if (call.callGuest(8, kMathfRotMatrixRPH, kDone, {argIn(a0, angles2), argIn(a1, angles4)})) return;
     }
 done:
     call.leave64(ra, as<WeaponUpdateLockOnVehicleFrame>(call.sp())->savedRa);
@@ -12953,9 +12955,9 @@ easePitchKind:
 spun:
     {
         const uint32_t model2 = as<Weapon>(weaponSaved)->model;
-        const uint32_t a1Value2 = model2 + 0x60;
+        const uint32_t angles3 = model2 + 0x60;
         const uint32_t angles = model2 + 0x20;
-        if (call.callGuest(8, kMathfRotMatrixRPH, kMatrix, {argIn(a0, angles), argIn(a1, a1Value2)})) return;
+        if (call.callGuest(8, kMathfRotMatrixRPH, kMatrix, {argIn(a0, angles), argIn(a1, angles3)})) return;
     }
 matrix:
     ownAngles4 = as<Weapon>(weaponSaved)->ownAngles;
@@ -13018,9 +13020,9 @@ rollSpun:
 headingSpun:
     {
         const uint32_t model6 = as<Weapon>(weaponSaved)->model;
-        const uint32_t a1Value3 = model6 + 0x60;
+        const uint32_t angles4 = model6 + 0x60;
         const uint32_t angles2 = model6 + 0x20;
-        if (call.callGuest(8, kMathfRotMatrixRPH, kDone, {argIn(a0, angles2), argIn(a1, a1Value3)})) return;
+        if (call.callGuest(8, kMathfRotMatrixRPH, kDone, {argIn(a0, angles2), argIn(a1, angles4)})) return;
     }
 done:
     call.leave64(ra, as<WeaponUpdateLockAheadOfVehicleFrame>(call.sp())->savedRa);
@@ -14570,9 +14572,9 @@ rollBound:
 headingBound:
     {
         const uint32_t model10 = as<Weapon>(self)->model;
-        const uint32_t a1Value4 = model10 + 0x60;
+        const uint32_t angles2 = model10 + 0x60;
         const uint32_t angles = model10 + 0x20;
-        if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kMatrixBuilt, {argIn(a0, angles), argIn(a1, a1Value4)})) return;
+        if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kMatrixBuilt, {argIn(a0, angles), argIn(a1, angles2)})) return;
     }
 matrixBuilt:
     as<Weapon>(self)->homingMode = 0;
@@ -14902,7 +14904,7 @@ targetHitInfo:
 targetOffset:
     {
         f[0] = as<WeaponGasCanHDFrame>(call.sp())->offsetX;
-        const uint64_t a1Value2 = call.reg64(sp);
+        const uint64_t position = call.reg64(sp);
         f[1] = as<WeaponGasCanHDFrame>(call.sp())->offsetY;
         f[0] = f[0] & 0x7FFFFFFFu;
         f[2] = 0x3dcccccdu; // 0.1f
@@ -14916,7 +14918,7 @@ targetOffset:
         f[0] = bozo::fadd(ctx, f[0], f[1]);
         as<WeaponGasCanHDFrame>(call.sp())->offsetZ = f[0];
         call.leave(v0, owner);
-        if (call.callGuest(8, kDispatchHit, kTargetDispatched, {argIn(a0, interactives), argIn64(a1, a1Value2), argIn(a2, 0xa), argIn(a3, ownerId), argIn(t0, hitHandle)})) return;
+        if (call.callGuest(8, kDispatchHit, kTargetDispatched, {argIn(a0, interactives), argIn64(a1, position), argIn(a2, 0xa), argIn(a3, ownerId), argIn(t0, hitHandle)})) return;
     }
 targetDispatched:
     if (call.callGuest(8, kIsInteractiveAVehicle, kTargetIsVehicle, {argIn(a0, sdata->game), argIn(a2, call.sp() + offsetof(WeaponGasCanHDFrame, vehicleIndex)), argIn(a1, as<WeaponGasCanHDFrame>(call.sp())->hitHandle)})) return;
@@ -15044,7 +15046,7 @@ hitInfo:
 offset:
     {
         f[0] = as<WeaponGasCanHDFrame>(call.sp())->offsetX;
-        const uint64_t a1Value5 = call.reg64(sp);
+        const uint64_t position2 = call.reg64(sp);
         f[1] = as<WeaponGasCanHDFrame>(call.sp())->offsetY;
         f[0] = f[0] & 0x7FFFFFFFu;
         f[2] = 0x3dcccccdu; // 0.1f
@@ -15058,7 +15060,7 @@ offset:
         f[0] = bozo::fadd(ctx, f[0], f[1]);
         as<WeaponGasCanHDFrame>(call.sp())->offsetZ = f[0];
         call.leave(v0, owner3);
-        if (call.callGuest(8, kDispatchHit, kDispatched, {argIn(a0, interactives2), argIn64(a1, a1Value5), argIn(a2, 0xa), argIn(a3, ownerId2), argIn(t0, hitHandle2)})) return;
+        if (call.callGuest(8, kDispatchHit, kDispatched, {argIn(a0, interactives2), argIn64(a1, position2), argIn(a2, 0xa), argIn(a3, ownerId2), argIn(t0, hitHandle2)})) return;
     }
 dispatched:
     if (call.callGuest(8, kIsInteractiveAVehicle, kIsVehicle, {argIn(a0, sdata->game), argIn(a2, call.sp() + offsetof(WeaponGasCanHDFrame, vehicleIndex)), argIn(a1, as<WeaponGasCanHDFrame>(call.sp())->hitHandle)})) return;
@@ -15990,18 +15992,18 @@ TMB_RESUMES(0x1b50f0, 0x1b5158u, 0x1b5168u, 0x1b517cu, 0x1b51a4u, 0x1b51acu, 0x1
 TMB_WAITS(0x1b50f0);
 
 // void Weapons::DetonateWeapon(Weapon *weapon, float range): the weapon's blast. The range (f20) doubles when the
-// game's +0x1b3db0 is 0x14 and its +0x1ae650 is 1 or 4. Each interactive 1..count-1 (interactives +0x4000; the
-// table at interactives, each entry's first word its position), skipping the owner's (+0x110, +0x20b0) own unless
-// the kind (+0x14) is 0x19: a vehicle (IsInteractiveAVehicle, index at sp, 0x2d00 apart from game; s3 keeps the last
-// one) is skipped when inactive (+0x580 0) or flagged +0x475. Within the range (mathfManhatDist from the model's
-// (+0x130) position): InitTakeHitInfo (+0 the position, +8 1, +0x10 the kind) and the offset tmpVec_912 (0x4fe960)
-// = the model position lowered by 20, less the interactive's position (mathfSubVector). With +0x28 set a car in
-// state 3 is not hit, others DispatchHit(interactives, offset, damage +8, owner +0x20b0, i), and kind 0x1b makes the
-// car jump (VehicleInitJump(car, 4)). Without +0x28 the hit is dispatched and a car jumps for kinds 0x19 (fp = 1),
-// 4 and 0x1b (which also puts fx 0x10 and 0x12 at the car's model, particleCreateFx(..., 3.0, 0)). Then the
-// weapon's fx: kind 4 (gas can) CreateWeaponFx(Weapons, weapon, 8.0 when the damage is GAS_CAN_CHARGEUP_DAMAGE,
-// else 4.0) and CreateFire(Weapons, +0x1b0, owner +0x20b0, +0x1a0 or 0 when +0x20 is set, 40 / 4 when the damage
-// is over GAS_CAN_DAMAGE, else 20 / 2); kind 0x18 5.0; kind 0xc by the damage (under SAT_YELLOW_DAMAGE 2.0, under
+// game's +0x1b3db0 is 0x14 and its +0x1ae650 is 1 or 4. Each interactive 1..count-1 (interactives +0x4000; the table
+// at interactives, each entry's first word its position), skipping the owner's (+0x110, +0x20b0) own unless the kind
+// (+0x14) is 0x19: a vehicle (IsInteractiveAVehicle, index at sp, 0x2d00 apart from game; s3 keeps the last one) is
+// skipped when inactive (+0x580 0) or flagged +0x475. Within the range (mathfManhatDist from the model's (+0x130)
+// position): InitTakeHitInfo (+0 the position, +8 1, +0x10 the kind) and the offset tmpVec_912 (0x4fe960) = the model
+// position lowered by 20, less the interactive's position (mathfSubVector). With +0x28 set a car in state 3 is not
+// hit, others DispatchHit(interactives, offset, damage +8, owner +0x20b0, i), and kind 0x1b makes the car jump
+// (VehicleInitJump(car, 4)). Without +0x28 the hit is dispatched and a car jumps for kinds 0x19 (fp = 1), 4 and 0x1b
+// (which also puts fx 0x10 and 0x12 at the car's model, particleCreateFx(..., 3.0, 0)). Then the weapon's fx: kind 4
+// (gas can) CreateWeaponFx(Weapons, weapon, 8.0 when the damage is GAS_CAN_CHARGEUP_DAMAGE, else 4.0) and
+// CreateFire(Weapons, +0x1b0, owner +0x20b0, +0x1a0 or 0 when +0x20 is set, 40 / 4 when the damage is over
+// GAS_CAN_DAMAGE, else 20 / 2); kind 0x18 5.0; kind 0xc by the damage (under SAT_YELLOW_DAMAGE 2.0, under
 // SAT_RED_DAMAGE 3.0, else 4.0); kind 0x19 7.0 when a car jumped, else 4.0. An owner whose selected weapon (+0x2140)
 // is the kind gets +0x21d4 = 0. Every kind but 0x1b is then killed (KillWeapon). s5 the Weapons, s0 the weapon, s4
 // the interactive, s1 its slot (then its position), s2 tmpVec_912, s3 the car, s6 0x1b, s7 0x19, fp the jump flag,
@@ -16367,14 +16369,14 @@ distance:
                 {
                     {
                         const uint32_t owner3 = as<Weapon>(weapon)->owner;
-                        const uint64_t s2Value3 = call.reg64(s2);
+                        const uint64_t position4 = call.reg64(s2);
                         const uint32_t interactives4 = sdata->interactives;
                         const uint64_t index = call.reg64(s4);
                         // type: owner3 Vehicle
                         const uint32_t ownerId = as<Vehicle>(owner3)->ownerId;
                         const uint32_t damage = as<Weapon>(weapon)->damage;
                         call.leave(v0, owner3);
-                        if (call.callGuest(8, kDispatchHit, kFlaggedCarHit, {argIn(a0, interactives4), argIn64(a1, s2Value3), argIn(a2, damage), argIn(a3, ownerId), argIn64(t0, index)})) return;
+                        if (call.callGuest(8, kDispatchHit, kFlaggedCarHit, {argIn(a0, interactives4), argIn64(a1, position4), argIn(a2, damage), argIn(a3, ownerId), argIn64(t0, index)})) return;
                     }
                 flaggedCarHit:
                     call.leave(v0, as<Weapon>(weapon)->kind);
@@ -16391,14 +16393,14 @@ distance:
         flaggedNotCar:
             {
                 const uint32_t owner4 = as<Weapon>(weapon)->owner;
-                const uint64_t s2Value4 = call.reg64(s2);
+                const uint64_t position5 = call.reg64(s2);
                 const uint32_t interactives5 = sdata->interactives;
                 const uint64_t index2 = call.reg64(s4);
                 // type: owner4 Vehicle
                 const uint32_t ownerId2 = as<Vehicle>(owner4)->ownerId;
                 const uint32_t damage2 = as<Weapon>(weapon)->damage;
                 call.leave(v0, owner4);
-                if (call.callGuest(8, kDispatchHit, kFlaggedHit, {argIn(a0, interactives5), argIn64(a1, s2Value4), argIn(a2, damage2), argIn(a3, ownerId2), argIn64(t0, index2)})) return;
+                if (call.callGuest(8, kDispatchHit, kFlaggedHit, {argIn(a0, interactives5), argIn64(a1, position5), argIn(a2, damage2), argIn(a3, ownerId2), argIn64(t0, index2)})) return;
             }
         flaggedHit:
             call.leave(a1, sdata->interactives);
@@ -17579,9 +17581,9 @@ machineGun:
     }
     {
         const uint32_t model = as<Weapon>(weaponSaved)->model;
-        const uint32_t a0Value2 = call.reg(a0) + 0x1d0;
+        const uint32_t from2 = call.reg(a0) + 0x1d0;
         const uint32_t modelPlus16 = model + 0x10;
-        if (call.callGuest(8, kMathfManhatDist2D, kGunTargetDistance, {argIn(a0, a0Value2), argIn(a1, modelPlus16)})) return;
+        if (call.callGuest(8, kMathfManhatDist2D, kGunTargetDistance, {argIn(a0, from2), argIn(a1, modelPlus16)})) return;
     }
 gunTargetDistance:
     call.leave(at, 0x44160000); // 600.0f
@@ -18301,10 +18303,10 @@ ricoLifeSet:
 ricoAngles:
     {
         f[20] = 0x3f800000u;
-        const uint64_t s0Value2 = call.reg64(s0);
+        const uint64_t angles4 = call.reg64(s0);
         const uint32_t angles = weaponSaved + 0xd0;
         call.leave(at, 0x3f800000);
-        if (call.callGuest(8, kMathfRotMatrixPH, kRicoMatrix, {argIn(a0, angles), argIn64(a1, s0Value2)})) return;
+        if (call.callGuest(8, kMathfRotMatrixPH, kRicoMatrix, {argIn(a0, angles), argIn64(a1, angles4)})) return;
     }
 ricoMatrix:
     call.leave(a1, fieldAt<&TheGame::ricochetNode>(weapons + 0x1c));
@@ -19903,11 +19905,11 @@ rockAngles:
         spinPitch2 = 0xbf060a92u; // -0.523599f
         f[0] = spinPitch2;
         as<Weapon>(weaponSaved)->ownAngles = 1u;
-        const uint64_t s2Value5 = call.reg64(s2);
+        const uint64_t angles6 = call.reg64(s2);
         as<Weapon>(weaponSaved)->spinPitch = spinPitch2;
         const uint32_t angles2 = weaponSaved + 0xd0;
         call.leave(v0, 1);
-        if (call.callGuest(8, kMathfRotMatrixPH, kRockMatrix, {argIn(a0, angles2), argIn64(a1, s2Value5)})) return;
+        if (call.callGuest(8, kMathfRotMatrixPH, kRockMatrix, {argIn(a0, angles2), argIn64(a1, angles6)})) return;
     }
 rockMatrix:
     {
@@ -20403,10 +20405,10 @@ bossRicoDamage:
 bossRicoAngles:
     {
         f[20] = 0x3f800000u;
-        const uint64_t s0Value5 = call.reg64(s0);
+        const uint64_t angles5 = call.reg64(s0);
         const uint32_t angles3 = weaponSaved + 0xd0;
         call.leave(at, 0x3f800000);
-        if (call.callGuest(8, kMathfRotMatrixPH, kBossRicoMatrix, {argIn(a0, angles3), argIn64(a1, s0Value5)})) return;
+        if (call.callGuest(8, kMathfRotMatrixPH, kBossRicoMatrix, {argIn(a0, angles3), argIn64(a1, angles5)})) return;
     }
 bossRicoMatrix:
     call.leave(a1, as<Weapons>(weapons)->bossRicochetNode);

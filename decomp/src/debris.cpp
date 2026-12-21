@@ -586,9 +586,9 @@ afterBoundFAngle2:
 afterBoundFAngle3:
     {
         const uint32_t pieces5 = element<&Debris::pieces>(call.reg(s3));
-        const uint32_t a1Value = pieces5 + 0x60;
+        const uint32_t angles3 = pieces5 + 0x60;
         const uint32_t angles = pieces5 + 0x20;
-        if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH1, {argIn(a0, angles), argIn(a1, a1Value)})) return;
+        if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH1, {argIn(a0, angles), argIn(a1, angles3)})) return;
     }
 afterMathfRotMatrixRPH1:
     groundMode = as<Debris>(debris)->groundMode;
@@ -815,10 +815,10 @@ afterSmoothEasyInAngle2:
         const uint32_t pieces11 = element<&Debris::pieces>(call.reg(s3));
         as<HierCsPool>(pieces11)->roll = f[0];
         const uint32_t pieces12 = element<&Debris::pieces>(call.reg(s3));
-        const uint32_t a1Value3 = pieces12 + 0x60;
+        const uint32_t angles4 = pieces12 + 0x60;
         const uint32_t angles2 = pieces12 + 0x20;
         call.leave(v0, pieces11);
-        if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH2, {argIn(a0, angles2), argIn(a1, a1Value3)})) return;
+        if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH2, {argIn(a0, angles2), argIn(a1, angles4)})) return;
     }
 afterMathfRotMatrixRPH2:
     call.leave(s6, call.reg(s6) + 1);
@@ -1431,7 +1431,7 @@ afterTransform1:
         vectorX2 = as<DebrisStuffBlowDebrisFrame>(call.sp())->vectorX;
         shellDestructibles3 = element<&GameData::shellDestructibles>(pos2);
         const uint32_t pieces4 = element<&Debris::pieces>(call.reg(s0));
-        const uint64_t s5Value = call.reg64(s5);
+        const uint64_t direction = call.reg64(s5);
         positionX = bozo::fadd(ctx, shellDestructibles3, vectorX2);
         as<HierCsPool>(pieces4)->positionX = positionX;
         const uint32_t pos3 = as<DebrisStuffBlowDebrisFrame>(call.sp())->pos;
@@ -1449,7 +1449,7 @@ afterTransform1:
         }
         call.leave(v0, pieces4);
         call.leave(v1, pos3);
-        if (call.callGuest(8, kMathfRotationFromVector, kAfterMathfRotationFromVector1, {argIn64(a0, angles), argIn64(a1, s5Value)})) return;
+        if (call.callGuest(8, kMathfRotationFromVector, kAfterMathfRotationFromVector1, {argIn64(a0, angles), argIn64(a1, direction)})) return;
     }
 afterMathfRotationFromVector1:
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH2, {argIn64(a0, call.reg64(s6)), argIn64(a1, call.reg64(sp))})) return;
@@ -1560,7 +1560,7 @@ checkOpcode4:
     afterTransform3:
         {
             const uint32_t pos4 = as<DebrisStuffBlowDebrisFrame>(call.sp())->pos;
-            const uint64_t s5Value3 = call.reg64(s5);
+            const uint64_t direction2 = call.reg64(s5);
             vectorX4 = as<DebrisStuffBlowDebrisFrame>(call.sp())->vectorX;
             // type: pos4 FVector
             f[1] = std::bit_cast<uint32_t>(as<FVector>(pos4)->x);
@@ -1584,7 +1584,7 @@ checkOpcode4:
             }
             call.leave(v0, pieces8);
             call.leave(v1, fVector);
-            if (call.callGuest(8, kMathfRotationFromVector, kAfterMathfRotationFromVector2, {argIn64(a0, angles2), argIn64(a1, s5Value3)})) return;
+            if (call.callGuest(8, kMathfRotationFromVector, kAfterMathfRotationFromVector2, {argIn64(a0, angles2), argIn64(a1, direction2)})) return;
         }
     afterMathfRotationFromVector2:
         call.leave(s0, call.sp() + offsetof(DebrisStuffBlowDebrisFrame, facingMatrix));
@@ -1686,13 +1686,13 @@ afterMathfRandf5:
         const uint32_t angles6 = call.sp() + offsetof(DebrisStuffBlowDebrisFrame, turnMatrix);
         f[2] = 0x43340000u;
         product = bozo::fmul(ctx, f[0], c3_14159);
-        const uint64_t a1Value3 = call.reg64(sp);
+        const uint64_t angles7 = call.reg64(sp);
         anglesZ = bozo::fdiv(ctx, product, 0x43340000u);
         f[0] = anglesZ;
         as<DebrisStuffBlowDebrisFrame>(call.sp())->anglesZ = anglesZ;
         call.leave(at, 0x43340000);
         call.leave(a0, angles6);
-        call.leave64(a1, a1Value3);
+        call.leave64(a1, angles7);
         call.leave(s3, angles6);
         call.leave(s6, angles6);
     }

@@ -298,9 +298,9 @@ afterMathfSetFVector3:
 afterMathfSetFVector4:
     {
         const uint32_t cs2 = as<DriveIn>(driveInSaved)->cs;
-        const uint32_t a1Value = cs2 + 0x60;
+        const uint32_t angles2 = cs2 + 0x60;
         const uint32_t angles = cs2 + 0x20;
-        if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH, {argIn(a0, angles), argIn(a1, a1Value)})) return;
+        if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH, {argIn(a0, angles), argIn(a1, angles2)})) return;
     }
 afterMathfRotMatrixRPH:
     {
@@ -468,9 +468,9 @@ afterBoundFAngle2:
 afterBoundFAngle3:
     {
         const uint32_t cs5 = as<DriveIn>(self)->cs;
-        const uint32_t a1Value = cs5 + 0x60;
+        const uint32_t angles2 = cs5 + 0x60;
         const uint32_t angles = cs5 + 0x20;
-        if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH, {argIn(a0, angles), argIn(a1, a1Value)})) return;
+        if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH, {argIn(a0, angles), argIn(a1, angles2)})) return;
     }
 afterMathfRotMatrixRPH:
     {

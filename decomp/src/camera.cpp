@@ -2209,7 +2209,7 @@ TMB_ROUTINE(0x1135d0, "Update__6Camera", calls, none)
     uint32_t vehicle11;
     uint32_t viewOffset168;
     uint32_t a0Value6;
-    uint32_t a0Value8;
+    uint32_t destination3;
     uint32_t source;
     uint32_t a1Value2;
     uint32_t a1Value3;
@@ -2907,7 +2907,7 @@ notOrbit:
     if (call.reg64(v1) == 0)
     {
         {
-            const uint32_t s1Value2 = call.reg(s7) + 0x20;
+            const uint32_t product17 = call.reg(s7) + 0x20;
             const uint64_t cameraHoodOffset = element<&GameConst::cameraHoodOffset>(0x4e0000u + 0x4ca0);
             const uint64_t cameraHoodOffset2 = element<&GameConst::cameraHoodOffset>(0x4e4ca0u + 0x8);
             const uint32_t csPosition4 = call.reg(s7) + 0x10;
@@ -2915,17 +2915,17 @@ notOrbit:
             as<CameraUpdateFrame>(call.sp())->offsetZW = cameraHoodOffset2;
             const uint32_t vehicle3 = as<CameraUpdateFrame>(call.sp())->vehicle;
             as<CameraUpdateFrame>(call.sp())->csPosition = csPosition4;
-            const uint32_t a2Value = vehicle3 + 0x50;
+            const uint32_t rhs3 = vehicle3 + 0x50;
             // type: vehicle3 Vehicle
             hoodCamOffsetY = as<Vehicle>(vehicle3)->hoodCamOffsetY;
             f[0] = hoodCamOffsetY;
             as<CameraUpdateFrame>(call.sp())->offsetY = hoodCamOffsetY;
             call.leave(v0, vehicle3);
             call.leave(v1, 0x4e4ca0u);
-            call.leave(a0, s1Value2);
+            call.leave(a0, product17);
             call.leave(a1, sym::hoodCamMat.address);
-            call.leave(a2, a2Value);
-            call.leave(s1, s1Value2);
+            call.leave(a2, rhs3);
+            call.leave(s1, product17);
             call.leave(s7, csPosition4);
         }
         if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix)) return;
@@ -3000,12 +3000,12 @@ chaseModes:
 afterMathfSetFVector1:
     {
         const uint32_t viewIndex2 = as<CameraUpdateFrame>(call.sp())->viewIndex;
-        const uint64_t s0Value3 = call.reg64(s0);
+        const uint64_t angles4 = call.reg64(s0);
         const uint32_t csMatrix = as<CameraUpdateFrame>(call.sp())->csMatrix;
         const uint32_t s2Value4 = viewIndex2 << 4;
         call.leave(v0, viewIndex2);
         call.leave(a0, csMatrix);
-        call.leave64(a1, s0Value3);
+        call.leave64(a1, angles4);
         call.leave(s2, s2Value4);
     }
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH2)) return;
@@ -4518,12 +4518,12 @@ copyViewMatrix:
     {
         const uint32_t viewIndex4 = as<CameraUpdateFrame>(call.sp())->viewIndex;
         const uint32_t a0Value7 = viewIndex4 << 6;
-        a0Value8 = a0Value7 + 0x4060;
+        destination3 = a0Value7 + 0x4060;
         const uint32_t csMatrix3 = as<CameraUpdateFrame>(call.sp())->csMatrix;
-        call.leave(a0, a0Value8);
+        call.leave(a0, destination3);
         call.leave(a1, csMatrix3);
     }
-    if (call.callGuest(8, kMathfCopyMatrix, kViewDone, {argIn(a0, call.reg(self) + a0Value8)})) return;
+    if (call.callGuest(8, kMathfCopyMatrix, kViewDone, {argIn(a0, call.reg(self) + destination3)})) return;
 viewDone:
     call.leave(v0, as<CameraUpdateFrame>(call.sp())->vehicle);
 rearView:

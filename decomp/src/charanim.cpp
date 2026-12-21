@@ -218,11 +218,11 @@ TMB_ROUTINE(0x2017b8, "skeletonTraverse", calls, none)
         const uint64_t a0Value = call.reg64(a0);
         const uint64_t a2Value = call.reg64(a2);
         const uint64_t a1Value = call.reg64(a1);
-        const uint64_t a0Value2 = call.reg64(sp);
+        const uint64_t matrix = call.reg64(sp);
         sdata->curStackIndex = 0xffffffffu;
         const uint32_t s3Value = static_cast<uint32_t>(a2Value) + 4;
         call.leave(v0, 0xffffffffu);
-        call.leave64(a0, a0Value2);
+        call.leave64(a0, matrix);
         call.leave64(s0, a1Value);
         call.leave(s3, s3Value);
         channelValues = call.reg(s3);
@@ -504,17 +504,17 @@ translate:
 afterMathfAddVector1:
     {
         const uint32_t poppedEntry2 = as<SkeletonTraverseFrame>(call.sp())->poppedEntry;
-        const uint64_t s0Value3 = call.reg64(s0);
+        const uint64_t lhs6 = call.reg64(s0);
         const uint64_t skelNodeStack = static_cast<uint64_t>(static_cast<int16_t>(element<&GameData::skelNodeStack>(poppedEntry2 + 0x4)));
         // animMatStack;
-        const uint64_t s2Value2 = call.reg64(s2);
+        const uint64_t product5 = call.reg64(s2);
         const uint32_t a2Value2 = static_cast<uint32_t>(skelNodeStack) << 6;
-        const uint32_t a2Value3 = a2Value2 + sym::animMatStack.address;
+        const uint32_t rhs = a2Value2 + sym::animMatStack.address;
         call.leave(v0, poppedEntry2);
         call.leave(v1, sym::animMatStack.address);
-        call.leave64(a0, s2Value2);
-        call.leave64(a1, s0Value3);
-        call.leave(a2, a2Value3);
+        call.leave64(a0, product5);
+        call.leave64(a1, lhs6);
+        call.leave(a2, rhs);
         call.leave64(s0, skelNodeStack);
     }
     if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix5)) return;
@@ -534,16 +534,16 @@ afterMathfMulMatrix5:
             {
                 const uint32_t skins = as<animCharInstance>(call.reg(s4))->skins;
                 const uint32_t setOffset = as<SkeletonTraverseFrame>(call.sp())->setOffset;
-                const uint64_t s2Value3 = call.reg64(s2);
+                const uint64_t rhs4 = call.reg64(s2);
                 const uint32_t bindMatrices = as<Skeleton>(call.reg(fp))->bindMatrices;
                 const uint32_t skinMatrixSlot = setOffset + skins;
                 // type: skinMatrixSlot SkinMatrixSlot
                 const uint32_t matrices2 = as<SkinMatrixSlot>(skinMatrixSlot)->matrices;
-                const uint32_t a1Value2 = bindMatrices + call.reg(a0);
-                const uint32_t a0Value5 = matrices2 + call.reg(a0);
+                const uint32_t lhs = bindMatrices + call.reg(a0);
+                const uint32_t product = matrices2 + call.reg(a0);
                 call.leave(v0, matrices2);
                 call.leave(v1, setOffset);
-                if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix6, {argIn(a0, a0Value5), argIn(a1, a1Value2), argIn64(a2, s2Value3)})) return;
+                if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix6, {argIn(a0, product), argIn(a1, lhs), argIn64(a2, rhs4)})) return;
             }
         }
     }
@@ -563,13 +563,13 @@ copyParent:
         // type: poppedEntry3 GameData 0x2ad0b0
         // animMatStack;
         const uint64_t skelNodeStack2 = static_cast<uint64_t>(static_cast<int16_t>(element<&GameData::skelNodeStack>(poppedEntry3 + 0x4)));
-        const uint64_t s2Value4 = call.reg64(s2);
+        const uint64_t destination = call.reg64(s2);
         const uint32_t a1Value3 = static_cast<uint32_t>(skelNodeStack2) << 6;
-        const uint32_t a1Value4 = a1Value3 + sym::animMatStack.address;
+        const uint32_t source = a1Value3 + sym::animMatStack.address;
         call.leave(v0, poppedEntry3);
         call.leave(v1, sym::animMatStack.address);
-        call.leave64(a0, s2Value4);
-        call.leave(a1, a1Value4);
+        call.leave64(a0, destination);
+        call.leave(a1, source);
         call.leave64(s0, skelNodeStack2);
     }
     if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix3)) return;
@@ -590,16 +590,16 @@ afterMathfCopyMatrix3:
             {
                 const uint32_t skins2 = as<animCharInstance>(call.reg(s4))->skins;
                 const uint32_t setOffset2 = as<SkeletonTraverseFrame>(call.sp())->setOffset;
-                const uint64_t s2Value5 = call.reg64(s2);
+                const uint64_t rhs5 = call.reg64(s2);
                 const uint32_t bindMatrices2 = as<Skeleton>(call.reg(fp))->bindMatrices;
                 const uint32_t skinMatrixSlot2 = setOffset2 + skins2;
                 // type: skinMatrixSlot2 SkinMatrixSlot
                 const uint32_t matrices3 = as<SkinMatrixSlot>(skinMatrixSlot2)->matrices;
-                const uint32_t a1Value5 = bindMatrices2 + call.reg(a0);
-                const uint32_t a0Value6 = matrices3 + call.reg(a0);
+                const uint32_t lhs2 = bindMatrices2 + call.reg(a0);
+                const uint32_t product2 = matrices3 + call.reg(a0);
                 call.leave(v0, matrices3);
                 call.leave(v1, setOffset2);
-                if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix7, {argIn(a0, a0Value6), argIn(a1, a1Value5), argIn64(a2, s2Value5)})) return;
+                if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix7, {argIn(a0, product2), argIn(a1, lhs2), argIn64(a2, rhs5)})) return;
             }
         }
     }
@@ -616,10 +616,10 @@ afterMathfMulMatrix7:
 translateNode:
     {
         const uint32_t poppedEntry4 = as<SkeletonTraverseFrame>(call.sp())->poppedEntry;
-        const uint64_t a0Value7 = call.reg64(sp);
+        const uint64_t matrix2 = call.reg64(sp);
         const uint64_t skelNodeStack3 = static_cast<uint64_t>(static_cast<int16_t>(element<&GameData::skelNodeStack>(poppedEntry4 + 0x4)));
         call.leave(v0, poppedEntry4);
-        call.leave64(a0, a0Value7);
+        call.leave64(a0, matrix2);
         call.leave64(s0, skelNodeStack3);
     }
     if (call.callGuest(8, kMathfUnitMatrix, kAfterMathfUnitMatrix2)) return;
@@ -632,11 +632,11 @@ afterMathfAddVector2:
     {
         const uint32_t v0Value8 = call.reg(s0) << 6;
         // animMatStack;
-        const uint64_t a1Value6 = call.reg64(sp);
-        const uint32_t a2Value4 = v0Value8 + sym::animMatStack.address;
-        const uint64_t s2Value6 = call.reg64(s2);
+        const uint64_t lhs3 = call.reg64(sp);
+        const uint32_t rhs2 = v0Value8 + sym::animMatStack.address;
+        const uint64_t product6 = call.reg64(s2);
         call.leave(v0, v0Value8);
-        if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix8, {argIn64(a0, s2Value6), argIn64(a1, a1Value6), argIn(a2, a2Value4)})) return;
+        if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix8, {argIn64(a0, product6), argIn64(a1, lhs3), argIn(a2, rhs2)})) return;
     }
 afterMathfMulMatrix8:
     {
@@ -654,16 +654,16 @@ afterMathfMulMatrix8:
             {
                 const uint32_t skins3 = as<animCharInstance>(call.reg(s4))->skins;
                 const uint32_t setOffset3 = as<SkeletonTraverseFrame>(call.sp())->setOffset;
-                const uint64_t s2Value7 = call.reg64(s2);
+                const uint64_t rhs6 = call.reg64(s2);
                 const uint32_t bindMatrices3 = as<Skeleton>(call.reg(fp))->bindMatrices;
                 const uint32_t skinMatrixSlot3 = setOffset3 + skins3;
                 // type: skinMatrixSlot3 SkinMatrixSlot
                 const uint32_t matrices4 = as<SkinMatrixSlot>(skinMatrixSlot3)->matrices;
-                const uint32_t a1Value7 = bindMatrices3 + call.reg(a0);
-                const uint32_t a0Value8 = matrices4 + call.reg(a0);
+                const uint32_t lhs4 = bindMatrices3 + call.reg(a0);
+                const uint32_t product3 = matrices4 + call.reg(a0);
                 call.leave(v0, matrices4);
                 call.leave(v1, setOffset3);
-                if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix9, {argIn(a0, a0Value8), argIn(a1, a1Value7), argIn64(a2, s2Value7)})) return;
+                if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix9, {argIn(a0, product3), argIn(a1, lhs4), argIn64(a2, rhs6)})) return;
             }
         }
     }
@@ -683,14 +683,14 @@ multiplyNode:
         // animMatStack;
         const uint32_t nodePlus16 = node + 0x10;
         const uint64_t skelNodeStack4 = static_cast<uint64_t>(static_cast<int16_t>(element<&GameData::skelNodeStack>(poppedEntry5 + 0x4)));
-        const uint64_t s2Value8 = call.reg64(s2);
+        const uint64_t product7 = call.reg64(s2);
         const uint32_t a2Value5 = static_cast<uint32_t>(skelNodeStack4) << 6;
-        const uint32_t a2Value6 = a2Value5 + sym::animMatStack.address;
+        const uint32_t rhs3 = a2Value5 + sym::animMatStack.address;
         call.leave(v0, poppedEntry5);
         call.leave(v1, sym::animMatStack.address);
-        call.leave64(a0, s2Value8);
+        call.leave64(a0, product7);
         call.leave(a1, nodePlus16);
-        call.leave(a2, a2Value6);
+        call.leave(a2, rhs3);
         call.leave64(s0, skelNodeStack4);
     }
     if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix10)) return;
@@ -710,16 +710,16 @@ afterMathfMulMatrix10:
             {
                 const uint32_t skins4 = as<animCharInstance>(call.reg(s4))->skins;
                 const uint32_t setOffset4 = as<SkeletonTraverseFrame>(call.sp())->setOffset;
-                const uint64_t s2Value9 = call.reg64(s2);
+                const uint64_t rhs7 = call.reg64(s2);
                 const uint32_t bindMatrices4 = as<Skeleton>(call.reg(fp))->bindMatrices;
                 const uint32_t skinMatrixSlot4 = setOffset4 + skins4;
                 // type: skinMatrixSlot4 SkinMatrixSlot
                 const uint32_t matrices5 = as<SkinMatrixSlot>(skinMatrixSlot4)->matrices;
-                const uint32_t a1Value9 = bindMatrices4 + call.reg(a0);
-                const uint32_t a0Value9 = matrices5 + call.reg(a0);
+                const uint32_t lhs5 = bindMatrices4 + call.reg(a0);
+                const uint32_t product4 = matrices5 + call.reg(a0);
                 call.leave(v0, matrices5);
                 call.leave(v1, setOffset4);
-                if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix11, {argIn(a0, a0Value9), argIn(a1, a1Value9), argIn64(a2, s2Value9)})) return;
+                if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix11, {argIn(a0, product4), argIn(a1, lhs5), argIn64(a2, rhs7)})) return;
             }
         }
     }

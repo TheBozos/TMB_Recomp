@@ -2655,13 +2655,13 @@ transformApplied:
             const uint32_t hdMatIdx_4fbe6c3 = hdMatIdx_4fbe6c + 1;
             const uint32_t v0Value34 = hdMatIdx_4fbe6c3 << 6;
             const uint32_t a1Value14 = sym::hdMatStack_512770.address - 0x40;
-            const uint64_t s5Value2 = call.reg64(s5);
-            const uint32_t a1Value15 = v0Value34 + a1Value14;
-            const uint32_t a0Value18 = v0Value34 + sym::hdMatStack_512770.address;
+            const uint64_t rhs4 = call.reg64(s5);
+            const uint32_t lhs = v0Value34 + a1Value14;
+            const uint32_t product6 = v0Value34 + sym::hdMatStack_512770.address;
             sdata->hdMatIdx_4fbe6c = hdMatIdx_4fbe6c3;
             call.leave(v0, v0Value34);
             call.leave(v1, hdMatIdx_4fbe6c3);
-            if (call.callGuest(8, kMathfMulMatrix3x3, kMatrixPushed, {argIn(a0, a0Value18), argIn(a1, a1Value15), argIn64(a2, s5Value2)})) return;
+            if (call.callGuest(8, kMathfMulMatrix3x3, kMatrixPushed, {argIn(a0, product6), argIn(a1, lhs), argIn64(a2, rhs4)})) return;
         }
     }
 matrixPushed:
@@ -3451,12 +3451,12 @@ transformApplied:
             const uint32_t v0Value22 = call.reg(fp) + 0x2770;
             const uint32_t a0Value12 = hdMatIdx_4fbe6c2 << 6;
             const uint32_t a1Value6 = a1Value5 << 6;
-            const uint32_t a0Value13 = a0Value12 + v0Value22;
-            const uint32_t a1Value7 = a1Value6 + v0Value22;
-            const uint64_t s3Value2 = call.reg64(s3);
+            const uint32_t product = a0Value12 + v0Value22;
+            const uint32_t lhs = a1Value6 + v0Value22;
+            const uint64_t rhs = call.reg64(s3);
             sdata->hdMatIdx_4fbe6c = hdMatIdx_4fbe6c2;
             call.leave(v0, v0Value22);
-            if (call.callGuest(8, kMathfMulMatrix3x3, kMatrixPushed, {argIn(a0, a0Value13), argIn(a1, a1Value7), argIn64(a2, s3Value2)})) return;
+            if (call.callGuest(8, kMathfMulMatrix3x3, kMatrixPushed, {argIn(a0, product), argIn(a1, lhs), argIn64(a2, rhs)})) return;
         }
     }
 matrixPushed:
@@ -4149,7 +4149,7 @@ offsetInPoint:
     if (call.callGuest(8, kMathfAddVector, kWorldPoint)) return;
 worldPoint:
     {
-        const uint32_t s0Value = call.sp() + offsetof(HdColNodeFrame, stepX);
+        const uint32_t result = call.sp() + offsetof(HdColNodeFrame, stepX);
         // hdCurStack_512730;
         const uint64_t out = call.reg64(sp);
         const uint32_t a0Value3 = call.read<uint16_t>((sym::hdCurStack_512730.address + 0x28));
@@ -4158,8 +4158,8 @@ worldPoint:
         call.leave(v0, 0x510000);
         call.leave(a0, vector2);
         call.leave64(a1, out);
-        call.leave(a2, s0Value);
-        call.leave(s0, s0Value);
+        call.leave(a2, result);
+        call.leave(s0, result);
         hierColPlane = call.reg(s0);
         call.leave(s1, sym::hdCurStack_512730.address);
         call.leave(fp, (sym::hdCurStack_512730.address + 0x10));
@@ -4215,10 +4215,10 @@ step:
     {
         const uint32_t a0Value7 = call.read<uint16_t>((call.reg(s1) + 0x28));
         const uint64_t out2 = call.reg64(sp);
-        const uint64_t s0Value2 = call.reg64(s0);
+        const uint64_t result2 = call.reg64(s0);
         const uint32_t a0Value8 = a0Value7 << 6;
         const uint32_t vector3 = a0Value8 + call.reg(s6);
-        if (call.callGuest(8, kMulVec, kLocalStep, {argIn(a0, vector3), argIn64(a1, out2), argIn64(a2, s0Value2)})) return;
+        if (call.callGuest(8, kMulVec, kLocalStep, {argIn(a0, vector3), argIn64(a1, out2), argIn64(a2, result2)})) return;
     }
 localStep:
     stepX2 = as<HdColNodeFrame>(call.sp())->stepX;
@@ -4297,15 +4297,15 @@ planes:
     call.leave(v0, call.reg(s2) << 4);
 plane:
     {
-        const uint64_t s5Value = call.reg64(s5);
+        const uint64_t rhs5 = call.reg64(s5);
         const uint32_t v0Value6 = call.reg(v0) + 0x30;
         f[20] = 0;
-        const uint32_t s0Value3 = hiercollisionvolume2Saved + v0Value6;
+        const uint32_t lhs = hiercollisionvolume2Saved + v0Value6;
         const uint32_t s1Value = call.reg(s2) << 2;
         call.leave(v0, v0Value6);
-        call.leave(a0, s0Value3);
-        call.leave64(a1, s5Value);
-        call.leave(s0, s0Value3);
+        call.leave(a0, lhs);
+        call.leave64(a1, rhs5);
+        call.leave(s0, lhs);
         hierColPlane = call.reg(s0);
         call.leave(s1, s1Value);
     }
@@ -4443,7 +4443,7 @@ singlePoint:
 singleStep:
     {
         const uint32_t a0Value10 = call.read<uint16_t>((call.reg(s1) + 0x18));
-        const uint32_t s0Value4 = call.sp() + offsetof(HdColNodeFrame, stepX);
+        const uint32_t result3 = call.sp() + offsetof(HdColNodeFrame, stepX);
         const uint32_t v0Value12 = call.reg(s5) + 0x2770;
         const uint64_t out3 = call.reg64(sp);
         const uint32_t a0Value11 = a0Value10 << 6;
@@ -4451,8 +4451,8 @@ singleStep:
         call.leave(v0, v0Value12);
         call.leave(a0, vector);
         call.leave64(a1, out3);
-        call.leave(a2, s0Value4);
-        call.leave(s0, s0Value4);
+        call.leave(a2, result3);
+        call.leave(s0, result3);
         hierColPlane = call.reg(s0);
     }
     if (call.callGuest(8, kMulVec, kSingleLocalStep)) return;
@@ -4468,15 +4468,15 @@ singlePrev:
     call.leave(v0, call.reg(s2) << 4);
 singlePlane:
     {
-        const uint32_t a1Value5 = pointIndex + 0x2740;
+        const uint32_t rhs4 = pointIndex + 0x2740;
         const uint32_t v0Value13 = call.reg(v0) + 0x30;
         f[20] = 0;
-        const uint32_t s0Value5 = hiercollisionvolume2Saved + v0Value13;
+        const uint32_t lhs2 = hiercollisionvolume2Saved + v0Value13;
         const uint32_t s1Value2 = call.reg(s2) << 2;
         call.leave(v0, v0Value13);
-        call.leave(a0, s0Value5);
-        call.leave(a1, a1Value5);
-        call.leave(s0, s0Value5);
+        call.leave(a0, lhs2);
+        call.leave(a1, rhs4);
+        call.leave(s0, lhs2);
         hierColPlane = call.reg(s0);
         call.leave(s1, s1Value2);
     }
@@ -4962,12 +4962,12 @@ pointTransformed:
             const uint32_t a0Value2 = hdMatIdx_4fbe6c2 << 6;
             // hdMatStack_512770;
             const uint32_t a1Value3 = a1Value2 << 6;
-            const uint32_t a1Value4 = a1Value3 + sym::hdMatStack_512770.address;
-            const uint32_t a0Value3 = a0Value2 + sym::hdMatStack_512770.address;
-            const uint64_t s2Value2 = call.reg64(s2);
+            const uint32_t lhs = a1Value3 + sym::hdMatStack_512770.address;
+            const uint32_t product = a0Value2 + sym::hdMatStack_512770.address;
+            const uint64_t rhs = call.reg64(s2);
             sdata->hdMatIdx_4fbe6c = hdMatIdx_4fbe6c2;
             call.leave(v0, sym::hdMatStack_512770.address);
-            if (call.callGuest(8, kMathfMulMatrix3x3, kMatrixPushed, {argIn(a0, a0Value3), argIn(a1, a1Value4), argIn64(a2, s2Value2)})) return;
+            if (call.callGuest(8, kMathfMulMatrix3x3, kMatrixPushed, {argIn(a0, product), argIn(a1, lhs), argIn64(a2, rhs)})) return;
         }
     }
 matrixPushed:
@@ -5372,10 +5372,10 @@ step:
     {
         const uint32_t matrixIndex2 = as<HdCurStack>(hdCurStack)->matrixIndex;
         const uint64_t out2 = call.reg64(s2);
-        const uint64_t s1Value2 = call.reg64(s1);
+        const uint64_t result4 = call.reg64(s1);
         const uint32_t a0Value4 = matrixIndex2 << 6;
         const uint32_t vector2 = a0Value4 + call.reg(s4);
-        if (call.callGuest(8, kMulVec, kLocalStep, {argIn(a0, vector2), argIn64(a1, out2), argIn64(a2, s1Value2)})) return;
+        if (call.callGuest(8, kMulVec, kLocalStep, {argIn(a0, vector2), argIn64(a1, out2), argIn64(a2, result4)})) return;
     }
 localStep:
     stepX2 = as<HdBspNodeFrame>(call.sp())->stepX;
@@ -5539,14 +5539,14 @@ mirrorStep:
     {
         const uint64_t out = call.reg64(s2);
         // hdCurStack_512730;
-        const uint64_t s1Value5 = call.reg64(s1);
+        const uint64_t result5 = call.reg64(s1);
         const uint32_t matrixIndex3 = element<&GameBss::hdCurStack>(sym::hdCurStack_512730.address).matrixIndex;
         const uint32_t a0Value6 = matrixIndex3 << 6;
         // hdMatStack_512770;
         const uint32_t vector3 = a0Value6 + sym::hdMatStack_512770.address;
         call.leave(v0, sym::hdMatStack_512770.address);
         call.leave(v1, 0x510000);
-        if (call.callGuest(8, kMulVec, kMirrorLocal, {argIn(a0, vector3), argIn64(a1, out), argIn64(a2, s1Value5)})) return;
+        if (call.callGuest(8, kMulVec, kMirrorLocal, {argIn(a0, vector3), argIn64(a1, out), argIn64(a2, result5)})) return;
     }
 mirrorLocal:
     if (call.callGuest(8, kMathfAddVector, kMirrorPlaced, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s3)), argIn64(a2, call.reg64(s1))})) return;
@@ -5615,11 +5615,11 @@ hit:
             const uint64_t s3Value = call.reg64(s3);
             // type: hdResult6 HdResult
             as<HdResult>(hdResult6)->hit = 1u;
-            const uint64_t a0Value22 = s3Value;
+            const uint64_t lhs4 = s3Value;
             hdCurStack = sym::hdCurStack_512730.address;
             call.leave(v0, hdResult6);
             call.leave(v1, 1);
-            call.leave64(a0, a0Value22);
+            call.leave64(a0, lhs4);
             call.leave(a1, normalPtr);
             call.leave(a2, 0x510000);
             call.leave(s0, sym::hdCurStack_512730.address);
@@ -5768,7 +5768,7 @@ singleRay:
         // hdCurStack_512730;
         // hdMatStack_512770;
         const uint32_t a0Value13 = call.read<uint16_t>((sym::hdCurStack_512730.address + 0x28));
-        const uint32_t s3Value2 = call.sp() + offsetof(HdBspNodeFrame, stepX);
+        const uint32_t result6 = call.sp() + offsetof(HdBspNodeFrame, stepX);
         const uint32_t a0Value14 = a0Value13 << 6;
         // hdRayDir_510100;
         const uint32_t vector = a0Value14 + sym::hdMatStack_512770.address;
@@ -5776,9 +5776,9 @@ singleRay:
         call.leave(v1, 0x510000);
         call.leave(a0, vector);
         call.leave(a1, sym::hdRayDir_510100.address);
-        call.leave(a2, s3Value2);
+        call.leave(a2, result6);
         call.leave(s1, sym::hdCurStack_512730.address);
-        call.leave(s3, s3Value2);
+        call.leave(s3, result6);
         call.leave(s4, sym::hdMatStack_512770.address);
     }
     if (call.callGuest(8, kMulVec, kRayDir)) return;
@@ -5854,12 +5854,12 @@ rayTested:
             call.leave(v1, hdResult_4fbe589);
         }
         {
-            const uint32_t s0Value3 = call.sp() + offsetof(HdBspNodeFrame, resultNormal);
-            hdCurStack = s0Value3;
-            const uint32_t a0Value23 = call.sp() + offsetof(HdBspNodeFrame, pointX);
-            call.leave(a0, a0Value23);
-            call.leave(a1, s0Value3);
-            call.leave(s0, s0Value3);
+            const uint32_t rhs6 = call.sp() + offsetof(HdBspNodeFrame, resultNormal);
+            hdCurStack = rhs6;
+            const uint32_t lhs5 = call.sp() + offsetof(HdBspNodeFrame, pointX);
+            call.leave(a0, lhs5);
+            call.leave(a1, rhs6);
+            call.leave(s0, rhs6);
         }
         if (call.callGuest(8, kMathfDotProduct, kRayDepth)) return;
     rayDepth:
@@ -6629,11 +6629,11 @@ plane:
     }
     {
         const uint32_t s0Value2 = call.reg(s6) << 4;
-        const uint64_t a1Value2 = call.reg64(sp);
+        const uint64_t rhs3 = call.reg64(sp);
         const uint32_t a0Value = s0Value2 + 0x30;
-        const uint32_t a0Value2 = call.reg(s4) + a0Value;
-        call.leave(a0, a0Value2);
-        call.leave64(a1, a1Value2);
+        const uint32_t lhs = call.reg(s4) + a0Value;
+        call.leave(a0, lhs);
+        call.leave64(a1, rhs3);
         call.leave(s0, s0Value2);
     }
     if (call.callGuest(8, kMathfDotProduct, kFacing)) return;

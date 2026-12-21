@@ -1143,7 +1143,7 @@ group:
             const uint64_t vector2 = call.reg64(sp);
             // type: groups AttractGroup
             x = as<AttractGroup>(groups)->x;
-            const uint32_t a2Value = call.sp() + offsetof(AttractorPointsAttractGetGroupTestPointIsInFrame, localX);
+            const uint32_t result = call.sp() + offsetof(AttractorPointsAttractGetGroupTestPointIsInFrame, localX);
             {
                 const uint32_t f2Value = std::bit_cast<uint32_t>(as<FVector>(fvector)->y);
                 const uint32_t difference = bozo::fsub(ctx, f[1], x);
@@ -1159,7 +1159,7 @@ group:
                 f[3] = vecZ;
             }
             call.leave(v0, groups);
-            if (call.callGuest(8, kMathfMulVec, kLocal, {argIn64(a0, vector2), argIn64(a1, out), argIn(a2, a2Value)})) return;
+            if (call.callGuest(8, kMathfMulVec, kLocal, {argIn64(a0, vector2), argIn64(a1, out), argIn(a2, result)})) return;
         }
     local:
         localX2 = as<AttractorPointsAttractGetGroupTestPointIsInFrame>(call.sp())->localX;

@@ -65,8 +65,8 @@ TMB_ROUTINE(0x111f78, "AddEpNode__9FinalBossP9_hierhead", leaf, none)
 TMB_WAITS(0x111f78);
 
 // float FinalBoss::GetHeading(_fvector *from, _fvector *to): the heading from one point to the other on the ground
-// plane: atan2f(to.x - from.x, to.y - from.y), the second argument replaced by the constant at 0x4f762c when it is
-// 0, then bounded (boundFAngle, through sp).
+// plane: atan2f(to.x - from.x, to.y - from.y), the second argument replaced by the constant at 0x4f762c when it is 0,
+// then bounded (boundFAngle, through sp).
 TMB_ROUTINE(0x111a18, "GetHeading__9FinalBossP8_fvectorT1", calls, none)
 {
     enum
@@ -1969,7 +1969,7 @@ afterMathfSubVector1:
     {
         const uint32_t hierCsPool2 = as<FinalBoss>(self)->cs;
         // type: hierCsPool2 HierCsPool
-        const uint64_t a1Value3 = call.reg64(sp);
+        const uint64_t position2 = call.reg64(sp);
         const uint32_t interactives = sdata->interactives;
         const uint32_t hierhead3 = as<HierCsPool>(hierCsPool2)->epNode;
         // type: hierhead3 hierhead
@@ -1979,7 +1979,7 @@ afterMathfSubVector1:
         const uint64_t attacker = wide(a3Value3) & 0x7ffull;
         call.leave(v0, hierhead3);
         call.leave(v1, hierCsPool2);
-        if (call.callGuest(8, kDispatchHit, kAfterDispatchHit1, {argIn(a0, interactives), argIn64(a1, a1Value3), argIn(a2, 1), argIn64(a3, attacker), argIn(t0, handle)})) return;
+        if (call.callGuest(8, kDispatchHit, kAfterDispatchHit1, {argIn(a0, interactives), argIn64(a1, position2), argIn(a2, 1), argIn64(a3, attacker), argIn(t0, handle)})) return;
     }
 afterDispatchHit1:
     {
@@ -1994,9 +1994,9 @@ afterMathfSubVector2:
     {
         const uint32_t cs5 = as<FinalBoss>(self)->cs;
         const uint64_t out = call.reg64(s4);
-        const uint64_t s4Value4 = call.reg64(s4);
+        const uint64_t result2 = call.reg64(s4);
         const uint32_t cs5Plus32 = cs5 + 0x20;
-        if (call.callGuest(8, kInverseTransform1da1e8, kAfterInverseTransform, {argIn(a0, cs5Plus32), argIn64(a1, out), argIn64(a2, s4Value4)})) return;
+        if (call.callGuest(8, kInverseTransform1da1e8, kAfterInverseTransform, {argIn(a0, cs5Plus32), argIn64(a1, out), argIn64(a2, result2)})) return;
     }
 afterInverseTransform:
     f[12] = f[21];
@@ -2185,7 +2185,7 @@ hitOther:
         {
             const uint32_t hierCsPool3 = as<FinalBoss>(self)->cs;
             // type: hierCsPool3 HierCsPool
-            const uint64_t a1Value7 = call.reg64(sp);
+            const uint64_t position3 = call.reg64(sp);
             const uint32_t interactives2 = sdata->interactives;
             const uint32_t hierhead4 = as<HierCsPool>(hierCsPool3)->epNode;
             // type: hierhead4 hierhead
@@ -2195,7 +2195,7 @@ hitOther:
             const uint64_t attacker2 = wide(a3Value5) & 0x7ffull;
             call.leave(v0, hierhead4);
             call.leave(v1, hierCsPool3);
-            if (call.callGuest(8, kDispatchHit, kAfterDispatchHit2, {argIn(a0, interactives2), argIn64(a1, a1Value7), argIn(a2, 0x64), argIn64(a3, attacker2), argIn(t0, handle2)})) return;
+            if (call.callGuest(8, kDispatchHit, kAfterDispatchHit2, {argIn(a0, interactives2), argIn64(a1, position3), argIn(a2, 0x64), argIn64(a3, attacker2), argIn(t0, handle2)})) return;
         }
     }
 afterDispatchHit2:
@@ -2494,7 +2494,7 @@ afterHierCsAddToCsList:
         // type: hierCsPool HierCsPool
         const uint32_t epNode = as<FinalBoss>(self)->epNode;
         as<HierCsPool>(hierCsPool)->drawMe = 1u;
-        const uint64_t s3Value = call.reg64(s3);
+        const uint64_t interactive = call.reg64(s3);
         as<HierCsPool>(hierCsPool)->epNode = epNode;
         const uint32_t hierCsPool2 = as<FinalBoss>(self)->cs;
         // type: hierCsPool2 HierCsPool
@@ -2508,7 +2508,7 @@ afterHierCsAddToCsList:
         call.leave(at, 0xc2480000u);
         call.leave(v0, hierCsPool2);
         call.leave(v1, hierCsPool);
-        if (call.callGuest(8, kInteractivesAdd, kAfterInteractivesAdd, {argIn(a0, interactives), argIn(a1, 0xc), argIn64(a2, s3Value), argIn(a3, csPlus16)})) return;
+        if (call.callGuest(8, kInteractivesAdd, kAfterInteractivesAdd, {argIn(a0, interactives), argIn(a1, 0xc), argIn64(a2, interactive), argIn(a3, csPlus16)})) return;
     }
 afterInteractivesAdd:
     {

@@ -398,6 +398,7 @@ body of a `for` without braces): v65's first run missed that in `uiFlashButtonLe
 | callargs | 10,564 calls take the 23,426 argument-register writes just before them: `call.callGuest(8, kTransform, kAfterTransform, {argIn(a0, cs2Plus32), argIn64(a2, s0Value)})` (guest.h `ArgIn`: the same writes in the same order, then the call); the last pass, the others read `argIn` as the writes they are (first run: a braceless if's body taken into the run) | v79 |
 | argnames (callee bodies), prototype comments | a callee's own first read of an argument register into a named local is that parameter's name when no header gives it; the hot math and hier helpers' prototype comments name their parameters (`mathfAddVector(_fvector *sum, _fvector *lhs, _fvector *rhs)`): 1,172 locals | v80 |
 | argnames (balanced prototypes, library) | prototypes with parenthesized parameters (`float (*matrix)[3]`) parse; libgcc's soft double and the C library's string/memory routines get their parameter names from a table (`lhs`, `rhs`, `buffer`, `format`); more prototype comments: 934 locals | v81 |
+| protos | tools/tmb_decomp_protos.py <spec>: prototype comments from `0xADDR|prototype` specs (a header's own leading prototype replaced, else one added above it); the 48 most-called callees with generic arguments: 592 locals | v82 |
 
 ## Done
 

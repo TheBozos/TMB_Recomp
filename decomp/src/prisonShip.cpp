@@ -392,7 +392,7 @@ afterSinf2:
         f[3] = c0_03;
         c0_04 = 0x3d23d70au; // 0.04f
         f[2] = c0_04;
-        const uint64_t a1Value = call.reg64(sp);
+        const uint64_t angles3 = call.reg64(sp);
         c0_012 = 0x3c449ba6u; // 0.012f
         f[4] = c0_012;
         rockRoll = bozo::fmul(ctx, f[21], c0_03);
@@ -406,7 +406,7 @@ afterSinf2:
         const uint32_t angles2 = skyRocking + 0x10;
         as<PrisonShipUpdateFrame>(call.sp())->rockPitch = rockPitch;
         as<PrisonShipUpdateFrame>(call.sp())->rockHeading = rockHeading;
-        if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH, {argIn(a0, angles2), argIn64(a1, a1Value)})) return;
+        if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH, {argIn(a0, angles2), argIn64(a1, angles3)})) return;
     }
 afterMathfRotMatrixRPH:
     call.leave(a3, sdata->portPartic);

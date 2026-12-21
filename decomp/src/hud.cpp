@@ -4548,14 +4548,14 @@ nUpScaled:
 nUpAngle:
     {
         const uint32_t livesDial = as<Hud>(self)->livesDial;
-        const uint64_t a1Value2 = call.reg64(sp);
+        const uint64_t angles12 = call.reg64(sp);
         as<HudUpdateCountersFrame>(call.sp())->rotX = f[0];
         as<Hud>(self)->livesDialAngle = f[0];
         const uint32_t angles7 = livesDial + 0x10;
         as<Hud>(self)->livesDialTarget = f[0];
         as<HudUpdateCountersFrame>(call.sp())->rotY = 0;
         as<HudUpdateCountersFrame>(call.sp())->rotZ = 0;
-        if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kNDialJumped, {argIn(a0, angles7), argIn64(a1, a1Value2)})) return;
+        if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kNDialJumped, {argIn(a0, angles7), argIn64(a1, angles12)})) return;
     }
 nDialJumped:
     f[12] = as<Hud>(self)->livesDialAngle;
@@ -4651,13 +4651,13 @@ stepN:
     nStepAngle:
         {
             const uint32_t livesDial2 = as<Hud>(self)->livesDial;
-            const uint64_t a1Value5 = call.reg64(sp);
+            const uint64_t angles16 = call.reg64(sp);
             as<HudUpdateCountersFrame>(call.sp())->rotX = f[0];
             as<Hud>(self)->livesDialAngle = f[0];
             const uint32_t angles8 = livesDial2 + 0x10;
             as<HudUpdateCountersFrame>(call.sp())->rotY = 0;
             as<HudUpdateCountersFrame>(call.sp())->rotZ = 0;
-            if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kNDialStepped, {argIn(a0, angles8), argIn64(a1, a1Value5)})) return;
+            if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kNDialStepped, {argIn(a0, angles8), argIn64(a1, angles16)})) return;
         }
     nDialStepped:
         call.leave(a2, sdata->shell);
@@ -4782,14 +4782,14 @@ byRange:
     }
     {
         const uint32_t enemiesDialTens = as<Hud>(self)->enemiesDialTens;
-        const uint64_t a1Value7 = call.reg64(sp);
+        const uint64_t angles17 = call.reg64(sp);
         rotX = 0xbfa0d97cu; // -1.25664f
         f[0] = rotX;
         const uint32_t angles9 = enemiesDialTens + 0x10;
         as<HudUpdateCountersFrame>(call.sp())->rotY = 0;
         as<HudUpdateCountersFrame>(call.sp())->rotX = rotX;
         as<HudUpdateCountersFrame>(call.sp())->rotZ = 0;
-        if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kTensFixed, {argIn(a0, angles9), argIn64(a1, a1Value7)})) return;
+        if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kTensFixed, {argIn(a0, angles9), argIn64(a1, angles17)})) return;
     }
 tensFixed:
     {
@@ -4823,14 +4823,14 @@ tensFixed:
     tensUpAngle:
         {
             const uint32_t enemiesDialOnes = as<Hud>(self)->enemiesDialOnes;
-            const uint64_t a1Value9 = call.reg64(sp);
+            const uint64_t angles18 = call.reg64(sp);
             as<HudUpdateCountersFrame>(call.sp())->rotX = f[0];
             as<Hud>(self)->enemiesDialAngle = f[0];
             const uint32_t angles = enemiesDialOnes + 0x10;
             as<Hud>(self)->enemiesDialTarget = f[0];
             as<HudUpdateCountersFrame>(call.sp())->rotY = 0;
             as<HudUpdateCountersFrame>(call.sp())->rotZ = 0;
-            if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kTensJumped, {argIn(a0, angles), argIn64(a1, a1Value9)})) return;
+            if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kTensJumped, {argIn(a0, angles), argIn64(a1, angles18)})) return;
         }
     tensJumped:
         f[12] = as<Hud>(self)->enemiesDialAngle;
@@ -4961,7 +4961,7 @@ eightsUpScaled:
 eightsUpAngle:
     {
         const uint32_t enemiesDial8to9 = as<Hud>(self)->enemiesDial8to9;
-        const uint64_t a1Value15 = call.reg64(sp);
+        const uint64_t angles10 = call.reg64(sp);
         as<Hud>(self)->enemiesTensDialAngle = 0;
         as<Hud>(self)->enemiesTensDialTarget = 0;
         const uint32_t angles2 = enemiesDial8to9 + 0x10;
@@ -4970,7 +4970,7 @@ eightsUpAngle:
         as<Hud>(self)->enemiesDialTarget = f[0];
         as<HudUpdateCountersFrame>(call.sp())->rotY = 0;
         as<HudUpdateCountersFrame>(call.sp())->rotZ = 0;
-        if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kEightsJumped, {argIn(a0, angles2), argIn64(a1, a1Value15)})) return;
+        if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kEightsJumped, {argIn(a0, angles2), argIn64(a1, angles10)})) return;
     }
 eightsJumped:
     f[12] = as<Hud>(self)->enemiesDialAngle;
@@ -5021,13 +5021,13 @@ stepEights:
     eightsStepAngle:
         {
             const uint32_t enemiesDial8to92 = as<Hud>(self)->enemiesDial8to9;
-            const uint64_t a1Value18 = call.reg64(sp);
+            const uint64_t angles11 = call.reg64(sp);
             as<HudUpdateCountersFrame>(call.sp())->rotX = f[0];
             as<Hud>(self)->enemiesDialAngle = f[0];
             const uint32_t angles3 = enemiesDial8to92 + 0x10;
             as<HudUpdateCountersFrame>(call.sp())->rotY = 0;
             as<HudUpdateCountersFrame>(call.sp())->rotZ = 0;
-            if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kEightsStepped, {argIn(a0, angles3), argIn64(a1, a1Value18)})) return;
+            if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kEightsStepped, {argIn(a0, angles3), argIn64(a1, angles11)})) return;
         }
     eightsStepped:
         f[12] = as<Hud>(self)->enemiesTensDialAngle;
@@ -5124,14 +5124,14 @@ foursUpScaled:
 foursUpAngle:
     {
         const uint32_t enemiesDial4to7 = as<Hud>(self)->enemiesDial4to7;
-        const uint64_t a1Value22 = call.reg64(sp);
+        const uint64_t angles13 = call.reg64(sp);
         as<HudUpdateCountersFrame>(call.sp())->rotX = f[0];
         as<Hud>(self)->enemiesDialAngle = f[0];
         const uint32_t angles4 = enemiesDial4to7 + 0x10;
         as<Hud>(self)->enemiesDialTarget = f[0];
         as<HudUpdateCountersFrame>(call.sp())->rotY = 0;
         as<HudUpdateCountersFrame>(call.sp())->rotZ = 0;
-        if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kFoursJumped, {argIn(a0, angles4), argIn64(a1, a1Value22)})) return;
+        if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kFoursJumped, {argIn(a0, angles4), argIn64(a1, angles13)})) return;
     }
 foursJumped:
     f[12] = as<Hud>(self)->enemiesDialAngle;
@@ -5254,14 +5254,14 @@ onesUpScaled:
 onesUpAngle:
     {
         const uint32_t enemiesDialOnes2 = as<Hud>(self)->enemiesDialOnes;
-        const uint64_t a1Value28 = call.reg64(sp);
+        const uint64_t angles14 = call.reg64(sp);
         as<HudUpdateCountersFrame>(call.sp())->rotX = f[0];
         as<Hud>(self)->enemiesDialAngle = f[0];
         const uint32_t angles5 = enemiesDialOnes2 + 0x10;
         as<Hud>(self)->enemiesDialTarget = f[0];
         as<HudUpdateCountersFrame>(call.sp())->rotY = 0;
         as<HudUpdateCountersFrame>(call.sp())->rotZ = 0;
-        if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kOnesJumped, {argIn(a0, angles5), argIn64(a1, a1Value28)})) return;
+        if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kOnesJumped, {argIn(a0, angles5), argIn64(a1, angles14)})) return;
     }
 onesJumped:
     f[12] = as<Hud>(self)->enemiesDialAngle;
@@ -5308,13 +5308,13 @@ stepOnes:
     onesStepAngle:
         {
             const uint32_t enemiesDialOnes3 = as<Hud>(self)->enemiesDialOnes;
-            const uint64_t a1Value31 = call.reg64(sp);
+            const uint64_t angles15 = call.reg64(sp);
             as<HudUpdateCountersFrame>(call.sp())->rotX = f[0];
             as<Hud>(self)->enemiesDialAngle = f[0];
             const uint32_t angles6 = enemiesDialOnes3 + 0x10;
             as<HudUpdateCountersFrame>(call.sp())->rotY = 0;
             as<HudUpdateCountersFrame>(call.sp())->rotZ = 0;
-            if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kOnesStepped, {argIn(a0, angles6), argIn64(a1, a1Value31)})) return;
+            if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kOnesStepped, {argIn(a0, angles6), argIn64(a1, angles15)})) return;
         }
     onesStepped:
         as<Hud>(self)->lastEnemiesLeft = call.reg(s2);
@@ -10729,12 +10729,12 @@ afterUpdateWeaponDisplay:
         {
             const uint32_t v0Value25 = call.reg(v0) << 2;
             const uint32_t v1Value6 = call.reg(v1) + v0Value25;
-            const uint32_t a0Value4 = call.reg(a0) + 0x20;
+            const uint32_t destination = call.reg(a0) + 0x20;
             const uint32_t cs3 = element<&Camera::cs>(v1Value6 + 0x370);
             const uint32_t cs3Plus32 = cs3 + 0x20;
             call.leave(v0, v0Value25);
             call.leave(v1, v1Value6);
-            if (call.callGuest(8, kMathfCopyMatrix, kMarker, {argIn(a0, a0Value4), argIn(a1, cs3Plus32)})) return;
+            if (call.callGuest(8, kMathfCopyMatrix, kMarker, {argIn(a0, destination), argIn(a1, cs3Plus32)})) return;
         }
     }
 marker:
@@ -10828,12 +10828,12 @@ afterMarkerPlace:
     {
         const uint32_t v0Value28 = call.reg(v0) << 2;
         const uint32_t v1Value9 = call.reg(v1) + v0Value28;
-        const uint32_t a0Value5 = call.reg(a0) + 0x20;
+        const uint32_t destination2 = call.reg(a0) + 0x20;
         const uint32_t cs4 = element<&Camera::cs>(v1Value9 + 0x370);
         const uint32_t cs4Plus32 = cs4 + 0x20;
         call.leave(v0, v0Value28);
         call.leave(v1, v1Value9);
-        if (call.callGuest(8, kMathfCopyMatrix, kAfterMarkerMatrix, {argIn(a0, a0Value5), argIn(a1, cs4Plus32)})) return;
+        if (call.callGuest(8, kMathfCopyMatrix, kAfterMarkerMatrix, {argIn(a0, destination2), argIn(a1, cs4Plus32)})) return;
     }
 afterMarkerMatrix:
     call.leave(v1, call.read<uint32_t>(call.reg(self) + 0x5d8));
@@ -10942,12 +10942,12 @@ afterSpectrePlace:
     {
         const uint32_t v0Value33 = call.reg(v0) << 2;
         const uint32_t v1Value13 = call.reg(v1) + v0Value33;
-        const uint32_t a0Value7 = call.reg(a0) + 0x20;
+        const uint32_t destination3 = call.reg(a0) + 0x20;
         const uint32_t cs7 = element<&Camera::cs>(v1Value13 + 0x370);
         const uint32_t cs7Plus32 = cs7 + 0x20;
         call.leave(v0, v0Value33);
         call.leave(v1, v1Value13);
-        if (call.callGuest(8, kMathfCopyMatrix, kAfterSpectreCamera, {argIn(a0, a0Value7), argIn(a1, cs7Plus32)})) return;
+        if (call.callGuest(8, kMathfCopyMatrix, kAfterSpectreCamera, {argIn(a0, destination3), argIn(a1, cs7Plus32)})) return;
     }
 afterSpectreCamera:
     call.leave(v1, call.read<uint32_t>(call.reg(self) + 0x5dc));

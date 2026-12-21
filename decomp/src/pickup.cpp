@@ -3769,9 +3769,9 @@ randomised:
 angleBounded:
     {
         const uint32_t cs = as<PickupSlot>(pickupSlotSaved)->cs;
-        const uint64_t a1Value5 = call.reg64(sp);
+        const uint64_t angles2 = call.reg64(sp);
         const uint32_t angles = cs + 0x20;
-        if (call.callGuest(8, kMathfRotMatrixRPH, kRotated, {argIn(a0, angles), argIn64(a1, a1Value5)})) return;
+        if (call.callGuest(8, kMathfRotMatrixRPH, kRotated, {argIn(a0, angles), argIn64(a1, angles2)})) return;
     }
 rotated:
     suppressed = as<PickupSlot>(pickupSlotSaved)->suppressed;

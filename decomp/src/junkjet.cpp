@@ -250,14 +250,14 @@ afterCsCreate:
     afterMathfSetFVector10:
         {
             const uint32_t cs3 = fieldAt<&JunkJet::cs>(self + 0x70);
-            const uint32_t a1Value = cs3 + 0x60;
+            const uint32_t angles2 = cs3 + 0x60;
             const uint32_t angles = cs3 + 0x20;
-            if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH, {argIn(a0, angles), argIn(a1, a1Value)})) return;
+            if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH, {argIn(a0, angles), argIn(a1, angles2)})) return;
         }
     afterMathfRotMatrixRPH:
         {
             const uint32_t cs4 = fieldAt<&JunkJet::cs>(self + 0x70);
-            const uint64_t s0Value = call.reg64(s0);
+            const uint64_t interactive = call.reg64(s0);
             const uint32_t jetNode = std::bit_cast<uint32_t>(fieldAt<&JunkJet::jetNode>(self + 0xf0));
             as<HierCsPool>(cs4)->drawMe = call.reg(s1);
             as<HierCsPool>(cs4)->epNode = jetNode;
@@ -268,7 +268,7 @@ afterCsCreate:
             const uint32_t cs6Plus16 = cs6 + 0x10;
             call.leave(v0, cs5);
             call.leave(v1, cs4);
-            if (call.callGuest(8, kAdd, kAfterAdd, {argIn(a0, interactives), argIn(a1, 6), argIn64(a2, s0Value), argIn(a3, cs6Plus16)})) return;
+            if (call.callGuest(8, kAdd, kAfterAdd, {argIn(a0, interactives), argIn(a1, 6), argIn64(a2, interactive), argIn(a3, cs6Plus16)})) return;
         }
     afterAdd:
         {
@@ -598,9 +598,9 @@ afterMathfCopyVector2:
 afterMathfSetFVector2:
     {
         const uint32_t cs11 = fieldAt<&JunkJet::cs>(self + 0x70);
-        const uint32_t a1Value8 = cs11 + 0x60;
+        const uint32_t angles2 = cs11 + 0x60;
         const uint32_t angles = cs11 + 0x20;
-        if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH2, {argIn(a0, angles), argIn(a1, a1Value8)})) return;
+        if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH2, {argIn(a0, angles), argIn(a1, angles2)})) return;
     }
 afterMathfRotMatrixRPH2:
     fieldAt<&JunkJet::jetSpeed>(self + 0x24) = 0;
@@ -1257,13 +1257,13 @@ afterHierSetSwitch:
         f[14] = 0x3d4ccccdu; // 0.05f
         const uint32_t cs13 = as<JunkJet>(junkJetSaved)->cs;
         const uint32_t game = sdata->game;
-        const uint32_t a3Value = cs13 + 0x60;
+        const uint32_t rotation2 = cs13 + 0x60;
         const uint32_t debrisNode = as<JunkJet>(junkJetSaved)->debrisNode;
         f[15] = 0x3ca3d70au; // 0.02f
         const uint32_t cs13Plus16 = cs13 + 0x10;
         call.leave(at, 0x3f800000);
         call.leave(v0, cs12);
-        if (call.callGuest(8, kBlowDebris, kAfterBlowDebris, {argIn(a0, game), argIn(a1, debrisNode), argIn(a2, cs13Plus16), argIn(a3, a3Value), argIn(t0, 0), argIn(t1, 0x168)})) return;
+        if (call.callGuest(8, kBlowDebris, kAfterBlowDebris, {argIn(a0, game), argIn(a1, debrisNode), argIn(a2, cs13Plus16), argIn(a3, rotation2), argIn(t0, 0), argIn(t1, 0x168)})) return;
     }
 afterBlowDebris:
     {

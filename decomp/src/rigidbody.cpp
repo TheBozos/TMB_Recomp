@@ -1345,13 +1345,13 @@ resting:
 }
 TMB_RESUMES(0x1edc98, 0x1edce8u, 0x1edcfcu, 0x1edd0cu, 0x1edd20u, 0x1edd2cu, 0x1edd80u, 0x1edd94u, 0x1edda4u, 0x1eddb0u, 0x1eddc4u, 0x1eddd4u);
 
-// void RigidBody::resolveForces(float dt): integrates the body over dt. Copies the momentum change +0xb0 (sp), builds
-// the skew-symmetric matrix of the angular velocity +0xc0 (createSkewSymmetric into sp+0x50) and times the orientation
-// (the cs record's (+0x30) matrix +0x20) into sp+0x10; copies +0xd0 (sp+0x50) and +0xe0 (sp+0x60); position +0x40 +=
-// dt * +0xb0; orientation += dt * the derivative (mathfAddMatrixTP3x3), orthonormalized; momentum +0x50 += dt * +0xd0;
-// angular momentum +0x60 += dt * +0xe0; computeAuxiliarys(this); then the cs position (+0x30's +0x10) = position - the
-// centre offset +0x10 turned by the orientation (0x1da298).
-// s0 this, s2 the orientation, s5 the position, s3/s1/s4 scratch, f20 dt.
+// void RigidBody::resolveForces(float deltaTime): integrates the body over dt. Copies the momentum change +0xb0 (sp),
+// builds the skew-symmetric matrix of the angular velocity +0xc0 (createSkewSymmetric into sp+0x50) and times the
+// orientation (the cs record's (+0x30) matrix +0x20) into sp+0x10; copies +0xd0 (sp+0x50) and +0xe0 (sp+0x60);
+// position +0x40 += dt * +0xb0; orientation += dt * the derivative (mathfAddMatrixTP3x3), orthonormalized; momentum
+// +0x50 += dt * +0xd0; angular momentum +0x60 += dt * +0xe0; computeAuxiliarys(this); then the cs position (+0x30's
+// +0x10) = position - the centre offset +0x10 turned by the orientation (0x1da298). s0 this, s2 the orientation, s5
+// the position, s3/s1/s4 scratch, f20 dt.
 TMB_ROUTINE(0x1ede08, "resolveForces__9RigidBodyf", calls, none)
 {
     enum
@@ -1935,9 +1935,9 @@ afterMathfDotProduct1:
         {
             f[12] = 0xbf800000u;
             const uint64_t out = call.reg64(s2);
-            const uint64_t s2Value3 = call.reg64(s2);
+            const uint64_t source = call.reg64(s2);
             call.leave(at, 0xbf800000u);
-            if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector2, {argIn64(a0, out), argIn64(a1, s2Value3)})) return;
+            if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector2, {argIn64(a0, out), argIn64(a1, source)})) return;
         }
     afterMathfScaleVector2:
         if (call.callGuest(8, kApplyWorldImpulse, kAfterApplyWorldImpulse2, {argIn64(a0, call.reg64(s6)), argIn64(a1, call.reg64(s2)), argIn64(a2, call.reg64(s7))})) return;

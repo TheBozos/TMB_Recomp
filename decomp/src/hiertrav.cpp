@@ -51,6 +51,7 @@ using tmb::decomp::records::HierStack;
 using tmb::decomp::records::HierScratchpad;
 using tmb::decomp::records::HierExtraBlock;
 
+// void hierTraverseAsm(_hierhead *hierarchy, int view)
 // hierTraverseAsm (hand-written assembly): walks a model hierarchy and queues its objects for VU1. a0 = the hierarchy
 // (word 0: the root node), a1 = the VU1 context index (scratchpad +0x58). The callee-saved registers, f20..f22 and ra
 // are saved in the scratchpad (0x70000000: +0x210 ra, +0x220.. s0..s7, +0x3b0.. f20..f22) and s0 holds the

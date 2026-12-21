@@ -1438,15 +1438,15 @@ TMB_ROUTINE(0x1212d0, "AddDestruct__13DestructiblesiP9_hierheadP8_fvectorPA3_f",
             goto done;
     }
     {
-        const uint32_t v0Value4 = self + call.reg(v0);
+        const uint32_t interactive = self + call.reg(v0);
         const uint32_t interactives = sdata->interactives;
-        element<&GameData::shellDestructibles>(v0Value4 + 0x10) = call.reg(s4);
-        const uint32_t a3Value2 = v0Value4 + 0x20;
-        call.leave(v0, v0Value4);
+        element<&GameData::shellDestructibles>(interactive + 0x10) = call.reg(s4);
+        const uint32_t position = interactive + 0x20;
+        call.leave(v0, interactive);
         call.leave(a0, interactives);
         call.leave(a1, 8);
-        call.leave(a2, v0Value4);
-        call.leave(a3, a3Value2);
+        call.leave(a2, interactive);
+        call.leave(a3, position);
         call.leave(s3, 0x10000);
     }
     if (call.callGuest(8, kInteractivesAdd, kAfterInteractivesAdd)) return;
@@ -3252,10 +3252,10 @@ afterIsInteractiveAVehicle1:
         {
             const uint32_t out = call.sp() + offsetof(DestructibleDoEffectFrame, hitDirection);
             f[12] = 0xbf800000u;
-            const uint64_t s3Value = call.reg64(s3);
+            const uint64_t source = call.reg64(s3);
             call.leave(at, 0xbf800000u);
             call.leave(a0, out);
-            call.leave64(a1, s3Value);
+            call.leave64(a1, source);
             call.leave(s2, out);
         }
         if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector)) return;
@@ -3881,26 +3881,26 @@ effectPart25:
     {
         const uint32_t node = as<Destructible>(self)->node;
         c0_075 = 0x3d99999au; // 0.075f
-        const uint32_t s2Value2 = self + 0x20;
+        const uint32_t position11 = self + 0x20;
         // type: node hierswitch
         as<hierswitch>(node)->selected = 1u;
-        const uint64_t s4Value = call.reg64(s4);
+        const uint64_t hierarchy2 = call.reg64(s4);
         f[12] = bozo::fmul(ctx, f[21], c0_075);
         f[13] = 0x3dcccccdu; // 0.1f
         const uint32_t game2 = sdata->game;
-        const uint32_t a3Value2 = self + 0x30;
+        const uint32_t rotation8 = self + 0x30;
         f[14] = 0x3c23d70au; // 0.01f
-        const uint64_t s6Value = call.reg64(s6);
+        const uint64_t push = call.reg64(s6);
         f[15] = 0x3ca3d70au; // 0.02f
         call.leave(v0, node);
         call.leave(v1, 1);
         call.leave(a0, game2);
-        call.leave64(a1, s4Value);
-        call.leave(a2, s2Value2);
-        call.leave(a3, a3Value2);
-        call.leave64(t0, s6Value);
+        call.leave64(a1, hierarchy2);
+        call.leave(a2, position11);
+        call.leave(a3, rotation8);
+        call.leave64(t0, push);
         call.leave(t1, 0x168);
-        call.leave(s2, s2Value2);
+        call.leave(s2, position11);
     }
     if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris1)) return;
 afterBlowDebris1:
@@ -4483,27 +4483,27 @@ effectPart67:
     {
         const uint32_t node4 = as<Destructible>(self)->node;
         c0_0755 = 0x3d99999au; // 0.075f
-        const uint32_t s0Value4 = self + 0x20;
+        const uint32_t position7 = self + 0x20;
         // type: node4 hierswitch
         as<hierswitch>(node4)->selected = 1u;
-        const uint64_t s4Value4 = call.reg64(s4);
+        const uint64_t hierarchy15 = call.reg64(s4);
         f[12] = bozo::fmul(ctx, f[21], c0_0755);
         f[13] = 0x3f800000u;
         const uint32_t game8 = sdata->game;
-        const uint32_t a3Value6 = self + 0x30;
+        const uint32_t rotation17 = self + 0x30;
         f[14] = 0x3ba3d70au; // 0.005f
-        const uint64_t s6Value4 = call.reg64(s6);
+        const uint64_t push13 = call.reg64(s6);
         f[15] = 0x3ca3d70au; // 0.02f
         call.leave(at, 0x3f800000);
         call.leave(v0, node4);
         call.leave(v1, 1);
         call.leave(a0, game8);
-        call.leave64(a1, s4Value4);
-        call.leave(a2, s0Value4);
-        call.leave(a3, a3Value6);
-        call.leave64(t0, s6Value4);
+        call.leave64(a1, hierarchy15);
+        call.leave(a2, position7);
+        call.leave(a3, rotation17);
+        call.leave64(t0, push13);
         call.leave(t1, 0x168);
-        call.leave(s0, s0Value4);
+        call.leave(s0, position7);
         fVector = call.reg(s0);
     }
     if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris5)) return;
@@ -4663,14 +4663,14 @@ effectPart77:
     {
         const uint32_t node5 = as<Destructible>(self)->node;
         as<Destructible>(self)->health = 0;
-        const uint32_t s0Value5 = self + 0x20;
+        const uint32_t position8 = self + 0x20;
         c0_0756 = 0x3d99999au; // 0.075f
-        const uint64_t s4Value5 = call.reg64(s4);
+        const uint64_t hierarchy16 = call.reg64(s4);
         // type: node5 hierswitch
         as<hierswitch>(node5)->selected = 1u;
-        const uint32_t a3Value7 = self + 0x30;
+        const uint32_t rotation18 = self + 0x30;
         f[20] = 0;
-        const uint64_t s6Value5 = call.reg64(s6);
+        const uint64_t push14 = call.reg64(s6);
         f[12] = bozo::fmul(ctx, f[21], c0_0756);
         f[14] = 0x3c23d70au; // 0.01f
         const uint32_t game10 = sdata->game;
@@ -4679,12 +4679,12 @@ effectPart77:
         call.leave(v0, 1);
         call.leave(v1, node5);
         call.leave(a0, game10);
-        call.leave64(a1, s4Value5);
-        call.leave(a2, s0Value5);
-        call.leave(a3, a3Value7);
-        call.leave64(t0, s6Value5);
+        call.leave64(a1, hierarchy16);
+        call.leave(a2, position8);
+        call.leave(a3, rotation18);
+        call.leave64(t0, push14);
         call.leave(t1, 0x168);
-        call.leave(s0, s0Value5);
+        call.leave(s0, position8);
         fVector = call.reg(s0);
     }
     if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris7)) return;
@@ -4827,26 +4827,26 @@ effectPart87:
     {
         const uint32_t node7 = as<Destructible>(self)->node;
         c0_0758 = 0x3d99999au; // 0.075f
-        const uint32_t s2Value9 = self + 0x20;
+        const uint32_t position14 = self + 0x20;
         // type: node7 hierswitch
         as<hierswitch>(node7)->selected = 1u;
-        const uint64_t s4Value7 = call.reg64(s4);
+        const uint64_t hierarchy17 = call.reg64(s4);
         f[12] = bozo::fmul(ctx, f[21], c0_0758);
         f[13] = 0x3dcccccdu; // 0.1f
         const uint32_t game12 = sdata->game;
-        const uint32_t a3Value9 = self + 0x30;
+        const uint32_t rotation19 = self + 0x30;
         f[14] = 0x3c23d70au; // 0.01f
-        const uint64_t s6Value7 = call.reg64(s6);
+        const uint64_t push15 = call.reg64(s6);
         f[15] = 0x3ca3d70au; // 0.02f
         call.leave(v0, node7);
         call.leave(v1, 1);
         call.leave(a0, game12);
-        call.leave64(a1, s4Value7);
-        call.leave(a2, s2Value9);
-        call.leave(a3, a3Value9);
-        call.leave64(t0, s6Value7);
+        call.leave64(a1, hierarchy17);
+        call.leave(a2, position14);
+        call.leave(a3, rotation19);
+        call.leave64(t0, push15);
         call.leave(t1, 0x168);
-        call.leave(s2, s2Value9);
+        call.leave(s2, position14);
     }
     if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris9)) return;
 afterBlowDebris9:
@@ -4883,26 +4883,26 @@ effectPart89:
     {
         const uint32_t node8 = as<Destructible>(self)->node;
         c0_0759 = 0x3d99999au; // 0.075f
-        const uint32_t s0Value7 = self + 0x20;
+        const uint32_t position9 = self + 0x20;
         // type: node8 hierswitch
         as<hierswitch>(node8)->selected = 1u;
-        const uint64_t s4Value8 = call.reg64(s4);
+        const uint64_t hierarchy18 = call.reg64(s4);
         f[12] = bozo::fmul(ctx, f[21], c0_0759);
         f[13] = 0x3dcccccdu; // 0.1f
         const uint32_t game13 = sdata->game;
-        const uint32_t a3Value10 = self + 0x30;
+        const uint32_t rotation = self + 0x30;
         f[14] = 0x3c23d70au; // 0.01f
-        const uint64_t s6Value8 = call.reg64(s6);
+        const uint64_t push16 = call.reg64(s6);
         f[15] = 0x3ca3d70au; // 0.02f
         call.leave(v0, node8);
         call.leave(v1, 1);
         call.leave(a0, game13);
-        call.leave64(a1, s4Value8);
-        call.leave(a2, s0Value7);
-        call.leave(a3, a3Value10);
-        call.leave64(t0, s6Value8);
+        call.leave64(a1, hierarchy18);
+        call.leave(a2, position9);
+        call.leave(a3, rotation);
+        call.leave64(t0, push16);
         call.leave(t1, 0x168);
-        call.leave(s0, s0Value7);
+        call.leave(s0, position9);
         fVector = call.reg(s0);
     }
     if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris10)) return;
@@ -4928,26 +4928,26 @@ effectPart90:
     {
         const uint32_t node9 = as<Destructible>(self)->node;
         c0_07510 = 0x3d99999au; // 0.075f
-        const uint32_t s0Value8 = self + 0x20;
+        const uint32_t position10 = self + 0x20;
         // type: node9 hierswitch
         as<hierswitch>(node9)->selected = 1u;
-        const uint64_t s4Value9 = call.reg64(s4);
+        const uint64_t hierarchy19 = call.reg64(s4);
         f[12] = bozo::fmul(ctx, f[21], c0_07510);
         f[13] = 0x3dcccccdu; // 0.1f
         const uint32_t game14 = sdata->game;
-        const uint32_t a3Value11 = self + 0x30;
+        const uint32_t rotation2 = self + 0x30;
         f[14] = 0x3c23d70au; // 0.01f
-        const uint64_t s6Value9 = call.reg64(s6);
+        const uint64_t push17 = call.reg64(s6);
         f[15] = 0x3ca3d70au; // 0.02f
         call.leave(v0, node9);
         call.leave(v1, 1);
         call.leave(a0, game14);
-        call.leave64(a1, s4Value9);
-        call.leave(a2, s0Value8);
-        call.leave(a3, a3Value11);
-        call.leave64(t0, s6Value9);
+        call.leave64(a1, hierarchy19);
+        call.leave(a2, position10);
+        call.leave(a3, rotation2);
+        call.leave64(t0, push17);
         call.leave(t1, 0x168);
-        call.leave(s0, s0Value8);
+        call.leave(s0, position10);
         fVector = call.reg(s0);
     }
     if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris11)) return;
@@ -5024,26 +5024,26 @@ effectPart92:
     {
         const uint32_t node11 = as<Destructible>(self)->node;
         c0_07512 = 0x3d99999au; // 0.075f
-        const uint32_t s0Value11 = self + 0x20;
+        const uint32_t position = self + 0x20;
         // type: node11 hierswitch
         as<hierswitch>(node11)->selected = 1u;
-        const uint64_t s4Value11 = call.reg64(s4);
+        const uint64_t hierarchy3 = call.reg64(s4);
         f[12] = bozo::fmul(ctx, f[21], c0_07512);
         f[13] = 0x3dcccccdu; // 0.1f
         const uint32_t game16 = sdata->game;
-        const uint32_t a3Value13 = self + 0x30;
+        const uint32_t rotation3 = self + 0x30;
         f[14] = 0x3c23d70au; // 0.01f
-        const uint64_t s6Value11 = call.reg64(s6);
+        const uint64_t push2 = call.reg64(s6);
         f[15] = 0x3ca3d70au; // 0.02f
         call.leave(v0, node11);
         call.leave(v1, 1);
         call.leave(a0, game16);
-        call.leave64(a1, s4Value11);
-        call.leave(a2, s0Value11);
-        call.leave(a3, a3Value13);
-        call.leave64(t0, s6Value11);
+        call.leave64(a1, hierarchy3);
+        call.leave(a2, position);
+        call.leave(a3, rotation3);
+        call.leave64(t0, push2);
         call.leave(t1, 0x168);
-        call.leave(s0, s0Value11);
+        call.leave(s0, position);
         fVector = call.reg(s0);
     }
     if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris13)) return;
@@ -5427,23 +5427,23 @@ effectPart112:
 afterHierSetSwitch3:
     {
         as<DestructibleDoEffectFrame>(call.sp())->fxVecX = 0;
-        const uint64_t s4Value12 = call.reg64(s4);
-        const uint32_t a3Value14 = self + 0x30;
+        const uint64_t hierarchy4 = call.reg64(s4);
+        const uint32_t rotation4 = self + 0x30;
         fxVecX = as<DestructibleDoEffectFrame>(call.sp())->fxVecX;
         f[20] = fxVecX;
-        const uint64_t s0Value14 = call.reg64(s0);
+        const uint64_t position2 = call.reg64(s0);
         fxVecZ = 0x3f860419u; // 1.047f
         f[0] = fxVecZ;
         f[12] = bozo::fmul(ctx, f[21], 0x40400000u);
         const uint32_t game20 = sdata->game;
-        const uint32_t t0Value2 = call.sp() + offsetof(DestructibleDoEffectFrame, fxVec);
+        const uint32_t push18 = call.sp() + offsetof(DestructibleDoEffectFrame, fxVec);
         f[14] = 0x3a83126fu; // 0.001f
         f[13] = fxVecX;
         f[15] = 0x3ca3d70au; // 0.02f
         as<DestructibleDoEffectFrame>(call.sp())->fxVecZ = fxVecZ;
         as<DestructibleDoEffectFrame>(call.sp())->fxVecY = 0;
         call.leave(at, 0x40400000);
-        if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris18, {argIn(a0, game20), argIn64(a1, s4Value12), argIn64(a2, s0Value14), argIn(a3, a3Value14), argIn(t0, t0Value2), argIn(t1, 0x168)})) return;
+        if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris18, {argIn(a0, game20), argIn64(a1, hierarchy4), argIn64(a2, position2), argIn(a3, rotation4), argIn(t0, push18), argIn(t1, 0x168)})) return;
     }
 afterBlowDebris18:
     first19 = as<DestructibleDoEffectFrame>(call.sp())->first;
@@ -5610,26 +5610,26 @@ effectPart120:
     {
         const uint32_t node13 = as<Destructible>(self)->node;
         c0_07516 = 0x3d99999au; // 0.075f
-        const uint32_t s0Value16 = self + 0x20;
+        const uint32_t position3 = self + 0x20;
         // type: node13 hierswitch
         as<hierswitch>(node13)->selected = 1u;
-        const uint64_t s4Value14 = call.reg64(s4);
+        const uint64_t hierarchy5 = call.reg64(s4);
         f[12] = bozo::fmul(ctx, f[21], c0_07516);
         f[13] = 0x3e4ccccdu; // 0.2f
         const uint32_t game27 = sdata->game;
-        const uint32_t a3Value16 = self + 0x30;
+        const uint32_t rotation5 = self + 0x30;
         f[14] = 0x3c23d70au; // 0.01f
-        const uint64_t s6Value13 = call.reg64(s6);
+        const uint64_t push3 = call.reg64(s6);
         f[15] = 0x3ca3d70au; // 0.02f
         call.leave(v0, node13);
         call.leave(v1, 1);
         call.leave(a0, game27);
-        call.leave64(a1, s4Value14);
-        call.leave(a2, s0Value16);
-        call.leave(a3, a3Value16);
-        call.leave64(t0, s6Value13);
+        call.leave64(a1, hierarchy5);
+        call.leave(a2, position3);
+        call.leave(a3, rotation5);
+        call.leave64(t0, push3);
         call.leave(t1, 0x168);
-        call.leave(s0, s0Value16);
+        call.leave(s0, position3);
         fVector = call.reg(s0);
     }
     if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris20)) return;
@@ -5921,9 +5921,9 @@ afterIsInteractiveAVehicle5:
     }
     {
         const uint32_t node15 = as<Destructible>(self)->node;
-        const uint64_t s4Value16 = call.reg64(s4);
+        const uint64_t hierarchy6 = call.reg64(s4);
         c0_07521 = 0x3d99999au; // 0.075f
-        const uint64_t s6Value15 = call.reg64(s6);
+        const uint64_t push4 = call.reg64(s6);
         // type: node15 hierswitch
         as<hierswitch>(node15)->selected = call.reg(s3);
         f[12] = bozo::fmul(ctx, f[21], c0_07521);
@@ -5934,10 +5934,10 @@ afterIsInteractiveAVehicle5:
         f[15] = 0x3ca3d70au; // 0.02f
         // type: v0Value19 TheGame 0x1a8000
         const uint32_t levelDebrisNode29b0 = fieldAt<&TheGame::levelDebrisNode29b0>(v0Value19 + 0x29b0);
-        const uint32_t a3Value18 = levelDebrisNode29b0 + 0x60;
+        const uint32_t rotation6 = levelDebrisNode29b0 + 0x60;
         const uint32_t levelDebrisNode29b0Plus16 = levelDebrisNode29b0 + 0x10;
         call.leave(v0, v0Value19);
-        if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris25, {argIn(a0, game33), argIn64(a1, s4Value16), argIn(a2, levelDebrisNode29b0Plus16), argIn(a3, a3Value18), argIn64(t0, s6Value15), argIn(t1, 0x168)})) return;
+        if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris25, {argIn(a0, game33), argIn64(a1, hierarchy6), argIn(a2, levelDebrisNode29b0Plus16), argIn(a3, rotation6), argIn64(t0, push4), argIn(t1, 0x168)})) return;
     }
 afterBlowDebris25:
     {
@@ -6060,10 +6060,10 @@ effectPart135:
         {
             const uint32_t node16 = as<Destructible>(self)->node;
             c0_07522 = 0x3d99999au; // 0.075f
-            const uint64_t s4Value17 = call.reg64(s4);
+            const uint64_t hierarchy7 = call.reg64(s4);
             // type: node16 hierswitch
             as<hierswitch>(node16)->selected = call.reg(v0);
-            const uint64_t s6Value16 = call.reg64(s6);
+            const uint64_t push5 = call.reg64(s6);
             f[12] = bozo::fmul(ctx, f[21], c0_07522);
             f[13] = 0x3e4ccccdu; // 0.2f
             const uint32_t game38 = sdata->game;
@@ -6072,11 +6072,11 @@ effectPart135:
             f[15] = 0x3ca3d70au; // 0.02f
             // type: v0Value26 TheGame 0x1a8000
             const uint32_t levelDebrisNode29b03 = fieldAt<&TheGame::levelDebrisNode29b0>(v0Value26 + 0x29b0);
-            const uint32_t a3Value19 = levelDebrisNode29b03 + 0x60;
+            const uint32_t rotation7 = levelDebrisNode29b03 + 0x60;
             const uint32_t levelDebrisNode29b03Plus16 = levelDebrisNode29b03 + 0x10;
             call.leave(v0, v0Value26);
             call.leave(v1, node16);
-            if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris26, {argIn(a0, game38), argIn64(a1, s4Value17), argIn(a2, levelDebrisNode29b03Plus16), argIn(a3, a3Value19), argIn64(t0, s6Value16), argIn(t1, 0x168)})) return;
+            if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris26, {argIn(a0, game38), argIn64(a1, hierarchy7), argIn(a2, levelDebrisNode29b03Plus16), argIn(a3, rotation7), argIn64(t0, push5), argIn(t1, 0x168)})) return;
         }
     afterBlowDebris26:
         {
@@ -6156,25 +6156,25 @@ afterIsInteractiveAVehicle6:
         c0_07523 = 0x3d99999au; // 0.075f
         // type: node17 hierswitch
         as<hierswitch>(node17)->selected = call.reg(s2);
-        const uint64_t s4Value18 = call.reg64(s4);
+        const uint64_t hierarchy8 = call.reg64(s4);
         f[12] = bozo::fmul(ctx, f[21], c0_07523);
         f[13] = 0x3f000000u;
         const uint32_t game42 = sdata->game;
-        const uint64_t s6Value17 = call.reg64(s6);
+        const uint64_t push6 = call.reg64(s6);
         f[14] = 0x3c23d70au; // 0.01f
         const uint32_t v0Value28 = game42 + static_cast<uint32_t>(s0Value21);
         f[15] = 0x3ca3d70au; // 0.02f
         // type: v0Value28 TheGame 0x1a8000
         const uint32_t cs = fieldAt<&FerrisWheel::cs>(v0Value28 + 0x2a90);
-        const uint32_t a3Value21 = cs + 0x60;
+        const uint32_t rotation9 = cs + 0x60;
         const uint32_t csPlus16 = cs + 0x10;
         call.leave(at, 0x3f000000);
         call.leave(v0, v0Value28);
         call.leave(a0, game42);
-        call.leave64(a1, s4Value18);
+        call.leave64(a1, hierarchy8);
         call.leave(a2, csPlus16);
-        call.leave(a3, a3Value21);
-        call.leave64(t0, s6Value17);
+        call.leave(a3, rotation9);
+        call.leave64(t0, push6);
         call.leave(t1, 0x168);
         call.leave64(s0, s0Value21);
         fVector = call.reg(s0);
@@ -6244,17 +6244,17 @@ effectPart137:
             f[15] = 0x3ca3d70au; // 0.02f
             // type: v0Value32 TheGame 0x1a8000
             const uint32_t cs4 = fieldAt<&DriveIn::cs>(v0Value32 + 0x2b04);
-            const uint32_t a3Value22 = cs4 + 0x60;
+            const uint32_t rotation10 = cs4 + 0x60;
             const uint32_t cs4Plus16 = cs4 + 0x10;
-            const uint64_t a1Value17 = s4Value19;
-            const uint64_t t0Value6 = s6Value18;
+            const uint64_t hierarchy = s4Value19;
+            const uint64_t push19 = s6Value18;
             self = 0x1a8000u;
             call.leave(v0, v0Value32);
             call.leave(a0, game46);
-            call.leave64(a1, a1Value17);
+            call.leave64(a1, hierarchy);
             call.leave(a2, cs4Plus16);
-            call.leave(a3, a3Value22);
-            call.leave64(t0, t0Value6);
+            call.leave(a3, rotation10);
+            call.leave64(t0, push19);
             call.leave(t1, 0x168);
             call.leave64(s1, 0x1a8000ull);
         }
@@ -6335,9 +6335,9 @@ effectPart141:
         as<DestructibleDoEffectFrame>(call.sp())->baseHigh = doEffectBase2;
         // type: node18 hierswitch
         as<hierswitch>(node18)->selected = 1u;
-        const uint64_t s4Value20 = call.reg64(s4);
+        const uint64_t hierarchy9 = call.reg64(s4);
         c0_07525 = 0x3d99999au; // 0.075f
-        const uint64_t s6Value19 = call.reg64(s6);
+        const uint64_t push7 = call.reg64(s6);
         const uint32_t game49 = sdata->game;
         f[12] = bozo::fmul(ctx, f[21], c0_07525);
         f[13] = 0x3e4ccccdu; // 0.2f
@@ -6346,7 +6346,7 @@ effectPart141:
         // type: v0Value38 TheGame 0x1a8000
         const uint32_t cs6 = fieldAt<&DriveIn::cs>(v0Value38 + 0x2b04);
         f[15] = 0x3ca3d70au; // 0.02f
-        const uint32_t a3Value23 = cs6 + 0x60;
+        const uint32_t rotation11 = cs6 + 0x60;
         f[21] = 0xc2480000u;
         f[20] = 0x42480000u;
         const uint32_t cs6Plus16 = cs6 + 0x10;
@@ -6354,10 +6354,10 @@ effectPart141:
         call.leave(v0, v0Value38);
         call.leave(v1, 0x4e4f60u);
         call.leave(a0, game49);
-        call.leave64(a1, s4Value20);
+        call.leave64(a1, hierarchy9);
         call.leave(a2, cs6Plus16);
-        call.leave(a3, a3Value23);
-        call.leave64(t0, s6Value19);
+        call.leave(a3, rotation11);
+        call.leave64(t0, push7);
         call.leave(t1, 0x168);
         call.leave(s0, 9);
         fVector = call.reg(s0);
@@ -7051,16 +7051,16 @@ effectPart154:
     {
         c0_07526 = 0x3d99999au; // 0.075f
         const uint32_t game55 = sdata->game;
-        const uint64_t s4Value21 = call.reg64(s4);
+        const uint64_t hierarchy10 = call.reg64(s4);
         f[12] = bozo::fmul(ctx, f[21], c0_07526);
         f[13] = 0x3f400000u;
         f[14] = 0x3c23d70au; // 0.01f
-        const uint32_t a3Value26 = self + 0x30;
+        const uint32_t rotation12 = self + 0x30;
         f[15] = 0x3ca3d70au; // 0.02f
-        const uint64_t s6Value20 = call.reg64(s6);
-        const uint64_t s0Value32 = call.reg64(s0);
+        const uint64_t push8 = call.reg64(s6);
+        const uint64_t position4 = call.reg64(s0);
         call.leave(at, 0x3f400000);
-        if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris30, {argIn(a0, game55), argIn64(a1, s4Value21), argIn64(a2, s0Value32), argIn(a3, a3Value26), argIn64(t0, s6Value20), argIn(t1, 0x1f4)})) return;
+        if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris30, {argIn(a0, game55), argIn64(a1, hierarchy10), argIn64(a2, position4), argIn(a3, rotation12), argIn64(t0, push8), argIn(t1, 0x1f4)})) return;
     }
 afterBlowDebris30:
     first25 = as<DestructibleDoEffectFrame>(call.sp())->first;
@@ -7375,16 +7375,16 @@ effectPart166:
     {
         c0_07531 = 0x3d99999au; // 0.075f
         const uint32_t game64 = sdata->game;
-        const uint64_t s4Value22 = call.reg64(s4);
+        const uint64_t hierarchy11 = call.reg64(s4);
         f[12] = bozo::fmul(ctx, f[21], c0_07531);
         f[13] = 0x3e800000u;
         f[14] = 0x3c23d70au; // 0.01f
-        const uint32_t a3Value28 = self + 0x30;
+        const uint32_t rotation13 = self + 0x30;
         f[15] = 0x3ca3d70au; // 0.02f
-        const uint64_t s6Value21 = call.reg64(s6);
-        const uint64_t s2Value27 = call.reg64(s2);
+        const uint64_t push9 = call.reg64(s6);
+        const uint64_t position12 = call.reg64(s2);
         call.leave(at, 0x3e800000);
-        if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris33, {argIn(a0, game64), argIn64(a1, s4Value22), argIn64(a2, s2Value27), argIn(a3, a3Value28), argIn64(t0, s6Value21), argIn(t1, 0x168)})) return;
+        if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris33, {argIn(a0, game64), argIn64(a1, hierarchy11), argIn64(a2, position12), argIn(a3, rotation13), argIn64(t0, push9), argIn(t1, 0x168)})) return;
     }
 afterBlowDebris33:
     first26 = as<DestructibleDoEffectFrame>(call.sp())->first;
@@ -7429,16 +7429,16 @@ effectPart168:
     {
         c0_07532 = 0x3d99999au; // 0.075f
         const uint32_t game65 = sdata->game;
-        const uint64_t s4Value23 = call.reg64(s4);
+        const uint64_t hierarchy12 = call.reg64(s4);
         f[12] = bozo::fmul(ctx, f[21], c0_07532);
         f[13] = 0x3f000000u;
         f[14] = 0x3c23d70au; // 0.01f
-        const uint32_t a3Value29 = self + 0x30;
+        const uint32_t rotation14 = self + 0x30;
         f[15] = 0x3ca3d70au; // 0.02f
-        const uint64_t s6Value22 = call.reg64(s6);
-        const uint64_t s0Value37 = call.reg64(s0);
+        const uint64_t push10 = call.reg64(s6);
+        const uint64_t position5 = call.reg64(s0);
         call.leave(at, 0x3f000000);
-        if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris34, {argIn(a0, game65), argIn64(a1, s4Value23), argIn64(a2, s0Value37), argIn(a3, a3Value29), argIn64(t0, s6Value22), argIn(t1, 0x168)})) return;
+        if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris34, {argIn(a0, game65), argIn64(a1, hierarchy12), argIn64(a2, position5), argIn(a3, rotation14), argIn64(t0, push10), argIn(t1, 0x168)})) return;
     }
 afterBlowDebris34:
     first27 = as<DestructibleDoEffectFrame>(call.sp())->first;
@@ -7462,16 +7462,16 @@ effectPart169:
     {
         c0_07533 = 0x3d99999au; // 0.075f
         const uint32_t game66 = sdata->game;
-        const uint64_t s4Value24 = call.reg64(s4);
+        const uint64_t hierarchy13 = call.reg64(s4);
         f[12] = bozo::fmul(ctx, f[21], c0_07533);
         f[13] = 0x3f400000u;
         f[14] = 0;
-        const uint32_t a3Value30 = self + 0x30;
+        const uint32_t rotation15 = self + 0x30;
         f[15] = 0x3ca3d70au; // 0.02f
-        const uint64_t s6Value23 = call.reg64(s6);
-        const uint64_t s0Value38 = call.reg64(s0);
+        const uint64_t push11 = call.reg64(s6);
+        const uint64_t position6 = call.reg64(s0);
         call.leave(at, 0x3f400000);
-        if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris35, {argIn(a0, game66), argIn64(a1, s4Value24), argIn64(a2, s0Value38), argIn(a3, a3Value30), argIn64(t0, s6Value23), argIn(t1, 0x168)})) return;
+        if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris35, {argIn(a0, game66), argIn64(a1, hierarchy13), argIn64(a2, position6), argIn(a3, rotation15), argIn64(t0, push11), argIn(t1, 0x168)})) return;
     }
 afterBlowDebris35:
     first28 = as<DestructibleDoEffectFrame>(call.sp())->first;
@@ -7697,16 +7697,16 @@ afterHierSetSwitch8:
         {
             c0_07535 = 0x3d99999au; // 0.075f
             const uint32_t game70 = sdata->game;
-            const uint64_t s4Value25 = call.reg64(s4);
+            const uint64_t hierarchy14 = call.reg64(s4);
             f[12] = bozo::fmul(ctx, f[21], c0_07535);
             f[13] = 0x3f400000u;
             f[14] = 0x3c23d70au; // 0.01f
-            const uint32_t a3Value32 = self + 0x30;
+            const uint32_t rotation16 = self + 0x30;
             f[15] = 0x3ca3d70au; // 0.02f
-            const uint64_t s6Value25 = call.reg64(s6);
-            const uint64_t s2Value29 = call.reg64(s2);
+            const uint64_t push12 = call.reg64(s6);
+            const uint64_t position13 = call.reg64(s2);
             call.leave(at, 0x3f400000);
-            if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris37, {argIn(a0, game70), argIn64(a1, s4Value25), argIn64(a2, s2Value29), argIn(a3, a3Value32), argIn64(t0, s6Value25), argIn(t1, 0x168)})) return;
+            if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris37, {argIn(a0, game70), argIn64(a1, hierarchy14), argIn64(a2, position13), argIn(a3, rotation16), argIn64(t0, push12), argIn(t1, 0x168)})) return;
         }
     afterBlowDebris37:
         call.leave(v1, sdata->game);

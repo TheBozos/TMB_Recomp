@@ -1027,7 +1027,7 @@ nextLight:
         f[3] = call.read<uint32_t>(call.reg(s0));
         const uint32_t out = call.sp() + offsetof(PlightInObjectFrame, lightPosX);
         f[2] = std::bit_cast<uint32_t>(as<FVector>(call.reg(a0))->x);
-        const uint64_t a2Value = call.reg64(sp);
+        const uint64_t result = call.reg64(sp);
         const uint32_t fVector = as<PlightInObjectFrame>(call.sp())->lightOffset;
         // type: fVector FVector
         // plightOut;
@@ -1050,7 +1050,7 @@ nextLight:
         call.leave(v1, 0x4d0000);
         call.leave(a0, matrix);
         call.leave(a1, out);
-        call.leave64(a2, a2Value);
+        call.leave64(a2, result);
         call.leave(s2, s2Value);
         call.leave(s3, sym::plightOut.address);
     }

@@ -129,13 +129,13 @@ afterMathfSetFVector2:
             const uint32_t hierCsPool = as<GasTank>(gasTankSaved)->cs;
             // type: hierCsPool HierCsPool
             const uint32_t hier = as<GasTank>(gasTankSaved)->hier;
-            const uint64_t s0Value = call.reg64(s0);
+            const uint64_t interactive = call.reg64(s0);
             const uint32_t interactives = sdata->interactives;
             const uint32_t positionAt = hierCsPool + offsetof(HierCsPool, position);
             as<HierCsPool>(hierCsPool)->epNode = hier;
             call.leave(v0, hierCsPool);
             call.leave(v1, hier);
-            if (call.callGuest(8, kAdd, kAfterAdd, {argIn(a0, interactives), argIn(a1, 0xa), argIn64(a2, s0Value), argIn(a3, positionAt)})) return;
+            if (call.callGuest(8, kAdd, kAfterAdd, {argIn(a0, interactives), argIn(a1, 0xa), argIn64(a2, interactive), argIn(a3, positionAt)})) return;
         }
     afterAdd:
         {
@@ -199,17 +199,17 @@ afterMathfSetFVector2:
         // type: hierCsPool3 HierCsPool
         as<HierCsPool>(hierCsPool3)->collideMe = 1u;
         const uint32_t cs4 = as<GasTank>(gasTankSaved)->cs;
-        const uint32_t a1Value2 = cs4 + 0x60;
+        const uint32_t angles2 = cs4 + 0x60;
         const uint32_t cs4Plus32 = cs4 + 0x20;
         call.leave(v0, hierCsPool3);
-        if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH1, {argIn(a0, cs4Plus32), argIn(a1, a1Value2)})) return;
+        if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH1, {argIn(a0, cs4Plus32), argIn(a1, angles2)})) return;
     }
 afterMathfRotMatrixRPH1:
     {
         const uint32_t cs5 = as<GasTank>(gasTankSaved)->cs;
         const uint32_t angles = gasTankSaved + 0x40;
-        const uint32_t a1Value3 = cs5 + 0x60;
-        if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH2, {argIn(a0, angles), argIn(a1, a1Value3)})) return;
+        const uint32_t angles3 = cs5 + 0x60;
+        if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH2, {argIn(a0, angles), argIn(a1, angles3)})) return;
     }
 afterMathfRotMatrixRPH2:
     call.leave(a0, as<GasTank>(gasTankSaved)->cs);
@@ -493,9 +493,9 @@ TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
     afterMathfAddVector2:
         {
             const uint32_t cs3 = as<GasTank>(gasTankSaved)->cs;
-            const uint32_t a1Value = cs3 + 0x60;
+            const uint32_t angles2 = cs3 + 0x60;
             const uint32_t angles = cs3 + 0x20;
-            if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH, {argIn(a0, angles), argIn(a1, a1Value)})) return;
+            if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH, {argIn(a0, angles), argIn(a1, angles2)})) return;
         }
     afterMathfRotMatrixRPH:
         cs8 = as<GasTank>(gasTankSaved)->cs;
@@ -542,10 +542,10 @@ TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
         }
         {
             const uint32_t s1Value = call.sp() + offsetof(GasTankUpdateGasTankFrame, landing0);
-            const uint32_t a0Value5 = call.reg(a0) + 0x10;
+            const uint32_t from = call.reg(a0) + 0x10;
             const uint32_t a1Value3 = call.reg(a1) << 4;
             const uint32_t a1Value4 = s1Value + a1Value3;
-            call.leave(a0, a0Value5);
+            call.leave(a0, from);
             call.leave(a1, a1Value4);
             call.leave(s1, s1Value);
         }

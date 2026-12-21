@@ -5608,9 +5608,9 @@ positionSet:
 anglesSet:
     {
         const uint32_t cs3 = as<Vehicle>(vehicleSaved)->cs;
-        const uint32_t a1Value = cs3 + 0x60;
+        const uint32_t angles2 = cs3 + 0x60;
         const uint32_t angles = cs3 + 0x20;
-        if (call.callGuest(8, kMathfRotMatrixRPH, kMatrixMade, {argIn(a0, angles), argIn(a1, a1Value)})) return;
+        if (call.callGuest(8, kMathfRotMatrixRPH, kMatrixMade, {argIn(a0, angles), argIn(a1, angles2)})) return;
     }
 matrixMade:
     {
@@ -5710,9 +5710,9 @@ reparented:
 copied1d0:
     {
         const uint32_t cs5 = as<Vehicle>(vehicleSaved)->cs;
-        const uint64_t s4Value2 = call.reg64(s4);
+        const uint64_t destination3 = call.reg64(s4);
         const uint32_t cs5Plus32 = cs5 + 0x20;
-        if (call.callGuest(8, kMathfCopyMatrix, kCopiedD0, {argIn64(a0, s4Value2), argIn(a1, cs5Plus32)})) return;
+        if (call.callGuest(8, kMathfCopyMatrix, kCopiedD0, {argIn64(a0, destination3), argIn(a1, cs5Plus32)})) return;
     }
 copiedD0:
     if (call.callGuest(8, kMathfCopyVector, kCopied250, {argIn64(a0, call.reg64(s5)), argIn64(a1, call.reg64(s1))})) return;
@@ -5726,9 +5726,9 @@ copied250:
 copied260:
     {
         const uint32_t cs7 = as<Vehicle>(vehicleSaved)->cs;
-        const uint64_t s7Value2 = call.reg64(s7);
+        const uint64_t destination4 = call.reg64(s7);
         const uint32_t cs7Plus32 = cs7 + 0x20;
-        if (call.callGuest(8, kMathfCopyMatrix, kCopied50, {argIn64(a0, s7Value2), argIn(a1, cs7Plus32)})) return;
+        if (call.callGuest(8, kMathfCopyMatrix, kCopied50, {argIn64(a0, destination4), argIn(a1, cs7Plus32)})) return;
     }
 copied50:
     {
@@ -9100,12 +9100,12 @@ blastFx3:
         {
             const uint32_t cs9 = as<Vehicle>(self)->cs;
             const uint32_t game3 = sdata->game;
-            const uint32_t a3Value = cs9 + 0x60;
+            const uint32_t rotation = cs9 + 0x60;
             f[13] = 0x3e4ccccdu; // 0.2f
             f[14] = 0x3c23d70au; // 0.01f
             const uint32_t cs9Plus16 = cs9 + 0x10;
             f[15] = 0x3ca3d70au; // 0.02f
-            if (call.callGuest(8, kBlowDebris, kDebrisBlown, {argIn(a0, game3), argIn(a2, cs9Plus16), argIn(a3, a3Value), argIn(t0, 0), argIn(t1, 0x168)})) return;
+            if (call.callGuest(8, kBlowDebris, kDebrisBlown, {argIn(a0, game3), argIn(a2, cs9Plus16), argIn(a3, rotation), argIn(t0, 0), argIn(t1, 0x168)})) return;
         }
     }
 debrisBlown:
@@ -9236,13 +9236,13 @@ gone:
     {
         const uint32_t cs12 = as<Vehicle>(self)->cs;
         const uint32_t game6 = sdata->game;
-        const uint32_t a3Value2 = cs12 + 0x60;
+        const uint32_t rotation2 = cs12 + 0x60;
         f[12] = 0;
         f[13] = 0x3e4ccccdu; // 0.2f
         f[14] = 0x3c23d70au; // 0.01f
         f[15] = 0x3ca3d70au; // 0.02f
         const uint32_t cs12Plus16 = cs12 + 0x10;
-        if (call.callGuest(8, kBlowDebris, kDebrisBlownAgain, {argIn(a0, game6), argIn(a2, cs12Plus16), argIn(a3, a3Value2), argIn(t1, 0x168)})) return;
+        if (call.callGuest(8, kBlowDebris, kDebrisBlownAgain, {argIn(a0, game6), argIn(a2, cs12Plus16), argIn(a3, rotation2), argIn(t1, 0x168)})) return;
     }
 debrisBlownAgain:
     call.leave64(ra, as<VehicleTankerUpdateDeathSequenceFrame>(call.sp())->savedRa);
@@ -9825,13 +9825,13 @@ blowDebris:
         {
             const uint32_t cs7 = as<Vehicle>(self)->cs;
             const uint32_t game4 = sdata->game;
-            const uint32_t a3Value = cs7 + 0x60;
+            const uint32_t rotation = cs7 + 0x60;
             f[12] = 0;
             f[13] = 0x3e4ccccdu; // 0.2f
             f[14] = 0x3c23d70au; // 0.01f
             f[15] = 0x3ca3d70au; // 0.02f
             const uint32_t cs7Plus16 = cs7 + 0x10;
-            if (call.callGuest(8, kBlowDebris, kDebrisBlown, {argIn(a0, game4), argIn(a2, cs7Plus16), argIn(a3, a3Value), argIn(t1, 0x168)})) return;
+            if (call.callGuest(8, kBlowDebris, kDebrisBlown, {argIn(a0, game4), argIn(a2, cs7Plus16), argIn(a3, rotation), argIn(t1, 0x168)})) return;
         }
     }
 debrisBlown:
@@ -10932,11 +10932,11 @@ otherStage:
             const uint32_t ownerId = as<Vehicle>(vehicleSaved)->ownerId;
             const uint32_t point = vehicleSaved + 0x1d0;
             const uint32_t interactives = sdata->interactives;
-            const uint32_t a1Value3 = vehicleSaved + 0x1a0;
+            const uint32_t position = vehicleSaved + 0x1a0;
             as<TakeHitDat>(call.reg(v0))->point = point;
             as<TakeHitDat>(call.reg(v0))->special = 0;
             call.leave(v1, point);
-            if (call.callGuest(8, kDispatchHit, kHitDispatched, {argIn(a0, interactives), argIn(a1, a1Value3), argIn(a2, 0x3e8), argIn(a3, ownerId), argIn(t0, ownerId)})) return;
+            if (call.callGuest(8, kDispatchHit, kHitDispatched, {argIn(a0, interactives), argIn(a1, position), argIn(a2, 0x3e8), argIn(a3, ownerId), argIn(t0, ownerId)})) return;
         }
     hitDispatched:
         call.leave(v1, as<Vehicle>(vehicleSaved)->vehicleKind);
@@ -15173,7 +15173,7 @@ cloakShadowOff:
     {
         const uint32_t energy11 = as<Vehicle>(self)->energy;
         const uint32_t cLOAK_ENERGY2 = sdata->CLOAK_ENERGY;
-        const uint32_t a0Value10 = self + 0x1d0;
+        const uint32_t position = self + 0x1d0;
         const uint32_t cs3 = as<Vehicle>(self)->cs;
         const uint32_t energy14 = energy11 - cLOAK_ENERGY2;
         f[12] = 0x3f800000u;
@@ -15183,7 +15183,7 @@ cloakShadowOff:
         call.leave(at, 0x3f800000);
         call.leave(v0, energy14);
         call.leave(v1, cLOAK_ENERGY2);
-        if (call.callGuest(8, kParticleCreateFx, kCloakFx, {argIn(a0, a0Value10), argIn(a1, cs3Plus32), argIn(a2, 0x4b), argIn(a3, 0), argIn(t0, 0), argIn(t1, 0)})) return;
+        if (call.callGuest(8, kParticleCreateFx, kCloakFx, {argIn(a0, position), argIn(a1, cs3Plus32), argIn(a2, 0x4b), argIn(a3, 0), argIn(t0, 0), argIn(t1, 0)})) return;
     }
 cloakFx:
     as<Vehicle>(self)->cloakFx = call.reg(v0);
@@ -21003,12 +21003,12 @@ lights:
             f[1] = sdata->carLightP;
             const uint32_t angles = call.sp() + offsetof(VehicleVehicleUpdatePositionFrame, lightMatrix);
             f[0] = 0x40490fdbu; // 3.14159f
-            const uint32_t a1Value = call.sp() + offsetof(VehicleVehicleUpdatePositionFrame, lightPitch);
+            const uint32_t angles2 = call.sp() + offsetof(VehicleVehicleUpdatePositionFrame, lightPitch);
             f[2] = 0x43340000u;
             f[1] = bozo::fmul(ctx, f[1], 0x40490fdbu);
             call.leave(at, 0x43340000);
             call.leave(a0, angles);
-            call.leave(a1, a1Value);
+            call.leave(a1, angles2);
         }
         call.leave(v0, as<Vehicle>(call.reg(self))->cs);
         {

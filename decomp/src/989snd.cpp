@@ -819,9 +819,9 @@ TMB_ROUTINE(0x1bb8d0, "snd_PlaySoundVolPanPMPB_A", calls, none)
 TMB_RESUMES(0x1bb8d0, 0x1bb908u);
 TMB_WAITS(0x1bb8d0);
 
-// void snd_PlaySoundVolPanPMPB_CB(int bank, int sound, int vol, int pan, int pitchMod, int bend, void *callback, void
-// *data): (callback in t2, data in t3) command 0x11 with
-// the six, not waited for. v0 is left holding pan (the original copies a3 through it).
+// void snd_PlaySoundVolPanPMPB_CB(int bank, int soundId, int volume, int pan, int pitchMod, int pitchBend, void
+// *callback, void *callbackData): (callback in t2, data in t3) command 0x11 with the six, not waited for. v0 is left
+// holding pan (the original copies a3 through it).
 TMB_ROUTINE(0x1bb918, "snd_PlaySoundVolPanPMPB_CB", calls, none)
 {
     using namespace snd989_regs;

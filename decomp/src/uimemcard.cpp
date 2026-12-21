@@ -4215,11 +4215,11 @@ nowLoop:
     {
         const uint32_t textX = as<UiMemCard>(self)->textX;
         const uint32_t s0Value = line + 1;
-        const uint32_t a1Value = textX << 4;
+        const uint32_t penX = textX << 4;
         const uint32_t a2Value2 = textY + call.reg(v0);
-        const uint32_t a2Value3 = a2Value2 << 4;
-        call.leave(a1, a1Value);
-        call.leave(a2, a2Value3);
+        const uint32_t penY = a2Value2 << 4;
+        call.leave(a1, penX);
+        call.leave(a2, penY);
         call.leave(s0, s0Value);
         line = call.reg(s0);
     }
@@ -4272,11 +4272,11 @@ waitLoop:
     {
         const uint32_t textX2 = as<UiMemCard>(self)->textX;
         const uint32_t s0Value3 = line + 1;
-        const uint32_t a1Value2 = textX2 << 4;
+        const uint32_t penX2 = textX2 << 4;
         const uint32_t a2Value4 = textY2 + call.reg(v0);
-        const uint32_t a2Value5 = a2Value4 << 4;
-        call.leave(a1, a1Value2);
-        call.leave(a2, a2Value5);
+        const uint32_t penY2 = a2Value4 << 4;
+        call.leave(a1, penX2);
+        call.leave(a2, penY2);
         call.leave(s0, s0Value3);
         line = call.reg(s0);
     }
@@ -4338,11 +4338,11 @@ printLine:
     {
         const uint32_t textX3 = as<UiMemCard>(self)->textX;
         const uint32_t s0Value4 = line + 1;
-        const uint32_t a1Value3 = textX3 << 4;
+        const uint32_t penX3 = textX3 << 4;
         const uint32_t a2Value6 = textY3 + call.reg(v0);
-        const uint32_t a2Value7 = a2Value6 << 4;
-        call.leave(a1, a1Value3);
-        call.leave(a2, a2Value7);
+        const uint32_t penY3 = a2Value6 << 4;
+        call.leave(a1, penX3);
+        call.leave(a2, penY3);
         call.leave(s0, s0Value4);
         line = call.reg(s0);
     }
@@ -5274,10 +5274,10 @@ list:
         const uint32_t a2Value2 = textY - call.reg(v1);
         // type: s2 IntCell
         as<IntCell>(intCell)->value = 1u;
-        const uint32_t a1Value3 = textX << 4;
-        const uint32_t a2Value3 = a2Value2 << 4;
+        const uint32_t penX = textX << 4;
+        const uint32_t penY = a2Value2 << 4;
         call.leave(v0, 1);
-        if (call.callGuest(8, kFontSetCursorAtSubPixel, kCursorSet, {argIn(a0, 0), argIn(a1, a1Value3), argIn(a2, a2Value3)})) return;
+        if (call.callGuest(8, kFontSetCursorAtSubPixel, kCursorSet, {argIn(a0, 0), argIn(a1, penX), argIn(a2, penY)})) return;
     }
 cursorSet:
     call.leave(v0, 0x28);
@@ -5741,11 +5741,11 @@ formattingLine:
     {
         const uint32_t textX = as<UiMemCard>(self)->textX;
         const uint32_t s2Value = line + 1;
-        const uint32_t a1Value = textX << 4;
+        const uint32_t penX = textX << 4;
         const uint32_t a2Value = textY + call.reg(v0);
-        const uint32_t a2Value2 = a2Value << 4;
-        call.leave(a1, a1Value);
-        call.leave(a2, a2Value2);
+        const uint32_t penY = a2Value << 4;
+        call.leave(a1, penX);
+        call.leave(a2, penY);
         call.leave(s2, s2Value);
         line = call.reg(s2);
     }
@@ -5826,11 +5826,11 @@ countdownLine:
     {
         const uint32_t textX2 = as<UiMemCard>(self)->textX;
         const uint32_t s2Value2 = line + 1;
-        const uint32_t a1Value2 = textX2 << 4;
+        const uint32_t penX2 = textX2 << 4;
         const uint32_t a2Value3 = textY2 + call.reg(v0);
-        const uint32_t a2Value4 = a2Value3 << 4;
-        call.leave(a1, a1Value2);
-        call.leave(a2, a2Value4);
+        const uint32_t penY2 = a2Value3 << 4;
+        call.leave(a1, penX2);
+        call.leave(a2, penY2);
         call.leave(s2, s2Value2);
         line = call.reg(s2);
     }
@@ -5952,11 +5952,11 @@ printLine:
     {
         const uint32_t textX3 = as<UiMemCard>(self)->textX;
         const uint32_t s2Value4 = line + 1;
-        const uint32_t a1Value3 = textX3 << 4;
+        const uint32_t penX3 = textX3 << 4;
         const uint32_t a2Value5 = textY3 + call.reg(v0);
-        const uint32_t a2Value6 = a2Value5 << 4;
-        call.leave(a1, a1Value3);
-        call.leave(a2, a2Value6);
+        const uint32_t penY3 = a2Value5 << 4;
+        call.leave(a1, penX3);
+        call.leave(a2, penY3);
         call.leave(s2, s2Value4);
         line = call.reg(s2);
     }
@@ -6451,11 +6451,11 @@ printCardLine:
     {
         const uint32_t textX = as<UiMemCard>(self)->textX;
         const uint32_t s2Value = call.reg(s2) + 1;
-        const uint32_t a1Value3 = textX << 4;
+        const uint32_t penX = textX << 4;
         const uint32_t a2Value3 = textY + call.reg(v0);
-        const uint32_t a2Value4 = a2Value3 << 4;
-        call.leave(a1, a1Value3);
-        call.leave(a2, a2Value4);
+        const uint32_t penY = a2Value3 << 4;
+        call.leave(a1, penX);
+        call.leave(a2, penY);
         call.leave(s2, s2Value);
     }
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kCardCursor)) return;
@@ -6539,11 +6539,11 @@ noCardLine:
     {
         const uint32_t textX2 = as<UiMemCard>(self)->textX;
         const uint32_t s0Value3 = call.reg(s0) + 1;
-        const uint32_t a1Value4 = textX2 << 4;
+        const uint32_t penX2 = textX2 << 4;
         const uint32_t a2Value5 = textY2 + call.reg(v0);
-        const uint32_t a2Value6 = a2Value5 << 4;
-        call.leave(a1, a1Value4);
-        call.leave(a2, a2Value6);
+        const uint32_t penY2 = a2Value5 << 4;
+        call.leave(a1, penX2);
+        call.leave(a2, penY2);
         call.leave(s0, s0Value3);
     }
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kNoCardCursor)) return;
@@ -7141,11 +7141,11 @@ spaceLine:
     {
         const uint32_t textX = as<UiMemCard>(self)->textX;
         const uint32_t s0Value5 = call.reg(s0) + 1;
-        const uint32_t a1Value3 = textX << 4;
+        const uint32_t penX = textX << 4;
         const uint32_t a2Value3 = textY + call.reg(v0);
-        const uint32_t a2Value4 = a2Value3 << 4;
-        call.leave(a1, a1Value3);
-        call.leave(a2, a2Value4);
+        const uint32_t penY = a2Value3 << 4;
+        call.leave(a1, penX);
+        call.leave(a2, penY);
         call.leave(s0, s0Value5);
     }
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kSpaceCursor)) return;
@@ -7200,11 +7200,11 @@ noCardLine:
     {
         const uint32_t textX2 = as<UiMemCard>(self)->textX;
         const uint32_t s0Value6 = call.reg(s0) + 1;
-        const uint32_t a1Value4 = textX2 << 4;
+        const uint32_t penX2 = textX2 << 4;
         const uint32_t a2Value5 = textY2 + call.reg(v0);
-        const uint32_t a2Value6 = a2Value5 << 4;
-        call.leave(a1, a1Value4);
-        call.leave(a2, a2Value6);
+        const uint32_t penY2 = a2Value5 << 4;
+        call.leave(a1, penX2);
+        call.leave(a2, penY2);
         call.leave(s0, s0Value6);
     }
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kNoCardCursor)) return;
@@ -7410,11 +7410,11 @@ line:
         {
             const uint32_t textX = as<UiMemCard>(self)->textX;
             const uint32_t s0Value = call.reg(s0) + 1;
-            const uint32_t a1Value = textX << 4;
+            const uint32_t penX = textX << 4;
             const uint32_t a2Value2 = textY + call.reg(v0);
-            const uint32_t a2Value3 = a2Value2 << 4;
-            call.leave(a1, a1Value);
-            call.leave(a2, a2Value3);
+            const uint32_t penY = a2Value2 << 4;
+            call.leave(a1, penX);
+            call.leave(a2, penY);
             call.leave(s0, s0Value);
         }
         if (call.callGuest(8, kFontSetCursorAtSubPixel, kCursorSet)) return;
@@ -8267,11 +8267,11 @@ checkMissing:
             {
                 const uint32_t textX = as<UiMemCard>(self)->textX;
                 const uint32_t s0Value = call.reg(s0) + 1;
-                const uint32_t a1Value = textX << 4;
+                const uint32_t penX = textX << 4;
                 const uint32_t a2Value = textY + call.reg(v0);
-                const uint32_t a2Value2 = a2Value << 4;
-                call.leave(a1, a1Value);
-                call.leave(a2, a2Value2);
+                const uint32_t penY = a2Value << 4;
+                call.leave(a1, penX);
+                call.leave(a2, penY);
                 call.leave(s0, s0Value);
             }
             if (call.callGuest(8, kFontSetCursorAtSubPixel, kMissingCursor)) return;
@@ -8337,11 +8337,11 @@ loadingLine:
         {
             const uint32_t textX2 = as<UiMemCard>(self)->textX;
             const uint32_t s0Value2 = call.reg(s0) + 1;
-            const uint32_t a1Value2 = textX2 << 4;
+            const uint32_t penX2 = textX2 << 4;
             const uint32_t a2Value3 = textY2 + call.reg(v0);
-            const uint32_t a2Value4 = a2Value3 << 4;
-            call.leave(a1, a1Value2);
-            call.leave(a2, a2Value4);
+            const uint32_t penY2 = a2Value3 << 4;
+            call.leave(a1, penX2);
+            call.leave(a2, penY2);
             call.leave(s0, s0Value2);
         }
         if (call.callGuest(8, kFontSetCursorAtSubPixel, kLoadingCursor)) return;
@@ -9035,11 +9035,11 @@ line:
             const uint32_t textY = as<UiMemCard>(self)->textY;
             const uint32_t a1Value = textX << 4;
             const uint32_t s0Value = call.reg(s0) + 1;
-            const uint64_t a1Value2 = wide(a1Value) | 0x1ull;
+            const uint64_t penX = wide(a1Value) | 0x1ull;
             const uint32_t a2Value2 = textY + call.reg(v0);
-            const uint32_t a2Value3 = a2Value2 << 4;
-            call.leave64(a1, a1Value2);
-            call.leave(a2, a2Value3);
+            const uint32_t penY = a2Value2 << 4;
+            call.leave64(a1, penX);
+            call.leave(a2, penY);
             call.leave(s0, s0Value);
         }
         if (call.callGuest(8, kFontSetCursorAtSubPixel, kCursorSet)) return;

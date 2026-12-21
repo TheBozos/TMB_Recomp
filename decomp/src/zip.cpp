@@ -1107,10 +1107,11 @@ finish:
 }
 TMB_RESUMES(0x1ff728, 0x1ff740u, 0x1ff74cu, 0x1ff754u);
 
-// int zipBuildHuffmanTable(const u_int *b, u_int n, u_int s, const u_short *d, const u_short *e, huft **t, int *m):
-// inflate.c's huft_build: the multi-level decoding tables for n code lengths b (s simple codes, the rest with base d
-// and extra bits e), malloc'd blocks linked for zipFreeHuffmanTable; *t the first table, *m its lookup bits. Returns 0,
-// 1 (incomplete), 2 (bad input: "Too many codes, not enough bits..." printed), 3 ("Stupid problems with mallocing new
+// int zipBuildHuffmanTable(const unsigned int *codeLengths, unsigned int codeCount, unsigned int simpleCount, const
+// unsigned short *baseValues, const unsigned short *extraBits, huft **table, int *lookupBits): inflate.c's
+// huft_build: the multi-level decoding tables for n code lengths b (s simple codes, the rest with base d and extra
+// bits e), malloc'd blocks linked for zipFreeHuffmanTable; *t the first table, *m its lookup bits. Returns 0, 1
+// (incomplete), 2 (bad input: "Too many codes, not enough bits..." printed), 3 ("Stupid problems with mallocing new
 // tables\n"); an all-zero set of lengths prints "The damn codes are empty!!.\n" (*t = 0, *m = 0).
 TMB_ROUTINE(0x1ff768, "zipBuildHuffmanTable__FPCUiUiUiPCUsT3PP4huftPi", calls, none)
 {
@@ -2544,11 +2545,11 @@ loop200160:
 resume20017c:
     {
         sdata->G_fixedBlen = 7u;
-        const uint64_t a0Value = call.reg64(sp);
-        const uint32_t t1Value = sym::G_fixedTlen;
-        const uint32_t t2Value = sym::G_fixedBlen;
+        const uint64_t codeLengths = call.reg64(sp);
+        const uint32_t table = sym::G_fixedTlen;
+        const uint32_t lookupBits = sym::G_fixedBlen;
         call.leave(v0, 7);
-        if (call.callGuest(8, kZipBuildHuffmanTable, kAfterZipBuildHuffmanTable1, {argIn64(a0, a0Value), argIn(a1, 0x120), argIn(a2, 0x101), argIn(a3, sym::c_plens.address), argIn(t0, sym::c_plext.address), argIn(t1, t1Value), argIn(t2, t2Value)})) return;
+        if (call.callGuest(8, kZipBuildHuffmanTable, kAfterZipBuildHuffmanTable1, {argIn64(a0, codeLengths), argIn(a1, 0x120), argIn(a2, 0x101), argIn(a3, sym::c_plens.address), argIn(t0, sym::c_plext.address), argIn(t1, table), argIn(t2, lookupBits)})) return;
     }
 afterZipBuildHuffmanTable1:
     call.move(s0, v0);
@@ -2578,11 +2579,11 @@ loop2001c8:
     }
     {
         sdata->G_fixedBdist = 5u;
-        const uint64_t a0Value2 = call.reg64(sp);
-        const uint32_t t1Value2 = sym::G_fixedTdist;
-        const uint32_t t2Value2 = sym::G_fixedBdist;
+        const uint64_t codeLengths2 = call.reg64(sp);
+        const uint32_t table2 = sym::G_fixedTdist;
+        const uint32_t lookupBits2 = sym::G_fixedBdist;
         call.leave(v0, 5);
-        if (call.callGuest(8, kZipBuildHuffmanTable, kAfterZipBuildHuffmanTable2, {argIn64(a0, a0Value2), argIn(a1, 0x1e), argIn(a2, 0), argIn(a3, sym::c_pdist.address), argIn(t0, sym::c_pdext.address), argIn(t1, t1Value2), argIn(t2, t2Value2)})) return;
+        if (call.callGuest(8, kZipBuildHuffmanTable, kAfterZipBuildHuffmanTable2, {argIn64(a0, codeLengths2), argIn(a1, 0x1e), argIn(a2, 0), argIn(a3, sym::c_pdist.address), argIn(t0, sym::c_pdext.address), argIn(t1, table2), argIn(t2, lookupBits2)})) return;
     }
 afterZipBuildHuffmanTable2:
     {
@@ -3404,13 +3405,13 @@ afterZipFreeHuffmanTable2:
         const uint32_t tlPtr = as<ZipInflateBlockDynamicFrame>(call.sp())->tlPtr;
         const uint32_t blPtr = as<ZipInflateBlockDynamicFrame>(call.sp())->blPtr;
         sdata->G_bitBucket = static_cast<uint32_t>(g_bitBucket2);
-        const uint64_t a0Value8 = call.reg64(sp);
+        const uint64_t codeLengths2 = call.reg64(sp);
         sdata->G_bitCount = call.reg(s0);
-        const uint64_t fpValue3 = call.reg64(fp);
+        const uint64_t codeCount = call.reg64(fp);
         as<ZipInflateBlockDynamicFrame>(call.sp())->bl = 9u;
         call.leave(v0, 9);
         call.leave64(v1, g_bitBucket2);
-        if (call.callGuest(8, kZipBuildHuffmanTable, kAfterZipBuildHuffmanTable2, {argIn64(a0, a0Value8), argIn64(a1, fpValue3), argIn(a2, 0x101), argIn(a3, sym::c_plens.address), argIn(t0, sym::c_plext.address), argIn(t1, tlPtr), argIn(t2, blPtr)})) return;
+        if (call.callGuest(8, kZipBuildHuffmanTable, kAfterZipBuildHuffmanTable2, {argIn64(a0, codeLengths2), argIn64(a1, codeCount), argIn(a2, 0x101), argIn(a3, sym::c_plens.address), argIn(t0, sym::c_plext.address), argIn(t1, tlPtr), argIn(t2, blPtr)})) return;
     }
 afterZipBuildHuffmanTable2:
     bl4 = as<ZipInflateBlockDynamicFrame>(call.sp())->bl;
@@ -3432,11 +3433,11 @@ resume200824:
     {
         const uint32_t a0Value9 = call.reg(fp) << 2;
         const uint32_t nd4 = as<ZipInflateBlockDynamicFrame>(call.sp())->nd;
-        const uint32_t a0Value10 = call.sp() + a0Value9;
+        const uint32_t codeLengths = call.sp() + a0Value9;
         as<ZipInflateBlockDynamicFrame>(call.sp())->bd = call.reg(v0);
-        const uint32_t t1Value = call.sp() + offsetof(ZipInflateBlockDynamicFrame, td);
-        const uint32_t t2Value = call.sp() + offsetof(ZipInflateBlockDynamicFrame, bd);
-        if (call.callGuest(8, kZipBuildHuffmanTable, kAfterZipBuildHuffmanTable3, {argIn(a0, a0Value10), argIn(a1, nd4), argIn(a2, 0), argIn(a3, sym::c_pdist.address), argIn(t0, sym::c_pdext.address), argIn(t1, t1Value), argIn(t2, t2Value)})) return;
+        const uint32_t table = call.sp() + offsetof(ZipInflateBlockDynamicFrame, td);
+        const uint32_t lookupBits = call.sp() + offsetof(ZipInflateBlockDynamicFrame, bd);
+        if (call.callGuest(8, kZipBuildHuffmanTable, kAfterZipBuildHuffmanTable3, {argIn(a0, codeLengths), argIn(a1, nd4), argIn(a2, 0), argIn(a3, sym::c_pdist.address), argIn(t0, sym::c_pdext.address), argIn(t1, table), argIn(t2, lookupBits)})) return;
     }
 afterZipBuildHuffmanTable3:
     bd2 = as<ZipInflateBlockDynamicFrame>(call.sp())->bd;

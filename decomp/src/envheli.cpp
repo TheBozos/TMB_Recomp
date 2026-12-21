@@ -553,7 +553,7 @@ afterHierCsAddToCsList:
     {
         const uint32_t hierCsPool = as<EnvHeli>(envHeli)->cs;
         // type: hierCsPool HierCsPool
-        const uint64_t s4Value = call.reg64(s4);
+        const uint64_t interactive = call.reg64(s4);
         const uint32_t hier = as<EnvHeli>(envHeli)->hier;
         as<HierCsPool>(hierCsPool)->drawMe = call.reg(s5);
         as<HierCsPool>(hierCsPool)->epNode = hier;
@@ -565,7 +565,7 @@ afterHierCsAddToCsList:
         const uint32_t csPlus16 = cs + 0x10;
         call.leave(v0, hierCsPool2);
         call.leave(v1, hier);
-        if (call.callGuest(8, kAdd, kAfterAdd, {argIn(a0, interactives), argIn(a1, 5), argIn64(a2, s4Value), argIn(a3, csPlus16)})) return;
+        if (call.callGuest(8, kAdd, kAfterAdd, {argIn(a0, interactives), argIn(a1, 5), argIn64(a2, interactive), argIn(a3, csPlus16)})) return;
     }
 afterAdd:
     {
@@ -1065,9 +1065,9 @@ afterSmoothEasyInAngleTC3:
 afterUpdateRot2:
     {
         const uint32_t targetCar = as<EnvHeli>(envHeliSaved)->targetCar;
-        const uint64_t s0Value5 = call.reg64(s0);
+        const uint64_t from3 = call.reg64(s0);
         const uint32_t a1Value4 = targetCar + 0x1d0;
-        if (call.callGuest(8, kMathfManhatDist2D, kAfterMathfManhatDist2D2, {argIn64(a0, s0Value5), argIn(a1, a1Value4)})) return;
+        if (call.callGuest(8, kMathfManhatDist2D, kAfterMathfManhatDist2D2, {argIn64(a0, from3), argIn(a1, a1Value4)})) return;
     }
 afterMathfManhatDist2D2:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[23]));
@@ -1079,9 +1079,9 @@ afterMathfManhatDist2D2:
     {
         {
             const uint32_t cs2 = as<EnvHeli>(envHeliSaved)->cs;
-            const uint64_t s0Value6 = call.reg64(s0);
+            const uint64_t from4 = call.reg64(s0);
             const uint32_t cs2Plus16 = cs2 + 0x10;
-            if (call.callGuest(8, kMathfManhatDist2D, kAfterMathfManhatDist2D3, {argIn64(a0, s0Value6), argIn(a1, cs2Plus16)})) return;
+            if (call.callGuest(8, kMathfManhatDist2D, kAfterMathfManhatDist2D3, {argIn64(a0, from4), argIn(a1, cs2Plus16)})) return;
         }
     afterMathfManhatDist2D3:
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[23]));
@@ -1094,9 +1094,9 @@ afterMathfManhatDist2D2:
     }
     {
         const uint32_t targetCar2 = as<EnvHeli>(envHeliSaved)->targetCar;
-        const uint32_t a0Value6 = call.reg(a0) + 0x10;
+        const uint32_t from2 = call.reg(a0) + 0x10;
         const uint32_t a1Value6 = targetCar2 + 0x1d0;
-        if (call.callGuest(8, kMathfManhatDist2D, kAfterMathfManhatDist2D4, {argIn(a0, a0Value6), argIn(a1, a1Value6)})) return;
+        if (call.callGuest(8, kMathfManhatDist2D, kAfterMathfManhatDist2D4, {argIn(a0, from2), argIn(a1, a1Value6)})) return;
     }
 afterMathfManhatDist2D4:
     call.leave(at, 0x43960000); // 300.0f
@@ -1745,7 +1745,7 @@ TMB_ROUTINE(0x12a0f0, "UpdateDeath__7EnvHeli", calls, none)
             {
                 const uint32_t cs2 = as<EnvHeli>(envHeliSaved)->cs;
                 const uint32_t game = sdata->game;
-                const uint32_t a3Value = cs2 + 0x60;
+                const uint32_t rotation2 = cs2 + 0x60;
                 const uint32_t debrisNode = std::bit_cast<uint32_t>(as<EnvHeli>(envHeliSaved)->debrisNode);
                 f[12] = 0;
                 f[13] = 0x3e800000u;
@@ -1753,7 +1753,7 @@ TMB_ROUTINE(0x12a0f0, "UpdateDeath__7EnvHeli", calls, none)
                 f[15] = 0x3ca3d70au; // 0.02f
                 const uint32_t cs2Plus16 = cs2 + 0x10;
                 call.leave(at, 0x3e800000);
-                if (call.callGuest(8, kBlowDebris, kAfterBlowDebris, {argIn(a0, game), argIn(a1, debrisNode), argIn(a2, cs2Plus16), argIn(a3, a3Value), argIn(t0, 0), argIn(t1, 0x168)})) return;
+                if (call.callGuest(8, kBlowDebris, kAfterBlowDebris, {argIn(a0, game), argIn(a1, debrisNode), argIn(a2, cs2Plus16), argIn(a3, rotation2), argIn(t0, 0), argIn(t1, 0x168)})) return;
             }
         afterBlowDebris:
             {
@@ -1878,16 +1878,16 @@ afterMathfSetFVector2:
 afterMathfSetFVector3:
     {
         const uint32_t cs3 = as<EnvHeli>(self)->cs;
-        const uint32_t a1Value2 = cs3 + 0x60;
+        const uint32_t angles3 = cs3 + 0x60;
         const uint32_t angles = cs3 + 0x20;
-        if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH1, {argIn(a0, angles), argIn(a1, a1Value2)})) return;
+        if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH1, {argIn(a0, angles), argIn(a1, angles3)})) return;
     }
 afterMathfRotMatrixRPH1:
     {
         const uint32_t cs4 = as<EnvHeli>(self)->cs;
         const uint32_t angles2 = self + 0x40;
-        const uint32_t a1Value3 = cs4 + 0x60;
-        if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH2, {argIn(a0, angles2), argIn(a1, a1Value3)})) return;
+        const uint32_t angles4 = cs4 + 0x60;
+        if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH2, {argIn(a0, angles2), argIn(a1, angles4)})) return;
     }
 afterMathfRotMatrixRPH2:
     {

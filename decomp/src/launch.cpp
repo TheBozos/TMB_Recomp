@@ -1405,11 +1405,11 @@ TMB_ROUTINE(0x150538, "UpdateSweetTooth__8LauncherP7Vehicle", calls, none)
     case kEasedBack:
         {
             const uint32_t turretNode_23e0 = as<Launcher>(launcher)->turretNode_23e0;
-            const uint32_t a1Value2 = launcher + 0x290;
+            const uint32_t angles2 = launcher + 0x290;
             as<Launcher>(launcher)->turretAngleZ = f[0];
             const uint32_t angles = turretNode_23e0 + 0x10;
             call.leave(a0, angles);
-            call.leave(a1, a1Value2);
+            call.leave(a1, angles2);
         }
         if (call.callGuest(8, kRotMatrix, kRebuiltBack))
             return;
@@ -2723,7 +2723,7 @@ towTruck:
         // type: hierCsPool HierCsPool
         const uint32_t v1Value = call.reg(v1) + 0x190c20u;
         // type: v1Value TheGame 0x190c20
-        const uint64_t s4Value2 = call.reg64(s4);
+        const uint64_t angles2 = call.reg64(s4);
         const uint32_t towHookNode = fieldAt<&TheGame::towHookNode>(v1Value + 0x60);
         as<HierCsPool>(hierCsPool)->drawMe = call.reg(s1);
         as<HierCsPool>(hierCsPool)->epNode = towHookNode;
@@ -2736,7 +2736,7 @@ towTruck:
         as<Launcher>(self)->turretAngleX = tOW_TRUCK_NORMAL_PITCH;
         call.leave(v0, towHookNode);
         call.leave(v1, v1Value);
-        if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kHookTurned, {argIn(a0, angles), argIn64(a1, s4Value2)})) return;
+        if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kHookTurned, {argIn(a0, angles), argIn64(a1, angles2)})) return;
     }
 hookTurned:
     as<Launcher>(self)->towHookReady = call.reg(s1);
@@ -2848,19 +2848,18 @@ secondFxKilled:
 TMB_RESUMES(0x146e98, 0x146f48u, 0x146f78u, 0x146f90u, 0x146fa0u, 0x147060u, 0x1470b0u, 0x147128u, 0x147154u, 0x147168u, 0x14717cu, 0x147190u, 0x1471a8u, 0x1471bcu, 0x1471d0u, 0x1471e4u, 0x1471f0u, 0x1471fcu, 0x147204u, 0x147218u, 0x147220u);
 TMB_WAITS(0x146e98);
 
-// void Launcher::GetLockOn(Vehicle *car, Vehicle **target, _fvector **point, float degrees): picks what the car's
-// weapon locks on to. Each of the game's vehicles (count game +0x1b3db4, 0x2d00 apart), skipping the car itself,
-// inactive ones (state +0x580 0 or 3), those in state 1 in game mode 4 (+0x1ae650) and, with fewer than 3 players
-// (+0x1b3db8) in the shell's team mode (shell +0x1a30c == 1), team mates (the team table at shell + 0x1a320 by
-// +0x20b4): the heading (atan2f of dx, dy from the car's +0x1d0 to the other's model +0x2018's +0x10, minus the
+// void Launcher::GetLockOn(Vehicle *vehicle, Vehicle **target, _fvector **lockPoint, float coneDegrees): picks what
+// the car's weapon locks on to. Each of the game's vehicles (count game +0x1b3db4, 0x2d00 apart), skipping the car
+// itself, inactive ones (state +0x580 0 or 3), those in state 1 in game mode 4 (+0x1ae650) and, with fewer than 3
+// players (+0x1b3db8) in the shell's team mode (shell +0x1a30c == 1), team mates (the team table at shell + 0x1a320
+// by +0x20b4): the heading (atan2f of dx, dy from the car's +0x1d0 to the other's model +0x2018's +0x10, minus the
 // car model's +0x68, plus pi when the launcher's +4 is set) and the pitch (atan2f of dz and the mathfManhatDist
 // distance, minus the model's +0x60), both bound (boundFAngle), have to be under degrees * pi / 180; the nearest
-// (distance under 10000 to start) becomes *target, the car's +0x2094 = -1 and its heading is kept (f26). Zero
-// offsets are replaced by 0.01. Then the launcher's +0x6d0 is zeroed (mathfSetFVector); with +0x6c4 set and a
-// target, computeWarningShot(launcher, car, *target) with f12 the heading. Without a target the same test runs over
-// the game's points (+0x1b3be0[i], count +0x1b3d70): the nearest one inside the cone becomes *point and the car's
-// +0x2094 = i.
-// s3 the launcher, s0 the car, s4 target, s7 point, s1 the index, s2 the vehicle (later i * 4), s6 the count,
+// (distance under 10000 to start) becomes *target, the car's +0x2094 = -1 and its heading is kept (f26). Zero offsets
+// are replaced by 0.01. Then the launcher's +0x6d0 is zeroed (mathfSetFVector); with +0x6c4 set and a target,
+// computeWarningShot(launcher, car, *target) with f12 the heading. Without a target the same test runs over the
+// game's points (+0x1b3be0[i], count +0x1b3d70): the nearest one inside the cone becomes *point and the car's +0x2094
+// = i. s3 the launcher, s0 the car, s4 target, s7 point, s1 the index, s2 the vehicle (later i * 4), s6 the count,
 // f25 degrees, f24 the nearest distance, f22/f20/f23 dx/dy/dz, f21 the distance, f26 the kept heading.
 TMB_ROUTINE(0x14ba40, "GetLockOn__8LauncherP7VehiclePP7VehiclePP8_fvectorf", calls, none)
 {
@@ -3813,10 +3812,10 @@ pitchEased:
 headingEased:
     {
         const uint32_t turretNode_23e0 = as<Launcher>(self)->turretNode_23e0;
-        const uint32_t a1Value4 = self + 0x290;
+        const uint32_t angles5 = self + 0x290;
         as<Launcher>(self)->turretAngleZ = f[0];
         const uint32_t angles4 = turretNode_23e0 + 0x10;
-        if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kGunTurned, {argIn(a0, angles4), argIn(a1, a1Value4)})) return;
+        if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kGunTurned, {argIn(a0, angles4), argIn(a1, angles5)})) return;
     }
 gunTurned:
     call.leave64(ra, as<LauncherUpdateCopSUVFrame>(call.sp())->savedRa);
@@ -4044,9 +4043,9 @@ headingDone:
     {
         as<Launcher>(self)->turretAngleZ = f[0];
         const uint32_t turretNode_23e02 = as<Launcher>(self)->turretNode_23e0;
-        const uint32_t a1Value5 = self + 0x290;
+        const uint32_t angles6 = self + 0x290;
         const uint32_t angles2 = turretNode_23e02 + 0x10;
-        if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kDone, {argIn(a0, angles2), argIn(a1, a1Value5)})) return;
+        if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kDone, {argIn(a0, angles2), argIn(a1, angles6)})) return;
     }
 done:
     call.leave64(ra, as<LauncherUpdateCopSUVFrame>(call.sp())->savedRa);
@@ -10667,9 +10666,9 @@ specialDone:
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0xcu));
         {
             const uint32_t v0Value32 = call.reg(v0) + 0x820;
-            const uint32_t a0Value15 = self + v0Value32;
+            const uint32_t animHandle3 = self + v0Value32;
             call.leave(v0, v0Value32);
-            if (call.callGuest(8, kAnimationIsRunning, kWeapon8SlotRunning, {argIn(a0, a0Value15)})) return;
+            if (call.callGuest(8, kAnimationIsRunning, kWeapon8SlotRunning, {argIn(a0, animHandle3)})) return;
         }
     weapon8SlotRunning:
         if (call.reg64(v0) != 0)
@@ -12055,28 +12054,23 @@ restoreRest:
 TMB_RESUMES(0x148210, 0x148250u, 0x148274u, 0x14827cu, 0x1482a4u, 0x1482c4u, 0x148300u, 0x148308u, 0x148328u, 0x14832cu, 0x148368u, 0x148374u, 0x14838cu, 0x1483b8u, 0x1483c4u, 0x1483e8u, 0x1483ecu, 0x1483f0u, 0x148400u, 0x14842cu, 0x148434u, 0x148448u, 0x148464u, 0x148470u, 0x14847cu, 0x148488u, 0x148494u, 0x1484a0u, 0x1484acu, 0x1484d4u, 0x1484e4u, 0x1484f4u, 0x148504u, 0x148510u, 0x14851cu, 0x148528u, 0x148534u, 0x148570u, 0x148580u, 0x1485b8u, 0x1485c0u, 0x1485d8u, 0x1485e4u, 0x14861cu, 0x148624u, 0x148644u, 0x148648u, 0x148668u, 0x148690u, 0x148694u, 0x1486b8u, 0x1486bcu, 0x1486f8u, 0x148700u, 0x148720u, 0x148724u, 0x148760u, 0x14876cu, 0x148788u, 0x1487b0u, 0x1487c0u, 0x1487dcu, 0x1487ecu, 0x1487f0u, 0x1487f4u, 0x148830u, 0x148838u, 0x14884cu, 0x148868u, 0x148874u, 0x148880u, 0x14888cu, 0x148898u, 0x1488a4u, 0x1488b0u, 0x1488d8u, 0x1488e8u, 0x1488f8u, 0x148908u, 0x148914u, 0x148920u, 0x14892cu, 0x148938u, 0x148974u, 0x148984u, 0x1489bcu, 0x1489c4u, 0x1489dcu, 0x1489e8u, 0x148a20u, 0x148a28u, 0x148a48u, 0x148a4cu, 0x148a6cu, 0x148a94u, 0x148a98u, 0x148abcu, 0x148ac0u, 0x148ac4u);
 TMB_WAITS(0x148210);
 
-// void Launcher::StartAnimation(Vehicle *car, int weapon, float speed): starts weapon's launcher animation. Nothing
-// when weapon < 9 and isn't the selected one (launcher +0), or when +0x210 is set. The animation slot is
+// void Launcher::StartAnimation(Vehicle *vehicle, int weapon, float speed): starts weapon's launcher animation.
+// Nothing when weapon < 9 and isn't the selected one (launcher +0), or when +0x210 is set. The animation slot is
 // +0x820 + 12 * GetWeaponMapping(launcher, weapon); its speed is set (animationSetSpeed), then by the car's kind
 // (+0x20a8) the slot is started (animationStart(slot, 0)) and the model node +0x630[mapping] shown
-// (hierSetSwitch(node, 1)), with extras:
-//   0x20: weapon 1 hides the six nodes of +0x304's list +0x20 (checkpointed loop); weapons 4/7 then also start
-//         +0x988, weapon 5 starts +0x988 at speed (further, see below);
-//   0x60: weapon 1 starts +0x988 and +0x994 at speed 1.0 and activateSUVMachineGunPopupSound(car); weapon 2 starts
-//         +0x994 at 2.0; weapon 5 with +0x10c 13 or 11 starts +0x988 at 2.0;
-//   0x80: weapons 4/7 start +0x988 at speed;
-//   0xe0: weapon 1 starts animations 0xf9 and 0xfa (animationGetHandle(sp, id, the car's model +0x20a4, 0)); then
-//         unless +0x27c is set or the node's byte +8 is set, +0x308 = 2, animation 0xfab parts 0, 1, 2 paused and part
-//         4 started, +0xbc = 0; other weapons show the node;
-//   0x100 (the tow truck): weapons 2, 3 and 5 show/hide the nodes of weapons 2, 3, 5 by their counts (+0x18c,
-//         +0x190, +0x198 > 0); weapons 4 and 7 start +0x988 at 1.0 and show/hide the nodes of 4 and 7 by +0x194,
-//         +0x1a0; other weapons show their node; weapon 1 then playTowTruckAnimationSound(+0x770);
-//   0x140: weapon 1 sets +0xc0 = 1, +0xc4 = 60; weapons 2/3 start +0x988, 4/7 start +0x994 (no speed call);
-//   0x160: weapons 2/3 start +0x988, weapon 6 +0x994 at speed; weapon 5 starts +0x994 unless +0x10c is 12;
-//   0x180: weapons 2/3 start +0x988 at speed;
-//   0x1c0: weapon 1 RequestAnimation(launcher, 0x14, 0x50) before showing the node;
-//   other kinds: animationStart(slot, 0) and the node shown.
-// Last, weapon 5 hides (+0x10c 11) or shows (+0x10c 13) the node +0x664.
+// (hierSetSwitch(node, 1)), with extras: 0x20: weapon 1 hides the six nodes of +0x304's list +0x20 (checkpointed
+// loop); weapons 4/7 then also start +0x988, weapon 5 starts +0x988 at speed (further, see below); 0x60: weapon 1
+// starts +0x988 and +0x994 at speed 1.0 and activateSUVMachineGunPopupSound(car); weapon 2 starts +0x994 at 2.0;
+// weapon 5 with +0x10c 13 or 11 starts +0x988 at 2.0; 0x80: weapons 4/7 start +0x988 at speed; 0xe0: weapon 1 starts
+// animations 0xf9 and 0xfa (animationGetHandle(sp, id, the car's model +0x20a4, 0)); then unless +0x27c is set or the
+// node's byte +8 is set, +0x308 = 2, animation 0xfab parts 0, 1, 2 paused and part 4 started, +0xbc = 0; other
+// weapons show the node; 0x100 (the tow truck): weapons 2, 3 and 5 show/hide the nodes of weapons 2, 3, 5 by their
+// counts (+0x18c, +0x190, +0x198 > 0); weapons 4 and 7 start +0x988 at 1.0 and show/hide the nodes of 4 and 7 by
+// +0x194, +0x1a0; other weapons show their node; weapon 1 then playTowTruckAnimationSound(+0x770); 0x140: weapon 1
+// sets +0xc0 = 1, +0xc4 = 60; weapons 2/3 start +0x988, 4/7 start +0x994 (no speed call); 0x160: weapons 2/3 start
+// +0x988, weapon 6 +0x994 at speed; weapon 5 starts +0x994 unless +0x10c is 12; 0x180: weapons 2/3 start +0x988 at
+// speed; 0x1c0: weapon 1 RequestAnimation(launcher, 0x14, 0x50) before showing the node; other kinds:
+// animationStart(slot, 0) and the node shown. Last, weapon 5 hides (+0x10c 11) or shows (+0x10c 13) the node +0x664.
 // s2 the launcher, s3 the car, s4 weapon, s1 the mapping, s0 the slot / extra animation, s5 12, f20 speed (saved at
 // sp + 0x80); sp + 0 a scratch animation handle.
 TMB_ROUTINE(0x14c1f8, "StartAnimation__8LauncherP7Vehicleif", calls, none)
@@ -13094,27 +13088,23 @@ restore:
 TMB_RESUMES(0x14c1f8, 0x14c240u, 0x14c258u, 0x14c278u, 0x14c2b0u, 0x14c2ccu, 0x14c2f0u, 0x14c30cu, 0x14c314u, 0x14c328u, 0x14c340u, 0x14c358u, 0x14c368u, 0x14c380u, 0x14c38cu, 0x14c3a0u, 0x14c3c8u, 0x14c3d4u, 0x14c3e0u, 0x14c3ecu, 0x14c3f4u, 0x14c3fcu, 0x14c414u, 0x14c434u, 0x14c444u, 0x14c450u, 0x14c464u, 0x14c480u, 0x14c48cu, 0x14c4acu, 0x14c4b8u, 0x14c4ccu, 0x14c4d8u, 0x14c518u, 0x14c520u, 0x14c534u, 0x14c53cu, 0x14c550u, 0x14c558u, 0x14c56cu, 0x14c578u, 0x14c580u, 0x14c58cu, 0x14c5acu, 0x14c5bcu, 0x14c5d4u, 0x14c5dcu, 0x14c5e4u, 0x14c5fcu, 0x14c600u, 0x14c610u, 0x14c624u, 0x14c62cu, 0x14c634u, 0x14c648u, 0x14c64cu, 0x14c65cu, 0x14c668u, 0x14c670u, 0x14c680u, 0x14c694u, 0x14c6a0u, 0x14c6b4u, 0x14c6ccu, 0x14c6d4u, 0x14c6dcu, 0x14c6f4u, 0x14c6f8u, 0x14c708u, 0x14c714u, 0x14c718u, 0x14c720u, 0x14c728u, 0x14c734u, 0x14c73cu, 0x14c74cu, 0x14c750u, 0x14c760u, 0x14c768u, 0x14c774u, 0x14c790u, 0x14c7a0u, 0x14c7c4u, 0x14c7ccu, 0x14c7d8u, 0x14c7ecu, 0x14c810u, 0x14c82cu, 0x14c838u, 0x14c84cu, 0x14c85cu, 0x14c860u, 0x14c864u, 0x14c86cu, 0x14c870u, 0x14c878u, 0x14c880u, 0x14c88cu, 0x14c8a8u, 0x14c8acu, 0x14c8bcu, 0x14c8c4u, 0x14c8c8u, 0x14c8d8u, 0x14c8ecu, 0x14c8f0u, 0x14c914u, 0x14c91cu, 0x14c930u, 0x14c934u);
 TMB_WAITS(0x14c1f8);
 
-// void Launcher::ReverseAnimation(Vehicle *car, int weapon, float speed, int keepNode): runs weapon's launcher
-// animation backwards. The slot is +0x820 + 12 * GetWeaponMapping(launcher, weapon); by the car's kind (+0x20a8) it is
-// set to speed and started in reverse (animationSetSpeed, animationStartReverse(slot, 0)), and unless keepNode is set
-// the weapon's model node +0x630[mapping] is hidden (hierSetSwitch(node, 0); for weapon 5 only when +0x10c is 11).
-// Kind extras, each skipped when the selected weapon (launcher +0) is the one that would use the part:
-//   0x20 / 0x80: weapons 4 and 7 also reverse +0x988 at speed;
-//   0x60: weapon 1 reverses +0x988 (unless now on 5 with +0x10c 11 or 13) and +0x994 at 0.5; weapon 2 reverses +0x994
-//         at 0.5 (unless now on 1); weapon 5 reverses +0x988 at 1.0 (unless now on 1);
-//   0xe0: weapon 1 pauses animation 0xf9 and starts 0xfa (animationGetHandle(sp, id, the car's model +0x20a4, 0));
-//         with keepNode set and the kind still 0xe0, weapon 1 hides weapon 1's node;
-//   0x100 (the tow truck): weapons 2, 3 and 5 RequestAnimation(launcher, selected, 0x1e) when the selected weapon is
-//         2, 3 or 5 and has ammo (+0x184 + 4 * selected > 0); weapons 4/7 reverse +0x988 at the constants 0x4f8b20 /
-//         0x4f8b24, and +0x988 at 0x4f8b28 when the selected 4/7 has no ammo;
-//   0x120: the slot only;
-//   0x140: weapon 1 sets +0xc0 = 1, +0xc4 = 60; weapons 2/3 reverse +0x988, 4/7 +0x994 at speed;
-//   0x160: weapon 1 with +0x330 == 2 reverses +0x91c (animationStartReverse(+0x91c, 1)) and clears +0x330; weapons 2/3
-//         reverse +0x988, 6/5 +0x994 at speed;
-//   0x180: weapon 1 only when +0x27c is clear; weapons 2/3 reverse +0x988 at speed;
-//   other kinds: the slot only.
-// s1 the launcher, s5 the car, s3 weapon, s6 keepNode, s4 the mapping, s2 the kind, s0 the slot / extra animation,
-// s7 1 (kind 0xe0), f20 speed (saved at sp + 0xa0); sp + 0 a scratch animation handle.
+// void Launcher::ReverseAnimation(Vehicle *vehicle, int weapon, float speed, int keepNode): runs weapon's launcher
+// animation backwards. The slot is +0x820 + 12 * GetWeaponMapping(launcher, weapon); by the car's kind (+0x20a8) it
+// is set to speed and started in reverse (animationSetSpeed, animationStartReverse(slot, 0)), and unless keepNode is
+// set the weapon's model node +0x630[mapping] is hidden (hierSetSwitch(node, 0); for weapon 5 only when +0x10c is
+// 11). Kind extras, each skipped when the selected weapon (launcher +0) is the one that would use the part: 0x20 /
+// 0x80: weapons 4 and 7 also reverse +0x988 at speed; 0x60: weapon 1 reverses +0x988 (unless now on 5 with +0x10c 11
+// or 13) and +0x994 at 0.5; weapon 2 reverses +0x994 at 0.5 (unless now on 1); weapon 5 reverses +0x988 at 1.0
+// (unless now on 1); 0xe0: weapon 1 pauses animation 0xf9 and starts 0xfa (animationGetHandle(sp, id, the car's model
+// +0x20a4, 0)); with keepNode set and the kind still 0xe0, weapon 1 hides weapon 1's node; 0x100 (the tow truck):
+// weapons 2, 3 and 5 RequestAnimation(launcher, selected, 0x1e) when the selected weapon is 2, 3 or 5 and has ammo
+// (+0x184 + 4 * selected > 0); weapons 4/7 reverse +0x988 at the constants 0x4f8b20 / 0x4f8b24, and +0x988 at
+// 0x4f8b28 when the selected 4/7 has no ammo; 0x120: the slot only; 0x140: weapon 1 sets +0xc0 = 1, +0xc4 = 60;
+// weapons 2/3 reverse +0x988, 4/7 +0x994 at speed; 0x160: weapon 1 with +0x330 == 2 reverses +0x91c
+// (animationStartReverse(+0x91c, 1)) and clears +0x330; weapons 2/3 reverse +0x988, 6/5 +0x994 at speed; 0x180:
+// weapon 1 only when +0x27c is clear; weapons 2/3 reverse +0x988 at speed; other kinds: the slot only. s1 the
+// launcher, s5 the car, s3 weapon, s6 keepNode, s4 the mapping, s2 the kind, s0 the slot / extra animation, s7 1
+// (kind 0xe0), f20 speed (saved at sp + 0xa0); sp + 0 a scratch animation handle.
 TMB_ROUTINE(0x14c958, "ReverseAnimation__8LauncherP7Vehicleifi", calls, none)
 {
     uint32_t vehicleKind;
@@ -14827,13 +14817,13 @@ gasCan:
         }
     canTurn:
         {
-            const uint32_t a1Value2 = call.reg(a0) + 0xc0;
+            const uint32_t angles2 = call.reg(a0) + 0xc0;
             as<Weapon>(call.reg(a0))->pitch = 0;
             as<Weapon>(call.reg(a0))->roll = 0;
             f[20] = 0x3f800000u;
             const uint32_t angles = call.reg(a0) + 0xd0;
             call.leave(at, 0x3f800000);
-            if (call.callGuest(8, kMathfRotMatrixPH, kCanTurned, {argIn(a0, angles), argIn(a1, a1Value2)})) return;
+            if (call.callGuest(8, kMathfRotMatrixPH, kCanTurned, {argIn(a0, angles), argIn(a1, angles2)})) return;
         }
     canTurned:
         {
@@ -15282,13 +15272,13 @@ arena9Test:
     arena9Offset:
         {
             const uint32_t target5 = as<LauncherFireCurrentWeaponFrame>(call.sp())->target;
-            const uint64_t s0Value8 = call.reg64(s0);
+            const uint64_t position3 = call.reg64(s0);
             const uint32_t interactives = sdata->interactives;
             // type: target5 Vehicle
             const uint32_t ownerId = as<Vehicle>(target5)->ownerId;
             const uint32_t ownerId2 = as<Vehicle>(car)->ownerId;
             call.leave(v0, target5);
-            if (call.callGuest(8, kDispatchHit, kArena9Dispatched, {argIn(a0, interactives), argIn64(a1, s0Value8), argIn(a2, 0x19), argIn(a3, ownerId2), argIn(t0, ownerId)})) return;
+            if (call.callGuest(8, kDispatchHit, kArena9Dispatched, {argIn(a0, interactives), argIn64(a1, position3), argIn(a2, 0x19), argIn(a3, ownerId2), argIn(t0, ownerId)})) return;
         }
     arena9Dispatched:
         {
@@ -15370,9 +15360,9 @@ arena3Test:
             const uint32_t v0Value13 = call.reg(t0) + kind;
             const uint32_t a1Value8 = target12 + 0x1d0;
             const uint32_t a0Value16 = call.read<uint32_t>(v0Value13 + 0x2b40);
-            const uint32_t a0Value17 = a0Value16 + 0x10;
+            const uint32_t from = a0Value16 + 0x10;
             call.leave(v0, v0Value13);
-            if (call.callGuest(8, kMathfManhatDist2D, kArena3Distance, {argIn(a0, a0Value17), argIn(a1, a1Value8)})) return;
+            if (call.callGuest(8, kMathfManhatDist2D, kArena3Distance, {argIn(a0, from), argIn(a1, a1Value8)})) return;
         }
     arena3Distance:
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
@@ -15417,14 +15407,14 @@ arena3Test:
     arena3Offset:
         {
             const uint32_t target10 = as<LauncherFireCurrentWeaponFrame>(call.sp())->target;
-            const uint64_t s0Value13 = call.reg64(s0);
+            const uint64_t position2 = call.reg64(s0);
             const uint32_t interactives2 = sdata->interactives;
             // type: target10 Vehicle
             const uint32_t ownerId3 = as<Vehicle>(target10)->ownerId;
             const uint32_t lIGHTNING_DAMAGE = sdata->LIGHTNING_DAMAGE;
             const uint32_t ownerId4 = as<Vehicle>(car)->ownerId;
             call.leave(v0, target10);
-            if (call.callGuest(8, kDispatchHit, kArena3Next, {argIn(a0, interactives2), argIn64(a1, s0Value13), argIn(a2, lIGHTNING_DAMAGE), argIn(a3, ownerId4), argIn(t0, ownerId3)})) return;
+            if (call.callGuest(8, kDispatchHit, kArena3Next, {argIn(a0, interactives2), argIn64(a1, position2), argIn(a2, lIGHTNING_DAMAGE), argIn(a3, ownerId4), argIn(t0, ownerId3)})) return;
         }
     }
 arena3Next:
@@ -17073,9 +17063,9 @@ taxiMathfCopyVector1:
     {
         const uint32_t cs5 = as<Vehicle>(vehicle13Saved)->cs;
         const uint32_t angles2 = call.sp() + offsetof(LauncherFireSpecialFrame, derbyFrontLow);
-        const uint32_t a1Value7 = cs5 + 0x60;
+        const uint32_t angles5 = cs5 + 0x60;
         call.leave(a0, angles2);
-        call.leave(a1, a1Value7);
+        call.leave(a1, angles5);
         call.leave(fp, angles2);
     }
     if (call.callGuest(8, kMathfRotMatrixPH, kTaxiMathfRotMatrixPH)) return;
@@ -18540,14 +18530,14 @@ derbyInitTakeHitInfo2:
         {
             const uint32_t hierhead2 = as<HierCsPool>(hierCsPool7)->epNode;
             // type: hierhead2 hierhead
-            const uint32_t a1Value24 = call.sp() + offsetof(LauncherFireSpecialFrame, derbyConstLow);
+            const uint32_t position4 = call.sp() + offsetof(LauncherFireSpecialFrame, derbyConstLow);
             const uint32_t ownerId = as<Vehicle>(vehicle13Saved)->ownerId;
             const uint32_t word = as<hierhead>(hierhead2)->word;
             const uint32_t interactives = sdata->interactives;
             const uint32_t t0Value = word >> 7;
             const uint64_t index = wide(t0Value) & 0x7ffull;
             call.leave(v0, hierhead2);
-            if (call.callGuest(8, kDispatchHit, kDerbyDispatchHit2, {argIn(a0, interactives), argIn(a1, a1Value24), argIn(a2, 5), argIn(a3, ownerId), argIn64(t0, index)})) return;
+            if (call.callGuest(8, kDispatchHit, kDerbyDispatchHit2, {argIn(a0, interactives), argIn(a1, position4), argIn(a2, 5), argIn(a3, ownerId), argIn64(t0, index)})) return;
         }
     derbyDispatchHit2:
         call.leave(v0, as<Launcher>(launcherSaved)->weaponDelay[1]);
@@ -18558,7 +18548,7 @@ derbyPointPartial:
     {
         const uint32_t hierhead3 = as<HierCsPool>(call.reg(a2))->epNode;
         // type: hierhead3 hierhead
-        const uint32_t a1Value25 = call.sp() + offsetof(LauncherFireSpecialFrame, derbyConstLow);
+        const uint32_t position5 = call.sp() + offsetof(LauncherFireSpecialFrame, derbyConstLow);
         const uint32_t ownerId2 = as<Vehicle>(vehicle13Saved)->ownerId;
         const uint64_t damage3 = call.reg64(s0);
         const uint32_t word2 = as<hierhead>(hierhead3)->word;
@@ -18566,7 +18556,7 @@ derbyPointPartial:
         const uint32_t t0Value3 = word2 >> 7;
         const uint64_t index2 = wide(t0Value3) & 0x7ffull;
         call.leave(v0, hierhead3);
-        if (call.callGuest(8, kDispatchHit, kDerbyDispatchHit3, {argIn(a0, interactives2), argIn(a1, a1Value25), argIn64(a2, damage3), argIn(a3, ownerId2), argIn64(t0, index2)})) return;
+        if (call.callGuest(8, kDispatchHit, kDerbyDispatchHit3, {argIn(a0, interactives2), argIn(a1, position5), argIn64(a2, damage3), argIn(a3, ownerId2), argIn64(t0, index2)})) return;
     }
 derbyDispatchHit3:
     call.leave(v0, as<Launcher>(launcherSaved)->weaponDelay[1]);
@@ -19155,7 +19145,7 @@ tankcarMemset:
         f[2] = tankFlame21;
         tankFlame22 = 0xbd0b4396u; // -0.034f
         f[3] = tankFlame22;
-        const uint32_t a0Value53 = vehicle13Saved + 0x1d0;
+        const uint32_t position3 = vehicle13Saved + 0x1d0;
         const uint32_t cs28 = as<Vehicle>(vehicle13Saved)->cs;
         const uint64_t orientation = call.reg64(s0);
         f[0] = 0x3f800000u;
@@ -19171,7 +19161,7 @@ tankcarMemset:
         as<LauncherFireSpecialFrame>(call.sp())->scratch30 = 0x3f800000u;
         as<LauncherFireSpecialFrame>(call.sp())->tankFlame33 = 0x3f800000u;
         call.leave(at, 0x3f800000);
-        if (call.callGuest(8, kParticleCreateFx2, kTankcarParticleCreateFx, {argIn(a0, a0Value53), argIn(a1, cs28Plus32), argIn(a2, 0x48), argIn(a3, offset), argIn64(t0, orientation), argIn(t1, 0)})) return;
+        if (call.callGuest(8, kParticleCreateFx2, kTankcarParticleCreateFx, {argIn(a0, position3), argIn(a1, cs28Plus32), argIn(a2, 0x48), argIn(a3, offset), argIn64(t0, orientation), argIn(t1, 0)})) return;
     }
 tankcarParticleCreateFx:
     as<Launcher>(launcherSaved)->specialFx = call.reg(v0);
@@ -19322,13 +19312,13 @@ minionTransformed1:
 minionMathfAddVector1:
     {
         const uint32_t turretNode_23e0 = as<Launcher>(launcherSaved)->turretNode_23e0;
-        const uint32_t s0Value16 = call.sp() + offsetof(LauncherFireSpecialFrame, scratch40);
-        const uint64_t s1Value11 = call.reg64(s1);
+        const uint32_t product2 = call.sp() + offsetof(LauncherFireSpecialFrame, scratch40);
+        const uint64_t rhs4 = call.reg64(s1);
         const uint32_t turretNode_23e0Plus16 = turretNode_23e0 + 0x10;
-        call.leave(a0, s0Value16);
+        call.leave(a0, product2);
         call.leave(a1, turretNode_23e0Plus16);
-        call.leave64(a2, s1Value11);
-        call.leave(s0, s0Value16);
+        call.leave64(a2, rhs4);
+        call.leave(s0, product2);
     }
     if (call.callGuest(8, kMathfMulMatrix, kMinionMathfMulMatrix)) return;
 minionMathfMulMatrix:
@@ -19341,7 +19331,7 @@ minionMathfAddVector2:
         // type: hierCsPool10 HierCsPool
         const uint64_t angles4 = call.reg64(s7);
         turretAngleX2 = as<Launcher>(launcherSaved)->turretAngleX;
-        const uint64_t s3Value2 = call.reg64(s3);
+        const uint64_t angles6 = call.reg64(s3);
         {
             const uint32_t pitch2 = as<HierCsPool>(hierCsPool10)->pitch;
             as<LauncherFireSpecialFrame>(call.sp())->angleY = 0;
@@ -19359,7 +19349,7 @@ minionMathfAddVector2:
             f[3] = turretAngle2;
         }
         call.leave(v0, hierCsPool10);
-        if (call.callGuest(8, kMathfRotMatrixPH, kMinionMathfRotMatrixPH, {argIn64(a0, angles4), argIn64(a1, s3Value2)})) return;
+        if (call.callGuest(8, kMathfRotMatrixPH, kMinionMathfRotMatrixPH, {argIn64(a0, angles4), argIn64(a1, angles6)})) return;
     }
 minionMathfRotMatrixPH:
     {
@@ -19381,7 +19371,7 @@ minionMathfManhatDist3:
             f[1] = 0xbf800000u;
             minionFlame21 = 0x3f7ff972u; // 0.9999f
             f[2] = minionFlame21;
-            const uint64_t s2Value5 = call.reg64(s2);
+            const uint64_t position7 = call.reg64(s2);
             minionFlame22 = 0xbd0b4396u; // -0.034f
             f[3] = minionFlame22;
             const uint64_t matrix6 = call.reg64(s7);
@@ -19397,7 +19387,7 @@ minionMathfManhatDist3:
             as<LauncherFireSpecialFrame>(call.sp())->minionFlame33 = 0x3f800000u;
             call.leave(at, 0x3f800000);
             call.leave(v0, 1);
-            if (call.callGuest(8, kParticleCreateFx2, kMinionParticleCreateFx, {argIn64(a0, s2Value5), argIn64(a1, matrix6), argIn(a2, 0x48), argIn(a3, 0), argIn64(t0, orientation2), argIn(t1, 0)})) return;
+            if (call.callGuest(8, kParticleCreateFx2, kMinionParticleCreateFx, {argIn64(a0, position7), argIn64(a1, matrix6), argIn(a2, 0x48), argIn(a3, 0), argIn64(t0, orientation2), argIn(t1, 0)})) return;
         }
     minionParticleCreateFx:
         as<Launcher>(launcherSaved)->specialFx = call.reg(v0);
@@ -19546,7 +19536,7 @@ tankerMathfSubVector:
 tankerMemset:
     {
         f[0] = 0x3f800000u;
-        const uint64_t s0Value23 = call.reg64(s0);
+        const uint64_t position6 = call.reg64(s0);
         f[1] = 0xbf800000u;
         const uint64_t matrix5 = call.reg64(s3);
         tankerFlame21 = 0x3f7ff972u; // 0.9999f
@@ -19562,7 +19552,7 @@ tankerMemset:
         as<LauncherFireSpecialFrame>(call.sp())->tankerFlame00 = 0x3f800000u;
         as<LauncherFireSpecialFrame>(call.sp())->tankerFlame33 = 0x3f800000u;
         call.leave(at, 0xbf800000u);
-        if (call.callGuest(8, kParticleCreateFx2, kTankerParticleCreateFx, {argIn64(a0, s0Value23), argIn64(a1, matrix5), argIn(a2, 0x48), argIn(a3, 0), argIn64(t0, orientation3), argIn(t1, 0)})) return;
+        if (call.callGuest(8, kParticleCreateFx2, kTankerParticleCreateFx, {argIn64(a0, position6), argIn64(a1, matrix5), argIn(a2, 0x48), argIn(a3, 0), argIn64(t0, orientation3), argIn(t1, 0)})) return;
     }
 tankerParticleCreateFx:
     as<Launcher>(launcherSaved)->specialFx = call.reg(v0);
@@ -22091,7 +22081,7 @@ semiInitTakeHitInfo:
     {
         const uint32_t vehicle8 = as<Launcher>(launcherSaved)->specialTarget;
         // type: vehicle8 Vehicle
-        const uint32_t a1Value15 = vehicle12Saved + 0x1a0;
+        const uint32_t position3 = vehicle12Saved + 0x1a0;
         const uint32_t interactives = sdata->interactives;
         const uint32_t ownerId2 = as<Vehicle>(vehicle8)->ownerId;
         const uint32_t point = vehicle8 + 0x1d0;
@@ -22099,7 +22089,7 @@ semiInitTakeHitInfo:
         as<TakeHitDat>(call.reg(v0))->point = point;
         as<TakeHitDat>(call.reg(v0))->special = 0;
         call.leave(v1, point);
-        if (call.callGuest(8, kDispatchHit, kSemiDispatchHit, {argIn(a0, interactives), argIn(a1, a1Value15), argIn(a2, 0xa), argIn(a3, ownerId3), argIn(t0, ownerId2)})) return;
+        if (call.callGuest(8, kDispatchHit, kSemiDispatchHit, {argIn(a0, interactives), argIn(a1, position3), argIn(a2, 0xa), argIn(a3, ownerId3), argIn(t0, ownerId2)})) return;
     }
 semiDispatchHit:
     state5 = as<Vehicle>(vehicle12Saved)->state;
@@ -22183,13 +22173,13 @@ towTruck:
     towTruckSwing:
         {
             const uint32_t turretNode_23e0 = as<Launcher>(launcherSaved)->turretNode_23e0;
-            const uint32_t a1Value16 = launcherSaved + 0x290;
+            const uint32_t angles8 = launcherSaved + 0x290;
             as<Launcher>(launcherSaved)->turretAngleY = 0;
             as<Launcher>(launcherSaved)->turretAngleZ = 0;
             f[20] = 0x3f800000u;
             const uint32_t angles = turretNode_23e0 + 0x10;
             call.leave(at, 0x3f800000);
-            if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kTowTruckMathfRotMatrixRPHNoTrans1, {argIn(a0, angles), argIn(a1, a1Value16)})) return;
+            if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kTowTruckMathfRotMatrixRPHNoTrans1, {argIn(a0, angles), argIn(a1, angles8)})) return;
         }
     towTruckMathfRotMatrixRPHNoTrans1:
         {
@@ -22306,13 +22296,13 @@ towTruckBoundFAngle2:
 towTruckLowered:
     {
         const uint32_t turretNode_23e03 = as<Launcher>(launcherSaved)->turretNode_23e0;
-        const uint64_t s0Value15 = call.reg64(s0);
+        const uint64_t angles9 = call.reg64(s0);
         as<Launcher>(launcherSaved)->turretAngleY = 0;
         const uint32_t s0Value16 = launcherSaved + 0x9ac;
         as<Launcher>(launcherSaved)->turretAngleZ = 0;
         const uint32_t angles2 = turretNode_23e03 + 0x10;
         call.leave(a0, angles2);
-        call.leave64(a1, s0Value15);
+        call.leave64(a1, angles9);
         call.leave(s0, s0Value16);
     }
     if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kTowTruckMathfRotMatrixRPHNoTrans2)) return;
@@ -22678,8 +22668,8 @@ tankcarTarget:
     {
         const uint32_t cs27 = as<Vehicle>(call.reg(s0))->cs;
         const uint32_t cs27Plus16 = cs27 + 0x10;
-        const uint32_t a0Value46 = call.reg(a0) + 0x10;
-        if (call.callGuest(8, kMathfManhatDist2D, kTankcarMathfManhatDist2D, {argIn(a0, a0Value46), argIn(a1, cs27Plus16)})) return;
+        const uint32_t from7 = call.reg(a0) + 0x10;
+        if (call.callGuest(8, kMathfManhatDist2D, kTankcarMathfManhatDist2D, {argIn(a0, from7), argIn(a1, cs27Plus16)})) return;
     }
 tankcarMathfManhatDist2D:
     call.leave(at, 0x437a0000); // 250.0f
@@ -23213,13 +23203,13 @@ minionTransformed1:
 minionMathfAddVector1:
     {
         const uint32_t turretNode_23e04 = as<Launcher>(launcherSaved)->turretNode_23e0;
-        const uint32_t s0Value22 = call.sp() + offsetof(LauncherUpdateSpecialFrame, derbyFrontLow);
-        const uint64_t s1Value15 = call.reg64(s1);
+        const uint32_t product3 = call.sp() + offsetof(LauncherUpdateSpecialFrame, derbyFrontLow);
+        const uint64_t rhs8 = call.reg64(s1);
         const uint32_t turretNode_23e04Plus16 = turretNode_23e04 + 0x10;
-        call.leave(a0, s0Value22);
+        call.leave(a0, product3);
         call.leave(a1, turretNode_23e04Plus16);
-        call.leave64(a2, s1Value15);
-        call.leave(s0, s0Value22);
+        call.leave64(a2, rhs8);
+        call.leave(s0, product3);
     }
     if (call.callGuest(8, kMathfMulMatrix, kMinionMathfMulMatrix)) return;
 minionMathfMulMatrix:
@@ -23677,13 +23667,13 @@ tankerTransformed1:
 tankerMathfAddVector1:
     {
         const uint32_t turretNode_23e05 = as<Launcher>(launcherSaved)->turretNode_23e0;
-        const uint32_t s1Value17 = call.sp() + offsetof(LauncherUpdateSpecialFrame, scratch30);
-        const uint64_t s0Value27 = call.reg64(s0);
+        const uint32_t product4 = call.sp() + offsetof(LauncherUpdateSpecialFrame, scratch30);
+        const uint64_t rhs7 = call.reg64(s0);
         const uint32_t turretNode_23e05Plus16 = turretNode_23e05 + 0x10;
-        call.leave(a0, s1Value17);
+        call.leave(a0, product4);
         call.leave(a1, turretNode_23e05Plus16);
-        call.leave64(a2, s0Value27);
-        call.leave(s1, s1Value17);
+        call.leave64(a2, rhs7);
+        call.leave(s1, product4);
     }
     if (call.callGuest(8, kMathfMulMatrix, kTankerMathfMulMatrix)) return;
 tankerMathfMulMatrix:

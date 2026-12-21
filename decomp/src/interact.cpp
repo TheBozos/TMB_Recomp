@@ -50,6 +50,7 @@ TMB_ROUTINE(0x142d70, "SetInteractive__12InteractivesiP13DbInteractiveP8_fvector
     call.leave(5, (arg1 << 2)); // a1
 }
 
+// int Interactives::Add(_interactiveType type, DbInteractive *interactive, _fvector *position)
 // Add__12Interactives16_interactiveTypeP13DbInteractiveP8_fvector
 TMB_ROUTINE(0x142d40, "Add__12Interactives16_interactiveTypeP13DbInteractiveP8_fvector", leaf, v0)
 {
@@ -133,13 +134,12 @@ TMB_ROUTINE(0x142d88, "GetInteractive__12Interactivesi", leaf, none)
     }
 }
 TMB_WAITS(0x142d88);
-// void Interactives::DispatchHit(_fvector *at, int damage, int attacker, int index): (attacker: who hit) passes a hit
-// to the interactive
-// `index` (1 .. the count at +0x4000; object pointers at +0, types at +0x2000). A hit by a vehicle whose car has
-// +0x48d set does 1000 damage while the destructibles block (game +0x150560) +8 is 1. The type (1..12) picks through
-// the table at 0x4e6f40: 1 Vehicle::TakeHit, 2 fodderTakeHit, 3 the object's own virtual (+0x88 vtable +0x10/+0x14),
-// 4..7 Helicopter, EnvHeli, JunkJet and Blimp hits that only player vehicles (car +0x580 == 1) cause,
-// 8 Destructible::TakeHit, 9 nothing, 10 GasTank (player only), 11 LoopTank (any vehicle), 12 FinalBoss.
+// void Interactives::DispatchHit(_fvector *position, int damage, int attacker, int index): (attacker: who hit) passes
+// a hit to the interactive `index` (1 .. the count at +0x4000; object pointers at +0, types at +0x2000). A hit by a
+// vehicle whose car has +0x48d set does 1000 damage while the destructibles block (game +0x150560) +8 is 1. The type
+// (1..12) picks through the table at 0x4e6f40: 1 Vehicle::TakeHit, 2 fodderTakeHit, 3 the object's own virtual (+0x88
+// vtable +0x10/+0x14), 4..7 Helicopter, EnvHeli, JunkJet and Blimp hits that only player vehicles (car +0x580 == 1)
+// cause, 8 Destructible::TakeHit, 9 nothing, 10 GasTank (player only), 11 LoopTank (any vehicle), 12 FinalBoss.
 TMB_ROUTINE(0x142d98, "DispatchHit__12InteractivesP8_fvectoriii", calls, none)
 {
     uint32_t hitterCarIndex;

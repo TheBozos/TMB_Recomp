@@ -21,7 +21,7 @@ using tmb::decomp::Call;
 using tmb::decomp::records::QwData;
 using namespace tmb::decomp::frames;
 
-// fontSetCharSizesInSubPixels(int, int, int, int, int)
+// void fontSetCharSizesInSubPixels(int fontIndex, int charWidth, int charHeight, int spacingX, int spacingY)
 TMB_ROUTINE(0x1c4700, "fontSetCharSizesInSubPixels__Fiiiii", leaf, v0)
 {
     const uint32_t arg4 = call.arg(4);
@@ -56,7 +56,7 @@ TMB_ROUTINE(0x1c4790, "fontSetCursorAtPixel__Fiii", leaf, v0)
     call.leave(6, (arg2 << 4)); // a2
 }
 
-// fontSetCursorAtSubPixel(int, int, int)
+// void fontSetCursorAtSubPixel(int fontIndex, int penX, int penY)
 TMB_ROUTINE(0x1c47b8, "fontSetCursorAtSubPixel__Fiii", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);

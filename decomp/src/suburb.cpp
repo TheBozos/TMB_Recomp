@@ -560,9 +560,9 @@ afterCarUnlockUpdate:
     afterMathfSetFVector:
         {
             const uint32_t game4 = sdata->game;
-            const uint64_t s0Value4 = call.reg64(s0);
+            const uint64_t position = call.reg64(s0);
             f[13] = 0x3f400000u;
-            const uint64_t s1Value3 = call.reg64(s1);
+            const uint64_t rotation = call.reg64(s1);
             const uint32_t v0Value6 = game4 + call.reg(s2);
             f[14] = 0x3c23d70au; // 0.01f
             // type: v0Value6 TheGame 0x1a8000
@@ -571,7 +571,7 @@ afterCarUnlockUpdate:
             f[15] = 0x3ca3d70au; // 0.02f
             call.leave(at, 0x3f400000);
             call.leave(v0, v0Value6);
-            if (call.callGuest(8, kBlowDebris, kAfterBlowDebris, {argIn(a0, game4), argIn(a1, suburbBlastNode), argIn64(a2, s0Value4), argIn64(a3, s1Value3), argIn(t0, 0), argIn(t1, 0x168)})) return;
+            if (call.callGuest(8, kBlowDebris, kAfterBlowDebris, {argIn(a0, game4), argIn(a1, suburbBlastNode), argIn64(a2, position), argIn64(a3, rotation), argIn(t0, 0), argIn(t1, 0x168)})) return;
         }
     }
 afterBlowDebris:

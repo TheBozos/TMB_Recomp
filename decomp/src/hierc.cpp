@@ -140,8 +140,8 @@ TMB_ROUTINE(0x1d5028, "hierSetCameraVehiclePos__FP8_fvectori", leaf, v0)
     call.leaveF(1, value3);
 }
 
-// void hierSetSwitch(_hierswitch *switchNode, int child): a switch node (type 6 in the low 6 bits of its first word) shows
-// its child `child` (+8), when it has more than that many (+0xb).
+// void hierSetSwitch(_hierswitch *switchNode, int childIndex): a switch node (type 6 in the low 6 bits of its first
+// word) shows its child `child` (+8), when it has more than that many (+0xb).
 TMB_ROUTINE(0x1d4ff8, "hierSetSwitch__FP11_hierswitchi", leaf, none)
 {
     const uint32_t sw = call.arg(0);
@@ -2728,9 +2728,9 @@ traverseObject:
     {
         // type: hierScratchpad6 HierScratchpad
         as<HierScratchpad>(0x70000000u)->extraBlock = hierCsPool;
-        const uint64_t s0Value = call.reg64(s0);
+        const uint64_t hierarchy = call.reg64(s0);
         call.leave(at, 0x70000000u);
-        call.leave64(a0, s0Value);
+        call.leave64(a0, hierarchy);
     }
     call.move(a1, view);
     {
@@ -3167,9 +3167,9 @@ TMB_ROUTINE(0x1d45c8, "hierScaleNode", calls, none)
     {
         {
             f[20] = 0x3f800000u;
-            const uint64_t a0Value = call.reg64(sp);
+            const uint64_t matrix = call.reg64(sp);
             call.leave(at, 0x3f800000);
-            if (call.callGuest(8, kMathfUnitMatrix, kUnit, {argIn64(a0, a0Value)})) return;
+            if (call.callGuest(8, kMathfUnitMatrix, kUnit, {argIn64(a0, matrix)})) return;
         }
     unit:
         call.leave(nextDepth, call.reg(depth) + 1);
@@ -4822,10 +4822,10 @@ lightFlag:
     tree1Updated:
         {
             const uint32_t world2 = sdata->world;
-            const uint64_t s4Value2 = call.reg64(s4);
+            const uint64_t view2 = call.reg64(s4);
             const uint32_t worldCtx4 = element<&GameData::worldCtx>(world2 + 0x4);
             call.leave(v0, world2);
-            if (call.callGuest(8, kHierTraverseAsm, kTree1Drawn, {argIn(a0, worldCtx4), argIn64(a1, s4Value2)})) return;
+            if (call.callGuest(8, kHierTraverseAsm, kTree1Drawn, {argIn(a0, worldCtx4), argIn64(a1, view2)})) return;
         }
     tree1Drawn:
         {
@@ -4860,11 +4860,11 @@ tree2:
     tree2Updated:
         {
             const uint32_t hierWorldCtx = sdata->world;
-            const uint64_t s4Value3 = call.reg64(s4);
+            const uint64_t view3 = call.reg64(s4);
             // type: hierWorldCtx HierWorldCtx
             const uint32_t skyCs12 = as<HierWorldCtx>(hierWorldCtx)->skyCs1;
             call.leave(v0, hierWorldCtx);
-            if (call.callGuest(8, kHierTraverseAsm, kTree2Drawn, {argIn(a0, skyCs12), argIn64(a1, s4Value3)})) return;
+            if (call.callGuest(8, kHierTraverseAsm, kTree2Drawn, {argIn(a0, skyCs12), argIn64(a1, view3)})) return;
         }
     tree2Drawn:
         {
@@ -4900,11 +4900,11 @@ tree3:
     tree3Updated:
         {
             const uint32_t hierWorldCtx3 = sdata->world;
-            const uint64_t s4Value4 = call.reg64(s4);
+            const uint64_t view4 = call.reg64(s4);
             // type: hierWorldCtx3 HierWorldCtx
             const uint32_t skyCs23 = as<HierWorldCtx>(hierWorldCtx3)->skyCs2;
             call.leave(v0, hierWorldCtx3);
-            if (call.callGuest(8, kHierTraverseAsm, kTree3Drawn, {argIn(a0, skyCs23), argIn64(a1, s4Value4)})) return;
+            if (call.callGuest(8, kHierTraverseAsm, kTree3Drawn, {argIn(a0, skyCs23), argIn64(a1, view4)})) return;
         }
     tree3Drawn:
         {
@@ -4986,15 +4986,15 @@ nodeDraw:
     {
         // type: hierScratchpad5 HierScratchpad
         as<HierScratchpad>(0x70000000u)->extraBlock = call.reg(s0);
-        const uint64_t s0Value = call.reg64(s0);
-        const uint64_t s4Value5 = call.reg64(s4);
+        const uint64_t hierarchy = call.reg64(s0);
+        const uint64_t view5 = call.reg64(s4);
         const uint32_t viewBits = as<HierCsPool>(call.reg(s0))->viewBits;
         const uint64_t viewBits2 = wide(viewBits) & call.reg64(s1);
         // type: s0 HierCsPool
         as<HierCsPool>(call.reg(s0))->viewBits = static_cast<uint32_t>(viewBits2);
         call.leave(at, 0x70000000u);
         call.leave64(v0, viewBits2);
-        if (call.callGuest(8, kHierTraverseAsm, kNodeDrawn, {argIn64(a0, s0Value), argIn64(a1, s4Value5)})) return;
+        if (call.callGuest(8, kHierTraverseAsm, kNodeDrawn, {argIn64(a0, hierarchy), argIn64(a1, view5)})) return;
     }
 nodeDrawn:
     // type: s0 HierCsPool

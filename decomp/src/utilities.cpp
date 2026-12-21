@@ -489,12 +489,12 @@ sumWeights:
 }
 TMB_RESUMES(0x1fc530, 0x1fc5a8u, 0x1fc5b8u, 0x1fc5f4u, 0x1fc608u, 0x1fc648u, 0x1fc750u, 0x1fc7a0u, 0x1fc830u, 0x1fc870u);
 TMB_WAITS(0x1fc530);
-// void informProgressBar(float fraction): moves the loading bar to the current section's progress. f3 = fraction,
-// at most 1.0. When gOkToDrawProgressBar is set: t2 = the sum of portionWeight[0 .. gWhichMacroSection - 1] (ints),
-// f2 = the sum of partWeight[macro * 20 + 0 .. gWhichMicroSection - 1] (floats, 20 per macro section) plus f3 *
+// void informProgressBar(float fraction): moves the loading bar to the current section's progress. f3 = fraction, at
+// most 1.0. When gOkToDrawProgressBar is set: t2 = the sum of portionWeight[0 .. gWhichMacroSection - 1] (ints), f2 =
+// the sum of partWeight[macro * 20 + 0 .. gWhichMicroSection - 1] (floats, 20 per macro section) plus f3 *
 // partWeight[macro * 20 + micro]; t2 += (int)(f2 * portionWeight[macro]); tail jump buildProgressBar(t2 * 1024 /
-// totalWeight) (the divide's trap on a zero totalWeight kept).
-// t0 macro, a3 micro, t1 totalWeight, t3/a2 0x750000 (the weight tables' high half).
+// totalWeight) (the divide's trap on a zero totalWeight kept). t0 macro, a3 micro, t1 totalWeight, t3/a2 0x750000
+// (the weight tables' high half).
 TMB_ROUTINE(0x1fc8d0, "informProgressBar__Ff", calls, none)
 {
     uint32_t partWeight;

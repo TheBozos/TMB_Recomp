@@ -1165,14 +1165,14 @@ TMB_ROUTINE(0x1f5678, "terrainModify__FP8_fvector", calls, none)
         {
             const uint64_t out = call.reg64(a0);
             const uint32_t collisionContext2 = element<&GameData::limits>(sym::limits).nodes[1].context;
-            const uint64_t a2Value = call.reg64(sp);
+            const uint64_t result = call.reg64(sp);
             const uint32_t collisionContext2Plus64 = collisionContext2 + 0x40;
             sdata->collisionContext = collisionContext2;
             call.leave(v0, 0x4d0000);
             call.leave(v1, collisionContext2);
             call.leave(a0, collisionContext2Plus64);
             call.leave64(a1, out);
-            call.leave64(a2, a2Value);
+            call.leave64(a2, result);
         }
         if (call.callGuest(8, kMulVec, kPlaced))
             return;
@@ -1369,10 +1369,10 @@ TMB_ROUTINE(0x1f54b8, "terrainDrawGridSpaceGSLine__FP8_fvectorT0T0T0P15_terrainc
         terraincontext = static_cast<uint32_t>(vector);
         const uint64_t out = call.reg64(a0);
         const uint64_t a3Value = call.reg64(a3);
-        const uint64_t a2Value2 = call.reg64(sp);
+        const uint64_t result = call.reg64(sp);
         call.leave64(a0, vector);
         call.leave64(a1, out);
-        call.leave64(a2, a2Value2);
+        call.leave64(a2, result);
         call.leave64(s0, vector);
         call.leave64(s1, a1Value);
         call.leave64(s3, a2Value);
@@ -4707,7 +4707,7 @@ TMB_ROUTINE(0x1efb98, "terrainGetHAT2__FP8_fvectorfP9_hdResultP14ColorUnionType"
                 as<TerrainGetHAT2Frame>(s)->upperZW = zw2;
                 const uint64_t out = call.reg64(s5);
                 as<TerrainGetHAT2Frame>(s)->upperXY = call.reg64(a0);
-                const uint64_t s4Value = call.reg64(s4);
+                const uint64_t result2 = call.reg64(s4);
                 upperZ = as<TerrainGetHAT2Frame>(s)->upperZ;
                 const uint32_t terrainNodeLimits = call.reg(v1) + sym::limits;
                 // type: terrainNodeLimits TerrainNodeLimits
@@ -4729,7 +4729,7 @@ TMB_ROUTINE(0x1efb98, "terrainGetHAT2__FP8_fvectorfP9_hdResultP14ColorUnionType"
                 call.leave(v1, terrainNodeLimits);
                 call.leave(a0, context2Plus64);
                 call.leave64(a1, out);
-                call.leave64(a2, s4Value);
+                call.leave64(a2, result2);
                 call.leave(a3, a3Value);
             }
             if (call.callGuest(8, kToGrid, kLowered))
@@ -5622,7 +5622,7 @@ TMB_ROUTINE(0x1f5898, "terrainCreateWave__FP8_fvectoriffi", calls, none)
         const uint32_t terrainWave5 = call.reg(a2) + sym::twave.address;
         as<TerrainCreateWaveFrame>(call.sp())->savedF20 = f[20];
         const uint64_t out = call.reg64(a0);
-        const uint32_t a2Value = call.reg(a2) + (sym::twave.address + 0x10);
+        const uint32_t result = call.reg(a2) + (sym::twave.address + 0x10);
         f[20] = f[12];
         f[21] = f[13];
         const uint32_t map2Plus64 = map2 + 0x40;
@@ -5633,7 +5633,7 @@ TMB_ROUTINE(0x1f5898, "terrainCreateWave__FP8_fvectoriffi", calls, none)
         call.leave(v1, map2);
         call.leave(a0, map2Plus64);
         call.leave64(a1, out);
-        call.leave(a2, a2Value);
+        call.leave(a2, result);
         call.leave(s0, terrainWave5);
         call.leave64(s1, type2);
         call.leave(s4, 0x4d0000);
@@ -6115,14 +6115,14 @@ map:
         const uint32_t terraincontext2 = as<TerrainNodeLimits>(call.reg(v0))->context;
         // type: terraincontext2 terraincontext
         const uint64_t out = call.reg64(s3);
-        const uint64_t s4Value = call.reg64(s4);
+        const uint64_t result = call.reg64(s4);
         const uint32_t rowStride = as<terraincontext>(terraincontext2)->rowStride;
         const uint32_t terraincontext2Plus64 = terraincontext2 + 0x40;
         sdata->collisionContext = terraincontext2;
         sdata->dy = wide(rowStride);
         call.leave(v0, terraincontext2);
         call.leave(v1, rowStride);
-        if (call.callGuest(8, kMulVec, kTurned, {argIn(a0, terraincontext2Plus64), argIn64(a1, out), argIn64(a2, s4Value)})) return;
+        if (call.callGuest(8, kMulVec, kTurned, {argIn(a0, terraincontext2Plus64), argIn64(a1, out), argIn64(a2, result)})) return;
     }
 turned:
     collisionContext2 = sdata->collisionContext;
@@ -6971,7 +6971,7 @@ node:
     {
         const uint32_t terraincontext2 = as<TerrainNodeLimits>(call.reg(v0))->context;
         // type: terraincontext2 terraincontext
-        const uint32_t s4Value = bspResult - 0x5c70;
+        const uint32_t result = bspResult - 0x5c70;
         const uint64_t out = call.reg64(s3);
         const uint32_t rowStride = as<terraincontext>(terraincontext2)->rowStride;
         const uint32_t terraincontext2Plus64 = terraincontext2 + 0x40;
@@ -6981,8 +6981,8 @@ node:
         call.leave(v1, rowStride);
         call.leave(a0, terraincontext2Plus64);
         call.leave64(a1, out);
-        call.leave(a2, s4Value);
-        call.leave(s4, s4Value);
+        call.leave(a2, result);
+        call.leave(s4, result);
     }
     if (call.callGuest(8, kMulVec, kTurned)) return;
 turned:
@@ -7467,7 +7467,7 @@ TMB_ROUTINE(0x1ef3c0, "terrainAddTerrainNode__FP12_terrainnode", calls, none)
         const uint32_t numParsedNodes = sdata->numParsedNodes;
         const uint32_t numParsedNodes2 = numParsedNodes + 1;
         const uint32_t out = call.sp() + offsetof(TerrainAddTerrainNodeFrame, gridX);
-        const uint32_t s1Value = call.sp() + offsetof(TerrainAddTerrainNodeFrame, turnedGridPoint);
+        const uint32_t result = call.sp() + offsetof(TerrainAddTerrainNodeFrame, turnedGridPoint);
         as<TerrainAddTerrainNodeFrame>(call.sp())->savedF23 = f[23];
         const uint64_t terrainnode2 = call.reg64(a0);
         as<TerrainAddTerrainNodeFrame>(call.sp())->savedF22 = f[22];
@@ -7491,10 +7491,10 @@ TMB_ROUTINE(0x1ef3c0, "terrainAddTerrainNode__FP12_terrainnode", calls, none)
         call.leave(v0, numParsedNodes2);
         call.leave(a0, terrainnode2Plus16);
         call.leave(a1, out);
-        call.leave(a2, s1Value);
+        call.leave(a2, result);
         call.leave64(s0, terrainnode2);
         terrainnode2Saved = call.reg(s0);
-        call.leave(s1, s1Value);
+        call.leave(s1, result);
         call.leave(s2, terrainnode2Plus16);
         call.leave(s3, out);
         call.leave(s4, 0x4d0000);
@@ -7507,7 +7507,7 @@ corner0:
         const uint32_t gridWidth = as<terrainnode>(terrainnode2Saved)->gridWidth;
         const uint64_t vector = call.reg64(s2);
         const uint64_t out2 = call.reg64(s3);
-        const uint64_t s1Value2 = call.reg64(s1);
+        const uint64_t result2 = call.reg64(s1);
         const uint32_t gridWidthMinus1 = gridWidth - 0x1;
         {
             const uint32_t f0Value = gridWidthMinus1;
@@ -7516,7 +7516,7 @@ corner0:
             f[0] = asFloat;
         }
         call.leave(v0, gridWidthMinus1);
-        if (call.callGuest(8, kMulVec, kCorner1Turned, {argIn64(a0, vector), argIn64(a1, out2), argIn64(a2, s1Value2)})) return;
+        if (call.callGuest(8, kMulVec, kCorner1Turned, {argIn64(a0, vector), argIn64(a1, out2), argIn64(a2, result2)})) return;
     }
 corner1Turned:
     if (call.callGuest(8, kMathfAddVector, kCorner1, {argIn(a0, call.sp() + offsetof(TerrainAddTerrainNodeFrame, corner1)), argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(sp))})) return;
@@ -7527,7 +7527,7 @@ corner1:
         as<TerrainAddTerrainNodeFrame>(call.sp())->gridX = 0;
         const uint64_t out3 = call.reg64(s3);
         const uint32_t gridHeightMinus1 = gridHeight - 0x1;
-        const uint64_t s1Value3 = call.reg64(s1);
+        const uint64_t result3 = call.reg64(s1);
         {
             const uint32_t f0Value2 = gridHeightMinus1;
             const uint32_t asFloat2 = bozo::ps2f::fromInt(f0Value2);
@@ -7535,7 +7535,7 @@ corner1:
             f[0] = asFloat2;
         }
         call.leave(v0, gridHeightMinus1);
-        if (call.callGuest(8, kMulVec, kCorner2Turned, {argIn64(a0, vector2), argIn64(a1, out3), argIn64(a2, s1Value3)})) return;
+        if (call.callGuest(8, kMulVec, kCorner2Turned, {argIn64(a0, vector2), argIn64(a1, out3), argIn64(a2, result3)})) return;
     }
 corner2Turned:
     call.leave(s5, call.sp() + offsetof(TerrainAddTerrainNodeFrame, corner2));
@@ -7545,7 +7545,7 @@ corner2:
         const uint32_t gridWidth2 = as<terrainnode>(terrainnode2Saved)->gridWidth;
         const uint64_t vector3 = call.reg64(s2);
         const uint64_t out4 = call.reg64(s3);
-        const uint64_t s1Value4 = call.reg64(s1);
+        const uint64_t result4 = call.reg64(s1);
         const uint32_t gridWidth2Minus1 = gridWidth2 - 0x1;
         {
             const uint32_t f0Value3 = gridWidth2Minus1;
@@ -7554,7 +7554,7 @@ corner2:
             f[0] = asFloat3;
         }
         call.leave(v0, gridWidth2Minus1);
-        if (call.callGuest(8, kMulVec, kCorner3Turned, {argIn64(a0, vector3), argIn64(a1, out4), argIn64(a2, s1Value4)})) return;
+        if (call.callGuest(8, kMulVec, kCorner3Turned, {argIn64(a0, vector3), argIn64(a1, out4), argIn64(a2, result4)})) return;
     }
 corner3Turned:
     call.leave(s6, call.sp() + offsetof(TerrainAddTerrainNodeFrame, corner3));
@@ -8295,10 +8295,10 @@ TMB_ROUTINE(0x1f2370, "terrainTestCell__FP8_fvectorT0P9_hdResultP15_terrainconte
             f[0] = bspDistance;
             const uint64_t out = call.reg64(s1);
             f[12] = 0x41200000u;
-            const uint64_t s1Value2 = call.reg64(s1);
+            const uint64_t source3 = call.reg64(s1);
             as<HdResult>(hdResult)->depth = bspDistance;
             call.leave(at, 0x41200000);
-            if (call.callGuest(8, kMathfScaleVector, kNormalScaled, {argIn64(a0, out), argIn64(a1, s1Value2)})) return;
+            if (call.callGuest(8, kMathfScaleVector, kNormalScaled, {argIn64(a0, out), argIn64(a1, source3)})) return;
         }
     normalScaled:
         if (call.callGuest(8, kMathfAddVector, kNormalEnd, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(s2))})) return;
@@ -9372,7 +9372,7 @@ fromTurned:
     {
         gridFromX25 = as<TerrainRayTestFrame>(call.sp())->gridFromX;
         as<TerrainRayTestFrame>(call.sp())->stepX = 0xffffffffu;
-        const uint32_t s1Value = call.sp() + offsetof(TerrainRayTestFrame, gridToX);
+        const uint32_t result = call.sp() + offsetof(TerrainRayTestFrame, gridToX);
         gridFromY9 = as<TerrainRayTestFrame>(call.sp())->gridFromY;
         const uint64_t vector = call.reg64(s0);
         {
@@ -9397,8 +9397,8 @@ fromTurned:
         call.leave(v0, 0xffffffffu);
         call.leave64(a0, vector);
         call.leave(a1, to);
-        call.leave(a2, s1Value);
-        call.leave(s1, s1Value);
+        call.leave(a2, result);
+        call.leave(s1, result);
         cell = call.reg(s1);
     }
     if (call.callGuest(8, kMulVec, kToTurned)) return;
@@ -11029,7 +11029,7 @@ node:
         const uint32_t res = as<TerrainGetLOSFrame>(call.sp())->res;
         const uint32_t nextNode2 = call.reg(s0) + 1;
         as<TerrainGetLOSFrame>(call.sp())->nextNode = nextNode2;
-        const uint64_t a2Value = call.reg64(sp);
+        const uint64_t result2 = call.reg64(sp);
         const uint32_t resNormalPtr3 = res + 0x10;
         as<TerrainGetLOSFrame>(call.sp())->walkDone = 0;
         as<TerrainGetLOSFrame>(call.sp())->resNormalPtr = resNormalPtr3;
@@ -11044,7 +11044,7 @@ node:
         call.leave(v0, terrainNodeLimits);
         call.leave(a0, contextPlus64);
         call.leave(a1, from);
-        call.leave64(a2, a2Value);
+        call.leave64(a2, result2);
         call.leave(a3, context);
         call.leave(s0, nextNode2);
     }
@@ -11443,9 +11443,9 @@ bspTested:
         {
             f[12] = 0x41200000u;
             const uint64_t out2 = call.reg64(s0);
-            const uint64_t s0Value4 = call.reg64(s0);
+            const uint64_t source2 = call.reg64(s0);
             call.leave(at, 0x41200000);
-            if (call.callGuest(8, kMathfScaleVector, kNormalScaled, {argIn64(a0, out2), argIn64(a1, s0Value4)})) return;
+            if (call.callGuest(8, kMathfScaleVector, kNormalScaled, {argIn64(a0, out2), argIn64(a1, source2)})) return;
         }
     normalScaled:
         if (call.callGuest(8, kMathfAddVector, kNormalEnd, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(s2))})) return;

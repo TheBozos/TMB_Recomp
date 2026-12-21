@@ -2075,9 +2075,9 @@ L188634:
 axleAngles:
     {
         const uint32_t turretNode_1ec8 = as<Vehicle>(vehicleSaved)->turretNode_1ec8;
-        const uint64_t a1Value5 = call.reg64(sp);
+        const uint64_t angles3 = call.reg64(sp);
         const uint32_t angles = turretNode_1ec8 + 0x10;
-        if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kAxleMatrix, {argIn(a0, angles), argIn64(a1, a1Value5)})) return;
+        if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kAxleMatrix, {argIn(a0, angles), argIn64(a1, angles3)})) return;
     }
 axleMatrix:
     call.leave(s4, call.reg(s4) + 1);
@@ -2098,7 +2098,7 @@ L1886a0:
         }
         {
             peelSway = as<Vehicle>(vehicleSaved)->peelSway;
-            const uint64_t a1Value6 = call.reg64(sp);
+            const uint64_t angles4 = call.reg64(sp);
             f[1] = 0x3f000000u;
             bodyRoll = as<Vehicle>(vehicleSaved)->bodyRoll;
             product7 = bozo::fmul(ctx, peelSway, 0x3f000000u);
@@ -2114,7 +2114,7 @@ L1886a0:
                 f[0] = turretRoll;
             }
             call.leave(at, 0x3f000000);
-            if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kBodyMatrix, {argIn(a0, angles2), argIn64(a1, a1Value6)})) return;
+            if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kBodyMatrix, {argIn(a0, angles2), argIn64(a1, angles4)})) return;
         }
     bodyMatrix:
         call.leave(s4, call.reg(s4) + 1);

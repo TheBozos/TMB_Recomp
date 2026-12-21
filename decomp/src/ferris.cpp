@@ -214,9 +214,9 @@ afterMathfSetFVector7:
 afterMathfSetFVector8:
     {
         const uint32_t cs2 = as<FerrisWheel>(ferrisWheelSaved)->cs;
-        const uint32_t a1Value = cs2 + 0x60;
+        const uint32_t angles2 = cs2 + 0x60;
         const uint32_t angles = cs2 + 0x20;
-        if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH, {argIn(a0, angles), argIn(a1, a1Value)})) return;
+        if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH, {argIn(a0, angles), argIn(a1, angles2)})) return;
     }
 afterMathfRotMatrixRPH:
     {

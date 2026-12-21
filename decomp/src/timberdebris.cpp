@@ -602,11 +602,11 @@ afterInit:
     }
 kick:
     {
-        const uint64_t s1Value = call.reg64(s1);
+        const uint64_t source = call.reg64(s1);
         const uint64_t out = call.reg64(sp);
         f[12] = bozo::fmul(ctx, f[20], 0x42700000u);
         call.leave(at, 0x42700000);
-        if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector, {argIn64(a0, out), argIn64(a1, s1Value)})) return;
+        if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector, {argIn64(a0, out), argIn64(a1, source)})) return;
     }
 afterMathfScaleVector:
     call.leave(a2, as<TakeHitDat>(takeHitDat)->point);
@@ -751,9 +751,9 @@ afterResolveForces:
 afterClearForces:
     {
         const uint32_t cs = as<TimberDebris>(timberDebrisSaved)->cs;
-        const uint64_t s3Value2 = call.reg64(s3);
+        const uint64_t rhs = call.reg64(s3);
         const uint32_t csPlus64 = cs + 0x40;
-        if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct, {argIn(a0, csPlus64), argIn64(a1, s3Value2)})) return;
+        if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct, {argIn(a0, csPlus64), argIn64(a1, rhs)})) return;
     }
 afterMathfDotProduct:
     {

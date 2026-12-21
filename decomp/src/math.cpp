@@ -22,7 +22,7 @@ namespace
     };
 }
 
-// float mathfDotProduct(_fvector *a, _fvector *b)
+// float mathfDotProduct(_fvector *lhs, _fvector *rhs)
 TMB_ROUTINE(0x1da710, "mathfDotProduct__FP8_fvectorT0", leaf, f0)
 {
     const uint32_t fvector = call.arg(0);
@@ -52,7 +52,8 @@ TMB_ROUTINE(0x1da740, "mathfPlaneTest__FP6_planeP8_fvector", leaf, f0)
     call.leaveF(4, p.z);
 }
 
-// void mathfScaleVector(_fvector *out, _fvector *in, float scale): out's x, y, z = in's times scale (w untouched).
+// void mathfScaleVector(_fvector *result, _fvector *source, float scale): out's x, y, z = in's times scale (w
+// untouched).
 TMB_ROUTINE(0x1daf60, "mathfScaleVector__FP8_fvectorT0f", leaf, none)
 {
     const uint32_t fvector = call.arg(0);

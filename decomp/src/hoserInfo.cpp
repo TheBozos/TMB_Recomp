@@ -212,7 +212,7 @@ printed:
         f[1] = 0x40a00000u;
         as<HoserInfo>(hoserInfo)->settings[3] = 0x14u;
         as<HoserInfo>(hoserInfo)->settings[1] = 3u;
-        const uint32_t a0Value2 = hoserInfo + 0x90;
+        const uint32_t matrix = hoserInfo + 0x90;
         as<HoserInfo>(hoserInfo)->settings[4] = 5u;
         const uint32_t s1Value = hoserInfo + 0x60;
         as<HoserInfo>(hoserInfo)->settings[5] = 0x43480000u;
@@ -249,7 +249,7 @@ printed:
         call.leave(at, 0x40a00000);
         call.leave(v0, 1);
         call.leave(v1, 3);
-        call.leave(a0, a0Value2);
+        call.leave(a0, matrix);
         call.leave(a1, 5);
         call.leave(a2, 0xa);
         call.leave(a3, 0xffffffffu);
@@ -528,8 +528,8 @@ TMB_ROUTINE(0x1d5ea0, "hoserDeleteBookmark__FP9HoserInfo", calls, none)
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, currentBookmark5, 0x60u));
         {
             const uint32_t a0Value2 = call.reg(v0) + hoserInfo;
-            const uint32_t a0Value3 = a0Value2 + 0x90;
-            if (call.callGuest(8, kMathfUnitMatrix, kCleared, {argIn(a0, a0Value3)})) return;
+            const uint32_t matrix = a0Value2 + 0x90;
+            if (call.callGuest(8, kMathfUnitMatrix, kCleared, {argIn(a0, matrix)})) return;
         }
     cleared:
         currentBookmark6 = as<HoserInfo>(hoserInfo)->currentBookmark;
@@ -590,7 +590,7 @@ TMB_ROUTINE(0x1d5f98, "hoserDeleteAllBookmarks__FP9HoserInfo", calls, none)
     {
         {
             const uint64_t hoserInfo2 = call.reg64(a0);
-            const uint32_t a0Value2 = static_cast<uint32_t>(hoserInfo2) + 0x90;
+            const uint32_t matrix = static_cast<uint32_t>(hoserInfo2) + 0x90;
             const uint32_t s4Value = static_cast<uint32_t>(hoserInfo2) + 0x12c0;
             const uint32_t s2Value = static_cast<uint32_t>(hoserInfo2) + 0xf0;
             as<HoserInfo>(static_cast<uint32_t>(hoserInfo2))->currentBookmark = 0;
@@ -606,7 +606,7 @@ TMB_ROUTINE(0x1d5f98, "hoserDeleteAllBookmarks__FP9HoserInfo", calls, none)
             hoserInfo = static_cast<uint32_t>(s0Value);
             call.leave(v0, 0xffffffffu);
             call.leave(v1, 1);
-            call.leave(a0, a0Value2);
+            call.leave(a0, matrix);
             call.leave64(s0, s0Value);
             call.leave(s1, s1Value);
             call.leave(s2, s2Value);

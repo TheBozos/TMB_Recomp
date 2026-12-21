@@ -3464,6 +3464,8 @@ TMB_ROUTINE(0x1f89b8, "texmLoadResTexture__FP6QwData", calls, none)
     {
         kGetResAddr = 0x1c2680, kSceGsSyncPath = 0x203c18, kSceGsSetDefLoadImage = 0x203f30, kSceGsExecLoadImage = 0x204258, kMemset = 0x21d0b8, kFlushCache = 0x223820, kCleared = 0x1f8a1c, kGotRes = 0x1f8a28, kImageSet = 0x1f8ab4, kFlushed = 0x1f8abc, kSynced = 0x1f8af4, kUploaded = 0x1f8b04, kUploadDone = 0x1f8b10, kCopyImage = 0x1f8b48, kRecord = 0x1f8a38, kImage = 0x1f8a68, kHeader8 = 0x1f8ae8, kSync = 0x1f8aec, kKeepImage = 0x1f8b3c, kCopy = 0x1f8b40, kCount = 0x1f8bf4, kCountOther = 0x1f8c24, kSize = 0x1f8c2c, kNextRecord = 0x1f8c6c
     };
+    uint32_t headerQuadwords = call.reg(s1); // what s1 holds (a resume re-enters here)
+    uint32_t sizeSum = call.reg(s5); // what s5 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -3522,6 +3524,7 @@ TMB_ROUTINE(0x1f89b8, "texmLoadResTexture__FP6QwData", calls, none)
         call.leave(s3, 1);
         call.leave(s4, s4Value);
         call.leave(s5, 0);
+        sizeSum = call.reg(s5);
         call.leave64(s6, s6Value);
         call.leave64(s7, s7Value);
         call.leave64(fp, fpValue);
@@ -3602,6 +3605,7 @@ flushed:
         call.leave64(v0, v0Value4);
         call.leave64(v1, v1Value4);
         call.leave(s1, 8);
+        headerQuadwords = call.reg(s1);
     }
     if (v0Value4 != call.reg64(fp))
     {
@@ -3609,9 +3613,11 @@ flushed:
         if (v0Value4 == call.reg64(s7))
             goto sync;
         call.leave(s1, 1);
+        headerQuadwords = call.reg(s1);
         if (call.reg64(v0) != call.reg64(s6))
             goto sync;
         call.leave(s1, 8);
+        headerQuadwords = call.reg(s1);
     }
 header8:
     call.leave(a0, 0);
@@ -3620,7 +3626,7 @@ sync:
     if (call.callGuest(8, kSceGsSyncPath, kSynced)) return;
 synced:
     {
-        const uint32_t a1Value = call.reg(s1) << 4;
+        const uint32_t a1Value = headerQuadwords << 4;
         const uint64_t a0Value4 = call.reg64(sp);
         const uint32_t a1Value2 = call.reg(s0) + a1Value;
         call.leave64(a0, a0Value4);
@@ -3759,11 +3765,12 @@ size:
         const uint32_t highestBase = as<TexmLoadResTextureFrame>(call.sp())->highestBase;
         const uint32_t v0Value17 = call.reg(a1) << 2;
         v1Value15 = wide(base3) < wide(highestBase);
-        const uint32_t s5Value = call.reg(s5) + v0Value17;
+        const uint32_t s5Value = sizeSum + v0Value17;
         call.leave(v0, v0Value17);
         call.leave(v1, v1Value15);
         call.leave(a2, highestBase);
         call.leave(s5, s5Value);
+        sizeSum = call.reg(s5);
     }
     if (wide(v1Value15) == 0)
     {
@@ -3794,7 +3801,7 @@ nextRecord:
         goto record;
     }
     {
-        const uint32_t v0Value22 = call.reg(s5) >> 4;
+        const uint32_t v0Value22 = sizeSum >> 4;
         const uint32_t startVramAddr = sdata->startVramAddr;
         const uint64_t v0Value23 = wide(v0Value22) & 0x7ull;
         const uint64_t savedRa = as<TexmLoadResTextureFrame>(call.sp())->savedRa;
@@ -3817,10 +3824,12 @@ nextRecord:
         call.leave(v1, nextVramAddr2);
         call.leave64(s0, savedS0);
         call.leave64(s1, savedS1);
+        headerQuadwords = call.reg(s1);
         call.leave64(s2, savedS2);
         call.leave64(s3, savedS3);
         call.leave64(s4, savedS4);
         call.leave64(s5, savedS5);
+        sizeSum = call.reg(s5);
         call.leave64(s6, savedS6);
         call.leave64(s7, savedS7);
         call.leave64(fp, savedFp);

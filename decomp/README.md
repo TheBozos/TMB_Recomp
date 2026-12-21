@@ -383,6 +383,7 @@ body of a `for` without braces): v65's first run missed that in `uiFlashButtonLe
 | structure, `if` | 2,850 skipping gotos as `if` blocks, 1,530 labels gone | v64 |
 | structure, `else`, loops | 1,709 more `if`s, 1,664 `if`/`else`, 547 loops, 1,819 labels gone; non-resume gotos about 20.9k to 13.9k | v65 |
 | forward, deadregs, results, rename again | 2,016 reads named past the labels the structure removed; 68 call results (`lightVolWeight = call.reg(v0)` at the resume); 73 renames | v66 |
+| saved, from the comments | 403 more saved registers named by what the routine's comment says they hold (`s2 the clamp`), 34 more past helpers that touch no saved register | v67 |
 
 ## Done
 

@@ -445,6 +445,8 @@ TMB_ROUTINE(0x1d4390, "hierKillLocator", calls, none)
         kKillFx = 0x1e70b0, kKilled = 0x1d43c4
     };
     constexpr uint32_t kFrame = 0x40;
+    uint32_t slot = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t locator = call.reg(s2); // what s2 holds (a resume re-enters here)
     if (call.from != kKilled)
     {
         call.open64(kFrame, {{s2, 0x20}, {s0, 0}, {s1, 0x10}, {ra, 0x30}});
@@ -457,8 +459,10 @@ TMB_ROUTINE(0x1d4390, "hierKillLocator", calls, none)
             call.leave(v0, v0Value);
             call.leave(a0, fxToKill);
             call.leave(s0, s0Value);
+            slot = call.reg(s0);
             call.leave64(s1, a1Value);
             call.leave64(s2, a0Value);
+            locator = call.reg(s2);
         }
         if (call.callGuest(8, kKillFx, kKilled))
             return;
@@ -466,8 +470,8 @@ TMB_ROUTINE(0x1d4390, "hierKillLocator", calls, none)
     {
         const uint32_t word = call.reg(s1);
         // type: word IntCell
-        element<&GameData::fxToKill>(call.reg(s0)) = word;
-        const uint32_t value2 = (as<IntCell>(word)->value & 0x3ffff) | (call.reg(s2) << 18);
+        element<&GameData::fxToKill>(slot) = word;
+        const uint32_t value2 = (as<IntCell>(word)->value & 0x3ffff) | (locator << 18);
         as<IntCell>(word)->value = value2;
         call.leave(v0, value2);
         call.leave(v1, 0x3ffff);
@@ -626,6 +630,7 @@ TMB_ROUTINE(0x1d4188, "hierBurnManKludge", calls, none)
         kAdded = 0x1d41e0, kDone = 0x1d41f4
     };
     constexpr uint32_t kFrame = 0x70;
+    uint32_t node = call.reg(s3); // what s3 holds (a resume re-enters here)
     switch (call.from)
     {
     case kGotEo:
@@ -643,6 +648,7 @@ TMB_ROUTINE(0x1d4188, "hierBurnManKludge", calls, none)
     }
     call.open64(kFrame, {{s3, 0x50}, {s2, 0x40}, {s1, 0x30}, {s0, 0x20}, {ra, 0x60}});
     call.move(s3, a0);
+    node = call.reg(s3);
     call.move(s2, a1);
     call.move(s1, a2);
     call.leave(a0, call.sp());
@@ -667,7 +673,7 @@ gotTrans:
         return;
 added:
     call.move(a0, s0);
-    call.leave(a1, (as<hiergroup>(call.reg(s3))->word >> 7) & 0x7ff);
+    call.leave(a1, (as<hiergroup>(node)->word >> 7) & 0x7ff);
     if (call.callGuest(8, kSetBurningMan, kDone))
         return;
 done:
@@ -1239,6 +1245,7 @@ TMB_ROUTINE(0x1d4498, "hierParticleNode", calls, none)
     };
     constexpr uint32_t kFrame = 0x80;
     constexpr uint64_t kMade = 1ull << 36, kFollows = 1ull << 32;
+    uint32_t emitter = call.reg(s1); // what s1 holds (a resume re-enters here)
     switch (call.from)
     {
     case kCopied:
@@ -1280,6 +1287,7 @@ TMB_ROUTINE(0x1d4498, "hierParticleNode", calls, none)
             call.leave64(v0, v0Value);
             call.leave64(v1, flags);
             call.leave64(s1, hierParticleEmitter);
+            emitter = call.reg(s1);
             call.leave64(s2, a2Value);
             call.leave64(s3, a1Value);
             call.leave64(s4, s4Value);
@@ -1289,13 +1297,14 @@ TMB_ROUTINE(0x1d4498, "hierParticleNode", calls, none)
         call.leave64(v0, call.reg64(v1) & kFollows);
         if (call.reg64(v0) == 0)
             goto done;
-        call.leave(a0, call.reg(s1) + 0x60);
+        call.leave(a0, emitter + 0x60);
         call.move(a1, s2);
         if (call.callGuest(8, kCopyMatrix, kCopied))
             return;
     }
 copied:
-    call.leave(s1, call.reg(s1) + 0xa0);
+    call.leave(s1, emitter + 0xa0);
+    emitter = call.reg(s1);
     call.leave(a0, call.sp());
     if (call.callGuest(8, kGetEo, kFollowEo))
         return;
@@ -1324,7 +1333,7 @@ create:
 gotEo:
     call.leave(a0, call.sp());
     call.leave(a1, call.sp());
-    call.leave(a2, call.reg(s1) + 0x10);
+    call.leave(a2, emitter + 0x10);
     if (call.callGuest(8, kAddVector, kOffset))
         return;
 offset:
@@ -1351,12 +1360,12 @@ placed:
         return;
 created:
     call.move(a1, v0);
-    call.leave64(a0, static_cast<uint64_t>(static_cast<int64_t>(call.read<uint64_t>(call.reg(s1)) << 14) >> 32) & 0x3fff);
+    call.leave64(a0, static_cast<uint64_t>(static_cast<int64_t>(call.read<uint64_t>(emitter) << 14) >> 32) & 0x3fff);
     if (call.callGuest(8, kRegisterLocator, kRegistered))
         return;
 registered:
-    call.leave64(v0, as<HierParticleEmitter>(call.reg(s1))->flags | call.reg64(s4));
-    as<HierParticleEmitter>(call.reg(s1))->flags = call.reg64(v0);
+    call.leave64(v0, as<HierParticleEmitter>(emitter)->flags | call.reg64(s4));
+    as<HierParticleEmitter>(emitter)->flags = call.reg64(v0);
 done:
     call.close64(kFrame, {{ra, 0x70}, {s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {s1, 0x30}, {s0, 0x20}});
 }

@@ -62,6 +62,7 @@ TMB_ROUTINE(0x1515e8, "InitLoopTankAfter__8LoopTank", calls, none)
     {
         kAdd = 0x142d40, kHdReparentCsGrid = 0x1c89e8, kCsCreate = 0x1d4e58, kHierCsAddToCsList = 0x1d4eb8, kMathfCopyVector = 0x1daf88, kMathfRotMatrixRPH = 0x1db230, kMathfSetFVector = 0x1dc008, kInitSphere = 0x1ed148, kReset = 0x1ed320, kAfterCsCreate = 0x151628, kAfterHierCsAddToCsList = 0x151634, kAfterAdd = 0x151654, kAfterMathfSetFVector1 = 0x15169c, kAfterMathfSetFVector2 = 0x1516b0, kAfterMathfSetFVector3 = 0x1516c4, kAfterMathfSetFVector4 = 0x1516d8, kAfterMathfSetFVector5 = 0x1516ec, kAfterMathfCopyVector1 = 0x1516fc, kAfterMathfCopyVector2 = 0x151708, kAfterMathfSetFVector6 = 0x151720, kAfterMathfRotMatrixRPH = 0x151730, kAfterInitSphere = 0x151778, kAfterReset = 0x151780
     };
+    uint32_t body = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t loopTankSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -163,6 +164,7 @@ TMB_ROUTINE(0x1515e8, "InitLoopTankAfter__8LoopTank", calls, none)
     f[14] = call.read<uint32_t>(0x4f8cb4); // 136.073f
     f[20] = 0;
     call.leave(s1, loopTankSaved + 0x90);
+    body = call.reg(s1);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
 afterMathfSetFVector1:
     f[12] = call.read<uint32_t>(0x4f8cb8); // -231.587f
@@ -236,7 +238,7 @@ afterMathfRotMatrixRPH:
         const uint32_t hierhead3 = as<HierCsPool>(hierCsPool5)->epNode;
         // type: hierhead3 hierhead
         const uint32_t word2 = as<hierhead>(hierhead3)->word;
-        as<LoopTank>(call.reg(s1) - 0x90)->body[0].frame = hierCsPool5;
+        as<LoopTank>(body - 0x90)->body[0].frame = hierCsPool5;
         const uint32_t v0Value3 = word2 >> 7;
         const uint64_t bodyInteractive = wide(v0Value3) & 0x7ffull;
         as<LoopTank>(loopTankSaved)->bodyInteractive = static_cast<uint32_t>(bodyInteractive);

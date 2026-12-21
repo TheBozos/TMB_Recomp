@@ -291,10 +291,12 @@ TMB_ROUTINE(0x139890, "setRoadblock__7Highwayi", calls, none)
     {
         kIsRoadblockSet = 0x1398e0, kChecked = 0x1398ac
     };
+    uint32_t waypoint = call.reg(s1); // what s1 holds (a resume re-enters here)
     if (call.from == 0)
     {
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         call.move(s1, a1);
+        waypoint = call.reg(s1);
         call.move(s0, a0);
         if (call.callGuest(8, kIsRoadblockSet, kChecked))
             return;
@@ -308,7 +310,7 @@ TMB_ROUTINE(0x139890, "setRoadblock__7Highwayi", calls, none)
             // type: self Highway
             const uint32_t highway = self + (as<Highway>(self)->roadblockCount << 2);
             // type: highway Highway
-            as<Highway>(highway)->roadblocks[0] = call.reg(s1);
+            as<Highway>(highway)->roadblocks[0] = waypoint;
             const uint32_t roadblockCount = as<Highway>(self)->roadblockCount + 1;
             as<Highway>(self)->roadblockCount = roadblockCount;
             call.leave(v0, highway);

@@ -86,16 +86,18 @@ TMB_ROUTINE(0x1c0110, "brightness__7CsColorv", leaf, f0)
 TMB_ROUTINE(0x1c0120, "load__7CsColorPCQ27CsColor4Data", calls, none)
 {
     constexpr uint32_t kPrinted = 0x1c0140;
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     if (call.from != kPrinted)
     {
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.leave(a1, sizeof(Data));
         call.move(s0, a0); // data
+        self = call.reg(s0);
         call.leave(a0, kLoadingText);
         if (call.callGuest(8, kPrintf, kPrinted))
             return;
     }
-    copy(call, call.reg(s0), kCurrent);
+    copy(call, self, kCurrent);
     call.close64(0x20, {{ra, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x1c0120, 0x1c0140u);
@@ -104,15 +106,17 @@ TMB_RESUMES(0x1c0120, 0x1c0140u);
 TMB_ROUTINE(0x1c0170, "save__7CsColorPQ27CsColor4Data", calls, none)
 {
     constexpr uint32_t kPrinted = 0x1c018c;
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     if (call.from != kPrinted)
     {
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.move(s0, a0); // data
+        self = call.reg(s0);
         call.leave(a0, kSavingText);
         if (call.callGuest(8, kPrintf, kPrinted))
             return;
     }
-    copy(call, kCurrent, call.reg(s0));
+    copy(call, kCurrent, self);
     call.close64(0x20, {{ra, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x1c0170, 0x1c018cu);

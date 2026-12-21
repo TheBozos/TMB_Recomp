@@ -335,6 +335,7 @@ TMB_ROUTINE(0x1f8698, "__12CTODLinkList", calls, v0)
     {
         kLoop = 0x1f86e0, kCleared = 0x1f86ec
     };
+    uint32_t nodesLeft = call.reg(s3); // what s3 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -356,6 +357,7 @@ TMB_ROUTINE(0x1f8698, "__12CTODLinkList", calls, v0)
             call.leave(s1, s1Value);
             call.leave(s2, s2Value);
             call.leave(s3, s3Value);
+            nodesLeft = call.reg(s3);
             call.leave(s4, s4Value);
         }
         break;
@@ -376,10 +378,11 @@ TMB_ROUTINE(0x1f8698, "__12CTODLinkList", calls, v0)
     cleared:
         call.leave(s1, call.reg(s1) + 0x14);
         element<&GameData::todLink>(call.reg(s2)) = call.reg(s4);
-        call.leave(s3, call.reg(s3) - 1);
+        call.leave(s3, nodesLeft - 1);
+        nodesLeft = call.reg(s3);
         call.leave(s2, call.reg(s2) + 0x14);
         call.leave(s4, call.reg(s4) + 0x80);
-        if (static_cast<int32_t>(call.reg(s3)) < 0)
+        if (static_cast<int32_t>(nodesLeft) < 0)
             break;
         if (call.checkpoint(32, kLoop))
             return;

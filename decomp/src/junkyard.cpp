@@ -1618,6 +1618,7 @@ TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
     {
         kVehicleInitJump = 0x1abd80, kMathfSubVector = 0x1daf28, kAfterMathfSubVector1 = 0x144e28, kAfterVehicleInitJump1 = 0x144e60, kAfterMathfSubVector2 = 0x144eb8, kAfterVehicleInitJump2 = 0x144ef0, kPlayer = 0x144e08, kAiCar = 0x144e98
     };
+    uint32_t index = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -1658,6 +1659,7 @@ TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
         call.leave64(a2, pizzaHatPoint2);
         call.leave(a3, game);
         call.leave(s1, 0);
+        index = call.reg(s1);
     }
     if (static_cast<int64_t>(wide(playerCount)) > 0)
     {
@@ -1667,7 +1669,7 @@ TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
         {
     player:
             {
-                const uint32_t v1Value2 = call.reg(s1) << 2;
+                const uint32_t v1Value2 = index << 2;
                 const uint32_t v0Value = call.reg(a3) + call.reg(s3);
                 // type: v0Value TheGame 0x1b0000
                 const uint64_t s2Value = call.reg64(s2);
@@ -1702,7 +1704,7 @@ TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
         afterVehicleInitJump1:
             {
                 const uint32_t game2 = sdata->game;
-                const uint32_t s1Value = call.reg(s1) + 1;
+                const uint32_t s1Value = index + 1;
                 const uint32_t v1Value3 = game2 + call.reg(s3);
                 // type: v1Value3 TheGame 0x1b0000
                 const uint32_t playerCount2 = fieldAt<&TheGame::playerCount>(v1Value3 + 0x3db8);
@@ -1711,6 +1713,7 @@ TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
                 call.leave(v1, v1Value3);
                 call.leave(a3, game2);
                 call.leave(s1, s1Value);
+                index = call.reg(s1);
                 call.leave(s3, 0x1b0000);
             }
             if (wide(v0Value3) == 0)
@@ -1725,6 +1728,7 @@ TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
         call.leave(v0, v0Value4);
         call.leave(v1, activeAiCount);
         call.leave(s1, 0);
+        index = call.reg(s1);
     }
     if (static_cast<int64_t>(wide(activeAiCount)) > 0)
     {
@@ -1734,7 +1738,7 @@ TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
         {
     aiCar:
             {
-                const uint32_t v1Value4 = call.reg(s1) << 2;
+                const uint32_t v1Value4 = index << 2;
                 const uint32_t v0Value5 = call.reg(a3) + call.reg(s3);
                 // type: v0Value5 TheGame 0x1b0000
                 const uint64_t s2Value2 = call.reg64(s2);
@@ -1769,7 +1773,7 @@ TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
         afterVehicleInitJump2:
             {
                 const uint32_t game3 = sdata->game;
-                const uint32_t s1Value2 = call.reg(s1) + 1;
+                const uint32_t s1Value2 = index + 1;
                 const uint32_t v1Value5 = game3 + call.reg(s3);
                 // type: v1Value5 TheGame 0x1b0000
                 const uint32_t activeAiCount2 = fieldAt<&TheGame::activeAiCount>(v1Value5 + 0x3dcc);
@@ -1778,6 +1782,7 @@ TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
                 call.leave(v1, v1Value5);
                 call.leave(a3, game3);
                 call.leave(s1, s1Value2);
+                index = call.reg(s1);
                 call.leave(s3, 0x1b0000);
             }
             if (wide(v0Value7) == 0)

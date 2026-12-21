@@ -2519,6 +2519,7 @@ TMB_ROUTINE(0x1bc188, "snd_SendIOPCommandNoWait", calls, none)
     {
         kSndFlushSoundCommands = 0x1bae00, kSndPrepareReturnBuffer = 0x1bb0c0, kSndPostMessage = 0x1bc418, kPrintf = 0x21d1c8, kFlush = 0x223820, kCallRpc = 0x2265e0, kRpcBusy2267d0 = 0x2267d0, kPrepared = 0x1bc208, kCollisionPrinted = 0x1bc218, kCollisionFlushed = 0x1bc220, kCacheFlushed = 0x1bc228, kRpcChecked = 0x1bc230, kFullFlushed = 0x1bc28c, kFullPrinted = 0x1bc2bc, kContinuePrinted = 0x1bc300, kSent = 0x1bc3e8, kCollision = 0x1bc210, kBufferFull = 0x1bc270, kCopyArg = 0x1bc340
     };
+    uint32_t waits = call.reg(s0); // what s0 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0xc0, {{s4, 0x60}, {s7, 0x90}, {s6, 0x80}, {s5, 0x70}, {s3, 0x50}, {ra, 0xb0}, {fp, 0xa0}, {s2, 0x40}, {s1, 0x30}, {s0, 0x20}}); };
     switch (call.from)
     {
@@ -2592,6 +2593,7 @@ TMB_ROUTINE(0x1bc188, "snd_SendIOPCommandNoWait", calls, none)
     if (call.callGuest(8, kSndPrepareReturnBuffer, kPrepared)) return;
 prepared:
     call.leave(s0, 0x500000);
+    waits = call.reg(s0);
     goto cacheFlushed;
 collision:
     call.leave(a0, call.reg(a0) + 0x1da8);
@@ -2602,7 +2604,7 @@ collisionFlushed:
     call.leave(a0, 0);
     if (call.callGuest(8, kFlush, kCacheFlushed)) return;
 cacheFlushed:
-    call.leave(a0, call.reg(s0) - 0x1690);
+    call.leave(a0, waits - 0x1690);
     if (call.callGuest(8, kRpcBusy2267d0, kRpcChecked)) return;
 rpcChecked:
     call.leave(a0, 0x4f0000);
@@ -2611,7 +2613,7 @@ rpcChecked:
         if (call.checkpoint(32, kCollision)) return;
         goto collision;
     }
-    call.leave(a0, call.reg(s0) - 0x1690);
+    call.leave(a0, waits - 0x1690);
     goto sendNow;
 queueCaching:
     call.leave(s2, 0x480000);
@@ -2632,6 +2634,7 @@ queue:
         call.leave(a0, count);
         call.leave(a1, 0x80);
         call.leave(s0, 0);
+        waits = call.reg(s0);
     }
     if (wide(count) == 0x80ull)
     {
@@ -2685,12 +2688,13 @@ queue:
                 const uint32_t sndCommandBuffer3 = element<&GameData::gSndCommandBuffePtr>(a0Value4);
                 // type: sndCommandBuffer3 SndCommandBuffer
                 count3 = as<SndCommandBuffer>(sndCommandBuffer3)->count;
-                const uint32_t s0Value = call.reg(s0) + 1;
+                const uint32_t s0Value = waits + 1;
                 call.leave(v0, sndCommandBuffer3);
                 call.leave(v1, count3);
                 call.leave(a0, a0Value4);
                 call.leave(a1, 0x80);
                 call.leave(s0, s0Value);
+                waits = call.reg(s0);
             }
             if (wide(count3) != 0x80ull)
                 break;
@@ -2784,6 +2788,7 @@ continuePrinted:
         call.leave(a0, sndCommandBuffer5);
         call.leave(a1, gSndCommandReturnDef1);
         call.leave64(s0, savedS0);
+        waits = call.reg(s0);
         call.leave64(s1, savedS1);
         call.leave64(s2, savedS2);
         call.leave64(s3, savedS3);

@@ -628,6 +628,7 @@ TMB_ROUTINE(0x1d9900, "inputStopLgSmallActuatorEffect__Fi", calls, none)
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, s2 = 18, ra = 31
     };
     constexpr uint32_t kStopped = 0x1d9940;
+    uint32_t idTable = call.reg(s0); // what s0 holds (a resume re-enters here)
     if (call.from != kStopped)
     {
         call.open64(0x40, {{s1, 0x10}, {s0, 0}, {s2, 0x20}, {ra, 0x30}});
@@ -643,6 +644,7 @@ TMB_ROUTINE(0x1d9900, "inputStopLgSmallActuatorEffect__Fi", calls, none)
             call.leave(v1, v1Value);
             call.leave(a1, a1Value);
             call.leave(s0, s0Value);
+            idTable = call.reg(s0);
             call.leave64(s1, a0Value);
             call.leave(s2, s2Value);
         }
@@ -650,12 +652,13 @@ TMB_ROUTINE(0x1d9900, "inputStopLgSmallActuatorEffect__Fi", calls, none)
             return;
     }
     {
-        const uint32_t s0Value2 = call.reg(s0) + 4;
+        const uint32_t s0Value2 = idTable + 4;
         const uint64_t s1Value = call.reg64(s1);
         const uint32_t a1Value2 = call.reg(s2) + s0Value2;
         call.leave64(a0, s1Value);
         call.leave(a1, a1Value2);
         call.leave(s0, s0Value2);
+        idTable = call.reg(s0);
     }
     call.close64(0x40, {{ra, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
     call.jumpGuest(dru_kInputStopLgEffect);
@@ -766,6 +769,8 @@ TMB_ROUTINE(0x1d7188, "inputClearInputs__Fi", calls, none)
     {
         kMemset = 0x21d0b8, kCleared = 0x1d71cc
     };
+    uint32_t buffer = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t pad = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t ctlpadBufSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t ctlpadBuf2Saved = call.reg(s3); // what s3 holds (a resume re-enters here)
     if (call.from != kCleared)
@@ -786,7 +791,9 @@ TMB_ROUTINE(0x1d7188, "inputClearInputs__Fi", calls, none)
                 call.leave(a1, 0);
                 call.leave(a2, 0x20);
                 call.leave(s0, s0Value);
+                buffer = call.reg(s0);
                 call.leave64(s1, s1Value3);
+                pad = call.reg(s1);
                 call.leave(s2, ctlpadBuf);
                 call.leave(s3, ctlpadBuf2);
             }
@@ -796,13 +803,14 @@ TMB_ROUTINE(0x1d7188, "inputClearInputs__Fi", calls, none)
     }
     {
         const uint32_t v1Value = sym::padReady;
-        const uint32_t s1Value = call.reg(s1) << 2;
-        element<&GameBss::ctlpadBuf>(call.reg(s0) + 0x1) = static_cast<uint8_t>(ctlpadBufSaved);
-        element<&GameBss::ctlpadBuf>(call.reg(s0)) = static_cast<uint8_t>(ctlpadBuf2Saved);
+        const uint32_t s1Value = pad << 2;
+        element<&GameBss::ctlpadBuf>(buffer + 0x1) = static_cast<uint8_t>(ctlpadBufSaved);
+        element<&GameBss::ctlpadBuf>(buffer) = static_cast<uint8_t>(ctlpadBuf2Saved);
         const uint32_t s1Value2 = s1Value + sym::padReady;
         element<&GameBss::padReady>(s1Value2) = 0;
         call.leave(v1, v1Value);
         call.leave(s1, s1Value2);
+        pad = call.reg(s1);
     }
     call.close64(0x50, {{ra, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
 }
@@ -902,6 +910,7 @@ TMB_ROUTINE(0x1d9240, "inputLgInitForces__Fi", calls, none)
         kSetLgSmallActuatorEffect = 0x1d96a8, kSetLgLargeActuatorEffect = 0x1d9968,
         kSpringSet = 0x1d929c, kSpringStarted = 0x1d92a4, kCollisionSet = 0x1d92dc, kSmallSet = 0x1d9304
     };
+    uint32_t pad = call.reg(s1); // what s1 holds (a resume re-enters here)
     const auto value = [&](uint32_t address) { return call.read<uint32_t>(address); };
     switch (call.from)
     {
@@ -909,7 +918,8 @@ TMB_ROUTINE(0x1d9240, "inputLgInitForces__Fi", calls, none)
     {
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         call.move(s1, a0);
-        const uint32_t slot = call.reg(s1) << 2;
+        pad = call.reg(s1);
+        const uint32_t slot = pad << 2;
         call.leave(s0, slot);
         call.leave(t0, slot + sym::springSaturation);
         call.leave(v0, slot + sym::springOffset);
@@ -1062,6 +1072,8 @@ TMB_ROUTINE(0x1d7208, "inputUpdate__Fv", calls, none)
     {
         kInputUpdateState = 0x1d73e8, kUpdate1d78d0 = 0x1d78d0, kInputAnyKey = 0x1d8380, kSetActDirect205bb0 = 0x205bb0, kStateUpdated = 0x1d7288, kTimerDone = 0x1d72e0, kUpdated = 0x1d7324, kKeyChecked = 0x1d7360, kTimer = 0x1d72b8, kSlot = 0x1d7250, kPort = 0x1d7240, kKey = 0x1d7358
     };
+    uint32_t rowOffset = call.reg(s2); // what s2 holds (a resume re-enters here)
+    uint32_t offset = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -1122,16 +1134,18 @@ slot:
     if (call.callGuest(8, kInputUpdateState, kStateUpdated)) return;
 stateUpdated:
     call.leave(s3, call.reg(s4) + 1);
+    offset = call.reg(s3);
     call.leave(v0, 6);
     call.leave(v1, 0x670000);
     call.leave64(s2, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 6u));
+    rowOffset = call.reg(s2);
     {
         const uint32_t s6Value = 0x670000u - 0x2f0;
         // actDirect;
         const uint32_t v0Value3 = call.reg(s0) << 3;
         // actDuration;
         const uint32_t s0Value = v0Value3 + sym::actDuration.address;
-        const uint32_t s1Value = call.reg(s2) + s6Value;
+        const uint32_t s1Value = rowOffset + s6Value;
         call.leave(v1, sym::actDuration.address);
         call.leave(s0, s0Value);
         call.leave(s1, s1Value);
@@ -1151,7 +1165,7 @@ timer:
             element<&GameBss::actDirect>(call.reg(s1)) = 0;
             call.move(a0, s7);
             call.move(a1, s4);
-            call.leave(a2, call.reg(s2) + call.reg(s6));
+            call.leave(a2, rowOffset + call.reg(s6));
             if (call.callGuest(8, kSetActDirect205bb0, kTimerDone)) return;
         }
     }
@@ -1168,6 +1182,7 @@ timerDone:
     goto nextSlot;
 closed:
     call.leave(s3, call.reg(s4) + 1);
+    offset = call.reg(s3);
     call.move(s4, s3);
 nextSlot:
     call.leave(v0, static_cast<int64_t>(call.reg64(s4)) < 4);
@@ -1211,7 +1226,9 @@ updated:
         call.leave(s0, sym::keyInterval.address);
         call.leave(s1, s1Value2);
         call.leave(s2, sym::keyWasAlreadyDown.address);
+        rowOffset = call.reg(s2);
         call.leave(s3, 0);
+        offset = call.reg(s3);
         call.leave(s4, sym::keyInterval.address);
         call.leave(s5, 0);
         call.leave(s6, 0x12c);
@@ -1222,14 +1239,14 @@ key:
 keyChecked:
     if (call.reg64(v0) == 0)
     {
-        element<&GameBss::keyWasAlreadyDown>(call.reg(s2)) = 0;
+        element<&GameBss::keyWasAlreadyDown>(rowOffset) = 0;
     }
     else
     {
-        call.leave(v0, element<&GameBss::keyWasAlreadyDown>(call.reg(s2)));
+        call.leave(v0, element<&GameBss::keyWasAlreadyDown>(rowOffset));
         {
             const bool c = call.reg64(v0) == 0;
-            call.leave(v0, call.reg(s3) + call.reg(s4));
+            call.leave(v0, offset + call.reg(s4));
             if (!c)
             {
                 {
@@ -1253,16 +1270,18 @@ keyChecked:
 nextKey:
     {
         const uint32_t s5Value = call.reg(s5) + 1;
-        const uint32_t s2Value = call.reg(s2) + 4;
+        const uint32_t s2Value = rowOffset + 4;
         const uint32_t s1Value3 = call.reg(s1) + 4;
         const uint32_t s0Value2 = call.reg(s0) + 4;
         v0Value6 = static_cast<int64_t>(wide(s5Value)) < 8;
-        const uint32_t s3Value = call.reg(s3) + 4;
+        const uint32_t s3Value = offset + 4;
         call.leave(v0, v0Value6);
         call.leave(s0, s0Value2);
         call.leave(s1, s1Value3);
         call.leave(s2, s2Value);
+        rowOffset = call.reg(s2);
         call.leave(s3, s3Value);
+        offset = call.reg(s3);
         call.leave(s5, s5Value);
     }
     if (wide(v0Value6) != 0)

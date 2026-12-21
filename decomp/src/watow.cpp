@@ -57,6 +57,7 @@ TMB_ROUTINE(0x1b08f0, "InitWaterTowerAfter__10WaterTower", calls, none)
     {
         kHdReparentCsGrid = 0x1c89e8, kCsCreate = 0x1d4e58, kHierCsAddToCsList = 0x1d4eb8, kMathfRotMatrixRPH = 0x1db230, kMathfSetFVector = 0x1dc008, kAfterMathfSetFVector1 = 0x1b093c, kAfterMathfSetFVector2 = 0x1b0950, kAfterCsCreate = 0x1b0964, kAfterHierCsAddToCsList = 0x1b0974, kAfterMathfSetFVector3 = 0x1b0994, kAfterMathfSetFVector4 = 0x1b09ac, kAfterMathfRotMatrixRPH = 0x1b09bc
     };
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -99,27 +100,28 @@ TMB_ROUTINE(0x1b08f0, "InitWaterTowerAfter__10WaterTower", calls, none)
         as<WaterTower>(static_cast<uint32_t>(waterTower))->tipCorner = 0;
         call.leave(a0, a0Value2);
         call.leave64(s0, waterTower);
+        self = call.reg(s0);
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
 afterMathfSetFVector1:
-    call.leave(a0, call.reg(s0) + 0x50);
+    call.leave(a0, self + 0x50);
     f[12] = f[20];
     f[13] = f[20];
     f[14] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
 afterMathfSetFVector2:
-    call.leave(a0, as<WaterTower>(call.reg(s0))->cs);
+    call.leave(a0, as<WaterTower>(self)->cs);
     if (call.reg64(a0) == 0)
     {
          if (call.callGuest(8, kCsCreate, kAfterCsCreate)) return;
     afterCsCreate:
-        as<WaterTower>(call.reg(s0))->cs = call.reg(v0);
+        as<WaterTower>(self)->cs = call.reg(v0);
         if (call.reg64(v0) == 0)
             goto noCs;
         call.move(a0, v0);
         if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList)) return;
     afterHierCsAddToCsList:
-        call.leave(a0, as<WaterTower>(call.reg(s0))->cs);
+        call.leave(a0, as<WaterTower>(self)->cs);
     }
     {
         f[12] = 0xc5160000u;
@@ -132,7 +134,7 @@ afterMathfSetFVector2:
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3)) return;
 afterMathfSetFVector3:
     {
-        const uint32_t cs = as<WaterTower>(call.reg(s0))->cs;
+        const uint32_t cs = as<WaterTower>(self)->cs;
         f[12] = f[20];
         f[13] = f[12];
         f[14] = f[12];
@@ -142,7 +144,7 @@ afterMathfSetFVector3:
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4)) return;
 afterMathfSetFVector4:
     {
-        const uint32_t cs2 = as<WaterTower>(call.reg(s0))->cs;
+        const uint32_t cs2 = as<WaterTower>(self)->cs;
         const uint32_t a1Value = cs2 + 0x60;
         const uint32_t a0Value5 = cs2 + 0x20;
         call.leave(a0, a0Value5);
@@ -151,23 +153,24 @@ afterMathfSetFVector4:
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
 afterMathfRotMatrixRPH:
     {
-        const uint32_t hierCsPool = as<WaterTower>(call.reg(s0))->cs;
+        const uint32_t hierCsPool = as<WaterTower>(self)->cs;
         // type: hierCsPool HierCsPool
-        const uint32_t hier = as<WaterTower>(call.reg(s0))->hier;
+        const uint32_t hier = as<WaterTower>(self)->hier;
         as<HierCsPool>(hierCsPool)->drawMe = 1u;
         as<HierCsPool>(hierCsPool)->epNode = hier;
-        const uint32_t hierCsPool2 = as<WaterTower>(call.reg(s0))->cs;
+        const uint32_t hierCsPool2 = as<WaterTower>(self)->cs;
         // type: hierCsPool2 HierCsPool
         const uint64_t savedRa = as<WaterTowerInitWaterTowerAfterFrame>(call.sp())->savedRa;
         as<HierCsPool>(hierCsPool2)->collideMe = 1u;
         f[20] = as<WaterTowerInitWaterTowerAfterFrame>(call.sp())->savedF20;
-        const uint32_t cs3 = as<WaterTower>(call.reg(s0))->cs;
+        const uint32_t cs3 = as<WaterTower>(self)->cs;
         const uint64_t savedS0 = as<WaterTowerInitWaterTowerAfterFrame>(call.sp())->savedS0;
         call.leave(v0, hierCsPool2);
         call.leave(v1, hier);
         call.leave(a0, cs3);
         call.leave(a1, 1);
         call.leave64(s0, savedS0);
+        self = call.reg(s0);
         call.leave64(ra, savedRa);
     }
     call.leave(sp, call.sp() + 0x30);
@@ -484,14 +487,14 @@ afterMathfRotMatrixRPH:
     if (wide(tipSide) != 0)
     {
         f[1] = call.read<uint32_t>(0x4fa2e4); // 0.959931f
-        f[0] = as<HierCsPool>(call.reg(a0))->pitch;
+        f[0] = as<HierCsPool>(hierCsPool)->pitch;
     }
     else
     {
         // type: a0 HierCsPool
         call.leave(v0, as<WaterTower>(self)->tipCorner);
         f[1] = call.read<uint32_t>(0x4fa2e8); // 1.39626f
-        f[0] = as<HierCsPool>(call.reg(a0))->pitch;
+        f[0] = as<HierCsPool>(hierCsPool)->pitch;
         if (call.reg64(v0) != 0)
         {
             f[1] = call.read<uint32_t>(0x4fa2ec); // 0.610865f

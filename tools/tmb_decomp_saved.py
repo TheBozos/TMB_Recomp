@@ -30,6 +30,33 @@ def reg_tokens(r):
     return '|'.join(sorted(map(re.escape, names), key=len, reverse=True))
 
 
+def safe_helpers():
+    """The helpers taking `call` that never touch a callee-saved register, call out, open or close a frame: a mirror
+    stays true across them. Every definition of the name must qualify."""
+    seen, bad = set(), set()
+    files = glob.glob('decomp/src/*.cpp') + glob.glob('decomp/include/tmb/decomp/*.h')
+    for f in files:
+        t = open(f, encoding='utf-8').read()
+        for m in re.finditer(r'\b(\w+)\s*\(\s*(?:const\s+)?(?:tmb::decomp::)?Call\s*&\s*call\b[^)]*\)\s*\{', t):
+            name = m[1]
+            k, d = m.end(), 1
+            while k < len(t) and d:
+                d += t[k] == '{'
+                d -= t[k] == '}'
+                k += 1
+            body = t[m.end():k]
+            seen.add(name)
+            ok = not re.search(r'\bcall\.(?:callGuest|close\w*|open\w*|jump\w*|ret|checkpoint)\b|ctx->r\b|'
+                               r'[(,]\s*call\s*[,)]|\bsetup\(|\bafter\(', body)
+            for w in re.finditer(r'\bcall\.(?:leave|leave64|move|leaveQuad|leaveCopy)\(\s*(\w+)\s*,', body):
+                r = int(w[1]) if w[1].isdigit() else REGNO.get(w[1])
+                if r is None or r in SAVED or r == 29:
+                    ok = False
+            if not ok:
+                bad.add(name)
+    return seen - bad
+
+
 def process(path, stats):
     text = open(path, encoding='utf-8', newline='').read()
     lines = text.split('\n')
@@ -52,6 +79,7 @@ def process(path, stats):
         body = '\n'.join(lines[o:b])
         code = [l.split('//')[0] for l in lines]
         plain = re.sub(r'\b(?:(?:tmb::decomp::)?lifted::)?(?:ldl|ldr|sdl|sdr|lwl|lwr|swl|swr|ld128|st128)\(call,', '(', body)
+        plain = re.sub(r'(?<![\w.>:])(%s)\s*\(\s*call\s*([,)])' % SAFE_RE, r'\1(\2', plain) if SAFE_RE else plain
         if re.search(r'[(,]\s*call\s*[,)]', plain) or re.search(r'\[(?:=|&\s*\w|\w)[^\]]*\]\s*[({]', body) \
                 or 'ctx->r' in body:
             stats['bail'] += 1
@@ -61,6 +89,10 @@ def process(path, stats):
         cm = re.match(r'(\d+)', cls)
         own = cls[len(cm[1]):len(cm[1]) + int(cm[1])] if cm else None
         used = set(re.findall(r'(?<![\w.>:])[A-Za-z_]\w*\b', body))
+        hk = a - 1
+        while hk >= 0 and lines[hk].startswith('//'):
+            hk -= 1
+        header = ' '.join(l[2:].strip() for l in lines[hk + 1:a])
         decls = []
         for r in SAVED:
             toks = reg_tokens(r)
@@ -194,6 +226,20 @@ def process(path, stats):
                 cands.append('self')
             if len(facts) == 1:
                 cands.append(camel(next(iter(facts)).lstrip('_')))
+            # what the routine's comment says the register holds: `s1 the sound`, `s0 this`, `s2 "next point"`
+            names = [n for n, v in REGNO.items() if v == r and re.fullmatch(r'[a-z]\w', n)]
+            roles = set()
+            for n in names:
+                for rm in re.finditer(r'(?<![\w+*/-])%s(?: and [a-z]\w)? (this|the ((?:[a-z][a-z]+ ){0,2}[a-z][a-z]+)|"([a-z][a-z ]+)")(?=[,.;:)(]|$)' % n, header):
+                    if rm[1] == 'this':
+                        roles.add('self' if own else None)
+                    else:
+                        words = (rm[2] or rm[3]).split()
+                        if len(words) <= 3 and not set(words) & {'and', 'or', 'of', 'to', 'in', 'at', 'from', 'for', 'with', 'by', 'on', 'is'}:
+                            roles.add(words[0] + ''.join(x[:1].upper() + x[1:] for x in words[1:]))
+            roles.discard(None)
+            if len(roles) == 1:
+                cands.append(next(iter(roles)))
             fm = None if many else re.search(r'->(\w+)\)*$', wexpr) or re.search(r'::(\w+)>\([^()]*\)\)*$', wexpr)
             if fm:
                 cands.append(camel(fm[1]))
@@ -262,8 +308,11 @@ def process(path, stats):
     return changed
 
 
+SAFE_RE = ''
+
 if __name__ == '__main__':
     os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+    SAFE_RE = '|'.join(sorted(map(re.escape, safe_helpers()), key=len, reverse=True))
     files = sys.argv[1:] or sorted(glob.glob('decomp/src/*.cpp'))
     stats = {'many': 0, 'saved': 0, 'bail': 0, 'x_brace': 0, 'x_close': 0, 'x_name': 0}
     print('files', sum(process(f, stats) for f in files), stats)

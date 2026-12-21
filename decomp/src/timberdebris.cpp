@@ -364,6 +364,7 @@ TMB_ROUTINE(0x1897b8, "Init__12TimberDebrisP12Destructible", calls, none)
         kSkipped = 0x1897f0, kAttached = 0x18981c, kPlaced = 0x18983c, kTurned = 0x18984c, kShaped = 0x189878,
         kCentered = 0x189890, kReady = 0x189898
     };
+    uint32_t body = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t timberDebris = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t destructible = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t hierswitch2Saved = call.reg(s2); // what s2 holds (a resume re-enters here)
@@ -392,6 +393,7 @@ TMB_ROUTINE(0x1897b8, "Init__12TimberDebrisP12Destructible", calls, none)
                 call.leave64(s1, s1Value);
                 call.leave(s2, hierswitch2);
                 call.leave(s3, s3Value);
+                body = call.reg(s3);
                 call.leave(s4, 1);
             }
         }
@@ -447,7 +449,7 @@ TMB_ROUTINE(0x1897b8, "Init__12TimberDebrisP12Destructible", calls, none)
         f[13] = 0x41c80000; // 25
         call.leave(at, 0x42480000);
         f[14] = 0x42480000; // 50
-        as<TimberDebris>(call.reg(s3) - 0x10)->body[0].frame = call.reg(v0);
+        as<TimberDebris>(body - 0x10)->body[0].frame = call.reg(v0);
         if (call.callGuest(8, kInitCylindrical, kShaped))
             return;
         [[fallthrough]];

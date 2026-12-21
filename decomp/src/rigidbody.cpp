@@ -732,19 +732,21 @@ TMB_ROUTINE(0x1ed3e0, "applyWorldForce__9RigidBodyR8_fvectorT1", calls, none)
     };
     constexpr uint32_t kApplyWorldForce = 0x1ed3d0;
     constexpr uint32_t kForced = 0x1ed404, kArm = 0x1ed414, kCrossed = 0x1ed428, kAdded = 0x1ed43c;
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
         call.open64(0x60, {{s2, 0x40}, {s0, 0x20}, {s1, 0x30}, {ra, 0x50}});
         call.move(s2, a1);
         call.move(s0, a0);
+        self = call.reg(s0);
         call.move(s1, a2);
         if (call.callGuest(8, kApplyWorldForce, kForced))
             return;
         [[fallthrough]];
     case kForced:
         call.move(a1, s1);
-        call.leave(a2, call.reg(s0) + 0x40);
+        call.leave(a2, self + 0x40);
         call.leave(a0, call.sp());
         if (call.callGuest(8, kRigidbodySubVector, kArm))
             return;
@@ -758,7 +760,8 @@ TMB_ROUTINE(0x1ed3e0, "applyWorldForce__9RigidBodyR8_fvectorT1", calls, none)
             return;
         [[fallthrough]];
     case kCrossed:
-        call.leave(s0, call.reg(s0) + 0xe0);
+        call.leave(s0, self + 0xe0);
+        self = call.reg(s0);
         call.move(a2, s1);
         call.move(a0, s0);
         call.move(a1, a0);

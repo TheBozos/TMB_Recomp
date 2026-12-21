@@ -1074,6 +1074,7 @@ TMB_ROUTINE(0x1523c0, "init__10PedestrianP9_hierhead", calls, none)
                        kAddInteractive = 0x142d40;
     constexpr uint32_t kCreated = 0x1523f8, kListed = 0x152404, kLoop = 0x152410, kHandleGot = 0x152430,
                        kPaused = 0x152438, kAdded = 0x15245c;
+    uint32_t index = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t from = call.from;
     switch (from)
@@ -1096,6 +1097,7 @@ TMB_ROUTINE(0x1523c0, "init__10PedestrianP9_hierhead", calls, none)
                 call.leave(s0, s0Value);
                 call.leave64(s1, s1Value);
                 call.leave(s2, 0);
+                index = call.reg(s2);
                 call.leave64(s3, s3Value);
             }
         }
@@ -1136,7 +1138,8 @@ TMB_ROUTINE(0x1523c0, "init__10PedestrianP9_hierhead", calls, none)
                 call.move(a0, s0);
                 call.move(a3, s2);
                 call.leave(a2, (word >> 7) & 0x7ff);
-                call.leave(s2, call.reg(s2) + 1);
+                call.leave(s2, index + 1);
+                index = call.reg(s2);
                 call.leave(a1, word >> 18);
                 if (call.callGuest(8, kGetHandle, kHandleGot))
                     return;
@@ -1148,7 +1151,7 @@ TMB_ROUTINE(0x1523c0, "init__10PedestrianP9_hierhead", calls, none)
                 if (call.callGuest(8, kPause, kPaused))
                     return;
             }
-            const bool more = static_cast<int32_t>(call.reg(s2)) < 10;
+            const bool more = static_cast<int32_t>(index) < 10;
             call.leave(v0, more);
             call.leave(s0, call.reg(s0) + 0xc);
             if (!more)
@@ -1197,6 +1200,7 @@ TMB_ROUTINE(0x152c38, "init__Q214CorpseStrategy9AccessoryP9_hierheadR8_fvectorPA
     constexpr uint32_t kCreated = 0x152c74, kListed = 0x152c80, kPlaced = 0x152ca0, kTurned = 0x152cb0,
                        kNoded = 0x152cbc, kShaped = 0x152cec, kCentred = 0x152d00;
     constexpr uint32_t kFive = 0x40a00000;
+    uint32_t rigidBody = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t corpseAccessorySlot = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
     switch (call.from)
@@ -1217,6 +1221,7 @@ TMB_ROUTINE(0x152c38, "init__Q214CorpseStrategy9AccessoryP9_hierheadR8_fvectorPA
         call.leave(a0, cs);
         call.move(s2, a2);
         call.leave(s1, corpseAccessorySlot + 0x10);
+        rigidBody = call.reg(s1);
         if (cs != 0)
         {
             call.move(a1, s2);
@@ -1239,7 +1244,7 @@ TMB_ROUTINE(0x152c38, "init__Q214CorpseStrategy9AccessoryP9_hierheadR8_fvectorPA
     {
         const uint32_t cs = as<CorpseAccessorySlot>(corpseAccessorySlot)->cs;
         call.leave(v0, cs);
-        as<CorpseAccessorySlot>(call.reg(s1) - 0x10)->bodyFrame = cs;
+        as<CorpseAccessorySlot>(rigidBody - 0x10)->bodyFrame = cs;
         call.move(a1, s2);
         call.leave(a0, as<CorpseAccessorySlot>(corpseAccessorySlot)->cs + 0x10);
         if (call.callGuest(8, kCopyVector, kPlaced))
@@ -1420,6 +1425,7 @@ TMB_ROUTINE(0x152538, "init__Q214CorpseStrategy6CorpseP3_csff", calls, none)
         int reg;
         uint32_t offset;
     } kFloats[] = {{25, 0x68}, {24, 0x60}, {23, 0x58}, {22, 0x50}, {21, 0x48}, {20, 0x40}};
+    uint32_t nextPoint = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t hierCsPool = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t corpseSlot = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -1467,6 +1473,7 @@ TMB_ROUTINE(0x152538, "init__Q214CorpseStrategy6CorpseP3_csff", calls, none)
                 call.leave64(s0, s0Value);
                 call.leave64(s1, s1Value);
                 call.leave(s2, s2Value);
+                nextPoint = call.reg(s2);
             }
         }
         if (call.callGuest(8, kCopyVector, kPlaced))
@@ -1515,8 +1522,9 @@ TMB_ROUTINE(0x152538, "init__Q214CorpseStrategy6CorpseP3_csff", calls, none)
         [[fallthrough]];
     case kPoint0:
     {
-        const uint32_t to = call.reg(s2);
+        const uint32_t to = nextPoint;
         call.leave(s2, corpseSlot + 0x1d0);
+        nextPoint = call.reg(s2);
         if (setVector(to, f[20] ^ kSign, f[22], f[24], kPoint1))
             return;
         [[fallthrough]];
@@ -1525,28 +1533,31 @@ TMB_ROUTINE(0x152538, "init__Q214CorpseStrategy6CorpseP3_csff", calls, none)
     {
         const uint32_t x = f[20];
         f[20] = bozo::fsub(ctx, f[20], f[21]);
-        const uint32_t to = call.reg(s2);
+        const uint32_t to = nextPoint;
         call.leave(s2, corpseSlot + 0x1e0);
+        nextPoint = call.reg(s2);
         if (setVector(to, x, f[22], f[24], kPoint2))
             return;
         [[fallthrough]];
     }
     case kPoint2:
     {
-        const uint32_t to = call.reg(s2);
+        const uint32_t to = nextPoint;
         call.leave(s2, corpseSlot + 0x1f0);
+        nextPoint = call.reg(s2);
         if (setVector(to, f[20] ^ kSign, f[25], f[21], kPoint3))
             return;
         [[fallthrough]];
     }
     case kPoint3:
-        if (setVector(call.reg(s2), f[20], f[25], f[21], kPoint4))
+        if (setVector(nextPoint, f[20], f[25], f[21], kPoint4))
             return;
         [[fallthrough]];
     case kPoint4:
         call.leave(s2, corpseSlot + 0x200);
+        nextPoint = call.reg(s2);
         f[14] = bozo::fsub(ctx, f[24], f[21]);
-        if (setVector(call.reg(s2), f[23], f[25], f[14], kPoint5))
+        if (setVector(nextPoint, f[23], f[25], f[14], kPoint5))
             return;
         [[fallthrough]];
     case kPoint5:
@@ -2329,6 +2340,7 @@ TMB_ROUTINE(0x152ee8, "takeHit__14CorpseStrategyP8_fvectorii", calls, none)
     {
         kGetDbId = 0x10e0b8, kIsInteractiveAVehicle = 0x133e00, kCorpseInitFn = 0x152538, kCorpseTakeHit = 0x1526e8, kAccessoryInitFn = 0x152c38, kAccessoryTakeHit = 0x152d28, kPlayPedImpactSound = 0x17e5e8, kSoundPlayPickupSound = 0x186920, kVehicleRestoreHealth = 0x1ae0c8, kAnimationTransitionInto = 0x1bd530, kAnimationSetSpeed = 0x1be2e0, kMathfNormalize = 0x1da778, kMathfScaleVector = 0x1daf60, kMathfCopyVector = 0x1daf88, kMathfRandf = 0x1dc1d0, kTimerGetFieldCount = 0x1f6a48, kFoundCar = 0x152f44, kPushReversed = 0x152f88, kPushCopied = 0x152f98, kPositionCopied = 0x152fc8, kRaised = 0x152fdc, kMercyHealed = 0x15306c, kMercySound = 0x153078, kNoCarPush = 0x15308c, kNoCarPosition = 0x1530a4, kNoCarRaised = 0x1530b8, kPushNormalized = 0x1530e0, kAnimated = 0x153110, kDbId = 0x153120, kSpeedSet = 0x153148, kCorpseInit = 0x1531ac, kCorpseHit = 0x1531c0, kAccessoryInit = 0x153230, kAccessoryPoint = 0x153240, kAccessoryStrength = 0x153264, kAccessoryHit = 0x153278, kStamped = 0x153280, kDone = 0x153290
     };
+    uint32_t car = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t corpseStrategySaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t wordSaved = call.reg(s5); // what s5 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -2424,7 +2436,8 @@ foundCar:
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x2d00u));
     f[0] = 0;
     call.leave(s1, call.reg(a0) + call.reg(v0));
-    f[20] = as<Vehicle>(call.reg(s1))->speed;
+    car = call.reg(s1);
+    f[20] = as<Vehicle>(car)->speed;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
     call.move(a1, s0);
     if (bozo::fcond(ctx))
@@ -2480,14 +2493,14 @@ raised:
         f[0] = as<CorpseStrategyTakeHitFrame>(call.sp())->pushZ;
         goto raisePush;
     }
-    call.leave(a1, as<Vehicle>(call.reg(s1))->state);
+    call.leave(a1, as<Vehicle>(car)->state);
     call.leave(v0, 1);
     if (call.reg64(a1) != 1ull)
     {
         f[0] = as<CorpseStrategyTakeHitFrame>(call.sp())->pushZ;
         goto raisePush;
     }
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s1))->dead)));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(car)->dead)));
     if (call.reg64(v0) != 0)
     {
         f[0] = as<CorpseStrategyTakeHitFrame>(call.sp())->pushZ;

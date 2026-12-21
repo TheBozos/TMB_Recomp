@@ -115,6 +115,7 @@ TMB_ROUTINE(0x1294a0, "ElevatorSuckCar__8Elevatori", calls, none)
         kSmoothEasyIn = 0x1ee1c8, kEasedX = 0x129524, kEasedY = 0x129540
     };
     constexpr uint32_t kRate = 0x4f7cf8, kLimit = 0x4f7cfc;
+    uint32_t point = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
     const auto finish = [&] {
         call.close64(0, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
@@ -157,6 +158,7 @@ TMB_ROUTINE(0x1294a0, "ElevatorSuckCar__8Elevatori", calls, none)
         if (mode != 5)
         {
             call.leave(s0, slot << 4);
+            point = call.reg(s0);
             if (mode != 0x11)
             {
                 call.leave(v0, as<Vehicle>(call.reg(a2))->padDriveByte3);
@@ -174,6 +176,7 @@ TMB_ROUTINE(0x1294a0, "ElevatorSuckCar__8Elevatori", calls, none)
             f[13] = std::bit_cast<uint32_t>(as<FVector>(fVector)->x);
             f[15] = f[20];
             call.leave(s0, fVector);
+            point = call.reg(s0);
         }
         if (call.callGuest(8, kSmoothEasyIn, kEasedX))
             return;
@@ -186,7 +189,7 @@ TMB_ROUTINE(0x1294a0, "ElevatorSuckCar__8Elevatori", calls, none)
         f[15] = f[20];
         as<Vehicle>(call.reg(v0))->positionWord = f[0];
         f[12] = as<Vehicle>(call.reg(v0))->positionWord4;
-        f[13] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->y);
+        f[13] = std::bit_cast<uint32_t>(as<FVector>(point)->y);
         if (call.callGuest(8, kSmoothEasyIn, kEasedY))
             return;
         [[fallthrough]];

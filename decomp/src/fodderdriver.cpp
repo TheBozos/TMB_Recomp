@@ -1420,6 +1420,7 @@ TMB_ROUTINE(0x12bfc0, "updatePosition__12FodderDriverb", calls, none)
     {
         kGetDistFromPrev = 0x12cd80, kBoundFAngle = 0x1bffc8, kHdReparentCsGrid = 0x1c89e8, kMathfAddVector = 0x1daef0, kMathfScaleVector = 0x1daf60, kMathfCopyVector = 0x1daf88, kMathfRotMatrixH = 0x1db120, kSmoothEasyInTC = 0x1ee778, kTimerGetUpdateRate = 0x1f6a40, kRated = 0x12bff4, kYawBounded = 0x12c064, kRotated = 0x12c074, kEased = 0x12c0bc, kScaled = 0x12c0f0, kMoved = 0x12c104, kMeasured = 0x12c114, kCopied = 0x12c140, kReparented = 0x12c148
     };
+    uint32_t controls = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t fodderDriverSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -1464,6 +1465,7 @@ TMB_ROUTINE(0x12bfc0, "updatePosition__12FodderDriverb", calls, none)
         fodderDriverSaved = call.reg(s1);
         call.leave(s2, s2Value);
         call.leave(s3, s3Value);
+        controls = call.reg(s3);
     }
     if (call.callGuest(8, kTimerGetUpdateRate, kRated)) return;
 rated:
@@ -1476,7 +1478,7 @@ rated:
     }
 divide:
     bozo::div(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0));
-    call.leave(v0, as<Vehicle>(call.reg(s3) - 0x584)->padDriveByte5);
+    call.leave(v0, as<Vehicle>(controls - 0x584)->padDriveByte5);
     call.leave64(v1, ctx->lo);
     f[20] = call.reg(v1);
     f[20] = bozo::ps2f::fromInt(f[20]);
@@ -1486,7 +1488,7 @@ divide:
     }
     else
     {
-        call.leave(v0, as<Vehicle>(call.reg(s3) - 0x584)->padDriveByte6);
+        call.leave(v0, as<Vehicle>(controls - 0x584)->padDriveByte6);
         if (call.reg64(v0) == 0)
         {
             as<Vehicle>(call.reg(s0) - 0x10)->angularStepWord8 = 0;
@@ -1529,10 +1531,10 @@ straight:
     f[12] = as<Vehicle>(call.reg(s0) - 0x10)->speed;
 speed:
     as<Vehicle>(call.reg(s0) - 0x10)->lastSpeed = f[12];
-    call.leave(v0, as<Vehicle>(call.reg(s3) - 0x584)->padDriveByte4);
+    call.leave(v0, as<Vehicle>(controls - 0x584)->padDriveByte4);
     if (call.reg64(v0) == 0)
     {
-        call.leave(v0, as<Vehicle>(call.reg(s3) - 0x584)->padDriveByte);
+        call.leave(v0, as<Vehicle>(controls - 0x584)->padDriveByte);
         if (call.reg64(v0) == 0)
             goto coast;
         f[13] = as<Vehicle>(call.reg(s2) - 0x300)->topSpeed;
@@ -1643,6 +1645,7 @@ TMB_ROUTINE(0x12c180, "updateSteering__12FodderDriver", calls, none)
     {
         kReattach = 0x12c540, kNextSegment = 0x12c5a0, kGetClosestCarInPath = 0x12c790, kIsThreeWayIntersectionClear = 0x12c958, kIsFourWayIntersectionClear = 0x12cb50, kVectorCrossUp = 0x12cd10, kGetHalfLaneWidth = 0x12cd30, kGetDistFromPrev = 0x12cd80, kMathfDotProduct = 0x1da710, kMathfNormalize = 0x1da778, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kMathfScaleVector = 0x1daf60, kMeasured = 0x12c1b0, kNextSegmentTaken = 0x12c1f4, kScaled = 0x12c208, kAhead = 0x12c218, kAimed = 0x12c22c, kNormalized = 0x12c238, kSide = 0x12c25c, kClosest = 0x12c2a0, kFacing = 0x12c2ec, kCrossed = 0x12c378, kTurn = 0x12c384, kHalfLane = 0x12c394, kThreeWay = 0x12c444, kReattachedThree = 0x12c454, kFourWay = 0x12c4ac, kReattachedFour = 0x12c4bc
     };
+    uint32_t controls = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t fodderDriverSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -1755,6 +1758,7 @@ normalized:
         call.leave(v0, v0Value);
         call.leave(v1, vehicle2);
         call.leave(s2, s2Value);
+        controls = call.reg(s2);
     }
     // type: s2 Vehicle 0x584
     if (wide(v0Value) != 0)
@@ -1775,7 +1779,7 @@ side:
     call.leave(v0, 1);
     if (bozo::fcond(ctx))
     {
-        as<Vehicle>(call.reg(s2) - 0x584)->padDriveByte6 = 1u;
+        as<Vehicle>(controls - 0x584)->padDriveByte6 = 1u;
     }
     else
     {
@@ -1785,7 +1789,7 @@ side:
         call.move(a0, s1);
         if (!bozo::fcond(ctx))
             goto findClosest;
-        as<Vehicle>(call.reg(s2) - 0x584)->padDriveByte5 = call.reg(v0);
+        as<Vehicle>(controls - 0x584)->padDriveByte5 = call.reg(v0);
     }
     call.move(a0, s1);
 findClosest:
@@ -1836,18 +1840,18 @@ closest:
         bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
         if (!bozo::fcond(ctx))
         {
-            as<Vehicle>(call.reg(s2) - 0x584)->padDriveByte4 = call.reg(v0);
+            as<Vehicle>(controls - 0x584)->padDriveByte4 = call.reg(v0);
             goto restore;
         }
         f[0] = call.read<uint32_t>(0x4f7e7c); // -0.7f
         bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
         if (!bozo::fcond(ctx))
         {
-            as<Vehicle>(call.reg(s2) - 0x584)->padDriveByte4 = call.reg(v0);
+            as<Vehicle>(controls - 0x584)->padDriveByte4 = call.reg(v0);
             goto restore;
         }
-        as<Vehicle>(call.reg(s2) - 0x584)->padDriveByte6 = call.reg(v0);
-        as<Vehicle>(call.reg(s2) - 0x584)->padDriveByte2 = call.reg(v0);
+        as<Vehicle>(controls - 0x584)->padDriveByte6 = call.reg(v0);
+        as<Vehicle>(controls - 0x584)->padDriveByte2 = call.reg(v0);
         goto restore;
     }
     call.leave(v1, as<FodderDriver>(fodderDriverSaved)->attachedPoint);
@@ -2010,11 +2014,11 @@ brakeOn:
     call.leave(v0, 1);
 setBrake:
     // type: s2 Vehicle 0x584
-    as<Vehicle>(call.reg(s2) - 0x584)->padDriveByte4 = call.reg(v0);
+    as<Vehicle>(controls - 0x584)->padDriveByte4 = call.reg(v0);
     goto restore;
 setGas:
     // type: s2 Vehicle 0x584
-    as<Vehicle>(call.reg(s2) - 0x584)->padDriveByte = call.reg(v0);
+    as<Vehicle>(controls - 0x584)->padDriveByte = call.reg(v0);
 restore:
     call.leave64(ra, as<FodderDriverUpdateSteeringFrame>(call.sp())->savedRa);
 done:

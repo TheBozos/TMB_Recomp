@@ -707,6 +707,7 @@ TMB_ROUTINE(0x12da30, "updateTrainWreck__7Freeway", calls, none)
     {
         kBlowDebris = 0x10de38, kBridgeDust = 0x12df20, kGetCarPos = 0x12ea00, kPopCar = 0x12ea18, kPlayDestructibleSound = 0x185f90, kAnimationGetHandle = 0x1bdc20, kAnimationStart = 0x1bde30, kAnimationGetCurrentFrame = 0x1be048, kAnimationPause = 0x1be190, kHierSetSwitch = 0x1d4ff8, kParticleCreateFx = 0x1e6610, kAfterAnimationGetHandle1 = 0x12da80, kAfterAnimationGetHandle2 = 0x12da94, kAfterBridgeDust1 = 0x12dab4, kAfterBlowDebris = 0x12dae8, kAfterBridgeDust2 = 0x12db20, kAfterHierSetSwitch = 0x12db2c, kAfterAnimationStart1 = 0x12db38, kAfterPlayDestructibleSound = 0x12db50, kAfterAnimationGetCurrentFrame1 = 0x12db70, kAfterParticleCreateFx1 = 0x12dbb8, kAfterAnimationGetCurrentFrame2 = 0x12dbf0, kAfterAnimationGetCurrentFrame3 = 0x12dcfc, kAfterAnimationGetHandle3 = 0x12dd1c, kAfterAnimationPause = 0x12dd80, kAfterAnimationStart2 = 0x12dd8c, kAfterAnimationGetCurrentFrame4 = 0x12dd9c, kAfterGetCarPos1 = 0x12de04, kAfterParticleCreateFx2 = 0x12de20, kAfterPopCar1 = 0x12de44, kAfterGetCarPos2 = 0x12de74, kAfterParticleCreateFx3 = 0x12de90, kAfterPopCar2 = 0x12deb4, kNextChunk = 0x12db88, kNextTrainWindow = 0x12dbe8, kNextCar = 0x12ddd8, kNextTrain = 0x12dce8
     };
+    uint32_t train = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t self = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -882,6 +883,7 @@ stepDone:
 chunks:
     call.move(a0, s1);
     call.leave(s2, 5);
+    train = call.reg(s2);
     if (call.callGuest(8, kAnimationGetCurrentFrame, kAfterAnimationGetCurrentFrame1)) return;
 afterAnimationGetCurrentFrame1:
     {
@@ -916,7 +918,8 @@ nextChunk:
     afterParticleCreateFx1:
         // type: s3 Freeway
         call.leave(s0, call.reg(s0) + 0x10);
-        call.leave(s2, call.reg(s2) - 0x1);
+        call.leave(s2, train - 0x1);
+        train = call.reg(s2);
         call.leave(s1, call.reg(s1) + 4);
         if (static_cast<int64_t>(call.reg64(s2)) < 0)
             break;
@@ -939,6 +942,7 @@ nextChunk:
         call.leave(s0, trainHandles);
         call.leave(s1, s1Value3);
         call.leave(s2, 1);
+        train = call.reg(s2);
     }
 nextTrainWindow:
     call.move(a0, s0);
@@ -966,7 +970,7 @@ windowChecked:
         const uint32_t trainInWindow = as<Freeway>(self)->trainInWindow;
         const uint32_t s1Value4 = call.reg(s1) + 8;
         const uint32_t s0Value3 = call.reg(s0) + 0xc;
-        s2Value = call.reg(s2) - 0x1;
+        s2Value = train - 0x1;
         const uint64_t v0Value3 = wide(trainInWindow) | call.reg64(v1);
         const uint32_t trainInWindow2 = 0 < v0Value3;
         as<Freeway>(self)->trainInWindow = trainInWindow2;
@@ -974,6 +978,7 @@ windowChecked:
         call.leave(s0, s0Value3);
         call.leave(s1, s1Value4);
         call.leave(s2, s2Value);
+        train = call.reg(s2);
     }
     if (static_cast<int64_t>(wide(s2Value)) >= 0)
     {
@@ -1021,6 +1026,7 @@ wrecked:
         call.leave64(a1, a1Value5);
         call.leave(a2, 0x4e5260u);
         call.leave(s2, 0);
+        train = call.reg(s2);
     }
     {
         const uint32_t trainFlags2 = self + 0x18;
@@ -1032,7 +1038,7 @@ wrecked:
 nextTrain:
     call.leave(v0, 0xc);
     ctx->lo = call.reg64(v1);
-    call.leave64(s0, bozo::madd(ctx->hi, ctx->lo, call.reg(s2), 0xcu));
+    call.leave64(s0, bozo::madd(ctx->hi, ctx->lo, train, 0xcu));
     call.move(a0, s0);
     if (call.callGuest(8, kAnimationGetCurrentFrame, kAfterAnimationGetCurrentFrame3)) return;
 afterAnimationGetCurrentFrame3:
@@ -1049,7 +1055,7 @@ afterAnimationGetHandle3:
     {
         const uint32_t trainFlags = as<FreewayUpdateTrainWreckFrame>(call.sp())->trainFlags;
         // type: trainFlags Freeway 0x18
-        const uint32_t v0Value5 = call.reg(s2) << 2;
+        const uint32_t v0Value5 = train << 2;
         const uint32_t s1Value5 = trainFlags + v0Value5;
         trainHeld = element<&Freeway::trainHeld>(s1Value5);
         call.leave(v0, 0x4e0000);
@@ -1060,7 +1066,7 @@ afterAnimationGetHandle3:
     if (wide(trainHeld) != 0)
     {
         {
-            const uint32_t v1Value2 = call.reg(s2) << 3;
+            const uint32_t v1Value2 = train << 3;
             const uint32_t a0Value2 = 0x4e0000u + 0x5298;
             const uint32_t v1Value3 = v1Value2 + a0Value2;
             f[0] = element<&GameConst::s_trainsStartEnd>(v1Value3);
@@ -1069,7 +1075,7 @@ afterAnimationGetHandle3:
             call.leave(a0, a0Value2);
         }
         bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[20]));
-        call.leave(v0, call.reg(s2) << 3);
+        call.leave(v0, train << 3);
         if (!bozo::fcond(ctx))
             goto trainNext;
         {
@@ -1083,7 +1089,7 @@ afterAnimationGetHandle3:
         call.move(a0, s0);
         if (!bozo::fcond(ctx))
             goto trainNext;
-        call.leave(s6, call.reg(s2) + 1);
+        call.leave(s6, train + 1);
         if (call.callGuest(8, kAnimationPause, kAfterAnimationPause)) return;
     afterAnimationPause:
         call.move(a0, s0);
@@ -1099,11 +1105,11 @@ afterAnimationGetCurrentFrame4:
     f[1] = 0;
     f[20] = f[0];
     bozo::fcompare(ctx, bozo::ps2f::eq(f[20], f[1]));
-    call.leave(s6, call.reg(s2) + 1);
+    call.leave(s6, train + 1);
     if (bozo::fcond(ctx))
         goto trainAdvance;
     {
-        const uint32_t carTableOffset = call.reg(s2) << 4;
+        const uint32_t carTableOffset = train << 4;
         const uint32_t s4Value = call.sp() + offsetof(FreewayUpdateTrainWreckFrame, puffFrames);
         as<FreewayUpdateTrainWreckFrame>(call.sp())->carTableOffset = carTableOffset;
         const uint32_t s7Value = call.sp() + offsetof(FreewayUpdateTrainWreckFrame, popFrames);
@@ -1200,11 +1206,13 @@ carDone:
         goto nextCar;
     }
     call.move(s2, s6);
+    train = call.reg(s2);
     goto trainCheck;
 trainNext:
-    call.leave(s6, call.reg(s2) + 1);
+    call.leave(s6, train + 1);
 trainAdvance:
     call.move(s2, s6);
+    train = call.reg(s2);
 trainCheck:
     call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < 2);
     call.leave(v1, as<FreewayUpdateTrainWreckFrame>(call.sp())->trainHandles);
@@ -1230,6 +1238,7 @@ done:
         call.leave64(s0, savedS0);
         call.leave64(s1, savedS1);
         call.leave64(s2, savedS2);
+        train = call.reg(s2);
         call.leave64(s3, savedS3);
         call.leave64(s4, savedS4);
         call.leave64(s5, savedS5);

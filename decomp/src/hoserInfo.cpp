@@ -303,6 +303,7 @@ TMB_ROUTINE(0x1d5db8, "hoserAddBookmark__FP9HoserInfoPA3_fP8_fvector", calls, no
     {
         kHoserFindFreeBookmark = 0x1d5d78, kMathfCopyVector = 0x1daf88, kMathfCopyMatrix = 0x1daff8, kFound = 0x1d5de0, kPositionCopied = 0x1d5e60, kMatrixCopied = 0x1d5e6c
     };
+    uint32_t index = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t hoserInfo = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -333,6 +334,7 @@ TMB_ROUTINE(0x1d5db8, "hoserAddBookmark__FP9HoserInfoPA3_fP8_fvector", calls, no
     if (call.callGuest(8, kHoserFindFreeBookmark, kFound)) return;
 found:
     call.move(s2, v0);
+    index = call.reg(s2);
     call.leave(t0, 0x60);
     if (static_cast<int64_t>(call.reg64(s2)) >= 0)
     {
@@ -355,10 +357,10 @@ found:
             call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, next, 0x60u));
             call.leave(v0, call.reg(v1) + hoserInfo);
             // type: v0 HoserBookmark -0x80
-            as<HoserBookmark>(call.reg(v0) + 0x80)->prev = call.reg(s2);
+            as<HoserBookmark>(call.reg(v0) + 0x80)->prev = index;
         }
         call.leave(v1, as<HoserInfo>(hoserInfo)->currentBookmark);
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s2), 0x60u));
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, index, 0x60u));
         call.leave(a3, sdata->nextBookmark);
         call.move(a1, s0);
         call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), 0x60u));
@@ -369,7 +371,7 @@ found:
             const uint32_t s0Value2 = hoserInfo + s0Value;
             const uint32_t hoserBookmark3 = call.reg(a0) + hoserInfo;
             // type: hoserBookmark3 HoserBookmark -0x80
-            as<HoserBookmark>(hoserBookmark3 + 0x80)->next = call.reg(s2);
+            as<HoserBookmark>(hoserBookmark3 + 0x80)->next = index;
             const uint32_t a0Value = s0Value2 + 0x50;
             const uint32_t currentBookmark = as<HoserInfo>(hoserInfo)->currentBookmark;
             as<HoserBookmark>(hoserBookmark2 + 0x80)->used = 1u;
@@ -389,7 +391,7 @@ found:
     matrixCopied:
         {
             const uint32_t bookmarkCount = as<HoserInfo>(hoserInfo)->bookmarkCount;
-            as<HoserInfo>(hoserInfo)->currentBookmark = call.reg(s2);
+            as<HoserInfo>(hoserInfo)->currentBookmark = index;
             const uint32_t bookmarkCount2 = bookmarkCount + 1;
             as<HoserInfo>(hoserInfo)->bookmarkCount = bookmarkCount2;
         }
@@ -648,6 +650,7 @@ TMB_ROUTINE(0x1d60d0, "hoserClosestBookmark__FP9HoserInfoP8_fvector", calls, non
     {
         kMathfDist3 = 0x1dba40, kMeasured = 0x1d612c, kBookmark = 0x1d6118
     };
+    uint32_t bestIndex = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t hoserBookmark = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -679,6 +682,7 @@ TMB_ROUTINE(0x1d60d0, "hoserClosestBookmark__FP9HoserInfoP8_fvector", calls, non
             call.leave(s2, 0);
             call.leave64(s3, s3Value);
             call.leave(s4, 0xffffffffu);
+            bestIndex = call.reg(s4);
             call.leave64(s5, s5Value);
             call.leave(s6, 0xffffffffu);
         }
@@ -700,6 +704,7 @@ bookmark:
         }
         f[20] = f[0];
         call.move(s4, s2);
+        bestIndex = call.reg(s4);
     }
     call.leave(s2, call.reg(s2) + 1);
 advance:
@@ -720,7 +725,7 @@ advance:
     call.leave(v0, 0xffffffff);
     if (call.reg64(s4) != 0xffffffffffffffffull)
     {
-        as<HoserInfo>(call.reg(s3))->currentBookmark = call.reg(s4);
+        as<HoserInfo>(call.reg(s3))->currentBookmark = bestIndex;
         goto done;
     }
 done:
@@ -742,6 +747,7 @@ done:
         call.leave64(s2, savedS2);
         call.leave64(s3, savedS3);
         call.leave64(s4, savedS4);
+        bestIndex = call.reg(s4);
         call.leave64(s5, savedS5);
         call.leave64(s6, savedS6);
         call.leave64(ra, savedRa);

@@ -320,13 +320,17 @@ TMB_ROUTINE(0x15a3a0, "updateAll__11RigidDebris", calls, none)
 {
     using namespace drr_r;
     constexpr uint32_t kLoop = 0x15a3c8, kUpdated = 0x15a3e0, kUpdate = 0x15afe8;
+    uint32_t nextRecord = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t recordsLeft = call.reg(s1); // what s1 holds (a resume re-enters here)
     bool next = call.from == kUpdated;
     if (call.from == 0)
     {
         call.open64(0x40, {{s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x30}});
         call.leave(s2, 1);
         call.leave(s1, drr_kRecords);
+        recordsLeft = call.reg(s1);
         call.leave(s0, drr_kPool);
+        nextRecord = call.reg(s0);
         call.leave(v0, call.read<uint32_t>(drr_kPool + 0x8));
     }
     else if (call.from != kLoop && !next)
@@ -336,16 +340,18 @@ TMB_ROUTINE(0x15a3a0, "updateAll__11RigidDebris", calls, none)
         if (!next)
         {
             call.move(a0, s0);
-            call.leave(s1, call.reg(s1) - 1);
+            call.leave(s1, recordsLeft - 1);
+            recordsLeft = call.reg(s1);
             const bool live = call.reg64(v0) == call.reg64(s2);
-            call.leave(s0, call.reg(s0) + drr_kRecord);
+            call.leave(s0, nextRecord + drr_kRecord);
+            nextRecord = call.reg(s0);
             if (live && call.callGuest(8, kUpdate, kUpdated))
                 return;
         }
         next = false;
-        if (call.reg(s1) == 0)
+        if (recordsLeft == 0)
             break;
-        call.leave(v0, element<&GameData::rigidDebris_rigidDebris>(call.reg(s0) + 0x8));
+        call.leave(v0, element<&GameData::rigidDebris_rigidDebris>(nextRecord + 0x8));
         if (call.checkpoint(32, kLoop))
             return;
     }
@@ -1133,6 +1139,7 @@ TMB_ROUTINE(0x159ce0, "takeHit__11RigidDebrisP12DestructiblefP8_fvectorP10TakeHi
         kFound = 0x159d20, kCreated = 0x159d48, kInitialised = 0x159d58, kHit = 0x159d6c, kPlaced = 0x159db0,
         kTurned = 0x159dc0, kDestroyed = 0x159dc8
     };
+    uint32_t record = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t fvector = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
@@ -1176,6 +1183,7 @@ TMB_ROUTINE(0x159ce0, "takeHit__11RigidDebrisP12DestructiblefP8_fvectorP10TakeHi
         const uint32_t hitter = std::bit_cast<uint32_t>(as<FVector>(fvector)->y);
         call.leave(v1, hitter);
         call.move(s0, v0);
+        record = call.reg(s0);
         if (hitter == 0)
             goto restore;
         const int32_t health = std::bit_cast<int32_t>(as<Destructible>(self)->health);
@@ -1191,6 +1199,7 @@ TMB_ROUTINE(0x159ce0, "takeHit__11RigidDebrisP12DestructiblefP8_fvectorP10TakeHi
         [[fallthrough]];
     case kCreated:
         call.move(s0, v0);
+        record = call.reg(s0);
         call.move(a1, s1);
         call.move(a0, s0);
         if (call.callGuest(8, kInitFromDestructible, kInitialised))
@@ -1217,7 +1226,7 @@ TMB_ROUTINE(0x159ce0, "takeHit__11RigidDebrisP12DestructiblefP8_fvectorP10TakeHi
         if (call.reg64(s0) == 0)
             break;
         {
-            const uint32_t cs = as<RigidDebris>(call.reg(s0))->cs;
+            const uint32_t cs = as<RigidDebris>(record)->cs;
             const uint32_t a0Value3 = self + 0x20;
             const uint32_t a1Value2 = cs + 0x10;
             call.leave(a0, a0Value3);
@@ -1228,7 +1237,7 @@ TMB_ROUTINE(0x159ce0, "takeHit__11RigidDebrisP12DestructiblefP8_fvectorP10TakeHi
         [[fallthrough]];
     case kPlaced:
         {
-            const uint32_t cs2 = as<RigidDebris>(call.reg(s0))->cs;
+            const uint32_t cs2 = as<RigidDebris>(record)->cs;
             const uint32_t a1Value3 = self + 0x30;
             const uint32_t a0Value4 = cs2 + 0x20;
             call.leave(a0, a0Value4);

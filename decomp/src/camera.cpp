@@ -443,6 +443,7 @@ TMB_ROUTINE(0x113050, "SetCameraToFollowVehicle__6CameraiP7VehicleP3_cs", calls,
     };
     constexpr uint32_t kMinusOne = 0xbf800000, kOne = 0x3f800000;
     constexpr uint32_t kF21 = 0x78, kF20 = 0x70;
+    uint32_t cameraBlock = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t camera = call.reg(s3); // what s3 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -495,6 +496,7 @@ TMB_ROUTINE(0x113050, "SetCameraToFollowVehicle__6CameraiP7VehicleP3_cs", calls,
             call.leave(v0, v0Value);
             call.leave(a0, a0Value);
             call.leave(s0, s0Value);
+            cameraBlock = call.reg(s0);
             call.leave(s2, 1);
         }
         if (call.callGuest(8, kSetFVector, kUp))
@@ -503,7 +505,7 @@ TMB_ROUTINE(0x113050, "SetCameraToFollowVehicle__6CameraiP7VehicleP3_cs", calls,
     }
     case kUp:
         f[12] = f[21];
-        call.leave(a0, call.reg(s0) + 0x80);
+        call.leave(a0, cameraBlock + 0x80);
         f[13] = f[20];
         f[14] = f[20];
         if (call.callGuest(8, kSetFVector, kLeft))
@@ -512,7 +514,7 @@ TMB_ROUTINE(0x113050, "SetCameraToFollowVehicle__6CameraiP7VehicleP3_cs", calls,
     case kLeft:
         call.leave(at, kOne);
         f[12] = kOne;
-        call.leave(a0, call.reg(s0) + 0x90);
+        call.leave(a0, cameraBlock + 0x90);
         f[13] = f[20];
         f[14] = f[20];
         if (call.callGuest(8, kSetFVector, kRight))
@@ -794,6 +796,7 @@ TMB_ROUTINE(0x113180, "SetCameraPOV__6Camerai10_cameraPOV", calls, none)
     {
         kMathfCopyVector = 0x1daf88, kMathfSetFVector = 0x1dc008, kViewGetScreenDisplay = 0x1fe510, kSqrtf = 0x2142d0, kLayoutFull = 0x1131e0, kLayoutTwo = 0x1132a0, kLayoutOther = 0x1132fc, kTargetCopied = 0x113370, kVectorCleared = 0x113410, kRooted = 0x113450
     };
+    uint32_t self = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t camFullPov = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -838,6 +841,7 @@ TMB_ROUTINE(0x113180, "SetCameraPOV__6Camerai10_cameraPOV", calls, none)
             call.leave(s1, 0);
             call.leave64(s2, s2Value);
             call.leave64(s4, s4Value);
+            self = call.reg(s4);
             call.leave(s5, s5Value);
             call.leave64(s6, s6Value);
             call.leave(s7, s5Value);
@@ -1038,10 +1042,10 @@ pairChosen:
 setTarget:
     {
         f[0] = call.read<uint32_t>(0x4f7684); // 0.001f
-        const uint32_t v0Value3 = call.reg(s4) + call.reg(s5);
+        const uint32_t v0Value3 = self + call.reg(s5);
         const uint32_t a0Value2 = call.reg(s3) + 0x4220;
         element<&Camera::lookEaseRate>(v0Value3 + 0x4320) = f[0];
-        const uint32_t a0Value3 = call.reg(s4) + a0Value2;
+        const uint32_t a0Value3 = self + a0Value2;
         const uint32_t a1Value2 = call.reg(s0) + 0x1d0;
         call.leave(v0, v0Value3);
         call.leave(a0, a0Value3);
@@ -1060,7 +1064,7 @@ noVehicle:
         call.leave(s3, s3Value);
     }
 applyPair:
-    call.leave(v0, call.reg(s4) + call.reg(s5));
+    call.leave(v0, self + call.reg(s5));
     if (call.reg64(s1) != 0)
     {
         // type: s1 CamFullPov
@@ -1075,7 +1079,7 @@ applyPair:
         call.leave(v0, as<Vehicle>(call.reg(s0))->sweetToothArmed);
         {
             const bool c = call.reg64(v0) == 0;
-            call.leave(v0, call.reg(s4) + 0x42d0);
+            call.leave(v0, self + 0x42d0);
             if (c)
                 goto clearVector;
         }
@@ -1093,7 +1097,7 @@ applyPair:
         if (call.reg64(s2) == 4ull)
             goto clearVector;
         {
-            const uint32_t v0Value6 = call.reg(s4) + 0x4300;
+            const uint32_t v0Value6 = self + 0x4300;
             f[1] = 0x41200000u;
             const uint32_t v0Value7 = v0Value6 + call.reg(s7);
             // type: v0Value7 Camera 0x4300
@@ -1108,7 +1112,7 @@ clearVector:
     {
         f[20] = 0;
         const uint32_t a0Value4 = call.reg(s3) + 0x4260;
-        const uint32_t a0Value5 = call.reg(s4) + a0Value4;
+        const uint32_t a0Value5 = self + a0Value4;
         f[12] = f[20];
         f[13] = f[20];
         f[14] = f[20];
@@ -1116,11 +1120,11 @@ clearVector:
     }
     if (call.callGuest(8, kMathfSetFVector, kVectorCleared)) return;
 vectorCleared:
-    call.leave(v0, call.reg(s4) + call.reg(s5));
+    call.leave(v0, self + call.reg(s5));
     if (static_cast<int64_t>(call.reg64(s2)) > 0)
     {
         {
-            v1Value2 = call.reg(s4) + 0x42e0;
+            v1Value2 = self + 0x42e0;
             const uint64_t v0Value8 = call.reg64(v0);
             f[1] = element<&Camera::wantedOffsetY>(call.reg(v0) + 0x42d0);
             f[0] = element<&Camera::wantedOffsetZ>(static_cast<uint32_t>(v0Value8) + 0x4300);
@@ -1139,7 +1143,7 @@ vectorCleared:
         }
     rooted:
         {
-            const uint32_t v1Value3 = call.reg(s4) + call.reg(s7);
+            const uint32_t v1Value3 = self + call.reg(s7);
             element<&Camera::chaseRange>(call.reg(s0)) = f[0];
             const uint32_t cs = element<&Camera::cs>(v1Value3 + 0x42a0);
             as<HierCsPool>(cs)->roll = f[20];
@@ -1155,7 +1159,7 @@ vectorCleared:
     }
     if (wide(v0Value10) == 0)
     {
-        const uint32_t camera = call.reg(s4) + call.reg(s5);
+        const uint32_t camera = self + call.reg(s5);
         // type: camera Camera
         f[1] = element<&Camera::wantedOffsetY>(camera + 0x42d0);
         // type: camera Camera
@@ -1183,6 +1187,7 @@ vectorCleared:
         call.leave64(s2, savedS2);
         call.leave64(s3, savedS3);
         call.leave64(s4, savedS4);
+        self = call.reg(s4);
         call.leave64(s5, savedS5);
         call.leave64(s6, savedS6);
         call.leave64(s7, savedS7);
@@ -1440,6 +1445,7 @@ TMB_ROUTINE(0x114ad0, "SetCameraOffsets__6Cameraiffffff", calls, none)
     {
         kSetCameraPOV = 0x113180, kViewGetScreenDisplay = 0x1fe510, kLayoutFull = 0x114b3c, kLayoutTwo = 0x114c0c, kLayoutOther = 0x114c6c, kPovSet = 0x114ce8
     };
+    uint32_t self = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t camFullPov = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -1485,6 +1491,7 @@ TMB_ROUTINE(0x114ad0, "SetCameraOffsets__6Cameraiffffff", calls, none)
             call.leave(s0, s0Value);
             call.leave(s1, 0);
             call.leave64(s3, s3Value);
+            self = call.reg(s3);
             call.leave(s4, s4Value);
             call.leave64(s5, s5Value);
         }
@@ -1504,7 +1511,7 @@ layoutFull:
         // type: v0Value2 TheGame 0x1b0000
         const uint32_t playerCount = fieldAt<&TheGame::playerCount>(v0Value2 + 0x3db8);
         v1Value = static_cast<int64_t>(wide(playerCount)) < 3;
-        const uint32_t v0Value3 = call.reg(s3) + call.reg(s4);
+        const uint32_t v0Value3 = self + call.reg(s4);
         call.leave(v0, v0Value3);
         call.leave(v1, v1Value);
         call.leave(a0, 0x1b0000);
@@ -1608,7 +1615,7 @@ notFull:
 layoutTwo:
     {
         const bool c = call.reg64(v0) != call.reg64(s2);
-        call.leave(v0, call.reg(s3) + call.reg(s4));
+        call.leave(v0, self + call.reg(s4));
         if (c)
             goto notTwo;
     }
@@ -1662,7 +1669,7 @@ layoutOther:
     call.move(a0, v0);
     {
         const bool c = call.reg64(a0) != 1ull;
-        call.leave(v0, call.reg(s3) + call.reg(s4));
+        call.leave(v0, self + call.reg(s4));
         if (c)
             goto setTriple;
     }
@@ -1710,7 +1717,7 @@ otherPov4:
     call.leave(s1, call.reg(s0) + 0x1fb8);
     camFullPov = call.reg(s1);
 setTriple:
-    call.leave(v0, call.reg(s3) + call.reg(s4));
+    call.leave(v0, self + call.reg(s4));
     if (call.reg64(s1) != 0)
     {
         // type: s1 CamFullPov
@@ -1724,7 +1731,7 @@ setTriple:
     call.move(a0, s3);
     if (call.callGuest(8, kSetCameraPOV, kPovSet)) return;
 povSet:
-    call.leave(v0, call.reg(s3) + call.reg(s4));
+    call.leave(v0, self + call.reg(s4));
 storeScalars:
     {
         {
@@ -1759,6 +1766,7 @@ storeScalars:
             call.leave64(s1, s1Value);
             call.leave64(s2, s2Value);
             call.leave64(s3, s3Value2);
+            self = call.reg(s3);
             call.leave64(s4, s4Value2);
             call.leave64(s5, s5Value2);
             call.leave64(ra, raValue);
@@ -1790,6 +1798,7 @@ TMB_ROUTINE(0x114de0, "UpdateMotionBlur__6Camerai", calls, none)
     {
         kSetAlpha = 0x1bd2b0, kSetEnable = 0x1bd318, kSetEnlarge = 0x1bd330, kMathfSetFVector = 0x1dc008, kSmoothEasyIn = 0x1ee1c8, kAlphaUp = 0x114e98, kEnlargeUp = 0x114eb8, kAlphaSetUp = 0x114ec8, kEnlargeSet = 0x114ed4, kAlphaDown = 0x114f40, kVectorCleared = 0x114f6c, kBlurOff = 0x114f78, kEnlargeDown = 0x114fa4, kAlphaSetDown = 0x114fb4
     };
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -1834,6 +1843,7 @@ TMB_ROUTINE(0x114de0, "UpdateMotionBlur__6Camerai", calls, none)
         call.leave(a0, vehicleKind);
         call.leave(a1, vehicle);
         call.leave64(s0, a0Value);
+        self = call.reg(s0);
         call.leave64(s2, a1Value);
         call.leave(s3, s3Value);
     }
@@ -1864,15 +1874,15 @@ TMB_ROUTINE(0x114de0, "UpdateMotionBlur__6Camerai", calls, none)
     call.leave(v0, call.read<uint32_t>(call.reg(a1) + 0x23bc));
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.reg(s0) + 0x4390);
+        call.leave(v0, self + 0x4390);
         if (c)
             goto fade;
     }
     {
         const uint32_t v0Value3 = call.reg(s2) << 4;
         f[0] = 0xc1a00000u;
-        const uint32_t camera = call.reg(s0) + v0Value3;
-        const uint32_t s1Value = call.reg(s0) + 0x4390;
+        const uint32_t camera = self + v0Value3;
+        const uint32_t s1Value = self + 0x4390;
         // type: camera Camera
         element<&Camera::blur>(camera + 0x4260).y = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         const uint32_t s1Value2 = s1Value + call.reg(s3);
@@ -1892,7 +1902,7 @@ alphaUp:
     // type: s1 Camera 0x4390
     {
         element<&Camera::blurAlpha>(call.reg(s1)) = f[0];
-        const uint32_t s0Value = call.reg(s0) + 0x43a0;
+        const uint32_t s0Value = self + 0x43a0;
         const uint32_t s0Value2 = s0Value + call.reg(s3);
         f[14] = call.read<uint32_t>(0x4f7744); // 0.05f
         // type: s0Value2 Camera 0x43a0
@@ -1900,18 +1910,19 @@ alphaUp:
         f[13] = f[20];
         f[15] = f[21];
         call.leave(s0, s0Value2);
+        self = call.reg(s0);
     }
     if (call.callGuest(8, kSmoothEasyIn, kEnlargeUp)) return;
 enlargeUp:
     // type: s0 Camera 0x43a0
-    element<&Camera::blurEnlarge>(call.reg(s0)) = f[0];
+    element<&Camera::blurEnlarge>(self) = f[0];
     call.move(a0, s2);
     // type: s1 Camera 0x4390
     f[12] = element<&Camera::blurAlpha>(call.reg(s1));
     if (call.callGuest(8, kSetAlpha, kAlphaSetUp)) return;
 alphaSetUp:
     // type: s0 Camera 0x43a0
-    f[12] = element<&Camera::blurEnlarge>(call.reg(s0));
+    f[12] = element<&Camera::blurEnlarge>(self);
     call.move(a0, s2);
     if (call.callGuest(8, kSetEnlarge, kEnlargeSet)) return;
 enlargeSet:
@@ -1956,7 +1967,7 @@ alphaDown:
             f[12] = f[20];
             const uint32_t a0Value3 = a0Value2 + 0x4260;
             f[13] = f[20];
-            const uint32_t a0Value4 = call.reg(s0) + a0Value3;
+            const uint32_t a0Value4 = self + a0Value3;
             f[14] = f[20];
             call.leave(a0, a0Value4);
         }
@@ -1966,7 +1977,7 @@ alphaDown:
         call.leave(a0, 0);
         if (call.callGuest(8, kSetEnable, kBlurOff)) return;
     blurOff:
-        call.leave(v0, call.reg(s0) + call.reg(s3));
+        call.leave(v0, self + call.reg(s3));
         // type: s1 Camera 0x4390
         element<&Camera::blurAlpha>(call.reg(s1)) = f[20];
         // type: v0 Camera
@@ -1974,7 +1985,7 @@ alphaDown:
         goto faded;
     }
     {
-        const uint32_t s0Value3 = call.reg(s0) + 0x43a0;
+        const uint32_t s0Value3 = self + 0x43a0;
         f[13] = f[20];
         const uint32_t s0Value4 = s0Value3 + call.reg(s3);
         f[14] = f[21];
@@ -1982,11 +1993,12 @@ alphaDown:
         f[12] = element<&Camera::blurEnlarge>(s0Value4);
         f[15] = f[23];
         call.leave(s0, s0Value4);
+        self = call.reg(s0);
     }
     if (call.callGuest(8, kSmoothEasyIn, kEnlargeDown)) return;
 enlargeDown:
     // type: s0 Camera 0x43a0
-    element<&Camera::blurEnlarge>(call.reg(s0)) = f[0];
+    element<&Camera::blurEnlarge>(self) = f[0];
     call.move(a0, s2);
     // type: s1 Camera 0x4390
     f[12] = element<&Camera::blurAlpha>(call.reg(s1));

@@ -60,6 +60,7 @@ TMB_ROUTINE(0x153a20, "readPointsFromDisk__8PedPToolP8PedWorld", calls, none)
     {
         kFileReadf = 0x1c21d0, kMathfSetFVector = 0x1dc008, kMemcpy = 0x21d008, kPrintf = 0x21d1c8, kStrcpy = 0x21dcd0, kNamed = 0x153a78, kRead = 0x153a84, kMissingVec1 = 0x153ac4, kMissingVec2 = 0x153adc, kMissingReported = 0x153af4, kConversionReported = 0x153b38, kWrongVec1 = 0x153b6c, kWrongVec2 = 0x153b84, kWrongReported = 0x153ba8, kGroupsTrimmed = 0x153be4, kPointsTrimmed = 0x153c2c, kSpawnTrimmed = 0x153c5c, kPointsCopied = 0x153cc8, kOldSpawnCopied = 0x153d04, kSpawnCopied = 0x153d44, kClearMissing = 0x153aa8, kClearWrong = 0x153b50, kOldSpawnLoop = 0x153cf0, kGroupLoop = 0x153c08, kCheckVersion = 0x153afc, kWrongVersion = 0x153b40, kGroups = 0x153bb0, kGroupCount = 0x153bec, kSpawnCount = 0x153c34, kCopyGroup = 0x153c64, kSpawnCopy = 0x153d20, kNoSpawn = 0x153d4c, kNextGroup = 0x153d54, kDone = 0x153d5c, kEpilogue = 0x153d60
     };
+    uint32_t copyTarget = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -160,27 +161,29 @@ read:
     }
     as<PedWorldManager>(call.reg(s1))->groupCount = 0;
     call.leave(s0, call.reg(s1) + 0x10);
+    copyTarget = call.reg(s0);
     f[20] = 0;
     call.leave(s1, call.reg(s1) + 0x20);
     call.leave(s2, 0x13);
 clearMissing:
-    call.write<uint8_t>(call.reg(s0), 0);
+    call.write<uint8_t>(copyTarget, 0);
     call.move(a0, s1);
-    call.write<uint8_t>(call.reg(s0) + 1, 0);
+    call.write<uint8_t>(copyTarget + 1, 0);
     f[12] = f[20];
     f[13] = f[20];
     f[14] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kMissingVec1)) return;
 missingVec1:
     call.leave(s1, call.reg(s1) + 0x670);
-    call.leave(a0, call.reg(s0) + 0x20);
+    call.leave(a0, copyTarget + 0x20);
     f[12] = f[20];
     f[13] = f[20];
     f[14] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kMissingVec2)) return;
 missingVec2:
     call.leave(s2, call.reg(s2) - 0x1);
-    call.leave(s0, call.reg(s0) + 0x670);
+    call.leave(s0, copyTarget + 0x670);
+    copyTarget = call.reg(s0);
     if (static_cast<int64_t>(call.reg64(s2)) >= 0) { if (call.checkpoint(32, kClearMissing)) { return; } goto clearMissing; }
     {
         call.leave(a0, 0x4e7458u);
@@ -219,27 +222,29 @@ checkVersion:
     }
 wrongVersion:
     call.leave(s0, call.reg(s1) + 0x10);
+    copyTarget = call.reg(s0);
     f[20] = 0;
     call.leave(s1, call.reg(s1) + 0x20);
     call.leave(s2, 0x13);
 clearWrong:
-    call.write<uint8_t>(call.reg(s0), 0);
+    call.write<uint8_t>(copyTarget, 0);
     call.move(a0, s1);
-    call.write<uint8_t>(call.reg(s0) + 1, 0);
+    call.write<uint8_t>(copyTarget + 1, 0);
     f[12] = f[20];
     f[13] = f[20];
     f[14] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kWrongVec1)) return;
 wrongVec1:
     call.leave(s1, call.reg(s1) + 0x670);
-    call.leave(a0, call.reg(s0) + 0x20);
+    call.leave(a0, copyTarget + 0x20);
     f[12] = f[20];
     f[13] = f[20];
     f[14] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kWrongVec2)) return;
 wrongVec2:
     call.leave(s2, call.reg(s2) - 0x1);
-    call.leave(s0, call.reg(s0) + 0x670);
+    call.leave(s0, copyTarget + 0x670);
+    copyTarget = call.reg(s0);
     if (static_cast<int64_t>(call.reg64(s2)) >= 0) { if (call.checkpoint(32, kClearWrong)) { return; } goto clearWrong; }
     {
         call.leave(a0, 0x4e74d0u);
@@ -357,6 +362,7 @@ copyGroup:
         call.leave(a1, s2Value4);
         call.leave(a2, s0Value);
         call.leave(s0, s0Value);
+        copyTarget = call.reg(s0);
         call.leave(s2, s2Value5);
     }
     if (call.callGuest(8, kMemcpy, kPointsCopied)) return;
@@ -373,6 +379,7 @@ pointsCopied:
     // type: s1 TheGame 0x19e2e0
     call.leave(s3, fieldAt<&PedAttractGroup::spawnCount>(call.reg(s1) + 0x1));
     call.leave(s0, call.reg(s1) + 0x630);
+    copyTarget = call.reg(s0);
     if (call.reg64(s3) == 0)
         goto noSpawn;
     call.leave(groupsLeft, call.reg(groupsLeft) - 0x1);
@@ -385,9 +392,10 @@ oldSpawnLoop:
     if (call.callGuest(8, kMemcpy, kOldSpawnCopied)) return;
 oldSpawnCopied:
     call.leave(s3, call.reg(s3) - 0x1);
-    as<PedAttractSpawn>(call.reg(s0))->pedType = 0;
-    as<PedAttractSpawn>(call.reg(s0))->behavior = 0;
-    call.leave(s0, call.reg(s0) + 3);
+    as<PedAttractSpawn>(copyTarget)->pedType = 0;
+    as<PedAttractSpawn>(copyTarget)->behavior = 0;
+    call.leave(s0, copyTarget + 3);
+    copyTarget = call.reg(s0);
     if (call.reg64(s3) != 0) { if (call.checkpoint(32, kOldSpawnLoop)) { return; } goto oldSpawnLoop; }
     goto nextGroup;
 spawnCopy:
@@ -402,6 +410,7 @@ spawnCopy:
         call.leave(v0, v0Value5);
         call.leave(a2, s0Value2);
         call.leave(s0, s0Value2);
+        copyTarget = call.reg(s0);
         call.leave(s1, s1Value);
         call.leave(s2, s2Value6);
     }

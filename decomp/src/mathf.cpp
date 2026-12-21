@@ -1474,6 +1474,7 @@ TMB_ROUTINE(0x1da840, "mathfNormalizeColumns__FPA3_f", calls, none)
     };
     constexpr uint32_t kSqrtf = 0x2142d0, kColumn = 0x1da870, kRooted = 0x1da8ac, kLeast = 0x4fa650;
     constexpr uint32_t kOne = 0x3f800000;
+    uint32_t columnsLeft = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     switch (call.from)
@@ -1483,6 +1484,7 @@ TMB_ROUTINE(0x1da840, "mathfNormalizeColumns__FPA3_f", calls, none)
         as<MathfNormalizeColumnsFrame>(call.sp())->savedF21 = f[21];
         as<MathfNormalizeColumnsFrame>(call.sp())->savedF20 = f[20];
         call.leave(s1, 2);
+        columnsLeft = call.reg(s1);
         call.leave(s0, call.reg(a0) + 0x20);
         f[21] = call.read<uint32_t>(kLeast);
         call.leave(at, kOne);
@@ -1536,9 +1538,10 @@ TMB_ROUTINE(0x1da840, "mathfNormalizeColumns__FPA3_f", calls, none)
                 call.write<uint32_t>(last - 0x10, f[3]);
             }
         }
-        call.leave(s1, call.reg(s1) - 1);
+        call.leave(s1, columnsLeft - 1);
+        columnsLeft = call.reg(s1);
         call.leave(s0, call.reg(s0) + 4);
-        if (static_cast<int32_t>(call.reg(s1)) < 0)
+        if (static_cast<int32_t>(columnsLeft) < 0)
             break;
         if (call.checkpoint(32, kColumn))
             return;

@@ -131,6 +131,7 @@ TMB_ROUTINE(0x1202c0, "InitAfter__11DebrisStuff", calls, none)
         kCsCreate = 0x1d4e58, kHierCsAddToCsList = 0x1d4eb8, kRecord = 0x1202f0, kPiece = 0x120300,
         kCreated = 0x120308, kAdded = 0x120314, kRecordSize = 0xb20
     };
+    uint32_t word = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t kRecordSizeSaved = call.reg(s4); // what s4 holds (a resume re-enters here)
     R5900Context *ctx = call.ctx;
     switch (call.from)
@@ -162,20 +163,22 @@ record:
     call.leave(s2, call.reg(v1) + 1);
     call.leave(s1, 0x3f);
     call.leave(s0, call.reg(v0) + call.reg(s3));
+    word = call.reg(s0);
 piece:
     call.leave(s1, call.reg(s1) - 1);
     if (call.callGuest(8, kCsCreate, kCreated))
         return;
 created:
     // type: s0 Debris 0x920
-    element<&Debris::pieces>(call.reg(s0)) = call.reg(v0);
+    element<&Debris::pieces>(word) = call.reg(v0);
     call.move(a0, v0);
     if (call.callGuest(8, kHierCsAddToCsList, kAdded))
         return;
 added:
     {
         const bool more = static_cast<int64_t>(call.reg64(s1)) >= 0;
-        call.leave(s0, call.reg(s0) + 4);
+        call.leave(s0, word + 4);
+        word = call.reg(s0);
         if (more)
         {
             if (call.checkpoint(32, kPiece))

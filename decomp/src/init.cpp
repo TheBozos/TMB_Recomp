@@ -518,6 +518,8 @@ TMB_ROUTINE(0x209c08, "_sequenceExtension", calls, none)
     {
         kError = 0x209470, kIpuSetMPEG1 = 0x20bbd8, kNextBit = 0x20d3d8, kAfterIpuSetMPEG1 = 0x209c38, kAfterNextBit1 = 0x209c40, kAfterError1 = 0x209c7c, kAfterNextBit2 = 0x209ca0, kAfterError2 = 0x209cf4
     };
+    uint32_t bits = call.reg(s1); // what s1 holds (a resume re-enters here)
+    uint32_t bitRateExtension = call.reg(s4); // what s4 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x60, {{s0, 0}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {ra, 0x50}}); };
     switch (call.from)
     {
@@ -564,9 +566,11 @@ afterNextBit1:
         call.leave(a0, a0Value);
         call.leave(a1, 0x4e0000);
         call.leave64(s1, v0Value);
+        bits = call.reg(s1);
         call.leave64(s2, s2Value);
         call.leave64(s3, s3Value);
         call.leave64(s4, s4Value);
+        bitRateExtension = call.reg(s4);
     }
     if (v0Value3 != call.reg64(s0))
     {
@@ -577,8 +581,8 @@ afterNextBit1:
     }
 afterError1:
     {
-        const uint32_t a0Value2 = call.reg(s1) >> 20;
-        const uint32_t v0Value4 = call.reg(s1) >> 19;
+        const uint32_t a0Value2 = bits >> 20;
+        const uint32_t v0Value4 = bits >> 19;
         fieldAt<&GameData::profile_and_level_indication>(0x4e0000u + 0x2204) = a0Value2;
         // o_profile_and_level_indication;
         const uint64_t v0Value5 = wide(v0Value4) & 0x1ull;
@@ -614,6 +618,7 @@ afterNextBit2:
         call.leave(t0, profile_and_level_indication);
         call.leave(s0, s0Value);
         call.leave64(s1, v0Value6);
+        bits = call.reg(s1);
     }
     if (wide(profile_and_level_indication) != 0x48ull)
     {
@@ -632,7 +637,7 @@ afterError2:
         // o_vertical_size;
         const uint32_t bit_rate_value = fieldAt<&GameData::bit_rate_value>(0x4e0000u + 0x21f8);
         // o_bit_rate_value;
-        const uint32_t t0Value = call.reg(s4) << 18;
+        const uint32_t t0Value = bitRateExtension << 18;
         const uint32_t vbv_buffer_size_value = fieldAt<&GameData::vbv_buffer_size_value>(0x4e0000u + 0x21fc);
         // o_vbv_buffer_size_value;
         const uint32_t t1Value = call.reg(s0) << 10;

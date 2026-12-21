@@ -547,6 +547,8 @@ TMB_ROUTINE(0x15df38, "shadowUpdate__7Vehiclei", calls, none)
     {
         kHdHatTest = 0x1cec90, kTransform1da298 = 0x1da298, kMathfMulMatrix3x3 = 0x1da428, kMathfCopyVector = 0x1daf88, kMathfCopyMatrix = 0x1daff8, kAfterMathfMulMatrix3x3 = 0x15e018, kAfterHdHatTest1 = 0x15e17c, kAfterTransform = 0x15e1b8, kAfterHdHatTest2 = 0x15e200, kAfterMathfCopyVector = 0x15e2b0, kAfterMathfCopyMatrix = 0x15e2bc, kAfterHdHatTest3 = 0x15e2d0, kNextColumn = 0x15e070, kNextRow = 0x15e058, kNextVertex = 0x15e190
     };
+    uint32_t count = call.reg(s3); // what s3 holds (a resume re-enters here)
+    uint32_t object = call.reg(s6); // what s6 holds (a resume re-enters here)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -644,6 +646,7 @@ secondShadow:
     call.leave(s1, element<&GameData::shadowRocky>(call.reg(a0)));
     call.leave(s2, call.reg(a3) + call.reg(v1));
     call.leave(s6, element<&GameData::shadowRockyObj>(call.reg(v0)));
+    object = call.reg(s6);
     call.leave(a2, call.reg(a2) + 0x10);
     call.move(a0, s5);
     call.leave(a1, self + 0xd0);
@@ -672,6 +675,7 @@ copyMatrix:
         call.leave(s1, shadowCs);
         call.leave(s2, s2Value);
         call.leave(s6, shadowNode);
+        object = call.reg(s6);
     }
 nextRow:
     {
@@ -769,7 +773,7 @@ place:
     if (call.reg64(s6) == 0)
         goto done;
     {
-        const uint32_t vuData = as<hierobject>(call.reg(s6))->vuData;
+        const uint32_t vuData = as<hierobject>(object)->vuData;
         steepContact = as<Vehicle>(self)->steepContact;
         as<VehicleShadowUpdateFrame>(call.sp())->measurePerVertex = 1u;
         const uint32_t s1Value = vuData + 0x14;
@@ -805,6 +809,7 @@ place:
     }
 vertices:
     call.leave(s3, 0);
+    count = call.reg(s3);
     if (call.reg64(fp) != 0)
     {
         call.leave(s7, call.sp() + offsetof(VehicleShadowUpdateFrame, vertexInX));
@@ -865,7 +870,7 @@ vertices:
                 f[21] = 0x40000000u;
             }
             {
-                const uint32_t s3Value = call.reg(s3) + 1;
+                const uint32_t s3Value = count + 1;
                 f[1] = as<VehicleShadowUpdateFrame>(call.sp())->vertexOutX;
                 const uint32_t s2Value3 = call.reg(s2) + 0xc;
                 f[0] = bozo::fsub(ctx, f[0], f[21]);
@@ -881,6 +886,7 @@ vertices:
                 call.leave(s1, s1Value2);
                 call.leave(s2, s2Value3);
                 call.leave(s3, s3Value);
+                count = call.reg(s3);
             }
             if (wide(v0Value9) == 0)
                 break;
@@ -888,11 +894,11 @@ vertices:
         }
     }
     f[0] = as<Vehicle>(self)->positionWord;
-    as<hierobject>(call.reg(s6))->posX = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+    as<hierobject>(object)->posX = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     f[1] = as<Vehicle>(self)->positionWord4;
-    as<hierobject>(call.reg(s6))->posY = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
+    as<hierobject>(object)->posY = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     f[0] = as<Vehicle>(self)->positionWord8;
-    as<hierobject>(call.reg(s6))->posZ = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+    as<hierobject>(object)->posZ = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     goto done;
 otherCarRecord:
     call.leave(a1, call.reg(a1) + 0x10);

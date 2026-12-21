@@ -1611,6 +1611,9 @@ TMB_ROUTINE(0x159128, "prisonUpdateCraneDestruct__6Prison", calls, none)
         kCenterLoop = 0x159270,
         kCenterPuffed = 0x159298,
     };
+    uint32_t countDown = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t times = call.reg(s2); // what s2 holds (a resume re-enters here)
+    uint32_t largerCounter = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -1664,6 +1667,7 @@ TMB_ROUTINE(0x159128, "prisonUpdateCraneDestruct__6Prison", calls, none)
         call.leave(a2, right);
         call.leave(v0, right < left ? 1 : 0);
         call.leave(s4, right < left ? left : right);
+        largerCounter = call.reg(s4);
     }
     if ((flags & 1u) == 0)
         goto left;
@@ -1671,10 +1675,12 @@ TMB_ROUTINE(0x159128, "prisonUpdateCraneDestruct__6Prison", calls, none)
     call.leave(v1, 0x250000);
     call.leave(s3, sym::s_craneDustPointsRight);
     call.leave(s2, sym::s_craneDustTimesRight);
+    times = call.reg(s2);
     // type: s2 GameData 0x17e50
     call.leave(s0, 5);
+    countDown = call.reg(s0);
 rightLoop:
-    call.leave(v0, element<&GameData::s_craneDustTimesRight>(call.reg(s2)));
+    call.leave(v0, element<&GameData::s_craneDustTimesRight>(times));
     if (call.reg(a2) == call.reg(v0))
     {
         puff(s3);
@@ -1684,8 +1690,10 @@ rightLoop:
         call.leave(a2, as<Prison>(self)->craneRightCounter);
     }
     call.leave(s3, call.reg(s3) + 0x10);
-    call.leave(s0, call.reg(s0) - 1);
-    call.leave(s2, call.reg(s2) + 4);
+    call.leave(s0, countDown - 1);
+    countDown = call.reg(s0);
+    call.leave(s2, times + 4);
+    times = call.reg(s2);
     if (static_cast<int64_t>(call.reg64(s0)) >= 0)
     {
         if (call.checkpoint(32, kRightLoop))
@@ -1714,10 +1722,12 @@ left:
     call.leave(a1, as<Prison>(self)->craneLeftCounter);
     call.leave(s3, sym::s_craneDustPointsLeft);
     call.leave(s2, sym::s_craneDustTimesLeft);
+    times = call.reg(s2);
     // type: s2 GameData 0x17ed0
     call.leave(s0, 5);
+    countDown = call.reg(s0);
 leftLoop:
-    call.leave(v0, element<&GameData::s_craneDustTimesLeft>(call.reg(s2)));
+    call.leave(v0, element<&GameData::s_craneDustTimesLeft>(times));
     if (call.reg(a1) == call.reg(v0))
     {
         puff(s3);
@@ -1727,8 +1737,10 @@ leftLoop:
         call.leave(a1, as<Prison>(self)->craneLeftCounter);
     }
     call.leave(s3, call.reg(s3) + 0x10);
-    call.leave(s0, call.reg(s0) - 1);
-    call.leave(s2, call.reg(s2) + 4);
+    call.leave(s0, countDown - 1);
+    countDown = call.reg(s0);
+    call.leave(s2, times + 4);
+    times = call.reg(s2);
     if (static_cast<int64_t>(call.reg64(s0)) >= 0)
     {
         if (call.checkpoint(32, kLeftLoop))
@@ -1755,12 +1767,14 @@ center:
         // type: s1Value2 GameData 0x17f50
         call.leave(v1, 0x250000);
         call.leave(s0, 7);
+        countDown = call.reg(s0);
         call.leave(s1, s1Value2);
         call.leave(s2, s2Value);
+        times = call.reg(s2);
     }
 centerLoop:
     call.leave(v0, element<&GameData::s_craneDustTimesCenter>(self));
-    if (call.reg(s4) == call.reg(v0))
+    if (largerCounter == call.reg(v0))
     {
         puff(s2);
         if (call.callGuest(8, kParticleCreateFx, kCenterPuffed))
@@ -1768,13 +1782,15 @@ centerLoop:
     }
 centerPuffed:
     {
-        const uint32_t s2Value2 = call.reg(s2) + 0x10;
-        s0Value = call.reg(s0) - 1;
+        const uint32_t s2Value2 = times + 0x10;
+        s0Value = countDown - 1;
         const uint32_t s1Value3 = self + 4;
         self = s1Value3;
         call.leave(s0, s0Value);
+        countDown = call.reg(s0);
         call.leave(s1, s1Value3);
         call.leave(s2, s2Value2);
+        times = call.reg(s2);
     }
     if (static_cast<int64_t>(wide(s0Value)) >= 0)
     {
@@ -2110,6 +2126,8 @@ TMB_ROUTINE(0x157c58, "prisonInitAfter__6Prison", calls, none)
     {
         kHidePickupsOutsideOfBoat = 0x1564d0, kPrisonInitForReplay = 0x157b00, kElectrocutionPedsInitAfter = 0x1597b8, kInitPrisonLevelSound = 0x174d20, kAnimationGetHandle = 0x1bdc20, kAnimationSetToFrame = 0x1bdf90, kHandle1 = 0x157ca4, kHandle3 = 0x157cb8, kHandle4 = 0x157ccc, kHandle5 = 0x157ce0, kHandle6 = 0x157cf4, kHandle7 = 0x157d08, kHandle8 = 0x157d1c, kHandle9 = 0x157d30, kFrame9 = 0x157d4c, kHandle10 = 0x157d64, kFrame10 = 0x157d80, kHandleOfSix = 0x157dac, kFrameOfSix = 0x157dc8, kHandle20 = 0x157df0, kFrame20 = 0x157e0c, kReplayInit = 0x157e14, kPedsInit = 0x157e1c, kPickupsHidden = 0x157e34, kSoundInit = 0x157e3c, kSixHandles = 0x157d98
     };
+    uint32_t handleChecked = call.reg(s2); // what s2 holds (a resume re-enters here)
+    uint32_t loopIndex = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -2267,10 +2285,12 @@ handle10:
         // type: s0 Prison 0x80
     }
     call.leave(s3, 0);
+    loopIndex = call.reg(s3);
     call.leave(s4, self + 0xc8);
     call.leave(s5, self + 0xd4);
     call.leave(s6, self + 0x11c);
     call.move(s2, s0);
+    handleChecked = call.reg(s2);
     // type: s2 Prison 0x80
     while (true)
     {
@@ -2278,13 +2298,14 @@ sixHandles:
         call.move(a0, s0);
         call.leave(a1, 0x1450);
         call.leave(a2, 0);
-        call.leave(a3, call.reg(s3) + 0xb);
+        call.leave(a3, loopIndex + 0xb);
         if (call.callGuest(8, kAnimationGetHandle, kHandleOfSix)) return;
     handleOfSix:
-        call.leave(v0, as<AnimHandle>(call.reg(s2))->charInstance);
+        call.leave(v0, as<AnimHandle>(handleChecked)->charInstance);
         if (call.reg64(v0) == 0)
         {
-            call.leave(s3, call.reg(s3) + 1);
+            call.leave(s3, loopIndex + 1);
+            loopIndex = call.reg(s3);
         }
         else
         {
@@ -2296,9 +2317,11 @@ sixHandles:
             }
             if (call.callGuest(8, kAnimationSetToFrame, kFrameOfSix)) return;
         frameOfSix:
-            call.leave(s3, call.reg(s3) + 1);
+            call.leave(s3, loopIndex + 1);
+            loopIndex = call.reg(s3);
         }
-        call.leave(s2, call.reg(s2) + 0xc);
+        call.leave(s2, handleChecked + 0xc);
+        handleChecked = call.reg(s2);
         call.leave(v0, static_cast<int64_t>(call.reg64(s3)) < 6);
         call.leave(s0, call.reg(s0) + 0xc);
         if (call.reg64(v0) == 0)
@@ -3238,6 +3261,9 @@ TMB_ROUTINE(0x1592f0, "update__17ElectrocutionPeds", calls, none)
     {
         kStartShocking = 0x1592c8, kAnimationStart = 0x1bde30, kAnimationLoop = 0x1be2c0, kAnimationSetSpeed = 0x1be2e0, kMathfRandf = 0x1dc1d0, kMathfRand = 0x1dc248, kParticleCreateFx = 0x1e6610, kParticleElectricArc = 0x1e74c0, kPlightDestroy = 0x1eb130, kPlightSetPosition = 0x1eb180, kPlightSetRange = 0x1eb2d8, kPlightCreateWeapLight = 0x1eb990, kNoSymbol21d228 = 0x21d228, kRestarted = 0x15933c, kSparkHeight = 0x159398, kWarmupSpark = 0x1593bc, kLightMade = 0x1593fc, kLightPlaced = 0x159414, kPedStarted = 0x159438, kPedLooped = 0x159444, kPedSpeed = 0x159458, kPedSpeedSet = 0x159464, kBoltRoll = 0x1594bc, kFromPoint = 0x1594dc, kArcColourCount = 0x15956c, kArcWidth = 0x159584, kArcValue = 0x15958c, kArcMade = 0x1595c8, kSparkRoll = 0x1595f8, kSparkMade = 0x159624, kJoltStarted = 0x15965c, kJoltOnce = 0x159668, kJoltSpeed = 0x159680, kNextChair = 0x15968c, kRangeSet = 0x15971c, kLightDestroyed = 0x15976c, kDone = 0x15977c, kPed = 0x159420, kChair = 0x1594a8
     };
+    uint32_t pedSlot = call.reg(s1); // what s1 holds (a resume re-enters here)
+    uint32_t offset = call.reg(s7); // what s7 holds (a resume re-enters here)
+    uint32_t points = call.reg(fp); // what fp holds (a resume re-enters here)
     uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -3382,6 +3408,7 @@ shocking:
         call.leave(a0, cs);
         call.leave(s0, cs);
         call.leave64(s1, electrocutionPeds);
+        pedSlot = call.reg(s1);
         call.leave(s3, 2);
     }
     if (call.callGuest(8, kPlightCreateWeapLight, kLightMade)) return;
@@ -3394,10 +3421,11 @@ lightMade:
     if (call.callGuest(8, kPlightSetPosition, kLightPlaced)) return;
 lightPlaced:
     as<ElectrocutionPeds>(self)->state = call.reg(s4);
-    call.leave(s0, as<ElectrocutionPeds>(call.reg(s1))->peds[0]);
+    call.leave(s0, as<ElectrocutionPeds>(pedSlot)->peds[0]);
 ped:
     call.leave(a1, 1);
-    call.leave(s1, call.reg(s1) + 4);
+    call.leave(s1, pedSlot + 4);
+    pedSlot = call.reg(s1);
     call.leave(s3, call.reg(s3) - 0x1);
     call.leave(s0, call.reg(s0) + 0x70);
     call.move(a0, s0);
@@ -3418,7 +3446,7 @@ pedSpeed:
 pedSpeedSet:
     if (static_cast<int64_t>(call.reg64(s3)) >= 0)
     {
-        call.leave(s0, element<&ElectrocutionPeds::peds>(call.reg(s1)));
+        call.leave(s0, element<&ElectrocutionPeds::peds>(pedSlot));
         if (call.checkpoint(32, kPed)) return;
         goto ped;
     }
@@ -3441,7 +3469,9 @@ frame:
         call.leave(s4, 5);
         call.leave(s6, 0);
         call.leave(s7, s7Value);
+        offset = call.reg(s7);
         call.leave(fp, sym::s_chairShockPoints.address);
+        points = call.reg(fp);
     }
 chair:
     f[12] = 0;
@@ -3486,10 +3516,10 @@ randomMod:
 arc:
     {
         const uint32_t v1Value2 = call.reg(v0) << 4;
-        f[0] = element<&GameData::s_chairShockOffsets>(call.reg(s7));
+        f[0] = element<&GameData::s_chairShockOffsets>(offset);
         const uint32_t v0Value3 = call.reg(s0) << 4;
-        const uint32_t v1Value3 = v1Value2 + call.reg(fp);
-        const uint32_t v0Value4 = v0Value3 + call.reg(fp);
+        const uint32_t v1Value3 = v1Value2 + points;
+        const uint32_t v0Value4 = v0Value3 + points;
         f[2] = element<&GameData::s_chairShockPoints>(v1Value3);
         f[1] = element<&GameData::s_chairShockPoints>(v0Value4);
         f[2] = bozo::fadd(ctx, f[2], f[0]);
@@ -3510,6 +3540,7 @@ arc:
         call.leave(a0, 1);
         call.leave(a1, 3);
         call.leave64(s1, s6Value);
+        pedSlot = call.reg(s1);
     }
     if (call.callGuest(8, kMathfRand, kArcColourCount)) return;
 arcColourCount:
@@ -3555,6 +3586,7 @@ arcMade:
     goto sparkChance;
 noBolt:
     call.leave(s1, call.reg(s3) << 2);
+    pedSlot = call.reg(s1);
 sparkChance:
     f[12] = 0;
     call.leave(at, 0x42c80000); // 100.0f
@@ -3589,7 +3621,7 @@ sparkRoll:
     else
     {
         {
-            const uint32_t v0Value7 = self + call.reg(s1);
+            const uint32_t v0Value7 = self + pedSlot;
             const uint32_t peds = element<&ElectrocutionPeds::peds>(v0Value7);
             const uint32_t s0Value2 = peds + 0x7c;
             call.leave(v0, v0Value7);
@@ -3618,7 +3650,8 @@ sparkRoll:
     }
 nextChair:
     call.leave(s5, call.reg(s5) + 4);
-    call.leave(s7, call.reg(s7) + 4);
+    call.leave(s7, offset + 4);
+    offset = call.reg(s7);
     call.leave(v0, static_cast<int64_t>(call.reg64(s3)) < 3);
     call.leave(s6, call.reg(s6) + 4);
     if (call.reg64(v0) != 0)

@@ -217,6 +217,7 @@ TMB_ROUTINE(0x1117c0, "GetClosestPlayer__9FinalBoss", calls, none)
         kManhatDist = 0x1dbb28, kNextPlayer = 0x111808, kMeasured = 0x111828
     };
     constexpr uint32_t kFar = 0x4f7628;
+    uint32_t player = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t playerVehiclesSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t finalBossSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t playerCountSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
@@ -244,6 +245,7 @@ TMB_ROUTINE(0x1117c0, "GetClosestPlayer__9FinalBoss", calls, none)
                 call.leave(v1, game);
                 call.leave64(s1, s1Value);
                 call.leave(s2, 0);
+                player = call.reg(s2);
                 call.leave(s3, playerCount);
             }
         }
@@ -259,7 +261,7 @@ TMB_ROUTINE(0x1117c0, "GetClosestPlayer__9FinalBoss", calls, none)
             {
                 {
                     const uint32_t v1Value = call.reg(v1) + call.reg(s4);
-                    const uint32_t v0Value2 = call.reg(s2) << 2;
+                    const uint32_t v0Value2 = player << 2;
                     const uint32_t v1Value2 = v1Value + v0Value2;
                     const uint32_t cs = as<FinalBoss>(finalBossSaved)->cs;
                     const uint32_t playerVehicles = element<&TheGame::playerVehicles>(v1Value2 + 0x28b0);
@@ -282,13 +284,14 @@ TMB_ROUTINE(0x1117c0, "GetClosestPlayer__9FinalBoss", calls, none)
         // type: self FinalBoss
         f[1] = as<FinalBoss>(self)->closestPlayerDistance;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-        call.leave(s2, call.reg(s2) + 1);
+        call.leave(s2, player + 1);
+        player = call.reg(s2);
         if (bozo::fcond(ctx))
         {
             as<FinalBoss>(self)->closestPlayerDistance = f[0];
             as<FinalBoss>(self)->closestPlayer = playerVehiclesSaved;
         }
-        const bool more = static_cast<int32_t>(call.reg(s2)) < static_cast<int32_t>(playerCountSaved);
+        const bool more = static_cast<int32_t>(player) < static_cast<int32_t>(playerCountSaved);
         call.leave(v0, more);
         call.leave(v1, sdata->game);
         if (!more)

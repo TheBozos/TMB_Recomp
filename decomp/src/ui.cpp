@@ -858,6 +858,8 @@ TMB_ROUTINE(0x19c140, "textShake__FiPi", calls, none)
     };
     constexpr uint32_t kLow = 0x4f955c, kHigh = 0x4f9560; // -0.1, 0.1
     constexpr uint32_t kMinus15 = 0xbfc00000, kPlus15 = 0x3fc00000, kMinusHalf = 0xbf000000, kHalf = 0x3f000000;
+    uint32_t nextColumn = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t countDone = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t intCell = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
     // 0 entry, 1 after mathfRand, 2 after the wander, 3 the small offsets, 4 after them, 5 after the half ones,
@@ -894,6 +896,7 @@ TMB_ROUTINE(0x19c140, "textShake__FiPi", calls, none)
     {
         call.leave(v1, 0x35);
         call.leave(s2, 1);
+        countDone = call.reg(s2);
         step = 3;
         if (call.reg64(v0) == 0x35)
         {
@@ -932,6 +935,7 @@ TMB_ROUTINE(0x19c140, "textShake__FiPi", calls, none)
         const int32_t count = std::bit_cast<int32_t>(as<IntCell>(intCell)->value);
         call.leave(v0, static_cast<uint32_t>(count));
         call.leave(s0, intCell + 4);
+        nextColumn = call.reg(s0);
         step = count <= 0 ? 8 : 6;
     }
     while (step != 8)
@@ -940,15 +944,17 @@ TMB_ROUTINE(0x19c140, "textShake__FiPi", calls, none)
         {
             f[12] = 0;
             call.move(a0, s3);
-            call.leave(a1, call.read<uint32_t>(call.reg(s0)));
-            call.leave(s2, call.reg(s2) + 1);
+            call.leave(a1, call.read<uint32_t>(nextColumn));
+            call.leave(s2, countDone + 1);
+            countDone = call.reg(s2);
             f[13] = f[12];
-            call.leave(s0, call.reg(s0) + 4);
+            call.leave(s0, nextColumn + 4);
+            nextColumn = call.reg(s0);
             if (call.callGuest(8, kTrans, kMoved))
                 return;
         }
         const int32_t count = std::bit_cast<int32_t>(as<IntCell>(intCell)->value);
-        const bool done = count < static_cast<int32_t>(call.reg(s2));
+        const bool done = count < static_cast<int32_t>(countDone);
         call.leave(v0, done);
         if (done)
             break;
@@ -3066,6 +3072,7 @@ TMB_ROUTINE(0x19ded0, "levelLoadCharBlurb__Fiif", calls, none)
     {
         kFontSetColor = 0x1c4258, kFontSpritePrintCentered = 0x1c4568, kFontSetCharSizesInSubPixels = 0x1c4700, kFontSetCursorAtSubPixel = 0x1c47b8, kPrintf = 0x21d1c8, kInvalidReported = 0x19df8c, kColoured = 0x19e07c, kSized = 0x19e0a0, kCursorSet = 0x19e0d0, kLinePrinted = 0x19e0e4, kCopyUnaligned = 0x19dfc0, kCopy = 0x19e034, kLine = 0x19e0c0
     };
+    uint32_t blurb = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -3106,12 +3113,13 @@ TMB_ROUTINE(0x19ded0, "levelLoadCharBlurb__Fiif", calls, none)
         call.leave(t0, 3);
         call.leave(t1, 0x12);
         call.leave64(s0, a0Value);
+        blurb = call.reg(s0);
         call.leave64(s7, a1Value);
     }
     if (wide(v0Value) == 0)
         goto invalid;
     {
-        const uint32_t v1Value = call.reg(s0) << 2;
+        const uint32_t v1Value = blurb << 2;
         const uint32_t v1Value2 = v1Value + 0x4f0b60u;
         levelLoadCharBlurbJumps = element<&GameConst::levelLoadCharBlurbJumps>(v1Value2);
         call.leave(v0, 0x4f0b60u);
@@ -3126,27 +3134,35 @@ TMB_ROUTINE(0x19ded0, "levelLoadCharBlurb__Fiif", calls, none)
     }
 blurb0:
     call.leave(s0, 0);
+    blurb = call.reg(s0);
     goto toCopy;
 blurb1:
     call.leave(s0, 1);
+    blurb = call.reg(s0);
     goto toCopy;
 blurb4:
     call.leave(s0, 4);
+    blurb = call.reg(s0);
     goto toCopy;
 blurb6:
     call.leave(s0, 6);
+    blurb = call.reg(s0);
     goto toCopy;
 blurb2:
     call.leave(s0, 2);
+    blurb = call.reg(s0);
     goto toCopy;
 blurb5:
     call.leave(s0, 5);
+    blurb = call.reg(s0);
     goto toCopy;
 blurb3:
     call.leave(s0, 3);
+    blurb = call.reg(s0);
     goto toCopy;
 blurb7:
     call.leave(s0, 7);
+    blurb = call.reg(s0);
     goto toCopy;
 invalid:
     {
@@ -3268,7 +3284,7 @@ sized:
     call.leave(s1, 5);
     call.leave(v1, 0x18);
     call.leave(v0, 0x180);
-    call.leave64(v0, bozo::mult(ctx->hi1, ctx->lo1, call.reg(s0), 0x180u));
+    call.leave64(v0, bozo::mult(ctx->hi1, ctx->lo1, blurb, 0x180u));
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s7), 0x18u));
     {
         const uint32_t v1Value4 = call.reg(v1) + call.reg(v0);
@@ -3277,6 +3293,7 @@ sized:
         call.leave(v1, v1Value4);
         call.leave64(a2, s2Value2);
         call.leave(s0, s0Value2);
+        blurb = call.reg(s0);
     }
     while (true)
     {
@@ -3287,9 +3304,10 @@ line:
         if (call.callGuest(8, kFontSetCursorAtSubPixel, kCursorSet)) return;
     cursorSet:
         call.leave(s1, call.reg(s1) - 0x1);
-        call.leave(a1, call.read<uint32_t>(call.reg(s0)));
+        call.leave(a1, call.read<uint32_t>(blurb));
         call.leave(a0, 0);
-        call.leave(s0, call.reg(s0) + 4);
+        call.leave(s0, blurb + 4);
+        blurb = call.reg(s0);
         if (call.callGuest(8, kFontSpritePrintCentered, kLinePrinted)) return;
     linePrinted:
         call.move(a2, s2);
@@ -9892,6 +9910,7 @@ TMB_ROUTINE(0x195678, "uiMP_DeathMatch_Options__Fv", calls, none)
     {
         kPlayShellSFXSound = 0x179720, kPlayUpOrDownSound = 0x179788, kPlayLeftOrRightSound = 0x1797c0, kUiGetInput = 0x199880, kDisplayWarning = 0x19cef8, kHierSetSwitch = 0x1d4ff8, kInputIsCtlAvailable = 0x1d8418, kInputGetPlayerPad = 0x1d8658, kInputIsMtapConnected = 0x1d86b8, kInputRead = 0x195698, kMtapChecked = 0x1956a0, kWarned = 0x1956b0, kUpArrowShown = 0x1956cc, kFocusShown = 0x1956dc, kBestOfFocusedShown = 0x1956f8, kBestOfShown = 0x19570c, kKills3PFocusedShown = 0x19572c, kKills3PShown = 0x195740, kLives3PFocusedShown = 0x195760, kLives3PShown = 0x195774, kKills4PFocusedShown = 0x195794, kKills4PShown = 0x1957a8, kLives4PFocusedShown = 0x1957c8, kLives4PShown = 0x1957dc, kUpSounded = 0x195800, kUpPad2Got = 0x195814, kUpPad2Checked = 0x195820, kUpPad3Got = 0x195834, kUpPad3Checked = 0x195840, kUpPad2GotAgain = 0x195850, kUpPad2CheckedAgain = 0x19585c, kUpPad3GotAgain = 0x195870, kUpPad3CheckedAgain = 0x19587c, kDownSounded = 0x1958d8, kDownPad2Got = 0x1958ec, kDownPad2Checked = 0x1958f8, kDownPad3Got = 0x19590c, kDownPad3Checked = 0x195918, kDownPad2GotAgain = 0x195928, kDownPad2CheckedAgain = 0x195934, kDownPad3GotAgain = 0x195948, kDownPad3CheckedAgain = 0x195954, kSideSounded = 0x1959d0, kSelectSounded = 0x195bb0
     };
+    uint32_t lastOption = call.reg(s1); // what s1 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -10132,6 +10151,7 @@ input:
         const uint32_t a0Value8 = call.reg(v0) + static_cast<uint32_t>(a0Value7);
         call.leave(a0, a0Value8);
         call.leave(s1, 5);
+        lastOption = call.reg(s1);
         call.leave(s2, 1);
     }
     if (call.callGuest(8, kPlayUpOrDownSound, kUpSounded)) return;
@@ -10175,10 +10195,12 @@ upPad2GotAgain:
     if (call.callGuest(8, kInputIsCtlAvailable, kUpPad2CheckedAgain)) return;
 upPad2CheckedAgain:
     call.leave(s1, 1);
+    lastOption = call.reg(s1);
     if (call.reg64(v0) == call.reg64(s2))
     {
         call.leave(a0, 3);
         call.leave(s1, 3);
+        lastOption = call.reg(s1);
         if (call.callGuest(8, kInputGetPlayerPad, kUpPad3GotAgain)) return;
     upPad3GotAgain:
         call.move(a0, v0);
@@ -10192,12 +10214,13 @@ upPad2CheckedAgain:
                 goto upWrap;
         }
         call.leave(s1, 1);
+        lastOption = call.reg(s1);
     }
     call.leave(v0, sdata->whichDeathMatchmodeFocus);
 upWrap:
     if (static_cast<int64_t>(call.reg64(v0)) < 0)
     {
-        sdata->whichDeathMatchmodeFocus = call.reg(s1);
+        sdata->whichDeathMatchmodeFocus = lastOption;
         goto upShow;
     }
 upShow:
@@ -10214,6 +10237,7 @@ upShow:
         call.leave(a1, whichDeathMatchmodeFocus3);
         call.leave64(s0, savedS0);
         call.leave64(s1, savedS1);
+        lastOption = call.reg(s1);
         call.leave64(s2, savedS2);
         call.leave64(ra, savedRa);
     }
@@ -10230,6 +10254,7 @@ notUp:
         const uint32_t a0Value11 = call.reg(v0) + static_cast<uint32_t>(a0Value10);
         call.leave(a0, a0Value11);
         call.leave(s1, 5);
+        lastOption = call.reg(s1);
         call.leave(s2, 1);
     }
     if (call.callGuest(8, kPlayUpOrDownSound, kDownSounded)) return;
@@ -10273,10 +10298,12 @@ downPad2GotAgain:
     if (call.callGuest(8, kInputIsCtlAvailable, kDownPad2CheckedAgain)) return;
 downPad2CheckedAgain:
     call.leave(s1, 1);
+    lastOption = call.reg(s1);
     if (call.reg64(v0) == call.reg64(s2))
     {
         call.leave(a0, 3);
         call.leave(s1, 3);
+        lastOption = call.reg(s1);
         if (call.callGuest(8, kInputGetPlayerPad, kDownPad3GotAgain)) return;
     downPad3GotAgain:
         call.move(a0, v0);
@@ -10290,6 +10317,7 @@ downPad2CheckedAgain:
                 goto downWrap;
         }
         call.leave(s1, 1);
+        lastOption = call.reg(s1);
     }
     call.leave(v0, sdata->whichDeathMatchmodeFocus);
 downWrap:
@@ -10313,6 +10341,7 @@ downShow:
         call.leave(a1, whichDeathMatchmodeFocus5);
         call.leave64(s0, savedS02);
         call.leave64(s1, savedS12);
+        lastOption = call.reg(s1);
         call.leave64(s2, savedS22);
         call.leave64(ra, savedRa2);
     }
@@ -10393,6 +10422,7 @@ setBestOf:
         call.leave(a1, a1Value7);
         call.leave64(s0, savedS03);
         call.leave64(s1, savedS13);
+        lastOption = call.reg(s1);
         call.leave64(s2, savedS23);
         call.leave64(ra, savedRa3);
     }
@@ -10440,6 +10470,7 @@ setKills3P:
         call.leave(a1, a1Value9);
         call.leave64(s0, savedS04);
         call.leave64(s1, savedS14);
+        lastOption = call.reg(s1);
         call.leave64(s2, savedS24);
         call.leave64(ra, savedRa4);
     }
@@ -10487,6 +10518,7 @@ setLives3P:
         call.leave(a1, a1Value11);
         call.leave64(s0, savedS05);
         call.leave64(s1, savedS15);
+        lastOption = call.reg(s1);
         call.leave64(s2, savedS25);
         call.leave64(ra, savedRa5);
     }
@@ -10534,6 +10566,7 @@ setKills4P:
         call.leave(a1, a1Value13);
         call.leave64(s0, savedS06);
         call.leave64(s1, savedS16);
+        lastOption = call.reg(s1);
         call.leave64(s2, savedS26);
         call.leave64(ra, savedRa6);
     }
@@ -10578,6 +10611,7 @@ setLives4P:
         call.leave(a1, a1Value15);
         call.leave64(s0, savedS07);
         call.leave64(s1, savedS17);
+        lastOption = call.reg(s1);
         call.leave64(s2, savedS27);
         call.leave64(ra, savedRa7);
     }
@@ -10751,6 +10785,7 @@ notX:
         call.leave(a1, 3);
         call.leave64(s0, savedS08);
         call.leave64(s1, savedS18);
+        lastOption = call.reg(s1);
         call.leave64(s2, savedS28);
     }
     call.leave(sp, call.sp() + 0x40);
@@ -11685,6 +11720,7 @@ TMB_ROUTINE(0x1972d0, "uicarStatsUpdate__Fv", calls, none)
     {
         kHierSetSwitch = 0x1d4ff8, kTimerGetFieldCount = 0x1f6a48, kFieldsCounted = 0x1972ec, kStatsShown = 0x197330, kCar0FlagSwitch1F4 = 0x1973d0, kCar0FlagSwitch1F8 = 0x1973e0, kCar0Switch1F4 = 0x1973f0, kCar0Switch1F8 = 0x197400, kCar1FlagSwitch1F4 = 0x19744c, kCar1FlagSwitch1F8 = 0x19745c, kCar1Switch1F4 = 0x197470, kCar1Switch1F8 = 0x197480, kCarSwitchSet = 0x197490, kBar0Shown = 0x1975dc, kBar1Shown = 0x1975f0, kBar2Shown = 0x197604, kBar3Shown = 0x197618, kBar = 0x1974e8
     };
+    uint32_t fourBarNodes = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -11939,6 +11975,7 @@ barTables:
         call.leave(t6, 3);
         call.leave(t7, 2);
         call.leave(s0, 1);
+        fourBarNodes = call.reg(s0);
     }
 bar:
     call.leave(a0, element<&GameData::currentBarCnt>(call.reg(t1) + 0x6998));
@@ -12066,12 +12103,13 @@ barTest:
     }
     call.leave(a0, element<&ShellInfo::switches>(call.reg(t0) + 0x140).item[1]);
     call.leave(s0, call.reg(t2) + 0x6998);
+    fourBarNodes = call.reg(s0);
     call.leave(s3, call.reg(t0) + 0x2ec0);
     if (call.callGuest(8, kHierSetSwitch, kBar0Shown)) return;
 bar0Shown:
     {
         const uint32_t shell7 = sdata->shell;
-        const uint32_t currentBarCnt4 = element<&GameData::currentBarCnt>(call.reg(s0) + 0x4);
+        const uint32_t currentBarCnt4 = element<&GameData::currentBarCnt>(fourBarNodes + 0x4);
         const uint32_t a0Value10 = element<&ShellInfo::switches>(shell7 + 0x140).item[2];
         const uint32_t s2Value = shell7 + 0x2ef0;
         call.leave(v0, shell7);
@@ -12083,7 +12121,7 @@ bar0Shown:
 bar1Shown:
     {
         const uint32_t shell8 = sdata->shell;
-        const uint32_t currentBarCnt5 = element<&GameData::currentBarCnt>(call.reg(s0) + 0x8);
+        const uint32_t currentBarCnt5 = element<&GameData::currentBarCnt>(fourBarNodes + 0x8);
         const uint32_t a0Value11 = element<&ShellInfo::switches>(shell8 + 0x140).item[3];
         const uint32_t s1Value = shell8 + 0x2f20;
         call.leave(v0, shell8);
@@ -12095,13 +12133,14 @@ bar1Shown:
 bar2Shown:
     {
         const uint32_t shell9 = sdata->shell;
-        const uint32_t currentBarCnt6 = element<&GameData::currentBarCnt>(call.reg(s0) + 0xc);
+        const uint32_t currentBarCnt6 = element<&GameData::currentBarCnt>(fourBarNodes + 0xc);
         const uint32_t a0Value12 = element<&ShellInfo::switches>(shell9 + 0x140).item[4];
         const uint32_t s0Value = shell9 + 0x2f50;
         call.leave(v0, shell9);
         call.leave(a0, a0Value12);
         call.leave(a1, currentBarCnt6);
         call.leave(s0, s0Value);
+        fourBarNodes = call.reg(s0);
     }
     if (call.callGuest(8, kHierSetSwitch, kBar3Shown)) return;
 bar3Shown:
@@ -12137,7 +12176,7 @@ barsSetDepth0:
         as<HierCsPool>(call.reg(v0))->positionZ = 0;
         const uint32_t hierCsPool = element<&ShellInfo::entries>(call.reg(s1) - 0x90).item[3].cs;
         as<HierCsPool>(hierCsPool7)->positionZ = 0;
-        const uint32_t hierCsPool3 = element<&ShellInfo::entries>(call.reg(s0) - 0xc0).item[4].cs;
+        const uint32_t hierCsPool3 = element<&ShellInfo::entries>(fourBarNodes - 0xc0).item[4].cs;
         as<HierCsPool>(hierCsPool)->positionZ = 0;
         as<HierCsPool>(hierCsPool3)->positionZ = 0;
         call.leave(v0, hierCsPool3);
@@ -12156,7 +12195,7 @@ barsNotFront:
         as<HierCsPool>(hierCsPool4)->positionZ = f[0];
         const uint32_t hierCsPool2 = element<&ShellInfo::entries>(call.reg(s1) - 0x90).item[3].cs;
         as<HierCsPool>(hierCsPool8)->positionZ = f[0];
-        const uint32_t hierCsPool5 = element<&ShellInfo::entries>(call.reg(s0) - 0xc0).item[4].cs;
+        const uint32_t hierCsPool5 = element<&ShellInfo::entries>(fourBarNodes - 0xc0).item[4].cs;
         as<HierCsPool>(hierCsPool2)->positionZ = f[0];
         as<HierCsPool>(hierCsPool5)->positionZ = f[0];
         call.leave(at, 0xc47a0000u);

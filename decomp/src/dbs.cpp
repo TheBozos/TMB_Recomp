@@ -217,6 +217,7 @@ TMB_ROUTINE(0x1c1030, "dbsRelocateFileZero__F10_vramAddrsb", calls, none)
     {
         kReadFile1c21d0 = 0x1c21d0, kGetNextNgpLoadAddr = 0x1c25c0, kGetNgpAddr = 0x1c2620, kGetGenericName = 0x1c26b0, kMemset21d0b8 = 0x21d0b8, kPrintf21d1c8 = 0x21d1c8, kSprintf21d6f0 = 0x21d6f0, kStrcmp21db8c = 0x21db8c, kAfterGetNextNgpLoadAddr1 = 0x1c1050, kAfterClearName = 0x1c107c, kAfterGetNgpAddr = 0x1c1084, kAfterGetGenericName1 = 0x1c1090, kAfterCompareLower = 0x1c10a0, kAfterGetGenericName2 = 0x1c10b0, kAfterCompareUpper = 0x1c10c0, kAfterShellName = 0x1c10d8, kAfterGetGenericName3 = 0x1c10ec, kAfterLevelName = 0x1c10fc, kAfterGetNextNgpLoadAddr2 = 0x1c1104, kAfterRead = 0x1c1110, kAfterReport = 0x1c1128, kNextPointer = 0x1c1178
     };
+    uint32_t pointerFile = call.reg(s2); // what s2 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -272,6 +273,7 @@ afterGetNextNgpLoadAddr1:
         call.leave64(a3, ptrNameInit1);
         call.leave(t1, 0x4f2060u);
         call.leave64(s2, v0Value);
+        pointerFile = call.reg(s2);
     }
     if (call.callGuest(8, kMemset21d0b8, kAfterClearName)) return;
 afterClearName:
@@ -333,7 +335,7 @@ afterGetNextNgpLoadAddr2:
 afterRead:
     if (static_cast<int64_t>(call.reg64(v0)) >= 0)
     {
-        call.leave(v0, as<PtrFile>(call.reg(s2))->count);
+        call.leave(v0, as<PtrFile>(pointerFile)->count);
     }
     else
     {
@@ -344,11 +346,11 @@ afterRead:
         }
         if (call.callGuest(8, kPrintf21d1c8, kAfterReport)) return;
     afterReport:
-        call.leave(v0, as<PtrFile>(call.reg(s2))->count);
+        call.leave(v0, as<PtrFile>(pointerFile)->count);
     }
     {
         const uint32_t v0Value4 = call.reg(v0) << 2;
-        const uint32_t ptrFileTail = call.reg(s2) + v0Value4;
+        const uint32_t ptrFileTail = pointerFile + v0Value4;
         pairCount = as<PtrFileTail>(ptrFileTail)->pairCount;
         const uint32_t a2Value = ptrFileTail + 8;
         call.leave(v0, ptrFileTail);
@@ -453,6 +455,9 @@ TMB_ROUTINE(0x1c0c28, "dbsRelocateViaPtrListFile__Fi10_vramAddrs", calls, none)
     {
         kFind = 0x1c12a0, kReadFile1c21d0 = 0x1c21d0, kGetNgpAddr = 0x1c2620, kGetGenericName = 0x1c26b0, kGetMaxTexId = 0x1c26e0, kGetMaxTexAddr = 0x1c26f8, kGetMaxResAddr = 0x1c2710, kPrintf21d1c8 = 0x21d1c8, kSprintf21d6f0 = 0x21d6f0, kAfterGetNgpAddr1 = 0x1c0ce0, kAfterGetGenericName = 0x1c0cfc, kAfterBaseName = 0x1c0d0c, kAfterCarName = 0x1c0d64, kAfterReportName = 0x1c0d78, kAfterRead = 0x1c0dc8, kAfterReportRead = 0x1c0ddc, kAfterGetNgpAddr2 = 0x1c0de4, kAfterGetNgpAddr3 = 0x1c0e30, kAfterGetMaxTexId = 0x1c0ee4, kAfterFind = 0x1c0f00, kAfterGetMaxTexAddr = 0x1c0f50, kAfterGetMaxResAddr = 0x1c0fc0, kNextNameByte = 0x1c0d98, kNextOwnPointer = 0x1c0df8, kNextOffset = 0x1c0e48, kNextTexture = 0x1c0ed0
     };
+    uint32_t file = call.reg(s2); // what s2 holds (a resume re-enters here)
+    uint32_t listEnd = call.reg(s3); // what s3 holds (a resume re-enters here)
+    uint32_t index = call.reg(s4); // what s4 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -679,6 +684,7 @@ afterGetNgpAddr2:
         call.leave(a0, 0);
         call.leave(a1, rootCount);
         call.leave64(s2, ngpFile);
+        file = call.reg(s2);
     }
     if (wide(rootCount) != 0)
     {
@@ -687,7 +693,7 @@ afterGetNgpAddr2:
         {
     nextOwnPointer:
             {
-                const uint32_t hierHeadRef = call.reg(s2) + 4;
+                const uint32_t hierHeadRef = file + 4;
                 const uint32_t a0Value6 = call.reg(a0) + 1;
                 const uint32_t head = as<HierHeadRef>(hierHeadRef)->head;
                 v1Value6 = wide(a0Value6) < call.reg64(a1);
@@ -697,6 +703,7 @@ afterGetNgpAddr2:
                 call.leave(v1, v1Value6);
                 call.leave(a0, a0Value6);
                 call.leave(s2, hierHeadRef);
+                file = call.reg(s2);
             }
             if (wide(v1Value6) == 0)
                 break;
@@ -710,23 +717,26 @@ afterGetNgpAddr2:
         call.move(a0, s6);
     }
     call.leave(s4, 1);
+    index = call.reg(s4);
     if (call.callGuest(8, kGetNgpAddr, kAfterGetNgpAddr3)) return;
 afterGetNgpAddr3:
     call.leave(s3, as<DbsRelocateViaPtrListFileFrame>(call.sp())->ptrListCount);
+    listEnd = call.reg(s3);
     call.move(s2, v0);
+    file = call.reg(s2);
     if (call.reg64(s3) == 0)
         goto emptyList;
-    call.leave(a1, call.reg(s3) + 1);
+    call.leave(a1, listEnd + 1);
     goto offset;
 nextOffset:
     call.leave(s0, call.reg(s1) + 4);
 offset:
     {
         const uint32_t v0Value5 = call.read<uint32_t>(call.reg(s1));
-        const uint32_t s4Value = call.reg(s4) + 1;
+        const uint32_t s4Value = index + 1;
         const uint64_t s0Value2 = call.reg64(s0);
         a0Value7 = call.reg64(s3) < wide(s4Value);
-        const uint32_t hierHeadRef2 = v0Value5 + call.reg(s2);
+        const uint32_t hierHeadRef2 = v0Value5 + file;
         const uint32_t head2 = as<HierHeadRef>(hierHeadRef2)->head;
         const uint32_t head4 = head2 + call.reg(s5);
         as<HierHeadRef>(hierHeadRef2)->head = head4;
@@ -735,6 +745,7 @@ offset:
         call.leave(a0, a0Value7);
         call.leave64(s1, s0Value2);
         call.leave(s4, s4Value);
+        index = call.reg(s4);
     }
     if (wide(a0Value7) == 0)
     {
@@ -744,12 +755,12 @@ offset:
     call.leave(s0, call.reg(s1) + 4);
     goto secondList;
 emptyList:
-    call.leave(a1, call.reg(s3) + 1);
+    call.leave(a1, listEnd + 1);
 secondList:
     {
-        const uint32_t v0Value7 = call.reg(s4) << 2;
+        const uint32_t v0Value7 = index << 2;
         const uint32_t v1Value8 = call.sp() + v0Value7;
-        const uint32_t s4Value2 = call.reg(s4) + 1;
+        const uint32_t s4Value2 = index + 1;
         const uint32_t v0Value8 = call.read<uint32_t>(v1Value8);
         const uint32_t s3Value = call.reg(a1) + v0Value8;
         v1Value9 = wide(s3Value) < wide(s4Value2);
@@ -758,7 +769,9 @@ secondList:
         call.leave(v1, v1Value9);
         call.leave64(s1, s0Value3);
         call.leave(s3, s3Value);
+        listEnd = call.reg(s3);
         call.leave(s4, s4Value2);
+        index = call.reg(s4);
     }
     if (wide(v1Value9) != 0)
         goto done;
@@ -781,7 +794,7 @@ secondList:
 nextTexture:
     {
         v1Value12 = call.read<uint32_t>(call.reg(s1));
-        const uint32_t s0Value4 = v1Value12 + call.reg(s2);
+        const uint32_t s0Value4 = v1Value12 + file;
         call.leave(v1, v1Value12);
         call.leave(s0, s0Value4);
     }
@@ -828,7 +841,7 @@ nextTexture:
 textureWord:
     {
         v0Value14 = call.read<uint32_t>(call.reg(s1));
-        const uint32_t s0Value6 = v0Value14 + call.reg(s2);
+        const uint32_t s0Value6 = v0Value14 + file;
         call.leave(v0, v0Value14);
         call.leave(s0, s0Value6);
     }
@@ -880,7 +893,8 @@ textureWord:
         }
         if (call.reg64(v1) != call.reg64(v0))
         {
-            call.leave(s4, call.reg(s4) + 1);
+            call.leave(s4, index + 1);
+            index = call.reg(s4);
             goto checkEnd;
         }
     }
@@ -902,7 +916,8 @@ afterGetMaxResAddr:
         call.leave(a1, 0xffffc000u);
     }
 next:
-    call.leave(s4, call.reg(s4) + 1);
+    call.leave(s4, index + 1);
+    index = call.reg(s4);
 checkEnd:
     call.leave(v0, call.reg64(s3) < call.reg64(s4));
     call.leave(s1, call.reg(s1) + 4);
@@ -930,8 +945,11 @@ done:
         call.leave64(s0, s0Value7);
         call.leave64(s1, s1Value3);
         call.leave64(s2, s2Value2);
+        file = call.reg(s2);
         call.leave64(s3, s3Value2);
+        listEnd = call.reg(s3);
         call.leave64(s4, s4Value3);
+        index = call.reg(s4);
         call.leave64(s5, s5Value3);
         call.leave64(s6, s6Value2);
         call.leave64(s7, s7Value2);

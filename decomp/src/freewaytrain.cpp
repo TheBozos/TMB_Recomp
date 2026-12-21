@@ -158,6 +158,8 @@ TMB_ROUTINE(0x12e200, "initBefore__12FreewayTrain", calls, none)
     {
         kCarInitBefore = 0x12e958, kLoop = 0x12e218, kDone = 0x12e220
     };
+    uint32_t car = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t end = call.reg(s1); // what s1 holds (a resume re-enters here)
     bool resumed = call.from == kDone;
     if (call.from == 0)
     {
@@ -166,7 +168,9 @@ TMB_ROUTINE(0x12e200, "initBefore__12FreewayTrain", calls, none)
             const uint64_t freewayTrain = call.reg64(a0);
             const uint32_t s1Value = static_cast<uint32_t>(freewayTrain) + 0x180;
             call.leave64(s0, freewayTrain);
+            car = call.reg(s0);
             call.leave(s1, s1Value);
+            end = call.reg(s1);
         }
     }
     else if (call.from != kLoop && !resumed)
@@ -180,8 +184,9 @@ TMB_ROUTINE(0x12e200, "initBefore__12FreewayTrain", calls, none)
                 return;
         }
         resumed = false;
-        call.leave(s0, call.reg(s0) + 0x60);
-        const bool more = static_cast<int32_t>(call.reg(s0)) < static_cast<int32_t>(call.reg(s1));
+        call.leave(s0, car + 0x60);
+        car = call.reg(s0);
+        const bool more = static_cast<int32_t>(car) < static_cast<int32_t>(end);
         call.leave(v0, more);
         call.leave64(ra, as<FreewayTrainInitBeforeFrame>(call.sp())->savedRa);
         if (!more)
@@ -206,6 +211,8 @@ TMB_ROUTINE(0x12e240, "initAfter__12FreewayTrain", calls, none)
     {
         kCarInitAfter = 0x12e968, kLoop = 0x12e258, kDone = 0x12e260
     };
+    uint32_t car = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t end = call.reg(s1); // what s1 holds (a resume re-enters here)
     bool resumed = call.from == kDone;
     if (call.from == 0)
     {
@@ -214,7 +221,9 @@ TMB_ROUTINE(0x12e240, "initAfter__12FreewayTrain", calls, none)
             const uint64_t freewayTrain = call.reg64(a0);
             const uint32_t s1Value = static_cast<uint32_t>(freewayTrain) + 0x180;
             call.leave64(s0, freewayTrain);
+            car = call.reg(s0);
             call.leave(s1, s1Value);
+            end = call.reg(s1);
         }
     }
     else if (call.from != kLoop && !resumed)
@@ -228,8 +237,9 @@ TMB_ROUTINE(0x12e240, "initAfter__12FreewayTrain", calls, none)
                 return;
         }
         resumed = false;
-        call.leave(s0, call.reg(s0) + 0x60);
-        const bool more = static_cast<int32_t>(call.reg(s0)) < static_cast<int32_t>(call.reg(s1));
+        call.leave(s0, car + 0x60);
+        car = call.reg(s0);
+        const bool more = static_cast<int32_t>(car) < static_cast<int32_t>(end);
         call.leave(v0, more);
         call.leave64(ra, as<FreewayTrainInitAfterFrame>(call.sp())->savedRa);
         if (!more)
@@ -297,6 +307,7 @@ TMB_ROUTINE(0x12e390, "BlowUpCar__12FreewayTrainP9_hierheadifP8_fvector", calls,
     {
         kCarBlowUp = 0x12e8b0, kLoop = 0x12e3c0, kDone = 0x12e3dc
     };
+    uint32_t index = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t hierhead = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
     bool resumed = call.from == kDone;
@@ -312,6 +323,7 @@ TMB_ROUTINE(0x12e390, "BlowUpCar__12FreewayTrainP9_hierheadifP8_fvector", calls,
             const uint64_t s0Value = 0;
             f[20] = f[12];
             call.leave64(s0, s0Value);
+            index = call.reg(s0);
             call.leave64(s1, a0Value);
             call.leave64(s2, a3Value);
             call.leave64(s3, a1Value);
@@ -328,12 +340,13 @@ TMB_ROUTINE(0x12e390, "BlowUpCar__12FreewayTrainP9_hierheadifP8_fvector", calls,
             call.move(a3, s0);
             f[12] = f[20];
             call.move(a2, s2);
-            call.leave(s0, call.reg(s0) + 1);
+            call.leave(s0, index + 1);
+            index = call.reg(s0);
             if (call.callGuest(8, kCarBlowUp, kDone))
                 return;
         }
         resumed = false;
-        const bool more = static_cast<int32_t>(call.reg(s0)) < 4;
+        const bool more = static_cast<int32_t>(index) < 4;
         call.leave(v0, more);
         call.leave(s1, call.reg(s1) + 0x60);
         if (!more)
@@ -361,6 +374,7 @@ TMB_ROUTINE(0x12e280, "update__12FreewayTrain", calls, none)
         kCarInitBefore = 0x12e958, kCarUpdate = 0x12e408, kResetLoop = 0x12e2b0, kReset = 0x12e2b8,
         kUpdateStart = 0x12e2c8, kUpdateLoop = 0x12e2d0, kUpdated = 0x12e2d8
     };
+    uint32_t car = call.reg(s0); // what s0 holds (a resume re-enters here)
     // Which part runs first: the resets (1, 2 resumed after the call), the update's start (3), its loop (4, 5).
     int part;
     switch (call.from)
@@ -378,6 +392,7 @@ TMB_ROUTINE(0x12e280, "update__12FreewayTrain", calls, none)
         }
         sdata->g_restartTrains = 0;
         call.move(s0, s1);
+        car = call.reg(s0);
         call.leave(s2, call.reg(s1) + 0x180);
         part = 1;
         break;
@@ -397,8 +412,9 @@ TMB_ROUTINE(0x12e280, "update__12FreewayTrain", calls, none)
             if (call.callGuest(8, kCarInitBefore, kReset))
                 return;
         }
-        call.leave(s0, call.reg(s0) + 0x60);
-        const bool more = static_cast<int32_t>(call.reg(s0)) < static_cast<int32_t>(call.reg(s2));
+        call.leave(s0, car + 0x60);
+        car = call.reg(s0);
+        const bool more = static_cast<int32_t>(car) < static_cast<int32_t>(call.reg(s2));
         call.leave(v0, more);
         if (!more)
         {
@@ -416,6 +432,7 @@ TMB_ROUTINE(0x12e280, "update__12FreewayTrain", calls, none)
             const uint32_t s1Value2 = static_cast<uint32_t>(s1Value) + 0x180;
             part = 4;
             call.leave64(s0, s1Value);
+            car = call.reg(s0);
             call.leave(s1, s1Value2);
         }
     }
@@ -427,8 +444,9 @@ TMB_ROUTINE(0x12e280, "update__12FreewayTrain", calls, none)
             if (call.callGuest(8, kCarUpdate, kUpdated))
                 return;
         }
-        call.leave(s0, call.reg(s0) + 0x60);
-        const bool more = static_cast<int32_t>(call.reg(s0)) < static_cast<int32_t>(call.reg(s1));
+        call.leave(s0, car + 0x60);
+        car = call.reg(s0);
+        const bool more = static_cast<int32_t>(car) < static_cast<int32_t>(call.reg(s1));
         call.leave(v0, more);
         call.leave64(ra, as<FreewayTrainUpdateFrame>(call.sp())->savedRa);
         if (!more)

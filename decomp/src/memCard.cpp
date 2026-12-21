@@ -391,6 +391,7 @@ TMB_ROUTINE(0x1dd990, "getFileAttr__10MemoryCardPc", calls, v0)
 {
     using namespace memp_reg;
     enum : uint32_t { kListed = 0x1dd9c4, kSynced = 0x1dd9d4 };
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -411,6 +412,7 @@ TMB_ROUTINE(0x1dd990, "getFileAttr__10MemoryCardPc", calls, v0)
             call.leave(t0, 1);
             call.leave(t1, sp);
             call.leave64(s0, a0Value);
+            self = call.reg(s0);
         }
         if (call.callGuest(8, memp_sceMcGetDir, kListed))
             return;
@@ -425,7 +427,7 @@ TMB_ROUTINE(0x1dd990, "getFileAttr__10MemoryCardPc", calls, v0)
         [[fallthrough]];
     case kSynced:
     {
-        const int32_t result = memp_word(call, call.reg(s0) + memp_result);
+        const int32_t result = memp_word(call, self + memp_result);
         const uint32_t attr = call.read<uint16_t>(call.sp() + memp_kEntryAttr);
         call.leave(v1, static_cast<uint32_t>(result));
         call.leave(v0, result >= 0 ? (attr & 0x80u) : 0u);
@@ -491,6 +493,7 @@ TMB_ROUTINE(0x1dd8b0, "createEmptyFile__10MemoryCardPCc", calls, v0)
 {
     using namespace memp_reg;
     enum : uint32_t { kOpened = 0x1dd8cc, kWritten = 0x1dd8f0, kClosed = 0x1dd90c };
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -498,13 +501,14 @@ TMB_ROUTINE(0x1dd8b0, "createEmptyFile__10MemoryCardPCc", calls, v0)
         call.leave(a2, 0x203);
         call.leave(a3, 1);
         call.move(s0, a0);
+        self = call.reg(s0);
         if (call.callGuest(8, memp_mcOpen, kOpened))
             return;
         [[fallthrough]];
     case kOpened:
     {
         const uint32_t sp = call.sp();
-        if (memp_word(call, call.reg(s0) + memp_fd) < 0)
+        if (memp_word(call, self + memp_fd) < 0)
         {
             call.leave(v0, 0);
             break;
@@ -521,7 +525,7 @@ TMB_ROUTINE(0x1dd8b0, "createEmptyFile__10MemoryCardPCc", calls, v0)
     }
     case kWritten:
     {
-        const int32_t result = memp_word(call, call.reg(s0) + memp_result);
+        const int32_t result = memp_word(call, self + memp_result);
         call.leave(v1, static_cast<uint32_t>(result));
         if (result < 0)
         {
@@ -535,7 +539,7 @@ TMB_ROUTINE(0x1dd8b0, "createEmptyFile__10MemoryCardPCc", calls, v0)
     }
     case kClosed:
     {
-        const int32_t result = memp_word(call, call.reg(s0) + memp_result);
+        const int32_t result = memp_word(call, self + memp_result);
         call.leave(v1, static_cast<uint32_t>(result));
         call.leave(v0, -1 < result);
         break;
@@ -556,12 +560,14 @@ TMB_ROUTINE(0x1dd520, "scrambleIconFiles__10MemoryCard", calls, v0)
 {
     using namespace memp_reg;
     enum : uint32_t { kCopied = 0x1dd548, kJoined = 0x1dd55c, kOpened = 0x1dd570, kWritten = 0x1dd594, kClosed = 0x1dd5b0 };
+    uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
         call.open64(0x430, {{s1, 0x410}, {s0, 0x400}, {ra, 0x420}});
         call.leave(a1, sym::MemoryCard_m_directoryName);
         call.move(s1, a0);
+        self = call.reg(s1);
         call.leave(s0, call.sp() + 0x3d0);
         call.move(a0, s0);
         if (call.callGuest(8, memp_strcpy, kCopied))
@@ -585,7 +591,7 @@ TMB_ROUTINE(0x1dd520, "scrambleIconFiles__10MemoryCard", calls, v0)
     case kOpened:
     {
         const uint32_t sp = call.sp();
-        const int32_t fd = memp_word(call, call.reg(s1) + memp_fd);
+        const int32_t fd = memp_word(call, self + memp_fd);
         call.move(a0, s1);
         if (fd < 0)
         {
@@ -604,7 +610,7 @@ TMB_ROUTINE(0x1dd520, "scrambleIconFiles__10MemoryCard", calls, v0)
     }
     case kWritten:
     {
-        const int32_t result = memp_word(call, call.reg(s1) + memp_result);
+        const int32_t result = memp_word(call, self + memp_result);
         call.leave(v1, static_cast<uint32_t>(result));
         if (result < 0)
         {
@@ -618,7 +624,7 @@ TMB_ROUTINE(0x1dd520, "scrambleIconFiles__10MemoryCard", calls, v0)
     }
     case kClosed:
     {
-        const int32_t result = memp_word(call, call.reg(s1) + memp_result);
+        const int32_t result = memp_word(call, self + memp_result);
         call.leave(v1, static_cast<uint32_t>(result));
         call.leave(v0, -1 < result);
         break;
@@ -1341,6 +1347,8 @@ TMB_ROUTINE(0x1deac8, "AsciiString2Sjis__FPUcPUs", calls, none)
 {
     using namespace memp_reg;
     enum : uint32_t { kLength = 0x1deaf4, kNext = 0x1deb00, kConverted = 0x1deb10 };
+    uint32_t index = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t output = call.reg(s1); // what s1 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -1348,24 +1356,27 @@ TMB_ROUTINE(0x1deac8, "AsciiString2Sjis__FPUcPUs", calls, none)
         call.move(s3, a0);
         call.move(s4, a1);
         call.leave(s0, 0);
+        index = call.reg(s0);
         if (call.callGuest(8, memp_strlen, kLength))
             return;
         [[fallthrough]];
     case kLength:
         call.move(s2, v0);
         call.move(s1, s4);
+        output = call.reg(s1);
         if (static_cast<int64_t>(call.reg64(s2)) <= 0)
             break;
         [[fallthrough]];
     case kNext:
     next:
         {
-            const uint32_t v0Value = call.reg(s3) + call.reg(s0);
+            const uint32_t v0Value = call.reg(s3) + index;
             const uint32_t a0Value = call.read<uint8_t>(v0Value);
-            const uint32_t s0Value = call.reg(s0) + 1;
+            const uint32_t s0Value = index + 1;
             call.leave(v0, v0Value);
             call.leave(a0, a0Value);
             call.leave(s0, s0Value);
+            index = call.reg(s0);
         }
         if (call.callGuest(8, memp_Ascii2Sjis, kConverted))
             return;
@@ -1378,8 +1389,9 @@ TMB_ROUTINE(0x1deac8, "AsciiString2Sjis__FPUcPUs", calls, none)
         call.leave(a0, more);
         call.leave(v0, (code & 0xffu) << 8);
         call.leave(v1, swapped);
-        call.write<uint16_t>(call.reg(s1), static_cast<uint16_t>(swapped));
-        call.leave(s1, call.reg(s1) + 2);
+        call.write<uint16_t>(output, static_cast<uint16_t>(swapped));
+        call.leave(s1, output + 2);
+        output = call.reg(s1);
         if (more)
         {
             if (call.checkpoint(32, kNext))
@@ -1392,7 +1404,7 @@ TMB_ROUTINE(0x1deac8, "AsciiString2Sjis__FPUcPUs", calls, none)
         return;
     }
     {
-        const uint32_t end = (call.reg(s0) << 1) + call.reg(s4);
+        const uint32_t end = (index << 1) + call.reg(s4);
         call.leave(v0, end);
         call.close64(0x60, {{ra, 0x50}, {s3, 0x30}, {s4, 0x40}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
         call.write<uint16_t>(end, 0);
@@ -1611,11 +1623,13 @@ TMB_ROUTINE(0x1de368, "listDirectory__10MemoryCardPc", calls, v0)
         kStatus = 0x1de388, kCopied = 0x1de3a4, kJoined = 0x1de3b4, kListed = 0x1de3d4, kSynced = 0x1de3e4,
         kTitled = 0x1de408, kEntry = 0x1de420, kPrinted = 0x1de430
     };
+    uint32_t index = call.reg(s0); // what s0 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
         call.open64(0x60, {{s0, 0x20}, {s1, 0x30}, {ra, 0x50}, {s2, 0x40}});
         call.move(s0, a0);
+        index = call.reg(s0);
         call.move(s1, a1);
         if (call.callGuest(8, memp_checkMemoryCardStatus, kStatus))
             return;
@@ -1637,9 +1651,9 @@ TMB_ROUTINE(0x1de368, "listDirectory__10MemoryCardPc", calls, v0)
             return;
         [[fallthrough]];
     case kJoined:
-        call.leave(a1, call.read<uint32_t>(call.reg(s0) + memp_slot));
+        call.leave(a1, call.read<uint32_t>(index + memp_slot));
         call.leave(t1, sym::directoryListing_110);
-        call.leave(a0, call.read<uint32_t>(call.reg(s0) + memp_port));
+        call.leave(a0, call.read<uint32_t>(index + memp_port));
         call.leave(a3, 0);
         call.leave(t0, 0x32);
         call.leave(a2, call.sp());
@@ -1666,6 +1680,7 @@ TMB_ROUTINE(0x1de368, "listDirectory__10MemoryCardPc", calls, v0)
         call.move(a1, s1);
         call.leave(a0, memp_strDirectory);
         call.leave(s0, 0);
+        index = call.reg(s0);
         if (call.callGuest(8, memp_printf, kTitled))
             return;
         [[fallthrough]];
@@ -1681,7 +1696,7 @@ TMB_ROUTINE(0x1de368, "listDirectory__10MemoryCardPc", calls, v0)
             break;
         }
         call.leave(s1, 0x670000);
-        call.leave(v0, call.reg(s0) << 6);
+        call.leave(v0, index << 6);
         [[fallthrough]];
     }
     case kEntry:
@@ -1693,9 +1708,10 @@ TMB_ROUTINE(0x1de368, "listDirectory__10MemoryCardPc", calls, v0)
         [[fallthrough]];
     case kPrinted:
     {
-        call.leave(s0, call.reg(s0) + 1);
-        const bool more = static_cast<int32_t>(call.reg(s0)) < memp_word(call, call.sp() + 0x10);
-        call.leave(v0, call.reg(s0) << 6);
+        call.leave(s0, index + 1);
+        index = call.reg(s0);
+        const bool more = static_cast<int32_t>(index) < memp_word(call, call.sp() + 0x10);
+        call.leave(v0, index << 6);
         if (more)
         {
             if (call.checkpoint(32, kEntry))
@@ -2516,6 +2532,7 @@ TMB_ROUTINE(0x1dd5d0, "unscrambleIconFiles__10MemoryCard", calls, v0)
         {s0, 0x478, 0x88}, {v0, 0x480, 0x90}, {v1, 0x488, 0x98}, {a2, 0x490, 0xa0}, {a3, 0x498, 0xa8},
         {t0, 0x4a0, 0xb0}, {t1, 0x4a8, 0xb8},
     };
+    uint32_t self = call.reg(fp); // what fp holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -2523,6 +2540,7 @@ TMB_ROUTINE(0x1dd5d0, "unscrambleIconFiles__10MemoryCard", calls, v0)
                              {s4, 0x520}, {s3, 0x510}, {s2, 0x500}, {s1, 0x4f0}});
         call.leave(a1, sym::MemoryCard_m_directoryName);
         call.move(fp, a0);
+        self = call.reg(fp);
         call.leave(s0, call.sp() + 0x3d0);
         call.move(a0, s0);
         if (call.callGuest(8, memp_strcpy, kCopied))
@@ -2546,14 +2564,14 @@ TMB_ROUTINE(0x1dd5d0, "unscrambleIconFiles__10MemoryCard", calls, v0)
     case kOpened:
     {
         const uint32_t sp = call.sp();
-        const int32_t fd = memp_word(call, call.reg(fp) + memp_fd);
+        const int32_t fd = memp_word(call, self + memp_fd);
         call.leave(a2, 0x4f0000);
         if (fd < 0)
         {
             call.leave(v0, 0);
             break;
         }
-        as<MemoryCardUnscrambleIconFilesFrame>(sp)->iconNamePtr = call.reg(fp) + 0xc;
+        as<MemoryCardUnscrambleIconFilesFrame>(sp)->iconNamePtr = self + 0xc;
         for (const memp_Move &m : kStage)
         {
             const uint64_t value = call.read<uint64_t>(m.from);
@@ -2633,7 +2651,7 @@ TMB_ROUTINE(0x1dd5d0, "unscrambleIconFiles__10MemoryCard", calls, v0)
         [[fallthrough]];
     case kWritten:
     {
-        const int32_t result = memp_word(call, call.reg(fp) + memp_result);
+        const int32_t result = memp_word(call, self + memp_result);
         call.leave(v1, static_cast<uint32_t>(result));
         if (result < 0)
         {
@@ -2647,7 +2665,7 @@ TMB_ROUTINE(0x1dd5d0, "unscrambleIconFiles__10MemoryCard", calls, v0)
     }
     case kClosed:
     {
-        const int32_t result = memp_word(call, call.reg(fp) + memp_result);
+        const int32_t result = memp_word(call, self + memp_result);
         call.leave(v1, static_cast<uint32_t>(result));
         call.leave(v0, -1 < result);
         break;
@@ -2726,6 +2744,7 @@ TMB_ROUTINE(0x1de8c0, "Sjis2AsciiString__FPUcPc", calls, none)
 {
     using namespace memp_reg;
     enum : uint32_t { kLength = 0x1de8f0, kNext = 0x1de8f8, kConverted = 0x1de918 };
+    uint32_t index = call.reg(s1); // what s1 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -2734,6 +2753,7 @@ TMB_ROUTINE(0x1de8c0, "Sjis2AsciiString__FPUcPc", calls, none)
         call.move(s2, a1);
         call.leave(s4, 0x500000);
         call.leave(s1, 0);
+        index = call.reg(s1);
         if (call.callGuest(8, memp_strlen, kLength))
             return;
         [[fallthrough]];
@@ -2752,7 +2772,7 @@ TMB_ROUTINE(0x1de8c0, "Sjis2AsciiString__FPUcPc", calls, none)
         // The loop's test: v0 the place of the character in ascii either way.
         {
             const bool more = static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s3));
-            call.leave(v0, call.reg(s2) + call.reg(s1));
+            call.leave(v0, call.reg(s2) + index);
             if (!more)
                 break;
         }
@@ -2761,7 +2781,7 @@ TMB_ROUTINE(0x1de8c0, "Sjis2AsciiString__FPUcPc", calls, none)
             return;
     converted:
         call.move(v1, v0);
-        call.leave(v0, call.reg(s2) + call.reg(s1));
+        call.leave(v0, call.reg(s2) + index);
         if (call.reg64(v1) == 0)
         {
             // No ASCII form: ".Kanji." over the whole string, its nul at ascii + 7.
@@ -2774,6 +2794,7 @@ TMB_ROUTINE(0x1de8c0, "Sjis2AsciiString__FPUcPc", calls, none)
                 call.leave(v0, v0Value2);
                 call.leave(a1, a1Value);
                 call.leave(s1, 7);
+                index = call.reg(s1);
             }
             break;
         }
@@ -2782,7 +2803,8 @@ TMB_ROUTINE(0x1de8c0, "Sjis2AsciiString__FPUcPc", calls, none)
     next:
         call.leave(s0, call.reg(s0) + 2);
         call.write<uint8_t>(call.reg(v0), static_cast<uint8_t>(call.reg(v1)));
-        call.leave(s1, call.reg(s1) + 1);
+        call.leave(s1, index + 1);
+        index = call.reg(s1);
     }
     call.close64(0x60, {{ra, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
     call.write<uint8_t>(call.reg(v0), 0);

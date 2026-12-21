@@ -917,6 +917,7 @@ TMB_ROUTINE(0x139bc8, "updateSteering__13HighwayDriver", calls, none)
     {
         kIsRoadblockSet = 0x1398e0, kIsLaneClear = 0x13a108, kIsAnyoneEntering = 0x13a240, kGetClosestVehicleInLane = 0x13a678, kUpdateCurrentWaypointInLane = 0x13a7a8, kUpdateCurrentWaypointInArea = 0x13a860, kGetWaypointIndex = 0x13aaa8, kBoundFAngle = 0x1bffc8, kAtan2f = 0x213ca0, kInArea = 0x139c0c, kInLane = 0x139c20, kIndexed = 0x139c34, kRoadblock = 0x139d08, kChangeClear = 0x139d44, kClosestChanging = 0x139db8, kClosestPassing = 0x139e20, kClosestFollowing = 0x139e80, kLeftClear = 0x139ee0, kRightClear = 0x139f10, kEntering = 0x139f40, kAimed = 0x139fcc, kAngleBounded = 0x139fe4, kExitRow = 0x139c98, kNextExit = 0x139c9c
     };
+    uint32_t controls = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t highwayDriverSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -973,6 +974,7 @@ TMB_ROUTINE(0x139bc8, "updateSteering__13HighwayDriver", calls, none)
         call.leave64(s1, highwayDriver);
         highwayDriverSaved = call.reg(s1);
         call.leave(s2, s2Value);
+        controls = call.reg(s2);
     }
     if (wide(v0Value) != 0)
     {
@@ -1162,7 +1164,7 @@ byState:
 brakeAndStop:
     call.leave(v1, 7);
     // type: s2 Vehicle 0x584
-    as<Vehicle>(call.reg(s2) - 0x584)->padDriveByte4 = call.reg(v0);
+    as<Vehicle>(controls - 0x584)->padDriveByte4 = call.reg(v0);
     as<HighwayDriver>(highwayDriverSaved)->state = 7u;
     goto steer;
 notState6:
@@ -1220,7 +1222,7 @@ closestPassing:
         goto passed;
 brake:
     // type: s2 Vehicle 0x584
-    as<Vehicle>(call.reg(s2) - 0x584)->padDriveByte4 = call.reg(v0);
+    as<Vehicle>(controls - 0x584)->padDriveByte4 = call.reg(v0);
     goto gas;
 passed:
     call.leave(v0, 2);
@@ -1231,7 +1233,7 @@ passed:
 gas:
     call.leave(v0, 1);
     // type: s2 Vehicle 0x584
-    as<Vehicle>(call.reg(s2) - 0x584)->driftButton = 1u;
+    as<Vehicle>(controls - 0x584)->driftButton = 1u;
     goto steer;
 following:
     // type: v0 Vehicle
@@ -1404,7 +1406,7 @@ angleBounded:
     if (bozo::fcond(ctx))
     {
         // type: s2 Vehicle 0x584
-        as<Vehicle>(call.reg(s2) - 0x584)->padDriveByte6 = 1u;
+        as<Vehicle>(controls - 0x584)->padDriveByte6 = 1u;
     }
     else
     {
@@ -1416,7 +1418,7 @@ angleBounded:
             goto throttle;
         }
         // type: s2 Vehicle 0x584
-        as<Vehicle>(call.reg(s2) - 0x584)->padDriveByte5 = call.reg(v0);
+        as<Vehicle>(controls - 0x584)->padDriveByte5 = call.reg(v0);
     }
     f[1] = as<HighwayDriverUpdateSteeringFrame>(call.sp())->steerAngle;
     f[0] = f[1] & 0x7FFFFFFFu;
@@ -1477,7 +1479,7 @@ gasIf:
     if (!bozo::fcond(ctx))
         goto done;
     // type: s2 Vehicle 0x584
-    as<Vehicle>(call.reg(s2) - 0x584)->padDriveByte = call.reg(v0);
+    as<Vehicle>(controls - 0x584)->padDriveByte = call.reg(v0);
     goto done;
 wide:
     f[0] = call.read<uint32_t>(0x4f8110); // 0.523599f
@@ -1490,7 +1492,7 @@ brakeOn:
     call.leave(v0, 1);
 setBrake:
     // type: s2 Vehicle 0x584
-    as<Vehicle>(call.reg(s2) - 0x584)->padDriveByte4 = call.reg(v0);
+    as<Vehicle>(controls - 0x584)->padDriveByte4 = call.reg(v0);
 done:
     call.leave64(ra, as<HighwayDriverUpdateSteeringFrame>(call.sp())->savedRa);
 restore:

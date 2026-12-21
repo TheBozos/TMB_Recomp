@@ -829,6 +829,7 @@ TMB_ROUTINE(0x1eec98, "tdTraverse__FP8_fvectorP9_tdResult", calls, none)
     {
         kTdPop = 0x1eeba0, kTdPush = 0x1eec38, kTdSphereTest = 0x1eeed8, kTdLodNode = 0x1eef40, kTdColTriggerNode = 0x1eeff0, kTdAnimTransNode = 0x1ef090, kAfterTdSphereTest = 0x1eed1c, kAfterTdPush1 = 0x1eed6c, kAfterTdLodNode = 0x1eed80, kAfterTdPush2 = 0x1eee10, kAfterTdColTriggerNode = 0x1eee68, kAfterTdAnimTransNode = 0x1eee7c, kAfterTdPush3 = 0x1eeea4, kAfterTdPop = 0x1eeeb0, kNextFromSp = 0x1eecc8, kNextNode = 0x1eeccc, kSphereGroup = 0x1eecfc, kLevelOfDetail = 0x1eed74, kTranslateGroup = 0x1eed90, kSwitchNode = 0x1eee18, kCollisionTrigger = 0x1eee58, kAnimTransform = 0x1eee70, kPointerNode = 0x1eee8c
     };
+    uint32_t node = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     [[maybe_unused]] uint8_t *const rdram = call.ram;
@@ -882,9 +883,10 @@ TMB_ROUTINE(0x1eec98, "tdTraverse__FP8_fvectorP9_tdResult", calls, none)
     goto afterTdPush3;
 nextFromSp:
     call.leave(s0, as<TdTraverseFrame>(call.sp())->nextNode);
+    node = call.reg(s0);
 nextNode:
     {
-        const uint32_t word = as<hierhead>(call.reg(s0))->word;
+        const uint32_t word = as<hierhead>(node)->word;
         const uint64_t v0Value = wide(word) & 0x3full;
         const uint32_t v0Value2 = static_cast<uint32_t>(v0Value) - 0x1;
         v1Value = wide(v0Value2) < 0x19ull;
@@ -920,9 +922,9 @@ sphereGroup:
     call.leave(s1, call.reg(s2) - 0x7b40);
     if (call.reg64(v0) == 0)
         goto afterTdPush3;
-    f[12] = std::bit_cast<uint32_t>(as<hiergroup>(call.reg(s0))->radius);
-    f[13] = std::bit_cast<uint32_t>(as<hiergroup>(call.reg(s0))->radiusSq);
-    call.leave(a0, call.reg(s0) + 0x10);
+    f[12] = std::bit_cast<uint32_t>(as<hiergroup>(node)->radius);
+    f[13] = std::bit_cast<uint32_t>(as<hiergroup>(node)->radiusSq);
+    call.leave(a0, node + 0x10);
     call.move(a1, s1);
     if (call.callGuest(8, kTdSphereTest, kAfterTdSphereTest)) return;
 afterTdSphereTest:
@@ -930,7 +932,7 @@ afterTdSphereTest:
     if (call.reg64(v0) == 0)
         goto pop;
     {
-        const uint32_t word2 = as<hiergroup>(call.reg(s0))->word;
+        const uint32_t word2 = as<hiergroup>(node)->word;
         v0Value5 = wide(word2) & 0xfffffffffffc0000ull;
         v1Value3 = word2 >> 18;
         call.leave64(v0, v0Value5);
@@ -939,13 +941,13 @@ afterTdSphereTest:
     if (v0Value5 != 0)
     {
         as<TdCurStack>(call.reg(s1))->triggerId = std::bit_cast<int16_t>(static_cast<uint16_t>(v1Value3));
-        const uint32_t word3 = as<hiergroup>(call.reg(s0))->word;
+        const uint32_t word3 = as<hiergroup>(node)->word;
         const uint32_t v0Value6 = word3 >> 7;
         as<TdCurStack>(call.reg(s1))->triggerKind = std::bit_cast<int8_t>(static_cast<uint8_t>(v0Value6));
     }
     {
-        const uint32_t childCount = as<hiergroup>(call.reg(s0))->childCount;
-        const uint32_t firstChild = as<hiergroup>(call.reg(s0))->firstChild;
+        const uint32_t childCount = as<hiergroup>(node)->childCount;
+        const uint32_t firstChild = as<hiergroup>(node)->firstChild;
         a2Value = childCount - 0x1;
         as<TdTraverseFrame>(call.sp())->nextNode = firstChild;
         call.leave(v0, firstChild);
@@ -959,7 +961,7 @@ afterTdSphereTest:
     }
     {
         const uint64_t tdCurStack = call.reg64(s1);
-        const uint32_t a0Value = call.reg(s0) + 0x24;
+        const uint32_t a0Value = node + 0x24;
         const uint32_t animInst = std::bit_cast<uint32_t>(as<TdCurStack>(static_cast<uint32_t>(tdCurStack))->animInst);
         call.leave(a0, a0Value);
         call.leave64(a1, tdCurStack);
@@ -968,6 +970,7 @@ afterTdSphereTest:
     if (call.callGuest(8, kTdPush, kAfterTdPush1)) return;
 afterTdPush1:
     call.leave(s0, as<TdTraverseFrame>(call.sp())->nextNode);
+    node = call.reg(s0);
     if (call.checkpoint(32, kNextNode)) return;
     goto nextNode;
 levelOfDetail:
@@ -976,6 +979,7 @@ levelOfDetail:
     if (call.callGuest(8, kTdLodNode, kAfterTdLodNode)) return;
 afterTdLodNode:
     call.leave(s0, as<TdTraverseFrame>(call.sp())->nextNode);
+    node = call.reg(s0);
     if (call.reg64(v0) != 0)
     {
         if (call.checkpoint(32, kNextNode)) return;
@@ -991,19 +995,19 @@ translateGroup:
     if (call.reg64(v0) == 0)
         goto afterTdPush3;
     {
-        f[0] = std::bit_cast<uint32_t>(as<hiertranslate>(call.reg(s0))->x);
+        f[0] = std::bit_cast<uint32_t>(as<hiertranslate>(node)->x);
         f[1] = call.read<uint32_t>(call.reg(s2) - 0x7b40);
         f[2] = std::bit_cast<uint32_t>(as<FVector>(call.reg(a1))->y);
         f[1] = bozo::fsub(ctx, f[1], f[0]);
         f[3] = std::bit_cast<uint32_t>(as<FVector>(call.reg(a1))->z);
         call.write<uint32_t>(call.reg(s2) - 0x7b40, f[1]);
-        f[0] = std::bit_cast<uint32_t>(as<hiertranslate>(call.reg(s0))->y);
+        f[0] = std::bit_cast<uint32_t>(as<hiertranslate>(node)->y);
         f[2] = bozo::fsub(ctx, f[2], f[0]);
         as<FVector>(call.reg(a1))->y = std::bit_cast<float>(static_cast<uint32_t>(f[2]));
-        f[0] = std::bit_cast<uint32_t>(as<hiertranslate>(call.reg(s0))->z);
+        f[0] = std::bit_cast<uint32_t>(as<hiertranslate>(node)->z);
         f[3] = bozo::fsub(ctx, f[3], f[0]);
         as<FVector>(call.reg(a1))->z = std::bit_cast<float>(static_cast<uint32_t>(f[3]));
-        const uint32_t word4 = as<hiertranslate>(call.reg(s0))->word;
+        const uint32_t word4 = as<hiertranslate>(node)->word;
         v0Value7 = wide(word4) & 0xfffffffffffc0000ull;
         v1Value4 = word4 >> 18;
         call.leave64(v0, v0Value7);
@@ -1012,14 +1016,14 @@ translateGroup:
     if (v0Value7 != 0)
     {
         call.write<uint16_t>(call.reg(a1) + 0x1a, v1Value4);
-        const uint32_t word5 = as<hiertranslate>(call.reg(s0))->word;
+        const uint32_t word5 = as<hiertranslate>(node)->word;
         const uint32_t v0Value8 = word5 >> 7;
         call.write<uint8_t>(call.reg(a1) + 0x1e, v0Value8);
     }
     // type: s0 hiertranslate
     {
-        const uint32_t childCountHalf = as<hiertranslate>(call.reg(s0))->childCountHalf;
-        const uint32_t firstChild2 = as<hiertranslate>(call.reg(s0))->firstChild;
+        const uint32_t childCountHalf = as<hiertranslate>(node)->childCountHalf;
+        const uint32_t firstChild2 = as<hiertranslate>(node)->firstChild;
         a2Value2 = childCountHalf - 0x1;
         as<TdTraverseFrame>(call.sp())->nextNode = firstChild2;
         call.leave(v0, firstChild2);
@@ -1032,10 +1036,11 @@ translateGroup:
         goto nextFromSp;
     }
     call.leave(a3, call.read<uint32_t>(call.reg(a1) + 0x20));
-    call.leave(a0, call.reg(s0) + 0x20);
+    call.leave(a0, node + 0x20);
     if (call.callGuest(8, kTdPush, kAfterTdPush2)) return;
 afterTdPush2:
     call.leave(s0, as<TdTraverseFrame>(call.sp())->nextNode);
+    node = call.reg(s0);
     if (call.checkpoint(32, kNextNode)) return;
     goto nextNode;
 switchNode:
@@ -1053,7 +1058,7 @@ switchNode:
         {
             const uint32_t a0Value2 = call.reg(s2) - 0x7b40;
             call.write<uint16_t>(a0Value2 + 0x1a, call.reg(v0));
-            const uint32_t word7 = as<hierswitch>(call.reg(s0))->word;
+            const uint32_t word7 = as<hierswitch>(node)->word;
             const uint32_t v1Value5 = word7 >> 7;
             call.write<uint8_t>(a0Value2 + 0x1e, v1Value5);
             call.leave(a0, a0Value2);
@@ -1061,9 +1066,9 @@ switchNode:
     }
     // type: s0 hierswitch
     {
-        const uint32_t selected = as<hierswitch>(call.reg(s0))->selected;
+        const uint32_t selected = as<hierswitch>(node)->selected;
         const uint32_t hierswitch2 = selected << 2;
-        const uint32_t hierswitch3 = call.reg(s0) + hierswitch2;
+        const uint32_t hierswitch3 = node + hierswitch2;
         // type: hierswitch3 hierswitch
         const uint32_t children = as<hierswitch>(hierswitch3)->children[0];
         as<TdTraverseFrame>(call.sp())->nextNode = children;
@@ -1086,6 +1091,7 @@ animTransform:
     if (call.callGuest(8, kTdAnimTransNode, kAfterTdAnimTransNode)) return;
 afterTdAnimTransNode:
     call.leave(s0, as<TdTraverseFrame>(call.sp())->nextNode);
+    node = call.reg(s0);
     if (call.reg64(v0) != 0)
     {
         if (call.checkpoint(32, kNextNode)) return;
@@ -1099,7 +1105,7 @@ pointerNode:
     call.move(a3, s0);
     if (call.reg64(a2) != 0)
     {
-        call.leave(a0, call.reg(s0) + 0x2c);
+        call.leave(a0, node + 0x2c);
         call.leave(a1, call.reg(s2) - 0x7b40);
         if (call.callGuest(8, kTdPush, kAfterTdPush3)) return;
     }
@@ -1110,6 +1116,7 @@ pop:
     if (call.callGuest(8, kTdPop, kAfterTdPop)) return;
 afterTdPop:
     call.leave(s0, as<TdTraverseFrame>(call.sp())->nextNode);
+    node = call.reg(s0);
     if (static_cast<int64_t>(call.reg64(v0)) >= 0)
     {
         if (call.checkpoint(32, kNextNode)) return;

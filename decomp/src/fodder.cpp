@@ -356,6 +356,7 @@ TMB_ROUTINE(0x12b938, "fodderBrakeLights__7Vehicleb", calls, none)
 {
     using namespace drs_fodder;
     constexpr uint32_t kRightSet = 0x12b98c;
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     const auto close = [&] { call.close64(0x20, {{ra, 0x10}, {s0, 0}}); };
     switch (call.from)
     {
@@ -363,7 +364,8 @@ TMB_ROUTINE(0x12b938, "fodderBrakeLights__7Vehicleb", calls, none)
     {
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.move(s0, a0);
-        const uint32_t vehicle = call.reg(s0);
+        self = call.reg(s0);
+        const uint32_t vehicle = self;
         as<Vehicle>(vehicle)->braking = call.reg(a1);
         if (call.reg64(a1) == 0)
             return close();
@@ -390,7 +392,7 @@ TMB_ROUTINE(0x12b938, "fodderBrakeLights__7Vehicleb", calls, none)
     default:
         return;
     }
-    const uint32_t left = call.read<uint32_t>(call.reg(s0) + kLeftSwitch);
+    const uint32_t left = call.read<uint32_t>(self + kLeftSwitch);
     // type: left hierswitch
     call.leave(a0, left);
     if (left == 0)
@@ -1210,6 +1212,7 @@ TMB_ROUTINE(0x12b418, "fodderRespawn__7Vehicle", calls, none)
     constexpr uint32_t kPoints = 0x1591b0, kVehicles = 0x14c0d0;
     constexpr uint32_t kTooClose = 0x4f7e5c; // 1000000.0f
     constexpr uint32_t kF20 = 0x70;
+    uint32_t vehicleIndex = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t kVehiclesSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t attractPointSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t self = call.reg(s3); // what s3 holds (a resume re-enters here)
@@ -1253,6 +1256,7 @@ TMB_ROUTINE(0x12b418, "fodderRespawn__7Vehicle", calls, none)
             call.leave64(a0, a0Value4);
             call.leave(a1, a1Value);
             call.leave(s0, s0Value2);
+            vehicleIndex = call.reg(s0);
             call.leave64(s3, a0Value3);
         }
         if (call.callGuest(8, kMathfRand, kRolled))
@@ -1266,7 +1270,7 @@ TMB_ROUTINE(0x12b418, "fodderRespawn__7Vehicle", calls, none)
             {
                 const uint64_t v0Value = call.reg64(v0);
                 const uint32_t a0Value2 = static_cast<uint32_t>(v0Value) << 5;
-                const uint32_t s0Value = game + call.reg(s0);
+                const uint32_t s0Value = game + vehicleIndex;
                 // type: s0Value TheGame 0x1591b0
                 const uint32_t v0Value2 = call.read<uint32_t>(s0Value);
                 const uint32_t attractPoint = v0Value2 + a0Value2;
@@ -1277,6 +1281,7 @@ TMB_ROUTINE(0x12b418, "fodderRespawn__7Vehicle", calls, none)
                 call.leave(a0, a0Value2);
                 call.leave(a2, game);
                 call.leave(s0, s0Value);
+                vehicleIndex = call.reg(s0);
                 call.leave(s2, attractPoint);
                 call.leave64(s4, s4Value);
             }
@@ -1290,6 +1295,7 @@ TMB_ROUTINE(0x12b418, "fodderRespawn__7Vehicle", calls, none)
         const uint32_t count = element<&TheGame::camera>(call.reg(v0)).viewCount;
         call.leave(v1, count);
         call.leave64(s0, 0);
+        vehicleIndex = call.reg(s0);
         if (static_cast<int32_t>(count) <= 0)
         {
             clear = true;
@@ -1339,12 +1345,13 @@ TMB_ROUTINE(0x12b418, "fodderRespawn__7Vehicle", calls, none)
         call.leave(v0, game);
         if (bozo::fcond(ctx))
             return close(); // too close
-        call.leave(s0, call.reg(s0) + 1);
+        call.leave(s0, vehicleIndex + 1);
+        vehicleIndex = call.reg(s0);
         call.leave(a2, game);
         call.leave(v1, game + kVehiclesSaved);
         // type: v1 TheGame 0x14c0d0
-        const bool more = static_cast<int32_t>(call.reg(s0)) < static_cast<int32_t>(element<&TheGame::camera>(call.reg(v1)).viewCount);
-        call.leave(v0, call.reg(s0) << 2);
+        const bool more = static_cast<int32_t>(vehicleIndex) < static_cast<int32_t>(element<&TheGame::camera>(call.reg(v1)).viewCount);
+        call.leave(v0, vehicleIndex << 2);
         if (!more)
         {
             clear = true;

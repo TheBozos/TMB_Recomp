@@ -143,6 +143,7 @@ TMB_ROUTINE(0x108350, "attachInit__7Vehicle", calls, none)
     {
         kSetFVector = 0x1dc008, kTire = 0x108388, kSet = 0x1083a0, kClear = 0x1083b8, kTireSize = 0xf0
     };
+    uint32_t record = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
     switch (call.from)
@@ -160,6 +161,7 @@ TMB_ROUTINE(0x108350, "attachInit__7Vehicle", calls, none)
                 const uint64_t s2Value = a0Value;
                 self = static_cast<uint32_t>(s2Value);
                 call.leave(s0, vehicle);
+                record = call.reg(s0);
                 call.leave(s1, 3);
                 call.leave64(s2, s2Value);
                 call.leave(s3, s3Value);
@@ -176,11 +178,12 @@ TMB_ROUTINE(0x108350, "attachInit__7Vehicle", calls, none)
         return;
     }
 tire:
-    call.leave(a0, call.reg(s0) + 0x10);
+    call.leave(a0, record + 0x10);
     f[12] = f[20];
     f[13] = f[20];
     f[14] = f[20];
-    call.leave(s0, call.reg(s0) + kTireSize);
+    call.leave(s0, record + kTireSize);
+    record = call.reg(s0);
     if (call.callGuest(8, kSetFVector, kSet))
         return;
 set:
@@ -188,7 +191,7 @@ set:
     call.leave(s1, call.reg(s1) - 1);
     if (static_cast<int64_t>(call.reg64(s1)) >= 0)
     {
-        as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].node = 0;
+        as<Vehicle>(record - 0x1a90)->tires[0].node = 0;
         if (call.checkpoint(32, kTire))
             return;
         goto tire;

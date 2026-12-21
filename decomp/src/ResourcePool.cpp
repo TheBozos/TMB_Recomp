@@ -309,6 +309,7 @@ TMB_ROUTINE(0x153698, "_GLOBAL_$I$_10Pedestrian$s_animConfig", calls, none)
     {
         kRigidBodyCtor = 0x1ecf60, kAfterCorpseBody = 0x15372c, kAfterAccessoryBody = 0x15378c, kNextTriple = 0x1536e0, kNextGroup = 0x1536d0, kNextCorpse = 0x153720, kNextCorpseSlot = 0x153740, kNextAccessory = 0x153780, kNextAccessorySlot = 0x1537a0, kEmptyLoop = 0x1537c8
     };
+    uint32_t accessoryPool = call.reg(s4); // what s4 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     const auto finish = [&] { call.close64(0x60, {{ra, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}}); };
@@ -421,6 +422,7 @@ nextCorpseSlot:
         call.leave(s2, 0xffffffffu);
         call.leave(s3, (sym::CorpseStrategy_s_accessoryPool.address + 0x1e00));
         call.leave(s4, sym::CorpseStrategy_s_accessoryPool.address);
+        accessoryPool = call.reg(s4);
     }
     while (true)
     {
@@ -447,7 +449,7 @@ nextAccessorySlot:
             break;
         if (call.checkpoint(32, kNextAccessorySlot)) return;
     }
-    element<&GameData::corpseStrategy_s_accessoryPool>(call.reg(s4)).usedCount = 0;
+    element<&GameData::corpseStrategy_s_accessoryPool>(accessoryPool).usedCount = 0;
     call.leave(v0, 0x5f);
     call.leave(v1, 0xffffffff);
     while (true)
@@ -480,6 +482,7 @@ TMB_ROUTINE(0x1632c0, "__7TheGame", calls, none)
     {
         kHudCtor = 0x13aca0, kPhoneSoundCtor = 0x176570, kAmbientSoundManagerCtor = 0x1816f0, kRigidBodyCtor = 0x1ecf60, kAfterGameBody = 0x163324, kAfterHud = 0x163424, kAfterDebrisBody = 0x16344c, kAfterAmbientSoundManager = 0x163464, kAfterPhoneSound = 0x163474, kNextRecord = 0x1632f8, kNextEntry = 0x163340, kNextPed = 0x163380, kNextPedSlot = 0x1633a8, kNextStrategy = 0x1633e8, kNextHud = 0x163418, kNextBody = 0x163440
     };
+    uint32_t object = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x50, {{s2, 0x20}, {ra, 0x40}, {s3, 0x30}, {s1, 0x10}, {s0, 0}}); };
     switch (call.from)
@@ -631,6 +634,7 @@ nextStrategy:
         const uint32_t s0Value = self + static_cast<uint32_t>(v0Value6);
         call.leave64(v0, v0Value6);
         call.leave(s0, s0Value);
+        object = call.reg(s0);
         call.leave(s1, 3);
         call.leave(s3, 0xffffffffu);
     }
@@ -641,7 +645,8 @@ nextHud:
         call.leave(s1, call.reg(s1) - 0x1);
         if (call.callGuest(8, kHudCtor, kAfterHud)) return;
     afterHud:
-        call.leave(s0, call.reg(s0) + 0xa00);
+        call.leave(s0, object + 0xa00);
+        object = call.reg(s0);
         if (call.reg64(s1) == call.reg64(s3))
             break;
         if (call.checkpoint(32, kNextHud)) return;
@@ -651,17 +656,19 @@ nextHud:
         const uint32_t s0Value2 = self + static_cast<uint32_t>(v0Value7);
         call.leave64(v0, v0Value7);
         call.leave(s0, s0Value2);
+        object = call.reg(s0);
         call.leave(s1, 9);
         call.leave(s3, 0xffffffffu);
     }
     while (true)
     {
 nextBody:
-        call.leave(a0, call.reg(s0) + 0x10);
+        call.leave(a0, object + 0x10);
         call.leave(s1, call.reg(s1) - 0x1);
         if (call.callGuest(8, kRigidBodyCtor, kAfterDebrisBody)) return;
     afterDebrisBody:
-        call.leave(s0, call.reg(s0) + 0x110);
+        call.leave(s0, object + 0x110);
+        object = call.reg(s0);
         if (call.reg64(s1) == call.reg64(s3))
             break;
         if (call.checkpoint(32, kNextBody)) return;

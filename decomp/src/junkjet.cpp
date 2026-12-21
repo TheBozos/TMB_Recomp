@@ -1447,6 +1447,8 @@ TMB_ROUTINE(0x143c38, "BlowCarsInJetCrash__Fv", calls, none)
     {
         kAttractGetClosestPoint = 0x108f70, kAddMessage = 0x112358, kGameGetStartPoint = 0x133ed8, kDispatchHit = 0x142d98, kMathfSubVector = 0x1daf28, kMemset = 0x21d0b8, kAfterMemset = 0x143cac, kAfterMathfSubVector1 = 0x143d40, kAfterMathfSubVector2 = 0x143d80, kAfterAddMessage1 = 0x143dfc, kAfterAttractGetClosestPoint1 = 0x143e14, kAfterGameGetStartPoint1 = 0x143e24, kAfterAddMessage2 = 0x143e54, kAfterDispatchHit1 = 0x143e80, kAfterMathfSubVector3 = 0x143ef8, kAfterMathfSubVector4 = 0x143f38, kAfterAddMessage3 = 0x143f98, kAfterAttractGetClosestPoint2 = 0x143fb0, kAfterGameGetStartPoint2 = 0x143fc0, kAfterAddMessage4 = 0x143ff0, kAfterDispatchHit2 = 0x14401c, kClearFlags = 0x143cc8, kPlayer = 0x143d00, kAiCar = 0x143eb8
     };
+    uint32_t car = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t index = call.reg(s4); // what s4 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -1513,6 +1515,7 @@ TMB_ROUTINE(0x143c38, "BlowCarsInJetCrash__Fv", calls, none)
         call.leave64(a3, jetCrashBlastPoints);
         call.leave64(t0, jetCrashBlastPoints2);
         call.leave(s4, 3);
+        index = call.reg(s4);
         call.leave(s5, s5Value);
     }
     if (call.callGuest(8, kMemset, kAfterMemset)) return;
@@ -1532,7 +1535,8 @@ afterMemset:
     {
 clearFlags:
         call.write<uint32_t>(call.reg(v0), 0);
-        call.leave(s4, call.reg(s4) - 0x1);
+        call.leave(s4, index - 0x1);
+        index = call.reg(s4);
         call.leave(v0, call.reg(v0) - 0x4);
         if (static_cast<int64_t>(call.reg64(s4)) < 0)
             break;
@@ -1545,11 +1549,12 @@ clearFlags:
         call.leave(v0, v0Value2);
         call.leave(v1, playerCount);
         call.leave(s4, 0);
+        index = call.reg(s4);
     }
     if (static_cast<int64_t>(wide(playerCount)) <= 0)
         goto aiCars;
     call.leave(s6, 0x1b0000);
-    call.leave(v1, call.reg(s4) << 2);
+    call.leave(v1, index << 2);
 player:
     {
         const uint32_t v0Value3 = call.reg(a0) + call.reg(s6);
@@ -1561,12 +1566,13 @@ player:
         call.leave(at, 0xc1a00000u);
         call.leave(v0, v0Value4);
         call.leave(s0, playerVehicles);
+        car = call.reg(s0);
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     call.leave(s1, call.sp() + offsetof(BlowCarsInJetCrashFrame, differenceX));
     if (!bozo::fcond(ctx))
         goto nextPlayer;
-    call.leave(s2, call.reg(s0) + 0x1d0);
+    call.leave(s2, car + 0x1d0);
     call.move(a0, s1);
     call.leave(a1, call.sp() + offsetof(BlowCarsInJetCrashFrame, crashPoint0XY));
     call.move(a2, s2);
@@ -1611,15 +1617,15 @@ checkPlayerNear:
     call.leave(a0, sdata->game);
     if (call.reg64(s3) == 0)
         goto nextPlayer;
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Vehicle>(call.reg(s0))->shieldUp))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Vehicle>(car)->shieldUp))));
     if (call.reg64(v0) != 0)
     {
-        call.leave(v0, as<Vehicle>(call.reg(s0))->hasCamera);
+        call.leave(v0, as<Vehicle>(car)->hasCamera);
     }
     else
     {
         {
-            const uint64_t flags488 = as<Vehicle>(call.reg(s0))->flags488;
+            const uint64_t flags488 = as<Vehicle>(car)->flags488;
             const uint64_t v1Value = 0xff0000ull | 0xff00ull;
             v0Value5 = flags488 & v1Value;
             call.leave64(v0, v0Value5);
@@ -1627,16 +1633,16 @@ checkPlayerNear:
         }
         if (v0Value5 == 0)
         {
-            call.leave(a3, as<Vehicle>(call.reg(s0))->viewIndex);
+            call.leave(a3, as<Vehicle>(car)->viewIndex);
             goto playerHit;
         }
-        call.leave(v0, as<Vehicle>(call.reg(s0))->hasCamera);
+        call.leave(v0, as<Vehicle>(car)->hasCamera);
     }
     call.leave(a1, 0xe5);
     if (call.reg64(v0) != 0)
     {
         call.leave(a0, sdata->game);
-        call.leave(a3, as<Vehicle>(call.reg(s0))->viewIndex);
+        call.leave(a3, as<Vehicle>(car)->viewIndex);
         call.leave(a2, 1);
         call.leave(t0, 0);
         if (call.callGuest(8, kAddMessage, kAfterAddMessage1)) return;
@@ -1645,7 +1651,7 @@ afterAddMessage1:
     {
         const uint32_t game2 = sdata->game;
         const uint64_t a0Value = 0x150000ull | 0x5290ull;
-        const uint32_t a1Value = call.reg(s0) + 0x1e70;
+        const uint32_t a1Value = car + 0x1e70;
         const uint32_t a0Value2 = game2 + static_cast<uint32_t>(a0Value);
         call.leave(v0, game2);
         call.leave(a0, a0Value2);
@@ -1671,7 +1677,7 @@ playerHit:
     }
     if (wide(a0Value3) != 0)
     {
-        call.leave(t0, as<Vehicle>(call.reg(s0))->ownerId);
+        call.leave(t0, as<Vehicle>(car)->ownerId);
     }
     else
     {
@@ -1682,11 +1688,11 @@ playerHit:
         if (call.callGuest(8, kAddMessage, kAfterAddMessage2)) return;
     afterAddMessage2:
         {
-            const uint32_t viewIndex = as<Vehicle>(call.reg(s0))->viewIndex;
+            const uint32_t viewIndex = as<Vehicle>(car)->viewIndex;
             const uint32_t v0Value7 = viewIndex << 2;
             const uint32_t v1Value3 = call.sp() + v0Value7;
             call.write<uint32_t>(v1Value3, 1u);
-            const uint32_t ownerId = as<Vehicle>(call.reg(s0))->ownerId;
+            const uint32_t ownerId = as<Vehicle>(car)->ownerId;
             call.leave(v0, v0Value7);
             call.leave(v1, v1Value3);
             call.leave(t0, ownerId);
@@ -1702,7 +1708,7 @@ afterDispatchHit1:
 nextPlayer:
     {
         const uint32_t v1Value4 = call.reg(a0) + call.reg(s6);
-        const uint32_t s4Value = call.reg(s4) + 1;
+        const uint32_t s4Value = index + 1;
         // type: v1Value4 TheGame 0x1b0000
         const uint32_t playerCount2 = fieldAt<&TheGame::playerCount>(v1Value4 + 0x3db8);
         v0Value8 = static_cast<int64_t>(wide(s4Value)) < static_cast<int64_t>(wide(playerCount2));
@@ -1710,6 +1716,7 @@ nextPlayer:
         call.leave(v0, v0Value8);
         call.leave(v1, v1Value5);
         call.leave(s4, s4Value);
+        index = call.reg(s4);
     }
     if (wide(v0Value8) != 0)
     {
@@ -1724,11 +1731,12 @@ aiCars:
         call.leave(v0, v0Value9);
         call.leave(v1, activeAiCount);
         call.leave(s4, 0);
+        index = call.reg(s4);
     }
     if (static_cast<int64_t>(wide(activeAiCount)) <= 0)
         goto done;
     call.leave(s6, 0x1b0000);
-    call.leave(v1, call.reg(s4) << 2);
+    call.leave(v1, index << 2);
 aiCar:
     {
         const uint32_t v0Value10 = call.reg(a0) + call.reg(s6);
@@ -1740,12 +1748,13 @@ aiCar:
         call.leave(at, 0xc1a00000u);
         call.leave(v0, v0Value11);
         call.leave(s0, aiVehicles);
+        car = call.reg(s0);
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     call.leave(s1, call.sp() + offsetof(BlowCarsInJetCrashFrame, differenceX));
     if (!bozo::fcond(ctx))
         goto nextAiCar;
-    call.leave(s2, call.reg(s0) + 0x1d0);
+    call.leave(s2, car + 0x1d0);
     call.move(a0, s1);
     call.leave(a1, call.sp() + offsetof(BlowCarsInJetCrashFrame, crashPoint0XY));
     call.move(a2, s2);
@@ -1790,14 +1799,14 @@ checkAiNear:
     call.leave(a0, sdata->game);
     if (call.reg64(s3) == 0)
         goto nextAiCar;
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Vehicle>(call.reg(s0))->shieldUp))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Vehicle>(car)->shieldUp))));
     call.leave(a1, 0xe1);
     if (call.reg64(v0) == 0)
     {
-        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s0))->flags488Byte1)));
+        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(car)->flags488Byte1)));
         if (call.reg64(v0) == 0)
         {
-            call.leave(a3, as<Vehicle>(call.reg(s0))->viewIndex);
+            call.leave(a3, as<Vehicle>(car)->viewIndex);
             goto aiHit;
         }
     }
@@ -1809,7 +1818,7 @@ afterAddMessage3:
     {
         const uint32_t game3 = sdata->game;
         const uint64_t a0Value4 = 0x150000ull | 0x5290ull;
-        const uint32_t a1Value2 = call.reg(s0) + 0x1e70;
+        const uint32_t a1Value2 = car + 0x1e70;
         const uint32_t a0Value5 = game3 + static_cast<uint32_t>(a0Value4);
         call.leave(v0, game3);
         call.leave(a0, a0Value5);
@@ -1835,7 +1844,7 @@ aiHit:
     }
     if (wide(a0Value6) != 0)
     {
-        call.leave(t0, as<Vehicle>(call.reg(s0))->ownerId);
+        call.leave(t0, as<Vehicle>(car)->ownerId);
     }
     else
     {
@@ -1846,11 +1855,11 @@ aiHit:
         if (call.callGuest(8, kAddMessage, kAfterAddMessage4)) return;
     afterAddMessage4:
         {
-            const uint32_t viewIndex2 = as<Vehicle>(call.reg(s0))->viewIndex;
+            const uint32_t viewIndex2 = as<Vehicle>(car)->viewIndex;
             const uint32_t v0Value13 = viewIndex2 << 2;
             const uint32_t v1Value7 = call.sp() + v0Value13;
             call.write<uint32_t>(v1Value7, 1u);
-            const uint32_t ownerId2 = as<Vehicle>(call.reg(s0))->ownerId;
+            const uint32_t ownerId2 = as<Vehicle>(car)->ownerId;
             call.leave(v0, v0Value13);
             call.leave(v1, v1Value7);
             call.leave(t0, ownerId2);
@@ -1866,7 +1875,7 @@ afterDispatchHit2:
 nextAiCar:
     {
         const uint32_t v1Value8 = call.reg(a0) + call.reg(s6);
-        const uint32_t s4Value2 = call.reg(s4) + 1;
+        const uint32_t s4Value2 = index + 1;
         // type: v1Value8 TheGame 0x1b0000
         const uint32_t activeAiCount2 = fieldAt<&TheGame::activeAiCount>(v1Value8 + 0x3dcc);
         v0Value14 = static_cast<int64_t>(wide(s4Value2)) < static_cast<int64_t>(wide(activeAiCount2));
@@ -1874,6 +1883,7 @@ nextAiCar:
         call.leave(v0, v0Value14);
         call.leave(v1, v1Value9);
         call.leave(s4, s4Value2);
+        index = call.reg(s4);
     }
     if (wide(v0Value14) != 0)
     {

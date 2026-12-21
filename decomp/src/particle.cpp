@@ -1388,6 +1388,7 @@ TMB_ROUTINE(0x1e9060, "particleTruncateFlameThrower__FiP8_fvector", calls, none)
         kToParticle = 0x1e9108
     };
     constexpr uint32_t kFlameThrower = 0x48, kNone = 0xffffffffu;
+    uint32_t particle = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t fx = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t fxParticleAge = call.reg(s2); // what s2 holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -1402,6 +1403,7 @@ TMB_ROUTINE(0x1e9060, "particleTruncateFlameThrower__FiP8_fvector", calls, none)
         call.open64(0x70, {{s1, 0x20}, {ra, 0x50}, {s3, 0x40}, {s2, 0x30}, {s0, 0x10}});
         call.leave(v0, kNone);
         call.move(s1, a1);
+        particle = call.reg(s1);
         as<ParticleTruncateFlameThrowerFrame>(call.sp())->savedF20 = f[20];
         if (call.reg64(a0) == call.reg64(v0))
             return finish();
@@ -1432,6 +1434,7 @@ TMB_ROUTINE(0x1e9060, "particleTruncateFlameThrower__FiP8_fvector", calls, none)
     {
         const uint32_t sp = call.sp(), effect = fx;
         call.leave(s1, 0);
+        particle = call.reg(s1);
         f[1] = as<ParticleTruncateFlameThrowerFrame>(sp)->diffX;
         f[2] = as<ParticleTruncateFlameThrowerFrame>(sp)->diffY;
         f[1] = bozo::fmul(ctx, f[1], f[1]);
@@ -1460,7 +1463,7 @@ next:
         const uint32_t positions = as<Fx>(fx)->positions;
         const uint32_t a0Value = call.sp();
         const uint64_t s3Value = call.reg64(s3);
-        const uint32_t a1Value = positions + (call.reg(s1) << 4);
+        const uint32_t a1Value = positions + (particle << 4);
         call.leave(v0, positions);
         call.leave(a0, a0Value);
         call.leave(a1, a1Value);
@@ -1482,13 +1485,14 @@ toParticle:
         f[0] = bozo::fadd(ctx, f[0], f[1]);
         bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
         const bool farther = bozo::fcond(ctx);
-        call.leave(s1, call.reg(s1) + 1);
+        call.leave(s1, particle + 1);
+        particle = call.reg(s1);
         if (!farther)
             return finish();
         call.leave(v0, call.read<uint16_t>(effect + 0x2e2a) + 1);
         const uint32_t count = call.read<uint32_t>(effect + 0x2e70);
         as<FxParticleAge>(fxParticleAge)->ticks = static_cast<uint16_t>(call.reg(v0));
-        const bool more = static_cast<int32_t>(call.reg(s1)) < static_cast<int32_t>(count);
+        const bool more = static_cast<int32_t>(particle) < static_cast<int32_t>(count);
         {
             const uint32_t v1Value = more;
             const uint32_t s2Value = fxParticleAge + 2;
@@ -1921,6 +1925,7 @@ TMB_ROUTINE(0x1e7108, "particleKillAllFx__Fv", calls, none)
         kDestroyLight = 0x1eb130, kEffect = 0x1e7130, kLightGone = 0x1e7150
     };
     constexpr uint32_t kNone = 0xffffffff, kEntry = 0xc, kList = sym::fxList, kEffectSize = 0x2e80;
+    uint32_t nextSlot = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t fxSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     switch (call.from)
@@ -1937,13 +1942,14 @@ TMB_ROUTINE(0x1e7108, "particleKillAllFx__Fv", calls, none)
     call.open64(0x40, {{s1, 0x10}, {ra, 0x30}, {s2, 0x20}, {s0, 0}});
     call.leave(v0, kNone);
     call.leave(s1, sdata->fxActiveTop);
+    nextSlot = call.reg(s1);
     if (call.reg64(s1) == call.reg64(v0))
         goto done;
     call.leave(s2, 0x680000);
     call.leave(v0, kEffectSize);
 effect:
     call.leave(v1, sym::fx);
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), call.reg(v0)));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, nextSlot, call.reg(v0)));
     {
         {
             const uint32_t fx = call.reg(v0) + sym::fx;
@@ -1969,13 +1975,14 @@ effect:
     call.move(t0, s1);
     if (call.reg64(s1) != call.reg64(a2))
     {
-        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), kEntry));
+        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, nextSlot, kEntry));
         {
             const uint32_t fxListEntry = kList + call.reg(v1);
             // type: fxListEntry FxListEntry
             const uint32_t next = as<FxListEntry>(fxListEntry)->next;
             call.leave(v0, fxListEntry);
             call.leave(s1, next);
+            nextSlot = call.reg(s1);
         }
     }
     call.leave(a3, kEntry);
@@ -2076,7 +2083,7 @@ effect:
         }
     }
     {
-        const bool more = call.reg(s1) != kNone;
+        const bool more = nextSlot != kNone;
         call.leave(v0, kEffectSize);
         if (more)
         {
@@ -2115,6 +2122,7 @@ TMB_ROUTINE(0x1dfc70, "particleAddLensFlareToList__FP13_ParticleTypei", calls, n
     };
     constexpr uint32_t kMost = 74, kFlare = 0x30, kRed = 0x4fa694, kGreen = 0x4fa698, kBlue = 0x4fa69c,
                        k255 = 0x437f0000;
+    uint32_t fxSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     const auto finish = [&] {
@@ -2134,6 +2142,7 @@ TMB_ROUTINE(0x1dfc70, "particleAddLensFlareToList__FP13_ParticleTypei", calls, n
             call.leave(a0, a0Value2);
             call.leave(a1, a1Value);
             call.leave64(s1, fx);
+            fxSaved = call.reg(s1);
             call.leave64(s2, s2Value);
             call.leave(s3, s3Value);
         }
@@ -2143,7 +2152,7 @@ TMB_ROUTINE(0x1dfc70, "particleAddLensFlareToList__FP13_ParticleTypei", calls, n
             return finish();
         call.leave(v0, sym::lensFlareList + call.reg(a1));
         call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), kFlare));
-        call.leave(a1, call.reg(s1) + 0x2c80);
+        call.leave(a1, fxSaved + 0x2c80);
         call.leave(s0, call.read<uint32_t>(call.reg(v0)) + call.reg(v1));
         call.move(a0, s0);
         if (call.callGuest(8, kCopyVector, kCopied))
@@ -2152,7 +2161,7 @@ TMB_ROUTINE(0x1dfc70, "particleAddLensFlareToList__FP13_ParticleTypei", calls, n
     else if (call.from != kCopied)
         return;
     {
-        const uint32_t type = call.reg(s1), flare = call.reg(s0), colour = call.read<uint32_t>(type + 0x2e5c);
+        const uint32_t type = fxSaved, flare = call.reg(s0), colour = call.read<uint32_t>(type + 0x2e5c);
         // type: type Fx
         // type: flare LensFlare
         call.leave(a0, colour);
@@ -2559,6 +2568,9 @@ TMB_ROUTINE(0x1e67d0, "particleCreateFx__FP8_fvectorPA3_fifT0T1bf", calls, none)
         kPosted = 0x1e6948
     };
     constexpr uint32_t kNone = 0xffffffff, kEffect = 0x2e80, kHalf = 0x3f000000;
+    uint32_t effectSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t slot = call.reg(s3); // what s3 holds (a resume re-enters here)
+    uint32_t fvector = call.reg(s7); // what s7 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     const auto finish = [&] {
@@ -2591,6 +2603,7 @@ TMB_ROUTINE(0x1e67d0, "particleCreateFx__FP8_fvectorPA3_fifT0T1bf", calls, none)
                        {s3, 0x40}, {s0, 0x10}});
     call.leave(v0, sdata->colorSequenceMap);
     call.move(s7, a0);
+    fvector = call.reg(s7);
     call.move(s6, t1);
     call.move(s5, a1);
     call.move(s4, a2);
@@ -2612,23 +2625,25 @@ TMB_ROUTINE(0x1e67d0, "particleCreateFx__FP8_fvectorPA3_fifT0T1bf", calls, none)
 inited:
     {
         call.move(s3, v0);
+        slot = call.reg(s3);
         call.leave(v0, kNone);
         call.leave(v1, kEffect);
         if (call.reg64(s3) == call.reg64(v0))
             return finish();
-        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s3), kEffect));
+        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, slot, kEffect));
         const uint32_t effect = call.reg(v1) + sym::fx;
         {
             // type: effect Fx
             const uint32_t flags = as<Fx>(effect)->flags | 0x40;
             const uint32_t offset = effect + 0x2cf0;
             as<Fx>(effect)->attachMatrix = call.reg(s5);
-            as<Fx>(effect)->attachAt = call.reg(s7);
+            as<Fx>(effect)->attachAt = fvector;
             as<Fx>(effect)->flags = flags;
             as<Fx>(effect)->offset = offset;
             call.leave(v0, flags);
             call.leave(a0, offset);
             call.leave(s0, effect);
+            effectSaved = call.reg(s0);
         }
         if (call.reg64(s1) == 0)
         {
@@ -2654,7 +2669,7 @@ inited:
     }
 orientation:
     {
-        const uint32_t effect = call.reg(s0);
+        const uint32_t effect = effectSaved;
         if (call.reg64(s2) == 0)
         {
             call.leave(v1, as<Fx>(effect)->kind);
@@ -2689,17 +2704,17 @@ randomised:
         return;
 randomMatrix:
 orientationCopied:
-    as<Fx>(call.reg(s0))->orientation = call.reg(s1);
+    as<Fx>(effectSaved)->orientation = call.reg(s1);
 loadKind:
-    call.leave(v1, as<Fx>(call.reg(s0))->kind);
+    call.leave(v1, as<Fx>(effectSaved)->kind);
 kind:
     call.leave(v0, 7);
     if (call.reg64(v1) == 7ull)
-        as<Fx>(call.reg(s0))->particleFlags = 0;
+        as<Fx>(effectSaved)->particleFlags = 0;
     f[0] = 0;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[20], f[0]));
     if (!bozo::fcond(ctx))
-        as<Fx>(call.reg(s0))->drawSize = f[20];
+        as<Fx>(effectSaved)->drawSize = f[20];
     call.move(a0, s7);
     call.move(a1, s0);
     f[12] = f[21];
@@ -4081,6 +4096,7 @@ TMB_ROUTINE(0x1e7c00, "particleFlatArcs__FP8_fvectorT0", calls, none)
     {
         kMulTransVec = 0x1da298, kMathfAddVector = 0x1daef0, kMathfCopyVector = 0x1daf88, kUtilGenerateRandomNormalizedVector = 0x1df890, kUtilGenerateMatrixFromZvector = 0x1df9d8, kElectricArcPacketBuild = 0x1e22f0, kMuldi3 = 0x217ae8, kMatrixMade = 0x1e7d3c, kPointCopied = 0x1e7d94, kFirstRandom = 0x1e7dac, kRandomVector = 0x1e7ddc, kVectorTurned = 0x1e7e08, kPointMoved = 0x1e7e18, kSecondRandom = 0x1e7e28, kBuilt = 0x1e7e64, kPoint = 0x1e7d88
     };
+    uint32_t countDown = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t fx3Saved = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t fvector = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -4215,6 +4231,7 @@ TMB_ROUTINE(0x1e7c00, "particleFlatArcs__FP8_fvectorT0", calls, none)
             call.leave(s1, fx3);
             fx3Saved = call.reg(s1);
             call.leave(s4, 9);
+            countDown = call.reg(s4);
             call.leave(s5, s5Value);
             call.leave(s6, 0x3f800000);
         }
@@ -4256,11 +4273,12 @@ TMB_ROUTINE(0x1e7c00, "particleFlatArcs__FP8_fvectorT0", calls, none)
                 const uint32_t s2Value = call.reg(s2) + 0x20;
                 const uint64_t seed = sdata->seed;
                 const uint64_t a1Value2 = 0x41c60000ull | 0x4e6dull;
-                const uint32_t s4Value = call.reg(s4) - 0x1;
+                const uint32_t s4Value = countDown - 0x1;
                 call.leave64(a0, seed);
                 call.leave64(a1, a1Value2);
                 call.leave(s2, s2Value);
                 call.leave(s4, s4Value);
+                countDown = call.reg(s4);
             }
             if (call.callGuest(8, kMuldi3, kFirstRandom)) return;
         firstRandom:
@@ -4369,6 +4387,8 @@ TMB_ROUTINE(0x1e6da8, "particleScrapeSparks__FP8_fvectorT0T0", calls, none)
     {
         kMathfDotProduct = 0x1da710, kMathfNormalize = 0x1da778, kMathfSubVector = 0x1daf28, kMathfScaleVector = 0x1daf60, kMathfCopyVector = 0x1daf88, kUtilGenerateMatrixFromZvector = 0x1df9d8, kLinePacketInit = 0x1e09b8, kSpritePacketInit = 0x1e0d88, kTexSpritePacketInit = 0x1e12a8, kKitePacketInit = 0x1e19d8, kStripePacketInit = 0x1e1d98, kSprinePacketInit = 0x1e27b0, kParticleInitFx = 0x1e5ce8, kSqrtf = 0x2142d0, kDotted = 0x1e6df0, kScaled = 0x1e6e04, kAcross = 0x1e6e18, kNormalized = 0x1e6e6c, kSlotTaken = 0x1e6eb4, kMatrixMade = 0x1e6eec, kPosCopied = 0x1e6ef8, kStartSet = 0x1e6f08, kLength = 0x1e6f48, kLineReady = 0x1e7004, kTexSpriteReady = 0x1e7014, kSprineReady = 0x1e7024, kKiteReady = 0x1e7034, kSpriteReady = 0x1e7044, kStripeReady = 0x1e7054
     };
+    uint32_t particle = call.reg(s2); // what s2 holds (a resume re-enters here)
+    uint32_t slot = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -4481,12 +4501,13 @@ make:
     if (call.callGuest(8, kParticleInitFx, kSlotTaken)) return;
 slotTaken:
     call.move(s3, v0);
+    slot = call.reg(s3);
     call.leave(v0, 0xffffffff);
     call.leave(v1, 0x2e80);
     if (call.reg64(s3) == 0xffffffffffffffffull)
         goto done;
     call.leave(v0, 0x680000);
-    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s3), call.reg(v1)));
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, slot, call.reg(v1)));
     {
         const uint32_t v0Value = 0x680000u + 0x7f00;
         // fx;
@@ -4501,10 +4522,11 @@ slotTaken:
         call.leave(s0, s0Value3);
         call.leave(s1, s1Value);
         call.leave(s2, s2Value);
+        particle = call.reg(s2);
     }
     if (call.callGuest(8, kUtilGenerateMatrixFromZvector, kMatrixMade)) return;
 matrixMade:
-    call.leave(a0, call.reg(s2) + 0x2c90);
+    call.leave(a0, particle + 0x2c90);
     call.move(a1, s5);
     if (call.callGuest(8, kMathfCopyVector, kPosCopied)) return;
 posCopied:
@@ -4518,13 +4540,13 @@ startSet:
     f[1] = bozo::fmul(ctx, f[1], f[1]);
     f[0] = as<ParticleScrapeSparksFrame>(call.sp())->acrossZ;
     f[2] = bozo::fmul(ctx, f[2], f[2]);
-    as<Fx>(call.reg(s2))->offset = call.reg(s0);
+    as<Fx>(particle)->offset = call.reg(s0);
     f[0] = bozo::fmul(ctx, f[0], f[0]);
     f[1] = bozo::fadd(ctx, f[1], f[2]);
     f[12] = bozo::fadd(ctx, f[1], f[0]);
     f[0] = bozo::fsqrt(ctx, f[12]);
     bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[0]));
-    as<Fx>(call.reg(s2))->orientation = call.reg(s1);
+    as<Fx>(particle)->orientation = call.reg(s1);
     if (!bozo::fcond(ctx))
     {
          if (call.callGuest(8, kSqrtf, kLength)) return;
@@ -4538,8 +4560,8 @@ length:
         f[0] = bozo::fmul(ctx, f[1], f[0]);
         f[4] = 0x40000000u;
         f[1] = bozo::fmul(ctx, f[1], f[3]);
-        const uint32_t kind = as<Fx>(call.reg(s2))->kind;
-        const uint32_t flags = as<Fx>(call.reg(s2))->flags;
+        const uint32_t kind = as<Fx>(particle)->kind;
+        const uint32_t flags = as<Fx>(particle)->flags;
         f[2] = bozo::fmul(ctx, f[21], f[2]);
         f[3] = bozo::ps2f::toInt(f[0]);
         const uint32_t v0Value2 = f[3];
@@ -4549,18 +4571,18 @@ length:
         // Up;
         const uint64_t flags2 = wide(flags) | 0x40ull;
         const uint32_t lifetime = v0Value2 + 3;
-        as<Fx>(call.reg(s2))->spreadMin = f[2];
+        as<Fx>(particle)->spreadMin = f[2];
         a3Value = wide(t0Value) < 0x9ull;
-        as<Fx>(call.reg(s2))->spreadMax = f[21];
-        as<Fx>(call.reg(s2))->life = 2u;
-        as<Fx>(call.reg(s2))->emitRate = f[1];
-        as<Fx>(call.reg(s2))->lifetime = lifetime;
-        as<Fx>(call.reg(s2))->attachAt = sym::NoOffset.address;
-        as<Fx>(call.reg(s2))->attachMatrix = sym::Up.address;
-        as<Fx>(call.reg(s2))->flags = static_cast<uint32_t>(flags2);
-        as<Fx>(call.reg(s2))->speedMin = f[2];
-        as<Fx>(call.reg(s2))->speedMax = f[21];
-        as<Fx>(call.reg(s2))->startDelay = 0;
+        as<Fx>(particle)->spreadMax = f[21];
+        as<Fx>(particle)->life = 2u;
+        as<Fx>(particle)->emitRate = f[1];
+        as<Fx>(particle)->lifetime = lifetime;
+        as<Fx>(particle)->attachAt = sym::NoOffset.address;
+        as<Fx>(particle)->attachMatrix = sym::Up.address;
+        as<Fx>(particle)->flags = static_cast<uint32_t>(flags2);
+        as<Fx>(particle)->speedMin = f[2];
+        as<Fx>(particle)->speedMax = f[21];
+        as<Fx>(particle)->startDelay = 0;
         call.leave(at, 0x40000000);
         call.leave(v0, lifetime);
         call.leave(v1, 2);
@@ -4660,6 +4682,8 @@ TMB_ROUTINE(0x1e3960, "particleEmitFromBurningMan__FP13_ParticleTypeiiffP8_fvect
     {
         kMuldi3 = 0x217ae8, kBoneRandom = 0x1e3a00, kAlongRandom = 0x1e3a4c, kByteRandom = 0x1e3c08, kParticle = 0x1e39f0
     };
+    uint32_t bone = call.reg(s1); // what s1 holds (a resume re-enters here)
+    uint32_t index = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -4704,6 +4728,7 @@ TMB_ROUTINE(0x1e3960, "particleEmitFromBurningMan__FP13_ParticleTypeiiffP8_fvect
         call.leave64(t2, a2Value);
         call.leave(s2, s2Value);
         call.leave(s3, s3Value);
+        index = call.reg(s3);
         call.leave64(s4, fx);
         call.leave(s5, s5Value);
         call.leave64(s6, a3Value);
@@ -4735,6 +4760,7 @@ boneRandom:
         call.leave64(a0, seed2);
         call.leave64(t1, seed2);
         call.leave64(s1, s1Value2);
+        bone = call.reg(s1);
     }
     if (s1Value2 != 5ull)
     {
@@ -4749,10 +4775,11 @@ boneRandom:
     }
 bone12:
     call.leave(s1, 0xc);
+    bone = call.reg(s1);
 boneChosen:
     {
         const uint64_t a1Value2 = 0x41c60000ull | 0x4e6dull;
-        const uint32_t s0Value = call.reg(s7) + call.reg(s3);
+        const uint32_t s0Value = call.reg(s7) + index;
         call.leave64(a1, a1Value2);
         call.leave(s0, s0Value);
     }
@@ -4762,11 +4789,11 @@ alongRandom:
     // type: s2 FVector
     {
         const uint64_t seed3 = call.reg64(v0) + 0x3039ull;
-        const uint32_t a1Value3 = call.reg(s1) + 1;
+        const uint32_t a1Value3 = bone + 1;
         const uint64_t v1Value = seed3 >> 9;
         // burningManSkelOld;
         const uint32_t a1Value4 = a1Value3 << 4;
-        const uint32_t a2Value2 = call.reg(s1) << 4;
+        const uint32_t a2Value2 = bone << 4;
         // burningManSkelNew;
         f[13] = 0x3f800000u;
         const uint64_t v0Value4 = 0x7f0000ull | 0xffffull;
@@ -4792,7 +4819,7 @@ alongRandom:
         f[3] = bozo::fmul(ctx, f[0], f[3]);
         f[6] = element<&GameBss::burningManSkelOld>(a1Value5 + 0x8);
         f[8] = element<&GameBss::burningManSkelOld>(a2Value3 + 0x4);
-        const uint32_t v0Value5 = call.reg(s3) << 1;
+        const uint32_t v0Value5 = index << 1;
         f[2] = bozo::fmul(ctx, f[0], f[2]);
         f[4] = element<&GameBss::burningManSkelOld>(a1Value5 + 0x4);
         f[7] = element<&GameBss::burningManSkelNew>(t0Value + 0x8);
@@ -4816,7 +4843,7 @@ alongRandom:
         f[6] = bozo::fmul(ctx, f[0], f[6]);
         const uint64_t a1Value6 = 0x41c60000ull | 0x4e6dull;
         f[0] = bozo::fmul(ctx, f[0], f[5]);
-        const uint32_t s3Value2 = call.reg(s3) + 1;
+        const uint32_t s3Value2 = index + 1;
         f[1] = bozo::fmul(ctx, f[1], f[13]);
         f[8] = bozo::fadd(ctx, f[8], f[4]);
         f[10] = bozo::fadd(ctx, f[10], f[0]);
@@ -4875,6 +4902,7 @@ alongRandom:
         call.leave(t0, t0Value);
         call.leave64(t1, seed3);
         call.leave(s3, s3Value2);
+        index = call.reg(s3);
         call.leave(s5, s5Value2);
     }
     if (call.callGuest(8, kMuldi3, kByteRandom)) return;
@@ -4942,8 +4970,10 @@ bounds:
         call.leave(v1, fVector2);
         call.leave64(s0, savedS0);
         call.leave64(s1, savedS1);
+        bone = call.reg(s1);
         call.leave64(s2, savedS2);
         call.leave64(s3, savedS3);
+        index = call.reg(s3);
         call.leave64(s4, savedS4);
         call.leave64(s5, savedS5);
         call.leave64(s6, savedS6);
@@ -4994,6 +5024,8 @@ TMB_ROUTINE(0x1e74c0, "particleElectricArc__FP8_fvectorT0UiUiffffiUiUi", calls, 
     {
         kMulTransVec = 0x1da298, kMathfNormalize = 0x1da778, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kMathfScaleVector = 0x1daf60, kMathfCopyVector = 0x1daf88, kUtilGenerateMatrixFromZvector = 0x1df9d8, kElectricArcPacketBuild = 0x1e22f0, kCosf = 0x2138b0, kSinf = 0x213aa0, kSqrtf = 0x2142d0, kDpcmp = 0x218540, kFptodp = 0x219b38, kDirection = 0x1e7618, kLength = 0x1e7624, kMatrixMade = 0x1e763c, kSpreadDouble = 0x1e7644, kSpreadCompared = 0x1e7654, kRadiusSqrtf = 0x1e777c, kSine = 0x1e77b8, kCosine = 0x1e77c8, kTurned = 0x1e77e8, kInnerScaled = 0x1e780c, kInnerPlaced = 0x1e781c, kInnerSet = 0x1e7830, kOuterScaled = 0x1e7850, kOuterPlaced = 0x1e7860, kBuilt = 0x1e7894, kPair = 0x1e7700
     };
+    uint32_t particle = call.reg(s3); // what s3 holds (a resume re-enters here)
+    uint32_t seed = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t fVector = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -5061,6 +5093,7 @@ TMB_ROUTINE(0x1e74c0, "particleElectricArc__FP8_fvectorT0UiUiffffiUiUi", calls, 
         call.leave64(t6, colour1);
         call.leave64(s0, a1Value);
         call.leave64(s4, t1Value);
+        seed = call.reg(s4);
         call.leave64(s6, a0Value);
     }
     if (wide(fxInactiveTop) != 0xffffffffffffffffull)
@@ -5143,6 +5176,7 @@ TMB_ROUTINE(0x1e74c0, "particleElectricArc__FP8_fvectorT0UiUiffffiUiUi", calls, 
             call.leave64(a2, s6Value);
             call.leave(a3, 0x48);
             call.leave(s3, fx3);
+            particle = call.reg(s3);
         }
         if (call.callGuest(8, kMathfSubVector, kDirection)) return;
     direction:
@@ -5185,15 +5219,15 @@ TMB_ROUTINE(0x1e74c0, "particleElectricArc__FP8_fvectorT0UiUiffffiUiUi", calls, 
         f[1] = bozo::fadd(ctx, f[1], f[0]);
         f[3] = bozo::fmul(ctx, f[24], f[2]);
         f[1] = bozo::fmul(ctx, f[1], f[2]);
-        as<Fx>(call.reg(s3))->centerX = f[1];
+        as<Fx>(particle)->centerX = f[1];
         f[1] = as<HealthStand>(call.reg(s0))->y;
         f[0] = as<HealthStand>(call.reg(s6))->y;
         f[0] = bozo::fadd(ctx, f[0], f[1]);
         f[0] = bozo::fmul(ctx, f[0], f[2]);
-        as<Fx>(call.reg(s3))->centerY = f[0];
+        as<Fx>(particle)->centerY = f[0];
         f[1] = as<HealthStand>(call.reg(s0))->z;
         f[0] = as<HealthStand>(call.reg(s6))->z;
-        as<Fx>(call.reg(s3))->radius = f[3];
+        as<Fx>(particle)->radius = f[3];
         f[0] = bozo::fadd(ctx, f[0], f[1]);
         f[0] = bozo::fmul(ctx, f[0], f[2]);
         goto positioned;
@@ -5201,21 +5235,21 @@ TMB_ROUTINE(0x1e74c0, "particleElectricArc__FP8_fvectorT0UiUiffffiUiUi", calls, 
     call.leave(v0, 0xffffffff);
     goto done;
 atFrom:
-    as<Fx>(call.reg(s3))->centerX = f[0];
+    as<Fx>(particle)->centerX = f[0];
     f[1] = element<&GameBss::lightningStart_805>(call.reg(s6) + 0x4);
-    as<Fx>(call.reg(s3))->centerY = f[1];
+    as<Fx>(particle)->centerY = f[1];
     f[0] = element<&GameBss::lightningStart_805>(call.reg(s6) + 0x8);
-    as<Fx>(call.reg(s3))->radius = f[24];
+    as<Fx>(particle)->radius = f[24];
 positioned:
     {
         {
-            as<Fx>(call.reg(s3))->centerZ = f[0];
-            const uint32_t v0Value6 = call.reg(s3) + 0xc;
+            as<Fx>(particle)->centerZ = f[0];
+            const uint32_t v0Value6 = particle + 0xc;
             const uint64_t v1Value3 = 0xffffffffffff0000ull | 0xfff0ull;
             const uint64_t fx2 = wide(v0Value6) & v1Value3;
             // type: fx2 Fx
             const uint32_t positions = static_cast<uint32_t>(fx2) + 0x10;
-            as<Fx>(call.reg(s3))->positions = positions;
+            as<Fx>(particle)->positions = positions;
             pairCount2 = as<ParticleElectricArcFrame>(call.sp())->pairCount;
             const uint32_t v0Value17 = pairCount2;
             const uint64_t v1Value5 = v1Value3;
@@ -5243,7 +5277,7 @@ pair:
         call.leave64(s0, s0Value2);
         call.leave(s5, 0x3f800000);
     }
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s4), static_cast<uint32_t>(s0Value2)));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, seed, static_cast<uint32_t>(s0Value2)));
     {
         f[1] = 0x40800000u;
         f[23] = 0x3f800000u;
@@ -5251,6 +5285,7 @@ pair:
         call.leave(at, 0x3f800000);
         call.leave(s2, 0x7f0000);
         call.leave(s4, s4Value);
+        seed = call.reg(s4);
     }
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, s4Value, static_cast<uint32_t>(s0Value2)));
     {
@@ -5268,6 +5303,7 @@ pair:
         f[21] = bozo::fsqrt(ctx, f[12]);
         call.leave64(v0, v0Value11);
         call.leave(s4, s4Value2);
+        seed = call.reg(s4);
         call.leave64(fp, fpValue);
     }
     bozo::fcompare(ctx, bozo::ps2f::eq(f[21], f[21]));
@@ -5278,7 +5314,7 @@ pair:
     radiusSqrtf:
         f[21] = f[0];
     }
-    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s4), call.reg(s0)));
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, seed, call.reg(s0)));
     {
         f[0] = 0x3fc00000u;
         f[1] = call.read<uint32_t>(0x4fa704); // 6.28319f
@@ -5293,6 +5329,7 @@ pair:
         call.leave(at, 0x3fc00000);
         call.leave64(v0, v0Value14);
         call.leave(s4, s4Value3);
+        seed = call.reg(s4);
     }
     if (call.callGuest(8, kSinf, kSine)) return;
 sine:
@@ -5410,7 +5447,9 @@ done:
         call.leave64(s1, savedS1);
         call.leave64(s2, savedS2);
         call.leave64(s3, savedS3);
+        particle = call.reg(s3);
         call.leave64(s4, savedS4);
+        seed = call.reg(s4);
         call.leave64(s5, savedS5);
         call.leave64(s6, savedS6);
         call.leave64(s7, savedS7);
@@ -5453,6 +5492,8 @@ TMB_ROUTINE(0x1e6980, "particleCreateModeledFx__FP8_fvectorP19HierParticleEmitte
     {
         kMathfCopyVector = 0x1daf88, kUtilGenerateMatrixFromZvector = 0x1df9d8, kParticleInitFx = 0x1e5ce8, kParticlePostInitFx = 0x1e64a0, kCosf = 0x2138b0, kSinf = 0x213aa0, kDpmul = 0x218018, kDptofp = 0x2187e8, kFptodp = 0x219b38, kSlotTaken = 0x1e69d4, kSpinDouble = 0x1e6adc, kSpinScaled = 0x1e6aec, kSpinFloat = 0x1e6af4, kStartFromEmitter = 0x1e6cc4, kStartAtPos = 0x1e6ce0, kSinE28 = 0x1e6cfc, kCosE28 = 0x1e6d08, kSinE24 = 0x1e6d14, kCosE24 = 0x1e6d24, kMatrixMade = 0x1e6d38, kPostInit = 0x1e6d68
     };
+    uint32_t particle = call.reg(s1); // what s1 holds (a resume re-enters here)
+    uint32_t slot = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t hierParticleEmitterSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -5510,6 +5551,7 @@ TMB_ROUTINE(0x1e6980, "particleCreateModeledFx__FP8_fvectorP19HierParticleEmitte
     if (call.callGuest(8, kParticleInitFx, kSlotTaken)) return;
 slotTaken:
     call.move(s4, v0);
+    slot = call.reg(s4);
     call.leave(v0, 0xffffffff);
     call.leave(a0, call.read<uint32_t>(sym::numEmitNodes));
     if (call.reg64(s4) == 0xffffffffffffffffull)
@@ -5528,7 +5570,7 @@ slotTaken:
     }
     call.leave(v1, 0x2e80);
     f[0] = std::bit_cast<uint32_t>(as<HierParticleEmitter>(hierParticleEmitterSaved)->fxD8c);
-    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s4), 0x2e80u));
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, slot, 0x2e80u));
     {
         // fx;
         fxD76 = as<HierParticleEmitter>(hierParticleEmitterSaved)->fxD76;
@@ -5537,10 +5579,11 @@ slotTaken:
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
     call.leave(s1, call.reg(v1) + call.reg(v0));
-    as<Fx>(call.reg(s1))->life = fxD76;
+    particle = call.reg(s1);
+    as<Fx>(particle)->life = fxD76;
     if (bozo::fcond(ctx))
     {
-        as<Fx>(call.reg(s1))->zScale = f[0];
+        as<Fx>(particle)->zScale = f[0];
     }
     call.leave(v0, as<HierParticleEmitter>(hierParticleEmitterSaved)->colorCycle);
     call.leave(a1, 0xfe);
@@ -5548,13 +5591,13 @@ slotTaken:
         goto spin;
     {
         const uint32_t colorCycleHalf = as<HierParticleEmitter>(hierParticleEmitterSaved)->colorCycleHalf;
-        const uint32_t colorCount = as<Fx>(call.reg(s1))->colorCount;
+        const uint32_t colorCount = as<Fx>(particle)->colorCount;
         const uint32_t v0Value = colorCycleHalf << 16;
-        frameMask = as<Fx>(call.reg(s1))->frameMask;
+        frameMask = as<Fx>(particle)->frameMask;
         const uint32_t v1Value2 = colorCount - 0x1;
         a2Value = static_cast<uint32_t>(static_cast<int32_t>(v0Value) >> 16);
         v1Value3 = v1Value2 << 12;
-        as<Fx>(call.reg(s1))->lifetime = colorCycleHalf;
+        as<Fx>(particle)->lifetime = colorCycleHalf;
         call.leave(v0, v0Value);
         call.leave(v1, v1Value3);
         call.leave(a0, colorCycleHalf);
@@ -5576,7 +5619,7 @@ stepDivided:
         call.leave64(t0, call.reg64(v0));
     call.leave(a0, 0x1f);
     call.leave64(v1, ctx->lo);
-    as<Fx>(call.reg(s1))->colorStep = call.reg(v1);
+    as<Fx>(particle)->colorStep = call.reg(v1);
     if (call.reg64(a3) == 0x1full)
     {
         call.leave(v0, 0x1000);
@@ -5600,7 +5643,7 @@ rateDivide:
     bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(a2));
     call.leave64(v0, ctx->lo);
 setRate:
-    as<Fx>(call.reg(s1))->frameStep = call.reg(v0);
+    as<Fx>(particle)->frameStep = call.reg(v0);
 spin:
     f[12] = std::bit_cast<uint32_t>(as<HierParticleEmitter>(hierParticleEmitterSaved)->fxDc4);
     f[20] = 0;
@@ -5625,13 +5668,13 @@ spin:
         call.move(a0, v0);
         if (call.callGuest(8, kDptofp, kSpinFloat)) return;
     spinFloat:
-        as<Fx>(call.reg(s1))->gravity = f[0];
+        as<Fx>(particle)->gravity = f[0];
         f[0] = std::bit_cast<uint32_t>(as<HierParticleEmitter>(hierParticleEmitterSaved)->fxDcc);
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
     if (bozo::fcond(ctx))
     {
-        as<Fx>(call.reg(s1))->drag = f[0];
+        as<Fx>(particle)->drag = f[0];
         goto readE48;
     }
 readE48:
@@ -5642,7 +5685,7 @@ readE48:
     }
     else
     {
-        as<Fx>(call.reg(s1))->dragRampAge = call.reg(v0);
+        as<Fx>(particle)->dragRampAge = call.reg(v0);
         if (static_cast<int64_t>(call.reg64(v0)) > 0)
         {
             f[1] = call.reg(v0);
@@ -5650,11 +5693,11 @@ readE48:
             call.leave(at, 0x3f800000); // 1.0f
             f[0] = 0x3f800000u;
             f[0] = bozo::fdiv(ctx, f[0], f[1]);
-            as<Fx>(call.reg(s1))->dragRampInverse = f[0];
+            as<Fx>(particle)->dragRampInverse = f[0];
         }
         else
         {
-            as<Fx>(call.reg(s1))->dragRampInverse = f[20];
+            as<Fx>(particle)->dragRampInverse = f[20];
         }
         f[0] = std::bit_cast<uint32_t>(as<HierParticleEmitter>(hierParticleEmitterSaved)->fxE20);
     }
@@ -5662,7 +5705,7 @@ readE48:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     if (bozo::fcond(ctx))
     {
-        as<Fx>(call.reg(s1))->growBase = f[0];
+        as<Fx>(particle)->growBase = f[0];
         goto checkE50;
     }
 checkE50:
@@ -5670,7 +5713,7 @@ checkE50:
     bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[1]));
     if (!bozo::fcond(ctx))
     {
-        as<Fx>(call.reg(s1))->growRate = f[0];
+        as<Fx>(particle)->growRate = f[0];
         goto checkE54;
     }
 checkE54:
@@ -5682,27 +5725,27 @@ checkE54:
     else
     {
         const uint32_t fxE28Half = as<HierParticleEmitter>(hierParticleEmitterSaved)->fxE28Half;
-        as<Fx>(call.reg(s1))->growAge = fxE28Half;
+        as<Fx>(particle)->growAge = fxE28Half;
         const uint32_t count16 = as<HierParticleEmitter>(hierParticleEmitterSaved)->count16;
         call.leave(v0, count16);
     }
     if (call.reg64(v0) == 0)
     {
-        call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(as<Fx>(call.reg(s1))->life)));
+        call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(as<Fx>(particle)->life)));
     }
     else
     {
         const uint32_t count16Half = as<HierParticleEmitter>(hierParticleEmitterSaved)->count16Half;
-        as<Fx>(call.reg(s1))->startDelay = count16Half;
-        const uint64_t life = static_cast<uint64_t>(static_cast<int16_t>(as<Fx>(call.reg(s1))->life));
+        as<Fx>(particle)->startDelay = count16Half;
+        const uint64_t life = static_cast<uint64_t>(static_cast<int16_t>(as<Fx>(particle)->life));
         call.leave(v0, count16Half);
         call.leave64(a0, life);
     }
-    call.leave(v1, as<Fx>(call.reg(s1))->flags);
+    call.leave(v1, as<Fx>(particle)->flags);
     if (static_cast<int64_t>(call.reg64(a0)) > 0)
     {
         {
-            const uint32_t lifetime = as<Fx>(call.reg(s1))->lifetime;
+            const uint32_t lifetime = as<Fx>(particle)->lifetime;
             f[1] = 0x3f800000u;
             const uint32_t v0Value3 = lifetime << 16;
             const uint32_t v0Value4 = static_cast<uint32_t>(static_cast<int32_t>(v0Value3) >> 17);
@@ -5710,9 +5753,9 @@ checkE54:
             const uint64_t flags5 = call.reg64(v1) | 0x4ull;
             f[0] = v0Value5;
             f[0] = bozo::ps2f::fromInt(f[0]);
-            as<Fx>(call.reg(s1))->flags = static_cast<uint32_t>(flags5);
+            as<Fx>(particle)->flags = static_cast<uint32_t>(flags5);
             f[1] = bozo::fdiv(ctx, f[1], f[0]);
-            as<Fx>(call.reg(s1))->fadeStep = f[1];
+            as<Fx>(particle)->fadeStep = f[1];
             call.leave(at, 0x3f800000);
             call.leave(v0, v0Value5);
             call.leave64(v1, flags5);
@@ -5721,9 +5764,9 @@ checkE54:
     else
     {
         const uint64_t v0Value6 = 0xffffffffffff0000ull | 0xfffbull;
-        as<Fx>(call.reg(s1))->fadeStep = f[1];
+        as<Fx>(particle)->fadeStep = f[1];
         const uint64_t flags6 = call.reg64(v1) & v0Value6;
-        as<Fx>(call.reg(s1))->flags = static_cast<uint32_t>(flags6);
+        as<Fx>(particle)->flags = static_cast<uint32_t>(flags6);
         call.leave64(v0, v0Value6);
         call.leave64(v1, flags6);
     }
@@ -5741,10 +5784,10 @@ checkE54:
         f[1] = 0x3f000000u;
         f[0] = bozo::fmul(ctx, f[0], f[2]);
         f[0] = bozo::fmul(ctx, f[0], f[1]);
-        as<Fx>(call.reg(s1))->speedMin = f[0];
+        as<Fx>(particle)->speedMin = f[0];
         f[1] = std::bit_cast<uint32_t>(as<HierParticleEmitter>(hierParticleEmitterSaved)->speed);
         f[1] = bozo::fmul(ctx, f[1], f[2]);
-        as<Fx>(call.reg(s1))->speedMax = f[1];
+        as<Fx>(particle)->speedMax = f[1];
         f[1] = std::bit_cast<uint32_t>(as<HierParticleEmitter>(hierParticleEmitterSaved)->spread);
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[1]));
@@ -5757,14 +5800,14 @@ checkE54:
         call.leave(at, 0x3f000000); // 0.5f
         f[0] = 0x3f000000u;
         f[0] = bozo::fmul(ctx, f[1], f[0]);
-        as<Fx>(call.reg(s1))->directionLength = f[0];
+        as<Fx>(particle)->directionLength = f[0];
         f[1] = std::bit_cast<uint32_t>(as<HierParticleEmitter>(hierParticleEmitterSaved)->rate);
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[1]));
     call.leave(v0, 7);
     if (bozo::fcond(ctx))
     {
-        call.leave(v1, as<Fx>(call.reg(s1))->kind);
+        call.leave(v1, as<Fx>(particle)->kind);
         if (call.reg64(v1) == 7ull)
         {
             call.leave64(v0, as<HierParticleEmitter>(hierParticleEmitterSaved)->flags);
@@ -5772,7 +5815,7 @@ checkE54:
         }
         f[0] = call.read<uint32_t>(0x4fa6fc); // 0.0166667f
         f[0] = bozo::fmul(ctx, f[1], f[0]);
-        as<Fx>(call.reg(s1))->emitRate = f[0];
+        as<Fx>(particle)->emitRate = f[0];
     }
     call.leave64(v0, as<HierParticleEmitter>(hierParticleEmitterSaved)->flags);
 checkE58:
@@ -5790,9 +5833,9 @@ checkE58:
     }
     {
         const uint32_t attachMatrix = hierParticleEmitterSaved + 0x60;
-        const uint32_t s3Value = call.reg(s1) + 0x2cf0;
-        as<Fx>(call.reg(s1))->attachAt = call.reg(v0);
-        as<Fx>(call.reg(s1))->attachMatrix = attachMatrix;
+        const uint32_t s3Value = particle + 0x2cf0;
+        as<Fx>(particle)->attachAt = call.reg(v0);
+        as<Fx>(particle)->attachMatrix = attachMatrix;
         const uint32_t a1Value3 = hierParticleEmitterSaved + 0x10;
         call.leave(v1, attachMatrix);
         call.leave(a0, s3Value);
@@ -5802,27 +5845,27 @@ checkE58:
     if (call.callGuest(8, kMathfCopyVector, kStartFromEmitter)) return;
 startFromEmitter:
     {
-        const uint32_t flags = as<Fx>(call.reg(s1))->flags;
+        const uint32_t flags = as<Fx>(particle)->flags;
         const uint64_t v0Value8 = wide(flags) | 0x40ull;
         call.leave64(v0, v0Value8);
     }
     goto orient;
 fromPos:
-    call.leave(s3, call.reg(s1) + 0x2cf0);
+    call.leave(s3, particle + 0x2cf0);
     call.move(a1, s5);
     call.move(a0, s3);
     if (call.callGuest(8, kMathfCopyVector, kStartAtPos)) return;
 startAtPos:
     {
-        const uint32_t flags2 = as<Fx>(call.reg(s1))->flags;
+        const uint32_t flags2 = as<Fx>(particle)->flags;
         const uint64_t v0Value9 = wide(flags2) | 0x20ull;
         call.leave64(v0, v0Value9);
     }
 orient:
-    as<Fx>(call.reg(s1))->flags = call.reg(v0);
+    as<Fx>(particle)->flags = call.reg(v0);
     f[12] = std::bit_cast<uint32_t>(as<HierParticleEmitter>(hierParticleEmitterSaved)->pitch);
-    call.leave(s0, call.reg(s1) + 0x2d10);
-    as<Fx>(call.reg(s1))->offset = call.reg(s3);
+    call.leave(s0, particle + 0x2d10);
+    as<Fx>(particle)->offset = call.reg(s3);
     if (call.callGuest(8, kSinf, kSinE28)) return;
 sinE28:
     f[12] = std::bit_cast<uint32_t>(as<HierParticleEmitter>(hierParticleEmitterSaved)->pitch);
@@ -5849,7 +5892,7 @@ matrixMade:
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = 0x3f800000u;
-    as<Fx>(call.reg(s1))->orientation = call.reg(s0);
+    as<Fx>(particle)->orientation = call.reg(s0);
     if (!bozo::fcond(ctx))
     {
         f[12] = f[1];
@@ -5859,11 +5902,11 @@ matrixMade:
     if (call.callGuest(8, kParticlePostInitFx, kPostInit)) return;
 postInit:
     {
-        const uint32_t flags3 = as<Fx>(call.reg(s1))->flags;
+        const uint32_t flags3 = as<Fx>(particle)->flags;
         const uint64_t v1Value9 = 0xffffffffffff0000ull | 0xfeffull;
         const uint64_t s4Value = call.reg64(s4);
         const uint64_t flags4 = wide(flags3) & v1Value9;
-        as<Fx>(call.reg(s1))->flags = static_cast<uint32_t>(flags4);
+        as<Fx>(particle)->flags = static_cast<uint32_t>(flags4);
         call.leave64(v0, s4Value);
         call.leave64(v1, v1Value9);
         call.leave64(a0, flags4);
@@ -9746,6 +9789,7 @@ TMB_ROUTINE(0x1e2180, "stripePacketBuild__FP13_ParticleType", calls, none)
     {
         kLoadMatrixIfNecessary = 0x1e0908, kMatrixLoaded = 0x1e223c, kUnsignedCount = 0x1e21cc, kStep = 0x1e21ec, kNoColors = 0x1e2224, kLoadMatrix = 0x1e2228, kAge = 0x1e22b4
     };
+    uint32_t packetPointer = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -9783,6 +9827,7 @@ TMB_ROUTINE(0x1e2180, "stripePacketBuild__FP13_ParticleType", calls, none)
         call.leave(a1, a1Value);
         call.leave(a2, colorCount);
         call.leave64(s0, fx);
+        packetPointer = call.reg(s0);
         call.leave64(s1, fx2);
     }
     if (static_cast<int64_t>(wide(a1Value)) >= 0)
@@ -9807,7 +9852,7 @@ TMB_ROUTINE(0x1e2180, "stripePacketBuild__FP13_ParticleType", calls, none)
     }
 step:
     {
-        const uint32_t s0Value = call.reg(s0) + 0x10;
+        const uint32_t s0Value = packetPointer + 0x10;
         const uint32_t capacity = as<Fx>(call.reg(s1))->capacity;
         f[0] = call.reg(v0);
         f[0] = bozo::ps2f::fromInt(f[0]);
@@ -9817,6 +9862,7 @@ step:
         s0Value3 = s0Value2 + 0x40;
         call.leave(v1, v1Value3);
         call.leave(s0, s0Value3);
+        packetPointer = call.reg(s0);
     }
     if (call.reg64(a2) != 0)
     {
@@ -9826,12 +9872,14 @@ step:
             const uint32_t s0Value4 = s0Value3 + v0Value5;
             call.leave(v0, v0Value5);
             call.leave(s0, s0Value4);
+            packetPointer = call.reg(s0);
         }
     }
     else
     {
     noColors:
-        call.leave(s0, call.reg(s0) + 0xc);
+        call.leave(s0, packetPointer + 0xc);
+        packetPointer = call.reg(s0);
     }
 loadMatrix:
     call.move(a0, s0);
@@ -9843,11 +9891,12 @@ matrixLoaded:
     {
         const uint32_t a0Value2 = call.reg(v0) << 2;
         count = as<Fx>(call.reg(s1))->count;
-        s0Value5 = call.reg(s0) + a0Value2;
+        s0Value5 = packetPointer + a0Value2;
         call.leave(v1, 0x8000);
         call.leave(a0, a0Value2);
         call.leave(a1, count);
         call.leave(s0, s0Value5);
+        packetPointer = call.reg(s0);
     }
     if (call.reg64(v0) == 0)
         call.leave64(v1, 0);
@@ -9869,6 +9918,7 @@ matrixLoaded:
         call.leave(a2, fx4);
         call.leave(a3, a3Value);
         call.leave(s0, fx3);
+        packetPointer = call.reg(s0);
     }
     if (wide(ticks) == 0)
     {
@@ -9904,6 +9954,7 @@ age:
         call.leave(v0, fxParticleAge3);
         call.leave(v1, ticks2);
         call.leave64(s0, savedS0);
+        packetPointer = call.reg(s0);
         call.leave64(s1, savedS1);
         call.leave64(ra, savedRa);
     }
@@ -10136,6 +10187,7 @@ TMB_ROUTINE(0x1dfe00, "particleLensFlareTestZbuffer__Fi", calls, none)
     {
         kRandomMultiplier = 0x41c64e6d, kRandomIncrement = 0x3039, kFetchSize = 0x70, kMathfTransform3dTo2d = 0x1dc3a8, kViewGetCenter = 0x1fddb0, kViewGetWH = 0x1fddd8, kSceGsExecStoreImage = 0x2043d8, kMuldi3 = 0x217ae8, kFptoui = 0x219a38, kFlushCache = 0x223820, kGotCenter = 0x1dfe74, kGotSize = 0x1dfe88, kFirstRandom = 0x1dff08, kSecondRandom = 0x1dff44, kProjected = 0x1dff84, kThirdRandom = 0x1e002c, kGotX = 0x1e00bc, kGotY = 0x1e00e4, kFlushed = 0x1e0134, kNextFetch = 0x1e0168, kFlare = 0x1dfef8, kFetch = 0x1e0148, kStoreW = 0x1e0000, kFarDepth = 0x1e0004, kDepth = 0x1e0014, kRandomAgain = 0x1e001c, kPacket = 0x1e009c, kOutside = 0x1e0108, kDrop = 0x1e010c, kNextFlare = 0x1e0114, kFetchAll = 0x1e0120, kFetched = 0x1e0174, kDone = 0x1e0178
     };
+    uint32_t recordRead = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t gsStoreImage = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t lensFlare = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -10217,6 +10269,7 @@ TMB_ROUTINE(0x1dfe00, "particleLensFlareTestZbuffer__Fi", calls, none)
         call.leave(a2, a2Value2);
         call.leave(s0, s0Value);
         call.leave(s3, s3Value);
+        recordRead = call.reg(s3);
         call.leave(s5, 0);
         call.leave64(s7, a0Value);
         call.leave(fp, fpValue);
@@ -10352,7 +10405,7 @@ projected:
         goto drop;
     }
     {
-        const uint32_t flags = as<LensFlare>(call.reg(s3))->flags;
+        const uint32_t flags = as<LensFlare>(recordRead)->flags;
         as<LensFlare>(lensFlare)->x = f[2];
         v0Value7 = flags >> 7;
         f[0] = as<ParticleLensFlareTestZbufferFrame>(call.sp())->screenY;
@@ -10401,21 +10454,21 @@ thirdRandom:
     }
     if (call.reg64(s2) != call.reg64(s3))
     {
-        call.leave(v0, std::bit_cast<uint32_t>(as<FVector>(call.reg(s3))->w));
+        call.leave(v0, std::bit_cast<uint32_t>(as<FVector>(recordRead)->w));
         as<LensFlare>(lensFlare)->id = call.reg(v0);
-        f[0] = as<LensFlare>(call.reg(s3))->size;
+        f[0] = as<LensFlare>(recordRead)->size;
         as<LensFlare>(lensFlare)->size = f[0];
-        f[1] = as<LensFlare>(call.reg(s3))->extraA;
+        f[1] = as<LensFlare>(recordRead)->extraA;
         as<LensFlare>(lensFlare)->extraA = f[1];
-        f[0] = as<LensFlare>(call.reg(s3))->extraB;
+        f[0] = as<LensFlare>(recordRead)->extraB;
         as<LensFlare>(lensFlare)->extraB = f[0];
-        f[1] = as<LensFlare>(call.reg(s3))->red;
+        f[1] = as<LensFlare>(recordRead)->red;
         as<LensFlare>(lensFlare)->red = f[1];
-        f[0] = as<LensFlare>(call.reg(s3))->green;
+        f[0] = as<LensFlare>(recordRead)->green;
         as<LensFlare>(lensFlare)->green = f[0];
-        f[1] = as<LensFlare>(call.reg(s3))->blue;
+        f[1] = as<LensFlare>(recordRead)->blue;
         as<LensFlare>(lensFlare)->blue = f[1];
-        f[0] = as<LensFlare>(call.reg(s3))->brightness;
+        f[0] = as<LensFlare>(recordRead)->brightness;
         as<LensFlare>(lensFlare)->brightness = f[0];
     }
 packet:
@@ -10473,7 +10526,8 @@ drop:
     call.write<uint32_t>(call.reg(s6), call.reg(v0));
 nextFlare:
     call.leave(s4, call.reg(s4) - 0x1);
-    call.leave(s3, call.reg(s3) + 0x30);
+    call.leave(s3, recordRead + 0x30);
+    recordRead = call.reg(s3);
     if (call.reg64(s4) != 0)
     {
         if (call.checkpoint(32, kFlare)) return;
@@ -10557,6 +10611,7 @@ done:
             call.leave64(s1, s1Value2);
             call.leave64(s2, s2Value);
             call.leave64(s3, s3Value4);
+            recordRead = call.reg(s3);
             call.leave64(s4, s4Value2);
             call.leave64(s5, s5Value2);
             call.leave64(s6, s6Value);

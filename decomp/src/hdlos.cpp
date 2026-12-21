@@ -3269,6 +3269,7 @@ TMB_ROUTINE(0x1d1ee8, "hdColNode__FP20_hiercollisionvolume", calls, none)
     {
         kHdSphereTest = 0x1d1db0, kHdLosResult = 0x1d26f0, kMathfDotProduct = 0x1da710, kMathfNormalize = 0x1da778, kMathfSubVector = 0x1daf28, kMathfCopyVector = 0x1daf88, kSphereTested = 0x1d1f4c, kDirection = 0x1d1f6c, kNormalized = 0x1d1f78, kStartCopied = 0x1d1f84, kEndCopied = 0x1d1f94, kStartDistance = 0x1d1fbc, kEndDistance = 0x1d1fd0, kEndClipped = 0x1d2034, kStartClipped = 0x1d2094, kResultSet = 0x1d2130, kPlane = 0x1d1fb0
     };
+    uint32_t planeIndex = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t hiercollisionvolume2Saved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -3331,6 +3332,7 @@ sphereTested:
     call.move(a2, s3);
     call.move(a0, s0);
     call.leave(s4, 0);
+    planeIndex = call.reg(s4);
     if (call.callGuest(8, kMathfSubVector, kDirection)) return;
 direction:
     call.move(a0, s0);
@@ -3430,7 +3432,7 @@ startClipped:
         f[2] = as<HdColNode4Frame>(call.sp())->clipStartZ;
         f[0] = f[0] ^ 0x80000000;
         const uint32_t planeMask = as<hiercollisionvolume>(hiercollisionvolume2Saved)->planeMask;
-        const uint32_t v0Value = static_cast<uint32_t>(static_cast<int32_t>(planeMask) >> (call.reg(s4) & 31u));
+        const uint32_t v0Value = static_cast<uint32_t>(static_cast<int32_t>(planeMask) >> (planeIndex & 31u));
         f[1] = bozo::fmul(ctx, f[1], f[0]);
         const uint64_t v0Value2 = wide(v0Value) ^ 0x1ull;
         f[3] = bozo::fmul(ctx, f[3], f[0]);
@@ -3459,12 +3461,13 @@ nextLoad:
     call.leave(v0, as<hiercollisionvolume>(hiercollisionvolume2Saved)->planeCount);
 next:
     {
-        const uint32_t s4Value = call.reg(s4) + 1;
+        const uint32_t s4Value = planeIndex + 1;
         v0Value4 = static_cast<int64_t>(wide(s4Value)) < static_cast<int64_t>(call.reg64(v0));
         const uint32_t s0Value = call.reg(s0) + 0x10;
         call.leave(v0, v0Value4);
         call.leave(s0, s0Value);
         call.leave(s4, s4Value);
+        planeIndex = call.reg(s4);
     }
     if (wide(v0Value4) != 0)
     {
@@ -3540,6 +3543,7 @@ TMB_ROUTINE(0x1d2178, "hdAnimTransNode__FP14_animtransformPP9_hierhead", calls, 
     {
         kAnimationCheckDirty = 0x1be768, kAnimationClearDirty = 0x1be8c0, kHdPush = 0x1d1bc0, kMathfMulVec = 0x1da1e8, kMathfMulMatrix = 0x1da318, kMathfMulMatrix3x3 = 0x1da428, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kMathfCopyVector = 0x1daf88, kMathfCopyMatrix = 0x1daff8, kMathfRotMatrixPRH = 0x1db370, kDirtyChecked = 0x1d21c4, kRotated = 0x1d2304, kPreApplied = 0x1d2334, kPostApplied = 0x1d2344, kPreMultiplied = 0x1d235c, kPreCopied = 0x1d2368, kRotationCopied = 0x1d2388, kPostOnly = 0x1d2398, kTranslated = 0x1d23ac, kDirtyCleared = 0x1d23cc, kStartMoved = 0x1d23dc, kStartCopied = 0x1d23e8, kStartTurned = 0x1d23f8, kEndMoved = 0x1d2408, kEndCopied = 0x1d2414, kEndTurned = 0x1d2424, kMatrixStacked = 0x1d245c, kPushed = 0x1d2530
     };
+    uint32_t matrix = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t hdCurStack = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t hierHeadRef = call.reg(s5); // what s5 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -3662,6 +3666,7 @@ checkWeight:
         call.leave(a0, animInst2);
         call.leave(a1, animated);
         call.leave(s3, s3Value);
+        matrix = call.reg(s3);
     }
     if (wide(animated) == 0)
         goto untransformed;
@@ -3776,7 +3781,7 @@ rotated:
         call.leave(a2, call.reg(s1) + 0x80);
         if (call.callGuest(8, kMathfMulMatrix, kPostApplied)) return;
     postApplied:
-        call.leave(s0, call.reg(s3) + 0x30);
+        call.leave(s0, matrix + 0x30);
         goto translate;
     }
     call.leave(a1, call.reg(s1) + 0x40);
@@ -3788,7 +3793,7 @@ preMultiplied:
     call.move(a0, s3);
     if (call.callGuest(8, kMathfCopyMatrix, kPreCopied)) return;
 preCopied:
-    call.leave(s0, call.reg(s3) + 0x30);
+    call.leave(s0, matrix + 0x30);
     goto translate;
 noPre:
     call.leave64(v0, call.reg64(v1) & call.reg64(v0));
@@ -3805,7 +3810,7 @@ noPre:
         if (call.callGuest(8, kMathfMulMatrix, kPostOnly)) return;
     }
 postOnly:
-    call.leave(s0, call.reg(s3) + 0x30);
+    call.leave(s0, matrix + 0x30);
 translate:
     call.leave(a2, call.reg(s1) + 0x30);
     call.move(a0, s0);
@@ -3817,7 +3822,7 @@ translated:
     goto moveQuery;
 untransformed:
     {
-        const uint32_t s0Value = call.reg(s3) + 0x30;
+        const uint32_t s0Value = matrix + 0x30;
         const uint32_t s2Value = hdCurStack + 0x1e40;
         hdCurStack = s2Value;
         call.leave(s0, s0Value);

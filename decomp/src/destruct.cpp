@@ -219,19 +219,22 @@ TMB_ROUTINE(0x121298, "Init__13Destructibles", calls, none)
     {
         kDebrisInit = 0x159ca8, kInited = 0x1212ac
     };
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     if (call.from == 0)
     {
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.move(s0, a0);
+        self = call.reg(s0);
         if (call.callGuest(8, kDebrisInit, kInited))
             return;
     }
     else if (call.from != kInited)
         return;
     call.leave(v0, 0x18000);
-    const uint32_t counts = call.reg(s0) + 0x18000;
+    const uint32_t counts = self + 0x18000;
     // type: counts Destructibles 0x18000
     call.leave(s0, counts);
+    self = call.reg(s0);
     as<Destructibles>(counts - 0x18000)->initCleared = 0;
     as<Destructibles>(counts - 0x18000)->count = 0;
     call.close64(0x20, {{ra, 0x10}, {s0, 0}});

@@ -4783,8 +4783,8 @@ L_1266a4:
         if (bozo::fcond(ctx))
         {
             {
-                const uint32_t cminus1_5708 = 0xbfc90fdbu; // -1.570796f
-                const uint32_t mirroredTurnAngle = bozo::fsub(ctx, cminus1_5708, turnAngle5);
+                const uint32_t negHalfPi = 0xbfc90fdbu; // -1.570796f
+                const uint32_t mirroredTurnAngle = bozo::fsub(ctx, negHalfPi, turnAngle5);
                 as<DriverDriverGetOffsetFromPointFrame>(call.sp())->turnAngle = mirroredTurnAngle;
                 f[0] = mirroredTurnAngle;
             }

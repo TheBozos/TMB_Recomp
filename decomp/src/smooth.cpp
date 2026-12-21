@@ -353,8 +353,8 @@ TMB_ROUTINE(0x1ee460, "smoothEasyOutEasyIn__FP10_smoothDat", calls, none)
     uint32_t halfPi;
     uint32_t angleValue;
     uint32_t target3;
-    uint32_t cminus1_5708;
-    uint32_t cminus1_57082;
+    uint32_t negHalfPi;
+    uint32_t negHalfPi2;
     uint32_t target4;
     uint32_t maxSpeed5;
     uint32_t speedNow;
@@ -451,18 +451,18 @@ afterBoundFAngle:
     {
         target3 = as<SmoothDat>(smoothDatSaved)->target;
         f[1] = target3;
-        cminus1_5708 = 0xbfc90fdbu; // -1.5708f
-        f[0] = cminus1_5708;
-        bozo::fcompare(ctx, bozo::ps2f::lt(target3, cminus1_5708));
+        negHalfPi = 0xbfc90fdbu; // -1.5708f
+        f[0] = negHalfPi;
+        bozo::fcompare(ctx, bozo::ps2f::lt(target3, negHalfPi));
         if (bozo::fcond(ctx))
         {
             f[0] = as<FloatCell>(valueCell)->value;
             goto unwrap;
         }
     }
-    cminus1_57082 = 0xbfc90fdbu; // -1.5708f
-    f[0] = cminus1_57082;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[2], cminus1_57082));
+    negHalfPi2 = 0xbfc90fdbu; // -1.5708f
+    f[0] = negHalfPi2;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[2], negHalfPi2));
     if (!bozo::fcond(ctx))
     {
         currentGap = as<SmoothDat>(smoothDatSaved)->gap;

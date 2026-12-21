@@ -3606,7 +3606,7 @@ TMB_ROUTINE(0x1aa820, "vehicleUpdateRoll__7Vehicle", calls, none)
 {
     uint32_t grip;
     uint32_t orientationUpWord8;
-    uint32_t cminus1_0472;
+    uint32_t negRad60;
     uint32_t bodyRoll;
     uint32_t rollDelta3;
     uint32_t angularStepWord4;
@@ -3759,12 +3759,12 @@ TMB_ROUTINE(0x1aa820, "vehicleUpdateRoll__7Vehicle", calls, none)
     }
     else
     {
-        cminus1_0472 = 0xbf860a92u; // -1.0472f
-        f[0] = cminus1_0472;
-        bozo::fcompare(ctx, bozo::ps2f::lt(rollAim, cminus1_0472));
+        negRad60 = 0xbf860a92u; // -1.0472f
+        f[0] = negRad60;
+        bozo::fcompare(ctx, bozo::ps2f::lt(rollAim, negRad60));
         if (bozo::fcond(ctx))
         {
-            rollAim = cminus1_0472;
+            rollAim = negRad60;
         }
     }
     bodyRoll = as<Vehicle>(self)->bodyRoll;

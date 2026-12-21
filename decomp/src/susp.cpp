@@ -881,7 +881,7 @@ TMB_ROUTINE(0x187c70, "suspCheckPitchAndRoll__7Vehicle", calls, none)
     uint32_t steerRatio;
     uint32_t maxBodyRoll;
     uint32_t rollTarget;
-    uint32_t cminus0_349066;
+    uint32_t negRad20;
     uint32_t speedRatio;
     uint32_t vehicleKind;
     uint32_t airborne;
@@ -975,12 +975,12 @@ TMB_ROUTINE(0x187c70, "suspCheckPitchAndRoll__7Vehicle", calls, none)
         if (wide(vehicleKind) == 0x140ull)
         {
             easeTarget = rollTarget ^ 0x80000000;
-            cminus0_349066 = 0xbeb2b8c3u; // -0.349066f
-            f[0] = cminus0_349066;
-            bozo::fcompare(ctx, bozo::ps2f::lt(easeTarget, cminus0_349066));
+            negRad20 = 0xbeb2b8c3u; // -0.349066f
+            f[0] = negRad20;
+            bozo::fcompare(ctx, bozo::ps2f::lt(easeTarget, negRad20));
             if (bozo::fcond(ctx))
             {
-                easeTarget = cminus0_349066;
+                easeTarget = negRad20;
             }
         }
         speedRatio = as<Vehicle>(vehicleSaved)->speedRatio;

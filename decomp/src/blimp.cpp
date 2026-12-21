@@ -427,7 +427,7 @@ TMB_ROUTINE(0x10eae8, "UpdateBlimp__5Blimp", calls, none)
     uint32_t headingDelta2;
     uint32_t cminus0_003;
     uint32_t headingDelta3;
-    uint32_t cminus0_523599;
+    uint32_t negRad30;
     uint32_t active;
     uint32_t epNode;
     uint32_t below5;
@@ -626,9 +626,9 @@ afterBoundFAngle3:
 afterMathfRotMatrixRPH:
     headingDelta3 = as<BlimpUpdateBlimpFrame>(call.sp())->headingDelta;
     f[1] = headingDelta3;
-    cminus0_523599 = 0xbf060a92u; // -0.523599f
-    f[0] = cminus0_523599;
-    bozo::fcompare(ctx, bozo::ps2f::lt(cminus0_523599, headingDelta3));
+    negRad30 = 0xbf060a92u; // -0.523599f
+    f[0] = negRad30;
+    bozo::fcompare(ctx, bozo::ps2f::lt(negRad30, headingDelta3));
     if (bozo::fcond(ctx))
     {
         call.leave(at, 0x3f800000); // 1.0f

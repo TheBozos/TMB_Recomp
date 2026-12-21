@@ -1263,9 +1263,9 @@ TMB_ROUTINE(0x129ce0, "UpdateRot__7EnvHelif", calls, none)
     uint32_t c0_733333;
     uint32_t turn;
     uint32_t rad10;
-    uint32_t cminus0_174533;
+    uint32_t negRad10;
     uint32_t rad15;
-    uint32_t cminus0_261799;
+    uint32_t negRad15;
     uint32_t cs;
     enum
     {
@@ -1356,9 +1356,9 @@ afterBoundFAngle:
             f[12] = as<HierCsPool>(heliCs)->roll;
             goto ease;
         }
-        cminus0_174533 = 0xbe32b8c3u; // -0.174533f
-        f[0] = cminus0_174533;
-        bozo::fcompare(ctx, bozo::ps2f::lt(turnAngle, cminus0_174533));
+        negRad10 = 0xbe32b8c3u; // -0.174533f
+        f[0] = negRad10;
+        bozo::fcompare(ctx, bozo::ps2f::lt(turnAngle, negRad10));
         heliCs = as<EnvHeli>(envHeliSaved)->cs;
         // type: v0 HierCsPool
         if (!bozo::fcond(ctx))
@@ -1384,9 +1384,9 @@ afterBoundFAngle:
         f[12] = as<HierCsPool>(heliCs)->roll;
         goto ease;
     }
-    cminus0_261799 = 0xbe860a92u; // -0.261799f
-    f[0] = cminus0_261799;
-    bozo::fcompare(ctx, bozo::ps2f::lt(turnAngle, cminus0_261799));
+    negRad15 = 0xbe860a92u; // -0.261799f
+    f[0] = negRad15;
+    bozo::fcompare(ctx, bozo::ps2f::lt(turnAngle, negRad15));
     cs = as<EnvHeli>(envHeliSaved)->cs;
     heliCs = cs;
     // type: v0 HierCsPool

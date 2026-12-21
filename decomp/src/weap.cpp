@@ -17423,7 +17423,7 @@ TMB_WAITS(0x1b9b68);
 // s1 the weapon, s3 the Weapons record (game + 0x190c20), s0/s2 the angles +0xc0 or the fx setup, f20 1.0 / 0, f21 0.
 TMB_ROUTINE(0x1b77d0, "InitWeapon__6Weapon", calls, none)
 {
-    uint32_t cminus0_523599;
+    uint32_t negRad30;
     uint32_t pitch7;
     uint32_t c0_0523599;
     uint32_t pitch8;
@@ -18383,9 +18383,9 @@ gunTargetPitch:
     }
     if (bozo::fcond(ctx))
     {
-        cminus0_523599 = 0xbf060a92u; // -0.523599f
-        f[3] = cminus0_523599;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], cminus0_523599));
+        negRad30 = 0xbf060a92u; // -0.523599f
+        f[3] = negRad30;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], negRad30));
         if (!bozo::fcond(ctx))
         {
             as<HierCsPool>(model40)->pitch = pitch12;

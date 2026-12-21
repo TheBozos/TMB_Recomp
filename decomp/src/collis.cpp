@@ -6577,7 +6577,7 @@ TMB_ROUTINE(0x11b7d0, "collisSetCar2CarFlags__7VehiclebP7VehicleP8_fvector", cal
     uint32_t headingAngle2;
     uint32_t rad30;
     uint32_t c2_61799;
-    uint32_t cminus1_0472;
+    uint32_t negRad60;
     uint32_t cminus2_0944;
     uint32_t rad60;
     uint32_t c2_0944;
@@ -7047,9 +7047,9 @@ angle:
             call.leave(a1, call.sp() + offsetof(VehicleCollisSetCar2CarFlagsFrame, offset1XY));
             goto turnOffset;
         }
-        cminus1_0472 = 0xbf860a92u; // -1.0472f
-        f[0] = cminus1_0472;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], cminus1_0472));
+        negRad60 = 0xbf860a92u; // -1.0472f
+        f[0] = negRad60;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], negRad60));
         if (!bozo::fcond(ctx))
             goto rightSide;
         cminus2_0944 = 0xc0060a92u; // -2.0944f

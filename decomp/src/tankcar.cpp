@@ -307,7 +307,7 @@ afterAnimationIsRunning2:
         {
             const uint32_t carId2 = as<Vehicle>(vehicleSaved)->carId;
             f[13] = as<Vehicle>(vehicleSaved)->topSpeed;
-            const uint32_t s0Value2 = call.reg(s2) - 0x1c00;
+            const uint32_t s0Value2 = 0x500000u - 0x1c00;
             const uint32_t v0Value2 = carId2 << 2;
             f[14] = call.read<uint32_t>(0x4f93ac); // 0.04f
             const uint32_t v0Value3 = v0Value2 + s0Value2;
@@ -321,7 +321,7 @@ afterAnimationIsRunning2:
     else
     {
         call.leave(v0, as<Vehicle>(vehicleSaved)->padDriveByte2);
-        call.leave(s0, call.reg(s2) - 0x1c00);
+        call.leave(s0, 0x500000u - 0x1c00);
         if (call.reg64(v0) != 0)
         {
             {
@@ -343,7 +343,7 @@ afterAnimationIsRunning2:
         {
             {
                 const uint32_t carId4 = as<Vehicle>(vehicleSaved)->carId;
-                const uint32_t s0Value3 = call.reg(s2) - 0x1c00;
+                const uint32_t s0Value3 = 0x500000u - 0x1c00;
                 f[13] = 0;
                 f[14] = call.read<uint32_t>(0x4f93bc); // 0.15f
                 const uint32_t v0Value6 = carId4 << 2;
@@ -354,7 +354,7 @@ afterAnimationIsRunning2:
         else
         {
             const uint32_t carId5 = as<Vehicle>(vehicleSaved)->carId;
-            const uint32_t s0Value4 = call.reg(s2) - 0x1c00;
+            const uint32_t s0Value4 = 0x500000u - 0x1c00;
             f[13] = 0;
             const uint32_t v0Value7 = carId5 << 2;
             f[14] = call.read<uint32_t>(0x4f93c0); // 0.002f
@@ -415,7 +415,7 @@ leftDirection:
     if (bozo::fcond(ctx))
     {
         call.leave(s0, call.reg(s4) - 0x1cf0);
-        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
+        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0xcu));
         call.leave(a0, call.reg(a0) + call.reg(s0));
         if (call.callGuest(8, kAnimationGetDirection, kAfterAnimationGetDirection1)) return;
     afterAnimationGetDirection1:
@@ -450,7 +450,7 @@ afterAnimationSetDirection2:
     {
         call.leave(a0, as<Vehicle>(vehicleSaved)->carId);
         call.leave(s0, call.reg(s5) - 0x1c78);
-        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
+        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0xcu));
         call.leave(a0, call.reg(a0) + call.reg(s0));
         if (call.callGuest(8, kAnimationGetDirection, kAfterAnimationGetDirection3)) return;
     afterAnimationGetDirection3:

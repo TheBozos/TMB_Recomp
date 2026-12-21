@@ -38,6 +38,7 @@ using tmb::decomp::records::HierScratchpad;
 // becomes a1, and the write pointer moves on 16. f2..f4 and t0..t4, t6 are left as the original leaves them.
 TMB_ROUTINE(0x1eaf84, "pktLinkAlphaObjAsm", leaf, none)
 {
+    uint32_t t2Value;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t6 = 14
@@ -68,7 +69,7 @@ TMB_ROUTINE(0x1eaf84, "pktLinkAlphaObjAsm", leaf, none)
         f[3] = call.reg(t0);
         const uint32_t t1Value = kNear8; // 8.0f
         f[2] = t1Value;
-        const uint32_t t2Value = kFar1024; // 1024.0f
+        t2Value = kFar1024; // 1024.0f
         call.leave(t1, t1Value);
         call.leave(t2, t2Value);
     }
@@ -78,7 +79,7 @@ TMB_ROUTINE(0x1eaf84, "pktLinkAlphaObjAsm", leaf, none)
     call.leave(t4, as<Vu1DmaPkt>(call.reg(a0))->cursor);
     if (bozo::fcond(ctx))
     {
-        f[2] = call.reg(t2);
+        f[2] = t2Value;
         call.leave(t0, kClamp1016); // 1016.0f
         bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[3]));
         call.leave(t1, kEighth); // 0.125f
@@ -150,6 +151,9 @@ TMB_PORT_ORIGINAL(0x1eaf84);
 // a1 the write pointer, a2 the quadword count, t0 the matrix set's list (0 without), t5 the MSCAL word.
 TMB_ROUTINE(0x1eaae8, "pktAddVu1ObjAsm", calls, none)
 {
+    uint32_t animchannel4;
+    uint32_t animchannel5;
+    uint32_t animchannel6;
     uint64_t chanColorR;
     uint64_t lightCount;
     enum
@@ -449,15 +453,15 @@ scale:
             const uint32_t channelValues4 = as<animCharInstance>(call.reg(t0) - 0x4)->channelValues;
             const uint32_t t5Value = static_cast<uint32_t>(chanColorR) << 2;
             const uint64_t chanColorG = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(s5))->chanColorG)));
-            const uint32_t t5Value2 = channelValues4 + t5Value;
+            animchannel4 = channelValues4 + t5Value;
             call.leave(v0, channelValues4);
             call.leave64(v1, chanColorR);
             call.leave64(t2, chanColorG);
-            call.leave(t5, t5Value2);
+            call.leave(t5, animchannel4);
         }
         if (static_cast<int64_t>(chanColorR) >= 0)
         {
-            f[1] = std::bit_cast<uint32_t>(as<animchannel>(call.reg(t5))->value);
+            f[1] = std::bit_cast<uint32_t>(as<animchannel>(animchannel4)->value);
             // type: a1 QwData
             if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1ead0c))
                 call.write<uint32_t>(call.reg(a1) + 0x20, f[1]);
@@ -466,13 +470,13 @@ scale:
         {
             const uint32_t t5Value3 = call.reg(t2) << 2;
             const uint64_t chanColorB = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(s5))->chanColorB)));
-            const uint32_t t5Value4 = call.reg(v0) + t5Value3;
+            animchannel5 = call.reg(v0) + t5Value3;
             call.leave64(v1, chanColorB);
-            call.leave(t5, t5Value4);
+            call.leave(t5, animchannel5);
         }
         if (static_cast<int64_t>(call.reg64(t2)) >= 0)
         {
-            f[1] = std::bit_cast<uint32_t>(as<animchannel>(call.reg(t5))->value);
+            f[1] = std::bit_cast<uint32_t>(as<animchannel>(animchannel5)->value);
             // type: a1 QwData
             if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1ead24))
                 call.write<uint32_t>(call.reg(a1) + 0x24, f[1]);
@@ -481,13 +485,13 @@ scale:
         {
             const uint32_t t5Value5 = call.reg(v1) << 2;
             const uint64_t chanColorA = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(s5))->chanColorA)));
-            const uint32_t t5Value6 = call.reg(v0) + t5Value5;
+            animchannel6 = call.reg(v0) + t5Value5;
             call.leave64(t2, chanColorA);
-            call.leave(t5, t5Value6);
+            call.leave(t5, animchannel6);
         }
         if (static_cast<int64_t>(call.reg64(v1)) >= 0)
         {
-            f[1] = std::bit_cast<uint32_t>(as<animchannel>(call.reg(t5))->value);
+            f[1] = std::bit_cast<uint32_t>(as<animchannel>(animchannel6)->value);
             // type: a1 QwData
             if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1ead3c))
                 call.write<uint32_t>(call.reg(a1) + 0x28, f[1]);

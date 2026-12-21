@@ -275,6 +275,7 @@ TMB_WAITS(0x11f8e8);
 // s0 node, a2 the id, a3 at, t0 matrix, t1 the first word.
 TMB_ROUTINE(0x11fa68, "dbProcInteractive__FP9_hierheadP8_fvectorPA3_f", calls, none)
 {
+    uint32_t word;
     uint32_t a2Value2;
     uint32_t carLocked;
     uint32_t carLocked2;
@@ -362,7 +363,7 @@ TMB_ROUTINE(0x11fa68, "dbProcInteractive__FP9_hierheadP8_fvectorPA3_f", calls, n
         const uint64_t a2Value = call.reg64(a2);
         const uint64_t a1Value = call.reg64(a1);
         const uint64_t hierhead2 = call.reg64(a0);
-        const uint32_t word = as<hierhead>(static_cast<uint32_t>(hierhead2))->word;
+        word = as<hierhead>(static_cast<uint32_t>(hierhead2))->word;
         a2Value2 = word >> 18;
         call.leave(a0, word);
         call.leave(a2, a2Value2);
@@ -374,7 +375,7 @@ TMB_ROUTINE(0x11fa68, "dbProcInteractive__FP9_hierheadP8_fvectorPA3_f", calls, n
     }
     if (wide(a2Value2) == 0)
     {
-        call.leave64(v1, call.reg64(a0) & 0x3full);
+        call.leave64(v1, wide(word) & 0x3full);
         {
             const bool c = call.reg64(v1) != 0x1full;
             call.leave(v0, 0xd);
@@ -413,7 +414,7 @@ checkId13:
     if (wide(gameMode) != 1ull)
     {
         call.leave(v0, 4);
-        if (call.reg64(a1) != 4ull)
+        if (wide(gameMode) != 4ull)
         {
             call.leave(v0, as<hierhead>(hierhead2Saved)->word);
             goto keepNode;
@@ -952,7 +953,7 @@ check0x297c:
         if (!c)
         {
             call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
-            if (call.reg64(a2) != call.reg64(v0))
+            if (call.reg64(a2) != 0x297cull)
                 goto done;
             {
                 const uint32_t game4 = sdata->game;

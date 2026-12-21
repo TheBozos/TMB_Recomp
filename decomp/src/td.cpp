@@ -365,8 +365,8 @@ TMB_ROUTINE(0x1eef40, "tdLodNode__FP8_hierlodPP9_hierhead", calls, none)
     f[3] = bozo::fadd(ctx, f[3], f[2]);
     if (call.reg64(t0) != 0)
     {
-        call.leave(v1, call.reg(a3) + 0x24);
-        call.leave(a0, call.reg(a2) << 4);
+        call.leave(v1, static_cast<uint32_t>(hierlod2) + 0x24);
+        call.leave(a0, 0u << 4);
         while (true)
         {
     nextLevel:
@@ -419,6 +419,7 @@ TMB_RESUMES(0x1eef40, 0x1eefa8u);
 // s1 node, s4 next, s0 the channel values then the stack, s2 the matrix, s3 0x750000.
 TMB_ROUTINE(0x1ef090, "tdAnimTransNode__FP14_animtransformPP9_hierhead", calls, none)
 {
+    uint64_t headWords;
     uint32_t a2Value;
     uint32_t animated;
     uint32_t v0Value;
@@ -745,7 +746,7 @@ afterMathfCopyVector:
     if (call.callGuest(8, kInverseTransform1da1e8, kAfterInverseTransform)) return;
 afterInverseTransform:
     {
-        const uint64_t headWords = as<animtransform>(call.reg(s1))->headWords;
+        headWords = as<animtransform>(call.reg(s1))->headWords;
         const uint64_t v0Value3 = 0 | 0xfffcull;
         const uint64_t v0Value4 = v0Value3 << 16;
         v0Value5 = headWords & v0Value4;
@@ -758,7 +759,7 @@ afterInverseTransform:
     }
     else
     {
-        const uint64_t v0Value6 = call.reg64(v1) << 14;
+        const uint64_t v0Value6 = headWords << 14;
         const uint64_t v0Value7 = static_cast<uint64_t>(static_cast<int64_t>(v0Value6) >> 32);
         const uint64_t v0Value8 = v0Value7 & 0x3fffull;
         call.write<uint16_t>(call.reg(s0) + 0x1a, static_cast<uint32_t>(v0Value8));
@@ -810,6 +811,8 @@ TMB_RESUMES(0x1ef090, 0x1ef0d8u, 0x1ef218u, 0x1ef248u, 0x1ef258u, 0x1ef270u, 0x1
 // s0 the node, s1/a1 the stack, s4 result, s3 0x4f0000 (the table), s2 0x750000.
 TMB_ROUTINE(0x1eec98, "tdTraverse__FP8_fvectorP9_tdResult", calls, none)
 {
+    uint32_t v1Value3;
+    uint32_t v1Value4;
     uint32_t a2Value;
     uint32_t a2Value2;
     uint32_t tdTraverseJumps;
@@ -929,13 +932,13 @@ afterTdSphereTest:
     {
         const uint32_t word2 = as<hiergroup>(call.reg(s0))->word;
         v0Value5 = wide(word2) & 0xfffffffffffc0000ull;
-        const uint32_t v1Value3 = word2 >> 18;
+        v1Value3 = word2 >> 18;
         call.leave64(v0, v0Value5);
         call.leave(v1, v1Value3);
     }
     if (v0Value5 != 0)
     {
-        as<TdCurStack>(call.reg(s1))->triggerId = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(v1)));
+        as<TdCurStack>(call.reg(s1))->triggerId = std::bit_cast<int16_t>(static_cast<uint16_t>(v1Value3));
         const uint32_t word3 = as<hiergroup>(call.reg(s0))->word;
         const uint32_t v0Value6 = word3 >> 7;
         as<TdCurStack>(call.reg(s1))->triggerKind = std::bit_cast<int8_t>(static_cast<uint8_t>(v0Value6));
@@ -1002,13 +1005,13 @@ translateGroup:
         as<FVector>(call.reg(a1))->z = std::bit_cast<float>(static_cast<uint32_t>(f[3]));
         const uint32_t word4 = as<hiertranslate>(call.reg(s0))->word;
         v0Value7 = wide(word4) & 0xfffffffffffc0000ull;
-        const uint32_t v1Value4 = word4 >> 18;
+        v1Value4 = word4 >> 18;
         call.leave64(v0, v0Value7);
         call.leave(v1, v1Value4);
     }
     if (v0Value7 != 0)
     {
-        call.write<uint16_t>(call.reg(a1) + 0x1a, call.reg(v1));
+        call.write<uint16_t>(call.reg(a1) + 0x1a, v1Value4);
         const uint32_t word5 = as<hiertranslate>(call.reg(s0))->word;
         const uint32_t v0Value8 = word5 >> 7;
         call.write<uint8_t>(call.reg(a1) + 0x1e, v0Value8);

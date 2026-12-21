@@ -772,12 +772,12 @@ TMB_ROUTINE(0x143588, "TakeHit__7JunkJetP8_fvectorii", calls, none)
         if (bozo::fcond(ctx))
         {
             as<JunkJet>(junkJetSaved)->dead = 0;
-            as<JunkJet>(junkJetSaved)->crashing = call.reg(v0);
+            as<JunkJet>(junkJetSaved)->crashing = 1u;
         }
         else
         {
-            as<JunkJet>(junkJetSaved)->soundShotDown = call.reg(v0);
-            as<JunkJet>(junkJetSaved)->shotDown = call.reg(v0);
+            as<JunkJet>(junkJetSaved)->soundShotDown = 1u;
+            as<JunkJet>(junkJetSaved)->shotDown = 1u;
         }
         {
             const uint32_t cs2 = as<JunkJet>(junkJetSaved)->cs;

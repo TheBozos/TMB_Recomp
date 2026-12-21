@@ -74,6 +74,9 @@ using tmb::decomp::records::HierExtraBlock;
 // tmb::decomp::lifted::st, the device path, as lifted).
 TMB_ROUTINE(0x1d51e0, "hierTraverseAsm", calls, none)
 {
+    uint32_t hierScratchpad;
+    uint32_t t1Value3;
+    uint32_t children3;
     uint64_t a3Value;
     uint32_t boundsWord;
     uint32_t boundsWord2;
@@ -82,7 +85,7 @@ TMB_ROUTINE(0x1d51e0, "hierTraverseAsm", calls, none)
     uint32_t hierExtraBlock2;
     uint64_t raValue;
     uint32_t objsDrawn2;
-    uint32_t t0Value8;
+    uint32_t count;
     uint64_t t8Value;
     uint32_t hierScratchpad3;
     uint32_t vu0BlockOn;
@@ -281,7 +284,7 @@ TMB_ROUTINE(0x1d51e0, "hierTraverseAsm", calls, none)
     }
     if (wide(hierExtraBlock) != 0)
     {
-        call.leave(t1, as<HierExtraBlock>(call.reg(t0))->lodFlag);
+        call.leave(t1, as<HierExtraBlock>(hierExtraBlock)->lodFlag);
     }
 setLodFlag:
     // type: s0 HierScratchpad
@@ -554,7 +557,7 @@ objectFlags:
         const uint32_t vu1Context = as<HierScratchpad>(call.reg(s0))->vu1Context;
         hierExtraBlock2 = as<HierScratchpad>(call.reg(s0))->extraBlock;
         // type: hierExtraBlock2 HierExtraBlock
-        const uint32_t t1Value3 = 1u << (vu1Context & 31u);
+        t1Value3 = 1u << (vu1Context & 31u);
         const uint64_t vu1Size = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(s5))->vu1Size)));
         call.leave(v0, vu1Context);
         call.leave(t1, t1Value3);
@@ -563,8 +566,8 @@ objectFlags:
     }
     if (wide(hierExtraBlock2) != 0)
     {
-        const uint32_t contextMask = as<HierExtraBlock>(call.reg(t3))->contextMask;
-        const uint64_t t1Value4 = wide(contextMask) | call.reg64(t1);
+        const uint32_t contextMask = as<HierExtraBlock>(hierExtraBlock2)->contextMask;
+        const uint64_t t1Value4 = wide(contextMask) | wide(t1Value3);
         call.leave(v0, contextMask);
         call.leave64(t1, t1Value4);
     }
@@ -654,7 +657,7 @@ linkAlpha:
 addVu1Obj:
     // type: s0 HierScratchpad
     {
-        const uint32_t hierScratchpad = 0x70000000u;
+        hierScratchpad = 0x70000000u;
         // type: hierScratchpad HierScratchpad
         const uint32_t t1Value5 = call.reg(s3) >> 16;
         vu0BlockOn = as<HierScratchpad>(hierScratchpad)->vu0BlockOn;
@@ -671,7 +674,7 @@ addVu1Obj:
         {
             f[0] = std::bit_cast<uint32_t>(as<hierobject>(call.reg(s5))->radius);
             f[1] = 0x457a0000u;
-            const uint32_t t5Value2 = call.read<uint32_t>(call.reg(s0) + 0x60);
+            const uint32_t t5Value2 = call.read<uint32_t>(hierScratchpad + 0x60);
             call.leave(t4, 0x457a0000);
             call.leave(t5, t5Value2);
         }
@@ -988,7 +991,7 @@ lodNode:
     }
     if (wide(boundsWord) != 0)
     {
-        call.leave(t4, call.reg(a1) + 0);
+        call.leave(t4, boundsWord + 0);
     }
 lodRanges:
     // type: s0 HierScratchpad
@@ -1167,22 +1170,22 @@ popStack:
             const uint64_t t0Value7 = s3Value4 >> 32;
             // type: hierHeadRef HierHeadRef
             const uint32_t head2 = as<HierHeadRef>(hierHeadRef)->head;
-            t0Value8 = static_cast<uint32_t>(t0Value7) - 0x1;
+            count = static_cast<uint32_t>(t0Value7) - 0x1;
             const uint32_t context = as<HierStack>(call.reg(s1))->context;
-            const uint32_t t4Value4 = hierHeadRef + 4;
+            children3 = hierHeadRef + 4;
             f[20] = static_cast<uint32_t>(t3Value3);
-            call.leave(t0, t0Value8);
+            call.leave(t0, count);
             call.leave64(t3, t3Value3);
-            call.leave(t4, t4Value4);
+            call.leave(t4, children3);
             call.leave64(s3, s3Value4);
             call.leave(s5, head2);
             call.leave(s7, context);
         }
-        if (static_cast<int64_t>(wide(t0Value8)) > 0)
+        if (static_cast<int64_t>(wide(count)) > 0)
         {
-            as<HierStack>(call.reg(s1))->children = call.reg(t4);
+            as<HierStack>(call.reg(s1))->children = children3;
             call.leave(s4, 0 + call.reg(t2));
-            as<HierStack>(call.reg(s1))->count = call.reg(t0);
+            as<HierStack>(call.reg(s1))->count = count;
             if (call.checkpoint(32, kNextNode)) return;
             goto nextNode;
         }

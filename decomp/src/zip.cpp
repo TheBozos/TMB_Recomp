@@ -1116,6 +1116,11 @@ TMB_RESUMES(0x1ff728, 0x1ff740u, 0x1ff74cu, 0x1ff754u);
 // tables\n"); an all-zero set of lengths prints "The damn codes are empty!!.\n" (*t = 0, *m = 0).
 TMB_ROUTINE(0x1ff768, "zipBuildHuffmanTable__FPCUiUiUiPCUsT3PP4huftPi", calls, none)
 {
+    uint64_t a0Value;
+    uint32_t levelBits4;
+    uint64_t value4;
+    uint32_t v1Value15;
+    uint32_t value2;
     uint32_t a0Value3;
     uint32_t a1Value3;
     uint32_t minusOne;
@@ -1285,7 +1290,7 @@ TMB_ROUTINE(0x1ff768, "zipBuildHuffmanTable__FPCUiUiUiPCUsT3PP4huftPi", calls, n
     {
         const uint32_t levelBits6 = call.sp() + offsetof(ZipBuildHuffmanTableFrame, levelBitsArray);
         as<ZipBuildHuffmanTableFrame>(call.sp())->levelBits = levelBits6;
-        const uint64_t a0Value = call.reg64(a0);
+        a0Value = call.reg64(a0);
         v0Value2 = call.reg64(a1) < 0x101ull;
         as<ZipBuildHuffmanTableFrame>(call.sp())->simpleCount = call.reg(a2);
         as<ZipBuildHuffmanTableFrame>(call.sp())->baseTable = call.reg(a3);
@@ -1299,7 +1304,7 @@ TMB_ROUTINE(0x1ff768, "zipBuildHuffmanTable__FPCUiUiUiPCUsT3PP4huftPi", calls, n
     }
     if (wide(v0Value2) == 0)
     {
-        call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x400));
+        call.leave(a0, call.read<uint32_t>(static_cast<uint32_t>(a0Value) + 0x400));
         as<ZipBuildHuffmanTableFrame>(call.sp())->maxTableBits = call.reg(a0);
     }
 resume1ff7cc:
@@ -1462,9 +1467,9 @@ loop1ff8d0:
     }
 resume1ff8e4:
     {
-        const uint64_t s5Value3 = call.reg64(s5);
-        v0Value8 = s5Value3 < call.reg64(a3);
-        call.leave64(t5, s5Value3);
+        value4 = call.reg64(s5);
+        v0Value8 = value4 < call.reg64(a3);
+        call.leave64(t5, value4);
     }
     {
         const bool c = wide(v0Value8) == 0;
@@ -1472,7 +1477,7 @@ resume1ff8e4:
         // type: v0 IntCell
         if (!c)
         {
-            as<IntCell>(call.reg(v0))->value = call.reg(t5);
+            as<IntCell>(call.reg(v0))->value = static_cast<uint32_t>(value4);
         }
     }
 resume1ff8f8:
@@ -1532,7 +1537,7 @@ resume1ff930:
             const uint32_t v0Value12 = call.reg(s0) << 2;
             const uint32_t v1Value8 = call.sp() + v0Value12;
             const uint32_t a2Value3 = call.read<uint32_t>(v1Value8);
-            const uint64_t t4Value4 = call.reg64(t4);
+            const uint64_t t4Value4 = wide(t4Value3);
             call.leave(v0, v0Value12);
             call.leave(v1, v1Value8);
             call.leave(a0, 0x4f36c8u);
@@ -1823,14 +1828,14 @@ resume1ffbb0:
     {
         const uint32_t v0Value29 = call.reg(s3) + call.reg(s0);
         v0Value30 = call.reg64(a1) < wide(v0Value29);
-        const uint32_t v1Value15 = call.reg64(s3) < call.reg64(a1);
+        v1Value15 = call.reg64(s3) < call.reg64(a1);
         call.leave(v0, v0Value30);
         call.leave(v1, v1Value15);
     }
     if (wide(v0Value30) != 0)
     {
         call.leave(v0, call.reg(a1) - call.reg(s3));
-        if (call.reg64(v1) != 0)
+        if (wide(v1Value15) != 0)
             call.leave64(s0, call.reg64(v0));
     }
 resume1ffbc8:
@@ -1883,7 +1888,7 @@ resume1ffc54:
     {
         const uint32_t ptrCell2 = as<ZipBuildHuffmanTableFrame>(call.sp())->tableOut;
         // type: ptrCell2 PtrCell
-        const uint32_t value2 = call.reg(t0) + 8;
+        value2 = call.reg(t0) + 8;
         const uint32_t a2Value8 = call.sp() + offsetof(ZipBuildHuffmanTableFrame, tableStack0);
         as<PtrCell>(ptrCell2)->value = value2;
         as<huft>(call.reg(t0))->v = 0;
@@ -1911,7 +1916,7 @@ resume1ffc54:
             const uint32_t v0Value35 = call.reg(a2) + v0Value34;
             as<ZipBuildHuffmanTableFrame>(call.sp())->entryBits = entryBits;
             const uint64_t a0Value9 = call.reg64(s5) & wide(a0Value8);
-            as<ZipBuildHuffmanTableFrame>(call.sp())->entryLink = call.reg(t0);
+            as<ZipBuildHuffmanTableFrame>(call.sp())->entryLink = value2;
             const uint32_t v1Value18 = call.read<uint32_t>(call.reg(s2) - 0x4);
             const uint32_t a1Value8 = call.read<uint32_t>(v0Value35);
             const uint32_t v1Value19 = call.reg(s3) - v1Value18;
@@ -2091,7 +2096,7 @@ resume1ffe18:
         const uint32_t v0Value56 = v0Value55 - 0x1;
         v1Value24 = call.read<uint32_t>(a0Value10);
         v0Value57 = s5Value8 & wide(v0Value56);
-        const uint32_t levelBits4 = as<ZipBuildHuffmanTableFrame>(call.sp())->levelBits;
+        levelBits4 = as<ZipBuildHuffmanTableFrame>(call.sp())->levelBits;
         call.leave64(v0, v0Value57);
         call.leave(v1, v1Value24);
         call.leave(a0, a0Value10);
@@ -2103,7 +2108,7 @@ resume1ffe18:
         call.move(a2, s1);
         call.leave(t3, 1);
         call.leave(a1, call.reg(s1) + call.reg(t7));
-        call.leave(a0, call.reg(s1) + call.reg(s6));
+        call.leave(a0, call.reg(s1) + levelBits4);
         while (true)
         {
     loop1ffe48:
@@ -2327,7 +2332,7 @@ haveLength:
     }
     if (call.reg64(s3) != v0Value14)
     {
-        call.leave(a0, call.reg(a0) + 0x3740);
+        call.leave(a0, 0x4f0000u + 0x3740);
         if (call.callGuest(8, kPrintf, kAfterPrintf)) return;
     afterPrintf:
         call.leave(v0, 1);
@@ -2649,6 +2654,7 @@ TMB_WAITS(0x2000c0);
 // tables. Error %i\n"), zipInflateCodes, frees both. Returns 0, or the inflate.c error codes.
 TMB_ROUTINE(0x200260, "zipInflateBlockDynamic__Fv", calls, none)
 {
+    uint32_t valueN;
     uint32_t a0Value;
     uint32_t a0Value2;
     uint32_t a0Value4;
@@ -3173,7 +3179,7 @@ resume200580:
         const uint32_t b = as<huft>(huft2)->b;
         const uint32_t s0Value9 = call.reg(s0) - b;
         const uint64_t s1Value10 = call.reg64(s1) >> (b & 63u);
-        const uint32_t valueN = as<huft>(huft2)->valueN;
+        valueN = as<huft>(huft2)->valueN;
         v0Value32 = wide(valueN) < 0x10ull;
         call.leave(v1, huft2);
         call.leave(a2, valueN);
@@ -3186,7 +3192,7 @@ resume200580:
         if (!c)
         {
             {
-                const uint64_t a2Value2 = call.reg64(a2);
+                const uint64_t a2Value2 = wide(valueN);
                 const uint32_t s2Value = call.reg(s2) + 1;
                 call.write<uint32_t>(call.reg(s3), static_cast<uint32_t>(a2Value2));
                 const uint32_t s4Value4 = wide(s2Value) < call.reg64(s5);
@@ -3806,7 +3812,7 @@ afterFileReads:
     call.leave(s0, 0x4f0000);
     if (call.reg64(v0) == 0)
     {
-        call.leave(s0, call.reg(s0) + 0x37a8);
+        call.leave(s0, 0x4f0000u + 0x37a8);
         if (call.callGuest(8, kHierGetBigBufAddr, kAfterHierGetBigBufAddr2)) return;
     afterHierGetBigBufAddr2:
         call.move(a0, s0);

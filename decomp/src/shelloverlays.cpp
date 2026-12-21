@@ -488,6 +488,10 @@ TMB_WAITS(0x1668c8);
 // s4 0x1b0000.
 TMB_ROUTINE(0x166428, "updateMemoryCardInput__Fv", calls, none)
 {
+    uint64_t input;
+    uint64_t inputResult;
+    uint64_t inputResult2;
+    uint64_t inputResult3;
     uint32_t delay;
     uint32_t playerCount;
     uint32_t playerCount2;
@@ -576,8 +580,9 @@ TMB_ROUTINE(0x166428, "updateMemoryCardInput__Fv", calls, none)
                 return;
             [[fallthrough]];
         case kAsked40:
+            input = call.reg64(v0);
         {
-            const bool pressed = call.reg64(v0) != 0;
+            const bool pressed = input != 0;
             call.leave(v0, sdata->shell);
             if (pressed)
             {
@@ -594,8 +599,9 @@ TMB_ROUTINE(0x166428, "updateMemoryCardInput__Fv", calls, none)
         }
             [[fallthrough]];
         case kAsked10:
+            inputResult = call.reg64(v0);
         {
-            const bool pressed = call.reg64(v0) != 0;
+            const bool pressed = inputResult != 0;
             call.leave(v0, sdata->shell);
             if (pressed)
             {
@@ -613,8 +619,9 @@ TMB_ROUTINE(0x166428, "updateMemoryCardInput__Fv", calls, none)
                 return;
             [[fallthrough]];
         case kAskedStart:
+            inputResult2 = call.reg64(v0);
         {
-            const bool pressed = call.reg64(v0) != 0;
+            const bool pressed = inputResult2 != 0;
             call.leave(v0, sdata->shell);
             if (!pressed)
             {
@@ -650,8 +657,9 @@ TMB_ROUTINE(0x166428, "updateMemoryCardInput__Fv", calls, none)
                 return;
             [[fallthrough]];
         case kAskedSelect:
+            inputResult3 = call.reg64(v0);
         {
-            const bool pressed = call.reg64(v0) != 0;
+            const bool pressed = inputResult3 != 0;
             call.leave(v0, sdata->shell);
             if (pressed)
             {
@@ -1770,6 +1778,7 @@ TMB_WAITS(0x165f88);
 // s0 0x18000, then the selection, then 0x18000 again; s1 1; a2 the shell.
 TMB_ROUTINE(0x166590, "lostLevelOverlay__Fv", calls, none)
 {
+    uint64_t saveGame;
     uint32_t gameMode;
     uint32_t level;
     uint32_t result;
@@ -1830,8 +1839,9 @@ TMB_ROUTINE(0x166590, "lostLevelOverlay__Fv", calls, none)
             return;
         [[fallthrough]];
     case kSaved:
+        saveGame = call.reg64(v0);
     {
-        const bool saved = call.reg64(v0) != 0;
+        const bool saved = saveGame != 0;
         call.leave(a2, sdata->shell);
         if (!saved)
         {
@@ -2345,6 +2355,7 @@ TMB_WAITS(0x1661c0);
 // shell.
 TMB_ROUTINE(0x166ea8, "lostEnduranceOverlay__Fv", calls, none)
 {
+    uint64_t saveEndurance;
     uint32_t a0Value;
     uint32_t enduranceKills3;
     uint32_t result;
@@ -2415,8 +2426,9 @@ TMB_ROUTINE(0x166ea8, "lostEnduranceOverlay__Fv", calls, none)
             return;
         [[fallthrough]];
     case kSaved:
+        saveEndurance = call.reg64(v0);
     {
-        const bool saved = call.reg64(v0) != 0;
+        const bool saved = saveEndurance != 0;
         call.leave(a2, sdata->shell);
         if (!saved)
         {
@@ -2656,6 +2668,7 @@ TMB_WAITS(0x166ea8);
 // scores, s3 order; t1 the index, t2/t3/t4 the totals of deaths, kills and damage (then the best), f1 the best score.
 TMB_ROUTINE(0x164ba8, "rank34Players__FPiPf", calls, none)
 {
+    uint32_t v0Value13;
     uint32_t a0Value4;
     uint32_t a1Value2;
     uint32_t a3Value;
@@ -2937,7 +2950,7 @@ candidate:
     {
         {
             const uint32_t v0Value12 = call.sp() + call.reg(a2);
-            const uint32_t v0Value13 = call.read<uint32_t>(v0Value12);
+            v0Value13 = call.read<uint32_t>(v0Value12);
             v1Value11 = static_cast<int64_t>(call.reg64(t3)) < static_cast<int64_t>(wide(v0Value13));
             call.leave(v0, v0Value13);
             call.leave(v1, v1Value11);
@@ -2948,7 +2961,7 @@ candidate:
         }
         else
         {
-            if (call.reg64(v0) != call.reg64(t3))
+            if (wide(v0Value13) != call.reg64(t3))
             {
                 call.leave(t0, call.reg(t0) + 1);
                 goto nextCandidate;
@@ -3761,7 +3774,7 @@ selected:
     {
         {
             const uint32_t game = sdata->game;
-            const uint32_t v0Value3 = game + call.reg(v0);
+            const uint32_t v0Value3 = game + 0x1b0000u;
             // type: v0Value3 TheGame 0x1b0000
             const uint32_t viewVehicle = element<&TheGame::viewVehicle>(v0Value3 + 0x3dd4);
             call.leave(v0, v0Value3);
@@ -4682,7 +4695,7 @@ grey:
     if (static_cast<int64_t>(wide(a2Value)) > 0)
     {
         call.move(a0, sp);
-        call.leave(a1, call.reg(a1) - 0x7c98);
+        call.leave(a1, 0x4f0000u - 0x7c98);
         if (call.callGuest(8, kSprintf, kRoundText)) return;
     roundText:
         call.leave(a0, 0);
@@ -6480,6 +6493,7 @@ TMB_WAITS(0x164078);
 // 0x18000, s1 9, s2 1, s3 the selection, s4 0x12, s5 0x48, s6 0x24, s7 0x90.
 TMB_ROUTINE(0x1652b8, "selectNextMultPlayBattleLevel__FP13_shellOverlay", calls, none)
 {
+    uint64_t s0Value;
     uint32_t a2Value;
     uint32_t a2Value3;
     uint32_t levelLocked;
@@ -6641,7 +6655,7 @@ TMB_ROUTINE(0x1652b8, "selectNextMultPlayBattleLevel__FP13_shellOverlay", calls,
     if (v0Value != 0)
     {
         call.leave(t1, sdata->shell);
-        call.leave(v0, call.reg(a2) + 0x40);
+        call.leave(v0, 0x4e84c8u + 0x40);
         call.leave(v1, 0x440000);
         call.leave(a1, 0x4f0000);
         call.leave(s4, 0x12);
@@ -6769,7 +6783,7 @@ TMB_ROUTINE(0x1652b8, "selectNextMultPlayBattleLevel__FP13_shellOverlay", calls,
         call.leave(v0, v0Value4);
         call.leave(v1, levelLocked2);
     }
-    if (wide(levelLocked2) != call.reg64(a0))
+    if (wide(levelLocked2) != 1ull)
     {
         // type: t0 GameData 0x2117e8
         call.leave(v0, element<&GameData::mapMenu2LevelNum>(call.reg(t0) + 0x2c));
@@ -6789,7 +6803,7 @@ TMB_ROUTINE(0x1652b8, "selectNextMultPlayBattleLevel__FP13_shellOverlay", calls,
         call.leave(v0, v0Value6);
         call.leave(v1, levelLocked3);
     }
-    if (wide(levelLocked3) != call.reg64(a0))
+    if (wide(levelLocked3) != 1ull)
     {
         // type: t0 GameData 0x2117e8
         call.leave(v0, element<&GameData::mapMenu2LevelNum>(call.reg(t0) + 0x30));
@@ -6809,7 +6823,7 @@ TMB_ROUTINE(0x1652b8, "selectNextMultPlayBattleLevel__FP13_shellOverlay", calls,
         call.leave(v0, v0Value8);
         call.leave(v1, levelLocked4);
     }
-    if (wide(levelLocked4) != call.reg64(a0))
+    if (wide(levelLocked4) != 1ull)
     {
         // type: t0 GameData 0x2117e8
         call.leave(v0, element<&GameData::mapMenu2LevelNum>(call.reg(t0) + 0x34));
@@ -6826,7 +6840,7 @@ TMB_ROUTINE(0x1652b8, "selectNextMultPlayBattleLevel__FP13_shellOverlay", calls,
         const uint32_t v0Value10 = call.reg(a3) + v0Value9;
         // type: v0Value10 ShellInfo 0x1a1cc
         levelLocked5 = element<&ShellInfo::levelLocked>(v0Value10);
-        const uint64_t s0Value = 0x10000ull | 0x8000ull;
+        s0Value = 0x10000ull | 0x8000ull;
         call.leave(v0, v0Value10);
         call.leave(v1, levelLocked5);
         call.leave64(s0, s0Value);
@@ -6846,7 +6860,7 @@ TMB_ROUTINE(0x1652b8, "selectNextMultPlayBattleLevel__FP13_shellOverlay", calls,
         call.leave(v0, v0Value12);
         call.leave(v1, levelLocked6);
     }
-    if (wide(levelLocked6) != call.reg64(s2))
+    if (wide(levelLocked6) != 1ull)
     {
         // type: t0 GameData 0x2117e8
         call.leave(v0, element<&GameData::mapMenu2LevelNum>(call.reg(t0) + 0x3c));
@@ -6866,7 +6880,7 @@ TMB_ROUTINE(0x1652b8, "selectNextMultPlayBattleLevel__FP13_shellOverlay", calls,
         call.leave(v0, v0Value14);
         call.leave(v1, levelLocked7);
     }
-    if (wide(levelLocked7) != call.reg64(s2))
+    if (wide(levelLocked7) != 1ull)
     {
         // type: t0 GameData 0x2117e8
         call.leave(v0, element<&GameData::mapMenu2LevelNum>(call.reg(t0) + 0x40));
@@ -6886,7 +6900,7 @@ TMB_ROUTINE(0x1652b8, "selectNextMultPlayBattleLevel__FP13_shellOverlay", calls,
         call.leave(v0, v0Value16);
         call.leave(v1, levelLocked8);
     }
-    if (wide(levelLocked8) != call.reg64(s2))
+    if (wide(levelLocked8) != 1ull)
     {
         // type: t0 GameData 0x2117e8
         call.leave(v0, element<&GameData::mapMenu2LevelNum>(call.reg(t0) + 0x44));
@@ -6906,7 +6920,7 @@ TMB_ROUTINE(0x1652b8, "selectNextMultPlayBattleLevel__FP13_shellOverlay", calls,
         call.leave(v0, v0Value18);
         call.leave(v1, levelLocked9);
     }
-    if (wide(levelLocked9) != call.reg64(s2))
+    if (wide(levelLocked9) != 1ull)
     {
         // type: t0 GameData 0x2117e8
         call.leave(v0, element<&GameData::mapMenu2LevelNum>(call.reg(t0) + 0x48));
@@ -6923,14 +6937,14 @@ TMB_ROUTINE(0x1652b8, "selectNextMultPlayBattleLevel__FP13_shellOverlay", calls,
         const uint32_t v0Value20 = call.reg(a3) + v0Value19;
         // type: v0Value20 ShellInfo 0x1a1cc
         levelLocked10 = element<&ShellInfo::levelLocked>(v0Value20);
-        const uint32_t v0Value21 = call.reg(t1) + call.reg(s0);
+        const uint32_t v0Value21 = call.reg(t1) + static_cast<uint32_t>(s0Value);
         call.leave(v0, v0Value21);
         call.leave(v1, levelLocked10);
     }
-    if (wide(levelLocked10) == call.reg64(s2))
+    if (wide(levelLocked10) == 1ull)
     {
         as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item18Text = 0x4e85f0u;
-        const uint32_t v0Value22 = call.reg(t1) + call.reg(s0);
+        const uint32_t v0Value22 = call.reg(t1) + static_cast<uint32_t>(s0Value);
         call.leave(v0, v0Value22);
     }
     {
@@ -7208,7 +7222,7 @@ backChecked:
         if (!c)
         {
             sdata->gCurrentMenuSelection = 0;
-            as<ShellOverlay>(shellOverlay)->overlay = call.reg(v0);
+            as<ShellOverlay>(shellOverlay)->overlay = 7u;
             goto stay;
         }
     }
@@ -8129,7 +8143,7 @@ gotVibration:
     if (call.reg64(v0) != 0)
     {
         call.leave(a0, as<PauseLevelOverlayFrame>(call.sp())->vibrationText);
-        call.leave(a1, call.reg(a1) - 0x7718); // kVibrationFormat
+        call.leave(a1, 0x4f0000u - 0x7718); // kVibrationFormat
         call.leave(a2, call.sp() + offsetof(PauseLevelOverlayFrame, offText));
         if (call.callGuest(8, kSprintf, kVibrationOn)) return;
     vibrationOn:
@@ -8403,7 +8417,7 @@ gotExit:
     call.leave(s0, 1);
     if (call.reg64(s6) != 0)
     {
-        if (call.reg64(v0) != call.reg64(s0))
+        if (call.reg64(v0) != 1ull)
             goto notResume;
     }
 close:

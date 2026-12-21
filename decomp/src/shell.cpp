@@ -158,6 +158,7 @@ TMB_RESUMES(0x160fe0, 0x160ff0u);
 // (timerInit), then fontInit(getVramAddr()), tail-jumped to (the game's original). s0 this.
 TMB_ROUTINE(0x1610b8, "BootInitGame__5Shell", calls, none)
 {
+    uint64_t use30Hz;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, s0 = 16, ra = 31
@@ -181,8 +182,9 @@ TMB_ROUTINE(0x1610b8, "BootInitGame__5Shell", calls, none)
             return;
         [[fallthrough]];
     case kMode:
+        use30Hz = call.reg64(v0);
         call.leave(v1, 60);
-        call.leave(a0, call.reg64(v0) == 0 ? 60 : 30);
+        call.leave(a0, use30Hz == 0 ? 60 : 30);
         if (call.callGuest(8, kTimerInit, kTimer))
             return;
         [[fallthrough]];
@@ -1779,7 +1781,7 @@ TMB_ROUTINE(0x162978, "formatFilename__5ShellPcPCcT2Q25Shell11_shFileType", call
     }
     if (v0Value != 0)
     {
-        call.leave(v0, call.reg(v1) + 0xc0);
+        call.leave(v0, 0x4e8000u + 0xc0);
         call.leave(a1, 0x500000);
         call.leave(s5, call.sp() + offsetof(ShellFormatFilenameFrame, acarBFormat));
         call.leave(s4, call.sp() + offsetof(ShellFormatFilenameFrame, pcarFormat));
@@ -2033,7 +2035,7 @@ TMB_ROUTINE(0x161ea0, "LoadLevelDB__5Shell", calls, none)
         {
             {
                 const uint32_t a2Value = call.reg(a2) << 4;
-                const uint32_t v0Value4 = call.reg(s2) + 0x6070;
+                const uint32_t v0Value4 = 0x420000u + 0x6070;
                 const uint32_t a2Value2 = a2Value + v0Value4;
                 const uint64_t s0Value = call.reg64(s0);
                 const uint64_t a1Value2 = call.reg64(sp);
@@ -2423,6 +2425,11 @@ TMB_WAITS(0x15f680);
 // +0x2380 and +0x2384 cleared. s0 this, then this + 0x18000; s1 0x18000.
 TMB_ROUTINE(0x15f860, "EvaluateEnduranceStatus__5Shelli", calls, none)
 {
+    uint32_t a0Value3;
+    uint64_t a1Value2;
+    uint64_t a2Value2;
+    uint32_t enduranceKills;
+    uint32_t s0Value;
     uint32_t a0Value4;
     uint32_t enduranceAiIndex2;
     uint32_t enduranceKills2;
@@ -2513,11 +2520,11 @@ TMB_ROUTINE(0x15f860, "EvaluateEnduranceStatus__5Shelli", calls, none)
     }
     {
         const uint64_t v1Value2 = 0 | 0xfffeull;
-        const uint64_t a2Value2 = 0x10000ull | 0x8000ull;
-        const uint32_t a0Value3 = call.reg(s0) + static_cast<uint32_t>(a2Value2);
+        a2Value2 = 0x10000ull | 0x8000ull;
+        a0Value3 = call.reg(s0) + static_cast<uint32_t>(a2Value2);
         // type: a0Value3 ShellInfo 0x18000
         const uint32_t enduranceAiIndex = fieldAt<&ShellInfo::enduranceAiIndex>(a0Value3 + 0x1e34);
-        const uint32_t enduranceKills = fieldAt<&ShellInfo::enduranceKills>(a0Value3 + 0x1e38);
+        enduranceKills = fieldAt<&ShellInfo::enduranceKills>(a0Value3 + 0x1e38);
         const uint32_t v0Value2 = enduranceAiIndex + 1;
         v1Value3 = static_cast<int64_t>(v1Value2) < static_cast<int64_t>(wide(enduranceKills));
         fieldAt<&ShellInfo::enduranceAiIndex>(a0Value3 + 0x1e34) = v0Value2;
@@ -2529,8 +2536,8 @@ TMB_ROUTINE(0x15f860, "EvaluateEnduranceStatus__5Shelli", calls, none)
     }
     if (wide(v1Value3) == 0)
     {
-        const uint32_t v0Value3 = call.reg(a1) + 1;
-        fieldAt<&ShellInfo::enduranceKills>(call.reg(a0) + 0x1e38) = v0Value3;
+        const uint32_t v0Value3 = enduranceKills + 1;
+        fieldAt<&ShellInfo::enduranceKills>(a0Value3 + 0x1e38) = v0Value3;
         call.leave(a1, v0Value3);
     }
     call.leave(v0, 0xa);
@@ -2542,7 +2549,7 @@ TMB_ROUTINE(0x15f860, "EvaluateEnduranceStatus__5Shelli", calls, none)
     {
         {
             const uint32_t shell = sdata->shell;
-            const uint32_t v0Value4 = shell + call.reg(a2);
+            const uint32_t v0Value4 = shell + static_cast<uint32_t>(a2Value2);
             // type: v0Value4 ShellInfo 0x18000
             level = fieldAt<&ShellInfo::level>(v0Value4 + 0x2354);
             call.leave(v0, v0Value4);
@@ -2637,7 +2644,7 @@ checkMode8:
     call.leave(v0, 0xa);
 checkWave10Mode8:
     {
-        const uint64_t a1Value2 = call.reg64(a1) | 0x8000ull;
+        a1Value2 = call.reg64(a1) | 0x8000ull;
         const uint32_t v1Value5 = call.reg(s0) + static_cast<uint32_t>(a1Value2);
         // type: v1Value5 ShellInfo 0x18000
         enduranceKills3 = fieldAt<&ShellInfo::enduranceKills>(v1Value5 + 0x1e38);
@@ -2650,9 +2657,9 @@ checkWave10Mode8:
     {
         {
             const uint32_t shell3 = sdata->shell;
-            const uint32_t a3Value = shell3 + call.reg(a1);
+            const uint32_t a3Value = shell3 + static_cast<uint32_t>(a1Value2);
             v1Value6 = call.read<uint32_t>(a3Value + 0x2354);
-            const uint64_t s1Value = call.reg64(s1) | 0x8000ull;
+            const uint64_t s1Value = 0x10000ull | 0x8000ull;
             call.leave(v0, shell3);
             call.leave(v1, v1Value6);
             call.leave(a0, 8);
@@ -2688,7 +2695,7 @@ waveChecked:
     call.leave64(s1, call.reg64(s1) | 0x8000ull);
 toNextCar:
     {
-        const uint32_t s0Value = call.reg(s0) + call.reg(s1);
+        s0Value = call.reg(s0) + call.reg(s1);
         // type: s0Value ShellInfo 0x18000
         enduranceAiIndex2 = fieldAt<&ShellInfo::enduranceAiIndex>(s0Value + 0x1e34);
         v0Value6 = static_cast<int64_t>(wide(enduranceAiIndex2)) < 8;
@@ -2702,7 +2709,7 @@ toNextCar:
         {
             {
                 const uint32_t game2 = sdata->game;
-                const uint32_t v0Value7 = call.reg(s0) + call.reg(v0);
+                const uint32_t v0Value7 = s0Value + call.reg(v0);
                 const uint32_t aiCar = element<&ShellInfo::aiCar>(v0Value7 + 0x1db4);
                 call.leave(v0, v0Value7);
                 call.leave(a0, game2);
@@ -2775,6 +2782,10 @@ TMB_WAITS(0x15f860);
 // offset, s2 the player, s3 0x2d00 or game + 0x14c0d0, s4 this then the cars, s5 0x1b0000 or 6, f20 0.
 TMB_ROUTINE(0x15fb20, "EvaluateMultiPlayerLastManStatus__5Shelli", calls, none)
 {
+    uint32_t a2Value;
+    uint32_t lastManStandingRounds;
+    uint32_t v0Value;
+    uint32_t v1Value;
     uint32_t a0Value;
     uint32_t a0Value3;
     uint32_t game;
@@ -2831,7 +2842,7 @@ TMB_ROUTINE(0x15fb20, "EvaluateMultiPlayerLastManStatus__5Shelli", calls, none)
     {
         game = sdata->game;
         f[1] = 0;
-        const uint32_t v0Value = game + 0x1b0000u;
+        v0Value = game + 0x1b0000u;
         // type: v0Value TheGame 0x1b0000
         viewVehicle = element<&TheGame::viewVehicle>(v0Value + 0x3dd4);
         call.leave(v0, v0Value);
@@ -2847,9 +2858,9 @@ TMB_ROUTINE(0x15fb20, "EvaluateMultiPlayerLastManStatus__5Shelli", calls, none)
     call.leave(s2, 0);
     if (bozo::fcond(ctx))
     {
-        call.leave(v0, element<&TheGame::viewVehicle>(call.reg(v0) + 0x3dd8));
-        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a0)));
-        call.leave(v0, call.reg(v1) + call.reg(a1));
+        call.leave(v0, element<&TheGame::viewVehicle>(v0Value + 0x3dd8));
+        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x2d00u));
+        call.leave(v0, call.reg(v1) + game);
         // type: v0 Vehicle
         f[0] = as<Vehicle>(call.reg(v0))->health;
         bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
@@ -2858,15 +2869,15 @@ TMB_ROUTINE(0x15fb20, "EvaluateMultiPlayerLastManStatus__5Shelli", calls, none)
             goto player;
         {
             const uint64_t v0Value2 = call.reg64(v0) | 0x8000ull;
-            const uint32_t a2Value = call.reg(s4) + static_cast<uint32_t>(v0Value2);
+            a2Value = call.reg(s4) + static_cast<uint32_t>(v0Value2);
             // type: a2Value ShellInfo 0x18000
             const uint32_t lastManRounds = std::bit_cast<uint32_t>(element<&ShellInfo::lastManRounds>(a2Value + 0x1e40));
             // type: a2Value ShellInfo 0x18000
             const uint32_t lastManRounds2 = std::bit_cast<uint32_t>(element<&ShellInfo::lastManRounds>(a2Value + 0x1e44));
             // type: a2Value ShellInfo 0x18000
-            const uint32_t lastManStandingRounds = fieldAt<&ShellInfo::lastManStandingRounds>(a2Value + 0x238c);
+            lastManStandingRounds = fieldAt<&ShellInfo::lastManStandingRounds>(a2Value + 0x238c);
             const uint32_t v0Value3 = lastManRounds + 1;
-            const uint32_t v1Value = lastManRounds2 + 1;
+            v1Value = lastManRounds2 + 1;
             // type: a2Value ShellInfo 0x18000
             element<&ShellInfo::lastManRounds>(a2Value + 0x1e40) = std::bit_cast<int32_t>(static_cast<uint32_t>(v0Value3));
             a0Value = static_cast<int64_t>(wide(v0Value3)) < static_cast<int64_t>(wide(lastManStandingRounds));
@@ -2880,7 +2891,7 @@ TMB_ROUTINE(0x15fb20, "EvaluateMultiPlayerLastManStatus__5Shelli", calls, none)
         }
         if (wide(a0Value) == 0)
         {
-            call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(a3)));
+            call.leave(v0, static_cast<int64_t>(wide(v1Value)) < static_cast<int64_t>(wide(lastManStandingRounds)));
             call.leave64(ra, as<ShellEvaluateMultiPlayerLastManStatusFrame>(call.sp())->savedRa);
             if (call.reg64(v0) == 0)
             {
@@ -2893,7 +2904,7 @@ TMB_ROUTINE(0x15fb20, "EvaluateMultiPlayerLastManStatus__5Shelli", calls, none)
                     const uint64_t savedS0 = as<ShellEvaluateMultiPlayerLastManStatusFrame>(call.sp())->savedS0;
                     f[20] = as<ShellEvaluateMultiPlayerLastManStatusFrame>(call.sp())->savedF20;
                     // type: a2 ShellInfo 0x18000
-                    fieldAt<&ShellInfo::roundWinner>(call.reg(a2) + 0x23a4) = 0xffffffffu;
+                    fieldAt<&ShellInfo::roundWinner>(a2Value + 0x23a4) = 0xffffffffu;
                     call.leave(v0, 0xffffffffu);
                     call.leave(a0, 0xe);
                     call.leave64(s0, savedS0);
@@ -3107,7 +3118,7 @@ lostCamera:
     call.leave(v0, 1);
     if (call.reg64(s2) == 0)
     {
-        fieldAt<&ShellInfo::roundWinner>(call.reg(s0) + 0x23a4) = call.reg(v0);
+        fieldAt<&ShellInfo::roundWinner>(call.reg(s0) + 0x23a4) = 1u;
         goto dialog;
     }
     {
@@ -3200,6 +3211,7 @@ TMB_WAITS(0x15fb20);
 // s0 this + 0x18000, s1 this.
 TMB_ROUTINE(0x15feb0, "EvaluateOnePlayerStoryStatus__5Shelli", calls, none)
 {
+    uint64_t a1Value;
     uint32_t evaluateOnePlayerStoryStatusJumps;
     uint32_t health;
     uint32_t level;
@@ -3246,7 +3258,7 @@ TMB_ROUTINE(0x15feb0, "EvaluateOnePlayerStoryStatus__5Shelli", calls, none)
         const uint32_t s0Value = static_cast<uint32_t>(a0Value) + static_cast<uint32_t>(v0Value);
         // type: s0Value ShellInfo 0x18000
         level = fieldAt<&ShellInfo::level>(s0Value + 0x2354);
-        const uint64_t a1Value = call.reg64(a1);
+        a1Value = call.reg64(a1);
         call.leave(v0, level);
         call.leave(v1, 0x14);
         call.leave64(a0, a1Value);
@@ -3257,7 +3269,7 @@ TMB_ROUTINE(0x15feb0, "EvaluateOnePlayerStoryStatus__5Shelli", calls, none)
     if (wide(level) == 0x14ull)
     {
         {
-            const bool c = call.reg64(a0) != 1ull;
+            const bool c = a1Value != 1ull;
             call.leave(v0, sdata->game);
             if (c)
                 goto notLoss;
@@ -3521,6 +3533,7 @@ TMB_WAITS(0x15feb0);
 // 0x14c0d0), s1 this, s2 6.
 TMB_ROUTINE(0x160248, "EvaluateTwoPlayerCoopStatus__5Shelli", calls, none)
 {
+    uint64_t a1Value;
     uint32_t a0Value2;
     uint32_t a0Value4;
     uint32_t evaluateTwoPlayerCoopStatusJumps;
@@ -3588,7 +3601,7 @@ TMB_ROUTINE(0x160248, "EvaluateTwoPlayerCoopStatus__5Shelli", calls, none)
         const uint32_t s0Value = static_cast<uint32_t>(a0Value) + static_cast<uint32_t>(v0Value);
         // type: s0Value ShellInfo 0x18000
         level = fieldAt<&ShellInfo::level>(s0Value + 0x2354);
-        const uint64_t a1Value = call.reg64(a1);
+        a1Value = call.reg64(a1);
         call.leave(v0, level);
         call.leave(v1, 0x14);
         call.leave64(a0, a1Value);
@@ -3599,7 +3612,7 @@ TMB_ROUTINE(0x160248, "EvaluateTwoPlayerCoopStatus__5Shelli", calls, none)
     if (wide(level) == 0x14ull)
     {
         {
-            const bool c = call.reg64(a0) != 1ull;
+            const bool c = a1Value != 1ull;
             call.leave(v0, sdata->game);
             if (c)
                 goto notLoss;
@@ -4035,6 +4048,7 @@ TMB_WAITS(0x160248);
 // 0x18000, f20 0, t3 shell.
 TMB_ROUTINE(0x160610, "EvaluateMultiPlayerBattleStatus__5Shelli", calls, none)
 {
+    uint32_t a0Value4;
     uint32_t game;
     uint32_t nextChooserRule;
     uint32_t numPlayers;
@@ -4318,9 +4332,9 @@ counted:
     else
     {
         call.leave(a1, 3);
-        if (call.reg64(a0) != call.reg64(v0))
+        if (wide(twoPlayerBestOf) != 5ull)
         {
-            call.leave64(v1, call.reg64(a0) ^ 0x7ull);
+            call.leave64(v1, wide(twoPlayerBestOf) ^ 0x7ull);
             call.leave(a1, 0x270f);
             call.leave(v0, 4);
             if (call.reg64(v1) == 0)
@@ -4329,7 +4343,7 @@ counted:
     }
     {
         const uint64_t v0Value18 = 0x10000ull | 0x8000ull;
-        const uint32_t a0Value4 = self + static_cast<uint32_t>(v0Value18);
+        a0Value4 = self + static_cast<uint32_t>(v0Value18);
         // type: a0Value4 ShellInfo 0x18000
         twoPlayerBestOf2 = fieldAt<&ShellInfo::twoPlayerBestOf>(a0Value4 + 0x2398);
         call.leave(v0, 0x10000);
@@ -4340,7 +4354,7 @@ counted:
     {
         // type: a0 ShellInfo 0x18000
         {
-            const uint32_t playerScore3 = element<&ShellInfo::playerScore>(call.reg(a0) + 0x2330);
+            const uint32_t playerScore3 = element<&ShellInfo::playerScore>(a0Value4 + 0x2330);
             v0Value19 = static_cast<int64_t>(wide(playerScore3)) < static_cast<int64_t>(call.reg64(a1));
             call.leave(v0, v0Value19);
         }
@@ -4348,7 +4362,7 @@ counted:
         {
             // type: a0 ShellInfo 0x18000
             {
-                const uint32_t playerScore4 = element<&ShellInfo::playerScore>(call.reg(a0) + 0x2334);
+                const uint32_t playerScore4 = element<&ShellInfo::playerScore>(a0Value4 + 0x2334);
                 v0Value20 = static_cast<int64_t>(wide(playerScore4)) < static_cast<int64_t>(call.reg64(a1));
             }
             {
@@ -4475,7 +4489,7 @@ noSurvivor:
     if (static_cast<int64_t>(wide(numPlayers6)) > 0)
     {
         call.leave(t1, call.sp() + offsetof(ShellEvaluateMultiPlayerBattleStatusFrame, savedLives));
-        call.leave(v1, call.reg(s0) << 2);
+        call.leave(v1, 0u << 2);
         while (true)
         {
     restore:
@@ -4648,7 +4662,7 @@ cleared:
     if (call.reg64(a1) != 1ull)
     {
         call.leave(v1, as<ShellEvaluate34PlayerBattleStatusFrame>(call.sp())->how);
-        if (call.reg64(a1) != call.reg64(v0))
+        if (call.reg64(a1) != 4ull)
             goto notDeath;
     }
     {
@@ -5164,6 +5178,9 @@ TMB_WAITS(0x160a18);
 // this, t5 first < last.
 TMB_ROUTINE(0x15ebc0, "RandomlySelectAI__5Shelliii", calls, none)
 {
+    uint32_t a2Value2;
+    uint32_t a3Value;
+    uint32_t v1Value8;
     uint32_t a0Value2;
     uint32_t a2Value3;
     uint32_t a3Value2;
@@ -5175,7 +5192,7 @@ TMB_ROUTINE(0x15ebc0, "RandomlySelectAI__5Shelliii", calls, none)
     uint32_t v0Value13;
     uint32_t v0Value14;
     uint32_t v0Value15;
-    uint32_t v0Value18;
+    uint32_t aiCar2;
     uint32_t v0Value6;
     enum
     {
@@ -5278,12 +5295,12 @@ playerId:
     {
         const uint32_t v1Value = call.reg(a3) << 2;
         const uint64_t v0Value3 = call.reg64(v0) | 0x9da4ull;
-        const uint32_t a2Value2 = call.sp() + v1Value;
+        a2Value2 = call.sp() + v1Value;
         const uint32_t v0Value4 = call.reg(t3) + static_cast<uint32_t>(v0Value3);
         a0Value2 = call.read<uint32_t>(a2Value2);
         const uint32_t v0Value5 = v0Value4 + call.reg(t0);
         playerCar = element<&ShellInfo::playerCar>(v0Value5);
-        const uint32_t a3Value = call.reg(a3) + 1;
+        a3Value = call.reg(a3) + 1;
         call.leave(v0, v0Value5);
         call.leave(v1, playerCar);
         call.leave(a0, a0Value2);
@@ -5292,9 +5309,9 @@ playerId:
     }
     if (wide(a0Value2) == wide(playerCar))
     {
-        call.write<uint32_t>(call.reg(a2), 0xffffffffu);
+        call.write<uint32_t>(a2Value2, 0xffffffffu);
     }
-    call.leave(v0, static_cast<int64_t>(call.reg64(a3)) < 15);
+    call.leave(v0, static_cast<int64_t>(wide(a3Value)) < 15);
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, 0x10000);
@@ -5458,7 +5475,7 @@ toPick:
     {
         {
             const uint32_t v1Value6 = call.reg(s1) << 2;
-            const uint64_t v0Value16 = call.reg64(v0) | 0x9db4ull;
+            const uint64_t v0Value16 = 0x10000ull | 0x9db4ull;
             const uint32_t v1Value7 = v1Value6 + static_cast<uint32_t>(v0Value16);
             const uint32_t s0Value = v1Value7 + call.reg(t3);
             call.leave64(v0, v0Value16);
@@ -5476,18 +5493,18 @@ toPick:
         picked:
             {
                 const uint32_t v0Value17 = call.reg(v0) << 2;
-                const uint32_t v1Value8 = call.sp() + v0Value17;
-                v0Value18 = call.read<uint32_t>(v1Value8);
+                v1Value8 = call.sp() + v0Value17;
+                aiCar2 = call.read<uint32_t>(v1Value8);
                 const uint32_t s4Value = call.reg(s4) + 1;
-                call.leave(v0, v0Value18);
+                call.leave(v0, aiCar2);
                 call.leave(v1, v1Value8);
                 call.leave(s4, s4Value);
             }
-            if (wide(v0Value18) != call.reg64(s2))
+            if (wide(aiCar2) != call.reg64(s2))
             {
-                element<&ShellInfo::aiCar>(call.reg(s0)) = call.reg(v0);
+                element<&ShellInfo::aiCar>(call.reg(s0)) = aiCar2;
                 const uint32_t s1Value = call.reg(s1) + 1;
-                call.write<uint32_t>(call.reg(v1), call.reg(s2));
+                call.write<uint32_t>(v1Value8, call.reg(s2));
                 const uint32_t s0Value2 = call.reg(s0) + 4;
                 call.leave(s0, s0Value2);
                 call.leave(s1, s1Value);
@@ -5499,7 +5516,7 @@ toPick:
                 call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s3)));
                 if (!c)
                 {
-                    call.write<uint32_t>(call.reg(v1), call.reg(s2));
+                    call.write<uint32_t>(v1Value8, call.reg(s2));
                     const uint32_t s1Value2 = call.reg(s1) + 1;
                     call.write<uint32_t>(call.reg(s0), call.reg(s5));
                     const uint32_t s0Value3 = call.reg(s0) + 4;
@@ -6271,7 +6288,7 @@ isJunkyard:
     else
     {
         call.move(a0, s0);
-        call.leave(a1, call.reg(a1) - 0x5388);
+        call.leave(a1, 0x500000u - 0x5388);
         if (call.callGuest(8, kStrcmp, kIsFreeway)) return;
     isFreeway:
         call.leave(a1, 0x500000);
@@ -6604,6 +6621,7 @@ TMB_RESUMES(0x161100, 0x161124u, 0x161150u, 0x161178u, 0x1611a0u, 0x1611c8u, 0x1
 // fp the bases.
 TMB_ROUTINE(0x1615a8, "LoadLevelResTexture__5Shell", calls, none)
 {
+    uint32_t a2Value6;
     uint32_t commandLinePageCars;
     uint32_t gameMode;
     uint32_t gameMode2;
@@ -7039,7 +7057,7 @@ aiCountByKind:
     if (wide(gameMode2) != 2ull)
     {
         {
-            const bool c = call.reg64(a0) == call.reg64(v0);
+            const bool c = wide(gameMode2) == 1ull;
             call.leave(v0, 4);
             if (c)
                 goto aiStory;
@@ -7094,7 +7112,7 @@ ai:
                 const uint32_t aiCar2 = element<&ShellInfo::aiCar>(call.reg(s2));
                 const uint32_t a2Value5 = static_cast<uint32_t>(static_cast<int32_t>(aiCar2) >> 5);
                 v0Value25 = static_cast<int64_t>(wide(a2Value5)) < 18;
-                const uint32_t a2Value6 = a2Value5 << 3;
+                a2Value6 = a2Value5 << 3;
                 call.leave(v0, v0Value25);
                 call.leave(a1, aiCar2);
                 call.leave(a2, a2Value6);
@@ -7102,7 +7120,7 @@ ai:
             if (wide(v0Value25) != 0)
             {
                 call.move(a0, s3);
-                call.leave(a2, call.reg(a2) + call.reg(s7));
+                call.leave(a2, a2Value6 + call.reg(s7));
                 call.move(a1, sp);
                 call.leave(a3, call.reg(s6) - 0x5308);
                 call.leave(t0, 2);
@@ -7173,6 +7191,7 @@ TMB_WAITS(0x1615a8);
 // fp the bases.
 TMB_ROUTINE(0x161a28, "LoadLevelTexture__5Shell", calls, none)
 {
+    uint32_t a2Value6;
     uint32_t commandLinePageCars;
     uint32_t gameMode;
     uint32_t gameMode2;
@@ -7608,7 +7627,7 @@ aiCountByKind:
     if (wide(gameMode2) != 2ull)
     {
         {
-            const bool c = call.reg64(a0) == call.reg64(v0);
+            const bool c = wide(gameMode2) == 1ull;
             call.leave(v0, 4);
             if (c)
                 goto aiStory;
@@ -7663,7 +7682,7 @@ ai:
                 const uint32_t aiCar2 = element<&ShellInfo::aiCar>(call.reg(s2));
                 const uint32_t a2Value5 = static_cast<uint32_t>(static_cast<int32_t>(aiCar2) >> 5);
                 v0Value25 = static_cast<int64_t>(wide(a2Value5)) < 18;
-                const uint32_t a2Value6 = a2Value5 << 3;
+                a2Value6 = a2Value5 << 3;
                 call.leave(v0, v0Value25);
                 call.leave(a1, aiCar2);
                 call.leave(a2, a2Value6);
@@ -7671,7 +7690,7 @@ ai:
             if (wide(v0Value25) != 0)
             {
                 call.move(a0, s3);
-                call.leave(a2, call.reg(a2) + call.reg(s7));
+                call.leave(a2, a2Value6 + call.reg(s7));
                 call.move(a1, sp);
                 call.leave(a3, call.reg(s6) - 0x5300);
                 call.leave(t0, 2);
@@ -7736,6 +7755,7 @@ TMB_WAITS(0x161a28);
 // count, s5..s7 and fp the bases.
 TMB_ROUTINE(0x162040, "LoadCarsDB__5Shell", calls, none)
 {
+    uint32_t a2Value4;
     uint32_t gameMode;
     uint32_t gameMode2;
     uint32_t level2;
@@ -8117,7 +8137,7 @@ aiCountByKind:
     if (wide(gameMode2) != 2ull)
     {
         {
-            const bool c = call.reg64(a0) == call.reg64(v0);
+            const bool c = wide(gameMode2) == 1ull;
             call.leave(v0, 4);
             if (c)
                 goto aiStory;
@@ -8172,7 +8192,7 @@ ai:
                 const uint32_t aiCar2 = element<&ShellInfo::aiCar>(call.reg(s2));
                 const uint32_t a2Value3 = static_cast<uint32_t>(static_cast<int32_t>(aiCar2) >> 5);
                 v0Value19 = static_cast<int64_t>(wide(a2Value3)) < 18;
-                const uint32_t a2Value4 = a2Value3 << 3;
+                a2Value4 = a2Value3 << 3;
                 call.leave(v0, v0Value19);
                 call.leave(a1, aiCar2);
                 call.leave(a2, a2Value4);
@@ -8180,7 +8200,7 @@ ai:
             if (wide(v0Value19) != 0)
             {
                 call.move(a0, s3);
-                call.leave(a2, call.reg(a2) + call.reg(s7));
+                call.leave(a2, a2Value4 + call.reg(s7));
                 call.move(a1, sp);
                 call.leave(a3, call.reg(s6) - 0x52f8);
                 call.leave(t0, 2);

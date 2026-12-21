@@ -1585,7 +1585,7 @@ tire:
         }
         else
         {
-            if (call.reg64(s4) != call.reg64(v0))
+            if (call.reg64(s4) != 1ull)
                 goto L188498;
             f[0] = as<Vehicle>(vehicleSaved)->steerRatio;
             f[1] = call.read<uint32_t>(vehicle2Saved + 0x10);
@@ -2190,6 +2190,7 @@ TMB_RESUMES(0x188920, 0x188960u, 0x188a00u);
 // f20 0 (saved at sp+0x40).
 TMB_ROUTINE(0x188a50, "suspCheckRandomBump__7VehicleiP8_tireDat", calls, none)
 {
+    uint64_t a1Value;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, sp = 29, ra = 31
@@ -2215,7 +2216,7 @@ TMB_ROUTINE(0x188a50, "suspCheckRandomBump__7VehicleiP8_tireDat", calls, none)
     }
     call.open64(0x50, {{s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x30}});
     {
-        const uint64_t a1Value = call.reg64(a1);
+        a1Value = call.reg64(a1);
         const uint64_t vehicle = call.reg64(a2);
         as<VehicleSuspCheckRandomBumpFrame>(call.sp())->savedF20 = f[20];
         f[20] = 0;
@@ -2234,7 +2235,7 @@ TMB_ROUTINE(0x188a50, "suspCheckRandomBump__7VehicleiP8_tireDat", calls, none)
         as<Vehicle>(vehicleSaved - 0x1a90)->tires[0].randomBumpTimer = f[0];
         f[1] = f[0];
     }
-    call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < 2);
+    call.leave(v0, static_cast<int64_t>(a1Value) < 2);
     if (call.reg64(v0) != 0)
     {
         bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[20]));

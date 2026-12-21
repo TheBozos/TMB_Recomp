@@ -164,6 +164,7 @@ TMB_ROUTINE(0x157820, "playerTimeButtonReleased__7VehiclePiT1PcT3", leaf, v0)
 // (mathfCopyMatrix), +0x479 = 0. s1 this, s0 1.
 TMB_ROUTINE(0x1566f8, "playerInit__7Vehicle", calls, none)
 {
+    uint32_t v0Value5;
     uint32_t gameMode;
     uint32_t level;
     uint32_t v0Value3;
@@ -253,18 +254,18 @@ vehicleReady:
         const uint32_t v0Value4 = call.reg(v1) + call.reg(v0);
         // type: v0Value4 TheGame 0x1b0000
         level = fieldAt<&TheGame::level>(v0Value4 + 0x3db0);
-        const uint32_t v0Value5 = static_cast<int64_t>(wide(level)) < 2;
+        v0Value5 = static_cast<int64_t>(wide(level)) < 2;
         call.leave(v0, v0Value5);
         call.leave(v1, level);
     }
     if (wide(level) != call.reg64(a0))
     {
         {
-            const bool c = call.reg64(v0) == 0;
+            const bool c = wide(v0Value5) == 0;
             call.leave(v0, 2);
             if (!c)
             {
-                if (call.reg64(v1) == 0)
+                if (wide(level) == 0)
                 {
                     f[0] = as<Vehicle>(self)->maxHealth;
                     goto scale125;
@@ -339,6 +340,7 @@ TMB_WAITS(0x1566f8);
 // s0 this, s2 the pad, s4 1 after a double-tap turbo, s1/s3 scratch flags, f20 0.0 (saved at sp+0x60).
 TMB_ROUTINE(0x156810, "playerUpdateInputs__7Vehicle", calls, none)
 {
+    uint64_t padDriveByte63;
     uint32_t a0Value2;
     uint32_t caughtInTrap;
     uint32_t padDriveByte7;
@@ -869,7 +871,7 @@ read58d:
     if (call.callGuest(8, kInputFixAnalogValue, kStick2)) return;
 stick2:
     {
-        const uint64_t padDriveByte63 = call.reg64(v0);
+        padDriveByte63 = call.reg64(v0);
         as<Vehicle>(vehicleSaved)->padDriveByte5 = 0;
         v0Value9 = static_cast<uint32_t>(padDriveByte63) << 24;
         as<Vehicle>(vehicleSaved)->padDriveByte6 = static_cast<uint32_t>(padDriveByte63);
@@ -878,7 +880,7 @@ stick2:
     }
     if (static_cast<int64_t>(wide(v0Value9)) < 0)
     {
-        call.leave64(v0, ~(0 | call.reg64(v1)));
+        call.leave64(v0, ~(0 | padDriveByte63));
         as<Vehicle>(vehicleSaved)->padDriveByte6 = 0;
         as<Vehicle>(vehicleSaved)->padDriveByte5 = call.reg(v0);
     }
@@ -992,7 +994,7 @@ stick3:
         call.leave(v0, 1);
         if (!c)
         {
-            as<Vehicle>(vehicleSaved)->flags478Byte2 = call.reg(v0);
+            as<Vehicle>(vehicleSaved)->flags478Byte2 = 1u;
         }
     }
     call.move(a0, s2);
@@ -1007,7 +1009,7 @@ usbDrift:
             f[1] = as<Vehicle>(vehicleSaved)->speedCapBase;
             f[0] = f[0] & 0x7FFFFFFFu;
             bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-            as<Vehicle>(vehicleSaved)->driftButton = call.reg(v0);
+            as<Vehicle>(vehicleSaved)->driftButton = 1u;
             if (!bozo::fcond(ctx))
                 goto checkAim;
             as<Vehicle>(vehicleSaved)->flags478Byte2 = call.reg(v0);
@@ -1216,7 +1218,7 @@ brakeTapped:
         if (!c)
         {
             {
-                as<Vehicle>(vehicleSaved)->padDriveByte2 = call.reg(v0);
+                as<Vehicle>(vehicleSaved)->padDriveByte2 = 1u;
                 as<Vehicle>(vehicleSaved)->padDriveByte3 = 2u;
                 as<Vehicle>(vehicleSaved)->padDriveByte = 0;
                 as<Vehicle>(vehicleSaved)->padDriveByte4 = 0;
@@ -1362,7 +1364,7 @@ turbo7:
         call.leave(s4, 1);
         if (call.reg64(v0) == 0)
         {
-            as<Vehicle>(vehicleSaved)->padDriveByte = call.reg(s4);
+            as<Vehicle>(vehicleSaved)->padDriveByte = 1u;
         }
         call.move(a0, s2);
         if (call.callGuest(8, kInputStartLgSmallActuatorEffect, kEffectStarted)) return;
@@ -1503,7 +1505,7 @@ accel7:
                 call.leave(v0, 2);
                 if (!c)
                 {
-                    as<Vehicle>(vehicleSaved)->padDriveByte3 = call.reg(v0);
+                    as<Vehicle>(vehicleSaved)->padDriveByte3 = 2u;
                 }
             }
             call.leave(v0, as<Vehicle>(vehicleSaved)->reverseAnalogScale);
@@ -1535,7 +1537,7 @@ accel7:
         call.leave(v0, 1);
         if (bozo::fcond(ctx))
         {
-            as<Vehicle>(vehicleSaved)->driftButton = call.reg(v0);
+            as<Vehicle>(vehicleSaved)->driftButton = 1u;
         }
         call.leave64(a0, as<Vehicle>(vehicleSaved)->padDrive);
     }
@@ -1827,7 +1829,7 @@ readRight:
         if (wide(v1Value14) != 0)
         {
             call.leave(v1, as<Vehicle>(vehicleSaved)->padMask1);
-            as<Vehicle>(vehicleSaved)->flags478Byte1 = call.reg(v0);
+            as<Vehicle>(vehicleSaved)->flags478Byte1 = 1u;
             goto view3;
         }
     }
@@ -1888,7 +1890,7 @@ view3:
             call.leave(a0, as<Vehicle>(vehicleSaved)->viewIndex);
             call.leave(v0, 0x1a0000);
             call.leave(a1, sdata->game);
-            call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v1)));
+            call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0xa00u));
             {
                 const uint64_t v0Value37 = 0x1a0000ull | 0xbe50ull;
                 const uint32_t a0Value3 = call.reg(a0) + static_cast<uint32_t>(v0Value37);
@@ -2139,7 +2141,7 @@ checkDoubleTap:
         if (call.reg64(s2) != 0)
         {
             call.leave(v1, as<Vehicle>(vehicleSaved)->flags478Byte4);
-            as<Vehicle>(vehicleSaved)->flags478Byte3 = call.reg(v0);
+            as<Vehicle>(vehicleSaved)->flags478Byte3 = 1u;
             goto checkSet;
         }
         call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(vehicleSaved)->flags478Byte4)));
@@ -2151,7 +2153,7 @@ checkDoubleTap:
     if (call.reg64(s1) != 0)
     {
         call.leave(v1, 1);
-        as<Vehicle>(vehicleSaved)->flags478Byte4 = call.reg(v0);
+        as<Vehicle>(vehicleSaved)->flags478Byte4 = 1u;
     }
 checkSet:
     call.leave64(ra, as<VehiclePlayerCheckForBrakeDoubleTapFrame>(call.sp())->savedRa);
@@ -2398,6 +2400,7 @@ TMB_RESUMES(0x157878, 0x15789cu, 0x1578c4u, 0x1578e0u, 0x15790cu, 0x157948u);
 // +0x7e0 first). Returns pressed and double-tapped (+0x7df), setting +0x7e0 then. s0 this, s1 pressed.
 TMB_ROUTINE(0x157988, "playerCheckForXDoubleTap__7Vehicle", calls, none)
 {
+    uint32_t combo2;
     uint64_t xDoubleTapUsed;
     enum
     {
@@ -2461,7 +2464,7 @@ read:
     else
     {
         {
-            const uint32_t combo2 = as<Vehicle>(self)->controller;
+            combo2 = as<Vehicle>(self)->controller;
             // type: combo2 Combo
             xDoubleTapUsed = static_cast<uint64_t>(static_cast<int8_t>(as<Combo>(combo2)->xDoubleTapUsed));
             const uint32_t t0Value2 = combo2 + 0x7df;
@@ -2471,7 +2474,7 @@ read:
         }
         if (xDoubleTapUsed != 0)
         {
-            as<Combo>(call.reg(a3))->xDoubleTap = std::bit_cast<int8_t>(static_cast<uint8_t>(0));
+            as<Combo>(combo2)->xDoubleTap = std::bit_cast<int8_t>(static_cast<uint8_t>(0));
             const uint32_t combo3 = as<Vehicle>(self)->controller;
             // type: combo3 Combo
             as<Combo>(combo3)->xDoubleTapUsed = 0;

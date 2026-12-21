@@ -1806,6 +1806,7 @@ TMB_WAITS(0x10bd78);
 // best.
 TMB_ROUTINE(0x10c8c8, "getRandNeighbor__10AttractPed", calls, none)
 {
+    uint64_t rand;
     uint32_t v1Value2;
     uint32_t v1Value3;
     enum
@@ -1870,10 +1871,11 @@ TMB_ROUTINE(0x10c8c8, "getRandNeighbor__10AttractPed", calls, none)
     }
         [[fallthrough]];
     case kRandom:
+        rand = call.reg64(v0);
         {
             const uint32_t pedAttractPoint = as<AttractPed>(self)->currentPoint;
             // type: pedAttractPoint PedAttractPoint
-            const uint64_t v0Value3 = call.reg64(v0) & 0xff;
+            const uint64_t v0Value3 = rand & 0xff;
             const uint64_t v1Value = (as<PedAttractPoint>(pedAttractPoint)->bits >> 3) & 7u;
             const uint32_t v0Value4 = static_cast<uint32_t>(v0Value3) + static_cast<uint32_t>(v1Value);
             const uint64_t t0Value = wide(v0Value4) & 0xff;
@@ -2884,7 +2886,7 @@ gotId:
     {
         call.leave(v0, 1);
         call.leave64(ra, as<AttractPedTestBehaviorUpdateFrame>(call.sp())->savedRa);
-        if (call.reg64(a3) != 1ull)
+        if (wide(state2) != 1ull)
             goto done;
         f[12] = as<Pedestrian_s_animConfig>(call.reg(s1))->animSpeed;
         call.leave64(s3, as<AttractPedTestBehaviorUpdateFrame>(call.sp())->savedS3);
@@ -3153,7 +3155,7 @@ atTurn:
     }
     if (static_cast<int64_t>(v1Value6) >= 0)
     {
-        f[0] = call.reg(v1);
+        f[0] = static_cast<uint32_t>(v1Value6);
         f[0] = bozo::ps2f::fromInt(f[0]);
          goto face;
     }
@@ -3437,7 +3439,7 @@ seen:
         {
             call.leave(v1, as<AttractPed>(attractPedSaved)->state);
             call.move(a0, s0);
-            if (call.reg64(v1) != call.reg64(v0))
+            if (call.reg64(v1) != 4ull)
                 goto stood;
             call.leave(a1, 0);
             if (call.callGuest(8, kSetState, kStood)) return;
@@ -3911,7 +3913,7 @@ atTurn:
     }
     if (static_cast<int64_t>(v1Value6) >= 0)
     {
-        f[0] = call.reg(v1);
+        f[0] = static_cast<uint32_t>(v1Value6);
         f[0] = bozo::ps2f::fromInt(f[0]);
          goto face;
     }
@@ -5469,7 +5471,7 @@ modeOne:
     if (wide(vehicleKind) != 0x180ull)
     {
         call.move(a0, s0);
-        if (call.reg64(v1) != call.reg64(v0))
+        if (wide(vehicleKind) != 0x1e0ull)
             goto plainHit;
     }
     {
@@ -5952,14 +5954,14 @@ up:
     }
     if (wide(word) != 0)
     {
-        as<hierswitch>(call.reg(v1))->selected = call.reg(a2);
+        as<hierswitch>(word)->selected = 1u;
         call.leave(v0, as<AttractPed>(attractPedSaved)->pedestrian);
     }
     {
         const uint32_t word2 = as<PedPimp_s_ped>(call.reg(v0) + 0x4)->word;
         const uint64_t s2Value = call.reg64(s2);
-        as<HierCsPool>(word2)->collideMe = call.reg(a2);
-        as<HierCsPool>(word2)->drawMe = call.reg(a2);
+        as<HierCsPool>(word2)->collideMe = 1u;
+        as<HierCsPool>(word2)->drawMe = 1u;
         call.leave64(a0, s2Value);
         call.leave(a1, 0);
         call.leave(s1, word2);

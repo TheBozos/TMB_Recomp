@@ -787,6 +787,7 @@ TMB_WAITS(0x12e788);
 // s2 this, s0 a vector, s1 +0x10, s3 +0x20, f20-f22 constants.
 TMB_ROUTINE(0x12e408, "update__15FreewayTrainCar", calls, none)
 {
+    uint32_t v1Value;
     uint32_t a0Value8;
     uint32_t frames;
     uint32_t g_explodeWait2;
@@ -1009,7 +1010,7 @@ afterMathfRandf1:
         // g_explodeWait;
         f[1] = bozo::fadd(ctx, f[1], f[0]);
         frames = as<FreewayTrainCar>(freewayTrainCarSaved)->frames;
-        const uint32_t v1Value = carIndex2 << 2;
+        v1Value = carIndex2 << 2;
         const uint32_t v0Value3 = v1Value + sym::g_explodeWait.address;
         g_explodeWait2 = element<&GameData::g_explodeWait>(v0Value3);
         as<FreewayTrainCarUpdateFrame>(call.sp())->explodePosY = f[1];
@@ -1025,7 +1026,7 @@ afterMathfRandf1:
             f[0] = as<FreewayTrainCar>(freewayTrainCarSaved)->velocityZ;
             // g_zVel;
             f[21] = call.read<uint32_t>(0x4f7ec8); // 0.1f
-            const uint32_t v0Value4 = call.reg(v1) + sym::g_zVel.address;
+            const uint32_t v0Value4 = v1Value + sym::g_zVel.address;
             f[20] = 0x3f800000u;
             f[1] = element<&GameData::g_zVel>(v0Value4);
             f[12] = f[21];

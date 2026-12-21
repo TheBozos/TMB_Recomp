@@ -973,7 +973,7 @@ afterSysbitGet20:
     {
         {
             const uint64_t s3Value2 = call.reg64(s3);
-            const uint32_t v0Value28 = call.reg(v0) + 0x2080;
+            const uint32_t v0Value28 = 0x4e0000u + 0x2080;
             const uint32_t v0Value29 = call.reg(fp) + v0Value28;
             const uint32_t eS_DSM_trick_mode_add_copy_CRC_39 = element<&GameData::eS_DSM_trick_mode_add_copy_CRC_39>(v0Value29);
             call.leave(v0, v0Value29);
@@ -1033,7 +1033,7 @@ afterSysbitGet21:
         call.leave(a0, 0x4f0000);
         if (call.reg64(fp) == call.reg64(s5))
         {
-            call.leave(a0, call.reg(a0) + 0x49c8);
+            call.leave(a0, 0x4f0000u + 0x49c8);
             if (call.callGuest(8, kError, kAfterError)) return;
         afterError:
             call.leave(v0, 0);

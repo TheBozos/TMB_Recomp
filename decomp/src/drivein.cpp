@@ -471,8 +471,8 @@ afterMathfRotMatrixRPH:
     {
         f[0] = call.read<uint32_t>(0x4f7bfc); // 0.15f
         f[0] = bozo::fsub(ctx, f[1], f[0]);
-        as<HierCsPool>(call.reg(v0))->positionZ = f[0];
-        f[1] = as<HierCsPool>(call.reg(v0))->pitch;
+        as<HierCsPool>(hierCsPool)->positionZ = f[0];
+        f[1] = as<HierCsPool>(hierCsPool)->pitch;
     }
     f[0] = call.read<uint32_t>(0x4f7c00); // 0.872665f
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));

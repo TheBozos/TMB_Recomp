@@ -604,6 +604,7 @@ TMB_WAITS(0x1295d8);
 // f20..f23 eased constants (saved at sp+0x60..0x78).
 TMB_ROUTINE(0x1297e8, "UpdateEnvHeli__7EnvHeli", calls, none)
 {
+    uint64_t targetCar4;
     uint32_t state;
     uint32_t v0Value3;
     enum
@@ -703,7 +704,7 @@ TMB_ROUTINE(0x1297e8, "UpdateEnvHeli__7EnvHeli", calls, none)
     }
     if (wide(state) != 0)
     {
-        if (call.reg64(v1) == call.reg64(v0))
+        if (wide(state) == 1ull)
         {
             call.leave(a1, as<EnvHeli>(envHeliSaved)->game);
             goto attack;
@@ -897,7 +898,7 @@ attack:
     if (call.callGuest(8, kGetClosestCar, kAfterGetClosestCar)) return;
 afterGetClosestCar:
     {
-        const uint64_t targetCar4 = call.reg64(v0);
+        targetCar4 = call.reg64(v0);
         const uint32_t attackFrames2 = as<EnvHeli>(envHeliSaved)->attackFrames;
         v0Value3 = static_cast<int64_t>(wide(attackFrames2)) < 601;
         as<EnvHeli>(envHeliSaved)->targetCar = static_cast<uint32_t>(targetCar4);
@@ -906,7 +907,7 @@ afterGetClosestCar:
     }
     if (wide(v0Value3) != 0)
     {
-        if (call.reg64(a2) != 0)
+        if (targetCar4 != 0)
         {
             call.leave(a1, as<EnvHeli>(envHeliSaved)->cs);
             goto chase;
@@ -1080,8 +1081,8 @@ checkFire:
     {
         {
             const uint32_t cs3 = as<EnvHeli>(envHeliSaved)->cs;
-            const uint32_t v1Value = call.reg(v0) + 0x50d0;
-            const uint64_t envHeliGunOffset = element<&GameConst::envHeliGunOffset>(call.reg(v0) + 0x50d0);
+            const uint32_t v1Value = 0x4e0000u + 0x50d0;
+            const uint64_t envHeliGunOffset = element<&GameConst::envHeliGunOffset>(0x4e0000u + 0x50d0);
             const uint64_t envHeliGunOffset2 = element<&GameConst::envHeliGunOffset>(v1Value + 0x8);
             const uint32_t s0Value7 = call.sp() + offsetof(EnvHeliUpdateEnvHeliFrame, muzzleXY);
             as<EnvHeliUpdateEnvHeliFrame>(call.sp())->muzzleXY = envHeliGunOffset;
@@ -1310,6 +1311,8 @@ TMB_WAITS(0x129ce0);
 // stepping to the next (wrapping) when it is the previous. s0 this, s1 the current point.
 TMB_ROUTINE(0x129ea0, "GetNextAttractPt__7EnvHeli", calls, none)
 {
+    uint32_t a3Value;
+    uint64_t v0Value2;
     uint32_t attractPoint;
     uint32_t neighbourCount;
     uint32_t neighbours;
@@ -1377,7 +1380,7 @@ TMB_ROUTINE(0x129ea0, "GetNextAttractPt__7EnvHeli", calls, none)
         call.leave(v0, 2);
         if (!c)
         {
-            if (call.reg64(a1) != call.reg64(v0))
+            if (call.reg64(a1) != 2ull)
             {
                 call.leave(a1, call.reg(a1) - 0x1);
                 goto random;
@@ -1404,8 +1407,8 @@ random:
 afterMathfRand:
     // type: s1 EnvHeliAttractPoint
     {
-        const uint64_t v0Value2 = call.reg64(v0);
-        const uint32_t a3Value = envHeliAttractPointSaved + 0x14;
+        v0Value2 = call.reg64(v0);
+        a3Value = envHeliAttractPointSaved + 0x14;
         const uint32_t a2Value = static_cast<uint32_t>(v0Value2) << 2;
         prevAttractPoint = as<EnvHeli>(self)->prevAttractPoint;
         const uint32_t v1Value = a3Value + a2Value;
@@ -1425,7 +1428,7 @@ afterMathfRand:
     {
         {
             const uint32_t neighbourCount2 = as<EnvHeliAttractPoint>(envHeliAttractPointSaved)->neighbourCount;
-            const uint32_t a1Value = call.reg(a1) + 1;
+            const uint32_t a1Value = static_cast<uint32_t>(v0Value2) + 1;
             v0Value3 = static_cast<int64_t>(wide(a1Value)) < static_cast<int64_t>(wide(neighbourCount2));
             call.leave(v0, v0Value3);
             call.leave(a1, a1Value);
@@ -1436,7 +1439,7 @@ afterMathfRand:
         call.leave(v0, as<EnvHeli>(self)->attractPoint);
     }
     {
-        const uint32_t a0Value2 = call.reg(a3) + call.reg(a2);
+        const uint32_t a0Value2 = a3Value + call.reg(a2);
         as<EnvHeli>(self)->prevAttractPoint = call.reg(v0);
         const uint32_t neighbours2 = element<&EnvHeliAttractPoint::neighbours>(a0Value2);
         as<EnvHeli>(self)->attractPoint = neighbours2;

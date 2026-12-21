@@ -1523,6 +1523,7 @@ TMB_RESUMES(0x15a6a0, 0x15a718u, 0x15a72cu, 0x15a748u, 0x15a75cu, 0x15a774u, 0x1
 // other constants. s1 d, s0 d + 0x20, f21 damage, f20 0.
 TMB_ROUTINE(0x15a198, "debrisDestructible__11RigidDebrisP12DestructiblefP8_fvector", calls, none)
 {
+    uint32_t rand;
     using namespace drr_r;
     enum : uint32_t
     {
@@ -1643,8 +1644,9 @@ TMB_ROUTINE(0x15a198, "debrisDestructible__11RigidDebrisP12DestructiblefP8_fvect
             return;
         [[fallthrough]];
     case kRolled:
+        rand = call.reg(v0);
         call.move(a0, s0);
-        call.leave(a2, call.reg(v0) + 0x18);
+        call.leave(a2, rand + 0x18);
         call.leave(a1, 0);
         call.leave(a3, 0x46);
         call.leave(t0, 0x2bc);

@@ -45,6 +45,8 @@ using tmb::decomp::records::PedWorldManager;
 // keep their names. Frame 0xc0, f20 at sp +0xb0.
 TMB_ROUTINE(0x153a20, "readPointsFromDisk__8PedPToolP8PedWorld", calls, none)
 {
+    uint32_t groupCount2;
+    uint32_t spawnCount2;
     uint32_t s2Value7;
     uint32_t v0Value2;
     uint32_t v0Value3;
@@ -253,7 +255,7 @@ groups:
     {
         const uint32_t pedPointFile = 0x900000u;
         // type: pedPointFile PedPointFile
-        const uint32_t groupCount2 = as<PedPointFile>(pedPointFile)->groupCount;
+        groupCount2 = as<PedPointFile>(pedPointFile)->groupCount;
         const uint64_t s2Value = 0x900000ull | 0x5ull;
         v0Value2 = wide(groupCount2) < 0x15ull;
         fieldAt<&PedWorldManager::groupCount>(call.reg(s1)) = groupCount2;
@@ -264,7 +266,7 @@ groups:
     if (wide(v0Value2) == 0)
     {
         {
-            const uint64_t a1Value4 = call.reg64(v1) & 0xffull;
+            const uint64_t a1Value4 = wide(groupCount2) & 0xffull;
             call.leave(a0, 0x4e7510u);
             call.leave64(a1, a1Value4);
             call.leave(a2, 0x14);
@@ -304,7 +306,7 @@ groupLoop:
     }
 spawnCount:
     {
-        const uint32_t spawnCount2 = as<PedPointFileGroup>(call.reg(s2) - 0x1)->spawnCount;
+        spawnCount2 = as<PedPointFileGroup>(call.reg(s2) - 0x1)->spawnCount;
         const uint32_t s2Value3 = call.reg(s2) + 1;
         v0Value4 = wide(spawnCount2) < 0x13ull;
         fieldAt<&PedAttractGroup::spawnCount>(call.reg(s1) + 0x1) = spawnCount2;
@@ -314,7 +316,7 @@ spawnCount:
     }
     if (wide(v0Value4) == 0)
     {
-        call.leave64(a1, call.reg64(v1) & 0xffull);
+        call.leave64(a1, wide(spawnCount2) & 0xffull);
         call.leave(a0, call.reg(s6) + 0x7580);
         call.leave(a2, 0x12);
         if (call.callGuest(8, kPrintf, kSpawnTrimmed)) return;

@@ -497,7 +497,7 @@ afterStartDisplay1:
     call.leave(a0, 0x4c0000);
     if (call.reg64(v0) != 0)
     {
-        call.leave(a0, call.reg(a0) + 0x4b48);
+        call.leave(a0, 0x4c0000u + 0x4b48);
         if (call.callGuest(8, kAudioDecStart, kAfterAudioDecStart1)) return;
     }
 afterAudioDecStart1:
@@ -551,7 +551,7 @@ afterReadBufBeginPut:
     if (call.reg64(v0) != 0)
     {
         call.leave(a1, as<UpdateMpegMovieDecodingFrame>(call.sp())->putPtr);
-        call.leave(a0, call.reg(a0) + 0x4b20);
+        call.leave(a0, 0x4c0000u + 0x4b20);
         call.leave(a2, 0x10000);
         if (call.callGuest(8, kStrFileRead, kAfterStrFileRead)) return;
     afterStrFileRead:
@@ -641,7 +641,7 @@ afterStartDisplay2:
     call.leave(a0, 0x4c0000);
     if (call.reg64(v0) != 0)
     {
-        call.leave(a0, call.reg(a0) + 0x4b48);
+        call.leave(a0, 0x4c0000u + 0x4b48);
         if (call.callGuest(8, kAudioDecStart, kAfterAudioDecStart2)) return;
     }
 afterAudioDecStart2:
@@ -664,7 +664,7 @@ afterStartDisplay3:
     call.leave(a0, 0x4c0000);
     if (call.reg64(v0) != 0)
     {
-        call.leave(a0, call.reg(a0) + 0x4b48);
+        call.leave(a0, 0x4c0000u + 0x4b48);
         if (call.callGuest(8, kAudioDecStart, kAfterAudioDecStart3)) return;
     }
 afterAudioDecStart3:
@@ -1384,7 +1384,7 @@ videoStreamSet:
     if (call.reg64(v1) != 0)
     {
         call.leave(t0, sdata->readBuf);
-        call.leave(a3, call.reg(a3) - 0x3c18);
+        call.leave(a3, 0x1f0000u - 0x3c18);
         call.move(a0, videoDecP);
         call.leave(a1, 2);
         call.leave(a2, 0);

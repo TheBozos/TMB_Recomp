@@ -818,6 +818,10 @@ TMB_WAITS(0x1cec90);
 // s3 a node, s4 its matrix, s5 the list, s6 the item failed, s7/fp 0x540000.
 TMB_ROUTINE(0x1cee88, "hdColGrid__Fv", calls, none)
 {
+    uint32_t a1Value11;
+    uint32_t hdResult;
+    uint32_t s1Value;
+    uint32_t hdMatIdx_4fbec42;
     uint32_t childCount;
     uint32_t childCountHalf;
     uint32_t cells;
@@ -1126,7 +1130,7 @@ case1cf0cc:
         const uint32_t hierNodeList3 = call.reg(t0) + call.reg(a1);
         const uint32_t nodes4 = as<HierNodeList>(hierNodeList3)->nodes;
         v1Value10 = call.read<uint16_t>((nodes4 + 8));
-        const uint32_t s1Value = nodes4 + 0x10;
+        s1Value = nodes4 + 0x10;
         call.leave(v0, hierNodeList3);
         call.leave(v1, v1Value10);
         call.leave(a1, nodes4);
@@ -1137,7 +1141,7 @@ case1cf0cc:
         {
             const uint32_t s0Value10 = call.reg(s7) - 0x33d0;
             hdCurStack = s0Value10;
-            const uint64_t s1Value3 = call.reg64(s1);
+            const uint64_t s1Value3 = wide(s1Value);
             call.leave(a0, s0Value10);
             call.leave(a1, s0Value10);
             call.leave64(a2, s1Value3);
@@ -1227,20 +1231,20 @@ endTurned:
     {
         const uint32_t hdMatIdx_4fbec4 = sdata->hdMatIdx_4fbec4;
         v0Value13 = static_cast<int64_t>(wide(hdMatIdx_4fbec4)) < 1200;
-        const uint32_t v1Value11 = hdMatIdx_4fbec4 + 1;
+        hdMatIdx_4fbec42 = hdMatIdx_4fbec4 + 1;
         call.leave(v0, v0Value13);
-        call.leave(v1, v1Value11);
+        call.leave(v1, hdMatIdx_4fbec42);
     }
     if (wide(v0Value13) != 0)
     {
         {
             const uint32_t a0Value7 = call.reg(fp) - 0x3390;
-            const uint32_t v0Value14 = call.reg(v1) << 6;
+            const uint32_t v0Value14 = hdMatIdx_4fbec42 << 6;
             const uint32_t a1Value4 = a0Value7 - 0x40;
             const uint32_t a1Value5 = v0Value14 + a1Value4;
             const uint32_t a0Value8 = v0Value14 + a0Value7;
             const uint64_t s4Value2 = call.reg64(s4);
-            sdata->hdMatIdx_4fbec4 = call.reg(v1);
+            sdata->hdMatIdx_4fbec4 = hdMatIdx_4fbec42;
             call.leave(v0, v0Value14);
             call.leave(a0, a0Value8);
             call.leave(a1, a1Value5);
@@ -1461,7 +1465,7 @@ lastNode:
         if (call.callGuest(8, kHdHatTraverse, kTraversed)) return;
     traversed:
         {
-            const uint32_t hdResult = sdata->hdResult_4fbebc;
+            hdResult = sdata->hdResult_4fbebc;
             // type: hdResult HdResult
             hit = static_cast<uint64_t>(static_cast<int8_t>(as<HdResult>(hdResult)->hit));
             call.leave64(v0, hit);
@@ -1471,19 +1475,19 @@ lastNode:
         if (hit != 0)
         {
             {
-                const uint32_t a1Value11 = call.reg(v1) - 0x5990;
+                a1Value11 = 0x540000u - 0x5990;
                 hdClosestResult2 = static_cast<uint64_t>(static_cast<int8_t>(element<&GameBss::hdClosestResult>(a1Value11).hit));
                 call.leave64(v0, hdClosestResult2);
                 call.leave(a1, a1Value11);
             }
             if (hdClosestResult2 == 0)
             {
-                call.leave64(v0, call.read<uint64_t>(call.reg(a0)));
+                call.leave64(v0, call.read<uint64_t>(hdResult));
             }
             else
             {
-                f[1] = as<HdResult>(call.reg(a0))->pointZ;
-                f[0] = element<&GameBss::hdClosestResult>(call.reg(a1)).pointZ;
+                f[1] = as<HdResult>(hdResult)->pointZ;
+                f[0] = element<&GameBss::hdClosestResult>(a1Value11).pointZ;
                 bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
                 if (!bozo::fcond(ctx))
                 {
@@ -1566,6 +1570,7 @@ TMB_RESUMES(0x1cee88, 0x1cef34u, 0x1cef58u, 0x1cefa0u, 0x1ceff8u, 0x1cf004u, 0x1
 // 0x4f0000.
 TMB_ROUTINE(0x1cf460, "hdHatTraverse__FPP9_hierhead", calls, none)
 {
+    uint32_t hdMatIdx_4fbec42;
     uint32_t boundsHalf2;
     uint32_t a3Value;
     uint32_t a3Value2;
@@ -1874,9 +1879,9 @@ endTurned:
     {
         const uint32_t hdMatIdx_4fbec4 = sdata->hdMatIdx_4fbec4;
         v0Value5 = static_cast<int64_t>(wide(hdMatIdx_4fbec4)) < 1200;
-        const uint32_t v1Value4 = hdMatIdx_4fbec4 + 1;
+        hdMatIdx_4fbec42 = hdMatIdx_4fbec4 + 1;
         call.leave(v0, v0Value5);
-        call.leave(v1, v1Value4);
+        call.leave(v1, hdMatIdx_4fbec42);
     }
     if (wide(v0Value5) != 0)
     {
@@ -1884,12 +1889,12 @@ endTurned:
         {
             const uint32_t matrixIndex = as<HdCurStack>(hdCurStack)->matrixIndex;
             const uint32_t v0Value6 = call.reg(s7) - 0x3390;
-            const uint32_t a0Value4 = call.reg(v1) << 6;
+            const uint32_t a0Value4 = hdMatIdx_4fbec42 << 6;
             const uint32_t a1Value2 = matrixIndex << 6;
             const uint32_t a0Value5 = a0Value4 + v0Value6;
             const uint32_t a1Value3 = a1Value2 + v0Value6;
             const uint64_t s3Value3 = call.reg64(s3);
-            sdata->hdMatIdx_4fbec4 = call.reg(v1);
+            sdata->hdMatIdx_4fbec4 = hdMatIdx_4fbec42;
             call.leave(v0, v0Value6);
             call.leave(a0, a0Value5);
             call.leave(a1, a1Value3);
@@ -2433,6 +2438,7 @@ TMB_RESUMES(0x1cfb10, 0x1cfb74u, 0x1cfb88u, 0x1cfb9cu, 0x1cfbb0u, 0x1cfbbcu, 0x1
 // Returns 1. s1 node, s5 head, s0 the value list then the translation, s2 hdCurStack, s3 the matrix, s4 its end.
 TMB_ROUTINE(0x1cfe38, "hdAnimTransNode__FP14_animtransformPP9_hierhead", calls, none)
 {
+    uint32_t hdMatIdx_4fbec42;
     uint32_t a3Value;
     uint32_t animInst;
     uint32_t animated;
@@ -2767,21 +2773,21 @@ endTurned:
     {
         const uint32_t hdMatIdx_4fbec4 = sdata->hdMatIdx_4fbec4;
         v0Value2 = static_cast<int64_t>(wide(hdMatIdx_4fbec4)) < 1200;
-        const uint32_t v1Value8 = hdMatIdx_4fbec4 + 1;
+        hdMatIdx_4fbec42 = hdMatIdx_4fbec4 + 1;
         call.leave(v0, v0Value2);
-        call.leave(v1, v1Value8);
+        call.leave(v1, hdMatIdx_4fbec42);
     }
     if (wide(v0Value2) != 0)
     {
         // type: s2 HdCurStack
         {
             const uint32_t matrixIndex2 = as<HdCurStack>(hdCurStack)->matrixIndex;
-            const uint32_t a0Value2 = call.reg(v1) << 6;
+            const uint32_t a0Value2 = hdMatIdx_4fbec42 << 6;
             const uint32_t a1Value2 = matrixIndex2 << 6;
             const uint32_t a1Value3 = a1Value2 + sym::hdMatStack_53cc70.address;
             const uint32_t a0Value3 = a0Value2 + sym::hdMatStack_53cc70.address;
             const uint64_t s3Value2 = call.reg64(s3);
-            sdata->hdMatIdx_4fbec4 = call.reg(v1);
+            sdata->hdMatIdx_4fbec4 = hdMatIdx_4fbec42;
             call.leave(v0, sym::hdMatStack_53cc70.address);
             call.leave(a0, a0Value3);
             call.leave(a1, a1Value3);

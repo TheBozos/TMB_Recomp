@@ -2276,6 +2276,8 @@ TMB_WAITS(0x1d4ab8);
 // entry; s4 0x4c0000 (hierAlpList's base, t0 + 0xa78 the list); f20 1.0 (saved at sp +0x80).
 TMB_ROUTINE(0x1d29b0, "hier2p__Fi", calls, none)
 {
+    uint32_t hierAlpList2;
+    uint32_t hierAlpList5;
     uint64_t v0Value11;
     uint32_t alpCount;
     uint32_t lightCount;
@@ -2582,7 +2584,7 @@ afterPlightIsActive2:
         if (call.reg64(v0) == 0)
         {
             // type: a0 HierWorldCtx
-            call.leave(v1, as<HierWorldCtx>(call.reg(a0))->skyCs1);
+            call.leave(v1, as<HierWorldCtx>(world)->skyCs1);
             goto tree2;
         }
         {
@@ -2843,8 +2845,8 @@ nextAlphaEntry:
     nextTexture:
             {
                 const uint32_t a1Value2 = hierCsPool << 4;
-                const uint32_t hierAlpList5 = call.reg(t0) + call.reg(a2);
-                const uint32_t hierAlpList2 = call.reg(a2) + call.reg(t0);
+                hierAlpList5 = call.reg(t0) + call.reg(a2);
+                hierAlpList2 = call.reg(a2) + call.reg(t0);
                 const uint32_t packetSlots = as<HierAlpList>(hierAlpList5)->packetSlots;
                 // type: hierAlpList2 HierAlpList
                 textureOverrideId = as<HierAlpList>(hierAlpList2)->textureOverrideId;
@@ -2860,9 +2862,9 @@ nextAlphaEntry:
             {
                 call.leave(a1, 0x30);
                 // type: v0 HierAlpList
-                call.leave(v1, as<HierAlpList>(call.reg(v0))->textureRecords);
+                call.leave(v1, as<HierAlpList>(hierAlpList5)->textureRecords);
                 call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, hierCsPool, 0x30u));
-                call.leave(a0, as<HierAlpList>(call.reg(a3))->textureOverrideId);
+                call.leave(a0, as<HierAlpList>(hierAlpList2)->textureOverrideId);
                 call.move(a2, sp);
                 call.leave(a1, call.reg(v1) + call.reg(a1));
                 if (call.callGuest(8, kTexmGetTextureAddrs, kAfterOverrideTexture)) return;
@@ -3652,7 +3654,7 @@ scaled:
     if (wide(childCount) != 0)
     {
         // type: at HierScratchpad
-        as<HierScratchpad>(0x70000000u)->gsContext = call.reg(a0);
+        as<HierScratchpad>(0x70000000u)->gsContext = childCount;
     }
 scaleChildren:
     {
@@ -4132,7 +4134,7 @@ haveNearRange:
     if (call.reg64(a0) != 0)
     {
         const uint32_t viewBits = as<HierCsPool>(call.reg(a0))->viewBits;
-        const uint32_t v0Value7 = call.reg(v0) << (call.reg(s1) & 31u);
+        const uint32_t v0Value7 = 1u << (call.reg(s1) & 31u);
         const uint64_t viewBits2 = wide(viewBits) | wide(v0Value7);
         // type: a0 HierCsPool
         as<HierCsPool>(call.reg(a0))->viewBits = static_cast<uint32_t>(viewBits2);
@@ -4532,6 +4534,9 @@ TMB_WAITS(0x1d28f0);
 // s4 view, s0 / s1 / s2 / s3 per part (DMA register addresses, then the node, the bin), s5 dmaVu1's page.
 TMB_ROUTINE(0x1d2ea0, "hier__Fi", calls, none)
 {
+    uint32_t alpCount;
+    uint32_t hierAlpList;
+    uint32_t hierAlpList3;
     uint32_t lightCount;
     uint32_t queuedObjs;
     uint32_t textureOverrideId;
@@ -4907,7 +4912,7 @@ lightFlag:
         if (call.reg64(v0) == 0)
         {
             // type: a0 HierWorldCtx
-            call.leave(a1, as<HierWorldCtx>(call.reg(a0))->skyCs1);
+            call.leave(a1, as<HierWorldCtx>(world)->skyCs1);
             goto tree2;
         }
         {
@@ -5126,7 +5131,7 @@ counts:
         queuedObjs = as<HierScratchpad>(hierScratchpad16)->queuedObjs;
         const uint32_t hierScratchpad17 = 0x70000000u;
         // type: hierScratchpad17 HierScratchpad
-        const uint32_t alpCount = as<HierScratchpad>(hierScratchpad17)->alpCount;
+        alpCount = as<HierScratchpad>(hierScratchpad17)->alpCount;
         sdata->objsInPacket = queuedObjs;
         sdata->objsInAlphaPacket = alpCount;
         call.leave(v0, queuedObjs);
@@ -5134,7 +5139,7 @@ counts:
     }
     if (wide(queuedObjs) == 0)
     {
-        if (call.reg64(v1) == 0)
+        if (wide(alpCount) == 0)
             goto fogBack;
     }
 alpha:
@@ -5171,8 +5176,8 @@ bin:
     texture:
             {
                 const uint32_t a1Value = call.reg(s0) << 4;
-                const uint32_t hierAlpList3 = call.reg(t0) + call.reg(a2);
-                const uint32_t hierAlpList = call.reg(a2) + call.reg(t0);
+                hierAlpList3 = call.reg(t0) + call.reg(a2);
+                hierAlpList = call.reg(a2) + call.reg(t0);
                 const uint32_t packetSlots = as<HierAlpList>(hierAlpList3)->packetSlots;
                 // type: hierAlpList HierAlpList
                 textureOverrideId = as<HierAlpList>(hierAlpList)->textureOverrideId;
@@ -5188,9 +5193,9 @@ bin:
             {
                 call.leave(a1, 0x30);
                 // type: v0 HierAlpList
-                call.leave(v1, as<HierAlpList>(call.reg(v0))->textureRecords);
+                call.leave(v1, as<HierAlpList>(hierAlpList3)->textureRecords);
                 call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0x30u));
-                call.leave(a0, as<HierAlpList>(call.reg(a3))->textureOverrideId);
+                call.leave(a0, as<HierAlpList>(hierAlpList)->textureOverrideId);
                 call.move(a2, sp);
                 call.leave(a1, call.reg(v1) + call.reg(a1));
                 if (call.callGuest(8, kTexmGetTextureAddrs, kGotTexture)) return;

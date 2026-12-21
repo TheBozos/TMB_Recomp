@@ -282,6 +282,7 @@ TMB_WAITS(0x202580);
 // data, D4_TADR (0x1000b430) = tag (both & 0x0fffffff); setD4_CHCR(5). Returns 1.
 TMB_ROUTINE(0x2025f8, "viBufReset__FP5ViBuf", calls, none)
 {
+    uint64_t videoDec;
     uint32_t tsCount;
     uint32_t v0Value;
     uint32_t v1Value;
@@ -320,7 +321,7 @@ TMB_ROUTINE(0x2025f8, "viBufReset__FP5ViBuf", calls, none)
     }
     call.open64(0x40, {{s2, 0x20}, {s1, 0x10}, {ra, 0x30}, {s0, 0}});
     {
-        const uint64_t videoDec = call.reg64(a0);
+        videoDec = call.reg64(a0);
         as<VideoDec>(static_cast<uint32_t>(videoDec) - 0x48)->isActive = 1u;
         tsCount = as<VideoDec>(static_cast<uint32_t>(videoDec) - 0x48)->tsCount;
         as<VideoDec>(static_cast<uint32_t>(videoDec) - 0x48)->dmaStart = 0;
@@ -335,8 +336,8 @@ TMB_ROUTINE(0x2025f8, "viBufReset__FP5ViBuf", calls, none)
     }
     if (static_cast<int64_t>(wide(tsCount)) > 0)
     {
-        call.leave(a1, as<VideoDec>(call.reg(s2) - 0x48)->ts);
-        call.leave(a3, as<VideoDec>(call.reg(s2) - 0x48)->bufTag);
+        call.leave(a1, as<VideoDec>(static_cast<uint32_t>(videoDec) - 0x48)->ts);
+        call.leave(a3, as<VideoDec>(static_cast<uint32_t>(videoDec) - 0x48)->bufTag);
         while (true)
         {
     clearTs:
@@ -459,7 +460,7 @@ TMB_WAITS(0x2025f8);
 TMB_ROUTINE(0x202740, "viBufBeginPut__FP5ViBufPPUcPiT1T2", calls, none)
 {
     uint32_t value2;
-    uint32_t a1Value2;
+    uint32_t value6;
     uint32_t buffSize;
     uint32_t v0Value4;
     enum
@@ -533,14 +534,14 @@ divided:
     {
         const uint32_t v1Value = call.reg(v1) - call.reg(a2);
         const uint32_t v1Value2 = v1Value << 11;
-        a1Value2 = v1Value2 - call.reg(a1);
+        value6 = v1Value2 - call.reg(a1);
         call.leave(v1, v1Value2);
-        call.leave(a1, a1Value2);
+        call.leave(a1, value6);
     }
     call.leave64(a3, ctx->hi);
     {
         value2 = call.reg(a0) - call.reg(a3);
-        v0Value4 = static_cast<int64_t>(wide(value2)) < static_cast<int64_t>(wide(a1Value2));
+        v0Value4 = static_cast<int64_t>(wide(value2)) < static_cast<int64_t>(wide(value6));
         call.leave(v0, v0Value4);
         call.leave(a0, value2);
     }
@@ -552,7 +553,7 @@ divided:
     {
         {
             const uint32_t data = as<ViBuf>(call.reg(s0))->data;
-            as<IntCell>(call.reg(s1))->value = call.reg(a1);
+            as<IntCell>(call.reg(s1))->value = value6;
             const uint32_t value4 = data + call.reg(a3);
             as<IntCell>(call.reg(s2))->value = 0;
             as<PtrCell>(call.reg(s3))->value = value4;
@@ -717,7 +718,7 @@ afterWaitSema:
     call.leave(a0, 0x4f0000);
     if (call.reg64(v1) == 0)
     {
-        call.leave(a0, call.reg(a0) + 0x4198);
+        call.leave(a0, 0x4f0000u + 0x4198);
         if (call.callGuest(8, kErrMessage, kAfterErrMessage)) return;
     afterErrMessage:
         call.leave(v0, 0);
@@ -869,7 +870,7 @@ blocksAdded:
         call.leave(v0, 0xfff0000);
         if (call.reg64(s6) != 0)
         {
-            const uint64_t v0Value5 = call.reg64(v0) | 0xffffull;
+            const uint64_t v0Value5 = 0xfff0000ull | 0xffffull;
             const uint64_t v0Value6 = call.reg64(s5) & v0Value5;
             const uint64_t s5Value = v0Value6 | 0x30000000ull;
             call.leave64(v0, v0Value6);
@@ -1013,6 +1014,7 @@ TMB_WAITS(0x202a68);
 // 0; IPU_CTRL = the saved one; isActive = 1. Returns 1.
 TMB_ROUTINE(0x202b68, "viBufRestartDMA__FP5ViBuf", calls, none)
 {
+    uint32_t a2Value;
     uint64_t a0Value2;
     uint64_t a0Value3;
     uint32_t a1Value;
@@ -1137,7 +1139,7 @@ afterWaitSema:
         const uint32_t n = as<ViBuf>(call.reg(s0))->n;
         const uint32_t tag = as<ViBuf>(call.reg(s0))->tag;
         const uint32_t v0Value5 = call.reg(a3) - call.reg(s2);
-        const uint32_t a2Value = n << 11;
+        a2Value = n << 11;
         const uint64_t t0Value = call.reg64(t0) | 0xffffull;
         envD4Madr2 = as<ViBuf>(call.reg(s0))->envD4Madr;
         const uint32_t s5Value2 = v0Value5 >> 4;
@@ -1157,8 +1159,8 @@ afterWaitSema:
     if (wide(envD4Madr2) != call.reg64(a3))
     {
         {
-            const uint32_t v0Value6 = call.reg(a3) + call.reg(a2);
-            v0Value7 = call.reg64(t1) ^ wide(v0Value6);
+            const uint32_t v0Value6 = call.reg(a3) + a2Value;
+            v0Value7 = wide(envD4Madr2) ^ wide(v0Value6);
             call.leave64(v0, v0Value7);
             call.leave(a0, 3);
         }
@@ -1338,7 +1340,7 @@ haveD3Qwc:
             if (!c)
             {
                 {
-                    const uint64_t v0Value12 = call.reg64(v0) | 0xb010ull;
+                    const uint64_t v0Value12 = 0x10000000ull | 0xb010ull;
                     const uint64_t a0Value4 = 0x10000000ull | 0xb020ull;
                     call.leave64(v0, v0Value12);
                     call.leave64(a0, a0Value4);
@@ -1361,7 +1363,7 @@ ipu:
     call.leave(v1, 0x10000000);
     if (call.reg64(v0) != 0)
     {
-        call.leave64(v1, call.reg64(v1) | 0x2010ull);
+        call.leave64(v1, 0x10000000ull | 0x2010ull);
         while (true)
         {
     waitIpuIdle:
@@ -2021,6 +2023,7 @@ TMB_WAITS(0x203130);
 // position is returned in ts (pts, dts) and removed (pts/dts = -1, count_ts - 1). Returns 1.
 TMB_ROUTINE(0x203220, "viBufGetTs__FP5ViBufP9TimeStamp", calls, none)
 {
+    uint32_t timeStamp;
     uint32_t countTs;
     uint64_t dts;
     uint32_t len;
@@ -2149,7 +2152,7 @@ tsDivided:
     call.leave64(a0, ctx->hi);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(a1)));
     {
-        const uint32_t timeStamp = call.reg(v0) + call.reg(t3);
+        timeStamp = call.reg(v0) + call.reg(t3);
         // type: timeStamp TimeStamp
         const uint32_t pos = as<TimeStamp>(timeStamp)->pos;
         len = as<TimeStamp>(timeStamp)->len;
@@ -2165,11 +2168,11 @@ tsDivided:
     if (call.reg64(v0) != 0)
     {
         {
-            const uint64_t pts = as<TimeStamp>(call.reg(a3))->pts;
+            const uint64_t pts = as<TimeStamp>(timeStamp)->pts;
             countTs = as<ViBuf>(call.reg(s2))->countTs;
             as<TimeStamp>(call.reg(s5))->pts = pts;
             v1Value5 = static_cast<int64_t>(wide(countTs)) < 2;
-            dts = as<TimeStamp>(call.reg(a3))->dts;
+            dts = as<TimeStamp>(timeStamp)->dts;
             call.leave(v0, countTs);
             call.leave(v1, v1Value5);
             call.leave(a0, countTs);
@@ -2180,9 +2183,9 @@ tsDivided:
             call.leave64(v0, 1ull);
         call.leave(a0, countTs - call.reg(v0));
         as<TimeStamp>(call.reg(s5))->dts = dts;
-        as<TimeStamp>(call.reg(a3))->dts = call.reg64(a2);
+        as<TimeStamp>(timeStamp)->dts = 0xffffffffffffffffull;
         as<ViBuf>(call.reg(s2))->countTs = call.reg(a0);
-        as<TimeStamp>(call.reg(a3))->pts = call.reg64(a2);
+        as<TimeStamp>(timeStamp)->pts = 0xffffffffffffffffull;
     }
 tsDone:
     {

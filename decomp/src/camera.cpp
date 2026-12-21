@@ -876,7 +876,7 @@ layoutFull:
         {
             call.leave(s1, call.reg(s0) + 0x1ff4);
             camFullPov = call.reg(s1);
-            if (call.reg64(s2) == call.reg64(v0))
+            if (call.reg64(s2) == 1ull)
                 goto fullFewPov1;
             call.leave(s3, call.reg(s6) << 4);
             goto setTarget;
@@ -918,7 +918,7 @@ fullMany:
         {
             call.leave(s1, call.reg(s0) + 0x1f64);
             camFullPov = call.reg(s1);
-            if (call.reg64(s2) == call.reg64(v0))
+            if (call.reg64(s2) == 1ull)
                 goto fullManyPov1;
             call.leave(s3, call.reg(s6) << 4);
             goto setTarget;
@@ -962,7 +962,7 @@ layoutTwo:
         {
             call.leave(s1, call.reg(s0) + 0x1f94);
             camFullPov = call.reg(s1);
-            if (call.reg64(s2) == call.reg64(v0))
+            if (call.reg64(s2) == 1ull)
                 goto twoPov1;
             call.leave(s3, call.reg(s6) << 4);
             goto setTarget;
@@ -1199,6 +1199,8 @@ TMB_WAITS(0x113180);
 // is set +0x10[view] = the POV. s0 this, s3/s4 view * 4, s1 this + 0x4414, s2 the POV word, a2 its address, a3 1.
 TMB_ROUTINE(0x114940, "TogglePOV__6Camerai", calls, none)
 {
+    uint32_t s1Value;
+    uint32_t v0Value6;
     uint32_t allowPov4;
     uint32_t forceRequest;
     uint32_t forceRequest2;
@@ -1251,7 +1253,7 @@ TMB_ROUTINE(0x114940, "TogglePOV__6Camerai", calls, none)
     {
         call.leave(a3, 1);
         call.leave(v0, 2);
-        if (call.reg64(v1) == 1ull)
+        if (wide(pov) == 1ull)
         {
             call.leave(s1, self + 0x4414);
             goto storePovLoaded;
@@ -1301,7 +1303,7 @@ fromFour:
         const uint32_t camera2 = self + call.reg(s3);
         // type: camera2 Camera
         allowPov4 = element<&Camera::allowPov4>(camera2 + 0x4434);
-        const uint32_t s1Value = self + 0x4414;
+        s1Value = self + 0x4414;
         call.leave(v0, camera2);
         call.leave(v1, allowPov4);
         call.leave(s1, s1Value);
@@ -1309,7 +1311,7 @@ fromFour:
     if (wide(allowPov4) != 0)
     {
         {
-            const uint32_t v0Value2 = call.reg(s1) + call.reg(s3);
+            const uint32_t v0Value2 = s1Value + call.reg(s3);
             // type: v0Value2 Camera 0x4414
             forceRequest = element<&Camera::forceRequest>(v0Value2);
             const uint32_t game2 = sdata->game;
@@ -1396,7 +1398,7 @@ povSet:
         const uint32_t v0Value5 = call.reg(s1) + call.reg(s4);
         // type: v0Value5 Camera 0x4414
         forceRequest2 = element<&Camera::forceRequest>(v0Value5);
-        const uint32_t v0Value6 = self + call.reg(s3);
+        v0Value6 = self + call.reg(s3);
         call.leave(v0, v0Value6);
         call.leave(v1, forceRequest2);
     }
@@ -1405,7 +1407,7 @@ povSet:
         // type: s2 Camera
         call.leave(v1, element<&Camera::pov>(camera3Saved));
         // type: v0 Camera
-        element<&Camera::savedPov>(call.reg(v0) + 0x10) = call.reg(v1);
+        element<&Camera::savedPov>(v0Value6 + 0x10) = call.reg(v1);
     }
     return finish();
 }
@@ -1420,6 +1422,10 @@ TMB_WAITS(0x114940);
 // f17, f24 f15 (f20..f24 saved at sp+0x70..0x90).
 TMB_ROUTINE(0x114ad0, "SetCameraOffsets__6Cameraiffffff", calls, none)
 {
+    uint32_t v0Value4;
+    uint32_t v0Value5;
+    uint32_t v0Value6;
+    uint32_t v0Value7;
     uint32_t pov;
     uint32_t pov2;
     uint32_t pov3;
@@ -1508,7 +1514,7 @@ layoutFull:
     {
         // type: v0 Camera
         pov = element<&Camera::pov>(call.reg(v0));
-        const uint32_t v0Value4 = static_cast<int64_t>(wide(pov)) < 3;
+        v0Value4 = static_cast<int64_t>(wide(pov)) < 3;
         call.leave(v0, v0Value4);
         call.leave(v1, 2);
         call.leave(a0, pov);
@@ -1516,11 +1522,11 @@ layoutFull:
     if (wide(pov) != 2ull)
     {
         {
-            const bool c = call.reg64(v0) == 0;
+            const bool c = wide(v0Value4) == 0;
             call.leave(v0, 1);
             if (!c)
             {
-                if (call.reg64(a0) == call.reg64(v0))
+                if (wide(pov) == 1ull)
                 {
                     call.leave(s1, call.reg(s0) + 0x1fd0);
                     camFullPov = call.reg(s1);
@@ -1554,7 +1560,7 @@ fullMany:
     {
         // type: v0 Camera
         pov2 = element<&Camera::pov>(call.reg(v0));
-        const uint32_t v0Value5 = static_cast<int64_t>(wide(pov2)) < 3;
+        v0Value5 = static_cast<int64_t>(wide(pov2)) < 3;
         call.leave(v0, v0Value5);
         call.leave(v1, 2);
         call.leave(a0, pov2);
@@ -1562,11 +1568,11 @@ fullMany:
     if (wide(pov2) != 2ull)
     {
         {
-            const bool c = call.reg64(v0) == 0;
+            const bool c = wide(v0Value5) == 0;
             call.leave(v0, 1);
             if (!c)
             {
-                if (call.reg64(a0) == call.reg64(v0))
+                if (wide(pov2) == 1ull)
                 {
                     call.leave(s1, call.reg(s0) + 0x1f40);
                     camFullPov = call.reg(s1);
@@ -1609,18 +1615,18 @@ layoutTwo:
     // type: v0 Camera
     {
         pov3 = element<&Camera::pov>(call.reg(v0));
-        const uint32_t v0Value6 = static_cast<int64_t>(wide(pov3)) < 3;
+        v0Value6 = static_cast<int64_t>(wide(pov3)) < 3;
         call.leave(v0, v0Value6);
         call.leave(v1, pov3);
     }
     if (wide(pov3) != call.reg64(s2))
     {
         {
-            const bool c = call.reg64(v0) == 0;
+            const bool c = wide(v0Value6) == 0;
             call.leave(v0, 1);
             if (!c)
             {
-                if (call.reg64(v1) == call.reg64(v0))
+                if (wide(pov3) == 1ull)
                 {
                     call.leave(s1, call.reg(s0) + 0x1f70);
                     camFullPov = call.reg(s1);
@@ -1663,19 +1669,19 @@ layoutOther:
     // type: v0 Camera
     {
         pov4 = element<&Camera::pov>(call.reg(v0));
-        const uint32_t v0Value7 = static_cast<int64_t>(wide(pov4)) < 3;
+        v0Value7 = static_cast<int64_t>(wide(pov4)) < 3;
         call.leave(v0, v0Value7);
         call.leave(v1, pov4);
     }
     if (wide(pov4) != call.reg64(s2))
     {
-        if (call.reg64(v0) == 0)
+        if (wide(v0Value7) == 0)
         {
             call.leave(v0, 3);
         }
         else
         {
-            if (call.reg64(v1) == call.reg64(a0))
+            if (wide(pov4) == call.reg64(a0))
             {
                 call.leave(s1, call.reg(s0) + 0x1fa0);
                 camFullPov = call.reg(s1);
@@ -2080,6 +2086,9 @@ TMB_WAITS(0x114de0);
 // Registers: self (self) = this; fp = 4i (and s5); s7 the cs; s4 &mode (later 16i); others per section.
 TMB_ROUTINE(0x1135d0, "Update__6Camera", calls, none)
 {
+    uint32_t game;
+    uint32_t s1Value;
+    uint32_t vehicle11;
     uint32_t viewOffset168;
     uint32_t a0Value6;
     uint32_t a0Value8;
@@ -2608,10 +2617,10 @@ orbitMatrix:
 afterMathfRotMatrixRPH1:
     call.leave(v0, call.reg(self) + 0x4404);
     {
-        const uint32_t s1Value = call.reg(v0) + call.reg(fp);
+        s1Value = call.reg(v0) + call.reg(fp);
         // type: s1Value Camera 0x4404
         reset = element<&Camera::reset>(s1Value);
-        const uint32_t game = sdata->game;
+        game = sdata->game;
         call.leave(v0, game);
         call.leave(v1, reset);
         call.leave(s1, s1Value);
@@ -2620,7 +2629,7 @@ afterMathfRotMatrixRPH1:
     {
         {
             const uint64_t v1Value3 = 0x1a0000ull | 0x8000ull;
-            const uint32_t v0Value6 = call.reg(v0) + static_cast<uint32_t>(v1Value3);
+            const uint32_t v0Value6 = game + static_cast<uint32_t>(v1Value3);
             // type: v0Value6 TheGame 0x1a8000
             gameMode = fieldAt<&TheGame::gameMode>(v0Value6 + 0x6650);
             call.leave(v0, v0Value6);
@@ -2629,7 +2638,7 @@ afterMathfRotMatrixRPH1:
         }
         if (wide(gameMode) != 0)
         {
-            element<&Camera::reset>(call.reg(s1)) = 0;
+            element<&Camera::reset>(s1Value) = 0;
             goto orbitGround;
         }
         {
@@ -3411,7 +3420,7 @@ afterMathfAddVector7:
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector8)) return;
 afterMathfCopyVector8:
     {
-        const uint32_t vehicle11 = as<CameraUpdateFrame>(call.sp())->vehicle;
+        vehicle11 = as<CameraUpdateFrame>(call.sp())->vehicle;
         steering = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(vehicle11)->steering));
         call.leave64(v0, steering);
         call.leave(v1, vehicle11);
@@ -3421,10 +3430,10 @@ afterMathfCopyVector8:
         call.leave(v0, call.reg(self) + call.reg(s5));
         if (!c)
         {
-            f[0] = as<Vehicle>(call.reg(v1))->angularStepWord8;
+            f[0] = as<Vehicle>(vehicle11)->angularStepWord8;
             f[2] = element<&Camera::transSmoother>(call.reg(v0) + 0x4310);
             f[0] = f[0] & 0x7FFFFFFFu;
-            f[1] = as<Vehicle>(call.reg(v1))->yawRate;
+            f[1] = as<Vehicle>(vehicle11)->yawRate;
             f[0] = bozo::fmul(ctx, f[2], f[0]);
             f[0] = bozo::fdiv(ctx, f[0], f[1]);
             f[13] = bozo::fadd(ctx, f[2], f[0]);

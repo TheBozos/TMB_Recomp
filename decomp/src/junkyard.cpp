@@ -414,7 +414,7 @@ flaggedNode:
     if (call.reg64(v1) != 0)
     {
         {
-            const bool c = call.reg64(v1) == call.reg64(v0);
+            const bool c = call.reg64(v1) == 2ull;
             call.leave(v0, sdata->game);
             if (c)
                 goto keepNode;

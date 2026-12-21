@@ -2115,6 +2115,7 @@ TMB_RESUMES(0x18d770, 0x18d7acu, 0x18d7b8u, 0x18d7f8u, 0x18d818u, 0x18d858u, 0x1
 // f20/f21 the distances along the two.
 TMB_ROUTINE(0x18d030, "update__15TrafficDirector", calls, none)
 {
+    uint64_t trafficDirector;
     uint32_t game;
     uint32_t game2;
     uint32_t playerMode;
@@ -2192,7 +2193,7 @@ TMB_ROUTINE(0x18d030, "update__15TrafficDirector", calls, none)
     }
     call.open64(0x60, {{s3, 0x30}, {s0, 0}, {ra, 0x40}, {s2, 0x20}, {s1, 0x10}});
     {
-        const uint64_t trafficDirector = call.reg64(a0);
+        trafficDirector = call.reg64(a0);
         as<TrafficDirectorUpdateFrame>(call.sp())->savedF21 = f[21];
         as<TrafficDirectorUpdateFrame>(call.sp())->savedF20 = f[20];
         playerMode = as<TrafficDirector>(static_cast<uint32_t>(trafficDirector))->playerMode;
@@ -2207,7 +2208,7 @@ TMB_ROUTINE(0x18d030, "update__15TrafficDirector", calls, none)
             game = sdata->game;
             const uint32_t v1Value = game + 0x1b0000u;
             // type: v1Value TheGame 0x1b0000
-            const uint32_t s2Value = call.reg(s0) + 0x230;
+            const uint32_t s2Value = static_cast<uint32_t>(trafficDirector) + 0x230;
             viewVehicle = element<&TheGame::viewVehicle>(v1Value + 0x3dd4);
             call.leave(v0, viewVehicle);
             call.leave(v1, v1Value);
@@ -2332,7 +2333,7 @@ firstGate:
     {
         call.leave(v1, as<TrafficDirector>(call.reg(s0))->firstGateState);
         {
-            const bool c = call.reg64(v1) != call.reg64(v0);
+            const bool c = call.reg64(v1) != 1ull;
             call.leave(v0, 2);
             if (c)
                 goto secondNear;
@@ -2367,7 +2368,7 @@ secondNear:
     if (bozo::fcond(ctx))
     {
         call.leave(v1, as<TrafficDirector>(call.reg(s0))->secondGateState);
-        if (call.reg64(v1) != call.reg64(v0))
+        if (call.reg64(v1) != 1ull)
         {
             call.leave(v1, as<TrafficDirector>(call.reg(s0))->firstGateState);
             goto firstState;
@@ -2573,6 +2574,7 @@ TMB_WAITS(0x18d030);
 // the lane.
 TMB_ROUTINE(0x18d9c8, "update__15HighwayDirectorP7Vehicle", calls, none)
 {
+    uint32_t numSegments;
     uint32_t a0Value;
     uint32_t a1Value;
     uint32_t lanes;
@@ -2642,7 +2644,7 @@ TMB_ROUTINE(0x18d9c8, "update__15HighwayDirectorP7Vehicle", calls, none)
 segment:
     {
         v0Value = call.reg64(v0);
-        const uint32_t numSegments = as<HighwayDirector>(self)->numSegments;
+        numSegments = as<HighwayDirector>(self)->numSegments;
         a1Value = static_cast<uint32_t>(v0Value) + 1;
         a0Value = static_cast<uint32_t>(v0Value) - 0x1;
         v1Value = static_cast<int64_t>(v0Value) < 1;
@@ -2662,8 +2664,8 @@ segment:
         call.leave64(s5, wide(a1Value));
     if (static_cast<int64_t>(v0Value) >= 0)
     {
-        call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < static_cast<int64_t>(call.reg64(s4)));
-        call.leave(s2, call.reg(s4) - 0x2);
+        call.leave(v0, static_cast<int64_t>(wide(numSegments)) < static_cast<int64_t>(v0Value));
+        call.leave(s2, static_cast<uint32_t>(v0Value) - 0x2);
         if (call.reg64(v0) == 0)
             goto prune;
     }
@@ -3104,7 +3106,7 @@ prune:
             const uint32_t s4Value = call.reg(a1) + 2;
             as<HighwayDirectorUpdate2Frame>(call.sp())->clockBase = clockBase3;
             const uint32_t fpValue = call.sp() + offsetof(HighwayDirectorUpdate2Frame, carMask);
-            const uint64_t s0Value = call.reg64(s0);
+            const uint64_t s0Value = 0ull;
             call.leave(v0, lastSegmentBase4);
             call.leave(v1, clockBase3);
             call.leave64(a1, s0Value);
@@ -3455,7 +3457,7 @@ sameSegment:
     if (call.reg64(v0) == 0)
     {
         {
-            const uint32_t v0Value27 = call.reg(v1) + 1;
+            const uint32_t v0Value27 = v1Value10 + 1;
             v0Value28 = static_cast<int64_t>(wide(v0Value27)) < static_cast<int64_t>(call.reg64(a0));
             call.leave(v0, v0Value28);
         }

@@ -330,7 +330,7 @@ checkBoss:
         sdata->hitAmplitude = f[0];
         f[0] = call.read<uint32_t>(0x4f7ea0); // 0.05f
         call.leave(v1, 0x500000);
-        if (call.reg64(a0) == call.reg64(v0))
+        if (call.reg64(a0) == 2ull)
         {
             f[0] = call.read<uint32_t>(0x4f7ea4); // 0.01f
         }
@@ -338,7 +338,7 @@ checkBoss:
             sdata->amplitude = f[0];
             // listCLUTstates;
             sdata->restAmplitude = f[0];
-            const uint32_t v1Value2 = call.reg(v1) - 0x3c50;
+            const uint32_t v1Value2 = 0x500000u - 0x3c50;
             call.leave(v0, sym::listCLUTstates.address);
             call.leave(v1, v1Value2);
             call.leave(a0, 0xf);
@@ -995,7 +995,7 @@ otherBoss:
     }
     if (wide(state8) != 2ull)
     {
-        call.leave(v0, call.reg64(v1) < 0x3ull);
+        call.leave(v0, wide(state8) < 0x3ull);
         {
             const bool c = call.reg64(v0) == 0;
             call.leave(v0, 7);
@@ -1003,7 +1003,7 @@ otherBoss:
             {
                 call.leave(v0, sdata->bossShieldModelSwitch);
                 // type: v0 hierswitch
-                if (call.reg64(v1) == 0)
+                if (wide(state8) == 0)
                     goto arcs;
                 as<hierswitch>(call.reg(v0))->selected = 0;
                 goto hitClut;

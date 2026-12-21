@@ -309,7 +309,7 @@ section2:
     {
         {
             f[0] = 0x43480000u;
-            const uint32_t v1Value9 = call.reg(t5) + 0xa4;
+            const uint32_t v1Value9 = t5Value + 0xa4;
             f[0] = bozo::fdiv(ctx, f[0], f[1]);
             call.leave(at, 0x43480000);
             call.leave(v1, v1Value9);
@@ -567,7 +567,7 @@ parts:
     if (static_cast<int64_t>(call.reg64(a3)) > 0)
     {
         call.leave(v0, 0x750000);
-        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(t0), call.reg(v1)));
+        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(t0), 0x50u));
         {
             const uint32_t v0Value2 = 0x750000u - 0x7808; // partWeight
             const uint64_t a3Value = call.reg64(a3);
@@ -1237,6 +1237,10 @@ TMB_WAITS(0x1fbd20);
 // native-instruction hook first; sceGsSyncPath(0, 0). s1 h then loadbarBuf, s2 w, s4 loadbarBuf's page, t4 loadbarBuf.
 TMB_ROUTINE(0x1fc2a8, "buildProgressBar__FUi", calls, none)
 {
+    uint32_t height2;
+    uint32_t t7Value;
+    uint32_t t8Value;
+    uint32_t width;
     uint32_t s0Value;
     uint32_t loadbarBuf5;
     uint32_t width2;
@@ -1318,21 +1322,21 @@ gotSize:
     }
 tag:
     {
-        const uint32_t width = as<BuildProgressBarFrame>(call.sp())->width;
+        width = as<BuildProgressBarFrame>(call.sp())->width;
         const uint32_t a0Value = call.reg(t9) + 1;
         const uint32_t centreX = as<BuildProgressBarFrame>(call.sp())->centreX;
         const uint64_t a0Value2 = wide(a0Value) | 0x8000ull;
         const uint32_t v1Value2 = static_cast<uint32_t>(static_cast<int32_t>(width) >> 1);
-        const uint32_t height2 = as<BuildProgressBarFrame>(call.sp())->height;
+        height2 = as<BuildProgressBarFrame>(call.sp())->height;
         const uint32_t v0Value2 = kSpriteTag;
         const uint64_t v0Value3 = wide(v0Value2) << 46;
         const uint64_t v0Value4 = a0Value2 | v0Value3;
         const uint32_t centreY = as<BuildProgressBarFrame>(call.sp())->centreY;
-        const uint32_t t7Value = centreX - v1Value2;
+        t7Value = centreX - v1Value2;
         const uint32_t a0Value3 = static_cast<uint32_t>(static_cast<int32_t>(height2) >> 1);
         const uint32_t v1Value3 = kSpriteRegs;
         call.write<uint64_t>(0x4e0000u - 0x11d0, v0Value4); // loadbarBuf
-        const uint32_t t8Value = centreY - a0Value3;
+        t8Value = centreY - a0Value3;
         as<LoadbarBuf>(sym::loadbarBuf.address)->gifRegs = wide(v1Value3);
         call.leave64(v0, v0Value4);
         call.leave(v1, v1Value3);
@@ -1356,9 +1360,9 @@ tag:
             element<&GameData::loadbarBuf>(v1Value4 - 0x10).colorB = 0x10u;
             element<&GameData::loadbarBuf>(v1Value4 - 0x10).colorG = 6u;
             const uint32_t a3Value = call.reg(t4) + 0x20;
-            const uint32_t a1Value = call.reg(t7) + call.reg(s2);
+            const uint32_t a1Value = t7Value + width;
             element<&GameData::loadbarBuf>(a3Value - 0x20).barWidth = 0;
-            const uint32_t a2Value = call.reg(t8) + call.reg(s1);
+            const uint32_t a2Value = t8Value + height2;
             const uint32_t a1Value2 = a1Value << 4;
             const uint32_t a0Value4 = call.reg(t4) + 0x30;
             element<&GameData::loadbarBuf>(call.reg(t4)).corner1X = a1Value2;
@@ -1366,9 +1370,9 @@ tag:
             const uint32_t a2Value2 = a2Value << 4;
             element<&GameData::loadbarBuf>(a0Value4 - 0x30).corner1Z = static_cast<uint32_t>(t0Value);
             element<&GameData::loadbarBuf>(a0Value4 - 0x30).corner1Y = a2Value2;
-            const uint32_t t6Value = call.reg(t7) << 4;
+            const uint32_t t6Value = t7Value << 4;
             element<&GameData::loadbarBuf>(a0Value4 - 0x30).corner1W = 0;
-            const uint32_t t5Value = call.reg(t8) << 4;
+            const uint32_t t5Value = t8Value << 4;
             element<&GameData::loadbarBuf>(call.reg(t4)).corner0X = t6Value;
             element<&GameData::loadbarBuf>(a3Value - 0x20).corner0Y = t5Value;
             element<&GameData::loadbarBuf>(a3Value - 0x20).corner0Z = static_cast<uint32_t>(t0Value);

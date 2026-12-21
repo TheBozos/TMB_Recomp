@@ -1283,7 +1283,7 @@ objectProgram:
     if (a0Value11 != 0)
     {
         call.leave(a0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
-        call.leave(v0, call.reg(v0) + 0x90);
+        call.leave(v0, 0u + 0x90);
         goto mscal;
     }
 matrixedNotBit40:
@@ -1297,7 +1297,7 @@ matrixedNotBit40:
         if (!c)
         {
             call.leave(a0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
-            call.leave(v0, call.reg(v0) + 0x70);
+            call.leave(v0, 0u + 0x70);
             goto mscal;
         }
     }
@@ -1351,7 +1351,7 @@ plainProgram:
     if (a0Value13 != 0)
     {
         call.leave(a0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
-        call.leave(v0, call.reg(v0) + 0x1db8);
+        call.leave(v0, 0u + 0x1db8);
     }
     else
     {
@@ -1367,7 +1367,7 @@ plainProgram:
         if (a0Value14 == v1Value20)
         {
             call.leave(a0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
-            call.leave(v0, call.reg(v0) + 0x3270);
+            call.leave(v0, 0u + 0x3270);
             goto mscal;
         }
     plainBit38:
@@ -1380,7 +1380,7 @@ plainProgram:
             if (!c)
             {
                 call.leave(a0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
-                call.leave(v0, call.reg(v0) + 0x3000);
+                call.leave(v0, 0u + 0x3000);
                 goto mscal;
             }
         }
@@ -1402,7 +1402,7 @@ plainProgram:
                 if (!c)
                 {
                     call.leave(a0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
-                    call.leave(v0, call.reg(v0) + 0xd48);
+                    call.leave(v0, 0u + 0xd48);
                     goto mscal;
                 }
             }
@@ -1431,7 +1431,7 @@ plainProgram:
         if (call.reg64(s3) != 0)
         {
             call.leave(a0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
-            call.leave(v0, call.reg(v0) + 0x1700);
+            call.leave(v0, 0u + 0x1700);
             goto mscal;
         }
     plainBit40:
@@ -1445,7 +1445,7 @@ plainProgram:
             if (!c)
             {
                 call.leave(a0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
-                call.leave(v0, call.reg(v0) + 0xce8);
+                call.leave(v0, 0u + 0xce8);
                 goto mscal;
             }
         }

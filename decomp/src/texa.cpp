@@ -132,7 +132,7 @@ TMB_ROUTINE(0x1fb9f0, "texmActivateTextureAsm", calls, none)
     if (0x1b00000ull != t4Value)
     {
         call.leave(t7, 0x2400000);
-        if (call.reg64(t6) == call.reg64(t4))
+        if (0x2c00000ull == t4Value)
             goto skip;
         call.leave(t1, call.reg(a0) << 4);
         if (call.reg64(t7) != call.reg64(t4))
@@ -552,7 +552,7 @@ slotFound:
     }
     if (textureId != 0)
     {
-        const uint32_t a3Value2 = call.reg(a3) << 4;
+        const uint32_t a3Value2 = static_cast<uint32_t>(textureId) << 4;
         const uint32_t texInfo = a3Value2 + sym::texInfo.address;
         const uint32_t vramFlags = as<TexInfo>(texInfo)->vramFlags;
         const uint64_t vramFlags3 = wide(vramFlags) & 0x7fffull;

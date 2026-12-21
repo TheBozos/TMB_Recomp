@@ -382,6 +382,7 @@ body of a `for` without braces): v65's first run missed that in `uiFlashButtonLe
 | saved, frame reloads | 370 more saved registers (1,039 in all) | v63 |
 | structure, `if` | 2,850 skipping gotos as `if` blocks, 1,530 labels gone | v64 |
 | structure, `else`, loops | 1,709 more `if`s, 1,664 `if`/`else`, 547 loops, 1,819 labels gone; non-resume gotos about 20.9k to 13.9k | v65 |
+| forward, deadregs, results, rename again | 2,016 reads named past the labels the structure removed; 68 call results (`lightVolWeight = call.reg(v0)` at the resume); 73 renames | v66 |
 
 ## Done
 

@@ -1365,7 +1365,7 @@ groundBounded:
         call.leave(v0, 0x49c);
         if (!c)
         {
-            as<BurnMan>(self)->fields = call.reg(v0);
+            as<BurnMan>(self)->fields = 0x49cu;
         }
     }
 lift:

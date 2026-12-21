@@ -405,7 +405,7 @@ afterMathfAddVector2:
         call.leave(s4, 0x480000);
         call.leave(s2, call.sp() + offsetof(ThunderstormUpdateFrame, targetX));
         call.leave(s6, 0x480000);
-        call.leave(v1, call.reg(s0) << 2);
+        call.leave(v1, 0u << 2);
         while (true)
         {
     nextTarget:

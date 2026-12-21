@@ -472,6 +472,7 @@ TMB_RESUMES(0x1c36f8, 0x1c3764u, 0x1c37a8u, 0x1c37b0u);
 // their page (0x230000).
 TMB_ROUTINE(0x1c3850, "fogUpdate__Fi", calls, none)
 {
+    uint32_t a3Value;
     uint32_t fogBackgroundColorIsSlaved;
     uint32_t s_fogVolChanged2;
     uint64_t v1Value6;
@@ -565,7 +566,7 @@ clear:
     if (bozo::fcond(ctx))
         goto done;
     {
-        const uint32_t a3Value = call.reg(a2) + sym::s_fogVolBlend.address;
+        a3Value = call.reg(a2) + sym::s_fogVolBlend.address;
         f[20] = 0x3f800000u;
         f[2] = element<&GameBss::s_fogVolBlend>(a3Value);
         const uint32_t a1Value = call.reg(a2) + sym::s_fogVolColorB.address;
@@ -621,8 +622,8 @@ clear:
     call.leave(v0, 1);
     if (bozo::fcond(ctx))
     {
-        element<&GameBss::s_fogVolBlend>(call.reg(a3)) = f[10];
-        element<&GameBss::s_fogVolChanged>(call.reg(t0)) = call.reg(v0);
+        element<&GameBss::s_fogVolBlend>(a3Value) = f[10];
+        element<&GameBss::s_fogVolChanged>(call.reg(t0)) = 1u;
     }
 calc:
     call.leave(a0, sym::fogFA);
@@ -722,7 +723,7 @@ clip:
     }
     if (static_cast<int64_t>(v1Value6) >= 0)
     {
-        f[2] = call.reg(v1);
+        f[2] = static_cast<uint32_t>(v1Value6);
         f[2] = bozo::ps2f::fromInt(f[2]);
     }
     else

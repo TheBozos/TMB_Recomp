@@ -619,7 +619,7 @@ afterNextBit2:
     {
         call.leave(v0, 0x58);
         call.leave(a0, 0x4f0000);
-        if (call.reg64(t0) == 0x58ull)
+        if (wide(profile_and_level_indication) == 0x58ull)
             goto afterError2;
         call.leave(a0, call.reg(a0) + 0x4b18);
         if (call.callGuest(8, kError, kAfterError2)) return;
@@ -859,6 +859,8 @@ TMB_RESUMES(0x2095c0, 0x2095e8u, 0x209638u, 0x209644u, 0x209678u, 0x209688u, 0x2
 // t3 mp, fp mp's +0x40, t4 o_isMpeg2, s6/s7 0x4e0000, s0..s5 the reference images.
 TMB_ROUTINE(0x209718, "_initSeq", calls, none)
 {
+    uint32_t t4Value;
+    uint32_t v1Value;
     uint32_t a1Value;
     uint32_t a2Value;
     uint32_t isMpeg2;
@@ -918,7 +920,7 @@ TMB_ROUTINE(0x209718, "_initSeq", calls, none)
             // type: sceMpeg SceMpeg
             const uint32_t sys = as<SceMpeg>(static_cast<uint32_t>(sceMpeg))->sys;
             const uint64_t t3Value = sceMpeg;
-            const uint32_t t4Value = isMpeg2;
+            t4Value = isMpeg2;
             sceMpegSys = sys;
             call.leave(v0, 0x4e0000);
             call.leave64(t3, t3Value);
@@ -961,7 +963,7 @@ TMB_ROUTINE(0x209718, "_initSeq", calls, none)
         call.leave(a1, 0x4e0000);
         call.leave(a2, sym::o_heightMB.address);
     }
-    if (call.reg64(t4) != 0)
+    if (wide(t4Value) != 0)
     {
         {
             progressive_sequence = fieldAt<&GameData::progressive_sequence>(0x4e0000u + 0x2208);
@@ -1000,7 +1002,7 @@ storeHeight:
         // type: t3 SceMpeg
         width = as<SceMpeg>(call.reg(t3))->width;
         a2Value = widthMB << 4;
-        const uint32_t v1Value = heightMB << 4;
+        v1Value = heightMB << 4;
         fieldAt<&GameData::picWidth>(0x4e0000u + 0x21cc) = a2Value;
         // o_picWidth;
         fieldAt<&GameData::picHeight>(0x4e0000u + 0x21d0) = v1Value;
@@ -1016,7 +1018,7 @@ storeHeight:
         // type: t3 SceMpeg
         call.leave(v0, as<SceMpeg>(call.reg(t3))->height);
         call.leave64(ra, as<_initSeqFrame>(call.sp())->savedRa);
-        if (call.reg64(v1) == call.reg64(v0))
+        if (wide(v1Value) == call.reg64(v0))
             goto sameSize;
     }
     call.leave(s0, 0x180);

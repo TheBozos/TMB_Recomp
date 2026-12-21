@@ -595,6 +595,7 @@ TMB_WAITS(0x1c2480);
 // otherwise. s0 0x4a0000 (globalTimeString's upper half).
 TMB_ROUTINE(0x1c36a0, "fileGetTimeString__Fv", calls, v0)
 {
+    uint64_t sceCdReadClock;
     enum
     {
         v0 = 2, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, sp = 29, ra = 31
@@ -613,8 +614,9 @@ TMB_ROUTINE(0x1c36a0, "fileGetTimeString__Fv", calls, v0)
             return;
         [[fallthrough]];
     case kRead:
+        sceCdReadClock = call.reg64(v0);
         call.leave(s0, 0x4a0000);
-        if (call.reg64(v0) != 0)
+        if (sceCdReadClock != 0)
         {
             const uint32_t clock = call.sp();
             call.leave(a1, kFormat);
@@ -806,6 +808,7 @@ TMB_RESUMES(0x1c2a78, 0x1c2a90u, 0x1c2ad0u);
 // s2 the refused tries, s3 bytes + 0x7ff, s4 the bytes, s5 the start lsn.
 TMB_ROUTINE(0x1c2318, "fileReads__FPcPvUi", calls, none)
 {
+    uint32_t cdFileSize;
     uint32_t v0Value2;
     enum
     {
@@ -877,7 +880,7 @@ notFoundPrinted:
     goto done;
 found:
     {
-        const uint32_t cdFileSize = as<FileReadsFrame>(call.sp())->cdFileSize;
+        cdFileSize = as<FileReadsFrame>(call.sp())->cdFileSize;
         const uint32_t v0Value = call.reg(v0) << 19;
         v0Value2 = wide(v0Value) < wide(cdFileSize);
         call.leave(v0, v0Value2);
@@ -887,7 +890,7 @@ found:
     if (wide(v0Value2) == 0)
     {
         const uint32_t v0Value3 = call.reg(s0) << 19;
-        const uint32_t s4Value = call.reg(v1) - v0Value3;
+        const uint32_t s4Value = cdFileSize - v0Value3;
         call.leave(s4, s4Value);
     }
     {
@@ -2003,6 +2006,7 @@ TMB_RESUMES(0x1c3148, 0x1c31b8u, 0x1c3210u, 0x1c3224u, 0x1c3260u, 0x1c3288u, 0x1
 // t2/t4 shortFileName.126, t1 '.', t3 backslash.
 TMB_ROUTINE(0x1c35c0, "fileTrimPath__FPc", calls, none)
 {
+    uint32_t a2Value;
     uint64_t v0Value2;
     uint64_t v0Value5;
     uint64_t v1Value;
@@ -2067,7 +2071,7 @@ clear:
     }
     {
         const uint32_t a3Value2 = call.reg(a3) + 1;
-        const uint32_t a2Value = call.reg(a0) + a3Value2;
+        a2Value = call.reg(a0) + a3Value2;
         v0Value2 = static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(a2Value)));
         call.leave64(v0, v0Value2);
         call.leave(v1, 0x2e);
@@ -2080,7 +2084,7 @@ clear:
     {
         {
             // shortFileName_126;
-            const uint64_t v0Value3 = static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a1))));
+            const uint64_t v0Value3 = static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(a2Value)));
             call.leave64(v0, v0Value3);
             call.leave(t1, 0x2e);
             call.leave(t2, sym::shortFileName_126.address);
@@ -2136,6 +2140,8 @@ TMB_RESUMES(0x1c35c0, 0x1c35d0u, 0x1c3600u, 0x1c3650u);
 // then 0x80 more is added. a2 fileStatus, a3 the list.
 TMB_ROUTINE(0x1c28a0, "fileAddNgpFile__FPci", leaf, none)
 {
+    uint32_t fileStatus9;
+    uint32_t offset2;
     uint64_t a0Value3;
     enum
     {
@@ -2173,8 +2179,8 @@ TMB_ROUTINE(0x1c28a0, "fileAddNgpFile__FPci", leaf, none)
         as<FileStatus>(fileStatus)->offset = offset4;
         const uint64_t fileStatus4 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(element<&GameData::fileStatus>(sym::fileStatus.address + 0x74).lowByte)));
         const uint32_t v1Value7 = static_cast<uint32_t>(fileStatus4) << 2;
-        const uint32_t fileStatus9 = v1Value7 + (sym::fileStatus.address + 0x3c);
-        const uint32_t offset2 = as<FileStatus>(fileStatus9)->offset;
+        fileStatus9 = v1Value7 + (sym::fileStatus.address + 0x3c);
+        offset2 = as<FileStatus>(fileStatus9)->offset;
         a0Value3 = wide(offset2) & 0x7full;
         call.leave(v0, 0x80);
         call.leave(v1, fileStatus9);
@@ -2185,11 +2191,11 @@ TMB_ROUTINE(0x1c28a0, "fileAddNgpFile__FPci", leaf, none)
     }
     if (a0Value3 != 0)
     {
-        const uint32_t v0Value3 = call.reg(v0) - call.reg(a0);
+        const uint32_t v0Value3 = 0x80u - static_cast<uint32_t>(a0Value3);
         const uint32_t v0Value4 = v0Value3 << 24;
         const uint32_t v0Value5 = static_cast<uint32_t>(static_cast<int32_t>(v0Value4) >> 24);
-        const uint32_t offset5 = call.reg(a1) + v0Value5;
-        as<FileStatus>(call.reg(v1))->offset = offset5;
+        const uint32_t offset5 = offset2 + v0Value5;
+        as<FileStatus>(fileStatus9)->offset = offset5;
         const uint64_t fileStatus5 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(element<&GameData::fileStatus>(call.reg(a2) + 0x74).lowByte)));
         const uint32_t v1Value9 = static_cast<uint32_t>(fileStatus5) << 2;
         const uint32_t fileStatus6 = v1Value9 + call.reg(a3);
@@ -2210,6 +2216,7 @@ TMB_PORT_ORIGINAL(0x1c28a0);
 // (the next multiple of 0x80, plus 0x80) when not a multiple of 0x80.
 TMB_ROUTINE(0x1c2b18, "fileOnlyNgpFile__FPci", leaf, none)
 {
+    uint32_t offset2;
     uint64_t a1Value;
     enum
     {
@@ -2229,7 +2236,7 @@ TMB_ROUTINE(0x1c2b18, "fileOnlyNgpFile__FPci", leaf, none)
         return;
     }
     {
-        const uint32_t offset2 = call.reg(a0) + call.reg(a1);
+        offset2 = call.reg(a0) + call.reg(a1);
         a1Value = wide(offset2) & 0x7full;
         as<FileStatus>(sym::fileStatus.address + 0x3c)->offset = call.reg(a0);
         element<&GameData::fileStatus>(sym::fileStatus.address + 0x74).lowByte = std::bit_cast<int8_t>(static_cast<uint8_t>(1u));
@@ -2241,10 +2248,10 @@ TMB_ROUTINE(0x1c2b18, "fileOnlyNgpFile__FPci", leaf, none)
     }
     if (a1Value != 0)
     {
-        const uint32_t v0Value = 0x80u - call.reg(a1);
+        const uint32_t v0Value = 0x80u - static_cast<uint32_t>(a1Value);
         const uint32_t v0Value2 = v0Value << 24;
         const uint32_t v0Value3 = static_cast<uint32_t>(static_cast<int32_t>(v0Value2) >> 24);
-        const uint32_t v0Value4 = call.reg(v1) + v0Value3;
+        const uint32_t v0Value4 = offset2 + v0Value3;
         const uint32_t offset = v0Value4 + 0x80;
         as<FileStatus>(call.reg(a2) + 0x40)->offset = offset;
         call.leave(v0, offset);
@@ -2261,6 +2268,8 @@ TMB_PORT_ORIGINAL(0x1c2b18);
 // then 0x70 more is added. a2 fileStatus.
 TMB_ROUTINE(0x1c2940, "fileAddTexFile__FPci", leaf, none)
 {
+    uint32_t fileStatus9;
+    uint32_t offset2;
     uint64_t a0Value3;
     enum
     {
@@ -2298,8 +2307,8 @@ TMB_ROUTINE(0x1c2940, "fileAddTexFile__FPci", leaf, none)
         as<FileStatus>(fileStatus)->offset = offset4;
         const uint64_t fileStatus4 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(element<&GameData::fileStatus>(sym::fileStatus.address + 0x38).lowByte)));
         const uint32_t v1Value7 = static_cast<uint32_t>(fileStatus4) << 2;
-        const uint32_t fileStatus9 = v1Value7 + sym::fileStatus.address;
-        const uint32_t offset2 = as<FileStatus>(fileStatus9)->offset;
+        fileStatus9 = v1Value7 + sym::fileStatus.address;
+        offset2 = as<FileStatus>(fileStatus9)->offset;
         a0Value3 = wide(offset2) & 0x7full;
         call.leave(v0, 0x80);
         call.leave(v1, fileStatus9);
@@ -2309,11 +2318,11 @@ TMB_ROUTINE(0x1c2940, "fileAddTexFile__FPci", leaf, none)
     }
     if (a0Value3 != 0)
     {
-        const uint32_t v0Value3 = call.reg(v0) - call.reg(a0);
+        const uint32_t v0Value3 = 0x80u - static_cast<uint32_t>(a0Value3);
         const uint32_t v0Value4 = v0Value3 << 24;
         const uint32_t v0Value5 = static_cast<uint32_t>(static_cast<int32_t>(v0Value4) >> 24);
-        const uint32_t offset5 = call.reg(a1) + v0Value5;
-        as<FileStatus>(call.reg(v1))->offset = offset5;
+        const uint32_t offset5 = offset2 + v0Value5;
+        as<FileStatus>(fileStatus9)->offset = offset5;
         const uint64_t fileStatus5 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(element<&GameData::fileStatus>(call.reg(a2) + 0x38).lowByte)));
         const uint32_t v1Value9 = static_cast<uint32_t>(fileStatus5) << 2;
         const uint32_t fileStatus6 = v1Value9 + call.reg(a2);
@@ -2334,6 +2343,7 @@ TMB_PORT_ORIGINAL(0x1c2940);
 // (the next multiple of 0x80, plus 0x70) when not a multiple of 0x80.
 TMB_ROUTINE(0x1c2b60, "fileOnlyTexFile__FPci", leaf, none)
 {
+    uint32_t offset;
     uint64_t a2Value;
     enum
     {
@@ -2353,7 +2363,7 @@ TMB_ROUTINE(0x1c2b60, "fileOnlyTexFile__FPci", leaf, none)
         return;
     }
     {
-        const uint32_t offset = call.reg(a0) + call.reg(a1);
+        offset = call.reg(a0) + call.reg(a1);
         call.write<uint32_t>(0x4a0000u - 0xbf0, call.reg(a0)); // fileStatus
         a2Value = wide(offset) & 0x7full;
         element<&GameData::fileStatus>(sym::fileStatus.address + 0x38).lowByte = std::bit_cast<int8_t>(static_cast<uint8_t>(1u));
@@ -2366,10 +2376,10 @@ TMB_ROUTINE(0x1c2b60, "fileOnlyTexFile__FPci", leaf, none)
     }
     if (a2Value != 0)
     {
-        const uint32_t v0Value = 0x80u - call.reg(a2);
+        const uint32_t v0Value = 0x80u - static_cast<uint32_t>(a2Value);
         const uint32_t v0Value2 = v0Value << 24;
         const uint32_t v0Value3 = static_cast<uint32_t>(static_cast<int32_t>(v0Value2) >> 24);
-        const uint32_t v0Value4 = call.reg(a1) + v0Value3;
+        const uint32_t v0Value4 = offset + v0Value3;
         const uint32_t offset2 = v0Value4 + 0x70;
         as<FileStatus>(call.reg(a3) + 0x4)->offset = offset2;
         call.leave(v0, offset2);
@@ -2386,6 +2396,8 @@ TMB_PORT_ORIGINAL(0x1c2b60);
 // then 0x70 more is added. a2 fileStatus, a3 the list.
 TMB_ROUTINE(0x1c29d8, "fileAddResFile__FPci", leaf, none)
 {
+    uint32_t fileStatus9;
+    uint32_t offset2;
     uint64_t a0Value3;
     enum
     {
@@ -2423,8 +2435,8 @@ TMB_ROUTINE(0x1c29d8, "fileAddResFile__FPci", leaf, none)
         as<FileStatus>(fileStatus)->offset = offset4;
         const uint64_t fileStatus4 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(element<&GameData::fileStatus>(sym::fileStatus.address + 0xb0).lowByte)));
         const uint32_t v1Value7 = static_cast<uint32_t>(fileStatus4) << 2;
-        const uint32_t fileStatus9 = v1Value7 + (sym::fileStatus.address + 0x78);
-        const uint32_t offset2 = as<FileStatus>(fileStatus9)->offset;
+        fileStatus9 = v1Value7 + (sym::fileStatus.address + 0x78);
+        offset2 = as<FileStatus>(fileStatus9)->offset;
         a0Value3 = wide(offset2) & 0x7full;
         call.leave(v0, 0x80);
         call.leave(v1, fileStatus9);
@@ -2435,11 +2447,11 @@ TMB_ROUTINE(0x1c29d8, "fileAddResFile__FPci", leaf, none)
     }
     if (a0Value3 != 0)
     {
-        const uint32_t v0Value3 = call.reg(v0) - call.reg(a0);
+        const uint32_t v0Value3 = 0x80u - static_cast<uint32_t>(a0Value3);
         const uint32_t v0Value4 = v0Value3 << 24;
         const uint32_t v0Value5 = static_cast<uint32_t>(static_cast<int32_t>(v0Value4) >> 24);
-        const uint32_t offset5 = call.reg(a1) + v0Value5;
-        as<FileStatus>(call.reg(v1))->offset = offset5;
+        const uint32_t offset5 = offset2 + v0Value5;
+        as<FileStatus>(fileStatus9)->offset = offset5;
         const uint64_t fileStatus5 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(element<&GameData::fileStatus>(call.reg(a2) + 0xb0).lowByte)));
         const uint32_t v1Value9 = static_cast<uint32_t>(fileStatus5) << 2;
         const uint32_t fileStatus6 = v1Value9 + call.reg(a3);
@@ -2460,6 +2472,7 @@ TMB_PORT_ORIGINAL(0x1c29d8);
 // (the next multiple of 0x80, plus 0x70) when not a multiple of 0x80.
 TMB_ROUTINE(0x1c2ba8, "fileOnlyResFile__FPci", leaf, none)
 {
+    uint32_t offset2;
     uint64_t a1Value;
     enum
     {
@@ -2479,7 +2492,7 @@ TMB_ROUTINE(0x1c2ba8, "fileOnlyResFile__FPci", leaf, none)
         return;
     }
     {
-        const uint32_t offset2 = call.reg(a0) + call.reg(a1);
+        offset2 = call.reg(a0) + call.reg(a1);
         a1Value = wide(offset2) & 0x7full;
         as<FileStatus>(sym::fileStatus.address + 0x78)->offset = call.reg(a0);
         element<&GameData::fileStatus>(sym::fileStatus.address + 0xb0).lowByte = std::bit_cast<int8_t>(static_cast<uint8_t>(1u));
@@ -2491,10 +2504,10 @@ TMB_ROUTINE(0x1c2ba8, "fileOnlyResFile__FPci", leaf, none)
     }
     if (a1Value != 0)
     {
-        const uint32_t v0Value = 0x80u - call.reg(a1);
+        const uint32_t v0Value = 0x80u - static_cast<uint32_t>(a1Value);
         const uint32_t v0Value2 = v0Value << 24;
         const uint32_t v0Value3 = static_cast<uint32_t>(static_cast<int32_t>(v0Value2) >> 24);
-        const uint32_t v0Value4 = call.reg(v1) + v0Value3;
+        const uint32_t v0Value4 = offset2 + v0Value3;
         const uint32_t offset = v0Value4 + 0x70;
         as<FileStatus>(call.reg(a2) + 0x7c)->offset = offset;
         call.leave(v0, offset);

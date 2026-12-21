@@ -1052,6 +1052,7 @@ TMB_WAITS(0x12ba78);
 // same way, between 5 and 8 the same chance to turn off. Every set is a tail jump to hierSetSwitch. s0 this.
 TMB_ROUTINE(0x12bc00, "highwayFodderSetHeadlights__7Vehicle", calls, none)
 {
+    uint64_t todActive;
     using namespace drs_fodder;
     enum : uint32_t
     {
@@ -1097,7 +1098,8 @@ TMB_ROUTINE(0x12bc00, "highwayFodderSetHeadlights__7Vehicle", calls, none)
             return;
         [[fallthrough]];
     case kActive:
-        if (call.reg64(v0) == 0)
+        todActive = call.reg64(v0);
+        if (todActive == 0)
             return close();
         if (call.callGuest(8, kTodGetCurrentTOD, kTimed))
             return;

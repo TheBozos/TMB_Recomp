@@ -936,6 +936,8 @@ TMB_WAITS(0x111a70);
 // (playDestructibleSound(body position, 0, mathfRand(0, 20) + 3, 0xfa, 0x578)). s0 this; f20 15, f21 8, f22 0.
 TMB_ROUTINE(0x111c50, "UpdateDeath__9FinalBoss", calls, none)
 {
+    uint64_t rand;
+    uint32_t randResult;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, ra = 31
@@ -1058,8 +1060,9 @@ TMB_ROUTINE(0x111c50, "UpdateDeath__9FinalBoss", calls, none)
             return;
         [[fallthrough]];
     case kDiced:
+        rand = call.reg64(v0);
         call.leave64(ra, as<FinalBossUpdateDeathFrame>(call.sp())->savedRa);
-        if (call.reg64(v0) != 0)
+        if (rand != 0)
             return finish();
         bounds(0xc2820000, 0x42820000); // -65, 65
         call.leave(at, 0x41000000);
@@ -1151,8 +1154,9 @@ TMB_ROUTINE(0x111c50, "UpdateDeath__9FinalBoss", calls, none)
             return;
         [[fallthrough]];
     case kSoundDiced:
+        randResult = call.reg(v0);
         call.move(a0, s0);
-        call.leave(a2, call.reg(v0) + 3);
+        call.leave(a2, randResult + 3);
         call.leave(a1, 0);
         call.leave(a3, 0xfa);
         call.leave(t0, 0x578);
@@ -2741,6 +2745,9 @@ TMB_WAITS(0x10f288);
 // sp+0xb0..sp+0xc0.
 TMB_ROUTINE(0x10f7c0, "UpdateBoss__9FinalBoss", calls, none)
 {
+    uint32_t a1Value34;
+    uint32_t cs23;
+    uint32_t hierCsPool14;
     uint32_t a0Value3;
     uint64_t dead;
     uint32_t updateBossJumps;
@@ -3653,7 +3660,7 @@ afterMathfManhatDist2D2:
     if (bozo::fcond(ctx))
     {
         f[0] = call.read<uint32_t>(0x4f74d4); // 0.0001f
-        as<FinalBoss>(finalBossSaved)->state = call.reg(v0);
+        as<FinalBoss>(finalBossSaved)->state = 4u;
         call.leave(a0, finalBossSaved + 0xa08);
         call.write<uint32_t>(finalBossSaved + 0x94, f[0]);
         call.leave(a1, 1);
@@ -3831,7 +3838,7 @@ afterMathfRotationFromPointToPoint1:
             const uint32_t hierCsPool11 = as<FinalBoss>(finalBossSaved)->cs;
             // type: hierCsPool11 HierCsPool
             const uint32_t game = sdata->game;
-            const uint64_t a0Value12 = call.reg64(a0) | 0xc20ull;
+            const uint64_t a0Value12 = 0x190000ull | 0xc20ull;
             const uint32_t hierhead2 = as<HierCsPool>(hierCsPool11)->epNode;
             // type: hierhead2 hierhead
             const uint64_t s0Value11 = call.reg64(s0);
@@ -3957,7 +3964,7 @@ afterSmoothEasyIn13:
     if (call.callGuest(8, kUpdateTrans, kAfterUpdateTrans4)) return;
 afterUpdateTrans4:
     {
-        const uint32_t hierCsPool14 = as<FinalBoss>(finalBossSaved)->cs;
+        hierCsPool14 = as<FinalBoss>(finalBossSaved)->cs;
         // type: hierCsPool14 HierCsPool
         f[13] = 0x43610000u;
         f[0] = as<HierCsPool>(hierCsPool14)->positionZ;
@@ -3974,7 +3981,7 @@ afterUpdateTrans4:
         as<FinalBoss>(finalBossSaved)->climbSpeed = f[21];
         f[14] = call.read<uint32_t>(0x4f7510); // 0.08f
         f[15] = call.read<uint32_t>(0x4f7514); // 0.001f
-        f[12] = as<HierCsPool>(call.reg(v1))->positionZ;
+        f[12] = as<HierCsPool>(hierCsPool14)->positionZ;
         if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn14)) return;
     afterSmoothEasyIn14:
         {
@@ -4071,7 +4078,7 @@ state4Part3:
                 const uint32_t hierCsPool16 = as<FinalBoss>(finalBossSaved)->cs;
                 // type: hierCsPool16 HierCsPool
                 const uint32_t game2 = sdata->game;
-                const uint64_t a0Value18 = call.reg64(a0) | 0xc20ull;
+                const uint64_t a0Value18 = 0x190000ull | 0xc20ull;
                 const uint32_t hierhead3 = as<HierCsPool>(hierCsPool16)->epNode;
                 // type: hierhead3 hierhead
                 const uint32_t a0Value19 = game2 + static_cast<uint32_t>(a0Value18);
@@ -4483,7 +4490,7 @@ afterMathfRotationFromPointToPoint4:
             const uint32_t hierCsPool20 = as<FinalBoss>(finalBossSaved)->cs;
             // type: hierCsPool20 HierCsPool
             const uint32_t game5 = sdata->game;
-            const uint64_t a0Value27 = call.reg64(a0) | 0xc20ull;
+            const uint64_t a0Value27 = 0x190000ull | 0xc20ull;
             const uint32_t hierhead6 = as<HierCsPool>(hierCsPool20)->epNode;
             // type: hierhead6 hierhead
             const uint64_t s0Value30 = call.reg64(s0);
@@ -4733,7 +4740,7 @@ afterUpdateRot7:
     if (call.callGuest(8, kUpdateTrans, kAfterUpdateTrans6)) return;
 afterUpdateTrans6:
     {
-        const uint32_t cs23 = as<FinalBoss>(finalBossSaved)->cs;
+        cs23 = as<FinalBoss>(finalBossSaved)->cs;
         f[1] = 0x43700000u;
         f[0] = std::bit_cast<uint32_t>(as<FVector>(cs23 + 0x10)->z);
         call.leave(at, 0x43700000);
@@ -4747,7 +4754,7 @@ afterUpdateTrans6:
     else
     {
         as<FinalBoss>(finalBossSaved)->climbSpeed = 0;
-        as<FVector>(call.reg(v1) + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
+        as<FVector>(cs23 + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
         call.leave(v0, call.read<uint32_t>(finalBossSaved + 0x28));
     }
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
@@ -4835,7 +4842,7 @@ state6Part7:
                 const uint32_t hierCsPool24 = as<FinalBoss>(finalBossSaved)->cs;
                 // type: hierCsPool24 HierCsPool
                 const uint32_t game6 = sdata->game;
-                const uint64_t a0Value35 = call.reg64(a0) | 0xc20ull;
+                const uint64_t a0Value35 = 0x190000ull | 0xc20ull;
                 const uint32_t hierhead7 = as<HierCsPool>(hierCsPool24)->epNode;
                 // type: hierhead7 hierhead
                 const uint32_t a0Value36 = game6 + static_cast<uint32_t>(a0Value35);
@@ -4904,7 +4911,7 @@ afterMathfRand11:
                 const uint32_t hierCsPool25 = as<FinalBoss>(finalBossSaved)->cs;
                 // type: hierCsPool25 HierCsPool
                 const uint32_t game7 = sdata->game;
-                const uint64_t a0Value38 = call.reg64(a0) | 0xc20ull;
+                const uint64_t a0Value38 = 0x190000ull | 0xc20ull;
                 const uint32_t hierhead8 = as<HierCsPool>(hierCsPool25)->epNode;
                 // type: hierhead8 hierhead
                 const uint64_t s0Value38 = call.reg64(s0);
@@ -5375,7 +5382,7 @@ afterMathfRand16:
                 const uint32_t hierCsPool30 = as<FinalBoss>(finalBossSaved)->cs;
                 // type: hierCsPool30 HierCsPool
                 const uint32_t game10 = sdata->game;
-                const uint64_t a0Value51 = call.reg64(a0) | 0xc20ull;
+                const uint64_t a0Value51 = 0x190000ull | 0xc20ull;
                 const uint32_t hierhead11 = as<HierCsPool>(hierCsPool30)->epNode;
                 // type: hierhead11 hierhead
                 const uint64_t s0Value52 = call.reg64(s0);
@@ -5578,7 +5585,7 @@ afterMathfAddVector12:
             const uint32_t hierCsPool32 = as<FinalBoss>(finalBossSaved)->cs;
             // type: hierCsPool32 HierCsPool
             const uint32_t game12 = sdata->game;
-            const uint64_t a0Value55 = call.reg64(a0) | 0xc20ull;
+            const uint64_t a0Value55 = 0x190000ull | 0xc20ull;
             const uint32_t hierhead13 = as<HierCsPool>(hierCsPool32)->epNode;
             // type: hierhead13 hierhead
             const uint64_t s0Value62 = call.reg64(s0);
@@ -5698,7 +5705,7 @@ afterUpdateTrans8:
             const uint32_t hierCsPool34 = as<FinalBoss>(finalBossSaved)->cs;
             // type: hierCsPool34 HierCsPool
             as<FinalBoss>(finalBossSaved)->rammed = 0;
-            as<HierCsPool>(hierCsPool34)->collideMe = call.reg(v1);
+            as<HierCsPool>(hierCsPool34)->collideMe = 1u;
             const uint32_t vehicle = as<FinalBoss>(finalBossSaved)->closestPlayer;
             // type: vehicle Vehicle
             const uint32_t fireFx = as<Vehicle>(vehicle)->fireFx;
@@ -5778,7 +5785,7 @@ afterCheckCollision:
 common:
     {
         const uint32_t cs40 = as<FinalBoss>(finalBossSaved)->cs;
-        const uint32_t a1Value34 = call.reg(a0) + 0x150000u;
+        a1Value34 = call.reg(a0) + 0x150000u;
         // type: a1Value34 TheGame 0x150000
         viewCount = element<&TheGame::camera>(a1Value34 - 0x3f30).viewCount;
         const uint32_t s5Value = cs40 + 0x10;
@@ -5791,7 +5798,7 @@ common:
     if (static_cast<int64_t>(wide(viewCount)) > 0)
     {
         {
-            const uint64_t a1Value35 = call.reg64(a1);
+            const uint64_t a1Value35 = wide(a1Value34);
             const uint64_t v0Value20 = 0x1a0000ull | 0xbe50ull;
             const uint32_t s0Value66 = call.reg(a0) + static_cast<uint32_t>(v0Value20);
             call.leave64(v0, v0Value20);
@@ -5873,7 +5880,7 @@ afterGetVehicleFromName2:
     {
         call.leave(v1, as<FinalBoss>(finalBossSaved)->phase);
         call.leave(a0, call.sp() + offsetof(FinalBossUpdateBossFrame, ramPosX));
-        if (call.reg64(v1) == call.reg64(v0))
+        if (call.reg64(v1) == 3ull)
             goto afterDriverSetDrivingMode2;
         {
             f[12] = 0x41000000u;
@@ -5936,7 +5943,7 @@ afterPlightSetPosition:
         {
             call.leave(v0, 0xb4);
             call.write<uint32_t>(finalBossSaved + 0x28, 0xb4u);
-            call.write<uint32_t>(finalBossSaved + 0x2c, call.reg(v1));
+            call.write<uint32_t>(finalBossSaved + 0x2c, 0x258u);
         }
     }
     call.leave64(ra, as<FinalBossUpdateBossFrame>(call.sp())->savedRa);

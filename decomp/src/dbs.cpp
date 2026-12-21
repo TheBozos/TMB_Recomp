@@ -360,7 +360,7 @@ afterRead:
         {
             const uint32_t v1Value = call.reg(s1) + 0x3f;
             v0Value6 = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(call.reg64(s1));
-            const uint64_t a0Value2 = call.reg64(a0);
+            const uint64_t a0Value2 = wide(pairCount);
             call.leave(v0, v0Value6);
             call.leave(v1, v1Value);
             call.leave64(a1, a0Value2);
@@ -600,7 +600,7 @@ afterBaseName:
         if (!c)
         {
             call.leave(a0, 0x4f0000);
-            if (call.reg64(v1) != call.reg64(v0))
+            if (call.reg64(v1) != 0x42ull)
                 goto badName;
         }
     }
@@ -666,7 +666,7 @@ afterRead:
     if (static_cast<int64_t>(call.reg64(v0)) < 0)
     {
         call.move(a1, s0);
-        call.leave(a0, call.reg(a0) + 0x2038);
+        call.leave(a0, 0x4f0000u + 0x2038);
         if (call.callGuest(8, kPrintf21d1c8, kAfterReportRead)) return;
     }
 afterReportRead:
@@ -873,7 +873,7 @@ textureWord:
     if (v1Value19 != 0x1b00000ull)
     {
         {
-            const bool c = call.reg64(v1) == call.reg64(v0);
+            const bool c = v1Value19 == 0x2c00000ull;
             call.leave(v0, 0x2400000);
             if (c)
                 goto resource;
@@ -1364,7 +1364,7 @@ opcode1:
     {
         {
             const uint32_t word3 = as<hiergroup>(call.reg(s2))->word;
-            const uint64_t v0Value12 = wide(word3) & call.reg64(v1);
+            const uint64_t v0Value12 = wide(word3) & 0xffffffffffffffc0ull;
             const uint64_t word11 = v0Value12 | 0x9ull;
             as<hiergroup>(call.reg(s2))->word = static_cast<uint32_t>(word11);
             call.leave64(v0, word11);
@@ -1616,7 +1616,7 @@ opcode17:
     if (static_cast<int64_t>(angleChannel0) >= 0)
     {
         const uint32_t channelValues = as<animCharInstance>(call.reg(a0) - 0x4)->channelValues;
-        const uint32_t v1Value13 = call.reg(v1) << 2;
+        const uint32_t v1Value13 = static_cast<uint32_t>(angleChannel0) << 2;
         const uint32_t animchannel2 = v1Value13 + channelValues;
         f[0] = std::bit_cast<uint32_t>(as<animchannel>(animchannel2)->value);
         as<animtransform>(call.reg(s2))->angle0 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));

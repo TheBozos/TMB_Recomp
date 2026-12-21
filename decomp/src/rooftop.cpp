@@ -150,6 +150,9 @@ TMB_WAITS(0x15ddc8);
 // eight arc handles are then updated (0x1e2670) with their clut offsets. f20..f22 saved at sp+0x140..sp+0x150.
 TMB_ROUTINE(0x15ca70, "RoofTopUpdate__Fv", calls, none)
 {
+    uint32_t a1Value4;
+    uint32_t s4Value;
+    uint32_t v1Value6;
     uint32_t a1Value;
     uint32_t a1Value2;
     uint32_t a1Value3;
@@ -2097,7 +2100,7 @@ afterRand1:
         {
             const uint64_t v0Value21 = call.reg64(v0) & 0xffull;
             v0Value22 = static_cast<int64_t>(v0Value21) < 16;
-            const uint32_t v1Value6 = call.reg(s2) + call.reg(s7);
+            v1Value6 = call.reg(s2) + call.reg(s7);
             call.leave(v0, v0Value22);
             call.leave(v1, v1Value6);
         }
@@ -2108,7 +2111,7 @@ afterRand1:
         }
         else
         {
-            call.write<uint8_t>(call.reg(v1), 0x40u);
+            call.write<uint8_t>(v1Value6, 0x40u);
         }
         {
             const uint32_t v0Value23 = call.reg(s0) << 1;
@@ -2193,11 +2196,11 @@ updateArc:
     {
         const uint64_t s2Value6 = call.reg64(v0) & 0x7ull;
         const uint32_t v0Value28 = static_cast<uint32_t>(s2Value6) << 2;
-        const uint32_t a1Value4 = static_cast<uint32_t>(s2Value6) + call.reg(s7);
+        a1Value4 = static_cast<uint32_t>(s2Value6) + call.reg(s7);
         const uint32_t v0Value29 = v0Value28 + call.reg(s3);
         handle2 = element<&GameBss::handle>(v0Value29);
         const uint32_t s0Value6 = call.reg(s0) + 1;
-        const uint32_t s4Value = call.reg(s4) + 0x20;
+        s4Value = call.reg(s4) + 0x20;
         call.leave(v0, v0Value29);
         call.leave(v1, handle2);
         call.leave(a0, handle2);
@@ -2212,9 +2215,9 @@ updateArc:
     if (wide(handle2) != call.reg64(s1))
     {
         {
-            const uint64_t a1Value5 = static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a1))));
+            const uint64_t a1Value5 = static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(a1Value4)));
             const uint32_t a1Value6 = static_cast<uint32_t>(a1Value5) << 2;
-            const uint32_t a1Value7 = call.reg(s4) + a1Value6;
+            const uint32_t a1Value7 = s4Value + a1Value6;
             call.leave(a1, a1Value7);
         }
         if (call.callGuest(8, kArcUpdate1e2670, kAfterArcUpdate)) return;

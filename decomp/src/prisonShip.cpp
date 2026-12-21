@@ -235,13 +235,13 @@ TMB_ROUTINE(0x159aa0, "prisonShipUpdate__Fv", calls, none)
     }
     if (static_cast<int64_t>(wide(v0Value3)) >= 0)
     {
-        f[7] = call.reg(v0);
+        f[7] = v0Value3;
         f[7] = bozo::ps2f::fromInt(f[7]);
         f[3] = bozo::fmul(ctx, f[7], f[7]);
     }
     else
     {
-        call.leave(v0, call.reg(v0) >> 1);
+        call.leave(v0, v0Value3 >> 1);
         f[7] = call.reg(v0);
         f[7] = bozo::ps2f::fromInt(f[7]);
         f[7] = bozo::fadd(ctx, f[7], f[7]);

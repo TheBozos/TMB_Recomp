@@ -156,6 +156,8 @@ TMB_RESUMES(0x136bc8, 0x136bf0u, 0x136c00u, 0x136c08u);
 // grimAirborne.
 TMB_ROUTINE(0x1368e8, "grimForceAirborne__7Vehicle", calls, none)
 {
+    uint64_t isRunning;
+    uint64_t isRunningResult;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, s2 = 18, ra = 31
@@ -185,7 +187,8 @@ TMB_ROUTINE(0x1368e8, "grimForceAirborne__7Vehicle", calls, none)
             return;
         [[fallthrough]];
     case kLandingAsked:
-        if (call.reg64(v0) != 0)
+        isRunning = call.reg64(v0);
+        if (isRunning != 0)
             return finish();
         call.leave(v0, 0x500000);
         call.leave(s2, sym::grimAirborne);
@@ -195,7 +198,8 @@ TMB_ROUTINE(0x1368e8, "grimForceAirborne__7Vehicle", calls, none)
             return;
         [[fallthrough]];
     case kAirborneAsked:
-        if (call.reg64(v0) != 0)
+        isRunningResult = call.reg64(v0);
+        if (isRunningResult != 0)
         {
             call.leave(v0, index());
             break;
@@ -237,6 +241,8 @@ TMB_WAITS(0x1368e8);
 // true)); then (and when the airborne one runs) the vehicle's grimState is 1. s1 = 12, s2 = grimAirborne.
 TMB_ROUTINE(0x136998, "grimCheckAirborneStart__7Vehicle", calls, none)
 {
+    uint64_t isRunning;
+    uint64_t isRunningResult;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, sp = 29, ra = 31
@@ -270,7 +276,8 @@ TMB_ROUTINE(0x136998, "grimCheckAirborneStart__7Vehicle", calls, none)
             return;
         [[fallthrough]];
     case kLandingAsked:
-        if (call.reg64(v0) != 0)
+        isRunning = call.reg64(v0);
+        if (isRunning != 0)
             return finish();
         call.leave(v0, 0x500000);
         call.leave(s2, sym::grimAirborne);
@@ -280,7 +287,8 @@ TMB_ROUTINE(0x136998, "grimCheckAirborneStart__7Vehicle", calls, none)
             return;
         [[fallthrough]];
     case kAirborneAsked:
-        if (call.reg64(v0) != 0)
+        isRunningResult = call.reg64(v0);
+        if (isRunningResult != 0)
         {
             call.leave(v0, index());
             break;

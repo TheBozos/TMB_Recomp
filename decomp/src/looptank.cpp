@@ -286,6 +286,7 @@ TMB_WAITS(0x1515e8);
 // heights and colours (saved at sp+0x250/0x258).
 TMB_ROUTINE(0x1517a8, "update__8LoopTank", calls, none)
 {
+    uint32_t cs2;
     uint32_t dead;
     uint32_t epNode;
     uint32_t lightStep;
@@ -606,7 +607,7 @@ collide:
     if (call.callGuest(8, kResolveCollision, kAfterResolveCollision)) return;
 afterResolveCollision:
     {
-        const uint32_t cs2 = as<LoopTank>(loopTankSaved)->cs;
+        cs2 = as<LoopTank>(loopTankSaved)->cs;
         f[1] = 0x43010000u;
         f[0] = std::bit_cast<uint32_t>(as<FVector>(cs2 + 0x10)->z);
         call.leave(at, 0x43010000);
@@ -618,7 +619,7 @@ afterResolveCollision:
     {
         {
             const uint64_t a0Value3 = 0x1b0000ull | 0x3bd4ull;
-            const uint32_t a1Value3 = call.reg(a1) + 0x10;
+            const uint32_t a1Value3 = cs2 + 0x10;
             const uint32_t a0Value4 = call.reg(v0) + static_cast<uint32_t>(a0Value3);
             call.leave(a0, a0Value4);
             call.leave(a1, a1Value3);
@@ -664,7 +665,7 @@ afterMathfSubVector2:
             as<LoopTank>(loopTankSaved)->waypoint = waypoint3;
             call.leave(v0, waypoint3);
         }
-        if (wide(waypoint3) == call.reg64(v1))
+        if (wide(waypoint3) == 5ull)
         {
             call.move(a0, s2);
             if (call.callGuest(8, kKillBall, kAfterKillBall)) return;
@@ -919,7 +920,7 @@ afterIsInteractiveAVehicle:
         call.leave(a0, as<LoopTankUpdateFrame>(call.sp())->vehicleIndex);
         call.leave(v0, sdata->game);
         call.leave(a1, 3);
-        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v1)));
+        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0x2d00u));
         {
             const uint32_t vehicle = call.reg(v0) + call.reg(a0);
             // type: vehicle Vehicle

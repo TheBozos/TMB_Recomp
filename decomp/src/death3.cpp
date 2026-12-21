@@ -80,7 +80,7 @@ TMB_ROUTINE(0x120078, "Death3Update__Fv", calls, none)
     {
         {
             f[20] = 0;
-            const uint32_t s3Value = call.reg(v0) + 0x5110;
+            const uint32_t s3Value = 0x230000u + 0x5110;
             const uint64_t v0Value2 = 0ull ^ 0x3ull;
             call.leave64(v0, v0Value2);
             call.leave(s1, 0);

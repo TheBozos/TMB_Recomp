@@ -312,6 +312,7 @@ TMB_WAITS(0x158f90);
 // transition points are updated (prisonUpdateTransitionPoints, a tail jump). s0 this, s1 the gate's handle.
 TMB_ROUTINE(0x158908, "prisonUpdateGatesOpenBridgeMovingDown__6Prison", calls, none)
 {
+    uint64_t animationIsRunning;
     using namespace drs_prison;
     enum : uint32_t
     {
@@ -365,7 +366,8 @@ TMB_ROUTINE(0x158908, "prisonUpdateGatesOpenBridgeMovingDown__6Prison", calls, n
         [[fallthrough]];
     }
     case kSideAsked:
-        if (call.reg64(v0) != 0)
+        animationIsRunning = call.reg64(v0);
+        if (animationIsRunning != 0)
             return close();
         if (pause(kGateLeft, kLeftAsked, kLeftPaused, false))
             return;
@@ -1065,6 +1067,8 @@ TMB_WAITS(0x159010);
 // (PrisonLevelSound::updatePrisonFirstRoomDoorsSound at +0x11c), a tail jump. s0 this.
 TMB_ROUTINE(0x158438, "prisonUpdateDrawBridgeClosed__6Prison", calls, none)
 {
+    uint32_t animationIsRunning;
+    uint32_t animationIsRunningResult;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, ra = 31
@@ -1170,7 +1174,8 @@ moved:
             if (call.callGuest(8, kAnimationIsRunning, kCheckedFirst))
                 return;
         checkedFirst:
-            if (call.reg(v0) != 0)
+            animationIsRunning = call.reg(v0);
+            if (animationIsRunning != 0)
                 goto second;
         }
         call.leave(a0, as<Prison>(self)->doorSwitchNodeA);
@@ -1201,7 +1206,8 @@ second:
             if (call.callGuest(8, kAnimationIsRunning, kCheckedSecond))
                 return;
         checkedSecond:
-            if (call.reg(v0) != 0)
+            animationIsRunningResult = call.reg(v0);
+            if (animationIsRunningResult != 0)
                 goto done;
         }
         call.leave(a0, as<Prison>(self)->doorSwitchNodeB);
@@ -1227,6 +1233,10 @@ TMB_WAITS(0x158438);
 // f22 1380.
 TMB_ROUTINE(0x1597b8, "initAfter__17ElectrocutionPeds", calls, none)
 {
+    uint32_t allocPedDbId;
+    uint32_t allocPedDbIdResult;
+    uint32_t allocPedDbIdResult2;
+    uint32_t mathfRand;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, ra = 31
@@ -1283,20 +1293,23 @@ TMB_ROUTINE(0x1597b8, "initAfter__17ElectrocutionPeds", calls, none)
     if (call.callGuest(8, kAllocPedDbId, kAllocated0))
         return;
 allocated0:
+    allocPedDbId = call.reg(v0);
     f[21] = call.read<uint32_t>(0x4f8dc0); // -31.7
-    as<ElectrocutionPeds>(call.reg(s0))->peds[0] = call.reg(v0);
+    as<ElectrocutionPeds>(call.reg(s0))->peds[0] = allocPedDbId;
     call.leave(a0, 0xc08);
     if (call.callGuest(8, kAllocPedDbId, kAllocated1))
         return;
 allocated1:
+    allocPedDbIdResult = call.reg(v0);
     call.leave(at, 0x3fc00000u);
     f[20] = 0x3fc00000u; // 1.5
-    as<ElectrocutionPeds>(call.reg(s0))->peds[1] = call.reg(v0);
+    as<ElectrocutionPeds>(call.reg(s0))->peds[1] = allocPedDbIdResult;
     call.leave(a0, 0xc08);
     if (call.callGuest(8, kAllocPedDbId, kAllocated2))
         return;
 allocated2:
-    as<ElectrocutionPeds>(call.reg(s0))->peds[2] = call.reg(v0);
+    allocPedDbIdResult2 = call.reg(v0);
+    as<ElectrocutionPeds>(call.reg(s0))->peds[2] = allocPedDbIdResult2;
     call.leave(v0, 0x4e0000);
     call.leave(s3, sym::s_electricCharX);
     // type: s3 GameConst 0x3060
@@ -1306,12 +1319,13 @@ loop:
     if (call.callGuest(8, kMathfRand, kRolled))
         return;
 rolled:
+    mathfRand = call.reg(v0);
     {
         call.leave(s4, call.reg(s4) - 1);
         const uint32_t entry = element<&ElectrocutionPeds::peds>(call.reg(s1));
         // type: entry Pedestrian
         call.leave(a1, 1);
-        element<&ElectrocutionPeds::chairShockTimes>(call.reg(s2)) = call.reg(v0);
+        element<&ElectrocutionPeds::chairShockTimes>(call.reg(s2)) = mathfRand;
         const uint32_t record = as<Pedestrian>(entry)->cs;
         // type: record HierCsPool
         call.leave(v0, record);
@@ -1786,6 +1800,9 @@ TMB_WAITS(0x159128);
 // slot, s2 this.
 TMB_ROUTINE(0x158688, "prisonUpdateDrawBridgeOpen__6Prison", calls, none)
 {
+    uint32_t animationIsRunning;
+    uint32_t animationIsRunningResult;
+    uint32_t animationIsRunningResult2;
     uint32_t v0Value2;
     uint32_t v0Value3;
     enum
@@ -2033,7 +2050,8 @@ switched8:
         if (call.callGuest(8, kAnimationIsRunning, kSideGatesChecked))
             return;
     sideGatesChecked:
-        if (call.reg(v0) != 0)
+        animationIsRunning = call.reg(v0);
+        if (animationIsRunning != 0)
             goto done;
         call.leave(v0, as<Prison>(self)->gateLeftAnim[0].charInstance);
         call.leave(s0, self + 0x50);
@@ -2043,7 +2061,8 @@ switched8:
             if (call.callGuest(8, kAnimationIsRunning, kGate50Checked))
                 return;
         gate50Checked:
-            if (call.reg(v0) != 0)
+            animationIsRunningResult = call.reg(v0);
+            if (animationIsRunningResult != 0)
             {
                 call.move(a0, s0);
                 if (call.callGuest(8, kAnimationPause, kGate50Paused))
@@ -2059,7 +2078,8 @@ switched8:
         if (call.callGuest(8, kAnimationIsRunning, kGate5cChecked))
             return;
     gate5cChecked:
-        if (call.reg(v0) != 0)
+        animationIsRunningResult2 = call.reg(v0);
+        if (animationIsRunningResult2 != 0)
         {
             call.move(a0, s0);
             call.close64(0x40, {{ra, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
@@ -2348,6 +2368,7 @@ TMB_WAITS(0x157c58);
 // s2 this, s0 the handle (later 0x1b0000), s1 the count down; s0 saved at sp+0 after the first moves.
 TMB_ROUTINE(0x158228, "prisonUpdateInnerDoorsClosed__6Prison", calls, none)
 {
+    uint32_t game;
     uint32_t aiListCount;
     uint32_t aiVehicles;
     uint32_t aiVehicles2;
@@ -2492,7 +2513,7 @@ mode:
             if (!c)
             {
                 {
-                    v1Value2 = call.reg(v1) + call.reg(v0);
+                    v1Value2 = call.reg(v1) + 0x1b0000u;
                     // type: v1Value2 TheGame 0x1b0000
                     aiListCount = fieldAt<&TheGame::aiListCount>(v1Value2 + 0x3dc4);
                     call.leave(v1, v1Value2);
@@ -2506,7 +2527,7 @@ mode:
                 else
                 {
                     call.leave(v0, 2);
-                    if (call.reg64(a0) == 2ull)
+                    if (wide(gameMode) == 2ull)
                     {
                         call.leave(v0, as<Prison>(self)->firstDoorAnim[0].charInstance);
                         goto openMain;
@@ -2559,7 +2580,7 @@ door:
         if (call.checkpoint(32, kDoor)) return;
     }
     {
-        const uint32_t game = sdata->game;
+        game = sdata->game;
         const uint64_t v0Value6 = 0x1a0000ull | 0x8000ull;
         const uint32_t v0Value7 = game + static_cast<uint32_t>(v0Value6);
         as<Prison>(self)->state = 1u;
@@ -2574,10 +2595,10 @@ door:
     if (wide(gameMode2) != 0)
     {
         {
-            const uint32_t v0Value8 = call.reg(a1) + call.reg(s0);
+            const uint32_t v0Value8 = game + 0x1b0000u;
             // type: v0Value8 TheGame 0x1b0000
             aiVehicles = element<&TheGame::aiVehicles>(v0Value8 + 0x28c8);
-            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t a1Value = wide(game);
             call.leave(v0, aiVehicles);
             call.leave64(a0, a1Value);
         }
@@ -2603,9 +2624,9 @@ door:
         if (wide(aiVehicles2) != 0)
         {
             // type: v0 Vehicle
-            call.leave(a3, as<Vehicle>(call.reg(v0))->carId);
+            call.leave(a3, as<Vehicle>(aiVehicles2)->carId);
             // type: v0 Vehicle
-            call.leave(a2, as<Vehicle>(call.reg(v0))->vehicleKind);
+            call.leave(a2, as<Vehicle>(aiVehicles2)->vehicleKind);
             if (call.callGuest(8, kSetAICar, kCar3Set)) return;
         car3Set:
             {
@@ -2651,6 +2672,7 @@ TMB_WAITS(0x158228);
 // a3 the game, v0 the records (later the nodes), t8 the record, t0 the node, t1 the entry, v1/a0 the entry pointers.
 TMB_ROUTINE(0x158a00, "prisonUpdateTransitionPoints__6Prison", calls, none)
 {
+    uint32_t game;
     uint32_t aiCarCount;
     uint32_t v0Value11;
     uint32_t v0Value13;
@@ -2688,7 +2710,7 @@ TMB_ROUTINE(0x158a00, "prisonUpdateTransitionPoints__6Prison", calls, none)
     }
     call.open64(0x30, {{s2, 0x20}, {s1, 0x10}, {s0, 0}});
     {
-        const uint32_t game = sdata->game;
+        game = sdata->game;
         const uint32_t v0Value = game + 0x1b0000u;
         // type: v0Value TheGame 0x1b0000
         aiCarCount = fieldAt<&TheGame::aiCarCount>(v0Value + 0x3dc0);
@@ -2700,13 +2722,13 @@ TMB_ROUTINE(0x158a00, "prisonUpdateTransitionPoints__6Prison", calls, none)
     {
         call.leave(a0, as<Prison>(call.reg(a0))->state);
         {
-            const bool c = call.reg64(a0) != call.reg64(v0);
+            const bool c = call.reg64(a0) != 1ull;
             call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 5);
             if (!c)
             {
                 {
                     const uint64_t v0Value2 = 0x150000ull | 0x5290ull;
-                    const uint32_t attractSystem = call.reg(a3) + static_cast<uint32_t>(v0Value2);
+                    const uint32_t attractSystem = game + static_cast<uint32_t>(v0Value2);
                     // type: attractSystem AttractSystem
                     const uint32_t attractPoint = attractSystem + 0x260;
                     // type: attractPoint AttractPoint
@@ -2765,7 +2787,7 @@ TMB_ROUTINE(0x158a00, "prisonUpdateTransitionPoints__6Prison", calls, none)
             if (!c)
             {
                 {
-                    const uint64_t v0Value4 = call.reg64(v0) | 0x5290ull;
+                    const uint64_t v0Value4 = 0x150000ull | 0x5290ull;
                     const uint32_t attractSystem2 = call.reg(a3) + static_cast<uint32_t>(v0Value4);
                     // type: attractSystem2 AttractSystem
                     const uint32_t attractPoint7 = attractSystem2 + 0x2a0;
@@ -3649,7 +3671,7 @@ ended:
         call.leave(v0, 3);
         if (!c)
         {
-            as<ElectrocutionPeds>(self)->state = call.reg(v0);
+            as<ElectrocutionPeds>(self)->state = 3u;
             goto done;
         }
     }

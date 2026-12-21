@@ -1095,6 +1095,11 @@ TMB_RESUMES(0x1564d0, 0x156530u, 0x156544u);
 // kLevelNFillK its fill loops.
 TMB_ROUTINE(0x153e98, "InitPickupsAfter__7Pickups", calls, none)
 {
+    uint32_t v0Value10;
+    uint32_t v0Value18;
+    uint32_t v0Value27;
+    uint32_t v0Value52;
+    uint32_t v0Value57;
     uint32_t gameMode2;
     uint32_t initPickupsAfterJumps;
     uint32_t playerCount;
@@ -1563,7 +1568,7 @@ level3:
         const uint32_t v0Value9 = call.reg(t2) + 0x1b0000u;
         // type: v0Value9 TheGame 0x1b0000
         playerCount3 = fieldAt<&TheGame::playerCount>(v0Value9 + 0x3db8);
-        const uint32_t v0Value10 = static_cast<int64_t>(wide(playerCount3)) < 3;
+        v0Value10 = static_cast<int64_t>(wide(playerCount3)) < 3;
         call.leave(v0, v0Value10);
         call.leave(v1, 2);
         call.leave(a0, playerCount3);
@@ -1571,7 +1576,7 @@ level3:
     if (wide(playerCount3) != 2ull)
     {
         {
-            const bool c = call.reg64(v0) == 0;
+            const bool c = wide(v0Value10) == 0;
             call.leave(v0, 1);
             if (c)
                 goto level3C;
@@ -1767,7 +1772,7 @@ level6:
         const uint32_t v0Value17 = call.reg(t2) + 0x1b0000u;
         // type: v0Value17 TheGame 0x1b0000
         playerCount5 = fieldAt<&TheGame::playerCount>(v0Value17 + 0x3db8);
-        const uint32_t v0Value18 = static_cast<int64_t>(wide(playerCount5)) < 3;
+        v0Value18 = static_cast<int64_t>(wide(playerCount5)) < 3;
         call.leave(v0, v0Value18);
         call.leave(v1, 2);
         call.leave(a0, playerCount5);
@@ -1775,7 +1780,7 @@ level6:
     if (wide(playerCount5) != 2ull)
     {
         {
-            const bool c = call.reg64(v0) == 0;
+            const bool c = wide(v0Value18) == 0;
             call.leave(v0, 1);
             if (c)
                 goto level6C;
@@ -1984,7 +1989,7 @@ level4:
         const uint32_t v0Value26 = call.reg(t2) + 0x1b0000u;
         // type: v0Value26 TheGame 0x1b0000
         playerCount7 = fieldAt<&TheGame::playerCount>(v0Value26 + 0x3db8);
-        const uint32_t v0Value27 = static_cast<int64_t>(wide(playerCount7)) < 3;
+        v0Value27 = static_cast<int64_t>(wide(playerCount7)) < 3;
         call.leave(v0, v0Value27);
         call.leave(v1, 2);
         call.leave(a0, playerCount7);
@@ -1992,7 +1997,7 @@ level4:
     if (wide(playerCount7) != 2ull)
     {
         {
-            const bool c = call.reg64(v0) == 0;
+            const bool c = wide(v0Value27) == 0;
             call.leave(v0, 1);
             if (c)
                 goto level4C;
@@ -2560,7 +2565,7 @@ level11:
         const uint32_t v0Value51 = call.reg(t2) + 0x1b0000u;
         // type: v0Value51 TheGame 0x1b0000
         playerCount12 = fieldAt<&TheGame::playerCount>(v0Value51 + 0x3db8);
-        const uint32_t v0Value52 = static_cast<int64_t>(wide(playerCount12)) < 3;
+        v0Value52 = static_cast<int64_t>(wide(playerCount12)) < 3;
         call.leave(v0, v0Value52);
         call.leave(v1, 2);
         call.leave(a0, playerCount12);
@@ -2568,7 +2573,7 @@ level11:
     if (wide(playerCount12) != 2ull)
     {
         {
-            const bool c = call.reg64(v0) == 0;
+            const bool c = wide(v0Value52) == 0;
             call.leave(v0, 1);
             if (c)
                 goto level11C;
@@ -2682,7 +2687,7 @@ level12:
         const uint32_t v0Value56 = call.reg(t2) + 0x1b0000u;
         // type: v0Value56 TheGame 0x1b0000
         playerCount13 = fieldAt<&TheGame::playerCount>(v0Value56 + 0x3db8);
-        const uint32_t v0Value57 = static_cast<int64_t>(wide(playerCount13)) < 3;
+        v0Value57 = static_cast<int64_t>(wide(playerCount13)) < 3;
         call.leave(v0, v0Value57);
         call.leave(v1, 2);
         call.leave(a0, playerCount13);
@@ -2690,7 +2695,7 @@ level12:
     if (wide(playerCount13) != 2ull)
     {
         {
-            const bool c = call.reg64(v0) == 0;
+            const bool c = wide(v0Value57) == 0;
             call.leave(v0, 1);
             if (c)
                 goto level12C;
@@ -3711,7 +3716,7 @@ TMB_ROUTINE(0x1553e0, "CreatePickup__7PickupsiP8_fvector", calls, none)
     {
         call.leave(v0, 4);
         {
-            const bool c = call.reg64(v1) != 4ull;
+            const bool c = wide(gameMode) != 4ull;
             call.leave(v1, 0x4e0000);
             if (c)
                 goto checkUnlock;
@@ -4141,6 +4146,7 @@ TMB_WAITS(0x155ad8);
 // s0 also the total/amount, sp+0 taken.
 TMB_ROUTINE(0x155c10, "TakeHit__7PickupsP7VehicleP3_csb", calls, none)
 {
+    uint32_t launcher;
     uint32_t a0Value2;
     uint32_t a0Value4;
     uint32_t a0Value6;
@@ -4541,7 +4547,7 @@ specialFullMessage:
     if (static_cast<int64_t>(call.reg64(s0)) <= 0)
         goto notTaken;
     {
-        const uint32_t launcher = call.reg(s4) + call.reg(v0);
+        launcher = call.reg(s4) + call.reg(v0);
         const uint32_t weaponAmmo6 = as<Launcher>(launcher - 0x198)->weaponAmmo[5];
         const uint32_t weaponAmmo11 = weaponAmmo6 + self;
         v0Value16 = static_cast<int64_t>(wide(weaponAmmo11)) < 2;
@@ -4552,7 +4558,7 @@ specialFullMessage:
     }
     if (wide(v0Value16) == 0)
     {
-        as<Launcher>(call.reg(a0) - 0x198)->weaponAmmo[5] = 1u;
+        as<Launcher>(launcher - 0x198)->weaponAmmo[5] = 1u;
     }
     {
         const uint32_t game = sdata->game;
@@ -4579,7 +4585,7 @@ specialFullMessage:
     }
     if (wide(gameMode) != 1ull)
     {
-        const bool c = call.reg64(a0) != call.reg64(v0);
+        const bool c = wide(gameMode) != 4ull;
         call.leave(a0, 0);
         if (c)
             goto randomSpecial;
@@ -4738,7 +4744,7 @@ kindUnlock10:
     }
     if (wide(gameMode2) != 1ull)
     {
-        const bool c = call.reg64(v1) != call.reg64(v0);
+        const bool c = wide(gameMode2) != 4ull;
         call.leave(v1, as<PickupsTakeHitFrame>(call.sp())->taken);
         if (c)
             goto sound;
@@ -4771,7 +4777,7 @@ kindUnlock11:
     }
     if (wide(gameMode3) != 1ull)
     {
-        const bool c = call.reg64(v1) != call.reg64(v0);
+        const bool c = wide(gameMode3) != 4ull;
         call.leave(v1, as<PickupsTakeHitFrame>(call.sp())->taken);
         if (c)
             goto sound;
@@ -4805,7 +4811,7 @@ kindUnlock12:
     }
     if (wide(gameMode4) != 1ull)
     {
-        const bool c = call.reg64(v1) != call.reg64(v0);
+        const bool c = wide(gameMode4) != 4ull;
         call.leave(v1, as<PickupsTakeHitFrame>(call.sp())->taken);
         if (c)
             goto sound;
@@ -4838,7 +4844,7 @@ kindUnlock13:
     }
     if (wide(gameMode5) != 1ull)
     {
-        const bool c = call.reg64(v1) != call.reg64(v0);
+        const bool c = wide(gameMode5) != 4ull;
         call.leave(v1, as<PickupsTakeHitFrame>(call.sp())->taken);
         if (c)
             goto sound;
@@ -4871,7 +4877,7 @@ kindUnlock14:
     }
     if (wide(gameMode6) != 1ull)
     {
-        const bool c = call.reg64(v1) != call.reg64(v0);
+        const bool c = wide(gameMode6) != 4ull;
         call.leave(v1, as<PickupsTakeHitFrame>(call.sp())->taken);
         if (c)
             goto sound;
@@ -4904,7 +4910,7 @@ kindUnlock15:
     }
     if (wide(gameMode7) != 1ull)
     {
-        const bool c = call.reg64(v1) != call.reg64(v0);
+        const bool c = wide(gameMode7) != 4ull;
         call.leave(v1, as<PickupsTakeHitFrame>(call.sp())->taken);
         if (c)
             goto sound;
@@ -4937,7 +4943,7 @@ kindUnlock16:
     }
     if (wide(gameMode8) != 1ull)
     {
-        const bool c = call.reg64(v1) != call.reg64(v0);
+        const bool c = wide(gameMode8) != 4ull;
         call.leave(v1, as<PickupsTakeHitFrame>(call.sp())->taken);
         if (c)
             goto sound;
@@ -5176,7 +5182,7 @@ result:
     }
     else
     {
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s7), call.reg(v1)));
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s7), 0xcu));
         {
             const uint32_t pickupSlot3 = call.reg(v0) + call.reg(s2);
             // type: pickupSlot3 PickupSlot -0x44

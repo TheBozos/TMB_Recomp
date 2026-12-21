@@ -1222,6 +1222,8 @@ TMB_RESUMES(0x1f9368, 0x1f93bcu, 0x1f9414u, 0x1f9424u, 0x1f947cu, 0x1f94e0u);
 // page (0x4d0000), info the level's texInfo entry, upload its upload GS block.
 TMB_ROUTINE(0x1f9688, "texmSetMipMapTbl__FiP6QwDataP9Vu1DmaPkt", calls, none)
 {
+    uint64_t a0Value4;
+    uint32_t a1Value4;
     uint64_t bitbltbuf;
     uint32_t texInfo5;
     uint64_t vramWord6;
@@ -1360,7 +1362,7 @@ noLevels:
     call.leave(v1, as<TexmSetMipMapTblFrame>(call.sp())->firstLevel);
 buildTable:
     {
-        const uint32_t a1Value4 = call.reg(fp) + 0x1930;
+        a1Value4 = call.reg(fp) + 0x1930;
         const uint32_t v0Value2 = call.reg(v1) << 4;
         const uint32_t texInfo3 = v0Value2 + a1Value4;
         const uint32_t vramWord = as<TexInfo>(texInfo3)->vramWord;
@@ -1368,7 +1370,7 @@ buildTable:
         const uint64_t v1Value10 = wide(v1Value9) & 0x3full;
         const uint64_t a0Value3 = wide(vramWord) & 0x3fffull;
         const uint64_t v1Value11 = v1Value10 << 14;
-        const uint64_t a0Value4 = a0Value3 | v1Value11;
+        a0Value4 = a0Value3 | v1Value11;
         call.leave(v0, texInfo3);
         call.leave64(v1, v1Value11);
         call.leave64(a0, a0Value4);
@@ -1379,11 +1381,11 @@ buildTable:
         call.leave(v0, call.reg(id) + 2);
         {
             const uint32_t v0Value4 = call.reg(v0) << 4;
-            const uint32_t texInfo4 = v0Value4 + call.reg(a1);
+            const uint32_t texInfo4 = v0Value4 + a1Value4;
             const uint32_t vramWord2 = as<TexInfo>(texInfo4)->vramWord;
             const uint64_t v1Value12 = wide(vramWord2) & 0x3fffull;
             const uint64_t v1Value13 = v1Value12 << 20;
-            const uint64_t a0Value5 = call.reg64(a0) | v1Value13;
+            const uint64_t a0Value5 = a0Value4 | v1Value13;
             call.leave(v0, texInfo4);
             call.leave64(v1, v1Value13);
             call.leave64(a0, a0Value5);
@@ -1751,7 +1753,7 @@ clearDupMap:
     else
     {
         {
-            const uint32_t texmDupMap3 = element<&GameData::texmDupMap>(call.reg(s2) + 0x18e0);
+            const uint32_t texmDupMap3 = element<&GameData::texmDupMap>(0x4d0000u + 0x18e0);
             // texmDupMap;
             const uint64_t s0Value4 = call.reg64(s0);
             // type: texmDupMap3 RbTreeNode
@@ -2135,7 +2137,7 @@ firstHeader:
             v0Value3 = v0Value2 << 22;
             call.leave64(v0, v0Value3);
         }
-        if (call.reg64(v1) == v0Value3)
+        if (v1Value3 == v0Value3)
             goto firstResident;
         {
             const uint64_t v0Value4 = 0 | 0xb000ull;
@@ -2338,7 +2340,7 @@ laterHeader:
             v0Value21 = v0Value20 << 22;
             call.leave64(v0, v0Value21);
         }
-        if (call.reg64(v1) == v0Value21)
+        if (v1Value17 == v0Value21)
             goto laterResident;
         {
             const uint64_t v0Value22 = 0 | 0xb000ull;
@@ -2791,7 +2793,7 @@ vramTop:
     call.leave(v0, 0xb0000);
     if (call.reg64(a2) != 0)
     {
-        call.leave64(v0, call.reg64(v0) | 0x9800ull);
+        call.leave64(v0, 0xb0000ull | 0x9800ull);
     }
     else
     {
@@ -2895,7 +2897,7 @@ shareBins:
     }
     if (static_cast<int64_t>(wide(v0Value15)) >= 0)
     {
-        f[12] = call.reg(v0);
+        f[12] = v0Value15;
         f[12] = bozo::ps2f::fromInt(f[12]);
          goto scaleCount;
     }
@@ -3443,6 +3445,7 @@ TMB_PORT_ORIGINAL(0x1f8f60);
 // fp/s7/s6 the psm 0x1b/0x2c/0x24 in bits 32..37. s1 is saved after memset's arguments, as the original.
 TMB_ROUTINE(0x1f89b8, "texmLoadResTexture__FP6QwData", calls, none)
 {
+    uint32_t a0Value2;
     uint32_t a1Value6;
     uint32_t base3;
     uint32_t length2;
@@ -3540,7 +3543,7 @@ record:
         const uint64_t format = as<TexRecord>(call.reg(s0))->format;
         const uint64_t v0Value = format >> 40;
         const uint64_t v0Value2 = v0Value & 0xfull;
-        const uint32_t a0Value2 = call.reg(s3) << (static_cast<uint32_t>(v0Value2) & 31u);
+        a0Value2 = call.reg(s3) << (static_cast<uint32_t>(v0Value2) & 31u);
         v1Value2 = static_cast<int64_t>(wide(a0Value2)) < 65;
         call.leave64(v0, v0Value2);
         call.leave(v1, v1Value2);
@@ -3551,13 +3554,13 @@ record:
     if (wide(v1Value2) == 0)
     {
         {
-            const uint32_t v1Value3 = call.reg(a0) + 0x3f;
-            v0Value3 = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(call.reg64(a0));
+            const uint32_t v1Value3 = a0Value2 + 0x3f;
+            v0Value3 = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(wide(a0Value2));
             call.leave(v0, v0Value3);
             call.leave(v1, v1Value3);
         }
         if (wide(v0Value3) != 0)
-            call.leave64(v1, call.reg64(a0));
+            call.leave64(v1, wide(a0Value2));
         call.leave(s2, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 6));
     }
 image:
@@ -3603,7 +3606,7 @@ flushed:
     if (v0Value4 != call.reg64(fp))
     {
         call.leave(a0, 0);
-        if (call.reg64(v0) == call.reg64(s7))
+        if (v0Value4 == call.reg64(s7))
             goto sync;
         call.leave(s1, 1);
         if (call.reg64(v0) != call.reg64(s6))
@@ -3642,7 +3645,7 @@ uploadDone:
     if (v0Value5 != call.reg64(fp))
     {
         call.leave(a0, call.reg(s0) + 0x20);
-        if (call.reg64(v0) == call.reg64(s7))
+        if (v0Value5 == call.reg64(s7))
             goto copy;
         call.leave(a0, 0x10);
         if (call.reg64(v0) != call.reg64(s6))
@@ -3764,8 +3767,8 @@ size:
     }
     if (wide(v1Value15) == 0)
     {
-        const uint32_t v0Value18 = call.reg(a0) << 6;
-        const uint64_t highestBase2 = call.reg64(a0);
+        const uint32_t v0Value18 = base3 << 6;
+        const uint64_t highestBase2 = wide(base3);
         const uint32_t nextVramAddr = call.reg(a1) + v0Value18;
         as<TexmLoadResTextureFrame>(call.sp())->highestBase = static_cast<uint32_t>(highestBase2);
         sdata->nextVramAddr = nextVramAddr;
@@ -3841,6 +3844,7 @@ TMB_WAITS(0x1f89b8);
 // GS registers block), s0 = dest. Frame 0x60.
 TMB_ROUTINE(0x1f9500, "texmActivateBitBlitTexture__FiP6QwData", calls, none)
 {
+    uint64_t a0Value3;
     uint32_t a1Value2;
     uint64_t a1Value3;
     uint64_t a1Value4;
@@ -3899,7 +3903,7 @@ TMB_ROUTINE(0x1f9500, "texmActivateBitBlitTexture__FiP6QwData", calls, none)
     {
         const uint64_t v0Value = call.reg64(v0) & 0x3fffull;
         const uint64_t a0Value2 = v0Value << 32;
-        const uint64_t a0Value3 = static_cast<uint64_t>(static_cast<int64_t>(a0Value2) >> 32);
+        a0Value3 = static_cast<uint64_t>(static_cast<int64_t>(a0Value2) >> 32);
         call.leave64(v0, v0Value);
         call.leave64(a0, a0Value3);
     }
@@ -3908,9 +3912,9 @@ TMB_ROUTINE(0x1f9500, "texmActivateBitBlitTexture__FiP6QwData", calls, none)
     {
         call.leave(v1, call.read<uint16_t>(call.reg(dest)));
         {
-            const uint64_t a0Value4 = call.reg64(a0);
+            const uint64_t a0Value4 = a0Value3;
             const uint64_t v1Value2 = call.reg64(v1) & 0xc000ull;
-            v1Value3 = v1Value2 | call.reg64(a0);
+            v1Value3 = v1Value2 | a0Value3;
             call.leave64(v0, a0Value4);
             call.leave64(v1, v1Value3);
         }

@@ -1007,6 +1007,7 @@ TMB_RESUMES(0x12c7f8, 0x12c858u, 0x12c874u, 0x12c8acu, 0x12c8bcu, 0x12c8d0u);
 // (mathfHeadingFromVector). s0 the record, s1 this, s2 vehicle, s3 this + 0x20, s4 this + 0x50, s5 this + 0x40.
 TMB_ROUTINE(0x12bde8, "initToPoint__12FodderDriverP7Vehiclei", calls, none)
 {
+    uint32_t mathfRand;
     uint64_t a1Value;
     using namespace drs_fodderdriver;
     enum : uint32_t
@@ -1073,11 +1074,12 @@ TMB_ROUTINE(0x12bde8, "initToPoint__12FodderDriverP7Vehiclei", calls, none)
         [[fallthrough]];
     }
     case kRolled:
+        mathfRand = call.reg(v0);
     {
         {
             {
                 const uint32_t driver = self;
-                const uint32_t v0Value = call.reg(v0) << 1;
+                const uint32_t v0Value = mathfRand << 1;
                 const uint32_t points = sdata->FodderDriver_s_points;
                 // type: points AttractorPoints
                 // type: s0 AttractPoint
@@ -1773,7 +1775,7 @@ side:
     call.leave(v0, 1);
     if (bozo::fcond(ctx))
     {
-        as<Vehicle>(call.reg(s2) - 0x584)->padDriveByte6 = call.reg(v0);
+        as<Vehicle>(call.reg(s2) - 0x584)->padDriveByte6 = 1u;
     }
     else
     {

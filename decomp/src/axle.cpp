@@ -79,6 +79,8 @@ TMB_WAITS(0x10e4d8);
 // is then 1. s0 this, s1 0xc, s2 axleAirborne.
 TMB_ROUTINE(0x10e548, "axleForceAirborne__7Vehicle", calls, none)
 {
+    uint64_t isRunning;
+    uint64_t isRunningResult;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, s2 = 18, ra = 31
@@ -108,8 +110,9 @@ TMB_ROUTINE(0x10e548, "axleForceAirborne__7Vehicle", calls, none)
             return;
         [[fallthrough]];
     case kLandingAsked:
+        isRunning = call.reg64(v0);
         call.leave64(ra, as<VehicleAxleForceAirborneFrame>(call.sp())->savedRa);
-        if (call.reg64(v0) != 0)
+        if (isRunning != 0)
             return finish();
         call.leave(v0, 0x500000);
         call.leave(s2, sym::axleAirborne);
@@ -119,7 +122,8 @@ TMB_ROUTINE(0x10e548, "axleForceAirborne__7Vehicle", calls, none)
             return;
         [[fallthrough]];
     case kAirborneAsked:
-        if (call.reg64(v0) != 0)
+        isRunningResult = call.reg64(v0);
+        if (isRunningResult != 0)
         {
             call.leave(v0, index());
             goto setState;

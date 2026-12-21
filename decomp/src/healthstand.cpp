@@ -376,6 +376,7 @@ TMB_RESUMES(0x137b30, 0x137b70u, 0x137ba4u, 0x137ba8u);
 // s4 mat.
 TMB_ROUTINE(0x1372d0, "addStand__12HealthStandsP9_hierheadP8_fvectorPA3_f", calls, none)
 {
+    uint32_t standInit;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, ra = 31
@@ -423,7 +424,8 @@ TMB_ROUTINE(0x1372d0, "addStand__12HealthStandsP9_hierheadP8_fvectorPA3_f", call
             return;
         [[fallthrough]];
     case kInited:
-        fieldAt<&HealthStandSlot::id>(call.reg(s0) + 0x4) = call.reg(v0);
+        standInit = call.reg(v0);
+        fieldAt<&HealthStandSlot::id>(call.reg(s0) + 0x4) = standInit;
         call.move(a0, v0);
         if (call.callGuest(8, kSetPrimed, kPrimed))
             return;
@@ -633,7 +635,7 @@ checkArmed:
         call.leave(v1, as<HealthStands>(call.reg(s0))->fireSeconds);
         f[0] = bozo::fsub(ctx, f[0], f[1]);
         call.leave(v0, call.reg(v0) - 0x1);
-        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a0)));
+        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), 0x3cu));
         {
             as<HealthStands>(call.reg(s0))->charges = call.reg(v0);
             const uint32_t cs = as<Vehicle>(call.reg(t0))->cs;
@@ -710,6 +712,7 @@ TMB_WAITS(0x1379f8);
 // a2 this, a1 the mode, s0 the stand, s1 the count, s2 -1.
 TMB_ROUTINE(0x137378, "InitAfterDbLoad__12HealthStandsi", calls, none)
 {
+    uint64_t healthStands;
     uint32_t difficulty;
     uint32_t difficulty2;
     uint32_t difficulty3;
@@ -758,19 +761,19 @@ TMB_ROUTINE(0x137378, "InitAfterDbLoad__12HealthStandsi", calls, none)
             gameMode = fieldAt<&TheGame::gameMode>(v0Value2 + 0x6650);
             sdata->normalLevelOrPrisonShipDocked = 1u;
             const uint32_t a0Value2 = gameMode;
-            const uint64_t a2Value = a0Value;
+            healthStands = a0Value;
             healthStandSlot = s0Value;
             call.leave(v0, 3);
             call.leave(v1, 1);
             call.leave(a0, a0Value2);
-            call.leave64(a2, a2Value);
+            call.leave64(a2, healthStands);
             call.leave(a3, game);
             call.leave(s0, s0Value);
         }
     }
     if (wide(gameMode) == 3ull)
     {
-        as<HealthStands>(call.reg(a2))->charges = 0;
+        as<HealthStands>(static_cast<uint32_t>(healthStands))->charges = 0;
         call.leave(s1, 4);
         call.leave(s2, 0xffffffff);
         while (true)

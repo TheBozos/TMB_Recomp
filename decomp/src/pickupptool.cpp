@@ -93,7 +93,7 @@ afterRead:
     if (wide(version) != v0Value2)
     {
         {
-            const uint32_t a0Value2 = call.reg(a0) + 0x76e8;
+            const uint32_t a0Value2 = 0x4e0000u + 0x76e8;
             const uint64_t a2Value = 0x8150000ull | 0x2000ull;
             call.leave(a0, a0Value2);
             call.leave64(a2, a2Value);

@@ -1061,7 +1061,7 @@ afterAnimationGetHandle3:
     {
         {
             const uint32_t v1Value2 = call.reg(s2) << 3;
-            const uint32_t a0Value2 = call.reg(v0) + 0x5298;
+            const uint32_t a0Value2 = 0x4e0000u + 0x5298;
             const uint32_t v1Value3 = v1Value2 + a0Value2;
             f[0] = element<&GameConst::s_trainsStartEnd>(v1Value3);
             f[0] = bozo::ps2f::fromInt(f[0]);

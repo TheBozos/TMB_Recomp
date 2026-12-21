@@ -309,6 +309,8 @@ TMB_ROUTINE(0x1d8b98, "inputGetCtlPadAnalogAxis__Fii", leaf, v0)
 // (inputGetPadAnalog). s0 the pad, s1 the answer.
 TMB_ROUTINE(0x1d8380, "inputAnyKey__Fi", calls, v0)
 {
+    uint64_t usingUSB;
+    uint64_t padButtons;
     uint32_t padReady;
     enum
     {
@@ -347,14 +349,16 @@ TMB_ROUTINE(0x1d8380, "inputAnyKey__Fi", calls, v0)
         [[fallthrough]];
     }
     case kUSB:
-        if (call.reg64(v0) == 0)
+        usingUSB = call.reg64(v0);
+        if (usingUSB == 0)
             goto buttons;
         call.move(a0, s0);
         if (call.callGuest(8, kGetPadButtons, kButtonsOnly))
             return;
         [[fallthrough]];
     case kButtonsOnly:
-        call.leave(s1, call.reg64(v0) != 0);
+        padButtons = call.reg64(v0);
+        call.leave(s1, padButtons != 0);
         return finish();
     case kButtons:
         goto pressed;
@@ -1300,6 +1304,8 @@ TMB_RESUMES(0x1d7208, 0x1d7240u, 0x1d7250u, 0x1d7288u, 0x1d72b8u, 0x1d72e0u, 0x1
 // pad * 4, s5 the 0x670000 page, s6 the read was good.
 TMB_ROUTINE(0x1d73e8, "inputUpdateState__Fii", calls, none)
 {
+    uint32_t ctlpadBuf2;
+    uint32_t s1Value;
     uint32_t inputUpdateStateJumps;
     uint32_t padReady;
     uint32_t padReady2;
@@ -1384,7 +1390,7 @@ TMB_ROUTINE(0x1d73e8, "inputUpdateState__Fii", calls, none)
     if (call.callGuest(8, kPadGetState2055e0, kStateRead)) return;
 stateRead:
     {
-        const uint32_t s1Value = call.reg(s0) << 2;
+        s1Value = call.reg(s0) << 2;
         // padState;
         const uint32_t v1Value = s1Value + sym::padState.address;
         element<&GameBss::padState>(v1Value) = call.reg(v0);
@@ -1397,7 +1403,7 @@ stateRead:
     {
         {
             // padPhase;
-            const uint32_t v0Value4 = call.reg(s1) + sym::padPhase.address;
+            const uint32_t v0Value4 = s1Value + sym::padPhase.address;
             element<&GameBss::padPhase>(v0Value4) = 0;
             call.leave(v0, v0Value4);
             call.leave(s5, 0x670000);
@@ -1409,7 +1415,7 @@ stateRead:
     }
     {
         const uint32_t v0Value5 = call.reg(s5) - 0x480;
-        const uint32_t v0Value6 = call.reg(s1) + v0Value5;
+        const uint32_t v0Value6 = s1Value + v0Value5;
         const uint32_t padPhase2 = element<&GameBss::padPhase>(v0Value6);
         v1Value2 = wide(padPhase2) < 0x64ull;
         call.leave(v0, 0x4f0000);
@@ -1445,7 +1451,7 @@ phase0:
     if (wide(padState2) != 6ull)
     {
         call.leave64(ra, as<InputUpdateStateFrame>(call.sp())->savedRa);
-        if (call.reg64(a0) != call.reg64(v0))
+        if (wide(padState2) != 2ull)
             goto exit;
     }
     call.move(a0, s2);
@@ -1780,7 +1786,7 @@ readPad:
         call.leave(v0, 2);
         if (!c)
         {
-            if (call.reg64(a0) != call.reg64(v0))
+            if (call.reg64(a0) != 2ull)
                 goto ready;
         }
     }
@@ -1809,7 +1815,7 @@ padReadDone:
         const uint32_t v0Value26 = call.reg(a0) - 0x3a0;
         const uint32_t a1Value2 = call.reg(s4) + v0Value26;
         termId2 = element<&GameBss::termId>(a1Value2);
-        const uint32_t ctlpadBuf2 = element<&GameBss::ctlpadBuf>(call.reg(s0) + 0x1);
+        ctlpadBuf2 = element<&GameBss::ctlpadBuf>(call.reg(s0) + 0x1);
         call.leave(v0, termId2);
         call.leave(v1, ctlpadBuf2);
         call.leave(a1, a1Value2);
@@ -1817,7 +1823,7 @@ padReadDone:
     if (wide(termId2) != 0)
     {
         {
-            const bool c = call.reg64(v0) == call.reg64(v1);
+            const bool c = wide(termId2) == wide(ctlpadBuf2);
             call.leave(v0, call.reg(s5) - 0x480);
             if (c)
                 goto sameTerminal;
@@ -1841,7 +1847,7 @@ ready:
     if (call.reg64(s6) != 0)
     {
         {
-            const uint32_t v0Value29 = call.reg(v0) - 0x340;
+            const uint32_t v0Value29 = 0x670000u - 0x340;
             const uint32_t a0Value5 = call.reg(s1) + v0Value29;
             padReady = element<&GameBss::padReady>(a0Value5);
             const uint64_t savedRa = as<InputUpdateStateFrame>(call.sp())->savedRa;
@@ -1897,6 +1903,12 @@ TMB_RESUMES(0x1d73e8, 0x1d7438u, 0x1d74d0u, 0x1d74f8u, 0x1d7550u, 0x1d757cu, 0x1
 // s1 pad, s2 position, s0 the button word, s3 pad * 32, s4 the 0x670000 page, a1/a2 the bits, a3 padInputMode.
 TMB_ROUTINE(0x1d7ba0, "inputLgConvertPositionData__FiP13lgDevPosition", calls, none)
 {
+    uint32_t a1Value3;
+    uint32_t a2Value;
+    uint32_t a3Value;
+    uint32_t buttons2;
+    uint32_t s0Value;
+    uint32_t v0Value23;
     uint64_t a0Value2;
     uint32_t lgCombo3;
     uint32_t lgComboBeingPressed2;
@@ -1956,11 +1968,11 @@ TMB_ROUTINE(0x1d7ba0, "inputLgConvertPositionData__FiP13lgDevPosition", calls, n
         // type: ctlPadBuf CtlPadBuf
         const uint64_t lgDevPosition2 = call.reg64(a1);
         const uint32_t buttons = as<CtlPadBuf>(ctlPadBuf)->buttons;
-        const uint32_t buttons2 = as<LgDevPosition>(static_cast<uint32_t>(lgDevPosition2))->buttons;
+        buttons2 = as<LgDevPosition>(static_cast<uint32_t>(lgDevPosition2))->buttons;
         const uint64_t v1Value = ~(0 | wide(buttons));
         const uint32_t v1Value2 = static_cast<uint32_t>(v1Value) << 16;
         a0Value2 = wide(buttons2) & 0x100000ull;
-        const uint32_t s0Value = static_cast<uint32_t>(static_cast<int32_t>(v1Value2) >> 16);
+        s0Value = static_cast<uint32_t>(static_cast<int32_t>(v1Value2) >> 16);
         call.leave(v0, ctlPadBuf);
         call.leave(v1, v1Value2);
         call.leave64(a0, a0Value2);
@@ -1975,10 +1987,10 @@ TMB_ROUTINE(0x1d7ba0, "inputLgConvertPositionData__FiP13lgDevPosition", calls, n
     }
     if (a0Value2 != 0)
     {
-        call.leave64(s0, call.reg64(s0) | 0x8ull);
+        call.leave64(s0, wide(s0Value) | 0x8ull);
     }
     {
-        v0Value = call.reg64(a1) & 0x200000ull;
+        v0Value = wide(buttons2) & 0x200000ull;
         call.leave64(v0, v0Value);
     }
     if (v0Value != 0)
@@ -2021,7 +2033,7 @@ past40000:
         call.leave(v0, 0xffff8000);
         if (!c)
         {
-            call.leave64(s0, call.reg64(s0) | call.reg64(v0));
+            call.leave64(s0, call.reg64(s0) | 0xffffffffffff8000ull);
         }
     }
     {
@@ -2282,7 +2294,7 @@ past80000d:
         call.leave(v0, 0xffff8000);
         if (!c)
         {
-            call.leave64(s0, call.reg64(s0) | call.reg64(v0));
+            call.leave64(s0, call.reg64(s0) | 0xffffffffffff8000ull);
         }
     }
 checkFlag100:
@@ -2407,12 +2419,12 @@ comboTest:
      if (call.callGuest(8, kTimerGetFieldsLastFrame, kHeldTimed)) return;
 heldTimed:
     {
-        const uint32_t a3Value = call.reg(s1) << 2;
+        a3Value = call.reg(s1) << 2;
         // lgComboPressCount;
         const uint32_t a0Value3 = a3Value + sym::lgComboPressCount.address;
         // lgComboBeingPressed;
         const uint32_t lgComboPressCount2 = element<&GameBss::lgComboPressCount>(a0Value3);
-        const uint32_t a2Value = a3Value + sym::lgComboBeingPressed.address;
+        a2Value = a3Value + sym::lgComboBeingPressed.address;
         lgComboBeingPressed2 = element<&GameBss::lgComboBeingPressed>(a2Value);
         const uint32_t lgComboPressCount3 = lgComboPressCount2 + call.reg(v0);
         element<&GameBss::lgComboPressCount>(a0Value3) = lgComboPressCount3;
@@ -2426,8 +2438,8 @@ heldTimed:
     {
         {
             // lgCombo;
-            element<&GameBss::lgComboBeingPressed>(call.reg(a2)) = 1u;
-            const uint32_t a0Value4 = call.reg(a3) + sym::lgCombo.address;
+            element<&GameBss::lgComboBeingPressed>(a2Value) = 1u;
+            const uint32_t a0Value4 = a3Value + sym::lgCombo.address;
             const uint32_t lgCombo2 = element<&GameBss::lgCombo>(a0Value4);
             const uint32_t lgCombo4 = lgCombo2 + 1;
             v1Value6 = static_cast<int64_t>(wide(lgCombo4)) < 5;
@@ -2446,7 +2458,7 @@ heldTimed:
             // lgCombo;
             const uint32_t a2Value2 = call.reg(a3) + sym::lgCombo.address;
             lgCombo3 = element<&GameBss::lgCombo>(a2Value2);
-            const uint32_t v0Value23 = static_cast<int64_t>(call.reg64(a1)) < 61;
+            v0Value23 = static_cast<int64_t>(call.reg64(a1)) < 61;
             call.leave(v0, v0Value23);
             call.leave(v1, 4);
             call.leave(a0, lgCombo3);
@@ -2455,7 +2467,7 @@ heldTimed:
         if (wide(lgCombo3) == 4ull)
         {
             {
-                const bool c = call.reg64(v0) != 0;
+                const bool c = wide(v0Value23) != 0;
                 call.leave(v0, 0x670000);
                 if (c)
                     goto clearReleaseAt;
@@ -2504,7 +2516,7 @@ comboReleased:
      if (call.callGuest(8, kTimerGetFieldsLastFrame, kReleaseTimed)) return;
 releaseTimed:
     {
-        const uint32_t a1Value3 = call.reg(s1) << 2;
+        a1Value3 = call.reg(s1) << 2;
         // lgComboReleaseCount;
         const uint32_t a0Value5 = a1Value3 + sym::lgComboReleaseCount.address;
         const uint32_t lgComboReleaseCount2 = element<&GameBss::lgComboReleaseCount>(a0Value5);
@@ -2519,15 +2531,15 @@ releaseTimed:
     if (wide(v1Value8) == 0)
     {
         // lgCombo;
-        const uint32_t v0Value26 = call.reg(a1) + sym::lgCombo.address;
+        const uint32_t v0Value26 = a1Value3 + sym::lgCombo.address;
         element<&GameBss::lgCombo>(v0Value26) = 0;
         call.leave(v0, 0x670000);
     }
     {
         const uint32_t v0Value27 = call.reg(v0) + 0x4a0;
         // lgComboPressCount;
-        const uint32_t v0Value28 = call.reg(a1) + v0Value27;
-        const uint32_t v1Value9 = call.reg(a1) + sym::lgComboPressCount.address;
+        const uint32_t v0Value28 = a1Value3 + v0Value27;
+        const uint32_t v1Value9 = a1Value3 + sym::lgComboPressCount.address;
         // type: v0Value28 GameBss 0x1744a0
         element<&GameBss::lgComboBeingPressed>(v0Value28) = 0;
         element<&GameBss::lgComboPressCount>(v1Value9) = 0;
@@ -2650,7 +2662,7 @@ TMB_ROUTINE(0x1d80b8, "inputSetActuator__FiUcUci", calls, none)
     if (call.reg64(s2) == 0)
     {
         call.leave(t1, 0x670000);
-        call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), call.reg(a1)));
+        call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 6u));
         {
             const uint32_t a0Value2 = 0x670000u - 0x2f0;
             // actDirect;
@@ -2677,7 +2689,7 @@ TMB_ROUTINE(0x1d80b8, "inputSetActuator__FiUcUci", calls, none)
         if (call.reg64(t0) != 0)
         {
             call.leave(v1, 0x670000);
-            call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), call.reg(a0)));
+            call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 6u));
             {
                 const uint32_t v1Value2 = 0x670000u - 0x2c0;
                 // actDuration;
@@ -2703,7 +2715,7 @@ TMB_ROUTINE(0x1d80b8, "inputSetActuator__FiUcUci", calls, none)
         {
             {
                 const uint32_t a0Value5 = call.reg(s0) << 3;
-                const uint32_t v0Value5 = call.reg(v0) - 0x2c0;
+                const uint32_t v0Value5 = 0x670000u - 0x2c0;
                 const uint32_t v0Value6 = v0Value5 + 4;
                 const uint32_t a1Value = a0Value5 + v0Value6;
                 const uint32_t actDuration2 = element<&GameBss::actDuration>(a1Value);
@@ -3070,7 +3082,7 @@ steering:
     }
     if (static_cast<int64_t>(wide(s0Value)) < 0)
     {
-        call.leave(v0, 0 - call.reg(v0));
+        call.leave(v0, 0 - s0Value);
     }
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 10);
     if (call.reg64(v0) != 0)
@@ -3167,7 +3179,7 @@ steerLeftDivide:
     call.leave(v0, 0xffffffff);
     if (call.reg64(v1) != 0)
     {
-        call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(a2)));
+        call.leave(v0, static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(wide(lgCombo)));
         if (call.reg64(v0) == 0)
             call.leave64(s0, 0);
     }
@@ -3193,7 +3205,7 @@ pedal:
     }
     if (static_cast<int64_t>(wide(s0Value2)) < 0)
     {
-        call.leave(v0, 0 - call.reg(v0));
+        call.leave(v0, 0 - s0Value2);
     }
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 30);
     if (call.reg64(v0) != 0)
@@ -3251,7 +3263,7 @@ axisRead:
         if (!c)
         {
             {
-                f[4] = call.reg(s0);
+                f[4] = static_cast<uint32_t>(v0Value8);
                 f[4] = bozo::ps2f::fromInt(f[4]);
                 f[2] = 0x43610000u;
                 f[3] = 0x42800000u;

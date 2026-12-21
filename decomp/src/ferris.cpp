@@ -377,7 +377,7 @@ afterMathfAddVector:
             call.leave(v1, 1);
             if (bozo::fcond(ctx))
             {
-                sdata->state_798 = call.reg(v1);
+                sdata->state_798 = 1u;
                 goto afterPlayLevelSpecificSound;
             }
             call.leave(v0, 2);
@@ -396,7 +396,7 @@ afterMathfAddVector:
             call.leave(v1, 3);
             if (bozo::fcond(ctx))
             {
-                sdata->state_798 = call.reg(v1);
+                sdata->state_798 = 3u;
                 goto afterPlayLevelSpecificSound;
             }
             call.leave(v0, 4);
@@ -518,6 +518,7 @@ TMB_WAITS(0x12aa98);
 // the second only in stages 0 and 1. f20 saved at sp+0xc0.
 TMB_ROUTINE(0x12a580, "UpdateFerrisWheel__11FerrisWheel", calls, none)
 {
+    uint32_t cs8;
     uint32_t updateFerrisWheelJumps;
     uint32_t v0Value2;
     uint32_t v0Value5;
@@ -780,7 +781,7 @@ afterMathfAddVector1:
     if (call.callGuest(8, kHdHatTest, kAfterHdHatTest)) return;
 afterHdHatTest:
     {
-        const uint32_t cs8 = as<FerrisWheel>(self)->cs;
+        cs8 = as<FerrisWheel>(self)->cs;
         const uint32_t stage3 = as<FerrisWheel>(self)->stage;
         f[1] = std::bit_cast<uint32_t>(as<FVector>(cs8 + 0x10)->z);
         v0Value5 = static_cast<int64_t>(wide(stage3)) < 4;
@@ -797,7 +798,7 @@ afterHdHatTest:
         bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
         if (bozo::fcond(ctx))
         {
-            as<FVector>(call.reg(a0) + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(f[2]));
+            as<FVector>(cs8 + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(f[2]));
             goto checkWayPoint;
         }
     }

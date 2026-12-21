@@ -338,7 +338,7 @@ found:
     {
         call.leave(v0, as<HoserInfo>(hoserInfo)->currentBookmark);
         call.leave(a0, 0xffffffff);
-        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(t0)));
+        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x60u));
         {
             const uint32_t hoserBookmark = call.reg(v1) + hoserInfo;
             // type: hoserBookmark HoserBookmark -0x80
@@ -352,16 +352,16 @@ found:
         }
         if (wide(next) != 0xffffffffffffffffull)
         {
-            call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(t0)));
+            call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, next, 0x60u));
             call.leave(v0, call.reg(v1) + hoserInfo);
             // type: v0 HoserBookmark -0x80
             as<HoserBookmark>(call.reg(v0) + 0x80)->prev = call.reg(s2);
         }
         call.leave(v1, as<HoserInfo>(hoserInfo)->currentBookmark);
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s2), call.reg(t0)));
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s2), 0x60u));
         call.leave(a3, sdata->nextBookmark);
         call.move(a1, s0);
-        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(t0)));
+        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), 0x60u));
         {
             const uint32_t s0Value = call.reg(v0) + 0x80;
             const uint32_t hoserBookmark2 = hoserInfo + call.reg(v0);
@@ -406,6 +406,7 @@ TMB_RESUMES(0x1d5db8, 0x1d5de0u, 0x1d5e60u, 0x1d5e6cu);
 // vector is zeroed. Returns 1 (a1). s0 info, s1 0x60, a1 -1 then the result.
 TMB_ROUTINE(0x1d5ea0, "hoserDeleteBookmark__FP9HoserInfo", calls, none)
 {
+    uint32_t prev;
     uint32_t currentBookmark;
     uint32_t currentBookmark3;
     uint32_t currentBookmark4;
@@ -447,32 +448,32 @@ TMB_ROUTINE(0x1d5ea0, "hoserDeleteBookmark__FP9HoserInfo", calls, none)
     if (wide(currentBookmark) != 0)
     {
         call.leave(s1, 0x60);
-        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x60u));
+        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, currentBookmark, 0x60u));
         {
             const uint32_t hoserBookmark = call.reg(v1) + hoserInfo;
             // type: hoserBookmark HoserBookmark -0x80
-            const uint32_t prev = as<HoserBookmark>(hoserBookmark + 0x80)->prev;
+            prev = as<HoserBookmark>(hoserBookmark + 0x80)->prev;
             next = as<HoserBookmark>(hoserBookmark + 0x80)->next;
             sdata->prevBookmark = prev;
             sdata->nextBookmark = next;
             call.leave(v0, next);
             call.leave(v1, prev);
         }
-        if (wide(next) != call.reg64(a1))
+        if (wide(next) != 0xffffffffffffffffull)
         {
-            call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s1)));
+            call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, next, 0x60u));
             call.leave(v0, call.reg(a0) + hoserInfo);
             // type: v0 HoserBookmark -0x80
-            as<HoserBookmark>(call.reg(v0) + 0x80)->prev = call.reg(v1);
+            as<HoserBookmark>(call.reg(v0) + 0x80)->prev = prev;
         }
         call.leave(v0, sdata->prevBookmark);
-        if (call.reg64(v0) == call.reg64(a1))
+        if (call.reg64(v0) == 0xffffffffffffffffull)
         {
             call.leave(v0, as<HoserInfo>(hoserInfo)->currentBookmark);
         }
         else
         {
-            call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s1)));
+            call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x60u));
             {
                 const uint32_t nextBookmark = sdata->nextBookmark;
                 const uint32_t hoserBookmark4 = call.reg(a0) + hoserInfo;
@@ -483,34 +484,34 @@ TMB_ROUTINE(0x1d5ea0, "hoserDeleteBookmark__FP9HoserInfo", calls, none)
                 call.leave(v1, hoserBookmark4);
             }
         }
-        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s1)));
+        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x60u));
         {
             const uint32_t hoserBookmark2 = call.reg(v1) + hoserInfo;
             // type: hoserBookmark2 HoserBookmark -0x80
-            as<HoserBookmark>(hoserBookmark2 + 0x80)->used = call.reg(a1);
+            as<HoserBookmark>(hoserBookmark2 + 0x80)->used = 0xffffffffu;
             currentBookmark3 = as<HoserInfo>(hoserInfo)->currentBookmark;
             call.leave(v0, hoserBookmark2);
             call.leave(v1, currentBookmark3);
         }
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, currentBookmark3, call.reg(s1)));
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, currentBookmark3, 0x60u));
         {
             const uint32_t hoserBookmark5 = call.reg(v0) + hoserInfo;
             // type: hoserBookmark5 HoserBookmark -0x80
-            as<HoserBookmark>(hoserBookmark5 + 0x80)->next = call.reg(a1);
+            as<HoserBookmark>(hoserBookmark5 + 0x80)->next = 0xffffffffu;
             currentBookmark4 = as<HoserInfo>(hoserInfo)->currentBookmark;
             call.leave(v0, currentBookmark4);
             call.leave(v1, hoserBookmark5);
         }
-        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, currentBookmark4, call.reg(s1)));
+        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, currentBookmark4, 0x60u));
         {
             const uint32_t hoserBookmark3 = call.reg(v1) + hoserInfo;
             // type: hoserBookmark3 HoserBookmark -0x80
-            as<HoserBookmark>(hoserBookmark3 + 0x80)->prev = call.reg(a1);
+            as<HoserBookmark>(hoserBookmark3 + 0x80)->prev = 0xffffffffu;
             currentBookmark5 = as<HoserInfo>(hoserInfo)->currentBookmark;
             call.leave(v0, hoserBookmark3);
             call.leave(a0, currentBookmark5);
         }
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, currentBookmark5, call.reg(s1)));
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, currentBookmark5, 0x60u));
         {
             const uint32_t a0Value2 = call.reg(v0) + hoserInfo;
             const uint32_t a0Value3 = a0Value2 + 0x90;

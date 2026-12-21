@@ -1250,7 +1250,7 @@ tag:
     {
         const uint64_t a1Value3 = 0x44000000ull << 32;
         const uint64_t dword0 = a1Value3 | 0x1ull;
-        sdata->previousGifTagType = call.reg(a0);
+        sdata->previousGifTagType = 2u;
         const uint32_t v0Value5 = call.reg(v1) << 4;
         sdata->previousGifTagLocation = call.reg(v1);
         const uint32_t qwData = v0Value5 + call.reg(s2);
@@ -1429,7 +1429,7 @@ TMB_ROUTINE(0x1c3fb8, "fontDmaFontData__Fv", calls, none)
         if (call.reg64(v0) != 0)
         {
             {
-                const uint32_t a0Value = call.reg(a0) + 0x44e0; // fontLoadClut
+                const uint32_t a0Value = 0x500000u + 0x44e0; // fontLoadClut
                 call.leave(a0, a0Value);
                 call.leave(a1, 0x22ab60u);
             }
@@ -1448,7 +1448,7 @@ TMB_ROUTINE(0x1c3fb8, "fontDmaFontData__Fv", calls, none)
         if (call.reg64(v1) == 2ull)
         {
             const uint32_t previousGifTagLocation = sdata->previousGifTagLocation;
-            const uint32_t v1Value = call.reg(s0) + 0x4580; // kFontPacket
+            const uint32_t v1Value = 0x500000u + 0x4580; // kFontPacket
             const uint32_t half0 = call.read<uint16_t>(sym::numFontSprites);
             const uint32_t qwData = previousGifTagLocation << 4;
             const uint32_t qwData2 = qwData + v1Value;

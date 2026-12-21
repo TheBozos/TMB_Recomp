@@ -220,6 +220,8 @@ TMB_RESUMES(0x108350, 0x108388u, 0x1083a0u, 0x1083b8u);
 // s0 this, s1 the node, v1 its first word.
 TMB_ROUTINE(0x108808, "attachAddShadow__7VehicleP9_hierhead", calls, none)
 {
+    uint64_t vehicle;
+    uint32_t firstChild;
     uint64_t a1Value2;
     uint64_t v0Value2;
     uint64_t v0Value4;
@@ -255,18 +257,18 @@ TMB_ROUTINE(0x108808, "attachAddShadow__7VehicleP9_hierhead", calls, none)
         const uint64_t hierhead2 = call.reg64(a1);
         const uint32_t word = as<hierhead>(static_cast<uint32_t>(hierhead2))->word;
         a1Value2 = wide(word) & 0x3full;
-        const uint64_t a0Value = call.reg64(a0);
+        vehicle = call.reg64(a0);
         call.leave(v0, 1);
         call.leave(v1, word);
         call.leave64(a1, a1Value2);
-        call.leave64(s0, a0Value);
+        call.leave64(s0, vehicle);
         call.leave64(s1, hierhead2);
     }
     if (a1Value2 != 1ull)
     {
         {
-            const uint32_t carId = as<Vehicle>(call.reg(s0))->carId;
-            const uint32_t vehicleKind = as<Vehicle>(call.reg(s0))->vehicleKind;
+            const uint32_t carId = as<Vehicle>(static_cast<uint32_t>(vehicle))->carId;
+            const uint32_t vehicleKind = as<Vehicle>(static_cast<uint32_t>(vehicle))->vehicleKind;
             call.leave(a0, 0x4e49b0u);
             call.leave(a2, 1);
             call.leave(a3, vehicleKind);
@@ -326,7 +328,7 @@ plainShadow:
     if (call.callGuest(8, kDbGetCSForModel, kAfterDbGetCSForModel)) return;
 afterDbGetCSForModel:
     {
-        const uint32_t firstChild = as<hiergroup>(call.reg(s1))->firstChild;
+        firstChild = as<hiergroup>(call.reg(s1))->firstChild;
         as<Vehicle>(call.reg(s0))->shadowCs = call.reg(v0);
         const uint32_t word2 = as<hierhead>(firstChild)->word;
         v0Value5 = wide(word2) & 0x3full;
@@ -339,7 +341,7 @@ afterDbGetCSForModel:
     }
     else
     {
-        as<Vehicle>(call.reg(s0))->shadowNode = call.reg(a0);
+        as<Vehicle>(call.reg(s0))->shadowNode = firstChild;
     }
     call.leave(a0, as<Vehicle>(call.reg(s0))->shadowCs);
     call.leave(a1, 0);
@@ -369,6 +371,9 @@ TMB_RESUMES(0x108808, 0x108888u, 0x1088b0u, 0x1088c0u, 0x1088e8u, 0x1088f4u);
 // s1 this, s0 the slot, a3 the child record.
 TMB_ROUTINE(0x108998, "attachAddTurbo__7VehicleP9_hierhead", calls, none)
 {
+    uint32_t children;
+    uint32_t s0Value;
+    uint64_t vehicle4;
     uint64_t a1Value;
     enum
     {
@@ -392,11 +397,11 @@ TMB_ROUTINE(0x108998, "attachAddTurbo__7VehicleP9_hierhead", calls, none)
     }
     call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
     {
-        const uint64_t vehicle4 = call.reg64(a0);
+        vehicle4 = call.reg64(a0);
         const uint32_t v1Value = static_cast<uint32_t>(vehicle4) + 0x203c;
         const uint32_t turboSwitch = as<Vehicle>(static_cast<uint32_t>(vehicle4))->turboSwitch[0];
-        const uint32_t children = as<hierswitch>(call.reg(a1))->children[1];
-        const uint32_t s0Value = 0 < wide(turboSwitch);
+        children = as<hierswitch>(call.reg(a1))->children[1];
+        s0Value = 0 < wide(turboSwitch);
         const uint32_t v0Value = s0Value << 2;
         const uint32_t v1Value2 = v1Value + v0Value;
         // type: v1Value2 Vehicle 0x203c
@@ -415,10 +420,10 @@ TMB_ROUTINE(0x108998, "attachAddTurbo__7VehicleP9_hierhead", calls, none)
     if (a1Value == 3ull)
     {
         {
-            const uint32_t v1Value3 = call.reg(s0) << 4;
-            const uint32_t a0Value2 = call.reg(a3) + 0x10;
+            const uint32_t v1Value3 = s0Value << 4;
+            const uint32_t a0Value2 = children + 0x10;
             const uint32_t v1Value4 = v1Value3 + 0x2cd0;
-            const uint32_t v1Value5 = call.reg(s1) + v1Value4;
+            const uint32_t v1Value5 = static_cast<uint32_t>(vehicle4) + v1Value4;
             call.leave(v1, v1Value5);
             call.leave(a0, a0Value2);
         }

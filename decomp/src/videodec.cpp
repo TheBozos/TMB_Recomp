@@ -1105,6 +1105,8 @@ TMB_WAITS(0x1fec18);
 // (nothing copied) when they do not fit in d0 + d1, else s0 + s1.
 TMB_ROUTINE(0x1fec60, "cpy2area__FPUciT0iT0iT0i", calls, none)
 {
+    uint64_t a1Value;
+    uint64_t t1Value;
     uint32_t a3Value2;
     enum
     {
@@ -1147,8 +1149,8 @@ TMB_ROUTINE(0x1fec60, "cpy2area__FPUciT0iT0iT0i", calls, none)
     call.open64(0xa0, {{s6, 0x60}, {s1, 0x10}, {s0, 0}, {fp, 0x80}, {s7, 0x70}, {s5, 0x50}, {s4, 0x40}, {s2, 0x20}, {ra, 0x90}, {s3, 0x30}});
     {
         const uint64_t t3Value = call.reg64(t3);
-        const uint64_t a1Value = call.reg64(a1);
-        const uint64_t t1Value = call.reg64(t1);
+        a1Value = call.reg64(a1);
+        t1Value = call.reg64(t1);
         const uint32_t a3Value = static_cast<uint32_t>(a1Value) + call.reg(a3);
         const uint32_t fpValue = static_cast<uint32_t>(t1Value) + static_cast<uint32_t>(t3Value);
         const uint64_t a2Value = call.reg64(a2);
@@ -1169,8 +1171,8 @@ TMB_ROUTINE(0x1fec60, "cpy2area__FPUciT0iT0iT0i", calls, none)
     }
     if (wide(a3Value2) == 0)
     {
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(s1)));
-        call.leave(s3, call.reg(s1) - call.reg(s0));
+        call.leave(v0, static_cast<int64_t>(t1Value) < static_cast<int64_t>(a1Value));
+        call.leave(s3, static_cast<uint32_t>(a1Value) - static_cast<uint32_t>(t1Value));
         if (call.reg64(v0) == 0)
         {
             call.move(a0, s4);

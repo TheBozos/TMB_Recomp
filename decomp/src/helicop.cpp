@@ -1368,6 +1368,8 @@ TMB_WAITS(0x139390);
 // ... (the AddMessage(0xa9, 1, +0x20c0, ...) count). s0 this then the vehicle, s1 the attacker then the sum.
 TMB_ROUTINE(0x1390c0, "TakeHit__10HelicopterP8_fvectorii", calls, none)
 {
+    uint32_t rand;
+    uint64_t isInteractive;
     uint32_t a2Value;
     uint32_t v0Value;
     uint32_t weaponAmmo2;
@@ -1436,8 +1438,9 @@ TMB_ROUTINE(0x1390c0, "TakeHit__10HelicopterP8_fvectorii", calls, none)
             return;
         [[fallthrough]];
     case kRolled:
+        rand = call.reg(v0);
         call.move(a0, s0);
-        call.leave(a2, call.reg(v0) + 3);
+        call.leave(a2, rand + 3);
         call.leave(a1, 0);
         call.leave(a3, 0xfa);
         call.leave(t0, 0x578);
@@ -1460,8 +1463,9 @@ TMB_ROUTINE(0x1390c0, "TakeHit__10HelicopterP8_fvectorii", calls, none)
     }
         [[fallthrough]];
     case kChecked:
+        isInteractive = call.reg64(v0);
     {
-        const bool interactive = call.reg64(v0) != 0;
+        const bool interactive = isInteractive != 0;
         const uint32_t game = sdata->game;
         call.leave(a1, game);
         if (!interactive)

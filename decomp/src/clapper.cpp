@@ -176,7 +176,7 @@ TMB_ROUTINE(0x115240, "Init__8Clappers", calls, none)
         call.leave(v0, 1);
         if (!c)
         {
-            if (call.reg64(v1) == call.reg64(v0))
+            if (call.reg64(v1) == 1ull)
                 goto level1;
             as<Clappers>(self)->anim1[0].charInstance = 0;
             goto noClapper;
@@ -802,7 +802,7 @@ afterDpcmp3:
         if (!c)
         {
             f[12] = f[21];
-            if (call.reg64(s3) != call.reg64(v0))
+            if (call.reg64(s3) != 5ull)
                 goto firstSlow;
         }
     }
@@ -885,7 +885,7 @@ afterDpcmp6:
         call.leave(v0, 5);
         if (!c)
         {
-            if (call.reg64(s4) != call.reg64(v0))
+            if (call.reg64(s4) != 5ull)
                 goto otherSlow;
         }
     }
@@ -935,6 +935,7 @@ TMB_WAITS(0x1156c0);
 // Then each hit slot holding the car stuns it (vehicleStunCar(car, 6)).
 TMB_ROUTINE(0x115910, "ClapperUpdate__8ClappersP7Vehicle", calls, none)
 {
+    uint32_t v0Value2;
     uint32_t cameraSlots;
     uint32_t closed2;
     uint32_t v0Value3;
@@ -1076,13 +1077,13 @@ nextSlot:
     {
         const uint32_t v0Value = call.reg(a0) << 2;
         v1Value = static_cast<int64_t>(call.reg64(a0)) < 4;
-        const uint32_t v0Value2 = call.reg(s2) + v0Value;
+        v0Value2 = call.reg(s2) + v0Value;
         call.leave(v0, v0Value2);
         call.leave(v1, v1Value);
     }
     if (wide(v1Value) != 0)
     {
-        call.leave(v0, element<&Clappers::hitSlots>(call.reg(v0)));
+        call.leave(v0, element<&Clappers::hitSlots>(v0Value2));
         if (call.reg64(v0) != call.reg64(s1))
         {
             call.leave(a0, call.reg(a0) + 1);

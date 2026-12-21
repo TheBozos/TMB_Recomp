@@ -585,6 +585,7 @@ TMB_WAITS(0x11cd88);
 // s2 this, s0 the frame found, s1 frames looked at, s3 found, a2 the ring index.
 TMB_ROUTINE(0x11dfa8, "CheckDropMineCombo__5Combo", calls, none)
 {
+    uint32_t a2Value2;
     uint32_t dropMineCharge3;
     uint32_t dropMineCharge4;
     uint32_t a1Value;
@@ -701,7 +702,7 @@ searchDown1:
     {
         const uint32_t a0Value3 = call.reg(a0) + 1;
         v0Value3 = static_cast<int64_t>(wide(a0Value3)) < 20;
-        const uint32_t a2Value2 = call.reg(a3) - a0Value3;
+        a2Value2 = call.reg(a3) - a0Value3;
         call.leave(v0, v0Value3);
         call.leave(a0, a0Value3);
         call.leave(a2, a2Value2);
@@ -709,8 +710,8 @@ searchDown1:
     if (wide(v0Value3) != 0)
     {
         {
-            v0Value4 = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(call.reg64(a2));
-            v1Value2 = call.reg(a2) + 0x3c;
+            v0Value4 = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(wide(a2Value2));
+            v1Value2 = a2Value2 + 0x3c;
             call.leave(v0, v0Value4);
             call.leave(v1, v1Value2);
         }
@@ -2085,7 +2086,7 @@ codesTop:
         call.leave(v0, 0x7010000);
         if (!c)
         {
-            call.leave64(v0, call.reg64(v0) | 0x701ull);
+            call.leave64(v0, 0x7010000ull | 0x701ull);
             if (call.reg64(v1) != call.reg64(v0))
                 goto codeTime;
         }

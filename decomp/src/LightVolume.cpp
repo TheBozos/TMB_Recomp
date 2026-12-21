@@ -190,6 +190,10 @@ TMB_RESUMES(0x1da170, 0x1da194u);
 // sp+0xb0..sp+0xc0.
 TMB_ROUTINE(0x1d9c30, "setColor__FP16_hierlightvolumeP8_fvectorP14ColorUnionType", calls, none)
 {
+    uint32_t column1;
+    uint32_t v0Value15;
+    uint32_t v0Value18;
+    uint32_t v0Value21;
     uint32_t a0Value4;
     uint32_t v0Value10;
     uint32_t v0Value12;
@@ -296,7 +300,7 @@ afterTransform:
         f[2] = bozo::fmul(ctx, f[2], f[5]);
         f[1] = bozo::fmul(ctx, f[1], f[4]);
         f[0] = bozo::ps2f::toInt(f[2]);
-        const uint32_t column1 = f[0];
+        column1 = f[0];
         as<SetColorFrame>(call.sp())->texU = f[2];
         f[0] = bozo::ps2f::toInt(f[1]);
         row1 = f[0];
@@ -317,19 +321,19 @@ afterTransform:
     as<SetColorFrame>(call.sp())->row0 = row1;
     if (bozo::fcond(ctx))
     {
-        call.leave(a1, call.reg(a0) - 0x1);
+        call.leave(a1, column1 - 0x1);
     }
-    f[0] = call.reg(v0);
+    f[0] = row1;
     f[0] = bozo::ps2f::fromInt(f[0]);
     as<SetColorFrame>(call.sp())->column1 = call.reg(a1);
     f[0] = bozo::fsub(ctx, f[1], f[0]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[6]));
-    call.leave(v1, call.reg(v0) + 1);
+    call.leave(v1, row1 + 1);
     if (bozo::fcond(ctx))
     {
-        call.leave(v1, call.reg(v0) - 0x1);
+        call.leave(v1, row1 - 0x1);
     }
-    bozo::div(ctx->hi, ctx->lo, call.reg(a0), call.reg(s1));
+    bozo::div(ctx->hi, ctx->lo, column1, call.reg(s1));
     bozo::div(ctx->hi1, ctx->lo1, call.reg(a1), call.reg(s1));
     if (call.reg64(s1) == 0)
     {
@@ -518,7 +522,7 @@ blendTexel:
     }
     else
     {
-        f[0] = call.reg(v1);
+        f[0] = static_cast<uint32_t>(v1Value7);
         f[0] = bozo::ps2f::fromInt(f[0]);
         f[0] = bozo::fmul(ctx, f[0], f[1]);
         goto green;
@@ -535,7 +539,7 @@ blendTexel:
     }
 green:
     {
-        const uint32_t v0Value15 = call.reg(v0) >> 8;
+        v0Value15 = call.reg(v0) >> 8;
         v1Value9 = wide(v0Value15) & 0xffull;
         f[5] = bozo::fadd(ctx, f[5], f[0]);
         call.leave(v0, v0Value15);
@@ -543,14 +547,14 @@ green:
     }
     if (static_cast<int64_t>(v1Value9) >= 0)
     {
-        f[0] = call.reg(v1);
+        f[0] = static_cast<uint32_t>(v1Value9);
         f[0] = bozo::ps2f::fromInt(f[0]);
         f[0] = bozo::fmul(ctx, f[0], f[1]);
     }
     else
     {
-        const uint64_t v0Value16 = call.reg64(v0) & 0x1ull;
-        const uint32_t v1Value10 = call.reg(v1) >> 1;
+        const uint64_t v0Value16 = wide(v0Value15) & 0x1ull;
+        const uint32_t v1Value10 = static_cast<uint32_t>(v1Value9) >> 1;
         const uint64_t v0Value17 = v0Value16 | wide(v1Value10);
         f[0] = static_cast<uint32_t>(v0Value17);
         f[0] = bozo::ps2f::fromInt(f[0]);
@@ -558,7 +562,7 @@ green:
         f[0] = bozo::fmul(ctx, f[0], f[1]);
     }
     {
-        const uint32_t v0Value18 = call.read<uint16_t>((call.reg(a0) + 2));
+        v0Value18 = call.read<uint16_t>((call.reg(a0) + 2));
         v1Value11 = wide(v0Value18) & 0xffull;
         f[2] = bozo::fadd(ctx, f[2], f[0]);
         call.leave(v0, v0Value18);
@@ -566,14 +570,14 @@ green:
     }
     if (static_cast<int64_t>(v1Value11) >= 0)
     {
-        f[0] = call.reg(v1);
+        f[0] = static_cast<uint32_t>(v1Value11);
         f[0] = bozo::ps2f::fromInt(f[0]);
         f[0] = bozo::fmul(ctx, f[0], f[1]);
     }
     else
     {
-        const uint64_t v0Value19 = call.reg64(v0) & 0x1ull;
-        const uint32_t v1Value12 = call.reg(v1) >> 1;
+        const uint64_t v0Value19 = wide(v0Value18) & 0x1ull;
+        const uint32_t v1Value12 = static_cast<uint32_t>(v1Value11) >> 1;
         const uint64_t v0Value20 = v0Value19 | wide(v1Value12);
         f[0] = static_cast<uint32_t>(v0Value20);
         f[0] = bozo::ps2f::fromInt(f[0]);
@@ -581,7 +585,7 @@ green:
         f[0] = bozo::fmul(ctx, f[0], f[1]);
     }
     {
-        const uint32_t v0Value21 = call.read<uint8_t>((call.reg(a0) + 3));
+        v0Value21 = call.read<uint8_t>((call.reg(a0) + 3));
         v1Value13 = wide(v0Value21) & 0xffull;
         f[6] = bozo::fadd(ctx, f[6], f[0]);
         call.leave(v0, v0Value21);
@@ -589,14 +593,14 @@ green:
     }
     if (static_cast<int64_t>(v1Value13) >= 0)
     {
-        f[0] = call.reg(v1);
+        f[0] = static_cast<uint32_t>(v1Value13);
         f[0] = bozo::ps2f::fromInt(f[0]);
         f[0] = bozo::fmul(ctx, f[0], f[1]);
     }
     else
     {
-        const uint64_t v0Value22 = call.reg64(v0) & 0x1ull;
-        const uint32_t v1Value14 = call.reg(v1) >> 1;
+        const uint64_t v0Value22 = wide(v0Value21) & 0x1ull;
+        const uint32_t v1Value14 = static_cast<uint32_t>(v1Value13) >> 1;
         const uint64_t v0Value23 = v0Value22 | wide(v1Value14);
         f[0] = static_cast<uint32_t>(v0Value23);
         f[0] = bozo::ps2f::fromInt(f[0]);

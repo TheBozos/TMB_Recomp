@@ -1387,7 +1387,7 @@ version10:
     {
         {
             const uint64_t s2Value = call.reg64(s2);
-            const uint32_t v0Value = call.reg(v0) + 0xe70;
+            const uint32_t v0Value = 0x4d0000u + 0xe70;
             const uint32_t a0Value = v0Value + 0x5c;
             call.leave64(v1, s2Value);
             call.leave(a0, a0Value);
@@ -1435,7 +1435,7 @@ version10:
     {
         {
             const uint64_t s2Value2 = call.reg64(s2);
-            const uint32_t v0Value2 = call.reg(v0) + 0xe70;
+            const uint32_t v0Value2 = 0x4d0000u + 0xe70;
             const uint32_t a0Value3 = v0Value2 + 0x6c;
             call.leave64(v1, s2Value2);
             call.leave(a0, a0Value3);
@@ -1490,7 +1490,7 @@ version10:
     if (bozo::fcond(ctx))
     {
         {
-            const uint32_t v0Value3 = call.reg(v0) + 0xe70;
+            const uint32_t v0Value3 = 0x4d0000u + 0xe70;
             const uint64_t s2Value3 = call.reg64(s2);
             const uint32_t a2Value = v0Value3 + 0x68;
             const uint32_t a1Value = v0Value3 + 0x6c;
@@ -1569,7 +1569,7 @@ version10:
     if (bozo::fcond(ctx))
     {
         {
-            const uint32_t t7Value = call.reg(v0) + 0xe70;
+            const uint32_t t7Value = 0x4d0000u + 0xe70;
             const uint64_t s2Value4 = call.reg64(s2);
             const uint32_t s0Value = t7Value + 0x7c;
             const uint32_t t6Value = t7Value + 0x48;
@@ -1673,7 +1673,7 @@ version10:
         {
             {
                 const uint64_t s2Value5 = call.reg64(s2);
-                const uint32_t t9Value = call.reg(v0) + 0xe70;
+                const uint32_t t9Value = 0x4d0000u + 0xe70;
                 const uint32_t skyMod7Cursor4 = t9Value + 0x7c;
                 const uint32_t ambientCursor3 = t9Value + 4;
                 as<TodSetTODFrame>(call.sp())->skyMod7Cursor = skyMod7Cursor4;
@@ -1850,6 +1850,8 @@ TMB_RESUMES(0x1f7e40, 0x1f7ef8u, 0x1f7f70u, 0x1f8008u, 0x1f80e8u, 0x1f8220u);
 // todNumSkys sky nodes are cleared. f20..f24 saved at sp+0xd0..sp+0xf0.
 TMB_ROUTINE(0x1f7088, "todUpdate__Fi", calls, none)
 {
+    uint32_t a0Value2;
+    uint32_t v1Value8;
     uint32_t hier;
     uint32_t hier2;
     uint32_t hier3;
@@ -2033,7 +2035,7 @@ advance:
         f[0] = 0x3f000000u;
         f[0] = bozo::fmul(ctx, f[2], f[0]);
         f[1] = bozo::ps2f::toInt(f[0]);
-        const uint32_t a0Value2 = f[1];
+        a0Value2 = f[1];
         const uint32_t v1Value = a0Value2 + 1;
         v0Value = static_cast<int64_t>(wide(v1Value)) < 12;
         call.leave(at, 0x3f000000);
@@ -2060,7 +2062,7 @@ advance:
         call.leave(s7, 0x4d0000);
     }
     {
-        const uint32_t s4Value = call.reg(a0) << 7;
+        const uint32_t s4Value = a0Value2 << 7;
         const uint32_t s0Value = call.reg(s7) + 0xe70;
         const uint32_t todInfo142 = s4Value + s0Value;
         // type: todInfo142 TodInfo14
@@ -2297,7 +2299,7 @@ afterPlightSetTODParaLight1:
 checkIntensity:
     {
         f[2] = 0xbf800000u;
-        const uint32_t v1Value8 = call.reg(a2) + 0x4c;
+        v1Value8 = call.reg(a2) + 0x4c;
         const uint32_t todInfo1460 = call.reg(s6) + v1Value8;
         // type: todInfo1460 TodInfo14 0x4c
         f[1] = as<TodInfo14>(todInfo1460 - 0x4c)->backIntensity;
@@ -2312,7 +2314,7 @@ checkIntensity:
     }
     else
     {
-        call.leave(v0, call.reg(s5) + call.reg(v1));
+        call.leave(v0, call.reg(s5) + v1Value8);
         // type: v0 TodInfo14 0x4c
         f[0] = as<TodInfo14>(call.reg(v0) - 0x4c)->backIntensity;
         bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[2]));

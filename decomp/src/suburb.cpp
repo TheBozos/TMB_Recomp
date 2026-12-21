@@ -319,7 +319,7 @@ afterCarUnlockUpdate:
     if (wide(levelAnimOn29c0) != 0)
     {
         {
-            const uint32_t a3Value = call.reg(v0) - 0x53e0;
+            const uint32_t a3Value = 0x4f0000u - 0x53e0;
             const uint64_t v1Value4 = tmb::decomp::lifted::ldl(call, (a3Value + 7), call.reg64(v1));
             const uint64_t v1Value5 = tmb::decomp::lifted::ldr(call, a3Value, v1Value4);
             const uint64_t a1Value2 = tmb::decomp::lifted::ldl(call, (a3Value + 0xf), call.reg64(a1));

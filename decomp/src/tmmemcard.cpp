@@ -1442,6 +1442,8 @@ TMB_WAITS(0x18caf8);
 // is the status >= 0. s0 data, s1 this, s2 1, s3 0x4c0000, s4 unlocks, s5 records; t4 the old +0x40 doubleword.
 TMB_ROUTINE(0x18c038, "saveGlobalData__17TwistedMemoryCardP19TmGlobalMemCardDatabb", calls, none)
 {
+    uint64_t header4;
+    uint64_t v1Value6;
     uint32_t v0Value14;
     uint64_t v0Value22;
     uint64_t v0Value25;
@@ -1628,12 +1630,12 @@ oldOpened:
             const uint64_t v0Value9 = v0Value8 & 0x1ull;
             const uint64_t v0Value10 = v0Value9 << 1;
             const uint64_t a0Value5 = a0Value4 & 0xfffffffffffffffdull;
-            const uint64_t header4 = a0Value5 | v0Value10;
+            header4 = a0Value5 | v0Value10;
             const uint64_t a1Value3 = oldHeader2 << 30;
             const uint64_t a1Value4 = static_cast<uint64_t>(static_cast<int64_t>(a1Value3) >> 32);
             const uint64_t v0Value11 = header4 << 30;
             const uint64_t v0Value12 = static_cast<uint64_t>(static_cast<int64_t>(v0Value11) >> 32);
-            const uint64_t v1Value6 = a1Value4 & 0xffffull;
+            v1Value6 = a1Value4 & 0xffffull;
             const uint64_t v0Value13 = v0Value12 & 0xffffull;
             v0Value14 = v0Value13 < v1Value6;
             as<TmGlobalMemCardData>(tmGlobalMemCardData)->header = header4;
@@ -1647,8 +1649,8 @@ oldOpened:
         if (wide(v0Value14) != 0)
         {
             const uint64_t v0Value15 = 0xfffffffffffc0000ull | 0x3ull;
-            const uint64_t v1Value7 = call.reg64(v1) << 2;
-            const uint64_t v0Value16 = call.reg64(a0) & v0Value15;
+            const uint64_t v1Value7 = v1Value6 << 2;
+            const uint64_t v0Value16 = header4 & v0Value15;
             const uint64_t header5 = v0Value16 | v1Value7;
             as<TmGlobalMemCardData>(tmGlobalMemCardData)->header = header5;
         }

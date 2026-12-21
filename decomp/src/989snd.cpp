@@ -1808,6 +1808,8 @@ TMB_WAITS(0x1baca0);
 // or 4).
 TMB_ROUTINE(0x1bae00, "snd_FlushSoundCommands", calls, none)
 {
+    uint64_t s1Value2;
+    uint32_t sndReturnDef;
     uint32_t a2Value2;
     uint32_t callback;
     uint32_t count;
@@ -1866,12 +1868,12 @@ TMB_ROUTINE(0x1bae00, "snd_FlushSoundCommands", calls, none)
         call.leave(s0, 0x480000);
         if (call.reg64(v0) != 0)
         {
-            call.leave(a2, fieldAt<&GameData::gLoadCB>(call.reg(s0) + 0x7000));
+            call.leave(a2, fieldAt<&GameData::gLoadCB>(0x480000u + 0x7000));
             call.leave(v0, 0x480000);
             if (call.reg64(a2) != 0)
             {
                 call.leave(v1, 0x480000);
-                call.leave(a0, element<&GameData::gSyncBuffer>(call.reg(v0) + 0x7044));
+                call.leave(a0, element<&GameData::gSyncBuffer>(0x480000u + 0x7044));
                 {
                     const uint32_t target = call.reg(a2);
                     call.leave64(a1, element<&GameData::gLoadUserData>(0x480000u + 0x7008));
@@ -1914,12 +1916,12 @@ TMB_ROUTINE(0x1bae00, "snd_FlushSoundCommands", calls, none)
         {
     command:
             {
-                const uint64_t s1Value2 = call.reg64(s1);
+                s1Value2 = call.reg64(s1);
                 const uint32_t v0Value3 = static_cast<uint32_t>(s1Value2) + call.reg(v0);
                 const uint32_t a0Value2 = call.reg(s0) << 4;
                 const uint32_t gSndCommandReturnDef1 = element<&GameData::gSndCommandReturnDefPtr>(v0Value3);
                 // type: gSndCommandReturnDef1 GSndCommandReturnDef1
-                const uint32_t sndReturnDef = a0Value2 + gSndCommandReturnDef1;
+                sndReturnDef = a0Value2 + gSndCommandReturnDef1;
                 callback = as<SndReturnDef>(sndReturnDef)->callback;
                 call.leave(v0, 0x480000);
                 call.leave(v1, gSndCommandReturnDef1);
@@ -1931,9 +1933,9 @@ TMB_ROUTINE(0x1bae00, "snd_FlushSoundCommands", calls, none)
             {
                 {
                     const uint32_t a2Value = call.reg(s0) << 2;
-                    const uint32_t v0Value4 = call.reg(v0) + 0x6ff0;
-                    const uint64_t userData = as<SndReturnDef>(call.reg(a0))->userData;
-                    const uint32_t v0Value5 = call.reg(t0) + v0Value4;
+                    const uint32_t v0Value4 = 0x480000u + 0x6ff0;
+                    const uint64_t userData = as<SndReturnDef>(sndReturnDef)->userData;
+                    const uint32_t v0Value5 = static_cast<uint32_t>(s1Value2) + v0Value4;
                     const uint32_t sndReturnBuffer = element<&GameData::gReturnValuesPtr>(v0Value5);
                     // type: sndReturnBuffer SndReturnBuffer
                     a2Value2 = a2Value + sndReturnBuffer;
@@ -1943,7 +1945,7 @@ TMB_ROUTINE(0x1bae00, "snd_FlushSoundCommands", calls, none)
                     call.leave(a2, a2Value2);
                 }
                 {
-                    const uint32_t target = call.reg(a3);
+                    const uint32_t target = callback;
                     call.leave(a0, element<&SndReturnBuffer::values>(a2Value2 + 0x4));
                     if (call.callGuest(8, target, kCommandCallbackDone)) return;
                 }
@@ -2010,7 +2012,7 @@ checkSend:
         }
         if (wide(count2) != 0)
         {
-            call.leave(v1, fieldAt<&GameData::gCaching>(call.reg(v0) + 0x6ffc));
+            call.leave(v1, fieldAt<&GameData::gCaching>(0x480000u + 0x6ffc));
             call.leave(v0, fieldAt<&GameData::gSSRead>(call.reg(s5) + 0x6fd0));
             if (call.reg64(v1) != 0)
                 goto checkStream;
@@ -2041,8 +2043,8 @@ streamSynced:
         {
             // type: s5 GameData 0x24b300
             fieldAt<&GameData::gSSRead>(call.reg(s5) + 0x6fd0) = 0;
-            call.leave(v0, fieldAt<&GameData::gCdCallback>(call.reg(v0) + 0x6fcc));
-            fieldAt<&GameData::gSSReadDone>(call.reg(v1) + 0x6fd4) = 0;
+            call.leave(v0, fieldAt<&GameData::gCdCallback>(0x480000u + 0x6fcc));
+            fieldAt<&GameData::gSSReadDone>(0x480000u + 0x6fd4) = 0;
             if (call.reg64(v0) == 0)
                 goto cdCallbackDone;
             {
@@ -2644,7 +2646,7 @@ queue:
                 if (!c)
                 {
                     call.leave(s5, 1);
-                    fieldAt<&GameData::gCaching>(call.reg(v0) + 0x6ffc) = 0;
+                    fieldAt<&GameData::gCaching>(0x480000u + 0x6ffc) = 0;
                 }
             }
              if (call.callGuest(8, kSndFlushSoundCommands, kFullFlushed)) return;
@@ -2702,14 +2704,14 @@ waited:
     if (call.reg64(s0) != 0)
     {
         call.move(a1, s0);
-        call.leave(a0, call.reg(a0) + 0x1e48);
+        call.leave(a0, 0x4f0000u + 0x1e48);
         if (call.callGuest(8, kPrintf, kContinuePrinted)) return;
     }
 continuePrinted:
     call.leave(v0, 1);
     if (call.reg64(s5) != 0)
     {
-        fieldAt<&GameData::gCaching>(call.reg(s4) + 0x6ffc) = call.reg(v0);
+        fieldAt<&GameData::gCaching>(call.reg(s4) + 0x6ffc) = 1u;
     }
     {
         const uint32_t gCommandFillBuffer2 = fieldAt<&GameData::gCommandFillBuffer>(call.reg(s2) + 0x6ff8);
@@ -3109,7 +3111,7 @@ polled:
     }
     if (wide(v0Value) != 1ull)
     {
-        if (call.reg64(s0) == call.reg64(v1))
+        if (call.reg64(s0) == 1ull)
         {
             call.leave(v0, 1);
             goto result;
@@ -3298,7 +3300,7 @@ rpcChecked:
     {
         call.leave(a0, call.reg(s2) - 0x1690);
         call.move(a1, s3);
-        call.leave(a3, call.reg(a3) + 0x7080);
+        call.leave(a3, 0x480000u + 0x7080);
         call.leave(t0, call.reg(s0) << 2);
         as<Snd_SendIOPCommandAndWaitFrame>(call.sp())->rpcArg9 = 0;
         call.leave(a2, 1);
@@ -3348,7 +3350,7 @@ returnsChecked:
     }
     if (wide(count) != 0)
     {
-        call.leave(v1, fieldAt<&GameData::gCaching>(call.reg(v0) + 0x6ffc));
+        call.leave(v1, fieldAt<&GameData::gCaching>(0x480000u + 0x6ffc));
         call.move(v0, s0);
         if (call.reg64(v1) != 0)
             goto done;

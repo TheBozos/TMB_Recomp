@@ -124,6 +124,8 @@ TMB_ROUTINE(0x1d61a8, "calcFrameBufferPositions__24IncognitoEntertainmentGSPQ224
 // por/sq, then its two halves), the TEST/ZBUF bits by ztest, sceGsSetDefClear.
 TMB_ROUTINE(0x1d61e8, "ieGsSetDefDBuffDc__24IncognitoEntertainmentGSPQ224IncognitoEntertainmentGS11ieGsDBuffDcsP8_viewdefsss", calls, none)
 {
+    uint64_t a0Value8;
+    uint64_t a1Value7;
     uint32_t v0Value;
     enum
     {
@@ -324,7 +326,7 @@ afterSceGsSetDefDrawEnv21:
         const uint64_t v1Value4 = draw02Frame & call.reg64(s5);
         const uint64_t draw01Frame2 = a1Value4 | v0Value9;
         const uint64_t draw02Frame2 = v1Value4 | v0Value9;
-        const uint64_t a0Value8 = zbufPage2 | s6Value;
+        a0Value8 = zbufPage2 | s6Value;
         as<IncognitoEntertainmentGs>(call.reg(s0))->draw02Frame = draw02Frame2;
         as<IncognitoEntertainmentGs>(call.reg(s0))->draw01Frame = draw01Frame2;
         call.leave64(v0, a0Value8);
@@ -336,7 +338,7 @@ afterSceGsSetDefDrawEnv21:
     if (call.reg64(s2) == 0)
     {
         const uint64_t v0Value10 = 0x8000ull << 17;
-        const uint64_t v0Value11 = call.reg64(a0) | v0Value10;
+        const uint64_t v0Value11 = a0Value8 | v0Value10;
         call.leave64(v0, v0Value11);
     }
 zTest1:
@@ -492,7 +494,7 @@ afterSceGsSetDefDrawEnv22:
         const uint64_t v1Value12 = draw12Frame & call.reg64(s5);
         const uint64_t draw11Frame2 = a0Value11 | v0Value26;
         const uint64_t draw12Frame2 = v1Value12 | v0Value26;
-        const uint64_t a1Value7 = zbufPage3 | call.reg64(s6);
+        a1Value7 = zbufPage3 | call.reg64(s6);
         as<IncognitoEntertainmentGs>(call.reg(s0))->draw12Frame = draw12Frame2;
         as<IncognitoEntertainmentGs>(call.reg(s0))->draw11Frame = draw11Frame2;
         call.leave64(v0, a1Value7);
@@ -503,7 +505,7 @@ afterSceGsSetDefDrawEnv22:
     if (call.reg64(s2) == 0)
     {
         const uint64_t v0Value27 = 0x8000ull << 17;
-        const uint64_t v0Value28 = call.reg64(a1) | v0Value27;
+        const uint64_t v0Value28 = a1Value7 | v0Value27;
         call.leave64(v0, v0Value28);
     }
 zTest2:
@@ -641,7 +643,7 @@ TMB_ROUTINE(0x1d6708, "ieGsPutDispEnv__24IncognitoEntertainmentGSPQ224IncognitoE
     if (call.reg64(a2) != 0)
     {
         call.leave64(a0, as<IncognitoEntertainmentGs>(call.reg(t2))->disp0Dispfb1);
-        call.leave64(v0, call.reg64(v0) | 0x80ull);
+        call.leave64(v0, 0x12000000ull | 0x80ull);
         call.leave(v1, 0x12000000);
         if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d678c))
             tmb::decomp::lifted::st<uint64_t>(call, call.reg(v0), call.reg64(a0));

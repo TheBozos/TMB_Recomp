@@ -300,6 +300,7 @@ TMB_RESUMES(0x18ad58, 0x18ad8cu);
 // jumped to). s0 normal, f20 0 (saved at sp + 0x20).
 TMB_ROUTINE(0x18b788, "tireFixDrivableSlope__7VehicleP8_fvector", calls, none)
 {
+    uint64_t dpCmp;
     enum
     {
         at = 1, v0 = 2, a0 = 4, a1 = 5, s0 = 16, ra = 31
@@ -340,7 +341,8 @@ TMB_ROUTINE(0x18b788, "tireFixDrivableSlope__7VehicleP8_fvector", calls, none)
             return;
         [[fallthrough]];
     case kCompared:
-        if (static_cast<int64_t>(call.reg64(v0)) >= 0)
+        dpCmp = call.reg64(v0);
+        if (static_cast<int64_t>(dpCmp) >= 0)
             return finish();
         call.move(a0, s0);
         as<FVector>(call.reg(s0))->z = std::bit_cast<float>(static_cast<uint32_t>(f[20]));
@@ -1976,6 +1978,7 @@ TMB_RESUMES(0x18adb8, 0x18ae08u, 0x18ae1cu, 0x18aef4u, 0x18af48u, 0x18af98u, 0x1
 // the state changed, tireCalcLastRotChange(this, 1). Floats f20..f28 saved at sp+0x100..0x140; s3 this, s7 1.
 TMB_ROUTINE(0x189c90, "tireUpdateTires__7Vehicle", calls, none)
 {
+    uint32_t vehicle2;
     uint32_t skidPlateContact;
     uint64_t v0Value11;
     uint32_t v0Value14;
@@ -2143,7 +2146,7 @@ tire:
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s5), 0xf0u));
     {
         const uint32_t v0Value = call.reg(v0) + 0x1a90;
-        const uint32_t vehicle2 = vehicleSaved + v0Value;
+        vehicle2 = vehicleSaved + v0Value;
         const uint32_t v1Value = as<Vehicle>(vehicle2 - 0x1a90)->tires[0].testOnly;
         as<Vehicle>(vehicle2 - 0x1a90)->tires[0].steepContact = 0;
         as<Vehicle>(vehicle2 - 0x1a90)->tires[0].wasTestOnly = v1Value;
@@ -2161,14 +2164,14 @@ tire:
     else
     {
         call.leave(v0, as<Vehicle>(vehicleSaved)->simpleTireTest);
-        call.leave(a0, call.reg(s0) + 0x30);
+        call.leave(a0, vehicle2 + 0x30);
         if (call.reg64(v0) != 0)
         {
-            f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0) + 0x30)->z);
+            f[0] = std::bit_cast<uint32_t>(as<FVector>(vehicle2 + 0x30)->z);
             call.move(a1, sp);
             call.leave(a2, 0);
             f[0] = bozo::fadd(ctx, f[0], f[26]);
-            as<FVector>(call.reg(s0) + 0x30)->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+            as<FVector>(vehicle2 + 0x30)->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
             if (call.callGuest(8, kHdHatTest, kHatTested)) return;
         hatTested:
             {
@@ -2271,7 +2274,7 @@ L189e88:
     call.leave(a1, 1);
     if (bozo::fcond(ctx))
     {
-        as<Vehicle>(vehicleSaved)->onDefaultHeight = call.reg(a1);
+        as<Vehicle>(vehicleSaved)->onDefaultHeight = 1u;
         call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s6) - 0xb10)->hitResults[0].hit)));
         call.leave(a0, as<Vehicle>(call.reg(s6) - 0xb10)->hitResults[0].hit);
         if (call.reg64(v0) == 0)
@@ -3238,13 +3241,13 @@ flatTire:
     call.leave(s5, 4);
     if (!bozo::fcond(ctx))
     {
-        call.leave(v0, call.reg(s5) - call.reg(a3));
+        call.leave(v0, 4u - call.reg(a3));
         f[0] = call.reg(v0);
         f[0] = bozo::ps2f::fromInt(f[0]);
         f[3] = bozo::fdiv(ctx, f[3], f[0]);
     }
     {
-        const uint32_t v0Value36 = call.reg(s5) - call.reg(a3);
+        const uint32_t v0Value36 = 4u - call.reg(a3);
         f[0] = call.reg(a3);
         f[0] = bozo::ps2f::fromInt(f[0]);
         f[1] = v0Value36;
@@ -3467,7 +3470,7 @@ L18aba0:
     call.leave(v0, 1);
     if (call.reg64(t3) != 0)
     {
-        as<Vehicle>(vehicleSaved)->driveMatrixReset = call.reg(v0);
+        as<Vehicle>(vehicleSaved)->driveMatrixReset = 1u;
     }
     call.leave(v0, as<Vehicle>(vehicleSaved)->groundedLatch);
 L18abb0:

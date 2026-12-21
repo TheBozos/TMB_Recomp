@@ -1306,6 +1306,8 @@ TMB_WAITS(0x1be190);
 // (animationStart or animationStartReverse by animationGetDirection; jumped to, the flag 0). s0 handle.
 TMB_ROUTINE(0x1be210, "animationResume__FR11_animHandle", calls, none)
 {
+    uint32_t fieldCount;
+    uint64_t direction;
     uint32_t charInstance;
     uint32_t running;
     enum
@@ -1345,11 +1347,12 @@ TMB_ROUTINE(0x1be210, "animationResume__FR11_animHandle", calls, none)
             return;
         [[fallthrough]];
     case kCounted:
+        fieldCount = call.reg(v0);
         {
             const uint32_t animation2 = as<AnimHandle>(call.reg(s0))->animation;
             const uint64_t s0Value = call.reg64(s0);
             const uint32_t startField = as<animControlNode>(animation2)->startField;
-            const uint32_t startField2 = call.reg(v0) - startField;
+            const uint32_t startField2 = fieldCount - startField;
             as<animControlNode>(animation2)->startField = startField2;
             call.leave(v0, startField2);
             call.leave(v1, startField);
@@ -1381,8 +1384,9 @@ TMB_ROUTINE(0x1be210, "animationResume__FR11_animHandle", calls, none)
             return;
         [[fallthrough]];
     case kDirected:
+        direction = call.reg64(v0);
     {
-        const bool forward = call.reg64(v0) != 0;
+        const bool forward = direction != 0;
         call.move(a0, s0);
         close();
         call.leave(a1, 0);
@@ -2116,6 +2120,7 @@ TMB_WAITS(0x1bfd18);
 // animation, s0 the node, s4 the instance.
 TMB_ROUTINE(0x1bd530, "animationTransitionInto__FR11_animHandlefi", calls, none)
 {
+    uint32_t activeTree;
     uint64_t a1Value2;
     uint32_t charInstance;
     enum
@@ -2207,7 +2212,7 @@ paused:
 resumed:
     {
         const uint32_t charInstance3 = as<AnimHandle>(animHandleSaved)->charInstance;
-        const uint32_t activeTree = as<animCharInstance>(charInstance3)->activeTree;
+        activeTree = as<animCharInstance>(charInstance3)->activeTree;
         const uint32_t word = as<hierhead>(activeTree)->word;
         a1Value2 = wide(word) & 0x3full;
         call.leave(v0, 0x22);
@@ -2219,7 +2224,7 @@ resumed:
     if (a1Value2 == 0x21ull)
     {
         {
-            as<animControlNode>(call.reg(a0))->running = 1u;
+            as<animControlNode>(activeTree)->running = 1u;
             const uint32_t charInstance4 = as<AnimHandle>(animHandleSaved)->charInstance;
             call.leave(v0, 1);
             call.leave(a2, charInstance4);
@@ -2228,7 +2233,7 @@ resumed:
     else
     {
         // type: a2 animCharInstance
-        if (call.reg64(a1) != call.reg64(v0))
+        if (a1Value2 != call.reg64(v0))
         {
             call.leave(v0, as<animCharInstance>(call.reg(a2))->activeTree);
             goto fillNode;
@@ -2312,6 +2317,7 @@ TMB_WAITS(0x1bd530);
 // f21 time, f20 duration (saved at sp+0x58/0x50), s1 &h, s2 the animation, s0 the node, s3 the instance.
 TMB_ROUTINE(0x1bd6f0, "animationTransitionIntoAtTime__FR11_animHandleff", calls, none)
 {
+    uint32_t animControlNode2;
     uint64_t a1Value;
     uint32_t animCharInstance2;
     enum
@@ -2391,7 +2397,7 @@ resumed:
     {
         const uint32_t animCharInstance4 = as<AnimHandle>(call.reg(s1))->charInstance;
         // type: animCharInstance4 animCharInstance
-        const uint32_t animControlNode2 = as<animCharInstance>(animCharInstance4)->activeTree;
+        animControlNode2 = as<animCharInstance>(animCharInstance4)->activeTree;
         // type: animControlNode2 animControlNode
         const uint32_t flags2 = as<AnimTransitionNode>(animControlNode2)->flags;
         a1Value = wide(flags2) & 0x3full;
@@ -2404,7 +2410,7 @@ resumed:
     if (a1Value == 0x21ull)
     {
         {
-            call.write<uint8_t>(call.reg(a0) + 0x28, 1u);
+            call.write<uint8_t>(animControlNode2 + 0x28, 1u);
             const uint32_t charInstance = as<AnimHandle>(call.reg(s1))->charInstance;
             call.leave(v0, 1);
             call.leave(a2, charInstance);
@@ -2413,7 +2419,7 @@ resumed:
     else
     {
         // type: a2 animCharInstance
-        if (call.reg64(a1) != call.reg64(v0))
+        if (a1Value != call.reg64(v0))
         {
             call.leave(v0, as<animCharInstance>(call.reg(a2))->activeTree);
             goto fillNode;
@@ -2525,6 +2531,7 @@ TMB_WAITS(0x1bd6f0);
 // duration (saved at sp+0x58/0x50), s1 &h, s2 the animation, s0 the node, s3 the instance.
 TMB_ROUTINE(0x1bd8a0, "animationTransitionIntoAtPercent__FR11_animHandleff", calls, none)
 {
+    uint32_t animControlNode2;
     uint64_t a1Value;
     uint32_t animCharInstance2;
     enum
@@ -2604,7 +2611,7 @@ resumed:
     {
         const uint32_t animCharInstance4 = as<AnimHandle>(call.reg(s1))->charInstance;
         // type: animCharInstance4 animCharInstance
-        const uint32_t animControlNode2 = as<animCharInstance>(animCharInstance4)->activeTree;
+        animControlNode2 = as<animCharInstance>(animCharInstance4)->activeTree;
         // type: animControlNode2 animControlNode
         const uint32_t flags2 = as<AnimTransitionNode>(animControlNode2)->flags;
         a1Value = wide(flags2) & 0x3full;
@@ -2617,7 +2624,7 @@ resumed:
     if (a1Value == 0x21ull)
     {
         {
-            call.write<uint8_t>(call.reg(a0) + 0x28, 1u);
+            call.write<uint8_t>(animControlNode2 + 0x28, 1u);
             const uint32_t charInstance = as<AnimHandle>(call.reg(s1))->charInstance;
             call.leave(v0, 1);
             call.leave(a2, charInstance);
@@ -2626,7 +2633,7 @@ resumed:
     else
     {
         // type: a2 animCharInstance
-        if (call.reg64(a1) != call.reg64(v0))
+        if (a1Value != call.reg64(v0))
         {
             call.leave(v0, as<animCharInstance>(call.reg(a2))->activeTree);
             goto fillNode;
@@ -2735,6 +2742,7 @@ TMB_WAITS(0x1bd8a0);
 // call here. f20 duration (saved at sp+0x70), s1 &h, s3 the animation, s0 the node, s2 the instance, s4 0x3c.
 TMB_ROUTINE(0x1bda40, "animationTransitionIntoAtSamePercent__FR11_animHandlef", calls, none)
 {
+    uint32_t animControlNode2;
     uint32_t animCharInstance2;
     uint32_t controlNodes;
     uint32_t handleIndex;
@@ -2822,7 +2830,7 @@ resumed:
     {
         const uint32_t animCharInstance4 = as<AnimHandle>(call.reg(s1))->charInstance;
         // type: animCharInstance4 animCharInstance
-        const uint32_t animControlNode2 = as<animCharInstance>(animCharInstance4)->activeTree;
+        animControlNode2 = as<animCharInstance>(animCharInstance4)->activeTree;
         // type: animControlNode2 animControlNode
         const uint32_t flags2 = as<AnimTransitionNode>(animControlNode2)->flags;
         v1Value = wide(flags2) & 0x3full;
@@ -2834,12 +2842,12 @@ resumed:
     if (v1Value == 0x21ull)
     {
         {
-            const uint32_t animation2 = as<AnimTransitionNode>(call.reg(a1))->outValues;
+            const uint32_t animation2 = as<AnimTransitionNode>(animControlNode2)->outValues;
             // type: animation2 animation
-            call.write<uint8_t>(call.reg(a1) + 0x28, 1u);
+            call.write<uint8_t>(animControlNode2 + 0x28, 1u);
             as<AnimationTransitionIntoAtSamePercentFrame>(call.sp())->handleInstance = call.reg(s2);
             const uint32_t index = as<animation>(animation2)->index;
-            as<AnimationTransitionIntoAtSamePercentFrame>(call.sp())->handleNode = call.reg(a1);
+            as<AnimationTransitionIntoAtSamePercentFrame>(call.sp())->handleNode = animControlNode2;
             as<AnimationTransitionIntoAtSamePercentFrame>(call.sp())->handleIndex = index;
             call.leave(v0, index);
             call.leave(v1, animation2);
@@ -2972,6 +2980,8 @@ TMB_WAITS(0x1bda40);
 // set pointer, a2 the set, a3 its table, a0 j, a1 the entry pointer, t0 j * 0x3c.
 TMB_ROUTINE(0x1bdc20, "animationGetHandle__FP11_animHandleUiUiUi", calls, none)
 {
+    uint32_t animTable;
+    uint32_t flags;
     uint32_t count;
     uint32_t v0Value;
     uint64_t v0Value3;
@@ -3032,7 +3042,7 @@ file:
 set:
     {
         const uint32_t instances = as<animmgr>(call.reg(t2) - 0x8)->instances;
-        const uint32_t flags = as<animCharInstance>(instances)->flags;
+        flags = as<animCharInstance>(instances)->flags;
         v0Value = flags >> 18;
         call.leave(v0, v0Value);
         call.leave(v1, flags);
@@ -3045,7 +3055,7 @@ set:
     else
     {
         {
-            const uint32_t v0Value2 = call.reg(v1) >> 7;
+            const uint32_t v0Value2 = flags >> 7;
             v0Value3 = wide(v0Value2) & 0x7ffull;
             call.leave64(v0, v0Value3);
         }
@@ -3055,7 +3065,7 @@ set:
             goto nextSet;
         }
         {
-            const uint32_t animTable = as<animCharInstance>(call.reg(a2))->animTable;
+            animTable = as<animCharInstance>(call.reg(a2))->animTable;
             count = as<AnimTable>(animTable)->count;
             call.leave(v0, count);
             call.leave(v1, animTable);
@@ -3064,7 +3074,7 @@ set:
         if (wide(count) != 0)
         {
             {
-                const uint64_t v1Value = call.reg64(v1);
+                const uint64_t v1Value = wide(animTable);
                 const uint32_t a1Value2 = static_cast<uint32_t>(v1Value) + 8;
                 call.leave(a1, a1Value2);
                 call.leave64(a3, v1Value);
@@ -3161,6 +3171,7 @@ TMB_RESUMES(0x1bdc20, 0x1bdc70u, 0x1bdc88u, 0x1bdcc8u, 0x1bdd24u);
 // ch + 8, s4 1 while keys are still to be evaluated.
 TMB_ROUTINE(0x1beb80, "animationChannelEvaluate__FP12_animchannelfPUsP21_animationOutputBlock", calls, none)
 {
+    uint32_t outputIndex;
     uint32_t animChannelArray2;
     uint32_t animationChannelEvaluateJumps;
     uint32_t jtAnimChannelMode;
@@ -3529,7 +3540,7 @@ evaluate:
     }
 store:
     {
-        const uint32_t outputIndex = as<animchannel>(call.reg(s0))->outputIndex;
+        outputIndex = as<animchannel>(call.reg(s0))->outputIndex;
         const uint32_t values = as<animationOutputBlock>(call.reg(s5))->values;
         const uint32_t animChannelArray = outputIndex << 2;
         animChannelArray2 = animChannelArray + values;
@@ -3544,8 +3555,8 @@ store:
     if (!bozo::fcond(ctx))
     {
         const uint32_t dirty = as<animationOutputBlock>(call.reg(s5))->dirty;
-        const uint32_t v0Value14 = static_cast<uint32_t>(static_cast<int32_t>(call.reg(a1)) >> 3);
-        const uint64_t a1Value2 = call.reg64(a1) & 0x7ull;
+        const uint32_t v0Value14 = static_cast<uint32_t>(static_cast<int32_t>(outputIndex) >> 3);
+        const uint64_t a1Value2 = wide(outputIndex) & 0x7ull;
         const uint32_t animDirtyByte = dirty + v0Value14;
         const uint32_t v1Value9 = 1u << (static_cast<uint32_t>(a1Value2) & 31u);
         // type: animDirtyByte AnimDirtyByte
@@ -4019,7 +4030,7 @@ TMB_ROUTINE(0x1bfa18, "animationUpdate__FP10_animationP17_animCharInstance", cal
     uint32_t running;
     uint32_t s0Value;
     uint32_t startField;
-    uint64_t v0Value;
+    uint64_t startField2;
     uint32_t v0Value2;
     uint32_t v0Value7;
     enum
@@ -4076,19 +4087,19 @@ TMB_ROUTINE(0x1bfa18, "animationUpdate__FP10_animationP17_animCharInstance", cal
 counted:
     {
         startField = as<animControlNode>(animControlNode2Saved)->startField;
-        v0Value = call.reg64(v0);
-        v0Value2 = static_cast<int64_t>(v0Value) < static_cast<int64_t>(wide(startField));
+        startField2 = call.reg64(v0);
+        v0Value2 = static_cast<int64_t>(startField2) < static_cast<int64_t>(wide(startField));
         call.leave(v1, startField);
-        call.leave64(a0, v0Value);
+        call.leave64(a0, startField2);
     }
     {
         const bool c = wide(v0Value2) == 0;
-        call.leave(v0, static_cast<uint32_t>(v0Value) - startField);
+        call.leave(v0, static_cast<uint32_t>(startField2) - startField);
         if (!c)
         {
-            as<animControlNode>(animControlNode2Saved)->startField = call.reg(a0);
-            const uint64_t a0Value2 = call.reg64(a0);
-            const uint32_t v0Value3 = call.reg(a0) - static_cast<uint32_t>(a0Value2);
+            as<animControlNode>(animControlNode2Saved)->startField = static_cast<uint32_t>(startField2);
+            const uint64_t a0Value2 = startField2;
+            const uint32_t v0Value3 = static_cast<uint32_t>(startField2) - static_cast<uint32_t>(a0Value2);
             call.leave(v0, v0Value3);
         }
     }
@@ -4238,6 +4249,7 @@ TMB_WAITS(0x1bfa18);
 // 4, s5 i + 1, s2 j + 1, s0 &globalAnimation[slot].
 TMB_ROUTINE(0x1bfe50, "animationSetGlobal__FP9_hierheadi", calls, none)
 {
+    uint64_t fpValue;
     uint32_t count;
     uint32_t count2;
     uint32_t v0Value5;
@@ -4294,7 +4306,7 @@ TMB_ROUTINE(0x1bfe50, "animationSetGlobal__FP9_hierheadi", calls, none)
 set:
     {
         const uint32_t s3Value = call.reg(a2) << 2;
-        const uint64_t fpValue = call.reg64(fp);
+        fpValue = call.reg64(fp);
         const uint32_t globalAnimation2 = element<&GameBss::globalAnimation>(call.reg(v1));
         const uint32_t animmgr2 = globalAnimation2 + s3Value;
         const uint32_t instances = as<animmgr>(animmgr2)->instances;
@@ -4311,7 +4323,7 @@ set:
     if (wide(count2) != 0)
     {
         call.leave(s5, call.reg(a2) + 1);
-        call.leave(s0, call.reg(s4) + call.reg(s7));
+        call.leave(s0, static_cast<uint32_t>(fpValue) + call.reg(s7));
         while (true)
         {
     entry:
@@ -4979,7 +4991,7 @@ pauseFrom:
     }
     if (a0Value7 != 0x22ull)
     {
-        if (call.reg64(a0) != call.reg64(v0))
+        if (a0Value7 != 0x21ull)
         {
             call.leave(t2, call.read<uint32_t>(call.reg(node) + 0x18));
             goto finishTo;

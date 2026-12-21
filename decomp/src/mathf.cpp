@@ -2270,6 +2270,7 @@ TMB_RESUMES(0x1dc958, 0x1dc97cu, 0x1dc98cu, 0x1dc9a0u, 0x1dc9acu);
 // its minute byte (+2) * 60 + its second byte (+1), as read, BCD; 0 if the read fails). s0 the seed.
 TMB_ROUTINE(0x1dc180, "mathfRandInit__Fi", calls, none)
 {
+    uint64_t sceCdReadClock;
     enum
     {
         s0 = 16, ra = 31
@@ -2289,8 +2290,9 @@ TMB_ROUTINE(0x1dc180, "mathfRandInit__Fi", calls, none)
             return;
         [[fallthrough]];
     case kClockRead:
+        sceCdReadClock = call.reg64(v0);
     {
-        const bool failed = call.reg64(v0) == 0;
+        const bool failed = sceCdReadClock == 0;
         call.leave(v0, as<MathfRandInitFrame>(call.sp())->clockMinute); // minute
         if (!failed)
         {
@@ -3012,6 +3014,7 @@ TMB_RESUMES(0x1dc798, 0x1dc818u, 0x1dc858u);
 // second rand's bits as a float in [1, 2), less 1) times the constant at 0x4fa678 (2 pi); v = (r sin a, z, r cos a). s1 v, s0 the mantissa mask; f20 scale then a, f21 r, f22 z, f23 1 (all four saved).
 TMB_ROUTINE(0x1dc2a8, "mathfRandVector__FP8_fvectorf", calls, none)
 {
+    uint64_t rand;
     enum
     {
         s0 = 16, s1 = 17, ra = 31
@@ -3045,10 +3048,11 @@ TMB_ROUTINE(0x1dc2a8, "mathfRandVector__FP8_fvectorf", calls, none)
             return;
         [[fallthrough]];
     case kFirst:
+        rand = call.reg64(v0);
         {
             f[23] = kOne;
             const uint32_t v1Value = kTwo;
-            const uint64_t v0Value = (call.reg64(v0) & call.reg64(s0)) | wide(v1Value);
+            const uint64_t v0Value = (rand & call.reg64(s0)) | wide(v1Value);
             const uint32_t atValue = kFour;
             f[1] = kFour;
             f[0] = bozo::fsub(ctx, static_cast<uint32_t>(v0Value), f[1]);

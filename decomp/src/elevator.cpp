@@ -442,14 +442,14 @@ nextElevator:
     }
     if (wide(level) != 7ull)
     {
-        call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 8);
+        call.leave(v0, static_cast<int64_t>(wide(level)) < 8);
         {
             const bool c = call.reg64(v0) == 0;
             call.leave(v0, 5);
             if (!c)
             {
                 call.move(a0, s0);
-                if (call.reg64(v1) == call.reg64(v0))
+                if (wide(level) == 5ull)
                     goto level5;
                 as<AnimHandle>(call.reg(s7))->charInstance = 0;
                 goto next;
@@ -645,6 +645,8 @@ TMB_RESUMES(0x128a78, 0x128b18u, 0x128b88u, 0x128b9cu, 0x128bb0u, 0x128bc4u, 0x1
 // resumed, state 4 with 120, else "ELEVATOR FREE after overload" is printed and the state cleared.
 TMB_ROUTINE(0x128da0, "ElevatorCheck__8Elevator", calls, none)
 {
+    uint32_t a0Value14;
+    uint32_t a0Value15;
     uint32_t cars;
     uint32_t cars2;
     uint32_t charInstance;
@@ -860,7 +862,7 @@ afterAnimationStart2:
     {
         call.leave(v0, 0x11);
         call.leave(a1, call.reg(s4) << 4);
-        if (call.reg64(a2) == 0x11ull)
+        if (wide(level) == 0x11ull)
             goto risingSound;
         call.move(a0, s6);
         call.leave(a1, self + call.reg(a1));
@@ -934,7 +936,7 @@ checkSuck:
     }
     if (wide(level3) != 5ull)
     {
-        if (call.reg64(a0) != call.reg64(v0))
+        if (wide(level3) != 0x11ull)
         {
             call.move(a0, s3);
             goto suckCar;
@@ -1030,7 +1032,7 @@ afterAnimationStart4:
     {
         call.leave(v0, 0x11);
         {
-            const bool c = call.reg64(a1) == 0x11ull;
+            const bool c = wide(level4) == 0x11ull;
             call.leave(a1, call.reg(s4) << 4);
             if (c)
                 goto fallingSound;
@@ -1054,7 +1056,7 @@ stateFalling:
      if (call.callGuest(8, kTimerGetFieldsLastFrame, kAfterTimerGetFieldsLastFrame3)) return;
 afterTimerGetFieldsLastFrame3:
     {
-        const uint32_t a0Value14 = call.reg(s7) + call.reg(s0);
+        a0Value14 = call.reg(s7) + call.reg(s0);
         const uint32_t timers3 = element<&Elevator::timers>(a0Value14);
         timers7 = timers3 - call.reg(v0);
         element<&Elevator::timers>(a0Value14) = timers7;
@@ -1064,7 +1066,7 @@ afterTimerGetFieldsLastFrame3:
     if (static_cast<int64_t>(wide(timers7)) <= 0)
     {
         call.leave(v0, call.reg(s5) + call.reg(s2));
-        element<&Elevator::timers>(call.reg(a0)) = 0;
+        element<&Elevator::timers>(a0Value14) = 0;
         element<&Elevator::states>(call.reg(v0)) = 0;
     }
     {
@@ -1078,7 +1080,7 @@ afterTimerGetFieldsLastFrame3:
     }
     if (wide(level5) != 5ull)
     {
-        if (call.reg64(v1) != call.reg64(v0))
+        if (wide(level5) != 0x11ull)
         {
             call.leave(s4, call.reg(s4) + 1);
             goto checkEnd;
@@ -1122,7 +1124,7 @@ afterTimerGetFieldsLastFrame4:
         const uint32_t savedLift = as<ElevatorElevatorCheckFrame>(call.sp())->savedLift;
         const uint32_t animHandle2 = savedLift + call.reg(s0);
         charInstance = as<AnimHandle>(animHandle2)->charInstance;
-        const uint32_t a0Value15 = call.reg(s0) + 0xb0;
+        a0Value15 = call.reg(s0) + 0xb0;
         call.leave(v0, charInstance);
         call.leave(v1, animHandle2);
         call.leave(a0, a0Value15);
@@ -1130,7 +1132,7 @@ afterTimerGetFieldsLastFrame4:
     if (wide(charInstance) != 0)
     {
         call.leave(a1, 0);
-        call.leave(a0, self + call.reg(a0));
+        call.leave(a0, self + a0Value15);
         if (call.callGuest(8, kAnimationStartReverse, kAfterAnimationStartReverse1)) return;
     afterAnimationStartReverse1:
         {

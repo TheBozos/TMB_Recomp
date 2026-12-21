@@ -568,7 +568,7 @@ TMB_ROUTINE(0x1c1770, "setPMODE__F12PMODESetting", leaf, none)
         call.leave(v0, 1);
         if (!c)
         {
-            sdata->movieHasPlayed_45 = call.reg(v0);
+            sdata->movieHasPlayed_45 = 1u;
         }
     }
 checkPlayed:
@@ -598,7 +598,7 @@ haveOffset:
     if (call.reg64(a0) == 0)
     {
         sdata->chan2 = 0;
-        sdata->chan1 = call.reg(v0);
+        sdata->chan1 = 1u;
     }
     else
     {
@@ -759,7 +759,7 @@ haveTag:
         {
             call.leave(v1, 1);
             // type: s0 VoTag
-            as<VoTag>(call.reg(s0))->status = call.reg(v0);
+            as<VoTag>(call.reg(s0))->status = 2u;
             sdata->tempflag_61 = 1u;
         }
     }
@@ -966,7 +966,7 @@ playing:
     call.leave(v0, 1);
     if (call.reg64(s2) != 0)
     {
-        sdata->movieIsPlaying = call.reg(v0);
+        sdata->movieIsPlaying = 1u;
     }
 enable:
     /* no caches, no pipeline to drain */

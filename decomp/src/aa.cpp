@@ -293,7 +293,7 @@ flushed:
     if (call.reg64(which) != 0)
     {
         call.leave(v0, 0x500000);
-        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(view), call.reg(v1)));
+        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(view), 0x140u));
         call.leave(v0, 0x500000u - 0x1660);
         goto send; // fb0Packet
     }

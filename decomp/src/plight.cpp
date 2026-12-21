@@ -1325,7 +1325,7 @@ afterTodActive1:
     {
         {
             f[0] = 0x3c000000u;
-            const uint32_t a3Value = call.reg(a0) - 0x5e00;
+            const uint32_t a3Value = 0x4d0000u - 0x5e00;
             f[1] = element<&GameData::paraTODLightB>(a3Value + 0x8);
             f[3] = call.read<uint32_t>(0x4d0000u - 0x5e20);
             // paraTODLightR;
@@ -1343,7 +1343,7 @@ afterTodActive1:
             f[7] = call.read<uint32_t>(0x4d0000u - 0x5e10);
             // paraTODLightG;
             f[4] = bozo::fmul(ctx, f[4], f[0]);
-            f[9] = call.read<uint32_t>(call.reg(a0) - 0x5e00);
+            f[9] = call.read<uint32_t>(0x4d0000u - 0x5e00);
             call.leave(at, 0x3c000000);
             call.leave(v0, 0x4d0000);
             call.leave(v1, 0x4d0000);
@@ -1739,7 +1739,7 @@ nextCandidate:
         call.leave(v1, 1);
         if (!c)
         {
-            call.leave(v0, call.reg(v1) << (call.reg(slot) & 31u));
+            call.leave(v0, 1u << (call.reg(slot) & 31u));
             call.leave64(v0, call.reg64(omniMask) | call.reg64(v0));
             goto slotTaken;
         }

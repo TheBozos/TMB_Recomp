@@ -1498,6 +1498,7 @@ TMB_WAITS(0x1fca00);
 // cs, s2 its matrix, s4 ctx + 0x30, s3 view * 0x40, f20 1 - blend (saved at sp+0xa0).
 TMB_ROUTINE(0x1fccb8, "viewUpdate__Fi", calls, none)
 {
+    uint32_t viewInfo3;
     uint64_t viewCurView;
     uint32_t s7Value;
     uint32_t v1Value3;
@@ -1572,7 +1573,7 @@ TMB_ROUTINE(0x1fccb8, "viewUpdate__Fi", calls, none)
         const uint32_t viewInfo2 = element<&GameData::viewInfo>(s7Value + 0x8);
         const uint32_t v1Value2 = viewInfo2 - 0xe;
         v1Value3 = wide(v1Value2) < 0x2ull;
-        const uint32_t viewInfo3 = element<&GameData::viewInfo>(s7Value);
+        viewInfo3 = element<&GameData::viewInfo>(s7Value);
         call.leave(v0, sym::worldCtx.address);
         call.leave(v1, v1Value3);
         call.leave(s0, viewInfo3);
@@ -1584,17 +1585,17 @@ TMB_ROUTINE(0x1fccb8, "viewUpdate__Fi", calls, none)
             f[0] = call.read<uint32_t>(0x4fa86c); // 0.0349066f
             f[1] = call.read<uint32_t>(0x4e0000u - 0x2e0);
             // rearViewRot;
-            const uint32_t s2Value = call.reg(s0) + 0x20;
-            as<HierCsPool>(call.reg(s0))->roll = 0;
+            const uint32_t s2Value = viewInfo3 + 0x20;
+            as<HierCsPool>(viewInfo3)->roll = 0;
             // rearViewRot;
             f[1] = bozo::fadd(ctx, f[1], f[0]);
             f[2] = call.read<uint32_t>(0x4fa870); // 3.14159f
-            const uint32_t a1Value = call.reg(s0) + 0x60;
+            const uint32_t a1Value = viewInfo3 + 0x60;
             f[1] = f[1] ^ 0x80000000;
-            as<HierCsPool>(call.reg(s0))->pitch = f[1];
+            as<HierCsPool>(viewInfo3)->pitch = f[1];
             f[0] = element<&GameData::rearViewRot>(sym::rearViewRot.address + 0x8);
             f[0] = bozo::fadd(ctx, f[0], f[2]);
-            as<HierCsPool>(call.reg(s0))->yaw = f[0];
+            as<HierCsPool>(viewInfo3)->yaw = f[0];
             call.leave(v0, sym::rearViewRot.address);
             call.leave(a0, s2Value);
             call.leave(a1, a1Value);
@@ -1919,6 +1920,7 @@ TMB_WAITS(0x1fccb8);
 // s2 view, s0 the context.
 TMB_ROUTINE(0x1fd318, "viewSetSkyEntry__FP9_hierheadi", calls, none)
 {
+    uint64_t a0Value2;
     uint64_t a1Value;
     uint64_t v0Value;
     uint32_t worldCtx2;
@@ -1992,7 +1994,7 @@ TMB_ROUTINE(0x1fd318, "viewSetSkyEntry__FP9_hierheadi", calls, none)
         call.leave(v1, as<hierhead>(call.reg(s1))->word);
     }
     {
-        const uint64_t a0Value2 = 0x30000ull | 0xff80ull;
+        a0Value2 = 0x30000ull | 0xff80ull;
         v0Value = call.reg64(v1) & a0Value2;
         const uint64_t v1Value = call.reg64(v1) & a0Value2;
         call.leave64(v0, v0Value);
@@ -2006,7 +2008,7 @@ TMB_ROUTINE(0x1fd318, "viewSetSkyEntry__FP9_hierheadi", calls, none)
         as<HierCsPool>(worldCtx3)->epNode = call.reg(s1);
         as<HierCsPool>(worldCtx4)->epNode = 0;
         const uint32_t word = as<hierhead>(call.reg(s1))->word;
-        const uint64_t v1Value2 = wide(word) & call.reg64(a0);
+        const uint64_t v1Value2 = wide(word) & a0Value2;
         call.leave64(v1, v1Value2);
     }
     call.leave(v0, 0x200);
@@ -2086,11 +2088,11 @@ TMB_ROUTINE(0x1fd428, "viewSetSkyTrans__FP8_fvectori", calls, none)
     if (wide(worldCtx2) != 0)
     {
         f[0] = as<HierCsPool>(fvector - 0x10)->positionX;
-        as<HierCsPool>(call.reg(v0))->positionX = f[0];
+        as<HierCsPool>(worldCtx2)->positionX = f[0];
         f[1] = as<HierCsPool>(fvector - 0x10)->positionY;
-        as<HierCsPool>(call.reg(v0))->positionY = f[1];
+        as<HierCsPool>(worldCtx2)->positionY = f[1];
         f[0] = as<HierCsPool>(fvector - 0x10)->positionZ;
-        as<HierCsPool>(call.reg(v0))->positionZ = f[0];
+        as<HierCsPool>(worldCtx2)->positionZ = f[0];
         if (call.callGuest(8, kViewGameIsInRearViewMode, kRear1)) return;
     rear1:
         {
@@ -2172,11 +2174,11 @@ thirdBase:
     if (wide(worldCtx5) != 0)
     {
         f[0] = as<HierCsPool>(fvector - 0x10)->positionX;
-        as<HierCsPool>(call.reg(v0))->positionX = f[0];
+        as<HierCsPool>(worldCtx5)->positionX = f[0];
         f[1] = as<HierCsPool>(fvector - 0x10)->positionY;
-        as<HierCsPool>(call.reg(v0))->positionY = f[1];
+        as<HierCsPool>(worldCtx5)->positionY = f[1];
         f[0] = as<HierCsPool>(fvector - 0x10)->positionZ;
-        as<HierCsPool>(call.reg(v0))->positionZ = f[0];
+        as<HierCsPool>(worldCtx5)->positionZ = f[0];
         if (call.callGuest(8, kViewGameIsInRearViewMode, kRear3)) return;
     rear3:
         call.leave64(ra, as<ViewSetSkyTransFrame>(call.sp())->savedRa);

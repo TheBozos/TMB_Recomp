@@ -638,7 +638,7 @@ scene:
     call.leave(v1, 3);
     if (call.reg64(s0) != call.reg64(v0))
     {
-        if (call.reg64(s0) != call.reg64(v1))
+        if (call.reg64(s0) != 3ull)
             goto drawHier;
     }
 flushPair:
@@ -881,7 +881,7 @@ afterRtTimeToReturnToShell2:
     if (wide(gRtReturn2) != 2ull)
     {
         {
-            const bool c = call.reg64(a0) == call.reg64(v0);
+            const bool c = wide(gRtReturn2) == 6ull;
             call.leave(a0, 0x250000);
             if (c)
                 goto leave;
@@ -1056,7 +1056,7 @@ playersDone:
     if (call.reg64(s2) != 0)
     {
         {
-            const uint64_t v0Value6 = call.reg64(v0) | 0x8000ull;
+            const uint64_t v0Value6 = 0x1a0000ull | 0x8000ull;
             const uint32_t v0Value7 = call.reg(a0) + static_cast<uint32_t>(v0Value6);
             // type: v0Value7 TheGame 0x1a8000
             gameMode = fieldAt<&TheGame::gameMode>(v0Value7 + 0x6650);

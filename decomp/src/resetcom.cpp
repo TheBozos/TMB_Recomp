@@ -752,7 +752,7 @@ isVersion2:
     {
         call.leave(v1, as<ResetObj>(call.reg(s2))->bgKeyType);
         call.leave(s0, call.reg(s2) + 0xc);
-        if (call.reg64(v1) != call.reg64(v0))
+        if (call.reg64(v1) != 1ull)
         {
             call.move(a1, s0);
             call.leave(s6, 0x4f0000);

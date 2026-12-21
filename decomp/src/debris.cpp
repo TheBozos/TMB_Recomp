@@ -373,6 +373,8 @@ TMB_WAITS(0x1203f0);
 // After 360 frames everything is cleared and all fx killed. f20..f25 saved at sp+0xb0..sp+0xd8.
 TMB_ROUTINE(0x120e20, "Update__6Debris", calls, none)
 {
+    uint32_t a1Value2;
+    uint32_t bounces;
     uint32_t s6Value;
     uint32_t v0Value5;
     uint32_t drawMe;
@@ -641,9 +643,9 @@ checkGround:
             goto afterMathfRotMatrixRPH2;
     }
     {
-        const uint32_t a1Value2 = call.reg(v0) + call.reg(fp);
+        a1Value2 = call.reg(v0) + call.reg(fp);
         // type: a1Value2 Debris 0xc
-        const uint32_t bounces = element<&Debris::bounces>(a1Value2);
+        bounces = element<&Debris::bounces>(a1Value2);
         v0Value3 = static_cast<int64_t>(wide(bounces)) < 2;
         f[0] = as<Debris>(self)->velocities[0];
         call.leave(v0, v0Value3);
@@ -665,10 +667,10 @@ checkGround:
             f[0] = call.read<uint32_t>(0x4f799c); // 0.4f
             const uint32_t v0Value4 = call.reg(s7) + call.reg(s5);
             // type: v0Value4 Debris 0x920
-            const uint32_t bounces2 = call.reg(v1) + 1;
+            const uint32_t bounces2 = bounces + 1;
             const uint32_t pieces6 = element<&Debris::pieces>(v0Value4);
             f[1] = bozo::fmul(ctx, f[1], f[0]);
-            element<&Debris::bounces>(call.reg(a1)) = bounces2;
+            element<&Debris::bounces>(a1Value2) = bounces2;
             as<Debris>(self)->velocities[2] = f[1];
             f[0] = as<HierCsPool>(pieces6)->positionZ;
             f[0] = bozo::fsub(ctx, f[0], f[3]);
@@ -1232,7 +1234,7 @@ nextNode:
     }
     if (static_cast<int64_t>(v1Value4) >= 0)
     {
-        f[12] = call.reg(v1);
+        f[12] = static_cast<uint32_t>(v1Value4);
         f[12] = bozo::ps2f::fromInt(f[12]);
          goto fxScale;
     }

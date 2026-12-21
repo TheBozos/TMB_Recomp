@@ -569,6 +569,7 @@ TMB_WAITS(0x13aa48);
 // it, handleEndOfHighway(). Returns 1 when it moved on, else 0. s0 this.
 TMB_ROUTINE(0x13a7a8, "updateCurrentWaypointInLane__13HighwayDriver", calls, none)
 {
+    uint64_t isValid;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, ra = 31
@@ -641,8 +642,9 @@ TMB_ROUTINE(0x13a7a8, "updateCurrentWaypointInLane__13HighwayDriver", calls, non
     }
         [[fallthrough]];
     case kValidated:
+        isValid = call.reg64(v0);
     {
-        const bool valid = call.reg64(v0) != 0;
+        const bool valid = isValid != 0;
         call.leave(v0, 1);
         if (valid)
             break;
@@ -895,6 +897,7 @@ TMB_WAITS(0x139a28);
 // s1 the driver, s2 the controls, s3 sp + 0xc (the angle), s4 the waypoint changed, s5 1 away from a listed row, s0 the target.
 TMB_ROUTINE(0x139bc8, "updateSteering__13HighwayDriver", calls, none)
 {
+    uint32_t roadblocks;
     uint32_t a0Value2;
     uint32_t a2Value;
     uint32_t roadblockCount;
@@ -1009,7 +1012,7 @@ row:
     if (static_cast<int64_t>(wide(roadblockCount)) <= 0)
         goto noExits;
     {
-        const uint32_t roadblocks = as<Highway>(call.reg(a3))->roadblocks[0];
+        roadblocks = as<Highway>(call.reg(a3))->roadblocks[0];
         v0Value2 = static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(wide(roadblocks));
         const uint32_t s3Value = call.sp() + offsetof(HighwayDriverUpdateSteeringFrame, steerAngle);
         call.leave(v0, v0Value2);
@@ -1019,7 +1022,7 @@ row:
     if (wide(v0Value2) != 0)
     {
         {
-            const uint32_t v0Value3 = call.reg(v1) - 0x2;
+            const uint32_t v0Value3 = roadblocks - 0x2;
             v0Value4 = static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(wide(v0Value3));
             call.leave(v0, v0Value4);
         }
@@ -1223,7 +1226,7 @@ passed:
     call.leave(v0, 2);
     if (call.reg64(s4) != 0)
     {
-        as<HighwayDriver>(highwayDriverSaved)->state = call.reg(v0);
+        as<HighwayDriver>(highwayDriverSaved)->state = 2u;
     }
 gas:
     call.leave(v0, 1);
@@ -1401,7 +1404,7 @@ angleBounded:
     if (bozo::fcond(ctx))
     {
         // type: s2 Vehicle 0x584
-        as<Vehicle>(call.reg(s2) - 0x584)->padDriveByte6 = call.reg(v0);
+        as<Vehicle>(call.reg(s2) - 0x584)->padDriveByte6 = 1u;
     }
     else
     {
@@ -1995,7 +1998,7 @@ TMB_ROUTINE(0x13a380, "dodgeVehicle__13HighwayDriverP7Vehicle", calls, none)
     call.leave(v0, 1);
     if (bozo::fcond(ctx))
     {
-        as<HighwayDriver>(highwayDriverSaved)->dodgeSide = call.reg(v0);
+        as<HighwayDriver>(highwayDriverSaved)->dodgeSide = 1u;
     }
     else
     {
@@ -2004,7 +2007,7 @@ TMB_ROUTINE(0x13a380, "dodgeVehicle__13HighwayDriverP7Vehicle", calls, none)
         call.leave(v0, 0xffffffff);
         if (bozo::fcond(ctx))
         {
-            as<HighwayDriver>(highwayDriverSaved)->dodgeSide = call.reg(v0);
+            as<HighwayDriver>(highwayDriverSaved)->dodgeSide = 0xffffffffu;
             goto honk;
         }
         as<HighwayDriver>(highwayDriverSaved)->dodgeSide = 0;

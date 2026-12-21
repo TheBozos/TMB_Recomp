@@ -1896,6 +1896,7 @@ TMB_ROUTINE(0x203130, "viBufPutTs__FP5ViBufP9TimeStamp", calls, none)
     {
         kViBufModifyPts = 0x202fc0, kSignalSema = 0x2235c0, kWaitSema = 0x2235e0, kAfterWaitSema = 0x203158, kAfterViBufModifyPts = 0x203174, kAfterSignalSema = 0x203200, kStore = 0x203190, kStored = 0x2031ec, kRelease = 0x2031f8
     };
+    uint32_t newTs = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t viBuf = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint8_t *const rdram = call.ram;
@@ -1932,6 +1933,7 @@ TMB_ROUTINE(0x203130, "viBufPutTs__FP5ViBufP9TimeStamp", calls, none)
             call.leave(a0, sema);
             call.leave64(s0, viBuf64);
             call.leave64(s1, newTs64);
+            newTs = call.reg(s1);
             call.leave(s2, 0);
         }
     }
@@ -1950,7 +1952,7 @@ afterWaitSema:
     {
         if (call.callGuest(8, kViBufModifyPts, kAfterViBufModifyPts, {argIn64(a1, call.reg64(s1))})) return;
     afterViBufModifyPts:
-        pts = as<TimeStamp>(call.reg(s1))->pts;
+        pts = as<TimeStamp>(newTs)->pts;
         call.leave64(a0, pts);
         if (static_cast<int64_t>(pts) >= 0)
         {
@@ -1958,7 +1960,7 @@ afterWaitSema:
         }
         else
         {
-            dts2 = as<TimeStamp>(call.reg(s1))->dts;
+            dts2 = as<TimeStamp>(newTs)->dts;
             call.leave64(v0, dts2);
             call.leave(s2, 1);
             if (static_cast<int64_t>(dts2) < 0)
@@ -1971,13 +1973,13 @@ afterWaitSema:
         call.leave(a2, ts);
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x18u));
         {
-            const uint32_t pos = as<TimeStamp>(call.reg(s1))->pos;
+            const uint32_t pos = as<TimeStamp>(newTs)->pos;
             timeStamp = call.reg(v0) + ts;
             // type: timeStamp TimeStamp
             as<TimeStamp>(timeStamp)->pos = pos;
             as<TimeStamp>(timeStamp)->pts = call.reg64(a0);
             wtTs = as<ViBuf>(viBuf)->wtTs;
-            len = as<TimeStamp>(call.reg(s1))->len;
+            len = as<TimeStamp>(newTs)->len;
             call.leave(v0, timeStamp);
             call.leave(v1, pos);
             call.leave(a0, wtTs);
@@ -1986,7 +1988,7 @@ afterWaitSema:
         call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, wtTs, 0x18u));
         {
             const uint32_t timeStamp2 = call.reg(v1) + ts;
-            const uint64_t dts = as<TimeStamp>(call.reg(s1))->dts;
+            const uint64_t dts = as<TimeStamp>(newTs)->dts;
             // type: timeStamp2 TimeStamp
             as<TimeStamp>(timeStamp2)->len = len;
             as<TimeStamp>(timeStamp)->dts = dts;

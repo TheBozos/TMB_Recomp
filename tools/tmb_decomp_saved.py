@@ -9,7 +9,9 @@
 # `call`, lambdas only capturing by reference. The name: the routine's own class's `self`, the record a `// type:`
 # fact gives the register, or the field / local the write stores; skipped when none is free.
 #
-#   python tools/tmb_decomp_saved.py [file.cpp ...]
+#   python tools/tmb_decomp_saved.py [--list] [--spec names.txt ...] [file.cpp ...]
+# --list prints the registers left unnamed (file|routine|mangled|reg|writes|reads), writing nothing; --spec gives
+# names for them, `0xADDR|s0|name` a line, tried before the guessed ones.
 import glob
 import os
 import re
@@ -67,6 +69,7 @@ def process(path, stats):
         if not m:
             i += 1
             continue
+        addr = re.match(r'TMB_ROUTINE\((0x[0-9a-f]+)', lines[i])[1]
         a, b = i, i + 1
         while b < len(lines) and not lines[b].startswith('}'):
             b += 1
@@ -290,9 +293,15 @@ def process(path, stats):
                 if own and kind == own:
                     cands.append('self')
                 cands.append(camel(kind.lstrip('_')))
+            regname = 'fp' if r == 30 else 's%d' % (r - 16)
+            if (addr, regname) in SPEC:
+                cands.insert(0, SPEC[(addr, regname)])
             name = next((c for c in cands if c and c not in used and c not in REGNO), None)
             if not name:
                 stats['x_name'] += 1
+                if LIST:
+                    nr = sum(len(reads.findall(code[k])) for k in range(o + 1, b) if k not in ws)
+                    print('%s|%s|%s|%s|writes=%d|reads=%d' % (os.path.basename(path), addr, m[1], regname, len(ws), nr))
                 continue
             used.add(name)
             tok = WRITE.search(code[w])[1]
@@ -329,16 +338,29 @@ def process(path, stats):
                 break
             lines[at] = lines[at] + '\n' + '\n'.join(decls)
             changed = True
-    if changed:
+    if changed and not LIST:
         open(path, 'w', encoding='utf-8', newline='').write('\n'.join(lines))
     return changed
 
 
 SAFE_RE = ''
+SPEC = {}
+LIST = False
 
 if __name__ == '__main__':
     os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
     SAFE_RE = '|'.join(sorted(map(re.escape, safe_helpers()), key=len, reverse=True))
-    files = sys.argv[1:] or sorted(glob.glob('decomp/src/*.cpp'))
+    args = sys.argv[1:]
+    if '--list' in args:
+        args.remove('--list')
+        LIST = True
+    while '--spec' in args:
+        k = args.index('--spec')
+        for ln in open(args[k + 1], encoding='utf-8'):
+            parts = ln.strip().split('|')
+            if len(parts) == 3 and re.fullmatch(r'[a-z]\w{2,}', parts[2]):
+                SPEC[(parts[0].lower(), parts[1])] = parts[2]
+        del args[k:k + 2]
+    files = args or sorted(glob.glob('decomp/src/*.cpp'))
     stats = {'many': 0, 'saved': 0, 'bail': 0, 'x_brace': 0, 'x_close': 0, 'x_name': 0}
     print('files', sum(process(f, stats) for f in files), stats)

@@ -2385,6 +2385,7 @@ TMB_ROUTINE(0x188920, "suspSetBump__7Vehiclefi", calls, none)
     {
         kInputSetActuator = 0x1d80b8, kSmallMotor = 0x188a00, kAllTires = 0x188960
     };
+    uint32_t rumbleSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -2479,6 +2480,7 @@ setPhase:
             call.leave(at, 0x43480000);
             call.leave(v0, below11);
             call.leave(s0, rumble);
+            rumbleSaved = call.reg(s0);
         }
         if (wide(below11) != 0)
         {
@@ -2491,7 +2493,7 @@ setPhase:
     smallMotor:
         call.leave(v0, 0xf);
         call.leave(v1, as<Vehicle>(self)->controller);
-        bozo::div(ctx->hi, ctx->lo, call.reg(s0), 0xfu);
+        bozo::div(ctx->hi, ctx->lo, rumbleSaved, 0xfu);
         if (0xfull == 0)
         {
             ctx->pc = 0x188a10;

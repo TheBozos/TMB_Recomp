@@ -332,6 +332,7 @@ TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
     {
         kUpdateFalling = 0x135fd8, kStartBuildingFallingSound = 0x172e48, kPlayCityGasBallBounceSound = 0x17d8c8, kAnimationGetHandle = 0x1bdc20, kAnimationStart = 0x1bde30, kHierSetSwitch = 0x1d4ff8, kMulTransVec = 0x1da298, kMathfAddVector = 0x1daef0, kMathfCopyVector = 0x1daf88, kMathfRotMatrixRPH = 0x1db230, kMathfManhatDist2D = 0x1dbbf0, kMathfSetFVector = 0x1dc008, kMathfRandf = 0x1dc1d0, kParticleCreateFx = 0x1e6610, kSmoothEasyIn = 0x1ee1c8, kAfterUpdateFalling = 0x135cb0, kAfterSmoothEasyIn = 0x135ce0, kAfterMulTransVec = 0x135cf8, kAfterMathfAddVector1 = 0x135d0c, kAfterMathfAddVector2 = 0x135d20, kAfterMathfRotMatrixRPH = 0x135d30, kAfterMathfCopyVector = 0x135d68, kAfterParticleCreateFx1 = 0x135d98, kAfterPlayCityGasBallBounceSound = 0x135da0, kAfterMathfManhatDist2D = 0x135dbc, kAfterHierSetSwitch = 0x135de8, kAfterAnimationGetHandle1 = 0x135e0c, kAfterAnimationStart1 = 0x135e18, kAfterAnimationGetHandle2 = 0x135e30, kAfterAnimationStart2 = 0x135e3c, kAfterStartBuildingFallingSound = 0x135e58, kAfterMathfSetFVector = 0x135e74, kAfterParticleCreateFx2 = 0x135e94, kAfterParticleCreateFx3 = 0x135eb8, kAfterParticleCreateFx4 = 0x135edc, kAfterParticleCreateFx5 = 0x135efc, kAfterMathfRandf1 = 0x135f08, kAfterMathfRandf2 = 0x135f30, kAfterMathfRandf3 = 0x135f58, kAfterMathfRandf4 = 0x135f84, kAfterParticleCreateFx6 = 0x135f9c, kDebrisFx = 0x135f00
     };
+    uint32_t landingTableSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t gasTankSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -548,6 +549,7 @@ TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
             call.leave(a0, from);
             call.leave(a1, landingAt);
             call.leave(s1, landingTable);
+            landingTableSaved = call.reg(s1);
         }
         if (call.callGuest(8, kMathfManhatDist2D, kAfterMathfManhatDist2D)) return;
     afterMathfManhatDist2D:
@@ -658,7 +660,7 @@ TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
                 f[12] = f[23];
                 f[13] = f[22];
                 const uint32_t landingOffset2 = which3 << 4;
-                const uint32_t landingAt2 = call.reg(s1) + landingOffset2;
+                const uint32_t landingAt2 = landingTableSaved + landingOffset2;
                 {
                     const uint32_t f1Value = call.read<uint32_t>(landingAt2);
                     const uint32_t sum = bozo::fadd(ctx, f1Value, f[0]);
@@ -675,7 +677,7 @@ TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
                 f[12] = f[24];
                 f[13] = 0x42480000u;
                 const uint32_t landingOffset3 = which4 << 4;
-                const uint32_t landingAt3 = call.reg(s1) + landingOffset3;
+                const uint32_t landingAt3 = landingTableSaved + landingOffset3;
                 {
                     const uint32_t f1Value2 = call.read<uint32_t>(landingAt3 + 4);
                     const uint32_t sum2 = bozo::fadd(ctx, f1Value2, f[0]);
@@ -692,7 +694,7 @@ TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
                 f[12] = 0x41700000u;
                 const uint32_t landingOffset4 = which5 << 4;
                 f[13] = 0x41f00000u;
-                const uint32_t landingAt4 = call.reg(s1) + landingOffset4;
+                const uint32_t landingAt4 = landingTableSaved + landingOffset4;
                 {
                     const uint32_t f1Value3 = call.read<uint32_t>(landingAt4 + 8);
                     const uint32_t sum3 = bozo::fadd(ctx, f1Value3, f[0]);

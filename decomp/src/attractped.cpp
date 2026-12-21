@@ -1578,6 +1578,7 @@ TMB_ROUTINE(0x10d5b0, "update__15PedWorldManager", calls, none)
         kGotPed = 0x10d648, kUpdated = 0x10d668
     };
     constexpr uint32_t kFrame = 0xa0;
+    uint32_t managerHighSavedSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t counts = call.reg(s5); // what s5 holds (a resume re-enters here)
     uint32_t indices = call.reg(s6); // what s6 holds (a resume re-enters here)
     uint32_t self = call.reg(s4); // what s4 holds (a resume re-enters here)
@@ -1629,6 +1630,7 @@ managed:
         const uint32_t firstGroupAt = activeGroupsAt + call.reg(a1);
         call.leave(v0, firstGroupAt);
         call.leave64(s3, managerHighSaved);
+        managerHighSavedSaved = call.reg(s3);
         call.leave(s5, groupPedCountsAt);
         counts = call.reg(s5);
         call.leave(s6, activeGroupsAt);
@@ -1653,7 +1655,7 @@ group:
     if (wide(groupPedCount) == 0)
     {
         call.leave(s2, call.reg(a1) + 1);
-        call.leave(v0, as<PedWorldManager>(call.reg(s3) - 0x8000)->activeGroupCount);
+        call.leave(v0, as<PedWorldManager>(managerHighSavedSaved - 0x8000)->activeGroupCount);
         goto nextGroup;
     }
     call.leave(s2, call.reg(a1) + 1);
@@ -1693,7 +1695,7 @@ gotPed:
             goto ped;
         }
     }
-    call.leave(v0, fieldAt<&PedWorldManager::activeGroupCount>(call.reg(s3) + 0x3934));
+    call.leave(v0, fieldAt<&PedWorldManager::activeGroupCount>(managerHighSavedSaved + 0x3934));
 nextGroup:
     call.move(a1, s2);
     {
@@ -2352,7 +2354,7 @@ indexed:
         const uint32_t pedIdOffset = static_cast<uint32_t>(groupPedIndex) + call.reg(fp);
         element<&PedWorldManager::groupPedCount>(call.reg(s4)) = static_cast<uint8_t>(groupPedCount2);
         const uint32_t pedIdAt = call.reg(s7) + pedIdOffset;
-        // type: a0Value7 PedWorldManager 0xb754
+        // type: pedIdAt PedWorldManager 0xb754
         element<&PedWorldManager::groupPedIds>(pedIdAt) = static_cast<uint8_t>(call.reg(v0));
         call.leave(v1, groupPedCount2);
         call.leave(a0, pedIdAt);
@@ -2404,6 +2406,8 @@ TMB_ROUTINE(0x10db38, "deactivateGroup__15PedWorldManagerUc", calls, none)
         kPed = 0x10dc50, kPointed = 0x10dc5c, kShut = 0x10dc6c, kFreed = 0x10dc98
     };
     constexpr uint32_t kFrame = 0xa0;
+    uint32_t attractPedsBaseSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
+    uint32_t freeListAtSaved = call.reg(fp); // what fp holds (a resume re-enters here)
     uint32_t nextId = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t self = call.reg(s6); // what s6 holds (a resume re-enters here)
     const auto activeCount = [&](int base) { return fieldAt<&PedWorldManager::activeGroupCount>(call.reg(base) + 0x3934); };
@@ -2539,8 +2543,10 @@ removed:
         call.leave(v0, 0x80d0);
         call.leave64(a0, groupPedIds);
         call.leave(s2, attractPedsBase);
+        attractPedsBaseSaved = call.reg(s2);
         call.leave(s5, 0x38e38e39);
         call.leave(fp, freeListAt);
+        freeListAtSaved = call.reg(fp);
     }
 ped:
     call.leave(s3, call.reg(s3) - 1);
@@ -2559,16 +2565,16 @@ pointed:
     if (call.callGuest(8, kShutdown, kShut))
         return;
 shut:
-    call.leave(s0, call.reg(s0) - call.reg(s2));
-    call.leave64(v0, fieldAt<&PedWorldManager::freeAttractPedCount>(call.reg(s2) + 0x3660));
+    call.leave(s0, call.reg(s0) - attractPedsBaseSaved);
+    call.leave64(v0, fieldAt<&PedWorldManager::freeAttractPedCount>(attractPedsBaseSaved + 0x3660));
     call.leave64(s0, bozo::mult(call.ctx->hi, call.ctx->lo, call.reg(s0), call.reg(s5)));
     {
         const uint64_t pedSaved = call.reg64(s1);
         const uint32_t freeCountLess = call.reg(v0) - 1;
         const uint64_t freeSlot = wide(freeCountLess) & 0xff;
-        fieldAt<&PedWorldManager::freeAttractPedCount>(call.reg(s2) + 0x3660) = static_cast<uint8_t>(freeCountLess);
-        const uint32_t freeSlotAt = call.reg(fp) + static_cast<uint32_t>(freeSlot);
-        // type: v1Value4 PedWorldManager 0xb6d0
+        fieldAt<&PedWorldManager::freeAttractPedCount>(attractPedsBaseSaved + 0x3660) = static_cast<uint8_t>(freeCountLess);
+        const uint32_t freeSlotAt = freeListAtSaved + static_cast<uint32_t>(freeSlot);
+        // type: freeSlotAt PedWorldManager 0xb6d0
         const uint32_t freeAttractPeds = static_cast<uint32_t>(static_cast<int32_t>(call.reg(s0)) >> 4);
         element<&PedWorldManager::freeAttractPeds>(freeSlotAt) = static_cast<uint8_t>(freeAttractPeds);
         call.leave(v0, freeCountLess);
@@ -2628,6 +2634,7 @@ TMB_ROUTINE(0x10d960, "stealPedFromOldGroup__15PedWorldManageri", calls, none)
         kPointed = 0x10da28, kIdentified = 0x10da34, kShut = 0x10da64, kMove = 0x10dab0
     };
     constexpr uint32_t kFrame = 0xc0;
+    uint32_t attractPedsBaseSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t pedestrian = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t activeIndex = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t id = call.reg(s1); // what s1 holds (a resume re-enters here)
@@ -2687,7 +2694,7 @@ group:
     {
         {
             const uint32_t activeSlotAt = call.reg(v1) + activeIndex;
-            // type: v0Value PedWorldManager 0x8000
+            // type: activeSlotAt PedWorldManager 0x8000
             const uint64_t activeGroups = element<&PedWorldManager::activeGroups>(activeSlotAt + 0x3938);
             const uint64_t activeGroup = activeGroups;
             activeGroupsSaved = static_cast<uint32_t>(activeGroup);
@@ -2700,7 +2707,7 @@ group:
     call.leave64(v1, bozo::mult(call.ctx->hi, call.ctx->lo, activeGroupsSaved, 0x18u));
     {
         const uint32_t groupPedCountAt = call.reg(a0) + activeGroupsSaved;
-        // type: v0Value2 PedWorldManager 0xb740
+        // type: groupPedCountAt PedWorldManager 0xb740
         groupPedCount = element<&PedWorldManager::groupPedCount>(groupPedCountAt);
         const uint32_t pedIdsOffset = call.reg(v1) + call.reg(a1);
         const uint32_t pedIdsAt = self + pedIdsOffset;
@@ -2720,6 +2727,7 @@ group:
         call.leave(v0, freeListAt);
         call.leave(v1, groupPedCountsForMove);
         call.leave(s3, attractPedsBase);
+        attractPedsBaseSaved = call.reg(s3);
     }
     call.leave(v1, local(0xc));
     call.leave(s6, 0x38e38e39);
@@ -2760,15 +2768,15 @@ identified:
     if (call.callGuest(8, kShutdown, kShut, {argIn64(a0, call.reg64(s0))}))
         return;
 shut:
-    freeAttractPedCount2 = as<PedWorldManager>(call.reg(s3) - 0x80d0)->freeAttractPedCount;
+    freeAttractPedCount2 = as<PedWorldManager>(attractPedsBaseSaved - 0x80d0)->freeAttractPedCount;
     call.leave64(v0, freeAttractPedCount2);
-    call.leave(s0, activeIndex - call.reg(s3));
+    call.leave(s0, activeIndex - attractPedsBaseSaved);
     activeIndex = call.reg(s0);
     call.leave64(s0, bozo::mult(call.ctx->hi, call.ctx->lo, activeIndex, call.reg(s6)));
     activeIndex = call.reg(s0);
     {
         const uint32_t freeAttractPedCount = static_cast<uint32_t>(freeAttractPedCount2) - 1;
-        as<PedWorldManager>(call.reg(s3) - 0x80d0)->freeAttractPedCount = static_cast<uint8_t>(freeAttractPedCount);
+        as<PedWorldManager>(attractPedsBaseSaved - 0x80d0)->freeAttractPedCount = static_cast<uint8_t>(freeAttractPedCount);
         const uint64_t freeCountByte = wide(freeAttractPedCount) & 0xff;
         call.leave(v0, freeAttractPedCount);
         call.leave64(v1, freeCountByte);
@@ -2777,7 +2785,7 @@ shut:
     {
         const uint32_t freeAttractPeds = static_cast<uint32_t>(static_cast<int32_t>(activeIndex) >> 4);
         const uint32_t freeSlotAt = call.reg(v0) + call.reg(v1);
-        // type: v1Value5 PedWorldManager 0xb6d0
+        // type: freeSlotAt PedWorldManager 0xb6d0
         element<&PedWorldManager::freeAttractPeds>(freeSlotAt) = static_cast<uint8_t>(freeAttractPeds);
         const uint64_t groupPedCount2 = element<&PedWorldManager::groupPedCount>(call.reg(s5));
         const uint32_t groupPedCount4 = static_cast<uint32_t>(groupPedCount2) - 1;
@@ -5622,7 +5630,6 @@ modeOne:
     }
     {
         const uint32_t burnManBase = call.reg(a1) + 0x1a8000u;
-        // type: v0Value3 TheGame 0x1a8000
         active = fieldAt<&BurnMan::active>(burnManBase + 0x2ce0);
         call.leave(v0, burnManBase);
         call.leave(v1, active);
@@ -5646,7 +5653,6 @@ modeTwo:
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), 0x2d00u));
     {
         const uint32_t burnManBase2 = game5 + 0x1a8000u;
-        // type: v0Value5 TheGame 0x1a8000
         active2 = fieldAt<&BurnMan::active>(burnManBase2 + 0x2ce0);
         const uint32_t shooterVehicle = game5 + call.reg(v1);
         call.leave(v0, burnManBase2);
@@ -5809,7 +5815,6 @@ debrisCheck:
             const uint32_t debrisBase = game3 + 0x190c20u;
             f[12] = 0;
             const uint32_t debrisBaseHigh = debrisBase + 0x8000u;
-            // type: v0Value8 TheGame 0x198c20
             const uint32_t rotation = cs3 + 0x60;
             const uint32_t halDebrisNode = fieldAt<&TheGame::halDebrisNode>(debrisBaseHigh + 0x2fa0);
             const uint32_t cs3Plus16 = cs3 + 0x10;

@@ -1144,6 +1144,7 @@ TMB_ROUTINE(0x1c4918, "fontBuildPrim__FicP6QwData", calls, none)
     {
         kViewGetCurView = 0x1fd230, kFontTagType = 2, kTagRegs = 0x53d3, kSpriteZ = 0xffffff, kViewGetCenter = 0x1fddb0, kViewGetWH = 0x1fddd8, kGotView = 0x1c494c, kGotCenter = 0x1c495c, kGotViewAgain = 0x1c4964, kGotSize = 0x1c4974, kTag = 0x1c49b4, kSprite = 0x1c49f4
     };
+    uint32_t packetWideSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t fontInfo = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     const auto finish = [&] { call.close64(0x50, {{s2, 0x30}, {s1, 0x20}, {s0, 0x10}, {ra, 0x40}}); };
@@ -1183,6 +1184,7 @@ TMB_ROUTINE(0x1c4918, "fontBuildPrim__FicP6QwData", calls, none)
             call.leave(s0, fontRecord);
             call.leave(s1, charSigned);
             call.leave64(s2, packetWide);
+            packetWideSaved = call.reg(s2);
         }
     }
     if (call.callGuest(8, kViewGetCurView, kGotView)) return;
@@ -1234,7 +1236,7 @@ tag:
         sdata->previousGifTagType = 2u;
         const uint32_t quadOffset = quadCnt5 << 4;
         sdata->previousGifTagLocation = quadCnt5;
-        const uint32_t qwData = quadOffset + call.reg(s2);
+        const uint32_t qwData = quadOffset + packetWideSaved;
         const uint32_t tagRegs = kTagRegs;
         // type: qwData QwData
         const uint32_t quadCnt4 = quadCnt5 + 1;
@@ -1264,7 +1266,7 @@ sprite:
     call.leave64(a3, bozo::mult(ctx->hi1, ctx->lo1, cellStepU, glyphColumn));
     {
         const uint32_t quadOffset3 = quadCnt << 4;
-        const uint32_t qwData3 = quadOffset3 + call.reg(s2);
+        const uint32_t qwData3 = quadOffset3 + packetWideSaved;
         const uint32_t numFontSprites = sdata->numFontSprites;
         const uint32_t glyphV = call.reg(t0) + 8;
         const uint32_t quadCnt3 = quadCnt + 1;
@@ -1272,7 +1274,7 @@ sprite:
         call.write<uint16_t>(qwData3 + 2, glyphV);
         as<QwData>(qwData3)->half0 = half0;
         const uint32_t quadOffset2 = quadCnt3 << 4;
-        const uint32_t qwData2 = quadOffset2 + call.reg(s2);
+        const uint32_t qwData2 = quadOffset2 + packetWideSaved;
         const uint32_t quadCnt2 = quadCnt + 2;
         const uint32_t penX = as<FontInfo>(fontInfo)->penX;
         const uint32_t numFontSprites2 = numFontSprites + 1;

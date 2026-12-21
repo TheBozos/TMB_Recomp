@@ -1064,6 +1064,7 @@ TMB_ROUTINE(0x1523c0, "init__10PedestrianP9_hierhead", calls, none)
                        kAddInteractive = 0x142d40;
     constexpr uint32_t kCreated = 0x1523f8, kListed = 0x152404, kLoop = 0x152410, kHandleGot = 0x152430,
                        kPaused = 0x152438, kAdded = 0x15245c;
+    uint32_t nodeCopySaved = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t index = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t from = call.from;
@@ -1089,6 +1090,7 @@ TMB_ROUTINE(0x1523c0, "init__10PedestrianP9_hierhead", calls, none)
                 call.leave(s2, 0);
                 index = call.reg(s2);
                 call.leave64(s3, nodeCopy);
+                nodeCopySaved = call.reg(s3);
             }
         }
         if (call.callGuest(8, kCsCreate, kCreated))
@@ -1106,7 +1108,7 @@ TMB_ROUTINE(0x1523c0, "init__10PedestrianP9_hierhead", calls, none)
         const uint32_t cs = as<PedPimp_s_ped>(self + 0x4)->word;
         // type: cs HierCsPool
         call.leave(v0, cs);
-        as<HierCsPool>(cs)->epNode = call.reg(s3);
+        as<HierCsPool>(cs)->epNode = nodeCopySaved;
         from = kLoop;
         break;
     }
@@ -1124,7 +1126,7 @@ TMB_ROUTINE(0x1523c0, "init__10PedestrianP9_hierhead", calls, none)
         {
             if (from == kLoop)
             {
-                const uint32_t word = as<hierhead>(call.reg(s3))->word;
+                const uint32_t word = as<hierhead>(nodeCopySaved)->word;
                 call.move(a0, s0);
                 call.move(a3, s2);
                 call.leave(a2, (word >> 7) & 0x7ff);
@@ -1153,7 +1155,7 @@ TMB_ROUTINE(0x1523c0, "init__10PedestrianP9_hierhead", calls, none)
             return;
     }
     {
-        const uint32_t node = call.reg(s3);
+        const uint32_t node = nodeCopySaved;
         const uint32_t csIndex = call.reg(v0) & 0x7ff;
         const uint32_t word = (as<hierhead>(node)->word & 0xfffc007fu) | (csIndex << 7);
         const uint32_t csIndexField = csIndex << 7;
@@ -1555,7 +1557,7 @@ TMB_ROUTINE(0x152538, "init__Q214CorpseStrategy6CorpseP3_csff", calls, none)
                 // type: v0 CorpseSlot 0x148
                 element<&CorpseSlot::pointActive>(call.reg(v0)) = 0;
                 nextIndex = call.reg(a0) + 1;
-                // type: v1Value CorpseSlot 0x17a
+                // type: skidPlateEntry CorpseSlot 0x17a
                 element<&CorpseSlot::pointSkidPlate>(skidPlateEntry) = 0;
                 call.leave(v1, skidPlateEntry);
                 call.leave(a0, nextIndex);
@@ -2173,7 +2175,7 @@ soundClock:
     {
         const uint32_t game = sdata->game;
         const uint32_t gameHigh2 = game + call.reg(s1);
-        // type: v1Value TheGame 0x1b0000
+        // type: gameHigh2 TheGame 0x1b0000
         const uint32_t lastCorpseScreamField = element<&TheGame::ambientSound>(gameHigh2 + 0x2a50).lastCorpseScreamField;
         const uint32_t sinceLastScream = call.reg(v0) - lastCorpseScreamField;
         screamTooSoon = static_cast<int64_t>(wide(sinceLastScream)) < 361;
@@ -2221,7 +2223,7 @@ soundClock:
             {
                 const uint32_t game2 = sdata->game;
                 const uint32_t gameHigh3 = game2 + call.reg(s1);
-                // type: v1Value2 TheGame 0x1b0000
+                // type: gameHigh3 TheGame 0x1b0000
                 element<&TheGame::ambientSound>(gameHigh3 + 0x2a50).lastCorpseScreamField = call.reg(v0);
                 call.leave(v1, gameHigh3);
                 call.leave(a2, game2);
@@ -2238,7 +2240,7 @@ soundFollow:
             {
                 const uint64_t positionXY2 = as<HierCsPool>(frameSaved)->positionXY;
                 const uint32_t gameHigh = call.reg(a2) + 0x1b2ff0u;
-                // type: v0Value12 TheGame 0x1b2ff0
+                // type: gameHigh TheGame 0x1b2ff0
                 element<&TheGame::ambientSound>(gameHigh - 0x5a0).scream[0].positionXY = positionXY2;
                 screamState = element<&TheGame::ambientSound>(gameHigh - 0x5a0).scream[0].state;
                 const uint64_t positionZW2 = as<HierCsPool>(call.reg(s5) - 0x10)->positionZW;
@@ -2497,7 +2499,6 @@ raised:
     {
         const uint32_t game2 = sdata->game;
         const uint32_t gameHigh2 = game2 + 0x1b0000u;
-        // type: v0Value4 TheGame 0x1b0000
         const uint32_t playerCount = fieldAt<&TheGame::playerCount>(gameHigh2 + 0x3db8);
         fewPlayers = static_cast<int64_t>(wide(playerCount)) < 3;
         numMercyHits = sdata->numMercyHits;

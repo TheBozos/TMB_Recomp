@@ -849,6 +849,7 @@ TMB_ROUTINE(0x109bb0, "attractiReadPointsFromDisk__Fv", calls, none)
     {
         kAttractiCountStartPoints = 0x109ff0, kAttractiCheckGroups = 0x10a130, kReadFile1c21d0 = 0x1c21d0, kMemcpy21d008 = 0x21d008, kPrintf21d1c8 = 0x21d1c8, kStrcpy21dcd0 = 0x21dcd0, kAfterName = 0x109c34, kAfterRead = 0x109c44, kAfterReport = 0x109c54, kAfterCopyPoints = 0x109c64, kAfterCopyStarts = 0x109ca0, kAfterAttractiCountStartPoints1 = 0x109cd4, kAfterAttractiCountStartPoints2 = 0x109d90, kAfterCopyGroups = 0x109da4, kAfterCopyGroupIndex = 0x109ddc, kAfterCopyGroupData = 0x109e18, kAfterAttractiCheckGroups = 0x109e20, kClearPoint = 0x109c70, kClearStart = 0x109cb0, kShiftStart = 0x109d30, kCompareStart = 0x109d08, kNextStart = 0x109cf0, kClearGroup = 0x109db0, kResetIndex = 0x109de8
     };
+    uint32_t groupsAtSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x90, {{s0, 0x20}, {s5, 0x70}, {s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {s1, 0x30}, {ra, 0x80}}); };
     switch (call.from)
     {
@@ -928,6 +929,7 @@ TMB_ROUTINE(0x109bb0, "attractiReadPointsFromDisk__Fv", calls, none)
         call.leave(a2, entryOffset);
         call.leave(s1, pointsAt);
         call.leave(s3, groupsAt);
+        groupsAtSaved = call.reg(s3);
     }
     if (call.callGuest(8, kStrcpy21dcd0, kAfterName)) return;
 afterName:
@@ -1083,7 +1085,7 @@ afterAttractiCountStartPoints2:
         if (call.callGuest(8, kMemcpy21d008, kAfterCopyGroups, {argIn64(a0, destination3), argIn64(a1, 0x903cc0ull), argIn(a2, 0x2580)})) return;
     }
 afterCopyGroups:
-    call.leave(v1, call.reg(s3) + 0x256c);
+    call.leave(v1, groupsAtSaved + 0x256c);
     call.leave(a1, 0x12b);
     while (true)
     {
@@ -1149,6 +1151,7 @@ TMB_ROUTINE(0x109e48, "attractiWritePointsToDisk__Fv", calls, none)
     {
         kFileWritef = 0x1c2480, kMemcpy21d008 = 0x21d008, kStrcpy21dcd0 = 0x21dcd0, kAfterName = 0x109ec4, kAfterCopyPoints = 0x109ed8, kAfterCopyStarts = 0x109f10, kAfterCopyGroups = 0x109f28, kAfterCopyGroupIndex = 0x109f70, kAfterCopyGroupData = 0x109f80, kAfterFileWritef = 0x109f98, kClearStart = 0x109ee0, kClearIndex = 0x109f40
     };
+    uint32_t groupIndexSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x80, {{s0, 0x20}, {s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {s1, 0x30}, {ra, 0x70}}); };
     switch (call.from)
     {
@@ -1180,7 +1183,6 @@ TMB_ROUTINE(0x109e48, "attractiWritePointsToDisk__Fv", calls, none)
         const uint32_t game = sdata->game;
         const uint32_t gameHi = game + 0x1b0000u;
         groupsBase = game + 0x1591b0u;
-        // type: v0Value TheGame 0x1b0000
         level = fieldAt<&TheGame::level>(gameHi + 0x3db0);
         const uint32_t groupData = game + 0x15ba50u;
         // dbFilenames_234d88;
@@ -1209,6 +1211,7 @@ TMB_ROUTINE(0x109e48, "attractiWritePointsToDisk__Fv", calls, none)
         call.leave(a2, entryOffset);
         call.leave(s2, groups);
         call.leave(s3, groupIndex);
+        groupIndexSaved = call.reg(s3);
     }
     if (call.callGuest(8, kStrcpy21dcd0, kAfterName)) return;
 afterName:
@@ -1244,7 +1247,7 @@ afterCopyStarts:
 afterCopyGroups:
     {
         const uint64_t s1Value2 = call.reg64(s1) | 0x6240ull;
-        const uint32_t v0Value3 = call.reg(s3) + 0xbe;
+        const uint32_t v0Value3 = groupIndexSaved + 0xbe;
         call.leave(v0, v0Value3);
         call.leave(v1, 0x2f);
         call.leave64(s0, 0x906300ull);

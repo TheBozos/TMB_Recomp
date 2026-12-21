@@ -1010,6 +1010,7 @@ TMB_ROUTINE(0x1c0300, "dbsTraverse__FPP9_hierheadPFP9_hierheadP8_fvectorPA3_f_vP
     {
         kDbsPush = 0x1c01d0, kDbsPop = 0x1c0248, kHdSaveColGrid = 0x1c8780, kHierRegisterLocator = 0x1d4400, kInverseTransform1da1e8 = 0x1da1e8, kMathfMulMatrix = 0x1da318, kMathfMulMatrix3x3 = 0x1da428, kMathfMulMatrixTP3x3 = 0x1da4e0, kMathfAddVector = 0x1daef0, kMathfCopyVector = 0x1daf88, kMathfCopyMatrix = 0x1daff8, kMathfUnitMatrix = 0x1db098, kMathfRotMatrixPRH = 0x1db370, kParticleLensFlareAddToDeBounceList = 0x1dfba0, kParticleCreateModeledFx = 0x1e6980, kTerrainAddTerrainNode = 0x1ef3c0, kPrintf21d1c8 = 0x21d1c8, kAfterMathfUnitMatrix1 = 0x1c0348, kAfterDbsPush1 = 0x1c0360, kAfterPrintf1 = 0x1c0488, kAfterPrintf2 = 0x1c04b8, kAfterDbsPush2 = 0x1c05c0, kAfterInverseTransform1 = 0x1c0684, kAfterMathfCopyMatrix1 = 0x1c0690, kAfterMathfMulMatrixTP3x31 = 0x1c06a0, kAfterMathfRotMatrixPRH = 0x1c07d8, kAfterMathfMulMatrix1 = 0x1c0804, kAfterMathfMulMatrix2 = 0x1c0814, kAfterMathfMulMatrix3 = 0x1c0828, kAfterMathfCopyMatrix2 = 0x1c0834, kAfterMathfCopyMatrix3 = 0x1c0850, kAfterMathfMulMatrix4 = 0x1c0860, kAfterMathfAddVector1 = 0x1c0874, kAfterInverseTransform2 = 0x1c0884, kAfterMathfCopyMatrix4 = 0x1c0890, kAfterMathfMulMatrixTP3x32 = 0x1c08a0, kAfterDbsPush3 = 0x1c09ac, kAfterTerrainAddTerrainNode = 0x1c09e8, kAfterHdSaveColGrid = 0x1c0a10, kAfterDbsPush4 = 0x1c0a40, kAfterInverseTransform3 = 0x1c0a70, kAfterMathfAddVector2 = 0x1c0a80, kAfterParticleCreateModeledFx = 0x1c0a8c, kAfterHierRegisterLocator = 0x1c0ab0, kAfterMathfCopyVector = 0x1c0ad0, kAfterMathfUnitMatrix2 = 0x1c0ae0, kAfterMathfCopyMatrix5 = 0x1c0b6c, kAfterMathfMulMatrix3x3 = 0x1c0b7c, kAfterDbsPush5 = 0x1c0bd4, kAfterParticleLensFlareAddToDeBounceList = 0x1c0be4, kAfterDbsPop = 0x1c0bf0, kAfterVisit1 = 0x1c04dc, kAfterVisit2 = 0x1c0538, kAfterVisit3 = 0x1c0584, kAfterVisit4 = 0x1c0624, kAfterVisit5 = 0x1c06c4, kAfterVisit6 = 0x1c08c4, kAfterVisit7 = 0x1c0904, kAfterVisit8 = 0x1c0944, kAfterVisit9 = 0x1c0980, kAfterVisit10 = 0x1c0ba0, kNextNode = 0x1c03a0, kPushSibling = 0x1c05a8, kNode = 0x1c03a4, kPushStage = 0x1c0990, kOpcode0 = 0x1c03d4, kOpcode1 = 0x1c04e4, kOpcode2 = 0x1c0558, kOpcode3 = 0x1c05d4, kOpcode4 = 0x1c0644, kOpcode5 = 0x1c0bdc, kOpcode6 = 0x1c08e4, kOpcode8 = 0x1c09c4, kOpcode13 = 0x1c09e0, kOpcode15 = 0x1c0a08, kOpcode17 = 0x1c06e4, kOpcode22 = 0x1c0a48, kOpcode23 = 0x1c0a18, kOpcode25 = 0x1c0a24, kOpcode30 = 0x1c0ad8, kOpcode31 = 0x1c0924
     };
+    uint32_t visitArgSaved = call.reg(s5); // what s5 holds (a resume re-enters here)
     uint32_t hierLink = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -1164,6 +1165,7 @@ TMB_ROUTINE(0x1c0300, "dbsTraverse__FPP9_hierheadPFP9_hierheadP8_fvectorPA3_f_vP
         call.leave64(s1, pos);
         call.leave64(s2, root);
         call.leave64(s5, visitArg);
+        visitArgSaved = call.reg(s5);
     }
     if (call.callGuest(8, kMathfUnitMatrix, kAfterMathfUnitMatrix1)) return;
 afterMathfUnitMatrix1:
@@ -1351,7 +1353,7 @@ visitCharacter:
         goto afterParticleLensFlareAddToDeBounceList;
     call.move(a1, sp);
     {
-        const uint32_t target = call.reg(s5);
+        const uint32_t target = visitArgSaved;
         if (call.callGuest(8, target, kAfterVisit1, {argIn64(a2, call.reg64(s4))})) return;
     }
 afterVisit1:
@@ -1393,7 +1395,7 @@ opcode1:
     {
         call.move(a1, sp);
         {
-            const uint32_t target = call.reg(s5);
+            const uint32_t target = visitArgSaved;
             if (call.callGuest(8, target, kAfterVisit2, {argIn64(a2, call.reg64(s4))})) return;
         }
     }
@@ -1433,7 +1435,7 @@ opcode2:
     {
         call.move(a1, sp);
         {
-            const uint32_t target = call.reg(s5);
+            const uint32_t target = visitArgSaved;
             if (call.callGuest(8, target, kAfterVisit3, {argIn64(a2, call.reg64(s4))})) return;
         }
     }
@@ -1521,7 +1523,7 @@ opcode3:
     {
         call.move(a1, sp);
         {
-            const uint32_t target = call.reg(s5);
+            const uint32_t target = visitArgSaved;
             if (call.callGuest(8, target, kAfterVisit4, {argIn64(a2, call.reg64(s4))})) return;
         }
     }
@@ -1584,7 +1586,7 @@ afterMathfMulMatrixTP3x31:
     {
         call.move(a1, sp);
         {
-            const uint32_t target = call.reg(s5);
+            const uint32_t target = visitArgSaved;
             if (call.callGuest(8, target, kAfterVisit5, {argIn64(a2, call.reg64(s4))})) return;
         }
     }
@@ -1774,7 +1776,7 @@ afterMathfMulMatrixTP3x32:
     {
         call.move(a1, sp);
         {
-            const uint32_t target = call.reg(s5);
+            const uint32_t target = visitArgSaved;
             if (call.callGuest(8, target, kAfterVisit6, {argIn64(a2, call.reg64(s4))})) return;
         }
     }
@@ -1809,7 +1811,7 @@ opcode6:
     {
         call.move(a1, sp);
         {
-            const uint32_t target = call.reg(s5);
+            const uint32_t target = visitArgSaved;
             if (call.callGuest(8, target, kAfterVisit7, {argIn64(a2, call.reg64(s4))})) return;
         }
     }
@@ -1845,7 +1847,7 @@ opcode31:
     {
         call.move(a1, sp);
         {
-            const uint32_t target = call.reg(s5);
+            const uint32_t target = visitArgSaved;
             if (call.callGuest(8, target, kAfterVisit8, {argIn64(a2, call.reg64(s4))})) return;
         }
     afterVisit8:
@@ -1873,7 +1875,7 @@ opcode31:
             call.leave64(a2, matrixAtSaved);
         }
         {
-            const uint32_t target = call.reg(s5);
+            const uint32_t target = visitArgSaved;
             as<hierswitch>(call.reg(s2))->word = static_cast<uint32_t>(word12);
             if (call.callGuest(8, target, kAfterVisit9)) return;
         }
@@ -2084,7 +2086,7 @@ afterMathfMulMatrix3x3:
     {
         call.move(a1, sp);
         {
-            const uint32_t target = call.reg(s5);
+            const uint32_t target = visitArgSaved;
             if (call.callGuest(8, target, kAfterVisit10, {argIn64(a2, call.reg64(s4))})) return;
         }
     }

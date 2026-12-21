@@ -957,7 +957,6 @@ afterHdHatTest:
         }
         {
             const uint32_t gameHi = call.reg(v1) + 0x1b0000u;
-            // type: v0Value4 TheGame 0x1b0000
             aiCarCount = fieldAt<&TheGame::aiCarCount>(gameHi + 0x3dc0);
             call.leave(v0, gameHi);
             call.leave(s1, 0);
@@ -980,7 +979,7 @@ afterHdHatTest:
                     const uint32_t carOffset = index << 2;
                     const uint32_t aiVehicleAt = gameHiBase + carOffset;
                     const uint32_t cs7Plus16 = cs7 + 0x10;
-                    // type: v0Value6 TheGame 0x1b0000
+                    // type: aiVehicleAt TheGame 0x1b0000
                     const uint32_t aiVehicles = element<&TheGame::aiVehicles>(aiVehicleAt + 0x28c0);
                     const uint32_t carPosition = aiVehicles + 0x1d0;
                     call.leave(v0, aiVehicleAt);
@@ -1014,7 +1013,6 @@ afterHdHatTest:
         }
         {
             const uint32_t gameHi2 = call.reg(v1) + 0x1b0000u;
-            // type: v0Value7 TheGame 0x1b0000
             playerCount = fieldAt<&TheGame::playerCount>(gameHi2 + 0x3db8);
             call.leave(v0, gameHi2);
             call.leave(s1, 0);
@@ -1037,7 +1035,7 @@ afterHdHatTest:
                 const uint32_t carOffset2 = index << 2;
                 const uint32_t playerVehicleAt = gameHiBase2 + carOffset2;
                 const uint32_t cs8Plus16 = cs8 + 0x10;
-                // type: v0Value9 TheGame 0x1b0000
+                // type: playerVehicleAt TheGame 0x1b0000
                 const uint32_t playerVehicles = element<&TheGame::playerVehicles>(playerVehicleAt + 0x28b0);
                 const uint32_t carPosition2 = playerVehicles + 0x1d0;
                 call.leave(v0, playerVehicleAt);

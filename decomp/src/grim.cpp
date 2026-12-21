@@ -337,7 +337,7 @@ TMB_ROUTINE(0x136998, "grimCheckAirborneStart__7Vehicle", calls, none)
     {
         const uint32_t stateBase = sym::grimState;
         const uint32_t stateAt = (call.reg(v0) << 2) + stateBase;
-        // type: v0Value GameBss 0x5f8
+        // type: stateAt GameBss 0x5f8
         element<&GameBss::grimState>(stateAt) = 1u;
         call.leave(v0, stateAt);
         call.leave(v1, stateBase);

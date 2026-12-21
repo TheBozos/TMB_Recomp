@@ -2059,6 +2059,7 @@ TMB_ROUTINE(0x1bfd18, "animationInitialize__FP10_animationP17_animCharInstancei"
         kTimed = 0x1bfdc0, kAdded = 0x1bfdd0, kStoppedTimed = 0x1bfdfc
     };
     constexpr uint32_t kRecordSize = 0x3c;
+    uint32_t recordAtSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t animation3Saved = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -2066,7 +2067,7 @@ TMB_ROUTINE(0x1bfd18, "animationInitialize__FP10_animationP17_animCharInstancei"
     const auto handle = [&] { // the handle at sp: instance, record, the short
         as<AnimationInitializeFrame>(call.sp())->handleInstance = call.reg(t1);
         as<AnimationInitializeFrame>(call.sp())->handleIndex = static_cast<uint16_t>(call.reg(v0));
-        as<AnimationInitializeFrame>(call.sp())->handleNode = call.reg(s0);
+        as<AnimationInitializeFrame>(call.sp())->handleNode = recordAtSaved;
     };
     switch (call.from)
     {
@@ -2087,6 +2088,7 @@ TMB_ROUTINE(0x1bfd18, "animationInitialize__FP10_animationP17_animCharInstancei"
             call.leave(a2, 0x3ff80);
             call.leave64(t1, animCharInstance2);
             call.leave(s0, recordAt);
+            recordAtSaved = call.reg(s0);
             call.leave64(s1, animation3);
             animation3Saved = call.reg(s1);
         }
@@ -2135,15 +2137,15 @@ TMB_ROUTINE(0x1bfd18, "animationInitialize__FP10_animationP17_animCharInstancei"
     case kCounted:
         f[0] = std::bit_cast<uint32_t>(as<animation>(animation3Saved)->startTime);
         call.move(a0, sp);
-        as<animControlNode>(call.reg(s0))->startField = call.reg(v0);
-        as<animControlNode>(call.reg(s0))->baseTime = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+        as<animControlNode>(recordAtSaved)->startField = call.reg(v0);
+        as<animControlNode>(recordAtSaved)->baseTime = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         if (call.callGuest(8, kPlayTime, kTimed))
             return;
         [[fallthrough]];
     case kTimed:
-        as<animControlNode>(call.reg(s0))->pausedFields = 0;
+        as<animControlNode>(recordAtSaved)->pausedFields = 0;
         call.move(a0, sp);
-        as<animControlNode>(call.reg(s0))->playTime = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+        as<animControlNode>(recordAtSaved)->playTime = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         if (call.callGuest(8, kAddToActiveTree, kAdded))
             return;
         [[fallthrough]];
@@ -2155,8 +2157,8 @@ TMB_ROUTINE(0x1bfd18, "animationInitialize__FP10_animationP17_animCharInstancei"
         return;
     }
 stoppedTimed:
-    as<animControlNode>(call.reg(s0))->playTime = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-    as<animControlNode>(call.reg(s0))->pausedFields = 0;
+    as<animControlNode>(recordAtSaved)->playTime = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+    as<animControlNode>(recordAtSaved)->pausedFields = 0;
     close();
 }
 TMB_RESUMES(0x1bfd18, 0x1bfdacu, 0x1bfdc0u, 0x1bfdd0u, 0x1bfdfcu);
@@ -4371,6 +4373,10 @@ TMB_ROUTINE(0x1bfe50, "animationSetGlobal__FP9_hierheadi", calls, none)
     {
         kAnimationInitialize = 0x1bfd18, kInitialized = 0x1bff0c, kEntry = 0x1bfee0, kSet = 0x1bfeb0
     };
+    uint32_t setOffsetCopySaved = call.reg(s1); // what s1 holds (a resume re-enters here)
+    uint32_t setOffsetSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
+    uint32_t slotOffsetSavedSaved = call.reg(s4); // what s4 holds (a resume re-enters here)
+    uint32_t globalAnimationBaseSaved = call.reg(s7); // what s7 holds (a resume re-enters here)
     uint32_t globalBase3Saved = call.reg(s6); // what s6 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0xb0, {{ra, 0xa0}, {fp, 0x90}, {s7, 0x80}, {s6, 0x70}, {s5, 0x60}, {s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}}); };
     switch (call.from)
@@ -4410,6 +4416,7 @@ TMB_ROUTINE(0x1bfe50, "animationSetGlobal__FP9_hierheadi", calls, none)
         call.leave64(s6, globalBase3);
         globalBase3Saved = call.reg(s6);
         call.leave64(s7, globalAnimationBase);
+        globalAnimationBaseSaved = call.reg(s7);
         call.leave64(fp, slotOffsetCopy);
     }
 set:
@@ -4427,12 +4434,14 @@ set:
         call.leave(a0, animTable);
         call.leave(s2, 0);
         call.leave(s3, setOffset);
+        setOffsetSaved = call.reg(s3);
         call.leave64(s4, slotOffsetSaved);
+        slotOffsetSavedSaved = call.reg(s4);
     }
     if (wide(count2) != 0)
     {
         call.leave(s5, call.reg(a2) + 1);
-        call.leave(s0, static_cast<uint32_t>(slotOffsetSaved) + call.reg(s7));
+        call.leave(s0, static_cast<uint32_t>(slotOffsetSaved) + globalAnimationBaseSaved);
         while (true)
         {
     entry:
@@ -4442,7 +4451,7 @@ set:
                 const uint64_t index = call.reg64(s2);
                 const uint64_t setOffsetCopy = call.reg64(s3);
                 const uint32_t nextIndex = call.reg(s2) + 1;
-                const uint32_t animmgr3 = globalAnimation3 + call.reg(s3);
+                const uint32_t animmgr3 = globalAnimation3 + setOffsetSaved;
                 const uint32_t instances2 = as<animmgr>(animmgr3)->instances;
                 const uint32_t animTable2 = as<animCharInstance>(instances2)->animTable;
                 const uint32_t animTable4 = animTable2 + animOffset;
@@ -4453,18 +4462,19 @@ set:
                 call.leave(a1, instances2);
                 call.leave64(a2, index);
                 call.leave64(s1, setOffsetCopy);
+                setOffsetCopySaved = call.reg(s1);
                 call.leave(s2, nextIndex);
             }
             if (call.callGuest(8, kAnimationInitialize, kInitialized)) return;
         initialized:
             {
                 const uint32_t globalAnimation4 = element<&GameBss::globalAnimation>(call.reg(s0));
-                const uint32_t animmgr4 = globalAnimation4 + call.reg(s1);
+                const uint32_t animmgr4 = globalAnimation4 + setOffsetCopySaved;
                 const uint32_t instances3 = as<animmgr>(animmgr4)->instances;
                 const uint32_t animTable3 = as<animCharInstance>(instances3)->animTable;
                 const uint32_t count3 = as<AnimTable>(animTable3)->count;
                 moreAnims = call.reg64(s2) < wide(count3);
-                const uint32_t globalSlotAt2 = call.reg(s4) + call.reg(s7);
+                const uint32_t globalSlotAt2 = slotOffsetSavedSaved + globalAnimationBaseSaved;
                 call.leave(v0, moreAnims);
                 call.leave(v1, instances3);
                 call.leave(a0, animTable3);

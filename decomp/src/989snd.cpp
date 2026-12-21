@@ -2162,7 +2162,6 @@ returnsChecked:
     }
     {
         const uint32_t commandBufferTable = call.reg(s6) + 0x6fe0;
-        // type: a0Value2 GameData 0x2522e0
         const uint32_t syncBufferBase = call.reg(s4) + 0x7040;
         const uint32_t bufferOffset = call.reg(v0) << 2;
         const uint32_t gSyncBuffer = element<&GameData::gSyncBuffer>(syncBufferBase + 0x4);
@@ -2593,7 +2592,7 @@ queue:
                 {
                     const uint32_t gCommandFillBuffer = fieldAt<&GameData::gCommandFillBuffer>(call.reg(s2) + 0x6ff8);
                     const uint32_t commandBufferTable2 = call.reg(s1) + 0x6fe0;
-                    // type: v0Value3 GameData 0x2522e0
+                    // type: commandBufferSlot2 GameData 0x2522e0
                     const uint32_t fillBufferOffset = gCommandFillBuffer << 2;
                     const uint32_t commandBufferSlot2 = fillBufferOffset + commandBufferTable2;
                     const uint32_t sndCommandBuffer2 = element<&GameData::gSndCommandBuffePtr>(commandBufferSlot2);
@@ -2609,7 +2608,7 @@ queue:
             }
             {
                 const uint32_t commandBufferTable5 = call.reg(s1) + 0x6fe0;
-                // type: v1Value3 GameData 0x2522e0
+                // type: commandBufferSlot3 GameData 0x2522e0
                 const uint32_t bufferOffset2 = call.reg(a0) << 2;
                 const uint32_t commandBufferSlot3 = bufferOffset2 + commandBufferTable5;
                 const uint32_t sndCommandBuffer3 = element<&GameData::gSndCommandBuffePtr>(commandBufferSlot3);

@@ -1654,6 +1654,7 @@ TMB_ROUTINE(0x1c3148, "fileCdSearchFile__FP10sceCdlFILEPCc", calls, none)
     {
         kFileStringCompare = 0x1c3570, kPrintf = 0x21d1c8, kComponentCompared = 0x1c3224, kRestCompared = 0x1c32f8, kMissPrinted = 0x1c339c, kComponentChar = 0x1c31b8, kClearName = 0x1c3260, kCopyName = 0x1c3288, kChild = 0x1c3210, kClearName2 = 0x1c3320, kCopyName2 = 0x1c3348, kRestChild = 0x1c32e8
     };
+    uint32_t pathArgSaved = call.reg(s7); // what s7 holds (a resume re-enters here)
     uint32_t childSlot = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t childIndex = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t childList = call.reg(s2); // what s2 holds (a resume re-enters here)
@@ -1710,14 +1711,15 @@ TMB_ROUTINE(0x1c3148, "fileCdSearchFile__FP10sceCdlFILEPCc", calls, none)
             call.leave(s6, address);
             directoryEntry = call.reg(s6);
             call.leave64(s7, pathArg);
+            pathArgSaved = call.reg(s7);
             call.leave(fp, restDefaultAt);
         }
     }
     if (firstChar != 0x5cull)
         goto missPrinted;
-    call.leave64(a0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s7) + 1))));
-    call.leave(v1, call.reg(s7) + 1);
-    call.leave(v0, call.read<uint8_t>((call.reg(s7) + 1)));
+    call.leave64(a0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(pathArgSaved + 1))));
+    call.leave(v1, pathArgSaved + 1);
+    call.leave(v0, call.read<uint8_t>((pathArgSaved + 1)));
     if (call.reg64(a0) == call.reg64(a1))
         goto emptyComponent;
     call.move(a1, v0);

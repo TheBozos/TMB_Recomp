@@ -223,6 +223,7 @@ TMB_ROUTINE(0x13a580, "changeWaypoints__13HighwayDriverPQ27Highway8Waypoint", ca
     {
         kRemoveOccupant = 0x139740, kAddOccupant = 0x139730, kRemoved = 0x13a5a8
     };
+    uint32_t waypointArgSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t highwayDriverSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     if (call.from == 0)
     {
@@ -238,6 +239,7 @@ TMB_ROUTINE(0x13a580, "changeWaypoints__13HighwayDriverPQ27Highway8Waypoint", ca
                 call.leave(a0, waypoint);
                 call.leave64(s0, driverArg);
                 call.leave64(s1, waypointArg);
+                waypointArgSaved = call.reg(s1);
             }
         }
         if (wide(waypoint) != 0)
@@ -250,7 +252,7 @@ TMB_ROUTINE(0x13a580, "changeWaypoints__13HighwayDriverPQ27Highway8Waypoint", ca
         return;
     const uint32_t driver = highwayDriverSaved;
     // type: driver HighwayDriver
-    as<HighwayDriver>(driver)->waypoint = call.reg(s1);
+    as<HighwayDriver>(driver)->waypoint = waypointArgSaved;
     call.move(a0, s1);
     call.leave(a1, as<HighwayDriver>(driver)->vehicle);
     call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
@@ -734,6 +736,7 @@ TMB_ROUTINE(0x139a28, "updatePosition__13HighwayDriverb", calls, none)
     {
         kBoundFAngle = 0x1bffc8, kHdReparentCsGrid = 0x1c89e8, kMathfAddVector = 0x1daef0, kMathfScaleVector = 0x1daf60, kMathfCopyVector = 0x1daf88, kMathfRotMatrixH = 0x1db120, kSmoothEasyInTC = 0x1ee778, kTimerGetUpdateRate = 0x1f6a40, kRated = 0x139a4c, kYawBounded = 0x139ad8, kRotated = 0x139ae8, kEased = 0x139b30, kScaled = 0x139b64, kMoved = 0x139b78, kCopied = 0x139b8c, kReparented = 0x139b94
     };
+    uint32_t controlsAtSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t highwayDriverSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -772,6 +775,7 @@ TMB_ROUTINE(0x139a28, "updatePosition__13HighwayDriverb", calls, none)
         call.leave64(s0, highwayDriver);
         highwayDriverSaved = call.reg(s0);
         call.leave(s1, controlsAt);
+        controlsAtSaved = call.reg(s1);
     }
     if (call.callGuest(8, kTimerGetUpdateRate, kRated)) return;
 rated:
@@ -783,7 +787,7 @@ rated:
     }
     bozo::div(ctx->hi, ctx->lo, 0x3cu, call.reg(v0));
     // type: s1 Vehicle 0x584
-    padDriveByte5 = as<Vehicle>(call.reg(s1) - 0x584)->padDriveByte5;
+    padDriveByte5 = as<Vehicle>(controlsAtSaved - 0x584)->padDriveByte5;
     call.leave(v0, padDriveByte5);
     lo = ctx->lo;
     f[20] = static_cast<uint32_t>(lo);
@@ -792,7 +796,7 @@ rated:
     if (wide(padDriveByte5) == 0)
     {
         // type: s1 Vehicle 0x584
-        padDriveByte6 = as<Vehicle>(call.reg(s1) - 0x584)->padDriveByte6;
+        padDriveByte6 = as<Vehicle>(controlsAtSaved - 0x584)->padDriveByte6;
         call.leave(v0, padDriveByte6);
         if (wide(padDriveByte6) == 0)
             goto straight;
@@ -855,7 +859,7 @@ speed:
     // type: v1 Vehicle
     as<Vehicle>(call.reg(v1))->lastSpeed = speed2;
     // type: s1 Vehicle 0x584
-    padDriveByte4 = as<Vehicle>(call.reg(s1) - 0x584)->padDriveByte4;
+    padDriveByte4 = as<Vehicle>(controlsAtSaved - 0x584)->padDriveByte4;
     call.leave(v0, padDriveByte4);
     if (wide(padDriveByte4) != 0)
     {
@@ -865,7 +869,7 @@ speed:
     else
     {
         // type: s1 Vehicle 0x584
-        padDriveByte = as<Vehicle>(call.reg(s1) - 0x584)->padDriveByte;
+        padDriveByte = as<Vehicle>(controlsAtSaved - 0x584)->padDriveByte;
         call.leave(v0, padDriveByte);
         if (wide(padDriveByte) == 0)
         {

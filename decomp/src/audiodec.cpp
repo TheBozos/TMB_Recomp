@@ -812,6 +812,7 @@ TMB_ROUTINE(0x2010d8, "sendToIOP2area__FiiiiPUciT4i", calls, none)
     {
         kSendToIOP = 0x201238, kAfterSendToIOP1 = 0x201174, kAfterSendToIOP2 = 0x201184, kAfterSendToIOP3 = 0x201198, kAfterSendToIOP4 = 0x2011b8, kAfterSendToIOP5 = 0x2011c8, kAfterSendToIOP6 = 0x2011dc, kAfterSendToIOP7 = 0x2011f0, kAfterSendToIOP8 = 0x201200, kFitsInS1 = 0x201154, kSized = 0x201158, kS0FitsD0 = 0x2011a0, kAllInD0 = 0x2011e4, kFinish = 0x201204
     };
+    uint32_t areaSize = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t ps = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t pd = call.reg(s5); // what s5 holds (a resume re-enters here)
     uint32_t ps1Saved = call.reg(s6); // what s6 holds (a resume re-enters here)
@@ -867,6 +868,7 @@ TMB_ROUTINE(0x2010d8, "sendToIOP2area__FiiiiPUciT4i", calls, none)
         call.leave64(s0, sourceSize0);
         call.leave64(s1, sourceSize1);
         call.leave64(s3, areaSize0);
+        areaSize = call.reg(s3);
         call.leave64(s4, ps0);
         ps = call.reg(s4);
         call.leave64(s5, pd0);
@@ -906,17 +908,17 @@ TMB_ROUTINE(0x2010d8, "sendToIOP2area__FiiiiPUciT4i", calls, none)
     }
 sized:
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(s3)));
-    call.leave(s2, call.reg(s3) - call.reg(s0));
+    call.leave(s2, areaSize - call.reg(s0));
     if (call.reg64(v0) == 0)
     {
         if (call.callGuest(8, kSendToIOP, kAfterSendToIOP1, {argIn64(a0, call.reg64(s5)), argIn64(a1, call.reg64(s4)), argIn64(a2, call.reg64(s3))})) return;
     afterSendToIOP1:
-        if (call.callGuest(8, kSendToIOP, kAfterSendToIOP2, {argIn(a1, ps + call.reg(s3)), argIn64(a0, call.reg64(fp)), argIn(a2, call.reg(s0) - call.reg(s3))})) return;
+        if (call.callGuest(8, kSendToIOP, kAfterSendToIOP2, {argIn(a1, ps + areaSize), argIn64(a0, call.reg64(fp)), argIn(a2, call.reg(s0) - areaSize)})) return;
     afterSendToIOP2:
         {
             const uint32_t area1End = pd1Saved + call.reg(s0);
             const uint64_t src2 = call.reg64(s6);
-            const uint32_t dst = area1End - call.reg(s3);
+            const uint32_t dst = area1End - areaSize;
             const uint64_t size2 = call.reg64(s1);
             if (call.callGuest(8, kSendToIOP, kAfterSendToIOP3, {argIn(a0, dst), argIn64(a1, src2), argIn64(a2, size2)})) return;
         }
@@ -935,7 +937,7 @@ sized:
             if (call.callGuest(8, kSendToIOP, kAfterSendToIOP5, {argIn(a0, pd + call.reg(s0)), argIn64(a1, call.reg64(s6)), argIn64(a2, call.reg64(s2))})) return;
         afterSendToIOP5:
             {
-                const uint32_t source1End = ps1Saved + call.reg(s3);
+                const uint32_t source1End = ps1Saved + areaSize;
                 const uint32_t size = call.reg(s1) - call.reg(s2);
                 const uint32_t src = source1End - call.reg(s0);
                 const uint64_t dst2 = call.reg64(fp);

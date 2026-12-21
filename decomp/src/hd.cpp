@@ -4688,6 +4688,7 @@ TMB_ROUTINE(0x1c73a0, "hdAnimTransNode__FP14_animtransformPP9_hierhead", calls, 
     {
         kAnimationCheckDirty = 0x1be768, kAnimationClearDirty = 0x1be8c0, kHdPush = 0x1c6818, kMulVec = 0x1da1e8, kMathfMulMatrix = 0x1da318, kMathfMulMatrix3x3 = 0x1da428, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kMathfCopyVector = 0x1daf88, kMathfCopyMatrix = 0x1daff8, kMathfRotMatrixPRH = 0x1db370, kChecked = 0x1c73ec, kRotated = 0x1c752c, kPreApplied = 0x1c755c, kPostApplied = 0x1c756c, kPreMultiplied = 0x1c7584, kPreCopied = 0x1c7590, kCopiedForPost = 0x1c75b0, kPostOnly = 0x1c75c0, kTranslated = 0x1c75d4, kCleared = 0x1c75f4, kPointMoved = 0x1c7604, kPointCopied = 0x1c7610, kPointTransformed = 0x1c7620, kMatrixPushed = 0x1c7658, kChildrenPushed = 0x1c7728
     };
+    uint32_t nodeKeptSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t hdCurStack = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t matrix = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t hierHeadRef = call.reg(s5); // what s5 holds (a resume re-enters here)
@@ -4749,6 +4750,7 @@ TMB_ROUTINE(0x1c73a0, "hdAnimTransNode__FP14_animtransformPP9_hierhead", calls, 
             call.leave64(a1, nodeArg);
             call.leave(s0, 0);
             call.leave64(s1, nodeKept);
+            nodeKeptSaved = call.reg(s1);
             call.leave(s3, 0x510000);
             hdCurStack = call.reg(s3);
             call.leave64(s5, nextKept);
@@ -4758,7 +4760,7 @@ TMB_ROUTINE(0x1c73a0, "hdAnimTransNode__FP14_animtransformPP9_hierhead", calls, 
         call.leave64(s0, wide(channelValuesAt));
     if (call.callGuest(8, kAnimationCheckDirty, kChecked)) return;
 checked:
-    weightChannel = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->weightChannel)));
+    weightChannel = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(nodeKeptSaved)->weightChannel)));
     call.leave64(a0, weightChannel);
     call.leave(v0, 0xffffffff);
     if (weightChannel != 0xffffffffffffffffull)
@@ -4788,10 +4790,10 @@ checkWeight:
     if (call.reg64(s0) == 0)
         goto noInstance;
     {
-        const uint32_t matrixIndex = as<animtransform>(call.reg(s1))->matrixIndex;
+        const uint32_t matrixIndex = as<animtransform>(nodeKeptSaved)->matrixIndex;
         const uint32_t animInst2 = as<HdCurStack>(call.reg(v0))->animInst;
         const uint32_t matrixOffset = matrixIndex << 6;
-        animated = as<animtransform>(call.reg(s1))->animated;
+        animated = as<animtransform>(nodeKeptSaved)->animated;
         const uint32_t matrices = as<animCharInstance>(animInst2)->matrices;
         const uint32_t instMatrix = matrices + matrixOffset;
         call.leave(v0, matrices);
@@ -4803,7 +4805,7 @@ checkWeight:
     }
     if (wide(animated) == 0)
         goto unanimated;
-    angleChannel0 = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->angleChannel0)));
+    angleChannel0 = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(nodeKeptSaved)->angleChannel0)));
     {
         const bool c = static_cast<int64_t>(angleChannel0) < 0;
         call.leave(v1, static_cast<uint32_t>(angleChannel0) << 2);
@@ -4813,12 +4815,12 @@ checkWeight:
             const uint32_t animChannelArray3 = call.reg(v1) + channelValues;
             // type: animChannelArray3 AnimChannelArray
             f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray3)->value);
-            as<animtransform>(call.reg(s1))->angle0 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+            as<animtransform>(nodeKeptSaved)->angle0 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
             call.leave(v0, channelValues);
         }
     }
-    f[0] = std::bit_cast<uint32_t>(as<animtransform>(call.reg(s1))->angle0);
-    angleChannel1 = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->angleChannel1)));
+    f[0] = std::bit_cast<uint32_t>(as<animtransform>(nodeKeptSaved)->angle0);
+    angleChannel1 = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(nodeKeptSaved)->angleChannel1)));
     call.leave64(v1, angleChannel1);
     negAngleX2 = f[0] ^ 0x80000000;
     f[0] = negAngleX2;
@@ -4829,11 +4831,11 @@ checkWeight:
         const uint32_t channelOffset1 = static_cast<uint32_t>(angleChannel1) << 2;
         const uint32_t animChannelArray7 = channelOffset1 + channelValues2;
         f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray7)->value);
-        as<animtransform>(call.reg(s1))->angle1 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+        as<animtransform>(nodeKeptSaved)->angle1 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         call.leave(v0, channelValues2);
     }
-    f[0] = std::bit_cast<uint32_t>(as<animtransform>(call.reg(s1))->angle1);
-    angleChannel2 = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->angleChannel2)));
+    f[0] = std::bit_cast<uint32_t>(as<animtransform>(nodeKeptSaved)->angle1);
+    angleChannel2 = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(nodeKeptSaved)->angleChannel2)));
     call.leave64(v1, angleChannel2);
     negAngleY = f[0] ^ 0x80000000;
     f[0] = negAngleY;
@@ -4844,11 +4846,11 @@ checkWeight:
         const uint32_t channelOffset2 = static_cast<uint32_t>(angleChannel2) << 2;
         const uint32_t animChannelArray8 = channelOffset2 + channelValues3;
         f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray8)->value);
-        as<animtransform>(call.reg(s1))->angle2 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+        as<animtransform>(nodeKeptSaved)->angle2 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         call.leave(v0, channelValues3);
     }
-    f[0] = std::bit_cast<uint32_t>(as<animtransform>(call.reg(s1))->angle2);
-    moveChannel0 = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->moveChannel0)));
+    f[0] = std::bit_cast<uint32_t>(as<animtransform>(nodeKeptSaved)->angle2);
+    moveChannel0 = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(nodeKeptSaved)->moveChannel0)));
     call.leave64(v1, moveChannel0);
     negAngleZ = f[0] ^ 0x80000000;
     f[0] = negAngleZ;
@@ -4860,10 +4862,10 @@ checkWeight:
         const uint32_t animChannelArray5 = animChannelArray4 + channelValues4;
         // type: animChannelArray5 AnimChannelArray
         f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray5)->value);
-        as<animtransform>(call.reg(s1))->translationX = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+        as<animtransform>(nodeKeptSaved)->translationX = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         call.leave(v0, channelValues4);
     }
-    moveChannel1 = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->moveChannel1)));
+    moveChannel1 = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(nodeKeptSaved)->moveChannel1)));
     {
         const bool c = static_cast<int64_t>(moveChannel1) < 0;
         call.leave(v1, static_cast<uint32_t>(moveChannel1) << 2);
@@ -4873,11 +4875,11 @@ checkWeight:
             const uint32_t animChannelArray6 = call.reg(v1) + channelValues5;
             // type: animChannelArray6 AnimChannelArray
             f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray6)->value);
-            as<animtransform>(call.reg(s1))->translationY = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+            as<animtransform>(nodeKeptSaved)->translationY = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
             call.leave(v0, channelValues5);
         }
     }
-    moveChannel2 = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->moveChannel2)));
+    moveChannel2 = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(nodeKeptSaved)->moveChannel2)));
     {
         const bool c = static_cast<int64_t>(moveChannel2) < 0;
         call.leave(v1, static_cast<uint32_t>(moveChannel2) << 2);
@@ -4886,7 +4888,7 @@ checkWeight:
             const uint32_t channelValues6 = as<animCharInstance>(call.reg(s0) - 0x4)->channelValues;
             const uint32_t animChannelArray9 = call.reg(v1) + channelValues6;
             f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray9)->value);
-            as<animtransform>(call.reg(s1))->translationZ = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+            as<animtransform>(nodeKeptSaved)->translationZ = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
             call.leave(v0, channelValues6);
             call.leave(v1, animChannelArray9);
         }
@@ -4894,7 +4896,7 @@ checkWeight:
     if (call.callGuest(8, kMathfRotMatrixPRH, kRotated, {argIn64(a0, call.reg64(s2)), argIn(a1, call.sp() + offsetof(HdAnimTransNodeFrame, negAngleX))})) return;
 rotated:
     {
-        const uint64_t flags = as<animtransform>(call.reg(s1))->flags;
+        const uint64_t flags = as<animtransform>(nodeKeptSaved)->flags;
         preBit = flags & 0x10000ull;
         call.leave64(v1, flags);
     }
@@ -4908,14 +4910,14 @@ rotated:
     call.leave(s0, call.sp() + offsetof(HdAnimTransNodeFrame, tempMatrix));
     if (call.reg64(v0) != 0)
     {
-        if (call.callGuest(8, kMathfMulMatrix, kPreApplied, {argIn(a1, call.reg(s1) + 0x40), argIn64(a0, call.reg64(s0)), argIn64(a2, call.reg64(s2))})) return;
+        if (call.callGuest(8, kMathfMulMatrix, kPreApplied, {argIn(a1, nodeKeptSaved + 0x40), argIn64(a0, call.reg64(s0)), argIn64(a2, call.reg64(s2))})) return;
     preApplied:
-        if (call.callGuest(8, kMathfMulMatrix, kPostApplied, {argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(s2)), argIn(a2, call.reg(s1) + 0x80)})) return;
+        if (call.callGuest(8, kMathfMulMatrix, kPostApplied, {argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(s2)), argIn(a2, nodeKeptSaved + 0x80)})) return;
     postApplied:
         call.leave(s0, matrix + 0x30);
         goto addTranslation;
     }
-    if (call.callGuest(8, kMathfMulMatrix, kPreMultiplied, {argIn(a1, call.reg(s1) + 0x40), argIn64(a0, call.reg64(s0)), argIn64(a2, call.reg64(s2))})) return;
+    if (call.callGuest(8, kMathfMulMatrix, kPreMultiplied, {argIn(a1, nodeKeptSaved + 0x40), argIn64(a0, call.reg64(s0)), argIn64(a2, call.reg64(s2))})) return;
 preMultiplied:
     if (call.callGuest(8, kMathfCopyMatrix, kPreCopied, {argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(s2))})) return;
 preCopied:
@@ -4928,12 +4930,12 @@ noPre:
     {
         if (call.callGuest(8, kMathfCopyMatrix, kCopiedForPost, {argIn64(a1, call.reg64(s2)), argIn64(a0, call.reg64(s0))})) return;
     copiedForPost:
-        if (call.callGuest(8, kMathfMulMatrix, kPostOnly, {argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(s2)), argIn(a2, call.reg(s1) + 0x80)})) return;
+        if (call.callGuest(8, kMathfMulMatrix, kPostOnly, {argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(s2)), argIn(a2, nodeKeptSaved + 0x80)})) return;
     }
 postOnly:
     call.leave(s0, matrix + 0x30);
 addTranslation:
-    if (call.callGuest(8, kMathfAddVector, kTranslated, {argIn(a2, call.reg(s1) + 0x30), argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s0))})) return;
+    if (call.callGuest(8, kMathfAddVector, kTranslated, {argIn(a2, nodeKeptSaved + 0x30), argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s0))})) return;
 translated:
     call.leave(s3, hdCurStack + 0x2730);
     hdCurStack = call.reg(s3);
@@ -4988,15 +4990,15 @@ matrixPushed:
         }
     }
     {
-        const uint32_t firstChild = as<animtransform>(call.reg(s1))->firstChild;
+        const uint32_t firstChild = as<animtransform>(nodeKeptSaved)->firstChild;
         const uint64_t topBitsMask = 0xfffcull << 16;
-        const uint32_t childCount = as<animtransform>(call.reg(s1))->childCount;
+        const uint32_t childCount = as<animtransform>(nodeKeptSaved)->childCount;
         // type: s5 HierHeadRef
         as<HierHeadRef>(hierHeadRef)->head = firstChild;
         childCountMinus1 = childCount - 0x1;
         const uint32_t newMatrixIndex = call.read<uint16_t>(sym::hdMatIdx_4fbe6c);
         call.write<uint16_t>(hdCurStack + 0x28, newMatrixIndex);
-        headWords = as<animtransform>(call.reg(s1))->headWords;
+        headWords = as<animtransform>(nodeKeptSaved)->headWords;
         headTopBits = headWords & topBitsMask;
         call.leave(v0, newMatrixIndex);
         call.leave64(v1, headTopBits);
@@ -5017,7 +5019,7 @@ matrixPushed:
         const uint64_t upperField = upperBits << 32;
         const uint64_t fieldsWithUpper = fieldsCleared | upperField;
         call.write<uint64_t>(hdCurStack + 0x28, fieldsWithUpper);
-        const uint64_t headWords2 = as<animtransform>(call.reg(s1))->headWords;
+        const uint64_t headWords2 = as<animtransform>(nodeKeptSaved)->headWords;
         call.leave64(v1, fieldsWithUpper);
         call.leave64(a0, headWords2);
     }
@@ -5038,7 +5040,7 @@ matrixPushed:
         call.leave64(v0, idField);
         call.leave64(v1, stackFieldsWithId);
     }
-    call.leave(a0, call.reg(s1) + 0xd0);
+    call.leave(a0, nodeKeptSaved + 0xd0);
     if (wide(childCountMinus1) != 0)
     {
         if (call.callGuest(8, kHdPush, kChildrenPushed, {argIn(t0, as<HdCurStack>(hdCurStack)->animInst), argIn(a1, sdata->hdMatIdx_4fbe6c), argIn64(a2, call.reg64(s4))})) return;
@@ -7059,6 +7061,7 @@ TMB_ROUTINE(0x1c89e8, "hdReparentCsGrid__FP3_cs", calls, none)
     {
         kHdGetSphereGridCells = 0x1c87a0, kPushCsFront = 0x201dd8, kRemoveCs = 0x201e18, kPrintf = 0x21d1c8, kLeftCell = 0x1c8ab8, kLarge = 0x1c8ae4, kCellsFound = 0x1c8b00, kLeftOldCell = 0x1c8bb4, kLeftLarge = 0x1c8bd0, kWarned = 0x1c8c6c, kJoinedCell = 0x1c8c88, kLeaveCell = 0x1c8a98, kNewCell = 0x1c8b48, kOldCell = 0x1c8b20, kAddCell = 0x1c8c08, kCopyKept = 0x1c8cb8, kClearRest = 0x1c8cf0
     };
+    uint32_t oldCellsAtSaved = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t keptListEnd = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t keptCount = call.reg(s6); // what s6 holds (a resume re-enters here)
     uint32_t hierCsPoolSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
@@ -7216,12 +7219,13 @@ cellsFound:
         call.leave(s2, keptEndAt);
         keptListEnd = call.reg(s2);
         call.leave(s4, oldCellsAt);
+        oldCellsAtSaved = call.reg(s4);
         call.leave(s5, 0xffffffffu);
         call.leave(s7, 0xfffffffeu);
     }
 oldCell:
     {
-        const uint32_t oldCellAt = call.reg(s4) + call.reg(a3);
+        const uint32_t oldCellAt = oldCellsAtSaved + call.reg(a3);
         viewWord = element<&HierCsPool::viewWord>(oldCellAt);
         const uint32_t cellCount2 = as<HdReparentCsGridFrame>(call.sp())->cellCount;
         call.leave(v0, viewWord);
@@ -7238,7 +7242,7 @@ oldCell:
     call.leave(v0, call.reg(a1) << 2);
 newCell:
     {
-        const uint32_t oldCellAt2 = call.reg(s4) + call.reg(a3);
+        const uint32_t oldCellAt2 = oldCellsAtSaved + call.reg(a3);
         newCellAt = call.sp() + call.reg(v0);
         viewWord2 = element<&HierCsPool::viewWord>(oldCellAt2);
         newCellIndex = call.read<uint32_t>(newCellAt);
@@ -7273,7 +7277,7 @@ newCell:
 noNewCells:
     call.leave(s1, call.reg(s1) + 1);
 oldChecked:
-    call.leave(s0, call.reg(s4) + call.reg(a3));
+    call.leave(s0, oldCellsAtSaved + call.reg(a3));
     if (call.reg64(t0) == 0)
         goto nextOld;
     {
@@ -7423,7 +7427,7 @@ addsDone:
                 const uint32_t keptCellAt = call.reg(a1) + keptOffset3;
                 const uint32_t nextKeptIndex = call.reg(s1) + 1;
                 const uint32_t viewWord4 = call.read<uint32_t>(keptCellAt);
-                const uint32_t viewWordAt = call.reg(s4) + keptOffset3;
+                const uint32_t viewWordAt = oldCellsAtSaved + keptOffset3;
                 moreKept = static_cast<int64_t>(wide(nextKeptIndex)) < static_cast<int64_t>(call.reg64(s6));
                 element<&HierCsPool::viewWord>(viewWordAt) = viewWord4;
                 call.leave(v0, viewWordAt);
@@ -7444,7 +7448,7 @@ addsDone:
             goto done;
     }
     call.leave(a0, 0xffffffff);
-    call.leave(v1, call.reg(v0) + call.reg(s4));
+    call.leave(v1, call.reg(v0) + oldCellsAtSaved);
     while (true)
     {
 clearRest:

@@ -415,7 +415,7 @@ nextPlayerInput:
             if (!c)
             {
                 const uint32_t gameHi3 = game8 + call.reg(s2);
-                // type: v0Value6 TheGame 0x1b0000
+                // type: playerVehicleAt2 TheGame 0x1b0000
                 const uint32_t playerVehicleAt2 = gameHi3 + call.reg(s1);
                 const uint32_t vehicle = element<&TheGame::playerVehicles>(playerVehicleAt2 + 0x28b0);
                 // type: vehicle Vehicle
@@ -720,7 +720,7 @@ viewParticles:
     {
         const uint32_t viewOffset = call.reg(s0) << 2;
         const uint32_t viewVehicleBase = call.reg(a1) + 0x1b3dd4u;
-        // type: v0Value13 TheGame 0x1b3dd4
+        // type: viewVehicleAt TheGame 0x1b3dd4
         const uint32_t viewVehicleAt = viewVehicleBase + viewOffset;
         const uint64_t view = call.reg64(s0);
         viewVehicle = element<&TheGame::viewVehicle>(viewVehicleAt);
@@ -890,6 +890,7 @@ TMB_ROUTINE(0x15ba28, "rtPauseRT__Fv", calls, none)
     {
         kRtReturnToShell = 0x15bb58, kShellSetPlayerThatPaused = 0x168148, kInputGetPlayerPad = 0x1d8658, kInputGetInput = 0x1d8770, kAfterInputGetPlayerPad = 0x15ba70, kAfterInputGetInput = 0x15ba7c, kAfterShellSetPlayerThatPaused = 0x15baa4, kNextPlayer = 0x15ba68, kCount = 0x15ba50, kReleased = 0x15baac, kReloadGame = 0x15babc, kPlayerDone = 0x15bac0, kPlayersDone = 0x15bae0, kReturnReason2 = 0x15bb1c, kFinish = 0x15bb3c
     };
+    uint32_t pauseSelectAtSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x50, {{s2, 0x20}, {s1, 0x10}, {ra, 0x40}, {s3, 0x30}, {s0, 0}}); };
     switch (call.from)
     {
@@ -952,6 +953,7 @@ afterInputGetInput:
         pauseSelect = element<&GameData::pauseSelect>(pauseSelectAt);
         call.leave(v1, playerOffset);
         call.leave(s0, pauseSelectAt);
+        pauseSelectAtSaved = call.reg(s0);
     }
     {
         const bool c = wide(pauseSelect) != 0;
@@ -963,7 +965,7 @@ afterInputGetInput:
     call.leave(s2, 1);
     if (call.callGuest(8, kShellSetPlayerThatPaused, kAfterShellSetPlayerThatPaused)) return;
 afterShellSetPlayerThatPaused:
-    element<&GameData::pauseSelect>(call.reg(s0)) = call.reg(s2);
+    element<&GameData::pauseSelect>(pauseSelectAtSaved) = call.reg(s2);
     goto reloadGame;
 released:
     {
@@ -995,7 +997,6 @@ playersDone:
     {
         {
             const uint32_t gameHi = call.reg(a0) + 0x1a8000u;
-            // type: v0Value7 TheGame 0x1a8000
             gameMode = fieldAt<&TheGame::gameMode>(gameHi + 0x6650);
             const uint64_t savedRa = as<RtPauseRTFrame>(call.sp())->savedRa;
             call.leave(v0, gameHi);
@@ -1211,7 +1212,6 @@ afterSavePlayerState:
     {
         const uint32_t game = sdata->game;
         const uint32_t gameHi = game + 0x1b0000u;
-        // type: v0Value TheGame 0x1b0000
         level = fieldAt<&TheGame::level>(gameHi + 0x3db0);
         const uint32_t levelBelow2 = static_cast<int64_t>(wide(level)) < 2;
         call.leave(v0, levelBelow2);

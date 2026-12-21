@@ -263,6 +263,7 @@ TMB_ROUTINE(0x108e78, "attractGetClosestGroupToTestPoint__15AttractorPointsP8_fv
         kCenter = 0x1097c8, kDist3Squared = 0x1dbae8, kGroup = 0x108ed8, kCentred = 0x108ee4, kMeasured = 0x108ef0
     };
     constexpr uint32_t kFar = 0x4cbebc20 /* 1e+08f */;
+    uint32_t groupsToTestSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t group = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -289,6 +290,7 @@ TMB_ROUTINE(0x108e78, "attractGetClosestGroupToTestPoint__15AttractorPointsP8_fv
             call.leave(s0, 0);
             group = call.reg(s0);
             call.leave(s1, groupsToTest);
+            groupsToTestSaved = call.reg(s1);
             call.leave(s2, 0);
             call.leave64(s3, selfWide);
             call.leave64(s4, point);
@@ -334,7 +336,7 @@ TMB_ROUTINE(0x108e78, "attractGetClosestGroupToTestPoint__15AttractorPointsP8_fv
         }
         call.leave(s0, group + 1);
         group = call.reg(s0);
-        const bool more = static_cast<int32_t>(group) < static_cast<int32_t>(call.reg(s1));
+        const bool more = static_cast<int32_t>(group) < static_cast<int32_t>(groupsToTestSaved);
         call.leave(v0, more);
         call.move(a0, s3);
         if (!more)
@@ -1057,6 +1059,7 @@ TMB_ROUTINE(0x108c60, "attractGetGroupTestPointIsIn__15AttractorPointsP8_fvector
     {
         kMathfMulVec = 0x1da1e8, kMathfRotMatrixRPH = 0x1db230, kMathfSetFVector = 0x1dc008, kAngleSet = 0x108d24, kRotated = 0x108d30, kLocal = 0x108d6c, kGroup = 0x108cb8
     };
+    uint32_t groupSlotAtSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t index = call.reg(s5); // what s5 holds (a resume re-enters here)
     uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t fvector = call.reg(s3); // what s3 holds (a resume re-enters here)
@@ -1111,6 +1114,7 @@ group:
         call.leave(v0, groupOrderAt);
         call.leave(v1, attractGroup);
         call.leave(s1, groupSlotAt);
+        groupSlotAtSaved = call.reg(s1);
         call.leave(s4, groupOrder);
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
@@ -1143,7 +1147,7 @@ group:
         if (call.callGuest(8, kMathfRotMatrixRPH, kRotated, {argIn64(a0, call.reg64(sp)), argIn64(a1, call.reg64(s0))})) return;
     rotated:
         {
-            const uint32_t groups = element<&AttractorPoints::groups>(call.reg(s1));
+            const uint32_t groups = element<&AttractorPoints::groups>(groupSlotAtSaved);
             const uint64_t out = call.reg64(s0);
             f[1] = std::bit_cast<uint32_t>(as<FVector>(fvector)->x);
             const uint64_t vector2 = call.reg64(sp);
@@ -1176,7 +1180,7 @@ group:
             call.leave(a0, fieldAt<&TheGame::attractNumGroups>(self + 0x250));
             goto nextGroup;
         }
-        groups2 = element<&AttractorPoints::groups>(call.reg(s1));
+        groups2 = element<&AttractorPoints::groups>(groupSlotAtSaved);
         call.leave(v0, groups2);
         // type: v0 AttractGroup
         width2 = as<AttractGroup>(groups2)->width;
@@ -1779,7 +1783,6 @@ TMB_ROUTINE(0x109430, "attractGetStartPoint__15AttractorPoints", calls, none)
     }
     {
         const uint32_t gameHigh2 = call.reg(a1) + 0x1a8000u;
-        // type: v0Value3 TheGame 0x1a8000
         gameMode = fieldAt<&TheGame::gameMode>(gameHigh2 + 0x6650);
         call.leave(v0, 0x160000);
         call.leave(v1, gameMode);

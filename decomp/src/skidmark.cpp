@@ -239,6 +239,7 @@ TMB_ROUTINE(0x168280, "skidmarkUpdate__9SkidMarks", calls, none)
     {
         kIlnkListAdd = 0x1d6af8, kIlnkListRem = 0x1d6b48, kTimerGetFieldsLastFrame = 0x1f6a50, kAged = 0x168300, kRemoved = 0x168330, kFreed = 0x168340, kMark = 0x1682f8
     };
+    uint32_t selfHighSavedSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t ages = call.reg(s7); // what s7 holds (a resume re-enters here)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -279,9 +280,9 @@ TMB_ROUTINE(0x168280, "skidmarkUpdate__9SkidMarks", calls, none)
     {
         const uint64_t selfHighSaved = call.reg64(v0);
         const uint32_t agesAt = static_cast<uint32_t>(selfHighSaved) + 0x1048;
-        // type: s7Value TheGame 0x18c5b8
         call.leave64(s2, 0x17700ull);
         call.leave64(s3, selfHighSaved);
+        selfHighSavedSaved = call.reg(s3);
         call.leave64(s4, 0x2a7bcull);
         call.leave64(s5, 0x1bd50ull);
         call.leave64(s6, 0x2a7b8ull);
@@ -304,7 +305,7 @@ aged:
     }
     if (wide(stillFresh) != 0)
     {
-        call.leave(v0, fieldAt<&TheGame::skidMarksVisible>(call.reg(s3) + 0x27c0));
+        call.leave(v0, fieldAt<&TheGame::skidMarksVisible>(selfHighSavedSaved + 0x27c0));
     }
     else
     {
@@ -317,7 +318,7 @@ aged:
     }
     {
         const uint32_t visibleCount = call.reg(v0) + 1;
-        fieldAt<&TheGame::skidMarksVisible>(call.reg(s3) + 0x27c0) = visibleCount;
+        fieldAt<&TheGame::skidMarksVisible>(selfHighSavedSaved + 0x27c0) = visibleCount;
         call.leave(v0, visibleCount);
         call.leave(v1, 0xc);
     }
@@ -1252,6 +1253,7 @@ TMB_ROUTINE(0x168a98, "skidmarkAddSkidMark__7Vehiclei", calls, none)
     {
         kSkidmarkValidSkidMaterial = 0x168e78, kSkidmarkStretchOldSkidMark = 0x168ef0, kIlnkListAdd = 0x1d6af8, kIlnkListRem = 0x1d6b48, kMathfMulTransVec = 0x1da298, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kTimerGetOverloadScale = 0x1f6b50, kMaterialChecked = 0x168aec, kLoadChecked = 0x168b08, kTireTurned = 0x168b30, kTirePlaced = 0x168b44, kStretched = 0x168b58, kTakenFromFree = 0x168c38, kAddedToUsed = 0x168c60, kSideTurned = 0x168ca0, kForward0 = 0x168ce4, kForward1 = 0x168cfc, kForward2 = 0x168d14, kForward3 = 0x168d2c, kBack0 = 0x168d64, kBack1 = 0x168d7c, kBack2 = 0x168d94, kBack3 = 0x168dac, kOldest = 0x168ba8
     };
+    uint32_t markWordOffsetSaved = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t mark = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t tire = call.reg(s6); // what s6 holds (a resume re-enters here)
     uint32_t vehicleSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
@@ -1412,7 +1414,7 @@ tirePlaced:
                     const uint32_t ageOffset = mark << 2;
                     const uint64_t ageTableOffset = call.reg64(v0) | 0xc5b8ull;
                     const uint32_t agesAt = call.reg(t1) + static_cast<uint32_t>(ageTableOffset);
-                    // type: v0Value4 TheGame 0x18c5b8
+                    // type: ageAt TheGame 0x18c5b8
                     const uint32_t ageAt = agesAt + ageOffset;
                     const uint32_t skidMarkAge = element<&TheGame::skidMarkAge>(ageAt);
                     olderThanBest = static_cast<int64_t>(call.reg64(a3)) < static_cast<int64_t>(wide(skidMarkAge));
@@ -1500,6 +1502,7 @@ makeQuad:
         call.leave64(a1, vector);
         call.leave64(a2, out);
         call.leave(s4, markWordOffset);
+        markWordOffsetSaved = call.reg(s4);
         call.leave64(fp, 0x188000ull);
     }
     if (call.callGuest(8, kMathfMulTransVec, kSideTurned)) return;
@@ -1509,8 +1512,7 @@ sideTurned:
         f[1] = as<Vehicle>(vehicleSaved)->speed;
         f[0] = 0;
         const uint32_t markWordsBase = game3 + call.reg(fp);
-        // type: v0Value6 TheGame 0x188000
-        markWordAt = markWordsBase + call.reg(s4);
+        markWordAt = markWordsBase + markWordOffsetSaved;
         call.leave(v0, markWordAt);
         call.leave(a0, game3);
     }
@@ -1562,8 +1564,8 @@ sideTurned:
         {
             const uint32_t game7 = sdata->game;
             const uint32_t markWordsBase2 = game7 + call.reg(fp);
-            // type: v0Value9 TheGame 0x188000
-            const uint32_t markWordAt2 = markWordsBase2 + call.reg(s4);
+            // type: markWordAt2 TheGame 0x188000
+            const uint32_t markWordAt2 = markWordsBase2 + markWordOffsetSaved;
             element<&TheGame::skidMarkForward>(markWordAt2 + 0x5d34) = 1u;
             call.leave(v0, markWordAt2);
             call.leave(v1, 1);
@@ -1616,8 +1618,8 @@ sideTurned:
         {
             const uint32_t game11 = sdata->game;
             const uint32_t markWordsBase3 = game11 + call.reg(fp);
-            // type: v0Value12 TheGame 0x188000
-            const uint32_t markWordAt3 = markWordsBase3 + call.reg(s4);
+            // type: markWordAt3 TheGame 0x188000
+            const uint32_t markWordAt3 = markWordsBase3 + markWordOffsetSaved;
             element<&TheGame::skidMarkForward>(markWordAt3 + 0x5d34) = 0;
             call.leave(a1, game11);
         }
@@ -1625,18 +1627,16 @@ sideTurned:
     {
         const uint32_t cs3 = as<Vehicle>(vehicleSaved)->cs;
         const uint32_t headingBase = call.reg(a1) + 0x180000u;
-        // type: a0Value21 TheGame 0x180000
         yaw = as<HierCsPool>(cs3)->yaw;
         f[0] = yaw;
-        const uint32_t headingWordAt = headingBase + call.reg(s4);
+        const uint32_t headingWordAt = headingBase + markWordOffsetSaved;
         element<&TheGame::skidMarkHeading>(headingWordAt + 0x3918) = yaw;
         const uint32_t markWordsBase4 = call.reg(a1) + 0x188000u;
-        // type: a2Value7 TheGame 0x188000
         as<Vehicle>(tire - 0x1a90)->tires[0].skidMark = mark;
-        const uint32_t materialWordAt = markWordsBase4 + call.reg(s4);
+        const uint32_t materialWordAt = markWordsBase4 + markWordOffsetSaved;
         const uint64_t skidMarkMaterial = static_cast<uint64_t>(static_cast<int16_t>(as<Vehicle>(tire - 0x1a90)->tires[0].material));
         element<&TheGame::skidMarkHeadingTurn>(headingWordAt + 0x5088) = 0;
-        const uint32_t colourWordAt = markWordsBase4 + call.reg(s4);
+        const uint32_t colourWordAt = markWordsBase4 + markWordOffsetSaved;
         element<&TheGame::skidMarkMaterial>(materialWordAt + 0x2e48) = static_cast<uint32_t>(skidMarkMaterial);
         // smcSkidColors;
         element<&TheGame::skidMarkAge>(materialWordAt + 0x45b8) = 0;
@@ -1790,7 +1790,7 @@ TMB_ROUTINE(0x168ef0, "skidmarkStretchOldSkidMark__7VehicleP8_tireDat", calls, n
             const uint32_t game = sdata->game;
             const uint32_t curMark = as<Vehicle>(tireDat - 0x1a90)->tires[0].skidMark;
             const uint32_t markWordsBase = game + 0x188000u;
-            // type: a3Value TheGame 0x188000
+            // type: markWordAt TheGame 0x188000
             const uint32_t markWordOffset = curMark << 2;
             const uint32_t markWordAt = markWordsBase + markWordOffset;
             skidMarkAged = element<&TheGame::skidMarkAged>(markWordAt + 0x74a4);
@@ -1939,7 +1939,7 @@ TMB_ROUTINE(0x168ef0, "skidmarkStretchOldSkidMark__7VehicleP8_tireDat", calls, n
         const uint32_t game2 = sdata->game;
         const uint32_t tire2Mark = as<Vehicle>(tireDat - 0x1c70)->tires[2].skidMark;
         const uint32_t agedBase = game2 + 0x18f4a4u;
-        // type: v0Value10 TheGame 0x18f4a4
+        // type: agedAt TheGame 0x18f4a4
         const uint32_t markWordOffset3 = tire2Mark << 2;
         const uint32_t agedAt = agedBase + markWordOffset3;
         skidMarkAged2 = element<&TheGame::skidMarkAged>(agedAt);
@@ -2055,7 +2055,7 @@ stretchBack:
         game3 = sdata->game;
         skidMark = as<TireDat>(tireDat)->skidMark;
         const uint32_t headingsAt = game3 + 0x183918u;
-        // type: v0Value15 TheGame 0x183918
+        // type: headingAt TheGame 0x183918
         f[1] = as<Vehicle>(vehicleSaved)->peelSway;
         const uint32_t markWordOffset4 = skidMark << 2;
         const uint32_t headingAt = headingsAt + markWordOffset4;
@@ -2112,7 +2112,7 @@ stretchFrontLoaded:
         const uint32_t skidMark3 = as<TireDat>(tireDat)->skidMark;
         const uint64_t headingBaseOffset = call.reg64(v0) | 0x3918ull;
         const uint32_t headingsAt2 = call.reg(a3) + static_cast<uint32_t>(headingBaseOffset);
-        // type: v0Value20 TheGame 0x183918
+        // type: headingAt2 TheGame 0x183918
         f[1] = as<Vehicle>(vehicleSaved)->peelSway;
         const uint32_t markWordOffset5 = skidMark3 << 2;
         const uint32_t headingAt2 = headingsAt2 + markWordOffset5;
@@ -2175,7 +2175,7 @@ storeHeight:
     {
         const uint32_t markWordOffset6 = call.reg(a0) << 2;
         const uint32_t headingsAt3 = call.reg(a3) + 0x183918u;
-        // type: v0Value25 TheGame 0x183918
+        // type: headingAt3 TheGame 0x183918
         const uint32_t headingAt3 = headingsAt3 + markWordOffset6;
         element<&TheGame::skidMarkHeading>(headingAt3) = f[1];
         call.leave(v0, headingAt3);
@@ -2416,7 +2416,6 @@ TMB_ROUTINE(0x169490, "draw__9SkidMarks", calls, none)
     call.open64(0xd0, {{s6, 0x90}, {s1, 0x40}, {ra, 0xc0}, {fp, 0xb0}, {s7, 0xa0}, {s5, 0x80}, {s4, 0x70}, {s3, 0x60}, {s2, 0x50}, {s0, 0x30}});
     {
         const uint64_t skidMarks = call.reg64(a0);
-        // type: a0Value TheGame 0x163570
         const uint32_t selfHigh = static_cast<uint32_t>(skidMarks) + 0x20000u;
         skidMarksNode = fieldAt<&TheGame::skidMarksNode>(selfHigh + 0x3a0);
         call.leave64(v0, 0x28000ull);

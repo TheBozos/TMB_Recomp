@@ -49,6 +49,8 @@ TMB_ROUTINE(0x139580, "loadPoints__9HeliPTool", calls, none)
     {
         kRegen = 0x139390, kFormatFilename = 0x162b48, kGetLevelName = 0x162d68, kReadFile1c21d0 = 0x1c21d0, kMemcpy21d008 = 0x21d008, kPrintf21d1c8 = 0x21d1c8, kAfterGetLevelName = 0x1395b0, kAfterFormatFilename = 0x1395c8, kAfterRead = 0x1395d4, kAfterReportMissing = 0x1395ec, kAfterReportVersion = 0x139628, kAfterCopyPoints = 0x139670, kAfterCopyRow = 0x139690, kAfterCopyGrid = 0x1396a4, kAfterRegen = 0x1396dc, kNextHeli = 0x1396b0
     };
+    uint32_t heliPointsAtSaved = call.reg(s4); // what s4 holds (a resume re-enters here)
+    uint32_t livesTableAtSaved = call.reg(s5); // what s5 holds (a resume re-enters here)
     uint32_t helicopter = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t widthSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t heightSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
@@ -121,6 +123,7 @@ checkVersion:
         call.leave64(a0, expectedVersion);
         call.leave(a1, version);
         call.leave(s4, heliPointsAt);
+        heliPointsAtSaved = call.reg(s4);
     }
     if (wide(version) != expectedVersion)
     {
@@ -135,20 +138,21 @@ checkVersion:
         {
             // type: heliPointFile HeliPointFile
             const uint32_t pointCount = as<HeliPointFile>(0x900000u)->pointCount;
-            fieldAt<&Helicopters::pointCount>(call.reg(s4) + 0x13) = pointCount;
+            fieldAt<&Helicopters::pointCount>(heliPointsAtSaved + 0x13) = pointCount;
             fileRecordsAt = 0x900005ull;
-            const uint32_t destination = call.reg(s4) + 0x20;
+            const uint32_t destination = heliPointsAtSaved + 0x20;
             pointCountByte = wide(pointCount) & 0xffull;
-            const uint32_t livesTableAt = call.reg(s4) + 4;
+            const uint32_t livesTableAt = heliPointsAtSaved + 4;
             call.leave64(v0, pointCountByte);
             call.leave(v1, 0x30);
             call.leave(a0, destination);
             call.leave64(a1, 0x900005ull);
             call.leave64(s0, fileRecordsAt);
             call.leave(s5, livesTableAt);
+            livesTableAtSaved = call.reg(s5);
         }
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, static_cast<uint32_t>(pointCountByte), 0x30u));
-        call.leave(s3, call.reg(s4) + 0x630);
+        call.leave(s3, heliPointsAtSaved + 0x630);
         helicopter = call.reg(s3);
         call.leave(s0, call.reg(v0) + static_cast<uint32_t>(fileRecordsAt));
         if (call.callGuest(8, kMemcpy21d008, kAfterCopyPoints, {argIn64(a2, call.reg64(v0))})) return;
@@ -171,9 +175,9 @@ checkVersion:
         if (call.callGuest(8, kMemcpy21d008, kAfterCopyRow)) return;
     afterCopyRow:
         bozo::mult(ctx->hi, ctx->lo, widthSaved, heightSaved);
-        if (call.callGuest(8, kMemcpy21d008, kAfterCopyGrid, {argIn(a1, call.reg(s0) + widthSaved), argIn64(a2, ctx->lo), argIn(a0, call.reg(s4) + 7)})) return;
+        if (call.callGuest(8, kMemcpy21d008, kAfterCopyGrid, {argIn(a1, call.reg(s0) + widthSaved), argIn64(a2, ctx->lo), argIn(a0, heliPointsAtSaved + 7)})) return;
     afterCopyGrid:
-        call.leave(s0, fieldAt<&Helicopters::count>(call.reg(s4) + 0x930));
+        call.leave(s0, fieldAt<&Helicopters::count>(heliPointsAtSaved + 0x930));
         call.leave64(ra, as<HeliPToolLoadPointsFrame>(call.sp())->savedRa);
         if (call.reg64(s0) != 0)
         {
@@ -185,10 +189,10 @@ checkVersion:
                     const uint64_t heliSaved = call.reg64(s3);
                     const uint32_t heliLeft = call.reg(s0) - 0x1;
                     const uint32_t kindOffset = static_cast<uint32_t>(kind) << 2;
-                    const uint32_t livesAt = call.reg(s5) + static_cast<uint32_t>(kind);
+                    const uint32_t livesAt = livesTableAtSaved + static_cast<uint32_t>(kind);
                     const uint32_t startPointsOffset = kindOffset + 7;
                     const uint32_t lives = call.read<uint8_t>(livesAt);
-                    const uint32_t startPoints = call.reg(s4) + startPointsOffset;
+                    const uint32_t startPoints = heliPointsAtSaved + startPointsOffset;
                     as<Helicopter>(helicopter)->startPoints = startPoints;
                     as<Helicopter>(helicopter)->lives = lives;
                     call.leave(v0, livesAt);

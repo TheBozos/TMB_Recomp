@@ -840,7 +840,6 @@ afterIsInteractiveAVehicle2:
 checkLevel:
     {
         const uint32_t gameAt1b0000 = call.reg(a1) + 0x1b0000u;
-        // type: v0Value4 TheGame 0x1b0000
         level = fieldAt<&TheGame::level>(gameAt1b0000 + 0x3db0);
         const uint32_t healthShifted = call.reg(s1) << 16;
         call.leave(v0, healthShifted);
@@ -851,7 +850,6 @@ checkLevel:
         goto stages;
     {
         const uint32_t gameAt1a8000 = call.reg(a1) + 0x1a8000u;
-        // type: a1Value TheGame 0x1a8000
         gameMode = fieldAt<&TheGame::gameMode>(gameAt1a8000 + 0x6650);
         call.leave(v0, 4);
         call.leave(v1, 1);
@@ -1359,6 +1357,7 @@ TMB_ROUTINE(0x1212d0, "AddDestruct__13DestructiblesiP9_hierheadP8_fvectorPA3_f",
     {
         kInteractivesAdd = 0x142d40, kAnimationGetHandle = 0x1bdc20, kAnimationSetToFrame = 0x1bdf90, kMathfTransposeMatrix = 0x1da918, kMathfRPHFromMatrix = 0x1dbc60, kAfterInteractivesAdd = 0x121360, kAfterMathfTransposeMatrix = 0x1213cc, kAfterMathfRPHFromMatrix = 0x1213e4, kAfterAnimationGetHandle1 = 0x121a2c, kAfterAnimationSetToFrame1 = 0x121a38, kAfterAnimationGetHandle2 = 0x121a74, kAfterAnimationSetToFrame2 = 0x121a80, kAfterAnimationGetHandle3 = 0x121abc, kAfterAnimationSetToFrame3 = 0x121ac8, kAfterAnimationGetHandle4 = 0x121b14, kAfterAnimationSetToFrame4 = 0x121b20
     };
+    uint32_t nodeSavedSaved = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t fvector = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t self = call.reg(s6); // what s6 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -1417,6 +1416,7 @@ TMB_ROUTINE(0x1212d0, "AddDestruct__13DestructiblesiP9_hierheadP8_fvectorPA3_f",
             call.leave(s1, countBlock);
             call.leave64(s2, posSaved);
             call.leave64(s4, nodeSaved);
+            nodeSavedSaved = call.reg(s4);
             call.leave64(s5, matrixSaved);
             call.leave64(s6, selfSaved);
         }
@@ -1424,14 +1424,14 @@ TMB_ROUTINE(0x1212d0, "AddDestruct__13DestructiblesiP9_hierheadP8_fvectorPA3_f",
     if (wide(hasRoom) == 0)
         goto done;
     {
-        const uint32_t word = as<hierhead>(call.reg(s4))->word;
+        const uint32_t word = as<hierhead>(nodeSavedSaved)->word;
         nodeOpcode = wide(word) & 0x3full;
         call.leave64(v0, nodeOpcode);
         call.leave(v1, 0x1f);
     }
     if (nodeOpcode == 0x1full)
     {
-        call.leave(s0, as<DestructNode>(call.reg(s4))->damagePerStage);
+        call.leave(s0, as<DestructNode>(nodeSavedSaved)->damagePerStage);
     }
     {
         const bool c = call.reg64(s0) == 0x1a0aull;
@@ -1442,7 +1442,7 @@ TMB_ROUTINE(0x1212d0, "AddDestruct__13DestructiblesiP9_hierheadP8_fvectorPA3_f",
     {
         const uint32_t interactive = self + call.reg(v0);
         const uint32_t interactives = sdata->interactives;
-        element<&GameData::shellDestructibles>(interactive + 0x10) = call.reg(s4);
+        element<&GameData::shellDestructibles>(interactive + 0x10) = nodeSavedSaved;
         const uint32_t position = interactive + 0x20;
         call.leave(v0, interactive);
         call.leave(a0, interactives);
@@ -1455,13 +1455,13 @@ TMB_ROUTINE(0x1212d0, "AddDestruct__13DestructiblesiP9_hierheadP8_fvectorPA3_f",
 afterInteractivesAdd:
     {
         const uint64_t countOffset = call.reg64(s3) | 0x8000ull;
-        const uint32_t word2 = as<hierhead>(call.reg(s4))->word;
+        const uint32_t word2 = as<hierhead>(nodeSavedSaved)->word;
         const uint64_t interactiveIndex = call.reg64(v0) & 0x7ffull;
         const uint64_t wordCleared = wide(word2) & 0xfffffffffffc007full;
         const uint32_t indexBits = static_cast<uint32_t>(interactiveIndex) << 7;
         const uint64_t word12 = wordCleared | wide(indexBits);
         const uint64_t src = call.reg64(s5);
-        as<hierhead>(call.reg(s4))->word = static_cast<uint32_t>(word12);
+        as<hierhead>(nodeSavedSaved)->word = static_cast<uint32_t>(word12);
         const uint64_t dest = call.reg64(sp);
         const uint32_t wordShifted = static_cast<uint32_t>(word12) >> 7;
         const uint32_t shellDestructibles2 = element<&GameData::shellDestructibles>(call.reg(s1) + 0x3d54);
@@ -1738,7 +1738,7 @@ afterMathfRPHFromMatrix:
                     }
                     if (call.reg64(v0) != 0)
                     {
-                        call.leave(v0, as<DestructNode>(call.reg(s4))->word);
+                        call.leave(v0, as<DestructNode>(nodeSavedSaved)->word);
                         goto slot2974;
                     }
                     {
@@ -2141,7 +2141,6 @@ slot2974:
         const uint32_t wordShifted2 = call.reg(v0) >> 7;
         const uint32_t levelBlock2 = game + 0x1a8000u;
         const uint64_t interactiveIndex2 = wide(wordShifted2) & 0x7ffull;
-        // type: a0Value4 TheGame 0x1a8000
         fieldAt<&TheGame::levelNodeId2974>(levelBlock2 + 0x2974) = static_cast<uint32_t>(interactiveIndex2);
         call.leave64(v0, interactiveIndex2);
         call.leave64(v1, 0x1a8000ull);
@@ -2151,12 +2150,11 @@ slot2974:
     goto setHealth;
 slot2978:
     {
-        const uint32_t word3 = as<DestructNode>(call.reg(s4))->word;
+        const uint32_t word3 = as<DestructNode>(nodeSavedSaved)->word;
         const uint32_t game2 = sdata->game;
         const uint32_t wordShifted3 = word3 >> 7;
         const uint32_t levelBlock3 = game2 + 0x1a8000u;
         const uint64_t interactiveIndex3 = wide(wordShifted3) & 0x7ffull;
-        // type: a0Value5 TheGame 0x1a8000
         fieldAt<&TheGame::levelNodeId2978>(levelBlock3 + 0x2978) = static_cast<uint32_t>(interactiveIndex3);
         call.leave64(v0, interactiveIndex3);
         call.leave64(v1, 0x1a8000ull);
@@ -2166,12 +2164,11 @@ slot2978:
     goto setHealth;
 slot297c:
     {
-        const uint32_t word4 = as<DestructNode>(call.reg(s4))->word;
+        const uint32_t word4 = as<DestructNode>(nodeSavedSaved)->word;
         const uint32_t game3 = sdata->game;
         const uint32_t wordShifted4 = word4 >> 7;
         const uint32_t levelBlock4 = game3 + 0x1a8000u;
         const uint64_t interactiveIndex4 = wide(wordShifted4) & 0x7ffull;
-        // type: a0Value6 TheGame 0x1a8000
         fieldAt<&TheGame::levelNodeId297c>(levelBlock4 + 0x297c) = static_cast<uint32_t>(interactiveIndex4);
         call.leave64(v0, interactiveIndex4);
         call.leave64(v1, 0x1a8000ull);
@@ -2181,12 +2178,11 @@ slot297c:
     goto setHealth;
 slot2980:
     {
-        const uint32_t word5 = as<DestructNode>(call.reg(s4))->word;
+        const uint32_t word5 = as<DestructNode>(nodeSavedSaved)->word;
         const uint32_t game4 = sdata->game;
         const uint32_t wordShifted5 = word5 >> 7;
         const uint32_t levelBlock5 = game4 + 0x1a8000u;
         const uint64_t interactiveIndex5 = wide(wordShifted5) & 0x7ffull;
-        // type: a0Value7 TheGame 0x1a8000
         fieldAt<&TheGame::levelNodeId2980>(levelBlock5 + 0x2980) = static_cast<uint32_t>(interactiveIndex5);
         call.leave64(v0, interactiveIndex5);
         call.leave64(v1, 0x1a8000ull);
@@ -2196,12 +2192,11 @@ slot2980:
     goto setHealth;
 slot2984:
     {
-        const uint32_t word6 = as<DestructNode>(call.reg(s4))->word;
+        const uint32_t word6 = as<DestructNode>(nodeSavedSaved)->word;
         const uint32_t game5 = sdata->game;
         const uint32_t wordShifted6 = word6 >> 7;
         const uint32_t levelBlock6 = game5 + 0x1a8000u;
         const uint64_t interactiveIndex6 = wide(wordShifted6) & 0x7ffull;
-        // type: a0Value8 TheGame 0x1a8000
         fieldAt<&TheGame::levelNodeId2984>(levelBlock6 + 0x2984) = static_cast<uint32_t>(interactiveIndex6);
         call.leave64(v0, interactiveIndex6);
         call.leave64(v1, 0x1a8000ull);
@@ -2214,12 +2209,11 @@ health25:
     goto setHealth;
 slot2ac8:
     {
-        const uint32_t word7 = as<DestructNode>(call.reg(s4))->word;
+        const uint32_t word7 = as<DestructNode>(nodeSavedSaved)->word;
         const uint32_t game6 = sdata->game;
         const uint32_t wordShifted7 = word7 >> 7;
         const uint32_t levelBlock7 = game6 + 0x1a8000u;
         const uint64_t interactiveIndex7 = wide(wordShifted7) & 0x7ffull;
-        // type: a0Value9 TheGame 0x1a8000
         fieldAt<&DriveIn::legId0>(levelBlock7 + 0x2ac8) = static_cast<uint32_t>(interactiveIndex7);
         call.leave64(v0, interactiveIndex7);
         call.leave64(v1, 0x1a8000ull);
@@ -2229,12 +2223,11 @@ slot2ac8:
     goto setHealth;
 slot2acc:
     {
-        const uint32_t word8 = as<DestructNode>(call.reg(s4))->word;
+        const uint32_t word8 = as<DestructNode>(nodeSavedSaved)->word;
         const uint32_t game7 = sdata->game;
         const uint32_t wordShifted8 = word8 >> 7;
         const uint32_t levelBlock8 = game7 + 0x1a8000u;
         const uint64_t interactiveIndex8 = wide(wordShifted8) & 0x7ffull;
-        // type: a0Value10 TheGame 0x1a8000
         fieldAt<&DriveIn::legId1>(levelBlock8 + 0x2acc) = static_cast<uint32_t>(interactiveIndex8);
         call.leave64(v0, interactiveIndex8);
         call.leave64(v1, 0x1a8000ull);
@@ -2244,12 +2237,11 @@ slot2acc:
     goto setHealth;
 slot2ad0:
     {
-        const uint32_t word9 = as<DestructNode>(call.reg(s4))->word;
+        const uint32_t word9 = as<DestructNode>(nodeSavedSaved)->word;
         const uint32_t game8 = sdata->game;
         const uint32_t wordShifted9 = word9 >> 7;
         const uint32_t levelBlock9 = game8 + 0x1a8000u;
         const uint64_t interactiveIndex9 = wide(wordShifted9) & 0x7ffull;
-        // type: a0Value11 TheGame 0x1a8000
         fieldAt<&DriveIn::legId2>(levelBlock9 + 0x2ad0) = static_cast<uint32_t>(interactiveIndex9);
         call.leave64(v0, interactiveIndex9);
         call.leave64(v1, 0x1a8000ull);
@@ -2259,14 +2251,13 @@ slot2ad0:
     goto setHealth;
 slot2ad4:
     {
-        const uint32_t word10 = as<DestructNode>(call.reg(s4))->word;
+        const uint32_t word10 = as<DestructNode>(nodeSavedSaved)->word;
         const uint32_t game9 = sdata->game;
         const uint32_t wordShifted10 = word10 >> 7;
         const uint32_t levelBlock10 = game9 + 0x1a8000u;
         const uint64_t interactiveIndex10 = wide(wordShifted10) & 0x7ffull;
-        // type: a0Value12 TheGame 0x1a8000
         fieldAt<&DriveIn::baseId>(levelBlock10 + 0x2ad4) = static_cast<uint32_t>(interactiveIndex10);
-        fieldAt<&DriveIn::hier>(levelBlock10 + 0x2b08) = call.reg(s4);
+        fieldAt<&DriveIn::hier>(levelBlock10 + 0x2b08) = nodeSavedSaved;
         call.leave64(v0, interactiveIndex10);
         call.leave64(v1, 0x1a8000ull);
         call.leave(a0, levelBlock10);
@@ -2302,7 +2293,6 @@ afterAnimationSetToFrame1:
     {
         const uint32_t game10 = sdata->game;
         const uint32_t levelBlock11 = game10 + 0x1a8000u;
-        // type: v1Value13 TheGame 0x1a8000
         fieldAt<&TheGame::rooftop0Fields>(levelBlock11 + 0x29dc) = 0;
         fieldAt<&TheGame::rooftop0State>(levelBlock11 + 0x29d8) = 0;
         fieldAt<&TheGame::rooftop0Active>(levelBlock11 + 0x29d4) = 0;
@@ -2325,7 +2315,6 @@ afterAnimationSetToFrame2:
     {
         const uint32_t game11 = sdata->game;
         const uint32_t levelBlock12 = game11 + 0x1a8000u;
-        // type: v1Value14 TheGame 0x1a8000
         fieldAt<&TheGame::rooftop1Fields>(levelBlock12 + 0x29e8) = 0;
         fieldAt<&TheGame::rooftop1State>(levelBlock12 + 0x29e4) = 0;
         fieldAt<&TheGame::rooftop1Active>(levelBlock12 + 0x29e0) = 0;
@@ -2348,7 +2337,6 @@ afterAnimationSetToFrame3:
     {
         const uint32_t game12 = sdata->game;
         const uint32_t levelBlock13 = game12 + 0x1a8000u;
-        // type: v1Value15 TheGame 0x1a8000
         fieldAt<&TheGame::rooftop2Fields>(levelBlock13 + 0x29f4) = 0;
         fieldAt<&TheGame::rooftop2State>(levelBlock13 + 0x29f0) = 0;
         fieldAt<&TheGame::rooftop2Active>(levelBlock13 + 0x29ec) = 0;
@@ -2407,7 +2395,7 @@ storeHealth:
         const uint32_t entryOffset5 = shellDestructibles6 << 6;
         const uint32_t entryAt5 = self + entryOffset5;
         element<&GameData::shellDestructibles>(entryAt5 + 0x8) = call.reg(s1);
-        const uint32_t word11 = as<hierhead>(call.reg(s4))->word;
+        const uint32_t word11 = as<hierhead>(nodeSavedSaved)->word;
         nodeOpcode2 = wide(word11) & 0x3full;
         call.leave64(v0, nodeOpcode2);
         call.leave(v1, entryAt5);
@@ -2416,7 +2404,7 @@ storeHealth:
     }
     if (nodeOpcode2 == 0x1full)
     {
-        as<DestructNode>(call.reg(s4))->damagePerStage = call.reg(s1);
+        as<DestructNode>(nodeSavedSaved)->damagePerStage = call.reg(s1);
     }
     {
         const uint32_t shellDestructibles7 = element<&GameData::shellDestructibles>(countBlock2 + 0x3d54);
@@ -3913,7 +3901,6 @@ afterBlowDebris1:
         goto afterPlayDestructibleSound58;
     {
         const uint32_t shellAt18000 = call.reg(v0) + 0x18000u;
-        // type: v0Value4 ShellInfo 0x18000
         level = fieldAt<&ShellInfo::level>(shellAt18000 + 0x2354);
         call.leave(v0, 0xd);
         call.leave(v1, level);
@@ -4289,7 +4276,6 @@ effectPart52:
                 {
                     {
                         const uint32_t effectWordsAt = game74 + 0x1b0000u;
-                        // type: v0Value5 TheGame 0x1b0000
                         fieldAt<&TheGame::levelEffectWord3a70>(effectWordsAt + 0x3a70) = 0;
                         self = 0xffffffd8u;
                         call.leave(v0, effectWordsAt);
@@ -4304,7 +4290,6 @@ effectPart52:
             {
                 const uint32_t idFrom180f = fVector - 0x180f;
                 const uint32_t effectWordsAt2 = call.reg(v0) + 0x1b0000u;
-                // type: v0Value6 TheGame 0x1b0000
                 fieldAt<&TheGame::levelEffectWord3a50>(effectWordsAt2 + 0x3a50) = 0;
                 self = idFrom180f;
                 call.leave(v0, effectWordsAt2);
@@ -4553,7 +4538,6 @@ afterIsInteractiveAVehicle3:
         const uint32_t where = self + 0x20;
         const uint64_t levelOffset = call.reg64(v0) | 0x8000ull;
         const uint32_t pizzaBlock = call.reg(a2) + static_cast<uint32_t>(levelOffset);
-        // type: v0Value11 TheGame 0x1a8000
         fieldAt<&JunkJet::pizzaHatActive>(pizzaBlock + 0x2940) = call.reg(v1);
         fieldAt<&JunkJet::pizzaManRecord>(pizzaBlock + 0x2948) = self;
         call.leave(v0, pizzaBlock);
@@ -5408,7 +5392,6 @@ effectPart112:
         const uint32_t game19 = sdata->game;
         by = as<DestructibleDoEffectFrame>(call.sp())->by;
         const uint32_t loopTankAt = game19 + 0x1633e0u;
-        // type: v0Value14 TheGame 0x1633e0
         bodyInteractive = fieldAt<&LoopTank::bodyInteractive>(loopTankAt + 0x180);
         call.leave(v0, loopTankAt);
         call.leave(v1, bodyInteractive);
@@ -5473,7 +5456,6 @@ afterKillBall:
     {
         const uint32_t game22 = sdata->game;
         const uint32_t killBallAt = game22 + 0x155bb0u;
-        // type: a0Value18 TheGame 0x155bb0
         fieldAt<&TheGame::killBallState>(killBallAt + 0x1e) = 3u;
         fieldAt<&TheGame::killBallWord14>(killBallAt + 0x14) = 0x37u;
         call.leave64(v0, 0x155bb0ull);
@@ -5763,7 +5745,6 @@ effectPart123:
         const uint32_t game30 = sdata->game;
         f[22] = 0;
         const uint32_t prisonBlock = game30 + 0x160000u;
-        // type: v0Value16 TheGame 0x160000
         const uint32_t hiertranslate2 = fieldAt<&Prison::islandNode>(prisonBlock + 0x2ee0);
         // type: hiertranslate2 hiertranslate
         f[0] = std::bit_cast<uint32_t>(as<hiertranslate>(hiertranslate2)->y);
@@ -5820,7 +5801,6 @@ effectPart124:
         const uint32_t game31 = sdata->game;
         f[22] = 0;
         const uint32_t prisonBlock2 = game31 + 0x160000u;
-        // type: v0Value17 TheGame 0x160000
         const uint32_t hiertranslate3 = fieldAt<&Prison::islandNode>(prisonBlock2 + 0x2ee0);
         // type: hiertranslate3 hiertranslate
         f[0] = std::bit_cast<uint32_t>(as<hiertranslate>(hiertranslate3)->y);
@@ -5883,7 +5863,6 @@ effectPart126:
     {
         const uint32_t game32 = sdata->game;
         const uint32_t chainBlock = game32 + 0x1a8000u;
-        // type: v0Value18 TheGame 0x1a8000
         levelChainDone2954 = fieldAt<&TheGame::levelChainDone2954>(chainBlock + 0x2954);
         call.leave(v0, chainBlock);
         call.leave(v1, levelChainDone2954);
@@ -5934,7 +5913,6 @@ afterIsInteractiveAVehicle5:
         f[13] = 0;
         const uint32_t chainBlock2 = game33 + call.reg(s2);
         f[15] = 0x3ca3d70au; // 0.02f
-        // type: v0Value19 TheGame 0x1a8000
         const uint32_t levelDebrisNode29b0 = fieldAt<&TheGame::levelDebrisNode29b0>(chainBlock2 + 0x29b0);
         const uint32_t rotation6 = levelDebrisNode29b0 + 0x60;
         const uint32_t levelDebrisNode29b0Plus16 = levelDebrisNode29b0 + 0x10;
@@ -5950,7 +5928,6 @@ afterBlowDebris25:
             {
                 const uint32_t game34 = sdata->game;
                 const uint32_t chainBlock3 = game34 + call.reg(s2);
-                // type: v0Value20 TheGame 0x1a8000
                 fieldAt<&TheGame::levelChainHit2964>(chainBlock3 + 0x2964) = call.reg(s3);
                 call.leave(v0, chainBlock3);
                 call.leave(a1, game34);
@@ -5966,7 +5943,6 @@ afterBlowDebris25:
             {
                 const uint32_t game35 = sdata->game;
                 const uint32_t chainBlock4 = game35 + call.reg(s2);
-                // type: v0Value21 TheGame 0x1a8000
                 fieldAt<&TheGame::levelChainHit2968>(chainBlock4 + 0x2968) = call.reg(s3);
                 call.leave(v0, chainBlock4);
                 call.leave(a1, game35);
@@ -5982,7 +5958,6 @@ afterBlowDebris25:
             {
                 const uint32_t game36 = sdata->game;
                 const uint32_t chainBlock5 = game36 + call.reg(s2);
-                // type: v0Value22 TheGame 0x1a8000
                 fieldAt<&TheGame::levelChainHit296c>(chainBlock5 + 0x296c) = call.reg(s3);
                 call.leave(v0, chainBlock5);
                 call.leave(a1, game36);
@@ -6001,7 +5976,6 @@ afterBlowDebris25:
 effectPart130:
     {
         const uint32_t chainBlock6 = call.reg(a1) + 0x1a8000u;
-        // type: v0Value24 TheGame 0x1a8000
         levelChainDone2958 = fieldAt<&TheGame::levelChainDone2958>(chainBlock6 + 0x2958);
         call.leave(v0, chainBlock6);
         call.leave(v1, levelChainDone2958);
@@ -6043,7 +6017,6 @@ effectPart135:
     {
         const uint32_t game37 = sdata->game;
         const uint32_t chainBlock7 = game37 + 0x1a8000u;
-        // type: v0Value25 TheGame 0x1a8000
         levelChainDone29542 = fieldAt<&TheGame::levelChainDone2954>(chainBlock7 + 0x2954);
         call.leave(v0, chainBlock7);
         call.leave(v1, levelChainDone29542);
@@ -6072,7 +6045,6 @@ effectPart135:
             f[14] = 0x3c23d70au; // 0.01f
             const uint32_t chainBlock8 = game38 + call.reg(s2);
             f[15] = 0x3ca3d70au; // 0.02f
-            // type: v0Value26 TheGame 0x1a8000
             const uint32_t levelDebrisNode29b03 = fieldAt<&TheGame::levelDebrisNode29b0>(chainBlock8 + 0x29b0);
             const uint32_t rotation7 = levelDebrisNode29b03 + 0x60;
             const uint32_t levelDebrisNode29b03Plus16 = levelDebrisNode29b03 + 0x10;
@@ -6090,7 +6062,6 @@ effectPart135:
             as<DestructibleDoEffectFrame>(call.sp())->fxVecHigh = doEffectFxVec412;
             f[12] = 0x3f800000u;
             const uint32_t offset = call.sp() + offsetof(DestructibleDoEffectFrame, fxVec);
-            // type: a1Value4 TheGame 0x1a8000
             const uint32_t levelDebrisNode29b04 = fieldAt<&TheGame::levelDebrisNode29b0>(chainBlock9 + 0x29b0);
             f[13] = 0;
             const uint32_t levelDebrisNode29b04Plus32 = levelDebrisNode29b04 + 0x20;
@@ -6104,7 +6075,6 @@ effectPart135:
         {
             const uint32_t game40 = sdata->game;
             const uint32_t chainBlock10 = game40 + call.reg(s2);
-            // type: v1Value2 TheGame 0x1a8000
             const uint32_t levelDebrisNode29b05 = fieldAt<&TheGame::levelDebrisNode29b0>(chainBlock10 + 0x29b0);
             const uint32_t where3 = levelDebrisNode29b05 + 0x10;
             call.leave(v1, chainBlock10);
@@ -6114,7 +6084,6 @@ effectPart135:
         {
             const uint32_t game41 = sdata->game;
             const uint32_t chainBlock11 = game41 + call.reg(s2);
-            // type: v0Value27 TheGame 0x1a8000
             const uint32_t levelDebrisNode29b06 = fieldAt<&TheGame::levelDebrisNode29b0>(chainBlock11 + 0x29b0);
             const uint32_t where4 = levelDebrisNode29b06 + 0x10;
             call.leave(v0, chainBlock11);
@@ -6166,7 +6135,6 @@ afterIsInteractiveAVehicle6:
         f[14] = 0x3c23d70au; // 0.01f
         const uint32_t ferrisBlock = game42 + static_cast<uint32_t>(levelOffset2);
         f[15] = 0x3ca3d70au; // 0.02f
-        // type: v0Value28 TheGame 0x1a8000
         const uint32_t cs = fieldAt<&FerrisWheel::cs>(ferrisBlock + 0x2a90);
         const uint32_t rotation9 = cs + 0x60;
         const uint32_t csPlus16 = cs + 0x10;
@@ -6207,7 +6175,6 @@ afterPlayLevelSpecificSound2:
     {
         const uint32_t game45 = sdata->game;
         const uint32_t streamBlock = game45 + 0x1b0000u;
-        // type: v0Value31 TheGame 0x1b0000
         call.write<uint32_t>(streamBlock + 0x3184, call.reg(s2));
         const uint32_t streamingSound = game45 + 0x1b3130u;
         call.leave(v0, streamBlock);
@@ -6244,7 +6211,6 @@ effectPart137:
             f[13] = 0;
             const uint32_t driveInBlock = game46 + 0x1a8000u;
             f[15] = 0x3ca3d70au; // 0.02f
-            // type: v0Value32 TheGame 0x1a8000
             const uint32_t cs4 = fieldAt<&DriveIn::cs>(driveInBlock + 0x2b04);
             const uint32_t rotation10 = cs4 + 0x60;
             const uint32_t cs4Plus16 = cs4 + 0x10;
@@ -6271,7 +6237,6 @@ afterBlowDebris28:
             {
                 const uint32_t game47 = sdata->game;
                 const uint32_t driveInBlock2 = game47 + self;
-                // type: v0Value33 TheGame 0x1a8000
                 fieldAt<&DriveIn::legHit0>(driveInBlock2 + 0x2abc) = call.reg(s2);
                 call.leave(v0, driveInBlock2);
                 call.leave(a1, game47);
@@ -6287,7 +6252,6 @@ afterBlowDebris28:
             {
                 const uint32_t game48 = sdata->game;
                 const uint32_t driveInBlock3 = game48 + self;
-                // type: v0Value34 TheGame 0x1a8000
                 fieldAt<&DriveIn::legHit1>(driveInBlock3 + 0x2ac0) = call.reg(s2);
                 call.leave(v0, driveInBlock3);
                 call.leave(a1, game48);
@@ -6306,7 +6270,6 @@ afterBlowDebris28:
 effectPart140:
     {
         const uint32_t driveInBlock4 = call.reg(a1) + 0x1a8000u;
-        // type: v0Value36 TheGame 0x1a8000
         fallen = fieldAt<&DriveIn::fallen>(driveInBlock4 + 0x2ab8);
         call.leave(v0, driveInBlock4);
         call.leave(v1, fallen);
@@ -6345,7 +6308,6 @@ effectPart141:
         f[13] = 0x3e4ccccdu; // 0.2f
         const uint32_t driveInBlock5 = game49 + 0x1a8000u;
         f[14] = 0x3c23d70au; // 0.01f
-        // type: v0Value38 TheGame 0x1a8000
         const uint32_t cs6 = fieldAt<&DriveIn::cs>(driveInBlock5 + 0x2b04);
         f[15] = 0x3ca3d70au; // 0.02f
         const uint32_t rotation11 = cs6 + 0x60;
@@ -6417,7 +6379,6 @@ repeat123ed8:
     {
         const uint32_t game50 = sdata->game;
         const uint32_t driveInBlock6 = game50 + 0x1a8000u;
-        // type: v0Value39 TheGame 0x1a8000
         const uint32_t cs7 = fieldAt<&DriveIn::cs>(driveInBlock6 + 0x2b04);
         const uint32_t where8 = cs7 + 0x10;
         call.leave(v0, driveInBlock6);
@@ -6432,7 +6393,6 @@ effectPart142:
         // type: s1 Destructible
         as<Destructible>(self)->health = call.reg(v0);
         driveInBlock7 = game51 + 0x1a8000u;
-        // type: v1Value4 TheGame 0x1a8000
         legHit0 = fieldAt<&DriveIn::legHit0>(driveInBlock7 + 0x2abc);
         call.leave(v0, legHit0);
         call.leave(v1, driveInBlock7);
@@ -6510,7 +6470,6 @@ effectPart145:
     {
         const uint32_t game54 = sdata->game;
         const uint32_t animBlock = game54 + 0x1a8000u;
-        // type: t0Value3 TheGame 0x1a8000
         levelAnimStarted29c4 = fieldAt<&TheGame::levelAnimStarted29c4>(animBlock + 0x29c4);
         call.leave(v0, game54);
         call.leave64(v1, 0x1a8000ull);
@@ -6580,7 +6539,6 @@ effectPart148:
     }
     {
         rooftopBlock = call.reg(v0) + 0x1a8000u;
-        // type: v1Value9 TheGame 0x1a8000
         rooftop0State = fieldAt<&TheGame::rooftop0State>(rooftopBlock + 0x29d8);
         const uint32_t fxVecAt2 = call.sp() + offsetof(DestructibleDoEffectFrame, fxVec);
         call.leave(v1, rooftopBlock);
@@ -6619,7 +6577,6 @@ effectPart149:
     }
     {
         rooftopBlock2 = call.reg(v0) + 0x1a8000u;
-        // type: v1Value11 TheGame 0x1a8000
         rooftop1State = fieldAt<&TheGame::rooftop1State>(rooftopBlock2 + 0x29e4);
         const uint32_t fxVecAt3 = call.sp() + offsetof(DestructibleDoEffectFrame, fxVec);
         call.leave(v1, rooftopBlock2);
@@ -6658,7 +6615,6 @@ effectPart150:
     }
     {
         rooftopBlock3 = call.reg(v0) + 0x1a8000u;
-        // type: v1Value13 TheGame 0x1a8000
         rooftop2State = fieldAt<&TheGame::rooftop2State>(rooftopBlock3 + 0x29f0);
         const uint32_t fxVecAt4 = call.sp() + offsetof(DestructibleDoEffectFrame, fxVec);
         call.leave(v1, rooftopBlock3);
@@ -7117,7 +7073,6 @@ afterParticleCreateFx30:
     {
         const uint32_t game56 = sdata->game;
         const uint32_t gameModeBlock = game56 + 0x1a8000u;
-        // type: v1Value17 TheGame 0x1a8000
         gameMode = fieldAt<&TheGame::gameMode>(gameModeBlock + 0x6650);
         call.leave(v0, 4);
         call.leave(v1, gameMode);
@@ -7134,7 +7089,6 @@ afterParticleCreateFx30:
     {
         const uint32_t shell = sdata->shell;
         const uint32_t carSelectAt = shell + 0x1a2c8u;
-        // type: a1Value13 ShellInfo 0x1a2c8
         call.leave(v1, 0);
         call.leave(a0, 0);
         call.leave(a1, carSelectAt);
@@ -7166,7 +7120,7 @@ repeat1246b8:
         {
             const uint32_t slotOffset = call.reg(a0) << 2;
             const uint32_t carLockedTable = call.reg(a2) + 0x1a18cu;
-            // type: v0Value46 ShellInfo 0x1a18c
+            // type: carLockedAt ShellInfo 0x1a18c
             const uint32_t carLockedAt = carLockedTable + slotOffset;
             carLocked = element<&ShellInfo::carLocked>(carLockedAt);
             const uint32_t fxVecAt7 = call.sp() + offsetof(DestructibleDoEffectFrame, fxVec);
@@ -7211,7 +7165,7 @@ afterTimerGetFieldCount:
         // type: game58PlusFVector TheGame 0x163070
         const uint32_t carRevealSoundAt = game58 + 0x1b3bb0u;
         fieldAt<&Freeway::startFieldCount>(game58PlusFVector + 0x4) = call.reg(v0);
-        // type: a2Value10 TheGame 0x1b3bb0
+        // type: carRevealSoundAt TheGame 0x1b3bb0
         element<&TheGame::carRevealSound>(carRevealSoundAt).active = self;
         call.leave64(v1, 0x1b3bb0ull);
         call.leave64(a0, revealPos);
@@ -7234,7 +7188,6 @@ effectPart160:
     {
         const uint32_t game59 = sdata->game;
         const uint32_t freewayBlock = game59 + 0x163070u;
-        // type: v0Value49 TheGame 0x163070
         trainInWindow = fieldAt<&Freeway::trainInWindow>(freewayBlock + 0x10);
         call.leave(v0, freewayBlock);
         call.leave(v1, trainInWindow);
@@ -7403,7 +7356,7 @@ afterBlowDebris33:
     }
     {
         const uint32_t houseSoundBlock = call.reg(v0) + 0x1b0000u;
-        // type: v0Value50 TheGame 0x1b0000
+        // type: houseSoundBlock TheGame 0x1b0000
         element<&TheGame::houseSound>(houseSoundBlock + 0x38a0).active = 0;
         call.leave(v0, houseSoundBlock);
         call.leave(v1, 0x1b0000);
@@ -7561,7 +7514,6 @@ effectPart175:
         const uint32_t index2 = call.sp() + offsetof(DestructibleDoEffectFrame, otherVehicleIndex);
         const uint32_t by3 = as<DestructibleDoEffectFrame>(call.sp())->by;
         const uint32_t levelFieldBlock = game68 + 0x1b0000u;
-        // type: v0Value51 TheGame 0x1b0000
         const uint32_t level2 = fieldAt<&TheGame::level>(levelFieldBlock + 0x3db0);
         call.leave(v0, levelFieldBlock);
         call.leave(a0, game68);
@@ -7638,7 +7590,6 @@ afterIsInteractiveAVehicle8:
     {
         {
             const uint32_t craneDustBlock = call.reg(a2) + 0x163070u;
-            // type: v0Value53 TheGame 0x163070
             craneDustDone = fieldAt<&Freeway::craneDustDone>(craneDustBlock + 0xc);
             const uint32_t health5 = as<Destructible>(self)->health;
             call.leave(v0, health5);
@@ -7717,7 +7668,7 @@ afterHierSetSwitch8:
         {
             const uint32_t carRevealSoundAt2 = call.reg(v1) + 0x1b3bb0u;
             const uint64_t revealPosSaved = call.reg64(s2);
-            // type: v1Value20 TheGame 0x1b3bb0
+            // type: carRevealSoundAt2 TheGame 0x1b3bb0
             element<&TheGame::carRevealSound>(carRevealSoundAt2).active = 1u;
             const uint64_t where9 = revealPosSaved;
             self = 1u;
@@ -7744,7 +7695,6 @@ afterAddMessage1:
     {
         const uint32_t shell2 = sdata->shell;
         const uint32_t unlockShellBlock = shell2 + 0x18000u;
-        // type: v1Value21 ShellInfo 0x18000
         fieldAt<&ShellInfo::unlockPending>(unlockShellBlock + 0x2188) = self;
         call.leave64(v0, 0x18000ull);
         call.leave(v1, unlockShellBlock);
@@ -7923,7 +7873,7 @@ effectPart190:
     {
         const uint64_t freewayOffset = call.reg64(v0) | 0x3070ull;
         const uint32_t freewayBlock2 = call.reg(a2) + static_cast<uint32_t>(freewayOffset);
-        // type: v0Value60 TheGame 0x163070
+        // type: freewayBlock2 TheGame 0x163070
         craneRunning = element<&TheGame::freeway>(freewayBlock2).craneRunning;
         call.leave(v0, freewayBlock2);
         call.leave(v1, craneRunning);
@@ -8016,7 +7966,6 @@ effectPart192:
             goto effectPart193;
         {
             const uint32_t freewayBlock3 = call.reg(a0) + 0x163070u;
-            // type: v0Value68 TheGame 0x163070
             craneRunning2 = fieldAt<&Freeway::craneRunning>(freewayBlock3);
             call.leave(v0, freewayBlock3);
             call.leave(v1, craneRunning2);

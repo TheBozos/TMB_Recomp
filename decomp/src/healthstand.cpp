@@ -461,6 +461,7 @@ TMB_ROUTINE(0x136c70, "healthStandInit__FP8_fvectorPA3_f", calls, none)
         kMulVec = 0x1da1e8, kAddVector = 0x1daef0, kLoop = 0x136cd8, kTurned = 0x136ce8, kAdded = 0x136d08
     };
     constexpr uint32_t kRecordSize = 0x70;
+    uint32_t recordSizeSaved = call.reg(s5); // what s5 holds (a resume re-enters here)
     uint32_t corner = call.reg(s3); // what s3 holds (a resume re-enters here)
     // Where the loop's body starts: its head, after the turn, after the add.
     int part;
@@ -495,6 +496,7 @@ TMB_ROUTINE(0x136c70, "healthStandInit__FP8_fvectorPA3_f", calls, none)
             corner = call.reg(s3);
             call.leave64(s4, at2);
             call.leave(s5, recordSize);
+            recordSizeSaved = call.reg(s5);
         }
         break;
     }
@@ -521,7 +523,7 @@ TMB_ROUTINE(0x136c70, "healthStandInit__FP8_fvectorPA3_f", calls, none)
             call.leave(a0, numHealthStands);
             call.move(a1, sp);
             call.move(a2, s4);
-            call.leave64(v0, bozo::mult(call.ctx->hi, call.ctx->lo, numHealthStands, call.reg(s5)));
+            call.leave64(v0, bozo::mult(call.ctx->hi, call.ctx->lo, numHealthStands, recordSizeSaved));
             call.leave(a0, call.reg(v0) + corner);
             call.leave(s3, corner + 0x10);
             corner = call.reg(s3);
@@ -919,7 +921,6 @@ modeB:
         // type: a2 HealthStands
         as<HealthStands>(call.reg(a2))->inertSeconds = 0x14u;
         const uint32_t gameHigh3 = call.reg(a3) + 0x1a8000u;
-        // type: v0Value7 TheGame 0x1a8000
         difficulty2 = fieldAt<&TheGame::difficulty>(gameHigh3 + 0x6654);
         // type: a2 HealthStands
         as<HealthStands>(call.reg(a2))->fireSeconds = 1u;
@@ -982,7 +983,6 @@ modeC:
         // type: a2 HealthStands
         as<HealthStands>(call.reg(a2))->inertSeconds = 0x14u;
         const uint32_t gameHigh4 = call.reg(a3) + 0x1a8000u;
-        // type: v0Value9 TheGame 0x1a8000
         difficulty3 = fieldAt<&TheGame::difficulty>(gameHigh4 + 0x6654);
         // type: a2 HealthStands
         as<HealthStands>(call.reg(a2))->fireSeconds = 1u;
@@ -1760,7 +1760,7 @@ afterDptofp:
         f[20] = f[0];
         const uint32_t gameHigh2 = game + 0x150000u;
         call.write<uint32_t>(stand + 0x74, f[20]);
-        // type: v0Value7 TheGame 0x150000
+        // type: gameHigh2 TheGame 0x150000
         viewCount3 = element<&TheGame::camera>(gameHigh2 - 0x3f30).viewCount;
         const uint32_t countMinus12 = count - 0x1;
         call.leave(v0, gameHigh2);
@@ -1787,7 +1787,7 @@ signalInert:
 afterAddRadarSignal2:
     {
         const uint32_t gameHigh4 = call.reg(s0) + 0x150000u;
-        // type: v1Value3 TheGame 0x150000
+        // type: gameHigh4 TheGame 0x150000
         const uint32_t viewCount4 = element<&TheGame::camera>(gameHigh4 - 0x3f30).viewCount;
         playerBelow2 = static_cast<int64_t>(call.reg64(s3)) < static_cast<int64_t>(wide(viewCount4));
         call.leave(v1, gameHigh4);

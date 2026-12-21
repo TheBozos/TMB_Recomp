@@ -946,6 +946,7 @@ TMB_ROUTINE(0x159010, "prisonTriggerCraneDestruct__6Prisonb", calls, v0)
         kStartedSecond = 0x1590f4,
         kSounded = 0x15910c,
     };
+    uint32_t second64Saved = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -981,6 +982,7 @@ TMB_ROUTINE(0x159010, "prisonTriggerCraneDestruct__6Prisonb", calls, v0)
             call.leave(a0, craneFlagsArg);
             call.leave64(s0, self64);
             call.leave64(s1, second64);
+            second64Saved = call.reg(s1);
         }
     }
     {
@@ -1009,7 +1011,7 @@ TMB_ROUTINE(0x159010, "prisonTriggerCraneDestruct__6Prisonb", calls, v0)
         switched:
             call.leave(a0, as<Prison>(self)->craneFlags);
         }
-        if (call.reg(s1) == 0)
+        if (second64Saved == 0)
         {
             {
                 const uint32_t craneFlags = call.reg(a0) | 1u;
@@ -1148,7 +1150,6 @@ moved:
     startedGateRight:
         {
             const uint32_t blimpBase = sdata->game + 0x1a8000;
-            // type: a0Value TheGame 0x1a8000
             fieldAt<&Blimp::active>(blimpBase + 0x2b14) = 1;
             as<Prison>(self)->state = 2;
             call.leave(v1, 1);
@@ -1426,6 +1427,7 @@ TMB_ROUTINE(0x1580b8, "prisonUpdate__6Prison", calls, none)
         kCraneDone = 0x1581f4,
         kPedsDone = 0x1581fc,
     };
+    uint32_t electrocutionPedsAtSaved = call.reg(s5); // what s5 holds (a resume re-enters here)
     uint32_t fx = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t self = call.reg(s4); // what s4 holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -1462,6 +1464,7 @@ TMB_ROUTINE(0x1580b8, "prisonUpdate__6Prison", calls, none)
             call.leave(s3, levelSoundAt);
             call.leave64(s4, self64);
             call.leave(s5, electrocutionPedsAt);
+            electrocutionPedsAtSaved = call.reg(s5);
         }
     }
     {
@@ -1490,7 +1493,7 @@ checked:
     if (call.callGuest(8, kLevelSound, kSounded, {argIn64(a2, call.reg64(s0)), argIn(a1, as<Prison>(self)->state), argIn64(a3, call.reg64(s1)), argIn64(t0, call.reg64(v0)), argIn64(a0, call.reg64(s3))}))
         return;
 sounded:
-    if (call.callGuest(8, kElectrocutionSound, kElectrocutionSounded, {argIn(a1, as<Prison>(call.reg(s5) - 0xd4)->electrocutionPeds[0].timer), argIn64(a0, call.reg64(s3))}))
+    if (call.callGuest(8, kElectrocutionSound, kElectrocutionSounded, {argIn(a1, as<Prison>(electrocutionPedsAtSaved - 0xd4)->electrocutionPeds[0].timer), argIn64(a0, call.reg64(s3))}))
         return;
 electrocutionSounded:
     {
@@ -1752,7 +1755,6 @@ center:
         const uint32_t dustPoints = sym::s_craneDustPointsCenter;
         const uint32_t dustTimes = sym::s_craneDustTimesCenter;
         self = dustTimes;
-        // type: s1Value2 GameData 0x17f50
         call.leave(v1, 0x250000);
         call.leave(s0, 7);
         countDown = call.reg(s0);
@@ -2323,7 +2325,6 @@ soundInit:
     {
         const uint32_t game2 = sdata->game;
         const uint32_t healthStandsBase = game2 + 0x198000u;
-        // type: v1Value TheGame 0x198000
         fieldAt<&HealthStands::healthStandCount>(healthStandsBase + 0x60c0) = 1u;
         call.leave64(v0, 0x198000ull);
         call.leave(v1, healthStandsBase);
@@ -2457,7 +2458,6 @@ readGame:
 mode:
     {
         const uint32_t gameModeBase = call.reg(v1) + 0x1a8000u;
-        // type: v0Value2 TheGame 0x1a8000
         gameMode = fieldAt<&TheGame::gameMode>(gameModeBase + 0x6650);
         call.leave(v0, gameModeBase);
         call.leave(a0, gameMode);
@@ -2479,7 +2479,6 @@ mode:
             {
                 {
                     aiListCountBase = call.reg(v1) + 0x1b0000u;
-                    // type: v1Value2 TheGame 0x1b0000
                     aiListCount = fieldAt<&TheGame::aiListCount>(aiListCountBase + 0x3dc4);
                     call.leave(v1, aiListCountBase);
                     call.leave(a1, aiListCount);
@@ -2545,7 +2544,6 @@ door:
         game = sdata->game;
         const uint32_t gameModeBase2 = game + 0x1a8000u;
         as<Prison>(self)->state = 1u;
-        // type: v0Value7 TheGame 0x1a8000
         gameMode2 = fieldAt<&TheGame::gameMode>(gameModeBase2 + 0x6650);
         call.leave(v0, gameModeBase2);
         call.leave(v1, gameMode2);
@@ -2557,7 +2555,7 @@ door:
     {
         {
             const uint32_t aiVehiclesBase = game + 0x1b0000u;
-            // type: v0Value8 TheGame 0x1b0000
+            // type: aiVehiclesBase TheGame 0x1b0000
             aiVehicles = element<&TheGame::aiVehicles>(aiVehiclesBase + 0x28c8);
             const uint64_t game64 = wide(game);
             call.leave(v0, aiVehicles);
@@ -2573,7 +2571,7 @@ door:
         {
             const uint32_t game2 = sdata->game;
             const uint32_t aiVehiclesBase2 = game2 + call.reg(s0);
-            // type: v1Value3 TheGame 0x1b0000
+            // type: aiVehiclesBase2 TheGame 0x1b0000
             aiVehicles2 = element<&TheGame::aiVehicles>(aiVehiclesBase2 + 0x28cc);
             call.leave(v0, aiVehicles2);
             call.leave(v1, aiVehiclesBase2);
@@ -2590,7 +2588,6 @@ door:
             {
                 const uint32_t game3 = sdata->game;
                 const uint32_t aiCarCountBase = game3 + call.reg(s0);
-                // type: v0Value9 TheGame 0x1b0000
                 fieldAt<&TheGame::aiCarCount>(aiCarCountBase + 0x3dc0) = 4u;
                 call.leave(v0, aiCarCountBase);
                 call.leave(v1, 4);
@@ -2671,7 +2668,6 @@ TMB_ROUTINE(0x158a00, "prisonUpdateTransitionPoints__6Prison", calls, none)
     {
         game = sdata->game;
         const uint32_t aiCarCountBase = game + 0x1b0000u;
-        // type: v0Value TheGame 0x1b0000
         aiCarCount = fieldAt<&TheGame::aiCarCount>(aiCarCountBase + 0x3dc0);
         call.leave(v0, 1);
         call.leave(v1, aiCarCount);
@@ -2715,7 +2711,6 @@ TMB_ROUTINE(0x158a00, "prisonUpdateTransitionPoints__6Prison", calls, none)
                     as<AttractSystem>(attractPoint6 - 0xe20)->points[94].links[2] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x5fu));
                     const uint32_t game2 = sdata->game;
                     const uint32_t groupsBase = game2 + 0x15ba50u;
-                    // type: v0Value3 AttractSystem 0x67c0
                     const uint32_t attractGroup = groupsBase + 0x4650;
                     // type: attractGroup AttractGroup
                     as<AttractSystem>(attractGroup - 0xae10)->groups[45].tailFlags[2] = 0x31u;
@@ -2787,7 +2782,6 @@ TMB_ROUTINE(0x158a00, "prisonUpdateTransitionPoints__6Prison", calls, none)
                     as<AttractSystem>(attractPoint15 - 0x2400)->points[269].links[3] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x4fu));
                     const uint32_t game3 = sdata->game;
                     const uint32_t groupsBase2 = game3 + 0x15ba50u;
-                    // type: v0Value5 AttractSystem 0x67c0
                     const uint32_t attractGroup3 = groupsBase2 + 0x23f0;
                     // type: attractGroup3 AttractGroup
                     as<AttractSystem>(attractGroup3 - 0x8bb0)->groups[23].tailFlags[2] = 0x1du;
@@ -2886,7 +2880,6 @@ TMB_ROUTINE(0x158a00, "prisonUpdateTransitionPoints__6Prison", calls, none)
             as<AttractSystem>(attractPoint17 - 0x300)->points[5].links[1] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x7eu));
             const uint32_t game4 = sdata->game;
             const uint32_t groupsBase3 = game4 + 0x15ba50u;
-            // type: v0Value7 AttractSystem 0x67c0
             const uint32_t group31 = groupsBase3 + 0x3070;
             const uint32_t group32 = groupsBase3 + 0x3200;
             const uint32_t group33 = groupsBase3 + 0x3390;
@@ -3419,7 +3412,6 @@ frame:
         as<ElectrocutionPeds>(self)->timer = timer2;
         f[21] = 0x40400000u;
         // s7: s_chairShockOffsets (0x24cd40)
-        // type: s7Value GameData 0x18040
         // fp: s_chairShockPoints (0x24ccf0)
         const uint32_t arcEndPtr2 = call.sp() + offsetof(ElectrocutionPedsUpdateFrame, pointX);
         as<ElectrocutionPedsUpdateFrame>(call.sp())->arcEndPtr = arcEndPtr2;

@@ -556,7 +556,6 @@ checkCamera:
         const uint32_t game2 = sdata->game;
         f[0] = 0xc3480000u;
         const uint32_t cameraBase = game2 + 0x150370u;
-        // type: v1Value3 TheGame 0x150370
         f[1] = 0x42700000u;
         const uint32_t cameraAt = cameraBase + call.reg(a0);
         const uint32_t out = call.sp() + offsetof(SmashersSmasherHitFrame, cameraPoint);

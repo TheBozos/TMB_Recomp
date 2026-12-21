@@ -465,6 +465,7 @@ TMB_ROUTINE(0x12e8b0, "blowUpCar__15FreewayTrainCarP9_hierheadfP8_fvectori", cal
     {
         kMathfScaleVector = 0x1daf60, kMathfCopyVector = 0x1daf88, kAfterMathfScaleVector = 0x12e918, kAfterMathfCopyVector = 0x12e92c
     };
+    uint32_t carIndexArgSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t freewayTrainCarSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -489,6 +490,7 @@ TMB_ROUTINE(0x12e8b0, "blowUpCar__15FreewayTrainCarP9_hierheadfP8_fvectori", cal
         call.leave64(s0, freewayTrainCar);
         freewayTrainCarSaved = call.reg(s0);
         call.leave64(s1, carIndexArg);
+        carIndexArgSaved = call.reg(s1);
     }
     if (wide(state) == 2ull)
     {
@@ -525,7 +527,7 @@ TMB_ROUTINE(0x12e8b0, "blowUpCar__15FreewayTrainCarP9_hierheadfP8_fvectori", cal
             if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector, {argIn(a0, hierPlus16), argIn(a1, node2Plus48)})) return;
         }
     afterMathfCopyVector:
-        as<FreewayTrainCar>(freewayTrainCarSaved)->carIndex = call.reg(s1);
+        as<FreewayTrainCar>(freewayTrainCarSaved)->carIndex = carIndexArgSaved;
         call.leave64(ra, as<FreewayTrainCarBlowUpCarFrame>(call.sp())->savedRa);
     }
     call.leave64(s1, as<FreewayTrainCarBlowUpCarFrame>(call.sp())->savedS1);

@@ -805,7 +805,6 @@ afterViewGetScreenDisplay:
         {
             const uint32_t game = sdata->game;
             const uint32_t gameUpper = game + 0x1a8000u;
-            // type: v0Value3 TheGame 0x1a8000
             gameMode = fieldAt<&TheGame::gameMode>(gameUpper + 0x6650);
             call.leave(v0, 1);
             call.leave(v1, gameMode);
@@ -835,7 +834,6 @@ L_14012c:
     {
         const uint32_t game2 = sdata->game;
         const uint32_t gameUpper2 = game2 + 0x1a8000u;
-        // type: v0Value7 TheGame 0x1a8000
         gameMode2 = fieldAt<&TheGame::gameMode>(gameUpper2 + 0x6650);
         call.leave(v0, 1);
         call.leave(v1, 4);
@@ -860,7 +858,6 @@ L_14012c:
 L_140174:
     {
         const uint32_t gameUpper3 = call.reg(a1) + 0x1a8000u;
-        // type: v0Value9 TheGame 0x1a8000
         const uint32_t phase = fieldAt<&FinalBoss::phase>(gameUpper3 + 0x3430);
         phaseNot3 = wide(phase) ^ 0x3ull;
         call.leave(v0, gameUpper3);
@@ -875,7 +872,7 @@ L_140194:
     {
         const uint32_t carWidthsBase = call.reg(v0) - 0x3ad0;
         const uint32_t carWidthAt = call.reg(s2) + carWidthsBase;
-        // type: s0Value GameData 0x7830
+        // type: carWidthAt GameData 0x7830
         const uint32_t hudCarWidths = element<&GameData::hudCarWidths>(carWidthAt);
         call.leave(v0, carWidthsBase);
         call.leave(a0, 1);
@@ -1137,7 +1134,7 @@ L_13d778:
         as<Hud>(self)->livesDialTarget = 0;
         const uint32_t viewVehicleAt = viewVehicleBase + playerOffset;
         as<Hud>(self)->livesDialAngle = 0;
-        // type: v0Value4 TheGame 0x1b3dd4
+        // type: viewVehicleAt TheGame 0x1b3dd4
         viewVehicle = element<&TheGame::viewVehicle>(viewVehicleAt);
         const uint32_t hudSound = self + 0x7e4;
         as<Hud>(self)->lastLives = 0;
@@ -1195,7 +1192,7 @@ afterHierCsAddToCsList:
         const uint32_t aimNodeBase2 = aimNodeBase + call.reg(s1);
         const uint32_t playerOffset2 = playerIndex2 << 2;
         const uint32_t aimNodeAt = aimNodeBase2 + playerOffset2;
-        // type: v0Value8 TheGame 0x198c20
+        // type: aimNodeAt TheGame 0x198c20
         const uint32_t specialAimNode = element<&TheGame::specialAimNode>(aimNodeAt + 0x2fc8);
         call.leave(v0, aimNodeAt);
         call.leave(v1, playerOffset2);
@@ -1510,7 +1507,6 @@ L_13c318:
     {
         {
             const uint32_t bossBase = call.reg(a2) + 0x1a8000u;
-            // type: a0Value2 TheGame 0x1a8000
             cs = fieldAt<&FinalBoss::cs>(bossBase + 0x3500);
             call.leave(v0, 0x200);
             call.leave(v1, cs);
@@ -1932,7 +1928,6 @@ afterFontSetSpacing:
     {
         const uint32_t game = sdata->game;
         const uint32_t gameUpper = game + 0x1b0000u;
-        // type: v0Value13 TheGame 0x1b0000
         level = fieldAt<&TheGame::level>(gameUpper + 0x3db0);
         call.leave(v0, gameUpper);
         call.leave(v1, level);
@@ -3672,7 +3667,6 @@ haveSize:
     {
         const uint32_t game = sdata->game;
         const uint32_t gameUpper = game + 0x1b0000u;
-        // type: v0Value2 TheGame 0x1b0000
         playerCount = fieldAt<&TheGame::playerCount>(gameUpper + 0x3db8);
         fewerThan3 = static_cast<int64_t>(wide(playerCount)) < 3;
         call.leave(v0, 2);
@@ -4123,7 +4117,6 @@ beeped:
 printTimer:
     {
         const uint32_t gameUpper2 = call.reg(v0) + 0x1b0000u;
-        // type: v0Value13 TheGame 0x1b0000
         const uint32_t playerCount2 = fieldAt<&TheGame::playerCount>(gameUpper2 + 0x3db8);
         fewerThan3b = static_cast<int64_t>(wide(playerCount2)) < 3;
         call.leave(v0, 0x3c);
@@ -4713,7 +4706,6 @@ stepN:
 byEntries:
     {
         shellUpper7 = call.reg(a2) + 0x18000u;
-        // type: v0Value23 ShellInfo 0x18000
         numPlayers = fieldAt<&ShellInfo::numPlayers>(shellUpper7 + 0x2360);
         call.leave(v0, shellUpper7);
         call.leave(v1, numPlayers);
@@ -9038,7 +9030,6 @@ TMB_ROUTINE(0x141af0, "BuildHealthBar__3HudP6QwDataiiiiP7Vehicle", calls, none)
     {
         {
             const uint32_t finalBossBase = game + 0x1a8000u;
-            // type: a2Value2 TheGame 0x1a8000
             cs = fieldAt<&FinalBoss::cs>(finalBossBase + 0x3500);
             const uint32_t specialKind = kSpecialKind;
             call.leave(v0, specialKind);
@@ -10795,7 +10786,7 @@ placeMarker:
         const uint32_t cameraBase2 = call.reg(v1) + 0x150000u;
         const uint32_t cameraOffset4 = call.reg(v0) << 2;
         const uint32_t cameraAt4 = cameraBase2 + cameraOffset4;
-        // type: v1Value8 TheGame 0x150000
+        // type: cameraAt4 TheGame 0x150000
         const uint32_t cameraCs = element<&TheGame::camera>(cameraAt4 - 0x3f30).cs[0];
         const uint32_t cameraMatrix = cameraCs + 0x20;
         call.leave(v0, cameraMatrix);
@@ -10853,7 +10844,6 @@ spectreLocked:
         goto noSpectre;
     {
         const uint32_t gameUpper2 = call.reg(a1) + 0x1a8000u;
-        // type: v0Value30 TheGame 0x1a8000
         gameMode2 = fieldAt<&TheGame::gameMode>(gameUpper2 + 0x6650);
         call.leave(v0, 4);
         call.leave(v1, 1);
@@ -11468,7 +11458,7 @@ killsDone:
             const uint32_t positionSlot = call.reg(s0) << 2;
             const uint32_t shellHigh2 = shell2 + call.reg(s1);
             const uint32_t playerSlotAt = shellHigh2 + positionSlot;
-            // type: v0Value11 ShellInfo 0x18000
+            // type: playerSlotAt ShellInfo 0x18000
             playerTeam = element<&ShellInfo::playerTeam>(playerSlotAt + 0x2320);
             call.leave(v0, playerSlotAt);
             call.leave(v1, playerTeam);
@@ -11493,7 +11483,7 @@ killsDone:
             const uint32_t buffer2 = call.sp() + offsetof(HudUpdateFrame, livesText);
             const uint32_t livesBase = call.reg(v1) + 0x1a370u;
             const uint32_t livesAt = livesBase + call.reg(s3);
-            // type: v1Value4 ShellInfo 0x1a370
+            // type: livesAt ShellInfo 0x1a370
             const uint32_t playerLives = element<&ShellInfo::playerLives>(livesAt);
             call.leave64(v0, 0x1a370ull);
             call.leave(v1, livesAt);
@@ -11908,7 +11898,6 @@ smallRearKnown3:
         }
         {
             const uint32_t shellHigh3 = call.reg(v1) + 0x18000u;
-            // type: v1Value6 ShellInfo 0x18000
             enduranceKills = fieldAt<&ShellInfo::enduranceKills>(shellHigh3 + 0x1e38);
             const uint32_t enduranceTextAt = call.sp() + offsetof(HudUpdateFrame, enduranceText);
             call.leave64(v0, 0x18000ull);
@@ -13016,7 +13005,6 @@ blip:
             }
             {
                 const uint32_t finalBossBase = call.reg(a1) + 0x1a8000u;
-                // type: v0Value93 TheGame 0x1a8000
                 phase = fieldAt<&FinalBoss::phase>(finalBossBase + 0x3430);
                 call.leave(v0, finalBossBase);
                 call.leave(v1, phase);
@@ -13053,7 +13041,6 @@ afterGetIdColor1:
         {
             const uint32_t shell = sdata->shell;
             const uint32_t shellHigh = shell + 0x18000u;
-            // type: a1Value13 ShellInfo 0x18000
             fourPlayerDmMode = fieldAt<&ShellInfo::fourPlayerDmMode>(shellHigh + 0x230c);
             call.leave64(v0, 0x18000ull);
             call.leave(v1, fourPlayerDmMode);
@@ -13255,7 +13242,6 @@ blipPosition:
     {
         const uint32_t game5 = sdata->game;
         const uint32_t finalBossBase2 = game5 + 0x1a8000u;
-        // type: v0Value105 TheGame 0x1a8000
         const uint32_t cs = fieldAt<&FinalBoss::cs>(finalBossBase2 + 0x3500);
         const uint32_t csPlus16 = cs + 0x10;
         call.leave(v0, finalBossBase2);
@@ -13770,7 +13756,6 @@ bar:
             }
             {
                 const uint32_t finalBossBase3 = call.reg(a1) + call.reg(s2);
-                // type: v0Value136 TheGame 0x1a8000
                 phase2 = fieldAt<&FinalBoss::phase>(finalBossBase3 + 0x3430);
                 call.leave(v0, finalBossBase3);
                 call.leave(v1, phase2);
@@ -13797,7 +13782,6 @@ afterGetIdColor2:
         {
             const uint32_t game7 = sdata->game;
             const uint32_t finalBossBase4 = game7 + call.reg(s2);
-            // type: v0Value137 TheGame 0x1a8000
             const uint32_t cs2 = fieldAt<&FinalBoss::cs>(finalBossBase4 + 0x3500);
             const uint64_t destination = call.reg64(s7);
             const uint32_t cs2Plus16 = cs2 + 0x10;
@@ -13985,7 +13969,6 @@ barOffscreenTest:
         {
             const uint32_t shell2 = sdata->shell;
             const uint32_t shellHigh3 = shell2 + call.reg(s6);
-            // type: v0Value138 ShellInfo 0x18000
             level = fieldAt<&ShellInfo::level>(shellHigh3 + 0x2354);
             call.leave(v0, 0x1e0);
             call.leave(v1, level);
@@ -13996,7 +13979,6 @@ barOffscreenTest:
         {
             game8 = sdata->game;
             const uint32_t gameUpper = game8 + call.reg(s2);
-            // type: v0Value139 TheGame 0x1a8000
             gameMode = fieldAt<&TheGame::gameMode>(gameUpper + 0x6650);
             call.leave(v0, gameMode);
             call.leave(v1, game8);
@@ -14035,7 +14017,6 @@ barMode:
     {
         const uint32_t shell3 = sdata->shell;
         const uint32_t shellHigh4 = shell3 + call.reg(s6);
-        // type: v0Value140 ShellInfo 0x18000
         level2 = fieldAt<&ShellInfo::level>(shellHigh4 + 0x2354);
         call.leave(v0, shellHigh4);
         call.leave(v1, level2);
@@ -14049,7 +14030,6 @@ barMode:
     {
         const uint32_t game9 = sdata->game;
         const uint32_t gameUpper2 = game9 + call.reg(s2);
-        // type: v0Value141 TheGame 0x1a8000
         gameMode2 = fieldAt<&TheGame::gameMode>(gameUpper2 + 0x6650);
         call.leave(v0, gameMode2);
         call.leave(v1, 4);
@@ -14190,7 +14170,6 @@ barHidden:
         {
             const uint32_t shell4 = sdata->shell;
             const uint32_t shellHigh5 = shell4 + call.reg(s6);
-            // type: v0Value148 ShellInfo 0x18000
             level3 = fieldAt<&ShellInfo::level>(shellHigh5 + 0x2354);
             call.leave(v0, 0x1e0);
             call.leave(v1, level3);
@@ -14201,7 +14180,6 @@ barHidden:
         {
             game10 = sdata->game;
             const uint32_t gameUpper3 = game10 + call.reg(s2);
-            // type: v0Value149 TheGame 0x1a8000
             gameMode3 = fieldAt<&TheGame::gameMode>(gameUpper3 + 0x6650);
             call.leave(v0, gameMode3);
             call.leave(v1, game10);
@@ -14241,7 +14219,6 @@ barHiddenMode:
     {
         const uint32_t shell5 = sdata->shell;
         const uint32_t shellHigh6 = shell5 + call.reg(s6);
-        // type: v0Value150 ShellInfo 0x18000
         level4 = fieldAt<&ShellInfo::level>(shellHigh6 + 0x2354);
         call.leave(v0, shellHigh6);
         call.leave(v1, level4);
@@ -14256,7 +14233,6 @@ barHiddenGame:
     {
         const uint32_t game11 = sdata->game;
         const uint32_t gameUpper4 = game11 + call.reg(s2);
-        // type: v0Value151 TheGame 0x1a8000
         gameMode4 = fieldAt<&TheGame::gameMode>(gameUpper4 + 0x6650);
         call.leave(v0, gameMode4);
         call.leave(v1, 4);

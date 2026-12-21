@@ -204,7 +204,6 @@ debrisNode:
         const uint32_t game3 = sdata->game;
         const uint32_t blastNode = call.read<uint32_t>(call.reg(s1) + 0x10);
         const uint32_t gameMid = game3 + 0x1a8000u;
-        // type: v0Value TheGame 0x1a8000
         fieldAt<&TheGame::suburbBlastNode>(gameMid + 0x29d0) = blastNode;
         const uint64_t savedS12 = as<SuburbInitFrame>(call.sp())->savedS1;
         call.leave(v0, gameMid);
@@ -311,7 +310,6 @@ afterCarUnlockUpdate:
     {
         const uint32_t game = sdata->game;
         const uint32_t gameMid = game + call.reg(s2);
-        // type: a0Value TheGame 0x1a8000
         levelAnimOn29c0 = fieldAt<&TheGame::levelAnimOn29c0>(gameMid + 0x29c0);
         call.leave(v0, 0x4f0000);
         call.leave(v1, levelAnimOn29c0);
@@ -346,10 +344,8 @@ afterCarUnlockUpdate:
             const uint32_t blastOffset = call.reg(s0) << 2;
             const uint32_t delayAt = call.sp() + blastOffset;
             const uint32_t gameMid2 = game2 + call.reg(s2);
-            // type: a0Value2 TheGame 0x1a8000
             const uint32_t levelAnimWord29c8 = fieldAt<&TheGame::levelAnimWord29c8>(gameMid2 + 0x29c8);
             const uint32_t elapsed = levelAnimWord29c8 + call.reg(v0);
-            // type: a0Value2 TheGame 0x1a8000
             fieldAt<&TheGame::levelAnimWord29c8>(gameMid2 + 0x29c8) = elapsed;
             const uint32_t blastDelay = call.read<uint32_t>(delayAt);
             delayPassed = static_cast<int64_t>(wide(blastDelay)) < static_cast<int64_t>(wide(elapsed));
@@ -552,7 +548,6 @@ afterCarUnlockUpdate:
             f[13] = f[21];
             const uint32_t gameMid3 = game3 + call.reg(s2);
             f[14] = f[21];
-            // type: v1Value3 TheGame 0x1a8000
             fieldAt<&TheGame::levelAnimOn29c0>(gameMid3 + 0x29c0) = 0;
             call.leave(v1, gameMid3);
             if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector, {argIn64(a0, vector)})) return;
@@ -565,7 +560,6 @@ afterCarUnlockUpdate:
             const uint64_t rotation = call.reg64(s1);
             const uint32_t gameMid4 = game4 + call.reg(s2);
             f[14] = 0x3c23d70au; // 0.01f
-            // type: v0Value6 TheGame 0x1a8000
             const uint32_t suburbBlastNode = fieldAt<&TheGame::suburbBlastNode>(gameMid4 + 0x29d0);
             f[12] = f[21];
             f[15] = 0x3ca3d70au; // 0.02f

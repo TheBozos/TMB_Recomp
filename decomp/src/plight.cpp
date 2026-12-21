@@ -904,6 +904,8 @@ TMB_ROUTINE(0x1eb328, "plightInObject__FPA3_fP9_fvector4T1fT1P3_cs", calls, none
     {
         kInverseTransform1da1e8 = 0x1da1e8, kMathfDotProduct = 0x1da710, kAfterInverseTransform1 = 0x1eb4d4, kAfterInverseTransform2 = 0x1eb58c, kAfterMathfDotProduct = 0x1eb628, kClearOut = 0x1eb3c0, kNextLight = 0x1eb450
     };
+    uint32_t lightRecordSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t outOffsetSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -1005,7 +1007,7 @@ nextLight:
         // closestLights;
         const uint32_t closestOffset = call.reg(s5) << 2;
         const uint32_t closestSlotAt = closestOffset + sym::closestLights.address;
-        // type: v0Value2 GameData 0x295530
+        // type: closestSlotAt GameData 0x295530
         const uint32_t closestLights2 = element<&GameData::closestLights>(closestSlotAt);
         // pLights;
         const uint32_t pLightOffset = closestLights2 << 6;
@@ -1016,6 +1018,7 @@ nextLight:
         call.leave(a0, sym::pLights.address);
         call.leave(a2, closestLights2);
         call.leave(s0, lightRecord);
+        lightRecordSaved = call.reg(s0);
     }
     if (wide(belowSlot4) == 0)
         goto lightDone;
@@ -1024,7 +1027,7 @@ nextLight:
     if (static_cast<int64_t>(call.reg64(a2)) < 0)
         goto lightDone;
     {
-        f[3] = call.read<uint32_t>(call.reg(s0));
+        f[3] = call.read<uint32_t>(lightRecordSaved);
         const uint32_t out = call.sp() + offsetof(PlightInObjectFrame, lightPosX);
         f[2] = std::bit_cast<uint32_t>(as<FVector>(call.reg(a0))->x);
         const uint64_t result = call.reg64(sp);
@@ -1033,11 +1036,11 @@ nextLight:
         // plightOut;
         lightPosX2 = bozo::fadd(ctx, f[2], f[3]);
         f[2] = lightPosX2;
-        f[4] = call.read<uint32_t>(call.reg(s0) + 4);
+        f[4] = call.read<uint32_t>(lightRecordSaved + 4);
         f[1] = std::bit_cast<uint32_t>(as<FVector>(fVector)->y);
         const uint32_t outOffset = call.reg(s4) << 2;
         f[0] = std::bit_cast<uint32_t>(as<FVector>(fVector)->z);
-        f[3] = call.read<uint32_t>(call.reg(s0) + 8);
+        f[3] = call.read<uint32_t>(lightRecordSaved + 8);
         lightPosY = bozo::fadd(ctx, f[1], f[4]);
         f[1] = lightPosY;
         const uint32_t matrix = as<PlightInObjectFrame>(call.sp())->matrix;
@@ -1052,6 +1055,7 @@ nextLight:
         call.leave(a1, out);
         call.leave64(a2, result);
         call.leave(s2, outOffset);
+        outOffsetSaved = call.reg(s2);
         call.leave(s3, sym::plightOut.address);
     }
     if (call.callGuest(8, kInverseTransform1da1e8, kAfterInverseTransform1)) return;
@@ -1070,7 +1074,7 @@ afterInverseTransform1:
              // type: out40Cursor GameData 0x295590
             const uint32_t difference = bozo::fsub(ctx, f[1], lightLocalX);
             lightLocalY = as<PlightInObjectFrame>(call.sp())->lightLocalY;
-            const uint32_t f0Value = call.read<uint32_t>(call.reg(s0) + 0xc);
+            const uint32_t f0Value = call.read<uint32_t>(lightRecordSaved + 0xc);
             lightLocalZ = as<PlightInObjectFrame>(call.sp())->lightLocalZ;
             element<&GameData::plightOut>(out40Cursor) = difference;
             const uint32_t product = bozo::fmul(ctx, f0Value, f0Value);
@@ -1122,13 +1126,13 @@ afterInverseTransform1:
     if (bozo::fcond(ctx))
     {
         call.leave(s1, call.sp() + offsetof(PlightInObjectFrame, spotDirX));
-        if (call.callGuest(8, kInverseTransform1da1e8, kAfterInverseTransform2, {argIn(a0, as<PlightInObjectFrame>(call.sp())->matrix), argIn(a1, call.reg(s0) + 0x10), argIn64(a2, call.reg64(s1))})) return;
+        if (call.callGuest(8, kInverseTransform1da1e8, kAfterInverseTransform2, {argIn(a0, as<PlightInObjectFrame>(call.sp())->matrix), argIn(a1, lightRecordSaved + 0x10), argIn64(a2, call.reg64(s1))})) return;
     afterInverseTransform2:
         f[20] = 0;
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x38));
+        call.leave(v0, call.read<uint32_t>(lightRecordSaved + 0x38));
         {
             const bool c = call.reg64(v0) == 0;
-            call.leave(v0, call.reg(s2) + call.reg(s3));
+            call.leave(v0, outOffsetSaved + call.reg(s3));
             // type: v0 GameData 0x295550
             if (!c)
             {
@@ -1151,16 +1155,16 @@ afterInverseTransform1:
                 if (wide(belowSlot3b) != 0)
                 {
                     {
-                        plightOut6 = call.read<uint32_t>(call.reg(s0) + 0x20);
+                        plightOut6 = call.read<uint32_t>(lightRecordSaved + 0x20);
                         f[2] = plightOut6;
                         const uint32_t colourOffset = call.reg(s4) << 4;
-                        plightOut7 = call.read<uint32_t>(call.reg(s0) + 0x24);
+                        plightOut7 = call.read<uint32_t>(lightRecordSaved + 0x24);
                         f[3] = plightOut7;
                         const uint32_t colourOutAt = colourOffset + call.reg(s3);
-                        // type: v0Value5 GameData 0x295550
-                        plightOut8 = call.read<uint32_t>(call.reg(s0) + 0x28);
+                        // type: colourOutAt GameData 0x295550
+                        plightOut8 = call.read<uint32_t>(lightRecordSaved + 0x28);
                         f[0] = plightOut8;
-                        plightOut9 = call.read<uint32_t>(call.reg(s0) + 0x2c);
+                        plightOut9 = call.read<uint32_t>(lightRecordSaved + 0x2c);
                         f[1] = plightOut9;
                         element<&GameData::plightOut>(colourOutAt + 0x78) = plightOut8;
                         element<&GameData::plightOut>(colourOutAt + 0x70) = plightOut6;
@@ -1173,13 +1177,13 @@ afterInverseTransform1:
                 }
                 else
                 {
-                    plightOut10 = call.read<uint32_t>(call.reg(s0) + 0x2c);
+                    plightOut10 = call.read<uint32_t>(lightRecordSaved + 0x2c);
                     f[0] = plightOut10;
-                    plightOut11 = call.read<uint32_t>(call.reg(s0) + 0x20);
+                    plightOut11 = call.read<uint32_t>(lightRecordSaved + 0x20);
                     f[1] = plightOut11;
-                    plightOut12 = call.read<uint32_t>(call.reg(s0) + 0x24);
+                    plightOut12 = call.read<uint32_t>(lightRecordSaved + 0x24);
                     f[2] = plightOut12;
-                    plightOut13 = call.read<uint32_t>(call.reg(s0) + 0x28);
+                    plightOut13 = call.read<uint32_t>(lightRecordSaved + 0x28);
                     f[3] = plightOut13;
                     element<&GameData::plightOut>(call.reg(s3) + 0xac) = plightOut10;
                     element<&GameData::plightOut>(call.reg(s3) + 0x7c) = plightOut11;
@@ -1203,7 +1207,7 @@ afterInverseTransform1:
         if (!bozo::fcond(ctx))
             goto kept;
         {
-            f[2] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0) + 0x10)->w);
+            f[2] = std::bit_cast<uint32_t>(as<FVector>(lightRecordSaved + 0x10)->w);
             spotDirX2 = as<PlightInObjectFrame>(call.sp())->spotDirX;
             const uint32_t out20Base = call.reg(v0) - 0x5d90;
             difference2 = bozo::fsub(ctx, f[22], f[2]);
@@ -1211,24 +1215,20 @@ afterInverseTransform1:
             spotDirY = as<PlightInObjectFrame>(call.sp())->spotDirY;
             spotDirZ = as<PlightInObjectFrame>(call.sp())->spotDirZ;
             f[2] = f[2] ^ 0x80000000;
-            const uint32_t out20At = call.reg(s2) + out20Base;
+            const uint32_t out20At = outOffsetSaved + out20Base;
             plightOut14 = bozo::fdiv(ctx, spotDirX2, difference2);
             f[4] = plightOut14;
             // plightOut+0x10;
             plightOut15 = bozo::fdiv(ctx, spotDirY, difference2);
             f[3] = plightOut15;
-            const uint32_t out00At = call.reg(s2) + call.reg(s3);
+            const uint32_t out00At = outOffsetSaved + call.reg(s3);
             plightOut16 = bozo::fdiv(ctx, spotDirZ, difference2);
             f[1] = plightOut16;
-            const uint32_t out10At = call.reg(s2) + (sym::plightOut.address + 0x10);
+            const uint32_t out10At = outOffsetSaved + (sym::plightOut.address + 0x10);
             plightOut17 = bozo::fdiv(ctx, f[2], difference2);
             f[2] = plightOut17;
             // plightOut+0x30;
-            const uint32_t out30At = call.reg(s2) + (sym::plightOut.address + 0x30);
-            // type: a0Value GameData 0x295580
-            // type: a1Value2 GameData 0x295560
-            // type: a2Value2 GameData 0x295550
-            // type: v1Value3 GameData 0x295570
+            const uint32_t out30At = outOffsetSaved + (sym::plightOut.address + 0x30);
             element<&GameData::plightOut>(out00At) = plightOut14;
             belowSlot3 = static_cast<int64_t>(call.reg64(s4)) < 3;
             element<&GameData::plightOut>(out10At) = plightOut15;
@@ -1243,20 +1243,18 @@ afterInverseTransform1:
         if (wide(belowSlot3) != 0)
         {
             {
-                plightOut18 = call.read<uint32_t>(call.reg(s0) + 0x20);
+                plightOut18 = call.read<uint32_t>(lightRecordSaved + 0x20);
                 f[2] = plightOut18;
                 const uint32_t colourOffset2 = call.reg(s4) << 4;
-                plightOut19 = call.read<uint32_t>(call.reg(s0) + 0x24);
+                plightOut19 = call.read<uint32_t>(lightRecordSaved + 0x24);
                 f[3] = plightOut19;
-                plightOut20 = call.read<uint32_t>(call.reg(s0) + 0x28);
+                plightOut20 = call.read<uint32_t>(lightRecordSaved + 0x28);
                 f[0] = plightOut20;
                 const uint32_t colourOutAt2 = colourOffset2 + call.reg(s3);
-                // type: v0Value9 GameData 0x295550
-                plightOut21 = call.read<uint32_t>(call.reg(s0) + 0x2c);
+                plightOut21 = call.read<uint32_t>(lightRecordSaved + 0x2c);
                 f[1] = plightOut21;
                 // plightOut+0xa0;
-                const uint32_t outA0At = call.reg(s2) + (sym::plightOut.address + 0xa0);
-                // type: v1Value4 GameData 0x2955f0
+                const uint32_t outA0At = outOffsetSaved + (sym::plightOut.address + 0xa0);
                 element<&GameData::plightOut>(colourOutAt2 + 0x78) = plightOut20;
                 element<&GameData::plightOut>(colourOutAt2 + 0x70) = plightOut18;
                 element<&GameData::plightOut>(colourOutAt2 + 0x74) = plightOut19;
@@ -1268,13 +1266,13 @@ afterInverseTransform1:
         }
         else
         {
-            plightOut22 = call.read<uint32_t>(call.reg(s0) + 0x2c);
+            plightOut22 = call.read<uint32_t>(lightRecordSaved + 0x2c);
             f[0] = plightOut22;
-            plightOut23 = call.read<uint32_t>(call.reg(s0) + 0x20);
+            plightOut23 = call.read<uint32_t>(lightRecordSaved + 0x20);
             f[1] = plightOut23;
-            plightOut24 = call.read<uint32_t>(call.reg(s0) + 0x24);
+            plightOut24 = call.read<uint32_t>(lightRecordSaved + 0x24);
             f[2] = plightOut24;
-            plightOut25 = call.read<uint32_t>(call.reg(s0) + 0x28);
+            plightOut25 = call.read<uint32_t>(lightRecordSaved + 0x28);
             f[3] = plightOut25;
             element<&GameData::plightOut>(call.reg(s3) + 0xac) = plightOut22;
             element<&GameData::plightOut>(call.reg(s3) + 0x7c) = plightOut23;
@@ -1508,7 +1506,6 @@ afterTodActive1:
              // paraLightH;
              // paraLightP;
              // paraTODLightP;
-             // type: s3Value GameData 0x295520
             f[5] = product14;
             f[7] = product12;
             f[8] = product11;

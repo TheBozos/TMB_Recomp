@@ -1488,7 +1488,6 @@ clearFlags:
     }
     {
         const uint32_t gameHi = call.reg(a0) + 0x1b0000u;
-        // type: v0Value2 TheGame 0x1b0000
         playerCount = fieldAt<&TheGame::playerCount>(gameHi + 0x3db8);
         call.leave(v0, gameHi);
         call.leave(v1, playerCount);
@@ -1503,7 +1502,7 @@ player:
     {
         const uint32_t gameHi2 = call.reg(a0) + call.reg(s6);
         const uint32_t playerVehicleAt = gameHi2 + call.reg(v1);
-        // type: v0Value4 TheGame 0x1b0000
+        // type: playerVehicleAt TheGame 0x1b0000
         f[1] = 0xc1a00000u;
         const uint32_t playerVehicles = element<&TheGame::playerVehicles>(playerVehicleAt + 0x28b0);
         f[0] = as<Vehicle>(playerVehicles)->positionWord8;
@@ -1638,7 +1637,6 @@ nextPlayer:
     {
         const uint32_t gameHi3 = call.reg(a0) + call.reg(s6);
         const uint32_t playerPlusOne = index + 1;
-        // type: v1Value4 TheGame 0x1b0000
         const uint32_t playerCount2 = fieldAt<&TheGame::playerCount>(gameHi3 + 0x3db8);
         playersLeft = static_cast<int64_t>(wide(playerPlusOne)) < static_cast<int64_t>(wide(playerCount2));
         const uint32_t nextOffset = playerPlusOne << 2;
@@ -1655,7 +1653,6 @@ nextPlayer:
 aiCars:
     {
         const uint32_t gameHi4 = call.reg(a0) + 0x1b0000u;
-        // type: v0Value9 TheGame 0x1b0000
         activeAiCount = fieldAt<&TheGame::activeAiCount>(gameHi4 + 0x3dcc);
         call.leave(v0, gameHi4);
         call.leave(v1, activeAiCount);
@@ -1670,7 +1667,7 @@ aiCar:
     {
         const uint32_t gameHi5 = call.reg(a0) + call.reg(s6);
         const uint32_t aiVehicleAt = gameHi5 + call.reg(v1);
-        // type: v0Value11 TheGame 0x1b0000
+        // type: aiVehicleAt TheGame 0x1b0000
         f[1] = 0xc1a00000u;
         const uint32_t aiVehicles = element<&TheGame::aiVehicles>(aiVehicleAt + 0x28c0);
         f[0] = as<Vehicle>(aiVehicles)->positionWord8;
@@ -1793,7 +1790,6 @@ nextAiCar:
     {
         const uint32_t gameHi6 = call.reg(a0) + call.reg(s6);
         const uint32_t nextAi = index + 1;
-        // type: v1Value8 TheGame 0x1b0000
         const uint32_t activeAiCount2 = fieldAt<&TheGame::activeAiCount>(gameHi6 + 0x3dcc);
         aiLeft = static_cast<int64_t>(wide(nextAi)) < static_cast<int64_t>(wide(activeAiCount2));
         const uint32_t nextOffset2 = nextAi << 2;

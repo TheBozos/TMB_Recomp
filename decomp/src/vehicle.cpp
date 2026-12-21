@@ -2006,6 +2006,7 @@ TMB_ROUTINE(0x1af338, "vehicleUpdateTurbos__7Vehicle", calls, none)
         kKilled = 0x1af438, kSwitched = 0x1af460
     };
     constexpr uint32_t kMinSpeed = 0x3e083127 /* 0.133f */, kOne = 0x3f800000, kTurboFx = 0x27, kNone = 0xffffffff;
+    uint32_t switchSlotsSaved = call.reg(s6); // what s6 holds (a resume re-enters here)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t kNoneSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t id = call.reg(s2); // what s2 holds (a resume re-enters here)
@@ -2040,10 +2041,6 @@ TMB_ROUTINE(0x1af338, "vehicleUpdateTurbos__7Vehicle", calls, none)
             const uint32_t turboMatrices = vehicle + 0x2c50;
             const uint32_t turboOffsets = vehicle + 0x2cd0;
             const uint32_t fxIds = vehicle + 0x2cf0;
-            // type: s2Value Vehicle 0x2cf0
-            // type: s6Value Vehicle 0x203c
-            // type: s4Value Vehicle 0x2cd0
-            // type: s5Value Vehicle 0x2c50
             as<VehicleVehicleUpdateTurbosFrame>(call.sp())->matrixPtr = matrixPtr;
             const uint32_t padDriveByte3 = as<Vehicle>(vehicle)->padDriveByte3;
             call.leave(v0, matrixPtr);
@@ -2058,6 +2055,7 @@ TMB_ROUTINE(0x1af338, "vehicleUpdateTurbos__7Vehicle", calls, none)
             call.leave(s5, turboMatrices);
             matrix = call.reg(s5);
             call.leave(s6, switchSlots);
+            switchSlotsSaved = call.reg(s6);
             call.leave(s7, 0);
             call.leave(fp, 0);
         }
@@ -2087,7 +2085,7 @@ turbo:
             call.leave(a0, turboFx);
             call.leave(s1, kNone);
             kNoneSaved = call.reg(s1);
-            call.leave(v0, call.reg(s6) + call.reg(s7));
+            call.leave(v0, switchSlotsSaved + call.reg(s7));
             if (wide(turboFx) == call.reg64(s1))
                 goto switchOff;
             if (call.callGuest(8, kKillFx, kKilled))
@@ -2131,7 +2129,7 @@ switchOn:
     goto setSwitch;
 killed:
     element<&Vehicle::turboFx>(id) = kNoneSaved;
-    call.leave(v0, call.reg(s6) + call.reg(s7));
+    call.leave(v0, switchSlotsSaved + call.reg(s7));
 switchOff:
     call.leave(a0, call.read<uint32_t>(call.reg(v0)));
     if (call.reg64(a0) == 0)
@@ -2907,7 +2905,6 @@ messaged:
     {
         const uint32_t game2 = sdata->game;
         const uint32_t aliveCountBase = game2 + call.reg(s0);
-        // type: v0Value2 TheGame 0x1b0000
         const uint32_t aliveAiCount = fieldAt<&TheGame::aliveAiCount>(aliveCountBase + 0x3dd0);
         const uint32_t fewAlive = static_cast<int64_t>(wide(aliveAiCount)) < 2;
         call.leave(v0, aliveCountBase);
@@ -3080,7 +3077,6 @@ rightOff:
         {
             const uint32_t game = sdata->game;
             const uint32_t gameModeBase = game + 0x1a8000u;
-            // type: a0Value2 TheGame 0x1a8000
             gameMode = fieldAt<&TheGame::gameMode>(gameModeBase + 0x6650);
             call.leave(v0, 0x23);
             call.leave(v1, gameMode);
@@ -9122,7 +9118,6 @@ debrisBlown:
     {
         const uint32_t game4 = sdata->game;
         bossBase = game4 + 0x1a8000u;
-        // type: v1Value4 TheGame 0x1a8000
         shieldHits = element<&TheGame::finalBoss>(bossBase + 0x3420).shieldHits;
         call.leave(v0, game4);
         call.leave(v1, bossBase);
@@ -13049,7 +13044,6 @@ creditAttacker:
         {
             const uint32_t slotOffset = call.reg(s1) << 3;
             const uint32_t gameHigh = game9 + 0x1a8000u;
-            // type: v0Value22 TheGame 0x1a8000
             const uint32_t hudOffset = slotOffset + call.reg(v1);
             const uint32_t hud = gameHigh + hudOffset;
             as<Hud>(hud + 0x3e50)->radarBlinks[0].state = 1u;
@@ -16076,7 +16070,7 @@ shellTable:
             const uint32_t movieOffset = call.reg(a3) << 2;
             const uint32_t nextMovie = call.reg(a3) + 1;
             const uint32_t shellHigh = call.reg(t1) + 0x18000u;
-            // type: v0Value39 ShellInfo 0x18000
+            // type: movieStateAt ShellInfo 0x18000
             moreMovies = static_cast<int64_t>(wide(nextMovie)) < 14;
             const uint32_t movieStateAt = shellHigh + movieOffset;
             element<&ShellInfo::storyMovie1State>(movieStateAt + 0x2220) = 0;
@@ -18477,7 +18471,6 @@ L1a5e54:
     {
         {
             const uint32_t gameModeBase = call.reg(a1) + 0x1a8000u;
-            // type: v0Value3 TheGame 0x1a8000
             gameMode = fieldAt<&TheGame::gameMode>(gameModeBase + 0x6650);
             call.leave(v0, 4);
             call.leave(v1, 1);
@@ -19282,7 +19275,6 @@ L1a6da8:
         f[17] = suspTravelMax15;
         f[15] = 0x3f400000u;
         const uint32_t gameModeBase2 = game + 0x1a8000u;
-        // type: v1Value TheGame 0x1a8000
         pitchDeadZoneBase15 = 0x3a03126fu; // 0.0005f
         f[16] = pitchDeadZoneBase15;
         pitchRateBase13 = 0x3ca3d70au; // 0.02f
@@ -19596,7 +19588,6 @@ L1a725c:
     {
         const uint32_t game2 = sdata->game;
         const uint32_t gameModeBase3 = game2 + 0x1a8000u;
-        // type: a0Value3 TheGame 0x1a8000
         gameMode3 = fieldAt<&TheGame::gameMode>(gameModeBase3 + 0x6650);
         call.leave64(v0, 0x1a8000ull);
         call.leave(v1, gameMode3);

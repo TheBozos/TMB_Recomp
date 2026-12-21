@@ -778,7 +778,6 @@ TMB_ROUTINE(0x111a70, "TakeHit__9FinalBossP8_fvectorii", calls, none)
                 {
                     const uint32_t hitInfoOffset = kHitInfo;
                     const uint32_t hitInfoAt = call.reg(v0) + hitInfoOffset;
-                    // type: v0Value TheGame 0x150560
                     const uint32_t hitInfoFrom = fieldAt<&TheGame::hitInfoFrom>(hitInfoAt);
                     call.leave(v0, hitInfoAt);
                     call.leave(v1, hitInfoOffset);
@@ -936,7 +935,6 @@ TMB_ROUTINE(0x111a70, "TakeHit__9FinalBossP8_fvectorii", calls, none)
     {
         const uint32_t hitInfoOffset2 = kHitInfo;
         const uint32_t hitInfoAt2 = call.reg(v1) + hitInfoOffset2;
-        // type: v0Value3 TheGame 0x150560
         const uint32_t hitInfoFrom2 = fieldAt<&TheGame::hitInfoFrom>(hitInfoAt2);
         call.leave(v0, hitInfoAt2);
         call.leave(a0, hitInfoFrom2);
@@ -2631,7 +2629,6 @@ afterRegisterFodderLock:
     {
         const uint32_t game3 = sdata->game;
         const uint32_t gameModeBase = game3 + 0x1a8000u;
-        // type: v1Value3 TheGame 0x1a8000
         gameMode = fieldAt<&TheGame::gameMode>(gameModeBase + 0x6650);
         call.leave64(v0, 0x1a8000ull);
         call.leave(v1, gameModeBase);
@@ -2673,7 +2670,6 @@ afterInitHelicopterSound:
     {
         const uint32_t game4 = sdata->game;
         const uint32_t difficultyBase = game4 + 0x1a8000u;
-        // type: v1Value4 TheGame 0x1a8000
         difficulty = fieldAt<&TheGame::difficulty>(difficultyBase + 0x6654);
         const uint32_t isEasy = static_cast<int64_t>(wide(difficulty)) < 2;
         call.leave(v0, isEasy);
@@ -2917,6 +2913,7 @@ TMB_ROUTINE(0x10f7c0, "UpdateBoss__9FinalBoss", calls, none)
     {
         kAiInit = 0x1000c0, kAiSetAggressiveness = 0x1010b8, kUpdateRot = 0x111340, kUpdateTrans = 0x111550, kGetClosestPlayer = 0x1117c0, kGetNextAttractPt = 0x111870, kGetHeading = 0x111a18, kUpdateDeath = 0x111c50, kCheckCollision = 0x111f80, kDriverSetDrivingMode = 0x128520, kGetVehicleFromName = 0x130e48, kAddRadarSignal = 0x1402a0, kPlayTankerHornSound = 0x171c90, kPlayCreakySound = 0x171c98, kPlayRicoOpenSound = 0x171dc8, kPlayRicoReloadSound = 0x171ec8, kUpdateBossSound = 0x171f50, kUpdateHelicopterSound = 0x178848, kPlayHelicopterMachineGunSound = 0x17d728, kVehicleEnable = 0x1a3b98, kCreateStaticWeapon = 0x1b7590, kAnimationStart = 0x1bde30, kAnimationStartReverse = 0x1bdee0, kAnimationPause = 0x1be190, kAnimationSetToBeginning = 0x1be3c8, kAnimationIsRunning = 0x1be660, kBoundFAngle = 0x1bffc8, kTransform1da298 = 0x1da298, kMathfAddVector = 0x1daef0, kMathfCopyVector = 0x1daf88, kMathfManhatDist2D = 0x1dbbf0, kMathfRotationFromPointToPoint = 0x1dbd58, kMathfSetFVector = 0x1dc008, kMathfRand = 0x1dc248, kParticleCreateFx = 0x1e6610, kParticleKillFx = 0x1e70b0, kPlightSetPosition = 0x1eb180, kSmoothEasyIn = 0x1ee1c8, kSmoothEasyInAngle = 0x1ee258, kAfterMathfCopyVector = 0x10f800, kAfterUpdateDeath = 0x10f814, kAfterGetClosestPlayer = 0x10f824, kAfterGetHeading1 = 0x10f878, kAfterBoundFAngle1 = 0x10f894, kAfterSmoothEasyIn1 = 0x10f8b4, kAfterSmoothEasyInAngle1 = 0x10f8d0, kAfterMathfManhatDist2D1 = 0x10f8e4, kAfterGetNextAttractPt = 0x10f90c, kAfterSmoothEasyIn2 = 0x10f964, kAfterSmoothEasyIn3 = 0x10f980, kAfterUpdateRot1 = 0x10f9b8, kAfterGetHeading2 = 0x10f9dc, kAfterBoundFAngle2 = 0x10f9fc, kAfterSmoothEasyIn4 = 0x10fa1c, kAfterSmoothEasyInAngle2 = 0x10fa38, kAfterUpdateRot2 = 0x10fa4c, kAfterSmoothEasyIn5 = 0x10fa80, kAfterUpdateTrans1 = 0x10fa8c, kAfterMathfRand1 = 0x10fadc, kAfterGetHeading3 = 0x10fb64, kAfterBoundFAngle3 = 0x10fb84, kAfterSmoothEasyIn6 = 0x10fba4, kAfterSmoothEasyInAngle3 = 0x10fbc0, kAfterUpdateRot3 = 0x10fbd4, kAfterSmoothEasyIn7 = 0x10fbe8, kAfterUpdateTrans2 = 0x10fbf4, kAfterGetHeading4 = 0x10fc40, kAfterBoundFAngle4 = 0x10fc5c, kAfterSmoothEasyIn8 = 0x10fc7c, kAfterSmoothEasyInAngle4 = 0x10fc9c, kAfterBoundFAngle5 = 0x10fcb4, kAfterMathfManhatDist2D2 = 0x10fd00, kAfterAnimationStart1 = 0x10fd38, kAfterPlayRicoOpenSound = 0x10fd4c, kAfterPlayRicoReloadSound = 0x10fd5c, kAfterSmoothEasyIn9 = 0x10fd98, kAfterAnimationIsRunning = 0x10fda4, kAfterAnimationStart2 = 0x10fdcc, kAfterSmoothEasyIn10 = 0x10fe00, kAfterSmoothEasyIn11 = 0x10fe24, kAfterMathfRand2 = 0x10fe48, kAfterMathfRand3 = 0x10fe5c, kAfterMathfSetFVector1 = 0x10fe80, kAfterMathfSetFVector2 = 0x10fea8, kAfterTransform1 = 0x10febc, kAfterMathfAddVector1 = 0x10fed0, kAfterMathfRotationFromPointToPoint1 = 0x10fee8, kAfterCreateStaticWeapon1 = 0x10ff30, kAfterUpdateRot4 = 0x10ff48, kAfterUpdateTrans3 = 0x10ff50, kAfterMathfRotationFromPointToPoint2 = 0x10ff70, kAfterBoundFAngle6 = 0x10ffac, kAfterSmoothEasyIn12 = 0x10ffcc, kAfterSmoothEasyInAngle5 = 0x10ffe8, kAfterSmoothEasyInAngle6 = 0x110004, kAfterUpdateRot5 = 0x110018, kAfterSmoothEasyIn13 = 0x110030, kAfterUpdateTrans4 = 0x11003c, kAfterSmoothEasyIn14 = 0x110070, kAfterAnimationStart3 = 0x1100d8, kAfterFrontGun1 = 0x110114, kAfterMathfAddVector2 = 0x110128, kAfterCreateStaticWeapon2 = 0x11016c, kAfterPlayHelicopterMachineGunSound1 = 0x110174, kAfterMathfRand4 = 0x11018c, kAfterRicoLauncher1 = 0x1101b0, kAfterMathfAddVector3 = 0x1101c4, kAfterCreateStaticWeapon3 = 0x110208, kAfterAnimationSetToBeginning1 = 0x11021c, kAfterAnimationSetToBeginning2 = 0x110230, kAfterAnimationSetToBeginning3 = 0x110268, kAfterAnimationPause = 0x110270, kAfterAnimationStartReverse = 0x11027c, kAfterGetVehicleFromName1 = 0x110298, kAfterAiInit1 = 0x1102a8, kAfterAiSetAggressiveness1 = 0x1102b4, kAfterVehicleEnable1 = 0x1102c0, kAfterDriverSetDrivingMode1 = 0x1102cc, kAfterPlayTankerHornSound = 0x1102d8, kAfterMathfManhatDist2D3 = 0x1102f0, kAfterUpdateRot6 = 0x110328, kAfterSmoothEasyIn15 = 0x11033c, kAfterUpdateTrans5 = 0x110348, kAfterMathfRand5 = 0x110374, kAfterMathfRand6 = 0x110384, kAfterMathfSetFVector3 = 0x1103a8, kAfterMathfSetFVector4 = 0x1103d0, kAfterTransform2 = 0x1103e4, kAfterMathfAddVector4 = 0x1103f8, kAfterMathfRotationFromPointToPoint3 = 0x110414, kAfterCreateStaticWeapon4 = 0x110458, kAfterMathfRand7 = 0x110474, kAfterMathfRand8 = 0x110484, kAfterMathfSetFVector5 = 0x1104a8, kAfterMathfSetFVector6 = 0x1104d0, kAfterTransform3 = 0x1104e4, kAfterMathfAddVector5 = 0x1104f8, kAfterMathfRotationFromPointToPoint4 = 0x110514, kAfterCreateStaticWeapon5 = 0x110558, kAfterPlayCreakySound = 0x110588, kAfterMathfRand9 = 0x11059c, kAfterMathfRand10 = 0x1105ec, kAfterMathfRotationFromPointToPoint5 = 0x110660, kAfterBoundFAngle7 = 0x11067c, kAfterSmoothEasyIn16 = 0x11069c, kAfterSmoothEasyInAngle7 = 0x1106bc, kAfterBoundFAngle8 = 0x1106d4, kAfterSmoothEasyIn17 = 0x110748, kAfterSmoothEasyIn18 = 0x110780, kAfterSmoothEasyIn19 = 0x1107a0, kAfterUpdateRot7 = 0x1107b4, kAfterUpdateTrans6 = 0x1107bc, kAfterMathfRotationFromPointToPoint6 = 0x110824, kAfterAnimationStart4 = 0x110844, kAfterFrontGun2 = 0x110880, kAfterMathfAddVector6 = 0x110894, kAfterCreateStaticWeapon6 = 0x1108d8, kAfterPlayHelicopterMachineGunSound2 = 0x1108e0, kAfterMathfRand11 = 0x1108f8, kAfterRicoLauncher2 = 0x11091c, kAfterMathfAddVector7 = 0x110930, kAfterCreateStaticWeapon7 = 0x110974, kAfterMathfRand12 = 0x110998, kAfterMathfRand13 = 0x1109ac, kAfterMathfSetFVector7 = 0x1109d0, kAfterMathfSetFVector8 = 0x1109f8, kAfterTransform4 = 0x110a0c, kAfterMathfAddVector8 = 0x110a20, kAfterMathfRand14 = 0x110a68, kAfterMathfRand15 = 0x110a7c, kAfterMathfSetFVector9 = 0x110aa0, kAfterMathfSetFVector10 = 0x110ac8, kAfterTransform5 = 0x110adc, kAfterMathfAddVector9 = 0x110af0, kAfterCreateStaticWeapon8 = 0x110b34, kAfterAnimationSetToBeginning4 = 0x110b4c, kAfterMathfManhatDist2D4 = 0x110b70, kAfterAnimationSetToBeginning5 = 0x110bb8, kAfterMathfRotationFromPointToPoint7 = 0x110bd8, kAfterBoundFAngle9 = 0x110c10, kAfterSmoothEasyIn20 = 0x110c30, kAfterSmoothEasyInAngle8 = 0x110c50, kAfterBoundFAngle10 = 0x110c68, kAfterSmoothEasyIn21 = 0x110cdc, kAfterSmoothEasyIn22 = 0x110cf8, kAfterSmoothEasyIn23 = 0x110d20, kAfterSmoothEasyIn24 = 0x110d3c, kAfterMathfRotationFromPointToPoint8 = 0x110d60, kAfterMathfRand16 = 0x110d78, kAfterRicoLauncher3 = 0x110d9c, kAfterMathfAddVector10 = 0x110db0, kAfterCreateStaticWeapon9 = 0x110df4, kAfterMathfRand17 = 0x110e18, kAfterMathfRand18 = 0x110e2c, kAfterMathfSetFVector11 = 0x110e50, kAfterMathfSetFVector12 = 0x110e78, kAfterTransform6 = 0x110e8c, kAfterMathfAddVector11 = 0x110ea0, kAfterCreateStaticWeapon10 = 0x110ee4, kAfterMathfRand19 = 0x110f00, kAfterMathfRand20 = 0x110f14, kAfterMathfSetFVector13 = 0x110f38, kAfterMathfSetFVector14 = 0x110f60, kAfterTransform7 = 0x110f74, kAfterMathfAddVector12 = 0x110f88, kAfterCreateStaticWeapon11 = 0x110fcc, kAfterUpdateRot8 = 0x110fd8, kAfterUpdateTrans7 = 0x110fe8, kAfterMathfManhatDist2D5 = 0x11102c, kAfterMathfManhatDist2D6 = 0x111068, kAfterUpdateRot9 = 0x1110a4, kAfterSmoothEasyIn25 = 0x1110b8, kAfterUpdateTrans8 = 0x1110c4, kAfterParticleKillFx = 0x1110f8, kAfterTransform8 = 0x11112c, kAfterMathfAddVector13 = 0x111140, kAfterCheckCollision = 0x11118c, kAfterAddRadarSignal = 0x1111e0, kAfterUpdateHelicopterSound = 0x111218, kAfterUpdateBossSound = 0x11123c, kAfterGetVehicleFromName2 = 0x11124c, kAfterParticleCreateFx = 0x111294, kAfterAiInit2 = 0x1112a4, kAfterAiSetAggressiveness2 = 0x1112b0, kAfterVehicleEnable2 = 0x1112bc, kAfterDriverSetDrivingMode2 = 0x1112c8, kAfterPlightSetPosition = 0x1112e0, kRepeat1111c0 = 0x1111c0
     };
+    uint32_t gameHighSavedSaved = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t finalBossSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -5755,7 +5752,6 @@ common:
     {
         const uint32_t cs40 = as<FinalBoss>(finalBossSaved)->cs;
         gameHigh = call.reg(a0) + 0x150000u;
-        // type: a1Value34 TheGame 0x150000
         viewCount = element<&TheGame::camera>(gameHigh - 0x3f30).viewCount;
         const uint32_t cs40Plus16 = cs40 + 0x10;
         call.leave(v0, viewCount);
@@ -5772,6 +5768,7 @@ common:
             call.leave64(v0, 0x1abe50ull);
             call.leave(s0, hudAt);
             call.leave64(s4, gameHighSaved);
+            gameHighSavedSaved = call.reg(s4);
         }
         while (true)
         {
@@ -5792,7 +5789,7 @@ common:
         afterAddRadarSignal:
             // type: s4 TheGame 0x150000
             {
-                const uint32_t viewCount2 = element<&TheGame::camera>(call.reg(s4) - 0x3f30).viewCount;
+                const uint32_t viewCount2 = element<&TheGame::camera>(gameHighSavedSaved - 0x3f30).viewCount;
                 moreViews = static_cast<int64_t>(call.reg64(s3)) < static_cast<int64_t>(wide(viewCount2));
                 const uint32_t nextHudAt = call.reg(s0) + 0xa00;
                 call.leave(v0, moreViews);

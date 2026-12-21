@@ -1437,9 +1437,7 @@ afterVehicleInit:
         as<Vehicle>(self)->fullCollisionTest = 0;
         const uint32_t attractGroups = game + 0x1591b0u;
         as<Vehicle>(self)->lightState = 0;
-        // type: a0Value2 TheGame 0x1591b0
         pointCount = call.read<uint32_t>(attractGroups + 0x248);
-        // type: v1Value TheGame 0x1b0000
         fodderCount = fieldAt<&TheGame::fodderCount>(gameHi + 0x3dc8);
         morePoints = static_cast<int64_t>(wide(fodderCount)) < static_cast<int64_t>(wide(pointCount));
         call.leave(v0, morePoints);

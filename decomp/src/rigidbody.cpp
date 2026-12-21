@@ -967,6 +967,7 @@ TMB_ROUTINE(0x1edf78, "computeAuxiliarys__9RigidBody", calls, none)
     };
     constexpr uint32_t kScaled = 0x1edfbc, kRow = 0x1edfc8, kColumn = 0x1edfe0, kMultiplied = 0x1ee020,
                        kTurned = 0x1ee030;
+    uint32_t frameMatrixAtSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -992,6 +993,7 @@ TMB_ROUTINE(0x1edf78, "computeAuxiliarys__9RigidBody", calls, none)
                 call.leave(a1, momentumAt);
                 call.leave64(s0, bodyArg);
                 call.leave(s1, frameMatrixAt);
+                frameMatrixAtSaved = call.reg(s1);
                 call.leave(s2, inverseInertiaAt);
                 call.leave(s3, angularMomentumAt);
                 call.leave(s4, angularVelocityAt);
@@ -1021,7 +1023,7 @@ row:
         call.leave(v0, (i << 4) + call.sp());
         call.leave(a1, call.reg(v1) + self);
         call.leave(a2, i + 1);
-        call.leave(v1, call.reg(s1) + call.reg(v1));
+        call.leave(v1, frameMatrixAtSaved + call.reg(v1));
         call.leave(a0, 2);
     }
 column:

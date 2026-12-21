@@ -481,6 +481,8 @@ TMB_ROUTINE(0x1f91e8, "texmParticleTexture__FiP6QwDataT1", calls, v0)
     };
     constexpr uint32_t kFindVramSpace = 0x1f98e8;
     constexpr uint32_t kFound = 0x1f92a8;
+    uint32_t headerAtSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
+    uint32_t tex0ArgSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t texInfoSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t qwData = call.reg(s2); // what s2 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x50, {{ra, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}}); };
@@ -509,6 +511,7 @@ TMB_ROUTINE(0x1f91e8, "texmParticleTexture__FiP6QwDataT1", calls, v0)
             call.leave64(a3, texArg);
             call.leave64(s2, tagArg);
             call.leave64(s3, tex0Arg);
+            tex0ArgSaved = call.reg(s3);
         }
     }
     if (wide(isBelow1000) == 0)
@@ -521,10 +524,10 @@ TMB_ROUTINE(0x1f91e8, "texmParticleTexture__FiP6QwDataT1", calls, v0)
     {
         const uint32_t word = sdata->displayBuffer | 0x28128000u;
         call.leave(a0, 2);
-        as<QwData>(call.reg(s3))->word1 = 2;
+        as<QwData>(tex0ArgSaved)->word1 = 2;
         call.leave(v0, 0);
         call.leave(v1, word);
-        as<QwData>(call.reg(s3))->word0 = word;
+        as<QwData>(tex0ArgSaved)->word0 = word;
         return finish();
     }
     {
@@ -546,6 +549,7 @@ TMB_ROUTINE(0x1f91e8, "texmParticleTexture__FiP6QwDataT1", calls, v0)
                 call.leave(a0, vramWordCopy);
                 call.leave(s0, texInfo);
                 call.leave(s1, headerAt);
+                headerAtSaved = call.reg(s1);
             }
         }
         const uint32_t base = call.read<uint32_t>(uploadPacketPlus32 + 0x14) & 0x3fff;
@@ -554,9 +558,9 @@ TMB_ROUTINE(0x1f91e8, "texmParticleTexture__FiP6QwDataT1", calls, v0)
         call.leave(v0, 0);
         if (!absent)
         {
-            const uint32_t half = (as<QwData>(call.reg(s3))->half0 & 0xc000u) | base;
+            const uint32_t half = (as<QwData>(tex0ArgSaved)->half0 & 0xc000u) | base;
             call.leave(v1, half);
-            as<QwData>(call.reg(s3))->half0 = static_cast<uint16_t>(half);
+            as<QwData>(tex0ArgSaved)->half0 = static_cast<uint16_t>(half);
             return finish();
         }
         if (call.callGuest(8, kFindVramSpace, kFound, {argIn64(a0, call.reg64(a3))}))
@@ -568,10 +572,10 @@ found:
     {
         // v0 the slot's vram address.
         const uint32_t slot = call.reg(v0);
-        const uint64_t bits = (as<TexRecord>(call.reg(s1) - 0x20)->bitbltbuf & 0xffffc000ffffffffull) |
+        const uint64_t bits = (as<TexRecord>(headerAtSaved - 0x20)->bitbltbuf & 0xffffc000ffffffffull) |
                               (static_cast<uint64_t>(slot & 0x3fff) << 32);
         sdata->nextVramAddr = slot;
-        as<TexRecord>(call.reg(s1) - 0x20)->bitbltbuf = bits;
+        as<TexRecord>(headerAtSaved - 0x20)->bitbltbuf = bits;
         const uint32_t low = call.read<uint16_t>(sym::nextVramAddr) & 0x3fffu;
         call.leave(a2, low);
         const uint32_t marked = (as<TexInfo>(texInfoSaved)->vramWord & 0xffffc000u) | (slot & 0x3fff);
@@ -585,8 +589,8 @@ found:
         as<QwData>(qwData)->word1 = address;
         const uint32_t resident = as<TexInfo>(texInfoSaved)->vramWord | 0x80000000u;
         as<TexInfo>(texInfoSaved)->vramWord = resident;
-        const uint32_t half = (as<QwData>(call.reg(s3))->half0 & 0xc000u) | low;
-        as<QwData>(call.reg(s3))->half0 = static_cast<uint16_t>(half);
+        const uint32_t half = (as<QwData>(tex0ArgSaved)->half0 & 0xc000u) | low;
+        as<QwData>(tex0ArgSaved)->half0 = static_cast<uint16_t>(half);
 
         // The registers the original leaves.
         call.leave(a1, 0x0fffffff);
@@ -635,6 +639,9 @@ TMB_ROUTINE(0x1f8ce0, "texmLoadTexture__FP6QwData", calls, none)
     constexpr uint32_t kAllocated = 0x1f8d28, kBookmark = 0x1f8d38, kFirstRecord = 0x1f8d5c, kRecord = 0x1f8d88,
                        kBin = 0x1f8dc0, kSlot = 0x1f8de0, kOverflowed = 0x1f8e54, kCounted = 0x1f8ecc,
                        kSetUp = 0x1f8f14;
+    uint32_t binOffset = call.reg(s3); // what s3 holds (a resume re-enters here)
+    uint32_t firstTexfileSaved = call.reg(s6); // what s6 holds (a resume re-enters here)
+    uint32_t jBookmarkTableSaved = call.reg(s7); // what s7 holds (a resume re-enters here)
     uint32_t texBinESaved = call.reg(fp); // what fp holds (a resume re-enters here)
     auto *ctx = call.ctx;
     switch (call.from)
@@ -704,7 +711,9 @@ firstRecord:
             call.leave(t1, texBins2);
             call.leave(s4, firstRecordAt);
             call.leave64(s6, firstTexfile);
+            firstTexfileSaved = call.reg(s6);
             call.leave(s7, jBookmarkTable);
+            jBookmarkTableSaved = call.reg(s7);
             call.leave(fp, texBinE);
         }
     }
@@ -724,7 +733,7 @@ record:
         call.leave(s1, 0);
         if (wide(firstRecord2) == 0)
             goto count;
-        count2 = as<texfile>(call.reg(s6))->count;
+        count2 = as<texfile>(firstTexfileSaved)->count;
         call.leave(v0, count2);
         as<TexmLoadTextureFrame>(call.sp())->firstRecord = 0;
         if (static_cast<int64_t>(wide(count2)) <= 0)
@@ -742,13 +751,14 @@ bin:
         call.leave(v1, binEntryAt);
         call.leave(s0, 0);
         call.leave(s3, binOffset8);
+        binOffset = call.reg(s3);
     }
     if (static_cast<int64_t>(wide(texAllBins2)) <= 0)
     {
         {
             const uint32_t nextBin = call.reg(s1) + 1;
             const uint32_t binOffset4 = call.reg(s1) << 2;
-            const uint32_t jBookmarkAt = binOffset4 + call.reg(s7);
+            const uint32_t jBookmarkAt = binOffset4 + jBookmarkTableSaved;
             call.leave(v1, jBookmarkAt);
             call.leave(s2, binOffset4);
             call.leave(s5, nextBin);
@@ -762,10 +772,10 @@ slot:
     {
         // s0 the slot, a0 iBookmark, a2 texBins.
         {
-            const uint32_t jBookmarkAt2 = call.reg(s2) + call.reg(s7);
+            const uint32_t jBookmarkAt2 = call.reg(s2) + jBookmarkTableSaved;
             jBookmark2 = element<&GameBss::jBookmark>(jBookmarkAt2);
             binRow = call.reg(s1) + call.reg(a0);
-            binEntryAt2 = call.reg(s3) + call.reg(a2);
+            binEntryAt2 = binOffset + call.reg(a2);
             call.leave(v0, jBookmarkAt2);
             call.leave(v1, jBookmark2);
             call.leave(a0, binRow);
@@ -809,7 +819,7 @@ slotDone:
     {
         {
             const uint64_t texBinsSaved = call.reg64(t1);
-            const uint32_t binEntryAt3 = call.reg(s3) + static_cast<uint32_t>(texBinsSaved);
+            const uint32_t binEntryAt3 = binOffset + static_cast<uint32_t>(texBinsSaved);
             texAllBins4 = element<&GameData::texAllBins>(binEntryAt3);
             call.leave(v1, binEntryAt3);
             call.leave64(a2, texBinsSaved);
@@ -823,13 +833,13 @@ slotDone:
                 return;
             goto slot;
         }
-        call.leave(v1, call.reg(s2) + call.reg(s7));
+        call.leave(v1, call.reg(s2) + jBookmarkTableSaved);
     }
 binDone:
     {
         call.move(s1, s5);
         element<&GameBss::jBookmark>(call.reg(v1)) = call.reg(s0);
-        count3 = as<texfile>(call.reg(s6))->count;
+        count3 = as<texfile>(firstTexfileSaved)->count;
         const bool more = static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(wide(count3));
         call.leave(v0, more);
         call.move(a2, t1);

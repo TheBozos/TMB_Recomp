@@ -133,6 +133,7 @@ TMB_ROUTINE(0x1202c0, "InitAfter__11DebrisStuff", calls, none)
         kCsCreate = 0x1d4e58, kHierCsAddToCsList = 0x1d4eb8, kRecord = 0x1202f0, kPiece = 0x120300,
         kCreated = 0x120308, kAdded = 0x120314, kRecordSize = 0xb20
     };
+    uint32_t piecesAtSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t word = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t kRecordSizeSaved = call.reg(s4); // what s4 holds (a resume re-enters here)
     R5900Context *ctx = call.ctx;
@@ -146,6 +147,7 @@ TMB_ROUTINE(0x1202c0, "InitAfter__11DebrisStuff", calls, none)
             const uint32_t piecesAt = call.reg(a0) + 0x920;
             call.leave(v1, 0);
             call.leave(s3, piecesAt);
+            piecesAtSaved = call.reg(s3);
             call.leave(s4, recordSize);
         }
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, 0u, kRecordSizeSaved));
@@ -164,7 +166,7 @@ TMB_ROUTINE(0x1202c0, "InitAfter__11DebrisStuff", calls, none)
 record:
     call.leave(s2, call.reg(v1) + 1);
     call.leave(s1, 0x3f);
-    call.leave(s0, call.reg(v0) + call.reg(s3));
+    call.leave(s0, call.reg(v0) + piecesAtSaved);
     word = call.reg(s0);
 piece:
     call.leave(s1, call.reg(s1) - 1);
@@ -502,7 +504,7 @@ nextPiece:
             const uint32_t pieces = element<&Debris::pieces>(call.reg(s3));
             const uint32_t fxBase2 = debris + 0xa20;
             const uint32_t fxAt = fxBase2 + call.reg(fp);
-            // type: s0Value Debris 0xa20
+            // type: fxAt Debris 0xa20
             as<HierCsPool>(pieces)->drawMe = 0;
             fx = element<&Debris::fx>(fxAt);
             const uint64_t pieceOffsetWide = call.reg64(fp);
@@ -678,7 +680,6 @@ checkGround:
     }
     {
         bouncesAt = call.reg(v0) + call.reg(fp);
-        // type: a1Value2 Debris 0xc
         bounces = element<&Debris::bounces>(bouncesAt);
         fewBounces = static_cast<int64_t>(wide(bounces)) < 2;
         f[0] = as<Debris>(self)->velocities[0];
@@ -705,7 +706,7 @@ checkGround:
             f[1] = velocities5 ^ 0x80000000;
             c0_4 = 0x3ecccccdu; // 0.4f
             const uint32_t pieceAt3 = call.reg(s7) + call.reg(s5);
-            // type: v0Value4 Debris 0x920
+            // type: pieceAt3 Debris 0x920
             const uint32_t bounces2 = bounces + 1;
             const uint32_t pieces6 = element<&Debris::pieces>(pieceAt3);
             {
@@ -751,7 +752,7 @@ checkGround:
     {
         {
             const uint32_t pieceAt = call.reg(s7) + call.reg(s5);
-            // type: s0Value2 Debris 0x920
+            // type: pieceAt Debris 0x920
             as<Debris>(self)->velocities[2] = f[20];
             const uint32_t pieces7 = element<&Debris::pieces>(pieceAt);
             f[14] = 0x3d23d70au; // 0.04f
@@ -769,7 +770,7 @@ checkGround:
     }
     {
         const uint32_t pieceAt2 = call.reg(s7) + call.reg(s5);
-        // type: s0Value3 Debris 0x920
+        // type: pieceAt2 Debris 0x920
         as<Debris>(self)->spins[0] = f[20];
         as<Debris>(self)->spins[1] = f[20];
         as<Debris>(self)->spins[2] = f[20];
@@ -1204,7 +1205,6 @@ useDebris:
         const uint32_t fxBase = as<DebrisStuffBlowDebrisFrame>(call.sp())->fxBase;
         const uint32_t debris18 = self + call.reg(v1);
         const uint32_t fxAt = call.reg(v1) + fxBase;
-        // type: s0Value Debris 0xa20
         // type: debris18 Debris
         as<Debris>(debris18)->gravity = f[15];
         as<Debris>(debris18)->inUse = 1u;
@@ -1400,7 +1400,7 @@ checkOpcode:
         f[21] = 0x3d4ccccdu; // 0.05f
         const uint32_t pieceAt = piecesBase + pieceSlotOffset;
         f[20] = 0x3e99999au; // 0.3f
-        // type: s0Value4 Debris 0x920
+        // type: pieceAt Debris 0x920
         const uint32_t pieces2 = element<&Debris::pieces>(pieceAt);
         call.leave(v1, pieceOffset);
         call.leave(a0, pieces2);
@@ -1524,7 +1524,7 @@ checkOpcode4:
             const uint32_t pieceSlotOffset5 = pieceOffset5 + call.reg(s2);
             f[21] = 0x3e99999au; // 0.3f
             const uint32_t pieceAt4 = call.reg(a0) + pieceSlotOffset5;
-            // type: s1Value3 Debris 0x920
+            // type: pieceAt4 Debris 0x920
             const uint32_t pieces6 = element<&Debris::pieces>(pieceAt4);
             call.leave(v0, pieceIndex3);
             call.leave(a0, pieces6);
@@ -1656,7 +1656,7 @@ checkOpcode4:
         f[22] = 0x3e99999au; // 0.3f
         const uint32_t pieceSlotOffset2 = pieceOffset6 + call.reg(s1);
         const uint32_t pieceAt2 = call.reg(a0) + pieceSlotOffset2;
-        // type: s0Value6 Debris 0x920
+        // type: pieceAt2 Debris 0x920
         const uint32_t pieces10 = element<&Debris::pieces>(pieceAt2);
         call.leave(a0, pieces10);
         call.leave64(a1, node);
@@ -1803,7 +1803,7 @@ afterTransform5:
         const uint32_t rot4 = as<DebrisStuffBlowDebrisFrame>(call.sp())->rot;
         const uint32_t pieceSlotOffset3 = pieceOffset2 + call.reg(s0);
         const uint32_t pieceAt3 = call.reg(s2) + pieceSlotOffset3;
-        // type: s0Value8 Debris 0x920
+        // type: pieceAt3 Debris 0x920
         const uint32_t pieces11 = element<&Debris::pieces>(pieceAt3);
         const uint32_t destination2 = pieces11 + 0x60;
         call.leave(v0, pieceOffset2);
@@ -1830,7 +1830,7 @@ createFx:
             f[12] = f[26];
             const uint32_t pieceSlotOffset4 = pieceOffset7 + call.reg(s1);
             const uint32_t pieceAt5 = piecesBase2 + pieceSlotOffset4;
-            // type: v0Value17 Debris 0x920
+            // type: pieceAt5 Debris 0x920
             const uint32_t pieces12 = element<&Debris::pieces>(pieceAt5);
             const uint32_t pieces12Plus32 = pieces12 + 0x20;
             const uint32_t pieces12Plus16 = pieces12 + 0x10;
@@ -1848,7 +1848,7 @@ createFx:
         {
             const uint32_t fxBase2 = as<DebrisStuffBlowDebrisFrame>(call.sp())->fxBase;
             const uint32_t fxAt2 = fxBase2 + call.reg(s0);
-            // type: s0Value10 Debris 0xa20
+            // type: fxAt2 Debris 0xa20
             element<&Debris::fx>(fxAt2) = call.reg(v0);
             const uint64_t index = call.reg64(v0);
             call.leave64(a0, index);

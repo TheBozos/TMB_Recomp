@@ -592,6 +592,7 @@ TMB_ROUTINE(0x15ad58, "configPointCloud__11RigidDebrisiffff", calls, none)
     using namespace drr_r;
     constexpr uint32_t kMassScale = 0xc200ae14 /* -32.17f */, kMassScale2 = 0x3ff33333 /* 1.9f */;
     constexpr uint32_t kBlocked = 0x15ada4, kReset = 0x15adac, kLoop = 0x15adc0;
+    uint32_t countCopySaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -627,6 +628,7 @@ TMB_ROUTINE(0x15ad58, "configPointCloud__11RigidDebrisiffff", calls, none)
                 call.leave(s0, rigidDebrisPlus32);
                 call.leave64(s1, selfCopy);
                 call.leave64(s2, countCopy);
+                countCopySaved = call.reg(s2);
             }
         }
         if (call.callGuest(8, drr_kInitBlock, kBlocked))
@@ -639,7 +641,7 @@ TMB_ROUTINE(0x15ad58, "configPointCloud__11RigidDebrisiffff", calls, none)
     case kReset:
     {
         const uint32_t debris = self;
-        as<RigidDebris>(debris)->pointCount = call.reg(s2);
+        as<RigidDebris>(debris)->pointCount = countCopySaved;
         call.leave(a1, 0);
         if (static_cast<int64_t>(call.reg64(s2)) <= 0)
             return finish();
@@ -2153,8 +2155,7 @@ clearFlags:
     {
         const uint32_t pointFlagsAt = rigidDebrisSaved + 0x178;
         const uint32_t contactFlagsAt = rigidDebrisSaved + 0x1aa;
-        // type: a2Value RigidDebris 0x178
-        // type: a1Value2 RigidDebris 0x1aa
+        // type: contactFlagAt RigidDebris 0x1aa
         const uint32_t pointFlagAt = pointFlagsAt + call.reg(a0);
         call.leave(v0, pointFlagAt);
         call.leave(a1, contactFlagsAt);

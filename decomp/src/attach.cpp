@@ -144,6 +144,7 @@ TMB_ROUTINE(0x108350, "attachInit__7Vehicle", calls, none)
     {
         kSetFVector = 0x1dc008, kTire = 0x108388, kSet = 0x1083a0, kClear = 0x1083b8, kTireSize = 0xf0
     };
+    uint32_t wordsEndSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t record = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
@@ -166,6 +167,7 @@ TMB_ROUTINE(0x108350, "attachInit__7Vehicle", calls, none)
                 call.leave(s1, 3);
                 call.leave64(s2, vehicleSaved);
                 call.leave(s3, wordsEnd);
+                wordsEndSaved = call.reg(s3);
             }
         }
         break;
@@ -198,7 +200,7 @@ set:
         goto tire;
     }
     as<Vehicle>(self)->shadowCs = 0;
-    call.leave(v0, call.reg(s3) + 0x88);
+    call.leave(v0, wordsEndSaved + 0x88);
     call.leave(s1, 0x22);
 clear:
     for (;;)
@@ -402,7 +404,7 @@ TMB_ROUTINE(0x108998, "attachAddTurbo__7VehicleP9_hierhead", calls, none)
         slot = 0 < wide(turboSwitch);
         const uint32_t slotOffset = slot << 2;
         const uint32_t turboSwitchAt = turboSwitchBase + slotOffset;
-        // type: v1Value2 Vehicle 0x203c
+        // type: turboSwitchAt Vehicle 0x203c
         element<&Vehicle::turboSwitch>(turboSwitchAt) = call.reg(a1);
         const uint32_t word = as<hierhead>(children)->word;
         childOpcode = wide(word) & 0x3full;

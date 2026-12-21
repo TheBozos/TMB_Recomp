@@ -256,7 +256,6 @@ vehicleReady:
     }
     {
         const uint32_t levelPage = call.reg(v1) + call.reg(v0);
-        // type: v0Value4 TheGame 0x1b0000
         level = fieldAt<&TheGame::level>(levelPage + 0x3db0);
         levelBelow2 = static_cast<int64_t>(wide(level)) < 2;
         call.leave(v0, levelBelow2);
@@ -1854,7 +1853,6 @@ view3:
         {
             {
                 const uint32_t gameModePage = game2 + 0x1a8000u;
-                // type: v0Value35 TheGame 0x1a8000
                 const uint32_t gameMode = fieldAt<&TheGame::gameMode>(gameModePage + 0x6650);
                 gameModeBelow4 = static_cast<int64_t>(wide(gameMode)) < 4;
                 call.leave(v0, 0x1b0000);
@@ -1864,7 +1862,6 @@ view3:
                 goto checkPause;
             {
                 const uint32_t playerCountPage2 = call.reg(a0) + call.reg(v0);
-                // type: v0Value36 TheGame 0x1b0000
                 const uint32_t playerCount2 = fieldAt<&TheGame::playerCount>(playerCountPage2 + 0x3db8);
                 fewerThan3Players2 = static_cast<int64_t>(wide(playerCount2)) < 3;
                 call.leave(v0, 0x1b0000);

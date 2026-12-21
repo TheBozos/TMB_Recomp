@@ -181,6 +181,7 @@ TMB_ROUTINE(0x1d1c98, "hdPop__FP8_hdstackPP9_hierhead", calls, v0)
         kFrom = 0x1d1ce0, kTo = 0x1d1cec
     };
     constexpr uint32_t kFrame = 0x30;
+    uint32_t topEntrySaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t hdstack = call.reg(s1); // what s1 holds (a resume re-enters here)
     const auto finish = [&](uint32_t index) {
         call.leave(a2, index);
@@ -205,6 +206,7 @@ TMB_ROUTINE(0x1d1c98, "hdPop__FP8_hdstackPP9_hierhead", calls, v0)
             call.leave(v1, indexOffset);
             call.leave64(a3, head);
             call.leave(s0, topEntry);
+            topEntrySaved = call.reg(s0);
             call.leave64(s1, out2);
         }
         if (static_cast<int32_t>(index) <= 0)
@@ -212,7 +214,7 @@ TMB_ROUTINE(0x1d1c98, "hdPop__FP8_hdstackPP9_hierhead", calls, v0)
             sdata->hdStackIdx_4fbee0 = 0xffffffffu;
             return finish(0xffffffffu);
         }
-        const uint32_t entry = call.reg(s0);
+        const uint32_t entry = topEntrySaved;
         {
             const uint32_t hierNodeSlot = call.read<uint32_t>(entry + 0x20);
             const uint64_t topEntryFrom = call.reg64(s0);
@@ -228,12 +230,12 @@ TMB_ROUTINE(0x1d1c98, "hdPop__FP8_hdstackPP9_hierhead", calls, v0)
         [[fallthrough]];
     }
     case kFrom:
-        if (call.callGuest(8, kCopyVector, kTo, {argIn(a0, hdstack + 0x10), argIn(a1, call.reg(s0) + 0x10)}))
+        if (call.callGuest(8, kCopyVector, kTo, {argIn(a0, hdstack + 0x10), argIn(a1, topEntrySaved + 0x10)}))
             return;
         [[fallthrough]];
     case kTo:
     {
-        const uint32_t entry = call.reg(s0), out = hdstack;
+        const uint32_t entry = topEntrySaved, out = hdstack;
         // type: entry HdStack
         constexpr uint64_t kLowMask = 0xfffffffff800ffffull;
         const uint64_t high = static_cast<uint64_t>(as<HdStack>(entry)->nodeId & 0x3fff) << 32;
@@ -3630,6 +3632,7 @@ TMB_ROUTINE(0x1d2178, "hdAnimTransNode__FP14_animtransformPP9_hierhead", calls, 
     {
         kAnimationCheckDirty = 0x1be768, kAnimationClearDirty = 0x1be8c0, kHdPush = 0x1d1bc0, kMathfMulVec = 0x1da1e8, kMathfMulMatrix = 0x1da318, kMathfMulMatrix3x3 = 0x1da428, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kMathfCopyVector = 0x1daf88, kMathfCopyMatrix = 0x1daff8, kMathfRotMatrixPRH = 0x1db370, kDirtyChecked = 0x1d21c4, kRotated = 0x1d2304, kPreApplied = 0x1d2334, kPostApplied = 0x1d2344, kPreMultiplied = 0x1d235c, kPreCopied = 0x1d2368, kRotationCopied = 0x1d2388, kPostOnly = 0x1d2398, kTranslated = 0x1d23ac, kDirtyCleared = 0x1d23cc, kStartMoved = 0x1d23dc, kStartCopied = 0x1d23e8, kStartTurned = 0x1d23f8, kEndMoved = 0x1d2408, kEndCopied = 0x1d2414, kEndTurned = 0x1d2424, kMatrixStacked = 0x1d245c, kPushed = 0x1d2530
     };
+    uint32_t nodeForS = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t matrix = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t hdCurStack = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t hierHeadRef = call.reg(s5); // what s5 holds (a resume re-enters here)
@@ -3704,6 +3707,7 @@ TMB_ROUTINE(0x1d2178, "hdAnimTransNode__FP14_animtransformPP9_hierhead", calls, 
                 call.leave64(a1, nodeForA1);
                 call.leave(s0, 0);
                 call.leave64(s1, nodeForS1);
+                nodeForS = call.reg(s1);
                 call.leave(s2, 0x550000);
                 call.leave64(s5, headForS5);
             }
@@ -3713,7 +3717,7 @@ TMB_ROUTINE(0x1d2178, "hdAnimTransNode__FP14_animtransformPP9_hierhead", calls, 
         call.leave64(s0, wide(valueList));
     if (call.callGuest(8, kAnimationCheckDirty, kDirtyChecked)) return;
 dirtyChecked:
-    weightChannel = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->weightChannel)));
+    weightChannel = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(nodeForS)->weightChannel)));
     call.leave64(a0, weightChannel);
     call.leave(v0, 0xffffffff);
     if (weightChannel != 0xffffffffffffffffull)
@@ -3743,10 +3747,10 @@ checkWeight:
     if (call.reg64(s0) == 0)
         goto noValues;
     {
-        const uint32_t matrixIndex = as<animtransform>(call.reg(s1))->matrixIndex;
+        const uint32_t matrixIndex = as<animtransform>(nodeForS)->matrixIndex;
         const uint32_t animInst2 = element<&GameBss::hdCurStack_551e40>(call.reg(v0)).animInst;
         const uint32_t matrixOffset = matrixIndex << 6;
-        animated = as<animtransform>(call.reg(s1))->animated;
+        animated = as<animtransform>(nodeForS)->animated;
         const uint32_t matrices = as<animCharInstance>(animInst2)->matrices;
         const uint32_t instanceMatrix = matrices + matrixOffset;
         call.leave(v0, matrices);
@@ -3758,7 +3762,7 @@ checkWeight:
     }
     if (wide(animated) == 0)
         goto untransformed;
-    angleChannel0 = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->angleChannel0)));
+    angleChannel0 = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(nodeForS)->angleChannel0)));
     {
         const bool c = static_cast<int64_t>(angleChannel0) < 0;
         call.leave(v1, static_cast<uint32_t>(angleChannel0) << 2);
@@ -3768,12 +3772,12 @@ checkWeight:
             const uint32_t animChannelArray3 = call.reg(v1) + channelValues;
             // type: animChannelArray3 AnimChannelArray
             f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray3)->value);
-            as<animtransform>(call.reg(s1))->angle0 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+            as<animtransform>(nodeForS)->angle0 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
             call.leave(v0, channelValues);
         }
     }
-    f[0] = std::bit_cast<uint32_t>(as<animtransform>(call.reg(s1))->angle0);
-    angleChannel1 = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->angleChannel1)));
+    f[0] = std::bit_cast<uint32_t>(as<animtransform>(nodeForS)->angle0);
+    angleChannel1 = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(nodeForS)->angleChannel1)));
     call.leave64(v1, angleChannel1);
     rotationX2 = f[0] ^ 0x80000000;
     f[0] = rotationX2;
@@ -3784,11 +3788,11 @@ checkWeight:
         const uint32_t channelOffset1 = static_cast<uint32_t>(angleChannel1) << 2;
         const uint32_t animChannelArray7 = channelOffset1 + channelValues2;
         f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray7)->value);
-        as<animtransform>(call.reg(s1))->angle1 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+        as<animtransform>(nodeForS)->angle1 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         call.leave(v0, channelValues2);
     }
-    f[0] = std::bit_cast<uint32_t>(as<animtransform>(call.reg(s1))->angle1);
-    angleChannel2 = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->angleChannel2)));
+    f[0] = std::bit_cast<uint32_t>(as<animtransform>(nodeForS)->angle1);
+    angleChannel2 = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(nodeForS)->angleChannel2)));
     call.leave64(v1, angleChannel2);
     rotationY = f[0] ^ 0x80000000;
     f[0] = rotationY;
@@ -3799,11 +3803,11 @@ checkWeight:
         const uint32_t channelOffset2 = static_cast<uint32_t>(angleChannel2) << 2;
         const uint32_t animChannelArray8 = channelOffset2 + channelValues3;
         f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray8)->value);
-        as<animtransform>(call.reg(s1))->angle2 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+        as<animtransform>(nodeForS)->angle2 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         call.leave(v0, channelValues3);
     }
-    f[0] = std::bit_cast<uint32_t>(as<animtransform>(call.reg(s1))->angle2);
-    moveChannel0 = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->moveChannel0)));
+    f[0] = std::bit_cast<uint32_t>(as<animtransform>(nodeForS)->angle2);
+    moveChannel0 = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(nodeForS)->moveChannel0)));
     call.leave64(v1, moveChannel0);
     rotationZ = f[0] ^ 0x80000000;
     f[0] = rotationZ;
@@ -3815,10 +3819,10 @@ checkWeight:
         const uint32_t animChannelArray5 = animChannelArray4 + channelValues4;
         // type: animChannelArray5 AnimChannelArray
         f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray5)->value);
-        as<animtransform>(call.reg(s1))->translationX = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+        as<animtransform>(nodeForS)->translationX = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         call.leave(v0, channelValues4);
     }
-    moveChannel1 = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->moveChannel1)));
+    moveChannel1 = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(nodeForS)->moveChannel1)));
     {
         const bool c = static_cast<int64_t>(moveChannel1) < 0;
         call.leave(v1, static_cast<uint32_t>(moveChannel1) << 2);
@@ -3828,11 +3832,11 @@ checkWeight:
             const uint32_t animChannelArray6 = call.reg(v1) + channelValues5;
             // type: animChannelArray6 AnimChannelArray
             f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray6)->value);
-            as<animtransform>(call.reg(s1))->translationY = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+            as<animtransform>(nodeForS)->translationY = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
             call.leave(v0, channelValues5);
         }
     }
-    moveChannel2 = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->moveChannel2)));
+    moveChannel2 = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(nodeForS)->moveChannel2)));
     {
         const bool c = static_cast<int64_t>(moveChannel2) < 0;
         call.leave(v1, static_cast<uint32_t>(moveChannel2) << 2);
@@ -3841,7 +3845,7 @@ checkWeight:
             const uint32_t channelValues6 = as<animCharInstance>(call.reg(s0) - 0x4)->channelValues;
             const uint32_t animChannelArray9 = call.reg(v1) + channelValues6;
             f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray9)->value);
-            as<animtransform>(call.reg(s1))->translationZ = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+            as<animtransform>(nodeForS)->translationZ = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
             call.leave(v0, channelValues6);
             call.leave(v1, animChannelArray9);
         }
@@ -3849,7 +3853,7 @@ checkWeight:
     if (call.callGuest(8, kMathfRotMatrixPRH, kRotated, {argIn64(a0, call.reg64(s3)), argIn(a1, call.sp() + offsetof(HdAnimTransNode4Frame, rotationX))})) return;
 rotated:
     {
-        const uint64_t flags = as<animtransform>(call.reg(s1))->flags;
+        const uint64_t flags = as<animtransform>(nodeForS)->flags;
         preFlag = flags & 0x10000ull;
         call.leave64(v1, flags);
     }
@@ -3863,14 +3867,14 @@ rotated:
     call.leave(s0, call.sp() + offsetof(HdAnimTransNode4Frame, productMatrix));
     if (call.reg64(v0) != 0)
     {
-        if (call.callGuest(8, kMathfMulMatrix, kPreApplied, {argIn(a1, call.reg(s1) + 0x40), argIn64(a0, call.reg64(s0)), argIn64(a2, call.reg64(s3))})) return;
+        if (call.callGuest(8, kMathfMulMatrix, kPreApplied, {argIn(a1, nodeForS + 0x40), argIn64(a0, call.reg64(s0)), argIn64(a2, call.reg64(s3))})) return;
     preApplied:
-        if (call.callGuest(8, kMathfMulMatrix, kPostApplied, {argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(s3)), argIn(a2, call.reg(s1) + 0x80)})) return;
+        if (call.callGuest(8, kMathfMulMatrix, kPostApplied, {argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(s3)), argIn(a2, nodeForS + 0x80)})) return;
     postApplied:
         call.leave(s0, matrix + 0x30);
         goto translate;
     }
-    if (call.callGuest(8, kMathfMulMatrix, kPreMultiplied, {argIn(a1, call.reg(s1) + 0x40), argIn64(a0, call.reg64(s0)), argIn64(a2, call.reg64(s3))})) return;
+    if (call.callGuest(8, kMathfMulMatrix, kPreMultiplied, {argIn(a1, nodeForS + 0x40), argIn64(a0, call.reg64(s0)), argIn64(a2, call.reg64(s3))})) return;
 preMultiplied:
     if (call.callGuest(8, kMathfCopyMatrix, kPreCopied, {argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(s3))})) return;
 preCopied:
@@ -3883,12 +3887,12 @@ noPre:
     {
         if (call.callGuest(8, kMathfCopyMatrix, kRotationCopied, {argIn64(a1, call.reg64(s3)), argIn64(a0, call.reg64(s0))})) return;
     rotationCopied:
-        if (call.callGuest(8, kMathfMulMatrix, kPostOnly, {argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(s3)), argIn(a2, call.reg(s1) + 0x80)})) return;
+        if (call.callGuest(8, kMathfMulMatrix, kPostOnly, {argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(s3)), argIn(a2, nodeForS + 0x80)})) return;
     }
 postOnly:
     call.leave(s0, matrix + 0x30);
 translate:
-    if (call.callGuest(8, kMathfAddVector, kTranslated, {argIn(a2, call.reg(s1) + 0x30), argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s0))})) return;
+    if (call.callGuest(8, kMathfAddVector, kTranslated, {argIn(a2, nodeForS + 0x30), argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s0))})) return;
 translated:
     call.leave(s2, hdCurStack + 0x1e40);
     hdCurStack = call.reg(s2);
@@ -3956,15 +3960,15 @@ matrixStacked:
         }
     }
     {
-        const uint32_t firstChild = as<animtransform>(call.reg(s1))->firstChild;
+        const uint32_t firstChild = as<animtransform>(nodeForS)->firstChild;
         const uint64_t highIdMask = 0xfffcull << 16;
-        const uint32_t childCount = as<animtransform>(call.reg(s1))->childCount;
+        const uint32_t childCount = as<animtransform>(nodeForS)->childCount;
         // type: s5 HierHeadRef
         as<HierHeadRef>(hierHeadRef)->head = firstChild;
         childCountMinus1 = childCount - 0x1;
         const uint32_t matrixIndex3 = call.read<uint16_t>(sym::hdMatIdx_4fbee4);
         as<HdCurStack>(hdCurStack)->matrixIndex = matrixIndex3;
-        headWords = as<animtransform>(call.reg(s1))->headWords;
+        headWords = as<animtransform>(nodeForS)->headWords;
         highIdBits = headWords & highIdMask;
         call.leave(v0, matrixIndex3);
         call.leave64(v1, highIdBits);
@@ -3986,7 +3990,7 @@ matrixStacked:
         const uint64_t highIdShifted = highId << 32;
         const uint64_t nodeFields3 = fieldsHighCleared | highIdShifted;
         as<HdCurStack>(hdCurStack)->nodeFields = nodeFields3;
-        const uint64_t headWords2 = as<animtransform>(call.reg(s1))->headWords;
+        const uint64_t headWords2 = as<animtransform>(nodeForS)->headWords;
         call.leave64(v1, nodeFields3);
         call.leave64(a0, headWords2);
     }
@@ -4014,7 +4018,7 @@ matrixStacked:
     {
         call.leave(a1, sdata->hdMatIdx_4fbee4);
         // type: a2 HdCurStack
-        if (call.callGuest(8, kHdPush, kPushed, {argIn(t1, as<HdCurStack>(hdCurStack)->animInst), argIn(a0, call.reg(s1) + 0xd0), argIn64(a3, call.reg64(s4))})) return;
+        if (call.callGuest(8, kHdPush, kPushed, {argIn(t1, as<HdCurStack>(hdCurStack)->animInst), argIn(a0, nodeForS + 0xd0), argIn64(a3, call.reg64(s4))})) return;
     }
 pushed:
     call.leave(v0, 1);

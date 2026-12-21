@@ -304,6 +304,7 @@ TMB_ROUTINE(0x1517a8, "update__8LoopTank", calls, none)
     {
         kInitTakeHitInfo = 0x133dc0, kIsInteractiveAVehicle = 0x133e00, kDispatchHit = 0x142d98, kGiveImpulse = 0x151e18, kKillBall = 0x151f28, kStartRollingBallLoop = 0x174c48, kDrawInit = 0x1c1b20, kHdReparentCsGrid = 0x1c89e8, kHdHatTest = 0x1cec90, kHdLosCsTest = 0x1d0288, kMulTransVec = 0x1da298, kMathfCrossProduct = 0x1da6a8, kMathfNormalize = 0x1da778, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kMathfCopyVector = 0x1daf88, kMathfSetFVector = 0x1dc018, kMathfRandf = 0x1dc1d0, kMathfRand = 0x1dc248, kParticleCreateFx = 0x1e6610, kDeltaTrans = 0x1ed088, kClearForces = 0x1ed380, kApplyWorldForce = 0x1ed3d0, kApplyWorldImpulse = 0x1ed608, kResolveCollision = 0x1ed9c8, kResolveForces = 0x1ede08, kSetLinearVelocity = 0x1ee100, kTimerGetFieldsLastFrame = 0x1f6a50, kSqrtf = 0x2142d0, kAfterMathfCopyVector1 = 0x151830, kAfterSetLinearVelocity = 0x15184c, kAfterClearForces = 0x151854, kAfterApplyWorldForce = 0x151860, kAfterTimerGetFieldsLastFrame = 0x151868, kAfterResolveForces = 0x151888, kAfterMathfCopyVector2 = 0x1518a0, kAfterHdHatTest = 0x1518bc, kAfterDeltaTrans = 0x1518f8, kAfterMathfSubVector1 = 0x15190c, kAfterMathfRandf = 0x151944, kAfterParticleCreateFx1 = 0x15195c, kAfterMathfRand = 0x15197c, kAfterParticleCreateFx2 = 0x1519d0, kAfterResolveCollision = 0x1519f8, kAfterStartRollingBallLoop = 0x151a2c, kAfterMathfSubVector2 = 0x151a48, kAfterSqrtf = 0x151a78, kAfterKillBall = 0x151ab0, kAfterGiveImpulse = 0x151ac0, kAfterMathfSubVector3 = 0x151b10, kAfterMathfNormalize1 = 0x151b1c, kAfterMathfCrossProduct1 = 0x151b4c, kAfterMathfNormalize2 = 0x151b5c, kAfterMathfCrossProduct2 = 0x151b6c, kAfterDrawInit = 0x151bc8, kAfterMulTransVec1 = 0x151c08, kAfterMulTransVec2 = 0x151c18, kAfterMathfAddVector1 = 0x151c2c, kAfterMathfAddVector2 = 0x151c40, kAfterMathfSetFVector1 = 0x151c70, kAfterMathfSetFVector2 = 0x151c94, kAfterHdLosCsTest = 0x151cdc, kAfterMathfSubVector4 = 0x151d0c, kAfterIsInteractiveAVehicle = 0x151d1c, kAfterApplyWorldImpulse = 0x151d68, kAfterInitTakeHitInfo = 0x151d7c, kAfterDispatchHit = 0x151da8, kAfterMathfCopyVector3 = 0x151dd4, kAfterHdReparentCsGrid = 0x151ddc, kCopySegments = 0x151b8c, kSegment = 0x151bf8
     };
+    uint32_t segmentsAtSaved = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t loopTankSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -717,6 +718,7 @@ afterMathfCrossProduct2:
         call.leave(v1, segmentsAt);
         call.leave(a0, 0x4e7310u);
         call.leave(s4, segmentsAt);
+        segmentsAtSaved = call.reg(s4);
         call.leave(s6, lightColorAt);
     }
     while (true)
@@ -744,7 +746,7 @@ copySegments:
             break;
         if (call.checkpoint(32, kCopySegments)) return;
     }
-    call.leave(s1, call.reg(s4) + 0x10);
+    call.leave(s1, segmentsAtSaved + 0x10);
     if (call.callGuest(8, kDrawInit, kAfterDrawInit)) return;
 afterDrawInit:
     {
@@ -838,8 +840,8 @@ segment:
         const uint32_t losResult = as<LoopTankUpdateFrame>(call.sp())->losResult;
         const uint32_t word = as<hierhead>(hierhead2)->word;
         const uint32_t stepEndOffset = stepOffset + 0x10;
-        const uint32_t from = call.reg(s4) + stepOffset;
-        const uint32_t stepEnd = call.reg(s4) + stepEndOffset;
+        const uint32_t from = segmentsAtSaved + stepOffset;
+        const uint32_t stepEnd = segmentsAtSaved + stepEndOffset;
         const uint32_t idShifted = word >> 7;
         const uint64_t ignoreInteractive = wide(idShifted) & 0x7ffull;
         call.leave(v0, hierhead2);
@@ -860,8 +862,8 @@ afterHdLosCsTest:
         const uint64_t difference3 = call.reg64(s7);
         const uint32_t stepOffset2 = lightStep3 << 4;
         const uint32_t stepEndOffset2 = stepOffset2 + 0x10;
-        const uint32_t lhs = call.reg(s4) + stepOffset2;
-        const uint32_t rhs = call.reg(s4) + stepEndOffset2;
+        const uint32_t lhs = segmentsAtSaved + stepOffset2;
+        const uint32_t rhs = segmentsAtSaved + stepEndOffset2;
         if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector4, {argIn64(a0, difference3), argIn(a1, lhs), argIn(a2, rhs)})) return;
     }
 afterMathfSubVector4:
@@ -915,7 +917,7 @@ afterInitTakeHitInfo:
         const uint64_t damage = call.reg64(s0);
         const uint32_t stepOffset3 = lightStep4 << 4;
         const uint32_t interactives = sdata->interactives;
-        const uint32_t stepStart = call.reg(s4) + stepOffset3;
+        const uint32_t stepStart = segmentsAtSaved + stepOffset3;
         const uint32_t bodyInteractive = as<LoopTank>(loopTankSaved)->bodyInteractive;
         fieldAt<&TheGame::hitInfoFrom>(call.reg(v0)) = stepStart;
         fieldAt<&TheGame::hitInfoByWeapon>(call.reg(v0) + 0x8) = 0;
@@ -1402,7 +1404,6 @@ afterIsInteractiveAVehicle2:
     {
         {
             const uint32_t hitInfoPage = game2 + 0x150560u;
-            // type: v0Value3 TheGame 0x150560
             hitInfoByWeapon = fieldAt<&TheGame::hitInfoByWeapon>(hitInfoPage + 0x8);
             const uint32_t interactives = sdata->interactives;
             call.leave(v0, hitInfoPage);

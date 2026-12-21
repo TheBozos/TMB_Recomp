@@ -81,7 +81,6 @@ afterAnimationSetToFrame1:
         const uint32_t game = sdata->game;
         const uint64_t animHandle = call.reg64(sp);
         const uint32_t rooftop0Base = game + call.reg(s0);
-        // type: v0Value TheGame 0x1a8000
         fieldAt<&TheGame::rooftop0Fields>(rooftop0Base + 0x29dc) = 0;
         fieldAt<&TheGame::rooftop0State>(rooftop0Base + 0x29d8) = 0;
         fieldAt<&TheGame::rooftop0Active>(rooftop0Base + 0x29d4) = 0;
@@ -96,7 +95,6 @@ afterAnimationSetToFrame2:
         const uint32_t game2 = sdata->game;
         const uint64_t animHandle2 = call.reg64(sp);
         const uint32_t rooftop1Base = game2 + call.reg(s0);
-        // type: v0Value2 TheGame 0x1a8000
         fieldAt<&TheGame::rooftop1Fields>(rooftop1Base + 0x29e8) = 0;
         fieldAt<&TheGame::rooftop1State>(rooftop1Base + 0x29e4) = 0;
         fieldAt<&TheGame::rooftop1Active>(rooftop1Base + 0x29e0) = 0;
@@ -111,7 +109,6 @@ afterAnimationSetToFrame3:
         const uint32_t game3 = sdata->game;
         const uint64_t savedRa = as<RoofTopInitForReplayFrame>(call.sp())->savedRa;
         const uint32_t rooftop2Base = game3 + call.reg(s0);
-        // type: v0Value3 TheGame 0x1a8000
         f[20] = as<RoofTopInitForReplayFrame>(call.sp())->savedF20;
         const uint64_t savedS0 = as<RoofTopInitForReplayFrame>(call.sp())->savedS0;
         fieldAt<&TheGame::rooftop2Fields>(rooftop2Base + 0x29f4) = 0;
@@ -543,7 +540,6 @@ TMB_ROUTINE(0x15ca70, "RoofTopUpdate__Fv", calls, none)
     {
         const uint32_t game = sdata->game;
         const uint32_t rooftop0ActiveBase = game + 0x1a8000u;
-        // type: v0Value2 TheGame 0x1a8000
         as<RoofTopUpdateFrame>(call.sp())->savedF22 = f[22];
         as<RoofTopUpdateFrame>(call.sp())->savedF21 = f[21];
         as<RoofTopUpdateFrame>(call.sp())->savedF20 = f[20];
@@ -607,7 +603,6 @@ afterTimerGetFieldsLastFrame1:
         const uint32_t game2 = sdata->game;
         const uint64_t highOffset0 = call.reg64(s0) | 0x8000ull;
         const uint32_t rooftop0FieldsBase = game2 + static_cast<uint32_t>(highOffset0);
-        // type: a0Value2 TheGame 0x1a8000
         const uint32_t rooftop0Fields = fieldAt<&TheGame::rooftop0Fields>(rooftop0FieldsBase + 0x29dc);
         const uint32_t rooftop0FieldsSum = rooftop0Fields + call.reg(v0);
         fieldAt<&TheGame::rooftop0Fields>(rooftop0FieldsBase + 0x29dc) = rooftop0FieldsSum;
@@ -622,7 +617,6 @@ afterMathfRandInit1:
     {
         const uint32_t game3 = sdata->game;
         const uint32_t rooftop0CheckBase = game3 + call.reg(s0);
-        // type: a2Value2 TheGame 0x1a8000
         const uint32_t rooftop0Fields2 = fieldAt<&TheGame::rooftop0Fields>(rooftop0CheckBase + 0x29dc);
         rooftop0Below30 = static_cast<int64_t>(wide(rooftop0Fields2)) < 30;
         const uint64_t flameXSaved0 = call.reg64(s2);
@@ -1056,7 +1050,6 @@ checkRooftop2:
     {
         const uint64_t highOffsetCheck1 = call.reg64(v0) | 0x8000ull;
         const uint32_t rooftop1ActiveBase = call.reg(a0) + static_cast<uint32_t>(highOffsetCheck1);
-        // type: v0Value6 TheGame 0x1a8000
         rooftop1Active = fieldAt<&TheGame::rooftop1Active>(rooftop1ActiveBase + 0x29e0);
         // type: s6 GameConst -0x4780
         const uint32_t rooftop1CentreAt = call.reg(s6) + 0x79a0;
@@ -1107,7 +1100,6 @@ afterTimerGetFieldsLastFrame2:
         const uint32_t game4 = sdata->game;
         const uint64_t highOffset1 = call.reg64(s0) | 0x8000ull;
         const uint32_t rooftop1FieldsBase = game4 + static_cast<uint32_t>(highOffset1);
-        // type: a0Value5 TheGame 0x1a8000
         const uint32_t rooftop1Fields = fieldAt<&TheGame::rooftop1Fields>(rooftop1FieldsBase + 0x29e8);
         const uint32_t rooftop1FieldsSum = rooftop1Fields + call.reg(v0);
         fieldAt<&TheGame::rooftop1Fields>(rooftop1FieldsBase + 0x29e8) = rooftop1FieldsSum;
@@ -1122,7 +1114,6 @@ afterMathfRandInit2:
     {
         const uint32_t game5 = sdata->game;
         const uint32_t rooftop1CheckBase = game5 + call.reg(s0);
-        // type: a2Value4 TheGame 0x1a8000
         const uint32_t rooftop1Fields2 = fieldAt<&TheGame::rooftop1Fields>(rooftop1CheckBase + 0x29e8);
         rooftop1Below30 = static_cast<int64_t>(wide(rooftop1Fields2)) < 30;
         const uint64_t flameXSaved1 = call.reg64(s2);
@@ -1552,7 +1543,6 @@ burst2:
 rooftop3:
     {
         const uint32_t rooftop2ActiveBase = call.reg(a0) + 0x1a8000u;
-        // type: v0Value11 TheGame 0x1a8000
         rooftop2Active = fieldAt<&TheGame::rooftop2Active>(rooftop2ActiveBase + 0x29ec);
         // type: fp GameConst -0x4780
         const uint32_t rooftop2CentreAt = call.reg(fp) + 0x7a10;
@@ -1603,7 +1593,6 @@ afterTimerGetFieldsLastFrame3:
         const uint32_t game6 = sdata->game;
         const uint64_t highOffset2 = call.reg64(s0) | 0x8000ull;
         const uint32_t rooftop2FieldsBase = game6 + static_cast<uint32_t>(highOffset2);
-        // type: a0Value8 TheGame 0x1a8000
         const uint32_t rooftop2Fields = fieldAt<&TheGame::rooftop2Fields>(rooftop2FieldsBase + 0x29f4);
         const uint32_t rooftop2FieldsSum = rooftop2Fields + call.reg(v0);
         fieldAt<&TheGame::rooftop2Fields>(rooftop2FieldsBase + 0x29f4) = rooftop2FieldsSum;
@@ -1618,7 +1607,6 @@ afterMathfRandInit3:
     {
         const uint32_t game7 = sdata->game;
         const uint32_t rooftop2CheckBase = game7 + call.reg(s0);
-        // type: a2Value6 TheGame 0x1a8000
         const uint32_t rooftop2Fields2 = fieldAt<&TheGame::rooftop2Fields>(rooftop2CheckBase + 0x29f4);
         rooftop2Below30 = static_cast<int64_t>(wide(rooftop2Fields2)) < 30;
         const uint64_t firePointsSaved2 = call.reg64(s5);
@@ -2162,7 +2150,7 @@ afterRand1:
     {
         const uint32_t failedHandleOffset = call.reg(s2) << 2;
         const uint32_t handleTable = call.reg(t0) - 0x1ea0;
-        // type: v0Value26 GameBss 0x2160
+        // type: failedHandleAt GameBss 0x2160
         const uint32_t failedHandleAt = failedHandleOffset + handleTable;
         element<&GameBss::handle>(failedHandleAt) = 0xffffffffu;
     }
@@ -2172,7 +2160,6 @@ updateArcs:
     {
         const uint32_t count_4fb9c8 = sdata->count_4fb9c8;
         const uint32_t handleTableAt = call.reg(v0) - 0x1ea0;
-        // type: s3Value2 GameBss 0x2160
         const uint32_t count_4fb9c8Minus1 = count_4fb9c8 - 1u;
         call.leave(v0, count_4fb9c8Minus1);
         call.leave(t1, count_4fb9c8);

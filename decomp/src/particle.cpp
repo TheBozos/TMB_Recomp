@@ -1593,6 +1593,7 @@ TMB_ROUTINE(0x1e34a0, "lensFlarePacketBuild__FP13_ParticleTypei", calls, none)
     };
     constexpr uint32_t kRet = 0x60000000, kFlush = 0x11000000, kMscal = 0x14000000 | (0x2338 >> 3),
                        kUnpack = 0x6c00002d, kUnpackHeader = 0x6c040110, kFlare = 0x30;
+    uint32_t flareCountRegSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t qwData = call.reg(s2); // what s2 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -1613,6 +1614,7 @@ TMB_ROUTINE(0x1e34a0, "lensFlarePacketBuild__FP13_ParticleTypei", calls, none)
                 call.leave(v1, flareIndexBase);
                 call.leave(s0, positions);
                 call.leave(s1, flareCountReg);
+                flareCountRegSaved = call.reg(s1);
                 call.leave(s2, headerAt);
             }
         }
@@ -1627,7 +1629,7 @@ TMB_ROUTINE(0x1e34a0, "lensFlarePacketBuild__FP13_ParticleTypei", calls, none)
         if (call.callGuest(8, kGetCenter, kCentre, {argIn64(a0, call.reg64(a1)), argIn(a2, call.sp() | 4), argIn(a1, call.sp())}))
             return;
     }
-    const uint32_t sp = call.sp(), data = call.reg(s0), count = call.reg(s1), header = qwData;
+    const uint32_t sp = call.sp(), data = call.reg(s0), count = flareCountRegSaved, header = qwData;
     call.leave(a3, data - 0x8000);
     const uint32_t end = static_cast<uint32_t>(bozo::mult(ctx->hi, ctx->lo, count, kFlare)) + data;
     // type: end QwData
@@ -2192,6 +2194,7 @@ TMB_ROUTINE(0x1dfc70, "particleAddLensFlareToList__FP13_ParticleTypei", calls, n
     };
     constexpr uint32_t kMost = 74, kFlare = 0x30, kRed = 0x3b808080 /* 0.00392157f */, kGreen = 0x3b808080 /* 0.00392157f */, kBlue = 0x3b808080 /* 0.00392157f */,
                        k255 = 0x437f0000;
+    uint32_t viewIndexSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t fxSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -2214,6 +2217,7 @@ TMB_ROUTINE(0x1dfc70, "particleAddLensFlareToList__FP13_ParticleTypei", calls, n
             call.leave64(s1, fx);
             fxSaved = call.reg(s1);
             call.leave64(s2, viewIndex);
+            viewIndexSaved = call.reg(s2);
             call.leave(s3, flareIndexBase);
         }
         const bool room = static_cast<int64_t>(wide(flareCount)) < kMost;
@@ -2254,7 +2258,7 @@ TMB_ROUTINE(0x1dfc70, "particleAddLensFlareToList__FP13_ParticleTypei", calls, n
         }
         draa_particleFloat(call, 2, k255);
         {
-            const uint32_t countSlot = (call.reg(s2) << 2) + sym::lensFlareIndex;
+            const uint32_t countSlot = (viewIndexSaved << 2) + sym::lensFlareIndex;
             {
                 const uint32_t product3 = bozo::fmul(ctx, f[0], f[1]);
                 call.write<uint32_t>(flare + 0x28, product3);
@@ -3723,6 +3727,7 @@ TMB_ROUTINE(0x1e7f70, "particleElectricArcAddPair__FiP8_fvectorT1i", calls, none
         kMinCopied = 0x1e7fe8, kMaxCopied = 0x1e7ff8, kSized = 0x1e8150, kRooted = 0x1e81c4, kFromCopied = 0x1e81f0,
         kToCopied = 0x1e8200, kHalf = 0x3f000000
     };
+    uint32_t pairValueSaved = call.reg(s5); // what s5 holds (a resume re-enters here)
     uint32_t fx2Plus = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t fVector = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t fxSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
@@ -3758,6 +3763,7 @@ TMB_ROUTINE(0x1e7f70, "particleElectricArcAddPair__FiP8_fvectorT1i", calls, none
             fVector = call.reg(s1);
             call.leave64(s3, toVector);
             call.leave64(s5, pairValue);
+            pairValueSaved = call.reg(s5);
         }
         if (static_cast<int64_t>(call.reg64(a0)) == -1)
             return finish();
@@ -3986,7 +3992,7 @@ TMB_ROUTINE(0x1e7f70, "particleElectricArcAddPair__FiP8_fvectorT1i", calls, none
     }
     if (from != kToCopied)
         return;
-    f[0] = call.reg(s5);
+    f[0] = pairValueSaved;
     call.write<uint32_t>(fVector + 0x1c, f[0]);
     as<FVector>(fVector)->w = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     finish();
@@ -6790,7 +6796,7 @@ fields:
         const uint64_t fieldsElapsed = call.reg64(v0);
         // rainShelterCount;
         const uint32_t rainCountAt = call.reg(s0) + sym::rainShelterCount.address;
-        // type: v1Value GameBss 0x18b790
+        // type: rainCountAt GameBss 0x18b790
         rainShelterCount2 = element<&GameBss::rainShelterCount>(rainCountAt);
         const uint64_t viewOffset = call.reg64(s0);
         call.leave(v0, sym::rainShelterCount.address);
@@ -6838,7 +6844,7 @@ rainFactor:
         f[1] = 0x41a00000u;
         const uint32_t rainCountBase = call.reg(a3) + 0x7790;
         const uint32_t rainCountEntry = call.reg(a1) + rainCountBase;
-        // type: v1Value4 GameBss 0x18b790
+        // type: rainCountEntry GameBss 0x18b790
         difference13 = bozo::fsub(ctx, 0x41a00000u, f[0]);
         const uint32_t rainShelterCount3 = element<&GameBss::rainShelterCount>(rainCountEntry);
         const uint32_t rainShelterCount4 = rainShelterCount3 - call.reg(t0);
@@ -6864,7 +6870,7 @@ fog:
     {
         // fogShelterCount;
         const uint32_t fogCountAt = call.reg(a1) + sym::fogShelterCount.address;
-        // type: v1Value5 GameBss 0x18b7a0
+        // type: fogCountAt GameBss 0x18b7a0
         fogShelterCount2 = element<&GameBss::fogShelterCount>(fogCountAt);
         const uint32_t fogShelterCount2Below21 = wide(fogShelterCount2) < 0x15ull;
         call.leave(v0, fogShelterCount2Below21);
@@ -6907,7 +6913,7 @@ fogFactor:
     {
         f[0] = 0x42200000u;
         const uint32_t fogCountEntry = call.reg(a1) + call.reg(v1);
-        // type: v1Value8 GameBss 0x18b7a0
+        // type: fogCountEntry GameBss 0x18b7a0
         const uint32_t minRange = call.sp() + offsetof(ParticleUpdateRainViewportFrame, fogNear);
         const uint32_t fogShelterCount3 = element<&GameBss::fogShelterCount>(fogCountEntry);
         difference14 = bozo::fsub(ctx, 0x42200000u, f[1]);
@@ -14763,6 +14769,7 @@ TMB_ROUTINE(0x1e27b0, "sprinePacketInit__FP13_ParticleType", calls, none)
     {
         kLoadMatrixIfNecessary = 0x1e0908, kMemcpy = 0x21d008, kColorsCopied = 0x1e2970, kMatrixAdded = 0x1e2a60, kPadColorLoop = 0x1e2988, kPadLoop = 0x1e2ca8, kDefaultColor = 0x1e2930, kOneColor = 0x1e2938, kColorList = 0x1e2954, kPadColors = 0x1e2974, kColorsPadded = 0x1e29ac, kUnpack = 0x1e29b8, kCountUnsigned = 0x1e2aec, kScales = 0x1e2b08, kFade = 0x1e2b78, kBatch = 0x1e2c4c, kDone = 0x1e2cc8
     };
+    uint32_t textureInfoAtSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     [[maybe_unused]] uint8_t *const rdram = call.ram;
@@ -14853,6 +14860,7 @@ TMB_ROUTINE(0x1e27b0, "sprinePacketInit__FP13_ParticleType", calls, none)
         call.leave64(a2, colorUnpackNum);
         call.leave(a3, sym::TEX0.address);
         call.leave(s1, textureInfoAt);
+        textureInfoAtSaved = call.reg(s1);
     }
     call.leave(v1, call.reg(type) + 0x190c);
     texId = element<&GameBss::texId>(texIdAt);
@@ -14958,8 +14966,8 @@ padColors:
     call.leave(a1, call.reg(cursor) + 0x80);
     if (call.reg64(v0) == 0)
         goto colorsPadded;
-    call.leave(a3, element<&GameBss::textureInfo>(call.reg(s1) + 0x6));
-    call.leave(a2, element<&GameBss::textureInfo>(call.reg(s1) + 0x4));
+    call.leave(a3, element<&GameBss::textureInfo>(textureInfoAtSaved + 0x6));
+    call.leave(a2, element<&GameBss::textureInfo>(textureInfoAtSaved + 0x4));
 padColorLoop:
     call.leave(v0, call.reg(a0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(cursor));
@@ -14974,8 +14982,8 @@ padColorLoop:
     call.leave(v1, call.reg(s4) + 0x10);
     goto unpack;
 colorsPadded:
-    call.leave(a3, element<&GameBss::textureInfo>(call.reg(s1) + 0x6));
-    call.leave(a2, element<&GameBss::textureInfo>(call.reg(s1) + 0x4));
+    call.leave(a3, element<&GameBss::textureInfo>(textureInfoAtSaved + 0x6));
+    call.leave(a2, element<&GameBss::textureInfo>(textureInfoAtSaved + 0x4));
     call.leave(v1, call.reg(s4) + 0x10);
 unpack:
     {

@@ -862,7 +862,6 @@ afterAnimationGetCurrentFrame1:
     {
         f[20] = f[0];
         // s_bridgeChunkTimes;
-        // type: s1Value2 GameConst 0xb28
         call.leave(v0, 0x4e0000);
         call.leave(v1, 0x230000);
         call.leave(s0, sym::s_bridgeChunkPos.address);
@@ -908,7 +907,6 @@ nextChunk:
     {
         as<Freeway>(self)->trainInWindow = 0;
         // s_trainsStartEnd;
-        // type: s1Value3 GameConst 0xb18
         const uint32_t trainHandles = as<FreewayUpdateTrainWreckFrame>(call.sp())->trainHandles;
         call.leave(v0, 0x4e0000);
         call.leave(s0, trainHandles);

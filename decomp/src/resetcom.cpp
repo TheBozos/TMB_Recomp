@@ -90,6 +90,7 @@ TMB_ROUTINE(0x1ec748, "__8resetcom11CREATOR_KEY", calls, none)
     {
         kSetReset = 0x1ecef0, kAfterSetReset = 0x1ec770
     };
+    uint32_t creatorSavedSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x30, {{s0, 0}, {s1, 0x10}, {ra, 0x20}}); };
     switch (call.from)
@@ -113,11 +114,12 @@ TMB_ROUTINE(0x1ec748, "__8resetcom11CREATOR_KEY", calls, none)
             call.leave(v0, sym::o_vt_8resetcom.address);
             call.leave64(s0, resetObjSaved);
             call.leave64(s1, creatorSaved);
+            creatorSavedSaved = call.reg(s1);
         }
     }
     if (call.callGuest(8, kSetReset, kAfterSetReset)) return;
 afterSetReset:
-    as<ResetObj>(self)->creator = call.reg(s1);
+    as<ResetObj>(self)->creator = creatorSavedSaved;
     call.move(v0, s0);
     return finish();
 }

@@ -3543,7 +3543,7 @@ TMB_ROUTINE(0x106370, "aiFireRearWeapon__7Vehicle", calls, none)
             {
                 const uint32_t rearJumpOffset = rearIndex << 2;
                 const uint32_t jumpTable = kTable;
-                // type: v0Value GameConst 0x1a0
+                // type: jumpEntryAt GameConst 0x1a0
                 const uint32_t jumpEntryAt = rearJumpOffset + jumpTable;
                 const uint32_t aiFireRearWeaponJumps = element<&GameConst::aiFireRearWeaponJumps>(jumpEntryAt);
                 target = aiFireRearWeaponJumps;
@@ -4163,7 +4163,7 @@ TMB_ROUTINE(0x105e88, "aiCheckForGoodRearShot__7Vehicleff", calls, none)
         {
             const uint32_t rearJumpOffset = rearIndex << 2;
             const uint32_t jumpTable = kTable;
-            // type: v0Value GameConst 0x170
+            // type: jumpEntryAt GameConst 0x170
             const uint32_t jumpEntryAt = rearJumpOffset + jumpTable;
             const uint32_t aiCheckForGoodRearShotJumps = element<&GameConst::aiCheckForGoodRearShotJumps>(jumpEntryAt);
             target = aiCheckForGoodRearShotJumps;
@@ -4545,7 +4545,7 @@ TMB_ROUTINE(0x1054d8, "aiPickRearWeapon__7Vehicle", calls, none)
             {
                 const uint32_t rearJumpOffset = rearIndex << 2;
                 const uint32_t jumpTable = kTable;
-                // type: v0Value4 GameConst 0x120
+                // type: jumpEntryAt GameConst 0x120
                 const uint32_t jumpEntryAt = rearJumpOffset + jumpTable;
                 const uint32_t aiPickRearWeaponJumps = element<&GameConst::aiPickRearWeaponJumps>(jumpEntryAt);
                 target = aiPickRearWeaponJumps;
@@ -4976,7 +4976,6 @@ cruiseMode:
     {
         const uint32_t game = sdata->game;
         const uint32_t gameModeBase = game + 0x1a8000u;
-        // type: v0Value2 TheGame 0x1a8000
         gameMode = fieldAt<&TheGame::gameMode>(gameModeBase + 0x6650);
         call.leave(v0, gameModeBase);
         call.leave64(v1, 0x1a8000ull);
@@ -5192,7 +5191,6 @@ lastStand:
     {
         {
             const uint32_t levelBase = call.reg(a2) + 0x1b0000u;
-            // type: v0Value5 TheGame 0x1b0000
             level = fieldAt<&TheGame::level>(levelBase + 0x3db0);
             call.leave(v0, levelBase);
             call.leave(v1, level);
@@ -9386,6 +9384,7 @@ TMB_ROUTINE(0x1010b8, "aiSetAggressiveness__7Vehiclei", calls, none)
     {
         kAiInitDynamics = 0x100370, kMathfRand = 0x1dc248, kDynamicsSet = 0x1010f0, kFirstRand = 0x101230, kSecondRand = 0x10124c
     };
+    uint32_t levelArgSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -9420,6 +9419,7 @@ TMB_ROUTINE(0x1010b8, "aiSetAggressiveness__7Vehiclei", calls, none)
             self = static_cast<uint32_t>(vehicleSaved);
             call.leave(at, 0x42c80000);
             call.leave64(s0, levelArg);
+            levelArgSaved = call.reg(s0);
             call.leave64(s1, vehicleSaved);
         }
     }
@@ -9427,7 +9427,7 @@ TMB_ROUTINE(0x1010b8, "aiSetAggressiveness__7Vehiclei", calls, none)
 dynamicsSet:
     call.leave(a0, 0x3c);
     call.leave(v0, 0x64);
-    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0x3cu));
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, levelArgSaved, 0x3cu));
     {
         ai = as<Vehicle>(self)->ai;
         levelBelow30 = static_cast<int64_t>(call.reg64(s0)) < 30;
@@ -9541,7 +9541,7 @@ scale588:
     as<AiRecord>(call.reg(t0))->turnShootSeedRange = call.reg(v1);
     if (call.reg64(s0) != 0)
     {
-        bozo::div(ctx->hi, ctx->lo, call.reg(v1), call.reg(s0));
+        bozo::div(ctx->hi, ctx->lo, call.reg(v1), levelArgSaved);
         if (call.reg64(s0) == 0)
         {
             ctx->pc = 0x101214;
@@ -13351,7 +13351,6 @@ checkFiringState:
             {
                 f[2] = 0x3e800000u;
                 const uint32_t healthRatioBase3 = game4 + 0x1b0000u;
-                // type: v0Value22 TheGame 0x1b0000
                 aiHealthRatio3 = fieldAt<&TheGame::aiHealthRatio>(healthRatioBase3 + 0x3d80);
                 f[1] = fieldAt<&TheGame::lowestPlayerHealthRatio>(healthRatioBase3 + 0x3d84);
                 f[0] = bozo::fmul(ctx, aiHealthRatio3, 0x3e800000u);
@@ -14230,6 +14229,7 @@ TMB_ROUTINE(0x102108, "aiMoveBetweenPoints__7Vehicle", calls, none)
     {
         kAiUpdateControlPadForTwoStageAttack = 0x102b98, kAiNeedToSlowDown = 0x102dc0, kAiCheckSpeed = 0x102e28, kAiCheckForPickup = 0x103dd0, kAiSeekPointAndStop = 0x1076c8, kAiGetBestPointToBeDrivingNow = 0x1082c0, kAttractGetGroupTestPointIsIn = 0x108c60, kDriverGetOffsetFromPoint = 0x126500, kDriverGetNextPoint = 0x1269d8, kDriverGetInitialGuessNextPoint = 0x126a88, kDriverCalcNextPointTurn = 0x127708, kDriverCalcDistFromRoadCenter = 0x127c40, kDriverSmoothlyTurn = 0x128420, kVehicleInitJump = 0x1abd80, kBoundFAngle = 0x1bffc8, kHdLosTest = 0x1d02b8, kTransformVector = 0x1da1e8, kMathfSubVector = 0x1daf28, kMathfCopyVector = 0x1daf88, kMathfManhatDist = 0x1dbb28, kMathfManhatDist2D = 0x1dbbf0, kAtan2f = 0x213ca0, kTwoStageDone = 0x102190, kSeekDone = 0x1021c4, kPickupGroupFound = 0x1021f8, kPickupDistFound = 0x102214, kPickupVector = 0x10223c, kPickupHeading = 0x102248, kPickupChecked = 0x102274, kPickupDist2D = 0x1022a4, kTargetVector = 0x1022f4, kTargetDist = 0x102300, kTargetCopied = 0x102330, kBestPointFound = 0x102338, kShortcutAngleBounded = 0x1023b4, kGuessFound = 0x1023d8, kGuessDist = 0x102430, kLastPointDist = 0x102454, kLosFromSet = 0x102478, kLosToSet = 0x10249c, kLosTested = 0x1024bc, kShortcutPoint = 0x1024d4, kShortcutTurn = 0x1024dc, kShortcutOffset = 0x1024e4, kNextPoint = 0x102564, kNextTurn = 0x10256c, kNextOffset = 0x102574, kSlowChecked = 0x102584, kRoadOffsetMeasured = 0x102644, kJumpStarted = 0x102720, kHeadingOffBounded = 0x102768, kExitOffBounded = 0x102788, kPickupRechecked = 0x1027d8, kPickupVector2 = 0x102814, kPickupHeading2 = 0x102820, kPickupOffBounded = 0x10283c, kStopPoint = 0x1028cc, kStopTurn = 0x1028d4, kStopOffset = 0x1028dc, kStopTargetCopied = 0x102900, kSpeedChecked = 0x102944, kTargetTransformed = 0x1029f8, kHeadingBounded = 0x102a18, kTurned = 0x102a24, kTurnOffBounded = 0x102a44, kLegOffBounded = 0x102adc
     };
+    uint32_t nextPointAtSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t vehicleSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -14627,12 +14627,13 @@ checkShortcut:
             call.leave(a2, attractorPoints2);
             call.leave(a3, driver5);
             call.leave(s3, nextPointAt);
+            nextPointAtSaved = call.reg(s3);
         }
         if (wide(pointKindBelow2) != 0)
             goto checkLegDone;
         {
             const uint32_t currentGroup2 = as<Driver>(call.reg(a3))->currentGroup;
-            const uint64_t pointGroup = static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s3) + 0x1d)));
+            const uint64_t pointGroup = static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(nextPointAtSaved + 0x1d)));
             const uint32_t attractorPoints3 = currentGroup2 << 2;
             const uint32_t attractorPoints4 = call.reg(a2) + attractorPoints3;
             // type: attractorPoints4 AttractorPoints
@@ -16404,7 +16405,6 @@ gotViews:
     {
         const uint32_t game = sdata->game;
         const uint32_t gameModeBase = game + 0x1a8000u;
-        // type: v0Value2 TheGame 0x1a8000
         const uint32_t gameMode = fieldAt<&TheGame::gameMode>(gameModeBase + 0x6650);
         gameModeBelow4 = static_cast<int64_t>(wide(gameMode)) < 4;
         call.leave(v0, gameModeBase);
@@ -16480,7 +16480,7 @@ split:
                 const uint32_t game2 = sdata->game;
                 const uint32_t ai2 = as<Vehicle>(self)->ai;
                 const uint32_t cameraBase = game2 + 0x14c0d0u;
-                // type: a0Value3 TheGame 0x14c0d0
+                // type: cameraBase TheGame 0x14c0d0
                 element<&TheGame::camera>(cameraBase).viewCount = call.reg(v0);
                 call.leave64(v1, 0x14c0d0ull);
                 call.leave(a0, cameraBase);

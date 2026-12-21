@@ -1058,6 +1058,7 @@ TMB_ROUTINE(0x112ad8, "UpdateHeading__7BurnMan", calls, none)
     {
         kAttractGetRandomTransPoint = 0x109a10, kBoundFAngle = 0x1bffc8, kMathfSubVector = 0x1daf28, kMathfCopyVector = 0x1daf88, kMathfRotMatrixRPH = 0x1db230, kMathfDist2 = 0x1db9d8, kMathfRotationFromPointToPoint = 0x1dbd58, kMathfRandf = 0x1dc1d0, kDifference = 0x112b2c, kMeasured = 0x112b38, kNewPoint = 0x112b60, kTargetCopied = 0x112b78, kNewDirection = 0x112b8c, kNewAngleBounded = 0x112ba4, kNewRate = 0x112bf8, kDirection = 0x112c20, kAngleBounded = 0x112c38, kDone = 0x112c90
     };
+    uint32_t attractPointsAtSaved = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t wordSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -1119,6 +1120,7 @@ TMB_ROUTINE(0x112ad8, "UpdateHeading__7BurnMan", calls, none)
         call.leave(s1, lhs);
         call.leave(s3, wordSavedPlus16);
         call.leave(s4, attractPointsAt);
+        attractPointsAtSaved = call.reg(s4);
     }
     if (call.callGuest(8, kMathfSubVector, kDifference)) return;
 difference:
@@ -1136,7 +1138,7 @@ measured:
         if (call.callGuest(8, kAttractGetRandomTransPoint, kNewPoint, {argIn(a1, fieldAt<&BurnMan::attractPoint>(self + 0x4c)), argIn64(a0, call.reg64(s4))})) return;
     newPoint:
         {
-            const uint32_t attractPoints = fieldAt<&TheGame::attractPoints>(call.reg(s4));
+            const uint32_t attractPoints = fieldAt<&TheGame::attractPoints>(attractPointsAtSaved);
             const uint32_t pointOffset = call.reg(v0) << 5;
             fieldAt<&BurnMan::attractPoint>(self + 0x4c) = call.reg(v0);
             const uint64_t destination = call.reg64(s1);

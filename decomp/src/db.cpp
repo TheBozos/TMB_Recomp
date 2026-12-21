@@ -470,7 +470,7 @@ checkId13:
             const uint32_t carOffset = call.reg(a0) << 2;
             const uint32_t carLockedBase = call.reg(a2) + 0x1a18cu;
             const uint32_t carLockedAt = carLockedBase + carOffset;
-            // type: v0Value8 ShellInfo 0x1a18c
+            // type: carLockedAt ShellInfo 0x1a18c
             carLocked = element<&ShellInfo::carLocked>(carLockedAt);
             call.leave(v0, carLockedAt);
             call.leave(v1, carLocked);
@@ -524,7 +524,7 @@ findCar1c0:
         const uint32_t carOffset2 = call.reg(a0) << 2;
         const uint32_t carLockedBase2 = call.reg(a2) + 0x1a18cu;
         const uint32_t carLockedAt2 = carLockedBase2 + carOffset2;
-        // type: v0Value14 ShellInfo 0x1a18c
+        // type: carLockedAt2 ShellInfo 0x1a18c
         carLocked2 = element<&ShellInfo::carLocked>(carLockedAt2);
         call.leave(v0, carLockedAt2);
         call.leave(v1, carLocked2);
@@ -579,7 +579,7 @@ findCar40:
         const uint32_t carOffset3 = call.reg(a0) << 2;
         const uint32_t carLockedBase3 = call.reg(a2) + 0x1a18cu;
         const uint32_t carLockedAt3 = carLockedBase3 + carOffset3;
-        // type: v0Value20 ShellInfo 0x1a18c
+        // type: carLockedAt3 ShellInfo 0x1a18c
         carLocked3 = element<&ShellInfo::carLocked>(carLockedAt3);
         const uint64_t savedRa = as<DbProcInteractiveFrame>(call.sp())->savedRa;
         call.leave(v0, carLockedAt3);
@@ -984,7 +984,7 @@ check0x297c:
             {
                 const uint32_t game4 = sdata->game;
                 const uint32_t driveInPage = game4 + 0x1a8000u;
-                // type: v1Value6 TheGame 0x1a8000
+                // type: driveInPage TheGame 0x1a8000
                 element<&TheGame::driveIn>(driveInPage + 0x2ab0).switchNode = hierhead2Saved;
                 call.leave64(v0, 0x1a8000ull);
                 call.leave(v1, driveInPage);

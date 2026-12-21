@@ -81,6 +81,7 @@ TMB_ROUTINE(0x1ee8d8, "strFileOpen__FP7StrFilePc", calls, none)
     {
         kFileCdSearchFile = 0x1c3148, kSceCdDiskReady = 0x2124b8, kSceCdStInit = 0x213070, kSceCdStStart = 0x2130a0, kPrintf = 0x21d1c8, kSprintf = 0x21d6f0, kStrlen = 0x21dde4, kSceSifInitIopHeap = 0x2279c0, kSceSifAllocIopHeap = 0x227a48, kAfterStrlen = 0x1ee910, kAfterSprintf = 0x1ee9c4, kAfterSceSifInitIopHeap = 0x1ee9d8, kAfterSceCdDiskReady = 0x1ee9e8, kAfterSceSifAllocIopHeap = 0x1ee9fc, kAfterSceCdStInit = 0x1eea18, kAfterFileCdSearchFile = 0x1eea24, kAfterPrintf = 0x1eea3c, kAfterSceCdStStart = 0x1eea60, kNextChar = 0x1ee938, kInitIopHeap = 0x1ee9d0, kNotSlash = 0x1ee95c, kCharDone = 0x1ee980, kEmptyName = 0x1ee998, kTerminate = 0x1ee9b0, kAllocIopBuf = 0x1ee9f4, kFound = 0x1eea44, kFinish = 0x1eea64
     };
+    uint32_t nameArgSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t strFile = call.reg(s1); // what s1 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x2a0, {{s2, 0x270}, {s1, 0x260}, {s0, 0x250}, {ra, 0x290}, {s3, 0x280}}); };
     switch (call.from)
@@ -143,6 +144,7 @@ TMB_ROUTINE(0x1ee8d8, "strFileOpen__FP7StrFilePc", calls, none)
             call.leave(s0, 0);
             call.leave64(s1, strFileArg);
             call.leave64(s2, nameArg);
+            nameArgSaved = call.reg(s2);
         }
     }
     if (call.callGuest(8, kStrlen, kAfterStrlen)) return;
@@ -156,7 +158,7 @@ afterStrlen:
     call.leave(a2, call.sp() + offsetof(StrFileOpenFrame, backslashPrefix));
     call.leave(t0, 0x500000);
     call.leave(s3, strFile + 4);
-    call.leave(v0, call.reg(s2) + call.reg(t2));
+    call.leave(v0, nameArgSaved + call.reg(t2));
 nextChar:
     call.leave64(t1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v0)))));
     {
@@ -201,7 +203,7 @@ charDone:
     }
     {
         const bool c = wide(moreChars) != 0;
-        call.leave(v0, call.reg(s2) + nextIndex);
+        call.leave(v0, nameArgSaved + nextIndex);
         if (c)
         {
             if (call.checkpoint(32, kNextChar)) return;

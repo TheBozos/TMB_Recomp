@@ -695,7 +695,7 @@ afterTimerGetFieldsLastFrame1:
         as<Combo>(self)->dropMineCharge = dropMineCharge3;
         const uint32_t dpadLeftOffset = call.reg(a2) << 2;
         const uint32_t dpadLeftAt = dpadLeftRing + dpadLeftOffset;
-        // type: v0Value2 Combo 0x214
+        // type: dpadLeftAt Combo 0x214
         dpadLeftHistory = element<&Combo::dpadLeftHistory>(dpadLeftAt);
         call.leave(v0, dpadLeftAt);
         call.leave(v1, dpadLeftHistory);
@@ -732,7 +732,7 @@ searchDown1:
         {
             const uint32_t dpadLeftOffset2 = call.reg(a2) << 2;
             const uint32_t dpadLeftAt2 = call.reg(t0) + dpadLeftOffset2;
-            // type: v0Value6 Combo 0x214
+            // type: dpadLeftAt2 Combo 0x214
             dpadLeftHistory2 = element<&Combo::dpadLeftHistory>(dpadLeftAt2);
             const uint32_t framesLooked = call.reg(s1) + 1;
             call.leave(v0, dpadLeftAt2);
@@ -764,7 +764,7 @@ checkDown1:
         const uint32_t dpadRightRing = self + 0x304;
         const uint32_t dpadRightOffset = call.reg(a2) << 2;
         const uint32_t dpadRightAt = dpadRightRing + dpadRightOffset;
-        // type: v0Value9 Combo 0x304
+        // type: dpadRightAt Combo 0x304
         const uint32_t dpadRightHistory = element<&Combo::dpadRightHistory>(dpadRightAt);
         const uint32_t framesLooked2 = call.reg(s1) + 1;
         call.leave(v0, dpadRightAt);
@@ -792,7 +792,7 @@ searchDown2:
         const uint32_t framesLooked3 = call.reg(s1) + 1;
         const uint32_t dpadRightOffset2 = call.reg(a2) << 2;
         const uint32_t dpadRightAt2 = call.reg(a1) + dpadRightOffset2;
-        // type: v0Value12 Combo 0x304
+        // type: dpadRightAt2 Combo 0x304
         const uint32_t dpadRightHistory2 = element<&Combo::dpadRightHistory>(dpadRightAt2);
         call.leave(v0, dpadRightAt2);
         call.leave(v1, dpadRightHistory2);
@@ -875,7 +875,7 @@ searchLeft1:
 testLeft1:
     {
         const uint32_t stickDownAt = call.reg(t0) + call.reg(v0);
-        // type: v0Value14 Combo 0x4e4
+        // type: stickDownAt Combo 0x4e4
         stickDownHistory = element<&Combo::stickDownHistory>(stickDownAt);
         call.leave(v0, stickDownAt);
         call.leave(v1, stickDownHistory);
@@ -905,7 +905,7 @@ checkLeft1:
         const uint32_t stickLeftRing = self + 0x5d4;
         const uint32_t stickLeftOffset = call.reg(a2) << 2;
         const uint32_t stickLeftAt = stickLeftRing + stickLeftOffset;
-        // type: v0Value17 Combo 0x5d4
+        // type: stickLeftAt Combo 0x5d4
         const uint32_t stickLeftHistory = element<&Combo::stickLeftHistory>(stickLeftAt);
         const uint32_t framesLooked4 = call.reg(s1) + 1;
         call.leave(v0, stickLeftAt);
@@ -933,7 +933,7 @@ searchLeft2:
         const uint32_t framesLooked5 = call.reg(s1) + 1;
         const uint32_t stickLeftOffset2 = call.reg(a2) << 2;
         const uint32_t stickLeftAt2 = call.reg(a1) + stickLeftOffset2;
-        // type: v0Value20 Combo 0x5d4
+        // type: stickLeftAt2 Combo 0x5d4
         const uint32_t stickLeftHistory2 = element<&Combo::stickLeftHistory>(stickLeftAt2);
         call.leave(v0, stickLeftAt2);
         call.leave(v1, stickLeftHistory2);
@@ -965,7 +965,7 @@ checkLeft2:
         const uint32_t stickRightRing = self + 0x6c4;
         const uint32_t stickRightOffset = call.reg(a2) << 2;
         const uint32_t stickRightAt = stickRightRing + stickRightOffset;
-        // type: v0Value23 Combo 0x6c4
+        // type: stickRightAt Combo 0x6c4
         const uint32_t stickRightHistory = element<&Combo::stickRightHistory>(stickRightAt);
         const uint32_t framesLooked6 = call.reg(s1) + 1;
         call.leave(v0, stickRightAt);
@@ -993,7 +993,7 @@ searchLeft3:
         const uint32_t framesLooked7 = call.reg(s1) + 1;
         const uint32_t stickRightOffset2 = call.reg(a2) << 2;
         const uint32_t stickRightAt2 = call.reg(a1) + stickRightOffset2;
-        // type: v0Value26 Combo 0x6c4
+        // type: stickRightAt2 Combo 0x6c4
         const uint32_t stickRightHistory2 = element<&Combo::stickRightHistory>(stickRightAt2);
         call.leave(v0, stickRightAt2);
         call.leave(v1, stickRightHistory2);
@@ -1200,7 +1200,7 @@ searchDown1:
 testDown1:
     {
         const uint32_t dpadUpAt = call.reg(t0) + call.reg(v0);
-        // type: v0Value2 Combo 0x34
+        // type: dpadUpAt Combo 0x34
         dpadUpHistory = element<&Combo::dpadUpHistory>(dpadUpAt);
         call.leave(v0, dpadUpAt);
         call.leave(v1, dpadUpHistory);
@@ -1230,7 +1230,7 @@ checkDown1:
         const uint32_t dpadDownRing = self + 0x124;
         const uint32_t dpadDownOffset = call.reg(a2) << 2;
         const uint32_t dpadDownAt = dpadDownRing + dpadDownOffset;
-        // type: v0Value5 Combo 0x124
+        // type: dpadDownAt Combo 0x124
         const uint32_t dpadDownHistory = element<&Combo::dpadDownHistory>(dpadDownAt);
         const uint32_t framesLooked = call.reg(s1) + 1;
         call.leave(v0, dpadDownAt);
@@ -1258,7 +1258,7 @@ searchDown2:
         const uint32_t framesLooked2 = call.reg(s1) + 1;
         const uint32_t dpadDownOffset2 = call.reg(a2) << 2;
         const uint32_t dpadDownAt2 = call.reg(a0) + dpadDownOffset2;
-        // type: v0Value8 Combo 0x124
+        // type: dpadDownAt2 Combo 0x124
         const uint32_t dpadDownHistory2 = element<&Combo::dpadDownHistory>(dpadDownAt2);
         call.leave(v0, dpadDownAt2);
         call.leave(v1, dpadDownHistory2);
@@ -1333,7 +1333,7 @@ testLeft1:
     {
         const uint32_t stickDownOffset = call.reg(a2) << 2;
         const uint32_t stickDownAt = call.reg(t0) + stickDownOffset;
-        // type: v0Value11 Combo 0x4e4
+        // type: stickDownAt Combo 0x4e4
         stickDownHistory = element<&Combo::stickDownHistory>(stickDownAt);
         call.leave(v0, stickDownAt);
         call.leave(v1, stickDownHistory);
@@ -1363,7 +1363,7 @@ checkLeft1:
         const uint32_t stickUpRing = self + 0x3f4;
         const uint32_t stickUpOffset = call.reg(a2) << 2;
         const uint32_t stickUpAt = stickUpRing + stickUpOffset;
-        // type: v0Value14 Combo 0x3f4
+        // type: stickUpAt Combo 0x3f4
         const uint32_t stickUpHistory = element<&Combo::stickUpHistory>(stickUpAt);
         const uint32_t framesLooked4 = call.reg(s1) + 1;
         call.leave(v0, stickUpAt);
@@ -1391,7 +1391,7 @@ searchLeft2:
         const uint32_t framesLooked5 = call.reg(s1) + 1;
         const uint32_t stickUpOffset2 = call.reg(a2) << 2;
         const uint32_t stickUpAt2 = call.reg(a0) + stickUpOffset2;
-        // type: v0Value17 Combo 0x3f4
+        // type: stickUpAt2 Combo 0x3f4
         const uint32_t stickUpHistory2 = element<&Combo::stickUpHistory>(stickUpAt2);
         call.leave(v0, stickUpAt2);
         call.leave(v1, stickUpHistory2);

@@ -2089,7 +2089,7 @@ loop2:
         const uint32_t attractorPoints2 = as<Driver>(self)->attractorPoints;
         // type: attractorPoints2 AttractorPoints
         const uint32_t linkAt = call.reg(s5) + call.reg(v0);
-        // type: v0Value3 AttractPoint 0x10
+        // type: linkAt AttractPoint 0x10
         prevPoint = as<Driver>(self)->prevPoint;
         links = element<&AttractPoint::links>(linkAt);
         const uint32_t attractPoints2 = fieldAt<&TheGame::attractPoints>(attractorPoints2);
@@ -2229,6 +2229,7 @@ TMB_ROUTINE(0x1270a0, "driverGetNextClosestPointToLookAheadVector__6DriverP8_fve
         kAfterMathfSubVector2 = 0x127150, kAfterMathfNormalize2 = 0x12715c, kAfterMathfSubVector3 = 0x12716c,
         kAfterMathfManhatDist = 0x127178
     };
+    uint32_t linkPointAtSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t attractPointSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t driverSaved = call.reg(s5); // what s5 holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -2301,7 +2302,7 @@ loop1:
         const uint32_t attractorPoints2 = as<Driver>(driverSaved)->attractorPoints;
         // type: attractorPoints2 AttractorPoints
         const uint32_t linkAt = call.reg(s7) + call.reg(v0);
-        // type: v0Value AttractPoint 0x10
+        // type: linkAt AttractPoint 0x10
         const uint64_t linkWayAt = call.reg64(s0);
         const uint32_t links2 = element<&AttractPoint::links>(linkAt);
         const uint64_t attractPoint64 = call.reg64(s3);
@@ -2315,6 +2316,7 @@ loop1:
         call.leave64(a2, attractPoint64);
         call.leave(s1, links2);
         call.leave(s2, linkPointAt);
+        linkPointAtSaved = call.reg(s2);
     }
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector2))
         return;
@@ -2339,7 +2341,7 @@ afterMathfManhatDist:
     {
         if (static_cast<int64_t>(call.reg64(fp)) < 0)
             goto L_1271a8;
-        call.leave(v0, call.read<int8_t>(call.reg(s2) + 0x1d));
+        call.leave(v0, call.read<int8_t>(linkPointAtSaved + 0x1d));
         if (call.reg64(v0) != call.reg64(fp))
         {
             call.leave(v0, as<AttractPoint>(attractPointSaved)->linkCount);
@@ -3108,7 +3110,7 @@ loop1:
         const uint32_t attractorPoints2 = as<Driver>(driverSaved)->attractorPoints;
         // type: attractorPoints2 AttractorPoints
         const uint32_t linkAt = call.reg(s4) + linkSlotOffset;
-        // type: v0Value2 AttractPoint 0x10
+        // type: linkAt AttractPoint 0x10
         f[3] = std::bit_cast<uint32_t>(as<FVector>(fvector)->x);
         const uint32_t links2 = element<&AttractPoint::links>(linkAt);
         const uint32_t attractPoints2 = fieldAt<&TheGame::attractPoints>(attractorPoints2);
@@ -3193,7 +3195,7 @@ loop2:
         const uint32_t attractorPoints3 = as<Driver>(driverSaved)->attractorPoints;
         // type: attractorPoints3 AttractorPoints
         const uint32_t linkAt2 = call.reg(s4) + call.reg(v0);
-        // type: v0Value5 AttractPoint 0x10
+        // type: linkAt2 AttractPoint 0x10
         f[2] = std::bit_cast<uint32_t>(as<FVector>(fvector)->x);
         const uint32_t links3 = element<&AttractPoint::links>(linkAt2);
         const uint32_t attractPoints3 = fieldAt<&TheGame::attractPoints>(attractorPoints3);
@@ -3924,7 +3926,7 @@ loop1:
     {
         const uint32_t attractPoints2 = fieldAt<&TheGame::attractPoints>(call.reg(a3));
         const uint32_t linkAt = call.reg(fp) + call.reg(v0);
-        // type: v0Value3 AttractPoint 0x10
+        // type: linkAt AttractPoint 0x10
         const uint32_t links2 = element<&AttractPoint::links>(linkAt);
         const uint32_t linkOffset = links2 << 5;
         const uint32_t attractPoint2 = attractPoints2 + linkOffset;
@@ -4239,6 +4241,7 @@ TMB_ROUTINE(0x126500, "driverGetOffsetFromPoint__6Driver", calls, none)
         kAfterBoundFAngle2 = 0x126780, kAfterBoundFAngle3 = 0x1267ac, kAfterMathfSetFVector3 = 0x1267e0,
         kAfterMulTransVec2 = 0x1267f0, kAfterMathfSetFVector4 = 0x126814, kAfterMathfAddVector2 = 0x126824
     };
+    uint32_t currentPointAtSaved = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t driverSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -4302,6 +4305,7 @@ TMB_ROUTINE(0x126500, "driverGetOffsetFromPoint__6Driver", calls, none)
         call.leave64(s1, driver);
         driverSaved = call.reg(s1);
         call.leave(s4, currentPointAt);
+        currentPointAtSaved = call.reg(s4);
         call.leave(s5, 1);
     }
     // type: s4 AttractPoint
@@ -4515,7 +4519,7 @@ L_1266a4:
     bozo::fcompare(ctx, bozo::ps2f::eq(f[0], 0u));
     if (!bozo::fcond(ctx))
     {
-        kind = as<AttractPoint>(call.reg(s4))->kind;
+        kind = as<AttractPoint>(currentPointAtSaved)->kind;
         call.leave(v0, kind);
         call.leave(s2, call.sp() + offsetof(DriverDriverGetOffsetFromPointFrame, turnAngles));
         if (static_cast<int64_t>(wide(kind)) <= 0)
@@ -5157,6 +5161,7 @@ TMB_ROUTINE(0x127eb8, "driverGetPointInFrontOfVehicle__6DriverP7Vehicle", calls,
         kAfterBoundFAngle3 = 0x1281f4, kAfterMathfCopyVector2 = 0x12821c, kAfterHdLosTest2 = 0x128248,
         kAfterTireIsDrivableSlope2 = 0x128260
     };
+    uint32_t vehicleGroupSaved = call.reg(fp); // what fp holds (a resume re-enters here)
     uint32_t driverSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -5237,6 +5242,7 @@ afterAttractGetGroupTestPointIsIn:
         call.leave(a0, attractorPoints2);
         call.leave(a1, point);
         call.leave64(fp, vehicleGroup);
+        vehicleGroupSaved = call.reg(fp);
     }
     if (call.callGuest(8, kAttractGetClosestPoint, kAfterAttractGetClosestPoint))
         return;
@@ -5278,7 +5284,7 @@ afterAttractGetClosestPointInGroup:
             {
                 const uint32_t attractorPoints4 = as<Driver>(driverSaved)->attractorPoints;
                 // type: attractorPoints4 AttractorPoints
-                const uint32_t groupSlotOffset = call.reg(fp) << 2;
+                const uint32_t groupSlotOffset = vehicleGroupSaved << 2;
                 const uint32_t attractPoints2 = fieldAt<&TheGame::attractPoints>(attractorPoints4);
                 const uint32_t attractorPoints5 = attractorPoints4 + groupSlotOffset;
                 // type: attractorPoints5 AttractorPoints
@@ -5369,7 +5375,7 @@ loop1:
         attractorPoints6 = as<Driver>(driverSaved)->attractorPoints;
         // type: attractorPoints6 AttractorPoints
         const uint32_t linkAt = call.reg(s6) + call.reg(v0);
-        // type: v0Value4 AttractPoint 0x10
+        // type: linkAt AttractPoint 0x10
         baseGroup = call.read<int8_t>(call.reg(s1) + 0x1d);
         const uint32_t links = element<&AttractPoint::links>(linkAt);
         const uint32_t attractPoints3 = fieldAt<&TheGame::attractPoints>(attractorPoints6);
@@ -5377,7 +5383,7 @@ loop1:
         const uint32_t attractPoint2 = attractPoints3 + linkOffset;
         // type: attractPoint2 AttractPoint
         group2 = as<AttractPoint>(attractPoint2)->group;
-        groupSlotOffset2 = call.reg(fp) << 2;
+        groupSlotOffset2 = vehicleGroupSaved << 2;
         call.leave(v0, linkOffset);
         call.leave(v1, attractPoints3);
         call.leave(a0, baseGroup);
@@ -5536,7 +5542,7 @@ L_12816c:
     }
     if (static_cast<int64_t>(wide(linkCount)) <= 0)
         goto L_128298;
-    call.leave(s5, call.reg(fp) << 2);
+    call.leave(s5, vehicleGroupSaved << 2);
     call.leave(s6, call.reg(s1) + 0x10);
 loop2:
     // type: s1 AttractPoint
@@ -5544,7 +5550,7 @@ loop2:
         const uint32_t linkSlotOffset = call.reg(s4) << 1;
         const uint32_t attractPoints5 = fieldAt<&TheGame::attractPoints>(call.reg(a2));
         const uint32_t linkAt2 = call.reg(s6) + linkSlotOffset;
-        // type: v0Value11 AttractPoint 0x10
+        // type: linkAt2 AttractPoint 0x10
         const uint32_t attractorPoints9 = call.reg(a2) + call.reg(s5);
         // type: attractorPoints9 AttractorPoints
         const uint32_t links2 = element<&AttractPoint::links>(linkAt2);

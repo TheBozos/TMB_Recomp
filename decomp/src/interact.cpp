@@ -248,7 +248,6 @@ afterIsInteractiveAVehicle1:
             {
                 const uint64_t blockOffset = call.reg64(v0) | 0x560ull;
                 const uint32_t destructiblesBlock = call.reg(a1) + static_cast<uint32_t>(blockOffset);
-                // type: v0Value3 TheGame 0x150560
                 const uint32_t hitInfoByWeapon = fieldAt<&TheGame::hitInfoByWeapon>(destructiblesBlock + 0x8);
                 notBlockOne = wide(hitInfoByWeapon) ^ 0x1ull;
                 call.leave(v0, destructiblesBlock);

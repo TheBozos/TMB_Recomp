@@ -406,6 +406,7 @@ body of a `for` without braces): v65's first run missed that in `uiFlashButtonLe
 | localspec (agents) | ui (rest), hdcar, hd, zip, shell, shelloverlays, hud, uimemcard (first half): 4,924 | v87 |
 | localspec (agents) | launch, terrain, uimemcard (rest), game (first half): 2,049 | v88 |
 | localspec (agents) | game (rest), texm, hdlos, vehicle, input, pickup, destruct, attractped, collis, skidmark, ai, animChan, camera, dbs, ieGs, file, trafficdirector, boss, utilities and 70 smaller files: 15,000 | v89 |
+| typecomments, saved | `// type:` facts naming a local that no longer exists re-pointed at the one nearby local read as that type (419) or dropped (965); saved registers named from the new local names (189) | v90 |
 
 ## Done
 

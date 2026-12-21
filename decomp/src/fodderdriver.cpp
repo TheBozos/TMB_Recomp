@@ -1395,6 +1395,7 @@ TMB_ROUTINE(0x12bfc0, "updatePosition__12FodderDriverb", calls, none)
     {
         kGetDistFromPrev = 0x12cd80, kBoundFAngle = 0x1bffc8, kHdReparentCsGrid = 0x1c89e8, kMathfAddVector = 0x1daef0, kMathfScaleVector = 0x1daf60, kMathfCopyVector = 0x1daf88, kMathfRotMatrixH = 0x1db120, kSmoothEasyInTC = 0x1ee778, kTimerGetUpdateRate = 0x1f6a40, kRated = 0x12bff4, kYawBounded = 0x12c064, kRotated = 0x12c074, kEased = 0x12c0bc, kScaled = 0x12c0f0, kMoved = 0x12c104, kMeasured = 0x12c114, kCopied = 0x12c140, kReparented = 0x12c148
     };
+    uint32_t tuningAtSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t vehiclePlus = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t controls = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t fodderDriverSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
@@ -1441,6 +1442,7 @@ TMB_ROUTINE(0x12bfc0, "updatePosition__12FodderDriverb", calls, none)
         call.leave64(s1, fodderDriver);
         fodderDriverSaved = call.reg(s1);
         call.leave(s2, tuningAt);
+        tuningAtSaved = call.reg(s2);
         call.leave(s3, controlsAt);
         controls = call.reg(s3);
     }
@@ -1461,7 +1463,7 @@ rated:
     f[20] = bozo::ps2f::fromInt(f[20]);
     if (wide(padDriveByte5) != 0)
     {
-        f[0] = as<Vehicle>(call.reg(s2) - 0x300)->yawRate;
+        f[0] = as<Vehicle>(tuningAtSaved - 0x300)->yawRate;
     }
     else
     {
@@ -1473,7 +1475,7 @@ rated:
             goto straight;
         }
         f[1] = 0x3ee66666u; // 0.45f
-        f[0] = as<Vehicle>(call.reg(s2) - 0x300)->yawRate;
+        f[0] = as<Vehicle>(tuningAtSaved - 0x300)->yawRate;
         goto turn;
     }
     f[1] = 0xbee66666u; // -0.45f
@@ -1517,13 +1519,13 @@ speed:
         call.leave(v0, padDriveByte);
         if (wide(padDriveByte) == 0)
             goto coast;
-        f[13] = as<Vehicle>(call.reg(s2) - 0x300)->topSpeed;
-        f[14] = as<Vehicle>(call.reg(s2) - 0x300)->accelBase;
+        f[13] = as<Vehicle>(tuningAtSaved - 0x300)->topSpeed;
+        f[14] = as<Vehicle>(tuningAtSaved - 0x300)->accelBase;
         goto ease;
     }
 coast:
     f[13] = 0;
-    f[14] = as<Vehicle>(call.reg(s2) - 0x300)->brakeBase;
+    f[14] = as<Vehicle>(tuningAtSaved - 0x300)->brakeBase;
 ease:
     f[15] = 0x3a83126fu; // 0.001f
      if (call.callGuest(8, kSmoothEasyInTC, kEased)) return;
@@ -1565,7 +1567,7 @@ eased:
             laneStartZ = as<FodderDriver>(fodderDriverSaved)->laneStartZ;
             product2 = bozo::fmul(ctx, f[0], laneDirZ);
             f[0] = product2;
-            bottomZ = as<Vehicle>(call.reg(s2) - 0x300)->bottomZ;
+            bottomZ = as<Vehicle>(tuningAtSaved - 0x300)->bottomZ;
             f[3] = bottomZ;
             const uint32_t cs4 = as<FodderDriver>(fodderDriverSaved)->cs;
             sum = bozo::fadd(ctx, laneStartZ, product2);

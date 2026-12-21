@@ -1180,7 +1180,6 @@ TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
         {
             const uint32_t game = sdata->game;
             const uint32_t pizzaBase = game + 0x1a8000u;
-            // type: a0Value TheGame 0x1a8000
             as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedF22 = f[22];
             as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedF21 = f[21];
             as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedF20 = f[20];
@@ -1213,7 +1212,6 @@ TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
     }
     {
         const uint32_t pizzaBase2 = call.reg(a1) + call.reg(s2);
-        // type: v0Value2 TheGame 0x1a8000
         const uint32_t pizzaHatFrame2 = fieldAt<&JunkJet::pizzaHatFrame>(pizzaBase2 + 0x2944);
         frameBelow240 = static_cast<int64_t>(wide(pizzaHatFrame2)) < 240;
         call.leave(v0, 0xf0);
@@ -1634,7 +1632,6 @@ afterCheckCarsInPizzaHat:
     {
         const uint32_t game6 = sdata->game;
         const uint32_t pizzaBase3 = game6 + call.reg(s2);
-        // type: v0Value3 TheGame 0x1a8000
         fieldAt<&JunkJet::pizzaHatFrame>(pizzaBase3 + 0x2944) = 0;
         fieldAt<&JunkJet::pizzaHatActive>(pizzaBase3 + 0x2940) = 0;
         call.leave(v0, pizzaBase3);
@@ -1712,7 +1709,6 @@ TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
         as<CheckCarsInPizzaHatFrame>(call.sp())->hatPoint = pizzaHatPoint;
         as<CheckCarsInPizzaHatFrame>(call.sp())->hatPointHigh = pizzaHatPoint2;
         const uint32_t gameHigh = game + 0x1b0000u;
-        // type: v1Value TheGame 0x1b0000
         f[20] = 0x45ec8800u; // 7569.0f
         playerCount = fieldAt<&TheGame::playerCount>(gameHigh + 0x3db8);
         call.leave(v0, playerCount);
@@ -1734,7 +1730,7 @@ TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
             {
                 const uint32_t slotOffset = index << 2;
                 const uint32_t gameHighBase = call.reg(a3) + call.reg(s3);
-                // type: v0Value TheGame 0x1b0000
+                // type: playerSlotAt TheGame 0x1b0000
                 const uint64_t difference = call.reg64(s2);
                 const uint32_t playerSlotAt = gameHighBase + slotOffset;
                 const uint64_t lhs = call.reg64(sp);
@@ -1773,7 +1769,6 @@ TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
                 const uint32_t game2 = sdata->game;
                 const uint32_t nextIndex = index + 1;
                 const uint32_t gameHigh2 = game2 + call.reg(s3);
-                // type: v1Value3 TheGame 0x1b0000
                 const uint32_t playerCount2 = fieldAt<&TheGame::playerCount>(gameHigh2 + 0x3db8);
                 morePlayers = static_cast<int64_t>(wide(nextIndex)) < static_cast<int64_t>(wide(playerCount2));
                 call.leave(v0, morePlayers);
@@ -1790,7 +1785,6 @@ TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
     }
     {
         const uint32_t gameHigh3 = call.reg(a3) + 0x1b0000u;
-        // type: v0Value4 TheGame 0x1b0000
         activeAiCount = fieldAt<&TheGame::activeAiCount>(gameHigh3 + 0x3dcc);
         call.leave(v0, gameHigh3);
         call.leave(v1, activeAiCount);
@@ -1807,7 +1801,7 @@ TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
             {
                 const uint32_t aiSlotOffset = index << 2;
                 const uint32_t gameHighBase2 = call.reg(a3) + call.reg(s3);
-                // type: v0Value5 TheGame 0x1b0000
+                // type: aiSlotAt TheGame 0x1b0000
                 const uint64_t difference2 = call.reg64(s2);
                 const uint32_t aiSlotAt = gameHighBase2 + aiSlotOffset;
                 const uint64_t lhs2 = call.reg64(sp);
@@ -1846,7 +1840,6 @@ TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
                 const uint32_t game3 = sdata->game;
                 const uint32_t nextAiIndex = index + 1;
                 const uint32_t gameHigh4 = game3 + call.reg(s3);
-                // type: v1Value5 TheGame 0x1b0000
                 const uint32_t activeAiCount2 = fieldAt<&TheGame::activeAiCount>(gameHigh4 + 0x3dcc);
                 moreAi = static_cast<int64_t>(wide(nextAiIndex)) < static_cast<int64_t>(wide(activeAiCount2));
                 call.leave(v0, moreAi);

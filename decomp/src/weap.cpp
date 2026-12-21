@@ -1091,7 +1091,6 @@ TMB_ROUTINE(0x1b6eb8, "WreckingBallHD__6Weapon", calls, none)
         const uint32_t gameHigh = game + 0x1b0000u;
         // type: hierCsPool2 HierCsPool
         f[1] = as<HierCsPool>(hierCsPool2)->positionZ;
-        // type: v0Value TheGame 0x1b0000
         f[0] = fieldAt<&TheGame::defaultGroundHeight>(gameHigh + 0x3d78);
         call.leave(v0, gameHigh);
         call.leave(v1, 0x1b0000);
@@ -5763,6 +5762,7 @@ TMB_ROUTINE(0x1b2c40, "UpdateGasCanTrans__6Weapon", calls, none)
     {
         kAddMessage = 0x112358, kHdHatTest = 0x1cec90, kTransformVector = 0x1da298, kMathfAddVector = 0x1daef0, kMathfSetFVector = 0x1dc008, kSmoothEasyIn = 0x1ee1c8, kSmoothEasyInAngle = 0x1ee258, kTimerGetFieldsLastFrame = 0x1f6a50, kSpeedEased = 0x1b2ca4, kFieldsX = 0x1b2cbc, kFieldsY = 0x1b2cd8, kFieldsZ = 0x1b2cf4, kTurned = 0x1b2d1c, kMoved = 0x1b2d30, kStopped = 0x1b2d58, kModelEased = 0x1b2d70, kA0Eased = 0x1b2d8c, kA4Eased = 0x1b2da4, kGround = 0x1b2dd0, kMessaged = 0x1b2e94
     };
+    uint32_t weaponsAtSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t weaponSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -5812,6 +5812,7 @@ TMB_ROUTINE(0x1b2c40, "UpdateGasCanTrans__6Weapon", calls, none)
         call.leave64(s0, weapon);
         weaponSaved = call.reg(s0);
         call.leave(s1, weaponsAt);
+        weaponsAtSaved = call.reg(s1);
     }
     if (wide(kindState) == 0)
     {
@@ -5958,7 +5959,6 @@ TMB_ROUTINE(0x1b2c40, "UpdateGasCanTrans__6Weapon", calls, none)
                     const uint32_t model3 = as<Weapon>(weaponSaved)->model;
                     const uint32_t gameHigh = game2 + 0x1b0000u;
                     {
-                         // type: v0Value TheGame 0x1b0000
                         const uint32_t defaultGroundHeight = fieldAt<&TheGame::defaultGroundHeight>(gameHigh + 0x3d78);
                          // type: model3 HierCsPool
                         const uint32_t positionZ = as<HierCsPool>(model3)->positionZ;
@@ -5978,8 +5978,8 @@ TMB_ROUTINE(0x1b2c40, "UpdateGasCanTrans__6Weapon", calls, none)
             }
             {
                 const uint32_t shadowSlot = as<Weapon>(weaponSaved)->shadowSlot;
-                const uint32_t gasCanReticlesAt = call.reg(s1) + 0xafa8u;
-                // type: v0Value3 Weapons 0xafa8
+                const uint32_t gasCanReticlesAt = weaponsAtSaved + 0xafa8u;
+                // type: reticleEntryAt Weapons 0xafa8
                 // type: a0 HierCsPool
                 positionX = as<HierCsPool>(call.reg(a0))->positionX;
                 const uint32_t slotOffset = shadowSlot << 2;
@@ -6039,7 +6039,6 @@ floor:
         const uint32_t gameHighAgain = call.reg(v0) + 0x1b0000u;
         // type: hierCsPool2 HierCsPool
         f[1] = as<HierCsPool>(hierCsPool2)->positionZ;
-        // type: v0Value5 TheGame 0x1b0000
         f[0] = fieldAt<&TheGame::defaultGroundHeight>(gameHighAgain + 0x3d78);
         call.leave(v0, gameHighAgain);
         call.leave(v1, 0x1b0000);
@@ -6769,6 +6768,7 @@ TMB_ROUTINE(0x1ba050, "DecrementWeaponCount__7WeaponsP7Vehiclei", calls, none)
     {
         kRequestAnimation = 0x14c1e0, kStartAnimation = 0x14c1f8, kReverseAnimation = 0x14c958, kSetCameraPOV = 0x1515c8, kTriggerSweettoothFoldingInOuttaAmmoSound = 0x17beb8, kAnimationStartReverse = 0x1bdee0, kHierSetSwitch = 0x1d4ff8, kFolded = 0x1ba0d8, kOuttaAmmo = 0x1ba0f4, kClosed50 = 0x1ba100, kClosed68 = 0x1ba10c, kClosed74 = 0x1ba118, kViewSet = 0x1ba14c, kSkillRaised = 0x1ba254, kSkillLowered = 0x1ba264, kCounted = 0x1ba270, kRequested = 0x1ba2b0, kRaised = 0x1ba2cc, kNextKind = 0x1ba198
     };
+    uint32_t weaponCountsAtSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t kind = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t vehicleSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -6839,6 +6839,7 @@ TMB_ROUTINE(0x1ba050, "DecrementWeaponCount__7WeaponsP7Vehiclei", calls, none)
         call.leave(v0, weaponAmmo5);
         call.leave(v1, launcher4);
         call.leave(s2, weaponCountsAt);
+        weaponCountsAtSaved = call.reg(s2);
     }
     if (static_cast<int64_t>(wide(weaponAmmo5)) < 0)
     {
@@ -6913,7 +6914,7 @@ selection:
     {
         const uint32_t launcherWeapon3 = as<Vehicle>(vehicleSaved)->launcherWeapon;
         const uint32_t selectionOffset = launcherWeapon3 << 2;
-        const uint32_t launcher2 = call.reg(s2) + selectionOffset;
+        const uint32_t launcher2 = weaponCountsAtSaved + selectionOffset;
         weaponAmmo2 = as<Launcher>(launcher2 - 0x19c)->weaponAmmo[6];
         call.leave(v0, launcher2);
         call.leave(v1, weaponAmmo2);
@@ -7570,7 +7571,6 @@ ground:
     {
         const uint32_t game2 = sdata->game;
         const uint32_t gameHigh = game2 + 0x1b0000u;
-        // type: v0Value2 TheGame 0x1b0000
         defaultGroundHeight = fieldAt<&TheGame::defaultGroundHeight>(gameHigh + 0x3d78);
         f[0] = defaultGroundHeight;
         f[23] = bozo::fsub(ctx, f[1], defaultGroundHeight);
@@ -8214,7 +8214,7 @@ TMB_ROUTINE(0x1b1120, "UpdateWeapons__7Weapons", calls, none)
 markAiCar:
     {
         const uint32_t gameHighBase = call.reg(a1) + call.reg(a3);
-        // type: v1Value TheGame 0x1b0000
+        // type: aiVehicleEntryAt TheGame 0x1b0000
         const uint32_t aiVehicleEntryAt = gameHighBase + call.reg(v0);
         aiVehicles = element<&TheGame::aiVehicles>(aiVehicleEntryAt + 0x28c0);
         cloaked = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(aiVehicles)->cloaked));
@@ -8261,7 +8261,7 @@ players:
             {
                 const uint32_t playerIndexOffset = index << 2;
                 const uint32_t gameHighBase2 = call.reg(a1) + call.reg(a3);
-                // type: v0Value3 TheGame 0x1b0000
+                // type: playerVehicleEntryAt TheGame 0x1b0000
                 const uint32_t playerVehicleEntryAt = gameHighBase2 + playerIndexOffset;
                 playerVehicles = element<&TheGame::playerVehicles>(playerVehicleEntryAt + 0x28b0);
                 cloaked2 = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(playerVehicles)->cloaked));
@@ -8374,7 +8374,7 @@ killed:
             const uint32_t game3 = sdata->game;
             const uint32_t model = as<Weapon>(weapon2Saved)->model;
             const uint32_t gameCameraHigh = game3 + call.reg(s6);
-            // type: a0Value2 TheGame 0x150000
+            // type: gameCameraHigh TheGame 0x150000
             viewCount = element<&TheGame::camera>(gameCameraHigh - 0x3f30).viewCount;
             const uint32_t modelPlus16 = model + 0x10;
             const uint32_t viewLimit = viewCount;
@@ -8415,7 +8415,7 @@ killed:
         signalled:
             {
                 const uint32_t gameCameraHigh2 = game3Saved + call.reg(s6);
-                // type: v1Value5 TheGame 0x150000
+                // type: gameCameraHigh2 TheGame 0x150000
                 const uint32_t viewCount2 = element<&TheGame::camera>(gameCameraHigh2 - 0x3f30).viewCount;
                 moreViews = static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(wide(viewCount2));
                 call.leave(v0, moreViews);
@@ -8506,7 +8506,7 @@ nextWeapon:
 clearAiCar:
     {
         const uint32_t gameHighBase3 = call.reg(a1) + call.reg(a2);
-        // type: v1Value6 TheGame 0x1b0000
+        // type: aiVehicleEntryAt2 TheGame 0x1b0000
         const uint32_t aiVehicleEntryAt2 = gameHighBase3 + call.reg(v0);
         aiVehicles2 = element<&TheGame::aiVehicles>(aiVehicleEntryAt2 + 0x28c0);
         cloaked3 = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(aiVehicles2)->cloaked));
@@ -8552,7 +8552,7 @@ clearPlayers:
             {
                 const uint32_t playerIndexOffset2 = index << 2;
                 const uint32_t gameHighBase4 = call.reg(a1) + call.reg(a2);
-                // type: v0Value11 TheGame 0x1b0000
+                // type: playerVehicleEntryAt2 TheGame 0x1b0000
                 const uint32_t playerVehicleEntryAt2 = gameHighBase4 + playerIndexOffset2;
                 playerVehicles2 = element<&TheGame::playerVehicles>(playerVehicleEntryAt2 + 0x28b0);
                 cloaked4 = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(playerVehicles2)->cloaked));
@@ -8809,7 +8809,6 @@ frontGround:
         {
              // type: hierCsPool HierCsPool
             const uint32_t positionZ = as<HierCsPool>(hierCsPool)->positionZ;
-             // type: v0Value TheGame 0x1b0000
             const uint32_t defaultGroundHeight = fieldAt<&TheGame::defaultGroundHeight>(gameHigh + 0x3d78);
             const uint32_t difference = bozo::fsub(ctx, positionZ, defaultGroundHeight);
             f[0] = defaultGroundHeight;
@@ -8872,7 +8871,6 @@ backGround:
         {
              // type: hierCsPool2 HierCsPool
             const uint32_t positionZ2 = as<HierCsPool>(hierCsPool2)->positionZ;
-             // type: v0Value2 TheGame 0x1b0000
             const uint32_t defaultGroundHeight2 = fieldAt<&TheGame::defaultGroundHeight>(gameHigh2 + 0x3d78);
             const uint32_t difference3 = bozo::fsub(ctx, positionZ2, defaultGroundHeight2);
             f[0] = defaultGroundHeight2;
@@ -8930,7 +8928,6 @@ leftGround:
         {
              // type: hierCsPool3 HierCsPool
             const uint32_t positionZ3 = as<HierCsPool>(hierCsPool3)->positionZ;
-             // type: v0Value3 TheGame 0x1b0000
             const uint32_t defaultGroundHeight3 = fieldAt<&TheGame::defaultGroundHeight>(gameHigh3 + 0x3d78);
             const uint32_t difference5 = bozo::fsub(ctx, positionZ3, defaultGroundHeight3);
             f[0] = defaultGroundHeight3;
@@ -8989,7 +8986,6 @@ rightGround:
         {
              // type: hierCsPool4 HierCsPool
             const uint32_t positionZ4 = as<HierCsPool>(hierCsPool4)->positionZ;
-             // type: v0Value4 TheGame 0x1b0000
             const uint32_t defaultGroundHeight4 = fieldAt<&TheGame::defaultGroundHeight>(gameHigh4 + 0x3d78);
             const uint32_t difference7 = bozo::fsub(ctx, positionZ4, defaultGroundHeight4);
             f[0] = defaultGroundHeight4;
@@ -9996,7 +9992,6 @@ floor:
         const uint32_t gameHigh = call.reg(v0) + 0x1b0000u;
         // type: hierCsPool6 HierCsPool
         f[1] = as<HierCsPool>(hierCsPool6)->positionZ;
-        // type: v0Value TheGame 0x1b0000
         f[0] = fieldAt<&TheGame::defaultGroundHeight>(gameHigh + 0x3d78);
         call.leave(v0, gameHigh);
         call.leave(v1, 0x1b0000);
@@ -10713,7 +10708,6 @@ aiCars:
     {
         const uint32_t game = sdata->game;
         const uint32_t gameHigh = game + 0x1b0000u;
-        // type: v0Value3 TheGame 0x1b0000
         aiCarCount = fieldAt<&TheGame::aiCarCount>(gameHigh + 0x3dc0);
         call.leave(v0, gameHigh);
         call.leave(a1, game);
@@ -10729,7 +10723,7 @@ aiCar:
         const uint32_t aiIndexOffset = index << 2;
         as<Weapon>(weaponSaved)->createCleared28 = call.reg(s7);
         const uint32_t aiVehiclesAt = call.reg(a1) + 0x1b28c0u;
-        // type: v0Value5 TheGame 0x1b28c0
+        // type: aiVehicleEntryAt TheGame 0x1b28c0
         const uint32_t aiVehicleEntryAt = aiVehiclesAt + aiIndexOffset;
         // type: a2 Vehicle
         ownerId = as<Vehicle>(call.reg(a2))->ownerId;
@@ -10846,7 +10840,6 @@ nextAiCarCounted:
 playerCars:
     {
         const uint32_t gameHigh2 = call.reg(a1) + 0x1b0000u;
-        // type: v0Value7 TheGame 0x1b0000
         playerCount = fieldAt<&TheGame::playerCount>(gameHigh2 + 0x3db8);
         call.leave(v0, gameHigh2);
         call.leave(s3, 0);
@@ -10861,7 +10854,7 @@ playerCar:
         const uint32_t playerIndexOffset = index << 2;
         as<Weapon>(weaponSaved)->createCleared28 = call.reg(s7);
         const uint32_t playerVehiclesAt = call.reg(a1) + 0x1b28b0u;
-        // type: v0Value9 TheGame 0x1b28b0
+        // type: playerVehicleEntryAt TheGame 0x1b28b0
         const uint32_t owner3 = as<Weapon>(weaponSaved)->owner;
         const uint32_t playerVehicleEntryAt = playerVehiclesAt + playerIndexOffset;
         const uint32_t playerVehicles = element<&TheGame::playerVehicles>(playerVehicleEntryAt);
@@ -11225,7 +11218,6 @@ ground:
     {
         const uint32_t game2 = sdata->game;
         const uint32_t gameHigh = game2 + 0x1b0000u;
-        // type: v0Value2 TheGame 0x1b0000
         defaultGroundHeight = fieldAt<&TheGame::defaultGroundHeight>(gameHigh + 0x3d78);
         f[0] = defaultGroundHeight;
         f[21] = bozo::fsub(ctx, f[1], defaultGroundHeight);
@@ -13320,7 +13312,6 @@ droppedGround:
     {
         const uint32_t game2 = sdata->game;
         const uint32_t gameHigh = game2 + 0x1b0000u;
-        // type: v0Value2 TheGame 0x1b0000
         f[0] = fieldAt<&TheGame::defaultGroundHeight>(gameHigh + 0x3d78);
         f[20] = bozo::fsub(ctx, f[12], f[0]);
         call.leave(v0, gameHigh);
@@ -13603,7 +13594,6 @@ dropZ:
             {
                  // type: hierCsPool2 HierCsPool
                 const uint32_t positionZ2 = as<HierCsPool>(hierCsPool2)->positionZ;
-                 // type: v0Value3 TheGame 0x1b0000
                 const uint32_t defaultGroundHeight = fieldAt<&TheGame::defaultGroundHeight>(gameHigh2 + 0x3d78);
                 const uint32_t difference3 = bozo::fsub(ctx, positionZ2, defaultGroundHeight);
                 f[0] = defaultGroundHeight;
@@ -13624,7 +13614,7 @@ dropZ:
             {
                 const uint32_t shadowSlot = as<Weapon>(call.reg(s0))->shadowSlot;
                 const uint32_t wreckingBallReticlesAt = call.reg(s1) + call.reg(a0);
-                // type: a0Value7 Weapons 0xb010
+                // type: reticleEntryAt Weapons 0xb010
                 const uint32_t slotOffset = shadowSlot << 2;
                 f[2] = 0x3f800000u;
                 const uint32_t reticleEntryAt = wreckingBallReticlesAt + slotOffset;
@@ -13662,7 +13652,7 @@ dropZ:
         {
             const uint32_t shadowSlot3 = as<Weapon>(call.reg(s0))->shadowSlot;
             const uint32_t wreckingBallReticlesAt2 = call.reg(s1) + 0xb010u;
-            // type: v1Value2 Weapons 0xb010
+            // type: reticleEntryAt3 Weapons 0xb010
             const uint32_t slotOffset3 = shadowSlot3 << 2;
             const uint32_t reticleEntryAt3 = wreckingBallReticlesAt2 + slotOffset3;
             const uint32_t hierCsPool5 = element<&Weapons::wreckingBallReticles>(reticleEntryAt3);
@@ -13708,7 +13698,6 @@ hugUnderFloor:
         {
              // type: hierCsPool6 HierCsPool
             const uint32_t positionZ4 = as<HierCsPool>(hierCsPool6)->positionZ;
-             // type: v0Value8 TheGame 0x1b0000
             const uint32_t defaultGroundHeight2 = fieldAt<&TheGame::defaultGroundHeight>(gameHigh3 + 0x3d78);
             const uint32_t difference5 = bozo::fsub(ctx, positionZ4, defaultGroundHeight2);
             f[0] = defaultGroundHeight2;
@@ -16166,7 +16155,6 @@ TMB_ROUTINE(0x1b9b68, "DetonateWeapon__7WeaponsP6Weaponf", calls, none)
         f[20] = f[12];
         as<WeaponsDetonateWeaponFrame>(call.sp())->savedF22 = f[22];
         as<WeaponsDetonateWeaponFrame>(call.sp())->savedF21 = f[21];
-        // type: v0Value TheGame 0x1b0000
         level = fieldAt<&TheGame::level>(gameHigh + 0x3db0);
         call.leave(v0, 0x14);
         call.leave(v1, level);
@@ -16182,7 +16170,6 @@ TMB_ROUTINE(0x1b9b68, "DetonateWeapon__7WeaponsP6Weaponf", calls, none)
     {
         {
             const uint32_t gameModeBase = game + 0x1a8000u;
-            // type: v0Value3 TheGame 0x1a8000
             gameMode = fieldAt<&TheGame::gameMode>(gameModeBase + 0x6650);
             call.leave(v0, 4);
             call.leave(v1, 1);
@@ -20046,7 +20033,6 @@ fireBall:
     fireBallMode:
         {
             const uint32_t gameModeBase = call.reg(a2) + 0x1a8000u;
-            // type: v0Value28 TheGame 0x1a8000
             gameMode = fieldAt<&TheGame::gameMode>(gameModeBase + 0x6650);
             call.leave(v0, gameModeBase);
             call.leave(v1, gameMode);
@@ -20363,7 +20349,6 @@ bossRicochet:
     {
         as<Weapon>(weaponSaved)->kind = 7u;
         const uint32_t gameModeBase2 = call.reg(a2) + 0x1a8000u;
-        // type: v0Value31 TheGame 0x1a8000
         gameMode2 = fieldAt<&TheGame::gameMode>(gameModeBase2 + 0x6650);
         bOSS_RICOCHET_BOMB_DAMAGE = sdata->BOSS_RICOCHET_BOMB_DAMAGE;
         call.leave(v0, bOSS_RICOCHET_BOMB_DAMAGE);

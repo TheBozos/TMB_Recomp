@@ -278,7 +278,6 @@ TMB_ROUTINE(0x12ce88, "forceFieldCreate__FPA3_A3_fP8_fvectorifffff", calls, none
         const uint32_t shell = sdata->shell;
         as<ForceFieldCreateFrame>(call.sp())->savedF24 = f[24];
         const uint32_t shellPage = shell + 0x18000u;
-        // type: v0Value ShellInfo 0x18000
         as<ForceFieldCreateFrame>(call.sp())->savedF23 = f[23];
         const uint64_t mat = call.reg64(a0);
         as<ForceFieldCreateFrame>(call.sp())->savedF22 = f[22];
@@ -1263,10 +1262,8 @@ moveOldArc:
     {
         const uint32_t oldArcIndex = call.reg(a1) - call.reg(s0);
         const uint32_t clutStatesBase = call.reg(s3) - 0x3c10;
-        // type: a0Value4 GameBss 0x3f0
         const uint64_t oldArcSlot = wide(oldArcIndex) & 0xfull;
         const uint32_t fxHandlesBase = call.reg(s4) - 0x3c50;
-        // type: v1Value17 GameBss 0x3b0
         const uint32_t oldArcOffset = static_cast<uint32_t>(oldArcSlot) << 2;
         clutMod_924 = sdata->clutMod_924;
         const uint32_t oldClutStateAt = oldArcOffset + clutStatesBase;

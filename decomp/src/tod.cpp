@@ -2099,6 +2099,7 @@ TMB_ROUTINE(0x1f7088, "todUpdate__Fi", calls, none)
     {
         kFogSetChanged = 0x1c3818, kFogSetTODFogParms = 0x1c3d60, kMathfHPtoVector = 0x1db5d0, kMathfRotationFromVector = 0x1dbd98, kPlightUpdateParaLights = 0x1ebc00, kPlightSetTODParaLight = 0x1ebf18, kTodBoundAngle = 0x1f6b58, kTodSetSkyObjects = 0x1f85a0, kViewSetSkyNode = 0x1fd590, kViewSetTODBgColor = 0x1fda48, kAfterFogSetChanged = 0x1f710c, kAfterPlightUpdateParaLights1 = 0x1f7118, kAfterTodSetSkyObjects1 = 0x1f7138, kAfterViewSetSkyNode1 = 0x1f7148, kAfterViewSetSkyNode2 = 0x1f7154, kAfterTodSetSkyObjects2 = 0x1f717c, kAfterTodBoundAngle1 = 0x1f72dc, kAfterTodBoundAngle2 = 0x1f72e8, kAfterTodBoundAngle3 = 0x1f7304, kAfterTodBoundAngle4 = 0x1f733c, kAfterTodBoundAngle5 = 0x1f7344, kAfterTodBoundAngle6 = 0x1f735c, kAfterMathfHPtoVector = 0x1f7380, kAfterMathfRotationFromVector = 0x1f73b0, kAfterPlightSetTODParaLight1 = 0x1f7494, kAfterPlightSetTODParaLight2 = 0x1f76fc, kAfterPlightSetTODParaLight3 = 0x1f7718, kAfterPlightUpdateParaLights2 = 0x1f773c, kAfterFogSetTODFogParms = 0x1f787c, kAfterViewSetTODBgColor = 0x1f7908, kAfterTodSetSkyObjects3 = 0x1f7a5c, kAfterTodSetSkyObjects4 = 0x1f7a98, kAfterViewSetSkyNode3 = 0x1f7ac0, kAfterTodSetSkyObjects5 = 0x1f7b20, kAfterViewSetSkyNode4 = 0x1f7b2c, kAfterTodSetSkyObjects6 = 0x1f7b5c, kAfterViewSetSkyNode5 = 0x1f7b68, kAfterViewSetSkyNode6 = 0x1f7b98, kAfterViewSetSkyNode7 = 0x1f7ba4, kClearSky = 0x1f7b88
     };
+    uint32_t slotOffsetSaved = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t viewportSaved = call.reg(fp); // what fp holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -2384,6 +2385,7 @@ advance:
         call.leave(s0, todInfoBase);
         call.leave(s3, angle);
         call.leave(s4, slotOffset);
+        slotOffsetSaved = call.reg(s4);
         call.leave(s6, slotOffset);
     }
     if (call.callGuest(8, kTodBoundAngle, kAfterTodBoundAngle1)) return;
@@ -2409,7 +2411,7 @@ afterTodBoundAngle3:
         // type: todInfo1470 TodInfo14 0x3c
         product46 = bozo::fmul(ctx, f[22], angleDelta3);
         f[0] = product46;
-        const uint32_t todInfo1458 = call.reg(s4) + dirPitchBase;
+        const uint32_t todInfo1458 = slotOffsetSaved + dirPitchBase;
         // type: todInfo1458 TodInfo14 0x3c
         dirPitch2 = as<TodInfo14>(todInfo1458 - 0x3c)->dirPitch;
         f[3] = dirPitch2;
@@ -2478,7 +2480,7 @@ afterMathfRotationFromVector:
         const uint32_t todInfo1435 = call.reg(s5) + backIntensityBase;
         // type: todInfo1435 TodInfo14 0x4c
         const uint32_t dirRedBase = call.reg(s0) + 0x40;
-        const uint32_t todInfo1433 = call.reg(s4) + backIntensityBase;
+        const uint32_t todInfo1433 = slotOffsetSaved + backIntensityBase;
         // type: todInfo1433 TodInfo14 0x4c
         backIntensity = as<TodInfo14>(todInfo1435 - 0x4c)->backIntensity;
         backIntensity2 = as<TodInfo14>(todInfo1433 - 0x4c)->backIntensity;
@@ -2490,11 +2492,11 @@ afterMathfRotationFromVector:
         difference34 = bozo::fsub(ctx, backIntensity, backIntensity2);
         const uint32_t todInfo1426 = call.reg(s5) + dirBlueBase;
         // type: todInfo1426 TodInfo14 0x48
-        const uint32_t todInfo1459 = call.reg(s4) + dirRedBase;
+        const uint32_t todInfo1459 = slotOffsetSaved + dirRedBase;
         // type: todInfo1459 TodInfo14 0x40
-        const uint32_t todInfo1431 = call.reg(s4) + dirGreenBase;
+        const uint32_t todInfo1431 = slotOffsetSaved + dirGreenBase;
         // type: todInfo1431 TodInfo14 0x44
-        const uint32_t todInfo1471 = call.reg(s4) + dirBlueBase;
+        const uint32_t todInfo1471 = slotOffsetSaved + dirBlueBase;
         {
              // type: todInfo1471 TodInfo14 0x48
             const uint32_t dirRed = as<TodInfo14>(todInfo1459 - 0x40)->dirRed;
@@ -2611,7 +2613,7 @@ checkIntensity:
         backIntensity5 = as<TodInfo14>(call.reg(v0) - 0x4c)->backIntensity;
         f[0] = backIntensity5;
         bozo::fcompare(ctx, bozo::ps2f::eq(backIntensity5, 0xbf800000u));
-        call.leave(v0, call.reg(a2) + call.reg(s4));
+        call.leave(v0, call.reg(a2) + slotOffsetSaved);
         // type: v0 TodInfo14
         if (bozo::fcond(ctx))
         {
@@ -2695,7 +2697,7 @@ checkIntensity:
             quotient8 = bozo::fdiv(ctx, f[0], 0x42c80000u);
             dirRed4 = as<TodInfo14>(todInfo144)->dirRed;
             dirBlue4 = as<TodInfo14>(todInfo144)->dirBlue;
-            const uint32_t todInfo145 = call.reg(a2) + call.reg(s4);
+            const uint32_t todInfo145 = call.reg(a2) + slotOffsetSaved;
             {
                  // type: todInfo145 TodInfo14
                 const uint32_t dirGreen3 = as<TodInfo14>(todInfo144)->dirGreen;
@@ -3026,21 +3028,21 @@ afterViewSetTODBgColor:
         // type: todInfo1434 TodInfo14 0x78
         const uint32_t todInfo1436 = call.reg(s5) + skyMod7Base;
         // type: todInfo1436 TodInfo14 0x7c
-        const uint32_t todInfo1455 = call.reg(s4) + skyMod1Base;
+        const uint32_t todInfo1455 = slotOffsetSaved + skyMod1Base;
         // type: todInfo1455 TodInfo14 0x64
-        const uint32_t todInfo1466 = call.reg(s4) + skyMod2Base;
+        const uint32_t todInfo1466 = slotOffsetSaved + skyMod2Base;
         // type: todInfo1466 TodInfo14 0x68
-        const uint32_t todInfo1411 = call.reg(s4) + skyMod3Base;
+        const uint32_t todInfo1411 = slotOffsetSaved + skyMod3Base;
         // type: todInfo1411 TodInfo14 0x6c
-        const uint32_t todInfo1424 = call.reg(s4) + skyMod0Base;
+        const uint32_t todInfo1424 = slotOffsetSaved + skyMod0Base;
         // type: todInfo1424 TodInfo14 0x60
-        const uint32_t todInfo1430 = call.reg(s4) + skyMod4Base;
+        const uint32_t todInfo1430 = slotOffsetSaved + skyMod4Base;
         // type: todInfo1430 TodInfo14 0x70
-        const uint32_t todInfo1440 = call.reg(s4) + skyMod5Base;
+        const uint32_t todInfo1440 = slotOffsetSaved + skyMod5Base;
         // type: todInfo1440 TodInfo14 0x74
-        const uint32_t todInfo1442 = call.reg(s4) + skyMod6Base;
+        const uint32_t todInfo1442 = slotOffsetSaved + skyMod6Base;
         // type: todInfo1442 TodInfo14 0x78
-        const uint32_t todInfo1443 = call.reg(s4) + skyMod7Base;
+        const uint32_t todInfo1443 = slotOffsetSaved + skyMod7Base;
         {
              // type: todInfo1443 TodInfo14 0x7c
             const uint32_t skyMod1 = as<TodInfo14>(todInfo1455 - 0x64)->skyMod1;
@@ -3141,7 +3143,7 @@ afterTodSetSkyObjects3:
         const uint32_t skyModeBase = call.reg(s3) + 0x5c;
         const uint32_t todInfo1467 = call.reg(s5) + skyModeBase;
         // type: todInfo1467 TodInfo14 0x5c
-        const uint32_t todInfo1456 = call.reg(s4) + skyModeBase;
+        const uint32_t todInfo1456 = slotOffsetSaved + skyModeBase;
         // type: todInfo1456 TodInfo14 0x5c
         skyMode = as<TodInfo14>(todInfo1467 - 0x5c)->skyMode;
         skyMode2 = as<TodInfo14>(todInfo1456 - 0x5c)->skyMode;

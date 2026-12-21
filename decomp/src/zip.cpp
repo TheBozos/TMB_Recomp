@@ -2651,6 +2651,7 @@ TMB_ROUTINE(0x200260, "zipInflateBlockDynamic__Fv", calls, none)
     {
         kZipInflateCodes = 0x1ff278, kZipFreeHuffmanTable = 0x1ff728, kZipBuildHuffmanTable = 0x1ff768, kZipGetChar = 0x200b80, kPrintf = 0x21d1c8, kAfterZipGetChar1 = 0x2002a8, kAfterZipGetChar2 = 0x200308, kAfterZipGetChar3 = 0x200368, kAfterZipGetChar4 = 0x2003f8, kAfterZipBuildHuffmanTable1 = 0x2004d8, kAfterZipFreeHuffmanTable1 = 0x200500, kAfterPrintf = 0x200510, kAfterZipGetChar5 = 0x200560, kAfterZipGetChar6 = 0x2005f0, kAfterZipGetChar7 = 0x200690, kAfterZipGetChar8 = 0x200720, kAfterZipFreeHuffmanTable2 = 0x2007bc, kAfterZipBuildHuffmanTable2 = 0x2007fc, kAfterZipFreeHuffmanTable3 = 0x20081c, kAfterZipBuildHuffmanTable3 = 0x200854, kAfterZipFreeHuffmanTable4 = 0x200884, kAfterZipInflateCodes = 0x2008a0, kAfterZipFreeHuffmanTable5 = 0x2008ac, kAfterZipFreeHuffmanTable6 = 0x2008b8, kLoop2002a0 = 0x2002a0, kLoop200300 = 0x200300, kLoop200360 = 0x200360, kLoop2003f0 = 0x2003f0, kLoop2003e0 = 0x2003e0, kLoop200488 = 0x200488, kLoop200558 = 0x200558, kLoop2005e8 = 0x2005e8, kLoop200650 = 0x200650, kLoop200688 = 0x200688, kLoop2006f0 = 0x2006f0, kLoop200718 = 0x200718, kLoop200780 = 0x200780, kLoop200548 = 0x200548, kResume2002cc = 0x2002cc, kResume2002d8 = 0x2002d8, kResume20032c = 0x20032c, kResume200338 = 0x200338, kResume200384 = 0x200384, kResume20041c = 0x20041c, kResume200428 = 0x200428, kResume200460 = 0x200460, kResume20047c = 0x20047c, kResume2004b4 = 0x2004b4, kResume200504 = 0x200504, kResume200518 = 0x200518, kResume200580 = 0x200580, kResume2005d0 = 0x2005d0, kResume20060c = 0x20060c, kResume200674 = 0x200674, kResume2006ac = 0x2006ac, kResume200734 = 0x200734, kResume2007a0 = 0x2007a0, kResume2007a4 = 0x2007a4, kResume2007ac = 0x2007ac, kResume200824 = 0x200824, kResume20086c = 0x20086c, kResume20088c = 0x20088c, kResume200894 = 0x200894, kResume2008b0 = 0x2008b0, kResume2008bc = 0x2008bc
     };
+    uint32_t literalCountSignedSaved = call.reg(fp); // what fp holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x5b0, {{s0, 0x510}, {s1, 0x520}, {ra, 0x5a0}, {fp, 0x590}, {s7, 0x580}, {s6, 0x570}, {s5, 0x560}, {s4, 0x550}, {s3, 0x540}, {s2, 0x530}}); };
     switch (call.from)
     {
@@ -2834,6 +2835,7 @@ resume2002d8:
         call.leave(a0, needHdistBits);
         call.leave64(s1, bitBucket2);
         call.leave64(fp, literalCountSigned);
+        literalCountSignedSaved = call.reg(fp);
     }
     if (wide(needHdistBits) == 0)
         goto resume20032c;
@@ -2937,7 +2939,7 @@ resume200384:
         const uint32_t nd2 = as<ZipInflateBlockDynamicFrame>(call.sp())->nd;
         as<ZipInflateBlockDynamicFrame>(call.sp())->tlPtr = tlPtr2;
         as<ZipInflateBlockDynamicFrame>(call.sp())->blPtr = blPtr2;
-        const uint32_t totalCodes = call.reg(fp) + nd2;
+        const uint32_t totalCodes = literalCountSignedSaved + nd2;
         call.leave(v1, nd2);
         call.leave(a0, tlPtr2);
         call.leave(s5, totalCodes);
@@ -3011,7 +3013,7 @@ resume200460:
         const uint32_t nd3 = as<ZipInflateBlockDynamicFrame>(call.sp())->nd;
         as<ZipInflateBlockDynamicFrame>(call.sp())->tlPtr = tlPtr3;
         as<ZipInflateBlockDynamicFrame>(call.sp())->blPtr = blPtr3;
-        const uint32_t totalCodes2 = call.reg(fp) + nd3;
+        const uint32_t totalCodes2 = literalCountSignedSaved + nd3;
         const uint32_t below19 = call.reg64(a2) < 0x13ull;
         call.leave(v0, below19);
         call.leave(v1, nd3);
@@ -3432,7 +3434,7 @@ afterZipBuildHuffmanTable2:
     }
 resume200824:
     {
-        const uint32_t distLengthsOffset = call.reg(fp) << 2;
+        const uint32_t distLengthsOffset = literalCountSignedSaved << 2;
         const uint32_t nd4 = as<ZipInflateBlockDynamicFrame>(call.sp())->nd;
         const uint32_t codeLengths = call.sp() + distLengthsOffset;
         as<ZipInflateBlockDynamicFrame>(call.sp())->bd = call.reg(v0);

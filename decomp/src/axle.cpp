@@ -1023,7 +1023,7 @@ checkJump:
     {
         const uint32_t slotOffset5 = call.reg(a2) << 2;
         const uint32_t fallTimeBase = call.reg(v0) - 0x3e58;
-        // type: v0Value11 GameBss 0x1a8
+        // type: fallTimeAt GameBss 0x1a8
         fallTime = as<Vehicle>(vehicleSaved)->tires[1].fallTime;
         f[0] = fallTime;
         const uint32_t fallTimeAt = slotOffset5 + fallTimeBase;
@@ -1036,7 +1036,7 @@ onGround:
     {
         const uint32_t slotOffset6 = call.reg(a2) << 2;
         const uint32_t stateBase2 = call.reg(v0) - 0x3e30;
-        // type: v0Value12 GameBss 0x1d0
+        // type: stateAt2 GameBss 0x1d0
         const uint32_t stateAt2 = slotOffset6 + stateBase2;
         axleState2 = element<&GameBss::axleState>(stateAt2);
         const uint64_t savedRa3 = as<VehicleAxleUpdateFrame>(call.sp())->savedRa;

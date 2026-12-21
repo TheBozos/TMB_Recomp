@@ -124,6 +124,9 @@ TMB_ROUTINE(0x1ec4c0, "copy2area__FPUciT0iT0iT0i", calls, none)
     {
         kMemcpy = 0x21d008, kAfterMemcpy1 = 0x1ec538, kAfterMemcpy2 = 0x1ec548, kAfterMemcpy3 = 0x1ec55c, kAfterMemcpy4 = 0x1ec57c, kAfterMemcpy5 = 0x1ec58c, kAfterMemcpy6 = 0x1ec5a0, kAfterMemcpy7 = 0x1ec5b4, kAfterMemcpy8 = 0x1ec5c4, kS0FitsD0 = 0x1ec564, kAllInD0 = 0x1ec5a8, kFinish = 0x1ec5c8
     };
+    uint32_t srcSize = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t destSize = call.reg(s1); // what s1 holds (a resume re-enters here)
+    uint32_t srcSize1Saved = call.reg(s6); // what s6 holds (a resume re-enters here)
     uint32_t ps = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t pd = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t ps1Saved = call.reg(s5); // what s5 holds (a resume re-enters here)
@@ -173,7 +176,9 @@ TMB_ROUTINE(0x1ec4c0, "copy2area__FPUciT0iT0iT0i", calls, none)
         call.leave(v0, 0);
         call.leave(a3, doesNotFit);
         call.leave64(s0, srcSize0);
+        srcSize = call.reg(s0);
         call.leave64(s1, destSize0);
+        destSize = call.reg(s1);
         call.leave64(s2, ps0);
         ps = call.reg(s2);
         call.leave64(s4, pd0);
@@ -181,6 +186,7 @@ TMB_ROUTINE(0x1ec4c0, "copy2area__FPUciT0iT0iT0i", calls, none)
         call.leave64(s5, ps1);
         ps1Saved = call.reg(s5);
         call.leave64(s6, srcSize1);
+        srcSize1Saved = call.reg(s6);
         call.leave64(s7, pd1);
         pd1Saved = call.reg(s7);
         call.leave(fp, srcTotal);
@@ -193,12 +199,12 @@ TMB_ROUTINE(0x1ec4c0, "copy2area__FPUciT0iT0iT0i", calls, none)
         {
             if (call.callGuest(8, kMemcpy, kAfterMemcpy1, {argIn64(a0, call.reg64(s4)), argIn64(a1, call.reg64(s2)), argIn64(a2, call.reg64(s1))})) return;
         afterMemcpy1:
-            if (call.callGuest(8, kMemcpy, kAfterMemcpy2, {argIn(a1, ps + call.reg(s1)), argIn64(a0, call.reg64(s7)), argIn(a2, call.reg(s0) - call.reg(s1))})) return;
+            if (call.callGuest(8, kMemcpy, kAfterMemcpy2, {argIn(a1, ps + destSize), argIn64(a0, call.reg64(s7)), argIn(a2, srcSize - destSize)})) return;
         afterMemcpy2:
             {
-                const uint32_t destEnd1 = pd1Saved + call.reg(s0);
+                const uint32_t destEnd1 = pd1Saved + srcSize;
                 const uint64_t source2 = call.reg64(s5);
-                const uint32_t destination = destEnd1 - call.reg(s1);
+                const uint32_t destination = destEnd1 - destSize;
                 const uint64_t size2 = call.reg64(s6);
                 if (call.callGuest(8, kMemcpy, kAfterMemcpy3, {argIn(a0, destination), argIn64(a1, source2), argIn64(a2, size2)})) return;
             }
@@ -213,12 +219,12 @@ TMB_ROUTINE(0x1ec4c0, "copy2area__FPUciT0iT0iT0i", calls, none)
         {
             if (call.callGuest(8, kMemcpy, kAfterMemcpy4, {argIn64(a0, call.reg64(s4)), argIn64(a2, call.reg64(s0))})) return;
         afterMemcpy4:
-            if (call.callGuest(8, kMemcpy, kAfterMemcpy5, {argIn(a0, pd + call.reg(s0)), argIn64(a1, call.reg64(s5)), argIn64(a2, call.reg64(s3))})) return;
+            if (call.callGuest(8, kMemcpy, kAfterMemcpy5, {argIn(a0, pd + srcSize), argIn64(a1, call.reg64(s5)), argIn64(a2, call.reg64(s3))})) return;
         afterMemcpy5:
             {
-                const uint32_t srcEnd1 = ps1Saved + call.reg(s1);
-                const uint32_t size = call.reg(s6) - call.reg(s3);
-                const uint32_t source = srcEnd1 - call.reg(s0);
+                const uint32_t srcEnd1 = ps1Saved + destSize;
+                const uint32_t size = srcSize1Saved - call.reg(s3);
+                const uint32_t source = srcEnd1 - srcSize;
                 const uint64_t destination2 = call.reg64(s7);
                 if (call.callGuest(8, kMemcpy, kAfterMemcpy6, {argIn64(a0, destination2), argIn(a1, source), argIn(a2, size)})) return;
             }
@@ -229,7 +235,7 @@ TMB_ROUTINE(0x1ec4c0, "copy2area__FPUciT0iT0iT0i", calls, none)
     allInD0:
         if (call.callGuest(8, kMemcpy, kAfterMemcpy7, {argIn64(a0, call.reg64(s4)), argIn64(a2, call.reg64(s0))})) return;
     afterMemcpy7:
-        if (call.callGuest(8, kMemcpy, kAfterMemcpy8, {argIn(a0, pd + call.reg(s0)), argIn64(a1, call.reg64(s5)), argIn64(a2, call.reg64(s6))})) return;
+        if (call.callGuest(8, kMemcpy, kAfterMemcpy8, {argIn(a0, pd + srcSize), argIn64(a1, call.reg64(s5)), argIn64(a2, call.reg64(s6))})) return;
     afterMemcpy8:
         call.move(v0, fp);
     }

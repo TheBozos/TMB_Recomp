@@ -1379,6 +1379,7 @@ TMB_ROUTINE(0x18adb8, "tireUpdateCarRotation__7Vehicle", calls, none)
     {
         kTireCalcLastRotChange = 0x18bbe8, kPadRollFeedback = 0x1d9370, kMulTransVec = 0x1da298, kMathfMulMatrix = 0x1da318, kMathfCrossProduct = 0x1da6a8, kMathfNormalize = 0x1da778, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kMathfScaleVector = 0x1daf60, kMathfCopyMatrix = 0x1daff8, kMathfRotMatrixRPH = 0x1db230, kMathfSetFVector = 0x1dc008, kSmoothEasyIn = 0x1ee1c8, kPrintf = 0x21d1c8, kLastChange = 0x18ae08, kMatrixSaved = 0x18ae1c, kTiltBuilt = 0x18aef4, kTilted = 0x18afc4, kTiltStored = 0x18afd0, kFirstDiagonal = 0x18afe8, kSecondDiagonal = 0x18b000, kForwardFlattened = 0x18b078, kForwardNormalized = 0x18b088, kFrontScaled = 0x18b0d0, kFrontOffsetSet = 0x18b0f8, kFrontOffsetTurned = 0x18b10c, kFrontMoved = 0x18b120, kRearScaled = 0x18b164, kRearOffsetSet = 0x18b188, kRearOffsetTurned = 0x18b19c, kRearMoved = 0x18b1b0, kSideFirst = 0x18b1c4, kSideSecond = 0x18b1d4, kSideNormalized = 0x18b228, kUpCrossed = 0x18b238, kUpNormalized = 0x18b244, kForwardCrossed = 0x18b254, kForwardRenormalized = 0x18b260, kRphCleared = 0x18b288, kRphChosen = 0x18b308, kFixedRotation = 0x18b314, kHierarchyTurned = 0x18b328, kHierarchyStored = 0x18b338, kTiltApplied = 0x18b350, kTiltCopied = 0x18b35c, kFeedbackSent = 0x18b3f0, kAverageTire = 0x18af48, kSetTire = 0x18af98
     };
+    uint32_t forwardAtSaved = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t fVector = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t vehicleSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -1598,6 +1599,7 @@ rowsSet:
         const uint32_t upAt = vehicleSaved + 0xf0;
         call.leave(v0, keepLastRot);
         call.leave(s4, forwardAt);
+        forwardAtSaved = call.reg(s4);
         call.leave(s5, tire0PointAt);
         call.leave(s6, tire1PointAt);
         call.leave(s7, upAt);
@@ -1849,18 +1851,18 @@ sideSecond:
         const uint64_t forwardSaved = call.reg64(s4);
         {
             const uint32_t diagonalZ2 = as<VehicleTireUpdateCarRotationFrame>(call.sp())->diagonalZ;
-            const uint32_t orientationForwardWord = as<Vehicle>(call.reg(s4) - 0xe0)->orientationForwardWord;
-            const uint32_t orientationForwardWord4 = as<Vehicle>(call.reg(s4) - 0xe0)->orientationForwardWord4;
-            const uint32_t orientationForwardWord8 = as<Vehicle>(call.reg(s4) - 0xe0)->orientationForwardWord8;
+            const uint32_t orientationForwardWord = as<Vehicle>(forwardAtSaved - 0xe0)->orientationForwardWord;
+            const uint32_t orientationForwardWord4 = as<Vehicle>(forwardAtSaved - 0xe0)->orientationForwardWord4;
+            const uint32_t orientationForwardWord8 = as<Vehicle>(forwardAtSaved - 0xe0)->orientationForwardWord8;
             const uint32_t sum7 = bozo::fadd(ctx, orientationForwardWord, diagonalX3);
             const uint32_t sum8 = bozo::fadd(ctx, orientationForwardWord4, diagonalY2);
             const uint32_t sum9 = bozo::fadd(ctx, orientationForwardWord8, diagonalZ2);
             const uint32_t product4 = bozo::fmul(ctx, sum7, 0x3f000000u);
             const uint32_t product5 = bozo::fmul(ctx, sum8, 0x3f000000u);
             const uint32_t product6 = bozo::fmul(ctx, sum9, 0x3f000000u);
-            as<Vehicle>(call.reg(s4) - 0xe0)->orientationForwardWord = product4;
-            as<Vehicle>(call.reg(s4) - 0xe0)->orientationForwardWord4 = product5;
-            as<Vehicle>(call.reg(s4) - 0xe0)->orientationForwardWord8 = product6;
+            as<Vehicle>(forwardAtSaved - 0xe0)->orientationForwardWord = product4;
+            as<Vehicle>(forwardAtSaved - 0xe0)->orientationForwardWord4 = product5;
+            as<Vehicle>(forwardAtSaved - 0xe0)->orientationForwardWord8 = product6;
             f[0] = 0x3f000000u;
             f[1] = product6;
             f[2] = product5;
@@ -2381,7 +2383,6 @@ tire:
                 f[20] = f[0];
                 f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0) + 0x30)->z);
                 const uint32_t gameHigh = game + 0x1b0000u;
-                // type: v0Value3 TheGame 0x1b0000
                 defaultGroundHeight = fieldAt<&TheGame::defaultGroundHeight>(gameHigh + 0x3d78);
                 f[0] = bozo::fsub(ctx, f[1], defaultGroundHeight);
                 call.leave(v0, gameHigh);

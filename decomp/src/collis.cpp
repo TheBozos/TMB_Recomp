@@ -4766,6 +4766,7 @@ TMB_ROUTINE(0x117470, "collisCheapTires__7Vehicle", calls, none)
     {
         kTireInitializeFreeFall = 0x18ace0, kTireUpdateRotationFromPlane = 0x18b570, kTireIsDrivableSlope = 0x18b6b8, kHdHatTest = 0x1cec90, kTransform = 0x1da298, kMathfCopyVector = 0x1daf88, kMathfMatrixFromNormal = 0x1dbef0, kMathfSetFVector = 0x1dc008, kSmoothEasyIn = 0x1ee1c8, kGround = 0x1174b8, kSlopeChecked = 0x1174e8, kNormalCopied = 0x117538, kLandedRotation = 0x117554, kLanded = 0x117560, kFallStarted = 0x1175ac, kFallNormal = 0x1176f0, kFallMatrix = 0x117700, kFallTurned = 0x117710, kEasedX = 0x11772c, kEasedY = 0x117744, kEasedZ = 0x11775c, kDone = 0x117770
     };
+    uint32_t tire0AtSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t result = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t vehicleSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -4820,6 +4821,7 @@ TMB_ROUTINE(0x117470, "collisCheapTires__7Vehicle", calls, none)
         call.leave64(s1, vehicle);
         vehicleSaved = call.reg(s1);
         call.leave(s2, tire0At);
+        tire0AtSaved = call.reg(s2);
         call.leave(s3, 1);
         result = call.reg(s3);
     }
@@ -4874,7 +4876,7 @@ slopeChecked:
             as<Vehicle>(vehicleSaved)->smoothVelZ = velocityZ;
             if (call.callGuest(8, kMathfCopyVector, kNormalCopied)) return;
         normalCopied:
-            inAir = as<Vehicle>(call.reg(s2) - 0x1a90)->tires[0].inAir;
+            inAir = as<Vehicle>(tire0AtSaved - 0x1a90)->tires[0].inAir;
             call.leave(v0, inAir);
             call.move(a2, s0);
             if (wide(inAir) != 0)
@@ -4886,12 +4888,12 @@ slopeChecked:
             landedRotation:
                 if (call.callGuest(8, kTireInitializeFreeFall, kLanded, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s2))})) return;
             landed:
-                inAir2 = as<Vehicle>(call.reg(s2) - 0x1a90)->tires[0].inAir;
+                inAir2 = as<Vehicle>(tire0AtSaved - 0x1a90)->tires[0].inAir;
                 call.leave(v0, inAir2);
-                as<Vehicle>(call.reg(s2) - 0x1a90)->tires[0].inAir = 0;
-                as<Vehicle>(call.reg(s2) - 0x1a90)->tires[0].wasInAir = inAir2;
+                as<Vehicle>(tire0AtSaved - 0x1a90)->tires[0].inAir = 0;
+                as<Vehicle>(tire0AtSaved - 0x1a90)->tires[0].wasInAir = inAir2;
                 as<Vehicle>(vehicleSaved)->airborne = 0;
-                as<Vehicle>(call.reg(s2) - 0x1a90)->tires[0].jumping = 0;
+                as<Vehicle>(tire0AtSaved - 0x1a90)->tires[0].jumping = 0;
                 as<Vehicle>(vehicleSaved)->flags478Byte6 = 0;
             }
             else
@@ -4908,7 +4910,7 @@ onGround:
     as<Vehicle>(vehicleSaved)->tiresInAir = 0;
     goto fallTurned;
 falling:
-    inAir3 = as<Vehicle>(call.reg(s2) - 0x1a90)->tires[0].inAir;
+    inAir3 = as<Vehicle>(tire0AtSaved - 0x1a90)->tires[0].inAir;
     call.leave(v0, inAir3);
     if (wide(inAir3) != 0)
     {
@@ -4925,14 +4927,14 @@ falling:
     }
     call.leave(v0, 4);
     {
-        const uint32_t fallTime = as<Vehicle>(call.reg(s2) - 0x1a90)->tires[0].fallTime;
+        const uint32_t fallTime = as<Vehicle>(tire0AtSaved - 0x1a90)->tires[0].fallTime;
         const uint32_t f1Value = call.reg(v1);
         const uint32_t asFloat = bozo::ps2f::fromInt(f1Value);
-        const uint32_t deltaZ = as<Vehicle>(call.reg(s2) - 0x1a90)->tires[0].deltaZ;
+        const uint32_t deltaZ = as<Vehicle>(tire0AtSaved - 0x1a90)->tires[0].deltaZ;
         as<Vehicle>(vehicleSaved)->tiresInAir = 4u;
         const uint32_t sum3 = bozo::fadd(ctx, fallTime, asFloat);
         bozo::fcompare(ctx, bozo::ps2f::eq(deltaZ, 0u));
-        as<Vehicle>(call.reg(s2) - 0x1a90)->tires[0].fallTime = sum3;
+        as<Vehicle>(tire0AtSaved - 0x1a90)->tires[0].fallTime = sum3;
         f[0] = fallTime;
         f[1] = asFloat;
         f[2] = 0u;
@@ -4941,7 +4943,7 @@ falling:
     }
     if (!bozo::fcond(ctx))
     {
-        jumping = as<Vehicle>(call.reg(s2) - 0x1a90)->tires[0].jumping;
+        jumping = as<Vehicle>(tire0AtSaved - 0x1a90)->tires[0].jumping;
         call.leave(v0, jumping);
         if (wide(jumping) != 0)
         {
@@ -4989,7 +4991,7 @@ fallFromRest:
     {
         const uint32_t f0Value = call.reg(v1);
         const uint32_t asFloat2 = bozo::ps2f::fromInt(f0Value);
-        fallTime2 = as<Vehicle>(call.reg(s2) - 0x1a90)->tires[0].fallTime;
+        fallTime2 = as<Vehicle>(tire0AtSaved - 0x1a90)->tires[0].fallTime;
         grip = as<Vehicle>(vehicleSaved)->grip;
         cminus16_1 = 0xc180cccdu; // -16.1f
         const uint32_t sum8 = bozo::fadd(ctx, fallTime2, asFloat2);
@@ -5022,11 +5024,11 @@ fallFromRest:
         f[7] = 0x45610000u;
     }
 drop:
-    as<Vehicle>(call.reg(s2) - 0x1a90)->tires[0].fallDrop = f[0];
+    as<Vehicle>(tire0AtSaved - 0x1a90)->tires[0].fallDrop = f[0];
     positionWord83 = as<Vehicle>(vehicleSaved)->positionWord8;
     call.move(a0, sp);
     {
-        const uint32_t fallDrop = as<Vehicle>(call.reg(s2) - 0x1a90)->tires[0].fallDrop;
+        const uint32_t fallDrop = as<Vehicle>(tire0AtSaved - 0x1a90)->tires[0].fallDrop;
         const uint32_t sum13 = bozo::fadd(ctx, positionWord83, fallDrop);
         const uint32_t c0_3 = 0x3e99999au; // 0.3f
         const uint32_t c0_9539 = 0x3f7432cau; // 0.9539f
@@ -5042,7 +5044,7 @@ fallNormal:
     call.leave(s0, call.sp() + offsetof(VehicleCollisCheapTiresFrame, fallMatrix));
     if (call.callGuest(8, kMathfMatrixFromNormal, kFallMatrix, {argIn(a1, vehicleSaved + 0xe0), argIn64(a0, call.reg64(s0))})) return;
 fallMatrix:
-    if (call.callGuest(8, kTransform, kFallTurned, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(sp)), argIn(a2, call.reg(s2) + 0x50)})) return;
+    if (call.callGuest(8, kTransform, kFallTurned, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(sp)), argIn(a2, tire0AtSaved + 0x50)})) return;
 fallTurned:
     f[14] = f[22];
     if (call.reg64(s3) != 0)
@@ -5050,18 +5052,18 @@ fallTurned:
         c0_001 = 0x3a83126fu; // 0.001f
         f[20] = c0_001;
         f[12] = as<Vehicle>(vehicleSaved)->orientationUpWord;
-        f[13] = as<Vehicle>(call.reg(s2) - 0x1a90)->tires[0].normalX;
+        f[13] = as<Vehicle>(tire0AtSaved - 0x1a90)->tires[0].normalX;
         f[15] = c0_001;
         if (call.callGuest(8, kSmoothEasyIn, kEasedX)) return;
     easedX:
         f[12] = as<Vehicle>(vehicleSaved)->orientationUpWord4;
         f[14] = f[22];
-        f[13] = as<Vehicle>(call.reg(s2) - 0x1a90)->tires[0].normalY;
+        f[13] = as<Vehicle>(tire0AtSaved - 0x1a90)->tires[0].normalY;
         f[15] = f[20];
         as<VehicleCollisCheapTiresFrame>(call.sp())->upX = f[0];
         if (call.callGuest(8, kSmoothEasyIn, kEasedY)) return;
     easedY:
-        f[13] = as<Vehicle>(call.reg(s2) - 0x1a90)->tires[0].normalZ;
+        f[13] = as<Vehicle>(tire0AtSaved - 0x1a90)->tires[0].normalZ;
         f[14] = f[22];
         f[12] = as<Vehicle>(vehicleSaved)->orientationUpWord8;
         f[15] = f[20];
@@ -7678,7 +7680,7 @@ slopeTested:
         {
             {
                 const uint32_t slopeFlagAt = flagsBase2 + call.reg(s3);
-                // type: v1Value6 Vehicle 0x18ac
+                // type: slopeFlagAt Vehicle 0x18ac
                 element<&Vehicle::pointDrivableSlope>(slopeFlagAt) = 1u;
                 call.leave(v0, 1);
                 call.leave(v1, slopeFlagAt);

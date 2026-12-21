@@ -6241,6 +6241,7 @@ TMB_ROUTINE(0x16d268, "playUncloakingSound__12VehicleSound", calls, none)
 {
     using namespace draj_reg;
     constexpr uint32_t kPanned = 0x16d2a4, kPlayed = 0x16d2cc, kCounted = 0x16d2d4;
+    uint32_t generalBankTableSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t vehicleSound = call.reg(s2); // what s2 holds (a resume re-enters here)
     switch (call.from)
     {
@@ -6268,7 +6269,7 @@ TMB_ROUTINE(0x16d268, "playUncloakingSound__12VehicleSound", calls, none)
         {
             const uint32_t generalBankTable = sym::gGeneralBank;
             const uint64_t cheapPan = call.reg64(v0);
-            // type: s0Value GameData 0x2513d0
+            // type: generalBankTable GameData 0x2513d0
             const uint32_t gGeneralBank = element<&GameData::gGeneralBank>(generalBankTable + 0x14);
             const uint32_t fullVolume = draj_kFullVolume;
             call.leave(a0, gGeneralBank);
@@ -6278,6 +6279,7 @@ TMB_ROUTINE(0x16d268, "playUncloakingSound__12VehicleSound", calls, none)
             call.leave(t0, 0);
             call.leave(t1, 0);
             call.leave(s0, generalBankTable);
+            generalBankTableSaved = call.reg(s0);
             call.leave64(s1, cheapPan);
         }
         if (call.callGuest(8, draj_kPlayA, kPlayed))
@@ -6295,7 +6297,7 @@ TMB_ROUTINE(0x16d268, "playUncloakingSound__12VehicleSound", calls, none)
     const uint32_t self = vehicleSound;
     call.leave(v1, 0xffffffffu);
     // type: s0 GameData 0x2513d0
-    call.leave(a0, element<&GameData::gGeneralBank>(call.reg(s0) + 0x14));
+    call.leave(a0, element<&GameData::gGeneralBank>(generalBankTableSaved + 0x14));
     as<VehicleSound>(self)->soundCloaking = 0;
     call.move(a3, s1);
     as<VehicleSound>(self)->soundCloakStamp = call.reg(v0);
@@ -7362,6 +7364,7 @@ TMB_ROUTINE(0x16cc70, "playCloakingSound__12VehicleSound", calls, none)
 {
     using namespace draj_reg;
     constexpr uint32_t kTerminated = 0x16ccc8, kPanned = 0x16cce0, kPlayed = 0x16cd08, kCounted = 0x16cd10;
+    uint32_t generalBankTableSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t vehicleSound = call.reg(s2); // what s2 holds (a resume re-enters here)
     const auto close = [&] { call.close64(0x40, {{ra, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}}); };
     bool pan = false;
@@ -7425,7 +7428,7 @@ TMB_ROUTINE(0x16cc70, "playCloakingSound__12VehicleSound", calls, none)
         {
             const uint32_t generalBankTable = sym::gGeneralBank;
             const uint64_t cheapPan = call.reg64(v0);
-            // type: s0Value GameData 0x2513d0
+            // type: generalBankTable GameData 0x2513d0
             const uint32_t gGeneralBank = element<&GameData::gGeneralBank>(generalBankTable + 0x14);
             const uint32_t fullVolume = draj_kFullVolume;
             call.leave(a0, gGeneralBank);
@@ -7435,6 +7438,7 @@ TMB_ROUTINE(0x16cc70, "playCloakingSound__12VehicleSound", calls, none)
             call.leave(t0, 0);
             call.leave(t1, 0);
             call.leave(s0, generalBankTable);
+            generalBankTableSaved = call.reg(s0);
             call.leave64(s1, cheapPan);
         }
         if (call.callGuest(8, draj_kPlayA, kPlayed))
@@ -7450,7 +7454,7 @@ TMB_ROUTINE(0x16cc70, "playCloakingSound__12VehicleSound", calls, none)
     call.leave(a1, 1);
     as<VehicleSound>(self)->soundCloaking = 1;
     // type: s0 GameData 0x2513d0
-    call.leave(a0, element<&GameData::gGeneralBank>(call.reg(s0) + 0x14));
+    call.leave(a0, element<&GameData::gGeneralBank>(generalBankTableSaved + 0x14));
     call.move(a3, s1);
     as<VehicleSound>(self)->soundCloakStamp = call.reg(v0);
     call.leave(t3, self + 0x74);
@@ -8618,7 +8622,6 @@ TMB_ROUTINE(0x179148, "updateTransformerSound__16TransformerSound", calls, none)
             const uint32_t game = sdata->game;
             f[2] = 0xc44e0000u;
             const uint32_t gameUpper = game + 0x1a8000u;
-            // type: v1Value TheGame 0x1a8000
             pointY = 0x44454000u; // 789.0f
             f[0] = pointY;
             const uint64_t selfWide = call.reg64(a0);
@@ -9682,7 +9685,7 @@ kindRead:
         {
             const uint64_t secondStreamOffset = call.reg64(v0) | 0x30e0ull;
             const uint32_t secondStreamAt = call.reg(a1) + static_cast<uint32_t>(secondStreamOffset);
-            // type: a0Value6 TheGame 0x1b30e0
+            // type: secondStreamAt TheGame 0x1b30e0
             secondStreamState = element<&TheGame::ambientSound>(secondStreamAt - 0x690).sweetToothShort[0].state;
             const uint64_t savedRa = as<VehicleSoundStopVehicleSoundsFrame>(call.sp())->savedRa;
             call.leave64(v0, secondStreamOffset);
@@ -10554,7 +10557,6 @@ TMB_ROUTINE(0x1728f8, "updateHouseSound__10HouseSound", calls, none)
         const uint32_t shell = sdata->shell;
         as<HouseSoundUpdateHouseSoundFrame>(call.sp())->volume = 0;
         const uint32_t shellUpper = shell + 0x18000u;
-        // type: v0Value ShellInfo 0x18000
         const uint64_t selfWide = call.reg64(a0);
         level = fieldAt<&ShellInfo::level>(shellUpper + 0x2354);
         as<HouseSoundUpdateHouseSoundFrame>(call.sp())->pan = 0;
@@ -11741,6 +11743,7 @@ TMB_ROUTINE(0x179b10, "playShellCarsEngineSound__10ShellSoundi", calls, none)
     {
         kTerminateLoop = 0x186a10, kSndPlaySoundVolPanPMPBCB = 0x1bb918, kEnded = 0x179b4c, kStarted = 0x179cbc
     };
+    uint32_t carWideSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t shellSoundSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     switch (call.from)
     {
@@ -11760,13 +11763,14 @@ TMB_ROUTINE(0x179b10, "playShellCarsEngineSound__10ShellSoundi", calls, none)
         engineCar = as<ShellSound>(static_cast<uint32_t>(shellSound))->engineCar;
         call.leave(v0, engineCar);
         call.leave64(s0, carWide);
+        carWideSaved = call.reg(s0);
         call.leave(s1, 0);
         call.leave64(s2, shellSound);
         shellSoundSaved = call.reg(s2);
     }
     if (wide(engineCar) == carWide)
         goto started;
-    as<ShellSound>(shellSoundSaved)->engineCar = call.reg(s0);
+    as<ShellSound>(shellSoundSaved)->engineCar = carWideSaved;
     call.leave(s3, shellSoundSaved + 0xc);
     if (call.callGuest(8, kTerminateLoop, kEnded, {argIn64(a0, call.reg64(s3))})) return;
 ended:
@@ -12255,7 +12259,6 @@ now:
             {
                 const uint32_t shell = sdata->shell;
                 const uint32_t shellUpper = shell + 0x18000u;
-                // type: v1Value ShellInfo 0x18000
                 level = fieldAt<&ShellInfo::level>(shellUpper + 0x2354);
                 call.leave(v0, 4);
                 call.leave(v1, level);
@@ -12426,10 +12429,8 @@ TMB_ROUTINE(0x17d988, "playClapperSound__Fv", calls, none)
         const uint32_t game = sdata->game;
         const uint32_t shell = sdata->shell;
         const uint32_t gameCamera = game + 0x150000u;
-        // type: v1Value TheGame 0x150000
         viewCount = fieldAt<&Camera::viewCount>(gameCamera + 0x4b0);
         const uint32_t shellUpper = shell + 0x18000u;
-        // type: a0Value ShellInfo 0x18000
         const uint32_t level2 = fieldAt<&ShellInfo::level>(shellUpper + 0x2354);
         const uint32_t viewCountTimes32 = viewCount << 5;
         as<PlayClapperSoundFrame>(static_cast<uint32_t>(playClapperSoundFrame))->volume = 0x400u;
@@ -12458,7 +12459,6 @@ clear:
     {
         const uint32_t wordAt = call.reg(t1) + call.reg(v0);
         const uint32_t gameCamera2 = call.reg(t3) + 0x150000u;
-        // type: v1Value2 TheGame 0x150000
         call.write<uint32_t>(wordAt, 0);
         clearIndex = call.reg(a0) + 1;
         const uint32_t viewCount2 = fieldAt<&Camera::viewCount>(gameCamera2 + 0x4b0);
@@ -12496,7 +12496,6 @@ level:
     {
         f[1] = 0xc3900000u;
         const uint32_t gameCamera3 = call.reg(t3) + 0x150000u;
-        // type: v0Value9 TheGame 0x150000
         f[0] = 0xc4180000u;
         viewCount3 = fieldAt<&Camera::viewCount>(gameCamera3 + 0x4b0);
         as<FVector>(playClapperSoundFrameSaved)->x = std::bit_cast<float>(static_cast<uint32_t>(0xc3900000u));
@@ -12878,7 +12877,7 @@ TMB_ROUTINE(0x178f40, "updateBlimpSound__10BlimpSoundP8_fvectori", calls, none)
             const uint64_t where = call.reg64(a1);
             const uint32_t game = sdata->game;
             const uint32_t gameCamera = game + 0x150000u;
-            // type: t0Value TheGame 0x150000
+            // type: gameCamera TheGame 0x150000
             viewCount = element<&TheGame::camera>(gameCamera - 0x3f30).viewCount;
             const uint32_t viewCountTimes32 = viewCount << 5;
             const uint32_t viewCountTimes4 = viewCountTimes32 >> 3;
@@ -12925,7 +12924,7 @@ TMB_ROUTINE(0x178f40, "updateBlimpSound__10BlimpSoundP8_fvectori", calls, none)
     }
     {
         const uint32_t gameCamera2 = call.reg(t4) + 0x150000u;
-        // type: v0Value7 TheGame 0x150000
+        // type: gameCamera2 TheGame 0x150000
         viewCount3 = element<&TheGame::camera>(gameCamera2 - 0x3f30).viewCount;
         call.leave(v0, gameCamera2);
         call.leave(v1, viewCount3);
@@ -12965,7 +12964,7 @@ nextListener:
     {
         const uint32_t nextPlayer = call.reg(t2) + 1;
         const uint32_t gameCamera3 = call.reg(t4) + call.reg(v1);
-        // type: v1Value3 TheGame 0x150000
+        // type: gameCamera3 TheGame 0x150000
         const uint32_t viewCount4 = element<&TheGame::camera>(gameCamera3 - 0x3f30).viewCount;
         morePlayers = static_cast<int64_t>(wide(nextPlayer)) < static_cast<int64_t>(wide(viewCount4));
         call.leave(v1, gameCamera3);
@@ -13007,7 +13006,6 @@ mix:
                 {
                     as<BlimpSound>(self)->loopHandle = 0xffffffffu;
                     const uint32_t gameUpper = game2 + 0x1b0000u;
-                    // type: v1Value4 TheGame 0x1b0000
                     level = fieldAt<&TheGame::level>(gameUpper + 0x3db0);
                     call.leave(v0, level);
                     call.leave(v1, gameUpper);
@@ -13373,6 +13371,7 @@ TMB_ROUTINE(0x163020, "_$_19AmbientSoundManager", calls, none)
     {
         kSFXStreamingSoundDtor = 0x163018, kStreamingSoundDtor = 0x184948, kBuiltinDelete = 0x21ac58, kAfter17SFXStreamingSound1 = 0x163054, kAfter17SFXStreamingSound2 = 0x163064, kAfter17SFXStreamingSound3 = 0x163070, kAfter17SFXStreamingSound4 = 0x16307c, kAfter17SFXStreamingSound5 = 0x163088, kAfter17SFXStreamingSound6 = 0x163094, kAfter17SFXStreamingSound7 = 0x1630a0, kAfter17SFXStreamingSound8 = 0x1630ac, kAfter17SFXStreamingSound9 = 0x1630b8, kAfter17SFXStreamingSound10 = 0x1630c4, kAfter17SFXStreamingSound11 = 0x1630d0, kAfter17SFXStreamingSound12 = 0x1630dc, kAfter17SFXStreamingSound13 = 0x1630e8, kAfter17SFXStreamingSound14 = 0x1630f4, kAfter17SFXStreamingSound15 = 0x163100, kAfter17SFXStreamingSound16 = 0x16310c, kAfter14StreamingSound1 = 0x163118, kAfter14StreamingSound2 = 0x163124, kAfter14StreamingSound3 = 0x163130, kAfter14StreamingSound4 = 0x16313c, kSecondArrayDone = 0x16315c, kFirstArrayDone = 0x16318c, kSecondArray = 0x163150, kFirstArray = 0x163180
     };
+    uint32_t selfWideSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -13439,52 +13438,53 @@ TMB_ROUTINE(0x163020, "_$_19AmbientSoundManager", calls, none)
         call.leave(s0, firstStreamAt);
         call.leave64(s1, flags);
         call.leave64(s2, selfWide);
+        selfWideSaved = call.reg(s2);
     }
     if (call.callGuest(8, kSFXStreamingSoundDtor, kAfter17SFXStreamingSound1)) return;
 after17SFXStreamingSound1:
-    call.leave(s4, call.reg(s2) + 0x500);
-    if (call.callGuest(8, kSFXStreamingSoundDtor, kAfter17SFXStreamingSound2, {argIn(a0, call.reg(s2) + 0xca0), argIn(a1, 2)})) return;
+    call.leave(s4, selfWideSaved + 0x500);
+    if (call.callGuest(8, kSFXStreamingSoundDtor, kAfter17SFXStreamingSound2, {argIn(a0, selfWideSaved + 0xca0), argIn(a1, 2)})) return;
 after17SFXStreamingSound2:
-    if (call.callGuest(8, kSFXStreamingSoundDtor, kAfter17SFXStreamingSound3, {argIn(a0, call.reg(s2) + 0xc40), argIn(a1, 2)})) return;
+    if (call.callGuest(8, kSFXStreamingSoundDtor, kAfter17SFXStreamingSound3, {argIn(a0, selfWideSaved + 0xc40), argIn(a1, 2)})) return;
 after17SFXStreamingSound3:
-    if (call.callGuest(8, kSFXStreamingSoundDtor, kAfter17SFXStreamingSound4, {argIn(a0, call.reg(s2) + 0xbe0), argIn(a1, 2)})) return;
+    if (call.callGuest(8, kSFXStreamingSoundDtor, kAfter17SFXStreamingSound4, {argIn(a0, selfWideSaved + 0xbe0), argIn(a1, 2)})) return;
 after17SFXStreamingSound4:
-    if (call.callGuest(8, kSFXStreamingSoundDtor, kAfter17SFXStreamingSound5, {argIn(a0, call.reg(s2) + 0xb80), argIn(a1, 2)})) return;
+    if (call.callGuest(8, kSFXStreamingSoundDtor, kAfter17SFXStreamingSound5, {argIn(a0, selfWideSaved + 0xb80), argIn(a1, 2)})) return;
 after17SFXStreamingSound5:
-    if (call.callGuest(8, kSFXStreamingSoundDtor, kAfter17SFXStreamingSound6, {argIn(a0, call.reg(s2) + 0xb20), argIn(a1, 2)})) return;
+    if (call.callGuest(8, kSFXStreamingSoundDtor, kAfter17SFXStreamingSound6, {argIn(a0, selfWideSaved + 0xb20), argIn(a1, 2)})) return;
 after17SFXStreamingSound6:
-    if (call.callGuest(8, kSFXStreamingSoundDtor, kAfter17SFXStreamingSound7, {argIn(a0, call.reg(s2) + 0xac0), argIn(a1, 2)})) return;
+    if (call.callGuest(8, kSFXStreamingSoundDtor, kAfter17SFXStreamingSound7, {argIn(a0, selfWideSaved + 0xac0), argIn(a1, 2)})) return;
 after17SFXStreamingSound7:
-    if (call.callGuest(8, kSFXStreamingSoundDtor, kAfter17SFXStreamingSound8, {argIn(a0, call.reg(s2) + 0xa60), argIn(a1, 2)})) return;
+    if (call.callGuest(8, kSFXStreamingSoundDtor, kAfter17SFXStreamingSound8, {argIn(a0, selfWideSaved + 0xa60), argIn(a1, 2)})) return;
 after17SFXStreamingSound8:
-    if (call.callGuest(8, kSFXStreamingSoundDtor, kAfter17SFXStreamingSound9, {argIn(a0, call.reg(s2) + 0xa00), argIn(a1, 2)})) return;
+    if (call.callGuest(8, kSFXStreamingSoundDtor, kAfter17SFXStreamingSound9, {argIn(a0, selfWideSaved + 0xa00), argIn(a1, 2)})) return;
 after17SFXStreamingSound9:
-    if (call.callGuest(8, kSFXStreamingSoundDtor, kAfter17SFXStreamingSound10, {argIn(a0, call.reg(s2) + 0x9a0), argIn(a1, 2)})) return;
+    if (call.callGuest(8, kSFXStreamingSoundDtor, kAfter17SFXStreamingSound10, {argIn(a0, selfWideSaved + 0x9a0), argIn(a1, 2)})) return;
 after17SFXStreamingSound10:
-    if (call.callGuest(8, kSFXStreamingSoundDtor, kAfter17SFXStreamingSound11, {argIn(a0, call.reg(s2) + 0x940), argIn(a1, 2)})) return;
+    if (call.callGuest(8, kSFXStreamingSoundDtor, kAfter17SFXStreamingSound11, {argIn(a0, selfWideSaved + 0x940), argIn(a1, 2)})) return;
 after17SFXStreamingSound11:
-    if (call.callGuest(8, kSFXStreamingSoundDtor, kAfter17SFXStreamingSound12, {argIn(a0, call.reg(s2) + 0x8e0), argIn(a1, 2)})) return;
+    if (call.callGuest(8, kSFXStreamingSoundDtor, kAfter17SFXStreamingSound12, {argIn(a0, selfWideSaved + 0x8e0), argIn(a1, 2)})) return;
 after17SFXStreamingSound12:
-    if (call.callGuest(8, kSFXStreamingSoundDtor, kAfter17SFXStreamingSound13, {argIn(a0, call.reg(s2) + 0x880), argIn(a1, 2)})) return;
+    if (call.callGuest(8, kSFXStreamingSoundDtor, kAfter17SFXStreamingSound13, {argIn(a0, selfWideSaved + 0x880), argIn(a1, 2)})) return;
 after17SFXStreamingSound13:
-    if (call.callGuest(8, kSFXStreamingSoundDtor, kAfter17SFXStreamingSound14, {argIn(a0, call.reg(s2) + 0x820), argIn(a1, 2)})) return;
+    if (call.callGuest(8, kSFXStreamingSoundDtor, kAfter17SFXStreamingSound14, {argIn(a0, selfWideSaved + 0x820), argIn(a1, 2)})) return;
 after17SFXStreamingSound14:
-    if (call.callGuest(8, kSFXStreamingSoundDtor, kAfter17SFXStreamingSound15, {argIn(a0, call.reg(s2) + 0x740), argIn(a1, 2)})) return;
+    if (call.callGuest(8, kSFXStreamingSoundDtor, kAfter17SFXStreamingSound15, {argIn(a0, selfWideSaved + 0x740), argIn(a1, 2)})) return;
 after17SFXStreamingSound15:
-    if (call.callGuest(8, kSFXStreamingSoundDtor, kAfter17SFXStreamingSound16, {argIn(a0, call.reg(s2) + 0x6e0), argIn(a1, 2)})) return;
+    if (call.callGuest(8, kSFXStreamingSoundDtor, kAfter17SFXStreamingSound16, {argIn(a0, selfWideSaved + 0x6e0), argIn(a1, 2)})) return;
 after17SFXStreamingSound16:
-    if (call.callGuest(8, kStreamingSoundDtor, kAfter14StreamingSound1, {argIn(a0, call.reg(s2) + 0x690), argIn(a1, 2)})) return;
+    if (call.callGuest(8, kStreamingSoundDtor, kAfter14StreamingSound1, {argIn(a0, selfWideSaved + 0x690), argIn(a1, 2)})) return;
 after14StreamingSound1:
-    if (call.callGuest(8, kStreamingSoundDtor, kAfter14StreamingSound2, {argIn(a0, call.reg(s2) + 0x640), argIn(a1, 2)})) return;
+    if (call.callGuest(8, kStreamingSoundDtor, kAfter14StreamingSound2, {argIn(a0, selfWideSaved + 0x640), argIn(a1, 2)})) return;
 after14StreamingSound2:
-    if (call.callGuest(8, kStreamingSoundDtor, kAfter14StreamingSound3, {argIn(a0, call.reg(s2) + 0x5f0), argIn(a1, 2)})) return;
+    if (call.callGuest(8, kStreamingSoundDtor, kAfter14StreamingSound3, {argIn(a0, selfWideSaved + 0x5f0), argIn(a1, 2)})) return;
 after14StreamingSound3:
     if (call.callGuest(8, kStreamingSoundDtor, kAfter14StreamingSound4, {argIn64(a0, call.reg64(s0)), argIn(a1, 2)})) return;
 after14StreamingSound4:
     call.leave64(s3, call.reg64(s1) & 0x1ull);
     if (call.reg64(s4) == 0)
         goto noSecondArray;
-    call.leave(s1, call.reg(s2) + 0x50);
+    call.leave(s1, selfWideSaved + 0x50);
     if (call.reg64(s4) == call.reg64(s0))
         goto firstArrayStart;
     call.leave(s0, call.reg(s0) - 0x50);
@@ -13499,7 +13499,7 @@ secondArrayDone:
     }
      goto firstArrayStart;
 noSecondArray:
-    call.leave(s1, call.reg(s2) + 0x50);
+    call.leave(s1, selfWideSaved + 0x50);
 firstArrayStart:
     call.move(s0, s4);
     if (call.reg64(s1) == 0)
@@ -14198,7 +14198,6 @@ startMixed:
         const uint32_t game = sdata->game;
         const uint64_t target = call.reg64(s0);
         const uint32_t gameState = game + 0x14c0d0u;
-        // type: v1Value TheGame 0x14c0d0
         const uint32_t vehicle = element<&Camera::vehicle>(gameState + 0x42c0);
         // type: vehicle Vehicle
         const uint32_t positionAt = vehicle + offsetof(Vehicle, position);
@@ -14239,7 +14238,6 @@ playMixed:
         const uint32_t game2 = sdata->game;
         const uint64_t target2 = call.reg64(s0);
         const uint32_t gameState2 = game2 + 0x14c0d0u;
-        // type: v1Value2 TheGame 0x14c0d0
         const uint32_t vehicle2 = element<&Camera::vehicle>(gameState2 + 0x42c0);
         // type: vehicle2 Vehicle
         const uint32_t positionAt2 = vehicle2 + offsetof(Vehicle, position);
@@ -14560,7 +14558,6 @@ TMB_ROUTINE(0x17eb18, "initSound__12SoundManager", calls, none)
     {
         const uint32_t shell = sdata->shell;
         const uint32_t shellUpper = shell + 0x18000u;
-        // type: v0Value ShellInfo 0x18000
         const uint32_t sfxVolume = fieldAt<&ShellInfo::sfxVolume>(shellUpper + 0x216c);
         monoSound = fieldAt<&ShellInfo::monoSound>(shellUpper + 0x2390);
         const uint32_t musicVolume = fieldAt<&ShellInfo::musicVolume>(shellUpper + 0x2170);
@@ -14614,7 +14611,6 @@ afterDptoli2:
         const uint32_t shell2 = sdata->shell;
         const uint64_t effectsVolume = call.reg64(v0);
         const uint32_t shellUpper2 = shell2 + 0x18000u;
-        // type: a0Value ShellInfo 0x18000
         numPlayers = fieldAt<&ShellInfo::numPlayers>(shellUpper2 + 0x2360);
         call.leave(v0, 1);
         call.leave(v1, numPlayers);
@@ -14785,7 +14781,6 @@ TMB_ROUTINE(0x17a298, "updateFanSound__8FanSound", calls, none)
     }
     call.open64(0x130, {{fp, 0x110}, {ra, 0x120}, {s7, 0x100}, {s6, 0xf0}, {s5, 0xe0}, {s4, 0xd0}, {s3, 0xc0}, {s2, 0xb0}, {s1, 0xa0}, {s0, 0x90}});
     {
-        // type: v0Value GameConst 0x4540
         const uint64_t framePointer = call.reg64(sp);
         const uint64_t selfWide = call.reg64(a0);
         const uint32_t game = sdata->game;
@@ -14824,7 +14819,6 @@ copyPositions:
     }
     {
         const uint32_t gameCamera = call.reg(t0) + 0x150000u;
-        // type: a1Value TheGame 0x150000
         viewCount = fieldAt<&Camera::viewCount>(gameCamera + 0x4b0);
         const uint32_t viewCountTimes32 = viewCount << 5;
         const uint32_t viewCountTimes4 = viewCountTimes32 >> 3;
@@ -14863,7 +14857,6 @@ copyPositions:
     }
     {
         const uint32_t gameCamera2 = call.reg(t0) + 0x150000u;
-        // type: v0Value9 TheGame 0x150000
         viewCount3 = fieldAt<&Camera::viewCount>(gameCamera2 + 0x4b0);
         call.leave(v0, gameCamera2);
         call.leave(v1, viewCount3);
@@ -14899,7 +14892,6 @@ listener:
     {
         const uint32_t nextPlayer = call.reg(a2) + 1;
         const uint32_t gameCamera3 = call.reg(t0) + 0x150000u;
-        // type: v1Value3 TheGame 0x150000
         const uint32_t viewCount4 = fieldAt<&Camera::viewCount>(gameCamera3 + 0x4b0);
         morePlayers = static_cast<int64_t>(wide(nextPlayer)) < static_cast<int64_t>(wide(viewCount4));
         call.leave(v1, gameCamera3);
@@ -15365,7 +15357,6 @@ TMB_ROUTINE(0x1769e8, "updateACSound__19RooftopACUnitsSound", calls, none)
     }
     call.open64(0x140, {{s7, 0x100}, {s6, 0xf0}, {ra, 0x120}, {fp, 0x110}, {s5, 0xe0}, {s4, 0xd0}, {s3, 0xc0}, {s2, 0xb0}, {s1, 0xa0}, {s0, 0x90}});
     {
-        // type: v0Value GameConst 0x4480
         const uint32_t unitStatesAt = call.reg(a0) + 0x20;
         const uint32_t unitOffTimesAt = call.reg(a0) + 0x40;
         const uint64_t positionsCopyAt = call.reg64(sp);
@@ -15645,7 +15636,7 @@ TMB_ROUTINE(0x172a70, "updateTrainSound__10TrainSoundi", calls, none)
             const uint32_t game = sdata->game;
             as<TrainSoundUpdateTrainSoundFrame>(static_cast<uint32_t>(trainSoundUpdateTrainSoundFrame))->volume = 0;
             const uint32_t gameCamera = game + 0x150000u;
-            // type: v0Value TheGame 0x150000
+            // type: gameCamera TheGame 0x150000
             viewCount = element<&TheGame::camera>(gameCamera - 0x3f30).viewCount;
             as<TrainSoundUpdateTrainSoundFrame>(static_cast<uint32_t>(trainSoundUpdateTrainSoundFrame))->pan = 0;
             const uint32_t viewCountTimes32 = viewCount << 5;
@@ -15675,7 +15666,7 @@ clear:
     {
         const uint32_t wordAt = call.reg(t1) + call.reg(v0);
         const uint32_t gameCamera2 = call.reg(t3) + 0x150000u;
-        // type: v1Value TheGame 0x150000
+        // type: gameCamera2 TheGame 0x150000
         call.write<uint32_t>(wordAt, 0);
         clearIndex = call.reg(a0) + 1;
         const uint32_t viewCount2 = element<&TheGame::camera>(gameCamera2 - 0x3f30).viewCount;
@@ -15712,7 +15703,6 @@ position:
     {
         const uint32_t shell = sdata->shell;
         const uint32_t shellUpper = shell + 0x18000u;
-        // type: a0Value3 ShellInfo 0x18000
         level = fieldAt<&ShellInfo::level>(shellUpper + 0x2354);
         const uint64_t framePosition = call.reg64(fp);
         call.leave64(v0, 0x18000ull);
@@ -15724,7 +15714,7 @@ position:
         goto otherLevel;
     {
         const uint32_t gameCamera3 = call.reg(t3) + 0x150000u;
-        // type: v0Value10 TheGame 0x150000
+        // type: gameCamera3 TheGame 0x150000
         viewCount3 = element<&TheGame::camera>(gameCamera3 - 0x3f30).viewCount;
         call.leave(v0, gameCamera3);
         call.leave(v1, viewCount3);
@@ -15765,7 +15755,7 @@ listener:
     {
         const uint32_t nextPlayer = call.reg(a2) + 1;
         const uint32_t gameCamera4 = call.reg(t3) + call.reg(v1);
-        // type: v1Value3 TheGame 0x150000
+        // type: gameCamera4 TheGame 0x150000
         const uint32_t viewCount4 = element<&TheGame::camera>(gameCamera4 - 0x3f30).viewCount;
         morePlayers = static_cast<int64_t>(wide(nextPlayer)) < static_cast<int64_t>(wide(viewCount4));
         call.leave(v1, gameCamera4);
@@ -21169,7 +21159,6 @@ TMB_ROUTINE(0x16d0d0, "playBlowHornSound__12VehicleSound", calls, none)
     {
         const uint32_t shell = sdata->shell;
         const uint32_t shellUpper = shell + 0x18000u;
-        // type: v1Value ShellInfo 0x18000
         const uint32_t level = fieldAt<&ShellInfo::level>(shellUpper + 0x2354);
         as<VehicleSoundPlayBlowHornSoundFrame>(call.sp())->volume = 0x400u;
         const uint64_t selfWide = call.reg64(a0);
@@ -21495,7 +21484,6 @@ fillQuiet:
     }
     {
         const uint32_t shellUpper = call.reg(t3) + 0x18000u;
-        // type: v0Value2 ShellInfo 0x18000
         const uint32_t numPlayers = fieldAt<&ShellInfo::numPlayers>(shellUpper + 0x2360);
         fewerThan4Players = static_cast<int64_t>(wide(numPlayers)) < 4;
         call.leave(v0, shellUpper);
@@ -21507,7 +21495,6 @@ fillQuiet:
     }
     {
         const uint32_t gameCamera = call.reg(t2) + 0x150000u;
-        // type: v0Value3 TheGame 0x150000
         viewCount = fieldAt<&Camera::viewCount>(gameCamera + 0x4b0);
         call.leave(v0, gameCamera);
         call.leave(v1, viewCount);
@@ -21568,7 +21555,6 @@ playerDone:
     {
         const uint32_t nextPlayerIndex = call.reg(s2) + 1;
         const uint32_t gameCamera2 = call.reg(t2) + 0x150000u;
-        // type: v1Value2 TheGame 0x150000
         const uint32_t nextVolumeAt = call.reg(s0) + 4;
         const uint32_t viewCount2 = fieldAt<&Camera::viewCount>(gameCamera2 + 0x4b0);
         const uint32_t nextCameraOffset = call.reg(s5) + 4;
@@ -21596,7 +21582,6 @@ audibleCheck:
     }
     {
         const uint32_t gameCamera3 = call.reg(t2) + call.reg(v0);
-        // type: v0Value6 TheGame 0x150000
         viewCount3 = fieldAt<&Camera::viewCount>(gameCamera3 + 0x4b0);
         call.leave(v0, 2);
         call.leave(v1, 1);
@@ -21608,7 +21593,6 @@ audibleCheck:
             const uint32_t volume0 = as<CalcDualMonoMixVolPanFrame>(call.sp())->volume0;
             const uint32_t where2 = as<CalcDualMonoMixVolPanFrame>(call.sp())->where;
             const uint32_t gameState = call.reg(t2) + 0x14c0d0u;
-            // type: v0Value8 TheGame 0x14c0d0
             as<IntCell>(intCell)->value = volume0;
             const uint32_t vehicle2 = element<&Camera::vehicle>(gameState + 0x42c0);
             call.leave(v0, gameState);
@@ -22364,7 +22348,6 @@ shortSearched:
     {
         const uint32_t fileSector2 = as<AmbientSoundManagerInitStreamingSoundSectorLocationsFrame>(call.sp())->fileSector;
         const uint32_t shellUpper = call.reg(v1) + 0x18000u;
-        // type: v1Value ShellInfo 0x18000
         level = fieldAt<&ShellInfo::level>(shellUpper + 0x2354);
         as<StreamingSound>(self + 0x690)->sector = fileSector2;
         call.leave(v0, level);
@@ -22434,7 +22417,6 @@ die2Searched:
     {
         const uint32_t fileSector3 = as<AmbientSoundManagerInitStreamingSoundSectorLocationsFrame>(call.sp())->fileSector;
         const uint32_t shellUpper2 = call.reg(v1) + 0x18000u;
-        // type: v1Value2 ShellInfo 0x18000
         level2 = fieldAt<&ShellInfo::level>(shellUpper2 + 0x2354);
         as<StreamingSound>(self + 0x550)->sector = fileSector3;
         call.leave(v0, level2);
@@ -23212,7 +23194,7 @@ notFading:
             const uint32_t game = sdata->game;
             const uint64_t target = call.reg64(s0);
             const uint32_t gameState = game + 0x14c0d0u;
-            // type: v1Value TheGame 0x14c0d0
+            // type: gameState TheGame 0x14c0d0
             const uint32_t player0Vehicle = element<&TheGame::camera>(gameState).vehicle[0];
             const uint32_t origin = player0Vehicle + 0x1d0;
             call.leave64(v0, 0x14c0d0ull);
@@ -23244,7 +23226,6 @@ notFading:
     }
     {
         const uint32_t shellUpper = call.reg(a1) + 0x18000u;
-        // type: v0Value5 ShellInfo 0x18000
         numPlayers = fieldAt<&ShellInfo::numPlayers>(shellUpper + 0x2360);
         call.leave(v0, 0x10000);
         call.leave(v1, numPlayers);
@@ -23284,7 +23265,6 @@ checkKind5:
     {
         const uint32_t game2 = sdata->game;
         const uint32_t prisonAt = game2 + 0x162ee0u;
-        // type: v0Value6 TheGame 0x162ee0
         const uint32_t state2 = fieldAt<&Prison::state>(prisonAt + 0xf8);
         isStateBelow3 = static_cast<int64_t>(wide(state2)) < 3;
         call.leave(v0, 0x10000);
@@ -23314,7 +23294,6 @@ checkLevel3:
     {
         const uint64_t shellOffset = call.reg64(v0) | 0x8000ull;
         const uint32_t shellUpper2 = call.reg(a1) + static_cast<uint32_t>(shellOffset);
-        // type: v0Value9 ShellInfo 0x18000
         level = fieldAt<&ShellInfo::level>(shellUpper2 + 0x2354);
         const uint32_t sfxStreamingSoundSavedPlus48 = sfxStreamingSoundSaved + 0x30;
         call.leave(v0, shellUpper2);
@@ -23328,7 +23307,6 @@ checkLevel3:
         const uint32_t game3 = sdata->game;
         f[1] = 0x447f0000u;
         const uint32_t prisonAt2 = game3 + 0x162ee0u;
-        // type: a0Value5 TheGame 0x162ee0
         const uint32_t hiertranslate2 = fieldAt<&Prison::islandNode>(prisonAt2);
         // type: hiertranslate2 hiertranslate
         f[0] = std::bit_cast<uint32_t>(as<hiertranslate>(hiertranslate2)->y);
@@ -23379,7 +23357,7 @@ mixed:
         const uint32_t game4 = sdata->game;
         const uint64_t target2 = call.reg64(s0);
         const uint32_t gameState2 = game4 + 0x14c0d0u;
-        // type: v1Value3 TheGame 0x14c0d0
+        // type: gameState2 TheGame 0x14c0d0
         const uint32_t player0Vehicle2 = element<&TheGame::camera>(gameState2).vehicle[0];
         const uint32_t origin2 = player0Vehicle2 + 0x1d0;
         call.leave64(v0, 0x14c0d0ull);
@@ -23745,7 +23723,6 @@ checkFinal:
     {
         f[1] = 0x44480000u;
         const uint32_t gameUpper = call.reg(v1) + 0x1a8000u;
-        // type: v1Value2 TheGame 0x1a8000
         f[0] = fieldAt<&FinalBoss::closestPlayerDistance>(gameUpper + 0x3504);
         call.leave(at, 0x44480000);
         call.leave64(v0, 0x1a8000ull);
@@ -23819,7 +23796,6 @@ checkRoar:
         const uint32_t game = sdata->game;
         f[1] = 0x44228000u; // 650.0f
         const uint32_t gameUpper2 = game + 0x1a8000u;
-        // type: v1Value3 TheGame 0x1a8000
         f[0] = fieldAt<&FinalBoss::closestPlayerDistance>(gameUpper2 + 0x3504);
         call.leave64(v0, 0x1a8000ull);
         call.leave(v1, gameUpper2);
@@ -24431,7 +24407,6 @@ TMB_ROUTINE(0x170288, "playVehicleCollision__12VehicleSoundii", calls, none)
     {
         const uint32_t shell = sdata->shell;
         const uint32_t shellUpper = shell + 0x18000u;
-        // type: a0Value2 ShellInfo 0x18000
         level = fieldAt<&ShellInfo::level>(shellUpper + 0x2354);
         call.leave64(v0, 0x18000ull);
         call.leave(v1, level);
@@ -24446,7 +24421,6 @@ TMB_ROUTINE(0x170288, "playVehicleCollision__12VehicleSoundii", calls, none)
     {
         const uint32_t game = sdata->game;
         const uint32_t gameUpper = game + 0x1a8000u;
-        // type: v0Value6 TheGame 0x1a8000
         gameMode = fieldAt<&TheGame::gameMode>(gameUpper + 0x6650);
         call.leave(v0, 1);
         call.leave(v1, gameMode);
@@ -24576,7 +24550,6 @@ scanContact:
         {
             const uint32_t shell2 = sdata->shell;
             const uint32_t shellUpper2 = shell2 + call.reg(a2);
-            // type: v0Value10 ShellInfo 0x18000
             level2 = fieldAt<&ShellInfo::level>(shellUpper2 + 0x2354);
             const uint64_t selfWide = call.reg64(s0);
             call.leave(v0, shellUpper2);
@@ -25080,7 +25053,6 @@ minion:
 id220:
     {
         const uint32_t shellUpper = call.reg(a0) + 0x18000u;
-        // type: a0Value ShellInfo 0x18000
         level = fieldAt<&ShellInfo::level>(shellUpper + 0x2354);
         const uint32_t game = sdata->game;
         call.leave(v0, game);
@@ -25095,7 +25067,6 @@ id220:
     }
     {
         const uint32_t gameUpper = call.reg(v0) + 0x1a8000u;
-        // type: v0Value17 TheGame 0x1a8000
         gameMode = fieldAt<&TheGame::gameMode>(gameUpper + 0x6650);
         call.leave(v0, 1);
         call.leave(v1, gameMode);
@@ -25562,7 +25533,6 @@ TMB_ROUTINE(0x1739f0, "updateCraneSound__10CraneSound", calls, none)
     {
         const uint32_t shell = sdata->shell;
         const uint32_t shellUpper = shell + 0x18000u;
-        // type: v0Value ShellInfo 0x18000
         const uint64_t selfWide = call.reg64(a0);
         as<CraneSoundUpdateCraneSoundFrame>(call.sp())->volume = 0;
         level = fieldAt<&ShellInfo::level>(shellUpper + 0x2354);
@@ -25972,7 +25942,6 @@ TMB_ROUTINE(0x17a6d0, "updateCarRevealSound__14CarRevealSound", calls, none)
     {
         const uint32_t game = sdata->game;
         const uint32_t gameUpper = game + 0x1b0000u;
-        // type: v0Value TheGame 0x1b0000
         level = fieldAt<&TheGame::level>(gameUpper + 0x3db0);
         call.leave(v0, 1);
         call.leave(v1, 2);
@@ -26438,7 +26407,6 @@ TMB_ROUTINE(0x1734c8, "updateCloudSound__10CloudSound", calls, none)
         const uint32_t shell = sdata->shell;
         const uint64_t cloudSound = call.reg64(a0);
         const uint32_t shellHi = shell + 0x18000u;
-        // type: v0Value ShellInfo 0x18000
         const uint32_t level = fieldAt<&ShellInfo::level>(shellHi + 0x2354);
         active = as<CloudSound>(static_cast<uint32_t>(cloudSound))->active;
         as<CloudSoundUpdateCloudSoundFrame>(call.sp())->volume = 0;
@@ -26630,7 +26598,6 @@ thunderMixed:
         goto thunderPlayedB;
     {
         const uint32_t shellHi2 = call.reg(v1) + 0x18000u;
-        // type: v1Value2 ShellInfo 0x18000
         level2 = fieldAt<&ShellInfo::level>(shellHi2 + 0x2354);
         call.leave(v0, 0x12);
         call.leave(v1, level2);
@@ -26727,7 +26694,6 @@ echoMixed:
         goto echoPlayedB;
     {
         const uint32_t shellHi3 = call.reg(v1) + 0x18000u;
-        // type: v1Value3 ShellInfo 0x18000
         level3 = fieldAt<&ShellInfo::level>(shellHi3 + 0x2354);
         call.leave(v0, 0x12);
         call.leave(v1, level3);
@@ -26933,7 +26899,6 @@ TMB_ROUTINE(0x17b380, "updateLevelObjectSound__16LevelObjectSound", calls, none)
     {
         const uint32_t shell = sdata->shell;
         const uint32_t shellHi = shell + 0x18000u;
-        // type: v0Value ShellInfo 0x18000
         const uint64_t selfIn = call.reg64(a0);
         const uint32_t level = fieldAt<&ShellInfo::level>(shellHi + 0x2354);
         levelBelow21 = wide(level) < 0x15ull;
@@ -27036,7 +27001,6 @@ l2Crane:
         const uint32_t game = sdata->game;
         const uint32_t trainSound = self + 0x3e0;
         const uint32_t trainCars = game + static_cast<uint32_t>(trainCarsOffset);
-        // type: v0Value3 TheGame 0x163070
         const uint32_t state = fieldAt<&FreewayTrainCar::state>(trainCars + 0xb4);
         const uint32_t running = wide(state) < 0x1ull;
         call.leave(v0, trainCars);
@@ -27050,7 +27014,6 @@ l2Train1:
         const uint32_t game2 = sdata->game;
         const uint32_t trainSound2 = self + 0x3e8;
         const uint32_t trainCars2 = game2 + call.reg(s0);
-        // type: v0Value4 TheGame 0x163070
         const uint32_t state2 = fieldAt<&FreewayTrainCar::state>(trainCars2 + 0x234);
         const uint32_t running2 = wide(state2) < 0x1ull;
         call.leave(v0, trainCars2);
@@ -27110,7 +27073,6 @@ level20:
     {
         const uint32_t game3 = sdata->game;
         const uint32_t gameHi = game3 + 0x1a8000u;
-        // type: v0Value5 TheGame 0x1a8000
         gameMode = fieldAt<&TheGame::gameMode>(gameHi + 0x6650);
         call.leave(v0, 1);
         call.leave(v1, gameMode);
@@ -27167,7 +27129,6 @@ level6:
         const uint32_t game4 = sdata->game;
         const uint32_t loopLevelSound = self + 0x414;
         const uint32_t loopTank = game4 + 0x1633e0u;
-        // type: v0Value7 TheGame 0x1633e0
         const uint32_t cs = fieldAt<&LoopTank::cs>(loopTank + 0x80);
         const uint32_t dead = fieldAt<&LoopTank::dead>(loopTank + 0x8);
         const uint32_t csPlus16 = cs + 0x10;
@@ -27190,7 +27151,6 @@ l8House:
     {
         const uint32_t shell2 = sdata->shell;
         const uint32_t shellHi2 = shell2 + 0x18000u;
-        // type: v0Value8 ShellInfo 0x18000
         const uint32_t numPlayers = fieldAt<&ShellInfo::numPlayers>(shellHi2 + 0x2360);
         fewPlayers = static_cast<int64_t>(wide(numPlayers)) < 3;
         call.leave(v0, shellHi2);
@@ -28353,7 +28313,7 @@ TMB_ROUTINE(0x1850a0, "updateInteriorSFXStreamingSound__17SFXStreamingSound", ca
             const uint64_t selfIn = call.reg64(a0);
             const uint32_t game = sdata->game;
             const uint32_t gameHi = game + 0x150000u;
-            // type: v0Value TheGame 0x150000
+            // type: gameHi TheGame 0x150000
             viewCount = element<&TheGame::camera>(gameHi - 0x3f30).viewCount;
             const uint32_t viewCountX32 = viewCount << 5;
             const uint32_t marksBytes = viewCountX32 >> 3;
@@ -28385,7 +28345,7 @@ clearMarks:
     {
         const uint32_t markAt = call.reg(t0) + call.reg(v0);
         const uint32_t gameHi2 = call.reg(t2) + 0x150000u;
-        // type: v1Value TheGame 0x150000
+        // type: gameHi2 TheGame 0x150000
         call.write<uint32_t>(markAt, 0);
         nextMarkIndex = call.reg(a0) + 1;
         const uint32_t viewCount2 = element<&TheGame::camera>(gameHi2 - 0x3f30).viewCount;
@@ -28416,7 +28376,7 @@ room1:
     }
     {
         const uint32_t gameHi3 = call.reg(t2) + 0x150000u;
-        // type: v0Value9 TheGame 0x150000
+        // type: gameHi3 TheGame 0x150000
         viewCount3 = element<&TheGame::camera>(gameHi3 - 0x3f30).viewCount;
         call.leave(v0, gameHi3);
         call.leave(v1, viewCount3);
@@ -28453,7 +28413,7 @@ markRoom1:
     {
         const uint32_t nextPlayerIndex = call.reg(a2) + 1;
         const uint32_t gameHi4 = call.reg(t2) + 0x150000u;
-        // type: v1Value2 TheGame 0x150000
+        // type: gameHi4 TheGame 0x150000
         const uint32_t viewCount4 = element<&TheGame::camera>(gameHi4 - 0x3f30).viewCount;
         morePlayers = static_cast<int64_t>(wide(nextPlayerIndex)) < static_cast<int64_t>(wide(viewCount4));
         call.leave(v1, gameHi4);
@@ -28660,7 +28620,7 @@ marked:
 pan:
     {
         const uint32_t gameHi11 = call.reg(t2) + call.reg(v0);
-        // type: v0Value25 TheGame 0x150000
+        // type: gameHi11 TheGame 0x150000
         const uint32_t viewCount11 = element<&TheGame::camera>(gameHi11 - 0x3f30).viewCount;
         fewerThan2Players = static_cast<int64_t>(wide(viewCount11)) < 2;
         call.leave(v0, viewCount11);
@@ -29527,7 +29487,6 @@ TMB_ROUTINE(0x17d0b8, "activateWeaponSound__11WeaponSoundP7VehicleP8_fvectoriPUi
     {
         const uint32_t shell = sdata->shell;
         const uint32_t shellHi = shell + 0x18000u;
-        // type: v1Value ShellInfo 0x18000
         const uint64_t selfIn = call.reg64(a0);
         const uint64_t vehicle2 = call.reg64(a1);
         level = fieldAt<&ShellInfo::level>(shellHi + 0x2354);
@@ -30111,6 +30070,7 @@ TMB_ROUTINE(0x1782f0, "updateJetSound__8JetSoundP8_fvector", calls, none)
     {
         kTerminateLoop = 0x186a10, kFindApproachingSpeed = 0x186a48, kCalcDualMonoMixVolPan = 0x186b10, kSndPlaySoundVolPanPMPBCB = 0x1bb918, kSndSoundIsStillPlayingCB = 0x1bba90, kSndSetSoundParamsA = 0x1bbd10, kSndGetDopplerPitchMod = 0x1bcea0, kSmoothEasyInTC = 0x1ee778, kMixedWithFlags = 0x178450, kMixed = 0x178478, kApproachFound = 0x1784b0, kDopplerFound = 0x1784c4, kEngineStarted = 0x178544, kVolumeEased = 0x178584, kPitchEased = 0x1785a4, kEngineUpdated = 0x1785d0, kWhineStarted = 0x178624, kWhineUpdated = 0x178648, kRoarStarted = 0x178694, kRoarUpdated = 0x1786b0, kEngineFaded = 0x178704, kEngineEnded = 0x178714, kWhineEnded = 0x17871c, kRoarEnded = 0x178724, kFlybyMixed = 0x178770, kFlybyStarted = 0x1787c0, kFlybyChecked = 0x1787e8, kDone = 0x178804, kClearFlags = 0x178380, kFlagPlayers = 0x1783e8
     };
+    uint32_t frameSpSaved = call.reg(fp); // what fp holds (a resume re-enters here)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -30175,10 +30135,8 @@ TMB_ROUTINE(0x1782f0, "updateJetSound__8JetSoundP8_fvector", calls, none)
         const uint32_t game = sdata->game;
         const uint32_t shell = sdata->shell;
         const uint32_t gameHi = game + 0x150000u;
-        // type: a2Value TheGame 0x150000
         viewCount = fieldAt<&Camera::viewCount>(gameHi + 0x4b0);
         const uint32_t shellHi = shell + 0x18000u;
-        // type: v1Value ShellInfo 0x18000
         const uint32_t level = fieldAt<&ShellInfo::level>(shellHi + 0x2354);
         const uint32_t viewCountX32 = viewCount << 5;
         const uint32_t flagsBytes = viewCountX32 >> 3;
@@ -30198,6 +30156,7 @@ TMB_ROUTINE(0x1782f0, "updateJetSound__8JetSoundP8_fvector", calls, none)
         call.leave64(s1, where2);
         call.leave(s2, 0);
         call.leave64(fp, frameSp);
+        frameSpSaved = call.reg(fp);
     }
     call.leave(sp, call.sp() - flagsSize);
     call.move(t1, sp);
@@ -30225,7 +30184,6 @@ TMB_ROUTINE(0x1782f0, "updateJetSound__8JetSoundP8_fvector", calls, none)
     }
     {
         const uint32_t gameHi2 = call.reg(t0) + 0x1a8000u;
-        // type: v0Value9 TheGame 0x1a8000
         dead = fieldAt<&JunkJet::dead>(gameHi2 + 0x281c);
         call.leave(v0, 1);
         call.leave(v1, dead);
@@ -30237,14 +30195,13 @@ TMB_ROUTINE(0x1782f0, "updateJetSound__8JetSoundP8_fvector", calls, none)
         call.leave(v0, 0x13);
         if (!c)
         {
-            call.leave(s4, call.reg(fp) + offsetof(JetSoundUpdateJetSoundFrame, volume));
+            call.leave(s4, frameSpSaved + offsetof(JetSoundUpdateJetSoundFrame, volume));
             if (call.reg64(t2) != 0x13ull)
                 goto mixPlain;
         }
     }
     {
         const uint32_t gameHi3 = call.reg(t3) + 0x150000u;
-        // type: v0Value10 TheGame 0x150000
         viewCount3 = fieldAt<&Camera::viewCount>(gameHi3 + 0x4b0);
         call.leave(v0, gameHi3);
         call.leave(v1, viewCount3);
@@ -30253,8 +30210,8 @@ TMB_ROUTINE(0x1782f0, "updateJetSound__8JetSoundP8_fvector", calls, none)
     if (static_cast<int64_t>(wide(viewCount3)) > 0)
     {
         {
-            const uint32_t volumeAt = call.reg(fp) + offsetof(JetSoundUpdateJetSoundFrame, volume);
-            const uint32_t panAt = call.reg(fp) + offsetof(JetSoundUpdateJetSoundFrame, pan);
+            const uint32_t volumeAt = frameSpSaved + offsetof(JetSoundUpdateJetSoundFrame, volume);
+            const uint32_t panAt = frameSpSaved + offsetof(JetSoundUpdateJetSoundFrame, pan);
             call.leave(v1, sym::gCurrentId1.address);
             call.leave(a2, 0x480000);
             call.leave(s3, panAt);
@@ -30284,7 +30241,6 @@ TMB_ROUTINE(0x1782f0, "updateJetSound__8JetSoundP8_fvector", calls, none)
             {
                 const uint32_t nextPlayerIndex = call.reg(a1) + 1;
                 const uint32_t gameHi4 = call.reg(t0) + 0x150000u;
-                // type: v1Value5 TheGame 0x150000
                 const uint32_t viewCount4 = fieldAt<&Camera::viewCount>(gameHi4 + 0x4b0);
                 morePlayers2 = static_cast<int64_t>(wide(nextPlayerIndex)) < static_cast<int64_t>(wide(viewCount4));
                 const uint32_t currentIdTable = call.reg(a2) + 0x6170;
@@ -30301,26 +30257,25 @@ TMB_ROUTINE(0x1782f0, "updateJetSound__8JetSoundP8_fvector", calls, none)
     }
     else
     {
-        call.leave(s4, call.reg(fp) + offsetof(JetSoundUpdateJetSoundFrame, volume));
-        call.leave(s3, call.reg(fp) + offsetof(JetSoundUpdateJetSoundFrame, pan));
+        call.leave(s4, frameSpSaved + offsetof(JetSoundUpdateJetSoundFrame, volume));
+        call.leave(s3, frameSpSaved + offsetof(JetSoundUpdateJetSoundFrame, pan));
         call.move(a0, s1);
     }
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kMixedWithFlags, {argIn(a1, 0x578), argIn(a2, 0xaf0), argIn64(a3, call.reg64(s4)), argIn64(t0, call.reg64(s3))})) return;
 mixedWithFlags:
-    call.leave(v0, as<JetSoundUpdateJetSoundFrame>(call.reg(fp))->volume);
+    call.leave(v0, as<JetSoundUpdateJetSoundFrame>(frameSpSaved)->volume);
     goto mixDone;
 mixPlain:
-    call.leave(s3, call.reg(fp) + offsetof(JetSoundUpdateJetSoundFrame, pan));
+    call.leave(s3, frameSpSaved + offsetof(JetSoundUpdateJetSoundFrame, pan));
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kMixed, {argIn64(a0, call.reg64(s1)), argIn(a1, 0x578), argIn(a2, 0xaf0), argIn64(a3, call.reg64(s4)), argIn64(t0, call.reg64(s3)), argIn(t1, 0)})) return;
 mixed:
-    call.leave(v0, as<JetSoundUpdateJetSoundFrame>(call.reg(fp))->volume);
+    call.leave(v0, as<JetSoundUpdateJetSoundFrame>(frameSpSaved)->volume);
 mixDone:
     call.leave(a0, sdata->shell);
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
         goto silent;
     {
         const uint32_t shellHi2 = call.reg(a0) + 0x18000u;
-        // type: a0Value4 ShellInfo 0x18000
         numPlayers = fieldAt<&ShellInfo::numPlayers>(shellHi2 + 0x2360);
         call.leave64(v0, 0x18000ull);
         call.leave(v1, numPlayers);
@@ -30333,21 +30288,21 @@ mixDone:
     }
     else
     {
-        if (call.callGuest(8, kFindApproachingSpeed, kApproachFound, {argIn64(a0, call.reg64(s1)), argIn(a1, call.reg(fp) + offsetof(JetSoundUpdateJetSoundFrame, approachSpeed)), argIn(a2, self + 0x1c)})) return;
+        if (call.callGuest(8, kFindApproachingSpeed, kApproachFound, {argIn64(a0, call.reg64(s1)), argIn(a1, frameSpSaved + offsetof(JetSoundUpdateJetSoundFrame, approachSpeed)), argIn(a2, self + 0x1c)})) return;
     approachFound:
         jetSoundEngineHandle2 = fieldAt<&JunkJet::jetSoundEngineHandle>(self + 0x8);
         call.leave(v0, jetSoundEngineHandle2);
         if (wide(jetSoundEngineHandle2) == 0)
         {
-            as<JetSoundUpdateJetSoundFrame>(call.reg(fp))->approachSpeed = 0;
+            as<JetSoundUpdateJetSoundFrame>(frameSpSaved)->approachSpeed = 0;
         }
-        if (call.callGuest(8, kSndGetDopplerPitchMod, kDopplerFound, {argIn(a0, as<JetSoundUpdateJetSoundFrame>(call.reg(fp))->approachSpeed)})) return;
+        if (call.callGuest(8, kSndGetDopplerPitchMod, kDopplerFound, {argIn(a0, as<JetSoundUpdateJetSoundFrame>(frameSpSaved)->approachSpeed)})) return;
     dopplerFound:
         {
             f[0] = call.reg(v0);
             asFloat2 = bozo::ps2f::fromInt(f[0]);
             gDopplerMod = sdata->gDopplerMod;
-            const uint32_t approachSpeed2 = as<JetSoundUpdateJetSoundFrame>(call.reg(fp))->approachSpeed;
+            const uint32_t approachSpeed2 = as<JetSoundUpdateJetSoundFrame>(frameSpSaved)->approachSpeed;
             product = bozo::fmul(ctx, asFloat2, gDopplerMod);
             f[0] = product;
             slowApproach = static_cast<int64_t>(wide(approachSpeed2)) < 301;
@@ -30381,7 +30336,7 @@ mixDone:
             asInt4 = bozo::ps2f::toInt(jetSoundPitch2);
             f[0] = asInt4;
             const uint32_t pitchMod = asInt4;
-            const uint32_t pan2 = as<JetSoundUpdateJetSoundFrame>(call.reg(fp))->pan;
+            const uint32_t pan2 = as<JetSoundUpdateJetSoundFrame>(frameSpSaved)->pan;
             const uint32_t gLevelBank = sdata->gLevelBank;
             fieldAt<&JunkJet::jetSoundEngineHandle>(self + 0x8) = 0xffffffffu;
             const uint32_t data2 = self + 8;
@@ -30409,7 +30364,7 @@ mixDone:
         }
         {
             const uint32_t c0_02 = 0x3ca3d70au; // 0.02f
-            const uint32_t volume4 = as<JetSoundUpdateJetSoundFrame>(call.reg(fp))->volume;
+            const uint32_t volume4 = as<JetSoundUpdateJetSoundFrame>(frameSpSaved)->volume;
             const uint32_t asFloat = bozo::ps2f::fromInt(volume4);
             const uint32_t c0_0001 = 0x38d1b717u; // 0.0001f
             const uint32_t jetSoundVolume = fieldAt<&JunkJet::jetSoundVolume>(self + 0x20);
@@ -30434,7 +30389,7 @@ mixDone:
         f[1] = jetSoundVolume3;
         asInt5 = bozo::ps2f::toInt(f[0]);
         call.leave(t0, asInt5);
-        call.leave(a3, as<JetSoundUpdateJetSoundFrame>(call.reg(fp))->pan);
+        call.leave(a3, as<JetSoundUpdateJetSoundFrame>(frameSpSaved)->pan);
         call.leave(a1, 0xd);
         asInt6 = bozo::ps2f::toInt(jetSoundVolume3);
         f[2] = asInt6;
@@ -30462,8 +30417,8 @@ whine:
                 asInt7 = bozo::ps2f::toInt(pitch);
                 f[1] = asInt7;
                 const uint32_t pitchMod2 = asInt7;
-                const uint32_t volume2 = as<JetSoundUpdateJetSoundFrame>(call.reg(fp))->volume;
-                const uint32_t pan3 = as<JetSoundUpdateJetSoundFrame>(call.reg(fp))->pan;
+                const uint32_t volume2 = as<JetSoundUpdateJetSoundFrame>(frameSpSaved)->volume;
+                const uint32_t pan3 = as<JetSoundUpdateJetSoundFrame>(frameSpSaved)->pan;
                 const uint32_t gGeneralBank2 = element<&GameData::gGeneralBank>(0x480000u + 0x60d4);
                 // gGeneralBank+0x4;
                 as<JetSound>(self)->gunLoop = 0xffffffffu;
@@ -30477,11 +30432,11 @@ whine:
             goto roar;
         }
         call.leave(a1, 0xd);
-        call.leave(a2, as<JetSoundUpdateJetSoundFrame>(call.reg(fp))->volume);
+        call.leave(a2, as<JetSoundUpdateJetSoundFrame>(frameSpSaved)->volume);
         call.leave(t1, 0);
         asInt8 = bozo::ps2f::toInt(f[0]);
         f[1] = asInt8;
-        if (call.callGuest(8, kSndSetSoundParamsA, kWhineUpdated, {argIn(t0, asInt8), argIn(a3, as<JetSoundUpdateJetSoundFrame>(call.reg(fp))->pan)})) return;
+        if (call.callGuest(8, kSndSetSoundParamsA, kWhineUpdated, {argIn(t0, asInt8), argIn(a3, as<JetSoundUpdateJetSoundFrame>(frameSpSaved)->pan)})) return;
     whineUpdated:
         call.leave(v0, as<JetSound>(self)->fireOn);
     }
@@ -30493,11 +30448,11 @@ roar:
     }
     fireLoop2 = as<JetSound>(self)->fireLoop;
     call.leave(a0, fireLoop2);
-    call.leave(a2, as<JetSoundUpdateJetSoundFrame>(call.reg(fp))->volume);
+    call.leave(a2, as<JetSoundUpdateJetSoundFrame>(frameSpSaved)->volume);
     if (wide(fireLoop2) == 0)
     {
         {
-            const uint32_t pan4 = as<JetSoundUpdateJetSoundFrame>(call.reg(fp))->pan;
+            const uint32_t pan4 = as<JetSoundUpdateJetSoundFrame>(frameSpSaved)->pan;
             const uint32_t gGeneralBank3 = element<&GameData::gGeneralBank>(0x480000u + 0x60d0);
             // gGeneralBank;
             as<JetSound>(self)->fireLoop = 0xffffffffu;
@@ -30510,7 +30465,7 @@ roar:
         call.leave(s1, as<JetSound>(self)->gunOn);
         goto flyby;
     }
-    if (call.callGuest(8, kSndSetSoundParamsA, kRoarUpdated, {argIn(a1, 5), argIn(a3, as<JetSoundUpdateJetSoundFrame>(call.reg(fp))->pan), argIn(t0, 0), argIn(t1, 0)})) return;
+    if (call.callGuest(8, kSndSetSoundParamsA, kRoarUpdated, {argIn(a1, 5), argIn(a3, as<JetSoundUpdateJetSoundFrame>(frameSpSaved)->pan), argIn(t0, 0), argIn(t1, 0)})) return;
 roarUpdated:
     call.leave(s1, as<JetSound>(self)->gunOn);
     goto flyby;
@@ -30520,7 +30475,7 @@ silent:
     call.leave(at, 0x41a00000); // 20.0f
     f[0] = 0x41a00000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(0x41a00000u, jetSoundVolume4));
-    call.leave(a3, as<JetSoundUpdateJetSoundFrame>(call.reg(fp))->pan);
+    call.leave(a3, as<JetSoundUpdateJetSoundFrame>(frameSpSaved)->pan);
     if (bozo::fcond(ctx))
     {
         jetSoundVolume5 = bozo::fsub(ctx, jetSoundVolume4, 0x41a00000u);
@@ -30561,9 +30516,9 @@ flyby:
         const uint64_t pan6 = call.reg64(s3);
         f[2] = 0xc29e0000u;
         const uint64_t where = call.reg64(fp);
-        as<FVector>(call.reg(fp))->x = std::bit_cast<float>(static_cast<uint32_t>(0xc4500000u));
-        as<FVector>(call.reg(fp))->y = std::bit_cast<float>(static_cast<uint32_t>(0x43900000u));
-        as<FVector>(call.reg(fp))->z = std::bit_cast<float>(static_cast<uint32_t>(0xc29e0000u));
+        as<FVector>(frameSpSaved)->x = std::bit_cast<float>(static_cast<uint32_t>(0xc4500000u));
+        as<FVector>(frameSpSaved)->y = std::bit_cast<float>(static_cast<uint32_t>(0x43900000u));
+        as<FVector>(frameSpSaved)->z = std::bit_cast<float>(static_cast<uint32_t>(0xc29e0000u));
         call.leave(at, 0xc29e0000u);
         if (call.callGuest(8, kCalcDualMonoMixVolPan, kFlybyMixed, {argIn64(a0, where), argIn(a1, 0x226), argIn(a2, 0x578), argIn64(t0, pan6), argIn(t1, 0)})) return;
     }
@@ -30580,8 +30535,8 @@ flybyMixed:
         {
             as<JetSound>(self)->flybyPlayed = call.reg(s1);
             const uint32_t gGeneralBank4 = element<&GameData::gGeneralBank>(call.reg(v1) + 0x60d4);
-            const uint32_t volume3 = as<JetSoundUpdateJetSoundFrame>(call.reg(fp))->volume;
-            const uint32_t pan5 = as<JetSoundUpdateJetSoundFrame>(call.reg(fp))->pan;
+            const uint32_t volume3 = as<JetSoundUpdateJetSoundFrame>(frameSpSaved)->volume;
+            const uint32_t pan5 = as<JetSoundUpdateJetSoundFrame>(frameSpSaved)->pan;
             as<JetSound>(self)->flybyHandle = 0xffffffffu;
             const uint64_t data = call.reg64(s0);
             call.leave64(v0, 0xffffffffffffffffull);
@@ -30602,7 +30557,7 @@ flybyPlaying:
             goto done;
         if (call.callGuest(8, kSndSoundIsStillPlayingCB, kFlybyChecked, {argIn64(a2, call.reg64(s0)), argIn(a1, call.reg(a1) + 0x69d0)})) return;
     flybyChecked:
-        if (call.callGuest(8, kSndSetSoundParamsA, kDone, {argIn(a0, as<JetSound>(self)->flybyHandle), argIn(a1, 5), argIn(a2, as<JetSoundUpdateJetSoundFrame>(call.reg(fp))->volume), argIn(t0, 0), argIn(a3, as<JetSoundUpdateJetSoundFrame>(call.reg(fp))->pan), argIn(t1, 0)})) return;
+        if (call.callGuest(8, kSndSetSoundParamsA, kDone, {argIn(a0, as<JetSound>(self)->flybyHandle), argIn(a1, 5), argIn(a2, as<JetSoundUpdateJetSoundFrame>(frameSpSaved)->volume), argIn(t0, 0), argIn(a3, as<JetSoundUpdateJetSoundFrame>(frameSpSaved)->pan), argIn(t1, 0)})) return;
     }
 done:
     call.move(sp, fp);
@@ -30664,7 +30619,6 @@ TMB_ROUTINE(0x16f8a8, "playFodderVehicleEngine__12VehicleSoundPUiiii", calls, no
         const uint32_t vehicle = as<VehicleSound>(call.reg(a0))->soundVehicle;
         // type: vehicle Vehicle
         const uint32_t shellHi = shell + 0x18000u;
-        // type: v1Value ShellInfo 0x18000
         vehicleKind = as<Vehicle>(vehicle)->vehicleKind;
         const uint32_t level = fieldAt<&ShellInfo::level>(shellHi + 0x2354);
         call.leave(v0, 0x890);
@@ -32114,10 +32068,8 @@ TMB_ROUTINE(0x178848, "updateHelicopterSound__15HelicopterSoundP8_fvectorii", ca
             const uint32_t game = sdata->game;
             const uint32_t shell = sdata->shell;
             const uint32_t gameHi = game + 0x150000u;
-            // type: v1Value TheGame 0x150000
             viewCount = fieldAt<&Camera::viewCount>(gameHi + 0x4b0);
             const uint32_t shellHi = shell + 0x18000u;
-            // type: a2Value ShellInfo 0x18000
             const uint32_t level = fieldAt<&ShellInfo::level>(shellHi + 0x2354);
             const uint32_t viewCountX32 = viewCount << 5;
             const uint32_t flagsBytes = viewCountX32 >> 3;
@@ -32154,7 +32106,6 @@ clearFlags:
     {
         const uint32_t flagClearAt = call.reg(t1) + call.reg(v0);
         const uint32_t gameHi2 = call.reg(t2) + 0x150000u;
-        // type: v1Value2 TheGame 0x150000
         call.write<uint32_t>(flagClearAt, 0);
         nextFlagIndex = call.reg(a0) + 1;
         const uint32_t viewCount2 = fieldAt<&Camera::viewCount>(gameHi2 + 0x4b0);
@@ -32185,7 +32136,7 @@ levelFlags:
     }
     {
         const uint32_t gameHi3 = call.reg(t2) + call.reg(v0);
-        // type: v0Value9 TheGame 0x150000
+        // type: gameHi3 TheGame 0x150000
         viewCount3 = element<&TheGame::camera>(gameHi3 - 0x3f30).viewCount;
         call.leave(v0, gameHi3);
         call.leave(v1, viewCount3);
@@ -32225,7 +32176,7 @@ next3:
     {
         const uint32_t nextPlayerIndex = call.reg(a2) + 1;
         const uint32_t gameHi4 = call.reg(t2) + call.reg(v1);
-        // type: v1Value4 TheGame 0x150000
+        // type: gameHi4 TheGame 0x150000
         const uint32_t viewCount4 = element<&TheGame::camera>(gameHi4 - 0x3f30).viewCount;
         morePlayers = static_cast<int64_t>(wide(nextPlayerIndex)) < static_cast<int64_t>(wide(viewCount4));
         call.leave(v1, gameHi4);
@@ -32380,7 +32331,6 @@ mix:
         goto silent;
     {
         const uint32_t shellHi2 = call.reg(a0) + 0x18000u;
-        // type: a0Value5 ShellInfo 0x18000
         numPlayers = fieldAt<&ShellInfo::numPlayers>(shellHi2 + 0x2360);
         call.leave64(v0, 0x18000ull);
         call.leave(v1, numPlayers);
@@ -34160,7 +34110,6 @@ TMB_ROUTINE(0x17aac8, "initLevelObjectSound__16LevelObjectSound", calls, none)
         const uint32_t shell = sdata->shell;
         as<LevelObjectSoundInitLevelObjectSoundFrame>(call.sp())->savedF21 = f[21];
         const uint32_t shellHi = shell + 0x18000u;
-        // type: v0Value ShellInfo 0x18000
         as<LevelObjectSoundInitLevelObjectSoundFrame>(call.sp())->savedF20 = f[20];
         const uint32_t level = fieldAt<&ShellInfo::level>(shellHi + 0x2354);
         levelBelow21 = wide(level) < 0x15ull;
@@ -34531,7 +34480,6 @@ level20:
     {
         const uint32_t game = sdata->game;
         const uint32_t gameHi = game + 0x1a8000u;
-        // type: v0Value2 TheGame 0x1a8000
         gameMode = fieldAt<&TheGame::gameMode>(gameHi + 0x6650);
         call.leave(v0, 1);
         call.leave(v1, gameMode);
@@ -34730,7 +34678,6 @@ l8House:
     {
         const uint32_t shell2 = sdata->shell;
         const uint32_t shellHi2 = shell2 + 0x18000u;
-        // type: v0Value3 ShellInfo 0x18000
         const uint32_t numPlayers = fieldAt<&ShellInfo::numPlayers>(shellHi2 + 0x2360);
         fewPlayers = static_cast<int64_t>(wide(numPlayers)) < 3;
         call.leave(v0, shellHi2);
@@ -35254,7 +35201,6 @@ heard:
         const uint32_t shell = sdata->shell;
         const uint64_t shellHiOffset = call.reg64(v0) | 0x8000ull;
         const uint32_t shellHi = shell + static_cast<uint32_t>(shellHiOffset);
-        // type: a0Value ShellInfo 0x18000
         numPlayers = fieldAt<&ShellInfo::numPlayers>(shellHi + 0x2360);
         call.leave64(v0, shellHiOffset);
         call.leave(v1, numPlayers);
@@ -35749,7 +35695,6 @@ type4Now:
         }
         {
             const uint32_t gameHi = call.reg(v0) + 0x1a8000u;
-            // type: v0Value20 TheGame 0x1a8000
             gameMode = fieldAt<&TheGame::gameMode>(gameHi + 0x6650);
             call.leave(v0, gameHi);
             call.leave64(v1, 0x1a8000ull);
@@ -36085,6 +36030,7 @@ TMB_ROUTINE(0x17fbe8, "unloadRTSoundBanks__12SoundManageri", calls, none)
     {
         kSndResolveBankXREFS = 0x1bb680, kSndUnloadBank = 0x1bb698, kGeneral0Unloaded = 0x17fc2c, kGeneral1Unloaded = 0x17fc38, kGeneral2Unloaded = 0x17fc44, kGeneral3Unloaded = 0x17fc50, kGeneral4Unloaded = 0x17fc5c, kGeneral5Unloaded = 0x17fc68, kGeneral7Unloaded = 0x17fcac, kChargerBankUnloaded = 0x17fdf4, kChargerWeaponUnloaded = 0x17fe00, kTaxiBankUnloaded = 0x17fe24, kTaxiWeaponUnloaded = 0x17fe34, kSuvBankUnloaded = 0x17fe54, kSuvWeaponUnloaded = 0x17fe64, kSpectreBankUnloaded = 0x17fe88, kSpectreWeaponUnloaded = 0x17fe98, kDerbyBankUnloaded = 0x17feb8, kDerbyWeaponUnloaded = 0x17fec8, kSweetToothBankUnloaded = 0x17feec, kSweetToothWeaponUnloaded = 0x17fefc, kPreacherBankUnloaded = 0x17ff1c, kPreacherWeaponUnloaded = 0x17ff2c, kTowBankUnloaded = 0x17ff50, kTowWeaponUnloaded = 0x17ff60, kHearseBankUnloaded = 0x17ff80, kHearseWeaponUnloaded = 0x17ff90, kMotoBankUnloaded = 0x17ffb4, kMotoWeaponUnloaded = 0x17ffc4, kAxelBankUnloaded = 0x17ffe4, kAxelWeaponUnloaded = 0x17fff4, kTankBankUnloaded = 0x180018, kTankWeaponUnloaded = 0x180028, kSemiBankUnloaded = 0x180048, kSemiWeaponUnloaded = 0x180058, kDumpBankUnloaded = 0x18007c, kDumpWeaponUnloaded = 0x18008c, kMinionBankUnloaded = 0x1800ac, kMinionWeaponUnloaded = 0x1800bc, kAiChargerWeaponUnloaded = 0x180224, kAiTaxiWeaponUnloaded = 0x180248, kAiSuvWeaponUnloaded = 0x180268, kAiSpectreWeaponUnloaded = 0x18028c, kAiDerbyWeaponUnloaded = 0x1802ac, kAiSweetToothWeaponUnloaded = 0x1802d0, kAiPreacherWeaponUnloaded = 0x1802f0, kAiTowWeaponUnloaded = 0x180314, kAiHearseWeaponUnloaded = 0x180334, kAiMotoWeaponUnloaded = 0x180358, kAiAxelWeaponUnloaded = 0x180378, kAiTankWeaponUnloaded = 0x18039c, kAiSemiWeaponUnloaded = 0x1803bc, kAiDumpWeaponUnloaded = 0x1803e0, kAiMinionWeaponUnloaded = 0x180400, kPrisonLevelBankUnloaded = 0x180444, kPrisonLevel2BankUnloaded = 0x180450, kLevel14MinionUnloaded = 0x1804bc, kLevelBankUnloaded = 0x1804c8, kRoofBossBankUnloaded = 0x180508, kLevelBankUnloaded2 = 0x180518, kGeneral6Unloaded = 0x180528, kVehicleLoop = 0x17fcc8, kWeaponLoop = 0x1800f8, kLevelDefault = 0x18050c, kLevelPrison = 0x180438, kLevelBankOnly = 0x1804c0, kLevel14 = 0x18045c, kLevel20 = 0x1804d0
     };
+    uint32_t levelArgSaved = call.reg(s6); // what s6 holds (a resume re-enters here)
     uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -36244,6 +36190,7 @@ TMB_ROUTINE(0x17fbe8, "unloadRTSoundBanks__12SoundManageri", calls, none)
             call.leave64(s2, selfArg);
             call.leave(s5, 0x480000);
             call.leave64(s6, levelArg);
+            levelArgSaved = call.reg(s6);
         }
     }
     if (call.callGuest(8, kSndUnloadBank, kGeneral0Unloaded)) return;
@@ -36275,7 +36222,6 @@ general5Unloaded:
         {
             const uint32_t game = sdata->game;
             const uint32_t gameHi = game + 0x1a8000u;
-            // type: v0Value2 TheGame 0x1a8000
             gameMode = fieldAt<&TheGame::gameMode>(gameHi + 0x6650);
             call.leave(v0, 1);
             call.leave(v1, 4);
@@ -36514,7 +36460,7 @@ taxiWeaponUnloaded:
 vehicleSuv:
     {
         const uint32_t vehicleBanks = call.reg(v0) + 0x60f0;
-        // type: s1Value GameData 0x2513f0
+        // type: vehicleBanks GameData 0x2513f0
         gVehicleBanks3 = element<&GameData::gVehicleBanks>(vehicleBanks + 0x1c);
         call.leave(a0, gVehicleBanks3);
         call.leave(s1, vehicleBanks);
@@ -36569,7 +36515,7 @@ spectreWeaponUnloaded:
 vehicleDerby:
     {
         const uint32_t vehicleBanks2 = call.reg(v0) + 0x60f0;
-        // type: s1Value2 GameData 0x2513f0
+        // type: vehicleBanks2 GameData 0x2513f0
         gVehicleBanks5 = element<&GameData::gVehicleBanks>(vehicleBanks2 + 0x4);
         call.leave(a0, gVehicleBanks5);
         call.leave(s1, vehicleBanks2);
@@ -36624,7 +36570,7 @@ sweetToothWeaponUnloaded:
 vehiclePreacher:
     {
         const uint32_t vehicleBanks3 = call.reg(v0) + 0x60f0;
-        // type: s1Value3 GameData 0x2513f0
+        // type: vehicleBanks3 GameData 0x2513f0
         gVehicleBanks7 = element<&GameData::gVehicleBanks>(vehicleBanks3 + 0x10);
         call.leave(a0, gVehicleBanks7);
         call.leave(s1, vehicleBanks3);
@@ -36679,7 +36625,7 @@ towWeaponUnloaded:
 vehicleHearse:
     {
         const uint32_t vehicleBanks4 = call.reg(v0) + 0x60f0;
-        // type: s1Value4 GameData 0x2513f0
+        // type: vehicleBanks4 GameData 0x2513f0
         gVehicleBanks9 = element<&GameData::gVehicleBanks>(vehicleBanks4 + 0x8);
         call.leave(a0, gVehicleBanks9);
         call.leave(s1, vehicleBanks4);
@@ -36734,7 +36680,7 @@ motoWeaponUnloaded:
 vehicleAxel:
     {
         const uint32_t vehicleBanks5 = call.reg(v0) + 0x60f0;
-        // type: s1Value5 GameData 0x2513f0
+        // type: vehicleBanks5 GameData 0x2513f0
         gVehicleBanks11 = element<&GameData::gVehicleBanks>(vehicleBanks5 + 0x34);
         call.leave(a0, gVehicleBanks11);
         call.leave(s1, vehicleBanks5);
@@ -36789,7 +36735,7 @@ tankWeaponUnloaded:
 vehicleSemi:
     {
         const uint32_t vehicleBanks6 = call.reg(v0) + 0x60f0;
-        // type: s1Value6 GameData 0x2513f0
+        // type: vehicleBanks6 GameData 0x2513f0
         gVehicleBanks13 = element<&GameData::gVehicleBanks>(vehicleBanks6 + 0x14);
         call.leave(a0, gVehicleBanks13);
         call.leave(s1, vehicleBanks6);
@@ -36844,7 +36790,7 @@ dumpWeaponUnloaded:
 vehicleMinion:
     {
         const uint32_t vehicleBanks7 = call.reg(v0) + 0x60f0;
-        // type: s1Value7 GameData 0x2513f0
+        // type: vehicleBanks7 GameData 0x2513f0
         gVehicleBanks15 = element<&GameData::gVehicleBanks>(vehicleBanks7 + 0x38);
         call.leave(a0, gVehicleBanks15);
         call.leave(s1, vehicleBanks7);
@@ -37084,7 +37030,7 @@ aiTaxiWeaponUnloaded:
 weaponSuv:
     {
         const uint32_t spWeaponBanks15 = call.reg(v0) + 0x6130;
-        // type: s0Value15 GameData 0x251430
+        // type: spWeaponBanks15 GameData 0x251430
         gSpWeaponBanks17 = element<&GameData::gSpWeaponBanks>(spWeaponBanks15 + 0x1c);
         call.leave(a0, gSpWeaponBanks17);
         call.leave(s0, spWeaponBanks15);
@@ -37119,7 +37065,7 @@ aiSpectreWeaponUnloaded:
 weaponDerby:
     {
         const uint32_t spWeaponBanks16 = call.reg(v0) + 0x6130;
-        // type: s0Value16 GameData 0x251430
+        // type: spWeaponBanks16 GameData 0x251430
         gSpWeaponBanks19 = element<&GameData::gSpWeaponBanks>(spWeaponBanks16 + 0x4);
         call.leave(a0, gSpWeaponBanks19);
         call.leave(s0, spWeaponBanks16);
@@ -37154,7 +37100,7 @@ aiSweetToothWeaponUnloaded:
 weaponPreacher:
     {
         const uint32_t spWeaponBanks17 = call.reg(v0) + 0x6130;
-        // type: s0Value17 GameData 0x251430
+        // type: spWeaponBanks17 GameData 0x251430
         gSpWeaponBanks21 = element<&GameData::gSpWeaponBanks>(spWeaponBanks17 + 0x10);
         call.leave(a0, gSpWeaponBanks21);
         call.leave(s0, spWeaponBanks17);
@@ -37189,7 +37135,7 @@ aiTowWeaponUnloaded:
 weaponHearse:
     {
         const uint32_t spWeaponBanks18 = call.reg(v0) + 0x6130;
-        // type: s0Value18 GameData 0x251430
+        // type: spWeaponBanks18 GameData 0x251430
         gSpWeaponBanks23 = element<&GameData::gSpWeaponBanks>(spWeaponBanks18 + 0x8);
         call.leave(a0, gSpWeaponBanks23);
         call.leave(s0, spWeaponBanks18);
@@ -37224,7 +37170,7 @@ aiMotoWeaponUnloaded:
 weaponAxel:
     {
         const uint32_t spWeaponBanks19 = call.reg(v0) + 0x6130;
-        // type: s0Value19 GameData 0x251430
+        // type: spWeaponBanks19 GameData 0x251430
         gSpWeaponBanks25 = element<&GameData::gSpWeaponBanks>(spWeaponBanks19 + 0x34);
         call.leave(a0, gSpWeaponBanks25);
         call.leave(s0, spWeaponBanks19);
@@ -37259,7 +37205,7 @@ aiTankWeaponUnloaded:
 weaponSemi:
     {
         const uint32_t spWeaponBanks20 = call.reg(v0) + 0x6130;
-        // type: s0Value20 GameData 0x251430
+        // type: spWeaponBanks20 GameData 0x251430
         gSpWeaponBanks27 = element<&GameData::gSpWeaponBanks>(spWeaponBanks20 + 0x14);
         call.leave(a0, gSpWeaponBanks27);
         call.leave(s0, spWeaponBanks20);
@@ -37294,7 +37240,7 @@ aiDumpWeaponUnloaded:
 weaponMinion:
     {
         const uint32_t spWeaponBanks21 = call.reg(v0) + 0x6130;
-        // type: s0Value21 GameData 0x251430
+        // type: spWeaponBanks21 GameData 0x251430
         gSpWeaponBanks29 = element<&GameData::gSpWeaponBanks>(spWeaponBanks21 + 0x38);
         call.leave(a0, gSpWeaponBanks29);
         call.leave(s0, spWeaponBanks21);
@@ -37331,7 +37277,7 @@ byLevel:
         return;
     }
     {
-        const uint32_t levelOffset = call.reg(s6) << 2;
+        const uint32_t levelOffset = levelArgSaved << 2;
         const uint32_t levelTable = call.reg(v0) - 0x6a40;
         const uint32_t vehicle = levelOffset + levelTable;
         hasCamera = as<Vehicle>(vehicle - 0x20bc)->hasCamera;
@@ -37387,7 +37333,6 @@ level14:
     {
         {
             const uint32_t gameHi2 = game2 + 0x1a8000u;
-            // type: v0Value9 TheGame 0x1a8000
             gameMode2 = fieldAt<&TheGame::gameMode>(gameHi2 + 0x6650);
             call.leave(v0, 0x1a0000);
             call.leave(v1, gameMode2);
@@ -37405,7 +37350,6 @@ level14:
     {
         const uint64_t gameHiOffset = call.reg64(v0) | 0x8000ull;
         const uint32_t gameHi3 = call.reg(a1) + static_cast<uint32_t>(gameHiOffset);
-        // type: v0Value11 TheGame 0x1a8000
         gameMode3 = fieldAt<&TheGame::gameMode>(gameHi3 + 0x6650);
         call.leave(v0, gameHi3);
         call.leave(v1, gameMode3);
@@ -37433,7 +37377,6 @@ level20:
     {
         const uint32_t game3 = sdata->game;
         const uint32_t gameHi4 = game3 + 0x1a8000u;
-        // type: v0Value12 TheGame 0x1a8000
         gameMode4 = fieldAt<&TheGame::gameMode>(gameHi4 + 0x6650);
         call.leave(v0, 1);
         call.leave(v1, gameMode4);
@@ -37734,7 +37677,6 @@ speedAdjusted:
         {
             const uint32_t game = sdata->game;
             const uint32_t gameHi = game + 0x1a8000u;
-            // type: v0Value2 TheGame 0x1a8000
             gameMode = fieldAt<&TheGame::gameMode>(gameHi + 0x6650);
             call.leave(v0, 1);
             call.leave(v1, 4);
@@ -37767,7 +37709,6 @@ speedAdjusted:
     }
     {
         const uint32_t gameHi2 = call.reg(a2) + call.reg(v0);
-        // type: v0Value3 TheGame 0x150000
         const uint32_t viewCount = fieldAt<&Camera::viewCount>(gameHi2 + 0x4b0);
         fewerThan2Players = static_cast<int64_t>(wide(viewCount)) < 2;
         call.leave(v0, 0x400);
@@ -37826,7 +37767,6 @@ aIMixed:
         {
             const uint32_t shell = sdata->shell;
             const uint32_t shellHi = shell + 0x18000u;
-            // type: a0Value2 ShellInfo 0x18000
             numPlayers = fieldAt<&ShellInfo::numPlayers>(shellHi + 0x2360);
             call.leave64(v0, 0x18000ull);
             call.leave(v1, numPlayers);
@@ -37907,7 +37847,6 @@ levelE:
     {
         const uint32_t shell2 = sdata->shell;
         const uint32_t shellHi2 = shell2 + 0x18000u;
-        // type: a0Value4 ShellInfo 0x18000
         level = fieldAt<&ShellInfo::level>(shellHi2 + 0x2354);
         call.leave64(v0, 0x18000ull);
         call.leave(v1, level);
@@ -37948,7 +37887,6 @@ levelE:
 levelEMode:
     {
         const uint32_t gameHi3 = call.reg(v0) + 0x1a8000u;
-        // type: v0Value7 TheGame 0x1a8000
         gameMode2 = fieldAt<&TheGame::gameMode>(gameHi3 + 0x6650);
         call.leave(v0, 1);
         call.leave(v1, gameMode2);
@@ -38056,7 +37994,6 @@ roofKind:
         goto done;
     {
         const uint32_t shellHi4 = call.reg(a0) + 0x18000u;
-        // type: a0Value5 ShellInfo 0x18000
         level2 = fieldAt<&ShellInfo::level>(shellHi4 + 0x2354);
         const uint32_t game2 = sdata->game;
         call.leave(v0, game2);
@@ -38068,7 +38005,6 @@ roofKind:
         goto done;
     {
         const uint32_t gameHi4 = call.reg(v0) + 0x1a8000u;
-        // type: v0Value13 TheGame 0x1a8000
         gameMode3 = fieldAt<&TheGame::gameMode>(gameHi4 + 0x6650);
         call.leave(v0, 1);
         call.leave(v1, gameMode3);
@@ -38210,7 +38146,6 @@ fodderVolume:
         f[1] = asFloat4;
         f[0] = 0x3a800000u;
         const uint32_t gameHi5 = call.reg(v1) + 0x1b0000u;
-        // type: v1Value4 TheGame 0x1b0000
         level3 = fieldAt<&TheGame::level>(gameHi5 + 0x3db0);
         f[20] = bozo::fmul(ctx, asFloat4, 0x3a800000u);
         call.leave(at, 0x3a800000);
@@ -38265,7 +38200,6 @@ fodderEngine:
     {
         const uint32_t shell3 = sdata->shell;
         const uint32_t shellHi3 = shell3 + 0x18000u;
-        // type: a0Value7 ShellInfo 0x18000
         numPlayers2 = fieldAt<&ShellInfo::numPlayers>(shellHi3 + 0x2360);
         const uint32_t distance2 = vehicleSoundSaved + 0xf8;
         call.leave64(v0, 0x18000ull);
@@ -38459,7 +38393,7 @@ slotNow:
     {
         const uint32_t game3 = sdata->game;
         const uint32_t gameHi6 = game3 + call.reg(s1);
-        // type: v1Value5 TheGame 0x1b0000
+        // type: gameHi6 TheGame 0x1b0000
         const uint32_t lastFodderScreamField = element<&TheGame::ambientSound>(gameHi6 + 0x2a50).lastFodderScreamField;
         const uint32_t fieldsSinceScream = call.reg(v0) - lastFodderScreamField;
         screamRecent = static_cast<int64_t>(wide(fieldsSinceScream)) < 181;
@@ -38484,7 +38418,6 @@ slotRolled:
     {
         {
             gameHi7 = game5 + call.reg(s1);
-            // type: v1Value6 TheGame 0x1b0000
             ambientStreamPick = element<&TheGame::ambientSound>(gameHi7 + 0x2a50).ambientStreamPick;
             call.leave(v0, ambientStreamPick);
             call.leave(v1, gameHi7);
@@ -38499,7 +38432,6 @@ slotRolled:
         }
         {
             gameHi8 = game5 + 0x1b0000u;
-            // type: a3Value2 TheGame 0x1b0000
             vehicle7 = as<VehicleSound>(vehicleSoundSaved)->soundVehicle;
             // type: vehicle7 Vehicle
             ambientStreamPick2 = element<&TheGame::ambientSound>(gameHi8 + 0x2a50).ambientStreamPick;
@@ -38540,7 +38472,7 @@ slotStamped:
     {
         const uint32_t game4 = sdata->game;
         const uint32_t gameHi9 = game4 + 0x1b0000u;
-        // type: v1Value9 TheGame 0x1b0000
+        // type: gameHi9 TheGame 0x1b0000
         element<&TheGame::ambientSound>(gameHi9 + 0x2a50).lastFodderScreamField = call.reg(v0);
         call.leave(v1, gameHi9);
         call.leave(a0, 0x1b0000);
@@ -38610,7 +38542,6 @@ slotFollow:
         vehicle8 = as<VehicleSound>(vehicleSoundSaved)->soundVehicle;
         // type: vehicle8 Vehicle
         gameHi10 = call.reg(a3) + 0x1b0000u;
-        // type: a2Value4 TheGame 0x1b0000
         ambientStreamPick4 = element<&TheGame::ambientSound>(gameHi10 + 0x2a50).ambientStreamPick;
         slotsOffset2 = 0x1b2f50ull;
         positionXY2 = call.read<uint64_t>(vehicle8 + 0x1d0); // block copy
@@ -39768,7 +39699,6 @@ TMB_ROUTINE(0x173e10, "updateRainSound__9RainSoundi", calls, none)
         const uint32_t game = sdata->game;
         as<RainSoundUpdateRainSoundFrame>(static_cast<uint32_t>(rainSoundUpdateRainSoundFrame))->volume = 0x400u;
         const uint32_t gameHi = game + 0x150000u;
-        // type: v0Value TheGame 0x150000
         viewCount = fieldAt<&Camera::viewCount>(gameHi + 0x4b0);
         const uint32_t viewCountX32 = viewCount << 5;
         const uint32_t flagsBytes = viewCountX32 >> 3;
@@ -39801,7 +39731,6 @@ clearLoop:
     {
         const uint32_t flagClearAt = call.reg(a3) + call.reg(v0);
         const uint32_t gameHi2 = call.reg(t0) + 0x150000u;
-        // type: v1Value TheGame 0x150000
         call.write<uint32_t>(flagClearAt, 0);
         nextFlagIndex = call.reg(a0) + 1;
         const uint32_t viewCount2 = fieldAt<&Camera::viewCount>(gameHi2 + 0x4b0);
@@ -39828,7 +39757,6 @@ heard:
     {
         const uint64_t gameIn = call.reg64(t0);
         const uint32_t gameHi3 = call.reg(t0) + call.reg(v0);
-        // type: v0Value9 TheGame 0x150000
         viewCount3 = fieldAt<&Camera::viewCount>(gameHi3 + 0x4b0);
         call.leave(v0, gameHi3);
         call.leave(v1, viewCount3);
@@ -39845,7 +39773,6 @@ heard:
             {
                 const uint32_t playerOffset = call.reg(a2) << 2;
                 const uint32_t cameraVehicles = call.reg(a0) + 0x150390u;
-                // type: v0Value11 TheGame 0x150390
                 const uint32_t cameraVehicleAt = cameraVehicles + playerOffset;
                 const uint32_t vehicle = element<&Camera::vehicle>(cameraVehicleAt);
                 // type: vehicle Vehicle
@@ -39865,7 +39792,6 @@ heard:
             {
                 const uint32_t nextPlayerIndex = call.reg(a2) + 1;
                 const uint32_t gameHi4 = call.reg(t0) + 0x150000u;
-                // type: v1Value3 TheGame 0x150000
                 const uint32_t viewCount4 = fieldAt<&Camera::viewCount>(gameHi4 + 0x4b0);
                 morePlayers = static_cast<int64_t>(wide(nextPlayerIndex)) < static_cast<int64_t>(wide(viewCount4));
                 const uint64_t gameIn2 = call.reg64(t0);
@@ -39996,7 +39922,6 @@ light:
         const uint32_t shell = sdata->shell;
         const uint64_t shellHiOffset = call.reg64(v0) | 0x8000ull;
         const uint32_t shellHi = shell + static_cast<uint32_t>(shellHiOffset);
-        // type: v1Value6 ShellInfo 0x18000
         level = fieldAt<&ShellInfo::level>(shellHi + 0x2354);
         call.leave(v0, 0x13);
         call.leave(v1, level);
@@ -40121,7 +40046,6 @@ lightPair:
         const uint32_t shell2 = sdata->shell;
         const uint64_t shellHiOffset2 = call.reg64(v0) | 0x8000ull;
         const uint32_t shellHi2 = shell2 + static_cast<uint32_t>(shellHiOffset2);
-        // type: v1Value7 ShellInfo 0x18000
         level2 = fieldAt<&ShellInfo::level>(shellHi2 + 0x2354);
         call.leave(v0, 0x13);
         call.leave(v1, level2);
@@ -40287,7 +40211,7 @@ pair2Pitch:
 notLight:
     {
         const uint32_t gameHi7 = call.reg(t0) + call.reg(v0);
-        // type: v0Value27 TheGame 0x150000
+        // type: gameHi7 TheGame 0x150000
         viewCount7 = element<&TheGame::camera>(gameHi7 - 0x3f30).viewCount;
         call.leave(v0, gameHi7);
         call.leave(v1, viewCount7);
@@ -40351,7 +40275,7 @@ heavyCheck:
         goto notHeavy;
     {
         const uint32_t gameHi8 = call.reg(t1) + call.reg(v0);
-        // type: v0Value31 TheGame 0x150000
+        // type: gameHi8 TheGame 0x150000
         viewCount8 = element<&TheGame::camera>(gameHi8 - 0x3f30).viewCount;
         call.leave(v0, gameHi8);
         call.leave(v1, viewCount8);
@@ -42134,7 +42058,7 @@ TMB_ROUTINE(0x1759b0, "updatePrisonLevelSound__16PrisonLevelSoundifiii", calls, 
         f[22] = 0x3f800000u;
         const uint32_t game = sdata->game;
         const uint32_t gameHi = game + 0x150000u;
-        // type: v0Value TheGame 0x150000
+        // type: gameHi TheGame 0x150000
         viewCount = element<&TheGame::camera>(gameHi - 0x3f30).viewCount;
         as<PrisonLevelSoundUpdatePrisonLevelSoundFrame>(static_cast<uint32_t>(prisonLevelSoundUpdatePrisonLevelSoundFrame))->volume = 0;
         const uint32_t viewCountX32 = viewCount << 5;
@@ -42170,7 +42094,7 @@ clearLoop:
     {
         const uint32_t flagClearAt = call.reg(a1) + call.reg(v0);
         const uint32_t gameHi2 = call.reg(t1) + 0x150000u;
-        // type: v1Value TheGame 0x150000
+        // type: gameHi2 TheGame 0x150000
         call.write<uint32_t>(flagClearAt, 0);
         nextFlagIndex = call.reg(a0) + 1;
         const uint32_t viewCount2 = element<&TheGame::camera>(gameHi2 - 0x3f30).viewCount;
@@ -42208,7 +42132,6 @@ request:
         {
             {
                 const uint32_t gameHi3 = call.reg(t1) + 0x1a8000u;
-                // type: v0Value10 TheGame 0x1a8000
                 const uint32_t volume7 = prisonLevelSoundUpdatePrisonLevelSoundFrameSaved + offsetof(PrisonLevelSoundUpdatePrisonLevelSoundFrame, volume);
                 const uint32_t cs = fieldAt<&Blimp::cs>(gameHi3 + 0x2b40);
                 const uint32_t pan11 = prisonLevelSoundUpdatePrisonLevelSoundFrameSaved + offsetof(PrisonLevelSoundUpdatePrisonLevelSoundFrame, pan);
@@ -42223,7 +42146,6 @@ request:
         {
             {
                 const uint32_t gameHi4 = call.reg(t1) + 0x1a8000u;
-                // type: v0Value12 TheGame 0x1a8000
                 const uint32_t volume8 = prisonLevelSoundUpdatePrisonLevelSoundFrameSaved + offsetof(PrisonLevelSoundUpdatePrisonLevelSoundFrame, volume);
                 const uint32_t cs2 = fieldAt<&Blimp::cs>(gameHi4 + 0x2b40);
                 const uint32_t pan12 = prisonLevelSoundUpdatePrisonLevelSoundFrameSaved + offsetof(PrisonLevelSoundUpdatePrisonLevelSoundFrame, pan);
@@ -43053,7 +42975,6 @@ gate:
                 {
                     as<PrisonLevelSound>(self)->lowAmountSignalled = 1u;
                     const uint32_t streamRecord = game3 + 0x1b3040u;
-                    // type: a0Value7 TheGame 0x1b3040
                     call.leave(v1, 1);
                     if (call.callGuest(8, kSetState, kDone, {argIn(a0, streamRecord), argIn(a1, 3)})) return;
                 }
@@ -43257,10 +43178,8 @@ TMB_ROUTINE(0x176d28, "updateWindSound__9WindSound", calls, none)
         const uint32_t game = sdata->game;
         const uint32_t shell = sdata->shell;
         const uint32_t gameHi = game + 0x150000u;
-        // type: a2Value TheGame 0x150000
         viewCount = fieldAt<&Camera::viewCount>(gameHi + 0x4b0);
         const uint32_t shellHi = shell + 0x18000u;
-        // type: v1Value ShellInfo 0x18000
         const uint32_t level = fieldAt<&ShellInfo::level>(shellHi + 0x2354);
         const uint32_t viewCountX32 = viewCount << 5;
         const uint32_t marksBytes = viewCountX32 >> 3;
@@ -43624,7 +43543,7 @@ marksByLevel:
     }
     {
         const uint32_t gameHi2 = call.reg(a3) + 0x150000u;
-        // type: v0Value14 TheGame 0x150000
+        // type: gameHi2 TheGame 0x150000
         viewCount3 = element<&TheGame::camera>(gameHi2 - 0x3f30).viewCount;
         call.leave(v0, gameHi2);
         call.leave(v1, viewCount3);
@@ -43666,7 +43585,7 @@ mark3Next:
     {
         const uint32_t nextPlayerIndex = call.reg(a2) + 1;
         const uint32_t gameHi3 = call.reg(a3) + call.reg(v1);
-        // type: v1Value4 TheGame 0x150000
+        // type: gameHi3 TheGame 0x150000
         const uint32_t viewCount4 = element<&TheGame::camera>(gameHi3 - 0x3f30).viewCount;
         morePlayers = static_cast<int64_t>(wide(nextPlayerIndex)) < static_cast<int64_t>(wide(viewCount4));
         call.leave(v1, gameHi3);
@@ -43695,7 +43614,7 @@ notLevel3:
     }
     {
         const uint32_t gameHi4 = call.reg(a3) + 0x150000u;
-        // type: v0Value17 TheGame 0x150000
+        // type: gameHi4 TheGame 0x150000
         viewCount5 = element<&TheGame::camera>(gameHi4 - 0x3f30).viewCount;
         call.leave(v0, gameHi4);
         call.leave(v1, viewCount5);
@@ -44872,7 +44791,7 @@ errantLoopsUpdated:
     {
         {
             const uint32_t gameHi = game3 + 0x150000u;
-            // type: v0Value TheGame 0x150000
+            // type: gameHi TheGame 0x150000
             viewCount = element<&TheGame::camera>(gameHi - 0x3f30).viewCount;
             call.leave(v0, gameHi);
             call.leave(v1, viewCount);
@@ -44932,7 +44851,6 @@ reverbDoneHi:
         as<AmbientSoundManagerUpdateAmbientSoundFrame>(call.sp())->inBattle = 0;
         as<AmbientSoundManagerUpdateAmbientSoundFrame>(call.sp())->playerCount = 0;
         const uint32_t shellHi2 = call.reg(v1) + static_cast<uint32_t>(shellHiOffset);
-        // type: v1Value ShellInfo 0x18000
         const uint32_t stream5a0 = self + 0x5a0;
         const uint32_t sfx6e0 = self + 0x6e0;
         const uint32_t level = fieldAt<&ShellInfo::level>(shellHi2 + 0x2354);
@@ -45212,7 +45130,6 @@ sfxLevel3:
     {
         const uint32_t shell = sdata->shell;
         const uint32_t shellHi = shell + 0x18000u;
-        // type: a0Value7 ShellInfo 0x18000
         numPlayers = fieldAt<&ShellInfo::numPlayers>(shellHi + 0x2360);
         call.leave(v0, 0x480000);
         call.leave(v1, numPlayers);
@@ -45278,7 +45195,6 @@ stream690Evaluated:
     {
         const uint32_t game = sdata->game;
         const uint32_t gameHi2 = game + 0x150000u;
-        // type: v0Value10 TheGame 0x150000
         viewCount2 = fieldAt<&Camera::viewCount>(gameHi2 + 0x4b0);
         const uint32_t gPlayInteractiveMusic = sdata->gPlayInteractiveMusic;
         call.leave(v0, gPlayInteractiveMusic);
@@ -45296,7 +45212,6 @@ stream690Evaluated:
 battlePlayers:
     {
         const uint32_t gameHi3 = call.reg(a0) + call.reg(s7);
-        // type: v1Value7 TheGame 0x1b0000
         vehicleCount = fieldAt<&TheGame::vehicleCount>(gameHi3 + 0x3db4);
         call.leave(v0, vehicleCount);
         call.leave(v1, gameHi3);
@@ -45325,7 +45240,6 @@ battleCars:
             goto nextCar;
         {
             const uint32_t gameHi4 = call.reg(a3) + 0x1a8000u;
-            // type: v0Value12 TheGame 0x1a8000
             gameMode = fieldAt<&TheGame::gameMode>(gameHi4 + 0x6650);
             const uint32_t playerOffset = call.reg(s0) << 2;
             call.leave(v0, playerOffset);
@@ -45336,7 +45250,6 @@ battleCars:
             goto nextCarLoad;
         {
             const uint32_t cameraBase = call.reg(a3) + call.reg(s3);
-            // type: a0Value8 TheGame 0x14c0d0
             const uint32_t cameraVehicleAt = cameraBase + call.reg(v0);
             playerIndex = as<Vehicle>(call.reg(a2))->playerIndex;
             const uint32_t vehicle = element<&Camera::vehicle>(cameraVehicleAt + 0x42c0);
@@ -45467,7 +45380,6 @@ nextPlayer:
             const uint32_t game2 = sdata->game;
             const uint64_t nextPlayerIndex = call.reg64(s4);
             const uint32_t gameHi5 = game2 + 0x150000u;
-            // type: v1Value10 TheGame 0x150000
             const uint32_t viewCount3 = fieldAt<&Camera::viewCount>(gameHi5 + 0x4b0);
             morePlayers = static_cast<int64_t>(nextPlayerIndex) < static_cast<int64_t>(wide(viewCount3));
             call.leave(v0, morePlayers);
@@ -45489,7 +45401,6 @@ music:
         goto noInteractiveMusic;
     {
         const uint32_t shellHi3 = call.reg(t0) + 0x18000u;
-        // type: v0Value19 ShellInfo 0x18000
         gameMode2 = fieldAt<&ShellInfo::gameMode>(shellHi3 + 0x235c);
         call.leave(v0, 7);
         call.leave(v1, 6);
@@ -45513,7 +45424,6 @@ music:
 countEntries:
     {
         shellHi4 = call.reg(t0) + 0x18000u;
-        // type: v0Value21 ShellInfo 0x18000
         gameMode3 = fieldAt<&ShellInfo::gameMode>(shellHi4 + 0x2360);
         call.leave(v0, shellHi4);
         call.leave(v1, gameMode3);
@@ -46196,7 +46106,6 @@ printVolumes:
     }
 volumesPrinted:
     {
-        // type: v0Value43 GameData 0x251470
         // gCurrentId1;
         const uint32_t lastCurrentIdAt = sym::gCurrentId1.address + 0xc;
         call.leave(v0, lastCurrentIdAt);
@@ -46687,7 +46596,6 @@ TMB_ROUTINE(0x17ed10, "loadRTSoundBanks__12SoundManager", calls, none)
         {
             const uint32_t shell = sdata->shell;
             const uint32_t shellHi = shell + 0x18000u;
-            // type: v0Value ShellInfo 0x18000
             const uint64_t soundManager = call.reg64(a0);
             const uint32_t level = fieldAt<&ShellInfo::level>(shellHi + 0x2354);
             as<SoundManagerLoadRTSoundBanksFrame>(call.sp())->level = level;
@@ -46937,7 +46845,6 @@ energyCounted:
     {
         const uint32_t shell2 = sdata->shell;
         const uint32_t shellHi2 = shell2 + 0x18000u;
-        // type: v0Value4 ShellInfo 0x18000
         level3 = fieldAt<&ShellInfo::level>(shellHi2 + 0x2354);
         call.leave(v0, shellHi2);
         call.leave(v1, level3);
@@ -46952,7 +46859,6 @@ energyCounted:
     {
         const uint32_t game = sdata->game;
         const uint32_t gameHi = game + 0x1a8000u;
-        // type: v0Value5 TheGame 0x1a8000
         gameMode = fieldAt<&TheGame::gameMode>(gameHi + 0x6650);
         call.leave(v0, 1);
         call.leave(v1, gameMode);
@@ -47006,7 +46912,6 @@ vehiclesShellOffset:
     {
         const uint64_t shellHiOffset = call.reg64(v0) | 0x8000ull;
         shellHi3 = call.reg(a1) + static_cast<uint32_t>(shellHiOffset);
-        // type: v1Value10 ShellInfo 0x18000
         gameMode2 = fieldAt<&ShellInfo::gameMode>(shellHi3 + 0x235c);
         call.leave(v0, 7);
         call.leave(v1, shellHi3);
@@ -47032,7 +46937,7 @@ vehiclesShellOffset:
     vehicleLoop:
             {
                 const uint32_t shellHi4 = call.reg(a1) + call.reg(s1);
-                // type: v0Value8 ShellInfo 0x18000
+                // type: aiCarAt ShellInfo 0x18000
                 const uint32_t carOffset = call.reg(s4) << 2;
                 const uint32_t aiCarAt = shellHi4 + carOffset;
                 const uint64_t selfArg = call.reg64(s3);
@@ -47053,7 +46958,7 @@ vehiclesShellOffset:
                     {
                         const uint32_t gWhichMicroSection8 = sdata->gWhichMicroSection;
                         const uint32_t shellHi5 = shell7 + call.reg(s1);
-                        // type: v0Value10 ShellInfo 0x18000
+                        // type: aiCarAt2 ShellInfo 0x18000
                         f[12] = 0x3f800000u;
                         const uint32_t aiCarAt2 = shellHi5 + call.reg(s0);
                         const uint32_t gWhichMicroSection36 = gWhichMicroSection8 + 1;
@@ -47075,7 +46980,6 @@ vehiclesShellOffset:
                 const uint32_t shell3 = sdata->shell;
                 const uint32_t nextCar = call.reg(s4) + 1;
                 const uint32_t shellHi6 = shell3 + call.reg(s1);
-                // type: v1Value11 ShellInfo 0x18000
                 const uint32_t numAiCars2 = fieldAt<&ShellInfo::numAiCars>(shellHi6 + 0x2368);
                 moreCars = static_cast<int64_t>(wide(nextCar)) < static_cast<int64_t>(wide(numAiCars2));
                 const uint32_t nextBankIdAt = call.reg(s2) + 4;
@@ -47113,7 +47017,7 @@ vehiclesShellOffset:
     vehicleMode7Loop:
             {
                 const uint32_t shellHi7 = call.reg(a1) + call.reg(s1);
-                // type: v0Value14 ShellInfo 0x18000
+                // type: aiCarAt3 ShellInfo 0x18000
                 const uint32_t carOffset2 = call.reg(s2) << 2;
                 const uint32_t aiCarAt3 = shellHi7 + carOffset2;
                 const uint64_t selfArg2 = call.reg64(s3);
@@ -47134,7 +47038,7 @@ vehiclesShellOffset:
                     {
                         const uint32_t gWhichMicroSection9 = sdata->gWhichMicroSection;
                         const uint32_t shellHi8 = shell8 + call.reg(s1);
-                        // type: v0Value16 ShellInfo 0x18000
+                        // type: aiCarAt4 ShellInfo 0x18000
                         f[12] = 0x3f800000u;
                         const uint32_t aiCarAt4 = shellHi8 + call.reg(s0);
                         const uint32_t gWhichMicroSection37 = gWhichMicroSection9 + 1;
@@ -47156,7 +47060,6 @@ vehiclesShellOffset:
                 const uint32_t shell4 = sdata->shell;
                 const uint32_t nextCar2 = call.reg(s2) + 1;
                 const uint32_t shellHi9 = shell4 + call.reg(s1);
-                // type: v1Value12 ShellInfo 0x18000
                 const uint32_t lastManStandingRounds = fieldAt<&ShellInfo::lastManStandingRounds>(shellHi9 + 0x238c);
                 moreCars2 = static_cast<int64_t>(wide(nextCar2)) < static_cast<int64_t>(wide(lastManStandingRounds));
                 const uint32_t nextBankIdAt2 = call.reg(s4) + 4;
@@ -47186,7 +47089,7 @@ vehiclesShellOffset:
     vehicleOtherLoop:
             {
                 const uint32_t shellHi10 = call.reg(a1) + call.reg(s1);
-                // type: v0Value20 ShellInfo 0x18000
+                // type: playerCarAt ShellInfo 0x18000
                 const uint32_t carOffset3 = call.reg(s2) << 2;
                 const uint32_t playerCarAt = shellHi10 + carOffset3;
                 const uint64_t selfArg3 = call.reg64(s3);
@@ -47207,7 +47110,7 @@ vehiclesShellOffset:
                     {
                         const uint32_t gWhichMicroSection10 = sdata->gWhichMicroSection;
                         const uint32_t shellHi11 = shell9 + call.reg(s1);
-                        // type: v0Value22 ShellInfo 0x18000
+                        // type: playerCarAt2 ShellInfo 0x18000
                         f[12] = 0x3f800000u;
                         const uint32_t playerCarAt2 = shellHi11 + call.reg(s0);
                         const uint32_t gWhichMicroSection34 = gWhichMicroSection10 + 1;
@@ -47229,7 +47132,6 @@ vehiclesShellOffset:
                 const uint32_t shell5 = sdata->shell;
                 const uint32_t nextCar3 = call.reg(s2) + 1;
                 const uint32_t shellHi12 = shell5 + call.reg(s1);
-                // type: v1Value13 ShellInfo 0x18000
                 const uint32_t numPlayers = fieldAt<&ShellInfo::numPlayers>(shellHi12 + 0x2360);
                 moreCars3 = static_cast<int64_t>(wide(nextCar3)) < static_cast<int64_t>(wide(numPlayers));
                 const uint32_t nextBankIdAt3 = call.reg(s4) + 4;
@@ -47246,7 +47148,6 @@ vehiclesShellOffset:
     }
     {
         const uint32_t shellHi13 = call.reg(a1) + 0x18000u;
-        // type: v0Value27 ShellInfo 0x18000
         numAiCars3 = fieldAt<&ShellInfo::numAiCars>(shellHi13 + 0x2368);
         call.leave(v0, shellHi13);
         call.leave(v1, numAiCars3);
@@ -47264,7 +47165,7 @@ vehiclesShellOffset:
     aiWeaponLoop:
             {
                 const uint32_t shellHi14 = call.reg(a1) + call.reg(s1);
-                // type: v0Value28 ShellInfo 0x18000
+                // type: aiCarAt5 ShellInfo 0x18000
                 const uint32_t carOffset4 = call.reg(s2) << 2;
                 const uint32_t aiCarAt5 = shellHi14 + carOffset4;
                 const uint64_t selfArg4 = call.reg64(s3);
@@ -47285,7 +47186,7 @@ vehiclesShellOffset:
                     {
                         const uint32_t gWhichMicroSection11 = sdata->gWhichMicroSection;
                         const uint32_t shellHi15 = shell10 + call.reg(s1);
-                        // type: v0Value30 ShellInfo 0x18000
+                        // type: aiCarAt6 ShellInfo 0x18000
                         f[12] = 0x3f800000u;
                         const uint32_t aiCarAt6 = shellHi15 + call.reg(s0);
                         const uint32_t gWhichMicroSection35 = gWhichMicroSection11 + 1;
@@ -47307,7 +47208,6 @@ vehiclesShellOffset:
                 const uint32_t shell6 = sdata->shell;
                 const uint32_t nextCar4 = call.reg(s2) + 1;
                 const uint32_t shellHi16 = shell6 + call.reg(s1);
-                // type: v1Value14 ShellInfo 0x18000
                 const uint32_t numAiCars5 = fieldAt<&ShellInfo::numAiCars>(shellHi16 + 0x2368);
                 moreCars4 = static_cast<int64_t>(wide(nextCar4)) < static_cast<int64_t>(wide(numAiCars5));
                 const uint32_t nextBankIdAt4 = call.reg(s4) + 4;
@@ -48022,7 +47922,6 @@ levelStadium:
     {
         const uint32_t game2 = sdata->game;
         const uint32_t gameHi2 = game2 + 0x1a8000u;
-        // type: v0Value34 TheGame 0x1a8000
         gameMode3 = fieldAt<&TheGame::gameMode>(gameHi2 + 0x6650);
         call.leave(v0, 1);
         call.leave(v1, gameMode3);
@@ -48098,7 +47997,6 @@ levelRoofBoss:
     {
         const uint32_t game3 = sdata->game;
         const uint32_t gameHi3 = game3 + 0x1a8000u;
-        // type: v0Value35 TheGame 0x1a8000
         gameMode4 = fieldAt<&TheGame::gameMode>(gameHi3 + 0x6650);
         call.leave(v0, 1);
         call.leave(v1, gameMode4);
@@ -48255,6 +48153,10 @@ TMB_ROUTINE(0x182f48, "initAmbientSound__19AmbientSoundManager", calls, none)
     {
         kInitStreamingSoundSectorLocations = 0x184630, kInitSFXStreamingSound = 0x184bb8, kSndGetMasterVolume = 0x1bb790, kSndSoundIsStillPlayingCB = 0x1bba90, kSndPlayVAGStreamByLocCB = 0x1bc728, kFileCdSearchFile = 0x1c3148, kMathfRand = 0x1dc248, kTimerGetFieldCount = 0x1f6a48, kCdReady = 0x2124b8, kPrint = 0x21d1c8, kExit = 0x2231c0, kSfxVolumeRead = 0x182fa0, kMusicVolumeRead = 0x182fac, kVehicleVolumeRead = 0x182fb8, kSfxStreamVolumeRead = 0x182fc4, kCdIsReady = 0x18303c, kSearchedRoofexl = 0x183070, kReportedRoofexl = 0x183084, kExitedRoofexl = 0x18308c, kSearchedRoofexr = 0x1830a4, kReportedRoofexr = 0x1830b8, kExitedRoofexr = 0x1830c0, kSearchedBurbaml = 0x1830d8, kReportedBurbaml = 0x1830ec, kExitedBurbaml = 0x1830f4, kSearchedBurbamr = 0x18310c, kReportedBurbamr = 0x183120, kExitedBurbamr = 0x183128, kSearchedBurbbtl = 0x183140, kReportedBurbbtl = 0x183154, kExitedBurbbtl = 0x18315c, kSearchedBurbbtr = 0x183174, kReportedBurbbtr = 0x183188, kExitedBurbbtr = 0x183190, kCarnvambSet = 0x1831d0, kCountrySet = 0x183210, kAsylum1Set = 0x183248, kAsylum2Set = 0x183280, kAsylum3Set = 0x1832b0, kSeagullsSet = 0x1832e4, kTheHoodSet = 0x183314, kTheHood2Set = 0x183344, kStripperSet = 0x183380, kMallSet = 0x1833b4, kSearchedJnkexl = 0x1833d0, kReportedJnkexl = 0x1833e4, kExitedJnkexl = 0x1833ec, kSearchedJnkexr = 0x183404, kReportedJnkexr = 0x183418, kExitedJnkexr = 0x183420, kSearchedJnkaml = 0x183438, kReportedJnkaml = 0x18344c, kExitedJnkaml = 0x183454, kSearchedJnkamr = 0x18346c, kReportedJnkamr = 0x183480, kExitedJnkamr = 0x183488, kSearchedJnkbtl = 0x1834a0, kReportedJnkbtl = 0x1834b4, kExitedJnkbtl = 0x1834bc, kSearchedJnkbtr = 0x1834d4, kSearchedFrewyexl = 0x1834f8, kReportedFrewyexl = 0x18350c, kExitedFrewyexl = 0x183514, kSearchedFrewyexr = 0x18352c, kReportedFrewyexr = 0x183540, kExitedFrewyexr = 0x183548, kSearchedFrewyaml = 0x183560, kReportedFrewyaml = 0x183574, kExitedFrewyaml = 0x18357c, kSearchedFrewyamr = 0x183594, kReportedFrewyamr = 0x1835a8, kExitedFrewyamr = 0x1835b0, kSearchedFrewybtl = 0x1835c8, kReportedFrewybtl = 0x1835dc, kExitedFrewybtl = 0x1835e4, kSearchedFrewybtr = 0x1835fc, kReportedFrewybtr = 0x183610, kExitedFrewybtr = 0x183618, kRacetrkSet = 0x18365c, kHospitalSet = 0x183694, kSearchedPrisnexl = 0x1836ac, kReportedPrisnexl = 0x1836c0, kExitedPrisnexl = 0x1836c8, kSearchedPrisnexr = 0x1836e0, kReportedPrisnexr = 0x1836f4, kExitedPrisnexr = 0x1836fc, kSearchedPrisnaml = 0x183714, kReportedPrisnaml = 0x183728, kExitedPrisnaml = 0x183730, kSearchedPrisnamr = 0x183748, kReportedPrisnamr = 0x18375c, kExitedPrisnamr = 0x183764, kSearchedPrisnbtl = 0x18377c, kReportedPrisnbtl = 0x183790, kExitedPrisnbtl = 0x183798, kSearchedPrisnbtr = 0x1837b0, kReportedPrisnbtr = 0x1837c4, kExitedPrisnbtr = 0x1837cc, kPrisirenSet = 0x183828, kBoatSet = 0x18385c, kAsylumprSet = 0x1838c0, kLevel15BoatSet = 0x1838f4, kSearchedBurbexl = 0x18390c, kReportedBurbexl = 0x183920, kExitedBurbexl = 0x183928, kSearchedBurbexr = 0x183940, kReportedBurbexr = 0x183954, kExitedBurbexr = 0x18395c, kSearchedRoofaml = 0x183974, kReportedRoofaml = 0x183988, kExitedRoofaml = 0x183990, kSearchedRoofamr = 0x1839a8, kReportedRoofamr = 0x1839bc, kExitedRoofamr = 0x1839c4, kSearchedRoofbtl = 0x1839dc, kReportedRoofbtl = 0x1839f0, kExitedRoofbtl = 0x1839f8, kSearchedRoofbtr = 0x183a10, kSearchedRvrexl = 0x183a34, kReportedRvrexl = 0x183a48, kExitedRvrexl = 0x183a50, kSearchedRvrexr = 0x183a68, kReportedRvrexr = 0x183a7c, kExitedRvrexr = 0x183a84, kSearchedRvraml = 0x183a9c, kReportedRvraml = 0x183ab0, kExitedRvraml = 0x183ab8, kSearchedRvramr = 0x183ad0, kReportedRvramr = 0x183ae4, kExitedRvramr = 0x183aec, kSearchedRvrbtl = 0x183b04, kReportedRvrbtl = 0x183b18, kExitedRvrbtl = 0x183b20, kSearchedRvrbtr = 0x183b38, kSearchedSnowaml = 0x183b5c, kReportedSnowaml = 0x183b70, kExitedSnowaml = 0x183b78, kSearchedSnowamr = 0x183b90, kReportedSnowamr = 0x183ba4, kExitedSnowamr = 0x183bac, kSearchedSnowbtl = 0x183bc4, kReportedSnowbtl = 0x183bd8, kExitedSnowbtl = 0x183be0, kSearchedSnowbtr = 0x183bf8, kReportedBattleRight = 0x183c10, kExitedBattleRight = 0x183c18, kSearchedBoss2l = 0x183c34, kReportedBoss2l = 0x183c48, kExitedBoss2l = 0x183c50, kSearchedBoss2r = 0x183c68, kSearchedBoss1l = 0x183c8c, kReportedBoss1l = 0x183ca0, kExitedBoss1l = 0x183ca8, kSearchedBoss1r = 0x183cc0, kSearchedDeath1l = 0x183ce4, kReportedDeath1l = 0x183cf8, kExitedDeath1l = 0x183d00, kSearchedDeath1r = 0x183d18, kSearchedDeath2l = 0x183d3c, kReportedDeath2l = 0x183d50, kExitedDeath2l = 0x183d58, kSearchedDeath2r = 0x183d70, kReportedAmbientRight = 0x183d88, kExitedAmbientRight = 0x183d90, kSfxPicked = 0x183dec, kInteriorPicked = 0x183dfc, kStamp7d8 = 0x183e10, kStamp7dc = 0x183e18, kStamp7e0 = 0x183e20, kStamp7e4 = 0x183e28, kStamp7e8 = 0x183e30, kAmbientStarted = 0x183eac, kAmbientChecked = 0x183ee8, kSectorsLocated = 0x183efc, kStamp4 = 0x184070, kStamp8 = 0x1840b4, kClearReverb = 0x182fd8, kClearIds = 0x183008, kResetStreams = 0x183f30, kLevel0 = 0x183060, kLevel1 = 0x1833c0, kLevel2 = 0x1834e8, kLevel3 = 0x18369c, kLevel4 = 0x1838fc, kLevel5 = 0x183a24, kLevel7 = 0x183cd4, kLevel8 = 0x183b4c, kLevel10 = 0x183d2c, kLevel14 = 0x183c7c, kLevel20 = 0x183c24
     };
+    uint32_t stream = call.reg(s3); // what s3 holds (a resume re-enters here)
+    uint32_t stream5f = call.reg(s4); // what s4 holds (a resume re-enters here)
+    uint32_t stream550Saved = call.reg(s5); // what s5 holds (a resume re-enters here)
+    uint32_t stream5a = call.reg(s6); // what s6 holds (a resume re-enters here)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t ambientSoundManager = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -48641,9 +48543,13 @@ TMB_ROUTINE(0x182f48, "initAmbientSound__19AmbientSoundManager", calls, none)
         call.leave64(s2, selfIn);
         ambientSoundManager = call.reg(s2);
         call.leave(s3, stream500);
+        stream = call.reg(s3);
         call.leave(s4, stream5f0);
+        stream5f = call.reg(s4);
         call.leave(s5, stream550);
+        stream550Saved = call.reg(s5);
         call.leave(s6, stream5a0);
+        stream5a = call.reg(s6);
     }
     if (call.callGuest(8, kSndGetMasterVolume, kSfxVolumeRead)) return;
 sfxVolumeRead:
@@ -48674,7 +48580,6 @@ clearReverb:
         if (call.checkpoint(32, kClearReverb)) return;
     }
     {
-        // type: v0Value GameData 0x251470
         // gCurrentId1;
         const uint32_t lastCurrentIdAt = sym::gCurrentId1.address + 0xc;
         call.leave(v0, lastCurrentIdAt);
@@ -48692,7 +48597,6 @@ clearIds:
     }
     {
         const uint32_t shellHi2 = call.reg(a1) + 0x18000u;
-        // type: v0Value4 ShellInfo 0x18000
         const uint32_t level = fieldAt<&ShellInfo::level>(shellHi2 + 0x2354);
         call.leave(v0, shellHi2);
         call.leave(a0, 0);
@@ -49348,7 +49252,6 @@ foundPrisnbtr:
         {
             const uint32_t shell = sdata->shell;
             const uint32_t shellHi = shell + 0x18000u;
-            // type: a0Value38 ShellInfo 0x18000
             numPlayers = fieldAt<&ShellInfo::numPlayers>(shellHi + 0x2360);
             const uint32_t sfxBe0 = ambientSoundManager + 0xbe0;
             call.leave64(v0, 0x18000ull);
@@ -50060,8 +49963,8 @@ resetStreams:
         as<StreamingSound>(ambientSoundManager + 0x640)->handle = 0;
         as<StreamingSound>(ambientSoundManager + 0x690)->handle = 0;
         as<StreamingSound>(ambientSoundManager + 0x5f0)->handle = 0;
-        as<StreamingSound>(call.reg(s4))->positionZW = zeroPair48;
-        as<StreamingSound>(call.reg(s4))->positionXY = zeroPair;
+        as<StreamingSound>(stream5f)->positionZW = zeroPair48;
+        as<StreamingSound>(stream5f)->positionXY = zeroPair;
         as<StreamingSound>(ambientSoundManager + 0x5f0)->mixInner = 0xbb8u;
         as<StreamingSound>(ambientSoundManager + 0x5f0)->mixOuter = 0xc1cu;
         as<StreamingSound>(ambientSoundManager + 0x5f0)->maxWaitSeconds = 0x40400000u;
@@ -50070,8 +49973,8 @@ resetStreams:
         as<StreamingSound>(ambientSoundManager + 0x500)->handle = 0;
         as<StreamingSound>(ambientSoundManager + 0x500)->voiceSlot = 0xffffffffu;
         as<StreamingSound>(ambientSoundManager + 0x500)->priority = 0x46u;
-        as<StreamingSound>(call.reg(s3))->positionZW = zeroPair48;
-        as<StreamingSound>(call.reg(s3))->positionXY = zeroPair;
+        as<StreamingSound>(stream)->positionZW = zeroPair48;
+        as<StreamingSound>(stream)->positionXY = zeroPair;
         as<StreamingSound>(ambientSoundManager + 0x500)->maxWaitSeconds = 0x40400000u;
         as<StreamingSound>(ambientSoundManager + 0x500)->fadeSeconds = 0x3f800000u;
         as<StreamingSound>(ambientSoundManager + 0x550)->state = 4u;
@@ -50080,8 +49983,8 @@ resetStreams:
         as<StreamingSound>(ambientSoundManager + 0x500)->mixOuter = 0x1c2u;
         as<StreamingSound>(ambientSoundManager + 0x550)->handle = 0;
         as<StreamingSound>(ambientSoundManager + 0x550)->priority = 0x46u;
-        as<StreamingSound>(call.reg(s5))->positionZW = zeroPair48;
-        as<StreamingSound>(call.reg(s5))->positionXY = zeroPair;
+        as<StreamingSound>(stream550Saved)->positionZW = zeroPair48;
+        as<StreamingSound>(stream550Saved)->positionXY = zeroPair;
         as<StreamingSound>(ambientSoundManager + 0x550)->maxWaitSeconds = 0x40400000u;
         as<StreamingSound>(ambientSoundManager + 0x550)->fadeSeconds = 0x3f800000u;
         fieldAt<&AmbientSoundManager::ambientStreamPick>(ambientSoundManager) = 0;
@@ -50111,8 +50014,8 @@ stamp4:
         as<StreamingSound>(ambientSoundManager + 0x5a0)->voiceSlot = call.reg(s0);
         as<StreamingSound>(ambientSoundManager + 0x5a0)->priority = 0x32u;
         as<StreamingSound>(ambientSoundManager + 0x5a0)->handle = 0;
-        as<StreamingSound>(call.reg(s6))->positionZW = zeroPair482;
-        as<StreamingSound>(call.reg(s6))->positionXY = zeroPair2;
+        as<StreamingSound>(stream5a)->positionZW = zeroPair482;
+        as<StreamingSound>(stream5a)->positionXY = zeroPair2;
         as<StreamingSound>(ambientSoundManager + 0x5a0)->maxWaitSeconds = f[20];
         as<StreamingSound>(ambientSoundManager + 0x5a0)->fadeSeconds = f[21];
         as<StreamingSound>(ambientSoundManager + 0x5a0)->mixInner = 0x64u;
@@ -51280,7 +51183,6 @@ idleRandomChance:
     {
         const uint32_t game = sdata->game;
         const uint32_t gameHi = game + 0x150000u;
-        // type: v0Value20 TheGame 0x150000
         viewCount = fieldAt<&Camera::viewCount>(gameHi + 0x4b0);
         call.leave(v0, gameHi);
         call.leave(v1, 0x150000);
@@ -51465,7 +51367,7 @@ streamNow:
         const uint64_t shortStreamOffset = call.reg64(s1) | 0x30e0ull;
         const uint32_t soundStreamStamp = as<VehicleSound>(vehicleSoundSaved)->soundStreamStamp;
         const uint32_t shortStream = theGame + static_cast<uint32_t>(shortStreamOffset);
-        // type: a0Value5 TheGame 0x1b30e0
+        // type: shortStream TheGame 0x1b30e0
         shortStreamState = element<&TheGame::ambientSound>(shortStream - 0x690).sweetToothShort[0].state;
         const uint32_t fieldsSinceStream = call.reg(v0) - soundStreamStamp;
         call.leave(v1, soundStreamStamp);
@@ -51579,7 +51481,7 @@ streamDelay:
                 const uint32_t game6 = sdata->game;
                 const uint64_t vehiclePosXY3 = call.read<uint64_t>(vehicle5 + 0x1d0);
                 const uint32_t shortStream4 = game6 + call.reg(s1);
-                // type: v0Value26 TheGame 0x1b30e0
+                // type: shortStream4 TheGame 0x1b30e0
                 element<&TheGame::ambientSound>(shortStream4 - 0x690).sweetToothShort[0].positionXY = vehiclePosXY3;
                 const uint64_t vehiclePosZW = call.read<uint64_t>(vehicle5 + 0x1d8);
                 element<&TheGame::ambientSound>(shortStream4 - 0x690).sweetToothShort[0].positionZW = vehiclePosZW;
@@ -51600,7 +51502,7 @@ streamDelay:
             const uint32_t game7 = sdata->game;
             const uint64_t vehiclePosXY4 = call.read<uint64_t>(vehicle6 + 0x1d0);
             const uint32_t longStream2 = game7 + call.reg(s3);
-            // type: v0Value27 TheGame 0x1b3090
+            // type: longStream2 TheGame 0x1b3090
             element<&TheGame::ambientSound>(longStream2 - 0x640).sweetToothLong[0].positionXY = vehiclePosXY4;
             const uint64_t vehiclePosZW2 = call.read<uint64_t>(vehicle6 + 0x1d8);
             element<&TheGame::ambientSound>(longStream2 - 0x640).sweetToothLong[0].positionZW = vehiclePosZW2;
@@ -51642,7 +51544,6 @@ state1cCheck:
     }
     {
         const uint32_t shellHi3 = call.reg(v0) + 0x18000u;
-        // type: v0Value28 ShellInfo 0x18000
         level = fieldAt<&ShellInfo::level>(shellHi3 + 0x2354);
         call.leave(v0, 0x10);
         call.leave(v1, level);
@@ -52056,7 +51957,6 @@ collisionGapCompared:
     {
         const uint32_t shell = sdata->shell;
         const uint32_t shellHi = shell + 0x18000u;
-        // type: a0Value11 ShellInfo 0x18000
         level2 = fieldAt<&ShellInfo::level>(shellHi + 0x2354);
         call.leave64(v0, 0x18000ull);
         call.leave(v1, level2);
@@ -52071,7 +51971,6 @@ collisionGapCompared:
     {
         const uint32_t game8 = sdata->game;
         const uint32_t gameHi2 = game8 + 0x1a8000u;
-        // type: v0Value37 TheGame 0x1a8000
         gameMode = fieldAt<&TheGame::gameMode>(gameHi2 + 0x6650);
         call.leave(v0, gameHi2);
         call.leave(v1, gameMode);
@@ -52131,7 +52030,6 @@ fenceLevel:
     {
         const uint32_t shell2 = sdata->shell;
         const uint32_t shellHi2 = shell2 + 0x18000u;
-        // type: v0Value39 ShellInfo 0x18000
         level3 = fieldAt<&ShellInfo::level>(shellHi2 + 0x2354);
         call.leave(v0, 4);
         call.leave(v1, level3);

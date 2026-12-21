@@ -1525,6 +1525,7 @@ TMB_ROUTINE(0x1fccb8, "viewUpdate__Fi", calls, none)
     {
         kHierSetCameraVehiclePos = 0x1d5028, kMathfTransposeMatrix = 0x1da918, kMathfRotMatrixRPH = 0x1db230, kVu0MulMatrixTP3x3 = 0x1dcc68, kVu0MulMatrix4x4 = 0x1dcd50, kTodUpdate = 0x1f7088, kTodActive = 0x1f7c00, kTodSetTimeActive = 0x1f7c08, kTodGetCurrentTOD = 0x1f83f8, kTodGetAmbient = 0x1f8448, kViewGetTrans = 0x1fd1b0, kViewSetVUPacketMat = 0x1fd638, kViewApplySwap = 0x1fd8e8, kRearRotated = 0x1fcd68, kRearPlaced = 0x1fcdd0, kSwapped = 0x1fcdf0, kCtxMatrix1 = 0x1fce30, kCtxMatrix2 = 0x1fce44, kWorldToScreen = 0x1fce68, kClip = 0x1fce8c, kFov = 0x1fceb0, kTransposed = 0x1fcebc, kHaveTrans = 0x1fcec4, kPacketSet = 0x1fcfb4, kTodChecked = 0x1fd074, kTodTimeChecked = 0x1fd084, kHaveTod = 0x1fd094, kHaveTodAmbient = 0x1fd0a8
     };
+    uint32_t curViewInfoAtSaved = call.reg(s7); // what s7 holds (a resume re-enters here)
     uint32_t hierCsPool = call.reg(s5); // what s5 holds (a resume re-enters here)
     uint32_t cs = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t worldContext = call.reg(s1); // what s1 holds (a resume re-enters here)
@@ -1578,6 +1579,7 @@ TMB_ROUTINE(0x1fccb8, "viewUpdate__Fi", calls, none)
         call.leave(v1, viewOffset);
         call.leave(a0, 0xf0);
         call.leave(s7, curViewInfoAt);
+        curViewInfoAtSaved = call.reg(s7);
         call.leave64(fp, viewCurView);
         viewCurViewSaved = call.reg(fp);
     }
@@ -1632,7 +1634,7 @@ TMB_ROUTINE(0x1fccb8, "viewUpdate__Fi", calls, none)
                 const uint32_t positionX11 = call.read<uint32_t>(0x4e0000u - 0x2f0);
                  // rearViewPos;
                  // rearViewPos;
-                viewInfo4 = element<&GameData::viewInfo>(call.reg(s7) + 0x8);
+                viewInfo4 = element<&GameData::viewInfo>(curViewInfoAtSaved + 0x8);
                 as<HierCsPool>(cs)->positionX = positionX11;
                 const uint32_t rearViewPos2 = element<&GameData::rearViewPos>(sym::rearViewPos.address + 0x4);
                 as<HierCsPool>(cs)->positionY = rearViewPos2;
@@ -1679,7 +1681,7 @@ swapped:
     {
         positionX8 = as<HierCsPool>(cs)->positionX;
         const uint32_t dest = worldContext + 0x70;
-        const uint32_t viewInfo5 = element<&GameData::viewInfo>(call.reg(s7) + 0x4);
+        const uint32_t viewInfo5 = element<&GameData::viewInfo>(curViewInfoAtSaved + 0x4);
         const uint64_t rhs = call.reg64(s2);
         worldCtx3 = positionX8 ^ 0x80000000;
         const uint32_t viewInfo5Plus48 = viewInfo5 + 0x30;
@@ -1702,7 +1704,7 @@ swapped:
     if (call.callGuest(8, kVu0MulMatrixTP3x3, kCtxMatrix1)) return;
 ctxMatrix1:
     {
-        const uint32_t viewInfo6 = element<&GameData::viewInfo>(call.reg(s7) + 0x4);
+        const uint32_t viewInfo6 = element<&GameData::viewInfo>(curViewInfoAtSaved + 0x4);
         const uint32_t dest2 = worldContext + 0xb0;
         const uint64_t rhs2 = call.reg64(s2);
         const uint32_t lhs = viewInfo6 + 0x70;

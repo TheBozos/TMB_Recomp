@@ -518,6 +518,8 @@ TMB_ROUTINE(0x209c08, "_sequenceExtension", calls, none)
     {
         kError = 0x209470, kIpuSetMPEG1 = 0x20bbd8, kNextBit = 0x20d3d8, kAfterIpuSetMPEG1 = 0x209c38, kAfterNextBit1 = 0x209c40, kAfterError1 = 0x209c7c, kAfterNextBit2 = 0x209ca0, kAfterError2 = 0x209cf4
     };
+    uint32_t horizontalSizeExtSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
+    uint32_t verticalSizeExtSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t bits = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t bitRateExtension = call.reg(s4); // what s4 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x60, {{s0, 0}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {ra, 0x50}}); };
@@ -567,7 +569,9 @@ afterNextBit1:
         call.leave64(s1, extBits);
         bits = call.reg(s1);
         call.leave64(s2, horizontalSizeExt);
+        horizontalSizeExtSaved = call.reg(s2);
         call.leave64(s3, verticalSizeExt);
+        verticalSizeExtSaved = call.reg(s3);
         call.leave64(s4, bitRateExt);
         bitRateExtension = call.reg(s4);
     }
@@ -638,9 +642,9 @@ afterError2:
         const uint32_t vbv_buffer_size_value = fieldAt<&GameData::vbv_buffer_size_value>(0x4e0000u + 0x21fc);
         // o_vbv_buffer_size_value;
         const uint32_t vbvSizeHigh = call.reg(s0) << 10;
-        const uint32_t horizontalHigh = call.reg(s2) << 12;
+        const uint32_t horizontalHigh = horizontalSizeExtSaved << 12;
         const uint64_t horizontalLow = wide(horizontal_size) & 0xfffull;
-        const uint32_t verticalHigh = call.reg(s3) << 12;
+        const uint32_t verticalHigh = verticalSizeExtSaved << 12;
         const uint64_t verticalLow = wide(vertical_size) & 0xfffull;
         const uint64_t fullHorizontal = wide(horizontalHigh) | horizontalLow;
         const uint64_t fullVertical = wide(verticalHigh) | verticalLow;

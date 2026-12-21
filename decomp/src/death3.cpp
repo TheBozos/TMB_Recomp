@@ -71,7 +71,6 @@ TMB_ROUTINE(0x120078, "Death3Update__Fv", calls, none)
         as<Death3UpdateFrame>(call.sp())->savedF22 = f[22];
         as<Death3UpdateFrame>(call.sp())->savedF21 = f[21];
         as<Death3UpdateFrame>(call.sp())->savedF20 = f[20];
-        // type: v0Value TheGame 0x1a8000
         transformerOn = fieldAt<&TheGame::transformerOn>(gameHigh + 0x294c);
         call.leave(v0, 0x230000);
         call.leave64(v1, 0x1a8000ull);

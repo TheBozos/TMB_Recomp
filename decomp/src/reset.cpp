@@ -150,7 +150,7 @@ nextPlayer:
             const uint32_t playerOffset = index << 2;
             const uint32_t gameHigh = game + call.reg(s6);
             const uint32_t playerEntryAt = gameHigh + playerOffset;
-            // type: v0Value3 TheGame 0x1b0000
+            // type: playerEntryAt TheGame 0x1b0000
             vehicle = element<&TheGame::playerVehicles>(playerEntryAt + 0x28b0);
             // type: vehicle Vehicle
             const uint32_t orientationRightAt = vehicle + offsetof(Vehicle, orientationRight);
@@ -218,7 +218,6 @@ afterSave:
         const uint32_t resetObj6 = call.reg(s4) + writtenAfterColors;
         // type: resetObj6 ResetObj 0x10b8
         const uint32_t gameHigh2 = game2 + 0x1b0000u;
-        // type: v0Value4 TheGame 0x1b0000
         gravity = fieldAt<&TheGame::gravity>(gameHigh2 + 0x3d7c);
         const uint32_t writtenAfter2001 = writtenAfterColors + 0x18;
         const uint32_t resetObj2 = call.reg(s4) + writtenAfter2001;
@@ -398,7 +397,7 @@ nextPlayer:
             const uint32_t playerOffset = call.reg(s2) << 2;
             const uint32_t gameHigh = game + call.reg(s3);
             const uint32_t playerEntryAt = gameHigh + playerOffset;
-            // type: v0Value2 TheGame 0x1b0000
+            // type: playerEntryAt TheGame 0x1b0000
             vehicle = element<&TheGame::playerVehicles>(playerEntryAt + 0x28b0);
             // type: vehicle Vehicle
             const uint32_t orientationRightAt = vehicle + offsetof(Vehicle, orientationRight);
@@ -539,6 +538,7 @@ TMB_ROUTINE(0x15c108, "oldStyleRead__5resetPc", calls, none)
     {
         kSetGravity = 0x133e68, kSetDefaultGroundHeight = 0x15ca08, kSetTrafficDensity = 0x18d768, kCsColorLoad = 0x1c0120, kFogSetFogParms = 0x1c3bf0, kHoserGetHoserInfo = 0x1d6198, kMathfCopyMatrixNotAligned = 0x1dafa8, kPlightUpdateParaLights = 0x1ebc00, kPlightSetParaLight = 0x1ebec0, kViewSetTOD = 0x1fd168, kViewSetBgColor = 0x1fd950, kViewSetAmbient = 0x1fdef8, kAfterMathfCopyMatrixNotAligned1 = 0x15c1c4, kAfterViewSetBgColor1 = 0x15c204, kAfterFogSetFogParms1 = 0x15c224, kAfterViewSetAmbient1 = 0x15c234, kAfterSetGravity1 = 0x15c240, kAfterSetDefaultGroundHeight1 = 0x15c24c, kAfterPlightSetParaLight1 = 0x15c280, kAfterSetTrafficDensity1 = 0x15c2a4, kAfterSetTrafficDensity2 = 0x15c2bc, kAfterViewSetTOD1 = 0x15c2d0, kAfterMathfCopyMatrixNotAligned2 = 0x15c36c, kAfterViewSetBgColor2 = 0x15c3ac, kAfterFogSetFogParms2 = 0x15c3cc, kAfterViewSetAmbient2 = 0x15c3dc, kAfterSetGravity2 = 0x15c3e8, kAfterSetDefaultGroundHeight2 = 0x15c3f4, kAfterPlightSetParaLight2 = 0x15c428, kAfterPlightUpdateParaLights1 = 0x15c43c, kAfterViewSetTOD2 = 0x15c450, kAfterHoserGetHoserInfo1 = 0x15c458, kAfterMathfCopyMatrixNotAligned3 = 0x15c524, kAfterViewSetBgColor3 = 0x15c564, kAfterFogSetFogParms3 = 0x15c584, kAfterViewSetAmbient3 = 0x15c594, kAfterSetGravity3 = 0x15c5a0, kAfterSetDefaultGroundHeight3 = 0x15c5ac, kAfterPlightSetParaLight3 = 0x15c5e0, kAfterPlightUpdateParaLights2 = 0x15c5f4, kAfterViewSetTOD3 = 0x15c608, kAfterHoserGetHoserInfo2 = 0x15c610, kAfterMathfCopyMatrixNotAligned4 = 0x15c6dc, kAfterViewSetBgColor4 = 0x15c718, kAfterFogSetFogParms4 = 0x15c738, kAfterViewSetAmbient4 = 0x15c748, kAfterSetGravity4 = 0x15c754, kAfterSetDefaultGroundHeight4 = 0x15c760, kAfterPlightSetParaLight4 = 0x15c798, kAfterPlightUpdateParaLights3 = 0x15c7ac, kAfterViewSetTOD4 = 0x15c7c0, kAfterHoserGetHoserInfo3 = 0x15c7c8, kAfterMathfCopyMatrixNotAligned5 = 0x15c89c, kAfterViewSetBgColor5 = 0x15c8d8, kAfterFogSetFogParms5 = 0x15c8f8, kAfterViewSetAmbient5 = 0x15c908, kAfterSetGravity5 = 0x15c914, kAfterSetDefaultGroundHeight5 = 0x15c920, kAfterPlightSetParaLight5 = 0x15c958, kAfterPlightUpdateParaLights4 = 0x15c96c, kAfterViewSetTOD5 = 0x15c980, kAfterHoserGetHoserInfo4 = 0x15c988, kAfterLoad = 0x15c9c8, kV10Player = 0x15c188, kV10Light = 0x15c250, kV11Player = 0x15c330, kV11Light = 0x15c3f8, kV11Hoser = 0x15c45c, kV12Player = 0x15c4e8, kV12Light = 0x15c5b0, kV12Hoser = 0x15c614, kV13Player = 0x15c6a0, kV13Light = 0x15c768, kV13Hoser = 0x15c7cc, kV14Player = 0x15c860, kV14Light = 0x15c928, kV14Hoser = 0x15c98c, kNotV10 = 0x15c2d8, kNotV11 = 0x15c498, kNotV12 = 0x15c650, kNotV13 = 0x15c808, kUnknownVersion = 0x15c9d0, kFinish = 0x15c9d4
     };
+    uint32_t bufWideSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -698,21 +698,22 @@ TMB_ROUTINE(0x15c108, "oldStyleRead__5resetPc", calls, none)
         f[20] = call.read<uint32_t>(static_cast<uint32_t>(bufWide) + 4);
         call.leave(at, 0x3f800000);
         call.leave64(s0, bufWide);
+        bufWideSaved = call.reg(s0);
     }
     bozo::fcompare(ctx, bozo::ps2f::eq(f[20], 0x3f800000u));
     call.leave(v0, static_cast<uint32_t>(bufWide) + 0x110);
     if (!bozo::fcond(ctx))
         goto notV10;
     {
-        const uint32_t lightColumnA = call.reg(s0) + 0x114;
-        const uint32_t todArgV10 = call.reg(s0) + 0x15c;
+        const uint32_t lightColumnA = bufWideSaved + 0x114;
+        const uint32_t todArgV10 = bufWideSaved + 0x15c;
         as<ResetOldStyleReadFrame>(call.sp())->lightColumnV10 = call.reg(v0);
         as<ResetOldStyleReadFrame>(call.sp())->lightColumnA = lightColumnA;
         as<ResetOldStyleReadFrame>(call.sp())->todArgV10 = todArgV10;
-        const uint32_t lightColumnBV10 = call.reg(s0) + 0x118;
-        const uint32_t lightColumnCV10 = call.reg(s0) + 0x11c;
-        const uint32_t lightColumnDV10 = call.reg(s0) + 0x120;
-        const uint32_t matrixSourceV10 = call.reg(s0) + 0x30;
+        const uint32_t lightColumnBV10 = bufWideSaved + 0x118;
+        const uint32_t lightColumnCV10 = bufWideSaved + 0x11c;
+        const uint32_t lightColumnDV10 = bufWideSaved + 0x120;
+        const uint32_t matrixSourceV10 = bufWideSaved + 0x30;
         const uint64_t positionBaseV10 = call.reg64(s0);
         call.leave(a1, todArgV10);
         call.leave64(s1, positionBaseV10);
@@ -731,7 +732,7 @@ v10Player:
             const uint32_t playerOffsetV10 = call.reg(s3) << 2;
             const uint32_t gameHighV10 = game + call.reg(s5);
             const uint32_t playerEntryAtV10 = gameHighV10 + playerOffsetV10;
-            // type: v0Value2 TheGame 0x1b0000
+            // type: playerEntryAtV10 TheGame 0x1b0000
             vehicle = element<&TheGame::playerVehicles>(playerEntryAtV10 + 0x28b0);
             // type: vehicle Vehicle
             const uint32_t orientationRightAt = vehicle + offsetof(Vehicle, orientationRight);
@@ -767,35 +768,35 @@ v10Player:
             break;
         if (call.checkpoint(32, kV10Player)) return;
     }
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0xd0));
+    call.leave(a0, call.read<uint32_t>(bufWideSaved + 0xd0));
     call.move(s6, s4);
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0xd4));
+    call.leave(a1, call.read<uint32_t>(bufWideSaved + 0xd4));
     call.move(s5, s7);
-    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0xd8));
+    call.leave(a2, call.read<uint32_t>(bufWideSaved + 0xd8));
     call.move(s4, fp);
-    call.leave(a3, call.read<uint32_t>(call.reg(s0) + 0xdc));
+    call.leave(a3, call.read<uint32_t>(bufWideSaved + 0xdc));
     call.leave(s2, 0);
     call.leave(s3, as<ResetOldStyleReadFrame>(call.sp())->lightColumnA);
     call.leave(s1, as<ResetOldStyleReadFrame>(call.sp())->lightColumnV10);
     if (call.callGuest(8, kViewSetBgColor, kAfterViewSetBgColor1)) return;
 afterViewSetBgColor1:
-    f[13] = call.read<uint32_t>(call.reg(s0) + 0xe4);
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0xe0);
-    f[14] = call.read<uint32_t>(call.reg(s0) + 0xe8);
+    f[13] = call.read<uint32_t>(bufWideSaved + 0xe4);
+    f[12] = call.read<uint32_t>(bufWideSaved + 0xe0);
+    f[14] = call.read<uint32_t>(bufWideSaved + 0xe8);
     f[15] = f[13];
-    if (call.callGuest(8, kFogSetFogParms, kAfterFogSetFogParms1, {argIn(a0, call.read<uint32_t>(call.reg(s0) + 0xec)), argIn(a1, call.read<uint32_t>(call.reg(s0) + 0xf0)), argIn(a2, call.read<uint32_t>(call.reg(s0) + 0xf4))})) return;
+    if (call.callGuest(8, kFogSetFogParms, kAfterFogSetFogParms1, {argIn(a0, call.read<uint32_t>(bufWideSaved + 0xec)), argIn(a1, call.read<uint32_t>(bufWideSaved + 0xf0)), argIn(a2, call.read<uint32_t>(bufWideSaved + 0xf4))})) return;
 afterFogSetFogParms1:
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x104);
-    f[13] = call.read<uint32_t>(call.reg(s0) + 0x108);
-    f[14] = call.read<uint32_t>(call.reg(s0) + 0x10c);
+    f[12] = call.read<uint32_t>(bufWideSaved + 0x104);
+    f[13] = call.read<uint32_t>(bufWideSaved + 0x108);
+    f[14] = call.read<uint32_t>(bufWideSaved + 0x10c);
     if (call.callGuest(8, kViewSetAmbient, kAfterViewSetAmbient1)) return;
 afterViewSetAmbient1:
     call.leave(a0, sdata->game);
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0xf8);
+    f[12] = call.read<uint32_t>(bufWideSaved + 0xf8);
     if (call.callGuest(8, kSetGravity, kAfterSetGravity1)) return;
 afterSetGravity1:
     call.leave(a0, sdata->game);
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x100);
+    f[12] = call.read<uint32_t>(bufWideSaved + 0x100);
     if (call.callGuest(8, kSetDefaultGroundHeight, kAfterSetDefaultGroundHeight1)) return;
 afterSetDefaultGroundHeight1:
     f[12] = call.read<uint32_t>(call.reg(s1));
@@ -822,7 +823,7 @@ afterPlightSetParaLight1:
     }
     {
         const uint32_t game2 = sdata->game;
-        f[12] = call.read<uint32_t>(call.reg(s0) + 0x14c);
+        f[12] = call.read<uint32_t>(bufWideSaved + 0x14c);
         const uint32_t directorA = game2 + 0x154e30u;
         call.leave(v0, game2);
         if (call.callGuest(8, kSetTrafficDensity, kAfterSetTrafficDensity1, {argIn(a0, directorA)})) return;
@@ -830,15 +831,15 @@ afterPlightSetParaLight1:
 afterSetTrafficDensity1:
     {
         const uint32_t game3 = sdata->game;
-        f[12] = call.read<uint32_t>(call.reg(s0) + 0x150);
+        f[12] = call.read<uint32_t>(bufWideSaved + 0x150);
         const uint32_t directorB = game3 + 0x155060u;
         call.leave(v0, game3);
         if (call.callGuest(8, kSetTrafficDensity, kAfterSetTrafficDensity2, {argIn(a0, directorB)})) return;
     }
 afterSetTrafficDensity2:
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x158);
+    f[12] = call.read<uint32_t>(bufWideSaved + 0x158);
     f[13] = f[20];
-    if (call.callGuest(8, kViewSetTOD, kAfterViewSetTOD1, {argIn(a1, as<ResetOldStyleReadFrame>(call.sp())->todArgV10), argIn(a0, call.read<uint32_t>(call.reg(s0) + 0x154))})) return;
+    if (call.callGuest(8, kViewSetTOD, kAfterViewSetTOD1, {argIn(a1, as<ResetOldStyleReadFrame>(call.sp())->todArgV10), argIn(a0, call.read<uint32_t>(bufWideSaved + 0x154))})) return;
 afterViewSetTOD1:
     call.leave(v0, 1);
     goto finish;
@@ -846,23 +847,23 @@ notV10:
     c1_1 = 0x3f8ccccdu; // 1.1f
     f[0] = c1_1;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[20], c1_1));
-    call.leave(a2, call.reg(s0) + 0x110);
+    call.leave(a2, bufWideSaved + 0x110);
     if (!bozo::fcond(ctx))
         goto notV11;
     {
-        const uint32_t lightColumnA2 = call.reg(s0) + 0x114;
-        const uint32_t todArgV102 = call.reg(s0) + 0x15c;
-        const uint32_t hoserSourceV11 = call.reg(s0) + 0x430;
-        const uint32_t hoserEndV112 = call.reg(s0) + 0x1770;
+        const uint32_t lightColumnA2 = bufWideSaved + 0x114;
+        const uint32_t todArgV102 = bufWideSaved + 0x15c;
+        const uint32_t hoserSourceV11 = bufWideSaved + 0x430;
+        const uint32_t hoserEndV112 = bufWideSaved + 0x1770;
         as<ResetOldStyleReadFrame>(call.sp())->lightColumnV10 = call.reg(a2);
         as<ResetOldStyleReadFrame>(call.sp())->lightColumnA = lightColumnA2;
         as<ResetOldStyleReadFrame>(call.sp())->todArgV10 = todArgV102;
-        const uint32_t lightColumnBV11 = call.reg(s0) + 0x118;
+        const uint32_t lightColumnBV11 = bufWideSaved + 0x118;
         as<ResetOldStyleReadFrame>(call.sp())->hoserSourceV11 = hoserSourceV11;
-        const uint32_t lightColumnCV11 = call.reg(s0) + 0x11c;
+        const uint32_t lightColumnCV11 = bufWideSaved + 0x11c;
         as<ResetOldStyleReadFrame>(call.sp())->hoserEndV11 = hoserEndV112;
-        const uint32_t lightColumnDV11 = call.reg(s0) + 0x120;
-        const uint32_t matrixSourceV11 = call.reg(s0) + 0x30;
+        const uint32_t lightColumnDV11 = bufWideSaved + 0x120;
+        const uint32_t matrixSourceV11 = bufWideSaved + 0x30;
         const uint64_t positionBaseV11 = call.reg64(s0);
         call.leave(a1, hoserEndV112);
         call.leave(a3, lightColumnA2);
@@ -882,7 +883,7 @@ v11Player:
             const uint32_t playerOffsetV11 = call.reg(s3) << 2;
             const uint32_t gameHighV11 = game4 + call.reg(s5);
             const uint32_t playerEntryAtV11 = gameHighV11 + playerOffsetV11;
-            // type: v0Value6 TheGame 0x1b0000
+            // type: playerEntryAtV11 TheGame 0x1b0000
             vehicle2 = element<&TheGame::playerVehicles>(playerEntryAtV11 + 0x28b0);
             // type: vehicle2 Vehicle
             const uint32_t orientationRightAt2 = vehicle2 + offsetof(Vehicle, orientationRight);
@@ -918,35 +919,35 @@ v11Player:
             break;
         if (call.checkpoint(32, kV11Player)) return;
     }
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0xd0));
+    call.leave(a0, call.read<uint32_t>(bufWideSaved + 0xd0));
     call.move(s6, s4);
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0xd4));
+    call.leave(a1, call.read<uint32_t>(bufWideSaved + 0xd4));
     call.move(s5, s7);
-    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0xd8));
+    call.leave(a2, call.read<uint32_t>(bufWideSaved + 0xd8));
     call.move(s4, fp);
-    call.leave(a3, call.read<uint32_t>(call.reg(s0) + 0xdc));
+    call.leave(a3, call.read<uint32_t>(bufWideSaved + 0xdc));
     call.leave(s2, 0);
     call.leave(s3, as<ResetOldStyleReadFrame>(call.sp())->lightColumnA);
     call.leave(s1, as<ResetOldStyleReadFrame>(call.sp())->lightColumnV10);
     if (call.callGuest(8, kViewSetBgColor, kAfterViewSetBgColor2)) return;
 afterViewSetBgColor2:
-    f[13] = call.read<uint32_t>(call.reg(s0) + 0xe4);
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0xe0);
-    f[14] = call.read<uint32_t>(call.reg(s0) + 0xe8);
+    f[13] = call.read<uint32_t>(bufWideSaved + 0xe4);
+    f[12] = call.read<uint32_t>(bufWideSaved + 0xe0);
+    f[14] = call.read<uint32_t>(bufWideSaved + 0xe8);
     f[15] = f[13];
-    if (call.callGuest(8, kFogSetFogParms, kAfterFogSetFogParms2, {argIn(a0, call.read<uint32_t>(call.reg(s0) + 0xec)), argIn(a1, call.read<uint32_t>(call.reg(s0) + 0xf0)), argIn(a2, call.read<uint32_t>(call.reg(s0) + 0xf4))})) return;
+    if (call.callGuest(8, kFogSetFogParms, kAfterFogSetFogParms2, {argIn(a0, call.read<uint32_t>(bufWideSaved + 0xec)), argIn(a1, call.read<uint32_t>(bufWideSaved + 0xf0)), argIn(a2, call.read<uint32_t>(bufWideSaved + 0xf4))})) return;
 afterFogSetFogParms2:
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x104);
-    f[13] = call.read<uint32_t>(call.reg(s0) + 0x108);
-    f[14] = call.read<uint32_t>(call.reg(s0) + 0x10c);
+    f[12] = call.read<uint32_t>(bufWideSaved + 0x104);
+    f[13] = call.read<uint32_t>(bufWideSaved + 0x108);
+    f[14] = call.read<uint32_t>(bufWideSaved + 0x10c);
     if (call.callGuest(8, kViewSetAmbient, kAfterViewSetAmbient2)) return;
 afterViewSetAmbient2:
     call.leave(a0, sdata->game);
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0xf8);
+    f[12] = call.read<uint32_t>(bufWideSaved + 0xf8);
     if (call.callGuest(8, kSetGravity, kAfterSetGravity2)) return;
 afterSetGravity2:
     call.leave(a0, sdata->game);
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x100);
+    f[12] = call.read<uint32_t>(bufWideSaved + 0x100);
     if (call.callGuest(8, kSetDefaultGroundHeight, kAfterSetDefaultGroundHeight2)) return;
 afterSetDefaultGroundHeight2:
     f[12] = call.read<uint32_t>(call.reg(s1));
@@ -973,9 +974,9 @@ afterPlightSetParaLight2:
     }
      if (call.callGuest(8, kPlightUpdateParaLights, kAfterPlightUpdateParaLights1)) return;
 afterPlightUpdateParaLights1:
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x158);
+    f[12] = call.read<uint32_t>(bufWideSaved + 0x158);
     f[13] = f[20];
-    if (call.callGuest(8, kViewSetTOD, kAfterViewSetTOD2, {argIn(a1, as<ResetOldStyleReadFrame>(call.sp())->todArgV10), argIn(a0, call.read<uint32_t>(call.reg(s0) + 0x154))})) return;
+    if (call.callGuest(8, kViewSetTOD, kAfterViewSetTOD2, {argIn(a1, as<ResetOldStyleReadFrame>(call.sp())->todArgV10), argIn(a0, call.read<uint32_t>(bufWideSaved + 0x154))})) return;
 afterViewSetTOD2:
      if (call.callGuest(8, kHoserGetHoserInfo, kAfterHoserGetHoserInfo1)) return;
 afterHoserGetHoserInfo1:
@@ -1012,22 +1013,22 @@ notV11:
     c1_2 = 0x3f99999au; // 1.2f
     f[0] = c1_2;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[20], c1_2));
-    call.leave(a3, call.reg(s0) + 0x114);
+    call.leave(a3, bufWideSaved + 0x114);
     if (!bozo::fcond(ctx))
         goto notV12;
     {
-        const uint32_t todArgV12 = call.reg(s0) + 0x160;
-        const uint32_t hoserSourceV12 = call.reg(s0) + 0x5b0;
-        const uint32_t hoserEndV122 = call.reg(s0) + 0x18f0;
+        const uint32_t todArgV12 = bufWideSaved + 0x160;
+        const uint32_t hoserSourceV12 = bufWideSaved + 0x5b0;
+        const uint32_t hoserEndV122 = bufWideSaved + 0x18f0;
         as<ResetOldStyleReadFrame>(call.sp())->lightColumnA = call.reg(a3);
         as<ResetOldStyleReadFrame>(call.sp())->todArgV12 = todArgV12;
-        const uint32_t lightColumnBV12 = call.reg(s0) + 0x118;
+        const uint32_t lightColumnBV12 = bufWideSaved + 0x118;
         as<ResetOldStyleReadFrame>(call.sp())->hoserSourceV12 = hoserSourceV12;
-        const uint32_t lightColumnCV12 = call.reg(s0) + 0x11c;
+        const uint32_t lightColumnCV12 = bufWideSaved + 0x11c;
         as<ResetOldStyleReadFrame>(call.sp())->hoserEndV12 = hoserEndV122;
-        const uint32_t lightColumnDV12 = call.reg(s0) + 0x120;
-        const uint32_t lightColumnEV12 = call.reg(s0) + 0x124;
-        const uint32_t matrixSourceV12 = call.reg(s0) + 0x30;
+        const uint32_t lightColumnDV12 = bufWideSaved + 0x120;
+        const uint32_t lightColumnEV12 = bufWideSaved + 0x124;
+        const uint32_t matrixSourceV12 = bufWideSaved + 0x30;
         const uint64_t positionBaseV12 = call.reg64(s0);
         call.leave(a1, hoserEndV122);
         call.leave64(s1, positionBaseV12);
@@ -1047,7 +1048,7 @@ v12Player:
             const uint32_t playerOffsetV12 = call.reg(s3) << 2;
             const uint32_t gameHighV12 = game5 + call.reg(s6);
             const uint32_t playerEntryAtV12 = gameHighV12 + playerOffsetV12;
-            // type: v0Value11 TheGame 0x1b0000
+            // type: playerEntryAtV12 TheGame 0x1b0000
             vehicle3 = element<&TheGame::playerVehicles>(playerEntryAtV12 + 0x28b0);
             // type: vehicle3 Vehicle
             const uint32_t orientationRightAt3 = vehicle3 + offsetof(Vehicle, orientationRight);
@@ -1083,35 +1084,35 @@ v12Player:
             break;
         if (call.checkpoint(32, kV12Player)) return;
     }
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0xd0));
+    call.leave(a0, call.read<uint32_t>(bufWideSaved + 0xd0));
     call.move(s6, s5);
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0xd4));
+    call.leave(a1, call.read<uint32_t>(bufWideSaved + 0xd4));
     call.move(s5, s4);
-    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0xd8));
+    call.leave(a2, call.read<uint32_t>(bufWideSaved + 0xd8));
     call.move(s4, s7);
-    call.leave(a3, call.read<uint32_t>(call.reg(s0) + 0xdc));
+    call.leave(a3, call.read<uint32_t>(bufWideSaved + 0xdc));
     call.move(s3, fp);
     call.leave(s1, as<ResetOldStyleReadFrame>(call.sp())->lightColumnA);
     call.leave(s2, 0);
     if (call.callGuest(8, kViewSetBgColor, kAfterViewSetBgColor3)) return;
 afterViewSetBgColor3:
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0xe0);
-    f[13] = call.read<uint32_t>(call.reg(s0) + 0xe4);
-    f[14] = call.read<uint32_t>(call.reg(s0) + 0xe8);
-    f[15] = call.read<uint32_t>(call.reg(s0) + 0xec);
-    if (call.callGuest(8, kFogSetFogParms, kAfterFogSetFogParms3, {argIn(a0, call.read<uint32_t>(call.reg(s0) + 0xf0)), argIn(a1, call.read<uint32_t>(call.reg(s0) + 0xf4)), argIn(a2, call.read<uint32_t>(call.reg(s0) + 0xf8))})) return;
+    f[12] = call.read<uint32_t>(bufWideSaved + 0xe0);
+    f[13] = call.read<uint32_t>(bufWideSaved + 0xe4);
+    f[14] = call.read<uint32_t>(bufWideSaved + 0xe8);
+    f[15] = call.read<uint32_t>(bufWideSaved + 0xec);
+    if (call.callGuest(8, kFogSetFogParms, kAfterFogSetFogParms3, {argIn(a0, call.read<uint32_t>(bufWideSaved + 0xf0)), argIn(a1, call.read<uint32_t>(bufWideSaved + 0xf4)), argIn(a2, call.read<uint32_t>(bufWideSaved + 0xf8))})) return;
 afterFogSetFogParms3:
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x108);
-    f[13] = call.read<uint32_t>(call.reg(s0) + 0x10c);
-    f[14] = call.read<uint32_t>(call.reg(s0) + 0x110);
+    f[12] = call.read<uint32_t>(bufWideSaved + 0x108);
+    f[13] = call.read<uint32_t>(bufWideSaved + 0x10c);
+    f[14] = call.read<uint32_t>(bufWideSaved + 0x110);
     if (call.callGuest(8, kViewSetAmbient, kAfterViewSetAmbient3)) return;
 afterViewSetAmbient3:
     call.leave(a0, sdata->game);
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0xfc);
+    f[12] = call.read<uint32_t>(bufWideSaved + 0xfc);
     if (call.callGuest(8, kSetGravity, kAfterSetGravity3)) return;
 afterSetGravity3:
     call.leave(a0, sdata->game);
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x104);
+    f[12] = call.read<uint32_t>(bufWideSaved + 0x104);
     if (call.callGuest(8, kSetDefaultGroundHeight, kAfterSetDefaultGroundHeight3)) return;
 afterSetDefaultGroundHeight3:
     f[12] = call.read<uint32_t>(call.reg(s1));
@@ -1138,9 +1139,9 @@ afterPlightSetParaLight3:
     }
      if (call.callGuest(8, kPlightUpdateParaLights, kAfterPlightUpdateParaLights2)) return;
 afterPlightUpdateParaLights2:
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x15c);
+    f[12] = call.read<uint32_t>(bufWideSaved + 0x15c);
     f[13] = f[20];
-    if (call.callGuest(8, kViewSetTOD, kAfterViewSetTOD3, {argIn(a1, as<ResetOldStyleReadFrame>(call.sp())->todArgV12), argIn(a0, call.read<uint32_t>(call.reg(s0) + 0x158))})) return;
+    if (call.callGuest(8, kViewSetTOD, kAfterViewSetTOD3, {argIn(a1, as<ResetOldStyleReadFrame>(call.sp())->todArgV12), argIn(a0, call.read<uint32_t>(bufWideSaved + 0x158))})) return;
 afterViewSetTOD3:
      if (call.callGuest(8, kHoserGetHoserInfo, kAfterHoserGetHoserInfo2)) return;
 afterHoserGetHoserInfo2:
@@ -1177,22 +1178,22 @@ notV12:
     c1_3 = 0x3fa66666u; // 1.3f
     f[0] = c1_3;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[20], c1_3));
-    call.leave(a3, call.reg(s0) + 0x1d4);
+    call.leave(a3, bufWideSaved + 0x1d4);
     if (!bozo::fcond(ctx))
         goto notV13;
     {
-        const uint32_t todArgV13 = call.reg(s0) + 0x220;
-        const uint32_t hoserSourceV13 = call.reg(s0) + 0x700;
-        const uint32_t hoserEndV132 = call.reg(s0) + 0x1a40;
+        const uint32_t todArgV13 = bufWideSaved + 0x220;
+        const uint32_t hoserSourceV13 = bufWideSaved + 0x700;
+        const uint32_t hoserEndV132 = bufWideSaved + 0x1a40;
         as<ResetOldStyleReadFrame>(call.sp())->lightColumnV13 = call.reg(a3);
         as<ResetOldStyleReadFrame>(call.sp())->todArgV13 = todArgV13;
-        const uint32_t lightColumnBV13 = call.reg(s0) + 0x1d8;
+        const uint32_t lightColumnBV13 = bufWideSaved + 0x1d8;
         as<ResetOldStyleReadFrame>(call.sp())->hoserSourceV13 = hoserSourceV13;
-        const uint32_t lightColumnCV13 = call.reg(s0) + 0x1dc;
+        const uint32_t lightColumnCV13 = bufWideSaved + 0x1dc;
         as<ResetOldStyleReadFrame>(call.sp())->hoserEndV13 = hoserEndV132;
-        const uint32_t lightColumnDV13 = call.reg(s0) + 0x1e0;
-        const uint32_t lightColumnEV13 = call.reg(s0) + 0x1e4;
-        const uint32_t matrixSourceV13 = call.reg(s0) + 0x50;
+        const uint32_t lightColumnDV13 = bufWideSaved + 0x1e0;
+        const uint32_t lightColumnEV13 = bufWideSaved + 0x1e4;
+        const uint32_t matrixSourceV13 = bufWideSaved + 0x50;
         const uint64_t positionBaseV13 = call.reg64(s0);
         call.leave(a1, hoserEndV132);
         call.leave64(s1, positionBaseV13);
@@ -1212,7 +1213,7 @@ v13Player:
             const uint32_t playerOffsetV13 = call.reg(s3) << 2;
             const uint32_t gameHighV13 = game6 + call.reg(s6);
             const uint32_t playerEntryAtV13 = gameHighV13 + playerOffsetV13;
-            // type: v0Value16 TheGame 0x1b0000
+            // type: playerEntryAtV13 TheGame 0x1b0000
             vehicle4 = element<&TheGame::playerVehicles>(playerEntryAtV13 + 0x28b0);
             // type: vehicle4 Vehicle
             const uint32_t orientationRightAt4 = vehicle4 + offsetof(Vehicle, orientationRight);
@@ -1248,34 +1249,34 @@ v13Player:
             break;
         if (call.checkpoint(32, kV13Player)) return;
     }
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x190));
+    call.leave(a0, call.read<uint32_t>(bufWideSaved + 0x190));
     call.move(s6, s4);
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x194));
+    call.leave(a1, call.read<uint32_t>(bufWideSaved + 0x194));
     call.move(s4, s7);
-    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x198));
+    call.leave(a2, call.read<uint32_t>(bufWideSaved + 0x198));
     call.move(s3, fp);
-    call.leave(a3, call.read<uint32_t>(call.reg(s0) + 0x19c));
+    call.leave(a3, call.read<uint32_t>(bufWideSaved + 0x19c));
     call.leave(s2, 0);
     call.leave(s1, as<ResetOldStyleReadFrame>(call.sp())->lightColumnV13);
     if (call.callGuest(8, kViewSetBgColor, kAfterViewSetBgColor4)) return;
 afterViewSetBgColor4:
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x1a0);
-    f[13] = call.read<uint32_t>(call.reg(s0) + 0x1a4);
-    f[14] = call.read<uint32_t>(call.reg(s0) + 0x1a8);
-    f[15] = call.read<uint32_t>(call.reg(s0) + 0x1ac);
-    if (call.callGuest(8, kFogSetFogParms, kAfterFogSetFogParms4, {argIn(a0, call.read<uint32_t>(call.reg(s0) + 0x1b0)), argIn(a1, call.read<uint32_t>(call.reg(s0) + 0x1b4)), argIn(a2, call.read<uint32_t>(call.reg(s0) + 0x1b8))})) return;
+    f[12] = call.read<uint32_t>(bufWideSaved + 0x1a0);
+    f[13] = call.read<uint32_t>(bufWideSaved + 0x1a4);
+    f[14] = call.read<uint32_t>(bufWideSaved + 0x1a8);
+    f[15] = call.read<uint32_t>(bufWideSaved + 0x1ac);
+    if (call.callGuest(8, kFogSetFogParms, kAfterFogSetFogParms4, {argIn(a0, call.read<uint32_t>(bufWideSaved + 0x1b0)), argIn(a1, call.read<uint32_t>(bufWideSaved + 0x1b4)), argIn(a2, call.read<uint32_t>(bufWideSaved + 0x1b8))})) return;
 afterFogSetFogParms4:
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x1c8);
-    f[13] = call.read<uint32_t>(call.reg(s0) + 0x1cc);
-    f[14] = call.read<uint32_t>(call.reg(s0) + 0x1d0);
+    f[12] = call.read<uint32_t>(bufWideSaved + 0x1c8);
+    f[13] = call.read<uint32_t>(bufWideSaved + 0x1cc);
+    f[14] = call.read<uint32_t>(bufWideSaved + 0x1d0);
     if (call.callGuest(8, kViewSetAmbient, kAfterViewSetAmbient4)) return;
 afterViewSetAmbient4:
     call.leave(a0, sdata->game);
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x1bc);
+    f[12] = call.read<uint32_t>(bufWideSaved + 0x1bc);
     if (call.callGuest(8, kSetGravity, kAfterSetGravity4)) return;
 afterSetGravity4:
     call.leave(a0, sdata->game);
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x1c4);
+    f[12] = call.read<uint32_t>(bufWideSaved + 0x1c4);
     if (call.callGuest(8, kSetDefaultGroundHeight, kAfterSetDefaultGroundHeight4)) return;
 afterSetDefaultGroundHeight4:
     f[12] = call.read<uint32_t>(call.reg(s1));
@@ -1302,9 +1303,9 @@ afterPlightSetParaLight4:
     }
      if (call.callGuest(8, kPlightUpdateParaLights, kAfterPlightUpdateParaLights3)) return;
 afterPlightUpdateParaLights3:
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x21c);
+    f[12] = call.read<uint32_t>(bufWideSaved + 0x21c);
     f[13] = f[20];
-    if (call.callGuest(8, kViewSetTOD, kAfterViewSetTOD4, {argIn(a1, as<ResetOldStyleReadFrame>(call.sp())->todArgV13), argIn(a0, call.read<uint32_t>(call.reg(s0) + 0x218))})) return;
+    if (call.callGuest(8, kViewSetTOD, kAfterViewSetTOD4, {argIn(a1, as<ResetOldStyleReadFrame>(call.sp())->todArgV13), argIn(a0, call.read<uint32_t>(bufWideSaved + 0x218))})) return;
 afterViewSetTOD4:
      if (call.callGuest(8, kHoserGetHoserInfo, kAfterHoserGetHoserInfo3)) return;
 afterHoserGetHoserInfo3:
@@ -1341,23 +1342,23 @@ notV13:
     c1_4 = 0x3fb33333u; // 1.4f
     f[0] = c1_4;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[20], c1_4));
-    call.leave(v0, call.reg(s0) + 0x220);
+    call.leave(v0, bufWideSaved + 0x220);
     if (!bozo::fcond(ctx))
         goto unknownVersion;
     {
-        const uint32_t hoserSourceV14 = call.reg(s0) + 0x820;
-        const uint32_t hoserEndV142 = call.reg(s0) + 0x1b60;
-        const uint32_t colorsV14 = call.reg(s0) + 0x1b70;
+        const uint32_t hoserSourceV14 = bufWideSaved + 0x820;
+        const uint32_t hoserEndV142 = bufWideSaved + 0x1b60;
+        const uint32_t colorsV14 = bufWideSaved + 0x1b70;
         as<ResetOldStyleReadFrame>(call.sp())->lightColumnV13 = call.reg(a3);
         as<ResetOldStyleReadFrame>(call.sp())->todArgV13 = call.reg(v0);
         as<ResetOldStyleReadFrame>(call.sp())->hoserSourceV14 = hoserSourceV14;
-        const uint32_t lightColumnBV14 = call.reg(s0) + 0x1d8;
+        const uint32_t lightColumnBV14 = bufWideSaved + 0x1d8;
         as<ResetOldStyleReadFrame>(call.sp())->hoserEndV14 = hoserEndV142;
-        const uint32_t lightColumnCV14 = call.reg(s0) + 0x1dc;
+        const uint32_t lightColumnCV14 = bufWideSaved + 0x1dc;
         as<ResetOldStyleReadFrame>(call.sp())->colorsV14 = colorsV14;
-        const uint32_t lightColumnDV14 = call.reg(s0) + 0x1e0;
-        const uint32_t lightColumnEV14 = call.reg(s0) + 0x1e4;
-        const uint32_t matrixSourceV14 = call.reg(s0) + 0x50;
+        const uint32_t lightColumnDV14 = bufWideSaved + 0x1e0;
+        const uint32_t lightColumnEV14 = bufWideSaved + 0x1e4;
+        const uint32_t matrixSourceV14 = bufWideSaved + 0x50;
         const uint64_t positionBaseV14 = call.reg64(s0);
         call.leave(a1, hoserEndV142);
         call.leave(a2, colorsV14);
@@ -1378,7 +1379,7 @@ v14Player:
             const uint32_t playerOffsetV14 = call.reg(s3) << 2;
             const uint32_t gameHighV14 = game7 + call.reg(s6);
             const uint32_t playerEntryAtV14 = gameHighV14 + playerOffsetV14;
-            // type: v0Value20 TheGame 0x1b0000
+            // type: playerEntryAtV14 TheGame 0x1b0000
             vehicle5 = element<&TheGame::playerVehicles>(playerEntryAtV14 + 0x28b0);
             // type: vehicle5 Vehicle
             const uint32_t orientationRightAt5 = vehicle5 + offsetof(Vehicle, orientationRight);
@@ -1414,34 +1415,34 @@ v14Player:
             break;
         if (call.checkpoint(32, kV14Player)) return;
     }
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x190));
+    call.leave(a0, call.read<uint32_t>(bufWideSaved + 0x190));
     call.move(s6, s4);
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x194));
+    call.leave(a1, call.read<uint32_t>(bufWideSaved + 0x194));
     call.move(s4, s7);
-    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x198));
+    call.leave(a2, call.read<uint32_t>(bufWideSaved + 0x198));
     call.move(s3, fp);
-    call.leave(a3, call.read<uint32_t>(call.reg(s0) + 0x19c));
+    call.leave(a3, call.read<uint32_t>(bufWideSaved + 0x19c));
     call.leave(s2, 0);
     call.leave(s1, as<ResetOldStyleReadFrame>(call.sp())->lightColumnV13);
     if (call.callGuest(8, kViewSetBgColor, kAfterViewSetBgColor5)) return;
 afterViewSetBgColor5:
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x1a0);
-    f[13] = call.read<uint32_t>(call.reg(s0) + 0x1a4);
-    f[14] = call.read<uint32_t>(call.reg(s0) + 0x1a8);
-    f[15] = call.read<uint32_t>(call.reg(s0) + 0x1ac);
-    if (call.callGuest(8, kFogSetFogParms, kAfterFogSetFogParms5, {argIn(a0, call.read<uint32_t>(call.reg(s0) + 0x1b0)), argIn(a1, call.read<uint32_t>(call.reg(s0) + 0x1b4)), argIn(a2, call.read<uint32_t>(call.reg(s0) + 0x1b8))})) return;
+    f[12] = call.read<uint32_t>(bufWideSaved + 0x1a0);
+    f[13] = call.read<uint32_t>(bufWideSaved + 0x1a4);
+    f[14] = call.read<uint32_t>(bufWideSaved + 0x1a8);
+    f[15] = call.read<uint32_t>(bufWideSaved + 0x1ac);
+    if (call.callGuest(8, kFogSetFogParms, kAfterFogSetFogParms5, {argIn(a0, call.read<uint32_t>(bufWideSaved + 0x1b0)), argIn(a1, call.read<uint32_t>(bufWideSaved + 0x1b4)), argIn(a2, call.read<uint32_t>(bufWideSaved + 0x1b8))})) return;
 afterFogSetFogParms5:
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x1c8);
-    f[13] = call.read<uint32_t>(call.reg(s0) + 0x1cc);
-    f[14] = call.read<uint32_t>(call.reg(s0) + 0x1d0);
+    f[12] = call.read<uint32_t>(bufWideSaved + 0x1c8);
+    f[13] = call.read<uint32_t>(bufWideSaved + 0x1cc);
+    f[14] = call.read<uint32_t>(bufWideSaved + 0x1d0);
     if (call.callGuest(8, kViewSetAmbient, kAfterViewSetAmbient5)) return;
 afterViewSetAmbient5:
     call.leave(a0, sdata->game);
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x1bc);
+    f[12] = call.read<uint32_t>(bufWideSaved + 0x1bc);
     if (call.callGuest(8, kSetGravity, kAfterSetGravity5)) return;
 afterSetGravity5:
     call.leave(a0, sdata->game);
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x1c4);
+    f[12] = call.read<uint32_t>(bufWideSaved + 0x1c4);
     if (call.callGuest(8, kSetDefaultGroundHeight, kAfterSetDefaultGroundHeight5)) return;
 afterSetDefaultGroundHeight5:
     f[12] = call.read<uint32_t>(call.reg(s1));
@@ -1468,9 +1469,9 @@ afterPlightSetParaLight5:
     }
      if (call.callGuest(8, kPlightUpdateParaLights, kAfterPlightUpdateParaLights4)) return;
 afterPlightUpdateParaLights4:
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x21c);
+    f[12] = call.read<uint32_t>(bufWideSaved + 0x21c);
     f[13] = f[20];
-    if (call.callGuest(8, kViewSetTOD, kAfterViewSetTOD5, {argIn(a1, as<ResetOldStyleReadFrame>(call.sp())->todArgV13), argIn(a0, call.read<uint32_t>(call.reg(s0) + 0x218))})) return;
+    if (call.callGuest(8, kViewSetTOD, kAfterViewSetTOD5, {argIn(a1, as<ResetOldStyleReadFrame>(call.sp())->todArgV13), argIn(a0, call.read<uint32_t>(bufWideSaved + 0x218))})) return;
 afterViewSetTOD5:
      if (call.callGuest(8, kHoserGetHoserInfo, kAfterHoserGetHoserInfo4)) return;
 afterHoserGetHoserInfo4:

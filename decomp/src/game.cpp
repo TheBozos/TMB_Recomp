@@ -1508,6 +1508,7 @@ TMB_ROUTINE(0x134398, "gameCheckStartPointDistFromVehicles__7TheGameP8_fvector",
     uint32_t index = vehicleIndex; // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &vehicleDistance = f[0]; // f0, role 1
     const auto finish = [&] {
         f[20] = as<TheGameGameCheckStartPointDistFromVehiclesFrame>(call.sp())->savedF20;
         call.close64(0x70, {{ra, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
@@ -1558,7 +1559,7 @@ test:
     if (call.callGuest(8, kManhatDist, kMeasured, {argIn(a1, vehicle + 0x1d0)}))
         return;
 measured:
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(vehicleDistance, f[20]));
     currentCar = vehicle + kVehicleSize;
     vehicle = currentCar;
     if (!bozo::fcond(ctx))
@@ -2370,6 +2371,10 @@ TMB_ROUTINE(0x1309f0, "GameAdjustLevelKlod__7TheGame", calls, none)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &loadThreshold = f[0]; // f0, role 3
+    uint32_t &klodStep = f[0]; // f0, role 4
+    uint32_t &overloadScale = f[1]; // f1, role 3
+    uint32_t &minKlod = f[1]; // f1, role 5
     uint32_t &levelKlod = f[20]; // f20
     uint32_t from = call.from;
     if (from == 0)
@@ -2392,7 +2397,7 @@ TMB_ROUTINE(0x1309f0, "GameAdjustLevelKlod__7TheGame", calls, none)
         const uint32_t gameHigh = self + 0x1b0000;
         const uint32_t playerCount = fieldAt<&TheGame::playerCount>(gameHigh + 0x3db8);
         underThree = static_cast<int32_t>(playerCount) < 3;
-        f[1] = f[0]; // the load
+        overloadScale = f[0]; // the load
         call.leave(v0, gameHigh);
         call.leave(v1, underThree);
     }
@@ -2411,16 +2416,16 @@ TMB_ROUTINE(0x1309f0, "GameAdjustLevelKlod__7TheGame", calls, none)
     // Raised: the condition bit is left by the test against the limit; lowered, by the test against 1.
     bool clamp = false;
     const uint32_t threshold = high ? kHighThreshold : kLowThreshold;
-    f[0] = call.read<uint32_t>(threshold);
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    loadThreshold = call.read<uint32_t>(threshold);
+    bozo::fcompare(ctx, bozo::ps2f::lt(loadThreshold, overloadScale));
     if (bozo::fcond(ctx))
     {
         const uint32_t limit = high ? kFour : kThree;
-        f[0] = call.read<uint32_t>(high ? kHighStep : kLowStep);
+        klodStep = call.read<uint32_t>(high ? kHighStep : kLowStep);
         call.leave(at, limit);
         {
             const uint32_t f1Value = limit;
-            const uint32_t sum = bozo::fadd(ctx, levelKlod, f[0]);
+            const uint32_t sum = bozo::fadd(ctx, levelKlod, klodStep);
             bozo::fcompare(ctx, bozo::ps2f::lt(f1Value, sum));
             clamp = true;
             f[1] = f1Value;
@@ -2430,15 +2435,15 @@ TMB_ROUTINE(0x1309f0, "GameAdjustLevelKlod__7TheGame", calls, none)
     else
     {
         call.leave(at, kOne);
-        f[1] = kOne;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], levelKlod));
+        minKlod = kOne;
+        bozo::fcompare(ctx, bozo::ps2f::lt(minKlod, levelKlod));
         f[12] = levelKlod;
         if (bozo::fcond(ctx))
         {
             {
                 const uint32_t downStep = kDownStep;
                 const uint32_t difference = bozo::fsub(ctx, levelKlod, downStep);
-                bozo::fcompare(ctx, bozo::ps2f::lt(difference, f[1]));
+                bozo::fcompare(ctx, bozo::ps2f::lt(difference, minKlod));
                 clamp = true;
                 f[0] = downStep;
                 levelKlod = difference;
@@ -2448,7 +2453,7 @@ TMB_ROUTINE(0x1309f0, "GameAdjustLevelKlod__7TheGame", calls, none)
     if (clamp)
     {
         if (bozo::fcond(ctx))
-            levelKlod = f[1];
+            levelKlod = minKlod;
         f[12] = levelKlod;
     }
     f[20] = as<TheGameGameAdjustLevelKlodFrame>(call.sp())->savedF20;
@@ -4623,6 +4628,7 @@ TMB_ROUTINE(0x133420, "gameUpdateFodderFlags__7TheGame", calls, none)
     uint32_t theGame = call.reg(s6); // what s6 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &nearestDist = f[1]; // f1, role 4
     switch (call.from)
     {
     case 0:
@@ -4773,11 +4779,11 @@ nextEntry:
     goto judge;
 noEntries:
     // type: s0 Vehicle
-    f[1] = as<Vehicle>(vehicle2Saved)->nearestPlayerDist;
+    nearestDist = as<Vehicle>(vehicle2Saved)->nearestPlayerDist;
 judge:
     c1500 = 0x44bb8000u; // 1500.0f
     f[0] = c1500;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], c1500));
+    bozo::fcompare(ctx, bozo::ps2f::lt(nearestDist, c1500));
     if (!bozo::fcond(ctx))
     {
         // type: s4 TheGame 0x1b0000
@@ -4801,7 +4807,7 @@ judge:
     {
         call.leave(at, 0x43960000); // 300.0f
         f[0] = 0x43960000u;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], 0x43960000u));
+        bozo::fcompare(ctx, bozo::ps2f::lt(nearestDist, 0x43960000u));
         if (!bozo::fcond(ctx))
         {
             // type: s4 TheGame 0x1b0000
@@ -7457,6 +7463,8 @@ TMB_ROUTINE(0x131db8, "gamePickCruiseZone__7TheGameP7Vehiclei", calls, none)
     uint32_t playerIndex = call.reg(s7); // what s7 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &chanceRoll = f[0]; // f0, role 2
+    uint32_t &zoneDistance = f[0]; // f0, role 5
     uint32_t &bestDistance = f[20]; // f20
     switch (call.from)
     {
@@ -7561,7 +7569,7 @@ TMB_ROUTINE(0x131db8, "gamePickCruiseZone__7TheGameP7Vehiclei", calls, none)
         call.leave(a1, ai4);
         sniperChance2 = as<AiRecord>(ai4)->sniperChance;
         f[1] = sniperChance2;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], sniperChance2));
+        bozo::fcompare(ctx, bozo::ps2f::lt(chanceRoll, sniperChance2));
         if (!bozo::fcond(ctx))
         {
             carDriver = as<Vehicle>(vehicleSaved)->driver;
@@ -7713,16 +7721,16 @@ zone:
             call.leave(v1, driver2);
             call.leave(a0, 3);
         }
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], bestDistance));
+        bozo::fcompare(ctx, bozo::ps2f::lt(zoneDistance, bestDistance));
         if (wide(drivingMode) == 3ull)
         {
-            bozo::fcompare(ctx, bozo::ps2f::lt(bestDistance, f[0]));
+            bozo::fcompare(ctx, bozo::ps2f::lt(bestDistance, zoneDistance));
         }
         entryIndex = entry + 1;
         entry = entryIndex;
         if (bozo::fcond(ctx))
         {
-            bestDistance = f[0];
+            bestDistance = zoneDistance;
             chosenZone.setFull(call.reg64(s0));
         }
     }
@@ -7909,6 +7917,9 @@ TMB_ROUTINE(0x132e50, "gameCheckNewAIToHuntPlayer__7TheGamei", calls, none)
     uint32_t self = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &absYawFromTarget = f[0]; // f0, role 1,4
+    uint32_t &aiTargetYaw = f[0]; // f0, role 8
+    uint32_t &huntRoll = f[0]; // f0, role 13
     uint32_t &candidateDistance = f[3]; // f3
     uint32_t &distancePenalty = f[4]; // f4
     uint32_t &hunterDistance = f[5]; // f5
@@ -8004,8 +8015,8 @@ listEntry:
     }
 candidate:
     targetYawFromTarget = as<AiRecord>(call.reg(v1))->targetYawFromTarget;
-    f[0] = targetYawFromTarget & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[6]));
+    absYawFromTarget = targetYawFromTarget & 0x7FFFFFFFu;
+    bozo::fcompare(ctx, bozo::ps2f::lt(absYawFromTarget, f[6]));
     if (!bozo::fcond(ctx))
     {
         call.leave(a2, call.reg(a2) - 0x1);
@@ -8073,8 +8084,8 @@ chosen:
         c1_5708 = 0x3fc90fdbu; // 1.5708f
         f[2] = c1_5708;
         targetYawFromTarget2 = as<AiRecord>(ai)->targetYawFromTarget;
-        f[0] = targetYawFromTarget2 & 0x7FFFFFFFu;
-        bozo::fcompare(ctx, bozo::ps2f::lt(c1_5708, f[0]));
+        absYawFromTarget = targetYawFromTarget2 & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(c1_5708, absYawFromTarget));
         if (!bozo::fcond(ctx))
         {
             targetDistance2 = as<AiRecord>(ai)->targetDistance;
@@ -8099,9 +8110,9 @@ chosen:
             bozo::fcompare(ctx, bozo::ps2f::lt(0x447a0000u, targetDistance3));
             if (!bozo::fcond(ctx))
                 goto decided;
-            f[0] = as<AiRecord>(call.reg(v0))->targetYaw;
+            aiTargetYaw = as<AiRecord>(call.reg(v0))->targetYaw;
         }
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[2], aiTargetYaw));
         call.leave(v1, 1);
         if (bozo::fcond(ctx))
         {
@@ -8223,7 +8234,7 @@ decided:
         call.leave(a1, ai3);
         huntChance = as<AiRecord>(ai3)->huntChance;
         f[1] = huntChance;
-        bozo::fcompare(ctx, bozo::ps2f::lt(huntChance, f[0]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(huntChance, huntRoll));
         call.leave(v1, 3);
         if (!bozo::fcond(ctx))
             goto changeHunter;
@@ -8835,6 +8846,7 @@ TMB_ROUTINE(0x133ed8, "gameGetStartPoint__7TheGameP7Vehiclei", calls, none)
     uint32_t self = call.reg(s4); // what s4 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &headingYaw = f[0]; // f0, role 9
     uint32_t &zero = f[20]; // f20
     switch (call.from)
     {
@@ -9092,7 +9104,7 @@ headingFound:
     {
         const uint32_t hierCsPool = as<Vehicle>(vehicle)->cs;
         // type: hierCsPool HierCsPool
-        as<HierCsPool>(hierCsPool)->yaw = f[0];
+        as<HierCsPool>(hierCsPool)->yaw = headingYaw;
         const uint32_t rotationAt = hierCsPool + offsetof(HierCsPool, rotation);
         const uint32_t matrixRow0At = hierCsPool + offsetof(HierCsPool, matrixRow0);
         if (call.callGuest(8, kMathfRotMatrixRPH, kModelTurned, {argIn(a0, matrixRow0At), argIn(a1, rotationAt)})) return;
@@ -9345,6 +9357,8 @@ TMB_ROUTINE(0x130578, "gameInitFirstFrame__7TheGame", calls, none)
     uint32_t self = call.reg(s4); // what s4 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &startHeading = f[0]; // f0, role 18,24
+    uint32_t &yawJitter = f[0]; // f0, role 19,25
     uint32_t &negQuarterPi = f[22]; // f22
     switch (call.from)
     {
@@ -9793,7 +9807,7 @@ heading0:
         f[13] = c0_785398;
         const uint32_t hierCsPool = as<Vehicle>(playerVehicles6)->cs;
         // type: hierCsPool HierCsPool
-        as<HierCsPool>(hierCsPool)->yaw = f[0];
+        as<HierCsPool>(hierCsPool)->yaw = startHeading;
         call.leave(v0, hierCsPool);
         call.leave(v1, playerVehicles6);
     }
@@ -9807,7 +9821,7 @@ jitter0:
         yaw = as<HierCsPool>(cs)->yaw;
         const uint32_t orientationRightAt = playerVehicles7 + offsetof(Vehicle, orientationRight);
         const uint32_t angles2 = cs2 + 0x60;
-        yaw2 = bozo::fadd(ctx, yaw, f[0]);
+        yaw2 = bozo::fadd(ctx, yaw, yawJitter);
         f[1] = yaw2;
         // type: cs HierCsPool
         as<HierCsPool>(cs)->yaw = yaw2;
@@ -9845,7 +9859,7 @@ heading1:
         f[13] = f[20];
         const uint32_t hierCsPool2 = as<Vehicle>(playerVehicles10)->cs;
         // type: hierCsPool2 HierCsPool
-        as<HierCsPool>(hierCsPool2)->yaw = f[0];
+        as<HierCsPool>(hierCsPool2)->yaw = startHeading;
         call.leave(v0, hierCsPool2);
         call.leave(v1, playerVehicles10);
     }
@@ -9859,7 +9873,7 @@ jitter1:
         yaw3 = as<HierCsPool>(cs3)->yaw;
         const uint32_t orientationRightAt2 = playerVehicles11 + offsetof(Vehicle, orientationRight);
         const uint32_t angles = cs4 + 0x60;
-        yaw4 = bozo::fadd(ctx, yaw3, f[0]);
+        yaw4 = bozo::fadd(ctx, yaw3, yawJitter);
         f[1] = yaw4;
         // type: cs3 HierCsPool
         as<HierCsPool>(cs3)->yaw = yaw4;
@@ -10585,6 +10599,7 @@ TMB_ROUTINE(0x133810, "gameCheckTriggerTree__7TheGame", calls, none)
     uint32_t self = call.reg(s6); // what s6 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &brightness = f[0]; // f0, role 12,14,16
     uint32_t &contrast = f[20]; // f20
     uint32_t &one = f[21]; // f21
     uint32_t &byteMax = f[22]; // f22
@@ -11062,7 +11077,7 @@ brightnessR:
             const uint32_t difference = bozo::fsub(ctx, quotient, one);
             const uint32_t product = bozo::fmul(ctx, difference, contrast);
             const uint32_t sum2 = bozo::fadd(ctx, product, one);
-            const uint32_t sum3 = bozo::fadd(ctx, sum2, f[0]);
+            const uint32_t sum3 = bozo::fadd(ctx, sum2, brightness);
              // type: hierCsPool HierCsPool
             as<HierCsPool>(hierCsPool)->viewScale[0] = sum3;
             f[1] = sum3;
@@ -11087,7 +11102,7 @@ brightnessG:
             const uint32_t difference2 = bozo::fsub(ctx, quotient2, one);
             const uint32_t product2 = bozo::fmul(ctx, difference2, contrast);
             const uint32_t sum5 = bozo::fadd(ctx, product2, one);
-            const uint32_t sum6 = bozo::fadd(ctx, sum5, f[0]);
+            const uint32_t sum6 = bozo::fadd(ctx, sum5, brightness);
              // type: hierCsPool2 HierCsPool
             as<HierCsPool>(hierCsPool2)->viewScale[1] = sum6;
             f[1] = sum6;
@@ -11112,7 +11127,7 @@ volumeDone:
             const uint32_t difference3 = bozo::fsub(ctx, quotient3, one);
             const uint32_t product3 = bozo::fmul(ctx, difference3, contrast);
             const uint32_t sum8 = bozo::fadd(ctx, product3, one);
-            const uint32_t sum9 = bozo::fadd(ctx, sum8, f[0]);
+            const uint32_t sum9 = bozo::fadd(ctx, sum8, brightness);
              // type: hierCsPool3 HierCsPool
             as<HierCsPool>(hierCsPool3)->viewScale[2] = sum9;
             f[1] = sum9;
@@ -12910,6 +12925,8 @@ TMB_ROUTINE(0x132498, "gameUpdateAIFlags__7TheGame", calls, none)
     uint32_t self = call.reg(s4); // what s4 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &carMaxHealth = f[0]; // f0, role 11
+    uint32_t &overloadScale = f[0]; // f0, role 15,28,29
     uint32_t &maxHealthSum = f[20]; // f20
     uint32_t &healthSum = f[21]; // f21
     switch (call.from)
@@ -13263,10 +13280,10 @@ targetStopped:
     call.leave(v0, element<&TheGame::aiVehicles>(aiSlotCursor));
 addAll:
     // type: v0 Vehicle
-    f[0] = as<Vehicle>(call.reg(v0))->maxHealth;
+    carMaxHealth = as<Vehicle>(call.reg(v0))->maxHealth;
 addAllSum:
     {
-        maxHealthSum = bozo::fadd(ctx, maxHealthSum, f[0]);
+        maxHealthSum = bozo::fadd(ctx, maxHealthSum, carMaxHealth);
         const uint32_t aiCarCount3 = fieldAt<&TheGame::aiCarCount>(call.reg(s3) + 0x3dc0);
         const uint32_t nextIndex2 = index + 1;
         const uint32_t nextAiVehicleAt = aiSlotCursor + 4;
@@ -13340,7 +13357,7 @@ checkOverload:
 overloadChecked:
     c0_9 = 0x3f666666u; // 0.9f
     f[1] = c0_9;
-    bozo::fcompare(ctx, bozo::ps2f::lt(c0_9, f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(c0_9, overloadScale));
     call.leave(v0, 0x1b0000);
     if (bozo::fcond(ctx))
     {
@@ -13749,7 +13766,7 @@ hunter1:
 overload1:
     call.leave(at, 0x3f400000); // 0.75f
     f[1] = 0x3f400000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0x3f400000u));
+    bozo::fcompare(ctx, bozo::ps2f::lt(overloadScale, 0x3f400000u));
     call.leave(a0, 2);
     if (!bozo::fcond(ctx))
     {
@@ -13757,7 +13774,7 @@ overload1:
     overload2:
         c0_85 = 0x3f59999au; // 0.85f
         f[1] = c0_85;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], c0_85));
+        bozo::fcompare(ctx, bozo::ps2f::lt(overloadScale, c0_85));
         call.leave(a0, 0);
         if (bozo::fcond(ctx))
         {
@@ -14104,6 +14121,7 @@ TMB_ROUTINE(0x12fe28, "Update__7TheGame", calls, none)
     uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &gridCellSize = f[12]; // f12, role 51
     uint32_t &currentTod = f[1]; // f1
     const auto finish = [&] { call.close64(0x60, {{s2, 0x20}, {s0, 0}, {ra, 0x50}, {s4, 0x40}, {s3, 0x30}, {s1, 0x10}}); };
     switch (call.from)
@@ -14900,10 +14918,10 @@ cellCheck:
     call.leave(a0, 0x1a0000);
     if (call.reg64(v0) == 0)
         goto debris;
-    f[12] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->cellSize);
+    gridCellSize = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->cellSize);
     call.leave(at, 0x43c80000); // 400.0f
     f[0] = 0x43c80000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[12], 0x43c80000u));
+    bozo::fcompare(ctx, bozo::ps2f::lt(gridCellSize, 0x43c80000u));
     textPage = 0x4e0000;
     vehicle = textPage;
     if (!bozo::fcond(ctx))

@@ -444,6 +444,15 @@ TMB_ROUTINE(0x10eae8, "UpdateBlimp__5Blimp", calls, none)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &pathHeading = f[0]; // f0, role 3
+    uint32_t &easedTurnRate = f[0]; // f0, role 8
+    uint32_t &easedYaw = f[0]; // f0, role 9
+    uint32_t &easedSpeed = f[0]; // f0, role 13
+    uint32_t &slowedSpeed = f[0]; // f0, role 16
+    uint32_t &pointDistance = f[0]; // f0, role 19
+    uint32_t &pathX = f[1]; // f1, role 2
+    uint32_t &blimpX = f[2]; // f2, role 2
+    uint32_t &deltaY = f[13]; // f13, role 2
     uint32_t &easeRate = f[14]; // f14
     uint32_t &easeMinStep = f[15]; // f15
     switch (call.from)
@@ -530,23 +539,23 @@ TMB_ROUTINE(0x10eae8, "UpdateBlimp__5Blimp", calls, none)
         const uint32_t pointOffset = call.reg(v0) << 4;
         f[20] = 0;
         const uint32_t blimp = self + pointOffset;
-        f[2] = as<HierCsPool>(call.reg(v1))->positionX;
+        blimpX = as<HierCsPool>(call.reg(v1))->positionX;
         // type: blimp Blimp
         pathPointY = as<Blimp>(blimp)->pathPointY;
         f[0] = pathPointY;
-        f[1] = as<Blimp>(blimp)->pathPointX;
-        f[13] = bozo::fsub(ctx, pathPointY, positionY);
+        pathX = as<Blimp>(blimp)->pathPointX;
+        deltaY = bozo::fsub(ctx, pathPointY, positionY);
         call.leave(v0, blimp);
     }
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[13], 0u));
-    f[12] = bozo::fsub(ctx, f[1], f[2]);
+    bozo::fcompare(ctx, bozo::ps2f::eq(deltaY, 0u));
+    f[12] = bozo::fsub(ctx, pathX, blimpX);
     if (bozo::fcond(ctx))
     {
         f[13] = 0x3c23d70au; // 0.01f
     }
      if (call.callGuest(8, kAtan2f, kAfterAtan2f)) return;
 afterAtan2f:
-    as<BlimpUpdateBlimpFrame>(call.sp())->targetHeading = f[0];
+    as<BlimpUpdateBlimpFrame>(call.sp())->targetHeading = pathHeading;
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle1, {argIn(a0, call.sp() + offsetof(BlimpUpdateBlimpFrame, targetHeading))})) return;
 afterBoundFAngle1:
     {
@@ -584,10 +593,10 @@ afterBoundFAngle2:
     afterSmoothEasyIn1:
         blimpCs = call.read<uint32_t>(self + 0x30);
         {
-            call.write<uint32_t>(self + 0x18, f[0]);
+            call.write<uint32_t>(self + 0x18, easedTurnRate);
              // type: a0 HierCsPool
             const uint32_t yaw2 = as<HierCsPool>(blimpCs)->yaw;
-            const uint32_t difference2 = bozo::fsub(ctx, yaw2, f[0]);
+            const uint32_t difference2 = bozo::fsub(ctx, yaw2, easedTurnRate);
             as<HierCsPool>(blimpCs)->yaw = difference2;
             f[1] = difference2;
         }
@@ -603,7 +612,7 @@ afterBoundFAngle2:
 afterSmoothEasyInAngle:
     blimpCs = call.read<uint32_t>(self + 0x30);
     // type: a0 HierCsPool
-    as<HierCsPool>(blimpCs)->yaw = f[0];
+    as<HierCsPool>(blimpCs)->yaw = easedYaw;
 boundAngle:
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle3, {argIn(a0, blimpCs + 0x68)})) return;
 afterBoundFAngle3:
@@ -628,7 +637,7 @@ afterMathfRotMatrixRPH:
         f[12] = call.read<uint32_t>(self + 0x24);
         if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn2)) return;
     afterSmoothEasyIn2:
-        call.write<uint32_t>(self + 0x24, f[0]);
+        call.write<uint32_t>(self + 0x24, easedSpeed);
     }
     else
     {
@@ -646,8 +655,8 @@ afterMathfRotMatrixRPH:
     afterDptofp:
         call.leave(at, 0x3f000000); // 0.5f
         f[1] = 0x3f000000u;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0x3f000000u));
-        call.write<uint32_t>(self + 0x24, f[0]);
+        bozo::fcompare(ctx, bozo::ps2f::lt(slowedSpeed, 0x3f000000u));
+        call.write<uint32_t>(self + 0x24, slowedSpeed);
         if (bozo::fcond(ctx))
         {
             call.write<uint32_t>(self + 0x24, 0x3f000000u);
@@ -680,7 +689,7 @@ afterMathfAddVector:
 afterMathfManhatDist:
     call.leave(at, 0x42c80000); // 100.0f
     f[1] = 0x42c80000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0x42c80000u));
+    bozo::fcompare(ctx, bozo::ps2f::lt(pointDistance, 0x42c80000u));
     if (bozo::fcond(ctx))
     {
         {
@@ -759,6 +768,12 @@ TMB_ROUTINE(0x10ee18, "UpdateDeath__5Blimp", calls, none)
     uint32_t blimpSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &heightOverGround = f[0]; // f0, role 1
+    uint32_t &easedSpeed = f[0]; // f0, role 2
+    uint32_t &burstOffsetY = f[0]; // f0, role 12
+    uint32_t &burstOffsetZ = f[0]; // f0, role 13
+    uint32_t &blastSize = f[0]; // f0, role 16
+    uint32_t &carDistance = f[0]; // f0, role 19,21
     switch (call.from)
     {
     case 0:
@@ -838,7 +853,7 @@ TMB_ROUTINE(0x10ee18, "UpdateDeath__5Blimp", calls, none)
 afterHdHatTest:
     call.leave(at, 0x42c80000); // 100.0f
     f[1] = 0x42c80000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(0x42c80000u, f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(0x42c80000u, heightOverGround));
     call.leave(a1, 0x17);
     if (bozo::fcond(ctx))
     {
@@ -851,7 +866,7 @@ afterHdHatTest:
         cs12 = as<Blimp>(blimpSaved)->cs;
         call.leave(a0, cs12);
         {
-            as<Blimp>(blimpSaved)->speed = f[0];
+            as<Blimp>(blimpSaved)->speed = easedSpeed;
             const uint32_t c0_002 = 0x3b03126fu; // 0.002f
              // type: a0 HierCsPool
             const uint32_t pitch = as<HierCsPool>(cs12)->pitch;
@@ -943,7 +958,7 @@ afterHdHatTest:
             {
                 f[12] = 0xc2200000u;
                 f[13] = 0x42480000u;
-                as<FVector>(fVector)->y = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+                as<FVector>(fVector)->y = std::bit_cast<float>(static_cast<uint32_t>(burstOffsetY));
                 call.leave(at, 0x42480000);
             }
             if (call.callGuest(8, kMathfRandf, kAfterMathfRandf2)) return;
@@ -951,7 +966,7 @@ afterHdHatTest:
             {
                 const uint32_t cs5 = as<Blimp>(blimpSaved)->cs;
                 const uint64_t vector2 = scratchVector.full();
-                as<FVector>(fVector)->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+                as<FVector>(fVector)->z = std::bit_cast<float>(static_cast<uint32_t>(burstOffsetZ));
                 const uint64_t out2 = scratchVector.full();
                 const uint32_t cs5Plus32 = cs5 + 0x20;
                 if (call.callGuest(8, kTransform1da298, kAfterTransform2, {argIn(a0, cs5Plus32), argIn64(a1, vector2), argIn64(a2, out2)})) return;
@@ -973,7 +988,7 @@ afterHdHatTest:
              if (call.callGuest(8, kMathfRandf, kAfterMathfRandf3)) return;
         afterMathfRandf3:
             f[13] = 0;
-            f[12] = f[0];
+            f[12] = blastSize;
             if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx1, {argIn64(a0, scratchVector.full()), argIn(a1, 0x17), argIn(a2, 0)})) return;
         afterParticleCreateFx1:
             {
@@ -1023,7 +1038,7 @@ afterHdHatTest:
                 }
                 if (call.callGuest(8, kMathfManhatDist2D, kAfterMathfManhatDist2D1)) return;
             afterMathfManhatDist2D1:
-                bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
+                bozo::fcompare(ctx, bozo::ps2f::lt(carDistance, f[20]));
                 if (!bozo::fcond(ctx))
                 {
                     carIndex = index + 1;
@@ -1080,7 +1095,7 @@ afterHdHatTest:
             }
             if (call.callGuest(8, kMathfManhatDist2D, kAfterMathfManhatDist2D2)) return;
         afterMathfManhatDist2D2:
-            bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
+            bozo::fcompare(ctx, bozo::ps2f::lt(carDistance, f[20]));
             if (!bozo::fcond(ctx))
             {
                 carIndex = index + 1;

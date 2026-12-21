@@ -1075,6 +1075,7 @@ TMB_ROUTINE(0x12bc00, "highwayFodderSetHeadlights__7Vehicle", calls, none)
     const RegVar thisVehicle{call, s0}; // s0, role 1
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &timeOfDay = f[0]; // f0, role 6
     uint32_t &currentHour = f[1]; // f1
     const auto close = [&] { call.close64(0x20, {{ra, 0x10}, {s0, 0}}); };
     // hierSetSwitch(switch in a0, child), by a tail jump.
@@ -1123,7 +1124,7 @@ TMB_ROUTINE(0x12bc00, "highwayFodderSetHeadlights__7Vehicle", calls, none)
         const uint32_t light = as<Vehicle>(vehicle)->headlightSwitch;
         // type: light hierswitch
         call.leave(v1, light);
-        currentHour = f[0];
+        currentHour = timeOfDay;
         if (light == 0)
             return close();
         if (!before(kEight) && !after(kEighteen))

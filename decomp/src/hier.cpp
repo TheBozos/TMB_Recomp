@@ -574,9 +574,10 @@ TMB_ROUTINE(0x2020e4, "hierCacheForAsm", leaf, none)
     const RegVar scratchpadBase{call, v1}; // v1
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &farClip = f[12]; // f12, role 0
     vu0Mem = kVu0Mem;
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x2020ec))
-        tmb::decomp::lifted::st<uint32_t>(call, kVu0Mem, f[12]);
+        tmb::decomp::lifted::st<uint32_t>(call, kVu0Mem, farClip);
     tmb::decomp::lifted::ld128(call, (hierWorld + 0x20), &call.ctx->r[t1]);
     tmb::decomp::lifted::ld128(call, (hierWorld + 0x70), &call.ctx->r[t2]);
     tmb::decomp::lifted::ld128(call, (hierWorld + 0x80), &call.ctx->r[t3]);

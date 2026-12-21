@@ -687,6 +687,7 @@ TMB_ROUTINE(0x189948, "Update__12TimberDebris", calls, none)
     uint32_t timberDebrisSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &hatHeight = f[0]; // f0, role 14
     uint32_t &groundOffset = f[20]; // f20
     uint32_t &zero = f[21]; // f21
     switch (call.from)
@@ -853,7 +854,7 @@ afterMathfScaleVector2:
 afterMathfAddVector:
     if (call.callGuest(8, kTestHAT, kAfterTestHAT2, {argIn64(a0, thisDebris.full()), argIn64(a1, testPoint.full()), argIn64(a2, groundNormalAt.full())})) return;
 afterTestHAT2:
-    bozo::fcompare(ctx, bozo::ps2f::le(f[0], zero));
+    bozo::fcompare(ctx, bozo::ps2f::le(hatHeight, zero));
     if (bozo::fcond(ctx))
     {
         {

@@ -161,6 +161,10 @@ TMB_ROUTINE(0x1d51e0, "hierTraverseAsm", calls, none)
     const RegVar parentContext{call, s7}; // s7
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &objectRadius = f[0]; // f0, role 8,18
+    uint32_t &nearOffset = f[9]; // f9, role 26
+    uint32_t &rangeSpan = f[10]; // f10, role 26
+    uint32_t &rangeFraction = f[10]; // f10, role 27
     uint32_t &rangeNear = f[1]; // f1
     uint32_t &rangeFar = f[2]; // f2
     uint32_t &fullFade = f[5]; // f5
@@ -731,13 +735,13 @@ addVu1Obj:
     if (wide(vu0BlockOn) != 0)
     {
         {
-            f[0] = std::bit_cast<uint32_t>(as<hierobject>(currentNode)->radius);
+            objectRadius = std::bit_cast<uint32_t>(as<hierobject>(currentNode)->radius);
             rangeNear = 0x457a0000u;
             const uint32_t t5Value2 = call.read<uint32_t>(hierScratchpad + 0x60);
             call.leave(t4, 0x457a0000);
             call.leave(t5, t5Value2);
         }
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0x457a0000u));
+        bozo::fcompare(ctx, bozo::ps2f::lt(objectRadius, 0x457a0000u));
         if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5578))
             ctx->vi[14] = (ctx->vi[0] + 0u) & 0xFFFFu;
         if (!bozo::fcond(ctx))
@@ -872,13 +876,13 @@ texturesQueued:
     if (vu0Block.full() != 0)
     {
         {
-            f[0] = std::bit_cast<uint32_t>(as<hierobject>(currentNode)->radius);
+            objectRadius = std::bit_cast<uint32_t>(as<hierobject>(currentNode)->radius);
             rangeNear = 0x457a0000u;
             const uint32_t t5Value4 = call.read<uint32_t>(scratchpadBase + 0x60);
             call.leave(t4, 0x457a0000);
             call.leave(t5, t5Value4);
         }
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0x457a0000u));
+        bozo::fcompare(ctx, bozo::ps2f::lt(objectRadius, 0x457a0000u));
         if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d56b0))
             ctx->vi[14] = (ctx->vi[0] + 0u) & 0xFFFFu;
         if (!bozo::fcond(ctx))
@@ -1076,13 +1080,13 @@ lodLoop:
         bozo::fcompare(ctx, bozo::ps2f::le(f[0], rangeNear));
         call.leave(v0, static_cast<int64_t>(call.reg64(t3)) < static_cast<int64_t>(call.reg64(t1)));
         if (bozo::fcond(ctx)) { if (call.checkpoint(32, kNextNode)) { return; } goto nextNode; }
-        f[9] = bozo::fsub(ctx, f[0], rangeNear);
+        nearOffset = bozo::fsub(ctx, f[0], rangeNear);
         call.leave(a3, call.reg(t6) + 0x18);
-        f[10] = bozo::fsub(ctx, rangeFar, rangeNear);
+        rangeSpan = bozo::fsub(ctx, rangeFar, rangeNear);
         call.leave(t7, call.reg(t6) + 0x18);
-        f[10] = bozo::fdiv(ctx, f[9], f[10]);
+        rangeFraction = bozo::fdiv(ctx, nearOffset, rangeSpan);
         call.leave(a2, 1);
-        nodeFade = bozo::fsub(ctx, fullFade, f[10]);
+        nodeFade = bozo::fsub(ctx, fullFade, rangeFraction);
         bozo::fcompare(ctx, bozo::ps2f::le(nodeFade, f[4]));
         if (call.reg64(v0) == 0) { if (call.checkpoint(32, kNextNode)) { return; } goto nextNode; }
         stackFrame = stackFrame + 0x30;

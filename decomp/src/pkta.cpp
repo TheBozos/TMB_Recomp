@@ -60,6 +60,7 @@ TMB_ROUTINE(0x1eaf84, "pktLinkAlphaObjAsm", leaf, none)
     const RegVar writeCursor{call, t4}; // t4
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &scaledDepth = f[4]; // f4, role 2
     uint32_t &depth = f[3]; // f3
     [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
     switch (call.from)
@@ -104,8 +105,8 @@ TMB_ROUTINE(0x1eaf84, "pktLinkAlphaObjAsm", leaf, none)
         {
             f[4] = bucketScale;
             const uint32_t nextTag = kTagNext;
-            f[4] = bozo::fmul(ctx, f[4], depth);
-            f[2] = bozo::ps2f::toInt(f[4]);
+            scaledDepth = bozo::fmul(ctx, f[4], depth);
+            f[2] = bozo::ps2f::toInt(scaledDepth);
             const uint32_t bucketIndex = f[2];
             const uint32_t bucketPlus1 = bucketIndex + 1;
             call.leave(t2, nextTag);

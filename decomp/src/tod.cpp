@@ -427,21 +427,25 @@ TMB_ROUTINE(0x1f6bf8, "todCalculateValue__Fiff", calls, f0)
     constexpr uint32_t kSteps = 0x40b00000u, kOne = 0x3f800000u; // 5.5, 1
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &stepValue = f[0]; // f0, role 1
+    uint32_t &cosine = f[0]; // f0, role 3
+    uint32_t &startValue = f[12]; // f12, role 0
+    uint32_t &endValue = f[13]; // f13, role 0
     uint32_t &fromValue = f[21]; // f21
     if (call.from == 0)
     {
-        f[0] = bozo::ps2f::fromInt(call.reg(a0));
+        stepValue = bozo::ps2f::fromInt(call.reg(a0));
         f[1] = kSteps;
         call.open64(0x20, {{ra, 0}});
         call.leave(at, kOne);
         {
             const uint32_t one = kOne;
             as<TodCalculateValueFrame>(call.sp())->savedF21 = f[21];
-            const uint32_t quotient = bozo::fdiv(ctx, f[0], f[1]);
-            const uint32_t f21Value = f[12];
+            const uint32_t quotient = bozo::fdiv(ctx, stepValue, f[1]);
+            const uint32_t f21Value = startValue;
             const uint32_t f12Value = call.read<uint32_t>(drw_kTodHalfPi);
             as<TodCalculateValueFrame>(call.sp())->savedF20 = f[20];
-            const uint32_t f20Value = f[13];
+            const uint32_t f20Value = endValue;
             const uint32_t difference = bozo::fsub(ctx, quotient, one);
             const uint32_t product = bozo::fmul(ctx, difference, f12Value);
             f[0] = difference;
@@ -457,7 +461,7 @@ TMB_ROUTINE(0x1f6bf8, "todCalculateValue__Fiff", calls, f0)
         return;
     {
         const uint32_t difference2 = bozo::fsub(ctx, f[20], fromValue);
-        const uint32_t product2 = bozo::fmul(ctx, f[0], difference2);
+        const uint32_t product2 = bozo::fmul(ctx, cosine, difference2);
         const uint32_t savedF20 = as<TodCalculateValueFrame>(call.sp())->savedF20;
         const uint32_t sum = bozo::fadd(ctx, fromValue, product2);
         const uint32_t savedF21 = as<TodCalculateValueFrame>(call.sp())->savedF21;
@@ -859,6 +863,7 @@ TMB_ROUTINE(0x1f6c60, "todInit__Fv", calls, none)
     uint32_t infoFieldsAt = todInfoFields; // what s4 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &todValue = f[0]; // f0, role 2,3,4,6,7,8,9,10,11,12,13,14
     uint32_t &fromValue = f[12]; // f12
     uint32_t &toValue = f[13]; // f13
     uint32_t &twenty = f[20]; // f20
@@ -982,7 +987,7 @@ nextInfo:
             const uint32_t todInfoPlus4 = infoTable + 4;
             const uint32_t entryField4At = entryOffset + todInfoPlus4;
             const uint64_t step = infoSlot.full();
-            element<&GameData::todInfo>(entryField4At) = f[0];
+            element<&GameData::todInfo>(entryField4At) = todValue;
             fromValue = ten;
             toValue = thirty;
             call.leave(v0, entryField4At);
@@ -995,7 +1000,7 @@ nextInfo:
         {
             const uint32_t infoEntry2 = infoTable + entryOffset;
             const uint64_t step4 = infoSlot.full();
-            element<&GameData::todInfo>(infoEntry2 + 0x8) = f[0];
+            element<&GameData::todInfo>(infoEntry2 + 0x8) = todValue;
             fromValue = ten;
             toValue = thirty;
             call.leave(v0, infoEntry2);
@@ -1006,7 +1011,7 @@ nextInfo:
             const uint32_t infoEntry3 = infoTable + entryOffset;
             todInfo = 0x453b8000u; // 3000.0f
             f[1] = todInfo;
-            element<&GameData::todInfo>(infoEntry3 + 0xc) = f[0];
+            element<&GameData::todInfo>(infoEntry3 + 0xc) = todValue;
             element<&GameData::todInfo>(infoEntry3 + 0x10) = todInfo;
             f[0] = 0x437f0000u;
             const uint64_t step5 = infoSlot.full();
@@ -1024,7 +1029,7 @@ nextInfo:
         {
             const uint32_t infoEntry4 = infoTable + entryOffset;
             const uint64_t step6 = infoSlot.full();
-            element<&GameData::todInfo>(infoEntry4 + 0x20) = f[0];
+            element<&GameData::todInfo>(infoEntry4 + 0x20) = todValue;
             fromValue = twenty;
             toValue = fifty;
             call.leave(v0, infoEntry4);
@@ -1034,7 +1039,7 @@ nextInfo:
         {
             const uint32_t infoEntry5 = infoTable + entryOffset;
             const uint64_t step7 = infoSlot.full();
-            element<&GameData::todInfo>(infoEntry5 + 0x24) = f[0];
+            element<&GameData::todInfo>(infoEntry5 + 0x24) = todValue;
             fromValue = twenty;
             toValue = fifty;
             call.leave(v0, infoEntry5);
@@ -1044,7 +1049,7 @@ nextInfo:
         {
             const uint32_t infoEntry6 = infoTable + entryOffset;
             const uint64_t step8 = infoSlot.full();
-            element<&GameData::todInfo>(infoEntry6 + 0x28) = f[0];
+            element<&GameData::todInfo>(infoEntry6 + 0x28) = todValue;
             fromValue = twenty;
             toValue = ninety;
             call.leave(v0, infoEntry6);
@@ -1054,7 +1059,7 @@ nextInfo:
         {
             const uint32_t infoEntry7 = infoTable + entryOffset;
             const uint64_t step9 = infoSlot.full();
-            element<&GameData::todInfo>(infoEntry7 + 0x2c) = f[0];
+            element<&GameData::todInfo>(infoEntry7 + 0x2c) = todValue;
             fromValue = twenty;
             toValue = ninety;
             call.leave(v0, infoEntry7);
@@ -1064,7 +1069,7 @@ nextInfo:
         {
             const uint32_t infoEntry8 = infoTable + entryOffset;
             const uint64_t step10 = infoSlot.full();
-            element<&GameData::todInfo>(infoEntry8 + 0x30) = f[0];
+            element<&GameData::todInfo>(infoEntry8 + 0x30) = todValue;
             fromValue = twenty;
             toValue = ninety;
             call.leave(v0, infoEntry8);
@@ -1074,7 +1079,7 @@ nextInfo:
         {
             const uint32_t infoEntry9 = infoTable + entryOffset;
             const uint64_t step11 = infoSlot.full();
-            element<&GameData::todInfo>(infoEntry9 + 0x34) = f[0];
+            element<&GameData::todInfo>(infoEntry9 + 0x34) = todValue;
             element<&GameData::todInfo>(infoEntry9 + 0x38) = 0;
             fromValue = seventy;
             toValue = seventy;
@@ -1086,7 +1091,7 @@ nextInfo:
         {
             const uint32_t infoEntry10 = infoTable + entryOffset;
             const uint64_t step2 = infoSlot.full();
-            element<&GameData::todInfo>(infoEntry10 + 0x40) = f[0];
+            element<&GameData::todInfo>(infoEntry10 + 0x40) = todValue;
             fromValue = seventy;
             toValue = twoHundred;
             call.leave(v0, infoEntry10);
@@ -1096,7 +1101,7 @@ nextInfo:
         {
             const uint32_t infoEntry11 = infoTable + entryOffset;
             const uint64_t step3 = infoSlot.full();
-            element<&GameData::todInfo>(infoEntry11 + 0x44) = f[0];
+            element<&GameData::todInfo>(infoEntry11 + 0x44) = todValue;
             fromValue = seventy;
             toValue = twoHundred;
             const uint32_t nextStep = infoSlot + 1;
@@ -1108,7 +1113,7 @@ nextInfo:
     afterTodCalculateValue12:
         {
             const uint32_t infoEntry12 = infoTable + entryOffset;
-            element<&GameData::todInfo>(infoEntry12 + 0x48) = f[0];
+            element<&GameData::todInfo>(infoEntry12 + 0x48) = todValue;
             element<&GameData::todInfo>(infoEntry12 + 0x4c) = twenty;
             element<&GameData::todInfo>(infoEntry12 + 0x50) = oneTwentyEight;
             element<&GameData::todInfo>(infoEntry12 + 0x54) = oneTwentyEight;
@@ -2231,6 +2236,9 @@ TMB_ROUTINE(0x1f7088, "todUpdate__Fi", calls, none)
     uint32_t viewportSaved = call.reg(fp); // what fp holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &rawHour = f[2]; // f2, role 7
+    uint32_t &timeOfDay = f[2]; // f2, role 8
+    uint32_t &entryHour = f[3]; // f3, role 8
     uint32_t &skyBlend = f[20]; // f20, role 4,5
     uint32_t &blend = f[22]; // f22
     uint32_t &one = f[23]; // f23
@@ -2390,22 +2398,22 @@ advance:
             const uint32_t sum = bozo::fadd(ctx, hour, quotient2);
             f[0] = quotient2;
             f[1] = 0x42700000u;
-            f[2] = sum;
+            rawHour = sum;
             f[3] = c24;
         }
         call.leave(at, 0x41c00000);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(c24, f[2]));
-    sdata->hour = f[2];
+    bozo::fcompare(ctx, bozo::ps2f::lt(c24, rawHour));
+    sdata->hour = rawHour;
     if (bozo::fcond(ctx))
     {
-        hour2 = bozo::fsub(ctx, f[2], c24);
-        f[2] = hour2;
+        hour2 = bozo::fsub(ctx, rawHour, c24);
+        timeOfDay = hour2;
         sdata->hour = hour2;
     }
     {
         {
-            const uint32_t product = bozo::fmul(ctx, f[2], 0x3f000000u);
+            const uint32_t product = bozo::fmul(ctx, timeOfDay, 0x3f000000u);
             const uint32_t asInt = bozo::ps2f::toInt(product);
             slotIndex = asInt;
             f[0] = product;
@@ -2420,7 +2428,7 @@ advance:
     }
     if (wide(nextSlotInRange) == 0)
         call.leave64(v1, 0);
-    sdata->todTimeOfDay = f[2];
+    sdata->todTimeOfDay = timeOfDay;
     if (call.reg64(v1) == 0)
     {
         todInfoHigh = 0x4d0000;
@@ -2434,7 +2442,7 @@ advance:
         // todInfo;
         const uint32_t todInfo14 = nextSlotOffset + sym::todInfo.address;
         // type: todInfo14 TodInfo14
-        f[3] = as<TodInfo14>(todInfo14)->hour;
+        entryHour = as<TodInfo14>(todInfo14)->hour;
         toInfoOffset = nextSlotOffset;
         toSlotOffset = toInfoOffset;
         todInfoHigh = 0x4d0000;
@@ -2451,10 +2459,10 @@ advance:
         const uint32_t ambientBlueBase = todInfoBase + 0xc;
         const uint32_t todInfo1418 = toSlotOffset + ambientRedBase;
         // type: todInfo1418 TodInfo14 0x4
-        difference32 = bozo::fsub(ctx, f[2], hour3);
+        difference32 = bozo::fsub(ctx, timeOfDay, hour3);
         const uint32_t todInfo1425 = toSlotOffset + ambientGreenBase;
         // type: todInfo1425 TodInfo14 0x8
-        difference33 = bozo::fsub(ctx, f[3], hour3);
+        difference33 = bozo::fsub(ctx, entryHour, hour3);
         const uint32_t todInfo1437 = toSlotOffset + ambientBlueBase;
         // type: todInfo1437 TodInfo14 0xc
         const uint32_t todInfo1468 = slotOffset + ambientRedBase;

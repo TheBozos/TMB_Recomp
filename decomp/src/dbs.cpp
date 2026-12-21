@@ -185,6 +185,7 @@ TMB_ROUTINE(0x1c01d0, "dbsPush__FPP9_hierheadP8_fvectorUiPA3_fP17_animCharInstan
     const RegVar positionIn{call, t2}; // t2, role 1
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &positionWord = f[0]; // f0, role 1
     if (call.from != kCopied)
     {
         const uint32_t depth = sdata->dbsStackIdx;
@@ -200,8 +201,8 @@ TMB_ROUTINE(0x1c01d0, "dbsPush__FPP9_hierheadP8_fvectorUiPA3_fP17_animCharInstan
         call.leave(v0, entry);
         for (uint32_t i = 0; i < 3; ++i)
         {
-            f[0] = call.read<uint32_t>(position + 4 * i);
-            call.write<uint32_t>(entry + 4 * i, f[0]);
+            positionWord = call.read<uint32_t>(position + 4 * i);
+            call.write<uint32_t>(entry + 4 * i, positionWord);
         }
         as<DbsStack>(entry)->nodes = nodesArg;
         as<DbsStack>(entry)->nodeCount = countArg;
@@ -1109,6 +1110,16 @@ TMB_ROUTINE(0x1c0300, "dbsTraverse__FPP9_hierheadPFP9_hierheadP8_fvectorPA3_f_vP
     uint32_t hierLink = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &translateX = f[0]; // f0, role 12
+    uint32_t &channelAngle0 = f[0]; // f0, role 18
+    uint32_t &channelAngle1 = f[0]; // f0, role 19
+    uint32_t &channelAngle2 = f[0]; // f0, role 20
+    uint32_t &channelTransX = f[0]; // f0, role 21
+    uint32_t &channelTransY = f[0]; // f0, role 22
+    uint32_t &channelTransZ = f[0]; // f0, role 23
+    uint32_t &nodeAngle1 = f[0]; // f0, role 24
+    uint32_t &nodeAngle0 = f[1]; // f1, role 17
+    uint32_t &nodeAngle2 = f[1]; // f1, role 18
     [[maybe_unused]] uint8_t *const rdram = call.ram;
     [[maybe_unused]] Runtime *const rt = call.rt;
     const auto finish = [&] { call.close64(0x1e0, {{s2, 0x160}, {s0, 0x140}, {s5, 0x190}, {s1, 0x150}, {fp, 0x1c0}, {s7, 0x1b0}, {s6, 0x1a0}, {s4, 0x180}, {s3, 0x170}, {ra, 0x1d0}}); };
@@ -1641,14 +1652,14 @@ afterVisit4:
     call.leave(a0, hierNode + 0x20);
     goto push;
 opcode4:
-    f[0] = std::bit_cast<uint32_t>(as<hierrotate>(hierLink)->translationX);
+    translateX = std::bit_cast<uint32_t>(as<hierrotate>(hierLink)->translationX);
     call.move(a0, s4);
     positionX2 = as<DbsTraverseFrame>(call.sp())->positionX;
     call.move(a1, s6);
     positionY2 = as<DbsTraverseFrame>(call.sp())->positionY;
     call.move(a2, sp);
     {
-        const uint32_t sum4 = bozo::fadd(ctx, positionX2, f[0]);
+        const uint32_t sum4 = bozo::fadd(ctx, positionX2, translateX);
         const uint32_t positionZ2 = as<DbsTraverseFrame>(call.sp())->positionZ;
         as<DbsTraverseFrame>(call.sp())->offsetX = sum4;
         const uint32_t f0Value4 = std::bit_cast<uint32_t>(as<hierrotate>(hierLink)->translationY);
@@ -1725,8 +1736,8 @@ opcode17:
         const uint32_t channelValues = as<animCharInstance>(call.reg(a0) - 0x4)->channelValues;
         const uint32_t channelOffset = static_cast<uint32_t>(angleChannel0) << 2;
         const uint32_t animchannel2 = channelOffset + channelValues;
-        f[0] = std::bit_cast<uint32_t>(as<animchannel>(animchannel2)->value);
-        as<animtransform>(hierNode)->angle0 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+        channelAngle0 = std::bit_cast<uint32_t>(as<animchannel>(animchannel2)->value);
+        as<animtransform>(hierNode)->angle0 = std::bit_cast<float>(static_cast<uint32_t>(channelAngle0));
         call.leave(v0, channelValues);
     }
     angleChannel1 = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(hierNode)->angleChannel1)));
@@ -1737,8 +1748,8 @@ opcode17:
         {
             const uint32_t channelValues2 = as<animCharInstance>(call.reg(a0) - 0x4)->channelValues;
             const uint32_t animchannel3 = channelByteOffset + channelValues2;
-            f[0] = std::bit_cast<uint32_t>(as<animchannel>(animchannel3)->value);
-            as<animtransform>(hierNode)->angle1 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+            channelAngle1 = std::bit_cast<uint32_t>(as<animchannel>(animchannel3)->value);
+            as<animtransform>(hierNode)->angle1 = std::bit_cast<float>(static_cast<uint32_t>(channelAngle1));
             call.leave(v0, channelValues2);
         }
     }
@@ -1750,8 +1761,8 @@ opcode17:
         {
             const uint32_t channelValues3 = as<animCharInstance>(call.reg(a0) - 0x4)->channelValues;
             const uint32_t animchannel4 = channelByteOffset + channelValues3;
-            f[0] = std::bit_cast<uint32_t>(as<animchannel>(animchannel4)->value);
-            as<animtransform>(hierNode)->angle2 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+            channelAngle2 = std::bit_cast<uint32_t>(as<animchannel>(animchannel4)->value);
+            as<animtransform>(hierNode)->angle2 = std::bit_cast<float>(static_cast<uint32_t>(channelAngle2));
             call.leave(v0, channelValues3);
         }
     }
@@ -1763,8 +1774,8 @@ opcode17:
         {
             const uint32_t channelValues4 = as<animCharInstance>(call.reg(a0) - 0x4)->channelValues;
             const uint32_t animchannel5 = channelByteOffset + channelValues4;
-            f[0] = std::bit_cast<uint32_t>(as<animchannel>(animchannel5)->value);
-            as<animtransform>(hierNode)->translationX = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+            channelTransX = std::bit_cast<uint32_t>(as<animchannel>(animchannel5)->value);
+            as<animtransform>(hierNode)->translationX = std::bit_cast<float>(static_cast<uint32_t>(channelTransX));
             call.leave(v0, channelValues4);
         }
     }
@@ -1776,8 +1787,8 @@ opcode17:
         {
             const uint32_t channelValues5 = as<animCharInstance>(call.reg(a0) - 0x4)->channelValues;
             const uint32_t animchannel6 = channelByteOffset + channelValues5;
-            f[0] = std::bit_cast<uint32_t>(as<animchannel>(animchannel6)->value);
-            as<animtransform>(hierNode)->translationY = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+            channelTransY = std::bit_cast<uint32_t>(as<animchannel>(animchannel6)->value);
+            as<animtransform>(hierNode)->translationY = std::bit_cast<float>(static_cast<uint32_t>(channelTransY));
             call.leave(v0, channelValues5);
         }
     }
@@ -1789,23 +1800,23 @@ opcode17:
         {
             const uint32_t channelValues6 = as<animCharInstance>(call.reg(a0) - 0x4)->channelValues;
             const uint32_t animchannel7 = channelByteOffset + channelValues6;
-            f[0] = std::bit_cast<uint32_t>(as<animchannel>(animchannel7)->value);
-            as<animtransform>(hierNode)->translationZ = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+            channelTransZ = std::bit_cast<uint32_t>(as<animchannel>(animchannel7)->value);
+            as<animtransform>(hierNode)->translationZ = std::bit_cast<float>(static_cast<uint32_t>(channelTransZ));
             call.leave(v0, channelValues6);
             call.leave(v1, animchannel7);
         }
     }
-    f[1] = std::bit_cast<uint32_t>(as<animtransform>(hierNode)->angle0);
+    nodeAngle0 = std::bit_cast<uint32_t>(as<animtransform>(hierNode)->angle0);
     call.move(a0, s3);
     call.leave(a1, as<DbsTraverseFrame>(call.sp())->anglesPtr);
-    anglePitch2 = f[1] ^ 0x80000000;
+    anglePitch2 = nodeAngle0 ^ 0x80000000;
     as<DbsTraverseFrame>(call.sp())->anglePitch = anglePitch2;
-    f[0] = std::bit_cast<uint32_t>(as<animtransform>(hierNode)->angle1);
-    angleRoll = f[0] ^ 0x80000000;
+    nodeAngle1 = std::bit_cast<uint32_t>(as<animtransform>(hierNode)->angle1);
+    angleRoll = nodeAngle1 ^ 0x80000000;
     f[0] = angleRoll;
     as<DbsTraverseFrame>(call.sp())->angleRoll = angleRoll;
-    f[1] = std::bit_cast<uint32_t>(as<animtransform>(hierNode)->angle2);
-    angleHeading = f[1] ^ 0x80000000;
+    nodeAngle2 = std::bit_cast<uint32_t>(as<animtransform>(hierNode)->angle2);
+    angleHeading = nodeAngle2 ^ 0x80000000;
     f[1] = angleHeading;
     as<DbsTraverseFrame>(call.sp())->angleHeading = angleHeading;
     if (call.callGuest(8, kMathfRotMatrixPRH, kAfterMathfRotMatrixPRH)) return;

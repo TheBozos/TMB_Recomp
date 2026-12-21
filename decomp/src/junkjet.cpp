@@ -353,6 +353,15 @@ TMB_ROUTINE(0x143310, "UpdateJet__7JunkJet", calls, none)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &waypointY = f[0]; // f0, role 3
+    uint32_t &targetHeading = f[0]; // f0, role 4
+    uint32_t &easedYaw = f[0]; // f0, role 8
+    uint32_t &easedRoll = f[0]; // f0, role 10
+    uint32_t &easedSpeed = f[0]; // f0, role 12
+    uint32_t &waypointDistance = f[0]; // f0, role 15
+    uint32_t &waypointX = f[1]; // f1, role 3
+    uint32_t &jetX = f[2]; // f2, role 3
+    uint32_t &deltaY = f[13]; // f13, role 3
     uint32_t &easeFactor = f[15]; // f15
     switch (call.from)
     {
@@ -442,21 +451,21 @@ TMB_ROUTINE(0x143310, "UpdateJet__7JunkJet", calls, none)
         const uint32_t vectorOffset = call.reg(v0) << 4;
         f[20] = 0;
         const uint32_t fVector = self + vectorOffset;
-        f[2] = as<HierCsPool>(call.reg(a1))->positionX;
-        f[0] = std::bit_cast<uint32_t>(as<FVector>(fVector + 0x80)->y);
-        f[1] = std::bit_cast<uint32_t>(as<FVector>(fVector + 0x80)->x);
-        f[13] = bozo::fsub(ctx, f[0], positionY);
+        jetX = as<HierCsPool>(call.reg(a1))->positionX;
+        waypointY = std::bit_cast<uint32_t>(as<FVector>(fVector + 0x80)->y);
+        waypointX = std::bit_cast<uint32_t>(as<FVector>(fVector + 0x80)->x);
+        deltaY = bozo::fsub(ctx, waypointY, positionY);
         call.leave(v0, fVector);
     }
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[13], 0u));
-    f[12] = bozo::fsub(ctx, f[1], f[2]);
+    bozo::fcompare(ctx, bozo::ps2f::eq(deltaY, 0u));
+    f[12] = bozo::fsub(ctx, waypointX, jetX);
     if (bozo::fcond(ctx))
     {
         f[13] = 0x3c23d70au; // 0.01f
     }
      if (call.callGuest(8, kAtan2f, kAfterAtan2f)) return;
 afterAtan2f:
-    as<JunkJetUpdateJetFrame>(call.sp())->heading = f[0];
+    as<JunkJetUpdateJetFrame>(call.sp())->heading = targetHeading;
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle1, {argIn(a0, call.sp() + offsetof(JunkJetUpdateJetFrame, heading))})) return;
 afterBoundFAngle1:
     {
@@ -486,7 +495,7 @@ afterSmoothEasyInAngle:
     call.leave(v0, cs14);
     c0_174533 = 0x3e32b8c3u; // 0.174533f
     f[1] = c0_174533;
-    as<HierCsPool>(cs14)->yaw = f[0];
+    as<HierCsPool>(cs14)->yaw = easedYaw;
     turn2 = as<JunkJetUpdateJetFrame>(call.sp())->turn;
     f[0] = turn2;
     bozo::fcompare(ctx, bozo::ps2f::lt(c0_174533, turn2));
@@ -504,7 +513,7 @@ roll:
 afterSmoothEasyIn1:
     {
         const uint32_t cs3 = fieldAt<&JunkJet::cs>(self + 0x70);
-        as<HierCsPool>(cs3)->roll = f[0];
+        as<HierCsPool>(cs3)->roll = easedRoll;
         const uint32_t rotationAt = cs3 + offsetof(HierCsPool, rotation);
         const uint32_t matrixRow0At = cs3 + offsetof(HierCsPool, matrixRow0);
         if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH1, {argIn(a0, matrixRow0At), argIn(a1, rotationAt)})) return;
@@ -519,7 +528,7 @@ afterSmoothEasyIn2:
     {
         const uint32_t cs4 = fieldAt<&JunkJet::cs>(self + 0x70);
         const uint32_t vector3 = self + 0x20;
-        fieldAt<&JunkJet::jetSpeed>(self + 0x24) = f[0];
+        fieldAt<&JunkJet::jetSpeed>(self + 0x24) = easedSpeed;
         const uint64_t out = call.reg64(sp);
         const uint32_t cs4Plus32 = cs4 + 0x20;
         if (call.callGuest(8, kMulTransVec, kAfterMulTransVec, {argIn(a0, cs4Plus32), argIn(a1, vector3), argIn64(a2, out)})) return;
@@ -544,7 +553,7 @@ afterMathfAddVector:
 afterMathfManhatDist:
     call.leave(at, 0x43960000); // 300.0f
     f[1] = 0x43960000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0x43960000u));
+    bozo::fcompare(ctx, bozo::ps2f::lt(waypointDistance, 0x43960000u));
     jetSoundAt = self + 0x104;
     if (!bozo::fcond(ctx))
         goto sound;
@@ -669,6 +678,8 @@ TMB_ROUTINE(0x143588, "TakeHit__7JunkJetP8_fvectorii", calls, none)
     uint32_t junkJetSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &targetHeading = f[0]; // f0, role 3
+    uint32_t &absTurn = f[0]; // f0, role 7
     uint32_t &zero = f[20]; // f20
     switch (call.from)
     {
@@ -756,7 +767,7 @@ TMB_ROUTINE(0x143588, "TakeHit__7JunkJetP8_fvectorii", calls, none)
         }
          if (call.callGuest(8, kAtan2f, kAfterAtan2f)) return;
     afterAtan2f:
-        as<JunkJetTakeHitFrame>(call.sp())->heading = f[0];
+        as<JunkJetTakeHitFrame>(call.sp())->heading = targetHeading;
         if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle1, {argIn64(a0, call.reg64(sp) | 0x4ull)})) return;
     afterBoundFAngle1:
         {
@@ -778,8 +789,8 @@ TMB_ROUTINE(0x143588, "TakeHit__7JunkJetP8_fvectorii", calls, none)
         turn = as<JunkJetTakeHitFrame>(call.sp())->turn;
         c0_349066 = 0x3eb2b8c3u; // 0.349066f
         f[1] = c0_349066;
-        f[0] = turn & 0x7FFFFFFFu;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], c0_349066));
+        absTurn = turn & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(absTurn, c0_349066));
         call.leave(v0, 1);
         if (bozo::fcond(ctx))
         {
@@ -871,6 +882,15 @@ TMB_ROUTINE(0x143728, "UpdateDeath__7JunkJet", calls, none)
     uint32_t junkJetSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &targetHeading = f[0]; // f0, role 2
+    uint32_t &easedYaw = f[0]; // f0, role 4
+    uint32_t &crashDistance = f[0]; // f0, role 6
+    uint32_t &targetDive = f[0]; // f0, role 8
+    uint32_t &easedPitch = f[0]; // f0, role 10
+    uint32_t &easedRollSpeed = f[0]; // f0, role 11
+    uint32_t &easedVelocityY = f[0]; // f0, role 16
+    uint32_t &randomOffset = f[0]; // f0, role 21,22
+    uint32_t &jetHeight = f[1]; // f1, role 15
     uint32_t &zero = f[21]; // f21
     uint32_t &easeFactor = f[22]; // f22
     uint32_t &easeRate = f[23]; // f23
@@ -998,7 +1018,7 @@ TMB_ROUTINE(0x143728, "UpdateDeath__7JunkJet", calls, none)
      if (call.callGuest(8, kAtan2f, kAfterAtan2f1)) return;
 afterAtan2f1:
     easeRate = 0x3cf5c28fu; // 0.03f
-    as<JunkJetUpdateDeathFrame>(call.sp())->heading = f[0];
+    as<JunkJetUpdateDeathFrame>(call.sp())->heading = targetHeading;
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle1, {argIn(a0, call.sp() + offsetof(JunkJetUpdateDeathFrame, heading))})) return;
 afterBoundFAngle1:
     c0_001 = 0x3a83126fu; // 0.001f
@@ -1015,7 +1035,7 @@ afterSmoothEasyInAngle1:
     {
         const uint32_t cs = as<JunkJet>(junkJetSaved)->cs;
         const uint32_t origin = junkJetSaved + 0xe0;
-        call.write<uint32_t>(cs + 0x68, f[0]);
+        call.write<uint32_t>(cs + 0x68, easedYaw);
         const uint32_t csPlus16 = cs + 0x10;
         {
             const uint32_t f1Value = std::bit_cast<uint32_t>(as<FVector>(cs + 0x10)->z);
@@ -1029,7 +1049,7 @@ afterSmoothEasyInAngle1:
         if (call.callGuest(8, kMathfManhatDist, kAfterMathfManhatDist, {argIn(a0, origin), argIn(a1, csPlus16)})) return;
     }
 afterMathfManhatDist:
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[0], zero));
+    bozo::fcompare(ctx, bozo::ps2f::eq(crashDistance, zero));
     f[12] = f[20];
     if (bozo::fcond(ctx))
     {
@@ -1039,7 +1059,7 @@ afterMathfManhatDist:
     if (call.callGuest(8, kAtan2f, kAfterAtan2f2)) return;
 afterAtan2f2:
     jetVelocity = junkJetSaved + 0x20;
-    as<JunkJetUpdateDeathFrame>(call.sp())->diveAngle = f[0];
+    as<JunkJetUpdateDeathFrame>(call.sp())->diveAngle = targetDive;
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle2, {argIn(a0, call.sp() + offsetof(JunkJetUpdateDeathFrame, diveAngle))})) return;
 afterBoundFAngle2:
     cs21 = as<JunkJet>(junkJetSaved)->cs;
@@ -1057,19 +1077,19 @@ afterSmoothEasyInAngle2:
     f[13] = 0x3cd67750u; // 0.0261799f
     f[15] = easeFactor;
     // type: v0 HierCsPool
-    as<HierCsPool>(cs22)->pitch = f[0];
+    as<HierCsPool>(cs22)->pitch = easedPitch;
     f[12] = std::bit_cast<uint32_t>(as<JunkJet>(junkJetSaved)->rollSpeed);
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn1)) return;
 afterSmoothEasyIn1:
     {
         const uint32_t cs2 = as<JunkJet>(junkJetSaved)->cs;
-        as<JunkJet>(junkJetSaved)->rollSpeed = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+        as<JunkJet>(junkJetSaved)->rollSpeed = std::bit_cast<float>(static_cast<uint32_t>(easedRollSpeed));
         const uint32_t rotationAt = cs2 + offsetof(HierCsPool, rotation);
         const uint32_t matrixRow0At = cs2 + offsetof(HierCsPool, matrixRow0);
         {
              // type: cs2 HierCsPool
             const uint32_t roll = as<HierCsPool>(cs2)->roll;
-            const uint32_t sum = bozo::fadd(ctx, roll, f[0]);
+            const uint32_t sum = bozo::fadd(ctx, roll, easedRollSpeed);
             as<HierCsPool>(cs2)->roll = sum;
             f[1] = sum;
         }
@@ -1096,11 +1116,11 @@ afterMathfAddVector1:
         const uint32_t cs5 = as<JunkJet>(junkJetSaved)->cs;
         f[0] = 0x42480000u;
         // type: cs5 HierCsPool
-        f[1] = as<HierCsPool>(cs5)->positionZ;
+        jetHeight = as<HierCsPool>(cs5)->positionZ;
         call.leave(at, 0x42480000);
         call.leave(a0, cs5);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(0x42480000u, f[1]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(0x42480000u, jetHeight));
     f[14] = easeRate;
     if (!bozo::fcond(ctx))
         goto checkGround;
@@ -1110,7 +1130,7 @@ afterMathfAddVector1:
     f[15] = easeFactor;
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn2)) return;
 afterSmoothEasyIn2:
-    as<JunkJet>(junkJetSaved)->velocityY = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+    as<JunkJet>(junkJetSaved)->velocityY = std::bit_cast<float>(static_cast<uint32_t>(easedVelocityY));
     if (call.callGuest(8, kMathfRand, kAfterMathfRand, {argIn(a0, 1), argIn(a1, 7)})) return;
 afterMathfRand:
     call.leave(v1, 1);
@@ -1143,7 +1163,7 @@ afterMathfRandf1:
     {
         f[12] = 0xc2200000u;
         f[13] = 0x42200000u;
-        as<JunkJetUpdateDeathFrame>(call.sp())->workY = f[0];
+        as<JunkJetUpdateDeathFrame>(call.sp())->workY = randomOffset;
         call.leave(at, 0x42200000);
     }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf2)) return;
@@ -1151,7 +1171,7 @@ afterMathfRandf2:
     {
         const uint32_t cs6 = as<JunkJet>(junkJetSaved)->cs;
         const uint64_t vector3 = call.reg64(sp);
-        as<JunkJetUpdateDeathFrame>(call.sp())->workZ = f[0];
+        as<JunkJetUpdateDeathFrame>(call.sp())->workZ = randomOffset;
         const uint64_t out4 = call.reg64(sp);
         const uint32_t cs6Plus32 = cs6 + 0x20;
         if (call.callGuest(8, kMulTransVec, kAfterMulTransVec2, {argIn(a0, cs6Plus32), argIn64(a1, vector3), argIn64(a2, out4)})) return;
@@ -1430,6 +1450,7 @@ TMB_ROUTINE(0x143c38, "BlowCarsInJetCrash__Fv", calls, none)
     uint32_t index = carIndex; // what s4 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &carHeight = f[0]; // f0, role 3,13
     uint32_t &secondRangeSq = f[20]; // f20
     uint32_t &firstRangeSq = f[21]; // f21
     switch (call.from)
@@ -1543,13 +1564,13 @@ player:
         // type: playerVehicleAt TheGame 0x1b0000
         f[1] = 0xc1a00000u;
         const uint32_t playerVehicles = element<&TheGame::playerVehicles>(playerVehicleAt + 0x28b0);
-        f[0] = as<Vehicle>(playerVehicles)->positionWord8;
+        carHeight = as<Vehicle>(playerVehicles)->positionWord8;
         call.leave(at, 0xc1a00000u);
         call.leave(v0, playerVehicleAt);
         thisCar = playerVehicles;
         car = thisCar;
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0xc1a00000u));
+    bozo::fcompare(ctx, bozo::ps2f::lt(carHeight, 0xc1a00000u));
     carDelta = call.sp() + offsetof(BlowCarsInJetCrashFrame, differenceX);
     if (!bozo::fcond(ctx))
         goto nextPlayer;
@@ -1709,13 +1730,13 @@ aiCar:
         // type: aiVehicleAt TheGame 0x1b0000
         f[1] = 0xc1a00000u;
         const uint32_t aiVehicles = element<&TheGame::aiVehicles>(aiVehicleAt + 0x28c0);
-        f[0] = as<Vehicle>(aiVehicles)->positionWord8;
+        carHeight = as<Vehicle>(aiVehicles)->positionWord8;
         call.leave(at, 0xc1a00000u);
         call.leave(v0, aiVehicleAt);
         thisCar = aiVehicles;
         car = thisCar;
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0xc1a00000u));
+    bozo::fcompare(ctx, bozo::ps2f::lt(carHeight, 0xc1a00000u));
     carDelta = call.sp() + offsetof(BlowCarsInJetCrashFrame, differenceX);
     if (!bozo::fcond(ctx))
         goto nextAiCar;

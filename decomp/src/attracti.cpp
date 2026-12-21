@@ -555,6 +555,7 @@ TMB_ROUTINE(0x10a5c0, "attractiInitDefaultGroups__FP8GroupDat", calls, none)
     const RegVar groupData{call, s0}; // s0, role 1
     uint32_t attractGroup = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
+    uint32_t &defaultBeadRange = f[0]; // f0, role 3
     switch (call.from)
     {
     case 0:
@@ -581,9 +582,9 @@ TMB_ROUTINE(0x10a5c0, "attractiInitDefaultGroups__FP8GroupDat", calls, none)
         f[1] = depth;
         call.leave(v0, 1);
         call.leave(at, k300);
-        f[0] = k300;
+        defaultBeadRange = k300;
         as<AttractGroup>(groups)->depth = depth;
-        as<AttractGroup>(groups)->maxBeadRange = f[0];
+        as<AttractGroup>(groups)->maxBeadRange = defaultBeadRange;
         as<AttractGroup>(groups)->tailFlags[7] = 0;
         as<AttractGroup>(groups)->width = depth;
         for (uint32_t i = 0x188; i <= 0x18e; ++i)

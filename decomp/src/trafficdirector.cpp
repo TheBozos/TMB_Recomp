@@ -1269,6 +1269,8 @@ TMB_ROUTINE(0x18d3e0, "init__15HighwayDirectorP7HighwayP7Vehicleiif", calls, non
     uint32_t self = call.reg(s4); // what s4 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &directionLength = f[0]; // f0, role 3
+    uint32_t &density = f[12]; // f12, role 0
     const auto director = [&] { return self; };
     switch (call.from)
     {
@@ -1295,7 +1297,7 @@ TMB_ROUTINE(0x18d3e0, "init__15HighwayDirectorP7HighwayP7Vehicleiif", calls, non
         call.leave(s2, director() + 0x1c0);
         as<HighwayDirectorInitFrame>(call.sp())->savedF20 = f[20];
         call.move(a0, s2);
-        f[20] = f[12];
+        f[20] = density;
         directionVector = director() + 0x1d0;
         const uint32_t highway = highway2Saved;
         call.write<uint32_t>(director() + 0x8, countSaved);
@@ -1345,7 +1347,7 @@ TMB_ROUTINE(0x18d3e0, "init__15HighwayDirectorP7HighwayP7Vehicleiif", calls, non
         call.move(a1, s3);
         highwayWaypoints = as<Highway>(highway)->waypointCount;
         call.move(a0, s4);
-        call.write<uint32_t>(director() + 0x1dc, f[0]);
+        call.write<uint32_t>(director() + 0x1dc, directionLength);
         bozo::div(ctx->hi, ctx->lo, highwayWaypoints, lanes);
         if (lanes == 0)
         {
@@ -1355,7 +1357,7 @@ TMB_ROUTINE(0x18d3e0, "init__15HighwayDirectorP7HighwayP7Vehicleiif", calls, non
         lo2 = ctx->lo;
         call.leave64(v0, lo2);
         asFloat = bozo::ps2f::fromInt(static_cast<uint32_t>(lo2));
-        quotient = bozo::fdiv(ctx, asFloat, f[0]);
+        quotient = bozo::fdiv(ctx, asFloat, directionLength);
         f[1] = quotient;
         call.write<uint32_t>(director() + 0x1e0, f[1]);
         if (call.callGuest(8, kSetNumSegments, kSegmented))
@@ -1460,6 +1462,7 @@ TMB_ROUTINE(0x18e4b8, "getSegmentDensityMask__15HighwayDirectorif", calls, none)
     uint32_t self = call.reg(s3); // what s3 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &invRows = f[1]; // f1, role 3
     uint32_t &densityThreshold = f[20]; // f20
     const auto lanes = [&] { return call.read<uint32_t>(call.read<uint32_t>(self) + 0x2440); };
     uint32_t from = call.from;
@@ -1584,7 +1587,7 @@ TMB_ROUTINE(0x18e4b8, "getSegmentDensityMask__15HighwayDirectorif", calls, none)
         bitIndex = 0;
         laneMask = 0;
         const bool none = static_cast<int64_t>(wide(lanes4)) <= 0;
-        f[1] = bozo::fdiv(ctx, 0x3f800000u, asFloat2); // 1 / rows
+        invRows = bozo::fdiv(ctx, 0x3f800000u, asFloat2); // 1 / rows
         if (!none)
         {
             laneTotal.setFull(call.reg64(v0));
@@ -1601,7 +1604,7 @@ TMB_ROUTINE(0x18e4b8, "getSegmentDensityMask__15HighwayDirectorif", calls, none)
             call.leave(v0, count);
             {
                 const uint32_t asFloat = bozo::ps2f::fromInt(count);
-                const uint32_t product = bozo::fmul(ctx, asFloat, f[1]);
+                const uint32_t product = bozo::fmul(ctx, asFloat, invRows);
                 bozo::fcompare(ctx, bozo::ps2f::lt(densityThreshold, product));
                 f[0] = product;
             }
@@ -2073,6 +2076,8 @@ TMB_ROUTINE(0x18d770, "getVehicleSection__15HighwayDirectorP7Vehicle", calls, no
     uint32_t self = call.reg(s3); // what s3 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &projection = f[0]; // f0, role 2
+    uint32_t &distanceSquared = f[0]; // f0, role 4,5,6,7
     uint32_t &bestDistance = f[20]; // f20
     const auto lanes = [&] { return call.read<uint32_t>(call.read<uint32_t>(self) + 0x2440); };
     uint32_t from = call.from;
@@ -2113,7 +2118,7 @@ TMB_ROUTINE(0x18d770, "getVehicleSection__15HighwayDirectorP7Vehicle", calls, no
     {
         rowsPerUnit = as<HighwayDirector>(self)->rowsPerUnit;
         cs = as<Vehicle>(waypoint)->cs;
-        product = bozo::fmul(ctx, f[0], rowsPerUnit);
+        product = bozo::fmul(ctx, projection, rowsPerUnit);
         f[0] = product;
         const uint32_t highway = as<HighwayDirector>(self)->highway;
         {
@@ -2149,7 +2154,7 @@ TMB_ROUTINE(0x18d770, "getVehicleSection__15HighwayDirectorP7Vehicle", calls, no
     {
         {
             const uint32_t highway2 = as<HighwayDirector>(self)->highway;
-            bestDistance = f[0];
+            bestDistance = distanceSquared;
             const uint64_t pointA = call.reg64(s4);
             // type: highway2 Highway
             const uint32_t rowStride = as<Highway>(highway2)->lanes << 4;
@@ -2167,7 +2172,7 @@ TMB_ROUTINE(0x18d770, "getVehicleSection__15HighwayDirectorP7Vehicle", calls, no
     }
     if (from == kNextMeasured)
     {
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], bestDistance));
+        bozo::fcompare(ctx, bozo::ps2f::lt(distanceSquared, bestDistance));
         const uint32_t highway = as<HighwayDirector>(self)->highway;
         call.leave(a0, highway);
         if (bozo::fcond(ctx))
@@ -2175,7 +2180,7 @@ TMB_ROUTINE(0x18d770, "getVehicleSection__15HighwayDirectorP7Vehicle", calls, no
             // Forward.
             rowIndex = currentRow + 1;
             currentRow = rowIndex;
-            bestDistance = f[0];
+            bestDistance = distanceSquared;
             waypointCount = as<Highway>(highway)->waypointCount;
             call.leave(v1, waypointCount);
             const uint32_t n = as<Highway>(highway)->lanes;
@@ -2232,8 +2237,8 @@ TMB_ROUTINE(0x18d770, "getVehicleSection__15HighwayDirectorP7Vehicle", calls, no
             if (call.callGuest(8, kDist3Squared, kForwardMeasured, {argIn64(a1, walkWaypoint.full())}))
                 return;
         }
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], bestDistance));
-        bestDistance = f[0];
+        bozo::fcompare(ctx, bozo::ps2f::lt(distanceSquared, bestDistance));
+        bestDistance = distanceSquared;
         if (!bozo::fcond(ctx))
             break;
         // type: s3 HighwayDirector
@@ -2268,8 +2273,8 @@ TMB_ROUTINE(0x18d770, "getVehicleSection__15HighwayDirectorP7Vehicle", calls, no
             if (call.callGuest(8, kDist3Squared, kBackwardMeasured, {argIn64(a1, walkWaypoint.full())}))
                 return;
         }
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], bestDistance));
-        bestDistance = f[0];
+        bozo::fcompare(ctx, bozo::ps2f::lt(distanceSquared, bestDistance));
+        bestDistance = distanceSquared;
         if (!bozo::fcond(ctx))
             break;
         // type: s3 HighwayDirector
@@ -2348,6 +2353,7 @@ TMB_ROUTINE(0x18d030, "update__15TrafficDirector", calls, none)
     uint32_t vehicle = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &range = f[0]; // f0, role 5,6,7,8
     uint32_t &firstRange = f[20]; // f20
     uint32_t &secondRange = f[21]; // f21
     switch (call.from)
@@ -2486,7 +2492,7 @@ rangeFirst:
     // type: s1 Vehicle
     {
         const uint32_t cs = as<Vehicle>(vehicle)->cs;
-        firstRange = f[0];
+        firstRange = range;
         const uint64_t highwayDirector2 = otherHighwayDirector.full();
         const uint32_t csPlus16 = cs + 0x10;
         if (call.callGuest(8, kGetRangeFromStart, kRangeSecond, {argIn64(a0, highwayDirector2), argIn(a1, csPlus16)})) return;
@@ -2495,7 +2501,7 @@ rangeSecond:
     {
         const uint32_t playerMode2 = as<TrafficDirector>(self)->playerMode;
         isSinglePlayer = static_cast<int64_t>(wide(playerMode2)) < 2;
-        secondRange = f[0];
+        secondRange = range;
         call.leave(v0, isSinglePlayer);
     }
     if (wide(isSinglePlayer) == 0)
@@ -2508,10 +2514,10 @@ rangeSecond:
             if (call.callGuest(8, kGetRangeFromStart, kRangeFirstCar2, {argIn64(a0, highwayDirector), argIn(a1, cs2Plus16)})) return;
         }
     rangeFirstCar2:
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], firstRange));
+        bozo::fcompare(ctx, bozo::ps2f::lt(range, firstRange));
         if (bozo::fcond(ctx))
         {
-            firstRange = f[0];
+            firstRange = range;
         }
         // type: s3 Vehicle
         {
@@ -2521,10 +2527,10 @@ rangeSecond:
             if (call.callGuest(8, kGetRangeFromStart, kRangeSecondCar2, {argIn64(a0, highwayDirector3), argIn(a1, cs3Plus16)})) return;
         }
     rangeSecondCar2:
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], secondRange));
+        bozo::fcompare(ctx, bozo::ps2f::lt(range, secondRange));
         if (bozo::fcond(ctx))
         {
-            secondRange = f[0];
+            secondRange = range;
         }
     }
     c950 = 0x446d8000u; // 950.0f
@@ -2800,6 +2806,9 @@ TMB_ROUTINE(0x18d9c8, "update__15HighwayDirectorP7Vehicle", calls, none)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &randomCredit = f[0]; // f0, role 8
+    uint32_t &credit = f[0]; // f0, role 10,12
+    uint32_t &clock = f[1]; // f1, role 9
     switch (call.from)
     {
     case 0:
@@ -3024,15 +3033,15 @@ segmentChanged:
     f[12] = as<HighwayDirector>(self)->carSpawns[0].spawnClock;
     if (call.callGuest(8, kMathfRandf, kCredited)) return;
 credited:
-    as<HighwayDirector>(self)->carSpawns[0].spawnCredit = f[0];
+    as<HighwayDirector>(self)->carSpawns[0].spawnCredit = randomCredit;
     goto done;
 sameSegment:
-    f[1] = as<HighwayDirector>(self)->carSpawns[0].spawnClock;
+    clock = as<HighwayDirector>(self)->carSpawns[0].spawnClock;
     if (static_cast<int64_t>(call.reg64(s7)) <= 0)
         goto tick;
     call.leave(at, 0x42680000); // 58.0f
     f[0] = 0x42680000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(0x42680000u, f[1]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(0x42680000u, clock));
     laneIndex = 0;
     if (!bozo::fcond(ctx))
         goto tick;
@@ -3059,9 +3068,9 @@ sameSegment:
     goto lane;
 creditSpent:
     call.leave(a0, as<HighwayDirector>(self)->highway);
-    f[0] = bozo::fsub(ctx, f[0], f[20]);
+    credit = bozo::fsub(ctx, f[0], f[20]);
 creditKept:
-    as<HighwayDirector>(self)->carSpawns[0].spawnCredit = f[0];
+    as<HighwayDirector>(self)->carSpawns[0].spawnCredit = credit;
     laneIndex = laneIndex + 1;
 nextLane:
     laneWaypoint = waypoint + 0x10;
@@ -3095,13 +3104,13 @@ lane:
     as<HighwayDirector>(self)->carSpawns[0].spawnCredit = sum2;
     if (wide(occupants) != 0)
     {
-        f[0] = bozo::fsub(ctx, sum2, f[21]);
+        credit = bozo::fsub(ctx, sum2, f[21]);
         if (call.checkpoint(32, kCreditKept)) return;
         goto creditKept;
     }
     call.leave(at, 0x3f800000); // 1.0f
     f[20] = 0x3f800000u;
-    bozo::fcompare(ctx, bozo::ps2f::le(0x3f800000u, f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::le(0x3f800000u, credit));
     if (!bozo::fcond(ctx))
     {
         laneIndex = laneIndex + 1;
@@ -3236,6 +3245,8 @@ TMB_ROUTINE(0x18dcc0, "update__15HighwayDirectorP7VehicleT1", calls, none)
     uint32_t self = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &randomCredit = f[0]; // f0, role 12
+    uint32_t &credit = f[0]; // f0, role 14
     uint32_t &one = f[21]; // f21
     switch (call.from)
     {
@@ -3684,7 +3695,7 @@ credited:
         const uint32_t creditBase = as<HighwayDirectorUpdate2Frame>(call.sp())->creditBase;
         // type: creditBase HighwayDirector 0x14
         const uint32_t highwayCarSpawn = creditBase + recordOffset;
-        as<HighwayCarSpawn>(highwayCarSpawn - 0x8)->spawnCredit = f[0];
+        as<HighwayCarSpawn>(highwayCarSpawn - 0x8)->spawnCredit = randomCredit;
         call.leave(v0, creditBase);
         call.leave(s0, highwayCarSpawn);
     }
@@ -3782,12 +3793,12 @@ spawnCheck:
                     const uint32_t spawnCredit = as<HighwayCarSpawn>(carRecord - 0x8)->spawnCredit;
                     const uint32_t sum = bozo::fadd(ctx, spawnCredit, density2);
                     as<HighwayCarSpawn>(carRecord - 0x8)->spawnCredit = sum;
-                    f[0] = sum;
+                    credit = sum;
                     f[1] = spawnCredit;
                 }
                 if (wide(occupants) != 0)
                 {
-                    spawnCredit2 = bozo::fsub(ctx, f[0], one);
+                    spawnCredit2 = bozo::fsub(ctx, credit, one);
                     f[0] = spawnCredit2;
                     as<HighwayCarSpawn>(carRecord - 0x8)->spawnCredit = spawnCredit2;
                 }

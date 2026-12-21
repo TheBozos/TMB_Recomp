@@ -188,6 +188,7 @@ TMB_ROUTINE(0x1566f8, "playerInit__7Vehicle", calls, none)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &baseMaxHealth = f[0]; // f0, role 5
     uint32_t &healthScale = f[1]; // f1
     const auto finish = [&] { call.close64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}}); };
     switch (call.from)
@@ -291,13 +292,13 @@ vehicleReady:
     }
     call.leave(at, 0x3fc00000); // 1.5f
     healthScale = 0x3fc00000u;
-    f[0] = as<Vehicle>(self)->maxHealth;
+    baseMaxHealth = as<Vehicle>(self)->maxHealth;
     goto scale;
 scale125:
     call.leave(at, 0x3fa00000); // 1.25f
     healthScale = 0x3fa00000u;
 scale:
-    maxHealth = bozo::fmul(ctx, f[0], healthScale);
+    maxHealth = bozo::fmul(ctx, baseMaxHealth, healthScale);
     f[0] = maxHealth;
     as<Vehicle>(self)->maxHealth = maxHealth;
 noScale:
@@ -455,6 +456,8 @@ TMB_ROUTINE(0x156810, "playerUpdateInputs__7Vehicle", calls, none)
     uint32_t vehicleSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &absSteerRatio = f[0]; // f0, role 30
+    uint32_t &carGrip = f[1]; // f1, role 36
     [[maybe_unused]] uint8_t *const rdram = call.ram;
     [[maybe_unused]] Runtime *const rt = call.rt;
     switch (call.from)
@@ -1059,8 +1062,8 @@ usbDrift:
             steerRatio = as<Vehicle>(vehicleSaved)->steerRatio;
             speedCapBase = as<Vehicle>(vehicleSaved)->speedCapBase;
             f[1] = speedCapBase;
-            f[0] = steerRatio & 0x7FFFFFFFu;
-            bozo::fcompare(ctx, bozo::ps2f::lt(speedCapBase, f[0]));
+            absSteerRatio = steerRatio & 0x7FFFFFFFu;
+            bozo::fcompare(ctx, bozo::ps2f::lt(speedCapBase, absSteerRatio));
             as<Vehicle>(vehicleSaved)->driftButton = 1u;
             if (!bozo::fcond(ctx))
                 goto checkAim;
@@ -1165,10 +1168,10 @@ steerScale8:
 read586b:
     as<Vehicle>(vehicleSaved)->driftButton = call.reg(v0);
 checkAim:
-    f[1] = as<Vehicle>(vehicleSaved)->grip;
+    carGrip = as<Vehicle>(vehicleSaved)->grip;
 aim1:
     f[0] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], 0u));
+    bozo::fcompare(ctx, bozo::ps2f::eq(carGrip, 0u));
     if (!bozo::fcond(ctx))
     {
         as<Vehicle>(vehicleSaved)->padDriveByte7 = 0;

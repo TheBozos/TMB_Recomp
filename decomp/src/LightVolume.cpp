@@ -260,6 +260,14 @@ TMB_ROUTINE(0x1d9c30, "setColor__FP16_hierlightvolumeP8_fvectorP14ColorUnionType
     uint32_t texelBase = texelData; // what s4 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &uFraction = f[0]; // f0, role 2
+    uint32_t &fracWeightX = f[0]; // f0, role 9
+    uint32_t &texelWeight = f[1]; // f1, role 17
+    uint32_t &greenSum = f[2]; // f2, role 13,14
+    uint32_t &fracWeightY = f[3]; // f3, role 13
+    uint32_t &alphaSum = f[4]; // f4, role 13,14
+    uint32_t &redSum = f[5]; // f5, role 13,14
+    uint32_t &blueSum = f[6]; // f6, role 13,14
     uint32_t &one = f[7]; // f7
     uint32_t &sampleY = f[21]; // f21
     [[maybe_unused]] uint8_t *const rdram = call.ram;
@@ -369,13 +377,13 @@ afterTransform:
         }
         const uint32_t nextColumn = column1 + 1;
         as<SetColorFrame>(call.sp())->row1 = row1;
-        f[0] = bozo::fsub(ctx, f[2], asFloat3);
+        uFraction = bozo::fsub(ctx, f[2], asFloat3);
         call.leave(at, 0x3f000000);
         call.leave(v0, row1);
         call.leave(a0, column1);
         call.leave(a1, nextColumn);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], half));
+    bozo::fcompare(ctx, bozo::ps2f::lt(uFraction, half));
     as<SetColorFrame>(call.sp())->row0 = row1;
     if (bozo::fcond(ctx))
     {
@@ -510,7 +518,7 @@ afterDpcmp1:
 afterDpsub2:
     if (call.callGuest(8, kDptofp, kAfterDptofp1, {argIn64(a0, call.reg64(v0))})) return;
 afterDptofp1:
-    f[22] = f[0];
+    f[22] = fracWeightX;
     asInt4 = bozo::ps2f::toInt(sampleY);
     f[0] = asInt4;
     call.leave(v0, asInt4);
@@ -542,13 +550,13 @@ afterDpsub4:
     if (call.callGuest(8, kDptofp, kAfterDptofp2, {argIn64(a0, call.reg64(v0))})) return;
 afterDptofp2:
     {
-        f[2] = 0;
-        f[3] = f[0];
+        greenSum = 0;
+        fracWeightY = f[0];
         one = 0x3f800000u;
         const uint64_t s5Value = call.reg64(s5);
-        f[4] = 0u;
-        f[5] = 0u;
-        f[6] = 0u;
+        alphaSum = 0u;
+        redSum = 0u;
+        blueSum = 0u;
         call.leave(at, 0x3f800000);
         texelCursor.setFull(s5Value);
         channel = 0;
@@ -563,13 +571,13 @@ blendTexel:
     blendBitY.setFull(channel.full() & 0x2ull);
     if (blendBitY.full() == 0)
     {
-        f[1] = bozo::fmul(ctx, f[1], f[3]);
+        f[1] = bozo::fmul(ctx, f[1], fracWeightY);
     }
     else
     {
-        difference6 = bozo::fsub(ctx, one, f[3]);
+        difference6 = bozo::fsub(ctx, one, fracWeightY);
         f[0] = difference6;
-        f[1] = bozo::fmul(ctx, f[1], difference6);
+        texelWeight = bozo::fmul(ctx, f[1], difference6);
     }
     {
         texelWord = call.read<uint32_t>(texelCursor);
@@ -586,7 +594,7 @@ blendTexel:
         {
             const uint32_t f0Value4 = static_cast<uint32_t>(redByte);
             const uint32_t asFloat7 = bozo::ps2f::fromInt(f0Value4);
-            const uint32_t product3 = bozo::fmul(ctx, asFloat7, f[1]);
+            const uint32_t product3 = bozo::fmul(ctx, asFloat7, texelWeight);
             f[0] = product3;
         }
         goto green;
@@ -598,7 +606,7 @@ blendTexel:
             const uint32_t f0Value5 = static_cast<uint32_t>(redRounded);
             const uint32_t asFloat8 = bozo::ps2f::fromInt(f0Value5);
             const uint32_t sum3 = bozo::fadd(ctx, asFloat8, asFloat8);
-            const uint32_t product4 = bozo::fmul(ctx, sum3, f[1]);
+            const uint32_t product4 = bozo::fmul(ctx, sum3, texelWeight);
             f[0] = product4;
         }
         const uint32_t texelWord2 = call.read<uint32_t>(texelCursor);
@@ -608,7 +616,7 @@ green:
     {
         greenShifted = texelBits >> 8;
         greenByte = wide(greenShifted) & 0xffull;
-        f[5] = bozo::fadd(ctx, f[5], f[0]);
+        redSum = bozo::fadd(ctx, redSum, f[0]);
         call.leave(v0, greenShifted);
         call.leave64(v1, greenByte);
     }
@@ -617,7 +625,7 @@ green:
         {
             const uint32_t f0Value6 = static_cast<uint32_t>(greenByte);
             const uint32_t asFloat9 = bozo::ps2f::fromInt(f0Value6);
-            const uint32_t product5 = bozo::fmul(ctx, asFloat9, f[1]);
+            const uint32_t product5 = bozo::fmul(ctx, asFloat9, texelWeight);
             f[0] = product5;
         }
     }
@@ -630,14 +638,14 @@ green:
             const uint32_t f0Value7 = static_cast<uint32_t>(greenRounded);
             const uint32_t asFloat10 = bozo::ps2f::fromInt(f0Value7);
             const uint32_t sum4 = bozo::fadd(ctx, asFloat10, asFloat10);
-            const uint32_t product6 = bozo::fmul(ctx, sum4, f[1]);
+            const uint32_t product6 = bozo::fmul(ctx, sum4, texelWeight);
             f[0] = product6;
         }
     }
     {
         blueHalfword = call.read<uint16_t>((texelCursor + 2));
         blueByte = wide(blueHalfword) & 0xffull;
-        f[2] = bozo::fadd(ctx, f[2], f[0]);
+        greenSum = bozo::fadd(ctx, greenSum, f[0]);
         call.leave(v0, blueHalfword);
         call.leave64(v1, blueByte);
     }
@@ -646,7 +654,7 @@ green:
         {
             const uint32_t f0Value8 = static_cast<uint32_t>(blueByte);
             const uint32_t asFloat11 = bozo::ps2f::fromInt(f0Value8);
-            const uint32_t product7 = bozo::fmul(ctx, asFloat11, f[1]);
+            const uint32_t product7 = bozo::fmul(ctx, asFloat11, texelWeight);
             f[0] = product7;
         }
     }
@@ -659,14 +667,14 @@ green:
             const uint32_t f0Value9 = static_cast<uint32_t>(blueRounded);
             const uint32_t asFloat12 = bozo::ps2f::fromInt(f0Value9);
             const uint32_t sum5 = bozo::fadd(ctx, asFloat12, asFloat12);
-            const uint32_t product8 = bozo::fmul(ctx, sum5, f[1]);
+            const uint32_t product8 = bozo::fmul(ctx, sum5, texelWeight);
             f[0] = product8;
         }
     }
     {
         alphaByte = call.read<uint8_t>((texelCursor + 3));
         alphaByteMasked = wide(alphaByte) & 0xffull;
-        f[6] = bozo::fadd(ctx, f[6], f[0]);
+        blueSum = bozo::fadd(ctx, blueSum, f[0]);
         call.leave(v0, alphaByte);
         call.leave64(v1, alphaByteMasked);
     }
@@ -675,7 +683,7 @@ green:
         {
             const uint32_t f0Value10 = static_cast<uint32_t>(alphaByteMasked);
             const uint32_t asFloat13 = bozo::ps2f::fromInt(f0Value10);
-            const uint32_t product9 = bozo::fmul(ctx, asFloat13, f[1]);
+            const uint32_t product9 = bozo::fmul(ctx, asFloat13, texelWeight);
             f[0] = product9;
         }
     }
@@ -688,7 +696,7 @@ green:
             const uint32_t f0Value11 = static_cast<uint32_t>(alphaRounded);
             const uint32_t asFloat14 = bozo::ps2f::fromInt(f0Value11);
             const uint32_t sum6 = bozo::fadd(ctx, asFloat14, asFloat14);
-            const uint32_t product10 = bozo::fmul(ctx, sum6, f[1]);
+            const uint32_t product10 = bozo::fmul(ctx, sum6, texelWeight);
             f[0] = product10;
         }
         call.leave(v1, alphaHalf);
@@ -697,7 +705,7 @@ green:
         const uint32_t channelIndex = channel + 1;
         const uint32_t nextChannelAt = texelCursor + 4;
         moreChannels = static_cast<int64_t>(wide(channelIndex)) < 4;
-        f[4] = bozo::fadd(ctx, f[4], f[0]);
+        alphaSum = bozo::fadd(ctx, alphaSum, f[0]);
         call.leave(v0, moreChannels);
         call.leave(a0, nextChannelAt);
         call.leave(a1, channelIndex);
@@ -708,16 +716,16 @@ green:
         goto blendTexel;
     }
     {
-        asInt5 = bozo::ps2f::toInt(f[5]);
+        asInt5 = bozo::ps2f::toInt(redSum);
         const uint32_t colorR = asInt5;
         const uint64_t savedRa = as<SetColorFrame>(call.sp())->savedRa;
-        asInt6 = bozo::ps2f::toInt(f[2]);
+        asInt6 = bozo::ps2f::toInt(greenSum);
         const uint32_t colorG = asInt6;
         const uint64_t savedS5 = as<SetColorFrame>(call.sp())->savedS5;
-        asInt7 = bozo::ps2f::toInt(f[6]);
+        asInt7 = bozo::ps2f::toInt(blueSum);
         const uint32_t colorB = asInt7;
         const uint64_t savedS4 = as<SetColorFrame>(call.sp())->savedS4;
-        asInt8 = bozo::ps2f::toInt(f[4]);
+        asInt8 = bozo::ps2f::toInt(alphaSum);
         f[0] = asInt8;
         const uint32_t colorA = asInt8;
         as<HierCsPool>(colorOut - 0x8)->colorR = colorR;

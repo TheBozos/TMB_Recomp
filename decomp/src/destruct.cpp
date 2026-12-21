@@ -2754,6 +2754,12 @@ TMB_ROUTINE(0x121dc0, "DoEffect__12DestructibleP8_fvectoriiP9_hierheadii", calls
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &translateY = f[0]; // f0, role 137,143
+    uint32_t &jitterX = f[0]; // f0, role 167,197,205
+    uint32_t &jitterY = f[0]; // f0, role 168,198,207
+    uint32_t &fxSize = f[0]; // f0, role 169,199,211,213,215,217
+    uint32_t &jitterZ = f[0]; // f0, role 209
+    uint32_t &pointY = f[1]; // f1, role 186
     uint32_t &hitSpeed = f[21]; // f21, role 1,2,3
     switch (call.from)
     {
@@ -5886,12 +5892,12 @@ effectPart123:
         const uint32_t prisonBlock = game30 + 0x160000u;
         const uint32_t hiertranslate2 = fieldAt<&Prison::islandNode>(prisonBlock + 0x2ee0);
         // type: hiertranslate2 hiertranslate
-        f[0] = std::bit_cast<uint32_t>(as<hiertranslate>(hiertranslate2)->y);
+        translateY = std::bit_cast<uint32_t>(as<hiertranslate>(hiertranslate2)->y);
         call.leave(v0, prisonBlock);
         call.leave(v1, hiertranslate2);
         call.leave(a0, game30);
     }
-    bozo::fcompare(ctx, bozo::ps2f::le(f[0], 0u));
+    bozo::fcompare(ctx, bozo::ps2f::le(translateY, 0u));
     // type: s1 Destructible
     healthLeft = as<Destructible>(self)->health;
     if (!bozo::fcond(ctx))
@@ -5942,12 +5948,12 @@ effectPart124:
         const uint32_t prisonBlock2 = game31 + 0x160000u;
         const uint32_t hiertranslate3 = fieldAt<&Prison::islandNode>(prisonBlock2 + 0x2ee0);
         // type: hiertranslate3 hiertranslate
-        f[0] = std::bit_cast<uint32_t>(as<hiertranslate>(hiertranslate3)->y);
+        translateY = std::bit_cast<uint32_t>(as<hiertranslate>(hiertranslate3)->y);
         call.leave(v0, prisonBlock2);
         call.leave(v1, hiertranslate3);
         call.leave(a0, game31);
     }
-    bozo::fcompare(ctx, bozo::ps2f::le(f[0], 0u));
+    bozo::fcompare(ctx, bozo::ps2f::le(translateY, 0u));
     // type: s1 Destructible
     health23 = as<Destructible>(self)->health;
     call.leave(v0, health23);
@@ -6482,7 +6488,7 @@ repeat123ed8:
             const uint32_t baseX = as<DestructibleDoEffectFrame>(call.sp())->baseX;
             const uint32_t f12Value = f[21];
             const uint32_t f13Value = f[20];
-            const uint32_t sum2 = bozo::fadd(ctx, baseX, f[0]);
+            const uint32_t sum2 = bozo::fadd(ctx, baseX, jitterX);
             as<DestructibleDoEffectFrame>(call.sp())->fxVecX = sum2;
             f[1] = sum2;
             f[12] = f12Value;
@@ -6494,7 +6500,7 @@ repeat123ed8:
             {
                 const uint32_t baseY = as<DestructibleDoEffectFrame>(call.sp())->baseY;
                 const uint32_t baseZ = as<DestructibleDoEffectFrame>(call.sp())->baseZ;
-                const uint32_t sum3 = bozo::fadd(ctx, baseY, f[0]);
+                const uint32_t sum3 = bozo::fadd(ctx, baseY, jitterY);
                 as<DestructibleDoEffectFrame>(call.sp())->fxVecZ = baseZ;
                 as<DestructibleDoEffectFrame>(call.sp())->fxVecY = sum3;
                 f[1] = sum3;
@@ -6507,7 +6513,7 @@ repeat123ed8:
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf3)) return;
     afterMathfRandf3:
         f[13] = 0;
-        f[12] = f[0];
+        f[12] = fxSize;
         if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx22, {argIn64(a0, call.reg64(s1)), argIn(a1, 0x3f), argIn(a2, 0)})) return;
     afterParticleCreateFx22:
         f[12] = f[21];
@@ -6887,7 +6893,7 @@ effectPart151:
             {
                 {
                     const uint32_t f1Value = std::bit_cast<uint32_t>(as<FVector>(fVector)->x);
-                    const uint32_t sum4 = bozo::fadd(ctx, f1Value, f[0]);
+                    const uint32_t sum4 = bozo::fadd(ctx, f1Value, jitterX);
                     as<FVector>(fVector)->x = std::bit_cast<float>(static_cast<uint32_t>(sum4));
                     f[1] = sum4;
                     f[12] = 0xc2480000u;
@@ -6897,10 +6903,10 @@ effectPart151:
             }
             if (call.callGuest(8, kMathfRandf, kAfterMathfRandf5)) return;
         afterMathfRandf5:
-            f[1] = std::bit_cast<uint32_t>(as<FVector>(fVector)->y);
+            pointY = std::bit_cast<uint32_t>(as<FVector>(fVector)->y);
             f[13] = f[21];
             as<FVector>(fVector)->z = std::bit_cast<float>(static_cast<uint32_t>(f[22]));
-            sum8 = bozo::fadd(ctx, f[1], f[0]);
+            sum8 = bozo::fadd(ctx, pointY, jitterY);
             f[1] = sum8;
             call.leave(at, 0x41700000); // 15.0f
             f[12] = 0x41700000u;
@@ -6908,7 +6914,7 @@ effectPart151:
             if (call.callGuest(8, kMathfRandf, kAfterMathfRandf6)) return;
         afterMathfRandf6:
             call.move(a0, s0);
-            f[12] = f[0];
+            f[12] = fxSize;
             call.leave(a1, 0x3f);
             call.leave(a2, 0);
             f[13] = f[20];
@@ -7046,7 +7052,7 @@ repeat124468:
         {
             {
                 const uint32_t cminus2717 = 0xc529d000u; // -2717.0f
-                const uint32_t sum5 = bozo::fadd(ctx, f[0], cminus2717);
+                const uint32_t sum5 = bozo::fadd(ctx, jitterX, cminus2717);
                 as<DestructibleDoEffectFrame>(call.sp())->baseX = sum5;
                 f[0] = sum5;
                 f[1] = cminus2717;
@@ -7060,7 +7066,7 @@ repeat124468:
         {
             {
                 const uint32_t c511 = 0x43ff8000u; // 511.0f
-                const uint32_t sum6 = bozo::fadd(ctx, f[0], c511);
+                const uint32_t sum6 = bozo::fadd(ctx, jitterY, c511);
                 as<DestructibleDoEffectFrame>(call.sp())->baseY = sum6;
                 f[0] = sum6;
                 f[1] = c511;
@@ -7075,7 +7081,7 @@ repeat124468:
         {
             const uint32_t f12Value2 = f[24];
             const uint32_t f13Value2 = f[23];
-            const uint32_t sum7 = bozo::fadd(ctx, f[0], 0x42700000u);
+            const uint32_t sum7 = bozo::fadd(ctx, jitterZ, 0x42700000u);
             as<DestructibleDoEffectFrame>(call.sp())->baseZ = sum7;
             f[0] = sum7;
             f[1] = 0x42700000u;
@@ -7084,7 +7090,7 @@ repeat124468:
         }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf10)) return;
     afterMathfRandf10:
-        f[12] = f[0];
+        f[12] = fxSize;
         call.move(a0, s1);
         call.leave(a1, 0x10);
         call.leave(a2, 0);
@@ -7095,7 +7101,7 @@ repeat124468:
         f[13] = f[21];
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf11)) return;
     afterMathfRandf11:
-        f[12] = f[0];
+        f[12] = fxSize;
         call.move(a0, s1);
         call.leave(a1, 0x12);
         call.leave(a2, 0);
@@ -7107,7 +7113,7 @@ repeat124468:
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf12)) return;
     afterMathfRandf12:
         call.move(a0, s0);
-        f[12] = f[0];
+        f[12] = fxSize;
         call.leave(a1, 0x10);
         call.leave(a2, 0);
         f[13] = f[20];
@@ -7118,7 +7124,7 @@ repeat124468:
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf13)) return;
     afterMathfRandf13:
         call.move(a0, s0);
-        f[12] = f[0];
+        f[12] = fxSize;
         call.leave(a1, 0x12);
         call.leave(a2, 0);
         f[13] = f[20];

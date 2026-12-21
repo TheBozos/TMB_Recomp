@@ -670,6 +670,7 @@ TMB_ROUTINE(0x1156c0, "ClapperHit__8ClappersP9_hdResultP7Vehicle", calls, none)
     uint32_t clappersSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &absNormalZ = f[0]; // f0, role 1
     uint32_t &hitX = f[2]; // f2
     uint32_t &sideDeltaY = f[20]; // f20
     switch (call.from)
@@ -734,8 +735,8 @@ TMB_ROUTINE(0x1156c0, "ClapperHit__8ClappersP9_hdResultP7Vehicle", calls, none)
     normalZ = as<HdResult>(hitResult)->normalZ;
     c0_3 = 0x3e99999au; // 0.3f
     f[21] = c0_3;
-    f[0] = normalZ & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], c0_3));
+    absNormalZ = normalZ & 0x7FFFFFFFu;
+    bozo::fcompare(ctx, bozo::ps2f::lt(absNormalZ, c0_3));
     call.move(v0, s5);
     if (!bozo::fcond(ctx))
         goto done;

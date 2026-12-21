@@ -245,6 +245,7 @@ TMB_ROUTINE(0x169f18, "smasherCheckForEscapedCars__8Smashers", calls, none)
     uint32_t self = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &carDistance = f[0]; // f0, role 2
     switch (call.from)
     {
     case 0:
@@ -303,7 +304,7 @@ nextCar:
         if (call.callGuest(8, kMathfDist2, kAfterMathfDist2, {argIn64(a1, call.reg64(sp)), argIn64(a0, carPosition.full())})) return;
     afterMathfDist2:
         // type: s0 Vehicle
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[20], carDistance));
         if (!bozo::fcond(ctx))
             goto carDone;
         {

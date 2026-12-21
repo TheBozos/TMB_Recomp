@@ -421,6 +421,7 @@ body of a `for` without braces): v65's first run missed that in `uiFlashButtonLe
 | vroles (agents) | batches 0, 2, 5, 6, 7, 9, 11: 1,190 registers, 3,668 roles | v102 |
 | vroles (agents) | batches 8, 10, 12, 13: 632 registers, 2,614 roles | v103 |
 | vroles (agents) | batches 14, 15: 430 registers, 1,066 roles (temporaries in all: 2,953 registers, 8,961 roles) | v104 |
+| fvroles (agents) | float temporaries f0..f19 named role by role (`fregroles.py --volatile`, a `uint32_t &name = f[0];` per role): callee results (eased values, distances, headings), field loads, float arguments; 970 registers, 2,501 roles | v105 |
 
 ## Done
 

@@ -376,6 +376,13 @@ TMB_ROUTINE(0x125940, "UpdateFalling__7DriveIn", calls, none)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &easedSpinX = f[0]; // f0, role 2
+    uint32_t &easedSpinY = f[0]; // f0, role 3
+    uint32_t &dustOffsetX = f[0]; // f0, role 13
+    uint32_t &dustOffsetY = f[0]; // f0, role 15
+    uint32_t &dustSize = f[0]; // f0, role 17
+    uint32_t &screenHeight = f[1]; // f1, role 9
+    uint32_t &tiltPitch = f[1]; // f1, role 10
     switch (call.from)
     {
     case 0:
@@ -449,13 +456,13 @@ afterSmoothEasyIn1:
     f[14] = f[20];
     f[13] = as<DriveIn>(self)->targetSpinY;
     f[15] = f[21];
-    as<FVector>(self + 0x30)->x = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+    as<FVector>(self + 0x30)->x = std::bit_cast<float>(static_cast<uint32_t>(easedSpinX));
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn2)) return;
 afterSmoothEasyIn2:
     {
         const uint32_t cs = as<DriveIn>(self)->cs;
         const uint64_t rhs = call.reg64(s1);
-        as<FVector>(self + 0x30)->y = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+        as<FVector>(self + 0x30)->y = std::bit_cast<float>(static_cast<uint32_t>(easedSpinY));
         const uint32_t csAnglesAt = cs + 0x60;
         if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector, {argIn(a0, csAnglesAt), argIn(a1, csAnglesAt), argIn64(a2, rhs)})) return;
     }
@@ -489,20 +496,20 @@ afterMathfRotMatrixRPH:
         hierCsPool = as<DriveIn>(self)->cs;
         // type: hierCsPool HierCsPool
         f[0] = 0x41880000u;
-        f[1] = as<HierCsPool>(hierCsPool)->positionZ;
+        screenHeight = as<HierCsPool>(hierCsPool)->positionZ;
         call.leave(at, 0x41880000);
         call.leave(v0, hierCsPool);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(0x41880000u, f[1]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(0x41880000u, screenHeight));
     if (!bozo::fcond(ctx))
     {
-        f[1] = as<HierCsPool>(hierCsPool)->pitch;
+        tiltPitch = as<HierCsPool>(hierCsPool)->pitch;
     }
     else
     {
         {
             const uint32_t c0_15 = 0x3e19999au; // 0.15f
-            const uint32_t difference = bozo::fsub(ctx, f[1], c0_15);
+            const uint32_t difference = bozo::fsub(ctx, tiltPitch, c0_15);
             as<HierCsPool>(hierCsPool)->positionZ = difference;
             const uint32_t pitch = as<HierCsPool>(hierCsPool)->pitch;
             f[0] = difference;
@@ -533,7 +540,7 @@ afterMathfRotMatrixRPH:
         {
             {
                 const uint32_t f13Value = f[20];
-                const uint32_t sum = bozo::fadd(ctx, f[0], 0x42f00000u);
+                const uint32_t sum = bozo::fadd(ctx, dustOffsetX, 0x42f00000u);
                 as<DriveInUpdateFallingFrame>(call.sp())->pointX = sum;
                 f[0] = sum;
                 f[1] = 0x42f00000u;
@@ -546,7 +553,7 @@ afterMathfRotMatrixRPH:
     afterMathfRandf2:
         {
             {
-                const uint32_t sum2 = bozo::fadd(ctx, f[0], 0x44320000u);
+                const uint32_t sum2 = bozo::fadd(ctx, dustOffsetY, 0x44320000u);
                 as<DriveInUpdateFallingFrame>(call.sp())->pointZ = f[20];
                 as<DriveInUpdateFallingFrame>(call.sp())->pointY = sum2;
                 f[0] = sum2;
@@ -558,7 +565,7 @@ afterMathfRotMatrixRPH:
         }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf3)) return;
     afterMathfRandf3:
-        f[12] = f[0];
+        f[12] = dustSize;
         f[13] = f[20];
         if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx, {argIn64(a0, call.reg64(sp)), argIn(a1, 0x3f), argIn(a2, 0)})) return;
     afterParticleCreateFx:

@@ -418,6 +418,10 @@ TMB_ROUTINE(0x1b0b40, "UpdateFalling__10WaterTower", calls, none)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &easedX = f[0]; // f0, role 2
+    uint32_t &easedY = f[0]; // f0, role 3
+    uint32_t &absPitch = f[0]; // f0, role 12
+    uint32_t &absRoll = f[0]; // f0, role 13
     switch (call.from)
     {
     case 0:
@@ -483,13 +487,13 @@ afterSmoothEasyIn1:
     f[14] = f[20];
     f[13] = as<WaterTower>(self)->targetSpinY;
     f[15] = f[21];
-    as<FVector>(self + 0x40)->x = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+    as<FVector>(self + 0x40)->x = std::bit_cast<float>(static_cast<uint32_t>(easedX));
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn2)) return;
 afterSmoothEasyIn2:
     {
         const uint32_t cs = as<WaterTower>(self)->cs;
         const uint64_t rhs = call.reg64(s1);
-        as<FVector>(self + 0x40)->y = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+        as<FVector>(self + 0x40)->y = std::bit_cast<float>(static_cast<uint32_t>(easedY));
         const uint32_t csAnglesAt = cs + 0x60;
         if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector, {argIn(a0, csAnglesAt), argIn(a1, csAnglesAt), argIn64(a2, rhs)})) return;
     }
@@ -554,13 +558,13 @@ afterMathfRotMatrixRPH:
         }
     }
     // type: v1 HierCsPool
-    f[0] = f[0] & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::le(f[1], f[0]));
+    absPitch = f[0] & 0x7FFFFFFFu;
+    bozo::fcompare(ctx, bozo::ps2f::le(f[1], absPitch));
     if (!bozo::fcond(ctx))
     {
         roll = as<HierCsPool>(hierCsPool)->roll;
-        f[0] = roll & 0x7FFFFFFFu;
-        bozo::fcompare(ctx, bozo::ps2f::le(f[1], f[0]));
+        absRoll = roll & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::le(f[1], absRoll));
         call.leave64(ra, as<WaterTowerUpdateFallingFrame>(call.sp())->savedRa);
         if (!bozo::fcond(ctx))
             goto done;

@@ -69,6 +69,7 @@ TMB_ROUTINE(0x2015c8, "bspPointTest__FP8_hierbspP8_fvector", calls, v0)
     const RegVar currentNode{call, s0}; // s0
     uint32_t bspNode = currentNode; // what s0 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
+    uint32_t &planeDistance = f[0]; // f0, role 1
     uint32_t &zero = f[20]; // f20
     switch (call.from)
     {
@@ -92,7 +93,7 @@ node:
         return;
 tested:
     {
-        bozo::fcompare(call.ctx, bozo::ps2f::lt(f[0], zero));
+        bozo::fcompare(call.ctx, bozo::ps2f::lt(planeDistance, zero));
         const bool back = bozo::fcond(call.ctx);
         {
             const uint32_t isBack = back;
@@ -246,6 +247,11 @@ TMB_ROUTINE(0x201318, "bspVecTestIn__FP8_hierbspP8_fvectorT1", calls, none)
     const RegVar toPoint{call, to}; // to
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &distanceDelta = f[0]; // f0, role 8
+    uint32_t &planeNormalX = f[0]; // f0, role 11
+    uint32_t &planeNormalZ = f[0]; // f0, role 12
+    uint32_t &planeNormalY = f[1]; // f1, role 5
+    uint32_t &planeDist = f[1]; // f1, role 6
     [[maybe_unused]] uint8_t *const rdram = call.ram;
     [[maybe_unused]] Runtime *const rt = call.rt;
     bool recursed = false;
@@ -372,7 +378,7 @@ sameSide:
     }
     if (!bozo::fcond(ctx))
     {
-        f[0] = bozo::fsub(ctx, f[3], f[2]);
+        distanceDelta = bozo::fsub(ctx, f[3], f[2]);
         goto crossing;
     }
     call.move(a1, s2);
@@ -399,7 +405,7 @@ crossing:
         const uint32_t fromX = as<HdCurStack>(fromPoint)->fromX;
         const uint32_t fromZ = as<HdCurStack>(fromPoint)->fromZ;
         const uint32_t pointX = as<HdCurStack>(toPoint - 0x10)->pointX;
-        const uint32_t quotient = bozo::fdiv(ctx, f[3], f[0]);
+        const uint32_t quotient = bozo::fdiv(ctx, f[3], distanceDelta);
         const uint32_t pointZ = as<HdCurStack>(toPoint - 0x10)->pointZ;
         const uint32_t fromY = as<HdCurStack>(fromPoint)->fromY;
         const uint32_t difference = bozo::fsub(ctx, pointX, fromX);
@@ -515,16 +521,16 @@ hit:
     call.leave64(v0, crossZW);
     call.write<uint16_t>(testResult + 0x2c, entryContents);
     call.write<uint64_t>(testResult + 8, crossZW);
-    f[0] = std::bit_cast<uint32_t>(as<hierbsp>(bspNode)->planeX);
+    planeNormalX = std::bit_cast<uint32_t>(as<hierbsp>(bspNode)->planeX);
     pointTree = as<hierbsp>(bspNode)->pointTree;
     call.leave(a0, pointTree);
-    call.write<uint32_t>(testResult + 0x10, f[0]);
-    f[1] = std::bit_cast<uint32_t>(as<hierbsp>(bspNode)->planeY);
-    call.write<uint32_t>(testResult + 0x14, f[1]);
-    f[0] = std::bit_cast<uint32_t>(as<hierbsp>(bspNode)->planeZ);
-    call.write<uint32_t>(testResult + 0x18, f[0]);
-    f[1] = std::bit_cast<uint32_t>(as<hierbsp>(bspNode)->planeD);
-    call.write<uint32_t>(testResult + 0x20, f[1]);
+    call.write<uint32_t>(testResult + 0x10, planeNormalX);
+    planeNormalY = std::bit_cast<uint32_t>(as<hierbsp>(bspNode)->planeY);
+    call.write<uint32_t>(testResult + 0x14, planeNormalY);
+    planeNormalZ = std::bit_cast<uint32_t>(as<hierbsp>(bspNode)->planeZ);
+    call.write<uint32_t>(testResult + 0x18, planeNormalZ);
+    planeDist = std::bit_cast<uint32_t>(as<hierbsp>(bspNode)->planeD);
+    call.write<uint32_t>(testResult + 0x20, planeDist);
     distanceTo2 = as<BspVecTestInFrame>(call.sp())->distanceTo;
     f[0] = distanceTo2;
     call.write<uint32_t>(testResult + 0x24, distanceTo2);

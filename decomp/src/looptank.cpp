@@ -331,6 +331,7 @@ TMB_ROUTINE(0x1517a8, "update__8LoopTank", calls, none)
     uint32_t loopTankSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &ballHeight = f[0]; // f0, role 23
     uint32_t &hatHeight = f[20]; // f20, role 1
     uint32_t &verticalSpeed = f[20]; // f20, role 2
     uint32_t &dimLevel = f[21]; // f21
@@ -620,11 +621,11 @@ afterResolveCollision:
     {
         cs2 = as<LoopTank>(loopTankSaved)->cs;
         f[1] = 0x43010000u;
-        f[0] = std::bit_cast<uint32_t>(as<FVector>(cs2 + 0x10)->z);
+        ballHeight = std::bit_cast<uint32_t>(as<FVector>(cs2 + 0x10)->z);
         call.leave(at, 0x43010000);
         call.leave(a1, cs2);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0x43010000u));
+    bozo::fcompare(ctx, bozo::ps2f::lt(ballHeight, 0x43010000u));
     game = sdata->game;
     call.leave(v0, game);
     if (bozo::fcond(ctx))

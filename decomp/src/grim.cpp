@@ -277,6 +277,7 @@ TMB_ROUTINE(0x136998, "grimCheckAirborneStart__7Vehicle", calls, none)
     uint32_t vehicle = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &hatHeight = f[0]; // f0, role 3
     const auto finish = [&] { call.close64(0x50, {{ra, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}}); };
     // type: s0 Vehicle
     const auto index = [&] { return as<Vehicle>(vehicle)->carId; };
@@ -327,7 +328,7 @@ TMB_ROUTINE(0x136998, "grimCheckAirborneStart__7Vehicle", calls, none)
         f[3] = bottomZ;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[2], fallTime));
         const bool high = bozo::fcond(ctx);
-        sum = bozo::fadd(ctx, f[0], bottomZ);
+        sum = bozo::fadd(ctx, hatHeight, bottomZ);
         f[1] = sum;
         if (!high)
         {
@@ -400,6 +401,7 @@ TMB_ROUTINE(0x136a90, "grimForceLanding__7Vehicle", calls, none)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &currentFrame = f[0]; // f0, role 2
     const auto finish = [&] { call.close64(0x40, {{s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x30}}); };
     switch (call.from)
     {
@@ -461,7 +463,7 @@ afterAnimationIsRunning1:
     afterAnimationGetCurrentFrame:
         call.leave(at, 0x41a00000); // 20.0f
         f[1] = 0x41a00000u;
-        bozo::fcompare(ctx, bozo::ps2f::lt(0x41a00000u, f[0]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(0x41a00000u, currentFrame));
         if (!bozo::fcond(ctx))
         {
             call.leave(a0, as<Vehicle>(self)->carId);
@@ -815,6 +817,7 @@ TMB_ROUTINE(0x136618, "grimUpdate__7Vehicle", calls, none)
     uint32_t vehicleSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &easedHeading = f[0]; // f0, role 6
     switch (call.from)
     {
     case 0:
@@ -957,12 +960,12 @@ TMB_ROUTINE(0x136618, "grimUpdate__7Vehicle", calls, none)
             call.leave(v0, carId4);
             call.leave(a0, 0xc);
             call.leave(v1, call.reg(s2) - 0x3bc0);
-            f[12] = f[0];
+            f[12] = easedHeading;
             call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, carId4, 0xcu));
             {
                 const uint32_t slotOffset2 = carId4 << 2;
                 const uint32_t headingAt2 = slotOffset2 + headingTable;
-                element<&GameBss::grimHeading>(headingAt2) = f[0];
+                element<&GameBss::grimHeading>(headingAt2) = easedHeading;
                 const uint32_t handle = call.reg(a0) + call.reg(v1);
                 call.leave(v0, headingAt2);
                 if (call.callGuest(8, kAnimationSetToPercent, kAfterAnimationSetToPercent, {argIn(a0, handle)})) return;

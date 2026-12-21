@@ -172,6 +172,16 @@ TMB_ROUTINE(0x2017b8, "skeletonTraverse", calls, none)
     uint32_t channelValues = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &channelAngle0 = f[0]; // f0, role 5
+    uint32_t &channelAngle1 = f[0]; // f0, role 6
+    uint32_t &channelAngle2 = f[0]; // f0, role 7
+    uint32_t &channelTransX = f[0]; // f0, role 8
+    uint32_t &channelTransY = f[0]; // f0, role 9
+    uint32_t &channelTransZ = f[0]; // f0, role 10
+    uint32_t &nodeAngle1 = f[0]; // f0, role 11
+    uint32_t &channelWeight = f[1]; // f1, role 5
+    uint32_t &nodeAngle0 = f[1]; // f1, role 7
+    uint32_t &nodeAngle2 = f[1]; // f1, role 8
     const auto finish = [&] { call.close64(0x190, {{fp, 0x170}, {s4, 0x130}, {s0, 0xf0}, {s7, 0x160}, {s6, 0x150}, {s5, 0x140}, {s3, 0x120}, {s2, 0x110}, {s1, 0x100}, {ra, 0x180}}); };
     switch (call.from)
     {
@@ -333,12 +343,12 @@ afterAnimationCheckDirty:
         const uint32_t animChannelArray = call.reg(v0) << 2;
         const uint32_t animChannelArray2 = animChannelArray + call.reg(v1);
         // type: animChannelArray2 AnimChannelArray
-        f[1] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray2)->value);
+        channelWeight = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray2)->value);
         call.leave(v0, animChannelArray2);
     }
 checkWeight:
     f[0] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], 0u));
+    bozo::fcompare(ctx, bozo::ps2f::eq(channelWeight, 0u));
     call.leave(a0, as<SkeletonTraverseFrame>(call.sp())->poppedEntryPtr);
     if (bozo::fcond(ctx))
         goto popNext;
@@ -369,8 +379,8 @@ checkWeight:
             const uint32_t values = as<animationOutputBlock>(channelValues)->values;
             const uint32_t animChannelArray3 = channelOffset + values;
             // type: animChannelArray3 AnimChannelArray
-            f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray3)->value);
-            as<animtransform>(node)->angle0 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+            channelAngle0 = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray3)->value);
+            as<animtransform>(node)->angle0 = std::bit_cast<float>(static_cast<uint32_t>(channelAngle0));
             call.leave(v0, values);
         }
         channelIndex.setFull(static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(node)->angleChannel1))));
@@ -387,8 +397,8 @@ checkWeight:
             const uint32_t values2 = as<animationOutputBlock>(channelValues)->values;
             const uint32_t animChannelArray4 = channelOffset + values2;
             // type: animChannelArray4 AnimChannelArray
-            f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray4)->value);
-            as<animtransform>(node)->angle1 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+            channelAngle1 = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray4)->value);
+            as<animtransform>(node)->angle1 = std::bit_cast<float>(static_cast<uint32_t>(channelAngle1));
             call.leave(v0, values2);
         }
         channelIndex.setFull(static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(node)->angleChannel2))));
@@ -405,8 +415,8 @@ checkWeight:
             const uint32_t values3 = as<animationOutputBlock>(channelValues)->values;
             const uint32_t animChannelArray5 = channelOffset + values3;
             // type: animChannelArray5 AnimChannelArray
-            f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray5)->value);
-            as<animtransform>(node)->angle2 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+            channelAngle2 = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray5)->value);
+            as<animtransform>(node)->angle2 = std::bit_cast<float>(static_cast<uint32_t>(channelAngle2));
             call.leave(v0, values3);
         }
         channelIndex.setFull(static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(node)->moveChannel0))));
@@ -423,8 +433,8 @@ checkWeight:
             const uint32_t values4 = as<animationOutputBlock>(channelValues)->values;
             const uint32_t animChannelArray6 = channelOffset + values4;
             // type: animChannelArray6 AnimChannelArray
-            f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray6)->value);
-            as<animtransform>(node)->translationX = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+            channelTransX = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray6)->value);
+            as<animtransform>(node)->translationX = std::bit_cast<float>(static_cast<uint32_t>(channelTransX));
             call.leave(v0, values4);
         }
         channelIndex.setFull(static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(node)->moveChannel1))));
@@ -441,8 +451,8 @@ checkWeight:
             const uint32_t values5 = as<animationOutputBlock>(channelValues)->values;
             const uint32_t animChannelArray7 = channelOffset + values5;
             // type: animChannelArray7 AnimChannelArray
-            f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray7)->value);
-            as<animtransform>(node)->translationY = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+            channelTransY = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray7)->value);
+            as<animtransform>(node)->translationY = std::bit_cast<float>(static_cast<uint32_t>(channelTransY));
             call.leave(v0, values5);
         }
         channelIndex.setFull(static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(node)->moveChannel2))));
@@ -459,23 +469,23 @@ checkWeight:
             const uint32_t values6 = as<animationOutputBlock>(channelValues)->values;
             const uint32_t animChannelArray8 = channelOffset + values6;
             // type: animChannelArray8 AnimChannelArray
-            f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray8)->value);
-            as<animtransform>(node)->translationZ = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+            channelTransZ = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray8)->value);
+            as<animtransform>(node)->translationZ = std::bit_cast<float>(static_cast<uint32_t>(channelTransZ));
             call.leave(v0, values6);
             call.leave(v1, animChannelArray8);
         }
-        f[1] = std::bit_cast<uint32_t>(as<animtransform>(node)->angle0);
+        nodeAngle0 = std::bit_cast<uint32_t>(as<animtransform>(node)->angle0);
     }
     call.move(a0, s0);
     call.leave(a1, as<SkeletonTraverseFrame>(call.sp())->anglesPtr);
-    negAngle02 = f[1] ^ 0x80000000;
+    negAngle02 = nodeAngle0 ^ 0x80000000;
     as<SkeletonTraverseFrame>(call.sp())->negAngle0 = negAngle02;
-    f[0] = std::bit_cast<uint32_t>(as<animtransform>(node)->angle1);
-    negAngle1 = f[0] ^ 0x80000000;
+    nodeAngle1 = std::bit_cast<uint32_t>(as<animtransform>(node)->angle1);
+    negAngle1 = nodeAngle1 ^ 0x80000000;
     f[0] = negAngle1;
     as<SkeletonTraverseFrame>(call.sp())->negAngle1 = negAngle1;
-    f[1] = std::bit_cast<uint32_t>(as<animtransform>(node)->angle2);
-    negAngle2 = f[1] ^ 0x80000000;
+    nodeAngle2 = std::bit_cast<uint32_t>(as<animtransform>(node)->angle2);
+    negAngle2 = nodeAngle2 ^ 0x80000000;
     f[1] = negAngle2;
     as<SkeletonTraverseFrame>(call.sp())->negAngle2 = negAngle2;
     if (call.callGuest(8, kMathfRotMatrixPRH, kAfterMathfRotMatrixPRH)) return;

@@ -495,6 +495,7 @@ TMB_ROUTINE(0x1b4130, "UpdatePlasmaBallTrans__6Weapon", calls, none)
     uint32_t weapon = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &easedZ = f[0]; // f0, role 3
     uint32_t &easeMinStep = f[20]; // f20
     uint32_t &easeRate = f[21]; // f21
     // The eased axis before `axis` stored (f0), and the arguments for `axis` set (model + 0x10 + axis, vehicle +
@@ -559,7 +560,7 @@ TMB_ROUTINE(0x1b4130, "UpdatePlasmaBallTrans__6Weapon", calls, none)
         f[20] = as<WeaponUpdatePlasmaBallTransFrame>(sp)->savedF20;
         call.close64(0x30, {{ra, 0x10}, {s0, 0}});
         // type: v0 HierCsPool
-        as<HierCsPool>(ballModel)->positionZ = f[0];
+        as<HierCsPool>(ballModel)->positionZ = easedZ;
         return;
     }
     default:
@@ -726,6 +727,8 @@ TMB_ROUTINE(0x1ba6c8, "CreateFire__7WeaponsP8_fvectorfiT1f", calls, none)
     uint32_t fvectorSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &fireTime = f[12]; // f12, role 0
+    uint32_t &fireSize = f[13]; // f13, role 0
     if (call.from == 0 || call.from == kSlot)
     {
         if (call.from == 0)
@@ -739,7 +742,7 @@ TMB_ROUTINE(0x1ba6c8, "CreateFire__7WeaponsP8_fvectorfiT1f", calls, none)
                     const uint64_t kind = call.reg64(a2);
                     const uint64_t fvector = call.reg64(a1);
                     const uint64_t dir = call.reg64(a3);
-                    f[20] = f[13];
+                    f[20] = fireSize;
                     firstInUse = as<Weapons>(weapons2 - 0x8000)->fires[0].inUse;
                     const uint32_t firstInUseCopy = firstInUse;
                     const uint64_t weaponsSaved = weapons;
@@ -793,7 +796,7 @@ TMB_ROUTINE(0x1ba6c8, "CreateFire__7WeaponsP8_fvectorfiT1f", calls, none)
             const uint32_t fireOffset = slotByteOff + 0xb040u;
             const uint32_t slot = slotHigh;
             // type: slot WeaponsFireSlot -0x3040
-            as<WeaponsFireSlot>(slot + 0x3040)->time = f[12];
+            as<WeaponsFireSlot>(slot + 0x3040)->time = fireTime;
             const uint32_t fireAt = self + fireOffset;
             const uint32_t vector = fireAt + 0x20;
             as<WeaponsFireSlot>(slot + 0x3040)->inUse = 1u;
@@ -843,6 +846,9 @@ TMB_ROUTINE(0x1b7200, "ComputeReflection__7WeaponsP6WeaponP8_fvectorT2", calls, 
     uint32_t fvector = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &normalZ = f[1]; // f1, role 5
+    uint32_t &normalX = f[2]; // f2, role 4
+    uint32_t &normalY = f[3]; // f3, role 4
     switch (call.from)
     {
     case 0:
@@ -906,16 +912,16 @@ TMB_ROUTINE(0x1b7200, "ComputeReflection__7WeaponsP6WeaponP8_fvectorT2", calls, 
     {
         const uint32_t sp = call.sp(), normal = fvector;
         f[0] ^= 0x80000000u;
-        f[1] = call.read<uint32_t>(normal + 8);
-        f[2] = call.read<uint32_t>(normal);
+        normalZ = call.read<uint32_t>(normal + 8);
+        normalX = call.read<uint32_t>(normal);
         call.move(a0, s1);
-        f[3] = call.read<uint32_t>(normal + 4);
+        normalY = call.read<uint32_t>(normal + 4);
         call.leave(a1, sp);
-        product3 = bozo::fmul(ctx, f[0], f[1]);
+        product3 = bozo::fmul(ctx, f[0], normalZ);
         call.leave(a2, sp + offsetof(WeaponsComputeReflectionFrame, reflectX));
         {
-            const uint32_t product = bozo::fmul(ctx, f[0], f[2]);
-            const uint32_t product2 = bozo::fmul(ctx, f[0], f[3]);
+            const uint32_t product = bozo::fmul(ctx, f[0], normalX);
+            const uint32_t product2 = bozo::fmul(ctx, f[0], normalY);
             const uint32_t sum = bozo::fadd(ctx, product3, product3);
             const uint32_t sum2 = bozo::fadd(ctx, product, product);
             const uint32_t sum3 = bozo::fadd(ctx, product2, product2);
@@ -980,6 +986,8 @@ TMB_ROUTINE(0x1b6eb8, "WreckingBallHD__6Weapon", calls, none)
     uint32_t weapon = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &defaultGround = f[0]; // f0, role 9
+    uint32_t &ballZ = f[1]; // f1, role 8
     enum class Phase
     {
         hit, ground
@@ -1111,13 +1119,13 @@ TMB_ROUTINE(0x1b6eb8, "WreckingBallHD__6Weapon", calls, none)
         const uint32_t hierCsPool2 = as<Weapon>(self)->model;
         const uint32_t gameHigh = game + 0x1b0000u;
         // type: hierCsPool2 HierCsPool
-        f[1] = as<HierCsPool>(hierCsPool2)->positionZ;
-        f[0] = fieldAt<&TheGame::defaultGroundHeight>(gameHigh + 0x3d78);
+        ballZ = as<HierCsPool>(hierCsPool2)->positionZ;
+        defaultGround = fieldAt<&TheGame::defaultGroundHeight>(gameHigh + 0x3d78);
         call.leave(v0, gameHigh);
         call.leave(v1, 0x1b0000);
         call.leave(a0, hierCsPool2);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(ballZ, defaultGround));
     if (bozo::fcond(ctx))
     {
         life = as<Weapon>(self)->life;
@@ -1376,6 +1384,7 @@ TMB_ROUTINE(0x1ba7a0, "UpdateFlames__7Weapons", calls, none)
     uint32_t self = call.reg(s5); // what s5 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &distance = f[0]; // f0, role 4
     const auto word = [&](int base, uint32_t offset) { return call.read<uint32_t>(call.reg(base) + offset); };
     switch (call.from)
     {
@@ -1507,7 +1516,7 @@ TMB_ROUTINE(0x1ba7a0, "UpdateFlames__7Weapons", calls, none)
     {
         f[1] = word(s1, 0x3050);
         call.leave64(v1, 0xffffull << 32);
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(distance, f[1]));
         const bool near = bozo::fcond(ctx);
         call.leave(v0, static_cast<int32_t>(vehicleIndex) < static_cast<int32_t>(vehicleCount));
         if (!near)
@@ -2022,6 +2031,8 @@ TMB_ROUTINE(0x1ba510, "CreateWeaponFx__7WeaponsP6Weaponf", calls, none)
     uint32_t self = thisWeapons; // what s5 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &frameTime = f[0]; // f0, role 1
+    uint32_t &fxScale = f[12]; // f12, role 0
     switch (call.from)
     {
     case kAfterTimerGetFrameTime:
@@ -2043,7 +2054,7 @@ TMB_ROUTINE(0x1ba510, "CreateWeaponFx__7WeaponsP6Weaponf", calls, none)
     as<WeaponsCreateWeaponFxFrame>(call.sp())->savedF21 = f[21];
     call.move(s0, a1);
     weapon = fxWeapon;
-    f[21] = f[12];
+    f[21] = fxScale;
     call.leave(s4, 0xffffffffu);
     call.leave(s3, 0x58);
     as<WeaponsCreateWeaponFxFrame>(call.sp())->savedF22 = f[22];
@@ -2058,7 +2069,7 @@ afterTimerGetFrameTime:
         const uint32_t game = sdata->game;
         const uint32_t model = as<Weapon>(weapon)->model;
         const uint32_t kind = as<Weapon>(weapon)->kind;
-        f[20] = f[0];
+        f[20] = frameTime;
         const uint32_t owner = as<Weapon>(weapon)->owner;
         const uint32_t explosionSoundsAt = game + 0x1b37b0u;
         const uint32_t ownerId = as<Weapon>(weapon)->ownerId;
@@ -2842,6 +2853,7 @@ TMB_ROUTINE(0x1b5fb8, "DropMineHD__6Weapon", calls, none)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &modelZ = f[1]; // f1, role 1
     switch (call.from)
     {
     case kAfterHdPntSphereTest:
@@ -2878,11 +2890,11 @@ TMB_ROUTINE(0x1b5fb8, "DropMineHD__6Weapon", calls, none)
             f[2] = 0x40400000u;
             model = as<Weapon>(static_cast<uint32_t>(weapon))->model;
             const uint32_t game = sdata->game;
-            f[1] = std::bit_cast<uint32_t>(as<FVector>(model + 0x10)->z);
+            modelZ = std::bit_cast<uint32_t>(as<FVector>(model + 0x10)->z);
             const uint32_t age = as<Weapon>(static_cast<uint32_t>(weapon))->age;
             const uint32_t weaponsAt = game + 0x190c20u;
             {
-                const uint32_t sum = bozo::fadd(ctx, f[1], 0x41200000u);
+                const uint32_t sum = bozo::fadd(ctx, modelZ, 0x41200000u);
                 ageBelow120 = static_cast<int64_t>(wide(age)) < 120;
                 as<Weapon>(static_cast<uint32_t>(weapon))->groundZ = sum;
                 const uint32_t f0Value = std::bit_cast<uint32_t>(as<FVector>(model + 0x10)->z);
@@ -3107,6 +3119,10 @@ TMB_ROUTINE(0x1b1470, "UpdateRotation__6Weapon", calls, none)
     const RegVar thisWeapon{call, s0}; // s0
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &cosine = f[0]; // f0, role 1
+    uint32_t &sine = f[0]; // f0, role 3
+    uint32_t &easedPitch = f[0]; // f0, role 6
+    uint32_t &easedHeading = f[0]; // f0, role 7
     uint32_t &piConst = f[20]; // f20, role 1
     uint32_t &halfTurn = f[21]; // f21, role 1
     switch (call.from)
@@ -3208,7 +3224,7 @@ L_1b14cc:
             return;
     afterCosf:
         {
-            const uint32_t product2 = bozo::fmul(ctx, f[0], piConst);
+            const uint32_t product2 = bozo::fmul(ctx, cosine, piConst);
             const uint32_t erraticFrame4 = as<Weapon>(thisWeapon)->erraticFrame;
             const uint32_t asFloat = bozo::ps2f::fromInt(erraticFrame4);
             const uint32_t quotient2 = bozo::fdiv(ctx, product2, halfTurn);
@@ -3223,7 +3239,7 @@ L_1b14cc:
             return;
     afterSinf:
         {
-            const uint32_t product5 = bozo::fmul(ctx, f[0], piConst);
+            const uint32_t product5 = bozo::fmul(ctx, sine, piConst);
             const uint32_t quotient4 = bozo::fdiv(ctx, product5, halfTurn);
             const uint32_t product6 = bozo::fmul(ctx, quotient4, f[22]);
             f[0] = product6;
@@ -3248,14 +3264,14 @@ L_1b14cc:
         return;
 afterSmoothEasyIn:
     f[13] = f[20];
-    f[12] = f[0];
+    f[12] = easedPitch;
     f[14] = f[21];
     f[15] = f[22];
-    as<Weapon>(thisWeapon)->spinPitch = f[0];
+    as<Weapon>(thisWeapon)->spinPitch = easedPitch;
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn2))
         return;
 afterSmoothEasyIn2:
-    as<Weapon>(thisWeapon)->spinHeading = f[0];
+    as<Weapon>(thisWeapon)->spinHeading = easedHeading;
     f[0] = as<Weapon>(thisWeapon)->spinPitch;
 L_1b1594:
     f[1] = 0;
@@ -4048,6 +4064,7 @@ TMB_ROUTINE(0x1b4930, "MachineGunHD__6Weapon", calls, none)
     uint32_t self = call.reg(s6); // what s6 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &hitDot = f[0]; // f0, role 12
     switch (call.from)
     {
     case kAfterHdPntTest:
@@ -4243,7 +4260,7 @@ afterParticleGetParticle:
         if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct, {argIn64(a0, shotDir.full()), argIn64(a1, hitNormalAt.full())}))
             return;
     afterMathfDotProduct:
-        f[12] = bozo::fadd(ctx, f[0], f[0]);
+        f[12] = bozo::fadd(ctx, hitDot, hitDot);
         normalPartAt = call.sp() + offsetof(WeaponMachineGunHDFrame, normalPart);
         if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector, {argIn64(a1, hitNormalAt.full()), argIn64(a0, normalPartAt.full())}))
             return;
@@ -4701,6 +4718,12 @@ TMB_ROUTINE(0x1b2350, "UpdateErraticity__6Weapon", calls, none)
     uint32_t weaponSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &randomPitch = f[0]; // f0, role 4,6
+    uint32_t &randomHeading = f[0]; // f0, role 10,12
+    uint32_t &distance = f[0]; // f0, role 14,15
+    uint32_t &easedHoming = f[0]; // f0, role 19
+    uint32_t &easedSpinPitch = f[0]; // f0, role 20,21
+    uint32_t &easedSpinHeading = f[0]; // f0, role 22
     uint32_t &easeRate = f[14]; // f14
     uint32_t &easeMinStep = f[15]; // f15
     switch (call.from)
@@ -4787,7 +4810,7 @@ TMB_ROUTINE(0x1b2350, "UpdateErraticity__6Weapon", calls, none)
             if (call.callGuest(8, kMathfRandf, kAfterMathfRandf))
                 return;
         afterMathfRandf:
-            as<Weapon>(weaponSaved)->erraticPitch = f[0];
+            as<Weapon>(weaponSaved)->erraticPitch = randomPitch;
         }
         else
         {
@@ -4804,7 +4827,7 @@ TMB_ROUTINE(0x1b2350, "UpdateErraticity__6Weapon", calls, none)
             if (call.callGuest(8, kMathfRandf, kAfterMathfRandf2))
                 return;
         afterMathfRandf2:
-            erraticPitch = f[0] ^ 0x80000000;
+            erraticPitch = randomPitch ^ 0x80000000;
             f[0] = erraticPitch;
             as<Weapon>(weaponSaved)->erraticPitch = erraticPitch;
         }
@@ -4828,7 +4851,7 @@ TMB_ROUTINE(0x1b2350, "UpdateErraticity__6Weapon", calls, none)
             if (call.callGuest(8, kMathfRandf, kAfterMathfRandf3))
                 return;
         afterMathfRandf3:
-            as<Weapon>(weaponSaved)->erraticHeading = f[0];
+            as<Weapon>(weaponSaved)->erraticHeading = randomHeading;
             goto L_1b2474;
         }
         c3_141594 = 0x40490fdbu; // 3.141593f
@@ -4844,7 +4867,7 @@ TMB_ROUTINE(0x1b2350, "UpdateErraticity__6Weapon", calls, none)
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf4))
             return;
     afterMathfRandf4:
-        erraticHeading = f[0] ^ 0x80000000;
+        erraticHeading = randomHeading ^ 0x80000000;
         f[0] = erraticHeading;
         as<Weapon>(weaponSaved)->erraticHeading = erraticHeading;
     }
@@ -4864,7 +4887,7 @@ L_1b2474:
     if (call.callGuest(8, kMathfManhatDist, kAfterMathfManhatDist))
         return;
 afterMathfManhatDist:
-    f[1] = f[0];
+    f[1] = distance;
     goto L_1b24a8;
 L_1b2494:
     {
@@ -4877,7 +4900,7 @@ L_1b2494:
     if (call.callGuest(8, kMathfManhatDist, kAfterMathfManhatDist2))
         return;
 afterMathfManhatDist2:
-    f[1] = f[0];
+    f[1] = distance;
 L_1b24a8:
     call.leave(at, 0x43fa0000); // 500.0f
     f[0] = 0x43fa0000u;
@@ -4918,7 +4941,7 @@ L_1b24a8:
         if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn2))
             return;
     afterSmoothEasyIn2:
-        as<Weapon>(weaponSaved)->homingFactor = f[0];
+        as<Weapon>(weaponSaved)->homingFactor = easedHoming;
         intervalNow = as<Weapon>(weaponSaved)->erraticInterval;
     }
     {
@@ -4945,7 +4968,7 @@ L_1b24a8:
         easeRate = f[20];
         f[13] = as<Weapon>(weaponSaved)->erraticPitch;
         easeMinStep = f[21];
-        as<Weapon>(weaponSaved)->spinPitch = f[0];
+        as<Weapon>(weaponSaved)->spinPitch = easedSpinPitch;
     }
     else
     {
@@ -4962,14 +4985,14 @@ L_1b24a8:
     afterSmoothEasyInAngle2:
         f[12] = as<Weapon>(weaponSaved)->spinHeading;
         f[13] = f[20];
-        as<Weapon>(weaponSaved)->spinPitch = f[0];
+        as<Weapon>(weaponSaved)->spinPitch = easedSpinPitch;
         easeRate = f[21];
         easeMinStep = f[22];
     }
     if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle3))
         return;
 afterSmoothEasyInAngle3:
-    as<Weapon>(weaponSaved)->spinHeading = f[0];
+    as<Weapon>(weaponSaved)->spinHeading = easedSpinHeading;
     call.leave64(ra, as<WeaponUpdateErraticityFrame>(call.sp())->savedRa);
     call.leave64(s0, as<WeaponUpdateErraticityFrame>(call.sp())->savedS0);
     f[22] = as<WeaponUpdateErraticityFrame>(call.sp())->savedF22;
@@ -5976,6 +5999,13 @@ TMB_ROUTINE(0x1b2c40, "UpdateGasCanTrans__6Weapon", calls, none)
     uint32_t weaponSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &easedSpeed = f[0]; // f0, role 2
+    uint32_t &easedRoll = f[0]; // f0, role 13
+    uint32_t &easedSpinPitch = f[0]; // f0, role 14
+    uint32_t &easedSpinRoll = f[0]; // f0, role 15
+    uint32_t &hatHeight = f[0]; // f0, role 16
+    uint32_t &defaultGround = f[0]; // f0, role 20
+    uint32_t &canZ = f[1]; // f1, role 22
     uint32_t &easeMinStep = f[15]; // f15
     uint32_t &zero = f[20]; // f20
     uint32_t &angleMinStep = f[21]; // f21
@@ -6051,7 +6081,7 @@ TMB_ROUTINE(0x1b2c40, "UpdateGasCanTrans__6Weapon", calls, none)
          if (call.callGuest(8, kSmoothEasyIn, kSpeedEased)) return;
     speedEased:
         {
-            as<Weapon>(weaponSaved)->velocityY = f[0];
+            as<Weapon>(weaponSaved)->velocityY = easedSpeed;
             const uint32_t velocityZ = as<Weapon>(weaponSaved)->velocityZ;
             const uint32_t c0_01 = 0x3c23d70au; // 0.01f
             const uint32_t difference = bozo::fsub(ctx, velocityZ, c0_01);
@@ -6130,18 +6160,18 @@ TMB_ROUTINE(0x1b2c40, "UpdateGasCanTrans__6Weapon", calls, none)
         f[14] = 0x3d4ccccdu; // 0.05f
         easeMinStep = angleMinStep;
         // type: v0 HierCsPool
-        as<HierCsPool>(model5)->roll = f[0];
+        as<HierCsPool>(model5)->roll = easedRoll;
         f[12] = as<Weapon>(weaponSaved)->spinPitch;
         if (call.callGuest(8, kSmoothEasyInAngle, kA0Eased)) return;
     a0Eased:
         f[12] = as<Weapon>(weaponSaved)->spinRoll;
         f[13] = zero;
-        as<Weapon>(weaponSaved)->spinPitch = f[0];
+        as<Weapon>(weaponSaved)->spinPitch = easedSpinPitch;
         f[14] = angleRate;
         easeMinStep = angleMinStep;
         if (call.callGuest(8, kSmoothEasyInAngle, kA4Eased)) return;
     a4Eased:
-        as<Weapon>(weaponSaved)->spinRoll = f[0];
+        as<Weapon>(weaponSaved)->spinRoll = easedSpinRoll;
         isDropped = as<Weapon>(weaponSaved)->dropped;
     }
     if (isDropped.full() != 0)
@@ -6163,7 +6193,7 @@ TMB_ROUTINE(0x1b2c40, "UpdateGasCanTrans__6Weapon", calls, none)
         ground:
             c5000 = 0x459c4000u; // 5000.0f
             f[1] = c5000;
-            f[3] = f[0];
+            f[3] = hatHeight;
             bozo::fcompare(ctx, bozo::ps2f::lt(c5000, f[3]));
             game2 = sdata->game;
             call.leave(v0, game2);
@@ -6252,13 +6282,13 @@ floor:
         const uint32_t hierCsPool2 = as<Weapon>(weaponSaved)->model;
         const uint32_t gameHighAgain = gameBase + 0x1b0000u;
         // type: hierCsPool2 HierCsPool
-        f[1] = as<HierCsPool>(hierCsPool2)->positionZ;
-        f[0] = fieldAt<&TheGame::defaultGroundHeight>(gameHighAgain + 0x3d78);
+        canZ = as<HierCsPool>(hierCsPool2)->positionZ;
+        defaultGround = fieldAt<&TheGame::defaultGroundHeight>(gameHighAgain + 0x3d78);
         call.leave(v0, gameHighAgain);
         call.leave(v1, 0x1b0000);
         call.leave(a0, hierCsPool2);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(canZ, defaultGround));
     call.leave64(ra, as<WeaponUpdateGasCanTransFrame>(call.sp())->savedRa);
     if (bozo::fcond(ctx))
     {
@@ -6331,6 +6361,8 @@ TMB_ROUTINE(0x1b5938, "SatelliteHD__6Weapon", calls, none)
     uint32_t weaponSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &absOffsetX = f[0]; // f0, role 5
+    uint32_t &absOffsetY = f[1]; // f1, role 5
     switch (call.from)
     {
     case 0:
@@ -6460,17 +6492,17 @@ offset:
         const uint64_t damage = bullsEyeDamage.full();
         offsetY = as<WeaponSatelliteHDFrame>(call.sp())->offsetY;
         const uint64_t position = call.reg64(sp);
-        f[0] = offsetX & 0x7FFFFFFFu;
+        absOffsetX = offsetX & 0x7FFFFFFFu;
         c0_1 = 0x3dcccccdu; // 0.1f
         f[2] = c0_1;
-        f[1] = offsetY & 0x7FFFFFFFu;
+        absOffsetY = offsetY & 0x7FFFFFFFu;
         const uint32_t owner = as<Weapon>(weaponSaved)->owner;
         const uint32_t interactives = sdata->interactives;
-        sum = bozo::fadd(ctx, f[0], c0_1);
+        sum = bozo::fadd(ctx, absOffsetX, c0_1);
         // type: owner Vehicle
         const uint32_t ownerId2 = as<Vehicle>(owner)->ownerId;
         const uint32_t hitHandle = as<WeaponSatelliteHDFrame>(call.sp())->hitHandle;
-        offsetZ = bozo::fadd(ctx, sum, f[1]);
+        offsetZ = bozo::fadd(ctx, sum, absOffsetY);
         f[0] = offsetZ;
         as<WeaponSatelliteHDFrame>(call.sp())->offsetZ = offsetZ;
         call.leave(v0, owner);
@@ -7363,6 +7395,8 @@ TMB_ROUTINE(0x1b6bf0, "RockHD__6Weapon", calls, none)
     uint32_t weaponSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &randomBounce = f[0]; // f0, role 17
+    uint32_t &storedGroundZ = f[1]; // f1, role 2
     switch (call.from)
     {
     case 0:
@@ -7438,13 +7472,13 @@ TMB_ROUTINE(0x1b6bf0, "RockHD__6Weapon", calls, none)
         call.move(a0, sp);
         if (!bozo::fcond(ctx))
             goto aheadPoint;
-        f[1] = as<Weapon>(weaponSaved)->groundZ;
+        storedGroundZ = as<Weapon>(weaponSaved)->groundZ;
     }
     {
         const uint32_t result = call.sp() + offsetof(WeaponRockHDFrame, hitResult);
         const uint32_t prev = weaponSaved + 0x80;
         const uint32_t model = as<Weapon>(weaponSaved)->model;
-        groundZ = bozo::fadd(ctx, f[1], 0x41200000u);
+        groundZ = bozo::fadd(ctx, storedGroundZ, 0x41200000u);
         f[1] = groundZ;
         f[20] = 0x40400000u;
         const uint32_t ownerId = as<Weapon>(weaponSaved)->ownerId;
@@ -7578,7 +7612,7 @@ filtered:
         rOCK_DELTA_Z = sdata->ROCK_DELTA_Z;
         call.leave(at, 0x43160000); // 150.0f
         {
-            const uint32_t sum2 = bozo::fadd(ctx, rOCK_DELTA_Z, f[0]);
+            const uint32_t sum2 = bozo::fadd(ctx, rOCK_DELTA_Z, randomBounce);
             as<Weapon>(weaponSaved)->mph = 0x43160000u;
             as<Weapon>(weaponSaved)->velocityZ = sum2;
             f[1] = sum2;
@@ -7700,6 +7734,13 @@ TMB_ROUTINE(0x1b3e28, "UpdateRockTrans__6Weapon", calls, none)
     uint32_t weaponSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &easedSpeed = f[0]; // f0, role 2,25
+    uint32_t &hatHeight = f[0]; // f0, role 12
+    uint32_t &randomBounce = f[0]; // f0, role 17
+    uint32_t &easedMph = f[0]; // f0, role 26
+    uint32_t &easedSpinPitch = f[0]; // f0, role 27
+    uint32_t &currentSpeed = f[12]; // f12, role 1
+    uint32_t &mphSpeed = f[13]; // f13, role 1
     uint32_t &easeRate = f[14]; // f14
     uint32_t &easeMinStep = f[15]; // f15
     uint32_t &slowMinStep = f[21]; // f21
@@ -7753,14 +7794,14 @@ TMB_ROUTINE(0x1b3e28, "UpdateRockTrans__6Weapon", calls, none)
         game = sdata->game;
         mph = as<Weapon>(static_cast<uint32_t>(weapon))->mph;
         f[0] = mph;
-        f[12] = as<Weapon>(static_cast<uint32_t>(weapon))->velocityY;
-        f[13] = bozo::fmul(ctx, mph, c0_0244444);
+        currentSpeed = as<Weapon>(static_cast<uint32_t>(weapon))->velocityY;
+        mphSpeed = bozo::fmul(ctx, mph, c0_0244444);
         call.leave64(v0, weaponsOffset);
         call.leave(v1, game);
         thisWeapon.setFull(weapon);
         weaponSaved = thisWeapon;
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[13], f[12]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(mphSpeed, currentSpeed));
     easeRate = 0x38d1b717u; // 0.0001f
     call.leave(s1, game + static_cast<uint32_t>(weaponsOffset));
     if (!bozo::fcond(ctx))
@@ -7770,7 +7811,7 @@ TMB_ROUTINE(0x1b3e28, "UpdateRockTrans__6Weapon", calls, none)
     easeMinStep = 0x38d1b717u; // 0.0001f
      if (call.callGuest(8, kSmoothEasyIn, kSpeedEased)) return;
 speedEased:
-    as<Weapon>(weaponSaved)->velocityY = f[0];
+    as<Weapon>(weaponSaved)->velocityY = easedSpeed;
     if (call.callGuest(8, kTimerGetFieldsLastFrame, kFieldsX)) return;
 fieldsX:
     call.leave(at, 0x41200000); // 10.0f
@@ -7831,7 +7872,7 @@ ground:
     model4 = as<Weapon>(weaponSaved)->model;
     call.leave(a0, model4);
     {
-        const uint32_t f23Value = f[0];
+        const uint32_t f23Value = hatHeight;
         const uint32_t c5000 = 0x459c4000u; // 5000.0f
          // type: a0 HierCsPool
         const uint32_t positionZ = as<HierCsPool>(model4)->positionZ;
@@ -7878,7 +7919,7 @@ ground:
             rOCK_DELTA_Z = sdata->ROCK_DELTA_Z;
             call.leave(at, 0x43160000); // 150.0f
             {
-                const uint32_t sum = bozo::fadd(ctx, rOCK_DELTA_Z, f[0]);
+                const uint32_t sum = bozo::fadd(ctx, rOCK_DELTA_Z, randomBounce);
                 as<Weapon>(weaponSaved)->mph = 0x43160000u;
                 as<Weapon>(weaponSaved)->velocityZ = sum;
                 f[1] = sum;
@@ -7971,21 +8012,21 @@ slowDown:
     slowed94:
         f[12] = as<Weapon>(weaponSaved)->mph;
         f[13] = zero;
-        as<Weapon>(weaponSaved)->velocityY = f[0];
+        as<Weapon>(weaponSaved)->velocityY = easedSpeed;
         easeRate = f[20];
         easeMinStep = slowMinStep;
         if (call.callGuest(8, kSmoothEasyIn, kSlowed70)) return;
     slowed70:
         f[12] = as<Weapon>(weaponSaved)->spinPitch;
         easeRate = f[20];
-        as<Weapon>(weaponSaved)->mph = f[0];
+        as<Weapon>(weaponSaved)->mph = easedMph;
         easeMinStep = slowMinStep;
         f[13] = zero;
         if (call.callGuest(8, kSmoothEasyIn, kSlowedA0)) return;
     slowedA0:
         kindState = as<Weapon>(weaponSaved)->kindState;
         call.leave(v0, kindState);
-        as<Weapon>(weaponSaved)->spinPitch = f[0];
+        as<Weapon>(weaponSaved)->spinPitch = easedSpinPitch;
         if (wide(kindState) == 0)
         {
             velocityY2 = as<Weapon>(weaponSaved)->velocityY;
@@ -8924,6 +8965,11 @@ TMB_ROUTINE(0x1b41d0, "UpdateShadowTrans__6Weapon", calls, none)
     uint32_t weapon = thisWeapon; // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &easedSpeed = f[0]; // f0, role 2
+    uint32_t &rightHeight = f[0]; // f0, role 32
+    uint32_t &shadowPitch = f[0]; // f0, role 35
+    uint32_t &rightPitch = f[0]; // f0, role 36
+    uint32_t &easedHeight = f[0]; // f0, role 40
     uint32_t &leftHeight = f[21]; // f21
     uint32_t &backHeight = f[22]; // f22
     uint32_t &frontHeight = f[23]; // f23
@@ -9023,7 +9069,7 @@ TMB_ROUTINE(0x1b41d0, "UpdateShadowTrans__6Weapon", calls, none)
     f[15] = 0x38d1b717u; // 0.0001f
      if (call.callGuest(8, kSmoothEasyIn, kSpeedEased)) return;
 speedEased:
-    as<Weapon>(weapon)->velocityY = f[0];
+    as<Weapon>(weapon)->velocityY = easedSpeed;
     if (call.callGuest(8, kTimerGetFieldsLastFrame, kFieldsX)) return;
 fieldsX:
     {
@@ -9288,7 +9334,7 @@ rightTurned:
 rightPlaced:
     if (call.callGuest(8, kHdHatTest, kRightGround, {argIn64(a0, rightProbePoint.full()), argIn(a1, 0), argIn(a2, 0)})) return;
 rightGround:
-    f[20] = f[0];
+    f[20] = rightHeight;
     bozo::fcompare(ctx, bozo::ps2f::lt(maxHatHeight, f[20]));
     game4 = sdata->game;
     call.leave(v0, game4);
@@ -9324,13 +9370,13 @@ pitched:
         const uint64_t from = leftProbePoint.full();
         const uint64_t rightPoint = rightProbePoint.full();
         // type: model11 HierCsPool
-        as<HierCsPool>(model11)->pitch = f[0];
+        as<HierCsPool>(model11)->pitch = shadowPitch;
         call.leave(v0, model11);
         if (call.callGuest(8, kMathfPitchFromPointToPoint, kRolled, {argIn64(a0, from), argIn64(a1, rightPoint)})) return;
     }
 rolled:
     {
-        roll = f[0] ^ 0x80000000;
+        roll = rightPitch ^ 0x80000000;
         f[0] = roll;
         const uint32_t model12 = as<Weapon>(weapon)->model;
         const uint32_t rotationAt = model12 + offsetof(HierCsPool, rotation);
@@ -9386,7 +9432,7 @@ heightEased:
         f[21] = as<WeaponUpdateShadowTransFrame>(call.sp())->savedF21;
         f[20] = as<WeaponUpdateShadowTransFrame>(call.sp())->savedF20;
         // type: model14 HierCsPool
-        as<HierCsPool>(model14)->positionZ = f[0];
+        as<HierCsPool>(model14)->positionZ = easedHeight;
         call.leave(v0, model14);
         thisWeapon.setFull(savedS0);
         weapon = thisWeapon;
@@ -9876,6 +9922,12 @@ TMB_ROUTINE(0x1b3350, "UpdateSkillSatTrans__6Weapon", calls, none)
     uint32_t weaponSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &easedPitch = f[0]; // f0, role 4
+    uint32_t &randomNudge = f[0]; // f0, role 11,13
+    uint32_t &randomSpeed = f[0]; // f0, role 20
+    uint32_t &easedSpeed = f[0]; // f0, role 24,37
+    uint32_t &defaultGround = f[0]; // f0, role 46
+    uint32_t &satZ = f[1]; // f1, role 44
     uint32_t &easeMinStep = f[15]; // f15
     switch (call.from)
     {
@@ -9984,7 +10036,7 @@ TMB_ROUTINE(0x1b3350, "UpdateSkillSatTrans__6Weapon", calls, none)
         {
             const uint32_t hierCsPool = as<Weapon>(weaponSaved)->model;
             // type: hierCsPool HierCsPool
-            as<HierCsPool>(hierCsPool)->pitch = f[0];
+            as<HierCsPool>(hierCsPool)->pitch = easedPitch;
             const uint32_t rotationAt = hierCsPool + offsetof(HierCsPool, rotation);
             const uint32_t matrixRow0At = hierCsPool + offsetof(HierCsPool, matrixRow0);
             if (call.callGuest(8, kMathfRotMatrixPH, kRiseMatrix, {argIn(a0, matrixRow0At), argIn(a1, rotationAt)})) return;
@@ -10040,7 +10092,7 @@ TMB_ROUTINE(0x1b3350, "UpdateSkillSatTrans__6Weapon", calls, none)
     pitchNudge:
         {
             f[21] = 0x43340000u;
-            product8 = bozo::fmul(ctx, f[0], f[20]);
+            product8 = bozo::fmul(ctx, randomNudge, f[20]);
             const uint32_t model2 = as<Weapon>(weaponSaved)->model;
             {
                  // type: model2 HierCsPool
@@ -10059,7 +10111,7 @@ TMB_ROUTINE(0x1b3350, "UpdateSkillSatTrans__6Weapon", calls, none)
         if (call.callGuest(8, kMathfRandf, kHeadingNudge)) return;
     headingNudge:
         {
-            product9 = bozo::fmul(ctx, f[0], f[20]);
+            product9 = bozo::fmul(ctx, randomNudge, f[20]);
             const uint32_t hierCsPool3 = as<Weapon>(weaponSaved)->model;
             // type: hierCsPool3 HierCsPool
             yaw = as<HierCsPool>(hierCsPool3)->yaw;
@@ -10138,8 +10190,8 @@ state2:
 speedPicked:
     {
         {
-            as<Weapon>(weaponSaved)->mph = f[0];
-            const uint32_t product2 = bozo::fmul(ctx, f[0], f[20]);
+            as<Weapon>(weaponSaved)->mph = randomSpeed;
+            const uint32_t product2 = bozo::fmul(ctx, randomSpeed, f[20]);
             as<Weapon>(weaponSaved)->velocityX = 0;
             as<Weapon>(weaponSaved)->velocityZ = 0;
             owner3 = as<Weapon>(weaponSaved)->owner;
@@ -10176,7 +10228,7 @@ easeSpeed:
     f[14] = as<Weapon>(weaponSaved)->transFactor;
     if (call.callGuest(8, kSmoothEasyIn, kSpeedEased)) return;
 speedEased:
-    as<Weapon>(weaponSaved)->velocityY = f[0];
+    as<Weapon>(weaponSaved)->velocityY = easedSpeed;
     if (call.callGuest(8, kTimerGetFieldsLastFrame, kFieldsX)) return;
 fieldsX:
     {
@@ -10266,7 +10318,7 @@ matrix3:
     }
     if (call.callGuest(8, kSmoothEasyIn, kSpeedEased3)) return;
 speedEased3:
-    as<Weapon>(weaponSaved)->velocityY = f[0];
+    as<Weapon>(weaponSaved)->velocityY = easedSpeed;
     if (call.callGuest(8, kTimerGetFieldsLastFrame, kFieldsX3)) return;
 fieldsX3:
     {
@@ -10319,13 +10371,13 @@ floor:
         const uint32_t hierCsPool6 = as<Weapon>(weaponSaved)->model;
         const uint32_t gameHigh = gameBase + 0x1b0000u;
         // type: hierCsPool6 HierCsPool
-        f[1] = as<HierCsPool>(hierCsPool6)->positionZ;
-        f[0] = fieldAt<&TheGame::defaultGroundHeight>(gameHigh + 0x3d78);
+        satZ = as<HierCsPool>(hierCsPool6)->positionZ;
+        defaultGround = fieldAt<&TheGame::defaultGroundHeight>(gameHigh + 0x3d78);
         call.leave(v0, gameHigh);
         call.leave(v1, 0x1b0000);
         call.leave(a0, hierCsPool6);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(satZ, defaultGround));
     call.leave64(ra, as<WeaponUpdateSkillSatTransFrame>(call.sp())->savedRa);
     if (bozo::fcond(ctx))
     {
@@ -10414,6 +10466,16 @@ TMB_ROUTINE(0x1b1f70, "UpdateLockOnFodder__6Weapon", calls, none)
     uint32_t weaponSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &modelYaw = f[0]; // f0, role 3
+    uint32_t &absTurn = f[0]; // f0, role 7
+    uint32_t &easedHeading = f[0]; // f0, role 8
+    uint32_t &easedYaw = f[0]; // f0, role 9
+    uint32_t &targetDistance = f[0]; // f0, role 23
+    uint32_t &modelPitch = f[0]; // f0, role 27
+    uint32_t &absPitchTurn = f[0]; // f0, role 31
+    uint32_t &easedPitch = f[0]; // f0, role 32
+    uint32_t &easedModelPitch = f[0]; // f0, role 33
+    uint32_t &headingDelta = f[1]; // f1, role 8
     uint32_t &ownHeading = f[20]; // f20, role 1,2
     uint32_t &targetPitch = f[20]; // f20, role 3
     uint32_t &easeRate = f[14]; // f14
@@ -10515,9 +10577,9 @@ heading:
         model6 = as<Weapon>(weaponSaved)->model;
         call.leave(v0, model6);
         // type: v0 HierCsPool
-        f[0] = as<HierCsPool>(model6)->yaw;
+        modelYaw = as<HierCsPool>(model6)->yaw;
     }
-    headingTurn = bozo::fsub(ctx, targetHeading, f[0]);
+    headingTurn = bozo::fsub(ctx, targetHeading, modelYaw);
     f[0] = headingTurn;
     as<WeaponUpdateLockOnFodderFrame>(call.sp())->headingTurn = headingTurn;
     if (call.callGuest(8, kBoundFAngle, kHeadingBounded, {argIn64(a0, call.reg64(sp))})) return;
@@ -10532,8 +10594,8 @@ headingBounded:
     {
         c1_5708 = 0x3fc90fdbu; // 1.5708f
         f[1] = c1_5708;
-        f[0] = headingTurn2 & 0x7FFFFFFFu;
-        bozo::fcompare(ctx, bozo::ps2f::lt(c1_5708, f[0]));
+        absTurn = headingTurn2 & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(c1_5708, absTurn));
         if (!bozo::fcond(ctx))
         {
             call.leave(v0, as<Weapon>(weaponSaved)->ownAngles);
@@ -10554,8 +10616,8 @@ easeHeadingKind:
         f[12] = heading2;
         if (call.callGuest(8, kSmoothEasyInAngleTC, kOwnHeadingEased)) return;
     ownHeadingEased:
-        f[1] = bozo::fsub(ctx, f[0], ownHeading);
-        as<Weapon>(weaponSaved)->heading = f[0];
+        f[1] = bozo::fsub(ctx, easedHeading, ownHeading);
+        as<Weapon>(weaponSaved)->heading = easedHeading;
     }
     else
     {
@@ -10570,11 +10632,11 @@ easeHeadingKind:
         if (call.callGuest(8, kSmoothEasyInAngleTC, kModelHeadingEased)) return;
     modelHeadingEased:
         model8 = as<Weapon>(weaponSaved)->model;
-        f[1] = bozo::fsub(ctx, f[0], ownHeading);
+        headingDelta = bozo::fsub(ctx, easedYaw, ownHeading);
         // type: v0 HierCsPool
-        as<HierCsPool>(model8)->yaw = f[0];
+        as<HierCsPool>(model8)->yaw = easedYaw;
     }
-    as<WeaponUpdateLockOnFodderFrame>(call.sp())->turn = f[1];
+    as<WeaponUpdateLockOnFodderFrame>(call.sp())->turn = headingDelta;
     turnCapped = as<Weapon>(weaponSaved)->turnCapped;
     call.leave(v0, turnCapped);
     if (wide(turnCapped) == 0)
@@ -10658,7 +10720,7 @@ measure:
 distance:
     homingRadius = as<Weapon>(weaponSaved)->homingRadius;
     f[1] = homingRadius;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], homingRadius));
+    bozo::fcompare(ctx, bozo::ps2f::lt(targetDistance, homingRadius));
     if (!bozo::fcond(ctx))
     {
         call.leave(a0, as<Weapon>(weaponSaved)->model);
@@ -10685,9 +10747,9 @@ pitch:
         model11 = as<Weapon>(weaponSaved)->model;
         call.leave(v0, model11);
         // type: v0 HierCsPool
-        f[0] = as<HierCsPool>(model11)->pitch;
+        modelPitch = as<HierCsPool>(model11)->pitch;
     }
-    pitchTurn = bozo::fsub(ctx, targetPitch, f[0]);
+    pitchTurn = bozo::fsub(ctx, targetPitch, modelPitch);
     f[0] = pitchTurn;
     as<WeaponUpdateLockOnFodderFrame>(call.sp())->pitchTurn = pitchTurn;
     if (call.callGuest(8, kBoundFAngle, kPitchBounded, {argIn64(a0, call.reg64(sp) | 0x8ull)})) return;
@@ -10701,8 +10763,8 @@ pitchBounded:
         goto easePitch;
     c1_57082 = 0x3fc90fdbu; // 1.5708f
     f[1] = c1_57082;
-    f[0] = f[2] & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(c1_57082, f[0]));
+    absPitchTurn = f[2] & 0x7FFFFFFFu;
+    bozo::fcompare(ctx, bozo::ps2f::lt(c1_57082, absPitchTurn));
     if (!bozo::fcond(ctx))
     {
         call.leave(v0, as<Weapon>(weaponSaved)->ownAngles);
@@ -10725,7 +10787,7 @@ easePitchKind:
         easeRate = element<&GameConst::EXCEPTION_TABLE_4f6e14>(weaponSaved + 0x60);
         if (call.callGuest(8, kSmoothEasyInAngleTC, kOwnPitchEased)) return;
     ownPitchEased:
-        as<Weapon>(weaponSaved)->pitch = f[0];
+        as<Weapon>(weaponSaved)->pitch = easedPitch;
     }
     else
     {
@@ -10740,7 +10802,7 @@ easePitchKind:
         model13 = as<Weapon>(weaponSaved)->model;
         call.leave(v0, model13);
         // type: v0 HierCsPool
-        as<HierCsPool>(model13)->pitch = f[0];
+        as<HierCsPool>(model13)->pitch = easedModelPitch;
     }
     erraticity3 = as<Weapon>(weaponSaved)->erraticity;
     f[1] = erraticity3;
@@ -10922,6 +10984,7 @@ TMB_ROUTINE(0x1b9798, "DetonateAtReticle__7WeaponsP6Weaponf", calls, none)
     uint32_t weaponSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &blastDistance = f[0]; // f0, role 1,9
     uint32_t &range = f[20]; // f20
     switch (call.from)
     {
@@ -11114,7 +11177,7 @@ aiCar:
     carPosition = car + 0x1d0;
     if (call.callGuest(8, kMathfManhatDist, kAiDistance, {argIn64(a0, blastCentre.full()), argIn64(a1, carPosition.full())})) return;
 aiDistance:
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], range));
+    bozo::fcompare(ctx, bozo::ps2f::lt(blastDistance, range));
     call.leave(a1, sdata->game);
     if (bozo::fcond(ctx))
     {
@@ -11247,7 +11310,7 @@ playerCar:
         carPosition = car + 0x1d0;
         if (call.callGuest(8, kMathfManhatDist, kPlayerDistance, {argIn64(a0, blastCentre.full()), argIn64(a1, carPosition.full())})) return;
     playerDistance:
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], range));
+        bozo::fcompare(ctx, bozo::ps2f::lt(blastDistance, range));
         if (!bozo::fcond(ctx))
         {
             carIndex = index + 1;
@@ -11427,6 +11490,12 @@ TMB_ROUTINE(0x1b2ee0, "UpdateRicoTrans__6Weapon", calls, none)
     uint32_t weaponSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &easedSpeed = f[0]; // f0, role 2
+    uint32_t &hatHeight = f[0]; // f0, role 12
+    uint32_t &easedFall = f[0]; // f0, role 17
+    uint32_t &easedPitch = f[0]; // f0, role 32
+    uint32_t &currentSpeed = f[12]; // f12, role 1
+    uint32_t &mphSpeed = f[13]; // f13, role 1
     uint32_t &heightAboveGround = f[21]; // f21, role 2
     uint32_t &easeRate = f[14]; // f14
     uint32_t &easeMinStep = f[15]; // f15
@@ -11500,14 +11569,14 @@ TMB_ROUTINE(0x1b2ee0, "UpdateRicoTrans__6Weapon", calls, none)
         game = sdata->game;
         mph = as<Weapon>(static_cast<uint32_t>(weapon))->mph;
         f[0] = mph;
-        f[12] = as<Weapon>(static_cast<uint32_t>(weapon))->velocityY;
-        f[13] = bozo::fmul(ctx, mph, c0_0244444);
+        currentSpeed = as<Weapon>(static_cast<uint32_t>(weapon))->velocityY;
+        mphSpeed = bozo::fmul(ctx, mph, c0_0244444);
         call.leave64(v0, weaponsOffset);
         call.leave(v1, game);
         thisWeapon.setFull(weapon);
         weaponSaved = thisWeapon;
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[13], f[12]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(mphSpeed, currentSpeed));
     easeRate = 0x38d1b717u; // 0.0001f
     call.leave(s0, game + static_cast<uint32_t>(weaponsOffset));
     if (!bozo::fcond(ctx))
@@ -11518,7 +11587,7 @@ TMB_ROUTINE(0x1b2ee0, "UpdateRicoTrans__6Weapon", calls, none)
     weaponMatrix = weaponSaved + 0xd0;
     if (call.callGuest(8, kSmoothEasyIn, kSpeedEased)) return;
 speedEased:
-    as<Weapon>(weaponSaved)->velocityY = f[0];
+    as<Weapon>(weaponSaved)->velocityY = easedSpeed;
     if (call.callGuest(8, kTimerGetFieldsLastFrame, kFieldsX)) return;
 fieldsX:
     f[1] = lastFrameFields;
@@ -11577,7 +11646,7 @@ ground:
     model9 = as<Weapon>(weaponSaved)->model;
     call.leave(a0, model9);
     {
-        const uint32_t f21Value = f[0];
+        const uint32_t f21Value = hatHeight;
         const uint32_t c5000 = 0x459c4000u; // 5000.0f
          // type: a0 HierCsPool
         const uint32_t positionZ = as<HierCsPool>(model9)->positionZ;
@@ -11636,7 +11705,7 @@ ground:
     f[12] = as<Weapon>(weaponSaved)->velocityZ;
     if (call.callGuest(8, kSmoothEasyIn, kFallEased)) return;
 fallEased:
-    as<Weapon>(weaponSaved)->velocityZ = f[0];
+    as<Weapon>(weaponSaved)->velocityZ = easedFall;
 steep:
     f[1] = as<WeaponUpdateRicoTransFrame>(call.sp())->stepZ;
 steepCheck:
@@ -11765,7 +11834,7 @@ level:
     f[12] = as<Weapon>(weaponSaved)->pitch;
     if (call.callGuest(8, kSmoothEasyIn, kLevelled)) return;
 levelled:
-    as<Weapon>(weaponSaved)->pitch = f[0];
+    as<Weapon>(weaponSaved)->pitch = easedPitch;
     if (call.callGuest(8, kMathfRotMatrixPH, kState, {argIn64(a0, weaponMatrix.full()), argIn(a1, weaponSaved + 0xc0)})) return;
 state:
     call.leave(v1, as<Weapon>(weaponSaved)->kindState);
@@ -11932,6 +12001,15 @@ TMB_ROUTINE(0x1b16a8, "UpdateLockOnVehicle__6Weapon", calls, none)
     uint32_t weaponSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &absTurn = f[0]; // f0, role 8
+    uint32_t &easedHeading = f[0]; // f0, role 9
+    uint32_t &easedYaw = f[0]; // f0, role 10
+    uint32_t &targetDistance = f[0]; // f0, role 24
+    uint32_t &modelPitch = f[0]; // f0, role 28
+    uint32_t &absPitchTurn = f[0]; // f0, role 32
+    uint32_t &easedPitch = f[0]; // f0, role 33
+    uint32_t &easedModelPitch = f[0]; // f0, role 34
+    uint32_t &headingDelta = f[1]; // f1, role 11
     uint32_t &ownHeading = f[20]; // f20, role 1,2,3,4
     uint32_t &targetPitch = f[20]; // f20, role 5
     uint32_t &easeRate = f[14]; // f14
@@ -12080,8 +12158,8 @@ headingBounded:
     {
         c0_698132 = 0x3f32b8c3u; // 0.698132f
         f[1] = c0_698132;
-        f[0] = headingTurn3 & 0x7FFFFFFFu;
-        bozo::fcompare(ctx, bozo::ps2f::lt(c0_698132, f[0]));
+        absTurn = headingTurn3 & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(c0_698132, absTurn));
         if (!bozo::fcond(ctx))
         {
             call.leave(v0, as<Weapon>(weaponSaved)->ownAngles);
@@ -12102,8 +12180,8 @@ easeHeadingKind:
         f[12] = heading2;
         if (call.callGuest(8, kSmoothEasyInAngleTC, kOwnHeadingEased)) return;
     ownHeadingEased:
-        f[1] = bozo::fsub(ctx, f[0], ownHeading);
-        as<Weapon>(weaponSaved)->heading = f[0];
+        f[1] = bozo::fsub(ctx, easedHeading, ownHeading);
+        as<Weapon>(weaponSaved)->heading = easedHeading;
     }
     else
     {
@@ -12118,11 +12196,11 @@ easeHeadingKind:
         if (call.callGuest(8, kSmoothEasyInAngleTC, kModelHeadingEased)) return;
     modelHeadingEased:
         model7 = as<Weapon>(weaponSaved)->model;
-        f[1] = bozo::fsub(ctx, f[0], ownHeading);
+        headingDelta = bozo::fsub(ctx, easedYaw, ownHeading);
         // type: v0 HierCsPool
-        as<HierCsPool>(model7)->yaw = f[0];
+        as<HierCsPool>(model7)->yaw = easedYaw;
     }
-    as<WeaponUpdateLockOnVehicleFrame>(call.sp())->turn = f[1];
+    as<WeaponUpdateLockOnVehicleFrame>(call.sp())->turn = headingDelta;
     turnCapped = as<Weapon>(weaponSaved)->turnCapped;
     call.leave(v0, turnCapped);
     if (wide(turnCapped) == 0)
@@ -12206,7 +12284,7 @@ measure:
 distance:
     homingRadius = as<Weapon>(weaponSaved)->homingRadius;
     f[1] = homingRadius;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], homingRadius));
+    bozo::fcompare(ctx, bozo::ps2f::lt(targetDistance, homingRadius));
     if (!bozo::fcond(ctx))
     {
         call.leave(a0, as<Weapon>(weaponSaved)->model);
@@ -12233,9 +12311,9 @@ pitch:
         model10 = as<Weapon>(weaponSaved)->model;
         call.leave(v0, model10);
         // type: v0 HierCsPool
-        f[0] = as<HierCsPool>(model10)->pitch;
+        modelPitch = as<HierCsPool>(model10)->pitch;
     }
-    pitchTurn2 = bozo::fsub(ctx, targetPitch, f[0]);
+    pitchTurn2 = bozo::fsub(ctx, targetPitch, modelPitch);
     f[0] = pitchTurn2;
     as<WeaponUpdateLockOnVehicleFrame>(call.sp())->pitchTurn = pitchTurn2;
     if (call.callGuest(8, kBoundFAngle, kPitchBounded, {argIn(a0, call.sp() + offsetof(WeaponUpdateLockOnVehicleFrame, pitchTurn))})) return;
@@ -12249,8 +12327,8 @@ pitchBounded:
         goto easePitch;
     c1_309 = 0x3fa78d37u; // 1.309f
     f[1] = c1_309;
-    f[0] = f[2] & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(c1_309, f[0]));
+    absPitchTurn = f[2] & 0x7FFFFFFFu;
+    bozo::fcompare(ctx, bozo::ps2f::lt(c1_309, absPitchTurn));
     if (!bozo::fcond(ctx))
     {
         call.leave(v0, as<Weapon>(weaponSaved)->ownAngles);
@@ -12273,7 +12351,7 @@ easePitchKind:
         easeRate = element<&GameConst::EXCEPTION_TABLE_4f6e14>(weaponSaved + 0x60);
         if (call.callGuest(8, kSmoothEasyInAngleTC, kOwnPitchEased)) return;
     ownPitchEased:
-        as<Weapon>(weaponSaved)->pitch = f[0];
+        as<Weapon>(weaponSaved)->pitch = easedPitch;
     }
     else
     {
@@ -12288,7 +12366,7 @@ easePitchKind:
         model12 = as<Weapon>(weaponSaved)->model;
         call.leave(v0, model12);
         // type: v0 HierCsPool
-        as<HierCsPool>(model12)->pitch = f[0];
+        as<HierCsPool>(model12)->pitch = easedModelPitch;
     }
     erraticity3 = as<Weapon>(weaponSaved)->erraticity;
     f[1] = erraticity3;
@@ -12953,6 +13031,17 @@ TMB_ROUTINE(0x1b1ae0, "UpdateLockAheadOfVehicle__6Weapon", calls, none)
     uint32_t weaponSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &aheadDistance = f[0]; // f0, role 3
+    uint32_t &modelYaw = f[0]; // f0, role 9
+    uint32_t &absTurn = f[0]; // f0, role 13
+    uint32_t &easedHeading = f[0]; // f0, role 14
+    uint32_t &easedYaw = f[0]; // f0, role 15
+    uint32_t &targetDistance = f[0]; // f0, role 29
+    uint32_t &modelPitch = f[0]; // f0, role 33
+    uint32_t &absPitchTurn = f[0]; // f0, role 37
+    uint32_t &easedPitch = f[0]; // f0, role 38
+    uint32_t &easedModelPitch = f[0]; // f0, role 39
+    uint32_t &headingDelta = f[1]; // f1, role 12
     uint32_t &ownHeading = f[20]; // f20, role 1,2
     uint32_t &targetPitch = f[20]; // f20, role 3
     uint32_t &easeRate = f[14]; // f14
@@ -13062,7 +13151,7 @@ leadDistance:
              // type: targetVehicle2 Vehicle
             const uint32_t orientationForwardWord = as<Vehicle>(targetVehicle2)->orientationForwardWord;
             const uint32_t speed = as<Vehicle>(targetVehicle2)->speed;
-            const uint32_t quotient = bozo::fdiv(ctx, f[0], product);
+            const uint32_t quotient = bozo::fdiv(ctx, aheadDistance, product);
             const uint32_t positionWord = as<Vehicle>(targetVehicle2)->positionWord;
             const uint32_t product2 = bozo::fmul(ctx, orientationForwardWord, speed);
             warningShot = as<Weapon>(weaponSaved)->warningShot;
@@ -13122,9 +13211,9 @@ heading:
         model7 = as<Weapon>(weaponSaved)->model;
         call.leave(v0, model7);
         // type: v0 HierCsPool
-        f[0] = as<HierCsPool>(model7)->yaw;
+        modelYaw = as<HierCsPool>(model7)->yaw;
     }
-    headingTurn2 = bozo::fsub(ctx, targetHeading, f[0]);
+    headingTurn2 = bozo::fsub(ctx, targetHeading, modelYaw);
     f[0] = headingTurn2;
     as<WeaponUpdateLockAheadOfVehicleFrame>(call.sp())->headingTurn = headingTurn2;
     if (call.callGuest(8, kBoundFAngle, kHeadingBounded, {argIn(a0, call.sp() + offsetof(WeaponUpdateLockAheadOfVehicleFrame, headingTurn))})) return;
@@ -13139,8 +13228,8 @@ headingBounded:
     {
         c0_785398 = 0x3f490fdbu; // 0.785398f
         f[1] = c0_785398;
-        f[0] = headingTurn3 & 0x7FFFFFFFu;
-        bozo::fcompare(ctx, bozo::ps2f::lt(c0_785398, f[0]));
+        absTurn = headingTurn3 & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(c0_785398, absTurn));
         if (!bozo::fcond(ctx))
         {
             call.leave(v0, as<Weapon>(weaponSaved)->ownAngles);
@@ -13161,8 +13250,8 @@ easeHeadingKind:
         f[12] = heading2;
         if (call.callGuest(8, kSmoothEasyInAngleTC, kOwnHeadingEased)) return;
     ownHeadingEased:
-        f[1] = bozo::fsub(ctx, f[0], ownHeading);
-        as<Weapon>(weaponSaved)->heading = f[0];
+        f[1] = bozo::fsub(ctx, easedHeading, ownHeading);
+        as<Weapon>(weaponSaved)->heading = easedHeading;
     }
     else
     {
@@ -13177,11 +13266,11 @@ easeHeadingKind:
         if (call.callGuest(8, kSmoothEasyInAngleTC, kModelHeadingEased)) return;
     modelHeadingEased:
         model9 = as<Weapon>(weaponSaved)->model;
-        f[1] = bozo::fsub(ctx, f[0], ownHeading);
+        headingDelta = bozo::fsub(ctx, easedYaw, ownHeading);
         // type: v0 HierCsPool
-        as<HierCsPool>(model9)->yaw = f[0];
+        as<HierCsPool>(model9)->yaw = easedYaw;
     }
-    as<WeaponUpdateLockAheadOfVehicleFrame>(call.sp())->turn = f[1];
+    as<WeaponUpdateLockAheadOfVehicleFrame>(call.sp())->turn = headingDelta;
     turnCapped = as<Weapon>(weaponSaved)->turnCapped;
     call.leave(v0, turnCapped);
     if (wide(turnCapped) == 0)
@@ -13265,7 +13354,7 @@ measure:
 distance:
     homingRadius = as<Weapon>(weaponSaved)->homingRadius;
     f[1] = homingRadius;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], homingRadius));
+    bozo::fcompare(ctx, bozo::ps2f::lt(targetDistance, homingRadius));
     if (!bozo::fcond(ctx))
     {
         call.leave(a0, as<Weapon>(weaponSaved)->model);
@@ -13292,9 +13381,9 @@ pitch:
         model12 = as<Weapon>(weaponSaved)->model;
         call.leave(v0, model12);
         // type: v0 HierCsPool
-        f[0] = as<HierCsPool>(model12)->pitch;
+        modelPitch = as<HierCsPool>(model12)->pitch;
     }
-    pitchTurn2 = bozo::fsub(ctx, targetPitch, f[0]);
+    pitchTurn2 = bozo::fsub(ctx, targetPitch, modelPitch);
     f[0] = pitchTurn2;
     as<WeaponUpdateLockAheadOfVehicleFrame>(call.sp())->pitchTurn = pitchTurn2;
     if (call.callGuest(8, kBoundFAngle, kPitchBounded, {argIn(a0, call.sp() + offsetof(WeaponUpdateLockAheadOfVehicleFrame, pitchTurn))})) return;
@@ -13308,8 +13397,8 @@ pitchBounded:
         goto easePitch;
     c1_5708 = 0x3fc90fdbu; // 1.5708f
     f[1] = c1_5708;
-    f[0] = f[2] & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(c1_5708, f[0]));
+    absPitchTurn = f[2] & 0x7FFFFFFFu;
+    bozo::fcompare(ctx, bozo::ps2f::lt(c1_5708, absPitchTurn));
     if (!bozo::fcond(ctx))
     {
         call.leave(v0, as<Weapon>(weaponSaved)->ownAngles);
@@ -13332,7 +13421,7 @@ easePitchKind:
         easeRate = element<&GameConst::EXCEPTION_TABLE_4f6e14>(weaponSaved + 0x60);
         if (call.callGuest(8, kSmoothEasyInAngleTC, kOwnPitchEased)) return;
     ownPitchEased:
-        as<Weapon>(weaponSaved)->pitch = f[0];
+        as<Weapon>(weaponSaved)->pitch = easedPitch;
     }
     else
     {
@@ -13347,7 +13436,7 @@ easePitchKind:
         model14 = as<Weapon>(weaponSaved)->model;
         call.leave(v0, model14);
         // type: v0 HierCsPool
-        as<HierCsPool>(model14)->pitch = f[0];
+        as<HierCsPool>(model14)->pitch = easedModelPitch;
     }
     erraticity3 = as<Weapon>(weaponSaved)->erraticity;
     f[1] = erraticity3;
@@ -13512,6 +13601,20 @@ TMB_ROUTINE(0x1b25b8, "UpdateTranslation__6Weapon", calls, none)
     const RegVar thisWeapon{call, s0}; // s0
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &speedY = f[0]; // f0, role 1
+    uint32_t &defaultGround = f[0]; // f0, role 10
+    uint32_t &finalHeight = f[0]; // f0, role 20
+    uint32_t &heightSpan = f[0]; // f0, role 21
+    uint32_t &easedSpeed = f[0]; // f0, role 27
+    uint32_t &modelX = f[0]; // f0, role 43
+    uint32_t &frameDuration = f[0]; // f0, role 45
+    uint32_t &easedHeight = f[0]; // f0, role 51
+    uint32_t &easedPitch = f[0]; // f0, role 52
+    uint32_t &easedTargetHeight = f[0]; // f0, role 54
+    uint32_t &randomKick = f[0]; // f0, role 56,58
+    uint32_t &radiusSpan = f[1]; // f1, role 16
+    uint32_t &startRadius = f[3]; // f3, role 13
+    uint32_t &waveProgress = f[12]; // f12, role 14
     uint32_t &easeRate = f[14]; // f14
     uint32_t &easeMinStep = f[15]; // f15
     uint32_t &heightOverGround = f[20]; // f20
@@ -13670,12 +13773,12 @@ TMB_ROUTINE(0x1b25b8, "UpdateTranslation__6Weapon", calls, none)
         as<WeaponUpdateTranslationFrame>(call.sp())->savedF21 = f[21];
         as<WeaponUpdateTranslationFrame>(call.sp())->savedF20 = f[20];
         game = sdata->game;
-        f[0] = as<Weapon>(static_cast<uint32_t>(weapon))->velocityY;
+        speedY = as<Weapon>(static_cast<uint32_t>(weapon))->velocityY;
         call.leave64(v0, weaponsOffset);
         call.leave(v1, game);
         thisWeapon.setFull(weapon);
     }
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[0], 0u));
+    bozo::fcompare(ctx, bozo::ps2f::eq(speedY, 0u));
     weaponsBase = game + static_cast<uint32_t>(weaponsOffset);
     if (!bozo::fcond(ctx))
     {
@@ -13754,8 +13857,8 @@ droppedGround:
     {
         const uint32_t game2 = sdata->game;
         const uint32_t gameHigh = game2 + 0x1b0000u;
-        f[0] = fieldAt<&TheGame::defaultGroundHeight>(gameHigh + 0x3d78);
-        heightOverGround = bozo::fsub(ctx, f[12], f[0]);
+        defaultGround = fieldAt<&TheGame::defaultGroundHeight>(gameHigh + 0x3d78);
+        heightOverGround = bozo::fsub(ctx, f[12], defaultGround);
         call.leave(v0, gameHigh);
         call.leave(v1, 0x1b0000);
     }
@@ -13869,7 +13972,7 @@ notShadow:
         // type: a2 HierCsPool
         scaleNode = as<HierCsPool>(ringModel)->epNode;
         // type: v0 hierscale
-        f[3] = sdata->AXLE_SHOCK_WAVE_INIT_RADIUS;
+        startRadius = sdata->AXLE_SHOCK_WAVE_INIT_RADIUS;
         if (scaleNode.full() == 0)
             goto weaponMoved;
         {
@@ -13883,18 +13986,18 @@ notShadow:
                 f[4] = asFloat2;
             }
             const uint32_t ringPositionAt = ringModel + 0x10;
-            f[0] = sdata->AXLE_SHOCK_WAVE_FINAL_HEIGHT;
-            f[12] = bozo::fdiv(ctx, asFloat, asFloat2);
+            finalHeight = sdata->AXLE_SHOCK_WAVE_FINAL_HEIGHT;
+            waveProgress = bozo::fdiv(ctx, asFloat, asFloat2);
             const uint32_t owner = as<Weapon>(thisWeapon)->owner;
-            f[1] = bozo::fsub(ctx, aXLE_SHOCK_WAVE_FINAL_RADIUS, f[3]);
-            f[0] = bozo::fsub(ctx, f[0], aXLE_SHOCK_WAVE_INIT_HEIGHT);
+            radiusSpan = bozo::fsub(ctx, aXLE_SHOCK_WAVE_FINAL_RADIUS, startRadius);
+            heightSpan = bozo::fsub(ctx, finalHeight, aXLE_SHOCK_WAVE_INIT_HEIGHT);
             // type: owner Vehicle
             const uint32_t cs = as<Vehicle>(owner)->cs;
             const uint32_t csPlus16 = cs + 0x10;
             {
-                const uint32_t product = bozo::fmul(ctx, f[12], f[1]);
-                const uint32_t product2 = bozo::fmul(ctx, f[12], f[0]);
-                const uint32_t sum = bozo::fadd(ctx, f[3], product);
+                const uint32_t product = bozo::fmul(ctx, waveProgress, radiusSpan);
+                const uint32_t product2 = bozo::fmul(ctx, waveProgress, heightSpan);
+                const uint32_t sum = bozo::fadd(ctx, startRadius, product);
                 const uint32_t sum2 = bozo::fadd(ctx, aXLE_SHOCK_WAVE_INIT_HEIGHT, product2);
                 as<hierscale>(scaleNode)->scaleX = std::bit_cast<float>(static_cast<uint32_t>(sum));
                 as<hierscale>(scaleNode)->scaleZ = std::bit_cast<float>(static_cast<uint32_t>(sum2));
@@ -13942,7 +14045,7 @@ rateChosen:
     easeMinStep = 0x38d1b717u; // 0.0001f
      if (call.callGuest(8, kSmoothEasyIn, kSpeedEased)) return;
 speedEased:
-    as<Weapon>(thisWeapon)->velocityY = f[0];
+    as<Weapon>(thisWeapon)->velocityY = easedSpeed;
     if (call.callGuest(8, kTimerGetFieldsLastFrame, kFieldsX)) return;
 fieldsX:
     {
@@ -14068,11 +14171,11 @@ dropZ:
                 const uint32_t slotOffset2 = shadowSlot2 << 2;
                 const uint32_t reticleEntryAt2 = wreckingBallReticlesAt + slotOffset2;
                 // type: model5 HierCsPool
-                f[0] = as<HierCsPool>(model5)->positionX;
+                modelX = as<HierCsPool>(model5)->positionX;
                 const uint32_t hierCsPool4 = element<&Weapons::wreckingBallReticles>(reticleEntryAt2);
                 {
                      // type: hierCsPool4 HierCsPool
-                    as<HierCsPool>(hierCsPool4)->positionX = f[0];
+                    as<HierCsPool>(hierCsPool4)->positionX = modelX;
                     const uint32_t positionY = as<HierCsPool>(model5)->positionY;
                     as<HierCsPool>(hierCsPool4)->positionY = positionY;
                     const uint32_t positionZ3 = as<HierCsPool>(model5)->positionZ;
@@ -14114,7 +14217,7 @@ hugTest:
 frameTime:
     call.leave(at, 0x41700000); // 15.0f
     f[1] = 0x41700000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0x41700000u));
+    bozo::fcompare(ctx, bozo::ps2f::lt(frameDuration, 0x41700000u));
     call.move(a1, sp);
     if (!bozo::fcond(ctx))
         goto restoreRa;
@@ -14203,7 +14306,7 @@ noTarget:
             const uint32_t hierCsPool7 = as<Weapon>(thisWeapon)->model;
             ownAngles = as<Weapon>(thisWeapon)->ownAngles;
             // type: hierCsPool7 HierCsPool
-            as<HierCsPool>(hierCsPool7)->positionZ = f[0];
+            as<HierCsPool>(hierCsPool7)->positionZ = easedHeight;
             call.leave(v0, ownAngles);
             call.leave(v1, hierCsPool7);
         }
@@ -14215,7 +14318,7 @@ noTarget:
             easeMinStep = pitchMinStep;
             if (call.callGuest(8, kSmoothEasyIn, kHugPitchEased)) return;
         hugPitchEased:
-            as<Weapon>(thisWeapon)->pitch = f[0];
+            as<Weapon>(thisWeapon)->pitch = easedPitch;
             goto hugDone;
         }
     easeModelPitch:
@@ -14248,7 +14351,7 @@ easeToTarget:
 targetHeightEased:
     weapModel = as<Weapon>(thisWeapon)->model;
     // type: v0 HierCsPool
-    as<HierCsPool>(weapModel)->positionZ = f[0];
+    as<HierCsPool>(weapModel)->positionZ = easedTargetHeight;
 hugDone:
     f[1] = as<Weapon>(thisWeapon)->erraticity;
 kickTest:
@@ -14279,7 +14382,7 @@ kickTest:
         f[2] = 0x40490fdbu; // 3.14159f
         call.leave(at, 0x43340000); // 180.0f
         {
-            const uint32_t product6 = bozo::fmul(ctx, f[0], 0x40490fdbu);
+            const uint32_t product6 = bozo::fmul(ctx, randomKick, 0x40490fdbu);
             const uint32_t pitch = as<Weapon>(thisWeapon)->pitch;
             const uint32_t quotient = bozo::fdiv(ctx, product6, 0x43340000u);
             const uint32_t sum6 = bozo::fadd(ctx, pitch, quotient);
@@ -14299,7 +14402,7 @@ kickTest:
         {
             f[1] = 0x40490fdbu; // 3.14159f
             f[2] = 0x43340000u;
-            f[0] = bozo::fmul(ctx, f[0], 0x40490fdbu);
+            f[0] = bozo::fmul(ctx, randomKick, 0x40490fdbu);
             const uint32_t hierCsPool8 = as<Weapon>(thisWeapon)->model;
             {
                  // type: hierCsPool8 HierCsPool
@@ -14395,6 +14498,14 @@ TMB_ROUTINE(0x1b3778, "UpdateHalTrans__6Weapon", calls, none)
     uint32_t flags488Byte3 = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &easedSpeed = f[0]; // f0, role 2
+    uint32_t &absRoll = f[0]; // f0, role 18
+    uint32_t &easedX = f[0]; // f0, role 21,32
+    uint32_t &easedY = f[0]; // f0, role 22,33
+    uint32_t &easedPitch = f[0]; // f0, role 24,35
+    uint32_t &easedRoll = f[0]; // f0, role 36
+    uint32_t &easedYaw = f[0]; // f0, role 37
+    uint32_t &easedSpinPitch = f[0]; // f0, role 38
     uint32_t &easeMinStep = f[15]; // f15
     uint32_t &angleRate = f[20]; // f20
     uint32_t &angleMinStep = f[21]; // f21
@@ -14569,7 +14680,7 @@ saveF20:
         easeMinStep = 0x38d1b717u; // 0.0001f
          if (call.callGuest(8, kSmoothEasyIn, kSpeedEased)) return;
     speedEased:
-        as<Weapon>(self)->velocityY = f[0];
+        as<Weapon>(self)->velocityY = easedSpeed;
         homingMode = as<Weapon>(self)->homingMode;
         call.leave(v0, homingMode);
         if (wide(homingMode) == 0)
@@ -14747,8 +14858,8 @@ ride:
     f[24] = c1_57082;
     // type: a0 HierCsPool
     roll = as<HierCsPool>(rideCs)->roll;
-    f[0] = roll & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(c1_57082, f[0]));
+    absRoll = roll & 0x7FFFFFFFu;
+    bozo::fcompare(ctx, bozo::ps2f::lt(c1_57082, absRoll));
     call.leave(a0, rideCs + 0x20);
     if (bozo::fcond(ctx))
     {
@@ -14781,7 +14892,7 @@ ride:
         f[14] = positionRate;
         easeMinStep = positionMinStep;
         // type: v0 HierCsPool
-        as<HierCsPool>(model13)->positionX = f[0];
+        as<HierCsPool>(model13)->positionX = easedX;
         f[12] = as<HierCsPool>(model13)->positionY;
         f[13] = as<WeaponUpdateHalTransFrame>(call.sp())->pointY;
         if (call.callGuest(8, kSmoothEasyIn, kRolledYEased)) return;
@@ -14792,7 +14903,7 @@ ride:
             const uint32_t targetVehicle3 = as<Weapon>(self)->targetVehicle;
             easeMinStep = angleMinStep;
             // type: model3 HierCsPool
-            as<HierCsPool>(model3)->positionY = f[0];
+            as<HierCsPool>(model3)->positionY = easedY;
             // type: targetVehicle3 Vehicle
             const uint32_t cs2 = as<Vehicle>(targetVehicle3)->cs;
             {
@@ -14817,7 +14928,7 @@ ride:
             const uint32_t targetVehicle4 = as<Weapon>(self)->targetVehicle;
             easeMinStep = angleMinStep;
             // type: model4 HierCsPool
-            as<HierCsPool>(model4)->pitch = f[0];
+            as<HierCsPool>(model4)->pitch = easedPitch;
             // type: targetVehicle4 Vehicle
             const uint32_t hierCsPool = as<Vehicle>(targetVehicle4)->cs;
             {
@@ -14924,7 +15035,7 @@ xEased:
     f[14] = positionRate;
     easeMinStep = positionMinStep;
     // type: v0 HierCsPool
-    as<HierCsPool>(model15)->positionX = f[0];
+    as<HierCsPool>(model15)->positionX = easedX;
     f[12] = as<HierCsPool>(model15)->positionY;
     f[13] = as<WeaponUpdateHalTransFrame>(call.sp())->pointY;
     if (call.callGuest(8, kSmoothEasyIn, kYEased)) return;
@@ -14935,7 +15046,7 @@ yEased:
         const uint32_t targetVehicle6 = as<Weapon>(self)->targetVehicle;
         easeMinStep = angleMinStep;
         // type: model5 HierCsPool
-        as<HierCsPool>(model5)->positionY = f[0];
+        as<HierCsPool>(model5)->positionY = easedY;
         // type: targetVehicle6 Vehicle
         const uint32_t cs3 = as<Vehicle>(targetVehicle6)->cs;
         {
@@ -14962,7 +15073,7 @@ pitchEased:
         const uint32_t targetVehicle7 = as<Weapon>(self)->targetVehicle;
         easeMinStep = angleMinStep;
         // type: model6 HierCsPool
-        as<HierCsPool>(model6)->pitch = f[0];
+        as<HierCsPool>(model6)->pitch = easedPitch;
         // type: targetVehicle7 Vehicle
         const uint32_t hierCsPool2 = as<Vehicle>(targetVehicle7)->cs;
         f[12] = as<HierCsPool>(model6)->roll;
@@ -14982,7 +15093,7 @@ rollStored:
         const uint32_t targetVehicle8 = as<Weapon>(self)->targetVehicle;
         easeMinStep = angleMinStep;
         // type: a0 HierCsPool
-        as<HierCsPool>(halModel)->roll = f[0];
+        as<HierCsPool>(halModel)->roll = easedRoll;
         // type: targetVehicle8 Vehicle
         const uint32_t hierCsPool3 = as<Vehicle>(targetVehicle8)->cs;
         f[12] = as<HierCsPool>(halModel)->yaw;
@@ -14996,7 +15107,7 @@ headingEased:
     model16 = as<Weapon>(self)->model;
     call.leave(v0, model16);
     // type: v0 HierCsPool
-    as<HierCsPool>(model16)->yaw = f[0];
+    as<HierCsPool>(model16)->yaw = easedYaw;
 spinEase:
     f[13] = 0;
     f[14] = 0x3da3d70au; // 0.08f
@@ -15006,7 +15117,7 @@ spinEase:
 spinEased:
     {
         const uint32_t model7 = as<Weapon>(self)->model;
-        as<Weapon>(self)->spinPitch = f[0];
+        as<Weapon>(self)->spinPitch = easedSpinPitch;
         const uint32_t angle = model7 + 0x60;
         if (call.callGuest(8, kBoundFAngle, kPitchBound, {argIn(a0, angle)})) return;
     }
@@ -15141,6 +15252,8 @@ TMB_ROUTINE(0x1b4b80, "GasCanHD__6Weapon", calls, none)
     const RegVar thisWeapon{call, s1}; // s1
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &absOffsetX = f[0]; // f0, role 13,26
+    uint32_t &absOffsetY = f[1]; // f1, role 12,23
     uint32_t &range = f[12]; // f12
     switch (call.from)
     {
@@ -15384,16 +15497,16 @@ targetOffset:
         f[0] = as<WeaponGasCanHDFrame>(call.sp())->offsetX;
         const uint64_t position = call.reg64(sp);
         f[1] = as<WeaponGasCanHDFrame>(call.sp())->offsetY;
-        f[0] = f[0] & 0x7FFFFFFFu;
+        absOffsetX = f[0] & 0x7FFFFFFFu;
         f[2] = 0x3dcccccdu; // 0.1f
-        f[1] = f[1] & 0x7FFFFFFFu;
+        absOffsetY = f[1] & 0x7FFFFFFFu;
         const uint32_t owner = as<Weapon>(thisWeapon)->owner;
         const uint32_t interactives = sdata->interactives;
-        f[0] = bozo::fadd(ctx, f[0], 0x3dcccccdu);
+        f[0] = bozo::fadd(ctx, absOffsetX, 0x3dcccccdu);
         // type: owner Vehicle
         const uint32_t ownerId = as<Vehicle>(owner)->ownerId;
         const uint32_t hitHandle = as<WeaponGasCanHDFrame>(call.sp())->hitHandle;
-        f[0] = bozo::fadd(ctx, f[0], f[1]);
+        f[0] = bozo::fadd(ctx, f[0], absOffsetY);
         as<WeaponGasCanHDFrame>(call.sp())->offsetZ = f[0];
         call.leave(v0, owner);
         if (call.callGuest(8, kDispatchHit, kTargetDispatched, {argIn(a0, interactives), argIn64(a1, position), argIn(a2, 0xa), argIn(a3, ownerId), argIn(t0, hitHandle)})) return;
@@ -15526,16 +15639,16 @@ offset:
         f[0] = as<WeaponGasCanHDFrame>(call.sp())->offsetX;
         const uint64_t position2 = call.reg64(sp);
         f[1] = as<WeaponGasCanHDFrame>(call.sp())->offsetY;
-        f[0] = f[0] & 0x7FFFFFFFu;
+        absOffsetX = f[0] & 0x7FFFFFFFu;
         f[2] = 0x3dcccccdu; // 0.1f
-        f[1] = f[1] & 0x7FFFFFFFu;
+        absOffsetY = f[1] & 0x7FFFFFFFu;
         const uint32_t owner3 = as<Weapon>(thisWeapon)->owner;
         const uint32_t interactives2 = sdata->interactives;
-        f[0] = bozo::fadd(ctx, f[0], 0x3dcccccdu);
+        f[0] = bozo::fadd(ctx, absOffsetX, 0x3dcccccdu);
         // type: owner3 Vehicle
         const uint32_t ownerId2 = as<Vehicle>(owner3)->ownerId;
         const uint32_t hitHandle2 = as<WeaponGasCanHDFrame>(call.sp())->hitHandle;
-        f[0] = bozo::fadd(ctx, f[0], f[1]);
+        f[0] = bozo::fadd(ctx, f[0], absOffsetY);
         as<WeaponGasCanHDFrame>(call.sp())->offsetZ = f[0];
         call.leave(v0, owner3);
         if (call.callGuest(8, kDispatchHit, kDispatched, {argIn(a0, interactives2), argIn64(a1, position2), argIn(a2, 0xa), argIn(a3, ownerId2), argIn(t0, hitHandle2)})) return;
@@ -16570,6 +16683,8 @@ TMB_ROUTINE(0x1b9b68, "DetonateWeapon__7WeaponsP6Weaponf", calls, none)
     uint32_t weapon = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &targetDistance = f[0]; // f0, role 2
+    uint32_t &pointZ = f[0]; // f0, role 5
     uint32_t &range = f[20]; // f20
     uint32_t &zero = f[21]; // f21
     uint32_t &fxScale = f[22]; // f22
@@ -16834,7 +16949,7 @@ position:
         if (call.callGuest(8, kMathfManhatDist, kDistance, {argIn(a0, modelPlus16), argIn64(a1, target)})) return;
     }
 distance:
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], range));
+    bozo::fcompare(ctx, bozo::ps2f::lt(targetDistance, range));
     call.leave(a1, sdata->interactives);
     if (bozo::fcond(ctx))
     {
@@ -16858,12 +16973,12 @@ distance:
         if (call.callGuest(8, kMathfCopyVector, kOffsetFrom)) return;
     offsetFrom:
         {
-            f[0] = std::bit_cast<uint32_t>(as<FVector>(fVector)->z);
+            pointZ = std::bit_cast<uint32_t>(as<FVector>(fVector)->z);
             const uint64_t lhs = blastPoint.full();
             f[1] = 0x41a00000u;
             const uint64_t difference2 = tempVector.full();
             const uint64_t rhs = tempVector.full();
-            difference = bozo::fsub(ctx, f[0], 0x41a00000u);
+            difference = bozo::fsub(ctx, pointZ, 0x41a00000u);
             f[0] = difference;
             as<FVector>(fVector)->z = std::bit_cast<float>(static_cast<uint32_t>(difference));
             call.leave(at, 0x41a00000);
@@ -17627,6 +17742,13 @@ TMB_ROUTINE(0x1b77d0, "InitWeapon__6Weapon", calls, none)
     uint32_t weaponSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &gunDistance = f[0]; // f0, role 2
+    uint32_t &gunMph = f[0]; // f0, role 8
+    uint32_t &reticleDistance = f[0]; // f0, role 51,61
+    uint32_t &randomValue = f[0]; // f0, role 52,55,57,62,65,67,69,72,74,86,167,174,175,188,189
+    uint32_t &spectreDistance = f[0]; // f0, role 106,111
+    uint32_t &halDistance = f[0]; // f0, role 120,125
+    uint32_t &rockMph = f[0]; // f0, role 170
     uint32_t &halfTurnDegrees = f[23]; // f23
     switch (call.from)
     {
@@ -18208,7 +18330,7 @@ machineGun:
 gunTargetDistance:
     call.leave(at, 0x44160000); // 600.0f
     f[1] = 0x44160000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0x44160000u));
+    bozo::fcompare(ctx, bozo::ps2f::lt(gunDistance, 0x44160000u));
     if (!bozo::fcond(ctx))
     {
         call.leave(a1, as<Weapon>(weaponSaved)->owner);
@@ -18288,7 +18410,7 @@ gunAmmoTest:
     }
     {
         mACHINE_GUN_DURATION = sdata->MACHINE_GUN_DURATION;
-        f[0] = sdata->MACHINE_GUN_MPH;
+        gunMph = sdata->MACHINE_GUN_MPH;
         f[1] = 0x3fa00000u;
         call.leave(at, 0x3fa00000);
         call.leave(v1, mACHINE_GUN_DURATION);
@@ -18297,7 +18419,7 @@ gunAmmoTest:
     gunLife.setFull(bozo::mult(ctx->hi, ctx->lo, mACHINE_GUN_DURATION, 0x3cu));
     {
         const uint32_t mACHINE_GUN_DAMAGE = sdata->MACHINE_GUN_DAMAGE;
-        mph2 = bozo::fmul(ctx, f[0], 0x3fa00000u);
+        mph2 = bozo::fmul(ctx, gunMph, 0x3fa00000u);
         f[0] = mph2;
         mACHINE_GUN_TRANS_FACTOR = sdata->MACHINE_GUN_TRANS_FACTOR;
         f[2] = mACHINE_GUN_TRANS_FACTOR;
@@ -18997,7 +19119,7 @@ reticleCarWobble:
 reticleCarDistance:
     call.leave(at, 0x43480000); // 200.0f
     f[1] = 0x43480000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0x43480000u));
+    bozo::fcompare(ctx, bozo::ps2f::lt(reticleDistance, 0x43480000u));
     if (bozo::fcond(ctx))
     {
         f[12] = 0;
@@ -19015,7 +19137,7 @@ reticleCarPitch:
     {
         c3_14159 = 0x40490fdbu; // 3.14159f
         f[2] = c3_14159;
-        sum12 = bozo::fadd(ctx, f[0], 0x41200000u);
+        sum12 = bozo::fadd(ctx, randomValue, 0x41200000u);
         f[3] = 0x43340000u;
         const uint32_t hierCsPool2 = as<Weapon>(weaponSaved)->model;
         {
@@ -19048,7 +19170,7 @@ reticleCarSide:
         {
             c3_141592 = 0x40490fdbu; // 3.14159f
             f[2] = 0x43340000u;
-            product5 = bozo::fmul(ctx, f[0], c3_141592);
+            product5 = bozo::fmul(ctx, randomValue, c3_141592);
             const uint32_t hierCsPool3 = as<Weapon>(weaponSaved)->model;
             {
                  // type: hierCsPool3 HierCsPool
@@ -19072,7 +19194,7 @@ reticleCarRight:
     {
         c3_141593 = 0x40490fdbu; // 3.14159f
         f[2] = 0x43340000u;
-        product6 = bozo::fmul(ctx, f[0], c3_141593);
+        product6 = bozo::fmul(ctx, randomValue, c3_141593);
         const uint32_t hierCsPool4 = as<Weapon>(weaponSaved)->model;
         // type: hierCsPool4 HierCsPool
         f[1] = as<HierCsPool>(hierCsPool4)->yaw;
@@ -19107,7 +19229,7 @@ reticlePointWobble:
 reticlePointDistance:
     call.leave(at, 0x43480000); // 200.0f
     f[1] = 0x43480000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0x43480000u));
+    bozo::fcompare(ctx, bozo::ps2f::lt(reticleDistance, 0x43480000u));
     if (bozo::fcond(ctx))
     {
         f[12] = 0;
@@ -19125,7 +19247,7 @@ reticlePointPitch:
     {
         c3_141594 = 0x40490fdbu; // 3.14159f
         f[2] = c3_141594;
-        sum13 = bozo::fadd(ctx, f[0], 0x41200000u);
+        sum13 = bozo::fadd(ctx, randomValue, 0x41200000u);
         f[3] = 0x43340000u;
         const uint32_t hierCsPool5 = as<Weapon>(weaponSaved)->model;
         {
@@ -19158,7 +19280,7 @@ reticlePointSide:
         {
             c3_141595 = 0x40490fdbu; // 3.14159f
             f[2] = 0x43340000u;
-            product7 = bozo::fmul(ctx, f[0], c3_141595);
+            product7 = bozo::fmul(ctx, randomValue, c3_141595);
             const uint32_t hierCsPool6 = as<Weapon>(weaponSaved)->model;
             {
                  // type: hierCsPool6 HierCsPool
@@ -19182,7 +19304,7 @@ reticlePointRight:
     {
         c3_141596 = 0x40490fdbu; // 3.14159f
         f[2] = 0x43340000u;
-        product8 = bozo::fmul(ctx, f[0], c3_141596);
+        product8 = bozo::fmul(ctx, randomValue, c3_141596);
         const uint32_t hierCsPool7 = as<Weapon>(weaponSaved)->model;
         // type: hierCsPool7 HierCsPool
         f[1] = as<HierCsPool>(hierCsPool7)->yaw;
@@ -19212,7 +19334,7 @@ reticleFree:
     }
     if (call.callGuest(8, kMathfRandf, kReticleFreePitch)) return;
 reticleFreePitch:
-    product9 = bozo::fmul(ctx, f[0], f[22]);
+    product9 = bozo::fmul(ctx, randomValue, f[22]);
     model41 = as<Weapon>(weaponSaved)->model;
     call.leave(v0, model41);
     {
@@ -19237,7 +19359,7 @@ reticleFreeSide:
         f[13] = f[21];
         if (call.callGuest(8, kMathfRandf, kReticleFreeLeft)) return;
     reticleFreeLeft:
-        product10 = bozo::fmul(ctx, f[0], f[22]);
+        product10 = bozo::fmul(ctx, randomValue, f[22]);
         model42 = as<Weapon>(weaponSaved)->model;
         call.leave(v0, model42);
         {
@@ -19254,7 +19376,7 @@ reticleFreeRightArgs:
     f[13] = f[21];
     if (call.callGuest(8, kMathfRandf, kReticleFreeRight)) return;
 reticleFreeRight:
-    product11 = bozo::fmul(ctx, f[0], f[22]);
+    product11 = bozo::fmul(ctx, randomValue, f[22]);
     model43 = as<Weapon>(weaponSaved)->model;
     headingCs = model43;
     // type: v0 HierCsPool
@@ -19455,7 +19577,7 @@ zoomieRoll:
     {
         const uint32_t hierCsPool8 = as<Weapon>(weaponSaved)->model;
         // type: hierCsPool8 HierCsPool
-        as<HierCsPool>(hierCsPool8)->roll = f[0];
+        as<HierCsPool>(hierCsPool8)->roll = randomValue;
         const uint32_t angle = hierCsPool8 + 0x64;
         if (call.callGuest(8, kBoundFAngle, kZoomieRollBound, {argIn(a0, angle)})) return;
     }
@@ -19926,7 +20048,7 @@ spectreMissile:
     spectreCarDistance:
         call.leave(at, 0x43480000); // 200.0f
         f[1] = 0x43480000u;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0x43480000u));
+        bozo::fcompare(ctx, bozo::ps2f::lt(spectreDistance, 0x43480000u));
         model44 = as<Weapon>(weaponSaved)->model;
         spectreModel = model44;
         if (bozo::fcond(ctx))
@@ -19976,7 +20098,7 @@ spectreMissile:
         spectrePointDistance:
             call.leave(at, 0x43480000); // 200.0f
             f[1] = 0x43480000u;
-            bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0x43480000u));
+            bozo::fcompare(ctx, bozo::ps2f::lt(spectreDistance, 0x43480000u));
             model45 = as<Weapon>(weaponSaved)->model;
             spectreModel = model45;
             if (bozo::fcond(ctx))
@@ -20085,7 +20207,7 @@ halAngles:
     halCarDistance:
         call.leave(at, 0x43160000); // 150.0f
         f[1] = 0x43160000u;
-        f[2] = f[0];
+        f[2] = halDistance;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[2], 0x43160000u));
         if (bozo::fcond(ctx))
         {
@@ -20124,7 +20246,7 @@ halAngles:
         halPointDistance:
             call.leave(at, 0x43160000); // 150.0f
             f[1] = 0x43160000u;
-            f[2] = f[0];
+            f[2] = halDistance;
             bozo::fcompare(ctx, bozo::ps2f::lt(f[2], 0x43160000u));
             if (bozo::fcond(ctx))
             {
@@ -20442,7 +20564,7 @@ rockValues:
         }
         if (call.callGuest(8, kMathfRandf, kRockThrowSpeed)) return;
     rockThrowSpeed:
-        f[12] = f[0];
+        f[12] = randomValue;
         if (call.callGuest(8, kFloatToDouble, kRockSpeedDouble)) return;
     rockSpeedDouble:
         {
@@ -20456,7 +20578,7 @@ rockValues:
         {
             const uint32_t variant3 = as<Weapon>(weaponSaved)->variant;
             const uint64_t vector6 = weaponAngles.full();
-            as<Weapon>(weaponSaved)->mph = f[0];
+            as<Weapon>(weaponSaved)->mph = rockMph;
             const uint32_t model31 = as<Weapon>(weaponSaved)->model;
             const uint32_t variantOffset = variant3 << 2;
             const uint32_t headingOffsetAt = call.sp() + variantOffset;
@@ -20490,7 +20612,7 @@ rockDrop:
     {
         f[12] = 0xc1f00000u;
         f[13] = 0x41f00000u;
-        as<Weapon>(weaponSaved)->velocityZ = f[0];
+        as<Weapon>(weaponSaved)->velocityZ = randomValue;
         call.leave(at, 0x41f00000);
     }
     if (call.callGuest(8, kMathfRandf, kRockSpeed)) return;
@@ -20499,7 +20621,7 @@ rockSpeed:
         rOCK_MPH = sdata->ROCK_MPH;
         const uint64_t vector7 = weaponAngles.full();
         const uint32_t variant4 = as<Weapon>(weaponSaved)->variant;
-        mph4 = bozo::fadd(ctx, rOCK_MPH, f[0]);
+        mph4 = bozo::fadd(ctx, rOCK_MPH, randomValue);
         f[1] = mph4;
         const uint32_t model32 = as<Weapon>(weaponSaved)->model;
         const uint32_t variantOffset2 = variant4 << 2;
@@ -20712,7 +20834,7 @@ fireBallHeading:
             targetVehicle10 = as<Weapon>(weaponSaved)->targetVehicle;
              // type: hierCsPool13 HierCsPool
             const uint32_t yaw7 = as<HierCsPool>(hierCsPool13)->yaw;
-            const uint32_t sum10 = bozo::fadd(ctx, yaw7, f[0]);
+            const uint32_t sum10 = bozo::fadd(ctx, yaw7, randomValue);
             as<HierCsPool>(hierCsPool13)->yaw = sum10;
             f[1] = sum10;
         }
@@ -20746,7 +20868,7 @@ fireBallHeading:
         {
              // type: v0 HierCsPool
             const uint32_t yaw8 = as<HierCsPool>(model46)->yaw;
-            const uint32_t sum11 = bozo::fadd(ctx, yaw8, f[0]);
+            const uint32_t sum11 = bozo::fadd(ctx, yaw8, randomValue);
             as<HierCsPool>(model46)->yaw = sum11;
             f[1] = sum11;
         }

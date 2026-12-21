@@ -351,6 +351,10 @@ TMB_ROUTINE(0x1e9bc0, "pktAddVu1Obj__FP9Vu1DmaPktP6QwDataP11_hierobjecti", calls
     const RegVar tagAt{call, s6}; // s6
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &scrollU = f[0]; // f0, role 13,17
+    uint32_t &scrollV = f[0]; // f0, role 14,18
+    uint32_t &padFade = f[0]; // f0, role 21
+    uint32_t &objColorScale = f[0]; // f0, role 24
     uint32_t &fadeScale = f[2]; // f2
     const auto finish = [&] { call.close64(0xc0, {{s7, 0xa0}, {s5, 0x80}, {s3, 0x60}, {s2, 0x50}, {s1, 0x40}, {s0, 0x30}, {ra, 0xb0}, {s6, 0x90}, {s4, 0x70}}); };
     switch (call.from)
@@ -703,8 +707,8 @@ uvScroll:
                     const uint32_t channelValues = as<animCharInstance>(matrixSetList - 0x4)->channelValues;
                     const uint32_t animChannelArray = chanXOffset + channelValues;
                     // type: animChannelArray AnimChannelArray
-                    f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray)->value);
-                    as<PktAddVu1ObjFrame>(call.sp())->uvScrollU = f[0];
+                    scrollU = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray)->value);
+                    as<PktAddVu1ObjFrame>(call.sp())->uvScrollU = scrollU;
                     call.leave(v0, channelValues);
                 }
             }
@@ -721,8 +725,8 @@ uvScroll:
                     const uint32_t channelValues2 = as<animCharInstance>(matrixSetList - 0x4)->channelValues;
                     const uint32_t animChannelArray2 = chanYOffset + channelValues2;
                     // type: animChannelArray2 AnimChannelArray
-                    f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray2)->value);
-                    as<PktAddVu1ObjFrame>(call.sp())->uvScrollV = f[0];
+                    scrollV = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray2)->value);
+                    as<PktAddVu1ObjFrame>(call.sp())->uvScrollV = scrollV;
                     call.leave(v0, channelValues2);
                     call.leave(v1, animChannelArray2);
                 }
@@ -746,14 +750,14 @@ texture:
         as<QwData>(qwData7)->word3 = static_cast<uint32_t>(word38);
         const uint32_t qwData8 = as<Vu1DmaPkt>(dmaPacket)->cursor;
         // type: qwData8 QwData
-        f[0] = as<PktAddVu1ObjFrame>(call.sp())->uvScrollU;
+        scrollU = as<PktAddVu1ObjFrame>(call.sp())->uvScrollU;
         const uint32_t cursor29 = qwData8 + 0x10;
         as<Vu1DmaPkt>(dmaPacket)->cursor = cursor29;
-        call.write<uint32_t>(qwData8 + 0x10, f[0]);
+        call.write<uint32_t>(qwData8 + 0x10, scrollU);
         const uint32_t qwData9 = as<Vu1DmaPkt>(dmaPacket)->cursor;
         // type: qwData9 QwData
-        f[0] = as<PktAddVu1ObjFrame>(call.sp())->uvScrollV;
-        as<QwData>(qwData9)->word1 = f[0];
+        scrollV = as<PktAddVu1ObjFrame>(call.sp())->uvScrollV;
+        as<QwData>(qwData9)->word1 = scrollV;
         const uint32_t qwData10 = as<Vu1DmaPkt>(dmaPacket)->cursor;
         // type: qwData10 QwData
         f[0] = as<hierobject>(hierObject)->vu1Param;
@@ -763,7 +767,7 @@ texture:
         f[0] = std::bit_cast<uint32_t>(as<hierobject>(hierObject)->shade);
         as<QwData>(qwData11)->word3 = f[0];
         // type: hierScratchpad2 HierScratchpad
-        f[0] = as<HierScratchpad>(0x70000000u)->fade;
+        padFade = as<HierScratchpad>(0x70000000u)->fade;
         cursor11 = as<Vu1DmaPkt>(dmaPacket)->cursor;
         call.leave(at, 0x70000000u);
         call.leave(v0, qwData11);
@@ -771,12 +775,12 @@ texture:
         call.leave(a0, qwData8);
     }
     // type: v1 QwData
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], padFade));
     call.leave(v0, cursor11 + 0x10);
     as<Vu1DmaPkt>(dmaPacket)->cursor = call.reg(v0);
     if (bozo::fcond(ctx))
     {
-        fadeScale = f[0];
+        fadeScale = padFade;
     }
 color:
     {
@@ -790,10 +794,10 @@ color:
         // type: qwData13 QwData
         f[1] = std::bit_cast<uint32_t>(as<hierobject>(hierObject)->colorB);
         as<QwData>(qwData13)->word2 = f[1];
-        f[0] = std::bit_cast<uint32_t>(as<hierobject>(hierObject)->colorScale);
+        objColorScale = std::bit_cast<uint32_t>(as<hierobject>(hierObject)->colorScale);
         const uint32_t qwData14 = as<Vu1DmaPkt>(dmaPacket)->cursor;
         // type: qwData14 QwData
-        f[0] = bozo::fmul(ctx, fadeScale, f[0]);
+        f[0] = bozo::fmul(ctx, fadeScale, objColorScale);
         as<QwData>(qwData14)->word3 = f[0];
         call.leave(v0, qwData14);
         call.leave(v1, qwData13);

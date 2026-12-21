@@ -726,6 +726,7 @@ TMB_ROUTINE(0x1ecbb0, "read__8resetcomPc", calls, none)
     const RegVar resetFile{call, s2}; // s2
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &headerMagic = f[0]; // f0, role 1
     const auto finish = [&] { call.close64(0x80, {{s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {ra, 0x70}, {s6, 0x60}, {s0, 0}}); };
     switch (call.from)
     {
@@ -768,13 +769,13 @@ TMB_ROUTINE(0x1ecbb0, "read__8resetcomPc", calls, none)
     {
         f[1] = 0x4e9692a5u; // 1.2631e+09f
         const uint64_t resetObj = call.reg64(a1);
-        f[0] = as<ResetObj>(static_cast<uint32_t>(resetObj))->magic;
+        headerMagic = as<ResetObj>(static_cast<uint32_t>(resetObj))->magic;
         resetFile.setFull(resetObj);
         bytesRead = 0xc;
         call.leave(s4, 0);
         call.leave(s5, 0);
     }
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[0], 0x4e9692a5u));
+    bozo::fcompare(ctx, bozo::ps2f::eq(headerMagic, 0x4e9692a5u));
     thisReset.setFull(call.reg64(a0));
     if (!bozo::fcond(ctx))
         goto notResetFile;

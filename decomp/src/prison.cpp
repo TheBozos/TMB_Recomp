@@ -837,6 +837,9 @@ TMB_ROUTINE(0x158578, "prisonUpdateIslandTrans__6Prison", calls, none)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &islandHeight = f[0]; // f0, role 3,6,8
+    uint32_t &easedSpeed = f[0]; // f0, role 7
+    uint32_t &islandLevel = f[1]; // f1, role 1
     uint32_t &speed = f[12]; // f12
     uint32_t island = 0;
     switch (call.from)
@@ -864,9 +867,9 @@ TMB_ROUTINE(0x158578, "prisonUpdateIslandTrans__6Prison", calls, none)
     }
     if (island == 0)
         goto done;
-    f[1] = call.read<uint32_t>(island + 0x14);
+    islandLevel = call.read<uint32_t>(island + 0x14);
     f[0] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::lt(0u, f[1]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(0u, islandLevel));
     if (!bozo::fcond(ctx))
         goto done;
     if (call.callGuest(8, kUpdateBowWaves, kWaved))
@@ -882,8 +885,8 @@ waved:
     {
         call.leave(at, 0x44fa0000u);
         f[1] = 0x44fa0000u; // 2000
-        f[0] = call.read<uint32_t>(island + 0x14);
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0x44fa0000u));
+        islandHeight = call.read<uint32_t>(island + 0x14);
+        bozo::fcompare(ctx, bozo::ps2f::lt(islandHeight, 0x44fa0000u));
         portWaveHandle = sdata->portHandle;
         if (!bozo::fcond(ctx))
             goto sink;
@@ -907,8 +910,8 @@ waved:
     {
         call.leave(at, 0x42c80000u);
         f[1] = 0x42c80000u; // 100
-        f[0] = call.read<uint32_t>(island + 0x14);
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0x42c80000u));
+        islandHeight = call.read<uint32_t>(island + 0x14);
+        bozo::fcompare(ctx, bozo::ps2f::lt(islandHeight, 0x42c80000u));
         if (!bozo::fcond(ctx))
             goto sink;
         f[13] = 0x3d4ccccdu; // 0.05
@@ -919,15 +922,15 @@ waved:
         return;
 eased:
     // type: s0 Prison
-    as<Prison>(self)->islandSpeed = f[0];
+    as<Prison>(self)->islandSpeed = easedSpeed;
     island = as<Prison>(self)->islandNode;
     call.leave(v0, island);
-    as<Prison>(self)->levelSound[0].islandSpeed = f[0];
-    speed = f[0];
-    f[0] = call.read<uint32_t>(island + 0x14);
+    as<Prison>(self)->levelSound[0].islandSpeed = easedSpeed;
+    speed = easedSpeed;
+    islandHeight = call.read<uint32_t>(island + 0x14);
 sink:
     // type: v0 hiertranslate
-    difference = bozo::fsub(ctx, f[0], speed);
+    difference = bozo::fsub(ctx, islandHeight, speed);
     f[0] = difference;
     as<hiertranslate>(call.reg(v0))->y = std::bit_cast<float>(static_cast<uint32_t>(difference));
 done:
@@ -1115,6 +1118,7 @@ TMB_ROUTINE(0x158438, "prisonUpdateDrawBridgeClosed__6Prison", calls, none)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &islandHeight = f[1]; // f1, role 2
     uint32_t island = 0, sw = 0;
     switch (call.from)
     {
@@ -1140,9 +1144,9 @@ moved:
     call.leave(v0, island);
     if (island == 0)
         goto done;
-    f[1] = call.read<uint32_t>(island + 0x14);
+    islandHeight = call.read<uint32_t>(island + 0x14);
     f[0] = 0x453b8000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], 0x453b8000u));
+    bozo::fcompare(ctx, bozo::ps2f::lt(islandHeight, 0x453b8000u));
     if (bozo::fcond(ctx))
     {
         call.leave(a0, self + 0x20);
@@ -1469,6 +1473,7 @@ TMB_ROUTINE(0x1580b8, "prisonUpdate__6Prison", calls, none)
     uint32_t self = call.reg(s4); // what s4 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &islandHeight = f[0]; // f0, role 1
     switch (call.from)
     {
     case 0:
@@ -1511,8 +1516,8 @@ TMB_ROUTINE(0x1580b8, "prisonUpdate__6Prison", calls, none)
             // type: island hiertranslate
             const uint32_t portPartic_4fbdf4 = sdata->portPartic_4fbdf4;
             fx = portPartic_4fbdf4;
-            f[0] = std::bit_cast<uint32_t>(as<hiertranslate>(island)->y);
-            asInt = bozo::ps2f::toInt(f[0]);
+            islandHeight = std::bit_cast<uint32_t>(as<hiertranslate>(island)->y);
+            asInt = bozo::ps2f::toInt(islandHeight);
             f[1] = asInt;
             const uint32_t islandHeightInt = asInt;
             const uint32_t portHandleValid = handle != 0xffffffffu ? 1 : 0;
@@ -1911,6 +1916,7 @@ TMB_ROUTINE(0x158688, "prisonUpdateDrawBridgeOpen__6Prison", calls, none)
     uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &islandHeight = f[0]; // f0, role 2
     uint32_t island = 0;
     switch (call.from)
     {
@@ -1943,8 +1949,8 @@ moved:
     island = as<Prison>(self)->islandNode;
     call.leave(a1, island);
     f[1] = 0;
-    f[0] = call.read<uint32_t>(island + 0x14);
-    bozo::fcompare(ctx, bozo::ps2f::le(f[0], 0u));
+    islandHeight = call.read<uint32_t>(island + 0x14);
+    bozo::fcompare(ctx, bozo::ps2f::le(islandHeight, 0u));
     call.leave(v1, sdata->game);
     if (!bozo::fcond(ctx))
         goto switched8;
@@ -3302,6 +3308,13 @@ TMB_ROUTINE(0x1592f0, "update__17ElectrocutionPeds", calls, none)
     uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &randomOffset = f[0]; // f0, role 3
+    uint32_t &pedAnimSpeed = f[0]; // f0, role 10
+    uint32_t &boltChance = f[0]; // f0, role 12
+    uint32_t &randomArcWidth = f[0]; // f0, role 16
+    uint32_t &sparkChance = f[0]; // f0, role 19
+    uint32_t &joltAnimSpeed = f[0]; // f0, role 23
+    uint32_t &newIntensity = f[0]; // f0, role 25
     uint32_t &chairCount = f[21]; // f21
     [[maybe_unused]] uint8_t *const rdram = call.ram;
     [[maybe_unused]] Runtime *const rt = call.rt;
@@ -3420,7 +3433,7 @@ sparkHeight:
     call.leave(a0, call.sp() + offsetof(ElectrocutionPedsUpdateFrame, pointX));
     f[12] = 0x3ecccccdu; // 0.4f
     call.leave(a1, 0x3e);
-    pointZ = bozo::fadd(ctx, f[0], cminus46_51);
+    pointZ = bozo::fadd(ctx, randomOffset, cminus46_51);
     f[0] = pointZ;
     call.leave(a2, 0);
     f[13] = 0;
@@ -3485,7 +3498,7 @@ pedLooped:
      if (call.callGuest(8, kMathfRandf, kPedSpeed)) return;
 pedSpeed:
     call.move(a0, s0);
-    f[12] = f[0];
+    f[12] = pedAnimSpeed;
     if (call.callGuest(8, kAnimationSetSpeed, kPedSpeedSet)) return;
 pedSpeedSet:
     if (static_cast<int64_t>(pedsLeft.full()) >= 0)
@@ -3529,7 +3542,7 @@ chair:
         {
             const uint32_t s_boltPercent = sdata->s_boltPercent;
             const uint32_t quotient = bozo::fdiv(ctx, s_boltPercent, chairCount);
-            bozo::fcompare(ctx, bozo::ps2f::lt(f[0], quotient));
+            bozo::fcompare(ctx, bozo::ps2f::lt(boltChance, quotient));
             f[1] = quotient;
         }
         call.leave(a0, 0);
@@ -3609,7 +3622,7 @@ chair:
             }
             if (call.callGuest(8, kMathfRandf, kArcWidth)) return;
         arcWidth:
-            f[20] = f[0];
+            f[20] = randomArcWidth;
             if (call.callGuest(8, kNoSymbol21d228, kArcValue)) return;
         arcValue:
             {
@@ -3647,7 +3660,7 @@ chair:
         {
             const uint32_t s_sparkPercent = sdata->s_sparkPercent;
             const uint32_t quotient2 = bozo::fdiv(ctx, s_sparkPercent, chairCount);
-            bozo::fcompare(ctx, bozo::ps2f::lt(f[0], quotient2));
+            bozo::fcompare(ctx, bozo::ps2f::lt(sparkChance, quotient2));
             f[1] = quotient2;
         }
         call.leave(a0, call.sp() + offsetof(ElectrocutionPedsUpdateFrame, pointX));
@@ -3698,7 +3711,7 @@ chair:
             if (call.callGuest(8, kMathfRandf, kJoltSpeed)) return;
         joltSpeed:
             call.move(a0, s0);
-            f[12] = f[0];
+            f[12] = joltAnimSpeed;
             if (call.callGuest(8, kAnimationSetSpeed, kNextChair)) return;
         }
     nextChair:
@@ -3728,7 +3741,7 @@ chair:
         const uint32_t sum3 = bozo::fadd(ctx, s_plightIntensity_843, asFloat);
         bozo::fcompare(ctx, bozo::ps2f::lt(sum3, 0u));
         sdata->s_plightIntensity_843 = sum3;
-        f[0] = sum3;
+        newIntensity = sum3;
         f[1] = asFloat;
         f[12] = 0u;
     }
@@ -3736,18 +3749,18 @@ chair:
     {
         call.leave(at, 0x447a0000); // 1000.0f
         f[1] = 0x447a0000u;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0x447a0000u));
+        bozo::fcompare(ctx, bozo::ps2f::lt(newIntensity, 0x447a0000u));
         if (!bozo::fcond(ctx))
         {
             call.leave(a0, as<ElectrocutionPeds>(self)->light);
             goto setRange;
         }
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[12]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(newIntensity, f[12]));
     }
     f[1] = f[12];
     if (!bozo::fcond(ctx))
     {
-        f[1] = f[0];
+        f[1] = newIntensity;
     }
     call.leave(a0, as<ElectrocutionPeds>(self)->light);
 setRange:

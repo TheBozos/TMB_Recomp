@@ -1580,6 +1580,8 @@ TMB_ROUTINE(0x1fccb8, "viewUpdate__Fi", calls, none)
     uint32_t viewCurViewSaved = call.reg(fp); // what fp holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &timeOfDay = f[0]; // f0, role 20
+    uint32_t &negZ = f[2]; // f2, role 4
     uint32_t &keepShare = f[20]; // f20
     switch (call.from)
     {
@@ -1708,10 +1710,10 @@ TMB_ROUTINE(0x1fccb8, "viewUpdate__Fi", calls, none)
             f[0] = worldCtx;
             worldCtx2 = positionY ^ 0x80000000;
             f[1] = worldCtx2;
-            f[2] = positionZ2 ^ 0x80000000;
+            negZ = positionZ2 ^ 0x80000000;
             element<&GameData::worldCtx>(cs + 0x20) = worldCtx;
             element<&GameData::worldCtx>(cs + 0x24) = worldCtx2;
-            call.write<uint32_t>(cs + 0x28, f[2]);
+            call.write<uint32_t>(cs + 0x28, negZ);
         }
         if (call.callGuest(8, kHierSetCameraVehiclePos, kRearPlaced, {argIn(a0, cs + 0x10), argIn64(a1, curView.full())})) return;
     rearPlaced:
@@ -1966,7 +1968,7 @@ haveTod:
     call.leave(a0, sym::viewTODAmbientRed);
     call.leave(a1, sym::viewTODAmbientGreen);
     call.leave(a2, sym::viewTODAmbientBlue);
-    sdata->viewTimeOfDay = f[0];
+    sdata->viewTimeOfDay = timeOfDay;
     if (call.callGuest(8, kTodGetAmbient, kHaveTodAmbient)) return;
 haveTodAmbient:
     s_viewAmbientVolBlend2 = element<&GameData::s_viewAmbientVolBlend>(cs);
@@ -2569,6 +2571,7 @@ TMB_ROUTINE(0x1fdfc8, "viewSetFov__Fiff", calls, none)
     uint32_t definition = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &atanHalf = f[0]; // f0, role 11
     uint32_t &fovH = f[20]; // f20
     switch (call.from)
     {
@@ -2750,7 +2753,7 @@ halfAngle:
     {
         {
             as<ViewSetFovFrame>(call.sp())->screenScale = 0x46800000u;
-            const uint32_t product = bozo::fmul(ctx, f[0], 0x43340000u);
+            const uint32_t product = bozo::fmul(ctx, atanHalf, 0x43340000u);
             c3_14159 = 0x40490fdbu; // 3.14159f
             f[0] = product;
             f[2] = 0x43340000u;

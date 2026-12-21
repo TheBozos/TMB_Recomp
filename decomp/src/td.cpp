@@ -346,6 +346,12 @@ TMB_ROUTINE(0x1eef40, "tdLodNode__FP8_hierlodPP9_hierhead", calls, none)
     const RegVar headOut{call, a1}; // a1, role 0
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &stackZ = f[0]; // f0, role 1
+    uint32_t &rangeSq = f[0]; // f0, role 3
+    uint32_t &stackY = f[1]; // f1, role 1
+    uint32_t &stackX = f[2]; // f2, role 1
+    uint32_t &lodCenterY = f[3]; // f3, role 1
+    uint32_t &lodCenterX = f[4]; // f4, role 1
     switch (call.from)
     {
     case 0:
@@ -358,21 +364,21 @@ TMB_ROUTINE(0x1eef40, "tdLodNode__FP8_hierlodPP9_hierhead", calls, none)
     {
         hierlod2 = call.reg64(a0);
         // tdCurStack;
-        f[4] = std::bit_cast<uint32_t>(as<hierlod>(static_cast<uint32_t>(hierlod2))->centerX);
-        f[3] = std::bit_cast<uint32_t>(as<hierlod>(static_cast<uint32_t>(hierlod2))->centerY);
+        lodCenterX = std::bit_cast<uint32_t>(as<hierlod>(static_cast<uint32_t>(hierlod2))->centerX);
+        lodCenterY = std::bit_cast<uint32_t>(as<hierlod>(static_cast<uint32_t>(hierlod2))->centerY);
         call.leave(v0, 0x750000);
         curStack = sym::tdCurStack.address;
         call.leave64(a3, hierlod2);
     }
     call.leave(sp, call.sp() - 0x10);
-    f[1] = std::bit_cast<uint32_t>(element<&GameBss::tdCurStack>(curStack).pointY);
+    stackY = std::bit_cast<uint32_t>(element<&GameBss::tdCurStack>(curStack).pointY);
     call.leave(a2, 0);
-    f[2] = call.read<uint32_t>(0x750000u - 0x7b40);
+    stackX = call.read<uint32_t>(0x750000u - 0x7b40);
     // tdCurStack;
-    offsetY = bozo::fsub(ctx, f[1], f[3]);
+    offsetY = bozo::fsub(ctx, stackY, lodCenterY);
     f[1] = offsetY;
-    f[0] = std::bit_cast<uint32_t>(element<&GameBss::tdCurStack>(curStack).pointZ);
-    offsetX = bozo::fsub(ctx, f[2], f[4]);
+    stackZ = std::bit_cast<uint32_t>(element<&GameBss::tdCurStack>(curStack).pointZ);
+    offsetX = bozo::fsub(ctx, stackX, lodCenterX);
     levelCount = as<hierlod>(static_cast<uint32_t>(hierlod2))->levelCount;
     call.leave(t0, levelCount);
     {
@@ -381,7 +387,7 @@ TMB_ROUTINE(0x1eef40, "tdLodNode__FP8_hierlodPP9_hierhead", calls, none)
         as<TdLodNodeFrame>(call.sp())->offsetY = offsetY;
         const uint32_t product2 = bozo::fmul(ctx, offsetX, offsetX);
         as<TdLodNodeFrame>(call.sp())->offsetX = offsetX;
-        const uint32_t difference = bozo::fsub(ctx, f[0], f4Value);
+        const uint32_t difference = bozo::fsub(ctx, stackZ, f4Value);
         const uint32_t sum = bozo::fadd(ctx, product2, product);
         const uint32_t product3 = bozo::fmul(ctx, difference, difference);
         as<TdLodNodeFrame>(call.sp())->offsetZ = difference;
@@ -401,8 +407,8 @@ TMB_ROUTINE(0x1eef40, "tdLodNode__FP8_hierlodPP9_hierhead", calls, none)
     nextLevel:
             levelSlot = call.reg(v1) + call.reg(a0);
             // type: v0 hierlod 0x24
-            f[0] = std::bit_cast<uint32_t>(as<hierlod>(levelSlot - 0x24)->levelRangeSq);
-            bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[0]));
+            rangeSq = std::bit_cast<uint32_t>(as<hierlod>(levelSlot - 0x24)->levelRangeSq);
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[3], rangeSq));
             levelRecord = call.reg(a3) + call.reg(a0);
             // type: a0 hierlod
             if (bozo::fcond(ctx))
@@ -486,6 +492,9 @@ TMB_ROUTINE(0x1ef090, "tdAnimTransNode__FP14_animtransformPP9_hierhead", calls, 
     uint32_t hierHeadRef = call.reg(s4); // what s4 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &matrixX = f[0]; // f0, role 24
+    uint32_t &weight = f[1]; // f1, role 3
+    uint32_t &stackX = f[1]; // f1, role 13
     const auto finish = [&] { call.close64(0xc0, {{s3, 0x90}, {s4, 0xa0}, {s1, 0x70}, {s0, 0x60}, {ra, 0xb0}, {s2, 0x80}}); };
     switch (call.from)
     {
@@ -566,12 +575,12 @@ afterAnimationCheckDirty:
         const uint32_t animChannelArray = call.reg(a0) << 2;
         const uint32_t animChannelArray2 = animChannelArray + call.reg(v1);
         // type: animChannelArray2 AnimChannelArray
-        f[1] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray2)->value);
+        weight = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray2)->value);
         call.leave(v0, animChannelArray2);
     }
 checkWeight:
     f[0] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], 0u));
+    bozo::fcompare(ctx, bozo::ps2f::eq(weight, 0u));
     call.leave(v0, 0);
     if (bozo::fcond(ctx))
         goto done;
@@ -761,13 +770,13 @@ afterMathfAddVector:
     if (call.callGuest(8, kAnimationClearDirty, kAfterAnimationClearDirty)) return;
 afterAnimationClearDirty:
     // type: s2 Matrix4
-    f[0] = std::bit_cast<uint32_t>(as<Matrix4>(matrix4)->m30);
+    matrixX = std::bit_cast<uint32_t>(as<Matrix4>(matrix4)->m30);
     call.move(a0, sp);
-    f[1] = call.read<uint32_t>(tdStackHigh - 0x7b40);
+    stackX = call.read<uint32_t>(tdStackHigh - 0x7b40);
     call.move(a1, s0);
     {
         const uint32_t f2Value = std::bit_cast<uint32_t>(as<FVector>(stackEntry)->y);
-        const uint32_t difference = bozo::fsub(ctx, f[1], f[0]);
+        const uint32_t difference = bozo::fsub(ctx, stackX, matrixX);
         const uint32_t f3Value = std::bit_cast<uint32_t>(as<FVector>(stackEntry)->z);
         call.write<uint32_t>(tdStackHigh - 0x7b40, difference);
         const uint32_t f0Value = std::bit_cast<uint32_t>(as<Matrix4>(matrix4)->m31);

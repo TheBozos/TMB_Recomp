@@ -336,6 +336,7 @@ TMB_ROUTINE(0x1524e0, "snapToGround__10Pedestrian", calls, none)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &groundHeight = f[0]; // f0, role 2
     if (call.from == 0)
     {
         call.open64(0x30, {{s0, 0x10}, {ra, 0x20}});
@@ -368,7 +369,7 @@ TMB_ROUTINE(0x1524e0, "snapToGround__10Pedestrian", calls, none)
     call.leave(v0, cs);
     {
         const uint32_t positionZ = as<HierCsPool>(cs)->positionZ;
-        const uint32_t difference = bozo::fsub(ctx, positionZ, f[0]);
+        const uint32_t difference = bozo::fsub(ctx, positionZ, groundHeight);
         as<HierCsPool>(cs)->positionZ = difference;
         f[1] = difference;
     }
@@ -393,13 +394,14 @@ TMB_ROUTINE(0x1526e8, "takeHit__Q214CorpseStrategy6CorpseR8_fvectorT1f", calls, 
     const RegVar hitDirection{call, s1}; // s1, role 1
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &force = f[12]; // f12, role 0
     switch (call.from)
     {
     case 0:
         call.leave(at, kSixty);
         f[0] = kSixty;
         call.open64(0x50, {{s2, 0x30}, {s1, 0x20}, {s0, 0x10}, {ra, 0x40}});
-        f[12] = bozo::fmul(ctx, f[12], f[0]);
+        f[12] = bozo::fmul(ctx, force, f[0]);
         hitDirection.setFull(call.reg64(a2));
         call.move(s0, a0);
         call.move(s2, a1);
@@ -440,13 +442,14 @@ TMB_ROUTINE(0x152d28, "takeHit__Q214CorpseStrategy9AccessoryR8_fvectorT1f", call
     const RegVar hitDirection{call, s1}; // s1, role 1
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &force = f[12]; // f12, role 0
     switch (call.from)
     {
     case 0:
         call.leave(at, kSixty);
         f[0] = kSixty;
         call.open64(0x50, {{s2, 0x30}, {s1, 0x20}, {s0, 0x10}, {ra, 0x40}});
-        f[12] = bozo::fmul(ctx, f[12], f[0]);
+        f[12] = bozo::fmul(ctx, force, f[0]);
         hitDirection.setFull(call.reg64(a2));
         call.move(s0, a0);
         call.move(s2, a1);
@@ -1828,6 +1831,16 @@ TMB_ROUTINE(0x152758, "update__Q214CorpseStrategy6Corpse", calls, none)
     uint32_t frameSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &absPushX = f[0]; // f0, role 10
+    uint32_t &absPushY = f[0]; // f0, role 11
+    uint32_t &absPushZ = f[0]; // f0, role 12
+    uint32_t &absHitPushX = f[1]; // f1, role 8
+    uint32_t &absHitPushY = f[1]; // f1, role 9
+    uint32_t &absHitPushZ = f[1]; // f1, role 10
+    uint32_t &absTilt = f[1]; // f1, role 24
+    uint32_t &tilt = f[2]; // f2, role 25
+    uint32_t &hitDepth = f[12]; // f12, role 9
+    uint32_t &oneLessTilt = f[12]; // f12, role 25
     switch (call.from)
     {
     case 0:
@@ -1964,9 +1977,9 @@ hit:
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(hitResult + 0x31))));
     if (call.reg64(v0) == 0)
     {
-        f[12] = call.read<uint32_t>(hitResult + 0x24);
+        hitDepth = call.read<uint32_t>(hitResult + 0x24);
         f[20] = 0;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[12], 0u));
+        bozo::fcompare(ctx, bozo::ps2f::lt(hitDepth, 0u));
         if (bozo::fcond(ctx))
         {
             hitIndex = hitIndex + 1;
@@ -1978,9 +1991,9 @@ hit:
         hitPushX2 = as<UpdateFrame>(call.sp())->hitPushX;
         f[2] = hitPushX2;
         pushX2 = as<UpdateFrame>(call.sp())->pushX;
-        f[1] = hitPushX2 & 0x7FFFFFFFu;
-        f[0] = pushX2 & 0x7FFFFFFFu;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        absHitPushX = hitPushX2 & 0x7FFFFFFFu;
+        absPushX = pushX2 & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(absPushX, absHitPushX));
         if (bozo::fcond(ctx))
         {
             as<UpdateFrame>(call.sp())->pushX = hitPushX2;
@@ -1988,9 +2001,9 @@ hit:
         hitPushY = as<UpdateFrame>(call.sp())->hitPushY;
         f[2] = hitPushY;
         pushY = as<UpdateFrame>(call.sp())->pushY;
-        f[1] = hitPushY & 0x7FFFFFFFu;
-        f[0] = pushY & 0x7FFFFFFFu;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        absHitPushY = hitPushY & 0x7FFFFFFFu;
+        absPushY = pushY & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(absPushY, absHitPushY));
         if (bozo::fcond(ctx))
         {
             as<UpdateFrame>(call.sp())->pushY = hitPushY;
@@ -1998,9 +2011,9 @@ hit:
         hitPushZ = as<UpdateFrame>(call.sp())->hitPushZ;
         f[2] = hitPushZ;
         pushZ = as<UpdateFrame>(call.sp())->pushZ;
-        f[1] = hitPushZ & 0x7FFFFFFFu;
-        f[0] = pushZ & 0x7FFFFFFFu;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        absHitPushZ = hitPushZ & 0x7FFFFFFFu;
+        absPushZ = pushZ & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(absPushZ, absHitPushZ));
         if (bozo::fcond(ctx))
         {
             as<UpdateFrame>(call.sp())->pushZ = hitPushZ;
@@ -2161,19 +2174,19 @@ afterSpin:
             const uint32_t restTicks = std::bit_cast<uint32_t>(as<CorpseSlot>(corpseSlotSaved)->restTicks);
             const uint32_t restTicksNext = restTicks + 1;
             as<CorpseSlot>(corpseSlotSaved)->restTicks = std::bit_cast<int32_t>(static_cast<uint32_t>(restTicksNext));
-            f[2] = as<HierCsPool>(frameSaved)->m12;
+            tilt = as<HierCsPool>(frameSaved)->m12;
             call.leave(v0, restTicksNext);
         }
         {
             const uint32_t hitPushAt = call.sp() + offsetof(UpdateFrame, hitPushX);
             f[3] = 0;
-            f[1] = f[2] & 0x7FFFFFFFu;
+            absTilt = tilt & 0x7FFFFFFFu;
             call.leave(at, 0x3f800000);
             rightingForce = hitPushAt;
         }
-        bozo::fcompare(ctx, bozo::ps2f::lt(0u, f[2]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(0u, tilt));
         {
-            f[12] = bozo::fsub(ctx, 0x3f800000u, f[1]);
+            oneLessTilt = bozo::fsub(ctx, 0x3f800000u, absTilt);
             f[0] = 0x43fa0000u;
             const uint32_t frameSavedPlus48 = frameSaved + 0x30;
             call.leave(at, 0x43fa0000);
@@ -2184,7 +2197,7 @@ afterSpin:
             call.leave(at, 0xc3fa0000); // -500.0f
             f[0] = 0xc3fa0000u;
         }
-        f[12] = bozo::fmul(ctx, f[12], f[0]);
+        f[12] = bozo::fmul(ctx, oneLessTilt, f[0]);
         if (call.callGuest(8, kMathfScaleVector, kRightingScaled, {argIn64(a0, rightingForce.full())})) return;
     rightingScaled:
         if (call.callGuest(8, kApplyWorldForce, kRighted, {argIn64(a1, rightingForce.full()), argIn64(a0, corpse.full())})) return;
@@ -2395,6 +2408,8 @@ TMB_ROUTINE(0x152ee8, "takeHit__14CorpseStrategyP8_fvectorii", calls, none)
     uint32_t wordSaved = call.reg(s5); // what s5 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &raise = f[0]; // f0, role 7,17
+    uint32_t &strengthScale = f[0]; // f0, role 29
     uint32_t &strength = f[20]; // f20
     switch (call.from)
     {
@@ -2523,7 +2538,7 @@ raised:
     {
         positionZ2 = as<CorpseStrategyTakeHitFrame>(call.sp())->positionZ;
         const uint32_t epNode = as<HierCsPool>(wordSaved)->epNode;
-        positionZ3 = bozo::fadd(ctx, positionZ2, f[0]);
+        positionZ3 = bozo::fadd(ctx, positionZ2, raise);
         f[1] = positionZ3;
         as<CorpseStrategyTakeHitFrame>(call.sp())->positionZ = positionZ3;
         const uint32_t word2 = as<hierhead>(epNode)->word;
@@ -2608,7 +2623,7 @@ noCarPosition:
 noCarRaised:
     {
         const uint32_t positionZ = as<CorpseStrategyTakeHitFrame>(call.sp())->positionZ;
-        const uint32_t sum = bozo::fadd(ctx, positionZ, f[0]);
+        const uint32_t sum = bozo::fadd(ctx, positionZ, raise);
         as<CorpseStrategyTakeHitFrame>(call.sp())->positionZ = sum;
         f[1] = sum;
     }
@@ -2788,7 +2803,7 @@ accessoryPoint:
     }
     if (call.callGuest(8, kMathfRandf, kAccessoryStrength)) return;
 accessoryStrength:
-    f[12] = bozo::fmul(ctx, strength, f[0]);
+    f[12] = bozo::fmul(ctx, strength, strengthScale);
     if (call.callGuest(8, kAccessoryTakeHit, kAccessoryHit, {argIn(a0, as<CorpseStrategy>(corpseStrategySaved)->accessory), argIn64(a1, accessoryPointAt.full()), argIn64(a2, call.reg64(sp))})) return;
 accessoryHit:
      if (call.callGuest(8, kTimerGetFieldCount, kStamped)) return;

@@ -134,6 +134,8 @@ TMB_ROUTINE(0x1294a0, "ElevatorSuckCar__8Elevatori", calls, none)
     uint32_t carSlotAtSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t point = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
+    uint32_t &easedX = f[0]; // f0, role 1
+    uint32_t &easedY = f[0]; // f0, role 2
     const auto finish = [&] {
         call.close64(0, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
         f[21] = as<ElevatorElevatorSuckCarFrame>(call.sp())->savedF21;
@@ -208,7 +210,7 @@ TMB_ROUTINE(0x1294a0, "ElevatorSuckCar__8Elevatori", calls, none)
         // type: v0 Vehicle
         f[14] = f[21];
         f[15] = f[20];
-        as<Vehicle>(cars)->positionWord = f[0];
+        as<Vehicle>(cars)->positionWord = easedX;
         f[12] = as<Vehicle>(cars)->positionWord4;
         f[13] = std::bit_cast<uint32_t>(as<FVector>(point)->y);
         if (call.callGuest(8, kSmoothEasyIn, kEasedY))
@@ -218,7 +220,7 @@ TMB_ROUTINE(0x1294a0, "ElevatorSuckCar__8Elevatori", calls, none)
         cars2 = element<&Elevator::cars>(carSlotAtSaved);
         call.leave(v0, cars2);
         // type: v0 Vehicle
-        as<Vehicle>(cars2)->positionWord4 = f[0];
+        as<Vehicle>(cars2)->positionWord4 = easedY;
         as<Vehicle>(cars2)->speed = 0;
         return finish();
     default:
@@ -740,6 +742,7 @@ TMB_ROUTINE(0x128da0, "ElevatorCheck__8Elevator", calls, none)
     uint32_t self = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &liftPercent = f[0]; // f0, role 9
     [[maybe_unused]] uint8_t *const rdram = call.ram;
     [[maybe_unused]] Runtime *const rt = call.rt;
     const auto finish = [&] { call.close64(0xb0, {{s3, 0x40}, {fp, 0x90}, {s7, 0x80}, {s6, 0x70}, {s5, 0x60}, {s4, 0x50}, {ra, 0xa0}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}}); };
@@ -1014,7 +1017,7 @@ suck:
         if (call.callGuest(8, kAnimationGetCurrentPercent, kAfterAnimationGetCurrentPercent, {argIn(a0, handle7)})) return;
     }
 afterAnimationGetCurrentPercent:
-    f[12] = f[0];
+    f[12] = liftPercent;
     if (call.callGuest(8, kFptodp, kAfterFptodp)) return;
 afterFptodp:
     {

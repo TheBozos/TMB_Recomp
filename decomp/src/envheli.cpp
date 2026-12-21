@@ -277,6 +277,7 @@ TMB_ROUTINE(0x129e38, "UpdateTrans__7EnvHeli", calls, none)
     const RegVar heliArg{call, a0}; // a0, role 0
     const RegVar thisHeli{call, s0}; // s0
     uint32_t *f = call.ctx->fu;
+    uint32_t &easedHeight = f[0]; // f0, role 3
     switch (call.from)
     {
     case 0:
@@ -315,7 +316,7 @@ TMB_ROUTINE(0x129e38, "UpdateTrans__7EnvHeli", calls, none)
     case kEased:
         cs2 = as<EnvHeli>(thisHeli)->cs;
         call.leave(a0, cs2);
-        as<HierCsPool>(cs2)->positionZ = f[0];
+        as<HierCsPool>(cs2)->positionZ = easedHeight;
         if (call.callGuest(8, kReparentCsGrid, kReparented))
             return;
         [[fallthrough]];
@@ -351,6 +352,7 @@ TMB_ROUTINE(0x129f90, "GetClosestAttractPt__7EnvHeli", calls, none)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &pointDistance = f[0]; // f0, role 1
     uint32_t &bestDistance = f[20]; // f20
     // Where the loop's body starts: its head, after the call, at its test.
     int part;
@@ -393,10 +395,10 @@ TMB_ROUTINE(0x129f90, "GetClosestAttractPt__7EnvHeli", calls, none)
         }
         if (part == 1)
         {
-            bozo::fcompare(ctx, bozo::ps2f::lt(f[0], bestDistance));
+            bozo::fcompare(ctx, bozo::ps2f::lt(pointDistance, bestDistance));
             if (bozo::fcond(ctx))
             {
-                bestDistance = f[0];
+                bestDistance = pointDistance;
                 call.move(s2, s0);
                 bestIndex = bestSlot;
             }
@@ -687,6 +689,15 @@ TMB_ROUTINE(0x1297e8, "UpdateEnvHeli__7EnvHeli", calls, none)
     uint32_t envHeliSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &pointHeading = f[0]; // f0, role 1
+    uint32_t &easedTurnRate = f[0]; // f0, role 5,29
+    uint32_t &easedYaw = f[0]; // f0, role 6,30
+    uint32_t &pointDistance = f[0]; // f0, role 9
+    uint32_t &easedPitch = f[0]; // f0, role 14,15,17,18,31
+    uint32_t &easedSpeed = f[0]; // f0, role 19,37
+    uint32_t &carToPointDist = f[0]; // f0, role 33
+    uint32_t &heliToPointDist = f[0]; // f0, role 34
+    uint32_t &heliToCarDist = f[0]; // f0, role 35
     uint32_t &targetHeading = f[20]; // f20, role 1
     uint32_t &easeEpsilon = f[20]; // f20, role 3
     uint32_t &nearPointRadius = f[23]; // f23
@@ -805,7 +816,7 @@ afterGetHeading:
     {
         const uint32_t hierCsPool = as<EnvHeli>(envHeliSaved)->cs;
         // type: hierCsPool HierCsPool
-        targetHeading = f[0];
+        targetHeading = pointHeading;
         const uint32_t angle = call.sp() + offsetof(EnvHeliUpdateEnvHeliFrame, yawDiff);
         {
             const uint32_t yaw = as<HierCsPool>(hierCsPool)->yaw;
@@ -830,8 +841,8 @@ afterSmoothEasyInTC1:
     cs6 = as<EnvHeli>(envHeliSaved)->cs;
     call.leave(v0, cs6);
     // type: v0 HierCsPool
-    f[14] = f[0];
-    as<EnvHeli>(envHeliSaved)->turnRate = f[0];
+    f[14] = easedTurnRate;
+    as<EnvHeli>(envHeliSaved)->turnRate = easedTurnRate;
     f[13] = targetHeading;
     f[15] = f[21];
     f[12] = as<HierCsPool>(cs6)->yaw;
@@ -842,7 +853,7 @@ afterSmoothEasyInAngleTC1:
         // type: hierCsPool2 HierCsPool
         f[12] = targetHeading;
         const uint64_t envHeli2 = thisHeli.full();
-        as<HierCsPool>(hierCsPool2)->yaw = f[0];
+        as<HierCsPool>(hierCsPool2)->yaw = easedYaw;
         call.leave(v0, hierCsPool2);
         if (call.callGuest(8, kUpdateRot, kAfterUpdateRot1, {argIn64(a0, envHeli2)})) return;
     }
@@ -856,7 +867,7 @@ afterUpdateTrans1:
         if (call.callGuest(8, kMathfManhatDist2D, kAfterMathfManhatDist2D1, {argIn(a0, csPlus16), argIn64(a1, attractPointArg)})) return;
     }
 afterMathfManhatDist2D1:
-    f[1] = f[0];
+    f[1] = pointDistance;
     call.leave(at, 0x42480000); // 50.0f
     f[0] = 0x42480000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], 0x42480000u));
@@ -893,7 +904,7 @@ afterMathfManhatDist2D1:
             // type: v0 HierCsPool
             f[15] = f[21];
             f[13] = 0x3efa4fa5u; // 0.488889f
-            as<HierCsPool>(cs8)->pitch = f[0];
+            as<HierCsPool>(cs8)->pitch = easedPitch;
             f[14] = 0x3c23d70au; // 0.01f
             f[12] = as<EnvHeli>(envHeliSaved)->speed;
             goto easeSpeed;
@@ -911,7 +922,7 @@ afterMathfManhatDist2D1:
         // type: v0 HierCsPool
         f[15] = f[21];
         f[13] = 0x3efa4fa5u; // 0.488889f
-        as<HierCsPool>(cs10)->pitch = f[0];
+        as<HierCsPool>(cs10)->pitch = easedPitch;
         f[14] = 0x3c23d70au; // 0.01f
         f[12] = as<EnvHeli>(envHeliSaved)->speed;
     }
@@ -936,7 +947,7 @@ afterMathfManhatDist2D1:
             // type: v0 HierCsPool
             f[15] = f[21];
             f[13] = 0x3e483fb7u; // 0.195556f
-            as<HierCsPool>(cs12)->pitch = f[0];
+            as<HierCsPool>(cs12)->pitch = easedPitch;
             f[14] = 0x3c23d70au; // 0.01f
             f[12] = as<EnvHeli>(envHeliSaved)->speed;
             goto easeSpeed;
@@ -958,7 +969,7 @@ afterMathfManhatDist2D1:
             const uint32_t f14Value = f[20];
             const uint32_t c0_0244444 = 0x3cc83fb7u; // 0.0244444f
             const uint32_t f15Value = f[21];
-            as<HierCsPool>(cs14)->pitch = f[0];
+            as<HierCsPool>(cs14)->pitch = easedPitch;
             const uint32_t patrolSpeed = as<EnvHeli>(envHeliSaved)->patrolSpeed;
             const uint32_t speed = as<EnvHeli>(envHeliSaved)->speed;
             const uint32_t product = bozo::fmul(ctx, patrolSpeed, c0_0244444);
@@ -972,7 +983,7 @@ afterMathfManhatDist2D1:
 easeSpeed:
      if (call.callGuest(8, kSmoothEasyInTC, kAfterSmoothEasyInTC6)) return;
 afterSmoothEasyInTC6:
-    as<EnvHeli>(envHeliSaved)->speed = f[0];
+    as<EnvHeli>(envHeliSaved)->speed = easedSpeed;
     goto afterUpdateTrans3;
 attack:
     {
@@ -1064,8 +1075,8 @@ afterBoundFAngle2:
     as<EnvHeliUpdateEnvHeliFrame>(call.sp())->yawDiff = yawDiff6;
     if (call.callGuest(8, kSmoothEasyInTC, kAfterSmoothEasyInTC7)) return;
 afterSmoothEasyInTC7:
-    as<EnvHeli>(envHeliSaved)->turnRate = f[0];
-    f[14] = f[0];
+    as<EnvHeli>(envHeliSaved)->turnRate = easedTurnRate;
+    f[14] = easedTurnRate;
     cs15 = as<EnvHeli>(envHeliSaved)->cs;
     call.leave(v0, cs15);
     // type: v0 HierCsPool
@@ -1079,7 +1090,7 @@ afterSmoothEasyInAngleTC2:
     // type: v0 HierCsPool
     f[14] = f[21];
     f[15] = easeEpsilon;
-    as<HierCsPool>(cs16)->yaw = f[0];
+    as<HierCsPool>(cs16)->yaw = easedYaw;
     f[12] = as<HierCsPool>(cs16)->pitch;
     f[13] = as<EnvHeliUpdateEnvHeliFrame>(call.sp())->chasePitch;
     if (call.callGuest(8, kSmoothEasyInAngleTC, kAfterSmoothEasyInAngleTC3)) return;
@@ -1088,7 +1099,7 @@ afterSmoothEasyInAngleTC3:
         const uint32_t hierCsPool4 = as<EnvHeli>(envHeliSaved)->cs;
         // type: hierCsPool4 HierCsPool
         const uint64_t envHeli3 = thisHeli.full();
-        as<HierCsPool>(hierCsPool4)->pitch = f[0];
+        as<HierCsPool>(hierCsPool4)->pitch = easedPitch;
         f[12] = as<EnvHeliUpdateEnvHeliFrame>(call.sp())->chaseYaw;
         call.leave(v0, hierCsPool4);
         if (call.callGuest(8, kUpdateRot, kAfterUpdateRot2, {argIn64(a0, envHeli3)})) return;
@@ -1101,7 +1112,7 @@ afterUpdateRot2:
         if (call.callGuest(8, kMathfManhatDist2D, kAfterMathfManhatDist2D2, {argIn64(a0, from3), argIn(a1, carPosition)})) return;
     }
 afterMathfManhatDist2D2:
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], nearPointRadius));
+    bozo::fcompare(ctx, bozo::ps2f::lt(carToPointDist, nearPointRadius));
     if (bozo::fcond(ctx))
     {
         call.leave(a0, as<EnvHeli>(envHeliSaved)->cs);
@@ -1115,7 +1126,7 @@ afterMathfManhatDist2D2:
             if (call.callGuest(8, kMathfManhatDist2D, kAfterMathfManhatDist2D3, {argIn64(a0, from4), argIn(a1, cs2Plus16)})) return;
         }
     afterMathfManhatDist2D3:
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], nearPointRadius));
+        bozo::fcompare(ctx, bozo::ps2f::lt(heliToPointDist, nearPointRadius));
         if (!bozo::fcond(ctx))
         {
             f[12] = as<EnvHeli>(envHeliSaved)->speed;
@@ -1132,7 +1143,7 @@ afterMathfManhatDist2D2:
 afterMathfManhatDist2D4:
     call.leave(at, 0x43960000); // 300.0f
     f[1] = 0x43960000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0x43960000u));
+    bozo::fcompare(ctx, bozo::ps2f::lt(heliToCarDist, 0x43960000u));
     f[12] = as<EnvHeli>(envHeliSaved)->speed;
     if (!bozo::fcond(ctx))
     {
@@ -1156,7 +1167,7 @@ slowDown:
 easeChaseSpeed:
      if (call.callGuest(8, kSmoothEasyInTC, kAfterSmoothEasyInTC8)) return;
 afterSmoothEasyInTC8:
-    as<EnvHeli>(envHeliSaved)->speed = f[0];
+    as<EnvHeli>(envHeliSaved)->speed = easedSpeed;
     yawDiff7 = as<EnvHeliUpdateEnvHeliFrame>(call.sp())->yawDiff;
     f[1] = yawDiff7;
     c0_785398 = 0x3f490fdbu; // 0.785398f
@@ -1269,6 +1280,8 @@ TMB_ROUTINE(0x129ce0, "UpdateRot__7EnvHelif", calls, none)
     uint32_t envHeliSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &easedRoll = f[0]; // f0, role 9
+    uint32_t &newHeading = f[12]; // f12, role 0
     uint32_t &turnAngle = f[1]; // f1
     uint32_t &targetRoll = f[13]; // f13
     uint32_t &rollRate = f[14]; // f14
@@ -1291,7 +1304,7 @@ TMB_ROUTINE(0x129ce0, "UpdateRot__7EnvHelif", calls, none)
     {
         as<EnvHeliUpdateRotFrame>(call.sp())->savedF20 = f[20];
         const uint64_t envHeli = heliArg.full();
-        f[20] = f[12];
+        f[20] = newHeading;
         const uint32_t envHeliPlus64 = static_cast<uint32_t>(envHeli) + 0x40;
         const uint32_t hierCsPool = as<EnvHeli>(static_cast<uint32_t>(envHeli))->cs;
         // type: hierCsPool HierCsPool
@@ -1394,7 +1407,7 @@ afterSmoothEasyInTC:
     {
         const uint32_t hierCsPool3 = as<EnvHeli>(envHeliSaved)->cs;
         // type: hierCsPool3 HierCsPool
-        as<HierCsPool>(hierCsPool3)->roll = f[0];
+        as<HierCsPool>(hierCsPool3)->roll = easedRoll;
         const uint32_t rotationAt = hierCsPool3 + offsetof(HierCsPool, rotation);
         const uint32_t matrixRow0At = hierCsPool3 + offsetof(HierCsPool, matrixRow0);
         if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH, {argIn(a0, matrixRow0At), argIn(a1, rotationAt)})) return;
@@ -1697,6 +1710,7 @@ TMB_ROUTINE(0x12a0f0, "UpdateDeath__7EnvHeli", calls, none)
     uint32_t envHeliSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &easedSpeed = f[0]; // f0, role 3
     switch (call.from)
     {
     case 0:
@@ -1769,7 +1783,7 @@ TMB_ROUTINE(0x12a0f0, "UpdateDeath__7EnvHeli", calls, none)
     afterSmoothEasyIn:
         as<EnvHeli>(envHeliSaved)->velocityZ = f[20];
         call.leave(a0, envHeliSaved + 0x40);
-        as<EnvHeli>(envHeliSaved)->speed = f[0];
+        as<EnvHeli>(envHeliSaved)->speed = easedSpeed;
         if (call.callGuest(8, kMulTransVec, kAfterMulTransVec, {argIn(a1, envHeliSaved + 0x30), argIn64(a2, call.reg64(sp))})) return;
     afterMulTransVec:
         {

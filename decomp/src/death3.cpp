@@ -48,6 +48,9 @@ TMB_ROUTINE(0x120078, "Death3Update__Fv", calls, none)
     uint32_t conductorBase = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &randomOffsetX = f[0]; // f0, role 3
+    uint32_t &randomOffsetY = f[0]; // f0, role 4
+    uint32_t &randomOffsetZ = f[0]; // f0, role 5
     uint32_t &maxOffset = f[21]; // f21
     switch (call.from)
     {
@@ -163,18 +166,18 @@ TMB_ROUTINE(0x120078, "Death3Update__Fv", calls, none)
         }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf1)) return;
     afterMathfRandf1:
-        as<Death3UpdateFrame>(call.sp())->offsetX = f[0];
+        as<Death3UpdateFrame>(call.sp())->offsetX = randomOffsetX;
         f[12] = f[20];
         f[13] = maxOffset;
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf2)) return;
     afterMathfRandf2:
         f[12] = f[20];
-        as<Death3UpdateFrame>(call.sp())->offsetY = f[0];
+        as<Death3UpdateFrame>(call.sp())->offsetY = randomOffsetY;
         f[13] = maxOffset;
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf3)) return;
     afterMathfRandf3:
         call.leave(a0, 0);
-        as<Death3UpdateFrame>(call.sp())->offsetZ = f[0];
+        as<Death3UpdateFrame>(call.sp())->offsetZ = randomOffsetZ;
         if (call.callGuest(8, kMathfRand, kAfterMathfRand, {argIn(a1, 3)})) return;
     afterMathfRand:
         {

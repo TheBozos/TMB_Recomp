@@ -408,6 +408,8 @@ TMB_ROUTINE(0x1bcec8, "init__12MotionBlurAAiff", calls, none)
     const RegVar blurShift{call, s6}; // s6
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &shiftPixels = f[0]; // f0, role 1
+    uint32_t &alphaInt = f[0]; // f0, role 2
     uint32_t &alphaPercent = f[12]; // f12
     uint32_t &shift = f[13]; // f13
     switch (call.from)
@@ -441,12 +443,12 @@ TMB_ROUTINE(0x1bcec8, "init__12MotionBlurAAiff", calls, none)
     as<MotionBlurAAInitFrame>(call.sp())->savedS3 = call.reg64(s3);
     as<MotionBlurAAInitFrame>(call.sp())->savedS2 = call.reg64(s2);
     as<MotionBlurAAInitFrame>(call.sp())->savedS1 = fb1Cursor.full();
-    f[0] = bozo::ps2f::toInt(shift);
-    call.leave(v0, f[0]);
+    shiftPixels = bozo::ps2f::toInt(shift);
+    call.leave(v0, shiftPixels);
     as<MotionBlurAAInitFrame>(call.sp())->savedS0 = fb0Cursor.full();
     {
-        f[0] = bozo::ps2f::toInt(alphaPercent);
-        const uint32_t alphaBits = f[0];
+        alphaInt = bozo::ps2f::toInt(alphaPercent);
+        const uint32_t alphaBits = alphaInt;
         sdata->gNumViews = numViews;
         const uint32_t shiftHigh = call.reg(v0) << 16;
         const uint32_t alphaHigh16 = alphaBits << 16;

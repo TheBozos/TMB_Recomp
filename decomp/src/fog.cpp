@@ -218,16 +218,20 @@ TMB_ROUTINE(0x1c3bf0, "fogSetFogParms__Fffffiii", calls, none)
         v0 = 2, a0 = 4, a1 = 5, a2 = 6
     };
     uint32_t *f = call.ctx->fu;
-    fogMinRange = f[12];
+    uint32_t &minRange = f[12]; // f12, role 0
+    uint32_t &maxRange = f[13]; // f13, role 0
+    uint32_t &maxValue = f[14]; // f14, role 0
+    uint32_t &farClip = f[15]; // f15, role 0
+    fogMinRange = minRange;
     f[0] = fogMinRange;
-    fogMaxRange = f[13];
+    fogMaxRange = maxRange;
     f[1] = fogMaxRange;
-    fogMaxVal = f[14];
+    fogMaxVal = maxValue;
     f[2] = fogMaxVal;
     sdata->fogColorRed = call.reg(a0);
     sdata->fogColorGreen = call.reg(a1);
     call.leave(v0, 1);
-    sdata->fogFarClip = f[15];
+    sdata->fogFarClip = farClip;
     f[12] = fogMaxRange;
     sdata->fogColorBlue = call.reg(a2);
     f[13] = fogMinRange;
@@ -354,6 +358,7 @@ TMB_ROUTINE(0x1c3d60, "fogSetTODFogParms__Fffffiii", calls, none)
     };
     constexpr uint32_t kCalcFogValues = 0x1c3b60;
     uint32_t *f = call.ctx->fu;
+    uint32_t &farClip = f[15]; // f15, role 0
     const uint32_t minRange = f[12], maxRange = f[13], maxVal = f[14];
     f[0] = minRange;
     f[1] = maxRange;
@@ -361,7 +366,7 @@ TMB_ROUTINE(0x1c3d60, "fogSetTODFogParms__Fffffiii", calls, none)
     sdata->fogTODColorRed = call.reg(a0);
     sdata->fogTODColorGreen = call.reg(a1);
     call.leave(v0, 1);
-    sdata->fogTODFarClip = f[15];
+    sdata->fogTODFarClip = farClip;
     f[12] = maxRange;
     sdata->fogTODColorBlue = call.reg(a2);
     f[13] = minRange;
@@ -545,6 +550,8 @@ TMB_ROUTINE(0x1c3850, "fogUpdate__Fi", calls, none)
     const RegVar vuConstants{call, constants}; // constants
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &inverseBlend = f[0]; // f0, role 1
+    uint32_t &currentTod = f[0]; // f0, role 14
     uint32_t &blueBlend = f[7]; // f7
     uint32_t &maxRange = f[12]; // f12
     [[maybe_unused]] uint8_t *const rdram = call.ram;
@@ -634,7 +641,7 @@ clear:
         s_fogVolBlend = element<&GameBss::s_fogVolBlend>(blendAt);
         f[2] = s_fogVolBlend;
         const uint32_t colorBAt = volOffset + sym::s_fogVolColorB.address;
-        f[0] = bozo::fsub(ctx, 0x3f800000u, s_fogVolBlend);
+        inverseBlend = bozo::fsub(ctx, 0x3f800000u, s_fogVolBlend);
         s_fogVolColorB = element<&GameBss::s_fogVolColorB>(colorBAt);
         blueBlend = bozo::ps2f::fromInt(s_fogVolColorB);
         const uint32_t colorRAt = volOffset + sym::s_fogVolColorR.address;
@@ -648,7 +655,7 @@ clear:
         {
             const uint32_t s_fogVolColorG = element<&GameBss::s_fogVolColorG>(colorGAt);
             asFloat3 = bozo::ps2f::fromInt(s_fogVolColorG);
-            const uint32_t product = bozo::fmul(ctx, f[0], asFloat);
+            const uint32_t product = bozo::fmul(ctx, inverseBlend, asFloat);
             const uint32_t fogColorRed = sdata->fogColorRed;
             asFloat4 = bozo::ps2f::fromInt(fogColorRed);
             const uint32_t fogColorGreen = sdata->fogColorGreen;
@@ -661,14 +668,14 @@ clear:
         const uint32_t maxRangeAt = volOffset + sym::s_fogVolMaxRange.address;
         {
             const uint32_t s_fogVolMinRange = element<&GameBss::s_fogVolMinRange>(minRangeAt);
-            const uint32_t product3 = bozo::fmul(ctx, f[0], asFloat4);
+            const uint32_t product3 = bozo::fmul(ctx, inverseBlend, asFloat4);
             const uint32_t s_fogVolMaxRange = element<&GameBss::s_fogVolMaxRange>(maxRangeAt);
-            const uint32_t product4 = bozo::fmul(ctx, f[0], asFloat5);
+            const uint32_t product4 = bozo::fmul(ctx, inverseBlend, asFloat5);
             const uint32_t sum = bozo::fadd(ctx, blueBlend, f[1]);
             const uint32_t product5 = bozo::fmul(ctx, s_fogVolBlend, asFloat2);
             const uint32_t product6 = bozo::fmul(ctx, s_fogVolBlend, asFloat3);
-            const uint32_t product7 = bozo::fmul(ctx, f[0], f[11]);
-            const uint32_t product8 = bozo::fmul(ctx, f[0], maxRange);
+            const uint32_t product7 = bozo::fmul(ctx, inverseBlend, f[11]);
+            const uint32_t product8 = bozo::fmul(ctx, inverseBlend, maxRange);
             zero2 = 0;
             const uint32_t product9 = bozo::fmul(ctx, s_fogVolBlend, s_fogVolMinRange);
             const uint32_t product10 = bozo::fmul(ctx, s_fogVolBlend, s_fogVolMaxRange);
@@ -834,7 +841,7 @@ setClip:
     }
     if (call.callGuest(8, kTodGetCurrentTOD, kHaveTod)) return;
 haveTod:
-    sdata->fogTOD = f[0];
+    sdata->fogTOD = currentTod;
 done:
     call.leave64(ra, as<FogUpdateFrame>(call.sp())->savedRa);
     call.leave64(s6, as<FogUpdateFrame>(call.sp())->savedS6);

@@ -210,6 +210,7 @@ TMB_ROUTINE(0x1f67f0, "timerEndOfRealTimeProcessing__Fv", calls, none)
     const RegVar endTics{call, v0}; // v0, role 1
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &easedScale = f[0]; // f0, role 3
     uint32_t &frameLoad = f[13]; // f13
     const auto finish = [&] { call.close64(0x10, {{ra, 0}}); };
     switch (call.from)
@@ -255,7 +256,7 @@ gotTics:
         f[15] = 0x3a03126fu; // 0.0005f
          if (call.callGuest(8, kSmoothEasyIn, kEased)) return;
     eased:
-        sdata->overloadScaleValue = f[0];
+        sdata->overloadScaleValue = easedScale;
     }
     else
     {

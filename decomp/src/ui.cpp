@@ -120,15 +120,18 @@ TMB_ROUTINE(0x18f658, "setPov__Ffff", calls, none)
         uint32_t offset;
     } kFloats[] = {{22, 0x20}, {21, 0x18}, {20, 0x10}};
     uint32_t *f = call.ctx->fu;
+    uint32_t &posX = f[12]; // f12, role 0
+    uint32_t &posY = f[13]; // f13, role 0
+    uint32_t &posZ = f[14]; // f14, role 0
     if (call.from != kGot)
     {
         call.open64(0x30, {{ra, 0}});
         call.leave(a0, 0);
         for (const auto &k : kFloats)
             call.write<uint32_t>(call.sp() + k.offset, f[k.reg]);
-        f[22] = f[13];
-        f[21] = f[12];
-        f[20] = f[14];
+        f[22] = posY;
+        f[21] = posX;
+        f[20] = posZ;
         if (call.callGuest(8, kGetViewCs, kGot))
             return;
     }
@@ -896,6 +899,7 @@ TMB_ROUTINE(0x19c140, "textShake__FiPi", calls, none)
     uint32_t countDone = columnsDone; // what s2 holds (a resume re-enters here)
     uint32_t intCell = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
+    uint32_t &randomWander = f[0]; // f0, role 2
     // 0 entry, 1 after mathfRand, 2 after the wander, 3 the small offsets, 4 after them, 5 after the half ones,
     // 6 a column, 7 after its textTrans.
     int step = 0;
@@ -944,7 +948,7 @@ TMB_ROUTINE(0x19c140, "textShake__FiPi", calls, none)
     }
     if (step == 2)
     {
-        sdata->zWander = f[0];
+        sdata->zWander = randomWander;
         step = 3;
     }
     if (step == 3)
@@ -3196,6 +3200,7 @@ TMB_ROUTINE(0x19ded0, "levelLoadCharBlurb__Fiif", calls, none)
     uint32_t blurb = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &textX = f[12]; // f12, role 0
     switch (call.from)
     {
     case 0:
@@ -3224,7 +3229,7 @@ TMB_ROUTINE(0x19ded0, "levelLoadCharBlurb__Fiif", calls, none)
         const uint64_t page = call.reg64(a1);
         const uint64_t level = call.reg64(a0);
         levelBelow21 = level < 0x15ull;
-        asInt = bozo::ps2f::toInt(f[12]);
+        asInt = bozo::ps2f::toInt(textX);
         f[0] = asInt;
         const uint32_t xInt = asInt;
         as<LevelLoadCharBlurbFrame>(call.sp())->savedS1 = call.reg64(s1);
@@ -9206,6 +9211,9 @@ TMB_ROUTINE(0x194c60, "uiLoadLevel__Fv", calls, none)
     uint32_t menuItemEntry = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &easedX = f[0]; // f0, role 13,14
+    uint32_t &easedBlurbX = f[0]; // f0, role 19
+    uint32_t &currentX = f[12]; // f12, role 11
     uint32_t &slideEndX = f[21]; // f21
     uint32_t &blurbStep = f[22]; // f22
     switch (call.from)
@@ -9480,16 +9488,16 @@ milepostShown:
             hierCsPool3 = element<&ShellInfo::entries>(menuNodeA - 0xc0).item[4].cs;
             // type: hierCsPool3 HierCsPool
             f[0] = bozo::fadd(ctx, slideEndX, 0x41a00000u);
-            f[12] = as<HierCsPool>(hierCsPool3)->positionX;
+            currentX = as<HierCsPool>(hierCsPool3)->positionX;
             call.leave(at, 0x41a00000);
             call.leave(v0, hierCsPool3);
         }
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[12]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], currentX));
         f[14] = sdata->HDMP_easePercent;
         if (bozo::fcond(ctx))
         {
             {
-                const uint32_t sum = bozo::fadd(ctx, f[12], f[20]);
+                const uint32_t sum = bozo::fadd(ctx, currentX, f[20]);
                 as<HierCsPool>(hierCsPool3)->positionX = sum;
                 const uint32_t positionX = as<HierCsPool>(hierCsPool2)->positionX;
                 const uint32_t sum2 = bozo::fadd(ctx, positionX, f[20]);
@@ -9515,7 +9523,7 @@ milepostShown:
             f[15] = f[20];
             const uint32_t hierCsPool5 = as<MenuSwitchRow>(menuItemEntry)->item[8];
             // type: hierCsPool5 HierCsPool
-            as<HierCsPool>(hierCsPool4)->positionX = f[0];
+            as<HierCsPool>(hierCsPool4)->positionX = easedX;
             f[13] = 0xc4308000u; // -706.0f
             f[12] = as<HierCsPool>(hierCsPool5)->positionX;
             f[14] = sdata->HDMP_easePercent;
@@ -9528,7 +9536,7 @@ milepostShown:
             const uint32_t hierCsPool6 = as<MenuSwitchRow>(menuItemEntry)->item[8];
             // type: hierCsPool6 HierCsPool
             const uint32_t levelLoadCounter3 = sdata->levelLoadCounter;
-            as<HierCsPool>(hierCsPool6)->positionX = f[0];
+            as<HierCsPool>(hierCsPool6)->positionX = easedX;
             call.leave(a3, levelLoadCounter3);
         }
     }
@@ -9587,8 +9595,8 @@ blurb:
     blurbEased:
         call.leave(a1, sdata->characterNum);
         call.move(a0, s2);
-        f[12] = f[0];
-        sdata->blurbX = f[0];
+        f[12] = easedBlurbX;
+        sdata->blurbX = easedBlurbX;
         if (call.callGuest(8, kLevelLoadCharBlurb, kBlurbDrawn)) return;
     blurbDrawn:
         call.leave(a3, sdata->levelLoadCounter);
@@ -10700,6 +10708,7 @@ TMB_ROUTINE(0x195d58, "ui4P_DM_Choose_Teams__Fv", calls, none)
     const RegVar fourthCarSel{call, s0}; // s0, role 2,3
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &delayTime = f[0]; // f0, role 2
     switch (call.from)
     {
     case 0:
@@ -10808,12 +10817,12 @@ TMB_ROUTINE(0x195d58, "ui4P_DM_Choose_Teams__Fv", calls, none)
             const uint32_t delayStartTime = sdata->delayStartTime;
             f[1] = 0x43700000u;
             delayElapsedTime = fieldCount - delayStartTime;
-            f[0] = bozo::ps2f::fromInt(delayElapsedTime);
+            delayTime = bozo::ps2f::fromInt(delayElapsedTime);
             call.leave(at, 0x43700000);
             call.leave(v0, delayElapsedTime);
             call.leave(v1, delayStartTime);
         }
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0x43700000u));
+        bozo::fcompare(ctx, bozo::ps2f::lt(delayTime, 0x43700000u));
         sdata->delayElapsedTime = delayElapsedTime;
         if (bozo::fcond(ctx))
         {
@@ -11543,6 +11552,7 @@ TMB_ROUTINE(0x1972d0, "uicarStatsUpdate__Fv", calls, none)
     uint32_t fourBarNodes = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &idleTime = f[0]; // f0, role 2
     switch (call.from)
     {
     case 0:
@@ -11590,12 +11600,12 @@ fieldsCounted:
         const uint32_t curButtontime = sdata->curButtontime;
         f[1] = 0x41f00000u;
         const uint32_t idleFields = fieldCount - curButtontime;
-        f[0] = bozo::ps2f::fromInt(idleFields);
+        idleTime = bozo::ps2f::fromInt(idleFields);
         call.leave(at, 0x41f00000);
         call.leave(v0, idleFields);
         call.leave(v1, curButtontime);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(0x41f00000u, f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(0x41f00000u, idleTime));
     moviePlaying = sdata->movieIsPlaying;
     if (!bozo::fcond(ctx))
         goto done;
@@ -17940,6 +17950,7 @@ TMB_ROUTINE(0x190760, "uiMovies__Fv", calls, none)
     const RegVar dirTableB{call, s3}; // s3, role 1,2
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &delayTime = f[0]; // f0, role 114
     uint32_t &povX = f[12]; // f12
     uint32_t &povY = f[13]; // f13
     uint32_t &povZ = f[14]; // f14
@@ -18531,12 +18542,12 @@ afterTimerGetFieldCount1:
         const uint32_t delayStartTime = sdata->delayStartTime;
         f[1] = 0x42700000u;
         delayElapsedTime = fieldCount - delayStartTime;
-        f[0] = bozo::ps2f::fromInt(delayElapsedTime);
+        delayTime = bozo::ps2f::fromInt(delayElapsedTime);
         call.leave(at, 0x42700000);
         call.leave(v0, delayElapsedTime);
         call.leave(v1, delayStartTime);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0x42700000u));
+    bozo::fcompare(ctx, bozo::ps2f::lt(delayTime, 0x42700000u));
     sdata->delayElapsedTime = delayElapsedTime;
     if (bozo::fcond(ctx))
         goto afterPlayShellSFXSound3;
@@ -23738,6 +23749,8 @@ TMB_ROUTINE(0x1986a8, "uiAiSel__Fv", calls, none)
     const RegVar aiSlotNext{call, s5}; // s5, role 4
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &delayTime = f[0]; // f0, role 28
+    uint32_t &sinceButton = f[0]; // f0, role 51,63
     switch (call.from)
     {
     case 0:
@@ -24368,12 +24381,12 @@ afterTimerGetFieldCount2:
         const uint32_t delayStartTime = sdata->delayStartTime;
         f[1] = 0x41f00000u;
         delayElapsedTime2 = fieldCountNow - delayStartTime;
-        f[0] = bozo::ps2f::fromInt(delayElapsedTime2);
+        delayTime = bozo::ps2f::fromInt(delayElapsedTime2);
         call.leave(at, 0x41f00000);
         call.leave(v0, delayElapsedTime2);
         call.leave(v1, delayStartTime);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(0x41f00000u, f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(0x41f00000u, delayTime));
     sdata->delayElapsedTime = delayElapsedTime2;
     if (!bozo::fcond(ctx))
         goto loadReadDisplayWhichAIName;
@@ -24620,12 +24633,12 @@ afterTimerGetFieldCount6:
         const uint32_t curButtontime = sdata->curButtontime;
         f[1] = 0x41f00000u;
         const uint32_t fieldsSinceButton = fieldCountNow - curButtontime;
-        f[0] = bozo::ps2f::fromInt(fieldsSinceButton);
+        sinceButton = bozo::ps2f::fromInt(fieldsSinceButton);
         call.leave(at, 0x41f00000);
         call.leave(v0, fieldsSinceButton);
         call.leave(v1, curButtontime);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(0x41f00000u, f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(0x41f00000u, sinceButton));
     moviePlaying = sdata->movieIsPlaying;
     if (!bozo::fcond(ctx))
         goto afterHierSetSwitch26;
@@ -25071,12 +25084,12 @@ afterTimerGetFieldCount7:
         const uint32_t curButtontime2 = sdata->curButtontime;
         f[1] = 0x41f00000u;
         const uint32_t fieldsSinceButton2 = fieldCountNow - curButtontime2;
-        f[0] = bozo::ps2f::fromInt(fieldsSinceButton2);
+        sinceButton = bozo::ps2f::fromInt(fieldsSinceButton2);
         call.leave(at, 0x41f00000);
         call.leave(v0, fieldsSinceButton2);
         call.leave(v1, curButtontime2);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(0x41f00000u, f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(0x41f00000u, sinceButton));
     moviePlaying = sdata->movieIsPlaying;
     if (!bozo::fcond(ctx))
         goto backFinish;
@@ -26421,6 +26434,7 @@ TMB_ROUTINE(0x1911f0, "uiOptions__Fv", calls, none)
     const RegVar line1Entries{call, fp}; // fp, role 2
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &delayTime = f[0]; // f0, role 288,313
     uint32_t &baseCharHeight = f[22]; // f22
     uint32_t &baseCharWidth = f[23]; // f23
     uint32_t &charScale = f[24]; // f24
@@ -29947,12 +29961,12 @@ afterTimerGetFieldCount7:
         const uint32_t delayStartTime3 = sdata->delayStartTime;
         f[1] = 0x42700000u;
         delayElapsedTime2 = fieldCountNow - delayStartTime3;
-        f[0] = bozo::ps2f::fromInt(delayElapsedTime2);
+        delayTime = bozo::ps2f::fromInt(delayElapsedTime2);
         call.leave(at, 0x42700000);
         call.leave(v0, delayElapsedTime2);
         call.leave(v1, delayStartTime3);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(0x42700000u, f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(0x42700000u, delayTime));
     sdata->delayElapsedTime = delayElapsedTime2;
     if (!bozo::fcond(ctx))
         goto brightnessStep2;
@@ -30190,12 +30204,12 @@ afterTimerGetFieldCount10:
         const uint32_t delayStartTime4 = sdata->delayStartTime;
         f[1] = 0x42700000u;
         delayElapsedTime3 = fieldCountNow - delayStartTime4;
-        f[0] = bozo::ps2f::fromInt(delayElapsedTime3);
+        delayTime = bozo::ps2f::fromInt(delayElapsedTime3);
         call.leave(at, 0x42700000);
         call.leave(v0, delayElapsedTime3);
         call.leave(v1, delayStartTime4);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(0x42700000u, f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(0x42700000u, delayTime));
     sdata->delayElapsedTime = delayElapsedTime3;
     if (!bozo::fcond(ctx))
         goto restoreRa;

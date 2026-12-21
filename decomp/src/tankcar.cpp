@@ -222,6 +222,7 @@ TMB_ROUTINE(0x188ca8, "tankCarUpdateTrack__7Vehicle", calls, none)
     uint32_t vehicleSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &easedSpeed = f[0]; // f0, role 7
     uint32_t &easeTo = f[13]; // f13
     uint32_t &easeRate = f[14]; // f14
     uint32_t &easeEpsilon = f[15]; // f15
@@ -433,7 +434,7 @@ afterSmoothEasyIn:
         const uint32_t carId6 = as<Vehicle>(vehicleSaved)->carId;
         const uint32_t slotOffset5 = carId6 << 2;
         const uint32_t trackSpeedAt2 = slotOffset5 + trackSpeedTable;
-        element<&GameBss::trackSpeed>(trackSpeedAt2) = f[0];
+        element<&GameBss::trackSpeed>(trackSpeedAt2) = easedSpeed;
         const uint32_t trackSpeedBase4 = trackSpeedPage - 0x1c00;
         const uint32_t slotOffset6 = carId6 << 2;
         const uint32_t trackSpeedAt3 = slotOffset6 + trackSpeedBase4;

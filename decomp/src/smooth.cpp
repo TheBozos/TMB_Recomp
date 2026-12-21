@@ -157,6 +157,8 @@ TMB_ROUTINE(0x1ee258, "smoothEasyInAngle__Fffff", calls, f0)
     } kFloats[] = {{21, 0x28}, {20, 0x20}, {23, 0x38}, {22, 0x30}};
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &toAngle = f[13]; // f13, role 0
+    uint32_t &easeRate = f[14]; // f14, role 0
     uint32_t &wrapHigh = f[1]; // f1
     uint32_t &targetAngle = f[20]; // f20
     uint32_t &fromAngle = f[21]; // f21
@@ -172,10 +174,10 @@ TMB_ROUTINE(0x1ee258, "smoothEasyInAngle__Fffff", calls, f0)
         for (const auto &k : kFloats)
             call.write<uint32_t>(call.sp() + k.offset, f[k.reg]);
         fromAngle = f[12]; // from
-        result = f[13]; // to
+        result = toAngle; // to
         targetAngle = result;
         bozo::fcompare(ctx, bozo::ps2f::eq(fromAngle, result));
-        f[22] = f[14]; // rate
+        f[22] = easeRate; // rate
         maxStep = f[15]; // most
         if (bozo::fcond(ctx))
         {
@@ -386,6 +388,7 @@ TMB_ROUTINE(0x1ee460, "smoothEasyOutEasyIn__FP10_smoothDat", calls, none)
     uint32_t smoothDatSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &currentValue = f[0]; // f0, role 7
     uint32_t &currentGap = f[14]; // f14
     switch (call.from)
     {
@@ -472,11 +475,11 @@ afterBoundFAngle:
         currentGap = as<SmoothDat>(smoothDatSaved)->gap;
         goto direction;
     }
-    f[0] = as<FloatCell>(call.reg(v0))->value;
+    currentValue = as<FloatCell>(call.reg(v0))->value;
 unwrap:
     {
         const uint32_t gap = as<SmoothDat>(smoothDatSaved)->gap;
-        const uint32_t sum = bozo::fadd(ctx, f[0], gap);
+        const uint32_t sum = bozo::fadd(ctx, currentValue, gap);
         as<SmoothDat>(smoothDatSaved)->target = sum;
         f[0] = sum;
         currentGap = gap;

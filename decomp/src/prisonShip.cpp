@@ -215,6 +215,11 @@ TMB_ROUTINE(0x159aa0, "prisonShipUpdate__Fv", calls, none)
     const RegVar portFx{call, a3}; // a3, role 1
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &waveSize = f[0]; // f0, role 2
+    uint32_t &sinA = f[0]; // f0, role 7
+    uint32_t &sinB = f[0]; // f0, role 8
+    uint32_t &starboardX = f[4]; // f4, role 1
+    uint32_t &waveY = f[5]; // f5, role 1
     uint32_t &waveTime = f[7]; // f7
     [[maybe_unused]] uint8_t *const rdram = call.ram;
     [[maybe_unused]] Runtime *const rt = call.rt;
@@ -294,8 +299,8 @@ TMB_ROUTINE(0x159aa0, "prisonShipUpdate__Fv", calls, none)
             f[1] = sum4;
             f[2] = 0xc3870000u;
             f[3] = product4;
-            f[4] = difference;
-            f[5] = difference2;
+            starboardX = difference;
+            waveY = difference2;
             f[6] = c700;
         }
         call.leave(at, 0x442f0000);
@@ -304,11 +309,11 @@ TMB_ROUTINE(0x159aa0, "prisonShipUpdate__Fv", calls, none)
         call.leave(a0, sym::portWave_24cd90.address);
         call.leave(a1, 0x250000);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(c700, f[4]));
-    call.write<uint32_t>(0x250000u - 0x3260, f[4]);
+    bozo::fcompare(ctx, bozo::ps2f::lt(c700, starboardX));
+    call.write<uint32_t>(0x250000u - 0x3260, starboardX);
     // starbWave_24cda0;
-    element<&GameData::starbWave_24cda0>(call.reg(v0) + 0x4) = f[5];
-    element<&GameData::portWave_24cd90>(call.reg(a0) + 0x4) = f[5];
+    element<&GameData::starbWave_24cda0>(call.reg(v0) + 0x4) = waveY;
+    element<&GameData::portWave_24cd90>(call.reg(a0) + 0x4) = waveY;
     f[0] = 0;
     starbFx = sdata->starbPartic;
     if (!bozo::fcond(ctx))
@@ -318,16 +323,16 @@ TMB_ROUTINE(0x159aa0, "prisonShipUpdate__Fv", calls, none)
         {
             const uint32_t product5 = bozo::fmul(ctx, waveTime, c9_76563eminus05);
             const uint32_t sum5 = bozo::fadd(ctx, product5, 0x3e800000u);
-            f[0] = sum5;
+            waveSize = sum5;
             f[1] = 0x3e800000u;
         }
     }
     // type: a3 Fx
     // type: v1 Fx
-    as<Fx>(portFx)->emitRate = f[0];
+    as<Fx>(portFx)->emitRate = waveSize;
     skyRocking2 = sdata->skyRocking;
     call.leave(v0, skyRocking2);
-    as<Fx>(starbFx)->emitRate = f[0];
+    as<Fx>(starbFx)->emitRate = waveSize;
     if (wide(skyRocking2) == 0)
         goto sound;
     wavePhase.setFull(call.reg64(a2) & 0x1ffull);
@@ -386,12 +391,12 @@ sines:
     f[20] = bozo::fmul(ctx, f[0], c0_0145782);
     if (call.callGuest(8, kSinf, kAfterSinf1)) return;
 afterSinf1:
-    f[21] = f[0];
+    f[21] = sinA;
     f[12] = f[20];
     if (call.callGuest(8, kSinf, kAfterSinf2)) return;
 afterSinf2:
     {
-        sum8 = bozo::fadd(ctx, f[21], f[0]);
+        sum8 = bozo::fadd(ctx, f[21], sinB);
         c0_03 = 0x3cf5c28fu; // 0.03f
         f[3] = c0_03;
         c0_04 = 0x3d23d70au; // 0.04f
@@ -401,7 +406,7 @@ afterSinf2:
         f[4] = c0_012;
         rockRoll = bozo::fmul(ctx, f[21], c0_03);
         f[21] = rockRoll;
-        rockPitch = bozo::fmul(ctx, f[0], c0_04);
+        rockPitch = bozo::fmul(ctx, sinB, c0_04);
         f[0] = rockPitch;
         const uint32_t skyRocking = sdata->skyRocking;
         rockHeading = bozo::fmul(ctx, sum8, c0_012);

@@ -189,11 +189,13 @@ TMB_ROUTINE(0x15aa08, "configPole__11RigidDebrisfff", calls, none)
     constexpr uint32_t kConfigPole = 0x15aa20; // configPole__11RigidDebrisffff
     constexpr uint32_t kHalf = 0x3f000000;
     uint32_t *f = call.ctx->fu;
+    uint32_t &poleLength = f[13]; // f13, role 0
+    uint32_t &halfLength = f[14]; // f14, role 1
     call.leave(at, kHalf);
     f[0] = kHalf;
     f[15] = f[14];
-    f[14] = bozo::fmul(call.ctx, f[13], f[0]);
-    f[13] = f[14] ^ drr_kSign;
+    halfLength = bozo::fmul(call.ctx, poleLength, f[0]);
+    f[13] = halfLength ^ drr_kSign;
     call.jumpGuest(kConfigPole);
 }
 
@@ -538,6 +540,7 @@ TMB_ROUTINE(0x159df8, "takeHit__11RigidDebrisP3_csfP8_fvectorP10TakeHitDat", cal
     };
     const RegVar debrisRecord{call, s0}; // s0, role 1,2
     uint32_t *f = call.ctx->fu;
+    uint32_t &damage = f[12]; // f12, role 0
     switch (call.from)
     {
     case 0:
@@ -548,7 +551,7 @@ TMB_ROUTINE(0x159df8, "takeHit__11RigidDebrisP3_csfP8_fvectorP10TakeHitDat", cal
             const uint64_t damageArg = call.reg64(a1);
             const uint64_t hierCsPool = call.reg64(a0);
             as<RigidDebrisTakeHitFrame>(call.sp())->savedF20 = f[20];
-            f[20] = f[12];
+            f[20] = damage;
             const uint32_t node = as<HierCsPool>(static_cast<uint32_t>(hierCsPool))->epNode;
             // type: node hierhead
             const uint32_t csId = (as<hierhead>(node)->word >> 7) & 0x7ff;
@@ -605,6 +608,8 @@ TMB_ROUTINE(0x15ad58, "configPointCloud__11RigidDebrisiffff", calls, none)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &sizeA = f[12]; // f12, role 0
+    uint32_t &mass = f[15]; // f15, role 0
     uint32_t &massTerm = f[0]; // f0
     const auto finish = [&] { call.close64(0x40, {{ra, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}}); };
     switch (call.from)
@@ -612,7 +617,7 @@ TMB_ROUTINE(0x15ad58, "configPointCloud__11RigidDebrisiffff", calls, none)
     case 0:
         {
             const uint32_t massScale = kMassScale;
-            const uint32_t f0Value = f[15];
+            const uint32_t f0Value = mass;
             const uint32_t massScale2 = kMassScale2;
             const uint32_t product = bozo::fmul(ctx, f0Value, massScale);
             massTerm = product;
@@ -627,7 +632,7 @@ TMB_ROUTINE(0x15ad58, "configPointCloud__11RigidDebrisiffff", calls, none)
                 massTerm = gravity;
                 const uint32_t rigidDebrisPlus32 = static_cast<uint32_t>(rigidDebris) + 0x20;
                 const uint64_t count2 = call.reg64(a1);
-                f[14] = f[12];
+                f[14] = sizeA;
                 as<RigidDebris>(static_cast<uint32_t>(rigidDebris))->kind = 5;
                 as<RigidDebris>(static_cast<uint32_t>(rigidDebris))->gravity = gravity;
                 const uint64_t selfCopy = rigidDebris;
@@ -706,6 +711,7 @@ TMB_ROUTINE(0x15a8a0, "configPyramid__11RigidDebrisfff", calls, none)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &massTerm = f[0]; // f0, role 3
     uint32_t &baseSize = f[20]; // f20
     uint32_t &heightSize = f[23]; // f23
     const auto point = [&](uint32_t to, int x, int y, int z, uint32_t site) {
@@ -735,7 +741,7 @@ TMB_ROUTINE(0x15a8a0, "configPyramid__11RigidDebrisfff", calls, none)
         call.leave(v0, 3);
         thisDebris.setFull(call.reg64(a0));
         self = thisDebris;
-        f[0] = bozo::fmul(ctx, f[0], f[2]);
+        massTerm = bozo::fmul(ctx, f[0], f[2]);
         as<RigidDebrisConfigPyramidFrame>(sp)->savedF23 = f[23];
         as<RigidDebrisConfigPyramidFrame>(sp)->savedF20 = f[20];
         heightSize = f[13];
@@ -747,7 +753,7 @@ TMB_ROUTINE(0x15a8a0, "configPyramid__11RigidDebrisfff", calls, none)
         f[14] = heightSize;
         call.write<uint32_t>(debris() + 0x4, 3);
         call.move(a0, s0);
-        call.write<uint32_t>(debris() + 0x708, f[0]);
+        call.write<uint32_t>(debris() + 0x708, massTerm);
         if (call.callGuest(8, drr_kInitBlock, kBlocked))
             return;
     }
@@ -836,6 +842,9 @@ TMB_ROUTINE(0x15aa20, "configPole__11RigidDebrisffff", calls, none)
     uint32_t self = call.reg(s3); // what s3 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &massTerm = f[0]; // f0, role 2
+    uint32_t &radius = f[12]; // f12, role 0
+    uint32_t &mass = f[15]; // f15, role 0
     uint32_t &zero = f[20]; // f20
     uint32_t &bottom = f[21]; // f21
     uint32_t &top = f[22]; // f22
@@ -850,12 +859,12 @@ TMB_ROUTINE(0x15aa20, "configPole__11RigidDebrisffff", calls, none)
         massScale2 = kMassScale2;
         f[1] = massScale2;
         call.leave(a1, 2);
-        product = bozo::fmul(ctx, f[15], f[0]);
+        product = bozo::fmul(ctx, mass, f[0]);
         as<RigidDebrisConfigPoleFrame>(sp)->savedF22 = f[22];
         as<RigidDebrisConfigPoleFrame>(sp)->savedF21 = f[21];
         top = f[14];
         bottom = f[13];
-        f[0] = bozo::fmul(ctx, product, massScale2);
+        massTerm = bozo::fmul(ctx, product, massScale2);
         thisDebris.setFull(call.reg64(a0));
         self = thisDebris;
         call.leave(s2, 2);
@@ -863,11 +872,11 @@ TMB_ROUTINE(0x15aa20, "configPole__11RigidDebrisffff", calls, none)
         f[13] = bozo::fsub(ctx, top, bottom);
         as<RigidDebrisConfigPoleFrame>(sp)->savedF20 = f[20];
         call.leave(s0, debris() + 0x20);
-        f[23] = f[12];
+        f[23] = radius;
         call.write<uint32_t>(debris() + 0x4, 2);
-        f[14] = f[15];
+        f[14] = mass;
         call.move(a0, s0);
-        call.write<uint32_t>(debris() + 0x708, f[0]);
+        call.write<uint32_t>(debris() + 0x708, massTerm);
         call.leave(s1, debris() + 0x1f0);
         if (call.callGuest(8, drr_kInitCylinder, kShaped))
             return;
@@ -950,6 +959,13 @@ TMB_ROUTINE(0x15a4c8, "configBox__11RigidDebrisfffffff", calls, none)
     };
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &minX = f[12]; // f12, role 0
+    uint32_t &minY = f[13]; // f13, role 0
+    uint32_t &minZ = f[14]; // f14, role 0
+    uint32_t &maxX = f[15]; // f15, role 0
+    uint32_t &maxY = f[16]; // f16, role 0
+    uint32_t &maxZ = f[17]; // f17, role 0
+    uint32_t &mass = f[18]; // f18, role 0
     const auto debris = [&] { return self; };
     int corner = -1; // the next corner, once the body is reset
     switch (call.from)
@@ -961,19 +977,19 @@ TMB_ROUTINE(0x15a4c8, "configBox__11RigidDebrisfffffff", calls, none)
         const uint32_t sp = call.sp();
         {
             const uint32_t massScale2 = kMassScale2;
-            const uint32_t product = bozo::fmul(ctx, f[18], f[0]);
+            const uint32_t product = bozo::fmul(ctx, mass, f[0]);
             as<RigidDebrisConfigBoxFrame>(sp)->savedF25 = f[25];
             as<RigidDebrisConfigBoxFrame>(sp)->savedF24 = f[24];
-            f25Value = f[17];
+            f25Value = maxZ;
             as<RigidDebrisConfigBoxFrame>(sp)->savedF23 = f[23];
-            f24Value = f[16];
+            f24Value = maxY;
             as<RigidDebrisConfigBoxFrame>(sp)->savedF22 = f[22];
-            f23Value = f[12];
+            f23Value = minX;
             as<RigidDebrisConfigBoxFrame>(sp)->savedF21 = f[21];
-            f22Value = f[15];
+            f22Value = maxX;
             as<RigidDebrisConfigBoxFrame>(sp)->savedF20 = f[20];
-            f21Value = f[13];
-            f20Value = f[14];
+            f21Value = minY;
+            f20Value = minZ;
             const uint32_t product2 = bozo::fmul(ctx, product, massScale2);
             f[0] = product2;
             f[1] = massScale2;
@@ -991,7 +1007,7 @@ TMB_ROUTINE(0x15a4c8, "configBox__11RigidDebrisfffffff", calls, none)
         f[14] = bozo::fsub(ctx, f25Value, f20Value);
         call.leave(s0, debris() + 0x20);
         call.write<uint32_t>(debris() + 0x4, 0);
-        f[15] = f[18];
+        f[15] = mass;
         call.write<uint32_t>(debris() + 0x708, f[0]);
         call.move(a0, s0);
         call.leave(s1, debris() + 0x1f0);
@@ -1454,6 +1470,7 @@ TMB_ROUTINE(0x15a6a0, "configTent__11RigidDebrisfffif", calls, none)
     uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &massTerm = f[0]; // f0, role 3
     uint32_t &tentDepth = f[21]; // f21
     uint32_t &tentWidth = f[22]; // f22
     uint32_t &tentHeight = f[23]; // f23
@@ -1490,7 +1507,7 @@ TMB_ROUTINE(0x15a6a0, "configTent__11RigidDebrisfffif", calls, none)
         call.open64(0x90, {{s4, 0x40}, {s2, 0x20}, {s3, 0x30}, {s1, 0x10}, {s0, 0}, {ra, 0x50}});
         const uint32_t sp = call.sp();
         {
-            f[0] = bozo::fmul(ctx, f[0], f[2]);
+            massTerm = bozo::fmul(ctx, f[0], f[2]);
             const uint64_t selfWide = call.reg64(a0);
             self = static_cast<uint32_t>(selfWide);
             const uint64_t ends2 = call.reg64(a1);
@@ -1511,7 +1528,7 @@ TMB_ROUTINE(0x15a6a0, "configTent__11RigidDebrisfffif", calls, none)
         as<RigidDebrisConfigTentFrame>(sp)->savedF20 = f[20];
         tentDepth = f[13];
         call.write<uint32_t>(debris() + 0x4, 1);
-        call.write<uint32_t>(debris() + 0x708, f[0]);
+        call.write<uint32_t>(debris() + 0x708, massTerm);
         if (call.callGuest(8, drr_kInitBlock, kBlocked))
             return;
     }
@@ -1618,6 +1635,8 @@ TMB_ROUTINE(0x15a198, "debrisDestructible__11RigidDebrisP12DestructiblefP8_fvect
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &heading = f[0]; // f0, role 2
+    uint32_t &nodeZ = f[0]; // f0, role 4
     const auto blow = [&](uint32_t c1, uint32_t c2, uint32_t c3, uint32_t site) {
         f[13] = call.read<uint32_t>(c1);
         f[12] = f[21];
@@ -1653,7 +1672,7 @@ TMB_ROUTINE(0x15a198, "debrisDestructible__11RigidDebrisP12DestructiblefP8_fvect
         [[fallthrough]];
     case kHeaded:
         f[12] = f[20];
-        f[14] = f[0];
+        f[14] = heading;
         call.move(a0, 29);
         f[13] = f[12];
         if (call.callGuest(8, drr_kSetFVector, kSet))
@@ -1701,14 +1720,14 @@ TMB_ROUTINE(0x15a198, "debrisDestructible__11RigidDebrisP12DestructiblefP8_fvect
     case kBlown:
     {
         const uint32_t d = self;
-        f[0] = std::bit_cast<uint32_t>(as<FVector>(d + 0x20)->z);
+        nodeZ = std::bit_cast<uint32_t>(as<FVector>(d + 0x20)->z);
         call.move(a0, s0);
         f[1] = kSix;
         call.leave(a1, 0x17);
         call.leave(at, kOne);
         f[12] = kOne;
         call.leave(a2, 0);
-        difference = bozo::fsub(ctx, f[0], f[1]);
+        difference = bozo::fsub(ctx, nodeZ, f[1]);
         f[0] = difference;
         f[13] = 0;
         as<FVector>(d + 0x20)->z = std::bit_cast<float>(static_cast<uint32_t>(difference));
@@ -2009,6 +2028,7 @@ TMB_ROUTINE(0x15ab30, "configCylinder__11RigidDebrisfffP8_fvector", calls, none)
     uint32_t rigidDebrisSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &mass = f[14]; // f14, role 0
     uint32_t &height = f[23]; // f23, role 1
     uint32_t &halfHeight = f[23]; // f23, role 2
     uint32_t &halfSide = f[20]; // f20
@@ -2061,7 +2081,7 @@ TMB_ROUTINE(0x15ab30, "configCylinder__11RigidDebrisfffP8_fvector", calls, none)
     {
         c1_9 = 0x3ff33333u; // 1.9f
         f[1] = c1_9;
-        product = bozo::fmul(ctx, f[14], cminus32_17);
+        product = bozo::fmul(ctx, mass, cminus32_17);
         as<RigidDebrisConfigCylinderFrame>(call.sp())->savedS2 = call.reg64(s2);
         const uint64_t rigidDebris = call.reg64(a0);
         as<RigidDebrisConfigCylinderFrame>(call.sp())->savedS3 = call.reg64(s3);
@@ -2317,6 +2337,12 @@ TMB_ROUTINE(0x15afe8, "update__11RigidDebris", calls, none)
     uint32_t hdResult = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &absPushX = f[0]; // f0, role 11
+    uint32_t &absPushY = f[0]; // f0, role 12
+    uint32_t &absPushZ = f[0]; // f0, role 13
+    uint32_t &absNormalX = f[1]; // f1, role 9
+    uint32_t &absNormalY = f[1]; // f1, role 10
+    uint32_t &absNormalZ = f[1]; // f1, role 11
     uint32_t &velX = f[20]; // f20, role 2,3
     uint32_t &velXSq = f[20]; // f20, role 4
     uint32_t &speedSq = f[20]; // f20, role 5
@@ -2479,9 +2505,9 @@ nextPush:
         scaledNormalX2 = as<RigidDebrisUpdateFrame>(call.sp())->scaledNormalX;
         f[2] = scaledNormalX2;
         pushX2 = as<RigidDebrisUpdateFrame>(call.sp())->pushX;
-        f[1] = scaledNormalX2 & 0x7FFFFFFFu;
-        f[0] = pushX2 & 0x7FFFFFFFu;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        absNormalX = scaledNormalX2 & 0x7FFFFFFFu;
+        absPushX = pushX2 & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(absPushX, absNormalX));
         if (bozo::fcond(ctx))
         {
             as<RigidDebrisUpdateFrame>(call.sp())->pushX = scaledNormalX2;
@@ -2489,9 +2515,9 @@ nextPush:
         scaledNormalY = as<RigidDebrisUpdateFrame>(call.sp())->scaledNormalY;
         f[2] = scaledNormalY;
         pushY = as<RigidDebrisUpdateFrame>(call.sp())->pushY;
-        f[1] = scaledNormalY & 0x7FFFFFFFu;
-        f[0] = pushY & 0x7FFFFFFFu;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        absNormalY = scaledNormalY & 0x7FFFFFFFu;
+        absPushY = pushY & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(absPushY, absNormalY));
         if (bozo::fcond(ctx))
         {
             as<RigidDebrisUpdateFrame>(call.sp())->pushY = scaledNormalY;
@@ -2499,9 +2525,9 @@ nextPush:
         scaledNormalZ = as<RigidDebrisUpdateFrame>(call.sp())->scaledNormalZ;
         f[2] = scaledNormalZ;
         pushZ = as<RigidDebrisUpdateFrame>(call.sp())->pushZ;
-        f[1] = scaledNormalZ & 0x7FFFFFFFu;
-        f[0] = pushZ & 0x7FFFFFFFu;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        absNormalZ = scaledNormalZ & 0x7FFFFFFFu;
+        absPushZ = pushZ & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(absPushZ, absNormalZ));
         if (bozo::fcond(ctx))
         {
             as<RigidDebrisUpdateFrame>(call.sp())->pushZ = scaledNormalZ;

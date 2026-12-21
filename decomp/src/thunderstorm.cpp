@@ -105,6 +105,7 @@ TMB_ROUTINE(0x189050, "thunderstormCreate__FP8_fvectorf", calls, none)
     const RegVar smoothCloud{call, s0}; // s0, role 1
     uint32_t fvector = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
+    uint32_t &stormSize = f[12]; // f12, role 0
     switch (call.from)
     {
     case 0:
@@ -115,7 +116,7 @@ TMB_ROUTINE(0x189050, "thunderstormCreate__FP8_fvectorf", calls, none)
             as<ThunderstormCreateFrame>(call.sp())->savedF20 = f[20];
             const uint64_t where = call.reg64(a0);
             fvector = static_cast<uint32_t>(where);
-            f[20] = f[12];
+            f[20] = stormSize;
             call.leave(v0, 0xffffffffu);
             call.leave(v1, handle);
             call.leave64(s1, where);
@@ -227,6 +228,8 @@ TMB_ROUTINE(0x189160, "thunderstormUpdate__Fv", calls, none)
     uint32_t cloudPage = cloudBase; // what s6 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &lightningX = f[0]; // f0, role 16
+    uint32_t &bobCosine = f[0]; // f0, role 30
     switch (call.from)
     {
     case 0:
@@ -453,7 +456,7 @@ afterMathfAddVector2:
                 lightningTarget = element<&GameData::lightningTarget>(targetAt);
                 f[5] = 0x3e4ccccdu; // 0.2f
                 lcgMultiplier = 0x41c64e6dull;
-                f[0] = std::bit_cast<uint32_t>(as<FVector>(lightningTarget)->x);
+                lightningX = std::bit_cast<uint32_t>(as<FVector>(lightningTarget)->x);
                 call.leave64(v0, lcgMultiplier);
                 call.leave(v1, targetAt);
                 call.leave(t0, lightningTarget);
@@ -462,7 +465,7 @@ afterMathfAddVector2:
             {
                 cloudY = as<ThunderstormUpdateFrame>(call.sp())->cloudY;
                 const uint64_t targetArg = wide(lightningTarget);
-                difference3 = bozo::fsub(ctx, f[0], f[3]);
+                difference3 = bozo::fsub(ctx, lightningX, f[3]);
                 cloudZ = as<ThunderstormUpdateFrame>(call.sp())->cloudZ;
                 f[4] = 0x42480000u;
                 const uint64_t slot = particleSlot.full();
@@ -670,7 +673,7 @@ afterCosf:
     call.leave(at, 0x42700000); // 60.0f
     {
         const uint32_t cloudPosDeath2 = element<&GameData::cloudPosDeath2>(cloudPosAt + 0x8);
-        const uint32_t product2 = bozo::fmul(ctx, f[0], 0x42700000u);
+        const uint32_t product2 = bozo::fmul(ctx, bobCosine, 0x42700000u);
         const uint32_t difference2 = bozo::fsub(ctx, cloudPosDeath2, product2);
         element<&GameData::smoothCloudPos>(smoothCloudAt + 0x8) = difference2;
         f[0] = product2;

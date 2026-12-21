@@ -282,6 +282,7 @@ TMB_ROUTINE(0x1eb1a0, "plightSetDirection__FP11_pointlightfff", calls, none)
     uint32_t pointlight = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &length = f[0]; // f0, role 5
     uint32_t &dirZ = f[21]; // f21
     uint32_t &dirX = f[22]; // f22
     uint32_t &dirY = f[23]; // f23
@@ -329,9 +330,9 @@ TMB_ROUTINE(0x1eb1a0, "plightSetDirection__FP11_pointlightfff", calls, none)
     {
         const uint32_t light = pointlight;
         {
-            const uint32_t quotient = bozo::fdiv(ctx, dirZ, f[0]);
-            const uint32_t quotient2 = bozo::fdiv(ctx, dirX, f[0]);
-            const uint32_t quotient3 = bozo::fdiv(ctx, dirY, f[0]);
+            const uint32_t quotient = bozo::fdiv(ctx, dirZ, length);
+            const uint32_t quotient2 = bozo::fdiv(ctx, dirX, length);
+            const uint32_t quotient3 = bozo::fdiv(ctx, dirY, length);
             as<PointLight>(light)->directionZ = quotient;
             as<PointLight>(light)->directionX = quotient2;
             as<PointLight>(light)->directionY = quotient3;
@@ -704,11 +705,14 @@ TMB_ROUTINE(0x1eb240, "plightSetBeamAngle__FP11_pointlightf", calls, none)
     uint32_t pointlight = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &beamAngle = f[0]; // f0, role 2
+    uint32_t &beamCos = f[0]; // f0, role 3
+    uint32_t &distance = f[12]; // f12, role 0
     switch (call.from)
     {
     case 0:
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
-        f[0] = f[12];
+        f[0] = distance;
         lightArg.setFull(call.reg64(a0));
         pointlight = lightArg;
         if (lightArg.full() == 0)
@@ -719,12 +723,12 @@ TMB_ROUTINE(0x1eb240, "plightSetBeamAngle__FP11_pointlightf", calls, none)
             return;
         [[fallthrough]];
     case kAtan:
-        f[12] = f[0];
+        f[12] = beamAngle;
         if (call.callGuest(8, drw_kCosf, kCos))
             return;
         [[fallthrough]];
     case kCos:
-        element<&GameData::pLights>(pointlight + 0x1c) = f[0];
+        element<&GameData::pLights>(pointlight + 0x1c) = beamCos;
         break;
     default:
         return;
@@ -749,6 +753,7 @@ TMB_ROUTINE(0x1eb288, "plightSetIntensity__FP11_pointlightf", calls, none)
     uint32_t pointlight = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &newIntensity = f[12]; // f12, role 0
     uint32_t &lightRange = f[0]; // f0
     switch (call.from)
     {
@@ -760,8 +765,8 @@ TMB_ROUTINE(0x1eb288, "plightSetIntensity__FP11_pointlightf", calls, none)
             break;
         {
             const uint32_t ptBlowUp = sdata->ptBlowUp;
-            as<PointLight>(pointlight)->intensity = f[12];
-            const uint32_t product = bozo::fmul(ctx, f[12], ptBlowUp);
+            as<PointLight>(pointlight)->intensity = newIntensity;
+            const uint32_t product = bozo::fmul(ctx, newIntensity, ptBlowUp);
             const uint32_t root = bozo::fsqrt(ctx, product);
             bozo::fcompare(ctx, bozo::ps2f::eq(root, root));
             lightRange = root;
@@ -941,6 +946,15 @@ TMB_ROUTINE(0x1eb328, "plightInObject__FPA3_fP9_fvector4T1fT1P3_cs", calls, none
     uint32_t outOffsetSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &offsetZ = f[0]; // f0, role 2
+    uint32_t &spotDot = f[0]; // f0, role 11
+    uint32_t &offsetY = f[1]; // f1, role 1
+    uint32_t &offsetX = f[2]; // f2, role 1
+    uint32_t &cone = f[2]; // f2, role 9
+    uint32_t &negCone = f[2]; // f2, role 10
+    uint32_t &lightX = f[3]; // f3, role 1
+    uint32_t &lightZ = f[3]; // f3, role 2
+    uint32_t &lightY = f[4]; // f4, role 1
     uint32_t &reachSquared = f[6]; // f6
     uint32_t &objRadius = f[21]; // f21
     uint32_t &unitValue = f[22]; // f22
@@ -1068,24 +1082,24 @@ nextLight:
     if (static_cast<int64_t>(call.reg64(a2)) < 0)
         goto lightDone;
     {
-        f[3] = call.read<uint32_t>(lightRecordSaved);
+        lightX = call.read<uint32_t>(lightRecordSaved);
         const uint32_t out = call.sp() + offsetof(PlightInObjectFrame, lightPosX);
-        f[2] = std::bit_cast<uint32_t>(as<FVector>(lightOffsetVec)->x);
+        offsetX = std::bit_cast<uint32_t>(as<FVector>(lightOffsetVec)->x);
         const uint64_t result = call.reg64(sp);
         const uint32_t fVector = as<PlightInObjectFrame>(call.sp())->lightOffset;
         // type: fVector FVector
         // plightOut;
-        lightPosX2 = bozo::fadd(ctx, f[2], f[3]);
+        lightPosX2 = bozo::fadd(ctx, offsetX, lightX);
         f[2] = lightPosX2;
-        f[4] = call.read<uint32_t>(lightRecordSaved + 4);
-        f[1] = std::bit_cast<uint32_t>(as<FVector>(fVector)->y);
+        lightY = call.read<uint32_t>(lightRecordSaved + 4);
+        offsetY = std::bit_cast<uint32_t>(as<FVector>(fVector)->y);
         const uint32_t outOffset = outSlot << 2;
-        f[0] = std::bit_cast<uint32_t>(as<FVector>(fVector)->z);
-        f[3] = call.read<uint32_t>(lightRecordSaved + 8);
-        lightPosY = bozo::fadd(ctx, f[1], f[4]);
+        offsetZ = std::bit_cast<uint32_t>(as<FVector>(fVector)->z);
+        lightZ = call.read<uint32_t>(lightRecordSaved + 8);
+        lightPosY = bozo::fadd(ctx, offsetY, lightY);
         f[1] = lightPosY;
         const uint32_t matrix = as<PlightInObjectFrame>(call.sp())->matrix;
-        lightPosZ = bozo::fadd(ctx, f[0], f[3]);
+        lightPosZ = bozo::fadd(ctx, offsetZ, lightZ);
         f[0] = lightPosZ;
         as<PlightInObjectFrame>(call.sp())->lightPosX = lightPosX2;
         as<PlightInObjectFrame>(call.sp())->lightPosY = lightPosY;
@@ -1240,7 +1254,7 @@ afterInverseTransform1:
         if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct, {argIn64(a0, spotDirAt.full()), argIn(a1, call.sp() + offsetof(PlightInObjectFrame, reachX))})) return;
     afterMathfDotProduct:
         {
-            const uint32_t sum6 = bozo::fadd(ctx, f[0], objRadius);
+            const uint32_t sum6 = bozo::fadd(ctx, spotDot, objRadius);
             bozo::fcompare(ctx, bozo::ps2f::lt(0u, sum6));
             f[0] = sum6;
             f[1] = 0u;
@@ -1249,14 +1263,14 @@ afterInverseTransform1:
         if (!bozo::fcond(ctx))
             goto kept;
         {
-            f[2] = std::bit_cast<uint32_t>(as<FVector>(lightRecordSaved + 0x10)->w);
+            cone = std::bit_cast<uint32_t>(as<FVector>(lightRecordSaved + 0x10)->w);
             spotDirX2 = as<PlightInObjectFrame>(call.sp())->spotDirX;
             const uint32_t out20Base = call.reg(v0) - 0x5d90;
-            difference2 = bozo::fsub(ctx, unitValue, f[2]);
+            difference2 = bozo::fsub(ctx, unitValue, cone);
             f[0] = difference2;
             spotDirY = as<PlightInObjectFrame>(call.sp())->spotDirY;
             spotDirZ = as<PlightInObjectFrame>(call.sp())->spotDirZ;
-            f[2] = f[2] ^ 0x80000000;
+            negCone = cone ^ 0x80000000;
             const uint32_t out20At = outOffsetSaved + out20Base;
             plightOut14 = bozo::fdiv(ctx, spotDirX2, difference2);
             f[4] = plightOut14;
@@ -1267,7 +1281,7 @@ afterInverseTransform1:
             plightOut16 = bozo::fdiv(ctx, spotDirZ, difference2);
             f[1] = plightOut16;
             const uint32_t out10At = outOffsetSaved + (sym::plightOut.address + 0x10);
-            plightOut17 = bozo::fdiv(ctx, f[2], difference2);
+            plightOut17 = bozo::fdiv(ctx, negCone, difference2);
             f[2] = plightOut17;
             // plightOut+0x30;
             const uint32_t out30At = outOffsetSaved + (sym::plightOut.address + 0x30);
@@ -1434,6 +1448,11 @@ TMB_ROUTINE(0x1ebc00, "plightUpdateParaLights__Fv", calls, none)
     uint32_t cursor = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &inv128 = f[0]; // f0, role 3
+    uint32_t &sinHeading = f[0]; // f0, role 8
+    uint32_t &cosPitch = f[0]; // f0, role 9,11
+    uint32_t &cosHeading = f[0]; // f0, role 10
+    uint32_t &sinPitch = f[0]; // f0, role 12
     uint32_t &trigAngle = f[12]; // f12
     uint32_t &halfTurnDegrees = f[21]; // f21
     uint32_t &piConst = f[22]; // f22
@@ -1538,7 +1557,7 @@ afterTodActive1:
                  // paraLightG;
                 const uint32_t product10 = bozo::fmul(ctx, paraLightG3, 0x3c000000u);
                 const uint32_t f9Value2 = call.read<uint32_t>(0x4d0000u - 0x5e50);
-                f[0] = 0x3c000000u;
+                inv128 = 0x3c000000u;
                 f[1] = product6;
                 f[2] = product9;
                 f[3] = product7;
@@ -1556,12 +1575,12 @@ afterTodActive1:
     }
     {
         {
-            const uint32_t product11 = bozo::fmul(ctx, f[8], f[0]);
-            const uint32_t product12 = bozo::fmul(ctx, f[7], f[0]);
+            const uint32_t product11 = bozo::fmul(ctx, f[8], inv128);
+            const uint32_t product12 = bozo::fmul(ctx, f[7], inv128);
             as<Vu1Constants>(lightBlock - 0x36d8)->paraLightColors[2].z = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
-            const uint32_t product13 = bozo::fmul(ctx, f[9], f[0]);
+            const uint32_t product13 = bozo::fmul(ctx, f[9], inv128);
             as<Vu1Constants>(cursor)->paraLightColors[0].x = std::bit_cast<float>(static_cast<uint32_t>(f[3]));
-            const uint32_t product14 = bozo::fmul(ctx, f[5], f[0]);
+            const uint32_t product14 = bozo::fmul(ctx, f[5], inv128);
             as<Vu1Constants>(lightBlock - 0x36d8)->paraLightColors[1].x = std::bit_cast<float>(static_cast<uint32_t>(f[2]));
             as<Vu1Constants>(lightBlock - 0x36d8)->paraLightColors[2].x = std::bit_cast<float>(static_cast<uint32_t>(f[6]));
             as<Vu1Constants>(lightBlock - 0x36d8)->paraLightColors[0].y = std::bit_cast<float>(static_cast<uint32_t>(product12));
@@ -1643,27 +1662,27 @@ afterSinf1:
     todPitchCursor = todPitchAt + 4;
     todPitchAt = todPitchCursor;
     trigAngle = as<PlightUpdateParaLightsFrame>(call.sp())->pitchRad;
-    f[20] = f[0];
+    f[20] = sinHeading;
     if (call.callGuest(8, kCosf, kAfterCosf1)) return;
 afterCosf1:
-    paraL = bozo::fmul(ctx, f[20], f[0]);
+    paraL = bozo::fmul(ctx, f[20], cosPitch);
     f[20] = paraL;
     trigAngle = as<PlightUpdateParaLightsFrame>(call.sp())->headingRad;
     element<&GameData::paraL>(paraLAt) = paraL;
     if (call.callGuest(8, kCosf, kAfterCosf2)) return;
 afterCosf2:
     trigAngle = as<PlightUpdateParaLightsFrame>(call.sp())->pitchRad;
-    f[20] = f[0];
+    f[20] = cosHeading;
     if (call.callGuest(8, kCosf, kAfterCosf3)) return;
 afterCosf3:
-    paraL2 = bozo::fmul(ctx, f[20], f[0]);
+    paraL2 = bozo::fmul(ctx, f[20], cosPitch);
     f[20] = paraL2;
     trigAngle = as<PlightUpdateParaLightsFrame>(call.sp())->pitchRad;
     element<&GameData::paraL>(paraLSlot) = paraL2;
     if (call.callGuest(8, kSinf, kAfterSinf2)) return;
 afterSinf2:
     {
-        element<&GameData::paraL>(paraLAt + 0x20) = f[0];
+        element<&GameData::paraL>(paraLAt + 0x20) = sinPitch;
         const uint32_t paraLEnd = paraLBase + 0xc;
         const uint32_t nextParaLAt = paraLAt + 4;
         moreParaL = static_cast<int64_t>(wide(nextParaLAt)) < static_cast<int64_t>(wide(paraLEnd));
@@ -1755,6 +1774,7 @@ TMB_ROUTINE(0x1ebf88, "plightClosestPts__Fi", calls, none)
     const RegVar slotIndex{call, slot}; // slot
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &lightDistance = f[0]; // f0, role 6
     uint32_t &noDistance = f[4]; // f4
     uint32_t &bestDistance = f[20]; // f20
     [[maybe_unused]] uint8_t *const rdram = call.ram;
@@ -1933,8 +1953,8 @@ compared:
     }
     else
     {
-        f[0] = call.read<uint32_t>(distanceAt);
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], bestDistance));
+        lightDistance = call.read<uint32_t>(distanceAt);
+        bozo::fcompare(ctx, bozo::ps2f::lt(lightDistance, bestDistance));
         if (!bozo::fcond(ctx))
         {
             lightIndex = lightIndex + 1;
@@ -1947,7 +1967,7 @@ compared:
             goto nextCandidate;
         }
         element<&GameData::closestLights>(call.reg(slotEntry)) = lightIndex;
-        bestDistance = f[0];
+        bestDistance = lightDistance;
         lightIndex = lightIndex + 1;
     }
 nextCandidate:

@@ -559,6 +559,7 @@ TMB_ROUTINE(0x144318, "JunkyardAnimateRainfall__Fi", calls, none)
     const RegVar timerLowByte{call, v0}; // v0, role 3
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &skyShade = f[0]; // f0, role 4
     uint32_t &rainAmount = f[22]; // f22
     switch (call.from)
     {
@@ -834,8 +835,8 @@ afterParticleRainSetPrecipitation:
                 const uint64_t shadeIndex = wordHigh & 0x7ffull;
                 const uint32_t shadeOffset = static_cast<uint32_t>(shadeIndex) << 2;
                 const uint32_t shadeAt = call.sp() + shadeOffset;
-                f[0] = call.read<uint32_t>(shadeAt);
-                as<hierobject>(skyObjects)->shade = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+                skyShade = call.read<uint32_t>(shadeAt);
+                as<hierobject>(skyObjects)->shade = std::bit_cast<float>(static_cast<uint32_t>(skyShade));
                 call.leave(v0, shadeOffset);
                 call.leave(v1, shadeAt);
                 call.leave(a0, skyObjects);
@@ -1114,6 +1115,8 @@ TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
     uint32_t destructible = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &basePointX = f[0]; // f0, role 27,51,58
+    uint32_t &basePointY = f[0]; // f0, role 30,47,54,61
     uint32_t &zero = f[20]; // f20
     uint32_t &maxFxSize = f[21]; // f21
     uint32_t &minFxSize = f[22]; // f22
@@ -1447,10 +1450,10 @@ afterMathfRand9:
     f[1] = call.reg(v0);
     asFloat9 = bozo::ps2f::fromInt(f[1]);
     f[1] = asFloat9;
-    f[0] = call.read<uint32_t>(call.reg(s2) - 0x3260);
+    basePointX = call.read<uint32_t>(call.reg(s2) - 0x3260);
     call.leave(a0, 0xffffffce);
     call.leave(a1, 0x32);
-    fxPointX = bozo::fadd(ctx, f[0], asFloat9);
+    fxPointX = bozo::fadd(ctx, basePointX, asFloat9);
     f[0] = fxPointX;
     as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointX = fxPointX;
     if (call.callGuest(8, kMathfRand, kAfterMathfRand10)) return;
@@ -1458,10 +1461,10 @@ afterMathfRand10:
     f[1] = call.reg(v0);
     asFloat10 = bozo::ps2f::fromInt(f[1]);
     f[1] = asFloat10;
-    f[0] = std::bit_cast<uint32_t>(as<FVector>(fxParamsAt)->y);
+    basePointY = std::bit_cast<uint32_t>(as<FVector>(fxParamsAt)->y);
     call.leave(a0, 0xffffffce);
     call.leave(a1, 0x32);
-    fxPointY3 = bozo::fadd(ctx, f[0], asFloat10);
+    fxPointY3 = bozo::fadd(ctx, basePointY, asFloat10);
     f[0] = fxPointY3;
     as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointY = fxPointY3;
     if (call.callGuest(8, kMathfRand, kAfterMathfRand11)) return;
@@ -1583,13 +1586,13 @@ afterMathfRand13:
     f[2] = call.reg(v0);
     asFloat11 = bozo::ps2f::fromInt(f[2]);
     f[2] = asFloat11;
-    f[0] = std::bit_cast<uint32_t>(as<FVector>(fVector)->y);
+    basePointY = std::bit_cast<uint32_t>(as<FVector>(fVector)->y);
     fxPointZ = std::bit_cast<uint32_t>(as<FVector>(fVector)->z);
     f[1] = fxPointZ;
     call.move(a0, sp);
     call.leave(a1, 0x3f);
     f[12] = maxFxSize;
-    fxPointY4 = bozo::fadd(ctx, f[0], asFloat11);
+    fxPointY4 = bozo::fadd(ctx, basePointY, asFloat11);
     f[0] = fxPointY4;
     as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointZ = fxPointZ;
     call.leave(a2, 0);
@@ -1602,10 +1605,10 @@ afterMathfRand14:
     f[1] = call.reg(v0);
     asFloat12 = bozo::ps2f::fromInt(f[1]);
     f[1] = asFloat12;
-    f[0] = call.read<uint32_t>(yardPage - 0x3250);
+    basePointX = call.read<uint32_t>(yardPage - 0x3250);
     call.leave(a0, 0xffffffc4);
     call.leave(a1, 0x3c);
-    fxPointX2 = bozo::fadd(ctx, f[0], asFloat12);
+    fxPointX2 = bozo::fadd(ctx, basePointX, asFloat12);
     f[0] = fxPointX2;
     as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointX = fxPointX2;
     if (call.callGuest(8, kMathfRand, kAfterMathfRand15)) return;
@@ -1613,13 +1616,13 @@ afterMathfRand15:
     f[2] = call.reg(v0);
     asFloat13 = bozo::ps2f::fromInt(f[2]);
     f[2] = asFloat13;
-    f[0] = std::bit_cast<uint32_t>(as<FVector>(fVector)->y);
+    basePointY = std::bit_cast<uint32_t>(as<FVector>(fVector)->y);
     fxPointZ2 = std::bit_cast<uint32_t>(as<FVector>(fVector)->z);
     f[1] = fxPointZ2;
     call.move(a0, sp);
     call.leave(a1, 0x3f);
     f[12] = maxFxSize;
-    fxPointY5 = bozo::fadd(ctx, f[0], asFloat13);
+    fxPointY5 = bozo::fadd(ctx, basePointY, asFloat13);
     f[0] = fxPointY5;
     as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointZ = fxPointZ2;
     call.leave(a2, 0);
@@ -1632,10 +1635,10 @@ afterMathfRand16:
     f[1] = call.reg(v0);
     asFloat14 = bozo::ps2f::fromInt(f[1]);
     f[1] = asFloat14;
-    f[0] = call.read<uint32_t>(yardPage - 0x3250);
+    basePointX = call.read<uint32_t>(yardPage - 0x3250);
     call.leave(a0, 0xffffffc4);
     call.leave(a1, 0x3c);
-    fxPointX3 = bozo::fadd(ctx, f[0], asFloat14);
+    fxPointX3 = bozo::fadd(ctx, basePointX, asFloat14);
     f[0] = fxPointX3;
     as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointX = fxPointX3;
     if (call.callGuest(8, kMathfRand, kAfterMathfRand17)) return;
@@ -1643,13 +1646,13 @@ afterMathfRand17:
     f[2] = call.reg(v0);
     asFloat15 = bozo::ps2f::fromInt(f[2]);
     f[2] = asFloat15;
-    f[0] = std::bit_cast<uint32_t>(as<FVector>(fVector)->y);
+    basePointY = std::bit_cast<uint32_t>(as<FVector>(fVector)->y);
     fxPointZ3 = std::bit_cast<uint32_t>(as<FVector>(fVector)->z);
     f[1] = fxPointZ3;
     call.move(a0, sp);
     call.leave(a1, 0x3f);
     f[12] = maxFxSize;
-    fxPointY6 = bozo::fadd(ctx, f[0], asFloat15);
+    fxPointY6 = bozo::fadd(ctx, basePointY, asFloat15);
     f[0] = fxPointY6;
     as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointZ = fxPointZ3;
     call.leave(a2, 0);

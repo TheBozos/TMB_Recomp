@@ -404,6 +404,22 @@ TMB_ROUTINE(0x108998, "attachAddTurbo__7VehicleP9_hierhead", calls, none)
     const RegVar car{call, s1}; // s1
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &childM01 = f[0]; // f0, role 5
+    uint32_t &childM03 = f[0]; // f0, role 6
+    uint32_t &childM21 = f[0]; // f0, role 7
+    uint32_t &childM10 = f[0]; // f0, role 8
+    uint32_t &negM10 = f[0]; // f0, role 9
+    uint32_t &childM12 = f[0]; // f0, role 10
+    uint32_t &negM12 = f[0]; // f0, role 11
+    uint32_t &childM00 = f[1]; // f1, role 5
+    uint32_t &childM02 = f[1]; // f1, role 6
+    uint32_t &childM20 = f[1]; // f1, role 7
+    uint32_t &childM22 = f[1]; // f1, role 8
+    uint32_t &childM11 = f[1]; // f1, role 9
+    uint32_t &negM11 = f[1]; // f1, role 10
+    uint32_t &childM13 = f[1]; // f1, role 11
+    uint32_t &negM13 = f[1]; // f1, role 12
+    uint32_t &childM23 = f[2]; // f2, role 5
     const auto finish = [&] { call.close64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}}); };
     switch (call.from)
     {
@@ -467,42 +483,42 @@ TMB_ROUTINE(0x108998, "attachAddTurbo__7VehicleP9_hierhead", calls, none)
         tmb::decomp::lifted::ld128(call, call.reg(a1), &call.ctx->r[v0]);
         tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
         {
-            f[1] = std::bit_cast<uint32_t>(as<hierrotate>(childRecord)->m00);
+            childM00 = std::bit_cast<uint32_t>(as<hierrotate>(childRecord)->m00);
             const uint32_t vehicle = call.reg(s0) << 6;
             const uint32_t vehicle2 = car + vehicle;
             // type: vehicle2 Vehicle
             f[3] = 0x3f800000u;
-            as<Vehicle>(vehicle2)->turbo0Matrix0 = f[1];
-            f[0] = std::bit_cast<uint32_t>(as<hierrotate>(childRecord)->m01);
-            as<Vehicle>(vehicle2)->turbo0Matrix1 = f[0];
-            f[1] = std::bit_cast<uint32_t>(as<hierrotate>(childRecord)->m02);
-            as<Vehicle>(vehicle2)->turbo0Matrix2 = f[1];
-            f[0] = std::bit_cast<uint32_t>(as<hierrotate>(childRecord)->m03);
-            as<Vehicle>(vehicle2)->turbo0Matrix3 = f[0];
-            f[1] = std::bit_cast<uint32_t>(as<hierrotate>(childRecord)->m20);
-            as<Vehicle>(vehicle2)->turbo0Matrix4 = f[1];
-            f[0] = std::bit_cast<uint32_t>(as<hierrotate>(childRecord)->m21);
-            as<Vehicle>(vehicle2)->turbo0Matrix5 = f[0];
-            f[1] = std::bit_cast<uint32_t>(as<hierrotate>(childRecord)->m22);
-            as<Vehicle>(vehicle2)->turbo0Matrix6 = f[1];
-            f[2] = std::bit_cast<uint32_t>(as<hierrotate>(childRecord)->m23);
-            as<Vehicle>(vehicle2)->turbo0Matrix7 = f[2];
-            f[0] = std::bit_cast<uint32_t>(as<hierrotate>(childRecord)->m10);
-            f[0] = f[0] ^ 0x80000000;
-            as<Vehicle>(vehicle2)->turbo0Matrix8 = f[0];
-            f[1] = std::bit_cast<uint32_t>(as<hierrotate>(childRecord)->m11);
-            f[1] = f[1] ^ 0x80000000;
-            as<Vehicle>(vehicle2)->turbo0Matrix9 = f[1];
-            f[0] = std::bit_cast<uint32_t>(as<hierrotate>(childRecord)->m12);
-            f[0] = f[0] ^ 0x80000000;
-            as<Vehicle>(vehicle2)->turbo0Matrix10 = f[0];
-            f[1] = std::bit_cast<uint32_t>(as<hierrotate>(childRecord)->m13);
+            as<Vehicle>(vehicle2)->turbo0Matrix0 = childM00;
+            childM01 = std::bit_cast<uint32_t>(as<hierrotate>(childRecord)->m01);
+            as<Vehicle>(vehicle2)->turbo0Matrix1 = childM01;
+            childM02 = std::bit_cast<uint32_t>(as<hierrotate>(childRecord)->m02);
+            as<Vehicle>(vehicle2)->turbo0Matrix2 = childM02;
+            childM03 = std::bit_cast<uint32_t>(as<hierrotate>(childRecord)->m03);
+            as<Vehicle>(vehicle2)->turbo0Matrix3 = childM03;
+            childM20 = std::bit_cast<uint32_t>(as<hierrotate>(childRecord)->m20);
+            as<Vehicle>(vehicle2)->turbo0Matrix4 = childM20;
+            childM21 = std::bit_cast<uint32_t>(as<hierrotate>(childRecord)->m21);
+            as<Vehicle>(vehicle2)->turbo0Matrix5 = childM21;
+            childM22 = std::bit_cast<uint32_t>(as<hierrotate>(childRecord)->m22);
+            as<Vehicle>(vehicle2)->turbo0Matrix6 = childM22;
+            childM23 = std::bit_cast<uint32_t>(as<hierrotate>(childRecord)->m23);
+            as<Vehicle>(vehicle2)->turbo0Matrix7 = childM23;
+            childM10 = std::bit_cast<uint32_t>(as<hierrotate>(childRecord)->m10);
+            negM10 = childM10 ^ 0x80000000;
+            as<Vehicle>(vehicle2)->turbo0Matrix8 = negM10;
+            childM11 = std::bit_cast<uint32_t>(as<hierrotate>(childRecord)->m11);
+            negM11 = childM11 ^ 0x80000000;
+            as<Vehicle>(vehicle2)->turbo0Matrix9 = negM11;
+            childM12 = std::bit_cast<uint32_t>(as<hierrotate>(childRecord)->m12);
+            negM12 = childM12 ^ 0x80000000;
+            as<Vehicle>(vehicle2)->turbo0Matrix10 = negM12;
+            childM13 = std::bit_cast<uint32_t>(as<hierrotate>(childRecord)->m13);
             as<Vehicle>(vehicle2)->turbo0Matrix15 = 0x3f800000u;
-            f[1] = f[1] ^ 0x80000000;
+            negM13 = childM13 ^ 0x80000000;
             as<Vehicle>(vehicle2)->turbo0Matrix12 = 0;
             as<Vehicle>(vehicle2)->turbo0Matrix13 = 0;
             as<Vehicle>(vehicle2)->turbo0Matrix14 = 0;
-            as<Vehicle>(vehicle2)->turbo0Matrix11 = f[1];
+            as<Vehicle>(vehicle2)->turbo0Matrix11 = negM13;
             call.leave(at, 0x3f800000);
             call.leave(a0, vehicle2);
         }

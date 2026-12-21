@@ -2612,6 +2612,10 @@ TMB_ROUTINE(0x164ba8, "rank34Players__FPiPf", calls, none)
     const RegVar playerTotal{call, s0}; // s0, role 1
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &playerScore = f[0]; // f0, role 7
+    uint32_t &bestScore = f[0]; // f0, role 8
+    uint32_t &damageSum = f[1]; // f1, role 3
+    uint32_t &killSum = f[1]; // f1, role 5
     uint32_t &deathTotal = f[3]; // f3
     uint32_t &killTerm = f[4]; // f4
     uint32_t &damageTerm = f[5]; // f5
@@ -2732,7 +2736,7 @@ score:
             const uint32_t damageViewVehicles = gameBase + 0x1b3dd4u;
             const uint32_t damageViewVehicleAt = damageViewVehicles + scoreOffset;
             f[1] = call.reg(t4);
-            f[1] = bozo::ps2f::fromInt(f[1]);
+            damageSum = bozo::ps2f::fromInt(f[1]);
             // type: damageViewVehicleAt TheGame 0x1b3dd4
             viewVehicle3 = element<&TheGame::viewVehicle>(damageViewVehicleAt);
             call.leave(v0, viewVehicle3);
@@ -2748,7 +2752,7 @@ score:
             {
                 const uint32_t f0Value = damageDealt2;
                 const uint32_t asFloat = bozo::ps2f::fromInt(f0Value);
-                const uint32_t quotient = bozo::fdiv(ctx, asFloat, f[1]);
+                const uint32_t quotient = bozo::fdiv(ctx, asFloat, damageSum);
                 f[0] = asFloat;
                 damageTerm = quotient;
             }
@@ -2765,7 +2769,7 @@ score:
     {
         const uint32_t killsViewVehicles = gameBase + 0x1b3dd4u;
         f[1] = call.reg(t3);
-        f[1] = bozo::ps2f::fromInt(f[1]);
+        killSum = bozo::ps2f::fromInt(f[1]);
         const uint32_t killsViewVehicleAt = killsViewVehicles + call.reg(a2);
         // type: killsViewVehicleAt TheGame 0x1b3dd4
         viewVehicle4 = element<&TheGame::viewVehicle>(killsViewVehicleAt);
@@ -2781,7 +2785,7 @@ score:
         {
             const uint32_t f0Value2 = kills3;
             const uint32_t asFloat2 = bozo::ps2f::fromInt(f0Value2);
-            const uint32_t quotient2 = bozo::fdiv(ctx, asFloat2, f[1]);
+            const uint32_t quotient2 = bozo::fdiv(ctx, asFloat2, killSum);
             f[0] = asFloat2;
             killTerm = quotient2;
         }
@@ -2898,14 +2902,14 @@ candidate:
                 goto nextCandidate;
             }
             call.leave(v0, call.reg(t4) + call.reg(a2));
-            f[0] = call.read<uint32_t>(call.reg(v0));
-            bozo::fcompare(ctx, bozo::ps2f::le(f[1], f[0]));
+            playerScore = call.read<uint32_t>(call.reg(v0));
+            bozo::fcompare(ctx, bozo::ps2f::le(f[1], playerScore));
             if (!bozo::fcond(ctx))
             {
                 candidateIndex = candidateIndex + 1;
                 goto nextCandidate;
             }
-            f[1] = f[0];
+            f[1] = playerScore;
         }
         call.move(t2, t0);
         call.leave(t0, candidateIndex + 1);
@@ -2928,10 +2932,10 @@ place:
         call.write<uint32_t>(call.reg(a0), call.reg(t2));
         const uint32_t bestScoreAt = call.reg(t4) + bestOffset;
         const uint32_t nextOrder = call.reg(a0) + 4;
-        f[0] = call.read<uint32_t>(bestScoreAt);
+        bestScore = call.read<uint32_t>(bestScoreAt);
         const uint32_t bestPickedAt = call.reg(t5) + bestOffset;
         call.write<uint32_t>(bestPickedAt, call.reg(t6));
-        call.write<uint32_t>(call.reg(a1), f[0]);
+        call.write<uint32_t>(call.reg(a1), bestScore);
         const uint32_t nextScores = call.reg(a1) + 4;
         call.leave(v1, bestScoreAt);
         call.leave(a0, nextOrder);

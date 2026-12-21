@@ -793,6 +793,7 @@ TMB_ROUTINE(0x102dc0, "aiNeedToSlowDown__7VehiclefPf", leaf, v0)
     const RegVar stopping{call, a1}; // a1, role 0
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &distance = f[12]; // f12, role 0
     const uint32_t self = vehicle;
     brakeScale = as<Vehicle>(self)->brakeScale;
     call.leave(v1, 0);
@@ -818,7 +819,7 @@ TMB_ROUTINE(0x102dc0, "aiNeedToSlowDown__7VehiclefPf", leaf, v0)
     {
         const uint32_t three = kThree;
         const uint32_t sum = bozo::fadd(ctx, speed, desiredSpeed);
-        const uint32_t difference2 = bozo::fsub(ctx, f[12], three);
+        const uint32_t difference2 = bozo::fsub(ctx, distance, three);
         const uint32_t quotient = bozo::fdiv(ctx, f[0], f[2]);
         const uint32_t product3 = bozo::fmul(ctx, sum, half);
         const uint32_t product4 = bozo::fmul(ctx, quotient, product3);
@@ -855,6 +856,7 @@ TMB_ROUTINE(0x105330, "aiPickWeapon__7Vehicle", calls, none)
     };
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &lowestHealthRatio = f[0]; // f0, role 6
     const uint32_t self = vehicle;
     const uint32_t ai = as<Vehicle>(self)->ai;
     // type: ai AiRecord
@@ -896,11 +898,11 @@ TMB_ROUTINE(0x105330, "aiPickWeapon__7Vehicle", calls, none)
     {
         f[1] = kShare;
         const uint32_t healthRatioBase = call.reg(v1) + 0x1b0000;
-        f[0] = fieldAt<&TheGame::lowestPlayerHealthRatio>(healthRatioBase + 0x3d84);
+        lowestHealthRatio = fieldAt<&TheGame::lowestPlayerHealthRatio>(healthRatioBase + 0x3d84);
         call.leave(v0, 0x1b0000);
         call.leave(v1, healthRatioBase);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], lowestHealthRatio));
     if (!bozo::fcond(ctx))
     {
         call.jumpGuest(kForward);
@@ -1116,6 +1118,8 @@ TMB_ROUTINE(0x105928, "aiGetLineOfSight__7Vehicle", calls, none)
     const RegVar seenRecently{call, v0}; // v0, role 3
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &maxRange = f[0]; // f0, role 2
+    uint32_t &distToTarget = f[1]; // f1, role 2
     const auto finish = [&] { call.close64(0x20, {{ra, 0x10}, {s0, 0}}); };
     const auto setState = [&](uint32_t state) {
         finish();
@@ -1129,14 +1133,14 @@ TMB_ROUTINE(0x105928, "aiGetLineOfSight__7Vehicle", calls, none)
         {
             // type: ai AiRecord
             const uint32_t weapon = as<AiRecord>(ai)->chosenWeapon;
-            f[1] = as<AiRecord>(ai)->targetDistance;
+            distToTarget = as<AiRecord>(ai)->targetDistance;
             const uint32_t aiRecord = ai + (weapon << 2);
             // type: aiRecord AiRecord
-            f[0] = as<AiRecord>(aiRecord)->weapon0MaxRange;
+            maxRange = as<AiRecord>(aiRecord)->weapon0MaxRange;
             call.leave(v0, aiRecord);
             call.leave(v1, ai);
         }
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(distToTarget, maxRange));
         if (!bozo::fcond(ctx))
         {
             call.move(a0, s0);
@@ -1266,6 +1270,7 @@ TMB_ROUTINE(0x101348, "aiInitWeapons__7Vehicle", calls, none)
     uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &weaponShare = f[0]; // f0, role 1
     uint32_t &ammoPerShare = f[20]; // f20
     bool rolled = false;
     switch (call.from)
@@ -1316,11 +1321,11 @@ TMB_ROUTINE(0x101348, "aiInitWeapons__7Vehicle", calls, none)
             const uint32_t slot = call.reg(a2) + call.reg(v0);
             call.leave(v1, slot);
             call.leave(a1, 13);
-            f[0] = call.read<uint32_t>(slot + 0x320);
+            weaponShare = call.read<uint32_t>(slot + 0x320);
             call.leave(v0, slot);
             {
                 call.write<uint32_t>(slot + 0x4bc, 0);
-                const uint32_t product = bozo::fmul(ctx, f[0], ammoPerShare);
+                const uint32_t product = bozo::fmul(ctx, weaponShare, ammoPerShare);
                 const uint32_t asInt = bozo::ps2f::toInt(product);
                 as<Launcher>(ammunitionSlot - 0x188)->weaponAmmo[1] = asInt;
                 f[0] = product;
@@ -1578,6 +1583,7 @@ TMB_ROUTINE(0x102b98, "aiUpdateControlPadForTwoStageAttack__7Vehicle", calls, no
     uint32_t vehicle = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &turnHeading = f[0]; // f0, role 4
     uint32_t &targetHeading = f[3]; // f3
     uint32_t from = call.from;
     if (from == 0)
@@ -1624,9 +1630,9 @@ TMB_ROUTINE(0x102b98, "aiUpdateControlPadForTwoStageAttack__7Vehicle", calls, no
             else
             {
                 back = kBack;
-                f[0] = bozo::fadd(ctx, targetHeading, back);
+                turnHeading = bozo::fadd(ctx, targetHeading, back);
             }
-            as<VehicleAiUpdateControlPadForTwoStageAttackFrame>(call.sp())->heading = f[0];
+            as<VehicleAiUpdateControlPadForTwoStageAttackFrame>(call.sp())->heading = turnHeading;
         }
         const uint32_t driver = as<Vehicle>(self)->driver;
         // type: driver Driver
@@ -2260,6 +2266,11 @@ TMB_ROUTINE(0x105118, "aiIsGoodWeaponChoice__7Vehiclei", calls, none)
     uint32_t vehicleSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &weaponWeight = f[0]; // f0, role 1
+    uint32_t &rangeMax = f[0]; // f0, role 3
+    uint32_t &yawAllowed = f[1]; // f1, role 4
+    uint32_t &absYaw = f[1]; // f1, role 8
+    uint32_t &rearYawLimit = f[2]; // f2, role 3
     const auto finish = [&] {
         call.move(v0, s2);
         call.close64(0x50, {{ra, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}});
@@ -2276,7 +2287,7 @@ TMB_ROUTINE(0x105118, "aiIsGoodWeaponChoice__7Vehiclei", calls, none)
                 const uint32_t weaponOffset = static_cast<uint32_t>(weapon) << 2;
                 const uint32_t ai2 = as<Vehicle>(static_cast<uint32_t>(vehicle))->ai;
                 const uint32_t aiRecord = ai2 + weaponOffset;
-                f[0] = as<AiRecord>(aiRecord - 0x4)->fwdWeaponWeight[1];
+                weaponWeight = as<AiRecord>(aiRecord - 0x4)->fwdWeaponWeight[1];
                 const uint64_t vehicleArg = vehicle;
                 vehicleSaved = static_cast<uint32_t>(vehicleArg);
                 const uint64_t weaponArg = weapon;
@@ -2286,7 +2297,7 @@ TMB_ROUTINE(0x105118, "aiIsGoodWeaponChoice__7Vehiclei", calls, none)
                 call.leave64(s1, weaponArg);
             }
         }
-        bozo::fcompare(ctx, bozo::ps2f::eq(f[0], 0u));
+        bozo::fcompare(ctx, bozo::ps2f::eq(weaponWeight, 0u));
         call.leave(s2, 0);
         if (bozo::fcond(ctx))
             return finish();
@@ -2304,16 +2315,16 @@ TMB_ROUTINE(0x105118, "aiIsGoodWeaponChoice__7Vehiclei", calls, none)
         targetDistance = as<AiRecord>(ai)->targetDistance;
         f[1] = targetDistance;
         bozo::fcompare(ctx, bozo::ps2f::lt(targetDistance, minRange));
-        f[0] = as<VehicleAiIsGoodWeaponChoiceFrame>(frame)->maxRange;
+        rangeMax = as<VehicleAiIsGoodWeaponChoiceFrame>(frame)->maxRange;
         if (!bozo::fcond(ctx))
             return finish();
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-        f[1] = as<VehicleAiIsGoodWeaponChoiceFrame>(frame)->maxYaw;
+        bozo::fcompare(ctx, bozo::ps2f::lt(rangeMax, f[1]));
+        yawAllowed = as<VehicleAiIsGoodWeaponChoiceFrame>(frame)->maxYaw;
         if (!bozo::fcond(ctx))
             return finish();
         absTargetYaw = as<AiRecord>(ai)->targetYaw & 0x7fffffffu;
         f[0] = absTargetYaw;
-        bozo::fcompare(ctx, bozo::ps2f::lt(absTargetYaw, f[1]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(absTargetYaw, yawAllowed));
         maxPitch = as<VehicleAiIsGoodWeaponChoiceFrame>(frame)->maxPitch;
         f[1] = maxPitch;
         if (bozo::fcond(ctx))
@@ -2332,7 +2343,7 @@ TMB_ROUTINE(0x105118, "aiIsGoodWeaponChoice__7Vehiclei", calls, none)
     }
     // kRearChecked
     const bool ok = call.reg64(v0) != 0;
-    f[2] = as<VehicleAiIsGoodWeaponChoiceFrame>(frame)->maxYaw;
+    rearYawLimit = as<VehicleAiIsGoodWeaponChoiceFrame>(frame)->maxYaw;
     if (!ok)
         return finish();
     const uint32_t ai = as<Vehicle>(vehicleSaved)->ai;
@@ -2340,10 +2351,10 @@ TMB_ROUTINE(0x105118, "aiIsGoodWeaponChoice__7Vehiclei", calls, none)
     call.leave(v0, ai);
     f[1] = as<AiRecord>(ai)->targetYaw;
     pi = kPi;
-    f[1] &= 0x7fffffffu;
-    difference = bozo::fsub(ctx, pi, f[2]);
+    absYaw &= 0x7fffffffu;
+    difference = bozo::fsub(ctx, pi, rearYawLimit);
     f[0] = difference;
-    bozo::fcompare(ctx, bozo::ps2f::lt(difference, f[1]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(difference, absYaw));
     if (bozo::fcond(ctx))
         call.leave(s2, 1);
     finish();
@@ -2379,6 +2390,7 @@ TMB_ROUTINE(0x1031e0, "aiPerformTStop__7Vehicle", calls, none)
     };
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &brakeDecel = f[0]; // f0, role 2
     uint32_t &turnAngle = f[12]; // f12
     call.move(a1, a0);
     const uint32_t self = call.reg(a1);
@@ -2459,7 +2471,7 @@ TMB_ROUTINE(0x1031e0, "aiPerformTStop__7Vehicle", calls, none)
                     brakeBase = as<Vehicle>(self)->brakeBase;
                     const uint32_t threeQuartersConst = kThreeQuarters;
                     f[2] = kThreeQuarters;
-                    f[0] = bozo::fmul(ctx, brakeBase, brakeScale);
+                    brakeDecel = bozo::fmul(ctx, brakeBase, brakeScale);
                     const uint32_t halfConst = kHalf;
                     f[3] = kHalf;
                     call.leave(at, halfConst);
@@ -2468,7 +2480,7 @@ TMB_ROUTINE(0x1031e0, "aiPerformTStop__7Vehicle", calls, none)
                 // type: driver Driver
                 call.leave(v1, driver);
                 {
-                    const uint32_t product = bozo::fmul(ctx, f[0], f[2]);
+                    const uint32_t product = bozo::fmul(ctx, brakeDecel, f[2]);
                     const uint32_t distToTarget = as<Driver>(driver)->distToTarget;
                     const uint32_t quotient = bozo::fdiv(ctx, speed, product);
                     const uint32_t product2 = bozo::fmul(ctx, quotient, speed);
@@ -2703,6 +2715,7 @@ TMB_ROUTINE(0x1053c0, "aiPickForwardWeapon__7Vehicle", calls, none)
     uint32_t vehicle = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &weaponWeight = f[0]; // f0, role 2
     const auto finish = [&] { call.close64(0x50, {{ra, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}}); };
     uint32_t from = call.from;
     if (from == 0)
@@ -2746,10 +2759,10 @@ TMB_ROUTINE(0x1053c0, "aiPickForwardWeapon__7Vehicle", calls, none)
                 f[1] = 0;
                 const uint32_t weaponOffset = candidateWeapon << 2;
                 const uint32_t aiRecord = aiRec + weaponOffset;
-                f[0] = as<AiRecord>(aiRecord - 0x4)->fwdWeaponWeight[1];
+                weaponWeight = as<AiRecord>(aiRecord - 0x4)->fwdWeaponWeight[1];
                 call.leave(v0, aiRecord);
             }
-            bozo::fcompare(ctx, bozo::ps2f::eq(f[0], 0u));
+            bozo::fcompare(ctx, bozo::ps2f::eq(weaponWeight, 0u));
             call.move(a0, s1);
             if (!bozo::fcond(ctx))
             {
@@ -2862,6 +2875,7 @@ TMB_ROUTINE(0x103f88, "aiNeedThisPickup__7VehicleP3_cs", calls, none)
     const RegVar pickup{call, s2}; // s2, role 1
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &weaponWeight = f[1]; // f1, role 5
     uint32_t &threshold = f[0]; // f0
     const auto finish = [&] { call.close64(0x50, {{ra, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}}); };
     const auto yes = [&] {
@@ -2974,15 +2988,15 @@ TMB_ROUTINE(0x103f88, "aiNeedThisPickup__7VehicleP3_cs", calls, none)
             const uint32_t ai = as<Vehicle>(self)->ai;
             threshold = kHigh;
             const uint32_t aiRecord = ai + typeOffset;
-            f[1] = as<AiRecord>(aiRecord)->fwdWeaponWeight[0];
+            weaponWeight = as<AiRecord>(aiRecord)->fwdWeaponWeight[0];
             call.leave(v0, aiRecord);
         }
-        bozo::fcompare(ctx, bozo::ps2f::lt(threshold, f[1]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(threshold, weaponWeight));
         if (bozo::fcond(ctx))
             return yes();
         low = kLow;
         threshold = low;
-        bozo::fcompare(ctx, bozo::ps2f::lt(low, f[1]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(low, weaponWeight));
         call.leave(a0, 0);
         if (!bozo::fcond(ctx))
             return answer();
@@ -3031,6 +3045,8 @@ TMB_ROUTINE(0x106010, "aiIsPlayerLookingAtAIEnoughForAIToShoot__7Vehicle", calls
     const RegVar thisVehicle{call, s0}; // s0
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &lowestHealthRatio = f[0]; // f0, role 2
+    uint32_t &angleRoll = f[0]; // f0, role 3
     uint32_t &allowedAngle = f[2]; // f2
     const auto finish = [&] { call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}}); };
     const auto answer = [&] {
@@ -3112,11 +3128,11 @@ TMB_ROUTINE(0x106010, "aiIsPlayerLookingAtAIEnoughForAIToShoot__7Vehicle", calls
                     {
                         f[1] = kCrowd;
                         const uint32_t healthRatioBase = game2 + 0x1b0000u;
-                        f[0] = fieldAt<&TheGame::lowestPlayerHealthRatio>(healthRatioBase + 0x3d84);
+                        lowestHealthRatio = fieldAt<&TheGame::lowestPlayerHealthRatio>(healthRatioBase + 0x3d84);
                         call.leave(v0, healthRatioBase);
                         call.leave(v1, 0x1b0000);
                     }
-                    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+                    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], lowestHealthRatio));
                     if (!bozo::fcond(ctx))
                     {
                         shieldUp = static_cast<uint32_t>(static_cast<int32_t>(as<Vehicle>(target)->shieldUp));
@@ -3154,7 +3170,7 @@ TMB_ROUTINE(0x106010, "aiIsPlayerLookingAtAIEnoughForAIToShoot__7Vehicle", calls
         call.leave(a2, ai);
         aggression2 = as<AiRecord>(ai)->aggression;
         f[1] = aggression2;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], aggression2));
+        bozo::fcompare(ctx, bozo::ps2f::lt(angleRoll, aggression2));
         angle = bozo::fcond(ctx) ? Angle::pi : Angle::scaled;
     }
     const uint32_t self = thisVehicle;
@@ -3396,6 +3412,9 @@ TMB_ROUTINE(0x102c68, "aiDriveToAttackRange__7Vehicle", calls, none)
     const RegVar thisVehicle{call, s0}; // s0
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &absAngle = f[0]; // f0, role 4
+    uint32_t &weaponReach = f[1]; // f1, role 4
+    uint32_t &rangeWanted = f[2]; // f2, role 4
     uint32_t &rangeExcess = f[20]; // f20
     const auto finish = [&] {
         f[20] = as<VehicleAiDriveToAttackRangeFrame>(call.sp())->savedF20;
@@ -3462,8 +3481,8 @@ TMB_ROUTINE(0x102c68, "aiDriveToAttackRange__7Vehicle", calls, none)
         {
             sixthPi = kSixthPi;
             f[1] = sixthPi;
-            f[0] &= 0x7fffffffu;
-            bozo::fcompare(ctx, bozo::ps2f::lt(f[0], sixthPi));
+            absAngle &= 0x7fffffffu;
+            bozo::fcompare(ctx, bozo::ps2f::lt(absAngle, sixthPi));
             call.leave(v0, 1);
             if (bozo::fcond(ctx))
                 return press(0x588);
@@ -3494,17 +3513,17 @@ TMB_ROUTINE(0x102c68, "aiDriveToAttackRange__7Vehicle", calls, none)
                 const uint32_t aiRecord = chosenWeapon << 2;
                 const uint32_t aiRecord2 = ai + aiRecord;
                 // type: aiRecord2 AiRecord
-                f[1] = as<AiRecord>(aiRecord2)->weapon0MinRange;
+                weaponReach = as<AiRecord>(aiRecord2)->weapon0MinRange;
                 call.leave(at, seventyConst);
                 call.leave(v0, aiRecord2);
             }
-            bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[1]));
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[2], weaponReach));
             call.leave(v0, as<Vehicle>(self)->driver);
             if (bozo::fcond(ctx))
             {
                 call.leave(at, kForty);
                 f[0] = kForty;
-                f[2] = bozo::fadd(ctx, f[1], f[0]);
+                rangeWanted = bozo::fadd(ctx, weaponReach, f[0]);
             }
         }
         {
@@ -3519,7 +3538,7 @@ TMB_ROUTINE(0x102c68, "aiDriveToAttackRange__7Vehicle", calls, none)
             product2 = bozo::fmul(ctx, speedRatio, stoppingDist);
             const uint32_t targetVehicle = as<Driver>(driver)->targetVehicle;
             const uint32_t out = targetVehicle + 0x1e0;
-            sum2 = bozo::fadd(ctx, f[2], product2);
+            sum2 = bozo::fadd(ctx, rangeWanted, product2);
             f[0] = sum2;
             rangeExcess = bozo::fsub(ctx, targetDistance, sum2);
             call.leave(a0, vector);
@@ -3573,6 +3592,8 @@ TMB_ROUTINE(0x106370, "aiFireRearWeapon__7Vehicle", calls, none)
     uint32_t thisVehicle = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &quarterDist = f[0]; // f0, role 6
+    uint32_t &targetSpeed = f[1]; // f1, role 3
     uint32_t &targetDist = f[2]; // f2
     bool fused = call.from == kMeasured;
     if (call.from == 0)
@@ -3675,23 +3696,23 @@ TMB_ROUTINE(0x106370, "aiFireRearWeapon__7Vehicle", calls, none)
             f[0] = 0;
             const uint32_t vehicle = as<Driver>(driver2)->targetVehicle;
             // type: vehicle Vehicle
-            f[1] = as<Vehicle>(vehicle)->absSpeed;
+            targetSpeed = as<Vehicle>(vehicle)->absSpeed;
             call.leave(v0, vehicle);
             call.leave(v1, driver2);
         }
-        bozo::fcompare(ctx, bozo::ps2f::eq(f[1], 0u));
+        bozo::fcompare(ctx, bozo::ps2f::eq(targetSpeed, 0u));
         call.leave(a2, as<Vehicle>(self)->ai);
         // type: a2 AiRecord
         if (!bozo::fcond(ctx))
-            f[0] = bozo::fdiv(ctx, targetDist, f[1]);
+            f[0] = bozo::fdiv(ctx, targetDist, targetSpeed);
         else
         {
             call.leave(at, kQuarter);
             f[0] = kQuarter;
-            f[0] = bozo::fmul(ctx, targetDist, f[0]);
+            quarterDist = bozo::fmul(ctx, targetDist, f[0]);
         }
         // type: a2 AiRecord
-        rearFuse = bozo::ps2f::toInt(f[0]);
+        rearFuse = bozo::ps2f::toInt(quarterDist);
         f[1] = rearFuse;
         as<AiRecord>(call.reg(a2))->rearFuse = rearFuse;
     }
@@ -3751,6 +3772,7 @@ TMB_ROUTINE(0x107cf8, "aiCheckShadowDetonation__7Vehicle", calls, none)
     uint32_t vehicle = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &distFromCar = f[0]; // f0, role 1
     uint32_t &projDistance = f[2]; // f2
     const auto finish = [&] {
         f[20] = as<VehicleAiCheckShadowDetonationFrame>(call.sp())->savedF20;
@@ -3803,7 +3825,7 @@ TMB_ROUTINE(0x107cf8, "aiCheckShadowDetonation__7Vehicle", calls, none)
             const uint32_t half = kHalf;
             const uint32_t sHADOW_RANGE = sdata->SHADOW_RANGE;
             const uint32_t product = bozo::fmul(ctx, sHADOW_RANGE, half);
-            bozo::fcompare(ctx, bozo::ps2f::lt(product, f[0]));
+            bozo::fcompare(ctx, bozo::ps2f::lt(product, distFromCar));
             f[1] = product;
             f[20] = half;
         }
@@ -3954,6 +3976,8 @@ TMB_ROUTINE(0x104468, "aiToPlayerLOSCheck__7Vehicle", calls, none)
     uint32_t vehicle = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &absAngle = f[0]; // f0, role 8
+    uint32_t &angleLimit = f[1]; // f1, role 6
     uint32_t &losLift = f[20]; // f20
     const auto finish = [&] {
         f[20] = as<VehicleAiToPlayerLOSCheckFrame>(call.sp())->savedF20;
@@ -4082,9 +4106,9 @@ TMB_ROUTINE(0x104468, "aiToPlayerLOSCheck__7Vehicle", calls, none)
     // Within a limit: the flag (v0) stored, and its partner set with it.
     const auto within = [&](uint32_t angle, uint32_t limit, uint32_t flag, uint32_t partner) {
         f[0] = call.read<uint32_t>(ai + angle);
-        f[1] = call.read<uint32_t>(limit);
-        f[0] &= 0x7fffffffu;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        angleLimit = call.read<uint32_t>(limit);
+        absAngle &= 0x7fffffffu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(absAngle, angleLimit));
         call.leave(v0, bozo::fcond(ctx) ? 1 : 0);
         call.write<uint32_t>(ai + flag, call.reg(v0));
         if (call.reg64(v0) != 0)
@@ -4129,6 +4153,7 @@ TMB_ROUTINE(0x105e88, "aiCheckForGoodRearShot__7Vehicleff", calls, none)
     const RegVar thisVehicle{call, s0}; // s0, role 1
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &absOffsetX = f[0]; // f0, role 5
     uint32_t &rearAngle = f[2]; // f2
     const auto finish = [&] {
         f[21] = as<VehicleAiCheckForGoodRearShotFrame>(call.sp())->savedF21;
@@ -4196,8 +4221,8 @@ TMB_ROUTINE(0x105e88, "aiCheckForGoodRearShot__7Vehicleff", calls, none)
         f[0] = as<VehicleAiCheckForGoodRearShotFrame>(call.sp())->targetOffsetX;
         call.leave(at, kOneAndHalf);
         f[1] = kOneAndHalf;
-        f[0] &= 0x7fffffffu;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        absOffsetX &= 0x7fffffffu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(absOffsetX, f[1]));
         if (bozo::fcond(ctx))
             call.leave(s1, 0);
     }
@@ -4518,6 +4543,7 @@ TMB_ROUTINE(0x1054d8, "aiPickRearWeapon__7Vehicle", calls, none)
     uint32_t vehicle = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &rearWeight = f[0]; // f0, role 2
     const auto finish = [&] { call.close64(0x50, {{ra, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}}); };
     uint32_t from = call.from;
     if (from == 0)
@@ -4561,10 +4587,10 @@ TMB_ROUTINE(0x1054d8, "aiPickRearWeapon__7Vehicle", calls, none)
                 f[1] = 0;
                 const uint32_t weaponOffset = candidateWeapon << 2;
                 const uint32_t aiRecord = aiRec + weaponOffset;
-                f[0] = as<AiRecord>(aiRecord)->rearWeaponWeight[0];
+                rearWeight = as<AiRecord>(aiRecord)->rearWeaponWeight[0];
                 call.leave(v0, aiRecord);
             }
-            bozo::fcompare(ctx, bozo::ps2f::eq(f[0], 0u));
+            bozo::fcompare(ctx, bozo::ps2f::eq(rearWeight, 0u));
             call.move(a0, s1);
             if (!bozo::fcond(ctx))
             {
@@ -4723,6 +4749,8 @@ TMB_ROUTINE(0x106dc0, "aiUpdateSnipeMode__7Vehicle", calls, none)
     const RegVar thisVehicle{call, s0}; // s0
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &absTargetYaw = f[0]; // f0, role 4
+    uint32_t &aiConfidence = f[1]; // f1, role 1
     switch (call.from)
     {
     case 0:
@@ -4746,7 +4774,7 @@ TMB_ROUTINE(0x106dc0, "aiUpdateSnipeMode__7Vehicle", calls, none)
         const uint64_t vehicle = call.reg64(a0);
         ai = as<Vehicle>(static_cast<uint32_t>(vehicle))->ai;
         frameTime = as<Vehicle>(static_cast<uint32_t>(vehicle))->frameTime;
-        f[1] = as<AiRecord>(ai)->confidence;
+        aiConfidence = as<AiRecord>(ai)->confidence;
         sniperModeTime = as<AiRecord>(ai)->sniperModeTime;
         call.leave(at, 0x3f800000);
         call.leave(v0, sniperModeTime);
@@ -4755,14 +4783,14 @@ TMB_ROUTINE(0x106dc0, "aiUpdateSnipeMode__7Vehicle", calls, none)
         snipeAiRecord = ai;
         thisVehicle.setFull(vehicle);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], 0x3f800000u));
+    bozo::fcompare(ctx, bozo::ps2f::lt(aiConfidence, 0x3f800000u));
     call.leave(v0, sniperModeTime + frameTime);
     as<AiRecord>(ai)->sniperModeTime = call.reg(v0);
     if (bozo::fcond(ctx))
     {
         {
             const uint32_t c9_25926eminus05 = 0x38c22e45u; // 9.25926e-05f
-            const uint32_t sum = bozo::fadd(ctx, f[1], c9_25926eminus05);
+            const uint32_t sum = bozo::fadd(ctx, aiConfidence, c9_25926eminus05);
             as<AiRecord>(ai)->confidence = sum;
             f[0] = sum;
         }
@@ -4837,8 +4865,8 @@ driverRead:
         targetYaw = as<AiRecord>(snipeAiRecord)->targetYaw;
         c0_785398 = 0x3f490fdbu; // 0.785398f
         f[1] = c0_785398;
-        f[0] = targetYaw & 0x7FFFFFFFu;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], c0_785398));
+        absTargetYaw = targetYaw & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(absTargetYaw, c0_785398));
         if (!bozo::fcond(ctx))
             goto flee;
         if (call.callGuest(8, kAiPerformBeadOnHuntCs, kBeaded, {argIn64(a0, thisVehicle.full())})) return;
@@ -4944,6 +4972,7 @@ TMB_ROUTINE(0x107500, "aiUpdatePickupGameMode__7Vehicle", calls, none)
     uint32_t self = thisVehicle; // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &toleranceRoll = f[0]; // f0, role 12
     uint32_t &heldWorth = f[4]; // f4
     switch (call.from)
     {
@@ -5150,7 +5179,7 @@ rolled:
     ai4 = as<Vehicle>(self)->ai;
     call.leave(v0, ai4);
     // type: v0 AiRecord
-    damageTolerance2 = bozo::fmul(ctx, health4, f[0]);
+    damageTolerance2 = bozo::fmul(ctx, health4, toleranceRoll);
     f[1] = damageTolerance2;
     as<AiRecord>(ai4)->damageTolerance = damageTolerance2;
 done:
@@ -5191,6 +5220,7 @@ TMB_ROUTINE(0x1000c0, "aiInit__7Vehicle", calls, none)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &mostHealth = f[0]; // f0, role 4,5
     const auto finish = [&] { call.close64(0x20, {{s0, 0}, {ra, 0x10}}); };
     switch (call.from)
     {
@@ -5264,7 +5294,7 @@ lastStand:
     {
         const uint32_t difficultyBase = call.reg(a1) + 0x1a8000u;
         difficulty = fieldAt<&TheGame::difficulty>(difficultyBase + 0x6654);
-        f[0] = as<Vehicle>(self)->maxHealth;
+        mostHealth = as<Vehicle>(self)->maxHealth;
         call.leave(v0, difficultyBase);
         call.leave(v1, difficulty);
         call.leave(a0, 2);
@@ -5282,10 +5312,10 @@ lastStand:
             goto driver;
         call.leave(at, 0x3fa00000); // 1.25f
         {
-            const uint32_t product2 = bozo::fmul(ctx, f[0], 0x3fa00000u);
+            const uint32_t product2 = bozo::fmul(ctx, mostHealth, 0x3fa00000u);
             as<Vehicle>(self)->maxHealth = product2;
             const uint32_t maxHealth2 = as<Vehicle>(self)->maxHealth;
-            f[0] = maxHealth2;
+            mostHealth = maxHealth2;
             f[1] = 0x3fa00000u;
         }
     }
@@ -5293,7 +5323,7 @@ driver:
     {
         const uint32_t driver2 = as<Vehicle>(self)->driver;
         const uint32_t attractorPoints = call.reg(a1) + 0x155290u;
-        as<Vehicle>(self)->health = f[0];
+        as<Vehicle>(self)->health = mostHealth;
         const uint64_t vehicle2 = thisVehicle.full();
         as<Driver>(driver2)->lineSteerAngle = 0;
         as<Driver>(driver2)->attractorPoints = attractorPoints;
@@ -5388,6 +5418,7 @@ TMB_ROUTINE(0x1066d8, "aiCheckMachineGuns__7Vehicle", leaf, none)
     const RegVar aiBlock{call, a1}; // a1
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &absYawFromTarget = f[0]; // f0, role 1
     uint32_t &range = f[2]; // f2
     uint32_t &angle = f[3]; // f3
     {
@@ -5404,10 +5435,10 @@ TMB_ROUTINE(0x1066d8, "aiCheckMachineGuns__7Vehicle", leaf, none)
     targetYawFromTarget = as<AiRecord>(aiBlock)->targetYawFromTarget;
     c2_26893 = 0x4011361eu; // 2.26893f
     range = c2_26893;
-    f[0] = targetYawFromTarget & 0x7FFFFFFFu;
+    absYawFromTarget = targetYawFromTarget & 0x7FFFFFFFu;
     targetYaw = as<AiRecord>(aiBlock)->targetYaw;
     f[1] = targetYaw;
-    bozo::fcompare(ctx, bozo::ps2f::lt(c2_26893, f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(c2_26893, absYawFromTarget));
     angle = targetYaw & 0x7FFFFFFFu;
     if (bozo::fcond(ctx))
     {
@@ -5592,6 +5623,9 @@ TMB_ROUTINE(0x103dd0, "aiCheckForPickup__7Vehicle", calls, none)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &pickupDist = f[0]; // f0, role 7
+    uint32_t &pickupHeading = f[0]; // f0, role 8
+    uint32_t &absAngleOff = f[0]; // f0, role 10
     const auto finish = [&] { call.close64(0x60, {{s2, 0x40}, {s0, 0x20}, {ra, 0x50}, {s1, 0x30}}); };
     switch (call.from)
     {
@@ -5727,7 +5761,7 @@ needed:
         call.leave(v0, driver4);
         distToTarget = as<Driver>(driver4)->distToTarget;
         f[1] = distToTarget;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], distToTarget));
+        bozo::fcompare(ctx, bozo::ps2f::lt(pickupDist, distToTarget));
         f[12] = as<VehicleAiCheckForPickupFrame>(call.sp())->pointX;
         if (!bozo::fcond(ctx))
             goto notTaken;
@@ -5740,7 +5774,7 @@ needed:
             const uint32_t angle = call.sp() + offsetof(VehicleAiCheckForPickupFrame, angleOff);
             {
                 const uint32_t yaw = as<HierCsPool>(hierCsPool)->yaw;
-                const uint32_t difference = bozo::fsub(ctx, yaw, f[0]);
+                const uint32_t difference = bozo::fsub(ctx, yaw, pickupHeading);
                 as<VehicleAiCheckForPickupFrame>(call.sp())->angleOff = difference;
                 f[1] = difference;
             }
@@ -5751,8 +5785,8 @@ needed:
         angleOff2 = as<VehicleAiCheckForPickupFrame>(call.sp())->angleOff;
         c0_523599 = 0x3f060a92u; // 0.523599f
         f[1] = c0_523599;
-        f[0] = angleOff2 & 0x7FFFFFFFu;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], c0_523599));
+        absAngleOff = angleOff2 & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(absAngleOff, c0_523599));
         if (!bozo::fcond(ctx))
         {
             call.leave(a2, as<Vehicle>(self)->ai);
@@ -5838,6 +5872,7 @@ TMB_ROUTINE(0x1080c0, "aiCheckSpecialWeaponFiring__7Vehicle", calls, none)
     uint32_t vehicleSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &absYawOff = f[0]; // f0, role 4
     uint32_t &yawLimit = f[1]; // f1
     uint32_t &absYaw = f[2]; // f2
     switch (call.from)
@@ -5939,8 +5974,8 @@ kind20:
     // type: a1 AiRecord
     weaponYawLimit2 = as<AiRecord>(aiRec)->weaponYawLimit[1];
     yawLimit = weaponYawLimit2;
-    f[0] = f[0] & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], weaponYawLimit2));
+    absYawOff = f[0] & 0x7FFFFFFFu;
+    bozo::fcompare(ctx, bozo::ps2f::lt(absYawOff, weaponYawLimit2));
     if (!bozo::fcond(ctx))
     {
         call.leave(v0, as<Vehicle>(vehicleSaved)->padButtonsByte3);
@@ -6107,6 +6142,7 @@ TMB_ROUTINE(0x1076c8, "aiSeekPointAndStop__7Vehicle", calls, none)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &driverDist = f[12]; // f12, role 8
     switch (call.from)
     {
     case 0:
@@ -6256,11 +6292,11 @@ TMB_ROUTINE(0x1076c8, "aiSeekPointAndStop__7Vehicle", calls, none)
         call.jumpGuest(kAiPerformTStop);
         return;
     }
-    f[12] = as<Driver>(call.reg(a1))->distToTarget;
+    driverDist = as<Driver>(call.reg(a1))->distToTarget;
 approachRead:
     call.leave(at, 0x41200000); // 10.0f
     f[0] = 0x41200000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[12], 0x41200000u));
+    bozo::fcompare(ctx, bozo::ps2f::lt(driverDist, 0x41200000u));
     as<Driver>(call.reg(a1))->desiredSpeed = 0;
     if (bozo::fcond(ctx))
     {
@@ -6384,6 +6420,8 @@ TMB_ROUTINE(0x1059b8, "aiLineUpShot__7Vehicle", calls, none)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &yawLimit = f[0]; // f0, role 16
+    uint32_t &maxRange = f[0]; // f0, role 18
     uint32_t &absPitchOff = f[13]; // f13
     switch (call.from)
     {
@@ -6587,12 +6625,12 @@ inSights:
         pitchOff3 = targetPitch2 & 0x7FFFFFFFu;
         absPitchOff = pitchOff3;
         as<VehicleAiLineUpShotFrame>(call.sp())->pitchOff = pitchOff3;
-        f[0] = as<AiRecord>(aiRecord2 - 0x4)->weaponYawLimit[1];
+        yawLimit = as<AiRecord>(aiRecord2 - 0x4)->weaponYawLimit[1];
         call.leave(v0, chosenWeapon);
         call.leave(v1, aiRecord2);
         call.leave(a0, weaponOffset);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(yawOff3, f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(yawOff3, yawLimit));
     call.move(v0, v1);
     if (!bozo::fcond(ctx))
         goto gaveUp;
@@ -6608,8 +6646,8 @@ inSights:
     }
     targetDistance = as<AiRecord>(aiRec)->targetDistance;
     f[1] = targetDistance;
-    f[0] = std::bit_cast<uint32_t>(as<AiRecord>(call.reg(v0) - 0x4)->weapon1MaxRange);
-    bozo::fcompare(ctx, bozo::ps2f::lt(targetDistance, f[0]));
+    maxRange = std::bit_cast<uint32_t>(as<AiRecord>(call.reg(v0) - 0x4)->weapon1MaxRange);
+    bozo::fcompare(ctx, bozo::ps2f::lt(targetDistance, maxRange));
     if (!bozo::fcond(ctx))
     {
         call.leave64(s0, as<VehicleAiLineUpShotFrame>(call.sp())->savedS0);
@@ -6705,6 +6743,10 @@ TMB_ROUTINE(0x107e88, "aiCheckSkillAttack__7Vehicle", calls, none)
     uint32_t vehicle2Saved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &carSpeed = f[0]; // f0, role 2
+    uint32_t &targetDist = f[0]; // f0, role 3
+    uint32_t &absYawFromTarget = f[0]; // f0, role 5
+    uint32_t &skillDist = f[0]; // f0, role 6
     switch (call.from)
     {
     case 0:
@@ -6838,19 +6880,19 @@ skill11:
         const uint32_t vehicle = as<Driver>(driver)->targetVehicle;
         // type: vehicle Vehicle
         f[2] = 0x428c0000u;
-        f[0] = as<Vehicle>(vehicle)->absSpeed;
+        carSpeed = as<Vehicle>(vehicle)->absSpeed;
         call.leave(at, 0x428c0000);
         call.leave(v0, driver);
         call.leave(v1, vehicle);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(0x3f800000u, f[0]));
-    f[0] = as<AiRecord>(aiRec)->targetDistance;
+    bozo::fcompare(ctx, bozo::ps2f::lt(0x3f800000u, carSpeed));
+    targetDist = as<AiRecord>(aiRec)->targetDistance;
     if (bozo::fcond(ctx))
     {
         call.leave(at, 0x43480000); // 200.0f
         f[2] = 0x43480000u;
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[2]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(targetDist, f[2]));
     if (bozo::fcond(ctx))
     {
         targetYawFromTarget = as<AiRecord>(aiRec)->targetYawFromTarget;
@@ -6863,8 +6905,8 @@ skill11:
     targetYawFromTarget2 = as<AiRecord>(aiRec)->targetYawFromTarget;
     c0_349066 = 0x3eb2b8c3u; // 0.349066f
     f[1] = c0_349066;
-    f[0] = targetYawFromTarget2 & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(c0_349066, f[0]));
+    absYawFromTarget = targetYawFromTarget2 & 0x7FFFFFFFu;
+    bozo::fcompare(ctx, bozo::ps2f::lt(c0_349066, absYawFromTarget));
      goto judge;
 skill12:
     satellitesOut = as<Vehicle>(vehicle2Saved)->satellitesOut;
@@ -6896,7 +6938,7 @@ skill12:
 measured:
     call.leave(at, 0x42820000); // 65.0f
     f[1] = 0x42820000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0x42820000u));
+    bozo::fcompare(ctx, bozo::ps2f::lt(skillDist, 0x42820000u));
     if (!bozo::fcond(ctx))
         goto fire;
     f[12] = 0;
@@ -7319,6 +7361,9 @@ TMB_ROUTINE(0x1064b8, "aiDelayAfterFireWeapon__7Vehicle", calls, none)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &absYawFromTarget = f[0]; // f0, role 12
+    uint32_t &lowestHealthRatio = f[1]; // f1, role 6
+    uint32_t &capScale = f[1]; // f1, role 10
     uint32_t &fireDelay = f[2]; // f2
     const auto finish = [&] { call.close64(0x20, {{s0, 0}, {ra, 0x10}}); };
     switch (call.from)
@@ -7425,11 +7470,11 @@ delay:
         const uint32_t healthRatioBase = game + 0x1b0000u;
         afterFireDelay = as<AiRecord>(call.reg(a0))->afterFireDelay;
         fireDelay = bozo::ps2f::fromInt(afterFireDelay);
-        f[1] = fieldAt<&TheGame::lowestPlayerHealthRatio>(healthRatioBase + 0x3d84);
+        lowestHealthRatio = fieldAt<&TheGame::lowestPlayerHealthRatio>(healthRatioBase + 0x3d84);
         call.leave(v0, healthRatioBase);
         call.leave(a1, game);
     }
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], 0u));
+    bozo::fcompare(ctx, bozo::ps2f::eq(lowestHealthRatio, 0u));
     if (bozo::fcond(ctx))
         goto compare;
     {
@@ -7438,7 +7483,7 @@ delay:
         f[0] = product2;
         const uint32_t difficultyBase = call.reg(a1) + 0x1a8000u;
         difficulty = fieldAt<&TheGame::difficulty>(difficultyBase + 0x6654);
-        fireDelay = bozo::fdiv(ctx, product2, f[1]);
+        fireDelay = bozo::fdiv(ctx, product2, lowestHealthRatio);
         call.leave(v0, difficultyBase);
         call.leave(v1, difficulty);
     }
@@ -7479,12 +7524,12 @@ capCount:
     {
         call.leave(at, 0x3e800000); // 0.25f
         f[0] = 0x3e800000u;
-        f[1] = bozo::fmul(ctx, f[1], 0x3e800000u);
+        capScale = bozo::fmul(ctx, f[1], 0x3e800000u);
     }
     {
         const uint32_t afterFireDelay2 = as<AiRecord>(call.reg(a0))->afterFireDelay;
         const uint32_t asFloat = bozo::ps2f::fromInt(afterFireDelay2);
-        const uint32_t product = bozo::fmul(ctx, asFloat, f[1]);
+        const uint32_t product = bozo::fmul(ctx, asFloat, capScale);
         bozo::fcompare(ctx, bozo::ps2f::lt(product, fireDelay));
         f[0] = product;
     }
@@ -7524,8 +7569,8 @@ compare:
         c1_5708 = 0x3fc90fdbu; // 1.5708f
         f[1] = c1_5708;
         targetYawFromTarget = as<AiRecord>(ai2)->targetYawFromTarget;
-        f[0] = targetYawFromTarget & 0x7FFFFFFFu;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], c1_5708));
+        absYawFromTarget = targetYawFromTarget & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(absYawFromTarget, c1_5708));
         if (!bozo::fcond(ctx))
         {
             call.leave64(s0, as<VehicleAiDelayAfterFireWeaponFrame>(call.sp())->savedS0);
@@ -7591,6 +7636,9 @@ TMB_ROUTINE(0x106168, "aiFireWeapon__7Vehicle", calls, none)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &weaponRange = f[0]; // f0, role 2
+    uint32_t &measuredDist = f[0]; // f0, role 6
+    uint32_t &targetDist = f[1]; // f1, role 2
     const auto finish = [&] { call.close64(0x20, {{s0, 0}, {ra, 0x10}}); };
     switch (call.from)
     {
@@ -7680,14 +7728,14 @@ aimStateRead:
 aimed:
     {
         const uint32_t chosenWeapon = as<AiRecord>(call.reg(a0))->chosenWeapon;
-        f[1] = as<AiRecord>(call.reg(a0))->targetDistance;
+        targetDist = as<AiRecord>(call.reg(a0))->targetDistance;
         const uint32_t aiRecord = chosenWeapon << 2;
         const uint32_t aiRecord2 = call.reg(a0) + aiRecord;
         // type: aiRecord2 AiRecord
-        f[0] = as<AiRecord>(aiRecord2)->weapon0MinRange;
+        weaponRange = as<AiRecord>(aiRecord2)->weapon0MinRange;
         call.leave(v0, aiRecord2);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(targetDist, weaponRange));
     call.leave(a0, 0);
     if (bozo::fcond(ctx))
     {
@@ -7799,7 +7847,7 @@ measured:
     ai5 = as<Vehicle>(self)->ai;
     call.leave(v0, ai5);
     // type: v0 AiRecord
-    as<AiRecord>(ai5)->shotTargetDist = f[0];
+    as<AiRecord>(ai5)->shotTargetDist = measuredDist;
     goto count;
 otherWeapon:
     {
@@ -7900,6 +7948,9 @@ TMB_ROUTINE(0x102e28, "aiCheckSpeed__7Vehiclef", calls, none)
     uint32_t vehicleSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &stopDist = f[0]; // f0, role 5
+    uint32_t &pointSpeed = f[1]; // f1, role 1
+    uint32_t &driverLimit = f[1]; // f1, role 7,8
     uint32_t &carSpeed = f[3]; // f3
     uint32_t &askedSpeed = f[20]; // f20
     switch (call.from)
@@ -7919,21 +7970,21 @@ TMB_ROUTINE(0x102e28, "aiCheckSpeed__7Vehiclef", calls, none)
         as<VehicleAiCheckSpeedFrame>(call.sp())->savedF20 = f[20];
         const uint64_t vehicle = call.reg64(a0);
         const uint32_t driver = as<Vehicle>(static_cast<uint32_t>(vehicle))->driver;
-        f[1] = as<Driver>(driver)->pointSetSpeed;
+        pointSpeed = as<Driver>(driver)->pointSetSpeed;
         call.leave(v0, driver);
         thisVehicle.setFull(vehicle);
         vehicleSaved = thisVehicle;
         call.leave(s1, 0);
         slowDown = 0;
     }
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], 0u));
+    bozo::fcompare(ctx, bozo::ps2f::eq(pointSpeed, 0u));
     askedSpeed = f[12];
     if (!bozo::fcond(ctx))
     {
         {
             const uint32_t c0_995 = 0x3f7eb852u; // 0.995f
             const uint32_t speed = as<Vehicle>(vehicleSaved)->speed;
-            const uint32_t product = bozo::fmul(ctx, f[1], c0_995);
+            const uint32_t product = bozo::fmul(ctx, pointSpeed, c0_995);
             bozo::fcompare(ctx, bozo::ps2f::lt(speed, product));
             f[0] = product;
             f[2] = speed;
@@ -7946,7 +7997,7 @@ TMB_ROUTINE(0x102e28, "aiCheckSpeed__7Vehiclef", calls, none)
         }
         {
             const uint32_t c1_05 = 0x3f866666u; // 1.05f
-            const uint32_t product2 = bozo::fmul(ctx, f[1], c1_05);
+            const uint32_t product2 = bozo::fmul(ctx, pointSpeed, c1_05);
             bozo::fcompare(ctx, bozo::ps2f::lt(product2, f[2]));
             f[0] = product2;
         }
@@ -7984,10 +8035,10 @@ needChecked:
             f[1] = absSpeed2;
             desiredSpeed = as<Driver>(driver2)->desiredSpeed;
             bozo::fcompare(ctx, bozo::ps2f::lt(absSpeed2, desiredSpeed));
-            f[0] = as<VehicleAiCheckSpeedFrame>(call.sp())->slowDist;
+            stopDist = as<VehicleAiCheckSpeedFrame>(call.sp())->slowDist;
             if (bozo::fcond(ctx))
                 goto decide;
-            bozo::fcompare(ctx, bozo::ps2f::lt(askedSpeed, f[0]));
+            bozo::fcompare(ctx, bozo::ps2f::lt(askedSpeed, stopDist));
             if (bozo::fcond(ctx))
             {
                 slowDown = 1;
@@ -8047,17 +8098,17 @@ normalLimit:
 limitCompared:
     if (!bozo::fcond(ctx))
     {
-        f[1] = as<Driver>(driverRec)->speedLimit;
+        driverLimit = as<Driver>(driverRec)->speedLimit;
         goto compareLimit;
     }
-    as<Driver>(driverRec)->speedLimit = f[1];
+    as<Driver>(driverRec)->speedLimit = driverLimit;
     carSpeed = as<Vehicle>(vehicleSaved)->speed;
 readLimit:
-    f[1] = as<Driver>(driverRec)->speedLimit;
+    driverLimit = as<Driver>(driverRec)->speedLimit;
 compareLimit:
     {
         const uint32_t c0_98 = 0x3f7ae148u; // 0.98f
-        const uint32_t product3 = bozo::fmul(ctx, f[1], c0_98);
+        const uint32_t product3 = bozo::fmul(ctx, driverLimit, c0_98);
         bozo::fcompare(ctx, bozo::ps2f::lt(carSpeed, product3));
         f[0] = product3;
     }
@@ -8076,7 +8127,7 @@ compareLimit:
         }
         {
             const uint32_t c1_1 = 0x3f8ccccdu; // 1.1f
-            const uint32_t product4 = bozo::fmul(ctx, f[1], c1_1);
+            const uint32_t product4 = bozo::fmul(ctx, driverLimit, c1_1);
             bozo::fcompare(ctx, bozo::ps2f::lt(carSpeed, product4));
             f[0] = product4;
         }
@@ -8254,6 +8305,7 @@ TMB_ROUTINE(0x104f28, "aiPickBestWeaponToFireNow__7Vehicle", calls, none)
     uint32_t drivingModeSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &absTargetYaw = f[0]; // f0, role 1
     switch (call.from)
     {
     case 0:
@@ -8310,8 +8362,8 @@ TMB_ROUTINE(0x104f28, "aiPickBestWeaponToFireNow__7Vehicle", calls, none)
     c2_26893 = 0x4011361eu; // 2.26893f
     f[1] = c2_26893;
     targetYaw = as<AiRecord>(aiRec)->targetYaw;
-    f[0] = targetYaw & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(c2_26893, f[0]));
+    absTargetYaw = targetYaw & 0x7FFFFFFFu;
+    bozo::fcompare(ctx, bozo::ps2f::lt(c2_26893, absTargetYaw));
     if (!bozo::fcond(ctx))
     {
         call.leave(v0, as<AiRecord>(aiRec)->targetSeenAhead);
@@ -9256,6 +9308,8 @@ TMB_ROUTINE(0x106f40, "aiUpdateCruiseMode__7Vehicle", calls, none)
     uint32_t vehicleSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &toleranceRoll = f[0]; // f0, role 9
+    uint32_t &aiConfidence = f[1]; // f1, role 1
     switch (call.from)
     {
     case 0:
@@ -9289,7 +9343,7 @@ TMB_ROUTINE(0x106f40, "aiUpdateCruiseMode__7Vehicle", calls, none)
         const uint64_t vehicle = call.reg64(a0);
         ai = as<Vehicle>(static_cast<uint32_t>(vehicle))->ai;
         frameTime = as<Vehicle>(static_cast<uint32_t>(vehicle))->frameTime;
-        f[1] = as<AiRecord>(ai)->confidence;
+        aiConfidence = as<AiRecord>(ai)->confidence;
         cruiseClock = as<AiRecord>(ai)->cruiseClock;
         call.leave(at, 0x3f800000);
         call.leave(v0, cruiseClock);
@@ -9298,14 +9352,14 @@ TMB_ROUTINE(0x106f40, "aiUpdateCruiseMode__7Vehicle", calls, none)
         thisVehicle.setFull(vehicle);
         vehicleSaved = thisVehicle;
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], 0x3f800000u));
+    bozo::fcompare(ctx, bozo::ps2f::lt(aiConfidence, 0x3f800000u));
     call.leave(v0, cruiseClock + frameTime);
     as<AiRecord>(ai)->cruiseClock = call.reg(v0);
     if (bozo::fcond(ctx))
     {
         {
             const uint32_t c9_25926eminus05 = 0x38c22e45u; // 9.25926e-05f
-            const uint32_t sum = bozo::fadd(ctx, f[1], c9_25926eminus05);
+            const uint32_t sum = bozo::fadd(ctx, aiConfidence, c9_25926eminus05);
             as<AiRecord>(ai)->confidence = sum;
             f[0] = sum;
         }
@@ -9411,7 +9465,7 @@ checkCount:
         ai3 = as<Vehicle>(vehicleSaved)->ai;
         call.leave(v0, ai3);
         // type: v0 AiRecord
-        damageTolerance2 = bozo::fmul(ctx, health, f[0]);
+        damageTolerance2 = bozo::fmul(ctx, health, toleranceRoll);
         f[1] = damageTolerance2;
         as<AiRecord>(ai3)->damageTolerance = damageTolerance2;
     }
@@ -9906,6 +9960,14 @@ TMB_ROUTINE(0x105bb0, "aiCheckForGoodShot__7Vehicleff", calls, none)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &lowestHealthRatio = f[0]; // f0, role 1
+    uint32_t &absSteerRatio = f[0]; // f0, role 4
+    uint32_t &targetSpeed = f[0]; // f0, role 5
+    uint32_t &absTargetX = f[0]; // f0, role 7
+    uint32_t &targetDist = f[1]; // f1, role 5
+    uint32_t &rangeLimit = f[1]; // f1, role 7
+    uint32_t &pitchLimit = f[2]; // f2, role 2
+    uint32_t &shotAngle = f[13]; // f13, role 0
     uint32_t &aimLimit = f[20]; // f20
     uint32_t &shotDistance = f[21]; // f21
     switch (call.from)
@@ -9928,18 +9990,18 @@ TMB_ROUTINE(0x105bb0, "aiCheckForGoodShot__7Vehicleff", calls, none)
         as<VehicleAiCheckForGoodShotFrame>(call.sp())->savedF22 = f[22];
         const uint64_t vehicleArg = call.reg64(a0);
         as<VehicleAiCheckForGoodShotFrame>(call.sp())->savedF21 = f[21];
-        f[22] = f[13];
+        f[22] = shotAngle;
         shotDistance = f[12];
         as<VehicleAiCheckForGoodShotFrame>(call.sp())->savedF20 = f[20];
         f[1] = 0x3dcccccdu; // 0.1f
-        f[0] = fieldAt<&TheGame::lowestPlayerHealthRatio>(healthRatioBase + 0x3d84);
+        lowestHealthRatio = fieldAt<&TheGame::lowestPlayerHealthRatio>(healthRatioBase + 0x3d84);
         call.leave(v0, healthRatioBase);
         call.leave(v1, 0x1b0000);
         thisVehicle.setFull(vehicleArg);
         self = thisVehicle;
         call.leave(s2, 0);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0x3dcccccdu));
+    bozo::fcompare(ctx, bozo::ps2f::lt(lowestHealthRatio, 0x3dcccccdu));
     aimed = 1;
     if (bozo::fcond(ctx))
     {
@@ -9954,18 +10016,18 @@ TMB_ROUTINE(0x105bb0, "aiCheckForGoodShot__7Vehicleff", calls, none)
         f[0] = as<Vehicle>(self)->steerRatio;
         call.leave(at, 0x3f400000);
     }
-    f[0] = f[0] & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    absSteerRatio = f[0] & 0x7FFFFFFFu;
+    bozo::fcompare(ctx, bozo::ps2f::lt(absSteerRatio, f[1]));
     if (bozo::fcond(ctx))
     {
         {
             const uint32_t driver = as<Vehicle>(self)->driver;
             const uint32_t targetVehicle = as<Driver>(driver)->targetVehicle;
-            f[0] = as<Vehicle>(targetVehicle)->absSpeed;
+            targetSpeed = as<Vehicle>(targetVehicle)->absSpeed;
             call.leave(v0, driver);
             call.leave(a1, targetVehicle);
         }
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], aimLimit));
+        bozo::fcompare(ctx, bozo::ps2f::lt(targetSpeed, aimLimit));
         if (bozo::fcond(ctx))
         {
             aimed = 0;
@@ -9974,8 +10036,8 @@ TMB_ROUTINE(0x105bb0, "aiCheckForGoodShot__7Vehicleff", calls, none)
         if (call.callGuest(8, kTransformVector, kTransformed, {argIn(a1, call.reg(a1) + 0x1e0), argIn(a0, self + 0xd0), argIn64(a2, call.reg64(sp))})) return;
     transformed:
         targetX = as<VehicleAiCheckForGoodShotFrame>(call.sp())->targetX;
-        f[0] = targetX & 0x7FFFFFFFu;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], aimLimit));
+        absTargetX = targetX & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(absTargetX, aimLimit));
         if (bozo::fcond(ctx))
         {
             aimed = 0;
@@ -10000,7 +10062,7 @@ checkHold:
         weaponIndex = as<AiRecord>(aiRec)->chosenWeapon;
     }
     {
-        f[1] = as<AiRecord>(aiRec)->targetDistance;
+        targetDist = as<AiRecord>(aiRec)->targetDistance;
         f[0] = 0x42480000u;
         const uint32_t weaponOffset = weaponIndex << 2;
         aiRecord = aiRec + weaponOffset;
@@ -10008,22 +10070,22 @@ checkHold:
         call.leave(v0, weaponOffset);
         call.leave(v1, aiRecord);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], 0x42480000u));
+    bozo::fcompare(ctx, bozo::ps2f::lt(targetDist, 0x42480000u));
     call.move(v0, v1);
-    f[2] = as<AiRecord>(aiRecord - 0x4)->weaponPitchLimit[1];
+    pitchLimit = as<AiRecord>(aiRecord - 0x4)->weaponPitchLimit[1];
     weaponYawLimit = as<AiRecord>(call.reg(v0) - 0x4)->weaponYawLimit[1];
     f[1] = weaponYawLimit;
     if (bozo::fcond(ctx))
     {
         call.leave(at, 0x3f000000); // 0.5f
         f[0] = 0x3f000000u;
-        f[1] = bozo::fmul(ctx, weaponYawLimit, 0x3f000000u);
+        rangeLimit = bozo::fmul(ctx, weaponYawLimit, 0x3f000000u);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[22], f[2]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[22], pitchLimit));
     call.move(v0, s2);
     if (!bozo::fcond(ctx))
         goto restoreRa;
-    bozo::fcompare(ctx, bozo::ps2f::lt(shotDistance, f[1]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(shotDistance, rangeLimit));
     call.leave64(ra, as<VehicleAiCheckForGoodShotFrame>(call.sp())->savedRa);
     if (!bozo::fcond(ctx))
         goto restoreS2;
@@ -10037,7 +10099,7 @@ checkHold:
     {
         call.leave(at, 0x3e800000); // 0.25f
         {
-            const uint32_t product = bozo::fmul(ctx, f[1], 0x3e800000u);
+            const uint32_t product = bozo::fmul(ctx, rangeLimit, 0x3e800000u);
             bozo::fcompare(ctx, bozo::ps2f::lt(shotDistance, product));
             f[0] = product;
         }
@@ -10053,7 +10115,7 @@ checkHold:
             if (c)
                 goto restoreS2;
         }
-        bozo::fcompare(ctx, bozo::ps2f::lt(shotDistance, f[1]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(shotDistance, rangeLimit));
         if (!bozo::fcond(ctx))
         {
             call.leave64(s2, as<VehicleAiCheckForGoodShotFrame>(call.sp())->savedS2);
@@ -10263,6 +10325,10 @@ TMB_ROUTINE(0x1036a0, "aiHuntUsingLOS__7Vehicle", calls, none)
     uint32_t vehicleSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &probeHeading = f[0]; // f0, role 13
+    uint32_t &absHeadingOff = f[0]; // f0, role 16
+    uint32_t &absTurnOff = f[0]; // f0, role 23
+    uint32_t &carTopSpeed = f[1]; // f1, role 17
     switch (call.from)
     {
     case 0:
@@ -10482,9 +10548,9 @@ headingFound:
         // type: hierCsPool2 HierCsPool
         const uint64_t angle2 = call.reg64(sp) | 0x8ull;
         {
-            as<VehicleAiHuntUsingLOSFrame>(call.sp())->heading = f[0];
+            as<VehicleAiHuntUsingLOSFrame>(call.sp())->heading = probeHeading;
             const uint32_t yaw2 = as<HierCsPool>(hierCsPool2)->yaw;
-            const uint32_t difference3 = bozo::fsub(ctx, f[0], yaw2);
+            const uint32_t difference3 = bozo::fsub(ctx, probeHeading, yaw2);
             as<VehicleAiHuntUsingLOSFrame>(call.sp())->headingOff = difference3;
             f[0] = difference3;
             f[1] = yaw2;
@@ -10496,8 +10562,8 @@ offBounded:
     headingOff = as<VehicleAiHuntUsingLOSFrame>(call.sp())->headingOff;
     c1_5708 = 0x3fc90fdbu; // 1.5708f
     f[1] = c1_5708;
-    f[0] = headingOff & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(c1_5708, f[0]));
+    absHeadingOff = headingOff & 0x7FFFFFFFu;
+    bozo::fcompare(ctx, bozo::ps2f::lt(c1_5708, absHeadingOff));
     heading3 = as<VehicleAiHuntUsingLOSFrame>(call.sp())->heading;
     f[0] = heading3;
     if (bozo::fcond(ctx))
@@ -10537,11 +10603,11 @@ turnOffBounded:
     turnOff2 = as<VehicleAiHuntUsingLOSFrame>(call.sp())->turnOff;
     c1_57082 = 0x3fc90fdbu; // 1.5708f
     f[3] = c1_57082;
-    f[0] = turnOff2 & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(c1_57082, f[0]));
+    absTurnOff = turnOff2 & 0x7FFFFFFFu;
+    bozo::fcompare(ctx, bozo::ps2f::lt(c1_57082, absTurnOff));
     if (!bozo::fcond(ctx))
     {
-        f[1] = as<Vehicle>(vehicleSaved)->topSpeed;
+        carTopSpeed = as<Vehicle>(vehicleSaved)->topSpeed;
     }
     else
     {
@@ -10554,12 +10620,12 @@ turnOffBounded:
     }
     c1_17333 = 0x3f962fc9u; // 1.17333f
     f[2] = c1_17333;
-    product = bozo::fmul(ctx, f[1], f[0]);
+    product = bozo::fmul(ctx, carTopSpeed, f[0]);
     driver4 = as<Vehicle>(vehicleSaved)->driver;
     driverRec = driver4;
     {
         const uint32_t quotient = bozo::fdiv(ctx, product, f[3]);
-        const uint32_t difference6 = bozo::fsub(ctx, f[1], quotient);
+        const uint32_t difference6 = bozo::fsub(ctx, carTopSpeed, quotient);
         bozo::fcompare(ctx, bozo::ps2f::lt(difference6, c1_17333));
         as<Driver>(driver4)->speedLimit = difference6;
         f[0] = quotient;
@@ -10681,6 +10747,13 @@ TMB_ROUTINE(0x103308, "aiPerformBeadOnHuntCs__7Vehicle", calls, none)
     uint32_t self = thisVehicle; // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &absSideOffset = f[0]; // f0, role 5
+    uint32_t &negMinOffset = f[0]; // f0, role 7
+    uint32_t &absOffset = f[0]; // f0, role 14
+    uint32_t &pointOffsetX = f[0]; // f0, role 17
+    uint32_t &beadReach = f[1]; // f1, role 1
+    uint32_t &targetDist = f[2]; // f2, role 1
+    uint32_t &aiSideOffset = f[2]; // f2, role 7
     uint32_t &targetHeading = f[20]; // f20, role 2
     switch (call.from)
     {
@@ -10721,14 +10794,14 @@ TMB_ROUTINE(0x103308, "aiPerformBeadOnHuntCs__7Vehicle", calls, none)
         const uint32_t aiRecord = as<Vehicle>(static_cast<uint32_t>(vehicle2))->ai;
         // type: aiRecord AiRecord
         beadRange = as<AiRecord>(aiRecord)->beadRange;
-        f[2] = as<AiRecord>(aiRecord)->targetDistance;
-        f[1] = bozo::fmul(ctx, beadRange, 0x3fc00000u);
+        targetDist = as<AiRecord>(aiRecord)->targetDistance;
+        beadReach = bozo::fmul(ctx, beadRange, 0x3fc00000u);
         call.leave(at, 0x3fc00000);
         aiRec = aiRecord;
         thisVehicle.setFull(vehicle2);
         self = thisVehicle;
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[2]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(beadReach, targetDist));
     call.move(a3, v1);
     if (!bozo::fcond(ctx))
     {
@@ -10776,10 +10849,10 @@ offsetPicked:
     ai = as<Vehicle>(self)->ai;
     call.leave(v0, ai);
     // type: v0 AiRecord
-    f[0] = sideOffset & 0x7FFFFFFFu;
+    absSideOffset = sideOffset & 0x7FFFFFFFu;
     minSideOffset = as<AiRecord>(ai)->minSideOffset;
     f[2] = minSideOffset;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], minSideOffset));
+    bozo::fcompare(ctx, bozo::ps2f::lt(absSideOffset, minSideOffset));
     as<AiRecord>(ai)->sideOffset = sideOffset;
     if (!bozo::fcond(ctx))
         goto turned;
@@ -10787,14 +10860,14 @@ offsetPicked:
     bozo::fcompare(ctx, bozo::ps2f::lt(0u, f[1]));
     if (!bozo::fcond(ctx))
     {
-        f[0] = f[2] ^ 0x80000000;
+        negMinOffset = f[2] ^ 0x80000000;
     }
     else
     {
         as<AiRecord>(call.reg(v0))->sideOffset = f[2];
         goto turned;
     }
-    as<AiRecord>(call.reg(v0))->sideOffset = f[0];
+    as<AiRecord>(call.reg(v0))->sideOffset = negMinOffset;
     goto turned;
 inRange:
     // type: a2 Driver
@@ -10862,7 +10935,7 @@ raiseLimit:
     }
     if (wide(hitWithin5) == 0)
     {
-        f[2] = as<AiRecord>(call.reg(v1))->sideOffset;
+        aiSideOffset = as<AiRecord>(call.reg(v1))->sideOffset;
     }
     else
     {
@@ -10881,12 +10954,12 @@ raiseLimit:
     // type: v1 AiRecord
     maxSideOffset2 = as<AiRecord>(call.reg(v1))->maxSideOffset;
     f[1] = maxSideOffset2;
-    f[0] = f[2] & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(maxSideOffset2, f[0]));
+    absOffset = aiSideOffset & 0x7FFFFFFFu;
+    bozo::fcompare(ctx, bozo::ps2f::lt(maxSideOffset2, absOffset));
     if (!bozo::fcond(ctx))
         goto makePoint;
     call.leave(at, 0x3f400000); // 0.75f
-    f[0] = bozo::fmul(ctx, f[2], 0x3f400000u);
+    f[0] = bozo::fmul(ctx, aiSideOffset, 0x3f400000u);
 setOffset:
     // type: a3 AiRecord
     // type: v1 AiRecord
@@ -10916,10 +10989,10 @@ offsetSet:
         f[1] = targetDistance;
         call.leave(at, 0x43160000); // 150.0f
         bozo::fcompare(ctx, bozo::ps2f::lt(targetDistance, 0x43160000u));
-        f[0] = as<VehicleAiPerformBeadOnHuntCsFrame>(call.sp())->offsetX;
+        pointOffsetX = as<VehicleAiPerformBeadOnHuntCsFrame>(call.sp())->offsetX;
         if (!bozo::fcond(ctx))
             goto turnPoint;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[20], pointOffsetX));
         if (bozo::fcond(ctx))
         {
             call.leave(at, 0x41a00000); // 20.0f
@@ -11061,6 +11134,11 @@ TMB_ROUTINE(0x103ad0, "aiLineDrive__7Vehicle", calls, none)
     uint32_t vehicleSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &absAngleOff = f[0]; // f0, role 3,8
+    uint32_t &absSteer = f[0]; // f0, role 28
+    uint32_t &negSteerCap = f[0]; // f0, role 31
+    uint32_t &carSpeed = f[1]; // f1, role 4
+    uint32_t &absRoadOffset = f[1]; // f1, role 12,16
     uint32_t &turnStart = f[4]; // f4
     uint32_t &roadOffset = f[20]; // f20
     uint32_t &lineSpeed = f[21]; // f21
@@ -11119,8 +11197,8 @@ angleBounded:
     angleOff = as<VehicleAiLineDriveFrame>(call.sp())->angleOff;
     c1_5708 = 0x3fc90fdbu; // 1.5708f
     f[2] = c1_5708;
-    f[0] = angleOff & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(c1_5708, f[0]));
+    absAngleOff = angleOff & 0x7FFFFFFFu;
+    bozo::fcompare(ctx, bozo::ps2f::lt(c1_5708, absAngleOff));
     driver3 = as<Vehicle>(vehicleSaved)->driver;
     driverRecord = driver3;
     // type: v1 Driver
@@ -11133,7 +11211,7 @@ angleBounded:
     {
         {
             const uint32_t speedLimit = as<Driver>(driver3)->speedLimit;
-            const uint32_t product = bozo::fmul(ctx, speedLimit, f[0]);
+            const uint32_t product = bozo::fmul(ctx, speedLimit, absAngleOff);
             const uint32_t quotient = bozo::fdiv(ctx, product, c1_5708);
             const uint32_t difference2 = bozo::fsub(ctx, speedLimit, quotient);
             as<Driver>(driver3)->lineSteerAngle = 0;
@@ -11145,14 +11223,14 @@ angleBounded:
     prevAccelerate = as<Vehicle>(vehicleSaved)->prevAccelerate;
     call.leave(v0, prevAccelerate);
     f[0] = 0x3f733333u; // 0.95f
-    f[1] = as<Vehicle>(vehicleSaved)->speed;
+    carSpeed = as<Vehicle>(vehicleSaved)->speed;
     if (wide(prevAccelerate) != 0)
     {
         f[0] = 0x3f8ccccdu; // 1.1f
     }
     product9 = bozo::fmul(ctx, lineSpeed, f[0]);
     f[0] = product9;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], product9));
+    bozo::fcompare(ctx, bozo::ps2f::lt(carSpeed, product9));
     call.leave(v0, 1);
     if (bozo::fcond(ctx))
     {
@@ -11161,8 +11239,8 @@ angleBounded:
     angleOff2 = as<VehicleAiLineDriveFrame>(call.sp())->angleOff;
     c1_57082 = 0x3fc90fdbu; // 1.5708f
     f[1] = c1_57082;
-    f[0] = angleOff2 & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(c1_57082, f[0]));
+    absAngleOff = angleOff2 & 0x7FFFFFFFu;
+    bozo::fcompare(ctx, bozo::ps2f::lt(c1_57082, absAngleOff));
     call.leave(v0, 1);
     if (bozo::fcond(ctx))
     {
@@ -11224,12 +11302,12 @@ checkPoint:
     }
     if (!bozo::fcond(ctx))
     {
-        f[1] = roadOffset & 0x7FFFFFFFu;
+        absRoadOffset = roadOffset & 0x7FFFFFFFu;
         goto checkOffset;
     }
     {
         const uint32_t c1_05 = 0x3f866666u; // 1.05f
-        const uint32_t product4 = bozo::fmul(ctx, f[1], c1_05);
+        const uint32_t product4 = bozo::fmul(ctx, absRoadOffset, c1_05);
         bozo::fcompare(ctx, bozo::ps2f::lt(f[3], product4));
         f[0] = product4;
     }
@@ -11265,13 +11343,13 @@ checkNextPoint:
         // type: v1 Driver
         distFromRoadCenter = as<Driver>(driver4)->distFromRoadCenter;
         roadOffset = distFromRoadCenter;
-        f[1] = distFromRoadCenter & 0x7FFFFFFFu;
+        absRoadOffset = distFromRoadCenter & 0x7FFFFFFFu;
     }
 checkOffset:
     // type: v1 Driver
     call.leave(at, 0x3f800000); // 1.0f
     f[0] = 0x3f800000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(0x3f800000u, f[1]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(0x3f800000u, absRoadOffset));
     if (!bozo::fcond(ctx))
     {
         f[0] = as<Driver>(driverRecord)->lineSteerAngle;
@@ -11347,8 +11425,8 @@ limitSteer:
     // type: v1 Driver
     lineSteerAngle2 = as<Driver>(driverRecord)->lineSteerAngle;
     f[2] = lineSteerAngle2;
-    f[0] = lineSteerAngle2 & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    absSteer = lineSteerAngle2 & 0x7FFFFFFFu;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], absSteer));
     if (!bozo::fcond(ctx))
     {
         f[0] = as<Driver>(driverRecord)->lineSteerAngle;
@@ -11358,7 +11436,7 @@ limitSteer:
     bozo::fcompare(ctx, bozo::ps2f::lt(0u, f[2]));
     if (!bozo::fcond(ctx))
     {
-        f[0] = f[1] ^ 0x80000000;
+        negSteerCap = f[1] ^ 0x80000000;
     }
     else
     {
@@ -11366,7 +11444,7 @@ limitSteer:
         goto readSteer;
     }
     // type: v1 Driver
-    as<Driver>(driverRecord)->lineSteerAngle = f[0];
+    as<Driver>(driverRecord)->lineSteerAngle = negSteerCap;
 readSteer:
     // type: v1 Driver
     f[0] = as<Driver>(driverRecord)->lineSteerAngle;
@@ -11457,6 +11535,9 @@ TMB_ROUTINE(0x101990, "aiTurnCorner__7Vehicle", calls, none)
     uint32_t vehicleSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &absRoadOffset = f[0]; // f0, role 6
+    uint32_t &wantedSpeed = f[0]; // f0, role 14
+    uint32_t &capScale = f[2]; // f2, role 7
     uint32_t &zero = f[20]; // f20
     switch (call.from)
     {
@@ -11559,8 +11640,8 @@ turned:
         distFromRoadCenter = as<Driver>(driver2)->distFromRoadCenter;
         call.leave(at, 0x40a00000); // 5.0f
         f[1] = 0x40a00000u;
-        f[0] = distFromRoadCenter & 0x7FFFFFFFu;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0x40a00000u));
+        absRoadOffset = distFromRoadCenter & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(absRoadOffset, 0x40a00000u));
         if (!bozo::fcond(ctx))
         {
             f[0] = as<Driver>(driver2)->cornerOverspeed;
@@ -11651,12 +11732,12 @@ checkOnLine:
             as<Vehicle>(vehicleSaved)->padDriveByte = 0;
             as<Vehicle>(vehicleSaved)->padDriveByte3 = 0;
         }
-        f[2] = as<Vehicle>(vehicleSaved)->speedCapScale;
+        capScale = as<Vehicle>(vehicleSaved)->speedCapScale;
     }
     {
         const uint32_t brakeBase = as<Vehicle>(vehicleSaved)->brakeBase;
         const uint32_t cornerOverspeed = as<Driver>(driverRec)->cornerOverspeed;
-        const uint32_t product3 = bozo::fmul(ctx, brakeBase, f[2]);
+        const uint32_t product3 = bozo::fmul(ctx, brakeBase, capScale);
         const uint32_t c0_366667 = 0x3ebbbbbcu; // 0.366667f
         const uint32_t difference = bozo::fsub(ctx, cornerOverspeed, product3);
         as<Driver>(driverRec)->cornerOverspeed = difference;
@@ -11668,14 +11749,14 @@ checkOnLine:
     }
     if (!bozo::fcond(ctx))
     {
-        f[0] = as<Driver>(driverPtr)->desiredSpeed;
+        wantedSpeed = as<Driver>(driverPtr)->desiredSpeed;
     }
     else
     {
-        as<Driver>(driverPtr)->desiredSpeed = f[0];
+        as<Driver>(driverPtr)->desiredSpeed = wantedSpeed;
         goto readAiRecord;
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[2]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(wantedSpeed, f[2]));
     if (!bozo::fcond(ctx))
     {
         call.leave(v1, as<Vehicle>(vehicleSaved)->ai);
@@ -11897,6 +11978,10 @@ TMB_ROUTINE(0x104110, "aiUpdateCarToPlayerInfo__7Vehicle", calls, none)
     uint32_t self = thisVehicle; // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &targetDist = f[0]; // f0, role 2,13
+    uint32_t &absTargetYaw = f[0]; // f0, role 8
+    uint32_t &absYawFromTarget = f[0]; // f0, role 16
+    uint32_t &groupBeadRange = f[0]; // f0, role 21
     uint32_t &oldTargetYaw = f[20]; // f20
     switch (call.from)
     {
@@ -11951,7 +12036,7 @@ TMB_ROUTINE(0x104110, "aiUpdateCarToPlayerInfo__7Vehicle", calls, none)
             const uint32_t angles = call.sp() + offsetof(VehicleAiUpdateCarToPlayerInfoFrame, rotationPitch);
             const uint64_t direction = call.reg64(sp);
             oldTargetYaw = as<AiRecord>(ai)->targetYaw;
-            as<AiRecord>(ai)->targetDistance = f[0];
+            as<AiRecord>(ai)->targetDistance = targetDist;
             call.leave(v0, ai);
             if (call.callGuest(8, kMathfRotationFromVector, kRotationFound, {argIn(a0, angles), argIn64(a1, direction)})) return;
         }
@@ -11992,8 +12077,8 @@ TMB_ROUTINE(0x104110, "aiUpdateCarToPlayerInfo__7Vehicle", calls, none)
         call.leave(a2, ai8);
         oldTargetYaw = oldTargetYaw & 0x7FFFFFFFu;
         targetYaw3 = as<AiRecord>(ai8)->targetYaw;
-        f[0] = targetYaw3 & 0x7FFFFFFFu;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], oldTargetYaw));
+        absTargetYaw = targetYaw3 & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(absTargetYaw, oldTargetYaw));
         call.leave(v0, 1);
         if (!bozo::fcond(ctx))
         {
@@ -12045,12 +12130,12 @@ TMB_ROUTINE(0x104110, "aiUpdateCarToPlayerInfo__7Vehicle", calls, none)
         {
             const uint32_t ai5 = as<Vehicle>(self)->ai;
             f[1] = 0x44480000u;
-            f[0] = as<AiRecord>(ai5)->targetDistance;
+            targetDist = as<AiRecord>(ai5)->targetDistance;
             call.leave(at, 0x44480000);
             call.leave(v1, 1);
             aiBlock = ai5;
         }
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0x44480000u));
+        bozo::fcompare(ctx, bozo::ps2f::lt(targetDist, 0x44480000u));
         aiRec.setFull(aiBlock.full());
         if (!bozo::fcond(ctx))
         {
@@ -12122,8 +12207,8 @@ losChecked:
         targetYawFromTarget2 = as<AiRecord>(aiBlock)->targetYawFromTarget;
         c0_785398 = 0x3f490fdbu; // 0.785398f
         f[1] = c0_785398;
-        f[0] = targetYawFromTarget2 & 0x7FFFFFFFu;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], c0_785398));
+        absYawFromTarget = targetYawFromTarget2 & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(absYawFromTarget, c0_785398));
         if (!bozo::fcond(ctx))
         {
             notFaced = as<AiRecord>(aiRec)->notFacedTime;
@@ -12233,7 +12318,7 @@ ownGroupFound:
         rangeFound:
             aiBlock = as<Vehicle>(self)->ai;
         }
-        as<AiRecord>(aiBlock)->beadRange = f[0];
+        as<AiRecord>(aiBlock)->beadRange = groupBeadRange;
         ramming = as<AiRecord>(aiBlock)->ramming;
         call.leave(v0, ramming);
         if (wide(ramming) != 0)
@@ -12366,6 +12451,11 @@ TMB_ROUTINE(0x101d48, "aiTurnAndShoot__7Vehicle", calls, none)
     uint32_t vehicleSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &absAngleOff = f[0]; // f0, role 5,9
+    uint32_t &aiBeadRange = f[0]; // f0, role 14
+    uint32_t &absRoadOffset = f[0]; // f0, role 17
+    uint32_t &weaponRange = f[0]; // f0, role 20
+    uint32_t &targetDist = f[1]; // f1, role 13
     uint32_t &turnHeading = f[12]; // f12
     uint32_t &angleLimit = f[20]; // f20
     switch (call.from)
@@ -12444,8 +12534,8 @@ angleBounded:
     angleLimit = 0x3dfa35deu; // 0.122173f
     f[0] = as<VehicleAiTurnAndShootFrame>(call.sp())->angleOff;
 checkAngle:
-    f[0] = f[0] & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(angleLimit, f[0]));
+    absAngleOff = f[0] & 0x7FFFFFFFu;
+    bozo::fcompare(ctx, bozo::ps2f::lt(angleLimit, absAngleOff));
     call.leave(v0, 1);
     if (bozo::fcond(ctx))
     {
@@ -12488,8 +12578,8 @@ doneChecked:
     if (!bozo::fcond(ctx))
         goto restoreRa;
     angleOff = as<VehicleAiTurnAndShootFrame>(call.sp())->angleOff;
-    f[0] = angleOff & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], angleLimit));
+    absAngleOff = angleOff & 0x7FFFFFFFu;
+    bozo::fcompare(ctx, bozo::ps2f::lt(absAngleOff, angleLimit));
     if (bozo::fcond(ctx))
     {
         as<Vehicle>(vehicleSaved)->padDriveByte = call.reg(a0);
@@ -12552,11 +12642,11 @@ notTurning:
         {
             ai3 = as<Vehicle>(vehicleSaved)->ai;
             f[1] = 0x42c80000u;
-            f[0] = as<AiRecord>(ai3)->beadRange;
+            aiBeadRange = as<AiRecord>(ai3)->beadRange;
             call.leave(at, 0x42c80000);
             aiRec = ai3;
         }
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0x42c80000u));
+        bozo::fcompare(ctx, bozo::ps2f::lt(aiBeadRange, 0x42c80000u));
         call.leave(v0, 1);
         if (bozo::fcond(ctx))
         {
@@ -12589,8 +12679,8 @@ notTurning:
         }
         roadWidth = as<Driver>(driverRec)->roadWidth;
         f[1] = roadWidth;
-        f[0] = f[0] & 0x7FFFFFFFu;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], roadWidth));
+        absRoadOffset = f[0] & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(absRoadOffset, roadWidth));
         if (!bozo::fcond(ctx))
             goto speedUp;
     }
@@ -12618,14 +12708,14 @@ speedUp:
     }
     {
         const uint32_t chosenWeapon = as<AiRecord>(aiRec)->chosenWeapon;
-        f[1] = as<AiRecord>(aiRec)->targetDistance;
+        targetDist = as<AiRecord>(aiRec)->targetDistance;
         const uint32_t aiRecord = chosenWeapon << 2;
         const uint32_t aiRecord2 = aiRec + aiRecord;
         // type: aiRecord2 AiRecord
-        f[0] = as<AiRecord>(aiRecord2)->weapon0MaxRange;
+        weaponRange = as<AiRecord>(aiRecord2)->weapon0MaxRange;
         call.leave(v0, aiRecord2);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(weaponRange, targetDist));
     if (bozo::fcond(ctx))
     {
         as<AiRecord>(aiRec)->shotClock = 0;
@@ -12906,6 +12996,17 @@ TMB_ROUTINE(0x104818, "aiUpdateAttack__7Vehicle", calls, none)
     uint32_t vehicleSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &lowerLimit = f[0]; // f0, role 2
+    uint32_t &upperLimit = f[0]; // f0, role 3
+    uint32_t &absYawFromTarget = f[0]; // f0, role 5,7,17
+    uint32_t &absTargetYaw = f[0]; // f0, role 8,23
+    uint32_t &ramRoll = f[0]; // f0, role 11
+    uint32_t &absSteerRatio = f[0]; // f0, role 22
+    uint32_t &absTargetPitch = f[0]; // f0, role 24
+    uint32_t &quarterRatio = f[0]; // f0, role 25
+    uint32_t &playerHealthRatio = f[1]; // f1, role 2,3,24
+    uint32_t &targetMass = f[1]; // f1, role 12
+    uint32_t &targetDist = f[1]; // f1, role 21
     uint32_t &ratioFactor = f[2]; // f2
     const auto finish = [&] { call.close64(0x20, {{s0, 0}, {ra, 0x10}}); };
     switch (call.from)
@@ -13034,12 +13135,12 @@ holdByGame:
             ratioFactor = 0x3f400000u;
             const uint32_t healthRatioBase = game3 + 0x1b0000u;
             aiHealthRatio = fieldAt<&TheGame::aiHealthRatio>(healthRatioBase + 0x3d80);
-            f[1] = fieldAt<&TheGame::lowestPlayerHealthRatio>(healthRatioBase + 0x3d84);
-            f[0] = bozo::fmul(ctx, aiHealthRatio, 0x3f400000u);
+            playerHealthRatio = fieldAt<&TheGame::lowestPlayerHealthRatio>(healthRatioBase + 0x3d84);
+            lowerLimit = bozo::fmul(ctx, aiHealthRatio, 0x3f400000u);
             call.leave(at, 0x3f400000);
             call.leave(v0, healthRatioBase);
         }
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(playerHealthRatio, lowerLimit));
         if (bozo::fcond(ctx))
         {
             as<Driver>(driverRecord)->holdFire = 0;
@@ -13053,11 +13154,11 @@ holdByGame:
         ratioFactor = c0_9;
         const uint32_t healthRatioBase2 = call.reg(a0) + 0x1b0000u;
         aiHealthRatio2 = fieldAt<&TheGame::aiHealthRatio>(healthRatioBase2 + 0x3d80);
-        f[1] = fieldAt<&TheGame::lowestPlayerHealthRatio>(healthRatioBase2 + 0x3d84);
-        f[0] = bozo::fmul(ctx, aiHealthRatio2, c0_9);
+        playerHealthRatio = fieldAt<&TheGame::lowestPlayerHealthRatio>(healthRatioBase2 + 0x3d84);
+        upperLimit = bozo::fmul(ctx, aiHealthRatio2, c0_9);
         call.leave(v0, healthRatioBase2);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(upperLimit, playerHealthRatio));
     call.leave(v0, 1);
     if (bozo::fcond(ctx))
     {
@@ -13150,8 +13251,8 @@ gunsChecked:
             targetYawFromTarget = as<AiRecord>(aiRec)->targetYawFromTarget;
             c1_0472 = 0x3f860a92u; // 1.0472f
             f[1] = c1_0472;
-            f[0] = targetYawFromTarget & 0x7FFFFFFFu;
-            bozo::fcompare(ctx, bozo::ps2f::lt(f[0], c1_0472));
+            absYawFromTarget = targetYawFromTarget & 0x7FFFFFFFu;
+            bozo::fcompare(ctx, bozo::ps2f::lt(absYawFromTarget, c1_0472));
             if (bozo::fcond(ctx))
             {
                 as<AiRecord>(aiRec)->mayRam = 0;
@@ -13213,16 +13314,16 @@ gunsChecked:
         targetYawFromTarget2 = as<AiRecord>(aiRec)->targetYawFromTarget;
         c0_523599 = 0x3f060a92u; // 0.523599f
         f[1] = c0_523599;
-        f[0] = targetYawFromTarget2 & 0x7FFFFFFFu;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], c0_523599));
+        absYawFromTarget = targetYawFromTarget2 & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(absYawFromTarget, c0_523599));
         if (!bozo::fcond(ctx))
         {
             call.leave(a0, as<Driver>(driverRecord)->targetVehicle);
             goto checkMode5;
         }
         targetYaw = as<AiRecord>(aiRec)->targetYaw;
-        f[0] = targetYaw & 0x7FFFFFFFu;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        absTargetYaw = targetYaw & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(absTargetYaw, f[1]));
         if (!bozo::fcond(ctx))
         {
             call.leave(a0, as<Driver>(driverRecord)->targetVehicle);
@@ -13266,7 +13367,7 @@ gunsChecked:
         // type: a2 AiRecord
         ramChance = as<AiRecord>(ai3)->ramChance;
         f[1] = ramChance;
-        bozo::fcompare(ctx, bozo::ps2f::lt(ramChance, f[0]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(ramChance, ramRoll));
         if (bozo::fcond(ctx))
         {
             as<AiRecord>(ai3)->mayRam = 0;
@@ -13308,10 +13409,10 @@ checkMode5:
                 call.leave(v0, as<AiRecord>(aiRec)->beadChecked);
                 goto checkRam;
             }
-            f[1] = std::bit_cast<uint32_t>(as<Vehicle>(call.reg(a0))->mass);
+            targetMass = std::bit_cast<uint32_t>(as<Vehicle>(call.reg(a0))->mass);
             ramMassLimit2 = as<AiRecord>(aiRec)->ramMassLimit;
             f[0] = ramMassLimit2;
-            bozo::fcompare(ctx, bozo::ps2f::lt(f[1], ramMassLimit2));
+            bozo::fcompare(ctx, bozo::ps2f::lt(targetMass, ramMassLimit2));
             if (!bozo::fcond(ctx))
             {
                 call.leave(v0, as<AiRecord>(aiRec)->beadChecked);
@@ -13408,8 +13509,8 @@ checkMode4:
     f[1] = 0x40c90fdbu; // 6.28319f
     f[0] = as<AiRecord>(aiRec)->targetYawFromTarget;
 checkAngle:
-    f[0] = f[0] & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    absYawFromTarget = f[0] & 0x7FFFFFFFu;
+    bozo::fcompare(ctx, bozo::ps2f::lt(absYawFromTarget, f[1]));
     call.move(a0, s0);
     if (bozo::fcond(ctx))
     {
@@ -13551,11 +13652,11 @@ checkFiringState:
         {
             call.leave(v0, 1);
             as<Launcher>(launcher - 0x188)->weaponAmmo[1] = 1u;
-            f[1] = as<AiRecord>(aiRec)->targetDistance;
+            targetDist = as<AiRecord>(aiRec)->targetDistance;
         }
         call.leave(at, 0x43960000); // 300.0f
         f[0] = 0x43960000u;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], 0x43960000u));
+        bozo::fcompare(ctx, bozo::ps2f::lt(targetDist, 0x43960000u));
         if (!bozo::fcond(ctx))
         {
             call.leave(v1, as<AiRecord>(aiRec)->attackState);
@@ -13564,8 +13665,8 @@ checkFiringState:
         steerRatio = as<Vehicle>(vehicleSaved)->steerRatio;
         c0_4 = 0x3ecccccdu; // 0.4f
         f[1] = c0_4;
-        f[0] = steerRatio & 0x7FFFFFFFu;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], c0_4));
+        absSteerRatio = steerRatio & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(absSteerRatio, c0_4));
         if (!bozo::fcond(ctx))
         {
             call.leave(v1, as<AiRecord>(aiRec)->attackState);
@@ -13586,16 +13687,16 @@ checkFiringState:
         targetYaw2 = as<AiRecord>(aiRec)->targetYaw;
         c0_174533 = 0x3e32b8c3u; // 0.174533f
         f[1] = c0_174533;
-        f[0] = targetYaw2 & 0x7FFFFFFFu;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], c0_174533));
+        absTargetYaw = targetYaw2 & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(absTargetYaw, c0_174533));
         if (!bozo::fcond(ctx))
         {
             call.leave(v1, as<AiRecord>(aiRec)->attackState);
             goto dispatch;
         }
         targetPitch = as<AiRecord>(aiRec)->targetPitch;
-        f[0] = targetPitch & 0x7FFFFFFFu;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        absTargetPitch = targetPitch & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(absTargetPitch, f[1]));
         game4 = sdata->game;
         call.leave(v0, game4);
         if (bozo::fcond(ctx))
@@ -13604,13 +13705,13 @@ checkFiringState:
                 ratioFactor = 0x3e800000u;
                 const uint32_t healthRatioBase3 = game4 + 0x1b0000u;
                 aiHealthRatio3 = fieldAt<&TheGame::aiHealthRatio>(healthRatioBase3 + 0x3d80);
-                f[1] = fieldAt<&TheGame::lowestPlayerHealthRatio>(healthRatioBase3 + 0x3d84);
-                f[0] = bozo::fmul(ctx, aiHealthRatio3, 0x3e800000u);
+                playerHealthRatio = fieldAt<&TheGame::lowestPlayerHealthRatio>(healthRatioBase3 + 0x3d84);
+                quarterRatio = bozo::fmul(ctx, aiHealthRatio3, 0x3e800000u);
                 call.leave(at, 0x3e800000);
                 call.leave(v0, healthRatioBase3);
                 call.leave(v1, 0x1b0000);
             }
-            bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+            bozo::fcompare(ctx, bozo::ps2f::lt(quarterRatio, playerHealthRatio));
             call.leave(v0, 1);
             if (bozo::fcond(ctx))
             {
@@ -13787,6 +13888,9 @@ TMB_ROUTINE(0x100370, "aiInitDynamics__7Vehicle", calls, none)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &paceRoll = f[0]; // f0, role 19
+    uint32_t &absSideOffset = f[0]; // f0, role 22
+    uint32_t &negMinOffset = f[0]; // f0, role 24
     const auto finish = [&] { call.close64(0x20, {{s0, 0}, {ra, 0x10}}); };
     switch (call.from)
     {
@@ -14306,7 +14410,7 @@ paceRolled:
     ai2 = as<Vehicle>(self)->ai;
     call.leave(v0, ai2);
     {
-        const uint32_t product3 = bozo::fmul(ctx, health2, f[0]);
+        const uint32_t product3 = bozo::fmul(ctx, health2, paceRoll);
         const uint32_t recentDamageLimitScale = as<AiRecord>(ai2)->recentDamageLimitScale;
         const uint32_t maxSideOffset = as<AiRecord>(ai2)->maxSideOffset;
         as<AiRecord>(ai2)->damageTolerance = product3;
@@ -14326,10 +14430,10 @@ offsetRolled:
     f[1] = sideOffset;
     ai3 = as<Vehicle>(self)->ai;
     aiRec = ai3;
-    f[0] = sideOffset & 0x7FFFFFFFu;
+    absSideOffset = sideOffset & 0x7FFFFFFFu;
     minSideOffset = as<AiRecord>(ai3)->minSideOffset;
     f[2] = minSideOffset;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], minSideOffset));
+    bozo::fcompare(ctx, bozo::ps2f::lt(absSideOffset, minSideOffset));
     as<AiRecord>(ai3)->sideOffset = sideOffset;
     if (bozo::fcond(ctx))
     {
@@ -14337,14 +14441,14 @@ offsetRolled:
         bozo::fcompare(ctx, bozo::ps2f::lt(0u, sideOffset));
         if (!bozo::fcond(ctx))
         {
-            f[0] = minSideOffset ^ 0x80000000;
+            negMinOffset = minSideOffset ^ 0x80000000;
         }
         else
         {
             as<AiRecord>(ai3)->sideOffset = minSideOffset;
             goto done;
         }
-        as<AiRecord>(aiRec)->sideOffset = f[0];
+        as<AiRecord>(aiRec)->sideOffset = negMinOffset;
     }
 done:
     return finish();
@@ -14507,6 +14611,15 @@ TMB_ROUTINE(0x102108, "aiMoveBetweenPoints__7Vehicle", calls, none)
     uint32_t vehicleSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &pickupAngle = f[0]; // f0, role 7
+    uint32_t &flatPickupDist = f[0]; // f0, role 9
+    uint32_t &targetGap = f[0]; // f0, role 11
+    uint32_t &absAngleOff = f[0]; // f0, role 18,47,53,74,79
+    uint32_t &lastPointDistance = f[0]; // f0, role 21
+    uint32_t &absYawFromTarget = f[0]; // f0, role 64
+    uint32_t &absTargetYaw = f[0]; // f0, role 66
+    uint32_t &absRoadOffset = f[0]; // f0, role 75
+    uint32_t &absExitOff = f[1]; // f1, role 46
     uint32_t &pickupDist = f[20]; // f20, role 1
     uint32_t &guessDistance = f[20]; // f20, role 2
     uint32_t &losHeight = f[20]; // f20, role 3
@@ -14727,7 +14840,7 @@ checkPickupMode:
             const uint32_t driver2 = as<Vehicle>(vehicleSaved)->driver;
             // type: driver2 Driver
             nearPlayer = as<Vehicle>(vehicleSaved)->nearPlayer;
-            as<Driver>(driver2)->headingToTarget = f[0];
+            as<Driver>(driver2)->headingToTarget = pickupAngle;
             as<Driver>(driver2)->distToTarget = pickupDist;
             call.leave(v0, nearPlayer);
             call.leave(a3, driver2);
@@ -14778,7 +14891,7 @@ checkGoingForPickup:
         speedLimit = as<Driver>(driver16)->speedLimit;
         f[1] = speedLimit;
         bozo::fcompare(ctx, bozo::ps2f::lt(c0_366667, speedLimit));
-        as<Driver>(driver16)->distToTarget = f[0];
+        as<Driver>(driver16)->distToTarget = flatPickupDist;
         if (bozo::fcond(ctx))
         {
             as<Driver>(driver16)->desiredSpeed = speedLimit;
@@ -14810,7 +14923,7 @@ checkGoingForPickup:
     targetDist:
         call.leave(at, 0x41a00000); // 20.0f
         f[1] = 0x41a00000u;
-        bozo::fcompare(ctx, bozo::ps2f::lt(0x41a00000u, f[0]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(0x41a00000u, targetGap));
         if (!bozo::fcond(ctx))
         {
             call.leave(a3, as<Vehicle>(vehicleSaved)->driver);
@@ -14883,8 +14996,8 @@ checkShortcut:
         angleOff2 = as<VehicleAiMoveBetweenPointsFrame>(call.sp())->angleOff;
         c0_0523599 = 0x3d567750u; // 0.0523599f
         f[1] = c0_0523599;
-        f[0] = angleOff2 & 0x7FFFFFFFu;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], c0_0523599));
+        absAngleOff = angleOff2 & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(absAngleOff, c0_0523599));
         if (!bozo::fcond(ctx))
         {
             call.leave(a3, as<Vehicle>(vehicleSaved)->driver);
@@ -14943,7 +15056,7 @@ checkShortcut:
             if (call.callGuest(8, kMathfManhatDist2D, kLastPointDist, {argIn(a0, targetPos2), argIn(a1, currentPointAt), argIn(a2, attractPoints2)})) return;
         }
     lastPointDist:
-        bozo::fcompare(ctx, bozo::ps2f::lt(guessDistance, f[0]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(guessDistance, lastPointDistance));
         call.leave(s1, call.sp() + offsetof(VehicleAiMoveBetweenPointsFrame, vectorX));
         if (!bozo::fcond(ctx))
             goto shortcutFar;
@@ -15315,9 +15428,9 @@ headingOffBounded:
 exitOffBounded:
     exitOff2 = as<VehicleAiMoveBetweenPointsFrame>(call.sp())->exitOff;
     angleOff3 = as<VehicleAiMoveBetweenPointsFrame>(call.sp())->angleOff;
-    f[1] = exitOff2 & 0x7FFFFFFFu;
-    f[0] = angleOff3 & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    absExitOff = exitOff2 & 0x7FFFFFFFu;
+    absAngleOff = angleOff3 & 0x7FFFFFFFu;
+    bozo::fcompare(ctx, bozo::ps2f::lt(absExitOff, absAngleOff));
     if (bozo::fcond(ctx))
     {
         legEnded = 1;
@@ -15397,8 +15510,8 @@ drive:
         angleOff4 = as<VehicleAiMoveBetweenPointsFrame>(call.sp())->angleOff;
         c0_523599 = 0x3f060a92u; // 0.523599f
         f[1] = c0_523599;
-        f[0] = angleOff4 & 0x7FFFFFFFu;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], c0_523599));
+        absAngleOff = angleOff4 & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(absAngleOff, c0_523599));
         if (!bozo::fcond(ctx))
         {
             aiRec = as<Vehicle>(vehicleSaved)->ai;
@@ -15527,8 +15640,8 @@ heading:
         targetYawFromTarget = as<AiRecord>(call.reg(a0))->targetYawFromTarget;
         c0_785398 = 0x3f490fdbu; // 0.785398f
         f[2] = c0_785398;
-        f[0] = targetYawFromTarget & 0x7FFFFFFFu;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], c0_785398));
+        absYawFromTarget = targetYawFromTarget & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(absYawFromTarget, c0_785398));
         if (!bozo::fcond(ctx))
         {
             call.leave(a0, as<Vehicle>(vehicleSaved)->driver);
@@ -15546,8 +15659,8 @@ heading:
         }
         targetYaw = as<AiRecord>(call.reg(a0))->targetYaw;
         f[1] = targetYaw;
-        f[0] = targetYaw & 0x7FFFFFFFu;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[2]));
+        absTargetYaw = targetYaw & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(absTargetYaw, f[2]));
         call.leave(a0, vehicleSaved + 0xd0);
         if (!bozo::fcond(ctx))
             goto headingBounded;
@@ -15607,8 +15720,8 @@ turnOffBounded:
     f[3] = angleOff5;
     c0_0872665 = 0x3db2b8c3u; // 0.0872665f
     f[1] = c0_0872665;
-    f[0] = angleOff5 & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(c0_0872665, f[0]));
+    absAngleOff = angleOff5 & 0x7FFFFFFFu;
+    bozo::fcompare(ctx, bozo::ps2f::lt(c0_0872665, absAngleOff));
     if (bozo::fcond(ctx))
     {
         {
@@ -15616,11 +15729,11 @@ turnOffBounded:
             f[1] = 0x40000000u;
             distFromRoadCenter2 = as<Driver>(driver13)->distFromRoadCenter;
             f[2] = distFromRoadCenter2;
-            f[0] = distFromRoadCenter2 & 0x7FFFFFFFu;
+            absRoadOffset = distFromRoadCenter2 & 0x7FFFFFFFu;
             call.leave(at, 0x40000000);
             call.leave(a3, driver13);
         }
-        bozo::fcompare(ctx, bozo::ps2f::lt(0x40000000u, f[0]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(0x40000000u, absRoadOffset));
         if (!bozo::fcond(ctx))
             goto checkEndLeg;
         {
@@ -15663,8 +15776,8 @@ legOffBounded:
     angleOff6 = as<VehicleAiMoveBetweenPointsFrame>(call.sp())->angleOff;
     c1_8326 = 0x3fea9280u; // 1.8326f
     f[1] = c1_8326;
-    f[0] = angleOff6 & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], c1_8326));
+    absAngleOff = angleOff6 & 0x7FFFFFFFu;
+    bozo::fcompare(ctx, bozo::ps2f::lt(absAngleOff, c1_8326));
     driver20 = as<Vehicle>(vehicleSaved)->driver;
     call.leave(a3, driver20);
     if (bozo::fcond(ctx))

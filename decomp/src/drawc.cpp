@@ -355,6 +355,9 @@ TMB_ROUTINE(0x1c1b98, "drawNonTexSprite__FiG6QwDataP6QwDataT2", calls, none)
     const RegVar vuCursor{call, vuMem}; // vuMem
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &eyeY = f[0]; // f0, role 14
+    uint32_t &eyeX = f[1]; // f1, role 14
+    uint32_t &eyeZ = f[1]; // f1, role 15
     const auto finish = [&] { call.close64(0x120, {{s7, 0xf0}, {twoN, 0xc0}, {s3, 0xb0}, {n, 0x80}, {ra, 0x110}, {fp, 0x100}, {last, 0xe0}, {fourN, 0xd0}, {s2, 0xa0}, {s1, 0x90}}); };
     switch (call.from)
     {
@@ -484,16 +487,16 @@ unit:
 haveTrans:
     // type: v0 FVector
     {
-        f[1] = std::bit_cast<uint32_t>(as<FVector>(weTrans)->x);
+        eyeX = std::bit_cast<uint32_t>(as<FVector>(weTrans)->x);
         const uint64_t matrix2 = viewMatrixAt.full();
         f[2] = 0x3f800000u;
         const uint64_t scale = call.reg64(s2);
-        as<DrawNonTexSpriteFrame>(call.sp())->transX = f[1];
-        f[0] = std::bit_cast<uint32_t>(as<FVector>(weTrans)->y);
-        as<DrawNonTexSpriteFrame>(call.sp())->transY = f[0];
-        f[1] = std::bit_cast<uint32_t>(as<FVector>(weTrans)->z);
+        as<DrawNonTexSpriteFrame>(call.sp())->transX = eyeX;
+        eyeY = std::bit_cast<uint32_t>(as<FVector>(weTrans)->y);
+        as<DrawNonTexSpriteFrame>(call.sp())->transY = eyeY;
+        eyeZ = std::bit_cast<uint32_t>(as<FVector>(weTrans)->z);
         as<DrawNonTexSpriteFrame>(call.sp())->transW = 0x3f800000u;
-        as<DrawNonTexSpriteFrame>(call.sp())->transZ = f[1];
+        as<DrawNonTexSpriteFrame>(call.sp())->transZ = eyeZ;
         call.leave(at, 0x3f800000);
         if (call.callGuest(8, kDrawcSetupAsm, kSetUp, {argIn64(a0, matrix2), argIn64(a1, scale)})) return;
     }
@@ -586,6 +589,9 @@ TMB_ROUTINE(0x1c1e00, "drawLines__FiG6QwDataP6QwDataT2", calls, none)
     const RegVar vuCursor{call, vuMem}; // vuMem
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &eyeX = f[0]; // f0, role 14
+    uint32_t &eyeZ = f[0]; // f0, role 15
+    uint32_t &eyeY = f[1]; // f1, role 14
     [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
     [[maybe_unused]] uint8_t *const rdram = call.ram;
     [[maybe_unused]] Runtime *const rt = call.rt;
@@ -717,15 +723,15 @@ unit:
     if (call.callGuest(8, kViewGetWeTrans, kHaveTrans, {argIn(a0, 0)})) return;
 haveTrans:
     // type: v0 FVector
-    f[0] = std::bit_cast<uint32_t>(as<FVector>(weTrans)->x);
+    eyeX = std::bit_cast<uint32_t>(as<FVector>(weTrans)->x);
     call.leave(at, 0x3f800000); // 1.0f
     f[2] = 0x3f800000u;
-    as<DrawLinesFrame>(call.sp())->transX = f[0];
-    f[1] = std::bit_cast<uint32_t>(as<FVector>(weTrans)->y);
-    as<DrawLinesFrame>(call.sp())->transY = f[1];
-    f[0] = std::bit_cast<uint32_t>(as<FVector>(weTrans)->z);
+    as<DrawLinesFrame>(call.sp())->transX = eyeX;
+    eyeY = std::bit_cast<uint32_t>(as<FVector>(weTrans)->y);
+    as<DrawLinesFrame>(call.sp())->transY = eyeY;
+    eyeZ = std::bit_cast<uint32_t>(as<FVector>(weTrans)->z);
     as<DrawLinesFrame>(call.sp())->transW = 0x3f800000u;
-    as<DrawLinesFrame>(call.sp())->transZ = f[0];
+    as<DrawLinesFrame>(call.sp())->transZ = eyeZ;
     tmb::decomp::lifted::ld128(call, call.reg(s3), &call.ctx->r[v1]);
     call.leaveVf(30, &call.ctx->r[v1]);
     tmb::decomp::lifted::ld128(call, viewMatrixAt, &vf[17]);

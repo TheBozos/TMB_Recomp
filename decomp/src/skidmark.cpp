@@ -477,6 +477,12 @@ TMB_ROUTINE(0x1683a0, "skidmarkUpdateVehicleSkidmarks__7Vehicle", calls, none)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &speedMagnitude = f[0]; // f0, role 3
+    uint32_t &sprayX = f[0]; // f0, role 5
+    uint32_t &absDrift = f[0]; // f0, role 15
+    uint32_t &tireX = f[0]; // f0, role 35
+    uint32_t &carSpeed = f[1]; // f1, role 7,8
+    uint32_t &sideOffset = f[12]; // f12, role 25
     uint32_t &bodyBottomZ = f[14]; // f14
     switch (call.from)
     {
@@ -621,8 +627,8 @@ sprayTire:
     speed = as<Vehicle>(self)->speed;
     call.leave(at, 0x3f000000); // 0.5f
     f[1] = 0x3f000000u;
-    f[0] = speed & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(0x3f000000u, f[0]));
+    speedMagnitude = speed & 0x7FFFFFFFu;
+    bozo::fcompare(ctx, bozo::ps2f::lt(0x3f000000u, speedMagnitude));
     call.leave(v0, 1);
     if (!bozo::fcond(ctx))
         goto checkEffect;
@@ -639,7 +645,7 @@ sprayTire:
     if (call.callGuest(8, kMathfSetFVector, kSprayOffset)) return;
 sprayOffset:
     call.leave(v0, 2);
-    f[0] = as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->sprayOffsetX;
+    sprayX = as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->sprayOffsetX;
     if (sprayTireIndex.full() == 2ull)
     {
         vehicleKind2 = as<Vehicle>(self)->vehicleKind;
@@ -653,7 +659,7 @@ sprayOffset:
         call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(as<Vehicle>(tire - 0x1c70)->tires[2].material)));
         goto pickFxLoaded;
     }
-    sprayOffsetX2 = f[0] ^ 0x80000000;
+    sprayOffsetX2 = sprayX ^ 0x80000000;
     f[0] = sprayOffsetX2;
     as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->sprayOffsetX = sprayOffsetX2;
 pickFx:
@@ -741,7 +747,7 @@ sizeParticle:
         if (call.callGuest(8, kParticleGetParticle, kHaveParticle, {argIn(a0, as<Vehicle>(tire - 0x1c70)->tires[2].sprayFx)})) return;
     haveParticle:
         call.move(a0, v0);
-        f[1] = as<Vehicle>(self)->absSpeed;
+        carSpeed = as<Vehicle>(self)->absSpeed;
         material3 = static_cast<uint64_t>(static_cast<int16_t>(as<Vehicle>(tire - 0x1c70)->tires[2].material));
         call.leave64(v0, material3);
         f[0] = 0x3d99999au; // 0.075f
@@ -751,19 +757,19 @@ sizeParticle:
             f[0] = 0x3dcccccdu; // 0.1f
         }
         {
-            speedMin = bozo::fmul(ctx, f[1], f[0]);
+            speedMin = bozo::fmul(ctx, carSpeed, f[0]);
             as<Fx>(call.reg(a0))->speedMin = speedMin;
             const uint32_t materialShifted2 = call.reg(v1) << 16;
             materialSigned2 = static_cast<uint32_t>(static_cast<int32_t>(materialShifted2) >> 16);
             f[0] = 0x3e99999au; // 0.3f
-            f[1] = as<Vehicle>(self)->absSpeed;
+            carSpeed = as<Vehicle>(self)->absSpeed;
             call.leave(v0, materialSigned2);
         }
         if (wide(materialSigned2) == call.reg64(s5))
         {
             f[0] = 0x3ecccccdu; // 0.4f
         }
-        speedMax = bozo::fmul(ctx, f[1], f[0]);
+        speedMax = bozo::fmul(ctx, carSpeed, f[0]);
         f[0] = speedMax;
         as<Fx>(call.reg(a0))->speedMax = speedMax;
         sprayTireIndex = sprayTireIndex + 1;
@@ -821,8 +827,8 @@ checkSlide:
     driftVectorX = as<Vehicle>(self)->driftVectorX;
     c0_15 = 0x3e19999au; // 0.15f
     f[1] = c0_15;
-    f[0] = driftVectorX & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(c0_15, f[0]));
+    absDrift = driftVectorX & 0x7FFFFFFFu;
+    bozo::fcompare(ctx, bozo::ps2f::lt(c0_15, absDrift));
     call.leave(v0, 1);
     if (!bozo::fcond(ctx))
         goto markLoaded;
@@ -995,12 +1001,12 @@ addMarksLoaded:
 marked:
     as<Vehicle>(self)->skidMarkLaid = call.reg(v0);
 splashes:
-    f[12] = as<Vehicle>(self)->tireOffsetX;
+    sideOffset = as<Vehicle>(self)->tireOffsetX;
 splashesLoaded:
     call.move(a0, s6);
     f[13] = as<Vehicle>(self)->frontAxleY;
     call.leave(s3, 0);
-    f[12] = f[12] ^ 0x80000000;
+    f[12] = sideOffset ^ 0x80000000;
     bodyBottomZ = as<Vehicle>(self)->bottomZ;
     if (call.callGuest(8, kMathfSetFVector, kSplashOffset)) return;
 splashOffset:
@@ -1139,9 +1145,9 @@ checkTire1:
     f[0] = as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->effectOffsetX;
     if (wide(vehicleKind7) == 0x140ull)
     {
-        f[0] = as<Vehicle>(self)->tireOffsetX;
+        tireX = as<Vehicle>(self)->tireOffsetX;
     }
-    effectOffsetX4 = f[0] ^ 0x80000000;
+    effectOffsetX4 = tireX ^ 0x80000000;
     f[0] = effectOffsetX4;
     as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->effectOffsetX = effectOffsetX4;
     splashTireIndex = splashTireIndex + 1;
@@ -1332,6 +1338,9 @@ TMB_ROUTINE(0x168a98, "skidmarkAddSkidMark__7Vehiclei", calls, none)
     uint32_t vehicleSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &overloadScale = f[0]; // f0, role 2
+    uint32_t &markWidth = f[1]; // f1, role 11
+    uint32_t &carSpeed = f[1]; // f1, role 13
     switch (call.from)
     {
     case 0:
@@ -1420,7 +1429,7 @@ materialChecked:
 loadChecked:
     c0_8 = 0x3f4ccccdu; // 0.8f
     f[1] = c0_8;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], c0_8));
+    bozo::fcompare(ctx, bozo::ps2f::lt(overloadScale, c0_8));
     tirePosition = tire + 0x30;
     if (!bozo::fcond(ctx))
         goto noMark;
@@ -1555,7 +1564,7 @@ tirePlaced:
         }
         if (call.callGuest(8, kIlnkListAdd, kAddedToUsed)) return;
     addedToUsed:
-        f[1] = as<Vehicle>(vehicleSaved)->tireWidth;
+        markWidth = as<Vehicle>(vehicleSaved)->tireWidth;
         call.leave(a2, vehicleSaved + 0x190);
         sideVectorAt = call.sp() + 0x10;
     }
@@ -1564,7 +1573,7 @@ makeQuad:
         const uint64_t matrix = call.reg64(a2);
         as<VehicleSkidmarkAddSkidMarkFrame>(call.sp())->halfWidthY = 0;
         const uint64_t vector = call.reg64(sp);
-        halfWidthX = bozo::fmul(ctx, f[1], 0x3f000000u);
+        halfWidthX = bozo::fmul(ctx, markWidth, 0x3f000000u);
         f[0] = halfWidthX;
         as<VehicleSkidmarkAddSkidMarkFrame>(call.sp())->halfWidthZ = 0;
         const uint64_t out = sideVectorAt.full();
@@ -1583,14 +1592,14 @@ makeQuad:
 sideTurned:
     {
         game3 = sdata->game;
-        f[1] = as<Vehicle>(vehicleSaved)->speed;
+        carSpeed = as<Vehicle>(vehicleSaved)->speed;
         f[0] = 0;
         const uint32_t markWordsBase = game3 + markWordsHigh;
         markWordAt = markWordsBase + markWordOffsetSaved;
         call.leave(v0, markWordAt);
         call.leave(a0, game3);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(0u, f[1]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(0u, carSpeed));
     element<&TheGame::skidMarkAged>(markWordAt + 0x74a4) = 0;
     if (bozo::fcond(ctx))
     {
@@ -1811,6 +1820,14 @@ TMB_ROUTINE(0x168ef0, "skidmarkStretchOldSkidMark__7VehicleP8_tireDat", calls, n
     uint32_t vehicleSaved = call.reg(s4); // what s4 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &carSpeed = f[0]; // f0, role 1
+    uint32_t &pitchTurn = f[0]; // f0, role 8
+    uint32_t &stopDistance = f[0]; // f0, role 11
+    uint32_t &markHeading = f[0]; // f0, role 14,16
+    uint32_t &halfMarkWidth = f[0]; // f0, role 22
+    uint32_t &frontDistance = f[1]; // f1, role 5
+    uint32_t &headingTurn = f[1]; // f1, role 6
+    uint32_t &sway = f[1]; // f1, role 13,15
     uint32_t &zero = f[20]; // f20
     switch (call.from)
     {
@@ -1860,12 +1877,12 @@ TMB_ROUTINE(0x168ef0, "skidmarkStretchOldSkidMark__7VehicleP8_tireDat", calls, n
         f[1] = 0;
         const uint64_t vehicle = call.reg64(a0);
         as<VehicleSkidmarkStretchOldSkidMarkFrame>(call.sp())->savedF20 = f[20];
-        f[0] = as<Vehicle>(static_cast<uint32_t>(vehicle))->speed;
+        carSpeed = as<Vehicle>(static_cast<uint32_t>(vehicle))->speed;
         thisVehicle.setFull(vehicle);
         vehicleSaved = thisVehicle;
         call.leave(s5, 0);
     }
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[0], 0u));
+    bozo::fcompare(ctx, bozo::ps2f::eq(carSpeed, 0u));
     thisTire.setFull(call.reg64(a1));
     tireDat = thisTire;
     if (!bozo::fcond(ctx))
@@ -1894,7 +1911,7 @@ TMB_ROUTINE(0x168ef0, "skidmarkStretchOldSkidMark__7VehicleP8_tireDat", calls, n
         call.leave(v0, call.reg(a3) + 0x5d34);
         if (wide(skidMarkMaterial) != material)
             goto checkStretch;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], carSpeed));
         call.leave(v0, call.reg(v0) + call.reg(a2));
         call.leave(v1, 1);
         if (!bozo::fcond(ctx))
@@ -1905,7 +1922,7 @@ TMB_ROUTINE(0x168ef0, "skidmarkStretchOldSkidMark__7VehicleP8_tireDat", calls, n
         call.leave(v0, skidMarkForward);
         if (wide(skidMarkForward) != call.reg64(v1))
             goto checkStretch;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], carSpeed));
         call.leave(v0, 0x160000);
         if (bozo::fcond(ctx))
         {
@@ -1948,10 +1965,10 @@ TMB_ROUTINE(0x168ef0, "skidmarkStretchOldSkidMark__7VehicleP8_tireDat", calls, n
         }
         if (call.callGuest(8, kMathfManhatDist, kMeasured, {argIn(a1, 0)})) return;
     measured:
-        f[1] = f[0];
+        frontDistance = f[0];
         call.leave(at, 0x40400000); // 3.0f
         f[0] = 0x40400000u;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], 0x40400000u));
+        bozo::fcompare(ctx, bozo::ps2f::lt(frontDistance, 0x40400000u));
         if (bozo::fcond(ctx))
         {
             call.leave(s5, 1);
@@ -1959,7 +1976,7 @@ TMB_ROUTINE(0x168ef0, "skidmarkStretchOldSkidMark__7VehicleP8_tireDat", calls, n
         }
         call.leave(at, 0x41700000); // 15.0f
         f[0] = 0x41700000u;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], 0x41700000u));
+        bozo::fcompare(ctx, bozo::ps2f::lt(frontDistance, 0x41700000u));
         gameBase = sdata->game;
         if (!bozo::fcond(ctx))
             goto checkStretch;
@@ -1980,7 +1997,7 @@ TMB_ROUTINE(0x168ef0, "skidmarkStretchOldSkidMark__7VehicleP8_tireDat", calls, n
                 const uint32_t f0Value = difference & 0x7FFFFFFFu;
                 const uint32_t sum = bozo::fadd(ctx, pitch, f0Value);
                 f[0] = f0Value;
-                f[1] = sum;
+                headingTurn = sum;
                 f[2] = skidMarkHeading;
                 f[3] = c0_10472;
             }
@@ -1990,8 +2007,8 @@ TMB_ROUTINE(0x168ef0, "skidmarkStretchOldSkidMark__7VehicleP8_tireDat", calls, n
             call.leave(a1, headingBase);
             call.leave(a2, cs);
         }
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], c0_10472));
-        element<&TheGame::skidMarkHeadingTurn>(hierCsPool) = f[1];
+        bozo::fcompare(ctx, bozo::ps2f::lt(headingTurn, c0_10472));
+        element<&TheGame::skidMarkHeadingTurn>(hierCsPool) = headingTurn;
         if (!bozo::fcond(ctx))
             goto checkStretch;
         {
@@ -2006,14 +2023,14 @@ TMB_ROUTINE(0x168ef0, "skidmarkStretchOldSkidMark__7VehicleP8_tireDat", calls, n
                 const uint32_t skidMarkPitchTurn = element<&TheGame::skidMarkPitchTurn>(pitchTurnAt);
                 const uint32_t f1Value = difference2 & 0x7FFFFFFFu;
                 const uint32_t sum2 = bozo::fadd(ctx, skidMarkPitchTurn, f1Value);
-                f[0] = sum2;
+                pitchTurn = sum2;
                 f[1] = f1Value;
             }
             call.leave(v0, pitchTurnAt);
             call.leave64(v1, headingWordAtSaved);
         }
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[3]));
-        element<&TheGame::skidMarkPitchTurn>(pitchTurnAt) = f[0];
+        bozo::fcompare(ctx, bozo::ps2f::lt(pitchTurn, f[3]));
+        element<&TheGame::skidMarkPitchTurn>(pitchTurnAt) = pitchTurn;
         if (!bozo::fcond(ctx))
             goto checkStretch;
         call.leave(s5, 1);
@@ -2098,7 +2115,7 @@ measureStopped:
 stoppedMeasured:
     call.leave(at, 0x41200000); // 10.0f
     f[1] = 0x41200000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0x41200000u));
+    bozo::fcompare(ctx, bozo::ps2f::lt(stopDistance, 0x41200000u));
     turnedVectorAt = call.sp() + offsetof(VehicleSkidmarkStretchOldSkidMarkFrame, turnedVector);
     if (!bozo::fcond(ctx))
         goto checkStretch;
@@ -2140,16 +2157,16 @@ stretchBack:
         skidMark = as<TireDat>(tireDat)->skidMark;
         const uint32_t headingsAt = game3 + 0x183918u;
         // type: headingAt TheGame 0x183918
-        f[1] = as<Vehicle>(vehicleSaved)->peelSway;
+        sway = as<Vehicle>(vehicleSaved)->peelSway;
         const uint32_t markWordOffset4 = skidMark << 2;
         const uint32_t headingAt = headingsAt + markWordOffset4;
-        f[0] = element<&TheGame::skidMarkHeading>(headingAt);
+        markHeading = element<&TheGame::skidMarkHeading>(headingAt);
         call.leave(v0, headingAt);
         call.leave(v1, markWordOffset4);
         call.leave(a0, skidMark);
         call.leave(a3, game3);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(markHeading, sway));
     call.leave(s0, 0x160000);
     if (bozo::fcond(ctx))
     {
@@ -2197,15 +2214,15 @@ stretchFrontLoaded:
         const uint64_t headingBaseOffset = call.reg64(v0) | 0x3918ull;
         const uint32_t headingsAt2 = call.reg(a3) + static_cast<uint32_t>(headingBaseOffset);
         // type: headingAt2 TheGame 0x183918
-        f[1] = as<Vehicle>(vehicleSaved)->peelSway;
+        sway = as<Vehicle>(vehicleSaved)->peelSway;
         const uint32_t markWordOffset5 = skidMark3 << 2;
         const uint32_t headingAt2 = headingsAt2 + markWordOffset5;
-        f[0] = element<&TheGame::skidMarkHeading>(headingAt2);
+        markHeading = element<&TheGame::skidMarkHeading>(headingAt2);
         call.leave(v0, headingAt2);
         call.leave(v1, markWordOffset5);
         call.leave(a0, skidMark3);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(sway, markHeading));
     quadBaseHigh = 0x160000;
     if (!bozo::fcond(ctx))
         goto frontDone;
@@ -2291,7 +2308,7 @@ checkStretch:
         if (call.callGuest(8, kDptofp, kHalfWidthFloat, {argIn64(a0, call.reg64(v0))})) return;
     halfWidthFloat:
         turnedVectorAt = call.sp() + offsetof(VehicleSkidmarkStretchOldSkidMarkFrame, turnedVector);
-        as<VehicleSkidmarkStretchOldSkidMarkFrame>(call.sp())->vectorX = f[0];
+        as<VehicleSkidmarkStretchOldSkidMarkFrame>(call.sp())->vectorX = halfMarkWidth;
         as<VehicleSkidmarkStretchOldSkidMarkFrame>(call.sp())->vectorY = zero;
         call.leave(a0, vehicleSaved + 0x190);
         as<VehicleSkidmarkStretchOldSkidMarkFrame>(call.sp())->vectorZ = zero;

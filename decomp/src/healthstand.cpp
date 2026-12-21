@@ -1634,6 +1634,9 @@ TMB_ROUTINE(0x1375f8, "update__12HealthStands", calls, none)
     uint32_t self = call.reg(fp); // what fp holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &roundedUp = f[0]; // f0, role 12
+    uint32_t &easedPosition = f[0]; // f0, role 16,17
+    uint32_t &healthStep = f[1]; // f1, role 9
     uint32_t &pulse = f[20]; // f20
     uint32_t &easeStep = f[21]; // f21
     uint32_t &easeRate = f[22]; // f22
@@ -1907,11 +1910,11 @@ afterHealthStandSetPrimed:
 firing:
     {
         const uint32_t vehicle = call.read<uint32_t>(stand + 0xc);
-        f[1] = call.read<uint32_t>(stand + 0x70);
+        healthStep = call.read<uint32_t>(stand + 0x70);
         // type: vehicle Vehicle
         health = as<Vehicle>(vehicle)->health;
         const uint32_t timer2 = call.read<uint32_t>(stand + 8);
-        health2 = bozo::fadd(ctx, health, f[1]);
+        health2 = bozo::fadd(ctx, health, healthStep);
         f[0] = health2;
         destructible0 = as<Vehicle>(vehicle)->destructible0;
         const uint32_t timerNext2 = timer2 - 0x1;
@@ -1938,7 +1941,7 @@ firing:
     afterCeilf:
         {
             const uint32_t vehicle3 = call.read<uint32_t>(stand + 0xc);
-            asInt = bozo::ps2f::toInt(f[0]);
+            asInt = bozo::ps2f::toInt(roundedUp);
             f[1] = asInt;
             const uint32_t damageBits = asInt;
             const uint32_t destructible02 = as<Vehicle>(firingVehicle)->destructible0;
@@ -2007,14 +2010,14 @@ afterSmoothEasyIn1:
     f[14] = easeRate;
     f[15] = easeStep;
     // type: v0 Vehicle
-    as<Vehicle>(standVehicle)->positionWord = f[0];
+    as<Vehicle>(standVehicle)->positionWord = easedPosition;
     f[12] = as<Vehicle>(standVehicle)->positionWord4;
     f[13] = std::bit_cast<uint32_t>(as<FVector>(stand + 0x50)->y);
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn2)) return;
 afterSmoothEasyIn2:
     standVehicle = call.read<uint32_t>(stand + 0xc);
     // type: v0 Vehicle
-    as<Vehicle>(standVehicle)->positionWord4 = f[0];
+    as<Vehicle>(standVehicle)->positionWord4 = easedPosition;
     goto readState;
 noCharges:
     call.leave(s5, count - 0x1);

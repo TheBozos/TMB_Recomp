@@ -545,6 +545,8 @@ TMB_ROUTINE(0x1c45d0, "fontSetCharSizesToFitScreen__Fiiiff", calls, none)
     uint32_t columns = call.reg(s2); // what s2 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &widthScale = f[12]; // f12, role 0
+    uint32_t &heightScale = f[13]; // f13, role 0
     switch (call.from)
     {
     case 0:
@@ -558,8 +560,8 @@ TMB_ROUTINE(0x1c45d0, "fontSetCharSizesToFitScreen__Fiiiff", calls, none)
         as<FontSetCharSizesToFitScreenFrame>(call.sp())->savedF20 = f[20];
         rowCount.setFull(call.reg64(a2));
         rows = rowCount;
-        f[20] = f[12];
-        f[21] = f[13];
+        f[20] = widthScale;
+        f[21] = heightScale;
         if (call.callGuest(8, kGetCurView, kView))
             return;
         [[fallthrough]];

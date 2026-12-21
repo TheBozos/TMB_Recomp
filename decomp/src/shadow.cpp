@@ -611,6 +611,8 @@ TMB_ROUTINE(0x15df38, "shadowUpdate__7Vehiclei", calls, none)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &groundHeight = f[0]; // f0, role 5,9,16
+    uint32_t &vertexZ = f[0]; // f0, role 11
     uint32_t &one = f[20]; // f20
     uint32_t &drop = f[21]; // f21
     switch (call.from)
@@ -868,7 +870,7 @@ place:
         as<VehicleShadowUpdateFrame>(call.sp())->measurePerVertex = 0;
         if (call.callGuest(8, kHdHatTest, kAfterHdHatTest1)) return;
     afterHdHatTest1:
-        drop = bozo::fsub(ctx, f[0], one);
+        drop = bozo::fsub(ctx, groundHeight, one);
     }
 vertices:
     vertexIndex = 0;
@@ -926,7 +928,7 @@ vertices:
                 call.leave(at, 0x3f800000); // 1.0f
                 f[3] = 0x3f800000u;
                 bozo::fcompare(ctx, bozo::ps2f::lt(prevPitch, cminus0_2));
-                difference4 = bozo::fsub(ctx, f[0], 0x3f800000u);
+                difference4 = bozo::fsub(ctx, groundHeight, 0x3f800000u);
                 drop = difference4;
                 if (bozo::fcond(ctx))
                 {
@@ -936,7 +938,7 @@ vertices:
                 }
             }
             bozo::fcompare(ctx, bozo::ps2f::lt(drop, 0u));
-            f[0] = as<VehicleShadowUpdateFrame>(call.sp())->vertexOutZ;
+            vertexZ = as<VehicleShadowUpdateFrame>(call.sp())->vertexOutZ;
             if (bozo::fcond(ctx))
             {
                 call.leave(at, 0x40000000); // 2.0f
@@ -947,7 +949,7 @@ vertices:
                 vertexOutX3 = as<VehicleShadowUpdateFrame>(call.sp())->vertexOutX;
                 const uint32_t nextVpVertexAt = vpCopyCursor + 0xc;
                 {
-                    const uint32_t difference = bozo::fsub(ctx, f[0], drop);
+                    const uint32_t difference = bozo::fsub(ctx, vertexZ, drop);
                     moreVertices = wide(nextCount) < vertexTotal.full();
                     as<VehicleShadowUpdateFrame>(call.sp())->vertexOutZ = difference;
                     as<PackedVec3>(call.reg(s1))->x = std::bit_cast<float>(static_cast<uint32_t>(vertexOutX3));
@@ -997,7 +999,7 @@ afterHdHatTest3:
     call.leave(at, 0x3f000000); // 0.5f
     {
         const uint32_t positionZ = as<HierCsPool>(call.reg(s1))->positionZ;
-        const uint32_t difference2 = bozo::fsub(ctx, f[0], 0x3f000000u);
+        const uint32_t difference2 = bozo::fsub(ctx, groundHeight, 0x3f000000u);
         const uint32_t difference3 = bozo::fsub(ctx, positionZ, difference2);
         as<HierCsPool>(call.reg(s1))->positionZ = difference3;
         f[0] = difference2;

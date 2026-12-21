@@ -214,8 +214,24 @@ namespace tmb::cheats
         template <void (*Screen)(uint8_t *, R5900Context *, PS2Runtime *)>
         void shellScreenOverride(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
-            applyUnlocks(rdram, getRegU32(ctx, 28));
+            const uint32_t gp = getRegU32(ctx, 28);
+            applyUnlocks(rdram, gp);
             Screen(rdram, ctx, runtime);
+            // TMB_TEST_LEVEL=<n> (testing; every PC of an online session the same): the level select's choice replaced
+            // by level n (the level table's index, kLevelNames), as it leaves it, before the game loads it.
+            if constexpr (Screen == &uiLvlSel__Fv_0x1976b0)
+            {
+                static const int s_level = [] { const char *v = std::getenv("TMB_TEST_LEVEL"); return v && *v ? std::atoi(v) : -1; }();
+                if (s_level >= 0 && s_level < kLevelCount)
+                {
+                    const uint32_t progress = word(rdram, gp - kGpShell) + kShellProgress;
+                    if (static_cast<int32_t>(word(rdram, progress + kStoryLevel)) != s_level)
+                    {
+                        setWord(rdram, progress + kStoryLevel, static_cast<uint32_t>(s_level));
+                        std::fprintf(stderr, "[tmb:cheats] test level %s\n", kLevelNames[s_level]);
+                    }
+                }
+            }
         }
 
 #if defined(BOZO_SETTINGS_UI)

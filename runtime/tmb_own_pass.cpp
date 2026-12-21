@@ -309,6 +309,8 @@ namespace tmb::ownpass
         std::memcpy(&focal, rdram + gameDef, 4);
         Layout layout;
         const bool laidOut = ownLayout(layout);
+        uint32_t gameKind0 = 0; // view 0's kind, the split's shape
+        std::memcpy(&gameKind0, rdram + kViews + 8u, 4);
 
         static Journal journal;
         journal.begin(rdram, bozo::port::scratchpad(runtime));
@@ -362,6 +364,19 @@ namespace tmb::ownpass
             // tmb_2d.cpp).
             int32_t gameRadar[2] = {0, 0};
             std::memcpy(gameRadar, rdram + ((hud + 0x800u) & 0x1ffffffu), 8);
+            // Side by side (view 0's kind 3, 4, 7 or 8: viewGetScreenDisplay 1), two players: the game places the
+            // pieces by their side-by-side offsets (+0x830 / +0x840); the pass's view is one player's (kind 0), so
+            // those go in the one-player ones for it.
+            {
+                uint32_t kind0 = 0, players = 0;
+                kind0 = gameKind0;
+                std::memcpy(&players, rdram + ((game + 0x1b3db8u) & 0x1ffffffu), 4);
+                if ((kind0 == 3u || kind0 == 4u || kind0 == 7u || kind0 == 8u) && players == 2u)
+                {
+                    std::memcpy(rdram + ((hud + 0x810u) & 0x1ffffffu), rdram + ((hud + 0x830u) & 0x1ffffffu), 12);
+                    std::memcpy(rdram + ((hud + 0x820u) & 0x1ffffffu), rdram + ((hud + 0x840u) & 0x1ffffffu), 12);
+                }
+            }
             if (laidOut && focal > 0.0f && focal0 > 0.0f && aspect0 > 0.0f)
                 for (const uint32_t piece : {0x810u, 0x820u, 0x830u, 0x840u})
                 {
@@ -381,7 +396,9 @@ namespace tmb::ownpass
                 int32_t own[2] = {0, 0}, centre[2] = {0, 0};
                 std::memcpy(own, rdram + ((hud + 0x800u) & 0x1ffffffu), 8);
                 std::memcpy(centre, rdram + gameDef + 0x18u, 8);
-                std::fprintf(stderr, "[tmb:own] radar at %d %d, the layout's %.1f %.1f (scale %.2f, room %.1f %.1f)\n", own[0], own[1],
+                int32_t level = 0;
+                std::memcpy(&level, rdram + ((game + 0x1b3db0u) & 0x1ffffffu), 4);
+                std::fprintf(stderr, "[tmb:own] level %d, radar at %d %d, the layout's %.1f %.1f (scale %.2f, room %.1f %.1f)\n", level, own[0], own[1],
                              2048.0f + layout.scale * static_cast<float>(gameRadar[0] - centre[0]) + (gameRadar[0] < centre[0] ? -layout.roomX : layout.roomX),
                              2048.0f + layout.scale * static_cast<float>(gameRadar[1] - centre[1]) + (gameRadar[1] < centre[1] ? -layout.roomY : layout.roomY),
                              layout.scale, layout.roomX, layout.roomY);

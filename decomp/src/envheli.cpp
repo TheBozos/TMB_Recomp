@@ -40,39 +40,39 @@ TMB_ROUTINE(0x12a368, "AddEpNode__7EnvHeliP9_hierhead", leaf, v0)
 {
     const uint32_t envHeli = call.arg(0);
     // type: a0 EnvHeli
-    const int32_t value = std::bit_cast<int32_t>(as<hierhead>(call.arg(1))->word);
-    if (static_cast<int32_t>((value & 0xfffc0000u)) != -1669332992)
+    const int32_t nodeWord = std::bit_cast<int32_t>(as<hierhead>(call.arg(1))->word);
+    if (static_cast<int32_t>((nodeWord & 0xfffc0000u)) != -1669332992)
     {
         as<EnvHeli>(envHeli)->hier = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(1))));
-        call.ret((value & 0xfffc0000u));
+        call.ret((nodeWord & 0xfffc0000u));
 
         // The registers the original leaves.
-        call.leave(3, (value & 0x3fu)); // v1
-        call.leave(6, value); // a2
+        call.leave(3, (nodeWord & 0x3fu)); // v1
+        call.leave(6, nodeWord); // a2
     }
     else
     {
-        if (static_cast<int32_t>((value & 0x3fu)) != 3)
+        if (static_cast<int32_t>((nodeWord & 0x3fu)) != 3)
         {
             // type: a0 EnvHeli
             as<EnvHeli>(call.arg(0))->debrisNode = static_cast<int32_t>(call.arg(1));
             call.ret(3u);
 
             // The registers the original leaves.
-            call.leave(3, (value & 0x3fu)); // v1
-            call.leave(6, value); // a2
+            call.leave(3, (nodeWord & 0x3fu)); // v1
+            call.leave(6, nodeWord); // a2
         }
         else
         {
             // type: a0 EnvHeli
             // type: a1 hiertranslate
-            const int32_t value2 = std::bit_cast<int32_t>(as<hiertranslate>(call.arg(1))->firstChild);
-            as<EnvHeli>(call.arg(0))->debrisNode = static_cast<int32_t>(value2);
-            call.ret(value2);
+            const int32_t childNode = std::bit_cast<int32_t>(as<hiertranslate>(call.arg(1))->firstChild);
+            as<EnvHeli>(call.arg(0))->debrisNode = static_cast<int32_t>(childNode);
+            call.ret(childNode);
 
             // The registers the original leaves.
-            call.leave(3, (value & 0x3fu)); // v1
-            call.leave(6, value); // a2
+            call.leave(3, (nodeWord & 0x3fu)); // v1
+            call.leave(6, nodeWord); // a2
         }
     }
 }
@@ -167,14 +167,14 @@ TMB_ROUTINE(0x12a310, "GetHeading__7EnvHeliP8_fvectorT1", calls, none)
             f1Value = call.read<uint32_t>(to);
             const uint32_t f0Value = std::bit_cast<uint32_t>(as<FVector>(from)->y);
             const uint32_t f2Value = call.read<uint32_t>(to + 4);
-            const uint32_t difference = bozo::fsub(ctx, f2Value, f0Value);
+            const uint32_t deltaY = bozo::fsub(ctx, f2Value, f0Value);
             f0Value2 = std::bit_cast<uint32_t>(as<FVector>(from)->x);
-            bozo::fcompare(ctx, bozo::ps2f::eq(difference, 0u));
+            bozo::fcompare(ctx, bozo::ps2f::eq(deltaY, 0u));
             headingAngle = f0Value2;
             f[1] = f1Value;
             f[2] = f2Value;
             f[3] = 0u;
-            f[13] = difference;
+            f[13] = deltaY;
         }
         const bool zero = bozo::fcond(ctx);
         f[12] = bozo::fsub(ctx, f1Value, f0Value2);
@@ -598,14 +598,14 @@ afterAdd:
         // type: hierhead2 hierhead
         const uint32_t idBits = static_cast<uint32_t>(nodeId) << 7;
         const uint32_t game = sdata->game;
-        const uint32_t word = as<hierhead>(hierhead2)->word;
-        const uint64_t wordCleared = wide(word) & 0xfffffffffffc007full;
-        const uint64_t word2 = wordCleared | wide(idBits);
-        as<hierhead>(hierhead2)->word = static_cast<uint32_t>(word2);
+        const uint32_t nodeWord = as<hierhead>(hierhead2)->word;
+        const uint64_t wordCleared = wide(nodeWord) & 0xfffffffffffc007full;
+        const uint64_t taggedWord = wordCleared | wide(idBits);
+        as<hierhead>(hierhead2)->word = static_cast<uint32_t>(taggedWord);
         const uint32_t cs2 = as<EnvHeli>(envHeli)->cs;
         const uint32_t cs2Plus16 = cs2 + 0x10;
         call.leave(v0, idBits);
-        call.leave64(v1, word2);
+        call.leave64(v1, taggedWord);
         if (call.callGuest(8, kRegisterFodderLock, kAfterRegisterFodderLock, {argIn(a0, game), argIn(a1, cs2Plus16), argIn(a2, hierhead2)})) return;
     }
 afterRegisterFodderLock:
@@ -820,9 +820,9 @@ afterGetHeading:
         const uint32_t angle = call.sp() + offsetof(EnvHeliUpdateEnvHeliFrame, yawDiff);
         {
             const uint32_t yaw = as<HierCsPool>(hierCsPool)->yaw;
-            const uint32_t difference = bozo::fsub(ctx, yaw, targetHeading);
-            as<EnvHeliUpdateEnvHeliFrame>(call.sp())->yawDiff = difference;
-            f[0] = difference;
+            const uint32_t yawError = bozo::fsub(ctx, yaw, targetHeading);
+            as<EnvHeliUpdateEnvHeliFrame>(call.sp())->yawDiff = yawError;
+            f[0] = yawError;
         }
         call.leave(v0, hierCsPool);
         if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle1, {argIn(a0, angle)})) return;
@@ -972,10 +972,10 @@ afterMathfManhatDist2D1:
             as<HierCsPool>(cs14)->pitch = easedPitch;
             const uint32_t patrolSpeed = as<EnvHeli>(envHeliSaved)->patrolSpeed;
             const uint32_t speed = as<EnvHeli>(envHeliSaved)->speed;
-            const uint32_t product = bozo::fmul(ctx, patrolSpeed, c0_0244444);
+            const uint32_t patrolTargetSpeed = bozo::fmul(ctx, patrolSpeed, c0_0244444);
             f[1] = c0_0244444;
             f[12] = speed;
-            f[13] = product;
+            f[13] = patrolTargetSpeed;
             f[14] = f14Value;
             f[15] = f15Value;
         }
@@ -1048,12 +1048,12 @@ afterMathfRotationFromPointToPoint:
         {
             const uint32_t yaw2 = as<HierCsPool>(hierCsPool3)->yaw;
             const uint32_t c0_0001 = 0x38d1b717u; // 0.0001f
-            const uint32_t difference2 = bozo::fsub(ctx, yaw2, chaseYaw);
+            const uint32_t chaseYawError = bozo::fsub(ctx, yaw2, chaseYaw);
             const uint32_t c0_01 = 0x3c23d70au; // 0.01f
             const uint32_t c0_02 = 0x3ca3d70au; // 0.02f
             const uint32_t c650 = 0x44228000u; // 650.0f
-            as<EnvHeliUpdateEnvHeliFrame>(call.sp())->yawDiff = difference2;
-            f[0] = difference2;
+            as<EnvHeliUpdateEnvHeliFrame>(call.sp())->yawDiff = chaseYawError;
+            f[0] = chaseYawError;
             easeEpsilon = c0_0001;
             f[21] = c0_01;
             f[22] = c0_02;
@@ -1152,9 +1152,9 @@ afterMathfManhatDist2D4:
             const uint32_t f14Value2 = f[21];
             const uint32_t c0_02444442 = 0x3cc83fb7u; // 0.0244444f
             const uint32_t f15Value2 = easeEpsilon;
-            const uint32_t product2 = bozo::fmul(ctx, attackSpeed, c0_02444442);
+            const uint32_t attackTargetSpeed = bozo::fmul(ctx, attackSpeed, c0_02444442);
             f[0] = attackSpeed;
-            f[13] = product2;
+            f[13] = attackTargetSpeed;
             f[14] = f14Value2;
             f[15] = f15Value2;
         }
@@ -1206,10 +1206,10 @@ afterSmoothEasyInTC8:
         afterMulTransVec:
             {
                 const uint32_t cs4 = as<EnvHeli>(envHeliSaved)->cs;
-                const uint64_t sum = muzzlePos.full();
+                const uint64_t muzzleOut = muzzlePos.full();
                 const uint64_t rhs = muzzlePos.full();
                 const uint32_t cs4Plus16 = cs4 + 0x10;
-                if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector, {argIn64(a0, sum), argIn(a1, cs4Plus16), argIn64(a2, rhs)})) return;
+                if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector, {argIn64(a0, muzzleOut), argIn(a1, cs4Plus16), argIn64(a2, rhs)})) return;
             }
         afterMathfAddVector:
             {
@@ -1221,9 +1221,9 @@ afterSmoothEasyInTC8:
                 const uint64_t pos = muzzlePos.full();
                 const uint32_t weapons = game + 0x190c20u;
                 const uint32_t targetCar3 = as<EnvHeli>(envHeliSaved)->targetCar;
-                const uint32_t word = as<hierhead>(hierhead2)->word;
+                const uint32_t nodeWord = as<hierhead>(hierhead2)->word;
                 const uint64_t rot = call.reg64(sp);
-                const uint32_t nodeBits = word >> 7;
+                const uint32_t nodeBits = nodeWord >> 7;
                 const uint64_t flags = wide(nodeBits) & 0x7ffull;
                 call.leave(v0, hierCsPool5);
                 call.leave(v1, hierhead2);
@@ -1322,10 +1322,10 @@ afterMathfRotMatrixH:
         const uint64_t angle = call.reg64(sp);
         {
             const uint32_t yaw = as<HierCsPool>(hierCsPool2)->yaw;
-            const uint32_t difference = bozo::fsub(ctx, f[20], yaw);
-            as<EnvHeliUpdateRotFrame>(call.sp())->turn = difference;
+            const uint32_t turnAmount = bozo::fsub(ctx, f[20], yaw);
+            as<EnvHeliUpdateRotFrame>(call.sp())->turn = turnAmount;
             f[0] = yaw;
-            f[20] = difference;
+            f[20] = turnAmount;
         }
         heliCs = hierCsPool2;
         if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle, {argIn64(a0, angle)})) return;
@@ -1759,12 +1759,12 @@ TMB_ROUTINE(0x12a0f0, "UpdateDeath__7EnvHeli", calls, none)
             const uint32_t matrixRow0At = hierCsPool + offsetof(HierCsPool, matrixRow0);
             {
                 const uint32_t c0_0523599 = 0x3d567750u; // 0.0523599f
-                const uint32_t difference = bozo::fsub(ctx, positionZ, 0x3e800000u);
-                const uint32_t sum = bozo::fadd(ctx, yaw, c0_0523599);
-                as<HierCsPool>(hierCsPool)->positionZ = difference;
-                as<HierCsPool>(hierCsPool)->yaw = sum;
-                f[0] = sum;
-                f[1] = difference;
+                const uint32_t fallenZ = bozo::fsub(ctx, positionZ, 0x3e800000u);
+                const uint32_t spunYaw = bozo::fadd(ctx, yaw, c0_0523599);
+                as<HierCsPool>(hierCsPool)->positionZ = fallenZ;
+                as<HierCsPool>(hierCsPool)->yaw = spunYaw;
+                f[0] = spunYaw;
+                f[1] = fallenZ;
                 f[2] = c0_0523599;
             }
             call.leave(at, 0x3e800000);

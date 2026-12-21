@@ -282,12 +282,12 @@ TMB_WAITS(0x12a3c8);
 TMB_ROUTINE(0x12aa98, "UpdateFalling__11FerrisWheel", calls, none)
 {
     uint32_t c0_015;
-    uint32_t difference2;
+    uint32_t newWheelAngle;
     uint32_t positionZ;
     uint32_t positionZ2;
     uint32_t positionX;
     uint32_t positionY;
-    uint32_t asFloat2;
+    uint32_t stateFloat;
     uint32_t c0_4;
     uint32_t state_7982;
     enum
@@ -339,10 +339,10 @@ TMB_ROUTINE(0x12aa98, "UpdateFalling__11FerrisWheel", calls, none)
         as<FerrisWheelUpdateFallingFrame>(call.sp())->savedF20 = f[20];
         wheelAngle = std::bit_cast<uint32_t>(as<FerrisWheel>(static_cast<uint32_t>(ferrisWheel))->move[0].z);
         const uint32_t cs = as<FerrisWheel>(static_cast<uint32_t>(ferrisWheel))->cs;
-        difference2 = bozo::fsub(ctx, wheelAngle, c0_015);
-        f[0] = difference2;
+        newWheelAngle = bozo::fsub(ctx, wheelAngle, c0_015);
+        f[0] = newWheelAngle;
         const uint32_t csPlus32 = cs + 0x20;
-        as<FerrisWheel>(static_cast<uint32_t>(ferrisWheel))->move[0].z = std::bit_cast<float>(static_cast<uint32_t>(difference2));
+        as<FerrisWheel>(static_cast<uint32_t>(ferrisWheel))->move[0].z = std::bit_cast<float>(static_cast<uint32_t>(newWheelAngle));
         call.leave(a0, csPlus32);
         call.leave(a1, ferrisWheelPlus48);
         call.leave64(a2, fxPointArg);
@@ -458,22 +458,22 @@ afterParticleGetParticle:
     if (dustFx.full() != 0)
     {
         f[3] = 0x41c80000u;
-        asFloat2 = bozo::ps2f::fromInt(state_7982);
+        stateFloat = bozo::ps2f::fromInt(state_7982);
         const uint32_t signBit = state_7982 >> 31;
         const uint32_t roundedState = state_7982 + signBit;
         c0_4 = 0x3ecccccdu; // 0.4f
         const uint32_t halfState = static_cast<uint32_t>(static_cast<int32_t>(roundedState) >> 1);
         {
-            const uint32_t quotient = bozo::fdiv(ctx, asFloat2, 0x41c80000u);
+            const uint32_t stateOver25 = bozo::fdiv(ctx, stateFloat, 0x41c80000u);
             const uint32_t f0Value = halfState;
-            const uint32_t asFloat = bozo::ps2f::fromInt(f0Value);
-            const uint32_t sum = bozo::fadd(ctx, asFloat, f[20]);
-            const uint32_t difference = bozo::fsub(ctx, c0_4, quotient);
-            as<Fx>(dustFx)->zScale = sum;
-            as<Fx>(dustFx)->directionLength = difference;
-            f[0] = sum;
-            f[1] = difference;
-            f[2] = quotient;
+            const uint32_t halfStateFloat = bozo::ps2f::fromInt(f0Value);
+            const uint32_t fxScale = bozo::fadd(ctx, halfStateFloat, f[20]);
+            const uint32_t fxLength = bozo::fsub(ctx, c0_4, stateOver25);
+            as<Fx>(dustFx)->zScale = fxScale;
+            as<Fx>(dustFx)->directionLength = fxLength;
+            f[0] = fxScale;
+            f[1] = fxLength;
+            f[2] = stateOver25;
         }
         call.leave(at, 0x41c80000);
     }
@@ -531,7 +531,7 @@ TMB_WAITS(0x12aa98);
 // else 100), the second only in stages 0 and 1. f20 saved at sp+0xc0.
 TMB_ROUTINE(0x12a580, "UpdateFerrisWheel__11FerrisWheel", calls, none)
 {
-    uint32_t sum;
+    uint32_t raisedZ;
     uint32_t c0_001;
     uint32_t c0_0012;
     uint32_t c0_0013;
@@ -734,13 +734,13 @@ afterUpdateFerrisWheelSound:
             const uint32_t positionY = as<HierCsPool>(cs2)->positionY;
             const uint32_t f1Value = std::bit_cast<uint32_t>(as<FVector>(fVector + 0x50)->y);
             f3Value = std::bit_cast<uint32_t>(as<FVector>(fVector + 0x50)->x);
-            const uint32_t difference = bozo::fsub(ctx, f1Value, positionY);
+            const uint32_t wayDeltaY = bozo::fsub(ctx, f1Value, positionY);
             positionX = as<HierCsPool>(cs2)->positionX;
             f[0] = positionX;
             f[1] = f1Value;
             f[2] = positionY;
             f[3] = f3Value;
-            f[13] = difference;
+            f[13] = wayDeltaY;
         }
         call.leave(v0, fVector);
         call.leave(v1, cs2);
@@ -765,9 +765,9 @@ afterBoundFAngle1:
             const uint32_t targetHeading2 = as<FerrisWheelUpdateFerrisWheelFrame>(call.sp())->targetHeading;
              // type: cs3 HierCsPool
             const uint32_t yaw = as<HierCsPool>(cs3)->yaw;
-            const uint32_t difference2 = bozo::fsub(ctx, targetHeading2, yaw);
-            as<FerrisWheelUpdateFerrisWheelFrame>(call.sp())->headingDelta = difference2;
-            f[0] = difference2;
+            const uint32_t headingError = bozo::fsub(ctx, targetHeading2, yaw);
+            as<FerrisWheelUpdateFerrisWheelFrame>(call.sp())->headingDelta = headingError;
+            f[0] = headingError;
             f[1] = yaw;
         }
         call.leave(at, 0x41a00000);
@@ -819,9 +819,9 @@ afterMathfAddVector1:
         const uint32_t cs7 = as<FerrisWheel>(self)->cs;
         csHeight = std::bit_cast<uint32_t>(as<FVector>(cs7 + 0x10)->z);
         const uint32_t point3 = cs7 + 0x10;
-        sum = bozo::fadd(ctx, csHeight, f[20]);
-        f[0] = sum;
-        as<FVector>(cs7 + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(sum));
+        raisedZ = bozo::fadd(ctx, csHeight, f[20]);
+        f[0] = raisedZ;
+        as<FVector>(cs7 + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(raisedZ));
         call.leave(v0, cs7);
         if (call.callGuest(8, kHdHatTest, kAfterHdHatTest, {argIn(a0, point3), argIn(a1, 0), argIn(a2, 0)})) return;
     }
@@ -832,9 +832,9 @@ afterHdHatTest:
         {
             const uint32_t f1Value2 = std::bit_cast<uint32_t>(as<FVector>(cs8 + 0x10)->z);
             stageBelow4 = static_cast<int64_t>(wide(stage3)) < 4;
-            const uint32_t difference3 = bozo::fsub(ctx, f1Value2, groundHeight);
-            as<FVector>(cs8 + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(difference3));
-            f[1] = difference3;
+            const uint32_t groundedZ = bozo::fsub(ctx, f1Value2, groundHeight);
+            as<FVector>(cs8 + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(groundedZ));
+            f[1] = groundedZ;
         }
         call.leave(v0, stageBelow4);
         call.leave(a0, cs8);
@@ -844,9 +844,9 @@ afterHdHatTest:
     {
         {
             f2Value = std::bit_cast<uint32_t>(as<FVector>(self + 0x40)->z);
-            const uint32_t difference4 = bozo::fsub(ctx, f2Value, f[20]);
-            bozo::fcompare(ctx, bozo::ps2f::lt(f[1], difference4));
-            f[0] = difference4;
+            const uint32_t minHeight = bozo::fsub(ctx, f2Value, f[20]);
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[1], minHeight));
+            f[0] = minHeight;
             f[2] = f2Value;
         }
         if (bozo::fcond(ctx))
@@ -1022,10 +1022,10 @@ afterMathfRandf2:
 afterTransform2:
     {
         const uint32_t cs11 = as<FerrisWheel>(self)->cs;
-        const uint64_t sum2 = call.reg64(sp);
+        const uint64_t movedPosOut = call.reg64(sp);
         const uint64_t rhs2 = call.reg64(sp);
         const uint32_t cs11Plus16 = cs11 + 0x10;
-        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2, {argIn64(a0, sum2), argIn(a1, cs11Plus16), argIn64(a2, rhs2)})) return;
+        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2, {argIn64(a0, movedPosOut), argIn(a1, cs11Plus16), argIn64(a2, rhs2)})) return;
     }
 afterMathfAddVector2:
     hitResultAt = call.sp() + offsetof(FerrisWheelUpdateFerrisWheelFrame, hitResult);
@@ -1048,13 +1048,13 @@ afterInitTakeHitInfo2:
     // type: v0 TakeHitDat
     {
         const uint32_t cs12 = as<FerrisWheel>(self)->cs;
-        const uint64_t difference5 = call.reg64(sp);
+        const uint64_t probeWayOut = call.reg64(sp);
         as<TakeHitDat>(hitInfo)->special = 0;
         const uint64_t rhs4 = wheelPos.full();
         const uint32_t point = cs12 + 0x10;
         as<TakeHitDat>(hitInfo)->point = point;
         call.leave(v1, point);
-        if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector1, {argIn64(a0, difference5), argIn(a1, point), argIn64(a2, rhs4)})) return;
+        if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector1, {argIn64(a0, probeWayOut), argIn(a1, point), argIn64(a2, rhs4)})) return;
     }
 afterMathfSubVector1:
     if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle1, {argIn(a0, sdata->game), argIn(a2, call.sp() + offsetof(FerrisWheelUpdateFerrisWheelFrame, firstVehicleIndex)), argIn(a1, as<FerrisWheelUpdateFerrisWheelFrame>(call.sp())->hitInteractive)})) return;
@@ -1081,10 +1081,10 @@ secondPoint:
     afterTransform3:
         {
             const uint32_t cs14 = as<FerrisWheel>(self)->cs;
-            const uint64_t sum3 = call.reg64(sp);
+            const uint64_t probePosOut = call.reg64(sp);
             const uint64_t rhs3 = call.reg64(sp);
             const uint32_t cs14Plus16 = cs14 + 0x10;
-            if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector3, {argIn64(a0, sum3), argIn(a1, cs14Plus16), argIn64(a2, rhs3)})) return;
+            if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector3, {argIn64(a0, probePosOut), argIn(a1, cs14Plus16), argIn64(a2, rhs3)})) return;
         }
     afterMathfAddVector3:
         if (call.callGuest(8, kHdPntSphereTest, kAfterHdPntSphereTest2, {argIn64(a2, hitResultAt.full()), argIn64(a0, call.reg64(sp)), argIn64(a1, wheelPos.full()), argIn(a3, 0)})) return;
@@ -1106,11 +1106,11 @@ secondPoint:
             const uint32_t cs15 = as<FerrisWheel>(self)->cs;
             const uint64_t rhs5 = wheelPos.full();
             as<TakeHitDat>(hitInfo)->special = 0;
-            const uint64_t difference6 = call.reg64(sp);
+            const uint64_t probeWayOut2 = call.reg64(sp);
             const uint32_t point2 = cs15 + 0x10;
             as<TakeHitDat>(hitInfo)->point = point2;
             call.leave(v1, point2);
-            if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector2, {argIn64(a0, difference6), argIn(a1, point2), argIn64(a2, rhs5)})) return;
+            if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector2, {argIn64(a0, probeWayOut2), argIn(a1, point2), argIn64(a2, rhs5)})) return;
         }
     afterMathfSubVector2:
         if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle2, {argIn(a0, sdata->game), argIn(a2, call.sp() + offsetof(FerrisWheelUpdateFerrisWheelFrame, secondVehicleIndex)), argIn(a1, as<FerrisWheelUpdateFerrisWheelFrame>(call.sp())->hitInteractive)})) return;

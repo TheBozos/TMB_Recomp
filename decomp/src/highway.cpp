@@ -23,10 +23,10 @@ TMB_ROUTINE(0x139730, "addOccupant__Q27Highway8WaypointP7Vehicle", leaf, v0)
 {
     const uint32_t waypoint = call.arg(0);
     const uint32_t vehicle = call.arg(1);
-    const int32_t value = std::bit_cast<int32_t>(as<Waypoint>(waypoint)->occupants);
-    as<Vehicle>(vehicle)->nextAtPoint = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value)));
+    const int32_t prevOccupant = std::bit_cast<int32_t>(as<Waypoint>(waypoint)->occupants);
+    as<Vehicle>(vehicle)->nextAtPoint = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(prevOccupant)));
     as<Waypoint>(waypoint)->occupants = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(vehicle)));
-    call.ret(value);
+    call.ret(prevOccupant);
 }
 
 // int Highway::isValid(Highway::Waypoint *waypoint)
@@ -44,8 +44,8 @@ TMB_ROUTINE(0x139708, "isValid__7HighwayPQ27Highway8Waypoint", leaf, v0)
     else
     {
         // type: a0 Highway
-        const int32_t value = std::bit_cast<int32_t>(as<Highway>(call.arg(0))->waypointCount);
-        const bool isLess2 = call.arg64(1) < static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>((call.arg(0) + (value << 4)))));
+        const int32_t pointCount = std::bit_cast<int32_t>(as<Highway>(call.arg(0))->waypointCount);
+        const bool isLess2 = call.arg64(1) < static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>((call.arg(0) + (pointCount << 4)))));
         call.ret(static_cast<uint32_t>(isLess2));
 
         // The registers the original leaves.
@@ -58,8 +58,8 @@ TMB_ROUTINE(0x139708, "isValid__7HighwayPQ27Highway8Waypoint", leaf, v0)
 TMB_ROUTINE(0x1398e0, "isRoadblockSet__7Highwayi", leaf, v0)
 {
     const uint32_t highway = call.arg(0);
-    const int32_t value = std::bit_cast<int32_t>(as<Highway>(highway)->roadblocks[0]);
-    if (static_cast<int32_t>(value) == call.arg64(1))
+    const int32_t firstRoadblock = std::bit_cast<int32_t>(as<Highway>(highway)->roadblocks[0]);
+    if (static_cast<int32_t>(firstRoadblock) == call.arg64(1))
     {
         call.ret(1u);
 
@@ -69,8 +69,8 @@ TMB_ROUTINE(0x1398e0, "isRoadblockSet__7Highwayi", leaf, v0)
     else
     {
         // type: a0 Highway
-        const int32_t value2 = std::bit_cast<int32_t>(as<Highway>(call.arg(0))->roadblocks[1]);
-        if (static_cast<int32_t>(value2) != call.arg64(1))
+        const int32_t secondRoadblock = std::bit_cast<int32_t>(as<Highway>(call.arg(0))->roadblocks[1]);
+        if (static_cast<int32_t>(secondRoadblock) != call.arg64(1))
         {
             call.ret(0u);
 

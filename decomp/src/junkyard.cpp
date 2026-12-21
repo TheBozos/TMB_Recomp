@@ -49,17 +49,17 @@ using tmb::decomp::records::JunkJet;
 TMB_ROUTINE(0x144098, "JunkyardAddToSkyList__FP9_hierhead", leaf, v0)
 {
     const uint64_t arg64_0 = call.arg64(0);
-    const int32_t value = std::bit_cast<int32_t>(as<hierhead>(call.arg(0))->word);
-    if (static_cast<int32_t>((value & 0x3fu)) != 1)
+    const int32_t nodeWord = std::bit_cast<int32_t>(as<hierhead>(call.arg(0))->word);
+    if (static_cast<int32_t>((nodeWord & 0x3fu)) != 1)
     {
         const int32_t numSkyObjects = sdata->NumSkyObjects;
-        if (static_cast<int32_t>((value & 0x3fu)) != 0)
+        if (static_cast<int32_t>((nodeWord & 0x3fu)) != 0)
         {
             call.ret(numSkyObjects);
 
             // The registers the original leaves.
             call.leave(3, 1u); // v1
-            call.leave(4, value); // a0
+            call.leave(4, nodeWord); // a0
             call.leave64(5, arg64_0); // a1
         }
         else
@@ -77,29 +77,29 @@ TMB_ROUTINE(0x144098, "JunkyardAddToSkyList__FP9_hierhead", leaf, v0)
     else
     {
         // type: a0 hiergroup
-        const int32_t value2 = std::bit_cast<int32_t>(as<hiergroup>(call.arg(0))->firstChild);
+        const int32_t childNode = std::bit_cast<int32_t>(as<hiergroup>(call.arg(0))->firstChild);
         // type: value2 hierhead
-        const int32_t value3 = std::bit_cast<int32_t>(as<hierhead>(value2)->word);
+        const int32_t childWord = std::bit_cast<int32_t>(as<hierhead>(childNode)->word);
         const int32_t numSkyObjects = sdata->NumSkyObjects;
-        if (static_cast<int32_t>((value3 & 0x3fu)) != 0)
+        if (static_cast<int32_t>((childWord & 0x3fu)) != 0)
         {
             call.ret(numSkyObjects);
 
             // The registers the original leaves.
             call.leave(3, 1u); // v1
-            call.leave(4, value3); // a0
-            call.leave(5, value2); // a1
+            call.leave(4, childWord); // a0
+            call.leave(5, childNode); // a1
         }
         else
         {
-            element<&GameData::skyObjects>(((numSkyObjects << 2) + sym::skyObjects.address)) = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value2)));
+            element<&GameData::skyObjects>(((numSkyObjects << 2) + sym::skyObjects.address)) = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(childNode)));
             sdata->NumSkyObjects = static_cast<int32_t>(numSkyObjects + 0x1u);
             call.ret(numSkyObjects + 0x1u);
 
             // The registers the original leaves.
             call.leave(3, sym::skyObjects.address); // v1
             call.leave(4, ((numSkyObjects << 2) + sym::skyObjects.address)); // a0
-            call.leave(5, value2); // a1
+            call.leave(5, childNode); // a1
         }
     }
 }
@@ -536,13 +536,13 @@ TMB_ROUTINE(0x144318, "JunkyardAnimateRainfall__Fi", calls, none)
     uint32_t fogBurnSky0;
     uint32_t fogBurnSky1;
     uint32_t fogBurnSky2;
-    uint32_t product14;
+    uint32_t blendFraction;
     uint32_t minFogRangeTable;
     uint32_t maxFogRangeTable;
-    uint32_t asInt2;
-    uint32_t asInt3;
-    uint32_t asInt4;
-    uint32_t asInt;
+    uint32_t redInt;
+    uint32_t greenInt;
+    uint32_t rainInt;
+    uint32_t blueInt;
     uint32_t minRangeValTable2;
     uint32_t rainfallTimer2;
     uint32_t objectsLeft;
@@ -625,9 +625,9 @@ TMB_ROUTINE(0x144318, "JunkyardAnimateRainfall__Fi", calls, none)
         const uint64_t timerHalfRounded = timerLowBit | wide(timerHalf);
         {
             const uint32_t f1Value2 = static_cast<uint32_t>(timerHalfRounded);
-            const uint32_t asFloat = bozo::ps2f::fromInt(f1Value2);
-            const uint32_t sum = bozo::fadd(ctx, asFloat, asFloat);
-            f[1] = sum;
+            const uint32_t timerHalfFloat = bozo::ps2f::fromInt(f1Value2);
+            const uint32_t timerFloat = bozo::fadd(ctx, timerHalfFloat, timerHalfFloat);
+            f[1] = timerFloat;
         }
         const uint32_t tableIndex = call.reg(a0) >> 8;
         call.leave(v1, tableIndex);
@@ -687,7 +687,7 @@ TMB_ROUTINE(0x144318, "JunkyardAnimateRainfall__Fi", calls, none)
         const uint32_t burnSky4At = indexOffset + sym::fogBurnSky4.address;
         const uint32_t burnSky5At = indexOffset + sym::fogBurnSky5.address;
         const uint32_t minRangeAt = indexOffset + sym::minRangeValTable.address;
-        product14 = bozo::fmul(ctx, f[1], 0x3b800000u);
+        blendFraction = bozo::fmul(ctx, f[1], 0x3b800000u);
         minFogRangeTable = element<&GameData::minFogRangeTable>(minFogAt);
         f[27] = minFogRangeTable;
         const uint32_t nextRainfallAt = nextOffset + sym::rainfallTable.address;
@@ -696,97 +696,97 @@ TMB_ROUTINE(0x144318, "JunkyardAnimateRainfall__Fi", calls, none)
         const uint32_t rainfallAt = indexOffset + sym::rainfallTable.address;
         {
             const uint32_t fogBurnSky32 = element<&GameData::fogBurnSky3>(burnSky3At);
-            const uint32_t difference = bozo::fsub(ctx, fogRedTable, fogRedTable2);
+            const uint32_t redDelta = bozo::fsub(ctx, fogRedTable, fogRedTable2);
             const uint32_t fogBurnSky42 = element<&GameData::fogBurnSky4>(burnSky4At);
-            const uint32_t difference2 = bozo::fsub(ctx, fogGreenTable, fogGreenTable2);
+            const uint32_t greenDelta = bozo::fsub(ctx, fogGreenTable, fogGreenTable2);
             const uint32_t fogBurnSky52 = element<&GameData::fogBurnSky5>(burnSky5At);
-            const uint32_t difference3 = bozo::fsub(ctx, fogBlueTable, fogBlueTable2);
+            const uint32_t blueDelta = bozo::fsub(ctx, fogBlueTable, fogBlueTable2);
             minRangeValTable2 = element<&GameData::minRangeValTable>(minRangeAt);
-            const uint32_t product = bozo::fmul(ctx, product14, difference);
+            const uint32_t redStep = bozo::fmul(ctx, blendFraction, redDelta);
             const uint32_t fogBurnSky02 = element<&GameData::fogBurnSky0>(nextBurnSky0At);
-            const uint32_t product2 = bozo::fmul(ctx, product14, difference2);
+            const uint32_t greenStep = bozo::fmul(ctx, blendFraction, greenDelta);
             const uint32_t fogBurnSky12 = element<&GameData::fogBurnSky1>(nextBurnSky1At);
-            const uint32_t product3 = bozo::fmul(ctx, product14, difference3);
+            const uint32_t blueStep = bozo::fmul(ctx, blendFraction, blueDelta);
             const uint32_t fogBurnSky22 = element<&GameData::fogBurnSky2>(nextBurnSky2At);
-            const uint32_t difference4 = bozo::fsub(ctx, fogBurnSky02, fogBurnSky0);
+            const uint32_t burnSky0Delta = bozo::fsub(ctx, fogBurnSky02, fogBurnSky0);
             const uint32_t fogBurnSky33 = element<&GameData::fogBurnSky3>(nextBurnSky3At);
-            const uint32_t difference5 = bozo::fsub(ctx, fogBurnSky12, fogBurnSky1);
+            const uint32_t burnSky1Delta = bozo::fsub(ctx, fogBurnSky12, fogBurnSky1);
             const uint32_t fogBurnSky43 = element<&GameData::fogBurnSky4>(nextBurnSky4At);
-            const uint32_t difference6 = bozo::fsub(ctx, fogBurnSky22, fogBurnSky2);
+            const uint32_t burnSky2Delta = bozo::fsub(ctx, fogBurnSky22, fogBurnSky2);
             const uint32_t fogBurnSky53 = element<&GameData::fogBurnSky5>(nextBurnSky5At);
-            const uint32_t difference7 = bozo::fsub(ctx, fogBurnSky33, fogBurnSky32);
+            const uint32_t burnSky3Delta = bozo::fsub(ctx, fogBurnSky33, fogBurnSky32);
             const uint32_t minFogRangeTable2 = element<&GameData::minFogRangeTable>(nextMinFogAt);
-            const uint32_t difference8 = bozo::fsub(ctx, fogBurnSky43, fogBurnSky42);
+            const uint32_t burnSky4Delta = bozo::fsub(ctx, fogBurnSky43, fogBurnSky42);
             const uint32_t maxFogRangeTable2 = element<&GameData::maxFogRangeTable>(nextMaxFogAt);
-            const uint32_t difference9 = bozo::fsub(ctx, fogBurnSky53, fogBurnSky52);
+            const uint32_t burnSky5Delta = bozo::fsub(ctx, fogBurnSky53, fogBurnSky52);
             const uint32_t minRangeValTable3 = element<&GameData::minRangeValTable>(nextMinRangeAt);
-            const uint32_t difference10 = bozo::fsub(ctx, minFogRangeTable2, minFogRangeTable);
+            const uint32_t minFogDelta = bozo::fsub(ctx, minFogRangeTable2, minFogRangeTable);
             const uint32_t rainfallTable2 = element<&GameData::rainfallTable>(nextRainfallAt);
-            const uint32_t difference11 = bozo::fsub(ctx, maxFogRangeTable2, maxFogRangeTable);
+            const uint32_t maxFogDelta = bozo::fsub(ctx, maxFogRangeTable2, maxFogRangeTable);
             const uint32_t rainfallTable3 = element<&GameData::rainfallTable>(rainfallAt);
-            const uint32_t difference12 = bozo::fsub(ctx, minRangeValTable3, minRangeValTable2);
-            const uint32_t product4 = bozo::fmul(ctx, product14, difference4);
-            const uint32_t difference13 = bozo::fsub(ctx, rainfallTable2, rainfallTable3);
-            const uint32_t product5 = bozo::fmul(ctx, product14, difference5);
-            const uint32_t product6 = bozo::fmul(ctx, product14, difference6);
-            const uint32_t product7 = bozo::fmul(ctx, product14, difference7);
-            const uint32_t product8 = bozo::fmul(ctx, product14, difference8);
-            const uint32_t product9 = bozo::fmul(ctx, product14, difference9);
-            const uint32_t product10 = bozo::fmul(ctx, product14, difference10);
-            const uint32_t product11 = bozo::fmul(ctx, product14, difference11);
-            const uint32_t product12 = bozo::fmul(ctx, product14, difference12);
-            const uint32_t product13 = bozo::fmul(ctx, product14, difference13);
-            const uint32_t sum2 = bozo::fadd(ctx, fogRedTable2, product);
-            const uint32_t sum3 = bozo::fadd(ctx, fogGreenTable2, product2);
-            const uint32_t sum4 = bozo::fadd(ctx, fogBlueTable2, product3);
-            const uint32_t sum5 = bozo::fadd(ctx, rainfallTable3, product13);
-            const uint32_t sum6 = bozo::fadd(ctx, fogBurnSky0, product4);
-            const uint32_t sum7 = bozo::fadd(ctx, fogBurnSky1, product5);
-            const uint32_t sum8 = bozo::fadd(ctx, fogBurnSky2, product6);
-            const uint32_t sum9 = bozo::fadd(ctx, fogBurnSky32, product7);
-            as<JunkyardAnimateRainfallFrame>(call.sp())->burnSky0 = sum6;
-            const uint32_t sum10 = bozo::fadd(ctx, fogBurnSky42, product8);
-            as<JunkyardAnimateRainfallFrame>(call.sp())->burnSky1 = sum7;
-            const uint32_t sum11 = bozo::fadd(ctx, fogBurnSky52, product9);
-            as<JunkyardAnimateRainfallFrame>(call.sp())->burnSky2 = sum8;
-            asInt = bozo::ps2f::toInt(sum4);
-            f[1] = difference13;
-            f[2] = product9;
-            f[3] = product5;
-            f[4] = product6;
-            f[5] = product7;
-            f[6] = product8;
-            f[7] = product4;
-            f[8] = asInt;
-            f[9] = product2;
-            f[10] = product;
-            f[11] = sum6;
-            f[12] = product10;
-            f[13] = product11;
-            f[14] = product12;
+            const uint32_t minRangeValDelta = bozo::fsub(ctx, minRangeValTable3, minRangeValTable2);
+            const uint32_t burnSky0Step = bozo::fmul(ctx, blendFraction, burnSky0Delta);
+            const uint32_t rainDelta = bozo::fsub(ctx, rainfallTable2, rainfallTable3);
+            const uint32_t burnSky1Step = bozo::fmul(ctx, blendFraction, burnSky1Delta);
+            const uint32_t burnSky2Step = bozo::fmul(ctx, blendFraction, burnSky2Delta);
+            const uint32_t burnSky3Step = bozo::fmul(ctx, blendFraction, burnSky3Delta);
+            const uint32_t burnSky4Step = bozo::fmul(ctx, blendFraction, burnSky4Delta);
+            const uint32_t burnSky5Step = bozo::fmul(ctx, blendFraction, burnSky5Delta);
+            const uint32_t minFogStep = bozo::fmul(ctx, blendFraction, minFogDelta);
+            const uint32_t maxFogStep = bozo::fmul(ctx, blendFraction, maxFogDelta);
+            const uint32_t minRangeValStep = bozo::fmul(ctx, blendFraction, minRangeValDelta);
+            const uint32_t rainStep = bozo::fmul(ctx, blendFraction, rainDelta);
+            const uint32_t redBlend = bozo::fadd(ctx, fogRedTable2, redStep);
+            const uint32_t greenBlend = bozo::fadd(ctx, fogGreenTable2, greenStep);
+            const uint32_t blueBlend = bozo::fadd(ctx, fogBlueTable2, blueStep);
+            const uint32_t rainBlend = bozo::fadd(ctx, rainfallTable3, rainStep);
+            const uint32_t burnSky0Blend = bozo::fadd(ctx, fogBurnSky0, burnSky0Step);
+            const uint32_t burnSky1Blend = bozo::fadd(ctx, fogBurnSky1, burnSky1Step);
+            const uint32_t burnSky2Blend = bozo::fadd(ctx, fogBurnSky2, burnSky2Step);
+            const uint32_t burnSky3Blend = bozo::fadd(ctx, fogBurnSky32, burnSky3Step);
+            as<JunkyardAnimateRainfallFrame>(call.sp())->burnSky0 = burnSky0Blend;
+            const uint32_t burnSky4Blend = bozo::fadd(ctx, fogBurnSky42, burnSky4Step);
+            as<JunkyardAnimateRainfallFrame>(call.sp())->burnSky1 = burnSky1Blend;
+            const uint32_t burnSky5Blend = bozo::fadd(ctx, fogBurnSky52, burnSky5Step);
+            as<JunkyardAnimateRainfallFrame>(call.sp())->burnSky2 = burnSky2Blend;
+            blueInt = bozo::ps2f::toInt(blueBlend);
+            f[1] = rainDelta;
+            f[2] = burnSky5Step;
+            f[3] = burnSky1Step;
+            f[4] = burnSky2Step;
+            f[5] = burnSky3Step;
+            f[6] = burnSky4Step;
+            f[7] = burnSky0Step;
+            f[8] = blueInt;
+            f[9] = greenStep;
+            f[10] = redStep;
+            f[11] = burnSky0Blend;
+            f[12] = minFogStep;
+            f[13] = maxFogStep;
+            f[14] = minRangeValStep;
             f[15] = 0x45610000u;
-            f[16] = sum7;
-            f[17] = sum8;
-            f[18] = sum9;
-            f[19] = sum10;
-            f[20] = sum11;
-            f[21] = sum4;
-            rainAmount = sum5;
-            f[23] = sum2;
-            f[24] = sum3;
+            f[16] = burnSky1Blend;
+            f[17] = burnSky2Blend;
+            f[18] = burnSky3Blend;
+            f[19] = burnSky4Blend;
+            f[20] = burnSky5Blend;
+            f[21] = blueBlend;
+            rainAmount = rainBlend;
+            f[23] = redBlend;
+            f[24] = greenBlend;
             f[25] = minRangeValTable2;
         }
-        const uint32_t blue = asInt;
+        const uint32_t blue = blueInt;
         as<JunkyardAnimateRainfallFrame>(call.sp())->burnSky3 = f[18];
         f[13] = bozo::fadd(ctx, maxFogRangeTable, f[13]);
         as<JunkyardAnimateRainfallFrame>(call.sp())->burnSky4 = f[19];
         f[14] = bozo::fadd(ctx, minRangeValTable2, f[14]);
         as<JunkyardAnimateRainfallFrame>(call.sp())->burnSky5 = f[20];
-        asInt2 = bozo::ps2f::toInt(f[23]);
-        const uint32_t red = asInt2;
-        asInt3 = bozo::ps2f::toInt(f[24]);
-        f[0] = asInt3;
-        const uint32_t green = asInt3;
+        redInt = bozo::ps2f::toInt(f[23]);
+        const uint32_t red = redInt;
+        greenInt = bozo::ps2f::toInt(f[24]);
+        f[0] = greenInt;
+        const uint32_t green = greenInt;
         f[12] = bozo::fadd(ctx, minFogRangeTable, f[12]);
         call.leave(at, 0x45610000);
         call.leave(v0, nextRainfallAt);
@@ -851,9 +851,9 @@ afterParticleRainSetPrecipitation:
     }
     call.leave(a3, 0x240000);
 rainSound:
-    asInt4 = bozo::ps2f::toInt(rainAmount);
-    f[0] = asInt4;
-    if (call.callGuest(8, kUpdateRainSound, kAfterUpdateRainSound, {argIn(a1, asInt4), argIn(a0, call.reg(a3) - 0x3178)})) return;
+    rainInt = bozo::ps2f::toInt(rainAmount);
+    f[0] = rainInt;
+    if (call.callGuest(8, kUpdateRainSound, kAfterUpdateRainSound, {argIn(a1, rainInt), argIn(a0, call.reg(a3) - 0x3178)})) return;
 afterUpdateRainSound:
     {
         const uint32_t game = sdata->game;
@@ -1068,27 +1068,27 @@ TMB_WAITS(0x1446d0);
 // points, f20 0, f21 15, f22 10 (saved at sp+0x70..0x80); the work vector at sp, the handle at sp+0x10.
 TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
 {
-    uint32_t asFloat7;
+    uint32_t posJitterY;
     uint32_t pos_810;
     uint32_t fxPointY;
-    uint32_t asFloat8;
+    uint32_t boxJitterY;
     uint32_t pizzaBoxPos_811;
     uint32_t fxPointY2;
-    uint32_t asFloat9;
+    uint32_t blowJitterX;
     uint32_t fxPointX;
-    uint32_t asFloat10;
+    uint32_t blowJitterY;
     uint32_t fxPointY3;
-    uint32_t asFloat11;
+    uint32_t dustJitterY;
     uint32_t fxPointZ;
     uint32_t fxPointY4;
-    uint32_t asFloat12;
+    uint32_t dustJitterX2;
     uint32_t fxPointX2;
-    uint32_t asFloat13;
+    uint32_t dustJitterY2;
     uint32_t fxPointZ2;
     uint32_t fxPointY5;
-    uint32_t asFloat14;
+    uint32_t dustJitterX3;
     uint32_t fxPointX3;
-    uint32_t asFloat15;
+    uint32_t dustJitterY3;
     uint32_t fxPointZ3;
     uint32_t fxPointY6;
     uint32_t pizzaHatActive;
@@ -1271,14 +1271,14 @@ TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
             {
                 {
                     const uint32_t f1Value = call.reg(v0);
-                    const uint32_t asFloat = bozo::ps2f::fromInt(f1Value);
+                    const uint32_t posJitterX = bozo::ps2f::fromInt(f1Value);
                     const uint32_t f0Value = call.read<uint32_t>(0x240000u - 0x3270);
                      // pos_810;
                      // pos_810;
-                    const uint32_t sum = bozo::fadd(ctx, f0Value, asFloat);
-                    as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointX = sum;
-                    f[0] = sum;
-                    f[1] = asFloat;
+                    const uint32_t posPointX = bozo::fadd(ctx, f0Value, posJitterX);
+                    as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointX = posPointX;
+                    f[0] = posPointX;
+                    f[1] = posJitterX;
                 }
                 call.leave(a0, 0xffffffc4u);
                 call.leave(a1, 0x3c);
@@ -1288,12 +1288,12 @@ TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
             if (call.callGuest(8, kMathfRand, kAfterMathfRand3)) return;
         afterMathfRand3:
             f[1] = call.reg(v0);
-            asFloat7 = bozo::ps2f::fromInt(f[1]);
-            f[1] = asFloat7;
+            posJitterY = bozo::ps2f::fromInt(f[1]);
+            f[1] = posJitterY;
             pos_810 = element<&GameData::pos_810>(fVector + 0x4);
             call.leave(a0, 0xffffff9c);
             call.leave(a1, 0x64);
-            fxPointY = bozo::fadd(ctx, pos_810, asFloat7);
+            fxPointY = bozo::fadd(ctx, pos_810, posJitterY);
             f[0] = fxPointY;
             as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointY = fxPointY;
             if (call.callGuest(8, kMathfRand, kAfterMathfRand4)) return;
@@ -1301,12 +1301,12 @@ TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
             {
                 {
                     const uint32_t f1Value3 = call.reg(v0);
-                    const uint32_t asFloat2 = bozo::ps2f::fromInt(f1Value3);
+                    const uint32_t posJitterZ = bozo::ps2f::fromInt(f1Value3);
                     const uint32_t pos_8102 = element<&GameData::pos_810>(fVector + 0x8);
-                    const uint32_t sum2 = bozo::fadd(ctx, pos_8102, asFloat2);
-                    as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointZ = sum2;
-                    f[0] = sum2;
-                    f[1] = asFloat2;
+                    const uint32_t posPointZ = bozo::fadd(ctx, pos_8102, posJitterZ);
+                    as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointZ = posPointZ;
+                    f[0] = posPointZ;
+                    f[1] = posJitterZ;
                     f[12] = 0x40a00000u;
                     f[13] = 0x41400000u;
                 }
@@ -1338,14 +1338,14 @@ TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
         {
             {
                 const uint32_t f1Value4 = call.reg(v0);
-                const uint32_t asFloat3 = bozo::ps2f::fromInt(f1Value4);
+                const uint32_t boxJitterX = bozo::ps2f::fromInt(f1Value4);
                 const uint32_t f0Value2 = call.read<uint32_t>(0x240000u - 0x3260);
                  // pizzaBoxPos_811;
                  // pizzaBoxPos_811;
-                const uint32_t sum3 = bozo::fadd(ctx, f0Value2, asFloat3);
-                as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointX = sum3;
-                f[0] = sum3;
-                f[1] = asFloat3;
+                const uint32_t boxPointX = bozo::fadd(ctx, f0Value2, boxJitterX);
+                as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointX = boxPointX;
+                f[0] = boxPointX;
+                f[1] = boxJitterX;
             }
             call.leave(a0, 0xffffffceu);
             call.leave(a1, 0x32);
@@ -1355,12 +1355,12 @@ TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
         if (call.callGuest(8, kMathfRand, kAfterMathfRand7)) return;
     afterMathfRand7:
         f[1] = call.reg(v0);
-        asFloat8 = bozo::ps2f::fromInt(f[1]);
-        f[1] = asFloat8;
+        boxJitterY = bozo::ps2f::fromInt(f[1]);
+        f[1] = boxJitterY;
         pizzaBoxPos_811 = element<&GameData::pizzaBoxPos_811>(fVector + 0x4);
         call.leave(a0, 0xffffffce);
         call.leave(a1, 0x32);
-        fxPointY2 = bozo::fadd(ctx, pizzaBoxPos_811, asFloat8);
+        fxPointY2 = bozo::fadd(ctx, pizzaBoxPos_811, boxJitterY);
         f[0] = fxPointY2;
         as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointY = fxPointY2;
         if (call.callGuest(8, kMathfRand, kAfterMathfRand8)) return;
@@ -1368,12 +1368,12 @@ TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
         {
             {
                 const uint32_t f1Value6 = call.reg(v0);
-                const uint32_t asFloat4 = bozo::ps2f::fromInt(f1Value6);
+                const uint32_t boxJitterZ = bozo::ps2f::fromInt(f1Value6);
                 const uint32_t pizzaBoxPos_8112 = element<&GameData::pizzaBoxPos_811>(fVector + 0x8);
-                const uint32_t sum4 = bozo::fadd(ctx, pizzaBoxPos_8112, asFloat4);
-                as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointZ = sum4;
-                f[0] = sum4;
-                f[1] = asFloat4;
+                const uint32_t boxPointZ = bozo::fadd(ctx, pizzaBoxPos_8112, boxJitterZ);
+                as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointZ = boxPointZ;
+                f[0] = boxPointZ;
+                f[1] = boxJitterZ;
                 f[12] = 0x40a00000u;
                 f[13] = 0x41400000u;
             }
@@ -1448,37 +1448,37 @@ afterParticleCreateFx6:
     if (call.callGuest(8, kMathfRand, kAfterMathfRand9, {argIn(a0, 0xffffffce), argIn(a1, 0x32)})) return;
 afterMathfRand9:
     f[1] = call.reg(v0);
-    asFloat9 = bozo::ps2f::fromInt(f[1]);
-    f[1] = asFloat9;
+    blowJitterX = bozo::ps2f::fromInt(f[1]);
+    f[1] = blowJitterX;
     basePointX = call.read<uint32_t>(call.reg(s2) - 0x3260);
     call.leave(a0, 0xffffffce);
     call.leave(a1, 0x32);
-    fxPointX = bozo::fadd(ctx, basePointX, asFloat9);
+    fxPointX = bozo::fadd(ctx, basePointX, blowJitterX);
     f[0] = fxPointX;
     as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointX = fxPointX;
     if (call.callGuest(8, kMathfRand, kAfterMathfRand10)) return;
 afterMathfRand10:
     f[1] = call.reg(v0);
-    asFloat10 = bozo::ps2f::fromInt(f[1]);
-    f[1] = asFloat10;
+    blowJitterY = bozo::ps2f::fromInt(f[1]);
+    f[1] = blowJitterY;
     basePointY = std::bit_cast<uint32_t>(as<FVector>(fxParamsAt)->y);
     call.leave(a0, 0xffffffce);
     call.leave(a1, 0x32);
-    fxPointY3 = bozo::fadd(ctx, basePointY, asFloat10);
+    fxPointY3 = bozo::fadd(ctx, basePointY, blowJitterY);
     f[0] = fxPointY3;
     as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointY = fxPointY3;
     if (call.callGuest(8, kMathfRand, kAfterMathfRand11)) return;
 afterMathfRand11:
     {
         const uint32_t f1Value9 = call.reg(v0);
-        const uint32_t asFloat5 = bozo::ps2f::fromInt(f1Value9);
+        const uint32_t blowJitterZ = bozo::ps2f::fromInt(f1Value9);
         const uint32_t f0Value3 = std::bit_cast<uint32_t>(as<FVector>(fxParamsAt)->z);
         const uint32_t f12Value = minFxSize;
         const uint32_t f13Value = maxFxSize;
-        const uint32_t sum5 = bozo::fadd(ctx, f0Value3, asFloat5);
-        as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointZ = sum5;
-        f[0] = sum5;
-        f[1] = asFloat5;
+        const uint32_t blowPointZ = bozo::fadd(ctx, f0Value3, blowJitterZ);
+        as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointZ = blowPointZ;
+        f[0] = blowPointZ;
+        f[1] = blowJitterZ;
         f[12] = f12Value;
         f[13] = f13Value;
     }
@@ -1563,14 +1563,14 @@ afterMathfRand12:
     {
         {
             const uint32_t f1Value10 = call.reg(v0);
-            const uint32_t asFloat6 = bozo::ps2f::fromInt(f1Value10);
+            const uint32_t dustJitterX = bozo::ps2f::fromInt(f1Value10);
             const uint32_t f0Value4 = call.read<uint32_t>(0x240000u - 0x3250);
              // dustPos_812;
              // dustPos_812;
-            const uint32_t sum6 = bozo::fadd(ctx, f0Value4, asFloat6);
-            as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointX = sum6;
-            f[0] = sum6;
-            f[1] = asFloat6;
+            const uint32_t dustPointX = bozo::fadd(ctx, f0Value4, dustJitterX);
+            as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointX = dustPointX;
+            f[0] = dustPointX;
+            f[1] = dustJitterX;
             zero = 0u;
             maxFxSize = 0x41700000u;
         }
@@ -1584,15 +1584,15 @@ afterMathfRand12:
     if (call.callGuest(8, kMathfRand, kAfterMathfRand13)) return;
 afterMathfRand13:
     f[2] = call.reg(v0);
-    asFloat11 = bozo::ps2f::fromInt(f[2]);
-    f[2] = asFloat11;
+    dustJitterY = bozo::ps2f::fromInt(f[2]);
+    f[2] = dustJitterY;
     basePointY = std::bit_cast<uint32_t>(as<FVector>(fVector)->y);
     fxPointZ = std::bit_cast<uint32_t>(as<FVector>(fVector)->z);
     f[1] = fxPointZ;
     call.move(a0, sp);
     call.leave(a1, 0x3f);
     f[12] = maxFxSize;
-    fxPointY4 = bozo::fadd(ctx, basePointY, asFloat11);
+    fxPointY4 = bozo::fadd(ctx, basePointY, dustJitterY);
     f[0] = fxPointY4;
     as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointZ = fxPointZ;
     call.leave(a2, 0);
@@ -1603,26 +1603,26 @@ afterParticleCreateFx9:
     if (call.callGuest(8, kMathfRand, kAfterMathfRand14, {argIn(a0, 0xffffffc4), argIn(a1, 0x3c)})) return;
 afterMathfRand14:
     f[1] = call.reg(v0);
-    asFloat12 = bozo::ps2f::fromInt(f[1]);
-    f[1] = asFloat12;
+    dustJitterX2 = bozo::ps2f::fromInt(f[1]);
+    f[1] = dustJitterX2;
     basePointX = call.read<uint32_t>(yardPage - 0x3250);
     call.leave(a0, 0xffffffc4);
     call.leave(a1, 0x3c);
-    fxPointX2 = bozo::fadd(ctx, basePointX, asFloat12);
+    fxPointX2 = bozo::fadd(ctx, basePointX, dustJitterX2);
     f[0] = fxPointX2;
     as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointX = fxPointX2;
     if (call.callGuest(8, kMathfRand, kAfterMathfRand15)) return;
 afterMathfRand15:
     f[2] = call.reg(v0);
-    asFloat13 = bozo::ps2f::fromInt(f[2]);
-    f[2] = asFloat13;
+    dustJitterY2 = bozo::ps2f::fromInt(f[2]);
+    f[2] = dustJitterY2;
     basePointY = std::bit_cast<uint32_t>(as<FVector>(fVector)->y);
     fxPointZ2 = std::bit_cast<uint32_t>(as<FVector>(fVector)->z);
     f[1] = fxPointZ2;
     call.move(a0, sp);
     call.leave(a1, 0x3f);
     f[12] = maxFxSize;
-    fxPointY5 = bozo::fadd(ctx, basePointY, asFloat13);
+    fxPointY5 = bozo::fadd(ctx, basePointY, dustJitterY2);
     f[0] = fxPointY5;
     as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointZ = fxPointZ2;
     call.leave(a2, 0);
@@ -1633,26 +1633,26 @@ afterParticleCreateFx10:
     if (call.callGuest(8, kMathfRand, kAfterMathfRand16, {argIn(a0, 0xffffffc4), argIn(a1, 0x3c)})) return;
 afterMathfRand16:
     f[1] = call.reg(v0);
-    asFloat14 = bozo::ps2f::fromInt(f[1]);
-    f[1] = asFloat14;
+    dustJitterX3 = bozo::ps2f::fromInt(f[1]);
+    f[1] = dustJitterX3;
     basePointX = call.read<uint32_t>(yardPage - 0x3250);
     call.leave(a0, 0xffffffc4);
     call.leave(a1, 0x3c);
-    fxPointX3 = bozo::fadd(ctx, basePointX, asFloat14);
+    fxPointX3 = bozo::fadd(ctx, basePointX, dustJitterX3);
     f[0] = fxPointX3;
     as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointX = fxPointX3;
     if (call.callGuest(8, kMathfRand, kAfterMathfRand17)) return;
 afterMathfRand17:
     f[2] = call.reg(v0);
-    asFloat15 = bozo::ps2f::fromInt(f[2]);
-    f[2] = asFloat15;
+    dustJitterY3 = bozo::ps2f::fromInt(f[2]);
+    f[2] = dustJitterY3;
     basePointY = std::bit_cast<uint32_t>(as<FVector>(fVector)->y);
     fxPointZ3 = std::bit_cast<uint32_t>(as<FVector>(fVector)->z);
     f[1] = fxPointZ3;
     call.move(a0, sp);
     call.leave(a1, 0x3f);
     f[12] = maxFxSize;
-    fxPointY6 = bozo::fadd(ctx, basePointY, asFloat15);
+    fxPointY6 = bozo::fadd(ctx, basePointY, dustJitterY3);
     f[0] = fxPointY6;
     as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointZ = fxPointZ3;
     call.leave(a2, 0);
@@ -1776,14 +1776,14 @@ TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
                 const uint32_t slotOffset = index << 2;
                 const uint32_t gameHighBase = gameBase + gameHighOffset;
                 // type: playerSlotAt TheGame 0x1b0000
-                const uint64_t difference = carDelta.full();
+                const uint64_t deltaArg = carDelta.full();
                 const uint32_t playerSlotAt = gameHighBase + slotOffset;
                 const uint64_t lhs = call.reg64(sp);
                 const uint32_t playerVehicles = element<&TheGame::playerVehicles>(playerSlotAt + 0x28b0);
                 const uint32_t rhs = playerVehicles + 0x1d0;
                 call.leave(v0, playerSlotAt);
                 call.leave(v1, slotOffset);
-                call.leave64(a0, difference);
+                call.leave64(a0, deltaArg);
                 call.leave64(a1, lhs);
                 call.leave(a2, rhs);
                 call.leave(s0, playerVehicles);
@@ -1793,16 +1793,16 @@ TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
             {
                 const uint32_t diffX2 = as<CheckCarsInPizzaHatFrame>(call.sp())->diffX;
                 const uint32_t diffY = as<CheckCarsInPizzaHatFrame>(call.sp())->diffY;
-                const uint32_t product = bozo::fmul(ctx, diffX2, diffX2);
+                const uint32_t dxSquared = bozo::fmul(ctx, diffX2, diffX2);
                 const uint32_t diffZ = as<CheckCarsInPizzaHatFrame>(call.sp())->diffZ;
-                const uint32_t product2 = bozo::fmul(ctx, diffY, diffY);
-                const uint32_t product3 = bozo::fmul(ctx, diffZ, diffZ);
-                const uint32_t sum = bozo::fadd(ctx, product, product2);
-                const uint32_t sum2 = bozo::fadd(ctx, sum, product3);
-                bozo::fcompare(ctx, bozo::ps2f::lt(sum2, hatRadiusSq));
-                f[0] = product3;
-                f[1] = sum2;
-                f[2] = product2;
+                const uint32_t dySquared = bozo::fmul(ctx, diffY, diffY);
+                const uint32_t dzSquared = bozo::fmul(ctx, diffZ, diffZ);
+                const uint32_t dxySquared = bozo::fadd(ctx, dxSquared, dySquared);
+                const uint32_t distSquared = bozo::fadd(ctx, dxySquared, dzSquared);
+                bozo::fcompare(ctx, bozo::ps2f::lt(distSquared, hatRadiusSq));
+                f[0] = dzSquared;
+                f[1] = distSquared;
+                f[2] = dySquared;
             }
             call.move(a0, s0);
             if (bozo::fcond(ctx))
@@ -1849,14 +1849,14 @@ TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
                 const uint32_t aiSlotOffset = index << 2;
                 const uint32_t gameHighBase2 = gameBase + gameHighOffset;
                 // type: aiSlotAt TheGame 0x1b0000
-                const uint64_t difference2 = carDelta.full();
+                const uint64_t deltaArg2 = carDelta.full();
                 const uint32_t aiSlotAt = gameHighBase2 + aiSlotOffset;
                 const uint64_t lhs2 = call.reg64(sp);
                 const uint32_t aiVehicles = element<&TheGame::aiVehicles>(aiSlotAt + 0x28c0);
                 const uint32_t rhs2 = aiVehicles + 0x1d0;
                 call.leave(v0, aiSlotAt);
                 call.leave(v1, aiSlotOffset);
-                call.leave64(a0, difference2);
+                call.leave64(a0, deltaArg2);
                 call.leave64(a1, lhs2);
                 call.leave(a2, rhs2);
                 call.leave(s0, aiVehicles);
@@ -1866,16 +1866,16 @@ TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
             {
                 const uint32_t diffX3 = as<CheckCarsInPizzaHatFrame>(call.sp())->diffX;
                 const uint32_t diffY2 = as<CheckCarsInPizzaHatFrame>(call.sp())->diffY;
-                const uint32_t product4 = bozo::fmul(ctx, diffX3, diffX3);
+                const uint32_t dxSquared2 = bozo::fmul(ctx, diffX3, diffX3);
                 const uint32_t diffZ2 = as<CheckCarsInPizzaHatFrame>(call.sp())->diffZ;
-                const uint32_t product5 = bozo::fmul(ctx, diffY2, diffY2);
-                const uint32_t product6 = bozo::fmul(ctx, diffZ2, diffZ2);
-                const uint32_t sum3 = bozo::fadd(ctx, product4, product5);
-                const uint32_t sum4 = bozo::fadd(ctx, sum3, product6);
-                bozo::fcompare(ctx, bozo::ps2f::lt(sum4, hatRadiusSq));
-                f[0] = product6;
-                f[1] = sum4;
-                f[2] = product5;
+                const uint32_t dySquared2 = bozo::fmul(ctx, diffY2, diffY2);
+                const uint32_t dzSquared2 = bozo::fmul(ctx, diffZ2, diffZ2);
+                const uint32_t dxySquared2 = bozo::fadd(ctx, dxSquared2, dySquared2);
+                const uint32_t distSquared2 = bozo::fadd(ctx, dxySquared2, dzSquared2);
+                bozo::fcompare(ctx, bozo::ps2f::lt(distSquared2, hatRadiusSq));
+                f[0] = dzSquared2;
+                f[1] = distSquared2;
+                f[2] = dySquared2;
             }
             call.move(a0, s0);
             if (bozo::fcond(ctx))

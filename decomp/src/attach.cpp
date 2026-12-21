@@ -52,12 +52,12 @@ TMB_ROUTINE(0x108778, "attachAddTire__7VehicleiP9_hierhead", calls, none)
     const RegVar tireSlot{call, a1}; // a1, role 2
     call.move(v1, a0);
     const uint32_t self = call.reg(v1);
-    const uint32_t word = as<hierhead>(call.reg(a2))->word;
-    call.leave(a3, word);
+    const uint32_t nodeWord = as<hierhead>(call.reg(a2))->word;
+    call.leave(a3, nodeWord);
     call.move(a0, a1);
     call.leave(v0, kRotateOpcode);
-    call.leave(a1, word & 0x3f);
-    if ((word & 0x3f) != kRotateOpcode)
+    call.leave(a1, nodeWord & 0x3f);
+    if ((nodeWord & 0x3f) != kRotateOpcode)
     {
         call.leave(t0, as<Vehicle>(self)->carId);
         call.leave(a3, as<Vehicle>(self)->vehicleKind);
@@ -70,8 +70,8 @@ TMB_ROUTINE(0x108778, "attachAddTire__7VehicleiP9_hierhead", calls, none)
     tireSlot = call.reg(a0) - 1;
     if (call.reg64(a2) == 0)
         return;
-    call.leave(v0, word & kFlags);
-    if ((word & kFlags) == 0)
+    call.leave(v0, nodeWord & kFlags);
+    if ((nodeWord & kFlags) == 0)
     {
         call.leave(v0, kTireSize);
         const uint32_t f0 = std::bit_cast<uint32_t>(as<hierrotate>(node)->translationZ);
@@ -278,11 +278,11 @@ TMB_ROUTINE(0x108808, "attachAddShadow__7VehicleP9_hierhead", calls, none)
     call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
     {
         const uint64_t hierhead2 = call.reg64(a1);
-        const uint32_t word = as<hierhead>(static_cast<uint32_t>(hierhead2))->word;
-        nodeOpcode = wide(word) & 0x3full;
+        const uint32_t headWord = as<hierhead>(static_cast<uint32_t>(hierhead2))->word;
+        nodeOpcode = wide(headWord) & 0x3full;
         vehicle = vehicleIn.full();
         call.leave(v0, 1);
-        nodeWord = word;
+        nodeWord = headWord;
         call.leave64(a1, nodeOpcode);
         car.setFull(vehicle);
         shadowHier.setFull(hierhead2);
@@ -349,8 +349,8 @@ afterDbGetCSForModel:
     {
         firstChild = as<hiergroup>(shadowHier)->firstChild;
         as<Vehicle>(car)->shadowCs = modelCs;
-        const uint32_t word2 = as<hierhead>(firstChild)->word;
-        childOpcode = wide(word2) & 0x3full;
+        const uint32_t childWord = as<hierhead>(firstChild)->word;
+        childOpcode = wide(childWord) & 0x3full;
         call.leave64(v0, childOpcode);
         call.leave(a0, firstChild);
     }
@@ -441,8 +441,8 @@ TMB_ROUTINE(0x108998, "attachAddTurbo__7VehicleP9_hierhead", calls, none)
         const uint32_t turboSwitchAt = turboSwitchBase + slotOffset;
         // type: turboSwitchAt Vehicle 0x203c
         element<&Vehicle::turboSwitch>(turboSwitchAt) = call.reg(a1);
-        const uint32_t word = as<hierhead>(children)->word;
-        childOpcode = wide(word) & 0x3full;
+        const uint32_t childWord = as<hierhead>(children)->word;
+        childOpcode = wide(childWord) & 0x3full;
         call.leave(v0, 4);
         call.leave(v1, turboSwitchAt);
         call.leave(a0, turboSwitch);
@@ -640,12 +640,12 @@ TMB_ROUTINE(0x1083f8, "attachAdd__7VehicleiP9_hierhead", calls, none)
         if (!c)
         {
             {
-                const uint32_t word = as<hierhead>(modelNode)->word;
-                opcode = wide(word) & 0x3full;
+                const uint32_t nodeWord = as<hierhead>(modelNode)->word;
+                opcode = wide(nodeWord) & 0x3full;
                 const uint64_t savedRa = as<VehicleAttachAddFrame>(call.sp())->savedRa;
                 call.leave64(v0, opcode);
                 call.leave(v1, 6);
-                call.leave(a0, word);
+                call.leave(a0, nodeWord);
                 call.leave64(ra, savedRa);
             }
             if (opcode != 6ull)
@@ -678,8 +678,8 @@ TMB_ROUTINE(0x1083f8, "attachAdd__7VehicleiP9_hierhead", calls, none)
             goto checkKind18;
     }
     {
-        const uint32_t word2 = as<hierhead>(modelNode)->word;
-        maskedWord = wide(word2) & 0x3ffbfull;
+        const uint32_t nodeWord2 = as<hierhead>(modelNode)->word;
+        maskedWord = wide(nodeWord2) & 0x3ffbfull;
         const uint64_t savedRa2 = as<VehicleAttachAddFrame>(call.sp())->savedRa;
         call.leave64(v0, maskedWord);
         call.leave64(v1, 0x3ffbfull);
@@ -700,8 +700,8 @@ checkKind18:
             goto checkKind19;
     }
     {
-        const uint32_t word3 = as<hierhead>(modelNode)->word;
-        maskedWord2 = wide(word3) & 0x3ffbfull;
+        const uint32_t nodeWord3 = as<hierhead>(modelNode)->word;
+        maskedWord2 = wide(nodeWord3) & 0x3ffbfull;
         const uint64_t savedRa3 = as<VehicleAttachAddFrame>(call.sp())->savedRa;
         call.leave64(v0, maskedWord2);
         call.leave64(v1, 0x3ffbfull);
@@ -727,8 +727,8 @@ checkKind19:
             if (wide(vehicleKind) != 0x1e0ull)
                 goto skip;
             {
-                const uint32_t word4 = as<hierhead>(modelNode)->word;
-                opcode4 = wide(word4) & 0x3full;
+                const uint32_t nodeWord4 = as<hierhead>(modelNode)->word;
+                opcode4 = wide(nodeWord4) & 0x3full;
                 call.leave64(v0, opcode4);
                 call.leave(v1, 6);
             }
@@ -757,8 +757,8 @@ checkKind19:
             if (wide(vehicleKind2) != 0x1e0ull)
                 goto skip;
             {
-                const uint32_t word5 = as<hierhead>(modelNode)->word;
-                opcode5 = wide(word5) & 0x3full;
+                const uint32_t nodeWord5 = as<hierhead>(modelNode)->word;
+                opcode5 = wide(nodeWord5) & 0x3full;
                 call.leave64(v0, opcode5);
                 call.leave(v1, 6);
             }
@@ -787,8 +787,8 @@ checkKind19:
             if (wide(vehicleKind3) != 0x1e0ull)
                 goto skip;
             {
-                const uint32_t word6 = as<hierhead>(modelNode)->word;
-                opcode6 = wide(word6) & 0x3full;
+                const uint32_t nodeWord6 = as<hierhead>(modelNode)->word;
+                opcode6 = wide(nodeWord6) & 0x3full;
                 call.leave64(v0, opcode6);
                 call.leave(v1, 6);
             }
@@ -817,8 +817,8 @@ checkKind19:
             if (wide(vehicleKind4) != 0x1e0ull)
                 goto skip;
             {
-                const uint32_t word7 = as<hierhead>(modelNode)->word;
-                opcode7 = wide(word7) & 0x3full;
+                const uint32_t nodeWord7 = as<hierhead>(modelNode)->word;
+                opcode7 = wide(nodeWord7) & 0x3full;
                 call.leave64(v0, opcode7);
                 call.leave(v1, 6);
             }
@@ -840,8 +840,8 @@ checkKind19:
         if (!c)
         {
             {
-                const uint32_t word8 = as<hierhead>(modelNode)->word;
-                opcode8 = wide(word8) & 0x3full;
+                const uint32_t nodeWord8 = as<hierhead>(modelNode)->word;
+                opcode8 = wide(nodeWord8) & 0x3full;
                 call.leave64(v0, opcode8);
                 call.leave(v1, 6);
             }
@@ -872,8 +872,8 @@ checkKind19:
         if (!c)
         {
             {
-                const uint32_t word9 = as<hierhead>(modelNode)->word;
-                flagBits = wide(word9) & 0x3ff80ull;
+                const uint32_t nodeWord9 = as<hierhead>(modelNode)->word;
+                flagBits = wide(nodeWord9) & 0x3ff80ull;
                 call.leave64(v0, flagBits);
                 call.leave64(v1, 0x3ff80ull);
                 call.leave(a0, 0x80);
@@ -894,8 +894,8 @@ checkKind19:
             goto checkKind26;
     }
     {
-        const uint32_t word10 = as<hierhead>(modelNode)->word;
-        flagBits2 = wide(word10) & 0x3ff80ull;
+        const uint32_t nodeWord10 = as<hierhead>(modelNode)->word;
+        flagBits2 = wide(nodeWord10) & 0x3ff80ull;
         call.leave64(v0, flagBits2);
         call.leave64(v1, 0x3ff80ull);
         call.leave(a0, 0x80);
@@ -908,10 +908,10 @@ checkKind19:
     as<Vehicle>(self)->shieldSwitch2 = modelNode;
 clearFlagBits:
     {
-        const uint32_t word11 = as<hierhead>(modelNode)->word;
-        const uint64_t word12 = wide(word11) & 0xfffffffffffc007full;
-        as<hierhead>(modelNode)->word = static_cast<uint32_t>(word12);
-        call.leave64(v0, word12);
+        const uint32_t nodeWord11 = as<hierhead>(modelNode)->word;
+        const uint64_t clearedWord = wide(nodeWord11) & 0xfffffffffffc007full;
+        as<hierhead>(modelNode)->word = static_cast<uint32_t>(clearedWord);
+        call.leave64(v0, clearedWord);
         call.leave64(v1, 0xfffffffffffc007full);
     }
     goto done;

@@ -1346,16 +1346,16 @@ TMB_ROUTINE(0x12b418, "fodderRespawn__7Vehicle", calls, none)
         {
             const uint32_t deltaX = as<VehicleFodderRespawnFrame>(d)->deltaX;
             const uint32_t deltaY = as<VehicleFodderRespawnFrame>(d)->deltaY;
-            const uint32_t product = bozo::fmul(ctx, deltaX, deltaX);
+            const uint32_t deltaXSq = bozo::fmul(ctx, deltaX, deltaX);
             const uint32_t deltaZ = as<VehicleFodderRespawnFrame>(d)->deltaZ;
-            const uint32_t product2 = bozo::fmul(ctx, deltaY, deltaY);
-            const uint32_t product3 = bozo::fmul(ctx, deltaZ, deltaZ);
-            const uint32_t sum = bozo::fadd(ctx, product, product2);
-            const uint32_t sum2 = bozo::fadd(ctx, sum, product3);
-            bozo::fcompare(ctx, bozo::ps2f::lt(sum2, limitSq));
-            f[0] = sum2;
-            f[1] = product3;
-            f[2] = product2;
+            const uint32_t deltaYSq = bozo::fmul(ctx, deltaY, deltaY);
+            const uint32_t deltaZSq = bozo::fmul(ctx, deltaZ, deltaZ);
+            const uint32_t flatDistSq = bozo::fadd(ctx, deltaXSq, deltaYSq);
+            const uint32_t distSq = bozo::fadd(ctx, flatDistSq, deltaZSq);
+            bozo::fcompare(ctx, bozo::ps2f::lt(distSq, limitSq));
+            f[0] = distSq;
+            f[1] = deltaZSq;
+            f[2] = deltaYSq;
         }
         const uint32_t game = sdata->game;
         call.leave(v0, game);

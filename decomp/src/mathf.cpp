@@ -43,71 +43,71 @@ namespace
 TMB_ROUTINE(0x1daf88, "mathfCopyVector__FP8_fvectorT0", leaf, f0)
 {
     const uint32_t fvector = call.arg(1);
-    const float value = as<FVector>(fvector)->x;
-    as<FVector>(call.arg(0))->x = value;
-    const float value2 = as<FVector>(fvector)->y;
-    as<FVector>(call.arg(0))->y = value2;
-    const float value3 = as<FVector>(fvector)->z;
-    as<FVector>(call.arg(0))->z = value3;
-    call.retFloat(value3);
+    const float sourceX = as<FVector>(fvector)->x;
+    as<FVector>(call.arg(0))->x = sourceX;
+    const float sourceY = as<FVector>(fvector)->y;
+    as<FVector>(call.arg(0))->y = sourceY;
+    const float sourceZ = as<FVector>(fvector)->z;
+    as<FVector>(call.arg(0))->z = sourceZ;
+    call.retFloat(sourceZ);
 
     // The registers the original leaves.
-    call.leaveF(1, value2);
+    call.leaveF(1, sourceY);
 }
 
 // float mathfCrossProduct(_fvector *result, _fvector *lhs, _fvector *rhs)
 TMB_ROUTINE(0x1da6a8, "mathfCrossProduct__FP8_fvectorT0T0", leaf, f0)
 {
     const uint32_t fvector = call.arg(2);
-    const float value = as<FVector>(fvector)->z;
-    const float value2 = as<FVector>(fvector)->y;
-    const float value3 = as<FVector>(call.arg(1))->y;
-    const float value4 = as<FVector>(call.arg(1))->z;
-    const float f2 = ps2::mul(value3, value);
-    const float f0 = ps2::mul(value4, value2);
+    const float rhsZ = as<FVector>(fvector)->z;
+    const float rhsY = as<FVector>(fvector)->y;
+    const float lhsY = as<FVector>(call.arg(1))->y;
+    const float lhsZ = as<FVector>(call.arg(1))->z;
+    const float f2 = ps2::mul(lhsY, rhsZ);
+    const float f0 = ps2::mul(lhsZ, rhsY);
     const float f22 = ps2::sub(f2, f0);
     as<FVector>(call.arg(0))->x = f22;
-    const float value5 = as<FVector>(fvector)->x;
-    const float value6 = as<FVector>(fvector)->z;
-    const float value7 = as<FVector>(call.arg(1))->z;
-    const float value8 = as<FVector>(call.arg(1))->x;
-    const float f1 = ps2::mul(value7, value5);
-    const float f02 = ps2::mul(value8, value6);
+    const float rhsX = as<FVector>(fvector)->x;
+    const float rhsZ2 = as<FVector>(fvector)->z;
+    const float lhsZ2 = as<FVector>(call.arg(1))->z;
+    const float lhsX = as<FVector>(call.arg(1))->x;
+    const float f1 = ps2::mul(lhsZ2, rhsX);
+    const float f02 = ps2::mul(lhsX, rhsZ2);
     const float f12 = ps2::sub(f1, f02);
     as<FVector>(call.arg(0))->y = f12;
-    const float value9 = as<FVector>(call.arg(1))->y;
-    const float value10 = as<FVector>(fvector)->x;
-    const float value11 = as<FVector>(call.arg(1))->x;
-    const float value12 = as<FVector>(fvector)->y;
-    const float f23 = ps2::mul(value9, value10);
-    const float f03 = ps2::mul(value11, value12);
+    const float lhsY2 = as<FVector>(call.arg(1))->y;
+    const float rhsX2 = as<FVector>(fvector)->x;
+    const float lhsX2 = as<FVector>(call.arg(1))->x;
+    const float rhsY2 = as<FVector>(fvector)->y;
+    const float f23 = ps2::mul(lhsY2, rhsX2);
+    const float f03 = ps2::mul(lhsX2, rhsY2);
     const float f04 = ps2::sub(f03, f23);
     as<FVector>(call.arg(0))->z = f04;
     call.retFloat(f04);
 
     // The registers the original leaves.
-    call.leaveF(1, value12);
+    call.leaveF(1, rhsY2);
     call.leaveF(2, f23);
-    call.leaveF(3, value10);
+    call.leaveF(3, rhsX2);
 }
 
 // void mathfAddVector(_fvector *sum, _fvector *lhs, _fvector *rhs): sum = lhs + rhs (x, y, z).
 TMB_ROUTINE(0x1daef0, "mathfAddVector__FP8_fvectorT0T0", leaf, f0)
 {
     const uint32_t fvector = call.arg(2);
-    const float value = as<FVector>(fvector)->x;
-    const float value2 = as<FVector>(call.arg(1))->x;
-    const float f1 = ps2::add(value2, value);
+    const float rhsX = as<FVector>(fvector)->x;
+    const float lhsX = as<FVector>(call.arg(1))->x;
+    const float f1 = ps2::add(lhsX, rhsX);
     as<FVector>(call.arg(0))->x = f1;
-    const float value3 = as<FVector>(fvector)->y;
-    const float value4 = as<FVector>(call.arg(1))->y;
-    const float f0 = ps2::add(value4, value3);
+    const float rhsY = as<FVector>(fvector)->y;
+    const float lhsY = as<FVector>(call.arg(1))->y;
+    const float f0 = ps2::add(lhsY, rhsY);
     as<FVector>(call.arg(0))->y = f0;
-    const float value5 = as<FVector>(call.arg(1))->z;
-    const float value6 = as<FVector>(fvector)->z;
-    const float f12 = ps2::add(value5, value6);
+    const float lhsZ = as<FVector>(call.arg(1))->z;
+    const float rhsZ = as<FVector>(fvector)->z;
+    const float f12 = ps2::add(lhsZ, rhsZ);
     as<FVector>(call.arg(0))->z = f12;
-    call.retFloat(value6);
+    call.retFloat(rhsZ);
 
     // The registers the original leaves.
     call.leaveF(1, f12);
@@ -117,19 +117,19 @@ TMB_ROUTINE(0x1daef0, "mathfAddVector__FP8_fvectorT0T0", leaf, f0)
 TMB_ROUTINE(0x1daf28, "mathfSubVector__FP8_fvectorT0T0", leaf, f0)
 {
     const uint32_t fvector = call.arg(2);
-    const float value = as<FVector>(fvector)->x;
-    const float value2 = as<FVector>(call.arg(1))->x;
-    const float f1 = ps2::sub(value2, value);
+    const float rhsX = as<FVector>(fvector)->x;
+    const float lhsX = as<FVector>(call.arg(1))->x;
+    const float f1 = ps2::sub(lhsX, rhsX);
     as<FVector>(call.arg(0))->x = f1;
-    const float value3 = as<FVector>(fvector)->y;
-    const float value4 = as<FVector>(call.arg(1))->y;
-    const float f0 = ps2::sub(value4, value3);
+    const float rhsY = as<FVector>(fvector)->y;
+    const float lhsY = as<FVector>(call.arg(1))->y;
+    const float f0 = ps2::sub(lhsY, rhsY);
     as<FVector>(call.arg(0))->y = f0;
-    const float value5 = as<FVector>(call.arg(1))->z;
-    const float value6 = as<FVector>(fvector)->z;
-    const float f12 = ps2::sub(value5, value6);
+    const float lhsZ = as<FVector>(call.arg(1))->z;
+    const float rhsZ = as<FVector>(fvector)->z;
+    const float f12 = ps2::sub(lhsZ, rhsZ);
     as<FVector>(call.arg(0))->z = f12;
-    call.retFloat(value6);
+    call.retFloat(rhsZ);
 
     // The registers the original leaves.
     call.leaveF(1, f12);
@@ -139,16 +139,16 @@ TMB_ROUTINE(0x1daf28, "mathfSubVector__FP8_fvectorT0T0", leaf, f0)
 TMB_ROUTINE(0x1dbae8, "mathfDist3Squared__FP8_fvectorT0", leaf, f0)
 {
     const uint32_t fvector = call.arg(0);
-    const float value = as<FVector>(fvector)->x;
-    const float value2 = as<FVector>(call.arg(1))->x;
-    const float value3 = as<FVector>(call.arg(1))->y;
-    const float value4 = as<FVector>(fvector)->y;
-    const float f0 = ps2::sub(value2, value);
-    const float value5 = as<FVector>(call.arg(1))->z;
-    const float f2 = ps2::sub(value3, value4);
-    const float value6 = as<FVector>(fvector)->z;
+    const float pointAX = as<FVector>(fvector)->x;
+    const float pointBX = as<FVector>(call.arg(1))->x;
+    const float pointBY = as<FVector>(call.arg(1))->y;
+    const float pointAY = as<FVector>(fvector)->y;
+    const float f0 = ps2::sub(pointBX, pointAX);
+    const float pointBZ = as<FVector>(call.arg(1))->z;
+    const float f2 = ps2::sub(pointBY, pointAY);
+    const float pointAZ = as<FVector>(fvector)->z;
     const float f02 = ps2::mul(f0, f0);
-    const float f1 = ps2::sub(value5, value6);
+    const float f1 = ps2::sub(pointBZ, pointAZ);
     const float f22 = ps2::mul(f2, f2);
     const float f12 = ps2::mul(f1, f1);
     const float f03 = ps2::add(f02, f22);
@@ -158,8 +158,8 @@ TMB_ROUTINE(0x1dbae8, "mathfDist3Squared__FP8_fvectorT0", leaf, f0)
     // The registers the original leaves.
     call.leaveF(1, f12);
     call.leaveF(2, f22);
-    call.leaveF(3, value6);
-    call.leaveF(4, value4);
+    call.leaveF(3, pointAZ);
+    call.leaveF(4, pointAY);
 }
 
 // void mathfSetFVector(_fvector *vector, float x, float y, float z, float w)
@@ -275,12 +275,12 @@ TMB_ROUTINE(0x1dbbf0, "mathfManhatDist2D__FP8_fvectorT0", leaf, f0)
     // type: a0 FVector
     if (call.arg64(1) != 0)
     {
-        const float value = as<FVector>(fvector)->y;
+        const float fromY = as<FVector>(fvector)->y;
         const float value2 = as<FVector>(call.arg(1))->y;
-        const float value3 = as<FVector>(call.arg(1))->x;
-        const float value4 = as<FVector>(fvector)->x;
-        const float f1 = ps2::sub(value2, value);
-        const float f0 = ps2::sub(value3, value4);
+        const float toX = as<FVector>(call.arg(1))->x;
+        const float fromX = as<FVector>(fvector)->x;
+        const float f1 = ps2::sub(value2, fromY);
+        const float f0 = ps2::sub(toX, fromX);
         const float f3 = ps2::abs(f1);
         const float f1_2 = ps2::abs(f0);
         const bool isSet = ps2::less(f1_2, f3);
@@ -293,7 +293,7 @@ TMB_ROUTINE(0x1dbbf0, "mathfManhatDist2D__FP8_fvectorT0", leaf, f0)
             // The registers the original leaves.
             call.leave(1, 0x3eb00000u); // at
             call.leaveF(1, f1_2);
-            call.leaveF(2, value4);
+            call.leaveF(2, fromX);
             call.leaveF(3, f3);
             call.leaveCondition(isSet);
         }
@@ -306,7 +306,7 @@ TMB_ROUTINE(0x1dbbf0, "mathfManhatDist2D__FP8_fvectorT0", leaf, f0)
             // The registers the original leaves.
             call.leave(1, 0x3eb00000u); // at
             call.leaveF(1, f3);
-            call.leaveF(2, value4);
+            call.leaveF(2, fromX);
             call.leaveF(3, f1_2);
             call.leaveCondition(isSet);
         }
@@ -314,9 +314,9 @@ TMB_ROUTINE(0x1dbbf0, "mathfManhatDist2D__FP8_fvectorT0", leaf, f0)
     else
     {
         // type: a0 FVector
-        const float value = as<FVector>(call.arg(0))->y;
+        const float fromY = as<FVector>(call.arg(0))->y;
         const float value2 = as<FVector>(call.arg(0))->x;
-        const float f3 = ps2::abs(value);
+        const float f3 = ps2::abs(fromY);
         const float f1 = ps2::abs(value2);
         const bool isSet = ps2::less(f1, f3);
         if (!isSet)
@@ -375,17 +375,17 @@ column:
         const uint32_t aRow = call.reg(a3), bColumn = call.reg(v1);
         call.leave(t0, call.reg(t0) - 1);
         {
-            const uint32_t product = bozo::fmul(ctx, call.read<uint32_t>(aRow + 0xc), call.read<uint32_t>(bColumn + 0x30));
+            const uint32_t term3 = bozo::fmul(ctx, call.read<uint32_t>(aRow + 0xc), call.read<uint32_t>(bColumn + 0x30));
             const uint32_t f5Value = call.read<uint32_t>(bColumn + 0x30);
             const uint32_t f4Value = call.read<uint32_t>(bColumn + 0x20);
-            const uint32_t product2 = bozo::fmul(ctx, call.read<uint32_t>(aRow + 4), call.read<uint32_t>(bColumn + 0x10));
-            const uint32_t product3 = bozo::fmul(ctx, call.read<uint32_t>(aRow + 8), f4Value);
-            const uint32_t product4 = bozo::fmul(ctx, call.read<uint32_t>(aRow), call.read<uint32_t>(bColumn));
-            const uint32_t sum = bozo::fadd(ctx, bozo::fadd(ctx, bozo::fadd(ctx, product4, product2), product3), product);
-            f[0] = sum;
-            f[1] = product;
-            f[2] = product3;
-            f[3] = product2;
+            const uint32_t term1 = bozo::fmul(ctx, call.read<uint32_t>(aRow + 4), call.read<uint32_t>(bColumn + 0x10));
+            const uint32_t term2 = bozo::fmul(ctx, call.read<uint32_t>(aRow + 8), f4Value);
+            const uint32_t term0 = bozo::fmul(ctx, call.read<uint32_t>(aRow), call.read<uint32_t>(bColumn));
+            const uint32_t dotProduct = bozo::fadd(ctx, bozo::fadd(ctx, bozo::fadd(ctx, term0, term1), term2), term3);
+            f[0] = dotProduct;
+            f[1] = term3;
+            f[2] = term2;
+            f[3] = term1;
             f[4] = f4Value;
             f[5] = f5Value;
         }
@@ -568,7 +568,7 @@ TMB_RESUMES(0x1da4e0, 0x1da4e8u, 0x1da500u, 0x1da568u);
 // transposed (a3 the row, then b's column; t1 the next row; t0 the columns left; v0 a's element, v1 dst's).
 TMB_ROUTINE(0x1da5f8, "mathfAddMatrixTP3x3__FPA3_fT0T0", calls, none)
 {
-    uint32_t sum;
+    uint32_t entrySum;
     enum : uint32_t
     {
         kRow = 0x1da600, kColumn = 0x1da618
@@ -604,9 +604,9 @@ column:
     transposedEntry = call.read<uint32_t>(call.reg(a3));
     call.leave(v0, call.reg(v0) + 4);
     call.leave(a3, call.reg(a3) + 0x10);
-    sum = bozo::fadd(ctx, entry, transposedEntry);
-    entry = sum;
-    call.write<uint32_t>(call.reg(v1), sum);
+    entrySum = bozo::fadd(ctx, entry, transposedEntry);
+    entry = entrySum;
+    call.write<uint32_t>(call.reg(v1), entrySum);
     call.leave(v1, call.reg(v1) + 4);
     if (static_cast<int32_t>(call.reg(t0)) >= 0)
     {
@@ -633,7 +633,7 @@ TMB_RESUMES(0x1da5f8, 0x1da600u, 0x1da618u);
 // the row, then src's element; a3 the next row; a2 the columns left; v0 dst's element).
 TMB_ROUTINE(0x1da658, "mathfScaleMatrix3x3__FPA3_fT0f", calls, none)
 {
-    uint32_t product;
+    uint32_t scaledEntry;
     enum : uint32_t
     {
         kRow = 0x1da660, kColumn = 0x1da670
@@ -658,9 +658,9 @@ column:
     entry = call.read<uint32_t>(call.reg(v1));
     call.leave(a2, call.reg(a2) - 1);
     call.leave(v1, call.reg(v1) + 4);
-    product = bozo::fmul(ctx, entry, f[12]);
-    entry = product;
-    call.write<uint32_t>(call.reg(v0), product);
+    scaledEntry = bozo::fmul(ctx, entry, f[12]);
+    entry = scaledEntry;
+    call.write<uint32_t>(call.reg(v0), scaledEntry);
     call.leave(v0, call.reg(v0) + 4);
     if (static_cast<int32_t>(call.reg(a2)) >= 0)
     {
@@ -712,18 +712,18 @@ TMB_ROUTINE(0x1da778, "mathfNormalize__FP8_fvectorT0", calls, none)
         {
             const uint32_t f0Value = call.read<uint32_t>(v);
             const uint32_t f2Value = call.read<uint32_t>(v + 4);
-            const uint32_t product = bozo::fmul(ctx, f0Value, f0Value);
+            const uint32_t xSquared = bozo::fmul(ctx, f0Value, f0Value);
             const uint32_t f1Value = call.read<uint32_t>(v + 8);
-            const uint32_t product2 = bozo::fmul(ctx, f2Value, f2Value);
-            const uint32_t product3 = bozo::fmul(ctx, f1Value, f1Value);
-            const uint32_t sum = bozo::fadd(ctx, product, product2);
-            const uint32_t sum2 = bozo::fadd(ctx, sum, product3);
-            const uint32_t root = bozo::fsqrt(ctx, sum2);
+            const uint32_t ySquared = bozo::fmul(ctx, f2Value, f2Value);
+            const uint32_t zSquared = bozo::fmul(ctx, f1Value, f1Value);
+            const uint32_t xySquared = bozo::fadd(ctx, xSquared, ySquared);
+            const uint32_t lengthSquared = bozo::fadd(ctx, xySquared, zSquared);
+            const uint32_t root = bozo::fsqrt(ctx, lengthSquared);
             bozo::fcompare(ctx, bozo::ps2f::eq(root, root));
-            f[0] = sum;
+            f[0] = xySquared;
             f[1] = root;
-            f[2] = product2;
-            f[12] = sum2;
+            f[2] = ySquared;
+            f[12] = lengthSquared;
         }
         const bool number = bozo::fcond(ctx);
         vectorOut.setFull(call.reg64(a0));
@@ -751,16 +751,16 @@ TMB_ROUTINE(0x1da778, "mathfNormalize__FP8_fvectorT0", calls, none)
     else
     {
         {
-            const uint32_t quotient = bozo::fdiv(ctx, kOne, f[1]);
-            const uint32_t product4 = bozo::fmul(ctx, call.read<uint32_t>(v), quotient);
-            as<FVector>(out)->x = std::bit_cast<float>(static_cast<uint32_t>(product4));
-            const uint32_t product5 = bozo::fmul(ctx, call.read<uint32_t>(v + 4), quotient);
-            as<FVector>(out)->y = std::bit_cast<float>(static_cast<uint32_t>(product5));
-            const uint32_t product6 = bozo::fmul(ctx, call.read<uint32_t>(v + 8), quotient);
-            as<FVector>(out)->z = std::bit_cast<float>(static_cast<uint32_t>(product6));
-            f[1] = product5;
-            f[2] = product6;
-            f[3] = quotient;
+            const uint32_t invLength = bozo::fdiv(ctx, kOne, f[1]);
+            const uint32_t unitX = bozo::fmul(ctx, call.read<uint32_t>(v), invLength);
+            as<FVector>(out)->x = std::bit_cast<float>(static_cast<uint32_t>(unitX));
+            const uint32_t unitY = bozo::fmul(ctx, call.read<uint32_t>(v + 4), invLength);
+            as<FVector>(out)->y = std::bit_cast<float>(static_cast<uint32_t>(unitY));
+            const uint32_t unitZ = bozo::fmul(ctx, call.read<uint32_t>(v + 8), invLength);
+            as<FVector>(out)->z = std::bit_cast<float>(static_cast<uint32_t>(unitZ));
+            f[1] = unitY;
+            f[2] = unitZ;
+            f[3] = invLength;
         }
     }
     call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
@@ -795,12 +795,12 @@ TMB_ROUTINE(0x1dbb28, "mathfManhatDist__FP8_fvectorT0", leaf, f0)
     {
         {
             const uint32_t f3Value = std::bit_cast<uint32_t>(as<FVector>(a)->z);
-            const uint32_t difference = bozo::fsub(ctx, call.read<uint32_t>(b + 8), f3Value);
+            const uint32_t deltaZ = bozo::fsub(ctx, call.read<uint32_t>(b + 8), f3Value);
             const uint32_t f4Value = std::bit_cast<uint32_t>(as<FVector>(a)->x);
             const uint32_t f3Value2 = std::bit_cast<uint32_t>(as<FVector>(a)->y);
-            const uint32_t difference2 = bozo::fsub(ctx, call.read<uint32_t>(b), f4Value);
-            f[1] = difference;
-            f[2] = difference2;
+            const uint32_t deltaX = bozo::fsub(ctx, call.read<uint32_t>(b), f4Value);
+            f[1] = deltaZ;
+            f[2] = deltaX;
             f[3] = f3Value2;
             f[4] = f4Value;
         }
@@ -826,12 +826,12 @@ TMB_ROUTINE(0x1dbb28, "mathfManhatDist__FP8_fvectorT0", leaf, f0)
     order(2, 5);
     call.leave(at, 0x3e800000);
     {
-        const uint32_t product = bozo::fmul(ctx, f[2], 0x3eb00000);
-        const uint32_t product2 = bozo::fmul(ctx, f[5], 0x3e800000);
-        const uint32_t sum = bozo::fadd(ctx, f[3], product);
-        const uint32_t sum2 = bozo::fadd(ctx, sum, product2);
-        f[0] = sum2;
-        f[1] = product2;
+        const uint32_t middleScaled = bozo::fmul(ctx, f[2], 0x3eb00000);
+        const uint32_t smallestQuarter = bozo::fmul(ctx, f[5], 0x3e800000);
+        const uint32_t largestPlusMiddle = bozo::fadd(ctx, f[3], middleScaled);
+        const uint32_t distanceEstimate = bozo::fadd(ctx, largestPlusMiddle, smallestQuarter);
+        f[0] = distanceEstimate;
+        f[1] = smallestQuarter;
     }
 }
 
@@ -915,8 +915,8 @@ namespace
 // cos heading); its fourth row and column cleared and matrix[3][3] = 1.
 TMB_ROUTINE(0x1db230, "mathfRotMatrixRPH__FPA3_fP8_fvector", calls, none)
 {
-    uint32_t product13;
-    uint32_t product14;
+    uint32_t sinHSinP;
+    uint32_t cosHSinP;
     constexpr uint32_t kStart = 0x1db230, kClear = 0x1db320;
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -931,51 +931,51 @@ TMB_ROUTINE(0x1db230, "mathfRotMatrixRPH__FPA3_fP8_fvector", calls, none)
             return;
         const uint32_t m = call.reg(17);
         // type: m Matrix4
-        product13 = bozo::fmul(ctx, f[20], sinPitch);
+        sinHSinP = bozo::fmul(ctx, f[20], sinPitch);
         as<Matrix4>(m)->m12 = std::bit_cast<float>(static_cast<uint32_t>(sinPitch));
-        product14 = bozo::fmul(ctx, cosHeading, sinPitch);
+        cosHSinP = bozo::fmul(ctx, cosHeading, sinPitch);
         call.leave(v1, m + 0x30);
         negSinHeading = f[20] ^ 0x80000000u;
         call.leave(v0, m + 0xc);
         negCosHeading = cosHeading ^ 0x80000000u;
         call.leave(a0, 3);
         {
-            const uint32_t product = bozo::fmul(ctx, product14, cosRoll);
-            const uint32_t product2 = bozo::fmul(ctx, product13, cosRoll);
-            const uint32_t product3 = bozo::fmul(ctx, negSinHeading, f[22]);
-            const uint32_t product4 = bozo::fmul(ctx, negCosHeading, f[22]);
-            const uint32_t product5 = bozo::fmul(ctx, cosHeading, cosRoll);
-            const uint32_t product6 = bozo::fmul(ctx, product13, f[22]);
-            const uint32_t product7 = bozo::fmul(ctx, product14, f[22]);
-            const uint32_t product8 = bozo::fmul(ctx, f[20], cosRoll);
-            const uint32_t product9 = bozo::fmul(ctx, cosHeading, f[23]);
-            const uint32_t product10 = bozo::fmul(ctx, negSinHeading, f[23]);
-            const uint32_t product11 = bozo::fmul(ctx, f[23], f[22]);
-            const uint32_t sum = bozo::fadd(ctx, product4, product2);
-            as<Matrix4>(m)->m22 = std::bit_cast<float>(static_cast<uint32_t>(product9));
-            const uint32_t sum2 = bozo::fadd(ctx, product5, product6);
-            as<Matrix4>(m)->m02 = std::bit_cast<float>(static_cast<uint32_t>(product10));
-            const uint32_t difference = bozo::fsub(ctx, product8, product7);
-            as<Matrix4>(m)->m10 = std::bit_cast<float>(static_cast<uint32_t>(product11));
-            const uint32_t difference2 = bozo::fsub(ctx, product3, product);
-            as<Matrix4>(m)->m01 = std::bit_cast<float>(static_cast<uint32_t>(sum));
-            const uint32_t product12 = bozo::fmul(ctx, f[23], cosRoll);
-            as<Matrix4>(m)->m00 = std::bit_cast<float>(static_cast<uint32_t>(sum2));
-            as<Matrix4>(m)->m20 = std::bit_cast<float>(static_cast<uint32_t>(difference));
-            as<Matrix4>(m)->m21 = std::bit_cast<float>(static_cast<uint32_t>(difference2));
-            as<Matrix4>(m)->m11 = std::bit_cast<float>(static_cast<uint32_t>(product12));
-            f[0] = product9;
-            f[1] = sum2;
-            f[2] = sum;
-            f[3] = product6;
-            f[4] = product7;
-            f[5] = difference2;
-            f[6] = product2;
-            f[7] = product10;
-            f[8] = product;
-            f[20] = difference;
-            f[22] = product11;
-            f[23] = product12;
+            const uint32_t cosHSinPCosR = bozo::fmul(ctx, cosHSinP, cosRoll);
+            const uint32_t sinHSinPCosR = bozo::fmul(ctx, sinHSinP, cosRoll);
+            const uint32_t negSinHSinR = bozo::fmul(ctx, negSinHeading, f[22]);
+            const uint32_t negCosHSinR = bozo::fmul(ctx, negCosHeading, f[22]);
+            const uint32_t cosHCosR = bozo::fmul(ctx, cosHeading, cosRoll);
+            const uint32_t sinHSinPSinR = bozo::fmul(ctx, sinHSinP, f[22]);
+            const uint32_t cosHSinPSinR = bozo::fmul(ctx, cosHSinP, f[22]);
+            const uint32_t sinHCosR = bozo::fmul(ctx, f[20], cosRoll);
+            const uint32_t cosHCosP = bozo::fmul(ctx, cosHeading, f[23]);
+            const uint32_t negSinHCosP = bozo::fmul(ctx, negSinHeading, f[23]);
+            const uint32_t cosPSinR = bozo::fmul(ctx, f[23], f[22]);
+            const uint32_t elem01 = bozo::fadd(ctx, negCosHSinR, sinHSinPCosR);
+            as<Matrix4>(m)->m22 = std::bit_cast<float>(static_cast<uint32_t>(cosHCosP));
+            const uint32_t elem00 = bozo::fadd(ctx, cosHCosR, sinHSinPSinR);
+            as<Matrix4>(m)->m02 = std::bit_cast<float>(static_cast<uint32_t>(negSinHCosP));
+            const uint32_t elem20 = bozo::fsub(ctx, sinHCosR, cosHSinPSinR);
+            as<Matrix4>(m)->m10 = std::bit_cast<float>(static_cast<uint32_t>(cosPSinR));
+            const uint32_t elem21 = bozo::fsub(ctx, negSinHSinR, cosHSinPCosR);
+            as<Matrix4>(m)->m01 = std::bit_cast<float>(static_cast<uint32_t>(elem01));
+            const uint32_t cosPCosR = bozo::fmul(ctx, f[23], cosRoll);
+            as<Matrix4>(m)->m00 = std::bit_cast<float>(static_cast<uint32_t>(elem00));
+            as<Matrix4>(m)->m20 = std::bit_cast<float>(static_cast<uint32_t>(elem20));
+            as<Matrix4>(m)->m21 = std::bit_cast<float>(static_cast<uint32_t>(elem21));
+            as<Matrix4>(m)->m11 = std::bit_cast<float>(static_cast<uint32_t>(cosPCosR));
+            f[0] = cosHCosP;
+            f[1] = elem00;
+            f[2] = elem01;
+            f[3] = sinHSinPSinR;
+            f[4] = cosHSinPSinR;
+            f[5] = elem21;
+            f[6] = sinHSinPCosR;
+            f[7] = negSinHCosP;
+            f[8] = cosHSinPCosR;
+            f[20] = elem20;
+            f[22] = cosPSinR;
+            f[23] = cosPCosR;
         }
     }
     if (rotationClear(call, kClear))
@@ -988,8 +988,8 @@ TMB_RESUMES(0x1db230, 0x1db264u, 0x1db270u, 0x1db27cu, 0x1db288u, 0x1db294u, 0x1
 // column cleared and m[3][3] = 1.
 TMB_ROUTINE(0x1db370, "mathfRotMatrixPRH__FPA3_fP8_fvector", calls, none)
 {
-    uint32_t product15;
-    uint32_t product16;
+    uint32_t cosPSinH;
+    uint32_t sinPSinH;
     constexpr uint32_t kStart = 0x1db370, kClear = 0x1db470;
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -1008,50 +1008,50 @@ TMB_ROUTINE(0x1db370, "mathfRotMatrixPRH__FPA3_fP8_fvector", calls, none)
         as<Matrix4>(m)->m02 = std::bit_cast<float>(static_cast<uint32_t>(f[20]));
         negSinPitch = f[22] ^ 0x80000000u;
         call.leave(v1, m + 0x30);
-        product15 = bozo::fmul(ctx, f[21], f[20]);
+        cosPSinH = bozo::fmul(ctx, f[21], f[20]);
         call.leave(v0, m + 0xc);
-        product16 = bozo::fmul(ctx, f[22], f[20]);
+        sinPSinH = bozo::fmul(ctx, f[22], f[20]);
         call.leave(a0, 3);
         {
-            const uint32_t product = bozo::fmul(ctx, negCosPitch, f[20]);
-            const uint32_t product2 = bozo::fmul(ctx, negSinPitch, f[20]);
-            const uint32_t product3 = bozo::fmul(ctx, f[22], cosRoll);
+            const uint32_t negCosPSinH = bozo::fmul(ctx, negCosPitch, f[20]);
+            const uint32_t negSinPSinH = bozo::fmul(ctx, negSinPitch, f[20]);
+            const uint32_t sinPCosR = bozo::fmul(ctx, f[22], cosRoll);
             const uint32_t f5Value = cosHeading ^ 0x80000000u;
-            const uint32_t product4 = bozo::fmul(ctx, f[21], sinRoll);
-            const uint32_t product5 = bozo::fmul(ctx, f[21], cosRoll);
-            const uint32_t product6 = bozo::fmul(ctx, product15, sinRoll);
-            const uint32_t product7 = bozo::fmul(ctx, product16, cosRoll);
-            const uint32_t product8 = bozo::fmul(ctx, product2, sinRoll);
-            const uint32_t product9 = bozo::fmul(ctx, product, cosRoll);
-            const uint32_t product10 = bozo::fmul(ctx, f[22], sinRoll);
-            const uint32_t product11 = bozo::fmul(ctx, f[21], cosHeading);
-            const uint32_t product12 = bozo::fmul(ctx, negSinPitch, cosHeading);
-            const uint32_t sum = bozo::fadd(ctx, product7, product4);
-            const uint32_t sum2 = bozo::fadd(ctx, product8, product5);
-            as<Matrix4>(m)->m22 = std::bit_cast<float>(static_cast<uint32_t>(product11));
-            const uint32_t sum3 = bozo::fadd(ctx, product9, product10);
-            as<Matrix4>(m)->m12 = std::bit_cast<float>(static_cast<uint32_t>(product12));
-            const uint32_t sum4 = bozo::fadd(ctx, product6, product3);
-            as<Matrix4>(m)->m10 = std::bit_cast<float>(static_cast<uint32_t>(sum));
-            const uint32_t product13 = bozo::fmul(ctx, f5Value, sinRoll);
-            as<Matrix4>(m)->m11 = std::bit_cast<float>(static_cast<uint32_t>(sum2));
-            const uint32_t product14 = bozo::fmul(ctx, cosHeading, cosRoll);
-            as<Matrix4>(m)->m20 = std::bit_cast<float>(static_cast<uint32_t>(sum3));
-            as<Matrix4>(m)->m21 = std::bit_cast<float>(static_cast<uint32_t>(sum4));
-            as<Matrix4>(m)->m01 = std::bit_cast<float>(static_cast<uint32_t>(product13));
-            as<Matrix4>(m)->m00 = std::bit_cast<float>(static_cast<uint32_t>(product14));
-            f[0] = product14;
-            f[1] = sum3;
-            f[2] = sum;
-            f[3] = product4;
-            f[4] = product5;
-            f[5] = product13;
-            f[6] = sum4;
-            f[7] = product12;
-            f[8] = product3;
-            f[20] = sum2;
-            f[21] = product11;
-            f[22] = product10;
+            const uint32_t cosPSinR = bozo::fmul(ctx, f[21], sinRoll);
+            const uint32_t cosPCosR = bozo::fmul(ctx, f[21], cosRoll);
+            const uint32_t cosPSinHSinR = bozo::fmul(ctx, cosPSinH, sinRoll);
+            const uint32_t sinPSinHCosR = bozo::fmul(ctx, sinPSinH, cosRoll);
+            const uint32_t negSinPSinHSinR = bozo::fmul(ctx, negSinPSinH, sinRoll);
+            const uint32_t negCosPSinHCosR = bozo::fmul(ctx, negCosPSinH, cosRoll);
+            const uint32_t sinPSinR = bozo::fmul(ctx, f[22], sinRoll);
+            const uint32_t cosPCosH = bozo::fmul(ctx, f[21], cosHeading);
+            const uint32_t negSinPCosH = bozo::fmul(ctx, negSinPitch, cosHeading);
+            const uint32_t elem10 = bozo::fadd(ctx, sinPSinHCosR, cosPSinR);
+            const uint32_t elem11 = bozo::fadd(ctx, negSinPSinHSinR, cosPCosR);
+            as<Matrix4>(m)->m22 = std::bit_cast<float>(static_cast<uint32_t>(cosPCosH));
+            const uint32_t elem20 = bozo::fadd(ctx, negCosPSinHCosR, sinPSinR);
+            as<Matrix4>(m)->m12 = std::bit_cast<float>(static_cast<uint32_t>(negSinPCosH));
+            const uint32_t elem21 = bozo::fadd(ctx, cosPSinHSinR, sinPCosR);
+            as<Matrix4>(m)->m10 = std::bit_cast<float>(static_cast<uint32_t>(elem10));
+            const uint32_t negCosHSinR = bozo::fmul(ctx, f5Value, sinRoll);
+            as<Matrix4>(m)->m11 = std::bit_cast<float>(static_cast<uint32_t>(elem11));
+            const uint32_t cosHCosR = bozo::fmul(ctx, cosHeading, cosRoll);
+            as<Matrix4>(m)->m20 = std::bit_cast<float>(static_cast<uint32_t>(elem20));
+            as<Matrix4>(m)->m21 = std::bit_cast<float>(static_cast<uint32_t>(elem21));
+            as<Matrix4>(m)->m01 = std::bit_cast<float>(static_cast<uint32_t>(negCosHSinR));
+            as<Matrix4>(m)->m00 = std::bit_cast<float>(static_cast<uint32_t>(cosHCosR));
+            f[0] = cosHCosR;
+            f[1] = elem20;
+            f[2] = elem10;
+            f[3] = cosPSinR;
+            f[4] = cosPCosR;
+            f[5] = negCosHSinR;
+            f[6] = elem21;
+            f[7] = negSinPCosH;
+            f[8] = sinPCosR;
+            f[20] = elem11;
+            f[21] = cosPCosH;
+            f[22] = sinPSinR;
         }
     }
     if (rotationClear(call, kClear))
@@ -1074,47 +1074,47 @@ TMB_ROUTINE(0x1db4c0, "mathfRotMatrixRPHNoTrans__FPA3_fP8_fvector", calls, none)
     const uint32_t m = call.reg(17);
     {
          // type: m Matrix4
-        const uint32_t product = bozo::fmul(ctx, f[20], sinPitch);
+        const uint32_t sinHSinP = bozo::fmul(ctx, f[20], sinPitch);
         as<Matrix4>(m)->m12 = std::bit_cast<float>(static_cast<uint32_t>(sinPitch));
-        const uint32_t product2 = bozo::fmul(ctx, cosHeading, sinPitch);
+        const uint32_t cosHSinP = bozo::fmul(ctx, cosHeading, sinPitch);
         const uint32_t f6Value = f[20] ^ 0x80000000u;
         const uint32_t f1Value = cosHeading ^ 0x80000000u;
-        const uint32_t product3 = bozo::fmul(ctx, product2, cosRoll);
-        const uint32_t product4 = bozo::fmul(ctx, product, cosRoll);
-        const uint32_t product5 = bozo::fmul(ctx, f6Value, f[22]);
-        const uint32_t product6 = bozo::fmul(ctx, cosHeading, cosRoll);
-        const uint32_t product7 = bozo::fmul(ctx, product, f[22]);
-        const uint32_t product8 = bozo::fmul(ctx, product2, f[22]);
-        const uint32_t product9 = bozo::fmul(ctx, f1Value, f[22]);
-        const uint32_t product10 = bozo::fmul(ctx, f[20], cosRoll);
-        const uint32_t product11 = bozo::fmul(ctx, cosHeading, f[23]);
-        const uint32_t product12 = bozo::fmul(ctx, f6Value, f[23]);
-        const uint32_t product13 = bozo::fmul(ctx, f[23], f[22]);
-        const uint32_t difference = bozo::fsub(ctx, product10, product8);
-        as<Matrix4>(m)->m22 = std::bit_cast<float>(static_cast<uint32_t>(product11));
-        const uint32_t product14 = bozo::fmul(ctx, f[23], cosRoll);
-        as<Matrix4>(m)->m02 = std::bit_cast<float>(static_cast<uint32_t>(product12));
-        const uint32_t sum = bozo::fadd(ctx, product9, product4);
-        as<Matrix4>(m)->m10 = std::bit_cast<float>(static_cast<uint32_t>(product13));
-        const uint32_t sum2 = bozo::fadd(ctx, product6, product7);
-        as<Matrix4>(m)->m20 = std::bit_cast<float>(static_cast<uint32_t>(difference));
-        const uint32_t difference2 = bozo::fsub(ctx, product5, product3);
-        as<Matrix4>(m)->m11 = std::bit_cast<float>(static_cast<uint32_t>(product14));
-        as<Matrix4>(m)->m01 = std::bit_cast<float>(static_cast<uint32_t>(sum));
-        as<Matrix4>(m)->m00 = std::bit_cast<float>(static_cast<uint32_t>(sum2));
-        as<Matrix4>(m)->m21 = std::bit_cast<float>(static_cast<uint32_t>(difference2));
-        f[0] = product11;
-        f[1] = sum;
-        f[2] = sum2;
-        f[3] = product7;
-        f[4] = product8;
-        f[5] = difference2;
-        f[6] = product12;
-        f[7] = product4;
-        f[8] = product3;
-        f[20] = difference;
-        f[22] = product13;
-        f[23] = product14;
+        const uint32_t cosHSinPCosR = bozo::fmul(ctx, cosHSinP, cosRoll);
+        const uint32_t sinHSinPCosR = bozo::fmul(ctx, sinHSinP, cosRoll);
+        const uint32_t negSinHSinR = bozo::fmul(ctx, f6Value, f[22]);
+        const uint32_t cosHCosR = bozo::fmul(ctx, cosHeading, cosRoll);
+        const uint32_t sinHSinPSinR = bozo::fmul(ctx, sinHSinP, f[22]);
+        const uint32_t cosHSinPSinR = bozo::fmul(ctx, cosHSinP, f[22]);
+        const uint32_t negCosHSinR = bozo::fmul(ctx, f1Value, f[22]);
+        const uint32_t sinHCosR = bozo::fmul(ctx, f[20], cosRoll);
+        const uint32_t cosHCosP = bozo::fmul(ctx, cosHeading, f[23]);
+        const uint32_t negSinHCosP = bozo::fmul(ctx, f6Value, f[23]);
+        const uint32_t cosPSinR = bozo::fmul(ctx, f[23], f[22]);
+        const uint32_t elem20 = bozo::fsub(ctx, sinHCosR, cosHSinPSinR);
+        as<Matrix4>(m)->m22 = std::bit_cast<float>(static_cast<uint32_t>(cosHCosP));
+        const uint32_t cosPCosR = bozo::fmul(ctx, f[23], cosRoll);
+        as<Matrix4>(m)->m02 = std::bit_cast<float>(static_cast<uint32_t>(negSinHCosP));
+        const uint32_t elem01 = bozo::fadd(ctx, negCosHSinR, sinHSinPCosR);
+        as<Matrix4>(m)->m10 = std::bit_cast<float>(static_cast<uint32_t>(cosPSinR));
+        const uint32_t elem00 = bozo::fadd(ctx, cosHCosR, sinHSinPSinR);
+        as<Matrix4>(m)->m20 = std::bit_cast<float>(static_cast<uint32_t>(elem20));
+        const uint32_t elem21 = bozo::fsub(ctx, negSinHSinR, cosHSinPCosR);
+        as<Matrix4>(m)->m11 = std::bit_cast<float>(static_cast<uint32_t>(cosPCosR));
+        as<Matrix4>(m)->m01 = std::bit_cast<float>(static_cast<uint32_t>(elem01));
+        as<Matrix4>(m)->m00 = std::bit_cast<float>(static_cast<uint32_t>(elem00));
+        as<Matrix4>(m)->m21 = std::bit_cast<float>(static_cast<uint32_t>(elem21));
+        f[0] = cosHCosP;
+        f[1] = elem01;
+        f[2] = elem00;
+        f[3] = sinHSinPSinR;
+        f[4] = cosHSinPSinR;
+        f[5] = elem21;
+        f[6] = negSinHCosP;
+        f[7] = sinHSinPCosR;
+        f[8] = cosHSinPCosR;
+        f[20] = elem20;
+        f[22] = cosPSinR;
+        f[23] = cosPCosR;
     }
     rotationClose(call);
 }
@@ -1258,15 +1258,15 @@ TMB_ROUTINE(0x1dc3a8, "mathfTransform3dTo2d__FiP8_fvectorT1", calls, none)
             const uint32_t one = kOne;
             as<MathfTransform3dTo2dFrame>(sp)->worldX = worldX;
             const uint32_t f0Value = call.read<uint32_t>(translation + 4);
-            const uint32_t sum = bozo::fadd(ctx, pointY, f0Value);
-            as<MathfTransform3dTo2dFrame>(sp)->worldY = sum;
+            const uint32_t translatedY = bozo::fadd(ctx, pointY, f0Value);
+            as<MathfTransform3dTo2dFrame>(sp)->worldY = translatedY;
             const uint32_t f0Value2 = call.read<uint32_t>(translation + 8);
             as<MathfTransform3dTo2dFrame>(sp)->worldW = one;
-            const uint32_t sum2 = bozo::fadd(ctx, pointZ, f0Value2);
-            as<MathfTransform3dTo2dFrame>(sp)->worldZ = sum2;
+            const uint32_t translatedZ = bozo::fadd(ctx, pointZ, f0Value2);
+            as<MathfTransform3dTo2dFrame>(sp)->worldZ = translatedZ;
             f[0] = f0Value2;
-            f[2] = sum;
-            f[3] = sum2;
+            f[2] = translatedY;
+            f[3] = translatedZ;
             invW = one;
         }
         if (call.callGuest(8, kApply, kApplied))
@@ -1279,21 +1279,21 @@ TMB_ROUTINE(0x1dc3a8, "mathfTransform3dTo2d__FiP8_fvectorT1", calls, none)
         {
             const uint32_t screenW = as<MathfTransform3dTo2dFrame>(sp)->screenW;
             const uint32_t screenX2 = as<MathfTransform3dTo2dFrame>(sp)->screenX;
-            const uint32_t quotient = bozo::fdiv(ctx, invW, screenW);
+            const uint32_t reciprocalW = bozo::fdiv(ctx, invW, screenW);
             const uint32_t screenY = as<MathfTransform3dTo2dFrame>(sp)->screenY;
             const uint32_t screenZ = as<MathfTransform3dTo2dFrame>(sp)->screenZ;
             call.write<uint32_t>(out + 8, screenW);
-            const uint32_t product = bozo::fmul(ctx, screenZ, quotient);
-            const uint32_t product2 = bozo::fmul(ctx, screenX2, quotient);
-            const uint32_t product3 = bozo::fmul(ctx, screenY, quotient);
-            call.write<uint32_t>(out + 0xc, product);
-            call.write<uint32_t>(out, product2);
-            call.write<uint32_t>(out + 4, product3);
-            f[0] = product;
-            f[1] = product3;
-            f[2] = product2;
+            const uint32_t projectedZ = bozo::fmul(ctx, screenZ, reciprocalW);
+            const uint32_t projectedX = bozo::fmul(ctx, screenX2, reciprocalW);
+            const uint32_t projectedY = bozo::fmul(ctx, screenY, reciprocalW);
+            call.write<uint32_t>(out + 0xc, projectedZ);
+            call.write<uint32_t>(out, projectedX);
+            call.write<uint32_t>(out + 4, projectedY);
+            f[0] = projectedZ;
+            f[1] = projectedY;
+            f[2] = projectedX;
             f[3] = screenW;
-            invW = quotient;
+            invW = reciprocalW;
         }
         break;
     }
@@ -1346,13 +1346,13 @@ TMB_ROUTINE(0x1dbc60, "mathfRPHFromMatrix__FPA3_fP8_fvector", calls, none)
              // type: m Matrix4
             const uint32_t f1Value = std::bit_cast<uint32_t>(as<Matrix4>(m)->m10);
             const uint32_t f0Value = std::bit_cast<uint32_t>(as<Matrix4>(m)->m11);
-            const uint32_t product = bozo::fmul(ctx, f1Value, f1Value);
-            const uint32_t product2 = bozo::fmul(ctx, f0Value, f0Value);
-            const uint32_t sum = bozo::fadd(ctx, product, product2);
-            bozo::fcompare(ctx, bozo::ps2f::lt(tiny, sum));
-            f[0] = product2;
-            f[1] = product;
-            f[12] = sum;
+            const uint32_t m10Squared = bozo::fmul(ctx, f1Value, f1Value);
+            const uint32_t m11Squared = bozo::fmul(ctx, f0Value, f0Value);
+            const uint32_t planarLengthSq = bozo::fadd(ctx, m10Squared, m11Squared);
+            bozo::fcompare(ctx, bozo::ps2f::lt(tiny, planarLengthSq));
+            f[0] = m11Squared;
+            f[1] = m10Squared;
+            f[12] = planarLengthSq;
         }
         const bool tilted = bozo::fcond(ctx);
         anglesOut.setFull(call.reg64(a1));
@@ -1547,16 +1547,16 @@ TMB_ROUTINE(0x1dc1d0, "mathfRandf__Fff", calls, f0)
     {
         const uint64_t randBits = call.reg64(v0) & 0x3fff;
         {
-            const uint32_t difference = bozo::fsub(ctx, upper, lower);
-            const uint32_t asFloat = bozo::ps2f::fromInt(static_cast<uint32_t>(randBits));
-            const uint32_t product = bozo::fmul(ctx, difference, asFloat);
-            const uint32_t product2 = bozo::fmul(ctx, product, 0x38800000u);
-            const uint32_t sum = bozo::fadd(ctx, lower, product2);
+            const uint32_t range = bozo::fsub(ctx, upper, lower);
+            const uint32_t randFloat = bozo::ps2f::fromInt(static_cast<uint32_t>(randBits));
+            const uint32_t rangeTimesRand = bozo::fmul(ctx, range, randFloat);
+            const uint32_t offsetInRange = bozo::fmul(ctx, rangeTimesRand, 0x38800000u);
+            const uint32_t randomValue = bozo::fadd(ctx, lower, offsetInRange);
             const uint32_t savedF20 = as<MathfRandfFrame>(call.sp())->savedF20;
             const uint32_t savedF21 = as<MathfRandfFrame>(call.sp())->savedF21;
-            f[0] = sum;
+            f[0] = randomValue;
             f[1] = 0x38800000u;
-            f[13] = asFloat;
+            f[13] = randFloat;
             f[20] = savedF20;
             f[21] = savedF21;
         }
@@ -1598,14 +1598,14 @@ TMB_ROUTINE(0x1dbd98, "mathfRotationFromVector__FP8_fvectorT0", calls, none)
         {
             const uint32_t f1Value = std::bit_cast<uint32_t>(as<FVector>(v)->x);
             const uint32_t f0Value = std::bit_cast<uint32_t>(as<FVector>(v)->y);
-            const uint32_t product = bozo::fmul(ctx, f1Value, f1Value);
-            const uint32_t product2 = bozo::fmul(ctx, f0Value, f0Value);
-            const uint32_t sum = bozo::fadd(ctx, product, product2);
-            const uint32_t root = bozo::fsqrt(ctx, sum);
+            const uint32_t xSquared = bozo::fmul(ctx, f1Value, f1Value);
+            const uint32_t ySquared = bozo::fmul(ctx, f0Value, f0Value);
+            const uint32_t planarLengthSq = bozo::fadd(ctx, xSquared, ySquared);
+            const uint32_t root = bozo::fsqrt(ctx, planarLengthSq);
             bozo::fcompare(ctx, bozo::ps2f::eq(root, root));
             f[0] = root;
-            f[1] = product;
-            f[12] = sum;
+            f[1] = xSquared;
+            f[12] = planarLengthSq;
         }
         const bool number = bozo::fcond(ctx);
         anglesOut.setFull(call.reg64(a0));
@@ -1685,18 +1685,18 @@ TMB_ROUTINE(0x1da840, "mathfNormalizeColumns__FPA3_f", calls, none)
             {
                 const uint32_t f0Value = call.read<uint32_t>(last - 0x20);
                 const uint32_t f2Value = call.read<uint32_t>(last - 0x10);
-                const uint32_t product = bozo::fmul(ctx, f0Value, f0Value);
+                const uint32_t firstSquared = bozo::fmul(ctx, f0Value, f0Value);
                 const uint32_t f1Value = call.read<uint32_t>(last);
-                const uint32_t product2 = bozo::fmul(ctx, f2Value, f2Value);
-                const uint32_t product3 = bozo::fmul(ctx, f1Value, f1Value);
-                const uint32_t sum = bozo::fadd(ctx, product, product2);
-                const uint32_t sum2 = bozo::fadd(ctx, sum, product3);
-                const uint32_t root = bozo::fsqrt(ctx, sum2);
+                const uint32_t secondSquared = bozo::fmul(ctx, f2Value, f2Value);
+                const uint32_t thirdSquared = bozo::fmul(ctx, f1Value, f1Value);
+                const uint32_t partialLengthSq = bozo::fadd(ctx, firstSquared, secondSquared);
+                const uint32_t lengthSq = bozo::fadd(ctx, partialLengthSq, thirdSquared);
+                const uint32_t root = bozo::fsqrt(ctx, lengthSq);
                 bozo::fcompare(ctx, bozo::ps2f::eq(root, root));
                 f[0] = root;
-                f[1] = product3;
-                f[2] = product2;
-                f[12] = sum2;
+                f[1] = thirdSquared;
+                f[2] = secondSquared;
+                f[12] = lengthSq;
             }
             if (!bozo::fcond(ctx) && call.callGuest(8, kSqrtf, kRooted))
                 return;
@@ -1714,20 +1714,20 @@ TMB_ROUTINE(0x1da840, "mathfNormalizeColumns__FPA3_f", calls, none)
             else
             {
                 {
-                    const uint32_t quotient = bozo::fdiv(ctx, one, columnLength);
+                    const uint32_t invLength = bozo::fdiv(ctx, one, columnLength);
                     const uint32_t f2Value2 = call.read<uint32_t>(last - 0x20);
                     const uint32_t f3Value = call.read<uint32_t>(last - 0x10);
                     const uint32_t f0Value2 = call.read<uint32_t>(last);
-                    const uint32_t product4 = bozo::fmul(ctx, f2Value2, quotient);
-                    const uint32_t product5 = bozo::fmul(ctx, f0Value2, quotient);
-                    const uint32_t product6 = bozo::fmul(ctx, f3Value, quotient);
-                    call.write<uint32_t>(last - 0x20, product4);
-                    call.write<uint32_t>(last, product5);
-                    call.write<uint32_t>(last - 0x10, product6);
-                    f[0] = product5;
-                    f[1] = quotient;
-                    f[2] = product4;
-                    f[3] = product6;
+                    const uint32_t firstScaled = bozo::fmul(ctx, f2Value2, invLength);
+                    const uint32_t thirdScaled = bozo::fmul(ctx, f0Value2, invLength);
+                    const uint32_t secondScaled = bozo::fmul(ctx, f3Value, invLength);
+                    call.write<uint32_t>(last - 0x20, firstScaled);
+                    call.write<uint32_t>(last, thirdScaled);
+                    call.write<uint32_t>(last - 0x10, secondScaled);
+                    f[0] = thirdScaled;
+                    f[1] = invLength;
+                    f[2] = firstScaled;
+                    f[3] = secondScaled;
                 }
             }
         }
@@ -1750,8 +1750,8 @@ TMB_RESUMES(0x1da840, 0x1da870u, 0x1da8acu);
 // when they are equal, low when high is below it.
 TMB_ROUTINE(0x1dc248, "mathfRand__Fii", calls, v0)
 {
-    uint32_t asFloat;
-    uint32_t asInt;
+    uint32_t highFloat;
+    uint32_t randomInt;
     enum
     {
         at = 1, v0 = 2, a0 = 4, a1 = 5, ra = 31
@@ -1777,17 +1777,17 @@ TMB_ROUTINE(0x1dc248, "mathfRand__Fii", calls, v0)
             return call.close64(0x10, {{ra, 0}});
         }
         call.move(v0, a0);
-        asFloat = bozo::ps2f::fromInt(highBound);
-        f[0] = asFloat;
+        highFloat = bozo::ps2f::fromInt(highBound);
+        f[0] = highFloat;
         call.leave(at, kOne);
         f[12] = bozo::ps2f::fromInt(lowBound);
-        f[13] = bozo::fadd(ctx, asFloat, kOne);
+        f[13] = bozo::fadd(ctx, highFloat, kOne);
         if (call.callGuest(8, kRandf, kDrawn))
             return;
     }
-    asInt = bozo::ps2f::toInt(randomValue);
-    f[1] = asInt;
-    call.leave(v0, asInt);
+    randomInt = bozo::ps2f::toInt(randomValue);
+    f[1] = randomInt;
+    call.leave(v0, randomInt);
     call.close64(0x10, {{ra, 0}});
 }
 TMB_RESUMES(0x1dc248, 0x1dc290u);
@@ -1843,9 +1843,9 @@ TMB_ROUTINE(0x1dba40, "mathfDist3__FP8_fvectorT0", calls, f0)
             {
                 const uint32_t f0Value = std::bit_cast<uint32_t>(as<FVector>(a)->x);
                 const uint32_t f2Value = std::bit_cast<uint32_t>(as<FVector>(a)->y);
-                const uint32_t product = bozo::fmul(ctx, f0Value, f0Value);
+                const uint32_t xSquared = bozo::fmul(ctx, f0Value, f0Value);
                 const uint32_t f1Value = std::bit_cast<uint32_t>(as<FVector>(a)->z);
-                f[0] = product;
+                f[0] = xSquared;
                 f[1] = f1Value;
                 f[2] = f2Value;
             }
@@ -1857,30 +1857,30 @@ TMB_ROUTINE(0x1dba40, "mathfDist3__FP8_fvectorT0", calls, f0)
                 const uint32_t f0Value2 = call.read<uint32_t>(b);
                 const uint32_t f2Value2 = call.read<uint32_t>(b + 4);
                 const uint32_t f4Value = std::bit_cast<uint32_t>(as<FVector>(a)->y);
-                const uint32_t difference = bozo::fsub(ctx, f0Value2, f3Value);
+                const uint32_t deltaX = bozo::fsub(ctx, f0Value2, f3Value);
                 const uint32_t f1Value2 = call.read<uint32_t>(b + 8);
-                const uint32_t difference2 = bozo::fsub(ctx, f2Value2, f4Value);
+                const uint32_t deltaY = bozo::fsub(ctx, f2Value2, f4Value);
                 const uint32_t f3Value2 = std::bit_cast<uint32_t>(as<FVector>(a)->z);
-                const uint32_t product2 = bozo::fmul(ctx, difference, difference);
-                const uint32_t difference3 = bozo::fsub(ctx, f1Value2, f3Value2);
-                f[0] = product2;
-                f[1] = difference3;
-                f[2] = difference2;
+                const uint32_t deltaXSquared = bozo::fmul(ctx, deltaX, deltaX);
+                const uint32_t deltaZ = bozo::fsub(ctx, f1Value2, f3Value2);
+                f[0] = deltaXSquared;
+                f[1] = deltaZ;
+                f[2] = deltaY;
                 f[3] = f3Value2;
                 f[4] = f4Value;
             }
         }
         {
-            const uint32_t product3 = bozo::fmul(ctx, f[2], f[2]);
-            const uint32_t product4 = bozo::fmul(ctx, f[1], f[1]);
-            const uint32_t sum = bozo::fadd(ctx, f[0], product3);
-            const uint32_t sum2 = bozo::fadd(ctx, sum, product4);
-            const uint32_t root = bozo::fsqrt(ctx, sum2);
+            const uint32_t ySquared = bozo::fmul(ctx, f[2], f[2]);
+            const uint32_t zSquared = bozo::fmul(ctx, f[1], f[1]);
+            const uint32_t partialDistSq = bozo::fadd(ctx, f[0], ySquared);
+            const uint32_t distanceSq = bozo::fadd(ctx, partialDistSq, zSquared);
+            const uint32_t root = bozo::fsqrt(ctx, distanceSq);
             bozo::fcompare(ctx, bozo::ps2f::eq(root, root));
             f[0] = root;
-            f[1] = product4;
-            f[2] = product3;
-            f[12] = sum2;
+            f[1] = zSquared;
+            f[2] = ySquared;
+            f[12] = distanceSq;
         }
         if (!bozo::fcond(ctx) && call.callGuest(8, kSqrtf, kRooted))
             return;
@@ -2057,23 +2057,23 @@ TMB_ROUTINE(0x1db9d8, "mathfDist2__FP8_fvectorT0", calls, f0)
                 const uint32_t f3Value = std::bit_cast<uint32_t>(as<FVector>(a)->y);
                 const uint32_t f0Value = call.read<uint32_t>(b);
                 const uint32_t f2Value = std::bit_cast<uint32_t>(as<FVector>(a)->x);
-                const uint32_t difference = bozo::fsub(ctx, f1Value, f3Value);
-                const uint32_t difference2 = bozo::fsub(ctx, f0Value, f2Value);
-                f[0] = difference2;
-                f[1] = difference;
+                const uint32_t deltaY = bozo::fsub(ctx, f1Value, f3Value);
+                const uint32_t deltaX = bozo::fsub(ctx, f0Value, f2Value);
+                f[0] = deltaX;
+                f[1] = deltaY;
                 f[2] = f2Value;
                 f[3] = f3Value;
             }
         }
         {
-            const uint32_t product = bozo::fmul(ctx, f[1], f[1]);
-            const uint32_t product2 = bozo::fmul(ctx, f[0], f[0]);
-            const uint32_t sum = bozo::fadd(ctx, product2, product);
-            const uint32_t root = bozo::fsqrt(ctx, sum);
+            const uint32_t ySquared = bozo::fmul(ctx, f[1], f[1]);
+            const uint32_t xSquared = bozo::fmul(ctx, f[0], f[0]);
+            const uint32_t distanceSq = bozo::fadd(ctx, xSquared, ySquared);
+            const uint32_t root = bozo::fsqrt(ctx, distanceSq);
             bozo::fcompare(ctx, bozo::ps2f::eq(root, root));
             f[0] = root;
-            f[1] = product;
-            f[12] = sum;
+            f[1] = ySquared;
+            f[12] = distanceSq;
         }
         if (!bozo::fcond(ctx) && call.callGuest(8, kSqrtf, kRooted))
             return;
@@ -2086,37 +2086,37 @@ TMB_RESUMES(0x1db9d8, 0x1dba30u);
 TMB_ROUTINE(0x1dc8a0, "mathfConcatQuaternions__FP8_fvectorT0T0", leaf, f0)
 {
     const uint32_t fvector = call.arg(1);
-    const float value = as<FVector>(fvector)->y;
-    const float value2 = as<FVector>(call.arg(2))->w;
-    const float value3 = as<FVector>(fvector)->w;
-    const float value4 = as<FVector>(call.arg(2))->y;
-    const float f4 = ps2::mul(value2, value);
-    const float value5 = as<FVector>(fvector)->x;
-    const float f2 = ps2::mul(value2, value3);
-    const float value6 = as<FVector>(call.arg(2))->x;
-    const float f10 = ps2::mul(value4, value3);
-    const float value7 = as<FVector>(call.arg(2))->z;
-    const float f3 = ps2::mul(value2, value5);
-    const float value8 = as<FVector>(fvector)->z;
-    const float f5 = ps2::mul(value6, value3);
-    const float f13 = ps2::mul(value6, value5);
-    const float f0 = ps2::mul(value7, value3);
-    const float f1 = ps2::mul(value2, value8);
+    const float lhsY = as<FVector>(fvector)->y;
+    const float rhsW = as<FVector>(call.arg(2))->w;
+    const float lhsW = as<FVector>(fvector)->w;
+    const float rhsY = as<FVector>(call.arg(2))->y;
+    const float f4 = ps2::mul(rhsW, lhsY);
+    const float lhsX = as<FVector>(fvector)->x;
+    const float f2 = ps2::mul(rhsW, lhsW);
+    const float rhsX = as<FVector>(call.arg(2))->x;
+    const float f10 = ps2::mul(rhsY, lhsW);
+    const float rhsZ = as<FVector>(call.arg(2))->z;
+    const float f3 = ps2::mul(rhsW, lhsX);
+    const float lhsZ = as<FVector>(fvector)->z;
+    const float f5 = ps2::mul(rhsX, lhsW);
+    const float f13 = ps2::mul(rhsX, lhsX);
+    const float f0 = ps2::mul(rhsZ, lhsW);
+    const float f1 = ps2::mul(rhsW, lhsZ);
     const float f4_2 = ps2::add(f4, f10);
-    const float f14 = ps2::mul(value7, value);
-    const float f10_2 = ps2::mul(value4, value);
+    const float f14 = ps2::mul(rhsZ, lhsY);
+    const float f10_2 = ps2::mul(rhsY, lhsY);
     const float f3_2 = ps2::add(f3, f5);
-    const float f5_2 = ps2::mul(value7, value5);
-    const float f7 = ps2::mul(value6, value);
+    const float f5_2 = ps2::mul(rhsZ, lhsX);
+    const float f7 = ps2::mul(rhsX, lhsY);
     const float f1_2 = ps2::add(f1, f0);
     const float f2_2 = ps2::sub(f2, f13);
-    const float f0_2 = ps2::mul(value4, value8);
+    const float f0_2 = ps2::mul(rhsY, lhsZ);
     const float f4_3 = ps2::add(f4_2, f5_2);
     const float f1_3 = ps2::add(f1_2, f7);
     const float f2_3 = ps2::sub(f2_2, f10_2);
-    const float f11 = ps2::mul(value7, value8);
-    const float f9 = ps2::mul(value6, value8);
-    const float f6 = ps2::mul(value4, value5);
+    const float f11 = ps2::mul(rhsZ, lhsZ);
+    const float f9 = ps2::mul(rhsX, lhsZ);
+    const float f6 = ps2::mul(rhsY, lhsX);
     const float f3_3 = ps2::add(f3_2, f0_2);
     const float f4_4 = ps2::sub(f4_3, f9);
     const float f1_4 = ps2::sub(f1_3, f6);
@@ -2140,11 +2140,11 @@ TMB_ROUTINE(0x1dc8a0, "mathfConcatQuaternions__FP8_fvectorT0T0", leaf, f0)
     call.leaveF(5, f5_2);
     call.leaveF(6, f6);
     call.leaveF(7, f7);
-    call.leaveF(8, value8);
+    call.leaveF(8, lhsZ);
     call.leaveF(9, f9);
     call.leaveF(10, f10_2);
     call.leaveF(11, f11);
-    call.leaveF(12, value5);
+    call.leaveF(12, lhsX);
     call.leaveF(13, f13);
     call.leaveF(14, f14);
 }
@@ -2153,26 +2153,26 @@ TMB_ROUTINE(0x1dc8a0, "mathfConcatQuaternions__FP8_fvectorT0T0", leaf, f0)
 TMB_ROUTINE(0x1dc9c8, "mathfQuaternionToMatrix4x4__FPA3_fP8_fvector", leaf, f0)
 {
     // type: a0 Matrix4
-    const float value = as<FVector>(call.arg(1))->x;
-    const float value2 = as<FVector>(call.arg(1))->y;
-    const float value3 = as<FVector>(call.arg(1))->z;
-    const float f4 = ps2::mul(value, value);
-    const float value4 = as<FVector>(call.arg(1))->w;
-    const float f2 = ps2::mul(value2, value2);
-    const float f7 = ps2::mul(value3, value3);
-    const float f11 = ps2::mul(value, value4);
+    const float quatX = as<FVector>(call.arg(1))->x;
+    const float quatY = as<FVector>(call.arg(1))->y;
+    const float quatZ = as<FVector>(call.arg(1))->z;
+    const float f4 = ps2::mul(quatX, quatX);
+    const float quatW = as<FVector>(call.arg(1))->w;
+    const float f2 = ps2::mul(quatY, quatY);
+    const float f7 = ps2::mul(quatZ, quatZ);
+    const float f11 = ps2::mul(quatX, quatW);
     as<Matrix4>(call.arg(0))->m03 = std::bit_cast<float>(static_cast<int32_t>(0));
-    const float f12 = ps2::mul(value3, value4);
+    const float f12 = ps2::mul(quatZ, quatW);
     as<Matrix4>(call.arg(0))->m33 = std::bit_cast<float>(static_cast<uint32_t>(0x3f800000u));
-    const float f0 = ps2::mul(value, value2);
+    const float f0 = ps2::mul(quatX, quatY);
     as<Matrix4>(call.arg(0))->m13 = std::bit_cast<float>(static_cast<int32_t>(0));
     const float f9 = ps2::add(f4, f2);
     as<Matrix4>(call.arg(0))->m23 = std::bit_cast<float>(static_cast<int32_t>(0));
-    const float f6 = ps2::mul(value2, value4);
+    const float f6 = ps2::mul(quatY, quatW);
     as<Matrix4>(call.arg(0))->m30 = std::bit_cast<float>(static_cast<int32_t>(0));
-    const float f1 = ps2::mul(value, value3);
+    const float f1 = ps2::mul(quatX, quatZ);
     as<Matrix4>(call.arg(0))->m31 = std::bit_cast<float>(static_cast<int32_t>(0));
-    const float f3 = ps2::mul(value2, value3);
+    const float f3 = ps2::mul(quatY, quatZ);
     as<Matrix4>(call.arg(0))->m32 = std::bit_cast<float>(static_cast<int32_t>(0));
     const float f4_2 = ps2::add(f4, f7);
     const float f2_2 = ps2::add(f2, f7);
@@ -2319,7 +2319,7 @@ TMB_RESUMES(0x1db048, 0x1db050u, 0x1db060u);
 // then dst's element; v0 the row's offset, then b's element; a3 a's element; t0 the columns left; t1 the next row).
 TMB_ROUTINE(0x1da598, "mathfAddMatrix3x3__FPA3_fT0T0", calls, none)
 {
-    uint32_t sum;
+    uint32_t summedEntry;
     enum : uint32_t
     {
         kRow = 0x1da5a0, kColumn = 0x1da5b8
@@ -2347,9 +2347,9 @@ column:
     f[1] = call.read<uint32_t>(call.reg(v0));
     step(call, a3, 4);
     step(call, v0, 4);
-    sum = bozo::fadd(ctx, entry, f[1]);
-    entry = sum;
-    call.write<uint32_t>(call.reg(v1), sum);
+    summedEntry = bozo::fadd(ctx, entry, f[1]);
+    entry = summedEntry;
+    call.write<uint32_t>(call.reg(v1), summedEntry);
     step(call, v1, 4);
     if (static_cast<int64_t>(call.reg64(t0)) >= 0)
     {
@@ -2645,28 +2645,28 @@ column:
             const uint32_t f5Value = call.read<uint32_t>(brow + 4);
             const uint32_t f0Value = call.read<uint32_t>(arow);
             const uint32_t f3Value = call.read<uint32_t>(arow + 4);
-            const uint32_t product = bozo::fmul(ctx, f0Value, rhsEntry);
+            const uint32_t firstTerm = bozo::fmul(ctx, f0Value, rhsEntry);
             const uint32_t f4Value = call.read<uint32_t>(brow + 8);
-            const uint32_t product2 = bozo::fmul(ctx, f3Value, f5Value);
+            const uint32_t secondTerm = bozo::fmul(ctx, f3Value, f5Value);
             const uint32_t f2Value = call.read<uint32_t>(arow + 8);
             f5Value2 = call.read<uint32_t>(brow + 0xc);
-            const uint32_t product3 = bozo::fmul(ctx, f2Value, f4Value);
+            const uint32_t thirdTerm = bozo::fmul(ctx, f2Value, f4Value);
             f1Value = call.read<uint32_t>(arow + 0xc);
-            const uint32_t sum = bozo::fadd(ctx, product, product2);
-            f[0] = sum;
-            f[2] = product3;
-            f[3] = product2;
+            const uint32_t partialDot = bozo::fadd(ctx, firstTerm, secondTerm);
+            f[0] = partialDot;
+            f[2] = thirdTerm;
+            f[3] = secondTerm;
             f[4] = f4Value;
             f[5] = f5Value2;
         }
         call.leave(v1, brow + 0x10);
         {
-            const uint32_t product4 = bozo::fmul(ctx, f1Value, f5Value2);
-            const uint32_t sum2 = bozo::fadd(ctx, f[0], f[2]);
-            const uint32_t sum3 = bozo::fadd(ctx, sum2, product4);
-            call.write<uint32_t>(call.reg(v0), sum3);
-            f[0] = sum3;
-            f[1] = product4;
+            const uint32_t fourthTerm = bozo::fmul(ctx, f1Value, f5Value2);
+            const uint32_t partialDot2 = bozo::fadd(ctx, f[0], f[2]);
+            const uint32_t rowDot = bozo::fadd(ctx, partialDot2, fourthTerm);
+            call.write<uint32_t>(call.reg(v0), rowDot);
+            f[0] = rowDot;
+            f[1] = fourthTerm;
         }
         call.leave(v0, call.reg(v0) + 4);
         if (static_cast<int64_t>(call.reg64(t0)) >= 0)
@@ -2756,7 +2756,7 @@ TMB_RESUMES(0x1dc030, 0x1dc05cu, 0x1dc068u, 0x1dc078u, 0x1dc084u, 0x1dc094u);
 // src's column, v1 dst's row, a2 the rows left.
 TMB_ROUTINE(0x1da970, "mathfInverseMatrix__FPA3_fT0", calls, none)
 {
-    uint32_t quotient4;
+    uint32_t rowW;
     uint32_t f1Value2;
     uint32_t f5Value;
     constexpr uint32_t kRow = 0x1da980, kOne = 0x3f800000;
@@ -2779,45 +2779,45 @@ row:
         call.leave(a2, call.reg(a2) - 1);
         {
             const uint32_t f1Value = call.read<uint32_t>(column + 0x10);
-            const uint32_t product = bozo::fmul(ctx, columnEntry, columnEntry);
+            const uint32_t firstSquared = bozo::fmul(ctx, columnEntry, columnEntry);
             const uint32_t f0Value = call.read<uint32_t>(column + 0x20);
-            const uint32_t product2 = bozo::fmul(ctx, f1Value, f1Value);
-            const uint32_t product3 = bozo::fmul(ctx, f0Value, f0Value);
-            const uint32_t sum = bozo::fadd(ctx, product, product2);
-            const uint32_t sum2 = bozo::fadd(ctx, sum, product3); // the squared length
-            const uint32_t quotient = bozo::fdiv(ctx, columnEntry, sum2);
-            call.write<uint32_t>(out, quotient);
-            const uint32_t quotient2 = bozo::fdiv(ctx, call.read<uint32_t>(column + 0x10), sum2);
-            call.write<uint32_t>(out + 4, quotient2);
-            const uint32_t quotient3 = bozo::fdiv(ctx, call.read<uint32_t>(column + 0x20), sum2);
-            call.write<uint32_t>(out + 8, quotient3);
+            const uint32_t secondSquared = bozo::fmul(ctx, f1Value, f1Value);
+            const uint32_t thirdSquared = bozo::fmul(ctx, f0Value, f0Value);
+            const uint32_t partialLengthSq = bozo::fadd(ctx, firstSquared, secondSquared);
+            const uint32_t columnLengthSq = bozo::fadd(ctx, partialLengthSq, thirdSquared); // the squared length
+            const uint32_t rowX = bozo::fdiv(ctx, columnEntry, columnLengthSq);
+            call.write<uint32_t>(out, rowX);
+            const uint32_t rowY = bozo::fdiv(ctx, call.read<uint32_t>(column + 0x10), columnLengthSq);
+            call.write<uint32_t>(out + 4, rowY);
+            const uint32_t rowZ = bozo::fdiv(ctx, call.read<uint32_t>(column + 0x20), columnLengthSq);
+            call.write<uint32_t>(out + 8, rowZ);
             const uint32_t f4Value = call.read<uint32_t>(column);
             const uint32_t f6Value = call.read<uint32_t>(column + 0x10);
             const uint32_t f0Value2 = call.read<uint32_t>(src + 0xc);
             const uint32_t f2Value = call.read<uint32_t>(src + 0x1c);
-            const uint32_t product4 = bozo::fmul(ctx, f0Value2, f4Value);
+            const uint32_t transTermX = bozo::fmul(ctx, f0Value2, f4Value);
             f5Value = call.read<uint32_t>(column + 0x20);
-            const uint32_t product5 = bozo::fmul(ctx, f2Value, f6Value);
+            const uint32_t transTermY = bozo::fmul(ctx, f2Value, f6Value);
             f1Value2 = call.read<uint32_t>(src + 0x2c);
-            f[0] = product4;
-            f[2] = product5;
-            f[3] = sum2;
+            f[0] = transTermX;
+            f[2] = transTermY;
+            f[3] = columnLengthSq;
             f[4] = f4Value;
             f[5] = f5Value;
             f[6] = f6Value;
         }
         call.leave(v0, column + 4);
         {
-            const uint32_t product6 = bozo::fmul(ctx, f1Value2, f5Value);
-            const uint32_t sum3 = bozo::fadd(ctx, f[0], f[2]);
-            const uint32_t sum4 = bozo::fadd(ctx, sum3, product6);
-            f[0] = sum4;
-            f[1] = product6;
+            const uint32_t transTermZ = bozo::fmul(ctx, f1Value2, f5Value);
+            const uint32_t partialTransDot = bozo::fadd(ctx, f[0], f[2]);
+            const uint32_t transDot = bozo::fadd(ctx, partialTransDot, transTermZ);
+            f[0] = transDot;
+            f[1] = transTermZ;
         }
         f[0] ^= 0x80000000u;
-        quotient4 = bozo::fdiv(ctx, f[0], f[3]);
-        f[0] = quotient4;
-        call.write<uint32_t>(out + 0xc, quotient4);
+        rowW = bozo::fdiv(ctx, f[0], f[3]);
+        f[0] = rowW;
+        call.write<uint32_t>(out + 0xc, rowW);
         call.leave(v1, out + 0x10);
         if (static_cast<int64_t>(call.reg64(a2)) >= 0)
         {
@@ -2843,8 +2843,8 @@ TMB_RESUMES(0x1da970, 0x1da980u);
 // h, then the y; f21 pitch; f22 pi, then sin p; f23 180; f24 sin h; all five saved.
 TMB_ROUTINE(0x1db5d0, "mathfHPtoVector__FP8_fvectorff", calls, none)
 {
-    uint32_t product4;
-    uint32_t quotient2;
+    uint32_t headingTimesPi;
+    uint32_t headingRadians;
     enum
     {
         s0 = 16, ra = 31
@@ -2877,15 +2877,15 @@ TMB_ROUTINE(0x1db5d0, "mathfHPtoVector__FP8_fvectorff", calls, none)
             call.write<uint32_t>(call.sp() + k.offset, f[k.reg]);
         {
             piConst = call.read<uint32_t>(call.reg(28) + 0xffffb7f0u); // 0x4fa660
-            product4 = bozo::fmul(ctx, angle, piConst);
+            headingTimesPi = bozo::fmul(ctx, angle, piConst);
             const uint32_t degrees180Bits = k180;
             halfTurn = k180;
-            quotient2 = bozo::fdiv(ctx, product4, halfTurn);
-            headingRad = quotient2;
+            headingRadians = bozo::fdiv(ctx, headingTimesPi, halfTurn);
+            headingRad = headingRadians;
             const uint64_t vector = call.reg64(a0);
             fvector = static_cast<uint32_t>(vector);
             pitch = f[13];
-            angle = quotient2;
+            angle = headingRadians;
             call.leave(at, degrees180Bits);
             call.leave64(s0, vector);
         }
@@ -2900,12 +2900,12 @@ TMB_ROUTINE(0x1db5d0, "mathfHPtoVector__FP8_fvectorff", calls, none)
         [[fallthrough]];
     case kCosH:
         {
-            const uint32_t product = bozo::fmul(ctx, pitch, piConst);
+            const uint32_t pitchTimesPi = bozo::fmul(ctx, pitch, piConst);
             const uint32_t f20Value = f[0];
-            const uint32_t quotient = bozo::fdiv(ctx, product, halfTurn);
-            angle = quotient;
+            const uint32_t pitchRadians = bozo::fdiv(ctx, pitchTimesPi, halfTurn);
+            angle = pitchRadians;
             cosHeading = f20Value;
-            pitch = quotient;
+            pitch = pitchRadians;
         }
         if (call.callGuest(8, kSinf, kSinP))
             return;
@@ -2920,13 +2920,13 @@ TMB_ROUTINE(0x1db5d0, "mathfHPtoVector__FP8_fvectorff", calls, none)
     {
         const uint32_t v = fvector;
         {
-            const uint32_t product2 = bozo::fmul(ctx, cosPitch, cosHeading);
+            const uint32_t vectorY = bozo::fmul(ctx, cosPitch, cosHeading);
             as<FVector>(v)->z = std::bit_cast<float>(static_cast<uint32_t>(sinPitch));
-            const uint32_t product3 = bozo::fmul(ctx, cosPitch, f[24]);
-            as<FVector>(v)->y = std::bit_cast<float>(static_cast<uint32_t>(product2));
-            as<FVector>(v)->x = std::bit_cast<float>(static_cast<uint32_t>(product3));
-            f[0] = product3;
-            f[20] = product2;
+            const uint32_t vectorX = bozo::fmul(ctx, cosPitch, f[24]);
+            as<FVector>(v)->y = std::bit_cast<float>(static_cast<uint32_t>(vectorY));
+            as<FVector>(v)->x = std::bit_cast<float>(static_cast<uint32_t>(vectorX));
+            f[0] = vectorX;
+            f[20] = vectorY;
         }
         break;
     }
@@ -2976,25 +2976,25 @@ TMB_ROUTINE(0x1dcad8, "mathfUnitizeQuaternion__FP8_fvectorT0f", calls, none)
         {
              // type: src FVector
              // type: q FVector
-            const uint32_t product = bozo::fmul(ctx, call.read<uint32_t>(src), scale);
-            as<FVector>(q)->x = std::bit_cast<float>(static_cast<uint32_t>(product));
-            const uint32_t product2 = bozo::fmul(ctx, product, product);
-            const uint32_t product3 = bozo::fmul(ctx, call.read<uint32_t>(src + 4), scale);
-            as<FVector>(q)->y = std::bit_cast<float>(static_cast<uint32_t>(product3));
-            const uint32_t product4 = bozo::fmul(ctx, product3, product3);
-            const uint32_t product5 = bozo::fmul(ctx, call.read<uint32_t>(src + 8), scale);
-            const uint32_t sum = bozo::fadd(ctx, product2, product4);
-            const uint32_t product6 = bozo::fmul(ctx, product5, product5);
-            const uint32_t sum2 = bozo::fadd(ctx, sum, product6);
-            const uint32_t difference = bozo::fsub(ctx, f[3], sum2);
-            const uint32_t root = bozo::fsqrt(ctx, difference);
+            const uint32_t scaledX = bozo::fmul(ctx, call.read<uint32_t>(src), scale);
+            as<FVector>(q)->x = std::bit_cast<float>(static_cast<uint32_t>(scaledX));
+            const uint32_t scaledXSq = bozo::fmul(ctx, scaledX, scaledX);
+            const uint32_t scaledY = bozo::fmul(ctx, call.read<uint32_t>(src + 4), scale);
+            as<FVector>(q)->y = std::bit_cast<float>(static_cast<uint32_t>(scaledY));
+            const uint32_t scaledYSq = bozo::fmul(ctx, scaledY, scaledY);
+            const uint32_t scaledZ = bozo::fmul(ctx, call.read<uint32_t>(src + 8), scale);
+            const uint32_t partialLengthSq = bozo::fadd(ctx, scaledXSq, scaledYSq);
+            const uint32_t scaledZSq = bozo::fmul(ctx, scaledZ, scaledZ);
+            const uint32_t xyzLengthSq = bozo::fadd(ctx, partialLengthSq, scaledZSq);
+            const uint32_t wSquared = bozo::fsub(ctx, f[3], xyzLengthSq);
+            const uint32_t root = bozo::fsqrt(ctx, wSquared);
             bozo::fcompare(ctx, bozo::ps2f::eq(root, root));
-            as<FVector>(q)->z = std::bit_cast<float>(static_cast<uint32_t>(product5));
-            f[0] = product6;
-            f[1] = product5;
-            f[2] = sum2;
+            as<FVector>(q)->z = std::bit_cast<float>(static_cast<uint32_t>(scaledZ));
+            f[0] = scaledZSq;
+            f[1] = scaledZ;
+            f[2] = xyzLengthSq;
             rootW = root;
-            f[12] = difference;
+            f[12] = wSquared;
         }
         if (!bozo::fcond(ctx))
         {
@@ -3029,8 +3029,8 @@ TMB_RESUMES(0x1dcad8, 0x1dcb4cu);
 // cx). s0 m, s1 angles; f21 sin z, f22 cos z, f20 sin x (saved at sp + 0x38, 0x40, 0x30).
 TMB_ROUTINE(0x1db180, "mathfRotMatrixPH__FPA3_fP8_fvector", calls, none)
 {
-    uint32_t product;
-    uint32_t product2;
+    uint32_t cosPitchSinRoll;
+    uint32_t cosPitchCosRoll;
     enum
     {
         s0 = 16, s1 = 17, ra = 31
@@ -3101,15 +3101,15 @@ TMB_ROUTINE(0x1db180, "mathfRotMatrixPH__FPA3_fP8_fvector", calls, none)
         as<Matrix4>(m)->m00 = std::bit_cast<float>(static_cast<uint32_t>(cosRoll));
         negSinRoll = sinRoll ^ 0x80000000u;
         as<Matrix4>(m)->m12 = std::bit_cast<float>(static_cast<uint32_t>(sinPitch));
-        product = bozo::fmul(ctx, cosPitch, sinRoll);
-        f[21] = product;
-        product2 = bozo::fmul(ctx, cosPitch, cosRoll);
-        f[0] = product2;
+        cosPitchSinRoll = bozo::fmul(ctx, cosPitch, sinRoll);
+        f[21] = cosPitchSinRoll;
+        cosPitchCosRoll = bozo::fmul(ctx, cosPitch, cosRoll);
+        f[0] = cosPitchCosRoll;
         f[2] ^= 0x80000000u;
         as<Matrix4>(m)->m01 = std::bit_cast<float>(static_cast<uint32_t>(negSinRoll));
         f[1] ^= 0x80000000u;
-        as<Matrix4>(m)->m10 = std::bit_cast<float>(static_cast<uint32_t>(product));
-        as<Matrix4>(m)->m11 = std::bit_cast<float>(static_cast<uint32_t>(product2));
+        as<Matrix4>(m)->m10 = std::bit_cast<float>(static_cast<uint32_t>(cosPitchSinRoll));
+        as<Matrix4>(m)->m11 = std::bit_cast<float>(static_cast<uint32_t>(cosPitchCosRoll));
         as<Matrix4>(m)->m21 = std::bit_cast<float>(static_cast<uint32_t>(f[2]));
         as<Matrix4>(m)->m20 = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
         break;
@@ -3157,22 +3157,22 @@ TMB_ROUTINE(0x1dc6c0, "mathfNormalizeQuaternion__FP8_fvectorT0", calls, none)
         {
             const uint32_t f5Value = std::bit_cast<uint32_t>(as<FVector>(q)->x);
             const uint32_t f3Value = std::bit_cast<uint32_t>(as<FVector>(q)->y);
-            const uint32_t product = bozo::fmul(ctx, f5Value, f5Value);
+            const uint32_t xSquared = bozo::fmul(ctx, f5Value, f5Value);
             const uint32_t f1Value = std::bit_cast<uint32_t>(as<FVector>(q)->z);
-            const uint32_t product2 = bozo::fmul(ctx, f3Value, f3Value);
+            const uint32_t ySquared = bozo::fmul(ctx, f3Value, f3Value);
             const uint32_t f0Value = std::bit_cast<uint32_t>(as<FVector>(q)->w);
-            const uint32_t product3 = bozo::fmul(ctx, f1Value, f1Value);
-            const uint32_t product4 = bozo::fmul(ctx, f0Value, f0Value);
-            const uint32_t sum = bozo::fadd(ctx, product, product2);
-            const uint32_t sum2 = bozo::fadd(ctx, sum, product3);
-            const uint32_t sum3 = bozo::fadd(ctx, sum2, product4);
-            bozo::fcompare(ctx, bozo::ps2f::le(nearOneHigh, sum3));
-            f[0] = product4;
-            f[1] = product3;
-            f[2] = sum2;
-            f[3] = product2;
+            const uint32_t zSquared = bozo::fmul(ctx, f1Value, f1Value);
+            const uint32_t wSquared = bozo::fmul(ctx, f0Value, f0Value);
+            const uint32_t xySquaredSum = bozo::fadd(ctx, xSquared, ySquared);
+            const uint32_t xyzSquaredSum = bozo::fadd(ctx, xySquaredSum, zSquared);
+            const uint32_t squaredLength = bozo::fadd(ctx, xyzSquaredSum, wSquared);
+            bozo::fcompare(ctx, bozo::ps2f::le(nearOneHigh, squaredLength));
+            f[0] = wSquared;
+            f[1] = zSquared;
+            f[2] = xyzSquaredSum;
+            f[3] = ySquared;
             quatX = f5Value;
-            lengthSquared = sum3;
+            lengthSquared = squaredLength;
         }
         quatOut.setFull(call.reg64(a0));
         fvector = quatOut;
@@ -3203,18 +3203,18 @@ TMB_ROUTINE(0x1dc6c0, "mathfNormalizeQuaternion__FP8_fvectorT0", calls, none)
     // type: q FVector
     call.leave(at, kOne);
     {
-        const uint32_t quotient = bozo::fdiv(ctx, kOne, length);
-        const uint32_t product5 = bozo::fmul(ctx, quatX, quotient);
-        call.write<uint32_t>(out, product5);
-        const uint32_t product6 = bozo::fmul(ctx, std::bit_cast<uint32_t>(as<FVector>(q)->y), quotient);
-        call.write<uint32_t>(out + 4, product6);
-        const uint32_t product7 = bozo::fmul(ctx, std::bit_cast<uint32_t>(as<FVector>(q)->z), quotient);
-        call.write<uint32_t>(out + 8, product7);
-        const uint32_t product8 = bozo::fmul(ctx, std::bit_cast<uint32_t>(as<FVector>(q)->w), quotient);
-        call.write<uint32_t>(out + 0xc, product8);
-        f[0] = product8;
-        f[1] = product7;
-        f[2] = quotient;
+        const uint32_t invLength = bozo::fdiv(ctx, kOne, length);
+        const uint32_t normX = bozo::fmul(ctx, quatX, invLength);
+        call.write<uint32_t>(out, normX);
+        const uint32_t normY = bozo::fmul(ctx, std::bit_cast<uint32_t>(as<FVector>(q)->y), invLength);
+        call.write<uint32_t>(out + 4, normY);
+        const uint32_t normZ = bozo::fmul(ctx, std::bit_cast<uint32_t>(as<FVector>(q)->z), invLength);
+        call.write<uint32_t>(out + 8, normZ);
+        const uint32_t normW = bozo::fmul(ctx, std::bit_cast<uint32_t>(as<FVector>(q)->w), invLength);
+        call.write<uint32_t>(out + 0xc, normW);
+        f[0] = normW;
+        f[1] = normZ;
+        f[2] = invLength;
     }
     close();
 }
@@ -3248,12 +3248,12 @@ TMB_ROUTINE(0x1dc798, "mathfNormalizeQuaternionFromW__FP8_fvectorT0", calls, non
              // type: out FVector
              // type: q FVector
             call.write<uint32_t>(out, f[1]);
-            const uint32_t product = bozo::fmul(ctx, std::bit_cast<uint32_t>(as<FVector>(q)->y), f[3]);
-            call.write<uint32_t>(out + 4, product);
-            const uint32_t product2 = bozo::fmul(ctx, std::bit_cast<uint32_t>(as<FVector>(q)->z), f[3]);
-            call.write<uint32_t>(out + 8, product2);
-            f[0] = product;
-            f[1] = product2;
+            const uint32_t scaledY = bozo::fmul(ctx, std::bit_cast<uint32_t>(as<FVector>(q)->y), f[3]);
+            call.write<uint32_t>(out + 4, scaledY);
+            const uint32_t scaledZ = bozo::fmul(ctx, std::bit_cast<uint32_t>(as<FVector>(q)->z), f[3]);
+            call.write<uint32_t>(out + 8, scaledZ);
+            f[0] = scaledY;
+            f[1] = scaledZ;
         }
     };
     switch (call.from)
@@ -3268,16 +3268,16 @@ TMB_ROUTINE(0x1dc798, "mathfNormalizeQuaternionFromW__FP8_fvectorT0", calls, non
         {
             const uint32_t f4Value = std::bit_cast<uint32_t>(as<FVector>(q)->x);
             const uint32_t f1Value = std::bit_cast<uint32_t>(as<FVector>(q)->y);
-            const uint32_t product3 = bozo::fmul(ctx, f4Value, f4Value);
+            const uint32_t xSquared = bozo::fmul(ctx, f4Value, f4Value);
             const uint32_t f0Value = std::bit_cast<uint32_t>(as<FVector>(q)->z);
-            const uint32_t product4 = bozo::fmul(ctx, f1Value, f1Value);
-            const uint32_t product5 = bozo::fmul(ctx, f0Value, f0Value);
-            const uint32_t sum = bozo::fadd(ctx, product3, product4);
-            const uint32_t sum2 = bozo::fadd(ctx, sum, product5);
-            bozo::fcompare(ctx, bozo::ps2f::lt(sum2, minLengthSq));
-            f[0] = product5;
-            f[1] = product4;
-            f[2] = sum2;
+            const uint32_t ySquared = bozo::fmul(ctx, f1Value, f1Value);
+            const uint32_t zSquared = bozo::fmul(ctx, f0Value, f0Value);
+            const uint32_t xySquaredSum = bozo::fadd(ctx, xSquared, ySquared);
+            const uint32_t xyzLengthSq = bozo::fadd(ctx, xySquaredSum, zSquared);
+            bozo::fcompare(ctx, bozo::ps2f::lt(xyzLengthSq, minLengthSq));
+            f[0] = zSquared;
+            f[1] = ySquared;
+            f[2] = xyzLengthSq;
             quatX = f4Value;
         }
         quatOut.setFull(call.reg64(a0));
@@ -3292,13 +3292,13 @@ TMB_ROUTINE(0x1dc798, "mathfNormalizeQuaternionFromW__FP8_fvectorT0", calls, non
             {
                 const uint32_t one = kOne;
                 const uint32_t f0Value2 = std::bit_cast<uint32_t>(as<FVector>(q)->w);
-                const uint32_t product6 = bozo::fmul(ctx, f0Value2, f0Value2);
-                const uint32_t difference = bozo::fsub(ctx, one, product6);
-                const uint32_t root2 = bozo::fsqrt(ctx, difference);
+                const uint32_t wSquared = bozo::fmul(ctx, f0Value2, f0Value2);
+                const uint32_t remainderSq = bozo::fsub(ctx, one, wSquared);
+                const uint32_t root2 = bozo::fsqrt(ctx, remainderSq);
                 bozo::fcompare(ctx, bozo::ps2f::eq(root2, root2));
                 f[0] = root2;
                 f[1] = one;
-                f[12] = difference;
+                f[12] = remainderSq;
             }
             if (!bozo::fcond(ctx) && call.callGuest(8, kSqrtf, kZRooted))
                 return;
@@ -3309,15 +3309,15 @@ TMB_ROUTINE(0x1dc798, "mathfNormalizeQuaternionFromW__FP8_fvectorT0", calls, non
         call.leave(at, kOne);
         {
             const uint32_t one2 = kOne;
-            const uint32_t product7 = bozo::fmul(ctx, quatW, quatW);
-            const uint32_t difference2 = bozo::fsub(ctx, one2, product7);
-            const uint32_t quotient = bozo::fdiv(ctx, difference2, f[2]);
-            const uint32_t root3 = bozo::fsqrt(ctx, quotient);
+            const uint32_t quatWSquared = bozo::fmul(ctx, quatW, quatW);
+            const uint32_t targetAxisSq = bozo::fsub(ctx, one2, quatWSquared);
+            const uint32_t scaleSquared = bozo::fdiv(ctx, targetAxisSq, f[2]);
+            const uint32_t root3 = bozo::fsqrt(ctx, scaleSquared);
             bozo::fcompare(ctx, bozo::ps2f::eq(root3, root3));
-            f[0] = product7;
-            f[1] = difference2;
+            f[0] = quatWSquared;
+            f[1] = targetAxisSq;
             f[3] = root3;
-            f[12] = quotient;
+            f[12] = scaleSquared;
         }
         if (bozo::fcond(ctx))
         {
@@ -3333,8 +3333,8 @@ TMB_ROUTINE(0x1dc798, "mathfNormalizeQuaternionFromW__FP8_fvectorT0", calls, non
         {
             const uint32_t f4Value2 = std::bit_cast<uint32_t>(as<FVector>(fvector)->x);
             const uint32_t f3Value = f[0];
-            const uint32_t product8 = bozo::fmul(ctx, f4Value2, f3Value);
-            f[1] = product8;
+            const uint32_t scaledX = bozo::fmul(ctx, f4Value2, f3Value);
+            f[1] = scaledX;
             f[3] = f3Value;
             quatX = f4Value2;
         }
@@ -3357,8 +3357,8 @@ TMB_RESUMES(0x1dc798, 0x1dc818u, 0x1dc858u);
 // second rand's bits as a float in [1, 2), less 1) times the constant at 0x4fa678 (2 pi); v = (r sin a, z, r cos a). s1 v, s0 the mantissa mask; f20 scale then a, f21 r, f22 z, f23 1 (all four saved).
 TMB_ROUTINE(0x1dc2a8, "mathfRandVector__FP8_fvectorf", calls, none)
 {
-    uint32_t product4;
-    uint32_t product5;
+    uint32_t vectorX;
+    uint32_t vectorZ;
     uint64_t rand;
     enum
     {
@@ -3407,17 +3407,17 @@ TMB_ROUTINE(0x1dc2a8, "mathfRandVector__FP8_fvectorf", calls, none)
             const uint32_t fourBits = kFour;
             {
                 const uint32_t four = kFour;
-                const uint32_t difference = bozo::fsub(ctx, static_cast<uint32_t>(randIn2To4), four);
-                const uint32_t product = bozo::fmul(ctx, difference, scale);
-                const uint32_t sum = bozo::fadd(ctx, product, one);
-                const uint32_t product2 = bozo::fmul(ctx, sum, sum);
-                const uint32_t difference2 = bozo::fsub(ctx, one, product2);
-                const uint32_t root = bozo::fsqrt(ctx, difference2);
-                f[0] = product;
-                f[1] = product2;
-                f[12] = difference2;
+                const uint32_t centeredRand = bozo::fsub(ctx, static_cast<uint32_t>(randIn2To4), four);
+                const uint32_t scaledOffset = bozo::fmul(ctx, centeredRand, scale);
+                const uint32_t vectorY = bozo::fadd(ctx, scaledOffset, one);
+                const uint32_t vectorYSq = bozo::fmul(ctx, vectorY, vectorY);
+                const uint32_t radiusSq = bozo::fsub(ctx, one, vectorYSq);
+                const uint32_t root = bozo::fsqrt(ctx, radiusSq);
+                f[0] = scaledOffset;
+                f[1] = vectorYSq;
+                f[12] = radiusSq;
                 radius = root;
-                f[22] = sum;
+                f[22] = vectorY;
             }
             call.leave(at, fourBits);
             call.leave64(v0, randIn2To4);
@@ -3453,11 +3453,11 @@ angle:
         const uint64_t randIn1To2 = randMantissa | wide(oneBits);
         {
             const uint32_t f0Value = call.read<uint32_t>(call.reg(28) + 0xffffb808u); // 0x4fa678
-            const uint32_t difference3 = bozo::fsub(ctx, static_cast<uint32_t>(randIn1To2), one);
-            const uint32_t product3 = bozo::fmul(ctx, difference3, f0Value);
+            const uint32_t unitRand = bozo::fsub(ctx, static_cast<uint32_t>(randIn1To2), one);
+            const uint32_t randomAngle = bozo::fmul(ctx, unitRand, f0Value);
             f[0] = f0Value;
-            f[12] = product3;
-            f[20] = product3;
+            f[12] = randomAngle;
+            f[20] = randomAngle;
         }
         call.leave64(v0, randIn1To2);
         call.leave(v1, oneBits);
@@ -3465,17 +3465,17 @@ angle:
     if (call.callGuest(8, kSinf, kSined))
         return;
 sined:
-    product4 = bozo::fmul(ctx, sinAngle, radius);
-    f[0] = product4;
+    vectorX = bozo::fmul(ctx, sinAngle, radius);
+    f[0] = vectorX;
     as<FVector>(fvector)->y = std::bit_cast<float>(static_cast<uint32_t>(f[22]));
     f[12] = f[20];
-    as<FVector>(fvector)->x = std::bit_cast<float>(static_cast<uint32_t>(product4));
+    as<FVector>(fvector)->x = std::bit_cast<float>(static_cast<uint32_t>(vectorX));
     if (call.callGuest(8, kCosf, kCosined))
         return;
 cosined:
-    product5 = bozo::fmul(ctx, f[0], radius);
-    f[0] = product5;
-    as<FVector>(fvector)->z = std::bit_cast<float>(static_cast<uint32_t>(product5));
+    vectorZ = bozo::fmul(ctx, f[0], radius);
+    f[0] = vectorZ;
+    as<FVector>(fvector)->z = std::bit_cast<float>(static_cast<uint32_t>(vectorZ));
     for (const auto &k : kFloats)
         f[k.reg] = call.read<uint32_t>(call.sp() + k.offset);
     call.close64(0x50, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
@@ -3489,7 +3489,7 @@ TMB_RESUMES(0x1dc2a8, 0x1dc2dcu, 0x1dc330u, 0x1dc33cu, 0x1dc364u, 0x1dc378u);
 TMB_ROUTINE(0x1dbef0, "mathfMatrixFromNormal__FPA3_fP8_fvector", calls, none)
 {
     uint32_t eXCEPTION_TABLE_4f6e14;
-    uint32_t quotient2;
+    uint32_t firstRowX;
     enum
     {
         s0 = 16, s1 = 17, ra = 31
@@ -3520,15 +3520,15 @@ TMB_ROUTINE(0x1dbef0, "mathfMatrixFromNormal__FPA3_fP8_fvector", calls, none)
             as<Matrix4>(m)->m12 = std::bit_cast<float>(static_cast<uint32_t>(f0Value2));
             const uint32_t f1Value2 = call.read<uint32_t>(n);
             const uint32_t f0Value3 = call.read<uint32_t>(n + 4);
-            const uint32_t product = bozo::fmul(ctx, f1Value2, f1Value2);
-            const uint32_t product2 = bozo::fmul(ctx, f0Value3, f0Value3);
-            const uint32_t sum = bozo::fadd(ctx, product, product2);
-            const uint32_t root = bozo::fsqrt(ctx, sum);
+            const uint32_t normalXSq = bozo::fmul(ctx, f1Value2, f1Value2);
+            const uint32_t normalYSq = bozo::fmul(ctx, f0Value3, f0Value3);
+            const uint32_t flatLengthSq = bozo::fadd(ctx, normalXSq, normalYSq);
+            const uint32_t root = bozo::fsqrt(ctx, flatLengthSq);
             bozo::fcompare(ctx, bozo::ps2f::eq(root, root));
-            f[0] = product2;
-            f[1] = product;
+            f[0] = normalYSq;
+            f[1] = normalXSq;
             flatLength = root;
-            f[12] = sum;
+            f[12] = flatLengthSq;
         }
         if (!bozo::fcond(ctx))
         {
@@ -3548,22 +3548,22 @@ TMB_ROUTINE(0x1dbef0, "mathfMatrixFromNormal__FPA3_fP8_fvector", calls, none)
     bozo::fcompare(ctx, bozo::ps2f::lt(eXCEPTION_TABLE_4f6e14, flatLength));
     if (bozo::fcond(ctx))
     {
-        quotient2 = bozo::fdiv(ctx, call.read<uint32_t>(n + 4), flatLength);
-        f[1] = quotient2;
-        as<Matrix4>(m)->m00 = std::bit_cast<float>(static_cast<uint32_t>(quotient2));
+        firstRowX = bozo::fdiv(ctx, call.read<uint32_t>(n + 4), flatLength);
+        f[1] = firstRowX;
+        as<Matrix4>(m)->m00 = std::bit_cast<float>(static_cast<uint32_t>(firstRowX));
         f[1] ^= 0x80000000u;
         {
             const uint32_t f0Value4 = call.read<uint32_t>(n) ^ 0x80000000u;
-            const uint32_t quotient = bozo::fdiv(ctx, f0Value4, flatLength);
-            as<Matrix4>(m)->m01 = std::bit_cast<float>(static_cast<uint32_t>(quotient));
+            const uint32_t firstRowY = bozo::fdiv(ctx, f0Value4, flatLength);
+            as<Matrix4>(m)->m01 = std::bit_cast<float>(static_cast<uint32_t>(firstRowY));
             const uint32_t f2Value = call.read<uint32_t>(n + 8);
-            const uint32_t product3 = bozo::fmul(ctx, quotient, f2Value);
-            as<Matrix4>(m)->m20 = std::bit_cast<float>(static_cast<uint32_t>(product3));
+            const uint32_t thirdRowX = bozo::fmul(ctx, firstRowY, f2Value);
+            as<Matrix4>(m)->m20 = std::bit_cast<float>(static_cast<uint32_t>(thirdRowX));
             const uint32_t f2Value2 = call.read<uint32_t>(n + 8);
-            const uint32_t product4 = bozo::fmul(ctx, f[1], f2Value2);
-            as<Matrix4>(m)->m21 = std::bit_cast<float>(static_cast<uint32_t>(product4));
-            f[0] = product3;
-            f[1] = product4;
+            const uint32_t thirdRowY = bozo::fmul(ctx, f[1], f2Value2);
+            as<Matrix4>(m)->m21 = std::bit_cast<float>(static_cast<uint32_t>(thirdRowY));
+            f[0] = thirdRowX;
+            f[1] = thirdRowY;
             f[2] = f2Value2;
         }
     }
@@ -3720,13 +3720,13 @@ TMB_RESUMES(0x1daa30, 0x1daa54u, 0x1daa60u);
 // 2 * atanf(sqrtf(|sp+0x70|^2 / |sp+0x80|^2)) (sqrtf called only when the sqrt is NaN). f20/f21 saved at sp+0x110/0x118.
 TMB_ROUTINE(0x1dab78, "mathfMatricesToRotAxis__FP8_fvectorPA3_fT1", calls, none)
 {
-    uint32_t difference;
+    uint32_t rowDiff;
     uint32_t rowLenSq02;
     uint32_t rowLenSq1;
     uint32_t c1eminus06;
     uint32_t c3_14159;
     uint32_t root;
-    uint32_t sum9;
+    uint32_t rotationAngle;
     uint32_t f1Value;
     enum
     {
@@ -3821,9 +3821,9 @@ component:
         f[1] = call.read<uint32_t>(call.reg(v0));
         call.leave(a0, call.reg(a0) + 4);
         call.leave(v0, call.reg(v0) + 4);
-        difference = bozo::fsub(ctx, f[0], f[1]);
-        f[0] = difference;
-        call.write<uint32_t>(call.reg(v1), difference);
+        rowDiff = bozo::fsub(ctx, f[0], f[1]);
+        f[0] = rowDiff;
+        call.write<uint32_t>(call.reg(v1), rowDiff);
         call.leave(v1, call.reg(v1) + 4);
         if (static_cast<int64_t>(call.reg64(a2)) < 0)
             break;
@@ -3849,20 +3849,20 @@ rowLength:
         call.leave(s1, call.reg(s1) - 0x1);
         {
             const uint32_t f2Value = call.read<uint32_t>(call.reg(v0) + 4);
-            const uint32_t product = bozo::fmul(ctx, f[0], f[0]);
+            const uint32_t diffXSq = bozo::fmul(ctx, f[0], f[0]);
             f1Value = call.read<uint32_t>(call.reg(v0) + 8);
-            const uint32_t product2 = bozo::fmul(ctx, f2Value, f2Value);
-            f[0] = product;
-            f[2] = product2;
+            const uint32_t diffYSq = bozo::fmul(ctx, f2Value, f2Value);
+            f[0] = diffXSq;
+            f[2] = diffYSq;
         }
         call.leave(v0, call.reg(v0) + 0x10);
         {
-            const uint32_t product3 = bozo::fmul(ctx, f1Value, f1Value);
-            const uint32_t sum = bozo::fadd(ctx, f[0], f[2]);
-            const uint32_t sum2 = bozo::fadd(ctx, sum, product3);
-            call.write<uint32_t>(call.reg(v1), sum2);
-            f[0] = sum2;
-            f[1] = product3;
+            const uint32_t diffZSq = bozo::fmul(ctx, f1Value, f1Value);
+            const uint32_t partialDiffSq = bozo::fadd(ctx, f[0], f[2]);
+            const uint32_t rowDiffLengthSq = bozo::fadd(ctx, partialDiffSq, diffZSq);
+            call.write<uint32_t>(call.reg(v1), rowDiffLengthSq);
+            f[0] = rowDiffLengthSq;
+            f[1] = diffZSq;
         }
         call.leave(v1, call.reg(v1) + 4);
         if (static_cast<int64_t>(call.reg64(s1)) < 0)
@@ -3928,9 +3928,9 @@ rowLength:
             const uint32_t otherRowOffset = call.reg(a2) << 4;
             const uint32_t lhs = call.sp() + call.reg(s1);
             const uint32_t rhs = call.sp() + otherRowOffset;
-            const uint64_t result = axisOut.full();
+            const uint64_t axisFull = axisOut.full();
             const uint32_t rowAt = matrixA + call.reg(s1);
-            call.leave64(a0, result);
+            call.leave64(a0, axisFull);
             call.leave(a1, lhs);
             call.leave(a2, rhs);
             currentRow = rowAt;
@@ -3965,29 +3965,29 @@ rowLength:
         {
             const uint32_t projFromMidX2 = as<MathfMatricesToRotAxisFrame>(call.sp())->projFromMidX;
             const uint32_t projFromMidY = as<MathfMatricesToRotAxisFrame>(call.sp())->projFromMidY;
-            const uint32_t product4 = bozo::fmul(ctx, projFromMidX2, projFromMidX2);
+            const uint32_t projFromMidXSq = bozo::fmul(ctx, projFromMidX2, projFromMidX2);
             const uint32_t projFromMidZ = as<MathfMatricesToRotAxisFrame>(call.sp())->projFromMidZ;
-            const uint32_t product5 = bozo::fmul(ctx, projFromMidY, projFromMidY);
+            const uint32_t projFromMidYSq = bozo::fmul(ctx, projFromMidY, projFromMidY);
             const uint32_t toRowX2 = as<MathfMatricesToRotAxisFrame>(call.sp())->toRowX;
-            const uint32_t product6 = bozo::fmul(ctx, projFromMidZ, projFromMidZ);
+            const uint32_t projFromMidZSq = bozo::fmul(ctx, projFromMidZ, projFromMidZ);
             const uint32_t toRowY = as<MathfMatricesToRotAxisFrame>(call.sp())->toRowY;
-            const uint32_t product7 = bozo::fmul(ctx, toRowX2, toRowX2);
+            const uint32_t toRowXSq = bozo::fmul(ctx, toRowX2, toRowX2);
             const uint32_t toRowZ = as<MathfMatricesToRotAxisFrame>(call.sp())->toRowZ;
-            const uint32_t sum3 = bozo::fadd(ctx, product4, product5);
-            const uint32_t product8 = bozo::fmul(ctx, toRowY, toRowY);
-            const uint32_t product9 = bozo::fmul(ctx, toRowZ, toRowZ);
-            const uint32_t sum4 = bozo::fadd(ctx, sum3, product6);
-            const uint32_t sum5 = bozo::fadd(ctx, product7, product8);
-            bozo::fcompare(ctx, bozo::ps2f::lt(sum4, epsilon));
-            const uint32_t sum6 = bozo::fadd(ctx, sum5, product9);
-            f[0] = product8;
-            f[1] = product9;
-            f[2] = sum5;
-            f[3] = product5;
-            f[4] = sum3;
-            f[5] = product6;
-            f[20] = sum4;
-            toRowLengthSq = sum6;
+            const uint32_t projFromMidXYSq = bozo::fadd(ctx, projFromMidXSq, projFromMidYSq);
+            const uint32_t toRowYSq = bozo::fmul(ctx, toRowY, toRowY);
+            const uint32_t toRowZSq = bozo::fmul(ctx, toRowZ, toRowZ);
+            const uint32_t projFromMidLengthSq = bozo::fadd(ctx, projFromMidXYSq, projFromMidZSq);
+            const uint32_t toRowXYSq = bozo::fadd(ctx, toRowXSq, toRowYSq);
+            bozo::fcompare(ctx, bozo::ps2f::lt(projFromMidLengthSq, epsilon));
+            const uint32_t toRowSquaredLength = bozo::fadd(ctx, toRowXYSq, toRowZSq);
+            f[0] = toRowYSq;
+            f[1] = toRowZSq;
+            f[2] = toRowXYSq;
+            f[3] = projFromMidYSq;
+            f[4] = projFromMidXYSq;
+            f[5] = projFromMidZSq;
+            f[20] = projFromMidLengthSq;
+            toRowLengthSq = toRowSquaredLength;
         }
         if (bozo::fcond(ctx))
         {
@@ -4007,20 +4007,20 @@ rowLength:
         {
             const uint32_t sideX2 = as<MathfMatricesToRotAxisFrame>(call.sp())->sideX;
             const uint32_t sideY = as<MathfMatricesToRotAxisFrame>(call.sp())->sideY;
-            const uint32_t product10 = bozo::fmul(ctx, sideX2, sideX2);
+            const uint32_t sideXSq = bozo::fmul(ctx, sideX2, sideX2);
             const uint32_t sideZ = as<MathfMatricesToRotAxisFrame>(call.sp())->sideZ;
-            const uint32_t product11 = bozo::fmul(ctx, sideY, sideY);
+            const uint32_t sideYSq = bozo::fmul(ctx, sideY, sideY);
             const uint32_t c0_99999 = 0x3f7fff58u; // 0.99999f
-            const uint32_t product12 = bozo::fmul(ctx, sideZ, sideZ);
-            const uint32_t sum7 = bozo::fadd(ctx, product10, product11);
-            const uint32_t sum8 = bozo::fadd(ctx, sum7, product12);
-            bozo::fcompare(ctx, bozo::ps2f::lt(sum8, c0_99999));
-            const uint32_t quotient = bozo::fdiv(ctx, toRowLengthSq, f[20]);
-            f[0] = sum8;
-            f[1] = product12;
-            f[2] = product11;
+            const uint32_t sideZSq = bozo::fmul(ctx, sideZ, sideZ);
+            const uint32_t sideXYSq = bozo::fadd(ctx, sideXSq, sideYSq);
+            const uint32_t sideLengthSq = bozo::fadd(ctx, sideXYSq, sideZSq);
+            bozo::fcompare(ctx, bozo::ps2f::lt(sideLengthSq, c0_99999));
+            const uint32_t lengthRatioSq = bozo::fdiv(ctx, toRowLengthSq, f[20]);
+            f[0] = sideLengthSq;
+            f[1] = sideZSq;
+            f[2] = sideYSq;
             f[3] = c0_99999;
-            f[12] = quotient;
+            f[12] = lengthRatioSq;
         }
         if (bozo::fcond(ctx))
         {
@@ -4045,9 +4045,9 @@ rowLength:
         f[12] = ratioRoot;
         if (call.callGuest(8, kAtanf, kAngleDone)) return;
     angleDone:
-        sum9 = bozo::fadd(ctx, halfAngle, halfAngle);
-        f[0] = sum9;
-        as<FVector>(fvector)->w = std::bit_cast<float>(static_cast<uint32_t>(sum9));
+        rotationAngle = bozo::fadd(ctx, halfAngle, halfAngle);
+        f[0] = rotationAngle;
+        as<FVector>(fvector)->w = std::bit_cast<float>(static_cast<uint32_t>(rotationAngle));
     }
 done:
     call.leave64(ra, as<MathfMatricesToRotAxisFrame>(call.sp())->savedRa);
@@ -4074,10 +4074,10 @@ TMB_RESUMES(0x1dab78, 0x1dabb8u, 0x1dabd0u, 0x1dac10u, 0x1dad00u, 0x1dad0cu, 0x1
 // Every product and quotient in the original order; f20..f31 saved at sp+0xe0..0x138 (f16 kept at sp+0x80).
 TMB_ROUTINE(0x1db678, "mathfViewScreenMatrix__FPA3_fT0T0fffffffffff", calls, none)
 {
-    uint32_t product7;
-    uint32_t product8;
-    uint32_t sum6;
-    uint32_t sum7;
+    uint32_t near1024;
+    uint32_t farNearZRange;
+    uint32_t farMinusNear;
+    uint32_t depthOffsetNumer;
     uint32_t cy;
     uint32_t argFar;
     uint32_t c1024;
@@ -4138,43 +4138,43 @@ TMB_ROUTINE(0x1db678, "mathfViewScreenMatrix__FPA3_fT0T0fffffffffff", calls, non
             as<MathfViewScreenMatrixFrame>(call.sp())->savedF20 = f[20];
             f20Value = argNear;
             as<MathfViewScreenMatrixFrame>(call.sp())->savedF25 = f[25];
-            const uint32_t product = bozo::fmul(ctx, argFar, f20Value);
-            const uint32_t product2 = bozo::fmul(ctx, f22Value, f20Value);
-            const uint32_t product3 = bozo::fmul(ctx, argZMin, argFar);
+            const uint32_t farNear = bozo::fmul(ctx, argFar, f20Value);
+            const uint32_t negZMaxNear = bozo::fmul(ctx, f22Value, f20Value);
+            const uint32_t zMinFar = bozo::fmul(ctx, argZMin, argFar);
             as<MathfViewScreenMatrixFrame>(call.sp())->savedF27 = f[27];
-            const uint32_t sum = bozo::fadd(ctx, f21Value, argZMax);
+            const uint32_t zRange = bozo::fadd(ctx, f21Value, argZMax);
             f27Value = argScrZ;
             f0Value = f20Value ^ 0x80000000;
-            f[17] = product3;
+            f[17] = zMinFar;
             f[20] = f20Value;
-            f[21] = sum;
-            f[22] = product2;
+            f[21] = zRange;
+            f[22] = negZMaxNear;
             farClip = argFar;
-            f[25] = product;
+            f[25] = farNear;
             scrz = f27Value;
         }
         const uint32_t matrix3 = call.sp() + offsetof(MathfViewScreenMatrixFrame, screenScrz0);
-        product7 = bozo::fmul(ctx, f20Value, c1024);
-        f[1] = product7;
+        near1024 = bozo::fmul(ctx, f20Value, c1024);
+        f[1] = near1024;
         const uint64_t view = call.reg64(a0);
-        product8 = bozo::fmul(ctx, f[25], f[21]);
-        sum6 = bozo::fadd(ctx, f0Value, argFar);
-        f[0] = sum6;
-        sum7 = bozo::fadd(ctx, f[22], f[17]);
+        farNearZRange = bozo::fmul(ctx, f[25], f[21]);
+        farMinusNear = bozo::fadd(ctx, f0Value, argFar);
+        f[0] = farMinusNear;
+        depthOffsetNumer = bozo::fadd(ctx, f[22], f[17]);
         as<MathfViewScreenMatrixFrame>(call.sp())->savedF31 = f[31];
         as<MathfViewScreenMatrixFrame>(call.sp())->savedF30 = f[30];
         const uint64_t proj = call.reg64(a1);
         as<MathfViewScreenMatrixFrame>(call.sp())->savedF29 = f[29];
         const uint64_t clip = call.reg64(a2);
         as<MathfViewScreenMatrixFrame>(call.sp())->savedF28 = f[28];
-        f[31] = bozo::fdiv(ctx, product7, f27Value);
+        f[31] = bozo::fdiv(ctx, near1024, f27Value);
         as<MathfViewScreenMatrixFrame>(call.sp())->savedF23 = f[23];
         f[29] = argAx;
         f[30] = argAy;
         f[28] = argCx;
-        f[21] = bozo::fdiv(ctx, product8, sum6);
+        f[21] = bozo::fdiv(ctx, farNearZRange, farMinusNear);
         as<MathfViewScreenMatrixFrame>(call.sp())->savedF26 = f[26];
-        f[22] = bozo::fdiv(ctx, sum7, sum6);
+        f[22] = bozo::fdiv(ctx, depthOffsetNumer, farMinusNear);
         as<MathfViewScreenMatrixFrame>(call.sp())->cy = argCy;
         f[23] = as<MathfViewScreenMatrixFrame>(call.sp())->argY;
         f[26] = bozo::fadd(ctx, f20Value, f20Value);
@@ -4219,38 +4219,38 @@ viewDone:
 projectionUnit:
     {
         {
-            const uint32_t difference = bozo::fsub(ctx, farClip, f[20]);
-            const uint32_t sum2 = bozo::fadd(ctx, farClip, f[20]);
-            const uint32_t product4 = bozo::fmul(ctx, f[25], 0xc0000000u);
+            const uint32_t depthSpan = bozo::fsub(ctx, farClip, f[20]);
+            const uint32_t farPlusNear = bozo::fadd(ctx, farClip, f[20]);
+            const uint32_t negTwoFarNear = bozo::fmul(ctx, f[25], 0xc0000000u);
             element<&GameData::viewClipMats>(projMatrix + 0x3c) = 0;
             element<&GameData::viewClipMats>(projMatrix + 0x38) = 0x3f800000u;
-            const uint32_t sum3 = bozo::fadd(ctx, f[31], f[31]);
-            const uint32_t quotient = bozo::fdiv(ctx, sum2, difference);
-            f[0] = sum3;
-            f[1] = difference;
+            const uint32_t projWidth = bozo::fadd(ctx, f[31], f[31]);
+            const uint32_t projZScale = bozo::fdiv(ctx, farPlusNear, depthSpan);
+            f[0] = projWidth;
+            f[1] = depthSpan;
             f[2] = 0x3f800000u;
-            f[24] = quotient;
-            f[25] = product4;
+            f[24] = projZScale;
+            f[25] = negTwoFarNear;
         }
         const uint64_t matrix2 = clipOut.full();
         {
-            const uint32_t quotient2 = bozo::fdiv(ctx, f[25], f[1]);
+            const uint32_t projZOffset = bozo::fdiv(ctx, f[25], f[1]);
             const uint32_t argX = as<MathfViewScreenMatrixFrame>(call.sp())->argX;
-            const uint32_t product5 = bozo::fmul(ctx, f[20], f[23]);
-            const uint32_t quotient3 = bozo::fdiv(ctx, f[26], f[0]);
-            const uint32_t product6 = bozo::fmul(ctx, f[20], argX);
-            const uint32_t quotient4 = bozo::fdiv(ctx, product5, scrz);
+            const uint32_t nearY = bozo::fmul(ctx, f[20], f[23]);
+            const uint32_t projXYScale = bozo::fdiv(ctx, f[26], f[0]);
+            const uint32_t nearX = bozo::fmul(ctx, f[20], argX);
+            const uint32_t clipHalfHeight = bozo::fdiv(ctx, nearY, scrz);
             element<&GameData::viewClipMats>(projMatrix + 0x28) = f[24];
-            const uint32_t quotient5 = bozo::fdiv(ctx, product6, scrz);
-            element<&GameData::viewClipMats>(projMatrix + 0x2c) = quotient2;
-            element<&GameData::viewClipMats>(projMatrix + 0x14) = quotient3;
-            element<&GameData::viewClipMats>(projMatrix) = quotient3;
-            f[0] = quotient3;
+            const uint32_t clipHalfWidth = bozo::fdiv(ctx, nearX, scrz);
+            element<&GameData::viewClipMats>(projMatrix + 0x2c) = projZOffset;
+            element<&GameData::viewClipMats>(projMatrix + 0x14) = projXYScale;
+            element<&GameData::viewClipMats>(projMatrix) = projXYScale;
+            f[0] = projXYScale;
             f[1] = argX;
-            f[20] = product6;
-            f[23] = quotient4;
-            f[25] = quotient2;
-            f[31] = quotient5;
+            f[20] = nearX;
+            f[23] = clipHalfHeight;
+            f[25] = projZOffset;
+            f[31] = clipHalfWidth;
         }
         call.leave(at, 0x3f800000);
         if (call.callGuest(8, kMathfUnitMatrix, kClipUnit, {argIn64(a0, matrix2)})) return;
@@ -4258,17 +4258,17 @@ projectionUnit:
 clipUnit:
     {
         {
-            const uint32_t sum4 = bozo::fadd(ctx, f[23], f[23]);
-            const uint32_t sum5 = bozo::fadd(ctx, f[31], f[31]);
+            const uint32_t clipHeight = bozo::fadd(ctx, f[23], f[23]);
+            const uint32_t clipWidth = bozo::fadd(ctx, f[31], f[31]);
             element<&GameData::viewFovMats>(clipMatrix + 0x28) = f[24];
             element<&GameData::viewFovMats>(clipMatrix + 0x2c) = f[25];
             element<&GameData::viewFovMats>(clipMatrix + 0x38) = 0x3f800000u;
-            const uint32_t quotient6 = bozo::fdiv(ctx, f[26], sum5);
+            const uint32_t clipXScale = bozo::fdiv(ctx, f[26], clipWidth);
             element<&GameData::viewFovMats>(clipMatrix + 0x3c) = 0;
-            const uint32_t quotient7 = bozo::fdiv(ctx, f[26], sum4);
-            f[0] = quotient6;
+            const uint32_t clipYScale = bozo::fdiv(ctx, f[26], clipHeight);
+            f[0] = clipXScale;
             f[2] = 0x3f800000u;
-            f[26] = quotient7;
+            f[26] = clipYScale;
         }
         const uint64_t savedRa = as<MathfViewScreenMatrixFrame>(call.sp())->savedRa;
         const uint64_t savedS3 = as<MathfViewScreenMatrixFrame>(call.sp())->savedS3;
@@ -4547,10 +4547,10 @@ row0Crossed:
         const uint32_t f2Value2 = f2Value & 0x7FFFFFFFu;
         const uint32_t c0_96 = 0x3f75c28fu; // 0.96f
         const uint32_t f1Value2 = f1Value & 0x7FFFFFFFu;
-        const uint32_t sum = bozo::fadd(ctx, f0Value2, f2Value2);
-        const uint32_t sum2 = bozo::fadd(ctx, sum, f1Value2);
-        bozo::fcompare(ctx, bozo::ps2f::lt(sum2, c0_96));
-        f[0] = sum2;
+        const uint32_t partialAbsSum = bozo::fadd(ctx, f0Value2, f2Value2);
+        const uint32_t absComponentSum = bozo::fadd(ctx, partialAbsSum, f1Value2);
+        bozo::fcompare(ctx, bozo::ps2f::lt(absComponentSum, c0_96));
+        f[0] = absComponentSum;
         f[1] = f1Value2;
         f[2] = f2Value2;
         f[3] = c0_96;

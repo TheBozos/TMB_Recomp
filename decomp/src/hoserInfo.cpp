@@ -43,33 +43,33 @@ TMB_ROUTINE(0x1d6070, "hoserNextBookmark__FP9HoserInfo", leaf, v0)
     // type: a0 HoserInfo
     // type: arg0 HoserInfo
     const uint64_t arg64_0 = call.arg64(0);
-    const int32_t value = std::bit_cast<int32_t>(as<HoserInfo>(hoserInfo)->currentBookmark);
-    const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, value, 0x60u));
-    const int32_t value2 = call.read<int32_t>((product + hoserInfo) + 0x84u);
-    sdata->nextBookmark = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value2)));
-    if (static_cast<int32_t>(value2) == -1)
+    const int32_t curBookmark = std::bit_cast<int32_t>(as<HoserInfo>(hoserInfo)->currentBookmark);
+    const uint32_t bookmarkOffset = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, curBookmark, 0x60u));
+    const int32_t nextMark = call.read<int32_t>((bookmarkOffset + hoserInfo) + 0x84u);
+    sdata->nextBookmark = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(nextMark)));
+    if (static_cast<int32_t>(nextMark) == -1)
     {
         const int32_t nextBookmark = std::bit_cast<int32_t>(sdata->nextBookmark);
         call.ret(nextBookmark);
 
         // The registers the original leaves.
-        call.leave(3, (product + arg0)); // v1
+        call.leave(3, (bookmarkOffset + arg0)); // v1
         call.leave(4, sym::o_heap_size.address); // a0
         call.leave64(5, arg64_0); // a1
-        call.leave(6, product); // a2
+        call.leave(6, bookmarkOffset); // a2
     }
     else
     {
         // type: a0 HoserInfo
-        as<HoserInfo>(call.arg(0))->currentBookmark = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value2)));
+        as<HoserInfo>(call.arg(0))->currentBookmark = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(nextMark)));
         const int32_t nextBookmark = std::bit_cast<int32_t>(sdata->nextBookmark);
         call.ret(nextBookmark);
 
         // The registers the original leaves.
-        call.leave(3, (product + arg0)); // v1
+        call.leave(3, (bookmarkOffset + arg0)); // v1
         call.leave(4, sym::o_heap_size.address); // a0
         call.leave64(5, arg64_0); // a1
-        call.leave(6, product); // a2
+        call.leave(6, bookmarkOffset); // a2
     }
 }
 
@@ -81,33 +81,33 @@ TMB_ROUTINE(0x1d60a0, "hoserPrevBookmark__FP9HoserInfo", leaf, v0)
     // type: a0 HoserInfo
     // type: arg0 HoserInfo
     const uint64_t arg64_0 = call.arg64(0);
-    const int32_t value = std::bit_cast<int32_t>(as<HoserInfo>(hoserInfo)->currentBookmark);
-    const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, value, 0x60u));
-    const int32_t value2 = call.read<int32_t>((product + hoserInfo) + 0x88u);
-    sdata->prevBookmark = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value2)));
-    if (static_cast<int32_t>(value2) == -1)
+    const int32_t curBookmark = std::bit_cast<int32_t>(as<HoserInfo>(hoserInfo)->currentBookmark);
+    const uint32_t bookmarkOffset = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, curBookmark, 0x60u));
+    const int32_t prevMark = call.read<int32_t>((bookmarkOffset + hoserInfo) + 0x88u);
+    sdata->prevBookmark = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(prevMark)));
+    if (static_cast<int32_t>(prevMark) == -1)
     {
         const int32_t prevBookmark = std::bit_cast<int32_t>(sdata->prevBookmark);
         call.ret(prevBookmark);
 
         // The registers the original leaves.
-        call.leave(3, (product + arg0)); // v1
+        call.leave(3, (bookmarkOffset + arg0)); // v1
         call.leave(4, sym::o_heap_size.address); // a0
         call.leave64(5, arg64_0); // a1
-        call.leave(6, product); // a2
+        call.leave(6, bookmarkOffset); // a2
     }
     else
     {
         // type: a0 HoserInfo
-        as<HoserInfo>(call.arg(0))->currentBookmark = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value2)));
+        as<HoserInfo>(call.arg(0))->currentBookmark = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(prevMark)));
         const int32_t prevBookmark = std::bit_cast<int32_t>(sdata->prevBookmark);
         call.ret(prevBookmark);
 
         // The registers the original leaves.
-        call.leave(3, (product + arg0)); // v1
+        call.leave(3, (bookmarkOffset + arg0)); // v1
         call.leave(4, sym::o_heap_size.address); // a0
         call.leave64(5, arg64_0); // a1
-        call.leave(6, product); // a2
+        call.leave(6, bookmarkOffset); // a2
     }
 }
 // int hoserFindFreeBookmark(HoserInfo *info): the index of the first free bookmark (its first word -1; 50 of them,

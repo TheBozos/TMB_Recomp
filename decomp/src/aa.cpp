@@ -79,10 +79,10 @@ TMB_ROUTINE(0x1bd2b0, "setAlpha__12MotionBlurAAfi", leaf, none)
     call.leave(a0, fb0);
     ctx->fu[0] = bozo::ps2f::toInt(ctx->fu[12]);
     const int64_t fix = static_cast<int16_t>(ctx->fu[0]);
-    const uint64_t word = (static_cast<uint64_t>(fix) << 32) | kSelectors;
-    call.leave64(v0, word);
-    as<MotionBlurPacket>(fb0)->alpha = word;
-    as<MotionBlurPacket>(fb1)->alpha = word;
+    const uint64_t alphaRegister = (static_cast<uint64_t>(fix) << 32) | kSelectors;
+    call.leave64(v0, alphaRegister);
+    as<MotionBlurPacket>(fb0)->alpha = alphaRegister;
+    as<MotionBlurPacket>(fb1)->alpha = alphaRegister;
 }
 TMB_WAITS(0x1bd2b0);
 // void MotionBlurAA::setEnlarge(float percent, int buffer): enlarges the blur copy by percent (128 * percent / 100
@@ -91,8 +91,8 @@ TMB_WAITS(0x1bd2b0);
 // fb1 without the 8 on +0xb4) and the far corners (+0xd0/+0xd4: 16 * (size +4/+6 + offset), plus 8, less it).
 TMB_ROUTINE(0x1bd330, "setEnlarge__12MotionBlurAAfi", calls, none)
 {
-    uint32_t quotient;
-    uint32_t asInt;
+    uint32_t enlargePixels;
+    uint32_t enlargePixelsInt;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, s2 = 18, sp = 29, ra = 31
@@ -139,8 +139,8 @@ TMB_ROUTINE(0x1bd330, "setEnlarge__12MotionBlurAAfi", calls, none)
     motionBlurPacket = packetOffset;
     {
         {
-            quotient = bozo::fdiv(ctx, enlargement, 0x42c80000u);
-            enlargement = quotient;
+            enlargePixels = bozo::fdiv(ctx, enlargement, 0x42c80000u);
+            enlargement = enlargePixels;
             // fb1Packet;
             const uint32_t fb0PacketBase = 0x500000u - 0x1660;
             // fb0Packet;
@@ -148,9 +148,9 @@ TMB_ROUTINE(0x1bd330, "setEnlarge__12MotionBlurAAfi", calls, none)
             as<MotionBlurAASetEnlargeFrame>(call.sp())->savedRa = call.reg64(ra);
             const uint32_t fb1PacketAt = motionBlurPacket + sym::fb1Packet.address;
             const uint32_t fb0PacketAt = motionBlurPacket + fb0PacketBase;
-            asInt = bozo::ps2f::toInt(quotient);
-            f[0] = asInt;
-            const uint32_t enlargeInt = asInt;
+            enlargePixelsInt = bozo::ps2f::toInt(enlargePixels);
+            f[0] = enlargePixelsInt;
+            const uint32_t enlargeInt = enlargePixelsInt;
             const uint32_t enlargeHigh = enlargeInt << 16;
             const uint32_t enlargeShort = static_cast<uint32_t>(static_cast<int32_t>(enlargeHigh) >> 16);
             motionBlurPacket = fb0PacketAt;
@@ -657,9 +657,9 @@ haveDef:
     }
     as<Fb1Packet>(fb1Cursor)->uv0V = uv0V;
     {
-        const uint32_t word = std::bit_cast<uint32_t>(as<ViewDefRec>(viewDef + 0x18)->word);
+        const uint32_t viewOffsetX = std::bit_cast<uint32_t>(as<ViewDefRec>(viewDef + 0x18)->word);
         const uint32_t width = as<ViewportDef>(viewDef)->width;
-        const uint32_t xFixed = word << 4;
+        const uint32_t xFixed = viewOffsetX << 4;
         const uint32_t widthHalf = width << 3;
         xyz0X = xFixed - widthHalf;
         call.leave(v1, widthHalf);
@@ -668,9 +668,9 @@ haveDef:
     call.write<uint32_t>(fb0Cursor + 0xc0, xyz0X);
     as<Fb1Packet>(fb1Cursor)->xyz0X = xyz0X;
     {
-        const uint32_t word2 = std::bit_cast<uint32_t>(as<ViewDefRec>(viewDef + 0x1c)->word);
+        const uint32_t viewOffsetY = std::bit_cast<uint32_t>(as<ViewDefRec>(viewDef + 0x1c)->word);
         const uint32_t highHalf3 = as<ViewDefRec>(viewDef + 0x4)->highHalf;
-        const uint32_t word2Fixed = word2 << 4;
+        const uint32_t word2Fixed = viewOffsetY << 4;
         const uint32_t highHalf3Half = highHalf3 << 3;
         const uint32_t xyz0Y = word2Fixed - highHalf3Half;
         as<Fb1Packet>(fb1PacketEnd - 0xc0)->xyz0Y = xyz0Y;
@@ -729,9 +729,9 @@ haveDef:
     }
     as<Fb1Packet>(fb1Cursor)->uv1V = uv1V;
     {
-        const uint32_t word3 = std::bit_cast<uint32_t>(as<ViewDefRec>(viewDef + 0x18)->word);
+        const uint32_t viewOffsetX2 = std::bit_cast<uint32_t>(as<ViewDefRec>(viewDef + 0x18)->word);
         const uint32_t width2 = as<ViewportDef>(viewDef)->width;
-        const uint32_t word3Fixed = word3 << 4;
+        const uint32_t word3Fixed = viewOffsetX2 << 4;
         const uint32_t width2Half = width2 << 3;
         xyz1X = word3Fixed + width2Half;
         call.leave(v1, width2Half);
@@ -741,10 +741,10 @@ haveDef:
     as<Fb1Packet>(fb1Cursor)->xyz1X = xyz1X;
     {
         const uint32_t highHalf11 = as<ViewDefRec>(viewDef + 0x4)->highHalf;
-        const uint32_t word4 = std::bit_cast<uint32_t>(as<ViewDefRec>(viewDef + 0x1c)->word);
+        const uint32_t viewOffsetY2 = std::bit_cast<uint32_t>(as<ViewDefRec>(viewDef + 0x1c)->word);
         as<MotionBlurPacket>(fb0PacketEnd - 0xe0)->xyz1Z = 0x2710u;
         const uint32_t highHalf11Half = highHalf11 << 3;
-        const uint32_t word4Fixed = word4 << 4;
+        const uint32_t word4Fixed = viewOffsetY2 << 4;
         as<Fb1Packet>(call.reg(t2) - 0xe0)->xyz1Z = 0x2710u;
         const uint32_t xyz1Y = word4Fixed + highHalf11Half;
         as<MotionBlurPacket>(fb0PacketEnd - 0xe0)->xyz1Y = xyz1Y;

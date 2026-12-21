@@ -46,72 +46,72 @@ TMB_ROUTINE(0x12e300, "addNode__12FreewayTrainiP9_hierhead", leaf, v0)
     // type: a2 hierhead
     if (call.arg64(1) != 10309)
     {
-        const int32_t value = std::bit_cast<int32_t>(as<hierhead>(call.arg(2))->word);
+        const int32_t nodeWord = std::bit_cast<int32_t>(as<hierhead>(call.arg(2))->word);
         if (call.arg64(1) != 10310)
         {
-            const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, ((static_cast<uint32_t>(value) >> 7) & 0x7ffu), 0x60u));
-            call.write<int32_t>((product + freewayTrain) + 0x5cu, static_cast<int32_t>(call.arg(2)));
-            call.ret((product + call.arg(0)));
+            const uint32_t slotOffset = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, ((static_cast<uint32_t>(nodeWord) >> 7) & 0x7ffu), 0x60u));
+            call.write<int32_t>((slotOffset + freewayTrain) + 0x5cu, static_cast<int32_t>(call.arg(2)));
+            call.ret((slotOffset + call.arg(0)));
 
             // The registers the original leaves.
             call.leave(3, 0x60u); // v1
-            call.leave(5, product); // a1
+            call.leave(5, slotOffset); // a1
         }
         else
         {
-            if (static_cast<int32_t>((value & 0x3ff80u)) != 256)
+            if (static_cast<int32_t>((nodeWord & 0x3ff80u)) != 256)
             {
-                const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, ((static_cast<uint32_t>(value) >> 7) & 0x7ffu), 0x60u));
-                call.write<int32_t>((product + call.arg(0)) + 0x5cu, static_cast<int32_t>(call.arg(2)));
-                call.ret((product + call.arg(0)));
+                const uint32_t slotOffset = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, ((static_cast<uint32_t>(nodeWord) >> 7) & 0x7ffu), 0x60u));
+                call.write<int32_t>((slotOffset + call.arg(0)) + 0x5cu, static_cast<int32_t>(call.arg(2)));
+                call.ret((slotOffset + call.arg(0)));
 
                 // The registers the original leaves.
                 call.leave(3, 0x60u); // v1
-                call.leave(5, product); // a1
+                call.leave(5, slotOffset); // a1
             }
             else
             {
                 const int32_t game = std::bit_cast<int32_t>(sdata->game);
                 fieldAt<&TheGame::trainNode10310>(game + 0x1b3ba8) = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(2))));
                 // type: a2 hierhead
-                const int32_t value2 = std::bit_cast<int32_t>(as<hierhead>(call.arg(2))->word);
-                const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, ((static_cast<uint32_t>(value2) >> 7) & 0x7ffu), 0x60u));
-                call.write<int32_t>((product + call.arg(0)) + 0x5cu, static_cast<int32_t>(call.arg(2)));
-                call.ret((product + call.arg(0)));
+                const int32_t nodeWord2 = std::bit_cast<int32_t>(as<hierhead>(call.arg(2))->word);
+                const uint32_t slotOffset = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, ((static_cast<uint32_t>(nodeWord2) >> 7) & 0x7ffu), 0x60u));
+                call.write<int32_t>((slotOffset + call.arg(0)) + 0x5cu, static_cast<int32_t>(call.arg(2)));
+                call.ret((slotOffset + call.arg(0)));
 
                 // The registers the original leaves.
                 call.leave(3, 0x60u); // v1
-                call.leave(5, product); // a1
+                call.leave(5, slotOffset); // a1
             }
         }
     }
     else
     {
         // type: a2 hierhead
-        const int32_t value = std::bit_cast<int32_t>(as<hierhead>(call.arg(2))->word);
-        if (static_cast<int32_t>((value & 0x3ff80u)) != 256)
+        const int32_t nodeWord = std::bit_cast<int32_t>(as<hierhead>(call.arg(2))->word);
+        if (static_cast<int32_t>((nodeWord & 0x3ff80u)) != 256)
         {
-            const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, ((static_cast<uint32_t>(value) >> 7) & 0x7ffu), 0x60u));
-            call.write<int32_t>((product + call.arg(0)) + 0x5cu, static_cast<int32_t>(call.arg(2)));
-            call.ret((product + call.arg(0)));
+            const uint32_t slotOffset = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, ((static_cast<uint32_t>(nodeWord) >> 7) & 0x7ffu), 0x60u));
+            call.write<int32_t>((slotOffset + call.arg(0)) + 0x5cu, static_cast<int32_t>(call.arg(2)));
+            call.ret((slotOffset + call.arg(0)));
 
             // The registers the original leaves.
             call.leave(3, 0x60u); // v1
-            call.leave(5, product); // a1
+            call.leave(5, slotOffset); // a1
         }
         else
         {
             const int32_t game = std::bit_cast<int32_t>(sdata->game);
             fieldAt<&TheGame::trainNode10309>(game + 0x1b3ba0) = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(2))));
             // type: a2 hierhead
-            const int32_t value2 = std::bit_cast<int32_t>(as<hierhead>(call.arg(2))->word);
-            const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, ((static_cast<uint32_t>(value2) >> 7) & 0x7ffu), 0x60u));
-            call.write<int32_t>((product + call.arg(0)) + 0x5cu, static_cast<int32_t>(call.arg(2)));
-            call.ret((product + call.arg(0)));
+            const int32_t nodeWord2 = std::bit_cast<int32_t>(as<hierhead>(call.arg(2))->word);
+            const uint32_t slotOffset = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, ((static_cast<uint32_t>(nodeWord2) >> 7) & 0x7ffu), 0x60u));
+            call.write<int32_t>((slotOffset + call.arg(0)) + 0x5cu, static_cast<int32_t>(call.arg(2)));
+            call.ret((slotOffset + call.arg(0)));
 
             // The registers the original leaves.
             call.leave(3, 0x60u); // v1
-            call.leave(5, product); // a1
+            call.leave(5, slotOffset); // a1
         }
     }
 }
@@ -944,9 +944,9 @@ afterMathfScaleVector:
     {
         const uint32_t hier = as<FreewayTrainCar>(freewayTrainCarSaved)->hier;
         const uint64_t lhs = stepVec.full();
-        const uint64_t sum5 = carOffset.full();
+        const uint64_t offsetOut = carOffset.full();
         const uint32_t hierPlus16 = hier + 0x10;
-        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1, {argIn64(a0, sum5), argIn64(a1, lhs), argIn(a2, hierPlus16)})) return;
+        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1, {argIn64(a0, offsetOut), argIn64(a1, lhs), argIn(a2, hierPlus16)})) return;
     }
 afterMathfAddVector1:
     {
@@ -971,11 +971,11 @@ afterMathfAddVector2:
             const uint32_t spinX = as<FreewayTrainCar>(freewayTrainCarSaved)->spinX;
             as<FreewayTrainCar>(freewayTrainCarSaved)->velocityZ = velocityZ2;
             const uint32_t spinZ = as<FreewayTrainCar>(freewayTrainCarSaved)->spinZ;
-            const uint32_t sum = bozo::fadd(ctx, rotX, spinX);
+            const uint32_t newRotX = bozo::fadd(ctx, rotX, spinX);
             g_zAccel2 = element<&GameData::g_zAccel>(zAccelAt);
-            const uint32_t sum2 = bozo::fadd(ctx, rotZ, spinZ);
-            f[0] = sum;
-            f[1] = sum2;
+            const uint32_t newRotZ = bozo::fadd(ctx, rotZ, spinZ);
+            f[0] = newRotX;
+            f[1] = newRotZ;
             f[2] = spinX;
             f[3] = spinZ;
             f[4] = g_zAccel2;
@@ -994,11 +994,11 @@ afterMathfAddVector2:
 afterMathfRotMatrixPRH:
     {
         const uint32_t node3 = as<FreewayTrainCar>(freewayTrainCarSaved)->node;
-        const uint64_t product = call.reg64(sp);
+        const uint64_t matrixOut = call.reg64(sp);
         const uint32_t hier4 = as<FreewayTrainCar>(freewayTrainCarSaved)->hier;
         const uint32_t node3Plus64 = node3 + 0x40;
         const uint32_t hier4Plus32 = hier4 + 0x20;
-        if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix1, {argIn64(a0, product), argIn(a1, node3Plus64), argIn(a2, hier4Plus32)})) return;
+        if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix1, {argIn64(a0, matrixOut), argIn(a1, node3Plus64), argIn(a2, hier4Plus32)})) return;
     }
 afterMathfMulMatrix1:
     {
@@ -1055,9 +1055,9 @@ afterMathfRandf1:
             {
                 const uint32_t g_zVel2 = element<&GameData::g_zVel>(zVelAt);
                 const uint32_t f12Value = c0_1;
-                const uint32_t sum3 = bozo::fadd(ctx, velocityZ4, g_zVel2);
-                as<FreewayTrainCar>(freewayTrainCarSaved)->velocityZ = sum3;
-                f[0] = sum3;
+                const uint32_t newVelocityZ = bozo::fadd(ctx, velocityZ4, g_zVel2);
+                as<FreewayTrainCar>(freewayTrainCarSaved)->velocityZ = newVelocityZ;
+                f[0] = newVelocityZ;
                 f[1] = g_zVel2;
                 f[12] = f12Value;
                 f[13] = 0x3f800000u;
@@ -1073,9 +1073,9 @@ afterMathfRandf1:
             const uint32_t velocityX = as<FreewayTrainCar>(freewayTrainCarSaved)->velocityX;
             const uint32_t f12Value2 = f[21];
             const uint32_t f13Value = f[20];
-            const uint32_t sum4 = bozo::fadd(ctx, velocityX, f[0]);
-            as<FreewayTrainCar>(freewayTrainCarSaved)->velocityX = sum4;
-            f[1] = sum4;
+            const uint32_t newVelocityX = bozo::fadd(ctx, velocityX, f[0]);
+            as<FreewayTrainCar>(freewayTrainCarSaved)->velocityX = newVelocityX;
+            f[1] = newVelocityX;
             f[12] = f12Value2;
             f[13] = f13Value;
         }

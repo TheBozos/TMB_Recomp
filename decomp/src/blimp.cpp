@@ -373,14 +373,14 @@ afterAdd:
         const uint32_t epNode = as<HierCsPool>(cs5)->epNode;
         const uint32_t idBits = static_cast<uint32_t>(nodeId) << 7;
         const uint32_t game = sdata->game;
-        const uint32_t word = as<hierhead>(epNode)->word;
-        const uint64_t wordCleared = wide(word) & 0xfffffffffffc007full;
-        const uint64_t word2 = wordCleared | wide(idBits);
-        as<hierhead>(epNode)->word = static_cast<uint32_t>(word2);
+        const uint32_t hierWord = as<hierhead>(epNode)->word;
+        const uint64_t wordCleared = wide(hierWord) & 0xfffffffffffc007full;
+        const uint64_t idWord = wordCleared | wide(idBits);
+        as<hierhead>(epNode)->word = static_cast<uint32_t>(idWord);
         const uint32_t cs6 = as<Blimp>(blimpSaved)->cs;
         const uint32_t cs6Plus16 = cs6 + 0x10;
         call.leave(v0, idBits);
-        call.leave64(v1, word2);
+        call.leave64(v1, idWord);
         if (call.callGuest(8, kRegisterFodderLock, kAfterRegisterFodderLock, {argIn(a0, game), argIn(a1, cs6Plus16), argIn(a2, epNode)})) return;
     }
 afterRegisterFodderLock:
@@ -565,9 +565,9 @@ afterBoundFAngle1:
             const uint32_t targetHeading2 = as<BlimpUpdateBlimpFrame>(call.sp())->targetHeading;
              // type: hierCsPool2 HierCsPool
             const uint32_t yaw = as<HierCsPool>(hierCsPool2)->yaw;
-            const uint32_t difference = bozo::fsub(ctx, targetHeading2, yaw);
-            as<BlimpUpdateBlimpFrame>(call.sp())->headingDelta = difference;
-            f[0] = difference;
+            const uint32_t headingTurn = bozo::fsub(ctx, targetHeading2, yaw);
+            as<BlimpUpdateBlimpFrame>(call.sp())->headingDelta = headingTurn;
+            f[0] = headingTurn;
             f[1] = yaw;
         }
         call.leave(v0, hierCsPool2);
@@ -596,9 +596,9 @@ afterBoundFAngle2:
             call.write<uint32_t>(self + 0x18, easedTurnRate);
              // type: a0 HierCsPool
             const uint32_t yaw2 = as<HierCsPool>(blimpCs)->yaw;
-            const uint32_t difference2 = bozo::fsub(ctx, yaw2, easedTurnRate);
-            as<HierCsPool>(blimpCs)->yaw = difference2;
-            f[1] = difference2;
+            const uint32_t newYaw = bozo::fsub(ctx, yaw2, easedTurnRate);
+            as<HierCsPool>(blimpCs)->yaw = newYaw;
+            f[1] = newYaw;
         }
         goto boundAngle;
     }
@@ -871,10 +871,10 @@ afterHdHatTest:
              // type: a0 HierCsPool
             const uint32_t pitch = as<HierCsPool>(cs12)->pitch;
             c0_349066 = 0x3eb2b8c3u; // 0.349066f
-            const uint32_t sum = bozo::fadd(ctx, pitch, c0_002);
-            bozo::fcompare(ctx, bozo::ps2f::lt(c0_349066, sum));
-            as<HierCsPool>(cs12)->pitch = sum;
-            f[0] = sum;
+            const uint32_t newPitch = bozo::fadd(ctx, pitch, c0_002);
+            bozo::fcompare(ctx, bozo::ps2f::lt(c0_349066, newPitch));
+            as<HierCsPool>(cs12)->pitch = newPitch;
+            f[0] = newPitch;
             f[1] = c0_002;
             f[2] = c0_349066;
         }
@@ -914,9 +914,9 @@ afterHdHatTest:
             {
                  // type: cs4 HierCsPool
                 const uint32_t positionZ = as<HierCsPool>(cs4)->positionZ;
-                const uint32_t difference = bozo::fsub(ctx, positionZ, 0x3f000000u);
-                as<HierCsPool>(cs4)->positionZ = difference;
-                f[0] = difference;
+                const uint32_t sunkZ = bozo::fsub(ctx, positionZ, 0x3f000000u);
+                as<HierCsPool>(cs4)->positionZ = sunkZ;
+                f[0] = sunkZ;
                 f[1] = 0x3f000000u;
             }
             call.leave(at, 0x3f000000);
@@ -974,10 +974,10 @@ afterHdHatTest:
         afterTransform2:
             {
                 const uint32_t cs6 = as<Blimp>(blimpSaved)->cs;
-                const uint64_t sum2 = scratchVector.full();
+                const uint64_t movedOut = scratchVector.full();
                 const uint64_t rhs2 = scratchVector.full();
                 const uint32_t cs6Plus16 = cs6 + 0x10;
-                if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2, {argIn64(a0, sum2), argIn(a1, cs6Plus16), argIn64(a2, rhs2)})) return;
+                if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2, {argIn64(a0, movedOut), argIn(a1, cs6Plus16), argIn64(a2, rhs2)})) return;
             }
         afterMathfAddVector2:
             {

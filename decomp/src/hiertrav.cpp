@@ -361,14 +361,14 @@ setLodFlag:
 nextNode:
     // type: s0 HierScratchpad
     {
-        const uint32_t word = as<hierhead>(currentNode)->word;
-        const uint32_t word4 = as<hierhead>(currentNode)->word4;
-        opcode = wide(word) & 0x3full;
-        const uint32_t nodeId = word >> 18;
+        const uint32_t nodeWord = as<hierhead>(currentNode)->word;
+        const uint32_t secondWord = as<hierhead>(currentNode)->word4;
+        opcode = wide(nodeWord) & 0x3full;
+        const uint32_t nodeId = nodeWord >> 18;
         call.leave(a2, 1);
         nodeKind.setFull(opcode);
-        call.leave(t0, word);
-        call.leave(t1, word4);
+        call.leave(t0, nodeWord);
+        call.leave(t1, secondWord);
         call.leave(t6, nodeId);
     }
     if (opcode == 0)

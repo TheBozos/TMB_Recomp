@@ -573,27 +573,27 @@ distance:
             const uint32_t f0Value = std::bit_cast<uint32_t>(as<FVector>(fvector)->x);
             const uint32_t pointX = as<HdResult>(hdResult3)->pointX;
             const uint32_t f1Value = std::bit_cast<uint32_t>(as<FVector>(fvector)->y);
-            const uint32_t difference = bozo::fsub(ctx, pointX, f0Value);
+            const uint32_t hitDx = bozo::fsub(ctx, pointX, f0Value);
             const uint32_t f3Value = std::bit_cast<uint32_t>(as<FVector>(fvector)->z);
-            const uint32_t product = bozo::fmul(ctx, difference, difference);
-            as<HdLosTestFrame>(call.sp())->dxSq = product;
+            const uint32_t dxSquared = bozo::fmul(ctx, hitDx, hitDx);
+            as<HdLosTestFrame>(call.sp())->dxSq = dxSquared;
             const uint32_t pointY = as<HdResult>(hdResult3)->pointY;
-            const uint32_t difference2 = bozo::fsub(ctx, pointY, f1Value);
-            const uint32_t product2 = bozo::fmul(ctx, difference2, difference2);
-            as<HdLosTestFrame>(call.sp())->dySq = product2;
-            const uint32_t sum = bozo::fadd(ctx, product, product2);
+            const uint32_t hitDy = bozo::fsub(ctx, pointY, f1Value);
+            const uint32_t dySquared = bozo::fmul(ctx, hitDy, hitDy);
+            as<HdLosTestFrame>(call.sp())->dySq = dySquared;
+            const uint32_t dxySquared = bozo::fadd(ctx, dxSquared, dySquared);
             const uint32_t pointZ = as<HdResult>(hdResult3)->pointZ;
-            const uint32_t difference3 = bozo::fsub(ctx, pointZ, f3Value);
-            const uint32_t product3 = bozo::fmul(ctx, difference3, difference3);
-            const uint32_t sum2 = bozo::fadd(ctx, sum, product3);
-            const uint32_t root = bozo::fsqrt(ctx, sum2);
+            const uint32_t hitDz = bozo::fsub(ctx, pointZ, f3Value);
+            const uint32_t dzSquared = bozo::fmul(ctx, hitDz, hitDz);
+            const uint32_t distSquared = bozo::fadd(ctx, dxySquared, dzSquared);
+            const uint32_t root = bozo::fsqrt(ctx, distSquared);
             bozo::fcompare(ctx, bozo::ps2f::eq(root, root));
-            as<HdLosTestFrame>(call.sp())->dzSq = product3;
+            as<HdLosTestFrame>(call.sp())->dzSq = dzSquared;
             f[0] = root;
-            f[1] = product3;
-            f[2] = sum;
+            f[1] = dzSquared;
+            f[2] = dxySquared;
             f[3] = f3Value;
-            f[12] = sum2;
+            f[12] = distSquared;
         }
         if (!bozo::fcond(ctx))
         {
@@ -637,8 +637,8 @@ TMB_ROUTINE(0x1d0538, "hdWalkColGrid__Fv", calls, none)
     uint32_t c10000;
     uint32_t deltaX3;
     uint32_t deltaY2;
-    uint32_t quotient10;
-    uint32_t product8;
+    uint32_t cellFracStepY;
+    uint32_t pieceStartDz;
     uint32_t deltaZ;
     uint32_t f1Value6;
     uint32_t f1Value7;
@@ -743,15 +743,15 @@ delta:
             const uint32_t f0Value = std::bit_cast<uint32_t>(as<HierCollisionGrid>(colGrid3)->minX);
             const uint32_t f2Value = std::bit_cast<uint32_t>(as<FVector>(hdPrevPt_4fbed0)->x);
             const uint32_t f1Value = std::bit_cast<uint32_t>(as<HierCollisionGrid>(colGrid3)->maxX);
-            const uint32_t difference = bozo::fsub(ctx, f0Value, f2Value);
-            const uint32_t difference2 = bozo::fsub(ctx, f1Value, f2Value);
-            const uint32_t quotient = bozo::fdiv(ctx, difference, deltaX3);
-            const uint32_t quotient2 = bozo::fdiv(ctx, difference2, deltaX3);
-            bozo::fcompare(ctx, bozo::ps2f::lt(quotient, quotient2));
-            f[0] = quotient;
-            f[1] = quotient2;
+            const uint32_t toMinX = bozo::fsub(ctx, f0Value, f2Value);
+            const uint32_t toMaxX = bozo::fsub(ctx, f1Value, f2Value);
+            const uint32_t minFracX = bozo::fdiv(ctx, toMinX, deltaX3);
+            const uint32_t maxFracX = bozo::fdiv(ctx, toMaxX, deltaX3);
+            bozo::fcompare(ctx, bozo::ps2f::lt(minFracX, maxFracX));
+            f[0] = minFracX;
+            f[1] = maxFracX;
             f[2] = f2Value;
-            entryFrac = quotient;
+            entryFrac = minFracX;
         }
         if (bozo::fcond(ctx))
         {
@@ -794,14 +794,14 @@ clipY:
             const uint32_t f0Value2 = std::bit_cast<uint32_t>(as<FVector>(call.reg(v1))->y);
             const uint32_t f1Value2 = std::bit_cast<uint32_t>(as<HierCollisionGrid>(gridAt)->minY);
             const uint32_t f2Value2 = std::bit_cast<uint32_t>(as<HierCollisionGrid>(gridAt)->maxY);
-            const uint32_t difference3 = bozo::fsub(ctx, f1Value2, f0Value2);
-            const uint32_t difference4 = bozo::fsub(ctx, f2Value2, f0Value2);
-            const uint32_t quotient3 = bozo::fdiv(ctx, difference3, deltaY2);
-            const uint32_t quotient4 = bozo::fdiv(ctx, difference4, deltaY2);
-            bozo::fcompare(ctx, bozo::ps2f::lt(quotient3, quotient4));
-            f[0] = quotient3;
-            f[1] = quotient4;
-            f[2] = difference4;
+            const uint32_t toMinY = bozo::fsub(ctx, f1Value2, f0Value2);
+            const uint32_t toMaxY = bozo::fsub(ctx, f2Value2, f0Value2);
+            const uint32_t minFracY = bozo::fdiv(ctx, toMinY, deltaY2);
+            const uint32_t maxFracY = bozo::fdiv(ctx, toMaxY, deltaY2);
+            bozo::fcompare(ctx, bozo::ps2f::lt(minFracY, maxFracY));
+            f[0] = minFracY;
+            f[1] = maxFracY;
+            f[2] = toMaxY;
         }
         if (bozo::fcond(ctx))
         {
@@ -884,13 +884,13 @@ clamp:
             const uint32_t f12Value = std::bit_cast<uint32_t>(as<FVector>(call.reg(v1))->x);
             const uint32_t f0Value3 = std::bit_cast<uint32_t>(as<HierCollisionGrid>(gridAt)->minX);
             const uint32_t f1Value3 = std::bit_cast<uint32_t>(as<HierCollisionGrid>(gridAt)->cellSize);
-            const uint32_t difference5 = bozo::fsub(ctx, f12Value, f0Value3);
-            const uint32_t quotient5 = bozo::fdiv(ctx, f1Value3, deltaXSize);
-            const uint32_t quotient6 = bozo::fdiv(ctx, difference5, f1Value3);
+            const uint32_t startOffX = bozo::fsub(ctx, f12Value, f0Value3);
+            const uint32_t cellFracStepX = bozo::fdiv(ctx, f1Value3, deltaXSize);
+            const uint32_t startColF = bozo::fdiv(ctx, startOffX, f1Value3);
             f[0] = f0Value3;
             f[1] = f1Value3;
-            f[12] = quotient6;
-            cellStepX = quotient5;
+            f[12] = startColF;
+            cellStepX = cellFracStepX;
         }
         if (call.callGuest(8, kFloorf, kColumnEdge)) return;
     columnEdge:
@@ -901,17 +901,17 @@ clamp:
                  // type: fVector FVector
                 const uint32_t f1Value4 = std::bit_cast<uint32_t>(as<HierCollisionGrid>(colGrid)->cellSize);
                 const uint32_t f3Value = std::bit_cast<uint32_t>(as<HierCollisionGrid>(colGrid)->minX);
-                const uint32_t product = bozo::fmul(ctx, floorColumn, f1Value4);
+                const uint32_t colEdgeOff = bozo::fmul(ctx, floorColumn, f1Value4);
                 const uint32_t f2Value3 = std::bit_cast<uint32_t>(as<FVector>(fVector)->x);
                 const uint32_t deltaX = as<HdWalkColGridFrame>(call.sp())->deltaX;
-                const uint32_t sum = bozo::fadd(ctx, product, f3Value);
-                const uint32_t difference6 = bozo::fsub(ctx, sum, f2Value3);
-                const uint32_t quotient7 = bozo::fdiv(ctx, difference6, deltaX);
-                f[0] = difference6;
+                const uint32_t colEdgeX = bozo::fadd(ctx, colEdgeOff, f3Value);
+                const uint32_t toColEdge = bozo::fsub(ctx, colEdgeX, f2Value3);
+                const uint32_t colEdgeFrac = bozo::fdiv(ctx, toColEdge, deltaX);
+                f[0] = toColEdge;
                 f[1] = deltaX;
                 f[2] = f2Value3;
                 f[3] = f3Value;
-                nextEdgeX = quotient7;
+                nextEdgeX = colEdgeFrac;
             }
             gridAt = colGrid;
             call.leave(v1, fVector);
@@ -934,11 +934,11 @@ clamp:
             const uint32_t f12Value2 = std::bit_cast<uint32_t>(as<FVector>(call.reg(v1))->y);
             const uint32_t f0Value4 = std::bit_cast<uint32_t>(as<HierCollisionGrid>(gridAt)->minY);
             const uint32_t f1Value5 = std::bit_cast<uint32_t>(as<HierCollisionGrid>(gridAt)->cellSize);
-            const uint32_t difference7 = bozo::fsub(ctx, f12Value2, f0Value4);
-            const uint32_t quotient8 = bozo::fdiv(ctx, difference7, f1Value5);
+            const uint32_t startOffY = bozo::fsub(ctx, f12Value2, f0Value4);
+            const uint32_t startRowF = bozo::fdiv(ctx, startOffY, f1Value5);
             f[0] = f0Value4;
             f[1] = f1Value5;
-            f[12] = quotient8;
+            f[12] = startRowF;
         }
         if (call.callGuest(8, kFloorf, kRowEdge)) return;
     rowEdge:
@@ -950,30 +950,30 @@ clamp:
                  // type: fVector2 FVector
                 f4Value = std::bit_cast<uint32_t>(as<HierCollisionGrid>(colGrid2)->cellSize);
                 const uint32_t f2Value4 = std::bit_cast<uint32_t>(as<HierCollisionGrid>(colGrid2)->minY);
-                const uint32_t product2 = bozo::fmul(ctx, floorRow, f4Value);
+                const uint32_t rowEdgeOff = bozo::fmul(ctx, floorRow, f4Value);
                 const uint32_t f3Value2 = std::bit_cast<uint32_t>(as<FVector>(fVector2)->y);
                 const uint32_t deltaY = as<HdWalkColGridFrame>(call.sp())->deltaY;
-                const uint32_t sum2 = bozo::fadd(ctx, product2, f2Value4);
+                const uint32_t rowEdgeY = bozo::fadd(ctx, rowEdgeOff, f2Value4);
                 f1Value6 = deltaY & 0x7FFFFFFFu;
-                const uint32_t difference8 = bozo::fsub(ctx, sum2, f3Value2);
-                const uint32_t quotient9 = bozo::fdiv(ctx, difference8, deltaY);
-                f[0] = difference8;
+                const uint32_t toRowEdge = bozo::fsub(ctx, rowEdgeY, f3Value2);
+                const uint32_t rowEdgeFrac = bozo::fdiv(ctx, toRowEdge, deltaY);
+                f[0] = toRowEdge;
                 f[1] = f1Value6;
                 f[2] = f2Value4;
                 f[3] = f3Value2;
                 f[4] = f4Value;
                 f[6] = deltaY;
-                nextEdgeY = quotient9;
+                nextEdgeY = rowEdgeFrac;
             }
             call.leave(v0, colGrid2);
             call.leave(v1, fVector2);
         }
         bozo::fcompare(ctx, bozo::ps2f::lt(f[5], nextEdgeY));
-        quotient10 = bozo::fdiv(ctx, f4Value, f1Value6);
-        cellStepY = quotient10;
+        cellFracStepY = bozo::fdiv(ctx, f4Value, f1Value6);
+        cellStepY = cellFracStepY;
         if (bozo::fcond(ctx))
         {
-            nextEdgeY = bozo::fsub(ctx, nextEdgeY, quotient10);
+            nextEdgeY = bozo::fsub(ctx, nextEdgeY, cellFracStepY);
         }
     }
     f[20] = entryFrac;
@@ -989,12 +989,12 @@ piece:
     segmentDeltaY = as<HdWalkColGridFrame>(call.sp())->deltaY;
 pieceStart:
     {
-        const uint32_t sum3 = bozo::fadd(ctx, nextEdgeX, cellStepX);
-        const uint32_t sum4 = bozo::fadd(ctx, nextEdgeY, cellStepY);
-        bozo::fcompare(ctx, bozo::ps2f::lt(sum3, sum4));
-        f[2] = sum4;
-        f[3] = sum3;
-        f[20] = sum3;
+        const uint32_t nextFracX = bozo::fadd(ctx, nextEdgeX, cellStepX);
+        const uint32_t nextFracY = bozo::fadd(ctx, nextEdgeY, cellStepY);
+        bozo::fcompare(ctx, bozo::ps2f::lt(nextFracX, nextFracY));
+        f[2] = nextFracY;
+        f[3] = nextFracX;
+        f[20] = nextFracX;
     }
     if (!bozo::fcond(ctx))
     {
@@ -1016,44 +1016,44 @@ capPiece:
     }
     {
         const uint32_t deltaX2 = as<HdWalkColGridFrame>(call.sp())->deltaX;
-        const uint32_t product3 = bozo::fmul(ctx, f[4], segmentDeltaY);
+        const uint32_t pieceStartDy = bozo::fmul(ctx, f[4], segmentDeltaY);
          // type: v1 FVector
         f1Value7 = std::bit_cast<uint32_t>(as<FVector>(call.reg(v1))->x);
-        const uint32_t product4 = bozo::fmul(ctx, f[20], segmentDeltaY);
-        const uint32_t product5 = bozo::fmul(ctx, f[4], deltaX2);
+        const uint32_t pieceEndDy = bozo::fmul(ctx, f[20], segmentDeltaY);
+        const uint32_t pieceStartDx = bozo::fmul(ctx, f[4], deltaX2);
         deltaZ = as<HdWalkColGridFrame>(call.sp())->deltaZ;
-        const uint32_t product6 = bozo::fmul(ctx, f[20], deltaX2);
-        f[0] = product5;
-        f[2] = product6;
-        f[5] = product3;
-        f[6] = product4;
+        const uint32_t pieceEndDx = bozo::fmul(ctx, f[20], deltaX2);
+        f[0] = pieceStartDx;
+        f[2] = pieceEndDx;
+        f[5] = pieceStartDy;
+        f[6] = pieceEndDy;
     }
     call.move(a0, s1);
-    product8 = bozo::fmul(ctx, f[4], deltaZ);
-    f[4] = product8;
+    pieceStartDz = bozo::fmul(ctx, f[4], deltaZ);
+    f[4] = pieceStartDz;
     call.move(a1, s0);
     {
-        const uint32_t sum5 = bozo::fadd(ctx, f1Value7, f[0]);
-        const uint32_t product7 = bozo::fmul(ctx, f[20], deltaZ);
-        as<HdWalkColGridFrame>(call.sp())->pieceStartX = sum5;
+        const uint32_t startPosX = bozo::fadd(ctx, f1Value7, f[0]);
+        const uint32_t pieceEndDz = bozo::fmul(ctx, f[20], deltaZ);
+        as<HdWalkColGridFrame>(call.sp())->pieceStartX = startPosX;
         const uint32_t f0Value5 = std::bit_cast<uint32_t>(as<FVector>(call.reg(v1))->y);
-        const uint32_t sum6 = bozo::fadd(ctx, f0Value5, f[5]);
-        as<HdWalkColGridFrame>(call.sp())->pieceStartY = sum6;
+        const uint32_t startPosY = bozo::fadd(ctx, f0Value5, f[5]);
+        as<HdWalkColGridFrame>(call.sp())->pieceStartY = startPosY;
         const uint32_t f1Value8 = std::bit_cast<uint32_t>(as<FVector>(call.reg(v1))->z);
-        const uint32_t sum7 = bozo::fadd(ctx, f1Value8, product8);
-        as<HdWalkColGridFrame>(call.sp())->pieceStartZ = sum7;
+        const uint32_t startPosZ = bozo::fadd(ctx, f1Value8, pieceStartDz);
+        as<HdWalkColGridFrame>(call.sp())->pieceStartZ = startPosZ;
         const uint32_t f0Value6 = std::bit_cast<uint32_t>(as<FVector>(call.reg(v1))->x);
-        const uint32_t sum8 = bozo::fadd(ctx, f0Value6, f[2]);
-        as<HdWalkColGridFrame>(call.sp())->pieceEndX = sum8;
+        const uint32_t endPosX = bozo::fadd(ctx, f0Value6, f[2]);
+        as<HdWalkColGridFrame>(call.sp())->pieceEndX = endPosX;
         const uint32_t f1Value9 = std::bit_cast<uint32_t>(as<FVector>(call.reg(v1))->y);
-        const uint32_t sum9 = bozo::fadd(ctx, f1Value9, f[6]);
-        as<HdWalkColGridFrame>(call.sp())->pieceEndY = sum9;
+        const uint32_t endPosY = bozo::fadd(ctx, f1Value9, f[6]);
+        as<HdWalkColGridFrame>(call.sp())->pieceEndY = endPosY;
         const uint32_t f0Value7 = std::bit_cast<uint32_t>(as<FVector>(call.reg(v1))->z);
-        const uint32_t sum10 = bozo::fadd(ctx, f0Value7, product7);
-        as<HdWalkColGridFrame>(call.sp())->pieceEndZ = sum10;
-        f[0] = sum10;
-        f[1] = sum9;
-        f[3] = product7;
+        const uint32_t endPosZ = bozo::fadd(ctx, f0Value7, pieceEndDz);
+        as<HdWalkColGridFrame>(call.sp())->pieceEndZ = endPosZ;
+        f[0] = endPosZ;
+        f[1] = endPosY;
+        f[3] = pieceEndDz;
     }
     if (call.callGuest(8, kHdColGrid, kPieceTested)) return;
 pieceTested:
@@ -1113,7 +1113,7 @@ TMB_WAITS(0x1d0538);
 // index (list index later), s5 the transform's matrix (the object list later), s7/fp 0x550000 based pointers.
 TMB_ROUTINE(0x1d0988, "hdColGrid__FP8_fvectorT0", calls, none)
 {
-    uint32_t asFloat;
+    uint32_t rowLenF;
     uint32_t fromX;
     uint32_t pointY;
     uint32_t fromZ;
@@ -1155,10 +1155,10 @@ TMB_ROUTINE(0x1d0988, "hdColGrid__FP8_fvectorT0", calls, none)
     uint32_t nodes12;
     uint32_t nodes5;
     uint32_t nodes9;
-    uint32_t word2;
-    uint32_t word4;
-    uint32_t word6;
-    uint32_t word8;
+    uint32_t groupSurfWord;
+    uint32_t transSurfWord;
+    uint32_t sel6SurfWord;
+    uint32_t sel31SurfWord;
     uint32_t cellIndex;
     uint32_t cells;
     uint32_t child;
@@ -1336,16 +1336,16 @@ TMB_ROUTINE(0x1d0988, "hdColGrid__FP8_fvectorT0", calls, none)
             const uint32_t f3Value = std::bit_cast<uint32_t>(as<FVector>(losTo)->x);
             const uint32_t f0Value = std::bit_cast<uint32_t>(as<FVector>(losFrom)->y);
             const uint32_t f4Value = std::bit_cast<uint32_t>(as<FVector>(losTo)->y);
-            const uint32_t sum = bozo::fadd(ctx, f1Value, f3Value);
-            const uint32_t sum2 = bozo::fadd(ctx, f0Value, f4Value);
-            const uint32_t product = bozo::fmul(ctx, sum, 0x3f000000u);
-            const uint32_t product2 = bozo::fmul(ctx, sum2, 0x3f000000u);
-            as<HdColGrid3Frame>(call.sp())->midX = product;
-            as<HdColGrid3Frame>(call.sp())->midY = product2;
+            const uint32_t endsSumX = bozo::fadd(ctx, f1Value, f3Value);
+            const uint32_t endsSumY = bozo::fadd(ctx, f0Value, f4Value);
+            const uint32_t middleX = bozo::fmul(ctx, endsSumX, 0x3f000000u);
+            const uint32_t middleY = bozo::fmul(ctx, endsSumY, 0x3f000000u);
+            as<HdColGrid3Frame>(call.sp())->midX = middleX;
+            as<HdColGrid3Frame>(call.sp())->midY = middleY;
             f0Value2 = std::bit_cast<uint32_t>(as<HierCollisionGrid>(colGrid)->minX);
             f[0] = f0Value2;
-            f[1] = product;
-            f[2] = product2;
+            f[1] = middleX;
+            f[2] = middleY;
             f[3] = f3Value;
             f[4] = f4Value;
         }
@@ -1394,11 +1394,11 @@ rowFound:
         const uint32_t midX = as<HdColGrid3Frame>(call.sp())->midX;
         const uint32_t f0Value3 = std::bit_cast<uint32_t>(as<HierCollisionGrid>(colGrid4)->minX);
         const uint32_t f1Value2 = std::bit_cast<uint32_t>(as<HierCollisionGrid>(colGrid4)->cellSize);
-        const uint32_t difference = bozo::fsub(ctx, midX, f0Value3);
-        const uint32_t quotient = bozo::fdiv(ctx, difference, f1Value2);
+        const uint32_t midOffX = bozo::fsub(ctx, midX, f0Value3);
+        const uint32_t colF = bozo::fdiv(ctx, midOffX, f1Value2);
         f[0] = f0Value3;
         f[1] = f1Value2;
-        f[12] = quotient;
+        f[12] = colF;
         cellNumber = f20Value;
     }
     if (call.callGuest(8, kFloorf, kColumnFound)) return;
@@ -1409,18 +1409,18 @@ columnFound:
         const uint64_t rowLength = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<HierCollisionGrid>(colGrid2)->rowLength)));
         sdata->hdGridStartPt = fromPoint;
         f[1] = static_cast<uint32_t>(rowLength);
-        asFloat = bozo::ps2f::fromInt(f[1]);
-        f[1] = asFloat;
+        rowLenF = bozo::ps2f::fromInt(f[1]);
+        f[1] = rowLenF;
         const uint32_t toPoint = as<HdColGrid3Frame>(call.sp())->toPoint;
         {
-            const uint32_t product3 = bozo::fmul(ctx, cellNumber, asFloat);
+            const uint32_t rowBase = bozo::fmul(ctx, cellNumber, rowLenF);
             sdata->hdGridEndPt = toPoint;
-            const uint32_t sum3 = bozo::fadd(ctx, product3, floorColumn);
-            const uint32_t asInt = bozo::ps2f::toInt(sum3);
-            as<HdColGrid3Frame>(call.sp())->cellIndex = asInt;
+            const uint32_t cellF = bozo::fadd(ctx, rowBase, floorColumn);
+            const uint32_t cellInt = bozo::ps2f::toInt(cellF);
+            as<HdColGrid3Frame>(call.sp())->cellIndex = cellInt;
             cellIndex = as<HdColGrid3Frame>(call.sp())->cellIndex;
-            f[0] = asInt;
-            cellNumber = sum3;
+            f[0] = cellInt;
+            cellNumber = cellF;
         }
         grid = colGrid2;
         call.leave(a0, fromPoint);
@@ -1489,8 +1489,8 @@ node:
     {
         const uint32_t hierNodeList10 = call.reg(v1) + call.reg(a1);
         const uint32_t nodes2 = as<HierNodeList>(hierNodeList10)->nodes;
-        const uint32_t word = as<hierhead>(nodes2)->word;
-        const uint64_t nodeType = wide(word) & 0x3full;
+        const uint32_t typeWord = as<hierhead>(nodes2)->word;
+        const uint64_t nodeType = wide(typeWord) & 0x3full;
         const uint32_t typeIndex = static_cast<uint32_t>(nodeType) - 0x1;
         typeInTable = wide(typeIndex) < 0x1full;
         call.leave(v0, 0x4f0000);
@@ -1546,17 +1546,17 @@ sphereResult:
     else
     {
         {
-            word2 = as<hiergroup>(groupNode)->word;
-            highIdBits = wide(word2) & 0xfffffffffffc0000ull;
+            groupSurfWord = as<hiergroup>(groupNode)->word;
+            highIdBits = wide(groupSurfWord) & 0xfffffffffffc0000ull;
             hdCurStack7 = hdStackPage + 0x1e40;
             call.leave64(v0, highIdBits);
-            call.leave(v1, word2);
+            call.leave(v1, groupSurfWord);
             call.leave(a1, hdCurStack7);
         }
         // type: a1 HdCurStack
         if (highIdBits != 0)
         {
-            const uint32_t highId = word2 >> 18;
+            const uint32_t highId = groupSurfWord >> 18;
             const uint64_t nodeFields2 = as<HdCurStack>(hdCurStack7)->nodeFields;
             const uint64_t maskHalf2 = 0xffffffffffffc000ull << 16;
             const uint64_t maskLow2 = maskHalf2 | 0xffffull;
@@ -1566,8 +1566,8 @@ sphereResult:
             const uint64_t fieldsHighCleared = nodeFields2 & idClearMask2;
             const uint64_t nodeFields12 = fieldsHighCleared | highIdShifted;
             as<HdCurStack>(hdCurStack7)->nodeFields = nodeFields12;
-            const uint32_t word3 = as<hiergroup>(groupNode)->word;
-            headWord = word3;
+            const uint32_t groupMatWord = as<hiergroup>(groupNode)->word;
+            headWord = groupMatWord;
             call.leave64(a0, idClearMask2);
         }
         {
@@ -1609,18 +1609,18 @@ case1d0c78:
     {
         const uint32_t hierNodeList7 = nodeList + call.reg(a1);
         nodes5 = as<HierNodeList>(hierNodeList7)->nodes;
-        word4 = as<hiertranslate>(nodes5)->word;
-        highIdBits2 = wide(word4) & 0xfffffffffffc0000ull;
+        transSurfWord = as<hiertranslate>(nodes5)->word;
+        highIdBits2 = wide(transSurfWord) & 0xfffffffffffc0000ull;
         hdCurStack9 = hdStackPage + 0x1e40;
         call.leave64(v0, highIdBits2);
-        call.leave(v1, word4);
+        call.leave(v1, transSurfWord);
         call.leave(a1, hdCurStack9);
         call.leave(s1, nodes5);
     }
     // type: a1 HdCurStack
     if (highIdBits2 != 0)
     {
-        const uint32_t highId2 = word4 >> 18;
+        const uint32_t highId2 = transSurfWord >> 18;
         const uint64_t nodeFields4 = as<HdCurStack>(hdCurStack9)->nodeFields;
         const uint64_t maskHalf3 = 0xffffffffffffc000ull << 16;
         const uint64_t maskLow3 = maskHalf3 | 0xffffull;
@@ -1630,8 +1630,8 @@ case1d0c78:
         const uint64_t fieldsHighCleared2 = nodeFields4 & idClearMask3;
         const uint64_t nodeFields13 = fieldsHighCleared2 | highIdShifted2;
         as<HdCurStack>(hdCurStack9)->nodeFields = nodeFields13;
-        const uint32_t word5 = as<hiertranslate>(nodes5)->word;
-        headWord = word5;
+        const uint32_t transMatWord = as<hiertranslate>(nodes5)->word;
+        headWord = transMatWord;
         call.leave64(a0, idClearMask3);
     }
     {
@@ -1706,27 +1706,27 @@ case1d0d4c:
                  // type: s7 HdCurStack -0x1e40
                 as<HdCurStack>(hdStackPage + 0x1e40)->fromX = fromX2;
                 const uint32_t f0Value4 = std::bit_cast<uint32_t>(as<hierrotate>(nodes7)->translationY);
-                const uint32_t difference2 = bozo::fsub(ctx, pointY, f0Value4);
-                as<HdCurStack>(hdCurStack)->fromY = difference2;
+                const uint32_t localFromY = bozo::fsub(ctx, pointY, f0Value4);
+                as<HdCurStack>(hdCurStack)->fromY = localFromY;
                 const uint32_t f0Value5 = std::bit_cast<uint32_t>(as<hierrotate>(nodes7)->translationZ);
-                const uint32_t difference3 = bozo::fsub(ctx, fromZ, f0Value5);
-                as<HdCurStack>(hdCurStack)->fromZ = difference3;
+                const uint32_t localFromZ = bozo::fsub(ctx, fromZ, f0Value5);
+                as<HdCurStack>(hdCurStack)->fromZ = localFromZ;
                 const uint32_t f0Value6 = std::bit_cast<uint32_t>(as<hierrotate>(nodes7)->translationX);
-                const uint32_t difference4 = bozo::fsub(ctx, pointX, f0Value6);
-                as<HdCurStack>(hdCurStack)->pointX = difference4;
+                const uint32_t localPointX = bozo::fsub(ctx, pointX, f0Value6);
+                as<HdCurStack>(hdCurStack)->pointX = localPointX;
                 const uint32_t f0Value7 = std::bit_cast<uint32_t>(as<hierrotate>(nodes7)->translationY);
-                const uint32_t difference5 = bozo::fsub(ctx, pointZ, f0Value7);
-                as<HdCurStack>(hdCurStack)->pointY = difference5;
+                const uint32_t localPointY = bozo::fsub(ctx, pointZ, f0Value7);
+                as<HdCurStack>(hdCurStack)->pointY = localPointY;
                 const uint32_t f0Value8 = std::bit_cast<uint32_t>(as<hierrotate>(nodes7)->translationZ);
-                const uint32_t difference6 = bozo::fsub(ctx, pointZ2, f0Value8);
-                as<HdCurStack>(hdCurStack)->pointZ = difference6;
+                const uint32_t localPointZ = bozo::fsub(ctx, pointZ2, f0Value8);
+                as<HdCurStack>(hdCurStack)->pointZ = localPointZ;
                 csLink = m00At;
                 f[0] = f0Value8;
-                f[1] = difference3;
-                f[2] = difference4;
-                f[4] = difference2;
-                f[5] = difference5;
-                f[6] = difference6;
+                f[1] = localFromZ;
+                f[2] = localPointX;
+                f[4] = localFromY;
+                f[5] = localPointY;
+                f[6] = localPointZ;
             }
             call.leave(v0, hierNodeList2);
             call.leave(a0, destination);
@@ -1762,11 +1762,11 @@ endTurned:
                 const uint32_t matrixOffset = hdMatIdx_4fbee43 << 6;
                 const uint32_t matStackLess1 = sym::hdMatStack_551e80.address - 0x40;
                 const uint32_t lhs = matrixOffset + matStackLess1;
-                const uint32_t product4 = matrixOffset + sym::hdMatStack_551e80.address;
+                const uint32_t newMatrixAt = matrixOffset + sym::hdMatStack_551e80.address;
                 sdata->hdMatIdx_4fbee4 = hdMatIdx_4fbee43;
                 call.leave(v0, matrixOffset);
                 call.leave(v1, hdMatIdx_4fbee43);
-                if (call.callGuest(8, kMathfMulMatrix3x3, kMatrixStacked, {argIn(a0, product4), argIn(a1, lhs), argIn64(a2, rhs)})) return;
+                if (call.callGuest(8, kMathfMulMatrix3x3, kMatrixStacked, {argIn(a0, newMatrixAt), argIn(a1, lhs), argIn64(a2, rhs)})) return;
             }
         }
     }
@@ -1836,18 +1836,18 @@ case1d0ed8:
     {
         const uint32_t hierNodeList8 = nodeList + call.reg(a1);
         nodes9 = as<HierNodeList>(hierNodeList8)->nodes;
-        word6 = as<hierswitch>(nodes9)->word;
-        highIdBits4 = wide(word6) & 0xfffffffffffc0000ull;
+        sel6SurfWord = as<hierswitch>(nodes9)->word;
+        highIdBits4 = wide(sel6SurfWord) & 0xfffffffffffc0000ull;
         hdCurStack11 = hdStackPage + 0x1e40;
         call.leave64(v0, highIdBits4);
-        call.leave(v1, word6);
+        call.leave(v1, sel6SurfWord);
         call.leave(a1, hdCurStack11);
         call.leave(a3, nodes9);
     }
     // type: a1 HdCurStack
     if (highIdBits4 != 0)
     {
-        const uint32_t highId4 = word6 >> 18;
+        const uint32_t highId4 = sel6SurfWord >> 18;
         const uint64_t nodeFields8 = as<HdCurStack>(hdCurStack11)->nodeFields;
         const uint64_t maskHalf5 = 0xffffffffffffc000ull << 16;
         const uint64_t maskLow5 = maskHalf5 | 0xffffull;
@@ -1857,8 +1857,8 @@ case1d0ed8:
         const uint64_t fieldsHighCleared4 = nodeFields8 & idClearMask5;
         const uint64_t nodeFields15 = fieldsHighCleared4 | highIdShifted4;
         as<HdCurStack>(hdCurStack11)->nodeFields = nodeFields15;
-        const uint32_t word7 = as<hierswitch>(nodes9)->word;
-        headWord = word7;
+        const uint32_t sel6MatWord = as<hierswitch>(nodes9)->word;
+        headWord = sel6MatWord;
         call.leave64(a0, idClearMask5);
     }
     {
@@ -1904,18 +1904,18 @@ case1d0f94:
     {
         const uint32_t hierNodeList9 = nodeList + call.reg(a1);
         nodes12 = as<HierNodeList>(hierNodeList9)->nodes;
-        word8 = as<HierTableSwitch>(nodes12)->word;
-        highIdBits5 = wide(word8) & 0xfffffffffffc0000ull;
+        sel31SurfWord = as<HierTableSwitch>(nodes12)->word;
+        highIdBits5 = wide(sel31SurfWord) & 0xfffffffffffc0000ull;
         hdCurStack5 = hdStackPage + 0x1e40;
         call.leave64(v0, highIdBits5);
-        call.leave(v1, word8);
+        call.leave(v1, sel31SurfWord);
         call.leave(a1, hdCurStack5);
         call.leave(a3, nodes12);
     }
     // type: a1 HdCurStack
     if (highIdBits5 != 0)
     {
-        const uint32_t highId5 = word8 >> 18;
+        const uint32_t highId5 = sel31SurfWord >> 18;
         const uint64_t nodeFields10 = as<HdCurStack>(hdCurStack5)->nodeFields;
         const uint64_t maskHalf6 = 0xffffffffffffc000ull << 16;
         const uint64_t maskLow6 = maskHalf6 | 0xffffull;
@@ -1925,8 +1925,8 @@ case1d0f94:
         const uint64_t fieldsHighCleared5 = nodeFields10 & idClearMask6;
         const uint64_t nodeFields16 = fieldsHighCleared5 | highIdShifted5;
         as<HdCurStack>(hdCurStack5)->nodeFields = nodeFields16;
-        const uint32_t word9 = as<HierTableSwitch>(nodes12)->word;
-        headWord = word9;
+        const uint32_t sel31MatWord = as<HierTableSwitch>(nodes12)->word;
+        headWord = sel31MatWord;
         call.leave64(a0, idClearMask6);
     }
     {
@@ -2212,8 +2212,8 @@ object:
     {
         // type: v0 hierhead
         {
-            const uint32_t word10 = as<hierhead>(epNode)->word;
-            const uint32_t objectIdRaw = word10 >> 7;
+            const uint32_t objectWord = as<hierhead>(epNode)->word;
+            const uint32_t objectIdRaw = objectWord >> 7;
             objectId = wide(objectIdRaw) & 0x7ffull;
             call.leave64(v0, objectId);
         }
@@ -2433,12 +2433,12 @@ TMB_ROUTINE(0x1d1440, "hdTraverse__FPP9_hierhead", calls, none)
     uint32_t boundsHalf3Minus1;
     uint32_t childCountHalfMinus1;
     uint32_t hdMatIdx_4fbee42;
-    uint32_t word10;
-    uint32_t word12;
-    uint32_t word2;
-    uint32_t word4;
-    uint32_t word6;
-    uint32_t word8;
+    uint32_t sel31SurfWord;
+    uint32_t groupSurfWord;
+    uint32_t sphereSurfWord;
+    uint32_t lodSurfWord;
+    uint32_t transSurfWord;
+    uint32_t sel6SurfWord;
     uint32_t hdTraverseJumps3;
     uint64_t skipFlag;
     uint64_t highIdBits2;
@@ -2570,11 +2570,11 @@ child:
     walkNode = nodeAt;
 node:
     {
-        const uint32_t word = as<hierhead>(walkNode)->word;
-        const uint64_t nodeType = wide(word) & 0x3full;
+        const uint32_t typeWord = as<hierhead>(walkNode)->word;
+        const uint64_t nodeType = wide(typeWord) & 0x3full;
         typeInTable = nodeType < 0x20ull;
         const uint64_t currentNode = nodeAt.full();
-        call.leave(v0, word);
+        call.leave(v0, typeWord);
         call.leave(v1, typeInTable);
         call.leave64(a0, nodeType);
         typedNode.setFull(currentNode);
@@ -2631,22 +2631,22 @@ sphereResult:
     }
     {
         const uint32_t boundsHalf = as<animtransform>(walkNode)->boundsHalf;
-        word2 = as<hiergroup>(walkNode)->word;
+        sphereSurfWord = as<hiergroup>(walkNode)->word;
         const uint32_t firstChild = as<hiergroup>(walkNode)->firstChild;
         boundsHalfMinus1 = boundsHalf - 0x1;
-        highIdBits = wide(word2) & 0xfffffffffffc0000ull;
+        highIdBits = wide(sphereSurfWord) & 0xfffffffffffc0000ull;
         as<HdTraverse3Frame>(call.sp())->node = firstChild;
         call.leave(v0, firstChild);
         call.leave64(v1, highIdBits);
         call.leave(a0, boundsHalf);
-        call.leave(a2, word2);
+        call.leave(a2, sphereSurfWord);
         call.leave(t0, boundsHalfMinus1);
     }
     if (highIdBits != 0)
     {
         const uint32_t hdCurStack2 = losDataPage + 0x1e40;
         // type: hdCurStack2 HdCurStack
-        const uint32_t highId = word2 >> 18;
+        const uint32_t highId = sphereSurfWord >> 18;
         const uint64_t nodeFields = as<HdCurStack>(hdCurStack2)->nodeFields;
         const uint64_t maskHalf = 0xffffffffffffc000ull << 16;
         const uint64_t maskLow = maskHalf | 0xffffull;
@@ -2656,10 +2656,10 @@ sphereResult:
         const uint64_t fieldsHighCleared = nodeFields & idClearMask;
         const uint64_t nodeFields20 = fieldsHighCleared | highIdShifted;
         as<HdCurStack>(hdCurStack2)->nodeFields = nodeFields20;
-        const uint32_t word3 = as<animtransform>(walkNode)->word;
+        const uint32_t sphereMatWord = as<animtransform>(walkNode)->word;
         call.leave64(v1, highIdShifted);
         call.leave64(a0, idClearMask);
-        groupWord = word3;
+        groupWord = sphereMatWord;
     }
     {
         lowIdBits = groupWord.full() & 0x3ff80ull;
@@ -2701,17 +2701,17 @@ sphereResult:
     goto pushRest;
 case1d1588:
     {
-        word4 = as<animtransform>(dispatchNode)->word;
-        highIdBits2 = wide(word4) & 0xfffffffffffc0000ull;
+        lodSurfWord = as<animtransform>(dispatchNode)->word;
+        highIdBits2 = wide(lodSurfWord) & 0xfffffffffffc0000ull;
         hdCurStack10 = losDataPage + 0x1e40;
         call.leave64(v0, highIdBits2);
-        call.leave(v1, word4);
+        call.leave(v1, lodSurfWord);
         call.leave(a1, hdCurStack10);
     }
     // type: a1 HdCurStack
     if (highIdBits2 != 0)
     {
-        const uint32_t highId2 = word4 >> 18;
+        const uint32_t highId2 = lodSurfWord >> 18;
         const uint64_t nodeFields3 = as<HdCurStack>(hdCurStack10)->nodeFields;
         const uint64_t maskHalf2 = 0xffffffffffffc000ull << 16;
         const uint64_t maskLow2 = maskHalf2 | 0xffffull;
@@ -2721,8 +2721,8 @@ case1d1588:
         const uint64_t fieldsHighCleared2 = nodeFields3 & idClearMask2;
         const uint64_t nodeFields18 = fieldsHighCleared2 | highIdShifted2;
         as<HdCurStack>(hdCurStack10)->nodeFields = nodeFields18;
-        const uint32_t word5 = as<animtransform>(dispatchNode)->word;
-        headWord = word5;
+        const uint32_t lodMatWord = as<animtransform>(dispatchNode)->word;
+        headWord = lodMatWord;
         call.leave64(a0, idClearMask2);
     }
     {
@@ -2770,16 +2770,16 @@ startMoved:
     if (call.callGuest(8, kMathfSubVector, kEndMoved, {argIn64(a2, translateVector.full()), argIn64(a0, translatePoint.full()), argIn64(a1, translatePoint.full())})) return;
 endMoved:
     {
-        word6 = as<animtransform>(dispatchNode)->word;
+        transSurfWord = as<animtransform>(dispatchNode)->word;
         const uint32_t boundsHalf3 = as<animtransform>(dispatchNode)->boundsHalf;
         const uint32_t node2 = call.read<uint32_t>(dispatchNode + 0x1c);
-        highIdBits3 = wide(word6) & 0xfffffffffffc0000ull;
+        highIdBits3 = wide(transSurfWord) & 0xfffffffffffc0000ull;
         boundsHalf3Minus1 = boundsHalf3 - 0x1;
         as<HdTraverse3Frame>(call.sp())->node = node2;
         call.leave64(v0, highIdBits3);
         call.leave(v1, node2);
         call.leave(a0, boundsHalf3);
-        call.leave(a1, word6);
+        call.leave(a1, transSurfWord);
         call.leave(t0, boundsHalf3Minus1);
     }
     if (highIdBits3 != 0)
@@ -2787,7 +2787,7 @@ endMoved:
         // type: s2 HdCurStack
         {
             const uint64_t nodeFields5 = as<HdCurStack>(translateStack)->nodeFields;
-            const uint32_t highId3 = word6 >> 18;
+            const uint32_t highId3 = transSurfWord >> 18;
             const uint64_t maskHalf3 = 0xffffffffffffc000ull << 16;
             const uint64_t maskLow3 = maskHalf3 | 0xffffull;
             const uint64_t maskShifted3 = maskLow3 << 16;
@@ -2796,10 +2796,10 @@ endMoved:
             const uint64_t fieldsHighCleared3 = nodeFields5 & idClearMask3;
             const uint64_t nodeFields19 = fieldsHighCleared3 | highIdShifted3;
             as<HdCurStack>(translateStack)->nodeFields = nodeFields19;
-            const uint32_t word7 = as<animtransform>(walkNode)->word;
+            const uint32_t transMatWord = as<animtransform>(walkNode)->word;
             call.leave64(v1, highIdShifted3);
             call.leave64(a0, idClearMask3);
-            translateWord = word7;
+            translateWord = transMatWord;
         }
     }
     {
@@ -2859,26 +2859,26 @@ case1d16e4:
                 as<HdCurStack>(losDataPage + 0x1e40)->fromX = fromX2;
                 const uint32_t f0Value = std::bit_cast<uint32_t>(as<animtransform>(dispatchNode)->preMatrix01);
                 const uint32_t pointZ = as<HdCurStack>(hdCurStack4)->pointZ;
-                const uint32_t difference = bozo::fsub(ctx, fromY, f0Value);
-                as<HdCurStack>(hdCurStack4)->fromY = difference;
+                const uint32_t localFromY = bozo::fsub(ctx, fromY, f0Value);
+                as<HdCurStack>(hdCurStack4)->fromY = localFromY;
                 const uint32_t f0Value2 = std::bit_cast<uint32_t>(as<animtransform>(dispatchNode)->preMatrix02);
-                const uint32_t difference2 = bozo::fsub(ctx, fromZ, f0Value2);
-                as<HdCurStack>(hdCurStack4)->fromZ = difference2;
+                const uint32_t localFromZ = bozo::fsub(ctx, fromZ, f0Value2);
+                as<HdCurStack>(hdCurStack4)->fromZ = localFromZ;
                 const uint32_t f0Value3 = std::bit_cast<uint32_t>(as<animtransform>(dispatchNode)->preMatrix00);
-                const uint32_t difference3 = bozo::fsub(ctx, pointX, f0Value3);
-                as<HdCurStack>(hdCurStack4)->pointX = difference3;
+                const uint32_t localPointX = bozo::fsub(ctx, pointX, f0Value3);
+                as<HdCurStack>(hdCurStack4)->pointX = localPointX;
                 const uint32_t f0Value4 = std::bit_cast<uint32_t>(as<animtransform>(dispatchNode)->preMatrix01);
-                const uint32_t difference4 = bozo::fsub(ctx, pointY, f0Value4);
-                as<HdCurStack>(hdCurStack4)->pointY = difference4;
+                const uint32_t localPointY = bozo::fsub(ctx, pointY, f0Value4);
+                as<HdCurStack>(hdCurStack4)->pointY = localPointY;
                 const uint32_t f0Value5 = std::bit_cast<uint32_t>(as<animtransform>(dispatchNode)->preMatrix02);
-                const uint32_t difference5 = bozo::fsub(ctx, pointZ, f0Value5);
-                as<HdCurStack>(hdCurStack4)->pointZ = difference5;
+                const uint32_t localPointZ = bozo::fsub(ctx, pointZ, f0Value5);
+                as<HdCurStack>(hdCurStack4)->pointZ = localPointZ;
                 f[0] = f0Value5;
-                f[1] = difference;
-                f[2] = difference2;
-                f[3] = difference3;
-                f[4] = difference4;
-                f[5] = difference5;
+                f[1] = localFromY;
+                f[2] = localFromZ;
+                f[3] = localPointX;
+                f[4] = localPointY;
+                f[5] = localPointZ;
             }
             const uint64_t destination = scratchVector;
             hdCurStack = hdCurStack4;
@@ -2912,11 +2912,11 @@ endTurned:
             const uint32_t newMatrixOffset = hdMatIdx_4fbee42 << 6;
             const uint32_t curMatrixOffset = matrixIndex2 << 6;
             const uint32_t lhs = curMatrixOffset + sym::hdMatStack_551e80.address;
-            const uint32_t product = newMatrixOffset + sym::hdMatStack_551e80.address;
+            const uint32_t newMatrixAt = newMatrixOffset + sym::hdMatStack_551e80.address;
             const uint64_t rhs2 = rotateMatrix.full();
             sdata->hdMatIdx_4fbee4 = hdMatIdx_4fbee42;
             call.leave(v0, sym::hdMatStack_551e80.address);
-            if (call.callGuest(8, kMathfMulMatrix3x3, kMatrixStacked, {argIn(a0, product), argIn(a1, lhs), argIn64(a2, rhs2)})) return;
+            if (call.callGuest(8, kMathfMulMatrix3x3, kMatrixStacked, {argIn(a0, newMatrixAt), argIn(a1, lhs), argIn64(a2, rhs2)})) return;
         }
     }
 matrixStacked:
@@ -2996,17 +2996,17 @@ restPushed:
     goto node;
 case1d188c:
     {
-        word8 = as<animtransform>(dispatchNode)->word;
-        highIdBits5 = wide(word8) & 0xfffffffffffc0000ull;
+        sel6SurfWord = as<animtransform>(dispatchNode)->word;
+        highIdBits5 = wide(sel6SurfWord) & 0xfffffffffffc0000ull;
         hdCurStack12 = losDataPage + 0x1e40;
         call.leave64(v0, highIdBits5);
-        call.leave(v1, word8);
+        call.leave(v1, sel6SurfWord);
         call.leave(a1, hdCurStack12);
     }
     // type: a1 HdCurStack
     if (highIdBits5 != 0)
     {
-        const uint32_t highId5 = word8 >> 18;
+        const uint32_t highId5 = sel6SurfWord >> 18;
         const uint64_t nodeFields9 = as<HdCurStack>(hdCurStack12)->nodeFields;
         const uint64_t maskHalf5 = 0xffffffffffffc000ull << 16;
         const uint64_t maskLow5 = maskHalf5 | 0xffffull;
@@ -3017,8 +3017,8 @@ case1d188c:
         const uint64_t nodeFields21 = fieldsHighCleared5 | highIdShifted5;
         as<HdCurStack>(hdCurStack12)->nodeFields = nodeFields21;
         // type: s3 hierswitch
-        const uint32_t word9 = as<hierswitch>(walkNode)->word;
-        headWord = word9;
+        const uint32_t sel6MatWord = as<hierswitch>(walkNode)->word;
+        headWord = sel6MatWord;
         call.leave64(a0, idClearMask5);
     }
     {
@@ -3054,17 +3054,17 @@ case1d188c:
     goto child;
 case1d1920:
     {
-        word10 = as<animtransform>(dispatchNode)->word;
-        highIdBits6 = wide(word10) & 0xfffffffffffc0000ull;
+        sel31SurfWord = as<animtransform>(dispatchNode)->word;
+        highIdBits6 = wide(sel31SurfWord) & 0xfffffffffffc0000ull;
         hdCurStack14 = losDataPage + 0x1e40;
         call.leave64(v0, highIdBits6);
-        call.leave(v1, word10);
+        call.leave(v1, sel31SurfWord);
         call.leave(a1, hdCurStack14);
     }
     // type: a1 HdCurStack
     if (highIdBits6 != 0)
     {
-        const uint32_t highId6 = word10 >> 18;
+        const uint32_t highId6 = sel31SurfWord >> 18;
         const uint64_t nodeFields11 = as<HdCurStack>(hdCurStack14)->nodeFields;
         const uint64_t maskHalf6 = 0xffffffffffffc000ull << 16;
         const uint64_t maskLow6 = maskHalf6 | 0xffffull;
@@ -3075,8 +3075,8 @@ case1d1920:
         const uint64_t nodeFields22 = fieldsHighCleared6 | highIdShifted6;
         as<HdCurStack>(hdCurStack14)->nodeFields = nodeFields22;
         // type: s3 HierTableSwitch
-        const uint32_t word11 = as<HierTableSwitch>(walkNode)->word;
-        headWord = word11;
+        const uint32_t sel31MatWord = as<HierTableSwitch>(walkNode)->word;
+        headWord = sel31MatWord;
         call.leave64(a0, idClearMask6);
     }
     {
@@ -3114,17 +3114,17 @@ case1d1920:
     goto child;
 case1d19b8:
     {
-        word12 = as<animtransform>(dispatchNode)->word;
-        highIdBits7 = wide(word12) & 0xfffffffffffc0000ull;
+        groupSurfWord = as<animtransform>(dispatchNode)->word;
+        highIdBits7 = wide(groupSurfWord) & 0xfffffffffffc0000ull;
         hdCurStack8 = losDataPage + 0x1e40;
         call.leave64(v0, highIdBits7);
-        call.leave(v1, word12);
+        call.leave(v1, groupSurfWord);
         call.leave(a1, hdCurStack8);
     }
     // type: a1 HdCurStack
     if (highIdBits7 != 0)
     {
-        const uint32_t highId7 = word12 >> 18;
+        const uint32_t highId7 = groupSurfWord >> 18;
         const uint64_t nodeFields13 = as<HdCurStack>(hdCurStack8)->nodeFields;
         const uint64_t maskHalf7 = 0xffffffffffffc000ull << 16;
         const uint64_t maskLow7 = maskHalf7 | 0xffffull;
@@ -3135,8 +3135,8 @@ case1d19b8:
         const uint64_t nodeFields23 = fieldsHighCleared7 | highIdShifted7;
         as<HdCurStack>(hdCurStack8)->nodeFields = nodeFields23;
         // type: s3 hierhead
-        const uint32_t word13 = as<hierhead>(walkNode)->word;
-        headWord = word13;
+        const uint32_t groupMatWord = as<hierhead>(walkNode)->word;
+        headWord = groupMatWord;
         call.leave64(a0, idClearMask7);
     }
     {
@@ -3160,15 +3160,15 @@ case1d19b8:
         const uint32_t hdCurStack5 = losDataPage + 0x1e40;
         // type: hdCurStack5 HdCurStack
         // type: s3 hierhead
-        const uint32_t word42 = as<hierhead>(walkNode)->word4;
+        const uint32_t groupChild = as<hierhead>(walkNode)->word4;
         const uint32_t matrixIndex3 = as<HdCurStack>(hdCurStack5)->matrixIndex;
         // type: hdCurStack5 HdCurStack
         const uint32_t animInst2 = as<HdCurStack>(hdCurStack5)->animInst;
         const uint32_t head = walkNode + 8;
-        as<HdTraverse3Frame>(call.sp())->node = word42;
+        as<HdTraverse3Frame>(call.sp())->node = groupChild;
         const uint32_t pointAt3 = hdCurStack5 + offsetof(HdCurStack, point);
         call.leave(v0, hdCurStack5);
-        call.leave(v1, word42);
+        call.leave(v1, groupChild);
         if (call.callGuest(8, kHdPush, kGroupPushed, {argIn(a0, head), argIn(a1, matrixIndex3), argIn(a2, hdCurStack5), argIn(a3, pointAt3), argIn(t0, 1), argIn(t1, animInst2)})) return;
     }
 groupPushed:
@@ -3402,12 +3402,12 @@ startDistance:
         if (!bozo::fcond(ctx))
             goto done;
         {
-            const uint32_t difference = bozo::fsub(ctx, radius, startDistSq);
-            const uint32_t product = bozo::fmul(ctx, alongDir, alongDir);
-            const uint32_t sum = bozo::fadd(ctx, difference, product);
-            bozo::fcompare(ctx, bozo::ps2f::lt(zero, sum));
-            f[0] = sum;
-            f[1] = product;
+            const uint32_t radiusLeft = bozo::fsub(ctx, radius, startDistSq);
+            const uint32_t alongSq = bozo::fmul(ctx, alongDir, alongDir);
+            const uint32_t discriminant = bozo::fadd(ctx, radiusLeft, alongSq);
+            bozo::fcompare(ctx, bozo::ps2f::lt(zero, discriminant));
+            f[0] = discriminant;
+            f[1] = alongSq;
         }
         centreFromEndAt = call.sp() + offsetof(HdSphereTest4Frame, centreFromEnd);
         if (!bozo::fcond(ctx))
@@ -3454,13 +3454,13 @@ TMB_WAITS(0x1d1db0);
 // s3/s6 0x550000, s4 the plane index, s5 sp + 0x10.
 TMB_ROUTINE(0x1d1ee8, "hdColNode__FP20_hiercollisionvolume", calls, none)
 {
-    uint32_t difference;
-    uint32_t quotient2;
+    uint32_t endPlaneDist;
+    uint32_t startT;
     uint32_t hdRayDir_54f8702;
     uint32_t clipStartX;
     uint32_t clipStartY;
     uint32_t clipStartZ;
-    uint32_t product6;
+    uint32_t startStepZ;
     uint32_t planeCount;
     uint64_t planeReported;
     uint32_t morePlanes;
@@ -3592,11 +3592,11 @@ startDistance:
 endDistance:
     planeDistance = std::bit_cast<uint32_t>(as<HierColPlane>(hierColPlane)->distance);
     bozo::fcompare(ctx, bozo::ps2f::le(zero, startDist));
-    difference = bozo::fsub(ctx, endDot, planeDistance);
-    endDist = difference;
+    endPlaneDist = bozo::fsub(ctx, endDot, planeDistance);
+    endDist = endPlaneDist;
     if (bozo::fcond(ctx))
     {
-        bozo::fcompare(ctx, bozo::ps2f::le(zero, difference));
+        bozo::fcompare(ctx, bozo::ps2f::le(zero, endPlaneDist));
         call.leave(v0, 0);
         if (bozo::fcond(ctx))
             goto done;
@@ -3618,30 +3618,30 @@ endDistance:
         if (call.callGuest(8, kMathfDotProduct, kEndClipped, {argIn64(a1, rayDirection.full())})) return;
     endClipped:
         {
-            const uint32_t quotient = bozo::fdiv(ctx, endDist, endClipDot);
+            const uint32_t endT = bozo::fdiv(ctx, endDist, endClipDot);
             const uint32_t hdRayDir_54f870 = element<&GameBss::hdRayDir_54f870>(fVector + 0x4);
             const uint32_t f1Value = std::bit_cast<uint32_t>(as<FVector>(fVector)->z);
             const uint32_t f3Value = call.read<uint32_t>(rayPage - 0x790);
             const uint32_t clipEndX2 = as<HdColNode4Frame>(call.sp())->clipEndX;
             const uint32_t clipEndY = as<HdColNode4Frame>(call.sp())->clipEndY;
             const uint32_t clipEndZ = as<HdColNode4Frame>(call.sp())->clipEndZ;
-            const uint32_t f0Value = quotient ^ 0x80000000;
-            const uint32_t product = bozo::fmul(ctx, f1Value, f0Value);
-            const uint32_t product2 = bozo::fmul(ctx, f3Value, f0Value);
-            const uint32_t product3 = bozo::fmul(ctx, hdRayDir_54f870, f0Value);
-            const uint32_t sum = bozo::fadd(ctx, clipEndZ, product);
-            const uint32_t sum2 = bozo::fadd(ctx, clipEndX2, product2);
-            const uint32_t sum3 = bozo::fadd(ctx, clipEndY, product3);
-            as<HdColNode4Frame>(call.sp())->clipEndZ = sum;
-            as<HdColNode4Frame>(call.sp())->clipEndX = sum2;
-            as<HdColNode4Frame>(call.sp())->clipEndY = sum3;
+            const uint32_t f0Value = endT ^ 0x80000000;
+            const uint32_t endStepZ = bozo::fmul(ctx, f1Value, f0Value);
+            const uint32_t endStepX = bozo::fmul(ctx, f3Value, f0Value);
+            const uint32_t endStepY = bozo::fmul(ctx, hdRayDir_54f870, f0Value);
+            const uint32_t clippedEndZ = bozo::fadd(ctx, clipEndZ, endStepZ);
+            const uint32_t clippedEndX = bozo::fadd(ctx, clipEndX2, endStepX);
+            const uint32_t clippedEndY = bozo::fadd(ctx, clipEndY, endStepY);
+            as<HdColNode4Frame>(call.sp())->clipEndZ = clippedEndZ;
+            as<HdColNode4Frame>(call.sp())->clipEndX = clippedEndX;
+            as<HdColNode4Frame>(call.sp())->clipEndY = clippedEndY;
             f[0] = f0Value;
-            f[1] = product;
-            f[2] = sum;
-            f[3] = product2;
-            f[4] = product3;
-            f[5] = sum2;
-            f[6] = sum3;
+            f[1] = endStepZ;
+            f[2] = clippedEndZ;
+            f[3] = endStepX;
+            f[4] = endStepY;
+            f[5] = clippedEndX;
+            f[6] = clippedEndY;
         }
         goto nextLoad;
     }
@@ -3655,34 +3655,34 @@ checkEnd:
     if (call.callGuest(8, kMathfDotProduct, kStartClipped, {argIn64(a1, rayDirection.full())})) return;
 startClipped:
     {
-        quotient2 = bozo::fdiv(ctx, startDist, startClipDot);
+        startT = bozo::fdiv(ctx, startDist, startClipDot);
         hdRayDir_54f8702 = element<&GameBss::hdRayDir_54f870>(fVector + 0x4);
         f[1] = std::bit_cast<uint32_t>(as<FVector>(fVector)->z);
         f[3] = call.read<uint32_t>(rayPage - 0x790);
         clipStartX = as<HdColNode4Frame>(call.sp())->clipStartX;
         clipStartY = as<HdColNode4Frame>(call.sp())->clipStartY;
         clipStartZ = as<HdColNode4Frame>(call.sp())->clipStartZ;
-        hitT = quotient2 ^ 0x80000000;
+        hitT = startT ^ 0x80000000;
         const uint32_t planeMask = as<hiercollisionvolume>(hiercollisionvolume2Saved)->planeMask;
         const uint32_t planeMaskShifted = static_cast<uint32_t>(static_cast<int32_t>(planeMask) >> (planeIndex & 31u));
-        product6 = bozo::fmul(ctx, f[1], hitT);
-        f[1] = product6;
+        startStepZ = bozo::fmul(ctx, f[1], hitT);
+        f[1] = startStepZ;
         const uint64_t planeMaskFlipped = wide(planeMaskShifted) ^ 0x1ull;
         {
-            const uint32_t product4 = bozo::fmul(ctx, f[3], hitT);
+            const uint32_t startStepX = bozo::fmul(ctx, f[3], hitT);
             planeReported = planeMaskFlipped & 0x1ull;
-            const uint32_t product5 = bozo::fmul(ctx, hdRayDir_54f8702, hitT);
-            const uint32_t sum4 = bozo::fadd(ctx, clipStartZ, product6);
-            const uint32_t sum5 = bozo::fadd(ctx, clipStartX, product4);
-            const uint32_t sum6 = bozo::fadd(ctx, clipStartY, product5);
-            as<HdColNode4Frame>(call.sp())->clipStartZ = sum4;
-            as<HdColNode4Frame>(call.sp())->clipStartX = sum5;
-            as<HdColNode4Frame>(call.sp())->clipStartY = sum6;
-            f[2] = sum4;
-            f[3] = product4;
-            f[4] = product5;
-            f[5] = sum5;
-            f[6] = sum6;
+            const uint32_t startStepY = bozo::fmul(ctx, hdRayDir_54f8702, hitT);
+            const uint32_t clippedStartZ = bozo::fadd(ctx, clipStartZ, startStepZ);
+            const uint32_t clippedStartX = bozo::fadd(ctx, clipStartX, startStepX);
+            const uint32_t clippedStartY = bozo::fadd(ctx, clipStartY, startStepY);
+            as<HdColNode4Frame>(call.sp())->clipStartZ = clippedStartZ;
+            as<HdColNode4Frame>(call.sp())->clipStartX = clippedStartX;
+            as<HdColNode4Frame>(call.sp())->clipStartY = clippedStartY;
+            f[2] = clippedStartZ;
+            f[3] = startStepX;
+            f[4] = startStepY;
+            f[5] = clippedStartX;
+            f[6] = clippedStartY;
         }
         call.leave64(v0, planeReported);
     }
@@ -4117,11 +4117,11 @@ endTurned:
             const uint32_t newMatrixOffset = hdMatIdx_4fbee42 << 6;
             const uint32_t curMatrixOffset = matrixIndex2 << 6;
             const uint32_t lhs = curMatrixOffset + sym::hdMatStack_551e80.address;
-            const uint32_t product = newMatrixOffset + sym::hdMatStack_551e80.address;
+            const uint32_t newMatrixAt = newMatrixOffset + sym::hdMatStack_551e80.address;
             const uint64_t rhs = instMatrixAt.full();
             sdata->hdMatIdx_4fbee4 = hdMatIdx_4fbee42;
             call.leave(v0, sym::hdMatStack_551e80.address);
-            if (call.callGuest(8, kMathfMulMatrix3x3, kMatrixStacked, {argIn(a0, product), argIn(a1, lhs), argIn64(a2, rhs)})) return;
+            if (call.callGuest(8, kMathfMulMatrix3x3, kMatrixStacked, {argIn(a0, newMatrixAt), argIn(a1, lhs), argIn64(a2, rhs)})) return;
         }
     }
 matrixStacked:
@@ -4274,13 +4274,13 @@ cleared:
             // type: hdCurStack2 HdCurStack
             const uint64_t resultBuffer = call.reg64(sp);
             const uint32_t curStackTo = sym::hdCurStack_551e40.address + 0x10;
-            const uint64_t result = resultBuffer;
+            const uint64_t bspResultOut = resultBuffer;
             hdCurStack = sym::hdCurStack_551e40.address;
             call.leave(v0, 0x550000);
             call.leave(a0, tree);
             call.leave(a1, sym::hdCurStack_551e40.address);
             call.leave(a2, curStackTo);
-            call.leave64(a3, result);
+            call.leave64(a3, bspResultOut);
             curStackAt = sym::hdCurStack_551e40.address;
         }
     }
@@ -4342,22 +4342,22 @@ tested:
             {
                 const uint32_t offsetX2 = as<HdBspNode3Frame>(call.sp())->offsetX;
                 const uint32_t offsetY = as<HdBspNode3Frame>(call.sp())->offsetY;
-                const uint32_t product = bozo::fmul(ctx, offsetX2, offsetX2);
+                const uint32_t offXSq = bozo::fmul(ctx, offsetX2, offsetX2);
                 const uint32_t offsetZ = as<HdBspNode3Frame>(call.sp())->offsetZ;
-                const uint32_t product2 = bozo::fmul(ctx, offsetY, offsetY);
+                const uint32_t offYSq = bozo::fmul(ctx, offsetY, offsetY);
                 hdResult_4fbedc2 = sdata->hdResult_4fbedc;
-                const uint32_t product3 = bozo::fmul(ctx, offsetZ, offsetZ);
-                const uint32_t sum = bozo::fadd(ctx, product, product2);
-                const uint32_t sum2 = bozo::fadd(ctx, sum, product3);
+                const uint32_t offZSq = bozo::fmul(ctx, offsetZ, offsetZ);
+                const uint32_t offXYSq = bozo::fadd(ctx, offXSq, offYSq);
+                const uint32_t hitDistSq = bozo::fadd(ctx, offXYSq, offZSq);
                  // type: hdResult_4fbedc2 HdResult
-                as<HdResult>(hdResult_4fbedc2)->depth = sum2;
-                f[0] = sum2;
-                f[1] = product3;
-                f[2] = product2;
+                as<HdResult>(hdResult_4fbedc2)->depth = hitDistSq;
+                f[0] = hitDistSq;
+                f[1] = offZSq;
+                f[2] = offYSq;
             }
-            const uint32_t word = as<hierbspnode>(bspNode)->word;
-            highIdBits = wide(word) & 0xfffffffffffc0000ull;
-            surface2 = word >> 18;
+            const uint32_t nodeWord = as<hierbspnode>(bspNode)->word;
+            highIdBits = wide(nodeWord) & 0xfffffffffffc0000ull;
+            surface2 = nodeWord >> 18;
             call.leave64(v0, highIdBits);
             call.leave(v1, surface2);
             call.leave(a0, hdResult_4fbedc2);
@@ -4366,8 +4366,8 @@ tested:
         {
             {
                 as<HdResult>(hdResult_4fbedc2)->surface = surface2;
-                const uint32_t word2 = as<hierbspnode>(bspNode)->word;
-                const uint32_t handleRaw = word2 >> 7;
+                const uint32_t nodeWordAgain = as<hierbspnode>(bspNode)->word;
+                const uint32_t handleRaw = nodeWordAgain >> 7;
                 const uint64_t handle = wide(handleRaw) & 0x7ffull;
                 as<HdResult>(hdResult_4fbedc2)->handle = static_cast<uint32_t>(handle);
                 call.leave64(v0, handle);
@@ -4434,7 +4434,7 @@ TMB_RESUMES(0x1d2560, 0x1d258cu, 0x1d25a8u, 0x1d25ecu, 0x1d2600u, 0x1d261cu, 0x1
 // the plane, then sp + 0x20 / sp + 0x10; s4/s5 0x550000.
 TMB_ROUTINE(0x1d26f0, "hdLosResult__FP20_hiercollisionvolumei", calls, none)
 {
-    uint32_t quotient;
+    uint32_t negT;
     uint32_t hdRayDir_54f870;
     uint32_t fromZ;
     uint32_t fromX;
@@ -4547,7 +4547,7 @@ distance:
 normalTurned:
     if (call.callGuest(8, kMathfDotProduct, kSlope, {argIn64(a0, planeNormal.full()), argIn64(a1, rayDir.full())})) return;
 slope:
-    quotient = bozo::fdiv(ctx, f[20], slopeDot);
+    negT = bozo::fdiv(ctx, f[20], slopeDot);
     f[2] = std::bit_cast<uint32_t>(as<FVector>(fVector)->z);
     hdRayDir_54f870 = element<&GameBss::hdRayDir_54f870>(fVector + 0x4);
     offsetVectorAt = call.sp() + offsetof(HdLosResultFrame, offsetX);
@@ -4559,22 +4559,22 @@ slope:
     call.move(a2, s6);
     {
         const uint32_t f4Value = std::bit_cast<uint32_t>(as<FVector>(curStackPage + 0x1e40)->x);
-        const uint32_t f20Value = quotient ^ 0x80000000;
-        const uint32_t product = bozo::fmul(ctx, f[2], f20Value);
-        const uint32_t product2 = bozo::fmul(ctx, f[5], f20Value);
-        const uint32_t product3 = bozo::fmul(ctx, hdRayDir_54f870, f20Value);
-        const uint32_t sum = bozo::fadd(ctx, fromX, product);
-        const uint32_t sum2 = bozo::fadd(ctx, f4Value, product2);
-        const uint32_t sum3 = bozo::fadd(ctx, fromZ, product3);
-        as<HdLosResultFrame>(call.sp())->hitStartZ = sum;
-        as<HdLosResultFrame>(call.sp())->hitStartX = sum2;
-        as<HdLosResultFrame>(call.sp())->hitStartY = sum3;
-        f[0] = sum;
-        f[1] = sum3;
-        f[2] = product;
-        f[3] = product3;
-        f[4] = sum2;
-        f[5] = product2;
+        const uint32_t f20Value = negT ^ 0x80000000;
+        const uint32_t stepZ = bozo::fmul(ctx, f[2], f20Value);
+        const uint32_t stepX = bozo::fmul(ctx, f[5], f20Value);
+        const uint32_t stepY = bozo::fmul(ctx, hdRayDir_54f870, f20Value);
+        const uint32_t hitPosZ = bozo::fadd(ctx, fromX, stepZ);
+        const uint32_t hitPosX = bozo::fadd(ctx, f4Value, stepX);
+        const uint32_t hitPosY = bozo::fadd(ctx, fromZ, stepY);
+        as<HdLosResultFrame>(call.sp())->hitStartZ = hitPosZ;
+        as<HdLosResultFrame>(call.sp())->hitStartX = hitPosX;
+        as<HdLosResultFrame>(call.sp())->hitStartY = hitPosY;
+        f[0] = hitPosZ;
+        f[1] = hitPosY;
+        f[2] = stepZ;
+        f[3] = stepY;
+        f[4] = hitPosX;
+        f[5] = stepX;
         f[20] = f20Value;
     }
     if (call.callGuest(8, kMathfSubVector, kOffset)) return;
@@ -4600,22 +4600,22 @@ fromPrevious:
         {
             const uint32_t offsetX2 = as<HdLosResultFrame>(call.sp())->offsetX;
             const uint32_t offsetY = as<HdLosResultFrame>(call.sp())->offsetY;
-            const uint32_t product4 = bozo::fmul(ctx, offsetX2, offsetX2);
+            const uint32_t offXSq = bozo::fmul(ctx, offsetX2, offsetX2);
             const uint32_t offsetZ = as<HdLosResultFrame>(call.sp())->offsetZ;
-            const uint32_t product5 = bozo::fmul(ctx, offsetY, offsetY);
+            const uint32_t offYSq = bozo::fmul(ctx, offsetY, offsetY);
             hdResult_4fbedc2 = sdata->hdResult_4fbedc;
-            const uint32_t product6 = bozo::fmul(ctx, offsetZ, offsetZ);
-            const uint32_t sum4 = bozo::fadd(ctx, product4, product5);
-            const uint32_t sum5 = bozo::fadd(ctx, sum4, product6);
+            const uint32_t offZSq = bozo::fmul(ctx, offsetZ, offsetZ);
+            const uint32_t offXYSq = bozo::fadd(ctx, offXSq, offYSq);
+            const uint32_t hitDistSq = bozo::fadd(ctx, offXYSq, offZSq);
              // type: hdResult_4fbedc2 HdResult
-            as<HdResult>(hdResult_4fbedc2)->depth = sum5;
-            f[0] = sum5;
-            f[1] = product6;
-            f[2] = product5;
+            as<HdResult>(hdResult_4fbedc2)->depth = hitDistSq;
+            f[0] = hitDistSq;
+            f[1] = offZSq;
+            f[2] = offYSq;
         }
-        const uint32_t word = as<hiercollisionvolume>(volume)->word;
-        highIdBits = wide(word) & 0xfffffffffffc0000ull;
-        surface2 = word >> 18;
+        const uint32_t volumeWord = as<hiercollisionvolume>(volume)->word;
+        highIdBits = wide(volumeWord) & 0xfffffffffffc0000ull;
+        surface2 = volumeWord >> 18;
         call.leave64(v0, highIdBits);
         call.leave(v1, surface2);
         call.leave(a0, hdResult_4fbedc2);
@@ -4624,8 +4624,8 @@ fromPrevious:
     {
         {
             as<HdResult>(hdResult_4fbedc2)->surface = surface2;
-            const uint32_t word2 = as<hiercollisionvolume>(volume)->word;
-            const uint32_t handleRaw = word2 >> 7;
+            const uint32_t volumeWordAgain = as<hiercollisionvolume>(volume)->word;
+            const uint32_t handleRaw = volumeWordAgain >> 7;
             const uint64_t handle = wide(handleRaw) & 0x7ffull;
             as<HdResult>(hdResult_4fbedc2)->handle = static_cast<uint32_t>(handle);
             call.leave64(v0, handle);

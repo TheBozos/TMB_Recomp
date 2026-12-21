@@ -423,6 +423,7 @@ body of a `for` without braces): v65's first run missed that in `uiFlashButtonLe
 | vroles (agents) | batches 14, 15: 430 registers, 1,066 roles (temporaries in all: 2,953 registers, 8,961 roles) | v104 |
 | fvroles (agents) | float temporaries f0..f19 named role by role (`fregroles.py --volatile`, a `uint32_t &name = f[0];` per role): callee results (eased values, distances, headings), field loads, float arguments; 970 registers, 2,501 roles | v105 |
 | element cursors | `as<Vehicle>(p - 0x1a90)->tires[0]` and `as<T>(p - off)->arr[i]` -> `element<&Vehicle::tires>(p)` where a compile-time check proved off == offsetof(arr) + i * sizeof(element) (218 + 403); tire-record locals named `vehicle...` renamed (`localspec.py --any`): 11 | v106 |
+| generic (agents) | lifted arithmetic names (`product3`, `sum4`, `difference2`, `asFloat`, `asInt`, `word`, `value`, `result`) named for what they hold (`localspec.py --any`), batches 0, 2-5: 2,833 | v107 |
 
 ## Done
 

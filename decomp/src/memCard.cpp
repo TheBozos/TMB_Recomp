@@ -423,10 +423,10 @@ TMB_ROUTINE(0x1dd990, "getFileAttr__10MemoryCardPc", calls, v0)
         [[fallthrough]];
     case kSynced:
     {
-        const int32_t result = memp_word(call, self + memp_result);
+        const int32_t dirResult = memp_word(call, self + memp_result);
         const uint32_t attr = call.read<uint16_t>(call.sp() + memp_kEntryAttr);
-        call.leave(v1, static_cast<uint32_t>(result));
-        call.leave(v0, result >= 0 ? (attr & 0x80u) : 0u);
+        call.leave(v1, static_cast<uint32_t>(dirResult));
+        call.leave(v0, dirResult >= 0 ? (attr & 0x80u) : 0u);
         break;
     }
     default:
@@ -519,9 +519,9 @@ TMB_ROUTINE(0x1dd8b0, "createEmptyFile__10MemoryCardPCc", calls, v0)
     }
     case kWritten:
     {
-        const int32_t result = memp_word(call, self + memp_result);
-        call.leave(v1, static_cast<uint32_t>(result));
-        if (result < 0)
+        const int32_t cardResult = memp_word(call, self + memp_result);
+        call.leave(v1, static_cast<uint32_t>(cardResult));
+        if (cardResult < 0)
         {
             call.leave(v0, 0);
             break;
@@ -532,9 +532,9 @@ TMB_ROUTINE(0x1dd8b0, "createEmptyFile__10MemoryCardPCc", calls, v0)
     }
     case kClosed:
     {
-        const int32_t result = memp_word(call, self + memp_result);
-        call.leave(v1, static_cast<uint32_t>(result));
-        call.leave(v0, -1 < result);
+        const int32_t cardResult = memp_word(call, self + memp_result);
+        call.leave(v1, static_cast<uint32_t>(cardResult));
+        call.leave(v0, -1 < cardResult);
         break;
     }
     default:
@@ -596,9 +596,9 @@ TMB_ROUTINE(0x1dd520, "scrambleIconFiles__10MemoryCard", calls, v0)
     }
     case kWritten:
     {
-        const int32_t result = memp_word(call, self + memp_result);
-        call.leave(v1, static_cast<uint32_t>(result));
-        if (result < 0)
+        const int32_t cardResult = memp_word(call, self + memp_result);
+        call.leave(v1, static_cast<uint32_t>(cardResult));
+        if (cardResult < 0)
         {
             call.leave(v0, 0);
             break;
@@ -609,9 +609,9 @@ TMB_ROUTINE(0x1dd520, "scrambleIconFiles__10MemoryCard", calls, v0)
     }
     case kClosed:
     {
-        const int32_t result = memp_word(call, self + memp_result);
-        call.leave(v1, static_cast<uint32_t>(result));
-        call.leave(v0, -1 < result);
+        const int32_t cardResult = memp_word(call, self + memp_result);
+        call.leave(v1, static_cast<uint32_t>(cardResult));
+        call.leave(v0, -1 < cardResult);
         break;
     }
     default:
@@ -655,12 +655,12 @@ TMB_ROUTINE(0x1de0d0, "checkMemoryCardStatus__10MemoryCard", calls, v0)
     {
         const uint32_t sp = call.sp();
         const int32_t format = memp_word(call, sp + 8);
-        const int32_t result = memp_word(call, sp + 0x10);
+        const int32_t infoResult = memp_word(call, sp + 0x10);
         call.leave(v1, static_cast<uint32_t>(format));
-        call.leave(a0, static_cast<uint32_t>(result));
+        call.leave(a0, static_cast<uint32_t>(infoResult));
         if (format <= 0)
             call.leave(v0, 2);
-        else if (result < -9)
+        else if (infoResult < -9)
             call.leave(v0, 3);
         else
         {
@@ -670,7 +670,7 @@ TMB_ROUTINE(0x1de0d0, "checkMemoryCardStatus__10MemoryCard", calls, v0)
                 call.leave(v0, 4);
             else
             {
-                const uint64_t shifted = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(result + 2)));
+                const uint64_t shifted = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(infoResult + 2)));
                 const bool usable = 1u < shifted;
                 call.leave(v1, usable);
                 call.leave(v0, usable ? 1u : 5u);
@@ -712,9 +712,9 @@ TMB_ROUTINE(0x1de160, "returnAvailableSpace__10MemoryCard", calls, v0)
     case kSynced:
     {
         const uint32_t sp = call.sp();
-        const uint32_t result = as<MemoryCardReturnAvailableSpaceFrame>(sp)->syncResult;
-        call.leave(v1, result);
-        call.leave(v0, result != 0 ? 0u : as<MemoryCardReturnAvailableSpaceFrame>(sp)->freeSpace);
+        const uint32_t infoResult = as<MemoryCardReturnAvailableSpaceFrame>(sp)->syncResult;
+        call.leave(v1, infoResult);
+        call.leave(v0, infoResult != 0 ? 0u : as<MemoryCardReturnAvailableSpaceFrame>(sp)->freeSpace);
         break;
     }
     default:
@@ -1425,10 +1425,10 @@ TMB_ROUTINE(0x1dd070, "createUserDirectory__10MemoryCardbb", calls, v0)
         [[fallthrough]];
     case kSynced:
     {
-        const int32_t result = memp_word(call, thisCard + memp_result);
-        call.leave(v1, static_cast<uint32_t>(result));
+        const int32_t mkdirResult = memp_word(call, thisCard + memp_result);
+        call.leave(v1, static_cast<uint32_t>(mkdirResult));
         call.leave(v0, 0);
-        if (result < 0)
+        if (mkdirResult < 0)
             break;
         if (call.callGuest(8, memp_createIconFiles, kIcons, {argIn64(a0, thisCard.full())}))
             return;
@@ -1618,10 +1618,10 @@ TMB_ROUTINE(0x1de368, "listDirectory__10MemoryCardPc", calls, v0)
         [[fallthrough]];
     case kSynced:
     {
-        const int32_t result = memp_word(call, call.sp() + 0x10);
-        call.leave(v1, static_cast<uint32_t>(result));
+        const int32_t dirResult = memp_word(call, call.sp() + 0x10);
+        call.leave(v1, static_cast<uint32_t>(dirResult));
         call.leave(a0, 0x4f0000);
-        if (result < 0)
+        if (dirResult < 0)
         {
             call.leave(v0, 0);
             break;
@@ -1761,10 +1761,10 @@ TMB_ROUTINE(0x1de1b8, "returnUserDirectoryMemoryConsumption__10MemoryCardPcPi", 
         [[fallthrough]];
     case kReadSynced:
     {
-        const int32_t result = memp_word(call, call.sp() + offsetof(MemoryCardReturnUserDirectoryMemoryConsumptionFrame, syncResult));
-        call.leave(v1, static_cast<uint32_t>(result));
+        const int32_t syncStatus = memp_word(call, call.sp() + offsetof(MemoryCardReturnUserDirectoryMemoryConsumptionFrame, syncResult));
+        call.leave(v1, static_cast<uint32_t>(syncStatus));
         call.leave(v0, 0);
-        if (result < 0)
+        if (syncStatus < 0)
             break;
         if (call.callGuest(8, memp_sceMcClose, kClosed, {argIn(a0, as<MemoryCardReturnUserDirectoryMemoryConsumptionFrame>(call.sp())->descriptor)}))
             return;
@@ -1780,9 +1780,9 @@ TMB_ROUTINE(0x1de1b8, "returnUserDirectoryMemoryConsumption__10MemoryCardPcPi", 
     case kCloseSynced:
     {
         const uint32_t sp = call.sp();
-        const int32_t result = memp_word(call, sp + offsetof(MemoryCardReturnUserDirectoryMemoryConsumptionFrame, syncResult));
-        call.leave(v1, static_cast<uint32_t>(result));
-        if (result < 0)
+        const int32_t syncStatus = memp_word(call, sp + offsetof(MemoryCardReturnUserDirectoryMemoryConsumptionFrame, syncResult));
+        call.leave(v1, static_cast<uint32_t>(syncStatus));
+        if (syncStatus < 0)
         {
             call.leave(v0, 0);
             break;
@@ -1857,10 +1857,10 @@ TMB_ROUTINE(0x1de618, "makeFillerFile__10MemoryCardi", calls, v0)
     case kMadeSynced:
     {
         const uint32_t sp = call.sp();
-        const int32_t result = memp_word(call, thisCard + memp_result);
-        call.leave(v1, static_cast<uint32_t>(result));
+        const int32_t cardResult = memp_word(call, thisCard + memp_result);
+        call.leave(v1, static_cast<uint32_t>(cardResult));
         call.leave(a1, 0x500000);
-        if (result < 0)
+        if (cardResult < 0)
         {
             call.leave(v0, 0);
             break;
@@ -1868,15 +1868,15 @@ TMB_ROUTINE(0x1de618, "makeFillerFile__10MemoryCardi", calls, v0)
         const uint32_t name = fillerName;
         const uint32_t half = call.read<uint16_t>(name + 4);
         const uint32_t byte = call.read<uint8_t>(name + 6);
-        const uint32_t word = call.read<uint32_t>(memp_strFiller);
+        const uint32_t fillerHead = call.read<uint32_t>(memp_strFiller);
         call.leave(a3, half);
         call.leave(v0, byte);
         call.leave(a1, memp_strSlash);
-        call.leave(v1, word);
+        call.leave(v1, fillerHead);
         call.leave(a0, sp);
         call.leave(a2, 0x2c);
         as<MemoryCardMakeFillerFileFrame>(sp)->pathHalf = static_cast<uint16_t>(half);
-        as<MemoryCardMakeFillerFileFrame>(sp)->pathWord = word;
+        as<MemoryCardMakeFillerFileFrame>(sp)->pathWord = fillerHead;
         as<MemoryCardMakeFillerFileFrame>(sp)->pathByte = static_cast<uint8_t>(byte);
         if (call.callGuest(8, memp_strncat, kSlash))
             return;
@@ -1946,9 +1946,9 @@ TMB_ROUTINE(0x1de618, "makeFillerFile__10MemoryCardi", calls, v0)
         [[fallthrough]];
     case kWriteSynced:
     {
-        const int32_t result = memp_word(call, thisCard + memp_result);
-        call.leave(a0, static_cast<uint32_t>(result));
-        if (result < 0)
+        const int32_t cardResult = memp_word(call, thisCard + memp_result);
+        call.leave(a0, static_cast<uint32_t>(cardResult));
+        if (cardResult < 0)
         {
             call.leave(v0, 0);
             break;
@@ -2108,10 +2108,10 @@ TMB_ROUTINE(0x1de460, "saveFileToHost__10MemoryCardPc", calls, v0)
         [[fallthrough]];
     case kWritten:
     {
-        const int32_t result = memp_word(call, thisCard + memp_result);
-        call.leave(v1, static_cast<uint32_t>(result));
+        const int32_t cardResult = memp_word(call, thisCard + memp_result);
+        call.leave(v1, static_cast<uint32_t>(cardResult));
         call.leave(v0, 0);
-        if (result < 0)
+        if (cardResult < 0)
             break;
         if (call.reg64(s0) == call.reg64(s5)) // a whole block: read the next
         {
@@ -2298,10 +2298,10 @@ TMB_ROUTINE(0x1ddec8, "getDirNameFromUserName__10MemoryCardPcT1", calls, v0)
         [[fallthrough]];
     case kReadSynced:
     {
-        const int32_t result = memp_word(call, call.sp() + 0x41c);
-        call.leave(v1, static_cast<uint32_t>(result));
+        const int32_t syncStatus = memp_word(call, call.sp() + 0x41c);
+        call.leave(v1, static_cast<uint32_t>(syncStatus));
         call.leave(a0, as<MemoryCardGetDirNameFromUserNameFrame>(call.sp())->userArg);
-        if (result < 0)
+        if (syncStatus < 0)
         {
             if (call.checkpoint(32, kFailed))
                 return;
@@ -2339,10 +2339,10 @@ TMB_ROUTINE(0x1ddec8, "getDirNameFromUserName__10MemoryCardPcT1", calls, v0)
         [[fallthrough]];
     case kCloseSynced:
     {
-        const int32_t result = memp_word(call, call.sp() + 0x41c);
-        call.leave(v1, static_cast<uint32_t>(result));
+        const int32_t syncStatus = memp_word(call, call.sp() + 0x41c);
+        call.leave(v1, static_cast<uint32_t>(syncStatus));
         call.leave(v0, 0);
-        if (result < 0)
+        if (syncStatus < 0)
             break;
         entryIndex = entryIndex + 1;
         if (call.reg64(fp) == 0)
@@ -2452,9 +2452,9 @@ TMB_ROUTINE(0x1dd5d0, "unscrambleIconFiles__10MemoryCard", calls, v0)
         as<MemoryCardUnscrambleIconFilesFrame>(sp)->iconNamePtr = self + 0xc;
         for (const memp_Move &m : kStage)
         {
-            const uint64_t value = call.read<uint64_t>(m.from);
-            call.leave64(m.reg, value);
-            call.write<uint64_t>(sp + m.to, value);
+            const uint64_t copiedDword = call.read<uint64_t>(m.from);
+            call.leave64(m.reg, copiedDword);
+            call.write<uint64_t>(sp + m.to, copiedDword);
         }
         call.leave(t1, kParams + 0x70);
         call.leave(s2, 0x4f0000);
@@ -2494,9 +2494,9 @@ TMB_ROUTINE(0x1dd5d0, "unscrambleIconFiles__10MemoryCard", calls, v0)
         as<MemoryCardUnscrambleIconFilesFrame>(sp)->secondLineOffset = 0x18;
         for (const memp_Move &m : kPlace)
         {
-            const uint64_t value = call.read<uint64_t>(sp + m.from);
-            call.leave64(m.reg, value);
-            call.write<uint64_t>(sp + m.to, value);
+            const uint64_t copiedDword = call.read<uint64_t>(sp + m.from);
+            call.leave64(m.reg, copiedDword);
+            call.write<uint64_t>(sp + m.to, copiedDword);
         }
         call.leave(s1, 0x18);
         if (call.callGuest(8, memp_strcpy, kView, {argIn(a0, sp + 0x104), argIn(a1, as<MemoryCardUnscrambleIconFilesFrame>(sp)->iconNamePtr)}))
@@ -2517,9 +2517,9 @@ TMB_ROUTINE(0x1dd5d0, "unscrambleIconFiles__10MemoryCard", calls, v0)
         [[fallthrough]];
     case kWritten:
     {
-        const int32_t result = memp_word(call, self + memp_result);
-        call.leave(v1, static_cast<uint32_t>(result));
-        if (result < 0)
+        const int32_t cardResult = memp_word(call, self + memp_result);
+        call.leave(v1, static_cast<uint32_t>(cardResult));
+        if (cardResult < 0)
         {
             call.leave(v0, 0);
             break;
@@ -2530,9 +2530,9 @@ TMB_ROUTINE(0x1dd5d0, "unscrambleIconFiles__10MemoryCard", calls, v0)
     }
     case kClosed:
     {
-        const int32_t result = memp_word(call, self + memp_result);
-        call.leave(v1, static_cast<uint32_t>(result));
-        call.leave(v0, -1 < result);
+        const int32_t cardResult = memp_word(call, self + memp_result);
+        call.leave(v1, static_cast<uint32_t>(cardResult));
+        call.leave(v0, -1 < cardResult);
         break;
     }
     default:
@@ -2891,10 +2891,10 @@ TMB_WAITS(0x1dda20);
 TMB_ROUTINE(0x1dd148, "createIconFiles__10MemoryCard", calls, none)
 {
     uint32_t fd;
-    uint32_t result2;
-    uint32_t result3;
+    uint32_t iconSysWriteResult;
+    uint32_t iconSysCloseResult;
     uint32_t fd2;
-    uint32_t result4;
+    uint32_t iconWriteResult;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13, t6 = 14, t7 = 15, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
@@ -3175,17 +3175,17 @@ iconSysOpened:
     deleteIcon:
         if (call.callGuest(8, kMcWrite, kIconSysWritten, {argIn64(a1, iconSys.full()), argIn64(a0, memoryCard.full()), argIn(a2, 0x3c4)})) return;
     iconSysWritten:
-        result2 = as<MemoryCard>(self)->result;
-        call.leave(v1, result2);
+        iconSysWriteResult = as<MemoryCard>(self)->result;
+        call.leave(v1, iconSysWriteResult);
         call.leave(v0, 0);
-        if (static_cast<int64_t>(wide(result2)) < 0)
+        if (static_cast<int64_t>(wide(iconSysWriteResult)) < 0)
             goto done;
         if (call.callGuest(8, kMcClose, kIconSysClosed, {argIn64(a0, memoryCard.full())})) return;
     iconSysClosed:
-        result3 = as<MemoryCard>(self)->result;
-        call.leave(v0, result3);
+        iconSysCloseResult = as<MemoryCard>(self)->result;
+        call.leave(v0, iconSysCloseResult);
         call.leave(a1, as<MemoryCardCreateIconFilesFrame>(call.sp())->memcrdPrefix);
-        if (static_cast<int64_t>(wide(result3)) < 0)
+        if (static_cast<int64_t>(wide(iconSysCloseResult)) < 0)
             goto failed;
         if (call.callGuest(8, kStrcpy, kSourceDirectory, {argIn64(a0, call.reg64(sp))})) return;
     sourceDirectory:
@@ -3228,9 +3228,9 @@ iconSysOpened:
             goto failed;
         if (call.callGuest(8, kMcWrite, kIconWritten, {argIn64(a2, call.reg64(s0)), argIn64(a0, memoryCard.full())})) return;
     iconWritten:
-        result4 = as<MemoryCard>(self)->result;
-        call.leave(v1, result4);
-        if (static_cast<int64_t>(wide(result4)) >= 0)
+        iconWriteResult = as<MemoryCard>(self)->result;
+        call.leave(v1, iconWriteResult);
+        if (static_cast<int64_t>(wide(iconWriteResult)) >= 0)
             goto closeIcon;
     }
 failed:
@@ -3240,10 +3240,10 @@ closeIcon:
     if (call.callGuest(8, kMcClose, kIconClosed, {argIn64(a0, memoryCard.full())})) return;
 iconClosed:
     {
-        const uint32_t result = as<MemoryCard>(self)->result;
-        const uint32_t succeeded = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(wide(result));
+        const uint32_t iconCloseResult = as<MemoryCard>(self)->result;
+        const uint32_t succeeded = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(wide(iconCloseResult));
         call.leave(v0, succeeded);
-        call.leave(v1, result);
+        call.leave(v1, iconCloseResult);
     }
 done:
     return finish();

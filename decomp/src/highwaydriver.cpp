@@ -37,9 +37,9 @@ TMB_ROUTINE(0x139908, "init__13HighwayDriverP7HighwayP7Vehicle", leaf, v0)
     const uint32_t highwayDriver = call.arg(0);
     const uint32_t highway = call.arg(1);
     const uint32_t vehicle = call.arg(2);
-    const int32_t value = std::bit_cast<int32_t>(as<Vehicle>(vehicle)->cs);
+    const int32_t vehicleCs = std::bit_cast<int32_t>(as<Vehicle>(vehicle)->cs);
     as<HighwayDriver>(highwayDriver)->state = std::bit_cast<uint32_t>(static_cast<int32_t>(1));
-    as<HighwayDriver>(highwayDriver)->cs = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value)));
+    as<HighwayDriver>(highwayDriver)->cs = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(vehicleCs)));
     as<HighwayDriver>(highwayDriver)->highway = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(highway)));
     as<HighwayDriver>(highwayDriver)->waypoint = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
     as<HighwayDriver>(highwayDriver)->vehicle = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(vehicle)));
@@ -47,7 +47,7 @@ TMB_ROUTINE(0x139908, "init__13HighwayDriverP7HighwayP7Vehicle", leaf, v0)
     call.ret(1u);
 
     // The registers the original leaves.
-    call.leave(3, value); // v1
+    call.leave(3, vehicleCs); // v1
 }
 
 // getRangeToWaypoint2__13HighwayDriverPQ27Highway8Waypoint
@@ -55,25 +55,25 @@ TMB_ROUTINE(0x13aa18, "getRangeToWaypoint2__13HighwayDriverPQ27Highway8Waypoint"
 {
     const uint32_t highwayDriver = call.arg(0);
     const uint32_t waypoint = call.arg(1);
-    const int32_t value = std::bit_cast<int32_t>(as<HighwayDriver>(highwayDriver)->cs);
+    const int32_t csAt = std::bit_cast<int32_t>(as<HighwayDriver>(highwayDriver)->cs);
     // type: value HierCsPool
-    const float value2 = std::bit_cast<float>(as<Waypoint>(waypoint)->y);
-    const float value3 = std::bit_cast<float>(as<HierCsPool>(value)->positionY);
-    const float value4 = std::bit_cast<float>(as<Waypoint>(waypoint)->x);
-    const float value5 = std::bit_cast<float>(as<HierCsPool>(value)->positionX);
-    const float f1 = ps2::sub(value2, value3);
-    const float f0 = ps2::sub(value4, value5);
+    const float waypointY = std::bit_cast<float>(as<Waypoint>(waypoint)->y);
+    const float csY = std::bit_cast<float>(as<HierCsPool>(csAt)->positionY);
+    const float waypointX = std::bit_cast<float>(as<Waypoint>(waypoint)->x);
+    const float csX = std::bit_cast<float>(as<HierCsPool>(csAt)->positionX);
+    const float f1 = ps2::sub(waypointY, csY);
+    const float f0 = ps2::sub(waypointX, csX);
     const float f12 = ps2::mul(f1, f1);
     const float f02 = ps2::mul(f0, f0);
     const float f03 = ps2::add(f02, f12);
-    call.ret(value);
+    call.ret(csAt);
     call.retFloat(f03);
 
     // The registers the original leaves.
     call.leaveF(0, f03);
     call.leaveF(1, f12);
-    call.leaveF(2, value5);
-    call.leaveF(3, value3);
+    call.leaveF(2, csX);
+    call.leaveF(3, csY);
 }
 
 // HighwayDriver, as the routines below use it: +0 the vehicle's cs (Vehicle +0x2018, init), +4 the state (1 after
@@ -117,13 +117,13 @@ TMB_ROUTINE(0x13a648, "getRangeToDriver2__13HighwayDriverP13HighwayDriver", leaf
         const uint32_t positionY2 = as<HierCsPool>(cs)->positionY;
         const uint32_t positionX = as<HierCsPool>(otherCs)->positionX;
         const uint32_t positionX2 = as<HierCsPool>(cs)->positionX;
-        const uint32_t difference = bozo::fsub(ctx, positionY, positionY2);
-        const uint32_t difference2 = bozo::fsub(ctx, positionX, positionX2);
-        const uint32_t product = bozo::fmul(ctx, difference, difference);
-        const uint32_t product2 = bozo::fmul(ctx, difference2, difference2);
-        const uint32_t sum = bozo::fadd(ctx, product2, product);
-        f[0] = sum;
-        f[1] = product;
+        const uint32_t deltaY = bozo::fsub(ctx, positionY, positionY2);
+        const uint32_t deltaX = bozo::fsub(ctx, positionX, positionX2);
+        const uint32_t deltaYSq = bozo::fmul(ctx, deltaY, deltaY);
+        const uint32_t deltaXSq = bozo::fmul(ctx, deltaX, deltaX);
+        const uint32_t rangeSq = bozo::fadd(ctx, deltaXSq, deltaYSq);
+        f[0] = rangeSq;
+        f[1] = deltaYSq;
         f[2] = positionX2;
         f[3] = positionY2;
     }
@@ -310,11 +310,11 @@ TMB_ROUTINE(0x13a5c8, "teleport__13HighwayDriverPQ27Highway8Waypoint", calls, no
             x = as<Waypoint>(waypoint)->x;
             const uint32_t y2 = as<Waypoint>(ahead)->y;
             x2 = as<Waypoint>(ahead)->x;
-            const uint32_t difference = bozo::fsub(ctx, y2, y);
+            const uint32_t deltaY = bozo::fsub(ctx, y2, y);
             as<HighwayDriver>(driver)->targetWaypoint = ahead;
             const uint32_t tinyY = kTinyY;
-            bozo::fcompare(ctx, bozo::ps2f::eq(difference, 0u));
-            f[0] = difference;
+            bozo::fcompare(ctx, bozo::ps2f::eq(deltaY, 0u));
+            f[0] = deltaY;
             f[1] = x2;
             f[2] = x;
             f[3] = y;
@@ -398,9 +398,9 @@ TMB_ROUTINE(0x139930, "setupCheapDriving__13HighwayDriver", calls, none)
             {
                 const uint32_t toTargetZ = as<HighwayDriver>(driver)->toTargetZ;
                 const uint32_t bottomZ = as<Vehicle>(vehicle2)->bottomZ;
-                const uint32_t difference = bozo::fsub(ctx, toTargetZ, bottomZ);
-                as<HighwayDriver>(driver)->toTargetZ = difference;
-                f[0] = difference;
+                const uint32_t toTargetZAdj = bozo::fsub(ctx, toTargetZ, bottomZ);
+                as<HighwayDriver>(driver)->toTargetZ = toTargetZAdj;
+                f[0] = toTargetZAdj;
                 f[1] = bottomZ;
             }
             call.leave(v0, vehicle2);
@@ -473,10 +473,10 @@ TMB_ROUTINE(0x139998, "updateCheapDriving__13HighwayDriver", calls, none)
         {
             const uint32_t vehicle2 = as<HighwayDriver>(driver)->vehicle;
             // type: vehicle2 Vehicle
-            const uint64_t difference2 = toTarget.full();
+            const uint64_t toTargetOut = toTarget.full();
             const uint32_t csPlus16 = as<Vehicle>(vehicle2)->cs + 0x10;
             call.leave(v0, vehicle2);
-            call.leave64(a0, difference2);
+            call.leave64(a0, toTargetOut);
             call.leave(a2, csPlus16);
         }
         if (call.callGuest(8, kSubVector, kSubtracted))
@@ -493,9 +493,9 @@ TMB_ROUTINE(0x139998, "updateCheapDriving__13HighwayDriver", calls, none)
             {
                 const uint32_t toTargetZ = as<HighwayDriver>(driver)->toTargetZ;
                 const uint32_t bottomZ = as<Vehicle>(vehicle3)->bottomZ;
-                const uint32_t difference = bozo::fsub(ctx, toTargetZ, bottomZ);
-                as<HighwayDriver>(driver)->toTargetZ = difference;
-                f[0] = difference;
+                const uint32_t toTargetZAdj = bozo::fsub(ctx, toTargetZ, bottomZ);
+                as<HighwayDriver>(driver)->toTargetZ = toTargetZAdj;
+                f[0] = toTargetZAdj;
                 f[1] = bottomZ;
             }
             call.leave(v0, vehicle3);
@@ -644,33 +644,33 @@ TMB_ROUTINE(0x13a7a8, "updateCurrentWaypointInLane__13HighwayDriver", calls, non
             positionY = as<HierCsPool>(cs)->positionY;
             positionX = as<HierCsPool>(cs)->positionX;
             x = as<Waypoint>(occupied)->x;
-            const uint32_t difference = bozo::fsub(ctx, y, positionY);
+            const uint32_t occDy = bozo::fsub(ctx, y, positionY);
             f[4] = positionX;
-            deltaY = difference;
+            deltaY = occDy;
         }
         const uint32_t next = as<HighwayDriver>(driver)->targetWaypoint;
         // type: next Waypoint
         call.leave(a1, next);
         {
-            const uint32_t difference2 = bozo::fsub(ctx, x, positionX);
+            const uint32_t occDx = bozo::fsub(ctx, x, positionX);
             const uint32_t y2 = as<Waypoint>(next)->y;
-            const uint32_t product = bozo::fmul(ctx, deltaY, deltaY);
+            const uint32_t occDySq = bozo::fmul(ctx, deltaY, deltaY);
             const uint32_t x2 = as<Waypoint>(next)->x;
-            const uint32_t product2 = bozo::fmul(ctx, difference2, difference2);
-            const uint32_t difference3 = bozo::fsub(ctx, y2, positionY);
-            const uint32_t difference4 = bozo::fsub(ctx, x2, positionX);
-            const uint32_t sum = bozo::fadd(ctx, product2, product); // distance² to the occupied waypoint
-            const uint32_t product3 = bozo::fmul(ctx, difference3, difference3);
-            const uint32_t product4 = bozo::fmul(ctx, difference4, difference4);
-            const uint32_t sum2 = bozo::fadd(ctx, product4, product3); // distance² to the next one
-            bozo::fcompare(ctx, bozo::ps2f::lt(sum2, sum));
-            f[0] = sum2;
-            f[1] = sum;
-            f[2] = product3;
-            f[3] = product;
+            const uint32_t occDxSq = bozo::fmul(ctx, occDx, occDx);
+            const uint32_t nextDy = bozo::fsub(ctx, y2, positionY);
+            const uint32_t nextDx = bozo::fsub(ctx, x2, positionX);
+            const uint32_t occDistSq = bozo::fadd(ctx, occDxSq, occDySq); // distance² to the occupied waypoint
+            const uint32_t nextDySq = bozo::fmul(ctx, nextDy, nextDy);
+            const uint32_t nextDxSq = bozo::fmul(ctx, nextDx, nextDx);
+            const uint32_t nextDistSq = bozo::fadd(ctx, nextDxSq, nextDySq); // distance² to the next one
+            bozo::fcompare(ctx, bozo::ps2f::lt(nextDistSq, occDistSq));
+            f[0] = nextDistSq;
+            f[1] = occDistSq;
+            f[2] = nextDySq;
+            f[3] = occDySq;
             f[5] = x2;
-            f[6] = difference4;
-            deltaY = difference3;
+            f[6] = nextDx;
+            deltaY = nextDy;
         }
         call.leave(v0, 0);
         if (!bozo::fcond(ctx))
@@ -730,7 +730,7 @@ TMB_ROUTINE(0x139a28, "updatePosition__13HighwayDriverb", calls, none)
 {
     uint32_t angularStepWord8;
     uint32_t angularStepWord82;
-    uint32_t product;
+    uint32_t yawStep;
     uint32_t yaw;
     uint32_t yaw2;
     uint32_t speed2;
@@ -849,12 +849,12 @@ rated:
         // type: a0 Vehicle
         angularStepWord82 = as<Vehicle>(vehicleCopy)->angularStepWord8;
         const uint32_t hierCsPool = as<HighwayDriver>(highwayDriverSaved)->cs;
-        product = bozo::fmul(ctx, angularStepWord82, frameScale);
-        f[1] = product;
+        yawStep = bozo::fmul(ctx, angularStepWord82, frameScale);
+        f[1] = yawStep;
         // type: hierCsPool HierCsPool
         yaw = as<HierCsPool>(hierCsPool)->yaw;
         const uint32_t angle = hierCsPool + 0x68;
-        yaw2 = bozo::fadd(ctx, yaw, product);
+        yaw2 = bozo::fadd(ctx, yaw, yawStep);
         f[0] = yaw2;
         // type: hierCsPool HierCsPool
         as<HierCsPool>(hierCsPool)->yaw = yaw2;
@@ -1324,12 +1324,12 @@ notState6:
              // type: v0 Vehicle
             const uint32_t speed = as<Vehicle>(driverVehicle)->speed;
             const uint32_t c2025 = 0x44fd2000u; // 2025.0f
-            const uint32_t product = bozo::fmul(ctx, speed, speed);
-            const uint32_t product2 = bozo::fmul(ctx, product, 0x45c80000u);
-            const uint32_t sum = bozo::fadd(ctx, product2, c2025);
-            f[0] = product2;
+            const uint32_t speedSq = bozo::fmul(ctx, speed, speed);
+            const uint32_t speedTerm = bozo::fmul(ctx, speedSq, 0x45c80000u);
+            const uint32_t safeRange = bozo::fadd(ctx, speedTerm, c2025);
+            f[0] = speedTerm;
             f[1] = c2025;
-            safeDistance = sum;
+            safeDistance = safeRange;
         }
         call.leave(at, 0x45c80000);
         if (call.callGuest(8, kGetClosestVehicleInLane, kClosestPassing, {argIn64(a0, laneWaypoint), argIn64(a1, distance)})) return;
@@ -1366,12 +1366,12 @@ following:
         {
             const uint32_t speed2 = as<Vehicle>(driverVehicle)->speed;
             const uint32_t c20252 = 0x44fd2000u; // 2025.0f
-            const uint32_t product3 = bozo::fmul(ctx, speed2, speed2);
-            const uint32_t product4 = bozo::fmul(ctx, product3, 0x45c80000u);
-            const uint32_t sum2 = bozo::fadd(ctx, product4, c20252);
-            f[0] = product4;
+            const uint32_t speedSq2 = bozo::fmul(ctx, speed2, speed2);
+            const uint32_t speedTerm2 = bozo::fmul(ctx, speedSq2, 0x45c80000u);
+            const uint32_t safeRange2 = bozo::fadd(ctx, speedTerm2, c20252);
+            f[0] = speedTerm2;
             f[1] = c20252;
-            safeDistance = sum2;
+            safeDistance = safeRange2;
         }
         call.leave(at, 0x45c80000);
         if (call.callGuest(8, kGetClosestVehicleInLane, kClosestFollowing, {argIn64(a0, laneWaypoint2), argIn64(a1, distance2)})) return;
@@ -1493,18 +1493,18 @@ steerAt:
         const uint32_t y = as<Waypoint>(targetAt)->y;
          // type: v1 HierCsPool
         const uint32_t positionY = as<HierCsPool>(cs)->positionY;
-        const uint32_t difference = bozo::fsub(ctx, y, positionY);
+        const uint32_t targetDy = bozo::fsub(ctx, y, positionY);
         const uint32_t x = as<Waypoint>(targetAt)->x;
          // type: v1 HierCsPool
         const uint32_t positionX = as<HierCsPool>(cs)->positionX;
         const uint32_t c0_01 = 0x3c23d70au; // 0.01f
-        bozo::fcompare(ctx, bozo::ps2f::eq(difference, 0u));
-        const uint32_t difference2 = bozo::fsub(ctx, x, positionX);
+        bozo::fcompare(ctx, bozo::ps2f::eq(targetDy, 0u));
+        const uint32_t targetDx = bozo::fsub(ctx, x, positionX);
         f[0] = positionX;
-        f[1] = difference;
+        f[1] = targetDy;
         f[2] = x;
         f[3] = 0u;
-        f[12] = difference2;
+        f[12] = targetDx;
         f[13] = c0_01;
     }
     if (!bozo::fcond(ctx))
@@ -1519,9 +1519,9 @@ aimed:
         {
              // type: hierCsPool HierCsPool
             const uint32_t yaw = as<HierCsPool>(hierCsPool)->yaw;
-            const uint32_t difference3 = bozo::fsub(ctx, targetBearing, yaw);
-            as<HighwayDriverUpdateSteeringFrame>(call.sp())->steerAngle = difference3;
-            f[0] = difference3;
+            const uint32_t steerError = bozo::fsub(ctx, targetBearing, yaw);
+            as<HighwayDriverUpdateSteeringFrame>(call.sp())->steerAngle = steerError;
+            f[0] = steerError;
             f[1] = yaw;
         }
         call.leave(v0, hierCsPool);
@@ -2076,7 +2076,7 @@ TMB_ROUTINE(0x13a380, "dodgeVehicle__13HighwayDriverP7Vehicle", calls, none)
 {
     uint32_t speed;
     uint32_t speed2;
-    uint32_t product13;
+    uint32_t ownSpeedSq;
     uint32_t root;
     uint32_t c0_01;
     uint32_t cs3;
@@ -2134,36 +2134,36 @@ TMB_ROUTINE(0x13a380, "dodgeVehicle__13HighwayDriverP7Vehicle", calls, none)
         // type: vehicle Vehicle
         speed2 = as<Vehicle>(vehicle)->speed;
         const uint32_t cs = as<Vehicle>(otherSaved)->cs;
-        product13 = bozo::fmul(ctx, speed, speed);
+        ownSpeedSq = bozo::fmul(ctx, speed, speed);
         const uint32_t cs2 = as<HighwayDriver>(highwayDriverSaved)->cs;
         {
-            const uint32_t product = bozo::fmul(ctx, speed2, speed2);
+            const uint32_t otherSpeedSq = bozo::fmul(ctx, speed2, speed2);
              // type: cs HierCsPool
             const uint32_t positionX = as<HierCsPool>(cs)->positionX;
              // type: cs2 HierCsPool
             const uint32_t positionX2 = as<HierCsPool>(cs2)->positionX;
              // type: cs HierCsPool
             const uint32_t positionY = as<HierCsPool>(cs)->positionY;
-            const uint32_t sum = bozo::fadd(ctx, product, product13);
+            const uint32_t speedSqSum = bozo::fadd(ctx, otherSpeedSq, ownSpeedSq);
              // type: cs2 HierCsPool
             const uint32_t positionY2 = as<HierCsPool>(cs2)->positionY;
-            const uint32_t difference = bozo::fsub(ctx, positionX, positionX2);
-            const uint32_t difference2 = bozo::fsub(ctx, positionY, positionY2);
+            const uint32_t sepX = bozo::fsub(ctx, positionX, positionX2);
+            const uint32_t sepY = bozo::fsub(ctx, positionY, positionY2);
             const uint32_t c2025 = 0x44fd2000u; // 2025.0f
-            const uint32_t product2 = bozo::fmul(ctx, sum, 0x45c80000u);
-            const uint32_t product3 = bozo::fmul(ctx, difference, difference);
-            const uint32_t product4 = bozo::fmul(ctx, difference2, difference2);
-            const uint32_t sum2 = bozo::fadd(ctx, product2, c2025);
-            const uint32_t sum3 = bozo::fadd(ctx, product3, product4);
-            f[0] = sum2;
-            f[1] = product4;
-            f[2] = product3;
+            const uint32_t speedTerm = bozo::fmul(ctx, speedSqSum, 0x45c80000u);
+            const uint32_t sepXSq = bozo::fmul(ctx, sepX, sepX);
+            const uint32_t sepYSq = bozo::fmul(ctx, sepY, sepY);
+            const uint32_t reachSq = bozo::fadd(ctx, speedTerm, c2025);
+            const uint32_t sepDistSq = bozo::fadd(ctx, sepXSq, sepYSq);
+            f[0] = reachSq;
+            f[1] = sepYSq;
+            f[2] = sepXSq;
             f[3] = positionY2;
             f[4] = c2025;
             f[5] = positionY;
-            distanceSquared = sum3;
-            offsetY = difference2;
-            offsetX = difference;
+            distanceSquared = sepDistSq;
+            offsetY = sepY;
+            offsetX = sepX;
         }
         call.leave(at, 0x45c80000);
         call.leave(v0, vehicle);
@@ -2188,22 +2188,22 @@ TMB_ROUTINE(0x13a380, "dodgeVehicle__13HighwayDriverP7Vehicle", calls, none)
     {
          // type: a0 HierCsPool
         const uint32_t m10 = as<HierCsPool>(driverCs)->m10;
-        const uint32_t quotient = bozo::fdiv(ctx, 0x3f800000u, separation);
+        const uint32_t invSeparation = bozo::fdiv(ctx, 0x3f800000u, separation);
         const uint32_t c0_985 = 0x3f7c28f6u; // 0.985f
          // type: a0 HierCsPool
         const uint32_t m11 = as<HierCsPool>(driverCs)->m11;
-        const uint32_t product5 = bozo::fmul(ctx, offsetY, quotient);
-        const uint32_t product6 = bozo::fmul(ctx, offsetX, quotient);
-        const uint32_t product7 = bozo::fmul(ctx, product5, m11);
-        const uint32_t product8 = bozo::fmul(ctx, product6, m10);
-        const uint32_t sum4 = bozo::fadd(ctx, product8, product7);
-        bozo::fcompare(ctx, bozo::ps2f::lt(sum4, c0_985));
-        f[0] = quotient;
-        f[1] = product7;
-        f[2] = sum4;
+        const uint32_t unitY = bozo::fmul(ctx, offsetY, invSeparation);
+        const uint32_t unitX = bozo::fmul(ctx, offsetX, invSeparation);
+        const uint32_t aheadY = bozo::fmul(ctx, unitY, m11);
+        const uint32_t aheadX = bozo::fmul(ctx, unitX, m10);
+        const uint32_t aheadDot = bozo::fadd(ctx, aheadX, aheadY);
+        bozo::fcompare(ctx, bozo::ps2f::lt(aheadDot, c0_985));
+        f[0] = invSeparation;
+        f[1] = aheadY;
+        f[2] = aheadDot;
         f[3] = c0_985;
-        offsetY = product5;
-        offsetX = product6;
+        offsetY = unitY;
+        offsetX = unitX;
     }
     call.leave64(ra, as<HighwayDriverDodgeVehicleFrame>(call.sp())->savedRa);
     if (bozo::fcond(ctx))
@@ -2217,23 +2217,23 @@ TMB_ROUTINE(0x13a380, "dodgeVehicle__13HighwayDriverP7Vehicle", calls, none)
         const uint32_t m00 = as<HierCsPool>(driverCs)->m00;
          // type: v0 HierCsPool
         const uint32_t m112 = as<HierCsPool>(cs3)->m11;
-        const uint32_t product9 = bozo::fmul(ctx, m01, offsetY);
+        const uint32_t sideY = bozo::fmul(ctx, m01, offsetY);
          // type: v0 HierCsPool
         const uint32_t m102 = as<HierCsPool>(cs3)->m10;
-        const uint32_t product10 = bozo::fmul(ctx, m00, offsetX);
-        const uint32_t product11 = bozo::fmul(ctx, m01, m112);
-        const uint32_t product12 = bozo::fmul(ctx, m00, m102);
+        const uint32_t sideX = bozo::fmul(ctx, m00, offsetX);
+        const uint32_t axisY = bozo::fmul(ctx, m01, m112);
+        const uint32_t axisX = bozo::fmul(ctx, m00, m102);
         const uint32_t cminus0_01 = 0xbc23d70au; // -0.01f
-        const uint32_t sum5 = bozo::fadd(ctx, product10, product9);
-        const uint32_t sum6 = bozo::fadd(ctx, product12, product11);
-        const uint32_t sum7 = bozo::fadd(ctx, sum5, sum6);
-        bozo::fcompare(ctx, bozo::ps2f::lt(sum7, cminus0_01));
-        f[0] = sum6;
-        f[1] = product11;
-        f[2] = sum7;
+        const uint32_t sideDot = bozo::fadd(ctx, sideX, sideY);
+        const uint32_t axisDot = bozo::fadd(ctx, axisX, axisY);
+        const uint32_t sideTotal = bozo::fadd(ctx, sideDot, axisDot);
+        bozo::fcompare(ctx, bozo::ps2f::lt(sideTotal, cminus0_01));
+        f[0] = axisDot;
+        f[1] = axisY;
+        f[2] = sideTotal;
         f[3] = cminus0_01;
         f[4] = m102;
-        f[5] = product9;
+        f[5] = sideY;
     }
     call.leave(v0, 1);
     if (bozo::fcond(ctx))
@@ -2351,17 +2351,17 @@ currentCar:
             const uint32_t positionX2 = as<HierCsPool>(cs2)->positionX;
             const uint32_t positionY = as<HierCsPool>(ownModel)->positionY;
             const uint32_t positionY2 = as<HierCsPool>(cs2)->positionY;
-            const uint32_t difference = bozo::fsub(ctx, positionX2, positionX);
-            const uint32_t difference2 = bozo::fsub(ctx, positionY2, positionY);
-            const uint32_t product = bozo::fmul(ctx, difference, headingX);
-            const uint32_t product2 = bozo::fmul(ctx, difference2, headingY);
-            const uint32_t sum = bozo::fadd(ctx, product, product2);
-            bozo::fcompare(ctx, bozo::ps2f::lt(sum, 0u));
-            f[0] = sum;
-            f[1] = product2;
+            const uint32_t relX = bozo::fsub(ctx, positionX2, positionX);
+            const uint32_t relY = bozo::fsub(ctx, positionY2, positionY);
+            const uint32_t aheadX = bozo::fmul(ctx, relX, headingX);
+            const uint32_t aheadY = bozo::fmul(ctx, relY, headingY);
+            const uint32_t aheadDot = bozo::fadd(ctx, aheadX, aheadY);
+            bozo::fcompare(ctx, bozo::ps2f::lt(aheadDot, 0u));
+            f[0] = aheadDot;
+            f[1] = aheadY;
             f[2] = 0u;
-            offsetY = difference2;
-            offsetX = difference;
+            offsetY = relY;
+            offsetX = relX;
         }
         if (bozo::fcond(ctx))
         {
@@ -2370,12 +2370,12 @@ currentCar:
             goto nextCurrent;
         }
         {
-            const uint32_t product3 = bozo::fmul(ctx, offsetX, offsetX);
-            const uint32_t product4 = bozo::fmul(ctx, offsetY, offsetY);
-            const uint32_t sum2 = bozo::fadd(ctx, product3, product4);
-            bozo::fcompare(ctx, bozo::ps2f::lt(sum2, leastDistance));
-            f[0] = sum2;
-            f[1] = product3;
+            const uint32_t relXSq = bozo::fmul(ctx, offsetX, offsetX);
+            const uint32_t relYSq = bozo::fmul(ctx, offsetY, offsetY);
+            const uint32_t relDistSq = bozo::fadd(ctx, relXSq, relYSq);
+            bozo::fcompare(ctx, bozo::ps2f::lt(relDistSq, leastDistance));
+            f[0] = relDistSq;
+            f[1] = relXSq;
         }
         if (!bozo::fcond(ctx))
         {
@@ -2426,17 +2426,17 @@ targetCar:
          // type: v1 Vehicle
         const uint32_t positionY3 = as<HierCsPool>(call.reg(v0))->positionY;
         const uint32_t positionX3 = as<HierCsPool>(call.reg(v0))->positionX;
-        const uint32_t difference3 = bozo::fsub(ctx, positionY3, ownY);
-        const uint32_t difference4 = bozo::fsub(ctx, positionX3, ownX);
-        const uint32_t product5 = bozo::fmul(ctx, difference3, headingY);
-        const uint32_t product6 = bozo::fmul(ctx, difference4, headingX);
-        const uint32_t sum3 = bozo::fadd(ctx, product6, product5);
-        bozo::fcompare(ctx, bozo::ps2f::lt(sum3, f[10]));
-        f[0] = sum3;
+        const uint32_t relY2 = bozo::fsub(ctx, positionY3, ownY);
+        const uint32_t relX2 = bozo::fsub(ctx, positionX3, ownX);
+        const uint32_t aheadY2 = bozo::fmul(ctx, relY2, headingY);
+        const uint32_t aheadX2 = bozo::fmul(ctx, relX2, headingX);
+        const uint32_t aheadDot2 = bozo::fadd(ctx, aheadX2, aheadY2);
+        bozo::fcompare(ctx, bozo::ps2f::lt(aheadDot2, f[10]));
+        f[0] = aheadDot2;
         f[1] = positionX3;
-        f[2] = product5;
-        offsetY = difference3;
-        offsetX = difference4;
+        f[2] = aheadY2;
+        offsetY = relY2;
+        offsetX = relX2;
     }
     if (bozo::fcond(ctx))
     {
@@ -2446,12 +2446,12 @@ targetCar:
     else
     {
         {
-            const uint32_t product7 = bozo::fmul(ctx, offsetX, offsetX);
-            const uint32_t product8 = bozo::fmul(ctx, offsetY, offsetY);
-            const uint32_t sum4 = bozo::fadd(ctx, product7, product8);
-            bozo::fcompare(ctx, bozo::ps2f::lt(sum4, leastDistance));
-            f[0] = sum4;
-            f[1] = product7;
+            const uint32_t relXSq2 = bozo::fmul(ctx, offsetX, offsetX);
+            const uint32_t relYSq2 = bozo::fmul(ctx, offsetY, offsetY);
+            const uint32_t relDistSq2 = bozo::fadd(ctx, relXSq2, relYSq2);
+            bozo::fcompare(ctx, bozo::ps2f::lt(relDistSq2, leastDistance));
+            f[0] = relDistSq2;
+            f[1] = relXSq2;
         }
         if (!bozo::fcond(ctx))
         {
@@ -2643,13 +2643,13 @@ lane:
         {
             const uint32_t x = as<Waypoint>(waypoint3)->x;
             const uint32_t y = as<Waypoint>(waypoint3)->y;
-            const uint32_t difference = bozo::fsub(ctx, x, positionX);
-            const uint32_t difference2 = bozo::fsub(ctx, y, positionY);
-            const uint32_t product = bozo::fmul(ctx, difference, difference);
-            const uint32_t product2 = bozo::fmul(ctx, difference2, difference2);
-            const uint32_t sum = bozo::fadd(ctx, product, product2);
-            f[0] = product2;
-            candidateDistance = sum;
+            const uint32_t candDx = bozo::fsub(ctx, x, positionX);
+            const uint32_t candDy = bozo::fsub(ctx, y, positionY);
+            const uint32_t candDxSq = bozo::fmul(ctx, candDx, candDx);
+            const uint32_t candDySq = bozo::fmul(ctx, candDy, candDy);
+            const uint32_t candDistSq = bozo::fadd(ctx, candDxSq, candDySq);
+            f[0] = candDySq;
+            candidateDistance = candDistSq;
         }
         call.leave(v0, waypoint3);
     }

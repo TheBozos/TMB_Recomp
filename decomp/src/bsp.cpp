@@ -138,12 +138,12 @@ TMB_ROUTINE(0x2016d0, "bspTestChild__FP8_hierbspsP8_fvectorT2P10_bspresult", cal
         call.jumpGuest(kBspVecTest, {argIn64(a1, call.reg64(a2)), argIn64(a2, call.reg64(v0))});
         return;
     }
-    const uint32_t result = call.reg(a3);
+    const uint32_t resultRec = call.reg(a3);
     // type: result BspResult
-    as<BspResult>(result)->entryContents = static_cast<uint16_t>(side);
-    as<BspResult>(result)->hit = 0;
-    as<BspResult>(result)->contents = static_cast<uint16_t>(side);
-    as<BspResult>(result)->exitContents = static_cast<uint16_t>(side);
+    as<BspResult>(resultRec)->entryContents = static_cast<uint16_t>(side);
+    as<BspResult>(resultRec)->hit = 0;
+    as<BspResult>(resultRec)->contents = static_cast<uint16_t>(side);
+    as<BspResult>(resultRec)->exitContents = static_cast<uint16_t>(side);
 }
 // bspInterp(_fvector *out): the point where a segment crosses a plane, from the VU0 registers the BSP test left:
 // vf12.x and vf12.y are the two end points' distances to the plane (d0, d1), vf2 and vf3 the end points (p0, p1).
@@ -371,10 +371,10 @@ backSide:
     call.leave(a0, as<hierbsp>(bspNode)->back);
 sameSide:
     {
-        const uint32_t product = bozo::fmul(ctx, f[3], f[2]);
-        bozo::fcompare(ctx, bozo::ps2f::le(0u, product));
+        const uint32_t distProduct = bozo::fmul(ctx, f[3], f[2]);
+        bozo::fcompare(ctx, bozo::ps2f::le(0u, distProduct));
         f[0] = 0u;
-        f[1] = product;
+        f[1] = distProduct;
     }
     if (!bozo::fcond(ctx))
     {
@@ -405,29 +405,29 @@ crossing:
         const uint32_t fromX = as<HdCurStack>(fromPoint)->fromX;
         const uint32_t fromZ = as<HdCurStack>(fromPoint)->fromZ;
         const uint32_t pointX = as<HdCurStack>(toPoint - 0x10)->pointX;
-        const uint32_t quotient = bozo::fdiv(ctx, f[3], distanceDelta);
+        const uint32_t crossFraction = bozo::fdiv(ctx, f[3], distanceDelta);
         const uint32_t pointZ = as<HdCurStack>(toPoint - 0x10)->pointZ;
         const uint32_t fromY = as<HdCurStack>(fromPoint)->fromY;
-        const uint32_t difference = bozo::fsub(ctx, pointX, fromX);
+        const uint32_t deltaX = bozo::fsub(ctx, pointX, fromX);
         const uint32_t pointY = as<HdCurStack>(toPoint - 0x10)->pointY;
-        const uint32_t difference2 = bozo::fsub(ctx, pointZ, fromZ);
-        const uint32_t difference3 = bozo::fsub(ctx, pointY, fromY);
-        const uint32_t product2 = bozo::fmul(ctx, quotient, difference);
-        const uint32_t product3 = bozo::fmul(ctx, quotient, difference2);
-        const uint32_t product4 = bozo::fmul(ctx, quotient, difference3);
-        const uint32_t sum = bozo::fadd(ctx, fromX, product2);
-        const uint32_t sum2 = bozo::fadd(ctx, fromZ, product3);
-        const uint32_t sum3 = bozo::fadd(ctx, fromY, product4);
-        as<BspVecTestInFrame>(call.sp())->crossX = sum;
-        as<BspVecTestInFrame>(call.sp())->crossZ = sum2;
-        as<BspVecTestInFrame>(call.sp())->crossY = sum3;
-        f[0] = product4;
-        f[1] = product3;
-        f[2] = product2;
-        f[3] = difference3;
-        f[4] = sum2;
-        f[5] = sum;
-        f[6] = sum3;
+        const uint32_t deltaZ = bozo::fsub(ctx, pointZ, fromZ);
+        const uint32_t deltaY = bozo::fsub(ctx, pointY, fromY);
+        const uint32_t stepX = bozo::fmul(ctx, crossFraction, deltaX);
+        const uint32_t stepZ = bozo::fmul(ctx, crossFraction, deltaZ);
+        const uint32_t stepY = bozo::fmul(ctx, crossFraction, deltaY);
+        const uint32_t crossPosX = bozo::fadd(ctx, fromX, stepX);
+        const uint32_t crossPosZ = bozo::fadd(ctx, fromZ, stepZ);
+        const uint32_t crossPosY = bozo::fadd(ctx, fromY, stepY);
+        as<BspVecTestInFrame>(call.sp())->crossX = crossPosX;
+        as<BspVecTestInFrame>(call.sp())->crossZ = crossPosZ;
+        as<BspVecTestInFrame>(call.sp())->crossY = crossPosY;
+        f[0] = stepY;
+        f[1] = stepZ;
+        f[2] = stepX;
+        f[3] = deltaY;
+        f[4] = crossPosZ;
+        f[5] = crossPosX;
+        f[6] = crossPosY;
     }
     if (call.reg64(a0) == 0)
     {

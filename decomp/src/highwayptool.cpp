@@ -234,10 +234,10 @@ nextWay:
         const uint32_t highwayPointFileWay = fileCursor + 4;
         as<Highway>(highway3)->waypointCount = pointCount;
         const uint32_t size = pointCount << 4;
-        const uint32_t word = as<HighwayPointFileWay>(highwayPointFileWay - 0x4)->word;
+        const uint32_t wayLanes = as<HighwayPointFileWay>(highwayPointFileWay - 0x4)->word;
         const uint32_t source2 = highwayPointFileWay + 4;
-        as<Highway>(highway3)->lanes = word;
-        call.leave(v0, word);
+        as<Highway>(highway3)->lanes = wayLanes;
+        call.leave(v0, wayLanes);
         call.leave(v1, highway3);
         call.leave(a0, highway3);
         call.leave(a1, source2);

@@ -153,10 +153,10 @@ TMB_ROUTINE(0x1515e8, "InitLoopTankAfter__8LoopTank", calls, none)
             const uint32_t csIdBits = static_cast<uint32_t>(csIndex) << 7;
             const uint32_t word = as<hierhead>(hierhead2)->word;
             const uint64_t wordNoId = wide(word) & 0xfffffffffffc007full;
-            const uint64_t word3 = wordNoId | wide(csIdBits);
-            as<hierhead>(hierhead2)->word = static_cast<uint32_t>(word3);
+            const uint64_t taggedWord = wordNoId | wide(csIdBits);
+            as<hierhead>(hierhead2)->word = static_cast<uint32_t>(taggedWord);
             call.leave(v0, csIdBits);
-            call.leave64(v1, word3);
+            call.leave64(v1, taggedWord);
             call.leave(a1, hierhead2);
         }
     }
@@ -233,9 +233,9 @@ afterMathfRotMatrixRPH:
         // type: hierCsPool5 HierCsPool
         const uint32_t hierhead3 = as<HierCsPool>(hierCsPool5)->epNode;
         // type: hierhead3 hierhead
-        const uint32_t word2 = as<hierhead>(hierhead3)->word;
+        const uint32_t nodeWord = as<hierhead>(hierhead3)->word;
         element<&LoopTank::body>(body).frame = hierCsPool5;
-        const uint32_t idShifted = word2 >> 7;
+        const uint32_t idShifted = nodeWord >> 7;
         const uint64_t bodyInteractive = wide(idShifted) & 0x7ffull;
         as<LoopTank>(loopTankSaved)->bodyInteractive = static_cast<uint32_t>(bodyInteractive);
         call.leave(at, 0x3f800000);
@@ -282,7 +282,7 @@ TMB_WAITS(0x1515e8);
 TMB_ROUTINE(0x1517a8, "update__8LoopTank", calls, none)
 {
     uint32_t velocityZ;
-    uint32_t asFloat;
+    uint32_t fieldsFloat;
     uint32_t c30_1;
     uint32_t workZ;
     uint32_t velocityZ2;
@@ -498,10 +498,10 @@ afterApplyWorldForce:
 afterTimerGetFieldsLastFrame:
     {
         f[0] = fieldsLastFrame;
-        asFloat = bozo::ps2f::fromInt(f[0]);
-        f[0] = asFloat;
+        fieldsFloat = bozo::ps2f::fromInt(f[0]);
+        f[0] = fieldsFloat;
         const uint64_t bodyArg = tankBody.full();
-        f[12] = bozo::fdiv(ctx, asFloat, 0x42700000u);
+        f[12] = bozo::fdiv(ctx, fieldsFloat, 0x42700000u);
         call.leave(at, 0x42700000);
         if (call.callGuest(8, kResolveForces, kAfterResolveForces, {argIn64(a0, bodyArg)})) return;
     }
@@ -639,26 +639,26 @@ afterResolveCollision:
 afterStartRollingBallLoop:
     {
         const uint32_t waypoint = as<LoopTank>(loopTankSaved)->waypoint;
-        const uint64_t difference2 = call.reg64(s7);
+        const uint64_t toWaypointArg = call.reg64(s7);
         const uint32_t position2 = as<LoopTankUpdateFrame>(call.sp())->position;
         const uint32_t waypointOffset = waypoint << 4;
         const uint32_t nextWaypointOffset = waypointOffset + 0x20;
         const uint32_t lhs2 = loopTankSaved + nextWaypointOffset;
-        if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector2, {argIn64(a0, difference2), argIn(a1, lhs2), argIn(a2, position2)})) return;
+        if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector2, {argIn64(a0, toWaypointArg), argIn(a1, lhs2), argIn(a2, position2)})) return;
     }
 afterMathfSubVector2:
     {
         const uint32_t workX2 = as<LoopTankUpdateFrame>(call.sp())->workX;
         const uint32_t workY = as<LoopTankUpdateFrame>(call.sp())->workY;
-        const uint32_t product = bozo::fmul(ctx, workX2, workX2);
-        const uint32_t product2 = bozo::fmul(ctx, workY, workY);
-        const uint32_t sum = bozo::fadd(ctx, product, product2);
-        const uint32_t root = bozo::fsqrt(ctx, sum);
+        const uint32_t dxSquared = bozo::fmul(ctx, workX2, workX2);
+        const uint32_t dySquared = bozo::fmul(ctx, workY, workY);
+        const uint32_t distSquared = bozo::fadd(ctx, dxSquared, dySquared);
+        const uint32_t root = bozo::fsqrt(ctx, distSquared);
         bozo::fcompare(ctx, bozo::ps2f::eq(root, root));
-        f[0] = product2;
-        f[1] = product;
+        f[0] = dySquared;
+        f[1] = dxSquared;
         f[2] = root;
-        f[12] = sum;
+        f[12] = distSquared;
     }
     if (!bozo::fcond(ctx))
     {
@@ -691,7 +691,7 @@ afterGiveImpulse:
     call.leave(a1, as<LoopTank>(loopTankSaved)->cs);
 lights:
     {
-        const uint32_t difference = call.sp() + offsetof(LoopTankUpdateFrame, forwardRow);
+        const uint32_t forwardRowAt = call.sp() + offsetof(LoopTankUpdateFrame, forwardRow);
         f[20] = 0x3f800000u;
         const uint32_t lastPosition = loopTankSaved + 0x70;
         as<LoopTankUpdateFrame>(call.sp())->lastPosition = lastPosition;
@@ -708,10 +708,10 @@ lights:
         as<LoopTankUpdateFrame>(call.sp())->transZ = 0;
         as<LoopTankUpdateFrame>(call.sp())->transW = 0x3f800000u;
         call.leave(at, 0x3f800000);
-        call.leave(a0, difference);
+        call.leave(a0, forwardRowAt);
         call.leave(a1, lhs3);
         call.leave(a2, lastPosition);
-        call.leave(s1, difference);
+        call.leave(s1, forwardRowAt);
         sideRowVector = sideRowAt;
     }
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector3)) return;
@@ -802,18 +802,18 @@ segment:
     afterMulTransVec2:
         {
             const uint32_t cs3 = as<LoopTank>(loopTankSaved)->cs;
-            const uint64_t sum2 = segmentCursor.full();
+            const uint64_t segStartArg = segmentCursor.full();
             const uint64_t lhs4 = segmentCursor.full();
             const uint32_t cs3Plus16 = cs3 + 0x10;
-            if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1, {argIn64(a0, sum2), argIn64(a1, lhs4), argIn(a2, cs3Plus16)})) return;
+            if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1, {argIn64(a0, segStartArg), argIn64(a1, lhs4), argIn(a2, cs3Plus16)})) return;
         }
     afterMathfAddVector1:
         {
             const uint32_t cs4 = as<LoopTank>(loopTankSaved)->cs;
-            const uint64_t sum3 = call.reg64(s1);
+            const uint64_t segEndArg = call.reg64(s1);
             const uint64_t lhs5 = call.reg64(s1);
             const uint32_t cs4Plus16 = cs4 + 0x10;
-            if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2, {argIn64(a0, sum3), argIn64(a1, lhs5), argIn(a2, cs4Plus16)})) return;
+            if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2, {argIn64(a0, segEndArg), argIn64(a1, lhs5), argIn(a2, cs4Plus16)})) return;
         }
     afterMathfAddVector2:
         {
@@ -886,12 +886,12 @@ afterHdLosCsTest:
         goto afterDispatchHit;
     {
         const uint32_t lightStep3 = as<LoopTank>(loopTankSaved)->lightStep;
-        const uint64_t difference3 = call.reg64(s7);
+        const uint64_t segDirArg = call.reg64(s7);
         const uint32_t stepOffset2 = lightStep3 << 4;
         const uint32_t stepEndOffset2 = stepOffset2 + 0x10;
         const uint32_t lhs = segmentsAtSaved + stepOffset2;
         const uint32_t rhs = segmentsAtSaved + stepEndOffset2;
-        if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector4, {argIn64(a0, difference3), argIn(a1, lhs), argIn(a2, rhs)})) return;
+        if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector4, {argIn64(a0, segDirArg), argIn(a1, lhs), argIn(a2, rhs)})) return;
     }
 afterMathfSubVector4:
     if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle, {argIn(a0, sdata->game), argIn(a2, call.sp() + offsetof(LoopTankUpdateFrame, vehicleIndex)), argIn(a1, as<LoopTankUpdateFrame>(call.sp())->losHitId)})) return;
@@ -1072,13 +1072,13 @@ TMB_ROUTINE(0x151e18, "giveImpulse__8LoopTank", calls, none)
 afterApplyWorldImpulse1:
     {
         const uint32_t waypoint = as<LoopTank>(self)->waypoint;
-        const uint64_t difference = call.reg64(sp);
+        const uint64_t directionArg = call.reg64(sp);
         const uint32_t waypointOffset = waypoint << 4;
         const uint32_t waypointAtOffset = waypointOffset + 0x10;
         const uint32_t nextWaypointOffset = waypointOffset + 0x20;
         const uint32_t rhs = self + waypointAtOffset;
         const uint32_t lhs = self + nextWaypointOffset;
-        if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector, {argIn64(a0, difference), argIn(a1, lhs), argIn(a2, rhs)})) return;
+        if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector, {argIn64(a0, directionArg), argIn(a1, lhs), argIn(a2, rhs)})) return;
     }
 afterMathfSubVector:
     as<LoopTankGiveImpulseFrame>(call.sp())->impulseZ = 0;

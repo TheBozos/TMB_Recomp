@@ -277,19 +277,19 @@ TMB_ROUTINE(0x1c3da8, "fogAdjust__Ff", calls, none)
         call.leave(a1, sym::fogTODFB);
         {
             const uint32_t fogTODFarClip = sdata->fogTODFarClip;
-            const uint32_t product = bozo::fmul(ctx, fogTODMinRange, scale);
-            const uint32_t product2 = bozo::fmul(ctx, fogTODMaxRange, scale);
+            const uint32_t todMinRange = bozo::fmul(ctx, fogTODMinRange, scale);
+            const uint32_t todMaxRange = bozo::fmul(ctx, fogTODMaxRange, scale);
             const uint32_t fogTODMaxVal = sdata->fogTODMaxVal;
-            const uint32_t product3 = bozo::fmul(ctx, fogTODFarClip, scale);
+            const uint32_t todFarClip = bozo::fmul(ctx, fogTODFarClip, scale);
             const uint32_t savedF20 = as<FogAdjustFrame>(call.sp())->savedF20;
-            sdata->fogTODMinRange = product;
-            sdata->fogTODMaxRange = product2;
-            sdata->fogTODFarClip = product3;
-            f[0] = product;
-            f[1] = product2;
-            f[2] = product3;
-            f[12] = product2;
-            f[13] = product;
+            sdata->fogTODMinRange = todMinRange;
+            sdata->fogTODMaxRange = todMaxRange;
+            sdata->fogTODFarClip = todFarClip;
+            f[0] = todMinRange;
+            f[1] = todMaxRange;
+            f[2] = todFarClip;
+            f[12] = todMaxRange;
+            f[13] = todMinRange;
             f[14] = fogTODMaxVal;
             f[20] = savedF20;
         }
@@ -301,17 +301,17 @@ TMB_ROUTINE(0x1c3da8, "fogAdjust__Ff", calls, none)
     {
         const uint32_t fogFarClip = sdata->fogFarClip;
         const uint32_t fogMaxRange = sdata->fogMaxRange;
-        const uint32_t product4 = bozo::fmul(ctx, f[2], scale);
-        const uint32_t product5 = bozo::fmul(ctx, fogFarClip, scale);
-        const uint32_t product6 = bozo::fmul(ctx, fogMaxRange, scale);
+        const uint32_t minRange = bozo::fmul(ctx, f[2], scale);
+        const uint32_t farClip = bozo::fmul(ctx, fogFarClip, scale);
+        const uint32_t maxRange = bozo::fmul(ctx, fogMaxRange, scale);
         sdata->fogChanged = 1;
         const uint32_t savedF202 = as<FogAdjustFrame>(call.sp())->savedF20;
-        sdata->fogMinRange = product4;
-        sdata->fogFarClip = product5;
-        sdata->fogMaxRange = product6;
-        f[0] = product5;
-        f[1] = product6;
-        f[2] = product4;
+        sdata->fogMinRange = minRange;
+        sdata->fogFarClip = farClip;
+        sdata->fogMaxRange = maxRange;
+        f[0] = farClip;
+        f[1] = maxRange;
+        f[2] = minRange;
         f[20] = savedF202;
     }
     call.close64(0x20, {{ra, 0}});
@@ -514,18 +514,18 @@ TMB_ROUTINE(0x1c3850, "fogUpdate__Fi", calls, none)
     uint32_t fogMinRange;
     uint32_t s_fogVolBlend;
     uint32_t s_fogVolColorB;
-    uint32_t asInt;
-    uint32_t asInt2;
-    uint32_t asInt3;
+    uint32_t redInt;
+    uint32_t greenInt;
+    uint32_t blueInt;
     uint32_t fogFA;
     uint32_t fogFB;
     uint32_t fogMaxVal;
-    uint32_t word0;
-    uint32_t asFloat;
-    uint32_t asFloat2;
-    uint32_t asFloat3;
-    uint32_t asFloat4;
-    uint32_t asFloat5;
+    uint32_t fogWord0;
+    uint32_t blueFloat;
+    uint32_t volRedFloat;
+    uint32_t volGreenFloat;
+    uint32_t redFloat;
+    uint32_t greenFloat;
     uint32_t zero2;
     uint32_t fogChanged;
     uint32_t blendAt;
@@ -647,49 +647,49 @@ clear:
         const uint32_t colorRAt = volOffset + sym::s_fogVolColorR.address;
         {
             const uint32_t fogColorBlue = sdata->fogColorBlue;
-            asFloat = bozo::ps2f::fromInt(fogColorBlue);
+            blueFloat = bozo::ps2f::fromInt(fogColorBlue);
             const uint32_t s_fogVolColorR = element<&GameBss::s_fogVolColorR>(colorRAt);
-            asFloat2 = bozo::ps2f::fromInt(s_fogVolColorR);
+            volRedFloat = bozo::ps2f::fromInt(s_fogVolColorR);
         }
         const uint32_t colorGAt = volOffset + sym::s_fogVolColorG.address;
         {
             const uint32_t s_fogVolColorG = element<&GameBss::s_fogVolColorG>(colorGAt);
-            asFloat3 = bozo::ps2f::fromInt(s_fogVolColorG);
-            const uint32_t product = bozo::fmul(ctx, inverseBlend, asFloat);
+            volGreenFloat = bozo::ps2f::fromInt(s_fogVolColorG);
+            const uint32_t blueBase = bozo::fmul(ctx, inverseBlend, blueFloat);
             const uint32_t fogColorRed = sdata->fogColorRed;
-            asFloat4 = bozo::ps2f::fromInt(fogColorRed);
+            redFloat = bozo::ps2f::fromInt(fogColorRed);
             const uint32_t fogColorGreen = sdata->fogColorGreen;
-            asFloat5 = bozo::ps2f::fromInt(fogColorGreen);
-            const uint32_t product2 = bozo::fmul(ctx, s_fogVolBlend, blueBlend);
-            f[1] = product;
-            blueBlend = product2;
+            greenFloat = bozo::ps2f::fromInt(fogColorGreen);
+            const uint32_t blueVolPart = bozo::fmul(ctx, s_fogVolBlend, blueBlend);
+            f[1] = blueBase;
+            blueBlend = blueVolPart;
         }
         const uint32_t minRangeAt = volOffset + sym::s_fogVolMinRange.address;
         const uint32_t maxRangeAt = volOffset + sym::s_fogVolMaxRange.address;
         {
             const uint32_t s_fogVolMinRange = element<&GameBss::s_fogVolMinRange>(minRangeAt);
-            const uint32_t product3 = bozo::fmul(ctx, inverseBlend, asFloat4);
+            const uint32_t redBase = bozo::fmul(ctx, inverseBlend, redFloat);
             const uint32_t s_fogVolMaxRange = element<&GameBss::s_fogVolMaxRange>(maxRangeAt);
-            const uint32_t product4 = bozo::fmul(ctx, inverseBlend, asFloat5);
-            const uint32_t sum = bozo::fadd(ctx, blueBlend, f[1]);
-            const uint32_t product5 = bozo::fmul(ctx, s_fogVolBlend, asFloat2);
-            const uint32_t product6 = bozo::fmul(ctx, s_fogVolBlend, asFloat3);
-            const uint32_t product7 = bozo::fmul(ctx, inverseBlend, f[11]);
-            const uint32_t product8 = bozo::fmul(ctx, inverseBlend, maxRange);
+            const uint32_t greenBase = bozo::fmul(ctx, inverseBlend, greenFloat);
+            const uint32_t blueMixed = bozo::fadd(ctx, blueBlend, f[1]);
+            const uint32_t redVolPart = bozo::fmul(ctx, s_fogVolBlend, volRedFloat);
+            const uint32_t greenVolPart = bozo::fmul(ctx, s_fogVolBlend, volGreenFloat);
+            const uint32_t minRangeBase = bozo::fmul(ctx, inverseBlend, f[11]);
+            const uint32_t maxRangeBase = bozo::fmul(ctx, inverseBlend, maxRange);
             zero2 = 0;
-            const uint32_t product9 = bozo::fmul(ctx, s_fogVolBlend, s_fogVolMinRange);
-            const uint32_t product10 = bozo::fmul(ctx, s_fogVolBlend, s_fogVolMaxRange);
-            const uint32_t sum2 = bozo::fadd(ctx, product5, product3);
-            const uint32_t sum3 = bozo::fadd(ctx, product6, product4);
-            f[0] = product8;
-            f[1] = product7;
-            f[3] = product4;
-            f[4] = product3;
-            f[5] = product9;
-            f[6] = product10;
-            blueBlend = sum;
-            f[8] = sum2;
-            f[9] = sum3;
+            const uint32_t minRangeVolPart = bozo::fmul(ctx, s_fogVolBlend, s_fogVolMinRange);
+            const uint32_t maxRangeVolPart = bozo::fmul(ctx, s_fogVolBlend, s_fogVolMaxRange);
+            const uint32_t redMixed = bozo::fadd(ctx, redVolPart, redBase);
+            const uint32_t greenMixed = bozo::fadd(ctx, greenVolPart, greenBase);
+            f[0] = maxRangeBase;
+            f[1] = minRangeBase;
+            f[3] = greenBase;
+            f[4] = redBase;
+            f[5] = minRangeVolPart;
+            f[6] = maxRangeVolPart;
+            blueBlend = blueMixed;
+            f[8] = redMixed;
+            f[9] = greenMixed;
             f[10] = zero2;
         }
         call.leave(at, 0x3f800000);
@@ -702,14 +702,14 @@ clear:
     bozo::fcompare(ctx, bozo::ps2f::lt(zero2, s_fogVolBlend));
     maxRange = bozo::fadd(ctx, f[6], f[0]);
     f[13] = bozo::fadd(ctx, f[5], f[1]);
-    asInt = bozo::ps2f::toInt(f[8]);
-    f[1] = asInt;
-    call.leave(s0, asInt);
-    asInt2 = bozo::ps2f::toInt(f[9]);
-    fogGreen = asInt2;
-    asInt3 = bozo::ps2f::toInt(blueBlend);
-    f[0] = asInt3;
-    call.leave(s3, asInt3);
+    redInt = bozo::ps2f::toInt(f[8]);
+    f[1] = redInt;
+    call.leave(s0, redInt);
+    greenInt = bozo::ps2f::toInt(f[9]);
+    fogGreen = greenInt;
+    blueInt = bozo::ps2f::toInt(blueBlend);
+    f[0] = blueInt;
+    call.leave(s3, blueInt);
     call.leave(v0, 1);
     if (bozo::fcond(ctx))
     {
@@ -735,14 +735,14 @@ haveValues:
         f[1] = fogFB;
         fogMaxVal = sdata->fogMaxVal;
         f[2] = fogMaxVal;
-        word0 = as<QwData>(vuPage + 0x3720)->word0;
-        f[3] = word0;
+        fogWord0 = as<QwData>(vuPage + 0x3720)->word0;
+        f[3] = fogWord0;
         as<Vu1Constants>(0x230000u)->fogFA = fogFA;
         // type: vu1Constants2 Vu1Constants
         fogBackgroundColorIsSlaved = sdata->fogBackgroundColorIsSlaved;
         as<Vu1Constants>(0x230000u)->fogFB = fogFB;
         as<Vu1Constants>(0x230000u)->fogMaxVal = fogMaxVal;
-        as<Vu1Constants>(call.reg(s6))->fogConstants[0].word0 = word0;
+        as<Vu1Constants>(call.reg(s6))->fogConstants[0].word0 = fogWord0;
         call.leave(v0, 0x230000u);
         call.leave(v1, 0x230000u);
         call.leave(a0, fogBackgroundColorIsSlaved);
@@ -820,9 +820,9 @@ clip:
             const uint64_t roundedHalf = lowBit | wide(halfValue);
             {
                 const uint32_t f2Value2 = static_cast<uint32_t>(roundedHalf);
-                const uint32_t asFloat6 = bozo::ps2f::fromInt(f2Value2);
-                const uint32_t sum4 = bozo::fadd(ctx, asFloat6, asFloat6);
-                f[2] = sum4;
+                const uint32_t halfCountFloat = bozo::ps2f::fromInt(f2Value2);
+                const uint32_t countFloat = bozo::fadd(ctx, halfCountFloat, halfCountFloat);
+                f[2] = countFloat;
             }
             call.leave64(v0, roundedHalf);
             call.leave(v1, halfValue);
@@ -831,10 +831,10 @@ clip:
 setClip:
     {
         {
-            const uint32_t product11 = bozo::fmul(ctx, f[2], 0x3c000000u);
-            const uint32_t sum5 = bozo::fadd(ctx, product11, 0x46000000u);
-            as<QwData>(call.reg(a0))->word2 = sum5;
-            f[0] = sum5;
+            const uint32_t countOver128 = bozo::fmul(ctx, f[2], 0x3c000000u);
+            const uint32_t clipValue = bozo::fadd(ctx, countOver128, 0x46000000u);
+            as<QwData>(call.reg(a0))->word2 = clipValue;
+            f[0] = clipValue;
             f[1] = 0x46000000u;
         }
         call.leave(at, 0x46000000);

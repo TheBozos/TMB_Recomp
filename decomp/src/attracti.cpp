@@ -221,11 +221,11 @@ TMB_ROUTINE(0x109ff0, "attractiCountStartPoints__FP10StartPoint", calls, v0)
     {
         point += 4;
         ++count;
-        const int32_t value = first(point);
+        const int32_t pointHalf = first(point);
         call.leave(a0, point);
         call.leave(v1, count);
-        call.leave(v0, static_cast<uint32_t>(value));
-        if (value < 0)
+        call.leave(v0, static_cast<uint32_t>(pointHalf));
+        if (pointHalf < 0)
             break;
         if (call.checkpoint(32, kNext))
             return;

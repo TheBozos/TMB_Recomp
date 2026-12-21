@@ -57,10 +57,10 @@ TMB_ROUTINE(0x12d030, "forceFieldSetState__Fi", leaf, none)
 // page of hitDir and scale), dir = &hitDir; f20 = b, f21 = -b (saved in the frame).
 TMB_ROUTINE(0x12d038, "forceFieldTakeHit__FP8_fvector", calls, none)
 {
-    uint32_t quotient3;
+    uint32_t localHitX;
     uint32_t scale;
-    uint32_t quotient4;
-    uint32_t quotient5;
+    uint32_t localHitY;
+    uint32_t localHitZ;
     uint32_t hitAmplitude;
     uint32_t theBoss;
     enum
@@ -164,30 +164,30 @@ TMB_ROUTINE(0x12d038, "forceFieldTakeHit__FP8_fvector", calls, none)
             call.leave(v1, sym::scale.address);
         }
         call.move(a0, dir);
-        quotient3 = bozo::fdiv(ctx, hitDirX, scaleX);
-        f[2] = quotient3;
+        localHitX = bozo::fdiv(ctx, hitDirX, scaleX);
+        f[2] = localHitX;
         scale = element<&GameBss::scale>(call.reg(v1) + 0x4);
         f[3] = scale;
         hitDirY = call.read<uint32_t>(hitDirAt + 4);
         call.move(a1, dir);
         hitDirZ = call.read<uint32_t>(hitDirAt + 8);
-        quotient4 = bozo::fdiv(ctx, hitDirY, scale);
+        localHitY = bozo::fdiv(ctx, hitDirY, scale);
         as<ForceFieldTakeHitFrame>(call.sp())->originX = 0;
-        quotient5 = bozo::fdiv(ctx, hitDirZ, scaleZ);
+        localHitZ = bozo::fdiv(ctx, hitDirZ, scaleZ);
         shieldScale = call.read<uint32_t>(sym::bossShieldModelScale);
         {
              // type: v0 hierscale
-            call.write<uint32_t>(dataPage - 0x3c60, quotient3);
-            call.write<uint32_t>(hitDirAt + 4, quotient4);
-            call.write<uint32_t>(hitDirAt + 8, quotient5);
+            call.write<uint32_t>(dataPage - 0x3c60, localHitX);
+            call.write<uint32_t>(hitDirAt + 4, localHitY);
+            call.write<uint32_t>(hitDirAt + 8, localHitZ);
             const uint32_t f0Value = std::bit_cast<uint32_t>(as<hierscale>(shieldScale)->offsetY);
-            const uint32_t quotient = bozo::fdiv(ctx, f0Value, scale);
-            as<ForceFieldTakeHitFrame>(call.sp())->originY = quotient;
+            const uint32_t localOriginY = bozo::fdiv(ctx, f0Value, scale);
+            as<ForceFieldTakeHitFrame>(call.sp())->originY = localOriginY;
             const uint32_t f1Value2 = std::bit_cast<uint32_t>(as<hierscale>(shieldScale)->offsetZ);
-            const uint32_t quotient2 = bozo::fdiv(ctx, f1Value2, scaleZ);
-            as<ForceFieldTakeHitFrame>(call.sp())->originZ = quotient2;
-            f[0] = quotient;
-            f[1] = quotient2;
+            const uint32_t localOriginZ = bozo::fdiv(ctx, f1Value2, scaleZ);
+            as<ForceFieldTakeHitFrame>(call.sp())->originZ = localOriginZ;
+            f[0] = localOriginY;
+            f[1] = localOriginZ;
         }
         if (call.callGuest(8, kMathfNormalize, kAfterMathfNormalize)) return;
     afterMathfNormalize:
@@ -203,15 +203,15 @@ TMB_ROUTINE(0x12d038, "forceFieldTakeHit__FP8_fvector", calls, none)
     afterDotOO:
         call.leave(at, 0x3f800000); // 1.0f
         {
-            const uint32_t product = bozo::fmul(ctx, dirDot, dirDot);
-            const uint32_t difference = bozo::fsub(ctx, originLengthSq, 0x3f800000u);
-            const uint32_t difference2 = bozo::fsub(ctx, product, difference);
-            const uint32_t root = bozo::fsqrt(ctx, difference2);
+            const uint32_t dirDotSq = bozo::fmul(ctx, dirDot, dirDot);
+            const uint32_t originExcess = bozo::fsub(ctx, originLengthSq, 0x3f800000u);
+            const uint32_t discriminant = bozo::fsub(ctx, dirDotSq, originExcess);
+            const uint32_t root = bozo::fsqrt(ctx, discriminant);
             bozo::fcompare(ctx, bozo::ps2f::eq(root, root));
             f[0] = root;
             f[1] = 0x3f800000u;
-            f[12] = difference2;
-            f[20] = product;
+            f[12] = discriminant;
+            f[20] = dirDotSq;
         }
         if (bozo::fcond(ctx))
         {
@@ -229,16 +229,16 @@ TMB_ROUTINE(0x12d038, "forceFieldTakeHit__FP8_fvector", calls, none)
         call.leave(v0, 1);
         {
             const uint32_t f0Value2 = call.read<uint32_t>(hitDirAt + 8);
-            const uint32_t product2 = bozo::fmul(ctx, unitDirX, hitDistance);
+            const uint32_t hitPointX = bozo::fmul(ctx, unitDirX, hitDistance);
             sdata->isTrueHitDir = 1u;
-            const uint32_t product3 = bozo::fmul(ctx, f0Value2, hitDistance);
-            const uint32_t product4 = bozo::fmul(ctx, unitDirY, hitDistance);
-            call.write<uint32_t>(dataPage - 0x3c60, product2);
-            call.write<uint32_t>(hitDirAt + 8, product3);
-            call.write<uint32_t>(hitDirAt + 4, product4);
-            f[0] = product3;
-            f[2] = product2;
-            f[3] = product4;
+            const uint32_t hitPointZ = bozo::fmul(ctx, f0Value2, hitDistance);
+            const uint32_t hitPointY = bozo::fmul(ctx, unitDirY, hitDistance);
+            call.write<uint32_t>(dataPage - 0x3c60, hitPointX);
+            call.write<uint32_t>(hitDirAt + 8, hitPointZ);
+            call.write<uint32_t>(hitDirAt + 4, hitPointY);
+            f[0] = hitPointZ;
+            f[2] = hitPointX;
+            f[3] = hitPointY;
         }
         goto setAmplitude;
     }
@@ -467,7 +467,7 @@ TMB_ROUTINE(0x12d1c0, "forceFieldUpdate__Fv", calls, none)
     uint32_t amplitude2;
     uint32_t restAmplitude;
     uint32_t c2_0944;
-    uint32_t sum6;
+    uint32_t sineSum;
     uint32_t amplitude3;
     uint32_t scaleY;
     uint32_t scaleX2;
@@ -715,9 +715,9 @@ TMB_ROUTINE(0x12d1c0, "forceFieldUpdate__Fv", calls, none)
             const uint64_t countRounded = countLowBit | call.reg64(v1);
             {
                 const uint32_t f12Value2 = static_cast<uint32_t>(countRounded);
-                const uint32_t asFloat = bozo::ps2f::fromInt(f12Value2);
-                const uint32_t sum = bozo::fadd(ctx, asFloat, asFloat);
-                f[12] = sum;
+                const uint32_t halfCountFloat = bozo::ps2f::fromInt(f12Value2);
+                const uint32_t countFloat = bozo::fadd(ctx, halfCountFloat, halfCountFloat);
+                f[12] = countFloat;
             }
             call.leave64(v0, countRounded);
         }
@@ -742,9 +742,9 @@ phaseOther:
             const uint64_t countRounded2 = countLowBit2 | call.reg64(v1);
             {
                 const uint32_t f12Value4 = static_cast<uint32_t>(countRounded2);
-                const uint32_t asFloat2 = bozo::ps2f::fromInt(f12Value4);
-                const uint32_t sum2 = bozo::fadd(ctx, asFloat2, asFloat2);
-                f[12] = sum2;
+                const uint32_t halfCountFloat2 = bozo::ps2f::fromInt(f12Value4);
+                const uint32_t countFloat2 = bozo::fadd(ctx, halfCountFloat2, halfCountFloat2);
+                f[12] = countFloat2;
             }
             call.leave64(v0, countRounded2);
         }
@@ -786,32 +786,32 @@ afterSinX:
     if (call.callGuest(8, kSinf, kAfterSinY)) return;
 afterSinY:
     {
-        sum6 = bozo::fadd(ctx, sineX, f[0]);
+        sineSum = bozo::fadd(ctx, sineX, f[0]);
         amplitude3 = sdata->amplitude;
         f[3] = 0x3f800000u;
         const uint32_t scaleAt = dataPage - 0x3c70; // scale
         {
-            const uint32_t product = bozo::fmul(ctx, amplitude3, sineX);
+            const uint32_t ampSineX = bozo::fmul(ctx, amplitude3, sineX);
             const uint32_t scale2 = element<&GameBss::scale>(scaleAt + 0x4);
-            const uint32_t f2Value = sum6 ^ 0x80000000;
+            const uint32_t f2Value = sineSum ^ 0x80000000;
             const uint32_t f5Value = call.read<uint32_t>(dataPage - 0x3c70);
-            const uint32_t product2 = bozo::fmul(ctx, amplitude3, f[0]);
+            const uint32_t ampSineY = bozo::fmul(ctx, amplitude3, f[0]);
             const uint32_t scale3 = element<&GameBss::scale>(scaleAt + 0x8);
-            const uint32_t sum3 = bozo::fadd(ctx, product, 0x3f800000u);
-            const uint32_t product3 = bozo::fmul(ctx, amplitude3, f2Value);
-            const uint32_t sum4 = bozo::fadd(ctx, product2, 0x3f800000u);
-            const uint32_t product4 = bozo::fmul(ctx, f5Value, sum3);
-            const uint32_t sum5 = bozo::fadd(ctx, product3, 0x3f800000u);
-            const uint32_t product5 = bozo::fmul(ctx, scale2, sum4);
-            as<ForceFieldUpdateFrame>(call.sp())->scaleX = product4;
-            const uint32_t product6 = bozo::fmul(ctx, scale3, sum5);
-            f[0] = sum4;
-            f[1] = sum5;
+            const uint32_t wobbleX = bozo::fadd(ctx, ampSineX, 0x3f800000u);
+            const uint32_t ampSineZ = bozo::fmul(ctx, amplitude3, f2Value);
+            const uint32_t wobbleY = bozo::fadd(ctx, ampSineY, 0x3f800000u);
+            const uint32_t wobbledScaleX = bozo::fmul(ctx, f5Value, wobbleX);
+            const uint32_t wobbleZ = bozo::fadd(ctx, ampSineZ, 0x3f800000u);
+            const uint32_t wobbledScaleY = bozo::fmul(ctx, scale2, wobbleY);
+            as<ForceFieldUpdateFrame>(call.sp())->scaleX = wobbledScaleX;
+            const uint32_t wobbledScaleZ = bozo::fmul(ctx, scale3, wobbleZ);
+            f[0] = wobbleY;
+            f[1] = wobbleZ;
             f[2] = f2Value;
-            newScaleY = product5;
-            newScaleX = product4;
-            newScaleZ = product6;
-            f[20] = sum3;
+            newScaleY = wobbledScaleY;
+            newScaleX = wobbledScaleX;
+            newScaleZ = wobbledScaleZ;
+            f[20] = wobbleX;
         }
         call.leave(at, 0x3f800000);
         call.leave(v0, scaleAt);

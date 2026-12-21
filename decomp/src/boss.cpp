@@ -93,16 +93,16 @@ TMB_ROUTINE(0x111a18, "GetHeading__9FinalBossP8_fvectorT1", calls, none)
             const uint32_t f1Value = call.read<uint32_t>(to);
             const uint32_t f0Value = std::bit_cast<uint32_t>(as<FVector>(from)->y);
             const uint32_t f2Value = call.read<uint32_t>(to + 4);
-            const uint32_t difference = bozo::fsub(ctx, f2Value, f0Value);
+            const uint32_t deltaY = bozo::fsub(ctx, f2Value, f0Value);
             const uint32_t f0Value2 = std::bit_cast<uint32_t>(as<FVector>(from)->x);
-            bozo::fcompare(ctx, bozo::ps2f::eq(difference, 0u));
-            const uint32_t difference2 = bozo::fsub(ctx, f1Value, f0Value2);
+            bozo::fcompare(ctx, bozo::ps2f::eq(deltaY, 0u));
+            const uint32_t deltaX = bozo::fsub(ctx, f1Value, f0Value2);
             f[0] = f0Value2;
             f[1] = f1Value;
             f[2] = f2Value;
             f[3] = 0u;
-            f[12] = difference2;
-            f[13] = difference;
+            f[12] = deltaX;
+            f[13] = deltaY;
         }
         if (bozo::fcond(ctx))
             f[13] = kNotZero;
@@ -698,7 +698,7 @@ TMB_WAITS(0x111870);
 TMB_ROUTINE(0x111a70, "TakeHit__9FinalBossP8_fvectorii", calls, none)
 {
     uint32_t strafingSpeed;
-    uint32_t asFloat;
+    uint32_t healthF;
     uint32_t shieldHits2;
     uint32_t health4;
     uint32_t hitReceiver;
@@ -911,10 +911,10 @@ TMB_ROUTINE(0x111a70, "TakeHit__9FinalBossP8_fvectorii", calls, none)
             const uint32_t health2 = as<FinalBoss>(self)->health;
             hitReceiver = call.read<uint32_t>(vehicle + 0x2068);
             const uint32_t health3 = health2 - call.reg(s1);
-            asFloat = bozo::ps2f::fromInt(health3);
-            f[0] = asFloat;
+            healthF = bozo::ps2f::fromInt(health3);
+            f[0] = healthF;
             as<FinalBoss>(self)->health = health3;
-            call.write<uint32_t>(vehicle + 0x3f4, asFloat);
+            call.write<uint32_t>(vehicle + 0x3f4, healthF);
             call.leave(v1, health2);
             call.leave(a0, hitReceiver);
             call.leave(a2, health3);
@@ -1079,12 +1079,12 @@ TMB_ROUTINE(0x111c50, "UpdateDeath__9FinalBoss", calls, none)
         call.leave(a0, b + 0x20);
         {
             const uint32_t turn = kTurn;
-            const uint32_t difference = bozo::fsub(ctx, positionZ2, drop);
-            const uint32_t sum = bozo::fadd(ctx, yaw, turn);
-            as<HierCsPool>(b)->positionZ = difference;
-            as<HierCsPool>(b)->yaw = sum;
-            f[0] = sum;
-            f[1] = difference;
+            const uint32_t droppedZ = bozo::fsub(ctx, positionZ2, drop);
+            const uint32_t turnedYaw = bozo::fadd(ctx, yaw, turn);
+            as<HierCsPool>(b)->positionZ = droppedZ;
+            as<HierCsPool>(b)->yaw = turnedYaw;
+            f[0] = turnedYaw;
+            f[1] = droppedZ;
             f[2] = turn;
             zero = 0u;
         }
@@ -1137,9 +1137,9 @@ TMB_ROUTINE(0x111c50, "UpdateDeath__9FinalBoss", calls, none)
         {
             {
                 const uint32_t positionX = as<HierCsPool>(deadBodyCs)->positionX;
-                const uint32_t sum2 = bozo::fadd(ctx, positionX, fxOffsetX);
-                as<FinalBossUpdateDeathFrame>(call.sp())->fxPosX = sum2;
-                f[1] = sum2;
+                const uint32_t fxX = bozo::fadd(ctx, positionX, fxOffsetX);
+                as<FinalBossUpdateDeathFrame>(call.sp())->fxPosX = fxX;
+                f[1] = fxX;
                 f[12] = 0xc3160000u;
                 f[13] = 0x43160000u;
             }
@@ -1154,9 +1154,9 @@ TMB_ROUTINE(0x111c50, "UpdateDeath__9FinalBoss", calls, none)
         {
             {
                 const uint32_t positionY = as<HierCsPool>(deadBodyCs)->positionY;
-                const uint32_t sum3 = bozo::fadd(ctx, positionY, fxOffsetY);
-                as<FinalBossUpdateDeathFrame>(call.sp())->fxPosY = sum3;
-                f[1] = sum3;
+                const uint32_t fxY = bozo::fadd(ctx, positionY, fxOffsetY);
+                as<FinalBossUpdateDeathFrame>(call.sp())->fxPosY = fxY;
+                f[1] = fxY;
                 f[12] = 0xc2480000u;
                 f[13] = 0x42480000u;
             }
@@ -1171,9 +1171,9 @@ TMB_ROUTINE(0x111c50, "UpdateDeath__9FinalBoss", calls, none)
         size();
         {
             const uint32_t positionZ = as<HierCsPool>(deadBodyCs)->positionZ;
-            const uint32_t sum4 = bozo::fadd(ctx, positionZ, fxOffsetZ);
-            as<FinalBossUpdateDeathFrame>(call.sp())->fxPosZ = sum4;
-            f[1] = sum4;
+            const uint32_t fxZ = bozo::fadd(ctx, positionZ, fxOffsetZ);
+            as<FinalBossUpdateDeathFrame>(call.sp())->fxPosZ = fxZ;
+            f[1] = fxZ;
         }
         if (call.callGuest(8, kRandf, kZ))
             return;
@@ -1315,10 +1315,10 @@ TMB_ROUTINE(0x111340, "UpdateRot__9FinalBossf", calls, none)
         call.leave(a0, call.sp());
         {
             const uint32_t yaw = as<HierCsPool>(bodyCs)->yaw;
-            const uint32_t difference = bozo::fsub(ctx, f[20], yaw);
-            as<FinalBossUpdateRotFrame>(call.sp())->turn = difference;
+            const uint32_t turnLeft = bozo::fsub(ctx, f[20], yaw);
+            as<FinalBossUpdateRotFrame>(call.sp())->turn = turnLeft;
             f[0] = yaw;
-            f[20] = difference;
+            f[20] = turnLeft;
         }
         if (call.callGuest(8, kBoundFAngle, kBounded))
             return;
@@ -1961,10 +1961,10 @@ nextPoint:
 afterTransform:
     {
         const uint32_t cs2 = as<FinalBoss>(self)->cs;
-        const uint64_t sum10 = call.reg64(sp);
+        const uint64_t contactPointOut = call.reg64(sp);
         const uint64_t rhs = call.reg64(sp);
         const uint32_t cs2Plus16 = cs2 + 0x10;
-        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector, {argIn64(a0, sum10), argIn(a1, cs2Plus16), argIn64(a2, rhs)})) return;
+        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector, {argIn64(a0, contactPointOut), argIn(a1, cs2Plus16), argIn64(a2, rhs)})) return;
     }
 afterMathfAddVector:
     {
@@ -1972,15 +1972,15 @@ afterMathfAddVector:
         // type: hierCsPool HierCsPool
         const uint64_t testPoint = call.reg64(sp);
         const uint64_t prev = spherePoint.full();
-        const uint64_t result = hitResultAt.full();
+        const uint64_t hitResultOut = hitResultAt.full();
         const uint32_t hierhead2 = as<HierCsPool>(hierCsPool)->epNode;
         // type: hierhead2 hierhead
-        const uint32_t word = as<hierhead>(hierhead2)->word;
-        const uint32_t nodeIdShifted = word >> 7;
+        const uint32_t bossNodeWord = as<hierhead>(hierhead2)->word;
+        const uint32_t nodeIdShifted = bossNodeWord >> 7;
         const uint64_t ignore = wide(nodeIdShifted) & 0x7ffull;
         call.leave(v0, hierhead2);
         call.leave(v1, hierCsPool);
-        if (call.callGuest(8, kHdPntSphereTest, kAfterHdPntSphereTest, {argIn64(a0, testPoint), argIn64(a1, prev), argIn64(a2, result), argIn64(a3, ignore)})) return;
+        if (call.callGuest(8, kHdPntSphereTest, kAfterHdPntSphereTest, {argIn64(a0, testPoint), argIn64(a1, prev), argIn64(a2, hitResultOut), argIn64(a3, ignore)})) return;
     }
 afterHdPntSphereTest:
     hit = static_cast<uint64_t>(static_cast<int8_t>(as<HdResult>(hdResult)->hit));
@@ -2027,12 +2027,12 @@ afterInitTakeHitInfo1:
     // type: v0 TakeHitDat
     {
         const uint32_t cs3 = as<FinalBoss>(self)->cs;
-        const uint64_t difference2 = call.reg64(sp);
+        const uint64_t hitOffsetOut = call.reg64(sp);
         as<TakeHitDat>(hitInfo)->special = 0;
         const uint64_t rhs2 = spherePoint.full();
         const uint32_t cs3Plus16 = cs3 + 0x10;
         as<TakeHitDat>(hitInfo)->point = hdResult;
-        if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector1, {argIn64(a0, difference2), argIn(a1, cs3Plus16), argIn64(a2, rhs2)})) return;
+        if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector1, {argIn64(a0, hitOffsetOut), argIn(a1, cs3Plus16), argIn64(a2, rhs2)})) return;
     }
 afterMathfSubVector1:
     {
@@ -2043,8 +2043,8 @@ afterMathfSubVector1:
         const uint32_t hierhead3 = as<HierCsPool>(hierCsPool2)->epNode;
         // type: hierhead3 hierhead
         const uint32_t handle = as<HdResult>(hdResult)->handle;
-        const uint32_t word2 = as<hierhead>(hierhead3)->word;
-        const uint32_t nodeIdShifted2 = word2 >> 7;
+        const uint32_t hitNodeWord = as<hierhead>(hierhead3)->word;
+        const uint32_t nodeIdShifted2 = hitNodeWord >> 7;
         const uint64_t attacker = wide(nodeIdShifted2) & 0x7ffull;
         call.leave(v0, hierhead3);
         call.leave(v1, hierCsPool2);
@@ -2053,19 +2053,19 @@ afterMathfSubVector1:
 afterDispatchHit1:
     {
         const uint32_t closestPlayer = as<FinalBoss>(self)->closestPlayer;
-        const uint64_t difference3 = toPlayerVector.full();
+        const uint64_t toPlayerOut = toPlayerVector.full();
         const uint32_t cs4 = as<FinalBoss>(self)->cs;
         const uint32_t lhs = closestPlayer + 0x1d0;
         const uint32_t cs4Plus16 = cs4 + 0x10;
-        if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector2, {argIn64(a0, difference3), argIn(a1, lhs), argIn(a2, cs4Plus16)})) return;
+        if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector2, {argIn64(a0, toPlayerOut), argIn(a1, lhs), argIn(a2, cs4Plus16)})) return;
     }
 afterMathfSubVector2:
     {
         const uint32_t cs5 = as<FinalBoss>(self)->cs;
         const uint64_t out = toPlayerVector.full();
-        const uint64_t result2 = toPlayerVector.full();
+        const uint64_t localOut = toPlayerVector.full();
         const uint32_t cs5Plus32 = cs5 + 0x20;
-        if (call.callGuest(8, kInverseTransform1da1e8, kAfterInverseTransform, {argIn(a0, cs5Plus32), argIn64(a1, out), argIn64(a2, result2)})) return;
+        if (call.callGuest(8, kInverseTransform1da1e8, kAfterInverseTransform, {argIn(a0, cs5Plus32), argIn64(a1, out), argIn64(a2, localOut)})) return;
     }
 afterInverseTransform:
     f[12] = sparkMin;
@@ -2079,9 +2079,9 @@ afterMathfRandf1:
         const uint32_t f12Value = sparkMin;
         const uint32_t f13Value = sparkMax;
         const uint32_t positionWord = as<Vehicle>(closestPlayer3)->positionWord;
-        const uint32_t sum = bozo::fadd(ctx, positionWord, sparkOffset);
-        as<FinalBossCheckCollisionFrame>(call.sp())->sparkX = sum;
-        f[1] = sum;
+        const uint32_t sparkPosX = bozo::fadd(ctx, positionWord, sparkOffset);
+        as<FinalBossCheckCollisionFrame>(call.sp())->sparkX = sparkPosX;
+        f[1] = sparkPosX;
         f[12] = f12Value;
         f[13] = f13Value;
     }
@@ -2094,9 +2094,9 @@ afterMathfRandf2:
         const uint32_t f12Value2 = sparkMin;
         const uint32_t f13Value2 = sparkMax;
         const uint32_t positionWord4 = as<Vehicle>(closestPlayer4)->positionWord4;
-        const uint32_t sum2 = bozo::fadd(ctx, positionWord4, sparkOffset);
-        as<FinalBossCheckCollisionFrame>(call.sp())->sparkY = sum2;
-        f[1] = sum2;
+        const uint32_t sparkPosY = bozo::fadd(ctx, positionWord4, sparkOffset);
+        as<FinalBossCheckCollisionFrame>(call.sp())->sparkY = sparkPosY;
+        f[1] = sparkPosY;
         f[12] = f12Value2;
         f[13] = f13Value2;
     }
@@ -2110,9 +2110,9 @@ afterMathfRandf3:
             const uint32_t f12Value3 = one;
             const uint32_t positionWord8 = as<Vehicle>(vehicle)->positionWord8;
             const uint32_t f13Value3 = zero;
-            const uint32_t sum3 = bozo::fadd(ctx, positionWord8, sparkOffset);
-            as<FinalBossCheckCollisionFrame>(call.sp())->sparkZ = sum3;
-            f[1] = sum3;
+            const uint32_t sparkPosZ = bozo::fadd(ctx, positionWord8, sparkOffset);
+            as<FinalBossCheckCollisionFrame>(call.sp())->sparkZ = sparkPosZ;
+            f[1] = sparkPosZ;
             f[12] = f12Value3;
             f[13] = f13Value3;
         }
@@ -2131,9 +2131,9 @@ afterMathfRandf4:
         const uint32_t f12Value4 = sparkMin;
         const uint32_t f13Value4 = sparkMax;
         const uint32_t positionWord2 = as<Vehicle>(closestPlayer5)->positionWord;
-        const uint32_t sum4 = bozo::fadd(ctx, positionWord2, sparkOffset);
-        as<FinalBossCheckCollisionFrame>(call.sp())->sparkX = sum4;
-        f[1] = sum4;
+        const uint32_t sparkPosX2 = bozo::fadd(ctx, positionWord2, sparkOffset);
+        as<FinalBossCheckCollisionFrame>(call.sp())->sparkX = sparkPosX2;
+        f[1] = sparkPosX2;
         f[12] = f12Value4;
         f[13] = f13Value4;
     }
@@ -2146,9 +2146,9 @@ afterMathfRandf5:
         const uint32_t f12Value5 = sparkMin;
         const uint32_t f13Value5 = sparkMax;
         const uint32_t positionWord42 = as<Vehicle>(closestPlayer6)->positionWord4;
-        const uint32_t sum5 = bozo::fadd(ctx, positionWord42, sparkOffset);
-        as<FinalBossCheckCollisionFrame>(call.sp())->sparkY = sum5;
-        f[1] = sum5;
+        const uint32_t sparkPosY2 = bozo::fadd(ctx, positionWord42, sparkOffset);
+        as<FinalBossCheckCollisionFrame>(call.sp())->sparkY = sparkPosY2;
+        f[1] = sparkPosY2;
         f[12] = f12Value5;
         f[13] = f13Value5;
     }
@@ -2162,9 +2162,9 @@ afterMathfRandf6:
             const uint32_t f12Value6 = one;
             const uint32_t positionWord82 = as<Vehicle>(vehicle2)->positionWord8;
             const uint32_t f13Value6 = zero;
-            const uint32_t sum6 = bozo::fadd(ctx, positionWord82, sparkOffset);
-            as<FinalBossCheckCollisionFrame>(call.sp())->sparkZ = sum6;
-            f[1] = sum6;
+            const uint32_t sparkPosZ2 = bozo::fadd(ctx, positionWord82, sparkOffset);
+            as<FinalBossCheckCollisionFrame>(call.sp())->sparkZ = sparkPosZ2;
+            f[1] = sparkPosZ2;
             f[12] = f12Value6;
             f[13] = f13Value6;
         }
@@ -2183,9 +2183,9 @@ afterMathfRandf7:
         const uint32_t f12Value7 = sparkMin;
         const uint32_t f13Value7 = sparkMax;
         const uint32_t positionWord3 = as<Vehicle>(closestPlayer7)->positionWord;
-        const uint32_t sum7 = bozo::fadd(ctx, positionWord3, sparkOffset);
-        as<FinalBossCheckCollisionFrame>(call.sp())->sparkX = sum7;
-        f[1] = sum7;
+        const uint32_t sparkPosX3 = bozo::fadd(ctx, positionWord3, sparkOffset);
+        as<FinalBossCheckCollisionFrame>(call.sp())->sparkX = sparkPosX3;
+        f[1] = sparkPosX3;
         f[12] = f12Value7;
         f[13] = f13Value7;
     }
@@ -2198,9 +2198,9 @@ afterMathfRandf8:
         const uint32_t f12Value8 = sparkMin;
         const uint32_t f13Value8 = sparkMax;
         const uint32_t positionWord43 = as<Vehicle>(closestPlayer8)->positionWord4;
-        const uint32_t sum8 = bozo::fadd(ctx, positionWord43, sparkOffset);
-        as<FinalBossCheckCollisionFrame>(call.sp())->sparkY = sum8;
-        f[1] = sum8;
+        const uint32_t sparkPosY3 = bozo::fadd(ctx, positionWord43, sparkOffset);
+        as<FinalBossCheckCollisionFrame>(call.sp())->sparkY = sparkPosY3;
+        f[1] = sparkPosY3;
         f[12] = f12Value8;
         f[13] = f13Value8;
     }
@@ -2214,9 +2214,9 @@ afterMathfRandf9:
             const uint32_t f12Value9 = one;
             const uint32_t positionWord83 = as<Vehicle>(vehicle3)->positionWord8;
             const uint32_t f13Value9 = zero;
-            const uint32_t sum9 = bozo::fadd(ctx, positionWord83, sparkOffset);
-            as<FinalBossCheckCollisionFrame>(call.sp())->sparkZ = sum9;
-            f[1] = sum9;
+            const uint32_t sparkPosZ3 = bozo::fadd(ctx, positionWord83, sparkOffset);
+            as<FinalBossCheckCollisionFrame>(call.sp())->sparkZ = sparkPosZ3;
+            f[1] = sparkPosZ3;
             f[12] = f12Value9;
             f[13] = f13Value9;
         }
@@ -2243,12 +2243,12 @@ hitOther:
         // type: v0 TakeHitDat
         {
             const uint32_t cs6 = as<FinalBoss>(self)->cs;
-            const uint64_t difference = call.reg64(sp);
+            const uint64_t hitOffsetOut2 = call.reg64(sp);
             as<TakeHitDat>(hitInfo)->special = call.reg(s6);
             const uint64_t rhs3 = spherePoint.full();
             const uint32_t cs6Plus16 = cs6 + 0x10;
             as<TakeHitDat>(hitInfo)->point = hdResult;
-            if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector3, {argIn64(a0, difference), argIn(a1, cs6Plus16), argIn64(a2, rhs3)})) return;
+            if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector3, {argIn64(a0, hitOffsetOut2), argIn(a1, cs6Plus16), argIn64(a2, rhs3)})) return;
         }
     afterMathfSubVector3:
         {
@@ -2259,8 +2259,8 @@ hitOther:
             const uint32_t hierhead4 = as<HierCsPool>(hierCsPool3)->epNode;
             // type: hierhead4 hierhead
             const uint32_t handle2 = as<HdResult>(hdResult)->handle;
-            const uint32_t word3 = as<hierhead>(hierhead4)->word;
-            const uint32_t nodeIdShifted3 = word3 >> 7;
+            const uint32_t hitNodeWord2 = as<hierhead>(hierhead4)->word;
+            const uint32_t nodeIdShifted3 = hitNodeWord2 >> 7;
             const uint64_t attacker2 = wide(nodeIdShifted3) & 0x7ffull;
             call.leave(v0, hierhead4);
             call.leave(v1, hierCsPool3);
@@ -2608,15 +2608,15 @@ afterInteractivesAdd:
         const uint32_t interactiveIdField = static_cast<uint32_t>(interactiveId) << 7;
         const uint64_t source = attractPtStart.full();
         f[26] = 0x4260d3f8u; // 56.207f
-        const uint32_t word = as<hierhead>(hierhead2)->word;
+        const uint32_t hierWord = as<hierhead>(hierhead2)->word;
         f[25] = 0xc225624eu; // -41.346f
-        const uint64_t wordCleared = wide(word) & 0xfffffffffffc007full;
-        const uint64_t word2 = wordCleared | wide(interactiveIdField);
-        as<hierhead>(hierhead2)->word = static_cast<uint32_t>(word2);
+        const uint64_t wordCleared = wide(hierWord) & 0xfffffffffffc007full;
+        const uint64_t idWord = wordCleared | wide(interactiveIdField);
+        as<hierhead>(hierhead2)->word = static_cast<uint32_t>(idWord);
         const uint32_t cs2 = as<FinalBoss>(self)->cs;
         const uint32_t cs2Plus16 = cs2 + 0x10;
         call.leave(v0, interactiveIdField);
-        call.leave64(v1, word2);
+        call.leave64(v1, idWord);
         if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector, {argIn(a0, cs2Plus16), argIn64(a1, source), argIn(a2, hierhead2)})) return;
     }
 afterMathfCopyVector:
@@ -2725,9 +2725,9 @@ afterRegisterFodderLock:
     {
         {
             const uint32_t bLACK_RAZOR_INITIAL_HEALTH = sdata->BLACK_RAZOR_INITIAL_HEALTH;
-            const uint32_t asFloat = bozo::ps2f::fromInt(bLACK_RAZOR_INITIAL_HEALTH);
-            const uint32_t sum = bozo::fadd(ctx, asFloat, asFloat);
-            f[0] = sum;
+            const uint32_t initHealthF = bozo::ps2f::fromInt(bLACK_RAZOR_INITIAL_HEALTH);
+            const uint32_t doubledHealth = bozo::fadd(ctx, initHealthF, initHealthF);
+            f[0] = doubledHealth;
         }
     }
     else
@@ -2952,8 +2952,8 @@ TMB_ROUTINE(0x10f7c0, "UpdateBoss__9FinalBoss", calls, none)
     uint32_t ramPosX2;
     uint32_t ramPosY;
     uint32_t ramPosZ;
-    uint32_t asInt;
-    uint32_t asInt2;
+    uint32_t bossZInt;
+    uint32_t bossZInt2;
     uint32_t bottomZ;
     uint32_t dying;
     uint32_t waypoint;
@@ -3510,9 +3510,9 @@ afterGetHeading1:
         const uint32_t angle4 = call.sp() + offsetof(FinalBossUpdateBossFrame, headingError);
         {
             const uint32_t yaw = as<HierCsPool>(hierCsPool)->yaw;
-            const uint32_t difference = bozo::fsub(ctx, yaw, targetYaw);
-            as<FinalBossUpdateBossFrame>(call.sp())->headingError = difference;
-            f[0] = difference;
+            const uint32_t yawError = bozo::fsub(ctx, yaw, targetYaw);
+            as<FinalBossUpdateBossFrame>(call.sp())->headingError = yawError;
+            f[0] = yawError;
         }
         call.leave(v0, hierCsPool);
         if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle1, {argIn(a0, angle4)})) return;
@@ -3593,10 +3593,10 @@ afterSmoothEasyIn3:
     {
         const uint32_t patrolSpeed = sdata->patrolSpeed;
         const uint32_t c2_44444 = 0x401c71c7u; // 2.44444f
-        const uint32_t difference2 = bozo::fsub(ctx, patrolSpeed, c2_44444);
-        bozo::fcompare(ctx, bozo::ps2f::lt(easedSpeed, difference2));
+        const uint32_t minPatrolSpeed = bozo::fsub(ctx, patrolSpeed, c2_44444);
+        bozo::fcompare(ctx, bozo::ps2f::lt(easedSpeed, minPatrolSpeed));
         as<FinalBoss>(finalBossSaved)->speed = easedSpeed;
-        f[1] = difference2;
+        f[1] = minPatrolSpeed;
         f[2] = c2_44444;
     }
     if (bozo::fcond(ctx))
@@ -3633,9 +3633,9 @@ afterGetHeading2:
         const uint32_t angle7 = call.sp() + offsetof(FinalBossUpdateBossFrame, headingError);
         {
             const uint32_t yaw2 = as<HierCsPool>(hierCsPool2)->yaw;
-            const uint32_t difference3 = bozo::fsub(ctx, yaw2, targetYaw);
-            as<FinalBossUpdateBossFrame>(call.sp())->headingError = difference3;
-            f[0] = difference3;
+            const uint32_t yawError2 = bozo::fsub(ctx, yaw2, targetYaw);
+            as<FinalBossUpdateBossFrame>(call.sp())->headingError = yawError2;
+            f[0] = yawError2;
         }
         call.leave(v0, hierCsPool2);
         if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle2, {argIn(a0, angle7)})) return;
@@ -3783,9 +3783,9 @@ afterGetHeading3:
         const uint32_t angle8 = call.sp() + offsetof(FinalBossUpdateBossFrame, headingError);
         {
             const uint32_t yaw3 = as<HierCsPool>(hierCsPool6)->yaw;
-            const uint32_t difference4 = bozo::fsub(ctx, yaw3, targetYaw);
-            as<FinalBossUpdateBossFrame>(call.sp())->headingError = difference4;
-            f[0] = difference4;
+            const uint32_t yawError3 = bozo::fsub(ctx, yaw3, targetYaw);
+            as<FinalBossUpdateBossFrame>(call.sp())->headingError = yawError3;
+            f[0] = yawError3;
         }
         call.leave(v0, hierCsPool6);
         if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle3, {argIn(a0, angle8)})) return;
@@ -3864,9 +3864,9 @@ afterGetHeading4:
         const uint32_t angle9 = call.sp() + offsetof(FinalBossUpdateBossFrame, headingError);
         {
             const uint32_t yaw4 = as<HierCsPool>(hierCsPool9)->yaw;
-            const uint32_t difference5 = bozo::fsub(ctx, yaw4, targetYaw);
-            as<FinalBossUpdateBossFrame>(call.sp())->headingError = difference5;
-            f[0] = difference5;
+            const uint32_t yawError4 = bozo::fsub(ctx, yaw4, targetYaw);
+            as<FinalBossUpdateBossFrame>(call.sp())->headingError = yawError4;
+            f[0] = yawError4;
         }
         call.leave(v0, hierCsPool9);
         if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle4, {argIn(a0, angle9)})) return;
@@ -4081,10 +4081,10 @@ state3Part7:
 afterTransform1:
     {
         const uint32_t cs9 = as<FinalBoss>(finalBossSaved)->cs;
-        const uint64_t sum12 = ramPosVector.full();
+        const uint64_t movedPos12 = ramPosVector.full();
         const uint64_t rhs = ramPosVector.full();
         const uint32_t cs9Plus16 = cs9 + 0x10;
-        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1, {argIn64(a0, sum12), argIn(a1, cs9Plus16), argIn64(a2, rhs)})) return;
+        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1, {argIn64(a0, movedPos12), argIn(a1, cs9Plus16), argIn64(a2, rhs)})) return;
     }
 afterMathfAddVector1:
     {
@@ -4109,9 +4109,9 @@ afterMathfRotationFromPointToPoint1:
             const uint64_t pos = ramPosVector.full();
             const uint32_t weaponManager = game + 0x190c20u;
             const uint32_t closestPlayer2 = as<FinalBoss>(finalBossSaved)->closestPlayer;
-            const uint32_t word = as<hierhead>(hierhead2)->word;
+            const uint32_t nodeWord = as<hierhead>(hierhead2)->word;
             const uint64_t rot3 = call.reg64(sp);
-            const uint32_t nodeIdShifted = word >> 7;
+            const uint32_t nodeIdShifted = nodeWord >> 7;
             const uint64_t flags6 = wide(nodeIdShifted) & 0x7ffull;
             const uint32_t bossSoundAt3 = finalBossSaved + 0x9e4;
             call.leave(v0, hierCsPool11);
@@ -4167,9 +4167,9 @@ afterMathfRotationFromPointToPoint2:
             const uint32_t facingYaw = as<FinalBossUpdateBossFrame>(call.sp())->facingYaw;
             const uint32_t yaw5 = as<HierCsPool>(hierCsPool12)->yaw;
             const uint32_t c0_0001 = 0x38d1b717u; // 0.0001f
-            const uint32_t difference6 = bozo::fsub(ctx, yaw5, facingYaw);
-            as<FinalBossUpdateBossFrame>(call.sp())->headingError = difference6;
-            f[0] = difference6;
+            const uint32_t yawError5 = bozo::fsub(ctx, yaw5, facingYaw);
+            as<FinalBossUpdateBossFrame>(call.sp())->headingError = yawError5;
+            f[0] = yawError5;
             f[1] = facingYaw;
             easeEpsilon = c0_0001;
             f[21] = 0u;
@@ -4327,10 +4327,10 @@ afterUpdateTrans4:
         afterFrontGun1:
             {
                 const uint32_t cs13 = as<FinalBoss>(finalBossSaved)->cs;
-                const uint64_t sum = ramPosVector.full();
+                const uint64_t movedPos1 = ramPosVector.full();
                 const uint64_t rhs2 = ramPosVector.full();
                 const uint32_t cs13Plus16 = cs13 + 0x10;
-                if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2, {argIn64(a0, sum), argIn(a1, cs13Plus16), argIn64(a2, rhs2)})) return;
+                if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2, {argIn64(a0, movedPos1), argIn(a1, cs13Plus16), argIn64(a2, rhs2)})) return;
             }
         afterMathfAddVector2:
             fireWeapons = sdata->FIRE_WEAPONS;
@@ -4345,10 +4345,10 @@ afterUpdateTrans4:
                     // type: hierhead3 hierhead
                     const uint32_t weaponManager2 = game2 + 0x190c20u;
                     const uint32_t closestPlayer4 = as<FinalBoss>(finalBossSaved)->closestPlayer;
-                    const uint32_t word2 = as<hierhead>(hierhead3)->word;
+                    const uint32_t nodeWord2 = as<hierhead>(hierhead3)->word;
                     const uint64_t pos2 = ramPosVector.full();
                     const uint64_t rot4 = call.reg64(sp);
-                    const uint32_t nodeIdShifted2 = word2 >> 7;
+                    const uint32_t nodeIdShifted2 = nodeWord2 >> 7;
                     const uint64_t flags9 = wide(nodeIdShifted2) & 0x7ffull;
                     call.leave(v0, hierCsPool16);
                     call.leave(v1, hierhead3);
@@ -4382,10 +4382,10 @@ afterUpdateTrans4:
     afterRicoLauncher1:
         {
             const uint32_t cs15 = as<FinalBoss>(finalBossSaved)->cs;
-            const uint64_t sum2 = ramPosVector.full();
+            const uint64_t movedPos2 = ramPosVector.full();
             const uint64_t rhs3 = ramPosVector.full();
             const uint32_t cs15Plus16 = cs15 + 0x10;
-            if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector3, {argIn64(a0, sum2), argIn(a1, cs15Plus16), argIn64(a2, rhs3)})) return;
+            if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector3, {argIn64(a0, movedPos2), argIn(a1, cs15Plus16), argIn64(a2, rhs3)})) return;
         }
     afterMathfAddVector3:
         fireWeapons = sdata->FIRE_WEAPONS;
@@ -4401,9 +4401,9 @@ afterUpdateTrans4:
             // type: hierhead4 hierhead
             const uint64_t pos3 = ramPosVector.full();
             const uint32_t weaponManager3 = game3 + static_cast<uint32_t>(managerOffset);
-            const uint32_t word3 = as<hierhead>(hierhead4)->word;
+            const uint32_t nodeWord3 = as<hierhead>(hierhead4)->word;
             const uint64_t rot5 = call.reg64(sp);
-            const uint32_t nodeIdShifted3 = word3 >> 7;
+            const uint32_t nodeIdShifted3 = nodeWord3 >> 7;
             const uint64_t flags10 = wide(nodeIdShifted3) & 0x7ffull;
             call.leave(v0, hierCsPool17);
             call.leave(v1, game3);
@@ -4567,10 +4567,10 @@ state5Part3:
 afterTransform2:
     {
         const uint32_t cs17 = as<FinalBoss>(finalBossSaved)->cs;
-        const uint64_t sum3 = ramPosVector.full();
+        const uint64_t movedPos3 = ramPosVector.full();
         const uint64_t rhs4 = ramPosVector.full();
         const uint32_t cs17Plus16 = cs17 + 0x10;
-        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector4, {argIn64(a0, sum3), argIn(a1, cs17Plus16), argIn64(a2, rhs4)})) return;
+        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector4, {argIn64(a0, movedPos3), argIn(a1, cs17Plus16), argIn64(a2, rhs4)})) return;
     }
 afterMathfAddVector4:
     {
@@ -4600,9 +4600,9 @@ afterMathfRotationFromPointToPoint3:
         const uint64_t pos4 = ramPosVector.full();
         const uint32_t weaponManager4 = game4 + static_cast<uint32_t>(managerOffset2);
         const uint32_t closestPlayer6 = as<FinalBoss>(finalBossSaved)->closestPlayer;
-        const uint32_t word4 = as<hierhead>(hierhead5)->word;
+        const uint32_t nodeWord4 = as<hierhead>(hierhead5)->word;
         const uint64_t rot = aimAngles.full();
-        const uint32_t nodeIdShifted4 = word4 >> 7;
+        const uint32_t nodeIdShifted4 = nodeWord4 >> 7;
         const uint64_t flags11 = wide(nodeIdShifted4) & 0x7ffull;
         call.leave(v0, hierCsPool19);
         call.leave(v1, hierhead5);
@@ -4661,10 +4661,10 @@ state5Part6:
 afterTransform3:
     {
         const uint32_t cs19 = as<FinalBoss>(finalBossSaved)->cs;
-        const uint64_t sum4 = ramPosVector.full();
+        const uint64_t movedPos4 = ramPosVector.full();
         const uint64_t rhs5 = ramPosVector.full();
         const uint32_t cs19Plus16 = cs19 + 0x10;
-        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector5, {argIn64(a0, sum4), argIn(a1, cs19Plus16), argIn64(a2, rhs5)})) return;
+        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector5, {argIn64(a0, movedPos4), argIn(a1, cs19Plus16), argIn64(a2, rhs5)})) return;
     }
 afterMathfAddVector5:
     {
@@ -4693,9 +4693,9 @@ afterMathfRotationFromPointToPoint4:
             const uint64_t pos5 = ramPosVector.full();
             const uint32_t weaponManager5 = game5 + 0x190c20u;
             const uint32_t closestPlayer8 = as<FinalBoss>(finalBossSaved)->closestPlayer;
-            const uint32_t word5 = as<hierhead>(hierhead6)->word;
+            const uint32_t nodeWord5 = as<hierhead>(hierhead6)->word;
             const uint64_t rot2 = aimAngles.full();
-            const uint32_t nodeIdShifted5 = word5 >> 7;
+            const uint32_t nodeIdShifted5 = nodeWord5 >> 7;
             const uint64_t flags = wide(nodeIdShifted5) & 0x7ffull;
             call.leave(v0, hierCsPool20);
             call.leave(v1, hierhead6);
@@ -4809,9 +4809,9 @@ afterMathfRotationFromPointToPoint5:
         {
             const uint32_t facingYaw2 = as<FinalBossUpdateBossFrame>(call.sp())->facingYaw;
             const uint32_t yaw6 = as<HierCsPool>(hierCsPool21)->yaw;
-            const uint32_t difference7 = bozo::fsub(ctx, yaw6, facingYaw2);
-            as<FinalBossUpdateBossFrame>(call.sp())->headingError = difference7;
-            f[0] = difference7;
+            const uint32_t yawError6 = bozo::fsub(ctx, yaw6, facingYaw2);
+            as<FinalBossUpdateBossFrame>(call.sp())->headingError = yawError6;
+            f[0] = yawError6;
             targetYaw = facingYaw2;
         }
         call.leave(v0, hierCsPool21);
@@ -5021,10 +5021,10 @@ afterMathfRotationFromPointToPoint6:
     afterFrontGun2:
         {
             const uint32_t cs25 = as<FinalBoss>(finalBossSaved)->cs;
-            const uint64_t sum5 = ramPosVector.full();
+            const uint64_t movedPos5 = ramPosVector.full();
             const uint64_t rhs6 = ramPosVector.full();
             const uint32_t cs25Plus16 = cs25 + 0x10;
-            if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector6, {argIn64(a0, sum5), argIn(a1, cs25Plus16), argIn64(a2, rhs6)})) return;
+            if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector6, {argIn64(a0, movedPos5), argIn(a1, cs25Plus16), argIn64(a2, rhs6)})) return;
         }
     afterMathfAddVector6:
         fireWeapons = sdata->FIRE_WEAPONS;
@@ -5038,10 +5038,10 @@ afterMathfRotationFromPointToPoint6:
                 const uint32_t hierhead7 = as<HierCsPool>(hierCsPool24)->epNode;
                 // type: hierhead7 hierhead
                 const uint32_t weaponManager6 = game6 + 0x190c20u;
-                const uint32_t word6 = as<hierhead>(hierhead7)->word;
+                const uint32_t nodeWord6 = as<hierhead>(hierhead7)->word;
                 const uint64_t pos6 = ramPosVector.full();
                 const uint64_t rot6 = call.reg64(sp);
-                const uint32_t nodeIdShifted6 = word6 >> 7;
+                const uint32_t nodeIdShifted6 = nodeWord6 >> 7;
                 const uint64_t flags2 = wide(nodeIdShifted6) & 0x7ffull;
                 call.leave(v0, hierCsPool24);
                 call.leave(v1, game6);
@@ -5076,10 +5076,10 @@ afterMathfRand11:
     afterRicoLauncher2:
         {
             const uint32_t cs27 = as<FinalBoss>(finalBossSaved)->cs;
-            const uint64_t sum6 = ramPosVector.full();
+            const uint64_t movedPos6 = ramPosVector.full();
             const uint64_t rhs7 = ramPosVector.full();
             const uint32_t cs27Plus16 = cs27 + 0x10;
-            if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector7, {argIn64(a0, sum6), argIn(a1, cs27Plus16), argIn64(a2, rhs7)})) return;
+            if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector7, {argIn64(a0, movedPos6), argIn(a1, cs27Plus16), argIn64(a2, rhs7)})) return;
         }
     afterMathfAddVector7:
         fireWeapons = sdata->FIRE_WEAPONS;
@@ -5094,9 +5094,9 @@ afterMathfRand11:
                 // type: hierhead8 hierhead
                 const uint64_t pos7 = ramPosVector.full();
                 const uint32_t weaponManager7 = game7 + 0x190c20u;
-                const uint32_t word7 = as<hierhead>(hierhead8)->word;
+                const uint32_t nodeWord7 = as<hierhead>(hierhead8)->word;
                 const uint64_t rot7 = call.reg64(sp);
-                const uint32_t nodeIdShifted7 = word7 >> 7;
+                const uint32_t nodeIdShifted7 = nodeWord7 >> 7;
                 const uint64_t flags3 = wide(nodeIdShifted7) & 0x7ffull;
                 call.leave(v0, hierCsPool25);
                 call.leave(v1, game7);
@@ -5164,10 +5164,10 @@ state6Part11:
 afterTransform4:
     {
         const uint32_t cs28 = as<FinalBoss>(finalBossSaved)->cs;
-        const uint64_t sum7 = ramPosVector.full();
+        const uint64_t movedPos7 = ramPosVector.full();
         const uint64_t rhs8 = ramPosVector.full();
         const uint32_t cs28Plus16 = cs28 + 0x10;
-        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector8, {argIn64(a0, sum7), argIn(a1, cs28Plus16), argIn64(a2, rhs8)})) return;
+        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector8, {argIn64(a0, movedPos7), argIn(a1, cs28Plus16), argIn64(a2, rhs8)})) return;
     }
 afterMathfAddVector8:
     fireWeapons = sdata->FIRE_WEAPONS;
@@ -5184,14 +5184,14 @@ afterMathfAddVector8:
         const uint64_t weaponPos = ramPosVector.full();
         const uint32_t weaponManager8 = game8 + static_cast<uint32_t>(managerOffset3);
         const uint32_t closestPlayer11 = as<FinalBoss>(finalBossSaved)->closestPlayer;
-        const uint32_t word8 = as<hierhead>(hierhead9)->word;
+        const uint32_t nodeWord8 = as<hierhead>(hierhead9)->word;
         call.leave(v0, hierCsPool26);
         call.leave(v1, hierhead9);
         call.leave(a0, weaponManager8);
         call.leave(a1, 3);
         call.leave(a3, closestPlayer11);
         call.leave64(t0, weaponPos);
-        call.leave(t2, word8);
+        call.leave(t2, nodeWord8);
     }
     goto state6Part15;
 state6Part12:
@@ -5247,10 +5247,10 @@ state6Part14:
 afterTransform5:
     {
         const uint32_t cs29 = as<FinalBoss>(finalBossSaved)->cs;
-        const uint64_t sum8 = ramPosVector.full();
+        const uint64_t movedPos8 = ramPosVector.full();
         const uint64_t rhs9 = ramPosVector.full();
         const uint32_t cs29Plus16 = cs29 + 0x10;
-        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector9, {argIn64(a0, sum8), argIn(a1, cs29Plus16), argIn64(a2, rhs9)})) return;
+        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector9, {argIn64(a0, movedPos8), argIn(a1, cs29Plus16), argIn64(a2, rhs9)})) return;
     }
 afterMathfAddVector9:
     fireWeapons = sdata->FIRE_WEAPONS;
@@ -5267,14 +5267,14 @@ afterMathfAddVector9:
         const uint64_t weaponPos2 = ramPosVector.full();
         const uint32_t weaponManager9 = game9 + static_cast<uint32_t>(managerOffset4);
         const uint32_t closestPlayer12 = as<FinalBoss>(finalBossSaved)->closestPlayer;
-        const uint32_t word9 = as<hierhead>(hierhead10)->word;
+        const uint32_t nodeWord9 = as<hierhead>(hierhead10)->word;
         call.leave(v0, hierCsPool27);
         call.leave(v1, hierhead10);
         call.leave(a0, weaponManager9);
         call.leave(a1, 2);
         call.leave(a3, closestPlayer12);
         call.leave64(t0, weaponPos2);
-        call.leave(t2, word9);
+        call.leave(t2, nodeWord9);
     }
 state6Part15:
     {
@@ -5355,9 +5355,9 @@ afterMathfRotationFromPointToPoint7:
             const uint32_t facingYaw3 = as<FinalBossUpdateBossFrame>(call.sp())->facingYaw;
             const uint32_t yaw7 = as<HierCsPool>(hierCsPool28)->yaw;
             const uint32_t c0_00012 = 0x38d1b717u; // 0.0001f
-            const uint32_t difference8 = bozo::fsub(ctx, yaw7, facingYaw3);
-            as<FinalBossUpdateBossFrame>(call.sp())->headingError = difference8;
-            f[0] = difference8;
+            const uint32_t yawError7 = bozo::fsub(ctx, yaw7, facingYaw3);
+            as<FinalBossUpdateBossFrame>(call.sp())->headingError = yawError7;
+            f[0] = yawError7;
             easeEpsilon = c0_00012;
             targetYaw = facingYaw3;
         }
@@ -5518,10 +5518,10 @@ afterMathfRand16:
     afterRicoLauncher3:
         {
             const uint32_t cs34 = as<FinalBoss>(finalBossSaved)->cs;
-            const uint64_t sum9 = ramPosVector.full();
+            const uint64_t movedPos9 = ramPosVector.full();
             const uint64_t rhs10 = ramPosVector.full();
             const uint32_t cs34Plus16 = cs34 + 0x10;
-            if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector10, {argIn64(a0, sum9), argIn(a1, cs34Plus16), argIn64(a2, rhs10)})) return;
+            if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector10, {argIn64(a0, movedPos9), argIn(a1, cs34Plus16), argIn64(a2, rhs10)})) return;
         }
     afterMathfAddVector10:
         fireWeapons = sdata->FIRE_WEAPONS;
@@ -5536,9 +5536,9 @@ afterMathfRand16:
                 // type: hierhead11 hierhead
                 const uint64_t pos8 = ramPosVector.full();
                 const uint32_t weaponManager10 = game10 + 0x190c20u;
-                const uint32_t word10 = as<hierhead>(hierhead11)->word;
+                const uint32_t nodeWord10 = as<hierhead>(hierhead11)->word;
                 const uint64_t rot9 = call.reg64(sp);
-                const uint32_t nodeIdShifted9 = word10 >> 7;
+                const uint32_t nodeIdShifted9 = nodeWord10 >> 7;
                 const uint64_t flags5 = wide(nodeIdShifted9) & 0x7ffull;
                 call.leave(v0, hierCsPool30);
                 call.leave(v1, game10);
@@ -5604,10 +5604,10 @@ state7Part7:
 afterTransform6:
     {
         const uint32_t cs35 = as<FinalBoss>(finalBossSaved)->cs;
-        const uint64_t sum10 = ramPosVector.full();
+        const uint64_t movedPos10 = ramPosVector.full();
         const uint64_t rhs11 = ramPosVector.full();
         const uint32_t cs35Plus16 = cs35 + 0x10;
-        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector11, {argIn64(a0, sum10), argIn(a1, cs35Plus16), argIn64(a2, rhs11)})) return;
+        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector11, {argIn64(a0, movedPos10), argIn(a1, cs35Plus16), argIn64(a2, rhs11)})) return;
     }
 afterMathfAddVector11:
     fireWeapons = sdata->FIRE_WEAPONS;
@@ -5624,9 +5624,9 @@ afterMathfAddVector11:
         const uint64_t pos9 = ramPosVector.full();
         const uint32_t weaponManager11 = game11 + static_cast<uint32_t>(managerOffset5);
         const uint32_t closestPlayer16 = as<FinalBoss>(finalBossSaved)->closestPlayer;
-        const uint32_t word11 = as<hierhead>(hierhead12)->word;
+        const uint32_t nodeWord11 = as<hierhead>(hierhead12)->word;
         const uint64_t rot10 = call.reg64(sp);
-        const uint32_t nodeIdShifted10 = word11 >> 7;
+        const uint32_t nodeIdShifted10 = nodeWord11 >> 7;
         const uint64_t flags7 = wide(nodeIdShifted10) & 0x7ffull;
         call.leave(v0, hierCsPool31);
         call.leave(v1, hierhead12);
@@ -5686,10 +5686,10 @@ state7Part10:
 afterTransform7:
     {
         const uint32_t cs36 = as<FinalBoss>(finalBossSaved)->cs;
-        const uint64_t sum11 = call.reg64(s0);
+        const uint64_t movedPos11 = call.reg64(s0);
         const uint64_t rhs12 = call.reg64(s0);
         const uint32_t cs36Plus16 = cs36 + 0x10;
-        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector12, {argIn64(a0, sum11), argIn(a1, cs36Plus16), argIn64(a2, rhs12)})) return;
+        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector12, {argIn64(a0, movedPos11), argIn(a1, cs36Plus16), argIn64(a2, rhs12)})) return;
     }
 afterMathfAddVector12:
     fireWeapons = sdata->FIRE_WEAPONS;
@@ -5705,9 +5705,9 @@ afterMathfAddVector12:
             const uint64_t pos10 = call.reg64(s0);
             const uint32_t weaponManager12 = game12 + 0x190c20u;
             const uint32_t closestPlayer17 = as<FinalBoss>(finalBossSaved)->closestPlayer;
-            const uint32_t word12 = as<hierhead>(hierhead13)->word;
+            const uint32_t nodeWord12 = as<hierhead>(hierhead13)->word;
             const uint64_t rot11 = call.reg64(sp);
-            const uint32_t nodeIdShifted11 = word12 >> 7;
+            const uint32_t nodeIdShifted11 = nodeWord12 >> 7;
             const uint64_t flags8 = wide(nodeIdShifted11) & 0x7ffull;
             call.leave(v0, hierCsPool32);
             call.leave(v1, hierhead13);
@@ -5938,9 +5938,9 @@ common:
     {
         call.leave(a1, bossCs + 0x10);
         call.leave(a0, finalBossSaved + 0x700);
-        asInt = bozo::ps2f::toInt(bossZ);
-        f[1] = asInt;
-        if (call.callGuest(8, kUpdateHelicopterSound, kAfterUpdateHelicopterSound, {argIn(a2, asInt), argIn(a3, 1)})) return;
+        bossZInt = bozo::ps2f::toInt(bossZ);
+        f[1] = bossZInt;
+        if (call.callGuest(8, kUpdateHelicopterSound, kAfterUpdateHelicopterSound, {argIn(a2, bossZInt), argIn(a3, 1)})) return;
     afterUpdateHelicopterSound:
         cs58 = as<FinalBoss>(finalBossSaved)->cs;
         call.leave(v1, cs58);
@@ -5950,9 +5950,9 @@ common:
     call.move(a0, s2);
     call.leave(a2, as<FinalBoss>(finalBossSaved)->shieldHits);
     call.leave(a1, call.reg(v1) + 0x10);
-    asInt2 = bozo::ps2f::toInt(bossZ);
-    f[1] = asInt2;
-    if (call.callGuest(8, kUpdateBossSound, kAfterUpdateBossSound, {argIn(t0, asInt2), argIn(a3, as<FinalBoss>(finalBossSaved)->state)})) return;
+    bossZInt2 = bozo::ps2f::toInt(bossZ);
+    f[1] = bossZInt2;
+    if (call.callGuest(8, kUpdateBossSound, kAfterUpdateBossSound, {argIn(t0, bossZInt2), argIn(a3, as<FinalBoss>(finalBossSaved)->state)})) return;
 afterUpdateBossSound:
     if (call.callGuest(8, kGetVehicleFromName, kAfterGetVehicleFromName2, {argIn(a0, sdata->game), argIn(a1, 0x220), argIn(a2, 0)})) return;
 afterGetVehicleFromName2:

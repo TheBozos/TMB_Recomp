@@ -57,29 +57,29 @@ TMB_ROUTINE(0x142d70, "SetInteractive__12InteractivesiP13DbInteractiveP8_fvector
 TMB_ROUTINE(0x142d40, "Add__12Interactives16_interactiveTypeP13DbInteractiveP8_fvector", leaf, v0)
 {
     const uint32_t interactives = call.arg(0);
-    const int32_t value = std::bit_cast<int32_t>(as<Interactives>(interactives)->count);
-    call.write<int32_t>((interactives + (value << 2)), static_cast<int32_t>(call.arg(2)));
-    call.write<int32_t>((interactives + (value << 2)) + 0x2000u, static_cast<int32_t>(call.arg(1)));
+    const int32_t newIndex = std::bit_cast<int32_t>(as<Interactives>(interactives)->count);
+    call.write<int32_t>((interactives + (newIndex << 2)), static_cast<int32_t>(call.arg(2)));
+    call.write<int32_t>((interactives + (newIndex << 2)) + 0x2000u, static_cast<int32_t>(call.arg(1)));
     if (call.arg64(2) == 0)
     {
-        as<Interactives>(interactives)->count = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value + 0x1u)));
-        call.ret(value);
+        as<Interactives>(interactives)->count = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(newIndex + 0x1u)));
+        call.ret(newIndex);
 
         // The registers the original leaves.
-        call.leave(3, value + 0x1u); // v1
-        call.leave(8, value); // t0
+        call.leave(3, newIndex + 0x1u); // v1
+        call.leave(8, newIndex); // t0
     }
     else
     {
         // type: a2 DbInteractive
         as<DbInteractive>(call.arg(2))->position = static_cast<int32_t>(call.arg(3));
         // type: a0 Interactives
-        as<Interactives>(call.arg(0))->count = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value + 0x1u)));
-        call.ret(value);
+        as<Interactives>(call.arg(0))->count = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(newIndex + 0x1u)));
+        call.ret(newIndex);
 
         // The registers the original leaves.
-        call.leave(3, value + 0x1u); // v1
-        call.leave(8, value); // t0
+        call.leave(3, newIndex + 0x1u); // v1
+        call.leave(8, newIndex); // t0
     }
 }
 // void Interactives::Init(void): clears the two tables of 0x800 words (+0 and +0x2000), then sets +0x4000 to 1. v0

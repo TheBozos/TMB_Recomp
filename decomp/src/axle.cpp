@@ -347,8 +347,8 @@ afterAnimationIsRunning1:
             {
                 const uint32_t bottomZ = as<Vehicle>(vehicleSaved)->bottomZ;
                 bozo::fcompare(ctx, bozo::ps2f::lt(0x41a00000u, fallTime));
-                const uint32_t sum = bozo::fadd(ctx, heightOverGround, bottomZ);
-                f[1] = sum;
+                const uint32_t groundClearance = bozo::fadd(ctx, heightOverGround, bottomZ);
+                f[1] = groundClearance;
                 f[2] = 0x41a00000u;
                 f[3] = bottomZ;
             }
@@ -962,14 +962,14 @@ TMB_ROUTINE(0x10e280, "axleUpdate__7Vehicle", calls, none)
             }
             {
                 {
-                    const uint32_t sum = bozo::fadd(ctx, steerTarget, 0x3f800000u);
+                    const uint32_t steerPlusOne = bozo::fadd(ctx, steerTarget, 0x3f800000u);
                     c0_98 = 0x3f7ae148u; // 0.98f
-                    const uint32_t product = bozo::fmul(ctx, sum, 0x3f000000u);
-                    const uint32_t difference = bozo::fsub(ctx, 0x3f800000u, product);
+                    const uint32_t steerHalf = bozo::fmul(ctx, steerPlusOne, 0x3f000000u);
+                    const uint32_t turnPercent = bozo::fsub(ctx, 0x3f800000u, steerHalf);
                     f[0] = 0x3f000000u;
                     f[1] = 0x3f800000u;
                     f[2] = c0_98;
-                    steerTarget = difference;
+                    steerTarget = turnPercent;
                 }
                 call.leave(at, 0x3f000000);
             }

@@ -84,8 +84,8 @@ TMB_ROUTINE(0x1d82e0, "inputUseActuator__Fib", leaf, v0)
 TMB_ROUTINE(0x1d8488, "inputGetCtlPadState__Fi", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
-    const int32_t value = std::bit_cast<int32_t>(element<&GameBss::padState>(((call.arg(0) << 2) + 0x66fb60u)));
-    call.ret(value);
+    const int32_t ctlPadState = std::bit_cast<int32_t>(element<&GameBss::padState>(((call.arg(0) << 2) + 0x66fb60u)));
+    call.ret(ctlPadState);
 
     // The registers the original leaves.
     call.leave(4, ((arg0 << 2) + 0x66fb60u)); // a0
@@ -95,8 +95,8 @@ TMB_ROUTINE(0x1d8488, "inputGetCtlPadState__Fi", leaf, v0)
 TMB_ROUTINE(0x1d91d8, "inputGetPadSlot__Fi", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
-    const int32_t value = std::bit_cast<int32_t>(element<&GameBss::padSlotMap>(((call.arg(0) << 2) + 0x66fb40u)));
-    call.ret(value);
+    const int32_t padSlot = std::bit_cast<int32_t>(element<&GameBss::padSlotMap>(((call.arg(0) << 2) + 0x66fb40u)));
+    call.ret(padSlot);
 
     // The registers the original leaves.
     call.leave(4, ((arg0 << 2) + 0x66fb40u)); // a0
@@ -117,8 +117,8 @@ TMB_ROUTINE(0x1d9c18, "inputClearLogitechCombo__Fi", leaf, v0)
 TMB_ROUTINE(0x1d82c8, "inputUsingActuator__Fi", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
-    const int32_t value = std::bit_cast<int32_t>(element<&GameBss::useActuator>(((call.arg(0) << 2) + 0x66fca0u)));
-    call.ret(value);
+    const int32_t actuatorFlag = std::bit_cast<int32_t>(element<&GameBss::useActuator>(((call.arg(0) << 2) + 0x66fca0u)));
+    call.ret(actuatorFlag);
 
     // The registers the original leaves.
     call.leave(4, ((arg0 << 2) + 0x66fca0u)); // a0
@@ -139,8 +139,8 @@ TMB_ROUTINE(0x1d8368, "inputUseLgActuator__Fib", leaf, v0)
 TMB_ROUTINE(0x1d8418, "inputIsCtlAvailable__Fib", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
-    const int32_t value = std::bit_cast<int32_t>(element<&GameBss::padReady>(((call.arg(0) << 2) + 0x66fcc0u)));
-    call.ret(value);
+    const int32_t padIsReady = std::bit_cast<int32_t>(element<&GameBss::padReady>(((call.arg(0) << 2) + 0x66fcc0u)));
+    call.ret(padIsReady);
 
     // The registers the original leaves.
     call.leave(4, ((arg0 << 2) + 0x66fcc0u)); // a0
@@ -150,8 +150,8 @@ TMB_ROUTINE(0x1d8418, "inputIsCtlAvailable__Fib", leaf, v0)
 TMB_ROUTINE(0x1d8470, "inputGetPadType__Fi", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
-    const int32_t value = std::bit_cast<int32_t>(element<&GameBss::padId>(((call.arg(0) << 2) + 0x66fba0u)));
-    call.ret(value);
+    const int32_t padType = std::bit_cast<int32_t>(element<&GameBss::padId>(((call.arg(0) << 2) + 0x66fba0u)));
+    call.ret(padType);
 
     // The registers the original leaves.
     call.leave(4, ((arg0 << 2) + 0x66fba0u)); // a0
@@ -161,8 +161,8 @@ TMB_ROUTINE(0x1d8470, "inputGetPadType__Fi", leaf, v0)
 TMB_ROUTINE(0x1d8640, "inputGetAlternateButtons__Fi", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
-    const int32_t value = std::bit_cast<int32_t>(element<&GameBss::alternateButtons>(((call.arg(0) << 2) + 0x66fc20u)));
-    call.ret(value);
+    const int32_t altButtons = std::bit_cast<int32_t>(element<&GameBss::alternateButtons>(((call.arg(0) << 2) + 0x66fc20u)));
+    call.ret(altButtons);
 
     // The registers the original leaves.
     call.leave(4, ((arg0 << 2) + 0x66fc20u)); // a0
@@ -172,8 +172,8 @@ TMB_ROUTINE(0x1d8640, "inputGetAlternateButtons__Fi", leaf, v0)
 TMB_ROUTINE(0x1d91c0, "inputGetPadPort__Fi", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
-    const int32_t value = std::bit_cast<int32_t>(element<&GameBss::padPortMap>(((call.arg(0) << 2) + 0x66fb20u)));
-    call.ret(value);
+    const int32_t padPort = std::bit_cast<int32_t>(element<&GameBss::padPortMap>(((call.arg(0) << 2) + 0x66fb20u)));
+    call.ret(padPort);
 
     // The registers the original leaves.
     call.leave(4, ((arg0 << 2) + 0x66fb20u)); // a0
@@ -183,8 +183,8 @@ TMB_ROUTINE(0x1d91c0, "inputGetPadPort__Fi", leaf, v0)
 TMB_ROUTINE(0x1d9c00, "inputGetLogitechCombo__Fi", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
-    const int32_t value = std::bit_cast<int32_t>(element<&GameBss::lgCombo>(((call.arg(0) << 2) + 0x670470u)));
-    call.ret(value);
+    const int32_t logitechCombo = std::bit_cast<int32_t>(element<&GameBss::lgCombo>(((call.arg(0) << 2) + 0x670470u)));
+    call.ret(logitechCombo);
 
     // The registers the original leaves.
     call.leave(4, ((arg0 << 2) + 0x670470u)); // a0
@@ -304,11 +304,11 @@ TMB_ROUTINE(0x1d85d0, "inputSetAlternateButtons__Fii", leaf, none)
 TMB_ROUTINE(0x1d8b98, "inputGetCtlPadAnalogAxis__Fii", leaf, v0)
 {
     const uint32_t axis = call.arg(0), pad = call.arg(1);
-    uint32_t value = 0;
+    uint32_t axisValue = 0;
     if (element<&GameBss::padReady>(sym::padReady + (pad << 2)) != 0 && axis < 4)
-        value = element<&GameBss::ctlpadBuf>(sym::ctlpadBuf + (pad << 5) + 4 + axis);
-    call.leave(3, value); // v1
-    call.ret(value);
+        axisValue = element<&GameBss::ctlpadBuf>(sym::ctlpadBuf + (pad << 5) + 4 + axis);
+    call.leave(3, axisValue); // v1
+    call.ret(axisValue);
 }
 
 // bool inputAnyKey(int pad): whether a ready pad has anything pressed: its buttons (inputGetPadButtons), or with the
@@ -434,13 +434,13 @@ TMB_ROUTINE(0x1d84a0, "inputGetPadAnalog__Fi", calls, v0)
     {
         if (done > 0)
         {
-            const uint32_t value = call.reg(v0) & 0xff;
+            const uint32_t axisByte = call.reg(v0) & 0xff;
             if (done == 1)
-                analogWord = value;
+                analogWord = axisByte;
             else if (done < 4)
             {
                 {
-                    const uint32_t shiftedAxis = value << (8 * (done - 1));
+                    const uint32_t shiftedAxis = axisByte << (8 * (done - 1));
                     const uint64_t packedAxes = analogWord.full() | wide(shiftedAxis);
                     call.leave(v0, shiftedAxis);
                     analogWord.setFull(packedAxes);
@@ -742,8 +742,8 @@ TMB_RESUMES(0x1d9870, 0x1d98c4u);
 // is under 10, max when max < |s|, else s. v1 |s|.
 TMB_ROUTINE(0x1d9148, "inputScaleAnalogButton__Fiii", leaf, v0)
 {
-    uint32_t asFloat3;
-    uint32_t asInt;
+    uint32_t valueFloat;
+    uint32_t rangeOffsetInt;
     uint32_t absScaled;
     enum
     {
@@ -756,22 +756,22 @@ TMB_ROUTINE(0x1d9148, "inputScaleAnalogButton__Fiii", leaf, v0)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     {
-        asFloat3 = bozo::ps2f::fromInt(value);
+        valueFloat = bozo::ps2f::fromInt(value);
         const uint32_t float255Bits = k255;
         {
             const uint32_t f3Value = k255;
-            const uint32_t asFloat = bozo::ps2f::fromInt(minValue);
-            const uint32_t asFloat2 = bozo::ps2f::fromInt(maxValue);
-            const uint32_t quotient = bozo::fdiv(ctx, asFloat3, f3Value);
-            const uint32_t difference = bozo::fsub(ctx, asFloat2, asFloat);
-            const uint32_t product = bozo::fmul(ctx, quotient, difference);
-            asInt = bozo::ps2f::toInt(product);
-            f[0] = asInt;
-            f[1] = asFloat;
-            f[2] = product;
+            const uint32_t minFloat = bozo::ps2f::fromInt(minValue);
+            const uint32_t maxFloat = bozo::ps2f::fromInt(maxValue);
+            const uint32_t valueFraction = bozo::fdiv(ctx, valueFloat, f3Value);
+            const uint32_t rangeFloat = bozo::fsub(ctx, maxFloat, minFloat);
+            const uint32_t scaledOffset = bozo::fmul(ctx, valueFraction, rangeFloat);
+            rangeOffsetInt = bozo::ps2f::toInt(scaledOffset);
+            f[0] = rangeOffsetInt;
+            f[1] = minFloat;
+            f[2] = scaledOffset;
             f[3] = f3Value;
         }
-        const uint32_t scaledRange = asInt;
+        const uint32_t scaledRange = rangeOffsetInt;
         const uint32_t scaled = minValue + scaledRange;
         absScaled = static_cast<int32_t>(scaled) < 0 ? 0u - scaled : scaled;
         call.leave(at, float255Bits);
@@ -969,7 +969,7 @@ TMB_ROUTINE(0x1d9240, "inputLgInitForces__Fi", calls, none)
     const RegVar periodAt{call, s0}; // s0, role 2
     const RegVar padNumber{call, s1}; // s1, role 1
     uint32_t pad = call.reg(s1); // what s1 holds (a resume re-enters here)
-    const auto value = [&](uint32_t address) { return call.read<uint32_t>(address); };
+    const auto readWord = [&](uint32_t address) { return call.read<uint32_t>(address); };
     switch (call.from)
     {
     case 0:
@@ -983,10 +983,10 @@ TMB_ROUTINE(0x1d9240, "inputLgInitForces__Fi", calls, none)
         springOffsetAt = slot + sym::springOffset;
         springDeadbandAt = slot + sym::springDeadband;
         springCoefficientAt = slot + sym::springCoefficient;
-        call.leave(a3, value(springSaturationAt));
-        call.leave(a1, value(springOffsetAt));
-        call.leave(a2, value(springDeadbandAt));
-        call.leave(t0, value(springCoefficientAt));
+        call.leave(a3, readWord(springSaturationAt));
+        call.leave(a1, readWord(springOffsetAt));
+        call.leave(a2, readWord(springDeadbandAt));
+        call.leave(t0, readWord(springCoefficientAt));
         if (call.callGuest(8, kSetLgSpringEffect, kSpringSet))
             return;
         [[fallthrough]];
@@ -1001,10 +1001,10 @@ TMB_ROUTINE(0x1d9240, "inputLgInitForces__Fi", calls, none)
         collisionDurationAt = slot + sym::collisionDuration;
         collisionMagnitudeAt = slot + sym::collisionMagnitude;
         collisionDirectionAt = slot + sym::collisionDirection;
-        call.leave(a1, value(collisionDurationAt));
-        call.leave(a2, value(collisionMagnitudeAt));
+        call.leave(a1, readWord(collisionDurationAt));
+        call.leave(a2, readWord(collisionMagnitudeAt));
         call.move(a0, s1);
-        call.leave(a3, value(collisionDirectionAt));
+        call.leave(a3, readWord(collisionDirectionAt));
         if (call.callGuest(8, kSetLgCollisionEffect, kCollisionSet))
             return;
         [[fallthrough]];
@@ -1014,9 +1014,9 @@ TMB_ROUTINE(0x1d9240, "inputLgInitForces__Fi", calls, none)
         const uint32_t slot = padSlotOffset;
         smallDurationAt = slot + sym::smallActuatorDuration;
         smallMagnitudeAt = slot + sym::smallActuatorMagnitude;
-        call.leave(a1, value(smallDurationAt));
+        call.leave(a1, readWord(smallDurationAt));
         call.move(a0, s1);
-        call.leave(a2, value(smallMagnitudeAt));
+        call.leave(a2, readWord(smallMagnitudeAt));
         if (call.callGuest(8, kSetLgSmallActuatorEffect, kSmallSet))
             return;
         [[fallthrough]];
@@ -1030,12 +1030,12 @@ TMB_ROUTINE(0x1d9240, "inputLgInitForces__Fi", calls, none)
         largeDirectionAt = slot + sym::largeActuatorDirection;
         call.leave(a0, sym::largeActuatorPeriod);
         periodAt = slot + sym::largeActuatorPeriod;
-        call.leave(a3, value(largeDirectionAt));
+        call.leave(a3, readWord(largeDirectionAt));
         call.move(a0, s1);
-        call.leave(t0, value(periodAt));
-        call.leave(a1, value(largeDurationAt));
-        call.leave(a2, value(largeMagnitudeAt));
-        call.leave(t1, value(largeFadeTimeAt));
+        call.leave(t0, readWord(periodAt));
+        call.leave(a1, readWord(largeDurationAt));
+        call.leave(a2, readWord(largeMagnitudeAt));
+        call.leave(t1, readWord(largeFadeTimeAt));
         call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
         call.tailGuest(kSetLgLargeActuatorEffect);
         return;
@@ -3064,10 +3064,10 @@ TMB_RESUMES(0x1d8c58, 0x1d8cc0u, 0x1d8cd4u, 0x1d8ce4u, 0x1d8cf0u);
 // ranges, 92..162 0; clamped to -127..127, |v| <= 1 is 0. s1 axis, s2 pad, s0 the value.
 TMB_ROUTINE(0x1d8da8, "inputFixAnalogValue__Fii", calls, none)
 {
-    uint32_t asInt3;
+    uint32_t negBandInt;
     uint32_t leftTimes127;
-    uint32_t asInt;
-    uint32_t asInt2;
+    uint32_t highBandInt;
+    uint32_t midBandInt;
     uint64_t lo;
     uint64_t lo2;
     uint32_t lgCombo;
@@ -3359,19 +3359,19 @@ axisRead:
             {
                 {
                     const uint32_t f4Value = static_cast<uint32_t>(axisRaw);
-                    const uint32_t asFloat = bozo::ps2f::fromInt(f4Value);
-                    const uint32_t difference = bozo::fsub(ctx, asFloat, 0x43610000u);
-                    const uint32_t product = bozo::fmul(ctx, difference, 0x42800000u);
-                    const uint32_t quotient = bozo::fdiv(ctx, product, 0x41f00000u);
-                    const uint32_t sum = bozo::fadd(ctx, quotient, 0x42800000u);
-                    asInt = bozo::ps2f::toInt(sum);
-                    f[0] = sum;
-                    f[1] = asInt;
+                    const uint32_t highAxisFloat = bozo::ps2f::fromInt(f4Value);
+                    const uint32_t aboveHighBand = bozo::fsub(ctx, highAxisFloat, 0x43610000u);
+                    const uint32_t highTimes64 = bozo::fmul(ctx, aboveHighBand, 0x42800000u);
+                    const uint32_t highScaled = bozo::fdiv(ctx, highTimes64, 0x41f00000u);
+                    const uint32_t highBandFloat = bozo::fadd(ctx, highScaled, 0x42800000u);
+                    highBandInt = bozo::ps2f::toInt(highBandFloat);
+                    f[0] = highBandFloat;
+                    f[1] = highBandInt;
                     f[2] = 0x43610000u;
                     f[3] = 0x42800000u;
-                    f[4] = difference;
+                    f[4] = aboveHighBand;
                 }
-                const uint32_t highBandValue = asInt;
+                const uint32_t highBandValue = highBandInt;
                 highBelow128 = static_cast<int64_t>(wide(highBandValue)) < 128;
                 call.leave(at, 0x41f00000);
                 call.leave(v0, highBelow128);
@@ -3391,18 +3391,18 @@ axisRead:
             {
                 {
                     const uint32_t f3Value = axisValue;
-                    const uint32_t asFloat2 = bozo::ps2f::fromInt(f3Value);
-                    const uint32_t difference2 = bozo::fsub(ctx, asFloat2, 0x43220000u);
-                    const uint32_t product2 = bozo::fmul(ctx, difference2, 0x42800000u);
-                    const uint32_t product3 = bozo::fmul(ctx, product2, 0x3c800000u);
-                    asInt2 = bozo::ps2f::toInt(product3);
-                    f[0] = product3;
-                    f[1] = asInt2;
+                    const uint32_t midAxisFloat = bozo::ps2f::fromInt(f3Value);
+                    const uint32_t aboveMidBand = bozo::fsub(ctx, midAxisFloat, 0x43220000u);
+                    const uint32_t midTimes64 = bozo::fmul(ctx, aboveMidBand, 0x42800000u);
+                    const uint32_t midBandFloat = bozo::fmul(ctx, midTimes64, 0x3c800000u);
+                    midBandInt = bozo::ps2f::toInt(midBandFloat);
+                    f[0] = midBandFloat;
+                    f[1] = midBandInt;
                     f[2] = 0x43220000u;
-                    f[3] = asFloat2;
-                    f[4] = difference2;
+                    f[3] = midAxisFloat;
+                    f[4] = aboveMidBand;
                 }
-                const uint32_t midBandValue = asInt2;
+                const uint32_t midBandValue = midBandInt;
                 midBelow65 = static_cast<int64_t>(wide(midBandValue)) < 65;
                 call.leave(at, 0x3c800000);
                 call.leave(v0, midBelow65);
@@ -3422,14 +3422,14 @@ axisRead:
             {
                 {
                     const uint32_t f4Value2 = axisValue;
-                    const uint32_t asFloat3 = bozo::ps2f::fromInt(f4Value2);
-                    const uint32_t product4 = bozo::fmul(ctx, asFloat3, 0x42800000u);
-                    const uint32_t quotient2 = bozo::fdiv(ctx, product4, 0x41f00000u);
-                    const uint32_t sum2 = bozo::fadd(ctx, quotient2, 0xc2fe0000u);
-                    f[0] = sum2;
+                    const uint32_t lowAxisFloat = bozo::ps2f::fromInt(f4Value2);
+                    const uint32_t lowTimes64 = bozo::fmul(ctx, lowAxisFloat, 0x42800000u);
+                    const uint32_t lowScaled = bozo::fdiv(ctx, lowTimes64, 0x41f00000u);
+                    const uint32_t lowBandFloat = bozo::fadd(ctx, lowScaled, 0xc2fe0000u);
+                    f[0] = lowBandFloat;
                     f[1] = 0xc2fe0000u;
                     f[2] = 0x41f00000u;
-                    f[4] = asFloat3;
+                    f[4] = lowAxisFloat;
                 }
                 call.leave(at, 0xc2fe0000u);
                 call.leave(v1, 0xffffff81u);
@@ -3447,24 +3447,24 @@ axisRead:
     {
         {
             const uint32_t f3Value2 = axisValue;
-            const uint32_t asFloat4 = bozo::ps2f::fromInt(f3Value2);
-            const uint32_t difference3 = bozo::fsub(ctx, 0x42b80000u, asFloat4);
-            const uint32_t product5 = bozo::fmul(ctx, difference3, 0xc2800000u);
-            const uint32_t quotient3 = bozo::fdiv(ctx, product5, 0x42780000u);
-            f[0] = quotient3;
+            const uint32_t nearAxisFloat = bozo::ps2f::fromInt(f3Value2);
+            const uint32_t belowDeadZone = bozo::fsub(ctx, 0x42b80000u, nearAxisFloat);
+            const uint32_t nearTimesNeg64 = bozo::fmul(ctx, belowDeadZone, 0xc2800000u);
+            const uint32_t nearBandFloat = bozo::fdiv(ctx, nearTimesNeg64, 0x42780000u);
+            f[0] = nearBandFloat;
             f[1] = 0x42780000u;
             f[2] = 0x42b80000u;
-            f[3] = asFloat4;
-            f[4] = difference3;
+            f[3] = nearAxisFloat;
+            f[4] = belowDeadZone;
         }
         call.leave(at, 0x42780000);
         call.leave(v1, 0xffffffc0u);
     }
 negativeScaled:
     {
-        asInt3 = bozo::ps2f::toInt(f[0]);
-        f[1] = asInt3;
-        const uint32_t negativeValue = asInt3;
+        negBandInt = bozo::ps2f::toInt(f[0]);
+        f[1] = negBandInt;
+        const uint32_t negativeValue = negBandInt;
         aboveFloor = static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(wide(negativeValue));
         call.leave(v0, aboveFloor);
         axisValue = negativeValue;

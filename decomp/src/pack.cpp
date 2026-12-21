@@ -42,7 +42,7 @@ TMB_ROUTINE(0x2078e0, "_type2id", leaf, none)
     const uint64_t id = call.reg64(a1);
     call.leave64(a3, id);
     call.open64(0x10, {});
-    uint64_t result = 0;
+    uint64_t streamId = 0;
     uint32_t shift = 0;
     if (streamType.full() < 10)
     {
@@ -58,11 +58,11 @@ TMB_ROUTINE(0x2078e0, "_type2id", leaf, none)
             shift = 32;
         const uint64_t bits = id << shift;
         call.leave64(a0, bits);
-        result = as<StrmapEntry>(entry)->id | bits;
+        streamId = as<StrmapEntry>(entry)->id | bits;
     }
     call.leave(a1, shift);
-    call.leave64(v1, result);
-    call.leave64(v0, result);
+    call.leave64(v1, streamId);
+    call.leave64(v0, streamId);
     call.close64(0x10, {});
 }
 
@@ -338,8 +338,8 @@ found:
     {
         as<IntCell>(typeOut)->value = entryIndex;
         const uint64_t resultShifted = call.reg64(v0) << 32;
-        const uint64_t value2 = static_cast<uint64_t>(static_cast<int64_t>(resultShifted) >> 32);
-        as<IntCell>(subOut)->value = static_cast<uint32_t>(value2);
+        const uint64_t subNumber = static_cast<uint64_t>(static_cast<int64_t>(resultShifted) >> 32);
+        as<IntCell>(subOut)->value = static_cast<uint32_t>(subNumber);
         call.leave(t2, 1);
     }
 stepFound:

@@ -73,26 +73,26 @@ TMB_ROUTINE(0x1375e8, "prisonShipHasDocked__12HealthStands", leaf, v0)
 // int healthStandSetInert(int standIndex)
 TMB_ROUTINE(0x136d40, "healthStandSetInert__Fi", leaf, v0)
 {
-    const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, call.arg(0), 0x70u));
-    as<HealthStand>((product + sym::healthStand.address) + 0x68u - 0x8)->z = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    const uint32_t standOffset = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, call.arg(0), 0x70u));
+    as<HealthStand>((standOffset + sym::healthStand.address) + 0x68u - 0x8)->z = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
     call.ret(sym::healthStand.address);
 
     // The registers the original leaves.
     call.leave(3, 0x70u); // v1
-    call.leave(4, (product + sym::healthStand.address)); // a0
+    call.leave(4, (standOffset + sym::healthStand.address)); // a0
 }
 
 // int healthStandSetPrimed(int standIndex)
 TMB_ROUTINE(0x136d60, "healthStandSetPrimed__Fi", leaf, v0)
 {
-    const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, call.arg(0), 0x70u));
-    as<HealthStand>((product + sym::healthStand.address) + 0x68u - 0x8)->z = std::bit_cast<uint32_t>(static_cast<int32_t>(1));
-    as<HealthStand>((product + sym::healthStand.address) + 0x64u - 0x4)->y = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    const uint32_t standOffset = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, call.arg(0), 0x70u));
+    as<HealthStand>((standOffset + sym::healthStand.address) + 0x68u - 0x8)->z = std::bit_cast<uint32_t>(static_cast<int32_t>(1));
+    as<HealthStand>((standOffset + sym::healthStand.address) + 0x64u - 0x4)->y = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
     call.ret(sym::healthStand.address);
 
     // The registers the original leaves.
     call.leave(3, 1u); // v1
-    call.leave(4, (product + sym::healthStand.address)); // a0
+    call.leave(4, (standOffset + sym::healthStand.address)); // a0
 }
 
 // void HealthStands::tweakerCallback(void *): HealthStands::CheckTweakers, jumped to.
@@ -245,7 +245,7 @@ TMB_ROUTINE(0x136d88, "healthStandSetFiring__FiP8_fvectori", calls, none)
     const RegVar fireCount{call, a2}; // a2, role 0
     const RegVar seedWordAt{call, s0}; // s0
     const RegVar seedWordsLeft{call, s1}; // s1
-    uint32_t word = seedWordAt; // what s0 holds (a resume re-enters here)
+    uint32_t seedSlotAt = seedWordAt; // what s0 holds (a resume re-enters here)
     uint32_t wordsLeft = seedWordsLeft; // what s1 holds (a resume re-enters here)
     bool resumed = call.from == kStepped;
     if (call.from == 0)
@@ -268,7 +268,7 @@ TMB_ROUTINE(0x136d88, "healthStandSetFiring__FiP8_fvectori", calls, none)
             call.leave(a3, 2);
             call.leave64(t0, germ);
             seedWordAt = standWords;
-            word = seedWordAt;
+            seedSlotAt = seedWordAt;
             seedWordsLeft = 3;
             wordsLeft = seedWordsLeft;
         }
@@ -289,15 +289,15 @@ TMB_ROUTINE(0x136d88, "healthStandSetFiring__FiP8_fvectori", calls, none)
             const uint64_t seedWide = seed;
             const uint32_t seedWord = static_cast<uint32_t>(seed);
             sdata->germ = seed;
-            call.write<uint32_t>(word, seedWord);
+            call.write<uint32_t>(seedSlotAt, seedWord);
             call.leave(v0, seedWord);
             call.leave64(t0, seedWide);
             seedWordsLeft = wordsRemaining;
             wordsLeft = seedWordsLeft;
         }
         const bool more = static_cast<int64_t>(wide(wordsRemaining)) >= 0;
-        seedWordAt = word + 4;
-        word = seedWordAt;
+        seedWordAt = seedSlotAt + 4;
+        seedSlotAt = seedWordAt;
         if (!more)
             break;
         if (call.checkpoint(32, kLoop))
@@ -587,8 +587,8 @@ TMB_ROUTINE(0x1379f8, "handleTrigger__12HealthStandsP9_tdResultP7Vehicleb", call
 {
     uint32_t health;
     uint32_t maxHealth;
-    uint32_t difference;
-    uint32_t asFloat;
+    uint32_t healthMissing;
+    uint32_t fireFramesF;
     uint32_t healthPerFrame;
     uint32_t state2;
     uint32_t state3;
@@ -701,7 +701,7 @@ checkArmed:
     {
         fireSeconds = as<HealthStands>(self)->fireSeconds;
         call.leave(v1, fireSeconds);
-        difference = bozo::fsub(ctx, maxHealth, health);
+        healthMissing = bozo::fsub(ctx, maxHealth, health);
         chargesLeft = chargesLeft - 0x1;
         fireFrames.setFull(bozo::mult(ctx->hi, ctx->lo, fireSeconds, 0x3cu));
         {
@@ -712,13 +712,13 @@ checkArmed:
             const uint32_t id = as<HealthStandSlot>(healthStandSlot)->id;
             const uint32_t csPlus16 = cs + 0x10;
             f[1] = fireFrames;
-            asFloat = bozo::ps2f::fromInt(f[1]);
-            f[1] = asFloat;
+            fireFramesF = bozo::ps2f::fromInt(f[1]);
+            f[1] = fireFramesF;
             as<HealthStandSlot>(healthStandSlot)->state = 2u;
             const uint64_t firingValue = fireFrames.full();
             as<HealthStandSlot>(healthStandSlot)->car = triggerCar;
             as<HealthStandSlot>(healthStandSlot)->timer = fireFrames;
-            healthPerFrame = bozo::fdiv(ctx, difference, asFloat);
+            healthPerFrame = bozo::fdiv(ctx, healthMissing, fireFramesF);
             f[0] = healthPerFrame;
             as<HealthStandSlot>(healthStandSlot)->healthPerFrame = healthPerFrame;
             call.leave(v0, 2);
@@ -1119,9 +1119,9 @@ TMB_ROUTINE(0x136e18, "healthStandsUpdate__Fv", calls, none)
 {
     uint32_t c0_02;
     uint32_t c0_4;
-    uint32_t product;
-    uint32_t product2;
-    uint32_t asInt;
+    uint32_t arcSizeDrop;
+    uint32_t alphaF;
+    uint32_t alphaInt;
     uint32_t z;
     uint32_t y3;
     uint32_t cornerA3;
@@ -1352,9 +1352,9 @@ checkArc:
         const uint64_t halvedRounded = lowBit | wide(halved);
         {
             const uint32_t f1Value2 = static_cast<uint32_t>(halvedRounded);
-            const uint32_t asFloat = bozo::ps2f::fromInt(f1Value2);
-            const uint32_t sum = bozo::fadd(ctx, asFloat, asFloat);
-            f[1] = sum;
+            const uint32_t halfCountF = bozo::ps2f::fromInt(f1Value2);
+            const uint32_t countF = bozo::fadd(ctx, halfCountF, halfCountF);
+            f[1] = countF;
         }
         call.leave64(v0, halvedRounded);
         call.leave(v1, halved);
@@ -1366,12 +1366,12 @@ arc:
         c0_4 = 0x3ecccccdu; // 0.4f
         f[0] = c0_4;
         const uint64_t cornerBArg = call.reg64(t2);
-        product = bozo::fmul(ctx, f[1], c0_02);
+        arcSizeDrop = bozo::fmul(ctx, f[1], c0_02);
         f[13] = 0x40000000u;
         f[12] = 0;
         const uint64_t colour0 = call.reg64(t3);
         f[14] = 0x38d1b717u; // 0.0001f
-        f[15] = bozo::fsub(ctx, c0_4, product);
+        f[15] = bozo::fsub(ctx, c0_4, arcSizeDrop);
         const uint32_t x2 = as<HealthStand>(healthStandRecord + 0x40)->x;
         call.leave(at, 0x40000000);
         if (call.callGuest(8, kParticleElectricArc, kAfterParticleElectricArc1, {argIn64(a0, from2), argIn64(a1, cornerBArg), argIn64(a2, colour0), argIn(t0, 1), argIn(t1, x2), argIn(t2, 1)})) return;
@@ -1431,9 +1431,9 @@ checkFading:
         const uint64_t roundedBits = lowBit2 | call.reg64(v1);
         {
             const uint32_t f14Value2 = static_cast<uint32_t>(roundedBits);
-            const uint32_t asFloat2 = bozo::ps2f::fromInt(f14Value2);
-            const uint32_t sum2 = bozo::fadd(ctx, asFloat2, asFloat2);
-            f[14] = sum2;
+            const uint32_t halfFadeF = bozo::ps2f::fromInt(f14Value2);
+            const uint32_t fadeF = bozo::fadd(ctx, halfFadeF, halfFadeF);
+            f[14] = fadeF;
         }
         const uint32_t arcLength = as<HealthStandRecord>(healthStandRecord)->arcLength;
         arcLen = arcLength;
@@ -1443,10 +1443,10 @@ checkFading:
     {
         {
             const uint32_t f0Value = arcLen;
-            const uint32_t asFloat3 = bozo::ps2f::fromInt(f0Value);
-            const uint32_t quotient = bozo::fdiv(ctx, f[14], asFloat3);
-            f[0] = asFloat3;
-            fraction = quotient;
+            const uint32_t arcLenF = bozo::ps2f::fromInt(f0Value);
+            const uint32_t fadeFraction = bozo::fdiv(ctx, f[14], arcLenF);
+            f[0] = arcLenF;
+            fraction = fadeFraction;
         }
     }
     else
@@ -1455,11 +1455,11 @@ checkFading:
         const uint64_t roundedBits2 = lowBit3 | call.reg64(v1);
         {
             const uint32_t f0Value2 = static_cast<uint32_t>(roundedBits2);
-            const uint32_t asFloat4 = bozo::ps2f::fromInt(f0Value2);
-            const uint32_t sum3 = bozo::fadd(ctx, asFloat4, asFloat4);
-            const uint32_t quotient2 = bozo::fdiv(ctx, f[14], sum3);
-            f[0] = sum3;
-            fraction = quotient2;
+            const uint32_t halfArcLenF = bozo::ps2f::fromInt(f0Value2);
+            const uint32_t bigArcLenF = bozo::fadd(ctx, halfArcLenF, halfArcLenF);
+            const uint32_t fadeFraction2 = bozo::fdiv(ctx, f[14], bigArcLenF);
+            f[0] = bigArcLenF;
+            fraction = fadeFraction2;
         }
     }
 fadeArcs:
@@ -1467,13 +1467,13 @@ fadeArcs:
         const uint32_t nextIndex = index + 1;
         f[22] = 0x3e800000u;
         const uint32_t nextRecord2 = healthStandRecord + 0x70;
-        product2 = bozo::fmul(ctx, fraction, 0x437f0000u);
-        f[0] = product2;
+        alphaF = bozo::fmul(ctx, fraction, 0x437f0000u);
+        f[0] = alphaF;
         f[21] = 0x3f000000u;
         const uint64_t prevRecord = standRecord.full();
-        asInt = bozo::ps2f::toInt(product2);
-        f[1] = asInt;
-        const uint32_t asIntCopy = asInt;
+        alphaInt = bozo::ps2f::toInt(alphaF);
+        f[1] = alphaInt;
+        const uint32_t asIntCopy = alphaInt;
         const uint32_t asIntHigh = asIntCopy << 16;
         call.leave(at, 0x3f000000);
         call.leave(v0, asIntCopy);
@@ -1594,7 +1594,7 @@ TMB_ROUTINE(0x1375f8, "update__12HealthStands", calls, none)
 {
     uint32_t health;
     uint32_t health2;
-    uint32_t asInt;
+    uint32_t healthCeilInt;
     uint32_t normalLevelOrPrisonShipDocked;
     uint32_t charges;
     uint32_t charges2;
@@ -1941,9 +1941,9 @@ firing:
     afterCeilf:
         {
             const uint32_t vehicle3 = call.read<uint32_t>(stand + 0xc);
-            asInt = bozo::ps2f::toInt(roundedUp);
-            f[1] = asInt;
-            const uint32_t damageBits = asInt;
+            healthCeilInt = bozo::ps2f::toInt(roundedUp);
+            f[1] = healthCeilInt;
+            const uint32_t damageBits = healthCeilInt;
             const uint32_t destructible02 = as<Vehicle>(firingVehicle)->destructible0;
             const uint64_t stackArg = call.reg64(sp);
             // type: vehicle3 Vehicle

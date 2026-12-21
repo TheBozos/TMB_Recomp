@@ -255,7 +255,7 @@ TMB_ROUTINE(0x136998, "grimCheckAirborneStart__7Vehicle", calls, none)
 {
     uint32_t fallTime;
     uint32_t bottomZ;
-    uint32_t sum;
+    uint32_t heightAboveGround;
     uint64_t isRunning;
     uint64_t isRunningResult;
     enum
@@ -328,13 +328,13 @@ TMB_ROUTINE(0x136998, "grimCheckAirborneStart__7Vehicle", calls, none)
         f[3] = bottomZ;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[2], fallTime));
         const bool high = bozo::fcond(ctx);
-        sum = bozo::fadd(ctx, hatHeight, bottomZ);
-        f[1] = sum;
+        heightAboveGround = bozo::fadd(ctx, hatHeight, bottomZ);
+        f[1] = heightAboveGround;
         if (!high)
         {
             call.leave(at, kThree);
             f[0] = kThree;
-            bozo::fcompare(ctx, bozo::ps2f::lt(f[0], sum));
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[0], heightAboveGround));
             if (!bozo::fcond(ctx))
                 return finish();
         }
@@ -927,14 +927,14 @@ TMB_ROUTINE(0x136618, "grimUpdate__7Vehicle", calls, none)
             }
             {
                 {
-                    const uint32_t sum = bozo::fadd(ctx, f[13], 0x3f800000u);
+                    const uint32_t steerPlusOne = bozo::fadd(ctx, f[13], 0x3f800000u);
                     c0_98 = 0x3f7ae148u; // 0.98f
-                    const uint32_t product = bozo::fmul(ctx, sum, 0x3f000000u);
-                    const uint32_t difference = bozo::fsub(ctx, 0x3f800000u, product);
+                    const uint32_t steerHalf = bozo::fmul(ctx, steerPlusOne, 0x3f000000u);
+                    const uint32_t targetHeading = bozo::fsub(ctx, 0x3f800000u, steerHalf);
                     f[0] = 0x3f000000u;
                     f[1] = 0x3f800000u;
                     f[2] = c0_98;
-                    f[13] = difference;
+                    f[13] = targetHeading;
                 }
                 call.leave(at, 0x3f000000);
             }

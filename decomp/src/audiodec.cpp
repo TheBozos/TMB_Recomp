@@ -33,28 +33,28 @@ TMB_ROUTINE(0x200cf0, "audioDecBeginPut__FP8AudioDecPPUcPiT1T2", leaf, v0)
     const uint32_t audioDec = call.arg(0);
     // type: a0 AudioDec
     const uint64_t arg64_0 = call.arg64(0);
-    const int32_t value = std::bit_cast<int32_t>(as<AudioDec>(audioDec)->state);
-    if (static_cast<int32_t>(value) != 0)
+    const int32_t decState = std::bit_cast<int32_t>(as<AudioDec>(audioDec)->state);
+    if (static_cast<int32_t>(decState) != 0)
     {
         const int32_t value2 = std::bit_cast<int32_t>(as<AudioDec>(audioDec)->size);
         const int32_t value3 = std::bit_cast<int32_t>(as<AudioDec>(audioDec)->count);
         const int32_t value4 = std::bit_cast<int32_t>(as<AudioDec>(audioDec)->put);
         const bool isLess = static_cast<int64_t>(static_cast<int32_t>((value2 - value4))) < static_cast<int64_t>(static_cast<int32_t>((value2 - value3)));
-        const int32_t value5 = std::bit_cast<int32_t>(as<AudioDec>(audioDec)->data);
+        const int32_t dataBase = std::bit_cast<int32_t>(as<AudioDec>(audioDec)->data);
         if (static_cast<int32_t>(static_cast<uint32_t>(isLess)) != 0)
         {
             as<IntCell>(call.arg(2))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>((value2 - value4))));
-            as<PtrCell>(call.arg(1))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>((value5 + value4))));
-            const int32_t value6 = std::bit_cast<int32_t>(as<AudioDec>(audioDec)->put);
-            const int32_t value7 = std::bit_cast<int32_t>(as<AudioDec>(audioDec)->size);
-            const int32_t value8 = std::bit_cast<int32_t>(as<AudioDec>(audioDec)->data);
-            as<PtrCell>(call.arg(3))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value8)));
-            as<IntCell>(call.arg(4))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(((value2 - value3) - (value7 - value6)))));
-            call.ret(((value2 - value3) - (value7 - value6)));
+            as<PtrCell>(call.arg(1))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>((dataBase + value4))));
+            const int32_t putPos = std::bit_cast<int32_t>(as<AudioDec>(audioDec)->put);
+            const int32_t bufSize = std::bit_cast<int32_t>(as<AudioDec>(audioDec)->size);
+            const int32_t dataBase2 = std::bit_cast<int32_t>(as<AudioDec>(audioDec)->data);
+            as<PtrCell>(call.arg(3))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(dataBase2)));
+            as<IntCell>(call.arg(4))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(((value2 - value3) - (bufSize - putPos)))));
+            call.ret(((value2 - value3) - (bufSize - putPos)));
 
             // The registers the original leaves.
-            call.leave(3, value6); // v1
-            call.leave(4, value8); // a0
+            call.leave(3, putPos); // v1
+            call.leave(4, dataBase2); // a0
             call.leave64(9, arg64_0); // t1
             call.leave(10, (value2 - value3)); // t2
         }
@@ -62,9 +62,9 @@ TMB_ROUTINE(0x200cf0, "audioDecBeginPut__FP8AudioDecPPUcPiT1T2", leaf, v0)
         {
             as<IntCell>(call.arg(2))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>((value2 - value3))));
             as<IntCell>(call.arg(4))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
-            as<PtrCell>(call.arg(1))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>((value5 + value4))));
+            as<PtrCell>(call.arg(1))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>((dataBase + value4))));
             as<PtrCell>(call.arg(3))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
-            call.ret((value5 + value4));
+            call.ret((dataBase + value4));
 
             // The registers the original leaves.
             call.leave(3, (value2 - value4)); // v1
@@ -702,7 +702,7 @@ TMB_ROUTINE(0x201030, "iopGetArea__FPiT0T0T0P8AudioDeci", leaf, none)
 {
     uint64_t hi;
     uint32_t audioDec3;
-    uint32_t value5;
+    uint32_t areaLen;
     uint32_t spaceToEnd;
     uint32_t wrapsEnd;
     uint32_t audioDec;
@@ -779,38 +779,38 @@ divided:
         call.leave64(v0, freeLength);
     {
         const uint32_t lengthInKb = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 10);
-        value5 = lengthInKb << 10;
-        wrapsEnd = static_cast<int64_t>(wide(spaceToEnd)) < static_cast<int64_t>(wide(value5));
+        areaLen = lengthInKb << 10;
+        wrapsEnd = static_cast<int64_t>(wide(spaceToEnd)) < static_cast<int64_t>(wide(areaLen));
         audioDec3 = element<&GameData::audioDec>(decoder + 0x44);
         call.leave(v0, audioDec3);
         call.leave(a0, wrapsEnd);
-        areaLength = value5;
+        areaLength = areaLen;
     }
     if (wide(wrapsEnd) == 0)
     {
         call.leave(v0, audioDec3 + iopWritePos);
         as<IntCell>(outArea0)->value = call.reg(v0);
-        as<IntCell>(outSize0)->value = value5;
+        as<IntCell>(outSize0)->value = areaLen;
         as<IntCell>(outArea1)->value = 0;
         as<IntCell>(outSize1)->value = 0;
         return;
     }
 wraps:
     {
-        const uint32_t value2 = call.reg(v0) + iopWritePos;
-        as<IntCell>(outArea0)->value = value2;
+        const uint32_t area0Ptr = call.reg(v0) + iopWritePos;
+        as<IntCell>(outArea0)->value = area0Ptr;
         const uint32_t audioDec4 = element<&GameData::audioDec>(decoder + 0x4c);
         const uint32_t audioDec5 = element<&GameData::audioDec>(decoder + 0x48);
-        const uint32_t value4 = audioDec5 - audioDec4;
-        as<IntCell>(outSize0)->value = value4;
+        const uint32_t area0Size = audioDec5 - audioDec4;
+        as<IntCell>(outSize0)->value = area0Size;
         const uint32_t audioDec6 = element<&GameData::audioDec>(decoder + 0x44);
         as<IntCell>(outArea1)->value = audioDec6;
         const uint32_t audioDec7 = element<&GameData::audioDec>(decoder + 0x4c);
         const uint32_t audioDec8 = element<&GameData::audioDec>(decoder + 0x48);
         const uint32_t audioDec8MinusAudioDec7 = audioDec8 - audioDec7;
-        const uint32_t value3 = areaLength - audioDec8MinusAudioDec7;
-        as<IntCell>(outSize1)->value = value3;
-        call.leave(v0, value3);
+        const uint32_t area1Size = areaLength - audioDec8MinusAudioDec7;
+        as<IntCell>(outSize1)->value = area1Size;
+        call.leave(v0, area1Size);
         call.leave(v1, audioDec7);
     }
     return;

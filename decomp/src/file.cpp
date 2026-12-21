@@ -59,8 +59,8 @@ TMB_ROUTINE(0x1c25b0, "getResFilesLoaded__Fv", leaf, v0)
 TMB_ROUTINE(0x1c25c0, "getNextNgpLoadAddr__Fv", leaf, v0)
 {
     const int8_t fileStatus_74 = element<&GameData::fileStatus>(sym::fileStatus + 0x74).lowByte;
-    const int32_t value = std::bit_cast<int32_t>(as<FileStatus>((sym::fileStatus.address + (static_cast<uint32_t>(static_cast<int32_t>(fileStatus_74)) << 2)) + 0x3cu)->offset);
-    call.ret(value);
+    const int32_t nextLoadAddr = std::bit_cast<int32_t>(as<FileStatus>((sym::fileStatus.address + (static_cast<uint32_t>(static_cast<int32_t>(fileStatus_74)) << 2)) + 0x3cu)->offset);
+    call.ret(nextLoadAddr);
 
     // The registers the original leaves.
     call.leave(3, (sym::fileStatus.address + (static_cast<uint32_t>(static_cast<int32_t>(fileStatus_74)) << 2))); // v1
@@ -70,8 +70,8 @@ TMB_ROUTINE(0x1c25c0, "getNextNgpLoadAddr__Fv", leaf, v0)
 TMB_ROUTINE(0x1c25e0, "getNextTexLoadAddr__Fv", leaf, v0)
 {
     const int8_t fileStatus_38 = element<&GameData::fileStatus>(sym::fileStatus + 0x38).lowByte;
-    const int32_t value = std::bit_cast<int32_t>(as<FileStatus>(((static_cast<uint32_t>(static_cast<int32_t>(fileStatus_38)) << 2) + sym::fileStatus.address))->offset);
-    call.ret(value);
+    const int32_t nextLoadAddr = std::bit_cast<int32_t>(as<FileStatus>(((static_cast<uint32_t>(static_cast<int32_t>(fileStatus_38)) << 2) + sym::fileStatus.address))->offset);
+    call.ret(nextLoadAddr);
 
     // The registers the original leaves.
     call.leave(3, ((static_cast<uint32_t>(static_cast<int32_t>(fileStatus_38)) << 2) + sym::fileStatus.address)); // v1
@@ -81,8 +81,8 @@ TMB_ROUTINE(0x1c25e0, "getNextTexLoadAddr__Fv", leaf, v0)
 TMB_ROUTINE(0x1c2600, "getNextResLoadAddr__Fv", leaf, v0)
 {
     const int8_t fileStatus_b0 = element<&GameData::fileStatus>(sym::fileStatus + 0xb0).lowByte;
-    const int32_t value = std::bit_cast<int32_t>(as<FileStatus>((sym::fileStatus.address + (static_cast<uint32_t>(static_cast<int32_t>(fileStatus_b0)) << 2)) + 0x78u)->offset);
-    call.ret(value);
+    const int32_t nextLoadAddr = std::bit_cast<int32_t>(as<FileStatus>((sym::fileStatus.address + (static_cast<uint32_t>(static_cast<int32_t>(fileStatus_b0)) << 2)) + 0x78u)->offset);
+    call.ret(nextLoadAddr);
 
     // The registers the original leaves.
     call.leave(3, (sym::fileStatus.address + (static_cast<uint32_t>(static_cast<int32_t>(fileStatus_b0)) << 2))); // v1
@@ -206,8 +206,8 @@ TMB_ROUTINE(0x1c2620, "getNgpAddr__Fi", leaf, v0)
     }
     else
     {
-        const int32_t value = std::bit_cast<int32_t>(as<FileStatus>((sym::fileStatus.address + (call.arg(0) << 2)) + 0x3cu)->offset);
-        call.ret(value);
+        const int32_t fileAddr = std::bit_cast<int32_t>(as<FileStatus>((sym::fileStatus.address + (call.arg(0) << 2)) + 0x3cu)->offset);
+        call.ret(fileAddr);
 
         // The registers the original leaves.
         call.leave(3, sym::fileStatus.address); // v1
@@ -228,8 +228,8 @@ TMB_ROUTINE(0x1c2650, "getTexAddr__Fi", leaf, v0)
     }
     else
     {
-        const int32_t value = std::bit_cast<int32_t>(as<FileStatus>(((call.arg(0) << 2) + sym::fileStatus.address))->offset);
-        call.ret(value);
+        const int32_t fileAddr = std::bit_cast<int32_t>(as<FileStatus>(((call.arg(0) << 2) + sym::fileStatus.address))->offset);
+        call.ret(fileAddr);
 
         // The registers the original leaves.
         call.leave(3, sym::fileStatus.address); // v1
@@ -250,8 +250,8 @@ TMB_ROUTINE(0x1c2680, "getResAddr__Fi", leaf, v0)
     }
     else
     {
-        const int32_t value = std::bit_cast<int32_t>(as<FileStatus>((sym::fileStatus.address + (call.arg(0) << 2)) + 0x78u)->offset);
-        call.ret(value);
+        const int32_t fileAddr = std::bit_cast<int32_t>(as<FileStatus>((sym::fileStatus.address + (call.arg(0) << 2)) + 0x78u)->offset);
+        call.ret(fileAddr);
 
         // The registers the original leaves.
         call.leave(3, sym::fileStatus.address); // v1

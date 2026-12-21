@@ -81,13 +81,18 @@ namespace tmb::twod
         // markers over the cars, or each vertex, as the laser sight's line).
         enum Anchor { kHud, kWorldPoint, kWorldVertices };
         std::atomic<int> g_anchor{kHud};
+        std::atomic<int> g_anchorView{-1}; // the view whose world things are being drawn
         std::mutex g_ownMutex;
         std::vector<OwnDraw> g_ownDraws;                 // under g_ownMutex
         std::vector<std::pair<float, float>> g_ownPoints; // under g_ownMutex: the world points this frame (the markers')
         // While a builder draws world things: their anchor, then back to the HUD's.
         struct WorldDraws
         {
-            explicit WorldDraws(Anchor anchor) { g_anchor.store(anchor, std::memory_order_relaxed); }
+            WorldDraws(Anchor anchor, uint32_t view)
+            {
+                g_anchorView.store(static_cast<int>(view), std::memory_order_relaxed);
+                g_anchor.store(anchor, std::memory_order_relaxed);
+            }
             ~WorldDraws() { g_anchor.store(kHud, std::memory_order_relaxed); }
         };
         void worldPoint(float x, float y)
@@ -101,6 +106,10 @@ namespace tmb::twod
         {
             if (tmb::ownpass::Layout layout; tmb::ownpass::ownLayout(layout))
             {
+                // Another view's world things (a marker by the line between two views would cross into this one).
+                if (g_anchor.load(std::memory_order_relaxed) != kHud &&
+                    g_anchorView.load(std::memory_order_relaxed) != tmb::ownpass::localView())
+                    return;
                 // Its triangles whose middle is in the own view.
                 const float *own = layout.view;
                 OwnDraw draw{material, {}, std::move(texture), {1e9f, 1e9f, -1e9f, -1e9f}, g_anchor.load(std::memory_order_relaxed)};
@@ -492,7 +501,7 @@ namespace tmb::twod
             }
 
             // Part B: a triangle over each enemy on screen, its car's colour (red when a threat is near it).
-            const WorldDraws worldDraws(kWorldPoint);
+            const WorldDraws worldDraws(kWorldPoint, viewIndex);
             const uint32_t game = word(rdram, gp + kGpGame), settings = word(rdram, gp + kGpSettings);
             const uint32_t player = word(rdram, hud + 0x5e0u);
             const uint32_t cars = word(rdram, game + 0x1b3db4u);
@@ -571,7 +580,7 @@ namespace tmb::twod
             if (on())
                 radar(rdram, ctx, runtime, hud, getRegU32(ctx, 6));
             {
-                const WorldDraws worldDraws(kWorldPoint); // its health bars over the cars
+                const WorldDraws worldDraws(kWorldPoint, getRegU32(ctx, 6)); // its health bars over the cars
                 BuildRadarStuff__3HudP6QwDatai_0x13eb40(rdram, ctx, runtime);
             }
             if (on())
@@ -696,7 +705,7 @@ namespace tmb::twod
             if (!on())
                 return;
             setWord(rdram, hud + 4u, 1u);
-            const WorldDraws worldDraws(kWorldVertices); // a line between two projected points
+            const WorldDraws worldDraws(kWorldVertices, word(rdram, gp + kGpCurView)); // a line between two projected points
             const uint32_t car = word(rdram, hud + 0x5e0u), target = word(rdram, car + 0x2438u);
             if (!car || !target)
                 return;

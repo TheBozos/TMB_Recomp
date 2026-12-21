@@ -233,13 +233,13 @@ TMB_ROUTINE(0x159aa0, "prisonShipUpdate__Fv", calls, none)
         call.leave(a2, count_4fb9c8);
         call.leave(t0, count_4fb9c8);
     }
-    if (static_cast<int64_t>(wide(v0Value3)) < 0)
-        goto waveUnsigned;
-    f[7] = call.reg(v0);
-    f[7] = bozo::ps2f::fromInt(f[7]);
-    f[3] = bozo::fmul(ctx, f[7], f[7]);
-    goto waves;
-waveUnsigned:
+    if (static_cast<int64_t>(wide(v0Value3)) >= 0)
+    {
+        f[7] = call.reg(v0);
+        f[7] = bozo::ps2f::fromInt(f[7]);
+        f[3] = bozo::fmul(ctx, f[7], f[7]);
+        goto waves;
+    }
     call.leave(v0, call.reg(v0) >> 1);
     f[7] = call.reg(v0);
     f[7] = bozo::ps2f::fromInt(f[7]);
@@ -280,14 +280,14 @@ waves:
     element<&GameData::portWave_24cd90>(call.reg(a0) + 0x4) = f[5];
     f[0] = 0;
     call.leave(v1, sdata->starbPartic);
-    if (bozo::fcond(ctx))
-        goto setSize;
-    f[0] = call.read<uint32_t>(0x4f8de0); // 9.76563e-05f
-    call.leave(at, 0x3e800000); // 0.25f
-    f[1] = 0x3e800000u;
-    f[0] = bozo::fmul(ctx, f[7], f[0]);
-    f[0] = bozo::fadd(ctx, f[0], f[1]);
-setSize:
+    if (!bozo::fcond(ctx))
+    {
+        f[0] = call.read<uint32_t>(0x4f8de0); // 9.76563e-05f
+        call.leave(at, 0x3e800000); // 0.25f
+        f[1] = 0x3e800000u;
+        f[0] = bozo::fmul(ctx, f[7], f[0]);
+        f[0] = bozo::fadd(ctx, f[0], f[1]);
+    }
     // type: a3 Fx
     // type: v1 Fx
     as<Fx>(call.reg(a3))->emitRate = f[0];
@@ -297,12 +297,12 @@ setSize:
         goto sound;
     call.leave64(v1, call.reg64(a2) & 0x1ffull);
     call.leave(v0, 0x1af);
-    if (static_cast<int64_t>(call.reg64(v1)) < 0)
-        goto angleUnsigned;
-    f[12] = call.reg(v1);
-    f[12] = bozo::ps2f::fromInt(f[12]);
-     goto angles;
-angleUnsigned:
+    if (static_cast<int64_t>(call.reg64(v1)) >= 0)
+    {
+        f[12] = call.reg(v1);
+        f[12] = bozo::ps2f::fromInt(f[12]);
+         goto angles;
+    }
     {
         const uint64_t v0Value4 = call.reg64(t0) & 0x1ull;
         const uint32_t v1Value = call.reg(v1) >> 1;
@@ -325,12 +325,12 @@ angles:
 remainder:
     call.leave64(a0, ctx->hi);
     f[12] = bozo::fmul(ctx, f[12], f[0]);
-    if (static_cast<int64_t>(call.reg64(a0)) < 0)
-        goto remainderUnsigned;
-    f[0] = call.reg(a0);
-    f[0] = bozo::ps2f::fromInt(f[0]);
-     goto sines;
-remainderUnsigned:
+    if (static_cast<int64_t>(call.reg64(a0)) >= 0)
+    {
+        f[0] = call.reg(a0);
+        f[0] = bozo::ps2f::fromInt(f[0]);
+         goto sines;
+    }
     {
         const uint32_t v1Value2 = call.reg(a0) >> 1;
         const uint64_t v0Value6 = call.reg64(a0) & 0x1ull;

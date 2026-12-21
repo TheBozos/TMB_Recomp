@@ -401,10 +401,10 @@ nextSlot:
     }
     call.leave(v0, element<&ShellInfo::storyMovie1State>(call.reg(v1)));
     call.write<uint32_t>(call.reg(v1) - 0x94, 0);
-    if (call.reg64(v0) != call.reg64(a1))
-        goto slotDone;
-    element<&ShellInfo::storyMovie1State>(call.reg(v1)) = 0;
-slotDone:
+    if (call.reg64(v0) == call.reg64(a1))
+    {
+        element<&ShellInfo::storyMovie1State>(call.reg(v1)) = 0;
+    }
     call.leave(a0, call.reg(a0) - 0x1);
 slotNext:
     call.leave(v1, call.reg(v1) + 4);
@@ -897,16 +897,17 @@ nextChunk:
     f[0] = bozo::ps2f::fromInt(f[0]);
     bozo::fcompare(ctx, bozo::ps2f::eq(f[20], f[0]));
     call.move(a0, s0);
-    if (!bozo::fcond(ctx))
-        goto afterParticleCreateFx1;
+    if (bozo::fcond(ctx))
     {
-        f[12] = 0x41c80000u;
-        f[13] = 0;
-        call.leave(at, 0x41c80000);
-        call.leave(a1, 0x3f);
-        call.leave(a2, 0);
+        {
+            f[12] = 0x41c80000u;
+            f[13] = 0;
+            call.leave(at, 0x41c80000);
+            call.leave(a1, 0x3f);
+            call.leave(a2, 0);
+        }
+        if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx1)) return;
     }
-    if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx1)) return;
 afterParticleCreateFx1:
     // type: s3 Freeway
     call.leave(s0, call.reg(s0) + 0x10);
@@ -944,15 +945,16 @@ afterAnimationGetCurrentFrame2:
     f[20] = f[0];
     bozo::fcompare(ctx, bozo::ps2f::le(f[1], f[20]));
     call.leave(v1, 0);
-    if (!bozo::fcond(ctx))
-        goto windowChecked;
-    f[0] = element<&GameConst::s_trainsStartEnd>(call.reg(s1) + 0x4);
-    f[0] = bozo::ps2f::fromInt(f[0]);
-    bozo::fcompare(ctx, bozo::ps2f::le(f[20], f[0]));
     if (bozo::fcond(ctx))
     {
-        call.leave(v1, 1);
-        goto windowChecked;
+        f[0] = element<&GameConst::s_trainsStartEnd>(call.reg(s1) + 0x4);
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        bozo::fcompare(ctx, bozo::ps2f::le(f[20], f[0]));
+        if (bozo::fcond(ctx))
+        {
+            call.leave(v1, 1);
+            goto windowChecked;
+        }
     }
 windowChecked:
     // type: s3 Freeway
@@ -1174,10 +1176,11 @@ afterParticleCreateFx3:
     f[0] = bozo::ps2f::fromInt(f[0]);
     bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[20]));
     call.leave(a0, self + 0x1e0);
-    if (!bozo::fcond(ctx))
-        goto afterPopCar2;
-    call.move(a1, s0);
-    if (call.callGuest(8, kPopCar, kAfterPopCar2)) return;
+    if (bozo::fcond(ctx))
+    {
+        call.move(a1, s0);
+        if (call.callGuest(8, kPopCar, kAfterPopCar2)) return;
+    }
 afterPopCar2:
     call.leave(s0, call.reg(s0) + 1);
 carDone:

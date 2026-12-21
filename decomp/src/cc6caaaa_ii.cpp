@@ -275,8 +275,7 @@ sent:
         call.leave(v0, globalPercentDone2);
         call.leave(v1, v1Value5);
     }
-    if (wide(v1Value5) != 0)
-        goto percent;
+    if (wide(v1Value5) == 0)
     {
         const uint32_t globalPercentDone4 = kMaxPercent;
         sdata->globalPercentDone = globalPercentDone4;

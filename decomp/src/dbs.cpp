@@ -381,23 +381,21 @@ nextPointer:
     {
         const bool c = call.reg64(a0) == 0;
         call.leave(a0, call.reg(a0) + call.reg(s3));
-        if (c)
-            goto pointerDone;
+        if (!c)
+        {
+            const uint64_t word = as<GsTexWord>(call.reg(a0))->word;
+            const uint64_t v0Value7 = word >> 37;
+            const uint64_t v0Value8 = v0Value7 & 0x3fffull;
+            const uint64_t v1Value3 = word & call.reg64(t0);
+            const uint64_t v0Value9 = v0Value8 + call.reg64(a3);
+            const uint64_t v0Value10 = v0Value9 & 0x3fffull;
+            const uint64_t v0Value11 = v0Value10 << 37;
+            const uint64_t word2 = v1Value3 | v0Value11;
+            as<GsTexWord>(call.reg(a0))->word = word2;
+            call.leave64(v0, v0Value11);
+            call.leave64(v1, word2);
+        }
     }
-    {
-        const uint64_t word = as<GsTexWord>(call.reg(a0))->word;
-        const uint64_t v0Value7 = word >> 37;
-        const uint64_t v0Value8 = v0Value7 & 0x3fffull;
-        const uint64_t v1Value3 = word & call.reg64(t0);
-        const uint64_t v0Value9 = v0Value8 + call.reg64(a3);
-        const uint64_t v0Value10 = v0Value9 & 0x3fffull;
-        const uint64_t v0Value11 = v0Value10 << 37;
-        const uint64_t word2 = v1Value3 | v0Value11;
-        as<GsTexWord>(call.reg(a0))->word = word2;
-        call.leave64(v0, v0Value11);
-        call.leave64(v1, word2);
-    }
-pointerDone:
     call.leave(a1, call.reg(a1) - 0x1);
     call.leave(a2, call.reg(a2) + 8);
     if (call.reg64(a1) != 0)
@@ -583,26 +581,26 @@ afterBaseName:
     {
         const bool c = wide(v1Value3) != 0x50ull;
         call.leave(v0, 0x41);
-        if (c)
-            goto checkCarA;
+        if (!c)
+        {
+            {
+                const uint64_t a0Value2 = 0x10000ull | 0x20ull;
+                call.leave64(a0, a0Value2);
+                call.leave(a1, 0x4fb770u);
+            }
+            goto carName;
+        }
     }
-    {
-        const uint64_t a0Value2 = 0x10000ull | 0x20ull;
-        call.leave64(a0, a0Value2);
-        call.leave(a1, 0x4fb770u);
-    }
-    goto carName;
-checkCarA:
     {
         const bool c = call.reg64(v1) == call.reg64(v0);
         call.leave(v0, 0x42);
-        if (c)
-            goto carA;
+        if (!c)
+        {
+            call.leave(a0, 0x4f0000);
+            if (call.reg64(v1) != call.reg64(v0))
+                goto badName;
+        }
     }
-    call.leave(a0, 0x4f0000);
-    if (call.reg64(v1) != call.reg64(v0))
-        goto badName;
-carA:
     {
         const uint64_t a0Value3 = 0x10000ull | 0x20ull;
         call.leave64(a0, a0Value3);
@@ -661,11 +659,12 @@ nextNameByte:
     if (call.callGuest(8, kReadFile1c21d0, kAfterRead)) return;
 afterRead:
     call.leave(a0, 0x4f0000);
-    if (static_cast<int64_t>(call.reg64(v0)) >= 0)
-        goto afterReportRead;
-    call.move(a1, s0);
-    call.leave(a0, call.reg(a0) + 0x2038);
-    if (call.callGuest(8, kPrintf21d1c8, kAfterReportRead)) return;
+    if (static_cast<int64_t>(call.reg64(v0)) < 0)
+    {
+        call.move(a1, s0);
+        call.leave(a0, call.reg(a0) + 0x2038);
+        if (call.callGuest(8, kPrintf21d1c8, kAfterReportRead)) return;
+    }
 afterReportRead:
     call.move(a0, s6);
     if (call.callGuest(8, kGetNgpAddr, kAfterGetNgpAddr2)) return;
@@ -864,18 +863,19 @@ checkResource:
         call.leave64(v1, v1Value19);
         call.leave(a0, 0x1b00000);
     }
-    if (v1Value19 == 0x1b00000ull)
-        goto resource;
+    if (v1Value19 != 0x1b00000ull)
     {
-        const bool c = call.reg64(v1) == call.reg64(v0);
-        call.leave(v0, 0x2400000);
-        if (c)
-            goto resource;
-    }
-    if (call.reg64(v1) != call.reg64(v0))
-    {
-        call.leave(s4, call.reg(s4) + 1);
-        goto checkEnd;
+        {
+            const bool c = call.reg64(v1) == call.reg64(v0);
+            call.leave(v0, 0x2400000);
+            if (c)
+                goto resource;
+        }
+        if (call.reg64(v1) != call.reg64(v0))
+        {
+            call.leave(s4, call.reg(s4) + 1);
+            goto checkEnd;
+        }
     }
 resource:
     call.leave(a0, call.reg(s6) - 0x1);
@@ -1217,43 +1217,43 @@ opcode0:
         goto setFlag;
     call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(s2))->chanOffsetY))));
     call.leave(v1, as<animtransform>(call.reg(s2))->translationXHalf2);
-    if (static_cast<int64_t>(call.reg64(v0)) >= 0)
-        goto checkSlots;
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(s2))->chanColorR))));
-    {
-        const bool c = static_cast<int64_t>(call.reg64(v0)) >= 0;
-        call.leave(v0, call.reg(a0) << 16);
-        if (c)
-            goto checkFirstSlot;
-    }
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(s2))->chanColorG))));
-    {
-        const bool c = static_cast<int64_t>(call.reg64(v0)) >= 0;
-        call.leave(v0, call.reg(a0) << 16);
-        if (c)
-            goto checkFirstSlot;
-    }
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(s2))->chanColorB))));
-    {
-        const bool c = static_cast<int64_t>(call.reg64(v0)) >= 0;
-        call.leave(v0, call.reg(a0) << 16);
-        if (c)
-            goto checkFirstSlot;
-    }
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(s2))->chanColorA))));
-    {
-        const bool c = static_cast<int64_t>(call.reg64(v0)) >= 0;
-        call.leave(v0, call.reg(a0) << 16);
-        if (c)
-            goto checkFirstSlot;
-    }
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(s2))->matrixIndex))));
     if (static_cast<int64_t>(call.reg64(v0)) < 0)
     {
-        call.leave64(v0, as<hierobject>(call.reg(s2))->word);
-        goto visitCharacter;
+        call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(s2))->chanColorR))));
+        {
+            const bool c = static_cast<int64_t>(call.reg64(v0)) >= 0;
+            call.leave(v0, call.reg(a0) << 16);
+            if (c)
+                goto checkFirstSlot;
+        }
+        call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(s2))->chanColorG))));
+        {
+            const bool c = static_cast<int64_t>(call.reg64(v0)) >= 0;
+            call.leave(v0, call.reg(a0) << 16);
+            if (c)
+                goto checkFirstSlot;
+        }
+        call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(s2))->chanColorB))));
+        {
+            const bool c = static_cast<int64_t>(call.reg64(v0)) >= 0;
+            call.leave(v0, call.reg(a0) << 16);
+            if (c)
+                goto checkFirstSlot;
+        }
+        call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(s2))->chanColorA))));
+        {
+            const bool c = static_cast<int64_t>(call.reg64(v0)) >= 0;
+            call.leave(v0, call.reg(a0) << 16);
+            if (c)
+                goto checkFirstSlot;
+        }
+        call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(s2))->matrixIndex))));
+        if (static_cast<int64_t>(call.reg64(v0)) < 0)
+        {
+            call.leave64(v0, as<hierobject>(call.reg(s2))->word);
+            goto visitCharacter;
+        }
     }
-checkSlots:
     call.leave(v0, call.reg(a0) << 16);
 checkFirstSlot:
     if (static_cast<int64_t>(call.reg64(v0)) >= 0)
@@ -1351,17 +1351,17 @@ opcode1:
         call.leave64(v0, v0Value11);
         call.leave(v1, 0xffffffc0u);
     }
-    if (v0Value11 == 0)
-        goto group;
+    if (v0Value11 != 0)
     {
-        const uint32_t word3 = as<hiergroup>(call.reg(s2))->word;
-        const uint64_t v0Value12 = wide(word3) & call.reg64(v1);
-        const uint64_t word11 = v0Value12 | 0x9ull;
-        as<hiergroup>(call.reg(s2))->word = static_cast<uint32_t>(word11);
-        call.leave64(v0, word11);
+        {
+            const uint32_t word3 = as<hiergroup>(call.reg(s2))->word;
+            const uint64_t v0Value12 = wide(word3) & call.reg64(v1);
+            const uint64_t word11 = v0Value12 | 0x9ull;
+            as<hiergroup>(call.reg(s2))->word = static_cast<uint32_t>(word11);
+            call.leave64(v0, word11);
+        }
+        goto afterParticleLensFlareAddToDeBounceList;
     }
-    goto afterParticleLensFlareAddToDeBounceList;
-group:
     call.leave(v0, as<animtransform>(call.reg(s2))->boundsHalf);
     call.leave(a1, as<DbsTraverseFrame>(call.sp())->nodeOut);
     if (call.reg64(v0) == 0)
@@ -1374,13 +1374,14 @@ group:
         call.leave(v1, 0xfffc0000u);
         call.leave64(a0, s2Value3);
     }
-    if (v0Value14 == 0)
-        goto afterVisit2;
-    call.move(a1, sp);
+    if (v0Value14 != 0)
     {
-        const uint32_t target = call.reg(s5);
-        call.move(a2, s4);
-        if (call.callGuest(8, target, kAfterVisit2)) return;
+        call.move(a1, sp);
+        {
+            const uint32_t target = call.reg(s5);
+            call.move(a2, s4);
+            if (call.callGuest(8, target, kAfterVisit2)) return;
+        }
     }
 afterVisit2:
     {
@@ -1413,13 +1414,14 @@ opcode2:
         call.leave(v1, 0xfffc0000u);
         call.leave64(a0, s2Value4);
     }
-    if (v0Value15 == 0)
-        goto afterVisit3;
-    call.move(a1, sp);
+    if (v0Value15 != 0)
     {
-        const uint32_t target = call.reg(s5);
-        call.move(a2, s4);
-        if (call.callGuest(8, target, kAfterVisit3)) return;
+        call.move(a1, sp);
+        {
+            const uint32_t target = call.reg(s5);
+            call.move(a2, s4);
+            if (call.callGuest(8, target, kAfterVisit3)) return;
+        }
     }
 afterVisit3:
     {
@@ -1493,13 +1495,14 @@ opcode3:
         call.leave(v1, 0xfffc0000u);
         call.leave64(a0, s2Value5);
     }
-    if (v0Value17 == 0)
-        goto afterVisit4;
-    call.move(a1, sp);
+    if (v0Value17 != 0)
     {
-        const uint32_t target = call.reg(s5);
-        call.move(a2, s4);
-        if (call.callGuest(8, target, kAfterVisit4)) return;
+        call.move(a1, sp);
+        {
+            const uint32_t target = call.reg(s5);
+            call.move(a2, s4);
+            if (call.callGuest(8, target, kAfterVisit4)) return;
+        }
     }
 afterVisit4:
     {
@@ -1556,13 +1559,14 @@ afterMathfMulMatrixTP3x31:
         call.leave64(v1, v1Value11);
         call.leave64(a0, s2Value6);
     }
-    if (v0Value18 == 0)
-        goto afterVisit5;
-    call.move(a1, sp);
+    if (v0Value18 != 0)
     {
-        const uint32_t target = call.reg(s5);
-        call.move(a2, s4);
-        if (call.callGuest(8, target, kAfterVisit5)) return;
+        call.move(a1, sp);
+        {
+            const uint32_t target = call.reg(s5);
+            call.move(a2, s4);
+            if (call.callGuest(8, target, kAfterVisit5)) return;
+        }
     }
 afterVisit5:
     {
@@ -1599,8 +1603,7 @@ opcode17:
     }
     if (wide(context) == 0)
         call.leave64(a0, 0);
-    if (static_cast<int64_t>(angleChannel0) < 0)
-        goto channel1;
+    if (static_cast<int64_t>(angleChannel0) >= 0)
     {
         const uint32_t channelValues = as<animCharInstance>(call.reg(a0) - 0x4)->channelValues;
         const uint32_t v1Value13 = call.reg(v1) << 2;
@@ -1609,83 +1612,72 @@ opcode17:
         as<animtransform>(call.reg(s2))->angle0 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         call.leave(v0, channelValues);
     }
-channel1:
     call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s2))->angleChannel1))));
     {
         const bool c = static_cast<int64_t>(call.reg64(v1)) < 0;
         call.leave(v1, call.reg(v1) << 2);
-        if (c)
-            goto channel2;
+        if (!c)
+        {
+            const uint32_t channelValues2 = as<animCharInstance>(call.reg(a0) - 0x4)->channelValues;
+            const uint32_t animchannel3 = call.reg(v1) + channelValues2;
+            f[0] = std::bit_cast<uint32_t>(as<animchannel>(animchannel3)->value);
+            as<animtransform>(call.reg(s2))->angle1 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+            call.leave(v0, channelValues2);
+        }
     }
-    {
-        const uint32_t channelValues2 = as<animCharInstance>(call.reg(a0) - 0x4)->channelValues;
-        const uint32_t animchannel3 = call.reg(v1) + channelValues2;
-        f[0] = std::bit_cast<uint32_t>(as<animchannel>(animchannel3)->value);
-        as<animtransform>(call.reg(s2))->angle1 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-        call.leave(v0, channelValues2);
-    }
-channel2:
     call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s2))->angleChannel2))));
     {
         const bool c = static_cast<int64_t>(call.reg64(v1)) < 0;
         call.leave(v1, call.reg(v1) << 2);
-        if (c)
-            goto channel3;
+        if (!c)
+        {
+            const uint32_t channelValues3 = as<animCharInstance>(call.reg(a0) - 0x4)->channelValues;
+            const uint32_t animchannel4 = call.reg(v1) + channelValues3;
+            f[0] = std::bit_cast<uint32_t>(as<animchannel>(animchannel4)->value);
+            as<animtransform>(call.reg(s2))->angle2 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+            call.leave(v0, channelValues3);
+        }
     }
-    {
-        const uint32_t channelValues3 = as<animCharInstance>(call.reg(a0) - 0x4)->channelValues;
-        const uint32_t animchannel4 = call.reg(v1) + channelValues3;
-        f[0] = std::bit_cast<uint32_t>(as<animchannel>(animchannel4)->value);
-        as<animtransform>(call.reg(s2))->angle2 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-        call.leave(v0, channelValues3);
-    }
-channel3:
     call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s2))->moveChannel0))));
     {
         const bool c = static_cast<int64_t>(call.reg64(v1)) < 0;
         call.leave(v1, call.reg(v1) << 2);
-        if (c)
-            goto channel4;
+        if (!c)
+        {
+            const uint32_t channelValues4 = as<animCharInstance>(call.reg(a0) - 0x4)->channelValues;
+            const uint32_t animchannel5 = call.reg(v1) + channelValues4;
+            f[0] = std::bit_cast<uint32_t>(as<animchannel>(animchannel5)->value);
+            as<animtransform>(call.reg(s2))->translationX = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+            call.leave(v0, channelValues4);
+        }
     }
-    {
-        const uint32_t channelValues4 = as<animCharInstance>(call.reg(a0) - 0x4)->channelValues;
-        const uint32_t animchannel5 = call.reg(v1) + channelValues4;
-        f[0] = std::bit_cast<uint32_t>(as<animchannel>(animchannel5)->value);
-        as<animtransform>(call.reg(s2))->translationX = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-        call.leave(v0, channelValues4);
-    }
-channel4:
     call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s2))->moveChannel1))));
     {
         const bool c = static_cast<int64_t>(call.reg64(v1)) < 0;
         call.leave(v1, call.reg(v1) << 2);
-        if (c)
-            goto channel5;
+        if (!c)
+        {
+            const uint32_t channelValues5 = as<animCharInstance>(call.reg(a0) - 0x4)->channelValues;
+            const uint32_t animchannel6 = call.reg(v1) + channelValues5;
+            f[0] = std::bit_cast<uint32_t>(as<animchannel>(animchannel6)->value);
+            as<animtransform>(call.reg(s2))->translationY = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+            call.leave(v0, channelValues5);
+        }
     }
-    {
-        const uint32_t channelValues5 = as<animCharInstance>(call.reg(a0) - 0x4)->channelValues;
-        const uint32_t animchannel6 = call.reg(v1) + channelValues5;
-        f[0] = std::bit_cast<uint32_t>(as<animchannel>(animchannel6)->value);
-        as<animtransform>(call.reg(s2))->translationY = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-        call.leave(v0, channelValues5);
-    }
-channel5:
     call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s2))->moveChannel2))));
     {
         const bool c = static_cast<int64_t>(call.reg64(v1)) < 0;
         call.leave(v1, call.reg(v1) << 2);
-        if (c)
-            goto animMatrix;
+        if (!c)
+        {
+            const uint32_t channelValues6 = as<animCharInstance>(call.reg(a0) - 0x4)->channelValues;
+            const uint32_t animchannel7 = call.reg(v1) + channelValues6;
+            f[0] = std::bit_cast<uint32_t>(as<animchannel>(animchannel7)->value);
+            as<animtransform>(call.reg(s2))->translationZ = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+            call.leave(v0, channelValues6);
+            call.leave(v1, animchannel7);
+        }
     }
-    {
-        const uint32_t channelValues6 = as<animCharInstance>(call.reg(a0) - 0x4)->channelValues;
-        const uint32_t animchannel7 = call.reg(v1) + channelValues6;
-        f[0] = std::bit_cast<uint32_t>(as<animchannel>(animchannel7)->value);
-        as<animtransform>(call.reg(s2))->translationZ = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-        call.leave(v0, channelValues6);
-        call.leave(v1, animchannel7);
-    }
-animMatrix:
     f[1] = std::bit_cast<uint32_t>(as<animtransform>(call.reg(s2))->angle0);
     call.move(a0, s3);
     call.leave(a1, as<DbsTraverseFrame>(call.sp())->anglesPtr);
@@ -1780,13 +1772,14 @@ afterMathfMulMatrixTP3x32:
         call.leave64(v1, v1Value21);
         call.leave64(a0, s2Value7);
     }
-    if (v0Value20 == 0)
-        goto afterVisit6;
-    call.move(a1, sp);
+    if (v0Value20 != 0)
     {
-        const uint32_t target = call.reg(s5);
-        call.move(a2, s4);
-        if (call.callGuest(8, target, kAfterVisit6)) return;
+        call.move(a1, sp);
+        {
+            const uint32_t target = call.reg(s5);
+            call.move(a2, s4);
+            if (call.callGuest(8, target, kAfterVisit6)) return;
+        }
     }
 afterVisit6:
     {
@@ -1815,13 +1808,14 @@ opcode6:
         call.leave(v1, 0xfffc0000u);
         call.leave64(a0, s2Value8);
     }
-    if (v0Value21 == 0)
-        goto afterVisit7;
-    call.move(a1, sp);
+    if (v0Value21 != 0)
     {
-        const uint32_t target = call.reg(s5);
-        call.move(a2, s4);
-        if (call.callGuest(8, target, kAfterVisit7)) return;
+        call.move(a1, sp);
+        {
+            const uint32_t target = call.reg(s5);
+            call.move(a2, s4);
+            if (call.callGuest(8, target, kAfterVisit7)) return;
+        }
     }
 afterVisit7:
     {
@@ -2104,13 +2098,14 @@ afterMathfMulMatrix3x3:
         call.leave64(v1, v1Value27);
         call.leave64(a0, s2Value11);
     }
-    if (v0Value29 == 0)
-        goto afterVisit10;
-    call.move(a1, sp);
+    if (v0Value29 != 0)
     {
-        const uint32_t target = call.reg(s5);
-        call.move(a2, s4);
-        if (call.callGuest(8, target, kAfterVisit10)) return;
+        call.move(a1, sp);
+        {
+            const uint32_t target = call.reg(s5);
+            call.move(a2, s4);
+            if (call.callGuest(8, target, kAfterVisit10)) return;
+        }
     }
 afterVisit10:
     {

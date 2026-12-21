@@ -72,10 +72,11 @@ TMB_ROUTINE(0x1fef78, "zipCrc32__FUlPCUcl", calls, none)
     }
     call.move(t5, a1);
     call.move(t6, a2);
-    if (call.reg64(t5) != 0)
-        goto haveBuf;
-    call.leave(v0, 0);
-    return;
+    if (call.reg64(t5) == 0)
+    {
+        call.leave(v0, 0);
+        return;
+    }
 haveBuf:
     {
         const uint64_t v1Value = 0xffffffffffff0000ull >> 32;
@@ -940,11 +941,12 @@ resume1ff5e0:
 loop1ff620:
     call.leave(v0, call.reg64(s1) < call.reg64(s5));
     call.leave(a2, sdata->outFileBuf);
-    if (call.reg64(v0) != 0)
-        goto resume1ff638;
-    call.leave(v0, call.reg(a2) + call.reg(fp));
-    sdata->outFileWindow = call.reg(v0);
-    goto resume1ff63c;
+    if (call.reg64(v0) == 0)
+    {
+        call.leave(v0, call.reg(a2) + call.reg(fp));
+        sdata->outFileWindow = call.reg(v0);
+        goto resume1ff63c;
+    }
 resume1ff638:
     sdata->outFileWindow = call.reg(a2);
 resume1ff63c:
@@ -1284,10 +1286,11 @@ TMB_ROUTINE(0x1ff768, "zipBuildHuffmanTable__FPCUiUiUiPCUsT3PP4huftPi", calls, n
         call.leave(v1, 0x10);
         call.leave64(s1, a0Value);
     }
-    if (wide(v0Value2) != 0)
-        goto resume1ff7cc;
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x400));
-    as<ZipBuildHuffmanTableFrame>(call.sp())->maxTableBits = call.reg(a0);
+    if (wide(v0Value2) == 0)
+    {
+        call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x400));
+        as<ZipBuildHuffmanTableFrame>(call.sp())->maxTableBits = call.reg(a0);
+    }
 resume1ff7cc:
     call.leave(s5, 0);
     call.move(v1, sp);
@@ -1418,10 +1421,11 @@ resume1ff8a4:
 resume1ff8ac:
     call.leave(s7, as<ZipBuildHuffmanTableFrame>(call.sp())->bitsOut);
     // type: s7 IntCell
-    if (call.reg64(v0) == 0)
-        goto resume1ff8bc;
-    call.move(a3, t1);
-    as<IntCell>(call.reg(s7))->value = call.reg(t1);
+    if (call.reg64(v0) != 0)
+    {
+        call.move(a3, t1);
+        as<IntCell>(call.reg(s7))->value = call.reg(t1);
+    }
 resume1ff8bc:
     call.leave(s5, 0x10);
     if (call.reg64(a2) != 0)
@@ -1430,14 +1434,15 @@ resume1ff8bc:
     call.leave(s5, call.reg(s5) - 0x1);
 loop1ff8d0:
     call.leave(v1, call.reg(v1) - 0x4);
-    if (call.reg64(s5) == 0)
-        goto resume1ff8e4;
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
-    if (call.reg64(v0) == 0)
+    if (call.reg64(s5) != 0)
     {
-        call.leave(s5, call.reg(s5) - 0x1);
-        if (call.checkpoint(32, kLoop1ff8d0)) return;
-        goto loop1ff8d0;
+        call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+        if (call.reg64(v0) == 0)
+        {
+            call.leave(s5, call.reg(s5) - 0x1);
+            if (call.checkpoint(32, kLoop1ff8d0)) return;
+            goto loop1ff8d0;
+        }
     }
 resume1ff8e4:
     {
@@ -1449,10 +1454,11 @@ resume1ff8e4:
         const bool c = wide(v0Value8) == 0;
         call.leave(v0, as<ZipBuildHuffmanTableFrame>(call.sp())->bitsOut);
         // type: v0 IntCell
-        if (c)
-            goto resume1ff8f8;
+        if (!c)
+        {
+            as<IntCell>(call.reg(v0))->value = call.reg(t5);
+        }
     }
-    as<IntCell>(call.reg(v0))->value = call.reg(t5);
 resume1ff8f8:
     {
         v1Value5 = call.reg64(s0) < call.reg64(t5);
@@ -1614,8 +1620,7 @@ loop1ffa00:
     call.leave(s0, as<IntCell>(call.reg(s4))->value);
 loop1ffa38:
     call.leave(s4, call.reg(s4) + 4);
-    if (call.reg64(s0) == 0)
-        goto resume1ffa64;
+    if (call.reg64(s0) != 0)
     {
         const uint32_t v0Value15 = call.reg(s0) << 2;
         const uint32_t v0Value16 = call.reg(t2) + v0Value15;
@@ -1800,11 +1805,12 @@ resume1ffbb0:
         call.leave(v0, v0Value30);
         call.leave(v1, v1Value15);
     }
-    if (wide(v0Value30) == 0)
-        goto resume1ffbc8;
-    call.leave(v0, call.reg(a1) - call.reg(s3));
-    if (call.reg64(v1) != 0)
-        call.leave64(s0, call.reg64(v0));
+    if (wide(v0Value30) != 0)
+    {
+        call.leave(v0, call.reg(a1) - call.reg(s3));
+        if (call.reg64(v1) != 0)
+            call.leave64(s0, call.reg64(v0));
+    }
 resume1ffbc8:
     {
         call.write<uint32_t>(call.reg(s2), call.reg(s0));
@@ -1867,40 +1873,41 @@ resume1ffc54:
         call.leave(a2, a2Value8);
         call.leave(t0, value2);
     }
-    if (call.reg64(fp) == 0)
-        goto resume1ffcdc;
+    if (call.reg64(fp) != 0)
     {
-        const uint32_t v0Value32 = call.reg(t7) + call.reg(s1);
-        const uint32_t entryExtra2 = call.reg(s0) + 0x10;
-        call.write<uint32_t>(v0Value32, call.reg(s5));
-        const uint32_t a0Value7 = call.reg(s6) << (call.reg(s3) & 31u);
-        const uint32_t v0Value33 = call.reg(fp) - 0x1;
-        const uint32_t a0Value8 = a0Value7 - 0x1;
-        const uint32_t entryBits = call.read<uint8_t>((call.reg(s2) - 0x4));
-        const uint32_t v0Value34 = v0Value33 << 2;
-        as<ZipBuildHuffmanTableFrame>(call.sp())->entryExtra = entryExtra2;
-        const uint32_t v0Value35 = call.reg(a2) + v0Value34;
-        as<ZipBuildHuffmanTableFrame>(call.sp())->entryBits = entryBits;
-        const uint64_t a0Value9 = call.reg64(s5) & wide(a0Value8);
-        as<ZipBuildHuffmanTableFrame>(call.sp())->entryLink = call.reg(t0);
-        const uint32_t v1Value18 = call.read<uint32_t>(call.reg(s2) - 0x4);
-        const uint32_t a1Value8 = call.read<uint32_t>(v0Value35);
-        const uint32_t v1Value19 = call.reg(s3) - v1Value18;
-        const uint32_t s0Value8 = static_cast<uint32_t>(a0Value9) >> (v1Value19 & 31u);
-        const uint32_t v0Value36 = s0Value8 << 3;
-        const uint32_t v0Value37 = v0Value36 + a1Value8;
-        call.leave(v0, v0Value37);
-        call.leave(v1, v1Value19);
-        call.leave64(a0, a0Value9);
-        call.leave(a1, a1Value8);
-        call.leave(s0, s0Value8);
-    }
-    {
-        const uint64_t a0Value12 = tmb::decomp::lifted::ldl(call, (call.sp() + offsetof(ZipBuildHuffmanTableFrame, entrySdlEnd)), call.reg64(a0));
-        const uint64_t a0Value13 = tmb::decomp::lifted::ldr(call, (call.sp() + offsetof(ZipBuildHuffmanTableFrame, entryExtra)), a0Value12);
-        tmb::decomp::lifted::sdl(call, (call.reg(v0) + 7), a0Value13);
-        tmb::decomp::lifted::sdr(call, call.reg(v0), a0Value13);
-        call.leave64(a0, a0Value13);
+        {
+            const uint32_t v0Value32 = call.reg(t7) + call.reg(s1);
+            const uint32_t entryExtra2 = call.reg(s0) + 0x10;
+            call.write<uint32_t>(v0Value32, call.reg(s5));
+            const uint32_t a0Value7 = call.reg(s6) << (call.reg(s3) & 31u);
+            const uint32_t v0Value33 = call.reg(fp) - 0x1;
+            const uint32_t a0Value8 = a0Value7 - 0x1;
+            const uint32_t entryBits = call.read<uint8_t>((call.reg(s2) - 0x4));
+            const uint32_t v0Value34 = v0Value33 << 2;
+            as<ZipBuildHuffmanTableFrame>(call.sp())->entryExtra = entryExtra2;
+            const uint32_t v0Value35 = call.reg(a2) + v0Value34;
+            as<ZipBuildHuffmanTableFrame>(call.sp())->entryBits = entryBits;
+            const uint64_t a0Value9 = call.reg64(s5) & wide(a0Value8);
+            as<ZipBuildHuffmanTableFrame>(call.sp())->entryLink = call.reg(t0);
+            const uint32_t v1Value18 = call.read<uint32_t>(call.reg(s2) - 0x4);
+            const uint32_t a1Value8 = call.read<uint32_t>(v0Value35);
+            const uint32_t v1Value19 = call.reg(s3) - v1Value18;
+            const uint32_t s0Value8 = static_cast<uint32_t>(a0Value9) >> (v1Value19 & 31u);
+            const uint32_t v0Value36 = s0Value8 << 3;
+            const uint32_t v0Value37 = v0Value36 + a1Value8;
+            call.leave(v0, v0Value37);
+            call.leave(v1, v1Value19);
+            call.leave64(a0, a0Value9);
+            call.leave(a1, a1Value8);
+            call.leave(s0, s0Value8);
+        }
+        {
+            const uint64_t a0Value12 = tmb::decomp::lifted::ldl(call, (call.sp() + offsetof(ZipBuildHuffmanTableFrame, entrySdlEnd)), call.reg64(a0));
+            const uint64_t a0Value13 = tmb::decomp::lifted::ldr(call, (call.sp() + offsetof(ZipBuildHuffmanTableFrame, entryExtra)), a0Value12);
+            tmb::decomp::lifted::sdl(call, (call.reg(v0) + 7), a0Value13);
+            tmb::decomp::lifted::sdr(call, call.reg(v0), a0Value13);
+            call.leave64(a0, a0Value13);
+        }
     }
 resume1ffcdc:
     {
@@ -1923,11 +1930,12 @@ resume1ffcf8:
 resume1ffd00:
     call.leave(v0, call.reg64(s4) < call.reg64(v1));
     as<ZipBuildHuffmanTableFrame>(call.sp())->entryBits = call.reg(a3);
-    if (call.reg64(v0) != 0)
-        goto resume1ffd18;
-    call.leave(v0, 0x63);
-    as<ZipBuildHuffmanTableFrame>(call.sp())->entryExtra = 0x63u;
-    goto resume1ffd88;
+    if (call.reg64(v0) == 0)
+    {
+        call.leave(v0, 0x63);
+        as<ZipBuildHuffmanTableFrame>(call.sp())->entryExtra = 0x63u;
+        goto resume1ffd88;
+    }
 resume1ffd18:
     {
         v1Value20 = call.read<uint32_t>(call.reg(s4));
@@ -1943,9 +1951,10 @@ resume1ffd18:
             goto resume1ffd4c;
     }
     call.leave(v1, 0xf);
-    if (call.reg64(v0) == 0)
-        goto resume1ffd38;
-    call.leave(v1, 0x10);
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(v1, 0x10);
+    }
 resume1ffd38:
     {
         as<ZipBuildHuffmanTableFrame>(call.sp())->entryExtra = call.reg(v1);
@@ -2125,8 +2134,7 @@ resume1ffea0:
         call.leave(v1, 0);
         call.leave(a0, intCell5);
     }
-    if (call.reg64(t4) == 0)
-        goto resume1ffec0;
+    if (call.reg64(t4) != 0)
     {
         const uint64_t v0Value63 = call.reg64(t5) ^ 0x1ull;
         const uint32_t v1Value26 = 0 < v0Value63;
@@ -2527,10 +2535,11 @@ resume20017c:
 afterZipBuildHuffmanTable1:
     call.move(s0, v0);
     call.leave(a0, 5);
-    if (call.reg64(s0) == 0)
-        goto resume2001c0;
-    sdata->G_fixedTlen = 0;
-    goto afterZipInflateCodes;
+    if (call.reg64(s0) != 0)
+    {
+        sdata->G_fixedTlen = 0;
+        goto afterZipInflateCodes;
+    }
 resume2001c0:
     call.move(v1, sp);
 loop2001c8:
@@ -3131,21 +3140,22 @@ resume200580:
     {
         const bool c = wide(v0Value32) == 0;
         call.leave(v0, 0x10);
-        if (c)
-            goto resume2005d0;
+        if (!c)
+        {
+            {
+                const uint64_t a2Value2 = call.reg64(a2);
+                const uint32_t s2Value = call.reg(s2) + 1;
+                call.write<uint32_t>(call.reg(s3), static_cast<uint32_t>(a2Value2));
+                const uint32_t s4Value4 = wide(s2Value) < call.reg64(s5);
+                const uint32_t s3Value3 = call.reg(s3) + 4;
+                call.leave(s2, s2Value);
+                call.leave(s3, s3Value3);
+                call.leave(s4, s4Value4);
+                call.leave64(s6, a2Value2);
+            }
+            goto resume2007a4;
+        }
     }
-    {
-        const uint64_t a2Value2 = call.reg64(a2);
-        const uint32_t s2Value = call.reg(s2) + 1;
-        call.write<uint32_t>(call.reg(s3), static_cast<uint32_t>(a2Value2));
-        const uint32_t s4Value4 = wide(s2Value) < call.reg64(s5);
-        const uint32_t s3Value3 = call.reg(s3) + 4;
-        call.leave(s2, s2Value);
-        call.leave(s3, s3Value3);
-        call.leave(s4, s4Value4);
-        call.leave64(s6, a2Value2);
-    }
-    goto resume2007a4;
 resume2005d0:
     {
         const bool c = call.reg64(a2) != call.reg64(v0);
@@ -3433,12 +3443,13 @@ resume200824:
 afterZipBuildHuffmanTable3:
     call.leave(a3, as<ZipInflateBlockDynamicFrame>(call.sp())->bd);
     call.move(s2, v0);
-    if (call.reg64(a3) != 0)
-        goto resume20086c;
-    call.leave(v1, call.reg64(fp) < 0x102ull);
-    call.move(s2, s3);
-    if (call.reg64(v1) != 0)
-        call.leave64(s2, call.reg64(v0));
+    if (call.reg64(a3) == 0)
+    {
+        call.leave(v1, call.reg64(fp) < 0x102ull);
+        call.move(s2, s3);
+        if (call.reg64(v1) != 0)
+            call.leave64(s2, call.reg64(v0));
+    }
 resume20086c:
     call.leave(a0, as<ZipInflateBlockDynamicFrame>(call.sp())->tl);
     if (call.reg64(s2) == 0)

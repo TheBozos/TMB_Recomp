@@ -334,8 +334,7 @@ checkWeight:
         goto checkChannel2;
     }
     call.leave(v1, call.reg(v1) << 2);
-    if (call.reg64(s3) == 0)
-        goto channel1;
+    if (call.reg64(s3) != 0)
     {
         const uint32_t values = as<animationOutputBlock>(call.reg(s3))->values;
         const uint32_t animChannelArray3 = call.reg(v1) + values;
@@ -344,7 +343,6 @@ checkWeight:
         as<animtransform>(call.reg(s1))->angle0 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         call.leave(v0, values);
     }
-channel1:
     call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->angleChannel1))));
 checkChannel2:
     if (static_cast<int64_t>(call.reg64(v1)) < 0)
@@ -353,8 +351,7 @@ checkChannel2:
         goto checkChannel3;
     }
     call.leave(v1, call.reg(v1) << 2);
-    if (call.reg64(s3) == 0)
-        goto channel2;
+    if (call.reg64(s3) != 0)
     {
         const uint32_t values2 = as<animationOutputBlock>(call.reg(s3))->values;
         const uint32_t animChannelArray4 = call.reg(v1) + values2;
@@ -363,7 +360,6 @@ checkChannel2:
         as<animtransform>(call.reg(s1))->angle1 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         call.leave(v0, values2);
     }
-channel2:
     call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->angleChannel2))));
 checkChannel3:
     if (static_cast<int64_t>(call.reg64(v1)) < 0)
@@ -372,8 +368,7 @@ checkChannel3:
         goto checkChannel4;
     }
     call.leave(v1, call.reg(v1) << 2);
-    if (call.reg64(s3) == 0)
-        goto channel3;
+    if (call.reg64(s3) != 0)
     {
         const uint32_t values3 = as<animationOutputBlock>(call.reg(s3))->values;
         const uint32_t animChannelArray5 = call.reg(v1) + values3;
@@ -382,7 +377,6 @@ checkChannel3:
         as<animtransform>(call.reg(s1))->angle2 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         call.leave(v0, values3);
     }
-channel3:
     call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->moveChannel0))));
 checkChannel4:
     if (static_cast<int64_t>(call.reg64(v1)) < 0)
@@ -391,8 +385,7 @@ checkChannel4:
         goto checkChannel5;
     }
     call.leave(v1, call.reg(v1) << 2);
-    if (call.reg64(s3) == 0)
-        goto channel4;
+    if (call.reg64(s3) != 0)
     {
         const uint32_t values4 = as<animationOutputBlock>(call.reg(s3))->values;
         const uint32_t animChannelArray6 = call.reg(v1) + values4;
@@ -401,7 +394,6 @@ checkChannel4:
         as<animtransform>(call.reg(s1))->translationX = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         call.leave(v0, values4);
     }
-channel4:
     call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->moveChannel1))));
 checkChannel5:
     if (static_cast<int64_t>(call.reg64(v1)) < 0)
@@ -410,8 +402,7 @@ checkChannel5:
         goto checkChannel6;
     }
     call.leave(v1, call.reg(v1) << 2);
-    if (call.reg64(s3) == 0)
-        goto channel5;
+    if (call.reg64(s3) != 0)
     {
         const uint32_t values5 = as<animationOutputBlock>(call.reg(s3))->values;
         const uint32_t animChannelArray7 = call.reg(v1) + values5;
@@ -420,7 +411,6 @@ checkChannel5:
         as<animtransform>(call.reg(s1))->translationY = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         call.leave(v0, values5);
     }
-channel5:
     call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->moveChannel2))));
 checkChannel6:
     if (static_cast<int64_t>(call.reg64(v1)) < 0)
@@ -429,8 +419,7 @@ checkChannel6:
         goto rotate;
     }
     call.leave(v1, call.reg(v1) << 2);
-    if (call.reg64(s3) == 0)
-        goto channel6;
+    if (call.reg64(s3) != 0)
     {
         const uint32_t values6 = as<animationOutputBlock>(call.reg(s3))->values;
         const uint32_t animChannelArray8 = call.reg(v1) + values6;
@@ -440,7 +429,6 @@ checkChannel6:
         call.leave(v0, values6);
         call.leave(v1, animChannelArray8);
     }
-channel6:
     f[1] = std::bit_cast<uint32_t>(as<animtransform>(call.reg(s1))->angle0);
 rotate:
     call.move(a0, s0);
@@ -538,26 +526,27 @@ afterMathfMulMatrix5:
     {
         const bool c = static_cast<int64_t>(skinIndex) < 0;
         call.leave(a0, static_cast<uint32_t>(skinIndex) << 6);
-        if (c)
-            goto afterMathfMulMatrix6;
+        if (!c)
+        {
+            {
+                const uint32_t skins = as<animCharInstance>(call.reg(s4))->skins;
+                const uint32_t setOffset = as<SkeletonTraverseFrame>(call.sp())->setOffset;
+                const uint64_t s2Value3 = call.reg64(s2);
+                const uint32_t bindMatrices = as<Skeleton>(call.reg(fp))->bindMatrices;
+                const uint32_t skinMatrixSlot = setOffset + skins;
+                // type: skinMatrixSlot SkinMatrixSlot
+                const uint32_t matrices2 = as<SkinMatrixSlot>(skinMatrixSlot)->matrices;
+                const uint32_t a1Value2 = bindMatrices + call.reg(a0);
+                const uint32_t a0Value5 = matrices2 + call.reg(a0);
+                call.leave(v0, matrices2);
+                call.leave(v1, setOffset);
+                call.leave(a0, a0Value5);
+                call.leave(a1, a1Value2);
+                call.leave64(a2, s2Value3);
+            }
+            if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix6)) return;
+        }
     }
-    {
-        const uint32_t skins = as<animCharInstance>(call.reg(s4))->skins;
-        const uint32_t setOffset = as<SkeletonTraverseFrame>(call.sp())->setOffset;
-        const uint64_t s2Value3 = call.reg64(s2);
-        const uint32_t bindMatrices = as<Skeleton>(call.reg(fp))->bindMatrices;
-        const uint32_t skinMatrixSlot = setOffset + skins;
-        // type: skinMatrixSlot SkinMatrixSlot
-        const uint32_t matrices2 = as<SkinMatrixSlot>(skinMatrixSlot)->matrices;
-        const uint32_t a1Value2 = bindMatrices + call.reg(a0);
-        const uint32_t a0Value5 = matrices2 + call.reg(a0);
-        call.leave(v0, matrices2);
-        call.leave(v1, setOffset);
-        call.leave(a0, a0Value5);
-        call.leave(a1, a1Value2);
-        call.leave64(a2, s2Value3);
-    }
-    if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix6)) return;
 afterMathfMulMatrix6:
     call.move(a0, s4);
     call.move(a1, s1);
@@ -597,26 +586,27 @@ afterMathfCopyMatrix3:
     {
         const bool c = static_cast<int64_t>(skinIndex2) < 0;
         call.leave(a0, static_cast<uint32_t>(skinIndex2) << 6);
-        if (c)
-            goto afterMathfMulMatrix7;
+        if (!c)
+        {
+            {
+                const uint32_t skins2 = as<animCharInstance>(call.reg(s4))->skins;
+                const uint32_t setOffset2 = as<SkeletonTraverseFrame>(call.sp())->setOffset;
+                const uint64_t s2Value5 = call.reg64(s2);
+                const uint32_t bindMatrices2 = as<Skeleton>(call.reg(fp))->bindMatrices;
+                const uint32_t skinMatrixSlot2 = setOffset2 + skins2;
+                // type: skinMatrixSlot2 SkinMatrixSlot
+                const uint32_t matrices3 = as<SkinMatrixSlot>(skinMatrixSlot2)->matrices;
+                const uint32_t a1Value5 = bindMatrices2 + call.reg(a0);
+                const uint32_t a0Value6 = matrices3 + call.reg(a0);
+                call.leave(v0, matrices3);
+                call.leave(v1, setOffset2);
+                call.leave(a0, a0Value6);
+                call.leave(a1, a1Value5);
+                call.leave64(a2, s2Value5);
+            }
+            if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix7)) return;
+        }
     }
-    {
-        const uint32_t skins2 = as<animCharInstance>(call.reg(s4))->skins;
-        const uint32_t setOffset2 = as<SkeletonTraverseFrame>(call.sp())->setOffset;
-        const uint64_t s2Value5 = call.reg64(s2);
-        const uint32_t bindMatrices2 = as<Skeleton>(call.reg(fp))->bindMatrices;
-        const uint32_t skinMatrixSlot2 = setOffset2 + skins2;
-        // type: skinMatrixSlot2 SkinMatrixSlot
-        const uint32_t matrices3 = as<SkinMatrixSlot>(skinMatrixSlot2)->matrices;
-        const uint32_t a1Value5 = bindMatrices2 + call.reg(a0);
-        const uint32_t a0Value6 = matrices3 + call.reg(a0);
-        call.leave(v0, matrices3);
-        call.leave(v1, setOffset2);
-        call.leave(a0, a0Value6);
-        call.leave(a1, a1Value5);
-        call.leave64(a2, s2Value5);
-    }
-    if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix7)) return;
 afterMathfMulMatrix7:
     call.leave(a1, as<animtransform>(call.reg(s1))->boundsHalf);
     {
@@ -666,26 +656,27 @@ afterMathfMulMatrix8:
     {
         const bool c = static_cast<int64_t>(skinIndex3) < 0;
         call.leave(a0, static_cast<uint32_t>(skinIndex3) << 6);
-        if (c)
-            goto afterMathfMulMatrix9;
+        if (!c)
+        {
+            {
+                const uint32_t skins3 = as<animCharInstance>(call.reg(s4))->skins;
+                const uint32_t setOffset3 = as<SkeletonTraverseFrame>(call.sp())->setOffset;
+                const uint64_t s2Value7 = call.reg64(s2);
+                const uint32_t bindMatrices3 = as<Skeleton>(call.reg(fp))->bindMatrices;
+                const uint32_t skinMatrixSlot3 = setOffset3 + skins3;
+                // type: skinMatrixSlot3 SkinMatrixSlot
+                const uint32_t matrices4 = as<SkinMatrixSlot>(skinMatrixSlot3)->matrices;
+                const uint32_t a1Value7 = bindMatrices3 + call.reg(a0);
+                const uint32_t a0Value8 = matrices4 + call.reg(a0);
+                call.leave(v0, matrices4);
+                call.leave(v1, setOffset3);
+                call.leave(a0, a0Value8);
+                call.leave(a1, a1Value7);
+                call.leave64(a2, s2Value7);
+            }
+            if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix9)) return;
+        }
     }
-    {
-        const uint32_t skins3 = as<animCharInstance>(call.reg(s4))->skins;
-        const uint32_t setOffset3 = as<SkeletonTraverseFrame>(call.sp())->setOffset;
-        const uint64_t s2Value7 = call.reg64(s2);
-        const uint32_t bindMatrices3 = as<Skeleton>(call.reg(fp))->bindMatrices;
-        const uint32_t skinMatrixSlot3 = setOffset3 + skins3;
-        // type: skinMatrixSlot3 SkinMatrixSlot
-        const uint32_t matrices4 = as<SkinMatrixSlot>(skinMatrixSlot3)->matrices;
-        const uint32_t a1Value7 = bindMatrices3 + call.reg(a0);
-        const uint32_t a0Value8 = matrices4 + call.reg(a0);
-        call.leave(v0, matrices4);
-        call.leave(v1, setOffset3);
-        call.leave(a0, a0Value8);
-        call.leave(a1, a1Value7);
-        call.leave64(a2, s2Value7);
-    }
-    if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix9)) return;
 afterMathfMulMatrix9:
     call.leave(a1, as<animtransform>(call.reg(s1))->boundsHalf);
     {
@@ -724,26 +715,27 @@ afterMathfMulMatrix10:
     {
         const bool c = static_cast<int64_t>(skinIndex4) < 0;
         call.leave(a0, static_cast<uint32_t>(skinIndex4) << 6);
-        if (c)
-            goto afterMathfMulMatrix11;
+        if (!c)
+        {
+            {
+                const uint32_t skins4 = as<animCharInstance>(call.reg(s4))->skins;
+                const uint32_t setOffset4 = as<SkeletonTraverseFrame>(call.sp())->setOffset;
+                const uint64_t s2Value9 = call.reg64(s2);
+                const uint32_t bindMatrices4 = as<Skeleton>(call.reg(fp))->bindMatrices;
+                const uint32_t skinMatrixSlot4 = setOffset4 + skins4;
+                // type: skinMatrixSlot4 SkinMatrixSlot
+                const uint32_t matrices5 = as<SkinMatrixSlot>(skinMatrixSlot4)->matrices;
+                const uint32_t a1Value9 = bindMatrices4 + call.reg(a0);
+                const uint32_t a0Value9 = matrices5 + call.reg(a0);
+                call.leave(v0, matrices5);
+                call.leave(v1, setOffset4);
+                call.leave(a0, a0Value9);
+                call.leave(a1, a1Value9);
+                call.leave64(a2, s2Value9);
+            }
+            if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix11)) return;
+        }
     }
-    {
-        const uint32_t skins4 = as<animCharInstance>(call.reg(s4))->skins;
-        const uint32_t setOffset4 = as<SkeletonTraverseFrame>(call.sp())->setOffset;
-        const uint64_t s2Value9 = call.reg64(s2);
-        const uint32_t bindMatrices4 = as<Skeleton>(call.reg(fp))->bindMatrices;
-        const uint32_t skinMatrixSlot4 = setOffset4 + skins4;
-        // type: skinMatrixSlot4 SkinMatrixSlot
-        const uint32_t matrices5 = as<SkinMatrixSlot>(skinMatrixSlot4)->matrices;
-        const uint32_t a1Value9 = bindMatrices4 + call.reg(a0);
-        const uint32_t a0Value9 = matrices5 + call.reg(a0);
-        call.leave(v0, matrices5);
-        call.leave(v1, setOffset4);
-        call.leave(a0, a0Value9);
-        call.leave(a1, a1Value9);
-        call.leave64(a2, s2Value9);
-    }
-    if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix11)) return;
 afterMathfMulMatrix11:
     call.leave(a1, as<animtransform>(call.reg(s1))->boundsHalf);
     {

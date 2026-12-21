@@ -484,22 +484,23 @@ checkSlot:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, call.reg(a0) << 2);
-        if (c)
-            goto found;
+        if (!c)
+        {
+            {
+                const uint32_t v0Value4 = smashersSaved + call.reg(v0);
+                caughtCars2 = element<&Smashers::caughtCars>(v0Value4 + 0x10);
+                call.leave(v0, v0Value4);
+                call.leave(v1, caughtCars2);
+            }
+            if (wide(caughtCars2) != call.reg64(s2))
+            {
+                call.leave(a0, call.reg(a0) + 1);
+                if (call.checkpoint(32, kCheckSlot)) return;
+                goto checkSlot;
+            }
+            call.leave(a1, 1);
+        }
     }
-    {
-        const uint32_t v0Value4 = smashersSaved + call.reg(v0);
-        caughtCars2 = element<&Smashers::caughtCars>(v0Value4 + 0x10);
-        call.leave(v0, v0Value4);
-        call.leave(v1, caughtCars2);
-    }
-    if (wide(caughtCars2) != call.reg64(s2))
-    {
-        call.leave(a0, call.reg(a0) + 1);
-        if (call.checkpoint(32, kCheckSlot)) return;
-        goto checkSlot;
-    }
-    call.leave(a1, 1);
 found:
     if (call.reg64(a1) != 0)
     {
@@ -733,15 +734,13 @@ stateDown:
     if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning1)) return;
 afterAnimationIsRunning1:
     call.move(a0, s1);
-    if (call.reg64(v0) != 0)
-        goto downCheck;
+    if (call.reg64(v0) == 0)
     {
         fieldAt<&TheGame::smasherState>(self + 0x38) = 3u;
         fieldAt<&TheGame::smasherTimer>(self + 0x3c) = 0x3cu;
         call.leave(v0, 3);
         call.leave(v1, 0x3c);
     }
-downCheck:
     call.leave(s4, self + 0x44);
     if (call.callGuest(8, kSmasherCheckForEscapedCars, kAfterSmasherCheckForEscapedCars1)) return;
 afterSmasherCheckForEscapedCars1:
@@ -851,17 +850,18 @@ freeCar:
     call.leave(v1, element<&Smashers::caughtCars>(call.reg(a0)));
     // type: v1 Vehicle
     call.leave(s2, call.reg(s2) - 0x1);
-    if (call.reg64(v1) == 0)
-        goto freeNext;
+    if (call.reg64(v1) != 0)
     {
-        const uint32_t framesSinceHit_17c02 = as<Vehicle>(call.reg(v1))->framesSinceHit_17c0;
-        v0Value3 = static_cast<int64_t>(wide(framesSinceHit_17c02)) < 21;
-        call.leave(v0, v0Value3);
+        {
+            const uint32_t framesSinceHit_17c02 = as<Vehicle>(call.reg(v1))->framesSinceHit_17c0;
+            v0Value3 = static_cast<int64_t>(wide(framesSinceHit_17c02)) < 21;
+            call.leave(v0, v0Value3);
+        }
+        if (wide(v0Value3) != 0)
+            goto freeNext;
+        as<Vehicle>(call.reg(v1))->caughtInTrapByte1 = 0;
+        element<&Smashers::caughtCars>(call.reg(a0)) = 0;
     }
-    if (wide(v0Value3) != 0)
-        goto freeNext;
-    as<Vehicle>(call.reg(v1))->caughtInTrapByte1 = 0;
-    element<&Smashers::caughtCars>(call.reg(a0)) = 0;
 freeNext:
     call.leave(a0, call.reg(a0) + 4);
     if (static_cast<int64_t>(call.reg64(s2)) >= 0)

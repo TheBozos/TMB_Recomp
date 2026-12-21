@@ -1527,14 +1527,15 @@ straight:
 speed:
     as<Vehicle>(call.reg(s0) - 0x10)->lastSpeed = f[12];
     call.leave(v0, as<Vehicle>(call.reg(s3) - 0x584)->padDriveByte4);
-    if (call.reg64(v0) != 0)
-        goto coast;
-    call.leave(v0, as<Vehicle>(call.reg(s3) - 0x584)->padDriveByte);
     if (call.reg64(v0) == 0)
-        goto coast;
-    f[13] = as<Vehicle>(call.reg(s2) - 0x300)->topSpeed;
-    f[14] = as<Vehicle>(call.reg(s2) - 0x300)->accelBase;
-    goto ease;
+    {
+        call.leave(v0, as<Vehicle>(call.reg(s3) - 0x584)->padDriveByte);
+        if (call.reg64(v0) == 0)
+            goto coast;
+        f[13] = as<Vehicle>(call.reg(s2) - 0x300)->topSpeed;
+        f[14] = as<Vehicle>(call.reg(s2) - 0x300)->accelBase;
+        goto ease;
+    }
 coast:
     f[13] = 0;
     f[14] = as<Vehicle>(call.reg(s2) - 0x300)->brakeBase;
@@ -1769,11 +1770,11 @@ side:
     f[0] = call.read<uint32_t>(0x4f7e6c); // 0.075f
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[22]));
     call.leave(v0, 1);
-    if (!bozo::fcond(ctx))
-        goto notRight;
-    as<Vehicle>(call.reg(s2) - 0x584)->padDriveByte6 = call.reg(v0);
-    goto steered;
-notRight:
+    if (bozo::fcond(ctx))
+    {
+        as<Vehicle>(call.reg(s2) - 0x584)->padDriveByte6 = call.reg(v0);
+        goto steered;
+    }
     // type: s2 Vehicle 0x584
     f[0] = call.read<uint32_t>(0x4f7e70); // -0.075f
     bozo::fcompare(ctx, bozo::ps2f::lt(f[22], f[0]));
@@ -1929,10 +1930,10 @@ halfLane:
     f[0] = 0;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
     call.leave(a1, 1);
-    if (bozo::fcond(ctx))
-        goto checkThreeWay;
-    call.leave(a1, 0);
-checkThreeWay:
+    if (!bozo::fcond(ctx))
+    {
+        call.leave(a1, 0);
+    }
     call.move(a0, s1);
     if (call.callGuest(8, kIsThreeWayIntersectionClear, kThreeWay)) return;
 threeWay:
@@ -2203,12 +2204,12 @@ across:
     f[0] = as<Vehicle>(call.reg(s0))->speed;
     f[0] = bozo::fmul(ctx, f[0], f[23]);
     f[20] = bozo::fadd(ctx, f[22], f[0]);
-    if (call.reg64(s3) == 0)
-        goto turningLeft;
-    f[0] = f[21] & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
-     goto blocked;
-turningLeft:
+    if (call.reg64(s3) != 0)
+    {
+        f[0] = f[21] & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
+         goto blocked;
+    }
     // type: s0 Vehicle
     {
         const uint32_t cs4 = as<FodderDriver>(fodderDriver2Saved)->cs;

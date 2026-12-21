@@ -446,10 +446,10 @@ fly:
     }
     bozo::fcompare(ctx, bozo::ps2f::eq(f[13], f[20]));
     f[12] = bozo::fsub(ctx, f[1], f[2]);
-    if (!bozo::fcond(ctx))
-        goto heading;
-    f[13] = call.read<uint32_t>(0x4f8238); // 0.01f
-heading:
+    if (bozo::fcond(ctx))
+    {
+        f[13] = call.read<uint32_t>(0x4f8238); // 0.01f
+    }
      if (call.callGuest(8, kAtan2f, kAfterAtan2f)) return;
 afterAtan2f:
     as<JunkJetUpdateJetFrame>(call.sp())->heading = f[0];
@@ -481,11 +481,11 @@ afterSmoothEasyInAngle:
     f[0] = as<JunkJetUpdateJetFrame>(call.sp())->turn;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     f[12] = as<HierCsPool>(call.reg(v0))->roll;
-    if (!bozo::fcond(ctx))
-        goto levelOut;
-    f[13] = call.read<uint32_t>(0x4f8248); // 0.523599f
-     goto roll;
-levelOut:
+    if (bozo::fcond(ctx))
+    {
+        f[13] = call.read<uint32_t>(0x4f8248); // 0.523599f
+         goto roll;
+    }
     f[13] = f[20];
 roll:
     f[14] = call.read<uint32_t>(0x4f824c); // 0.01f
@@ -713,23 +713,23 @@ TMB_ROUTINE(0x143588, "TakeHit__7JunkJetP8_fvectorii", calls, none)
     if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle)) return;
 afterIsInteractiveAVehicle:
     call.leave(a0, as<JunkJetTakeHitFrame>(call.sp())->shooterIndex);
-    if (call.reg64(v0) == 0)
-        goto aim;
-    call.leave(v1, 0x2d00);
-    call.leave(v0, sdata->game);
-    call.leave(a1, 1);
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0x2d00u));
+    if (call.reg64(v0) != 0)
     {
-        const uint32_t vehicle = call.reg(v0) + call.reg(a0);
-        state = as<Vehicle>(vehicle)->state;
-        const uint64_t savedRa = as<JunkJetTakeHitFrame>(call.sp())->savedRa;
-        call.leave(v0, vehicle);
-        call.leave(v1, state);
-        call.leave64(ra, savedRa);
+        call.leave(v1, 0x2d00);
+        call.leave(v0, sdata->game);
+        call.leave(a1, 1);
+        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0x2d00u));
+        {
+            const uint32_t vehicle = call.reg(v0) + call.reg(a0);
+            state = as<Vehicle>(vehicle)->state;
+            const uint64_t savedRa = as<JunkJetTakeHitFrame>(call.sp())->savedRa;
+            call.leave(v0, vehicle);
+            call.leave(v1, state);
+            call.leave64(ra, savedRa);
+        }
+        if (wide(state) != 1ull)
+            goto doneNotHit;
     }
-    if (wide(state) != 1ull)
-        goto doneNotHit;
-aim:
     call.leave(v0, as<JunkJet>(junkJetSaved)->cs);
     // type: v0 HierCsPool
     f[2] = as<JunkJet>(junkJetSaved)->crashPointY;
@@ -740,10 +740,10 @@ aim:
     f[0] = as<HierCsPool>(call.reg(v0))->positionX;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[13], f[3]));
     f[12] = bozo::fsub(ctx, f[1], f[0]);
-    if (!bozo::fcond(ctx))
-        goto heading;
-    f[13] = call.read<uint32_t>(0x4f8268); // 0.01f
-heading:
+    if (bozo::fcond(ctx))
+    {
+        f[13] = call.read<uint32_t>(0x4f8268); // 0.01f
+    }
      if (call.callGuest(8, kAtan2f, kAfterAtan2f)) return;
 afterAtan2f:
     as<JunkJetTakeHitFrame>(call.sp())->heading = f[0];
@@ -768,12 +768,12 @@ afterBoundFAngle2:
     f[0] = f[0] & 0x7FFFFFFFu;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     call.leave(v0, 1);
-    if (!bozo::fcond(ctx))
-        goto crashLater;
-    as<JunkJet>(junkJetSaved)->dead = 0;
-    as<JunkJet>(junkJetSaved)->crashing = call.reg(v0);
-    goto smoke;
-crashLater:
+    if (bozo::fcond(ctx))
+    {
+        as<JunkJet>(junkJetSaved)->dead = 0;
+        as<JunkJet>(junkJetSaved)->crashing = call.reg(v0);
+        goto smoke;
+    }
     as<JunkJet>(junkJetSaved)->soundShotDown = call.reg(v0);
     as<JunkJet>(junkJetSaved)->shotDown = call.reg(v0);
 smoke:
@@ -975,10 +975,10 @@ TMB_ROUTINE(0x143728, "UpdateDeath__7JunkJet", calls, none)
     }
     bozo::fcompare(ctx, bozo::ps2f::eq(f[13], f[21]));
     f[12] = bozo::fsub(ctx, f[3], f[0]);
-    if (!bozo::fcond(ctx))
-        goto turn;
-    f[13] = call.read<uint32_t>(0x4f8270); // 0.01f
-turn:
+    if (bozo::fcond(ctx))
+    {
+        f[13] = call.read<uint32_t>(0x4f8270); // 0.01f
+    }
      if (call.callGuest(8, kAtan2f, kAfterAtan2f1)) return;
 afterAtan2f1:
     f[23] = call.read<uint32_t>(0x4f8274); // 0.03f
@@ -1011,10 +1011,10 @@ afterSmoothEasyInAngle1:
 afterMathfManhatDist:
     bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[21]));
     f[12] = f[20];
-    if (!bozo::fcond(ctx))
-        goto dive;
-    f[0] = call.read<uint32_t>(0x4f827c); // 0.01f
-dive:
+    if (bozo::fcond(ctx))
+    {
+        f[0] = call.read<uint32_t>(0x4f827c); // 0.01f
+    }
     f[13] = f[0];
     if (call.callGuest(8, kAtan2f, kAfterAtan2f2)) return;
 afterAtan2f2:
@@ -1110,12 +1110,12 @@ afterRand:
         v0Value2 = static_cast<int64_t>(v0Value) < 32767;
         call.leave(v0, v0Value2);
     }
-    if (wide(v0Value2) == 0)
-        goto leftSide;
-    call.leave(at, 0x42a00000); // 80.0f
-    f[0] = 0x42a00000u;
-     goto sidePoint;
-leftSide:
+    if (wide(v0Value2) != 0)
+    {
+        call.leave(at, 0x42a00000); // 80.0f
+        f[0] = 0x42a00000u;
+         goto sidePoint;
+    }
     f[0] = 0xc2a00000u;
 sidePoint:
     {
@@ -1629,13 +1629,14 @@ checkPlayerNear:
     call.leave(v0, as<Vehicle>(call.reg(s0))->hasCamera);
 playerPutBack:
     call.leave(a1, 0xe5);
-    if (call.reg64(v0) == 0)
-        goto afterAddMessage1;
-    call.leave(a0, sdata->game);
-    call.leave(a3, as<Vehicle>(call.reg(s0))->viewIndex);
-    call.leave(a2, 1);
-    call.leave(t0, 0);
-    if (call.callGuest(8, kAddMessage, kAfterAddMessage1)) return;
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(a0, sdata->game);
+        call.leave(a3, as<Vehicle>(call.reg(s0))->viewIndex);
+        call.leave(a2, 1);
+        call.leave(t0, 0);
+        if (call.callGuest(8, kAddMessage, kAfterAddMessage1)) return;
+    }
 afterAddMessage1:
     {
         const uint32_t game2 = sdata->game;
@@ -1786,15 +1787,15 @@ checkAiNear:
         goto nextAiCar;
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Vehicle>(call.reg(s0))->shieldUp))));
     call.leave(a1, 0xe1);
-    if (call.reg64(v0) != 0)
-        goto aiPutBack;
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s0))->flags488Byte1)));
     if (call.reg64(v0) == 0)
     {
-        call.leave(a3, as<Vehicle>(call.reg(s0))->viewIndex);
-        goto aiHit;
+        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s0))->flags488Byte1)));
+        if (call.reg64(v0) == 0)
+        {
+            call.leave(a3, as<Vehicle>(call.reg(s0))->viewIndex);
+            goto aiHit;
+        }
     }
-aiPutBack:
     call.leave(a2, 1);
     call.leave(a3, 0);
     call.leave(t0, 0);

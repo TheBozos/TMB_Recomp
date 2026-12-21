@@ -665,12 +665,13 @@ disarm:
     call.leave(s3, 0xffffffff);
 nextStand:
     call.leave(s2, call.reg(s2) - 0x1);
-    if (call.reg64(s0) == call.reg64(s1))
-        goto afterHealthStandSetInert;
-    call.leave(a0, as<HealthStandSlot>(call.reg(s0))->id);
-    if (call.reg64(a0) == call.reg64(s3))
-        goto afterHealthStandSetInert;
-     if (call.callGuest(8, kHealthStandSetInert, kAfterHealthStandSetInert)) return;
+    if (call.reg64(s0) != call.reg64(s1))
+    {
+        call.leave(a0, as<HealthStandSlot>(call.reg(s0))->id);
+        if (call.reg64(a0) == call.reg64(s3))
+            goto afterHealthStandSetInert;
+         if (call.callGuest(8, kHealthStandSetInert, kAfterHealthStandSetInert)) return;
+    }
 afterHealthStandSetInert:
     call.leave(s0, call.reg(s0) + 0x80);
     if (call.reg64(s2) != 0)
@@ -774,9 +775,10 @@ inertStand:
     // type: s0 HealthStandSlot
     call.leave(a0, as<HealthStandSlot>(healthStandSlot)->id);
     call.leave(s1, call.reg(s1) - 0x1);
-    if (call.reg64(a0) == call.reg64(s2))
-        goto afterHealthStandSetInert;
-     if (call.callGuest(8, kHealthStandSetInert, kAfterHealthStandSetInert)) return;
+    if (call.reg64(a0) != call.reg64(s2))
+    {
+         if (call.callGuest(8, kHealthStandSetInert, kAfterHealthStandSetInert)) return;
+    }
 afterHealthStandSetInert:
     call.leave(s0, healthStandSlot + 0x80);
     healthStandSlot = call.reg(s0);
@@ -859,9 +861,10 @@ primeStandA:
     // type: s0 HealthStandSlot
     call.leave(a0, as<HealthStandSlot>(healthStandSlot)->id);
     call.leave(s1, call.reg(s1) - 0x1);
-    if (call.reg64(a0) == call.reg64(s2))
-        goto afterHealthStandSetPrimed1;
-     if (call.callGuest(8, kHealthStandSetPrimed, kAfterHealthStandSetPrimed1)) return;
+    if (call.reg64(a0) != call.reg64(s2))
+    {
+         if (call.callGuest(8, kHealthStandSetPrimed, kAfterHealthStandSetPrimed1)) return;
+    }
 afterHealthStandSetPrimed1:
     call.leave(s0, healthStandSlot + 0x80);
     healthStandSlot = call.reg(s0);
@@ -920,9 +923,10 @@ primeStandB:
     // type: s0 HealthStandSlot
     call.leave(a0, as<HealthStandSlot>(healthStandSlot)->id);
     call.leave(s1, call.reg(s1) - 0x1);
-    if (call.reg64(a0) == call.reg64(s2))
-        goto afterHealthStandSetPrimed2;
-     if (call.callGuest(8, kHealthStandSetPrimed, kAfterHealthStandSetPrimed2)) return;
+    if (call.reg64(a0) != call.reg64(s2))
+    {
+         if (call.callGuest(8, kHealthStandSetPrimed, kAfterHealthStandSetPrimed2)) return;
+    }
 afterHealthStandSetPrimed2:
     call.leave(s0, healthStandSlot + 0x80);
     healthStandSlot = call.reg(s0);
@@ -986,9 +990,10 @@ primeStandC:
     // type: s0 HealthStandSlot
     call.leave(a0, as<HealthStandSlot>(healthStandSlot)->id);
     call.leave(s1, call.reg(s1) - 0x1);
-    if (call.reg64(a0) == call.reg64(s2))
-        goto afterHealthStandSetPrimed3;
-     if (call.callGuest(8, kHealthStandSetPrimed, kAfterHealthStandSetPrimed3)) return;
+    if (call.reg64(a0) != call.reg64(s2))
+    {
+         if (call.callGuest(8, kHealthStandSetPrimed, kAfterHealthStandSetPrimed3)) return;
+    }
 afterHealthStandSetPrimed3:
     call.leave(s0, healthStandSlot + 0x80);
     healthStandSlot = call.reg(s0);
@@ -1230,12 +1235,12 @@ checkArc:
         call.leave(t2, t2Value);
         call.leave64(t3, t3Value);
     }
-    if (static_cast<int64_t>(call.reg64(t0)) < 0)
-        goto countUnsigned;
-    f[1] = call.reg(t0);
-    f[1] = bozo::ps2f::fromInt(f[1]);
-     goto arc;
-countUnsigned:
+    if (static_cast<int64_t>(call.reg64(t0)) >= 0)
+    {
+        f[1] = call.reg(t0);
+        f[1] = bozo::ps2f::fromInt(f[1]);
+         goto arc;
+    }
     {
         const uint32_t v1Value14 = call.reg(t0) >> 1;
         const uint64_t v0Value10 = call.reg64(t0) & 0x1ull;
@@ -1300,20 +1305,20 @@ checkFading:
         call.leave(v0, v0Value12);
         call.leave(a0, countdown2);
     }
-    if (wide(v0Value12) == 0)
-        goto fraction;
-    call.leave(at, 0x3f800000); // 1.0f
-    f[20] = 0x3f800000u;
-     goto fadeArcs;
-fraction:
+    if (wide(v0Value12) != 0)
+    {
+        call.leave(at, 0x3f800000); // 1.0f
+        f[20] = 0x3f800000u;
+         goto fadeArcs;
+    }
     call.leave(v1, call.reg(a0) >> 1);
-    if (static_cast<int64_t>(call.reg64(a0)) < 0)
-        goto fractionUnsigned;
-    f[14] = call.reg(a0);
-    f[14] = bozo::ps2f::fromInt(f[14]);
-    call.leave(v0, as<HealthStandRecord>(healthStandRecord)->arcLength);
-    goto divide;
-fractionUnsigned:
+    if (static_cast<int64_t>(call.reg64(a0)) >= 0)
+    {
+        f[14] = call.reg(a0);
+        f[14] = bozo::ps2f::fromInt(f[14]);
+        call.leave(v0, as<HealthStandRecord>(healthStandRecord)->arcLength);
+        goto divide;
+    }
     {
         const uint64_t v0Value13 = call.reg64(a0) & 0x1ull;
         const uint64_t v0Value14 = v0Value13 | call.reg64(v1);
@@ -1325,13 +1330,13 @@ fractionUnsigned:
     }
 divide:
     call.leave(v1, call.reg(v0) >> 1);
-    if (static_cast<int64_t>(call.reg64(v0)) < 0)
-        goto divideUnsigned;
-    f[0] = call.reg(v0);
-    f[0] = bozo::ps2f::fromInt(f[0]);
-    f[20] = bozo::fdiv(ctx, f[14], f[0]);
-    goto fadeArcs;
-divideUnsigned:
+    if (static_cast<int64_t>(call.reg64(v0)) >= 0)
+    {
+        f[0] = call.reg(v0);
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[20] = bozo::fdiv(ctx, f[14], f[0]);
+        goto fadeArcs;
+    }
     {
         const uint64_t v0Value15 = call.reg64(v0) & 0x1ull;
         const uint64_t v0Value16 = v0Value15 | call.reg64(v1);
@@ -1566,15 +1571,15 @@ nextStand:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 2);
-        if (c)
-            goto checkFiring;
+        if (!c)
+        {
+            call.leave(s5, call.reg(s4) - 0x1);
+            if (call.reg64(v1) == 0)
+                goto primed;
+            call.leave(s6, call.reg(s1) + 0x50);
+            goto otherState;
+        }
     }
-    call.leave(s5, call.reg(s4) - 0x1);
-    if (call.reg64(v1) == 0)
-        goto primed;
-    call.leave(s6, call.reg(s1) + 0x50);
-    goto otherState;
-checkFiring:
     call.leave(s5, call.reg(s4) - 0x1);
     if (call.reg64(v1) == call.reg64(v0))
         goto firing;

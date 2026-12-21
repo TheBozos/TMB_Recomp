@@ -440,33 +440,33 @@ nextElevator:
         call.leave(v1, level);
         call.leave(a0, 7);
     }
-    if (wide(level) == 7ull)
-        goto level7;
-    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 8);
+    if (wide(level) != 7ull)
     {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 5);
-        if (c)
-            goto checkLevel10;
+        call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 8);
+        {
+            const bool c = call.reg64(v0) == 0;
+            call.leave(v0, 5);
+            if (!c)
+            {
+                call.move(a0, s0);
+                if (call.reg64(v1) == call.reg64(v0))
+                    goto level5;
+                as<AnimHandle>(call.reg(s7))->charInstance = 0;
+                goto next;
+            }
+        }
+        {
+            const bool c = call.reg64(v1) == 0xaull;
+            call.leave(v0, 0x11);
+            if (c)
+                goto level10;
+        }
+        call.move(a0, s0);
+        if (call.reg64(v1) == call.reg64(v0))
+            goto level5;
+        as<AnimHandle>(call.reg(s7))->charInstance = 0;
+        goto next;
     }
-    call.move(a0, s0);
-    if (call.reg64(v1) == call.reg64(v0))
-        goto level5;
-    as<AnimHandle>(call.reg(s7))->charInstance = 0;
-    goto next;
-checkLevel10:
-    {
-        const bool c = call.reg64(v1) == 0xaull;
-        call.leave(v0, 0x11);
-        if (c)
-            goto level10;
-    }
-    call.move(a0, s0);
-    if (call.reg64(v1) == call.reg64(v0))
-        goto level5;
-    as<AnimHandle>(call.reg(s7))->charInstance = 0;
-    goto next;
-level7:
     call.move(a0, s0);
     call.leave(a1, 0x13ed);
     call.leave(a2, 0);
@@ -930,12 +930,13 @@ checkSuck:
         call.leave(v1, 5);
         call.leave(a0, level3);
     }
-    if (wide(level3) == 5ull)
-        goto suck;
-    if (call.reg64(a0) != call.reg64(v0))
+    if (wide(level3) != 5ull)
     {
-        call.move(a0, s3);
-        goto suckCar;
+        if (call.reg64(a0) != call.reg64(v0))
+        {
+            call.move(a0, s3);
+            goto suckCar;
+        }
     }
 suck:
     call.leave(a0, 0xc);
@@ -960,10 +961,11 @@ afterFptodp:
     if (call.callGuest(8, kDpcmp, kAfterDpcmp)) return;
 afterDpcmp:
     call.move(a0, s3);
-    if (static_cast<int64_t>(call.reg64(v0)) >= 0)
-        goto afterElevatorSuckCar1;
-    call.move(a1, s4);
-    if (call.callGuest(8, kElevatorSuckCar, kAfterElevatorSuckCar1)) return;
+    if (static_cast<int64_t>(call.reg64(v0)) < 0)
+    {
+        call.move(a1, s4);
+        if (call.callGuest(8, kElevatorSuckCar, kAfterElevatorSuckCar1)) return;
+    }
 afterElevatorSuckCar1:
     call.move(a0, s6);
     if (call.callGuest(8, kUpdateElevatorSound, kAfterUpdateElevatorSound)) return;
@@ -1056,12 +1058,12 @@ afterTimerGetFieldsLastFrame3:
         call.leave(v1, timers7);
         call.leave(a0, a0Value14);
     }
-    if (static_cast<int64_t>(wide(timers7)) > 0)
-        goto lowering;
-    call.leave(v0, call.reg(s5) + call.reg(s2));
-    element<&Elevator::timers>(call.reg(a0)) = 0;
-    element<&Elevator::states>(call.reg(v0)) = 0;
-lowering:
+    if (static_cast<int64_t>(wide(timers7)) <= 0)
+    {
+        call.leave(v0, call.reg(s5) + call.reg(s2));
+        element<&Elevator::timers>(call.reg(a0)) = 0;
+        element<&Elevator::states>(call.reg(v0)) = 0;
+    }
     {
         const uint32_t game3 = sdata->game;
         const uint32_t v0Value10 = game3 + 0x1b0000u;
@@ -1071,14 +1073,14 @@ lowering:
         call.leave(v1, level5);
         call.leave(a0, 5);
     }
-    if (wide(level5) == 5ull)
-        goto loweringSound;
-    if (call.reg64(v1) != call.reg64(v0))
+    if (wide(level5) != 5ull)
     {
-        call.leave(s4, call.reg(s4) + 1);
-        goto checkEnd;
+        if (call.reg64(v1) != call.reg64(v0))
+        {
+            call.leave(s4, call.reg(s4) + 1);
+            goto checkEnd;
+        }
     }
-loweringSound:
     call.move(a0, s6);
     if (call.callGuest(8, kUpdateElevatorLoweringSound, kAfterUpdateElevatorLoweringSound)) return;
 afterUpdateElevatorLoweringSound:
@@ -1093,13 +1095,13 @@ stateOverload:
     {
         const bool c = wide(cars2) == 0;
         call.leave(v1, call.reg(s7) + call.reg(s2));
-        if (c)
-            goto overloadTimer;
+        if (!c)
+        {
+            call.leave(v0, 0x3c);
+            element<&Elevator::timers>(call.reg(v1)) = 0x3cu;
+            goto next;
+        }
     }
-    call.leave(v0, 0x3c);
-    element<&Elevator::timers>(call.reg(v1)) = 0x3cu;
-    goto next;
-overloadTimer:
     call.leave(s1, call.reg(s7) + call.reg(s2));
     if (call.callGuest(8, kTimerGetFieldsLastFrame, kAfterTimerGetFieldsLastFrame4)) return;
 afterTimerGetFieldsLastFrame4:

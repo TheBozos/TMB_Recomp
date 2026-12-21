@@ -3598,20 +3598,20 @@ TMB_ROUTINE(0x19e490, "loop__9UiMemCard", calls, none)
         call.leave(v0, saveSize);
         call.leave(a1, shell);
     }
-    if (wide(saveSize) == call.reg64(a0))
-        goto sizeUnknown;
+    if (wide(saveSize) != call.reg64(a0))
     {
-        const uint64_t v0Value = 0x10000ull | 0x9e48ull;
-        const uint32_t v0Value2 = call.reg(a1) + static_cast<uint32_t>(v0Value);
-        changed = element<&ShellInfo::memoryCard>(v0Value2).changed;
-        call.leave(v0, 0x10000);
-        call.leave(v1, changed);
+        {
+            const uint64_t v0Value = 0x10000ull | 0x9e48ull;
+            const uint32_t v0Value2 = call.reg(a1) + static_cast<uint32_t>(v0Value);
+            changed = element<&ShellInfo::memoryCard>(v0Value2).changed;
+            call.leave(v0, 0x10000);
+            call.leave(v1, changed);
+        }
+        if (wide(changed) == 0)
+            goto sized;
+        call.leave64(v0, call.reg64(v0) | 0x9e48ull);
+        goto cardChanged;
     }
-    if (wide(changed) == 0)
-        goto sized;
-    call.leave64(v0, call.reg64(v0) | 0x9e48ull);
-    goto cardChanged;
-sizeUnknown:
     {
         const uint64_t v0Value3 = 0x10000ull | 0x9e48ull;
         call.leave64(v0, v0Value3);
@@ -3623,29 +3623,30 @@ cardChanged:
         call.leave(v0, 0x10000);
         call.leave(v1, changed2);
     }
-    if (wide(changed2) == 0)
-        goto resize;
-    call.leave(v0, element<&ShellInfo::memCardUi>(self).askedOnce);
+    if (wide(changed2) != 0)
     {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x10000);
-        if (c)
+        call.leave(v0, element<&ShellInfo::memCardUi>(self).askedOnce);
+        {
+            const bool c = call.reg64(v0) == 0;
+            call.leave(v0, 0x10000);
+            if (c)
+                goto resize;
+        }
+        call.leave(v0, as<UiMemCard>(self)->portSelection);
+        if (call.reg64(v0) == call.reg64(a0))
+        {
+            call.leave(v0, 0x10000);
             goto resize;
-    }
-    call.leave(v0, as<UiMemCard>(self)->portSelection);
-    if (call.reg64(v0) == call.reg64(a0))
-    {
+        }
+        as<UiMemCard>(self)->selection = call.reg(v0);
+        as<UiMemCard>(self)->portSelection = call.reg(a0);
+        as<UiMemCard>(self)->formatAsked = 0;
+        as<UiMemCard>(self)->gameLoaded = 0;
+        as<UiMemCard>(self)->askedOnce = 0;
+        as<UiMemCard>(self)->nothingToOverwrite = 0;
+        as<UiMemCard>(self)->cardsListed = 0;
         call.leave(v0, 0x10000);
-        goto resize;
     }
-    as<UiMemCard>(self)->selection = call.reg(v0);
-    as<UiMemCard>(self)->portSelection = call.reg(a0);
-    as<UiMemCard>(self)->formatAsked = 0;
-    as<UiMemCard>(self)->gameLoaded = 0;
-    as<UiMemCard>(self)->askedOnce = 0;
-    as<UiMemCard>(self)->nothingToOverwrite = 0;
-    as<UiMemCard>(self)->cardsListed = 0;
-    call.leave(v0, 0x10000);
 resize:
     {
         const uint64_t s0Value = call.reg64(s0);
@@ -3660,23 +3661,23 @@ sized:
     call.leave(v1, as<UiMemCard>(self)->state);
     call.leave(v0, 1);
     call.leave(s1, 2);
-    if (call.reg64(v1) != 1ull)
-        goto notReadError;
+    if (call.reg64(v1) == 1ull)
     {
-        call.leave(a1, 0x4f0d10u);
-        call.leave(a2, 0x4f0d30u);
+        {
+            call.leave(a1, 0x4f0d10u);
+            call.leave(a2, 0x4f0d30u);
+        }
+        goto errorScreen;
     }
-    goto errorScreen;
-notReadError:
     call.leave(v0, 4);
-    if (call.reg64(v1) != call.reg64(s1))
-        goto notSaveError;
+    if (call.reg64(v1) == call.reg64(s1))
     {
-        call.leave(a1, 0x4f0d58u);
-        call.leave(a2, 0x4f0d70u);
+        {
+            call.leave(a1, 0x4f0d58u);
+            call.leave(a2, 0x4f0d70u);
+        }
+        goto errorScreen;
     }
-    goto errorScreen;
-notSaveError:
     {
         const bool c = call.reg64(v1) != call.reg64(v0);
         call.leave(v0, 3);
@@ -3706,19 +3707,19 @@ delay:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, call.reg(v0) - 0x1);
-        if (c)
-            goto handler;
+        if (!c)
+        {
+            {
+                const uint32_t flags = element<&ShellInfo::memCardUi>(self).flags;
+                element<&ShellInfo::memCardUi>(self).delay = call.reg(v0);
+                const uint64_t v1Value = wide(flags) | 0xfull;
+                element<&ShellInfo::memCardUi>(self).promptText = 0;
+                element<&ShellInfo::memCardUi>(self).flags = static_cast<uint32_t>(v1Value);
+                call.leave64(v1, v1Value);
+            }
+            goto prompt;
+        }
     }
-    {
-        const uint32_t flags = element<&ShellInfo::memCardUi>(self).flags;
-        element<&ShellInfo::memCardUi>(self).delay = call.reg(v0);
-        const uint64_t v1Value = wide(flags) | 0xfull;
-        element<&ShellInfo::memCardUi>(self).promptText = 0;
-        element<&ShellInfo::memCardUi>(self).flags = static_cast<uint32_t>(v1Value);
-        call.leave64(v1, v1Value);
-    }
-    goto prompt;
-handler:
     {
         const uint32_t selection = element<&ShellInfo::memCardUi>(self).selection;
         const uint32_t v1Value2 = selection << 3;
@@ -3737,21 +3738,20 @@ handled:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0xffffffff);
-        if (c)
-            goto prompt;
-    }
-    {
-        const uint32_t selection2 = element<&ShellInfo::memCardUi>(self).selection;
-        element<&ShellInfo::memCardUi>(self).stepCounter = call.reg(v0);
-        const uint32_t v1Value3 = selection2 + 1;
-        element<&ShellInfo::memCardUi>(self).delay = call.reg(s1);
-        const uint32_t v0Value8 = v1Value3 << 2;
-        element<&ShellInfo::memCardUi>(self).selection = v1Value3;
-        const uint32_t v0Value9 = self + v0Value8;
-        const uint32_t stepSelection = element<&UiMemCard::stepSelection>(v0Value9 + 0x80);
-        element<&ShellInfo::memCardUi>(self).selectionValue = stepSelection;
-        call.leave(v0, v0Value9);
-        call.leave(v1, stepSelection);
+        if (!c)
+        {
+            const uint32_t selection2 = element<&ShellInfo::memCardUi>(self).selection;
+            element<&ShellInfo::memCardUi>(self).stepCounter = call.reg(v0);
+            const uint32_t v1Value3 = selection2 + 1;
+            element<&ShellInfo::memCardUi>(self).delay = call.reg(s1);
+            const uint32_t v0Value8 = v1Value3 << 2;
+            element<&ShellInfo::memCardUi>(self).selection = v1Value3;
+            const uint32_t v0Value9 = self + v0Value8;
+            const uint32_t stepSelection = element<&UiMemCard::stepSelection>(v0Value9 + 0x80);
+            element<&ShellInfo::memCardUi>(self).selectionValue = stepSelection;
+            call.leave(v0, v0Value9);
+            call.leave(v1, stepSelection);
+        }
     }
 prompt:
     call.move(a0, s0);
@@ -4358,13 +4358,13 @@ promptLoop:
     {
         const bool c = call.reg64(v0) == call.reg64(s0);
         call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 2);
-        if (c)
-            goto toBright;
+        if (!c)
+        {
+            call.move(a0, s1);
+            if (call.reg64(v0) == 0)
+                goto toDim;
+        }
     }
-    call.move(a0, s1);
-    if (call.reg64(v0) == 0)
-        goto toDim;
-toBright:
     call.move(a0, s1);
     call.leave(a1, 1);
     call.leave(a2, 0);
@@ -5461,12 +5461,12 @@ used:
             call.leave(s2, 0x4f1800u);
         }
     }
-    if (static_cast<int64_t>(call.reg64(s0)) < 0)
-        goto spNumberHigh;
-    f[12] = call.reg(s0);
-    f[12] = bozo::ps2f::fromInt(f[12]);
-     goto spNumber;
-spNumberHigh:
+    if (static_cast<int64_t>(call.reg64(s0)) >= 0)
+    {
+        f[12] = call.reg(s0);
+        f[12] = bozo::ps2f::fromInt(f[12]);
+         goto spNumber;
+    }
     {
         const uint64_t v0Value3 = call.reg64(s0) & 0x1ull;
         const uint32_t v1Value4 = call.reg(s0) >> 1;
@@ -5509,12 +5509,12 @@ spFormatted:
 coopEntry:
     call.leave(s2, call.reg(v0) + 0x1818);
     intCell = call.reg(s2);
-    if (static_cast<int64_t>(call.reg64(s0)) < 0)
-        goto coopNumberHigh;
-    f[12] = call.reg(s0);
-    f[12] = bozo::ps2f::fromInt(f[12]);
-     goto coopNumber;
-coopNumberHigh:
+    if (static_cast<int64_t>(call.reg64(s0)) >= 0)
+    {
+        f[12] = call.reg(s0);
+        f[12] = bozo::ps2f::fromInt(f[12]);
+         goto coopNumber;
+    }
     {
         const uint64_t v0Value9 = call.reg64(s0) & 0x1ull;
         const uint32_t v1Value5 = call.reg(s0) >> 1;
@@ -5859,13 +5859,13 @@ formatted:
     {
         const bool c = call.reg64(v0) == 1ull;
         call.leave(v1, 4);
-        if (c)
-            goto formatOk;
+        if (!c)
+        {
+            call.leave(v0, 0);
+            as<UiMemCard>(self)->state = call.reg(v1);
+            goto done;
+        }
     }
-    call.leave(v0, 0);
-    as<UiMemCard>(self)->state = call.reg(v1);
-    goto done;
-formatOk:
     {
         const uint64_t s1Value = call.reg64(s1);
         as<UiMemCard>(self)->stepCounter = 0xffffffffu;
@@ -6271,10 +6271,10 @@ mtapChecked:
         call.leave64(s6, 5ull);
     as<UiMemCard>(self)->askedOnce = 0;
     as<UiMemCard>(self)->firstLoadDone = 0;
-    if (call.reg64(a0) == call.reg64(s6))
-        goto checked;
-    as<UiMemCard>(self)->cardsListed = 0;
-checked:
+    if (call.reg64(a0) != call.reg64(s6))
+    {
+        as<UiMemCard>(self)->cardsListed = 0;
+    }
     call.leave(v0, as<UiMemCard>(self)->cardsListed);
     call.leave(t0, sdata->numCardsInserted_998);
     if (call.reg64(v0) != 0)
@@ -6410,20 +6410,20 @@ portText:
     {
         const bool c = wide(v0Value8) == 0;
         call.leave(v0, call.reg(a3) + 2);
-        if (c)
-            goto slotText;
+        if (!c)
+        {
+            {
+                const uint32_t v0Value9 = call.reg(v0) << 2;
+                const uint64_t a1Value = call.reg64(s6) ^ 0x2ull;
+                call.leave(v0, v0Value9);
+                call.leave(v1, v0Value9);
+                call.leave(a0, sym::EMPTY_STRINGS_996.address);
+                call.leave64(a1, a1Value);
+            }
+            goto setPortText;
+            // EMPTY_STRINGS_996;
+        }
     }
-    {
-        const uint32_t v0Value9 = call.reg(v0) << 2;
-        const uint64_t a1Value = call.reg64(s6) ^ 0x2ull;
-        call.leave(v0, v0Value9);
-        call.leave(v1, v0Value9);
-        call.leave(a0, sym::EMPTY_STRINGS_996.address);
-        call.leave64(a1, a1Value);
-    }
-    goto setPortText;
-    // EMPTY_STRINGS_996;
-slotText:
     {
         const uint32_t v0Value10 = call.reg(v0) << 2;
         const uint64_t a1Value2 = call.reg64(s6) ^ 0x2ull;
@@ -6484,12 +6484,12 @@ countSet:
     }
 cardLine:
     call.move(a0, s3);
-    if (call.reg64(v0) == 0)
-        goto portLine;
-    call.leave(a1, 1);
-    call.leave(a2, 1);
-    goto sizeLine;
-portLine:
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(a1, 1);
+        call.leave(a2, 1);
+        goto sizeLine;
+    }
     {
         const uint32_t v0Value15 = call.read<uint32_t>(call.reg(s5));
         const uint32_t v0Value16 = v0Value15 - 0x3;
@@ -7083,21 +7083,21 @@ noGlobal:
         call.leave(v1, v1Value);
         call.leave(a0, saveSize);
     }
-    if (wide(v1Value) != 0)
-        goto tooSmall;
-    if (call.reg64(s6) != call.reg64(fp))
+    if (wide(v1Value) == 0)
     {
-        call.leave(s3, call.reg(s3) + 1);
-        goto portDone;
+        if (call.reg64(s6) != call.reg64(fp))
+        {
+            call.leave(s3, call.reg(s3) + 1);
+            goto portDone;
+        }
+        {
+            const uint64_t s5Value = call.reg64(s5);
+            as<UiMemCardCheckSizeOnAllCardsFrame>(call.sp())->roomFound = 1u;
+            call.leave(a0, 1);
+            call.leave64(s6, s5Value);
+        }
+        goto nextPort;
     }
-    {
-        const uint64_t s5Value = call.reg64(s5);
-        as<UiMemCardCheckSizeOnAllCardsFrame>(call.sp())->roomFound = 1u;
-        call.leave(a0, 1);
-        call.leave64(s6, s5Value);
-    }
-    goto nextPort;
-tooSmall:
     if (call.reg64(v0) == call.reg64(fp))
     {
         sdata->firstFullCard_987 = call.reg(s3);
@@ -7121,15 +7121,15 @@ scanned:
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, as<UiMemCardCheckSizeOnAllCardsFrame>(call.sp())->unformattedSeen);
-        if (c)
-            goto checkUnformatted;
+        if (!c)
+        {
+            call.leave(v0, sdata->exitOnNoCard_986);
+            call.leave(v1, 1);
+            if (call.reg64(v0) != 0)
+                goto giveUp;
+            call.leave(v0, as<UiMemCardCheckSizeOnAllCardsFrame>(call.sp())->unformattedSeen);
+        }
     }
-    call.leave(v0, sdata->exitOnNoCard_986);
-    call.leave(v1, 1);
-    if (call.reg64(v0) != 0)
-        goto giveUp;
-    call.leave(v0, as<UiMemCardCheckSizeOnAllCardsFrame>(call.sp())->unformattedSeen);
-checkUnformatted:
     call.leave(v1, 1);
     if (call.reg64(v0) == 0)
         goto checkRoom;
@@ -7163,14 +7163,15 @@ roomSlot:
     if (call.callGuest(8, kSetSlot, kRoomSlotSet)) return;
 roomSlotSet:
     call.leave(s0, self + 0x148);
-    if (call.reg64(s6) != call.reg64(s3))
-        goto roomSlot2Named;
+    if (call.reg64(s6) == call.reg64(s3))
     {
-        const uint64_t s0Value3 = call.reg64(s0);
-        call.leave64(a0, s0Value3);
-        call.leave(a1, 0x4f12b0u);
+        {
+            const uint64_t s0Value3 = call.reg64(s0);
+            call.leave64(a0, s0Value3);
+            call.leave(a1, 0x4f12b0u);
+        }
+        if (call.callGuest(8, kSprintf, kRoomSlot2Named)) return;
     }
-    if (call.callGuest(8, kSprintf, kRoomSlot2Named)) return;
 roomSlot2Named:
     call.leave(a1, 0x4f0000);
     if (call.reg64(s7) != call.reg64(s3))
@@ -8066,12 +8067,12 @@ saved:
     call.move(s0, v0);
     call.leave(v0, 1);
     call.leave(v1, 2);
-    if (call.reg64(s0) == 1ull)
-        goto saveOk;
-    call.leave(v0, 0);
-    as<UiMemCard>(self)->state = call.reg(v1);
-    goto done;
-saveOk:
+    if (call.reg64(s0) != 1ull)
+    {
+        call.leave(v0, 0);
+        as<UiMemCard>(self)->state = call.reg(v1);
+        goto done;
+    }
     call.move(a0, s2);
     if (call.callGuest(8, kDisableInterupt, kInterruptDisabled)) return;
 interruptDisabled:
@@ -8245,29 +8246,29 @@ TMB_ROUTINE(0x1a0bd8, "loadGlobalData__9UiMemCard", calls, none)
         call.leave64(v1, v1Value35);
         call.leave(s3, 0);
     }
-    if (call.reg64(a1) != call.reg64(v0))
-        goto notSettingsFirst;
+    if (call.reg64(a1) == call.reg64(v0))
     {
-        v1Value = element<&ShellInfo::memCardUi>(self).steps[1].func;
-        call.leave(v0, 0x1a0bd8u);
-        call.leave(v1, v1Value);
-        call.leave(s0, 0x500000);
+        {
+            v1Value = element<&ShellInfo::memCardUi>(self).steps[1].func;
+            call.leave(v0, 0x1a0bd8u);
+            call.leave(v1, v1Value);
+            call.leave(s0, 0x500000);
+        }
+        if (wide(v1Value) != 0x1a0bd8ull)
+            goto notSettingsFirst2;
+        call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(element<&ShellInfo::memCardUi>(self).steps[0].index)));
+        call.leave(s1, self + 0x148);
+        if (call.reg64(v0) != call.reg64(a1))
+            goto nameLines;
+        {
+            const uint32_t v1Value2 = element<&ShellInfo::memCardUi>(self).steps[0].func;
+            const uint64_t v1Value3 = wide(v1Value2) ^ 0x1a19f0ull;
+            const uint32_t s3Value = v1Value3 < 0x1ull;
+            call.leave(v0, 0x1a19f0u);
+            call.leave64(v1, v1Value3);
+            call.leave(s3, s3Value);
+        }
     }
-    if (wide(v1Value) != 0x1a0bd8ull)
-        goto notSettingsFirst2;
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(element<&ShellInfo::memCardUi>(self).steps[0].index)));
-    call.leave(s1, self + 0x148);
-    if (call.reg64(v0) != call.reg64(a1))
-        goto nameLines;
-    {
-        const uint32_t v1Value2 = element<&ShellInfo::memCardUi>(self).steps[0].func;
-        const uint64_t v1Value3 = wide(v1Value2) ^ 0x1a19f0ull;
-        const uint32_t s3Value = v1Value3 < 0x1ull;
-        call.leave(v0, 0x1a19f0u);
-        call.leave64(v1, v1Value3);
-        call.leave(s3, s3Value);
-    }
-notSettingsFirst:
     call.leave(s0, 0x500000);
 notSettingsFirst2:
     call.leave(s1, self + 0x148);
@@ -8286,10 +8287,10 @@ missingNamed:
     call.leave(v1, element<&ShellInfo::memCardUi>(self).loadingGame);
     call.leave(v0, 0);
     element<&ShellInfo::memCardUi>(self).promptText = 0;
-    if (call.reg64(v1) == 0)
-        goto title;
-    call.leave64(v0, call.reg64(s3) ^ 0x1ull);
-title:
+    if (call.reg64(v1) != 0)
+    {
+        call.leave64(v0, call.reg64(s3) ^ 0x1ull);
+    }
     {
         const uint32_t v0Value = call.reg(v0) << 2;
         const uint32_t v1Value4 = call.sp() + offsetof(UiMemCardLoadGlobalDataFrame, titleChoices);
@@ -8307,22 +8308,22 @@ checked:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, sdata->shell);
-        if (c)
-            goto notReady;
+        if (!c)
+        {
+            {
+                const uint64_t v1Value6 = 0x10000ull | 0x9e48ull;
+                const uint32_t v1Value7 = call.reg(v0) + static_cast<uint32_t>(v1Value6);
+                changed = element<&ShellInfo::memoryCard>(v1Value7).changed;
+                call.leave(v1, v1Value7);
+                call.leave(a0, changed);
+            }
+            if (wide(changed) == 0)
+            {
+                call.leave(v0, element<&ShellInfo::memCardUi>(self).firstLoadDone);
+                goto firstTime;
+            }
+        }
     }
-    {
-        const uint64_t v1Value6 = 0x10000ull | 0x9e48ull;
-        const uint32_t v1Value7 = call.reg(v0) + static_cast<uint32_t>(v1Value6);
-        changed = element<&ShellInfo::memoryCard>(v1Value7).changed;
-        call.leave(v1, v1Value7);
-        call.leave(a0, changed);
-    }
-    if (wide(changed) == 0)
-    {
-        call.leave(v0, element<&ShellInfo::memCardUi>(self).firstLoadDone);
-        goto firstTime;
-    }
-notReady:
     as<UiMemCard>(self)->firstLoadDone = 0;
     goto returnZero;
 firstTime:
@@ -8485,33 +8486,33 @@ loadingPrinted:
         call.leave(v0, v0Value3);
         call.leave(a0, stepCounter2);
     }
-    if (wide(v0Value3) == 0)
-        goto load;
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(as<UiMemCard>(self)->steps[1].index)));
+    if (wide(v0Value3) != 0)
     {
-        const bool c = call.reg64(v1) != 0xffffffffffffffffull;
-        call.leave(v0, 0);
-        if (c)
-            goto done;
+        call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(as<UiMemCard>(self)->steps[1].index)));
+        {
+            const bool c = call.reg64(v1) != 0xffffffffffffffffull;
+            call.leave(v0, 0);
+            if (c)
+                goto done;
+        }
+        {
+            v1Value9 = as<UiMemCard>(self)->steps[1].func;
+            call.leave(v1, v1Value9);
+        }
+        {
+            const bool c = wide(v1Value9) != 0x1a24f0ull;
+            call.leave(v0, 0);
+            if (c)
+                goto done;
+        }
+        call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 15);
+        {
+            const bool c = call.reg64(v0) != 0;
+            call.leave(v0, 0);
+            if (c)
+                goto done;
+        }
     }
-    {
-        v1Value9 = as<UiMemCard>(self)->steps[1].func;
-        call.leave(v1, v1Value9);
-    }
-    {
-        const bool c = wide(v1Value9) != 0x1a24f0ull;
-        call.leave(v0, 0);
-        if (c)
-            goto done;
-    }
-    call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 15);
-    {
-        const bool c = call.reg64(v0) != 0;
-        call.leave(v0, 0);
-        if (c)
-            goto done;
-    }
-load:
     {
         const uint32_t shell = sdata->shell;
         const uint64_t a0Value3 = 0x10000ull | 0x9e48ull;
@@ -8526,13 +8527,13 @@ load:
     if (call.callGuest(8, kLoadGlobalData, kLoaded)) return;
 loaded:
     call.leave64(v1, as<UiMemCardLoadGlobalDataFrame>(call.sp())->globalWord0);
-    if (call.reg64(v0) != 0)
-        goto loadOk;
-    call.leave(v0, 1);
-    as<UiMemCard>(self)->firstLoadDone = 0;
-    as<UiMemCard>(self)->state = 1u;
-    goto returnZero;
-loadOk:
+    if (call.reg64(v0) == 0)
+    {
+        call.leave(v0, 1);
+        as<UiMemCard>(self)->firstLoadDone = 0;
+        as<UiMemCard>(self)->state = 1u;
+        goto returnZero;
+    }
     call.leave64(v0, call.reg64(v1) & 0x1ull);
     {
         const bool c = call.reg64(v0) == 0;
@@ -8542,8 +8543,7 @@ loadOk:
     }
     call.leave(v0, as<UiMemCard>(self)->loadingGame);
     call.leave(a1, sdata->game);
-    if (call.reg64(v0) != 0)
-        goto settingsCommon;
+    if (call.reg64(v0) == 0)
     {
         const uint64_t globalWordC = as<UiMemCardLoadGlobalDataFrame>(call.sp())->globalWordC;
         const uint64_t a0Value5 = 0x1a0000ull | 0x8000ull;
@@ -8577,7 +8577,6 @@ loadOk:
         const uint64_t controls2 = static_cast<uint64_t>(static_cast<int64_t>(v0Value13) >> 32);
         element<&TheGame::controls>(a0Value6 + 0x6664) = static_cast<uint32_t>(controls2);
     }
-settingsCommon:
     {
         const uint64_t globalWord85 = as<UiMemCardLoadGlobalDataFrame>(call.sp())->globalWord8;
         const uint64_t v1Value17 = 0x1a0000ull | 0x8000ull;
@@ -8718,10 +8717,10 @@ clearButton40:
     }
     call.leave(v0, element<&ShellInfo::storyMovie1State>(call.reg(v1)));
     call.write<uint32_t>(call.reg(v1) - 0x94, 0);
-    if (call.reg64(v0) != call.reg64(a1))
-        goto next40;
-    element<&ShellInfo::storyMovie1State>(call.reg(v1)) = 0;
-next40:
+    if (call.reg64(v0) == call.reg64(a1))
+    {
+        element<&ShellInfo::storyMovie1State>(call.reg(v1)) = 0;
+    }
     call.leave(a0, call.reg(a0) - 0x1);
 step40:
     call.leave(v1, call.reg(v1) + 4);
@@ -8761,10 +8760,10 @@ clearButton160:
     }
     call.leave(v0, element<&ShellInfo::storyMovie1State>(call.reg(v1)));
     call.write<uint32_t>(call.reg(v1) - 0x94, 0);
-    if (call.reg64(v0) != call.reg64(a1))
-        goto next160;
-    element<&ShellInfo::storyMovie1State>(call.reg(v1)) = 0;
-next160:
+    if (call.reg64(v0) == call.reg64(a1))
+    {
+        element<&ShellInfo::storyMovie1State>(call.reg(v1)) = 0;
+    }
     call.leave(a0, call.reg(a0) - 0x1);
 step160:
     call.leave(v1, call.reg(v1) + 4);
@@ -8804,10 +8803,10 @@ clearButton180:
     }
     call.leave(v0, element<&ShellInfo::storyMovie1State>(call.reg(v1)));
     call.write<uint32_t>(call.reg(v1) - 0x94, 0);
-    if (call.reg64(v0) != call.reg64(a1))
-        goto next180;
-    element<&ShellInfo::storyMovie1State>(call.reg(v1)) = 0;
-next180:
+    if (call.reg64(v0) == call.reg64(a1))
+    {
+        element<&ShellInfo::storyMovie1State>(call.reg(v1)) = 0;
+    }
     call.leave(a0, call.reg(a0) - 0x1);
 step180:
     call.leave(v1, call.reg(v1) + 4);
@@ -8847,10 +8846,10 @@ clearButton1c0:
     }
     call.leave(v0, element<&ShellInfo::storyMovie1State>(call.reg(v1)));
     call.write<uint32_t>(call.reg(v1) - 0x94, 0);
-    if (call.reg64(v0) != call.reg64(a1))
-        goto next1c0;
-    element<&ShellInfo::storyMovie1State>(call.reg(v1)) = 0;
-next1c0:
+    if (call.reg64(v0) == call.reg64(a1))
+    {
+        element<&ShellInfo::storyMovie1State>(call.reg(v1)) = 0;
+    }
     call.leave(a0, call.reg(a0) - 0x1);
 step1c0:
     call.leave(v1, call.reg(v1) + 4);
@@ -8890,10 +8889,10 @@ clearButton1e0:
     }
     call.leave(v0, element<&ShellInfo::storyMovie1State>(call.reg(v1)));
     call.write<uint32_t>(call.reg(v1) - 0x94, 0);
-    if (call.reg64(v0) != call.reg64(a1))
-        goto next1e0;
-    element<&ShellInfo::storyMovie1State>(call.reg(v1)) = 0;
-next1e0:
+    if (call.reg64(v0) == call.reg64(a1))
+    {
+        element<&ShellInfo::storyMovie1State>(call.reg(v1)) = 0;
+    }
     call.leave(a0, call.reg(a0) - 0x1);
 step1e0:
     call.leave(v1, call.reg(v1) + 4);
@@ -9608,20 +9607,20 @@ globalSaved:
 spCleared:
     call.leave(v1, as<UiMemCard>(self)->interruptState);
     call.leave(t6, sdata->shell);
-    if (call.reg64(v1) != 0)
-        goto spLevel;
+    if (call.reg64(v1) == 0)
     {
-        const uint64_t spWord02 = as<UiMemCardSaveGameDataFrame>(call.sp())->spWord0;
-        const uint64_t v1Value20 = 0xffffffffffff0000ull | 0x7ffull;
-        const uint64_t v0Value41 = spWord02 & v1Value20;
-        const uint64_t spWord06 = v0Value41 | 0x7000ull;
-        as<UiMemCardSaveGameDataFrame>(call.sp())->spWord0 = spWord06;
-        call.leave64(v0, spWord06);
-        call.leave64(v1, v1Value20);
-        call.leave(a0, 0x7000);
+        {
+            const uint64_t spWord02 = as<UiMemCardSaveGameDataFrame>(call.sp())->spWord0;
+            const uint64_t v1Value20 = 0xffffffffffff0000ull | 0x7ffull;
+            const uint64_t v0Value41 = spWord02 & v1Value20;
+            const uint64_t spWord06 = v0Value41 | 0x7000ull;
+            as<UiMemCardSaveGameDataFrame>(call.sp())->spWord0 = spWord06;
+            call.leave64(v0, spWord06);
+            call.leave64(v1, v1Value20);
+            call.leave(a0, 0x7000);
+        }
+        goto spFields;
     }
-    goto spFields;
-spLevel:
     {
         const uint64_t a1Value34 = 0xffffffffffff0000ull | 0x7ffull;
         const uint64_t spWord03 = as<UiMemCardSaveGameDataFrame>(call.sp())->spWord0;
@@ -9811,19 +9810,19 @@ notSp:
 coopCleared:
     call.leave(v1, as<UiMemCard>(self)->interruptState);
     call.leave(t6, sdata->shell);
-    if (call.reg64(v1) != 0)
-        goto coopLevel;
+    if (call.reg64(v1) == 0)
     {
-        const uint64_t coopWord02 = as<UiMemCardSaveGameDataFrame>(call.sp())->coopWord0;
-        const uint64_t v0Value67 = coopWord02 & 0xffffffffffffffe0ull;
-        const uint64_t coopWord011 = v0Value67 | 0xeull;
-        as<UiMemCardSaveGameDataFrame>(call.sp())->coopWord0 = coopWord011;
-        call.leave64(v0, coopWord011);
-        call.leave(v1, 0xffffffe0u);
-        call.leave(a0, 0xe);
+        {
+            const uint64_t coopWord02 = as<UiMemCardSaveGameDataFrame>(call.sp())->coopWord0;
+            const uint64_t v0Value67 = coopWord02 & 0xffffffffffffffe0ull;
+            const uint64_t coopWord011 = v0Value67 | 0xeull;
+            as<UiMemCardSaveGameDataFrame>(call.sp())->coopWord0 = coopWord011;
+            call.leave64(v0, coopWord011);
+            call.leave(v1, 0xffffffe0u);
+            call.leave(a0, 0xe);
+        }
+        goto coopFields;
     }
-    goto coopFields;
-coopLevel:
     {
         const uint64_t coopWord03 = as<UiMemCardSaveGameDataFrame>(call.sp())->coopWord0;
         const uint32_t a0Value35 = call.reg(t6) + call.reg(s0);
@@ -10097,12 +10096,13 @@ checkSave:
     {
         const bool c = call.reg64(v0) == call.reg64(v1);
         call.leave(v1, 2);
-        if (c)
-            goto saveDone;
+        if (!c)
+        {
+            call.leave(v0, 0);
+            as<UiMemCard>(self)->state = call.reg(v1);
+            goto done;
+        }
     }
-    call.leave(v0, 0);
-    as<UiMemCard>(self)->state = call.reg(v1);
-    goto done;
 saveDone:
     call.move(a0, s2);
     if (call.callGuest(8, kDisableInterupt, kInterruptDisabled)) return;

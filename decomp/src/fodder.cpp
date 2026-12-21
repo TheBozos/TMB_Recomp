@@ -1592,10 +1592,11 @@ afterInputGetInput1:
         goto checkLeft;
     call.leave(v0, as<Vehicle>(self)->rightBlinkTimer);
     call.move(a0, s0);
-    if (call.reg64(v0) == 0)
-        goto afterFodderRightTurnSignal1;
-    call.leave(a1, 0);
-    if (call.callGuest(8, kFodderRightTurnSignal, kAfterFodderRightTurnSignal1)) return;
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(a1, 0);
+        if (call.callGuest(8, kFodderRightTurnSignal, kAfterFodderRightTurnSignal1)) return;
+    }
 afterFodderRightTurnSignal1:
     call.leave(v0, as<Vehicle>(self)->leftBlinkTimer);
     call.leave(a0, 0x2000);
@@ -1618,10 +1619,11 @@ afterInputGetInput2:
     }
     call.leave(v0, as<Vehicle>(self)->leftBlinkTimer);
     call.move(a0, s0);
-    if (call.reg64(v0) == 0)
-        goto afterFodderLeftTurnSignal2;
-    call.leave(a1, 0);
-    if (call.callGuest(8, kFodderLeftTurnSignal, kAfterFodderLeftTurnSignal2)) return;
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(a1, 0);
+        if (call.callGuest(8, kFodderLeftTurnSignal, kAfterFodderLeftTurnSignal2)) return;
+    }
 afterFodderLeftTurnSignal2:
     call.leave(v0, as<Vehicle>(self)->rightBlinkTimer);
     call.leave(a0, 0x2000);
@@ -1707,29 +1709,29 @@ afterTimerGetFieldCount1:
 afterTimerGetFieldCount2:
     call.leave(a1, sdata->whichSwitch_797);
     sdata->lastChangeField_795 = call.reg(v0);
-    if (call.reg64(a1) == 0)
-        goto stepHeadlights;
-    call.leave(v0, sdata->whichChild_796);
-    if (call.reg64(a1) == call.reg64(s1))
-        goto stepLeft;
+    if (call.reg64(a1) != 0)
     {
-        const uint32_t hierswitch2 = as<Vehicle>(self)->rightSignalSwitch;
-        // type: hierswitch2 hierswitch
-        const uint32_t whichChild_7965 = call.reg(v0) + 1;
-        sdata->whichChild_796 = whichChild_7965;
-        const uint32_t childCount = as<hierswitch>(hierswitch2)->childCount;
-        v0Value2 = static_cast<int64_t>(wide(whichChild_7965)) < static_cast<int64_t>(wide(childCount));
-        call.leave(v0, v0Value2);
-        call.leave(v1, childCount);
-        call.leave(a0, hierswitch2);
-    }
-    if (wide(v0Value2) != 0)
+        call.leave(v0, sdata->whichChild_796);
+        if (call.reg64(a1) == call.reg64(s1))
+            goto stepLeft;
+        {
+            const uint32_t hierswitch2 = as<Vehicle>(self)->rightSignalSwitch;
+            // type: hierswitch2 hierswitch
+            const uint32_t whichChild_7965 = call.reg(v0) + 1;
+            sdata->whichChild_796 = whichChild_7965;
+            const uint32_t childCount = as<hierswitch>(hierswitch2)->childCount;
+            v0Value2 = static_cast<int64_t>(wide(whichChild_7965)) < static_cast<int64_t>(wide(childCount));
+            call.leave(v0, v0Value2);
+            call.leave(v1, childCount);
+            call.leave(a0, hierswitch2);
+        }
+        if (wide(v0Value2) != 0)
+            goto showSwitch;
+        sdata->whichChild_796 = 0;
+        call.leave(a1, 0);
+        sdata->whichSwitch_797 = 0;
         goto showSwitch;
-    sdata->whichChild_796 = 0;
-    call.leave(a1, 0);
-    sdata->whichSwitch_797 = 0;
-    goto showSwitch;
-stepHeadlights:
+    }
     {
         const uint32_t whichChild_796 = sdata->whichChild_796;
         const uint32_t hierswitch3 = as<Vehicle>(self)->headlightSwitch;
@@ -1760,11 +1762,12 @@ stepLeft:
         call.leave(v1, childCount3);
         call.leave(a0, hierswitch4);
     }
-    if (wide(v0Value6) != 0)
-        goto showSwitch;
-    call.leave(a1, 2);
-    sdata->whichChild_796 = 0;
-    sdata->whichSwitch_797 = 2u;
+    if (wide(v0Value6) == 0)
+    {
+        call.leave(a1, 2);
+        sdata->whichChild_796 = 0;
+        sdata->whichSwitch_797 = 2u;
+    }
 showSwitch:
     call.leave(v0, 1);
     if (call.reg64(a1) != 0)
@@ -1926,15 +1929,15 @@ afterInputGetInput7:
 readBlinkers:
     call.leave(v0, as<Vehicle>(self)->leftBlinkTimer);
 blinkers:
-    if (call.reg64(v0) != 0)
-        goto updateBlinkers;
-    call.leave(v0, as<Vehicle>(self)->rightBlinkTimer);
     if (call.reg64(v0) == 0)
     {
-        call.leave(v0, as<Vehicle>(self)->brakeLightTimer);
-        goto brakes;
+        call.leave(v0, as<Vehicle>(self)->rightBlinkTimer);
+        if (call.reg64(v0) == 0)
+        {
+            call.leave(v0, as<Vehicle>(self)->brakeLightTimer);
+            goto brakes;
+        }
     }
-updateBlinkers:
     call.move(a0, s0);
     if (call.callGuest(8, kFodderUpdateBlinkers, kAfterFodderUpdateBlinkers)) return;
 afterFodderUpdateBlinkers:
@@ -1950,21 +1953,21 @@ brakes:
 afterFodderUpdateBrakeLights:
     call.leave(v0, as<Vehicle>(self)->wallSpin);
 checkHold:
-    if (call.reg64(v0) == 0)
-        goto steer;
+    if (call.reg64(v0) != 0)
     {
-        const uint32_t framesSinceCarHit = as<Vehicle>(self)->framesSinceCarHit;
-        v0Value7 = static_cast<int64_t>(wide(framesSinceCarHit)) < 121;
-        call.leave(v0, v0Value7);
+        {
+            const uint32_t framesSinceCarHit = as<Vehicle>(self)->framesSinceCarHit;
+            v0Value7 = static_cast<int64_t>(wide(framesSinceCarHit)) < 121;
+            call.leave(v0, v0Value7);
+        }
+        if (wide(v0Value7) == 0)
+        {
+            as<Vehicle>(self)->wallSpin = 0;
+            goto done;
+        }
+        call.leave64(ra, as<VehicleHighwayFodderUpdateInputsFrame>(call.sp())->savedRa);
+        goto exit;
     }
-    if (wide(v0Value7) == 0)
-    {
-        as<Vehicle>(self)->wallSpin = 0;
-        goto done;
-    }
-    call.leave64(ra, as<VehicleHighwayFodderUpdateInputsFrame>(call.sp())->savedRa);
-    goto exit;
-steer:
     call.leave(a0, as<Vehicle>(self)->highwayDriver);
     if (call.callGuest(8, kUpdateSteering, kAfterUpdateSteering)) return;
 afterUpdateSteering:

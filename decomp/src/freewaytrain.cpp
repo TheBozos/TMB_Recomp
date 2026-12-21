@@ -482,12 +482,12 @@ TMB_ROUTINE(0x12e8b0, "blowUpCar__15FreewayTrainCarP9_hierheadfP8_fvectori", cal
         freewayTrainCarSaved = call.reg(s0);
         call.leave64(s1, a3Value);
     }
-    if (wide(state) != 2ull)
-        goto checkIdle;
-    as<FreewayTrainCar>(freewayTrainCarSaved)->state = 0;
-    call.leave(v1, 0);
-    as<FreewayTrainCar>(freewayTrainCarSaved)->frames = 0;
-checkIdle:
+    if (wide(state) == 2ull)
+    {
+        as<FreewayTrainCar>(freewayTrainCarSaved)->state = 0;
+        call.leave(v1, 0);
+        as<FreewayTrainCar>(freewayTrainCarSaved)->frames = 0;
+    }
     call.leave64(ra, as<FreewayTrainCarBlowUpCarFrame>(call.sp())->savedRa);
     if (call.reg64(v1) != 0)
         goto done;
@@ -699,15 +699,16 @@ afterMathfSetFVector:
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector)) return;
 afterMathfCopyVector:
     call.move(a0, s1);
-    if (call.reg64(s0) == 0)
-        goto afterMathfScaleVector;
+    if (call.reg64(s0) != 0)
     {
-        f[12] = 0xbf800000u;
-        const uint64_t s1Value = call.reg64(s1);
-        call.leave(at, 0xbf800000u);
-        call.leave64(a1, s1Value);
+        {
+            f[12] = 0xbf800000u;
+            const uint64_t s1Value = call.reg64(s1);
+            call.leave(at, 0xbf800000u);
+            call.leave64(a1, s1Value);
+        }
+        if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector)) return;
     }
-    if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector)) return;
 afterMathfScaleVector:
     {
         f[12] = 0x40800000u;

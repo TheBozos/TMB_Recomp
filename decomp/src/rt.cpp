@@ -367,9 +367,10 @@ afterTimerWaitForMinUpdateRate1:
     call.leave(a0, 1);
     if (call.callGuest(8, kTimerSetFieldsLastFrame, kAfterTimerSetFieldsLastFrame)) return;
 afterTimerSetFieldsLastFrame:
-    if (call.reg64(s7) == 0)
-        goto afterTimerSetFrameStart;
-     if (call.callGuest(8, kTimerSetFrameStart, kAfterTimerSetFrameStart)) return;
+    if (call.reg64(s7) != 0)
+    {
+         if (call.callGuest(8, kTimerSetFrameStart, kAfterTimerSetFrameStart)) return;
+    }
 afterTimerSetFrameStart:
     call.leave(s0, 0);
     if (call.callGuest(8, kInputUpdate, kAfterInputUpdate1)) return;
@@ -412,16 +413,15 @@ afterInputGetInput:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, sdata->game);
-        if (c)
-            goto inputChecked;
-    }
-    {
-        const uint32_t v0Value6 = call.reg(v0) + call.reg(s2);
-        // type: v0Value6 TheGame 0x1b0000
-        const uint32_t v0Value7 = v0Value6 + call.reg(s1);
-        const uint32_t vehicle = element<&TheGame::playerVehicles>(v0Value7 + 0x28b0);
-        // type: vehicle Vehicle
-        as<Vehicle>(vehicle)->padButtonsByte3 = call.reg(s4);
+        if (!c)
+        {
+            const uint32_t v0Value6 = call.reg(v0) + call.reg(s2);
+            // type: v0Value6 TheGame 0x1b0000
+            const uint32_t v0Value7 = v0Value6 + call.reg(s1);
+            const uint32_t vehicle = element<&TheGame::playerVehicles>(v0Value7 + 0x28b0);
+            // type: vehicle Vehicle
+            as<Vehicle>(vehicle)->padButtonsByte3 = call.reg(s4);
+        }
     }
 inputChecked:
     call.leave(a1, sdata->game);
@@ -448,8 +448,7 @@ springViews:
      if (call.callGuest(8, kViewGameIsInRearViewMode, kAfterViewGameIsInRearViewMode1)) return;
 afterViewGameIsInRearViewMode1:
     call.leave(s2, 2);
-    if (call.reg64(v0) != 0)
-        goto springPads;
+    if (call.reg64(v0) == 0)
     {
         const uint32_t game4 = sdata->game;
         const uint64_t v0Value9 = 0x140000ull | 0xc0d0ull;
@@ -556,12 +555,13 @@ swapped:
     if (call.callGuest(8, kSceGsSyncPath, kAfterSceGsSyncPath2)) return;
 afterSceGsSyncPath2:
     call.leave(v0, 3);
-    if (call.reg64(s2) != 3ull)
-        goto halfOffset;
-    if (call.reg64(s0) == call.reg64(s2))
+    if (call.reg64(s2) == 3ull)
     {
-        call.leave(s1, call.reg(s0) + 1);
-        goto skipView;
+        if (call.reg64(s0) == call.reg64(s2))
+        {
+            call.leave(s1, call.reg(s0) + 1);
+            goto skipView;
+        }
     }
 halfOffset:
      if (call.callGuest(8, kIeGsHalfTexelOffsetOnOff, kAfterIeGsHalfTexelOffsetOnOff)) return;
@@ -625,10 +625,11 @@ afterHudUpdateHUDPosition1:
     call.leave(v0, 1);
 scene:
     call.leave(v1, 3);
-    if (call.reg64(s0) == call.reg64(v0))
-        goto flushPair;
-    if (call.reg64(s0) != call.reg64(v1))
-        goto drawHier;
+    if (call.reg64(s0) != call.reg64(v0))
+    {
+        if (call.reg64(s0) != call.reg64(v1))
+            goto drawHier;
+    }
 flushPair:
     call.leave(s1, call.reg(s0) + 1);
     if (call.callGuest(8, kHier2pFlushDma, kAfterHier2pFlushDma)) return;
@@ -660,10 +661,11 @@ particlesPrepped:
     if (call.callGuest(8, kViewUpdate, kAfterViewUpdate2)) return;
 afterViewUpdate2:
     call.leave(a0, sdata->game);
-    if (call.reg64(s3) != 0)
-        goto hudPosition1;
-    if (call.reg64(s7) != 0)
-        goto afterHudUpdateHUDPosition2;
+    if (call.reg64(s3) == 0)
+    {
+        if (call.reg64(s7) != 0)
+            goto afterHudUpdateHUDPosition2;
+    }
 hudPosition1:
     call.leave(a1, 1);
     if (call.callGuest(8, kHudUpdateHUDPosition, kAfterHudUpdateHUDPosition2)) return;
@@ -688,10 +690,11 @@ secondPair:
     if (call.callGuest(8, kViewUpdate, kAfterViewUpdate4)) return;
 afterViewUpdate4:
     call.leave(a0, sdata->game);
-    if (call.reg64(s3) != 0)
-        goto hudPosition3;
-    if (call.reg64(s7) != 0)
-        goto afterHudUpdateHUDPosition3;
+    if (call.reg64(s3) == 0)
+    {
+        if (call.reg64(s7) != 0)
+            goto afterHudUpdateHUDPosition3;
+    }
 hudPosition3:
     call.leave(a1, 3);
     if (call.callGuest(8, kHudUpdateHUDPosition, kAfterHudUpdateHUDPosition3)) return;
@@ -791,8 +794,7 @@ afterInputUpdate2:
      if (call.callGuest(8, kViewGameIsInRearViewMode, kAfterViewGameIsInRearViewMode2)) return;
 afterViewGameIsInRearViewMode2:
     call.leave(s2, 2);
-    if (call.reg64(v0) != 0)
-        goto viewCounted;
+    if (call.reg64(v0) == 0)
     {
         const uint32_t game7 = sdata->game;
         const uint32_t v0Value15 = game7 + call.reg(s6);
@@ -1047,14 +1049,15 @@ playersDone:
         call.leave(v1, gameMode);
         call.leave64(ra, savedRa);
     }
-    if (wide(gameMode) != 0)
-        goto returnReason2;
-    call.leave(a0, 1);
-    call.leave64(s3, as<RtPauseRTFrame>(call.sp())->savedS3);
-    call.leave(a1, 1);
-    call.close64(0x50, {{s2, 0x20}, {s1, 0x10}, {s0, 0}});
-    call.jumpGuest(kRtReturnToShell);
-    return;
+    if (wide(gameMode) == 0)
+    {
+        call.leave(a0, 1);
+        call.leave64(s3, as<RtPauseRTFrame>(call.sp())->savedS3);
+        call.leave(a1, 1);
+        call.close64(0x50, {{s2, 0x20}, {s1, 0x10}, {s0, 0}});
+        call.jumpGuest(kRtReturnToShell);
+        return;
+    }
 returnReason2:
     call.leave(a0, 2);
     call.leave64(s3, as<RtPauseRTFrame>(call.sp())->savedS3);
@@ -1125,8 +1128,7 @@ TMB_ROUTINE(0x15bb80, "rtTimeToReturnToShell__Fi", calls, none)
     if (call.reg64(v0) == 0)
         goto return0;
     call.leave(v0, element<&GameData::gRtReturn>(call.reg(a1) + 0x4));
-    if (call.reg64(a0) == 0)
-        goto checkDelay;
+    if (call.reg64(a0) != 0)
     {
         const uint32_t gRtReturn3 = call.reg(v0) - 0x1;
         element<&GameData::gRtReturn>(call.reg(a1) + 0x4) = gRtReturn3;

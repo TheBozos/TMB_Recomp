@@ -510,14 +510,14 @@ checkMaterial:
         call.leave(v0, 4);
         call.leave(v1, v1Value);
     }
-    if (wide(v1Value) == call.reg64(s5))
-        goto sprayMaterial;
-    if (call.reg64(v1) != call.reg64(v0))
+    if (wide(v1Value) != call.reg64(s5))
     {
-        call.leave(v0, as<Vehicle>(call.reg(s0) - 0x1c70)->tires[2].sprayFx);
-        goto checkEffectLoaded;
+        if (call.reg64(v1) != call.reg64(v0))
+        {
+            call.leave(v0, as<Vehicle>(call.reg(s0) - 0x1c70)->tires[2].sprayFx);
+            goto checkEffectLoaded;
+        }
     }
-sprayMaterial:
     f[0] = as<Vehicle>(call.reg(s1))->speed;
     call.leave(at, 0x3f000000); // 0.5f
     f[1] = 0x3f000000u;
@@ -539,18 +539,18 @@ sprayMaterial:
 sprayOffset:
     call.leave(v0, 2);
     f[0] = as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->sprayOffsetX;
-    if (call.reg64(s3) != 2ull)
-        goto negateX;
-    call.leave(v1, as<Vehicle>(call.reg(s1))->vehicleKind);
-    call.leave(v0, 0x140);
-    if (call.reg64(v1) == 0x140ull)
+    if (call.reg64(s3) == 2ull)
     {
-        as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->sprayOffsetX = 0;
-        goto pickFx;
+        call.leave(v1, as<Vehicle>(call.reg(s1))->vehicleKind);
+        call.leave(v0, 0x140);
+        if (call.reg64(v1) == 0x140ull)
+        {
+            as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->sprayOffsetX = 0;
+            goto pickFx;
+        }
+        call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(as<Vehicle>(call.reg(s0) - 0x1c70)->tires[2].material)));
+        goto pickFxLoaded;
     }
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(as<Vehicle>(call.reg(s0) - 0x1c70)->tires[2].material)));
-    goto pickFxLoaded;
-negateX:
     f[0] = f[0] ^ 0x80000000;
     as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->sprayOffsetX = f[0];
 pickFx:
@@ -564,15 +564,15 @@ pickFxLoaded:
     }
     call.leave(a1, call.reg(v0) + 0x20);
     call.leave(a0, call.reg(v0) + 0x10);
-    if (call.reg64(s3) != call.reg64(fp))
-        goto sprayRight;
+    if (call.reg64(s3) == call.reg64(fp))
     {
-        call.leave(v0, 0x440000);
-        call.leave(t0, sym::upAndBackLeft_795.address);
+        {
+            call.leave(v0, 0x440000);
+            call.leave(t0, sym::upAndBackLeft_795.address);
+        }
+        goto sprayFx;
+        // upAndBackLeft_795;
     }
-    goto sprayFx;
-    // upAndBackLeft_795;
-sprayRight:
     {
         call.leave(v0, 0x440000);
         call.leave(t0, sym::upAndBackRight_796.address);
@@ -591,15 +591,15 @@ sprayFx:
 mudSpray:
     call.leave(a1, call.reg(v0) + 0x20);
     call.leave(a0, call.reg(v0) + 0x10);
-    if (call.reg64(s3) != call.reg64(fp))
-        goto mudSprayRight;
+    if (call.reg64(s3) == call.reg64(fp))
     {
-        call.leave(v0, 0x440000);
-        call.leave(t0, sym::upAndBackLeftMud_797.address);
+        {
+            call.leave(v0, 0x440000);
+            call.leave(t0, sym::upAndBackLeftMud_797.address);
+        }
+        goto mudSprayFx;
+        // upAndBackLeftMud_797;
     }
-    goto mudSprayFx;
-    // upAndBackLeftMud_797;
-mudSprayRight:
     {
         call.leave(v0, 0x440000);
         call.leave(t0, sym::upAndBackRightMud_798.address);
@@ -642,10 +642,10 @@ haveParticle:
     call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(as<Vehicle>(call.reg(s0) - 0x1c70)->tires[2].material)));
     f[0] = call.read<uint32_t>(0x4f8ed8); // 0.075f
     call.leave(v1, as<Vehicle>(call.reg(s0) - 0x1c70)->tires[2].material);
-    if (call.reg64(v0) != call.reg64(s5))
-        goto sizeX;
-    f[0] = call.read<uint32_t>(0x4f8edc); // 0.1f
-sizeX:
+    if (call.reg64(v0) == call.reg64(s5))
+    {
+        f[0] = call.read<uint32_t>(0x4f8edc); // 0.1f
+    }
     {
         f[0] = bozo::fmul(ctx, f[1], f[0]);
         as<Fx>(call.reg(a0))->speedMin = f[0];
@@ -655,10 +655,10 @@ sizeX:
         f[1] = as<Vehicle>(call.reg(s1))->absSpeed;
         call.leave(v0, v0Value4);
     }
-    if (wide(v0Value4) != call.reg64(s5))
-        goto sizeY;
-    f[0] = call.read<uint32_t>(0x4f8ee4); // 0.4f
-sizeY:
+    if (wide(v0Value4) == call.reg64(s5))
+    {
+        f[0] = call.read<uint32_t>(0x4f8ee4); // 0.4f
+    }
     f[0] = bozo::fmul(ctx, f[1], f[0]);
     as<Fx>(call.reg(a0))->speedMax = f[0];
     call.leave(s3, call.reg(s3) + 1);
@@ -673,30 +673,30 @@ nextSprayTire:
     }
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s1))->drifting)));
     call.leave(v1, as<Vehicle>(call.reg(s1))->flags478Byte4);
-    if (call.reg64(v0) != 0)
-        goto flagged;
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s1))->flags478Byte4)));
-    call.leave(s4, 0);
-    if (call.reg64(v0) != 0)
-        goto checkBrake;
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s1))->flags488Byte7)));
     if (call.reg64(v0) == 0)
-        goto splashes;
-     goto checkBrake;
-flagged:
+    {
+        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s1))->flags478Byte4)));
+        call.leave(s4, 0);
+        if (call.reg64(v0) != 0)
+            goto checkBrake;
+        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s1))->flags488Byte7)));
+        if (call.reg64(v0) == 0)
+            goto splashes;
+         goto checkBrake;
+    }
     call.leave(s4, 0);
 checkBrake:
     call.leave(v0, 1);
-    if (call.reg64(v1) != 0)
-        goto rearMode;
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s1))->flags488Byte7)));
+    if (call.reg64(v1) == 0)
     {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 1);
-        if (c)
-            goto checkSlide;
+        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s1))->flags488Byte7)));
+        {
+            const bool c = call.reg64(v0) == 0;
+            call.leave(v0, 1);
+            if (c)
+                goto checkSlide;
+        }
     }
-rearMode:
     call.leave(s4, 2);
     goto setMark;
 checkSlide:
@@ -876,13 +876,13 @@ tire2Marked:
     call.leave(v1, as<Vehicle>(call.reg(s1))->vehicleKind);
     call.leave(v0, 0x140);
     call.move(a0, s1);
-    if (call.reg64(v1) != 0x140ull)
-        goto tire3;
-    call.leave(v0, 1);
-    if (call.reg64(s4) != 0)
-        goto marked;
-    call.move(a0, s1);
-tire3:
+    if (call.reg64(v1) == 0x140ull)
+    {
+        call.leave(v0, 1);
+        if (call.reg64(s4) != 0)
+            goto marked;
+        call.move(a0, s1);
+    }
     call.leave(a1, 3);
     if (call.callGuest(8, kSkidmarkAddSkidMark, kTire3Marked)) return;
 tire3Marked:
@@ -903,13 +903,13 @@ splashOffset:
     {
         const bool c = call.reg64(v1) != 0x140ull;
         call.leave(v0, 0x160);
-        if (c)
-            goto checkKind160;
+        if (!c)
+        {
+            call.leave(s3, 1);
+            as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->effectOffsetX = 0;
+            goto splashStart;
+        }
     }
-    call.leave(s3, 1);
-    as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->effectOffsetX = 0;
-    goto splashStart;
-checkKind160:
     {
         const bool c = call.reg64(v1) != call.reg64(v0);
         call.leave(v0, 0xf0);
@@ -1018,27 +1018,27 @@ splash4:
 splashDone:
     call.leave(v0, 1);
 checkTire1:
-    if (call.reg64(s3) != call.reg64(v0))
-        goto checkTire2;
-    f[0] = as<Vehicle>(call.reg(s1))->rearAxleY;
-    as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->effectOffsetY = f[0];
-checkTire2:
-    call.leave(v0, 2);
-    if (call.reg64(s3) == 0)
-        goto negateSplash;
-    if (call.reg64(s3) != call.reg64(v0))
+    if (call.reg64(s3) == call.reg64(v0))
     {
-        call.leave(s3, call.reg(s3) + 1);
-        goto nextSplashTire;
+        f[0] = as<Vehicle>(call.reg(s1))->rearAxleY;
+        as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->effectOffsetY = f[0];
     }
-negateSplash:
+    call.leave(v0, 2);
+    if (call.reg64(s3) != 0)
+    {
+        if (call.reg64(s3) != call.reg64(v0))
+        {
+            call.leave(s3, call.reg(s3) + 1);
+            goto nextSplashTire;
+        }
+    }
     call.leave(v1, as<Vehicle>(call.reg(s1))->vehicleKind);
     call.leave(v0, 0x140);
     f[0] = as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->effectOffsetX;
-    if (call.reg64(v1) != 0x140ull)
-        goto storeSplashX;
-    f[0] = as<Vehicle>(call.reg(s1))->tireOffsetX;
-storeSplashX:
+    if (call.reg64(v1) == 0x140ull)
+    {
+        f[0] = as<Vehicle>(call.reg(s1))->tireOffsetX;
+    }
     f[0] = f[0] ^ 0x80000000;
     as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->effectOffsetX = f[0];
     call.leave(s3, call.reg(s3) + 1);
@@ -1745,10 +1745,10 @@ TMB_ROUTINE(0x168ef0, "skidmarkStretchOldSkidMark__7VehicleP8_tireDat", calls, n
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     call.leave(v0, call.reg(v0) + call.reg(a2));
     call.leave(v1, 1);
-    if (bozo::fcond(ctx))
-        goto checkDirection;
-    call.leave(v1, 0);
-checkDirection:
+    if (!bozo::fcond(ctx))
+    {
+        call.leave(v1, 0);
+    }
     call.leave(v0, element<&TheGame::skidMarkForward>(call.reg(v0)));
     if (call.reg64(v0) != call.reg64(v1))
         goto checkStretch;
@@ -1878,12 +1878,12 @@ stopped:
     }
     call.leave(v0, as<TireDat>(tireDat)->skidFrontStuck);
     call.leave(s5, 1);
-    if (call.reg64(v0) == 0)
-        goto checkFrontStretch;
-    call.leave(v0, as<TireDat>(tireDat)->skidBackStuck);
     if (call.reg64(v0) != 0)
-        goto checkStretch;
-checkFrontStretch:
+    {
+        call.leave(v0, as<TireDat>(tireDat)->skidBackStuck);
+        if (call.reg64(v0) != 0)
+            goto checkStretch;
+    }
     call.leave(v0, as<TireDat>(tireDat)->skidFromFront);
     {
         const bool c = call.reg64(v0) == 0;
@@ -2441,11 +2441,12 @@ matrixRow:
 batch:
     call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < 48);
     call.move(s3, s2);
-    if (call.reg64(v0) != 0)
-        goto lastBatch;
-    call.leave(s3, kBatchSize);
-    call.leave(s2, call.reg(s2) - kBatchSize);
-    goto batchTag;
+    if (call.reg64(v0) == 0)
+    {
+        call.leave(s3, kBatchSize);
+        call.leave(s2, call.reg(s2) - kBatchSize);
+        goto batchTag;
+    }
 lastBatch:
     call.leave(s2, 0);
 batchTag:
@@ -2516,16 +2517,17 @@ corner:
         call.leave64(t0, t7Value2);
         call.leave(t9, next);
     }
-    if (wide(next) == call.reg64(a0))
-        goto startBatch;
-    call.leave(v0, static_cast<int64_t>(call.reg64(t0)) < static_cast<int64_t>(call.reg64(s3)));
+    if (wide(next) != call.reg64(a0))
     {
-        const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.reg(t9) << 6);
-        if (c)
+        call.leave(v0, static_cast<int64_t>(call.reg64(t0)) < static_cast<int64_t>(call.reg64(s3)));
         {
-            if (call.checkpoint(32, kCorners)) return;
-            goto corners;
+            const bool c = call.reg64(v0) != 0;
+            call.leave(v0, call.reg(t9) << 6);
+            if (c)
+            {
+                if (call.checkpoint(32, kCorners)) return;
+                goto corners;
+            }
         }
     }
 startBatch:
@@ -2768,11 +2770,12 @@ texCoord:
     }
 batchEnd:
     call.leave(v0, 0x10000000);
-    if (static_cast<int64_t>(call.reg64(s2)) <= 0)
-        goto batchFlush;
-    call.leave(t3, call.reg(t3) + 1);
-    call.write<uint32_t>(call.reg(t1), call.reg(v0));
-    call.leave(t1, call.reg(t1) + 4);
+    if (static_cast<int64_t>(call.reg64(s2)) > 0)
+    {
+        call.leave(t3, call.reg(t3) + 1);
+        call.write<uint32_t>(call.reg(t1), call.reg(v0));
+        call.leave(t1, call.reg(t1) + 4);
+    }
 batchFlush:
     {
         const uint32_t t3Value9 = call.reg(t3) + 1;

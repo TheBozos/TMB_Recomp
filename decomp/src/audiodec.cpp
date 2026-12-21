@@ -297,9 +297,10 @@ TMB_ROUTINE(0x200d90, "audioDecEndPut__FP8AudioDeci", leaf, none)
         call.leave64(v1, v0Value2);
         call.leave(a0, hdrCount2);
     }
-    if (wide(v0Value3) != 0)
-        goto headerCounted;
-    as<AudioDec>(call.reg(a2))->state = 1u;
+    if (wide(v0Value3) == 0)
+    {
+        as<AudioDec>(call.reg(a2))->state = 1u;
+    }
 headerCounted:
     call.leave(a1, call.reg(a1) - call.reg(v1));
     call.leave(v0, as<AudioDec>(call.reg(a2))->put);
@@ -492,14 +493,15 @@ TMB_ROUTINE(0x200e80, "audioDecSendToIOP__FP8AudioDec", calls, none)
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 2);
-        if (c)
-            goto stateAtLeast2;
+        if (!c)
+        {
+            call.leave(v0, 0);
+            if (call.reg64(v1) == 0)
+                goto finish;
+            call.leave(a3, as<AudioDec>(call.reg(s0))->count);
+            goto haveCount;
+        }
     }
-    call.leave(v0, 0);
-    if (call.reg64(v1) == 0)
-        goto finish;
-    call.leave(a3, as<AudioDec>(call.reg(s0))->count);
-    goto haveCount;
 stateAtLeast2:
     {
         const bool c = call.reg64(v1) == call.reg64(v0);
@@ -747,14 +749,15 @@ divided:
         call.leave(a0, a0Value3);
         call.leave(t1, t1Value4);
     }
-    if (wide(a0Value3) != 0)
-        goto wraps;
-    call.leave(v0, call.reg(v0) + call.reg(t3));
-    as<IntCell>(call.reg(t4))->value = call.reg(v0);
-    as<IntCell>(call.reg(a1))->value = call.reg(t1);
-    as<IntCell>(call.reg(a2))->value = 0;
-    as<IntCell>(call.reg(a3))->value = 0;
-    return;
+    if (wide(a0Value3) == 0)
+    {
+        call.leave(v0, call.reg(v0) + call.reg(t3));
+        as<IntCell>(call.reg(t4))->value = call.reg(v0);
+        as<IntCell>(call.reg(a1))->value = call.reg(t1);
+        as<IntCell>(call.reg(a2))->value = 0;
+        as<IntCell>(call.reg(a3))->value = 0;
+        return;
+    }
 wraps:
     {
         const uint32_t value2 = call.reg(v0) + call.reg(t3);
@@ -981,10 +984,11 @@ TMB_ROUTINE(0x201238, "sendToIOP__FiPUci", calls, none)
     call.move(v0, a0);
     call.move(s1, a2);
     as<SendToIOPFrame>(call.sp())->savedS0 = call.reg64(s0);
-    if (static_cast<int64_t>(call.reg64(s1)) > 0)
-        goto send;
-    call.leave(v0, 0);
-    goto finish;
+    if (static_cast<int64_t>(call.reg64(s1)) <= 0)
+    {
+        call.leave(v0, 0);
+        goto finish;
+    }
 send:
     as<SendToIOPFrame>(call.sp())->dmaData = call.reg(a1);
     call.leave(a0, 0);

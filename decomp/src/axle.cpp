@@ -323,15 +323,15 @@ afterHdHatTest:
     f[3] = as<Vehicle>(vehicleSaved)->bottomZ;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[1]));
     f[1] = bozo::fadd(ctx, f[0], f[3]);
-    if (bozo::fcond(ctx))
-        goto takeOff;
-    call.leave(at, 0x40400000); // 3.0f
-    f[0] = 0x40400000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    call.leave64(ra, as<VehicleAxleCheckAirborneStartFrame>(call.sp())->savedRa);
     if (!bozo::fcond(ctx))
-        goto done;
-takeOff:
+    {
+        call.leave(at, 0x40400000); // 3.0f
+        f[0] = 0x40400000u;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        call.leave64(ra, as<VehicleAxleCheckAirborneStartFrame>(call.sp())->savedRa);
+        if (!bozo::fcond(ctx))
+            goto done;
+    }
     call.move(a0, s0);
     if (call.callGuest(8, kAxlePauseAll, kAfterAxlePauseAll)) return;
 afterAxlePauseAll:

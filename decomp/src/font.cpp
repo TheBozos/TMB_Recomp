@@ -1235,8 +1235,7 @@ gotSize:
         call.leave(t5, t5Value);
         call.leave(t6, t6Value);
     }
-    if (wide(a2Value3) == 0)
-        goto tag;
+    if (wide(a2Value3) != 0)
     {
         const uint32_t v0Value3 = call.reg(s1) - 0x20;
         const uint32_t v0Value4 = v0Value3 << 24;
@@ -1247,8 +1246,7 @@ tag:
     call.leave(v0, sdata->previousGifTagType);
     call.leave(a0, 2);
     call.leave(v1, sdata->QuadCnt);
-    if (call.reg64(v0) == 2ull)
-        goto sprite;
+    if (call.reg64(v0) != 2ull)
     {
         const uint64_t a1Value3 = 0x44000000ull << 32;
         const uint64_t dword0 = a1Value3 | 0x1ull;
@@ -1445,8 +1443,7 @@ patchTag:
     call.leave(v1, sdata->previousGifTagType);
     call.leave(v0, 2);
     call.leave(s0, 0x500000);
-    if (call.reg64(v1) != 2ull)
-        goto closePacket;
+    if (call.reg64(v1) == 2ull)
     {
         const uint32_t previousGifTagLocation = sdata->previousGifTagLocation;
         const uint32_t v1Value = call.reg(s0) + 0x4580; // kFontPacket

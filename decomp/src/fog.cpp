@@ -530,22 +530,23 @@ TMB_ROUTINE(0x1c3850, "fogUpdate__Fi", calls, none)
     call.leave(constants, 0x230000u + 0x4040);
     call.leave(s2, 0x230000u + 0x3720);
     as<FogUpdateFrame>(call.sp())->savedF20 = f[20];
-    if (call.reg64(v0) != 0)
-        goto changed;
+    if (call.reg64(v0) == 0)
     {
-        const uint32_t a2Value = call.reg(a0) << 2;
-        const uint32_t v0Value = a2Value + sym::s_fogVolChanged.address;
-        s_fogVolChanged2 = element<&GameBss::s_fogVolChanged>(v0Value);
-        f[12] = sdata->fogMaxRange;
-        call.leave(v0, v0Value);
-        call.leave(v1, s_fogVolChanged2);
-        call.leave(a1, 0x500000);
-        call.leave(a2, a2Value);
+        {
+            const uint32_t a2Value = call.reg(a0) << 2;
+            const uint32_t v0Value = a2Value + sym::s_fogVolChanged.address;
+            s_fogVolChanged2 = element<&GameBss::s_fogVolChanged>(v0Value);
+            f[12] = sdata->fogMaxRange;
+            call.leave(v0, v0Value);
+            call.leave(v1, s_fogVolChanged2);
+            call.leave(a1, 0x500000);
+            call.leave(a2, a2Value);
+        }
+        if (wide(s_fogVolChanged2) == 0)
+            goto clip;
+        call.leave(v0, call.reg(a1) + 0x4468);
+        goto clear; // s_fogVolChanged
     }
-    if (wide(s_fogVolChanged2) == 0)
-        goto clip;
-    call.leave(v0, call.reg(a1) + 0x4468);
-    goto clear; // s_fogVolChanged
 changed:
     {
         const uint32_t a2Value2 = call.reg(a0) << 2;
@@ -618,10 +619,11 @@ clear:
     f[0] = bozo::ps2f::toInt(f[7]);
     call.leave(s3, f[0]);
     call.leave(v0, 1);
-    if (!bozo::fcond(ctx))
-        goto calc;
-    element<&GameBss::s_fogVolBlend>(call.reg(a3)) = f[10];
-    element<&GameBss::s_fogVolChanged>(call.reg(t0)) = call.reg(v0);
+    if (bozo::fcond(ctx))
+    {
+        element<&GameBss::s_fogVolBlend>(call.reg(a3)) = f[10];
+        element<&GameBss::s_fogVolChanged>(call.reg(t0)) = call.reg(v0);
+    }
 calc:
     call.leave(a0, sym::fogFA);
     call.leave(a1, sym::fogFB);
@@ -715,11 +717,12 @@ clip:
         call.leave64(v1, v1Value6);
         call.leave(a0, a0Value2);
     }
-    if (static_cast<int64_t>(v1Value6) < 0)
-        goto unsignedCount;
-    f[2] = call.reg(v1);
-    f[2] = bozo::ps2f::fromInt(f[2]);
-    goto setClip;
+    if (static_cast<int64_t>(v1Value6) >= 0)
+    {
+        f[2] = call.reg(v1);
+        f[2] = bozo::ps2f::fromInt(f[2]);
+        goto setClip;
+    }
 unsignedCount:
     {
         const uint64_t v0Value8 = call.reg64(v0) & 0x1ull;

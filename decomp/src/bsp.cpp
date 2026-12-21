@@ -303,22 +303,24 @@ haveDistances:
         goto snapD1;
     f[0] = call.read<uint32_t>(0x4fa888); // -0.001f
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[3]));
-    if (!bozo::fcond(ctx))
-        goto d0Snapped;
-    as<BspVecTestInFrame>(call.sp())->distanceFrom = f[2];
-    f[3] = f[2];
+    if (bozo::fcond(ctx))
+    {
+        as<BspVecTestInFrame>(call.sp())->distanceFrom = f[2];
+        f[3] = f[2];
+    }
 d0Snapped:
     f[0] = call.read<uint32_t>(0x4fa88c); // 0.001f
 snapD1:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
-    if (!bozo::fcond(ctx))
-        goto pickSide;
-    f[0] = call.read<uint32_t>(0x4fa890); // -0.001f
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[2]));
-    if (!bozo::fcond(ctx))
-        goto pickSide;
-    as<BspVecTestInFrame>(call.sp())->distanceTo = f[3];
-    f[2] = f[3];
+    if (bozo::fcond(ctx))
+    {
+        f[0] = call.read<uint32_t>(0x4fa890); // -0.001f
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[2]));
+        if (!bozo::fcond(ctx))
+            goto pickSide;
+        as<BspVecTestInFrame>(call.sp())->distanceTo = f[3];
+        f[2] = f[3];
+    }
 pickSide:
     f[0] = 0;
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[3]));
@@ -342,13 +344,14 @@ sameSide:
         goto crossing;
     }
     call.move(a1, s2);
-    if (call.reg64(a0) != 0)
-        goto recurseWhole;
-    call.write<uint16_t>(call.reg(result) + 0x2c, call.reg(v0));
-    call.write<uint16_t>(call.reg(result) + 0x28, 0);
-    call.write<uint16_t>(call.reg(result) + 0x2a, call.reg(v0));
-    call.write<uint16_t>(call.reg(result) + 0x2e, call.reg(v0));
-    goto restoreRa;
+    if (call.reg64(a0) == 0)
+    {
+        call.write<uint16_t>(call.reg(result) + 0x2c, call.reg(v0));
+        call.write<uint16_t>(call.reg(result) + 0x28, 0);
+        call.write<uint16_t>(call.reg(result) + 0x2a, call.reg(v0));
+        call.write<uint16_t>(call.reg(result) + 0x2e, call.reg(v0));
+        goto restoreRa;
+    }
 recurseWhole:
     call.leave(ra, 0x201418);
     call.move(a2, to);
@@ -379,13 +382,14 @@ crossing:
     as<BspVecTestInFrame>(call.sp())->crossX = f[5];
     as<BspVecTestInFrame>(call.sp())->crossZ = f[4];
     as<BspVecTestInFrame>(call.sp())->crossY = f[6];
-    if (call.reg64(a0) != 0)
-        goto recurseNear;
-    call.write<uint16_t>(call.reg(result) + 0x2c, call.reg(v0));
-    call.write<uint16_t>(call.reg(result) + 0x28, 0);
-    call.write<uint16_t>(call.reg(result) + 0x2a, call.reg(v0));
-    call.write<uint16_t>(call.reg(result) + 0x2e, call.reg(v0));
-    goto nearTraced;
+    if (call.reg64(a0) == 0)
+    {
+        call.write<uint16_t>(call.reg(result) + 0x2c, call.reg(v0));
+        call.write<uint16_t>(call.reg(result) + 0x28, 0);
+        call.write<uint16_t>(call.reg(result) + 0x2a, call.reg(v0));
+        call.write<uint16_t>(call.reg(result) + 0x2e, call.reg(v0));
+        goto nearTraced;
+    }
 recurseNear:
     call.move(a1, s2);
     call.leave(ra, 0x201490);
@@ -414,13 +418,14 @@ farIsFront:
     call.leave(a0, as<hierbsp>(call.reg(node))->front);
 farSide:
     call.leave(s2, call.read<uint16_t>((call.reg(result) + 0x2e)));
-    if (call.reg64(a0) != 0)
-        goto recurseFar;
-    call.write<uint16_t>(call.reg(result) + 0x2c, call.reg(v0));
-    call.write<uint16_t>(call.reg(result) + 0x28, 0);
-    call.write<uint16_t>(call.reg(result) + 0x2a, call.reg(v0));
-    call.write<uint16_t>(call.reg(result) + 0x2e, call.reg(v0));
-    goto farTraced;
+    if (call.reg64(a0) == 0)
+    {
+        call.write<uint16_t>(call.reg(result) + 0x2c, call.reg(v0));
+        call.write<uint16_t>(call.reg(result) + 0x28, 0);
+        call.write<uint16_t>(call.reg(result) + 0x2a, call.reg(v0));
+        call.write<uint16_t>(call.reg(result) + 0x2e, call.reg(v0));
+        goto farTraced;
+    }
 recurseFar:
     call.move(a2, to);
     call.leave(ra, 0x2014f0);
@@ -434,17 +439,18 @@ farTraced:
     call.leave(a0, call.read<uint16_t>((call.reg(result) + 0x2c)));
     call.leave(v1, 0x200);
     call.leave(v0, call.reg64(v0) < 0x1ull);
-    if (call.reg64(a0) != 0x200ull)
-        goto fromSolid;
-    call.leave64(v0, call.reg64(v0) ^ 0x1ull);
+    if (call.reg64(a0) == 0x200ull)
     {
-        const bool c = call.reg64(v0) != 0;
-        call.leave(v0, 1);
-        if (c)
-            goto hit;
+        call.leave64(v0, call.reg64(v0) ^ 0x1ull);
+        {
+            const bool c = call.reg64(v0) != 0;
+            call.leave(v0, 1);
+            if (c)
+                goto hit;
+        }
+        call.leave64(ra, as<BspVecTestInFrame>(call.sp())->savedRa);
+        goto epilogue;
     }
-    call.leave64(ra, as<BspVecTestInFrame>(call.sp())->savedRa);
-    goto epilogue;
 fromSolid:
     {
         const bool c = call.reg64(v0) == 0;

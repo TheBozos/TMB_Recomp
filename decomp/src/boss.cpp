@@ -1456,16 +1456,16 @@ TMB_ROUTINE(0x111550, "UpdateTrans__9FinalBoss", calls, none)
         call.leave64(s0, finalBoss);
         finalBossSaved = call.reg(s0);
     }
-    if (wide(state) != 0)
-        goto checkState5;
+    if (wide(state) == 0)
     {
-        f[13] = 0xc2c80000u;
-        const uint32_t cs = as<FinalBoss>(finalBossSaved)->cs;
-        call.leave(at, 0xc2c80000u);
-        call.leave(v0, cs);
+        {
+            f[13] = 0xc2c80000u;
+            const uint32_t cs = as<FinalBoss>(finalBossSaved)->cs;
+            call.leave(at, 0xc2c80000u);
+            call.leave(v0, cs);
+        }
+        goto easeHeight;
     }
-    goto easeHeight;
-checkState5:
     if (call.reg64(v1) == call.reg64(v0))
     {
         call.leave(v0, as<FinalBoss>(finalBossSaved)->cs);
@@ -1487,45 +1487,45 @@ checkState3:
     {
         const bool c = call.reg64(v1) != call.reg64(v0);
         call.leave(v0, 4);
-        if (c)
-            goto checkState4;
+        if (!c)
+        {
+            {
+                f[13] = 0x43960000u;
+                const uint32_t cs2 = as<FinalBoss>(finalBossSaved)->cs;
+                call.leave(at, 0x43960000);
+                call.leave(v0, cs2);
+            }
+            goto easeHeight;
+        }
     }
-    {
-        f[13] = 0x43960000u;
-        const uint32_t cs2 = as<FinalBoss>(finalBossSaved)->cs;
-        call.leave(at, 0x43960000);
-        call.leave(v0, cs2);
-    }
-    goto easeHeight;
-checkState4:
     {
         const bool c = call.reg64(v1) != call.reg64(v0);
         call.leave(v0, 6);
-        if (c)
-            goto checkState6;
+        if (!c)
+        {
+            {
+                const uint32_t hierCsPool = as<FinalBoss>(finalBossSaved)->cs;
+                // type: hierCsPool HierCsPool
+                f[1] = 0x437a0000u;
+                f[0] = as<HierCsPool>(hierCsPool)->positionZ;
+                call.leave(at, 0x437a0000);
+                call.leave(v0, hierCsPool);
+            }
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+            f[13] = sdata->deltaVertical;
+            if (bozo::fcond(ctx))
+            {
+                f[12] = as<FinalBoss>(finalBossSaved)->climbSpeed;
+                f[14] = call.read<uint32_t>(0x4f75ec); // 0.01f
+                f[13] = f[13] ^ 0x80000000;
+                goto easeClimb;
+            }
+            f[13] = 0;
+            f[14] = call.read<uint32_t>(0x4f75f0); // 0.04f
+            f[12] = as<FinalBoss>(finalBossSaved)->climbSpeed;
+            goto easeClimb;
+        }
     }
-    {
-        const uint32_t hierCsPool = as<FinalBoss>(finalBossSaved)->cs;
-        // type: hierCsPool HierCsPool
-        f[1] = 0x437a0000u;
-        f[0] = as<HierCsPool>(hierCsPool)->positionZ;
-        call.leave(at, 0x437a0000);
-        call.leave(v0, hierCsPool);
-    }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    f[13] = sdata->deltaVertical;
-    if (!bozo::fcond(ctx))
-        goto hold4;
-    f[12] = as<FinalBoss>(finalBossSaved)->climbSpeed;
-    f[14] = call.read<uint32_t>(0x4f75ec); // 0.01f
-    f[13] = f[13] ^ 0x80000000;
-    goto easeClimb;
-hold4:
-    f[13] = 0;
-    f[14] = call.read<uint32_t>(0x4f75f0); // 0.04f
-    f[12] = as<FinalBoss>(finalBossSaved)->climbSpeed;
-    goto easeClimb;
-checkState6:
     {
         const bool c = call.reg64(v1) != call.reg64(v0);
         call.leave(v0, 7);
@@ -1552,13 +1552,13 @@ afterSmoothEasyIn1:
     f[0] = as<HierCsPool>(call.reg(v0))->positionZ;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     f[13] = sdata->deltaVertical;
-    if (!bozo::fcond(ctx))
-        goto hold6;
-    f[14] = f[21];
-    f[15] = f[20];
-    f[13] = f[13] ^ 0x80000000;
-    goto easeClimbRate;
-hold6:
+    if (bozo::fcond(ctx))
+    {
+        f[14] = f[21];
+        f[15] = f[20];
+        f[13] = f[13] ^ 0x80000000;
+        goto easeClimbRate;
+    }
     f[13] = 0;
     f[14] = call.read<uint32_t>(0x4f7600); // 0.04f
     f[15] = f[20];
@@ -1590,29 +1590,29 @@ afterSmoothEasyIn2:
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     f[13] = sdata->deltaVertical;
-    if (!bozo::fcond(ctx))
-        goto hold7;
-    f[14] = f[21];
-    f[15] = f[20];
-    f[13] = f[13] ^ 0x80000000;
-    goto easeClimbRate;
-hold7:
+    if (bozo::fcond(ctx))
+    {
+        f[14] = f[21];
+        f[15] = f[20];
+        f[13] = f[13] ^ 0x80000000;
+        goto easeClimbRate;
+    }
     f[13] = 0;
     f[14] = call.read<uint32_t>(0x4f760c); // 0.04f
     f[15] = f[20];
     goto easeClimbRate;
 checkState8:
     call.leave(v0, 1);
-    if (call.reg64(v1) != call.reg64(a0))
-        goto checkState1;
-    as<FinalBoss>(finalBossSaved)->climbSpeed = 0;
-    call.leave(v0, as<FinalBoss>(finalBossSaved)->cs);
-    // type: v0 HierCsPool
-    f[13] = call.read<uint32_t>(0x4f7610); // 275.0f
-    f[14] = call.read<uint32_t>(0x4f7614); // 0.03f
-    f[12] = as<HierCsPool>(call.reg(v0))->positionZ;
-    goto easeHeightRate;
-checkState1:
+    if (call.reg64(v1) == call.reg64(a0))
+    {
+        as<FinalBoss>(finalBossSaved)->climbSpeed = 0;
+        call.leave(v0, as<FinalBoss>(finalBossSaved)->cs);
+        // type: v0 HierCsPool
+        f[13] = call.read<uint32_t>(0x4f7610); // 275.0f
+        f[14] = call.read<uint32_t>(0x4f7614); // 0.03f
+        f[12] = as<HierCsPool>(call.reg(v0))->positionZ;
+        goto easeHeightRate;
+    }
     {
         const bool c = call.reg64(v1) != call.reg64(v0);
         call.leave(v0, 2);
@@ -2116,16 +2116,17 @@ afterDispatchHit2:
     if (call.callGuest(8, kMathfRand, kAfterMathfRand)) return;
 afterMathfRand:
     call.move(a0, fp);
-    if (call.reg64(v0) == 0)
-        goto afterParticleCreateFx4;
+    if (call.reg64(v0) != 0)
     {
-        f[12] = 0x3f800000u;
-        f[13] = 0;
-        call.leave(at, 0x3f800000);
-        call.leave(a1, 0x1a);
-        call.leave(a2, 0);
+        {
+            f[12] = 0x3f800000u;
+            f[13] = 0;
+            call.leave(at, 0x3f800000);
+            call.leave(a1, 0x1a);
+            call.leave(a2, 0);
+        }
+        if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx4)) return;
     }
-    if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx4)) return;
 afterParticleCreateFx4:
     call.leave(s2, call.reg(s2) + 1);
 next:
@@ -2568,13 +2569,13 @@ afterRegisterFodderLock:
         call.leave(v1, v1Value3);
         call.leave(a0, gameMode);
     }
-    if (wide(gameMode) != call.reg64(s6))
-        goto normalHealth;
-    f[0] = sdata->BLACK_RAZOR_INITIAL_HEALTH;
-    f[0] = bozo::ps2f::fromInt(f[0]);
-    f[0] = bozo::fadd(ctx, f[0], f[0]);
-    goto setHealth;
-normalHealth:
+    if (wide(gameMode) == call.reg64(s6))
+    {
+        f[0] = sdata->BLACK_RAZOR_INITIAL_HEALTH;
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[0] = bozo::fadd(ctx, f[0], f[0]);
+        goto setHealth;
+    }
     f[0] = sdata->BLACK_RAZOR_INITIAL_HEALTH;
     f[0] = bozo::ps2f::fromInt(f[0]);
 setHealth:
@@ -2583,8 +2584,7 @@ setHealth:
     as<Vehicle>(vehicle)->health = f[0];
     call.leave(v0, as<Vehicle>(vehicle)->destructible0);
     // type: v0 Destructible
-    if (call.reg64(v0) == 0)
-        goto sounds;
+    if (call.reg64(v0) != 0)
     {
         const uint32_t destructNode = as<Destructible>(call.reg(v0))->node;
         const uint32_t damagePerStage = call.read<uint16_t>(sym::BLACK_RAZOR_INITIAL_HEALTH);
@@ -2593,7 +2593,6 @@ setHealth:
         call.leave(v0, damagePerStage);
         call.leave(v1, destructNode);
     }
-sounds:
     call.leave(a0, call.reg(s3) + 0x9e4);
     if (call.callGuest(8, kInitFinalBossSound, kAfterInitFinalBossSound)) return;
 afterInitFinalBossSound:
@@ -2616,15 +2615,15 @@ afterInitHelicopterSound:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 2);
-        if (c)
-            goto checkHard;
+        if (!c)
+        {
+            call.leave(a0, call.reg(s3) + 0x9fc);
+            if (call.reg64(v1) == 0)
+                goto easy;
+            call.leave(a1, 0x206);
+            goto firstHandle;
+        }
     }
-    call.leave(a0, call.reg(s3) + 0x9fc);
-    if (call.reg64(v1) == 0)
-        goto easy;
-    call.leave(a1, 0x206);
-    goto firstHandle;
-checkHard:
     if (call.reg64(v1) == call.reg64(v0))
     {
         call.write<uint32_t>(sym::o_fbss, call.reg(a0));
@@ -3274,12 +3273,12 @@ state0Part1:
     f[0] = 0x437a0000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
     f[15] = f[22];
-    if (!bozo::fcond(ctx))
-        goto state0Part2;
-    f[13] = call.read<uint32_t>(0x4f7488); // 0.488889f
-    f[12] = as<FinalBoss>(finalBossSaved)->speed;
-    goto state0Part3;
-state0Part2:
+    if (bozo::fcond(ctx))
+    {
+        f[13] = call.read<uint32_t>(0x4f7488); // 0.488889f
+        f[12] = as<FinalBoss>(finalBossSaved)->speed;
+        goto state0Part3;
+    }
     f[1] = as<FinalBossUpdateBossFrame>(call.sp())->headingError;
     f[0] = call.read<uint32_t>(0x4f748c); // 0.523599f
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
@@ -3305,11 +3304,11 @@ afterSmoothEasyIn3:
     f[1] = bozo::fsub(ctx, f[1], f[2]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     as<FinalBoss>(finalBossSaved)->speed = f[0];
-    if (!bozo::fcond(ctx))
-        goto state0Part5;
-    call.leave(v0, 1);
-    goto state0Part6;
-state0Part5:
+    if (bozo::fcond(ctx))
+    {
+        call.leave(v0, 1);
+        goto state0Part6;
+    }
     call.leave(v0, 2);
 state0Part6:
     as<FinalBoss>(finalBossSaved)->flightMode = call.reg(v0);
@@ -3416,18 +3415,18 @@ afterUpdateTrans1:
         goto collide;
     f[20] = call.read<uint32_t>(0x4f74b4); // 0.0001f
     call.write<uint32_t>(finalBossSaved + 0x94, f[20]);
-    if (call.reg64(v0) == 0)
-        goto state1Part2;
+    if (call.reg64(v0) != 0)
     {
-        as<FinalBoss>(finalBossSaved)->waypoint = 8u;
-        const uint32_t s2Value = finalBossSaved + 0x9e4;
-        as<FinalBoss>(finalBossSaved)->state = 3u;
-        call.leave(v0, 8);
-        call.leave(v1, 3);
-        call.leave(s2, s2Value);
+        {
+            as<FinalBoss>(finalBossSaved)->waypoint = 8u;
+            const uint32_t s2Value = finalBossSaved + 0x9e4;
+            as<FinalBoss>(finalBossSaved)->state = 3u;
+            call.leave(v0, 8);
+            call.leave(v1, 3);
+            call.leave(s2, s2Value);
+        }
+        goto state8Part3;
     }
-    goto state8Part3;
-state1Part2:
     call.leave(a0, 0);
     call.leave(a1, 2);
     if (call.callGuest(8, kMathfRand, kAfterMathfRand1)) return;
@@ -3442,14 +3441,14 @@ afterMathfRand1:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 2);
-        if (c)
-            goto state1Part3;
+        if (!c)
+        {
+            call.leave(s2, finalBossSaved + 0x9e4);
+            if (call.reg64(v1) == 0)
+                goto state1Part4;
+             goto state8Part3;
+        }
     }
-    call.leave(s2, finalBossSaved + 0x9e4);
-    if (call.reg64(v1) == 0)
-        goto state1Part4;
-     goto state8Part3;
-state1Part3:
     call.leave(s2, finalBossSaved + 0x9e4);
     if (call.reg64(v1) == call.reg64(v0))
         goto state1Part6;
@@ -4006,16 +4005,17 @@ state4Part2:
         call.leave(v0, v0Value5);
         call.leave(v1, v1Value4);
     }
-    if (wide(v1Value4) != 0)
-        goto afterAnimationStart3;
+    if (wide(v1Value4) == 0)
     {
-        const uint32_t a0Value16 = finalBossSaved + 0xa14;
-        call.write<uint32_t>(finalBossSaved + 0x30, 1u);
-        call.leave(v0, 1);
-        call.leave(a0, a0Value16);
-        call.leave(a1, 1);
+        {
+            const uint32_t a0Value16 = finalBossSaved + 0xa14;
+            call.write<uint32_t>(finalBossSaved + 0x30, 1u);
+            call.leave(v0, 1);
+            call.leave(a0, a0Value16);
+            call.leave(a1, 1);
+        }
+        if (call.callGuest(8, kAnimationStart, kAfterAnimationStart3)) return;
     }
-    if (call.callGuest(8, kAnimationStart, kAfterAnimationStart3)) return;
 afterAnimationStart3:
     call.leave(a0, call.read<uint32_t>(finalBossSaved + 0x2c));
     call.leave(v0, 0x1e);
@@ -4055,33 +4055,34 @@ afterFrontGun1:
 afterMathfAddVector2:
     call.leave(v0, sdata->FIRE_WEAPONS);
     call.leave(a0, 0x190000);
-    if (call.reg64(v0) == 0)
-        goto afterCreateStaticWeapon2;
+    if (call.reg64(v0) != 0)
     {
-        const uint32_t hierCsPool16 = as<FinalBoss>(finalBossSaved)->cs;
-        // type: hierCsPool16 HierCsPool
-        const uint32_t game2 = sdata->game;
-        const uint64_t a0Value18 = call.reg64(a0) | 0xc20ull;
-        const uint32_t hierhead3 = as<HierCsPool>(hierCsPool16)->epNode;
-        // type: hierhead3 hierhead
-        const uint32_t a0Value19 = game2 + static_cast<uint32_t>(a0Value18);
-        const uint32_t closestPlayer4 = as<FinalBoss>(finalBossSaved)->closestPlayer;
-        const uint32_t word2 = as<hierhead>(hierhead3)->word;
-        const uint64_t s0Value15 = call.reg64(s0);
-        const uint64_t t1Value2 = call.reg64(sp);
-        const uint32_t t2Value3 = word2 >> 7;
-        const uint64_t t2Value4 = wide(t2Value3) & 0x7ffull;
-        call.leave(v0, hierCsPool16);
-        call.leave(v1, hierhead3);
-        call.leave(a0, a0Value19);
-        call.leave(a1, 0xd);
-        call.leave(a2, 0);
-        call.leave(a3, closestPlayer4);
-        call.leave64(t0, s0Value15);
-        call.leave64(t1, t1Value2);
-        call.leave64(t2, t2Value4);
+        {
+            const uint32_t hierCsPool16 = as<FinalBoss>(finalBossSaved)->cs;
+            // type: hierCsPool16 HierCsPool
+            const uint32_t game2 = sdata->game;
+            const uint64_t a0Value18 = call.reg64(a0) | 0xc20ull;
+            const uint32_t hierhead3 = as<HierCsPool>(hierCsPool16)->epNode;
+            // type: hierhead3 hierhead
+            const uint32_t a0Value19 = game2 + static_cast<uint32_t>(a0Value18);
+            const uint32_t closestPlayer4 = as<FinalBoss>(finalBossSaved)->closestPlayer;
+            const uint32_t word2 = as<hierhead>(hierhead3)->word;
+            const uint64_t s0Value15 = call.reg64(s0);
+            const uint64_t t1Value2 = call.reg64(sp);
+            const uint32_t t2Value3 = word2 >> 7;
+            const uint64_t t2Value4 = wide(t2Value3) & 0x7ffull;
+            call.leave(v0, hierCsPool16);
+            call.leave(v1, hierhead3);
+            call.leave(a0, a0Value19);
+            call.leave(a1, 0xd);
+            call.leave(a2, 0);
+            call.leave(a3, closestPlayer4);
+            call.leave64(t0, s0Value15);
+            call.leave64(t1, t1Value2);
+            call.leave64(t2, t2Value4);
+        }
+        if (call.callGuest(8, kCreateStaticWeapon, kAfterCreateStaticWeapon2)) return;
     }
-    if (call.callGuest(8, kCreateStaticWeapon, kAfterCreateStaticWeapon2)) return;
 afterCreateStaticWeapon2:
     call.move(a0, s0);
     if (call.callGuest(8, kPlayHelicopterMachineGunSound, kAfterPlayHelicopterMachineGunSound1)) return;
@@ -4237,10 +4238,10 @@ afterMathfManhatDist2D3:
     f[20] = f[0];
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[1]));
     call.leave(v0, 1);
-    if (bozo::fcond(ctx))
-        goto state5Part1;
-    call.leave(v0, 2);
-state5Part1:
+    if (!bozo::fcond(ctx))
+    {
+        call.leave(v0, 2);
+    }
     {
         as<FinalBoss>(finalBossSaved)->flightMode = call.reg(v0);
         const uint32_t hierCsPool18 = as<FinalBoss>(finalBossSaved)->cs;
@@ -4466,33 +4467,34 @@ afterMathfAddVector5:
 afterMathfRotationFromPointToPoint4:
     call.leave(v0, sdata->FIRE_WEAPONS);
     call.leave(a0, 0x190000);
-    if (call.reg64(v0) == 0)
-        goto afterCreateStaticWeapon5;
+    if (call.reg64(v0) != 0)
     {
-        const uint32_t hierCsPool20 = as<FinalBoss>(finalBossSaved)->cs;
-        // type: hierCsPool20 HierCsPool
-        const uint32_t game5 = sdata->game;
-        const uint64_t a0Value27 = call.reg64(a0) | 0xc20ull;
-        const uint32_t hierhead6 = as<HierCsPool>(hierCsPool20)->epNode;
-        // type: hierhead6 hierhead
-        const uint64_t s0Value30 = call.reg64(s0);
-        const uint32_t a0Value28 = game5 + static_cast<uint32_t>(a0Value27);
-        const uint32_t closestPlayer8 = as<FinalBoss>(finalBossSaved)->closestPlayer;
-        const uint32_t word5 = as<hierhead>(hierhead6)->word;
-        const uint64_t s2Value8 = call.reg64(s2);
-        const uint32_t t2Value9 = word5 >> 7;
-        const uint64_t t2Value10 = wide(t2Value9) & 0x7ffull;
-        call.leave(v0, hierCsPool20);
-        call.leave(v1, hierhead6);
-        call.leave(a0, a0Value28);
-        call.leave(a1, 2);
-        call.leave(a2, 0);
-        call.leave(a3, closestPlayer8);
-        call.leave64(t0, s0Value30);
-        call.leave64(t1, s2Value8);
-        call.leave64(t2, t2Value10);
+        {
+            const uint32_t hierCsPool20 = as<FinalBoss>(finalBossSaved)->cs;
+            // type: hierCsPool20 HierCsPool
+            const uint32_t game5 = sdata->game;
+            const uint64_t a0Value27 = call.reg64(a0) | 0xc20ull;
+            const uint32_t hierhead6 = as<HierCsPool>(hierCsPool20)->epNode;
+            // type: hierhead6 hierhead
+            const uint64_t s0Value30 = call.reg64(s0);
+            const uint32_t a0Value28 = game5 + static_cast<uint32_t>(a0Value27);
+            const uint32_t closestPlayer8 = as<FinalBoss>(finalBossSaved)->closestPlayer;
+            const uint32_t word5 = as<hierhead>(hierhead6)->word;
+            const uint64_t s2Value8 = call.reg64(s2);
+            const uint32_t t2Value9 = word5 >> 7;
+            const uint64_t t2Value10 = wide(t2Value9) & 0x7ffull;
+            call.leave(v0, hierCsPool20);
+            call.leave(v1, hierhead6);
+            call.leave(a0, a0Value28);
+            call.leave(a1, 2);
+            call.leave(a2, 0);
+            call.leave(a3, closestPlayer8);
+            call.leave64(t0, s0Value30);
+            call.leave64(t1, s2Value8);
+            call.leave64(t2, t2Value10);
+        }
+        if (call.callGuest(8, kCreateStaticWeapon, kAfterCreateStaticWeapon5)) return;
     }
-    if (call.callGuest(8, kCreateStaticWeapon, kAfterCreateStaticWeapon5)) return;
 afterCreateStaticWeapon5:
     call.leave(at, 0x44480000); // 800.0f
     f[0] = 0x44480000u;
@@ -4527,14 +4529,14 @@ afterMathfRand9:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 2);
-        if (c)
-            goto state5Part7;
+        if (!c)
+        {
+            call.leave(v0, 8);
+            if (call.reg64(s0) == 0)
+                goto state5Part8;
+             goto state8Part3;
+        }
     }
-    call.leave(v0, 8);
-    if (call.reg64(s0) == 0)
-        goto state5Part8;
-     goto state8Part3;
-state5Part7:
     call.leave(a0, 0);
     if (call.reg64(s0) == call.reg64(v0))
         goto state5Part10;
@@ -4558,13 +4560,13 @@ afterMathfRand10:
     }
     if (v0Value10 == call.reg64(s3))
         goto state5Part13;
-    if (call.reg64(v0) == 0)
-        goto state5Part11;
-    call.leave(v0, 8);
-    if (call.reg64(v1) == 0)
-        goto state5Part12;
-     goto state8Part3;
-state5Part11:
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(v0, 8);
+        if (call.reg64(v1) == 0)
+            goto state5Part12;
+         goto state8Part3;
+    }
     call.leave(v0, 8);
     if (call.reg64(v1) == call.reg64(s0))
         goto state5Part14;
@@ -4812,32 +4814,33 @@ afterFrontGun2:
 afterMathfAddVector6:
     call.leave(v0, sdata->FIRE_WEAPONS);
     call.leave(a0, 0x190000);
-    if (call.reg64(v0) == 0)
-        goto afterCreateStaticWeapon6;
+    if (call.reg64(v0) != 0)
     {
-        const uint32_t hierCsPool24 = as<FinalBoss>(finalBossSaved)->cs;
-        // type: hierCsPool24 HierCsPool
-        const uint32_t game6 = sdata->game;
-        const uint64_t a0Value35 = call.reg64(a0) | 0xc20ull;
-        const uint32_t hierhead7 = as<HierCsPool>(hierCsPool24)->epNode;
-        // type: hierhead7 hierhead
-        const uint32_t a0Value36 = game6 + static_cast<uint32_t>(a0Value35);
-        const uint32_t word6 = as<hierhead>(hierhead7)->word;
-        const uint64_t s0Value34 = call.reg64(s0);
-        const uint64_t t1Value4 = call.reg64(sp);
-        const uint32_t t2Value11 = word6 >> 7;
-        const uint64_t t2Value12 = wide(t2Value11) & 0x7ffull;
-        call.leave(v0, hierCsPool24);
-        call.leave(v1, game6);
-        call.leave(a0, a0Value36);
-        call.leave(a1, 0xd);
-        call.leave(a2, 0);
-        call.leave(a3, 0);
-        call.leave64(t0, s0Value34);
-        call.leave64(t1, t1Value4);
-        call.leave64(t2, t2Value12);
+        {
+            const uint32_t hierCsPool24 = as<FinalBoss>(finalBossSaved)->cs;
+            // type: hierCsPool24 HierCsPool
+            const uint32_t game6 = sdata->game;
+            const uint64_t a0Value35 = call.reg64(a0) | 0xc20ull;
+            const uint32_t hierhead7 = as<HierCsPool>(hierCsPool24)->epNode;
+            // type: hierhead7 hierhead
+            const uint32_t a0Value36 = game6 + static_cast<uint32_t>(a0Value35);
+            const uint32_t word6 = as<hierhead>(hierhead7)->word;
+            const uint64_t s0Value34 = call.reg64(s0);
+            const uint64_t t1Value4 = call.reg64(sp);
+            const uint32_t t2Value11 = word6 >> 7;
+            const uint64_t t2Value12 = wide(t2Value11) & 0x7ffull;
+            call.leave(v0, hierCsPool24);
+            call.leave(v1, game6);
+            call.leave(a0, a0Value36);
+            call.leave(a1, 0xd);
+            call.leave(a2, 0);
+            call.leave(a3, 0);
+            call.leave64(t0, s0Value34);
+            call.leave64(t1, t1Value4);
+            call.leave64(t2, t2Value12);
+        }
+        if (call.callGuest(8, kCreateStaticWeapon, kAfterCreateStaticWeapon6)) return;
     }
-    if (call.callGuest(8, kCreateStaticWeapon, kAfterCreateStaticWeapon6)) return;
 afterCreateStaticWeapon6:
     call.move(a0, s0);
     if (call.callGuest(8, kPlayHelicopterMachineGunSound, kAfterPlayHelicopterMachineGunSound2)) return;
@@ -4879,32 +4882,33 @@ afterRicoLauncher2:
 afterMathfAddVector7:
     call.leave(v0, sdata->FIRE_WEAPONS);
     call.leave(a0, 0x190000);
-    if (call.reg64(v0) == 0)
-        goto afterCreateStaticWeapon7;
+    if (call.reg64(v0) != 0)
     {
-        const uint32_t hierCsPool25 = as<FinalBoss>(finalBossSaved)->cs;
-        // type: hierCsPool25 HierCsPool
-        const uint32_t game7 = sdata->game;
-        const uint64_t a0Value38 = call.reg64(a0) | 0xc20ull;
-        const uint32_t hierhead8 = as<HierCsPool>(hierCsPool25)->epNode;
-        // type: hierhead8 hierhead
-        const uint64_t s0Value38 = call.reg64(s0);
-        const uint32_t a0Value39 = game7 + static_cast<uint32_t>(a0Value38);
-        const uint32_t word7 = as<hierhead>(hierhead8)->word;
-        const uint64_t t1Value5 = call.reg64(sp);
-        const uint32_t t2Value13 = word7 >> 7;
-        const uint64_t t2Value14 = wide(t2Value13) & 0x7ffull;
-        call.leave(v0, hierCsPool25);
-        call.leave(v1, game7);
-        call.leave(a0, a0Value39);
-        call.leave(a1, 0x22);
-        call.leave(a2, 0);
-        call.leave(a3, 0);
-        call.leave64(t0, s0Value38);
-        call.leave64(t1, t1Value5);
-        call.leave64(t2, t2Value14);
+        {
+            const uint32_t hierCsPool25 = as<FinalBoss>(finalBossSaved)->cs;
+            // type: hierCsPool25 HierCsPool
+            const uint32_t game7 = sdata->game;
+            const uint64_t a0Value38 = call.reg64(a0) | 0xc20ull;
+            const uint32_t hierhead8 = as<HierCsPool>(hierCsPool25)->epNode;
+            // type: hierhead8 hierhead
+            const uint64_t s0Value38 = call.reg64(s0);
+            const uint32_t a0Value39 = game7 + static_cast<uint32_t>(a0Value38);
+            const uint32_t word7 = as<hierhead>(hierhead8)->word;
+            const uint64_t t1Value5 = call.reg64(sp);
+            const uint32_t t2Value13 = word7 >> 7;
+            const uint64_t t2Value14 = wide(t2Value13) & 0x7ffull;
+            call.leave(v0, hierCsPool25);
+            call.leave(v1, game7);
+            call.leave(a0, a0Value39);
+            call.leave(a1, 0x22);
+            call.leave(a2, 0);
+            call.leave(a3, 0);
+            call.leave64(t0, s0Value38);
+            call.leave64(t1, t1Value5);
+            call.leave64(t2, t2Value14);
+        }
+        if (call.callGuest(8, kCreateStaticWeapon, kAfterCreateStaticWeapon7)) return;
     }
-    if (call.callGuest(8, kCreateStaticWeapon, kAfterCreateStaticWeapon7)) return;
 afterCreateStaticWeapon7:
     call.leave(v1, as<FinalBoss>(finalBossSaved)->phase);
 state6Part9:
@@ -5346,32 +5350,33 @@ afterRicoLauncher3:
 afterMathfAddVector10:
     call.leave(v0, sdata->FIRE_WEAPONS);
     call.leave(a0, 0x190000);
-    if (call.reg64(v0) == 0)
-        goto afterCreateStaticWeapon9;
+    if (call.reg64(v0) != 0)
     {
-        const uint32_t hierCsPool30 = as<FinalBoss>(finalBossSaved)->cs;
-        // type: hierCsPool30 HierCsPool
-        const uint32_t game10 = sdata->game;
-        const uint64_t a0Value51 = call.reg64(a0) | 0xc20ull;
-        const uint32_t hierhead11 = as<HierCsPool>(hierCsPool30)->epNode;
-        // type: hierhead11 hierhead
-        const uint64_t s0Value52 = call.reg64(s0);
-        const uint32_t a0Value52 = game10 + static_cast<uint32_t>(a0Value51);
-        const uint32_t word10 = as<hierhead>(hierhead11)->word;
-        const uint64_t t1Value7 = call.reg64(sp);
-        const uint32_t t2Value17 = word10 >> 7;
-        const uint64_t t2Value18 = wide(t2Value17) & 0x7ffull;
-        call.leave(v0, hierCsPool30);
-        call.leave(v1, game10);
-        call.leave(a0, a0Value52);
-        call.leave(a1, 0x22);
-        call.leave(a2, 0);
-        call.leave(a3, 0);
-        call.leave64(t0, s0Value52);
-        call.leave64(t1, t1Value7);
-        call.leave64(t2, t2Value18);
+        {
+            const uint32_t hierCsPool30 = as<FinalBoss>(finalBossSaved)->cs;
+            // type: hierCsPool30 HierCsPool
+            const uint32_t game10 = sdata->game;
+            const uint64_t a0Value51 = call.reg64(a0) | 0xc20ull;
+            const uint32_t hierhead11 = as<HierCsPool>(hierCsPool30)->epNode;
+            // type: hierhead11 hierhead
+            const uint64_t s0Value52 = call.reg64(s0);
+            const uint32_t a0Value52 = game10 + static_cast<uint32_t>(a0Value51);
+            const uint32_t word10 = as<hierhead>(hierhead11)->word;
+            const uint64_t t1Value7 = call.reg64(sp);
+            const uint32_t t2Value17 = word10 >> 7;
+            const uint64_t t2Value18 = wide(t2Value17) & 0x7ffull;
+            call.leave(v0, hierCsPool30);
+            call.leave(v1, game10);
+            call.leave(a0, a0Value52);
+            call.leave(a1, 0x22);
+            call.leave(a2, 0);
+            call.leave(a3, 0);
+            call.leave64(t0, s0Value52);
+            call.leave64(t1, t1Value7);
+            call.leave64(t2, t2Value18);
+        }
+        if (call.callGuest(8, kCreateStaticWeapon, kAfterCreateStaticWeapon9)) return;
     }
-    if (call.callGuest(8, kCreateStaticWeapon, kAfterCreateStaticWeapon9)) return;
 afterCreateStaticWeapon9:
     call.leave(v1, as<FinalBoss>(finalBossSaved)->phase);
 state7Part5:
@@ -5548,33 +5553,34 @@ afterTransform7:
 afterMathfAddVector12:
     call.leave(v0, sdata->FIRE_WEAPONS);
     call.leave(a0, 0x190000);
-    if (call.reg64(v0) == 0)
-        goto afterCreateStaticWeapon11;
+    if (call.reg64(v0) != 0)
     {
-        const uint32_t hierCsPool32 = as<FinalBoss>(finalBossSaved)->cs;
-        // type: hierCsPool32 HierCsPool
-        const uint32_t game12 = sdata->game;
-        const uint64_t a0Value55 = call.reg64(a0) | 0xc20ull;
-        const uint32_t hierhead13 = as<HierCsPool>(hierCsPool32)->epNode;
-        // type: hierhead13 hierhead
-        const uint64_t s0Value62 = call.reg64(s0);
-        const uint32_t a0Value56 = game12 + static_cast<uint32_t>(a0Value55);
-        const uint32_t closestPlayer17 = as<FinalBoss>(finalBossSaved)->closestPlayer;
-        const uint32_t word12 = as<hierhead>(hierhead13)->word;
-        const uint64_t t1Value9 = call.reg64(sp);
-        const uint32_t t2Value21 = word12 >> 7;
-        const uint64_t t2Value22 = wide(t2Value21) & 0x7ffull;
-        call.leave(v0, hierCsPool32);
-        call.leave(v1, hierhead13);
-        call.leave(a0, a0Value56);
-        call.leave(a1, 2);
-        call.leave(a2, 0);
-        call.leave(a3, closestPlayer17);
-        call.leave64(t0, s0Value62);
-        call.leave64(t1, t1Value9);
-        call.leave64(t2, t2Value22);
+        {
+            const uint32_t hierCsPool32 = as<FinalBoss>(finalBossSaved)->cs;
+            // type: hierCsPool32 HierCsPool
+            const uint32_t game12 = sdata->game;
+            const uint64_t a0Value55 = call.reg64(a0) | 0xc20ull;
+            const uint32_t hierhead13 = as<HierCsPool>(hierCsPool32)->epNode;
+            // type: hierhead13 hierhead
+            const uint64_t s0Value62 = call.reg64(s0);
+            const uint32_t a0Value56 = game12 + static_cast<uint32_t>(a0Value55);
+            const uint32_t closestPlayer17 = as<FinalBoss>(finalBossSaved)->closestPlayer;
+            const uint32_t word12 = as<hierhead>(hierhead13)->word;
+            const uint64_t t1Value9 = call.reg64(sp);
+            const uint32_t t2Value21 = word12 >> 7;
+            const uint64_t t2Value22 = wide(t2Value21) & 0x7ffull;
+            call.leave(v0, hierCsPool32);
+            call.leave(v1, hierhead13);
+            call.leave(a0, a0Value56);
+            call.leave(a1, 2);
+            call.leave(a2, 0);
+            call.leave(a3, closestPlayer17);
+            call.leave64(t0, s0Value62);
+            call.leave64(t1, t1Value9);
+            call.leave64(t2, t2Value22);
+        }
+        if (call.callGuest(8, kCreateStaticWeapon, kAfterCreateStaticWeapon11)) return;
     }
-    if (call.callGuest(8, kCreateStaticWeapon, kAfterCreateStaticWeapon11)) return;
 afterCreateStaticWeapon11:
     f[12] = f[21];
 state7Part11:
@@ -5593,12 +5599,12 @@ afterUpdateTrans7:
     f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v1) + 0x10)->z);
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[20]));
     f[1] = as<FinalBossUpdateBossFrame>(call.sp())->headingError;
-    if (!bozo::fcond(ctx))
-        goto state7Part12;
-    as<FinalBoss>(finalBossSaved)->climbSpeed = 0;
-    as<FVector>(call.reg(v1) + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(f[20]));
-    f[1] = as<FinalBossUpdateBossFrame>(call.sp())->headingError;
-state7Part12:
+    if (bozo::fcond(ctx))
+    {
+        as<FinalBoss>(finalBossSaved)->climbSpeed = 0;
+        as<FVector>(call.reg(v1) + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(f[20]));
+        f[1] = as<FinalBossUpdateBossFrame>(call.sp())->headingError;
+    }
     f[0] = call.read<uint32_t>(0x4f7588); // 1.5708f
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     call.leave(a0, call.reg(v1) + 0x10);
@@ -5637,10 +5643,10 @@ afterMathfManhatDist2D6:
     f[20] = f[0];
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[20]));
     call.leave(v0, 4);
-    if (bozo::fcond(ctx))
-        goto state8Part1;
-    call.leave(v0, 2);
-state8Part1:
+    if (!bozo::fcond(ctx))
+    {
+        call.leave(v0, 2);
+    }
     {
         as<FinalBoss>(finalBossSaved)->flightMode = call.reg(v0);
         const uint32_t hierCsPool33 = as<FinalBoss>(finalBossSaved)->cs;
@@ -5890,11 +5896,11 @@ afterPlightSetPosition:
     {
         const bool c = static_cast<int64_t>(call.reg64(v0)) <= 0;
         call.leave(v0, call.reg(v0) - 0x1);
-        if (c)
-            goto commonPart3;
+        if (!c)
+        {
+            call.write<uint32_t>(finalBossSaved + 0x28, call.reg(v0));
+        }
     }
-    call.write<uint32_t>(finalBossSaved + 0x28, call.reg(v0));
-commonPart3:
     {
         const uint32_t vehicle4 = as<FinalBoss>(finalBossSaved)->closestPlayer;
         // type: vehicle4 Vehicle
@@ -5904,13 +5910,13 @@ commonPart3:
     {
         const bool c = dead == 0;
         call.leave(v1, 0x258);
-        if (c)
-            goto commonPart4;
+        if (!c)
+        {
+            call.leave(v0, 0xb4);
+            call.write<uint32_t>(finalBossSaved + 0x28, 0xb4u);
+            call.write<uint32_t>(finalBossSaved + 0x2c, call.reg(v1));
+        }
     }
-    call.leave(v0, 0xb4);
-    call.write<uint32_t>(finalBossSaved + 0x28, 0xb4u);
-    call.write<uint32_t>(finalBossSaved + 0x2c, call.reg(v1));
-commonPart4:
     call.leave64(ra, as<FinalBossUpdateBossFrame>(call.sp())->savedRa);
     call.leave64(s5, as<FinalBossUpdateBossFrame>(call.sp())->savedS5);
     call.leave64(s4, as<FinalBossUpdateBossFrame>(call.sp())->savedS4);

@@ -380,9 +380,10 @@ TMB_ROUTINE(0x1f6918, "timerWaitForMinUpdateRate__FPUi", calls, none)
     as<TimerWaitForMinUpdateRateFrame>(call.sp())->savedRa = call.reg64(ra);
     call.leave(waitsLeft, 0xf);
     sdata->fieldsLastFrame = call.reg(v1);
-    if (static_cast<int64_t>(call.reg64(v1)) > 0)
-        goto fieldsClamped;
-    sdata->fieldsLastFrame = 1u;
+    if (static_cast<int64_t>(call.reg64(v1)) <= 0)
+    {
+        sdata->fieldsLastFrame = 1u;
+    }
 fieldsClamped:
     {
         const uint32_t fieldsLastFrame = sdata->fieldsLastFrame;
@@ -392,12 +393,13 @@ fieldsClamped:
     {
         const bool c = wide(v0Value) != 0;
         call.leave(v0, sdata->updateRate);
-        if (c)
-            goto divideRate;
+        if (!c)
+        {
+            sdata->fieldsLastFrame = call.reg(waitsLeft);
+            call.leave(v1, 0xf);
+            call.leave(v0, sdata->updateRate);
+        }
     }
-    sdata->fieldsLastFrame = call.reg(waitsLeft);
-    call.leave(v1, 0xf);
-    call.leave(v0, sdata->updateRate);
 divideRate:
     if (call.reg64(v1) == 0)
     {
@@ -409,9 +411,10 @@ rateDivide:
     bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1));
     call.leave64(v0, ctx->lo);
     sdata->lastFrameHZ = call.reg(v0);
-    if (static_cast<int64_t>(call.reg64(v0)) > 0)
-        goto waitLoop;
-    sdata->lastFrameHZ = 1u;
+    if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+    {
+        sdata->lastFrameHZ = 1u;
+    }
 waitLoop:
     {
         const uint32_t lastFrameHZ = sdata->lastFrameHZ;
@@ -532,14 +535,15 @@ count:
     call.leave(v0, sdata->fieldCount);
 field:
     call.leave(s1, call.reg(s1) - 0x1);
-    if (static_cast<int64_t>(call.reg64(s0)) <= 0)
-        goto done;
-    call.leave(v0, call.reg(v0) + 1);
-    call.leave(s0, call.reg(s0) - kTicksPerField);
-    if (static_cast<int64_t>(call.reg64(s1)) >= 0)
+    if (static_cast<int64_t>(call.reg64(s0)) > 0)
     {
-        if (call.checkpoint(32, kField)) return;
-        goto field;
+        call.leave(v0, call.reg(v0) + 1);
+        call.leave(s0, call.reg(s0) - kTicksPerField);
+        if (static_cast<int64_t>(call.reg64(s1)) >= 0)
+        {
+            if (call.checkpoint(32, kField)) return;
+            goto field;
+        }
     }
 done:
     sdata->fieldCount = call.reg(v0);

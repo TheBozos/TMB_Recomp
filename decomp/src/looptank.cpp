@@ -613,16 +613,17 @@ afterResolveCollision:
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     call.leave(v0, sdata->game);
-    if (!bozo::fcond(ctx))
-        goto afterStartRollingBallLoop;
+    if (bozo::fcond(ctx))
     {
-        const uint64_t a0Value3 = 0x1b0000ull | 0x3bd4ull;
-        const uint32_t a1Value3 = call.reg(a1) + 0x10;
-        const uint32_t a0Value4 = call.reg(v0) + static_cast<uint32_t>(a0Value3);
-        call.leave(a0, a0Value4);
-        call.leave(a1, a1Value3);
+        {
+            const uint64_t a0Value3 = 0x1b0000ull | 0x3bd4ull;
+            const uint32_t a1Value3 = call.reg(a1) + 0x10;
+            const uint32_t a0Value4 = call.reg(v0) + static_cast<uint32_t>(a0Value3);
+            call.leave(a0, a0Value4);
+            call.leave(a1, a1Value3);
+        }
+        if (call.callGuest(8, kStartRollingBallLoop, kAfterStartRollingBallLoop)) return;
     }
-    if (call.callGuest(8, kStartRollingBallLoop, kAfterStartRollingBallLoop)) return;
 afterStartRollingBallLoop:
     {
         const uint32_t waypoint = as<LoopTank>(loopTankSaved)->waypoint;
@@ -709,11 +710,11 @@ afterMathfNormalize1:
     f[0] = call.read<uint32_t>(0x4f8ce0); // 0.99f
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     call.leave(s0, call.sp() + offsetof(LoopTankUpdateFrame, upX));
-    if (!bozo::fcond(ctx))
-        goto frame;
-    as<LoopTankUpdateFrame>(call.sp())->upY = f[20];
-    as<LoopTankUpdateFrame>(call.sp())->upZ = 0;
-frame:
+    if (bozo::fcond(ctx))
+    {
+        as<LoopTankUpdateFrame>(call.sp())->upY = f[20];
+        as<LoopTankUpdateFrame>(call.sp())->upZ = 0;
+    }
     call.move(a0, s3);
     call.move(a1, s1);
     call.move(a2, s0);
@@ -1113,12 +1114,12 @@ afterMathfScaleVector:
     call.leave(v1, as<LoopTank>(self)->waypoint);
     call.leave(v0, 2);
     call.move(a0, s2);
-    if (call.reg64(v1) != 2ull)
-        goto push;
-    call.leave(at, 0x41200000); // 10.0f
-    f[0] = 0x41200000u;
-    as<LoopTankGiveImpulseFrame>(call.sp())->impulseZ = f[0];
-push:
+    if (call.reg64(v1) == 2ull)
+    {
+        call.leave(at, 0x41200000); // 10.0f
+        f[0] = 0x41200000u;
+        as<LoopTankGiveImpulseFrame>(call.sp())->impulseZ = f[0];
+    }
     call.move(a1, sp);
     if (call.callGuest(8, kApplyWorldImpulse, kAfterApplyWorldImpulse2)) return;
 afterApplyWorldImpulse2:
@@ -1463,42 +1464,43 @@ afterMathfScaleVector2:
     if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle2)) return;
 afterIsInteractiveAVehicle2:
     call.leave(a1, sdata->game);
-    if (call.reg64(v0) == 0)
-        goto afterKillBall;
+    if (call.reg64(v0) != 0)
     {
-        const uint64_t v0Value2 = 0x150000ull | 0x560ull;
-        const uint32_t v0Value3 = call.reg(a1) + static_cast<uint32_t>(v0Value2);
-        // type: v0Value3 TheGame 0x150560
-        hitInfoByWeapon = fieldAt<&TheGame::hitInfoByWeapon>(v0Value3 + 0x8);
-        const uint32_t interactives = sdata->interactives;
-        call.leave(v0, v0Value3);
-        call.leave(v1, hitInfoByWeapon);
-        call.leave(a0, interactives);
+        {
+            const uint64_t v0Value2 = 0x150000ull | 0x560ull;
+            const uint32_t v0Value3 = call.reg(a1) + static_cast<uint32_t>(v0Value2);
+            // type: v0Value3 TheGame 0x150560
+            hitInfoByWeapon = fieldAt<&TheGame::hitInfoByWeapon>(v0Value3 + 0x8);
+            const uint32_t interactives = sdata->interactives;
+            call.leave(v0, v0Value3);
+            call.leave(v1, hitInfoByWeapon);
+            call.leave(a0, interactives);
+        }
+        if (wide(hitInfoByWeapon) != 0)
+            goto dispatch;
+        call.leave(v0, as<LoopTankTakeHitFrame>(call.sp())->vehicleIndex);
+        call.leave(a0, 0x2d00);
+        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x2d00u));
+        {
+            const uint32_t vehicle2 = call.reg(v1) + call.reg(a1);
+            // type: vehicle2 Vehicle
+            const uint32_t state2 = as<Vehicle>(vehicle2)->state;
+            const uint32_t v1Value = state2 - 0x1;
+            v1Value2 = wide(v1Value) < 0x2ull;
+            const uint32_t interactives2 = sdata->interactives;
+            call.leave(v0, vehicle2);
+            call.leave(v1, v1Value2);
+            call.leave(a0, interactives2);
+        }
+        if (wide(v1Value2) == 0)
+            goto dispatch;
+        call.leave(v0, as<LoopTank>(loopTankSaved)->waypoint);
+        call.move(a0, s0);
+        if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+            goto afterKillBall;
+        call.leave(s3, 5);
+        if (call.callGuest(8, kKillBall, kAfterKillBall)) return;
     }
-    if (wide(hitInfoByWeapon) != 0)
-        goto dispatch;
-    call.leave(v0, as<LoopTankTakeHitFrame>(call.sp())->vehicleIndex);
-    call.leave(a0, 0x2d00);
-    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x2d00u));
-    {
-        const uint32_t vehicle2 = call.reg(v1) + call.reg(a1);
-        // type: vehicle2 Vehicle
-        const uint32_t state2 = as<Vehicle>(vehicle2)->state;
-        const uint32_t v1Value = state2 - 0x1;
-        v1Value2 = wide(v1Value) < 0x2ull;
-        const uint32_t interactives2 = sdata->interactives;
-        call.leave(v0, vehicle2);
-        call.leave(v1, v1Value2);
-        call.leave(a0, interactives2);
-    }
-    if (wide(v1Value2) == 0)
-        goto dispatch;
-    call.leave(v0, as<LoopTank>(loopTankSaved)->waypoint);
-    call.move(a0, s0);
-    if (static_cast<int64_t>(call.reg64(v0)) <= 0)
-        goto afterKillBall;
-    call.leave(s3, 5);
-    if (call.callGuest(8, kKillBall, kAfterKillBall)) return;
 afterKillBall:
     call.leave(a0, sdata->interactives);
 dispatch:

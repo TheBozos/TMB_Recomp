@@ -319,17 +319,17 @@ checkBoss:
         call.leave(v0, 2);
         call.leave(v1, sym::scale.address);
     }
-    if (call.reg64(a0) != 2ull)
-        goto setHit;
-    f[0] = call.read<uint32_t>(0x4f7e9c); // 0.3f
-setHit:
+    if (call.reg64(a0) == 2ull)
+    {
+        f[0] = call.read<uint32_t>(0x4f7e9c); // 0.3f
+    }
     sdata->hitAmplitude = f[0];
     f[0] = call.read<uint32_t>(0x4f7ea0); // 0.05f
     call.leave(v1, 0x500000);
-    if (call.reg64(a0) != call.reg64(v0))
-        goto setAmplitude;
-    f[0] = call.read<uint32_t>(0x4f7ea4); // 0.01f
-setAmplitude:
+    if (call.reg64(a0) == call.reg64(v0))
+    {
+        f[0] = call.read<uint32_t>(0x4f7ea4); // 0.01f
+    }
     {
         sdata->amplitude = f[0];
         // listCLUTstates;
@@ -354,23 +354,24 @@ resetClut:
 shield:
     // type: a3 Vehicle
     call.leave64(ra, as<ForceFieldCreateFrame>(call.sp())->savedRa);
-    if (call.reg64(a3) == 0)
-        goto done;
-    call.leave(v0, as<Vehicle>(call.reg(a3))->shieldSwitch);
-    // type: v0 hierswitch
-    sdata->bossShieldModelSwitch = call.reg(v0);
-    if (call.reg64(v0) == 0)
-        goto noShield;
-    call.leave(v0, as<hierswitch>(call.reg(v0))->children[0]);
-    // type: v0 hierscale
-    as<hierscale>(call.reg(v0))->offsetZ = std::bit_cast<float>(static_cast<uint32_t>(f[23]));
-    as<hierscale>(call.reg(v0))->offsetY = std::bit_cast<float>(static_cast<uint32_t>(f[24]));
-    call.write<uint32_t>(sym::bossShieldModelScale, call.reg(v0));
-    as<hierscale>(call.reg(v0))->offsetX = std::bit_cast<float>(static_cast<uint32_t>(0));
-    goto done;
-noShield:
-    sdata->theBoss = 0;
-    call.leave64(ra, as<ForceFieldCreateFrame>(call.sp())->savedRa);
+    if (call.reg64(a3) != 0)
+    {
+        call.leave(v0, as<Vehicle>(call.reg(a3))->shieldSwitch);
+        // type: v0 hierswitch
+        sdata->bossShieldModelSwitch = call.reg(v0);
+        if (call.reg64(v0) != 0)
+        {
+            call.leave(v0, as<hierswitch>(call.reg(v0))->children[0]);
+            // type: v0 hierscale
+            as<hierscale>(call.reg(v0))->offsetZ = std::bit_cast<float>(static_cast<uint32_t>(f[23]));
+            as<hierscale>(call.reg(v0))->offsetY = std::bit_cast<float>(static_cast<uint32_t>(f[24]));
+            call.write<uint32_t>(sym::bossShieldModelScale, call.reg(v0));
+            as<hierscale>(call.reg(v0))->offsetX = std::bit_cast<float>(static_cast<uint32_t>(0));
+            goto done;
+        }
+        sdata->theBoss = 0;
+        call.leave64(ra, as<ForceFieldCreateFrame>(call.sp())->savedRa);
+    }
 done:
     call.leave64(s1, as<ForceFieldCreateFrame>(call.sp())->savedS1);
     call.leave64(s0, as<ForceFieldCreateFrame>(call.sp())->savedS0);
@@ -600,11 +601,12 @@ TMB_ROUTINE(0x12d1c0, "forceFieldUpdate__Fv", calls, none)
             goto phaseOther;
     }
     call.leave(v1, call.reg(v0) >> 1);
-    if (static_cast<int64_t>(call.reg64(v0)) < 0)
-        goto phaseBoss1Big;
-    f[12] = call.reg(v0);
-    f[12] = bozo::ps2f::fromInt(f[12]);
-    goto phaseBoss1;
+    if (static_cast<int64_t>(call.reg64(v0)) >= 0)
+    {
+        f[12] = call.reg(v0);
+        f[12] = bozo::ps2f::fromInt(f[12]);
+        goto phaseBoss1;
+    }
 phaseBoss1Big:
     {
         const uint64_t v0Value2 = call.reg64(v0) & 0x1ull;
@@ -620,11 +622,12 @@ phaseBoss1:
     goto amplitude;
 phaseOther:
     call.leave(v1, call.reg(v0) >> 1);
-    if (static_cast<int64_t>(call.reg64(v0)) < 0)
-        goto phaseOtherBig;
-    f[12] = call.reg(v0);
-    f[12] = bozo::ps2f::fromInt(f[12]);
-    goto phaseOtherScale;
+    if (static_cast<int64_t>(call.reg64(v0)) >= 0)
+    {
+        f[12] = call.reg(v0);
+        f[12] = bozo::ps2f::fromInt(f[12]);
+        goto phaseOtherScale;
+    }
 phaseOtherBig:
     {
         const uint64_t v0Value4 = call.reg64(v0) & 0x1ull;
@@ -698,14 +701,15 @@ afterSinY:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[5], f[4]));
     as<ForceFieldUpdateFrame>(call.sp())->scaleY = f[4];
     as<ForceFieldUpdateFrame>(call.sp())->scaleZ = f[6];
-    if (!bozo::fcond(ctx))
-        goto xNotUnderY;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[4], f[6]));
-    f[1] = as<ForceFieldUpdateFrame>(call.sp())->scaleZ;
     if (bozo::fcond(ctx))
-        goto byBoss;
-    f[0] = as<ForceFieldUpdateFrame>(call.sp())->scaleX;
-    goto maxOfXY;
+    {
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[4], f[6]));
+        f[1] = as<ForceFieldUpdateFrame>(call.sp())->scaleZ;
+        if (bozo::fcond(ctx))
+            goto byBoss;
+        f[0] = as<ForceFieldUpdateFrame>(call.sp())->scaleX;
+        goto maxOfXY;
+    }
 xNotUnderY:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[5], f[6]));
     f[1] = as<ForceFieldUpdateFrame>(call.sp())->scaleZ;
@@ -716,9 +720,10 @@ maxOfXY:
     f[2] = as<ForceFieldUpdateFrame>(call.sp())->scaleY;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[2]));
     f[1] = f[0];
-    if (!bozo::fcond(ctx))
-        goto byBoss;
-    f[1] = f[2];
+    if (bozo::fcond(ctx))
+    {
+        f[1] = f[2];
+    }
 byBoss:
     call.leave(v0, sdata->theBoss);
     call.leave(clut, 0);
@@ -743,13 +748,14 @@ byBoss:
         call.leave(v1, state2);
         call.leave(s3, 5);
     }
-    if (wide(state2) == 0)
-        goto interval;
-    call.leave(clut, sdata->theCLUT);
-    call.leave(v1, sdata->hitMemory);
-    call.leave(v0, call.reg(clut) + 0x800);
-    if (call.reg64(v1) != 0)
-        call.leave64(clut, call.reg64(v0));
+    if (wide(state2) != 0)
+    {
+        call.leave(clut, sdata->theCLUT);
+        call.leave(v1, sdata->hitMemory);
+        call.leave(v0, call.reg(clut) + 0x800);
+        if (call.reg64(v1) != 0)
+            call.leave64(clut, call.reg64(v0));
+    }
 interval:
     call.leave(v0, sdata->interval_926);
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
@@ -885,22 +891,23 @@ state6Low:
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, call.reg64(a1) < 0x7d1ull);
-        if (c)
-            goto state6Lower;
+        if (!c)
+        {
+            {
+                theCLUT4 = sdata->theCLUT;
+                v1Value7 = static_cast<int64_t>(0xfull) < static_cast<int64_t>(call.reg64(a2));
+                sdata->modCount_925 = 0x10u;
+                call.leave(v0, 0x10);
+                call.leave(v1, v1Value7);
+                call.leave(a0, theCLUT4);
+                call.leave(a1, 0x10);
+            }
+            if (wide(v1Value7) != 0)
+                call.leave64(v0, call.reg64(a2));
+            call.leave(a0, theCLUT4 + 0x400);
+            goto flash;
+        }
     }
-    {
-        theCLUT4 = sdata->theCLUT;
-        v1Value7 = static_cast<int64_t>(0xfull) < static_cast<int64_t>(call.reg64(a2));
-        sdata->modCount_925 = 0x10u;
-        call.leave(v0, 0x10);
-        call.leave(v1, v1Value7);
-        call.leave(a0, theCLUT4);
-        call.leave(a1, 0x10);
-    }
-    if (wide(v1Value7) != 0)
-        call.leave64(v0, call.reg64(a2));
-    call.leave(a0, theCLUT4 + 0x400);
-    goto flash;
 state6Lower:
     {
         const bool c = call.reg64(v0) != 0;
@@ -945,11 +952,12 @@ state7:
         call.leave64(v1, selected);
         call.leave(a0, a0Value2);
     }
-    if (wide(a0Value2) == 0)
-        goto state7NoClut;
-    call.leave(v0, sdata->theCLUT);
-    call.leave(clut, call.reg(v0) + 0x800);
-    goto clearClutMod;
+    if (wide(a0Value2) != 0)
+    {
+        call.leave(v0, sdata->theCLUT);
+        call.leave(clut, call.reg(v0) + 0x800);
+        goto clearClutMod;
+    }
 state7NoClut:
     call.leave(clut, 0);
     goto clearClutMod;
@@ -978,15 +986,16 @@ otherBoss:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 7);
-        if (c)
-            goto otherBossState;
+        if (!c)
+        {
+            call.leave(v0, sdata->bossShieldModelSwitch);
+            // type: v0 hierswitch
+            if (call.reg64(v1) == 0)
+                goto arcs;
+            as<hierswitch>(call.reg(v0))->selected = 0;
+            goto hitClut;
+        }
     }
-    call.leave(v0, sdata->bossShieldModelSwitch);
-    // type: v0 hierswitch
-    if (call.reg64(v1) == 0)
-        goto arcs;
-    as<hierswitch>(call.reg(v0))->selected = 0;
-    goto hitClut;
 otherBossState:
     {
         const bool c = call.reg64(v1) == call.reg64(v0);
@@ -1081,12 +1090,13 @@ afterRandArc:
     call.leave(s2, call.sp() + offsetof(ForceFieldUpdateFrame, scaleX));
     call.leave(v0, sdata->isTrueHitDir);
     call.move(a2, s2);
-    if (call.reg64(v0) == 0)
-        goto noHitDir;
+    if (call.reg64(v0) != 0)
     {
-        call.leave(v0, sym::hitDir.address);
+        {
+            call.leave(v0, sym::hitDir.address);
+        }
+        goto spawnArc; // hitDir
     }
-    goto spawnArc; // hitDir
 noHitDir:
     call.leave(v0, 0);
 spawnArc:
@@ -1186,38 +1196,42 @@ afterArcUpdate:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, call.reg(v0) - 0x1);
-        if (c)
-            goto hitMemoryDown;
+        if (!c)
+        {
+            sdata->isHit = call.reg(v0);
+        }
     }
-    sdata->isHit = call.reg(v0);
 hitMemoryDown:
     call.leave(v0, sdata->hitMemory);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, call.reg(v0) - 0x1);
-        if (c)
-            goto intervalDown;
+        if (!c)
+        {
+            sdata->hitMemory = call.reg(v0);
+        }
     }
-    sdata->hitMemory = call.reg(v0);
 intervalDown:
     call.leave(v0, sdata->interval_926);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, call.reg(v0) - 0x1);
-        if (c)
-            goto modCountDown;
+        if (!c)
+        {
+            sdata->interval_926 = call.reg(v0);
+        }
     }
-    sdata->interval_926 = call.reg(v0);
 modCountDown:
     call.leave(v0, sdata->modCount_925);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, call.reg(v0) - 0x1);
-        if (c)
-            goto modCountOut;
+        if (!c)
+        {
+            sdata->modCount_925 = call.reg(v0);
+            goto clearTrueHitDir;
+        }
     }
-    sdata->modCount_925 = call.reg(v0);
-    goto clearTrueHitDir;
 modCountOut:
     sdata->clutMod_924 = 0;
 clearTrueHitDir:

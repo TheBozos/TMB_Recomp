@@ -237,13 +237,13 @@ TMB_ROUTINE(0x1b0a08, "UpdateWaterTower__10WaterTower", calls, none)
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 1);
-        if (c)
-            goto checkLeg1;
+        if (!c)
+        {
+            f[0] = call.read<uint32_t>(0x4fa2bc); // 0.0174533f
+            as<WaterTower>(call.reg(a0))->falling = call.reg(v0);
+            goto spinZ;
+        }
     }
-    f[0] = call.read<uint32_t>(0x4fa2bc); // 0.0174533f
-    as<WaterTower>(call.reg(a0))->falling = call.reg(v0);
-    goto spinZ;
-checkLeg1:
     call.leave(v1, as<WaterTower>(call.reg(a0))->legHit1);
 leg1:
     if (call.reg64(v1) == 0)
@@ -261,38 +261,40 @@ spinZ:
     as<WaterTower>(call.reg(a0))->targetSpinY = f[0];
     goto afterUpdateFalling;
 checkLegs03:
-    if (call.reg64(a1) == 0)
-        goto checkLegs12;
-    call.leave(v0, as<WaterTower>(call.reg(a0))->legHit3);
+    if (call.reg64(a1) != 0)
     {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 1);
-        if (c)
-            goto checkLegs12;
+        call.leave(v0, as<WaterTower>(call.reg(a0))->legHit3);
+        {
+            const bool c = call.reg64(v0) == 0;
+            call.leave(v0, 1);
+            if (c)
+                goto checkLegs12;
+        }
+        f[1] = call.read<uint32_t>(0x4fa2c4); // -0.0174533f
+        f[0] = call.read<uint32_t>(0x4fa2c8); // 0.0174533f
+        as<WaterTower>(call.reg(a0))->tipCorner = call.reg(v0);
+        as<WaterTower>(call.reg(a0))->targetSpinX = f[1];
+        as<WaterTower>(call.reg(a0))->targetSpinY = f[0];
+        as<WaterTower>(call.reg(a0))->falling = call.reg(v0);
+        goto afterUpdateFalling;
     }
-    f[1] = call.read<uint32_t>(0x4fa2c4); // -0.0174533f
-    f[0] = call.read<uint32_t>(0x4fa2c8); // 0.0174533f
-    as<WaterTower>(call.reg(a0))->tipCorner = call.reg(v0);
-    as<WaterTower>(call.reg(a0))->targetSpinX = f[1];
-    as<WaterTower>(call.reg(a0))->targetSpinY = f[0];
-    as<WaterTower>(call.reg(a0))->falling = call.reg(v0);
-    goto afterUpdateFalling;
 checkLegs12:
-    if (call.reg64(v1) == 0)
-        goto checkLegs01;
-    call.leave(v0, as<WaterTower>(call.reg(a0))->legHit2);
+    if (call.reg64(v1) != 0)
     {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 1);
-        if (c)
-            goto checkLegs01;
+        call.leave(v0, as<WaterTower>(call.reg(a0))->legHit2);
+        {
+            const bool c = call.reg64(v0) == 0;
+            call.leave(v0, 1);
+            if (c)
+                goto checkLegs01;
+        }
+        f[0] = call.read<uint32_t>(0x4fa2cc); // -0.0174533f
+        as<WaterTower>(call.reg(a0))->tipCorner = call.reg(v0);
+        as<WaterTower>(call.reg(a0))->targetSpinY = f[0];
+        as<WaterTower>(call.reg(a0))->falling = call.reg(v0);
+        as<WaterTower>(call.reg(a0))->targetSpinX = f[0];
+        goto afterUpdateFalling;
     }
-    f[0] = call.read<uint32_t>(0x4fa2cc); // -0.0174533f
-    as<WaterTower>(call.reg(a0))->tipCorner = call.reg(v0);
-    as<WaterTower>(call.reg(a0))->targetSpinY = f[0];
-    as<WaterTower>(call.reg(a0))->falling = call.reg(v0);
-    as<WaterTower>(call.reg(a0))->targetSpinX = f[0];
-    goto afterUpdateFalling;
 checkLegs01:
     if (call.reg64(a1) == 0)
     {
@@ -300,12 +302,12 @@ checkLegs01:
         goto checkLegs23;
     }
     call.leave(v0, 1);
-    if (call.reg64(v1) == 0)
-        goto readLeg2;
-    f[0] = call.read<uint32_t>(0x4fa2d0); // -0.0174533f
-    as<WaterTower>(call.reg(a0))->tipSide = call.reg(v0);
-    goto spinX;
-readLeg2:
+    if (call.reg64(v1) != 0)
+    {
+        f[0] = call.read<uint32_t>(0x4fa2d0); // -0.0174533f
+        as<WaterTower>(call.reg(a0))->tipSide = call.reg(v0);
+        goto spinX;
+    }
     call.leave(v0, as<WaterTower>(call.reg(a0))->legHit2);
 checkLegs23:
     call.leave64(ra, as<WaterTowerUpdateWaterTowerFrame>(call.sp())->savedRa);
@@ -476,32 +478,33 @@ afterMathfRotMatrixRPH:
         call.leave(v1, hierCsPool);
         call.leave(a0, hierCsPool);
     }
-    if (wide(tipSide) == 0)
-        goto sideLimit;
-    f[1] = call.read<uint32_t>(0x4fa2e4); // 0.959931f
-    f[0] = as<HierCsPool>(call.reg(a0))->pitch;
-    goto checkLimit;
-sideLimit:
+    if (wide(tipSide) != 0)
+    {
+        f[1] = call.read<uint32_t>(0x4fa2e4); // 0.959931f
+        f[0] = as<HierCsPool>(call.reg(a0))->pitch;
+        goto checkLimit;
+    }
     // type: a0 HierCsPool
     call.leave(v0, as<WaterTower>(self)->tipCorner);
     f[1] = call.read<uint32_t>(0x4fa2e8); // 1.39626f
     f[0] = as<HierCsPool>(call.reg(a0))->pitch;
-    if (call.reg64(v0) == 0)
-        goto checkLimit;
-    f[1] = call.read<uint32_t>(0x4fa2ec); // 0.610865f
+    if (call.reg64(v0) != 0)
+    {
+        f[1] = call.read<uint32_t>(0x4fa2ec); // 0.610865f
+    }
 checkLimit:
     // type: v1 HierCsPool
     f[0] = f[0] & 0x7FFFFFFFu;
     bozo::fcompare(ctx, bozo::ps2f::le(f[1], f[0]));
-    if (bozo::fcond(ctx))
-        goto down;
-    f[0] = as<HierCsPool>(call.reg(v1))->roll;
-    f[0] = f[0] & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::le(f[1], f[0]));
-    call.leave64(ra, as<WaterTowerUpdateFallingFrame>(call.sp())->savedRa);
     if (!bozo::fcond(ctx))
-        goto done;
-down:
+    {
+        f[0] = as<HierCsPool>(call.reg(v1))->roll;
+        f[0] = f[0] & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::le(f[1], f[0]));
+        call.leave64(ra, as<WaterTowerUpdateFallingFrame>(call.sp())->savedRa);
+        if (!bozo::fcond(ctx))
+            goto done;
+    }
     f[12] = 0;
     call.move(a0, s1);
     f[13] = f[12];

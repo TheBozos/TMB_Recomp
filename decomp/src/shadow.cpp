@@ -577,32 +577,32 @@ TMB_ROUTINE(0x15df38, "shadowUpdate__7Vehiclei", calls, none)
     {
         const bool c = call.reg64(v1) != 0x1c0ull;
         call.leave(v0, 0x1e0);
-        if (c)
-            goto checkMinion;
+        if (!c)
+        {
+            call.leave(v0, as<Vehicle>(self)->carId);
+            call.leave(a3, 0x140);
+            call.leave(a0, 0x250000);
+            call.leave(a1, 0x250000);
+            call.leave64(a3, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x140u));
+            {
+                const uint32_t a0Value = 0x250000u + 0x7ad8;
+                // shadowRocky;
+                const uint32_t v0Value = call.reg(v0) << 2;
+                const uint32_t a1Value = 0x250000u + 0x7ab0;
+                // shadowRockyObj;
+                const uint32_t a0Value2 = v0Value + a0Value;
+                const uint32_t turretNode_1ec8 = as<Vehicle>(self)->turretNode_1ec8;
+                const uint32_t v0Value2 = v0Value + a1Value;
+                call.leave(v0, v0Value2);
+                call.leave(v1, sym::shadow2ndCopy.address);
+                call.leave(a0, a0Value2);
+                call.leave(a1, a1Value);
+                call.leave(a2, turretNode_1ec8);
+            }
+            goto secondShadow;
+            // shadow2ndCopy;
+        }
     }
-    call.leave(v0, as<Vehicle>(self)->carId);
-    call.leave(a3, 0x140);
-    call.leave(a0, 0x250000);
-    call.leave(a1, 0x250000);
-    call.leave64(a3, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x140u));
-    {
-        const uint32_t a0Value = 0x250000u + 0x7ad8;
-        // shadowRocky;
-        const uint32_t v0Value = call.reg(v0) << 2;
-        const uint32_t a1Value = 0x250000u + 0x7ab0;
-        // shadowRockyObj;
-        const uint32_t a0Value2 = v0Value + a0Value;
-        const uint32_t turretNode_1ec8 = as<Vehicle>(self)->turretNode_1ec8;
-        const uint32_t v0Value2 = v0Value + a1Value;
-        call.leave(v0, v0Value2);
-        call.leave(v1, sym::shadow2ndCopy.address);
-        call.leave(a0, a0Value2);
-        call.leave(a1, a1Value);
-        call.leave(a2, turretNode_1ec8);
-    }
-    goto secondShadow;
-    // shadow2ndCopy;
-checkMinion:
     if (call.reg64(v1) != call.reg64(v0))
     {
         call.leave(v1, as<Vehicle>(self)->playerIndex);
@@ -833,20 +833,21 @@ afterHdHatTest2:
     f[3] = 0x3f800000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[2]));
     f[21] = bozo::fsub(ctx, f[0], f[3]);
-    if (!bozo::fcond(ctx))
-        goto checkDrop;
-    call.leave(at, 0x3f000000); // 0.5f
-    f[0] = 0x3f000000u;
-    f[21] = bozo::fadd(ctx, f[21], f[0]);
+    if (bozo::fcond(ctx))
+    {
+        call.leave(at, 0x3f000000); // 0.5f
+        f[0] = 0x3f000000u;
+        f[21] = bozo::fadd(ctx, f[21], f[0]);
+    }
 checkDrop:
     f[0] = 0;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[21], f[0]));
     f[0] = as<VehicleShadowUpdateFrame>(call.sp())->vertexOutZ;
-    if (!bozo::fcond(ctx))
-        goto storeVertex;
-    call.leave(at, 0x40000000); // 2.0f
-    f[21] = 0x40000000u;
-storeVertex:
+    if (bozo::fcond(ctx))
+    {
+        call.leave(at, 0x40000000); // 2.0f
+        f[21] = 0x40000000u;
+    }
     {
         const uint32_t s3Value = call.reg(s3) + 1;
         f[1] = as<VehicleShadowUpdateFrame>(call.sp())->vertexOutX;

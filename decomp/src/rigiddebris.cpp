@@ -2574,35 +2574,33 @@ afterPlayRigidDebrisSoundBounce:
     f[0] = call.read<uint32_t>(0x4f8ebc); // 1.64f
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
     call.leave(v1, as<RigidDebris>(call.reg(s2))->restCount);
-    if (!bozo::fcond(ctx))
-        goto awake;
-    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 20);
+    if (bozo::fcond(ctx))
     {
-        const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.reg(v1) + 1);
-        if (c)
-            goto setRest;
+        call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 20);
+        {
+            const bool c = call.reg64(v0) != 0;
+            call.leave(v0, call.reg(v1) + 1);
+            if (!c)
+            {
+                as<RigidDebris>(call.reg(s2))->state = 2u;
+                const uint32_t v0Value4 = call.reg(v1) + 1;
+                call.leave(v0, v0Value4);
+            }
+        }
+        as<RigidDebris>(call.reg(s2))->restCount = call.reg(v0);
+        goto afterMathfCopyMatrix2;
     }
-    {
-        as<RigidDebris>(call.reg(s2))->state = 2u;
-        const uint32_t v0Value4 = call.reg(v1) + 1;
-        call.leave(v0, v0Value4);
-    }
-setRest:
-    as<RigidDebris>(call.reg(s2))->restCount = call.reg(v0);
-    goto afterMathfCopyMatrix2;
-awake:
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 2);
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, 1);
-        if (c)
-            goto setAwake;
+        if (!c)
+        {
+            call.leave(v0, call.reg(v1) - 0x1);
+            as<RigidDebris>(call.reg(s2))->restCount = call.reg(v0);
+            goto afterMathfCopyMatrix2;
+        }
     }
-    call.leave(v0, call.reg(v1) - 0x1);
-    as<RigidDebris>(call.reg(s2))->restCount = call.reg(v0);
-    goto afterMathfCopyMatrix2;
-setAwake:
     as<RigidDebris>(call.reg(s2))->restCount = call.reg(v0);
     goto afterMathfCopyMatrix2;
 notPushed:

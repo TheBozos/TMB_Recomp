@@ -3439,11 +3439,11 @@ rowLength:
     f[0] = as<MathfMatricesToRotAxisFrame>(call.sp())->rowLenSq1;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     call.leave(a2, 1);
-    if (!bozo::fcond(ctx))
-        goto pickSecond;
-    call.leave(s1, 1);
-    call.leave(a2, 0);
-pickSecond:
+    if (bozo::fcond(ctx))
+    {
+        call.leave(s1, 1);
+        call.leave(a2, 0);
+    }
     {
         const uint32_t v1Value = call.reg(s1) << 2;
         f[1] = as<MathfMatricesToRotAxisFrame>(call.sp())->rowLenSq2;
@@ -3454,13 +3454,13 @@ pickSecond:
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     call.leave(v0, call.reg(a2) << 2);
-    if (!bozo::fcond(ctx))
-        goto checkThird;
-    call.move(a2, s1);
-    call.leave(v1, 8);
-    call.leave(s1, 2);
-    goto checkSmall;
-checkThird:
+    if (bozo::fcond(ctx))
+    {
+        call.move(a2, s1);
+        call.leave(v1, 8);
+        call.leave(s1, 2);
+        goto checkSmall;
+    }
     call.leave(v0, call.reg(a1) + call.reg(v0));
     f[0] = call.read<uint32_t>(call.reg(v0));
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
@@ -3475,16 +3475,16 @@ checkSmall:
     f[0] = call.read<uint32_t>(call.reg(v0));
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[21]));
     call.leave(s1, call.reg(s1) << 4);
-    if (!bozo::fcond(ctx))
-        goto rotate;
-    call.leave(at, 0x3f800000); // 1.0f
-    f[0] = 0x3f800000u;
-    as<FVector>(fvector)->w = std::bit_cast<float>(static_cast<uint32_t>(0));
-    as<FVector>(fvector)->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-    as<FVector>(fvector)->x = std::bit_cast<float>(static_cast<uint32_t>(0));
-    as<FVector>(fvector)->y = std::bit_cast<float>(static_cast<uint32_t>(0));
-    goto done;
-rotate:
+    if (bozo::fcond(ctx))
+    {
+        call.leave(at, 0x3f800000); // 1.0f
+        f[0] = 0x3f800000u;
+        as<FVector>(fvector)->w = std::bit_cast<float>(static_cast<uint32_t>(0));
+        as<FVector>(fvector)->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+        as<FVector>(fvector)->x = std::bit_cast<float>(static_cast<uint32_t>(0));
+        as<FVector>(fvector)->y = std::bit_cast<float>(static_cast<uint32_t>(0));
+        goto done;
+    }
     {
         const uint32_t a2Value2 = call.reg(a2) << 4;
         const uint32_t a1Value3 = call.sp() + call.reg(s1);
@@ -3557,12 +3557,12 @@ fromMidpoint2:
     f[2] = bozo::fadd(ctx, f[2], f[0]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[21]));
     f[21] = bozo::fadd(ctx, f[2], f[1]);
-    if (!bozo::fcond(ctx))
-        goto notHalfTurn;
-    f[0] = call.read<uint32_t>(0x4fa658); // 3.14159f
-    as<FVector>(fvector)->w = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-    goto done;
-notHalfTurn:
+    if (bozo::fcond(ctx))
+    {
+        f[0] = call.read<uint32_t>(0x4fa658); // 3.14159f
+        as<FVector>(fvector)->w = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+        goto done;
+    }
     call.leave(s0, call.sp() + offsetof(MathfMatricesToRotAxisFrame, sideX));
     call.move(a1, s5);
     call.move(a2, s1);
@@ -3585,23 +3585,24 @@ sideAdded:
     f[0] = bozo::fadd(ctx, f[0], f[1]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[3]));
     f[12] = bozo::fdiv(ctx, f[21], f[20]);
-    if (!bozo::fcond(ctx))
-        goto angle;
-    f[0] = std::bit_cast<uint32_t>(as<FVector>(fvector)->x);
-    f[1] = std::bit_cast<uint32_t>(as<FVector>(fvector)->y);
-    f[2] = std::bit_cast<uint32_t>(as<FVector>(fvector)->z);
-    f[0] = f[0] ^ 0x80000000;
-    f[1] = f[1] ^ 0x80000000;
-    f[2] = f[2] ^ 0x80000000;
-    as<FVector>(fvector)->x = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-    as<FVector>(fvector)->y = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
-    as<FVector>(fvector)->z = std::bit_cast<float>(static_cast<uint32_t>(f[2]));
-angle:
+    if (bozo::fcond(ctx))
+    {
+        f[0] = std::bit_cast<uint32_t>(as<FVector>(fvector)->x);
+        f[1] = std::bit_cast<uint32_t>(as<FVector>(fvector)->y);
+        f[2] = std::bit_cast<uint32_t>(as<FVector>(fvector)->z);
+        f[0] = f[0] ^ 0x80000000;
+        f[1] = f[1] ^ 0x80000000;
+        f[2] = f[2] ^ 0x80000000;
+        as<FVector>(fvector)->x = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+        as<FVector>(fvector)->y = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
+        as<FVector>(fvector)->z = std::bit_cast<float>(static_cast<uint32_t>(f[2]));
+    }
     f[0] = bozo::fsqrt(ctx, f[12]);
     bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[0]));
-    if (bozo::fcond(ctx))
-        goto rooted;
-     if (call.callGuest(8, kSqrtf, kRooted)) return;
+    if (!bozo::fcond(ctx))
+    {
+         if (call.callGuest(8, kSqrtf, kRooted)) return;
+    }
 rooted:
     f[12] = f[0];
     if (call.callGuest(8, kAtanf, kAngleDone)) return;

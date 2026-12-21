@@ -1537,13 +1537,13 @@ directoryChecked:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, as<TwistedMemoryCardSaveGlobalDataFrame>(call.sp())->directoryStatus);
-        if (c)
-            goto createDirectory;
+        if (!c)
+        {
+            call.leave(s3, 0x4c0000);
+            if (call.reg64(v0) == call.reg64(s2))
+                goto directoryExists;
+        }
     }
-    call.leave(s3, 0x4c0000);
-    if (call.reg64(v0) == call.reg64(s2))
-        goto directoryExists;
-createDirectory:
     {
         const uint64_t s1Value = call.reg64(s1);
         // MemoryCard_m_directoryName;
@@ -1644,8 +1644,7 @@ oldRead:
         call.leave(a2, 0xfffffffeu);
         call.leave(a3, 0xfffffffdu);
     }
-    if (wide(v0Value14) == 0)
-        goto masks;
+    if (wide(v0Value14) != 0)
     {
         const uint64_t v0Value15 = 0xfffffffffffc0000ull | 0x3ull;
         const uint64_t v1Value7 = call.reg64(v1) << 2;
@@ -1653,7 +1652,6 @@ oldRead:
         const uint64_t header5 = v0Value16 | v1Value7;
         as<TmGlobalMemCardData>(tmGlobalMemCardData)->header = header5;
     }
-masks:
     call.leave64(t4, as<TwistedMemoryCardSaveGlobalDataFrame>(call.sp())->oldDword40);
     call.leave(t3, 0);
     call.leave(t7, call.sp() + offsetof(TwistedMemoryCardSaveGlobalDataFrame, oldStoryMovie1Mask));
@@ -1705,8 +1703,7 @@ mergeMasks:
         v0Value22 = v0Value21 & 0x1ull;
         call.leave64(v0, v0Value22);
     }
-    if (v0Value22 == 0)
-        goto bit33;
+    if (v0Value22 != 0)
     {
         const uint64_t lockBits = as<TmGlobalMemCardData>(tmGlobalMemCardData)->lockBits;
         const uint64_t v1Value11 = 0 | 0x8000ull;
@@ -1715,14 +1712,12 @@ mergeMasks:
         as<TmGlobalMemCardData>(tmGlobalMemCardData)->lockBits = lockBits8;
         call.leave64(v1, v1Value12);
     }
-bit33:
     {
         const uint64_t v0Value24 = call.reg64(t4) >> 33;
         v0Value25 = v0Value24 & 0x1ull;
         call.leave64(v0, v0Value25);
     }
-    if (v0Value25 == 0)
-        goto bit34;
+    if (v0Value25 != 0)
     {
         const uint64_t lockBits2 = as<TmGlobalMemCardData>(tmGlobalMemCardData)->lockBits;
         const uint64_t v1Value13 = 0 | 0x8000ull;
@@ -1731,14 +1726,12 @@ bit33:
         as<TmGlobalMemCardData>(tmGlobalMemCardData)->lockBits = lockBits9;
         call.leave64(v1, v1Value14);
     }
-bit34:
     {
         const uint64_t v0Value27 = call.reg64(t4) >> 34;
         v0Value28 = v0Value27 & 0x1ull;
         call.leave64(v0, v0Value28);
     }
-    if (v0Value28 == 0)
-        goto bit35;
+    if (v0Value28 != 0)
     {
         const uint64_t lockBits3 = as<TmGlobalMemCardData>(tmGlobalMemCardData)->lockBits;
         const uint64_t v1Value15 = 0 | 0x8000ull;
@@ -1747,14 +1740,12 @@ bit34:
         as<TmGlobalMemCardData>(tmGlobalMemCardData)->lockBits = lockBits10;
         call.leave64(v1, v1Value16);
     }
-bit35:
     {
         const uint64_t v0Value30 = call.reg64(t4) >> 35;
         v0Value31 = v0Value30 & 0x1ull;
         call.leave64(v0, v0Value31);
     }
-    if (v0Value31 == 0)
-        goto bit36;
+    if (v0Value31 != 0)
     {
         const uint64_t lockBits4 = as<TmGlobalMemCardData>(tmGlobalMemCardData)->lockBits;
         const uint64_t v1Value17 = 0 | 0x8000ull;
@@ -1763,7 +1754,6 @@ bit35:
         as<TmGlobalMemCardData>(tmGlobalMemCardData)->lockBits = lockBits11;
         call.leave64(v1, v1Value18);
     }
-bit36:
     {
         const uint64_t v0Value33 = call.reg64(t4) >> 36;
         v0Value34 = v0Value33 & 0x1ull;

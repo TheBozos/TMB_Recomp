@@ -1860,14 +1860,15 @@ returnsChecked:
         goto commands;
     call.leave(a2, fieldAt<&GameData::gLoadCB>(call.reg(s0) + 0x7000));
     call.leave(v0, 0x480000);
-    if (call.reg64(a2) == 0)
-        goto loadCallbackDone;
-    call.leave(v1, 0x480000);
-    call.leave(a0, element<&GameData::gSyncBuffer>(call.reg(v0) + 0x7044));
+    if (call.reg64(a2) != 0)
     {
-        const uint32_t target = call.reg(a2);
-        call.leave64(a1, element<&GameData::gLoadUserData>(0x480000u + 0x7008));
-        if (call.callGuest(8, target, kLoadCallbackDone)) return;
+        call.leave(v1, 0x480000);
+        call.leave(a0, element<&GameData::gSyncBuffer>(call.reg(v0) + 0x7044));
+        {
+            const uint32_t target = call.reg(a2);
+            call.leave64(a1, element<&GameData::gLoadUserData>(0x480000u + 0x7008));
+            if (call.callGuest(8, target, kLoadCallbackDone)) return;
+        }
     }
 loadCallbackDone:
     fieldAt<&GameData::gLoadCB>(call.reg(s0) + 0x7000) = 0;
@@ -1916,25 +1917,26 @@ command:
         call.leave(a3, callback);
         call.leave64(t0, s1Value2);
     }
-    if (wide(callback) == 0)
-        goto commandCallbackDone;
+    if (wide(callback) != 0)
     {
-        const uint32_t a2Value = call.reg(s0) << 2;
-        const uint32_t v0Value4 = call.reg(v0) + 0x6ff0;
-        const uint64_t userData = as<SndReturnDef>(call.reg(a0))->userData;
-        const uint32_t v0Value5 = call.reg(t0) + v0Value4;
-        const uint32_t sndReturnBuffer = element<&GameData::gReturnValuesPtr>(v0Value5);
-        // type: sndReturnBuffer SndReturnBuffer
-        a2Value2 = a2Value + sndReturnBuffer;
-        call.leave(v0, v0Value5);
-        call.leave(v1, sndReturnBuffer);
-        call.leave64(a1, userData);
-        call.leave(a2, a2Value2);
-    }
-    {
-        const uint32_t target = call.reg(a3);
-        call.leave(a0, element<&SndReturnBuffer::values>(a2Value2 + 0x4));
-        if (call.callGuest(8, target, kCommandCallbackDone)) return;
+        {
+            const uint32_t a2Value = call.reg(s0) << 2;
+            const uint32_t v0Value4 = call.reg(v0) + 0x6ff0;
+            const uint64_t userData = as<SndReturnDef>(call.reg(a0))->userData;
+            const uint32_t v0Value5 = call.reg(t0) + v0Value4;
+            const uint32_t sndReturnBuffer = element<&GameData::gReturnValuesPtr>(v0Value5);
+            // type: sndReturnBuffer SndReturnBuffer
+            a2Value2 = a2Value + sndReturnBuffer;
+            call.leave(v0, v0Value5);
+            call.leave(v1, sndReturnBuffer);
+            call.leave64(a1, userData);
+            call.leave(a2, a2Value2);
+        }
+        {
+            const uint32_t target = call.reg(a3);
+            call.leave(a0, element<&SndReturnBuffer::values>(a2Value2 + 0x4));
+            if (call.callGuest(8, target, kCommandCallbackDone)) return;
+        }
     }
 commandCallbackDone:
     {
@@ -1995,13 +1997,14 @@ sendBatch:
         call.leave(v1, count2);
         call.leave(a0, sndCommandBuffer3);
     }
-    if (wide(count2) == 0)
-        goto batchSent;
-    call.leave(v1, fieldAt<&GameData::gCaching>(call.reg(v0) + 0x6ffc));
-    call.leave(v0, fieldAt<&GameData::gSSRead>(call.reg(s5) + 0x6fd0));
-    if (call.reg64(v1) != 0)
-        goto checkStream;
-     if (call.callGuest(8, kSndSendCurrentBatch, kBatchSent)) return;
+    if (wide(count2) != 0)
+    {
+        call.leave(v1, fieldAt<&GameData::gCaching>(call.reg(v0) + 0x6ffc));
+        call.leave(v0, fieldAt<&GameData::gSSRead>(call.reg(s5) + 0x6fd0));
+        if (call.reg64(v1) != 0)
+            goto checkStream;
+         if (call.callGuest(8, kSndSendCurrentBatch, kBatchSent)) return;
+    }
 batchSent:
     call.leave(v0, fieldAt<&GameData::gSSRead>(call.reg(s5) + 0x6fd0));
 checkStream:
@@ -2022,19 +2025,20 @@ streamSynced:
     {
         const bool c = wide(gSSReadDone2) == 0;
         call.leave(v0, 0x480000);
-        if (c)
-            goto cdCallbackDone;
-    }
-    // type: s5 GameData 0x24b300
-    fieldAt<&GameData::gSSRead>(call.reg(s5) + 0x6fd0) = 0;
-    call.leave(v0, fieldAt<&GameData::gCdCallback>(call.reg(v0) + 0x6fcc));
-    fieldAt<&GameData::gSSReadDone>(call.reg(v1) + 0x6fd4) = 0;
-    if (call.reg64(v0) == 0)
-        goto cdCallbackDone;
-    {
-        const uint32_t target = call.reg(v0);
-        call.leave(a0, 1);
-        if (call.callGuest(8, target, kCdCallbackDone)) return;
+        if (!c)
+        {
+            // type: s5 GameData 0x24b300
+            fieldAt<&GameData::gSSRead>(call.reg(s5) + 0x6fd0) = 0;
+            call.leave(v0, fieldAt<&GameData::gCdCallback>(call.reg(v0) + 0x6fcc));
+            fieldAt<&GameData::gSSReadDone>(call.reg(v1) + 0x6fd4) = 0;
+            if (call.reg64(v0) == 0)
+                goto cdCallbackDone;
+            {
+                const uint32_t target = call.reg(v0);
+                call.leave(a0, 1);
+                if (call.callGuest(8, target, kCdCallbackDone)) return;
+            }
+        }
     }
 cdCallbackDone:
     call.leave(v0, fieldAt<&GameData::gCommBusy>(call.reg(s4) + 0x6fc0));
@@ -2622,12 +2626,12 @@ bufferFull:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x480000);
-        if (c)
-            goto flushFull;
+        if (!c)
+        {
+            call.leave(s5, 1);
+            fieldAt<&GameData::gCaching>(call.reg(v0) + 0x6ffc) = 0;
+        }
     }
-    call.leave(s5, 1);
-    fieldAt<&GameData::gCaching>(call.reg(v0) + 0x6ffc) = 0;
-flushFull:
      if (call.callGuest(8, kSndFlushSoundCommands, kFullFlushed)) return;
 fullFlushed:
     call.leave(v1, 1);
@@ -2681,17 +2685,18 @@ notFull:
     call.leave(fp, 0x480000);
 waited:
     call.leave(a0, 0x4f0000);
-    if (call.reg64(s0) == 0)
-        goto continuePrinted;
-    call.move(a1, s0);
-    call.leave(a0, call.reg(a0) + 0x1e48);
-    if (call.callGuest(8, kPrintf, kContinuePrinted)) return;
+    if (call.reg64(s0) != 0)
+    {
+        call.move(a1, s0);
+        call.leave(a0, call.reg(a0) + 0x1e48);
+        if (call.callGuest(8, kPrintf, kContinuePrinted)) return;
+    }
 continuePrinted:
     call.leave(v0, 1);
-    if (call.reg64(s5) == 0)
-        goto fill;
-    fieldAt<&GameData::gCaching>(call.reg(s4) + 0x6ffc) = call.reg(v0);
-fill:
+    if (call.reg64(s5) != 0)
+    {
+        fieldAt<&GameData::gCaching>(call.reg(s4) + 0x6ffc) = call.reg(v0);
+    }
     {
         const uint32_t gCommandFillBuffer2 = fieldAt<&GameData::gCommandFillBuffer>(call.reg(s2) + 0x6ff8);
         const uint32_t v0Value4 = call.reg(s1) + 0x6fe0;
@@ -2982,11 +2987,11 @@ streaming:
     if (call.callGuest(8, kSndStreamSafeCdSync, kSynced)) return;
 synced:
     call.leave(a0, 8);
-    if (call.reg64(v0) != call.reg64(s3))
-        goto start;
-    call.leave(v0, 0);
-    goto result;
-start:
+    if (call.reg64(v0) == call.reg64(s3))
+    {
+        call.leave(v0, 0);
+        goto result;
+    }
     call.leave(a1, 1);
     if (call.callGuest(8, kSetSreg225668, kSreg8Set)) return;
 sreg8Set:
@@ -3087,11 +3092,11 @@ polled:
     }
     if (wide(v0Value) == 1ull)
         goto finished;
-    if (call.reg64(s0) != call.reg64(v1))
-        goto checkWait;
-    call.leave(v0, 1);
-    goto result;
-checkWait:
+    if (call.reg64(s0) == call.reg64(v1))
+    {
+        call.leave(v0, 1);
+        goto result;
+    }
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, 0);
@@ -3320,13 +3325,14 @@ returnsChecked:
         call.leave(a0, count);
         call.leave(s0, gSyncBuffer);
     }
-    if (wide(count) == 0)
-        goto batchSent;
-    call.leave(v1, fieldAt<&GameData::gCaching>(call.reg(v0) + 0x6ffc));
-    call.move(v0, s0);
-    if (call.reg64(v1) != 0)
-        goto done;
-     if (call.callGuest(8, kSndSendCurrentBatch, kBatchSent)) return;
+    if (wide(count) != 0)
+    {
+        call.leave(v1, fieldAt<&GameData::gCaching>(call.reg(v0) + 0x6ffc));
+        call.move(v0, s0);
+        if (call.reg64(v1) != 0)
+            goto done;
+         if (call.callGuest(8, kSndSendCurrentBatch, kBatchSent)) return;
+    }
 batchSent:
     call.move(v0, s0);
 done:

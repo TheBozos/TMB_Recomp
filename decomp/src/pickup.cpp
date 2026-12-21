@@ -951,14 +951,15 @@ drawn:
     {
         const bool none = wide(epNode) == 0;
         call.move(v0, v1);
-        if (none)
-            goto finish;
+        if (!none)
+        {
+            call.leave(v1, as<PickupSlot>(call.reg(v0) + 0x44)->suppressed);
+            if (call.reg64(v1) != 0)
+                goto finish;
+            call.leave(v0, 1);
+            as<HierCsPool>(call.reg(a1))->drawMe = 1;
+        }
     }
-    call.leave(v1, as<PickupSlot>(call.reg(v0) + 0x44)->suppressed);
-    if (call.reg64(v1) != 0)
-        goto finish;
-    call.leave(v0, 1);
-    as<HierCsPool>(call.reg(a1))->drawMe = 1;
 finish:
     call.close64(0x1e0, {{ra, 0x1d0}, {s1, 0x1c0}, {s0, 0x1b0}});
 }
@@ -1041,24 +1042,25 @@ found:
     {
         const bool first = call.reg64(v1) == call.reg64(fp);
         call.leave(v0, call.reg(v1) - 0x24);
-        if (first)
-            goto skip;
-    }
-    {
-        const bool range = call.reg(v0) < 0xe;
-        call.leave(v0, range);
-        if (range || call.reg64(v1) == call.reg64(s7) || call.reg64(v1) == call.reg64(s6))
+        if (!first)
         {
-            call.leave(s1, pickupSlot + 0xc);
-            pickupSlot = call.reg(s1);
-            goto advance;
+            {
+                const bool range = call.reg(v0) < 0xe;
+                call.leave(v0, range);
+                if (range || call.reg64(v1) == call.reg64(s7) || call.reg64(v1) == call.reg64(s6))
+                {
+                    call.leave(s1, pickupSlot + 0xc);
+                    pickupSlot = call.reg(s1);
+                    goto advance;
+                }
+            }
+            // type: s1 PickupSlot
+            call.leave(v0, as<PickupSlot>(call.reg(s0) - 0x8)->cs);
+            // type: v0 HierCsPool
+            as<HierCsPool>(call.reg(v0))->drawMe = static_cast<uint8_t>(call.reg(s2));
+            call.write<uint32_t>(pickupSlot, call.reg(s3));
         }
     }
-    // type: s1 PickupSlot
-    call.leave(v0, as<PickupSlot>(call.reg(s0) - 0x8)->cs);
-    // type: v0 HierCsPool
-    as<HierCsPool>(call.reg(v0))->drawMe = static_cast<uint8_t>(call.reg(s2));
-    call.write<uint32_t>(pickupSlot, call.reg(s3));
 skip:
     call.leave(s1, pickupSlot + 0xc);
     pickupSlot = call.reg(s1);
@@ -3648,16 +3650,16 @@ TMB_ROUTINE(0x1553e0, "CreatePickup__7PickupsiP8_fvector", calls, none)
         call.leave(a0, 1);
         call.leave(a2, 0);
     }
-    if (wide(gameMode) == 1ull)
-        goto unlockMode;
-    call.leave(v0, 4);
+    if (wide(gameMode) != 1ull)
     {
-        const bool c = call.reg64(v1) != 4ull;
-        call.leave(v1, 0x4e0000);
-        if (c)
-            goto checkUnlock;
+        call.leave(v0, 4);
+        {
+            const bool c = call.reg64(v1) != 4ull;
+            call.leave(v1, 0x4e0000);
+            if (c)
+                goto checkUnlock;
+        }
     }
-unlockMode:
     call.leave(a2, 1);
     call.leave(v1, 0x4e0000);
 checkUnlock:
@@ -3755,18 +3757,16 @@ rotated:
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, call.reg(s3) << 2);
-        if (c)
-            goto setNode;
+        if (!c)
+        {
+            const uint32_t hierCsPool = as<PickupSlot>(pickupSlotSaved)->cs;
+            // type: hierCsPool HierCsPool
+            as<HierCsPool>(hierCsPool)->drawMe = 1u;
+            const uint32_t v0Value9 = call.reg(s3) << 2;
+            call.leave(v0, v0Value9);
+            call.leave(v1, hierCsPool);
+        }
     }
-    {
-        const uint32_t hierCsPool = as<PickupSlot>(pickupSlotSaved)->cs;
-        // type: hierCsPool HierCsPool
-        as<HierCsPool>(hierCsPool)->drawMe = 1u;
-        const uint32_t v0Value9 = call.reg(s3) << 2;
-        call.leave(v0, v0Value9);
-        call.leave(v1, hierCsPool);
-    }
-setNode:
     {
         const uint32_t cs2 = as<PickupSlot>(pickupSlotSaved)->cs;
         const uint32_t v0Value10 = self + call.reg(v0);
@@ -4461,13 +4461,14 @@ specialTotal:
 specialFull:
     call.leave(v0, 1);
     call.leave(a0, sdata->game);
-    if (call.reg64(v1) != 1ull)
-        goto specialFullMessage;
-    call.leave(a1, 0xa6);
-    call.leave(a3, as<Vehicle>(call.reg(s1))->viewIndex);
-    call.leave(a2, 1);
-    call.leave(t0, 0);
-    if (call.callGuest(8, kAddMessage, kSpecialFullMessage)) return;
+    if (call.reg64(v1) == 1ull)
+    {
+        call.leave(a1, 0xa6);
+        call.leave(a3, as<Vehicle>(call.reg(s1))->viewIndex);
+        call.leave(a2, 1);
+        call.leave(t0, 0);
+        if (call.callGuest(8, kAddMessage, kSpecialFullMessage)) return;
+    }
 specialFullMessage:
     call.leave(v0, call.reg(s3) << 2);
     if (static_cast<int64_t>(call.reg64(s0)) <= 0)
@@ -4482,10 +4483,10 @@ specialFullMessage:
         call.leave(v1, weaponAmmo11);
         call.leave(a0, launcher);
     }
-    if (wide(v0Value16) != 0)
-        goto pickSpecial;
-    as<Launcher>(call.reg(a0) - 0x198)->weaponAmmo[5] = 1u;
-pickSpecial:
+    if (wide(v0Value16) == 0)
+    {
+        as<Launcher>(call.reg(a0) - 0x198)->weaponAmmo[5] = 1u;
+    }
     {
         const uint32_t game = sdata->game;
         const uint32_t v0Value17 = game + 0x1b0000u;
@@ -4509,15 +4510,13 @@ pickSpecial:
         call.leave(v1, 1);
         call.leave(a0, gameMode);
     }
-    if (wide(gameMode) == 1ull)
-        goto specialMode;
+    if (wide(gameMode) != 1ull)
     {
         const bool c = call.reg64(a0) != call.reg64(v0);
         call.leave(a0, 0);
         if (c)
             goto randomSpecial;
     }
-specialMode:
     call.leave(a0, 1);
 randomSpecial:
     call.leave(a1, 2);
@@ -4634,12 +4633,13 @@ kindRepair:
     {
         const bool c = call.reg64(v1) != 2ull;
         call.leave(v0, 0x250000);
-        if (c)
-            goto repair;
+        if (!c)
+        {
+            // type: s0 Pickups
+            as<Pickups>(self)->regenCounter[8] = 0;
+            goto taken;
+        }
     }
-    // type: s0 Pickups
-    as<Pickups>(self)->regenCounter[8] = 0;
-    goto taken;
 repair:
     {
         f[0] = call.read<uint32_t>(0x4f8d34); // 0.01f
@@ -4668,15 +4668,13 @@ kindUnlock10:
         call.leave(v1, gameMode2);
         call.leave(a1, 1);
     }
-    if (wide(gameMode2) == 1ull)
-        goto unlock10;
+    if (wide(gameMode2) != 1ull)
     {
         const bool c = call.reg64(v1) != call.reg64(v0);
         call.leave(v1, as<PickupsTakeHitFrame>(call.sp())->taken);
         if (c)
             goto sound;
     }
-unlock10:
     call.leave(a0, as<Vehicle>(call.reg(s1))->state);
     call.leave(v1, as<PickupsTakeHitFrame>(call.sp())->taken);
     if (call.reg64(a0) != call.reg64(a1))
@@ -4703,15 +4701,13 @@ kindUnlock11:
         call.leave(v1, gameMode3);
         call.leave(a1, 1);
     }
-    if (wide(gameMode3) == 1ull)
-        goto unlock11;
+    if (wide(gameMode3) != 1ull)
     {
         const bool c = call.reg64(v1) != call.reg64(v0);
         call.leave(v1, as<PickupsTakeHitFrame>(call.sp())->taken);
         if (c)
             goto sound;
     }
-unlock11:
     call.leave(a0, as<Vehicle>(call.reg(s1))->state);
     call.leave(v1, as<PickupsTakeHitFrame>(call.sp())->taken);
     if (call.reg64(a0) != call.reg64(a1))
@@ -4739,15 +4735,13 @@ kindUnlock12:
         call.leave(v1, gameMode4);
         call.leave(a1, 1);
     }
-    if (wide(gameMode4) == 1ull)
-        goto unlock12;
+    if (wide(gameMode4) != 1ull)
     {
         const bool c = call.reg64(v1) != call.reg64(v0);
         call.leave(v1, as<PickupsTakeHitFrame>(call.sp())->taken);
         if (c)
             goto sound;
     }
-unlock12:
     call.leave(a0, as<Vehicle>(call.reg(s1))->state);
     call.leave(v1, as<PickupsTakeHitFrame>(call.sp())->taken);
     if (call.reg64(a0) != call.reg64(a1))
@@ -4774,15 +4768,13 @@ kindUnlock13:
         call.leave(v1, gameMode5);
         call.leave(a1, 1);
     }
-    if (wide(gameMode5) == 1ull)
-        goto unlock13;
+    if (wide(gameMode5) != 1ull)
     {
         const bool c = call.reg64(v1) != call.reg64(v0);
         call.leave(v1, as<PickupsTakeHitFrame>(call.sp())->taken);
         if (c)
             goto sound;
     }
-unlock13:
     call.leave(a0, as<Vehicle>(call.reg(s1))->state);
     call.leave(v1, as<PickupsTakeHitFrame>(call.sp())->taken);
     if (call.reg64(a0) != call.reg64(a1))
@@ -4809,15 +4801,13 @@ kindUnlock14:
         call.leave(v1, gameMode6);
         call.leave(a1, 1);
     }
-    if (wide(gameMode6) == 1ull)
-        goto unlock14;
+    if (wide(gameMode6) != 1ull)
     {
         const bool c = call.reg64(v1) != call.reg64(v0);
         call.leave(v1, as<PickupsTakeHitFrame>(call.sp())->taken);
         if (c)
             goto sound;
     }
-unlock14:
     call.leave(a0, as<Vehicle>(call.reg(s1))->state);
     call.leave(v1, as<PickupsTakeHitFrame>(call.sp())->taken);
     if (call.reg64(a0) != call.reg64(a1))
@@ -4844,15 +4834,13 @@ kindUnlock15:
         call.leave(v1, gameMode7);
         call.leave(a1, 1);
     }
-    if (wide(gameMode7) == 1ull)
-        goto unlock15;
+    if (wide(gameMode7) != 1ull)
     {
         const bool c = call.reg64(v1) != call.reg64(v0);
         call.leave(v1, as<PickupsTakeHitFrame>(call.sp())->taken);
         if (c)
             goto sound;
     }
-unlock15:
     call.leave(a0, as<Vehicle>(call.reg(s1))->state);
     call.leave(v1, as<PickupsTakeHitFrame>(call.sp())->taken);
     if (call.reg64(a0) != call.reg64(a1))
@@ -4879,15 +4867,13 @@ kindUnlock16:
         call.leave(v1, gameMode8);
         call.leave(a1, 1);
     }
-    if (wide(gameMode8) == 1ull)
-        goto unlock16;
+    if (wide(gameMode8) != 1ull)
     {
         const bool c = call.reg64(v1) != call.reg64(v0);
         call.leave(v1, as<PickupsTakeHitFrame>(call.sp())->taken);
         if (c)
             goto sound;
     }
-unlock16:
     call.leave(a0, as<Vehicle>(call.reg(s1))->state);
     call.leave(v1, as<PickupsTakeHitFrame>(call.sp())->taken);
     if (call.reg64(a0) != call.reg64(a1))
@@ -4905,11 +4891,12 @@ taken:
     call.leave(v1, as<PickupsTakeHitFrame>(call.sp())->taken);
 sound:
     call.move(a0, s1);
-    if (call.reg64(v1) == 0)
-        goto sounded;
-    as<HierCsPool>(call.reg(fp))->drawMe = 0;
-    call.move(a1, s7);
-    if (call.callGuest(8, kSoundPlayPickupSound, kSounded)) return;
+    if (call.reg64(v1) != 0)
+    {
+        as<HierCsPool>(call.reg(fp))->drawMe = 0;
+        call.move(a1, s7);
+        if (call.callGuest(8, kSoundPlayPickupSound, kSounded)) return;
+    }
 sounded:
     call.leave64(ra, as<PickupsTakeHitFrame>(call.sp())->savedRa);
 done:
@@ -5014,10 +5001,11 @@ slot:
 slotMeasured:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
     call.leave(v1, fieldAt<&Pickups::slotCount>(call.reg(s2) + 0x2158));
-    if (!bozo::fcond(ctx))
-        goto nextSlot;
-    f[20] = f[0];
-    call.move(s7, s0);
+    if (bozo::fcond(ctx))
+    {
+        f[20] = f[0];
+        call.move(s7, s0);
+    }
 nextSlot:
     {
         {
@@ -5113,11 +5101,11 @@ nextKindSlot:
     }
 result:
     call.leave(v1, 0xc);
-    if (static_cast<int64_t>(call.reg64(s0)) > 0)
-        goto found;
-    call.leave(v0, 0);
-    goto done;
-found:
+    if (static_cast<int64_t>(call.reg64(s0)) <= 0)
+    {
+        call.leave(v0, 0);
+        goto done;
+    }
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s7), call.reg(v1)));
     {
         const uint32_t pickupSlot3 = call.reg(v0) + call.reg(s2);

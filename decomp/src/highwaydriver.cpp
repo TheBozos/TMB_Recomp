@@ -738,24 +738,24 @@ divide:
     f[20] = call.reg(v1);
     f[20] = bozo::ps2f::fromInt(f[20]);
     call.leave(v1, as<HighwayDriver>(highwayDriverSaved)->vehicle);
-    if (call.reg64(v0) != 0)
-        goto steer;
-    // type: s1 Vehicle 0x584
-    call.leave(v0, as<Vehicle>(call.reg(s1) - 0x584)->padDriveByte6);
     if (call.reg64(v0) == 0)
-        goto straight;
-steer:
+    {
+        // type: s1 Vehicle 0x584
+        call.leave(v0, as<Vehicle>(call.reg(s1) - 0x584)->padDriveByte6);
+        if (call.reg64(v0) == 0)
+            goto straight;
+    }
     // type: v1 Vehicle
     call.leave(v0, as<Vehicle>(call.reg(v1))->padDriveByte5);
     call.move(a0, v1);
-    if (call.reg64(v0) == 0)
-        goto steerRight;
-    call.leave(at, 0xbe800000); // -0.25f
-    f[1] = 0xbe800000u;
-    // type: v1 Vehicle
-    f[0] = as<Vehicle>(call.reg(v1))->yawRate;
-    goto turn;
-steerRight:
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(at, 0xbe800000); // -0.25f
+        f[1] = 0xbe800000u;
+        // type: v1 Vehicle
+        f[0] = as<Vehicle>(call.reg(v1))->yawRate;
+        goto turn;
+    }
     // type: v1 Vehicle
     f[0] = as<Vehicle>(call.reg(v1))->yawRate;
     call.leave(at, 0x3e800000); // 0.25f
@@ -1013,26 +1013,27 @@ row:
         call.leave(v1, roadblocks);
         call.leave(s3, s3Value);
     }
-    if (wide(v0Value2) == 0)
-        goto exitRow;
+    if (wide(v0Value2) != 0)
     {
-        const uint32_t v0Value3 = call.reg(v1) - 0x2;
-        v0Value4 = static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(wide(v0Value3));
-        call.leave(v0, v0Value4);
+        {
+            const uint32_t v0Value3 = call.reg(v1) - 0x2;
+            v0Value4 = static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(wide(v0Value3));
+            call.leave(v0, v0Value4);
+        }
+        if (wide(v0Value4) != 0)
+        {
+            call.leave(v0, as<Highway>(call.reg(t0))->roadblockCount);
+            goto nextExit;
+        }
+        call.leave(v0, call.reg(v1) - 0x1);
+        call.leave(s5, 0);
+        if (call.reg64(a1) != call.reg64(v0))
+            goto exitRow;
+        as<HighwayDriver>(highwayDriverSaved)->roadblockRow = call.reg(v1);
+        call.leave(s3, call.sp() + offsetof(HighwayDriverUpdateSteeringFrame, steerAngle));
+        as<HighwayDriver>(highwayDriverSaved)->state = 0;
+        goto byState;
     }
-    if (wide(v0Value4) != 0)
-    {
-        call.leave(v0, as<Highway>(call.reg(t0))->roadblockCount);
-        goto nextExit;
-    }
-    call.leave(v0, call.reg(v1) - 0x1);
-    call.leave(s5, 0);
-    if (call.reg64(a1) != call.reg64(v0))
-        goto exitRow;
-    as<HighwayDriver>(highwayDriverSaved)->roadblockRow = call.reg(v1);
-    call.leave(s3, call.sp() + offsetof(HighwayDriverUpdateSteeringFrame, steerAngle));
-    as<HighwayDriver>(highwayDriverSaved)->state = 0;
-    goto byState;
 exitRow:
     call.leave(v0, as<Highway>(call.reg(t0))->roadblockCount);
 nextExit:
@@ -1120,36 +1121,37 @@ changeClear:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 1);
-        if (c)
-            goto brakeAndStop;
+        if (!c)
+        {
+            {
+                const uint32_t highway2 = as<HighwayDriver>(highwayDriverSaved)->highway;
+                const uint32_t vehicle2 = as<HighwayDriver>(highwayDriverSaved)->vehicle;
+                const uint32_t lanes = as<Highway>(highway2)->lanes;
+                const uint32_t dodgeSide = as<HighwayDriver>(highwayDriverSaved)->dodgeSide;
+                // type: vehicle2 Vehicle
+                f[1] = as<Vehicle>(vehicle2)->speed;
+                a0Value2 = lanes << 4;
+                const uint32_t waypoint = as<HighwayDriver>(highwayDriverSaved)->waypoint;
+                const uint32_t v1Value2 = dodgeSide << 4;
+                f[0] = call.read<uint32_t>(0x4f80e0); // 0.8f
+                v0Value8 = waypoint + v1Value2;
+                call.leave(v0, v0Value8);
+                call.leave(v1, v1Value2);
+                call.leave(a0, a0Value2);
+                call.leave(a1, vehicle2);
+            }
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+            call.leave(v0, v0Value8 + a0Value2);
+            as<HighwayDriver>(highwayDriverSaved)->targetWaypoint = call.reg(v0);
+            if (bozo::fcond(ctx))
+            {
+                call.leave(v0, 3);
+                goto setState;
+            }
+            call.leave(v0, 4);
+            goto setState;
+        }
     }
-    {
-        const uint32_t highway2 = as<HighwayDriver>(highwayDriverSaved)->highway;
-        const uint32_t vehicle2 = as<HighwayDriver>(highwayDriverSaved)->vehicle;
-        const uint32_t lanes = as<Highway>(highway2)->lanes;
-        const uint32_t dodgeSide = as<HighwayDriver>(highwayDriverSaved)->dodgeSide;
-        // type: vehicle2 Vehicle
-        f[1] = as<Vehicle>(vehicle2)->speed;
-        a0Value2 = lanes << 4;
-        const uint32_t waypoint = as<HighwayDriver>(highwayDriverSaved)->waypoint;
-        const uint32_t v1Value2 = dodgeSide << 4;
-        f[0] = call.read<uint32_t>(0x4f80e0); // 0.8f
-        v0Value8 = waypoint + v1Value2;
-        call.leave(v0, v0Value8);
-        call.leave(v1, v1Value2);
-        call.leave(a0, a0Value2);
-        call.leave(a1, vehicle2);
-    }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    call.leave(v0, v0Value8 + a0Value2);
-    as<HighwayDriver>(highwayDriverSaved)->targetWaypoint = call.reg(v0);
-    if (!bozo::fcond(ctx))
-        goto changeSlow;
-    call.leave(v0, 3);
-    goto setState;
-changeSlow:
-    call.leave(v0, 4);
-    goto setState;
 brakeAndStop:
     call.leave(v1, 7);
     // type: s2 Vehicle 0x584
@@ -1165,15 +1167,15 @@ notState6:
     if (call.callGuest(8, kGetClosestVehicleInLane, kClosestChanging)) return;
 closestChanging:
     f[1] = as<HighwayDriverUpdateSteeringFrame>(call.sp())->laneChangeDistance;
-    if (call.reg64(v0) == 0)
-        goto noneClose;
-    call.leave(at, 0x43610000); // 225.0f
-    f[0] = 0x43610000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    call.leave(v0, 1);
-    if (bozo::fcond(ctx))
-        goto brake;
-noneClose:
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(at, 0x43610000); // 225.0f
+        f[0] = 0x43610000u;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        call.leave(v0, 1);
+        if (bozo::fcond(ctx))
+            goto brake;
+    }
     call.leave(v0, 5);
     if (call.reg64(s4) == 0)
         goto gas;
@@ -1215,9 +1217,10 @@ brake:
     goto gas;
 passed:
     call.leave(v0, 2);
-    if (call.reg64(s4) == 0)
-        goto gas;
-    as<HighwayDriver>(highwayDriverSaved)->state = call.reg(v0);
+    if (call.reg64(s4) != 0)
+    {
+        as<HighwayDriver>(highwayDriverSaved)->state = call.reg(v0);
+    }
 gas:
     call.leave(v0, 1);
     // type: s2 Vehicle 0x584
@@ -1335,10 +1338,10 @@ entering:
     f[0] = as<Vehicle>(call.reg(v0))->speed;
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
     call.leave(v0, 4);
-    if (bozo::fcond(ctx))
-        goto setChange;
-    call.leave(v0, 3);
-setChange:
+    if (!bozo::fcond(ctx))
+    {
+        call.leave(v0, 3);
+    }
     as<HighwayDriver>(highwayDriverSaved)->state = call.reg(v0);
     as<HighwayDriver>(highwayDriverSaved)->targetWaypoint = call.reg(s0);
     goto steer;
@@ -1368,10 +1371,10 @@ steerAt:
     f[13] = call.read<uint32_t>(0x4f80f0); // 0.01f
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[3]));
     f[12] = bozo::fsub(ctx, f[2], f[0]);
-    if (bozo::fcond(ctx))
-        goto aim;
-    f[13] = f[1];
-aim:
+    if (!bozo::fcond(ctx))
+    {
+        f[13] = f[1];
+    }
      if (call.callGuest(8, kAtan2f, kAimed)) return;
 aimed:
     {
@@ -1390,12 +1393,12 @@ angleBounded:
     f[0] = call.read<uint32_t>(0x4f80f4); // 0.0174533f
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     call.leave(v0, 1);
-    if (!bozo::fcond(ctx))
-        goto notRight;
-    // type: s2 Vehicle 0x584
-    as<Vehicle>(call.reg(s2) - 0x584)->padDriveByte6 = call.reg(v0);
-    goto turned;
-notRight:
+    if (bozo::fcond(ctx))
+    {
+        // type: s2 Vehicle 0x584
+        as<Vehicle>(call.reg(s2) - 0x584)->padDriveByte6 = call.reg(v0);
+        goto turned;
+    }
     f[0] = call.read<uint32_t>(0x4f80f8); // -0.0174533f
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     if (!bozo::fcond(ctx))
@@ -1982,19 +1985,19 @@ unit:
     f[2] = bozo::fadd(ctx, f[2], f[0]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[3]));
     call.leave(v0, 1);
-    if (!bozo::fcond(ctx))
-        goto notLeft;
-    as<HighwayDriver>(highwayDriverSaved)->dodgeSide = call.reg(v0);
-    goto honk;
-notLeft:
+    if (bozo::fcond(ctx))
+    {
+        as<HighwayDriver>(highwayDriverSaved)->dodgeSide = call.reg(v0);
+        goto honk;
+    }
     f[0] = call.read<uint32_t>(0x4f8120); // 0.01f
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[2]));
     call.leave(v0, 0xffffffff);
-    if (!bozo::fcond(ctx))
-        goto straight;
-    as<HighwayDriver>(highwayDriverSaved)->dodgeSide = call.reg(v0);
-    goto honk;
-straight:
+    if (bozo::fcond(ctx))
+    {
+        as<HighwayDriver>(highwayDriverSaved)->dodgeSide = call.reg(v0);
+        goto honk;
+    }
     as<HighwayDriver>(highwayDriverSaved)->dodgeSide = 0;
 honk:
     {

@@ -434,28 +434,29 @@ TMB_ROUTINE(0x1e9bc0, "pktAddVu1Obj__FP9Vu1DmaPktP6QwDataP11_hierobjecti", calls
     call.leave(v1, as<hierobject>(call.reg(s1))->skeleton);
     if (call.reg64(a0) != 0)
         call.leave64(s3, call.reg64(v0));
-    if (call.reg64(v1) == 0)
-        goto objectAddress;
+    if (call.reg64(v1) != 0)
     {
-        const uint32_t hierScratchpad4 = 0x70000000u;
-        // type: hierScratchpad4 HierScratchpad
-        const uint32_t animCharInstance2 = as<HierScratchpad>(hierScratchpad4)->animState;
-        const uint32_t skeletonSet = as<hierobject>(call.reg(s1))->skeletonSet;
-        // type: animCharInstance2 animCharInstance
-        const uint32_t matrixList = as<animCharInstance>(animCharInstance2)->matrixList;
-        const uint32_t v0Value2 = skeletonSet << 2;
-        const uint32_t qwData = as<Vu1DmaPkt>(call.reg(s0))->cursor;
-        // type: qwData QwData
-        const uint32_t matrixDmaList = v0Value2 + matrixList;
-        // type: matrixDmaList MatrixDmaList
-        const uint32_t dmaAddress = as<MatrixDmaList>(matrixDmaList)->dmaAddress;
-        as<QwData>(qwData)->word1 = dmaAddress;
-        call.leave(v0, matrixDmaList);
-        call.leave(v1, dmaAddress);
-        call.leave(a0, matrixList);
-        call.leave(a1, qwData);
+        {
+            const uint32_t hierScratchpad4 = 0x70000000u;
+            // type: hierScratchpad4 HierScratchpad
+            const uint32_t animCharInstance2 = as<HierScratchpad>(hierScratchpad4)->animState;
+            const uint32_t skeletonSet = as<hierobject>(call.reg(s1))->skeletonSet;
+            // type: animCharInstance2 animCharInstance
+            const uint32_t matrixList = as<animCharInstance>(animCharInstance2)->matrixList;
+            const uint32_t v0Value2 = skeletonSet << 2;
+            const uint32_t qwData = as<Vu1DmaPkt>(call.reg(s0))->cursor;
+            // type: qwData QwData
+            const uint32_t matrixDmaList = v0Value2 + matrixList;
+            // type: matrixDmaList MatrixDmaList
+            const uint32_t dmaAddress = as<MatrixDmaList>(matrixDmaList)->dmaAddress;
+            as<QwData>(qwData)->word1 = dmaAddress;
+            call.leave(v0, matrixDmaList);
+            call.leave(v1, dmaAddress);
+            call.leave(a0, matrixList);
+            call.leave(a1, qwData);
+        }
+        goto callTag;
     }
-    goto callTag;
 objectAddress:
     {
         const uint32_t qwData2 = as<Vu1DmaPkt>(call.reg(s0))->cursor;
@@ -627,35 +628,37 @@ uvScroll:
     {
         const bool c = static_cast<int64_t>(call.reg64(v1)) < 0;
         call.leave(v1, call.reg(v1) << 2);
-        if (c)
-            goto uvScrollV;
-    }
-    // type: s3 animCharInstance 0x4
-    {
-        const uint32_t channelValues = as<animCharInstance>(call.reg(s3) - 0x4)->channelValues;
-        const uint32_t animChannelArray = call.reg(v1) + channelValues;
-        // type: animChannelArray AnimChannelArray
-        f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray)->value);
-        as<PktAddVu1ObjFrame>(call.sp())->uvScrollU = f[0];
-        call.leave(v0, channelValues);
+        if (!c)
+        {
+            // type: s3 animCharInstance 0x4
+            {
+                const uint32_t channelValues = as<animCharInstance>(call.reg(s3) - 0x4)->channelValues;
+                const uint32_t animChannelArray = call.reg(v1) + channelValues;
+                // type: animChannelArray AnimChannelArray
+                f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray)->value);
+                as<PktAddVu1ObjFrame>(call.sp())->uvScrollU = f[0];
+                call.leave(v0, channelValues);
+            }
+        }
     }
 uvScrollV:
     call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(s1))->chanOffsetY))));
     {
         const bool c = static_cast<int64_t>(call.reg64(v1)) < 0;
         call.leave(v1, call.reg(v1) << 2);
-        if (c)
-            goto clipUv;
-    }
-    // type: s3 animCharInstance 0x4
-    {
-        const uint32_t channelValues2 = as<animCharInstance>(call.reg(s3) - 0x4)->channelValues;
-        const uint32_t animChannelArray2 = call.reg(v1) + channelValues2;
-        // type: animChannelArray2 AnimChannelArray
-        f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray2)->value);
-        as<PktAddVu1ObjFrame>(call.sp())->uvScrollV = f[0];
-        call.leave(v0, channelValues2);
-        call.leave(v1, animChannelArray2);
+        if (!c)
+        {
+            // type: s3 animCharInstance 0x4
+            {
+                const uint32_t channelValues2 = as<animCharInstance>(call.reg(s3) - 0x4)->channelValues;
+                const uint32_t animChannelArray2 = call.reg(v1) + channelValues2;
+                // type: animChannelArray2 AnimChannelArray
+                f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray2)->value);
+                as<PktAddVu1ObjFrame>(call.sp())->uvScrollV = f[0];
+                call.leave(v0, channelValues2);
+                call.leave(v1, animChannelArray2);
+            }
+        }
     }
 clipUv:
     call.move(a0, sp);
@@ -705,9 +708,10 @@ texture:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     call.leave(v0, cursor11 + 0x10);
     as<Vu1DmaPkt>(call.reg(s0))->cursor = call.reg(v0);
-    if (!bozo::fcond(ctx))
-        goto color;
-    f[2] = f[0];
+    if (bozo::fcond(ctx))
+    {
+        f[2] = f[0];
+    }
 color:
     {
         f[0] = std::bit_cast<uint32_t>(as<hierobject>(call.reg(s1))->colorR);
@@ -734,82 +738,86 @@ color:
     {
         const bool c = static_cast<int64_t>(call.reg64(v0)) < 0;
         call.leave(v0, call.reg(v0) << 2);
-        if (c)
-            goto colorG;
-    }
-    // type: s3 animCharInstance 0x4
-    {
-        const uint32_t channelValues3 = as<animCharInstance>(call.reg(s3) - 0x4)->channelValues;
-        const uint32_t qwData15 = as<Vu1DmaPkt>(call.reg(s0))->cursor;
-        // type: qwData15 QwData
-        const uint32_t animChannelArray3 = call.reg(v0) + channelValues3;
-        // type: animChannelArray3 AnimChannelArray
-        f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray3)->value);
-        as<QwData>(qwData15)->word0 = f[0];
-        call.leave(v1, channelValues3);
-        call.leave(a0, qwData15);
+        if (!c)
+        {
+            // type: s3 animCharInstance 0x4
+            {
+                const uint32_t channelValues3 = as<animCharInstance>(call.reg(s3) - 0x4)->channelValues;
+                const uint32_t qwData15 = as<Vu1DmaPkt>(call.reg(s0))->cursor;
+                // type: qwData15 QwData
+                const uint32_t animChannelArray3 = call.reg(v0) + channelValues3;
+                // type: animChannelArray3 AnimChannelArray
+                f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray3)->value);
+                as<QwData>(qwData15)->word0 = f[0];
+                call.leave(v1, channelValues3);
+                call.leave(a0, qwData15);
+            }
+        }
     }
 colorG:
     call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(s1))->chanColorG))));
     {
         const bool c = static_cast<int64_t>(call.reg64(v0)) < 0;
         call.leave(v0, call.reg(v0) << 2);
-        if (c)
-            goto colorB;
-    }
-    // type: s3 animCharInstance 0x4
-    {
-        const uint32_t channelValues4 = as<animCharInstance>(call.reg(s3) - 0x4)->channelValues;
-        const uint32_t qwData16 = as<Vu1DmaPkt>(call.reg(s0))->cursor;
-        // type: qwData16 QwData
-        const uint32_t animChannelArray4 = call.reg(v0) + channelValues4;
-        // type: animChannelArray4 AnimChannelArray
-        f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray4)->value);
-        as<QwData>(qwData16)->word1 = f[0];
-        call.leave(v1, channelValues4);
-        call.leave(a0, qwData16);
+        if (!c)
+        {
+            // type: s3 animCharInstance 0x4
+            {
+                const uint32_t channelValues4 = as<animCharInstance>(call.reg(s3) - 0x4)->channelValues;
+                const uint32_t qwData16 = as<Vu1DmaPkt>(call.reg(s0))->cursor;
+                // type: qwData16 QwData
+                const uint32_t animChannelArray4 = call.reg(v0) + channelValues4;
+                // type: animChannelArray4 AnimChannelArray
+                f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray4)->value);
+                as<QwData>(qwData16)->word1 = f[0];
+                call.leave(v1, channelValues4);
+                call.leave(a0, qwData16);
+            }
+        }
     }
 colorB:
     call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(s1))->chanColorB))));
     {
         const bool c = static_cast<int64_t>(call.reg64(v0)) < 0;
         call.leave(v0, call.reg(v0) << 2);
-        if (c)
-            goto colorA;
-    }
-    // type: s3 animCharInstance 0x4
-    {
-        const uint32_t channelValues5 = as<animCharInstance>(call.reg(s3) - 0x4)->channelValues;
-        const uint32_t qwData17 = as<Vu1DmaPkt>(call.reg(s0))->cursor;
-        // type: qwData17 QwData
-        const uint32_t animChannelArray5 = call.reg(v0) + channelValues5;
-        // type: animChannelArray5 AnimChannelArray
-        f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray5)->value);
-        as<QwData>(qwData17)->word2 = f[0];
-        call.leave(v1, channelValues5);
-        call.leave(a0, qwData17);
+        if (!c)
+        {
+            // type: s3 animCharInstance 0x4
+            {
+                const uint32_t channelValues5 = as<animCharInstance>(call.reg(s3) - 0x4)->channelValues;
+                const uint32_t qwData17 = as<Vu1DmaPkt>(call.reg(s0))->cursor;
+                // type: qwData17 QwData
+                const uint32_t animChannelArray5 = call.reg(v0) + channelValues5;
+                // type: animChannelArray5 AnimChannelArray
+                f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray5)->value);
+                as<QwData>(qwData17)->word2 = f[0];
+                call.leave(v1, channelValues5);
+                call.leave(a0, qwData17);
+            }
+        }
     }
 colorA:
     call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(s1))->chanColorA))));
     {
         const bool c = static_cast<int64_t>(call.reg64(v0)) < 0;
         call.leave(v0, call.reg(v0) << 2);
-        if (c)
-            goto tint;
-    }
-    // type: s3 animCharInstance 0x4
-    {
-        const uint32_t channelValues6 = as<animCharInstance>(call.reg(s3) - 0x4)->channelValues;
-        const uint32_t qwData18 = as<Vu1DmaPkt>(call.reg(s0))->cursor;
-        // type: qwData18 QwData
-        const uint32_t animChannelArray6 = call.reg(v0) + channelValues6;
-        // type: animChannelArray6 AnimChannelArray
-        f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray6)->value);
-        f[0] = bozo::fmul(ctx, f[2], f[0]);
-        as<QwData>(qwData18)->word3 = f[0];
-        call.leave(v0, animChannelArray6);
-        call.leave(v1, channelValues6);
-        call.leave(a0, qwData18);
+        if (!c)
+        {
+            // type: s3 animCharInstance 0x4
+            {
+                const uint32_t channelValues6 = as<animCharInstance>(call.reg(s3) - 0x4)->channelValues;
+                const uint32_t qwData18 = as<Vu1DmaPkt>(call.reg(s0))->cursor;
+                // type: qwData18 QwData
+                const uint32_t animChannelArray6 = call.reg(v0) + channelValues6;
+                // type: animChannelArray6 AnimChannelArray
+                f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray6)->value);
+                f[0] = bozo::fmul(ctx, f[2], f[0]);
+                as<QwData>(qwData18)->word3 = f[0];
+                call.leave(v0, animChannelArray6);
+                call.leave(v1, channelValues6);
+                call.leave(a0, qwData18);
+            }
+        }
     }
 tint:
     if (call.reg64(s4) == 0)
@@ -834,35 +842,34 @@ gotEnabled:
         const bool c = v0Value15 != 0;
         call.leave(v0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
         // type: v0 QwData
-        if (c)
-            goto ambient;
-    }
-    {
-        f[1] = as<HierExtraBlock>(call.reg(s4))->colorScaleX;
-        f[0] = as<QwData>(call.reg(v0))->word0;
-        f[0] = bozo::fmul(ctx, f[0], f[1]);
-        as<QwData>(call.reg(v0))->word0 = f[0];
-        const uint32_t qwData19 = as<Vu1DmaPkt>(call.reg(s0))->cursor;
-        // type: qwData19 QwData
-        f[1] = as<HierExtraBlock>(call.reg(s4))->colorScaleY;
-        f[0] = as<QwData>(qwData19)->word1;
-        f[0] = bozo::fmul(ctx, f[0], f[1]);
-        as<QwData>(qwData19)->word1 = f[0];
-        const uint32_t qwData20 = as<Vu1DmaPkt>(call.reg(s0))->cursor;
-        // type: qwData20 QwData
-        f[1] = as<HierExtraBlock>(call.reg(s4))->colorScaleZ;
-        f[0] = as<QwData>(qwData20)->word2;
-        f[0] = bozo::fmul(ctx, f[0], f[1]);
-        as<QwData>(qwData20)->word2 = f[0];
-        const uint32_t qwData21 = as<Vu1DmaPkt>(call.reg(s0))->cursor;
-        // type: qwData21 QwData
-        f[1] = as<HierExtraBlock>(call.reg(s4))->colorScaleW;
-        f[0] = as<QwData>(qwData21)->word3;
-        f[0] = bozo::fmul(ctx, f[0], f[1]);
-        as<QwData>(qwData21)->word3 = f[0];
-        const uint32_t cursor12 = as<Vu1DmaPkt>(call.reg(s0))->cursor;
-        call.leave(v0, cursor12);
-        call.leave(v1, qwData21);
+        if (!c)
+        {
+            f[1] = as<HierExtraBlock>(call.reg(s4))->colorScaleX;
+            f[0] = as<QwData>(call.reg(v0))->word0;
+            f[0] = bozo::fmul(ctx, f[0], f[1]);
+            as<QwData>(call.reg(v0))->word0 = f[0];
+            const uint32_t qwData19 = as<Vu1DmaPkt>(call.reg(s0))->cursor;
+            // type: qwData19 QwData
+            f[1] = as<HierExtraBlock>(call.reg(s4))->colorScaleY;
+            f[0] = as<QwData>(qwData19)->word1;
+            f[0] = bozo::fmul(ctx, f[0], f[1]);
+            as<QwData>(qwData19)->word1 = f[0];
+            const uint32_t qwData20 = as<Vu1DmaPkt>(call.reg(s0))->cursor;
+            // type: qwData20 QwData
+            f[1] = as<HierExtraBlock>(call.reg(s4))->colorScaleZ;
+            f[0] = as<QwData>(qwData20)->word2;
+            f[0] = bozo::fmul(ctx, f[0], f[1]);
+            as<QwData>(qwData20)->word2 = f[0];
+            const uint32_t qwData21 = as<Vu1DmaPkt>(call.reg(s0))->cursor;
+            // type: qwData21 QwData
+            f[1] = as<HierExtraBlock>(call.reg(s4))->colorScaleW;
+            f[0] = as<QwData>(qwData21)->word3;
+            f[0] = bozo::fmul(ctx, f[0], f[1]);
+            as<QwData>(qwData21)->word3 = f[0];
+            const uint32_t cursor12 = as<Vu1DmaPkt>(call.reg(s0))->cursor;
+            call.leave(v0, cursor12);
+            call.leave(v1, qwData21);
+        }
     }
 ambient:
     {
@@ -1058,36 +1065,37 @@ base:
         call.leave64(v0, v0Value26);
         call.leave64(v1, v1Value13);
     }
-    if (v0Value26 == 0)
-        goto extraBlock;
-    call.ctx->r[v1] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
-    if (call.reg64(s3) == 0)
-        goto extraBlock;
-    call.leave(v0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
-    call.leave(a0, 0x60010000);
-    call.leave(s2, call.reg(s2) + 1);
-    tmb::decomp::lifted::st128(call, call.reg(v0), &call.ctx->r[v1]);
+    if (v0Value26 != 0)
     {
-        const uint64_t word0 = call.reg64(a0) | 0x1full;
-        const uint32_t qwData31 = as<Vu1DmaPkt>(call.reg(s0))->cursor;
-        // type: qwData31 QwData
-        as<QwData>(qwData31)->word0 = static_cast<uint32_t>(word0);
-        const uint64_t matrixIndex = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(s1))->matrixIndex)));
-        // type: s3 animCharInstance 0x4
-        const uint32_t channelValues7 = as<animCharInstance>(call.reg(s3) - 0x4)->channelValues;
-        const uint32_t v0Value27 = static_cast<uint32_t>(matrixIndex) << 2;
-        const uint32_t qwData32 = as<Vu1DmaPkt>(call.reg(s0))->cursor;
-        // type: qwData32 QwData
-        const uint32_t animChannelArray7 = v0Value27 + channelValues7;
-        // type: animChannelArray7 AnimChannelArray
-        f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray7)->value);
-        as<QwData>(qwData32)->word1 = f[0];
-        const uint32_t cursor20 = as<Vu1DmaPkt>(call.reg(s0))->cursor;
-        const uint32_t cursor37 = cursor20 + 0x10;
-        as<Vu1DmaPkt>(call.reg(s0))->cursor = cursor37;
-        call.leave(v0, cursor37);
-        call.leave(v1, channelValues7);
-        call.leave(a0, qwData32);
+        call.ctx->r[v1] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
+        if (call.reg64(s3) == 0)
+            goto extraBlock;
+        call.leave(v0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
+        call.leave(a0, 0x60010000);
+        call.leave(s2, call.reg(s2) + 1);
+        tmb::decomp::lifted::st128(call, call.reg(v0), &call.ctx->r[v1]);
+        {
+            const uint64_t word0 = call.reg64(a0) | 0x1full;
+            const uint32_t qwData31 = as<Vu1DmaPkt>(call.reg(s0))->cursor;
+            // type: qwData31 QwData
+            as<QwData>(qwData31)->word0 = static_cast<uint32_t>(word0);
+            const uint64_t matrixIndex = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(s1))->matrixIndex)));
+            // type: s3 animCharInstance 0x4
+            const uint32_t channelValues7 = as<animCharInstance>(call.reg(s3) - 0x4)->channelValues;
+            const uint32_t v0Value27 = static_cast<uint32_t>(matrixIndex) << 2;
+            const uint32_t qwData32 = as<Vu1DmaPkt>(call.reg(s0))->cursor;
+            // type: qwData32 QwData
+            const uint32_t animChannelArray7 = v0Value27 + channelValues7;
+            // type: animChannelArray7 AnimChannelArray
+            f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray7)->value);
+            as<QwData>(qwData32)->word1 = f[0];
+            const uint32_t cursor20 = as<Vu1DmaPkt>(call.reg(s0))->cursor;
+            const uint32_t cursor37 = cursor20 + 0x10;
+            as<Vu1DmaPkt>(call.reg(s0))->cursor = cursor37;
+            call.leave(v0, cursor37);
+            call.leave(v1, channelValues7);
+            call.leave(a0, qwData32);
+        }
     }
 extraBlock:
     if (call.reg64(s5) == 0)
@@ -1194,26 +1202,27 @@ program:
         call.leave64(v1, v1Value16);
     }
     call.ctx->r[a0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
-    if (call.reg64(v0) == 0)
-        goto objectProgram;
-    call.leave(v1, as<Vu1DmaPkt>(call.reg(s0))->cursor);
-    call.leave(v0, 0);
-    call.leave(a1, 0x15000000);
-    tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[a0]);
+    if (call.reg64(v0) != 0)
     {
-        const uint32_t v0Value35 = call.reg(v0) + 0xc78;
-        const uint32_t v0Value36 = v0Value35 >> 3;
-        const uint32_t qwData34 = as<Vu1DmaPkt>(call.reg(s0))->cursor;
-        // type: qwData34 QwData
-        const uint64_t word33 = wide(v0Value36) | call.reg64(a1);
-        const uint64_t word03 = call.reg64(s2) | 0x50000000ull;
-        as<QwData>(qwData34)->word3 = static_cast<uint32_t>(word33);
-        as<QwData>(call.reg(s6))->word0 = static_cast<uint32_t>(word03);
-        call.leave64(v0, word33);
-        call.leave64(v1, word03);
-        call.leave(a0, qwData34);
+        call.leave(v1, as<Vu1DmaPkt>(call.reg(s0))->cursor);
+        call.leave(v0, 0);
+        call.leave(a1, 0x15000000);
+        tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[a0]);
+        {
+            const uint32_t v0Value35 = call.reg(v0) + 0xc78;
+            const uint32_t v0Value36 = v0Value35 >> 3;
+            const uint32_t qwData34 = as<Vu1DmaPkt>(call.reg(s0))->cursor;
+            // type: qwData34 QwData
+            const uint64_t word33 = wide(v0Value36) | call.reg64(a1);
+            const uint64_t word03 = call.reg64(s2) | 0x50000000ull;
+            as<QwData>(qwData34)->word3 = static_cast<uint32_t>(word33);
+            as<QwData>(call.reg(s6))->word0 = static_cast<uint32_t>(word03);
+            call.leave64(v0, word33);
+            call.leave64(v1, word03);
+            call.leave(a0, qwData34);
+        }
+        goto end;
     }
-    goto end;
 objectProgram:
     {
         const uint32_t hierScratchpad = 0x70000000u;
@@ -1251,11 +1260,12 @@ objectProgram:
         call.leave64(a0, a0Value11);
         call.leave64(a2, flags5);
     }
-    if (a0Value11 == 0)
-        goto matrixedNotBit40;
-    call.leave(a0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
-    call.leave(v0, call.reg(v0) + 0x90);
-    goto mscal;
+    if (a0Value11 != 0)
+    {
+        call.leave(a0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
+        call.leave(v0, call.reg(v0) + 0x90);
+        goto mscal;
+    }
 matrixedNotBit40:
     {
         const uint64_t v0Value40 = 0x8000ull << 25;
@@ -1264,12 +1274,13 @@ matrixedNotBit40:
     {
         const bool c = v0Value41 == 0;
         call.leave(v0, 0);
-        if (c)
-            goto matrixedMode;
+        if (!c)
+        {
+            call.leave(a0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
+            call.leave(v0, call.reg(v0) + 0x70);
+            goto mscal;
+        }
     }
-    call.leave(a0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
-    call.leave(v0, call.reg(v0) + 0x70);
-    goto mscal;
 matrixedMode:
     call.leave(v0, 1);
     if (call.reg64(a1) != 1ull)
@@ -1315,11 +1326,12 @@ plainProgram:
         call.leave64(a0, a0Value13);
         call.leave64(a2, flags6);
     }
-    if (a0Value13 == 0)
-        goto plainBits37;
-    call.leave(a0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
-    call.leave(v0, call.reg(v0) + 0x1db8);
-    goto mscal;
+    if (a0Value13 != 0)
+    {
+        call.leave(a0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
+        call.leave(v0, call.reg(v0) + 0x1db8);
+        goto mscal;
+    }
 plainBits37:
     {
         const uint64_t v0Value44 = 0xc000ull << 23;
@@ -1329,11 +1341,12 @@ plainBits37:
         call.leave64(v1, v1Value20);
         call.leave64(a0, a0Value14);
     }
-    if (a0Value14 != v1Value20)
-        goto plainBit38;
-    call.leave(a0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
-    call.leave(v0, call.reg(v0) + 0x3270);
-    goto mscal;
+    if (a0Value14 == v1Value20)
+    {
+        call.leave(a0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
+        call.leave(v0, call.reg(v0) + 0x3270);
+        goto mscal;
+    }
 plainBit38:
     {
         v0Value45 = 0x8000ull << 23;
@@ -1341,12 +1354,13 @@ plainBit38:
     {
         const bool c = call.reg64(a0) != v0Value45;
         call.leave(v0, 0);
-        if (c)
-            goto plainBit42;
+        if (!c)
+        {
+            call.leave(a0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
+            call.leave(v0, call.reg(v0) + 0x3000);
+            goto mscal;
+        }
     }
-    call.leave(a0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
-    call.leave(v0, call.reg(v0) + 0x3000);
-    goto mscal;
 plainBit42:
     {
         const uint64_t v0Value46 = 0x8000ull << 27;
@@ -1362,12 +1376,13 @@ plainBit42:
     {
         const bool c = v0Value49 == 0;
         call.leave(v0, 0);
-        if (c)
-            goto listedMode;
+        if (!c)
+        {
+            call.leave(a0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
+            call.leave(v0, call.reg(v0) + 0xd48);
+            goto mscal;
+        }
     }
-    call.leave(a0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
-    call.leave(v0, call.reg(v0) + 0xd48);
-    goto mscal;
 listedMode:
     call.leave(v0, 1);
     if (call.reg64(a1) != 1ull)
@@ -1387,11 +1402,12 @@ listedDefault:
     goto mscal;
 plainLights:
     call.leave(v0, 0);
-    if (call.reg64(s3) == 0)
-        goto plainBit40;
-    call.leave(a0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
-    call.leave(v0, call.reg(v0) + 0x1700);
-    goto mscal;
+    if (call.reg64(s3) != 0)
+    {
+        call.leave(a0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
+        call.leave(v0, call.reg(v0) + 0x1700);
+        goto mscal;
+    }
 plainBit40:
     {
         const uint64_t v0Value50 = 0x8000ull << 25;
@@ -1400,12 +1416,13 @@ plainBit40:
     {
         const bool c = v0Value51 == 0;
         call.leave(v0, 0);
-        if (c)
-            goto plainMode;
+        if (!c)
+        {
+            call.leave(a0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
+            call.leave(v0, call.reg(v0) + 0xce8);
+            goto mscal;
+        }
     }
-    call.leave(a0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
-    call.leave(v0, call.reg(v0) + 0xce8);
-    goto mscal;
 plainMode:
     call.leave(v0, 1);
     if (call.reg64(a1) != 1ull)
@@ -1544,9 +1561,10 @@ TMB_ROUTINE(0x1ea658, "pktLinkAlphaObj__FP9Vu1DmaPktP6QwDataf", leaf, none)
     call.leave(at, 0x44800000); // 1024.0f
     f[0] = 0x44800000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[12]));
-    if (!bozo::fcond(ctx))
-        goto scale;
-    f[12] = 0x447e0000u;
+    if (bozo::fcond(ctx))
+    {
+        f[12] = 0x447e0000u;
+    }
 scale:
     {
         f[0] = 0x3e000000u;

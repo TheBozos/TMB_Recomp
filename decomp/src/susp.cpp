@@ -188,10 +188,10 @@ checkSetting:
     }
     call.leave(v0, call.reg64(v0) < 0x1full);
     as<Vehicle>(self)->suspensionSetting = call.reg(v1);
-    if (call.reg64(v0) != 0)
-        goto pickSetting;
-    as<Vehicle>(self)->suspensionSetting = 1u;
-pickSetting:
+    if (call.reg64(v0) == 0)
+    {
+        as<Vehicle>(self)->suspensionSetting = 1u;
+    }
     {
         const uint32_t suspensionSetting2 = as<Vehicle>(self)->suspensionSetting;
         const uint32_t a0Value2 = suspensionSetting2 - 0x1;
@@ -585,16 +585,17 @@ store56c:
 checkPad:
     call.leave(v1, as<Vehicle>(self)->state);
     call.leave(v0, 1);
-    if (call.reg64(v1) != 1ull)
-        goto resetScales;
-    call.leave(a0, as<Vehicle>(self)->controller);
-    if (call.reg64(a0) == 0)
-        goto resetScales;
-    call.leave(a0, as<Combo>(call.reg(a0))->padPort);
-    if (static_cast<int64_t>(call.reg64(a0)) < 0)
-        goto resetScales;
-    f[12] = as<Vehicle>(self)->steerScale;
-    if (call.callGuest(8, kPadSpringCall, kResetScales)) return;
+    if (call.reg64(v1) == 1ull)
+    {
+        call.leave(a0, as<Vehicle>(self)->controller);
+        if (call.reg64(a0) == 0)
+            goto resetScales;
+        call.leave(a0, as<Combo>(call.reg(a0))->padPort);
+        if (static_cast<int64_t>(call.reg64(a0)) < 0)
+            goto resetScales;
+        f[12] = as<Vehicle>(self)->steerScale;
+        if (call.callGuest(8, kPadSpringCall, kResetScales)) return;
+    }
 resetScales:
     call.leave(at, 0x3f800000); // 1.0f
     f[0] = 0x3f800000u;
@@ -666,19 +667,19 @@ tire:
         goto nextTire;
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[23], f[1]));
-    if (!bozo::fcond(ctx))
-        goto checkLanded;
-    f[20] = as<Vehicle>(vehicleSaved)->absSpeed;
-    goto slowDown;
-checkLanded:
+    if (bozo::fcond(ctx))
+    {
+        f[20] = as<Vehicle>(vehicleSaved)->absSpeed;
+        goto slowDown;
+    }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[22], f[1]));
-    if (!bozo::fcond(ctx))
-        goto noSpeed;
-    f[0] = as<Vehicle>(vehicleSaved)->absSpeed;
-    f[0] = bozo::fmul(ctx, f[0], f[1]);
-    f[20] = bozo::fmul(ctx, f[0], f[21]);
-    goto slowDown;
-noSpeed:
+    if (bozo::fcond(ctx))
+    {
+        f[0] = as<Vehicle>(vehicleSaved)->absSpeed;
+        f[0] = bozo::fmul(ctx, f[0], f[1]);
+        f[20] = bozo::fmul(ctx, f[0], f[21]);
+        goto slowDown;
+    }
     f[20] = 0;
 slowDown:
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 3);
@@ -798,15 +799,16 @@ pitchEased:
     f[3] = f[2];
     as<Vehicle>(vehicleSaved)->bodyPitch = f[0];
     f[13] = bozo::fmul(ctx, f[2], f[1]);
-    if (call.reg64(v1) != 0x140ull)
-        goto slowRoll;
-    f[13] = f[13] ^ 0x80000000;
-    f[0] = call.read<uint32_t>(0x4f9300); // -0.349066f
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[13], f[0]));
-    if (bozo::fcond(ctx))
+    if (call.reg64(v1) == 0x140ull)
     {
-        f[13] = f[0];
-        goto slowRoll;
+        f[13] = f[13] ^ 0x80000000;
+        f[0] = call.read<uint32_t>(0x4f9300); // -0.349066f
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[13], f[0]));
+        if (bozo::fcond(ctx))
+        {
+            f[13] = f[0];
+            goto slowRoll;
+        }
     }
 slowRoll:
     f[1] = as<Vehicle>(vehicleSaved)->speedRatio;
@@ -833,10 +835,10 @@ limitRoll:
     f[0] = 0;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[13]));
     f[13] = f[2];
-    if (bozo::fcond(ctx))
-        goto rollLimited;
-    f[13] = f[13] ^ 0x80000000;
-rollLimited:
+    if (!bozo::fcond(ctx))
+    {
+        f[13] = f[13] ^ 0x80000000;
+    }
     f[12] = as<Vehicle>(vehicleSaved)->bodyRoll;
 rollRate:
     f[14] = call.read<uint32_t>(0x4f9304); // 0.04f
@@ -995,11 +997,11 @@ checkGrounded:
     f[13] = bozo::fsub(ctx, f[1], f[0]);
     f[0] = f[2] ^ 0x80000000;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[13], f[0]));
-    if (!bozo::fcond(ctx))
-        goto clampHigh;
-    f[13] = f[0];
-    goto easeTravel;
-clampHigh:
+    if (bozo::fcond(ctx))
+    {
+        f[13] = f[0];
+        goto easeTravel;
+    }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[13]));
     if (bozo::fcond(ctx))
     {
@@ -1066,11 +1068,11 @@ bumpSine:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[21]));
     as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].bumpAmplitude = f[1];
     as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].bounce = f[0];
-    if (!bozo::fcond(ctx))
-        goto advancePhase;
-    as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].bumpAmplitude = f[20];
-    goto decay;
-advancePhase:
+    if (bozo::fcond(ctx))
+    {
+        as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].bumpAmplitude = f[20];
+        goto decay;
+    }
     f[0] = as<Vehicle>(self)->bumpFrequency;
     call.leave(a0, call.reg(s0) + 0x88);
     f[2] = as<Vehicle>(self)->bumpFrequencyScale;
@@ -1086,10 +1088,10 @@ decay:
     f[0] = bozo::fsub(ctx, f[3], f[0]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[22]));
     as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].bumpDecay = f[0];
-    if (!bozo::fcond(ctx))
-        goto limitBounce;
-    as<TireDat>(call.reg(s0))->bumpDecay = 0;
-limitBounce:
+    if (bozo::fcond(ctx))
+    {
+        as<TireDat>(call.reg(s0))->bumpDecay = 0;
+    }
     f[1] = as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].bounce;
     f[0] = as<Vehicle>(self)->suspTravelMax;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
@@ -1123,9 +1125,10 @@ halveBounce:
     f[1] = f[0] & 0x7FFFFFFFu;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[21]));
     as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].bounce = f[0];
-    if (!bozo::fcond(ctx))
-        goto nextTire;
-    as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].bounce = f[20];
+    if (bozo::fcond(ctx))
+    {
+        as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].bounce = f[20];
+    }
 nextTire:
     call.leave(s3, call.reg(s3) + 1);
 loopTest:
@@ -1428,25 +1431,26 @@ L1882bc:
     goto spinEased;
 L1882d0:
     call.leave(v1, as<Vehicle>(vehicleSaved)->airborne);
-    if (call.reg64(v0) == 0)
-        goto L1882fc;
-    call.leave(s5, 1);
-    if (call.reg64(v1) != 0)
-        goto L1882fc;
-    f[0] = as<Vehicle>(vehicleSaved)->driftVectorY;
-    f[1] = as<Vehicle>(vehicleSaved)->speed;
-    f[2] = as<Vehicle>(vehicleSaved)->invTireRadius;
-    f[0] = bozo::fmul(ctx, f[0], f[1]);
-    f[0] = bozo::fmul(ctx, f[0], f[2]);
-    as<Vehicle>(vehicleSaved)->wheelSteer = f[0];
-    goto spinEased;
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(s5, 1);
+        if (call.reg64(v1) != 0)
+            goto L1882fc;
+        f[0] = as<Vehicle>(vehicleSaved)->driftVectorY;
+        f[1] = as<Vehicle>(vehicleSaved)->speed;
+        f[2] = as<Vehicle>(vehicleSaved)->invTireRadius;
+        f[0] = bozo::fmul(ctx, f[0], f[1]);
+        f[0] = bozo::fmul(ctx, f[0], f[2]);
+        as<Vehicle>(vehicleSaved)->wheelSteer = f[0];
+        goto spinEased;
+    }
 L1882fc:
     f[22] = call.read<uint32_t>(0x4f9344); // 0.04f
     call.leave(s5, 0);
-    if (call.reg64(v1) == 0)
-        goto L18830c;
-    f[22] = call.read<uint32_t>(0x4f9348); // 0.01f
-L18830c:
+    if (call.reg64(v1) != 0)
+    {
+        f[22] = call.read<uint32_t>(0x4f9348); // 0.01f
+    }
     call.leave64(v0, call.reg64(v0) & 0xffull);
     f[14] = f[22];
     if (call.reg64(v0) == 0)
@@ -1533,11 +1537,11 @@ tire:
     if (wide(v1Value) == 0)
         goto L1886a0;
     f[0] = as<Vehicle>(vehicle2Saved - 0x1a90)->tires[0].spinAngle;
-    if (call.reg64(s2) == 0)
-        goto L188420;
-    f[1] = as<Vehicle>(vehicleSaved)->wheelSteer;
-    goto L188424;
-L188420:
+    if (call.reg64(s2) != 0)
+    {
+        f[1] = as<Vehicle>(vehicleSaved)->wheelSteer;
+        goto L188424;
+    }
     f[1] = as<Vehicle>(vehicleSaved)->wheelSpin;
 L188424:
     f[0] = bozo::fsub(ctx, f[0], f[1]);
@@ -1546,25 +1550,25 @@ L188424:
     if (call.reg64(v0) != call.reg64(fp))
         goto L188498;
     call.leave(v0, as<Vehicle>(vehicleSaved)->axleStance);
-    if (call.reg64(v0) != call.reg64(s7))
-        goto L188460;
-    f[0] = call.read<uint32_t>(vehicle2Saved + 0x10);
-    f[1] = as<Vehicle>(vehicleSaved)->wheelSteer;
-    f[2] = call.read<uint32_t>(0x4f936c); // 0.541052f
-    f[0] = bozo::fadd(ctx, f[0], f[1]);
-    f[0] = bozo::fadd(ctx, f[0], f[2]);
-    call.write<uint32_t>(vehicle2Saved + 0x10, f[0]);
-    goto L188498;
-L188460:
+    if (call.reg64(v0) == call.reg64(s7))
+    {
+        f[0] = call.read<uint32_t>(vehicle2Saved + 0x10);
+        f[1] = as<Vehicle>(vehicleSaved)->wheelSteer;
+        f[2] = call.read<uint32_t>(0x4f936c); // 0.541052f
+        f[0] = bozo::fadd(ctx, f[0], f[1]);
+        f[0] = bozo::fadd(ctx, f[0], f[2]);
+        call.write<uint32_t>(vehicle2Saved + 0x10, f[0]);
+        goto L188498;
+    }
     call.leave(v0, 1);
-    if (call.reg64(s4) != 0)
-        goto L18847c;
-    f[0] = as<Vehicle>(vehicleSaved)->steerRatio;
-    f[1] = call.read<uint32_t>(vehicle2Saved + 0x10);
-    f[0] = bozo::fmul(ctx, f[0], f[21]);
-    f[1] = bozo::fadd(ctx, f[1], f[0]);
-    goto L188494;
-L18847c:
+    if (call.reg64(s4) == 0)
+    {
+        f[0] = as<Vehicle>(vehicleSaved)->steerRatio;
+        f[1] = call.read<uint32_t>(vehicle2Saved + 0x10);
+        f[0] = bozo::fmul(ctx, f[0], f[21]);
+        f[1] = bozo::fadd(ctx, f[1], f[0]);
+        goto L188494;
+    }
     if (call.reg64(s4) != call.reg64(v0))
         goto L188498;
     f[0] = as<Vehicle>(vehicleSaved)->steerRatio;
@@ -1578,13 +1582,13 @@ L188498:
     if (call.reg64(s5) == 0)
         goto L1884d4;
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(vehicleSaved)->turnSelectedTiresOnly)));
-    if (call.reg64(v0) == 0)
-        goto L1884bc;
-    if (call.reg64(s2) == 0)
-        goto L1884d4;
-    f[0] = call.read<uint32_t>(vehicle2Saved + 0x10);
-    goto L1884c8;
-L1884bc:
+    if (call.reg64(v0) != 0)
+    {
+        if (call.reg64(s2) == 0)
+            goto L1884d4;
+        f[0] = call.read<uint32_t>(vehicle2Saved + 0x10);
+        goto L1884c8;
+    }
     call.leave(s3, vehicle2Saved + 0x10);
     if (call.reg64(s2) != 0)
         goto L1884d4;
@@ -1608,15 +1612,15 @@ turnBounded:
     f[0] = f[13] & 0x7FFFFFFFu;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     call.leave(v0, as<Vehicle>(vehicleSaved)->vehicleKind);
-    if (!bozo::fcond(ctx))
-        goto L188520;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[13]));
-    f[13] = call.read<uint32_t>(0x4f9370); // -0.872665f
-    if (!bozo::fcond(ctx))
-        goto L188528;
-    f[13] = call.read<uint32_t>(0x4f9374); // 0.872665f
-     goto L188528;
-L188520:
+    if (bozo::fcond(ctx))
+    {
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[13]));
+        f[13] = call.read<uint32_t>(0x4f9370); // -0.872665f
+        if (!bozo::fcond(ctx))
+            goto L188528;
+        f[13] = call.read<uint32_t>(0x4f9374); // 0.872665f
+         goto L188528;
+    }
     f[0] = call.read<uint32_t>(0x4f9378); // 0.872665f
     f[13] = bozo::fmul(ctx, f[13], f[0]);
 L188528:
@@ -1672,21 +1676,22 @@ tireMatrix:
 copiedTo1ec0:
      goto copiedTo1ec4;
 L1885a0:
-    if (call.reg64(s4) != call.reg64(v0))
-        goto copiedTo1ec4;
-    call.leave(a0, as<Vehicle>(vehicleSaved)->tire3ExtraNode);
+    if (call.reg64(s4) == call.reg64(v0))
     {
-        const bool c = call.reg64(a0) == 0;
-        call.leave(a0, call.reg(a0) + 0x10);
-        if (c)
-            goto copiedTo1ec4;
+        call.leave(a0, as<Vehicle>(vehicleSaved)->tire3ExtraNode);
+        {
+            const bool c = call.reg64(a0) == 0;
+            call.leave(a0, call.reg(a0) + 0x10);
+            if (c)
+                goto copiedTo1ec4;
+        }
+        {
+            const uint32_t a1Value3 = call.read<uint32_t>(vehicle2Saved);
+            const uint32_t a1Value4 = a1Value3 + 0x10;
+            call.leave(a1, a1Value4);
+        }
+        if (call.callGuest(8, kMathfCopyMatrixNoTrans, kCopiedTo1ec4)) return;
     }
-    {
-        const uint32_t a1Value3 = call.read<uint32_t>(vehicle2Saved);
-        const uint32_t a1Value4 = a1Value3 + 0x10;
-        call.leave(a1, a1Value4);
-    }
-    if (call.callGuest(8, kMathfCopyMatrixNoTrans, kCopiedTo1ec4)) return;
 copiedTo1ec4:
     if (call.reg64(s4) != 0)
     {
@@ -1704,12 +1709,12 @@ copiedTo1ec4:
     f[0] = f[0] & 0x7FFFFFFFu;
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(vehicleSaved)->drifting)));
     f[14] = bozo::fmul(ctx, f[0], f[1]);
-    if (call.reg64(v0) == 0)
-        goto L1885f8;
-    f[13] = 0;
-    f[0] = as<Vehicle>(vehicleSaved)->speed;
-    goto L188634;
-L1885f8:
+    if (call.reg64(v0) != 0)
+    {
+        f[13] = 0;
+        f[0] = as<Vehicle>(vehicleSaved)->speed;
+        goto L188634;
+    }
     call.leave(v0, as<Vehicle>(vehicleSaved)->padDriveByte6);
     if (call.reg64(v0) == 0)
     {
@@ -1735,12 +1740,12 @@ L188624:
     f[0] = as<Vehicle>(vehicleSaved)->speed;
 L188634:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
-    if (!bozo::fcond(ctx))
-        goto L188654;
-    call.leave(at, 0xbf400000); // -0.75f
-    f[0] = 0xbf400000u;
-    f[13] = bozo::fmul(ctx, f[13], f[0]);
-L188654:
+    if (bozo::fcond(ctx))
+    {
+        call.leave(at, 0xbf400000); // -0.75f
+        f[0] = 0xbf400000u;
+        f[13] = bozo::fmul(ctx, f[13], f[0]);
+    }
     f[15] = call.read<uint32_t>(0x4f9394); // 0.001f
     bozo::fcompare(ctx, bozo::ps2f::lt(f[15], f[14]));
     if (!bozo::fcond(ctx))
@@ -1880,25 +1885,25 @@ TMB_ROUTINE(0x188738, "suspCreateSuspensionMat__7Vehicle", calls, none)
     f[3] = as<Vehicle>(self)->tires[0].bounce;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[3], f[13]));
     f[0] = as<Vehicle>(self)->tires[1].bounce;
-    if (!bozo::fcond(ctx))
-        goto load1;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[13]));
-    f[1] = as<Vehicle>(self)->tires[2].bounce;
-    if (!bozo::fcond(ctx))
-        goto load2;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[13]));
-    f[2] = as<Vehicle>(self)->tires[3].bounce;
-    if (!bozo::fcond(ctx))
-        goto frontDiff;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[2], f[13]));
     if (bozo::fcond(ctx))
     {
-        f[12] = as<Vehicle>(self)->suspHeight;
-        goto level;
+        bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[13]));
+        f[1] = as<Vehicle>(self)->tires[2].bounce;
+        if (!bozo::fcond(ctx))
+            goto load2;
+        bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[13]));
+        f[2] = as<Vehicle>(self)->tires[3].bounce;
+        if (!bozo::fcond(ctx))
+            goto frontDiff;
+        bozo::fcompare(ctx, bozo::ps2f::eq(f[2], f[13]));
+        if (bozo::fcond(ctx))
+        {
+            f[12] = as<Vehicle>(self)->suspHeight;
+            goto level;
+        }
+        f[1] = bozo::fsub(ctx, f[1], f[0]);
+        goto angles;
     }
-    f[1] = bozo::fsub(ctx, f[1], f[0]);
-    goto angles;
-load1:
     f[1] = as<Vehicle>(self)->tires[2].bounce;
 load2:
     f[2] = as<Vehicle>(self)->tires[3].bounce;
@@ -1916,17 +1921,18 @@ angles:
     f[12] = bozo::fsub(ctx, f[0], f[1]);
     f[0] = bozo::fsqrt(ctx, f[12]);
     bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[0]));
-    if (bozo::fcond(ctx))
-        goto pitchRoot;
-     if (call.callGuest(8, kSqrtf, kPitchRoot)) return;
+    if (!bozo::fcond(ctx))
+    {
+         if (call.callGuest(8, kSqrtf, kPitchRoot)) return;
+    }
 pitchRoot:
     f[21] = 0;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[21]));
     f[12] = f[20];
-    if (!bozo::fcond(ctx))
-        goto pitchAtan;
-    f[0] = call.read<uint32_t>(0x4f9398); // 0.01f
-pitchAtan:
+    if (bozo::fcond(ctx))
+    {
+        f[0] = call.read<uint32_t>(0x4f9398); // 0.01f
+    }
     f[13] = f[0];
     if (call.callGuest(8, kAtan2f, kPitchAngle)) return;
 pitchAngle:
@@ -1945,16 +1951,17 @@ pitchAngle:
     f[12] = bozo::fsub(ctx, f[1], f[0]);
     f[0] = bozo::fsqrt(ctx, f[12]);
     bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[0]));
-    if (bozo::fcond(ctx))
-        goto rollRoot;
-     if (call.callGuest(8, kSqrtf, kRollRoot)) return;
+    if (!bozo::fcond(ctx))
+    {
+         if (call.callGuest(8, kSqrtf, kRollRoot)) return;
+    }
 rollRoot:
     bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[21]));
     f[12] = f[20];
-    if (!bozo::fcond(ctx))
-        goto rollAtan;
-    f[0] = call.read<uint32_t>(0x4f939c); // 0.01f
-rollAtan:
+    if (bozo::fcond(ctx))
+    {
+        f[0] = call.read<uint32_t>(0x4f939c); // 0.01f
+    }
     f[13] = f[0];
     if (call.callGuest(8, kAtan2f, kRollAngle)) return;
 rollAngle:
@@ -2189,13 +2196,13 @@ TMB_ROUTINE(0x188a50, "suspCheckRandomBump__7VehicleiP8_tireDat", calls, none)
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[20]));
     call.move(s0, a0);
     self = call.reg(s0);
-    if (bozo::fcond(ctx))
-        goto checkFront;
-    f[0] = as<Vehicle>(self)->absSpeed;
-    f[0] = bozo::fsub(ctx, f[1], f[0]);
-    as<Vehicle>(vehicleSaved - 0x1a90)->tires[0].randomBumpTimer = f[0];
-    f[1] = f[0];
-checkFront:
+    if (!bozo::fcond(ctx))
+    {
+        f[0] = as<Vehicle>(self)->absSpeed;
+        f[0] = bozo::fsub(ctx, f[1], f[0]);
+        as<Vehicle>(vehicleSaved - 0x1a90)->tires[0].randomBumpTimer = f[0];
+        f[1] = f[0];
+    }
     call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < 2);
     if (call.reg64(v0) == 0)
         goto checkBump;

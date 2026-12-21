@@ -358,11 +358,11 @@ afterMathfAddVector:
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     call.leave(v1, sdata->state_798);
-    if (!bozo::fcond(ctx))
-        goto belowTen;
-    sdata->state_798 = 0;
-    goto afterPlayLevelSpecificSound;
-belowTen:
+    if (bozo::fcond(ctx))
+    {
+        sdata->state_798 = 0;
+        goto afterPlayLevelSpecificSound;
+    }
     call.leave64(v0, call.reg64(v1) & 0x1ull);
     call.move(a0, v1);
     if (call.reg64(v0) != 0)
@@ -374,11 +374,11 @@ belowTen:
     }
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
     call.leave(v1, 1);
-    if (!bozo::fcond(ctx))
-        goto checkTwo;
-    sdata->state_798 = call.reg(v1);
-    goto afterPlayLevelSpecificSound;
-checkTwo:
+    if (bozo::fcond(ctx))
+    {
+        sdata->state_798 = call.reg(v1);
+        goto afterPlayLevelSpecificSound;
+    }
     call.leave(v0, 2);
 stateTwo:
     if (call.reg64(a0) != call.reg64(v0))
@@ -392,11 +392,11 @@ stateTwo:
     f[0] = 0xc2b40000u;
     bozo::fcompare(ctx, bozo::ps2f::le(f[1], f[0]));
     call.leave(v1, 3);
-    if (!bozo::fcond(ctx))
-        goto checkFour;
-    sdata->state_798 = call.reg(v1);
-    goto afterPlayLevelSpecificSound;
-checkFour:
+    if (bozo::fcond(ctx))
+    {
+        sdata->state_798 = call.reg(v1);
+        goto afterPlayLevelSpecificSound;
+    }
     call.leave(v0, 4);
 stateFour:
     call.leave64(ra, as<FerrisWheelUpdateFallingFrame>(call.sp())->savedRa);
@@ -440,8 +440,7 @@ afterParticleGetParticle:
     call.move(a0, v0);
     // type: a0 Fx
     call.leave(v1, sdata->state_798);
-    if (call.reg64(a0) == 0)
-        goto checkStop;
+    if (call.reg64(a0) != 0)
     {
         f[3] = 0x41c80000u;
         f[2] = call.reg(v1);
@@ -459,7 +458,6 @@ afterParticleGetParticle:
         as<Fx>(call.reg(a0))->directionLength = f[1];
         call.leave(at, 0x41c80000);
     }
-checkStop:
     call.leave(v0, 5);
     {
         const bool c = call.reg64(v1) != 5ull;
@@ -691,10 +689,10 @@ afterUpdateFerrisWheelSound:
     }
     bozo::fcompare(ctx, bozo::ps2f::eq(f[13], f[4]));
     f[12] = bozo::fsub(ctx, f[3], f[0]);
-    if (!bozo::fcond(ctx))
-        goto heading;
-    f[13] = call.read<uint32_t>(0x4f7e18); // 0.01f
-heading:
+    if (bozo::fcond(ctx))
+    {
+        f[13] = call.read<uint32_t>(0x4f7e18); // 0.01f
+    }
     call.leave(s2, self + 0x40);
     if (call.callGuest(8, kAtan2f, kAfterAtan2f)) return;
 afterAtan2f:
@@ -790,15 +788,16 @@ afterHdHatTest:
         call.leave(a0, cs8);
         call.leave(a1, stage3);
     }
-    if (wide(v0Value5) == 0)
-        goto checkWayPoint;
-    f[2] = std::bit_cast<uint32_t>(as<FVector>(self + 0x40)->z);
-    f[0] = bozo::fsub(ctx, f[2], f[20]);
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    if (bozo::fcond(ctx))
+    if (wide(v0Value5) != 0)
     {
-        as<FVector>(call.reg(a0) + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(f[2]));
-        goto checkWayPoint;
+        f[2] = std::bit_cast<uint32_t>(as<FVector>(self + 0x40)->z);
+        f[0] = bozo::fsub(ctx, f[2], f[20]);
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        if (bozo::fcond(ctx))
+        {
+            as<FVector>(call.reg(a0) + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(f[2]));
+            goto checkWayPoint;
+        }
     }
 checkWayPoint:
     {

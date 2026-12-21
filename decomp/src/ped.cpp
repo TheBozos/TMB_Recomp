@@ -2122,11 +2122,11 @@ righting:
         call.leave(at, 0x43fa0000);
         call.leave(a1, a1Value4);
     }
-    if (!bozo::fcond(ctx))
-        goto rightingSign;
-    call.leave(at, 0xc3fa0000); // -500.0f
-    f[0] = 0xc3fa0000u;
-rightingSign:
+    if (bozo::fcond(ctx))
+    {
+        call.leave(at, 0xc3fa0000); // -500.0f
+        f[0] = 0xc3fa0000u;
+    }
     f[12] = bozo::fmul(ctx, f[12], f[0]);
     call.move(a0, s1);
     if (call.callGuest(8, kMathfScaleVector, kRightingScaled)) return;
@@ -2142,11 +2142,11 @@ unresolved:
     {
         const bool c = static_cast<int64_t>(call.reg64(v0)) <= 0;
         call.leave(v0, call.reg(v0) - 0x1);
-        if (c)
-            goto countedDown;
+        if (!c)
+        {
+            as<CorpseSlot>(corpseSlotSaved)->restTicks = std::bit_cast<int32_t>(static_cast<uint32_t>(call.reg(v0)));
+        }
     }
-    as<CorpseSlot>(corpseSlotSaved)->restTicks = std::bit_cast<int32_t>(static_cast<uint32_t>(call.reg(v0)));
-countedDown:
     call.leave(a0, as<UpdateFrame>(call.sp())->positionPtr);
 copyBack:
     call.move(a1, s5);
@@ -2233,26 +2233,27 @@ soundFollow:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x1b0000);
-        if (c)
-            goto reparent;
+        if (!c)
+        {
+            {
+                const uint64_t positionXY2 = as<HierCsPool>(frameSaved)->positionXY;
+                const uint64_t v0Value11 = call.reg64(v0) | 0x2ff0ull;
+                const uint32_t v0Value12 = call.reg(a2) + static_cast<uint32_t>(v0Value11);
+                // type: v0Value12 TheGame 0x1b2ff0
+                element<&TheGame::ambientSound>(v0Value12 - 0x5a0).scream[0].positionXY = positionXY2;
+                a0Value3 = element<&TheGame::ambientSound>(v0Value12 - 0x5a0).scream[0].state;
+                const uint64_t positionZW2 = as<HierCsPool>(call.reg(s5) - 0x10)->positionZW;
+                element<&TheGame::ambientSound>(v0Value12 - 0x5a0).scream[0].positionZW = positionZW2;
+                call.leave(v0, v0Value12);
+                call.leave64(v1, positionZW2);
+                call.leave(a0, a0Value3);
+                call.leave(a1, 4);
+            }
+            if (wide(a0Value3) != 4ull)
+                goto reparent;
+            as<CorpseSlot>(corpseSlotSaved)->screaming = 0;
+        }
     }
-    {
-        const uint64_t positionXY2 = as<HierCsPool>(frameSaved)->positionXY;
-        const uint64_t v0Value11 = call.reg64(v0) | 0x2ff0ull;
-        const uint32_t v0Value12 = call.reg(a2) + static_cast<uint32_t>(v0Value11);
-        // type: v0Value12 TheGame 0x1b2ff0
-        element<&TheGame::ambientSound>(v0Value12 - 0x5a0).scream[0].positionXY = positionXY2;
-        a0Value3 = element<&TheGame::ambientSound>(v0Value12 - 0x5a0).scream[0].state;
-        const uint64_t positionZW2 = as<HierCsPool>(call.reg(s5) - 0x10)->positionZW;
-        element<&TheGame::ambientSound>(v0Value12 - 0x5a0).scream[0].positionZW = positionZW2;
-        call.leave(v0, v0Value12);
-        call.leave64(v1, positionZW2);
-        call.leave(a0, a0Value3);
-        call.leave(a1, 4);
-    }
-    if (wide(a0Value3) != 4ull)
-        goto reparent;
-    as<CorpseSlot>(corpseSlotSaved)->screaming = 0;
 reparent:
     call.move(a0, s3);
     if (call.callGuest(8, kHdReparentCsGrid, kReparented)) return;
@@ -2494,19 +2495,19 @@ raised:
         call.leave(v1, v1Value);
         call.leave(a0, 0x1b0000);
     }
-    if (wide(v1Value) == 0)
-        goto mercy;
+    if (wide(v1Value) != 0)
     {
-        const uint64_t v0Value5 = call.reg64(v0);
-        const uint32_t numMercyHits2 = call.reg(v0) + 1;
-        v1Value2 = static_cast<int64_t>(v0Value5) < 3;
-        sdata->numMercyHits = numMercyHits2;
-        call.leave(v0, numMercyHits2);
-        call.leave(v1, v1Value2);
+        {
+            const uint64_t v0Value5 = call.reg64(v0);
+            const uint32_t numMercyHits2 = call.reg(v0) + 1;
+            v1Value2 = static_cast<int64_t>(v0Value5) < 3;
+            sdata->numMercyHits = numMercyHits2;
+            call.leave(v0, numMercyHits2);
+            call.leave(v1, v1Value2);
+        }
+        if (wide(v1Value2) == 0)
+            goto noMercy;
     }
-    if (wide(v1Value2) == 0)
-        goto noMercy;
-mercy:
     f[12] = call.read<uint32_t>(0x4f8d18); // 0.1f
     call.move(a0, s1);
     as<CorpseStrategy>(corpseStrategySaved)->mercyState = call.reg(a1);
@@ -2555,11 +2556,11 @@ pushNormalized:
         call.leave(v0, word3);
         call.leave(a0, ped2);
     }
-    if (wide(word3) == 0)
-        goto animate;
-    as<hierswitch>(call.reg(v0))->selected = 0;
-    call.leave(a0, as<CorpseStrategy>(corpseStrategySaved)->ped);
-animate:
+    if (wide(word3) != 0)
+    {
+        as<hierswitch>(call.reg(v0))->selected = 0;
+        call.leave(a0, as<CorpseStrategy>(corpseStrategySaved)->ped);
+    }
     {
         f[12] = 0x43000000u;
         const uint32_t a0Value3 = call.reg(a0) + 0x4c;
@@ -2612,21 +2613,21 @@ speedSet:
     {
         const bool c = wide(v0Value9) == 0;
         call.leave(v0, usedCount + 1);
-        if (c)
-            goto noCorpse;
+        if (!c)
+        {
+            {
+                const uint32_t a0Value5 = call.reg(a1) + call.reg(a0);
+                as<CorpseStrategy_s_corpsePool>(call.reg(a1) - 0x8000)->usedCount = call.reg(v0);
+                slotList = element<&CorpseStrategy_s_corpsePool::slotList>(a0Value5 + 0x1240);
+                call.leave(v0, slotList);
+                call.leave(v1, 0x4e0);
+                call.leave(a0, a0Value5);
+            }
+            call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, slotList, 0x4e0u));
+            call.leave(a0, call.reg(a1) + call.reg(a2));
+            goto corpseTaken;
+        }
     }
-    {
-        const uint32_t a0Value5 = call.reg(a1) + call.reg(a0);
-        as<CorpseStrategy_s_corpsePool>(call.reg(a1) - 0x8000)->usedCount = call.reg(v0);
-        slotList = element<&CorpseStrategy_s_corpsePool::slotList>(a0Value5 + 0x1240);
-        call.leave(v0, slotList);
-        call.leave(v1, 0x4e0);
-        call.leave(a0, a0Value5);
-    }
-    call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, slotList, 0x4e0u));
-    call.leave(a0, call.reg(a1) + call.reg(a2));
-    goto corpseTaken;
-noCorpse:
     call.leave(a0, 0);
 corpseTaken:
     as<CorpseStrategy>(corpseStrategySaved)->corpse = call.reg(a0);
@@ -2654,10 +2655,10 @@ corpseHit:
         call.leave(v0, hierswitch3);
         call.leave(a1, 0);
     }
-    if (wide(hierswitch3) == 0)
-        goto accessoryCheck;
-    call.leave(a1, as<hierswitch>(call.reg(v0))->children[1]);
-accessoryCheck:
+    if (wide(hierswitch3) != 0)
+    {
+        call.leave(a1, as<hierswitch>(call.reg(v0))->children[1]);
+    }
     if (call.reg64(a1) == 0)
         goto accessoryHit;
     if (call.reg64(v0) != 0)
@@ -2679,21 +2680,21 @@ accessory:
     {
         const bool c = wide(v0Value10) == 0;
         call.leave(v0, usedCount2 + 1);
-        if (c)
-            goto noAccessory;
+        if (!c)
+        {
+            {
+                const uint32_t a0Value7 = call.reg(a2) + call.reg(a0);
+                element<&GameData::corpseStrategy_s_accessoryPool>(call.reg(a2)).usedCount = call.reg(v0);
+                const uint32_t slotList2 = element<&CorpseStrategy_s_accessoryPool::slotList>(a0Value7 + 0x1e00);
+                const uint32_t v1Value6 = slotList2 << 8;
+                const uint32_t v0Value11 = v1Value6 + call.reg(a2);
+                call.leave(v0, v0Value11);
+                call.leave(v1, v1Value6);
+                call.leave(a0, a0Value7);
+            }
+            goto accessoryTaken;
+        }
     }
-    {
-        const uint32_t a0Value7 = call.reg(a2) + call.reg(a0);
-        element<&GameData::corpseStrategy_s_accessoryPool>(call.reg(a2)).usedCount = call.reg(v0);
-        const uint32_t slotList2 = element<&CorpseStrategy_s_accessoryPool::slotList>(a0Value7 + 0x1e00);
-        const uint32_t v1Value6 = slotList2 << 8;
-        const uint32_t v0Value11 = v1Value6 + call.reg(a2);
-        call.leave(v0, v0Value11);
-        call.leave(v1, v1Value6);
-        call.leave(a0, a0Value7);
-    }
-    goto accessoryTaken;
-noAccessory:
     call.leave(v0, 0);
 accessoryTaken:
     call.move(a0, v0);

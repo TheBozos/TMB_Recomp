@@ -411,17 +411,17 @@ flaggedNode:
     if (v1Value4 == 1ull)
         goto doneKind1;
     call.leave(v0, 2);
-    if (call.reg64(v1) == 0)
-        goto makeCs;
+    if (call.reg64(v1) != 0)
     {
-        const bool c = call.reg64(v1) == call.reg64(v0);
-        call.leave(v0, sdata->game);
-        if (c)
-            goto keepNode;
+        {
+            const bool c = call.reg64(v1) == call.reg64(v0);
+            call.leave(v0, sdata->game);
+            if (c)
+                goto keepNode;
+        }
+        call.leave64(s2, as<JunkyardInitFrame>(call.sp())->savedS2);
+        goto doneOther;
     }
-    call.leave64(s2, as<JunkyardInitFrame>(call.sp())->savedS2);
-    goto doneOther;
-makeCs:
     call.leave(s0, 0x1b0000);
     if (call.callGuest(8, kCsCreate, kAfterCsCreate)) return;
 afterCsCreate:
@@ -568,11 +568,11 @@ TMB_ROUTINE(0x144318, "JunkyardAnimateRainfall__Fi", calls, none)
         call.leave(v0, v0Value);
         call.leave(a0, rainfallTimer);
     }
-    if (wide(v0Value) != 0)
-        goto checkCycle;
-    sdata->rainfallTimer = 0;
-    call.leave(a0, 0);
-checkCycle:
+    if (wide(v0Value) == 0)
+    {
+        sdata->rainfallTimer = 0;
+        call.leave(a0, 0);
+    }
     call.leave(v0, call.reg64(a0) < 0x2700ull);
     {
         const bool c = call.reg64(v0) == 0;
@@ -581,13 +581,13 @@ checkCycle:
             goto done;
     }
     call.leave(v1, call.reg(a0) >> 8);
-    if (static_cast<int64_t>(call.reg64(v0)) < 0)
-        goto largeFraction;
-    f[1] = call.reg(v0);
-    f[1] = bozo::ps2f::fromInt(f[1]);
-    call.leave(a2, 0x240000);
-    goto interpolate;
-largeFraction:
+    if (static_cast<int64_t>(call.reg64(v0)) >= 0)
+    {
+        f[1] = call.reg(v0);
+        f[1] = bozo::ps2f::fromInt(f[1]);
+        call.leave(a2, 0x240000);
+        goto interpolate;
+    }
     {
         const uint32_t v1Value = call.reg(v0) >> 1;
         const uint64_t v0Value2 = call.reg64(a0) & 0x1ull;
@@ -1691,10 +1691,11 @@ afterMathfSubVector1:
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[20]));
     call.move(a0, s0);
-    if (!bozo::fcond(ctx))
-        goto afterVehicleInitJump1;
-    call.leave(a1, 4);
-    if (call.callGuest(8, kVehicleInitJump, kAfterVehicleInitJump1)) return;
+    if (bozo::fcond(ctx))
+    {
+        call.leave(a1, 4);
+        if (call.callGuest(8, kVehicleInitJump, kAfterVehicleInitJump1)) return;
+    }
 afterVehicleInitJump1:
     {
         const uint32_t game2 = sdata->game;
@@ -1756,10 +1757,11 @@ afterMathfSubVector2:
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[20]));
     call.move(a0, s0);
-    if (!bozo::fcond(ctx))
-        goto afterVehicleInitJump2;
-    call.leave(a1, 4);
-    if (call.callGuest(8, kVehicleInitJump, kAfterVehicleInitJump2)) return;
+    if (bozo::fcond(ctx))
+    {
+        call.leave(a1, 4);
+        if (call.callGuest(8, kVehicleInitJump, kAfterVehicleInitJump2)) return;
+    }
 afterVehicleInitJump2:
     {
         const uint32_t game3 = sdata->game;

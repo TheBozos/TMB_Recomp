@@ -523,10 +523,10 @@ TMB_ROUTINE(0x189650, "BlowDebris__16TimberDebrisPoolP12DestructiblefP8_fvectorP
     call.move(s1, a2);
     call.move(s3, a3);
     takeHitDat = call.reg(s3);
-    if (!bozo::fcond(ctx))
-        goto findFree;
-    f[20] = call.read<uint32_t>(0x4f93e0); // 0.1f
-findFree:
+    if (bozo::fcond(ctx))
+    {
+        f[20] = call.read<uint32_t>(0x4f93e0); // 0.1f
+    }
     {
         const uint64_t timberDebrisPool = call.reg64(a0);
         v0Value = as<TimberDebrisPool>(static_cast<uint32_t>(timberDebrisPool))->pieces[0].state;
@@ -783,19 +783,20 @@ afterTestHAT1:
     f[20] = f[0];
     bozo::fcompare(ctx, bozo::ps2f::le(f[20], f[21]));
     call.move(a0, s4);
-    if (!bozo::fcond(ctx))
-        goto afterResolveCollision1;
+    if (bozo::fcond(ctx))
     {
-        const uint32_t cs4 = as<TimberDebris>(timberDebrisSaved)->cs;
-        f[13] = call.read<uint32_t>(0x4f93f0); // 0.7f
-        const uint64_t s2Value2 = call.reg64(s2);
-        f[14] = call.read<uint32_t>(0x4f93f4); // 0.65f
-        const uint32_t a1Value5 = cs4 + 0x10;
-        f[12] = f[21];
-        call.leave(a1, a1Value5);
-        call.leave64(a2, s2Value2);
+        {
+            const uint32_t cs4 = as<TimberDebris>(timberDebrisSaved)->cs;
+            f[13] = call.read<uint32_t>(0x4f93f0); // 0.7f
+            const uint64_t s2Value2 = call.reg64(s2);
+            f[14] = call.read<uint32_t>(0x4f93f4); // 0.65f
+            const uint32_t a1Value5 = cs4 + 0x10;
+            f[12] = f[21];
+            call.leave(a1, a1Value5);
+            call.leave64(a2, s2Value2);
+        }
+        if (call.callGuest(8, kResolveCollision, kAfterResolveCollision1)) return;
     }
-    if (call.callGuest(8, kResolveCollision, kAfterResolveCollision1)) return;
 afterResolveCollision1:
     {
         const uint32_t cs5 = as<TimberDebris>(timberDebrisSaved)->cs;
@@ -900,10 +901,11 @@ afterMathfScaleVector3:
 checkPole:
     call.leave(v0, 0x1775);
     call.leave(a0, timberDebrisSaved + 0x104);
-    if (call.reg64(v1) != 0x1775ull)
-        goto afterPlayLightPoleBounceSound;
-    call.move(a1, s0);
-    if (call.callGuest(8, kPlayLightPoleBounceSound, kAfterPlayLightPoleBounceSound)) return;
+    if (call.reg64(v1) == 0x1775ull)
+    {
+        call.move(a1, s0);
+        if (call.callGuest(8, kPlayLightPoleBounceSound, kAfterPlayLightPoleBounceSound)) return;
+    }
 afterPlayLightPoleBounceSound:
     f[12] = 0;
     bozo::fcompare(ctx, bozo::ps2f::le(f[20], f[12]));

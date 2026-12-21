@@ -683,11 +683,11 @@ counted:
         goto move;
      if (call.callGuest(8, kCorpseIsResting, kRestChecked)) return;
 restChecked:
-    if (call.reg64(v0) == 0)
-        goto corpseUpdate;
-    fieldAt<&BurnMan::active>(self) = 0;
-    goto moved;
-corpseUpdate:
+    if (call.reg64(v0) != 0)
+    {
+        fieldAt<&BurnMan::active>(self) = 0;
+        goto moved;
+    }
     call.move(a0, s1);
     if (call.callGuest(8, kCorpseUpdate, kCorpseUpdated)) return;
 corpseUpdated:
@@ -745,15 +745,15 @@ checkActive:
     call.leave(v0, as<BurnMan>(self)->active);
 checkDone:
     call.leave64(ra, as<BurnManUpdateFrame>(call.sp())->savedRa);
-    if (call.reg64(v0) != 0)
-        goto stillActive;
-    call.move(a0, s0);
-    call.leave64(s1, as<BurnManUpdateFrame>(call.sp())->savedS1);
-    call.leave64(s0, as<BurnManUpdateFrame>(call.sp())->savedS0);
-    call.leave(sp, call.sp() + 0x30);
-    call.jumpGuest(kTerminate);
-    return;
-stillActive:
+    if (call.reg64(v0) == 0)
+    {
+        call.move(a0, s0);
+        call.leave64(s1, as<BurnManUpdateFrame>(call.sp())->savedS1);
+        call.leave64(s0, as<BurnManUpdateFrame>(call.sp())->savedS0);
+        call.leave(sp, call.sp() + 0x30);
+        call.jumpGuest(kTerminate);
+        return;
+    }
     call.leave64(s1, as<BurnManUpdateFrame>(call.sp())->savedS1);
     call.leave64(s0, as<BurnManUpdateFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x30);
@@ -872,12 +872,12 @@ afterHdHatTest:
     f[0] = 0x40000000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
     f[0] = as<BurnManMoveFrame>(call.sp())->savedF0;
-    if (!bozo::fcond(ctx))
-        goto falling;
-    f[0] = bozo::fsub(ctx, f[0], f[1]);
-    as<HierCsPool>(wordSaved)->positionZ = f[0];
-    goto checkSpeed;
-falling:
+    if (bozo::fcond(ctx))
+    {
+        f[0] = bozo::fsub(ctx, f[0], f[1]);
+        as<HierCsPool>(wordSaved)->positionZ = f[0];
+        goto checkSpeed;
+    }
      if (call.callGuest(8, kTimerGetFieldsLastFrame, kFallCounted)) return;
 fallCounted:
     f[1] = call.reg(v0);
@@ -1172,11 +1172,11 @@ newAngleBounded:
     f[0] = 0;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     f[0] = as<HierCsPool>(wordSaved)->yaw;
-    if (!bozo::fcond(ctx))
-        goto turnLeft;
-    f[0] = bozo::fsub(ctx, f[0], f[2]);
-    goto storeHeading;
-turnLeft:
+    if (bozo::fcond(ctx))
+    {
+        f[0] = bozo::fsub(ctx, f[0], f[2]);
+        goto storeHeading;
+    }
     f[0] = bozo::fadd(ctx, f[0], f[2]);
 storeHeading:
     as<HierCsPool>(wordSaved)->yaw = f[0];
@@ -1357,10 +1357,11 @@ landed:
     {
         const bool c = wide(v0Value) == 0;
         call.leave(v0, 0x49c);
-        if (c)
-            goto lift;
+        if (!c)
+        {
+            as<BurnMan>(self)->fields = call.reg(v0);
+        }
     }
-    as<BurnMan>(self)->fields = call.reg(v0);
 lift:
     f[12] = as<HierCsPool>(csSaved)->pitch;
     if (call.callGuest(8, kSinf, kSine)) return;

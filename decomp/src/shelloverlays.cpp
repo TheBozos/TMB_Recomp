@@ -2786,12 +2786,12 @@ scores:
     call.leave(a3, call.sp() + 0x20);
 score:
     call.leave(a1, sdata->game);
-    if (call.reg64(t4) != 0)
-        goto damageShare;
-    f[5] = 0;
-    call.leave(a2, call.reg(t1) << 2);
-    goto killShare;
-damageShare:
+    if (call.reg64(t4) == 0)
+    {
+        f[5] = 0;
+        call.leave(a2, call.reg(t1) << 2);
+        goto killShare;
+    }
     {
         const uint64_t v1Value2 = 0x1b0000ull | 0x3dd4ull;
         const uint32_t a2Value = call.reg(t1) << 2;
@@ -2819,11 +2819,11 @@ damageShare:
     }
 killShare:
     call.leave(a1, sdata->game);
-    if (call.reg64(t3) != 0)
-        goto killShareOf;
-    f[4] = 0;
-     goto deathShare;
-killShareOf:
+    if (call.reg64(t3) == 0)
+    {
+        f[4] = 0;
+         goto deathShare;
+    }
     {
         const uint64_t v1Value5 = 0x1b0000ull | 0x3dd4ull;
         const uint32_t v1Value6 = call.reg(a1) + static_cast<uint32_t>(v1Value5);
@@ -2849,12 +2849,12 @@ killShareOf:
     }
 deathShare:
     call.leave(a0, sdata->game);
-    if (call.reg64(t2) != 0)
-        goto deathShareOf;
-    f[2] = 0;
-    f[0] = bozo::fadd(ctx, f[5], f[4]);
-    goto average;
-deathShareOf:
+    if (call.reg64(t2) == 0)
+    {
+        f[2] = 0;
+        f[0] = bozo::fadd(ctx, f[5], f[4]);
+        goto average;
+    }
     {
         const uint64_t v0Value7 = 0x1b0000ull | 0x3dd4ull;
         const uint32_t v0Value8 = call.reg(a0) + static_cast<uint32_t>(v0Value7);
@@ -2938,11 +2938,11 @@ candidate:
         call.leave(v0, v0Value13);
         call.leave(v1, v1Value11);
     }
-    if (wide(v1Value11) == 0)
-        goto tie;
-    call.move(t3, v0);
-    goto best;
-tie:
+    if (wide(v1Value11) != 0)
+    {
+        call.move(t3, v0);
+        goto best;
+    }
     if (call.reg64(v0) != call.reg64(t3))
     {
         call.leave(t0, call.reg(t0) + 1);
@@ -2973,8 +2973,7 @@ noCandidates:
     call.leave(a3, call.reg(t1) + 1);
 place:
     call.leave(v0, call.reg(t2) << 2);
-    if (static_cast<int64_t>(call.reg64(t2)) < 0)
-        goto nextRank;
+    if (static_cast<int64_t>(call.reg64(t2)) >= 0)
     {
         call.write<uint32_t>(call.reg(a0), call.reg(t2));
         const uint32_t v1Value12 = call.reg(t4) + call.reg(v0);
@@ -2988,7 +2987,6 @@ place:
         call.leave(a0, a0Value5);
         call.leave(a1, a1Value3);
     }
-nextRank:
     {
         const uint64_t a3Value2 = call.reg64(a3);
         v0Value15 = static_cast<int64_t>(a3Value2) < static_cast<int64_t>(call.reg64(s0));
@@ -3218,8 +3216,7 @@ playerUp:
     if (call.reg64(v0) == 0)
         goto playerNoInput;
     call.leave(v0, call.reg(t0) - 0x1);
-    if (call.reg64(t0) != 0)
-        goto upStep;
+    if (call.reg64(t0) == 0)
     {
         const uint64_t gCurrentMenuSelection7 = call.reg64(s1);
         sdata->gCurrentMenuSelection = static_cast<uint32_t>(gCurrentMenuSelection7);
@@ -3227,7 +3224,6 @@ playerUp:
         call.leave(v0, v0Value8);
         call.leave64(t0, gCurrentMenuSelection7);
     }
-upStep:
     call.leave(a3, call.reg(s3) + 0x64e8);
     if (static_cast<int64_t>(call.reg64(v0)) < 0)
     {
@@ -3274,8 +3270,7 @@ upDivide:
         goto upSound;
 skipUp:
     call.leave(v0, call.reg(t0) - 0x1);
-    if (call.reg64(t0) != 0)
-        goto skipUpStep;
+    if (call.reg64(t0) == 0)
     {
         const uint64_t gCurrentMenuSelection8 = call.reg64(s1);
         sdata->gCurrentMenuSelection = static_cast<uint32_t>(gCurrentMenuSelection8);
@@ -3283,7 +3278,6 @@ skipUp:
         call.leave(v0, v0Value10);
         call.leave64(t0, gCurrentMenuSelection8);
     }
-skipUpStep:
     call.leave(a3, call.reg(s3) + 0x64e8);
     if (static_cast<int64_t>(call.reg64(v0)) < 0)
     {
@@ -3461,8 +3455,7 @@ padUp:
     if (call.reg64(v0) == 0)
         goto noInput;
     call.leave(v0, call.reg(t0) - 0x1);
-    if (call.reg64(t0) != 0)
-        goto padUpStep;
+    if (call.reg64(t0) == 0)
     {
         const uint64_t gCurrentMenuSelection9 = call.reg64(s1);
         sdata->gCurrentMenuSelection = static_cast<uint32_t>(gCurrentMenuSelection9);
@@ -3470,7 +3463,6 @@ padUp:
         call.leave(v0, v0Value19);
         call.leave64(t0, gCurrentMenuSelection9);
     }
-padUpStep:
     if (call.reg64(s1) == 0)
     {
         ctx->pc = 0x167fec;
@@ -3759,20 +3751,20 @@ selected:
         call.leave(a0, a0Value);
         call.leave64(fp, v0Value);
     }
-    if (wide(v1Value) == 0)
-        goto secondWins;
+    if (wide(v1Value) != 0)
     {
-        const uint32_t game = sdata->game;
-        const uint32_t v0Value3 = game + call.reg(v0);
-        // type: v0Value3 TheGame 0x1b0000
-        const uint32_t viewVehicle = element<&TheGame::viewVehicle>(v0Value3 + 0x3dd4);
-        call.leave(v0, v0Value3);
-        call.leave(v1, viewVehicle);
-        call.leave(a0, 0x2d00);
-        call.leave(a1, game);
+        {
+            const uint32_t game = sdata->game;
+            const uint32_t v0Value3 = game + call.reg(v0);
+            // type: v0Value3 TheGame 0x1b0000
+            const uint32_t viewVehicle = element<&TheGame::viewVehicle>(v0Value3 + 0x3dd4);
+            call.leave(v0, v0Value3);
+            call.leave(v1, viewVehicle);
+            call.leave(a0, 0x2d00);
+            call.leave(a1, game);
+        }
+        goto winner;
     }
-    goto winner;
-secondWins:
     {
         const uint32_t game2 = sdata->game;
         const uint32_t v0Value4 = game2 + call.reg(v0);
@@ -4467,19 +4459,19 @@ notRestart:
     {
         const bool c = call.reg64(s0) != call.reg64(v0);
         call.leave(v0, 2);
-        if (c)
-            goto notQuit;
+        if (!c)
+        {
+            {
+                const uint32_t shellOverlay = as<Display34PlayResultsFrame>(call.sp())->overlay;
+                // type: shellOverlay ShellOverlay
+                sdata->gCurrentMenuSelection = 0;
+                as<ShellOverlay>(shellOverlay)->overlay = 0xbu;
+                call.leave(v0, 0xb);
+                call.leave(v1, shellOverlay);
+            }
+            goto quit;
+        }
     }
-    {
-        const uint32_t shellOverlay = as<Display34PlayResultsFrame>(call.sp())->overlay;
-        // type: shellOverlay ShellOverlay
-        sdata->gCurrentMenuSelection = 0;
-        as<ShellOverlay>(shellOverlay)->overlay = 0xbu;
-        call.leave(v0, 0xb);
-        call.leave(v1, shellOverlay);
-    }
-    goto quit;
-notQuit:
     if (call.reg64(s0) != call.reg64(v0))
     {
         call.leave(v0, 1);
@@ -4980,14 +4972,14 @@ notReplay:
     {
         const bool c = call.reg64(s1) != call.reg64(v0);
         call.leave(v0, 2);
-        if (c)
-            goto notQuit;
+        if (!c)
+        {
+            call.leave(v0, 8);
+            sdata->gCurrentMenuSelection = 0;
+            as<ShellOverlay>(shellOverlay)->overlay = 8u;
+            goto quit;
+        }
     }
-    call.leave(v0, 8);
-    sdata->gCurrentMenuSelection = 0;
-    as<ShellOverlay>(shellOverlay)->overlay = 8u;
-    goto quit;
-notQuit:
     if (call.reg64(s1) != call.reg64(v0))
     {
         call.leave(v0, 1);
@@ -5254,14 +5246,12 @@ toItem9:
     {
         const bool c = wide(levelLocked5) != call.reg64(a0);
         call.leave(a0, 0xa);
-        if (c)
-            goto menu;
+        if (!c)
+        {
+            as<SelectNext34PlayLevelFrame>(call.sp())->item9Text = 0x4e85d8u;
+            call.leave(v0, 0x4e85d8u);
+        }
     }
-    {
-        as<SelectNext34PlayLevelFrame>(call.sp())->item9Text = 0x4e85d8u;
-        call.leave(v0, 0x4e85d8u);
-    }
-menu:
     call.leave(a1, 0xffffffff);
     if (call.callGuest(8, kGetCurrentLevelMenuSelection, kSelected)) return;
 selected:
@@ -5402,24 +5392,24 @@ backChecked:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, sdata->shell);
-        if (c)
-            goto notBack;
+        if (!c)
+        {
+            {
+                const uint32_t v0Value11 = call.reg(v0) + call.reg(s0);
+                // type: v0Value11 ShellInfo 0x18000
+                fourPlayerDmMode = fieldAt<&ShellInfo::fourPlayerDmMode>(v0Value11 + 0x230c);
+                call.leave(v0, 0xa);
+                call.leave(v1, fourPlayerDmMode);
+            }
+            if (wide(fourPlayerDmMode) == 0)
+            {
+                call.leave(v0, 9);
+            }
+            as<ShellOverlay>(shellOverlay)->overlay = call.reg(v0);
+            sdata->gCurrentMenuSelection = 0;
+            goto stay;
+        }
     }
-    {
-        const uint32_t v0Value11 = call.reg(v0) + call.reg(s0);
-        // type: v0Value11 ShellInfo 0x18000
-        fourPlayerDmMode = fieldAt<&ShellInfo::fourPlayerDmMode>(v0Value11 + 0x230c);
-        call.leave(v0, 0xa);
-        call.leave(v1, fourPlayerDmMode);
-    }
-    if (wide(fourPlayerDmMode) != 0)
-        goto setBack;
-    call.leave(v0, 9);
-setBack:
-    as<ShellOverlay>(shellOverlay)->overlay = call.reg(v0);
-    sdata->gCurrentMenuSelection = 0;
-    goto stay;
-notBack:
     call.leave(a0, 0xffffffff);
     if (call.callGuest(8, kCheckInputForExit, kExitChecked)) return;
 exitChecked:
@@ -5899,11 +5889,11 @@ cap:
     {
         const bool c = wide(v0Value11) == 0;
         call.leave(v0, livesPerTeam + 1);
-        if (c)
-            goto capDeaths;
+        if (!c)
+        {
+            call.write<uint32_t>(call.reg(a1), call.reg(v0));
+        }
     }
-    call.write<uint32_t>(call.reg(a1), call.reg(v0));
-capDeaths:
     {
         const uint32_t v0Value12 = call.read<uint32_t>(call.reg(a2));
         // type: v1 ShellInfo 0x18000
@@ -5914,11 +5904,11 @@ capDeaths:
     {
         const bool c = wide(v0Value13) == 0;
         call.leave(v0, livesPerTeam2 + 1);
-        if (c)
-            goto nextCap;
+        if (!c)
+        {
+            call.write<uint32_t>(call.reg(a2), call.reg(v0));
+        }
     }
-    call.write<uint32_t>(call.reg(a2), call.reg(v0));
-nextCap:
     call.leave(a2, call.reg(a2) + 4);
     call.leave(a3, call.reg(a3) - 0x1);
     call.leave(a1, call.reg(a1) + 4);
@@ -6408,19 +6398,19 @@ notRestart:
     {
         const bool c = call.reg64(s0) != call.reg64(v0);
         call.leave(v0, 2);
-        if (c)
-            goto notQuit;
+        if (!c)
+        {
+            {
+                const uint32_t shellOverlay = as<Display34TeamResultsFrame>(call.sp())->overlay;
+                // type: shellOverlay ShellOverlay
+                sdata->gCurrentMenuSelection = 0;
+                as<ShellOverlay>(shellOverlay)->overlay = 0xbu;
+                call.leave(v0, 0xb);
+                call.leave(v1, shellOverlay);
+            }
+            goto quit;
+        }
     }
-    {
-        const uint32_t shellOverlay = as<Display34TeamResultsFrame>(call.sp())->overlay;
-        // type: shellOverlay ShellOverlay
-        sdata->gCurrentMenuSelection = 0;
-        as<ShellOverlay>(shellOverlay)->overlay = 0xbu;
-        call.leave(v0, 0xb);
-        call.leave(v1, shellOverlay);
-    }
-    goto quit;
-notQuit:
     if (call.reg64(s0) != call.reg64(v0))
     {
         call.leave(v0, 1);
@@ -6825,12 +6815,10 @@ toItem13:
         call.leave64(s0, s0Value);
         call.leave(s2, 1);
     }
-    if (wide(levelLocked5) != 1ull)
-        goto toItem14;
+    if (wide(levelLocked5) == 1ull)
     {
         as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item13Text = 0x4e8578u;
     }
-toItem14:
     // type: t0 GameData 0x2117e8
     {
         const uint32_t mapMenu2LevelNum6 = element<&GameData::mapMenu2LevelNum>(call.reg(t0) + 0x38);
@@ -6926,14 +6914,12 @@ toItem18:
         call.leave(v0, v0Value21);
         call.leave(v1, levelLocked10);
     }
-    if (wide(levelLocked10) != call.reg64(s2))
-        goto toTitle;
+    if (wide(levelLocked10) == call.reg64(s2))
     {
         as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item18Text = 0x4e85f0u;
         const uint32_t v0Value22 = call.reg(t1) + call.reg(s0);
         call.leave(v0, v0Value22);
     }
-toTitle:
     {
         const uint32_t titleText = as<SelectNextMultPlayBattleLevelFrame>(call.sp())->titleText;
         // type: v0 ShellInfo 0x18000
@@ -7206,13 +7192,13 @@ backChecked:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 7);
-        if (c)
-            goto notBack;
+        if (!c)
+        {
+            sdata->gCurrentMenuSelection = 0;
+            as<ShellOverlay>(shellOverlay)->overlay = call.reg(v0);
+            goto stay;
+        }
     }
-    sdata->gCurrentMenuSelection = 0;
-    as<ShellOverlay>(shellOverlay)->overlay = call.reg(v0);
-    goto stay;
-notBack:
     {
         const uint32_t shell3 = sdata->shell;
         const uint32_t v0Value24 = shell3 + call.reg(s0);
@@ -7732,14 +7718,13 @@ playerPrevChecked:
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, call.reg(v0) - 0x1);
-        if (c)
-            goto playerPrevDivide;
-    }
-    {
-        const uint64_t gCurrentMenuSelection = call.reg64(s1);
-        sdata->gCurrentMenuSelection = static_cast<uint32_t>(gCurrentMenuSelection);
-        const uint32_t v0Value2 = static_cast<uint32_t>(gCurrentMenuSelection) - 0x1;
-        call.leave(v0, v0Value2);
+        if (!c)
+        {
+            const uint64_t gCurrentMenuSelection = call.reg64(s1);
+            sdata->gCurrentMenuSelection = static_cast<uint32_t>(gCurrentMenuSelection);
+            const uint32_t v0Value2 = static_cast<uint32_t>(gCurrentMenuSelection) - 0x1;
+            call.leave(v0, v0Value2);
+        }
     }
 playerPrevDivide:
     if (call.reg64(s1) == 0)
@@ -7826,14 +7811,13 @@ prevChecked:
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, call.reg(v0) - 0x1);
-        if (c)
-            goto prevDivide;
-    }
-    {
-        const uint64_t gCurrentMenuSelection2 = call.reg64(s1);
-        sdata->gCurrentMenuSelection = static_cast<uint32_t>(gCurrentMenuSelection2);
-        const uint32_t v0Value5 = static_cast<uint32_t>(gCurrentMenuSelection2) - 0x1;
-        call.leave(v0, v0Value5);
+        if (!c)
+        {
+            const uint64_t gCurrentMenuSelection2 = call.reg64(s1);
+            sdata->gCurrentMenuSelection = static_cast<uint32_t>(gCurrentMenuSelection2);
+            const uint32_t v0Value5 = static_cast<uint32_t>(gCurrentMenuSelection2) - 0x1;
+            call.leave(v0, v0Value5);
+        }
     }
 prevDivide:
     if (call.reg64(s1) == 0)
@@ -8396,10 +8380,11 @@ gotExit:
         goto done;
     }
     call.leave(s0, 1);
-    if (call.reg64(s6) == 0)
-        goto close;
-    if (call.reg64(v0) != call.reg64(s0))
-        goto notResume;
+    if (call.reg64(s6) != 0)
+    {
+        if (call.reg64(v0) != call.reg64(s0))
+            goto notResume;
+    }
 close:
     {
         const uint32_t shell3 = sdata->shell;
@@ -8417,11 +8402,12 @@ close:
     goto continueAll;
 notResume:
     call.leave(v0, 2);
-    if (call.reg64(s6) != call.reg64(s0))
-        goto notQuit;
-    sdata->savingForQuit_963 = call.reg(s0);
-    call.leave(s0, 0);
-    goto closed;
+    if (call.reg64(s6) == call.reg64(s0))
+    {
+        sdata->savingForQuit_963 = call.reg(s0);
+        call.leave(s0, 0);
+        goto closed;
+    }
 notQuit:
     {
         const bool c = call.reg64(s6) != call.reg64(v0);
@@ -8461,23 +8447,24 @@ otherItem:
         call.leave(v1, 0x1b0000);
         call.leave(a0, playerCount4);
     }
-    if (wide(playerCount4) != call.reg64(s0))
-        goto otherMode;
+    if (wide(playerCount4) == call.reg64(s0))
     {
-        const bool c = call.reg64(s6) == 4ull;
-        call.leave(v0, sdata->shell);
-        if (c)
-            goto tweaks;
+        {
+            const bool c = call.reg64(s6) == 4ull;
+            call.leave(v0, sdata->shell);
+            if (c)
+                goto tweaks;
+        }
+        {
+            const bool c = call.reg64(s6) != 3ull;
+            call.move(v0, s0);
+            if (c)
+                goto done;
+        }
+        call.leave(a0, 0xffff0000);
+        sdata->rearViewToggle = call.reg(s0);
+        goto continueSounds;
     }
-    {
-        const bool c = call.reg64(s6) != 3ull;
-        call.move(v0, s0);
-        if (c)
-            goto done;
-    }
-    call.leave(a0, 0xffff0000);
-    sdata->rearViewToggle = call.reg(s0);
-    goto continueSounds;
 otherMode:
     if (call.reg64(s6) != call.reg64(v0))
     {
@@ -8818,21 +8805,23 @@ afterViewIsRearLargeActive1:
 whichView:
     call.leave(v1, as<DisplayDialogFrame>(call.sp())->overlay);
     call.leave(v0, kNextBattleOverlay);
-    if (call.reg64(v1) != 0)
-        goto shellPlayer;
-    call.leave(s3, sdata->gPlayerThatPaused);
-    goto fullScreen;
+    if (call.reg64(v1) == 0)
+    {
+        call.leave(s3, sdata->gPlayerThatPaused);
+        goto fullScreen;
+    }
 shellPlayer:
     {
         const bool c = call.reg64(v1) == call.reg64(v0);
         call.leave(v0, kLastManOverlay);
-        if (c)
-            goto shellView;
-    }
-    if (call.reg64(v1) != call.reg64(v0))
-    {
-        call.leave(s3, 0);
-        goto fullScreen;
+        if (!c)
+        {
+            if (call.reg64(v1) != call.reg64(v0))
+            {
+                call.leave(s3, 0);
+                goto fullScreen;
+            }
+        }
     }
 shellView:
     {
@@ -9303,20 +9292,21 @@ afterSceGsSyncV2:
         call.leave(v0, oddEven);
         call.leave(v1, 1);
     }
-    if (wide(oddEven) == 1ull)
-        goto frameDone;
+    if (wide(oddEven) != 1ull)
     {
-        frame4 = sdata->frame;
-        v0Value19 = wide(frame4) & 0x1ull;
-        call.leave(v1, frame4);
+        {
+            frame4 = sdata->frame;
+            v0Value19 = wide(frame4) & 0x1ull;
+            call.leave(v1, frame4);
+        }
+        {
+            const bool c = v0Value19 == 0;
+            call.leave(v0, frame4 + 1);
+            if (c)
+                goto frameDone;
+        }
+        sdata->frame = call.reg(v0);
     }
-    {
-        const bool c = v0Value19 == 0;
-        call.leave(v0, frame4 + 1);
-        if (c)
-            goto frameDone;
-    }
-    sdata->frame = call.reg(v0);
 frameDone:
     if (call.reg64(s4) == 0)
     {
@@ -9362,10 +9352,11 @@ afterFontSetDefaultColor:
 afterFontSetDefaultSize:
     call.leave(a3, as<DisplayDialogFrame>(call.sp())->onePlayer);
     call.leave(t0, as<DisplayDialogFrame>(call.sp())->rearLargeActive);
-    if (call.reg64(a3) == 0)
-        goto viewBack;
-    if (call.reg64(t0) == 0)
-        goto viewsBack;
+    if (call.reg64(a3) != 0)
+    {
+        if (call.reg64(t0) == 0)
+            goto viewsBack;
+    }
 viewBack:
     {
         const uint32_t v1Value14 = call.reg(s3) << 4;

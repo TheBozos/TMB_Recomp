@@ -349,18 +349,18 @@ fillSection3:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, call.reg(s4) - 0x7808);
-        if (c)
-            goto secondHalf;
+        if (!c)
+        {
+            {
+                f[1] = 0x43fe0000u;
+                f[0] = 0x43fa0000u;
+                const uint32_t v1Value12 = call.reg(t4) << 2;
+                call.leave(at, 0x43fa0000);
+                call.leave(v1, v1Value12);
+            }
+            goto storeSection3;
+        }
     }
-    {
-        f[1] = 0x43fe0000u;
-        f[0] = 0x43fa0000u;
-        const uint32_t v1Value12 = call.reg(t4) << 2;
-        call.leave(at, 0x43fa0000);
-        call.leave(v1, v1Value12);
-    }
-    goto storeSection3;
-secondHalf:
     {
         f[1] = 0x43fe0000u;
         f[0] = 0x41000000u;
@@ -512,9 +512,10 @@ TMB_ROUTINE(0x1fc8d0, "informProgressBar__Ff", calls, none)
     f[2] = 0;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[12]));
     call.leave(t2, 0);
-    if (!bozo::fcond(ctx))
-        goto clamped;
-    f[3] = f[0];
+    if (bozo::fcond(ctx))
+    {
+        f[3] = f[0];
+    }
 clamped:
     call.leave(v0, sdata->gOkToDrawProgressBar);
     call.leave(t0, sdata->gWhichMacroSection);
@@ -1003,17 +1004,18 @@ TMB_ROUTINE(0x1fbd20, "blitToZBuffer__10BlitMasteriiibi", calls, none)
     call.leave(v0, call.read<uint32_t>(call.reg(image) + 8));
     call.leave(v0, call.reg(v0) + 0x1200000u);
     as<BlitMasterBlitToZBufferFrame>(call.sp())->chain = call.reg(v0);
-    if (call.reg64(t0) == 0)
-        goto noInterlace;
+    if (call.reg64(t0) != 0)
     {
-        const uint64_t t1Value = call.reg64(t1);
-        const uint64_t v0Value2 = t1Value << 8;
-        const uint64_t v0Value3 = v0Value2 | 0x23ull;
-        call.leave64(v0, v0Value3);
-        call.leave(v1, 0x12000000);
-        call.leave(a0, 0x23);
+        {
+            const uint64_t t1Value = call.reg64(t1);
+            const uint64_t v0Value2 = t1Value << 8;
+            const uint64_t v0Value3 = v0Value2 | 0x23ull;
+            call.leave64(v0, v0Value3);
+            call.leave(v1, 0x12000000);
+            call.leave(a0, 0x23);
+        }
+        goto setPmode;
     }
-    goto setPmode;
 noInterlace:
     call.leave(v1, 0x12000000);
     call.leave(v0, 0xff03);
@@ -1294,8 +1296,7 @@ gotCenter:
 gotSize:
     call.leave(t9, sdata->updateWithVSyncCallback);
     call.leave(v0, as<BuildProgressBarFrame>(call.sp())->width);
-    if (call.reg64(t9) == 0)
-        goto tag;
+    if (call.reg64(t9) != 0)
     {
         const uint32_t height = as<BuildProgressBarFrame>(call.sp())->height;
         const uint32_t width3 = call.reg(v0) - 0x6;
@@ -1334,46 +1335,47 @@ tag:
         call.leave(s4, 0x4e0000);
         call.leave(t8, t8Value);
     }
-    if (call.reg64(t9) == 0)
-        goto noFrame;
+    if (call.reg64(t9) != 0)
     {
-        const uint32_t v1Value4 = call.reg(t4) + 0x10;
-        element<&GameData::loadbarBuf>(v1Value4 - 0x10).colorA = 0x80u;
-        element<&GameData::loadbarBuf>(call.reg(t4)).colorR = 0x13u;
-        element<&GameData::loadbarBuf>(v1Value4 - 0x10).colorB = 0x10u;
-        element<&GameData::loadbarBuf>(v1Value4 - 0x10).colorG = 6u;
-        const uint32_t a3Value = call.reg(t4) + 0x20;
-        const uint32_t a1Value = call.reg(t7) + call.reg(s2);
-        element<&GameData::loadbarBuf>(a3Value - 0x20).barWidth = 0;
-        const uint32_t a2Value = call.reg(t8) + call.reg(s1);
-        const uint32_t a1Value2 = a1Value << 4;
-        const uint32_t a0Value4 = call.reg(t4) + 0x30;
-        element<&GameData::loadbarBuf>(call.reg(t4)).corner1X = a1Value2;
-        const uint64_t t0Value = 0xff0000ull | 0xffffull;
-        const uint32_t a2Value2 = a2Value << 4;
-        element<&GameData::loadbarBuf>(a0Value4 - 0x30).corner1Z = static_cast<uint32_t>(t0Value);
-        element<&GameData::loadbarBuf>(a0Value4 - 0x30).corner1Y = a2Value2;
-        const uint32_t t6Value = call.reg(t7) << 4;
-        element<&GameData::loadbarBuf>(a0Value4 - 0x30).corner1W = 0;
-        const uint32_t t5Value = call.reg(t8) << 4;
-        element<&GameData::loadbarBuf>(call.reg(t4)).corner0X = t6Value;
-        element<&GameData::loadbarBuf>(a3Value - 0x20).corner0Y = t5Value;
-        element<&GameData::loadbarBuf>(a3Value - 0x20).corner0Z = static_cast<uint32_t>(t0Value);
-        call.leave(v0, 0x80);
-        call.leave(v1, v1Value4);
-        call.leave(a0, a0Value4);
-        call.leave(a1, a1Value2);
-        call.leave(a2, a2Value2);
-        call.leave(a3, a3Value);
-        call.leave64(t0, t0Value);
-        call.leave(t1, 0x13);
-        call.leave(t2, 6);
-        call.leave(t3, 0x10);
-        call.leave(t5, t5Value);
-        call.leave(t6, t6Value);
-        call.leave(s0, 4);
+        {
+            const uint32_t v1Value4 = call.reg(t4) + 0x10;
+            element<&GameData::loadbarBuf>(v1Value4 - 0x10).colorA = 0x80u;
+            element<&GameData::loadbarBuf>(call.reg(t4)).colorR = 0x13u;
+            element<&GameData::loadbarBuf>(v1Value4 - 0x10).colorB = 0x10u;
+            element<&GameData::loadbarBuf>(v1Value4 - 0x10).colorG = 6u;
+            const uint32_t a3Value = call.reg(t4) + 0x20;
+            const uint32_t a1Value = call.reg(t7) + call.reg(s2);
+            element<&GameData::loadbarBuf>(a3Value - 0x20).barWidth = 0;
+            const uint32_t a2Value = call.reg(t8) + call.reg(s1);
+            const uint32_t a1Value2 = a1Value << 4;
+            const uint32_t a0Value4 = call.reg(t4) + 0x30;
+            element<&GameData::loadbarBuf>(call.reg(t4)).corner1X = a1Value2;
+            const uint64_t t0Value = 0xff0000ull | 0xffffull;
+            const uint32_t a2Value2 = a2Value << 4;
+            element<&GameData::loadbarBuf>(a0Value4 - 0x30).corner1Z = static_cast<uint32_t>(t0Value);
+            element<&GameData::loadbarBuf>(a0Value4 - 0x30).corner1Y = a2Value2;
+            const uint32_t t6Value = call.reg(t7) << 4;
+            element<&GameData::loadbarBuf>(a0Value4 - 0x30).corner1W = 0;
+            const uint32_t t5Value = call.reg(t8) << 4;
+            element<&GameData::loadbarBuf>(call.reg(t4)).corner0X = t6Value;
+            element<&GameData::loadbarBuf>(a3Value - 0x20).corner0Y = t5Value;
+            element<&GameData::loadbarBuf>(a3Value - 0x20).corner0Z = static_cast<uint32_t>(t0Value);
+            call.leave(v0, 0x80);
+            call.leave(v1, v1Value4);
+            call.leave(a0, a0Value4);
+            call.leave(a1, a1Value2);
+            call.leave(a2, a2Value2);
+            call.leave(a3, a3Value);
+            call.leave64(t0, t0Value);
+            call.leave(t1, 0x13);
+            call.leave(t2, 6);
+            call.leave(t3, 0x10);
+            call.leave(t5, t5Value);
+            call.leave(t6, t6Value);
+            call.leave(s0, 4);
+        }
+        goto bar;
     }
-    goto bar;
 noFrame:
     call.leave(t6, call.reg(t7) << 4);
     call.leave(t5, call.reg(t8) << 4);
@@ -1418,10 +1420,11 @@ bar:
         call.leave(t3, t3Value);
         call.leave(s0, s0Value2);
     }
-    if (call.reg64(t9) == 0)
-        goto halfHeight;
-    call.leave(v0, call.reg(t8) + call.reg(s1));
-    goto barEnd;
+    if (call.reg64(t9) != 0)
+    {
+        call.leave(v0, call.reg(t8) + call.reg(s1));
+        goto barEnd;
+    }
 halfHeight:
     {
         const uint32_t v0Value8 = static_cast<uint32_t>(static_cast<int32_t>(call.reg(s1)) >> 1);

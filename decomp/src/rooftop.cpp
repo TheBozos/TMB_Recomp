@@ -2086,12 +2086,12 @@ afterRand3:
         call.leave(v0, v0Value22);
         call.leave(v1, v1Value6);
     }
-    if (wide(v0Value22) != 0)
-        goto clut40;
-    call.leave(v0, call.reg(s2) + call.reg(s7));
-    call.write<uint8_t>(call.reg(v0), 0);
-    goto connect;
-clut40:
+    if (wide(v0Value22) == 0)
+    {
+        call.leave(v0, call.reg(s2) + call.reg(s7));
+        call.write<uint8_t>(call.reg(v0), 0);
+        goto connect;
+    }
     call.write<uint8_t>(call.reg(v1), 0x40u);
 connect:
     {

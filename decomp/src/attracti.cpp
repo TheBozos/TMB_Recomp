@@ -1025,11 +1025,11 @@ compareStart:
     call.leave(a1, call.reg(a2) + 1);
 shiftStart:
     call.leave(v0, call.reg(a0) << 2);
-    if (call.reg64(a0) != call.reg64(t4))
-        goto shift;
-    as<StartPoint>(call.reg(s2))->entries[47].point = call.reg(t3);
-    goto shifted;
-shift:
+    if (call.reg64(a0) == call.reg64(t4))
+    {
+        as<StartPoint>(call.reg(s2))->entries[47].point = call.reg(t3);
+        goto shifted;
+    }
     {
         const uint32_t startPoint2 = call.reg(v0) + call.reg(s2);
         // type: startPoint2 StartPoint
@@ -1551,24 +1551,25 @@ level12:
     call.leave(at, 0xc2c80000); // -100.0f
     f[0] = 0xc2c80000u;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
-    if (!bozo::fcond(ctx))
-        goto differs;
-    f[1] = as<AttractGroup>(call.reg(a1))->y;
-    call.leave(at, 0xc4180000); // -608.0f
-    f[0] = 0xc4180000u;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
-    if (!bozo::fcond(ctx))
-        goto differs;
-    f[1] = as<AttractGroup>(call.reg(a1))->z;
-    call.leave(at, 0x420c0000); // 35.0f
-    f[0] = 0x420c0000u;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
-    if (!bozo::fcond(ctx))
-        goto differs;
-    f[1] = as<AttractGroup>(call.reg(a1))->width;
-    call.leave(at, 0x43c80000); // 400.0f
-    f[0] = 0x43c80000u;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    if (bozo::fcond(ctx))
+    {
+        f[1] = as<AttractGroup>(call.reg(a1))->y;
+        call.leave(at, 0xc4180000); // -608.0f
+        f[0] = 0xc4180000u;
+        bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+        if (!bozo::fcond(ctx))
+            goto differs;
+        f[1] = as<AttractGroup>(call.reg(a1))->z;
+        call.leave(at, 0x420c0000); // 35.0f
+        f[0] = 0x420c0000u;
+        bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+        if (!bozo::fcond(ctx))
+            goto differs;
+        f[1] = as<AttractGroup>(call.reg(a1))->width;
+        call.leave(at, 0x43c80000); // 400.0f
+        f[0] = 0x43c80000u;
+        bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    }
 differs:
     return;
 }

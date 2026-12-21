@@ -150,14 +150,15 @@ nextVertex:
     call.leave64(a1, call.reg64(left) & 0x1ull);
     call.leave64(a1, call.reg64(clipped) | call.reg64(a1));
     call.leave(left, call.reg(left) - 0x1);
-    if (static_cast<int64_t>(call.reg64(a1)) <= 0)
-        goto advance;
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(dst) + 0x2c))));
-    call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(dst) + 0x5c))));
-    call.leave64(v1, call.reg64(v1) | 0x8000ull);
-    call.leave64(a0, call.reg64(a0) | 0x8000ull);
-    call.write<uint16_t>(call.reg(dst) + 0x2c, call.reg(v1));
-    call.write<uint16_t>(call.reg(dst) + 0x5c, call.reg(a0));
+    if (static_cast<int64_t>(call.reg64(a1)) > 0)
+    {
+        call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(dst) + 0x2c))));
+        call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(dst) + 0x5c))));
+        call.leave64(v1, call.reg64(v1) | 0x8000ull);
+        call.leave64(a0, call.reg64(a0) | 0x8000ull);
+        call.write<uint16_t>(call.reg(dst) + 0x2c, call.reg(v1));
+        call.write<uint16_t>(call.reg(dst) + 0x5c, call.reg(a0));
+    }
 advance:
     call.leave(dst, call.reg(dst) + 0x60);
     if (call.reg64(left) != 0)
@@ -174,14 +175,15 @@ advance:
     tmb::decomp::lifted::st128(call, (call.reg(dst) + 0x10), &vf[10]);
     tmb::decomp::lifted::st128(call, (call.reg(dst) + 0x40), &vf[12]);
     tmb::decomp::lifted::st128(call, (call.reg(dst) + 0x50), &call.ctx->r[a0]);
-    if (static_cast<int64_t>(call.reg64(clipped)) <= 0)
-        goto done;
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(dst) + 0x2c))));
-    call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(dst) + 0x5c))));
-    call.leave64(v1, call.reg64(v1) | 0x8000ull);
-    call.leave64(a0, call.reg64(a0) | 0x8000ull);
-    call.write<uint16_t>(call.reg(dst) + 0x2c, call.reg(v1));
-    call.write<uint16_t>(call.reg(dst) + 0x5c, call.reg(a0));
+    if (static_cast<int64_t>(call.reg64(clipped)) > 0)
+    {
+        call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(dst) + 0x2c))));
+        call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(dst) + 0x5c))));
+        call.leave64(v1, call.reg64(v1) | 0x8000ull);
+        call.leave64(a0, call.reg64(a0) | 0x8000ull);
+        call.write<uint16_t>(call.reg(dst) + 0x2c, call.reg(v1));
+        call.write<uint16_t>(call.reg(dst) + 0x5c, call.reg(a0));
+    }
 done:
     return;
 }

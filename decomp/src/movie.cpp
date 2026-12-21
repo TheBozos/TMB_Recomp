@@ -494,10 +494,11 @@ start:
 afterStartDisplay1:
     call.leave(v0, sdata->isWithAudio);
     call.leave(a0, 0x4c0000);
-    if (call.reg64(v0) == 0)
-        goto afterAudioDecStart1;
-    call.leave(a0, call.reg(a0) + 0x4b48);
-    if (call.callGuest(8, kAudioDecStart, kAfterAudioDecStart1)) return;
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(a0, call.reg(a0) + 0x4b48);
+        if (call.callGuest(8, kAudioDecStart, kAfterAudioDecStart1)) return;
+    }
 afterAudioDecStart1:
     sdata->isStarted = call.reg(s4);
     call.move(a0, s1);
@@ -508,9 +509,10 @@ afterVideoDecIsFlushed2:
     call.move(a0, s1);
     if (call.callGuest(8, kVideoDecGetState, kAfterVideoDecGetState3)) return;
 afterVideoDecGetState3:
-    if (call.reg64(v0) == call.reg64(s3))
-        goto afterSwitchThread3;
-     if (call.callGuest(8, kSwitchThread, kAfterSwitchThread3)) return;
+    if (call.reg64(v0) != call.reg64(s3))
+    {
+         if (call.callGuest(8, kSwitchThread, kAfterSwitchThread3)) return;
+    }
 afterSwitchThread3:
     call.leave(a0, call.reg(s2) + 0x4a30);
     if (call.callGuest(8, kVideoDecAbort, kAfterVideoDecAbort2)) return;
@@ -634,10 +636,11 @@ afterIsAudioOK:
 afterStartDisplay2:
     call.leave(v0, sdata->isWithAudio);
     call.leave(a0, 0x4c0000);
-    if (call.reg64(v0) == 0)
-        goto afterAudioDecStart2;
-    call.leave(a0, call.reg(a0) + 0x4b48);
-    if (call.callGuest(8, kAudioDecStart, kAfterAudioDecStart2)) return;
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(a0, call.reg(a0) + 0x4b48);
+        if (call.callGuest(8, kAudioDecStart, kAfterAudioDecStart2)) return;
+    }
 afterAudioDecStart2:
     call.leave(v0, 1);
     sdata->isStarted = 1u;
@@ -656,10 +659,11 @@ checkStarted:
 afterStartDisplay3:
     call.leave(v0, sdata->isWithAudio);
     call.leave(a0, 0x4c0000);
-    if (call.reg64(v0) == 0)
-        goto afterAudioDecStart3;
-    call.leave(a0, call.reg(a0) + 0x4b48);
-    if (call.callGuest(8, kAudioDecStart, kAfterAudioDecStart3)) return;
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(a0, call.reg(a0) + 0x4b48);
+        if (call.callGuest(8, kAudioDecStart, kAfterAudioDecStart3)) return;
+    }
 afterAudioDecStart3:
     call.leave(v0, 1);
     sdata->isStarted = 1u;
@@ -860,20 +864,20 @@ afterPad:
     {
         const bool c = static_cast<int64_t>(call.reg64(v0)) <= 0;
         call.leave(v0, as<ReadMpegFrame>(call.sp())->padButtonsHigh);
-        if (c)
-            goto noPad;
+        if (!c)
+        {
+            {
+                const uint32_t padButtonsLow = as<ReadMpegFrame>(call.sp())->padButtonsLow;
+                const uint32_t v0Value2 = call.reg(v0) << 8;
+                const uint64_t v0Value3 = wide(v0Value2) | wide(padButtonsLow);
+                const uint64_t controller_val2 = v0Value3 ^ 0xffffull;
+                sdata->controller_val = static_cast<uint32_t>(controller_val2);
+                call.leave64(v0, controller_val2);
+                call.leave(v1, padButtonsLow);
+            }
+            goto checkButtons;
+        }
     }
-    {
-        const uint32_t padButtonsLow = as<ReadMpegFrame>(call.sp())->padButtonsLow;
-        const uint32_t v0Value2 = call.reg(v0) << 8;
-        const uint64_t v0Value3 = wide(v0Value2) | wide(padButtonsLow);
-        const uint64_t controller_val2 = v0Value3 ^ 0xffffull;
-        sdata->controller_val = static_cast<uint32_t>(controller_val2);
-        call.leave64(v0, controller_val2);
-        call.leave(v1, padButtonsLow);
-    }
-    goto checkButtons;
-noPad:
     sdata->controller_val = 0;
 checkButtons:
     {
@@ -1370,14 +1374,15 @@ audioDecMade:
 videoStreamSet:
     call.leave(v1, sdata->isWithAudio);
     call.leave(a3, 0x1f0000);
-    if (call.reg64(v1) == 0)
-        goto audioStreamSet;
-    call.leave(t0, sdata->readBuf);
-    call.leave(a3, call.reg(a3) - 0x3c18);
-    call.move(a0, videoDecP);
-    call.leave(a1, 2);
-    call.leave(a2, 0);
-    if (call.callGuest(8, kVideoDecSetStream, kAudioStreamSet)) return;
+    if (call.reg64(v1) != 0)
+    {
+        call.leave(t0, sdata->readBuf);
+        call.leave(a3, call.reg(a3) - 0x3c18);
+        call.move(a0, videoDecP);
+        call.leave(a1, 2);
+        call.leave(a2, 0);
+        if (call.callGuest(8, kVideoDecSetStream, kAudioStreamSet)) return;
+    }
 audioStreamSet:
     {
         const uint32_t voBufData = sdata->voBufData;

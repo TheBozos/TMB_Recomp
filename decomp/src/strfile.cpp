@@ -160,18 +160,19 @@ nextChar:
     {
         const bool c = call.reg64(t1) != 0x2full;
         call.leave(v1, 0x4f0000);
-        if (c)
-            goto notSlash;
+        if (!c)
+        {
+            {
+                const uint32_t v1Value2 = call.reg(a3) + call.reg(s0);
+                call.write<uint8_t>(v1Value2, 0x5cu);
+                const uint32_t s0Value = call.reg(s0) + 1;
+                call.leave(v0, 0x5c);
+                call.leave(v1, v1Value2);
+                call.leave(s0, s0Value);
+            }
+            goto charDone;
+        }
     }
-    {
-        const uint32_t v1Value2 = call.reg(a3) + call.reg(s0);
-        call.write<uint8_t>(v1Value2, 0x5cu);
-        const uint32_t s0Value = call.reg(s0) + 1;
-        call.leave(v0, 0x5c);
-        call.leave(v1, v1Value2);
-        call.leave(s0, s0Value);
-    }
-    goto charDone;
 notSlash:
     {
         const uint32_t a0Value2 = call.reg(t1) - 0x20;

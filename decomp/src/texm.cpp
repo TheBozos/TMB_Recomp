@@ -1193,14 +1193,15 @@ queued:
         call.leave64(v0, v0Value5);
         call.leave64(ra, savedRa2);
     }
-    if (v0Value5 == 0)
-        goto done;
-    call.move(a0, id);
-    call.leave(a1, call.reg(tex0) + 0x20);
-    call.move(a2, pkt);
-    call.close64(0x60, {{pkt, 0x40}, {id, 0x30}, {tex0, 0x20}, {info, 0x10}, {upload, 0}});
-    call.jumpGuest(kTexmSetMipMapTbl);
-    return;
+    if (v0Value5 != 0)
+    {
+        call.move(a0, id);
+        call.leave(a1, call.reg(tex0) + 0x20);
+        call.move(a2, pkt);
+        call.close64(0x60, {{pkt, 0x40}, {id, 0x30}, {tex0, 0x20}, {info, 0x10}, {upload, 0}});
+        call.jumpGuest(kTexmSetMipMapTbl);
+        return;
+    }
 done:
     call.close64(0x60, {{pkt, 0x40}, {id, 0x30}, {tex0, 0x20}, {info, 0x10}, {upload, 0}});
     return;
@@ -1368,24 +1369,24 @@ buildTable:
         call.leave64(a0, a0Value4);
         call.leave(a1, a1Value4);
     }
-    if (call.reg64(below2) != 0)
-        goto level2Width;
-    call.leave(v0, call.reg(id) + 2);
+    if (call.reg64(below2) == 0)
     {
-        const uint32_t v0Value4 = call.reg(v0) << 4;
-        const uint32_t texInfo4 = v0Value4 + call.reg(a1);
-        const uint32_t vramWord2 = as<TexInfo>(texInfo4)->vramWord;
-        const uint64_t v1Value12 = wide(vramWord2) & 0x3fffull;
-        const uint64_t v1Value13 = v1Value12 << 20;
-        const uint64_t a0Value5 = call.reg64(a0) | v1Value13;
-        call.leave(v0, texInfo4);
-        call.leave64(v1, v1Value13);
-        call.leave64(a0, a0Value5);
+        call.leave(v0, call.reg(id) + 2);
+        {
+            const uint32_t v0Value4 = call.reg(v0) << 4;
+            const uint32_t texInfo4 = v0Value4 + call.reg(a1);
+            const uint32_t vramWord2 = as<TexInfo>(texInfo4)->vramWord;
+            const uint64_t v1Value12 = wide(vramWord2) & 0x3fffull;
+            const uint64_t v1Value13 = v1Value12 << 20;
+            const uint64_t a0Value5 = call.reg64(a0) | v1Value13;
+            call.leave(v0, texInfo4);
+            call.leave64(v1, v1Value13);
+            call.leave64(a0, a0Value5);
+        }
     }
 level2Width:
     call.leave(v1, call.reg(id) + 2);
-    if (call.reg64(below2) != 0)
-        goto level3Base;
+    if (call.reg64(below2) == 0)
     {
         const uint32_t v1Value14 = call.reg(v1) << 4;
         const uint32_t texInfo6 = v1Value14 + call.reg(a1);
@@ -1400,8 +1401,7 @@ level2Width:
     }
 level3Base:
     call.leave(v0, call.reg(id) + 3);
-    if (call.reg64(below3) != 0)
-        goto level3Width;
+    if (call.reg64(below3) == 0)
     {
         const uint32_t v0Value9 = call.reg(v0) << 4;
         const uint32_t texInfo2 = v0Value9 + call.reg(a1);
@@ -1414,21 +1414,22 @@ level3Base:
     }
 level3Width:
     call.leave(v0, as<TexmSetMipMapTblFrame>(call.sp())->mipTbl);
-    if (call.reg64(below3) != 0)
-        goto store;
-    call.leave(v1, call.reg(id) + 3);
+    if (call.reg64(below3) == 0)
     {
-        const uint32_t v1Value18 = call.reg(v1) << 4;
-        const uint32_t texInfo7 = v1Value18 + call.reg(a1);
-        const uint32_t vramWord5 = as<TexInfo>(texInfo7)->vramWord;
-        const uint32_t v0Value11 = vramWord5 >> 14;
-        const uint64_t v0Value12 = wide(v0Value11) & 0x3full;
-        const uint64_t v0Value13 = v0Value12 << 54;
-        const uint64_t a0Value8 = call.reg64(a0) | v0Value13;
-        const uint32_t mipTbl = as<TexmSetMipMapTblFrame>(call.sp())->mipTbl;
-        call.leave(v0, mipTbl);
-        call.leave(v1, texInfo7);
-        call.leave64(a0, a0Value8);
+        call.leave(v1, call.reg(id) + 3);
+        {
+            const uint32_t v1Value18 = call.reg(v1) << 4;
+            const uint32_t texInfo7 = v1Value18 + call.reg(a1);
+            const uint32_t vramWord5 = as<TexInfo>(texInfo7)->vramWord;
+            const uint32_t v0Value11 = vramWord5 >> 14;
+            const uint64_t v0Value12 = wide(v0Value11) & 0x3full;
+            const uint64_t v0Value13 = v0Value12 << 54;
+            const uint64_t a0Value8 = call.reg64(a0) | v0Value13;
+            const uint32_t mipTbl = as<TexmSetMipMapTblFrame>(call.sp())->mipTbl;
+            call.leave(v0, mipTbl);
+            call.leave(v1, texInfo7);
+            call.leave64(a0, a0Value8);
+        }
     }
 store:
     // type: v0 QwData
@@ -1634,36 +1635,36 @@ afterTexmMatchingBlkSizeInFirstFile:
     {
         const bool c = call.reg64(a2) != 0xffffffffffffffffull;
         call.leave(v0, call.reg(s3) << 2);
-        if (c)
-            goto sharedBlock;
+        if (!c)
+        {
+            {
+                const uint32_t texFile01_5762 = sdata->texFile01_576;
+                const uint32_t size2 = as<TexFileEntry>(call.reg(s0) - 0xc)->size;
+                const uint32_t a1Value = call.sp() + call.reg(v0);
+                const uint32_t count = as<texfile>(texFile01_5762)->count;
+                const uint32_t texFileEntry2 = call.reg(s5) + call.reg(s2);
+                call.write<uint32_t>(a1Value, count);
+                const uint32_t count2 = as<texfile>(texFile01_5762)->count;
+                const uint32_t v0Value2 = count2 << 3;
+                const uint32_t texFileEntry4 = texFile01_5762 + v0Value2;
+                as<TexFileEntry>(texFileEntry4)->size = size2;
+                const uint32_t count3 = as<texfile>(texFile01_5762)->count;
+                const uint32_t bytes = as<TexFileEntry>(texFileEntry2 - 0x8)->bytes;
+                const uint32_t v1Value3 = count3 << 3;
+                const uint32_t texFileEntry5 = texFile01_5762 + v1Value3;
+                as<TexFileEntry>(texFileEntry5)->bytes = bytes;
+                const uint32_t count4 = as<texfile>(texFile01_5762)->count;
+                const uint32_t v0Value4 = count4 + 1;
+                call.leave(v0, v0Value4);
+                call.leave(v1, texFileEntry5);
+                call.leave(a0, texFile01_5762);
+                call.leave(a1, bytes);
+                call.leave(a2, size2);
+                call.leave(a3, texFileEntry2);
+            }
+            goto storeBlock;
+        }
     }
-    {
-        const uint32_t texFile01_5762 = sdata->texFile01_576;
-        const uint32_t size2 = as<TexFileEntry>(call.reg(s0) - 0xc)->size;
-        const uint32_t a1Value = call.sp() + call.reg(v0);
-        const uint32_t count = as<texfile>(texFile01_5762)->count;
-        const uint32_t texFileEntry2 = call.reg(s5) + call.reg(s2);
-        call.write<uint32_t>(a1Value, count);
-        const uint32_t count2 = as<texfile>(texFile01_5762)->count;
-        const uint32_t v0Value2 = count2 << 3;
-        const uint32_t texFileEntry4 = texFile01_5762 + v0Value2;
-        as<TexFileEntry>(texFileEntry4)->size = size2;
-        const uint32_t count3 = as<texfile>(texFile01_5762)->count;
-        const uint32_t bytes = as<TexFileEntry>(texFileEntry2 - 0x8)->bytes;
-        const uint32_t v1Value3 = count3 << 3;
-        const uint32_t texFileEntry5 = texFile01_5762 + v1Value3;
-        as<TexFileEntry>(texFileEntry5)->bytes = bytes;
-        const uint32_t count4 = as<texfile>(texFile01_5762)->count;
-        const uint32_t v0Value4 = count4 + 1;
-        call.leave(v0, v0Value4);
-        call.leave(v1, texFileEntry5);
-        call.leave(a0, texFile01_5762);
-        call.leave(a1, bytes);
-        call.leave(a2, size2);
-        call.leave(a3, texFileEntry2);
-    }
-    goto storeBlock;
-sharedBlock:
     {
         const uint32_t texFile01_5763 = sdata->texFile01_576;
         const uint32_t v1Value5 = call.sp() + call.reg(v0);
@@ -1795,10 +1796,11 @@ afterGetMaxTexId1:
         call.leave(v1, id2);
         call.leave(a1, id2);
     }
-    if (wide(v0Value9) == 0)
-        goto afterSetMaxTexId1;
-    call.move(a0, s3);
-    if (call.callGuest(8, kSetMaxTexId, kAfterSetMaxTexId1)) return;
+    if (wide(v0Value9) != 0)
+    {
+        call.move(a0, s3);
+        if (call.callGuest(8, kSetMaxTexId, kAfterSetMaxTexId1)) return;
+    }
 afterSetMaxTexId1:
     {
         const uint32_t length = as<TexRecord>(call.reg(s1))->length;
@@ -2116,24 +2118,25 @@ firstHeader:
         call.leave64(v1, v1Value3);
         call.leave64(a0, a0Value3);
     }
-    if (v1Value3 == a0Value3)
-        goto firstResident;
+    if (v1Value3 != a0Value3)
     {
-        const uint64_t v0Value2 = 0 | 0x9000ull;
-        v0Value3 = v0Value2 << 22;
-        call.leave64(v0, v0Value3);
-    }
-    if (call.reg64(v1) == v0Value3)
-        goto firstResident;
-    {
-        const uint64_t v0Value4 = 0 | 0xb000ull;
-        v0Value5 = v0Value4 << 22;
-        call.leave64(v0, v0Value5);
-    }
-    if (call.reg64(v1) != v0Value5)
-    {
-        call.leave(v0, as<TexRecord>(call.reg(s0))->base);
-        goto firstTexture;
+        {
+            const uint64_t v0Value2 = 0 | 0x9000ull;
+            v0Value3 = v0Value2 << 22;
+            call.leave64(v0, v0Value3);
+        }
+        if (call.reg64(v1) == v0Value3)
+            goto firstResident;
+        {
+            const uint64_t v0Value4 = 0 | 0xb000ull;
+            v0Value5 = v0Value4 << 22;
+            call.leave64(v0, v0Value5);
+        }
+        if (call.reg64(v1) != v0Value5)
+        {
+            call.leave(v0, as<TexRecord>(call.reg(s0))->base);
+            goto firstTexture;
+        }
     }
 firstResident:
     call.move(a0, s1);
@@ -2224,10 +2227,10 @@ afterSetMaxTexAddr2:
         call.leave(v1, sizeofLastClut_7193);
         call.leave(a0, a0Value5);
     }
-    if (wide(a0Value5) == 0)
-        goto firstClutSize;
-    sdata->sizeofLastClut_719 = call.reg(s2);
-firstClutSize:
+    if (wide(a0Value5) != 0)
+    {
+        sdata->sizeofLastClut_719 = call.reg(s2);
+    }
     call.move(a0, s1);
     if (call.callGuest(8, kGetMaxTexAddr, kAfterGetMaxTexAddr2)) return;
 afterGetMaxTexAddr2:
@@ -2249,10 +2252,11 @@ afterGetMaxTexId1:
         call.leave(v1, id);
         call.leave(a1, id);
     }
-    if (wide(v0Value14) == 0)
-        goto afterSetMaxTexId2;
-    call.move(a0, s1);
-    if (call.callGuest(8, kSetMaxTexId, kAfterSetMaxTexId2)) return;
+    if (wide(v0Value14) != 0)
+    {
+        call.move(a0, s1);
+        if (call.callGuest(8, kSetMaxTexId, kAfterSetMaxTexId2)) return;
+    }
 afterSetMaxTexId2:
     {
         const uint32_t length = as<TexRecord>(call.reg(s0))->length;
@@ -2316,24 +2320,25 @@ laterHeader:
         call.leave64(v1, v1Value17);
         call.leave64(a0, a0Value8);
     }
-    if (v1Value17 == a0Value8)
-        goto laterResident;
+    if (v1Value17 != a0Value8)
     {
-        const uint64_t v0Value20 = 0 | 0x9000ull;
-        v0Value21 = v0Value20 << 22;
-        call.leave64(v0, v0Value21);
-    }
-    if (call.reg64(v1) == v0Value21)
-        goto laterResident;
-    {
-        const uint64_t v0Value22 = 0 | 0xb000ull;
-        v0Value23 = v0Value22 << 22;
-        call.leave64(v0, v0Value23);
-    }
-    if (call.reg64(v1) != v0Value23)
-    {
-        call.leave(v0, as<TexRecord>(call.reg(s0))->base);
-        goto laterTexture;
+        {
+            const uint64_t v0Value20 = 0 | 0x9000ull;
+            v0Value21 = v0Value20 << 22;
+            call.leave64(v0, v0Value21);
+        }
+        if (call.reg64(v1) == v0Value21)
+            goto laterResident;
+        {
+            const uint64_t v0Value22 = 0 | 0xb000ull;
+            v0Value23 = v0Value22 << 22;
+            call.leave64(v0, v0Value23);
+        }
+        if (call.reg64(v1) != v0Value23)
+        {
+            call.leave(v0, as<TexRecord>(call.reg(s0))->base);
+            goto laterTexture;
+        }
     }
 laterResident:
     call.move(a0, s2);
@@ -2485,10 +2490,10 @@ afterSetMaxTexAddr4:
         call.leave(v1, sizeofLastClut_7194);
         call.leave(a0, a0Value10);
     }
-    if (wide(a0Value10) == 0)
-        goto laterClutSize;
-    sdata->sizeofLastClut_719 = call.reg(s5);
-laterClutSize:
+    if (wide(a0Value10) != 0)
+    {
+        sdata->sizeofLastClut_719 = call.reg(s5);
+    }
     call.move(a0, s1);
     if (call.callGuest(8, kGetMaxTexAddr, kAfterGetMaxTexAddr5)) return;
 afterGetMaxTexAddr5:
@@ -2680,25 +2685,25 @@ countTexture:
     if (call.callGuest(8, kTexmAlreadyGotBin, kAfterTexmAlreadyGotBin)) return;
 afterTexmAlreadyGotBin:
     tmb::decomp::lifted::ld128(call, (call.sp() + offsetof(TexmAllocateBinSpaceFrame, t0Spill)), &call.ctx->r[t0]);
-    if (call.reg64(v0) == 0)
-        goto newSize;
+    if (call.reg64(v0) != 0)
     {
-        const uint32_t foundBin2 = as<TexmAllocateBinSpaceFrame>(call.sp())->foundBin;
-        const uint32_t texFileEntry3 = call.reg(s4) + call.reg(s1);
-        // type: texFileEntry3 TexFileEntry 0x8
-        const uint32_t bytes = as<TexFileEntry>(texFileEntry3 - 0x8)->bytes;
-        const uint32_t v1Value2 = foundBin2 << 3;
-        const uint32_t a0Value4 = call.sp() + v1Value2;
-        const uint32_t v0Value4 = call.read<uint32_t>(a0Value4);
-        const uint32_t v0Value5 = v0Value4 + bytes;
-        call.write<uint32_t>(a0Value4, v0Value5);
-        call.leave(v0, v0Value5);
-        call.leave(v1, v1Value2);
-        call.leave(a0, a0Value4);
-        call.leave(a1, bytes);
+        {
+            const uint32_t foundBin2 = as<TexmAllocateBinSpaceFrame>(call.sp())->foundBin;
+            const uint32_t texFileEntry3 = call.reg(s4) + call.reg(s1);
+            // type: texFileEntry3 TexFileEntry 0x8
+            const uint32_t bytes = as<TexFileEntry>(texFileEntry3 - 0x8)->bytes;
+            const uint32_t v1Value2 = foundBin2 << 3;
+            const uint32_t a0Value4 = call.sp() + v1Value2;
+            const uint32_t v0Value4 = call.read<uint32_t>(a0Value4);
+            const uint32_t v0Value5 = v0Value4 + bytes;
+            call.write<uint32_t>(a0Value4, v0Value5);
+            call.leave(v0, v0Value5);
+            call.leave(v1, v1Value2);
+            call.leave(a0, a0Value4);
+            call.leave(a1, bytes);
+        }
+        goto nextTexture;
     }
-    goto nextTexture;
-newSize:
     {
         const uint32_t wanted = as<TexmAllocateBinSpaceFrame>(call.sp())->wanted;
         const uint32_t v0Value6 = call.reg(s7) << 3;
@@ -2769,11 +2774,11 @@ noSizes:
     call.leave(a3, sdata->startVramAddr);
 vramTop:
     call.leave(v0, 0xb0000);
-    if (call.reg64(a2) == 0)
-        goto gameVram;
-    call.leave64(v0, call.reg64(v0) | 0x9800ull);
-    goto freeSpace;
-gameVram:
+    if (call.reg64(a2) != 0)
+    {
+        call.leave64(v0, call.reg64(v0) | 0x9800ull);
+        goto freeSpace;
+    }
     {
         const uint64_t v0Value9 = 0xf0000ull | 0xfff0ull;
         call.leave64(v0, v0Value9);
@@ -2821,12 +2826,12 @@ binTaken:
     }
 scaleFree:
     call.leave64(v0, call.reg64(s4) & 0x1ull);
-    if (static_cast<int64_t>(call.reg64(s4)) < 0)
-        goto freeHigh;
-    f[1] = call.reg(s4);
-    f[1] = bozo::ps2f::fromInt(f[1]);
-     goto scaleWanted;
-freeHigh:
+    if (static_cast<int64_t>(call.reg64(s4)) >= 0)
+    {
+        f[1] = call.reg(s4);
+        f[1] = bozo::ps2f::fromInt(f[1]);
+         goto scaleWanted;
+    }
     {
         const uint32_t v1Value6 = call.reg(s4) >> 1;
         const uint64_t v0Value12 = call.reg64(v0) | wide(v1Value6);
@@ -2837,13 +2842,13 @@ freeHigh:
     }
 scaleWanted:
     call.leave(v1, call.reg(t0) >> 1);
-    if (static_cast<int64_t>(call.reg64(t0)) < 0)
-        goto wantedHigh;
-    f[0] = call.reg(t0);
-    f[0] = bozo::ps2f::fromInt(f[0]);
-    f[20] = bozo::fdiv(ctx, f[1], f[0]);
-    goto clampScale;
-wantedHigh:
+    if (static_cast<int64_t>(call.reg64(t0)) >= 0)
+    {
+        f[0] = call.reg(t0);
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[20] = bozo::fdiv(ctx, f[1], f[0]);
+        goto clampScale;
+    }
     {
         const uint64_t v0Value13 = call.reg64(t0) & 0x1ull;
         const uint64_t v0Value14 = v0Value13 | call.reg64(v1);
@@ -2875,12 +2880,12 @@ shareBins:
         call.leave(v0, v0Value15);
         call.leave(v1, v1Value7);
     }
-    if (static_cast<int64_t>(wide(v0Value15)) < 0)
-        goto countHigh;
-    f[12] = call.reg(v0);
-    f[12] = bozo::ps2f::fromInt(f[12]);
-     goto scaleCount;
-countHigh:
+    if (static_cast<int64_t>(wide(v0Value15)) >= 0)
+    {
+        f[12] = call.reg(v0);
+        f[12] = bozo::ps2f::fromInt(f[12]);
+         goto scaleCount;
+    }
     {
         const uint64_t v0Value16 = call.reg64(v0) & 0x1ull;
         const uint64_t v0Value17 = v0Value16 | call.reg64(v1);
@@ -2906,12 +2911,12 @@ afterFptoui1:
         goto keepCount;
     }
     call.move(s3, s0);
-    if (static_cast<int64_t>(call.reg64(a0)) < 0)
-        goto bytesHigh;
-    f[12] = call.reg(a0);
-    f[12] = bozo::ps2f::fromInt(f[12]);
-     goto scaleBytes;
-bytesHigh:
+    if (static_cast<int64_t>(call.reg64(a0)) >= 0)
+    {
+        f[12] = call.reg(a0);
+        f[12] = bozo::ps2f::fromInt(f[12]);
+         goto scaleBytes;
+    }
     {
         const uint32_t v1Value8 = call.reg(a0) >> 1;
         const uint64_t v0Value20 = call.reg64(a0) & 0x1ull;
@@ -3046,19 +3051,19 @@ nextSize:
 afterTexmFindNextLargestTexSize2:
     call.move(a1, v0);
     call.leave(s1, call.reg(s1) + 1);
-    if (call.reg64(a1) == 0)
-        goto done;
-    call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < 15);
+    if (call.reg64(a1) != 0)
     {
-        const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.reg64(a1) < call.reg64(s0));
-        if (c)
+        call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < 15);
         {
-            if (call.checkpoint(32, kLeftOver)) return;
-            goto leftOver;
+            const bool c = call.reg64(v0) != 0;
+            call.leave(v0, call.reg64(a1) < call.reg64(s0));
+            if (c)
+            {
+                if (call.checkpoint(32, kLeftOver)) return;
+                goto leftOver;
+            }
         }
     }
-done:
     call.leave64(ra, as<TexmAllocateBinSpaceFrame>(call.sp())->savedRa);
     call.leave(v0, 0);
     call.leave64(fp, as<TexmAllocateBinSpaceFrame>(call.sp())->savedFp);
@@ -3120,11 +3125,12 @@ TMB_ROUTINE(0x1f8868, "texmInit__F10_vramAddrs", calls, none)
         call.leave64(v0, v0Value);
         call.leave64(s1, a0Value);
     }
-    if (a0Value != v0Value)
-        goto notShell;
-    call.leave(v0, 1);
-    sdata->loadingShellTex = 1u;
-    goto files;
+    if (a0Value == v0Value)
+    {
+        call.leave(v0, 1);
+        sdata->loadingShellTex = 1u;
+        goto files;
+    }
 notShell:
     sdata->loadingShellTex = 0;
 files:
@@ -3248,12 +3254,13 @@ counted:
     sdata->startVramAddr = call.reg(s1);
     sdata->tempVramTexAddr = call.reg(s1);
     sdata->nextVramAddr = call.reg(s1);
-    if (call.reg64(s2) == 0)
-        goto done;
-    call.move(a0, s3);
-    finish();
-    call.jumpOriginal(kTexmLoadResTexture);
-    return;
+    if (call.reg64(s2) != 0)
+    {
+        call.move(a0, s3);
+        finish();
+        call.jumpOriginal(kTexmLoadResTexture);
+        return;
+    }
 done:
     return finish();
 }
@@ -3301,10 +3308,11 @@ TMB_ROUTINE(0x1f8f60, "texmSetupTexture__FiiiiiP6QwDataii", calls, none)
     call.move(s2, a0);
     call.move(s1, t1);
     as<TexmSetupTextureFrame>(call.sp())->savedS0 = call.reg64(s0);
-    if (call.reg64(v0) == 0)
-        goto wide;
-    call.leave(s0, 1);
-    goto upload;
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(s0, 1);
+        goto upload;
+    }
 wide:
     {
         const uint32_t v1Value = call.reg(a1) + 0x3f;
@@ -3522,17 +3530,18 @@ record:
         call.leave64(a1, format);
         call.leave(s2, 1);
     }
-    if (wide(v1Value2) != 0)
-        goto image;
+    if (wide(v1Value2) == 0)
     {
-        const uint32_t v1Value3 = call.reg(a0) + 0x3f;
-        v0Value3 = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(call.reg64(a0));
-        call.leave(v0, v0Value3);
-        call.leave(v1, v1Value3);
+        {
+            const uint32_t v1Value3 = call.reg(a0) + 0x3f;
+            v0Value3 = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(call.reg64(a0));
+            call.leave(v0, v0Value3);
+            call.leave(v1, v1Value3);
+        }
+        if (wide(v0Value3) != 0)
+            call.leave64(v1, call.reg64(a0));
+        call.leave(s2, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 6));
     }
-    if (wide(v0Value3) != 0)
-        call.leave64(v1, call.reg64(a0));
-    call.leave(s2, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 6));
 image:
     {
         const uint64_t t3Value = call.reg64(a1) >> 44;
@@ -3573,15 +3582,16 @@ flushed:
         call.leave64(v1, v1Value4);
         call.leave(s1, 8);
     }
-    if (v0Value4 == call.reg64(fp))
-        goto header8;
-    call.leave(a0, 0);
-    if (call.reg64(v0) == call.reg64(s7))
-        goto sync;
-    call.leave(s1, 1);
-    if (call.reg64(v0) != call.reg64(s6))
-        goto sync;
-    call.leave(s1, 8);
+    if (v0Value4 != call.reg64(fp))
+    {
+        call.leave(a0, 0);
+        if (call.reg64(v0) == call.reg64(s7))
+            goto sync;
+        call.leave(s1, 1);
+        if (call.reg64(v0) != call.reg64(s6))
+            goto sync;
+        call.leave(s1, 8);
+    }
 header8:
     call.leave(a0, 0);
 sync:
@@ -3611,15 +3621,16 @@ uploadDone:
         call.leave64(a0, a0Value5);
         call.leave64(a3, a3Value3);
     }
-    if (v0Value5 == call.reg64(fp))
-        goto keepImage;
-    call.leave(a0, call.reg(s0) + 0x20);
-    if (call.reg64(v0) == call.reg64(s7))
-        goto copy;
-    call.leave(a0, 0x10);
-    if (call.reg64(v0) != call.reg64(s6))
-        goto count;
-    call.leave64(a3, call.reg64(s2) & 0x3full);
+    if (v0Value5 != call.reg64(fp))
+    {
+        call.leave(a0, call.reg(s0) + 0x20);
+        if (call.reg64(v0) == call.reg64(s7))
+            goto copy;
+        call.leave(a0, 0x10);
+        if (call.reg64(v0) != call.reg64(s6))
+            goto count;
+        call.leave64(a3, call.reg64(s2) & 0x3full);
+    }
 keepImage:
     call.leave(a0, call.reg(s0) + 0x20);
 copy:
@@ -3697,15 +3708,16 @@ count:
         call.leave64(v1, v1Value14);
         call.leave(a1, a1Value6);
     }
-    if (wide(a1Value6) != call.reg64(a0))
-        goto countOther;
+    if (wide(a1Value6) == call.reg64(a0))
     {
-        const uint32_t count162 = as<TexmLoadResTextureFrame>(call.sp())->count16;
-        const uint32_t count163 = count162 + 1;
-        as<TexmLoadResTextureFrame>(call.sp())->count16 = count163;
-        call.leave(v0, count163);
+        {
+            const uint32_t count162 = as<TexmLoadResTextureFrame>(call.sp())->count16;
+            const uint32_t count163 = count162 + 1;
+            as<TexmLoadResTextureFrame>(call.sp())->count16 = count163;
+            call.leave(v0, count163);
+        }
+        goto size;
     }
-    goto size;
 countOther:
     call.leave(v0, call.reg(v0) + 1);
     as<TexmLoadResTextureFrame>(call.sp())->countOther = call.reg(v0);
@@ -3729,8 +3741,7 @@ size:
         call.leave(a2, highestBase);
         call.leave(s5, s5Value);
     }
-    if (wide(v1Value15) != 0)
-        goto nextRecord;
+    if (wide(v1Value15) == 0)
     {
         const uint32_t v0Value18 = call.reg(a0) << 6;
         const uint64_t highestBase2 = call.reg64(a0);
@@ -3872,18 +3883,19 @@ TMB_ROUTINE(0x1f9500, "texmActivateBitBlitTexture__FiP6QwData", calls, none)
         call.leave64(a0, a0Value3);
     }
     call.move(dest, a1);
-    if (static_cast<int64_t>(call.reg64(v1)) >= 0)
-        goto notResident;
-    call.leave(v1, call.read<uint16_t>(call.reg(dest)));
+    if (static_cast<int64_t>(call.reg64(v1)) < 0)
     {
-        const uint64_t a0Value4 = call.reg64(a0);
-        const uint64_t v1Value2 = call.reg64(v1) & 0xc000ull;
-        v1Value3 = v1Value2 | call.reg64(a0);
-        call.leave64(v0, a0Value4);
-        call.leave64(v1, v1Value3);
+        call.leave(v1, call.read<uint16_t>(call.reg(dest)));
+        {
+            const uint64_t a0Value4 = call.reg64(a0);
+            const uint64_t v1Value2 = call.reg64(v1) & 0xc000ull;
+            v1Value3 = v1Value2 | call.reg64(a0);
+            call.leave64(v0, a0Value4);
+            call.leave64(v1, v1Value3);
+        }
+        call.write<uint16_t>(call.reg(dest), static_cast<uint32_t>(v1Value3));
+        goto done;
     }
-    call.write<uint16_t>(call.reg(dest), static_cast<uint32_t>(v1Value3));
-    goto done;
 notResident:
     call.move(a0, a2);
     if (call.callGuest(8, kTexmFindVramSpace, kHaveSpace)) return;

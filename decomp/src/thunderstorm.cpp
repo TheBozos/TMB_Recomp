@@ -576,12 +576,12 @@ bob:
     call.leave(s1, call.reg(s6) + 0x61e0);
     call.leave64(v1, call.reg64(a0) & 0x1ffull);
     call.leave(s0, sdata->cloudPos_4fbe10);
-    if (static_cast<int64_t>(call.reg64(v1)) < 0)
-        goto bobLarge;
-    f[0] = call.reg(v1);
-    f[0] = bozo::ps2f::fromInt(f[0]);
-     goto bobSlow;
-bobLarge:
+    if (static_cast<int64_t>(call.reg64(v1)) >= 0)
+    {
+        f[0] = call.reg(v1);
+        f[0] = bozo::ps2f::fromInt(f[0]);
+         goto bobSlow;
+    }
     {
         const uint64_t v0Value22 = call.reg64(a0) & 0x1ull;
         const uint32_t v1Value12 = call.reg(v1) >> 1;
@@ -599,12 +599,12 @@ bobFast:
     call.leave(s1, call.reg(s6) + 0x61e0);
     call.leave(v0, call.reg(v0) + 0x400);
     call.leave(s0, sdata->cloudPos_4fbe10);
-    if (static_cast<int64_t>(call.reg64(v0)) < 0)
-        goto bobFastLarge;
-    f[0] = call.reg(v0);
-    f[0] = bozo::ps2f::fromInt(f[0]);
-     goto bobFastScale;
-bobFastLarge:
+    if (static_cast<int64_t>(call.reg64(v0)) >= 0)
+    {
+        f[0] = call.reg(v0);
+        f[0] = bozo::ps2f::fromInt(f[0]);
+         goto bobFastScale;
+    }
     {
         const uint32_t v1Value13 = call.reg(v0) >> 1;
         const uint64_t v0Value24 = call.reg64(v0) & 0x1ull;

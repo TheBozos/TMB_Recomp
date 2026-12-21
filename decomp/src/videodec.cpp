@@ -533,12 +533,11 @@ afterViBufFlush:
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, 1);
-        if (c)
-            goto finish;
-    }
-    {
-        as<VideoDec>(videoDec)->state = std::bit_cast<int32_t>(static_cast<uint32_t>(2u));
-        call.leave(v0, 1);
+        if (!c)
+        {
+            as<VideoDec>(videoDec)->state = std::bit_cast<int32_t>(static_cast<uint32_t>(2u));
+            call.leave(v0, 1);
+        }
     }
 finish:
     return finish();

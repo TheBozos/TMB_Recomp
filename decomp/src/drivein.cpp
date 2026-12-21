@@ -111,14 +111,14 @@ TMB_ROUTINE(0x125860, "UpdateDriveIn__7DriveIn", calls, none)
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 1);
-        if (c)
-            goto checkRightLeg;
+        if (!c)
+        {
+            f[0] = call.read<uint32_t>(0x4f7be0); // 0.0174533f
+            f[1] = call.read<uint32_t>(0x4f7be4); // -0.00349066f
+            call.leave(a1, 1);
+            goto startFall;
+        }
     }
-    f[0] = call.read<uint32_t>(0x4f7be0); // 0.0174533f
-    f[1] = call.read<uint32_t>(0x4f7be4); // -0.00349066f
-    call.leave(a1, 1);
-    goto startFall;
-checkRightLeg:
     call.leave(v1, as<DriveIn>(call.reg(a2))->legHit1);
 rightLeg:
     if (call.reg64(v1) == 0)
@@ -542,14 +542,15 @@ afterMathfSetFVector:
         call.leave(v0, 1);
         call.leave(v1, legHit0);
     }
-    if (wide(legHit0) != 0)
-        goto afterDispatchHit1;
-    call.leave(a0, sdata->interactives);
-    call.move(a1, sp);
-    call.leave(t0, as<DriveIn>(self)->legId0);
-    call.leave(a2, 0x64);
-    call.leave(a3, 0);
-    if (call.callGuest(8, kDispatchHit, kAfterDispatchHit1)) return;
+    if (wide(legHit0) == 0)
+    {
+        call.leave(a0, sdata->interactives);
+        call.move(a1, sp);
+        call.leave(t0, as<DriveIn>(self)->legId0);
+        call.leave(a2, 0x64);
+        call.leave(a3, 0);
+        if (call.callGuest(8, kDispatchHit, kAfterDispatchHit1)) return;
+    }
 afterDispatchHit1:
     call.leave(v0, as<DriveIn>(self)->legHit1);
     if (call.reg64(v0) != 0)

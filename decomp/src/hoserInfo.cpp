@@ -349,13 +349,13 @@ found:
         call.leave(v1, prev);
         call.leave(a1, next);
     }
-    if (wide(next) == 0xffffffffffffffffull)
-        goto link;
-    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(t0)));
-    call.leave(v0, call.reg(v1) + hoserInfo);
-    // type: v0 HoserBookmark -0x80
-    as<HoserBookmark>(call.reg(v0) + 0x80)->prev = call.reg(s2);
-link:
+    if (wide(next) != 0xffffffffffffffffull)
+    {
+        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(t0)));
+        call.leave(v0, call.reg(v1) + hoserInfo);
+        // type: v0 HoserBookmark -0x80
+        as<HoserBookmark>(call.reg(v0) + 0x80)->prev = call.reg(s2);
+    }
     call.leave(v1, as<HoserInfo>(hoserInfo)->currentBookmark);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s2), call.reg(t0)));
     call.leave(a3, sdata->nextBookmark);
@@ -457,13 +457,13 @@ TMB_ROUTINE(0x1d5ea0, "hoserDeleteBookmark__FP9HoserInfo", calls, none)
         call.leave(v0, next);
         call.leave(v1, prev);
     }
-    if (wide(next) == call.reg64(a1))
-        goto linkNext;
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s1)));
-    call.leave(v0, call.reg(a0) + hoserInfo);
-    // type: v0 HoserBookmark -0x80
-    as<HoserBookmark>(call.reg(v0) + 0x80)->prev = call.reg(v1);
-linkNext:
+    if (wide(next) != call.reg64(a1))
+    {
+        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s1)));
+        call.leave(v0, call.reg(a0) + hoserInfo);
+        // type: v0 HoserBookmark -0x80
+        as<HoserBookmark>(call.reg(v0) + 0x80)->prev = call.reg(v1);
+    }
     call.leave(v0, sdata->prevBookmark);
     if (call.reg64(v0) == call.reg64(a1))
     {

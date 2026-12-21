@@ -90,9 +90,10 @@ TMB_ROUTINE(0x1d5190, "hierDmaHandler__Fi", calls, none)
         call.leave(v1, v1Value);
         call.leave64(fp, hierDmaHandlerFrame);
     }
-    if (wide(channel) != wide(v1Value))
-        goto notVif1;
-     if (call.callGuest(8, kHierFlushObjQ, kNotVif1)) return;
+    if (wide(channel) == wide(v1Value))
+    {
+         if (call.callGuest(8, kHierFlushObjQ, kNotVif1)) return;
+    }
 notVif1:
     call.leave(v0, 1);
      goto done;
@@ -144,15 +145,16 @@ TMB_ROUTINE(0x1d50b0, "hierFlushObjQ__Fv", leaf, none)
         call.leave(v0, objsInPacket);
         call.leave64(fp, fpValue);
     }
-    if (wide(objsInPacket) != 0)
-        goto kick;
+    if (wide(objsInPacket) == 0)
     {
-        objsInAlphaPacket = sdata->objsInAlphaPacket;
-        call.leave(v0, objsInAlphaPacket);
+        {
+            objsInAlphaPacket = sdata->objsInAlphaPacket;
+            call.leave(v0, objsInAlphaPacket);
+        }
+        if (wide(objsInAlphaPacket) != 0)
+            goto kick;
+         goto done;
     }
-    if (wide(objsInAlphaPacket) != 0)
-        goto kick;
-     goto done;
 kick:
     call.leave(at, 0x10010000);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d50e8))

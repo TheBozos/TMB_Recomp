@@ -563,10 +563,11 @@ TMB_ROUTINE(0x1c1770, "setPMODE__F12PMODESetting", leaf, none)
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 1);
-        if (c)
-            goto checkPlayed;
+        if (!c)
+        {
+            sdata->movieHasPlayed_45 = call.reg(v0);
+        }
     }
-    sdata->movieHasPlayed_45 = call.reg(v0);
 checkPlayed:
     {
         height = as<VideoDec>(sym::videoDec.address)->height;
@@ -576,11 +577,12 @@ checkPlayed:
     {
         const bool c = wide(height) != 0x170ull;
         call.leave64(v0, wide(height) ^ 0x1b0ull);
-        if (c)
-            goto not0x170;
+        if (!c)
+        {
+            call.leave(yOffset, 0x28);
+            goto haveOffset;
+        }
     }
-    call.leave(yOffset, 0x28);
-    goto haveOffset;
 not0x170:
     call.leave(yOffset, 8);
     if (call.reg64(v0) != 0)
@@ -590,17 +592,19 @@ haveOffset:
     if (call.reg64(v0) == 0)
         goto done;
     call.leave(v0, 1);
-    if (call.reg64(a0) != 0)
-        goto modeNot0;
-    sdata->chan2 = 0;
-    sdata->chan1 = call.reg(v0);
-    goto write;
+    if (call.reg64(a0) == 0)
+    {
+        sdata->chan2 = 0;
+        sdata->chan1 = call.reg(v0);
+        goto write;
+    }
 modeNot0:
     sdata->chan2 = call.reg(v0);
-    if (call.reg64(a0) != call.reg64(v0))
-        goto mode2;
-    sdata->chan1 = call.reg(v0);
-    goto write;
+    if (call.reg64(a0) == call.reg64(v0))
+    {
+        sdata->chan1 = call.reg(v0);
+        goto write;
+    }
 mode2:
     sdata->chan1 = 0;
 write:
@@ -746,13 +750,14 @@ haveTag:
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, 2);
-        if (c)
-            goto flush;
+        if (!c)
+        {
+            call.leave(v1, 1);
+            // type: s0 VoTag
+            as<VoTag>(call.reg(s0))->status = call.reg(v0);
+            sdata->tempflag_61 = 1u;
+        }
     }
-    call.leave(v1, 1);
-    // type: s0 VoTag
-    as<VoTag>(call.reg(s0))->status = call.reg(v0);
-    sdata->tempflag_61 = 1u;
 flush:
     call.leave(a0, 0);
     if (call.callGuest(8, kFlushCache, kFlushed)) return;
@@ -876,12 +881,13 @@ pathsChecked:
     if (call.callGuest(8, kVoBufGetTag, kGotTag)) return;
 gotTag:
     call.move(s0, v0);
-    if (call.reg64(s0) != 0)
-        goto haveTag;
-    ctx->pc = 0x1c1904;
-    bozo_set_interrupts(call.ram, call.ctx, call.rt, true);
-    call.leave(v0, 0);
-    goto done;
+    if (call.reg64(s0) == 0)
+    {
+        ctx->pc = 0x1c1904;
+        bozo_set_interrupts(call.ram, call.ctx, call.rt, true);
+        call.leave(v0, 0);
+        goto done;
+    }
 haveTag:
     {
         const uint32_t write = as<VoBuf>(call.reg(s1))->write;
@@ -951,9 +957,10 @@ firstDone:
     sdata->isFrameEnd = call.reg(s1);
 playing:
     call.leave(v0, 1);
-    if (call.reg64(s2) == 0)
-        goto enable;
-    sdata->movieIsPlaying = call.reg(v0);
+    if (call.reg64(s2) != 0)
+    {
+        sdata->movieIsPlaying = call.reg(v0);
+    }
 enable:
     /* no caches, no pipeline to drain */
     ctx->pc = 0x1c19b8;

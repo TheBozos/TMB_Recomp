@@ -568,12 +568,13 @@ afterNextBit1:
         call.leave64(s3, s3Value);
         call.leave64(s4, s4Value);
     }
-    if (v0Value3 == call.reg64(s0))
-        goto afterError1;
+    if (v0Value3 != call.reg64(s0))
     {
-        call.leave(a0, 0x4f4af0u);
+        {
+            call.leave(a0, 0x4f4af0u);
+        }
+        if (call.callGuest(8, kError, kAfterError1)) return;
     }
-    if (call.callGuest(8, kError, kAfterError1)) return;
 afterError1:
     {
         const uint32_t a0Value2 = call.reg(s1) >> 20;
@@ -614,14 +615,15 @@ afterNextBit2:
         call.leave(s0, s0Value);
         call.leave64(s1, v0Value6);
     }
-    if (wide(profile_and_level_indication) == 0x48ull)
-        goto afterError2;
-    call.leave(v0, 0x58);
-    call.leave(a0, 0x4f0000);
-    if (call.reg64(t0) == 0x58ull)
-        goto afterError2;
-    call.leave(a0, call.reg(a0) + 0x4b18);
-    if (call.callGuest(8, kError, kAfterError2)) return;
+    if (wide(profile_and_level_indication) != 0x48ull)
+    {
+        call.leave(v0, 0x58);
+        call.leave(a0, 0x4f0000);
+        if (call.reg64(t0) == 0x58ull)
+            goto afterError2;
+        call.leave(a0, call.reg(a0) + 0x4b18);
+        if (call.callGuest(8, kError, kAfterError2)) return;
+    }
 afterError2:
     {
         const uint32_t horizontal_size = fieldAt<&GameData::horizontal_size>(0x4e0000u + 0x21e0);
@@ -762,12 +764,13 @@ afterNextBit1:
         call.leave(t0, t0Value);
         call.leave(t1, 0x4e0000);
     }
-    if (wide(a0Value2) != 0)
-        goto afterError;
+    if (wide(a0Value2) == 0)
     {
-        call.leave(a0, 0x4f4ad8u);
+        {
+            call.leave(a0, 0x4f4ad8u);
+        }
+        if (call.callGuest(8, kError, kAfterError)) return;
     }
-    if (call.callGuest(8, kError, kAfterError)) return;
 afterError:
     call.leave(a0, 0x1e);
     call.leave(s0, 0x4e0000);
@@ -923,27 +926,27 @@ TMB_ROUTINE(0x209718, "_initSeq", calls, none)
         }
     }
     // type: fp SceMpegSys
-    if (wide(isMpeg2) != 0)
-        goto sizes;
+    if (wide(isMpeg2) == 0)
     {
-        fieldAt<&GameData::picture_structure>(0x4e0000u + 0x226c) = 3u;
-        // o_picture_structure;
-        fieldAt<&GameData::frame_pred_frame_dct>(0x4e0000u + 0x2274) = 1u;
-        // o_frame_pred_frame_dct;
-        fieldAt<&GameData::matrix_coefficients>(0x4e0000u + 0x222c) = 5u;
-        // o_matrix_coefficients;
-        fieldAt<&GameData::progressive_sequence>(0x4e0000u + 0x2208) = 1u;
-        // o_progressive_sequence;
-        fieldAt<&GameData::chroma_format>(0x4e0000u + 0x220c) = 1u;
-        // o_chroma_format;
-        fieldAt<&GameData::progressive_frame>(0x4e0000u + 0x2288) = 1u;
-        call.leave(a3, 0x4e0000);
-        call.leave(t0, 0x4e0000);
-        call.leave(t1, 0x4e0000);
-        call.leave(t2, 0x4e0000);
+        {
+            fieldAt<&GameData::picture_structure>(0x4e0000u + 0x226c) = 3u;
+            // o_picture_structure;
+            fieldAt<&GameData::frame_pred_frame_dct>(0x4e0000u + 0x2274) = 1u;
+            // o_frame_pred_frame_dct;
+            fieldAt<&GameData::matrix_coefficients>(0x4e0000u + 0x222c) = 5u;
+            // o_matrix_coefficients;
+            fieldAt<&GameData::progressive_sequence>(0x4e0000u + 0x2208) = 1u;
+            // o_progressive_sequence;
+            fieldAt<&GameData::chroma_format>(0x4e0000u + 0x220c) = 1u;
+            // o_chroma_format;
+            fieldAt<&GameData::progressive_frame>(0x4e0000u + 0x2288) = 1u;
+            call.leave(a3, 0x4e0000);
+            call.leave(t0, 0x4e0000);
+            call.leave(t1, 0x4e0000);
+            call.leave(t2, 0x4e0000);
+        }
+        // o_progressive_frame;
     }
-    // o_progressive_frame;
-sizes:
     {
         const uint32_t horizontal_size = fieldAt<&GameData::horizontal_size>(0x4e0000u + 0x21e0);
         // o_horizontal_size;
@@ -957,28 +960,28 @@ sizes:
         call.leave(a1, 0x4e0000);
         call.leave(a2, sym::o_heightMB.address);
     }
-    if (call.reg64(t4) == 0)
-        goto progressiveHeight;
+    if (call.reg64(t4) != 0)
     {
-        progressive_sequence = fieldAt<&GameData::progressive_sequence>(0x4e0000u + 0x2208);
-        call.leave(v0, 0x4e0000);
+        {
+            progressive_sequence = fieldAt<&GameData::progressive_sequence>(0x4e0000u + 0x2208);
+            call.leave(v0, 0x4e0000);
+        }
+        // o_progressive_sequence;
+        {
+            const bool c = wide(progressive_sequence) != 0;
+            call.leave(v1, 0x4e0000);
+            if (c)
+                goto readHeight;
+        }
+        {
+            const uint32_t vertical_size = fieldAt<&GameData::vertical_size>(call.reg(v1) + 0x21e4);
+            const uint32_t v0Value3 = vertical_size + 0x1f;
+            const uint32_t v0Value4 = static_cast<uint32_t>(static_cast<int32_t>(v0Value3) >> 5);
+            const uint32_t v0Value5 = v0Value4 << 1;
+            call.leave(v0, v0Value5);
+        }
+        goto storeHeight;
     }
-    // o_progressive_sequence;
-    {
-        const bool c = wide(progressive_sequence) != 0;
-        call.leave(v1, 0x4e0000);
-        if (c)
-            goto readHeight;
-    }
-    {
-        const uint32_t vertical_size = fieldAt<&GameData::vertical_size>(call.reg(v1) + 0x21e4);
-        const uint32_t v0Value3 = vertical_size + 0x1f;
-        const uint32_t v0Value4 = static_cast<uint32_t>(static_cast<int32_t>(v0Value3) >> 5);
-        const uint32_t v0Value5 = v0Value4 << 1;
-        call.leave(v0, v0Value5);
-    }
-    goto storeHeight;
-progressiveHeight:
     call.leave(v1, 0x4e0000);
 readHeight:
     // type: v1 GameData 0x2ab300
@@ -1007,14 +1010,14 @@ storeHeight:
         call.leave(s6, 0x4e0000);
         call.leave(s7, 0x4e0000);
     }
-    if (wide(a2Value) != wide(width))
-        goto resize;
-    // type: t3 SceMpeg
-    call.leave(v0, as<SceMpeg>(call.reg(t3))->height);
-    call.leave64(ra, as<_initSeqFrame>(call.sp())->savedRa);
-    if (call.reg64(v1) == call.reg64(v0))
-        goto sameSize;
-resize:
+    if (wide(a2Value) == wide(width))
+    {
+        // type: t3 SceMpeg
+        call.leave(v0, as<SceMpeg>(call.reg(t3))->height);
+        call.leave64(ra, as<_initSeqFrame>(call.sp())->savedRa);
+        if (call.reg64(v1) == call.reg64(v0))
+            goto sameSize;
+    }
     call.leave(s0, 0x180);
     // type: t3 SceMpeg
     as<SceMpeg>(call.reg(t3))->height = call.reg(v1);

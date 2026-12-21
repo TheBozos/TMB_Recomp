@@ -937,32 +937,34 @@ TMB_ROUTINE(0x1ecd70, "update__8resetcom", calls, none)
     {
         const bool c = wide(creator) != 2ull;
         call.leave(v0, 3);
-        if (c)
-            goto notMdr;
+        if (!c)
+        {
+            {
+                const uint32_t s2Value = self + 0x4000;
+                const uint32_t s1Value = self + 0x4040;
+                call.leave(a1, 0x4f3328u);
+                call.leave(s1, s1Value);
+                call.leave(s2, s2Value);
+            }
+            goto makePath;
+        }
     }
-    {
-        const uint32_t s2Value = self + 0x4000;
-        const uint32_t s1Value = self + 0x4040;
-        call.leave(a1, 0x4f3328u);
-        call.leave(s1, s1Value);
-        call.leave(s2, s2Value);
-    }
-    goto makePath;
 notMdr:
     {
         const bool c = call.reg64(v1) != call.reg64(v0);
         call.leave(v0, 4);
-        if (c)
-            goto notRst;
+        if (!c)
+        {
+            {
+                const uint32_t s2Value2 = self + 0x4000;
+                const uint32_t s1Value2 = self + 0x4040;
+                call.leave(a1, 0x4f3338u);
+                call.leave(s1, s1Value2);
+                call.leave(s2, s2Value2);
+            }
+            goto makePath;
+        }
     }
-    {
-        const uint32_t s2Value2 = self + 0x4000;
-        const uint32_t s1Value2 = self + 0x4040;
-        call.leave(a1, 0x4f3338u);
-        call.leave(s1, s1Value2);
-        call.leave(s2, s2Value2);
-    }
-    goto makePath;
 notRst:
     call.leave(s2, self + 0x4000);
     if (call.reg64(v1) != call.reg64(v0))
@@ -1172,10 +1174,11 @@ TMB_ROUTINE(0x1ecf00, "resetUpdate__Fv", calls, none)
         return;
     }
     call.leave(a0, sdata->resetPtr);
-    if (call.reg64(a0) == 0)
-        goto none;
-     call.jumpGuest(kUpdate);
-     return;
+    if (call.reg64(a0) != 0)
+    {
+         call.jumpGuest(kUpdate);
+         return;
+    }
 none:
     return;
 }
@@ -1208,14 +1211,15 @@ TMB_ROUTINE(0x1ecf20, "__tf8resetcom", calls, none)
     call.leave(v0, call.read<uint32_t>(sym::o__ti8resetcom));
     call.leave(s0, sym::o__ti8resetcom);
     as<Ctor4Frame>(call.sp())->savedRa = call.reg64(ra);
-    if (call.reg64(v0) != 0)
-        goto afterRttiuser;
+    if (call.reg64(v0) == 0)
     {
-        const uint64_t s0Value = call.reg64(s0);
-        call.leave64(a0, s0Value);
-        call.leave(a1, 0x4f33c0u);
+        {
+            const uint64_t s0Value = call.reg64(s0);
+            call.leave64(a0, s0Value);
+            call.leave(a1, 0x4f33c0u);
+        }
+        if (call.callGuest(8, kRttiuser, kAfterRttiuser)) return;
     }
-    if (call.callGuest(8, kRttiuser, kAfterRttiuser)) return;
 afterRttiuser:
     call.move(v0, s0);
     call.leave64(ra, as<Ctor4Frame>(call.sp())->savedRa);

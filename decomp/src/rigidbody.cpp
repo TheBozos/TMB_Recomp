@@ -1769,10 +1769,10 @@ afterMathfScaleVector3:
     f[0] = 0x40d00000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[22]));
     f[13] = f[24];
-    if (!bozo::fcond(ctx))
-        goto friction;
-    f[13] = f[25];
-friction:
+    if (bozo::fcond(ctx))
+    {
+        f[13] = f[25];
+    }
     f[20] = bozo::fadd(ctx, f[13], f[23]);
     call.leave(s1, call.sp() + offsetof(RigidBodyResolveCollision2Frame, rCrossTangent));
     f[21] = as<CorpseStrategy_s_corpsePool>(self)->corpses[0].invMass;

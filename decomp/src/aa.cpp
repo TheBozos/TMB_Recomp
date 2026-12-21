@@ -290,12 +290,13 @@ flushed:
     }
     tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), 0); // D2_QWC
     call.leave(v1, 0x140);
-    if (call.reg64(which) == 0)
-        goto packet1;
-    call.leave(v0, 0x500000);
-    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(view), call.reg(v1)));
-    call.leave(v0, 0x500000u - 0x1660);
-    goto send; // fb0Packet
+    if (call.reg64(which) != 0)
+    {
+        call.leave(v0, 0x500000);
+        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(view), call.reg(v1)));
+        call.leave(v0, 0x500000u - 0x1660);
+        goto send; // fb0Packet
+    }
 packet1:
     call.leave(v0, 0x500000);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(view), call.reg(v1)));

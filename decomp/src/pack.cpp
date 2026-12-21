@@ -236,37 +236,37 @@ TMB_ROUTINE(0x207968, "_id2type", calls, none)
     }
 nextEntry:
     call.leave(v0, call.reg64(t3) < call.reg64(a3));
-    if (call.reg64(a3) == call.reg64(t3))
-        goto checkMasked;
-    if (call.reg64(v0) != 0)
-        goto checkAllMask;
-    if (call.reg64(a3) == call.reg64(s7))
+    if (call.reg64(a3) != call.reg64(t3))
     {
+        if (call.reg64(v0) == 0)
+        {
+            if (call.reg64(a3) == call.reg64(s7))
+            {
+                // type: v1 StrmapEntry
+                call.leave64(t0, call.read<uint64_t>(call.reg(v1)));
+                goto checkVideo;
+            }
+            call.leave(t1, call.reg(t1) + 1);
+            goto next;
+        }
+        if (call.reg64(a3) != call.reg64(s6))
+        {
+            call.leave(t1, call.reg(t1) + 1);
+            goto next;
+        }
         // type: v1 StrmapEntry
-        call.leave64(t0, call.read<uint64_t>(call.reg(v1)));
-        goto checkVideo;
+        call.leave64(v0, call.read<uint64_t>(call.reg(v1)));
+        call.leave64(a3, call.reg64(a2) & call.reg64(s5));
+        if (call.reg64(a3) != call.reg64(v0))
+        {
+            call.leave(t1, call.reg(t1) + 1);
+            goto next;
+        }
+        as<IntCell>(call.reg(a0))->value = call.reg(t1);
+        call.leave(t2, 1);
+        as<IntCell>(call.reg(a1))->value = call.reg(t4);
+        goto stepFound;
     }
-    call.leave(t1, call.reg(t1) + 1);
-    goto next;
-checkAllMask:
-    if (call.reg64(a3) != call.reg64(s6))
-    {
-        call.leave(t1, call.reg(t1) + 1);
-        goto next;
-    }
-    // type: v1 StrmapEntry
-    call.leave64(v0, call.read<uint64_t>(call.reg(v1)));
-    call.leave64(a3, call.reg64(a2) & call.reg64(s5));
-    if (call.reg64(a3) != call.reg64(v0))
-    {
-        call.leave(t1, call.reg(t1) + 1);
-        goto next;
-    }
-    as<IntCell>(call.reg(a0))->value = call.reg(t1);
-    call.leave(t2, 1);
-    as<IntCell>(call.reg(a1))->value = call.reg(t4);
-    goto stepFound;
-checkMasked:
     // type: v1 StrmapEntry
     {
         t0Value = call.read<uint64_t>(call.reg(v1));
@@ -280,17 +280,17 @@ checkMasked:
         if (c)
             goto mpegStream;
     }
-    if (call.reg64(v0) != 0)
-        goto checkHighIds;
-    call.leave64(a3, call.reg64(a2) & call.reg64(s0));
-    if (call.reg64(t0) == call.reg64(s4))
-        goto privateStream;
-    call.leave64(a3, call.reg64(a2) & call.reg64(t3));
-    if (call.reg64(t0) == call.reg64(s3))
-        goto mpegStream;
-    call.leave(v0, 0);
-    goto compareMasked;
-checkHighIds:
+    if (call.reg64(v0) == 0)
+    {
+        call.leave64(a3, call.reg64(a2) & call.reg64(s0));
+        if (call.reg64(t0) == call.reg64(s4))
+            goto privateStream;
+        call.leave64(a3, call.reg64(a2) & call.reg64(t3));
+        if (call.reg64(t0) == call.reg64(s3))
+            goto mpegStream;
+        call.leave(v0, 0);
+        goto compareMasked;
+    }
     call.leave64(a3, call.reg64(a2) & call.reg64(t9));
     if (call.reg64(t0) == call.reg64(s2))
         goto mpegWidth;
@@ -320,19 +320,19 @@ checkVideo:
         v0Value5 = v0Value4 << 24;
         call.leave64(v0, v0Value5);
     }
-    if (call.reg64(t0) != v0Value5)
-        goto checkAudio;
-    call.leave64(a3, call.reg64(a2) & call.reg64(t8));
-    call.leave(v0, 0xf);
-    goto compareSub;
-checkAudio:
+    if (call.reg64(t0) == v0Value5)
+    {
+        call.leave64(a3, call.reg64(a2) & call.reg64(t8));
+        call.leave(v0, 0xf);
+        goto compareSub;
+    }
     call.leave64(a3, call.reg64(a2) & call.reg64(a3));
-    if (call.reg64(t0) != call.reg64(t7))
-        goto noSub;
-    call.leave64(a3, call.reg64(a2) & call.reg64(v0));
-    call.leave(v0, 0x1f);
-    goto compareSub;
-noSub:
+    if (call.reg64(t0) == call.reg64(t7))
+    {
+        call.leave64(a3, call.reg64(a2) & call.reg64(v0));
+        call.leave(v0, 0x1f);
+        goto compareSub;
+    }
     call.leave(v0, 0);
 compareSub:
     if (call.reg64(a3) != call.reg64(t0))
@@ -354,16 +354,16 @@ stepFound:
 next:
     call.leave(v0, call.reg64(t1) < 0xaull);
     call.leave(v1, call.reg(v1) + 0x10);
-    if (call.reg64(v0) == 0)
-        goto done;
-    if (call.reg64(t2) == 0)
+    if (call.reg64(v0) != 0)
     {
-        // type: v1 StrmapEntry
-        call.leave64(a3, call.read<uint64_t>(call.reg(v1) + 8));
-        if (call.checkpoint(32, kNextEntry)) return;
-        goto nextEntry;
+        if (call.reg64(t2) == 0)
+        {
+            // type: v1 StrmapEntry
+            call.leave64(a3, call.read<uint64_t>(call.reg(v1) + 8));
+            if (call.checkpoint(32, kNextEntry)) return;
+            goto nextEntry;
+        }
     }
-done:
     call.move(v0, t2);
     return finish();
 }
@@ -958,24 +958,26 @@ afterSysbitMarker6:
 checkEscr:
     call.leave(s0, 1);
     call.move(a0, s3);
-    if (call.reg64(v0) != 1ull)
-        goto afterSysbitGet20;
-    call.leave(a1, 0x30);
-    if (call.callGuest(8, kSysbitGet, kAfterSysbitGet20)) return;
+    if (call.reg64(v0) == 1ull)
+    {
+        call.leave(a1, 0x30);
+        if (call.callGuest(8, kSysbitGet, kAfterSysbitGet20)) return;
+    }
 afterSysbitGet20:
     call.leave(v0, 0x4e0000);
-    if (call.reg64(fp) == 0)
-        goto afterSysbitGet21;
+    if (call.reg64(fp) != 0)
     {
-        const uint64_t s3Value2 = call.reg64(s3);
-        const uint32_t v0Value28 = call.reg(v0) + 0x2080;
-        const uint32_t v0Value29 = call.reg(fp) + v0Value28;
-        const uint32_t eS_DSM_trick_mode_add_copy_CRC_39 = element<&GameData::eS_DSM_trick_mode_add_copy_CRC_39>(v0Value29);
-        call.leave(v0, v0Value29);
-        call.leave64(a0, s3Value2);
-        call.leave(a1, eS_DSM_trick_mode_add_copy_CRC_39);
+        {
+            const uint64_t s3Value2 = call.reg64(s3);
+            const uint32_t v0Value28 = call.reg(v0) + 0x2080;
+            const uint32_t v0Value29 = call.reg(fp) + v0Value28;
+            const uint32_t eS_DSM_trick_mode_add_copy_CRC_39 = element<&GameData::eS_DSM_trick_mode_add_copy_CRC_39>(v0Value29);
+            call.leave(v0, v0Value29);
+            call.leave64(a0, s3Value2);
+            call.leave(a1, eS_DSM_trick_mode_add_copy_CRC_39);
+        }
+        if (call.callGuest(8, kSysbitGet, kAfterSysbitGet21)) return;
     }
-    if (call.callGuest(8, kSysbitGet, kAfterSysbitGet21)) return;
 afterSysbitGet21:
     call.move(s2, s6);
     if (call.reg64(s5) != call.reg64(s0))
@@ -1033,16 +1035,18 @@ afterError:
     goto done;
 checkPstd:
     call.move(a0, s3);
-    if (call.reg64(s2) != call.reg64(s5))
-        goto afterSysbitGet31;
-    call.leave(a1, 0x10);
-    if (call.callGuest(8, kSysbitGet, kAfterSysbitGet31)) return;
+    if (call.reg64(s2) == call.reg64(s5))
+    {
+        call.leave(a1, 0x10);
+        if (call.callGuest(8, kSysbitGet, kAfterSysbitGet31)) return;
+    }
 afterSysbitGet31:
     call.move(a0, s3);
-    if (call.reg64(s7) != call.reg64(s5))
-        goto afterSysbitGet32;
-    call.leave(a1, 0x10);
-    if (call.callGuest(8, kSysbitGet, kAfterSysbitGet32)) return;
+    if (call.reg64(s7) == call.reg64(s5))
+    {
+        call.leave(a1, 0x10);
+        if (call.callGuest(8, kSysbitGet, kAfterSysbitGet32)) return;
+    }
 afterSysbitGet32:
     call.move(s2, s6);
     if (call.reg64(s1) != call.reg64(s5))
@@ -1154,50 +1158,51 @@ noHeader:
         v0Value37 = v0Value36 << 24;
         call.leave64(v0, v0Value37);
     }
-    if (call.reg64(a1) == v0Value37)
-        goto skipLength;
+    if (call.reg64(a1) != v0Value37)
     {
-        const uint64_t v0Value38 = 0 | 0xbf00ull;
-        v0Value39 = v0Value38 << 24;
-        call.leave64(v0, v0Value39);
+        {
+            const uint64_t v0Value38 = 0 | 0xbf00ull;
+            v0Value39 = v0Value38 << 24;
+            call.leave64(v0, v0Value39);
+        }
+        if (call.reg64(a0) == v0Value39)
+            goto checkPrivate2;
+        {
+            const uint64_t v0Value40 = 0 | 0xf000ull;
+            v0Value41 = v0Value40 << 24;
+            call.leave64(v0, v0Value41);
+        }
+        if (call.reg64(a0) == v0Value41)
+            goto skipLength;
+        {
+            const uint64_t v0Value42 = 0 | 0xf100ull;
+            v0Value43 = v0Value42 << 24;
+            call.leave64(v0, v0Value43);
+        }
+        if (call.reg64(a0) == v0Value43)
+            goto skipLength;
+        {
+            const uint64_t v0Value44 = 0 | 0xff00ull;
+            v0Value45 = v0Value44 << 24;
+            call.leave64(v0, v0Value45);
+        }
+        if (call.reg64(a0) == v0Value45)
+            goto skipLength;
+        {
+            const uint64_t v0Value46 = 0 | 0xf200ull;
+            v0Value47 = v0Value46 << 24;
+            call.leave64(v0, v0Value47);
+        }
+        if (call.reg64(a0) == v0Value47)
+            goto skipLength;
+        {
+            const uint64_t v0Value48 = 0 | 0xf800ull;
+            v0Value49 = v0Value48 << 24;
+            call.leave64(v0, v0Value49);
+        }
+        if (call.reg64(a0) != v0Value49)
+            goto checkPadding;
     }
-    if (call.reg64(a0) == v0Value39)
-        goto checkPrivate2;
-    {
-        const uint64_t v0Value40 = 0 | 0xf000ull;
-        v0Value41 = v0Value40 << 24;
-        call.leave64(v0, v0Value41);
-    }
-    if (call.reg64(a0) == v0Value41)
-        goto skipLength;
-    {
-        const uint64_t v0Value42 = 0 | 0xf100ull;
-        v0Value43 = v0Value42 << 24;
-        call.leave64(v0, v0Value43);
-    }
-    if (call.reg64(a0) == v0Value43)
-        goto skipLength;
-    {
-        const uint64_t v0Value44 = 0 | 0xff00ull;
-        v0Value45 = v0Value44 << 24;
-        call.leave64(v0, v0Value45);
-    }
-    if (call.reg64(a0) == v0Value45)
-        goto skipLength;
-    {
-        const uint64_t v0Value46 = 0 | 0xf200ull;
-        v0Value47 = v0Value46 << 24;
-        call.leave64(v0, v0Value47);
-    }
-    if (call.reg64(a0) == v0Value47)
-        goto skipLength;
-    {
-        const uint64_t v0Value48 = 0 | 0xf800ull;
-        v0Value49 = v0Value48 << 24;
-        call.leave64(v0, v0Value49);
-    }
-    if (call.reg64(a0) != v0Value49)
-        goto checkPadding;
 skipLength:
     {
         const uint64_t v0Value50 = 0 | 0xbf00ull;

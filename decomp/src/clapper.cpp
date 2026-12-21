@@ -174,14 +174,14 @@ TMB_ROUTINE(0x115240, "Init__8Clappers", calls, none)
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 1);
-        if (c)
-            goto checkLevel19;
+        if (!c)
+        {
+            if (call.reg64(v1) == call.reg64(v0))
+                goto level1;
+            as<Clappers>(self)->anim1[0].charInstance = 0;
+            goto noClapper;
+        }
     }
-    if (call.reg64(v1) == call.reg64(v0))
-        goto level1;
-    as<Clappers>(self)->anim1[0].charInstance = 0;
-    goto noClapper;
-checkLevel19:
     call.leave(v0, 0x13);
     if (call.reg64(v1) != 0x13ull)
     {
@@ -503,12 +503,12 @@ cameraDone:
 nextHit:
     call.leave(v0, element<&Clappers::hitSlots>(call.reg(a0)));
     call.leave(s1, call.reg(s1) - 0x1);
-    if (call.reg64(v0) == 0)
-        goto hitDone;
-    // type: v0 Vehicle
-    as<Vehicle>(call.reg(v0))->caughtInTrapByte = std::bit_cast<int8_t>(static_cast<uint8_t>(0));
-    element<&Clappers::hitSlots>(call.reg(a0)) = 0;
-hitDone:
+    if (call.reg64(v0) != 0)
+    {
+        // type: v0 Vehicle
+        as<Vehicle>(call.reg(v0))->caughtInTrapByte = std::bit_cast<int8_t>(static_cast<uint8_t>(0));
+        element<&Clappers::hitSlots>(call.reg(a0)) = 0;
+    }
     call.leave(a0, call.reg(a0) + 4);
     if (static_cast<int64_t>(call.reg64(s1)) >= 0)
     {
@@ -603,12 +603,12 @@ afterAnimationIsRunning3:
 releaseHit:
     call.leave(v0, call.read<uint32_t>(call.reg(a0)));
     call.leave(s1, call.reg(s1) - 0x1);
-    if (call.reg64(v0) == 0)
-        goto releaseDone;
-    // type: v0 Vehicle
-    as<Vehicle>(call.reg(v0))->caughtInTrapByte = std::bit_cast<int8_t>(static_cast<uint8_t>(0));
-    call.write<uint32_t>(call.reg(a0), 0);
-releaseDone:
+    if (call.reg64(v0) != 0)
+    {
+        // type: v0 Vehicle
+        as<Vehicle>(call.reg(v0))->caughtInTrapByte = std::bit_cast<int8_t>(static_cast<uint8_t>(0));
+        call.write<uint32_t>(call.reg(a0), 0);
+    }
     call.leave(a0, call.reg(a0) + 4);
     if (static_cast<int64_t>(call.reg64(s1)) >= 0)
     {
@@ -791,13 +791,13 @@ afterDpcmp3:
     {
         const bool c = call.reg64(s3) == call.reg64(v0);
         call.leave(v0, 5);
-        if (c)
-            goto firstHeld;
+        if (!c)
+        {
+            f[12] = f[21];
+            if (call.reg64(s3) != call.reg64(v0))
+                goto firstSlow;
+        }
     }
-    f[12] = f[21];
-    if (call.reg64(s3) != call.reg64(v0))
-        goto firstSlow;
-firstHeld:
     call.leave(v0, 1);
     as<Clappers>(clappersSaved)->side2Pressed = 1u;
     goto firstDone;
@@ -874,12 +874,12 @@ afterDpcmp6:
     {
         const bool c = call.reg64(s4) == call.reg64(v0);
         call.leave(v0, 5);
-        if (c)
-            goto otherHeld;
+        if (!c)
+        {
+            if (call.reg64(s4) != call.reg64(v0))
+                goto otherSlow;
+        }
     }
-    if (call.reg64(s4) != call.reg64(v0))
-        goto otherSlow;
-otherHeld:
     call.leave(v0, 1);
     as<Clappers>(clappersSaved)->side1Pressed = 1u;
     goto otherDone;
@@ -1069,16 +1069,17 @@ nextSlot:
         call.leave(v0, v0Value2);
         call.leave(v1, v1Value);
     }
-    if (wide(v1Value) == 0)
-        goto placed;
-    call.leave(v0, element<&Clappers::hitSlots>(call.reg(v0)));
-    if (call.reg64(v0) != call.reg64(s1))
+    if (wide(v1Value) != 0)
     {
-        call.leave(a0, call.reg(a0) + 1);
-        if (call.checkpoint(32, kNextSlot)) return;
-        goto nextSlot;
+        call.leave(v0, element<&Clappers::hitSlots>(call.reg(v0)));
+        if (call.reg64(v0) != call.reg64(s1))
+        {
+            call.leave(a0, call.reg(a0) + 1);
+            if (call.checkpoint(32, kNextSlot)) return;
+            goto nextSlot;
+        }
+        call.leave(a1, 1);
     }
-    call.leave(a1, 1);
 placed:
     if (call.reg64(a1) != 0)
     {
@@ -1163,9 +1164,10 @@ nextStun:
     call.leave(a1, 6);
     call.leave(s0, call.reg(s0) + 4);
     call.leave(s2, call.reg(s2) - 0x1);
-    if (call.reg64(v0) != call.reg64(s1))
-        goto afterVehicleStunCar;
-     if (call.callGuest(8, kVehicleStunCar, kAfterVehicleStunCar)) return;
+    if (call.reg64(v0) == call.reg64(s1))
+    {
+         if (call.callGuest(8, kVehicleStunCar, kAfterVehicleStunCar)) return;
+    }
 afterVehicleStunCar:
     if (static_cast<int64_t>(call.reg64(s2)) >= 0)
     {

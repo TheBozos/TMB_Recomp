@@ -220,32 +220,33 @@ afterIsInteractiveAVehicle1:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, as<InteractivesDispatchHitFrame>(call.sp())->hitterCarIndex);
-        if (c)
-            goto checkIndex;
+        if (!c)
+        {
+            call.leave(v1, 0x2d00);
+            call.leave(a1, sdata->game);
+            call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x2d00u));
+            {
+                const uint32_t vehicle2 = call.reg(a1) + call.reg(v0);
+                flags488Byte5 = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(vehicle2)->flags488Byte5));
+                call.leave(v0, 0x150000);
+                call.leave64(v1, flags488Byte5);
+            }
+            if (flags488Byte5 == 0)
+                goto checkIndex;
+            {
+                const uint64_t v0Value2 = call.reg64(v0) | 0x560ull;
+                const uint32_t v0Value3 = call.reg(a1) + static_cast<uint32_t>(v0Value2);
+                // type: v0Value3 TheGame 0x150560
+                const uint32_t hitInfoByWeapon = fieldAt<&TheGame::hitInfoByWeapon>(v0Value3 + 0x8);
+                v1Value = wide(hitInfoByWeapon) ^ 0x1ull;
+                call.leave(v0, v0Value3);
+                call.leave64(v1, v1Value);
+                call.leave(a0, 0x3e8);
+            }
+            if (v1Value == 0)
+                call.leave64(s2, 0x3e8ull);
+        }
     }
-    call.leave(v1, 0x2d00);
-    call.leave(a1, sdata->game);
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x2d00u));
-    {
-        const uint32_t vehicle2 = call.reg(a1) + call.reg(v0);
-        flags488Byte5 = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(vehicle2)->flags488Byte5));
-        call.leave(v0, 0x150000);
-        call.leave64(v1, flags488Byte5);
-    }
-    if (flags488Byte5 == 0)
-        goto checkIndex;
-    {
-        const uint64_t v0Value2 = call.reg64(v0) | 0x560ull;
-        const uint32_t v0Value3 = call.reg(a1) + static_cast<uint32_t>(v0Value2);
-        // type: v0Value3 TheGame 0x150560
-        const uint32_t hitInfoByWeapon = fieldAt<&TheGame::hitInfoByWeapon>(v0Value3 + 0x8);
-        v1Value = wide(hitInfoByWeapon) ^ 0x1ull;
-        call.leave(v0, v0Value3);
-        call.leave64(v1, v1Value);
-        call.leave(a0, 0x3e8);
-    }
-    if (v1Value == 0)
-        call.leave64(s2, 0x3e8ull);
 checkIndex:
     call.leave64(ra, as<InteractivesDispatchHitFrame>(call.sp())->savedRa);
     if (static_cast<int64_t>(call.reg64(s1)) <= 0)

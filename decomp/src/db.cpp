@@ -370,22 +370,22 @@ TMB_ROUTINE(0x11fa68, "dbProcInteractive__FP9_hierheadP8_fvectorPA3_f", calls, n
         call.leave64(s0, hierhead2);
         hierhead2Saved = call.reg(s0);
     }
-    if (wide(a2Value2) != 0)
-        goto idNotZero;
-    call.leave64(v1, call.reg64(a0) & 0x3full);
+    if (wide(a2Value2) == 0)
     {
-        const bool c = call.reg64(v1) != 0x1full;
-        call.leave(v0, 0xd);
-        if (c)
-            goto checkId13;
+        call.leave64(v1, call.reg64(a0) & 0x3full);
+        {
+            const bool c = call.reg64(v1) != 0x1full;
+            call.leave(v0, 0xd);
+            if (c)
+                goto checkId13;
+        }
+        call.move(a2, s0);
+        call.leave(a0, sdata->destructibles);
+        call.leave(a1, 0);
+        finish();
+        call.jumpGuest(kAddDestruct);
+        return;
     }
-    call.move(a2, s0);
-    call.leave(a0, sdata->destructibles);
-    call.leave(a1, 0);
-    finish();
-    call.jumpGuest(kAddDestruct);
-    return;
-idNotZero:
     call.leave(v0, 0xd);
 checkId13:
     {
@@ -408,15 +408,15 @@ checkId13:
         call.leave(a1, gameMode);
         call.leave(a3, level);
     }
-    if (wide(gameMode) == 1ull)
-        goto playerCar;
-    call.leave(v0, 4);
-    if (call.reg64(a1) != 4ull)
+    if (wide(gameMode) != 1ull)
     {
-        call.leave(v0, as<hierhead>(hierhead2Saved)->word);
-        goto keepNode;
+        call.leave(v0, 4);
+        if (call.reg64(a1) != 4ull)
+        {
+            call.leave(v0, as<hierhead>(hierhead2Saved)->word);
+            goto keepNode;
+        }
     }
-playerCar:
     call.leave(v0, 3);
     if (call.reg64(a3) != 0)
         goto checkThreePlayers;
@@ -628,12 +628,12 @@ checkId19:
     {
         const bool c = call.reg64(a2) != call.reg64(v0);
         call.leave(v0, 5);
-        if (c)
-            goto checkTd;
+        if (!c)
+        {
+            call.leave(v0, 0xffffffc0);
+            goto maskOpcode;
+        }
     }
-    call.leave(v0, 0xffffffc0);
-    goto maskOpcode;
-checkTd:
     call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
     if (call.reg64(a2) != call.reg64(v0))
         goto done;
@@ -944,23 +944,23 @@ check0x297c:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x297c);
-        if (c)
-            goto checkPrisonShip;
+        if (!c)
+        {
+            call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
+            if (call.reg64(a2) != call.reg64(v0))
+                goto done;
+            {
+                const uint32_t game4 = sdata->game;
+                const uint64_t v0Value25 = 0x1a0000ull | 0x8000ull;
+                const uint32_t v1Value6 = game4 + static_cast<uint32_t>(v0Value25);
+                // type: v1Value6 TheGame 0x1a8000
+                element<&TheGame::driveIn>(v1Value6 + 0x2ab0).switchNode = hierhead2Saved;
+                call.leave64(v0, v0Value25);
+                call.leave(v1, v1Value6);
+            }
+            goto done;
+        }
     }
-    call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
-    if (call.reg64(a2) != call.reg64(v0))
-        goto done;
-    {
-        const uint32_t game4 = sdata->game;
-        const uint64_t v0Value25 = 0x1a0000ull | 0x8000ull;
-        const uint32_t v1Value6 = game4 + static_cast<uint32_t>(v0Value25);
-        // type: v1Value6 TheGame 0x1a8000
-        element<&TheGame::driveIn>(v1Value6 + 0x2ab0).switchNode = hierhead2Saved;
-        call.leave64(v0, v0Value25);
-        call.leave(v1, v1Value6);
-    }
-    goto done;
-checkPrisonShip:
     call.leave(v0, 0x2a30);
     call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
     if (call.reg64(a2) != 0x2a30ull)

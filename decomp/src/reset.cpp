@@ -382,16 +382,17 @@ nextPlayer:
         call.leave(v1, v1Value);
         call.leave(a0, a0Value);
     }
-    if (wide(vehicle) == 0)
-        goto afterMathfCopyMatrixNotAligned;
-    f[0] = element<&ResetObj::playerPosition>(call.reg(s0) + 0x10);
-    call.move(a1, s1);
-    as<Vehicle>(call.reg(v0))->positionWord = f[0];
-    f[1] = element<&ResetObj::playerPosition>(call.reg(s0) + 0x14);
-    as<Vehicle>(call.reg(v0))->positionWord4 = f[1];
-    f[0] = element<&ResetObj::playerPosition>(call.reg(s0) + 0x18);
-    as<Vehicle>(call.reg(v0))->positionWord8 = f[0];
-    if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned)) return;
+    if (wide(vehicle) != 0)
+    {
+        f[0] = element<&ResetObj::playerPosition>(call.reg(s0) + 0x10);
+        call.move(a1, s1);
+        as<Vehicle>(call.reg(v0))->positionWord = f[0];
+        f[1] = element<&ResetObj::playerPosition>(call.reg(s0) + 0x14);
+        as<Vehicle>(call.reg(v0))->positionWord4 = f[1];
+        f[0] = element<&ResetObj::playerPosition>(call.reg(s0) + 0x18);
+        as<Vehicle>(call.reg(v0))->positionWord8 = f[0];
+        if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned)) return;
+    }
 afterMathfCopyMatrixNotAligned:
     {
         const uint32_t s2Value = call.reg(s2) + 1;
@@ -699,16 +700,17 @@ v10Player:
         call.leave(v1, v1Value);
         call.leave(a0, a0Value2);
     }
-    if (wide(vehicle) == 0)
-        goto afterMathfCopyMatrixNotAligned1;
-    f[0] = call.read<uint32_t>(call.reg(s1) + 0x10);
-    call.move(a1, s2);
-    as<Vehicle>(call.reg(v0))->positionWord = f[0];
-    f[1] = call.read<uint32_t>(call.reg(s1) + 0x14);
-    as<Vehicle>(call.reg(v0))->positionWord4 = f[1];
-    f[0] = call.read<uint32_t>(call.reg(s1) + 0x18);
-    as<Vehicle>(call.reg(v0))->positionWord8 = f[0];
-    if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned1)) return;
+    if (wide(vehicle) != 0)
+    {
+        f[0] = call.read<uint32_t>(call.reg(s1) + 0x10);
+        call.move(a1, s2);
+        as<Vehicle>(call.reg(v0))->positionWord = f[0];
+        f[1] = call.read<uint32_t>(call.reg(s1) + 0x14);
+        as<Vehicle>(call.reg(v0))->positionWord4 = f[1];
+        f[0] = call.read<uint32_t>(call.reg(s1) + 0x18);
+        as<Vehicle>(call.reg(v0))->positionWord8 = f[0];
+        if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned1)) return;
+    }
 afterMathfCopyMatrixNotAligned1:
     {
         const uint32_t s3Value = call.reg(s3) + 1;
@@ -854,16 +856,17 @@ v11Player:
         call.leave(v1, v1Value2);
         call.leave(a0, a0Value8);
     }
-    if (wide(vehicle2) == 0)
-        goto afterMathfCopyMatrixNotAligned2;
-    f[0] = call.read<uint32_t>(call.reg(s1) + 0x10);
-    call.move(a1, s2);
-    as<Vehicle>(call.reg(v0))->positionWord = f[0];
-    f[1] = call.read<uint32_t>(call.reg(s1) + 0x14);
-    as<Vehicle>(call.reg(v0))->positionWord4 = f[1];
-    f[0] = call.read<uint32_t>(call.reg(s1) + 0x18);
-    as<Vehicle>(call.reg(v0))->positionWord8 = f[0];
-    if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned2)) return;
+    if (wide(vehicle2) != 0)
+    {
+        f[0] = call.read<uint32_t>(call.reg(s1) + 0x10);
+        call.move(a1, s2);
+        as<Vehicle>(call.reg(v0))->positionWord = f[0];
+        f[1] = call.read<uint32_t>(call.reg(s1) + 0x14);
+        as<Vehicle>(call.reg(v0))->positionWord4 = f[1];
+        f[0] = call.read<uint32_t>(call.reg(s1) + 0x18);
+        as<Vehicle>(call.reg(v0))->positionWord8 = f[0];
+        if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned2)) return;
+    }
 afterMathfCopyMatrixNotAligned2:
     {
         const uint32_t s3Value2 = call.reg(s3) + 1;
@@ -1018,16 +1021,17 @@ v12Player:
         call.leave(v1, v1Value4);
         call.leave(a0, a0Value11);
     }
-    if (wide(vehicle3) == 0)
-        goto afterMathfCopyMatrixNotAligned3;
-    f[0] = call.read<uint32_t>(call.reg(s1) + 0x10);
-    call.move(a1, s2);
-    as<Vehicle>(call.reg(v0))->positionWord = f[0];
-    f[1] = call.read<uint32_t>(call.reg(s1) + 0x14);
-    as<Vehicle>(call.reg(v0))->positionWord4 = f[1];
-    f[0] = call.read<uint32_t>(call.reg(s1) + 0x18);
-    as<Vehicle>(call.reg(v0))->positionWord8 = f[0];
-    if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned3)) return;
+    if (wide(vehicle3) != 0)
+    {
+        f[0] = call.read<uint32_t>(call.reg(s1) + 0x10);
+        call.move(a1, s2);
+        as<Vehicle>(call.reg(v0))->positionWord = f[0];
+        f[1] = call.read<uint32_t>(call.reg(s1) + 0x14);
+        as<Vehicle>(call.reg(v0))->positionWord4 = f[1];
+        f[0] = call.read<uint32_t>(call.reg(s1) + 0x18);
+        as<Vehicle>(call.reg(v0))->positionWord8 = f[0];
+        if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned3)) return;
+    }
 afterMathfCopyMatrixNotAligned3:
     {
         const uint32_t s3Value3 = call.reg(s3) + 1;
@@ -1182,16 +1186,17 @@ v13Player:
         call.leave(v1, v1Value6);
         call.leave(a0, a0Value14);
     }
-    if (wide(vehicle4) == 0)
-        goto afterMathfCopyMatrixNotAligned4;
-    f[0] = call.read<uint32_t>(call.reg(s1) + 0x10);
-    call.move(a1, s2);
-    as<Vehicle>(call.reg(v0))->positionWord = f[0];
-    f[1] = call.read<uint32_t>(call.reg(s1) + 0x14);
-    as<Vehicle>(call.reg(v0))->positionWord4 = f[1];
-    f[0] = call.read<uint32_t>(call.reg(s1) + 0x18);
-    as<Vehicle>(call.reg(v0))->positionWord8 = f[0];
-    if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned4)) return;
+    if (wide(vehicle4) != 0)
+    {
+        f[0] = call.read<uint32_t>(call.reg(s1) + 0x10);
+        call.move(a1, s2);
+        as<Vehicle>(call.reg(v0))->positionWord = f[0];
+        f[1] = call.read<uint32_t>(call.reg(s1) + 0x14);
+        as<Vehicle>(call.reg(v0))->positionWord4 = f[1];
+        f[0] = call.read<uint32_t>(call.reg(s1) + 0x18);
+        as<Vehicle>(call.reg(v0))->positionWord8 = f[0];
+        if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned4)) return;
+    }
 afterMathfCopyMatrixNotAligned4:
     {
         const uint32_t s3Value4 = call.reg(s3) + 1;
@@ -1347,16 +1352,17 @@ v14Player:
         call.leave(v1, v1Value8);
         call.leave(a0, a0Value17);
     }
-    if (wide(vehicle5) == 0)
-        goto afterMathfCopyMatrixNotAligned5;
-    f[0] = call.read<uint32_t>(call.reg(s1) + 0x10);
-    call.move(a1, s2);
-    as<Vehicle>(call.reg(v0))->positionWord = f[0];
-    f[1] = call.read<uint32_t>(call.reg(s1) + 0x14);
-    as<Vehicle>(call.reg(v0))->positionWord4 = f[1];
-    f[0] = call.read<uint32_t>(call.reg(s1) + 0x18);
-    as<Vehicle>(call.reg(v0))->positionWord8 = f[0];
-    if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned5)) return;
+    if (wide(vehicle5) != 0)
+    {
+        f[0] = call.read<uint32_t>(call.reg(s1) + 0x10);
+        call.move(a1, s2);
+        as<Vehicle>(call.reg(v0))->positionWord = f[0];
+        f[1] = call.read<uint32_t>(call.reg(s1) + 0x14);
+        as<Vehicle>(call.reg(v0))->positionWord4 = f[1];
+        f[0] = call.read<uint32_t>(call.reg(s1) + 0x18);
+        as<Vehicle>(call.reg(v0))->positionWord8 = f[0];
+        if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned5)) return;
+    }
 afterMathfCopyMatrixNotAligned5:
     {
         const uint32_t s3Value5 = call.reg(s3) + 1;

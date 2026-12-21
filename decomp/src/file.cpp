@@ -884,14 +884,12 @@ found:
         call.leave(v1, cdFileSize);
         call.leave(s4, 0x80000);
     }
-    if (wide(v0Value2) != 0)
-        goto sized;
+    if (wide(v0Value2) == 0)
     {
         const uint32_t v0Value3 = call.reg(s0) << 19;
         const uint32_t s4Value = call.reg(v1) - v0Value3;
         call.leave(s4, s4Value);
     }
-sized:
     {
         const uint32_t cdFileLsn = as<FileReadsFrame>(call.sp())->cdFileLsn;
         const uint32_t v0Value4 = call.reg(s0) << 8;
@@ -1461,28 +1459,29 @@ entryMade:
         call.leave64(a0, extent);
         call.leave(a1, flags);
     }
-    if (wide(flags) != 2ull)
-        goto copyName;
-    call.leave(v0, as<FileMakeDirTreeFrame>(call.sp())->childAdded);
-    call.leave(v1, as<FileMakeDirTreeFrame>(call.sp())->queuedCount);
-    if (call.reg64(v0) == 0)
-        goto copyName;
+    if (wide(flags) == 2ull)
     {
-        const uint32_t v0Value22 = call.reg(v1) << 4;
-        const uint32_t a0Value8 = call.sp() + v0Value22;
-        const uint64_t v1Value8 = call.reg64(s4) + 0x7ffull;
-        call.write<uint64_t>(a0Value8, call.reg64(s6));
-        const uint64_t v1Value9 = v1Value8 >> 11;
-        const uint32_t queuedCount3 = as<FileMakeDirTreeFrame>(call.sp())->queuedCount;
-        const uint32_t queuedCount4 = queuedCount3 + 1;
-        as<FileMakeDirTreeFrame>(call.sp())->queuedCount = queuedCount4;
-        const uint32_t nextQueueSlot = as<FileMakeDirTreeFrame>(call.sp())->nextQueueSlot;
-        call.write<uint64_t>(nextQueueSlot, v1Value9);
-        const uint32_t nextQueueSlot2 = as<FileMakeDirTreeFrame>(call.sp())->nextQueueSlot;
-        as<FileMakeDirTreeFrame>(call.sp())->childAdded = 0;
-        const uint32_t nextQueueSlot4 = nextQueueSlot2 + 0x10;
-        as<FileMakeDirTreeFrame>(call.sp())->nextQueueSlot = nextQueueSlot4;
-        call.leave(a0, a0Value8);
+        call.leave(v0, as<FileMakeDirTreeFrame>(call.sp())->childAdded);
+        call.leave(v1, as<FileMakeDirTreeFrame>(call.sp())->queuedCount);
+        if (call.reg64(v0) == 0)
+            goto copyName;
+        {
+            const uint32_t v0Value22 = call.reg(v1) << 4;
+            const uint32_t a0Value8 = call.sp() + v0Value22;
+            const uint64_t v1Value8 = call.reg64(s4) + 0x7ffull;
+            call.write<uint64_t>(a0Value8, call.reg64(s6));
+            const uint64_t v1Value9 = v1Value8 >> 11;
+            const uint32_t queuedCount3 = as<FileMakeDirTreeFrame>(call.sp())->queuedCount;
+            const uint32_t queuedCount4 = queuedCount3 + 1;
+            as<FileMakeDirTreeFrame>(call.sp())->queuedCount = queuedCount4;
+            const uint32_t nextQueueSlot = as<FileMakeDirTreeFrame>(call.sp())->nextQueueSlot;
+            call.write<uint64_t>(nextQueueSlot, v1Value9);
+            const uint32_t nextQueueSlot2 = as<FileMakeDirTreeFrame>(call.sp())->nextQueueSlot;
+            as<FileMakeDirTreeFrame>(call.sp())->childAdded = 0;
+            const uint32_t nextQueueSlot4 = nextQueueSlot2 + 0x10;
+            as<FileMakeDirTreeFrame>(call.sp())->nextQueueSlot = nextQueueSlot4;
+            call.leave(a0, a0Value8);
+        }
     }
 copyName:
     {
@@ -2167,8 +2166,7 @@ TMB_ROUTINE(0x1c28a0, "fileAddNgpFile__FPci", leaf, none)
         call.leave(a2, sym::fileStatus.address);
         call.leave(a3, (sym::fileStatus.address + 0x3c));
     }
-    if (a0Value3 == 0)
-        goto done;
+    if (a0Value3 != 0)
     {
         const uint32_t v0Value3 = call.reg(v0) - call.reg(a0);
         const uint32_t v0Value4 = v0Value3 << 24;
@@ -2224,8 +2222,7 @@ TMB_ROUTINE(0x1c2b18, "fileOnlyNgpFile__FPci", leaf, none)
         call.leave64(a1, a1Value);
         call.leave(a2, sym::fileStatus.address);
     }
-    if (a1Value == 0)
-        goto done;
+    if (a1Value != 0)
     {
         const uint32_t v0Value = 0x80u - call.reg(a1);
         const uint32_t v0Value2 = v0Value << 24;
@@ -2293,8 +2290,7 @@ TMB_ROUTINE(0x1c2940, "fileAddTexFile__FPci", leaf, none)
         call.leave(a1, offset2);
         call.leave(a2, sym::fileStatus.address);
     }
-    if (a0Value3 == 0)
-        goto done;
+    if (a0Value3 != 0)
     {
         const uint32_t v0Value3 = call.reg(v0) - call.reg(a0);
         const uint32_t v0Value4 = v0Value3 << 24;
@@ -2351,8 +2347,7 @@ TMB_ROUTINE(0x1c2b60, "fileOnlyTexFile__FPci", leaf, none)
         call.leave64(a2, a2Value);
         call.leave(a3, sym::fileStatus.address);
     }
-    if (a2Value == 0)
-        goto done;
+    if (a2Value != 0)
     {
         const uint32_t v0Value = 0x80u - call.reg(a2);
         const uint32_t v0Value2 = v0Value << 24;
@@ -2421,8 +2416,7 @@ TMB_ROUTINE(0x1c29d8, "fileAddResFile__FPci", leaf, none)
         call.leave(a2, sym::fileStatus.address);
         call.leave(a3, (sym::fileStatus.address + 0x78));
     }
-    if (a0Value3 == 0)
-        goto done;
+    if (a0Value3 != 0)
     {
         const uint32_t v0Value3 = call.reg(v0) - call.reg(a0);
         const uint32_t v0Value4 = v0Value3 << 24;
@@ -2478,8 +2472,7 @@ TMB_ROUTINE(0x1c2ba8, "fileOnlyResFile__FPci", leaf, none)
         call.leave64(a1, a1Value);
         call.leave(a2, sym::fileStatus.address);
     }
-    if (a1Value == 0)
-        goto done;
+    if (a1Value != 0)
     {
         const uint32_t v0Value = 0x80u - call.reg(a1);
         const uint32_t v0Value2 = v0Value << 24;
@@ -2730,10 +2723,11 @@ TMB_ROUTINE(0x1c3420, "filePrintCdFiles__FP13_cdFileSystemi", calls, none)
     as<FilePrintCdFilesFrame>(call.sp())->savedS2 = call.reg64(s2);
     as<FilePrintCdFilesFrame>(call.sp())->savedS1 = call.reg64(s1);
     as<FilePrintCdFilesFrame>(call.sp())->savedS0 = call.reg64(s0);
-    if (call.reg64(dir) != 0)
-        goto haveDir;
-    call.leave(v0, 0x490000);
-    call.leave(dir, 0x490000u + 0x6c00); // cdFileSystemToc
+    if (call.reg64(dir) == 0)
+    {
+        call.leave(v0, 0x490000);
+        call.leave(dir, 0x490000u + 0x6c00); // cdFileSystemToc
+    }
 haveDir:
     if (call.reg64(depth) != 0)
     {

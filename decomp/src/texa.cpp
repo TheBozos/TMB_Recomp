@@ -129,14 +129,15 @@ TMB_ROUTINE(0x1fb9f0, "texmActivateTextureAsm", calls, none)
         call.leave(t6, 0x2c00000);
         call.leave(t8, useCounter);
     }
-    if (0x1b00000ull == t4Value)
-        goto skip;
-    call.leave(t7, 0x2400000);
-    if (call.reg64(t6) == call.reg64(t4))
-        goto skip;
-    call.leave(t1, call.reg(a0) << 4);
-    if (call.reg64(t7) != call.reg64(t4))
-        goto activate;
+    if (0x1b00000ull != t4Value)
+    {
+        call.leave(t7, 0x2400000);
+        if (call.reg64(t6) == call.reg64(t4))
+            goto skip;
+        call.leave(t1, call.reg(a0) << 4);
+        if (call.reg64(t7) != call.reg64(t4))
+            goto activate;
+    }
 skip:
     {
         const uint32_t target = call.reg(ra);
@@ -240,8 +241,7 @@ activate:
     goto markUsed;
 residentMarked:
     as<Tex0Qword>(call.reg(a1))->basePointer = call.reg(v1);
-    if (call.reg64(t4) != 0)
-        goto mipsResident;
+    if (call.reg64(t4) == 0)
     {
         const uint32_t target = call.reg(t9);
         // type: s0 HierScratchpad
@@ -517,18 +517,20 @@ slotSearch:
         call.leave(s2, s2Value);
         call.leave(s3, s3Value);
     }
-    if (wide(lastUse) != 0)
-        goto slotUsed;
-    call.leave(t2, call.reg(t8) + 0);
-    goto slotFound;
+    if (wide(lastUse) == 0)
+    {
+        call.leave(t2, call.reg(t8) + 0);
+        goto slotFound;
+    }
 slotUsed:
     call.leave(v1, static_cast<int64_t>(call.reg64(a3)) < static_cast<int64_t>(call.reg64(s2)));
     call.leave(t9, call.reg(t9) + 8);
     call.leave(t8, call.reg(t8) + 1);
-    if (call.reg64(v1) == 0)
-        goto slotNext;
-    call.leave(t2, call.reg(t8) - 0x1);
-    call.leave(a3, call.reg(s2) + 0);
+    if (call.reg64(v1) != 0)
+    {
+        call.leave(t2, call.reg(t8) - 0x1);
+        call.leave(a3, call.reg(s2) + 0);
+    }
 slotNext:
     if (static_cast<int64_t>(call.reg64(s3)) > 0) { if (call.checkpoint(32, kSlotSearch)) { return; } goto slotSearch; }
 slotFound:
@@ -546,8 +548,7 @@ slotFound:
         call.leave(s3, texBinE);
         call.leave(t8, savedT8);
     }
-    if (textureId == 0)
-        goto slotFreed;
+    if (textureId != 0)
     {
         const uint32_t a3Value2 = call.reg(a3) << 4;
         const uint32_t texInfo = a3Value2 + sym::texInfo.address;

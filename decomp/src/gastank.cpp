@@ -93,11 +93,11 @@ TMB_ROUTINE(0x135a00, "InitGasTankAfter__7GasTanki", calls, none)
         f[20] = 0;
         as<GasTank>(static_cast<uint32_t>(gasTank))->falling = 0;
         as<GasTank>(static_cast<uint32_t>(gasTank))->dead = 0;
-        f[12] = f[20];
+        f[12] = 0u;
         as<GasTank>(static_cast<uint32_t>(gasTank))->landed = 0;
-        f[13] = f[20];
+        f[13] = 0u;
         as<GasTank>(static_cast<uint32_t>(gasTank))->which = static_cast<uint32_t>(which);
-        f[14] = f[20];
+        f[14] = 0u;
         as<GasTank>(static_cast<uint32_t>(gasTank))->hitPoints = 0xau;
         call.leave(v0, 0xa);
         call.leave(a0, a0Value2);
@@ -474,15 +474,24 @@ TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
             call.leave64(ra, as<GasTankUpdateGasTankFrame>(call.sp())->savedRa);
             goto restoreS3;
         }
-        f[0] = call.read<uint32_t>(0x4f7f68); // 0.025f
-        f[2] = call.read<uint32_t>(0x4f7f6c); // 2.199f
-        f[1] = bozo::fsub(ctx, f[1], f[0]);
-        f[12] = std::bit_cast<uint32_t>(as<FVector>(gasTankSaved + 0x20)->x);
-        f[13] = call.read<uint32_t>(0x4f7f70); // -0.0349939f
-        f[14] = call.read<uint32_t>(0x4f7f74); // 0.01f
-        f[15] = call.read<uint32_t>(0x4f7f78); // 0.001f
-        as<GasTank>(gasTankSaved)->forwardSpeed = f[2];
-        as<GasTank>(gasTankSaved)->verticalSpeed = f[1];
+        {
+            const uint32_t c0_025 = call.read<uint32_t>(0x4f7f68); // 0.025f
+            const uint32_t c2_199 = call.read<uint32_t>(0x4f7f6c); // 2.199f
+            const uint32_t difference = bozo::fsub(ctx, f[1], c0_025);
+            const uint32_t f12Value = std::bit_cast<uint32_t>(as<FVector>(gasTankSaved + 0x20)->x);
+            const uint32_t cminus0_0349939 = call.read<uint32_t>(0x4f7f70); // -0.0349939f
+            const uint32_t c0_01 = call.read<uint32_t>(0x4f7f74); // 0.01f
+            const uint32_t c0_001 = call.read<uint32_t>(0x4f7f78); // 0.001f
+            as<GasTank>(gasTankSaved)->forwardSpeed = c2_199;
+            as<GasTank>(gasTankSaved)->verticalSpeed = difference;
+            f[0] = c0_025;
+            f[1] = difference;
+            f[2] = c2_199;
+            f[12] = f12Value;
+            f[13] = cminus0_0349939;
+            f[14] = c0_01;
+            f[15] = c0_001;
+        }
         if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn)) return;
     afterSmoothEasyIn:
         call.leave(s2, call.sp() + offsetof(GasTankUpdateGasTankFrame, workX));
@@ -537,7 +546,7 @@ TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
                 const uint32_t a1Value2 = cs8 + 0x10;
                 as<FVector>(cs8 + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
                 const uint64_t s2Value2 = call.reg64(s2);
-                as<GasTank>(gasTankSaved)->verticalSpeed = f[0];
+                as<GasTank>(gasTankSaved)->verticalSpeed = 0x3f400000u;
                 call.leave(at, 0x3f400000);
                 call.leave64(a0, s2Value2);
                 call.leave(a1, a1Value2);
@@ -547,11 +556,17 @@ TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
             {
                 f[0] = as<GasTankUpdateGasTankFrame>(call.sp())->workZ;
                 const uint64_t s2Value3 = call.reg64(s2);
-                f[1] = 0x42600000u;
-                f[12] = 0x40a00000u;
-                f[0] = bozo::fsub(ctx, f[0], f[1]);
-                f[13] = 0;
-                as<GasTankUpdateGasTankFrame>(call.sp())->workZ = f[0];
+                {
+                    const uint32_t c56 = 0x42600000u;
+                    const uint32_t c5 = 0x40a00000u;
+                    const uint32_t difference2 = bozo::fsub(ctx, f[0], c56);
+                    const uint32_t zero2 = 0;
+                    as<GasTankUpdateGasTankFrame>(call.sp())->workZ = difference2;
+                    f[0] = difference2;
+                    f[1] = c56;
+                    f[12] = c5;
+                    f[13] = zero2;
+                }
                 call.leave(at, 0x40a00000);
                 call.leave64(a0, s2Value3);
                 call.leave(a1, 5);
@@ -578,7 +593,7 @@ TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
     afterMathfManhatDist2D:
         call.leave(at, 0x41a00000); // 20.0f
         f[1] = 0x41a00000u;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0x41a00000u));
         call.leave(v0, 1);
         if (!bozo::fcond(ctx))
             goto done;
@@ -707,9 +722,12 @@ TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
                 f[13] = f[22];
                 const uint32_t v0Value = which3 << 4;
                 const uint32_t v0Value2 = call.reg(s1) + v0Value;
-                f[1] = call.read<uint32_t>(v0Value2);
-                f[1] = bozo::fadd(ctx, f[1], f[0]);
-                as<GasTankUpdateGasTankFrame>(call.sp())->workX = f[1];
+                {
+                    const uint32_t f1Value = call.read<uint32_t>(v0Value2);
+                    const uint32_t sum = bozo::fadd(ctx, f1Value, f[0]);
+                    as<GasTankUpdateGasTankFrame>(call.sp())->workX = sum;
+                    f[1] = sum;
+                }
                 call.leave(v0, v0Value2);
                 call.leave(s3, s3Value);
             }
@@ -721,9 +739,12 @@ TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
                 f[13] = 0x42480000u;
                 const uint32_t v0Value3 = which4 << 4;
                 const uint32_t v0Value4 = call.reg(s1) + v0Value3;
-                f[1] = call.read<uint32_t>(v0Value4 + 4);
-                f[1] = bozo::fadd(ctx, f[1], f[0]);
-                as<GasTankUpdateGasTankFrame>(call.sp())->workY = f[1];
+                {
+                    const uint32_t f1Value2 = call.read<uint32_t>(v0Value4 + 4);
+                    const uint32_t sum2 = bozo::fadd(ctx, f1Value2, f[0]);
+                    as<GasTankUpdateGasTankFrame>(call.sp())->workY = sum2;
+                    f[1] = sum2;
+                }
                 call.leave(at, 0x42480000);
                 call.leave(v0, v0Value4);
             }
@@ -735,9 +756,12 @@ TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
                 const uint32_t v0Value5 = which5 << 4;
                 f[13] = 0x41f00000u;
                 const uint32_t v0Value6 = call.reg(s1) + v0Value5;
-                f[1] = call.read<uint32_t>(v0Value6 + 8);
-                f[1] = bozo::fadd(ctx, f[1], f[0]);
-                as<GasTankUpdateGasTankFrame>(call.sp())->workZ = f[1];
+                {
+                    const uint32_t f1Value3 = call.read<uint32_t>(v0Value6 + 8);
+                    const uint32_t sum3 = bozo::fadd(ctx, f1Value3, f[0]);
+                    as<GasTankUpdateGasTankFrame>(call.sp())->workZ = sum3;
+                    f[1] = sum3;
+                }
                 call.leave(at, 0x41f00000);
                 call.leave(v0, v0Value6);
             }
@@ -923,7 +947,7 @@ afterAnimationGetHandle2:
 afterAnimationGetCurrentPercent:
     call.leave(at, 0x3f400000); // 0.75f
     f[1] = 0x3f400000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(0x3f400000u, f[0]));
     game = sdata->game;
     call.leave(v0, game);
     if (bozo::fcond(ctx))
@@ -965,9 +989,12 @@ afterAnimationGetCurrentPercent:
                 f[13] = f[20];
                 const uint32_t v1Value = which2 << 4;
                 const uint32_t v0Value = call.sp() + v1Value;
-                f[1] = call.read<uint32_t>(v0Value);
-                f[1] = bozo::fadd(ctx, f[1], f[0]);
-                as<GasTankUpdateFallingFrame>(call.sp())->workX = f[1];
+                {
+                    const uint32_t f1Value = call.read<uint32_t>(v0Value);
+                    const uint32_t sum = bozo::fadd(ctx, f1Value, f[0]);
+                    as<GasTankUpdateFallingFrame>(call.sp())->workX = sum;
+                    f[1] = sum;
+                }
                 call.leave(v0, v0Value);
                 call.leave(v1, v1Value);
                 call.leave(s0, s0Value);
@@ -980,9 +1007,12 @@ afterAnimationGetCurrentPercent:
                 const uint32_t v1Value2 = which3 << 4;
                 f[13] = 0x41a00000u;
                 const uint32_t v0Value2 = call.sp() + v1Value2;
-                f[1] = call.read<uint32_t>(v0Value2 + 4);
-                f[1] = bozo::fadd(ctx, f[1], f[0]);
-                as<GasTankUpdateFallingFrame>(call.sp())->workY = f[1];
+                {
+                    const uint32_t f1Value2 = call.read<uint32_t>(v0Value2 + 4);
+                    const uint32_t sum2 = bozo::fadd(ctx, f1Value2, f[0]);
+                    as<GasTankUpdateFallingFrame>(call.sp())->workY = sum2;
+                    f[1] = sum2;
+                }
                 call.leave(at, 0x41a00000);
                 call.leave(v0, v0Value2);
                 call.leave(v1, v1Value2);
@@ -995,9 +1025,12 @@ afterAnimationGetCurrentPercent:
                 const uint32_t v1Value3 = which4 << 4;
                 f[13] = 0x42480000u;
                 const uint32_t v0Value3 = call.sp() + v1Value3;
-                f[1] = call.read<uint32_t>(v0Value3 + 8);
-                f[1] = bozo::fadd(ctx, f[1], f[0]);
-                as<GasTankUpdateFallingFrame>(call.sp())->workZ = f[1];
+                {
+                    const uint32_t f1Value3 = call.read<uint32_t>(v0Value3 + 8);
+                    const uint32_t sum3 = bozo::fadd(ctx, f1Value3, f[0]);
+                    as<GasTankUpdateFallingFrame>(call.sp())->workZ = sum3;
+                    f[1] = sum3;
+                }
                 call.leave(at, 0x42480000);
                 call.leave(v0, v0Value3);
                 call.leave(v1, v1Value3);
@@ -1033,7 +1066,7 @@ afterAnimationGetCurrentPercent:
             f[13] = call.read<uint32_t>(0x4f7f84); // 6.28f
             call.leave(at, 0x41200000); // 10.0f
             f[22] = 0x41200000u;
-            f[12] = f[20];
+            f[12] = 0u;
             if (call.callGuest(8, kMathfRandf, kAfterMathfRandf5)) return;
         afterMathfRandf5:
             {
@@ -1084,9 +1117,12 @@ afterAnimationGetCurrentPercent:
                 f[13] = f[21];
                 const uint32_t v0Value4 = which6 << 4;
                 const uint32_t v1Value4 = call.sp() + v0Value4;
-                f[1] = call.read<uint32_t>(v1Value4 + 8);
-                f[1] = bozo::fadd(ctx, f[1], f[0]);
-                as<GasTankUpdateFallingFrame>(call.sp())->workZ = f[1];
+                {
+                    const uint32_t f1Value4 = call.read<uint32_t>(v1Value4 + 8);
+                    const uint32_t sum4 = bozo::fadd(ctx, f1Value4, f[0]);
+                    as<GasTankUpdateFallingFrame>(call.sp())->workZ = sum4;
+                    f[1] = sum4;
+                }
                 call.leave(v0, v0Value4);
                 call.leave(v1, v1Value4);
             }
@@ -1122,7 +1158,7 @@ afterAnimationGetCurrentPercent:
         f[13] = call.read<uint32_t>(0x4f7f88); // 6.28f
         call.leave(at, 0x42480000); // 50.0f
         f[21] = 0x42480000u;
-        f[12] = f[20];
+        f[12] = 0u;
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf9)) return;
     afterMathfRandf9:
         call.leave(s0, call.sp() + offsetof(GasTankUpdateFallingFrame, headingMatrix));
@@ -1168,9 +1204,12 @@ afterAnimationGetCurrentPercent:
             f[12] = 0x41f00000u;
             const uint32_t v0Value5 = which8 << 4;
             const uint32_t v1Value5 = call.sp() + v0Value5;
-            f[1] = call.read<uint32_t>(v1Value5 + 8);
-            f[1] = bozo::fadd(ctx, f[1], f[0]);
-            as<GasTankUpdateFallingFrame>(call.sp())->workZ = f[1];
+            {
+                const uint32_t f1Value5 = call.read<uint32_t>(v1Value5 + 8);
+                const uint32_t sum5 = bozo::fadd(ctx, f1Value5, f[0]);
+                as<GasTankUpdateFallingFrame>(call.sp())->workZ = sum5;
+                f[1] = sum5;
+            }
             call.leave(at, 0x41f00000);
             call.leave(v0, v0Value5);
             call.leave(v1, v1Value5);
@@ -1252,13 +1291,13 @@ TMB_ROUTINE(0x136378, "TakeHit__7GasTankP8_fvectorii", calls, none)
             f[21] = 0x41200000u;
             f[20] = 0;
             const uint32_t cs = as<GasTank>(self)->cs;
-            f[12] = f[21];
+            f[12] = 0x41200000u;
             f[0] = 0x3fc00000u;
-            f[13] = f[20];
+            f[13] = 0u;
             as<GasTank>(self)->landed = 0;
             as<GasTank>(self)->falling = 1u;
             const uint32_t a0Value2 = cs + 0x10;
-            as<GasTank>(self)->verticalSpeed = f[0];
+            as<GasTank>(self)->verticalSpeed = 0x3fc00000u;
             call.leave(at, 0x3fc00000);
             call.leave(v0, 1);
             call.leave(a0, a0Value2);

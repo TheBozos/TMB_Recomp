@@ -659,29 +659,44 @@ afterMathfRand1:
             f[13] = f[21];
             if (call.callGuest(8, kMathfRandf, kAfterMathfRandf1)) return;
         afterMathfRandf1:
-            f[1] = call.read<uint32_t>(call.reg(s0));
-            f[12] = f[22];
-            f[13] = f[21];
-            f[1] = bozo::fadd(ctx, f[1], f[0]);
-            as<RoofTopUpdateFrame>(call.sp())->flameX = f[1];
+            {
+                const uint32_t f1Value = call.read<uint32_t>(call.reg(s0));
+                const uint32_t f12Value = f[22];
+                const uint32_t f13Value = f[21];
+                const uint32_t sum = bozo::fadd(ctx, f1Value, f[0]);
+                as<RoofTopUpdateFrame>(call.sp())->flameX = sum;
+                f[1] = sum;
+                f[12] = f12Value;
+                f[13] = f13Value;
+            }
             if (call.callGuest(8, kMathfRandf, kAfterMathfRandf2)) return;
         afterMathfRandf2:
             {
-                f[1] = call.read<uint32_t>(call.reg(s0) + 4);
-                f[12] = 0xc1a00000u;
-                f[1] = bozo::fadd(ctx, f[1], f[0]);
-                f[13] = 0x40a00000u;
-                as<RoofTopUpdateFrame>(call.sp())->flameY = f[1];
+                {
+                    const uint32_t f1Value2 = call.read<uint32_t>(call.reg(s0) + 4);
+                    const uint32_t cminus20 = 0xc1a00000u;
+                    const uint32_t sum2 = bozo::fadd(ctx, f1Value2, f[0]);
+                    const uint32_t c5 = 0x40a00000u;
+                    as<RoofTopUpdateFrame>(call.sp())->flameY = sum2;
+                    f[1] = sum2;
+                    f[12] = cminus20;
+                    f[13] = c5;
+                }
                 call.leave(at, 0x40a00000);
             }
             if (call.callGuest(8, kMathfRandf, kAfterMathfRandf3)) return;
         afterMathfRandf3:
             {
-                f[1] = call.read<uint32_t>(call.reg(s0) + 8);
-                f[12] = 0x40400000u;
-                f[1] = bozo::fadd(ctx, f[1], f[0]);
-                f[13] = 0x40c00000u;
-                as<RoofTopUpdateFrame>(call.sp())->flameZ = f[1];
+                {
+                    const uint32_t f1Value3 = call.read<uint32_t>(call.reg(s0) + 8);
+                    const uint32_t c3 = 0x40400000u;
+                    const uint32_t sum3 = bozo::fadd(ctx, f1Value3, f[0]);
+                    const uint32_t c6 = 0x40c00000u;
+                    as<RoofTopUpdateFrame>(call.sp())->flameZ = sum3;
+                    f[1] = sum3;
+                    f[12] = c3;
+                    f[13] = c6;
+                }
                 call.leave(at, 0x40c00000);
             }
             if (call.callGuest(8, kMathfRandf, kAfterMathfRandf4)) return;
@@ -733,29 +748,44 @@ afterMathfRand1:
         f[13] = f[21];
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf6)) return;
     afterMathfRandf6:
-        f[1] = call.read<uint32_t>(call.reg(s0));
-        f[12] = f[22];
-        f[13] = f[21];
-        f[1] = bozo::fadd(ctx, f[1], f[0]);
-        as<RoofTopUpdateFrame>(call.sp())->flameX = f[1];
+        {
+            const uint32_t f1Value4 = call.read<uint32_t>(call.reg(s0));
+            const uint32_t f12Value2 = f[22];
+            const uint32_t f13Value2 = f[21];
+            const uint32_t sum4 = bozo::fadd(ctx, f1Value4, f[0]);
+            as<RoofTopUpdateFrame>(call.sp())->flameX = sum4;
+            f[1] = sum4;
+            f[12] = f12Value2;
+            f[13] = f13Value2;
+        }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf7)) return;
     afterMathfRandf7:
         {
-            f[1] = call.read<uint32_t>(call.reg(s0) + 4);
-            f[12] = 0xc1a00000u;
-            f[1] = bozo::fadd(ctx, f[1], f[0]);
-            f[13] = 0x40a00000u;
-            as<RoofTopUpdateFrame>(call.sp())->flameY = f[1];
+            {
+                const uint32_t f1Value5 = call.read<uint32_t>(call.reg(s0) + 4);
+                const uint32_t cminus202 = 0xc1a00000u;
+                const uint32_t sum5 = bozo::fadd(ctx, f1Value5, f[0]);
+                const uint32_t c52 = 0x40a00000u;
+                as<RoofTopUpdateFrame>(call.sp())->flameY = sum5;
+                f[1] = sum5;
+                f[12] = cminus202;
+                f[13] = c52;
+            }
             call.leave(at, 0x40a00000);
         }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf8)) return;
     afterMathfRandf8:
         {
-            f[1] = call.read<uint32_t>(call.reg(s0) + 8);
-            f[12] = 0x40800000u;
-            f[1] = bozo::fadd(ctx, f[1], f[0]);
-            f[13] = 0x41000000u;
-            as<RoofTopUpdateFrame>(call.sp())->flameZ = f[1];
+            {
+                const uint32_t f1Value6 = call.read<uint32_t>(call.reg(s0) + 8);
+                const uint32_t c4 = 0x40800000u;
+                const uint32_t sum6 = bozo::fadd(ctx, f1Value6, f[0]);
+                const uint32_t c8 = 0x41000000u;
+                as<RoofTopUpdateFrame>(call.sp())->flameZ = sum6;
+                f[1] = sum6;
+                f[12] = c4;
+                f[13] = c8;
+            }
             call.leave(at, 0x41000000);
         }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf9)) return;
@@ -827,18 +857,23 @@ afterMathfRand7:
         {
             f[20] = 0xc2b40000u;
             f[21] = 0x42b40000u;
-            f[12] = f[20];
+            f[12] = 0xc2b40000u;
             f[22] = 0;
-            f[13] = f[21];
+            f[13] = 0x42b40000u;
             call.leave(at, 0x42b40000);
         }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf11)) return;
     afterMathfRandf11:
-        f[1] = as<RoofTopUpdateFrame>(call.sp())->centreX;
-        f[12] = f[20];
-        f[13] = f[21];
-        f[1] = bozo::fadd(ctx, f[1], f[0]);
-        as<RoofTopUpdateFrame>(call.sp())->flameX = f[1];
+        {
+            const uint32_t centreX = as<RoofTopUpdateFrame>(call.sp())->centreX;
+            const uint32_t f12Value3 = f[20];
+            const uint32_t f13Value3 = f[21];
+            const uint32_t sum7 = bozo::fadd(ctx, centreX, f[0]);
+            as<RoofTopUpdateFrame>(call.sp())->flameX = sum7;
+            f[1] = sum7;
+            f[12] = f12Value3;
+            f[13] = f13Value3;
+        }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf12)) return;
     afterMathfRandf12:
         f[1] = as<RoofTopUpdateFrame>(call.sp())->centreY;
@@ -850,11 +885,16 @@ afterMathfRand7:
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf13)) return;
     afterMathfRandf13:
         {
-            f[1] = as<RoofTopUpdateFrame>(call.sp())->centreZ;
-            f[12] = 0x40400000u;
-            f[1] = bozo::fadd(ctx, f[1], f[0]);
-            f[13] = 0x40c00000u;
-            as<RoofTopUpdateFrame>(call.sp())->flameZ = f[1];
+            {
+                const uint32_t centreZ = as<RoofTopUpdateFrame>(call.sp())->centreZ;
+                const uint32_t c32 = 0x40400000u;
+                const uint32_t sum8 = bozo::fadd(ctx, centreZ, f[0]);
+                const uint32_t c62 = 0x40c00000u;
+                as<RoofTopUpdateFrame>(call.sp())->flameZ = sum8;
+                f[1] = sum8;
+                f[12] = c32;
+                f[13] = c62;
+            }
             call.leave(at, 0x40c00000);
         }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf14)) return;
@@ -910,18 +950,23 @@ afterMathfRand10:
     {
         f[20] = 0xc2b40000u;
         f[21] = 0x42b40000u;
-        f[12] = f[20];
+        f[12] = 0xc2b40000u;
         f[22] = 0;
-        f[13] = f[21];
+        f[13] = 0x42b40000u;
         call.leave(at, 0x42b40000);
     }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf16)) return;
 afterMathfRandf16:
-    f[1] = as<RoofTopUpdateFrame>(call.sp())->centreX;
-    f[12] = f[20];
-    f[13] = f[21];
-    f[1] = bozo::fadd(ctx, f[1], f[0]);
-    as<RoofTopUpdateFrame>(call.sp())->flameX = f[1];
+    {
+        const uint32_t centreX2 = as<RoofTopUpdateFrame>(call.sp())->centreX;
+        const uint32_t f12Value4 = f[20];
+        const uint32_t f13Value4 = f[21];
+        const uint32_t sum9 = bozo::fadd(ctx, centreX2, f[0]);
+        as<RoofTopUpdateFrame>(call.sp())->flameX = sum9;
+        f[1] = sum9;
+        f[12] = f12Value4;
+        f[13] = f13Value4;
+    }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf17)) return;
 afterMathfRandf17:
     f[1] = as<RoofTopUpdateFrame>(call.sp())->centreY;
@@ -933,11 +978,16 @@ afterMathfRandf17:
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf18)) return;
 afterMathfRandf18:
     {
-        f[1] = as<RoofTopUpdateFrame>(call.sp())->centreZ;
-        f[12] = 0x40800000u;
-        f[1] = bozo::fadd(ctx, f[1], f[0]);
-        f[13] = 0x41000000u;
-        as<RoofTopUpdateFrame>(call.sp())->flameZ = f[1];
+        {
+            const uint32_t centreZ2 = as<RoofTopUpdateFrame>(call.sp())->centreZ;
+            const uint32_t c42 = 0x40800000u;
+            const uint32_t sum10 = bozo::fadd(ctx, centreZ2, f[0]);
+            const uint32_t c82 = 0x41000000u;
+            as<RoofTopUpdateFrame>(call.sp())->flameZ = sum10;
+            f[1] = sum10;
+            f[12] = c42;
+            f[13] = c82;
+        }
         call.leave(at, 0x41000000);
     }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf19)) return;
@@ -1166,29 +1216,44 @@ afterMathfRand13:
             f[13] = f[21];
             if (call.callGuest(8, kMathfRandf, kAfterMathfRandf24)) return;
         afterMathfRandf24:
-            f[1] = call.read<uint32_t>(call.reg(s0));
-            f[12] = f[22];
-            f[13] = f[21];
-            f[1] = bozo::fadd(ctx, f[1], f[0]);
-            as<RoofTopUpdateFrame>(call.sp())->flameX = f[1];
+            {
+                const uint32_t f1Value7 = call.read<uint32_t>(call.reg(s0));
+                const uint32_t f12Value5 = f[22];
+                const uint32_t f13Value5 = f[21];
+                const uint32_t sum11 = bozo::fadd(ctx, f1Value7, f[0]);
+                as<RoofTopUpdateFrame>(call.sp())->flameX = sum11;
+                f[1] = sum11;
+                f[12] = f12Value5;
+                f[13] = f13Value5;
+            }
             if (call.callGuest(8, kMathfRandf, kAfterMathfRandf25)) return;
         afterMathfRandf25:
             {
-                f[1] = call.read<uint32_t>(call.reg(s0) + 4);
-                f[12] = 0xc1a00000u;
-                f[1] = bozo::fadd(ctx, f[1], f[0]);
-                f[13] = 0x40a00000u;
-                as<RoofTopUpdateFrame>(call.sp())->flameY = f[1];
+                {
+                    const uint32_t f1Value8 = call.read<uint32_t>(call.reg(s0) + 4);
+                    const uint32_t cminus203 = 0xc1a00000u;
+                    const uint32_t sum12 = bozo::fadd(ctx, f1Value8, f[0]);
+                    const uint32_t c53 = 0x40a00000u;
+                    as<RoofTopUpdateFrame>(call.sp())->flameY = sum12;
+                    f[1] = sum12;
+                    f[12] = cminus203;
+                    f[13] = c53;
+                }
                 call.leave(at, 0x40a00000);
             }
             if (call.callGuest(8, kMathfRandf, kAfterMathfRandf26)) return;
         afterMathfRandf26:
             {
-                f[1] = call.read<uint32_t>(call.reg(s0) + 8);
-                f[12] = 0x40400000u;
-                f[1] = bozo::fadd(ctx, f[1], f[0]);
-                f[13] = 0x40c00000u;
-                as<RoofTopUpdateFrame>(call.sp())->flameZ = f[1];
+                {
+                    const uint32_t f1Value9 = call.read<uint32_t>(call.reg(s0) + 8);
+                    const uint32_t c33 = 0x40400000u;
+                    const uint32_t sum13 = bozo::fadd(ctx, f1Value9, f[0]);
+                    const uint32_t c63 = 0x40c00000u;
+                    as<RoofTopUpdateFrame>(call.sp())->flameZ = sum13;
+                    f[1] = sum13;
+                    f[12] = c33;
+                    f[13] = c63;
+                }
                 call.leave(at, 0x40c00000);
             }
             if (call.callGuest(8, kMathfRandf, kAfterMathfRandf27)) return;
@@ -1240,29 +1305,44 @@ afterMathfRand13:
         f[13] = f[21];
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf29)) return;
     afterMathfRandf29:
-        f[1] = call.read<uint32_t>(call.reg(s0));
-        f[12] = f[22];
-        f[13] = f[21];
-        f[1] = bozo::fadd(ctx, f[1], f[0]);
-        as<RoofTopUpdateFrame>(call.sp())->flameX = f[1];
+        {
+            const uint32_t f1Value10 = call.read<uint32_t>(call.reg(s0));
+            const uint32_t f12Value6 = f[22];
+            const uint32_t f13Value6 = f[21];
+            const uint32_t sum14 = bozo::fadd(ctx, f1Value10, f[0]);
+            as<RoofTopUpdateFrame>(call.sp())->flameX = sum14;
+            f[1] = sum14;
+            f[12] = f12Value6;
+            f[13] = f13Value6;
+        }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf30)) return;
     afterMathfRandf30:
         {
-            f[1] = call.read<uint32_t>(call.reg(s0) + 4);
-            f[12] = 0xc1a00000u;
-            f[1] = bozo::fadd(ctx, f[1], f[0]);
-            f[13] = 0x40a00000u;
-            as<RoofTopUpdateFrame>(call.sp())->flameY = f[1];
+            {
+                const uint32_t f1Value11 = call.read<uint32_t>(call.reg(s0) + 4);
+                const uint32_t cminus204 = 0xc1a00000u;
+                const uint32_t sum15 = bozo::fadd(ctx, f1Value11, f[0]);
+                const uint32_t c54 = 0x40a00000u;
+                as<RoofTopUpdateFrame>(call.sp())->flameY = sum15;
+                f[1] = sum15;
+                f[12] = cminus204;
+                f[13] = c54;
+            }
             call.leave(at, 0x40a00000);
         }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf31)) return;
     afterMathfRandf31:
         {
-            f[1] = call.read<uint32_t>(call.reg(s0) + 8);
-            f[12] = 0x40800000u;
-            f[1] = bozo::fadd(ctx, f[1], f[0]);
-            f[13] = 0x41000000u;
-            as<RoofTopUpdateFrame>(call.sp())->flameZ = f[1];
+            {
+                const uint32_t f1Value12 = call.read<uint32_t>(call.reg(s0) + 8);
+                const uint32_t c43 = 0x40800000u;
+                const uint32_t sum16 = bozo::fadd(ctx, f1Value12, f[0]);
+                const uint32_t c83 = 0x41000000u;
+                as<RoofTopUpdateFrame>(call.sp())->flameZ = sum16;
+                f[1] = sum16;
+                f[12] = c43;
+                f[13] = c83;
+            }
             call.leave(at, 0x41000000);
         }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf32)) return;
@@ -1334,33 +1414,48 @@ afterMathfRand19:
         {
             f[20] = 0x42200000u;
             f[21] = 0xc2200000u;
-            f[13] = f[20];
+            f[13] = 0x42200000u;
             f[22] = 0;
-            f[12] = f[21];
+            f[12] = 0xc2200000u;
             call.leave(at, 0xc2200000u);
         }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf34)) return;
     afterMathfRandf34:
-        f[1] = as<RoofTopUpdateFrame>(call.sp())->centreX;
-        f[12] = f[21];
-        f[13] = f[20];
-        f[1] = bozo::fadd(ctx, f[1], f[0]);
-        as<RoofTopUpdateFrame>(call.sp())->flameX = f[1];
+        {
+            const uint32_t centreX3 = as<RoofTopUpdateFrame>(call.sp())->centreX;
+            const uint32_t f12Value7 = f[21];
+            const uint32_t f13Value7 = f[20];
+            const uint32_t sum17 = bozo::fadd(ctx, centreX3, f[0]);
+            as<RoofTopUpdateFrame>(call.sp())->flameX = sum17;
+            f[1] = sum17;
+            f[12] = f12Value7;
+            f[13] = f13Value7;
+        }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf35)) return;
     afterMathfRandf35:
-        f[1] = as<RoofTopUpdateFrame>(call.sp())->centreY;
-        f[13] = f[20];
-        f[12] = f[22];
-        f[1] = bozo::fadd(ctx, f[1], f[0]);
-        as<RoofTopUpdateFrame>(call.sp())->flameY = f[1];
+        {
+            const uint32_t centreY2 = as<RoofTopUpdateFrame>(call.sp())->centreY;
+            const uint32_t f13Value8 = f[20];
+            const uint32_t f12Value8 = f[22];
+            const uint32_t sum18 = bozo::fadd(ctx, centreY2, f[0]);
+            as<RoofTopUpdateFrame>(call.sp())->flameY = sum18;
+            f[1] = sum18;
+            f[12] = f12Value8;
+            f[13] = f13Value8;
+        }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf36)) return;
     afterMathfRandf36:
         {
-            f[1] = as<RoofTopUpdateFrame>(call.sp())->centreZ;
-            f[12] = 0x40400000u;
-            f[1] = bozo::fadd(ctx, f[1], f[0]);
-            f[13] = 0x40c00000u;
-            as<RoofTopUpdateFrame>(call.sp())->flameZ = f[1];
+            {
+                const uint32_t centreZ3 = as<RoofTopUpdateFrame>(call.sp())->centreZ;
+                const uint32_t c34 = 0x40400000u;
+                const uint32_t sum19 = bozo::fadd(ctx, centreZ3, f[0]);
+                const uint32_t c64 = 0x40c00000u;
+                as<RoofTopUpdateFrame>(call.sp())->flameZ = sum19;
+                f[1] = sum19;
+                f[12] = c34;
+                f[13] = c64;
+            }
             call.leave(at, 0x40c00000);
         }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf37)) return;
@@ -1416,18 +1511,23 @@ afterMathfRand22:
     {
         f[20] = 0xc2200000u;
         f[21] = 0x42200000u;
-        f[12] = f[20];
+        f[12] = 0xc2200000u;
         f[22] = 0;
-        f[13] = f[21];
+        f[13] = 0x42200000u;
         call.leave(at, 0x42200000);
     }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf39)) return;
 afterMathfRandf39:
-    f[1] = as<RoofTopUpdateFrame>(call.sp())->centreX;
-    f[12] = f[20];
-    f[13] = f[21];
-    f[1] = bozo::fadd(ctx, f[1], f[0]);
-    as<RoofTopUpdateFrame>(call.sp())->flameX = f[1];
+    {
+        const uint32_t centreX4 = as<RoofTopUpdateFrame>(call.sp())->centreX;
+        const uint32_t f12Value9 = f[20];
+        const uint32_t f13Value9 = f[21];
+        const uint32_t sum20 = bozo::fadd(ctx, centreX4, f[0]);
+        as<RoofTopUpdateFrame>(call.sp())->flameX = sum20;
+        f[1] = sum20;
+        f[12] = f12Value9;
+        f[13] = f13Value9;
+    }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf40)) return;
 afterMathfRandf40:
     f[1] = as<RoofTopUpdateFrame>(call.sp())->centreY;
@@ -1439,11 +1539,16 @@ afterMathfRandf40:
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf41)) return;
 afterMathfRandf41:
     {
-        f[1] = as<RoofTopUpdateFrame>(call.sp())->centreZ;
-        f[12] = 0x40800000u;
-        f[1] = bozo::fadd(ctx, f[1], f[0]);
-        f[13] = 0x41000000u;
-        as<RoofTopUpdateFrame>(call.sp())->flameZ = f[1];
+        {
+            const uint32_t centreZ4 = as<RoofTopUpdateFrame>(call.sp())->centreZ;
+            const uint32_t c44 = 0x40800000u;
+            const uint32_t sum21 = bozo::fadd(ctx, centreZ4, f[0]);
+            const uint32_t c84 = 0x41000000u;
+            as<RoofTopUpdateFrame>(call.sp())->flameZ = sum21;
+            f[1] = sum21;
+            f[12] = c44;
+            f[13] = c84;
+        }
         call.leave(at, 0x41000000);
     }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf42)) return;
@@ -1515,21 +1620,32 @@ burst2:
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf44)) return;
     afterMathfRandf44:
         call.leave(s3, call.reg(s3) - 0x1);
-        f[1] = as<RoofTopUpdateFrame>(call.sp())->centreX;
-        f[12] = f[21];
-        f[13] = f[20];
-        f[1] = bozo::fadd(ctx, f[1], f[0]);
-        as<RoofTopUpdateFrame>(call.sp())->flameX = f[1];
+        {
+            const uint32_t centreX5 = as<RoofTopUpdateFrame>(call.sp())->centreX;
+            const uint32_t f12Value10 = f[21];
+            const uint32_t f13Value10 = f[20];
+            const uint32_t sum22 = bozo::fadd(ctx, centreX5, f[0]);
+            as<RoofTopUpdateFrame>(call.sp())->flameX = sum22;
+            f[1] = sum22;
+            f[12] = f12Value10;
+            f[13] = f13Value10;
+        }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf45)) return;
     afterMathfRandf45:
         {
-            f[1] = as<RoofTopUpdateFrame>(call.sp())->centreY;
-            f[2] = as<RoofTopUpdateFrame>(call.sp())->centreZ;
-            f[1] = bozo::fadd(ctx, f[1], f[0]);
-            f[12] = 0x41f00000u;
-            f[13] = 0x42480000u;
-            as<RoofTopUpdateFrame>(call.sp())->flameZ = f[2];
-            as<RoofTopUpdateFrame>(call.sp())->flameY = f[1];
+            {
+                const uint32_t centreY3 = as<RoofTopUpdateFrame>(call.sp())->centreY;
+                const uint32_t centreZ5 = as<RoofTopUpdateFrame>(call.sp())->centreZ;
+                const uint32_t sum23 = bozo::fadd(ctx, centreY3, f[0]);
+                const uint32_t c30 = 0x41f00000u;
+                const uint32_t c50 = 0x42480000u;
+                as<RoofTopUpdateFrame>(call.sp())->flameZ = centreZ5;
+                as<RoofTopUpdateFrame>(call.sp())->flameY = sum23;
+                f[1] = sum23;
+                f[2] = centreZ5;
+                f[12] = c30;
+                f[13] = c50;
+            }
             call.leave(at, 0x42480000);
         }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf46)) return;
@@ -1659,29 +1775,44 @@ afterMathfRand25:
             f[13] = f[21];
             if (call.callGuest(8, kMathfRandf, kAfterMathfRandf47)) return;
         afterMathfRandf47:
-            f[1] = call.read<uint32_t>(call.reg(s0));
-            f[12] = f[22];
-            f[13] = f[21];
-            f[1] = bozo::fadd(ctx, f[1], f[0]);
-            as<RoofTopUpdateFrame>(call.sp())->flameX = f[1];
+            {
+                const uint32_t f1Value13 = call.read<uint32_t>(call.reg(s0));
+                const uint32_t f12Value11 = f[22];
+                const uint32_t f13Value11 = f[21];
+                const uint32_t sum24 = bozo::fadd(ctx, f1Value13, f[0]);
+                as<RoofTopUpdateFrame>(call.sp())->flameX = sum24;
+                f[1] = sum24;
+                f[12] = f12Value11;
+                f[13] = f13Value11;
+            }
             if (call.callGuest(8, kMathfRandf, kAfterMathfRandf48)) return;
         afterMathfRandf48:
             {
-                f[1] = call.read<uint32_t>(call.reg(s0) + 4);
-                f[12] = 0xc1a00000u;
-                f[1] = bozo::fadd(ctx, f[1], f[0]);
-                f[13] = 0x40a00000u;
-                as<RoofTopUpdateFrame>(call.sp())->flameY = f[1];
+                {
+                    const uint32_t f1Value14 = call.read<uint32_t>(call.reg(s0) + 4);
+                    const uint32_t cminus205 = 0xc1a00000u;
+                    const uint32_t sum25 = bozo::fadd(ctx, f1Value14, f[0]);
+                    const uint32_t c55 = 0x40a00000u;
+                    as<RoofTopUpdateFrame>(call.sp())->flameY = sum25;
+                    f[1] = sum25;
+                    f[12] = cminus205;
+                    f[13] = c55;
+                }
                 call.leave(at, 0x40a00000);
             }
             if (call.callGuest(8, kMathfRandf, kAfterMathfRandf49)) return;
         afterMathfRandf49:
             {
-                f[1] = call.read<uint32_t>(call.reg(s0) + 8);
-                f[12] = 0x40400000u;
-                f[1] = bozo::fadd(ctx, f[1], f[0]);
-                f[13] = 0x40c00000u;
-                as<RoofTopUpdateFrame>(call.sp())->flameZ = f[1];
+                {
+                    const uint32_t f1Value15 = call.read<uint32_t>(call.reg(s0) + 8);
+                    const uint32_t c35 = 0x40400000u;
+                    const uint32_t sum26 = bozo::fadd(ctx, f1Value15, f[0]);
+                    const uint32_t c65 = 0x40c00000u;
+                    as<RoofTopUpdateFrame>(call.sp())->flameZ = sum26;
+                    f[1] = sum26;
+                    f[12] = c35;
+                    f[13] = c65;
+                }
                 call.leave(at, 0x40c00000);
             }
             if (call.callGuest(8, kMathfRandf, kAfterMathfRandf50)) return;
@@ -1733,29 +1864,44 @@ afterMathfRand25:
         f[13] = f[21];
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf52)) return;
     afterMathfRandf52:
-        f[1] = call.read<uint32_t>(call.reg(s0));
-        f[12] = f[22];
-        f[13] = f[21];
-        f[1] = bozo::fadd(ctx, f[1], f[0]);
-        as<RoofTopUpdateFrame>(call.sp())->flameX = f[1];
+        {
+            const uint32_t f1Value16 = call.read<uint32_t>(call.reg(s0));
+            const uint32_t f12Value12 = f[22];
+            const uint32_t f13Value12 = f[21];
+            const uint32_t sum27 = bozo::fadd(ctx, f1Value16, f[0]);
+            as<RoofTopUpdateFrame>(call.sp())->flameX = sum27;
+            f[1] = sum27;
+            f[12] = f12Value12;
+            f[13] = f13Value12;
+        }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf53)) return;
     afterMathfRandf53:
         {
-            f[1] = call.read<uint32_t>(call.reg(s0) + 4);
-            f[12] = 0xc1a00000u;
-            f[1] = bozo::fadd(ctx, f[1], f[0]);
-            f[13] = 0x40a00000u;
-            as<RoofTopUpdateFrame>(call.sp())->flameY = f[1];
+            {
+                const uint32_t f1Value17 = call.read<uint32_t>(call.reg(s0) + 4);
+                const uint32_t cminus206 = 0xc1a00000u;
+                const uint32_t sum28 = bozo::fadd(ctx, f1Value17, f[0]);
+                const uint32_t c56 = 0x40a00000u;
+                as<RoofTopUpdateFrame>(call.sp())->flameY = sum28;
+                f[1] = sum28;
+                f[12] = cminus206;
+                f[13] = c56;
+            }
             call.leave(at, 0x40a00000);
         }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf54)) return;
     afterMathfRandf54:
         {
-            f[1] = call.read<uint32_t>(call.reg(s0) + 8);
-            f[12] = 0x40800000u;
-            f[1] = bozo::fadd(ctx, f[1], f[0]);
-            f[13] = 0x41000000u;
-            as<RoofTopUpdateFrame>(call.sp())->flameZ = f[1];
+            {
+                const uint32_t f1Value18 = call.read<uint32_t>(call.reg(s0) + 8);
+                const uint32_t c45 = 0x40800000u;
+                const uint32_t sum29 = bozo::fadd(ctx, f1Value18, f[0]);
+                const uint32_t c85 = 0x41000000u;
+                as<RoofTopUpdateFrame>(call.sp())->flameZ = sum29;
+                f[1] = sum29;
+                f[12] = c45;
+                f[13] = c85;
+            }
             call.leave(at, 0x41000000);
         }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf55)) return;
@@ -1827,18 +1973,23 @@ afterMathfRand31:
         {
             f[20] = 0xc2700000u;
             f[21] = 0x42700000u;
-            f[12] = f[20];
+            f[12] = 0xc2700000u;
             f[22] = 0;
-            f[13] = f[21];
+            f[13] = 0x42700000u;
             call.leave(at, 0x42700000);
         }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf57)) return;
     afterMathfRandf57:
-        f[1] = as<RoofTopUpdateFrame>(call.sp())->centreX;
-        f[12] = f[20];
-        f[13] = f[21];
-        f[1] = bozo::fadd(ctx, f[1], f[0]);
-        as<RoofTopUpdateFrame>(call.sp())->flameX = f[1];
+        {
+            const uint32_t centreX6 = as<RoofTopUpdateFrame>(call.sp())->centreX;
+            const uint32_t f12Value13 = f[20];
+            const uint32_t f13Value13 = f[21];
+            const uint32_t sum30 = bozo::fadd(ctx, centreX6, f[0]);
+            as<RoofTopUpdateFrame>(call.sp())->flameX = sum30;
+            f[1] = sum30;
+            f[12] = f12Value13;
+            f[13] = f13Value13;
+        }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf58)) return;
     afterMathfRandf58:
         f[1] = as<RoofTopUpdateFrame>(call.sp())->centreY;
@@ -1850,11 +2001,16 @@ afterMathfRand31:
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf59)) return;
     afterMathfRandf59:
         {
-            f[1] = as<RoofTopUpdateFrame>(call.sp())->centreZ;
-            f[12] = 0x40400000u;
-            f[1] = bozo::fadd(ctx, f[1], f[0]);
-            f[13] = 0x40c00000u;
-            as<RoofTopUpdateFrame>(call.sp())->flameZ = f[1];
+            {
+                const uint32_t centreZ6 = as<RoofTopUpdateFrame>(call.sp())->centreZ;
+                const uint32_t c36 = 0x40400000u;
+                const uint32_t sum31 = bozo::fadd(ctx, centreZ6, f[0]);
+                const uint32_t c66 = 0x40c00000u;
+                as<RoofTopUpdateFrame>(call.sp())->flameZ = sum31;
+                f[1] = sum31;
+                f[12] = c36;
+                f[13] = c66;
+            }
             call.leave(at, 0x40c00000);
         }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf60)) return;
@@ -1913,18 +2069,23 @@ afterMathfRand34:
     {
         f[20] = 0xc2700000u;
         f[21] = 0x42700000u;
-        f[12] = f[20];
+        f[12] = 0xc2700000u;
         f[22] = 0;
-        f[13] = f[21];
+        f[13] = 0x42700000u;
         call.leave(at, 0x42700000);
     }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf62)) return;
 afterMathfRandf62:
-    f[1] = as<RoofTopUpdateFrame>(call.sp())->centreX;
-    f[12] = f[20];
-    f[13] = f[21];
-    f[1] = bozo::fadd(ctx, f[1], f[0]);
-    as<RoofTopUpdateFrame>(call.sp())->flameX = f[1];
+    {
+        const uint32_t centreX7 = as<RoofTopUpdateFrame>(call.sp())->centreX;
+        const uint32_t f12Value14 = f[20];
+        const uint32_t f13Value14 = f[21];
+        const uint32_t sum32 = bozo::fadd(ctx, centreX7, f[0]);
+        as<RoofTopUpdateFrame>(call.sp())->flameX = sum32;
+        f[1] = sum32;
+        f[12] = f12Value14;
+        f[13] = f13Value14;
+    }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf63)) return;
 afterMathfRandf63:
     f[1] = as<RoofTopUpdateFrame>(call.sp())->centreY;
@@ -1936,11 +2097,16 @@ afterMathfRandf63:
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf64)) return;
 afterMathfRandf64:
     {
-        f[1] = as<RoofTopUpdateFrame>(call.sp())->centreZ;
-        f[12] = 0x40800000u;
-        f[1] = bozo::fadd(ctx, f[1], f[0]);
-        f[13] = 0x41000000u;
-        as<RoofTopUpdateFrame>(call.sp())->flameZ = f[1];
+        {
+            const uint32_t centreZ7 = as<RoofTopUpdateFrame>(call.sp())->centreZ;
+            const uint32_t c46 = 0x40800000u;
+            const uint32_t sum33 = bozo::fadd(ctx, centreZ7, f[0]);
+            const uint32_t c86 = 0x41000000u;
+            as<RoofTopUpdateFrame>(call.sp())->flameZ = sum33;
+            f[1] = sum33;
+            f[12] = c46;
+            f[13] = c86;
+        }
         call.leave(at, 0x41000000);
     }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf65)) return;
@@ -2015,21 +2181,32 @@ burst3:
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf67)) return;
     afterMathfRandf67:
         call.leave(s3, call.reg(s3) - 0x1);
-        f[1] = as<RoofTopUpdateFrame>(call.sp())->centreX;
-        f[12] = f[21];
-        f[13] = f[20];
-        f[1] = bozo::fadd(ctx, f[1], f[0]);
-        as<RoofTopUpdateFrame>(call.sp())->flameX = f[1];
+        {
+            const uint32_t centreX8 = as<RoofTopUpdateFrame>(call.sp())->centreX;
+            const uint32_t f12Value15 = f[21];
+            const uint32_t f13Value15 = f[20];
+            const uint32_t sum34 = bozo::fadd(ctx, centreX8, f[0]);
+            as<RoofTopUpdateFrame>(call.sp())->flameX = sum34;
+            f[1] = sum34;
+            f[12] = f12Value15;
+            f[13] = f13Value15;
+        }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf68)) return;
     afterMathfRandf68:
         {
-            f[1] = as<RoofTopUpdateFrame>(call.sp())->centreY;
-            f[2] = as<RoofTopUpdateFrame>(call.sp())->centreZ;
-            f[1] = bozo::fadd(ctx, f[1], f[0]);
-            f[12] = 0x41f00000u;
-            f[13] = 0x42480000u;
-            as<RoofTopUpdateFrame>(call.sp())->flameZ = f[2];
-            as<RoofTopUpdateFrame>(call.sp())->flameY = f[1];
+            {
+                const uint32_t centreY4 = as<RoofTopUpdateFrame>(call.sp())->centreY;
+                const uint32_t centreZ8 = as<RoofTopUpdateFrame>(call.sp())->centreZ;
+                const uint32_t sum35 = bozo::fadd(ctx, centreY4, f[0]);
+                const uint32_t c302 = 0x41f00000u;
+                const uint32_t c502 = 0x42480000u;
+                as<RoofTopUpdateFrame>(call.sp())->flameZ = centreZ8;
+                as<RoofTopUpdateFrame>(call.sp())->flameY = sum35;
+                f[1] = sum35;
+                f[2] = centreZ8;
+                f[12] = c302;
+                f[13] = c502;
+            }
             call.leave(at, 0x42480000);
         }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf69)) return;

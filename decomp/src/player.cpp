@@ -961,7 +961,7 @@ usb58e:
             bozo_break(rdram, ctx, rt, 0x7);
         }
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v0)));
-        bozo::div(ctx->hi1, ctx->lo1, call.reg(v0), call.reg(v1));
+        bozo::div(ctx->hi1, ctx->lo1, call.reg(v0), 0x7fu);
         lo1 = ctx->lo1;
         as<Vehicle>(vehicleSaved)->padDriveByte6 = static_cast<uint32_t>(lo1);
         call.leave(v1, as<Vehicle>(vehicleSaved)->padDriveByte6);
@@ -1008,7 +1008,7 @@ usb58d:
             bozo_break(rdram, ctx, rt, 0x7);
         }
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v0)));
-        bozo::div(ctx->hi1, ctx->lo1, call.reg(v0), call.reg(v1));
+        bozo::div(ctx->hi1, ctx->lo1, call.reg(v0), 0x7fu);
         lo12 = ctx->lo1;
         as<Vehicle>(vehicleSaved)->padDriveByte5 = static_cast<uint32_t>(lo12);
         call.leave(v1, as<Vehicle>(vehicleSaved)->padDriveByte5);
@@ -1105,7 +1105,7 @@ steerScale:
                 bozo_break(rdram, ctx, rt, 0x7);
             }
             call.leave(a1, as<Vehicle>(vehicleSaved)->reverseAnalogScale);
-            bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1));
+            bozo::div(ctx->hi, ctx->lo, call.reg(v0), 0x7fu);
             lo = ctx->lo;
             call.leave64(v0, lo);
             as<Vehicle>(vehicleSaved)->padDriveByte6 = static_cast<uint32_t>(lo);
@@ -1142,7 +1142,7 @@ steerScale:
             bozo_break(rdram, ctx, rt, 0x7);
         }
         call.leave(a1, as<Vehicle>(vehicleSaved)->reverseAnalogScale);
-        bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1));
+        bozo::div(ctx->hi, ctx->lo, call.reg(v0), 0x7fu);
         lo2 = ctx->lo;
         call.leave64(v0, lo2);
         as<Vehicle>(vehicleSaved)->padDriveByte5 = static_cast<uint32_t>(lo2);
@@ -1168,7 +1168,7 @@ checkAim:
     f[1] = as<Vehicle>(vehicleSaved)->grip;
 aim1:
     f[0] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], 0u));
     if (!bozo::fcond(ctx))
     {
         as<Vehicle>(vehicleSaved)->padDriveByte7 = 0;
@@ -1303,10 +1303,14 @@ brakeTapped:
             call.move(a1, s2);
             if (call.callGuest(8, kInputFixAnalogValue, kStick1Turbo)) return;
         stick1Turbo:
-            f[1] = call.reg(v0);
-            f[1] = bozo::ps2f::fromInt(f[1]);
-            f[0] = 0;
-            bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+            {
+                const uint32_t f1Value = call.reg(v0);
+                const uint32_t asFloat = bozo::ps2f::fromInt(f1Value);
+                const uint32_t zero2 = 0;
+                bozo::fcompare(ctx, bozo::ps2f::lt(zero2, asFloat));
+                f[0] = zero2;
+                f[1] = asFloat;
+            }
             call.leave(v1, 1);
             if (!bozo::fcond(ctx))
                 goto turboSounded;
@@ -1444,7 +1448,7 @@ checkAccel:
     }
     f[0] = as<Vehicle>(vehicleSaved)->grip;
     f[20] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[20]));
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[0], 0u));
     if (bozo::fcond(ctx))
     {
         call.leave(v0, as<Vehicle>(vehicleSaved)->padDriveByte);
@@ -1497,7 +1501,7 @@ read588:
         }
         f[1] = as<Vehicle>(vehicleSaved)->grip;
         f[0] = 0;
-        bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+        bozo::fcompare(ctx, bozo::ps2f::eq(f[1], 0u));
         if (bozo::fcond(ctx))
         {
             call.leave(a0, as<Vehicle>(vehicleSaved)->padDriveByte);
@@ -1588,7 +1592,7 @@ accel7:
     {
         f[1] = as<Vehicle>(vehicleSaved)->speed;
         f[0] = 0;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], 0u));
         call.leave(v0, 1);
         if (bozo::fcond(ctx))
         {
@@ -1646,7 +1650,7 @@ usbReverse:
         goto accel17;
     f[1] = as<Vehicle>(vehicleSaved)->speed;
     f[0] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(0u, f[1]));
     call.leave(v0, 1);
     if (!bozo::fcond(ctx))
         goto accel17;
@@ -1775,7 +1779,7 @@ checkSwap:
     {
         f[1] = as<Vehicle>(vehicleSaved)->speed;
         f[0] = 0;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], 0u));
         if (bozo::fcond(ctx))
         {
             as<Vehicle>(vehicleSaved)->steerForward = 0;
@@ -1791,7 +1795,7 @@ checkSwap:
     {
         f[1] = as<Vehicle>(vehicleSaved)->speed;
         f[0] = 0;
-        bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
+        bozo::fcompare(ctx, bozo::ps2f::le(0u, f[1]));
         call.leave(v0, 1);
         if (bozo::fcond(ctx))
             goto swap3;
@@ -1810,7 +1814,7 @@ checkSwap:
     }
     f[1] = as<Vehicle>(vehicleSaved)->speed;
     f[0] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], 0u));
     call.leave(v0, 1);
     if (bozo::fcond(ctx))
     {
@@ -2245,7 +2249,7 @@ padTyped:
     }
     f[1] = as<Vehicle>(vehicleSaved)->speed;
     f[0] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], 0u));
     if (!bozo::fcond(ctx))
     {
         call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(vehicleSaved)->flags478Byte4)));
@@ -2255,7 +2259,7 @@ padTyped:
     goto checkSlowing;
 bySpeed:
     f[0] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(0u, f[1]));
     if (bozo::fcond(ctx))
     {
         prevReverse = as<Vehicle>(vehicleSaved)->prevReverse;

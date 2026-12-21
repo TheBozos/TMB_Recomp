@@ -1294,9 +1294,12 @@ checkArc:
         const uint32_t v1Value14 = call.reg(t0) >> 1;
         const uint64_t v0Value10 = call.reg64(t0) & 0x1ull;
         const uint64_t v0Value11 = v0Value10 | wide(v1Value14);
-        f[1] = static_cast<uint32_t>(v0Value11);
-        f[1] = bozo::ps2f::fromInt(f[1]);
-        f[1] = bozo::fadd(ctx, f[1], f[1]);
+        {
+            const uint32_t f1Value2 = static_cast<uint32_t>(v0Value11);
+            const uint32_t asFloat = bozo::ps2f::fromInt(f1Value2);
+            const uint32_t sum = bozo::fadd(ctx, asFloat, asFloat);
+            f[1] = sum;
+        }
         call.leave64(v0, v0Value11);
         call.leave(v1, v1Value14);
     }
@@ -1375,35 +1378,45 @@ checkFading:
     {
         const uint64_t v0Value13 = call.reg64(a0) & 0x1ull;
         const uint64_t v0Value14 = v0Value13 | call.reg64(v1);
-        f[14] = static_cast<uint32_t>(v0Value14);
-        f[14] = bozo::ps2f::fromInt(f[14]);
-        f[14] = bozo::fadd(ctx, f[14], f[14]);
+        {
+            const uint32_t f14Value2 = static_cast<uint32_t>(v0Value14);
+            const uint32_t asFloat2 = bozo::ps2f::fromInt(f14Value2);
+            const uint32_t sum2 = bozo::fadd(ctx, asFloat2, asFloat2);
+            f[14] = sum2;
+        }
         const uint32_t arcLength = as<HealthStandRecord>(healthStandRecord)->arcLength;
         call.leave(v0, arcLength);
     }
     call.leave(v1, call.reg(v0) >> 1);
     if (static_cast<int64_t>(call.reg64(v0)) >= 0)
     {
-        f[0] = call.reg(v0);
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        f[20] = bozo::fdiv(ctx, f[14], f[0]);
+        {
+            const uint32_t f0Value = call.reg(v0);
+            const uint32_t asFloat3 = bozo::ps2f::fromInt(f0Value);
+            const uint32_t quotient = bozo::fdiv(ctx, f[14], asFloat3);
+            f[0] = asFloat3;
+            f[20] = quotient;
+        }
     }
     else
     {
         const uint64_t v0Value15 = call.reg64(v0) & 0x1ull;
         const uint64_t v0Value16 = v0Value15 | call.reg64(v1);
-        f[0] = static_cast<uint32_t>(v0Value16);
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        f[0] = bozo::fadd(ctx, f[0], f[0]);
-        f[20] = bozo::fdiv(ctx, f[14], f[0]);
+        {
+            const uint32_t f0Value2 = static_cast<uint32_t>(v0Value16);
+            const uint32_t asFloat4 = bozo::ps2f::fromInt(f0Value2);
+            const uint32_t sum3 = bozo::fadd(ctx, asFloat4, asFloat4);
+            const uint32_t quotient2 = bozo::fdiv(ctx, f[14], sum3);
+            f[0] = sum3;
+            f[20] = quotient2;
+        }
     }
 fadeArcs:
     {
-        f[0] = 0x437f0000u;
         const uint32_t s3Value = index + 1;
         f[22] = 0x3e800000u;
         const uint32_t s2Value2 = healthStandRecord + 0x70;
-        f[0] = bozo::fmul(ctx, f[20], f[0]);
+        f[0] = bozo::fmul(ctx, f[20], 0x437f0000u);
         f[21] = 0x3f000000u;
         const uint64_t s1Value = call.reg64(s1);
         f[1] = bozo::ps2f::toInt(f[0]);
@@ -1859,7 +1872,7 @@ firing:
     afterClear:
         {
             f[0] = 0x3f800000u;
-            as<HealthStandsUpdate2Frame>(call.sp())->hitVectorY = f[0];
+            as<HealthStandsUpdate2Frame>(call.sp())->hitVectorY = 0x3f800000u;
             const uint32_t vehicle2 = call.read<uint32_t>(stand + 0xc);
             // type: vehicle2 Vehicle
             f[12] = as<Vehicle>(vehicle2)->health;

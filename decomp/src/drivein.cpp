@@ -244,11 +244,11 @@ TMB_ROUTINE(0x125758, "InitDriveInAfter__7DriveIn", calls, none)
         f[20] = 0;
         as<DriveIn>(static_cast<uint32_t>(driveIn))->falling = 0;
         as<DriveIn>(static_cast<uint32_t>(driveIn))->fallen = 0;
-        f[12] = f[20];
+        f[12] = 0u;
         as<DriveIn>(static_cast<uint32_t>(driveIn))->legHit0 = 0;
-        f[13] = f[20];
+        f[13] = 0u;
         as<DriveIn>(static_cast<uint32_t>(driveIn))->legHit1 = 0;
-        f[14] = f[20];
+        f[14] = 0u;
         as<DriveIn>(static_cast<uint32_t>(driveIn))->legHit2 = 0;
         call.leave(a0, a0Value2);
         call.leave64(s0, driveIn);
@@ -487,17 +487,21 @@ afterMathfRotMatrixRPH:
         call.leave(at, 0x41880000);
         call.leave(v0, hierCsPool);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(0x41880000u, f[1]));
     if (!bozo::fcond(ctx))
     {
         f[1] = as<HierCsPool>(hierCsPool)->pitch;
     }
     else
     {
-        f[0] = call.read<uint32_t>(0x4f7bfc); // 0.15f
-        f[0] = bozo::fsub(ctx, f[1], f[0]);
-        as<HierCsPool>(hierCsPool)->positionZ = f[0];
-        f[1] = as<HierCsPool>(hierCsPool)->pitch;
+        {
+            const uint32_t c0_15 = call.read<uint32_t>(0x4f7bfc); // 0.15f
+            const uint32_t difference = bozo::fsub(ctx, f[1], c0_15);
+            as<HierCsPool>(hierCsPool)->positionZ = difference;
+            const uint32_t pitch = as<HierCsPool>(hierCsPool)->pitch;
+            f[0] = difference;
+            f[1] = pitch;
+        }
     }
     f[0] = call.read<uint32_t>(0x4f7c00); // 0.872665f
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
@@ -521,22 +525,34 @@ afterMathfRotMatrixRPH:
          if (call.callGuest(8, kMathfRandf, kAfterMathfRandf1)) return;
     afterMathfRandf1:
         {
-            f[1] = 0x42f00000u;
-            f[13] = f[20];
-            f[12] = 0xc2480000u;
-            f[0] = bozo::fadd(ctx, f[0], f[1]);
-            as<DriveInUpdateFallingFrame>(call.sp())->pointX = f[0];
+            {
+                const uint32_t c120 = 0x42f00000u;
+                const uint32_t f13Value = f[20];
+                const uint32_t cminus50 = 0xc2480000u;
+                const uint32_t sum = bozo::fadd(ctx, f[0], c120);
+                as<DriveInUpdateFallingFrame>(call.sp())->pointX = sum;
+                f[0] = sum;
+                f[1] = c120;
+                f[12] = cminus50;
+                f[13] = f13Value;
+            }
             call.leave(at, 0xc2480000u);
         }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf2)) return;
     afterMathfRandf2:
         {
-            f[1] = 0x44320000u;
-            f[12] = 0x41700000u;
-            f[0] = bozo::fadd(ctx, f[0], f[1]);
-            f[13] = 0x41f00000u;
-            as<DriveInUpdateFallingFrame>(call.sp())->pointZ = f[20];
-            as<DriveInUpdateFallingFrame>(call.sp())->pointY = f[0];
+            {
+                const uint32_t c712 = 0x44320000u;
+                const uint32_t c15 = 0x41700000u;
+                const uint32_t sum2 = bozo::fadd(ctx, f[0], c712);
+                const uint32_t c30 = 0x41f00000u;
+                as<DriveInUpdateFallingFrame>(call.sp())->pointZ = f[20];
+                as<DriveInUpdateFallingFrame>(call.sp())->pointY = sum2;
+                f[0] = sum2;
+                f[1] = c712;
+                f[12] = c15;
+                f[13] = c30;
+            }
             call.leave(at, 0x41f00000);
         }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf3)) return;
@@ -559,8 +575,8 @@ checkDown:
     if (bozo::fcond(ctx))
     {
         f[12] = 0;
-        f[13] = f[12];
-        f[14] = f[12];
+        f[13] = 0u;
+        f[14] = 0u;
         if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector)) return;
     afterMathfSetFVector:
         {

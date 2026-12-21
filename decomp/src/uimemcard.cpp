@@ -4073,14 +4073,13 @@ size:
         {
             f[0] = call.reg(s3);
             f[0] = bozo::ps2f::fromInt(f[0]);
-            f[1] = 0x41800000u;
             const uint64_t savedRa = as<UiMemCardTextSizeFrame>(call.sp())->savedRa;
             const uint64_t savedS6 = as<UiMemCardTextSizeFrame>(call.sp())->savedS6;
             f[0] = bozo::fadd(ctx, f[0], f[0]);
             const uint64_t savedS5 = as<UiMemCardTextSizeFrame>(call.sp())->savedS5;
             const uint64_t savedS4 = as<UiMemCardTextSizeFrame>(call.sp())->savedS4;
             const uint64_t savedS3 = as<UiMemCardTextSizeFrame>(call.sp())->savedS3;
-            f[0] = bozo::fmul(ctx, f[0], f[1]);
+            f[0] = bozo::fmul(ctx, f[0], 0x41800000u);
             const uint64_t savedS2 = as<UiMemCardTextSizeFrame>(call.sp())->savedS2;
             const uint64_t savedS1 = as<UiMemCardTextSizeFrame>(call.sp())->savedS1;
             const uint64_t savedS0 = as<UiMemCardTextSizeFrame>(call.sp())->savedS0;
@@ -4121,14 +4120,13 @@ size:
             {
                 f[0] = call.reg(s3);
                 f[0] = bozo::ps2f::fromInt(f[0]);
-                f[1] = 0x41800000u;
                 const uint64_t savedRa2 = as<UiMemCardTextSizeFrame>(call.sp())->savedRa;
                 const uint64_t savedS62 = as<UiMemCardTextSizeFrame>(call.sp())->savedS6;
                 f[0] = bozo::fmul(ctx, f[0], f[20]);
                 const uint64_t savedS52 = as<UiMemCardTextSizeFrame>(call.sp())->savedS5;
                 const uint64_t savedS42 = as<UiMemCardTextSizeFrame>(call.sp())->savedS4;
                 const uint64_t savedS32 = as<UiMemCardTextSizeFrame>(call.sp())->savedS3;
-                f[0] = bozo::fmul(ctx, f[0], f[1]);
+                f[0] = bozo::fmul(ctx, f[0], 0x41800000u);
                 const uint64_t savedS22 = as<UiMemCardTextSizeFrame>(call.sp())->savedS2;
                 const uint64_t savedS12 = as<UiMemCardTextSizeFrame>(call.sp())->savedS1;
                 const uint64_t savedS02 = as<UiMemCardTextSizeFrame>(call.sp())->savedS0;
@@ -4169,7 +4167,7 @@ size:
             const uint64_t savedS63 = as<UiMemCardTextSizeFrame>(call.sp())->savedS6;
             const uint64_t savedS53 = as<UiMemCardTextSizeFrame>(call.sp())->savedS5;
             const uint64_t savedS43 = as<UiMemCardTextSizeFrame>(call.sp())->savedS4;
-            f[0] = bozo::fmul(ctx, f[0], f[2]);
+            f[0] = bozo::fmul(ctx, f[0], 0x41800000u);
             const uint64_t savedS33 = as<UiMemCardTextSizeFrame>(call.sp())->savedS3;
             const uint64_t savedS23 = as<UiMemCardTextSizeFrame>(call.sp())->savedS2;
             const uint64_t savedS13 = as<UiMemCardTextSizeFrame>(call.sp())->savedS1;
@@ -4204,14 +4202,13 @@ plainColour:
     {
         f[0] = call.reg(s3);
         f[0] = bozo::ps2f::fromInt(f[0]);
-        f[1] = 0x41800000u;
         const uint64_t savedRa4 = as<UiMemCardTextSizeFrame>(call.sp())->savedRa;
         const uint64_t savedS64 = as<UiMemCardTextSizeFrame>(call.sp())->savedS6;
         f[0] = bozo::fmul(ctx, f[0], f[20]);
         const uint64_t savedS54 = as<UiMemCardTextSizeFrame>(call.sp())->savedS5;
         const uint64_t savedS44 = as<UiMemCardTextSizeFrame>(call.sp())->savedS4;
         const uint64_t savedS34 = as<UiMemCardTextSizeFrame>(call.sp())->savedS3;
-        f[0] = bozo::fmul(ctx, f[0], f[1]);
+        f[0] = bozo::fmul(ctx, f[0], 0x41800000u);
         const uint64_t savedS24 = as<UiMemCardTextSizeFrame>(call.sp())->savedS2;
         const uint64_t savedS14 = as<UiMemCardTextSizeFrame>(call.sp())->savedS1;
         const uint64_t savedS04 = as<UiMemCardTextSizeFrame>(call.sp())->savedS0;
@@ -5621,9 +5618,12 @@ entry:
         const uint64_t v0Value3 = call.reg64(s0) & 0x1ull;
         const uint32_t v1Value4 = call.reg(s0) >> 1;
         const uint64_t v0Value4 = v0Value3 | wide(v1Value4);
-        f[12] = static_cast<uint32_t>(v0Value4);
-        f[12] = bozo::ps2f::fromInt(f[12]);
-        f[12] = bozo::fadd(ctx, f[12], f[12]);
+        {
+            const uint32_t f12Value2 = static_cast<uint32_t>(v0Value4);
+            const uint32_t asFloat = bozo::ps2f::fromInt(f12Value2);
+            const uint32_t sum = bozo::fadd(ctx, asFloat, asFloat);
+            f[12] = sum;
+        }
         call.leave64(v0, v0Value4);
         call.leave(v1, v1Value4);
     }
@@ -5669,9 +5669,12 @@ coopEntry:
         const uint64_t v0Value9 = call.reg64(s0) & 0x1ull;
         const uint32_t v1Value5 = call.reg(s0) >> 1;
         const uint64_t v0Value10 = v0Value9 | wide(v1Value5);
-        f[12] = static_cast<uint32_t>(v0Value10);
-        f[12] = bozo::ps2f::fromInt(f[12]);
-        f[12] = bozo::fadd(ctx, f[12], f[12]);
+        {
+            const uint32_t f12Value4 = static_cast<uint32_t>(v0Value10);
+            const uint32_t asFloat2 = bozo::ps2f::fromInt(f12Value4);
+            const uint32_t sum2 = bozo::fadd(ctx, asFloat2, asFloat2);
+            f[12] = sum2;
+        }
         call.leave64(v0, v0Value10);
         call.leave(v1, v1Value5);
     }

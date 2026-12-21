@@ -325,15 +325,20 @@ afterAnimationIsRunning1:
         afterHdHatTest:
             f[1] = as<Vehicle>(vehicleSaved)->tires[1].fallTime;
             call.leave(at, 0x41a00000); // 20.0f
-            f[2] = 0x41a00000u;
-            f[3] = as<Vehicle>(vehicleSaved)->bottomZ;
-            bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[1]));
-            f[1] = bozo::fadd(ctx, f[0], f[3]);
+            {
+                const uint32_t c20 = 0x41a00000u;
+                const uint32_t bottomZ = as<Vehicle>(vehicleSaved)->bottomZ;
+                bozo::fcompare(ctx, bozo::ps2f::lt(c20, f[1]));
+                const uint32_t sum = bozo::fadd(ctx, f[0], bottomZ);
+                f[1] = sum;
+                f[2] = c20;
+                f[3] = bottomZ;
+            }
             if (!bozo::fcond(ctx))
             {
                 call.leave(at, 0x40400000); // 3.0f
                 f[0] = 0x40400000u;
-                bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+                bozo::fcompare(ctx, bozo::ps2f::lt(0x40400000u, f[1]));
                 call.leave64(ra, as<VehicleAxleCheckAirborneStartFrame>(call.sp())->savedRa);
                 if (!bozo::fcond(ctx))
                     goto done;
@@ -459,7 +464,7 @@ afterAnimationIsRunning1:
     afterAnimationGetCurrentFrame:
         call.leave(at, 0x41a00000); // 20.0f
         f[1] = 0x41a00000u;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(0x41a00000u, f[0]));
         if (!bozo::fcond(ctx))
         {
             call.leave(a0, as<Vehicle>(self)->carId);
@@ -620,7 +625,7 @@ TMB_ROUTINE(0x10e0d0, "axleInit__7Vehicle", calls, none)
         const uint32_t v0Value = v1Value + sym::axleState.address;
         element<&GameBss::axleState>(v0Value) = 0;
         const uint32_t v1Value2 = v1Value + sym::axleHeading.address;
-        element<&GameBss::axleHeading>(v1Value2) = f[20];
+        element<&GameBss::axleHeading>(v1Value2) = 0x3f000000u;
         carId2 = as<Vehicle>(static_cast<uint32_t>(vehicle))->carId;
         call.leave(at, 0x3f000000);
         call.leave(v0, 0x500000);
@@ -788,6 +793,7 @@ TMB_WAITS(0x10e0d0);
 // s1 this, s0 12 then axleHeading, s2/s3 0x500000.
 TMB_ROUTINE(0x10e280, "axleUpdate__7Vehicle", calls, none)
 {
+    uint32_t c0_98;
     uint32_t specialRecover;
     uint32_t carId3;
     uint32_t airborne;
@@ -872,7 +878,7 @@ TMB_ROUTINE(0x10e280, "axleUpdate__7Vehicle", calls, none)
     if (wide(airborne) == 0)
     {
         {
-            const uint32_t a0Value2 = call.reg(a0) - 0x3ef8;
+            const uint32_t a0Value2 = 0x500000u - 0x3ef8;
             const uint32_t a0Value3 = call.reg(a1) + a0Value2;
             call.leave(a0, a0Value3);
         }
@@ -903,34 +909,40 @@ TMB_ROUTINE(0x10e280, "axleUpdate__7Vehicle", calls, none)
             f[13] = as<Vehicle>(vehicleSaved)->steerRatio;
             call.leave(at, 0x3f800000); // 1.0f
             f[0] = 0x3f800000u;
-            bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[13]));
+            bozo::fcompare(ctx, bozo::ps2f::lt(0x3f800000u, f[13]));
             if (bozo::fcond(ctx))
             {
-                f[13] = f[0];
+                f[13] = 0x3f800000u;
             }
             else
             {
                 call.leave(at, 0xbf800000); // -1.0f
                 f[0] = 0xbf800000u;
-                bozo::fcompare(ctx, bozo::ps2f::lt(f[13], f[0]));
+                bozo::fcompare(ctx, bozo::ps2f::lt(f[13], 0xbf800000u));
                 if (bozo::fcond(ctx))
                 {
-                    f[13] = f[0];
+                    f[13] = 0xbf800000u;
                 }
             }
             {
-                f[1] = 0x3f800000u;
-                f[0] = 0x3f000000u;
-                f[13] = bozo::fadd(ctx, f[13], f[1]);
-                f[2] = call.read<uint32_t>(0x4f73d0); // 0.98f
-                f[13] = bozo::fmul(ctx, f[13], f[0]);
-                f[13] = bozo::fsub(ctx, f[1], f[13]);
+                {
+                    const uint32_t one = 0x3f800000u;
+                    const uint32_t half = 0x3f000000u;
+                    const uint32_t sum = bozo::fadd(ctx, f[13], one);
+                    c0_98 = call.read<uint32_t>(0x4f73d0); // 0.98f
+                    const uint32_t product = bozo::fmul(ctx, sum, half);
+                    const uint32_t difference = bozo::fsub(ctx, one, product);
+                    f[0] = half;
+                    f[1] = one;
+                    f[2] = c0_98;
+                    f[13] = difference;
+                }
                 call.leave(at, 0x3f000000);
             }
-            bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[13]));
+            bozo::fcompare(ctx, bozo::ps2f::lt(c0_98, f[13]));
             if (bozo::fcond(ctx))
             {
-                f[13] = f[2];
+                f[13] = c0_98;
             }
             {
                 const uint32_t carId2 = as<Vehicle>(vehicleSaved)->carId;
@@ -972,7 +984,7 @@ resetHeading:
         // axleHeading;
         f[0] = 0x3f000000u;
         const uint32_t v1Value3 = v1Value2 + sym::axleHeading.address;
-        element<&GameBss::axleHeading>(v1Value3) = f[0];
+        element<&GameBss::axleHeading>(v1Value3) = 0x3f000000u;
         call.leave(at, 0x3f000000);
     }
 checkJump:

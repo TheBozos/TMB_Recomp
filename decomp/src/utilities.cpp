@@ -65,6 +65,8 @@ TMB_WAITS(0x1fbd08);
 // totalWeight sums portionWeight; the macro and micro sections restart at 0 and gOkToDrawProgressBar = 1.
 TMB_ROUTINE(0x1fc530, "initProgressBar__Fiiib", calls, none)
 {
+    uint32_t asFloat;
+    uint32_t asFloat2;
     uint64_t lo;
     uint64_t lo1;
     uint64_t lo2;
@@ -200,16 +202,14 @@ clearWeight:
 afterF204a68:
     {
         const uint32_t v1Value4 = call.reg(s2) - call.reg(s0);
-        f[0] = 0x43c80000u;
         const uint32_t v1Value5 = v1Value4 + 0x190;
         const uint32_t v0Value6 = call.reg(s5) << 1;
-        f[1] = v1Value5;
-        f[1] = bozo::ps2f::fromInt(f[1]);
+        f[1] = bozo::ps2f::fromInt(v1Value5);
         const uint32_t v0Value7 = v0Value6 + call.reg(s5);
         call.write<uint32_t>(call.reg(fp) - 0x7820, v0Value7);
         call.write<uint32_t>(0x750000u - 0x7678, call.reg(s5));
         // numSections;
-        f[0] = bozo::fdiv(ctx, f[0], f[1]);
+        f[0] = bozo::fdiv(ctx, 0x43c80000u, f[1]);
         call.write<uint32_t>(call.reg(s4) - 0x7808, f[0]);
         call.leave(at, 0x43c80000);
         call.leave(v0, v0Value7);
@@ -224,16 +224,14 @@ afterF204a68:
     fillSection0:
             {
                 const uint32_t v0Value8 = call.reg(s2) - call.reg(s0);
-                f[0] = 0x41700000u;
                 const uint32_t v0Value9 = v0Value8 + 0x190;
                 const uint32_t v1Value6 = call.reg(t4) + 1;
-                f[1] = v0Value9;
-                f[1] = bozo::ps2f::fromInt(f[1]);
+                f[1] = bozo::ps2f::fromInt(v0Value9);
                 const uint32_t a0Value2 = call.reg(s4) - 0x7808;
                 const uint32_t v0Value10 = v1Value6 << 2;
                 const uint32_t v0Value11 = v0Value10 + a0Value2;
                 v1Value7 = static_cast<int64_t>(wide(v1Value6)) < static_cast<int64_t>(call.reg64(s0));
-                f[0] = bozo::fdiv(ctx, f[0], f[1]);
+                f[0] = bozo::fdiv(ctx, 0x41700000u, f[1]);
                 element<&GameBss::partWeight>(v0Value11) = f[0];
                 call.leave(at, 0x41700000);
                 call.leave(v0, v0Value11);
@@ -267,17 +265,20 @@ afterF204a68:
         bozo_break(rdram, ctx, rt, 0x7);
     }
     {
-        // numSections;
-        f[1] = call.read<uint32_t>(0x4fa864); // 0.95f
-        t5Value = call.reg(s4) - 0x7808;
-        element<&GameBss::numSections>(sym::numSections.address + 0x4) = 2u;
-        t1Value = static_cast<uint32_t>(static_cast<int32_t>(call.reg(s3)) >> 10);
-        element<&GameBss::partWeight>(t5Value + 0x50) = f[1];
-        f[0] = t1Value;
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        f[2] = call.read<uint32_t>(0x4fa868); // 0.05f
-        t2Value = call.reg(fp) - 0x7820;
-        element<&GameBss::partWeight>(t5Value + 0x54) = f[2];
+        {
+             // numSections;
+            const uint32_t c0_95 = call.read<uint32_t>(0x4fa864); // 0.95f
+            t5Value = call.reg(s4) - 0x7808;
+            element<&GameBss::numSections>(sym::numSections.address + 0x4) = 2u;
+            t1Value = static_cast<uint32_t>(static_cast<int32_t>(call.reg(s3)) >> 10);
+            element<&GameBss::partWeight>(t5Value + 0x50) = c0_95;
+            const uint32_t f0Value = t1Value;
+            asFloat = bozo::ps2f::fromInt(f0Value);
+            const uint32_t c0_05 = call.read<uint32_t>(0x4fa868); // 0.05f
+            t2Value = call.reg(fp) - 0x7820;
+            element<&GameBss::partWeight>(t5Value + 0x54) = c0_05;
+            f[2] = c0_05;
+        }
         call.leave(v0, 2);
         call.leave64(v1, 0xea60ull);
         call.leave(a2, 0xc8);
@@ -289,7 +290,7 @@ afterF204a68:
     }
     lo = ctx->lo;
     call.leave64(a3, lo);
-    bozo::div(ctx->hi, ctx->lo, call.reg(a0), call.reg(a1));
+    bozo::div(ctx->hi, ctx->lo, call.reg(a0), static_cast<uint32_t>(a1Value2));
     lo1 = ctx->lo1;
     call.leave64(t3, lo1);
     element<&GameBss::portionWeight>(t2Value + 0x4) = static_cast<uint32_t>(lo1);
@@ -301,19 +302,22 @@ afterF204a68:
         const uint32_t portionWeight3 = static_cast<uint32_t>(lo) + static_cast<uint32_t>(lo2);
         element<&GameBss::portionWeight>(t2Value + 0x8) = portionWeight3;
         const uint32_t a2Value2 = call.reg(v0) + t1Value;
-        f[1] = a2Value2;
-        f[1] = bozo::ps2f::fromInt(f[1]);
-        f[0] = bozo::fdiv(ctx, f[0], f[1]);
-        element<&GameBss::partWeight>(t5Value + 0xa0) = f[0];
+        {
+            const uint32_t f1Value3 = a2Value2;
+            asFloat2 = bozo::ps2f::fromInt(f1Value3);
+            const uint32_t quotient = bozo::fdiv(ctx, asFloat, asFloat2);
+            element<&GameBss::partWeight>(t5Value + 0xa0) = quotient;
+            f[0] = quotient;
+            f[1] = asFloat2;
+        }
         call.leave(a2, a2Value2);
         call.leave(a3, portionWeight3);
     }
     if (static_cast<int64_t>(call.reg64(s0)) > 0)
     {
         {
-            f[0] = 0x43480000u;
             const uint32_t v1Value9 = t5Value + 0xa4;
-            f[0] = bozo::fdiv(ctx, f[0], f[1]);
+            f[0] = bozo::fdiv(ctx, 0x43480000u, asFloat2);
             call.leave(at, 0x43480000);
             call.leave(v1, v1Value9);
         }
@@ -478,6 +482,7 @@ TMB_WAITS(0x1fc530);
 // t0 macro, a3 micro, t1 totalWeight, t3/a2 0x750000 (the weight tables' high half).
 TMB_ROUTINE(0x1fc8d0, "informProgressBar__Ff", calls, none)
 {
+    uint32_t asInt;
     uint32_t gOkToDrawProgressBar;
     uint32_t a0Value;
     uint32_t a0Value3;
@@ -520,11 +525,11 @@ TMB_ROUTINE(0x1fc8d0, "informProgressBar__Ff", calls, none)
     f[0] = 0x3f800000u;
     f[3] = f[12];
     f[2] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[12]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(0x3f800000u, f[12]));
     call.leave(t2, 0);
     if (bozo::fcond(ctx))
     {
-        f[3] = f[0];
+        f[3] = 0x3f800000u;
     }
 clamped:
     gOkToDrawProgressBar = sdata->gOkToDrawProgressBar;
@@ -613,12 +618,17 @@ divided:
         f[1] = element<&GameBss::portionWeight>(v0Value4);
         f[1] = bozo::ps2f::fromInt(f[1]);
         const uint32_t v1Value5 = v1Value4 + call.reg(a2);
-        f[0] = element<&GameBss::partWeight>(v1Value5);
-        f[0] = bozo::fmul(ctx, f[3], f[0]);
-        f[2] = bozo::fadd(ctx, f[2], f[0]);
-        f[1] = bozo::fmul(ctx, f[2], f[1]);
-        f[0] = bozo::ps2f::toInt(f[1]);
-        const uint32_t v0Value5 = f[0];
+        {
+            const uint32_t partWeight2 = element<&GameBss::partWeight>(v1Value5);
+            const uint32_t product = bozo::fmul(ctx, f[3], partWeight2);
+            const uint32_t sum = bozo::fadd(ctx, f[2], product);
+            const uint32_t product2 = bozo::fmul(ctx, sum, f[1]);
+            asInt = bozo::ps2f::toInt(product2);
+            f[0] = asInt;
+            f[1] = product2;
+            f[2] = sum;
+        }
+        const uint32_t v0Value5 = asInt;
         const uint32_t t2Value2 = call.reg(t2) + v0Value5;
         a0Value3 = t2Value2 << 10;
         call.leave(v0, v0Value5);

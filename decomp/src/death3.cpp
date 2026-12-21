@@ -138,9 +138,9 @@ TMB_ROUTINE(0x120078, "Death3Update__Fv", calls, none)
         {
             f[20] = 0xc1200000u;
             f[21] = 0x41200000u;
-            f[12] = f[20];
+            f[12] = 0xc1200000u;
             f[22] = 0;
-            f[13] = f[21];
+            f[13] = 0x41200000u;
             call.leave(at, 0x41200000);
         }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf1)) return;

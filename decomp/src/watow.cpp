@@ -90,11 +90,11 @@ TMB_ROUTINE(0x1b08f0, "InitWaterTowerAfter__10WaterTower", calls, none)
         f[20] = 0;
         as<WaterTower>(static_cast<uint32_t>(waterTower))->falling = 0;
         as<WaterTower>(static_cast<uint32_t>(waterTower))->fallen = 0;
-        f[12] = f[20];
+        f[12] = 0u;
         as<WaterTower>(static_cast<uint32_t>(waterTower))->legHit0 = 0;
-        f[13] = f[20];
+        f[13] = 0u;
         as<WaterTower>(static_cast<uint32_t>(waterTower))->legHit1 = 0;
-        f[14] = f[20];
+        f[14] = 0u;
         as<WaterTower>(static_cast<uint32_t>(waterTower))->legHit2 = 0;
         as<WaterTower>(static_cast<uint32_t>(waterTower))->legHit3 = 0;
         as<WaterTower>(static_cast<uint32_t>(waterTower))->tipSide = 0;
@@ -498,14 +498,18 @@ afterBoundFAngle3:
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
 afterMathfRotMatrixRPH:
     {
-        hierCsPool = as<WaterTower>(self)->cs;
-        // type: hierCsPool HierCsPool
-        f[1] = call.read<uint32_t>(0x4fa2e0); // 0.15f
-        f[0] = as<HierCsPool>(hierCsPool)->positionZ;
-        // type: hierCsPool HierCsPool
-        tipSide = as<WaterTower>(self)->tipSide;
-        f[0] = bozo::fsub(ctx, f[0], f[1]);
-        as<HierCsPool>(hierCsPool)->positionZ = f[0];
+        {
+            hierCsPool = as<WaterTower>(self)->cs;
+             // type: hierCsPool HierCsPool
+            const uint32_t c0_15 = call.read<uint32_t>(0x4fa2e0); // 0.15f
+            const uint32_t positionZ = as<HierCsPool>(hierCsPool)->positionZ;
+             // type: hierCsPool HierCsPool
+            tipSide = as<WaterTower>(self)->tipSide;
+            const uint32_t difference = bozo::fsub(ctx, positionZ, c0_15);
+            as<HierCsPool>(hierCsPool)->positionZ = difference;
+            f[0] = difference;
+            f[1] = c0_15;
+        }
         call.leave(v0, tipSide);
         call.leave(v1, hierCsPool);
         call.leave(a0, hierCsPool);
@@ -541,8 +545,8 @@ afterMathfRotMatrixRPH:
     }
     f[12] = 0;
     call.move(a0, s1);
-    f[13] = f[12];
-    f[14] = f[12];
+    f[13] = 0u;
+    f[14] = 0u;
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector)) return;
 afterMathfSetFVector:
     legHit0 = as<WaterTower>(self)->legHit0;

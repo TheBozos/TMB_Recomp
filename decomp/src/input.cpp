@@ -725,6 +725,7 @@ TMB_RESUMES(0x1d9870, 0x1d98c4u);
 // is under 10, max when max < |s|, else s. v1 |s|.
 TMB_ROUTINE(0x1d9148, "inputScaleAnalogButton__Fiii", leaf, v0)
 {
+    uint32_t asInt;
     uint32_t v1Value;
     enum
     {
@@ -736,14 +737,20 @@ TMB_ROUTINE(0x1d9148, "inputScaleAnalogButton__Fiii", leaf, v0)
     {
         f[2] = bozo::ps2f::fromInt(call.reg(a0));
         const uint32_t atValue = k255;
-        f[3] = k255;
-        f[1] = bozo::ps2f::fromInt(call.reg(a1));
-        f[0] = bozo::ps2f::fromInt(call.reg(a2));
-        f[2] = bozo::fdiv(ctx, f[2], f[3]);
-        f[0] = bozo::fsub(ctx, f[0], f[1]);
-        f[2] = bozo::fmul(ctx, f[2], f[0]);
-        f[0] = bozo::ps2f::toInt(f[2]);
-        const uint32_t v0Value = f[0];
+        {
+            const uint32_t f3Value = k255;
+            const uint32_t asFloat = bozo::ps2f::fromInt(call.reg(a1));
+            const uint32_t asFloat2 = bozo::ps2f::fromInt(call.reg(a2));
+            const uint32_t quotient = bozo::fdiv(ctx, f[2], f3Value);
+            const uint32_t difference = bozo::fsub(ctx, asFloat2, asFloat);
+            const uint32_t product = bozo::fmul(ctx, quotient, difference);
+            asInt = bozo::ps2f::toInt(product);
+            f[0] = asInt;
+            f[1] = asFloat;
+            f[2] = product;
+            f[3] = f3Value;
+        }
+        const uint32_t v0Value = asInt;
         const uint32_t scaled = call.reg(a1) + v0Value;
         v1Value = static_cast<int32_t>(scaled) < 0 ? 0u - scaled : scaled;
         call.leave(at, atValue);
@@ -1515,7 +1522,7 @@ extIdRead:
         if (!c)
         {
             {
-                const bool c = call.reg64(v1) == call.reg64(v0);
+                const bool c = wide(padId) == 7ull;
                 call.leave(v0, call.reg(s5) - 0x480);
                 if (c)
                     goto id7;
@@ -1931,6 +1938,9 @@ TMB_RESUMES(0x1d73e8, 0x1d7438u, 0x1d74d0u, 0x1d74f8u, 0x1d7550u, 0x1d757cu, 0x1
 // s1 pad, s2 position, s0 the button word, s3 pad * 32, s4 the 0x670000 page, a1/a2 the bits, a3 padInputMode.
 TMB_ROUTINE(0x1d7ba0, "inputLgConvertPositionData__FiP13lgDevPosition", calls, none)
 {
+    uint64_t a0Value;
+    uint32_t flags3;
+    uint32_t v1Value5;
     uint32_t padInputMode;
     uint32_t a1Value3;
     uint32_t a2Value;
@@ -1990,7 +2000,7 @@ TMB_ROUTINE(0x1d7ba0, "inputLgConvertPositionData__FiP13lgDevPosition", calls, n
     }
     call.open64(0x60, {{s4, 0x40}, {s1, 0x10}, {s3, 0x30}, {s2, 0x20}, {s0, 0}, {ra, 0x50}});
     {
-        const uint64_t a0Value = call.reg64(a0);
+        a0Value = call.reg64(a0);
         const uint32_t s3Value = static_cast<uint32_t>(a0Value) << 5;
         // ctlpadBuf;
         const uint32_t ctlPadBuf = sym::ctlpadBuf.address + s3Value;
@@ -2035,7 +2045,7 @@ TMB_ROUTINE(0x1d7ba0, "inputLgConvertPositionData__FiP13lgDevPosition", calls, n
     else
     {
         {
-            v0Value2 = call.reg64(a1) & 0x10000ull;
+            v0Value2 = wide(buttons2) & 0x10000ull;
             call.leave64(v0, v0Value2);
         }
         if (v0Value2 != 0)
@@ -2043,7 +2053,7 @@ TMB_ROUTINE(0x1d7ba0, "inputLgConvertPositionData__FiP13lgDevPosition", calls, n
             call.leave64(s0, call.reg64(s0) | 0x4000ull);
         }
         {
-            v0Value3 = call.reg64(a1) & 0x40000ull;
+            v0Value3 = wide(buttons2) & 0x40000ull;
             call.leave64(v0, v0Value3);
         }
         if (v0Value3 != 0)
@@ -2051,7 +2061,7 @@ TMB_ROUTINE(0x1d7ba0, "inputLgConvertPositionData__FiP13lgDevPosition", calls, n
             call.leave64(s0, call.reg64(s0) | 0x2000ull);
         }
         {
-            v0Value4 = call.reg64(a1) & 0x20000ull;
+            v0Value4 = wide(buttons2) & 0x20000ull;
         }
         {
             const bool c = v0Value4 == 0;
@@ -2062,7 +2072,7 @@ TMB_ROUTINE(0x1d7ba0, "inputLgConvertPositionData__FiP13lgDevPosition", calls, n
             }
         }
         {
-            v0Value5 = call.reg64(a1) & 0x80000ull;
+            v0Value5 = wide(buttons2) & 0x80000ull;
             call.leave64(v0, v0Value5);
         }
         if (v0Value5 != 0)
@@ -2072,7 +2082,7 @@ TMB_ROUTINE(0x1d7ba0, "inputLgConvertPositionData__FiP13lgDevPosition", calls, n
         call.leave(v1, 0x18);
     }
     call.leave(a0, 0x670000);
-    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), call.reg(v1)));
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, static_cast<uint32_t>(a0Value), call.reg(v1)));
     {
         const uint32_t v0Value6 = 0x670000u - 0x250;
         // usbDeviceDescription;
@@ -2087,7 +2097,7 @@ TMB_ROUTINE(0x1d7ba0, "inputLgConvertPositionData__FiP13lgDevPosition", calls, n
     if (v1Value3 != 0)
     {
         {
-            v0Value8 = call.reg64(a2) & 0x400000ull;
+            v0Value8 = wide(buttons2) & 0x400000ull;
             call.leave64(v0, v0Value8);
         }
         if (v0Value8 != 0)
@@ -2095,7 +2105,7 @@ TMB_ROUTINE(0x1d7ba0, "inputLgConvertPositionData__FiP13lgDevPosition", calls, n
             call.leave64(s0, call.reg64(s0) | 0x400ull);
         }
         {
-            const uint64_t v0Value9 = call.reg64(a1) & 0x800000ull;
+            const uint64_t v0Value9 = wide(buttons2) & 0x800000ull;
             call.leave64(v0, v0Value9);
         }
     }
@@ -2106,13 +2116,13 @@ TMB_ROUTINE(0x1d7ba0, "inputLgConvertPositionData__FiP13lgDevPosition", calls, n
             call.leave(v0, 0x80000);
             if (!c)
             {
-                call.leave64(v0, call.reg64(a2) & call.reg64(v0));
+                call.leave64(v0, wide(buttons2) & 0x80000ull);
                 if (call.reg64(v0) != 0)
                 {
                     call.leave64(s0, call.reg64(s0) | 0x800ull);
                 }
                 {
-                    v0Value10 = call.reg64(a1) & 0x20000ull;
+                    v0Value10 = wide(buttons2) & 0x20000ull;
                     call.leave64(v0, v0Value10);
                 }
                 if (v0Value10 != 0)
@@ -2152,7 +2162,7 @@ secondFlagsAt:
         call.leave(v0, 0x2000000);
         if (!c)
         {
-            call.leave64(v0, call.reg64(a2) & call.reg64(v0));
+            call.leave64(v0, call.reg64(a2) & 0x2000000ull);
             if (call.reg64(v0) != 0)
             {
                 call.leave64(s0, call.reg64(s0) | 0x200ull);
@@ -2179,7 +2189,7 @@ secondFlagsAt:
             call.leave(v0, 0x10000);
             if (call.reg64(a3) == 0)
             {
-                call.leave64(v0, call.reg64(a2) & call.reg64(v0));
+                call.leave64(v0, call.reg64(a2) & 0x10000ull);
                 if (call.reg64(v0) != 0)
                 {
                     call.leave64(s0, call.reg64(s0) | 0x4000ull);
@@ -2247,14 +2257,14 @@ thirdFlagsAt:
     {
         const uint32_t usbDeviceDescription4 = call.reg(v1) + call.reg(v0);
         // type: usbDeviceDescription4 UsbDeviceDescription
-        const uint32_t flags3 = as<UsbDeviceDescription>(usbDeviceDescription4)->flags;
+        flags3 = as<UsbDeviceDescription>(usbDeviceDescription4)->flags;
         v0Value15 = wide(flags3) & 0x20ull;
         call.leave64(v0, v0Value15);
         call.leave(v1, flags3);
     }
     if (v0Value15 != 0)
     {
-        call.leave64(v0, call.reg64(v1) & 0x80ull);
+        call.leave64(v0, wide(flags3) & 0x80ull);
         if (call.reg64(a3) == 0)
         {
             {
@@ -2288,7 +2298,7 @@ thirdFlagsAt:
                 call.leave(v0, 0x80000);
                 if (!c)
                 {
-                    call.leave64(v0, call.reg64(a2) & call.reg64(v0));
+                    call.leave64(v0, call.reg64(a2) & 0x80000ull);
                     if (call.reg64(v0) != 0)
                     {
                         call.leave64(s0, call.reg64(s0) | 0x1000ull);
@@ -2379,7 +2389,7 @@ thirdFlagsAt:
             const uint32_t lgDevPosition = v1Value4 + sym::usbDevicePosition.address;
             // type: lgDevPosition LgDevPosition
             const uint32_t wheel = as<LgDevPosition>(lgDevPosition)->wheel;
-            const uint32_t v1Value5 = wheel - 0x80;
+            v1Value5 = wheel - 0x80;
             v0Value21 = static_cast<int64_t>(wide(v1Value5)) < 11;
             call.leave(v0, v0Value21);
             call.leave(v1, v1Value5);
@@ -2389,7 +2399,7 @@ thirdFlagsAt:
         {
             call.leave64(s0, call.reg64(s0) | 0x2000ull);
         }
-        call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < -10);
+        call.leave(v0, static_cast<int64_t>(wide(v1Value5)) < -10);
         {
             const bool c = call.reg64(v0) == 0;
             call.leave(v0, 0xffff8000);
@@ -2907,7 +2917,7 @@ axis1:
             if (!c)
             {
                 {
-                    const bool c = call.reg64(s1) == call.reg64(v0);
+                    const bool c = call.reg64(s1) == 0x10ull;
                     call.move(v0, s5);
                     if (c)
                         goto dir10;
@@ -2966,6 +2976,9 @@ TMB_RESUMES(0x1d8c58, 0x1d8cc0u, 0x1d8cd4u, 0x1d8ce4u, 0x1d8cf0u);
 // ranges, 92..162 0; clamped to -127..127, |v| <= 1 is 0. s1 axis, s2 pad, s0 the value.
 TMB_ROUTINE(0x1d8da8, "inputFixAnalogValue__Fii", calls, none)
 {
+    uint32_t a0Value2;
+    uint32_t asInt;
+    uint32_t asInt2;
     uint64_t lo;
     uint64_t lo2;
     uint32_t lgCombo;
@@ -3044,7 +3057,7 @@ usbChecked:
         if (!c)
         {
             {
-                const bool c = call.reg64(s1) == call.reg64(v0);
+                const bool c = call.reg64(s1) == 3ull;
                 call.move(v0, s0);
                 if (c)
                     goto done;
@@ -3086,9 +3099,9 @@ usbChecked:
             call.leave(a1, a1Value);
         }
         // oldTurnVal;
-        bozo::div(ctx->hi, ctx->lo, v1Value4, call.reg(a0));
+        bozo::div(ctx->hi, ctx->lo, v1Value4, 0x75u);
         call.leave(a3, call.reg(s2) << 2);
-        if (call.reg64(a0) == 0)
+        if (0x75ull == 0)
         {
             ctx->pc = 0x1d8e68;
             bozo_break(rdram, ctx, rt, 0x7);
@@ -3125,7 +3138,7 @@ usbChecked:
             {
                 const uint32_t a1Value2 = call.reg(a1) - 0x76;
                 const uint32_t a0Value = a1Value2 << 7;
-                const uint32_t a0Value2 = a0Value - a1Value2;
+                a0Value2 = a0Value - a1Value2;
                 call.leave(v0, 0x75);
                 call.leave(v1, 0x670000);
                 call.leave(a0, a0Value2);
@@ -3136,9 +3149,9 @@ usbChecked:
                 ctx->pc = 0x1d8ebc;
                 bozo_break(rdram, ctx, rt, 0x7);
             }
-            bozo::div(ctx->hi, ctx->lo, call.reg(a0), call.reg(v0));
+            bozo::div(ctx->hi, ctx->lo, a0Value2, 0x75u);
             {
-                const uint32_t v1Value6 = call.reg(v1) + 0x460;
+                const uint32_t v1Value6 = 0x670000u + 0x460;
                 const uint32_t a3Value = call.reg(s2) << 2;
                 const uint32_t v1Value7 = a3Value + v1Value6;
                 lgCombo = element<&GameBss::lgCombo>(v1Value7);
@@ -3248,17 +3261,24 @@ axisRead:
         if (!c)
         {
             {
-                f[4] = static_cast<uint32_t>(v0Value8);
-                f[4] = bozo::ps2f::fromInt(f[4]);
-                f[2] = 0x43610000u;
-                f[3] = 0x42800000u;
-                f[1] = 0x41f00000u;
-                f[4] = bozo::fsub(ctx, f[4], f[2]);
-                f[0] = bozo::fmul(ctx, f[4], f[3]);
-                f[0] = bozo::fdiv(ctx, f[0], f[1]);
-                f[0] = bozo::fadd(ctx, f[0], f[3]);
-                f[1] = bozo::ps2f::toInt(f[0]);
-                const uint32_t s0Value3 = f[1];
+                {
+                    const uint32_t f4Value = static_cast<uint32_t>(v0Value8);
+                    const uint32_t asFloat = bozo::ps2f::fromInt(f4Value);
+                    const uint32_t c225 = 0x43610000u;
+                    const uint32_t c64 = 0x42800000u;
+                    const uint32_t c30 = 0x41f00000u;
+                    const uint32_t difference = bozo::fsub(ctx, asFloat, c225);
+                    const uint32_t product = bozo::fmul(ctx, difference, c64);
+                    const uint32_t quotient = bozo::fdiv(ctx, product, c30);
+                    const uint32_t sum = bozo::fadd(ctx, quotient, c64);
+                    asInt = bozo::ps2f::toInt(sum);
+                    f[0] = sum;
+                    f[1] = asInt;
+                    f[2] = c225;
+                    f[3] = c64;
+                    f[4] = difference;
+                }
+                const uint32_t s0Value3 = asInt;
                 v0Value10 = static_cast<int64_t>(wide(s0Value3)) < 128;
                 call.leave(at, 0x41f00000);
                 call.leave(v0, v0Value10);
@@ -3276,16 +3296,23 @@ axisRead:
         if (!c)
         {
             {
-                f[3] = call.reg(s0);
-                f[3] = bozo::ps2f::fromInt(f[3]);
-                f[2] = 0x43220000u;
-                f[0] = 0x42800000u;
-                f[1] = 0x3c800000u;
-                f[4] = bozo::fsub(ctx, f[3], f[2]);
-                f[0] = bozo::fmul(ctx, f[4], f[0]);
-                f[0] = bozo::fmul(ctx, f[0], f[1]);
-                f[1] = bozo::ps2f::toInt(f[0]);
-                const uint32_t s0Value4 = f[1];
+                {
+                    const uint32_t f3Value = call.reg(s0);
+                    const uint32_t asFloat2 = bozo::ps2f::fromInt(f3Value);
+                    const uint32_t c162 = 0x43220000u;
+                    const uint32_t c642 = 0x42800000u;
+                    const uint32_t c0_015625 = 0x3c800000u;
+                    const uint32_t difference2 = bozo::fsub(ctx, asFloat2, c162);
+                    const uint32_t product2 = bozo::fmul(ctx, difference2, c642);
+                    const uint32_t product3 = bozo::fmul(ctx, product2, c0_015625);
+                    asInt2 = bozo::ps2f::toInt(product3);
+                    f[0] = product3;
+                    f[1] = asInt2;
+                    f[2] = c162;
+                    f[3] = asFloat2;
+                    f[4] = difference2;
+                }
+                const uint32_t s0Value4 = asInt2;
                 v0Value11 = static_cast<int64_t>(wide(s0Value4)) < 65;
                 call.leave(at, 0x3c800000);
                 call.leave(v0, v0Value11);
@@ -3303,14 +3330,20 @@ axisRead:
         if (!c)
         {
             {
-                f[4] = call.reg(s0);
-                f[4] = bozo::ps2f::fromInt(f[4]);
-                f[0] = 0x42800000u;
-                f[2] = 0x41f00000u;
-                f[1] = 0xc2fe0000u;
-                f[0] = bozo::fmul(ctx, f[4], f[0]);
-                f[0] = bozo::fdiv(ctx, f[0], f[2]);
-                f[0] = bozo::fadd(ctx, f[0], f[1]);
+                {
+                    const uint32_t f4Value2 = call.reg(s0);
+                    const uint32_t asFloat3 = bozo::ps2f::fromInt(f4Value2);
+                    const uint32_t c643 = 0x42800000u;
+                    const uint32_t c302 = 0x41f00000u;
+                    const uint32_t cminus127 = 0xc2fe0000u;
+                    const uint32_t product4 = bozo::fmul(ctx, asFloat3, c643);
+                    const uint32_t quotient2 = bozo::fdiv(ctx, product4, c302);
+                    const uint32_t sum2 = bozo::fadd(ctx, quotient2, cminus127);
+                    f[0] = sum2;
+                    f[1] = cminus127;
+                    f[2] = c302;
+                    f[4] = asFloat3;
+                }
                 call.leave(at, 0xc2fe0000u);
                 call.leave(v1, 0xffffff81u);
             }
@@ -3325,14 +3358,21 @@ axisRead:
             goto deadBand;
     }
     {
-        f[3] = call.reg(s0);
-        f[3] = bozo::ps2f::fromInt(f[3]);
-        f[2] = 0x42b80000u;
-        f[0] = 0xc2800000u;
-        f[1] = 0x42780000u;
-        f[4] = bozo::fsub(ctx, f[2], f[3]);
-        f[0] = bozo::fmul(ctx, f[4], f[0]);
-        f[0] = bozo::fdiv(ctx, f[0], f[1]);
+        {
+            const uint32_t f3Value2 = call.reg(s0);
+            const uint32_t asFloat4 = bozo::ps2f::fromInt(f3Value2);
+            const uint32_t c92 = 0x42b80000u;
+            const uint32_t cminus64 = 0xc2800000u;
+            const uint32_t c62 = 0x42780000u;
+            const uint32_t difference3 = bozo::fsub(ctx, c92, asFloat4);
+            const uint32_t product5 = bozo::fmul(ctx, difference3, cminus64);
+            const uint32_t quotient3 = bozo::fdiv(ctx, product5, c62);
+            f[0] = quotient3;
+            f[1] = c62;
+            f[2] = c92;
+            f[3] = asFloat4;
+            f[4] = difference3;
+        }
         call.leave(at, 0x42780000);
         call.leave(v1, 0xffffffc0u);
     }
@@ -4138,7 +4178,7 @@ remap:
         if (!c)
         {
             {
-                const bool c = call.reg64(key) == call.reg64(v0);
+                const bool c = call.reg64(key) == 0x100ull;
                 call.leave(v0, 1);
                 if (c)
                     goto key0x100;
@@ -4169,7 +4209,7 @@ keyAbove0x800:
         if (!c)
         {
             {
-                const bool c = call.reg64(key) == call.reg64(v0);
+                const bool c = call.reg64(key) == 0x1000ull;
                 call.leave(v0, 1);
                 if (c)
                     goto key0x1000;

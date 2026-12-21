@@ -277,7 +277,7 @@ nextNode:
         if (!c)
         {
             {
-                const bool c = call.reg64(a0) == call.reg64(v0);
+                const bool c = call.reg64(a0) == 1ull;
                 call.leave(a0, as<SkeletonTraverseFrame>(call.sp())->poppedEntryPtr);
                 if (c)
                     goto copyParent;
@@ -322,7 +322,7 @@ afterAnimationCheckDirty:
     }
 checkWeight:
     f[0] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], 0u));
     call.leave(a0, as<SkeletonTraverseFrame>(call.sp())->poppedEntryPtr);
     if (bozo::fcond(ctx))
         goto popNext;

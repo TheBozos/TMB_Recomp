@@ -2050,7 +2050,7 @@ checkCode:
     as<Combo>(self)->combosActive = 0;
     if (wide(secretCode2) != call.reg64(v0))
     {
-        call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(v1)));
+        call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(wide(secretCode2)));
         {
             const bool c = call.reg64(v0) != 0;
             call.leave(v0, 0x6030000);
@@ -2060,8 +2060,8 @@ checkCode:
                     v0Value26 = 0x50000ull | 0x505ull;
                 }
                 {
-                    const bool c = call.reg64(v1) == v0Value26;
-                    call.leave(v0, static_cast<int64_t>(v0Value26) < static_cast<int64_t>(call.reg64(v1)));
+                    const bool c = wide(secretCode2) == v0Value26;
+                    call.leave(v0, static_cast<int64_t>(v0Value26) < static_cast<int64_t>(wide(secretCode2)));
                     if (c)
                         goto codeFound;
                 }

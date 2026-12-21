@@ -193,6 +193,7 @@ TMB_RESUMES(0x1f6a68, 0x1f6ab8u);
 // 0.0005) (f12..f15); else it drops straight to t.
 TMB_ROUTINE(0x1f67f0, "timerEndOfRealTimeProcessing__Fv", calls, none)
 {
+    uint32_t overloadScaleValue;
     uint32_t lastFrameTics;
     enum
     {
@@ -225,16 +226,22 @@ TMB_ROUTINE(0x1f67f0, "timerEndOfRealTimeProcessing__Fv", calls, none)
 gotTics:
     {
         const uint32_t begFrameTics = sdata->begFrameTics;
-        f[1] = call.read<uint32_t>(0x4fa838); // 9601.92f
-        lastFrameTics = call.reg(v0) - begFrameTics;
-        f[12] = sdata->overloadScaleValue;
-        f[0] = lastFrameTics;
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        sdata->endFrameTics = call.reg(v0);
-        f[13] = bozo::fdiv(ctx, f[0], f[1]);
+        {
+            const uint32_t c9601_92 = call.read<uint32_t>(0x4fa838); // 9601.92f
+            lastFrameTics = call.reg(v0) - begFrameTics;
+            overloadScaleValue = sdata->overloadScaleValue;
+            const uint32_t f0Value = lastFrameTics;
+            const uint32_t asFloat = bozo::ps2f::fromInt(f0Value);
+            sdata->endFrameTics = call.reg(v0);
+            const uint32_t quotient = bozo::fdiv(ctx, asFloat, c9601_92);
+            f[0] = asFloat;
+            f[1] = c9601_92;
+            f[12] = overloadScaleValue;
+            f[13] = quotient;
+        }
         call.leave(v1, lastFrameTics);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[12], f[13]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(overloadScaleValue, f[13]));
     sdata->lastFrameTics = lastFrameTics;
     if (bozo::fcond(ctx))
     {

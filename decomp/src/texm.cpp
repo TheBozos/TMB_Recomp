@@ -2872,35 +2872,46 @@ vramTop:
     {
         const uint32_t v1Value6 = call.reg(s4) >> 1;
         const uint64_t v0Value12 = call.reg64(v0) | wide(v1Value6);
-        f[1] = static_cast<uint32_t>(v0Value12);
-        f[1] = bozo::ps2f::fromInt(f[1]);
-        f[1] = bozo::fadd(ctx, f[1], f[1]);
+        {
+            const uint32_t f1Value2 = static_cast<uint32_t>(v0Value12);
+            const uint32_t asFloat = bozo::ps2f::fromInt(f1Value2);
+            const uint32_t sum = bozo::fadd(ctx, asFloat, asFloat);
+            f[1] = sum;
+        }
         call.leave64(v0, v0Value12);
     }
 scaleWanted:
     call.leave(v1, call.reg(t0) >> 1);
     if (static_cast<int64_t>(call.reg64(t0)) >= 0)
     {
-        f[0] = call.reg(t0);
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        f[20] = bozo::fdiv(ctx, f[1], f[0]);
+        {
+            const uint32_t f0Value = call.reg(t0);
+            const uint32_t asFloat2 = bozo::ps2f::fromInt(f0Value);
+            const uint32_t quotient = bozo::fdiv(ctx, f[1], asFloat2);
+            f[0] = asFloat2;
+            f[20] = quotient;
+        }
     }
     else
     {
         const uint64_t v0Value13 = call.reg64(t0) & 0x1ull;
         const uint64_t v0Value14 = v0Value13 | call.reg64(v1);
-        f[0] = static_cast<uint32_t>(v0Value14);
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        f[0] = bozo::fadd(ctx, f[0], f[0]);
-        f[20] = bozo::fdiv(ctx, f[1], f[0]);
+        {
+            const uint32_t f0Value2 = static_cast<uint32_t>(v0Value14);
+            const uint32_t asFloat3 = bozo::ps2f::fromInt(f0Value2);
+            const uint32_t sum2 = bozo::fadd(ctx, asFloat3, asFloat3);
+            const uint32_t quotient2 = bozo::fdiv(ctx, f[1], sum2);
+            f[0] = sum2;
+            f[20] = quotient2;
+        }
         call.leave64(v0, v0Value14);
     }
     call.leave(at, 0x3f800000); // 1.0f
     f[0] = 0x3f800000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(0x3f800000u, f[20]));
     if (bozo::fcond(ctx))
     {
-        f[20] = f[0];
+        f[20] = 0x3f800000u;
     }
     call.leave(s1, 0);
     if (call.reg64(s7) == 0)
@@ -2916,16 +2927,18 @@ shareBins:
     }
     if (static_cast<int64_t>(wide(v0Value15)) >= 0)
     {
-        f[12] = v0Value15;
-        f[12] = bozo::ps2f::fromInt(f[12]);
+        f[12] = bozo::ps2f::fromInt(v0Value15);
          goto scaleCount;
     }
     {
         const uint64_t v0Value16 = call.reg64(v0) & 0x1ull;
         const uint64_t v0Value17 = v0Value16 | call.reg64(v1);
-        f[12] = static_cast<uint32_t>(v0Value17);
-        f[12] = bozo::ps2f::fromInt(f[12]);
-        f[12] = bozo::fadd(ctx, f[12], f[12]);
+        {
+            const uint32_t f12Value2 = static_cast<uint32_t>(v0Value17);
+            const uint32_t asFloat4 = bozo::ps2f::fromInt(f12Value2);
+            const uint32_t sum3 = bozo::fadd(ctx, asFloat4, asFloat4);
+            f[12] = sum3;
+        }
         call.leave64(v0, v0Value17);
     }
 scaleCount:
@@ -2955,9 +2968,12 @@ afterFptoui1:
         const uint32_t v1Value8 = call.reg(a0) >> 1;
         const uint64_t v0Value20 = call.reg64(a0) & 0x1ull;
         const uint64_t v0Value21 = v0Value20 | wide(v1Value8);
-        f[12] = static_cast<uint32_t>(v0Value21);
-        f[12] = bozo::ps2f::fromInt(f[12]);
-        f[12] = bozo::fadd(ctx, f[12], f[12]);
+        {
+            const uint32_t f12Value4 = static_cast<uint32_t>(v0Value21);
+            const uint32_t asFloat5 = bozo::ps2f::fromInt(f12Value4);
+            const uint32_t sum4 = bozo::fadd(ctx, asFloat5, asFloat5);
+            f[12] = sum4;
+        }
         call.leave64(v0, v0Value21);
         call.leave(v1, v1Value8);
     }

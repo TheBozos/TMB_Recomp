@@ -71,20 +71,28 @@ TMB_ROUTINE(0x1eeed8, "tdSphereTest__FP8_fvectorffT0", leaf, v0)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     const uint32_t a = fvector, b = call.arg(1), local = call.sp() - 0x10;
-    f[4] = std::bit_cast<uint32_t>(as<FVector>(a)->y);
-    f[3] = bozo::fsub(ctx, call.read<uint32_t>(b + 4), f[4]);
-    f[1] = std::bit_cast<uint32_t>(as<FVector>(a)->x);
-    f[2] = bozo::fsub(ctx, call.read<uint32_t>(b), f[1]);
-    f[5] = std::bit_cast<uint32_t>(as<FVector>(a)->z);
-    f[0] = bozo::fsub(ctx, call.read<uint32_t>(b + 8), f[5]);
-    call.write<uint32_t>(local + 4, f[3]);
-    call.write<uint32_t>(local, f[2]);
-    call.write<uint32_t>(local + 8, f[0]);
-    f[4] = bozo::fmul(ctx, f[3], f[3]);
-    f[1] = bozo::fmul(ctx, f[2], f[2]);
-    f[2] = bozo::fmul(ctx, f[0], f[0]);
-    f[1] = bozo::fadd(ctx, bozo::fadd(ctx, f[1], f[4]), f[2]);
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[13]));
+    {
+        const uint32_t f4Value = std::bit_cast<uint32_t>(as<FVector>(a)->y);
+        const uint32_t difference = bozo::fsub(ctx, call.read<uint32_t>(b + 4), f4Value);
+        const uint32_t f1Value = std::bit_cast<uint32_t>(as<FVector>(a)->x);
+        const uint32_t difference2 = bozo::fsub(ctx, call.read<uint32_t>(b), f1Value);
+        const uint32_t f5Value = std::bit_cast<uint32_t>(as<FVector>(a)->z);
+        const uint32_t difference3 = bozo::fsub(ctx, call.read<uint32_t>(b + 8), f5Value);
+        call.write<uint32_t>(local + 4, difference);
+        call.write<uint32_t>(local, difference2);
+        call.write<uint32_t>(local + 8, difference3);
+        const uint32_t product = bozo::fmul(ctx, difference, difference);
+        const uint32_t product2 = bozo::fmul(ctx, difference2, difference2);
+        const uint32_t product3 = bozo::fmul(ctx, difference3, difference3);
+        const uint32_t sum = bozo::fadd(ctx, bozo::fadd(ctx, product2, product), product3);
+        bozo::fcompare(ctx, bozo::ps2f::lt(sum, f[13]));
+        f[0] = difference3;
+        f[1] = sum;
+        f[2] = product3;
+        f[3] = difference;
+        f[4] = product;
+        f[5] = f5Value;
+    }
     call.ret(bozo::fcond(ctx) ? 1 : 0);
 }
 
@@ -357,16 +365,23 @@ TMB_ROUTINE(0x1eef40, "tdLodNode__FP8_hierlodPP9_hierhead", calls, none)
     f[2] = bozo::fsub(ctx, f[2], f[4]);
     levelCount = as<hierlod>(static_cast<uint32_t>(hierlod2))->levelCount;
     call.leave(t0, levelCount);
-    f[4] = std::bit_cast<uint32_t>(as<hierlod>(static_cast<uint32_t>(hierlod2))->centerZ);
-    f[5] = bozo::fmul(ctx, f[1], f[1]);
-    as<TdLodNodeFrame>(call.sp())->offsetY = f[1];
-    f[3] = bozo::fmul(ctx, f[2], f[2]);
-    as<TdLodNodeFrame>(call.sp())->offsetX = f[2];
-    f[0] = bozo::fsub(ctx, f[0], f[4]);
-    f[3] = bozo::fadd(ctx, f[3], f[5]);
-    f[2] = bozo::fmul(ctx, f[0], f[0]);
-    as<TdLodNodeFrame>(call.sp())->offsetZ = f[0];
-    f[3] = bozo::fadd(ctx, f[3], f[2]);
+    {
+        const uint32_t f4Value = std::bit_cast<uint32_t>(as<hierlod>(static_cast<uint32_t>(hierlod2))->centerZ);
+        const uint32_t product = bozo::fmul(ctx, f[1], f[1]);
+        as<TdLodNodeFrame>(call.sp())->offsetY = f[1];
+        const uint32_t product2 = bozo::fmul(ctx, f[2], f[2]);
+        as<TdLodNodeFrame>(call.sp())->offsetX = f[2];
+        const uint32_t difference = bozo::fsub(ctx, f[0], f4Value);
+        const uint32_t sum = bozo::fadd(ctx, product2, product);
+        const uint32_t product3 = bozo::fmul(ctx, difference, difference);
+        as<TdLodNodeFrame>(call.sp())->offsetZ = difference;
+        const uint32_t sum2 = bozo::fadd(ctx, sum, product3);
+        f[0] = difference;
+        f[2] = product3;
+        f[3] = sum2;
+        f[4] = f4Value;
+        f[5] = product;
+    }
     if (wide(levelCount) != 0)
     {
         call.leave(v1, static_cast<uint32_t>(hierlod2) + 0x24);
@@ -532,7 +547,7 @@ afterAnimationCheckDirty:
     }
 checkWeight:
     f[0] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], 0u));
     call.leave(v0, 0);
     if (bozo::fcond(ctx))
         goto done;
@@ -743,16 +758,22 @@ afterAnimationClearDirty:
     call.move(a0, sp);
     f[1] = call.read<uint32_t>(call.reg(s3) - 0x7b40);
     call.move(a1, s0);
-    f[2] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->y);
-    f[1] = bozo::fsub(ctx, f[1], f[0]);
-    f[3] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
-    call.write<uint32_t>(call.reg(s3) - 0x7b40, f[1]);
-    f[0] = std::bit_cast<uint32_t>(as<Matrix4>(matrix4)->m31);
-    f[2] = bozo::fsub(ctx, f[2], f[0]);
-    as<FVector>(call.reg(s0))->y = std::bit_cast<float>(static_cast<uint32_t>(f[2]));
-    f[0] = std::bit_cast<uint32_t>(as<Matrix4>(matrix4)->m32);
-    f[3] = bozo::fsub(ctx, f[3], f[0]);
-    as<FVector>(call.reg(s0))->z = std::bit_cast<float>(static_cast<uint32_t>(f[3]));
+    {
+        const uint32_t f2Value = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->y);
+        const uint32_t difference = bozo::fsub(ctx, f[1], f[0]);
+        const uint32_t f3Value = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
+        call.write<uint32_t>(call.reg(s3) - 0x7b40, difference);
+        const uint32_t f0Value = std::bit_cast<uint32_t>(as<Matrix4>(matrix4)->m31);
+        const uint32_t difference2 = bozo::fsub(ctx, f2Value, f0Value);
+        as<FVector>(call.reg(s0))->y = std::bit_cast<float>(static_cast<uint32_t>(difference2));
+        const uint32_t f0Value2 = std::bit_cast<uint32_t>(as<Matrix4>(matrix4)->m32);
+        const uint32_t difference3 = bozo::fsub(ctx, f3Value, f0Value2);
+        as<FVector>(call.reg(s0))->z = std::bit_cast<float>(static_cast<uint32_t>(difference3));
+        f[0] = f0Value2;
+        f[1] = difference;
+        f[2] = difference2;
+        f[3] = difference3;
+    }
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector)) return;
 afterMathfCopyVector:
     call.move(a0, s2);
@@ -1023,18 +1044,24 @@ translateGroup:
     if (wide(childCountHalf2) == 0)
         goto afterTdPush3;
     {
-        f[0] = std::bit_cast<uint32_t>(as<hiertranslate>(node)->x);
-        f[1] = call.read<uint32_t>(call.reg(s2) - 0x7b40);
-        f[2] = std::bit_cast<uint32_t>(as<FVector>(call.reg(a1))->y);
-        f[1] = bozo::fsub(ctx, f[1], f[0]);
-        f[3] = std::bit_cast<uint32_t>(as<FVector>(call.reg(a1))->z);
-        call.write<uint32_t>(call.reg(s2) - 0x7b40, f[1]);
-        f[0] = std::bit_cast<uint32_t>(as<hiertranslate>(node)->y);
-        f[2] = bozo::fsub(ctx, f[2], f[0]);
-        as<FVector>(call.reg(a1))->y = std::bit_cast<float>(static_cast<uint32_t>(f[2]));
-        f[0] = std::bit_cast<uint32_t>(as<hiertranslate>(node)->z);
-        f[3] = bozo::fsub(ctx, f[3], f[0]);
-        as<FVector>(call.reg(a1))->z = std::bit_cast<float>(static_cast<uint32_t>(f[3]));
+        {
+            const uint32_t f0Value = std::bit_cast<uint32_t>(as<hiertranslate>(node)->x);
+            const uint32_t f1Value = call.read<uint32_t>(call.reg(s2) - 0x7b40);
+            const uint32_t f2Value = std::bit_cast<uint32_t>(as<FVector>(call.reg(a1))->y);
+            const uint32_t difference = bozo::fsub(ctx, f1Value, f0Value);
+            const uint32_t f3Value = std::bit_cast<uint32_t>(as<FVector>(call.reg(a1))->z);
+            call.write<uint32_t>(call.reg(s2) - 0x7b40, difference);
+            const uint32_t f0Value2 = std::bit_cast<uint32_t>(as<hiertranslate>(node)->y);
+            const uint32_t difference2 = bozo::fsub(ctx, f2Value, f0Value2);
+            as<FVector>(call.reg(a1))->y = std::bit_cast<float>(static_cast<uint32_t>(difference2));
+            const uint32_t f0Value3 = std::bit_cast<uint32_t>(as<hiertranslate>(node)->z);
+            const uint32_t difference3 = bozo::fsub(ctx, f3Value, f0Value3);
+            as<FVector>(call.reg(a1))->z = std::bit_cast<float>(static_cast<uint32_t>(difference3));
+            f[0] = f0Value3;
+            f[1] = difference;
+            f[2] = difference2;
+            f[3] = difference3;
+        }
         const uint32_t word4 = as<hiertranslate>(node)->word;
         v0Value7 = wide(word4) & 0xfffffffffffc0000ull;
         v1Value4 = word4 >> 18;

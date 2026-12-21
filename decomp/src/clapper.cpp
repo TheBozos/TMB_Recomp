@@ -196,7 +196,7 @@ level1:
         f[13] = call.read<uint32_t>(0x4f775c); // -770.0f
         const uint64_t s0Value = call.reg64(s0);
         fieldAt<&Clappers::hitId1>(self + 0x70) = 0x2719u;
-        f[14] = f[20];
+        f[14] = 0x42480000u;
         fieldAt<&Clappers::hitId2>(self + 0x74) = 0x271au;
         const uint32_t s1Value = self + 0x4c;
         call.leave(at, 0xc3e00000u);
@@ -244,9 +244,9 @@ level7:
         f[12] = 0xc3390000u;
         const uint64_t s0Value2 = call.reg64(s0);
         as<Clappers>(self)->hitId1 = 0x2776u;
-        f[13] = f[20];
+        f[13] = 0u;
         as<Clappers>(self)->hitId2 = 0x2775u;
-        f[14] = f[21];
+        f[14] = 0x42200000u;
         call.leave(at, 0xc3390000u);
         call.leave(v0, 0x2776);
         call.leave(v1, 0x2775);
@@ -272,8 +272,8 @@ afterMathfSetFVector4:
         f[0] = 0x3f800000u;
         as<Clappers>(self)->side2X = f[20];
         as<Clappers>(self)->side1X = f[20];
-        as<Clappers>(self)->side1Y = f[1];
-        as<Clappers>(self)->side2Y = f[0];
+        as<Clappers>(self)->side1Y = 0xbf800000u;
+        as<Clappers>(self)->side2Y = 0x3f800000u;
         call.leave(at, 0x3f800000);
         call.leave(a0, a0Value4);
         call.leave(a1, 0x13ed);
@@ -747,11 +747,17 @@ TMB_ROUTINE(0x1156c0, "ClapperHit__8ClappersP9_hdResultP7Vehicle", calls, none)
     if (wide(surface) != wide(hitId1))
         goto otherSide;
     call.leave(s4, 0);
-    f[12] = as<Clappers>(clappersSaved)->side1X;
-    f[1] = as<HdResult>(call.reg(a1))->normalY;
-    f[0] = as<Clappers>(clappersSaved)->side1Y;
-    f[12] = bozo::fsub(ctx, f[2], f[12]);
-    f[20] = bozo::fsub(ctx, f[1], f[0]);
+    {
+        const uint32_t side1X = as<Clappers>(clappersSaved)->side1X;
+        const uint32_t normalY = as<HdResult>(call.reg(a1))->normalY;
+        const uint32_t side1Y = as<Clappers>(clappersSaved)->side1Y;
+        const uint32_t difference = bozo::fsub(ctx, f[2], side1X);
+        const uint32_t difference2 = bozo::fsub(ctx, normalY, side1Y);
+        f[0] = side1Y;
+        f[1] = normalY;
+        f[12] = difference;
+        f[20] = difference2;
+    }
     if (call.callGuest(8, kFptodp, kAfterFptodp1)) return;
 afterFptodp1:
     call.move(s2, v0);
@@ -831,11 +837,17 @@ firstDone:
 otherSide:
     // type: a1 HdResult
     call.leave(s3, 0);
-    f[12] = as<Clappers>(clappersSaved)->side2X;
-    f[1] = as<HdResult>(call.reg(a1))->normalY;
-    f[0] = as<Clappers>(clappersSaved)->side2Y;
-    f[12] = bozo::fsub(ctx, f[2], f[12]);
-    f[20] = bozo::fsub(ctx, f[1], f[0]);
+    {
+        const uint32_t side2X = as<Clappers>(clappersSaved)->side2X;
+        const uint32_t normalY2 = as<HdResult>(call.reg(a1))->normalY;
+        const uint32_t side2Y = as<Clappers>(clappersSaved)->side2Y;
+        const uint32_t difference3 = bozo::fsub(ctx, f[2], side2X);
+        const uint32_t difference4 = bozo::fsub(ctx, normalY2, side2Y);
+        f[0] = side2Y;
+        f[1] = normalY2;
+        f[12] = difference3;
+        f[20] = difference4;
+    }
     if (call.callGuest(8, kFptodp, kAfterFptodp3)) return;
 afterFptodp3:
     call.move(s2, v0);
@@ -1167,7 +1179,7 @@ camera:
     }
     f[1] = as<Vehicle>(vehicle)->orientationForwardWord;
     f[0] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(0u, f[1]));
     element<&Clappers::cameraSlots>(call.reg(v0)) = vehicle;
     if (bozo::fcond(ctx))
     {

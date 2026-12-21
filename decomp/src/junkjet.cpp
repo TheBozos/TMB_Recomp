@@ -148,7 +148,7 @@ TMB_ROUTINE(0x143108, "InitJetAfter__7JunkJet", calls, none)
         fieldAt<&JunkJet::waypoint>(static_cast<uint32_t>(a0Value) + 0x74) = 1u;
         f[14] = f[21];
         f[13] = call.read<uint32_t>(0x4f8208); // 4.4f
-        fieldAt<&JunkJet::jetHalf14>(static_cast<uint32_t>(a0Value) + 0x14) = f[0];
+        fieldAt<&JunkJet::jetHalf14>(static_cast<uint32_t>(a0Value) + 0x14) = 0x3f000000u;
         call.leave(at, 0x3f000000);
         call.leave(a0, a0Value2);
         call.leave64(s0, a0Value);
@@ -162,7 +162,7 @@ afterMathfSetFVector1:
         f[12] = call.read<uint32_t>(0x4f820c); // -3640.0f
         const uint32_t a0Value3 = self + 0x80;
         f[13] = call.read<uint32_t>(0x4f8210); // -3518.0f
-        f[14] = f[20];
+        f[14] = 0x43480000u;
         call.leave(at, 0x43480000);
         call.leave(a0, a0Value3);
     }
@@ -449,7 +449,7 @@ TMB_ROUTINE(0x143310, "UpdateJet__7JunkJet", calls, none)
         f[13] = bozo::fsub(ctx, f[0], f[3]);
         call.leave(v0, fVector);
     }
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[13], f[20]));
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[13], 0u));
     f[12] = bozo::fsub(ctx, f[1], f[2]);
     if (bozo::fcond(ctx))
     {
@@ -464,10 +464,14 @@ afterBoundFAngle1:
     {
         const uint32_t cs2 = fieldAt<&JunkJet::cs>(self + 0x70);
         const uint32_t angle = call.sp() + offsetof(JunkJetUpdateJetFrame, turn);
-        f[0] = as<JunkJetUpdateJetFrame>(call.sp())->heading;
-        f[1] = as<HierCsPool>(cs2)->yaw;
-        f[0] = bozo::fsub(ctx, f[0], f[1]);
-        as<JunkJetUpdateJetFrame>(call.sp())->turn = f[0];
+        {
+            const uint32_t heading2 = as<JunkJetUpdateJetFrame>(call.sp())->heading;
+            const uint32_t yaw = as<HierCsPool>(cs2)->yaw;
+            const uint32_t difference = bozo::fsub(ctx, heading2, yaw);
+            as<JunkJetUpdateJetFrame>(call.sp())->turn = difference;
+            f[0] = difference;
+            f[1] = yaw;
+        }
         call.leave(v0, cs2);
         call.leave(a0, angle);
     }
@@ -551,7 +555,7 @@ afterMathfAddVector:
 afterMathfManhatDist:
     call.leave(at, 0x43960000); // 300.0f
     f[1] = 0x43960000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0x43960000u));
     call.leave(s1, self + 0x104);
     if (!bozo::fcond(ctx))
         goto sound;
@@ -586,7 +590,7 @@ afterMathfCopyVector1:
         f[12] = 0;
         const uint32_t cs8 = as<JunkJet>(self)->cs;
         f[14] = call.read<uint32_t>(0x4f8260); // 1.5708f
-        f[13] = f[12];
+        f[13] = 0u;
         const uint32_t a0Value8 = cs8 + 0x60;
         call.leave(a0, a0Value8);
     }
@@ -613,7 +617,7 @@ afterMathfCopyVector2:
         f[12] = 0;
         const uint32_t cs10 = fieldAt<&JunkJet::cs>(self + 0x70);
         f[14] = call.read<uint32_t>(0x4f8264); // 0.528486f
-        f[13] = f[12];
+        f[13] = 0u;
         const uint32_t a0Value10 = cs10 + 0x60;
         call.leave(a0, a0Value10);
         call.leave(s1, s1Value);
@@ -746,15 +750,23 @@ TMB_ROUTINE(0x143588, "TakeHit__7JunkJetP8_fvectorii", calls, none)
         }
         cs5 = as<JunkJet>(junkJetSaved)->cs;
         call.leave(v0, cs5);
-        // type: v0 HierCsPool
-        f[2] = as<JunkJet>(junkJetSaved)->crashPointY;
-        f[0] = as<HierCsPool>(cs5)->positionY;
-        f[3] = 0;
-        f[13] = bozo::fsub(ctx, f[2], f[0]);
-        f[1] = as<JunkJet>(junkJetSaved)->crashPointX;
-        f[0] = as<HierCsPool>(cs5)->positionX;
-        bozo::fcompare(ctx, bozo::ps2f::eq(f[13], f[3]));
-        f[12] = bozo::fsub(ctx, f[1], f[0]);
+        {
+             // type: v0 HierCsPool
+            const uint32_t crashPointY = as<JunkJet>(junkJetSaved)->crashPointY;
+            const uint32_t positionY = as<HierCsPool>(cs5)->positionY;
+            const uint32_t zero2 = 0;
+            const uint32_t difference = bozo::fsub(ctx, crashPointY, positionY);
+            const uint32_t crashPointX = as<JunkJet>(junkJetSaved)->crashPointX;
+            const uint32_t positionX = as<HierCsPool>(cs5)->positionX;
+            bozo::fcompare(ctx, bozo::ps2f::eq(difference, zero2));
+            const uint32_t difference2 = bozo::fsub(ctx, crashPointX, positionX);
+            f[0] = positionX;
+            f[1] = crashPointX;
+            f[2] = crashPointY;
+            f[3] = zero2;
+            f[12] = difference2;
+            f[13] = difference;
+        }
         if (bozo::fcond(ctx))
         {
             f[13] = call.read<uint32_t>(0x4f8268); // 0.01f
@@ -768,11 +780,15 @@ TMB_ROUTINE(0x143588, "TakeHit__7JunkJetP8_fvectorii", calls, none)
         {
             const uint32_t cs = as<JunkJet>(junkJetSaved)->cs;
             const uint64_t angle = call.reg64(sp) | 0x8ull;
-            f[0] = as<JunkJetTakeHitFrame>(call.sp())->heading;
-            // type: cs HierCsPool
-            f[1] = as<HierCsPool>(cs)->yaw;
-            f[0] = bozo::fsub(ctx, f[0], f[1]);
-            as<JunkJetTakeHitFrame>(call.sp())->turn = f[0];
+            {
+                const uint32_t heading = as<JunkJetTakeHitFrame>(call.sp())->heading;
+                 // type: cs HierCsPool
+                const uint32_t yaw = as<HierCsPool>(cs)->yaw;
+                const uint32_t difference3 = bozo::fsub(ctx, heading, yaw);
+                as<JunkJetTakeHitFrame>(call.sp())->turn = difference3;
+                f[0] = difference3;
+                f[1] = yaw;
+            }
             call.leave(v0, cs);
             call.leave64(a0, angle);
         }
@@ -799,7 +815,7 @@ TMB_ROUTINE(0x143588, "TakeHit__7JunkJetP8_fvectorii", calls, none)
             const uint32_t a1Value = cs2 + 0x20;
             f[12] = 0x40a00000u;
             const uint32_t a0Value3 = cs2 + 0x10;
-            f[13] = f[20];
+            f[13] = 0u;
             call.leave(at, 0x40a00000);
             call.leave(a0, a0Value3);
             call.leave(a1, a1Value);
@@ -813,7 +829,7 @@ TMB_ROUTINE(0x143588, "TakeHit__7JunkJetP8_fvectorii", calls, none)
         {
             f[21] = 0x3f800000u;
             const uint32_t cs3 = as<JunkJet>(junkJetSaved)->cs;
-            f[12] = f[21];
+            f[12] = 0x3f800000u;
             const uint32_t a1Value2 = cs3 + 0x20;
             const uint32_t a0Value4 = cs3 + 0x10;
             f[13] = f[20];
@@ -869,6 +885,8 @@ TMB_WAITS(0x143588);
 // at sp+0x50..0x68); the work vector at sp.
 TMB_ROUTINE(0x143728, "UpdateDeath__7JunkJet", calls, none)
 {
+    uint32_t crashPointX;
+    uint32_t positionX;
     uint32_t cs20;
     uint32_t cs21;
     uint32_t cs22;
@@ -982,18 +1000,25 @@ TMB_ROUTINE(0x143728, "UpdateDeath__7JunkJet", calls, none)
         as<JunkJetUpdateDeathFrame>(call.sp())->savedF20 = f[20];
         f[21] = 0;
         const uint32_t hierCsPool = as<JunkJet>(static_cast<uint32_t>(junkJet))->cs;
-        // type: hierCsPool HierCsPool
-        f[2] = as<JunkJet>(static_cast<uint32_t>(junkJet))->crashPointY;
-        f[1] = as<HierCsPool>(hierCsPool)->positionY;
-        f[3] = as<JunkJet>(static_cast<uint32_t>(junkJet))->crashPointX;
-        f[13] = bozo::fsub(ctx, f[2], f[1]);
-        f[0] = as<HierCsPool>(hierCsPool)->positionX;
+        {
+             // type: hierCsPool HierCsPool
+            const uint32_t crashPointY = as<JunkJet>(static_cast<uint32_t>(junkJet))->crashPointY;
+            const uint32_t positionY = as<HierCsPool>(hierCsPool)->positionY;
+            crashPointX = as<JunkJet>(static_cast<uint32_t>(junkJet))->crashPointX;
+            const uint32_t difference = bozo::fsub(ctx, crashPointY, positionY);
+            positionX = as<HierCsPool>(hierCsPool)->positionX;
+            f[0] = positionX;
+            f[1] = positionY;
+            f[2] = crashPointY;
+            f[3] = crashPointX;
+            f[13] = difference;
+        }
         call.leave(v0, hierCsPool);
         call.leave64(s0, junkJet);
         junkJetSaved = call.reg(s0);
     }
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[13], f[21]));
-    f[12] = bozo::fsub(ctx, f[3], f[0]);
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[13], 0u));
+    f[12] = bozo::fsub(ctx, crashPointX, positionX);
     if (bozo::fcond(ctx))
     {
         f[13] = call.read<uint32_t>(0x4f8270); // 0.01f
@@ -1020,9 +1045,14 @@ afterSmoothEasyInAngle1:
         const uint32_t a0Value2 = junkJetSaved + 0xe0;
         call.write<uint32_t>(cs + 0x68, f[0]);
         const uint32_t a1Value = cs + 0x10;
-        f[1] = std::bit_cast<uint32_t>(as<FVector>(cs + 0x10)->z);
-        f[0] = std::bit_cast<uint32_t>(as<JunkJet>(junkJetSaved)->crashPointZ);
-        f[20] = bozo::fsub(ctx, f[0], f[1]);
+        {
+            const uint32_t f1Value = std::bit_cast<uint32_t>(as<FVector>(cs + 0x10)->z);
+            const uint32_t f0Value = std::bit_cast<uint32_t>(as<JunkJet>(junkJetSaved)->crashPointZ);
+            const uint32_t difference2 = bozo::fsub(ctx, f0Value, f1Value);
+            f[0] = f0Value;
+            f[1] = f1Value;
+            f[20] = difference2;
+        }
         call.leave(v0, cs);
         call.leave(a0, a0Value2);
         call.leave(a1, a1Value);
@@ -1067,10 +1097,13 @@ afterSmoothEasyIn1:
         as<JunkJet>(junkJetSaved)->rollSpeed = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         const uint32_t rotationAt = cs2 + offsetof(HierCsPool, rotation);
         const uint32_t matrixRow0At = cs2 + offsetof(HierCsPool, matrixRow0);
-        // type: cs2 HierCsPool
-        f[1] = as<HierCsPool>(cs2)->roll;
-        f[1] = bozo::fadd(ctx, f[1], f[0]);
-        as<HierCsPool>(cs2)->roll = f[1];
+        {
+             // type: cs2 HierCsPool
+            const uint32_t roll = as<HierCsPool>(cs2)->roll;
+            const uint32_t sum = bozo::fadd(ctx, roll, f[0]);
+            as<HierCsPool>(cs2)->roll = sum;
+            f[1] = sum;
+        }
         call.leave(v0, cs2);
         call.leave(a0, matrixRow0At);
         call.leave(a1, rotationAt);
@@ -1106,7 +1139,7 @@ afterMathfAddVector1:
         call.leave(at, 0x42480000);
         call.leave(a0, cs5);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(0x42480000u, f[1]));
     f[14] = f[23];
     if (!bozo::fcond(ctx))
         goto checkGround;
@@ -1200,9 +1233,9 @@ checkGround:
         const uint32_t a0Value8 = call.reg(a0) + 0x20;
         f[1] = 0xc1a00000u;
         const uint64_t a1Value5 = call.reg64(sp);
-        as<JunkJetUpdateDeathFrame>(call.sp())->workY = f[0];
+        as<JunkJetUpdateDeathFrame>(call.sp())->workY = 0x43960000u;
         const uint64_t a2Value5 = call.reg64(sp);
-        as<JunkJetUpdateDeathFrame>(call.sp())->workZ = f[1];
+        as<JunkJetUpdateDeathFrame>(call.sp())->workZ = 0xc1a00000u;
         as<JunkJetUpdateDeathFrame>(call.sp())->workX = f[21];
         call.leave(at, 0xc1a00000u);
         call.leave(a0, a0Value8);
@@ -1238,7 +1271,7 @@ afterParticleCreateFx1:
         const uint64_t a2Value7 = call.reg64(sp);
         const uint32_t a0Value10 = cs9 + 0x20;
         as<JunkJetUpdateDeathFrame>(call.sp())->workX = f[21];
-        as<JunkJetUpdateDeathFrame>(call.sp())->workY = f[0];
+        as<JunkJetUpdateDeathFrame>(call.sp())->workY = 0x43160000u;
         as<JunkJetUpdateDeathFrame>(call.sp())->workZ = f[21];
         call.leave(at, 0x43160000);
         call.leave(a0, a0Value10);
@@ -1333,8 +1366,8 @@ afterBlowDebris:
         const uint64_t a2Value10 = call.reg64(sp);
         f[0] = 0xc1a00000u;
         const uint32_t a0Value13 = cs14 + 0x20;
-        as<JunkJetUpdateDeathFrame>(call.sp())->workY = f[1];
-        as<JunkJetUpdateDeathFrame>(call.sp())->workZ = f[0];
+        as<JunkJetUpdateDeathFrame>(call.sp())->workY = 0x43480000u;
+        as<JunkJetUpdateDeathFrame>(call.sp())->workZ = 0xc1a00000u;
         as<JunkJetUpdateDeathFrame>(call.sp())->workX = f[21];
         call.leave(at, 0xc1a00000u);
         call.leave(a0, a0Value13);
@@ -1368,7 +1401,7 @@ afterParticleCreateFx4:
         const uint64_t a2Value12 = call.reg64(sp);
         const uint32_t a0Value15 = cs16 + 0x20;
         as<JunkJetUpdateDeathFrame>(call.sp())->workX = f[21];
-        as<JunkJetUpdateDeathFrame>(call.sp())->workY = f[0];
+        as<JunkJetUpdateDeathFrame>(call.sp())->workY = 0x42c80000u;
         as<JunkJetUpdateDeathFrame>(call.sp())->workZ = f[21];
         call.leave(at, 0x42c80000);
         call.leave(a0, a0Value15);
@@ -1548,7 +1581,7 @@ afterMemset:
         f[0] = 0x3f800000u;
         const uint32_t v0Value = call.sp() + offsetof(BlowCarsInJetCrashFrame, messageFlag3);
         f[20] = call.read<uint32_t>(0x4f8290); // 8100.0f
-        as<BlowCarsInJetCrashFrame>(call.sp())->hitInfoScale = f[0];
+        as<BlowCarsInJetCrashFrame>(call.sp())->hitInfoScale = 0x3f800000u;
         const uint32_t game = sdata->game;
         call.leave(at, 0x3f800000);
         call.leave(v0, v0Value);
@@ -1591,7 +1624,7 @@ player:
         call.leave(s0, playerVehicles);
         car = call.reg(s0);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0xc1a00000u));
     call.leave(s1, call.sp() + offsetof(BlowCarsInJetCrashFrame, differenceX));
     if (!bozo::fcond(ctx))
         goto nextPlayer;
@@ -1602,15 +1635,20 @@ player:
     call.leave(s3, 0);
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector1)) return;
 afterMathfSubVector1:
-    f[0] = as<BlowCarsInJetCrashFrame>(call.sp())->differenceX;
-    f[2] = as<BlowCarsInJetCrashFrame>(call.sp())->differenceY;
-    f[0] = bozo::fmul(ctx, f[0], f[0]);
-    f[1] = as<BlowCarsInJetCrashFrame>(call.sp())->differenceZ;
-    f[2] = bozo::fmul(ctx, f[2], f[2]);
-    f[1] = bozo::fmul(ctx, f[1], f[1]);
-    f[0] = bozo::fadd(ctx, f[0], f[2]);
-    f[0] = bozo::fadd(ctx, f[0], f[1]);
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[21]));
+    {
+        const uint32_t differenceX2 = as<BlowCarsInJetCrashFrame>(call.sp())->differenceX;
+        const uint32_t differenceY = as<BlowCarsInJetCrashFrame>(call.sp())->differenceY;
+        const uint32_t product = bozo::fmul(ctx, differenceX2, differenceX2);
+        const uint32_t differenceZ = as<BlowCarsInJetCrashFrame>(call.sp())->differenceZ;
+        const uint32_t product2 = bozo::fmul(ctx, differenceY, differenceY);
+        const uint32_t product3 = bozo::fmul(ctx, differenceZ, differenceZ);
+        const uint32_t sum = bozo::fadd(ctx, product, product2);
+        const uint32_t sum2 = bozo::fadd(ctx, sum, product3);
+        bozo::fcompare(ctx, bozo::ps2f::lt(sum2, f[21]));
+        f[0] = sum2;
+        f[1] = product3;
+        f[2] = product2;
+    }
     if (bozo::fcond(ctx))
     {
         call.leave(s3, 1);
@@ -1620,15 +1658,20 @@ afterMathfSubVector1:
     call.leave(a1, call.sp() + offsetof(BlowCarsInJetCrashFrame, crashPoint1XY));
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector2)) return;
 afterMathfSubVector2:
-    f[0] = as<BlowCarsInJetCrashFrame>(call.sp())->differenceX;
-    f[2] = as<BlowCarsInJetCrashFrame>(call.sp())->differenceY;
-    f[0] = bozo::fmul(ctx, f[0], f[0]);
-    f[1] = as<BlowCarsInJetCrashFrame>(call.sp())->differenceZ;
-    f[2] = bozo::fmul(ctx, f[2], f[2]);
-    f[1] = bozo::fmul(ctx, f[1], f[1]);
-    f[0] = bozo::fadd(ctx, f[0], f[2]);
-    f[0] = bozo::fadd(ctx, f[0], f[1]);
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
+    {
+        const uint32_t differenceX3 = as<BlowCarsInJetCrashFrame>(call.sp())->differenceX;
+        const uint32_t differenceY2 = as<BlowCarsInJetCrashFrame>(call.sp())->differenceY;
+        const uint32_t product4 = bozo::fmul(ctx, differenceX3, differenceX3);
+        const uint32_t differenceZ2 = as<BlowCarsInJetCrashFrame>(call.sp())->differenceZ;
+        const uint32_t product5 = bozo::fmul(ctx, differenceY2, differenceY2);
+        const uint32_t product6 = bozo::fmul(ctx, differenceZ2, differenceZ2);
+        const uint32_t sum3 = bozo::fadd(ctx, product4, product5);
+        const uint32_t sum4 = bozo::fadd(ctx, sum3, product6);
+        bozo::fcompare(ctx, bozo::ps2f::lt(sum4, f[20]));
+        f[0] = sum4;
+        f[1] = product6;
+        f[2] = product5;
+    }
     if (bozo::fcond(ctx))
     {
         call.leave(s3, 1);
@@ -1768,7 +1811,7 @@ aiCar:
         call.leave(s0, aiVehicles);
         car = call.reg(s0);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0xc1a00000u));
     call.leave(s1, call.sp() + offsetof(BlowCarsInJetCrashFrame, differenceX));
     if (!bozo::fcond(ctx))
         goto nextAiCar;
@@ -1779,15 +1822,20 @@ aiCar:
     call.leave(s3, 0);
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector3)) return;
 afterMathfSubVector3:
-    f[0] = as<BlowCarsInJetCrashFrame>(call.sp())->differenceX;
-    f[2] = as<BlowCarsInJetCrashFrame>(call.sp())->differenceY;
-    f[0] = bozo::fmul(ctx, f[0], f[0]);
-    f[1] = as<BlowCarsInJetCrashFrame>(call.sp())->differenceZ;
-    f[2] = bozo::fmul(ctx, f[2], f[2]);
-    f[1] = bozo::fmul(ctx, f[1], f[1]);
-    f[0] = bozo::fadd(ctx, f[0], f[2]);
-    f[0] = bozo::fadd(ctx, f[0], f[1]);
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[21]));
+    {
+        const uint32_t differenceX4 = as<BlowCarsInJetCrashFrame>(call.sp())->differenceX;
+        const uint32_t differenceY3 = as<BlowCarsInJetCrashFrame>(call.sp())->differenceY;
+        const uint32_t product7 = bozo::fmul(ctx, differenceX4, differenceX4);
+        const uint32_t differenceZ3 = as<BlowCarsInJetCrashFrame>(call.sp())->differenceZ;
+        const uint32_t product8 = bozo::fmul(ctx, differenceY3, differenceY3);
+        const uint32_t product9 = bozo::fmul(ctx, differenceZ3, differenceZ3);
+        const uint32_t sum5 = bozo::fadd(ctx, product7, product8);
+        const uint32_t sum6 = bozo::fadd(ctx, sum5, product9);
+        bozo::fcompare(ctx, bozo::ps2f::lt(sum6, f[21]));
+        f[0] = sum6;
+        f[1] = product9;
+        f[2] = product8;
+    }
     if (bozo::fcond(ctx))
     {
         call.leave(s3, 1);
@@ -1797,15 +1845,20 @@ afterMathfSubVector3:
     call.leave(a1, call.sp() + offsetof(BlowCarsInJetCrashFrame, crashPoint1XY));
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector4)) return;
 afterMathfSubVector4:
-    f[0] = as<BlowCarsInJetCrashFrame>(call.sp())->differenceX;
-    f[2] = as<BlowCarsInJetCrashFrame>(call.sp())->differenceY;
-    f[0] = bozo::fmul(ctx, f[0], f[0]);
-    f[1] = as<BlowCarsInJetCrashFrame>(call.sp())->differenceZ;
-    f[2] = bozo::fmul(ctx, f[2], f[2]);
-    f[1] = bozo::fmul(ctx, f[1], f[1]);
-    f[0] = bozo::fadd(ctx, f[0], f[2]);
-    f[0] = bozo::fadd(ctx, f[0], f[1]);
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
+    {
+        const uint32_t differenceX5 = as<BlowCarsInJetCrashFrame>(call.sp())->differenceX;
+        const uint32_t differenceY4 = as<BlowCarsInJetCrashFrame>(call.sp())->differenceY;
+        const uint32_t product10 = bozo::fmul(ctx, differenceX5, differenceX5);
+        const uint32_t differenceZ4 = as<BlowCarsInJetCrashFrame>(call.sp())->differenceZ;
+        const uint32_t product11 = bozo::fmul(ctx, differenceY4, differenceY4);
+        const uint32_t product12 = bozo::fmul(ctx, differenceZ4, differenceZ4);
+        const uint32_t sum7 = bozo::fadd(ctx, product10, product11);
+        const uint32_t sum8 = bozo::fadd(ctx, sum7, product12);
+        bozo::fcompare(ctx, bozo::ps2f::lt(sum8, f[20]));
+        f[0] = sum8;
+        f[1] = product12;
+        f[2] = product11;
+    }
     if (bozo::fcond(ctx))
     {
         call.leave(s3, 1);

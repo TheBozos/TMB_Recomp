@@ -582,8 +582,8 @@ checkCamera:
         const uint32_t s0Value = call.sp() + offsetof(SmashersSmasherHitFrame, cameraPoint);
         const uint32_t cs = element<&Camera::cs>(v1Value4);
         const uint64_t a1Value3 = call.reg64(sp);
-        as<SmashersSmasherHitFrame>(call.sp())->cameraOffsetY = f[0];
-        as<SmashersSmasherHitFrame>(call.sp())->cameraOffsetZ = f[1];
+        as<SmashersSmasherHitFrame>(call.sp())->cameraOffsetY = 0xc3480000u;
+        as<SmashersSmasherHitFrame>(call.sp())->cameraOffsetZ = 0x42700000u;
         const uint32_t a0Value3 = cs + 0x20;
         as<SmashersSmasherHitFrame>(call.sp())->cameraOffsetX = 0;
         call.leave(at, 0x42700000);

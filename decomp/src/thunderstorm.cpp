@@ -303,9 +303,13 @@ afterTimerGetFieldsLastFrame:
     afterMathfAddVector1:
         f[0] = element<&GameBss::lightningStart_805>(call.reg(s1) + 0x8);
         call.leave(at, 0x42c80000); // 100.0f
-        f[1] = 0x42c80000u;
-        f[0] = bozo::fadd(ctx, f[0], f[1]);
-        element<&GameBss::lightningStart_805>(call.reg(s1) + 0x8) = f[0];
+        {
+            const uint32_t c100 = 0x42c80000u;
+            const uint32_t sum = bozo::fadd(ctx, f[0], c100);
+            element<&GameBss::lightningStart_805>(call.reg(s1) + 0x8) = sum;
+            f[0] = sum;
+            f[1] = c100;
+        }
         if (call.callGuest(8, kRand21d228, kAfterRandDelay)) return;
     afterRandDelay:
         {
@@ -436,16 +440,21 @@ afterMathfAddVector2:
                 const uint32_t s1Value = call.reg(v0) + 0x3039;
                 const uint64_t from = call.reg64(s2);
                 f[0] = bozo::fmul(ctx, f[0], f[5]);
-                f[1] = bozo::fadd(ctx, f[1], f[4]);
+                f[1] = bozo::fadd(ctx, f[1], 0x42480000u);
                 const uint32_t s0Value2 = call.reg(s0) + 1;
-                f[3] = bozo::fadd(ctx, f[3], f[0]);
-                as<ThunderstormUpdateFrame>(call.sp())->targetX = f[3];
-                f[0] = std::bit_cast<uint32_t>(as<FVector>(lightningTarget)->y);
-                as<ThunderstormUpdateFrame>(call.sp())->targetZ = f[1];
-                f[0] = bozo::fsub(ctx, f[0], f[2]);
-                f[0] = bozo::fmul(ctx, f[0], f[5]);
-                f[2] = bozo::fadd(ctx, f[2], f[0]);
-                as<ThunderstormUpdateFrame>(call.sp())->targetY = f[2];
+                {
+                    const uint32_t sum2 = bozo::fadd(ctx, f[3], f[0]);
+                    as<ThunderstormUpdateFrame>(call.sp())->targetX = sum2;
+                    const uint32_t f0Value = std::bit_cast<uint32_t>(as<FVector>(lightningTarget)->y);
+                    as<ThunderstormUpdateFrame>(call.sp())->targetZ = f[1];
+                    const uint32_t difference = bozo::fsub(ctx, f0Value, f[2]);
+                    const uint32_t product = bozo::fmul(ctx, difference, f[5]);
+                    const uint32_t sum3 = bozo::fadd(ctx, f[2], product);
+                    as<ThunderstormUpdateFrame>(call.sp())->targetY = sum3;
+                    f[0] = product;
+                    f[2] = sum3;
+                    f[3] = sum2;
+                }
                 call.leave(at, 0x42480000);
                 call.leave64(a0, slot);
                 call.leave64(a1, from);
@@ -510,7 +519,7 @@ afterRandArcColor:
         // lightningEnd_806;
         const uint32_t lightningStrikeShape = sdata->LightningStrikeShape;
         const uint64_t colour0 = wide(v0Value18) | wide(lightningStrikeColor);
-        f[15] = f[14];
+        f[15] = 0x3f000000u;
         call.leave(at, 0x41a00000);
         call.leave(v0, v0Value18);
         call.leave(a0, sym::lightningStart_805.address);
@@ -593,9 +602,12 @@ bob:
         const uint64_t v0Value22 = call.reg64(a0) & 0x1ull;
         const uint32_t v1Value12 = call.reg(v1) >> 1;
         const uint64_t v0Value23 = v0Value22 | wide(v1Value12);
-        f[0] = static_cast<uint32_t>(v0Value23);
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        f[0] = bozo::fadd(ctx, f[0], f[0]);
+        {
+            const uint32_t f0Value3 = static_cast<uint32_t>(v0Value23);
+            const uint32_t asFloat = bozo::ps2f::fromInt(f0Value3);
+            const uint32_t sum4 = bozo::fadd(ctx, asFloat, asFloat);
+            f[0] = sum4;
+        }
         call.leave64(v0, v0Value23);
         call.leave(v1, v1Value12);
     }
@@ -616,9 +628,12 @@ bobFast:
         const uint32_t v1Value13 = call.reg(v0) >> 1;
         const uint64_t v0Value24 = call.reg64(v0) & 0x1ull;
         const uint64_t v0Value25 = v0Value24 | wide(v1Value13);
-        f[0] = static_cast<uint32_t>(v0Value25);
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        f[0] = bozo::fadd(ctx, f[0], f[0]);
+        {
+            const uint32_t f0Value5 = static_cast<uint32_t>(v0Value25);
+            const uint32_t asFloat2 = bozo::ps2f::fromInt(f0Value5);
+            const uint32_t sum5 = bozo::fadd(ctx, asFloat2, asFloat2);
+            f[0] = sum5;
+        }
         call.leave64(v0, v0Value25);
         call.leave(v1, v1Value13);
     }
@@ -629,11 +644,16 @@ cosine:
     if (call.callGuest(8, kCosf, kAfterCosf)) return;
 afterCosf:
     call.leave(at, 0x42700000); // 60.0f
-    f[2] = 0x42700000u;
-    f[1] = element<&GameData::cloudPosDeath2>(call.reg(s0) + 0x8);
-    f[0] = bozo::fmul(ctx, f[0], f[2]);
-    f[1] = bozo::fsub(ctx, f[1], f[0]);
-    element<&GameData::smoothCloudPos>(call.reg(s1) + 0x8) = f[1];
+    {
+        const uint32_t c60 = 0x42700000u;
+        const uint32_t cloudPosDeath2 = element<&GameData::cloudPosDeath2>(call.reg(s0) + 0x8);
+        const uint32_t product2 = bozo::fmul(ctx, f[0], c60);
+        const uint32_t difference2 = bozo::fsub(ctx, cloudPosDeath2, product2);
+        element<&GameData::smoothCloudPos>(call.reg(s1) + 0x8) = difference2;
+        f[0] = product2;
+        f[1] = difference2;
+        f[2] = c60;
+    }
 done:
     call.leave64(ra, as<ThunderstormUpdateFrame>(call.sp())->savedRa);
     call.leave64(s6, as<ThunderstormUpdateFrame>(call.sp())->savedS6);

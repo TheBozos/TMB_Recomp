@@ -1014,6 +1014,7 @@ TMB_WAITS(0x202a68);
 // 0; IPU_CTRL = the saved one; isActive = 1. Returns 1.
 TMB_ROUTINE(0x202b68, "viBufRestartDMA__FP5ViBuf", calls, none)
 {
+    uint32_t data;
     uint64_t hi;
     uint32_t dmaStart;
     uint64_t hi2;
@@ -1135,7 +1136,7 @@ TMB_ROUTINE(0x202b68, "viBufRestartDMA__FP5ViBuf", calls, none)
     if (call.callGuest(8, kWaitSema, kAfterWaitSema)) return;
 afterWaitSema:
     {
-        const uint32_t data = as<ViBuf>(call.reg(s0))->data;
+        data = as<ViBuf>(call.reg(s0))->data;
         v0Value4 = call.reg64(s2) < wide(data);
         call.leave(v0, v0Value4);
         call.leave(a3, data);
@@ -1146,9 +1147,9 @@ afterWaitSema:
         {
             const uint32_t n = as<ViBuf>(call.reg(s0))->n;
             const uint32_t tag = as<ViBuf>(call.reg(s0))->tag;
-            const uint32_t v0Value5 = call.reg(a3) - call.reg(s2);
+            const uint32_t v0Value5 = data - call.reg(s2);
             a2Value = n << 11;
-            const uint64_t t0Value = call.reg64(t0) | 0xffffull;
+            const uint64_t t0Value = 0xfff0000ull | 0xffffull;
             envD4Madr2 = as<ViBuf>(call.reg(s0))->envD4Madr;
             const uint32_t s5Value2 = v0Value5 >> 4;
             const uint64_t s4Value = wide(tag) & t0Value;
@@ -1164,10 +1165,10 @@ afterWaitSema:
             call.leave64(s4, s4Value);
             call.leave(s5, s5Value2);
         }
-        if (wide(envD4Madr2) != call.reg64(a3))
+        if (wide(envD4Madr2) != wide(data))
         {
             {
-                const uint32_t v0Value6 = call.reg(a3) + a2Value;
+                const uint32_t v0Value6 = data + a2Value;
                 v0Value7 = wide(envD4Madr2) ^ wide(v0Value6);
                 call.leave64(v0, v0Value7);
                 call.leave(a0, 3);

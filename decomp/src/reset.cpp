@@ -122,7 +122,7 @@ afterWriteKeys:
         // type: resetObj4 ResetObj 0xb14
         as<ResetObj>(resetObj4 - 0xb14)->playersKeyType = 0xau;
         as<ResetObj>(resetObj4 - 0xb14)->playersKeySize = 0x590u;
-        as<ResetObj>(resetObj4 - 0xb14)->playersKeyScale = f[0];
+        as<ResetObj>(resetObj4 - 0xb14)->playersKeyScale = 0x3f800000u;
         const uint32_t s1Value = resetObj4 + 0x50;
         call.leave(at, 0x3f800000);
         call.leave(s0, resetObj4);
@@ -333,7 +333,7 @@ TMB_ROUTINE(0x15bf88, "readKey__5resetPc", calls, none)
         if (!c)
         {
             {
-                const bool c = call.reg64(v1) == call.reg64(v0);
+                const bool c = call.reg64(v1) == 0xaull;
                 call.leave(v0, 0x7d0);
                 if (c)
                     goto players;
@@ -664,7 +664,7 @@ TMB_ROUTINE(0x15c108, "oldStyleRead__5resetPc", calls, none)
         call.leave(at, 0x3f800000);
         call.leave64(s0, a1Value);
     }
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[20], f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[20], 0x3f800000u));
     call.leave(v0, static_cast<uint32_t>(a1Value) + 0x110);
     if (!bozo::fcond(ctx))
         goto notV10;

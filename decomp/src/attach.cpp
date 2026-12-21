@@ -482,7 +482,7 @@ TMB_ROUTINE(0x108998, "attachAddTurbo__7VehicleP9_hierhead", calls, none)
             f[0] = f[0] ^ 0x80000000;
             as<Vehicle>(vehicle2)->turbo0Matrix10 = f[0];
             f[1] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m13);
-            as<Vehicle>(vehicle2)->turbo0Matrix15 = f[3];
+            as<Vehicle>(vehicle2)->turbo0Matrix15 = 0x3f800000u;
             f[1] = f[1] ^ 0x80000000;
             as<Vehicle>(vehicle2)->turbo0Matrix12 = 0;
             as<Vehicle>(vehicle2)->turbo0Matrix13 = 0;
@@ -505,8 +505,8 @@ afterMatrixReset:
         const uint32_t vehicle3 = call.reg(s1) + call.reg(s0);
         // type: vehicle3 Vehicle
         f[0] = 0xbf800000u;
-        as<Vehicle>(vehicle3)->turbo0Matrix6 = f[1];
-        as<Vehicle>(vehicle3)->turbo0Matrix9 = f[0];
+        as<Vehicle>(vehicle3)->turbo0Matrix6 = 0x3f800000u;
+        as<Vehicle>(vehicle3)->turbo0Matrix9 = 0xbf800000u;
         as<Vehicle>(vehicle3)->turbo0Matrix10 = 0;
         as<Vehicle>(vehicle3)->turbo0Matrix5 = 0;
         call.leave(at, 0xbf800000u);
@@ -898,7 +898,7 @@ checkKind26:
                 call.leave(v0, 0xc0);
                 if (!c)
                 {
-                    const bool c = call.reg64(v1) != call.reg64(v0);
+                    const bool c = wide(vehicleKind5) != 0xc0ull;
                     call.leave(v0, 0x1a);
                     if (c)
                         goto checkKind28;
@@ -941,7 +941,7 @@ checkKind28:
         if (!c)
         {
             {
-                const bool c = call.reg64(v1) == call.reg64(v0);
+                const bool c = wide(vehicleKind7) == 0x140ull;
                 call.leave(v0, 0x1e0);
                 if (c)
                     goto store1ec8;

@@ -615,8 +615,8 @@ TMB_ROUTINE(0x12e968, "initAfter__15FreewayTrainCar", calls, none)
         const uint32_t a0Value2 = self + 0x10;
         f[12] = 0;
         const uint32_t cs = call.read<uint32_t>(call.reg(v1) + 0xcc);
-        f[13] = f[12];
-        f[14] = f[12];
+        f[13] = 0u;
+        f[14] = 0u;
         const uint32_t epNode = call.read<uint32_t>(cs + 0xc);
         as<FreewayTrainCar>(self)->cs = cs;
         as<HierCsPool>(call.reg(a1))->drawMe = 0;
@@ -697,10 +697,10 @@ TMB_ROUTINE(0x12e788, "finishExplosion__15FreewayTrainCarP8_fvectorb", calls, no
         const uint32_t hierCsPool = as<FreewayTrainCar>(static_cast<uint32_t>(freewayTrainCar))->hier;
         // type: hierCsPool HierCsPool
         as<FreewayTrainCar>(static_cast<uint32_t>(freewayTrainCar))->state = 2u;
-        f[12] = f[20];
+        f[12] = 0u;
         as<HierCsPool>(hierCsPool)->drawMe = 0;
-        f[13] = f[20];
-        f[14] = f[20];
+        f[13] = 0u;
+        f[14] = 0u;
         call.leave(v0, hierCsPool);
         call.leave(v1, 2);
         call.leave64(a0, a0Value2);
@@ -804,6 +804,7 @@ TMB_WAITS(0x12e788);
 // s2 this, s0 a vector, s1 +0x10, s3 +0x20, f20-f22 constants.
 TMB_ROUTINE(0x12e408, "update__15FreewayTrainCar", calls, none)
 {
+    uint32_t g_zAccel2;
     uint32_t v1Value;
     uint32_t a0Value8;
     uint32_t frames;
@@ -961,14 +962,21 @@ afterMathfAddVector2:
         const uint32_t v0Value = carIndex << 2;
         f[1] = as<FreewayTrainCar>(freewayTrainCarSaved)->rotZ;
         const uint32_t v0Value2 = v0Value + sym::g_zAccel.address;
-        f[2] = as<FreewayTrainCar>(freewayTrainCarSaved)->spinX;
-        as<FreewayTrainCar>(freewayTrainCarSaved)->velocityZ = f[5];
-        f[3] = as<FreewayTrainCar>(freewayTrainCarSaved)->spinZ;
-        f[0] = bozo::fadd(ctx, f[0], f[2]);
-        f[4] = element<&GameData::g_zAccel>(v0Value2);
-        f[1] = bozo::fadd(ctx, f[1], f[3]);
+        {
+            const uint32_t spinX = as<FreewayTrainCar>(freewayTrainCarSaved)->spinX;
+            as<FreewayTrainCar>(freewayTrainCarSaved)->velocityZ = f[5];
+            const uint32_t spinZ = as<FreewayTrainCar>(freewayTrainCarSaved)->spinZ;
+            const uint32_t sum = bozo::fadd(ctx, f[0], spinX);
+            g_zAccel2 = element<&GameData::g_zAccel>(v0Value2);
+            const uint32_t sum2 = bozo::fadd(ctx, f[1], spinZ);
+            f[0] = sum;
+            f[1] = sum2;
+            f[2] = spinX;
+            f[3] = spinZ;
+            f[4] = g_zAccel2;
+        }
         const uint32_t hier3 = as<FreewayTrainCar>(freewayTrainCarSaved)->hier;
-        f[5] = bozo::fadd(ctx, f[5], f[4]);
+        f[5] = bozo::fadd(ctx, f[5], g_zAccel2);
         as<FreewayTrainCar>(freewayTrainCarSaved)->rotX = f[0];
         const uint32_t angles = hier3 + 0x20;
         as<FreewayTrainCar>(freewayTrainCarSaved)->rotZ = f[1];
@@ -1044,23 +1052,35 @@ afterMathfRandf1:
             // g_zVel;
             f[21] = call.read<uint32_t>(0x4f7ec8); // 0.1f
             const uint32_t v0Value4 = v1Value + sym::g_zVel.address;
-            f[20] = 0x3f800000u;
-            f[1] = element<&GameData::g_zVel>(v0Value4);
-            f[12] = f[21];
-            f[13] = f[20];
-            f[22] = 0;
-            f[0] = bozo::fadd(ctx, f[0], f[1]);
-            as<FreewayTrainCar>(freewayTrainCarSaved)->velocityZ = f[0];
+            {
+                const uint32_t one = 0x3f800000u;
+                const uint32_t g_zVel2 = element<&GameData::g_zVel>(v0Value4);
+                const uint32_t f12Value = f[21];
+                const uint32_t zero2 = 0;
+                const uint32_t sum3 = bozo::fadd(ctx, f[0], g_zVel2);
+                as<FreewayTrainCar>(freewayTrainCarSaved)->velocityZ = sum3;
+                f[0] = sum3;
+                f[1] = g_zVel2;
+                f[12] = f12Value;
+                f[13] = one;
+                f[20] = one;
+                f[22] = zero2;
+            }
             call.leave(at, 0x3f800000);
             call.leave(v0, v0Value4);
         }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf2)) return;
     afterMathfRandf2:
-        f[1] = as<FreewayTrainCar>(freewayTrainCarSaved)->velocityX;
-        f[12] = f[21];
-        f[13] = f[20];
-        f[1] = bozo::fadd(ctx, f[1], f[0]);
-        as<FreewayTrainCar>(freewayTrainCarSaved)->velocityX = f[1];
+        {
+            const uint32_t velocityX = as<FreewayTrainCar>(freewayTrainCarSaved)->velocityX;
+            const uint32_t f12Value2 = f[21];
+            const uint32_t f13Value = f[20];
+            const uint32_t sum4 = bozo::fadd(ctx, velocityX, f[0]);
+            as<FreewayTrainCar>(freewayTrainCarSaved)->velocityX = sum4;
+            f[1] = sum4;
+            f[12] = f12Value2;
+            f[13] = f13Value;
+        }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf3)) return;
     afterMathfRandf3:
         {

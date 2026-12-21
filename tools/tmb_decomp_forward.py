@@ -66,14 +66,19 @@ def process(path, stats):
         for w in range(o + 1, b):
             m = WB.match(code[w])
             mirror = None
-            if not m:
+            fm_ = None if m else re.match(r'^(\s*)f\[(\d+)\] = ([A-Za-z_]\w*|0x[0-9a-fA-F]+u?|\d+u?);\s*$', code[w])
+            if fm_ and fm_[3] not in ('f', 'ctx', 'call'):
+                # a float register: its reads f[N] read the name (the raw bits it holds, a uint32_t)
+                m = (None, fm_[1], 'leave', 'f%s' % fm_[2], fm_[3])
+            elif not m:
                 mv = re.match(r'^(\s*)call\.move\((\w+), (\w+)\);\s*$', code[w])
                 if not mv or REGNO.get(mv[3]) not in mirrors:
                     continue
                 # a copy of a mirrored saved register: its 32-bit reads read the mirror, while the source keeps it
                 mirror = REGNO[mv[3]]
                 m = (None, mv[1], 'leave', mv[2], mirrors[mirror])
-            r = REGNO.get(m[3])
+            fn = int(m[3][1:]) if fm_ and m[3].startswith('f') and m[3][1:].isdigit() and fm_ else None
+            r = ('f', fn) if fn is not None else REGNO.get(m[3])
             if r is None or r in (0, 29):
                 continue
             p_ = w - 1
@@ -116,11 +121,15 @@ def process(path, stats):
                 return b
             xend = scope_end(dline) if dline is not None else b
             tok = m[3]
-            rd32 = re.compile(r'\bcall\.reg\((?:%s)\)' % '|'.join(n for n, v in REGNO.items() if v == r))
-            rd64 = re.compile(r'\bcall\.reg64\((?:%s)\)' % '|'.join(n for n, v in REGNO.items() if v == r))
+            if fn is not None:
+                rd32 = re.compile(r'(?<![\w.>])f\[%d\](?!\s*(?:=[^=]|(?:[-+*/%%&|^]|<<|>>)=))' % fn)
+                rd64 = re.compile(r'(?!x)x')
+            else:
+                rd32 = re.compile(r'\bcall\.reg\((?:%s)\)' % '|'.join(n for n, v in REGNO.items() if v == r))
+                rd64 = re.compile(r'\bcall\.reg64\((?:%s)\)' % '|'.join(n for n, v in REGNO.items() if v == r))
             if mirror is not None:
                 rd64 = re.compile(r'(?!x)x')  # the mirror holds the low word only: 64-bit reads stay
-            argn = [n for n, v in enumerate(ARGREG) if v == r]
+            argn = [n for n, v in enumerate(ARGREG) if v == r] if fn is None else []
             rda = re.compile(r'\bcall\.arg\(%d\)' % argn[0]) if argn else None
 
             def as32():
@@ -165,6 +174,11 @@ def process(path, stats):
                         outside = True
                     j += 1
                     continue
+                if fn is not None and (re.search(r'\bctx->fu\b|\bleaveF\w*\b|(?<![\w.>])f\s*[,)+]', c) or
+                                       re.search(r'(?<![\w.>])f\[%d\]\s*(?:=[^=]|(?:[-+*/%%&|^]|<<|>>)=)' % fn, c)):
+                    if re.search(r'(?<![\w.>])f\[%d\]\s*=[^=]' % fn, c) and rd32.search(c.split('=', 1)[1]):
+                        subs.append((j, j > xend or outside, None))
+                    break  # the register written (or anything that may write it)
                 if STOP.search(c) or any(re.search(r'\b%s\s*\(' % re.escape(n), c) for n in lam):
                     # `if (cond) goto/return ...;`: the condition is read on this path, then stop
                     cm = re.match(r'^\s*if\s*\((.*)\)\s*(?:goto\s+\w+|return\b[^;]*);\s*$', c)

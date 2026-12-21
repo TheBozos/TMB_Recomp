@@ -110,12 +110,11 @@ TMB_ROUTINE(0x1bd330, "setEnlarge__12MotionBlurAAfi", calls, none)
         return;
     }
     call.leave(at, 0x43000000); // 128.0f
-    f[0] = 0x43000000u;
     call.leave(sp, call.sp() - 0x40);
     {
         {
             as<MotionBlurAASetEnlargeFrame>(call.sp())->savedS1 = call.reg64(s1);
-            f[12] = bozo::fmul(ctx, f[12], f[0]);
+            f[12] = bozo::fmul(ctx, f[12], 0x43000000u);
             f[1] = 0x42c80000u;
             as<MotionBlurAASetEnlargeFrame>(call.sp())->savedS2 = call.reg64(s2);
             motionBlurPacket = 0x140u;
@@ -128,7 +127,7 @@ TMB_ROUTINE(0x1bd330, "setEnlarge__12MotionBlurAAfi", calls, none)
     motionBlurPacket = call.reg(s1);
     {
         {
-            f[12] = bozo::fdiv(ctx, f[12], f[1]);
+            f[12] = bozo::fdiv(ctx, f[12], 0x42c80000u);
             // fb1Packet;
             const uint32_t v0Value = 0x500000u - 0x1660;
             // fb0Packet;
@@ -384,19 +383,18 @@ TMB_ROUTINE(0x1bcec8, "init__12MotionBlurAAiff", calls, none)
         return;
     }
     call.leave(at, 0x43000000); // 128.0f
-    f[0] = 0x43000000u;
     call.leave(sp, call.sp() - 0xb0);
     call.leave(at, 0x42c80000); // 100.0f
     f[1] = 0x42c80000u;
-    f[13] = bozo::fmul(ctx, f[13], f[0]);
+    f[13] = bozo::fmul(ctx, f[13], 0x43000000u);
     as<MotionBlurAAInitFrame>(call.sp())->savedS7 = call.reg64(view);
-    f[12] = bozo::fmul(ctx, f[12], f[0]);
+    f[12] = bozo::fmul(ctx, f[12], 0x43000000u);
     as<MotionBlurAAInitFrame>(call.sp())->savedS6 = call.reg64(s6);
     as<MotionBlurAAInitFrame>(call.sp())->savedRa = call.reg64(ra);
     call.leave(view, 0);
-    f[13] = bozo::fdiv(ctx, f[13], f[1]);
+    f[13] = bozo::fdiv(ctx, f[13], 0x42c80000u);
     as<MotionBlurAAInitFrame>(call.sp())->savedFp = call.reg64(fp);
-    f[12] = bozo::fdiv(ctx, f[12], f[1]);
+    f[12] = bozo::fdiv(ctx, f[12], 0x42c80000u);
     as<MotionBlurAAInitFrame>(call.sp())->savedS5 = call.reg64(s5);
     as<MotionBlurAAInitFrame>(call.sp())->savedS4 = call.reg64(s4);
     as<MotionBlurAAInitFrame>(call.sp())->savedS3 = call.reg64(s3);

@@ -38,6 +38,7 @@ using tmb::decomp::records::HierScratchpad;
 // becomes a1, and the write pointer moves on 16. f2..f4 and t0..t4, t6 are left as the original leaves them.
 TMB_ROUTINE(0x1eaf84, "pktLinkAlphaObjAsm", leaf, none)
 {
+    uint32_t t1Value;
     uint32_t t2Value;
     enum
     {
@@ -67,13 +68,13 @@ TMB_ROUTINE(0x1eaf84, "pktLinkAlphaObjAsm", leaf, none)
         call.leaveQuad(t0, &vf[30]);
     {
         f[3] = call.reg(t0);
-        const uint32_t t1Value = kNear8; // 8.0f
+        t1Value = kNear8; // 8.0f
         f[2] = t1Value;
         t2Value = kFar1024; // 1024.0f
         call.leave(t1, t1Value);
         call.leave(t2, t2Value);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[3]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(t1Value, f[3]));
     call.leave(t3, 1);
     // type: a0 Vu1DmaPkt
     call.leave(t4, as<Vu1DmaPkt>(call.reg(a0))->cursor);
@@ -81,7 +82,7 @@ TMB_ROUTINE(0x1eaf84, "pktLinkAlphaObjAsm", leaf, none)
     {
         f[2] = t2Value;
         call.leave(t0, kClamp1016); // 1016.0f
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[3]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(t2Value, f[3]));
         call.leave(t1, kEighth); // 0.125f
         if (bozo::fcond(ctx))
         {

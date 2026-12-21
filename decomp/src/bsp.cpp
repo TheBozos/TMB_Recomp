@@ -327,7 +327,7 @@ snapD1:
     }
 pickSide:
     f[0] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[3]));
+    bozo::fcompare(ctx, bozo::ps2f::le(0u, f[3]));
     if (!bozo::fcond(ctx))
     {
         call.leave(v0, call.read<uint16_t>((call.reg(node) + 0xe)));
@@ -341,9 +341,13 @@ pickSide:
 backSide:
     call.leave(a0, as<hierbsp>(call.reg(node))->back);
 sameSide:
-    f[1] = bozo::fmul(ctx, f[3], f[2]);
-    f[0] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
+    {
+        const uint32_t product = bozo::fmul(ctx, f[3], f[2]);
+        const uint32_t zero2 = 0;
+        bozo::fcompare(ctx, bozo::ps2f::le(zero2, product));
+        f[0] = zero2;
+        f[1] = product;
+    }
     if (!bozo::fcond(ctx))
     {
         f[0] = bozo::fsub(ctx, f[3], f[2]);
@@ -369,25 +373,34 @@ wholeTraced:
     call.leave64(ra, as<BspVecTestInFrame>(call.sp())->savedRa);
     goto epilogue;
 crossing:
-    f[5] = as<HdCurStack>(call.reg(s2))->fromX;
-    f[4] = as<HdCurStack>(call.reg(s2))->fromZ;
-    f[2] = as<HdCurStack>(call.reg(to) - 0x10)->pointX;
-    f[0] = bozo::fdiv(ctx, f[3], f[0]);
-    f[1] = as<HdCurStack>(call.reg(to) - 0x10)->pointZ;
-    f[6] = as<HdCurStack>(call.reg(s2))->fromY;
-    f[2] = bozo::fsub(ctx, f[2], f[5]);
-    f[3] = as<HdCurStack>(call.reg(to) - 0x10)->pointY;
-    f[1] = bozo::fsub(ctx, f[1], f[4]);
-    f[3] = bozo::fsub(ctx, f[3], f[6]);
-    f[2] = bozo::fmul(ctx, f[0], f[2]);
-    f[1] = bozo::fmul(ctx, f[0], f[1]);
-    f[0] = bozo::fmul(ctx, f[0], f[3]);
-    f[5] = bozo::fadd(ctx, f[5], f[2]);
-    f[4] = bozo::fadd(ctx, f[4], f[1]);
-    f[6] = bozo::fadd(ctx, f[6], f[0]);
-    as<BspVecTestInFrame>(call.sp())->crossX = f[5];
-    as<BspVecTestInFrame>(call.sp())->crossZ = f[4];
-    as<BspVecTestInFrame>(call.sp())->crossY = f[6];
+    {
+        const uint32_t fromX = as<HdCurStack>(call.reg(s2))->fromX;
+        const uint32_t fromZ = as<HdCurStack>(call.reg(s2))->fromZ;
+        const uint32_t pointX = as<HdCurStack>(call.reg(to) - 0x10)->pointX;
+        const uint32_t quotient = bozo::fdiv(ctx, f[3], f[0]);
+        const uint32_t pointZ = as<HdCurStack>(call.reg(to) - 0x10)->pointZ;
+        const uint32_t fromY = as<HdCurStack>(call.reg(s2))->fromY;
+        const uint32_t difference = bozo::fsub(ctx, pointX, fromX);
+        const uint32_t pointY = as<HdCurStack>(call.reg(to) - 0x10)->pointY;
+        const uint32_t difference2 = bozo::fsub(ctx, pointZ, fromZ);
+        const uint32_t difference3 = bozo::fsub(ctx, pointY, fromY);
+        const uint32_t product2 = bozo::fmul(ctx, quotient, difference);
+        const uint32_t product3 = bozo::fmul(ctx, quotient, difference2);
+        const uint32_t product4 = bozo::fmul(ctx, quotient, difference3);
+        const uint32_t sum = bozo::fadd(ctx, fromX, product2);
+        const uint32_t sum2 = bozo::fadd(ctx, fromZ, product3);
+        const uint32_t sum3 = bozo::fadd(ctx, fromY, product4);
+        as<BspVecTestInFrame>(call.sp())->crossX = sum;
+        as<BspVecTestInFrame>(call.sp())->crossZ = sum2;
+        as<BspVecTestInFrame>(call.sp())->crossY = sum3;
+        f[0] = product4;
+        f[1] = product3;
+        f[2] = product2;
+        f[3] = difference3;
+        f[4] = sum2;
+        f[5] = sum;
+        f[6] = sum3;
+    }
     if (call.reg64(a0) == 0)
     {
         call.write<uint16_t>(call.reg(result) + 0x2c, call.reg(v0));
@@ -413,7 +426,7 @@ nearTraced:
         goto epilogue;
     f[1] = as<BspVecTestInFrame>(call.sp())->distanceFrom;
     f[0] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
+    bozo::fcompare(ctx, bozo::ps2f::le(0u, f[1]));
     if (!bozo::fcond(ctx))
     {
         call.leave(v0, call.read<uint16_t>((call.reg(node) + 0xc)));
@@ -507,7 +520,7 @@ hit:
 orient:
     f[1] = as<BspVecTestInFrame>(call.sp())->distanceFrom;
     f[0] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], 0u));
     call.leave64(ra, as<BspVecTestInFrame>(call.sp())->savedRa);
     if (!bozo::fcond(ctx))
         goto epilogue;

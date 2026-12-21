@@ -616,8 +616,8 @@ uvScroll:
         const uint64_t v1Value7 = 0x8000ull << 28;
         f[0] = 0;
         v0Value13 = flags & v1Value7;
-        as<PktAddVu1ObjFrame>(call.sp())->uvScrollV = f[0];
-        as<PktAddVu1ObjFrame>(call.sp())->uvScrollU = f[0];
+        as<PktAddVu1ObjFrame>(call.sp())->uvScrollV = 0u;
+        as<PktAddVu1ObjFrame>(call.sp())->uvScrollU = 0u;
         call.leave64(v0, v0Value13);
         call.leave64(v1, v1Value7);
     }
@@ -813,10 +813,13 @@ color:
                     const uint32_t qwData18 = as<Vu1DmaPkt>(call.reg(s0))->cursor;
                     // type: qwData18 QwData
                     const uint32_t animChannelArray6 = call.reg(v0) + channelValues6;
-                    // type: animChannelArray6 AnimChannelArray
-                    f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray6)->value);
-                    f[0] = bozo::fmul(ctx, f[2], f[0]);
-                    as<QwData>(qwData18)->word3 = f[0];
+                    {
+                         // type: animChannelArray6 AnimChannelArray
+                        const uint32_t f0Value3 = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray6)->value);
+                        const uint32_t product = bozo::fmul(ctx, f[2], f0Value3);
+                        as<QwData>(qwData18)->word3 = product;
+                        f[0] = product;
+                    }
                     call.leave(v0, animChannelArray6);
                     call.leave(v1, channelValues6);
                     call.leave(a0, qwData18);
@@ -850,28 +853,38 @@ tint:
             // type: v0 QwData
             if (!c)
             {
-                f[1] = as<HierExtraBlock>(call.reg(s4))->colorScaleX;
-                f[0] = as<QwData>(call.reg(v0))->word0;
-                f[0] = bozo::fmul(ctx, f[0], f[1]);
-                as<QwData>(call.reg(v0))->word0 = f[0];
+                {
+                    const uint32_t colorScaleX = as<HierExtraBlock>(call.reg(s4))->colorScaleX;
+                    const uint32_t word04 = as<QwData>(call.reg(v0))->word0;
+                    const uint32_t product2 = bozo::fmul(ctx, word04, colorScaleX);
+                    as<QwData>(call.reg(v0))->word0 = product2;
+                }
                 const uint32_t qwData19 = as<Vu1DmaPkt>(call.reg(s0))->cursor;
-                // type: qwData19 QwData
-                f[1] = as<HierExtraBlock>(call.reg(s4))->colorScaleY;
-                f[0] = as<QwData>(qwData19)->word1;
-                f[0] = bozo::fmul(ctx, f[0], f[1]);
-                as<QwData>(qwData19)->word1 = f[0];
+                {
+                     // type: qwData19 QwData
+                    const uint32_t colorScaleY = as<HierExtraBlock>(call.reg(s4))->colorScaleY;
+                    const uint32_t word12 = as<QwData>(qwData19)->word1;
+                    const uint32_t product3 = bozo::fmul(ctx, word12, colorScaleY);
+                    as<QwData>(qwData19)->word1 = product3;
+                }
                 const uint32_t qwData20 = as<Vu1DmaPkt>(call.reg(s0))->cursor;
-                // type: qwData20 QwData
-                f[1] = as<HierExtraBlock>(call.reg(s4))->colorScaleZ;
-                f[0] = as<QwData>(qwData20)->word2;
-                f[0] = bozo::fmul(ctx, f[0], f[1]);
-                as<QwData>(qwData20)->word2 = f[0];
+                {
+                     // type: qwData20 QwData
+                    const uint32_t colorScaleZ = as<HierExtraBlock>(call.reg(s4))->colorScaleZ;
+                    const uint32_t word2 = as<QwData>(qwData20)->word2;
+                    const uint32_t product4 = bozo::fmul(ctx, word2, colorScaleZ);
+                    as<QwData>(qwData20)->word2 = product4;
+                }
                 const uint32_t qwData21 = as<Vu1DmaPkt>(call.reg(s0))->cursor;
-                // type: qwData21 QwData
-                f[1] = as<HierExtraBlock>(call.reg(s4))->colorScaleW;
-                f[0] = as<QwData>(qwData21)->word3;
-                f[0] = bozo::fmul(ctx, f[0], f[1]);
-                as<QwData>(qwData21)->word3 = f[0];
+                {
+                     // type: qwData21 QwData
+                    const uint32_t colorScaleW = as<HierExtraBlock>(call.reg(s4))->colorScaleW;
+                    const uint32_t word32 = as<QwData>(qwData21)->word3;
+                    const uint32_t product5 = bozo::fmul(ctx, word32, colorScaleW);
+                    as<QwData>(qwData21)->word3 = product5;
+                    f[0] = product5;
+                    f[1] = colorScaleW;
+                }
                 const uint32_t cursor12 = as<Vu1DmaPkt>(call.reg(s0))->cursor;
                 call.leave(v0, cursor12);
                 call.leave(v1, qwData21);
@@ -1549,6 +1562,7 @@ TMB_ROUTINE(0x1ea608, "pktAddPlaceHolderTex__FP9Vu1DmaPkt", leaf, none)
 // clamps, 0.125 scales (each through at, as the original loads them).
 TMB_ROUTINE(0x1ea658, "pktLinkAlphaObj__FP9Vu1DmaPktP6QwDataf", leaf, none)
 {
+    uint32_t asInt;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, obj = 7, pkt = 8
@@ -1574,23 +1588,27 @@ TMB_ROUTINE(0x1ea658, "pktLinkAlphaObj__FP9Vu1DmaPktP6QwDataf", leaf, none)
     f[0] = 0x41000000u;
     call.move(obj, a1);
     call.move(pkt, a0);
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[12]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(0x41000000u, f[12]));
     call.leave(a1, 1);
     if (bozo::fcond(ctx))
     {
         call.leave(at, 0x44800000); // 1024.0f
         f[0] = 0x44800000u;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[12]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(0x44800000u, f[12]));
         if (bozo::fcond(ctx))
         {
             f[12] = 0x447e0000u;
         }
     scale:
         {
-            f[0] = 0x3e000000u;
-            f[0] = bozo::fmul(ctx, f[12], f[0]);
-            f[1] = bozo::ps2f::toInt(f[0]);
-            const uint32_t a1Value = f[1];
+            {
+                const uint32_t c0_125 = 0x3e000000u;
+                const uint32_t product = bozo::fmul(ctx, f[12], c0_125);
+                asInt = bozo::ps2f::toInt(product);
+                f[0] = product;
+                f[1] = asInt;
+            }
+            const uint32_t a1Value = asInt;
             const uint32_t a1Value2 = a1Value + 1;
             call.leave(at, 0x3e000000);
             call.leave(a1, a1Value2);

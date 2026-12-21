@@ -3880,10 +3880,13 @@ nextBlock:
         f[0] = call.reg(s1);
         f[0] = bozo::ps2f::fromInt(f[0]);
         call.leave(v0, call.reg(v0) + 1);
-        f[12] = call.reg(v0);
-        f[12] = bozo::ps2f::fromInt(f[12]);
-        sdata->howManyBlocks = call.reg(v0);
-        f[12] = bozo::fdiv(ctx, f[12], f[0]);
+        {
+            const uint32_t f12Value = call.reg(v0);
+            const uint32_t asFloat = bozo::ps2f::fromInt(f12Value);
+            sdata->howManyBlocks = call.reg(v0);
+            const uint32_t quotient = bozo::fdiv(ctx, asFloat, f[0]);
+            f[12] = quotient;
+        }
         if (call.callGuest(8, kInformProgressBar, kAfterInformProgressBar)) return;
     afterInformProgressBar:
         lastBlock2 = as<ZipInflateAllFrame>(call.sp())->lastBlock;

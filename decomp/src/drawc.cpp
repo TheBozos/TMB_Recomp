@@ -468,7 +468,7 @@ haveTrans:
         f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->y);
         as<DrawNonTexSpriteFrame>(call.sp())->transY = f[0];
         f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->z);
-        as<DrawNonTexSpriteFrame>(call.sp())->transW = f[2];
+        as<DrawNonTexSpriteFrame>(call.sp())->transW = 0x3f800000u;
         as<DrawNonTexSpriteFrame>(call.sp())->transZ = f[1];
         call.leave(at, 0x3f800000);
         call.leave64(a0, s1Value);
@@ -691,7 +691,7 @@ haveTrans:
     f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->y);
     as<DrawLinesFrame>(call.sp())->transY = f[1];
     f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->z);
-    as<DrawLinesFrame>(call.sp())->transW = f[2];
+    as<DrawLinesFrame>(call.sp())->transW = 0x3f800000u;
     as<DrawLinesFrame>(call.sp())->transZ = f[0];
     tmb::decomp::lifted::ld128(call, call.reg(s3), &call.ctx->r[v1]);
     call.leaveVf(30, &call.ctx->r[v1]);

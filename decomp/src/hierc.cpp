@@ -1123,7 +1123,7 @@ level:
         f[0] = 0;
         // type: v0 hierlod
         f[1] = std::bit_cast<uint32_t>(as<hierlod>(call.reg(v0))->range0Near);
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(0u, f[1]));
         const bool positive = bozo::fcond(ctx);
         call.leave(v0, 1);
         if (!positive)
@@ -1617,7 +1617,7 @@ TMB_ROUTINE(0x1d3ec8, "hierAnimTransNode", calls, v0)
             f[1] = kOne;
         }
         f[0] = 0;
-        bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+        bozo::fcompare(ctx, bozo::ps2f::eq(f[1], 0u));
         if (bozo::fcond(ctx) || call.reg64(s0) == 0)
         {
             as<IntCell>(call.reg(s3))->value = 0;
@@ -2183,16 +2183,20 @@ afterGetMat:
     call.move(a1, segmentEnd);
     f[0] = element<&GameData::cameraVehiclePos>(gCameraVehicle);
     call.leave(a2, call.sp() + offsetof(HierCtrlNodeFrame, turnedX));
-    f[1] = bozo::fadd(ctx, f[1], f[0]);
-    as<HierCtrlNodeFrame>(call.sp())->segmentEndX = f[1];
-    f[1] = element<&GameData::cameraVehiclePos>(gCameraVehicle + 0x4);
-    f[0] = element<&GameData::worldCtx>(world + 0x24);
-    f[0] = bozo::fadd(ctx, f[0], f[1]);
-    as<HierCtrlNodeFrame>(call.sp())->segmentEndY = f[0];
-    f[1] = element<&GameData::worldCtx>(world + 0x28);
-    f[0] = element<&GameData::cameraVehiclePos>(gCameraVehicle + 0x8);
-    f[1] = bozo::fadd(ctx, f[1], f[0]);
-    as<HierCtrlNodeFrame>(call.sp())->segmentEndZ = f[1];
+    {
+        const uint32_t sum = bozo::fadd(ctx, f[1], f[0]);
+        as<HierCtrlNodeFrame>(call.sp())->segmentEndX = sum;
+        const uint32_t cameraVehiclePos = element<&GameData::cameraVehiclePos>(gCameraVehicle + 0x4);
+        const uint32_t worldCtx = element<&GameData::worldCtx>(world + 0x24);
+        const uint32_t sum2 = bozo::fadd(ctx, worldCtx, cameraVehiclePos);
+        as<HierCtrlNodeFrame>(call.sp())->segmentEndY = sum2;
+        const uint32_t worldCtx2 = element<&GameData::worldCtx>(world + 0x28);
+        const uint32_t cameraVehiclePos2 = element<&GameData::cameraVehiclePos>(gCameraVehicle + 0x8);
+        const uint32_t sum3 = bozo::fadd(ctx, worldCtx2, cameraVehiclePos2);
+        as<HierCtrlNodeFrame>(call.sp())->segmentEndZ = sum3;
+        f[0] = cameraVehiclePos2;
+        f[1] = sum3;
+    }
     if (call.callGuest(8, kMathfMulVec, kAfterMulVec)) return;
 afterMulVec:
     f[2] = as<HierCtrlNodeFrame>(call.sp())->turnedX;
@@ -3252,26 +3256,37 @@ TMB_ROUTINE(0x1d45c8, "hierScaleNode", calls, none)
     haveEo:
         f[8] = std::bit_cast<uint32_t>(as<hierscale>(call.reg(node))->scaleX);
         call.move(a0, s0);
-        f[6] = std::bit_cast<uint32_t>(as<hierscale>(call.reg(node))->scaleY);
-        f[7] = std::bit_cast<uint32_t>(as<hierscale>(call.reg(node))->scaleZ);
-        f[8] = bozo::fdiv(ctx, f[20], f[8]);
-        f[6] = bozo::fdiv(ctx, f[20], f[6]);
-        f[3] = std::bit_cast<uint32_t>(as<hierscale>(call.reg(node))->offsetX);
-        f[7] = bozo::fdiv(ctx, f[20], f[7]);
-        f[4] = std::bit_cast<uint32_t>(as<hierscale>(call.reg(node))->offsetY);
-        f[5] = std::bit_cast<uint32_t>(as<hierscale>(call.reg(node))->offsetZ);
-        f[2] = as<HierScaleNodeFrame>(call.sp())->eyeOffsetX;
-        f[0] = as<HierScaleNodeFrame>(call.sp())->eyeOffsetY;
-        f[1] = as<HierScaleNodeFrame>(call.sp())->eyeOffsetZ;
-        f[2] = bozo::fadd(ctx, f[2], f[3]);
-        f[0] = bozo::fadd(ctx, f[0], f[4]);
-        f[1] = bozo::fadd(ctx, f[1], f[5]);
-        f[2] = bozo::fmul(ctx, f[2], f[8]);
-        f[0] = bozo::fmul(ctx, f[0], f[6]);
-        f[1] = bozo::fmul(ctx, f[1], f[7]);
-        as<HierScaleNodeFrame>(call.sp())->eyeOffsetX = f[2];
-        as<HierScaleNodeFrame>(call.sp())->eyeOffsetY = f[0];
-        as<HierScaleNodeFrame>(call.sp())->eyeOffsetZ = f[1];
+        {
+            const uint32_t f6Value = std::bit_cast<uint32_t>(as<hierscale>(call.reg(node))->scaleY);
+            const uint32_t f7Value = std::bit_cast<uint32_t>(as<hierscale>(call.reg(node))->scaleZ);
+            const uint32_t quotient = bozo::fdiv(ctx, f[20], f[8]);
+            const uint32_t quotient2 = bozo::fdiv(ctx, f[20], f6Value);
+            const uint32_t f3Value = std::bit_cast<uint32_t>(as<hierscale>(call.reg(node))->offsetX);
+            const uint32_t quotient3 = bozo::fdiv(ctx, f[20], f7Value);
+            const uint32_t f4Value = std::bit_cast<uint32_t>(as<hierscale>(call.reg(node))->offsetY);
+            const uint32_t f5Value = std::bit_cast<uint32_t>(as<hierscale>(call.reg(node))->offsetZ);
+            const uint32_t eyeOffsetX2 = as<HierScaleNodeFrame>(call.sp())->eyeOffsetX;
+            const uint32_t eyeOffsetY = as<HierScaleNodeFrame>(call.sp())->eyeOffsetY;
+            const uint32_t eyeOffsetZ = as<HierScaleNodeFrame>(call.sp())->eyeOffsetZ;
+            const uint32_t sum = bozo::fadd(ctx, eyeOffsetX2, f3Value);
+            const uint32_t sum2 = bozo::fadd(ctx, eyeOffsetY, f4Value);
+            const uint32_t sum3 = bozo::fadd(ctx, eyeOffsetZ, f5Value);
+            const uint32_t product = bozo::fmul(ctx, sum, quotient);
+            const uint32_t product2 = bozo::fmul(ctx, sum2, quotient2);
+            const uint32_t product3 = bozo::fmul(ctx, sum3, quotient3);
+            as<HierScaleNodeFrame>(call.sp())->eyeOffsetX = product;
+            as<HierScaleNodeFrame>(call.sp())->eyeOffsetY = product2;
+            as<HierScaleNodeFrame>(call.sp())->eyeOffsetZ = product3;
+            f[0] = product2;
+            f[1] = product3;
+            f[2] = product;
+            f[3] = f3Value;
+            f[4] = f4Value;
+            f[5] = f5Value;
+            f[6] = quotient2;
+            f[7] = quotient3;
+            f[8] = quotient;
+        }
         if (call.callGuest(8, kVu0LoadEoAsm, kEoScaled)) return;
     eoScaled:
         call.leave(s0, call.sp() + offsetof(HierScaleNodeFrame, workMatrix));
@@ -3348,14 +3363,19 @@ TMB_ROUTINE(0x1d45c8, "hierScaleNode", calls, none)
     fov1Stored:
         f[0] = std::bit_cast<uint32_t>(as<hierscale>(call.reg(node))->scaleZ);
         call.move(a0, depth);
-        f[1] = std::bit_cast<uint32_t>(as<hierscale>(call.reg(node))->scaleX);
-        f[2] = std::bit_cast<uint32_t>(as<hierscale>(call.reg(node))->scaleY);
-        f[0] = bozo::fdiv(ctx, f[20], f[0]);
-        f[1] = bozo::fdiv(ctx, f[20], f[1]);
-        f[2] = bozo::fdiv(ctx, f[20], f[2]);
-        as<HierScaleNodeFrame>(call.sp())->scaleZ = f[0];
-        as<HierScaleNodeFrame>(call.sp())->scaleX = f[1];
-        as<HierScaleNodeFrame>(call.sp())->scaleY = f[2];
+        {
+            const uint32_t f1Value = std::bit_cast<uint32_t>(as<hierscale>(call.reg(node))->scaleX);
+            const uint32_t f2Value = std::bit_cast<uint32_t>(as<hierscale>(call.reg(node))->scaleY);
+            const uint32_t quotient4 = bozo::fdiv(ctx, f[20], f[0]);
+            const uint32_t quotient5 = bozo::fdiv(ctx, f[20], f1Value);
+            const uint32_t quotient6 = bozo::fdiv(ctx, f[20], f2Value);
+            as<HierScaleNodeFrame>(call.sp())->scaleZ = quotient4;
+            as<HierScaleNodeFrame>(call.sp())->scaleX = quotient5;
+            as<HierScaleNodeFrame>(call.sp())->scaleY = quotient6;
+            f[0] = quotient4;
+            f[1] = quotient5;
+            f[2] = quotient6;
+        }
         if (call.callGuest(8, kHierGetLightDirMatAsm, kHaveLight)) return;
     haveLight:
         call.move(a2, v0);
@@ -4101,7 +4121,7 @@ fovTested:
             goto opaqueNoAlpha;
         f[1] = call.read<uint32_t>(call.reg(stack) + 0x1c);
         f[0] = 0;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(0u, f[1]));
         call.leave(alphaPacket, 0);
         if (!bozo::fcond(ctx))
             goto opaque;

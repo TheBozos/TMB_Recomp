@@ -415,18 +415,29 @@ afterSmoothEasyIn:
     goto leftDirection;
 ground:
     call.leave(at, 0x40e00000); // 7.0f
-    f[1] = 0x40e00000u;
-    f[2] = as<Vehicle>(vehicleSaved)->absSpeed;
-    f[0] = call.read<uint32_t>(0x4f93c8); // 0.244444f
-    f[20] = bozo::fmul(ctx, f[3], f[1]);
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
-    f[21] = f[20];
+    {
+        const uint32_t c7 = 0x40e00000u;
+        const uint32_t absSpeed = as<Vehicle>(vehicleSaved)->absSpeed;
+        const uint32_t c0_244444 = call.read<uint32_t>(0x4f93c8); // 0.244444f
+        const uint32_t product = bozo::fmul(ctx, f[3], c7);
+        bozo::fcompare(ctx, bozo::ps2f::lt(absSpeed, c0_244444));
+        f[0] = c0_244444;
+        f[1] = c7;
+        f[2] = absSpeed;
+        f[20] = product;
+        f[21] = product;
+    }
     if (bozo::fcond(ctx))
     {
-        f[0] = as<Vehicle>(vehicleSaved)->steerRatio;
-        f[0] = bozo::fadd(ctx, f[0], f[0]);
-        f[21] = bozo::fadd(ctx, f[20], f[0]);
-        f[20] = bozo::fsub(ctx, f[20], f[0]);
+        {
+            const uint32_t steerRatio = as<Vehicle>(vehicleSaved)->steerRatio;
+            const uint32_t sum = bozo::fadd(ctx, steerRatio, steerRatio);
+            const uint32_t sum2 = bozo::fadd(ctx, f[20], sum);
+            const uint32_t difference = bozo::fsub(ctx, f[20], sum);
+            f[0] = sum;
+            f[20] = difference;
+            f[21] = sum2;
+        }
     }
     {
         const uint32_t carId7 = as<Vehicle>(vehicleSaved)->carId;
@@ -440,7 +451,7 @@ ground:
     }
 leftDirection:
     f[0] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[21], f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[21], 0u));
     call.leave(s2, 0xc);
     if (bozo::fcond(ctx))
     {
@@ -476,7 +487,7 @@ afterAnimationGetDirection2:
     }
 afterAnimationSetDirection2:
     f[0] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], 0u));
     call.leave(s2, 0xc);
     if (bozo::fcond(ctx))
     {

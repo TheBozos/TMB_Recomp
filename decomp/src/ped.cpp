@@ -356,9 +356,12 @@ TMB_ROUTINE(0x1524e0, "snapToGround__10Pedestrian", calls, none)
     const uint32_t cs = as<PedPimp_s_ped>(self + 0x4)->word;
     // type: cs HierCsPool
     call.leave(v0, cs);
-    f[1] = as<HierCsPool>(cs)->positionZ;
-    f[1] = bozo::fsub(ctx, f[1], f[0]);
-    as<HierCsPool>(cs)->positionZ = f[1];
+    {
+        const uint32_t positionZ = as<HierCsPool>(cs)->positionZ;
+        const uint32_t difference = bozo::fsub(ctx, positionZ, f[0]);
+        as<HierCsPool>(cs)->positionZ = difference;
+        f[1] = difference;
+    }
     call.close64(0x30, {{ra, 0x20}, {s0, 0x10}});
 }
 TMB_RESUMES(0x1524e0, 0x152518u);
@@ -1285,8 +1288,8 @@ TMB_ROUTINE(0x152c38, "init__Q214CorpseStrategy9AccessoryP9_hierheadR8_fvectorPA
     case kShaped:
         f[12] = 0;
         call.move(a0, s1);
-        f[13] = f[12];
-        f[14] = f[12];
+        f[13] = 0u;
+        f[14] = 0u;
         if (call.callGuest(8, kSetCenterOfMass, kCentred))
             return;
         [[fallthrough]];
@@ -1783,6 +1786,8 @@ TMB_WAITS(0x152268);
 // s4 the corpse + 0xc0, f20 0 in the loop then 0.85.
 TMB_ROUTINE(0x152758, "update__Q214CorpseStrategy6Corpse", calls, none)
 {
+    uint32_t f1Value;
+    uint32_t velocityZ;
     uint32_t testPointCount;
     uint32_t restTicks2;
     uint32_t a0Value3;
@@ -1891,9 +1896,8 @@ rate:
     {
         f[0] = call.reg(v0);
         f[0] = bozo::ps2f::fromInt(f[0]);
-        f[12] = 0x3f800000u;
         const uint64_t s0Value = call.reg64(s0);
-        f[12] = bozo::fdiv(ctx, f[12], f[0]);
+        f[12] = bozo::fdiv(ctx, 0x3f800000u, f[0]);
         call.leave(at, 0x3f800000);
         call.leave64(a0, s0Value);
     }
@@ -1914,8 +1918,8 @@ tested:
         f[12] = 0;
         const uint32_t pushPtr = call.sp() + offsetof(UpdateFrame, pushX);
         as<UpdateFrame>(call.sp())->pushPtr = pushPtr;
-        f[13] = f[12];
-        f[14] = f[12];
+        f[13] = 0u;
+        f[14] = 0u;
         call.leave(v0, pushPtr);
         call.leave(a0, pushPtr);
     }
@@ -1938,7 +1942,7 @@ hit:
     {
         f[12] = call.read<uint32_t>(call.reg(s2) + 0x24);
         f[20] = 0;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[12], f[20]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[12], 0u));
         if (bozo::fcond(ctx))
         {
             call.leave(s7, call.reg(s7) + 1);
@@ -2021,17 +2025,26 @@ fieldsCompared:
         if (c)
             goto nextHitCount;
     }
-    f[0] = as<CorpseStrategy_s_corpsePool>(corpseSlotSaved - 0x4e0)->corpses[1].velocityX;
-    f[2] = as<CorpseStrategy_s_corpsePool>(call.reg(v0) - 0x590)->corpses[1].velocityY;
-    f[0] = bozo::fmul(ctx, f[0], f[0]);
-    f[1] = as<CorpseStrategy_s_corpsePool>(call.reg(v0) - 0x590)->corpses[1].velocityZ;
-    f[2] = bozo::fmul(ctx, f[2], f[2]);
+    {
+        const uint32_t velocityX = as<CorpseStrategy_s_corpsePool>(corpseSlotSaved - 0x4e0)->corpses[1].velocityX;
+        const uint32_t velocityY = as<CorpseStrategy_s_corpsePool>(call.reg(v0) - 0x590)->corpses[1].velocityY;
+        const uint32_t product = bozo::fmul(ctx, velocityX, velocityX);
+        velocityZ = as<CorpseStrategy_s_corpsePool>(call.reg(v0) - 0x590)->corpses[1].velocityZ;
+        const uint32_t product2 = bozo::fmul(ctx, velocityY, velocityY);
+        f[0] = product;
+        f[2] = product2;
+    }
     call.leave(at, 0x41c00000); // 24.0f
-    f[3] = 0x41c00000u;
-    f[1] = bozo::fmul(ctx, f[1], f[1]);
-    f[0] = bozo::fadd(ctx, f[0], f[2]);
-    f[0] = bozo::fadd(ctx, f[0], f[1]);
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[0]));
+    {
+        const uint32_t c24 = 0x41c00000u;
+        const uint32_t product3 = bozo::fmul(ctx, velocityZ, velocityZ);
+        const uint32_t sum = bozo::fadd(ctx, f[0], f[2]);
+        const uint32_t sum2 = bozo::fadd(ctx, sum, product3);
+        bozo::fcompare(ctx, bozo::ps2f::lt(c24, sum2));
+        f[0] = sum2;
+        f[1] = product3;
+        f[3] = c24;
+    }
     if (!bozo::fcond(ctx))
     {
         call.leave(a0, as<CorpseSlot>(corpseSlotSaved)->testPointCount);
@@ -2061,16 +2074,25 @@ noHits:
     call.leave(fp, frameSaved + 0x20);
     f[0] = std::bit_cast<uint32_t>(as<CorpseSlot>(corpseSlotSaved)->spinX);
 spin:
-    f[2] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s4))->y);
-    f[0] = bozo::fmul(ctx, f[0], f[0]);
-    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s4))->z);
-    f[2] = bozo::fmul(ctx, f[2], f[2]);
+    {
+        const uint32_t f2Value = std::bit_cast<uint32_t>(as<FVector>(call.reg(s4))->y);
+        const uint32_t product4 = bozo::fmul(ctx, f[0], f[0]);
+        f1Value = std::bit_cast<uint32_t>(as<FVector>(call.reg(s4))->z);
+        const uint32_t product5 = bozo::fmul(ctx, f2Value, f2Value);
+        f[0] = product4;
+        f[2] = product5;
+    }
     call.leave(at, 0x42800000); // 64.0f
-    f[3] = 0x42800000u;
-    f[1] = bozo::fmul(ctx, f[1], f[1]);
-    f[0] = bozo::fadd(ctx, f[0], f[2]);
-    f[0] = bozo::fadd(ctx, f[0], f[1]);
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[0]));
+    {
+        const uint32_t c64 = 0x42800000u;
+        const uint32_t product6 = bozo::fmul(ctx, f1Value, f1Value);
+        const uint32_t sum3 = bozo::fadd(ctx, f[0], f[2]);
+        const uint32_t sum4 = bozo::fadd(ctx, sum3, product6);
+        bozo::fcompare(ctx, bozo::ps2f::lt(c64, sum4));
+        f[0] = sum4;
+        f[1] = product6;
+        f[3] = c64;
+    }
     call.move(a0, s4);
     if (bozo::fcond(ctx))
     {
@@ -2097,16 +2119,22 @@ afterSpin:
         if (call.callGuest(8, kMathfScaleVector, kVelocityDamped)) return;
     velocityDamped:
         call.leave(v0, corpseSlotSaved + 0xb0);
-        f[0] = as<CorpseSlot>(corpseSlotSaved)->velocityX;
-        f[2] = as<CorpseSlot>(call.reg(v0) - 0xb0)->velocityY;
-        f[0] = bozo::fmul(ctx, f[0], f[0]);
-        f[1] = as<CorpseSlot>(call.reg(v0) - 0xb0)->velocityZ;
-        f[2] = bozo::fmul(ctx, f[2], f[2]);
-        f[3] = call.read<uint32_t>(0x4f8d08); // 1.7f
-        f[1] = bozo::fmul(ctx, f[1], f[1]);
-        f[0] = bozo::fadd(ctx, f[0], f[2]);
-        f[0] = bozo::fadd(ctx, f[0], f[1]);
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[3]));
+        {
+            const uint32_t velocityX2 = as<CorpseSlot>(corpseSlotSaved)->velocityX;
+            const uint32_t velocityY2 = as<CorpseSlot>(call.reg(v0) - 0xb0)->velocityY;
+            const uint32_t product7 = bozo::fmul(ctx, velocityX2, velocityX2);
+            const uint32_t velocityZ2 = as<CorpseSlot>(call.reg(v0) - 0xb0)->velocityZ;
+            const uint32_t product8 = bozo::fmul(ctx, velocityY2, velocityY2);
+            const uint32_t c1_7 = call.read<uint32_t>(0x4f8d08); // 1.7f
+            const uint32_t product9 = bozo::fmul(ctx, velocityZ2, velocityZ2);
+            const uint32_t sum5 = bozo::fadd(ctx, product7, product8);
+            const uint32_t sum6 = bozo::fadd(ctx, sum5, product9);
+            bozo::fcompare(ctx, bozo::ps2f::lt(sum6, c1_7));
+            f[0] = sum6;
+            f[1] = product9;
+            f[2] = product8;
+            f[3] = c1_7;
+        }
         if (!bozo::fcond(ctx))
         {
             f[2] = as<HierCsPool>(frameSaved)->m12;
@@ -2123,13 +2151,12 @@ afterSpin:
             const uint32_t s1Value = call.sp() + offsetof(UpdateFrame, hitPushX);
             f[3] = 0;
             f[1] = f[2] & 0x7FFFFFFFu;
-            f[0] = 0x3f800000u;
             call.leave(at, 0x3f800000);
             call.leave(s1, s1Value);
         }
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[2]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(0u, f[2]));
         {
-            f[12] = bozo::fsub(ctx, f[0], f[1]);
+            f[12] = bozo::fsub(ctx, 0x3f800000u, f[1]);
             f[0] = 0x43fa0000u;
             const uint32_t a1Value4 = frameSaved + 0x30;
             call.leave(at, 0x43fa0000);
@@ -2205,14 +2232,14 @@ soundClock:
         f[1] = as<HierCsPool>(frameSaved)->positionZ;
         call.leave(at, 0x43000000); // 128.0f
         f[0] = 0x43000000u;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], 0x43000000u));
         if (!bozo::fcond(ctx))
         {
             call.leave(v0, as<CorpseSlot>(corpseSlotSaved)->screaming);
             goto soundFollow;
         }
         f[0] = 0;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(0u, f[1]));
         call.leave(v0, 0x1b0000);
         if (bozo::fcond(ctx))
         {
@@ -2434,7 +2461,7 @@ foundCar:
     call.leave(s1, game3 + call.reg(v0));
     car = call.reg(s1);
     f[20] = as<Vehicle>(car)->speed;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], 0u));
     call.move(a1, s0);
     if (bozo::fcond(ctx))
     {
@@ -2454,10 +2481,10 @@ foundCar:
 pushCopied:
     call.leave(at, 0x3f800000); // 1.0f
     f[0] = 0x3f800000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], 0x3f800000u));
     if (bozo::fcond(ctx))
     {
-        f[20] = f[0];
+        f[20] = 0x3f800000u;
     }
     call.leave(s3, call.sp() + offsetof(CorpseStrategyTakeHitFrame, position));
     call.leave(s4, wordSaved + 0x10);
@@ -2561,9 +2588,12 @@ noCarPosition:
     f[13] = 0x40900000u;
      if (call.callGuest(8, kMathfRandf, kNoCarRaised)) return;
 noCarRaised:
-    f[1] = as<CorpseStrategyTakeHitFrame>(call.sp())->positionZ;
-    f[1] = bozo::fadd(ctx, f[1], f[0]);
-    as<CorpseStrategyTakeHitFrame>(call.sp())->positionZ = f[1];
+    {
+        const uint32_t positionZ = as<CorpseStrategyTakeHitFrame>(call.sp())->positionZ;
+        const uint32_t sum = bozo::fadd(ctx, positionZ, f[0]);
+        as<CorpseStrategyTakeHitFrame>(call.sp())->positionZ = sum;
+        f[1] = sum;
+    }
 noMercy:
     f[0] = as<CorpseStrategyTakeHitFrame>(call.sp())->pushZ;
 raisePush:
@@ -2731,12 +2761,18 @@ accessoryInit:
     if (call.callGuest(8, kMathfCopyVector, kAccessoryPoint)) return;
 accessoryPoint:
     {
-        f[0] = as<CorpseStrategyTakeHitFrame>(call.sp())->accessoryPointZ;
-        f[1] = call.read<uint32_t>(0x4f8d28); // 0.1f
-        f[12] = 0x3f400000u;
-        f[0] = bozo::fadd(ctx, f[0], f[1]);
-        f[13] = 0x3fc00000u;
-        as<CorpseStrategyTakeHitFrame>(call.sp())->accessoryPointZ = f[0];
+        {
+            const uint32_t accessoryPointZ = as<CorpseStrategyTakeHitFrame>(call.sp())->accessoryPointZ;
+            const uint32_t c0_1 = call.read<uint32_t>(0x4f8d28); // 0.1f
+            const uint32_t c0_75 = 0x3f400000u;
+            const uint32_t sum2 = bozo::fadd(ctx, accessoryPointZ, c0_1);
+            const uint32_t c1_5 = 0x3fc00000u;
+            as<CorpseStrategyTakeHitFrame>(call.sp())->accessoryPointZ = sum2;
+            f[0] = sum2;
+            f[1] = c0_1;
+            f[12] = c0_75;
+            f[13] = c1_5;
+        }
         call.leave(at, 0x3fc00000);
     }
     if (call.callGuest(8, kMathfRandf, kAccessoryStrength)) return;

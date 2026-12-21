@@ -388,6 +388,7 @@ body of a `for` without braces): v65's first run missed that in `uiFlashButtonLe
 | fold, constprop | 2,068 two-half constants folded (49 symbols' addresses by name); 2,361 constant locals put at their 3,236 uses | v69 |
 | addr, structure | 128 field addresses as `offsetof` (`positionAt = vehicle + offsetof(Vehicle, position)`); 318 more `if`s, 65 `else`s, 22 loops, 387 redundant gotos, 501 labels gone | v70 |
 | tails, argnames | 193 gotos to a one- or two-statement exit as that exit and `return;` (52 labels gone); 1,300 generic locals named after the parameter they are passed as (from the callee's prototype comment) | v71 |
+| flocals, fdead, forward (floats) | float registers: 1,727 runs as 8,901 named locals with their last values written back, 3,617 later reads carried, 661 dead float writes (first run: a compound `f[1] &=` read as a read; a lambda's `};` scanned past) | v72 |
 
 ## Done
 

@@ -513,8 +513,8 @@ afterTimerGetFieldCount:
     }
     {
         f[12] = 0x43480000u;
-        f[13] = f[12];
-        f[14] = f[12];
+        f[13] = 0x43480000u;
+        f[14] = 0x43480000u;
         call.leave(at, 0x43480000);
         call.leave(a0, 0);
     }
@@ -528,7 +528,7 @@ afterPlightCreateWeapLight:
         f[14] = std::bit_cast<uint32_t>(as<FVector>(sym::s_craneDustPos.address)->z);
         const uint64_t v0Value3 = call.reg64(v0);
         f[13] = std::bit_cast<uint32_t>(as<FVector>(sym::s_craneDustPos.address)->y);
-        f[14] = bozo::fadd(ctx, f[14], f[0]);
+        f[14] = bozo::fadd(ctx, f[14], 0x42480000u);
         as<Freeway>(freewaySaved)->craneLight = call.reg(v0);
         call.leave(at, 0x42480000);
         call.leave(v1, 0x230000);
@@ -627,8 +627,7 @@ TMB_ROUTINE(0x12df20, "bridgeDust__7Freewayb", calls, none)
         as<FreewayBridgeDustFrame>(call.sp())->savedF22 = f[22];
         const uint32_t a0Value2 = call.reg(a0) + 0x1e;
         as<FreewayBridgeDustFrame>(call.sp())->savedF21 = f[21];
-        f[22] = a0Value2;
-        f[22] = bozo::ps2f::fromInt(f[22]);
+        f[22] = bozo::ps2f::fromInt(a0Value2);
         as<FreewayBridgeDustFrame>(call.sp())->savedF20 = f[20];
         call.leave(a0, a0Value2);
         call.leave(s1, 0);
@@ -708,6 +707,7 @@ TMB_WAITS(0x12df20);
 // s3 this, s2 the train, s0 the handle or car, s1 the chunk/flag, f20 the current frame.
 TMB_ROUTINE(0x12da30, "updateTrainWreck__7Freeway", calls, none)
 {
+    uint32_t f20Value;
     uint32_t wreckStep;
     uint32_t wreckDone;
     uint32_t s2Value;
@@ -912,9 +912,12 @@ afterAnimationGetCurrentFrame1:
     while (true)
     {
 nextChunk:
-        f[0] = element<&GameConst::s_bridgeChunkTimes>(call.reg(s1));
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        bozo::fcompare(ctx, bozo::ps2f::eq(f[20], f[0]));
+        {
+            const uint32_t s_bridgeChunkTimes2 = element<&GameConst::s_bridgeChunkTimes>(call.reg(s1));
+            const uint32_t asFloat = bozo::ps2f::fromInt(s_bridgeChunkTimes2);
+            bozo::fcompare(ctx, bozo::ps2f::eq(f[20], asFloat));
+            f[0] = asFloat;
+        }
         call.move(a0, s0);
         if (bozo::fcond(ctx))
         {
@@ -961,16 +964,23 @@ nextTrainWindow:
         call.move(a0, s0);
         if (call.callGuest(8, kAnimationGetCurrentFrame, kAfterAnimationGetCurrentFrame2)) return;
     afterAnimationGetCurrentFrame2:
-        f[1] = element<&GameConst::s_trainsStartEnd>(call.reg(s1));
-        f[1] = bozo::ps2f::fromInt(f[1]);
-        f[20] = f[0];
-        bozo::fcompare(ctx, bozo::ps2f::le(f[1], f[20]));
+        {
+            const uint32_t s_trainsStartEnd2 = element<&GameConst::s_trainsStartEnd>(call.reg(s1));
+            const uint32_t asFloat2 = bozo::ps2f::fromInt(s_trainsStartEnd2);
+            f20Value = f[0];
+            bozo::fcompare(ctx, bozo::ps2f::le(asFloat2, f20Value));
+            f[1] = asFloat2;
+            f[20] = f20Value;
+        }
         call.leave(v1, 0);
         if (bozo::fcond(ctx))
         {
-            f[0] = element<&GameConst::s_trainsStartEnd>(call.reg(s1) + 0x4);
-            f[0] = bozo::ps2f::fromInt(f[0]);
-            bozo::fcompare(ctx, bozo::ps2f::le(f[20], f[0]));
+            {
+                const uint32_t s_trainsStartEnd3 = element<&GameConst::s_trainsStartEnd>(call.reg(s1) + 0x4);
+                const uint32_t asFloat3 = bozo::ps2f::fromInt(s_trainsStartEnd3);
+                bozo::fcompare(ctx, bozo::ps2f::le(f20Value, asFloat3));
+                f[0] = asFloat3;
+            }
             if (bozo::fcond(ctx))
             {
                 call.leave(v1, 1);
@@ -1113,7 +1123,7 @@ afterAnimationGetHandle3:
 afterAnimationGetCurrentFrame4:
     f[1] = 0;
     f[20] = f[0];
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[20], f[1]));
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[20], 0u));
     call.leave(s6, train + 1);
     if (bozo::fcond(ctx))
         goto trainAdvance;
@@ -1134,9 +1144,12 @@ nextCar:
     call.leave(a2, as<FreewayUpdateTrainWreckFrame>(call.sp())->carTableOffset);
     if (call.reg64(s2) == 0)
     {
-        f[0] = call.read<uint32_t>(call.reg(s4));
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[20]));
+        {
+            const uint32_t f0Value = call.read<uint32_t>(call.reg(s4));
+            const uint32_t asFloat4 = bozo::ps2f::fromInt(f0Value);
+            bozo::fcompare(ctx, bozo::ps2f::eq(asFloat4, f[20]));
+            f[0] = asFloat4;
+        }
         call.leave(a0, self + 0x60);
         if (bozo::fcond(ctx))
         {
@@ -1157,9 +1170,12 @@ nextCar:
         }
     afterParticleCreateFx2:
         call.leave(v0, call.reg(s7) + call.reg(fp));
-        f[0] = call.read<uint32_t>(call.reg(v0));
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[20]));
+        {
+            const uint32_t f0Value2 = call.read<uint32_t>(call.reg(v0));
+            const uint32_t asFloat5 = bozo::ps2f::fromInt(f0Value2);
+            bozo::fcompare(ctx, bozo::ps2f::eq(asFloat5, f[20]));
+            f[0] = asFloat5;
+        }
         call.leave(a0, self + 0x60);
         if (!bozo::fcond(ctx))
             goto afterPopCar2;
@@ -1169,9 +1185,12 @@ nextCar:
         call.leave(s0, call.reg(s0) + 1);
         goto carDone;
     }
-    f[0] = call.read<uint32_t>(call.reg(s5));
-    f[0] = bozo::ps2f::fromInt(f[0]);
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[20]));
+    {
+        const uint32_t f0Value3 = call.read<uint32_t>(call.reg(s5));
+        const uint32_t asFloat6 = bozo::ps2f::fromInt(f0Value3);
+        bozo::fcompare(ctx, bozo::ps2f::eq(asFloat6, f[20]));
+        f[0] = asFloat6;
+    }
     call.leave(s1, call.reg(fp) + call.reg(a2));
     if (bozo::fcond(ctx))
     {
@@ -1193,9 +1212,12 @@ nextCar:
     }
 afterParticleCreateFx3:
     call.leave(v0, call.reg(s7) + call.reg(s1));
-    f[0] = call.read<uint32_t>(call.reg(v0));
-    f[0] = bozo::ps2f::fromInt(f[0]);
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[20]));
+    {
+        const uint32_t f0Value4 = call.read<uint32_t>(call.reg(v0));
+        const uint32_t asFloat7 = bozo::ps2f::fromInt(f0Value4);
+        bozo::fcompare(ctx, bozo::ps2f::eq(asFloat7, f[20]));
+        f[0] = asFloat7;
+    }
     call.leave(a0, self + 0x1e0);
     if (bozo::fcond(ctx))
     {

@@ -559,7 +559,7 @@ sprayTire:
     call.leave(at, 0x3f000000); // 0.5f
     f[1] = 0x3f000000u;
     f[0] = f[0] & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(0x3f000000u, f[0]));
     call.leave(v0, 1);
     if (!bozo::fcond(ctx))
         goto checkEffect;
@@ -1514,11 +1514,10 @@ tirePlaced:
     }
 makeQuad:
     {
-        f[0] = 0x3f000000u;
         const uint64_t a2Value5 = call.reg64(a2);
         as<VehicleSkidmarkAddSkidMarkFrame>(call.sp())->halfWidthY = 0;
         const uint64_t a1Value4 = call.reg64(sp);
-        f[0] = bozo::fmul(ctx, f[1], f[0]);
+        f[0] = bozo::fmul(ctx, f[1], 0x3f000000u);
         as<VehicleSkidmarkAddSkidMarkFrame>(call.sp())->halfWidthZ = 0;
         const uint64_t s2Value = call.reg64(s2);
         const uint32_t s4Value = mark << 2;
@@ -1542,7 +1541,7 @@ sideTurned:
         call.leave(v0, v0Value7);
         call.leave(a0, game3);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(0u, f[1]));
     element<&TheGame::skidMarkAged>(v0Value7 + 0x74a4) = 0;
     if (bozo::fcond(ctx))
     {
@@ -1740,6 +1739,7 @@ TMB_RESUMES(0x168a98, 0x168aecu, 0x168b08u, 0x168b30u, 0x168b44u, 0x168b58u, 0x1
 // sp+0x10 then the quad base, s1 the tire position, s3 sp+0x20, f20 0.0f (saved at sp+0xa0).
 TMB_ROUTINE(0x168ef0, "skidmarkStretchOldSkidMark__7VehicleP8_tireDat", calls, none)
 {
+    uint32_t c0_10472;
     uint64_t material;
     uint32_t skidMarkMaterial;
     uint32_t skidMarkForward;
@@ -1819,7 +1819,7 @@ TMB_ROUTINE(0x168ef0, "skidmarkStretchOldSkidMark__7VehicleP8_tireDat", calls, n
         vehicleSaved = call.reg(s4);
         call.leave(s5, 0);
     }
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[1]));
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[0], 0u));
     call.move(s2, a1);
     tireDat = call.reg(s2);
     if (!bozo::fcond(ctx))
@@ -1906,7 +1906,7 @@ TMB_ROUTINE(0x168ef0, "skidmarkStretchOldSkidMark__7VehicleP8_tireDat", calls, n
         f[1] = f[0];
         call.leave(at, 0x40400000); // 3.0f
         f[0] = 0x40400000u;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], 0x40400000u));
         if (bozo::fcond(ctx))
         {
             call.leave(s5, 1);
@@ -1914,7 +1914,7 @@ TMB_ROUTINE(0x168ef0, "skidmarkStretchOldSkidMark__7VehicleP8_tireDat", calls, n
         }
         call.leave(at, 0x41700000); // 15.0f
         f[0] = 0x41700000u;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], 0x41700000u));
         call.leave(v1, sdata->game);
         if (!bozo::fcond(ctx))
             goto checkStretch;
@@ -1925,21 +1925,27 @@ TMB_ROUTINE(0x168ef0, "skidmarkStretchOldSkidMark__7VehicleP8_tireDat", calls, n
             const uint32_t a0Value3 = a0Value2 << 2;
             const uint32_t v1Value = a1Value10 + 0x5088;
             const uint32_t v0Value5 = a1Value10 + a0Value3;
-            f[0] = as<HierCsPool>(cs)->yaw;
-            f[2] = element<&TheGame::skidMarkHeading>(v0Value5 + 0x3918);
-            hierCsPool = v1Value + a0Value3;
-            f[1] = as<HierCsPool>(hierCsPool - 0x60)->pitch;
-            f[0] = bozo::fsub(ctx, f[0], f[2]);
-            f[3] = call.read<uint32_t>(0x4f8ef4); // 0.10472f
-            f[0] = f[0] & 0x7FFFFFFFu;
-            f[1] = bozo::fadd(ctx, f[1], f[0]);
+            {
+                const uint32_t yaw = as<HierCsPool>(cs)->yaw;
+                const uint32_t skidMarkHeading = element<&TheGame::skidMarkHeading>(v0Value5 + 0x3918);
+                hierCsPool = v1Value + a0Value3;
+                const uint32_t pitch = as<HierCsPool>(hierCsPool - 0x60)->pitch;
+                const uint32_t difference = bozo::fsub(ctx, yaw, skidMarkHeading);
+                c0_10472 = call.read<uint32_t>(0x4f8ef4); // 0.10472f
+                const uint32_t f0Value = difference & 0x7FFFFFFFu;
+                const uint32_t sum = bozo::fadd(ctx, pitch, f0Value);
+                f[0] = f0Value;
+                f[1] = sum;
+                f[2] = skidMarkHeading;
+                f[3] = c0_10472;
+            }
             call.leave(v0, v0Value5);
             call.leave(v1, hierCsPool);
             call.leave(a0, a0Value3);
             call.leave(a1, a1Value10);
             call.leave(a2, cs);
         }
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[3]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], c0_10472));
         element<&TheGame::skidMarkHeadingTurn>(hierCsPool) = f[1];
         if (!bozo::fcond(ctx))
             goto checkStretch;
@@ -1948,11 +1954,15 @@ TMB_ROUTINE(0x168ef0, "skidmarkStretchOldSkidMark__7VehicleP8_tireDat", calls, n
             f[1] = as<HierCsPool>(call.reg(a2))->pitch;
             f[2] = element<&TheGame::skidMarkPitch>(static_cast<uint32_t>(v0Value6) + 0x67f8);
             const uint32_t v0Value7 = call.reg(a1) + 0x7f68;
-            v0Value8 = v0Value7 + call.reg(a0);
-            f[1] = bozo::fsub(ctx, f[1], f[2]);
-            f[0] = element<&TheGame::skidMarkPitchTurn>(v0Value8);
-            f[1] = f[1] & 0x7FFFFFFFu;
-            f[0] = bozo::fadd(ctx, f[0], f[1]);
+            {
+                v0Value8 = v0Value7 + call.reg(a0);
+                const uint32_t difference2 = bozo::fsub(ctx, f[1], f[2]);
+                const uint32_t skidMarkPitchTurn = element<&TheGame::skidMarkPitchTurn>(v0Value8);
+                const uint32_t f1Value = difference2 & 0x7FFFFFFFu;
+                const uint32_t sum2 = bozo::fadd(ctx, skidMarkPitchTurn, f1Value);
+                f[0] = sum2;
+                f[1] = f1Value;
+            }
             call.leave(v0, v0Value8);
             call.leave64(v1, v0Value6);
         }
@@ -2043,7 +2053,7 @@ measureStopped:
 stoppedMeasured:
     call.leave(at, 0x41200000); // 10.0f
     f[1] = 0x41200000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0x41200000u));
     call.leave(s3, call.sp() + offsetof(VehicleSkidmarkStretchOldSkidMarkFrame, turnedVector));
     if (!bozo::fcond(ctx))
         goto checkStretch;
@@ -2053,7 +2063,7 @@ stoppedMeasured:
         const uint64_t a1Value20 = call.reg64(sp);
         const uint32_t a0Value4 = cs2 + 0x20;
         as<VehicleSkidmarkStretchOldSkidMarkFrame>(call.sp())->vectorX = 0;
-        as<VehicleSkidmarkStretchOldSkidMarkFrame>(call.sp())->vectorY = f[0];
+        as<VehicleSkidmarkStretchOldSkidMarkFrame>(call.sp())->vectorY = 0x3f800000u;
         const uint64_t s3Value = call.reg64(s3);
         as<VehicleSkidmarkStretchOldSkidMarkFrame>(call.sp())->vectorZ = 0;
         call.leave(at, 0x3f800000);
@@ -2222,7 +2232,7 @@ checkStretch:
     {
         f[0] = as<Vehicle>(vehicleSaved)->speed;
         f[20] = 0;
-        bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[20]));
+        bozo::fcompare(ctx, bozo::ps2f::eq(f[0], 0u));
         call.leave64(ra, as<VehicleSkidmarkStretchOldSkidMarkFrame>(call.sp())->savedRa);
         if (bozo::fcond(ctx))
             goto doneStopped;

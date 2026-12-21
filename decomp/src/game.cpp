@@ -810,10 +810,14 @@ TMB_ROUTINE(0x130ec8, "GetBestAIToBait__7TheGame", calls, none)
                 f[0] = as<AiRecord>(ai)->targetYaw;
                 f[1] = as<AiRecord>(ai)->targetDistance;
                 f[0] &= 0x7fffffffu;
-                f[0] = bozo::fmul(ctx, f[0], f[4]);
-                f[0] = bozo::fdiv(ctx, f[0], f[3]);
-                f[1] = bozo::fadd(ctx, f[1], f[0]);
-                bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[2]));
+                {
+                    const uint32_t product = bozo::fmul(ctx, f[0], f[4]);
+                    const uint32_t quotient = bozo::fdiv(ctx, product, f[3]);
+                    const uint32_t sum = bozo::fadd(ctx, f[1], quotient);
+                    bozo::fcompare(ctx, bozo::ps2f::lt(sum, f[2]));
+                    f[0] = quotient;
+                    f[1] = sum;
+                }
                 if (bozo::fcond(ctx))
                 {
                     f[2] = f[1];
@@ -1423,11 +1427,16 @@ next:
         fieldAt<&TheGame::returningToShell>(call.reg(s1) + 0x4028) = call.reg(s3);
         call.leave(v1, element<&TheGame::playerVehicles>(entry));
     }
-    f[0] = as<Vehicle>(call.reg(v1))->maxHealth;
-    f[1] = as<Vehicle>(call.reg(v1))->health;
-    f[2] = fieldAt<&TheGame::lowestPlayerHealthRatio>(call.reg(s1) + 0x3d84);
-    f[1] = bozo::fdiv(ctx, f[1], f[0]);
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[2]));
+    {
+        const uint32_t maxHealth = as<Vehicle>(call.reg(v1))->maxHealth;
+        const uint32_t health = as<Vehicle>(call.reg(v1))->health;
+        const uint32_t lowestPlayerHealthRatio = fieldAt<&TheGame::lowestPlayerHealthRatio>(call.reg(s1) + 0x3d84);
+        const uint32_t quotient = bozo::fdiv(ctx, health, maxHealth);
+        bozo::fcompare(ctx, bozo::ps2f::lt(quotient, lowestPlayerHealthRatio));
+        f[0] = maxHealth;
+        f[1] = quotient;
+        f[2] = lowestPlayerHealthRatio;
+    }
     if (bozo::fcond(ctx))
         fieldAt<&TheGame::lowestPlayerHealthRatio>(call.reg(s1) + 0x3d84) = f[1];
     {
@@ -2359,10 +2368,14 @@ TMB_ROUTINE(0x1309f0, "GameAdjustLevelKlod__7TheGame", calls, none)
         const uint32_t limit = high ? kFour : kThree;
         f[0] = call.read<uint32_t>(high ? kHighStep : kLowStep);
         call.leave(at, limit);
-        f[1] = limit;
-        f[20] = bozo::fadd(ctx, f[20], f[0]);
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[20]));
-        clamp = true;
+        {
+            const uint32_t f1Value = limit;
+            const uint32_t sum = bozo::fadd(ctx, f[20], f[0]);
+            bozo::fcompare(ctx, bozo::ps2f::lt(f1Value, sum));
+            clamp = true;
+            f[1] = f1Value;
+            f[20] = sum;
+        }
     }
     else
     {
@@ -2372,10 +2385,14 @@ TMB_ROUTINE(0x1309f0, "GameAdjustLevelKlod__7TheGame", calls, none)
         f[12] = f[20];
         if (bozo::fcond(ctx))
         {
-            f[0] = call.read<uint32_t>(kDownStep);
-            f[20] = bozo::fsub(ctx, f[20], f[0]);
-            bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[1]));
-            clamp = true;
+            {
+                const uint32_t downStep = call.read<uint32_t>(kDownStep);
+                const uint32_t difference = bozo::fsub(ctx, f[20], downStep);
+                bozo::fcompare(ctx, bozo::ps2f::lt(difference, f[1]));
+                clamp = true;
+                f[0] = downStep;
+                f[20] = difference;
+            }
         }
     }
     if (clamp)
@@ -2634,9 +2651,13 @@ TMB_ROUTINE(0x133240, "gameCheckNewAIToBaitPlayer__7TheGamei", calls, none)
                         f[1] = bozo::fadd(ctx, f[1], f[5]);
                     else
                     {
-                        f[0] = bozo::fmul(ctx, f[2], f[5]);
-                        f[0] = bozo::fdiv(ctx, f[0], f[3]);
-                        f[1] = bozo::fadd(ctx, f[1], f[0]);
+                        {
+                            const uint32_t product = bozo::fmul(ctx, f[2], f[5]);
+                            const uint32_t quotient = bozo::fdiv(ctx, product, f[3]);
+                            const uint32_t sum = bozo::fadd(ctx, f[1], quotient);
+                            f[0] = quotient;
+                            f[1] = sum;
+                        }
                     }
                     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[4]));
                     if (bozo::fcond(ctx))
@@ -2892,7 +2913,7 @@ TMB_ROUTINE(0x132170, "gameTakeCruiseZone__7TheGameP7Vehiclei", calls, none)
         {
             f[1] = as<Vehicle>(car)->speed;
             f[0] = 0;
-            bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+            bozo::fcompare(ctx, bozo::ps2f::eq(f[1], 0u));
             if (bozo::fcond(ctx))
             {
                 call.move(a0, s1);
@@ -3365,12 +3386,17 @@ TMB_ROUTINE(0x132d00, "gameGetAiToHuntPlayer__7TheGamei", calls, none)
             // type: ai AiRecord
             call.leave(v0, ai);
             call.leave(at, kHalf);
-            f[2] = kHalf;
-            f[0] = as<AiRecord>(ai)->cruisePointTime;
-            f[1] = as<AiRecord>(ai)->modeClock;
-            f[1] = bozo::ps2f::fromInt(f[1]);
-            f[0] = bozo::fmul(ctx, f[0], f[2]);
-            bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+            {
+                const uint32_t half = kHalf;
+                const uint32_t cruisePointTime = as<AiRecord>(ai)->cruisePointTime;
+                const uint32_t modeClock = as<AiRecord>(ai)->modeClock;
+                const uint32_t asFloat = bozo::ps2f::fromInt(modeClock);
+                const uint32_t product = bozo::fmul(ctx, cruisePointTime, half);
+                bozo::fcompare(ctx, bozo::ps2f::lt(asFloat, product));
+                f[0] = product;
+                f[1] = asFloat;
+                f[2] = half;
+            }
             if (bozo::fcond(ctx))
                 return finish();
         }
@@ -3393,12 +3419,16 @@ TMB_ROUTINE(0x132d00, "gameGetAiToHuntPlayer__7TheGamei", calls, none)
     const uint32_t ai = as<Vehicle>(car)->ai;
     // type: ai AiRecord
     call.leave(v0, ai);
-    as<AiRecord>(ai)->huntDamageTaken = 0;
-    f[1] = as<AiRecord>(ai)->damageToleranceFraction;
-    f[0] = as<Vehicle>(car)->health;
-    as<AiRecord>(ai)->lookingForPickups = 0;
-    f[0] = bozo::fmul(ctx, f[0], f[1]);
-    as<AiRecord>(ai)->damageTolerance = f[0];
+    {
+        as<AiRecord>(ai)->huntDamageTaken = 0;
+        const uint32_t damageToleranceFraction = as<AiRecord>(ai)->damageToleranceFraction;
+        const uint32_t health = as<Vehicle>(car)->health;
+        as<AiRecord>(ai)->lookingForPickups = 0;
+        const uint32_t product2 = bozo::fmul(ctx, health, damageToleranceFraction);
+        as<AiRecord>(ai)->damageTolerance = product2;
+        f[0] = product2;
+        f[1] = damageToleranceFraction;
+    }
     finish();
 }
 TMB_RESUMES(0x132d00, 0x132d50u, 0x132e20u);
@@ -4603,7 +4633,7 @@ judge:
     {
         call.leave(at, 0x43960000); // 300.0f
         f[0] = 0x43960000u;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], 0x43960000u));
         if (!bozo::fcond(ctx))
         {
             // type: s4 TheGame 0x1b0000
@@ -5127,6 +5157,7 @@ TMB_WAITS(0x131c10);
 // a3 the index (then the sum), t1 the next, t2 the record offset (mult by 0x54), t4 1, t8 2.
 TMB_ROUTINE(0x134ef8, "RestorePlayerState__7TheGame", calls, none)
 {
+    uint32_t t0Value;
     uint32_t vehicle9;
     uint32_t a2Value2;
     uint32_t a2Value3;
@@ -5198,7 +5229,7 @@ TMB_ROUTINE(0x134ef8, "RestorePlayerState__7TheGame", calls, none)
     call.leave64(t2, bozo::mult(ctx->hi, ctx->lo, call.reg(a3), 0x54u));
 player:
     {
-        const uint32_t t0Value = call.reg(a3) << 2;
+        t0Value = call.reg(a3) << 2;
         const uint32_t a2Value = call.reg(t3) + t0Value;
         const uint32_t playerVehicles = element<&TheGame::playerVehicles>(a2Value);
         const uint32_t v1Value4 = call.reg(t6) + call.reg(t2);
@@ -5247,7 +5278,7 @@ player:
         call.leave(v0, fieldAt<&TheGame::gameMode>(call.reg(s0) + 0x6650));
         if (call.reg64(v0) == call.reg64(t4))
         {
-            call.leave(v0, call.reg(t7) + call.reg(t0));
+            call.leave(v0, call.reg(t7) + t0Value);
         }
         else
         {
@@ -5616,11 +5647,16 @@ sameGroup:
     f[3] = fieldAt<&TheGame::aiAggressiveness>(call.reg(s4) + 0x3ff0);
     f[3] = bozo::ps2f::fromInt(f[3]);
     call.leave(at, 0x42c80000); // 100.0f
-    f[1] = 0x42c80000u;
-    f[2] = fieldAt<&TheGame::aiHealthRatio>(call.reg(s4) + 0x3d80);
-    f[0] = bozo::fmul(ctx, f[0], f[3]);
-    f[0] = bozo::fdiv(ctx, f[0], f[1]);
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
+    {
+        const uint32_t c100 = 0x42c80000u;
+        const uint32_t aiHealthRatio = fieldAt<&TheGame::aiHealthRatio>(call.reg(s4) + 0x3d80);
+        const uint32_t product = bozo::fmul(ctx, f[0], f[3]);
+        const uint32_t quotient = bozo::fdiv(ctx, product, c100);
+        bozo::fcompare(ctx, bozo::ps2f::lt(aiHealthRatio, quotient));
+        f[0] = quotient;
+        f[1] = c100;
+        f[2] = aiHealthRatio;
+    }
     call.move(a0, s5);
     if (bozo::fcond(ctx))
     {
@@ -5877,6 +5913,7 @@ TMB_WAITS(0x135580);
 // s2 this, s1 the vehicle, s0 its index, s3 the fodder cars placed, s4 this + 0x1b0000, s5 1.
 TMB_ROUTINE(0x131600, "InitializeFodderCars__7TheGame", calls, none)
 {
+    uint32_t v1Value2;
     uint32_t a2Value2;
     uint32_t a0Value4;
     uint32_t gameMode;
@@ -6037,17 +6074,17 @@ vehicle:
         const uint32_t vehicleKind = as<Vehicle>(call.reg(s1))->vehicleKind;
         const uint32_t v0Value6 = vehicleKind - 0x7d0;
         v0Value7 = wide(v0Value6) < 0x3e8ull;
-        const uint32_t v1Value2 = self + call.reg(s6);
+        v1Value2 = self + call.reg(s6);
         call.leave(v0, v0Value7);
         call.leave(v1, v1Value2);
         call.leave(a0, vehicleKind);
     }
     if (wide(v0Value7) != 0)
     {
-        call.leave(v0, fieldAt<&TheGame::firstFodderCar>(call.reg(v1) + 0x28e8));
+        call.leave(v0, fieldAt<&TheGame::firstFodderCar>(v1Value2 + 0x28e8));
         if (call.reg64(v0) == 0)
         {
-            fieldAt<&TheGame::firstFodderCar>(call.reg(v1) + 0x28e8) = call.reg(s1);
+            fieldAt<&TheGame::firstFodderCar>(v1Value2 + 0x28e8) = call.reg(s1);
         }
         call.leave(v0, static_cast<int64_t>(call.reg64(s3)) < 15);
         {
@@ -6055,7 +6092,7 @@ vehicle:
             call.leave(v0, static_cast<int64_t>(call.reg64(s3)) < 33);
             if (!c)
             {
-                call.leave(v0, fieldAt<&TheGame::playerCount>(call.reg(v1) + 0x3db8));
+                call.leave(v0, fieldAt<&TheGame::playerCount>(v1Value2 + 0x3db8));
                 if (call.reg64(v0) != call.reg64(s5))
                 {
                     // type: s4 TheGame 0x1b0000
@@ -7275,7 +7312,7 @@ TMB_ROUTINE(0x131db8, "gamePickCruiseZone__7TheGameP7Vehiclei", calls, none)
     }
     f[0] = as<AiRecord>(call.reg(a1))->sniperChance;
     f[12] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[12]));
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[0], 0u));
     if (bozo::fcond(ctx))
     {
         call.leave(v0, as<Driver>(call.reg(a3))->targetVehicle);
@@ -7603,6 +7640,8 @@ TMB_WAITS(0x131db8);
 // candidate's distance, f5 the hunter's, f4 20000, f6 pi/3, f20 0.
 TMB_ROUTINE(0x132e50, "gameCheckNewAIToHuntPlayer__7TheGamei", calls, none)
 {
+    uint32_t asFloat;
+    uint32_t cruisePointTime;
     uint32_t drivingMode3;
     uint32_t ai;
     uint32_t ai2;
@@ -7739,16 +7778,24 @@ candidate:
     call.leave(v0, drivingMode3);
     if (wide(drivingMode3) == call.reg64(t0))
     {
-        f[0] = as<AiRecord>(call.reg(v1))->modeClock;
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        f[2] = as<AiRecord>(call.reg(v1))->cruisePointTime;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[2]));
+        {
+            const uint32_t modeClock = as<AiRecord>(call.reg(v1))->modeClock;
+            asFloat = bozo::ps2f::fromInt(modeClock);
+            cruisePointTime = as<AiRecord>(call.reg(v1))->cruisePointTime;
+            bozo::fcompare(ctx, bozo::ps2f::lt(asFloat, cruisePointTime));
+            f[0] = asFloat;
+            f[2] = cruisePointTime;
+        }
         if (bozo::fcond(ctx))
         {
-            f[0] = bozo::fmul(ctx, f[0], f[4]);
-            f[1] = bozo::fadd(ctx, f[1], f[4]);
-            f[0] = bozo::fdiv(ctx, f[0], f[2]);
-            f[1] = bozo::fsub(ctx, f[1], f[0]);
+            {
+                const uint32_t product = bozo::fmul(ctx, asFloat, f[4]);
+                const uint32_t sum = bozo::fadd(ctx, f[1], f[4]);
+                const uint32_t quotient = bozo::fdiv(ctx, product, cruisePointTime);
+                const uint32_t difference = bozo::fsub(ctx, sum, quotient);
+                f[0] = quotient;
+                f[1] = difference;
+            }
         }
         bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[3]));
     }
@@ -7786,13 +7833,13 @@ chosen:
             f[1] = as<AiRecord>(ai)->targetDistance;
             call.leave(at, 0x447a0000); // 1000.0f
             f[0] = 0x447a0000u;
-            bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+            bozo::fcompare(ctx, bozo::ps2f::lt(0x447a0000u, f[1]));
             if (!bozo::fcond(ctx))
                 goto decided;
         }
         call.leave(at, 0x447a0000); // 1000.0f
         f[1] = 0x447a0000u;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[1]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[3], 0x447a0000u));
         if (bozo::fcond(ctx))
         {
             f[0] = as<AiRecord>(call.reg(v0))->targetYaw;
@@ -7800,7 +7847,7 @@ chosen:
         else
         {
             f[0] = as<AiRecord>(call.reg(v0))->targetDistance;
-            bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+            bozo::fcompare(ctx, bozo::ps2f::lt(0x447a0000u, f[0]));
             if (!bozo::fcond(ctx))
                 goto decided;
             f[0] = as<AiRecord>(call.reg(v0))->targetYaw;
@@ -7812,7 +7859,7 @@ chosen:
             f[1] = as<AiRecord>(call.reg(v0))->otherDamageTaken;
             call.leave(at, 0x40400000); // 3.0f
             f[0] = 0x40400000u;
-            bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[1], 0x40400000u));
             if (bozo::fcond(ctx))
             {
                 call.leave(v1, 0);
@@ -7822,9 +7869,13 @@ chosen:
             goto decided;
         f[0] = as<AiRecord>(call.reg(v0))->targetDistance;
         call.leave(at, 0x40400000); // 3.0f
-        f[1] = 0x40400000u;
-        f[0] = bozo::fmul(ctx, f[0], f[1]);
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[0]));
+        {
+            const uint32_t c3 = 0x40400000u;
+            const uint32_t product2 = bozo::fmul(ctx, f[0], c3);
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[3], product2));
+            f[0] = product2;
+            f[1] = c3;
+        }
         call.leave(v0, 0x1b0000);
         if (!bozo::fcond(ctx))
             goto decided;
@@ -7876,7 +7927,7 @@ chosen:
             }
             call.leave(at, 0x43fa0000); // 500.0f
             f[0] = 0x43fa0000u;
-            bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[5]));
+            bozo::fcompare(ctx, bozo::ps2f::lt(0x43fa0000u, f[5]));
             call.leave(v0, call.reg(v0) << 2);
             if (!bozo::fcond(ctx))
                 goto decided;
@@ -7910,13 +7961,13 @@ decided:
             goto changeHunter;
         call.leave(at, 0x447a0000); // 1000.0f
         f[0] = 0x447a0000u;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[5], f[0]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[5], 0x447a0000u));
         if (!bozo::fcond(ctx))
             goto changeHunter;
         f[20] = 0;
         call.leave(at, 0x3f800000); // 1.0f
         f[13] = 0x3f800000u;
-        f[12] = f[20];
+        f[12] = 0u;
         if (call.callGuest(8, kMathfRandf, kChanceRolled)) return;
     chanceRolled:
         ai3 = as<Vehicle>(call.reg(s1))->ai;
@@ -7943,9 +7994,13 @@ decided:
             f[2] = as<AiRecord>(call.reg(a1))->modeClock;
             f[2] = bozo::ps2f::fromInt(f[2]);
             call.leave(at, 0x3f000000); // 0.5f
-            f[1] = 0x3f000000u;
-            f[0] = bozo::fmul(ctx, f[0], f[1]);
-            bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[2]));
+            {
+                const uint32_t half = 0x3f000000u;
+                const uint32_t product3 = bozo::fmul(ctx, f[0], half);
+                bozo::fcompare(ctx, bozo::ps2f::lt(product3, f[2]));
+                f[0] = product3;
+                f[1] = half;
+            }
             call.leave(a1, 3);
             if (!bozo::fcond(ctx))
                 goto changeHunter;
@@ -7980,12 +8035,16 @@ changeHunter:
     candidateHunting:
         ai5 = as<Vehicle>(call.reg(s1))->ai;
         call.leave(v0, ai5);
-        as<AiRecord>(ai5)->huntDamageTaken = 0;
-        f[1] = as<AiRecord>(ai5)->damageToleranceFraction;
-        f[0] = as<Vehicle>(call.reg(s1))->health;
-        as<AiRecord>(ai5)->lookingForPickups = 0;
-        f[0] = bozo::fmul(ctx, f[0], f[1]);
-        as<AiRecord>(ai5)->damageTolerance = f[0];
+        {
+            as<AiRecord>(ai5)->huntDamageTaken = 0;
+            const uint32_t damageToleranceFraction = as<AiRecord>(ai5)->damageToleranceFraction;
+            const uint32_t health = as<Vehicle>(call.reg(s1))->health;
+            as<AiRecord>(ai5)->lookingForPickups = 0;
+            const uint32_t product4 = bozo::fmul(ctx, health, damageToleranceFraction);
+            as<AiRecord>(ai5)->damageTolerance = product4;
+            f[0] = product4;
+            f[1] = damageToleranceFraction;
+        }
         if (call.reg64(s0) == 0)
             goto done;
         call.leave(a0, as<Vehicle>(hunter)->driver);
@@ -8779,7 +8838,7 @@ heading:
 directionFound:
     f[1] = as<TheGameGameGetStartPointFrame>(call.sp())->directionY;
     f[0] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], 0u));
     f[12] = as<TheGameGameGetStartPointFrame>(call.sp())->directionX;
     if (bozo::fcond(ctx))
     {
@@ -8820,7 +8879,7 @@ noPoint:
         f[12] = 0;
         const uint32_t s2Value3 = vehicle + 0x1d0;
         f[14] = 0x43480000u;
-        f[13] = f[12];
+        f[13] = 0u;
         call.leave(at, 0x43480000);
         call.leave(a0, s2Value3);
         call.leave(s2, s2Value3);
@@ -8849,7 +8908,7 @@ copied260:
         const uint32_t a0Value8 = vehicle + 0x270;
         f[1] = 0x40000000u;
         const uint64_t s2Value4 = call.reg64(s2);
-        f[0] = bozo::fadd(ctx, f[0], f[1]);
+        f[0] = bozo::fadd(ctx, f[0], 0x40000000u);
         as<Vehicle>(vehicle)->testPositionZ = f[0];
         call.leave(at, 0x40000000);
         call.leave(a0, a0Value8);
@@ -8863,7 +8922,7 @@ copied270:
         f[1] = 0x40400000u;
         // playerPos;
         const uint64_t s2Value5 = call.reg64(s2);
-        f[0] = bozo::fadd(ctx, f[0], f[1]);
+        f[0] = bozo::fadd(ctx, f[0], 0x40400000u);
         as<Vehicle>(vehicle)->testPositionZ = f[0];
         call.leave(at, 0x40400000);
         call.leave(a0, sym::playerPos.address);
@@ -9481,7 +9540,7 @@ faceOff:
 toPlayer1:
     f[21] = 0;
     f[0] = as<TheGameGameInitFirstFrameFrame>(call.sp())->toPlayer1Y;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[21]));
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[0], 0u));
     f[12] = as<TheGameGameInitFirstFrameFrame>(call.sp())->toPlayer1X;
     if (bozo::fcond(ctx))
     {
@@ -10465,7 +10524,7 @@ result:
         if (!c)
         {
             {
-                const bool c = call.reg64(v1) == call.reg64(v0);
+                const bool c = call.reg64(v1) == 0x12c4ull;
                 call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 4805);
                 if (c)
                     goto healthStand1;
@@ -10795,16 +10854,19 @@ brightnessR:
         const uint32_t hierCsPool = as<Vehicle>(vehicle2Saved)->cs;
         // type: hierCsPool HierCsPool
         const uint32_t colorR = as<HierCsPool>(hierCsPool)->colorR;
-        f[1] = colorR;
-        f[1] = bozo::ps2f::fromInt(f[1]);
-        f[1] = bozo::fadd(ctx, f[1], f[1]);
-        f[1] = bozo::fdiv(ctx, f[1], f[22]);
-        f[1] = bozo::fsub(ctx, f[1], f[21]);
-        f[1] = bozo::fmul(ctx, f[1], f[20]);
-        f[1] = bozo::fadd(ctx, f[1], f[21]);
-        f[1] = bozo::fadd(ctx, f[1], f[0]);
-        // type: hierCsPool HierCsPool
-        as<HierCsPool>(hierCsPool)->viewScale[0] = f[1];
+        {
+            const uint32_t f1Value = colorR;
+            const uint32_t asFloat = bozo::ps2f::fromInt(f1Value);
+            const uint32_t sum = bozo::fadd(ctx, asFloat, asFloat);
+            const uint32_t quotient = bozo::fdiv(ctx, sum, f[22]);
+            const uint32_t difference = bozo::fsub(ctx, quotient, f[21]);
+            const uint32_t product = bozo::fmul(ctx, difference, f[20]);
+            const uint32_t sum2 = bozo::fadd(ctx, product, f[21]);
+            const uint32_t sum3 = bozo::fadd(ctx, sum2, f[0]);
+             // type: hierCsPool HierCsPool
+            as<HierCsPool>(hierCsPool)->viewScale[0] = sum3;
+            f[1] = sum3;
+        }
         call.leave(v0, colorR);
         call.leave(v1, hierCsPool);
     }
@@ -10817,16 +10879,19 @@ brightnessG:
         const uint32_t hierCsPool2 = as<Vehicle>(vehicle2Saved)->cs;
         // type: hierCsPool2 HierCsPool
         const uint32_t colorG = as<HierCsPool>(hierCsPool2)->colorG;
-        f[1] = colorG;
-        f[1] = bozo::ps2f::fromInt(f[1]);
-        f[1] = bozo::fadd(ctx, f[1], f[1]);
-        f[1] = bozo::fdiv(ctx, f[1], f[22]);
-        f[1] = bozo::fsub(ctx, f[1], f[21]);
-        f[1] = bozo::fmul(ctx, f[1], f[20]);
-        f[1] = bozo::fadd(ctx, f[1], f[21]);
-        f[1] = bozo::fadd(ctx, f[1], f[0]);
-        // type: hierCsPool2 HierCsPool
-        as<HierCsPool>(hierCsPool2)->viewScale[1] = f[1];
+        {
+            const uint32_t f1Value2 = colorG;
+            const uint32_t asFloat2 = bozo::ps2f::fromInt(f1Value2);
+            const uint32_t sum4 = bozo::fadd(ctx, asFloat2, asFloat2);
+            const uint32_t quotient2 = bozo::fdiv(ctx, sum4, f[22]);
+            const uint32_t difference2 = bozo::fsub(ctx, quotient2, f[21]);
+            const uint32_t product2 = bozo::fmul(ctx, difference2, f[20]);
+            const uint32_t sum5 = bozo::fadd(ctx, product2, f[21]);
+            const uint32_t sum6 = bozo::fadd(ctx, sum5, f[0]);
+             // type: hierCsPool2 HierCsPool
+            as<HierCsPool>(hierCsPool2)->viewScale[1] = sum6;
+            f[1] = sum6;
+        }
         call.leave(v0, colorG);
         call.leave(v1, hierCsPool2);
     }
@@ -10839,16 +10904,19 @@ volumeDone:
         const uint32_t hierCsPool3 = as<Vehicle>(vehicle2Saved)->cs;
         // type: hierCsPool3 HierCsPool
         const uint32_t colorB = as<HierCsPool>(hierCsPool3)->colorB;
-        f[1] = colorB;
-        f[1] = bozo::ps2f::fromInt(f[1]);
-        f[1] = bozo::fadd(ctx, f[1], f[1]);
-        f[1] = bozo::fdiv(ctx, f[1], f[22]);
-        f[1] = bozo::fsub(ctx, f[1], f[21]);
-        f[1] = bozo::fmul(ctx, f[1], f[20]);
-        f[1] = bozo::fadd(ctx, f[1], f[21]);
-        f[1] = bozo::fadd(ctx, f[1], f[0]);
-        // type: hierCsPool3 HierCsPool
-        as<HierCsPool>(hierCsPool3)->viewScale[2] = f[1];
+        {
+            const uint32_t f1Value3 = colorB;
+            const uint32_t asFloat3 = bozo::ps2f::fromInt(f1Value3);
+            const uint32_t sum7 = bozo::fadd(ctx, asFloat3, asFloat3);
+            const uint32_t quotient3 = bozo::fdiv(ctx, sum7, f[22]);
+            const uint32_t difference3 = bozo::fsub(ctx, quotient3, f[21]);
+            const uint32_t product3 = bozo::fmul(ctx, difference3, f[20]);
+            const uint32_t sum8 = bozo::fadd(ctx, product3, f[21]);
+            const uint32_t sum9 = bozo::fadd(ctx, sum8, f[0]);
+             // type: hierCsPool3 HierCsPool
+            as<HierCsPool>(hierCsPool3)->viewScale[2] = sum9;
+            f[1] = sum9;
+        }
         const uint32_t hierCsPool4 = as<Vehicle>(vehicle2Saved)->cs;
         // type: hierCsPool4 HierCsPool
         as<HierCsPool>(hierCsPool4)->viewScale[3] = f[21];
@@ -11953,8 +12021,8 @@ TMB_ROUTINE(0x12eaa8, "InitBeforeDbLoad__7TheGame", calls, none)
         f[20] = 0x3f800000u;
         const uint64_t s1Value = a0Value;
         fieldAt<&TheGame::vehicleCount>(s0Value + 0x3db4) = 0;
-        fieldAt<&TheGame::aiHealthRatio>(s0Value + 0x3d80) = f[20];
-        fieldAt<&TheGame::lowestPlayerHealthRatio>(s0Value + 0x3d84) = f[20];
+        fieldAt<&TheGame::aiHealthRatio>(s0Value + 0x3d80) = 0x3f800000u;
+        fieldAt<&TheGame::lowestPlayerHealthRatio>(s0Value + 0x3d84) = 0x3f800000u;
         fieldAt<&TheGame::aiListCount>(s0Value + 0x3dc4) = 0;
         fieldAt<&TheGame::vehicleAnimInstance>(s0Value + 0x3fd8) = 0;
         call.leave(at, 0x3f800000);
@@ -12226,9 +12294,9 @@ aiGlobals:
         f[1] = 0x3f800000u;
         f[0] = 0xc4800000u;
         const uint32_t v0Value9 = self + 0x1b0000u;
-        fieldAt<&TheGame::defaultGroundHeight>(v0Value9 + 0x3d78) = f[0];
+        fieldAt<&TheGame::defaultGroundHeight>(v0Value9 + 0x3d78) = 0xc4800000u;
         const uint32_t a0Value15 = self + 0x190c20u;
-        fieldAt<&TheGame::gravity>(v0Value9 + 0x3d7c) = f[1];
+        fieldAt<&TheGame::gravity>(v0Value9 + 0x3d7c) = 0x3f800000u;
         sdata->aiEnableDrivingMode = 4u;
         sdata->oldEnableAI = 1u;
         sdata->transitionPath = 0;
@@ -12770,7 +12838,7 @@ TMB_ROUTINE(0x132498, "gameUpdateAIFlags__7TheGame", calls, none)
         as<TheGameGameUpdateAIFlagsFrame>(call.sp())->savedF22 = f[22];
         f[21] = 0;
         aiCarCount = fieldAt<&TheGame::aiCarCount>(a1Value + 0x3dc0);
-        f[20] = f[21];
+        f[20] = 0u;
         call.leave(v0, 0x1b0000);
         call.leave(a0, aiCarCount);
         call.leave(a1, a1Value);
@@ -12827,7 +12895,7 @@ TMB_ROUTINE(0x132498, "gameUpdateAIFlags__7TheGame", calls, none)
     if (static_cast<int64_t>(wide(viewCount)) > 0)
     {
         {
-            const uint64_t a2Value2 = call.reg64(a2);
+            const uint64_t a2Value2 = wide(a2Value);
             const uint32_t s3Value = self + 0x1b28b0u;
             const uint32_t s2Value = self + 0x150370u;
             call.leave64(v1, 0x150370ull);
@@ -12900,7 +12968,7 @@ TMB_ROUTINE(0x132498, "gameUpdateAIFlags__7TheGame", calls, none)
         {
             call.leave(at, 0x43960000); // 300.0f
             f[0] = 0x43960000u;
-            bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[1], 0x43960000u));
             if (!bozo::fcond(ctx))
                 goto updateInfo;
         }
@@ -13099,7 +13167,7 @@ checkMode:
     if (wide(level) == 0x14ull)
         goto checkDrivingBase;
     f[0] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[20], f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[20], 0u));
     call.leave(v0, 0x1b0000);
     if (bozo::fcond(ctx))
         goto checkActive;
@@ -13117,9 +13185,12 @@ checkMode:
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
         if (!bozo::fcond(ctx))
             goto checkOverload;
-        f[0] = fieldAt<&TheGame::lowestPlayerHealthRatio>(call.reg(a1) + 0x3d84);
-        f[0] = bozo::fadd(ctx, f[0], f[0]);
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        {
+            const uint32_t lowestPlayerHealthRatio = fieldAt<&TheGame::lowestPlayerHealthRatio>(call.reg(a1) + 0x3d84);
+            const uint32_t sum = bozo::fadd(ctx, lowestPlayerHealthRatio, lowestPlayerHealthRatio);
+            bozo::fcompare(ctx, bozo::ps2f::lt(sum, f[1]));
+            f[0] = sum;
+        }
         if (!bozo::fcond(ctx))
             goto checkOverload;
     }
@@ -13394,12 +13465,16 @@ targetHuntsPlayer:
     {
         const uint32_t aiVehicles5 = element<&TheGame::aiVehicles>(call.reg(s1));
         const uint32_t ai3 = as<Vehicle>(aiVehicles5)->ai;
-        as<AiRecord>(ai3)->huntDamageTaken = 0;
-        f[1] = as<AiRecord>(ai3)->damageToleranceFraction;
-        f[0] = as<Vehicle>(aiVehicles5)->health;
-        as<AiRecord>(ai3)->lookingForPickups = 0;
-        f[0] = bozo::fmul(ctx, f[0], f[1]);
-        as<AiRecord>(ai3)->damageTolerance = f[0];
+        {
+            as<AiRecord>(ai3)->huntDamageTaken = 0;
+            const uint32_t damageToleranceFraction = as<AiRecord>(ai3)->damageToleranceFraction;
+            const uint32_t health = as<Vehicle>(aiVehicles5)->health;
+            as<AiRecord>(ai3)->lookingForPickups = 0;
+            const uint32_t product = bozo::fmul(ctx, health, damageToleranceFraction);
+            as<AiRecord>(ai3)->damageTolerance = product;
+            f[0] = product;
+            f[1] = damageToleranceFraction;
+        }
         call.leave(v0, ai3);
         call.leave(v1, aiVehicles5);
     }
@@ -13453,7 +13528,7 @@ clearFields:
         call.leave(v0, 4);
         if (call.reg64(v1) == 4ull)
         {
-            as<AiRecord>(call.reg(a0))->otherDamageTaken = 0;
+            as<AiRecord>(ai4)->otherDamageTaken = 0;
         }
         ai5 = as<Vehicle>(call.reg(a1))->ai;
         as<AiRecord>(ai5)->lookingForPickups = 0;
@@ -13549,7 +13624,7 @@ hunter1:
 overload1:
     call.leave(at, 0x3f400000); // 0.75f
     f[1] = 0x3f400000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0x3f400000u));
     call.leave(a0, 2);
     if (!bozo::fcond(ctx))
     {
@@ -13709,11 +13784,15 @@ noActive:
         // type: a0 Vehicle
         call.leave(v0, as<Vehicle>(call.reg(a0))->ai);
     }
-    // type: v0 AiRecord
-    f[1] = as<AiRecord>(call.reg(v0))->modeClock;
-    f[1] = bozo::ps2f::fromInt(f[1]);
-    f[0] = as<AiRecord>(call.reg(v0))->cruisePointTime;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    {
+         // type: v0 AiRecord
+        const uint32_t modeClock = as<AiRecord>(call.reg(v0))->modeClock;
+        const uint32_t asFloat = bozo::ps2f::fromInt(modeClock);
+        const uint32_t cruisePointTime = as<AiRecord>(call.reg(v0))->cruisePointTime;
+        bozo::fcompare(ctx, bozo::ps2f::lt(cruisePointTime, asFloat));
+        f[0] = cruisePointTime;
+        f[1] = asFloat;
+    }
     call.leave64(ra, as<TheGameGameUpdateAIFlagsFrame>(call.sp())->savedRa);
     if (!bozo::fcond(ctx))
         goto doneAlso;
@@ -14629,12 +14708,12 @@ gotTime:
     f[1] = f[0];
     call.leave(at, 0x41000000); // 8.0f
     f[0] = 0x41000000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], 0x41000000u));
     if (!bozo::fcond(ctx))
     {
         call.leave(at, 0x41880000); // 17.0f
         f[0] = 0x41880000u;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(0x41880000u, f[1]));
         call.leave(v0, 0x1b0000);
         if (!bozo::fcond(ctx))
             goto day;
@@ -14642,7 +14721,7 @@ gotTime:
 notMorning:
     call.leave(at, 0x41880000); // 17.0f
     f[0] = 0x41880000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(0x41880000u, f[1]));
     call.leave(v0, 0x1b0000);
     if (bozo::fcond(ctx))
     {
@@ -14658,7 +14737,7 @@ notMorning:
 notNight:
     call.leave(at, 0x40e00000); // 7.0f
     f[0] = 0x40e00000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(0x40e00000u, f[1]));
     if (!bozo::fcond(ctx))
     {
         call.leave(a0, 0x1a0000);
@@ -14709,7 +14788,7 @@ cellCheck:
     f[12] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->cellSize);
     call.leave(at, 0x43c80000); // 400.0f
     f[0] = 0x43c80000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[12], f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[12], 0x43c80000u));
     call.leave(s0, 0x4e0000);
     if (!bozo::fcond(ctx))
         goto debris;

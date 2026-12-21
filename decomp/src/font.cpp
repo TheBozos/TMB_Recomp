@@ -520,6 +520,8 @@ TMB_RESUMES(0x1c4568, 0x1c45a0u);
 // rows, s2 columns; f20/f21 the scales.
 TMB_ROUTINE(0x1c45d0, "fontSetCharSizesToFitScreen__Fiiiff", calls, none)
 {
+    uint32_t asInt;
+    uint32_t asInt2;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, ra = 31
@@ -580,20 +582,27 @@ TMB_ROUTINE(0x1c45d0, "fontSetCharSizesToFitScreen__Fiiiff", calls, none)
     bozo::div(ctx->hi, ctx->lo, width, call.reg(s2));
     bozo::div(ctx->hi1, ctx->lo1, height, call.reg(s1));
     const uint32_t advance = static_cast<uint32_t>(ctx->lo), line = static_cast<uint32_t>(ctx->lo1);
-    f[1] = bozo::ps2f::fromInt(advance);
-    f[0] = bozo::ps2f::fromInt(line);
-    call.write<uint16_t>(font + 0xc, static_cast<uint16_t>(line));
-    call.write<uint16_t>(font + 0xe, static_cast<uint16_t>(advance));
-    f[1] = bozo::fmul(ctx, f[1], f[20]);
-    f[0] = bozo::fmul(ctx, f[0], f[21]);
-    f[20] = as<FontSetCharSizesToFitScreenFrame>(sp)->savedF20;
-    f[21] = as<FontSetCharSizesToFitScreenFrame>(sp)->savedF21;
-    f[2] = bozo::ps2f::toInt(f[1]);
-    f[1] = bozo::ps2f::toInt(f[0]);
-    call.leave(v0, f[2]);
-    call.leave(v1, f[1]);
-    call.write<uint16_t>(font + 0x8, static_cast<uint16_t>(f[2]));
-    call.write<uint16_t>(font + 0xa, static_cast<uint16_t>(f[1]));
+    {
+        const uint32_t asFloat = bozo::ps2f::fromInt(advance);
+        const uint32_t asFloat2 = bozo::ps2f::fromInt(line);
+        call.write<uint16_t>(font + 0xc, static_cast<uint16_t>(line));
+        call.write<uint16_t>(font + 0xe, static_cast<uint16_t>(advance));
+        const uint32_t product = bozo::fmul(ctx, asFloat, f[20]);
+        const uint32_t product2 = bozo::fmul(ctx, asFloat2, f[21]);
+        const uint32_t savedF20 = as<FontSetCharSizesToFitScreenFrame>(sp)->savedF20;
+        const uint32_t savedF21 = as<FontSetCharSizesToFitScreenFrame>(sp)->savedF21;
+        asInt = bozo::ps2f::toInt(product);
+        asInt2 = bozo::ps2f::toInt(product2);
+        f[0] = product2;
+        f[1] = asInt2;
+        f[2] = asInt;
+        f[20] = savedF20;
+        f[21] = savedF21;
+    }
+    call.leave(v0, asInt);
+    call.leave(v1, asInt2);
+    call.write<uint16_t>(font + 0x8, static_cast<uint16_t>(asInt));
+    call.write<uint16_t>(font + 0xa, static_cast<uint16_t>(asInt2));
     call.close64(0x60, {{ra, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}});
 }
 TMB_RESUMES(0x1c45d0, 0x1c4610u, 0x1c4620u, 0x1c4628u, 0x1c4638u);

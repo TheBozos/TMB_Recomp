@@ -2836,9 +2836,13 @@ score:
             const uint32_t vehicle3 = call.reg(v1) + call.reg(a1);
             // type: vehicle3 Vehicle 0x0
             const uint32_t damageDealt2 = as<Vehicle>(vehicle3)->damageDealt;
-            f[0] = damageDealt2;
-            f[0] = bozo::ps2f::fromInt(f[0]);
-            f[5] = bozo::fdiv(ctx, f[0], f[1]);
+            {
+                const uint32_t f0Value = damageDealt2;
+                const uint32_t asFloat = bozo::ps2f::fromInt(f0Value);
+                const uint32_t quotient = bozo::fdiv(ctx, asFloat, f[1]);
+                f[0] = asFloat;
+                f[5] = quotient;
+            }
             call.leave(v0, vehicle3);
             call.leave(v1, damageDealt2);
         }
@@ -2865,9 +2869,13 @@ score:
         const uint32_t vehicle4 = call.reg(v1) + call.reg(a1);
         // type: vehicle4 Vehicle 0x0
         const uint32_t kills3 = as<Vehicle>(vehicle4)->kills;
-        f[0] = kills3;
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        f[4] = bozo::fdiv(ctx, f[0], f[1]);
+        {
+            const uint32_t f0Value2 = kills3;
+            const uint32_t asFloat2 = bozo::ps2f::fromInt(f0Value2);
+            const uint32_t quotient2 = bozo::fdiv(ctx, asFloat2, f[1]);
+            f[0] = asFloat2;
+            f[4] = quotient2;
+        }
         call.leave(v0, vehicle4);
         call.leave(v1, kills3);
     }
@@ -2885,10 +2893,8 @@ deathShare:
             f[3] = call.reg(t2);
             f[3] = bozo::ps2f::fromInt(f[3]);
             const uint32_t v0Value9 = v0Value8 + call.reg(a2);
-            f[1] = 0x3f800000u;
             // type: v0Value9 TheGame 0x1b3dd4
             viewVehicle5 = element<&TheGame::viewVehicle>(v0Value9);
-            f[2] = 0x41200000u;
             call.leave(at, 0x41200000);
             call.leave(v0, v0Value9);
             call.leave(v1, viewVehicle5);
@@ -2899,22 +2905,30 @@ deathShare:
             const uint32_t vehicle5 = call.reg(v0) + call.reg(a0);
             // type: vehicle5 Vehicle 0x0
             const uint32_t deaths2 = as<Vehicle>(vehicle5)->deaths;
-            f[0] = deaths2;
-            f[0] = bozo::ps2f::fromInt(f[0]);
-            f[0] = bozo::fdiv(ctx, f[0], f[3]);
-            f[1] = bozo::fsub(ctx, f[1], f[0]);
-            f[2] = bozo::fmul(ctx, f[1], f[2]);
-            f[0] = bozo::fadd(ctx, f[5], f[4]);
+            {
+                const uint32_t f0Value3 = deaths2;
+                const uint32_t asFloat3 = bozo::ps2f::fromInt(f0Value3);
+                const uint32_t quotient3 = bozo::fdiv(ctx, asFloat3, f[3]);
+                const uint32_t difference = bozo::fsub(ctx, 0x3f800000u, quotient3);
+                const uint32_t product = bozo::fmul(ctx, difference, 0x41200000u);
+                const uint32_t sum = bozo::fadd(ctx, f[5], f[4]);
+                f[0] = sum;
+                f[1] = difference;
+                f[2] = product;
+            }
         }
     }
     {
         f[1] = 0x40400000u;
         const uint32_t v1Value9 = call.reg(a3) + call.reg(a2);
         const uint32_t t1Value2 = call.reg(t1) + 1;
-        v0Value10 = static_cast<int64_t>(wide(t1Value2)) < static_cast<int64_t>(call.reg64(s0));
-        f[0] = bozo::fadd(ctx, f[0], f[2]);
-        f[0] = bozo::fdiv(ctx, f[0], f[1]);
-        call.write<uint32_t>(v1Value9, f[0]);
+        {
+            v0Value10 = static_cast<int64_t>(wide(t1Value2)) < static_cast<int64_t>(call.reg64(s0));
+            const uint32_t sum2 = bozo::fadd(ctx, f[0], f[2]);
+            const uint32_t quotient4 = bozo::fdiv(ctx, sum2, 0x40400000u);
+            call.write<uint32_t>(v1Value9, quotient4);
+            f[0] = quotient4;
+        }
         call.leave(at, 0x40400000);
         call.leave(v0, v0Value10);
         call.leave(v1, v1Value9);
@@ -3040,6 +3054,7 @@ TMB_RESUMES(0x164ba8, 0x164bf0u, 0x164c08u, 0x164c78u, 0x164dd8u, 0x164df0u);
 // player, s1 count, s2 the player, s3 0x440000; t0 the selection, t1 / a3 mapMenu2LevelNum.
 TMB_ROUTINE(0x167cb0, "getCurrentLevelMenuSelection__Fii", calls, none)
 {
+    uint64_t gCurrentMenuSelection2;
     uint32_t shell3;
     uint64_t hi;
     uint64_t hi2;
@@ -3181,7 +3196,7 @@ playerDown:
         hi = ctx->hi;
         call.leave64(a1, hi);
         {
-            const uint64_t gCurrentMenuSelection2 = hi;
+            gCurrentMenuSelection2 = hi;
             const uint32_t v1Value = static_cast<uint32_t>(gCurrentMenuSelection2) << 2;
             sdata->gCurrentMenuSelection = static_cast<uint32_t>(gCurrentMenuSelection2);
             const uint32_t v1Value2 = v1Value + call.reg(t1);
@@ -3200,7 +3215,7 @@ playerDown:
         }
         if (wide(levelLocked) == 1ull)
         {
-            call.leave(v0, call.reg(t0) + 1);
+            call.leave(v0, static_cast<uint32_t>(gCurrentMenuSelection2) + 1);
             while (true)
             {
         skipDown:

@@ -478,9 +478,8 @@ afterTimerGetFieldsLastFrame:
     {
         f[0] = call.reg(v0);
         f[0] = bozo::ps2f::fromInt(f[0]);
-        f[12] = 0x42700000u;
         const uint64_t fpValue2 = call.reg64(fp);
-        f[12] = bozo::fdiv(ctx, f[0], f[12]);
+        f[12] = bozo::fdiv(ctx, f[0], 0x42700000u);
         call.leave(at, 0x42700000);
         call.leave64(a0, fpValue2);
     }
@@ -513,7 +512,7 @@ afterHdHatTest:
     f[20] = f[0];
     call.leave(at, 0x41f00000); // 30.0f
     f[0] = 0x41f00000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], 0x41f00000u));
     call.move(a0, fp);
     if (!bozo::fcond(ctx))
         goto afterResolveCollision;
@@ -534,7 +533,7 @@ afterMathfSubVector1:
     f[20] = as<LoopTank>(call.reg(s0) - 0x140)->body[0].velocityZ;
     call.leave(at, 0xc1700000); // -15.0f
     f[0] = 0xc1700000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], 0xc1700000u));
     if (!bozo::fcond(ctx))
     {
         call.leave(v1, as<LoopTank>(loopTankSaved)->airFrames);
@@ -582,7 +581,7 @@ checkFall:
         goto collide;
     call.leave(at, 0xc0400000); // -3.0f
     f[0] = 0xc0400000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], 0xc0400000u));
     if (!bozo::fcond(ctx))
         goto collide;
 spark:
@@ -620,7 +619,7 @@ afterResolveCollision:
         call.leave(at, 0x43010000);
         call.leave(a1, cs2);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0x43010000u));
     game = sdata->game;
     call.leave(v0, game);
     if (bozo::fcond(ctx))
@@ -647,13 +646,19 @@ afterStartRollingBallLoop:
     }
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector2)) return;
 afterMathfSubVector2:
-    f[1] = as<LoopTankUpdateFrame>(call.sp())->workX;
-    f[0] = as<LoopTankUpdateFrame>(call.sp())->workY;
-    f[1] = bozo::fmul(ctx, f[1], f[1]);
-    f[0] = bozo::fmul(ctx, f[0], f[0]);
-    f[12] = bozo::fadd(ctx, f[1], f[0]);
-    f[2] = bozo::fsqrt(ctx, f[12]);
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[2], f[2]));
+    {
+        const uint32_t workX2 = as<LoopTankUpdateFrame>(call.sp())->workX;
+        const uint32_t workY = as<LoopTankUpdateFrame>(call.sp())->workY;
+        const uint32_t product = bozo::fmul(ctx, workX2, workX2);
+        const uint32_t product2 = bozo::fmul(ctx, workY, workY);
+        const uint32_t sum = bozo::fadd(ctx, product, product2);
+        const uint32_t root = bozo::fsqrt(ctx, sum);
+        bozo::fcompare(ctx, bozo::ps2f::eq(root, root));
+        f[0] = product2;
+        f[1] = product;
+        f[2] = root;
+        f[12] = sum;
+    }
     if (!bozo::fcond(ctx))
     {
          if (call.callGuest(8, kSqrtf, kAfterSqrtf)) return;
@@ -662,7 +667,7 @@ afterMathfSubVector2:
     }
     call.leave(at, 0x41f00000); // 30.0f
     f[0] = 0x41f00000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[2], 0x41f00000u));
     call.leave(v1, 5);
     if (bozo::fcond(ctx))
     {
@@ -697,12 +702,12 @@ lights:
         as<LoopTankUpdateFrame>(call.sp())->forwardW = 0;
         as<LoopTankUpdateFrame>(call.sp())->upX = 0;
         as<LoopTankUpdateFrame>(call.sp())->upY = 0;
-        as<LoopTankUpdateFrame>(call.sp())->upZ = f[20];
+        as<LoopTankUpdateFrame>(call.sp())->upZ = 0x3f800000u;
         as<LoopTankUpdateFrame>(call.sp())->upW = 0;
         as<LoopTankUpdateFrame>(call.sp())->transX = 0;
         as<LoopTankUpdateFrame>(call.sp())->transY = 0;
         as<LoopTankUpdateFrame>(call.sp())->transZ = 0;
-        as<LoopTankUpdateFrame>(call.sp())->transW = f[20];
+        as<LoopTankUpdateFrame>(call.sp())->transW = 0x3f800000u;
         call.leave(at, 0x3f800000);
         call.leave(a0, s1Value);
         call.leave(a1, a1Value7);
@@ -993,7 +998,7 @@ afterDispatchHit:
     }
     call.leave(v1, call.reg(v1) + 2);
     call.leave(a0, as<LoopTankUpdateFrame>(call.sp())->lastPosition);
-    bozo::div(ctx->hi, ctx->lo, call.reg(v1), call.reg(a2));
+    bozo::div(ctx->hi, ctx->lo, call.reg(v1), 0xcu);
     call.leave(a1, as<LoopTankUpdateFrame>(call.sp())->position);
     hi = ctx->hi;
     call.leave64(v0, hi);
@@ -1116,8 +1121,7 @@ afterMathfNormalize:
         const uint32_t v0Value = v1Value << 4;
         const uint32_t v0Value2 = v0Value - v1Value;
         const uint32_t v0Value3 = v0Value2 + 0x28;
-        f[12] = v0Value3;
-        f[12] = bozo::ps2f::fromInt(f[12]);
+        f[12] = bozo::ps2f::fromInt(v0Value3);
         const uint64_t a1Value5 = call.reg64(sp);
         call.leave(v0, v0Value3);
         call.leave(v1, v1Value);
@@ -1135,7 +1139,7 @@ afterMathfScaleVector:
     {
         call.leave(at, 0x41200000); // 10.0f
         f[0] = 0x41200000u;
-        as<LoopTankGiveImpulseFrame>(call.sp())->impulseZ = f[0];
+        as<LoopTankGiveImpulseFrame>(call.sp())->impulseZ = 0x41200000u;
     }
     call.move(a1, sp);
     if (call.callGuest(8, kApplyWorldImpulse, kAfterApplyWorldImpulse2)) return;
@@ -1204,7 +1208,7 @@ TMB_ROUTINE(0x151f28, "killBall__8LoopTank", calls, none)
         // type: hierCsPool HierCsPool
         f[20] = 0;
         as<HierCsPool>(hierCsPool)->drawMe = 0;
-        f[13] = f[20];
+        f[13] = 0u;
         f[21] = 0x40a00000u;
         const uint32_t cs = as<LoopTank>(static_cast<uint32_t>(loopTank))->cs;
         const uint32_t a0Value2 = cs + 0x10;
@@ -1409,9 +1413,9 @@ TMB_ROUTINE(0x152058, "TakeHit__8LoopTankP8_fvectorii", calls, none)
             f[21] = 0x40a00000u;
             f[20] = 0;
             const uint32_t cs = as<LoopTank>(loopTankSaved)->cs;
-            f[12] = f[21];
+            f[12] = 0x40a00000u;
             as<LoopTank>(loopTankSaved)->rolling = call.reg(v0);
-            f[13] = f[20];
+            f[13] = 0u;
             const uint32_t a0Value2 = cs + 0x10;
             call.leave(at, 0x40a00000);
             call.leave(a0, a0Value2);

@@ -213,13 +213,13 @@ printed:
         const uint32_t a0Value2 = hoserInfo + 0x90;
         as<HoserInfo>(hoserInfo)->settings[4] = 5u;
         const uint32_t s1Value = hoserInfo + 0x60;
-        as<HoserInfo>(hoserInfo)->settings[5] = f[0];
-        as<HoserInfo>(hoserInfo)->settings[15] = f[2];
-        as<HoserInfo>(hoserInfo)->settings[16] = f[1];
+        as<HoserInfo>(hoserInfo)->settings[5] = 0x43480000u;
+        as<HoserInfo>(hoserInfo)->settings[15] = 0x41200000u;
+        as<HoserInfo>(hoserInfo)->settings[16] = 0x40a00000u;
         as<HoserInfo>(hoserInfo)->settings[17] = 0xau;
         as<HoserInfo>(hoserInfo)->bookmarks[0].used = 1u;
         as<HoserInfo>(hoserInfo)->settings[2] = 1u;
-        as<HoserInfo>(hoserInfo)->settings[6] = f[2];
+        as<HoserInfo>(hoserInfo)->settings[6] = 0x41200000u;
         as<HoserInfo>(hoserInfo)->settings[8] = 1u;
         as<HoserInfo>(hoserInfo)->settings[9] = 1u;
         as<HoserInfo>(hoserInfo)->settings[10] = 1u;

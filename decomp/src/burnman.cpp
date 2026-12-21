@@ -230,7 +230,7 @@ afterHdHatTest:
     f[21] = f[0];
     call.leave(at, 0x41200000); // 10.0f
     f[0] = 0x41200000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[21], f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[21], 0x41200000u));
     call.leave64(ra, as<BurnManSpawnFrame>(call.sp())->savedRa);
     if (!bozo::fcond(ctx))
         goto tooHigh;
@@ -264,7 +264,7 @@ afterAllocPedDbId:
             as<HierCsPool>(wordSaved)->collideMe = call.reg(s1);
             const uint32_t s1Value = call.sp() + offsetof(BurnManSpawnFrame, offsetX);
             f[12] = 0x3f800000u;
-            f[13] = f[20];
+            f[13] = 0u;
             const uint32_t s4Value = wordSaved + 0x20;
             call.leave(at, 0x3f800000);
             call.leave(a0, s1Value);
@@ -344,12 +344,15 @@ afterAllocPedDbId:
             const uint64_t s1Value3 = call.reg64(s1);
             f[1] = 0x3f000000u;
             const uint64_t s2Value2 = call.reg64(s2);
-            f[0] = as<Vehicle>(vehicle4)->bodyWidth;
-            as<BurnManSpawnFrame>(call.sp())->offsetY = f[20];
-            f[0] = f[0] ^ 0x80000000;
-            as<BurnManSpawnFrame>(call.sp())->headingOrOffsetZ = f[20];
-            f[0] = bozo::fmul(ctx, f[0], f[1]);
-            as<BurnManSpawnFrame>(call.sp())->offsetX = f[0];
+            {
+                const uint32_t bodyWidth = as<Vehicle>(vehicle4)->bodyWidth;
+                as<BurnManSpawnFrame>(call.sp())->offsetY = f[20];
+                const uint32_t f0Value = bodyWidth ^ 0x80000000;
+                as<BurnManSpawnFrame>(call.sp())->headingOrOffsetZ = f[20];
+                const uint32_t product = bozo::fmul(ctx, f0Value, 0x3f000000u);
+                as<BurnManSpawnFrame>(call.sp())->offsetX = product;
+                f[0] = product;
+            }
             call.leave(at, 0x3f000000);
             call.leave(v0, vehicle4);
             call.leave64(a0, s4Value3);
@@ -530,7 +533,7 @@ afterAllocPedDbId:
             as<HierCsPool>(csSaved)->collideMe = call.reg(s1);
             const uint64_t a0Value2 = call.reg64(sp);
             f[12] = 0x3f800000u;
-            f[13] = f[20];
+            f[13] = 0u;
             call.leave(at, 0x3f800000);
             call.leave64(a0, a0Value2);
             call.leave(a1, 0x46);
@@ -727,7 +730,7 @@ noPed:
     f[1] = bozo::ps2f::fromInt(f[1]);
     call.leave(at, 0x41f00000); // 30.0f
     f[0] = 0x41f00000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], 0x41f00000u));
     if (!bozo::fcond(ctx))
     {
         as<BurnMan>(self)->active = 0;
@@ -780,6 +783,10 @@ TMB_WAITS(0x112750);
 // f20 5.0f then the height above ground (saved at sp+0x90), f12 the speed.
 TMB_ROUTINE(0x112870, "Move__7BurnMan", calls, none)
 {
+    uint32_t asFloat2;
+    uint32_t asFloat3;
+    uint32_t cminus16_1;
+    uint32_t fallTime2;
     uint32_t v0Value;
     uint32_t word;
     enum
@@ -875,8 +882,7 @@ afterHdHatTest:
     f[1] = f[0];
     f[20] = bozo::fsub(ctx, f[1], f[20]);
     call.leave(at, 0x40000000); // 2.0f
-    f[0] = 0x40000000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], 0x40000000u));
     f[0] = as<BurnManMoveFrame>(call.sp())->savedF0;
     if (bozo::fcond(ctx))
     {
@@ -887,11 +893,15 @@ afterHdHatTest:
     {
          if (call.callGuest(8, kTimerGetFieldsLastFrame, kFallCounted)) return;
     fallCounted:
-        f[1] = call.reg(v0);
-        f[1] = bozo::ps2f::fromInt(f[1]);
-        f[0] = as<BurnMan>(self)->fallTime;
-        f[0] = bozo::fadd(ctx, f[0], f[1]);
-        as<BurnMan>(self)->fallTime = f[0];
+        {
+            const uint32_t f1Value = call.reg(v0);
+            const uint32_t asFloat = bozo::ps2f::fromInt(f1Value);
+            const uint32_t fallTime = as<BurnMan>(self)->fallTime;
+            const uint32_t sum = bozo::fadd(ctx, fallTime, asFloat);
+            as<BurnMan>(self)->fallTime = sum;
+            f[0] = sum;
+            f[1] = asFloat;
+        }
         if (call.callGuest(8, kTimerGetFieldsLastFrame, kFrames1)) return;
     frames1:
         call.move(s1, v0);
@@ -900,37 +910,50 @@ afterHdHatTest:
         call.move(s0, v0);
         if (call.callGuest(8, kTimerGetFieldsLastFrame, kFrames3)) return;
     frames3:
-        f[1] = call.reg(s0);
-        f[1] = bozo::ps2f::fromInt(f[1]);
-        f[2] = as<BurnMan>(self)->fallTime;
-        f[3] = call.reg(v0);
-        f[3] = bozo::ps2f::fromInt(f[3]);
-        f[6] = call.read<uint32_t>(0x4f7654); // -16.1f
-        f[0] = bozo::fadd(ctx, f[2], f[2]);
+        {
+            const uint32_t f1Value2 = call.reg(s0);
+            asFloat2 = bozo::ps2f::fromInt(f1Value2);
+            fallTime2 = as<BurnMan>(self)->fallTime;
+            const uint32_t f3Value = call.reg(v0);
+            asFloat3 = bozo::ps2f::fromInt(f3Value);
+            cminus16_1 = call.read<uint32_t>(0x4f7654); // -16.1f
+            const uint32_t sum2 = bozo::fadd(ctx, fallTime2, fallTime2);
+            f[0] = sum2;
+            f[6] = cminus16_1;
+        }
         call.leave(at, 0x45610000); // 3600.0f
-        f[7] = 0x45610000u;
-        f[1] = bozo::fadd(ctx, f[2], f[1]);
-        f[5] = as<HierCsPool>(wordSaved)->positionZ;
-        f[3] = bozo::fadd(ctx, f[2], f[3]);
-        f[4] = bozo::fmul(ctx, f[0], f[6]);
-        f[1] = bozo::fadd(ctx, f[1], f[1]);
-        f[3] = bozo::fadd(ctx, f[3], f[3]);
-        f[4] = bozo::fmul(ctx, f[4], f[0]);
-        f[1] = bozo::fmul(ctx, f[1], f[6]);
-        f[0] = call.reg(s1);
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        f[4] = bozo::fdiv(ctx, f[4], f[7]);
-        f[1] = bozo::fmul(ctx, f[1], f[3]);
-        f[0] = bozo::fadd(ctx, f[2], f[0]);
-        f[3] = 0;
-        f[1] = bozo::fdiv(ctx, f[1], f[7]);
-        f[0] = bozo::fmul(ctx, f[0], f[3]);
-        f[2] = bozo::fmul(ctx, f[2], f[3]);
-        f[2] = bozo::fadd(ctx, f[2], f[4]);
-        f[0] = bozo::fadd(ctx, f[0], f[1]);
-        f[0] = bozo::fsub(ctx, f[0], f[2]);
-        f[5] = bozo::fadd(ctx, f[5], f[0]);
-        as<HierCsPool>(wordSaved)->positionZ = f[5];
+        {
+            const uint32_t c3600 = 0x45610000u;
+            const uint32_t sum3 = bozo::fadd(ctx, fallTime2, asFloat2);
+            const uint32_t positionZ = as<HierCsPool>(wordSaved)->positionZ;
+            const uint32_t sum4 = bozo::fadd(ctx, fallTime2, asFloat3);
+            const uint32_t product = bozo::fmul(ctx, f[0], cminus16_1);
+            const uint32_t sum5 = bozo::fadd(ctx, sum3, sum3);
+            const uint32_t sum6 = bozo::fadd(ctx, sum4, sum4);
+            const uint32_t product2 = bozo::fmul(ctx, product, f[0]);
+            const uint32_t product3 = bozo::fmul(ctx, sum5, cminus16_1);
+            const uint32_t f0Value = call.reg(s1);
+            const uint32_t asFloat4 = bozo::ps2f::fromInt(f0Value);
+            const uint32_t quotient = bozo::fdiv(ctx, product2, c3600);
+            const uint32_t product4 = bozo::fmul(ctx, product3, sum6);
+            const uint32_t sum7 = bozo::fadd(ctx, fallTime2, asFloat4);
+            const uint32_t zero2 = 0;
+            const uint32_t quotient2 = bozo::fdiv(ctx, product4, c3600);
+            const uint32_t product5 = bozo::fmul(ctx, sum7, zero2);
+            const uint32_t product6 = bozo::fmul(ctx, fallTime2, zero2);
+            const uint32_t sum8 = bozo::fadd(ctx, product6, quotient);
+            const uint32_t sum9 = bozo::fadd(ctx, product5, quotient2);
+            const uint32_t difference = bozo::fsub(ctx, sum9, sum8);
+            const uint32_t sum10 = bozo::fadd(ctx, positionZ, difference);
+            as<HierCsPool>(wordSaved)->positionZ = sum10;
+            f[0] = difference;
+            f[1] = quotient2;
+            f[2] = sum8;
+            f[3] = zero2;
+            f[4] = quotient;
+            f[5] = sum10;
+            f[7] = c3600;
+        }
     }
     {
         const uint32_t fields = fieldAt<&BurnMan::fields>(self + 0x48);
@@ -943,7 +966,7 @@ afterHdHatTest:
         f[20] = 0;
         f[14] = call.read<uint32_t>(0x4f7658); // 0.02f
         f[15] = call.read<uint32_t>(0x4f765c); // 0.001f
-        f[13] = f[20];
+        f[13] = 0u;
         if (call.callGuest(8, kSmoothEasyIn, kSlowed)) return;
     slowed:
         f[1] = f[0];
@@ -997,9 +1020,8 @@ afterHdHatTest:
             goto step;
         }
         {
-            f[12] = 0x40a00000u;
             const uint32_t ped6 = as<BurnMan>(self)->ped;
-            f[12] = bozo::fmul(ctx, f[1], f[12]);
+            f[12] = bozo::fmul(ctx, f[1], 0x40a00000u);
             const uint32_t handle4 = ped6 + 0x34;
             call.leave(at, 0x40a00000);
             call.leave(a0, handle4);
@@ -1130,7 +1152,7 @@ difference:
 measured:
     call.leave(at, 0x41200000); // 10.0f
     f[1] = 0x41200000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0x41200000u));
     if (!bozo::fcond(ctx))
     {
         call.move(a1, s3);
@@ -1166,9 +1188,13 @@ measured:
     newDirection:
         f[0] = as<HierCsPool>(wordSaved)->yaw;
         call.leave(a0, call.sp() + offsetof(BurnManUpdateHeadingFrame, angle));
-        f[1] = as<BurnManUpdateHeadingFrame>(call.sp())->directionHeading;
-        f[0] = bozo::fsub(ctx, f[0], f[1]);
-        as<BurnManUpdateHeadingFrame>(call.sp())->angle = f[0];
+        {
+            const uint32_t directionHeading = as<BurnManUpdateHeadingFrame>(call.sp())->directionHeading;
+            const uint32_t difference2 = bozo::fsub(ctx, f[0], directionHeading);
+            as<BurnManUpdateHeadingFrame>(call.sp())->angle = difference2;
+            f[0] = difference2;
+            f[1] = directionHeading;
+        }
         if (call.callGuest(8, kBoundFAngle, kNewAngleBounded)) return;
     newAngleBounded:
         f[1] = as<BurnManUpdateHeadingFrame>(call.sp())->angle;
@@ -1177,8 +1203,7 @@ measured:
         bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
         if (bozo::fcond(ctx))
         {
-            f[0] = 0;
-            bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+            bozo::fcompare(ctx, bozo::ps2f::lt(0u, f[1]));
             f[0] = as<HierCsPool>(wordSaved)->yaw;
             if (bozo::fcond(ctx))
             {
@@ -1197,7 +1222,7 @@ measured:
         f[2] = f[0];
         f[1] = as<BurnManUpdateHeadingFrame>(call.sp())->angle;
         f[0] = 0;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(0u, f[1]));
         fieldAt<&BurnMan::turnRate>(self + 0x3c) = f[2];
         goto checkSign;
     }
@@ -1207,9 +1232,13 @@ measured:
 direction:
     f[0] = as<HierCsPool>(wordSaved)->yaw;
     call.leave(a0, call.sp() + offsetof(BurnManUpdateHeadingFrame, angle));
-    f[1] = as<BurnManUpdateHeadingFrame>(call.sp())->directionHeading;
-    f[0] = bozo::fsub(ctx, f[0], f[1]);
-    as<BurnManUpdateHeadingFrame>(call.sp())->angle = f[0];
+    {
+        const uint32_t directionHeading2 = as<BurnManUpdateHeadingFrame>(call.sp())->directionHeading;
+        const uint32_t difference3 = bozo::fsub(ctx, f[0], directionHeading2);
+        as<BurnManUpdateHeadingFrame>(call.sp())->angle = difference3;
+        f[0] = difference3;
+        f[1] = directionHeading2;
+    }
     if (call.callGuest(8, kBoundFAngle, kAngleBounded)) return;
 angleBounded:
     f[3] = as<BurnManUpdateHeadingFrame>(call.sp())->angle;
@@ -1219,9 +1248,13 @@ angleBounded:
     f[2] = fieldAt<&BurnMan::turnRate>(self + 0x3c);
     if (!bozo::fcond(ctx))
         goto apply;
-    f[1] = 0;
-    f[0] = bozo::fmul(ctx, f[3], f[2]);
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    {
+        const uint32_t zero3 = 0;
+        const uint32_t product = bozo::fmul(ctx, f[3], f[2]);
+        bozo::fcompare(ctx, bozo::ps2f::lt(zero3, product));
+        f[0] = product;
+        f[1] = zero3;
+    }
 checkSign:
     if (!bozo::fcond(ctx))
     {
@@ -1332,9 +1365,13 @@ groundMatrix:
 groundRotation:
     f[0] = as<BurnManUpdateTippingOverFrame>(call.sp())->savedF0;
     call.move(a0, s0);
-    f[1] = call.read<uint32_t>(0x4f7674); // 1.5708f
-    f[0] = bozo::fsub(ctx, f[0], f[1]);
-    as<BurnManUpdateTippingOverFrame>(call.sp())->savedF0 = f[0];
+    {
+        const uint32_t c1_5708 = call.read<uint32_t>(0x4f7674); // 1.5708f
+        const uint32_t difference = bozo::fsub(ctx, f[0], c1_5708);
+        as<BurnManUpdateTippingOverFrame>(call.sp())->savedF0 = difference;
+        f[0] = difference;
+        f[1] = c1_5708;
+    }
     if (call.callGuest(8, kBoundFAngle, kGroundBounded)) return;
 groundBounded:
     f[1] = as<HierCsPool>(csSaved)->pitch;
@@ -1346,11 +1383,15 @@ groundBounded:
         f[1] = as<BurnMan>(self)->tipSpeed;
         f[0] = call.read<uint32_t>(0x4f7678); // 0.00174533f
         call.move(a0, s0);
-        f[1] = bozo::fsub(ctx, f[1], f[0]);
-        as<BurnMan>(self)->tipSpeed = f[1];
-        f[0] = as<HierCsPool>(csSaved)->pitch;
-        f[0] = bozo::fadd(ctx, f[0], f[1]);
-        as<HierCsPool>(csSaved)->pitch = f[0];
+        {
+            const uint32_t difference2 = bozo::fsub(ctx, f[1], f[0]);
+            as<BurnMan>(self)->tipSpeed = difference2;
+            const uint32_t pitch = as<HierCsPool>(csSaved)->pitch;
+            const uint32_t sum = bozo::fadd(ctx, pitch, difference2);
+            as<HierCsPool>(csSaved)->pitch = sum;
+            f[0] = sum;
+            f[1] = difference2;
+        }
         if (call.callGuest(8, kBoundFAngle, kPitchBounded)) return;
     pitchBounded:
         call.move(a0, s4);
@@ -1375,10 +1416,14 @@ lift:
     f[12] = as<HierCsPool>(csSaved)->pitch;
     if (call.callGuest(8, kSinf, kSine)) return;
 sine:
-    f[0] = f[0] & 0x7FFFFFFFu;
-    f[1] = std::bit_cast<uint32_t>(as<FVector>(csSaved + 0x10)->z);
-    f[1] = bozo::fadd(ctx, f[1], f[0]);
-    as<FVector>(csSaved + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
+    {
+        const uint32_t f0Value = f[0] & 0x7FFFFFFFu;
+        const uint32_t f1Value = std::bit_cast<uint32_t>(as<FVector>(csSaved + 0x10)->z);
+        const uint32_t sum2 = bozo::fadd(ctx, f1Value, f0Value);
+        as<FVector>(csSaved + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(sum2));
+        f[0] = f0Value;
+        f[1] = sum2;
+    }
 done:
     return finish();
 }

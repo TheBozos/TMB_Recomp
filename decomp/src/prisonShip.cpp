@@ -104,9 +104,9 @@ afterClear:
         const uint64_t waveMatrixQ3 = call.read<uint64_t>(0x4e77f0u + 0x18);
         const uint64_t waveMatrixQ4 = call.read<uint64_t>(0x4e77f0u + 0x20);
         const uint64_t waveMatrixQ5 = call.read<uint64_t>(0x4e77f0u + 0x28);
-        f[12] = f[20];
+        f[12] = 0x3f800000u;
         const uint64_t waveMatrixQ6 = call.read<uint64_t>(0x4e77f0u + 0x30);
-        f[13] = f[21];
+        f[13] = 0u;
         as<PrisonShipInitAfterFrame>(call.sp())->waveMatrix = waveMatrix2;
         // portWave_24cd90;
         as<PrisonShipInitAfterFrame>(call.sp())->waveMatrixQ1 = waveMatrixQ1;
@@ -190,6 +190,7 @@ TMB_WAITS(0x159970);
 // a3 portPartic, a2/t0 the count, f7 t, f20 b, f21 sin(a).
 TMB_ROUTINE(0x159aa0, "prisonShipUpdate__Fv", calls, none)
 {
+    uint32_t c700;
     uint32_t portPartic;
     uint32_t skyRocking2;
     uint64_t hi;
@@ -239,46 +240,62 @@ TMB_ROUTINE(0x159aa0, "prisonShipUpdate__Fv", calls, none)
     }
     if (static_cast<int64_t>(wide(v0Value3)) >= 0)
     {
-        f[7] = v0Value3;
-        f[7] = bozo::ps2f::fromInt(f[7]);
-        f[3] = bozo::fmul(ctx, f[7], f[7]);
+        {
+            const uint32_t f7Value = v0Value3;
+            const uint32_t asFloat = bozo::ps2f::fromInt(f7Value);
+            const uint32_t product = bozo::fmul(ctx, asFloat, asFloat);
+            f[3] = product;
+            f[7] = asFloat;
+        }
     }
     else
     {
         call.leave(v0, v0Value3 >> 1);
-        f[7] = call.reg(v0);
-        f[7] = bozo::ps2f::fromInt(f[7]);
-        f[7] = bozo::fadd(ctx, f[7], f[7]);
-        f[3] = bozo::fmul(ctx, f[7], f[7]);
+        {
+            const uint32_t f7Value2 = call.reg(v0);
+            const uint32_t asFloat2 = bozo::ps2f::fromInt(f7Value2);
+            const uint32_t sum = bozo::fadd(ctx, asFloat2, asFloat2);
+            const uint32_t product2 = bozo::fmul(ctx, sum, sum);
+            f[3] = product2;
+            f[7] = sum;
+        }
     }
     {
-        f[0] = call.read<uint32_t>(0x4f8dd0); // 0.15f
-        f[1] = call.read<uint32_t>(0x4f8dd4); // 6.5e-05f
-        f[0] = bozo::fmul(ctx, f[7], f[0]);
-        f[2] = 0xc3870000u;
-        f[3] = bozo::fmul(ctx, f[3], f[1]);
-        f[5] = 0x43df0000u;
-        f[1] = call.read<uint32_t>(0x4f8dd8); // -2002.5f
-        // starbWave_24cda0;
-        f[0] = bozo::fadd(ctx, f[0], f[2]);
-        f[4] = call.read<uint32_t>(0x4f8ddc); // 1997.5f
-        f[5] = bozo::fadd(ctx, f[7], f[5]);
-        f[1] = bozo::fadd(ctx, f[7], f[1]);
-        // portWave_24cd90;
-        element<&GameData::starbWave_24cda0>(sym::starbWave_24cda0.address + 0x8) = f[0];
-        f[4] = bozo::fsub(ctx, f[4], f[7]);
-        f[5] = bozo::fsub(ctx, f[5], f[3]);
-        f[6] = 0x442f0000u;
-        call.write<uint32_t>(0x250000u - 0x3270, f[1]);
-        // portWave_24cd90;
-        element<&GameData::portWave_24cd90>(sym::portWave_24cd90.address + 0x8) = f[0];
+        {
+            const uint32_t c0_15 = call.read<uint32_t>(0x4f8dd0); // 0.15f
+            const uint32_t c6_5eminus05 = call.read<uint32_t>(0x4f8dd4); // 6.5e-05f
+            const uint32_t product3 = bozo::fmul(ctx, f[7], c0_15);
+            const uint32_t cminus270 = 0xc3870000u;
+            const uint32_t product4 = bozo::fmul(ctx, f[3], c6_5eminus05);
+            const uint32_t c446 = 0x43df0000u;
+            const uint32_t cminus2002_5 = call.read<uint32_t>(0x4f8dd8); // -2002.5f
+             // starbWave_24cda0;
+            const uint32_t sum2 = bozo::fadd(ctx, product3, cminus270);
+            const uint32_t c1997_5 = call.read<uint32_t>(0x4f8ddc); // 1997.5f
+            const uint32_t sum3 = bozo::fadd(ctx, f[7], c446);
+            const uint32_t sum4 = bozo::fadd(ctx, f[7], cminus2002_5);
+             // portWave_24cd90;
+            element<&GameData::starbWave_24cda0>(sym::starbWave_24cda0.address + 0x8) = sum2;
+            const uint32_t difference = bozo::fsub(ctx, c1997_5, f[7]);
+            const uint32_t difference2 = bozo::fsub(ctx, sum3, product4);
+            c700 = 0x442f0000u;
+            call.write<uint32_t>(0x250000u - 0x3270, sum4);
+             // portWave_24cd90;
+            element<&GameData::portWave_24cd90>(sym::portWave_24cd90.address + 0x8) = sum2;
+            f[1] = sum4;
+            f[2] = cminus270;
+            f[3] = product4;
+            f[4] = difference;
+            f[5] = difference2;
+            f[6] = c700;
+        }
         call.leave(at, 0x442f0000);
         call.leave(v0, sym::starbWave_24cda0.address);
         call.leave(v1, 0x250000);
         call.leave(a0, sym::portWave_24cd90.address);
         call.leave(a1, 0x250000);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[6], f[4]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(c700, f[4]));
     call.write<uint32_t>(0x250000u - 0x3260, f[4]);
     // starbWave_24cda0;
     element<&GameData::starbWave_24cda0>(call.reg(v0) + 0x4) = f[5];
@@ -289,9 +306,13 @@ TMB_ROUTINE(0x159aa0, "prisonShipUpdate__Fv", calls, none)
     {
         f[0] = call.read<uint32_t>(0x4f8de0); // 9.76563e-05f
         call.leave(at, 0x3e800000); // 0.25f
-        f[1] = 0x3e800000u;
-        f[0] = bozo::fmul(ctx, f[7], f[0]);
-        f[0] = bozo::fadd(ctx, f[0], f[1]);
+        {
+            const uint32_t c0_25 = 0x3e800000u;
+            const uint32_t product5 = bozo::fmul(ctx, f[7], f[0]);
+            const uint32_t sum5 = bozo::fadd(ctx, product5, c0_25);
+            f[0] = sum5;
+            f[1] = c0_25;
+        }
     }
     // type: a3 Fx
     // type: v1 Fx
@@ -313,9 +334,12 @@ TMB_ROUTINE(0x159aa0, "prisonShipUpdate__Fv", calls, none)
         const uint64_t v0Value4 = call.reg64(t0) & 0x1ull;
         const uint32_t v1Value = call.reg(v1) >> 1;
         const uint64_t v0Value5 = v0Value4 | wide(v1Value);
-        f[12] = static_cast<uint32_t>(v0Value5);
-        f[12] = bozo::ps2f::fromInt(f[12]);
-        f[12] = bozo::fadd(ctx, f[12], f[12]);
+        {
+            const uint32_t f12Value2 = static_cast<uint32_t>(v0Value5);
+            const uint32_t asFloat3 = bozo::ps2f::fromInt(f12Value2);
+            const uint32_t sum6 = bozo::fadd(ctx, asFloat3, asFloat3);
+            f[12] = sum6;
+        }
         call.leave(v0, 0x1af);
         call.leave(v1, v1Value);
     }
@@ -340,9 +364,12 @@ angles:
         const uint32_t v1Value2 = call.reg(a0) >> 1;
         const uint64_t v0Value6 = call.reg64(a0) & 0x1ull;
         const uint64_t v0Value7 = v0Value6 | wide(v1Value2);
-        f[0] = static_cast<uint32_t>(v0Value7);
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        f[0] = bozo::fadd(ctx, f[0], f[0]);
+        {
+            const uint32_t f0Value2 = static_cast<uint32_t>(v0Value7);
+            const uint32_t asFloat4 = bozo::ps2f::fromInt(f0Value2);
+            const uint32_t sum7 = bozo::fadd(ctx, asFloat4, asFloat4);
+            f[0] = sum7;
+        }
         call.leave64(v0, v0Value7);
         call.leave(v1, v1Value2);
     }

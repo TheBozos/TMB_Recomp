@@ -795,15 +795,15 @@ TMB_ROUTINE(0x12ae20, "fodderUpdateCheapMode__7Vehicle", calls, none)
         {
             f[0] = as<Vehicle>(vehicle)->speed;
             f[1] = 0;
-            bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[1]));
+            bozo::fcompare(ctx, bozo::ps2f::eq(f[0], 0u));
             if (bozo::fcond(ctx))
             {
                 f[0] = as<Vehicle>(vehicle)->angularStepWord8;
-                bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[1]));
+                bozo::fcompare(ctx, bozo::ps2f::eq(f[0], 0u));
                 if (bozo::fcond(ctx))
                 {
                     f[0] = as<Vehicle>(vehicle)->bodyPitch;
-                    bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[1]));
+                    bozo::fcompare(ctx, bozo::ps2f::eq(f[0], 0u));
                     cheap = bozo::fcond(ctx);
                 }
             }
@@ -943,7 +943,7 @@ TMB_ROUTINE(0x12ba78, "fodderTakeHit__7VehicleP8_fvectorii", calls, none)
                 continue;
             }
             f[0] = 0;
-            bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+            bozo::fcompare(ctx, bozo::ps2f::lt(0u, f[1]));
             const bool alive = bozo::fcond(ctx);
             const uint32_t state = alive ? 1 : 2;
             call.leave(v0, state);
@@ -1331,15 +1331,20 @@ TMB_ROUTINE(0x12b418, "fodderRespawn__7Vehicle", calls, none)
     {
         // After the difference: its squared length against the limit.
         const uint32_t d = call.sp();
-        f[0] = as<VehicleFodderRespawnFrame>(d)->deltaX;
-        f[2] = as<VehicleFodderRespawnFrame>(d)->deltaY;
-        f[0] = bozo::fmul(ctx, f[0], f[0]);
-        f[1] = as<VehicleFodderRespawnFrame>(d)->deltaZ;
-        f[2] = bozo::fmul(ctx, f[2], f[2]);
-        f[1] = bozo::fmul(ctx, f[1], f[1]);
-        f[0] = bozo::fadd(ctx, f[0], f[2]);
-        f[0] = bozo::fadd(ctx, f[0], f[1]);
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
+        {
+            const uint32_t deltaX = as<VehicleFodderRespawnFrame>(d)->deltaX;
+            const uint32_t deltaY = as<VehicleFodderRespawnFrame>(d)->deltaY;
+            const uint32_t product = bozo::fmul(ctx, deltaX, deltaX);
+            const uint32_t deltaZ = as<VehicleFodderRespawnFrame>(d)->deltaZ;
+            const uint32_t product2 = bozo::fmul(ctx, deltaY, deltaY);
+            const uint32_t product3 = bozo::fmul(ctx, deltaZ, deltaZ);
+            const uint32_t sum = bozo::fadd(ctx, product, product2);
+            const uint32_t sum2 = bozo::fadd(ctx, sum, product3);
+            bozo::fcompare(ctx, bozo::ps2f::lt(sum2, f[20]));
+            f[0] = sum2;
+            f[1] = product3;
+            f[2] = product2;
+        }
         const uint32_t game = sdata->game;
         call.leave(v0, game);
         if (bozo::fcond(ctx))
@@ -1395,6 +1400,8 @@ TMB_WAITS(0x12b418);
 // s0 this.
 TMB_ROUTINE(0x12b380, "fodderInit__7Vehicle", calls, none)
 {
+    uint32_t a1Value;
+    uint32_t fodderCount;
     uint32_t playerIndex;
     uint64_t lo;
     uint32_t v0Value2;
@@ -1441,9 +1448,9 @@ afterVehicleInit:
         const uint32_t a0Value2 = game + 0x1591b0u;
         as<Vehicle>(self)->lightState = 0;
         // type: a0Value2 TheGame 0x1591b0
-        const uint32_t a1Value = call.read<uint32_t>(a0Value2 + 0x248);
+        a1Value = call.read<uint32_t>(a0Value2 + 0x248);
         // type: v1Value TheGame 0x1b0000
-        const uint32_t fodderCount = fieldAt<&TheGame::fodderCount>(v1Value + 0x3dc8);
+        fodderCount = fieldAt<&TheGame::fodderCount>(v1Value + 0x3dc8);
         v0Value2 = static_cast<int64_t>(wide(fodderCount)) < static_cast<int64_t>(wide(a1Value));
         call.leave(v0, v0Value2);
         call.leave(v1, v1Value);
@@ -1456,8 +1463,8 @@ afterVehicleInit:
     }
     else
     {
-        bozo::div(ctx->hi, ctx->lo, call.reg(a1), call.reg(a0));
-        if (call.reg64(a0) == 0)
+        bozo::div(ctx->hi, ctx->lo, a1Value, fodderCount);
+        if (wide(fodderCount) == 0)
         {
             ctx->pc = 0x12b3d8;
             bozo_break(rdram, ctx, rt, 0x7);

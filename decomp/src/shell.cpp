@@ -2862,7 +2862,7 @@ TMB_ROUTINE(0x15fb20, "EvaluateMultiPlayerLastManStatus__5Shelli", calls, none)
     call.leave(v1, call.reg(a2) + game);
     // type: v1 Vehicle
     f[0] = as<Vehicle>(call.reg(v1))->health;
-    bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
+    bozo::fcompare(ctx, bozo::ps2f::le(f[0], 0u));
     call.leave(s2, 0);
     if (bozo::fcond(ctx))
     {
@@ -2872,7 +2872,7 @@ TMB_ROUTINE(0x15fb20, "EvaluateMultiPlayerLastManStatus__5Shelli", calls, none)
         call.leave(v0, call.reg(v1) + game);
         // type: v0 Vehicle
         f[0] = as<Vehicle>(call.reg(v0))->health;
-        bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
+        bozo::fcompare(ctx, bozo::ps2f::le(f[0], 0u));
         call.leave(v0, 0x10000);
         if (!bozo::fcond(ctx))
             goto player;
@@ -3032,7 +3032,7 @@ player:
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, viewVehicle2, 0x2d00u));
     call.leave(v1, call.reg(v0) + call.reg(a1));
     f[0] = as<Vehicle>(call.reg(v1))->health;
-    bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[20]));
+    bozo::fcompare(ctx, bozo::ps2f::le(f[0], 0u));
     call.leave(v0, 0x10000);
     if (!bozo::fcond(ctx))
         goto nextPlayer;
@@ -3650,7 +3650,7 @@ TMB_ROUTINE(0x160248, "EvaluateTwoPlayerCoopStatus__5Shelli", calls, none)
     call.leave(v0, call.reg(v1) + call.reg(a1));
     // type: v0 Vehicle
     f[0] = as<Vehicle>(call.reg(v0))->health;
-    bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
+    bozo::fcompare(ctx, bozo::ps2f::le(f[0], 0u));
     call.leave(v0, 0x140000);
     if (!bozo::fcond(ctx))
         goto second;
@@ -3775,7 +3775,7 @@ second:
     call.leave(v0, call.reg(v1) + call.reg(a1));
     // type: v0 Vehicle
     f[0] = as<Vehicle>(call.reg(v0))->health;
-    bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
+    bozo::fcompare(ctx, bozo::ps2f::le(f[0], 0u));
     call.leave(v0, 0x10000);
     if (!bozo::fcond(ctx))
         goto restoreRa;
@@ -4394,14 +4394,14 @@ nextLevel:
     }
     else
     {
-        call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 2);
+        call.leave(v0, static_cast<int64_t>(wide(nextChooserRule)) < 2);
         {
             const bool c = call.reg64(v0) == 0;
             call.leave(v0, 2);
             if (!c)
             {
                 {
-                    const bool c = call.reg64(a0) == 0;
+                    const bool c = wide(nextChooserRule) == 0;
                     call.leave(a0, as<ShellEvaluateMultiPlayerBattleStatusFrame>(call.sp())->survivor);
                     if (c)
                         goto setNext;
@@ -6035,14 +6035,14 @@ afterShellSound:
         f[0] = 0x3f800000u;
         element<&ShellInfo::vibration>(s0Value2 + 0x2178) = call.reg(s1);
         element<&ShellInfo::vibration>(s0Value2 + 0x217c) = call.reg(s1);
-        f[12] = f[0];
+        f[12] = 0x3f800000u;
         element<&ShellInfo::vibration>(s0Value2 + 0x2180) = call.reg(s1);
         element<&ShellInfo::vibration>(s0Value2 + 0x2184) = call.reg(s1);
         element<&ShellInfo::lastManRounds>(s0Value2 + 0x1e40) = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
         element<&ShellInfo::lastManRounds>(s0Value2 + 0x1e44) = 0;
         fieldAt<&ShellInfo::sfxVolume>(s0Value2 + 0x216c) = 0x370u;
         fieldAt<&ShellInfo::musicVolume>(s0Value2 + 0x2170) = 0x400u;
-        fieldAt<&ShellInfo::brightness>(s0Value2 + 0x2174) = f[0];
+        fieldAt<&ShellInfo::brightness>(s0Value2 + 0x2174) = 0x3f800000u;
         call.leave(at, 0x3f800000);
         call.leave(v0, 8);
         call.leave(v1, 0x400);

@@ -265,7 +265,7 @@ TMB_ROUTINE(0x1d51e0, "hierTraverseAsm", calls, none)
         as<HierScratchpad>(0x70000000u)->limit0 = 0x9990000u;
         const uint32_t defaultGsCtx = as<HierScratchpad>(0x70000000u)->defaultGsCtx;
         as<HierScratchpad>(0x70000000u)->savedS7 = call.reg64(s7);
-        f[20] = f[21];
+        f[20] = 0u;
         as<HierScratchpad>(0x70000000u)->savedS6 = call.reg64(s6);
         hierExtraBlock = as<HierScratchpad>(0x70000000u)->extraBlock;
         // type: hierExtraBlock HierExtraBlock
@@ -675,7 +675,7 @@ addVu1Obj:
             call.leave(t4, 0x457a0000);
             call.leave(t5, t5Value2);
         }
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0x457a0000u));
         if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5578))
             ctx->vi[14] = (ctx->vi[0] + 0u) & 0xFFFFu;
         if (!bozo::fcond(ctx))
@@ -817,7 +817,7 @@ texturesQueued:
             call.leave(t4, 0x457a0000);
             call.leave(t5, t5Value4);
         }
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0x457a0000u));
         if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d56b0))
             ctx->vi[14] = (ctx->vi[0] + 0u) & 0xFFFFu;
         if (!bozo::fcond(ctx))

@@ -322,6 +322,7 @@ TMB_RESUMES(0x1ec790, 0x1ec7e8u, 0x1ec80cu, 0x1ec848u, 0x1ec878u, 0x1ec894u, 0x1
 // = %d\n", version, creator (doubles by fptodp), keys + 0x14) as a tail call.
 TMB_ROUTINE(0x1ec920, "write__8resetcomPc", calls, none)
 {
+    uint32_t asFloat;
     uint64_t resetCom;
     uint64_t writeKeysDelta;
     uint32_t writeKeysFn;
@@ -355,16 +356,20 @@ TMB_ROUTINE(0x1ec920, "write__8resetcomPc", calls, none)
         const uint64_t resetObj = call.reg64(a1);
         // type: resetObj ResetObj
         const uint32_t a1Value2 = static_cast<uint32_t>(resetObj) + 0xc;
-        resetCom = call.reg64(a0);
-        f[0] = call.read<uint32_t>(0x4fa7a8); // 1.2631e+09f
-        f[2] = as<ResetCom>(static_cast<uint32_t>(resetCom))->creator;
-        f[2] = bozo::ps2f::fromInt(f[2]);
-        as<ResetObj>(static_cast<uint32_t>(resetObj))->fileVersion = f[1];
-        as<ResetObj>(static_cast<uint32_t>(resetObj))->magic = f[0];
+        {
+            resetCom = call.reg64(a0);
+            const uint32_t c1_2631e09 = call.read<uint32_t>(0x4fa7a8); // 1.2631e+09f
+            const uint32_t creator = as<ResetCom>(static_cast<uint32_t>(resetCom))->creator;
+            asFloat = bozo::ps2f::fromInt(creator);
+            as<ResetObj>(static_cast<uint32_t>(resetObj))->fileVersion = 0x40000000u;
+            as<ResetObj>(static_cast<uint32_t>(resetObj))->magic = c1_2631e09;
+            f[0] = c1_2631e09;
+            f[2] = asFloat;
+        }
         const uint32_t vt_reset = as<ResetCom>(static_cast<uint32_t>(resetCom))->vtable;
         // type: vt_reset Vt_reset
-        as<ResetObj>(static_cast<uint32_t>(resetObj))->fileCreator = f[2];
-        as<ResetCom>(static_cast<uint32_t>(resetCom))->version = f[1];
+        as<ResetObj>(static_cast<uint32_t>(resetObj))->fileCreator = asFloat;
+        as<ResetCom>(static_cast<uint32_t>(resetCom))->version = 0x40000000u;
         writeKeysFn = as<Vt_reset>(vt_reset)->writeKeysFn;
         writeKeysDelta = static_cast<uint64_t>(static_cast<int16_t>(as<Vt_reset>(vt_reset)->writeKeysDelta));
         call.leave(at, 0x40000000);
@@ -717,13 +722,13 @@ TMB_ROUTINE(0x1ecbb0, "read__8resetcomPc", calls, none)
     f[12] = as<ResetObj>(call.reg(s2))->fileVersion;
     call.leave(at, 0x3f800000); // 1.0f
     f[0] = 0x3f800000u;
-    bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[12]));
+    bozo::fcompare(ctx, bozo::ps2f::le(0x3f800000u, f[12]));
     f[1] = f[12];
     if (bozo::fcond(ctx))
     {
         call.leave(at, 0x40000000); // 2.0f
         f[0] = 0x40000000u;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[12], f[0]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[12], 0x40000000u));
         call.leave(s6, 0x4f0000);
         if (!bozo::fcond(ctx))
             goto isVersion2;

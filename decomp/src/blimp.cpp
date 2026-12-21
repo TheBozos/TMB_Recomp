@@ -142,8 +142,8 @@ afterIsInteractiveAVehicle:
             const uint32_t a1Value = cs + 0x20;
             as<Blimp>(self)->dying = 1u;
             const uint32_t a0Value = cs + 0x10;
-            f[12] = f[21];
-            f[13] = f[20];
+            f[12] = 0x41200000u;
+            f[13] = 0u;
             call.leave(at, 0x41200000);
             call.leave(v0, 1);
             call.leave(a0, a0Value);
@@ -249,11 +249,11 @@ TMB_ROUTINE(0x10e8e0, "InitBlimpAfter__5Blimp", calls, none)
         as<BlimpInitBlimpAfterFrame>(call.sp())->savedF20 = f[20];
         f[22] = 0;
         as<Blimp>(static_cast<uint32_t>(blimp))->active = 0;
-        f[12] = f[22];
+        f[12] = 0u;
         as<Blimp>(static_cast<uint32_t>(blimp))->dying = 0;
-        f[13] = f[22];
+        f[13] = 0u;
         as<Blimp>(static_cast<uint32_t>(blimp))->deathFrames = 0;
-        f[14] = f[22];
+        f[14] = 0u;
         f[23] = 0x43af0000u;
         as<Blimp>(static_cast<uint32_t>(blimp))->pathPoint = 1u;
         call.leave(at, 0x43af0000);
@@ -534,7 +534,7 @@ TMB_ROUTINE(0x10eae8, "UpdateBlimp__5Blimp", calls, none)
         f[13] = bozo::fsub(ctx, f[0], f[3]);
         call.leave(v0, blimp);
     }
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[13], f[20]));
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[13], 0u));
     f[12] = bozo::fsub(ctx, f[1], f[2]);
     if (bozo::fcond(ctx))
     {
@@ -549,11 +549,15 @@ afterBoundFAngle1:
     {
         const uint32_t hierCsPool2 = call.read<uint32_t>(call.reg(s0) + 0x30);
         const uint32_t angle = call.sp() + offsetof(BlimpUpdateBlimpFrame, headingDelta);
-        f[0] = as<BlimpUpdateBlimpFrame>(call.sp())->targetHeading;
-        // type: hierCsPool2 HierCsPool
-        f[1] = as<HierCsPool>(hierCsPool2)->yaw;
-        f[0] = bozo::fsub(ctx, f[0], f[1]);
-        as<BlimpUpdateBlimpFrame>(call.sp())->headingDelta = f[0];
+        {
+            const uint32_t targetHeading2 = as<BlimpUpdateBlimpFrame>(call.sp())->targetHeading;
+             // type: hierCsPool2 HierCsPool
+            const uint32_t yaw = as<HierCsPool>(hierCsPool2)->yaw;
+            const uint32_t difference = bozo::fsub(ctx, targetHeading2, yaw);
+            as<BlimpUpdateBlimpFrame>(call.sp())->headingDelta = difference;
+            f[0] = difference;
+            f[1] = yaw;
+        }
         call.leave(v0, hierCsPool2);
         call.leave(a0, angle);
     }
@@ -575,11 +579,14 @@ afterBoundFAngle2:
         if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn1)) return;
     afterSmoothEasyIn1:
         call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x30));
-        call.write<uint32_t>(call.reg(s0) + 0x18, f[0]);
-        // type: a0 HierCsPool
-        f[1] = as<HierCsPool>(call.reg(a0))->yaw;
-        f[1] = bozo::fsub(ctx, f[1], f[0]);
-        as<HierCsPool>(call.reg(a0))->yaw = f[1];
+        {
+            call.write<uint32_t>(call.reg(s0) + 0x18, f[0]);
+             // type: a0 HierCsPool
+            const uint32_t yaw2 = as<HierCsPool>(call.reg(a0))->yaw;
+            const uint32_t difference2 = bozo::fsub(ctx, yaw2, f[0]);
+            as<HierCsPool>(call.reg(a0))->yaw = difference2;
+            f[1] = difference2;
+        }
         goto boundAngle;
     }
     call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x30));
@@ -639,11 +646,11 @@ afterMathfRotMatrixRPH:
     afterDptofp:
         call.leave(at, 0x3f000000); // 0.5f
         f[1] = 0x3f000000u;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0x3f000000u));
         call.write<uint32_t>(call.reg(s0) + 0x24, f[0]);
         if (bozo::fcond(ctx))
         {
-            call.write<uint32_t>(call.reg(s0) + 0x24, f[1]);
+            call.write<uint32_t>(call.reg(s0) + 0x24, 0x3f000000u);
         }
     }
     {
@@ -681,7 +688,7 @@ afterMathfAddVector:
 afterMathfManhatDist:
     call.leave(at, 0x42c80000); // 100.0f
     f[1] = 0x42c80000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0x42c80000u));
     if (bozo::fcond(ctx))
     {
         {
@@ -733,6 +740,7 @@ TMB_WAITS(0x10eae8);
 // s2 this, s0 the point / the car, s1 the car index (0x500000 base before), s3 the car count, f20 150 or zero.
 TMB_ROUTINE(0x10ee18, "UpdateDeath__5Blimp", calls, none)
 {
+    uint32_t c0_349066;
     uint32_t cs12;
     uint32_t cs13;
     uint32_t aiCarCount;
@@ -828,7 +836,7 @@ TMB_ROUTINE(0x10ee18, "UpdateDeath__5Blimp", calls, none)
 afterHdHatTest:
     call.leave(at, 0x42c80000); // 100.0f
     f[1] = 0x42c80000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(0x42c80000u, f[0]));
     call.leave(a1, 0x17);
     if (bozo::fcond(ctx))
     {
@@ -840,17 +848,22 @@ afterHdHatTest:
     afterSmoothEasyIn:
         cs12 = as<Blimp>(blimpSaved)->cs;
         call.leave(a0, cs12);
-        as<Blimp>(blimpSaved)->speed = f[0];
-        f[1] = call.read<uint32_t>(0x4f7428); // 0.002f
-        // type: a0 HierCsPool
-        f[0] = as<HierCsPool>(cs12)->pitch;
-        f[2] = call.read<uint32_t>(0x4f742c); // 0.349066f
-        f[0] = bozo::fadd(ctx, f[0], f[1]);
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
-        as<HierCsPool>(cs12)->pitch = f[0];
+        {
+            as<Blimp>(blimpSaved)->speed = f[0];
+            const uint32_t c0_002 = call.read<uint32_t>(0x4f7428); // 0.002f
+             // type: a0 HierCsPool
+            const uint32_t pitch = as<HierCsPool>(cs12)->pitch;
+            c0_349066 = call.read<uint32_t>(0x4f742c); // 0.349066f
+            const uint32_t sum = bozo::fadd(ctx, pitch, c0_002);
+            bozo::fcompare(ctx, bozo::ps2f::lt(c0_349066, sum));
+            as<HierCsPool>(cs12)->pitch = sum;
+            f[0] = sum;
+            f[1] = c0_002;
+            f[2] = c0_349066;
+        }
         if (bozo::fcond(ctx))
         {
-            as<HierCsPool>(cs12)->pitch = f[2];
+            as<HierCsPool>(cs12)->pitch = c0_349066;
         }
         {
             const uint32_t rotationAt = cs12 + offsetof(HierCsPool, rotation);
@@ -885,11 +898,15 @@ afterHdHatTest:
     afterMathfAddVector1:
         {
             const uint32_t cs4 = as<Blimp>(blimpSaved)->cs;
-            f[1] = 0x3f000000u;
-            // type: cs4 HierCsPool
-            f[0] = as<HierCsPool>(cs4)->positionZ;
-            f[0] = bozo::fsub(ctx, f[0], f[1]);
-            as<HierCsPool>(cs4)->positionZ = f[0];
+            {
+                const uint32_t half = 0x3f000000u;
+                 // type: cs4 HierCsPool
+                const uint32_t positionZ = as<HierCsPool>(cs4)->positionZ;
+                const uint32_t difference = bozo::fsub(ctx, positionZ, half);
+                as<HierCsPool>(cs4)->positionZ = difference;
+                f[0] = difference;
+                f[1] = half;
+            }
             call.leave(at, 0x3f000000);
             call.leave(v0, cs4);
             call.leave(a0, 0);
@@ -911,12 +928,12 @@ afterHdHatTest:
             {
                 call.leave(at, 0x42a00000); // 80.0f
                 f[0] = 0x42a00000u;
-                call.write<uint32_t>(call.reg(s1) - 0x3e00, f[0]);
+                call.write<uint32_t>(call.reg(s1) - 0x3e00, 0x42a00000u);
             }
             else
             {
                 f[0] = 0xc2a00000u;
-                call.write<uint32_t>(call.reg(s1) - 0x3e00, f[0]);
+                call.write<uint32_t>(call.reg(s1) - 0x3e00, 0xc2a00000u);
             }
             {
                 f[12] = 0xc3480000u;
@@ -1098,7 +1115,7 @@ afterHdHatTest:
         f[20] = 0;
         const uint32_t cs9 = as<Blimp>(blimpSaved)->cs;
         f[12] = 0x41f00000u;
-        f[13] = f[20];
+        f[13] = 0u;
         const uint32_t a0Value11 = cs9 + 0x10;
         call.leave(at, 0x41f00000);
         call.leave(a0, a0Value11);

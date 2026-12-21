@@ -439,20 +439,31 @@ afterCarUnlockUpdate:
         f[13] = f[20];
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf2)) return;
     afterMathfRandf2:
-        f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->x);
-        f[12] = f[22];
-        f[13] = f[20];
-        f[1] = bozo::fadd(ctx, f[1], f[0]);
-        as<SuburbUpdateFrame>(call.sp())->effectX = f[1];
+        {
+            const uint32_t f1Value = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->x);
+            const uint32_t f12Value = f[22];
+            const uint32_t f13Value = f[20];
+            const uint32_t sum = bozo::fadd(ctx, f1Value, f[0]);
+            as<SuburbUpdateFrame>(call.sp())->effectX = sum;
+            f[1] = sum;
+            f[12] = f12Value;
+            f[13] = f13Value;
+        }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf3)) return;
     afterMathfRandf3:
-        f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->y);
-        f[12] = f[24];
-        f[13] = f[23];
-        f[1] = bozo::fadd(ctx, f[1], f[0]);
-        as<SuburbUpdateFrame>(call.sp())->effectY = f[1];
-        f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
-        as<SuburbUpdateFrame>(call.sp())->effectZ = f[0];
+        {
+            const uint32_t f1Value2 = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->y);
+            const uint32_t f12Value2 = f[24];
+            const uint32_t f13Value2 = f[23];
+            const uint32_t sum2 = bozo::fadd(ctx, f1Value2, f[0]);
+            as<SuburbUpdateFrame>(call.sp())->effectY = sum2;
+            const uint32_t f0Value2 = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
+            as<SuburbUpdateFrame>(call.sp())->effectZ = f0Value2;
+            f[0] = f0Value2;
+            f[1] = sum2;
+            f[12] = f12Value2;
+            f[13] = f13Value2;
+        }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf4)) return;
     afterMathfRandf4:
         f[12] = f[0];
@@ -466,20 +477,31 @@ afterCarUnlockUpdate:
         f[13] = f[20];
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf5)) return;
     afterMathfRandf5:
-        f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->x);
-        f[12] = f[22];
-        f[13] = f[20];
-        f[1] = bozo::fadd(ctx, f[1], f[0]);
-        as<SuburbUpdateFrame>(call.sp())->effectX = f[1];
+        {
+            const uint32_t f1Value3 = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->x);
+            const uint32_t f12Value3 = f[22];
+            const uint32_t f13Value3 = f[20];
+            const uint32_t sum3 = bozo::fadd(ctx, f1Value3, f[0]);
+            as<SuburbUpdateFrame>(call.sp())->effectX = sum3;
+            f[1] = sum3;
+            f[12] = f12Value3;
+            f[13] = f13Value3;
+        }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf6)) return;
     afterMathfRandf6:
-        f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->y);
-        f[12] = f[24];
-        f[13] = f[23];
-        f[1] = bozo::fadd(ctx, f[1], f[0]);
-        as<SuburbUpdateFrame>(call.sp())->effectY = f[1];
-        f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
-        as<SuburbUpdateFrame>(call.sp())->effectZ = f[0];
+        {
+            const uint32_t f1Value4 = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->y);
+            const uint32_t f12Value4 = f[24];
+            const uint32_t f13Value4 = f[23];
+            const uint32_t sum4 = bozo::fadd(ctx, f1Value4, f[0]);
+            as<SuburbUpdateFrame>(call.sp())->effectY = sum4;
+            const uint32_t f0Value3 = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
+            as<SuburbUpdateFrame>(call.sp())->effectZ = f0Value3;
+            f[0] = f0Value3;
+            f[1] = sum4;
+            f[12] = f12Value4;
+            f[13] = f13Value4;
+        }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf7)) return;
     afterMathfRandf7:
         f[12] = f[0];
@@ -493,20 +515,31 @@ afterCarUnlockUpdate:
         f[13] = f[20];
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf8)) return;
     afterMathfRandf8:
-        f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->x);
-        f[12] = f[22];
-        f[13] = f[20];
-        f[1] = bozo::fadd(ctx, f[1], f[0]);
-        as<SuburbUpdateFrame>(call.sp())->effectX = f[1];
+        {
+            const uint32_t f1Value5 = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->x);
+            const uint32_t f12Value5 = f[22];
+            const uint32_t f13Value5 = f[20];
+            const uint32_t sum5 = bozo::fadd(ctx, f1Value5, f[0]);
+            as<SuburbUpdateFrame>(call.sp())->effectX = sum5;
+            f[1] = sum5;
+            f[12] = f12Value5;
+            f[13] = f13Value5;
+        }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf9)) return;
     afterMathfRandf9:
-        f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->y);
-        f[12] = f[24];
-        f[13] = f[23];
-        f[1] = bozo::fadd(ctx, f[1], f[0]);
-        as<SuburbUpdateFrame>(call.sp())->effectY = f[1];
-        f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
-        as<SuburbUpdateFrame>(call.sp())->effectZ = f[0];
+        {
+            const uint32_t f1Value6 = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->y);
+            const uint32_t f12Value6 = f[24];
+            const uint32_t f13Value6 = f[23];
+            const uint32_t sum6 = bozo::fadd(ctx, f1Value6, f[0]);
+            as<SuburbUpdateFrame>(call.sp())->effectY = sum6;
+            const uint32_t f0Value4 = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
+            as<SuburbUpdateFrame>(call.sp())->effectZ = f0Value4;
+            f[0] = f0Value4;
+            f[1] = sum6;
+            f[12] = f12Value6;
+            f[13] = f13Value6;
+        }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf10)) return;
     afterMathfRandf10:
         f[12] = f[0];

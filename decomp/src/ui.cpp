@@ -947,7 +947,7 @@ TMB_ROUTINE(0x19c140, "textShake__FiPi", calls, none)
             call.leave(a1, call.read<uint32_t>(nextColumn));
             call.leave(s2, countDone + 1);
             countDone = call.reg(s2);
-            f[13] = f[12];
+            f[13] = 0u;
             call.leave(s0, nextColumn + 4);
             nextColumn = call.reg(s0);
             if (call.callGuest(8, kTrans, kMoved))
@@ -2064,6 +2064,7 @@ TMB_WAITS(0x193300);
 // cleared.
 TMB_ROUTINE(0x1934e0, "setLoadedOptionsSettings__Fv", calls, none)
 {
+    uint32_t brightness;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13,
@@ -2103,11 +2104,15 @@ TMB_ROUTINE(0x1934e0, "setLoadedOptionsSettings__Fv", calls, none)
             element<&GameData::uiControls>(sym::uiControls) = controls;
             const uint32_t vibration2 = element<&ShellInfo::vibration>(shell + 0x217c);
             const uint32_t controls2 = element<&TheGame::controls>(game + 0x665c);
-            f[1] = fieldAt<&ShellInfo::brightness>(shell + 0x2174);
-            f[0] = 0x41c00000;
-            element<&GameData::uiVibrator>(sym::uiVibrator + 0x4) = vibration2;
-            element<&GameData::uiControls>(sym::uiControls + 0x4) = controls2;
-            f[0] = bozo::fmul(ctx, f[1], f[0]);
+            {
+                brightness = fieldAt<&ShellInfo::brightness>(shell + 0x2174);
+                const uint32_t c24 = 0x41c00000;
+                element<&GameData::uiVibrator>(sym::uiVibrator + 0x4) = vibration2;
+                element<&GameData::uiControls>(sym::uiControls + 0x4) = controls2;
+                const uint32_t product = bozo::fmul(ctx, brightness, c24);
+                f[0] = product;
+                f[1] = brightness;
+            }
             const uint32_t vibration3 = element<&ShellInfo::vibration>(shell + 0x2180);
             const uint32_t controls3 = element<&TheGame::controls>(game + 0x6660);
             element<&GameData::uiVibrator>(sym::uiVibrator + 0x8) = vibration3;
@@ -2128,7 +2133,7 @@ TMB_ROUTINE(0x1934e0, "setLoadedOptionsSettings__Fv", calls, none)
             element<&GameData::uiControls>(sym::uiControls + 0xc) = controls4;
             sdata->uiMono_restore = mono;
             sdata->uiSFXVolume_restore = sfxVolume;
-            sdata->uiBrightnessFactor = f[1];
+            sdata->uiBrightnessFactor = brightness;
             sdata->uiAmbient_restore = uiAmbient;
             element<&GameData::uiVibrator_restore>(sym::uiVibrator_restore) = vibration;
             element<&GameData::uiControls_restore>(sym::uiControls_restore) = controls;
@@ -2848,7 +2853,7 @@ TMB_ROUTINE(0x193b28, "uiPlayMidgameMovie__Fv", calls, none)
     f[1] = bozo::ps2f::fromInt(call.reg(s6));
     call.leave(at, 0x43960000); // 300.0f
     f[0] = 0x43960000;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(0x43960000u, f[1]));
     call.leave(v0, 1);
     if (bozo::fcond(ctx))
         sdata->gAllowInteruption = 1;
@@ -3848,11 +3853,9 @@ offsetPicked:
             goto byScreen;
     }
     {
-        f[0] = 0;
-        f[1] = 0x447a0000u;
-        f[0] = bozo::fadd(ctx, f[4], f[0]);
+        f[0] = bozo::fadd(ctx, f[4], 0u);
         const uint32_t hierCsPool = element<&ShellInfo::entries>(call.reg(s1) - 0x30).item[1].cs;
-        f[1] = bozo::fadd(ctx, f[4], f[1]);
+        f[1] = bozo::fadd(ctx, f[4], 0x447a0000u);
         as<HierCsPool>(hierCsPool)->positionX = f[0];
         as<HierCsPool>(hierCsPool)->positionZ = f[1];
         call.leave(at, 0x447a0000);
@@ -3866,12 +3869,15 @@ byScreen:
         {
             const uint32_t hierCsPool2 = element<&ShellInfo::entries>(call.reg(s0) - 0x180).item[8].cs;
             const uint32_t hierCsPool4 = element<&ShellInfo::entries>(call.reg(s1) - 0x30).item[1].cs;
-            as<HierCsPool>(hierCsPool2)->positionX = 0;
-            as<HierCsPool>(hierCsPool2)->positionZ = 0;
-            f[0] = as<HierCsPool>(hierCsPool2)->positionX;
-            f[0] = bozo::fadd(ctx, f[4], f[0]);
-            as<HierCsPool>(hierCsPool4)->positionZ = f[0];
-            as<HierCsPool>(hierCsPool4)->positionX = f[0];
+            {
+                as<HierCsPool>(hierCsPool2)->positionX = 0;
+                as<HierCsPool>(hierCsPool2)->positionZ = 0;
+                const uint32_t positionX = as<HierCsPool>(hierCsPool2)->positionX;
+                const uint32_t sum = bozo::fadd(ctx, f[4], positionX);
+                as<HierCsPool>(hierCsPool4)->positionZ = sum;
+                as<HierCsPool>(hierCsPool4)->positionX = sum;
+                f[0] = sum;
+            }
             call.leave(v0, hierCsPool2);
             call.leave(v1, hierCsPool4);
         }
@@ -4036,12 +4042,15 @@ back:
     f[2] = bozo::fadd(ctx, f[4], f[1]);
     cs2 = element<&ShellInfo::entries>(call.reg(s1) - 0x30).item[1].cs;
     call.leave(v1, cs2);
-    // type: v1 HierCsPool
-    f[0] = as<HierCsPool>(call.reg(v0))->positionX;
-    as<HierCsPool>(call.reg(v0))->positionZ = f[1];
-    f[0] = bozo::fadd(ctx, f[4], f[0]);
-    as<HierCsPool>(cs2)->positionZ = f[2];
-    as<HierCsPool>(cs2)->positionX = f[0];
+    {
+         // type: v1 HierCsPool
+        const uint32_t positionX2 = as<HierCsPool>(call.reg(v0))->positionX;
+        as<HierCsPool>(call.reg(v0))->positionZ = f[1];
+        const uint32_t sum2 = bozo::fadd(ctx, f[4], positionX2);
+        as<HierCsPool>(cs2)->positionZ = f[2];
+        as<HierCsPool>(cs2)->positionX = sum2;
+        f[0] = sum2;
+    }
     goto done;
 notScreen9:
     call.leave64(ra, as<UiFilmClutterFrame>(call.sp())->savedRa);
@@ -4051,10 +4060,9 @@ notScreen9:
     f[1] = 0x457a0000u;
 side:
     {
-        f[0] = 0;
         const uint32_t hierCsPool5 = element<&ShellInfo::entries>(call.reg(s0) - 0x180).item[8].cs;
         f[2] = bozo::fadd(ctx, f[4], f[1]);
-        f[0] = bozo::fadd(ctx, f[4], f[0]);
+        f[0] = bozo::fadd(ctx, f[4], 0u);
         const uint32_t hierCsPool3 = element<&ShellInfo::entries>(call.reg(s1) - 0x30).item[1].cs;
         as<HierCsPool>(hierCsPool5)->positionZ = 0;
         as<HierCsPool>(hierCsPool5)->positionX = f[1];
@@ -4178,25 +4186,25 @@ TMB_ROUTINE(0x19cb20, "printHighScore__Fi", calls, none)
         bozo_break(rdram, ctx, rt, 0x7);
     }
     call.leave(v1, 0xa);
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s3), call.reg(v0)));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s3), 0x2710u));
     call.leave(v0, call.reg(s0) - call.reg(v0));
-    bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(a2));
+    bozo::div(ctx->hi, ctx->lo, call.reg(v0), 0x3e8u);
     call.leave64(v1, ctx->lo);
     call.move(s5, v1);
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s5), call.reg(a2)));
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s5), 0x3e8u));
     call.leave(v0, call.reg(v0) - call.reg(a0));
-    bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(a3));
+    bozo::div(ctx->hi, ctx->lo, call.reg(v0), 0x64u);
     call.leave64(v1, ctx->lo);
     call.move(s6, v1);
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s6), call.reg(a3)));
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s6), 0x64u));
     call.leave(v0, call.reg(v0) - call.reg(a0));
-    bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(a1));
+    bozo::div(ctx->hi, ctx->lo, call.reg(v0), 0xau);
     call.leave64(v0, ctx->lo);
     call.move(s7, v0);
     if (call.reg64(s3) == 0)
     {
-        bozo::div(ctx->hi, ctx->lo, call.reg(s0), call.reg(a2));
-        bozo::div(ctx->hi1, ctx->lo1, call.reg(s0), call.reg(a3));
+        bozo::div(ctx->hi, ctx->lo, call.reg(s0), 0x3e8u);
+        bozo::div(ctx->hi1, ctx->lo1, call.reg(s0), 0x64u);
         call.leave(v0, 0x3e8);
         call.leave(v1, 0x64);
         if (0x3e8ull == 0)
@@ -4774,57 +4782,57 @@ TMB_ROUTINE(0x18f868, "uiInitScreens__FP3_cs", calls, none)
         f[1] = call.read<uint32_t>(0x4f94d8); // 3321.0f
         element<&GameData::pov_x>(0x480000u + 0x6238) = f[8]; // pov_x[0]
         element<&GameData::pov_y>(0x480000u + 0x63f0) = f[0]; // pov_y[0]
-        element<&GameData::pov_z>(0x480000u + 0x65a8) = f[4]; // pov_z[0]
+        element<&GameData::pov_z>(0x480000u + 0x65a8) = 0xc3600000u; // pov_z[0]
         element<&GameData::pov_x>(sym::pov_x.address + 0x14) = f[1];
         element<&GameData::pov_x>(sym::pov_x.address + 0x1c) = f[2];
         element<&GameData::pov_x>(sym::pov_x.address + 0x4) = f[3];
         element<&GameData::pov_y>(sym::pov_y.address + 0x4) = f[0];
-        element<&GameData::pov_z>(sym::pov_z.address + 0x4) = f[4];
+        element<&GameData::pov_z>(sym::pov_z.address + 0x4) = 0xc3600000u;
         element<&GameData::pov_x>(sym::pov_x.address + 0x8) = f[3];
         f[11] = 0xc4990000u;
         element<&GameData::pov_y>(sym::pov_y.address + 0x8) = f[0];
-        element<&GameData::pov_z>(sym::pov_z.address + 0x8) = f[11];
+        element<&GameData::pov_z>(sym::pov_z.address + 0x8) = 0xc4990000u;
         element<&GameData::pov_x>(sym::pov_x.address + 0xc) = f[2];
         element<&GameData::pov_y>(sym::pov_y.address + 0xc) = f[0];
-        element<&GameData::pov_z>(sym::pov_z.address + 0xc) = f[4];
+        element<&GameData::pov_z>(sym::pov_z.address + 0xc) = 0xc3600000u;
         element<&GameData::pov_x>(sym::pov_x.address + 0x10) = f[2];
         element<&GameData::pov_y>(sym::pov_y.address + 0x10) = f[0];
-        element<&GameData::pov_z>(sym::pov_z.address + 0x10) = f[4];
+        element<&GameData::pov_z>(sym::pov_z.address + 0x10) = 0xc3600000u;
         element<&GameData::pov_y>(sym::pov_y.address + 0x14) = f[0];
-        element<&GameData::pov_z>(sym::pov_z.address + 0x14) = f[4];
+        element<&GameData::pov_z>(sym::pov_z.address + 0x14) = 0xc3600000u;
         element<&GameData::pov_x>(sym::pov_x.address + 0x18) = f[3];
         f[9] = 0xc50b0000u;
         element<&GameData::pov_y>(sym::pov_y.address + 0x18) = f[0];
-        element<&GameData::pov_z>(sym::pov_z.address + 0x18) = f[9];
+        element<&GameData::pov_z>(sym::pov_z.address + 0x18) = 0xc50b0000u;
         f[13] = call.read<uint32_t>(0x4f94dc); // 4321.0f
         element<&GameData::pov_y>(sym::pov_y.address + 0x1c) = f[0];
         element<&GameData::pov_x>(sym::pov_x.address + 0x16c) = f[13];
         f[1] = 0xc4d20000u;
         element<&GameData::pov_y>(sym::pov_y.address + 0x16c) = f[0];
         f[2] = 0xc3ff0000u;
-        element<&GameData::pov_x>(sym::pov_x.address + 0x20) = f[1];
+        element<&GameData::pov_x>(sym::pov_x.address + 0x20) = 0xc4d20000u;
         f[5] = 0xc33e0000u;
-        element<&GameData::pov_y>(sym::pov_y.address + 0x20) = f[2];
-        element<&GameData::pov_z>(sym::pov_z.address + 0x20) = f[5];
+        element<&GameData::pov_y>(sym::pov_y.address + 0x20) = 0xc3ff0000u;
+        element<&GameData::pov_z>(sym::pov_z.address + 0x20) = 0xc33e0000u;
         f[12] = call.read<uint32_t>(0x4f94e0); // -3224.0f
         f[6] = call.read<uint32_t>(0x4f94e4); // -5224.0f
         f[7] = 0x447a0000u;
         element<&GameData::pov_x>(sym::pov_x.address + 0x2c) = f[8];
-        element<&GameData::pov_z>(sym::pov_z.address + 0x58) = f[9];
+        element<&GameData::pov_z>(sym::pov_z.address + 0x58) = 0xc50b0000u;
         element<&GameData::pov_z>(sym::pov_z.address + 0x48) = f[6];
-        element<&GameData::pov_z>(sym::pov_z.address + 0x74) = f[7];
-        element<&GameData::pov_z>(sym::pov_z.address + 0x168) = f[4];
+        element<&GameData::pov_z>(sym::pov_z.address + 0x74) = 0x447a0000u;
+        element<&GameData::pov_z>(sym::pov_z.address + 0x168) = 0xc3600000u;
         element<&GameData::pov_z>(sym::pov_z.address + 0x140) = f[12];
         f[10] = 0xc5840000u;
         element<&GameData::pov_x>(sym::pov_x.address + 0x144) = f[3];
-        element<&GameData::pov_z>(sym::pov_z.address + 0x144) = f[10];
-        element<&GameData::pov_z>(sym::pov_z.address + 0x1c) = f[11];
+        element<&GameData::pov_z>(sym::pov_z.address + 0x144) = 0xc5840000u;
+        element<&GameData::pov_z>(sym::pov_z.address + 0x1c) = 0xc4990000u;
         element<&GameData::pov_x>(sym::pov_x.address + 0x24) = f[8];
         element<&GameData::pov_y>(sym::pov_y.address + 0x24) = f[0];
-        element<&GameData::pov_z>(sym::pov_z.address + 0x24) = f[9];
+        element<&GameData::pov_z>(sym::pov_z.address + 0x24) = 0xc50b0000u;
         element<&GameData::pov_x>(sym::pov_x.address + 0x28) = f[8];
         element<&GameData::pov_y>(sym::pov_y.address + 0x28) = f[0];
-        element<&GameData::pov_z>(sym::pov_z.address + 0x28) = f[11];
+        element<&GameData::pov_z>(sym::pov_z.address + 0x28) = 0xc4990000u;
         element<&GameData::pov_y>(sym::pov_y.address + 0x2c) = f[0];
         element<&GameData::pov_z>(sym::pov_z.address + 0x2c) = f[12];
         element<&GameData::pov_x>(sym::pov_x.address + 0x58) = f[3];
@@ -4838,7 +4846,7 @@ TMB_ROUTINE(0x18f868, "uiInitScreens__FP3_cs", calls, none)
         element<&GameData::pov_x>(sym::pov_x.address + 0x140) = f[3];
         element<&GameData::pov_y>(sym::pov_y.address + 0x140) = f[0];
         element<&GameData::pov_y>(sym::pov_y.address + 0x144) = f[0];
-        element<&GameData::pov_z>(sym::pov_z.address + 0x16c) = f[11];
+        element<&GameData::pov_z>(sym::pov_z.address + 0x16c) = 0xc4990000u;
         as<HierCsPool>(call.reg(a0))->yaw = 0;
         as<HierCsPool>(call.reg(a0))->pitch = 0;
         as<HierCsPool>(call.reg(a0))->roll = 0;
@@ -5564,6 +5572,28 @@ TMB_RESUMES(0x18f868, 0x18fa78u, 0x18fa98u, 0x18fab8u, 0x18fb28u, 0x18fb38u, 0x1
 // f20 3.0, f21 -3.0 (saved at sp+0x70/+0x78); s0 12, s1 13 (the base character size); s2 message; s3 0x122.
 TMB_ROUTINE(0x19cef8, "displayWarning__Fi", calls, none)
 {
+    uint32_t asInt;
+    uint32_t asInt10;
+    uint32_t asInt11;
+    uint32_t asInt12;
+    uint32_t asInt13;
+    uint32_t asInt14;
+    uint32_t asInt15;
+    uint32_t asInt16;
+    uint32_t asInt17;
+    uint32_t asInt18;
+    uint32_t asInt19;
+    uint32_t asInt2;
+    uint32_t asInt20;
+    uint32_t asInt21;
+    uint32_t asInt22;
+    uint32_t asInt3;
+    uint32_t asInt4;
+    uint32_t asInt5;
+    uint32_t asInt6;
+    uint32_t asInt7;
+    uint32_t asInt8;
+    uint32_t asInt9;
     uint32_t displayWarningJumps;
     uint32_t v0Value;
     enum
@@ -5845,20 +5875,26 @@ colourSet:
     }
 msgCar:
     {
-        f[2] = call.reg(s0);
-        f[2] = bozo::ps2f::fromInt(f[2]);
-        f[3] = call.read<uint32_t>(0x4f956c); // 1.2f
-        f[1] = call.reg(s1);
-        f[1] = bozo::ps2f::fromInt(f[1]);
-        f[0] = 0x41800000u;
-        f[2] = bozo::fmul(ctx, f[2], f[3]);
-        f[1] = bozo::fmul(ctx, f[1], f[3]);
-        f[4] = bozo::fmul(ctx, f[20], f[0]);
-        f[2] = bozo::fmul(ctx, f[2], f[0]);
-        f[1] = bozo::fmul(ctx, f[1], f[0]);
-        f[0] = bozo::fmul(ctx, f[21], f[0]);
-        f[3] = bozo::ps2f::toInt(f[2]);
-        const uint32_t a1Value = f[3];
+        {
+            const uint32_t f2Value = call.reg(s0);
+            const uint32_t asFloat = bozo::ps2f::fromInt(f2Value);
+            const uint32_t c1_2 = call.read<uint32_t>(0x4f956c); // 1.2f
+            const uint32_t f1Value = call.reg(s1);
+            const uint32_t asFloat2 = bozo::ps2f::fromInt(f1Value);
+            const uint32_t c16 = 0x41800000u;
+            const uint32_t product = bozo::fmul(ctx, asFloat, c1_2);
+            const uint32_t product2 = bozo::fmul(ctx, asFloat2, c1_2);
+            const uint32_t product3 = bozo::fmul(ctx, f[20], c16);
+            const uint32_t product4 = bozo::fmul(ctx, product, c16);
+            const uint32_t product5 = bozo::fmul(ctx, product2, c16);
+            const uint32_t product6 = bozo::fmul(ctx, f[21], c16);
+            asInt = bozo::ps2f::toInt(product4);
+            f[0] = product6;
+            f[1] = product5;
+            f[3] = asInt;
+            f[4] = product3;
+        }
+        const uint32_t a1Value = asInt;
         f[2] = bozo::ps2f::toInt(f[1]);
         const uint32_t a2Value = f[2];
         f[1] = bozo::ps2f::toInt(f[0]);
@@ -5903,20 +5939,26 @@ carLine3At:
     goto printLastLine;
 msgTeam:
     {
-        f[2] = call.reg(s0);
-        f[2] = bozo::ps2f::fromInt(f[2]);
-        f[3] = call.read<uint32_t>(0x4f9570); // 1.2f
-        f[1] = call.reg(s1);
-        f[1] = bozo::ps2f::fromInt(f[1]);
-        f[0] = 0x41800000u;
-        f[2] = bozo::fmul(ctx, f[2], f[3]);
-        f[1] = bozo::fmul(ctx, f[1], f[3]);
-        f[4] = bozo::fmul(ctx, f[20], f[0]);
-        f[2] = bozo::fmul(ctx, f[2], f[0]);
-        f[1] = bozo::fmul(ctx, f[1], f[0]);
-        f[0] = bozo::fmul(ctx, f[21], f[0]);
-        f[3] = bozo::ps2f::toInt(f[2]);
-        const uint32_t a1Value2 = f[3];
+        {
+            const uint32_t f2Value2 = call.reg(s0);
+            const uint32_t asFloat3 = bozo::ps2f::fromInt(f2Value2);
+            const uint32_t c1_22 = call.read<uint32_t>(0x4f9570); // 1.2f
+            const uint32_t f1Value2 = call.reg(s1);
+            const uint32_t asFloat4 = bozo::ps2f::fromInt(f1Value2);
+            const uint32_t c162 = 0x41800000u;
+            const uint32_t product7 = bozo::fmul(ctx, asFloat3, c1_22);
+            const uint32_t product8 = bozo::fmul(ctx, asFloat4, c1_22);
+            const uint32_t product9 = bozo::fmul(ctx, f[20], c162);
+            const uint32_t product10 = bozo::fmul(ctx, product7, c162);
+            const uint32_t product11 = bozo::fmul(ctx, product8, c162);
+            const uint32_t product12 = bozo::fmul(ctx, f[21], c162);
+            asInt2 = bozo::ps2f::toInt(product10);
+            f[0] = product12;
+            f[1] = product11;
+            f[3] = asInt2;
+            f[4] = product9;
+        }
+        const uint32_t a1Value2 = asInt2;
         f[2] = bozo::ps2f::toInt(f[1]);
         const uint32_t a2Value2 = f[2];
         f[1] = bozo::ps2f::toInt(f[0]);
@@ -5955,20 +5997,26 @@ lastLinePrinted:
     goto restore;
 msgPad2:
     {
-        f[2] = call.reg(s0);
-        f[2] = bozo::ps2f::fromInt(f[2]);
-        f[3] = call.read<uint32_t>(0x4f9574); // 1.6f
-        f[1] = call.reg(s1);
-        f[1] = bozo::ps2f::fromInt(f[1]);
-        f[0] = 0x41800000u;
-        f[2] = bozo::fmul(ctx, f[2], f[3]);
-        f[1] = bozo::fmul(ctx, f[1], f[3]);
-        f[4] = bozo::fmul(ctx, f[20], f[0]);
-        f[2] = bozo::fmul(ctx, f[2], f[0]);
-        f[1] = bozo::fmul(ctx, f[1], f[0]);
-        f[0] = bozo::fmul(ctx, f[21], f[0]);
-        f[3] = bozo::ps2f::toInt(f[2]);
-        const uint32_t a1Value3 = f[3];
+        {
+            const uint32_t f2Value3 = call.reg(s0);
+            const uint32_t asFloat5 = bozo::ps2f::fromInt(f2Value3);
+            const uint32_t c1_6 = call.read<uint32_t>(0x4f9574); // 1.6f
+            const uint32_t f1Value3 = call.reg(s1);
+            const uint32_t asFloat6 = bozo::ps2f::fromInt(f1Value3);
+            const uint32_t c163 = 0x41800000u;
+            const uint32_t product13 = bozo::fmul(ctx, asFloat5, c1_6);
+            const uint32_t product14 = bozo::fmul(ctx, asFloat6, c1_6);
+            const uint32_t product15 = bozo::fmul(ctx, f[20], c163);
+            const uint32_t product16 = bozo::fmul(ctx, product13, c163);
+            const uint32_t product17 = bozo::fmul(ctx, product14, c163);
+            const uint32_t product18 = bozo::fmul(ctx, f[21], c163);
+            asInt3 = bozo::ps2f::toInt(product16);
+            f[0] = product18;
+            f[1] = product17;
+            f[3] = asInt3;
+            f[4] = product15;
+        }
+        const uint32_t a1Value3 = asInt3;
         f[2] = bozo::ps2f::toInt(f[1]);
         const uint32_t a2Value3 = f[2];
         f[1] = bozo::ps2f::toInt(f[0]);
@@ -5999,20 +6047,26 @@ pad2Line1Printed:
     goto restore;
 msgNoPad:
     {
-        f[2] = call.reg(s0);
-        f[2] = bozo::ps2f::fromInt(f[2]);
-        f[3] = call.read<uint32_t>(0x4f9578); // 1.6f
-        f[1] = call.reg(s1);
-        f[1] = bozo::ps2f::fromInt(f[1]);
-        f[0] = 0x41800000u;
-        f[2] = bozo::fmul(ctx, f[2], f[3]);
-        f[1] = bozo::fmul(ctx, f[1], f[3]);
-        f[4] = bozo::fmul(ctx, f[20], f[0]);
-        f[2] = bozo::fmul(ctx, f[2], f[0]);
-        f[1] = bozo::fmul(ctx, f[1], f[0]);
-        f[0] = bozo::fmul(ctx, f[21], f[0]);
-        f[3] = bozo::ps2f::toInt(f[2]);
-        const uint32_t a1Value4 = f[3];
+        {
+            const uint32_t f2Value4 = call.reg(s0);
+            const uint32_t asFloat7 = bozo::ps2f::fromInt(f2Value4);
+            const uint32_t c1_62 = call.read<uint32_t>(0x4f9578); // 1.6f
+            const uint32_t f1Value4 = call.reg(s1);
+            const uint32_t asFloat8 = bozo::ps2f::fromInt(f1Value4);
+            const uint32_t c164 = 0x41800000u;
+            const uint32_t product19 = bozo::fmul(ctx, asFloat7, c1_62);
+            const uint32_t product20 = bozo::fmul(ctx, asFloat8, c1_62);
+            const uint32_t product21 = bozo::fmul(ctx, f[20], c164);
+            const uint32_t product22 = bozo::fmul(ctx, product19, c164);
+            const uint32_t product23 = bozo::fmul(ctx, product20, c164);
+            const uint32_t product24 = bozo::fmul(ctx, f[21], c164);
+            asInt4 = bozo::ps2f::toInt(product22);
+            f[0] = product24;
+            f[1] = product23;
+            f[3] = asInt4;
+            f[4] = product21;
+        }
+        const uint32_t a1Value4 = asInt4;
         f[2] = bozo::ps2f::toInt(f[1]);
         const uint32_t a2Value4 = f[2];
         f[1] = bozo::ps2f::toInt(f[0]);
@@ -6043,22 +6097,29 @@ noPadLine1Printed:
     goto restore;
 msgMultitap:
     {
-        f[3] = call.reg(s0);
-        f[3] = bozo::ps2f::fromInt(f[3]);
-        f[4] = call.read<uint32_t>(0x4f957c); // 1.3f
-        f[1] = call.reg(s1);
-        f[1] = bozo::ps2f::fromInt(f[1]);
-        f[5] = call.read<uint32_t>(0x4f9580); // 1.1f
-        f[0] = 0x41800000u;
-        f[3] = bozo::fmul(ctx, f[3], f[4]);
-        f[2] = 0x41400000u;
-        f[1] = bozo::fmul(ctx, f[1], f[5]);
-        f[4] = bozo::fmul(ctx, f[21], f[0]);
-        f[3] = bozo::fmul(ctx, f[3], f[0]);
-        f[1] = bozo::fmul(ctx, f[1], f[0]);
-        f[2] = bozo::fmul(ctx, f[20], f[2]);
-        f[0] = bozo::ps2f::toInt(f[4]);
-        const uint32_t a3Value5 = f[0];
+        {
+            const uint32_t f3Value = call.reg(s0);
+            const uint32_t asFloat9 = bozo::ps2f::fromInt(f3Value);
+            const uint32_t c1_3 = call.read<uint32_t>(0x4f957c); // 1.3f
+            const uint32_t f1Value5 = call.reg(s1);
+            const uint32_t asFloat10 = bozo::ps2f::fromInt(f1Value5);
+            const uint32_t c1_1 = call.read<uint32_t>(0x4f9580); // 1.1f
+            const uint32_t c165 = 0x41800000u;
+            const uint32_t product25 = bozo::fmul(ctx, asFloat9, c1_3);
+            const uint32_t c12 = 0x41400000u;
+            const uint32_t product26 = bozo::fmul(ctx, asFloat10, c1_1);
+            const uint32_t product27 = bozo::fmul(ctx, f[21], c165);
+            const uint32_t product28 = bozo::fmul(ctx, product25, c165);
+            const uint32_t product29 = bozo::fmul(ctx, product26, c165);
+            const uint32_t product30 = bozo::fmul(ctx, f[20], c12);
+            asInt5 = bozo::ps2f::toInt(product27);
+            f[1] = product29;
+            f[2] = product30;
+            f[3] = product28;
+            f[4] = product27;
+            f[5] = c1_1;
+        }
+        const uint32_t a3Value5 = asInt5;
         f[0] = bozo::ps2f::toInt(f[3]);
         const uint32_t a1Value5 = f[0];
         f[0] = bozo::ps2f::toInt(f[1]);
@@ -6100,20 +6161,26 @@ multitapLine2Printed:
     goto restore;
 msgP1Unplugged:
     {
-        f[2] = call.reg(s0);
-        f[2] = bozo::ps2f::fromInt(f[2]);
-        f[3] = call.read<uint32_t>(0x4f9584); // 1.6f
-        f[1] = call.reg(s1);
-        f[1] = bozo::ps2f::fromInt(f[1]);
-        f[0] = 0x41800000u;
-        f[2] = bozo::fmul(ctx, f[2], f[3]);
-        f[1] = bozo::fmul(ctx, f[1], f[3]);
-        f[4] = bozo::fmul(ctx, f[20], f[0]);
-        f[2] = bozo::fmul(ctx, f[2], f[0]);
-        f[1] = bozo::fmul(ctx, f[1], f[0]);
-        f[0] = bozo::fmul(ctx, f[21], f[0]);
-        f[3] = bozo::ps2f::toInt(f[2]);
-        const uint32_t a1Value6 = f[3];
+        {
+            const uint32_t f2Value5 = call.reg(s0);
+            const uint32_t asFloat11 = bozo::ps2f::fromInt(f2Value5);
+            const uint32_t c1_63 = call.read<uint32_t>(0x4f9584); // 1.6f
+            const uint32_t f1Value6 = call.reg(s1);
+            const uint32_t asFloat12 = bozo::ps2f::fromInt(f1Value6);
+            const uint32_t c166 = 0x41800000u;
+            const uint32_t product31 = bozo::fmul(ctx, asFloat11, c1_63);
+            const uint32_t product32 = bozo::fmul(ctx, asFloat12, c1_63);
+            const uint32_t product33 = bozo::fmul(ctx, f[20], c166);
+            const uint32_t product34 = bozo::fmul(ctx, product31, c166);
+            const uint32_t product35 = bozo::fmul(ctx, product32, c166);
+            const uint32_t product36 = bozo::fmul(ctx, f[21], c166);
+            asInt6 = bozo::ps2f::toInt(product34);
+            f[0] = product36;
+            f[1] = product35;
+            f[3] = asInt6;
+            f[4] = product33;
+        }
+        const uint32_t a1Value6 = asInt6;
         f[2] = bozo::ps2f::toInt(f[1]);
         const uint32_t a2Value6 = f[2];
         f[1] = bozo::ps2f::toInt(f[0]);
@@ -6144,20 +6211,26 @@ p1UnpluggedLine1Printed:
     goto restore;
 msgP2Unplugged:
     {
-        f[2] = call.reg(s0);
-        f[2] = bozo::ps2f::fromInt(f[2]);
-        f[3] = call.read<uint32_t>(0x4f9588); // 1.6f
-        f[1] = call.reg(s1);
-        f[1] = bozo::ps2f::fromInt(f[1]);
-        f[0] = 0x41800000u;
-        f[2] = bozo::fmul(ctx, f[2], f[3]);
-        f[1] = bozo::fmul(ctx, f[1], f[3]);
-        f[4] = bozo::fmul(ctx, f[20], f[0]);
-        f[2] = bozo::fmul(ctx, f[2], f[0]);
-        f[1] = bozo::fmul(ctx, f[1], f[0]);
-        f[0] = bozo::fmul(ctx, f[21], f[0]);
-        f[3] = bozo::ps2f::toInt(f[2]);
-        const uint32_t a1Value7 = f[3];
+        {
+            const uint32_t f2Value6 = call.reg(s0);
+            const uint32_t asFloat13 = bozo::ps2f::fromInt(f2Value6);
+            const uint32_t c1_64 = call.read<uint32_t>(0x4f9588); // 1.6f
+            const uint32_t f1Value7 = call.reg(s1);
+            const uint32_t asFloat14 = bozo::ps2f::fromInt(f1Value7);
+            const uint32_t c167 = 0x41800000u;
+            const uint32_t product37 = bozo::fmul(ctx, asFloat13, c1_64);
+            const uint32_t product38 = bozo::fmul(ctx, asFloat14, c1_64);
+            const uint32_t product39 = bozo::fmul(ctx, f[20], c167);
+            const uint32_t product40 = bozo::fmul(ctx, product37, c167);
+            const uint32_t product41 = bozo::fmul(ctx, product38, c167);
+            const uint32_t product42 = bozo::fmul(ctx, f[21], c167);
+            asInt7 = bozo::ps2f::toInt(product40);
+            f[0] = product42;
+            f[1] = product41;
+            f[3] = asInt7;
+            f[4] = product39;
+        }
+        const uint32_t a1Value7 = asInt7;
         f[2] = bozo::ps2f::toInt(f[1]);
         const uint32_t a2Value7 = f[2];
         f[1] = bozo::ps2f::toInt(f[0]);
@@ -6188,20 +6261,26 @@ p2UnpluggedLine1Printed:
     goto restore;
 msgP3Unplugged:
     {
-        f[2] = call.reg(s0);
-        f[2] = bozo::ps2f::fromInt(f[2]);
-        f[3] = call.read<uint32_t>(0x4f958c); // 1.6f
-        f[1] = call.reg(s1);
-        f[1] = bozo::ps2f::fromInt(f[1]);
-        f[0] = 0x41800000u;
-        f[2] = bozo::fmul(ctx, f[2], f[3]);
-        f[1] = bozo::fmul(ctx, f[1], f[3]);
-        f[4] = bozo::fmul(ctx, f[20], f[0]);
-        f[2] = bozo::fmul(ctx, f[2], f[0]);
-        f[1] = bozo::fmul(ctx, f[1], f[0]);
-        f[0] = bozo::fmul(ctx, f[21], f[0]);
-        f[3] = bozo::ps2f::toInt(f[2]);
-        const uint32_t a1Value8 = f[3];
+        {
+            const uint32_t f2Value7 = call.reg(s0);
+            const uint32_t asFloat15 = bozo::ps2f::fromInt(f2Value7);
+            const uint32_t c1_65 = call.read<uint32_t>(0x4f958c); // 1.6f
+            const uint32_t f1Value8 = call.reg(s1);
+            const uint32_t asFloat16 = bozo::ps2f::fromInt(f1Value8);
+            const uint32_t c168 = 0x41800000u;
+            const uint32_t product43 = bozo::fmul(ctx, asFloat15, c1_65);
+            const uint32_t product44 = bozo::fmul(ctx, asFloat16, c1_65);
+            const uint32_t product45 = bozo::fmul(ctx, f[20], c168);
+            const uint32_t product46 = bozo::fmul(ctx, product43, c168);
+            const uint32_t product47 = bozo::fmul(ctx, product44, c168);
+            const uint32_t product48 = bozo::fmul(ctx, f[21], c168);
+            asInt8 = bozo::ps2f::toInt(product46);
+            f[0] = product48;
+            f[1] = product47;
+            f[3] = asInt8;
+            f[4] = product45;
+        }
+        const uint32_t a1Value8 = asInt8;
         f[2] = bozo::ps2f::toInt(f[1]);
         const uint32_t a2Value8 = f[2];
         f[1] = bozo::ps2f::toInt(f[0]);
@@ -6232,20 +6311,26 @@ p3UnpluggedLine1Printed:
     goto restore;
 msgP4Unplugged:
     {
-        f[2] = call.reg(s0);
-        f[2] = bozo::ps2f::fromInt(f[2]);
-        f[3] = call.read<uint32_t>(0x4f9590); // 1.6f
-        f[1] = call.reg(s1);
-        f[1] = bozo::ps2f::fromInt(f[1]);
-        f[0] = 0x41800000u;
-        f[2] = bozo::fmul(ctx, f[2], f[3]);
-        f[1] = bozo::fmul(ctx, f[1], f[3]);
-        f[4] = bozo::fmul(ctx, f[20], f[0]);
-        f[2] = bozo::fmul(ctx, f[2], f[0]);
-        f[1] = bozo::fmul(ctx, f[1], f[0]);
-        f[0] = bozo::fmul(ctx, f[21], f[0]);
-        f[3] = bozo::ps2f::toInt(f[2]);
-        const uint32_t a1Value9 = f[3];
+        {
+            const uint32_t f2Value8 = call.reg(s0);
+            const uint32_t asFloat17 = bozo::ps2f::fromInt(f2Value8);
+            const uint32_t c1_66 = call.read<uint32_t>(0x4f9590); // 1.6f
+            const uint32_t f1Value9 = call.reg(s1);
+            const uint32_t asFloat18 = bozo::ps2f::fromInt(f1Value9);
+            const uint32_t c169 = 0x41800000u;
+            const uint32_t product49 = bozo::fmul(ctx, asFloat17, c1_66);
+            const uint32_t product50 = bozo::fmul(ctx, asFloat18, c1_66);
+            const uint32_t product51 = bozo::fmul(ctx, f[20], c169);
+            const uint32_t product52 = bozo::fmul(ctx, product49, c169);
+            const uint32_t product53 = bozo::fmul(ctx, product50, c169);
+            const uint32_t product54 = bozo::fmul(ctx, f[21], c169);
+            asInt9 = bozo::ps2f::toInt(product52);
+            f[0] = product54;
+            f[1] = product53;
+            f[3] = asInt9;
+            f[4] = product51;
+        }
+        const uint32_t a1Value9 = asInt9;
         f[2] = bozo::ps2f::toInt(f[1]);
         const uint32_t a2Value9 = f[2];
         f[1] = bozo::ps2f::toInt(f[0]);
@@ -6276,20 +6361,26 @@ p4UnpluggedLine1Printed:
     goto restore;
 msgPressAny:
     {
-        f[2] = call.reg(s0);
-        f[2] = bozo::ps2f::fromInt(f[2]);
-        f[3] = call.read<uint32_t>(0x4f9594); // 1.6f
-        f[1] = call.reg(s1);
-        f[1] = bozo::ps2f::fromInt(f[1]);
-        f[0] = 0x41800000u;
-        f[2] = bozo::fmul(ctx, f[2], f[3]);
-        f[1] = bozo::fmul(ctx, f[1], f[3]);
-        f[4] = bozo::fmul(ctx, f[20], f[0]);
-        f[2] = bozo::fmul(ctx, f[2], f[0]);
-        f[1] = bozo::fmul(ctx, f[1], f[0]);
-        f[0] = bozo::fmul(ctx, f[21], f[0]);
-        f[3] = bozo::ps2f::toInt(f[2]);
-        const uint32_t a1Value10 = f[3];
+        {
+            const uint32_t f2Value9 = call.reg(s0);
+            const uint32_t asFloat19 = bozo::ps2f::fromInt(f2Value9);
+            const uint32_t c1_67 = call.read<uint32_t>(0x4f9594); // 1.6f
+            const uint32_t f1Value10 = call.reg(s1);
+            const uint32_t asFloat20 = bozo::ps2f::fromInt(f1Value10);
+            const uint32_t c1610 = 0x41800000u;
+            const uint32_t product55 = bozo::fmul(ctx, asFloat19, c1_67);
+            const uint32_t product56 = bozo::fmul(ctx, asFloat20, c1_67);
+            const uint32_t product57 = bozo::fmul(ctx, f[20], c1610);
+            const uint32_t product58 = bozo::fmul(ctx, product55, c1610);
+            const uint32_t product59 = bozo::fmul(ctx, product56, c1610);
+            const uint32_t product60 = bozo::fmul(ctx, f[21], c1610);
+            asInt10 = bozo::ps2f::toInt(product58);
+            f[0] = product60;
+            f[1] = product59;
+            f[3] = asInt10;
+            f[4] = product57;
+        }
+        const uint32_t a1Value10 = asInt10;
         f[2] = bozo::ps2f::toInt(f[1]);
         const uint32_t a2Value10 = f[2];
         f[1] = bozo::ps2f::toInt(f[0]);
@@ -6320,20 +6411,26 @@ pressAnyLine1Printed:
     goto restore;
 msgSuburbs:
     {
-        f[2] = call.reg(s0);
-        f[2] = bozo::ps2f::fromInt(f[2]);
-        f[3] = call.read<uint32_t>(0x4f9598); // 1.6f
-        f[1] = call.reg(s1);
-        f[1] = bozo::ps2f::fromInt(f[1]);
-        f[0] = 0x41800000u;
-        f[2] = bozo::fmul(ctx, f[2], f[3]);
-        f[1] = bozo::fmul(ctx, f[1], f[3]);
-        f[4] = bozo::fmul(ctx, f[20], f[0]);
-        f[2] = bozo::fmul(ctx, f[2], f[0]);
-        f[1] = bozo::fmul(ctx, f[1], f[0]);
-        f[0] = bozo::fmul(ctx, f[21], f[0]);
-        f[3] = bozo::ps2f::toInt(f[2]);
-        const uint32_t a1Value11 = f[3];
+        {
+            const uint32_t f2Value10 = call.reg(s0);
+            const uint32_t asFloat21 = bozo::ps2f::fromInt(f2Value10);
+            const uint32_t c1_68 = call.read<uint32_t>(0x4f9598); // 1.6f
+            const uint32_t f1Value11 = call.reg(s1);
+            const uint32_t asFloat22 = bozo::ps2f::fromInt(f1Value11);
+            const uint32_t c1611 = 0x41800000u;
+            const uint32_t product61 = bozo::fmul(ctx, asFloat21, c1_68);
+            const uint32_t product62 = bozo::fmul(ctx, asFloat22, c1_68);
+            const uint32_t product63 = bozo::fmul(ctx, f[20], c1611);
+            const uint32_t product64 = bozo::fmul(ctx, product61, c1611);
+            const uint32_t product65 = bozo::fmul(ctx, product62, c1611);
+            const uint32_t product66 = bozo::fmul(ctx, f[21], c1611);
+            asInt11 = bozo::ps2f::toInt(product64);
+            f[0] = product66;
+            f[1] = product65;
+            f[3] = asInt11;
+            f[4] = product63;
+        }
+        const uint32_t a1Value11 = asInt11;
         f[2] = bozo::ps2f::toInt(f[1]);
         const uint32_t a2Value11 = f[2];
         f[1] = bozo::ps2f::toInt(f[0]);
@@ -6375,20 +6472,26 @@ suburbsLine2Printed:
     goto restore;
 msgSnowyKills:
     {
-        f[2] = call.reg(s0);
-        f[2] = bozo::ps2f::fromInt(f[2]);
-        f[3] = call.read<uint32_t>(0x4f959c); // 1.6f
-        f[1] = call.reg(s1);
-        f[1] = bozo::ps2f::fromInt(f[1]);
-        f[0] = 0x41800000u;
-        f[2] = bozo::fmul(ctx, f[2], f[3]);
-        f[1] = bozo::fmul(ctx, f[1], f[3]);
-        f[4] = bozo::fmul(ctx, f[20], f[0]);
-        f[2] = bozo::fmul(ctx, f[2], f[0]);
-        f[1] = bozo::fmul(ctx, f[1], f[0]);
-        f[0] = bozo::fmul(ctx, f[21], f[0]);
-        f[3] = bozo::ps2f::toInt(f[2]);
-        const uint32_t a1Value12 = f[3];
+        {
+            const uint32_t f2Value11 = call.reg(s0);
+            const uint32_t asFloat23 = bozo::ps2f::fromInt(f2Value11);
+            const uint32_t c1_69 = call.read<uint32_t>(0x4f959c); // 1.6f
+            const uint32_t f1Value12 = call.reg(s1);
+            const uint32_t asFloat24 = bozo::ps2f::fromInt(f1Value12);
+            const uint32_t c1612 = 0x41800000u;
+            const uint32_t product67 = bozo::fmul(ctx, asFloat23, c1_69);
+            const uint32_t product68 = bozo::fmul(ctx, asFloat24, c1_69);
+            const uint32_t product69 = bozo::fmul(ctx, f[20], c1612);
+            const uint32_t product70 = bozo::fmul(ctx, product67, c1612);
+            const uint32_t product71 = bozo::fmul(ctx, product68, c1612);
+            const uint32_t product72 = bozo::fmul(ctx, f[21], c1612);
+            asInt12 = bozo::ps2f::toInt(product70);
+            f[0] = product72;
+            f[1] = product71;
+            f[3] = asInt12;
+            f[4] = product69;
+        }
+        const uint32_t a1Value12 = asInt12;
         f[2] = bozo::ps2f::toInt(f[1]);
         const uint32_t a2Value12 = f[2];
         f[1] = bozo::ps2f::toInt(f[0]);
@@ -6430,20 +6533,26 @@ snowyKillsLine2Printed:
     goto restore;
 msgWarhawk:
     {
-        f[2] = call.reg(s0);
-        f[2] = bozo::ps2f::fromInt(f[2]);
-        f[3] = call.read<uint32_t>(0x4f95a0); // 1.6f
-        f[1] = call.reg(s1);
-        f[1] = bozo::ps2f::fromInt(f[1]);
-        f[0] = 0x41800000u;
-        f[2] = bozo::fmul(ctx, f[2], f[3]);
-        f[1] = bozo::fmul(ctx, f[1], f[3]);
-        f[4] = bozo::fmul(ctx, f[20], f[0]);
-        f[2] = bozo::fmul(ctx, f[2], f[0]);
-        f[1] = bozo::fmul(ctx, f[1], f[0]);
-        f[0] = bozo::fmul(ctx, f[21], f[0]);
-        f[3] = bozo::ps2f::toInt(f[2]);
-        const uint32_t a1Value13 = f[3];
+        {
+            const uint32_t f2Value12 = call.reg(s0);
+            const uint32_t asFloat25 = bozo::ps2f::fromInt(f2Value12);
+            const uint32_t c1_610 = call.read<uint32_t>(0x4f95a0); // 1.6f
+            const uint32_t f1Value13 = call.reg(s1);
+            const uint32_t asFloat26 = bozo::ps2f::fromInt(f1Value13);
+            const uint32_t c1613 = 0x41800000u;
+            const uint32_t product73 = bozo::fmul(ctx, asFloat25, c1_610);
+            const uint32_t product74 = bozo::fmul(ctx, asFloat26, c1_610);
+            const uint32_t product75 = bozo::fmul(ctx, f[20], c1613);
+            const uint32_t product76 = bozo::fmul(ctx, product73, c1613);
+            const uint32_t product77 = bozo::fmul(ctx, product74, c1613);
+            const uint32_t product78 = bozo::fmul(ctx, f[21], c1613);
+            asInt13 = bozo::ps2f::toInt(product76);
+            f[0] = product78;
+            f[1] = product77;
+            f[3] = asInt13;
+            f[4] = product75;
+        }
+        const uint32_t a1Value13 = asInt13;
         f[2] = bozo::ps2f::toInt(f[1]);
         const uint32_t a2Value13 = f[2];
         f[1] = bozo::ps2f::toInt(f[0]);
@@ -6485,20 +6594,26 @@ warhawkLine2Printed:
     goto restore;
 msgHighwayLoop:
     {
-        f[2] = call.reg(s0);
-        f[2] = bozo::ps2f::fromInt(f[2]);
-        f[3] = call.read<uint32_t>(0x4f95a4); // 1.6f
-        f[1] = call.reg(s1);
-        f[1] = bozo::ps2f::fromInt(f[1]);
-        f[0] = 0x41800000u;
-        f[2] = bozo::fmul(ctx, f[2], f[3]);
-        f[1] = bozo::fmul(ctx, f[1], f[3]);
-        f[4] = bozo::fmul(ctx, f[20], f[0]);
-        f[2] = bozo::fmul(ctx, f[2], f[0]);
-        f[1] = bozo::fmul(ctx, f[1], f[0]);
-        f[0] = bozo::fmul(ctx, f[21], f[0]);
-        f[3] = bozo::ps2f::toInt(f[2]);
-        const uint32_t a1Value14 = f[3];
+        {
+            const uint32_t f2Value13 = call.reg(s0);
+            const uint32_t asFloat27 = bozo::ps2f::fromInt(f2Value13);
+            const uint32_t c1_611 = call.read<uint32_t>(0x4f95a4); // 1.6f
+            const uint32_t f1Value14 = call.reg(s1);
+            const uint32_t asFloat28 = bozo::ps2f::fromInt(f1Value14);
+            const uint32_t c1614 = 0x41800000u;
+            const uint32_t product79 = bozo::fmul(ctx, asFloat27, c1_611);
+            const uint32_t product80 = bozo::fmul(ctx, asFloat28, c1_611);
+            const uint32_t product81 = bozo::fmul(ctx, f[20], c1614);
+            const uint32_t product82 = bozo::fmul(ctx, product79, c1614);
+            const uint32_t product83 = bozo::fmul(ctx, product80, c1614);
+            const uint32_t product84 = bozo::fmul(ctx, f[21], c1614);
+            asInt14 = bozo::ps2f::toInt(product82);
+            f[0] = product84;
+            f[1] = product83;
+            f[3] = asInt14;
+            f[4] = product81;
+        }
+        const uint32_t a1Value14 = asInt14;
         f[2] = bozo::ps2f::toInt(f[1]);
         const uint32_t a2Value14 = f[2];
         f[1] = bozo::ps2f::toInt(f[0]);
@@ -6540,20 +6655,26 @@ highwayLoopLine2Printed:
     goto restore;
 msgSnowyRoads:
     {
-        f[2] = call.reg(s0);
-        f[2] = bozo::ps2f::fromInt(f[2]);
-        f[3] = call.read<uint32_t>(0x4f95a8); // 1.6f
-        f[1] = call.reg(s1);
-        f[1] = bozo::ps2f::fromInt(f[1]);
-        f[0] = 0x41800000u;
-        f[2] = bozo::fmul(ctx, f[2], f[3]);
-        f[1] = bozo::fmul(ctx, f[1], f[3]);
-        f[4] = bozo::fmul(ctx, f[20], f[0]);
-        f[2] = bozo::fmul(ctx, f[2], f[0]);
-        f[1] = bozo::fmul(ctx, f[1], f[0]);
-        f[0] = bozo::fmul(ctx, f[21], f[0]);
-        f[3] = bozo::ps2f::toInt(f[2]);
-        const uint32_t a1Value15 = f[3];
+        {
+            const uint32_t f2Value14 = call.reg(s0);
+            const uint32_t asFloat29 = bozo::ps2f::fromInt(f2Value14);
+            const uint32_t c1_612 = call.read<uint32_t>(0x4f95a8); // 1.6f
+            const uint32_t f1Value15 = call.reg(s1);
+            const uint32_t asFloat30 = bozo::ps2f::fromInt(f1Value15);
+            const uint32_t c1615 = 0x41800000u;
+            const uint32_t product85 = bozo::fmul(ctx, asFloat29, c1_612);
+            const uint32_t product86 = bozo::fmul(ctx, asFloat30, c1_612);
+            const uint32_t product87 = bozo::fmul(ctx, f[20], c1615);
+            const uint32_t product88 = bozo::fmul(ctx, product85, c1615);
+            const uint32_t product89 = bozo::fmul(ctx, product86, c1615);
+            const uint32_t product90 = bozo::fmul(ctx, f[21], c1615);
+            asInt15 = bozo::ps2f::toInt(product88);
+            f[0] = product90;
+            f[1] = product89;
+            f[3] = asInt15;
+            f[4] = product87;
+        }
+        const uint32_t a1Value15 = asInt15;
         f[2] = bozo::ps2f::toInt(f[1]);
         const uint32_t a2Value15 = f[2];
         f[1] = bozo::ps2f::toInt(f[0]);
@@ -6595,20 +6716,26 @@ snowyRoadsLine2Printed:
     goto restore;
 msgSkyscrapers:
     {
-        f[2] = call.reg(s0);
-        f[2] = bozo::ps2f::fromInt(f[2]);
-        f[3] = call.read<uint32_t>(0x4f95ac); // 1.6f
-        f[1] = call.reg(s1);
-        f[1] = bozo::ps2f::fromInt(f[1]);
-        f[0] = 0x41800000u;
-        f[2] = bozo::fmul(ctx, f[2], f[3]);
-        f[1] = bozo::fmul(ctx, f[1], f[3]);
-        f[4] = bozo::fmul(ctx, f[20], f[0]);
-        f[2] = bozo::fmul(ctx, f[2], f[0]);
-        f[1] = bozo::fmul(ctx, f[1], f[0]);
-        f[0] = bozo::fmul(ctx, f[21], f[0]);
-        f[3] = bozo::ps2f::toInt(f[2]);
-        const uint32_t a1Value16 = f[3];
+        {
+            const uint32_t f2Value15 = call.reg(s0);
+            const uint32_t asFloat31 = bozo::ps2f::fromInt(f2Value15);
+            const uint32_t c1_613 = call.read<uint32_t>(0x4f95ac); // 1.6f
+            const uint32_t f1Value16 = call.reg(s1);
+            const uint32_t asFloat32 = bozo::ps2f::fromInt(f1Value16);
+            const uint32_t c1616 = 0x41800000u;
+            const uint32_t product91 = bozo::fmul(ctx, asFloat31, c1_613);
+            const uint32_t product92 = bozo::fmul(ctx, asFloat32, c1_613);
+            const uint32_t product93 = bozo::fmul(ctx, f[20], c1616);
+            const uint32_t product94 = bozo::fmul(ctx, product91, c1616);
+            const uint32_t product95 = bozo::fmul(ctx, product92, c1616);
+            const uint32_t product96 = bozo::fmul(ctx, f[21], c1616);
+            asInt16 = bozo::ps2f::toInt(product94);
+            f[0] = product96;
+            f[1] = product95;
+            f[3] = asInt16;
+            f[4] = product93;
+        }
+        const uint32_t a1Value16 = asInt16;
         f[2] = bozo::ps2f::toInt(f[1]);
         const uint32_t a2Value16 = f[2];
         f[1] = bozo::ps2f::toInt(f[0]);
@@ -6650,20 +6777,26 @@ skyscrapersLine2Printed:
     goto restore;
 msgDowntown:
     {
-        f[2] = call.reg(s0);
-        f[2] = bozo::ps2f::fromInt(f[2]);
-        f[3] = call.read<uint32_t>(0x4f95b0); // 1.6f
-        f[1] = call.reg(s1);
-        f[1] = bozo::ps2f::fromInt(f[1]);
-        f[0] = 0x41800000u;
-        f[2] = bozo::fmul(ctx, f[2], f[3]);
-        f[1] = bozo::fmul(ctx, f[1], f[3]);
-        f[4] = bozo::fmul(ctx, f[20], f[0]);
-        f[2] = bozo::fmul(ctx, f[2], f[0]);
-        f[1] = bozo::fmul(ctx, f[1], f[0]);
-        f[0] = bozo::fmul(ctx, f[21], f[0]);
-        f[3] = bozo::ps2f::toInt(f[2]);
-        const uint32_t a1Value17 = f[3];
+        {
+            const uint32_t f2Value16 = call.reg(s0);
+            const uint32_t asFloat33 = bozo::ps2f::fromInt(f2Value16);
+            const uint32_t c1_614 = call.read<uint32_t>(0x4f95b0); // 1.6f
+            const uint32_t f1Value17 = call.reg(s1);
+            const uint32_t asFloat34 = bozo::ps2f::fromInt(f1Value17);
+            const uint32_t c1617 = 0x41800000u;
+            const uint32_t product97 = bozo::fmul(ctx, asFloat33, c1_614);
+            const uint32_t product98 = bozo::fmul(ctx, asFloat34, c1_614);
+            const uint32_t product99 = bozo::fmul(ctx, f[20], c1617);
+            const uint32_t product100 = bozo::fmul(ctx, product97, c1617);
+            const uint32_t product101 = bozo::fmul(ctx, product98, c1617);
+            const uint32_t product102 = bozo::fmul(ctx, f[21], c1617);
+            asInt17 = bozo::ps2f::toInt(product100);
+            f[0] = product102;
+            f[1] = product101;
+            f[3] = asInt17;
+            f[4] = product99;
+        }
+        const uint32_t a1Value17 = asInt17;
         f[2] = bozo::ps2f::toInt(f[1]);
         const uint32_t a2Value17 = f[2];
         f[1] = bozo::ps2f::toInt(f[0]);
@@ -6705,20 +6838,26 @@ downtownLine2Printed:
     goto restore;
 msgJunkyard:
     {
-        f[2] = call.reg(s0);
-        f[2] = bozo::ps2f::fromInt(f[2]);
-        f[3] = call.read<uint32_t>(0x4f95b4); // 1.6f
-        f[1] = call.reg(s1);
-        f[1] = bozo::ps2f::fromInt(f[1]);
-        f[0] = 0x41800000u;
-        f[2] = bozo::fmul(ctx, f[2], f[3]);
-        f[1] = bozo::fmul(ctx, f[1], f[3]);
-        f[4] = bozo::fmul(ctx, f[20], f[0]);
-        f[2] = bozo::fmul(ctx, f[2], f[0]);
-        f[1] = bozo::fmul(ctx, f[1], f[0]);
-        f[0] = bozo::fmul(ctx, f[21], f[0]);
-        f[3] = bozo::ps2f::toInt(f[2]);
-        const uint32_t a1Value18 = f[3];
+        {
+            const uint32_t f2Value17 = call.reg(s0);
+            const uint32_t asFloat35 = bozo::ps2f::fromInt(f2Value17);
+            const uint32_t c1_615 = call.read<uint32_t>(0x4f95b4); // 1.6f
+            const uint32_t f1Value18 = call.reg(s1);
+            const uint32_t asFloat36 = bozo::ps2f::fromInt(f1Value18);
+            const uint32_t c1618 = 0x41800000u;
+            const uint32_t product103 = bozo::fmul(ctx, asFloat35, c1_615);
+            const uint32_t product104 = bozo::fmul(ctx, asFloat36, c1_615);
+            const uint32_t product105 = bozo::fmul(ctx, f[20], c1618);
+            const uint32_t product106 = bozo::fmul(ctx, product103, c1618);
+            const uint32_t product107 = bozo::fmul(ctx, product104, c1618);
+            const uint32_t product108 = bozo::fmul(ctx, f[21], c1618);
+            asInt18 = bozo::ps2f::toInt(product106);
+            f[0] = product108;
+            f[1] = product107;
+            f[3] = asInt18;
+            f[4] = product105;
+        }
+        const uint32_t a1Value18 = asInt18;
         f[2] = bozo::ps2f::toInt(f[1]);
         const uint32_t a2Value18 = f[2];
         f[1] = bozo::ps2f::toInt(f[0]);
@@ -6760,20 +6899,26 @@ junkyardLine2Printed:
     goto restore;
 msgJunkyardKills:
     {
-        f[2] = call.reg(s0);
-        f[2] = bozo::ps2f::fromInt(f[2]);
-        f[3] = call.read<uint32_t>(0x4f95b8); // 1.6f
-        f[1] = call.reg(s1);
-        f[1] = bozo::ps2f::fromInt(f[1]);
-        f[0] = 0x41800000u;
-        f[2] = bozo::fmul(ctx, f[2], f[3]);
-        f[1] = bozo::fmul(ctx, f[1], f[3]);
-        f[4] = bozo::fmul(ctx, f[20], f[0]);
-        f[2] = bozo::fmul(ctx, f[2], f[0]);
-        f[1] = bozo::fmul(ctx, f[1], f[0]);
-        f[0] = bozo::fmul(ctx, f[21], f[0]);
-        f[3] = bozo::ps2f::toInt(f[2]);
-        const uint32_t a1Value19 = f[3];
+        {
+            const uint32_t f2Value18 = call.reg(s0);
+            const uint32_t asFloat37 = bozo::ps2f::fromInt(f2Value18);
+            const uint32_t c1_616 = call.read<uint32_t>(0x4f95b8); // 1.6f
+            const uint32_t f1Value19 = call.reg(s1);
+            const uint32_t asFloat38 = bozo::ps2f::fromInt(f1Value19);
+            const uint32_t c1619 = 0x41800000u;
+            const uint32_t product109 = bozo::fmul(ctx, asFloat37, c1_616);
+            const uint32_t product110 = bozo::fmul(ctx, asFloat38, c1_616);
+            const uint32_t product111 = bozo::fmul(ctx, f[20], c1619);
+            const uint32_t product112 = bozo::fmul(ctx, product109, c1619);
+            const uint32_t product113 = bozo::fmul(ctx, product110, c1619);
+            const uint32_t product114 = bozo::fmul(ctx, f[21], c1619);
+            asInt19 = bozo::ps2f::toInt(product112);
+            f[0] = product114;
+            f[1] = product113;
+            f[3] = asInt19;
+            f[4] = product111;
+        }
+        const uint32_t a1Value19 = asInt19;
         f[2] = bozo::ps2f::toInt(f[1]);
         const uint32_t a2Value19 = f[2];
         f[1] = bozo::ps2f::toInt(f[0]);
@@ -6815,20 +6960,26 @@ junkyardKillsLine2Printed:
     goto restore;
 msgDriveInKills:
     {
-        f[2] = call.reg(s0);
-        f[2] = bozo::ps2f::fromInt(f[2]);
-        f[3] = call.read<uint32_t>(0x4f95bc); // 1.6f
-        f[1] = call.reg(s1);
-        f[1] = bozo::ps2f::fromInt(f[1]);
-        f[0] = 0x41800000u;
-        f[2] = bozo::fmul(ctx, f[2], f[3]);
-        f[1] = bozo::fmul(ctx, f[1], f[3]);
-        f[4] = bozo::fmul(ctx, f[20], f[0]);
-        f[2] = bozo::fmul(ctx, f[2], f[0]);
-        f[1] = bozo::fmul(ctx, f[1], f[0]);
-        f[0] = bozo::fmul(ctx, f[21], f[0]);
-        f[3] = bozo::ps2f::toInt(f[2]);
-        const uint32_t a1Value20 = f[3];
+        {
+            const uint32_t f2Value19 = call.reg(s0);
+            const uint32_t asFloat39 = bozo::ps2f::fromInt(f2Value19);
+            const uint32_t c1_617 = call.read<uint32_t>(0x4f95bc); // 1.6f
+            const uint32_t f1Value20 = call.reg(s1);
+            const uint32_t asFloat40 = bozo::ps2f::fromInt(f1Value20);
+            const uint32_t c1620 = 0x41800000u;
+            const uint32_t product115 = bozo::fmul(ctx, asFloat39, c1_617);
+            const uint32_t product116 = bozo::fmul(ctx, asFloat40, c1_617);
+            const uint32_t product117 = bozo::fmul(ctx, f[20], c1620);
+            const uint32_t product118 = bozo::fmul(ctx, product115, c1620);
+            const uint32_t product119 = bozo::fmul(ctx, product116, c1620);
+            const uint32_t product120 = bozo::fmul(ctx, f[21], c1620);
+            asInt20 = bozo::ps2f::toInt(product118);
+            f[0] = product120;
+            f[1] = product119;
+            f[3] = asInt20;
+            f[4] = product117;
+        }
+        const uint32_t a1Value20 = asInt20;
         f[2] = bozo::ps2f::toInt(f[1]);
         const uint32_t a2Value20 = f[2];
         f[1] = bozo::ps2f::toInt(f[0]);
@@ -6870,20 +7021,26 @@ driveInKillsLine2Printed:
     goto restore;
 msgP1Turn:
     {
-        f[2] = call.reg(s0);
-        f[2] = bozo::ps2f::fromInt(f[2]);
-        f[3] = call.read<uint32_t>(0x4f95c0); // 1.6f
-        f[1] = call.reg(s1);
-        f[1] = bozo::ps2f::fromInt(f[1]);
-        f[0] = 0x41800000u;
-        f[2] = bozo::fmul(ctx, f[2], f[3]);
-        f[1] = bozo::fmul(ctx, f[1], f[3]);
-        f[4] = bozo::fmul(ctx, f[20], f[0]);
-        f[2] = bozo::fmul(ctx, f[2], f[0]);
-        f[1] = bozo::fmul(ctx, f[1], f[0]);
-        f[0] = bozo::fmul(ctx, f[21], f[0]);
-        f[3] = bozo::ps2f::toInt(f[2]);
-        const uint32_t a1Value21 = f[3];
+        {
+            const uint32_t f2Value20 = call.reg(s0);
+            const uint32_t asFloat41 = bozo::ps2f::fromInt(f2Value20);
+            const uint32_t c1_618 = call.read<uint32_t>(0x4f95c0); // 1.6f
+            const uint32_t f1Value21 = call.reg(s1);
+            const uint32_t asFloat42 = bozo::ps2f::fromInt(f1Value21);
+            const uint32_t c1621 = 0x41800000u;
+            const uint32_t product121 = bozo::fmul(ctx, asFloat41, c1_618);
+            const uint32_t product122 = bozo::fmul(ctx, asFloat42, c1_618);
+            const uint32_t product123 = bozo::fmul(ctx, f[20], c1621);
+            const uint32_t product124 = bozo::fmul(ctx, product121, c1621);
+            const uint32_t product125 = bozo::fmul(ctx, product122, c1621);
+            const uint32_t product126 = bozo::fmul(ctx, f[21], c1621);
+            asInt21 = bozo::ps2f::toInt(product124);
+            f[0] = product126;
+            f[1] = product125;
+            f[3] = asInt21;
+            f[4] = product123;
+        }
+        const uint32_t a1Value21 = asInt21;
         f[2] = bozo::ps2f::toInt(f[1]);
         const uint32_t a2Value21 = f[2];
         f[1] = bozo::ps2f::toInt(f[0]);
@@ -6914,20 +7071,26 @@ p1TurnLine1Printed:
     goto restore;
 msgP2Turn:
     {
-        f[2] = call.reg(s0);
-        f[2] = bozo::ps2f::fromInt(f[2]);
-        f[3] = call.read<uint32_t>(0x4f95c4); // 1.6f
-        f[1] = call.reg(s1);
-        f[1] = bozo::ps2f::fromInt(f[1]);
-        f[0] = 0x41800000u;
-        f[2] = bozo::fmul(ctx, f[2], f[3]);
-        f[1] = bozo::fmul(ctx, f[1], f[3]);
-        f[4] = bozo::fmul(ctx, f[20], f[0]);
-        f[2] = bozo::fmul(ctx, f[2], f[0]);
-        f[1] = bozo::fmul(ctx, f[1], f[0]);
-        f[0] = bozo::fmul(ctx, f[21], f[0]);
-        f[3] = bozo::ps2f::toInt(f[2]);
-        const uint32_t a1Value22 = f[3];
+        {
+            const uint32_t f2Value21 = call.reg(s0);
+            const uint32_t asFloat43 = bozo::ps2f::fromInt(f2Value21);
+            const uint32_t c1_619 = call.read<uint32_t>(0x4f95c4); // 1.6f
+            const uint32_t f1Value22 = call.reg(s1);
+            const uint32_t asFloat44 = bozo::ps2f::fromInt(f1Value22);
+            const uint32_t c1622 = 0x41800000u;
+            const uint32_t product127 = bozo::fmul(ctx, asFloat43, c1_619);
+            const uint32_t product128 = bozo::fmul(ctx, asFloat44, c1_619);
+            const uint32_t product129 = bozo::fmul(ctx, f[20], c1622);
+            const uint32_t product130 = bozo::fmul(ctx, product127, c1622);
+            const uint32_t product131 = bozo::fmul(ctx, product128, c1622);
+            const uint32_t product132 = bozo::fmul(ctx, f[21], c1622);
+            asInt22 = bozo::ps2f::toInt(product130);
+            f[0] = product132;
+            f[1] = product131;
+            f[3] = asInt22;
+            f[4] = product129;
+        }
+        const uint32_t a1Value22 = asInt22;
         f[2] = bozo::ps2f::toInt(f[1]);
         const uint32_t a2Value22 = f[2];
         f[1] = bozo::ps2f::toInt(f[0]);
@@ -7530,7 +7693,7 @@ elapsed:
 checkInterruption:
     call.leave(at, 0x44160000); // 600.0f
     f[0] = 0x44160000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(0x44160000u, f[1]));
     call.leave(v0, 1);
     if (bozo::fcond(ctx))
     {
@@ -7567,6 +7730,7 @@ TMB_WAITS(0x193ea8);
 // s0 A, s1 B, s2 C.
 TMB_ROUTINE(0x1944b0, "LoadingBarBackground__Fv", calls, none)
 {
+    uint32_t hierCsPool4;
     uint32_t shell;
     uint32_t gameMode;
     uint32_t loadBarScreenCount2;
@@ -8372,8 +8536,8 @@ slide:
         const uint32_t hierCsPool9 = element<&ShellInfo::entries>(call.reg(s0) - 0x180).item[8].cs;
         f[2] = 0x43480000u;
         f[0] = as<HierCsPool>(hierCsPool9)->positionZ;
-        const uint32_t hierCsPool4 = element<&ShellInfo::entries>(call.reg(s1) - 0x120).item[6].cs;
-        f[0] = bozo::fadd(ctx, f[0], f[2]);
+        hierCsPool4 = element<&ShellInfo::entries>(call.reg(s1) - 0x120).item[6].cs;
+        f[0] = bozo::fadd(ctx, f[0], 0x43480000u);
         f[1] = as<HierCsPool>(hierCsPool4)->positionZ;
         call.leave(at, 0x43480000);
         call.leave(v0, hierCsPool4);
@@ -8387,26 +8551,35 @@ slide:
     else
     {
         call.leave(at, 0x41200000); // 10.0f
-        f[0] = 0x41200000u;
-        f[0] = bozo::fadd(ctx, f[1], f[0]);
-        as<HierCsPool>(call.reg(v0))->positionZ = f[0];
-        f[1] = as<HierCsPool>(call.reg(v1))->positionZ;
-        f[1] = bozo::fadd(ctx, f[1], f[2]);
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        {
+            const uint32_t c10 = 0x41200000u;
+            const uint32_t sum = bozo::fadd(ctx, f[1], c10);
+            as<HierCsPool>(hierCsPool4)->positionZ = sum;
+            const uint32_t positionZ4 = as<HierCsPool>(call.reg(v1))->positionZ;
+            const uint32_t sum2 = bozo::fadd(ctx, positionZ4, 0x43480000u);
+            bozo::fcompare(ctx, bozo::ps2f::lt(sum2, sum));
+            f[0] = sum;
+            f[1] = sum2;
+        }
         if (bozo::fcond(ctx))
         {
             // type: v0 HierCsPool
-            as<HierCsPool>(call.reg(v0))->positionZ = f[1];
+            as<HierCsPool>(hierCsPool4)->positionZ = f[1];
         }
         {
-            hierCsPool5 = element<&ShellInfo::entries>(call.reg(s2) - 0x60).item[2].cs;
-            f[0] = 0x41a00000u;
-            f[1] = as<HierCsPool>(hierCsPool5)->positionZ;
-            f[2] = 0x43c80000u;
-            f[1] = bozo::fsub(ctx, f[1], f[0]);
-            as<HierCsPool>(hierCsPool5)->positionZ = f[1];
-            f[0] = as<HierCsPool>(call.reg(v1))->positionZ;
-            f[0] = bozo::fsub(ctx, f[0], f[2]);
+            {
+                hierCsPool5 = element<&ShellInfo::entries>(call.reg(s2) - 0x60).item[2].cs;
+                const uint32_t c20 = 0x41a00000u;
+                const uint32_t positionZ5 = as<HierCsPool>(hierCsPool5)->positionZ;
+                const uint32_t c400 = 0x43c80000u;
+                const uint32_t difference = bozo::fsub(ctx, positionZ5, c20);
+                as<HierCsPool>(hierCsPool5)->positionZ = difference;
+                const uint32_t positionZ6 = as<HierCsPool>(call.reg(v1))->positionZ;
+                const uint32_t difference2 = bozo::fsub(ctx, positionZ6, c400);
+                f[0] = difference2;
+                f[1] = difference;
+                f[2] = c400;
+            }
             call.leave(at, 0x43c80000);
             call.leave(v0, hierCsPool5);
         }
@@ -8423,7 +8596,7 @@ slide:
     {
         f[0] = 0x447a0000u;
         const uint32_t hierCsPool6 = element<&ShellInfo::entries>(call.reg(v1) + 0x1f90).item[1].cs;
-        as<HierCsPool>(hierCsPool6)->positionZ = f[0];
+        as<HierCsPool>(hierCsPool6)->positionZ = 0x447a0000u;
         as<HierCsPool>(hierCsPool6)->positionX = 0;
         call.leave(at, 0x447a0000);
         call.leave(v0, hierCsPool6);
@@ -8491,7 +8664,7 @@ finished:
         f[2] = 0x43480000u;
         f[0] = as<HierCsPool>(hierCsPool7)->positionZ;
         const uint32_t hierCsPool10 = element<&ShellInfo::entries>(call.reg(s1) - 0x120).item[6].cs;
-        f[0] = bozo::fadd(ctx, f[0], f[2]);
+        f[0] = bozo::fadd(ctx, f[0], 0x43480000u);
         f[1] = as<HierCsPool>(hierCsPool10)->positionZ;
         call.leave(at, 0x43480000);
         call.leave(v0, hierCsPool7);
@@ -8505,7 +8678,7 @@ finished:
         f[0] = 0x447a0000u;
         const uint32_t hierCsPool2 = element<&ShellInfo::entries>(call.reg(v1) + 0x1f90).item[1].cs;
         sdata->LoadBarScreenCount = 0;
-        as<HierCsPool>(hierCsPool2)->positionZ = f[0];
+        as<HierCsPool>(hierCsPool2)->positionZ = 0x447a0000u;
         as<HierCsPool>(hierCsPool2)->positionX = 0;
         sdata->fogBackgroundColorIsSlaved = 1u;
         call.leave(at, 0x447a0000);
@@ -8559,6 +8732,7 @@ TMB_WAITS(0x1944b0);
 // s0 0x50, then shellHi's 0x18000; s2 1; t0 / a3 shell.
 TMB_ROUTINE(0x1900f8, "uiTitle_Main__Fv", calls, none)
 {
+    uint32_t v1Value6;
     uint32_t up_btn;
     uint32_t screen6;
     uint32_t shell14;
@@ -8671,7 +8845,7 @@ TMB_ROUTINE(0x1900f8, "uiTitle_Main__Fv", calls, none)
         f[0] = 0x3fc00000u;
         screenFading2 = element<&GameData::screenFading>(0x480000u + 0x6760);
         // screenFading;
-        sdata->ambFadeRate = f[0];
+        sdata->ambFadeRate = 0x3fc00000u;
         sdata->gPlaySFXSample = 0;
         sdata->amb_level = 1u;
         call.leave(at, 0x3fc00000);
@@ -8905,7 +9079,7 @@ notSixDown:
         const uint32_t a0Value11 = call.reg(a2) << 2;
         const uint64_t v1Value4 = call.reg64(v1) | 0x9be4ull;
         const uint32_t v1Value5 = call.reg(a3) + static_cast<uint32_t>(v1Value4);
-        const uint32_t v1Value6 = v1Value5 + a0Value11;
+        v1Value6 = v1Value5 + a0Value11;
         const uint32_t menuChoice3 = element<&ShellInfo::menuChoice>(v1Value6);
         v0Value14 = menuChoice3 + call.reg(s1);
         call.leave(v1, v1Value6);
@@ -8922,7 +9096,7 @@ notSixDown:
             if (!c)
             {
                 call.leave(v0, 5);
-                element<&ShellInfo::menuChoice>(call.reg(v1)) = 5u;
+                element<&ShellInfo::menuChoice>(v1Value6) = 5u;
                 goto showChoice;
             }
         }
@@ -9532,7 +9706,7 @@ povSet:
             const uint32_t hierCsPool = element<&ShellInfo::entries>(call.reg(s0) - 0xc0).item[4].cs;
             // type: hierCsPool HierCsPool
             f[0] = 0x447a0000u;
-            as<HierCsPool>(hierCsPool)->positionZ = f[0];
+            as<HierCsPool>(hierCsPool)->positionZ = 0x447a0000u;
             call.leave(at, 0x447a0000);
         }
     }
@@ -9653,10 +9827,9 @@ milepostShown:
     if (wide(v0Value8) != 0)
     {
         {
-            f[0] = 0x41a00000u;
             hierCsPool3 = element<&ShellInfo::entries>(call.reg(s0) - 0xc0).item[4].cs;
             // type: hierCsPool3 HierCsPool
-            f[0] = bozo::fadd(ctx, f[21], f[0]);
+            f[0] = bozo::fadd(ctx, f[21], 0x41a00000u);
             f[12] = as<HierCsPool>(hierCsPool3)->positionX;
             call.leave(at, 0x41a00000);
             call.leave(v0, hierCsPool3);
@@ -9665,15 +9838,19 @@ milepostShown:
         f[14] = sdata->HDMP_easePercent;
         if (bozo::fcond(ctx))
         {
-            f[0] = bozo::fadd(ctx, f[12], f[20]);
-            as<HierCsPool>(hierCsPool3)->positionX = f[0];
-            f[1] = as<HierCsPool>(hierCsPool2)->positionX;
-            f[1] = bozo::fadd(ctx, f[1], f[20]);
-            as<HierCsPool>(hierCsPool2)->positionX = f[1];
-            f[0] = as<HierCsPool>(hierCsPool3)->positionX;
-            f[0] = bozo::fsub(ctx, f[21], f[0]);
-            f[0] = bozo::fdiv(ctx, f[20], f[0]);
-            sdata->HDMP_easePercent = f[0];
+            {
+                const uint32_t sum = bozo::fadd(ctx, f[12], f[20]);
+                as<HierCsPool>(hierCsPool3)->positionX = sum;
+                const uint32_t positionX = as<HierCsPool>(hierCsPool2)->positionX;
+                const uint32_t sum2 = bozo::fadd(ctx, positionX, f[20]);
+                as<HierCsPool>(hierCsPool2)->positionX = sum2;
+                const uint32_t positionX2 = as<HierCsPool>(hierCsPool3)->positionX;
+                const uint32_t difference = bozo::fsub(ctx, f[21], positionX2);
+                const uint32_t quotient = bozo::fdiv(ctx, f[20], difference);
+                sdata->HDMP_easePercent = quotient;
+                f[0] = quotient;
+                f[1] = sum2;
+            }
             goto blurb;
         }
         f[20] = call.read<uint32_t>(0x4f953c); // 0.01f
@@ -9726,7 +9903,7 @@ blurb:
     {
         call.leave(at, 0x43ab0000); // 342.0f
         f[0] = 0x43ab0000u;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[12]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(0x43ab0000u, f[12]));
         call.leave(a1, sdata->characterNum);
         if (bozo::fcond(ctx))
         {
@@ -9740,9 +9917,12 @@ blurb:
                 f[0] = sdata->blurbX;
                 f[1] = 0x43a00000u;
                 const uint32_t levelLoadCounter4 = sdata->levelLoadCounter;
-                f[0] = bozo::fsub(ctx, f[0], f[1]);
-                f[0] = bozo::fdiv(ctx, f[22], f[0]);
-                sdata->blurb_easePercent = f[0];
+                {
+                    const uint32_t difference2 = bozo::fsub(ctx, f[0], 0x43a00000u);
+                    const uint32_t quotient2 = bozo::fdiv(ctx, f[22], difference2);
+                    sdata->blurb_easePercent = quotient2;
+                    f[0] = quotient2;
+                }
                 call.leave(at, 0x43a00000);
                 call.leave(a3, levelLoadCounter4);
             }
@@ -9785,7 +9965,7 @@ slide:
                 call.leave(at, 0x43480000);
                 call.leave(v0, hierCsPool7);
             }
-            bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[1], 0x43480000u));
             if (!bozo::fcond(ctx))
             {
                 call.leave(s0, as<MenuSwitchRow>(call.reg(s4))->item[8]);
@@ -9794,9 +9974,12 @@ slide:
             {
                 // type: v0 HierCsPool
                 {
-                    f[0] = 0x41200000u;
-                    f[0] = bozo::fadd(ctx, f[1], f[0]);
-                    as<HierCsPool>(hierCsPool7)->positionZ = f[0];
+                    {
+                        const uint32_t c10 = 0x41200000u;
+                        const uint32_t sum3 = bozo::fadd(ctx, f[1], c10);
+                        as<HierCsPool>(hierCsPool7)->positionZ = sum3;
+                        f[0] = sum3;
+                    }
                     const uint32_t item = as<MenuSwitchRow>(call.reg(s4))->item[8];
                     call.leave(s0, item);
                 }
@@ -9805,13 +9988,16 @@ slide:
             call.leave(at, 0xc3c80000); // -400.0f
             f[0] = 0xc3c80000u;
             f[1] = as<HierCsPool>(call.reg(s0))->positionZ;
-            bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+            bozo::fcompare(ctx, bozo::ps2f::lt(0xc3c80000u, f[1]));
             call.leave(a2, sdata->shell);
             if (bozo::fcond(ctx))
             {
-                f[0] = 0x41a00000u;
-                f[0] = bozo::fsub(ctx, f[1], f[0]);
-                as<HierCsPool>(call.reg(s0))->positionZ = f[0];
+                {
+                    const uint32_t c202 = 0x41a00000u;
+                    const uint32_t difference3 = bozo::fsub(ctx, f[1], c202);
+                    as<HierCsPool>(call.reg(s0))->positionZ = difference3;
+                    f[0] = difference3;
+                }
                 const uint32_t shell6 = sdata->shell;
                 call.leave(a2, shell6);
             }
@@ -9820,7 +10006,7 @@ slide:
                 f[0] = 0x447a0000u;
                 const uint32_t hierCsPool8 = element<&ShellInfo::entries>(call.reg(a2) + 0x1f90).item[1].cs;
                 // type: hierCsPool8 HierCsPool
-                as<HierCsPool>(hierCsPool8)->positionZ = f[0];
+                as<HierCsPool>(hierCsPool8)->positionZ = 0x447a0000u;
                 as<HierCsPool>(hierCsPool8)->positionX = 0;
                 call.leave(at, 0x447a0000);
                 call.leave(v0, hierCsPool8);
@@ -11001,13 +11187,12 @@ TMB_ROUTINE(0x195d58, "ui4P_DM_Choose_Teams__Fv", calls, none)
             const uint32_t delayStartTime = sdata->delayStartTime;
             f[1] = 0x43700000u;
             delayElapsedTime = call.reg(v0) - delayStartTime;
-            f[0] = delayElapsedTime;
-            f[0] = bozo::ps2f::fromInt(f[0]);
+            f[0] = bozo::ps2f::fromInt(delayElapsedTime);
             call.leave(at, 0x43700000);
             call.leave(v0, delayElapsedTime);
             call.leave(v1, delayStartTime);
         }
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0x43700000u));
         sdata->delayElapsedTime = delayElapsedTime;
         if (bozo::fcond(ctx))
         {
@@ -11741,6 +11926,8 @@ TMB_WAITS(0x195d58);
 // s0 1, t7 2, t6 3; then s3, s2, s1, s0 the four bar nodes.
 TMB_ROUTINE(0x1972d0, "uicarStatsUpdate__Fv", calls, none)
 {
+    uint32_t screen2;
+    uint32_t specialVal2;
     uint32_t cs;
     uint32_t flashEnable;
     uint32_t flashEnable2;
@@ -11815,13 +12002,12 @@ fieldsCounted:
         const uint32_t curButtontime = sdata->curButtontime;
         f[1] = 0x41f00000u;
         const uint32_t v0Value = call.reg(v0) - curButtontime;
-        f[0] = v0Value;
-        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[0] = bozo::ps2f::fromInt(v0Value);
         call.leave(at, 0x41f00000);
         call.leave(v0, v0Value);
         call.leave(v1, curButtontime);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(0x41f00000u, f[0]));
     call.leave(v0, sdata->movieIsPlaying);
     if (!bozo::fcond(ctx))
         goto done;
@@ -11876,7 +12062,7 @@ statsNotFront:
     {
         const uint32_t hierCsPool6 = element<&ShellInfo::entries>(call.reg(a0) - 0x150).item[7].cs;
         f[0] = 0xc47a0000u;
-        as<HierCsPool>(hierCsPool6)->positionZ = f[0];
+        as<HierCsPool>(hierCsPool6)->positionZ = 0xc47a0000u;
         call.leave(at, 0xc47a0000u);
     }
 statsPlaced:
@@ -12117,7 +12303,7 @@ bar:
         }
         {
             const uint32_t a2Value = call.reg(t1) + 0x6998;
-            const uint32_t specialVal2 = element<&GameConst::specialVal>(call.reg(t5));
+            specialVal2 = element<&GameConst::specialVal>(call.reg(t5));
             currentBarCnt3 = element<&GameData::currentBarCnt>(a2Value + 0xc);
             v0Value12 = static_cast<int64_t>(wide(currentBarCnt3)) < static_cast<int64_t>(wide(specialVal2));
             call.leave(a0, currentBarCnt3);
@@ -12129,10 +12315,10 @@ bar:
             call.leave(v0, currentBarCnt3 + 1);
             if (!c)
             {
-                call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(a0)));
+                call.leave(v0, static_cast<int64_t>(wide(specialVal2)) < static_cast<int64_t>(wide(currentBarCnt3)));
                 {
                     const bool c = call.reg64(v0) == 0;
-                    call.leave(v0, call.reg(a0) - 0x1);
+                    call.leave(v0, currentBarCnt3 - 0x1);
                     if (c)
                         goto nextBar;
                 }
@@ -12194,7 +12380,7 @@ bar2Shown:
     if (call.callGuest(8, kHierSetSwitch, kBar3Shown)) return;
 bar3Shown:
     {
-        const uint32_t screen2 = sdata->screen;
+        screen2 = sdata->screen;
         const uint32_t v0Value13 = screen2 - 0x3;
         v0Value14 = wide(v0Value13) < 0x2ull;
         call.leave(v0, v0Value14);
@@ -12207,11 +12393,11 @@ bar3Shown:
     else
     {
         {
-            const bool c = call.reg64(v1) == 0x1eull;
+            const bool c = wide(screen2) == 0x1eull;
             call.leave(v0, 0x1f);
             if (!c)
             {
-                const bool c = call.reg64(v1) != call.reg64(v0);
+                const bool c = wide(screen2) != 0x1full;
                 call.leave(v0, 7);
                 if (c)
                     goto barsNotFront;
@@ -12240,12 +12426,12 @@ barsNotFront:
         f[0] = 0xc47a0000u;
         const uint32_t hierCsPool4 = element<&ShellInfo::entries>(call.reg(s3) - 0x30).item[1].cs;
         const uint32_t hierCsPool8 = element<&ShellInfo::entries>(call.reg(s2) - 0x60).item[2].cs;
-        as<HierCsPool>(hierCsPool4)->positionZ = f[0];
+        as<HierCsPool>(hierCsPool4)->positionZ = 0xc47a0000u;
         const uint32_t hierCsPool2 = element<&ShellInfo::entries>(call.reg(s1) - 0x90).item[3].cs;
-        as<HierCsPool>(hierCsPool8)->positionZ = f[0];
+        as<HierCsPool>(hierCsPool8)->positionZ = 0xc47a0000u;
         const uint32_t hierCsPool5 = element<&ShellInfo::entries>(fourBarNodes - 0xc0).item[4].cs;
-        as<HierCsPool>(hierCsPool2)->positionZ = f[0];
-        as<HierCsPool>(hierCsPool5)->positionZ = f[0];
+        as<HierCsPool>(hierCsPool2)->positionZ = 0xc47a0000u;
+        as<HierCsPool>(hierCsPool5)->positionZ = 0xc47a0000u;
         call.leave(at, 0xc47a0000u);
         call.leave(v0, hierCsPool5);
         call.leave(v1, hierCsPool8);
@@ -13135,14 +13321,14 @@ TMB_ROUTINE(0x19c240, "initUINonPersistantGlobalVars__Fv", calls, none)
         as<InitUINonPersistantGlobalVarsFrame>(call.sp())->savedS2 = call.reg64(s2);
         as<InitUINonPersistantGlobalVarsFrame>(call.sp())->savedS1 = call.reg64(s1);
         as<InitUINonPersistantGlobalVarsFrame>(call.sp())->savedS0 = call.reg64(s0);
-        sdata->amb_b = f[0];
+        sdata->amb_b = 0x42000000u;
         sdata->fog_b = 0x40u;
-        sdata->ambFadeRate = f[1];
+        sdata->ambFadeRate = 0x3fc00000u;
         sdata->nextScreen = 0xffffffffu;
         sdata->oldScreen = 8u;
         sdata->amb_level = 0;
-        sdata->amb_r = f[0];
-        sdata->amb_g = f[0];
+        sdata->amb_r = 0x42000000u;
+        sdata->amb_g = 0x42000000u;
         sdata->fog_g = 0;
         sdata->nearfog = 0;
         sdata->tweakWhichScreen = 0;
@@ -13336,7 +13522,6 @@ clearPlayerCar:
         const uint32_t a1Value = call.reg(s1) + 0x6ab0;
         sdata->levelLoadCounter = 0;
         const uint32_t a2Value = call.reg(s3) + 0x6b08;
-        f[0] = 0x44700000u;
         element<&GameData::oneP_Challenge_Levels>(v0Value11 + 0x4) = 1u;
         element<&GameData::oneP_Challenge_Levels>(v0Value11 + 0x8) = 1u;
         element<&GameData::oneP_Challenge_Levels>(v0Value11 + 0xc) = 1u;
@@ -13356,7 +13541,7 @@ clearPlayerCar:
         element<&GameData::oneP_Challenge_Levels>(v0Value11 + 0x44) = 0;
         element<&GameData::oneP_Challenge_Levels>(v0Value11 + 0x48) = 0;
         element<&GameData::oneP_Challenge_Levels>(v0Value11 + 0x4c) = 0;
-        sdata->blurbX = f[0];
+        sdata->blurbX = 0x44700000u;
         sdata->goLoadLevel = 0;
         element<&GameData::oneP_Endurance_Levels>(v1Value3 + 0x4) = 1u;
         element<&GameData::oneP_Endurance_Levels>(v1Value3 + 0x8) = 1u;
@@ -13430,8 +13615,8 @@ clearPlayerCar:
         f[0] = 0x3f800000u;
         element<&GameData::attract_Levels>(a2Value + 0x4) = 1u;
         twoPlayerBestOf = fieldAt<&ShellInfo::twoPlayerBestOf>(a3Value2 + 0x2398);
-        sdata->blurb_easePercent = f[0];
-        sdata->HDMP_easePercent = f[0];
+        sdata->blurb_easePercent = 0x3f800000u;
+        sdata->HDMP_easePercent = 0x3f800000u;
         sdata->milepostSwitch = 0;
         sdata->battleHowManyPlayers = 0;
         call.leave(at, 0x3f800000);
@@ -17341,7 +17526,7 @@ afterViewSetAmbient:
     {
         f[0] = 0x3fc00000u;
         sdata->amb_level = call.reg(s0);
-        sdata->ambFadeRate = f[0];
+        sdata->ambFadeRate = 0x3fc00000u;
         call.leave(at, 0x3fc00000);
         call.leave(a0, 0);
     }
@@ -17495,7 +17680,7 @@ afterUiFilmClutter:
         if (!c)
         {
             {
-                const bool c = call.reg64(v1) == call.reg64(v0);
+                const bool c = call.reg64(v1) == 0x1full;
                 call.leave(v0, 7);
                 if (c)
                     goto askX;
@@ -18474,6 +18659,7 @@ TMB_WAITS(0x18e948);
 // hierSetSwitch calls show the poster's frame, lock and arrows. Triangle flashes and starts the back delay.
 TMB_ROUTINE(0x190760, "uiMovies__Fv", calls, none)
 {
+    uint32_t currentPoster11;
     uint32_t still_processing_tri_movies;
     uint32_t still_processing_tri_movies2;
     uint32_t storyTriggered;
@@ -19104,13 +19290,12 @@ afterTimerGetFieldCount1:
         const uint32_t delayStartTime = sdata->delayStartTime;
         f[1] = 0x42700000u;
         delayElapsedTime = call.reg(v0) - delayStartTime;
-        f[0] = delayElapsedTime;
-        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[0] = bozo::ps2f::fromInt(delayElapsedTime);
         call.leave(at, 0x42700000);
         call.leave(v0, delayElapsedTime);
         call.leave(v1, delayStartTime);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0x42700000u));
     sdata->delayElapsedTime = delayElapsedTime;
     if (bozo::fcond(ctx))
         goto afterPlayShellSFXSound3;
@@ -19128,7 +19313,7 @@ delayReadDelayElapsedTime:
     f[1] = bozo::ps2f::fromInt(f[1]);
     call.leave(at, 0x42700000); // 60.0f
     f[0] = 0x42700000u;
-    bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
+    bozo::fcompare(ctx, bozo::ps2f::le(0x42700000u, f[1]));
     if (bozo::fcond(ctx))
     {
          if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount2)) return;
@@ -19150,7 +19335,7 @@ delayReadStillProcessingTriMovies2:
         f[1] = bozo::ps2f::fromInt(f[1]);
         call.leave(at, 0x42700000); // 60.0f
         f[0] = 0x42700000u;
-        bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
+        bozo::fcompare(ctx, bozo::ps2f::le(0x42700000u, f[1]));
         call.leave(s0, 0x480000);
         if (!bozo::fcond(ctx))
             goto delayReadDelayElapsedTime2;
@@ -19196,7 +19381,7 @@ delayReadDelayElapsedTime2:
         f[1] = bozo::ps2f::fromInt(f[1]);
         call.leave(at, 0x42700000); // 60.0f
         f[0] = 0x42700000u;
-        bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
+        bozo::fcompare(ctx, bozo::ps2f::le(0x42700000u, f[1]));
         call.leave(v0, 0x75);
         if (!bozo::fcond(ctx))
             goto input;
@@ -19688,7 +19873,7 @@ afterHierSetSwitch2:
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch3)) return;
 afterHierSetSwitch3:
     {
-        const uint32_t currentPoster11 = sdata->currentPoster;
+        currentPoster11 = sdata->currentPoster;
         const uint32_t v0Value16 = currentPoster11 - 0xa;
         v0Value17 = wide(v0Value16) < 0x3ull;
         call.leave(a2, currentPoster11);
@@ -19699,8 +19884,8 @@ afterHierSetSwitch3:
         if (!c)
         {
             {
-                const bool c = call.reg64(a2) != 0xeull;
-                call.leave(v0, call.reg(a2) - 0x9);
+                const bool c = wide(currentPoster11) != 0xeull;
+                call.leave(v0, currentPoster11 - 0x9);
                 if (c)
                     goto posterReadShell;
             }
@@ -20495,13 +20680,12 @@ afterTimerGetFieldCount5:
         const uint32_t curButtontime = sdata->curButtontime;
         f[1] = 0x41f00000u;
         const uint32_t v0Value12 = call.reg(v0) - curButtontime;
-        f[0] = v0Value12;
-        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[0] = bozo::ps2f::fromInt(v0Value12);
         call.leave(at, 0x41f00000);
         call.leave(v0, v0Value12);
         call.leave(v1, curButtontime);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(0x41f00000u, f[0]));
     movieIsPlaying = sdata->movieIsPlaying;
     call.leave(v0, movieIsPlaying);
     if (bozo::fcond(ctx))
@@ -21147,13 +21331,12 @@ afterTimerGetFieldCount6:
         const uint32_t curButtontime2 = sdata->curButtontime;
         f[1] = 0x41f00000u;
         const uint32_t v0Value25 = call.reg(v0) - curButtontime2;
-        f[0] = v0Value25;
-        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[0] = bozo::ps2f::fromInt(v0Value25);
         call.leave(at, 0x41f00000);
         call.leave(v0, v0Value25);
         call.leave(v1, curButtontime2);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(0x41f00000u, f[0]));
     call.leave64(ra, as<UiCarSelFrame>(call.sp())->savedRa);
     if (!bozo::fcond(ctx))
         goto doneFinish2;
@@ -21821,7 +22004,7 @@ backTest:
         if (!c)
         {
             {
-                const bool c = call.reg64(v1) == call.reg64(v0);
+                const bool c = call.reg64(v1) == 6ull;
                 call.leave(v0, 7);
                 if (c)
                     goto backReadWhichPlayerIsPicking;
@@ -21852,7 +22035,7 @@ backReadWhichPlayerIsPicking:
         if (!c)
         {
             {
-                const bool c = call.reg64(a1) == call.reg64(v0);
+                const bool c = call.reg64(a1) == 1ull;
                 call.leave(v0, 3);
                 if (c)
                     goto backWriteNextScreen3;
@@ -22531,13 +22714,12 @@ afterTimerGetFieldCount3:
         const uint32_t firstLevelMovieStartTime = sdata->firstLevelMovieStartTime;
         f[1] = 0x40c00000u;
         const uint32_t v0Value4 = call.reg(v0) - firstLevelMovieStartTime;
-        f[0] = v0Value4;
-        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[0] = bozo::ps2f::fromInt(v0Value4);
         call.leave(at, 0x40c00000);
         call.leave(v0, v0Value4);
         call.leave(v1, firstLevelMovieStartTime);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(0x40c00000u, f[0]));
     movieIsPlaying2 = sdata->movieIsPlaying;
     call.leave(v0, movieIsPlaying2);
     if (bozo::fcond(ctx))
@@ -22639,13 +22821,12 @@ afterTimerGetFieldCount4:
         const uint32_t curButtontime = sdata->curButtontime;
         f[1] = 0x41f00000u;
         const uint32_t v0Value9 = call.reg(v0) - curButtontime;
-        f[0] = v0Value9;
-        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[0] = bozo::ps2f::fromInt(v0Value9);
         call.leave(at, 0x41f00000);
         call.leave(v0, v0Value9);
         call.leave(v1, curButtontime);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(0x41f00000u, f[0]));
     call.leave(v0, sdata->movieIsPlaying);
     if (!bozo::fcond(ctx))
         goto afterDisplayWarning;
@@ -22695,13 +22876,12 @@ afterTimerGetFieldCount5:
         const uint32_t lvlMovieGoTime = sdata->lvlMovieGoTime;
         f[1] = 0x42700000u;
         const uint32_t v0Value13 = call.reg(v0) - lvlMovieGoTime;
-        f[0] = v0Value13;
-        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[0] = bozo::ps2f::fromInt(v0Value13);
         call.leave(at, 0x42700000);
         call.leave(v0, v0Value13);
         call.leave(v1, lvlMovieGoTime);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(0x42700000u, f[0]));
     call.leave(v1, sdata->currentLevel);
     if (!bozo::fcond(ctx))
         goto afterDisplayWarning;
@@ -23830,13 +24010,12 @@ afterTimerGetFieldCount7:
         const uint32_t curButtontime2 = sdata->curButtontime;
         f[1] = 0x41f00000u;
         const uint32_t v0Value67 = call.reg(v0) - curButtontime2;
-        f[0] = v0Value67;
-        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[0] = bozo::ps2f::fromInt(v0Value67);
         call.leave(at, 0x41f00000);
         call.leave(v0, v0Value67);
         call.leave(v1, curButtontime2);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(0x41f00000u, f[0]));
     call.leave(v0, sdata->movieIsPlaying);
     if (!bozo::fcond(ctx))
         goto backFinish;
@@ -25047,13 +25226,12 @@ afterTimerGetFieldCount2:
         const uint32_t delayStartTime = sdata->delayStartTime;
         f[1] = 0x41f00000u;
         delayElapsedTime2 = call.reg(v0) - delayStartTime;
-        f[0] = delayElapsedTime2;
-        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[0] = bozo::ps2f::fromInt(delayElapsedTime2);
         call.leave(at, 0x41f00000);
         call.leave(v0, delayElapsedTime2);
         call.leave(v1, delayStartTime);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(0x41f00000u, f[0]));
     sdata->delayElapsedTime = delayElapsedTime2;
     if (!bozo::fcond(ctx))
         goto loadReadDisplayWhichAIName;
@@ -25203,7 +25381,7 @@ inputReadDelayElapsedTime:
     f[1] = bozo::ps2f::fromInt(f[1]);
     call.leave(at, 0x43700000); // 240.0f
     f[0] = 0x43700000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], 0x43700000u));
     call.leave(v0, sdata->displayRandomChoices);
     if (bozo::fcond(ctx))
     {
@@ -25325,13 +25503,12 @@ afterTimerGetFieldCount6:
         const uint32_t curButtontime = sdata->curButtontime;
         f[1] = 0x41f00000u;
         const uint32_t v0Value12 = call.reg(v0) - curButtontime;
-        f[0] = v0Value12;
-        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[0] = bozo::ps2f::fromInt(v0Value12);
         call.leave(at, 0x41f00000);
         call.leave(v0, v0Value12);
         call.leave(v1, curButtontime);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(0x41f00000u, f[0]));
     call.leave(v0, sdata->movieIsPlaying);
     if (!bozo::fcond(ctx))
         goto afterHierSetSwitch26;
@@ -25787,13 +25964,12 @@ afterTimerGetFieldCount7:
         const uint32_t curButtontime2 = sdata->curButtontime;
         f[1] = 0x41f00000u;
         const uint32_t v0Value33 = call.reg(v0) - curButtontime2;
-        f[0] = v0Value33;
-        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[0] = bozo::ps2f::fromInt(v0Value33);
         call.leave(at, 0x41f00000);
         call.leave(v0, v0Value33);
         call.leave(v1, curButtontime2);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(0x41f00000u, f[0]));
     call.leave(v0, sdata->movieIsPlaying);
     if (!bozo::fcond(ctx))
         goto backFinish;
@@ -26952,6 +27128,25 @@ TMB_WAITS(0x1986a8);
 // f20..f28 saved at sp+0xf0..0x130 (f25 3.0, f26 -3.0, f27 1.5, f24 1.6 in the routine).
 TMB_ROUTINE(0x1911f0, "uiOptions__Fv", calls, none)
 {
+    uint32_t asInt;
+    uint32_t asInt10;
+    uint32_t asInt11;
+    uint32_t asInt12;
+    uint32_t asInt13;
+    uint32_t asInt14;
+    uint32_t asInt15;
+    uint32_t asInt16;
+    uint32_t asInt17;
+    uint32_t asInt18;
+    uint32_t asInt19;
+    uint32_t asInt2;
+    uint32_t asInt20;
+    uint32_t asInt21;
+    uint32_t asInt3;
+    uint32_t asInt4;
+    uint32_t asInt5;
+    uint32_t asInt6;
+    uint32_t asInt9;
     uint32_t movieIsPlaying;
     uint32_t still_processing_x_brightness;
     uint32_t still_processing_triangle;
@@ -27796,7 +27991,7 @@ pendingReadAmbR:
     f[1] = bozo::ps2f::fromInt(f[1]);
     call.leave(at, 0x42700000); // 60.0f
     f[0] = 0x42700000u;
-    bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
+    bozo::fcompare(ctx, bozo::ps2f::le(0x42700000u, f[1]));
     f[12] = sdata->amb_r;
     if (bozo::fcond(ctx))
     {
@@ -27845,7 +28040,7 @@ pendingReadStillProcessingXBrightness:
     f[1] = bozo::ps2f::fromInt(f[1]);
     call.leave(at, 0x42700000); // 60.0f
     f[0] = 0x42700000u;
-    bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
+    bozo::fcompare(ctx, bozo::ps2f::le(0x42700000u, f[1]));
     shell41 = sdata->shell;
     call.leave(v1, shell41);
     if (bozo::fcond(ctx))
@@ -27876,7 +28071,7 @@ pendingWriteDownBtn:
         f[1] = bozo::ps2f::fromInt(f[1]);
         call.leave(at, 0x42700000); // 60.0f
         f[0] = 0x42700000u;
-        bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
+        bozo::fcompare(ctx, bozo::ps2f::le(0x42700000u, f[1]));
         shell42 = sdata->shell;
         call.leave(v0, shell42);
         if (bozo::fcond(ctx))
@@ -27924,20 +28119,28 @@ text:
     if (call.callGuest(8, kFontSetColor, kAfterFontSetColor1)) return;
 afterFontSetColor1:
     {
-        f[23] = 0xcu;
-        f[23] = bozo::ps2f::fromInt(f[23]);
-        f[0] = call.read<uint32_t>(0x4f94ec); // 1.2f
-        f[22] = 0xdu;
-        f[22] = bozo::ps2f::fromInt(f[22]);
-        f[1] = 0x41800000u;
-        f[2] = bozo::fmul(ctx, f[23], f[0]);
-        f[0] = bozo::fmul(ctx, f[22], f[0]);
-        f[3] = bozo::fmul(ctx, f[25], f[1]);
-        f[2] = bozo::fmul(ctx, f[2], f[1]);
-        f[0] = bozo::fmul(ctx, f[0], f[1]);
-        f[1] = bozo::fmul(ctx, f[26], f[1]);
-        f[4] = bozo::ps2f::toInt(f[2]);
-        const uint32_t a1Value = f[4];
+        {
+            const uint32_t c1_68156eminus44 = 0xcu;
+            const uint32_t asFloat = bozo::ps2f::fromInt(c1_68156eminus44);
+            const uint32_t c1_2 = call.read<uint32_t>(0x4f94ec); // 1.2f
+            const uint32_t c1_82169eminus44 = 0xdu;
+            const uint32_t asFloat2 = bozo::ps2f::fromInt(c1_82169eminus44);
+            const uint32_t c16 = 0x41800000u;
+            const uint32_t product = bozo::fmul(ctx, asFloat, c1_2);
+            const uint32_t product2 = bozo::fmul(ctx, asFloat2, c1_2);
+            const uint32_t product3 = bozo::fmul(ctx, f[25], c16);
+            const uint32_t product4 = bozo::fmul(ctx, product, c16);
+            const uint32_t product5 = bozo::fmul(ctx, product2, c16);
+            const uint32_t product6 = bozo::fmul(ctx, f[26], c16);
+            asInt = bozo::ps2f::toInt(product4);
+            f[0] = product5;
+            f[1] = product6;
+            f[3] = product3;
+            f[4] = asInt;
+            f[22] = asFloat2;
+            f[23] = asFloat;
+        }
+        const uint32_t a1Value = asInt;
         f[2] = bozo::ps2f::toInt(f[0]);
         const uint32_t a2Value = f[2];
         f[0] = bozo::ps2f::toInt(f[1]);
@@ -28179,8 +28382,8 @@ afterUnBlankSliders:
         // type: hierCsPool2 HierCsPool
         const uint32_t hierCsPool3 = element<&ShellInfo::entries>(shell10 + 0x4510).item[7].cs;
         // type: hierCsPool3 HierCsPool
-        as<HierCsPool>(hierCsPool2)->positionX = f[0];
-        as<HierCsPool>(hierCsPool3)->positionX = f[0];
+        as<HierCsPool>(hierCsPool2)->positionX = 0x447a0000u;
+        as<HierCsPool>(hierCsPool3)->positionX = 0x447a0000u;
         call.leave(at, 0x447a0000);
         call.leave(v1, shell10);
         call.leave(a0, 0);
@@ -28218,13 +28421,19 @@ afterUnBlankSliders:
     if (call.callGuest(8, kFontSetColor, kAfterFontSetColor3)) return;
 afterFontSetColor3:
     {
-        f[21] = f[20];
-        f[1] = bozo::fmul(ctx, f[23], f[24]);
-        f[0] = bozo::fmul(ctx, f[22], f[24]);
-        f[2] = bozo::fmul(ctx, f[26], f[20]);
-        as<UiOptionsFrame>(call.sp())->cursorX = 0x540u;
-        f[1] = bozo::fmul(ctx, f[1], f[20]);
-        f[0] = bozo::fmul(ctx, f[0], f[20]);
+        {
+            const uint32_t f21Value = f[20];
+            const uint32_t product7 = bozo::fmul(ctx, f[23], f[24]);
+            const uint32_t product8 = bozo::fmul(ctx, f[22], f[24]);
+            const uint32_t product9 = bozo::fmul(ctx, f[26], f[20]);
+            as<UiOptionsFrame>(call.sp())->cursorX = 0x540u;
+            const uint32_t product10 = bozo::fmul(ctx, product7, f[20]);
+            const uint32_t product11 = bozo::fmul(ctx, product8, f[20]);
+            f[0] = product11;
+            f[1] = product10;
+            f[2] = product9;
+            f[21] = f21Value;
+        }
         const uint32_t s5Value = call.reg(s7) << 4;
         f[20] = bozo::fmul(ctx, f[25], f[20]);
         f[28] = call.read<uint32_t>(0x4f94f4); // 0.4f
@@ -28278,14 +28487,20 @@ loopMainLine:
     call.leave(a3, 0x36);
     if (call.callGuest(8, kFontSetColor, kAfterFontSetColor4)) return;
 afterFontSetColor4:
-    f[1] = bozo::fmul(ctx, f[23], f[24]);
-    f[0] = bozo::fmul(ctx, f[22], f[24]);
-    f[3] = bozo::fmul(ctx, f[26], f[21]);
-    f[1] = bozo::fmul(ctx, f[1], f[21]);
-    f[0] = bozo::fmul(ctx, f[0], f[21]);
-    f[2] = bozo::fmul(ctx, f[25], f[21]);
-    f[4] = bozo::ps2f::toInt(f[1]);
-    call.leave(a1, f[4]);
+    {
+        const uint32_t product12 = bozo::fmul(ctx, f[23], f[24]);
+        const uint32_t product13 = bozo::fmul(ctx, f[22], f[24]);
+        const uint32_t product14 = bozo::fmul(ctx, f[26], f[21]);
+        const uint32_t product15 = bozo::fmul(ctx, product12, f[21]);
+        const uint32_t product16 = bozo::fmul(ctx, product13, f[21]);
+        const uint32_t product17 = bozo::fmul(ctx, f[25], f[21]);
+        asInt2 = bozo::ps2f::toInt(product15);
+        f[0] = product16;
+        f[2] = product17;
+        f[3] = product14;
+        f[4] = asInt2;
+    }
+    call.leave(a1, asInt2);
     f[1] = bozo::ps2f::toInt(f[0]);
     call.leave(a2, f[1]);
     f[0] = bozo::ps2f::toInt(f[3]);
@@ -28342,14 +28557,20 @@ afterFontSpritePrint1:
         f[1] = bozo::fadd(ctx, f[24], f[28]);
     }
 mainLinesMath:
-    f[0] = bozo::fmul(ctx, f[23], f[24]);
-    f[3] = bozo::fmul(ctx, f[26], f[21]);
-    f[1] = bozo::fmul(ctx, f[22], f[1]);
-    f[0] = bozo::fmul(ctx, f[0], f[21]);
-    f[2] = bozo::fmul(ctx, f[25], f[21]);
-    f[1] = bozo::fmul(ctx, f[1], f[21]);
-    f[4] = bozo::ps2f::toInt(f[0]);
-    call.leave(a1, f[4]);
+    {
+        const uint32_t product18 = bozo::fmul(ctx, f[23], f[24]);
+        const uint32_t product19 = bozo::fmul(ctx, f[26], f[21]);
+        const uint32_t product20 = bozo::fmul(ctx, f[22], f[1]);
+        const uint32_t product21 = bozo::fmul(ctx, product18, f[21]);
+        const uint32_t product22 = bozo::fmul(ctx, f[25], f[21]);
+        const uint32_t product23 = bozo::fmul(ctx, product20, f[21]);
+        asInt3 = bozo::ps2f::toInt(product21);
+        f[1] = product23;
+        f[2] = product22;
+        f[3] = product19;
+        f[4] = asInt3;
+    }
+    call.leave(a1, asInt3);
     f[0] = bozo::ps2f::toInt(f[3]);
     call.leave(a3, f[0]);
     f[0] = bozo::ps2f::toInt(f[1]);
@@ -28378,14 +28599,20 @@ mainLinesToFontSetColor:
     call.leave(a3, 0x1c);
     if (call.callGuest(8, kFontSetColor, kAfterFontSetColor5)) return;
 afterFontSetColor5:
-    f[1] = bozo::fmul(ctx, f[23], f[27]);
-    f[0] = bozo::fmul(ctx, f[22], f[27]);
-    f[3] = bozo::fmul(ctx, f[26], f[21]);
-    f[1] = bozo::fmul(ctx, f[1], f[21]);
-    f[0] = bozo::fmul(ctx, f[0], f[21]);
-    f[2] = bozo::fmul(ctx, f[25], f[21]);
-    f[4] = bozo::ps2f::toInt(f[1]);
-    call.leave(a1, f[4]);
+    {
+        const uint32_t product24 = bozo::fmul(ctx, f[23], f[27]);
+        const uint32_t product25 = bozo::fmul(ctx, f[22], f[27]);
+        const uint32_t product26 = bozo::fmul(ctx, f[26], f[21]);
+        const uint32_t product27 = bozo::fmul(ctx, product24, f[21]);
+        const uint32_t product28 = bozo::fmul(ctx, product25, f[21]);
+        const uint32_t product29 = bozo::fmul(ctx, f[25], f[21]);
+        asInt4 = bozo::ps2f::toInt(product27);
+        f[0] = product28;
+        f[2] = product29;
+        f[3] = product26;
+        f[4] = asInt4;
+    }
+    call.leave(a1, asInt4);
     f[1] = bozo::ps2f::toInt(f[0]);
     call.leave(a2, f[1]);
     f[0] = bozo::ps2f::toInt(f[3]);
@@ -28447,14 +28674,20 @@ afterFontSpritePrint2:
         f[1] = bozo::fadd(ctx, f[24], f[28]);
     }
 mainLinesMath2:
-    f[0] = bozo::fmul(ctx, f[23], f[24]);
-    f[3] = bozo::fmul(ctx, f[26], f[21]);
-    f[1] = bozo::fmul(ctx, f[22], f[1]);
-    f[0] = bozo::fmul(ctx, f[0], f[21]);
-    f[2] = bozo::fmul(ctx, f[25], f[21]);
-    f[1] = bozo::fmul(ctx, f[1], f[21]);
-    f[4] = bozo::ps2f::toInt(f[0]);
-    call.leave(a1, f[4]);
+    {
+        const uint32_t product30 = bozo::fmul(ctx, f[23], f[24]);
+        const uint32_t product31 = bozo::fmul(ctx, f[26], f[21]);
+        const uint32_t product32 = bozo::fmul(ctx, f[22], f[1]);
+        const uint32_t product33 = bozo::fmul(ctx, product30, f[21]);
+        const uint32_t product34 = bozo::fmul(ctx, f[25], f[21]);
+        const uint32_t product35 = bozo::fmul(ctx, product32, f[21]);
+        asInt5 = bozo::ps2f::toInt(product33);
+        f[1] = product35;
+        f[2] = product34;
+        f[3] = product31;
+        f[4] = asInt5;
+    }
+    call.leave(a1, asInt5);
     f[0] = bozo::ps2f::toInt(f[3]);
     call.leave(a3, f[0]);
     f[0] = bozo::ps2f::toInt(f[1]);
@@ -28493,20 +28726,27 @@ mainLinesStep:
     if (call.callGuest(8, kFontSetColor, kAfterFontSetColor6)) return;
 afterFontSetColor6:
     {
-        f[3] = bozo::fmul(ctx, f[23], f[27]);
-        f[0] = 0x41800000u;
-        f[2] = bozo::fmul(ctx, f[22], f[24]);
-        f[4] = call.read<uint32_t>(0x4f94f8); // 0.7f
-        f[5] = bozo::fmul(ctx, f[25], f[0]);
-        f[1] = bozo::fmul(ctx, f[26], f[0]);
-        f[3] = bozo::fmul(ctx, f[3], f[4]);
-        f[2] = bozo::fmul(ctx, f[2], f[4]);
-        f[5] = bozo::fmul(ctx, f[5], f[4]);
-        f[3] = bozo::fmul(ctx, f[3], f[0]);
-        f[2] = bozo::fmul(ctx, f[2], f[0]);
-        f[1] = bozo::fmul(ctx, f[1], f[4]);
-        f[0] = bozo::ps2f::toInt(f[3]);
-        const uint32_t a1Value3 = f[0];
+        {
+            const uint32_t product36 = bozo::fmul(ctx, f[23], f[27]);
+            const uint32_t c162 = 0x41800000u;
+            const uint32_t product37 = bozo::fmul(ctx, f[22], f[24]);
+            const uint32_t c0_7 = call.read<uint32_t>(0x4f94f8); // 0.7f
+            const uint32_t product38 = bozo::fmul(ctx, f[25], c162);
+            const uint32_t product39 = bozo::fmul(ctx, f[26], c162);
+            const uint32_t product40 = bozo::fmul(ctx, product36, c0_7);
+            const uint32_t product41 = bozo::fmul(ctx, product37, c0_7);
+            const uint32_t product42 = bozo::fmul(ctx, product38, c0_7);
+            const uint32_t product43 = bozo::fmul(ctx, product40, c162);
+            const uint32_t product44 = bozo::fmul(ctx, product41, c162);
+            const uint32_t product45 = bozo::fmul(ctx, product39, c0_7);
+            asInt6 = bozo::ps2f::toInt(product43);
+            f[1] = product45;
+            f[2] = product44;
+            f[3] = product43;
+            f[4] = c0_7;
+            f[5] = product42;
+        }
+        const uint32_t a1Value3 = asInt6;
         f[0] = bozo::ps2f::toInt(f[2]);
         const uint32_t a2Value3 = f[0];
         f[0] = bozo::ps2f::toInt(f[1]);
@@ -28767,13 +29007,16 @@ mainInputToInputGetPlayerPad:
     // type: v0 HierCsPool
     f[0] = 0;
     f[1] = as<HierCsPool>(call.reg(v0))->positionX;
-    bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
+    bozo::fcompare(ctx, bozo::ps2f::le(0u, f[1]));
     if (bozo::fcond(ctx))
     {
         call.leave(at, 0x40000000); // 2.0f
-        f[0] = 0x40000000u;
-        f[0] = bozo::fsub(ctx, f[1], f[0]);
-        as<HierCsPool>(call.reg(v0))->positionX = f[0];
+        {
+            const uint32_t two = 0x40000000u;
+            const uint32_t difference = bozo::fsub(ctx, f[1], two);
+            as<HierCsPool>(call.reg(v0))->positionX = difference;
+            f[0] = difference;
+        }
     }
 mainInputToInputGetPlayerPad2:
     call.leave(a0, 0);
@@ -28816,19 +29059,22 @@ mainInputMath:
     }
     // type: v0 HierCsPool
     call.leave(at, 0x40000000); // 2.0f
-    f[0] = 0x40000000u;
-    f[0] = bozo::fadd(ctx, f[1], f[0]);
-    as<HierCsPool>(call.reg(v0))->positionX = f[0];
+    {
+        const uint32_t two2 = 0x40000000u;
+        const uint32_t sum = bozo::fadd(ctx, f[1], two2);
+        as<HierCsPool>(call.reg(v0))->positionX = sum;
+        f[0] = sum;
+    }
 mainInputMath2:
     // type: v0 HierCsPool
     f[0] = as<HierCsPool>(call.reg(v0))->positionX;
 mainInputMath3:
     f[1] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0u));
     if (bozo::fcond(ctx))
     {
         // type: v0 HierCsPool
-        as<HierCsPool>(call.reg(v0))->positionX = f[1];
+        as<HierCsPool>(call.reg(v0))->positionX = 0u;
     }
     else
     {
@@ -28850,11 +29096,15 @@ mainInputReadUiSFXVolume2:
     {
         f[1] = call.read<uint32_t>(0x4f9504); // 3.0662f
         const uint32_t uiSFXVolume = sdata->uiSFXVolume;
-        f[0] = bozo::fmul(ctx, f[0], f[1]);
-        sdata->oldUiSFXVolume = uiSFXVolume;
-        f[1] = bozo::ps2f::toInt(f[0]);
-        uiSFXVolume2 = f[1];
-        sdata->uiSFXVolume = uiSFXVolume2;
+        {
+            const uint32_t product46 = bozo::fmul(ctx, f[0], f[1]);
+            sdata->oldUiSFXVolume = uiSFXVolume;
+            const uint32_t asInt7 = bozo::ps2f::toInt(product46);
+            uiSFXVolume2 = asInt7;
+            sdata->uiSFXVolume = uiSFXVolume2;
+            f[0] = product46;
+            f[1] = asInt7;
+        }
         call.leave(v0, uiSFXVolume2);
     }
     if (static_cast<int64_t>(wide(uiSFXVolume2)) < 0)
@@ -28925,13 +29175,16 @@ mainInputToInputGetPlayerPad3:
     // type: v0 HierCsPool
     f[0] = 0;
     f[1] = as<HierCsPool>(call.reg(v0))->positionX;
-    bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
+    bozo::fcompare(ctx, bozo::ps2f::le(0u, f[1]));
     if (bozo::fcond(ctx))
     {
         call.leave(at, 0x40000000); // 2.0f
-        f[0] = 0x40000000u;
-        f[0] = bozo::fsub(ctx, f[1], f[0]);
-        as<HierCsPool>(call.reg(v0))->positionX = f[0];
+        {
+            const uint32_t two3 = 0x40000000u;
+            const uint32_t difference2 = bozo::fsub(ctx, f[1], two3);
+            as<HierCsPool>(call.reg(v0))->positionX = difference2;
+            f[0] = difference2;
+        }
     }
 mainInputToInputGetPlayerPad4:
     call.leave(a0, 0);
@@ -28974,19 +29227,22 @@ mainInputMath4:
     }
     // type: v0 HierCsPool
     call.leave(at, 0x40000000); // 2.0f
-    f[0] = 0x40000000u;
-    f[0] = bozo::fadd(ctx, f[1], f[0]);
-    as<HierCsPool>(call.reg(v0))->positionX = f[0];
+    {
+        const uint32_t two4 = 0x40000000u;
+        const uint32_t sum2 = bozo::fadd(ctx, f[1], two4);
+        as<HierCsPool>(call.reg(v0))->positionX = sum2;
+        f[0] = sum2;
+    }
 mainInputMath5:
     // type: v0 HierCsPool
     f[0] = as<HierCsPool>(call.reg(v0))->positionX;
 mainInputMath6:
     f[1] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0u));
     if (bozo::fcond(ctx))
     {
         // type: v0 HierCsPool
-        as<HierCsPool>(call.reg(v0))->positionX = f[1];
+        as<HierCsPool>(call.reg(v0))->positionX = 0u;
     }
     else
     {
@@ -29008,11 +29264,15 @@ mainInputReadUiMusicVolume2:
     {
         f[1] = call.read<uint32_t>(0x4f9510); // 3.56794f
         const uint32_t uiMusicVolume = sdata->uiMusicVolume;
-        f[0] = bozo::fmul(ctx, f[0], f[1]);
-        sdata->oldUiMusicVolume = uiMusicVolume;
-        f[1] = bozo::ps2f::toInt(f[0]);
-        uiMusicVolume2 = f[1];
-        sdata->uiMusicVolume = uiMusicVolume2;
+        {
+            const uint32_t product47 = bozo::fmul(ctx, f[0], f[1]);
+            sdata->oldUiMusicVolume = uiMusicVolume;
+            const uint32_t asInt8 = bozo::ps2f::toInt(product47);
+            uiMusicVolume2 = asInt8;
+            sdata->uiMusicVolume = uiMusicVolume2;
+            f[0] = product47;
+            f[1] = asInt8;
+        }
         call.leave(v0, uiMusicVolume2);
     }
     if (static_cast<int64_t>(wide(uiMusicVolume2)) < 0)
@@ -29233,14 +29493,20 @@ loopVolumeToFontSetColor:
         call.leave(a3, 0x36);
         if (call.callGuest(8, kFontSetColor, kAfterFontSetColor7)) return;
     afterFontSetColor7:
-        f[1] = bozo::fmul(ctx, f[23], f[24]);
-        f[0] = bozo::fmul(ctx, f[22], f[24]);
-        f[3] = bozo::fmul(ctx, f[26], f[20]);
-        f[1] = bozo::fmul(ctx, f[1], f[20]);
-        f[0] = bozo::fmul(ctx, f[0], f[20]);
-        f[2] = bozo::fmul(ctx, f[25], f[20]);
-        f[4] = bozo::ps2f::toInt(f[1]);
-        call.leave(a1, f[4]);
+        {
+            const uint32_t product48 = bozo::fmul(ctx, f[23], f[24]);
+            const uint32_t product49 = bozo::fmul(ctx, f[22], f[24]);
+            const uint32_t product50 = bozo::fmul(ctx, f[26], f[20]);
+            const uint32_t product51 = bozo::fmul(ctx, product48, f[20]);
+            const uint32_t product52 = bozo::fmul(ctx, product49, f[20]);
+            const uint32_t product53 = bozo::fmul(ctx, f[25], f[20]);
+            asInt9 = bozo::ps2f::toInt(product51);
+            f[0] = product52;
+            f[2] = product53;
+            f[3] = product50;
+            f[4] = asInt9;
+        }
+        call.leave(a1, asInt9);
         f[1] = bozo::ps2f::toInt(f[0]);
         call.leave(a2, f[1]);
         f[0] = bozo::ps2f::toInt(f[3]);
@@ -29260,14 +29526,20 @@ loopVolumeToFontSetColor:
         call.leave(a3, 0x1c);
         if (call.callGuest(8, kFontSetColor, kAfterFontSetColor8)) return;
     afterFontSetColor8:
-        f[1] = bozo::fmul(ctx, f[23], f[27]);
-        f[0] = bozo::fmul(ctx, f[22], f[27]);
-        f[3] = bozo::fmul(ctx, f[26], f[20]);
-        f[1] = bozo::fmul(ctx, f[1], f[20]);
-        f[0] = bozo::fmul(ctx, f[0], f[20]);
-        f[2] = bozo::fmul(ctx, f[25], f[20]);
-        f[4] = bozo::ps2f::toInt(f[1]);
-        call.leave(a1, f[4]);
+        {
+            const uint32_t product54 = bozo::fmul(ctx, f[23], f[27]);
+            const uint32_t product55 = bozo::fmul(ctx, f[22], f[27]);
+            const uint32_t product56 = bozo::fmul(ctx, f[26], f[20]);
+            const uint32_t product57 = bozo::fmul(ctx, product54, f[20]);
+            const uint32_t product58 = bozo::fmul(ctx, product55, f[20]);
+            const uint32_t product59 = bozo::fmul(ctx, f[25], f[20]);
+            asInt10 = bozo::ps2f::toInt(product57);
+            f[0] = product58;
+            f[2] = product59;
+            f[3] = product56;
+            f[4] = asInt10;
+        }
+        call.leave(a1, asInt10);
         f[1] = bozo::ps2f::toInt(f[0]);
         call.leave(a2, f[1]);
         f[0] = bozo::ps2f::toInt(f[3]);
@@ -29333,15 +29605,21 @@ afterFontSpritePrintCentered4:
         if (call.callGuest(8, kFontSetColor, kAfterFontSetColor9)) return;
     afterFontSetColor9:
         {
-            f[2] = bozo::fmul(ctx, f[23], f[24]);
-            f[0] = 0x41800000u;
-            f[1] = bozo::fmul(ctx, f[22], f[24]);
-            f[3] = bozo::fmul(ctx, f[25], f[0]);
-            f[2] = bozo::fmul(ctx, f[2], f[0]);
-            f[1] = bozo::fmul(ctx, f[1], f[0]);
-            f[0] = bozo::fmul(ctx, f[26], f[0]);
-            f[4] = bozo::ps2f::toInt(f[2]);
-            const uint32_t a1Value4 = f[4];
+            {
+                const uint32_t product60 = bozo::fmul(ctx, f[23], f[24]);
+                const uint32_t c163 = 0x41800000u;
+                const uint32_t product61 = bozo::fmul(ctx, f[22], f[24]);
+                const uint32_t product62 = bozo::fmul(ctx, f[25], c163);
+                const uint32_t product63 = bozo::fmul(ctx, product60, c163);
+                const uint32_t product64 = bozo::fmul(ctx, product61, c163);
+                const uint32_t product65 = bozo::fmul(ctx, f[26], c163);
+                asInt11 = bozo::ps2f::toInt(product63);
+                f[0] = product65;
+                f[1] = product64;
+                f[3] = product62;
+                f[4] = asInt11;
+            }
+            const uint32_t a1Value4 = asInt11;
             f[2] = bozo::ps2f::toInt(f[1]);
             const uint32_t a2Value4 = f[2];
             f[1] = bozo::ps2f::toInt(f[0]);
@@ -29369,15 +29647,21 @@ afterFontSpritePrintCentered4:
         if (call.callGuest(8, kFontSetColor, kAfterFontSetColor10)) return;
     afterFontSetColor10:
         {
-            f[2] = bozo::fmul(ctx, f[23], f[27]);
-            f[0] = 0x41800000u;
-            f[1] = bozo::fmul(ctx, f[22], f[27]);
-            f[3] = bozo::fmul(ctx, f[25], f[0]);
-            f[2] = bozo::fmul(ctx, f[2], f[0]);
-            f[1] = bozo::fmul(ctx, f[1], f[0]);
-            f[0] = bozo::fmul(ctx, f[26], f[0]);
-            f[4] = bozo::ps2f::toInt(f[2]);
-            const uint32_t a1Value5 = f[4];
+            {
+                const uint32_t product66 = bozo::fmul(ctx, f[23], f[27]);
+                const uint32_t c164 = 0x41800000u;
+                const uint32_t product67 = bozo::fmul(ctx, f[22], f[27]);
+                const uint32_t product68 = bozo::fmul(ctx, f[25], c164);
+                const uint32_t product69 = bozo::fmul(ctx, product66, c164);
+                const uint32_t product70 = bozo::fmul(ctx, product67, c164);
+                const uint32_t product71 = bozo::fmul(ctx, f[26], c164);
+                asInt12 = bozo::ps2f::toInt(product69);
+                f[0] = product71;
+                f[1] = product70;
+                f[3] = product68;
+                f[4] = asInt12;
+            }
+            const uint32_t a1Value5 = asInt12;
             f[2] = bozo::ps2f::toInt(f[1]);
             const uint32_t a2Value5 = f[2];
             f[1] = bozo::ps2f::toInt(f[0]);
@@ -29422,14 +29706,20 @@ loopSettingsToFontSetColor:
         call.leave(a3, 0x36);
         if (call.callGuest(8, kFontSetColor, kAfterFontSetColor11)) return;
     afterFontSetColor11:
-        f[1] = bozo::fmul(ctx, f[23], f[24]);
-        f[0] = bozo::fmul(ctx, f[22], f[24]);
-        f[3] = bozo::fmul(ctx, f[26], f[20]);
-        f[1] = bozo::fmul(ctx, f[1], f[20]);
-        f[0] = bozo::fmul(ctx, f[0], f[20]);
-        f[2] = bozo::fmul(ctx, f[25], f[20]);
-        f[4] = bozo::ps2f::toInt(f[1]);
-        call.leave(a1, f[4]);
+        {
+            const uint32_t product72 = bozo::fmul(ctx, f[23], f[24]);
+            const uint32_t product73 = bozo::fmul(ctx, f[22], f[24]);
+            const uint32_t product74 = bozo::fmul(ctx, f[26], f[20]);
+            const uint32_t product75 = bozo::fmul(ctx, product72, f[20]);
+            const uint32_t product76 = bozo::fmul(ctx, product73, f[20]);
+            const uint32_t product77 = bozo::fmul(ctx, f[25], f[20]);
+            asInt13 = bozo::ps2f::toInt(product75);
+            f[0] = product76;
+            f[2] = product77;
+            f[3] = product74;
+            f[4] = asInt13;
+        }
+        call.leave(a1, asInt13);
         f[1] = bozo::ps2f::toInt(f[0]);
         call.leave(a2, f[1]);
         f[0] = bozo::ps2f::toInt(f[3]);
@@ -29449,14 +29739,20 @@ loopSettingsToFontSetColor:
         call.leave(a3, 0x1c);
         if (call.callGuest(8, kFontSetColor, kAfterFontSetColor12)) return;
     afterFontSetColor12:
-        f[1] = bozo::fmul(ctx, f[23], f[27]);
-        f[0] = bozo::fmul(ctx, f[22], f[27]);
-        f[3] = bozo::fmul(ctx, f[26], f[20]);
-        f[1] = bozo::fmul(ctx, f[1], f[20]);
-        f[0] = bozo::fmul(ctx, f[0], f[20]);
-        f[2] = bozo::fmul(ctx, f[25], f[20]);
-        f[4] = bozo::ps2f::toInt(f[1]);
-        call.leave(a1, f[4]);
+        {
+            const uint32_t product78 = bozo::fmul(ctx, f[23], f[27]);
+            const uint32_t product79 = bozo::fmul(ctx, f[22], f[27]);
+            const uint32_t product80 = bozo::fmul(ctx, f[26], f[20]);
+            const uint32_t product81 = bozo::fmul(ctx, product78, f[20]);
+            const uint32_t product82 = bozo::fmul(ctx, product79, f[20]);
+            const uint32_t product83 = bozo::fmul(ctx, f[25], f[20]);
+            asInt14 = bozo::ps2f::toInt(product81);
+            f[0] = product82;
+            f[2] = product83;
+            f[3] = product80;
+            f[4] = asInt14;
+        }
+        call.leave(a1, asInt14);
         f[1] = bozo::ps2f::toInt(f[0]);
         call.leave(a2, f[1]);
         f[0] = bozo::ps2f::toInt(f[3]);
@@ -29653,7 +29949,7 @@ controls:
         const uint32_t fpValue = shell27 + 0x4540;
         const uint32_t hierCsPool4 = element<&ShellInfo::entries>(fpValue - 0x30).item[1].cs;
         // type: hierCsPool4 HierCsPool
-        as<HierCsPool>(hierCsPool4)->positionX = f[0];
+        as<HierCsPool>(hierCsPool4)->positionX = 0x447a0000u;
         call.leave(at, 0x447a0000);
         call.leave(v0, 0x4f0000);
         call.leave(a1, 0x4f0000);
@@ -29703,17 +29999,24 @@ afterBlankSliders3:
     if (call.callGuest(8, kFontSetColor, kAfterFontSetColor13)) return;
 afterFontSetColor13:
     {
-        f[1] = bozo::fmul(ctx, f[23], f[24]);
-        f[0] = 0x41800000u;
-        f[2] = bozo::fmul(ctx, f[22], f[24]);
-        f[3] = bozo::fmul(ctx, f[26], f[0]);
-        f[20] = f[0];
-        f[1] = bozo::fmul(ctx, f[1], f[0]);
-        f[21] = call.read<uint32_t>(0x4f9514); // 1.3f
-        f[2] = bozo::fmul(ctx, f[2], f[0]);
-        f[0] = bozo::fmul(ctx, f[25], f[0]);
-        f[4] = bozo::ps2f::toInt(f[1]);
-        const uint32_t a1Value7 = f[4];
+        {
+            const uint32_t product84 = bozo::fmul(ctx, f[23], f[24]);
+            const uint32_t c165 = 0x41800000u;
+            const uint32_t product85 = bozo::fmul(ctx, f[22], f[24]);
+            const uint32_t product86 = bozo::fmul(ctx, f[26], c165);
+            const uint32_t product87 = bozo::fmul(ctx, product84, c165);
+            const uint32_t c1_3 = call.read<uint32_t>(0x4f9514); // 1.3f
+            const uint32_t product88 = bozo::fmul(ctx, product85, c165);
+            const uint32_t product89 = bozo::fmul(ctx, f[25], c165);
+            asInt15 = bozo::ps2f::toInt(product87);
+            f[0] = product89;
+            f[2] = product88;
+            f[3] = product86;
+            f[4] = asInt15;
+            f[20] = c165;
+            f[21] = c1_3;
+        }
+        const uint32_t a1Value7 = asInt15;
         // type: s2Value GameData 0x251e70
         f[1] = bozo::ps2f::toInt(f[2]);
         const uint32_t a2Value6 = f[1];
@@ -29775,13 +30078,19 @@ loopControlLine:
             f[1] = bozo::fmul(ctx, f[23], f[21]);
         }
     controlsMath:
-        f[0] = bozo::fmul(ctx, f[22], f[21]);
-        f[3] = bozo::fmul(ctx, f[26], f[20]);
-        f[1] = bozo::fmul(ctx, f[1], f[20]);
-        f[0] = bozo::fmul(ctx, f[0], f[20]);
-        f[2] = bozo::fmul(ctx, f[25], f[20]);
-        f[4] = bozo::ps2f::toInt(f[1]);
-        call.leave(a1, f[4]);
+        {
+            const uint32_t product90 = bozo::fmul(ctx, f[22], f[21]);
+            const uint32_t product91 = bozo::fmul(ctx, f[26], f[20]);
+            const uint32_t product92 = bozo::fmul(ctx, f[1], f[20]);
+            const uint32_t product93 = bozo::fmul(ctx, product90, f[20]);
+            const uint32_t product94 = bozo::fmul(ctx, f[25], f[20]);
+            asInt16 = bozo::ps2f::toInt(product92);
+            f[0] = product93;
+            f[2] = product94;
+            f[3] = product91;
+            f[4] = asInt16;
+        }
+        call.leave(a1, asInt16);
         f[1] = bozo::ps2f::toInt(f[0]);
         call.leave(a2, f[1]);
         f[0] = bozo::ps2f::toInt(f[3]);
@@ -29864,13 +30173,19 @@ loopControlsToFontSetColor:
     }
 controlsStep2:
     call.leave(a0, 0);
-    f[0] = bozo::fmul(ctx, f[22], f[21]);
-    f[3] = bozo::fmul(ctx, f[26], f[20]);
-    f[1] = bozo::fmul(ctx, f[1], f[20]);
-    f[0] = bozo::fmul(ctx, f[0], f[20]);
-    f[2] = bozo::fmul(ctx, f[25], f[20]);
-    f[4] = bozo::ps2f::toInt(f[1]);
-    call.leave(a1, f[4]);
+    {
+        const uint32_t product95 = bozo::fmul(ctx, f[22], f[21]);
+        const uint32_t product96 = bozo::fmul(ctx, f[26], f[20]);
+        const uint32_t product97 = bozo::fmul(ctx, f[1], f[20]);
+        const uint32_t product98 = bozo::fmul(ctx, product95, f[20]);
+        const uint32_t product99 = bozo::fmul(ctx, f[25], f[20]);
+        asInt17 = bozo::ps2f::toInt(product97);
+        f[0] = product98;
+        f[2] = product99;
+        f[3] = product96;
+        f[4] = asInt17;
+    }
+    call.leave(a1, asInt17);
     f[1] = bozo::ps2f::toInt(f[0]);
     call.leave(a2, f[1]);
     f[0] = bozo::ps2f::toInt(f[3]);
@@ -30225,15 +30540,21 @@ controlsReadTriangleBtn:
         if (call.callGuest(8, kFontSetColor, kAfterFontSetColor18)) return;
     afterFontSetColor18:
         {
-            f[2] = bozo::fmul(ctx, f[22], f[24]);
-            f[0] = 0x41800000u;
-            f[1] = bozo::fmul(ctx, f[23], f[24]);
-            f[3] = bozo::fmul(ctx, f[25], f[0]);
-            f[2] = bozo::fmul(ctx, f[2], f[0]);
-            f[1] = bozo::fmul(ctx, f[1], f[0]);
-            f[0] = bozo::fmul(ctx, f[26], f[0]);
-            f[4] = bozo::ps2f::toInt(f[2]);
-            const uint32_t a2Value10 = f[4];
+            {
+                const uint32_t product100 = bozo::fmul(ctx, f[22], f[24]);
+                const uint32_t c166 = 0x41800000u;
+                const uint32_t product101 = bozo::fmul(ctx, f[23], f[24]);
+                const uint32_t product102 = bozo::fmul(ctx, f[25], c166);
+                const uint32_t product103 = bozo::fmul(ctx, product100, c166);
+                const uint32_t product104 = bozo::fmul(ctx, product101, c166);
+                const uint32_t product105 = bozo::fmul(ctx, f[26], c166);
+                asInt18 = bozo::ps2f::toInt(product103);
+                f[0] = product105;
+                f[1] = product104;
+                f[3] = product102;
+                f[4] = asInt18;
+            }
+            const uint32_t a2Value10 = asInt18;
             f[2] = bozo::ps2f::toInt(f[1]);
             const uint32_t a1Value11 = f[2];
             f[1] = bozo::ps2f::toInt(f[0]);
@@ -30347,7 +30668,7 @@ afterTimerGetFieldCount6:
         const uint32_t delayStartTime2 = sdata->delayStartTime;
         const uint32_t delayElapsedTime = call.reg(v0) - delayStartTime2;
         sdata->delayElapsedTime = delayElapsedTime;
-        f[21] = f[20];
+        f[21] = 0x41800000u;
         call.leave(at, 0x41800000);
         call.leave(v0, delayElapsedTime);
         call.leave(v1, delayStartTime2);
@@ -30422,14 +30743,20 @@ loopBrightnessToFontSetColor:
     call.leave(a3, 0x36);
     if (call.callGuest(8, kFontSetColor, kAfterFontSetColor21)) return;
 afterFontSetColor21:
-    f[1] = bozo::fmul(ctx, f[23], f[24]);
-    f[0] = bozo::fmul(ctx, f[22], f[24]);
-    f[3] = bozo::fmul(ctx, f[26], f[21]);
-    f[1] = bozo::fmul(ctx, f[1], f[21]);
-    f[0] = bozo::fmul(ctx, f[0], f[21]);
-    f[2] = bozo::fmul(ctx, f[25], f[21]);
-    f[4] = bozo::ps2f::toInt(f[1]);
-    call.leave(a1, f[4]);
+    {
+        const uint32_t product106 = bozo::fmul(ctx, f[23], f[24]);
+        const uint32_t product107 = bozo::fmul(ctx, f[22], f[24]);
+        const uint32_t product108 = bozo::fmul(ctx, f[26], f[21]);
+        const uint32_t product109 = bozo::fmul(ctx, product106, f[21]);
+        const uint32_t product110 = bozo::fmul(ctx, product107, f[21]);
+        const uint32_t product111 = bozo::fmul(ctx, f[25], f[21]);
+        asInt19 = bozo::ps2f::toInt(product109);
+        f[0] = product110;
+        f[2] = product111;
+        f[3] = product108;
+        f[4] = asInt19;
+    }
+    call.leave(a1, asInt19);
     f[1] = bozo::ps2f::toInt(f[0]);
     call.leave(a2, f[1]);
     f[0] = bozo::ps2f::toInt(f[3]);
@@ -30493,14 +30820,20 @@ loopBrightnessToFontSetColor2:
         if (call.callGuest(8, kFontSetColor, kAfterFontSetColor22)) return;
     afterFontSetColor22:
         call.leave(s4, call.reg(s4) - 0x1);
-        f[1] = bozo::fmul(ctx, f[23], f[21]);
-        f[0] = bozo::fmul(ctx, f[22], f[21]);
-        f[3] = bozo::fmul(ctx, f[26], f[20]);
-        f[1] = bozo::fmul(ctx, f[1], f[20]);
-        f[0] = bozo::fmul(ctx, f[0], f[20]);
-        f[2] = bozo::fmul(ctx, f[25], f[20]);
-        f[4] = bozo::ps2f::toInt(f[1]);
-        call.leave(a1, f[4]);
+        {
+            const uint32_t product112 = bozo::fmul(ctx, f[23], f[21]);
+            const uint32_t product113 = bozo::fmul(ctx, f[22], f[21]);
+            const uint32_t product114 = bozo::fmul(ctx, f[26], f[20]);
+            const uint32_t product115 = bozo::fmul(ctx, product112, f[20]);
+            const uint32_t product116 = bozo::fmul(ctx, product113, f[20]);
+            const uint32_t product117 = bozo::fmul(ctx, f[25], f[20]);
+            asInt20 = bozo::ps2f::toInt(product115);
+            f[0] = product116;
+            f[2] = product117;
+            f[3] = product114;
+            f[4] = asInt20;
+        }
+        call.leave(a1, asInt20);
         f[1] = bozo::ps2f::toInt(f[0]);
         call.leave(a2, f[1]);
         f[0] = bozo::ps2f::toInt(f[3]);
@@ -30539,7 +30872,7 @@ loopBrightnessToFontSetColor2:
     f[1] = bozo::ps2f::fromInt(f[1]);
     call.leave(at, 0x42700000); // 60.0f
     f[0] = 0x42700000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(0x42700000u, f[1]));
     call.leave64(ra, as<UiOptionsFrame>(call.sp())->savedRa);
     if (!bozo::fcond(ctx))
         goto restore;
@@ -30556,15 +30889,14 @@ brightnessReadUiAmbient:
         f[0] = bozo::ps2f::fromInt(f[0]);
         f[2] = 0x41c00000u;
         const uint32_t shell37 = sdata->shell;
-        f[1] = 0x41000000u;
-        f[0] = bozo::fdiv(ctx, f[0], f[2]);
+        f[0] = bozo::fdiv(ctx, f[0], 0x41c00000u);
         const uint32_t s5Value2 = shell37 + 0x4600;
         const uint32_t hierCsPool5 = element<&ShellInfo::entries>(s5Value2 - 0xf0).item[5].cs;
         // type: hierCsPool5 HierCsPool
         f[3] = 0x447a0000u;
         const uint32_t a0Value62 = element<&ShellInfo::switches>(shell37 + 0x320).item[5];
-        as<HierCsPool>(hierCsPool5)->positionX = f[3];
-        f[1] = bozo::fmul(ctx, f[0], f[1]);
+        as<HierCsPool>(hierCsPool5)->positionX = 0x447a0000u;
+        f[1] = bozo::fmul(ctx, f[0], 0x41000000u);
         sdata->uiBrightnessFactor = f[0];
         f[0] = bozo::ps2f::toInt(f[1]);
         const uint32_t a1Value14 = f[0];
@@ -30586,15 +30918,21 @@ afterHierSetSwitch26:
     if (call.callGuest(8, kFontSetColor, kAfterFontSetColor23)) return;
 afterFontSetColor23:
     {
-        f[2] = bozo::fmul(ctx, f[22], f[24]);
-        f[0] = 0x41800000u;
-        f[1] = bozo::fmul(ctx, f[23], f[24]);
-        f[3] = bozo::fmul(ctx, f[25], f[0]);
-        f[2] = bozo::fmul(ctx, f[2], f[0]);
-        f[1] = bozo::fmul(ctx, f[1], f[0]);
-        f[0] = bozo::fmul(ctx, f[26], f[0]);
-        f[4] = bozo::ps2f::toInt(f[2]);
-        const uint32_t s4Value = f[4];
+        {
+            const uint32_t product118 = bozo::fmul(ctx, f[22], f[24]);
+            const uint32_t c167 = 0x41800000u;
+            const uint32_t product119 = bozo::fmul(ctx, f[23], f[24]);
+            const uint32_t product120 = bozo::fmul(ctx, f[25], c167);
+            const uint32_t product121 = bozo::fmul(ctx, product118, c167);
+            const uint32_t product122 = bozo::fmul(ctx, product119, c167);
+            const uint32_t product123 = bozo::fmul(ctx, f[26], c167);
+            asInt21 = bozo::ps2f::toInt(product121);
+            f[0] = product123;
+            f[1] = product122;
+            f[3] = product120;
+            f[4] = asInt21;
+        }
+        const uint32_t s4Value = asInt21;
         f[2] = bozo::ps2f::toInt(f[1]);
         const uint32_t s1Value7 = f[2];
         f[1] = bozo::ps2f::toInt(f[0]);
@@ -30672,13 +31010,12 @@ afterTimerGetFieldCount7:
         const uint32_t delayStartTime3 = sdata->delayStartTime;
         f[1] = 0x42700000u;
         delayElapsedTime2 = call.reg(v0) - delayStartTime3;
-        f[0] = delayElapsedTime2;
-        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[0] = bozo::ps2f::fromInt(delayElapsedTime2);
         call.leave(at, 0x42700000);
         call.leave(v0, delayElapsedTime2);
         call.leave(v1, delayStartTime3);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(0x42700000u, f[0]));
     sdata->delayElapsedTime = delayElapsedTime2;
     if (!bozo::fcond(ctx))
         goto brightnessStep2;
@@ -30710,13 +31047,16 @@ brightnessToInputGetPlayerPad:
     // type: v0 HierCsPool
     f[0] = 0;
     f[1] = as<HierCsPool>(call.reg(v0))->positionX;
-    bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
+    bozo::fcompare(ctx, bozo::ps2f::le(0u, f[1]));
     if (bozo::fcond(ctx))
     {
         call.leave(at, 0x40000000); // 2.0f
-        f[0] = 0x40000000u;
-        f[0] = bozo::fsub(ctx, f[1], f[0]);
-        as<HierCsPool>(call.reg(v0))->positionX = f[0];
+        {
+            const uint32_t two5 = 0x40000000u;
+            const uint32_t difference3 = bozo::fsub(ctx, f[1], two5);
+            as<HierCsPool>(call.reg(v0))->positionX = difference3;
+            f[0] = difference3;
+        }
     }
 brightnessToInputGetPlayerPad2:
     call.leave(a0, 0);
@@ -30759,9 +31099,12 @@ brightnessMath:
     }
     // type: v0 HierCsPool
     call.leave(at, 0x40000000); // 2.0f
-    f[0] = 0x40000000u;
-    f[0] = bozo::fadd(ctx, f[1], f[0]);
-    as<HierCsPool>(call.reg(v0))->positionX = f[0];
+    {
+        const uint32_t two6 = 0x40000000u;
+        const uint32_t sum3 = bozo::fadd(ctx, f[1], two6);
+        as<HierCsPool>(call.reg(v0))->positionX = sum3;
+        f[0] = sum3;
+    }
     goto brightnessMath2;
 brightnessStep2:
     call.leave(v0, element<&ShellInfo::entries>(call.reg(s0) - 0xc0).item[4].cs);
@@ -30770,11 +31113,11 @@ brightnessMath2:
     f[0] = as<HierCsPool>(call.reg(v0))->positionX;
 brightnessMath3:
     f[1] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0u));
     if (bozo::fcond(ctx))
     {
         // type: v0 HierCsPool
-        as<HierCsPool>(call.reg(v0))->positionX = f[1];
+        as<HierCsPool>(call.reg(v0))->positionX = 0u;
     }
     else
     {
@@ -30794,16 +31137,21 @@ brightnessWriteUiAmbient:
     f[1] = as<HierCsPool>(call.reg(v0))->positionX;
 brightnessWriteUiAmbient2:
     {
-        f[0] = call.read<uint32_t>(0x4f952c); // 0.167247f
-        f[2] = 0x41c00000u;
-        f[1] = bozo::fmul(ctx, f[1], f[0]);
-        f[0] = bozo::ps2f::toInt(f[1]);
-        uiAmbient = f[0];
-        f[0] = uiAmbient;
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        sdata->uiAmbient = uiAmbient;
-        f[0] = bozo::fdiv(ctx, f[0], f[2]);
-        sdata->uiBrightnessFactor = f[0];
+        {
+            const uint32_t c0_167247 = call.read<uint32_t>(0x4f952c); // 0.167247f
+            const uint32_t c24 = 0x41c00000u;
+            const uint32_t product124 = bozo::fmul(ctx, f[1], c0_167247);
+            const uint32_t asInt22 = bozo::ps2f::toInt(product124);
+            uiAmbient = asInt22;
+            const uint32_t f0Value4 = uiAmbient;
+            const uint32_t asFloat3 = bozo::ps2f::fromInt(f0Value4);
+            sdata->uiAmbient = uiAmbient;
+            const uint32_t quotient = bozo::fdiv(ctx, asFloat3, c24);
+            sdata->uiBrightnessFactor = quotient;
+            f[0] = quotient;
+            f[1] = product124;
+            f[2] = c24;
+        }
         call.leave(at, 0x41c00000);
         call.leave(v0, uiAmbient);
     }
@@ -30920,13 +31268,12 @@ afterTimerGetFieldCount10:
         const uint32_t delayStartTime4 = sdata->delayStartTime;
         f[1] = 0x42700000u;
         delayElapsedTime3 = call.reg(v0) - delayStartTime4;
-        f[0] = delayElapsedTime3;
-        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[0] = bozo::ps2f::fromInt(delayElapsedTime3);
         call.leave(at, 0x42700000);
         call.leave(v0, delayElapsedTime3);
         call.leave(v1, delayStartTime4);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(0x42700000u, f[0]));
     sdata->delayElapsedTime = delayElapsedTime3;
     if (!bozo::fcond(ctx))
         goto restoreRa;

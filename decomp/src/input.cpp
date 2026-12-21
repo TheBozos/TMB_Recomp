@@ -788,17 +788,17 @@ TMB_ROUTINE(0x1d7188, "inputClearInputs__Fi", calls, none)
             {
                 const uint32_t v0Value = sym::ctlpadBuf;
                 const uint64_t a0Value = call.reg64(a0);
-                const uint32_t s0Value = (static_cast<uint32_t>(a0Value) << 5) + sym::ctlpadBuf;
-                const uint32_t ctlpadBuf = element<&GameBss::ctlpadBuf>(s0Value + 0x1);
-                const uint32_t ctlpadBuf2 = element<&GameBss::ctlpadBuf>(s0Value);
+                const uint32_t destination = (static_cast<uint32_t>(a0Value) << 5) + sym::ctlpadBuf;
+                const uint32_t ctlpadBuf = element<&GameBss::ctlpadBuf>(destination + 0x1);
+                const uint32_t ctlpadBuf2 = element<&GameBss::ctlpadBuf>(destination);
                 const uint64_t s1Value3 = a0Value;
                 ctlpadBufSaved = ctlpadBuf;
                 ctlpadBuf2Saved = ctlpadBuf2;
                 call.leave(v0, v0Value);
-                call.leave(a0, s0Value);
+                call.leave(a0, destination);
                 call.leave(a1, 0);
                 call.leave(a2, 0x20);
-                call.leave(s0, s0Value);
+                call.leave(s0, destination);
                 buffer = call.reg(s0);
                 call.leave64(s1, s1Value3);
                 pad = call.reg(s1);
@@ -3446,8 +3446,8 @@ TMB_ROUTINE(0x1d6bc0, "inputInit__Fv", calls, none)
     if (call.callGuest(8, kMemset, kArgsCleared)) return;
 argsCleared:
     {
-        const uint64_t a0Value = call.reg64(sp);
-        if (call.callGuest(8, kSprintf, kRpcArg, {argIn64(a0, a0Value), argIn(a1, 0x4f2a50u)})) return;
+        const uint64_t buffer = call.reg64(sp);
+        if (call.callGuest(8, kSprintf, kRpcArg, {argIn64(a0, buffer), argIn(a1, 0x4f2a50u)})) return;
     }
 rpcArg:
     if (call.callGuest(8, kStrlen, kRpcArgLength, {argIn64(a0, call.reg64(sp))})) return;
@@ -3455,12 +3455,12 @@ rpcArgLength:
     {
         const uint64_t v0Value = call.reg64(v0);
         const uint32_t s1Value = static_cast<uint32_t>(v0Value) + 1;
-        const uint32_t s1Value2 = call.sp() + s1Value;
+        const uint32_t buffer2 = call.sp() + s1Value;
         const uint32_t s0Value = static_cast<uint32_t>(v0Value) + 2;
-        call.leave(a0, s1Value2);
+        call.leave(a0, buffer2);
         call.leave(a1, 0x4f2a68u);
         call.leave(s0, s0Value);
-        call.leave(s1, s1Value2);
+        call.leave(s1, buffer2);
     }
     if (call.callGuest(8, kSprintf, kStreamArg)) return;
 streamArg:

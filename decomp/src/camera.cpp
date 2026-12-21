@@ -2764,15 +2764,15 @@ afterMathfRotMatrixRPH1:
         }
         {
             f[0] = 0xc1c80000u;
-            const uint64_t s0Value = call.reg64(s0);
+            const uint64_t matrix2 = call.reg64(s0);
             f[1] = 0x40e00000u;
-            const uint64_t s2Value3 = call.reg64(s2);
+            const uint64_t vector5 = call.reg64(s2);
             as<CameraUpdateFrame>(call.sp())->workY = 0xc1c80000u;
-            const uint64_t s3Value2 = call.reg64(s3);
+            const uint64_t out4 = call.reg64(s3);
             as<CameraUpdateFrame>(call.sp())->workZ = 0x40e00000u;
             as<CameraUpdateFrame>(call.sp())->workX = 0;
             call.leave(at, 0x40e00000);
-            if (call.callGuest(8, kMathfMulTransVec, kAfterF1da2981, {argIn64(a0, s0Value), argIn64(a1, s2Value3), argIn64(a2, s3Value2)})) return;
+            if (call.callGuest(8, kMathfMulTransVec, kAfterF1da2981, {argIn64(a0, matrix2), argIn64(a1, vector5), argIn64(a2, out4)})) return;
         }
     afterF1da2981:
         if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1, {argIn(a0, as<CameraUpdateFrame>(call.sp())->orbitCsPosition), argIn64(a2, call.reg64(s3)), argIn(a1, as<CameraUpdateFrame>(call.sp())->vehiclePosition)})) return;
@@ -3037,9 +3037,9 @@ afterMathfRotMatrixRPH2:
 afterMathfSetFVector2:
     {
         const uint32_t vehicle6 = as<CameraUpdateFrame>(call.sp())->vehicle;
-        const uint32_t s1Value3 = call.sp() + offsetof(CameraUpdateFrame, angleX);
+        const uint32_t out3 = call.sp() + offsetof(CameraUpdateFrame, angleX);
         workZ3 = as<CameraUpdateFrame>(call.sp())->workZ;
-        const uint64_t s0Value5 = call.reg64(s0);
+        const uint64_t vector4 = call.reg64(s0);
         topHeightMid2 = as<Vehicle>(vehicle6)->topHeightMid;
         f[1] = topHeightMid2;
         const uint32_t csMatrix2 = as<CameraUpdateFrame>(call.sp())->csMatrix;
@@ -3047,9 +3047,9 @@ afterMathfSetFVector2:
         f[0] = workZ4;
         as<CameraUpdateFrame>(call.sp())->workZ = workZ4;
         call.leave(a0, csMatrix2);
-        call.leave64(a1, s0Value5);
-        call.leave(a2, s1Value3);
-        call.leave(s1, s1Value3);
+        call.leave64(a1, vector4);
+        call.leave(a2, out3);
+        call.leave(s1, out3);
     }
     if (call.callGuest(8, kMathfMulTransVec, kAfterF1da2983)) return;
 afterF1da2983:
@@ -3101,19 +3101,19 @@ noReset:
             {
                 const uint32_t cs4 = as<Vehicle>(vehicle20)->cs;
                 f[0] = 0x41a00000u;
-                const uint32_t s4Value2 = call.sp() + offsetof(CameraUpdateFrame, workX);
+                const uint32_t vector6 = call.sp() + offsetof(CameraUpdateFrame, workX);
                 const uint32_t cs4Plus32 = cs4 + 0x20;
                 as<CameraUpdateFrame>(call.sp())->workX = 0u;
                 as<CameraUpdateFrame>(call.sp())->workY = 0x41a00000u;
                 as<CameraUpdateFrame>(call.sp())->workZ = 0u;
                 const uint64_t s1Value4 = call.reg64(s1);
-                const uint64_t a2Value6 = s1Value4;
-                camera = s4Value2;
+                const uint64_t out = s1Value4;
+                camera = vector6;
                 call.leave(at, 0x41a00000);
                 call.leave(a0, cs4Plus32);
-                call.leave(a1, s4Value2);
-                call.leave64(a2, a2Value6);
-                call.leave(s4, s4Value2);
+                call.leave(a1, vector6);
+                call.leave64(a2, out);
+                call.leave(s4, vector6);
             }
         }
         if (call.callGuest(8, kMathfMulTransVec, kAfterF1da2984)) return;
@@ -3510,13 +3510,13 @@ cameraPoint:
             const uint32_t vehiclePositionChase4 = vehicle9 + 0x1d0;
             as<CameraUpdateFrame>(call.sp())->vehiclePositionChase = vehiclePositionChase4;
             const uint64_t a0Value5 = call.reg64(sp);
-            const uint64_t a0Value10 = a0Value5;
-            const uint64_t a2Value7 = s0Value7;
+            const uint64_t matrix = a0Value5;
+            const uint64_t out2 = s0Value7;
             const uint64_t s4Value5 = a0Value4;
             camera = static_cast<uint32_t>(s4Value5);
             call.leave(v0, vehiclePositionChase4);
-            call.leave64(a0, a0Value10);
-            call.leave64(a2, a2Value7);
+            call.leave64(a0, matrix);
+            call.leave64(a2, out2);
             call.leave64(s4, s4Value5);
         }
     }

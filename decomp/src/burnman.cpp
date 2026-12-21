@@ -335,11 +335,11 @@ afterAllocPedDbId:
     afterMathfRandf:
         {
             fieldAt<&BurnMan::turnRate>(self + 0x3c) = f[0];
-            const uint64_t s4Value3 = call.reg64(s4);
+            const uint64_t matrix = call.reg64(s4);
             const uint32_t vehicle4 = fieldAt<&BurnMan::vehicle>(self + 0x34);
-            const uint64_t s1Value3 = call.reg64(s1);
+            const uint64_t vector = call.reg64(s1);
             f[1] = 0x3f000000u;
-            const uint64_t s2Value2 = call.reg64(s2);
+            const uint64_t out = call.reg64(s2);
             {
                 const uint32_t bodyWidth = as<Vehicle>(vehicle4)->bodyWidth;
                 as<BurnManSpawnFrame>(call.sp())->offsetY = f[20];
@@ -351,7 +351,7 @@ afterAllocPedDbId:
             }
             call.leave(at, 0x3f000000);
             call.leave(v0, vehicle4);
-            if (call.callGuest(8, kMathfMulTransVec, kOffsetRotated, {argIn64(a0, s4Value3), argIn64(a1, s1Value3), argIn64(a2, s2Value2)})) return;
+            if (call.callGuest(8, kMathfMulTransVec, kOffsetRotated, {argIn64(a0, matrix), argIn64(a1, vector), argIn64(a2, out)})) return;
         }
     offsetRotated:
         {

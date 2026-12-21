@@ -979,13 +979,13 @@ resume1ff63c:
         goto resume1ff68c;
     {
         const uint32_t outFileWindow = sdata->outFileWindow;
-        const uint32_t a0Value3 = call.reg(a2) + call.reg(s5);
-        const uint64_t s0Value3 = call.reg64(s0);
+        const uint32_t destination = call.reg(a2) + call.reg(s5);
+        const uint64_t size = call.reg64(s0);
         const uint32_t s5Value2 = call.reg(s5) + call.reg(s0);
-        const uint32_t a1Value = outFileWindow + call.reg(s1);
-        call.leave(a0, a0Value3);
-        call.leave(a1, a1Value);
-        call.leave64(a2, s0Value3);
+        const uint32_t source = outFileWindow + call.reg(s1);
+        call.leave(a0, destination);
+        call.leave(a1, source);
+        call.leave64(a2, size);
         call.leave(s5, s5Value2);
     }
     if (call.callGuest(8, kMemcpy, kAfterMemcpy)) return;

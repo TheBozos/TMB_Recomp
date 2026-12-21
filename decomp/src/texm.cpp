@@ -3460,18 +3460,18 @@ TMB_ROUTINE(0x1f89b8, "texmLoadResTexture__FP6QwData", calls, none)
     }
     call.open64(0x120, {{s4, 0xc0}, {s0, 0x80}, {fp, 0x100}, {s7, 0xf0}, {s6, 0xe0}, {s5, 0xd0}, {s3, 0xb0}, {ra, 0x110}, {s2, 0xa0}});
     {
-        const uint32_t s4Value = call.sp() + offsetof(TexmLoadResTextureFrame, count16);
+        const uint32_t destination = call.sp() + offsetof(TexmLoadResTextureFrame, count16);
         const uint64_t a0Value = call.reg64(a0);
         const uint64_t fpValue = 0xd800ull << 21;
         const uint64_t s7Value = 0xb000ull << 22;
         const uint64_t s6Value = 0x9000ull << 22;
         as<TexmLoadResTextureFrame>(call.sp())->savedS1 = call.reg64(s1);
-        call.leave(a0, s4Value);
+        call.leave(a0, destination);
         call.leave(a1, 0);
         call.leave(a2, 8);
         call.leave64(s0, a0Value);
         call.leave(s3, 1);
-        call.leave(s4, s4Value);
+        call.leave(s4, destination);
         call.leave(s5, 0);
         sizeSum = call.reg(s5);
         call.leave64(s6, s6Value);

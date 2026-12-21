@@ -387,11 +387,11 @@ TMB_ROUTINE(0x138eb8, "GetClosestPlayer__10Helicopter", calls, none)
         }
         {
             const uint32_t model = as<Helicopter>(self)->model;
-            const uint32_t a1Value = player + 0x1d0;
+            const uint32_t target = player + 0x1d0;
             as<Helicopter>(self)->targetPlayer = player;
             const uint32_t modelPlus16 = model + 0x10;
             call.leave(a0, modelPlus16);
-            call.leave(a1, a1Value);
+            call.leave(a1, target);
         }
         if (call.callGuest(8, kManhatDist, kFirstMeasured))
             return;

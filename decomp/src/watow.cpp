@@ -443,10 +443,10 @@ TMB_ROUTINE(0x1b0b40, "UpdateFalling__10WaterTower", calls, none)
     {
         const uint64_t a0Value = call.reg64(a0);
         as<WaterTowerUpdateFallingFrame>(call.sp())->savedF21 = f[21];
-        const uint64_t a0Value2 = call.reg64(sp);
+        const uint64_t destination = call.reg64(sp);
         as<WaterTowerUpdateFallingFrame>(call.sp())->savedF20 = f[20];
         const uint32_t s1Value = static_cast<uint32_t>(a0Value) + 0x40;
-        call.leave64(a0, a0Value2);
+        call.leave64(a0, destination);
         call.leave(a1, 0);
         call.leave(a2, 0x10);
         call.leave64(s0, a0Value);

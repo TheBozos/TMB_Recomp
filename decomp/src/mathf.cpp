@@ -757,7 +757,8 @@ TMB_ROUTINE(0x1da778, "mathfNormalize__FP8_fvectorT0", calls, none)
 }
 TMB_RESUMES(0x1da778, 0x1da7c8u);
 
-// float mathfManhatDist(_fvector *a, _fvector *b): an estimate of |b - a| (of |a| with no b) from the three axes'
+// float mathfManhatDist(_fvector *origin, _fvector *target): an estimate of |target - origin| (of |origin| with no
+// target) from the three axes'
 // distances sorted (f3 the largest, f2 the middle, f5 the smallest): largest + middle * 11/32 + smallest / 4.
 TMB_ROUTINE(0x1dbb28, "mathfManhatDist__FP8_fvectorT0", leaf, f0)
 {
@@ -4497,7 +4498,8 @@ TMB_ROUTINE(0x1da2e8, "mathfMulTransVec4x4__FPA3_fP8_fvectorT1", leaf, none)
     bozo::vu0::madd(ctx, vf[16], ctx->vu0_acc, vf[14], bc(vf[0], 3), kXYZW); // + m[3] * 1.0
     tmb::decomp::lifted::st128(call, call.reg(out), &vf[16]);
 }
-// void mathfMulVec(float m[][4], _fvector *v, _fvector *out): out.xyz = m * v (each row of the 3x3 dotted with v),
+// void mathfMulVec(float matrix[][4], _fvector *vector, _fvector *out): out.xyz = matrix * vector (each row of the
+// 3x3 dotted with the vector),
 // in VU0 macro mode: the rows (vf11..13) are transposed into columns, then out = col0 * v.x + col1 * v.y + col2 *
 // v.z through ACC; out.w is row 0's w. Leaves vf11..13 the columns, vf15 v, vf16 out, vf17 row 1, ACC.
 TMB_ROUTINE(0x1da1e8, "mathfMulVec__FPA3_fP8_fvectorT1", leaf, none)
@@ -4571,7 +4573,8 @@ TMB_ROUTINE(0x1da238, "mathfMulVec4x4__FPA3_fP8_fvectorT1", leaf, none)
 }
 TMB_PORT_ORIGINAL(0x1da238);
 
-// void mathfMulTransVec(float (*m)[3][3], _fvector *v, _fvector *out): out.xyz = transpose(m) * v = row0 * v.x +
+// void mathfMulTransVec(float (*matrix)[3][3], _fvector *vector, _fvector *out): out.xyz = transpose(matrix) * vector
+// = row0 * v.x +
 // row1 * v.y + row2 * v.z (rows vf11..13, through ACC); out.w is whatever vf16.w held. Leaves vf11..13, vf15, vf16.
 TMB_ROUTINE(0x1da298, "mathfMulTransVec__FPA3_A3_fP8_fvectorT1", leaf, none)
 {

@@ -1977,14 +1977,14 @@ hit:
 impactClock:
     {
         const uint32_t lastImpactField = as<CorpseSlot>(corpseSlotSaved)->lastImpactField;
-        const uint32_t a0Value2 = call.reg(v0) - lastImpactField;
-        if (call.callGuest(8, kLitodp, kFieldsAsDouble, {argIn(a0, a0Value2)})) return;
+        const uint32_t integer = call.reg(v0) - lastImpactField;
+        if (call.callGuest(8, kLitodp, kFieldsAsDouble, {argIn(a0, integer)})) return;
     }
 fieldsAsDouble:
     {
-        const uint64_t a1Value3 = 0x8084ull << 47;
-        const uint64_t v0Value4 = call.reg64(v0);
-        if (call.callGuest(8, kDpcmp, kFieldsCompared, {argIn64(a0, v0Value4), argIn64(a1, a1Value3)})) return;
+        const uint64_t rhs = 0x8084ull << 47;
+        const uint64_t lhs = call.reg64(v0);
+        if (call.callGuest(8, kDpcmp, kFieldsCompared, {argIn64(a0, lhs), argIn64(a1, rhs)})) return;
     }
 fieldsCompared:
     {

@@ -928,9 +928,9 @@ afterAnimationGetCurrentPercent:
 afterFptodp:
     {
         const uint64_t dblElevatorLiftDone = fieldAt<&GameConst::dblElevatorLiftDone>(0x4e0000u + 0x50b0);
-        const uint64_t v0Value9 = call.reg64(v0);
+        const uint64_t lhs = call.reg64(v0);
         call.leave(at, 0x4e0000);
-        if (call.callGuest(8, kDpcmp, kAfterDpcmp, {argIn64(a0, v0Value9), argIn64(a1, dblElevatorLiftDone)})) return;
+        if (call.callGuest(8, kDpcmp, kAfterDpcmp, {argIn64(a0, lhs), argIn64(a1, dblElevatorLiftDone)})) return;
     }
 afterDpcmp:
     call.move(a0, s3);

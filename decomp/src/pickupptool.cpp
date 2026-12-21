@@ -68,15 +68,15 @@ TMB_ROUTINE(0x1565d8, "readPointsFromDisk__11PickupPToolP7Pickups", calls, none)
 afterKillPickups:
     {
         const uint32_t game = sdata->game;
-        const uint64_t a0Value = call.reg64(sp);
+        const uint64_t destination = call.reg64(sp);
         const uint32_t v0Value = game + 0x1b0000u;
         // dbFilenames_24c830;
         const uint32_t level = fieldAt<&TheGame::level>(v0Value + 0x3db0);
         const uint32_t a1Value = level << 5;
-        const uint32_t a1Value2 = a1Value + sym::dbFilenames_24c830.address;
+        const uint32_t source = a1Value + sym::dbFilenames_24c830.address;
         call.leave(v0, v0Value);
         call.leave(v1, sym::dbFilenames_24c830.address);
-        if (call.callGuest(8, kStrcpy21dcd0, kAfterName, {argIn64(a0, a0Value), argIn(a1, a1Value2)})) return;
+        if (call.callGuest(8, kStrcpy21dcd0, kAfterName, {argIn64(a0, destination), argIn(a1, source)})) return;
     }
 afterName:
     if (call.callGuest(8, kReadFile1c21d0, kAfterRead, {argIn64(a0, call.reg64(sp)), argIn(a1, 0x900000)})) return;

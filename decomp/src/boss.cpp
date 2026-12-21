@@ -157,11 +157,11 @@ TMB_ROUTINE(0x111980, "GetClosestAttractPt__9FinalBoss", calls, none)
                 as<FinalBossGetClosestAttractPtFrame>(call.sp())->savedF20 = f[20];
                 const uint64_t finalBoss = call.reg64(a0);
                 // type: finalBoss FinalBoss
-                const uint32_t a1Value = static_cast<uint32_t>(finalBoss) + 0x100;
+                const uint32_t target = static_cast<uint32_t>(finalBoss) + 0x100;
                 const uint32_t s1Value = static_cast<uint32_t>(finalBoss) + 0x130;
                 const uint64_t s0Value = finalBoss;
                 self = static_cast<uint32_t>(s0Value);
-                call.leave(a1, a1Value);
+                call.leave(a1, target);
                 call.leave64(s0, s0Value);
                 call.leave(s1, s1Value);
                 call.leave(s2, 1);
@@ -276,12 +276,12 @@ TMB_ROUTINE(0x1117c0, "GetClosestPlayer__9FinalBoss", calls, none)
                     const uint32_t cs = as<FinalBoss>(finalBossSaved)->cs;
                     const uint32_t playerVehicles = element<&TheGame::playerVehicles>(v1Value2 + 0x28b0);
                     const uint32_t csPlus16 = cs + 0x10;
-                    const uint32_t a1Value = playerVehicles + 0x1d0;
+                    const uint32_t target = playerVehicles + 0x1d0;
                     playerVehiclesSaved = playerVehicles;
                     call.leave(v0, v0Value2);
                     call.leave(v1, v1Value2);
                     call.leave(a0, csPlus16);
-                    call.leave(a1, a1Value);
+                    call.leave(a1, target);
                     call.leave(s0, playerVehicles);
                 }
             }
@@ -1884,10 +1884,10 @@ TMB_ROUTINE(0x111f80, "CheckCollision__9FinalBoss", calls, none)
 nextPoint:
     {
         const uint32_t cs = as<FinalBoss>(self)->cs;
-        const uint64_t s3Value2 = call.reg64(s3);
-        const uint64_t a2Value = call.reg64(sp);
+        const uint64_t vector = call.reg64(s3);
+        const uint64_t out2 = call.reg64(sp);
         const uint32_t csPlus32 = cs + 0x20;
-        if (call.callGuest(8, kTransform1da298, kAfterTransform, {argIn(a0, csPlus32), argIn64(a1, s3Value2), argIn64(a2, a2Value)})) return;
+        if (call.callGuest(8, kTransform1da298, kAfterTransform, {argIn(a0, csPlus32), argIn64(a1, vector), argIn64(a2, out2)})) return;
     }
 afterTransform:
     {
@@ -1976,10 +1976,10 @@ afterMathfSubVector1:
         const uint32_t handle = as<HdResult>(hdResult)->handle;
         const uint32_t word2 = as<hierhead>(hierhead3)->word;
         const uint32_t a3Value3 = word2 >> 7;
-        const uint64_t a3Value4 = wide(a3Value3) & 0x7ffull;
+        const uint64_t attacker = wide(a3Value3) & 0x7ffull;
         call.leave(v0, hierhead3);
         call.leave(v1, hierCsPool2);
-        if (call.callGuest(8, kDispatchHit, kAfterDispatchHit1, {argIn(a0, interactives), argIn64(a1, a1Value3), argIn(a2, 1), argIn64(a3, a3Value4), argIn(t0, handle)})) return;
+        if (call.callGuest(8, kDispatchHit, kAfterDispatchHit1, {argIn(a0, interactives), argIn64(a1, a1Value3), argIn(a2, 1), argIn64(a3, attacker), argIn(t0, handle)})) return;
     }
 afterDispatchHit1:
     {
@@ -2192,10 +2192,10 @@ hitOther:
             const uint32_t handle2 = as<HdResult>(hdResult)->handle;
             const uint32_t word3 = as<hierhead>(hierhead4)->word;
             const uint32_t a3Value5 = word3 >> 7;
-            const uint64_t a3Value6 = wide(a3Value5) & 0x7ffull;
+            const uint64_t attacker2 = wide(a3Value5) & 0x7ffull;
             call.leave(v0, hierhead4);
             call.leave(v1, hierCsPool3);
-            if (call.callGuest(8, kDispatchHit, kAfterDispatchHit2, {argIn(a0, interactives2), argIn64(a1, a1Value7), argIn(a2, 0x64), argIn64(a3, a3Value6), argIn(t0, handle2)})) return;
+            if (call.callGuest(8, kDispatchHit, kAfterDispatchHit2, {argIn(a0, interactives2), argIn64(a1, a1Value7), argIn(a2, 0x64), argIn64(a3, attacker2), argIn(t0, handle2)})) return;
         }
     }
 afterDispatchHit2:
@@ -4187,12 +4187,12 @@ afterUpdateTrans4:
         {
             {
                 const uint32_t cs12 = as<FinalBoss>(finalBossSaved)->cs;
-                const uint32_t s0Value12 = call.sp() + offsetof(FinalBossUpdateBossFrame, ramPosX);
+                const uint32_t out = call.sp() + offsetof(FinalBossUpdateBossFrame, ramPosX);
                 const uint32_t cs12Plus32 = cs12 + 0x20;
                 call.leave(a0, cs12Plus32);
                 call.leave(a1, sym::frontGun.address);
-                call.leave(a2, s0Value12);
-                call.leave(s0, s0Value12);
+                call.leave(a2, out);
+                call.leave(s0, out);
             }
             if (call.callGuest(8, kTransform1da298, kAfterFrontGun1)) return;
         afterFrontGun1:
@@ -4242,12 +4242,12 @@ afterUpdateTrans4:
         }
         {
             const uint32_t cs14 = as<FinalBoss>(finalBossSaved)->cs;
-            const uint32_t s0Value16 = call.sp() + offsetof(FinalBossUpdateBossFrame, ramPosX);
+            const uint32_t out2 = call.sp() + offsetof(FinalBossUpdateBossFrame, ramPosX);
             const uint32_t cs14Plus32 = cs14 + 0x20;
             call.leave(a0, cs14Plus32);
             call.leave(a1, sym::ricoLauncher.address);
-            call.leave(a2, s0Value16);
-            call.leave(s0, s0Value16);
+            call.leave(a2, out2);
+            call.leave(s0, out2);
         }
         if (call.callGuest(8, kTransform1da298, kAfterRicoLauncher1)) return;
     afterRicoLauncher1:
@@ -4881,12 +4881,12 @@ afterMathfRotationFromPointToPoint6:
     {
         {
             const uint32_t cs24 = as<FinalBoss>(finalBossSaved)->cs;
-            const uint32_t s0Value31 = call.sp() + offsetof(FinalBossUpdateBossFrame, ramPosX);
+            const uint32_t out3 = call.sp() + offsetof(FinalBossUpdateBossFrame, ramPosX);
             const uint32_t cs24Plus32 = cs24 + 0x20;
             call.leave(a0, cs24Plus32);
             call.leave(a1, sym::frontGun.address);
-            call.leave(a2, s0Value31);
-            call.leave(s0, s0Value31);
+            call.leave(a2, out3);
+            call.leave(s0, out3);
         }
         if (call.callGuest(8, kTransform1da298, kAfterFrontGun2)) return;
     afterFrontGun2:
@@ -4936,12 +4936,12 @@ afterMathfRand11:
     {
         {
             const uint32_t cs26 = as<FinalBoss>(finalBossSaved)->cs;
-            const uint32_t s0Value35 = call.sp() + offsetof(FinalBossUpdateBossFrame, ramPosX);
+            const uint32_t out4 = call.sp() + offsetof(FinalBossUpdateBossFrame, ramPosX);
             const uint32_t cs26Plus32 = cs26 + 0x20;
             call.leave(a0, cs26Plus32);
             call.leave(a1, sym::ricoLauncher.address);
-            call.leave(a2, s0Value35);
-            call.leave(s0, s0Value35);
+            call.leave(a2, out4);
+            call.leave(s0, out4);
         }
         if (call.callGuest(8, kTransform1da298, kAfterRicoLauncher2)) return;
     afterRicoLauncher2:
@@ -5378,12 +5378,12 @@ afterMathfRand16:
     {
         {
             const uint32_t cs33 = as<FinalBoss>(finalBossSaved)->cs;
-            const uint32_t s0Value49 = call.sp() + offsetof(FinalBossUpdateBossFrame, ramPosX);
+            const uint32_t out5 = call.sp() + offsetof(FinalBossUpdateBossFrame, ramPosX);
             const uint32_t cs33Plus32 = cs33 + 0x20;
             call.leave(a0, cs33Plus32);
             call.leave(a1, sym::ricoLauncher.address);
-            call.leave(a2, s0Value49);
-            call.leave(s0, s0Value49);
+            call.leave(a2, out5);
+            call.leave(s0, out5);
         }
         if (call.callGuest(8, kTransform1da298, kAfterRicoLauncher3)) return;
     afterRicoLauncher3:
@@ -5701,10 +5701,10 @@ afterUpdateTrans8:
     {
         {
             const uint32_t cs38 = as<FinalBoss>(finalBossSaved)->cs;
-            const uint32_t a1Value30 = finalBossSaved + 0x70;
-            const uint64_t s0Value64 = call.reg64(s0);
+            const uint32_t vector8 = finalBossSaved + 0x70;
+            const uint64_t out6 = call.reg64(s0);
             const uint32_t cs38Plus32 = cs38 + 0x20;
-            if (call.callGuest(8, kTransform1da298, kAfterTransform8, {argIn(a0, cs38Plus32), argIn(a1, a1Value30), argIn64(a2, s0Value64)})) return;
+            if (call.callGuest(8, kTransform1da298, kAfterTransform8, {argIn(a0, cs38Plus32), argIn(a1, vector8), argIn64(a2, out6)})) return;
         }
     afterTransform8:
         {

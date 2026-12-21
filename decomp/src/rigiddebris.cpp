@@ -2057,10 +2057,10 @@ afterRigidBodyReset:
 afterFptodp:
     {
         const uint64_t dblHalfSqrt2 = fieldAt<&GameConst::dblHalfSqrt2>(0x4e0000u + 0x78a0);
-        const uint64_t v0Value = call.reg64(v0);
+        const uint64_t lhs = call.reg64(v0);
         f[22] = f[23] ^ 0x80000000;
         call.leave(at, 0x4e0000);
-        if (call.callGuest(8, kDpmul, kAfterDpmul, {argIn64(a0, v0Value), argIn64(a1, dblHalfSqrt2)})) return;
+        if (call.callGuest(8, kDpmul, kAfterDpmul, {argIn64(a0, lhs), argIn64(a1, dblHalfSqrt2)})) return;
     }
 afterDpmul:
     if (call.callGuest(8, kDptofp, kAfterDptofp, {argIn64(a0, call.reg64(v0))})) return;

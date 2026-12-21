@@ -2679,13 +2679,13 @@ halfAngle:
             f[17] = c0_1;
             f[18] = c1_67772e07;
         }
-        const uint32_t a2Value = s3Value + sym::viewFovMats.address;
+        const uint32_t clip = s3Value + sym::viewFovMats.address;
         sdata->viewFovH = f[20];
-        const uint32_t a0Value4 = s3Value + sym::viewScreenMats.address;
+        const uint32_t view = s3Value + sym::viewScreenMats.address;
         const uint32_t highHalf3 = as<ViewDefRec>(definition + 0x4)->highHalf;
         viewDegrees = bozo::fadd(ctx, f[0], f[0]);
         f[0] = viewDegrees;
-        const uint32_t a1Value5 = s3Value + sym::viewClipMats.address;
+        const uint32_t proj = s3Value + sym::viewClipMats.address;
         f[19] = f[13];
         const uint32_t highHalf3Plus16 = highHalf3 + 0x10;
         {
@@ -2703,9 +2703,9 @@ halfAngle:
         }
         call.leave(at, 0x43340000);
         call.leave(v0, highHalf3Plus16);
-        call.leave(a0, a0Value4);
-        call.leave(a1, a1Value5);
-        call.leave(a2, a2Value);
+        call.leave(a0, view);
+        call.leave(a1, proj);
+        call.leave(a2, clip);
         call.leave(s3, s3Value);
     }
     if (call.callGuest(8, kMathfViewScreenMatrix, kScreenMatrix)) return;

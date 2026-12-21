@@ -189,10 +189,10 @@ TMB_ROUTINE(0x1ec4c0, "copy2area__FPUciT0iT0iT0i", calls, none)
         afterMemcpy2:
             {
                 const uint32_t a0Value2 = call.reg(s7) + call.reg(s0);
-                const uint64_t s5Value = call.reg64(s5);
-                const uint32_t a0Value3 = a0Value2 - call.reg(s1);
-                const uint64_t s6Value = call.reg64(s6);
-                if (call.callGuest(8, kMemcpy, kAfterMemcpy3, {argIn(a0, a0Value3), argIn64(a1, s5Value), argIn64(a2, s6Value)})) return;
+                const uint64_t source2 = call.reg64(s5);
+                const uint32_t destination = a0Value2 - call.reg(s1);
+                const uint64_t size2 = call.reg64(s6);
+                if (call.callGuest(8, kMemcpy, kAfterMemcpy3, {argIn(a0, destination), argIn64(a1, source2), argIn64(a2, size2)})) return;
             }
         afterMemcpy3:
             call.move(v0, fp);
@@ -209,10 +209,10 @@ TMB_ROUTINE(0x1ec4c0, "copy2area__FPUciT0iT0iT0i", calls, none)
         afterMemcpy5:
             {
                 const uint32_t a1Value2 = call.reg(s5) + call.reg(s1);
-                const uint32_t a2Value2 = call.reg(s6) - call.reg(s3);
-                const uint32_t a1Value3 = a1Value2 - call.reg(s0);
-                const uint64_t s7Value = call.reg64(s7);
-                if (call.callGuest(8, kMemcpy, kAfterMemcpy6, {argIn64(a0, s7Value), argIn(a1, a1Value3), argIn(a2, a2Value2)})) return;
+                const uint32_t size = call.reg(s6) - call.reg(s3);
+                const uint32_t source = a1Value2 - call.reg(s0);
+                const uint64_t destination2 = call.reg64(s7);
+                if (call.callGuest(8, kMemcpy, kAfterMemcpy6, {argIn64(a0, destination2), argIn(a1, source), argIn(a2, size)})) return;
             }
         afterMemcpy6:
             call.move(v0, fp);

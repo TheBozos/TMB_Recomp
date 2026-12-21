@@ -819,7 +819,8 @@ TMB_ROUTINE(0x1bb8d0, "snd_PlaySoundVolPanPMPB_A", calls, none)
 TMB_RESUMES(0x1bb8d0, 0x1bb908u);
 TMB_WAITS(0x1bb8d0);
 
-// void snd_PlaySoundVolPanPMPB_CB(bank, sound, vol, pan, pitchMod, bend, callback (t2), data (t3)): command 0x11 with
+// void snd_PlaySoundVolPanPMPB_CB(int bank, int sound, int vol, int pan, int pitchMod, int bend, void *callback, void
+// *data): (callback in t2, data in t3) command 0x11 with
 // the six, not waited for. v0 is left holding pan (the original copies a3 through it).
 TMB_ROUTINE(0x1bb918, "snd_PlaySoundVolPanPMPB_CB", calls, none)
 {
@@ -2082,16 +2083,16 @@ TMB_ROUTINE(0x1bb0e8, "snd_BankLoad", calls, none)
     }
     call.open64(0x90, {{s3, 0x40}, {s2, 0x30}, {s0, 0x10}, {ra, 0x80}, {s6, 0x70}, {s5, 0x60}, {s4, 0x50}});
     {
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t source = call.reg64(a0);
         element<&GameData::gSyncStringBuffer>(0x480000u + 0x70c0) = call.reg(a1);
         // gSyncStringBuffer;
         // gSyncStringBuffer;
         as<Snd_BankLoadFrame>(call.sp())->savedS1 = call.reg64(s1);
         call.leave(a0, (sym::gSyncStringBuffer.address + 0x4));
-        call.leave64(a1, a0Value);
+        call.leave64(a1, source);
         call.leave(s0, 0x480000);
         call.leave(s2, 0x480000);
-        call.leave64(s3, a0Value);
+        call.leave64(s3, source);
     }
     if (call.callGuest(8, kStrcpy, kNameCopied)) return;
 nameCopied:
@@ -2335,15 +2336,15 @@ TMB_ROUTINE(0x1bb448, "snd_MMDLoad", calls, none)
     }
     call.open64(0x70, {{s4, 0x50}, {s1, 0x20}, {s3, 0x40}, {s0, 0x10}, {ra, 0x60}, {s2, 0x30}});
     {
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t source = call.reg64(a0);
         element<&GameData::gSyncStringBuffer>(0x480000u + 0x70c0) = call.reg(a1);
         // gSyncStringBuffer;
         // gSyncStringBuffer;
         call.leave(a0, (sym::gSyncStringBuffer.address + 0x4));
-        call.leave64(a1, a0Value);
+        call.leave64(a1, source);
         call.leave(s1, 0x480000);
         call.leave(s3, 0x480000);
-        call.leave64(s4, a0Value);
+        call.leave64(s4, source);
     }
     if (call.callGuest(8, kStrcpy, kNameCopied)) return;
 nameCopied:

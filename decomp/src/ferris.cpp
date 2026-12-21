@@ -767,10 +767,10 @@ afterMathfRotMatrixRPH:
 afterMathfCopyVector:
     {
         const uint32_t cs5 = as<FerrisWheel>(self)->cs;
-        const uint32_t a1Value4 = self + 0x30;
-        const uint64_t a2Value = call.reg64(sp);
+        const uint32_t vector = self + 0x30;
+        const uint64_t out = call.reg64(sp);
         const uint32_t cs5Plus32 = cs5 + 0x20;
-        if (call.callGuest(8, kTransform1da298, kAfterTransform1, {argIn(a0, cs5Plus32), argIn(a1, a1Value4), argIn64(a2, a2Value)})) return;
+        if (call.callGuest(8, kTransform1da298, kAfterTransform1, {argIn(a0, cs5Plus32), argIn(a1, vector), argIn64(a2, out)})) return;
     }
 afterTransform1:
     {
@@ -978,11 +978,11 @@ afterMathfRandf1:
 afterMathfRandf2:
     {
         const uint32_t cs10 = as<FerrisWheel>(self)->cs;
-        const uint32_t a1Value8 = call.sp() + offsetof(FerrisWheelUpdateFerrisWheelFrame, firstPoint);
+        const uint32_t vector2 = call.sp() + offsetof(FerrisWheelUpdateFerrisWheelFrame, firstPoint);
         as<FerrisWheelUpdateFerrisWheelFrame>(call.sp())->firstPointZ = f[0];
-        const uint64_t a2Value3 = call.reg64(sp);
+        const uint64_t out2 = call.reg64(sp);
         const uint32_t cs10Plus32 = cs10 + 0x20;
-        if (call.callGuest(8, kTransform1da298, kAfterTransform2, {argIn(a0, cs10Plus32), argIn(a1, a1Value8), argIn64(a2, a2Value3)})) return;
+        if (call.callGuest(8, kTransform1da298, kAfterTransform2, {argIn(a0, cs10Plus32), argIn(a1, vector2), argIn64(a2, out2)})) return;
     }
 afterTransform2:
     {
@@ -1039,9 +1039,9 @@ secondPoint:
     {
         {
             const uint32_t cs13 = as<FerrisWheel>(self)->cs;
-            const uint64_t a2Value5 = call.reg64(sp);
+            const uint64_t out3 = call.reg64(sp);
             const uint32_t cs13Plus32 = cs13 + 0x20;
-            if (call.callGuest(8, kTransform1da298, kAfterTransform3, {argIn(a0, cs13Plus32), argIn64(a2, a2Value5)})) return;
+            if (call.callGuest(8, kTransform1da298, kAfterTransform3, {argIn(a0, cs13Plus32), argIn64(a2, out3)})) return;
         }
     afterTransform3:
         {

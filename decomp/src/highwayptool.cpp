@@ -89,15 +89,15 @@ TMB_ROUTINE(0x13aab8, "readHighwaysFromDisk__12HighwayPToolP7Highwayi", calls, n
             const uint64_t a0Value2 = call.reg64(sp);
             const uint32_t level = fieldAt<&TheGame::level>(v1Value + 0x3db0);
             const uint32_t v0Value = level << 5;
-            const uint32_t a1Value2 = v0Value + sym::dbFilenames_239680.address;
-            const uint64_t a0Value4 = a0Value2;
+            const uint32_t source = v0Value + sym::dbFilenames_239680.address;
+            const uint64_t destination = a0Value2;
             const uint64_t s0Value2 = a1Value;
             const uint64_t s4Value = a0Value;
             self = static_cast<uint32_t>(s4Value);
             call.leave(v0, v0Value);
             call.leave(v1, v1Value);
-            call.leave64(a0, a0Value4);
-            call.leave(a1, a1Value2);
+            call.leave64(a0, destination);
+            call.leave(a1, source);
             call.leave(a2, sym::dbFilenames_239680.address);
             call.leave64(s0, s0Value2);
             call.leave64(s4, s4Value);
@@ -210,18 +210,18 @@ nextWay:
         const uint32_t pointCount = as<HighwayPointFileWay>(call.reg(s2))->pointCount;
         const uint32_t highwayPointFileWay = call.reg(s2) + 4;
         as<Highway>(highway3)->waypointCount = pointCount;
-        const uint32_t s0Value = pointCount << 4;
+        const uint32_t size = pointCount << 4;
         const uint32_t word = as<HighwayPointFileWay>(highwayPointFileWay - 0x4)->word;
-        const uint32_t s2Value3 = highwayPointFileWay + 4;
+        const uint32_t source2 = highwayPointFileWay + 4;
         as<Highway>(highway3)->lanes = word;
         call.leave(v0, word);
         call.leave(v1, highway3);
         call.leave(a0, highway3);
-        call.leave(a1, s2Value3);
-        call.leave(a2, s0Value);
-        call.leave(s0, s0Value);
+        call.leave(a1, source2);
+        call.leave(a2, size);
+        call.leave(s0, size);
         call.leave(s1, highway3);
-        call.leave(s2, s2Value3);
+        call.leave(s2, source2);
     }
     if (call.callGuest(8, kMemcpy21d008, kAfterCopyPoints)) return;
 afterCopyPoints:

@@ -104,7 +104,7 @@ afterClear:
         const uint64_t waveMatrixQ2 = call.read<uint64_t>(0x4e77f0u + 0x10);
         // unitMat_24cd50;
         const uint64_t waveMatrixQ7 = call.read<uint64_t>(0x4e77f0u + 0x38);
-        const uint32_t s1Value = call.sp() + offsetof(PrisonShipInitAfterFrame, waveMatrix);
+        const uint32_t orientation = call.sp() + offsetof(PrisonShipInitAfterFrame, waveMatrix);
         const uint64_t waveMatrixQ3 = call.read<uint64_t>(0x4e77f0u + 0x18);
         const uint64_t waveMatrixQ4 = call.read<uint64_t>(0x4e77f0u + 0x20);
         const uint64_t waveMatrixQ5 = call.read<uint64_t>(0x4e77f0u + 0x28);
@@ -115,7 +115,7 @@ afterClear:
         // portWave_24cd90;
         as<PrisonShipInitAfterFrame>(call.sp())->waveMatrixQ1 = waveMatrixQ1;
         as<PrisonShipInitAfterFrame>(call.sp())->waveMatrixQ2 = waveMatrixQ2;
-        const uint64_t a3Value2 = call.reg64(sp);
+        const uint64_t offset = call.reg64(sp);
         as<PrisonShipInitAfterFrame>(call.sp())->waveMatrixQ3 = waveMatrixQ3;
         as<PrisonShipInitAfterFrame>(call.sp())->waveMatrixQ4 = waveMatrixQ4;
         as<PrisonShipInitAfterFrame>(call.sp())->waveMatrixQ5 = waveMatrixQ5;
@@ -127,15 +127,15 @@ afterClear:
         call.leave(a0, sym::portWave_24cd90.address);
         call.leave(a1, sym::unitMat_24cd50.address);
         call.leave(a2, 0x45);
-        call.leave64(a3, a3Value2);
-        call.leave(t0, s1Value);
+        call.leave64(a3, offset);
+        call.leave(t0, orientation);
         call.leave(t1, 0);
         call.leave64(t2, waveMatrixQ5);
         call.leave64(t3, waveMatrixQ3);
         call.leave64(t4, waveMatrixQ4);
         call.leave64(t5, waveMatrixQ7);
         call.leave(s0, sym::unitMat_24cd50.address);
-        call.leave(s1, s1Value);
+        call.leave(s1, orientation);
     }
     if (call.callGuest(8, kParticleCreateFxMatrix, kAfterPortWave)) return;
 afterPortWave:
@@ -146,19 +146,19 @@ afterParticleGetParticle1:
         f[0] = waveMatrixM01;
         waveMatrixM10 = 0xbe77a628u; // -0.241845f
         f[1] = waveMatrixM10;
-        const uint64_t s0Value = call.reg64(s0);
+        const uint64_t matrix = call.reg64(s0);
         waveMatrixM20 = 0xbf2a1a3fu; // -0.664463f
         f[2] = waveMatrixM20;
         f[12] = f[20];
-        const uint64_t s1Value2 = call.reg64(s1);
+        const uint64_t orientation2 = call.reg64(s1);
         f[13] = f[21];
         // starbWave_24cda0;
         sdata->portPartic = call.reg(v0);
         as<PrisonShipInitAfterFrame>(call.sp())->waveMatrixM01 = waveMatrixM01;
         as<PrisonShipInitAfterFrame>(call.sp())->waveMatrixM10 = waveMatrixM10;
-        const uint64_t a3Value3 = call.reg64(sp);
+        const uint64_t offset2 = call.reg64(sp);
         as<PrisonShipInitAfterFrame>(call.sp())->waveMatrixM20 = waveMatrixM20;
-        if (call.callGuest(8, kParticleCreateFxMatrix, kAfterStarboardWave, {argIn(a0, sym::starbWave_24cda0.address), argIn64(a1, s0Value), argIn(a2, 0x45), argIn64(a3, a3Value3), argIn64(t0, s1Value2), argIn(t1, 0)})) return;
+        if (call.callGuest(8, kParticleCreateFxMatrix, kAfterStarboardWave, {argIn(a0, sym::starbWave_24cda0.address), argIn64(a1, matrix), argIn(a2, 0x45), argIn64(a3, offset2), argIn64(t0, orientation2), argIn(t1, 0)})) return;
     }
 afterStarboardWave:
     if (call.callGuest(8, kParticleGetParticle, kAfterParticleGetParticle2, {argIn64(a0, call.reg64(v0))})) return;

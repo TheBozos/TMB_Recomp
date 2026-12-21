@@ -2635,10 +2635,10 @@ L_11ab88:
         return;
 afterFptodp:
     {
-        const uint64_t a1Value3 = 0xffa0ull << 46;
-        const uint64_t v0Value6 = call.reg64(v0);
-        call.leave64(a0, v0Value6);
-        call.leave64(a1, a1Value3);
+        const uint64_t rhs = 0xffa0ull << 46;
+        const uint64_t lhs = call.reg64(v0);
+        call.leave64(a0, lhs);
+        call.leave64(a1, rhs);
     }
     if (call.callGuest(8, kDpmul, kAfterDpmul))
         return;
@@ -2650,10 +2650,10 @@ afterDpmul:
         return;
 afterFptodp2:
     {
-        const uint64_t a1Value5 = 0xff40ull << 46;
-        const uint64_t v0Value7 = call.reg64(v0);
-        call.leave64(a0, v0Value7);
-        call.leave64(a1, a1Value5);
+        const uint64_t rhs2 = 0xff40ull << 46;
+        const uint64_t lhs2 = call.reg64(v0);
+        call.leave64(a0, lhs2);
+        call.leave64(a1, rhs2);
     }
     if (call.callGuest(8, kDpmul, kAfterDpmul2))
         return;
@@ -3804,10 +3804,10 @@ afterFptodp:
         return;
 afterFptodp2:
     {
-        const uint64_t a1Value2 = 0xff80ull << 46;
-        const uint64_t v0Value = call.reg64(v0);
-        call.leave64(a0, v0Value);
-        call.leave64(a1, a1Value2);
+        const uint64_t rhs = 0xff80ull << 46;
+        const uint64_t lhs = call.reg64(v0);
+        call.leave64(a0, lhs);
+        call.leave64(a1, rhs);
     }
     if (call.callGuest(8, kDpmul, kAfterDpmul))
         return;
@@ -3849,9 +3849,9 @@ afterDptofp:
     afterFptodp3:
         {
             const uint64_t dblSpinout = element<&GameConst::dblSpinout>(0x4e0000u + 0x4e28);
-            const uint64_t v0Value2 = call.reg64(v0);
+            const uint64_t lhs2 = call.reg64(v0);
             call.leave(at, 0x4e0000);
-            call.leave64(a0, v0Value2);
+            call.leave64(a0, lhs2);
             call.leave64(a1, dblSpinout);
         }
         if (call.callGuest(8, kDpmul, kAfterDpmul3))
@@ -3859,9 +3859,9 @@ afterDptofp:
     afterDpmul3:
         {
             const uint64_t dblSpinout2 = element<&GameConst::dblSpinout>(0x4e0000u + 0x4e30);
-            const uint64_t v0Value3 = call.reg64(v0);
+            const uint64_t lhs3 = call.reg64(v0);
             call.leave(at, 0x4e0000);
-            call.leave64(a0, v0Value3);
+            call.leave64(a0, lhs3);
             call.leave64(a1, dblSpinout2);
         }
         if (call.callGuest(8, kDpdiv, kAfterDpdiv))
@@ -3869,9 +3869,9 @@ afterDptofp:
     afterDpdiv:
         {
             const uint64_t dblSpinout3 = element<&GameConst::dblSpinout>(0x4e0000u + 0x4e38);
-            const uint64_t v0Value4 = call.reg64(v0);
+            const uint64_t lhs4 = call.reg64(v0);
             call.leave(at, 0x4e0000);
-            call.leave64(a0, v0Value4);
+            call.leave64(a0, lhs4);
             call.leave64(a1, dblSpinout3);
         }
         if (call.callGuest(8, kDpadd, kAfterDpadd))
@@ -3896,9 +3896,9 @@ afterDptofp:
 afterFptodp4:
     {
         const uint64_t dblSpinout009 = fieldAt<&GameConst::dblSpinout009>(0x4e0000u + 0x4e40);
-        const uint64_t v0Value5 = call.reg64(v0);
+        const uint64_t lhs5 = call.reg64(v0);
         call.leave(at, 0x4e0000);
-        call.leave64(a0, v0Value5);
+        call.leave64(a0, lhs5);
         call.leave64(a1, dblSpinout009);
     }
     if (call.callGuest(8, kDpmul, kAfterDpmul4))
@@ -3906,9 +3906,9 @@ afterFptodp4:
 afterDpmul4:
     {
         const uint64_t dblSpinoutQuarterPi = fieldAt<&GameConst::dblSpinoutQuarterPi>(0x4e0000u + 0x4e48);
-        const uint64_t v0Value6 = call.reg64(v0);
+        const uint64_t lhs6 = call.reg64(v0);
         call.leave(at, 0x4e0000);
-        call.leave64(a0, v0Value6);
+        call.leave64(a0, lhs6);
         call.leave64(a1, dblSpinoutQuarterPi);
     }
     if (call.callGuest(8, kDpdiv, kAfterDpdiv2))
@@ -3916,9 +3916,9 @@ afterDpmul4:
 afterDpdiv2:
     {
         const uint64_t dblSpinout090 = fieldAt<&GameConst::dblSpinout090>(0x4e0000u + 0x4e50);
-        const uint64_t v0Value7 = call.reg64(v0);
+        const uint64_t lhs7 = call.reg64(v0);
         call.leave(at, 0x4e0000);
-        call.leave64(a0, v0Value7);
+        call.leave64(a0, lhs7);
         call.leave64(a1, dblSpinout090);
     }
     if (call.callGuest(8, kDpadd, kAfterDpadd2))
@@ -3951,9 +3951,9 @@ L_11b6dc:
     afterFptodp6:
         {
             const uint64_t dblSpinout020 = fieldAt<&GameConst::dblSpinout020>(0x4e0000u + 0x4e58);
-            const uint64_t v0Value8 = call.reg64(v0);
+            const uint64_t lhs8 = call.reg64(v0);
             call.leave(at, 0x4e0000);
-            call.leave64(a0, v0Value8);
+            call.leave64(a0, lhs8);
             call.leave64(a1, dblSpinout020);
         }
         if (call.callGuest(8, kDpmul, kAfterDpmul5))
@@ -5065,8 +5065,8 @@ fallTurned:
             const uint64_t s1Value = call.reg64(s1);
             as<VehicleCollisCheapTiresFrame>(call.sp())->upZ = f[0];
             const uint32_t a1Value2 = static_cast<uint32_t>(s1Value) + 0xd0;
-            const uint64_t a2Value = call.reg64(sp);
-            if (call.callGuest(8, kTireUpdateRotationFromPlane, kDone, {argIn64(a0, s1Value), argIn(a1, a1Value2), argIn64(a2, a2Value)})) return;
+            const uint64_t normal2 = call.reg64(sp);
+            if (call.callGuest(8, kTireUpdateRotationFromPlane, kDone, {argIn64(a0, s1Value), argIn(a1, a1Value2), argIn64(a2, normal2)})) return;
         }
     }
 done:
@@ -6539,7 +6539,7 @@ rumbled:
     call.leave(v0, as<Vehicle>(vehicle)->vehicleKind);
 record:
     {
-        const uint64_t s5Value2 = call.reg64(s5);
+        const uint64_t vector2 = call.reg64(s5);
         const uint32_t cs = as<Vehicle>(vehicle)->cs;
         const uint32_t out = self + 0xe0;
         as<Vehicle>(self)->lastHitCarKind = call.reg(v0);
@@ -6549,7 +6549,7 @@ record:
         as<Vehicle>(self)->lastHitCarIndex = carId;
         call.leave(v0, carId);
         call.leave(v1, cs);
-        call.leave64(a0, s5Value2);
+        call.leave64(a0, vector2);
         call.leave(a1, out);
         call.leave(a2, a2Value2);
         call.leave(s2, 0);
@@ -6783,9 +6783,9 @@ rightSide:
             goto noOffset;
         {
             const uint32_t cs4 = as<Vehicle>(self)->cs;
-            const uint32_t a1Value5 = call.sp() + offsetof(VehicleCollisSetCar2CarFlagsFrame, offset3XY);
+            const uint32_t vector = call.sp() + offsetof(VehicleCollisSetCar2CarFlagsFrame, offset3XY);
             const uint32_t cs4Plus32 = cs4 + 0x20;
-            if (call.callGuest(8, kTransformPoint, kOffsetTurnedRight, {argIn(a0, cs4Plus32), argIn(a1, a1Value5)})) return;
+            if (call.callGuest(8, kTransformPoint, kOffsetTurnedRight, {argIn(a0, cs4Plus32), argIn(a1, vector)})) return;
         }
     offsetTurnedRight:
         call.leave(a1, as<Vehicle>(self)->cs);
@@ -6824,9 +6824,9 @@ turbo:
 speedAsDouble:
     {
         const uint64_t dblSemiRamSpeed = fieldAt<&GameConst::dblSemiRamSpeed>(0x4e0000u + 0x4ea0);
-        const uint64_t v0Value8 = call.reg64(v0);
+        const uint64_t lhs = call.reg64(v0);
         call.leave(at, 0x4e0000);
-        if (call.callGuest(8, kDpcmp, kSpeedCompared, {argIn64(a0, v0Value8), argIn64(a1, dblSemiRamSpeed)})) return;
+        if (call.callGuest(8, kDpcmp, kSpeedCompared, {argIn64(a0, lhs), argIn64(a1, dblSemiRamSpeed)})) return;
     }
 speedCompared:
     if (static_cast<int64_t>(call.reg64(v0)) >= 0)

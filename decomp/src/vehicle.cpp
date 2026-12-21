@@ -320,8 +320,8 @@ TMB_ROUTINE(0x1a94c0, "vehicleCheckStun__7Vehicle", calls, none)
         {
             const uint64_t padMask82 = static_cast<uint64_t>(static_cast<int64_t>(std::bit_cast<int8_t>(as<Vehicle>(vehicle)->padMask8)));
             padMask8 = static_cast<uint32_t>(padMask82);
-            const uint32_t a0Value = vehicle + 0x584;
-            call.leave(a0, a0Value);
+            const uint32_t destination = vehicle + 0x584;
+            call.leave(a0, destination);
             call.leave(a1, 0);
             call.leave(a2, 0x12);
             call.leave64(s0, padMask82);
@@ -10058,10 +10058,10 @@ fieldReset:
 fieldHit:
     {
         const uint32_t cs = as<Vehicle>(self)->cs;
-        const uint32_t a1Value2 = call.sp() + offsetof(VehicleMinionTakeHitFrame, shield0Offset);
-        const uint64_t a2Value = call.reg64(sp);
+        const uint32_t vector3 = call.sp() + offsetof(VehicleMinionTakeHitFrame, shield0Offset);
+        const uint64_t out = call.reg64(sp);
         const uint32_t csPlus32 = cs + 0x20;
-        if (call.callGuest(8, kTransformVector, kShield1Turned, {argIn(a0, csPlus32), argIn(a1, a1Value2), argIn64(a2, a2Value)})) return;
+        if (call.callGuest(8, kTransformVector, kShield1Turned, {argIn(a0, csPlus32), argIn(a1, vector3), argIn64(a2, out)})) return;
     }
 shield1Turned:
     {
@@ -10135,18 +10135,18 @@ shield1Done:
     }
     {
         const uint32_t cs3 = as<Vehicle>(self)->cs;
-        const uint32_t a1Value4 = call.sp() + offsetof(VehicleMinionTakeHitFrame, shield1Offset);
-        const uint64_t a2Value3 = call.reg64(sp);
+        const uint32_t vector4 = call.sp() + offsetof(VehicleMinionTakeHitFrame, shield1Offset);
+        const uint64_t out3 = call.reg64(sp);
         const uint32_t cs3Plus32 = cs3 + 0x20;
-        if (call.callGuest(8, kTransformVector, kShield2Turned, {argIn(a0, cs3Plus32), argIn(a1, a1Value4), argIn64(a2, a2Value3)})) return;
+        if (call.callGuest(8, kTransformVector, kShield2Turned, {argIn(a0, cs3Plus32), argIn(a1, vector4), argIn64(a2, out3)})) return;
     }
 shield2Turned:
     {
         const uint32_t turretNode_1ec8 = as<Vehicle>(self)->turretNode_1ec8;
-        const uint64_t a1Value5 = call.reg64(sp);
-        const uint64_t a2Value4 = call.reg64(sp);
+        const uint64_t vector5 = call.reg64(sp);
+        const uint64_t out4 = call.reg64(sp);
         const uint32_t turretNode_1ec8Plus16 = turretNode_1ec8 + 0x10;
-        if (call.callGuest(8, kTransformVector, kShield2TurnedAgain, {argIn(a0, turretNode_1ec8Plus16), argIn64(a1, a1Value5), argIn64(a2, a2Value4)})) return;
+        if (call.callGuest(8, kTransformVector, kShield2TurnedAgain, {argIn(a0, turretNode_1ec8Plus16), argIn64(a1, vector5), argIn64(a2, out4)})) return;
     }
 shield2TurnedAgain:
     {
@@ -10220,18 +10220,18 @@ shield2Done:
     }
     {
         const uint32_t cs5 = as<Vehicle>(self)->cs;
-        const uint32_t a1Value7 = call.sp() + offsetof(VehicleMinionTakeHitFrame, shield2Offset);
-        const uint64_t a2Value6 = call.reg64(sp);
+        const uint32_t vector6 = call.sp() + offsetof(VehicleMinionTakeHitFrame, shield2Offset);
+        const uint64_t out5 = call.reg64(sp);
         const uint32_t cs5Plus32 = cs5 + 0x20;
-        if (call.callGuest(8, kTransformVector, kShield3Turned, {argIn(a0, cs5Plus32), argIn(a1, a1Value7), argIn64(a2, a2Value6)})) return;
+        if (call.callGuest(8, kTransformVector, kShield3Turned, {argIn(a0, cs5Plus32), argIn(a1, vector6), argIn64(a2, out5)})) return;
     }
 shield3Turned:
     {
         const uint32_t turretNode_1ec82 = as<Vehicle>(self)->turretNode_1ec8;
-        const uint64_t a1Value8 = call.reg64(sp);
-        const uint64_t a2Value7 = call.reg64(sp);
+        const uint64_t vector7 = call.reg64(sp);
+        const uint64_t out6 = call.reg64(sp);
         const uint32_t turretNode_1ec82Plus16 = turretNode_1ec82 + 0x10;
-        if (call.callGuest(8, kTransformVector, kShield3TurnedAgain, {argIn(a0, turretNode_1ec82Plus16), argIn64(a1, a1Value8), argIn64(a2, a2Value7)})) return;
+        if (call.callGuest(8, kTransformVector, kShield3TurnedAgain, {argIn(a0, turretNode_1ec82Plus16), argIn64(a1, vector7), argIn64(a2, out6)})) return;
     }
 shield3TurnedAgain:
     {
@@ -10305,18 +10305,18 @@ shield3Done:
     }
     {
         const uint32_t cs7 = as<Vehicle>(self)->cs;
-        const uint32_t a1Value10 = call.sp() + offsetof(VehicleMinionTakeHitFrame, shield3Offset);
-        const uint64_t a2Value9 = call.reg64(sp);
+        const uint32_t vector = call.sp() + offsetof(VehicleMinionTakeHitFrame, shield3Offset);
+        const uint64_t out7 = call.reg64(sp);
         const uint32_t cs7Plus32 = cs7 + 0x20;
-        if (call.callGuest(8, kTransformVector, kShield4Turned, {argIn(a0, cs7Plus32), argIn(a1, a1Value10), argIn64(a2, a2Value9)})) return;
+        if (call.callGuest(8, kTransformVector, kShield4Turned, {argIn(a0, cs7Plus32), argIn(a1, vector), argIn64(a2, out7)})) return;
     }
 shield4Turned:
     {
         const uint32_t turretNode_1ec83 = as<Vehicle>(self)->turretNode_1ec8;
-        const uint64_t a1Value11 = call.reg64(sp);
-        const uint64_t a2Value10 = call.reg64(sp);
+        const uint64_t vector2 = call.reg64(sp);
+        const uint64_t out2 = call.reg64(sp);
         const uint32_t turretNode_1ec83Plus16 = turretNode_1ec83 + 0x10;
-        if (call.callGuest(8, kTransformVector, kShield4TurnedAgain, {argIn(a0, turretNode_1ec83Plus16), argIn64(a1, a1Value11), argIn64(a2, a2Value10)})) return;
+        if (call.callGuest(8, kTransformVector, kShield4TurnedAgain, {argIn(a0, turretNode_1ec83Plus16), argIn64(a1, vector2), argIn64(a2, out2)})) return;
     }
 shield4TurnedAgain:
     {
@@ -11252,9 +11252,9 @@ slowDown:
         if (call.callGuest(8, kFptodp, kToDouble)) return;
     toDouble:
         {
-            const uint64_t a1Value5 = 0xff40ull << 46;
-            const uint64_t v0Value16 = call.reg64(v0);
-            if (call.callGuest(8, kDpmul, kQuartered, {argIn64(a0, v0Value16), argIn64(a1, a1Value5)})) return;
+            const uint64_t rhs = 0xff40ull << 46;
+            const uint64_t lhs = call.reg64(v0);
+            if (call.callGuest(8, kDpmul, kQuartered, {argIn64(a0, lhs), argIn64(a1, rhs)})) return;
         }
     quartered:
         if (call.callGuest(8, kDptofp, kToFloat, {argIn64(a0, call.reg64(v0))})) return;
@@ -14860,10 +14860,10 @@ freezeLocked:
 freezePoint:
     {
         const uint32_t cs = as<Vehicle>(self)->cs;
-        const uint64_t a1Value = call.reg64(sp);
-        const uint64_t a2Value2 = call.reg64(sp);
+        const uint64_t vector3 = call.reg64(sp);
+        const uint64_t out = call.reg64(sp);
         const uint32_t csPlus32 = cs + 0x20;
-        if (call.callGuest(8, kTransformVector, kFreezeTurned, {argIn(a0, csPlus32), argIn64(a1, a1Value), argIn64(a2, a2Value2)})) return;
+        if (call.callGuest(8, kTransformVector, kFreezeTurned, {argIn(a0, csPlus32), argIn64(a1, vector3), argIn64(a2, out)})) return;
     }
 freezeTurned:
     if (call.callGuest(8, kMathfAddVector, kFreezePlaced, {argIn(a0, self + 0x2760), argIn(a1, self + 0x1d0), argIn64(a2, call.reg64(sp))})) return;
@@ -14905,10 +14905,10 @@ minionLocked:
 minionPoint:
     {
         const uint32_t cs2 = as<Vehicle>(self)->cs;
-        const uint64_t a1Value2 = call.reg64(sp);
-        const uint64_t a2Value4 = call.reg64(sp);
+        const uint64_t vector4 = call.reg64(sp);
+        const uint64_t out2 = call.reg64(sp);
         const uint32_t cs2Plus32 = cs2 + 0x20;
-        if (call.callGuest(8, kTransformVector, kMinionTurned, {argIn(a0, cs2Plus32), argIn64(a1, a1Value2), argIn64(a2, a2Value4)})) return;
+        if (call.callGuest(8, kTransformVector, kMinionTurned, {argIn(a0, cs2Plus32), argIn64(a1, vector4), argIn64(a2, out2)})) return;
     }
 minionTurned:
     if (call.callGuest(8, kMathfAddVector, kMinionPlaced, {argIn(a0, self + 0x2760), argIn(a1, self + 0x1d0), argIn64(a2, call.reg64(sp))})) return;
@@ -19443,10 +19443,10 @@ L1a6fcc:
         f[0] = topHeightRear10;
         bottomZ15 = 0xc10ae560u; // -8.681f
         f[7] = bottomZ15;
-        const uint32_t a1Value = call.reg(a0) + 0x10;
+        const uint32_t pos = call.reg(a0) + 0x10;
         tireOffsetX15 = 0x411a8f5cu; // 9.66f
         f[9] = tireOffsetX15;
-        const uint32_t a0Value2 = call.reg(a0) + 0x20;
+        const uint32_t mat = call.reg(a0) + 0x20;
         frontAxleY14 = 0x416570a4u; // 14.34f
         f[8] = frontAxleY14;
         rearAxleY13 = 0xc23345a2u; // -44.818f
@@ -19480,7 +19480,7 @@ L1a6fcc:
         as<Vehicle>(self)->topHeightFront = topHeightRear10;
         as<Vehicle>(self)->topHeightMid = topHeightRear10;
         call.leave(at, 0x420c0000);
-        if (call.callGuest(8, kForceFieldCreate, kAfterForceFieldCreate, {argIn(a0, a0Value2), argIn(a1, a1Value), argIn(a2, carId)})) return;
+        if (call.callGuest(8, kForceFieldCreate, kAfterForceFieldCreate, {argIn(a0, mat), argIn(a1, pos), argIn(a2, carId)})) return;
     }
 afterForceFieldCreate:
     if (call.callGuest(8, kForceFieldSetState, kAfterForceFieldSetState, {argIn(a0, 2)})) return;

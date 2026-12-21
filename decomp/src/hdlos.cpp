@@ -4112,18 +4112,18 @@ tested:
     if (call.reg64(v0) != 0)
     {
         {
-            const uint32_t a1Value = call.sp() + offsetof(HdBspNode3Frame, resultNormal);
+            const uint32_t vector = call.sp() + offsetof(HdBspNode3Frame, resultNormal);
             // type: v1 HdResult
             as<HdResult>(hdResult_4fbedc3)->hit = 1u;
             // type: s3 HdCurStack
             const uint32_t matrixIndex = as<HdCurStack>(hdCurStack)->matrixIndex;
             const uint32_t hdResult_4fbedc = sdata->hdResult_4fbedc;
             const uint32_t a0Value = matrixIndex << 6;
-            const uint32_t a0Value2 = a0Value + sym::hdMatStack_551e80.address;
+            const uint32_t matrix = a0Value + sym::hdMatStack_551e80.address;
             const uint32_t hdResult_4fbedcPlus16 = hdResult_4fbedc + 0x10;
             call.leave(v0, 1);
-            call.leave(a0, a0Value2);
-            call.leave(a1, a1Value);
+            call.leave(a0, matrix);
+            call.leave(a1, vector);
             call.leave(a2, hdResult_4fbedcPlus16);
             call.leave(s0, sym::hdMatStack_551e80.address);
         }
@@ -4320,11 +4320,11 @@ distance:
         const uint32_t hdResult_4fbedc = sdata->hdResult_4fbedc;
         const uint32_t a0Value3 = a0Value2 << 6;
         f[20] = bozo::fsub(ctx, f[0], f[1]);
-        const uint64_t s1Value3 = call.reg64(s1);
-        const uint32_t a0Value4 = a0Value3 + sym::hdMatStack_551e80.address;
+        const uint64_t vector = call.reg64(s1);
+        const uint32_t matrix = a0Value3 + sym::hdMatStack_551e80.address;
         const uint32_t hdResult_4fbedcPlus16 = hdResult_4fbedc + 0x10;
-        call.leave(a0, a0Value4);
-        call.leave64(a1, s1Value3);
+        call.leave(a0, matrix);
+        call.leave64(a1, vector);
         call.leave(a2, hdResult_4fbedcPlus16);
         call.leave(s0, hiercollisionvolume3);
         call.leave(s3, sym::hdMatStack_551e80.address);
@@ -4367,14 +4367,14 @@ slope:
 offset:
     {
         const uint32_t a0Value5 = call.read<uint16_t>((call.reg(s6) + 0x28));
-        const uint32_t s0Value3 = call.sp() + offsetof(HdLosResultFrame, turnedOffset);
-        const uint64_t s1Value4 = call.reg64(s1);
+        const uint32_t out = call.sp() + offsetof(HdLosResultFrame, turnedOffset);
+        const uint64_t vector2 = call.reg64(s1);
         const uint32_t a0Value6 = a0Value5 << 6;
-        const uint32_t a0Value7 = a0Value6 + call.reg(s3);
-        call.leave(a0, a0Value7);
-        call.leave64(a1, s1Value4);
-        call.leave(a2, s0Value3);
-        call.leave(s0, s0Value3);
+        const uint32_t matrix2 = a0Value6 + call.reg(s3);
+        call.leave(a0, matrix2);
+        call.leave64(a1, vector2);
+        call.leave(a2, out);
+        call.leave(s0, out);
     }
     if (call.callGuest(8, kMathfMulTransVec, kOffsetTurned)) return;
 offsetTurned:

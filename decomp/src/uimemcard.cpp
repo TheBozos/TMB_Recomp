@@ -3849,9 +3849,9 @@ heightN:
     if (call.callGuest(8, kDpmul, kHeightHalf, {argIn64(a0, call.reg64(v0)), argIn64(a1, call.reg64(s0))})) return;
 heightHalf:
     {
-        const uint64_t a1Value3 = 0x8076ull << 47;
-        const uint64_t v0Value = call.reg64(v0);
-        if (call.callGuest(8, kDpmul, kHeightScaled, {argIn64(a0, v0Value), argIn64(a1, a1Value3)})) return;
+        const uint64_t rhs = 0x8076ull << 47;
+        const uint64_t lhs = call.reg64(v0);
+        if (call.callGuest(8, kDpmul, kHeightScaled, {argIn64(a0, lhs), argIn64(a1, rhs)})) return;
     }
 heightScaled:
     if (call.callGuest(8, kDptoli, kHeight, {argIn64(a0, call.reg64(v0))})) return;
@@ -3869,9 +3869,9 @@ yN:
 yHalf:
     {
         const uint64_t dblTextSize170 = fieldAt<&GameConst::dblTextSize170>(0x4f0000u + 0xdb8);
-        const uint64_t v0Value2 = call.reg64(v0);
+        const uint64_t lhs2 = call.reg64(v0);
         call.leave(at, 0x4f0000);
-        if (call.callGuest(8, kDpmul, kYScaled, {argIn64(a0, v0Value2), argIn64(a1, dblTextSize170)})) return;
+        if (call.callGuest(8, kDpmul, kYScaled, {argIn64(a0, lhs2), argIn64(a1, dblTextSize170)})) return;
     }
 yScaled:
     if (call.callGuest(8, kDptoli, kY, {argIn64(a0, call.reg64(v0))})) return;
@@ -3889,9 +3889,9 @@ sizeN:
     if (call.callGuest(8, kDpmul, kSizeHalf, {argIn64(a0, call.reg64(v0)), argIn64(a1, call.reg64(s0))})) return;
 sizeHalf:
     {
-        const uint64_t a1Value5 = 0x804cull << 47;
-        const uint64_t v0Value3 = call.reg64(v0);
-        if (call.callGuest(8, kDpmul, kSizeScaled, {argIn64(a0, v0Value3), argIn64(a1, a1Value5)})) return;
+        const uint64_t rhs2 = 0x804cull << 47;
+        const uint64_t lhs3 = call.reg64(v0);
+        if (call.callGuest(8, kDpmul, kSizeScaled, {argIn64(a0, lhs3), argIn64(a1, rhs2)})) return;
     }
 sizeScaled:
     if (call.callGuest(8, kDptoli, kSize, {argIn64(a0, call.reg64(v0))})) return;
@@ -5386,9 +5386,9 @@ entry:
     else
     {
         {
-            const uint64_t a0Value7 = call.reg64(sp);
+            const uint64_t buffer = call.reg64(sp);
             call.leave(v0, 0x4f0000);
-            if (call.callGuest(8, kSprintf, kEmptyFormatted, {argIn64(a0, a0Value7), argIn(a1, 0x4f17f0u)})) return;
+            if (call.callGuest(8, kSprintf, kEmptyFormatted, {argIn64(a0, buffer), argIn(a1, 0x4f17f0u)})) return;
         }
     emptyFormatted:
         call.leave(v0, call.reg(s0) + 1);
@@ -5433,19 +5433,19 @@ spNumbered:
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), call.reg(s6)));
     {
         const uint64_t v0Value5 = call.reg64(v0);
-        const uint64_t s2Value = call.reg64(s2);
+        const uint64_t format = call.reg64(s2);
         const uint64_t s3Value4 = call.reg64(s3);
         const uint32_t tmSpMemCardData2 = call.reg(a0) + call.reg(s5);
         // type: tmSpMemCardData2 TmSpMemCardData
         const uint32_t word03 = as<TmSpMemCardData>(tmSpMemCardData2)->word0;
-        const uint64_t a0Value8 = call.reg64(sp);
+        const uint64_t buffer2 = call.reg64(sp);
         const uint64_t v0Value6 = wide(word03) & 0x7ffull;
         const uint32_t v0Value7 = static_cast<uint32_t>(v0Value6) << 2;
         const uint32_t v0Value8 = v0Value7 + call.reg(s7);
         const uint32_t carNames = element<&GameData::carNames>(v0Value8);
         call.leave(v0, v0Value8);
         call.leave(v1, tmSpMemCardData2);
-        if (call.callGuest(8, kSprintf, kSpFormatted, {argIn64(a0, a0Value8), argIn64(a1, s2Value), argIn64(a2, v0Value5), argIn(a3, carNames), argIn64(t0, s3Value4)})) return;
+        if (call.callGuest(8, kSprintf, kSpFormatted, {argIn64(a0, buffer2), argIn64(a1, format), argIn64(a2, v0Value5), argIn(a3, carNames), argIn64(t0, s3Value4)})) return;
     }
 spFormatted:
     call.leave(v0, call.reg(s0) + 1);
@@ -5479,12 +5479,12 @@ coopNumbered:
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), call.reg(fp)));
     {
         const uint64_t v0Value11 = call.reg64(v0);
-        const uint64_t s2Value2 = call.reg64(s2);
+        const uint64_t format2 = call.reg64(s2);
         const uint64_t s3Value5 = call.reg64(s3);
         const uint32_t tmCoopMemCardData2 = call.reg(a0) + call.reg(s4);
         // type: tmCoopMemCardData2 TmCoopMemCardData
         const uint32_t word1 = as<TmCoopMemCardData>(tmCoopMemCardData2)->word1;
-        const uint64_t a0Value9 = call.reg64(sp);
+        const uint64_t buffer3 = call.reg64(sp);
         const uint32_t t2Value = word1 >> 12;
         const uint64_t v0Value12 = wide(word1) & 0x1full;
         const uint64_t t2Value2 = wide(t2Value) & 0x7cull;
@@ -5495,7 +5495,7 @@ coopNumbered:
         const uint32_t carNames3 = element<&GameData::carNames>(v0Value14);
         call.leave(v0, v0Value14);
         call.leave(v1, tmCoopMemCardData2);
-        if (call.callGuest(8, kSprintf, kCoopFormatted, {argIn64(a0, a0Value9), argIn64(a1, s2Value2), argIn64(a2, v0Value11), argIn(a3, carNames3), argIn(t0, carNames2), argIn64(t1, s3Value5), argIn(t2, t2Value3)})) return;
+        if (call.callGuest(8, kSprintf, kCoopFormatted, {argIn64(a0, buffer3), argIn64(a1, format2), argIn64(a2, v0Value11), argIn(a3, carNames3), argIn(t0, carNames2), argIn64(t1, s3Value5), argIn(t2, t2Value3)})) return;
     }
 coopFormatted:
     call.leave(v0, call.reg(s0) + 1);
@@ -6630,8 +6630,8 @@ checkAnswer:
             goto notSlot2;
     }
     {
-        const uint64_t a2Value7 = call.reg64(a2);
-        if (call.callGuest(8, kSprintf, kSlot2Named, {argIn64(a0, a2Value7), argIn(a1, 0x4f12b0u)})) return;
+        const uint64_t buffer = call.reg64(a2);
+        if (call.callGuest(8, kSprintf, kSlot2Named, {argIn64(a0, buffer), argIn(a1, 0x4f12b0u)})) return;
     }
 slot2Named:
     {
@@ -6648,9 +6648,9 @@ notSlot2:
     if (call.reg64(s6) == call.reg64(v0))
     {
         {
-            const uint64_t a2Value8 = call.reg64(a2);
+            const uint64_t buffer2 = call.reg64(a2);
             const uint32_t a2Value9 = call.reg(s0) + 0xa;
-            if (call.callGuest(8, kSprintf, kMtapNamed, {argIn64(a0, a2Value8), argIn(a1, 0x4f12c8u), argIn(a2, a2Value9)})) return;
+            if (call.callGuest(8, kSprintf, kMtapNamed, {argIn64(a0, buffer2), argIn(a1, 0x4f12c8u), argIn(a2, a2Value9)})) return;
         }
     mtapNamed:
          goto slotNamed;
@@ -6939,9 +6939,9 @@ globalChecked:
             goto notSlot2;
     }
     {
-        const uint32_t a0Value5 = self + 0x148;
+        const uint32_t buffer = self + 0x148;
         call.leave(v0, 0x4f0000);
-        if (call.callGuest(8, kSprintf, kGlobalSlot2Named, {argIn(a0, a0Value5), argIn(a1, 0x4f12b0u)})) return;
+        if (call.callGuest(8, kSprintf, kGlobalSlot2Named, {argIn(a0, buffer), argIn(a1, 0x4f12b0u)})) return;
     }
 globalSlot2Named:
     call.leave(v0, 1);
@@ -6954,10 +6954,10 @@ notSlot2:
             goto noMtap;
     }
     {
-        const uint32_t a0Value6 = self + 0x148;
+        const uint32_t buffer2 = self + 0x148;
         const uint32_t a2Value = call.reg(s3) + 0xa;
         call.leave(v0, 0x4f0000);
-        if (call.callGuest(8, kSprintf, kGlobalMtapNamed, {argIn(a0, a0Value6), argIn(a1, 0x4f12c8u), argIn(a2, a2Value)})) return;
+        if (call.callGuest(8, kSprintf, kGlobalMtapNamed, {argIn(a0, buffer2), argIn(a1, 0x4f12c8u), argIn(a2, a2Value)})) return;
     }
 globalMtapNamed:
     call.leave(v0, 1);
@@ -7062,8 +7062,8 @@ checkRoom:
         if (call.reg64(s6) == call.reg64(s3))
         {
             {
-                const uint64_t s0Value3 = call.reg64(s0);
-                if (call.callGuest(8, kSprintf, kRoomSlot2Named, {argIn64(a0, s0Value3), argIn(a1, 0x4f12b0u)})) return;
+                const uint64_t buffer3 = call.reg64(s0);
+                if (call.callGuest(8, kSprintf, kRoomSlot2Named, {argIn64(a0, buffer3), argIn(a1, 0x4f12b0u)})) return;
             }
         }
     roomSlot2Named:
@@ -7071,9 +7071,9 @@ checkRoom:
         if (call.reg64(s7) == call.reg64(s3))
         {
             {
-                const uint64_t s0Value4 = call.reg64(s0);
+                const uint64_t buffer4 = call.reg64(s0);
                 const uint32_t a2Value2 = call.reg(s6) + 0xa;
-                if (call.callGuest(8, kSprintf, kRoomMtapNamed, {argIn64(a0, s0Value4), argIn(a1, 0x4f12c8u), argIn(a2, a2Value2)})) return;
+                if (call.callGuest(8, kSprintf, kRoomMtapNamed, {argIn64(a0, buffer4), argIn(a1, 0x4f12c8u), argIn(a2, a2Value2)})) return;
             }
         roomMtapNamed:
             call.leave(v0, 1);

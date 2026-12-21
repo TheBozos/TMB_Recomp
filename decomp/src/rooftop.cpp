@@ -2205,8 +2205,8 @@ updateArc:
         {
             const uint64_t a1Value5 = static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(a1Value4)));
             const uint32_t a1Value6 = static_cast<uint32_t>(a1Value5) << 2;
-            const uint32_t a1Value7 = s4Value + a1Value6;
-            if (call.callGuest(8, kArcUpdate1e2670, kAfterArcUpdate, {argIn(a1, a1Value7)})) return;
+            const uint32_t colors2 = s4Value + a1Value6;
+            if (call.callGuest(8, kArcUpdate1e2670, kAfterArcUpdate, {argIn(a1, colors2)})) return;
         }
     afterArcUpdate:
         call.leave(t1, sdata->count_4fb9c8);

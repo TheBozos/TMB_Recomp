@@ -1477,19 +1477,19 @@ afterMathfRandf2:
         c0_124 = 0x3df5c28fu; // 0.12f
         const uint32_t s1Value = self + call.reg(s1);
         const uint32_t a2Value2 = call.reg(fp) + 0x120;
-        const uint64_t s6Value2 = call.reg64(s6);
+        const uint64_t matrix2 = call.reg64(s6);
         sum27 = bozo::fadd(ctx, f[24], c0_124);
-        const uint32_t a2Value3 = s1Value + a2Value2;
-        const uint64_t s5Value2 = call.reg64(s5);
+        const uint32_t out = s1Value + a2Value2;
+        const uint64_t vector = call.reg64(s5);
         {
             const uint32_t sum7 = bozo::fadd(ctx, sum27, f[25]);
             const uint32_t sum8 = bozo::fadd(ctx, sum7, f[0]);
             as<DebrisStuffBlowDebrisFrame>(call.sp())->vectorZ = sum8;
             f[1] = sum8;
         }
-        call.leave64(a0, s6Value2);
-        call.leave64(a1, s5Value2);
-        call.leave(a2, a2Value3);
+        call.leave64(a0, matrix2);
+        call.leave64(a1, vector);
+        call.leave(a2, out);
         call.leave(s1, s1Value);
     }
     if (call.callGuest(8, kTransform1da298, kAfterTransform2)) return;
@@ -1615,19 +1615,19 @@ checkOpcode4:
             c0_125 = 0x3df5c28fu; // 0.12f
             const uint32_t s2Value = self + call.reg(s2);
             const uint32_t a2Value4 = call.reg(fp) + 0x120;
-            const uint64_t s6Value4 = call.reg64(s6);
+            const uint64_t matrix3 = call.reg64(s6);
             sum28 = bozo::fadd(ctx, f[24], c0_125);
-            const uint32_t a2Value5 = s2Value + a2Value4;
-            const uint64_t s5Value4 = call.reg64(s5);
+            const uint32_t out2 = s2Value + a2Value4;
+            const uint64_t vector2 = call.reg64(s5);
             {
                 const uint32_t sum14 = bozo::fadd(ctx, sum28, f[25]);
                 const uint32_t sum15 = bozo::fadd(ctx, sum14, f[0]);
                 as<DebrisStuffBlowDebrisFrame>(call.sp())->vectorZ = sum15;
                 f[1] = sum15;
             }
-            call.leave64(a0, s6Value4);
-            call.leave64(a1, s5Value4);
-            call.leave(a2, a2Value5);
+            call.leave64(a0, matrix3);
+            call.leave64(a1, vector2);
+            call.leave(a2, out2);
             call.leave(s2, s2Value);
         }
         if (call.callGuest(8, kTransform1da298, kAfterTransform4)) return;
@@ -1784,15 +1784,15 @@ storeSide:
     call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, debrisIndex7, 0xb20u));
     {
         const uint32_t fpValue3 = pieceIndex9 << 4;
-        const uint64_t s5Value5 = call.reg64(s5);
+        const uint64_t vector3 = call.reg64(s5);
         const uint32_t v0Value16 = fpValue3 + 0x120;
-        const uint64_t s3Value3 = call.reg64(s3);
+        const uint64_t matrix = call.reg64(s3);
         const uint32_t a2Value6 = self + call.reg(s0);
-        const uint32_t a2Value7 = a2Value6 + v0Value16;
+        const uint32_t out3 = a2Value6 + v0Value16;
         call.leave(v0, v0Value16);
-        call.leave64(a0, s3Value3);
-        call.leave64(a1, s5Value5);
-        call.leave(a2, a2Value7);
+        call.leave64(a0, matrix);
+        call.leave64(a1, vector3);
+        call.leave(a2, out3);
         call.leave(fp, fpValue3);
     }
     if (call.callGuest(8, kTransform1da298, kAfterTransform5)) return;

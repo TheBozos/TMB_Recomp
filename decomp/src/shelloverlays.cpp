@@ -2634,18 +2634,18 @@ TMB_ROUTINE(0x164ba8, "rank34Players__FPiPf", calls, none)
     {
         const uint32_t shell = sdata->shell;
         const uint32_t v1Value = shell + 0x18000u;
-        const uint32_t s1Value = call.sp() + 0x10;
+        const uint32_t destination = call.sp() + 0x10;
         const uint64_t a0Value = call.reg64(a0);
         const uint64_t a1Value = call.reg64(a1);
         // type: v1Value ShellInfo 0x18000
         const uint32_t numPlayers = fieldAt<&ShellInfo::numPlayers>(v1Value + 0x2360);
         call.leave64(v0, 0x18000ull);
         call.leave(v1, v1Value);
-        call.leave(a0, s1Value);
+        call.leave(a0, destination);
         call.leave(a1, 0);
         call.leave(a2, 0x10);
         call.leave(s0, numPlayers);
-        call.leave(s1, s1Value);
+        call.leave(s1, destination);
         call.leave64(s2, a1Value);
         call.leave64(s3, a0Value);
     }
@@ -3720,14 +3720,14 @@ grey:
         // type: s4 Vehicle 0x0
         const uint32_t vehicleKind = as<Vehicle>(call.reg(s4))->vehicleKind;
         const uint32_t v1Value2 = call.reg(s7) + 0x64a0;
-        const uint64_t a0Value2 = call.reg64(sp);
+        const uint64_t buffer = call.reg64(sp);
         const uint32_t v0Value5 = static_cast<uint32_t>(static_cast<int32_t>(vehicleKind) >> 5);
         const uint32_t v0Value6 = v0Value5 << 2;
         const uint32_t v0Value7 = v0Value6 + v1Value2;
         const uint32_t carNames = element<&GameData::carNames>(v0Value7);
         call.leave(v0, v0Value7);
         call.leave(v1, v1Value2);
-        call.leave64(a0, a0Value2);
+        call.leave64(a0, buffer);
         call.leave(a1, 0x4e8230u);
         call.leave(a2, carNames);
         call.leave(s5, 0);
@@ -3814,28 +3814,28 @@ rowColour:
         carShown:
             {
                 const uint32_t shell3 = sdata->shell;
-                const uint64_t a0Value3 = call.reg64(sp);
-                const uint64_t s3Value2 = call.reg64(s3);
+                const uint64_t buffer2 = call.reg64(sp);
+                const uint64_t format = call.reg64(s3);
                 const uint32_t v0Value15 = shell3 + call.reg(s1);
                 const uint32_t v0Value16 = v0Value15 + call.reg(s2);
                 // type: v0Value16 ShellInfo 0x18000
                 const uint32_t playerScore3 = element<&ShellInfo::playerScore>(v0Value16 + 0x2330);
                 call.leave(v0, v0Value16);
-                if (call.callGuest(8, kSprintf, kWinsText, {argIn64(a0, a0Value3), argIn64(a1, s3Value2), argIn(a2, playerScore3)})) return;
+                if (call.callGuest(8, kSprintf, kWinsText, {argIn64(a0, buffer2), argIn64(a1, format), argIn(a2, playerScore3)})) return;
             }
         winsText:
             if (call.callGuest(8, kFontSpritePrintXY, kWinsShown, {argIn(a0, 0), argIn(a1, 0x168), argIn64(a2, call.reg64(s0)), argIn64(a3, call.reg64(sp))})) return;
         winsShown:
             {
                 const uint32_t shell4 = sdata->shell;
-                const uint64_t s3Value3 = call.reg64(s3);
-                const uint64_t a0Value4 = call.reg64(sp);
+                const uint64_t format2 = call.reg64(s3);
+                const uint64_t buffer3 = call.reg64(sp);
                 const uint32_t v0Value17 = shell4 + call.reg(s1);
                 const uint32_t v0Value18 = v0Value17 + call.reg(s2);
                 // type: v0Value18 ShellInfo 0x18000
                 const uint32_t playerDeaths = element<&ShellInfo::playerDeaths>(v0Value18 + 0x2340);
                 call.leave(v0, v0Value18);
-                if (call.callGuest(8, kSprintf, kLossesText, {argIn64(a0, a0Value4), argIn64(a1, s3Value3), argIn(a2, playerDeaths)})) return;
+                if (call.callGuest(8, kSprintf, kLossesText, {argIn64(a0, buffer3), argIn64(a1, format2), argIn(a2, playerDeaths)})) return;
             }
         lossesText:
             if (call.callGuest(8, kFontSpritePrintXY, kLossesShown, {argIn64(a2, call.reg64(s0)), argIn(a0, 0), argIn(a1, 0x1c8), argIn64(a3, call.reg64(sp))})) return;
@@ -4106,12 +4106,12 @@ rowColour:
                 const uint32_t a2Value2 = a2Value + 1;
                 // type: v0Value4 TheGame 0x1b3dd4
                 viewVehicle = element<&TheGame::viewVehicle>(v0Value4);
-                const uint64_t s4Value = call.reg64(s4);
+                const uint64_t buffer = call.reg64(s4);
                 const uint32_t s1Value = call.reg(s7) - 0x5268;
                 const uint32_t s2Value = rank + 1;
                 call.leave(v0, 0x500000);
                 call.leave(v1, viewVehicle);
-                call.leave64(a0, s4Value);
+                call.leave64(a0, buffer);
                 call.leave(a1, 0x4fade0u);
                 call.leave(a2, a2Value2);
                 call.leave(a3, 0x2d00);
@@ -4556,28 +4556,28 @@ row:
 carShown:
     {
         const uint32_t shell3 = sdata->shell;
-        const uint64_t a0Value2 = call.reg64(sp);
-        const uint64_t s3Value2 = call.reg64(s3);
+        const uint64_t buffer = call.reg64(sp);
+        const uint64_t format2 = call.reg64(s3);
         const uint32_t v0Value11 = shell3 + call.reg(s0);
         const uint32_t v0Value12 = v0Value11 + call.reg(s2);
         // type: v0Value12 ShellInfo 0x18000
         const uint32_t playerScore2 = element<&ShellInfo::playerScore>(v0Value12 + 0x2330);
         call.leave(v0, v0Value12);
-        if (call.callGuest(8, kSprintf, kWinsText, {argIn64(a0, a0Value2), argIn64(a1, s3Value2), argIn(a2, playerScore2)})) return;
+        if (call.callGuest(8, kSprintf, kWinsText, {argIn64(a0, buffer), argIn64(a1, format2), argIn(a2, playerScore2)})) return;
     }
 winsText:
     if (call.callGuest(8, kFontSpritePrintXY, kWinsShown, {argIn(a0, 0), argIn(a1, 0x168), argIn64(a2, call.reg64(s1)), argIn64(a3, call.reg64(sp))})) return;
 winsShown:
     {
         const uint32_t shell4 = sdata->shell;
-        const uint64_t s3Value3 = call.reg64(s3);
-        const uint64_t a0Value3 = call.reg64(sp);
+        const uint64_t format3 = call.reg64(s3);
+        const uint64_t buffer2 = call.reg64(sp);
         const uint32_t v0Value13 = shell4 + call.reg(s0);
         const uint32_t v0Value14 = v0Value13 + call.reg(s2);
         // type: v0Value14 ShellInfo 0x18000
         const uint32_t playerDeaths = element<&ShellInfo::playerDeaths>(v0Value14 + 0x2340);
         call.leave(v0, v0Value14);
-        if (call.callGuest(8, kSprintf, kLossesText, {argIn64(a0, a0Value3), argIn64(a1, s3Value3), argIn(a2, playerDeaths)})) return;
+        if (call.callGuest(8, kSprintf, kLossesText, {argIn64(a0, buffer2), argIn64(a1, format3), argIn(a2, playerDeaths)})) return;
     }
 lossesText:
     if (call.callGuest(8, kFontSpritePrintXY, kLossesShown, {argIn64(a2, call.reg64(s1)), argIn(a0, 0), argIn(a1, 0x1c8), argIn64(a3, call.reg64(sp))})) return;
@@ -4634,14 +4634,14 @@ thirdItem:
 titleFont:
     {
         const uint32_t shell6 = sdata->shell;
-        const uint32_t a1Value = call.reg(s7) - 0x7c78;
+        const uint32_t format = call.reg(s7) - 0x7c78;
         const uint32_t titleText = as<TwoPBattleEndFrame>(call.sp())->titleText;
         const uint32_t v0Value17 = shell6 + call.reg(s0);
         // type: v0Value17 ShellInfo 0x18000
         const uint32_t roundWinner2 = fieldAt<&ShellInfo::roundWinner>(v0Value17 + 0x23a4);
         const uint32_t a2Value2 = roundWinner2 + 1;
         call.leave(v0, v0Value17);
-        if (call.callGuest(8, kSprintf, kWinnerText, {argIn(a0, titleText), argIn(a1, a1Value), argIn(a2, a2Value2)})) return;
+        if (call.callGuest(8, kSprintf, kWinnerText, {argIn(a0, titleText), argIn(a1, format), argIn(a2, a2Value2)})) return;
     }
 winnerText:
     if (call.callGuest(8, kFontSpritePrintCenteredXY, kWinnerShown, {argIn(a3, as<TwoPBattleEndFrame>(call.sp())->titleText), argIn(a0, 0), argIn(a1, 0x140), argIn(a2, 0x69)})) return;
@@ -5417,16 +5417,16 @@ ranksCleared:
     }
     {
         const uint64_t v1Value = call.reg64(v1) | 0x8000ull;
-        const uint32_t s2Value = call.sp() + offsetof(Display34TeamResultsFrame, teamKills);
+        const uint32_t destination = call.sp() + offsetof(Display34TeamResultsFrame, teamKills);
         const uint32_t v0Value = call.reg(v0) + static_cast<uint32_t>(v1Value);
         // type: v0Value ShellInfo 0x18000
         const uint32_t numPlayers = fieldAt<&ShellInfo::numPlayers>(v0Value + 0x2360);
         call.leave(v0, v0Value);
         call.leave64(v1, v1Value);
-        call.leave(a0, s2Value);
+        call.leave(a0, destination);
         call.leave(a1, 0);
         call.leave(a2, 8);
-        call.leave(s2, s2Value);
+        call.leave(s2, destination);
         call.leave(s5, numPlayers);
     }
     if (call.callGuest(8, kMemset, kKillsCleared)) return;
@@ -5688,13 +5688,13 @@ rowColour:
 firstRank:
     {
         const uint32_t whiteRank = as<Display34TeamResultsFrame>(call.sp())->whiteRank;
-        const uint64_t s1Value = call.reg64(s1);
+        const uint64_t buffer = call.reg64(s1);
         const uint32_t v0Value17 = whiteRank << 2;
         const uint32_t v0Value18 = call.reg(s2) + v0Value17;
         const uint32_t a2Value2 = call.read<uint32_t>(v0Value18);
         call.leave(v0, v0Value18);
         call.leave(v1, 0x500000);
-        call.leave64(a0, s1Value);
+        call.leave64(a0, buffer);
         call.leave(a1, 0x4fad98u);
         call.leave(a2, a2Value2);
         call.leave(s0, 0x4fad98u);
@@ -5705,26 +5705,26 @@ firstKillsText:
 firstKills:
     {
         const uint32_t whiteRank2 = as<Display34TeamResultsFrame>(call.sp())->whiteRank;
-        const uint64_t s1Value2 = call.reg64(s1);
-        const uint64_t s0Value = call.reg64(s0);
+        const uint64_t buffer2 = call.reg64(s1);
+        const uint64_t format = call.reg64(s0);
         const uint32_t v0Value19 = whiteRank2 << 2;
         const uint32_t v0Value20 = call.reg(s4) + v0Value19;
         const uint32_t a2Value3 = call.read<uint32_t>(v0Value20);
         call.leave(v0, v0Value20);
-        if (call.callGuest(8, kSprintf, kFirstHitPointsText, {argIn64(a0, s1Value2), argIn64(a1, s0Value), argIn(a2, a2Value3)})) return;
+        if (call.callGuest(8, kSprintf, kFirstHitPointsText, {argIn64(a0, buffer2), argIn64(a1, format), argIn(a2, a2Value3)})) return;
     }
 firstHitPointsText:
     if (call.callGuest(8, kFontSpritePrintCenteredXY, kFirstHitPoints, {argIn(a0, 0), argIn(a1, 0x1bc), argIn(a2, 0x37), argIn64(a3, call.reg64(s1))})) return;
 firstHitPoints:
     {
         const uint32_t whiteRank3 = as<Display34TeamResultsFrame>(call.sp())->whiteRank;
-        const uint64_t s0Value2 = call.reg64(s0);
-        const uint64_t s1Value3 = call.reg64(s1);
+        const uint64_t format2 = call.reg64(s0);
+        const uint64_t buffer3 = call.reg64(s1);
         const uint32_t v0Value21 = whiteRank3 << 2;
         const uint32_t v0Value22 = call.reg(s3) + v0Value21;
         const uint32_t a2Value4 = call.read<uint32_t>(v0Value22);
         call.leave(v0, v0Value22);
-        if (call.callGuest(8, kSprintf, kFirstDeathsText, {argIn64(a0, s1Value3), argIn64(a1, s0Value2), argIn(a2, a2Value4)})) return;
+        if (call.callGuest(8, kSprintf, kFirstDeathsText, {argIn64(a0, buffer3), argIn64(a1, format2), argIn(a2, a2Value4)})) return;
     }
 firstDeathsText:
     if (call.callGuest(8, kFontSpritePrintXY, kFirstDeaths, {argIn(a0, 0), argIn(a1, 0x226), argIn(a2, 0x37), argIn64(a3, call.reg64(s1))})) return;
@@ -5771,12 +5771,12 @@ secondRank:
     call.leave(v0, as<Display34TeamResultsFrame>(call.sp())->greenRank);
 secondStats:
     {
-        const uint64_t s1Value4 = call.reg64(s1);
+        const uint64_t buffer4 = call.reg64(s1);
         const uint32_t v0Value24 = call.reg(v0) << 2;
         const uint32_t v0Value25 = call.reg(s2) + v0Value24;
         const uint32_t a2Value5 = call.read<uint32_t>(v0Value25);
         call.leave(v0, v0Value25);
-        call.leave64(a0, s1Value4);
+        call.leave64(a0, buffer4);
         call.leave(a1, 0x4fad98u);
         call.leave(a2, a2Value5);
         call.leave(a3, 0x500000);
@@ -5788,26 +5788,26 @@ secondKillsText:
 secondKills:
     {
         const uint32_t greenRank = as<Display34TeamResultsFrame>(call.sp())->greenRank;
-        const uint64_t s0Value3 = call.reg64(s0);
-        const uint64_t s1Value5 = call.reg64(s1);
+        const uint64_t format3 = call.reg64(s0);
+        const uint64_t buffer5 = call.reg64(s1);
         const uint32_t v0Value26 = greenRank << 2;
         const uint32_t v0Value27 = call.reg(s4) + v0Value26;
         const uint32_t a2Value6 = call.read<uint32_t>(v0Value27);
         call.leave(v0, v0Value27);
-        if (call.callGuest(8, kSprintf, kSecondHitPointsText, {argIn64(a0, s1Value5), argIn64(a1, s0Value3), argIn(a2, a2Value6)})) return;
+        if (call.callGuest(8, kSprintf, kSecondHitPointsText, {argIn64(a0, buffer5), argIn64(a1, format3), argIn(a2, a2Value6)})) return;
     }
 secondHitPointsText:
     if (call.callGuest(8, kFontSpritePrintCenteredXY, kSecondHitPoints, {argIn(a0, 0), argIn(a1, 0x1bc), argIn(a2, 0x46), argIn64(a3, call.reg64(s1))})) return;
 secondHitPoints:
     {
         const uint32_t greenRank2 = as<Display34TeamResultsFrame>(call.sp())->greenRank;
-        const uint64_t s0Value4 = call.reg64(s0);
-        const uint64_t s1Value6 = call.reg64(s1);
+        const uint64_t format4 = call.reg64(s0);
+        const uint64_t buffer6 = call.reg64(s1);
         const uint32_t v0Value28 = greenRank2 << 2;
         const uint32_t v0Value29 = call.reg(s3) + v0Value28;
         const uint32_t a2Value7 = call.read<uint32_t>(v0Value29);
         call.leave(v0, v0Value29);
-        if (call.callGuest(8, kSprintf, kSecondDeathsText, {argIn64(a0, s1Value6), argIn64(a1, s0Value4), argIn(a2, a2Value7)})) return;
+        if (call.callGuest(8, kSprintf, kSecondDeathsText, {argIn64(a0, buffer6), argIn64(a1, format4), argIn(a2, a2Value7)})) return;
     }
 secondDeathsText:
     if (call.callGuest(8, kFontSpritePrintXY, kSecondDeaths, {argIn64(a3, call.reg64(s1)), argIn(a0, 0), argIn(a1, 0x226), argIn(a2, 0x46)})) return;
@@ -6422,9 +6422,9 @@ TMB_ROUTINE(0x1652b8, "selectNextMultPlayBattleLevel__FP13_shellOverlay", calls,
         const uint32_t titleText = as<SelectNextMultPlayBattleLevelFrame>(call.sp())->titleText;
         // type: v0 ShellInfo 0x18000
         const uint32_t roundWinner = fieldAt<&ShellInfo::roundWinner>(call.reg(v0) + 0x23a4);
-        const uint32_t a1Value = call.reg(a1) - 0x79f8;
+        const uint32_t format = call.reg(a1) - 0x79f8;
         const uint32_t a2Value2 = roundWinner + 1;
-        if (call.callGuest(8, kSprintf, kTitled, {argIn(a0, titleText), argIn(a1, a1Value), argIn(a2, a2Value2)})) return;
+        if (call.callGuest(8, kSprintf, kTitled, {argIn(a0, titleText), argIn(a1, format), argIn(a2, a2Value2)})) return;
     }
 titled:
     {
@@ -7640,28 +7640,28 @@ row:
     carDrawn:
         {
             const uint32_t shell = sdata->shell;
-            const uint64_t s1Value2 = call.reg64(s1);
-            const uint64_t s5Value = call.reg64(s5);
+            const uint64_t buffer = call.reg64(s1);
+            const uint64_t format = call.reg64(s5);
             const uint32_t v0Value12 = shell + call.reg(s4);
             const uint32_t v0Value13 = v0Value12 + call.reg(s0);
             // type: v0Value13 ShellInfo 0x18000
             const uint32_t playerScore = element<&ShellInfo::playerScore>(v0Value13 + 0x2330);
             call.leave(v0, v0Value13);
-            if (call.callGuest(8, kSprintf, kWinsMade, {argIn64(a0, s1Value2), argIn64(a1, s5Value), argIn(a2, playerScore)})) return;
+            if (call.callGuest(8, kSprintf, kWinsMade, {argIn64(a0, buffer), argIn64(a1, format), argIn(a2, playerScore)})) return;
         }
     winsMade:
         if (call.callGuest(8, kFontSpritePrintXY, kWinsDrawn, {argIn64(a2, call.reg64(s2)), argIn(a0, 0), argIn(a1, 0x168), argIn64(a3, call.reg64(s1))})) return;
     winsDrawn:
         {
             const uint32_t shell2 = sdata->shell;
-            const uint64_t s1Value3 = call.reg64(s1);
-            const uint64_t s5Value2 = call.reg64(s5);
+            const uint64_t buffer2 = call.reg64(s1);
+            const uint64_t format2 = call.reg64(s5);
             const uint32_t v0Value14 = shell2 + call.reg(s4);
             const uint32_t v0Value15 = v0Value14 + call.reg(s0);
             // type: v0Value15 ShellInfo 0x18000
             const uint32_t playerDeaths = element<&ShellInfo::playerDeaths>(v0Value15 + 0x2340);
             call.leave(v0, v0Value15);
-            if (call.callGuest(8, kSprintf, kLossesMade, {argIn64(a0, s1Value3), argIn64(a1, s5Value2), argIn(a2, playerDeaths)})) return;
+            if (call.callGuest(8, kSprintf, kLossesMade, {argIn64(a0, buffer2), argIn64(a1, format2), argIn(a2, playerDeaths)})) return;
         }
     lossesMade:
         if (call.callGuest(8, kFontSpritePrintXY, kNextRow, {argIn64(a2, call.reg64(s2)), argIn(a0, 0), argIn(a1, 0x1c8), argIn64(a3, call.reg64(s1))})) return;

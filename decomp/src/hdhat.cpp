@@ -2379,9 +2379,9 @@ signChecked:
     }
     {
         const uint64_t dblHatMinDenom = fieldAt<&GameConst::dblHatMinDenom>(0x4f0000u + 0x2850); // the double 0.001
-        const uint64_t s0Value6 = call.reg64(s0);
+        const uint64_t lhs2 = call.reg64(s0);
         call.leave(at, 0x4f0000);
-        if (call.callGuest(8, kDpcmp, kSizeChecked, {argIn64(a0, s0Value6), argIn64(a1, dblHatMinDenom)})) return;
+        if (call.callGuest(8, kDpcmp, kSizeChecked, {argIn64(a0, lhs2), argIn64(a1, dblHatMinDenom)})) return;
     }
 sizeChecked:
     if (static_cast<int64_t>(call.reg64(v0)) >= 0)

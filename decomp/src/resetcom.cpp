@@ -992,8 +992,8 @@ afterSprintf1:
 defaultRst:
     {
         const uint32_t s1Value4 = self + 0x4040;
-        const uint64_t s2Value3 = call.reg64(s2);
-        call.leave64(a0, s2Value3);
+        const uint64_t buffer = call.reg64(s2);
+        call.leave64(a0, buffer);
         call.leave(a1, 0x4f3338u);
         call.leave(a2, s1Value4);
         call.leave(s1, s1Value4);

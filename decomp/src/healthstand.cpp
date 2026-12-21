@@ -1746,9 +1746,9 @@ afterFptodp:
     if (call.callGuest(8, kLitodp, kAfterLitodp, {argIn64(a0, bozo::mult(ctx->hi, ctx->lo, inertSeconds2, 0x3cu))})) return;
 afterLitodp:
     {
-        const uint64_t a0Value2 = 0xffc0ull << 46;
-        const uint64_t v0Value6 = call.reg64(v0);
-        if (call.callGuest(8, kDpdiv, kAfterDpdiv, {argIn64(a0, a0Value2), argIn64(a1, v0Value6)})) return;
+        const uint64_t lhs = 0xffc0ull << 46;
+        const uint64_t rhs = call.reg64(v0);
+        if (call.callGuest(8, kDpdiv, kAfterDpdiv, {argIn64(a0, lhs), argIn64(a1, rhs)})) return;
     }
 afterDpdiv:
     if (call.callGuest(8, kDpadd, kAfterDpadd, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(v0))})) return;

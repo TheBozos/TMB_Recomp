@@ -6087,7 +6087,7 @@ effectPart135:
             as<DestructibleDoEffectFrame>(call.sp())->fxVec = doEffectFxVec41;
             as<DestructibleDoEffectFrame>(call.sp())->fxVecHigh = doEffectFxVec412;
             f[12] = 0x3f800000u;
-            const uint32_t a3Value20 = call.sp() + offsetof(DestructibleDoEffectFrame, fxVec);
+            const uint32_t offset = call.sp() + offsetof(DestructibleDoEffectFrame, fxVec);
             // type: a1Value4 TheGame 0x1a8000
             const uint32_t levelDebrisNode29b04 = fieldAt<&TheGame::levelDebrisNode29b0>(a1Value4 + 0x29b0);
             f[13] = 0;
@@ -6096,7 +6096,7 @@ effectPart135:
             call.leave(at, 0x3f800000);
             call.leave(v0, 0x4e0000);
             call.leave(v1, 0x4e4f40u);
-            if (call.callGuest(8, kParticleCreateFxMatrix, kAfterParticleCreateFx20, {argIn(a0, levelDebrisNode29b04Plus16), argIn(a1, levelDebrisNode29b04Plus32), argIn(a2, 0x41), argIn(a3, a3Value20), argIn(t0, 0), argIn(t1, 0)})) return;
+            if (call.callGuest(8, kParticleCreateFxMatrix, kAfterParticleCreateFx20, {argIn(a0, levelDebrisNode29b04Plus16), argIn(a1, levelDebrisNode29b04Plus32), argIn(a2, 0x41), argIn(a3, offset), argIn(t0, 0), argIn(t1, 0)})) return;
         }
     afterParticleCreateFx20:
         {

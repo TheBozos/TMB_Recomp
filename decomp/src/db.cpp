@@ -752,11 +752,11 @@ checkStand:
     {
         const uint32_t game2 = sdata->game;
         const uint64_t a3Value = call.reg64(a3);
-        const uint64_t s0Value3 = call.reg64(s0);
+        const uint64_t node4 = call.reg64(s0);
         const uint32_t a0Value10 = game2 + 0x19e0c0u;
-        const uint64_t t0Value = call.reg64(t0);
+        const uint64_t mat = call.reg64(t0);
         call.leave(v0, game2);
-        if (call.callGuest(8, kAddStand, kAfterAddStand, {argIn(a0, a0Value10), argIn64(a1, s0Value3), argIn64(a2, a3Value), argIn64(a3, t0Value)})) return;
+        if (call.callGuest(8, kAddStand, kAfterAddStand, {argIn(a0, a0Value10), argIn64(a1, node4), argIn64(a2, a3Value), argIn64(a3, mat)})) return;
     }
 afterAddStand:
     call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);

@@ -731,9 +731,9 @@ afterAmplitudeToDouble:
 afterGapToDouble:
     {
         const uint64_t dblForceFieldEase = fieldAt<&GameConst::dblForceFieldEase>(0x4e0000u + 0x5200); // 0.05 (a double)
-        const uint64_t v0Value6 = call.reg64(v0);
+        const uint64_t lhs = call.reg64(v0);
         call.leave(at, 0x4e0000);
-        if (call.callGuest(8, kDpmul, kAfterDpmul, {argIn64(a0, v0Value6), argIn64(a1, dblForceFieldEase)})) return;
+        if (call.callGuest(8, kDpmul, kAfterDpmul, {argIn64(a0, lhs), argIn64(a1, dblForceFieldEase)})) return;
     }
 afterDpmul:
     if (call.callGuest(8, kDpadd, kAfterDpadd, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(v0))})) return;
@@ -1210,14 +1210,14 @@ noHitDir:
 spawnArc:
     {
         const uint32_t mat2 = sdata->mat;
-        const uint64_t s3Value = call.reg64(s3);
+        const uint64_t colours = call.reg64(s3);
         f[12] = 0x3f800000u;
-        const uint32_t a0Value3 = call.sp() + offsetof(ForceFieldUpdateFrame, sphereCentre);
+        const uint32_t center = call.sp() + offsetof(ForceFieldUpdateFrame, sphereCentre);
         f[13] = 0x40400000u;
         call.leave(at, 0x40400000);
-        call.leave(a0, a0Value3);
+        call.leave(a0, center);
         call.leave(a1, mat2);
-        call.leave64(t1, s3Value);
+        call.leave64(t1, colours);
     }
     call.move(a3, clut);
     f[14] = 0x3e99999au; // 0.3f

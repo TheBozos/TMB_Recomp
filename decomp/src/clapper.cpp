@@ -771,9 +771,9 @@ afterDpcmp2:
 afterDpadd1:
     {
         const uint64_t dblClapperSide1Limit = fieldAt<&GameConst::dblClapperSide1Limit>(0x4e0000u + 0x4cf8);
-        const uint64_t v0Value2 = call.reg64(v0);
+        const uint64_t lhs = call.reg64(v0);
         call.leave(at, 0x4e0000);
-        if (call.callGuest(8, kDpcmp, kAfterDpcmp3, {argIn64(a0, v0Value2), argIn64(a1, dblClapperSide1Limit)})) return;
+        if (call.callGuest(8, kDpcmp, kAfterDpcmp3, {argIn64(a0, lhs), argIn64(a1, dblClapperSide1Limit)})) return;
     }
 afterDpcmp3:
     {
@@ -850,9 +850,9 @@ afterDpcmp5:
 afterDpadd2:
     {
         const uint64_t dblClapperSide2Limit = fieldAt<&GameConst::dblClapperSide2Limit>(0x4e0000u + 0x4d00);
-        const uint64_t v0Value3 = call.reg64(v0);
+        const uint64_t lhs2 = call.reg64(v0);
         call.leave(at, 0x4e0000);
-        if (call.callGuest(8, kDpcmp, kAfterDpcmp6, {argIn64(a0, v0Value3), argIn64(a1, dblClapperSide2Limit)})) return;
+        if (call.callGuest(8, kDpcmp, kAfterDpcmp6, {argIn64(a0, lhs2), argIn64(a1, dblClapperSide2Limit)})) return;
     }
 afterDpcmp6:
     {

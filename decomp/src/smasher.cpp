@@ -561,9 +561,9 @@ checkCamera:
         // type: v1Value3 TheGame 0x150370
         f[1] = 0x42700000u;
         const uint32_t v1Value4 = v1Value3 + call.reg(a0);
-        const uint32_t s0Value = call.sp() + offsetof(SmashersSmasherHitFrame, cameraPoint);
+        const uint32_t out = call.sp() + offsetof(SmashersSmasherHitFrame, cameraPoint);
         const uint32_t cs = element<&Camera::cs>(v1Value4);
-        const uint64_t a1Value3 = call.reg64(sp);
+        const uint64_t vector = call.reg64(sp);
         as<SmashersSmasherHitFrame>(call.sp())->cameraOffsetY = 0xc3480000u;
         as<SmashersSmasherHitFrame>(call.sp())->cameraOffsetZ = 0x42700000u;
         const uint32_t csPlus32 = cs + 0x20;
@@ -572,9 +572,9 @@ checkCamera:
         call.leave64(v0, 0x150370ull);
         call.leave(v1, v1Value4);
         call.leave(a0, csPlus32);
-        call.leave64(a1, a1Value3);
-        call.leave(a2, s0Value);
-        call.leave(s0, s0Value);
+        call.leave64(a1, vector);
+        call.leave(a2, out);
+        call.leave(s0, out);
         slot = call.reg(s0);
     }
     if (call.callGuest(8, kTransform1da298, kAfterTransform)) return;

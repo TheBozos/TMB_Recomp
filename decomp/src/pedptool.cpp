@@ -139,15 +139,15 @@ TMB_ROUTINE(0x153a20, "readPointsFromDisk__8PedPToolP8PedWorld", calls, none)
         const uint32_t game = sdata->game;
         const uint32_t v0Value = game + 0x1b0000u;
         const uint64_t a0Value = call.reg64(a0);
-        const uint64_t a0Value2 = call.reg64(sp);
+        const uint64_t destination = call.reg64(sp);
         as<PedPToolReadPointsFromDiskFrame>(call.sp())->savedF20 = f[20];
         const uint32_t level = fieldAt<&TheGame::level>(v0Value + 0x3db0);
         const uint32_t a1Value = level << 5;
-        const uint32_t a1Value2 = a1Value + sym::dbFilenames_24c450.address;
+        const uint32_t source = a1Value + sym::dbFilenames_24c450.address;
         call.leave(v0, v0Value);
         call.leave(v1, sym::dbFilenames_24c450.address);
-        call.leave64(a0, a0Value2);
-        call.leave(a1, a1Value2);
+        call.leave64(a0, destination);
+        call.leave(a1, source);
         call.leave64(s1, a0Value);
         pedWorldManager = call.reg(s1);
     }
@@ -353,16 +353,16 @@ copyGroup:
         call.leave(a0, pedWorldManagerPlus48);
     }
     {
-        const uint32_t s2Value4 = pedPointFileGroupPlus16 + 0x10;
+        const uint32_t source2 = pedPointFileGroupPlus16 + 0x10;
         const uint32_t pointCount = fieldAt<&PedAttractGroup::pointCount>(pedWorldManager);
-        const uint32_t s0Value = pointCount << 5;
-        const uint32_t s2Value5 = s2Value4 + s0Value;
+        const uint32_t size = pointCount << 5;
+        const uint32_t source2PlusSize = source2 + size;
         call.leave(v0, pointCount);
-        call.leave(a1, s2Value4);
-        call.leave(a2, s0Value);
-        call.leave(s0, s0Value);
+        call.leave(a1, source2);
+        call.leave(a2, size);
+        call.leave(s0, size);
         copyTarget = call.reg(s0);
-        call.leave(s2, s2Value5);
+        call.leave(s2, source2PlusSize);
         pedPointFileGroup = call.reg(s2);
     }
     if (call.callGuest(8, kMemcpy, kPointsCopied)) return;
@@ -407,15 +407,15 @@ spawnCopy:
     {
         const uint32_t v0Value5 = call.reg(v1) << 1;
         const uint32_t s1Value = pedWorldManager + 0x670;
-        const uint32_t s0Value2 = v0Value5 + call.reg(v1);
-        const uint32_t s2Value6 = pedPointFileGroup + s0Value2;
+        const uint32_t size2 = v0Value5 + call.reg(v1);
+        const uint32_t pedPointFileGroupPlusSize2 = pedPointFileGroup + size2;
         call.leave(v0, v0Value5);
-        call.leave(a2, s0Value2);
-        call.leave(s0, s0Value2);
+        call.leave(a2, size2);
+        call.leave(s0, size2);
         copyTarget = call.reg(s0);
         call.leave(s1, s1Value);
         pedWorldManager = call.reg(s1);
-        call.leave(s2, s2Value6);
+        call.leave(s2, pedPointFileGroupPlusSize2);
         pedPointFileGroup = call.reg(s2);
     }
     if (call.callGuest(8, kMemcpy, kSpawnCopied)) return;

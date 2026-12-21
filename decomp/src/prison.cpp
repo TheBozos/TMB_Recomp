@@ -517,8 +517,8 @@ TMB_ROUTINE(0x157b00, "InitForReplay__6Prison", calls, none)
             self = static_cast<uint32_t>(a0Value);
             call.write<uint32_t>(call.sp() + kF21, f[21]);
             call.write<uint32_t>(call.sp() + kF20, f[20]);
-            const uint64_t a0Value2 = call.reg64(sp);
-            call.leave64(a0, a0Value2);
+            const uint64_t destination = call.reg64(sp);
+            call.leave64(a0, destination);
             call.leave64(a1, 0ull);
             call.leave(a2, 0x10);
             call.leave64(s1, a0Value);

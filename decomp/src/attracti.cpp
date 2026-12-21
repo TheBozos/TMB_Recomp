@@ -920,11 +920,11 @@ TMB_ROUTINE(0x109bb0, "attractiReadPointsFromDisk__Fv", calls, none)
     {
         const uint32_t s3Value = v1Value2 + 0x260;
         const uint32_t a2Value = call.reg(a2) << 5;
-        const uint64_t a0Value2 = call.reg64(sp);
-        const uint32_t a1Value = a2Value + call.reg(a1);
+        const uint64_t destination = call.reg64(sp);
+        const uint32_t source = a2Value + call.reg(a1);
         const uint32_t s1Value = s0Value + 0x260;
-        call.leave64(a0, a0Value2);
-        call.leave(a1, a1Value);
+        call.leave64(a0, destination);
+        call.leave(a1, source);
         call.leave(a2, a2Value);
         call.leave(s1, s1Value);
         call.leave(s3, s3Value);
@@ -955,8 +955,8 @@ clearPoint:
         if (call.checkpoint(32, kClearPoint)) return;
     }
     {
-        const uint64_t s2Value = call.reg64(s2);
-        if (call.callGuest(8, kMemcpy21d008, kAfterCopyStarts, {argIn64(a0, s2Value), argIn64(a1, 0x903c00ull), argIn(a2, 0xc0)})) return;
+        const uint64_t destination2 = call.reg64(s2);
+        if (call.callGuest(8, kMemcpy21d008, kAfterCopyStarts, {argIn64(a0, destination2), argIn64(a1, 0x903c00ull), argIn(a2, 0xc0)})) return;
     }
 afterCopyStarts:
     {
@@ -1079,8 +1079,8 @@ countStarts:
     if (call.callGuest(8, kAttractiCountStartPoints, kAfterAttractiCountStartPoints2)) return;
 afterAttractiCountStartPoints2:
     {
-        const uint64_t s3Value2 = call.reg64(s3);
-        if (call.callGuest(8, kMemcpy21d008, kAfterCopyGroups, {argIn64(a0, s3Value2), argIn64(a1, 0x903cc0ull), argIn(a2, 0x2580)})) return;
+        const uint64_t destination3 = call.reg64(s3);
+        if (call.callGuest(8, kMemcpy21d008, kAfterCopyGroups, {argIn64(a0, destination3), argIn64(a1, 0x903cc0ull), argIn(a2, 0x2580)})) return;
     }
 afterCopyGroups:
     call.leave(v1, call.reg(s3) + 0x256c);
@@ -1202,10 +1202,10 @@ TMB_ROUTINE(0x109e48, "attractiWritePointsToDisk__Fv", calls, none)
         const uint32_t s3Value = v1Value2 + 0x27e0;
         const uint32_t a2Value = call.reg(a2) << 5;
         const uint32_t s2Value = v1Value2 + 0x260;
-        const uint32_t a1Value = a2Value + call.reg(a1);
-        const uint64_t a0Value2 = call.reg64(sp);
-        call.leave64(a0, a0Value2);
-        call.leave(a1, a1Value);
+        const uint32_t source = a2Value + call.reg(a1);
+        const uint64_t destination = call.reg64(sp);
+        call.leave64(a0, destination);
+        call.leave(a1, source);
         call.leave(a2, a2Value);
         call.leave(s2, s2Value);
         call.leave(s3, s3Value);
@@ -1229,14 +1229,14 @@ clearStart:
         if (call.checkpoint(32, kClearStart)) return;
     }
     {
-        const uint64_t s1Value = call.reg64(s1);
-        if (call.callGuest(8, kMemcpy21d008, kAfterCopyStarts, {argIn64(a0, 0x903c00ull), argIn64(a1, s1Value), argIn(a2, 0xc0)})) return;
+        const uint64_t source2 = call.reg64(s1);
+        if (call.callGuest(8, kMemcpy21d008, kAfterCopyStarts, {argIn64(a0, 0x903c00ull), argIn64(a1, source2), argIn(a2, 0xc0)})) return;
     }
 afterCopyStarts:
     {
-        const uint64_t s2Value2 = call.reg64(s2);
+        const uint64_t source3 = call.reg64(s2);
         call.leave64(a0, 0x903cc0ull);
-        call.leave64(a1, s2Value2);
+        call.leave64(a1, source3);
         call.leave(a2, 0x2580);
         call.leave(s1, 0x900000);
     }

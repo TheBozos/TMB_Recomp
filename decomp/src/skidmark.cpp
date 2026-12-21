@@ -832,7 +832,7 @@ materialChecked:
         mud0Killed:
             {
                 const uint64_t v0Value5 = static_cast<uint64_t>(static_cast<int16_t>(as<Vehicle>(tire - 0x1c70)->tires[2].material));
-                const uint64_t s6Value3 = call.reg64(s6);
+                const uint64_t offset = call.reg64(s6);
                 const uint32_t cs2 = as<Vehicle>(self)->cs;
                 const uint32_t v0Value6 = static_cast<uint32_t>(v0Value5) + call.reg(s2);
                 f[12] = 0x3f800000u;
@@ -842,7 +842,7 @@ materialChecked:
                 const uint32_t cs2Plus16 = cs2 + 0x10;
                 call.leave(at, 0x3f800000);
                 call.leave(v0, v0Value6);
-                if (call.callGuest(8, kParticleCreateFx, kMud0Made, {argIn(a0, cs2Plus16), argIn(a1, cs2Plus32), argIn64(a2, smc2fx3), argIn64(a3, s6Value3), argIn(t0, 0), argIn(t1, 0)})) return;
+                if (call.callGuest(8, kParticleCreateFx, kMud0Made, {argIn(a0, cs2Plus16), argIn(a1, cs2Plus32), argIn64(a2, smc2fx3), argIn64(a3, offset), argIn(t0, 0), argIn(t1, 0)})) return;
             }
         mud0Made:
             as<Vehicle>(tire - 0x1c70)->tires[2].sprayFx = call.reg(v0);
@@ -872,7 +872,7 @@ materialChecked:
         mud1Killed:
             {
                 const uint64_t v0Value7 = static_cast<uint64_t>(static_cast<int16_t>(as<Vehicle>(tire - 0x1d60)->tires[3].material));
-                const uint64_t s6Value4 = call.reg64(s6);
+                const uint64_t offset2 = call.reg64(s6);
                 const uint32_t cs3 = as<Vehicle>(self)->cs;
                 const uint32_t v0Value8 = static_cast<uint32_t>(v0Value7) + call.reg(s2);
                 f[12] = 0x3f800000u;
@@ -882,7 +882,7 @@ materialChecked:
                 const uint32_t cs3Plus16 = cs3 + 0x10;
                 call.leave(at, 0x3f800000);
                 call.leave(v0, v0Value8);
-                if (call.callGuest(8, kParticleCreateFx, kMud1Made, {argIn(a0, cs3Plus16), argIn(a1, cs3Plus32), argIn64(a2, smc2fx4), argIn64(a3, s6Value4), argIn(t0, 0), argIn(t1, 0)})) return;
+                if (call.callGuest(8, kParticleCreateFx, kMud1Made, {argIn(a0, cs3Plus16), argIn(a1, cs3Plus32), argIn64(a2, smc2fx4), argIn64(a3, offset2), argIn(t0, 0), argIn(t1, 0)})) return;
             }
         mud1Made:
             as<Vehicle>(tire - 0x1d60)->tires[3].sprayFx = call.reg(v0);
@@ -1026,13 +1026,13 @@ splashTire:
         {
             const uint32_t cs4 = as<Vehicle>(self)->cs;
             f[12] = 0x3f800000u;
-            const uint64_t s6Value5 = call.reg64(s6);
+            const uint64_t offset3 = call.reg64(s6);
             const uint32_t cs4Plus32 = cs4 + 0x20;
             const uint32_t splashMatForTire_8012 = element<&GameData::splashMatForTire_801>(call.reg(s2));
             f[13] = 0;
             const uint32_t cs4Plus16 = cs4 + 0x10;
             call.leave(at, 0x3f800000);
-            if (call.callGuest(8, kParticleCreateFx, kSplash8, {argIn(a0, cs4Plus16), argIn(a1, cs4Plus32), argIn(a2, 0x54), argIn64(a3, s6Value5), argIn(t0, splashMatForTire_8012), argIn(t1, 0)})) return;
+            if (call.callGuest(8, kParticleCreateFx, kSplash8, {argIn(a0, cs4Plus16), argIn(a1, cs4Plus32), argIn(a2, 0x54), argIn64(a3, offset3), argIn(t0, splashMatForTire_8012), argIn(t1, 0)})) return;
         }
     splash8:
         as<Vehicle>(tire - 0x1a90)->tires[0].wasInAir = 0;
@@ -1047,13 +1047,13 @@ splashTire:
         {
             const uint32_t cs5 = as<Vehicle>(self)->cs;
             f[12] = 0x3f800000u;
-            const uint64_t s6Value6 = call.reg64(s6);
+            const uint64_t offset4 = call.reg64(s6);
             const uint32_t cs5Plus32 = cs5 + 0x20;
             const uint32_t vehicleKind = as<Vehicle>(call.reg(s2) - 0x20a8)->vehicleKind;
             f[13] = 0;
             const uint32_t cs5Plus16 = cs5 + 0x10;
             call.leave(at, 0x3f800000);
-            if (call.callGuest(8, kParticleCreateFx, kSplash4, {argIn(a0, cs5Plus16), argIn(a1, cs5Plus32), argIn(a2, 0x55), argIn64(a3, s6Value6), argIn(t0, vehicleKind), argIn(t1, 0)})) return;
+            if (call.callGuest(8, kParticleCreateFx, kSplash4, {argIn(a0, cs5Plus16), argIn(a1, cs5Plus32), argIn(a2, 0x55), argIn64(a3, offset4), argIn(t0, vehicleKind), argIn(t1, 0)})) return;
         }
     splash4:
         as<Vehicle>(tire - 0x1a90)->tires[0].wasInAir = 0;
@@ -1353,9 +1353,9 @@ loadChecked:
     {
         const uint32_t cs = as<Vehicle>(vehicleSaved)->cs;
         const uint32_t tirePlus32 = tire + 0x20;
-        const uint64_t s7Value = call.reg64(s7);
+        const uint64_t out2 = call.reg64(s7);
         const uint32_t csPlus32 = cs + 0x20;
-        if (call.callGuest(8, kMathfMulTransVec, kTireTurned, {argIn(a0, csPlus32), argIn(a1, tirePlus32), argIn64(a2, s7Value)})) return;
+        if (call.callGuest(8, kMathfMulTransVec, kTireTurned, {argIn(a0, csPlus32), argIn(a1, tirePlus32), argIn64(a2, out2)})) return;
     }
 tireTurned:
     {
@@ -1487,19 +1487,19 @@ tirePlaced:
     }
 makeQuad:
     {
-        const uint64_t a2Value5 = call.reg64(a2);
+        const uint64_t matrix = call.reg64(a2);
         as<VehicleSkidmarkAddSkidMarkFrame>(call.sp())->halfWidthY = 0;
-        const uint64_t a1Value4 = call.reg64(sp);
+        const uint64_t vector = call.reg64(sp);
         halfWidthX = bozo::fmul(ctx, f[1], 0x3f000000u);
         f[0] = halfWidthX;
         as<VehicleSkidmarkAddSkidMarkFrame>(call.sp())->halfWidthZ = 0;
-        const uint64_t s2Value = call.reg64(s2);
+        const uint64_t out = call.reg64(s2);
         const uint32_t s4Value = mark << 2;
         as<VehicleSkidmarkAddSkidMarkFrame>(call.sp())->halfWidthX = halfWidthX;
         call.leave(at, 0x3f000000);
-        call.leave64(a0, a2Value5);
-        call.leave64(a1, a1Value4);
-        call.leave64(a2, s2Value);
+        call.leave64(a0, matrix);
+        call.leave64(a1, vector);
+        call.leave64(a2, out);
         call.leave(s4, s4Value);
         call.leave64(fp, 0x188000ull);
     }
@@ -2022,14 +2022,14 @@ stoppedMeasured:
     {
         const uint32_t cs2 = as<Vehicle>(vehicleSaved)->cs;
         f[0] = 0x3f800000u;
-        const uint64_t a1Value20 = call.reg64(sp);
+        const uint64_t vector = call.reg64(sp);
         const uint32_t cs2Plus32 = cs2 + 0x20;
         as<VehicleSkidmarkStretchOldSkidMarkFrame>(call.sp())->vectorX = 0;
         as<VehicleSkidmarkStretchOldSkidMarkFrame>(call.sp())->vectorY = 0x3f800000u;
-        const uint64_t s3Value = call.reg64(s3);
+        const uint64_t out = call.reg64(s3);
         as<VehicleSkidmarkStretchOldSkidMarkFrame>(call.sp())->vectorZ = 0;
         call.leave(at, 0x3f800000);
-        if (call.callGuest(8, kMathfMulTransVec, kUpTurned, {argIn(a0, cs2Plus32), argIn64(a1, a1Value20), argIn64(a2, s3Value)})) return;
+        if (call.callGuest(8, kMathfMulTransVec, kUpTurned, {argIn(a0, cs2Plus32), argIn64(a1, vector), argIn64(a2, out)})) return;
     }
 upTurned:
     skidFromFront2 = as<TireDat>(tireDat)->skidFromFront;
@@ -2200,9 +2200,9 @@ checkStretch:
         if (call.callGuest(8, kFptodp, kWidthDouble)) return;
     widthDouble:
         {
-            const uint64_t a1Value22 = 0xff80ull << 46;
-            const uint64_t v0Value27 = call.reg64(v0);
-            if (call.callGuest(8, kDpmul, kHalfWidth, {argIn64(a0, v0Value27), argIn64(a1, a1Value22)})) return;
+            const uint64_t rhs7 = 0xff80ull << 46;
+            const uint64_t lhs9 = call.reg64(v0);
+            if (call.callGuest(8, kDpmul, kHalfWidth, {argIn64(a0, lhs9), argIn64(a1, rhs7)})) return;
         }
     halfWidth:
         if (call.callGuest(8, kDptofp, kHalfWidthFloat, {argIn64(a0, call.reg64(v0))})) return;

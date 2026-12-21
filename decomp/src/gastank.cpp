@@ -834,7 +834,7 @@ TMB_ROUTINE(0x135fd8, "UpdateFalling__7GasTank", calls, none)
     }
     call.open64(0xe0, {{s2, 0xa0}, {s1, 0x90}, {ra, 0xb0}, {s0, 0x80}});
     {
-        const uint32_t s2Value = call.sp() + offsetof(GasTankUpdateFallingFrame, workX);
+        const uint32_t destination = call.sp() + offsetof(GasTankUpdateFallingFrame, workX);
         const uint64_t a0Value = call.reg64(a0);
         as<GasTankUpdateFallingFrame>(call.sp())->savedF22 = f[22];
         as<GasTankUpdateFallingFrame>(call.sp())->savedF21 = f[21];
@@ -849,14 +849,14 @@ TMB_ROUTINE(0x135fd8, "UpdateFalling__7GasTank", calls, none)
         as<GasTankUpdateFallingFrame>(call.sp())->landing3 = gasTankFallPoints2;
         call.leave(v0, 0x4e5600u);
         call.leave64(v1, gasTankFallPoints4);
-        call.leave(a0, s2Value);
+        call.leave(a0, destination);
         call.leave(a1, 0);
         call.leave(a2, 0x10);
         call.leave64(a3, gasTankFallPoints3);
         call.leave64(t0, gasTankFallPoints2);
         call.leave64(s1, a0Value);
         self = call.reg(s1);
-        call.leave(s2, s2Value);
+        call.leave(s2, destination);
     }
     if (call.callGuest(8, kMemset, kAfterMemset)) return;
 afterMemset:

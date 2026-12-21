@@ -3019,24 +3019,24 @@ iconSysOpened:
         if (call.callGuest(8, kMemset, kBlockCleared, {argIn(a1, 0), argIn64(a0, call.reg64(s6)), argIn(a2, 0x3c4)})) return;
     blockCleared:
         {
-            const uint64_t s0Value3 = call.reg64(s0);
+            const uint64_t source = call.reg64(s0);
             const uint32_t iconSysMagic2 = call.read<uint32_t>(0x500000u - 0x46e8);
             const uint32_t iconSysMagicEnd = call.read<uint8_t>((0x4fb918u + 4));
-            const uint32_t a0Value2 = call.sp() + offsetof(MemoryCardCreateIconFilesFrame, iconSysTitle);
+            const uint32_t destination = call.sp() + offsetof(MemoryCardCreateIconFilesFrame, iconSysTitle);
             as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysMagic = iconSysMagic2;
             as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysMagicEnd = iconSysMagicEnd;
             call.leave(v0, 0x4fb918u);
             call.leave(v1, 0x500000);
-            if (call.callGuest(8, kStrcpy, kTitleCopied, {argIn(a0, a0Value2), argIn64(a1, s0Value3), argIn(a2, iconSysMagic2), argIn(a3, iconSysMagicEnd)})) return;
+            if (call.callGuest(8, kStrcpy, kTitleCopied, {argIn(a0, destination), argIn64(a1, source), argIn(a2, iconSysMagic2), argIn(a3, iconSysMagicEnd)})) return;
         }
     titleCopied:
         {
             const uint64_t lightsCopy20 = as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy20;
             const uint64_t lightsCopy28 = as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy28;
             const uint64_t lightsCopy30 = as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy30;
-            const uint32_t a0Value3 = call.sp() + offsetof(MemoryCardCreateIconFilesFrame, iconSysListIcon);
+            const uint32_t destination2 = call.sp() + offsetof(MemoryCardCreateIconFilesFrame, iconSysListIcon);
             const uint64_t lightsCopy38 = as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy38;
-            const uint64_t s7Value2 = call.reg64(s7);
+            const uint64_t source2 = call.reg64(s7);
             const uint64_t lightsCopy40 = as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy40;
             const uint64_t lightsCopy00 = as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy00;
             const uint64_t lightsCopy08 = as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy08;
@@ -3081,8 +3081,8 @@ iconSysOpened:
             as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysColoursB8 = lightsCopyA8;
             call.leave64(v0, lightsCopy80);
             call.leave64(v1, lightsCopy88);
-            call.leave(a0, a0Value3);
-            call.leave64(a1, s7Value2);
+            call.leave(a0, destination2);
+            call.leave64(a1, source2);
             call.leave64(a2, lightsCopy90);
             call.leave64(a3, lightsCopy98);
             call.leave64(t0, lightsCopyA0);
@@ -3146,10 +3146,10 @@ iconSysOpened:
             const uint32_t directoryLength2 = as<MemoryCardCreateIconFilesFrame>(call.sp())->directoryLength;
             const uint32_t path4PlusDirectoryLength2 = path4 + directoryLength2;
             call.write<uint8_t>(path4PlusDirectoryLength2, 0x2fu);
-            const uint64_t s7Value3 = call.reg64(s7);
-            const uint32_t a0Value6 = path4PlusDirectoryLength2 + 1;
+            const uint64_t source3 = call.reg64(s7);
+            const uint32_t destination3 = path4PlusDirectoryLength2 + 1;
             call.leave(v0, 0x2f);
-            if (call.callGuest(8, kStrcpy, kIconPath, {argIn(a0, a0Value6), argIn64(a1, s7Value3), argIn(a2, directoryLength2)})) return;
+            if (call.callGuest(8, kStrcpy, kIconPath, {argIn(a0, destination3), argIn64(a1, source3), argIn(a2, directoryLength2)})) return;
         }
     iconPath:
         if (call.callGuest(8, kMcOpen, kIconOpened, {argIn(a1, as<MemoryCardCreateIconFilesFrame>(call.sp())->path), argIn64(a0, call.reg64(fp)), argIn(a2, 0x203), argIn(a3, 1)})) return;

@@ -274,13 +274,13 @@ TMB_ROUTINE(0x129e38, "UpdateTrans__7EnvHeli", calls, none)
     case 0:
         call.open64(0x30, {{s0, 0x10}, {ra, 0x20}});
         {
-            const uint64_t a2Value = call.reg64(sp);
+            const uint64_t out = call.reg64(sp);
             const uint64_t a0Value = call.reg64(a0);
-            const uint32_t a0Value2 = static_cast<uint32_t>(a0Value) + 0x40;
-            const uint32_t a1Value = static_cast<uint32_t>(a0Value) + 0x30;
-            call.leave(a0, a0Value2);
-            call.leave(a1, a1Value);
-            call.leave64(a2, a2Value);
+            const uint32_t matrix = static_cast<uint32_t>(a0Value) + 0x40;
+            const uint32_t vector = static_cast<uint32_t>(a0Value) + 0x30;
+            call.leave(a0, matrix);
+            call.leave(a1, vector);
+            call.leave64(a2, out);
             call.leave64(s0, a0Value);
         }
         if (call.callGuest(8, kMulTransVec, kTurned))

@@ -3454,7 +3454,7 @@ TMB_ROUTINE(0x102c68, "aiDriveToAttackRange__7Vehicle", calls, none)
         {
             const uint32_t driver = call.reg(v0);
             // type: driver Driver
-            const uint32_t a0Value2 = self + 0xd0;
+            const uint32_t vector = self + 0xd0;
             speedRatio = as<Vehicle>(self)->speedRatio;
             const uint64_t a2Value = call.reg64(sp);
             stoppingDist = as<Driver>(driver)->stoppingDist;
@@ -3466,7 +3466,7 @@ TMB_ROUTINE(0x102c68, "aiDriveToAttackRange__7Vehicle", calls, none)
             sum2 = bozo::fadd(ctx, f[2], product2);
             f[0] = sum2;
             f[20] = bozo::fsub(ctx, targetDistance, sum2);
-            call.leave(a0, a0Value2);
+            call.leave(a0, vector);
             call.leave(a1, out);
             call.leave64(a2, a2Value);
         }
@@ -3569,12 +3569,12 @@ TMB_ROUTINE(0x106370, "aiFireRearWeapon__7Vehicle", calls, none)
                 // type: driver Driver
                 as<AiRecord>(ai)->fireMode = 6;
                 const uint32_t targetVehicle = as<Driver>(driver)->targetVehicle;
-                const uint32_t a1Value = call.reg(s0) + 0x1d0;
-                const uint32_t a0Value2 = targetVehicle + 0x1d0;
+                const uint32_t target2 = call.reg(s0) + 0x1d0;
+                const uint32_t origin = targetVehicle + 0x1d0;
                 call.leave(v0, 6);
                 call.leave(v1, driver);
-                call.leave(a0, a0Value2);
-                call.leave(a1, a1Value);
+                call.leave(a0, origin);
+                call.leave(a1, target2);
                 call.leave(s1, 1);
             }
             if (call.callGuest(8, kManhatDist, kMeasured))
@@ -4109,12 +4109,12 @@ TMB_ROUTINE(0x105e88, "aiCheckForGoodRearShot__7Vehicleff", calls, none)
         {
             {
                 const uint32_t driver = as<Vehicle>(self)->driver;
-                const uint32_t a0Value = self + 0xd0;
+                const uint32_t vector = self + 0xd0;
                 const uint64_t a2Value = call.reg64(sp);
                 const uint32_t targetVehicle = as<Driver>(driver)->targetVehicle;
                 const uint32_t out = targetVehicle + 0x1e0;
                 call.leave(v0, driver);
-                call.leave(a0, a0Value);
+                call.leave(a0, vector);
                 call.leave(a1, out);
                 call.leave64(a2, a2Value);
             }
@@ -7649,11 +7649,11 @@ detonate:
         const uint32_t driver2 = as<Vehicle>(self)->driver;
         // type: driver2 Driver
         as<AiRecord>(call.reg(a2))->specialAttackActive = 1u;
-        const uint32_t a0Value2 = self + 0x1d0;
+        const uint32_t origin = self + 0x1d0;
         const uint32_t targetPos = as<Driver>(driver2)->targetPos;
         call.leave(v0, driver2);
         call.leave(v1, 1);
-        if (call.callGuest(8, kMathfManhatDist, kMeasured, {argIn(a0, a0Value2), argIn(a1, targetPos)})) return;
+        if (call.callGuest(8, kMathfManhatDist, kMeasured, {argIn(a0, origin), argIn(a1, targetPos)})) return;
     }
 measured:
     ai5 = as<Vehicle>(self)->ai;
@@ -8854,15 +8854,15 @@ offsetSet:
     {
         const uint32_t driver2 = as<Vehicle>(vehicle2Saved)->driver;
         // type: driver2 Driver
-        const uint32_t s0Value = call.sp() + offsetof(VehicleAiUpdateBaitModeOldFrame, baitPoint);
-        const uint64_t a1Value = call.reg64(sp);
+        const uint32_t out = call.sp() + offsetof(VehicleAiUpdateBaitModeOldFrame, baitPoint);
+        const uint64_t vector2 = call.reg64(sp);
         const uint32_t targetVehicle = as<Driver>(driver2)->targetVehicle;
-        const uint32_t a0Value3 = targetVehicle + 0xd0;
+        const uint32_t matrix = targetVehicle + 0xd0;
         call.leave(v0, driver2);
-        call.leave(a0, a0Value3);
-        call.leave64(a1, a1Value);
-        call.leave(a2, s0Value);
-        call.leave(s0, s0Value);
+        call.leave(a0, matrix);
+        call.leave64(a1, vector2);
+        call.leave(a2, out);
+        call.leave(s0, out);
     }
     if (call.callGuest(8, kTransformVector, kOffsetTurned)) return;
 offsetTurned:

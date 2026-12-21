@@ -1890,10 +1890,10 @@ TMB_ROUTINE(0x1275e8, "driverCalcLookahead__6DriverP8_fvector", calls, none)
         }
         {
             const uint32_t vehicle = as<Driver>(driverSaved)->vehicle;
-            const uint32_t a0Value2 = call.reg(a0) + 0x1d0;
-            const uint32_t a1Value2 = vehicle + 0x1d0;
-            call.leave(a0, a0Value2);
-            call.leave(a1, a1Value2);
+            const uint32_t origin = call.reg(a0) + 0x1d0;
+            const uint32_t target = vehicle + 0x1d0;
+            call.leave(a0, origin);
+            call.leave(a1, target);
         }
         if (call.callGuest(8, kMathfManhatDist, kAfterMathfManhatDist))
             return;
@@ -1931,13 +1931,13 @@ TMB_ROUTINE(0x1275e8, "driverCalcLookahead__6DriverP8_fvector", calls, none)
         afterMathfSetFVector:
             {
                 const uint32_t targetVehicle2 = as<Driver>(driverSaved)->targetVehicle;
-                const uint32_t s0Value = call.sp() + offsetof(DriverDriverCalcLookaheadFrame, leadOffsetWorld);
-                const uint64_t a1Value3 = call.reg64(sp);
-                const uint32_t a0Value4 = targetVehicle2 + 0x190;
-                call.leave(a0, a0Value4);
-                call.leave64(a1, a1Value3);
-                call.leave(a2, s0Value);
-                call.leave(s0, s0Value);
+                const uint32_t out = call.sp() + offsetof(DriverDriverCalcLookaheadFrame, leadOffsetWorld);
+                const uint64_t vector2 = call.reg64(sp);
+                const uint32_t matrix = targetVehicle2 + 0x190;
+                call.leave(a0, matrix);
+                call.leave64(a1, vector2);
+                call.leave(a2, out);
+                call.leave(s0, out);
             }
             if (call.callGuest(8, kMulTransVec, kAfterMulTransVec))
                 return;
@@ -4830,13 +4830,13 @@ L_12870c:
 afterMathfSetFVector2:
     {
         const uint32_t vehicle4 = as<Driver>(driverSaved)->vehicle;
-        const uint32_t s3Value = call.sp() + offsetof(DriverDriverCheckDrivingLOSFrame, probeStartX);
-        const uint64_t a1Value = call.reg64(sp);
-        const uint32_t a0Value5 = vehicle4 + 0xd0;
-        call.leave(a0, a0Value5);
-        call.leave64(a1, a1Value);
-        call.leave(a2, s3Value);
-        call.leave(s3, s3Value);
+        const uint32_t out3 = call.sp() + offsetof(DriverDriverCheckDrivingLOSFrame, probeStartX);
+        const uint64_t vector5 = call.reg64(sp);
+        const uint32_t matrix = vehicle4 + 0xd0;
+        call.leave(a0, matrix);
+        call.leave64(a1, vector5);
+        call.leave(a2, out3);
+        call.leave(s3, out3);
     }
     if (call.callGuest(8, kMulTransVec, kAfterMulTransVec2))
         return;
@@ -4973,8 +4973,8 @@ afterHdLosTest:
             {
                 const uint32_t vehicle7 = as<Driver>(driverSaved)->vehicle;
                 const uint32_t out = driverSaved + 0x110;
-                const uint32_t a0Value6 = vehicle7 + 0xd0;
-                call.leave(a0, a0Value6);
+                const uint32_t vector3 = vehicle7 + 0xd0;
+                call.leave(a0, vector3);
                 call.leave(a1, out);
             }
             if (call.callGuest(8, kMulVec, kAfterMulVec))
@@ -4984,8 +4984,8 @@ afterHdLosTest:
                 const uint32_t vehicle8 = as<Driver>(driverSaved)->vehicle;
                 const uint64_t s2Value2 = call.reg64(s2);
                 const uint32_t out2 = driverSaved + 0x140;
-                const uint32_t a0Value7 = vehicle8 + 0xd0;
-                call.leave(a0, a0Value7);
+                const uint32_t vector4 = vehicle8 + 0xd0;
+                call.leave(a0, vector4);
                 call.leave(a1, out2);
                 call.leave64(a2, s2Value2);
             }

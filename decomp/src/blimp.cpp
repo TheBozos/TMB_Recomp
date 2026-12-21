@@ -618,10 +618,10 @@ afterMathfRotMatrixRPH:
         if (call.callGuest(8, kFptodp, kAfterFptodp)) return;
     afterFptodp:
         {
-            const uint64_t a1Value2 = call.read<uint64_t>(0x4e0000u + 0x4c18);
-            const uint64_t v0Value3 = call.reg64(v0);
+            const uint64_t rhs2 = call.read<uint64_t>(0x4e0000u + 0x4c18);
+            const uint64_t lhs = call.reg64(v0);
             call.leave(at, 0x4e0000);
-            if (call.callGuest(8, kDpsub, kAfterDpsub, {argIn64(a0, v0Value3), argIn64(a1, a1Value2)})) return;
+            if (call.callGuest(8, kDpsub, kAfterDpsub, {argIn64(a0, lhs), argIn64(a1, rhs2)})) return;
         }
     afterDpsub:
         if (call.callGuest(8, kDptofp, kAfterDptofp, {argIn64(a0, call.reg64(v0))})) return;
@@ -637,10 +637,10 @@ afterMathfRotMatrixRPH:
     }
     {
         const uint32_t a0Value5 = call.read<uint32_t>(self + 0x30);
-        const uint32_t a1Value3 = self + 0x20;
-        const uint64_t a2Value = call.reg64(sp);
-        const uint32_t a0Value6 = a0Value5 + 0x20;
-        if (call.callGuest(8, kTransform1da298, kAfterTransform, {argIn(a0, a0Value6), argIn(a1, a1Value3), argIn64(a2, a2Value)})) return;
+        const uint32_t vector = self + 0x20;
+        const uint64_t out = call.reg64(sp);
+        const uint32_t matrix = a0Value5 + 0x20;
+        if (call.callGuest(8, kTransform1da298, kAfterTransform, {argIn(a0, matrix), argIn(a1, vector), argIn64(a2, out)})) return;
     }
 afterTransform:
     {
@@ -655,9 +655,9 @@ afterMathfAddVector:
         const uint32_t a0Value9 = call.read<uint32_t>(self + 0x30);
         const uint32_t a1Value5 = a1Value4 << 4;
         const uint32_t a1Value6 = a1Value5 + 0x40;
-        const uint32_t a0Value10 = a0Value9 + 0x10;
-        const uint32_t a1Value7 = self + a1Value6;
-        if (call.callGuest(8, kMathfManhatDist, kAfterMathfManhatDist, {argIn(a0, a0Value10), argIn(a1, a1Value7)})) return;
+        const uint32_t origin = a0Value9 + 0x10;
+        const uint32_t target = self + a1Value6;
+        if (call.callGuest(8, kMathfManhatDist, kAfterMathfManhatDist, {argIn(a0, origin), argIn(a1, target)})) return;
     }
 afterMathfManhatDist:
     call.leave(at, 0x42c80000); // 100.0f
@@ -850,9 +850,9 @@ afterHdHatTest:
         {
             const uint32_t cs2 = as<Blimp>(blimpSaved)->cs;
             const uint32_t blimpSavedPlus322 = blimpSaved + 0x20;
-            const uint64_t s0Value = call.reg64(s0);
+            const uint64_t out = call.reg64(s0);
             const uint32_t cs2Plus32 = cs2 + 0x20;
-            if (call.callGuest(8, kTransform1da298, kAfterTransform1, {argIn(a0, cs2Plus32), argIn(a1, blimpSavedPlus322), argIn64(a2, s0Value)})) return;
+            if (call.callGuest(8, kTransform1da298, kAfterTransform1, {argIn(a0, cs2Plus32), argIn(a1, blimpSavedPlus322), argIn64(a2, out)})) return;
         }
     afterTransform1:
         {
@@ -918,11 +918,11 @@ afterHdHatTest:
         afterMathfRandf2:
             {
                 const uint32_t cs5 = as<Blimp>(blimpSaved)->cs;
-                const uint64_t s0Value4 = call.reg64(s0);
+                const uint64_t vector2 = call.reg64(s0);
                 as<FVector>(fVector)->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-                const uint64_t s0Value5 = call.reg64(s0);
+                const uint64_t out2 = call.reg64(s0);
                 const uint32_t cs5Plus32 = cs5 + 0x20;
-                if (call.callGuest(8, kTransform1da298, kAfterTransform2, {argIn(a0, cs5Plus32), argIn64(a1, s0Value4), argIn64(a2, s0Value5)})) return;
+                if (call.callGuest(8, kTransform1da298, kAfterTransform2, {argIn(a0, cs5Plus32), argIn64(a1, vector2), argIn64(a2, out2)})) return;
             }
         afterTransform2:
             {

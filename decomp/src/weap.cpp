@@ -8744,13 +8744,13 @@ fieldsZ:
         f[1] = asFloat3;
         velocityZ = as<Weapon>(weapon)->velocityZ;
         const uint32_t model = as<Weapon>(weapon)->model;
-        const uint64_t a1Value = call.reg64(sp);
-        const uint64_t a2Value = call.reg64(sp);
+        const uint64_t vector2 = call.reg64(sp);
+        const uint64_t out = call.reg64(sp);
         stepZ = bozo::fmul(ctx, velocityZ, asFloat3);
         f[0] = stepZ;
         const uint32_t modelPlus32 = model + 0x20;
         as<WeaponUpdateShadowTransFrame>(call.sp())->stepZ = stepZ;
-        if (call.callGuest(8, kTransformVector, kTurned, {argIn(a0, modelPlus32), argIn64(a1, a1Value), argIn64(a2, a2Value)})) return;
+        if (call.callGuest(8, kTransformVector, kTurned, {argIn(a0, modelPlus32), argIn64(a1, vector2), argIn64(a2, out)})) return;
     }
 turned:
     {
@@ -8769,13 +8769,13 @@ moved:
 frontSet:
     {
         const uint32_t model3 = as<Weapon>(weapon)->model;
-        const uint32_t s2Value = call.sp() + offsetof(WeaponUpdateShadowTransFrame, turnedProbe);
-        const uint64_t s1Value = call.reg64(s1);
+        const uint32_t out2 = call.sp() + offsetof(WeaponUpdateShadowTransFrame, turnedProbe);
+        const uint64_t vector3 = call.reg64(s1);
         const uint32_t model3Plus32 = model3 + 0x20;
         call.leave(a0, model3Plus32);
-        call.leave64(a1, s1Value);
-        call.leave(a2, s2Value);
-        call.leave(s2, s2Value);
+        call.leave64(a1, vector3);
+        call.leave(a2, out2);
+        call.leave(s2, out2);
     }
     if (call.callGuest(8, kTransformVector, kFrontTurned)) return;
 frontTurned:
@@ -8836,10 +8836,10 @@ frontGround:
 backSet:
     {
         const uint32_t model5 = as<Weapon>(weapon)->model;
-        const uint64_t s1Value3 = call.reg64(s1);
-        const uint64_t s2Value3 = call.reg64(s2);
+        const uint64_t vector4 = call.reg64(s1);
+        const uint64_t out3 = call.reg64(s2);
         const uint32_t model5Plus32 = model5 + 0x20;
-        if (call.callGuest(8, kTransformVector, kBackTurned, {argIn(a0, model5Plus32), argIn64(a1, s1Value3), argIn64(a2, s2Value3)})) return;
+        if (call.callGuest(8, kTransformVector, kBackTurned, {argIn(a0, model5Plus32), argIn64(a1, vector4), argIn64(a2, out3)})) return;
     }
 backTurned:
     {
@@ -8894,10 +8894,10 @@ backGround:
 leftSet:
     {
         const uint32_t model7 = as<Weapon>(weapon)->model;
-        const uint64_t s1Value4 = call.reg64(s1);
-        const uint64_t s2Value5 = call.reg64(s2);
+        const uint64_t vector5 = call.reg64(s1);
+        const uint64_t out4 = call.reg64(s2);
         const uint32_t model7Plus32 = model7 + 0x20;
-        if (call.callGuest(8, kTransformVector, kLeftTurned, {argIn(a0, model7Plus32), argIn64(a1, s1Value4), argIn64(a2, s2Value5)})) return;
+        if (call.callGuest(8, kTransformVector, kLeftTurned, {argIn(a0, model7Plus32), argIn64(a1, vector5), argIn64(a2, out4)})) return;
     }
 leftTurned:
     {
@@ -8953,10 +8953,10 @@ leftGround:
 rightSet:
     {
         const uint32_t model9 = as<Weapon>(weapon)->model;
-        const uint64_t s1Value5 = call.reg64(s1);
-        const uint64_t s2Value7 = call.reg64(s2);
+        const uint64_t vector6 = call.reg64(s1);
+        const uint64_t out5 = call.reg64(s2);
         const uint32_t model9Plus32 = model9 + 0x20;
-        if (call.callGuest(8, kTransformVector, kRightTurned, {argIn(a0, model9Plus32), argIn64(a1, s1Value5), argIn64(a2, s2Value7)})) return;
+        if (call.callGuest(8, kTransformVector, kRightTurned, {argIn(a0, model9Plus32), argIn64(a1, vector6), argIn64(a2, out5)})) return;
     }
 rightTurned:
     {
@@ -9878,13 +9878,13 @@ fieldsZ:
         f[1] = asFloat5;
         velocityZ4 = as<Weapon>(weaponSaved)->velocityZ;
         const uint32_t model3 = as<Weapon>(weaponSaved)->model;
-        const uint64_t a1Value3 = call.reg64(sp);
-        const uint64_t a2Value2 = call.reg64(sp);
+        const uint64_t vector2 = call.reg64(sp);
+        const uint64_t out = call.reg64(sp);
         stepZ = bozo::fmul(ctx, velocityZ4, asFloat5);
         f[0] = stepZ;
         const uint32_t model3Plus32 = model3 + 0x20;
         as<WeaponUpdateSkillSatTransFrame>(call.sp())->stepZ = stepZ;
-        if (call.callGuest(8, kTransformVector, kTurned, {argIn(a0, model3Plus32), argIn64(a1, a1Value3), argIn64(a2, a2Value2)})) return;
+        if (call.callGuest(8, kTransformVector, kTurned, {argIn(a0, model3Plus32), argIn64(a1, vector2), argIn64(a2, out)})) return;
     }
 turned:
     {
@@ -9968,13 +9968,13 @@ fieldsZ3:
         f[1] = asFloat6;
         velocityZ5 = as<Weapon>(weaponSaved)->velocityZ;
         const uint32_t model5 = as<Weapon>(weaponSaved)->model;
-        const uint64_t a1Value4 = call.reg64(sp);
-        const uint64_t a2Value4 = call.reg64(sp);
+        const uint64_t vector3 = call.reg64(sp);
+        const uint64_t out2 = call.reg64(sp);
         stepZ2 = bozo::fmul(ctx, velocityZ5, asFloat6);
         f[0] = stepZ2;
         const uint32_t model5Plus32 = model5 + 0x20;
         as<WeaponUpdateSkillSatTransFrame>(call.sp())->stepZ = stepZ2;
-        if (call.callGuest(8, kTransformVector, kTurned3, {argIn(a0, model5Plus32), argIn64(a1, a1Value4), argIn64(a2, a2Value4)})) return;
+        if (call.callGuest(8, kTransformVector, kTurned3, {argIn(a0, model5Plus32), argIn64(a1, vector3), argIn64(a2, out2)})) return;
     }
 turned3:
     {
@@ -11294,15 +11294,15 @@ steepCheck:
     newMatrix:
         {
             const uint32_t model3 = as<Weapon>(weaponSaved)->model;
-            const uint64_t s3Value = call.reg64(s3);
+            const uint64_t matrix = call.reg64(s3);
             heading = as<Weapon>(weaponSaved)->heading;
             f[0] = heading;
-            const uint32_t a1Value2 = weaponSaved + 0x90;
-            const uint64_t a2Value2 = call.reg64(sp);
+            const uint32_t vector = weaponSaved + 0x90;
+            const uint64_t out = call.reg64(sp);
             // type: model3 HierCsPool
             as<HierCsPool>(model3)->yaw = heading;
             call.leave(v0, model3);
-            if (call.callGuest(8, kTransformVector, kBounceTurned, {argIn64(a0, s3Value), argIn(a1, a1Value2), argIn64(a2, a2Value2)})) return;
+            if (call.callGuest(8, kTransformVector, kBounceTurned, {argIn64(a0, matrix), argIn(a1, vector), argIn64(a2, out)})) return;
         }
     bounceTurned:
         {
@@ -11330,7 +11330,7 @@ steepCheck:
         if (wide(kindState) != 0)
             goto stateOne;
         {
-            const uint32_t s0Value = call.sp() + offsetof(WeaponUpdateRicoTransFrame, setup00);
+            const uint32_t destination = call.sp() + offsetof(WeaponUpdateRicoTransFrame, setup00);
             const uint64_t trailColourLo = fieldAt<&GameConst::trailColourLo>(0x4f0000u + 0x1aa0);
             const uint64_t trailColourHi = fieldAt<&GameConst::trailColourHi>(0x4f1aa0u + 0x8);
             as<WeaponUpdateRicoTransFrame>(call.sp())->trailColour = trailColourLo;
@@ -11339,10 +11339,10 @@ steepCheck:
             call.leave(at, 0x3f800000);
             call.leave(v0, 0x4f0000);
             call.leave(v1, 0x4f1aa0u);
-            call.leave(a0, s0Value);
+            call.leave(a0, destination);
             call.leave(a1, 0);
             call.leave(a2, 0x40);
-            call.leave(s0, s0Value);
+            call.leave(s0, destination);
         }
         if (call.callGuest(8, kMemset, kMatrixCleared1)) return;
     matrixCleared1:
@@ -11376,12 +11376,12 @@ steepCheck:
             const uint32_t model6 = as<Weapon>(weaponSaved)->model;
             f[12] = f[20];
             as<Weapon>(weaponSaved)->trailFx = call.reg(v0);
-            const uint64_t s0Value2 = call.reg64(s0);
+            const uint64_t orientation = call.reg64(s0);
             const uint32_t model6Plus32 = model6 + 0x20;
             f[13] = f[21];
             const uint32_t model6Plus16 = model6 + 0x10;
-            const uint32_t a3Value = call.sp() + offsetof(WeaponUpdateRicoTransFrame, trailColour);
-            if (call.callGuest(8, kParticleCreateFx, kTrailMade2, {argIn(a0, model6Plus16), argIn(a1, model6Plus32), argIn(a2, 0x33), argIn(a3, a3Value), argIn64(t0, s0Value2), argIn(t1, 0)})) return;
+            const uint32_t offset = call.sp() + offsetof(WeaponUpdateRicoTransFrame, trailColour);
+            if (call.callGuest(8, kParticleCreateFx, kTrailMade2, {argIn(a0, model6Plus16), argIn(a1, model6Plus32), argIn(a2, 0x33), argIn(a3, offset), argIn64(t0, orientation), argIn(t1, 0)})) return;
         }
     trailMade2:
         as<Weapon>(weaponSaved)->trailFx2 = call.reg(v0);
@@ -11420,16 +11420,16 @@ stateOne:
                 const uint64_t trailColourLo2 = fieldAt<&GameConst::trailColourLo>(0x4f0000u + 0x1aa0);
                 const uint64_t trailColourHi2 = fieldAt<&GameConst::trailColourHi>(0x4f1aa0u + 0x8);
                 as<Weapon>(weaponSaved)->kindState = 2u;
-                const uint32_t s0Value3 = call.sp() + offsetof(WeaponUpdateRicoTransFrame, setup00);
+                const uint32_t destination2 = call.sp() + offsetof(WeaponUpdateRicoTransFrame, setup00);
                 as<WeaponUpdateRicoTransFrame>(call.sp())->trailColour = trailColourLo2;
                 as<WeaponUpdateRicoTransFrame>(call.sp())->trailColourHigh = trailColourHi2;
                 call.leave(v0, 2);
                 call.leave(v1, 0x4f1aa0u);
-                call.leave(a0, s0Value3);
+                call.leave(a0, destination2);
                 call.leave(a1, 0);
                 call.leave(a2, 0x40);
                 call.leave64(a3, trailColourHi2);
-                call.leave(s0, s0Value3);
+                call.leave(s0, destination2);
             }
             if (call.callGuest(8, kMemset, kMatrixCleared2)) return;
         matrixCleared2:
@@ -11461,12 +11461,12 @@ stateOne:
                 const uint32_t model8 = as<Weapon>(weaponSaved)->model;
                 f[12] = f[20];
                 as<Weapon>(weaponSaved)->trailFx = call.reg(v0);
-                const uint64_t s0Value4 = call.reg64(s0);
+                const uint64_t orientation2 = call.reg64(s0);
                 const uint32_t model8Plus32 = model8 + 0x20;
                 f[13] = f[21];
                 const uint32_t model8Plus16 = model8 + 0x10;
-                const uint32_t a3Value2 = call.sp() + offsetof(WeaponUpdateRicoTransFrame, trailColour);
-                if (call.callGuest(8, kParticleCreateFx, kTrailMade4, {argIn(a0, model8Plus16), argIn(a1, model8Plus32), argIn(a2, 0xb), argIn(a3, a3Value2), argIn64(t0, s0Value4), argIn(t1, 0)})) return;
+                const uint32_t offset2 = call.sp() + offsetof(WeaponUpdateRicoTransFrame, trailColour);
+                if (call.callGuest(8, kParticleCreateFx, kTrailMade4, {argIn(a0, model8Plus16), argIn(a1, model8Plus32), argIn(a2, 0xb), argIn(a3, offset2), argIn64(t0, orientation2), argIn(t1, 0)})) return;
             }
         trailMade4:
             as<Weapon>(weaponSaved)->trailFx2 = call.reg(v0);
@@ -13550,10 +13550,10 @@ scaleZ:
     byModelMatrix:
         {
             const uint32_t model3 = as<Weapon>(call.reg(s0))->model;
-            const uint64_t a1Value3 = call.reg64(sp);
-            const uint64_t a2Value2 = call.reg64(sp);
+            const uint64_t vector = call.reg64(sp);
+            const uint64_t out = call.reg64(sp);
             const uint32_t model3Plus32 = model3 + 0x20;
-            if (call.callGuest(8, kTransformVector, kTurnedByModel, {argIn(a0, model3Plus32), argIn64(a1, a1Value3), argIn64(a2, a2Value2)})) return;
+            if (call.callGuest(8, kTransformVector, kTurnedByModel, {argIn(a0, model3Plus32), argIn64(a1, vector), argIn64(a2, out)})) return;
         }
     turnedByModel:
         call.leave(a0, as<Weapon>(call.reg(s0))->model);
@@ -15611,15 +15611,15 @@ bounceRotation:
 bounceMatrix:
     {
         const uint32_t model2 = as<Weapon>(self)->model;
-        const uint64_t s5Value2 = call.reg64(s5);
+        const uint64_t matrix = call.reg64(s5);
         heading = as<Weapon>(self)->heading;
         f[0] = heading;
-        const uint32_t a1Value2 = self + 0x90;
-        const uint64_t s2Value4 = call.reg64(s2);
+        const uint32_t vector3 = self + 0x90;
+        const uint64_t out2 = call.reg64(s2);
         // type: model2 HierCsPool
         as<HierCsPool>(model2)->yaw = heading;
         call.leave(v0, model2);
-        if (call.callGuest(8, kTransformVector, kBounceSpeedTurned, {argIn64(a0, s5Value2), argIn(a1, a1Value2), argIn64(a2, s2Value4)})) return;
+        if (call.callGuest(8, kTransformVector, kBounceSpeedTurned, {argIn64(a0, matrix), argIn(a1, vector3), argIn64(a2, out2)})) return;
     }
 bounceSpeedTurned:
     {
@@ -15651,7 +15651,7 @@ ageRaised:
     else
     {
         {
-            const uint32_t s0Value = call.sp() + offsetof(WeaponRicoHDFrame, setup00);
+            const uint32_t destination = call.sp() + offsetof(WeaponRicoHDFrame, setup00);
             const uint64_t trailColourLo = fieldAt<&GameConst::trailColourLo>(0x4f0000u + 0x1aa0);
             const uint64_t trailColourHi = fieldAt<&GameConst::trailColourHi>(0x4f1aa0u + 0x8);
             as<WeaponRicoHDFrame>(call.sp())->trailColour = trailColourLo;
@@ -15660,10 +15660,10 @@ ageRaised:
             call.leave(at, 0x3f800000);
             call.leave(v0, 0x4f0000);
             call.leave(v1, 0x4f1aa0u);
-            call.leave(a0, s0Value);
+            call.leave(a0, destination);
             call.leave(a1, 0);
             call.leave(a2, 0x40);
-            call.leave(s0, s0Value);
+            call.leave(s0, destination);
         }
         if (call.callGuest(8, kMemset, kSetupCleared)) return;
     setupCleared:
@@ -15697,12 +15697,12 @@ ageRaised:
             const uint32_t model5 = as<Weapon>(self)->model;
             f[12] = f[20];
             as<Weapon>(self)->trailFx = call.reg(v0);
-            const uint64_t s0Value2 = call.reg64(s0);
+            const uint64_t orientation = call.reg64(s0);
             const uint32_t model5Plus32 = model5 + 0x20;
             f[13] = f[21];
             const uint32_t model5Plus16 = model5 + 0x10;
-            const uint32_t a3Value = call.sp() + offsetof(WeaponRicoHDFrame, trailColour);
-            if (call.callGuest(8, kParticleCreateFx, kGlowCreated, {argIn(a0, model5Plus16), argIn(a1, model5Plus32), argIn(a2, 0x33), argIn(a3, a3Value), argIn64(t0, s0Value2), argIn(t1, 0)})) return;
+            const uint32_t offset = call.sp() + offsetof(WeaponRicoHDFrame, trailColour);
+            if (call.callGuest(8, kParticleCreateFx, kGlowCreated, {argIn(a0, model5Plus16), argIn(a1, model5Plus32), argIn(a2, 0x33), argIn(a3, offset), argIn64(t0, orientation), argIn(t1, 0)})) return;
         }
     glowCreated:
         as<Weapon>(self)->trailFx2 = call.reg(v0);
@@ -15952,15 +15952,15 @@ steerRotation:
 steerMatrix:
     {
         const uint32_t model9 = as<Weapon>(self)->model;
-        const uint64_t s5Value3 = call.reg64(s5);
+        const uint64_t matrix2 = call.reg64(s5);
         heading2 = as<Weapon>(self)->heading;
         f[0] = heading2;
-        const uint32_t a1Value7 = self + 0x90;
-        const uint64_t s2Value10 = call.reg64(s2);
+        const uint32_t vector4 = self + 0x90;
+        const uint64_t out = call.reg64(s2);
         // type: model9 HierCsPool
         as<HierCsPool>(model9)->yaw = heading2;
         call.leave(v0, model9);
-        if (call.callGuest(8, kTransformVector, kSteerSpeedTurned, {argIn64(a0, s5Value3), argIn(a1, a1Value7), argIn64(a2, s2Value10)})) return;
+        if (call.callGuest(8, kTransformVector, kSteerSpeedTurned, {argIn64(a0, matrix2), argIn(a1, vector4), argIn64(a2, out)})) return;
     }
 steerSpeedTurned:
     {
@@ -16305,9 +16305,9 @@ position:
     }
     {
         const uint32_t model = as<Weapon>(weapon)->model;
-        const uint64_t s1Value = call.reg64(s1);
+        const uint64_t target = call.reg64(s1);
         const uint32_t modelPlus16 = model + 0x10;
-        if (call.callGuest(8, kMathfManhatDist, kDistance, {argIn(a0, modelPlus16), argIn64(a1, s1Value)})) return;
+        if (call.callGuest(8, kMathfManhatDist, kDistance, {argIn(a0, modelPlus16), argIn64(a1, target)})) return;
     }
 distance:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
@@ -17750,9 +17750,9 @@ gunPoint:
     {
         {
             const uint32_t model3 = as<Weapon>(weaponSaved)->model;
-            const uint32_t a1Value3 = call.reg(a1) + 0x2510;
+            const uint32_t vector8 = call.reg(a1) + 0x2510;
             const uint32_t model3Plus32 = model3 + 0x20;
-            if (call.callGuest(8, kTransformVector, kGunPointA, {argIn(a0, model3Plus32), argIn(a1, a1Value3)})) return;
+            if (call.callGuest(8, kTransformVector, kGunPointA, {argIn(a0, model3Plus32), argIn(a1, vector8)})) return;
         }
     gunPointA:
         owner22 = as<Weapon>(weaponSaved)->owner;
@@ -17764,9 +17764,9 @@ gunPoint:
     gunPointBArgs:
         {
             const uint32_t model4 = as<Weapon>(weaponSaved)->model;
-            const uint32_t a1Value4 = call.reg(a1) + 0x2520;
+            const uint32_t vector9 = call.reg(a1) + 0x2520;
             const uint32_t model4Plus32 = model4 + 0x20;
-            if (call.callGuest(8, kTransformVector, kGunPointB, {argIn(a0, model4Plus32), argIn(a1, a1Value4)})) return;
+            if (call.callGuest(8, kTransformVector, kGunPointB, {argIn(a0, model4Plus32), argIn(a1, vector9)})) return;
         }
     gunPointB:
         {
@@ -20414,17 +20414,17 @@ ricoNodeArgs:
     if (call.callGuest(8, kHierSetCsEpNode, kRicoNode, {argIn(a0, as<Weapon>(weaponSaved)->model)})) return;
 ricoNode:
     {
-        const uint32_t s0Value6 = call.sp() + offsetof(WeaponInitWeaponFrame, setup00);
+        const uint32_t destination2 = call.sp() + offsetof(WeaponInitWeaponFrame, setup00);
         const uint64_t trailColourLo = fieldAt<&GameConst::trailColourLo>(0x4f0000u + 0x1aa0);
         const uint64_t trailColourHi = fieldAt<&GameConst::trailColourHi>(0x4f1aa0u + 0x8);
         as<WeaponInitWeaponFrame>(call.sp())->trailColour = trailColourLo;
         as<WeaponInitWeaponFrame>(call.sp())->trailColourHigh = trailColourHi;
         call.leave(v0, 0x4f0000);
         call.leave(v1, 0x4f1aa0u);
-        call.leave(a0, s0Value6);
+        call.leave(a0, destination2);
         call.leave(a1, 0);
         call.leave(a2, 0x40);
-        call.leave(s0, s0Value6);
+        call.leave(s0, destination2);
     }
     if (call.callGuest(8, kMemset, kRicoSetupCleared)) return;
 ricoSetupCleared:

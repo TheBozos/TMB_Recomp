@@ -271,7 +271,7 @@ TMB_ROUTINE(0x1d9c30, "setColor__FP16_hierlightvolumeP8_fvectorP14ColorUnionType
         const uint64_t a2Value = call.reg64(a2);
         const uint64_t hierlightvolume2 = call.reg64(a0);
         const uint32_t hierlightvolume2Plus16 = static_cast<uint32_t>(hierlightvolume2) + 0x10;
-        const uint64_t a2Value2 = call.reg64(sp);
+        const uint64_t out = call.reg64(sp);
         as<SetColorFrame>(call.sp())->savedF22 = f[22];
         as<SetColorFrame>(call.sp())->savedF21 = f[21];
         as<SetColorFrame>(call.sp())->savedF20 = f[20];
@@ -290,7 +290,7 @@ TMB_ROUTINE(0x1d9c30, "setColor__FP16_hierlightvolumeP8_fvectorP14ColorUnionType
         call.leave64(v0, v0Value4);
         call.leave64(v1, v1Value2);
         call.leave(a0, hierlightvolume2Plus16);
-        call.leave64(a2, a2Value2);
+        call.leave64(a2, out);
         call.leave(a3, uploadPacket);
         call.leave(t0, 1);
         call.leave(s0, s0Value);
@@ -466,11 +466,11 @@ afterDpcmp1:
         call.move(s0, v0);
     }
     {
-        const uint64_t s2Value2 = 0xffc0ull << 46;
-        const uint64_t s0Value2 = call.reg64(s0);
-        call.leave64(a0, s2Value2);
-        call.leave64(a1, s0Value2);
-        call.leave64(s2, s2Value2);
+        const uint64_t lhs = 0xffc0ull << 46;
+        const uint64_t rhs = call.reg64(s0);
+        call.leave64(a0, lhs);
+        call.leave64(a1, rhs);
+        call.leave64(s2, lhs);
     }
     if (call.callGuest(8, kDpsub, kAfterDpsub2)) return;
 afterDpsub2:

@@ -1140,7 +1140,7 @@ group:
             const uint32_t groups = element<&AttractorPoints::groups>(call.reg(s1));
             const uint64_t out = call.reg64(s0);
             f[1] = std::bit_cast<uint32_t>(as<FVector>(fvector)->x);
-            const uint64_t a0Value2 = call.reg64(sp);
+            const uint64_t vector2 = call.reg64(sp);
             // type: groups AttractGroup
             x = as<AttractGroup>(groups)->x;
             const uint32_t a2Value = call.sp() + offsetof(AttractorPointsAttractGetGroupTestPointIsInFrame, localX);
@@ -1159,7 +1159,7 @@ group:
                 f[3] = vecZ;
             }
             call.leave(v0, groups);
-            if (call.callGuest(8, kMathfMulVec, kLocal, {argIn64(a0, a0Value2), argIn64(a1, out), argIn(a2, a2Value)})) return;
+            if (call.callGuest(8, kMathfMulVec, kLocal, {argIn64(a0, vector2), argIn64(a1, out), argIn(a2, a2Value)})) return;
         }
     local:
         localX2 = as<AttractorPointsAttractGetGroupTestPointIsInFrame>(call.sp())->localX;
@@ -1908,13 +1908,13 @@ entry:
     {
         {
             const uint64_t point = static_cast<uint64_t>(static_cast<int16_t>(as<StartPointEntry>(startPointEntry2)->point));
-            const uint64_t s4Value = call.reg64(s4);
+            const uint64_t origin = call.reg64(s4);
             const uint32_t attractPoints = fieldAt<&TheGame::attractPoints>(self);
             const uint32_t a1Value2 = static_cast<uint32_t>(point) << 5;
-            const uint32_t a1Value3 = attractPoints + a1Value2;
+            const uint32_t target = attractPoints + a1Value2;
             call.leave(v0, attractPoints);
-            call.leave64(a0, s4Value);
-            call.leave(a1, a1Value3);
+            call.leave64(a0, origin);
+            call.leave(a1, target);
             call.leave64(s0, point);
         }
         if (call.callGuest(8, kMathfManhatDist, kMeasured)) return;

@@ -137,12 +137,12 @@ checkVersion:
             const uint32_t pointCount = as<HeliPointFile>(0x900000u)->pointCount;
             fieldAt<&Helicopters::pointCount>(call.reg(s4) + 0x13) = pointCount;
             s0Value2 = 0x900005ull;
-            const uint32_t a0Value3 = call.reg(s4) + 0x20;
+            const uint32_t destination = call.reg(s4) + 0x20;
             v0Value3 = wide(pointCount) & 0xffull;
             const uint32_t s5Value = call.reg(s4) + 4;
             call.leave64(v0, v0Value3);
             call.leave(v1, 0x30);
-            call.leave(a0, a0Value3);
+            call.leave(a0, destination);
             call.leave64(a1, 0x900005ull);
             call.leave64(s0, s0Value2);
             call.leave(s5, s5Value);
@@ -155,14 +155,14 @@ checkVersion:
     afterCopyPoints:
         {
             const uint32_t width = as<HeliPointGrid>(call.reg(s0))->width;
-            const uint64_t s5Value2 = call.reg64(s5);
+            const uint64_t destination2 = call.reg64(s5);
             const uint32_t heliPointGrid = call.reg(s0) + 1;
             const uint32_t height = as<HeliPointGrid>(heliPointGrid - 0x1)->height;
-            const uint32_t s0Value4 = heliPointGrid + 1;
-            call.leave64(a0, s5Value2);
-            call.leave(a1, s0Value4);
+            const uint32_t source = heliPointGrid + 1;
+            call.leave64(a0, destination2);
+            call.leave(a1, source);
             call.leave(a2, width);
-            call.leave(s0, s0Value4);
+            call.leave(s0, source);
             call.leave(s1, width);
             widthSaved = call.reg(s1);
             call.leave(s2, height);

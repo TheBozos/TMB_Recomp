@@ -1472,13 +1472,13 @@ afterMathfAddVector3:
 afterComputeAuxiliarys:
     {
         const uint32_t a0Value3 = as<CorpseStrategy_s_corpsePool>(corpseStrategy_s_corpsePoolSaved)->corpses[0].frame;
-        const uint32_t s1Value = call.sp() + offsetof(RigidBodyResolveForcesFrame, centreOffsetWorld);
-        const uint32_t a1Value2 = corpseStrategy_s_corpsePoolSaved + 0x10;
-        const uint32_t a0Value4 = a0Value3 + 0x20;
-        call.leave(a0, a0Value4);
-        call.leave(a1, a1Value2);
-        call.leave(a2, s1Value);
-        call.leave(s1, s1Value);
+        const uint32_t out = call.sp() + offsetof(RigidBodyResolveForcesFrame, centreOffsetWorld);
+        const uint32_t vector = corpseStrategy_s_corpsePoolSaved + 0x10;
+        const uint32_t matrix = a0Value3 + 0x20;
+        call.leave(a0, matrix);
+        call.leave(a1, vector);
+        call.leave(a2, out);
+        call.leave(s1, out);
     }
     if (call.callGuest(8, kTransform1da298, kAfterTransform)) return;
 afterTransform:

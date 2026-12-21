@@ -15217,8 +15217,8 @@ povSetA:
     if (call.callGuest(8, kFormatMovieFilename, kNamedA)) return;
 namedA:
     {
-        const uint64_t s0Value7 = call.reg64(s0);
-        if (call.callGuest(8, kStrcmp, kComparedA, {argIn64(a0, s0Value7), argIn(a1, 0x4eb228u)})) return;
+        const uint64_t lhs3 = call.reg64(s0);
+        if (call.callGuest(8, kStrcmp, kComparedA, {argIn64(a0, lhs3), argIn(a1, 0x4eb228u)})) return;
     }
 comparedA:
     call.move(a0, s0);
@@ -15364,8 +15364,8 @@ povSetB:
     if (call.callGuest(8, kFormatMovieFilename, kNamedB)) return;
 namedB:
     {
-        const uint64_t s0Value10 = call.reg64(s0);
-        if (call.callGuest(8, kStrcmp, kComparedB, {argIn64(a0, s0Value10), argIn(a1, 0x4eb228u)})) return;
+        const uint64_t lhs = call.reg64(s0);
+        if (call.callGuest(8, kStrcmp, kComparedB, {argIn64(a0, lhs), argIn(a1, 0x4eb228u)})) return;
     }
 comparedB:
     call.move(a0, s0);
@@ -15510,8 +15510,8 @@ povSetC:
     if (call.callGuest(8, kFormatMovieFilename, kNamedC)) return;
 namedC:
     {
-        const uint64_t s0Value13 = call.reg64(s0);
-        if (call.callGuest(8, kStrcmp, kComparedC, {argIn64(a0, s0Value13), argIn(a1, 0x4eb228u)})) return;
+        const uint64_t lhs2 = call.reg64(s0);
+        if (call.callGuest(8, kStrcmp, kComparedC, {argIn64(a0, lhs2), argIn(a1, 0x4eb228u)})) return;
     }
 comparedC:
     call.move(a0, s0);
@@ -18341,8 +18341,8 @@ afterUiGetInput:
     if (call.callGuest(8, kFormatMovieFilename, kAfterFormatMovieFilename1)) return;
 afterFormatMovieFilename1:
     {
-        const uint64_t s0Value3 = call.reg64(s0);
-        if (call.callGuest(8, kStrcmp, kAfterStrcmp1, {argIn64(a0, s0Value3), argIn(a1, 0x4eb228u)})) return;
+        const uint64_t lhs = call.reg64(s0);
+        if (call.callGuest(8, kStrcmp, kAfterStrcmp1, {argIn64(a0, lhs), argIn(a1, 0x4eb228u)})) return;
     }
 afterStrcmp1:
     call.leave(a1, 0x4f0000);
@@ -18406,8 +18406,8 @@ middle:
     if (call.callGuest(8, kFormatMovieFilename, kAfterFormatMovieFilename2)) return;
 afterFormatMovieFilename2:
     {
-        const uint64_t s0Value5 = call.reg64(s0);
-        if (call.callGuest(8, kStrcmp, kAfterStrcmp3, {argIn64(a0, s0Value5), argIn(a1, 0x4eb228u)})) return;
+        const uint64_t lhs2 = call.reg64(s0);
+        if (call.callGuest(8, kStrcmp, kAfterStrcmp3, {argIn64(a0, lhs2), argIn(a1, 0x4eb228u)})) return;
     }
 afterStrcmp3:
     call.leave(a1, 0x4f0000);
@@ -18470,8 +18470,8 @@ ending:
     if (call.callGuest(8, kFormatMovieFilename, kAfterFormatMovieFilename3)) return;
 afterFormatMovieFilename3:
     {
-        const uint64_t s0Value7 = call.reg64(s0);
-        if (call.callGuest(8, kStrcmp, kAfterStrcmp5, {argIn64(a0, s0Value7), argIn(a1, 0x4eb228u)})) return;
+        const uint64_t lhs3 = call.reg64(s0);
+        if (call.callGuest(8, kStrcmp, kAfterStrcmp5, {argIn64(a0, lhs3), argIn(a1, 0x4eb228u)})) return;
     }
 afterStrcmp5:
     call.leave(a1, 0x4f0000);

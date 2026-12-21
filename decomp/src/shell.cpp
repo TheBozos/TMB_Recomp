@@ -1177,8 +1177,8 @@ TMB_ROUTINE(0x162648, "InitMenuItemsAfter__5Shell", calls, none)
         {
             const uint64_t a0Value = call.reg64(a0);
             self = static_cast<uint32_t>(a0Value);
-            const uint64_t a0Value2 = call.reg64(sp);
-            call.leave64(a0, a0Value2);
+            const uint64_t destination = call.reg64(sp);
+            call.leave64(a0, destination);
             call.leave(a1, 0);
             call.leave(a2, 0x190);
             call.leave(s3, 0);
@@ -1503,14 +1503,14 @@ TMB_ROUTINE(0x162b48, "formatFilename__5ShellPcPCcT2T2", calls, none)
             const uint64_t a1Value = call.reg64(a1);
             const uint64_t a3Value = call.reg64(a3);
             const uint64_t a0Value2 = call.reg64(sp) | 0xcull;
-            const uint64_t a0Value4 = a0Value2;
+            const uint64_t destination = a0Value2;
             const uint64_t s0Value = a3Value;
             const uint64_t s1Value = a1Value;
             const uint64_t s2Value = a2Value;
             const uint64_t s4Value = a0Value;
             self = static_cast<uint32_t>(s4Value);
             call.leave(v0, 0x4f0000);
-            call.leave64(a0, a0Value4);
+            call.leave64(a0, destination);
             call.leave(t1, 0x4e80c0u);
             call.leave64(s0, s0Value);
             call.leave64(s1, s1Value);
@@ -1614,14 +1614,14 @@ TMB_ROUTINE(0x162c28, "formatMovieFilename__5ShellPcPCcT2T2", calls, none)
             const uint64_t a1Value = call.reg64(a1);
             const uint64_t a3Value = call.reg64(a3);
             const uint64_t a0Value2 = call.reg64(sp) | 0x9ull;
-            const uint64_t a0Value4 = a0Value2;
+            const uint64_t destination = a0Value2;
             const uint64_t s0Value = a3Value;
             const uint64_t s1Value = a1Value;
             const uint64_t s2Value = a2Value;
             const uint64_t s4Value = a0Value;
             self = static_cast<uint32_t>(s4Value);
             call.leave(v0, 0x4f0000);
-            call.leave64(a0, a0Value4);
+            call.leave64(a0, destination);
             call.leave(t1, 0x4e80d0u);
             call.leave64(s0, s0Value);
             call.leave64(s1, s1Value);
@@ -2002,8 +2002,8 @@ TMB_ROUTINE(0x161ea0, "LoadLevelDB__5Shell", calls, none)
             goto inflate;
         }
         {
-            const uint64_t a0Value2 = call.reg64(sp);
-            if (call.callGuest(8, kSprintf, kNamedHost, {argIn64(a0, a0Value2), argIn(a1, 0x4e7e80u)})) return;
+            const uint64_t buffer = call.reg64(sp);
+            if (call.callGuest(8, kSprintf, kNamedHost, {argIn64(a0, buffer), argIn(a1, 0x4e7e80u)})) return;
         }
     namedHost:
         call.leave(s3, 0x420000);
@@ -2030,14 +2030,14 @@ whichLength:
     }
     {
         const uint32_t v1Value = call.reg(s2) + 0x6070;
-        const uint64_t s1Value = call.reg64(s1);
+        const uint64_t destination = call.reg64(s1);
         const uint32_t v0Value6 = call.reg(s0) + 0x18000u;
         const uint32_t level2 = fieldAt<&ShellInfo::level>(v0Value6 + 0x2354);
         const uint32_t a1Value3 = level2 << 4;
-        const uint32_t a1Value4 = a1Value3 + v1Value;
+        const uint32_t source = a1Value3 + v1Value;
         call.leave(v0, v0Value6);
         call.leave(v1, v1Value);
-        if (call.callGuest(8, kStrcpy, kWhichSet, {argIn64(a0, s1Value), argIn(a1, a1Value4)})) return;
+        if (call.callGuest(8, kStrcpy, kWhichSet, {argIn64(a0, destination), argIn(a1, source)})) return;
     }
 whichSet:
     call.leave(v0, sdata->gWhichMicroSection);
@@ -4508,11 +4508,11 @@ TMB_ROUTINE(0x160a18, "Evaluate34PlayerBattleStatus__5Shelli", calls, none)
     {
         as<ShellEvaluate34PlayerBattleStatusFrame>(call.sp())->how = call.reg(a1);
         const uint64_t a0Value = call.reg64(a0);
-        const uint64_t a0Value2 = call.reg64(sp);
+        const uint64_t destination = call.reg64(sp);
         as<ShellEvaluate34PlayerBattleStatusFrame>(call.sp())->savedF20 = f[20];
         as<ShellEvaluate34PlayerBattleStatusFrame>(call.sp())->noted = 0xffffffffu;
         call.leave(v0, 0xffffffffu);
-        call.leave64(a0, a0Value2);
+        call.leave64(a0, destination);
         call.leave(a1, 0);
         call.leave(a2, 8);
         call.leave64(fp, a0Value);
@@ -6545,8 +6545,8 @@ levelNamed:
     goto read;
 host:
     {
-        const uint64_t a0Value2 = call.reg64(sp);
-        if (call.callGuest(8, kSprintf, kHostNamed, {argIn64(a0, a0Value2), argIn(a1, 0x4e7ce0u)})) return;
+        const uint64_t buffer = call.reg64(sp);
+        if (call.callGuest(8, kSprintf, kHostNamed, {argIn64(a0, buffer), argIn(a1, 0x4e7ce0u)})) return;
     }
 hostNamed:
     call.leave(a1, 0x1b70000);
@@ -7067,8 +7067,8 @@ levelNamed:
     goto read;
 host:
     {
-        const uint64_t a0Value2 = call.reg64(sp);
-        if (call.callGuest(8, kSprintf, kHostNamed, {argIn64(a0, a0Value2), argIn(a1, 0x4e7db0u)})) return;
+        const uint64_t buffer = call.reg64(sp);
+        if (call.callGuest(8, kSprintf, kHostNamed, {argIn64(a0, buffer), argIn(a1, 0x4e7db0u)})) return;
     }
 hostNamed:
     call.leave(a1, 0x1b70000);

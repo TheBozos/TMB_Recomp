@@ -133,7 +133,8 @@ TMB_ROUTINE(0x142d88, "GetInteractive__12Interactivesi", leaf, none)
     }
 }
 TMB_WAITS(0x142d88);
-// void Interactives::DispatchHit(_fvector *at, int damage, int by, int index): passes a hit to the interactive
+// void Interactives::DispatchHit(_fvector *at, int damage, int attacker, int index): (attacker: who hit) passes a hit
+// to the interactive
 // `index` (1 .. the count at +0x4000; object pointers at +0, types at +0x2000). A hit by a vehicle whose car has
 // +0x48d set does 1000 damage while the destructibles block (game +0x150560) +8 is 1. The type (1..12) picks through
 // the table at 0x4e6f40: 1 Vehicle::TakeHit, 2 fodderTakeHit, 3 the object's own virtual (+0x88 vtable +0x10/+0x14),

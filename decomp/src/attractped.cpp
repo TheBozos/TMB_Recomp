@@ -5340,14 +5340,14 @@ rate:
 scaled:
     {
         f[20] = 0x40a00000u;
-        const uint32_t s0Value = call.sp() + offsetof(AttractPedUpdateTransFrame, worldStep);
+        const uint32_t out = call.sp() + offsetof(AttractPedUpdateTransFrame, worldStep);
         const uint32_t wordSavedPlus32 = wordSaved + 0x20;
-        const uint64_t a1Value = call.reg64(sp);
+        const uint64_t vector = call.reg64(sp);
         call.leave(at, 0x40a00000);
         call.leave(a0, wordSavedPlus32);
-        call.leave64(a1, a1Value);
-        call.leave(a2, s0Value);
-        call.leave(s0, s0Value);
+        call.leave64(a1, vector);
+        call.leave(a2, out);
+        call.leave(s0, out);
     }
     if (call.callGuest(8, kTransformVector, kTransformed)) return;
 transformed:
@@ -5682,11 +5682,11 @@ hit:
         f[13] = f[20];
         f[12] = 0x3f19999au; // 0.6f
         const uint32_t cs2 = as<Pedestrian>(pedestrian2)->cs;
-        const uint64_t a3Value2 = call.reg64(sp);
+        const uint64_t offset = call.reg64(sp);
         const uint32_t cs2Plus32 = cs2 + 0x20;
         const uint32_t cs2Plus16 = cs2 + 0x10;
         call.leave(v0, pedestrian2);
-        if (call.callGuest(8, kParticleCreateFx, kEffect, {argIn(a0, cs2Plus16), argIn(a1, cs2Plus32), argIn(a2, 0x3c), argIn64(a3, a3Value2), argIn(t0, 0), argIn(t1, 0)})) return;
+        if (call.callGuest(8, kParticleCreateFx, kEffect, {argIn(a0, cs2Plus16), argIn(a1, cs2Plus32), argIn(a2, 0x3c), argIn64(a3, offset), argIn(t0, 0), argIn(t1, 0)})) return;
     }
 effect:
     call.write<uint32_t>(attractPedSaved + 0x10, call.reg(v0));

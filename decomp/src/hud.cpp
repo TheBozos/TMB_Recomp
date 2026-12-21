@@ -2299,9 +2299,9 @@ edgeAngle:
     angleToDouble1:
         {
             const uint64_t dblAngleBound2355 = fieldAt<&GameConst::dblAngleBound2355>(0x4e0000u + 0x6ec0);
-            const uint64_t v0Value4 = call.reg64(v0);
+            const uint64_t lhs = call.reg64(v0);
             call.leave(at, 0x4e0000);
-            if (call.callGuest(8, kDpcmp, kComparedUpTo2355, {argIn64(a0, v0Value4), argIn64(a1, dblAngleBound2355)})) return;
+            if (call.callGuest(8, kDpcmp, kComparedUpTo2355, {argIn64(a0, lhs), argIn64(a1, dblAngleBound2355)})) return;
         }
     comparedUpTo2355:
         if (static_cast<int64_t>(call.reg64(v0)) <= 0)
@@ -2315,9 +2315,9 @@ edgeAngle:
 angleToDouble2:
     {
         const uint64_t dblAngleBound2355b = fieldAt<&GameConst::dblAngleBound2355b>(0x4e0000u + 0x6ec8);
-        const uint64_t v0Value5 = call.reg64(v0);
+        const uint64_t lhs2 = call.reg64(v0);
         call.leave(at, 0x4e0000);
-        if (call.callGuest(8, kDpcmp, kComparedOver2355, {argIn64(a0, v0Value5), argIn64(a1, dblAngleBound2355b)})) return;
+        if (call.callGuest(8, kDpcmp, kComparedOver2355, {argIn64(a0, lhs2), argIn64(a1, dblAngleBound2355b)})) return;
     }
 comparedOver2355:
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
@@ -2327,9 +2327,9 @@ comparedOver2355:
     angleToDouble3:
         {
             const uint64_t dblAngleBound3925 = fieldAt<&GameConst::dblAngleBound3925>(0x4e0000u + 0x6ed0);
-            const uint64_t v0Value6 = call.reg64(v0);
+            const uint64_t lhs3 = call.reg64(v0);
             call.leave(at, 0x4e0000);
-            if (call.callGuest(8, kDpcmp, kComparedUpTo3925, {argIn64(a0, v0Value6), argIn64(a1, dblAngleBound3925)})) return;
+            if (call.callGuest(8, kDpcmp, kComparedUpTo3925, {argIn64(a0, lhs3), argIn64(a1, dblAngleBound3925)})) return;
         }
     comparedUpTo3925:
         if (static_cast<int64_t>(call.reg64(v0)) <= 0)
@@ -2343,9 +2343,9 @@ comparedOver2355:
 angleToDouble4:
     {
         const uint64_t dblAngleBound3925b = fieldAt<&GameConst::dblAngleBound3925b>(0x4e0000u + 0x6ed8);
-        const uint64_t v0Value7 = call.reg64(v0);
+        const uint64_t lhs4 = call.reg64(v0);
         call.leave(at, 0x4e0000);
-        if (call.callGuest(8, kDpcmp, kComparedOver3925, {argIn64(a0, v0Value7), argIn64(a1, dblAngleBound3925b)})) return;
+        if (call.callGuest(8, kDpcmp, kComparedOver3925, {argIn64(a0, lhs4), argIn64(a1, dblAngleBound3925b)})) return;
     }
 comparedOver3925:
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
@@ -2359,9 +2359,9 @@ comparedOver3925:
     angleToDouble5:
         {
             const uint64_t dblAngleBound5495 = fieldAt<&GameConst::dblAngleBound5495>(0x4e0000u + 0x6ee0);
-            const uint64_t v0Value8 = call.reg64(v0);
+            const uint64_t lhs5 = call.reg64(v0);
             call.leave(at, 0x4e0000);
-            if (call.callGuest(8, kDpcmp, kComparedUpTo5495, {argIn64(a0, v0Value8), argIn64(a1, dblAngleBound5495)})) return;
+            if (call.callGuest(8, kDpcmp, kComparedUpTo5495, {argIn64(a0, lhs5), argIn64(a1, dblAngleBound5495)})) return;
         }
     comparedUpTo5495:
         if (static_cast<int64_t>(call.reg64(v0)) > 0)
@@ -4533,15 +4533,15 @@ TMB_ROUTINE(0x13b880, "updateCounters__3Hud", calls, none)
         call.leave(v0, playerLives2);
     }
     {
-        const uint32_t a0Value3 = 2u - call.reg(v0);
-        if (call.callGuest(8, kLitodp, kNUpDouble, {argIn(a0, a0Value3)})) return;
+        const uint32_t integer7 = 2u - call.reg(v0);
+        if (call.callGuest(8, kLitodp, kNUpDouble, {argIn(a0, integer7)})) return;
     }
 nUpDouble:
     {
         const uint64_t dblDialStepA = fieldAt<&GameConst::dblDialStepA>(0x4e0000u + 0x6d90);
-        const uint64_t v0Value8 = call.reg64(v0);
+        const uint64_t lhs22 = call.reg64(v0);
         call.leave(at, 0x4e0000);
-        if (call.callGuest(8, kDpmul, kNUpScaled, {argIn64(a0, v0Value8), argIn64(a1, dblDialStepA)})) return;
+        if (call.callGuest(8, kDpmul, kNUpScaled, {argIn64(a0, lhs22), argIn64(a1, dblDialStepA)})) return;
     }
 nUpScaled:
     if (call.callGuest(8, kDptofp, kNUpAngle, {argIn64(a0, call.reg64(v0))})) return;
@@ -4615,15 +4615,15 @@ checkNDown:
         call.leave(v0, playerLives4);
     }
     {
-        const uint32_t a0Value5 = 2u - call.reg(v0);
-        if (call.callGuest(8, kLitodp, kNDownDouble, {argIn(a0, a0Value5)})) return;
+        const uint32_t integer8 = 2u - call.reg(v0);
+        if (call.callGuest(8, kLitodp, kNDownDouble, {argIn(a0, integer8)})) return;
     }
 nDownDouble:
     {
         const uint64_t dblDialStepB = fieldAt<&GameConst::dblDialStepB>(0x4e0000u + 0x6d98);
-        const uint64_t v0Value15 = call.reg64(v0);
+        const uint64_t lhs = call.reg64(v0);
         call.leave(at, 0x4e0000);
-        if (call.callGuest(8, kDpmul, kNDownScaled, {argIn64(a0, v0Value15), argIn64(a1, dblDialStepB)})) return;
+        if (call.callGuest(8, kDpmul, kNDownScaled, {argIn64(a0, lhs), argIn64(a1, dblDialStepB)})) return;
     }
 nDownScaled:
     if (call.callGuest(8, kDptofp, kNDownAngle, {argIn64(a0, call.reg64(v0))})) return;
@@ -4642,9 +4642,9 @@ stepN:
     nStepDouble:
         {
             const uint64_t dblCounter001 = fieldAt<&GameConst::dblCounter001>(0x4e0000u + 0x6da0);
-            const uint64_t v0Value16 = call.reg64(v0);
+            const uint64_t lhs2 = call.reg64(v0);
             call.leave(at, 0x4e0000);
-            if (call.callGuest(8, kDpadd, kNStepAdded, {argIn64(a0, v0Value16), argIn64(a1, dblCounter001)})) return;
+            if (call.callGuest(8, kDpadd, kNStepAdded, {argIn64(a0, lhs2), argIn64(a1, dblCounter001)})) return;
         }
     nStepAdded:
         if (call.callGuest(8, kDptofp, kNStepAngle, {argIn64(a0, call.reg64(v0))})) return;
@@ -4813,10 +4813,10 @@ tensFixed:
         if (call.callGuest(8, kLitodp, kTensUpDouble, {argIn(a0, 0xau - call.reg(s2))})) return;
     tensUpDouble:
         {
-            const uint64_t a1Value8 = call.read<uint64_t>(0x4e0000u + 0x6da8);
-            const uint64_t v0Value30 = call.reg64(v0);
+            const uint64_t rhs18 = call.read<uint64_t>(0x4e0000u + 0x6da8);
+            const uint64_t lhs3 = call.reg64(v0);
             call.leave(at, 0x4e0000);
-            if (call.callGuest(8, kDpmul, kTensUpScaled, {argIn64(a0, v0Value30), argIn64(a1, a1Value8)})) return;
+            if (call.callGuest(8, kDpmul, kTensUpScaled, {argIn64(a0, lhs3), argIn64(a1, rhs18)})) return;
         }
     tensUpScaled:
         if (call.callGuest(8, kDptofp, kTensUpAngle, {argIn64(a0, call.reg64(v0))})) return;
@@ -4844,15 +4844,15 @@ tensFixed:
             goto stepTens;
         }
         {
-            const uint32_t a0Value11 = 0xau - call.reg(s2);
-            if (call.callGuest(8, kLitodp, kTensDownDouble, {argIn(a0, a0Value11)})) return;
+            const uint32_t integer = 0xau - call.reg(s2);
+            if (call.callGuest(8, kLitodp, kTensDownDouble, {argIn(a0, integer)})) return;
         }
     tensDownDouble:
         {
-            const uint64_t a1Value10 = call.read<uint64_t>(0x4e0000u + 0x6db0);
-            const uint64_t v0Value31 = call.reg64(v0);
+            const uint64_t rhs = call.read<uint64_t>(0x4e0000u + 0x6db0);
+            const uint64_t lhs4 = call.reg64(v0);
             call.leave(at, 0x4e0000);
-            if (call.callGuest(8, kDpmul, kTensDownScaled, {argIn64(a0, v0Value31), argIn64(a1, a1Value10)})) return;
+            if (call.callGuest(8, kDpmul, kTensDownScaled, {argIn64(a0, lhs4), argIn64(a1, rhs)})) return;
         }
     tensDownScaled:
         if (call.callGuest(8, kDptofp, kTensDownAngle, {argIn64(a0, call.reg64(v0))})) return;
@@ -4872,10 +4872,10 @@ stepTens:
      if (call.callGuest(8, kFptodp, kTensStepDouble)) return;
 tensStepDouble:
     {
-        const uint64_t a1Value11 = call.read<uint64_t>(0x4e0000u + 0x6db8);
-        const uint64_t v0Value32 = call.reg64(v0);
+        const uint64_t rhs2 = call.read<uint64_t>(0x4e0000u + 0x6db8);
+        const uint64_t lhs5 = call.reg64(v0);
         call.leave(at, 0x4e0000);
-        if (call.callGuest(8, kDpadd, kTensStepAdded, {argIn64(a0, v0Value32), argIn64(a1, a1Value11)})) return;
+        if (call.callGuest(8, kDpadd, kTensStepAdded, {argIn64(a0, lhs5), argIn64(a1, rhs2)})) return;
     }
 tensStepAdded:
     if (call.callGuest(8, kDptofp, kTensStepAngle, {argIn64(a0, call.reg64(v0))})) return;
@@ -4917,17 +4917,17 @@ notTens:
     if (call.callGuest(8, kLitodp, kEightsFromTensDouble)) return;
 eightsFromTensDouble:
     {
-        const uint64_t a1Value12 = call.read<uint64_t>(0x4e0000u + 0x6dc0);
-        const uint64_t v0Value34 = call.reg64(v0);
+        const uint64_t rhs3 = call.read<uint64_t>(0x4e0000u + 0x6dc0);
+        const uint64_t lhs6 = call.reg64(v0);
         call.leave(at, 0x4e0000);
-        if (call.callGuest(8, kDpmul, kEightsFromTensScaled, {argIn64(a0, v0Value34), argIn64(a1, a1Value12)})) return;
+        if (call.callGuest(8, kDpmul, kEightsFromTensScaled, {argIn64(a0, lhs6), argIn64(a1, rhs3)})) return;
     }
 eightsFromTensScaled:
     {
-        const uint64_t a1Value13 = call.read<uint64_t>(0x4e0000u + 0x6dc8);
-        const uint64_t v0Value35 = call.reg64(v0);
+        const uint64_t rhs4 = call.read<uint64_t>(0x4e0000u + 0x6dc8);
+        const uint64_t lhs7 = call.reg64(v0);
         call.leave(at, 0x4e0000);
-        if (call.callGuest(8, kDpadd, kEightsFromTensAdded, {argIn64(a0, v0Value35), argIn64(a1, a1Value13)})) return;
+        if (call.callGuest(8, kDpadd, kEightsFromTensAdded, {argIn64(a0, lhs7), argIn64(a1, rhs4)})) return;
     }
 eightsFromTensAdded:
     if (call.callGuest(8, kDptofp, kEightsFromTensAngle, {argIn64(a0, call.reg64(v0))})) return;
@@ -4946,15 +4946,15 @@ eightsNotFromTens:
             goto checkEightsDown;
     }
     {
-        const uint32_t a0Value12 = 8u - call.reg(s2);
-        if (call.callGuest(8, kLitodp, kEightsUpDouble, {argIn(a0, a0Value12)})) return;
+        const uint32_t integer2 = 8u - call.reg(s2);
+        if (call.callGuest(8, kLitodp, kEightsUpDouble, {argIn(a0, integer2)})) return;
     }
 eightsUpDouble:
     {
-        const uint64_t a1Value14 = call.read<uint64_t>(0x4e0000u + 0x6dd0);
-        const uint64_t v0Value36 = call.reg64(v0);
+        const uint64_t rhs5 = call.read<uint64_t>(0x4e0000u + 0x6dd0);
+        const uint64_t lhs8 = call.reg64(v0);
         call.leave(at, 0x4e0000);
-        if (call.callGuest(8, kDpmul, kEightsUpScaled, {argIn64(a0, v0Value36), argIn64(a1, a1Value14)})) return;
+        if (call.callGuest(8, kDpmul, kEightsUpScaled, {argIn64(a0, lhs8), argIn64(a1, rhs5)})) return;
     }
 eightsUpScaled:
     if (call.callGuest(8, kDptofp, kEightsUpAngle, {argIn64(a0, call.reg64(v0))})) return;
@@ -4982,15 +4982,15 @@ checkEightsDown:
         goto stepEights;
     }
     {
-        const uint32_t a0Value14 = 8u - call.reg(s2);
-        if (call.callGuest(8, kLitodp, kEightsDownDouble, {argIn(a0, a0Value14)})) return;
+        const uint32_t integer3 = 8u - call.reg(s2);
+        if (call.callGuest(8, kLitodp, kEightsDownDouble, {argIn(a0, integer3)})) return;
     }
 eightsDownDouble:
     {
-        const uint64_t a1Value16 = call.read<uint64_t>(0x4e0000u + 0x6dd8);
-        const uint64_t v0Value37 = call.reg64(v0);
+        const uint64_t rhs6 = call.read<uint64_t>(0x4e0000u + 0x6dd8);
+        const uint64_t lhs9 = call.reg64(v0);
         call.leave(at, 0x4e0000);
-        if (call.callGuest(8, kDpmul, kEightsDownScaled, {argIn64(a0, v0Value37), argIn64(a1, a1Value16)})) return;
+        if (call.callGuest(8, kDpmul, kEightsDownScaled, {argIn64(a0, lhs9), argIn64(a1, rhs6)})) return;
     }
 eightsDownScaled:
     if (call.callGuest(8, kDptofp, kEightsDownAngle, {argIn64(a0, call.reg64(v0))})) return;
@@ -5011,10 +5011,10 @@ stepEights:
          if (call.callGuest(8, kFptodp, kEightsStepDouble)) return;
     eightsStepDouble:
         {
-            const uint64_t a1Value17 = call.read<uint64_t>(0x4e0000u + 0x6de0);
-            const uint64_t v0Value38 = call.reg64(v0);
+            const uint64_t rhs7 = call.read<uint64_t>(0x4e0000u + 0x6de0);
+            const uint64_t lhs10 = call.reg64(v0);
             call.leave(at, 0x4e0000);
-            if (call.callGuest(8, kDpadd, kEightsStepAdded, {argIn64(a0, v0Value38), argIn64(a1, a1Value17)})) return;
+            if (call.callGuest(8, kDpadd, kEightsStepAdded, {argIn64(a0, lhs10), argIn64(a1, rhs7)})) return;
         }
     eightsStepAdded:
         if (call.callGuest(8, kDptofp, kEightsStepAngle, {argIn64(a0, call.reg64(v0))})) return;
@@ -5043,10 +5043,10 @@ stepEights:
      if (call.callGuest(8, kFptodp, kEightsSecondDouble)) return;
 eightsSecondDouble:
     {
-        const uint64_t a1Value19 = call.read<uint64_t>(0x4e0000u + 0x6de8);
-        const uint64_t v0Value39 = call.reg64(v0);
+        const uint64_t rhs8 = call.read<uint64_t>(0x4e0000u + 0x6de8);
+        const uint64_t lhs11 = call.reg64(v0);
         call.leave(at, 0x4e0000);
-        if (call.callGuest(8, kDpadd, kEightsSecondAdded, {argIn64(a0, v0Value39), argIn64(a1, a1Value19)})) return;
+        if (call.callGuest(8, kDpadd, kEightsSecondAdded, {argIn64(a0, lhs11), argIn64(a1, rhs8)})) return;
     }
 eightsSecondAdded:
     if (call.callGuest(8, kDptofp, kEightsSecondAngle, {argIn64(a0, call.reg64(v0))})) return;
@@ -5087,17 +5087,17 @@ notEights:
     if (call.callGuest(8, kLitodp, kFoursFromEightsDouble)) return;
 foursFromEightsDouble:
     {
-        const uint64_t a1Value20 = call.read<uint64_t>(0x4e0000u + 0x6df0);
-        const uint64_t v0Value41 = call.reg64(v0);
+        const uint64_t rhs9 = call.read<uint64_t>(0x4e0000u + 0x6df0);
+        const uint64_t lhs12 = call.reg64(v0);
         call.leave(at, 0x4e0000);
-        if (call.callGuest(8, kDpmul, kFoursFromEightsScaled, {argIn64(a0, v0Value41), argIn64(a1, a1Value20)})) return;
+        if (call.callGuest(8, kDpmul, kFoursFromEightsScaled, {argIn64(a0, lhs12), argIn64(a1, rhs9)})) return;
     }
 foursFromEightsScaled:
     {
-        const uint64_t a1Value21 = call.read<uint64_t>(0x4e0000u + 0x6df8);
-        const uint64_t v0Value42 = call.reg64(v0);
+        const uint64_t rhs10 = call.read<uint64_t>(0x4e0000u + 0x6df8);
+        const uint64_t lhs13 = call.reg64(v0);
         call.leave(at, 0x4e0000);
-        if (call.callGuest(8, kDpadd, kFoursFromEightsAdded, {argIn64(a0, v0Value42), argIn64(a1, a1Value21)})) return;
+        if (call.callGuest(8, kDpadd, kFoursFromEightsAdded, {argIn64(a0, lhs13), argIn64(a1, rhs10)})) return;
     }
 foursFromEightsAdded:
      goto foursDownScaled;
@@ -5109,15 +5109,15 @@ foursNotFromEights:
             goto checkFoursDown;
     }
     {
-        const uint32_t a0Value16 = 4u - call.reg(s2);
-        if (call.callGuest(8, kLitodp, kFoursUpDouble, {argIn(a0, a0Value16)})) return;
+        const uint32_t integer4 = 4u - call.reg(s2);
+        if (call.callGuest(8, kLitodp, kFoursUpDouble, {argIn(a0, integer4)})) return;
     }
 foursUpDouble:
     {
         const uint64_t dblDialStepC = fieldAt<&GameConst::dblDialStepC>(0x4e0000u + 0x6e00);
-        const uint64_t v0Value43 = call.reg64(v0);
+        const uint64_t lhs14 = call.reg64(v0);
         call.leave(at, 0x4e0000);
-        if (call.callGuest(8, kDpmul, kFoursUpScaled, {argIn64(a0, v0Value43), argIn64(a1, dblDialStepC)})) return;
+        if (call.callGuest(8, kDpmul, kFoursUpScaled, {argIn64(a0, lhs14), argIn64(a1, dblDialStepC)})) return;
     }
 foursUpScaled:
     if (call.callGuest(8, kDptofp, kFoursUpAngle, {argIn64(a0, call.reg64(v0))})) return;
@@ -5143,15 +5143,15 @@ checkFoursDown:
         goto stepFours;
     }
     {
-        const uint32_t a0Value18 = 4u - call.reg(s2);
-        if (call.callGuest(8, kLitodp, kFoursDownDouble, {argIn(a0, a0Value18)})) return;
+        const uint32_t integer5 = 4u - call.reg(s2);
+        if (call.callGuest(8, kLitodp, kFoursDownDouble, {argIn(a0, integer5)})) return;
     }
 foursDownDouble:
     {
-        const uint64_t a1Value23 = call.read<uint64_t>(0x4e0000u + 0x6e08);
-        const uint64_t v0Value44 = call.reg64(v0);
+        const uint64_t rhs11 = call.read<uint64_t>(0x4e0000u + 0x6e08);
+        const uint64_t lhs15 = call.reg64(v0);
         call.leave(at, 0x4e0000);
-        if (call.callGuest(8, kDpmul, kFoursDownScaled, {argIn64(a0, v0Value44), argIn64(a1, a1Value23)})) return;
+        if (call.callGuest(8, kDpmul, kFoursDownScaled, {argIn64(a0, lhs15), argIn64(a1, rhs11)})) return;
     }
 foursDownScaled:
     if (call.callGuest(8, kDptofp, kFoursDownAngle, {argIn64(a0, call.reg64(v0))})) return;
@@ -5170,10 +5170,10 @@ stepFours:
      if (call.callGuest(8, kFptodp, kFoursStepDouble)) return;
 foursStepDouble:
     {
-        const uint64_t a1Value24 = call.read<uint64_t>(0x4e0000u + 0x6e10);
-        const uint64_t v0Value45 = call.reg64(v0);
+        const uint64_t rhs12 = call.read<uint64_t>(0x4e0000u + 0x6e10);
+        const uint64_t lhs16 = call.reg64(v0);
         call.leave(at, 0x4e0000);
-        if (call.callGuest(8, kDpadd, kFoursStepAdded, {argIn64(a0, v0Value45), argIn64(a1, a1Value24)})) return;
+        if (call.callGuest(8, kDpadd, kFoursStepAdded, {argIn64(a0, lhs16), argIn64(a1, rhs12)})) return;
     }
 foursStepAdded:
     if (call.callGuest(8, kDptofp, kFoursStepAngle, {argIn64(a0, call.reg64(v0))})) return;
@@ -5214,23 +5214,23 @@ ones:
     {
         enemiesDialAngle3 = 0xc0a0d97cu; // -5.02655f
         f[0] = enemiesDialAngle3;
-        const uint32_t a0Value19 = 4u - call.reg(s2);
+        const uint32_t integer6 = 4u - call.reg(s2);
         as<Hud>(self)->enemiesDialAngle = enemiesDialAngle3;
-        if (call.callGuest(8, kLitodp, kOnesFromFoursDouble, {argIn(a0, a0Value19)})) return;
+        if (call.callGuest(8, kLitodp, kOnesFromFoursDouble, {argIn(a0, integer6)})) return;
     }
 onesFromFoursDouble:
     {
-        const uint64_t a1Value25 = call.read<uint64_t>(0x4e0000u + 0x6e18);
-        const uint64_t v0Value47 = call.reg64(v0);
+        const uint64_t rhs13 = call.read<uint64_t>(0x4e0000u + 0x6e18);
+        const uint64_t lhs17 = call.reg64(v0);
         call.leave(at, 0x4e0000);
-        if (call.callGuest(8, kDpmul, kOnesFromFoursScaled, {argIn64(a0, v0Value47), argIn64(a1, a1Value25)})) return;
+        if (call.callGuest(8, kDpmul, kOnesFromFoursScaled, {argIn64(a0, lhs17), argIn64(a1, rhs13)})) return;
     }
 onesFromFoursScaled:
     {
-        const uint64_t a1Value26 = call.read<uint64_t>(0x4e0000u + 0x6e20);
-        const uint64_t v0Value48 = call.reg64(v0);
+        const uint64_t rhs14 = call.read<uint64_t>(0x4e0000u + 0x6e20);
+        const uint64_t lhs18 = call.reg64(v0);
         call.leave(at, 0x4e0000);
-        if (call.callGuest(8, kDpadd, kOnesFromFoursAdded, {argIn64(a0, v0Value48), argIn64(a1, a1Value26)})) return;
+        if (call.callGuest(8, kDpadd, kOnesFromFoursAdded, {argIn64(a0, lhs18), argIn64(a1, rhs14)})) return;
     }
 onesFromFoursAdded:
      goto onesDownScaled;
@@ -5244,10 +5244,10 @@ onesNotFromFours:
     if (call.callGuest(8, kLitodp, kOnesUpDouble, {argIn(a0, 0 - call.reg(s2))})) return;
 onesUpDouble:
     {
-        const uint64_t a1Value27 = call.read<uint64_t>(0x4e0000u + 0x6e28);
-        const uint64_t v0Value49 = call.reg64(v0);
+        const uint64_t rhs15 = call.read<uint64_t>(0x4e0000u + 0x6e28);
+        const uint64_t lhs19 = call.reg64(v0);
         call.leave(at, 0x4e0000);
-        if (call.callGuest(8, kDpmul, kOnesUpScaled, {argIn64(a0, v0Value49), argIn64(a1, a1Value27)})) return;
+        if (call.callGuest(8, kDpmul, kOnesUpScaled, {argIn64(a0, lhs19), argIn64(a1, rhs15)})) return;
     }
 onesUpScaled:
     if (call.callGuest(8, kDptofp, kOnesUpAngle, {argIn64(a0, call.reg64(v0))})) return;
@@ -5275,10 +5275,10 @@ checkOnesDown:
     if (call.callGuest(8, kLitodp, kOnesDownDouble, {argIn(a0, 0 - call.reg(s2))})) return;
 onesDownDouble:
     {
-        const uint64_t a1Value29 = call.read<uint64_t>(0x4e0000u + 0x6e30);
-        const uint64_t v0Value50 = call.reg64(v0);
+        const uint64_t rhs16 = call.read<uint64_t>(0x4e0000u + 0x6e30);
+        const uint64_t lhs20 = call.reg64(v0);
         call.leave(at, 0x4e0000);
-        if (call.callGuest(8, kDpmul, kOnesDownScaled, {argIn64(a0, v0Value50), argIn64(a1, a1Value29)})) return;
+        if (call.callGuest(8, kDpmul, kOnesDownScaled, {argIn64(a0, lhs20), argIn64(a1, rhs16)})) return;
     }
 onesDownScaled:
     if (call.callGuest(8, kDptofp, kOnesDownAngle, {argIn64(a0, call.reg64(v0))})) return;
@@ -5298,10 +5298,10 @@ stepOnes:
          if (call.callGuest(8, kFptodp, kOnesStepDouble)) return;
     onesStepDouble:
         {
-            const uint64_t a1Value30 = call.read<uint64_t>(0x4e0000u + 0x6e38);
-            const uint64_t v0Value51 = call.reg64(v0);
+            const uint64_t rhs17 = call.read<uint64_t>(0x4e0000u + 0x6e38);
+            const uint64_t lhs21 = call.reg64(v0);
             call.leave(at, 0x4e0000);
-            if (call.callGuest(8, kDpadd, kOnesStepAdded, {argIn64(a0, v0Value51), argIn64(a1, a1Value30)})) return;
+            if (call.callGuest(8, kDpadd, kOnesStepAdded, {argIn64(a0, lhs21), argIn64(a1, rhs17)})) return;
         }
     onesStepAdded:
         if (call.callGuest(8, kDptofp, kOnesStepAngle, {argIn64(a0, call.reg64(v0))})) return;
@@ -7735,10 +7735,10 @@ gotView:
     {
         {
             const uint32_t cs = as<Vehicle>(vehicle)->cs;
-            const uint32_t a1Value = call.sp() + offsetof(HudBuildLaserStuffFrame, offsetAXY);
-            const uint64_t s2Value2 = call.reg64(s2);
+            const uint32_t vector = call.sp() + offsetof(HudBuildLaserStuffFrame, offsetAXY);
+            const uint64_t out2 = call.reg64(s2);
             const uint32_t csPlus32 = cs + 0x20;
-            if (call.callGuest(8, kMathfMulTransVec, kOffsetTurned, {argIn(a0, csPlus32), argIn(a1, a1Value), argIn64(a2, s2Value2)})) return;
+            if (call.callGuest(8, kMathfMulTransVec, kOffsetTurned, {argIn(a0, csPlus32), argIn(a1, vector), argIn64(a2, out2)})) return;
         }
     offsetTurned:
         {
@@ -11429,13 +11429,13 @@ separator4p:
     killsDimmed:
         call.leave(v0, call.read<uint32_t>(call.reg(self) + 0x5e0));
         {
-            const uint32_t s0Value = call.sp() + offsetof(HudUpdateFrame, killsText);
+            const uint32_t buffer = call.sp() + offsetof(HudUpdateFrame, killsText);
             // type: v0 Vehicle
             const uint32_t weaponAmmo = as<Vehicle>(call.reg(v0))->weaponAmmo[0];
-            call.leave(a0, s0Value);
+            call.leave(a0, buffer);
             call.leave(a1, 0x4fab20u);
             call.leave(a2, weaponAmmo);
-            call.leave(s0, s0Value);
+            call.leave(s0, buffer);
         }
         if (call.callGuest(8, kSprintf, kKillsFormatted)) return;
     killsFormatted:
@@ -11487,17 +11487,17 @@ killsDone:
         }
     positionFormat:
         {
-            const uint32_t s0Value2 = call.sp() + offsetof(HudUpdateFrame, livesText);
+            const uint32_t buffer2 = call.sp() + offsetof(HudUpdateFrame, livesText);
             const uint32_t v1Value3 = call.reg(v1) + 0x1a370u;
             const uint32_t v1Value4 = v1Value3 + call.reg(s3);
             // type: v1Value4 ShellInfo 0x1a370
             const uint32_t playerLives = element<&ShellInfo::playerLives>(v1Value4);
             call.leave64(v0, 0x1a370ull);
             call.leave(v1, v1Value4);
-            call.leave(a0, s0Value2);
+            call.leave(a0, buffer2);
             call.leave(a1, 0x4fab28u);
             call.leave(a2, playerLives);
-            call.leave(s0, s0Value2);
+            call.leave(s0, buffer2);
         }
         if (call.callGuest(8, kSprintf, kPositionFormatted)) return;
     positionFormatted:
@@ -11515,12 +11515,12 @@ killsDone:
         vehicle2 = as<Hud>(call.reg(self))->vehicle;
         call.leave(v0, vehicle2);
         {
-            const uint32_t s0Value3 = call.sp() + offsetof(HudUpdateFrame, killsText);
+            const uint32_t buffer3 = call.sp() + offsetof(HudUpdateFrame, killsText);
             const uint32_t kills = as<Vehicle>(vehicle2)->kills;
-            call.leave(a0, s0Value3);
+            call.leave(a0, buffer3);
             call.leave(a1, 0x4fab28u);
             call.leave(a2, kills);
-            call.leave(s0, s0Value3);
+            call.leave(s0, buffer3);
         }
         if (call.callGuest(8, kSprintf, kScoreFormatted)) return;
     scoreFormatted:
@@ -11656,13 +11656,13 @@ display0:
     {
         call.leave(v0, call.read<uint32_t>(call.reg(self) + 0x5e0));
         {
-            const uint32_t s0Value4 = call.sp() + offsetof(HudUpdateFrame, killsText);
+            const uint32_t buffer4 = call.sp() + offsetof(HudUpdateFrame, killsText);
             // type: v0 Vehicle
             const uint32_t weaponAmmo2 = as<Vehicle>(call.reg(v0))->weaponAmmo[0];
-            call.leave(a0, s0Value4);
+            call.leave(a0, buffer4);
             call.leave(a1, 0x4fab20u);
             call.leave(a2, weaponAmmo2);
-            call.leave(s0, s0Value4);
+            call.leave(s0, buffer4);
         }
         if (call.callGuest(8, kSprintf, kKillsFormatted0)) return;
     killsFormatted0:
@@ -11680,13 +11680,13 @@ display2:
     }
     call.leave(v0, call.read<uint32_t>(call.reg(self) + 0x5e0));
     {
-        const uint32_t s0Value5 = call.sp() + offsetof(HudUpdateFrame, killsText);
+        const uint32_t buffer5 = call.sp() + offsetof(HudUpdateFrame, killsText);
         // type: v0 Vehicle
         const uint32_t weaponAmmo3 = as<Vehicle>(call.reg(v0))->weaponAmmo[0];
-        call.leave(a0, s0Value5);
+        call.leave(a0, buffer5);
         call.leave(a1, 0x4fab20u);
         call.leave(a2, weaponAmmo3);
-        call.leave(s0, s0Value5);
+        call.leave(s0, buffer5);
     }
     if (call.callGuest(8, kSprintf, kKillsFormatted2)) return;
 killsFormatted2:
@@ -11703,13 +11703,13 @@ display1:
     }
     call.leave(v0, call.read<uint32_t>(call.reg(self) + 0x5e0));
     {
-        const uint32_t s0Value6 = call.sp() + offsetof(HudUpdateFrame, killsText);
+        const uint32_t buffer6 = call.sp() + offsetof(HudUpdateFrame, killsText);
         // type: v0 Vehicle
         const uint32_t weaponAmmo4 = as<Vehicle>(call.reg(v0))->weaponAmmo[0];
-        call.leave(a0, s0Value6);
+        call.leave(a0, buffer6);
         call.leave(a1, 0x4fab20u);
         call.leave(a2, weaponAmmo4);
-        call.leave(s0, s0Value6);
+        call.leave(s0, buffer6);
     }
     if (call.callGuest(8, kSprintf, kKillsFormatted1)) return;
 killsFormatted1:
@@ -11726,13 +11726,13 @@ display3:
     {
         call.leave(v0, call.read<uint32_t>(call.reg(self) + 0x5e0));
         {
-            const uint32_t s0Value7 = call.sp() + offsetof(HudUpdateFrame, killsText);
+            const uint32_t buffer7 = call.sp() + offsetof(HudUpdateFrame, killsText);
             // type: v0 Vehicle
             const uint32_t weaponAmmo5 = as<Vehicle>(call.reg(v0))->weaponAmmo[0];
-            call.leave(a0, s0Value7);
+            call.leave(a0, buffer7);
             call.leave(a1, 0x4fab20u);
             call.leave(a2, weaponAmmo5);
-            call.leave(s0, s0Value7);
+            call.leave(s0, buffer7);
         }
         if (call.callGuest(8, kSprintf, kKillsFormatted3)) return;
     killsFormatted3:
@@ -11916,8 +11916,8 @@ smallRearKnown3:
         if (static_cast<int64_t>(wide(enduranceKills)) <= 0)
             goto messagesDone;
         {
-            const uint64_t s0Value9 = call.reg64(s0);
-            if (call.callGuest(8, kSprintf, kKillsFormattedMode3, {argIn64(a0, s0Value9), argIn(a1, 0x4e6e60u)})) return;
+            const uint64_t buffer8 = call.reg64(s0);
+            if (call.callGuest(8, kSprintf, kKillsFormattedMode3, {argIn64(a0, buffer8), argIn(a1, 0x4e6e60u)})) return;
         }
     killsFormattedMode3:
         if (call.callGuest(8, kFontSetColor, kKillsColouredMode3, {argIn(a0, 0), argIn(a1, 0xba), argIn(a2, 0xbe), argIn(a3, 2)})) return;
@@ -13497,23 +13497,23 @@ blipAlpha:
     afterFptodp:
         {
             const uint64_t dblRadar2000 = fieldAt<&GameConst::dblRadar2000>(0x4e0000u + 0x6e70);
-            const uint64_t v0Value107 = call.reg64(v0);
+            const uint64_t rhs = call.reg64(v0);
             call.leave(at, 0x4e0000);
-            if (call.callGuest(8, kDpsub, kAfterDpsub, {argIn64(a0, dblRadar2000), argIn64(a1, v0Value107)})) return;
+            if (call.callGuest(8, kDpsub, kAfterDpsub, {argIn64(a0, dblRadar2000), argIn64(a1, rhs)})) return;
         }
     afterDpsub:
         {
             const uint64_t dblRadar1400 = fieldAt<&GameConst::dblRadar1400>(0x4e0000u + 0x6e78);
-            const uint64_t v0Value108 = call.reg64(v0);
+            const uint64_t lhs = call.reg64(v0);
             call.leave(at, 0x4e0000);
-            if (call.callGuest(8, kDpdiv, kAfterDpdiv, {argIn64(a0, v0Value108), argIn64(a1, dblRadar1400)})) return;
+            if (call.callGuest(8, kDpdiv, kAfterDpdiv, {argIn64(a0, lhs), argIn64(a1, dblRadar1400)})) return;
         }
     afterDpdiv:
         {
             const uint64_t dblRadar198 = fieldAt<&GameConst::dblRadar198>(0x4e0000u + 0x6e80);
-            const uint64_t v0Value109 = call.reg64(v0);
+            const uint64_t lhs2 = call.reg64(v0);
             call.leave(at, 0x4e0000);
-            if (call.callGuest(8, kDpmul, kAfterDpmul, {argIn64(a0, v0Value109), argIn64(a1, dblRadar198)})) return;
+            if (call.callGuest(8, kDpmul, kAfterDpmul, {argIn64(a0, lhs2), argIn64(a1, dblRadar198)})) return;
         }
     afterDpmul:
         if (call.callGuest(8, kDptoli, kAfterDptoli, {argIn64(a0, call.reg64(v0))})) return;

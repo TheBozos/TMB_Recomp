@@ -5369,9 +5369,9 @@ TMB_ROUTINE(0x1e74c0, "particleElectricArc__FP8_fvectorT0UiUiffffiUiUi", calls, 
     spreadDouble:
         {
             const uint64_t dblArcSpread0067 = fieldAt<&GameConst::dblArcSpread0067>(0x4f0000u + 0x3198);
-            const uint64_t v0Value5 = call.reg64(v0);
+            const uint64_t lhs2 = call.reg64(v0);
             call.leave(at, 0x4f0000);
-            if (call.callGuest(8, kDpcmp, kSpreadCompared, {argIn64(a0, v0Value5), argIn64(a1, dblArcSpread0067)})) return;
+            if (call.callGuest(8, kDpcmp, kSpreadCompared, {argIn64(a0, lhs2), argIn64(a1, dblArcSpread0067)})) return;
         }
     spreadCompared:
         if (static_cast<int64_t>(call.reg64(v0)) >= 0)
@@ -5842,10 +5842,10 @@ slotTaken:
          if (call.callGuest(8, kFptodp, kSpinDouble)) return;
     spinDouble:
         {
-            const uint64_t a1Value2 = call.read<uint64_t>(0x4f0000u + 0x3168);
-            const uint64_t v0Value2 = call.reg64(v0);
+            const uint64_t rhs = call.read<uint64_t>(0x4f0000u + 0x3168);
+            const uint64_t lhs = call.reg64(v0);
             call.leave(at, 0x4f0000);
-            if (call.callGuest(8, kDpmul, kSpinScaled, {argIn64(a0, v0Value2), argIn64(a1, a1Value2)})) return;
+            if (call.callGuest(8, kDpmul, kSpinScaled, {argIn64(a0, lhs), argIn64(a1, rhs)})) return;
         }
     spinScaled:
         if (call.callGuest(8, kDptofp, kSpinFloat, {argIn64(a0, call.reg64(v0))})) return;
@@ -6445,9 +6445,9 @@ field:
     fallDouble:
         {
             const uint64_t dblEmitterSink = fieldAt<&GameConst::dblEmitterSink>(0x4f0000u + 0x3130);
-            const uint64_t v0Value6 = call.reg64(v0);
+            const uint64_t lhs2 = call.reg64(v0);
             call.leave(at, 0x4f0000);
-            if (call.callGuest(8, kDpadd, kFallAdded, {argIn64(a0, v0Value6), argIn64(a1, dblEmitterSink)})) return;
+            if (call.callGuest(8, kDpadd, kFallAdded, {argIn64(a0, lhs2), argIn64(a1, dblEmitterSink)})) return;
         }
     fallAdded:
         if (call.callGuest(8, kDptofp, kFallFloat, {argIn64(a0, call.reg64(v0))})) return;
@@ -12329,9 +12329,9 @@ dim:
     if (call.callGuest(8, kFptodp, kBrightnessConverted)) return;
 brightnessConverted:
     {
-        const uint64_t a1Value3 = 0xfdc0ull << 46; // 1.0 / 256 as a double
-        const uint64_t v0Value25 = call.reg64(v0);
-        if (call.callGuest(8, kDpcmp, kBrightnessCompared, {argIn64(a0, v0Value25), argIn64(a1, a1Value3)})) return;
+        const uint64_t rhs = 0xfdc0ull << 46; // 1.0 / 256 as a double
+        const uint64_t lhs = call.reg64(v0);
+        if (call.callGuest(8, kDpcmp, kBrightnessCompared, {argIn64(a0, lhs), argIn64(a1, rhs)})) return;
     }
 brightnessCompared:
     // type: s0 LensFlare
@@ -14556,9 +14556,9 @@ TMB_ROUTINE(0x1e1d98, "stripePacketInit__FP13_ParticleType", calls, none)
         colorCount2 = as<Fx>(call.reg(type))->colorCount;
         {
             const uint32_t a1Value2 = colorSequence << 2;
-            const uint32_t a1Value3 = colorSequenceMap2 + a1Value2;
-            const uint32_t a2Value = colorCount2 << 2;
-            if (call.callGuest(8, kMemcpy, kColorsCopied, {argIn(a1, a1Value3), argIn(a2, a2Value)})) return;
+            const uint32_t source = colorSequenceMap2 + a1Value2;
+            const uint32_t size = colorCount2 << 2;
+            if (call.callGuest(8, kMemcpy, kColorsCopied, {argIn(a1, source), argIn(a2, size)})) return;
         }
     colorsCopied:
         colorCount3 = as<Fx>(call.reg(type))->colorCount;
@@ -14945,8 +14945,8 @@ TMB_ROUTINE(0x1e27b0, "sprinePacketInit__FP13_ParticleType", calls, none)
         call.move(a0, cursor);
         {
             const uint32_t a1Value2 = colorSequence2 << 2;
-            const uint32_t a1Value3 = a1Value2 + colorSequenceMap2;
-            if (call.callGuest(8, kMemcpy, kColorsCopied, {argIn(a1, a1Value3)})) return;
+            const uint32_t source = a1Value2 + colorSequenceMap2;
+            if (call.callGuest(8, kMemcpy, kColorsCopied, {argIn(a1, source)})) return;
         }
     colorsCopied:
         call.leave(a0, as<Fx>(call.reg(type))->colorCount);

@@ -266,14 +266,14 @@ TMB_ROUTINE(0x1c1030, "dbsRelocateFileZero__F10_vramAddrsb", calls, none)
 afterGetNextNgpLoadAddr1:
     {
         const uint64_t v0Value = call.reg64(v0);
-        const uint64_t a0Value = call.reg64(sp) | 0x2ull;
+        const uint64_t destination = call.reg64(sp) | 0x2ull;
         const uint64_t ptrNameInit0 = static_cast<uint64_t>(static_cast<int8_t>(fieldAt<&GameConst::ptrNameInit0>(0x4f2060u)));
         const uint64_t ptrNameInit1 = static_cast<uint64_t>(static_cast<int8_t>(fieldAt<&GameConst::ptrNameInit1>(0x4f2060u + 0x1)));
         as<DbsRelocateFileZeroFrame>(call.sp())->nameByte0 = static_cast<uint32_t>(ptrNameInit0);
         as<DbsRelocateFileZeroFrame>(call.sp())->nameByte1 = static_cast<uint32_t>(ptrNameInit1);
         call.leave(v0, 0x4f0000);
         call.leave64(v1, ptrNameInit0);
-        call.leave64(a0, a0Value);
+        call.leave64(a0, destination);
         call.leave(a1, 0);
         call.leave(a2, 0x16);
         call.leave64(a3, ptrNameInit1);
@@ -289,8 +289,8 @@ afterGetNgpAddr:
     if (call.callGuest(8, kGetGenericName, kAfterGetGenericName1, {argIn(a0, 0)})) return;
 afterGetGenericName1:
     {
-        const uint64_t v0Value2 = call.reg64(v0);
-        if (call.callGuest(8, kStrcmp21db8c, kAfterCompareLower, {argIn64(a0, v0Value2), argIn(a1, 0x4fb780u)})) return;
+        const uint64_t lhs = call.reg64(v0);
+        if (call.callGuest(8, kStrcmp21db8c, kAfterCompareLower, {argIn64(a0, lhs), argIn(a1, 0x4fb780u)})) return;
     }
 afterCompareLower:
     if (call.reg64(v0) == 0)
@@ -302,8 +302,8 @@ afterCompareLower:
         if (call.callGuest(8, kGetGenericName, kAfterGetGenericName2, {argIn(a0, 0)})) return;
     afterGetGenericName2:
         {
-            const uint64_t v0Value3 = call.reg64(v0);
-            if (call.callGuest(8, kStrcmp21db8c, kAfterCompareUpper, {argIn64(a0, v0Value3), argIn(a1, 0x4fb788u)})) return;
+            const uint64_t lhs2 = call.reg64(v0);
+            if (call.callGuest(8, kStrcmp21db8c, kAfterCompareUpper, {argIn64(a0, lhs2), argIn(a1, 0x4fb788u)})) return;
         }
     afterCompareUpper:
         call.leave(s0, 0x4f0000);

@@ -1662,11 +1662,11 @@ TMB_ROUTINE(0x135188, "traversalCallback__7TheGameP3_csP11_hierobjectPA3_fP8_fve
             const uint32_t hierhead2 = std::bit_cast<uint32_t>(element<&TheGame::vehicles>(call.arg(0)).interactivePos);
             // type: hierhead2 hierhead
             const uint32_t s0Value = as<hierhead>(hierhead2)->word >> 18;
-            const uint32_t a0Value = kTravCalled;
+            const uint32_t format2 = kTravCalled;
             const uint64_t s1Value = a3Value;
             fVector = static_cast<uint32_t>(s1Value);
             call.leave(v0, hierhead2);
-            call.leave(a0, a0Value);
+            call.leave(a0, format2);
             call.leave(a1, s0Value);
             call.leave(s0, s0Value);
             call.leave64(s1, s1Value);
@@ -10805,10 +10805,10 @@ weighed:
     if (call.callGuest(8, kFptodp, kWeightDouble)) return;
 weightDouble:
     {
-        const uint64_t a1Value3 = call.read<uint64_t>(0x4e0000u + 0x5528);
-        const uint64_t v0Value19 = call.reg64(v0);
+        const uint64_t rhs = call.read<uint64_t>(0x4e0000u + 0x5528);
+        const uint64_t lhs = call.reg64(v0);
         call.leave(at, 0x4e0000);
-        if (call.callGuest(8, kDpdiv, kWeightScaled, {argIn64(a0, v0Value19), argIn64(a1, a1Value3)})) return;
+        if (call.callGuest(8, kDpdiv, kWeightScaled, {argIn64(a0, lhs), argIn64(a1, rhs)})) return;
     }
 weightScaled:
     if (call.callGuest(8, kDptofp, kWeightFloat, {argIn64(a0, call.reg64(v0))})) return;

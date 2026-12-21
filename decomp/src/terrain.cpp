@@ -1365,15 +1365,15 @@ TMB_ROUTINE(0x1f54b8, "terrainDrawGridSpaceGSLine__FP8_fvectorT0T0T0P15_terrainc
     {
         const uint64_t a1Value = call.reg64(a1);
         const uint64_t a2Value = call.reg64(a2);
-        const uint64_t t0Value = call.reg64(t0);
-        terraincontext = static_cast<uint32_t>(t0Value);
+        const uint64_t vector = call.reg64(t0);
+        terraincontext = static_cast<uint32_t>(vector);
         const uint64_t out = call.reg64(a0);
         const uint64_t a3Value = call.reg64(a3);
         const uint64_t a2Value2 = call.reg64(sp);
-        call.leave64(a0, t0Value);
+        call.leave64(a0, vector);
         call.leave64(a1, out);
         call.leave64(a2, a2Value2);
-        call.leave64(s0, t0Value);
+        call.leave64(s0, vector);
         call.leave64(s1, a1Value);
         call.leave64(s3, a2Value);
         call.leave64(s4, a3Value);
@@ -7505,7 +7505,7 @@ corner0Turned:
 corner0:
     {
         const uint32_t gridWidth = as<terrainnode>(terrainnode2Saved)->gridWidth;
-        const uint64_t s2Value2 = call.reg64(s2);
+        const uint64_t vector = call.reg64(s2);
         const uint64_t out2 = call.reg64(s3);
         const uint64_t s1Value2 = call.reg64(s1);
         const uint32_t gridWidthMinus1 = gridWidth - 0x1;
@@ -7516,14 +7516,14 @@ corner0:
             f[0] = asFloat;
         }
         call.leave(v0, gridWidthMinus1);
-        if (call.callGuest(8, kMulVec, kCorner1Turned, {argIn64(a0, s2Value2), argIn64(a1, out2), argIn64(a2, s1Value2)})) return;
+        if (call.callGuest(8, kMulVec, kCorner1Turned, {argIn64(a0, vector), argIn64(a1, out2), argIn64(a2, s1Value2)})) return;
     }
 corner1Turned:
     if (call.callGuest(8, kMathfAddVector, kCorner1, {argIn(a0, call.sp() + offsetof(TerrainAddTerrainNodeFrame, corner1)), argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(sp))})) return;
 corner1:
     {
         const uint32_t gridHeight = as<terrainnode>(terrainnode2Saved)->gridHeight;
-        const uint64_t s2Value3 = call.reg64(s2);
+        const uint64_t vector2 = call.reg64(s2);
         as<TerrainAddTerrainNodeFrame>(call.sp())->gridX = 0;
         const uint64_t out3 = call.reg64(s3);
         const uint32_t gridHeightMinus1 = gridHeight - 0x1;
@@ -7535,7 +7535,7 @@ corner1:
             f[0] = asFloat2;
         }
         call.leave(v0, gridHeightMinus1);
-        if (call.callGuest(8, kMulVec, kCorner2Turned, {argIn64(a0, s2Value3), argIn64(a1, out3), argIn64(a2, s1Value3)})) return;
+        if (call.callGuest(8, kMulVec, kCorner2Turned, {argIn64(a0, vector2), argIn64(a1, out3), argIn64(a2, s1Value3)})) return;
     }
 corner2Turned:
     call.leave(s5, call.sp() + offsetof(TerrainAddTerrainNodeFrame, corner2));
@@ -7543,7 +7543,7 @@ corner2Turned:
 corner2:
     {
         const uint32_t gridWidth2 = as<terrainnode>(terrainnode2Saved)->gridWidth;
-        const uint64_t s2Value4 = call.reg64(s2);
+        const uint64_t vector3 = call.reg64(s2);
         const uint64_t out4 = call.reg64(s3);
         const uint64_t s1Value4 = call.reg64(s1);
         const uint32_t gridWidth2Minus1 = gridWidth2 - 0x1;
@@ -7554,7 +7554,7 @@ corner2:
             f[0] = asFloat3;
         }
         call.leave(v0, gridWidth2Minus1);
-        if (call.callGuest(8, kMulVec, kCorner3Turned, {argIn64(a0, s2Value4), argIn64(a1, out4), argIn64(a2, s1Value4)})) return;
+        if (call.callGuest(8, kMulVec, kCorner3Turned, {argIn64(a0, vector3), argIn64(a1, out4), argIn64(a2, s1Value4)})) return;
     }
 corner3Turned:
     call.leave(s6, call.sp() + offsetof(TerrainAddTerrainNodeFrame, corner3));
@@ -9374,7 +9374,7 @@ fromTurned:
         as<TerrainRayTestFrame>(call.sp())->stepX = 0xffffffffu;
         const uint32_t s1Value = call.sp() + offsetof(TerrainRayTestFrame, gridToX);
         gridFromY9 = as<TerrainRayTestFrame>(call.sp())->gridFromY;
-        const uint64_t s0Value = call.reg64(s0);
+        const uint64_t vector = call.reg64(s0);
         {
             const uint32_t f5Value = std::bit_cast<uint32_t>(as<terraincontext>(call.reg(s7))->invTransX);
             const uint32_t f2Value = std::bit_cast<uint32_t>(as<terraincontext>(call.reg(s7))->invTransY);
@@ -9395,7 +9395,7 @@ fromTurned:
         as<TerrainRayTestFrame>(call.sp())->gridFromY = f[1];
         as<TerrainRayTestFrame>(call.sp())->gridFromZ = gridFromZ2;
         call.leave(v0, 0xffffffffu);
-        call.leave64(a0, s0Value);
+        call.leave64(a0, vector);
         call.leave(a1, to);
         call.leave(a2, s1Value);
         call.leave(s1, s1Value);

@@ -441,13 +441,12 @@ readTexel:
         f[1] = asInt3;
         const uint32_t v0Value11 = asInt3;
         {
-            const uint32_t half2 = 0x3f000000u;
             const uint32_t f12Value = v0Value11;
             const uint32_t asFloat5 = bozo::ps2f::fromInt(f12Value);
             const uint32_t difference2 = bozo::fsub(ctx, f[0], asFloat5);
-            const uint32_t difference3 = bozo::fsub(ctx, difference2, half2);
+            const uint32_t difference3 = bozo::fsub(ctx, difference2, 0x3f000000u);
             f[12] = difference3;
-            f[20] = half2;
+            f[20] = 0x3f000000u;
         }
         call.leave(at, 0x3f000000);
         call.leave(v0, v0Value11);

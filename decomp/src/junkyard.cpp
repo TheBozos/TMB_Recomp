@@ -714,7 +714,6 @@ TMB_ROUTINE(0x144318, "JunkyardAnimateRainfall__Fi", calls, none)
             const uint32_t rainfallTable3 = element<&GameData::rainfallTable>(v1Value4);
             const uint32_t difference12 = bozo::fsub(ctx, minRangeValTable3, minRangeValTable2);
             const uint32_t product4 = bozo::fmul(ctx, product14, difference4);
-            const uint32_t c3600 = 0x45610000u;
             const uint32_t difference13 = bozo::fsub(ctx, rainfallTable2, rainfallTable3);
             const uint32_t product5 = bozo::fmul(ctx, product14, difference5);
             const uint32_t product6 = bozo::fmul(ctx, product14, difference6);
@@ -753,7 +752,7 @@ TMB_ROUTINE(0x144318, "JunkyardAnimateRainfall__Fi", calls, none)
             f[12] = product10;
             f[13] = product11;
             f[14] = product12;
-            f[15] = c3600;
+            f[15] = 0x45610000u;
             f[16] = sum7;
             f[17] = sum8;
             f[18] = sum9;
@@ -1288,14 +1287,12 @@ TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
                     const uint32_t f1Value3 = call.reg(v0);
                     const uint32_t asFloat2 = bozo::ps2f::fromInt(f1Value3);
                     const uint32_t pos_8102 = element<&GameData::pos_810>(call.reg(s0) + 0x8);
-                    const uint32_t c5 = 0x40a00000u;
-                    const uint32_t c12 = 0x41400000u;
                     const uint32_t sum2 = bozo::fadd(ctx, pos_8102, asFloat2);
                     as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointZ = sum2;
                     f[0] = sum2;
                     f[1] = asFloat2;
-                    f[12] = c5;
-                    f[13] = c12;
+                    f[12] = 0x40a00000u;
+                    f[13] = 0x41400000u;
                 }
                 call.leave(at, 0x41400000);
             }
@@ -1364,14 +1361,12 @@ TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
                 const uint32_t f1Value6 = call.reg(v0);
                 const uint32_t asFloat4 = bozo::ps2f::fromInt(f1Value6);
                 const uint32_t pizzaBoxPos_8112 = element<&GameData::pizzaBoxPos_811>(call.reg(s0) + 0x8);
-                const uint32_t c52 = 0x40a00000u;
-                const uint32_t c122 = 0x41400000u;
                 const uint32_t sum4 = bozo::fadd(ctx, pizzaBoxPos_8112, asFloat4);
                 as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointZ = sum4;
                 f[0] = sum4;
                 f[1] = asFloat4;
-                f[12] = c52;
-                f[13] = c122;
+                f[12] = 0x40a00000u;
+                f[13] = 0x41400000u;
             }
             call.leave(at, 0x41400000);
         }
@@ -1585,14 +1580,12 @@ afterMathfRand12:
             const uint32_t f0Value4 = call.read<uint32_t>(0x240000u - 0x3250);
              // dustPos_812;
              // dustPos_812;
-            const uint32_t c15 = 0x41700000u;
             const uint32_t sum6 = bozo::fadd(ctx, f0Value4, asFloat6);
-            const uint32_t zero2 = 0;
             as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointX = sum6;
             f[0] = sum6;
             f[1] = asFloat6;
-            f[20] = zero2;
-            f[21] = c15;
+            f[20] = 0u;
+            f[21] = 0x41700000u;
         }
         call.leave(at, 0x41700000);
         call.leave(a0, 0xffffffc4u);

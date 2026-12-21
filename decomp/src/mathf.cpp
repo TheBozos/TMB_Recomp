@@ -1495,14 +1495,13 @@ TMB_ROUTINE(0x1dc1d0, "mathfRandf__Fff", calls, f0)
         {
             const uint32_t difference = bozo::fsub(ctx, f[20], f[21]);
             const uint32_t asFloat = bozo::ps2f::fromInt(static_cast<uint32_t>(v0Value));
-            const uint32_t c6_10352eminus05 = 0x38800000;
             const uint32_t product = bozo::fmul(ctx, difference, asFloat);
-            const uint32_t product2 = bozo::fmul(ctx, product, c6_10352eminus05);
+            const uint32_t product2 = bozo::fmul(ctx, product, 0x38800000u);
             const uint32_t sum = bozo::fadd(ctx, f[21], product2);
             const uint32_t savedF20 = as<MathfRandfFrame>(call.sp())->savedF20;
             const uint32_t savedF21 = as<MathfRandfFrame>(call.sp())->savedF21;
             f[0] = sum;
-            f[1] = c6_10352eminus05;
+            f[1] = 0x38800000u;
             f[13] = asFloat;
             f[20] = savedF20;
             f[21] = savedF21;
@@ -4104,18 +4103,16 @@ viewDone:
 projectionUnit:
     {
         {
-            const uint32_t cminus2 = 0xc0000000u;
             const uint32_t difference = bozo::fsub(ctx, f[24], f[20]);
             const uint32_t sum2 = bozo::fadd(ctx, f[24], f[20]);
-            const uint32_t one = 0x3f800000u;
-            const uint32_t product4 = bozo::fmul(ctx, f[25], cminus2);
+            const uint32_t product4 = bozo::fmul(ctx, f[25], 0xc0000000u);
             element<&GameData::viewClipMats>(call.reg(s0) + 0x3c) = 0;
-            element<&GameData::viewClipMats>(call.reg(s0) + 0x38) = one;
+            element<&GameData::viewClipMats>(call.reg(s0) + 0x38) = 0x3f800000u;
             const uint32_t sum3 = bozo::fadd(ctx, f[31], f[31]);
             const uint32_t quotient = bozo::fdiv(ctx, sum2, difference);
             f[0] = sum3;
             f[1] = difference;
-            f[2] = one;
+            f[2] = 0x3f800000u;
             f[24] = quotient;
             f[25] = product4;
         }
@@ -4147,16 +4144,15 @@ clipUnit:
     {
         {
             const uint32_t sum4 = bozo::fadd(ctx, f[23], f[23]);
-            const uint32_t one2 = 0x3f800000u;
             const uint32_t sum5 = bozo::fadd(ctx, f[31], f[31]);
             element<&GameData::viewFovMats>(call.reg(s1) + 0x28) = f[24];
             element<&GameData::viewFovMats>(call.reg(s1) + 0x2c) = f[25];
-            element<&GameData::viewFovMats>(call.reg(s1) + 0x38) = one2;
+            element<&GameData::viewFovMats>(call.reg(s1) + 0x38) = 0x3f800000u;
             const uint32_t quotient6 = bozo::fdiv(ctx, f[26], sum5);
             element<&GameData::viewFovMats>(call.reg(s1) + 0x3c) = 0;
             const uint32_t quotient7 = bozo::fdiv(ctx, f[26], sum4);
             f[0] = quotient6;
-            f[2] = one2;
+            f[2] = 0x3f800000u;
             f[26] = quotient7;
         }
         const uint64_t savedRa = as<MathfViewScreenMatrixFrame>(call.sp())->savedRa;

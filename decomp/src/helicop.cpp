@@ -63,18 +63,17 @@ TMB_ROUTINE(0x1394f8, "GetHeading__10HelicopterP8_fvectorT1", calls, f0)
         const uint32_t from = call.reg(a1), to = call.reg(a2);
         {
              // type: from FVector
-            const uint32_t zero2 = 0;
             const uint32_t f1Value = call.read<uint32_t>(to);
             const uint32_t f0Value = std::bit_cast<uint32_t>(as<FVector>(from)->y);
             const uint32_t f2Value = call.read<uint32_t>(to + 4);
             const uint32_t difference = bozo::fsub(ctx, f2Value, f0Value);
             const uint32_t f0Value2 = std::bit_cast<uint32_t>(as<FVector>(from)->x);
-            bozo::fcompare(ctx, bozo::ps2f::eq(difference, zero2));
+            bozo::fcompare(ctx, bozo::ps2f::eq(difference, 0u));
             const uint32_t difference2 = bozo::fsub(ctx, f1Value, f0Value2);
             f[0] = f0Value2;
             f[1] = f1Value;
             f[2] = f2Value;
-            f[3] = zero2;
+            f[3] = 0u;
             f[12] = difference2;
             f[13] = difference;
         }
@@ -1149,14 +1148,13 @@ TMB_ROUTINE(0x139250, "UpdateDeath__10Helicopter", calls, none)
         call.leave(a0, object + 0x20);
         call.leave(at, 0x3e800000u); // 0.25
         {
-            const uint32_t c0_25 = 0x3e800000u;
             const uint32_t sum = bozo::fadd(ctx, yaw, f[2]);
-            const uint32_t difference = bozo::fsub(ctx, positionZ, c0_25);
+            const uint32_t difference = bozo::fsub(ctx, positionZ, 0x3e800000u);
             as<HierCsPool>(object)->yaw = sum;
             as<HierCsPool>(object)->positionZ = difference;
             f[0] = sum;
             f[1] = difference;
-            f[21] = c0_25;
+            f[21] = 0x3e800000u;
         }
         if (call.callGuest(8, kRotMatrixRPH, kRotated))
             return;
@@ -1358,12 +1356,11 @@ TMB_ROUTINE(0x139390, "Regen__10Helicopter", calls, none)
         call.move(a0, s0);
         call.leave(at, 0x43fa0000u); // 500.0
         {
-            const uint32_t c500 = 0x43fa0000u;
             const uint32_t positionZ = as<HierCsPool>(object)->positionZ;
-            const uint32_t sum = bozo::fadd(ctx, positionZ, c500);
+            const uint32_t sum = bozo::fadd(ctx, positionZ, 0x43fa0000u);
             as<HierCsPool>(object)->positionZ = sum;
             f[0] = sum;
-            f[1] = c500;
+            f[1] = 0x43fa0000u;
         }
         if (call.callGuest(8, kNextAttractPt, kAimed))
             return;
@@ -3105,11 +3102,10 @@ byState:
         positionZ6 = as<HierCsPool>(call.reg(v1))->positionZ;
         call.leave(at, 0x3f400000); // 0.75f
         {
-            const uint32_t c0_75 = 0x3f400000u;
             const uint32_t difference4 = bozo::fsub(ctx, f[21], positionZ6);
-            bozo::fcompare(ctx, bozo::ps2f::lt(c0_75, difference4));
+            bozo::fcompare(ctx, bozo::ps2f::lt(0x3f400000u, difference4));
             f[0] = difference4;
-            f[13] = c0_75;
+            f[13] = 0x3f400000u;
         }
         if (!bozo::fcond(ctx))
         {

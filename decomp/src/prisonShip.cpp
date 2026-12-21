@@ -280,14 +280,12 @@ TMB_ROUTINE(0x159aa0, "prisonShipUpdate__Fv", calls, none)
             const uint32_t c0_15 = call.read<uint32_t>(0x4f8dd0); // 0.15f
             const uint32_t c6_5eminus05 = call.read<uint32_t>(0x4f8dd4); // 6.5e-05f
             const uint32_t product3 = bozo::fmul(ctx, f[7], c0_15);
-            const uint32_t cminus270 = 0xc3870000u;
             const uint32_t product4 = bozo::fmul(ctx, f[3], c6_5eminus05);
-            const uint32_t c446 = 0x43df0000u;
             const uint32_t cminus2002_5 = call.read<uint32_t>(0x4f8dd8); // -2002.5f
              // starbWave_24cda0;
-            const uint32_t sum2 = bozo::fadd(ctx, product3, cminus270);
+            const uint32_t sum2 = bozo::fadd(ctx, product3, 0xc3870000u);
             const uint32_t c1997_5 = call.read<uint32_t>(0x4f8ddc); // 1997.5f
-            const uint32_t sum3 = bozo::fadd(ctx, f[7], c446);
+            const uint32_t sum3 = bozo::fadd(ctx, f[7], 0x43df0000u);
             const uint32_t sum4 = bozo::fadd(ctx, f[7], cminus2002_5);
              // portWave_24cd90;
             element<&GameData::starbWave_24cda0>(sym::starbWave_24cda0.address + 0x8) = sum2;
@@ -298,7 +296,7 @@ TMB_ROUTINE(0x159aa0, "prisonShipUpdate__Fv", calls, none)
              // portWave_24cd90;
             element<&GameData::portWave_24cd90>(sym::portWave_24cd90.address + 0x8) = sum2;
             f[1] = sum4;
-            f[2] = cminus270;
+            f[2] = 0xc3870000u;
             f[3] = product4;
             f[4] = difference;
             f[5] = difference2;
@@ -322,11 +320,10 @@ TMB_ROUTINE(0x159aa0, "prisonShipUpdate__Fv", calls, none)
         c9_76563eminus05 = call.read<uint32_t>(0x4f8de0); // 9.76563e-05f
         call.leave(at, 0x3e800000); // 0.25f
         {
-            const uint32_t c0_25 = 0x3e800000u;
             const uint32_t product5 = bozo::fmul(ctx, f[7], c9_76563eminus05);
-            const uint32_t sum5 = bozo::fadd(ctx, product5, c0_25);
+            const uint32_t sum5 = bozo::fadd(ctx, product5, 0x3e800000u);
             f[0] = sum5;
-            f[1] = c0_25;
+            f[1] = 0x3e800000u;
         }
     }
     // type: a3 Fx

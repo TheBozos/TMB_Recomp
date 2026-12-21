@@ -3267,8 +3267,8 @@ afterIsInteractiveAVehicle1:
                 const uint32_t f21Value = f[21] & 0x7FFFFFFFu;
                  // type: hitCar Vehicle
                 const uint32_t driveAnglesWord = as<Vehicle>(hitCar)->driveAnglesWord;
-                const uint32_t f0Value = driveAnglesWord ^ 0x80000000;
-                as<DestructibleDoEffectFrame>(call.sp())->pushX = f0Value;
+                const uint32_t pushX = driveAnglesWord ^ 0x80000000;
+                as<DestructibleDoEffectFrame>(call.sp())->pushX = pushX;
                 const uint32_t driveAnglesWord4 = as<Vehicle>(hitCar)->driveAnglesWord4;
                 as<DestructibleDoEffectFrame>(call.sp())->pushY = driveAnglesWord4;
                 const uint32_t driveAnglesWord8 = as<Vehicle>(hitCar)->driveAnglesWord8;
@@ -6059,12 +6059,11 @@ afterBlowDebris22:
     {
         {
             const uint32_t positionZ = as<Destructible>(self)->positionZ;
-            const uint32_t c4 = 0x40800000u;
-            const uint32_t difference = bozo::fsub(ctx, positionZ, c4);
+            const uint32_t difference = bozo::fsub(ctx, positionZ, 0x40800000u);
             as<Destructible>(self)->positionZ = difference;
             first = as<DestructibleDoEffectFrame>(call.sp())->first;
             f[0] = difference;
-            f[1] = c4;
+            f[1] = 0x40800000u;
         }
         const uint64_t s0Value18 = call.reg64(s0);
         call.leave(at, 0x40800000);
@@ -6815,14 +6814,12 @@ repeat123ed8:
                 const uint32_t baseY = as<DestructibleDoEffectFrame>(call.sp())->baseY;
                 const uint32_t baseZ = as<DestructibleDoEffectFrame>(call.sp())->baseZ;
                 const uint32_t sum3 = bozo::fadd(ctx, baseY, f[0]);
-                const uint32_t c15 = 0x41700000u;
-                const uint32_t c30 = 0x41f00000u;
                 as<DestructibleDoEffectFrame>(call.sp())->fxVecZ = baseZ;
                 as<DestructibleDoEffectFrame>(call.sp())->fxVecY = sum3;
                 f[1] = sum3;
                 f[2] = baseZ;
-                f[12] = c15;
-                f[13] = c30;
+                f[12] = 0x41700000u;
+                f[13] = 0x41f00000u;
             }
             call.leave(at, 0x41f00000);
         }
@@ -7262,13 +7259,11 @@ effectPart151:
             {
                 {
                     const uint32_t f1Value = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->x);
-                    const uint32_t cminus50 = 0xc2480000u;
                     const uint32_t sum4 = bozo::fadd(ctx, f1Value, f[0]);
-                    const uint32_t c50 = 0x42480000u;
                     as<FVector>(call.reg(s0))->x = std::bit_cast<float>(static_cast<uint32_t>(sum4));
                     f[1] = sum4;
-                    f[12] = cminus50;
-                    f[13] = c50;
+                    f[12] = 0xc2480000u;
+                    f[13] = 0x42480000u;
                 }
                 call.leave(at, 0x42480000);
             }
@@ -7426,14 +7421,12 @@ repeat124468:
         {
             {
                 const uint32_t cminus2717 = call.read<uint32_t>(0x4f7b64); // -2717.0f
-                const uint32_t cminus10 = 0xc1200000u;
                 const uint32_t sum5 = bozo::fadd(ctx, f[0], cminus2717);
-                const uint32_t c10 = 0x41200000u;
                 as<DestructibleDoEffectFrame>(call.sp())->baseX = sum5;
                 f[0] = sum5;
                 f[1] = cminus2717;
-                f[12] = cminus10;
-                f[13] = c10;
+                f[12] = 0xc1200000u;
+                f[13] = 0x41200000u;
             }
             call.leave(at, 0x41200000);
         }
@@ -7442,14 +7435,12 @@ repeat124468:
         {
             {
                 const uint32_t c511 = call.read<uint32_t>(0x4f7b68); // 511.0f
-                const uint32_t cminus45 = 0xc2340000u;
                 const uint32_t sum6 = bozo::fadd(ctx, f[0], c511);
-                const uint32_t c45 = 0x42340000u;
                 as<DestructibleDoEffectFrame>(call.sp())->baseY = sum6;
                 f[0] = sum6;
                 f[1] = c511;
-                f[12] = cminus45;
-                f[13] = c45;
+                f[12] = 0xc2340000u;
+                f[13] = 0x42340000u;
             }
             call.leave(at, 0x42340000);
         }
@@ -7457,13 +7448,12 @@ repeat124468:
     afterMathfRandf9:
         call.leave(at, 0x42700000); // 60.0f
         {
-            const uint32_t c60 = 0x42700000u;
             const uint32_t f12Value2 = f[24];
             const uint32_t f13Value2 = f[23];
-            const uint32_t sum7 = bozo::fadd(ctx, f[0], c60);
+            const uint32_t sum7 = bozo::fadd(ctx, f[0], 0x42700000u);
             as<DestructibleDoEffectFrame>(call.sp())->baseZ = sum7;
             f[0] = sum7;
-            f[1] = c60;
+            f[1] = 0x42700000u;
             f[12] = f12Value2;
             f[13] = f13Value2;
         }

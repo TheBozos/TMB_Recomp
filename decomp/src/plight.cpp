@@ -1201,10 +1201,9 @@ afterInverseTransform1:
     afterMathfDotProduct:
         {
             const uint32_t sum6 = bozo::fadd(ctx, f[0], f[21]);
-            const uint32_t zero2 = 0;
-            bozo::fcompare(ctx, bozo::ps2f::lt(zero2, sum6));
+            bozo::fcompare(ctx, bozo::ps2f::lt(0u, sum6));
             f[0] = sum6;
-            f[1] = zero2;
+            f[1] = 0u;
         }
         call.leave(v0, 0x4d0000);
         if (!bozo::fcond(ctx))
@@ -1459,7 +1458,6 @@ afterTodActive1:
     {
         {
             {
-                const uint32_t c0_0078125 = 0x3c000000u;
                  // paraLightB;
                 const uint32_t paraLightB2 = element<&GameData::paraLightB>(sym::paraLightB.address + 0x8);
                 const uint32_t f3Value2 = call.read<uint32_t>(0x4d0000u - 0x5e70);
@@ -1468,18 +1466,18 @@ afterTodActive1:
                  // paraLightG;
                 const uint32_t paraLightR2 = element<&GameData::paraLightR>(sym::paraLightR.address + 0x8);
                 const uint32_t paraLightG2 = element<&GameData::paraLightG>(sym::paraLightG.address + 0x8);
-                const uint32_t product6 = bozo::fmul(ctx, paraLightB2, c0_0078125);
+                const uint32_t product6 = bozo::fmul(ctx, paraLightB2, 0x3c000000u);
                 const uint32_t paraLightR3 = element<&GameData::paraLightR>(sym::paraLightR.address + 0x4);
-                const uint32_t product7 = bozo::fmul(ctx, f3Value2, c0_0078125);
+                const uint32_t product7 = bozo::fmul(ctx, f3Value2, 0x3c000000u);
                 const uint32_t paraLightG3 = element<&GameData::paraLightG>(sym::paraLightG.address + 0x4);
-                const uint32_t product8 = bozo::fmul(ctx, paraLightR2, c0_0078125);
+                const uint32_t product8 = bozo::fmul(ctx, paraLightR2, 0x3c000000u);
                 const uint32_t paraLightB3 = element<&GameData::paraLightB>(sym::paraLightB.address + 0x4);
-                const uint32_t product9 = bozo::fmul(ctx, paraLightR3, c0_0078125);
+                const uint32_t product9 = bozo::fmul(ctx, paraLightR3, 0x3c000000u);
                 const uint32_t f7Value2 = call.read<uint32_t>(0x4d0000u - 0x5e60);
                  // paraLightG;
-                const uint32_t product10 = bozo::fmul(ctx, paraLightG3, c0_0078125);
+                const uint32_t product10 = bozo::fmul(ctx, paraLightG3, 0x3c000000u);
                 const uint32_t f9Value2 = call.read<uint32_t>(0x4d0000u - 0x5e50);
-                f[0] = c0_0078125;
+                f[0] = 0x3c000000u;
                 f[1] = product6;
                 f[2] = product9;
                 f[3] = product7;
@@ -1513,7 +1511,6 @@ afterTodActive1:
              // paraL;
             const uint32_t c3_14159 = call.read<uint32_t>(0x4fa798); // 3.14159f
              // paraTODLightH;
-            const uint32_t c180 = 0x43340000u;
              // paraLightH;
              // paraLightP;
              // paraTODLightP;
@@ -1522,7 +1519,7 @@ afterTodActive1:
             f[7] = product12;
             f[8] = product11;
             f[9] = product13;
-            f[21] = c180;
+            f[21] = 0x43340000u;
             f[22] = c3_14159;
         }
         call.leave(at, 0x43340000);

@@ -3268,18 +3268,15 @@ axisRead:
                 {
                     const uint32_t f4Value = static_cast<uint32_t>(v0Value8);
                     const uint32_t asFloat = bozo::ps2f::fromInt(f4Value);
-                    const uint32_t c225 = 0x43610000u;
-                    const uint32_t c64 = 0x42800000u;
-                    const uint32_t c30 = 0x41f00000u;
-                    const uint32_t difference = bozo::fsub(ctx, asFloat, c225);
-                    const uint32_t product = bozo::fmul(ctx, difference, c64);
-                    const uint32_t quotient = bozo::fdiv(ctx, product, c30);
-                    const uint32_t sum = bozo::fadd(ctx, quotient, c64);
+                    const uint32_t difference = bozo::fsub(ctx, asFloat, 0x43610000u);
+                    const uint32_t product = bozo::fmul(ctx, difference, 0x42800000u);
+                    const uint32_t quotient = bozo::fdiv(ctx, product, 0x41f00000u);
+                    const uint32_t sum = bozo::fadd(ctx, quotient, 0x42800000u);
                     asInt = bozo::ps2f::toInt(sum);
                     f[0] = sum;
                     f[1] = asInt;
-                    f[2] = c225;
-                    f[3] = c64;
+                    f[2] = 0x43610000u;
+                    f[3] = 0x42800000u;
                     f[4] = difference;
                 }
                 const uint32_t s0Value3 = asInt;
@@ -3303,16 +3300,13 @@ axisRead:
                 {
                     const uint32_t f3Value = call.reg(s0);
                     const uint32_t asFloat2 = bozo::ps2f::fromInt(f3Value);
-                    const uint32_t c162 = 0x43220000u;
-                    const uint32_t c642 = 0x42800000u;
-                    const uint32_t c0_015625 = 0x3c800000u;
-                    const uint32_t difference2 = bozo::fsub(ctx, asFloat2, c162);
-                    const uint32_t product2 = bozo::fmul(ctx, difference2, c642);
-                    const uint32_t product3 = bozo::fmul(ctx, product2, c0_015625);
+                    const uint32_t difference2 = bozo::fsub(ctx, asFloat2, 0x43220000u);
+                    const uint32_t product2 = bozo::fmul(ctx, difference2, 0x42800000u);
+                    const uint32_t product3 = bozo::fmul(ctx, product2, 0x3c800000u);
                     asInt2 = bozo::ps2f::toInt(product3);
                     f[0] = product3;
                     f[1] = asInt2;
-                    f[2] = c162;
+                    f[2] = 0x43220000u;
                     f[3] = asFloat2;
                     f[4] = difference2;
                 }
@@ -3337,15 +3331,12 @@ axisRead:
                 {
                     const uint32_t f4Value2 = call.reg(s0);
                     const uint32_t asFloat3 = bozo::ps2f::fromInt(f4Value2);
-                    const uint32_t c643 = 0x42800000u;
-                    const uint32_t c302 = 0x41f00000u;
-                    const uint32_t cminus127 = 0xc2fe0000u;
-                    const uint32_t product4 = bozo::fmul(ctx, asFloat3, c643);
-                    const uint32_t quotient2 = bozo::fdiv(ctx, product4, c302);
-                    const uint32_t sum2 = bozo::fadd(ctx, quotient2, cminus127);
+                    const uint32_t product4 = bozo::fmul(ctx, asFloat3, 0x42800000u);
+                    const uint32_t quotient2 = bozo::fdiv(ctx, product4, 0x41f00000u);
+                    const uint32_t sum2 = bozo::fadd(ctx, quotient2, 0xc2fe0000u);
                     f[0] = sum2;
-                    f[1] = cminus127;
-                    f[2] = c302;
+                    f[1] = 0xc2fe0000u;
+                    f[2] = 0x41f00000u;
                     f[4] = asFloat3;
                 }
                 call.leave(at, 0xc2fe0000u);
@@ -3365,15 +3356,12 @@ axisRead:
         {
             const uint32_t f3Value2 = call.reg(s0);
             const uint32_t asFloat4 = bozo::ps2f::fromInt(f3Value2);
-            const uint32_t c92 = 0x42b80000u;
-            const uint32_t cminus64 = 0xc2800000u;
-            const uint32_t c62 = 0x42780000u;
-            const uint32_t difference3 = bozo::fsub(ctx, c92, asFloat4);
-            const uint32_t product5 = bozo::fmul(ctx, difference3, cminus64);
-            const uint32_t quotient3 = bozo::fdiv(ctx, product5, c62);
+            const uint32_t difference3 = bozo::fsub(ctx, 0x42b80000u, asFloat4);
+            const uint32_t product5 = bozo::fmul(ctx, difference3, 0xc2800000u);
+            const uint32_t quotient3 = bozo::fdiv(ctx, product5, 0x42780000u);
             f[0] = quotient3;
-            f[1] = c62;
-            f[2] = c92;
+            f[1] = 0x42780000u;
+            f[2] = 0x42b80000u;
             f[3] = asFloat4;
             f[4] = difference3;
         }

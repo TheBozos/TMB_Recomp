@@ -674,18 +674,16 @@ endSet:
         endPtZ = as<HdHatTestFrame>(call.sp())->endPtZ;
         const uint32_t hdResult_4fbebc2 = call.sp() + offsetof(HdHatTestFrame, terrainResult);
         {
-            const uint32_t c100 = 0x42c80000u;
             sdata->hdEndPt_4fbeb8 = call.sp();
-            const uint32_t difference = bozo::fsub(ctx, endPtZ, c100);
+            const uint32_t difference = bozo::fsub(ctx, endPtZ, 0x42c80000u);
             sdata->hdResult_4fbebc = hdResult_4fbebc2;
-            const uint32_t zero2 = 0;
             const uint32_t f22Value = cminus10000;
             as<HdHatTestFrame>(call.sp())->endPtZ = difference;
             f[0] = difference;
-            f[1] = c100;
-            f[20] = zero2;
+            f[1] = 0x42c80000u;
+            f[20] = 0u;
             f[22] = f22Value;
-            f[23] = zero2;
+            f[23] = 0u;
         }
         call.leave(at, 0x42c80000);
         call.leave(v0, hdResult_4fbebc2);

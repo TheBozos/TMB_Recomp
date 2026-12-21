@@ -1981,6 +1981,7 @@ TMB_ROUTINE(0x1cc2b8, "hdLineTest__FP8_fvectorT0P20_hiercollisionvolume", calls,
     {
         kHdLineSphereTest = 0x1cc158, kHdLineResult = 0x1cc588, kMathfDotProduct = 0x1da710, kMathfNormalize = 0x1da778, kMathfSubVector = 0x1daf28, kSphereTested = 0x1cc310, kDirection = 0x1cc340, kNormalized = 0x1cc34c, kStartDot = 0x1cc378, kEndDot = 0x1cc39c, kEndAlong = 0x1cc41c, kStartAlong = 0x1cc48c, kResultSet = 0x1cc544, kFace = 0x1cc360
     };
+    uint32_t fromSaved = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t fvector = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t hiercollisionvolume2Saved = call.reg(s6); // what s6 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -2026,6 +2027,7 @@ TMB_ROUTINE(0x1cc2b8, "hdLineTest__FP8_fvectorT0P20_hiercollisionvolume", calls,
         call.leave64(s3, a1Value);
         fvector = call.reg(s3);
         call.leave64(s4, from);
+        fromSaved = call.reg(s4);
         call.leave64(s6, hiercollisionvolume2);
         hiercollisionvolume2Saved = call.reg(s6);
     }
@@ -2183,9 +2185,9 @@ endDot:
             hdRayDir_5253a07 = element<&GameBss::hdRayDir_5253a0>(call.reg(fp) + 0x53a0);
             quotient2 = bozo::fdiv(ctx, hdStartPtDot2, f[0]);
             f[1] = quotient2;
-            f[2] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s4))->x);
-            f[4] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s4))->y);
-            f[5] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s4))->z);
+            f[2] = std::bit_cast<uint32_t>(as<FVector>(fromSaved)->x);
+            f[4] = std::bit_cast<uint32_t>(as<FVector>(fromSaved)->y);
+            f[5] = std::bit_cast<uint32_t>(as<FVector>(fromSaved)->z);
             const uint32_t planeMask = as<hiercollisionvolume>(hiercollisionvolume2Saved)->planeMask;
             sdata->hdStartPtOut = 1u;
             const uint32_t v0Value2 = static_cast<uint32_t>(static_cast<int32_t>(planeMask) >> (call.reg(s7) & 31u));
@@ -2195,15 +2197,15 @@ endDot:
                 v0Value4 = v0Value3 & 0x1ull;
                 const uint32_t product4 = bozo::fmul(ctx, hdRayDir_5253a07, f[6]);
                 const uint32_t sum4 = bozo::fadd(ctx, f[2], product4);
-                as<FVector>(call.reg(s4))->x = std::bit_cast<float>(static_cast<uint32_t>(sum4));
+                as<FVector>(fromSaved)->x = std::bit_cast<float>(static_cast<uint32_t>(sum4));
                 const uint32_t hdRayDir_5253a05 = element<&GameBss::hdRayDir_5253a0>(call.reg(s0) + 0x4);
                 const uint32_t product5 = bozo::fmul(ctx, hdRayDir_5253a05, f[6]);
                 const uint32_t sum5 = bozo::fadd(ctx, f[4], product5);
-                as<FVector>(call.reg(s4))->y = std::bit_cast<float>(static_cast<uint32_t>(sum5));
+                as<FVector>(fromSaved)->y = std::bit_cast<float>(static_cast<uint32_t>(sum5));
                 const uint32_t hdRayDir_5253a06 = element<&GameBss::hdRayDir_5253a0>(call.reg(s0) + 0x8);
                 const uint32_t product6 = bozo::fmul(ctx, hdRayDir_5253a06, f[6]);
                 const uint32_t sum6 = bozo::fadd(ctx, f[5], product6);
-                as<FVector>(call.reg(s4))->z = std::bit_cast<float>(static_cast<uint32_t>(sum6));
+                as<FVector>(fromSaved)->z = std::bit_cast<float>(static_cast<uint32_t>(sum6));
                 f[0] = product6;
                 f[2] = sum4;
                 f[3] = product4;

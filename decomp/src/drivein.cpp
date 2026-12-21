@@ -536,14 +536,12 @@ afterMathfRotMatrixRPH:
     afterMathfRandf1:
         {
             {
-                const uint32_t c120 = 0x42f00000u;
                 const uint32_t f13Value = f[20];
-                const uint32_t cminus50 = 0xc2480000u;
-                const uint32_t sum = bozo::fadd(ctx, f[0], c120);
+                const uint32_t sum = bozo::fadd(ctx, f[0], 0x42f00000u);
                 as<DriveInUpdateFallingFrame>(call.sp())->pointX = sum;
                 f[0] = sum;
-                f[1] = c120;
-                f[12] = cminus50;
+                f[1] = 0x42f00000u;
+                f[12] = 0xc2480000u;
                 f[13] = f13Value;
             }
             call.leave(at, 0xc2480000u);
@@ -552,16 +550,13 @@ afterMathfRotMatrixRPH:
     afterMathfRandf2:
         {
             {
-                const uint32_t c712 = 0x44320000u;
-                const uint32_t c15 = 0x41700000u;
-                const uint32_t sum2 = bozo::fadd(ctx, f[0], c712);
-                const uint32_t c30 = 0x41f00000u;
+                const uint32_t sum2 = bozo::fadd(ctx, f[0], 0x44320000u);
                 as<DriveInUpdateFallingFrame>(call.sp())->pointZ = f[20];
                 as<DriveInUpdateFallingFrame>(call.sp())->pointY = sum2;
                 f[0] = sum2;
-                f[1] = c712;
-                f[12] = c15;
-                f[13] = c30;
+                f[1] = 0x44320000u;
+                f[12] = 0x41700000u;
+                f[13] = 0x41f00000u;
             }
             call.leave(at, 0x41f00000);
         }

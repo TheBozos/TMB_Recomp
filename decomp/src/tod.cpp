@@ -2262,15 +2262,14 @@ TMB_ROUTINE(0x1f7088, "todUpdate__Fi", calls, none)
 advance:
     {
         {
-            const uint32_t c60 = 0x42700000u;
             const uint32_t todTimeOfDayMinutesPerSecond = sdata->todTimeOfDayMinutesPerSecond;
             const uint32_t hour = sdata->hour;
-            const uint32_t quotient = bozo::fdiv(ctx, todTimeOfDayMinutesPerSecond, c60);
+            const uint32_t quotient = bozo::fdiv(ctx, todTimeOfDayMinutesPerSecond, 0x42700000u);
             c24 = 0x41c00000u;
-            const uint32_t quotient2 = bozo::fdiv(ctx, quotient, c60);
+            const uint32_t quotient2 = bozo::fdiv(ctx, quotient, 0x42700000u);
             const uint32_t sum = bozo::fadd(ctx, hour, quotient2);
             f[0] = quotient2;
-            f[1] = c60;
+            f[1] = 0x42700000u;
             f[2] = sum;
             f[3] = c24;
         }
@@ -2286,8 +2285,7 @@ advance:
     }
     {
         {
-            const uint32_t half = 0x3f000000u;
-            const uint32_t product = bozo::fmul(ctx, f[2], half);
+            const uint32_t product = bozo::fmul(ctx, f[2], 0x3f000000u);
             const uint32_t asInt = bozo::ps2f::toInt(product);
             a0Value2 = asInt;
             f[0] = product;
@@ -2375,7 +2373,6 @@ advance:
         {
             const uint32_t sum2 = bozo::fadd(ctx, ambientRed, f[1]);
             const uint32_t sum3 = bozo::fadd(ctx, ambientGreen, f[2]);
-            const uint32_t minusOne = 0xbf800000u;
             const uint32_t sum4 = bozo::fadd(ctx, ambientBlue2, f[0]);
              // type: s1 Vu1Constants 0x36d8
             as<Vu1Constants>(call.reg(s1) - 0x36d8)->ambientRed = sum2;
@@ -2387,7 +2384,7 @@ advance:
             f[5] = sum4;
             f[6] = sum2;
             f[7] = sum3;
-            f[20] = minusOne;
+            f[20] = 0xbf800000u;
         }
         call.leave(at, 0xbf800000u);
         call.leave(v0, todInfo1457);
@@ -2525,19 +2522,17 @@ afterMathfRotationFromVector:
             const uint32_t dirGreen2 = as<TodInfo14>(todInfo1419 - 0x44)->dirGreen;
             const uint32_t dirBlue2 = as<TodInfo14>(todInfo1426 - 0x48)->dirBlue;
             const uint32_t difference5 = bozo::fsub(ctx, dirRed2, dirRed);
-            const uint32_t c180 = 0x43340000u;
             const uint32_t difference6 = bozo::fsub(ctx, dirGreen2, dirGreen);
             const uint32_t backHeadingRad = as<TodUpdateFrame>(call.sp())->backHeadingRad;
             const uint32_t difference7 = bozo::fsub(ctx, dirBlue2, dirBlue);
             const uint32_t backPitchRad2 = as<TodUpdateFrame>(call.sp())->backPitchRad;
             const uint32_t product7 = bozo::fmul(ctx, f[22], difference5);
-            const uint32_t product8 = bozo::fmul(ctx, backHeadingRad, c180);
+            const uint32_t product8 = bozo::fmul(ctx, backHeadingRad, 0x43340000u);
             const uint32_t c3_14159 = call.read<uint32_t>(0x4fa84c); // 3.14159f
-            const uint32_t product9 = bozo::fmul(ctx, backPitchRad2, c180);
-            const uint32_t c100 = 0x42c80000u;
+            const uint32_t product9 = bozo::fmul(ctx, backPitchRad2, 0x43340000u);
             const uint32_t product10 = bozo::fmul(ctx, f[22], difference6);
             const uint32_t todDirHeading2 = sdata->todDirHeading;
-            const uint32_t quotient3 = bozo::fdiv(ctx, sum7, c100);
+            const uint32_t quotient3 = bozo::fdiv(ctx, sum7, 0x42c80000u);
             const uint32_t todDirPitch = sdata->todDirPitch;
             const uint32_t quotient4 = bozo::fdiv(ctx, product9, c3_14159);
             const uint32_t quotient5 = bozo::fdiv(ctx, product8, c3_14159);
@@ -2552,12 +2547,12 @@ afterMathfRotationFromVector:
             sdata->todDirGreen = sum9;
             sdata->todDirBlue = sum10;
             f[0] = quotient4;
-            f[1] = c100;
+            f[1] = 0x42c80000u;
             f[2] = product11;
             f[3] = product7;
             f[4] = product10;
             f[5] = quotient5;
-            f[6] = c180;
+            f[6] = 0x43340000u;
             f[7] = c3_14159;
             f[8] = sum9;
             f[9] = sum10;
@@ -3093,7 +3088,6 @@ afterViewSetTODBgColor:
             const uint32_t skyMod72 = as<TodInfo14>(todInfo1436 - 0x7c)->skyMod7;
             const uint32_t difference29 = bozo::fsub(ctx, skyMod42, skyMod4);
             const uint32_t difference30 = bozo::fsub(ctx, skyMod62, skyMod6);
-            const uint32_t one = 0x3f800000u;
             const uint32_t difference31 = bozo::fsub(ctx, skyMod72, skyMod7);
             const uint32_t product38 = bozo::fmul(ctx, f[22], difference25);
             const uint32_t product39 = bozo::fmul(ctx, f[22], difference26);
@@ -3133,7 +3127,7 @@ afterViewSetTODBgColor:
             f[11] = sum32;
             f[12] = sum32;
             f[13] = f13Value;
-            f[14] = one;
+            f[14] = 0x3f800000u;
             f[15] = sum29;
             f[16] = sum30;
             f[17] = sum31;
@@ -3141,7 +3135,7 @@ afterViewSetTODBgColor:
             f[19] = sum36;
             f[20] = sum34;
             f[21] = sum33;
-            f[23] = one;
+            f[23] = 0x3f800000u;
         }
         call.leave(at, 0x3f800000);
         call.leave(v0, todInfo1455);

@@ -2297,10 +2297,9 @@ transformed:
     {
         call.leave(at, 0x3f000000); // 0.5f
         {
-            const uint32_t half = 0x3f000000u;
-            const uint32_t product2 = bozo::fmul(ctx, f[21], half);
+            const uint32_t product2 = bozo::fmul(ctx, f[21], 0x3f000000u);
             const uint32_t radarY2 = as<HudAddRadarSignalFrame>(call.sp())->radarY;
-            const uint32_t product3 = bozo::fmul(ctx, f[22], half);
+            const uint32_t product3 = bozo::fmul(ctx, f[22], 0x3f000000u);
             const uint32_t quotient = bozo::fdiv(ctx, 0x447a0000u, product2);
             const uint32_t quotient2 = bozo::fdiv(ctx, 0x447a0000u, product3);
             const uint32_t quotient3 = bozo::fdiv(ctx, radarX3, quotient);
@@ -2487,10 +2486,10 @@ checkRim:
                 const uint32_t blipCount3 = as<Hud>(hudSaved)->blipCount;
                 {
                     const uint32_t product4 = bozo::fmul(ctx, f[20], 0x3f000000u);
-                    const uint32_t f0Value = product11 ^ 0x80000000;
+                    const uint32_t radarX4 = product11 ^ 0x80000000;
                     as<HudAddRadarSignalFrame>(call.sp())->radarY = product4;
-                    as<HudAddRadarSignalFrame>(call.sp())->radarX = f0Value;
-                    f[0] = f0Value;
+                    as<HudAddRadarSignalFrame>(call.sp())->radarX = radarX4;
+                    f[0] = radarX4;
                     f[20] = product4;
                 }
                 call.leave(at, 0x3f000000);
@@ -2508,24 +2507,23 @@ checkRim:
         const uint32_t vehicle2 = as<Hud>(hudSaved)->vehicle;
         const uint32_t hud3 = hudSaved + v0Value9;
         {
-            const uint32_t c15 = 0x41700000u;
              // type: vehicle2 Vehicle
             const uint32_t positionWord82 = as<Vehicle>(vehicle2)->positionWord8;
             const uint32_t f3Value = std::bit_cast<uint32_t>(as<FVector>(fvector)->z);
-            const uint32_t product5 = bozo::fmul(ctx, f[1], c15);
+            const uint32_t product5 = bozo::fmul(ctx, f[1], 0x41700000u);
             const uint32_t radarY3 = as<HudAddRadarSignalFrame>(call.sp())->radarY;
             const uint32_t difference3 = bozo::fsub(ctx, positionWord82, f3Value);
             c50 = 0x42480000u;
             const uint32_t asInt = bozo::ps2f::toInt(product5);
             as<Hud>(hud3)->blipX[0] = asInt;
-            const uint32_t product6 = bozo::fmul(ctx, radarY3, c15);
+            const uint32_t product6 = bozo::fmul(ctx, radarY3, 0x41700000u);
             f0Value2 = difference3 & 0x7FFFFFFFu;
             blipCount4 = as<Hud>(hudSaved)->blipCount;
             f[1] = product5;
             f[2] = product6;
             f[3] = asInt;
             f[4] = c50;
-            f[5] = c15;
+            f[5] = 0x41700000u;
         }
         call.leave(at, 0x42480000);
         call.leave(v0, blipCount4);
@@ -6630,10 +6628,10 @@ healthBar:
             const uint32_t hud = v0Value66 + 0x1a8000u;
             {
                 as<Hud>(hud + 0x3e50)->healthBar = call.reg(s1);
-                const uint32_t f0Value = std::bit_cast<uint32_t>(as<Vu1ObjData>(vu1ObjData - 0x20)->healthBarX0);
-                as<Hud>(hud + 0x3e50)->healthBarPos = f0Value;
+                const uint32_t healthBarPos = std::bit_cast<uint32_t>(as<Vu1ObjData>(vu1ObjData - 0x20)->healthBarX0);
+                as<Hud>(hud + 0x3e50)->healthBarPos = healthBarPos;
                 const uint32_t f1Value = std::bit_cast<uint32_t>(as<Vu1ObjData>(vu1ObjData - 0x20)->healthBarLeftX);
-                const uint32_t difference = bozo::fsub(ctx, f0Value, f1Value);
+                const uint32_t difference = bozo::fsub(ctx, healthBarPos, f1Value);
                 as<Hud>(hud + 0x3e50)->healthBarLength = difference;
                 f[0] = difference;
                 f[1] = f1Value;
@@ -6684,10 +6682,10 @@ turboBar:
             const uint32_t hud2 = v0Value70 + 0x1a8000u;
             {
                 as<Hud>(hud2 + 0x3e50)->turboBar = call.reg(s1);
-                const uint32_t f0Value2 = std::bit_cast<uint32_t>(as<Vu1ObjData>(vu1ObjData2 - 0x20)->barX0);
-                as<Hud>(hud2 + 0x3e50)->turboBarRight = f0Value2;
+                const uint32_t turboBarRight = std::bit_cast<uint32_t>(as<Vu1ObjData>(vu1ObjData2 - 0x20)->barX0);
+                as<Hud>(hud2 + 0x3e50)->turboBarRight = turboBarRight;
                 const uint32_t f1Value2 = std::bit_cast<uint32_t>(as<Vu1ObjData>(vu1ObjData2 - 0x20)->barLeftX);
-                const uint32_t difference2 = bozo::fsub(ctx, f0Value2, f1Value2);
+                const uint32_t difference2 = bozo::fsub(ctx, turboBarRight, f1Value2);
                 as<Hud>(hud2 + 0x3e50)->turboBarWidth = difference2;
                 f[0] = difference2;
                 f[1] = f1Value2;
@@ -6738,10 +6736,10 @@ energyBar:
             const uint32_t hud3 = v0Value74 + 0x1a8000u;
             {
                 as<Hud>(hud3 + 0x3e50)->energyBar = call.reg(s1);
-                const uint32_t f0Value3 = std::bit_cast<uint32_t>(as<Vu1ObjData>(vu1ObjData3 - 0x20)->barX0);
-                as<Hud>(hud3 + 0x3e50)->energyBarRight = f0Value3;
+                const uint32_t energyBarRight = std::bit_cast<uint32_t>(as<Vu1ObjData>(vu1ObjData3 - 0x20)->barX0);
+                as<Hud>(hud3 + 0x3e50)->energyBarRight = energyBarRight;
                 const uint32_t f1Value3 = std::bit_cast<uint32_t>(as<Vu1ObjData>(vu1ObjData3 - 0x20)->barLeftX);
-                const uint32_t difference3 = bozo::fsub(ctx, f0Value3, f1Value3);
+                const uint32_t difference3 = bozo::fsub(ctx, energyBarRight, f1Value3);
                 as<Hud>(hud3 + 0x3e50)->energyBarWidth = difference3;
                 f[0] = difference3;
                 f[1] = f1Value3;
@@ -6793,10 +6791,10 @@ enemyHealthBar:
                 const uint32_t hud4 = v0Value78 + 0x1a8000u;
                 {
                     as<Hud>(hud4 + 0x3e50)->enemyHealthBar = call.reg(s1);
-                    const uint32_t f0Value4 = std::bit_cast<uint32_t>(as<Vu1ObjData>(vu1ObjData4 - 0x20)->barX0);
-                    as<Hud>(hud4 + 0x3e50)->enemyHealthBarPos = f0Value4;
+                    const uint32_t enemyHealthBarPos = std::bit_cast<uint32_t>(as<Vu1ObjData>(vu1ObjData4 - 0x20)->barX0);
+                    as<Hud>(hud4 + 0x3e50)->enemyHealthBarPos = enemyHealthBarPos;
                     const uint32_t f1Value4 = std::bit_cast<uint32_t>(as<Vu1ObjData>(vu1ObjData4 - 0x20)->barLeftX);
-                    const uint32_t difference4 = bozo::fsub(ctx, f0Value4, f1Value4);
+                    const uint32_t difference4 = bozo::fsub(ctx, enemyHealthBarPos, f1Value4);
                     as<Hud>(hud4 + 0x3e50)->enemyHealthBarLength = difference4;
                     f[0] = difference4;
                     f[1] = f1Value4;
@@ -9903,18 +9901,16 @@ above50:
     }
     {
         {
-            const uint32_t c255 = 0x437f0000u;
             const uint32_t overheatRed3 = as<Hud>(call.reg(s0))->overheatRed;
             const uint32_t asFloat = bozo::ps2f::fromInt(overheatRed3);
             const uint32_t c0_01 = call.read<uint32_t>(0x4f81f8); // 0.01f
-            const uint32_t one = 0x3f800000u;
             f[12] = asFloat;
-            f[13] = c255;
+            f[13] = 0x437f0000u;
             f[14] = c0_01;
-            f[15] = one;
-            f[20] = c255;
+            f[15] = 0x3f800000u;
+            f[20] = 0x437f0000u;
             f[21] = c0_01;
-            f[22] = one;
+            f[22] = 0x3f800000u;
         }
         call.leave(at, 0x3f800000);
     }
@@ -9937,14 +9933,12 @@ above75:
             const uint32_t c0_012 = call.read<uint32_t>(0x4f81fc); // 0.01f
             const uint32_t overheatRed4 = as<Hud>(call.reg(s0))->overheatRed;
             const uint32_t asFloat2 = bozo::ps2f::fromInt(overheatRed4);
-            const uint32_t one2 = 0x3f800000u;
-            const uint32_t c2552 = 0x437f0000u;
             f[12] = asFloat2;
-            f[13] = c2552;
+            f[13] = 0x437f0000u;
             f[14] = c0_012;
-            f[15] = one2;
+            f[15] = 0x3f800000u;
             f[20] = c0_012;
-            f[21] = one2;
+            f[21] = 0x3f800000u;
         }
         call.leave(at, 0x437f0000);
     }
@@ -10654,9 +10648,8 @@ afterRadarRearLarge:
         }
         call.leave(at, 0x3e800000); // 0.25f
         {
-            const uint32_t c0_25 = 0x3e800000u;
             const uint32_t c0_4 = call.read<uint32_t>(0x4f816c); // 0.4f
-            const uint32_t sum = bozo::fadd(ctx, radarOffsetY, c0_25);
+            const uint32_t sum = bozo::fadd(ctx, radarOffsetY, 0x3e800000u);
             as<HudUpdateHUDPositionFrame>(call.sp())->offsetX = f[1];
             const uint32_t difference2 = bozo::fsub(ctx, radarOffsetZ, c0_4);
             as<HudUpdateHUDPositionFrame>(call.sp())->offsetY = sum;
@@ -10664,7 +10657,7 @@ afterRadarRearLarge:
             f[0] = difference2;
             f[2] = sum;
             f[3] = c0_4;
-            f[4] = c0_25;
+            f[4] = 0x3e800000u;
         }
         goto placeRadar;
     }
@@ -10734,8 +10727,7 @@ afterRadarScreen:
     {
         {
             {
-                const uint32_t half = 0x3f000000u;
-                const uint32_t sum2 = bozo::fadd(ctx, f[1], half);
+                const uint32_t sum2 = bozo::fadd(ctx, f[1], 0x3f000000u);
                 asInt = bozo::ps2f::toInt(sum2);
                 f[0] = sum2;
             }
@@ -10750,8 +10742,7 @@ afterRadarScreen:
     roundXDown:
         {
             {
-                const uint32_t half2 = 0x3f000000u;
-                const uint32_t difference3 = bozo::fsub(ctx, f[1], half2);
+                const uint32_t difference3 = bozo::fsub(ctx, f[1], 0x3f000000u);
                 asInt2 = bozo::ps2f::toInt(difference3);
                 f[0] = difference3;
             }
@@ -13828,16 +13819,15 @@ blipClip:
     f[1] = bozo::ps2f::fromInt(f[1]);
     call.leave(at, 0x3f000000); // 0.5f
     {
-        const uint32_t half = 0x3f000000u;
         const uint32_t centerX3 = as<HudBuildRadarStuffFrame>(call.sp())->centerX;
         asFloat = bozo::ps2f::fromInt(centerX3);
-        const uint32_t product = bozo::fmul(ctx, f[1], half);
+        const uint32_t product = bozo::fmul(ctx, f[1], 0x3f000000u);
         const uint32_t difference = bozo::fsub(ctx, asFloat, product);
         bozo::fcompare(ctx, bozo::ps2f::lt(f[7], difference));
         f[0] = difference;
         f[1] = product;
         f[2] = asFloat;
-        f[5] = half;
+        f[5] = 0x3f000000u;
     }
     if (bozo::fcond(ctx))
     {
@@ -14398,16 +14388,15 @@ barClip:
     f[1] = bozo::ps2f::fromInt(f[1]);
     call.leave(at, 0x3f000000); // 0.5f
     {
-        const uint32_t half2 = 0x3f000000u;
         const uint32_t centerX4 = as<HudBuildRadarStuffFrame>(call.sp())->centerX;
         asFloat4 = bozo::ps2f::fromInt(centerX4);
-        const uint32_t product5 = bozo::fmul(ctx, f[1], half2);
+        const uint32_t product5 = bozo::fmul(ctx, f[1], 0x3f000000u);
         const uint32_t difference6 = bozo::fsub(ctx, asFloat4, product5);
         bozo::fcompare(ctx, bozo::ps2f::lt(f[7], difference6));
         f[0] = difference6;
         f[1] = product5;
         f[2] = asFloat4;
-        f[5] = half2;
+        f[5] = 0x3f000000u;
     }
     if (bozo::fcond(ctx))
     {

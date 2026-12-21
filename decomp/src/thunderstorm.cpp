@@ -310,11 +310,10 @@ afterTimerGetFieldsLastFrame:
         lightningStart_805 = element<&GameBss::lightningStart_805>(call.reg(s1) + 0x8);
         call.leave(at, 0x42c80000); // 100.0f
         {
-            const uint32_t c100 = 0x42c80000u;
-            const uint32_t sum = bozo::fadd(ctx, lightningStart_805, c100);
+            const uint32_t sum = bozo::fadd(ctx, lightningStart_805, 0x42c80000u);
             element<&GameBss::lightningStart_805>(call.reg(s1) + 0x8) = sum;
             f[0] = sum;
-            f[1] = c100;
+            f[1] = 0x42c80000u;
         }
         if (call.callGuest(8, kRand21d228, kAfterRandDelay)) return;
     afterRandDelay:
@@ -652,14 +651,13 @@ cosine:
 afterCosf:
     call.leave(at, 0x42700000); // 60.0f
     {
-        const uint32_t c60 = 0x42700000u;
         const uint32_t cloudPosDeath2 = element<&GameData::cloudPosDeath2>(call.reg(s0) + 0x8);
-        const uint32_t product2 = bozo::fmul(ctx, f[0], c60);
+        const uint32_t product2 = bozo::fmul(ctx, f[0], 0x42700000u);
         const uint32_t difference2 = bozo::fsub(ctx, cloudPosDeath2, product2);
         element<&GameData::smoothCloudPos>(call.reg(s1) + 0x8) = difference2;
         f[0] = product2;
         f[1] = difference2;
-        f[2] = c60;
+        f[2] = 0x42700000u;
     }
 done:
     call.leave64(ra, as<ThunderstormUpdateFrame>(call.sp())->savedRa);

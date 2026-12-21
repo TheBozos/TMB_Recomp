@@ -504,10 +504,9 @@ TMB_ROUTINE(0x1ed0d8, "initBlock__9RigidBodyffff", calls, none)
         f[12] = bozo::fmul(ctx, f[13], f[13]);
         call.leave(at, 0x41400000u); // 12.0
         {
-            const uint32_t c12 = 0x41400000u;
             const uint32_t f20Value = f[15];
             const uint32_t product = bozo::fmul(ctx, f[14], f[14]);
-            const uint32_t quotient = bozo::fdiv(ctx, f20Value, c12);
+            const uint32_t quotient = bozo::fdiv(ctx, f20Value, 0x41400000u);
             f[1] = quotient;
             f[14] = product;
             f[20] = f20Value;

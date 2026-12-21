@@ -1608,8 +1608,7 @@ TMB_ROUTINE(0x1ea658, "pktLinkAlphaObj__FP9Vu1DmaPktP6QwDataf", leaf, none)
     scale:
         {
             {
-                const uint32_t c0_125 = 0x3e000000u;
-                const uint32_t product = bozo::fmul(ctx, f[12], c0_125);
+                const uint32_t product = bozo::fmul(ctx, f[12], 0x3e000000u);
                 asInt = bozo::ps2f::toInt(product);
                 f[0] = product;
                 f[1] = asInt;

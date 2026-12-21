@@ -1770,17 +1770,15 @@ measured:
         const uint32_t vehicle = as<FodderDriver>(fodderDriverSaved)->vehicle;
         {
              // type: vehicle Vehicle
-            const uint32_t c10 = 0x41200000u;
             const uint32_t speed = as<Vehicle>(vehicle)->speed;
-            const uint32_t c42 = 0x42280000u;
-            const uint32_t sum = bozo::fadd(ctx, f[0], c10);
+            const uint32_t sum = bozo::fadd(ctx, f[0], 0x41200000u);
             laneLength = as<FodderDriver>(fodderDriverSaved)->laneLength;
-            const uint32_t product = bozo::fmul(ctx, speed, c42);
+            const uint32_t product = bozo::fmul(ctx, speed, 0x42280000u);
             const uint32_t sum2 = bozo::fadd(ctx, sum, product);
             f[0] = sum;
             f[1] = product;
-            f[2] = c10;
-            f[3] = c42;
+            f[2] = 0x41200000u;
+            f[3] = 0x42280000u;
             f[4] = laneLength;
             f[21] = sum2;
         }
@@ -2027,11 +2025,10 @@ segmentEnd:
             topSpeed2 = as<Vehicle>(call.reg(a0))->topSpeed;
             call.leave(at, 0x3f000000); // 0.5f
             {
-                const uint32_t half = 0x3f000000u;
-                const uint32_t product6 = bozo::fmul(ctx, topSpeed2, half);
+                const uint32_t product6 = bozo::fmul(ctx, topSpeed2, 0x3f000000u);
                 bozo::fcompare(ctx, bozo::ps2f::lt(f[3], product6));
                 f[0] = product6;
-                f[1] = half;
+                f[1] = 0x3f000000u;
             }
             call.leave(v0, 1);
             if (!bozo::fcond(ctx))
@@ -2077,11 +2074,10 @@ segmentEnd:
         topSpeed3 = as<Vehicle>(call.reg(a0))->topSpeed;
         call.leave(at, 0x3e800000); // 0.25f
         {
-            const uint32_t c0_25 = 0x3e800000u;
-            const uint32_t product7 = bozo::fmul(ctx, topSpeed3, c0_25);
+            const uint32_t product7 = bozo::fmul(ctx, topSpeed3, 0x3e800000u);
             bozo::fcompare(ctx, bozo::ps2f::lt(f[3], product7));
             f[0] = product7;
-            f[1] = c0_25;
+            f[1] = 0x3e800000u;
         }
         call.leave(v0, 1);
         if (!bozo::fcond(ctx))
@@ -2103,16 +2099,15 @@ gasSide:
 gas:
     call.leave(at, 0x3f800000); // 1.0f
     {
-        const uint32_t one = 0x3f800000u;
         const uint32_t laneDirZ = as<FodderDriver>(fodderDriverSaved)->laneDirZ;
          // type: a0 Vehicle
         const uint32_t topSpeed = as<Vehicle>(call.reg(a0))->topSpeed;
         const uint32_t fodderDriver_s_speedFactor = sdata->FodderDriver_s_speedFactor;
-        const uint32_t difference = bozo::fsub(ctx, one, f[3]);
+        const uint32_t difference = bozo::fsub(ctx, 0x3f800000u, f[3]);
         const uint32_t f2Value = laneDirZ & 0x7FFFFFFFu;
         const uint32_t speed3 = as<Vehicle>(call.reg(a0))->speed;
         const uint32_t product8 = bozo::fmul(ctx, topSpeed, fodderDriver_s_speedFactor);
-        const uint32_t difference2 = bozo::fsub(ctx, one, f2Value);
+        const uint32_t difference2 = bozo::fsub(ctx, 0x3f800000u, f2Value);
         const uint32_t product9 = bozo::fmul(ctx, product8, difference);
         const uint32_t product10 = bozo::fmul(ctx, product9, difference2);
         bozo::fcompare(ctx, bozo::ps2f::lt(product10, speed3));

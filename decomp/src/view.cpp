@@ -1625,13 +1625,13 @@ TMB_ROUTINE(0x1fccb8, "viewUpdate__Fi", calls, none)
             f[2] = c3_14159;
             const uint32_t rotationAt = viewInfo3 + offsetof(HierCsPool, rotation);
             {
-                const uint32_t f1Value = sum14 ^ 0x80000000;
-                as<HierCsPool>(viewInfo3)->pitch = f1Value;
+                const uint32_t pitch = sum14 ^ 0x80000000;
+                as<HierCsPool>(viewInfo3)->pitch = pitch;
                 const uint32_t rearViewRot2 = element<&GameData::rearViewRot>(sym::rearViewRot.address + 0x8);
                 const uint32_t sum = bozo::fadd(ctx, rearViewRot2, c3_14159);
                 as<HierCsPool>(viewInfo3)->yaw = sum;
                 f[0] = sum;
-                f[1] = f1Value;
+                f[1] = pitch;
             }
             call.leave(v0, sym::rearViewRot.address);
             call.leave(a0, matrixRow0At);
@@ -1642,20 +1642,19 @@ TMB_ROUTINE(0x1fccb8, "viewUpdate__Fi", calls, none)
     rearRotated:
         {
             {
-                const uint32_t c4 = 0x40800000u;
-                const uint32_t f0Value = call.read<uint32_t>(0x4e0000u - 0x2f0);
+                const uint32_t positionX11 = call.read<uint32_t>(0x4e0000u - 0x2f0);
                  // rearViewPos;
                  // rearViewPos;
                 viewInfo4 = element<&GameData::viewInfo>(call.reg(s7) + 0x8);
-                as<HierCsPool>(cs)->positionX = f0Value;
+                as<HierCsPool>(cs)->positionX = positionX11;
                 const uint32_t rearViewPos2 = element<&GameData::rearViewPos>(sym::rearViewPos.address + 0x4);
                 as<HierCsPool>(cs)->positionY = rearViewPos2;
                 const uint32_t rearViewPos3 = element<&GameData::rearViewPos>(sym::rearViewPos.address + 0x8);
-                const uint32_t sum2 = bozo::fadd(ctx, rearViewPos3, c4);
+                const uint32_t sum2 = bozo::fadd(ctx, rearViewPos3, 0x40800000u);
                 as<HierCsPool>(cs)->positionZ = sum2;
                 f[0] = sum2;
                 f[1] = rearViewPos2;
-                f[2] = c4;
+                f[2] = 0x40800000u;
             }
             call.leave(at, 0x40800000);
             call.leave(v0, sym::rearViewPos.address);
@@ -2398,16 +2397,13 @@ cleared:
     {
         {
             {
-                const uint32_t zero2 = 0;
-                const uint32_t c4 = 0x40800000u;
-                const uint32_t difference = bozo::fsub(ctx, zero2, f[20]);
-                const uint32_t two = 0x40000000u;
-                as<ViewSetRearViewPosFrame>(call.sp())->offsetZ = two;
-                const uint32_t product = bozo::fmul(ctx, difference, c4);
+                const uint32_t difference = bozo::fsub(ctx, 0u, f[20]);
+                as<ViewSetRearViewPosFrame>(call.sp())->offsetZ = 0x40000000u;
+                const uint32_t product = bozo::fmul(ctx, difference, 0x40800000u);
                 as<ViewSetRearViewPosFrame>(call.sp())->offsetY = product;
-                f[0] = two;
+                f[0] = 0x40000000u;
                 f[1] = product;
-                f[2] = zero2;
+                f[2] = 0u;
                 f[20] = difference;
             }
             call.leave(at, 0x40000000);
@@ -2699,13 +2695,11 @@ bottomPlane:
 halfAngle:
     {
         {
-            const uint32_t c16384 = 0x46800000u;
-            const uint32_t c180 = 0x43340000u;
-            as<ViewSetFovFrame>(call.sp())->screenScale = c16384;
-            const uint32_t product = bozo::fmul(ctx, f[0], c180);
+            as<ViewSetFovFrame>(call.sp())->screenScale = 0x46800000u;
+            const uint32_t product = bozo::fmul(ctx, f[0], 0x43340000u);
             c3_14159 = call.read<uint32_t>(0x4fa878); // 3.14159f
             f[0] = product;
-            f[2] = c180;
+            f[2] = 0x43340000u;
             f[3] = c3_14159;
         }
         const uint32_t width6 = as<ViewportDef>(definition)->width;

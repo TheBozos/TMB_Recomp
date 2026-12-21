@@ -764,16 +764,15 @@ TMB_ROUTINE(0x143588, "TakeHit__7JunkJetP8_fvectorii", calls, none)
              // type: v0 HierCsPool
             const uint32_t crashPointY = as<JunkJet>(junkJetSaved)->crashPointY;
             const uint32_t positionY = as<HierCsPool>(cs5)->positionY;
-            const uint32_t zero2 = 0;
             const uint32_t difference = bozo::fsub(ctx, crashPointY, positionY);
             const uint32_t crashPointX = as<JunkJet>(junkJetSaved)->crashPointX;
             const uint32_t positionX = as<HierCsPool>(cs5)->positionX;
-            bozo::fcompare(ctx, bozo::ps2f::eq(difference, zero2));
+            bozo::fcompare(ctx, bozo::ps2f::eq(difference, 0u));
             const uint32_t difference2 = bozo::fsub(ctx, crashPointX, positionX);
             f[0] = positionX;
             f[1] = crashPointX;
             f[2] = crashPointY;
-            f[3] = zero2;
+            f[3] = 0u;
             f[12] = difference2;
             f[13] = difference;
         }

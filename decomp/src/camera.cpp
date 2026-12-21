@@ -2913,26 +2913,25 @@ afterMathfCopyVector2:
     normalX = as<HdResult>(call.reg(s0))->normalX;
     call.leave(at, 0x41c80000); // 25.0f
     {
-        const uint32_t c25 = 0x41c80000u;
         const uint32_t f1Value2 = std::bit_cast<uint32_t>(as<FVector>(call.reg(s7) + 0x10)->x);
-        const uint32_t product = bozo::fmul(ctx, normalX, c25);
+        const uint32_t product = bozo::fmul(ctx, normalX, 0x41c80000u);
         const uint32_t f2Value = std::bit_cast<uint32_t>(as<FVector>(call.reg(s7) + 0x10)->y);
         const uint32_t f3Value = std::bit_cast<uint32_t>(as<FVector>(call.reg(s7) + 0x10)->z);
         const uint32_t sum3 = bozo::fadd(ctx, f1Value2, product);
         as<FVector>(call.reg(s7) + 0x10)->x = std::bit_cast<float>(static_cast<uint32_t>(sum3));
         const uint32_t normalY = as<HdResult>(call.reg(s0))->normalY;
-        const uint32_t product2 = bozo::fmul(ctx, normalY, c25);
+        const uint32_t product2 = bozo::fmul(ctx, normalY, 0x41c80000u);
         const uint32_t sum4 = bozo::fadd(ctx, f2Value, product2);
         as<FVector>(call.reg(s7) + 0x10)->y = std::bit_cast<float>(static_cast<uint32_t>(sum4));
         const uint32_t normalZ = as<HdResult>(call.reg(s0))->normalZ;
-        const uint32_t product3 = bozo::fmul(ctx, normalZ, c25);
+        const uint32_t product3 = bozo::fmul(ctx, normalZ, 0x41c80000u);
         const uint32_t sum5 = bozo::fadd(ctx, f3Value, product3);
         as<FVector>(call.reg(s7) + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(sum5));
         f[0] = product3;
         f[1] = sum3;
         f[2] = sum4;
         f[3] = sum5;
-        f[4] = c25;
+        f[4] = 0x41c80000u;
     }
     goto viewDone;
 notOrbit:

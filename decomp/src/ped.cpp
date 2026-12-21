@@ -2056,14 +2056,13 @@ fieldsCompared:
     }
     call.leave(at, 0x41c00000); // 24.0f
     {
-        const uint32_t c24 = 0x41c00000u;
         const uint32_t product3 = bozo::fmul(ctx, velocityZ, velocityZ);
         const uint32_t sum = bozo::fadd(ctx, f[0], f[2]);
         const uint32_t sum2 = bozo::fadd(ctx, sum, product3);
-        bozo::fcompare(ctx, bozo::ps2f::lt(c24, sum2));
+        bozo::fcompare(ctx, bozo::ps2f::lt(0x41c00000u, sum2));
         f[0] = sum2;
         f[1] = product3;
-        f[3] = c24;
+        f[3] = 0x41c00000u;
     }
     if (!bozo::fcond(ctx))
     {
@@ -2104,14 +2103,13 @@ spin:
     }
     call.leave(at, 0x42800000); // 64.0f
     {
-        const uint32_t c64 = 0x42800000u;
         const uint32_t product6 = bozo::fmul(ctx, f1Value, f1Value);
         const uint32_t sum3 = bozo::fadd(ctx, f[0], f[2]);
         const uint32_t sum4 = bozo::fadd(ctx, sum3, product6);
-        bozo::fcompare(ctx, bozo::ps2f::lt(c64, sum4));
+        bozo::fcompare(ctx, bozo::ps2f::lt(0x42800000u, sum4));
         f[0] = sum4;
         f[1] = product6;
-        f[3] = c64;
+        f[3] = 0x42800000u;
     }
     call.move(a0, s4);
     if (bozo::fcond(ctx))
@@ -2795,14 +2793,12 @@ accessoryPoint:
         {
             const uint32_t accessoryPointZ = as<CorpseStrategyTakeHitFrame>(call.sp())->accessoryPointZ;
             const uint32_t c0_1 = call.read<uint32_t>(0x4f8d28); // 0.1f
-            const uint32_t c0_75 = 0x3f400000u;
             const uint32_t sum2 = bozo::fadd(ctx, accessoryPointZ, c0_1);
-            const uint32_t c1_5 = 0x3fc00000u;
             as<CorpseStrategyTakeHitFrame>(call.sp())->accessoryPointZ = sum2;
             f[0] = sum2;
             f[1] = c0_1;
-            f[12] = c0_75;
-            f[13] = c1_5;
+            f[12] = 0x3f400000u;
+            f[13] = 0x3fc00000u;
         }
         call.leave(at, 0x3fc00000);
     }

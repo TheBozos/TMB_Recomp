@@ -86,18 +86,17 @@ TMB_ROUTINE(0x111a18, "GetHeading__9FinalBossP8_fvectorT1", calls, none)
         const uint32_t from = call.reg(a1), to = call.reg(a2);
         {
              // type: from FVector
-            const uint32_t zero2 = 0;
             const uint32_t f1Value = call.read<uint32_t>(to);
             const uint32_t f0Value = std::bit_cast<uint32_t>(as<FVector>(from)->y);
             const uint32_t f2Value = call.read<uint32_t>(to + 4);
             const uint32_t difference = bozo::fsub(ctx, f2Value, f0Value);
             const uint32_t f0Value2 = std::bit_cast<uint32_t>(as<FVector>(from)->x);
-            bozo::fcompare(ctx, bozo::ps2f::eq(difference, zero2));
+            bozo::fcompare(ctx, bozo::ps2f::eq(difference, 0u));
             const uint32_t difference2 = bozo::fsub(ctx, f1Value, f0Value2);
             f[0] = f0Value2;
             f[1] = f1Value;
             f[2] = f2Value;
-            f[3] = zero2;
+            f[3] = 0u;
             f[12] = difference2;
             f[13] = difference;
         }
@@ -1055,14 +1054,13 @@ TMB_ROUTINE(0x111c50, "UpdateDeath__9FinalBoss", calls, none)
         {
             const uint32_t turn = call.read<uint32_t>(kTurn);
             const uint32_t difference = bozo::fsub(ctx, positionZ2, drop);
-            const uint32_t zero2 = 0;
             const uint32_t sum = bozo::fadd(ctx, yaw, turn);
             as<HierCsPool>(b)->positionZ = difference;
             as<HierCsPool>(b)->yaw = sum;
             f[0] = sum;
             f[1] = difference;
             f[2] = turn;
-            f[22] = zero2;
+            f[22] = 0u;
         }
         if (call.callGuest(8, kRotMatrixRPH, kTurned))
             return;
@@ -1117,14 +1115,12 @@ TMB_ROUTINE(0x111c50, "UpdateDeath__9FinalBoss", calls, none)
         // type: v0 HierCsPool
         {
             {
-                const uint32_t cminus150 = 0xc3160000;
                 const uint32_t positionX = as<HierCsPool>(call.reg(v0))->positionX;
-                const uint32_t c150 = 0x43160000;
                 const uint32_t sum2 = bozo::fadd(ctx, positionX, f[0]);
                 as<FinalBossUpdateDeathFrame>(call.sp())->fxPosX = sum2;
                 f[1] = sum2;
-                f[12] = cminus150;
-                f[13] = c150;
+                f[12] = 0xc3160000u;
+                f[13] = 0x43160000u;
             }
             call.leave(at, 0x43160000);
         }
@@ -1136,14 +1132,12 @@ TMB_ROUTINE(0x111c50, "UpdateDeath__9FinalBoss", calls, none)
         // type: v0 HierCsPool
         {
             {
-                const uint32_t cminus50 = 0xc2480000;
                 const uint32_t positionY = as<HierCsPool>(call.reg(v0))->positionY;
-                const uint32_t c50 = 0x42480000;
                 const uint32_t sum3 = bozo::fadd(ctx, positionY, f[0]);
                 as<FinalBossUpdateDeathFrame>(call.sp())->fxPosY = sum3;
                 f[1] = sum3;
-                f[12] = cminus50;
-                f[13] = c50;
+                f[12] = 0xc2480000u;
+                f[13] = 0x42480000u;
             }
             call.leave(at, 0x42480000);
         }
@@ -4208,12 +4202,11 @@ afterMathfRotationFromPointToPoint2:
             const uint32_t yaw5 = as<HierCsPool>(hierCsPool12)->yaw;
             const uint32_t c0_0001 = call.read<uint32_t>(0x4f74fc); // 0.0001f
             const uint32_t difference6 = bozo::fsub(ctx, yaw5, facingYaw);
-            const uint32_t zero2 = 0;
             as<FinalBossUpdateBossFrame>(call.sp())->headingError = difference6;
             f[0] = difference6;
             f[1] = facingYaw;
             f[20] = c0_0001;
-            f[21] = zero2;
+            f[21] = 0u;
         }
         call.leave(v0, hierCsPool12);
         call.leave(a0, angle);

@@ -285,7 +285,9 @@ TMB_ROUTINE(0x1b0a08, "UpdateWaterTower__10WaterTower", calls, none)
     as<WaterTower>(call.reg(a0))->falling = call.reg(v0);
 spinZ:
     as<WaterTower>(call.reg(a0))->targetSpinY = f[0];
-    goto afterUpdateFalling;
+    call.leave64(ra, as<WaterTowerUpdateWaterTowerFrame>(call.sp())->savedRa);
+    call.leave(sp, call.sp() + 0x10);
+    return;
 checkLegs03:
     if (call.reg64(a1) != 0)
     {
@@ -304,7 +306,9 @@ checkLegs03:
         as<WaterTower>(call.reg(a0))->targetSpinX = targetSpinX;
         as<WaterTower>(call.reg(a0))->targetSpinY = targetSpinY;
         as<WaterTower>(call.reg(a0))->falling = call.reg(v0);
-        goto afterUpdateFalling;
+        call.leave64(ra, as<WaterTowerUpdateWaterTowerFrame>(call.sp())->savedRa);
+        call.leave(sp, call.sp() + 0x10);
+        return;
     }
 checkLegs12:
     if (call.reg64(v1) != 0)
@@ -322,7 +326,9 @@ checkLegs12:
         as<WaterTower>(call.reg(a0))->targetSpinY = targetSpinY2;
         as<WaterTower>(call.reg(a0))->falling = call.reg(v0);
         as<WaterTower>(call.reg(a0))->targetSpinX = targetSpinY2;
-        goto afterUpdateFalling;
+        call.leave64(ra, as<WaterTowerUpdateWaterTowerFrame>(call.sp())->savedRa);
+        call.leave(sp, call.sp() + 0x10);
+        return;
     }
 checkLegs01:
     if (call.reg64(a1) == 0)
@@ -361,7 +367,9 @@ checkLegs01:
 spinX:
     as<WaterTower>(call.reg(a0))->targetSpinX = f[0];
     as<WaterTower>(call.reg(a0))->falling = call.reg(v0);
-    goto afterUpdateFalling;
+    call.leave64(ra, as<WaterTowerUpdateWaterTowerFrame>(call.sp())->savedRa);
+    call.leave(sp, call.sp() + 0x10);
+    return;
 falling:
      if (call.callGuest(8, kUpdateFalling, kAfterUpdateFalling)) return;
 afterUpdateFalling:

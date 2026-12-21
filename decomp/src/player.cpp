@@ -1329,9 +1329,8 @@ brakeTapped:
             {
                 const uint32_t f1Value = call.reg(v0);
                 const uint32_t asFloat = bozo::ps2f::fromInt(f1Value);
-                const uint32_t zero2 = 0;
-                bozo::fcompare(ctx, bozo::ps2f::lt(zero2, asFloat));
-                f[0] = zero2;
+                bozo::fcompare(ctx, bozo::ps2f::lt(0u, asFloat));
+                f[0] = 0u;
                 f[1] = asFloat;
             }
             call.leave(v1, 1);

@@ -287,6 +287,7 @@ TMB_ROUTINE(0x18cfa0, "changeFodder__15TrafficDirectorP7Vehiclei", calls, none)
 {
     using namespace drr_r;
     constexpr uint32_t kChangeFodder = 0x18d550, kChanged = 0x18cfd8;
+    uint32_t count2Saved = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t vehicleSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t trafficDirectorSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -308,6 +309,7 @@ TMB_ROUTINE(0x18cfa0, "changeFodder__15TrafficDirectorP7Vehiclei", calls, none)
                 trafficDirectorSaved = static_cast<uint32_t>(s3Value);
                 call.leave(a2, count2);
                 call.leave(s0, count2);
+                count2Saved = call.reg(s0);
                 call.leave64(s1, s1Value);
                 call.leave64(s2, s2Value);
                 call.leave64(s3, s3Value);
@@ -319,8 +321,8 @@ TMB_ROUTINE(0x18cfa0, "changeFodder__15TrafficDirectorP7Vehiclei", calls, none)
     else if (call.from != kChanged)
         return;
     call.leave(a1, drr_kVehicleSize);
-    call.leave(a2, call.reg(s1) - call.reg(s0));
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), drr_kVehicleSize));
+    call.leave(a2, call.reg(s1) - count2Saved);
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, count2Saved, drr_kVehicleSize));
     call.leave(a0, trafficDirectorSaved + 0x230);
     call.leave(a1, call.reg(v0) + vehicleSaved);
     call.close64(0x50, {{ra, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
@@ -3032,8 +3034,7 @@ clockReset:
 tick:
     call.leave(at, 0x3f800000); // 1.0f
     {
-        const uint32_t one = 0x3f800000u;
-        const uint32_t sum = bozo::fadd(ctx, f[1], one);
+        const uint32_t sum = bozo::fadd(ctx, f[1], 0x3f800000u);
         as<HighwayDirector>(self)->carSpawns[0].spawnClock = sum;
         f[0] = sum;
     }

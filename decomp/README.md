@@ -390,6 +390,7 @@ body of a `for` without braces): v65's first run missed that in `uiFlashButtonLe
 | tails, argnames | 193 gotos to a one- or two-statement exit as that exit and `return;` (52 labels gone); 1,300 generic locals named after the parameter they are passed as (from the callee's prototype comment) | v71 |
 | flocals, fdead, forward (floats) | float registers: 1,727 runs as 8,901 named locals with their last values written back, 3,617 later reads carried, 661 dead float writes (first run: a compound `f[1] &=` read as a read; a lambda's `};` scanned past) | v72 |
 | capture (floats) | 5,280 float values read again named (field loaded, field stored to, or the op: `speedCap = bozo::fmul(...); f[1] = speedCap;`), 6,055 reads carried, 1,737 dead float writes | v73 |
+| all of them again | converged: 17 saved, 23 renames, 454 constants propagated, 28 tails | v74 |
 
 ## Done
 

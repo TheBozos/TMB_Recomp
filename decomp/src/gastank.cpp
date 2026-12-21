@@ -560,15 +560,12 @@ TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
                 workZ = as<GasTankUpdateGasTankFrame>(call.sp())->workZ;
                 const uint64_t s2Value3 = call.reg64(s2);
                 {
-                    const uint32_t c56 = 0x42600000u;
-                    const uint32_t c5 = 0x40a00000u;
-                    const uint32_t difference2 = bozo::fsub(ctx, workZ, c56);
-                    const uint32_t zero2 = 0;
+                    const uint32_t difference2 = bozo::fsub(ctx, workZ, 0x42600000u);
                     as<GasTankUpdateGasTankFrame>(call.sp())->workZ = difference2;
                     f[0] = difference2;
-                    f[1] = c56;
-                    f[12] = c5;
-                    f[13] = zero2;
+                    f[1] = 0x42600000u;
+                    f[12] = 0x40a00000u;
+                    f[13] = 0u;
                 }
                 call.leave(at, 0x40a00000);
                 call.leave64(a0, s2Value3);

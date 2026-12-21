@@ -479,7 +479,11 @@ TMB_ROUTINE(0x18b800, "tireGetPivotPointTire__7Vehicle", leaf, none)
     call.leave64(v0, rolledOver);
     call.leave(a1, as<Vehicle>(vehicle)->pivotTire);
     if (rolledOver == 0)
-        goto noPivot;
+    {
+        call.leave(a1, 0xffffffff);
+        as<Vehicle>(call.reg(a0))->pivotTire = 0xffffffffu;
+        return;
+    }
     angularStepWord = as<Vehicle>(vehicle)->angularStepWord;
     f[3] = angularStepWord;
     angularStepWord4 = as<Vehicle>(vehicle)->angularStepWord4;
@@ -638,7 +642,6 @@ yNegativeTire3:
         call.leave64(a1, 2ull);
     as<Vehicle>(call.reg(a0))->pivotTire = call.reg(a1);
     return;
-noPivot:
     call.leave(a1, 0xffffffff);
     as<Vehicle>(call.reg(a0))->pivotTire = 0xffffffffu;
     return;
@@ -1764,23 +1767,21 @@ secondDiagonal:
     }
     call.leave(at, 0x3f000000); // 0.5f
     {
-        const uint32_t half = 0x3f000000u;
         const uint32_t sum6 = bozo::fadd(ctx, orientationRightWord8, diagonalZ);
-        const uint32_t product = bozo::fmul(ctx, f[1], half);
-        const uint32_t product2 = bozo::fmul(ctx, f[2], half);
-        const uint32_t product3 = bozo::fmul(ctx, sum6, half);
+        const uint32_t product = bozo::fmul(ctx, f[1], 0x3f000000u);
+        const uint32_t product2 = bozo::fmul(ctx, f[2], 0x3f000000u);
+        const uint32_t product3 = bozo::fmul(ctx, sum6, 0x3f000000u);
         as<Vehicle>(call.reg(s3) - 0xd0)->orientationRightWord = product;
         as<Vehicle>(call.reg(s3) - 0xd0)->orientationRightWord4 = product2;
         as<Vehicle>(call.reg(s3) - 0xd0)->orientationRightWord8 = product3;
-        const uint32_t zero2 = 0;
         const uint32_t grip = as<Vehicle>(vehicleSaved)->grip;
-        bozo::fcompare(ctx, bozo::ps2f::eq(grip, zero2));
+        bozo::fcompare(ctx, bozo::ps2f::eq(grip, 0u));
         f[0] = grip;
         f[1] = product;
         f[2] = product2;
         f[3] = sum6;
         f[12] = product3;
-        f[13] = zero2;
+        f[13] = 0u;
     }
     call.move(a0, s3);
     if (bozo::fcond(ctx))
@@ -1932,15 +1933,14 @@ sideSecond:
             const uint32_t orientationForwardWord8 = as<Vehicle>(call.reg(s4) - 0xe0)->orientationForwardWord8;
             const uint32_t sum7 = bozo::fadd(ctx, orientationForwardWord, diagonalX3);
             const uint32_t sum8 = bozo::fadd(ctx, orientationForwardWord4, diagonalY2);
-            const uint32_t half2 = 0x3f000000u;
             const uint32_t sum9 = bozo::fadd(ctx, orientationForwardWord8, diagonalZ2);
-            const uint32_t product4 = bozo::fmul(ctx, sum7, half2);
-            const uint32_t product5 = bozo::fmul(ctx, sum8, half2);
-            const uint32_t product6 = bozo::fmul(ctx, sum9, half2);
+            const uint32_t product4 = bozo::fmul(ctx, sum7, 0x3f000000u);
+            const uint32_t product5 = bozo::fmul(ctx, sum8, 0x3f000000u);
+            const uint32_t product6 = bozo::fmul(ctx, sum9, 0x3f000000u);
             as<Vehicle>(call.reg(s4) - 0xe0)->orientationForwardWord = product4;
             as<Vehicle>(call.reg(s4) - 0xe0)->orientationForwardWord4 = product5;
             as<Vehicle>(call.reg(s4) - 0xe0)->orientationForwardWord8 = product6;
-            f[0] = half2;
+            f[0] = 0x3f000000u;
             f[1] = product6;
             f[2] = product5;
             f[3] = product4;
@@ -2127,12 +2127,10 @@ checkPlayer:
         f[0] = orientationRightWord82;
         call.leave(at, 0xc3340000); // -180.0f
         {
-            const uint32_t cminus180 = 0xc3340000u;
-            const uint32_t zero3 = 0;
-            const uint32_t product7 = bozo::fmul(ctx, orientationRightWord82, cminus180);
-            bozo::fcompare(ctx, bozo::ps2f::lt(product7, zero3));
+            const uint32_t product7 = bozo::fmul(ctx, orientationRightWord82, 0xc3340000u);
+            bozo::fcompare(ctx, bozo::ps2f::lt(product7, 0u));
             f[1] = product7;
-            f[2] = zero3;
+            f[2] = 0u;
         }
         if (!bozo::fcond(ctx))
         {
@@ -2630,11 +2628,10 @@ L189e88:
         positionWord8 = as<Vehicle>(vehicleSaved)->positionWord8;
         call.leave(at, 0x41700000); // 15.0f
         {
-            const uint32_t c15 = 0x41700000u;
-            const uint32_t sum2 = bozo::fadd(ctx, positionWord8, c15);
+            const uint32_t sum2 = bozo::fadd(ctx, positionWord8, 0x41700000u);
             as<Vehicle>(vehicleSaved)->positionWord8 = sum2;
             f[0] = sum2;
-            f[1] = c15;
+            f[1] = 0x41700000u;
         }
         goto changeNoted;
     }
@@ -3015,11 +3012,10 @@ L18a254:
         positionZ7 = as<TireDat>(call.reg(s0))->positionZ;
         call.leave(at, 0x41200000); // 10.0f
         {
-            const uint32_t c10 = 0x41200000u;
-            const uint32_t difference4 = bozo::fsub(ctx, positionZ7, c10);
+            const uint32_t difference4 = bozo::fsub(ctx, positionZ7, 0x41200000u);
             as<TireDat>(call.reg(s0))->groundZ = difference4;
             f[0] = difference4;
-            f[1] = c10;
+            f[1] = 0x41200000u;
         }
     }
 L18a2dc:
@@ -3487,10 +3483,9 @@ L18a724:
         f[4] = speedRatio6;
         call.leave(at, 0x3f000000); // 0.5f
         {
-            const uint32_t half = 0x3f000000u;
             const uint32_t fallTime3 = as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].fallTime;
             const uint32_t product16 = bozo::fmul(ctx, asFloat10, f[5]);
-            const uint32_t product17 = bozo::fmul(ctx, asFloat10, half);
+            const uint32_t product17 = bozo::fmul(ctx, asFloat10, 0x3f000000u);
             const uint32_t product18 = bozo::fmul(ctx, product16, speedRatio6);
             const uint32_t difference7 = bozo::fsub(ctx, product17, product18);
             const uint32_t sum20 = bozo::fadd(ctx, fallTime3, difference7);
@@ -3498,7 +3493,7 @@ L18a724:
             f[0] = product18;
             f[1] = difference7;
             f[2] = sum20;
-            f[3] = half;
+            f[3] = 0x3f000000u;
         }
         goto L18a780;
     }
@@ -3698,16 +3693,15 @@ flatTire:
             const uint32_t asFloat6 = bozo::ps2f::fromInt(f0Value5);
             const uint32_t f1Value = v0Value36;
             const uint32_t asFloat7 = bozo::ps2f::fromInt(f1Value);
-            const uint32_t c0_25 = 0x3e800000u;
             const uint32_t product19 = bozo::fmul(ctx, f[4], asFloat6);
             const uint32_t product20 = bozo::fmul(ctx, f[3], asFloat7);
-            const uint32_t product21 = bozo::fmul(ctx, product19, c0_25);
-            const uint32_t product22 = bozo::fmul(ctx, product20, c0_25);
+            const uint32_t product21 = bozo::fmul(ctx, product19, 0x3e800000u);
+            const uint32_t product22 = bozo::fmul(ctx, product20, 0x3e800000u);
             const uint32_t sum21 = bozo::fadd(ctx, product21, product22);
             as<Vehicle>(vehicleSaved)->driveAnglesWord = sum21;
             f[0] = sum21;
             f[1] = product22;
-            f[2] = c0_25;
+            f[2] = 0x3e800000u;
         }
         call.leave(at, 0x3e800000);
         call.leave(v0, v0Value36);

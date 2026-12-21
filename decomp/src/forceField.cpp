@@ -180,14 +180,13 @@ TMB_ROUTINE(0x12d038, "forceFieldTakeHit__FP8_fvector", calls, none)
     afterDotOO:
         call.leave(at, 0x3f800000); // 1.0f
         {
-            const uint32_t one = 0x3f800000u;
             const uint32_t product = bozo::fmul(ctx, f[20], f[20]);
-            const uint32_t difference = bozo::fsub(ctx, f[0], one);
+            const uint32_t difference = bozo::fsub(ctx, f[0], 0x3f800000u);
             const uint32_t difference2 = bozo::fsub(ctx, product, difference);
             const uint32_t root = bozo::fsqrt(ctx, difference2);
             bozo::fcompare(ctx, bozo::ps2f::eq(root, root));
             f[0] = root;
-            f[1] = one;
+            f[1] = 0x3f800000u;
             f[12] = difference2;
             f[20] = product;
         }

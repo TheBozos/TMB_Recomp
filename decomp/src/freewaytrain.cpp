@@ -1068,18 +1068,16 @@ afterMathfRandf1:
             f[21] = c0_1;
             const uint32_t v0Value4 = v1Value + sym::g_zVel.address;
             {
-                const uint32_t one = 0x3f800000u;
                 const uint32_t g_zVel2 = element<&GameData::g_zVel>(v0Value4);
                 const uint32_t f12Value = c0_1;
-                const uint32_t zero2 = 0;
                 const uint32_t sum3 = bozo::fadd(ctx, velocityZ4, g_zVel2);
                 as<FreewayTrainCar>(freewayTrainCarSaved)->velocityZ = sum3;
                 f[0] = sum3;
                 f[1] = g_zVel2;
                 f[12] = f12Value;
-                f[13] = one;
-                f[20] = one;
-                f[22] = zero2;
+                f[13] = 0x3f800000u;
+                f[20] = 0x3f800000u;
+                f[22] = 0u;
             }
             call.leave(at, 0x3f800000);
             call.leave(v0, v0Value4);

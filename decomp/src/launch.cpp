@@ -1357,18 +1357,17 @@ TMB_ROUTINE(0x150538, "UpdateSweetTooth__8LauncherP7Vehicle", calls, none)
              // Heading to the target car.
             const uint32_t positionWord4 = as<Vehicle>(self)->positionWord4;
             const uint32_t positionWord42 = as<Vehicle>(car)->positionWord4;
-            const uint32_t zero2 = 0;
             const uint32_t difference = bozo::fsub(ctx, positionWord42, positionWord4);
             const uint32_t positionWord = as<Vehicle>(car)->positionWord;
             const uint32_t positionWord2 = as<Vehicle>(self)->positionWord;
-            bozo::fcompare(ctx, bozo::ps2f::eq(difference, zero2));
+            bozo::fcompare(ctx, bozo::ps2f::eq(difference, 0u));
             const uint32_t difference2 = bozo::fsub(ctx, positionWord, positionWord2);
             f[0] = positionWord2;
             f[1] = positionWord42;
             f[2] = positionWord;
             f[12] = difference2;
             f[13] = difference;
-            f[20] = zero2;
+            f[20] = 0u;
         }
         if (bozo::fcond(ctx))
             f[13] = lit(kCarMinDz);
@@ -1394,18 +1393,17 @@ TMB_ROUTINE(0x150538, "UpdateSweetTooth__8LauncherP7Vehicle", calls, none)
              // Heading to the locked point.
             const uint32_t positionWord43 = as<Vehicle>(self)->positionWord4;
             const uint32_t f1Value = std::bit_cast<uint32_t>(as<FVector>(locked)->y);
-            const uint32_t zero3 = 0;
             const uint32_t difference3 = bozo::fsub(ctx, f1Value, positionWord43);
             const uint32_t f2Value = std::bit_cast<uint32_t>(as<FVector>(locked)->x);
             const uint32_t positionWord3 = as<Vehicle>(self)->positionWord;
-            bozo::fcompare(ctx, bozo::ps2f::eq(difference3, zero3));
+            bozo::fcompare(ctx, bozo::ps2f::eq(difference3, 0u));
             const uint32_t difference4 = bozo::fsub(ctx, f2Value, positionWord3);
             f[0] = positionWord3;
             f[1] = f1Value;
             f[2] = f2Value;
             f[12] = difference4;
             f[13] = difference3;
-            f[20] = zero3;
+            f[20] = 0u;
         }
         if (bozo::fcond(ctx))
             f[13] = lit(kPointMinDz);
@@ -3285,11 +3283,10 @@ notMate:
         c3_141592 = call.read<uint32_t>(0x4f8b04); // 3.14159f
         call.leave(at, 0x43340000); // 180.0f
         {
-            const uint32_t c180 = 0x43340000u;
             const uint32_t product = bozo::fmul(ctx, f[25], c3_141592);
             const uint32_t heading = as<LauncherGetLockOnFrame>(call.sp())->heading;
             const uint32_t f2Value = heading & 0x7FFFFFFFu;
-            const uint32_t quotient = bozo::fdiv(ctx, product, c180);
+            const uint32_t quotient = bozo::fdiv(ctx, product, 0x43340000u);
             bozo::fcompare(ctx, bozo::ps2f::lt(f2Value, quotient));
             pitch3 = as<LauncherGetLockOnFrame>(call.sp())->pitch;
             f[0] = pitch3;
@@ -3468,16 +3465,15 @@ pointPitchBound:
     c3_141593 = call.read<uint32_t>(0x4f8b10); // 3.14159f
     call.leave(at, 0x43340000); // 180.0f
     {
-        const uint32_t c1802 = 0x43340000u;
         const uint32_t product2 = bozo::fmul(ctx, f[25], c3_141593);
         const uint32_t heading2 = as<LauncherGetLockOnFrame>(call.sp())->heading;
         const uint32_t f0Value = heading2 & 0x7FFFFFFFu;
-        const uint32_t quotient2 = bozo::fdiv(ctx, product2, c1802);
+        const uint32_t quotient2 = bozo::fdiv(ctx, product2, 0x43340000u);
         bozo::fcompare(ctx, bozo::ps2f::lt(f0Value, quotient2));
         pitch5 = as<LauncherGetLockOnFrame>(call.sp())->pitch;
         f[0] = pitch5;
         f[1] = quotient2;
-        f[2] = c1802;
+        f[2] = 0x43340000u;
     }
     if (bozo::fcond(ctx))
     {
@@ -10535,13 +10531,12 @@ reticleGround:
     {
         {
             const uint32_t f1Value = call.read<uint32_t>(self + 0x238);
-            const uint32_t one = 0x3f800000u;
             const uint32_t difference = bozo::fsub(ctx, f1Value, f[0]);
             weaponReticle = as<Launcher>(self)->weaponReticle;
-            const uint32_t sum = bozo::fadd(ctx, difference, one);
+            const uint32_t sum = bozo::fadd(ctx, difference, 0x3f800000u);
             call.write<uint32_t>(self + 0x238, sum);
             f[1] = sum;
-            f[2] = one;
+            f[2] = 0x3f800000u;
         }
         call.leave(at, 0x3f800000);
         call.leave(a0, weaponReticle);
@@ -23424,13 +23419,12 @@ derbyIdle:
         const uint32_t s0Value11 = vehicle12Saved + 0x1d0;
         {
             const uint32_t c0_10472 = call.read<uint32_t>(0x4f8b94); // 0.10472f
-            const uint32_t c50 = 0x42480000u;
             const uint32_t sum7 = bozo::fadd(ctx, f[0], c0_10472);
             as<Launcher>(launcherSaved)->derbyIdleArcAngle = sum7;
             f[0] = sum7;
             f[1] = c0_10472;
             f[12] = sum7;
-            f[20] = c50;
+            f[20] = 0x42480000u;
         }
         call.leave(at, 0x42480000);
         call.leave(s0, s0Value11);
@@ -23620,11 +23614,10 @@ semiReverse:
 semiSlowSpin:
     call.leave(at, 0x3e800000); // 0.25f
     {
-        const uint32_t c0_25 = 0x3e800000u;
-        const uint32_t product = bozo::fmul(ctx, f[0], c0_25);
+        const uint32_t product = bozo::fmul(ctx, f[0], 0x3e800000u);
         as<Vehicle>(vehicle12Saved)->speed = product;
         f[0] = product;
-        f[1] = c0_25;
+        f[1] = 0x3e800000u;
     }
     goto semiSpin;
 semiMoving:

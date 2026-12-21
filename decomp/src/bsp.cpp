@@ -356,9 +356,8 @@ backSide:
 sameSide:
     {
         const uint32_t product = bozo::fmul(ctx, f[3], f[2]);
-        const uint32_t zero2 = 0;
-        bozo::fcompare(ctx, bozo::ps2f::le(zero2, product));
-        f[0] = zero2;
+        bozo::fcompare(ctx, bozo::ps2f::le(0u, product));
+        f[0] = 0u;
         f[1] = product;
     }
     if (!bozo::fcond(ctx))

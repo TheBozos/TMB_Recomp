@@ -5677,13 +5677,12 @@ sameGroup:
     f[3] = asFloat;
     call.leave(at, 0x42c80000); // 100.0f
     {
-        const uint32_t c100 = 0x42c80000u;
         const uint32_t aiHealthRatio = fieldAt<&TheGame::aiHealthRatio>(call.reg(s4) + 0x3d80);
         const uint32_t product = bozo::fmul(ctx, f[0], asFloat);
-        const uint32_t quotient = bozo::fdiv(ctx, product, c100);
+        const uint32_t quotient = bozo::fdiv(ctx, product, 0x42c80000u);
         bozo::fcompare(ctx, bozo::ps2f::lt(aiHealthRatio, quotient));
         f[0] = quotient;
-        f[1] = c100;
+        f[1] = 0x42c80000u;
         f[2] = aiHealthRatio;
     }
     call.move(a0, s5);
@@ -7926,11 +7925,10 @@ chosen:
         targetDistance4 = as<AiRecord>(call.reg(v0))->targetDistance;
         call.leave(at, 0x40400000); // 3.0f
         {
-            const uint32_t c3 = 0x40400000u;
-            const uint32_t product2 = bozo::fmul(ctx, targetDistance4, c3);
+            const uint32_t product2 = bozo::fmul(ctx, targetDistance4, 0x40400000u);
             bozo::fcompare(ctx, bozo::ps2f::lt(f[3], product2));
             f[0] = product2;
-            f[1] = c3;
+            f[1] = 0x40400000u;
         }
         call.leave(v0, 0x1b0000);
         if (!bozo::fcond(ctx))
@@ -8053,11 +8051,10 @@ decided:
             f[2] = asFloat2;
             call.leave(at, 0x3f000000); // 0.5f
             {
-                const uint32_t half = 0x3f000000u;
-                const uint32_t product3 = bozo::fmul(ctx, cruisePointTime2, half);
+                const uint32_t product3 = bozo::fmul(ctx, cruisePointTime2, 0x3f000000u);
                 bozo::fcompare(ctx, bozo::ps2f::lt(product3, asFloat2));
                 f[0] = product3;
-                f[1] = half;
+                f[1] = 0x3f000000u;
             }
             call.leave(a1, 3);
             if (!bozo::fcond(ctx))

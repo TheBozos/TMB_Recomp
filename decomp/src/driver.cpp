@@ -1846,12 +1846,11 @@ L_128604:
     topSpeed2 = as<Vehicle>(call.reg(a1))->topSpeed;
     call.leave(at, 0x3f000000); // 0.5f
     {
-        const uint32_t half = 0x3f000000u;
-        const uint32_t product = bozo::fmul(ctx, topSpeed2, half);
+        const uint32_t product = bozo::fmul(ctx, topSpeed2, 0x3f000000u);
         as<Driver>(self)->desiredSpeed = product;
         as<Driver>(self)->speedLimit = product;
         f[0] = product;
-        f[1] = half;
+        f[1] = 0x3f000000u;
     }
 L_128620:
     call.leave(v0, 0x64);
@@ -2166,16 +2165,15 @@ loop2:
          // type: a0 AttractPoint
         const uint32_t y = as<AttractPoint>(attractPointSaved)->y;
         const uint32_t y2 = as<AttractPoint>(call.reg(a0))->y;
-        const uint32_t zero2 = 0;
         const uint32_t difference = bozo::fsub(ctx, y2, y);
         const uint32_t x = as<AttractPoint>(call.reg(a0))->x;
         const uint32_t x2 = as<AttractPoint>(attractPointSaved)->x;
-        bozo::fcompare(ctx, bozo::ps2f::eq(difference, zero2));
+        bozo::fcompare(ctx, bozo::ps2f::eq(difference, 0u));
         const uint32_t difference2 = bozo::fsub(ctx, x, x2);
         f[0] = x2;
         f[1] = x;
         f[2] = y2;
-        f[3] = zero2;
+        f[3] = 0u;
         f[12] = difference2;
         f[13] = difference;
     }
@@ -2874,13 +2872,12 @@ L_1263a4:
     // type: s1 AttractPoint
     call.leave(at, 0x41000000); // 8.0f
     {
-        const uint32_t c8 = 0x41000000u;
         const uint32_t f0Value = call.reg(v0);
         const uint32_t asFloat = bozo::ps2f::fromInt(f0Value);
-        const uint32_t product = bozo::fmul(ctx, asFloat, c8);
+        const uint32_t product = bozo::fmul(ctx, asFloat, 0x41000000u);
         as<Driver>(self)->roadWidth = product;
         f[0] = product;
-        f[1] = c8;
+        f[1] = 0x41000000u;
     }
 L_1263c0:
     // type: s1 AttractPoint
@@ -2911,9 +2908,8 @@ afterDriverUpdatePointInfo:
     {
         {
             const uint32_t distToTarget = as<Driver>(self)->distToTarget;
-            const uint32_t one = 0x3f800000u;
             as<Driver>(self)->aimPos = call.reg(s1);
-            const uint32_t sum = bozo::fadd(ctx, distToTarget, one);
+            const uint32_t sum = bozo::fadd(ctx, distToTarget, 0x3f800000u);
             as<Driver>(self)->pointJump = 0;
             as<Driver>(self)->pointType3 = 0;
             as<Driver>(self)->pointType4 = 0;
@@ -2921,7 +2917,7 @@ afterDriverUpdatePointInfo:
             kind = as<AttractPoint>(call.reg(s1))->kind;
             v0Value3 = static_cast<int64_t>(wide(kind)) < 2;
             f[0] = sum;
-            f[1] = one;
+            f[1] = 0x3f800000u;
         }
         call.leave(at, 0x3f800000);
         call.leave(v0, v0Value3);
@@ -3029,8 +3025,7 @@ L_1264b8:
     {
         call.leave(at, 0x3f800000); // 1.0f
         {
-            const uint32_t one2 = 0x3f800000u;
-            const uint32_t difference = bozo::fsub(ctx, positionZ, one2);
+            const uint32_t difference = bozo::fsub(ctx, positionZ, 0x3f800000u);
             as<Driver>(self)->jumpCheckHeight = difference;
             f[0] = difference;
         }
@@ -3668,8 +3663,7 @@ L_126198:
         }
         call.leave(at, 0x40a00000); // 5.0f
         {
-            const uint32_t c5 = 0x40a00000u;
-            const uint32_t sum2 = bozo::fadd(ctx, f[3], c5);
+            const uint32_t sum2 = bozo::fadd(ctx, f[3], 0x40a00000u);
             bozo::fcompare(ctx, bozo::ps2f::lt(sum2, f[2]));
             f[0] = sum2;
         }
@@ -4045,12 +4039,11 @@ afterMathfDist2Squared:
         // type: s4 AttractPoint
         call.leave(at, 0x3f000000); // 0.5f
         {
-            const uint32_t half = 0x3f000000u;
-            const uint32_t product = bozo::fmul(ctx, f[0], half);
+            const uint32_t product = bozo::fmul(ctx, f[0], 0x3f000000u);
             const uint32_t product2 = bozo::fmul(ctx, product, product);
             const uint32_t sum = bozo::fadd(ctx, f[20], product2);
             f[0] = product2;
-            f[1] = half;
+            f[1] = 0x3f000000u;
             f[20] = sum;
         }
     }
@@ -4966,16 +4959,15 @@ afterMathfAddVector:
             const uint32_t probeStartZ = as<DriverDriverCheckDrivingLOSFrame>(call.sp())->probeStartZ;
             const uint32_t bottomZ = as<Vehicle>(vehicle5)->bottomZ;
             const uint32_t probeOffsetY = as<DriverDriverCheckDrivingLOSFrame>(call.sp())->probeOffsetY;
-            const uint32_t c30 = 0x41f00000u;
             const uint32_t sum = bozo::fadd(ctx, probeStartZ, bottomZ);
             zero2 = 0;
-            const uint32_t sum2 = bozo::fadd(ctx, probeOffsetY, c30);
+            const uint32_t sum2 = bozo::fadd(ctx, probeOffsetY, 0x41f00000u);
             as<DriverDriverCheckDrivingLOSFrame>(call.sp())->probeStartZ = sum;
             as<DriverDriverCheckDrivingLOSFrame>(call.sp())->probeOffsetY = sum2;
             speed = as<Vehicle>(vehicle5)->speed;
             f[0] = speed;
             f[1] = bottomZ;
-            f[2] = c30;
+            f[2] = 0x41f00000u;
             f[3] = sum2;
             f[4] = zero2;
         }
@@ -5123,12 +5115,11 @@ afterHdLosTest:
             {
                 const uint32_t probeStartX2 = as<DriverDriverCheckDrivingLOSFrame>(call.sp())->probeStartX;
                 const uint32_t probeEndX2 = as<DriverDriverCheckDrivingLOSFrame>(call.sp())->probeEndX;
-                const uint32_t zero3 = 0;
                 const uint32_t product2 = bozo::fmul(ctx, probeStartX2, probeEndX2);
-                bozo::fcompare(ctx, bozo::ps2f::lt(product2, zero3));
+                bozo::fcompare(ctx, bozo::ps2f::lt(product2, 0u));
                 f[0] = product2;
                 f[1] = probeEndX2;
-                f[2] = zero3;
+                f[2] = 0u;
             }
             call.leave(v0, 1);
             if (!bozo::fcond(ctx))

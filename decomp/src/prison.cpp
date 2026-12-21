@@ -3778,13 +3778,12 @@ chair:
         const uint32_t f1Value = call.reg(v1);
         const uint32_t asFloat = bozo::ps2f::fromInt(f1Value);
         const uint32_t s_plightIntensity_843 = sdata->s_plightIntensity_843;
-        const uint32_t zero2 = 0;
         const uint32_t sum3 = bozo::fadd(ctx, s_plightIntensity_843, asFloat);
-        bozo::fcompare(ctx, bozo::ps2f::lt(sum3, zero2));
+        bozo::fcompare(ctx, bozo::ps2f::lt(sum3, 0u));
         sdata->s_plightIntensity_843 = sum3;
         f[0] = sum3;
         f[1] = asFloat;
-        f[12] = zero2;
+        f[12] = 0u;
     }
     if (!bozo::fcond(ctx))
     {
@@ -3828,13 +3827,11 @@ ended:
     f[0] = s_plightIntensity_8432;
     call.leave(at, 0x41100000); // 9.0f
     {
-        const uint32_t c9 = 0x41100000u;
-        const uint32_t zero3 = 0;
-        const uint32_t difference = bozo::fsub(ctx, s_plightIntensity_8432, c9);
-        bozo::fcompare(ctx, bozo::ps2f::le(difference, zero3));
+        const uint32_t difference = bozo::fsub(ctx, s_plightIntensity_8432, 0x41100000u);
+        bozo::fcompare(ctx, bozo::ps2f::le(difference, 0u));
         sdata->s_plightIntensity_843 = difference;
-        f[1] = c9;
-        f[2] = zero3;
+        f[1] = 0x41100000u;
+        f[2] = 0u;
         f[12] = difference;
     }
     if (bozo::fcond(ctx))

@@ -970,14 +970,13 @@ afterMathfCopyMatrix:
 afterHdHatTest3:
     call.leave(at, 0x3f000000); // 0.5f
     {
-        const uint32_t half = 0x3f000000u;
         const uint32_t positionZ = as<HierCsPool>(call.reg(s1))->positionZ;
-        const uint32_t difference2 = bozo::fsub(ctx, f[0], half);
+        const uint32_t difference2 = bozo::fsub(ctx, f[0], 0x3f000000u);
         const uint32_t difference3 = bozo::fsub(ctx, positionZ, difference2);
         as<HierCsPool>(call.reg(s1))->positionZ = difference3;
         f[0] = difference2;
         f[1] = difference3;
-        f[2] = half;
+        f[2] = 0x3f000000u;
     }
 done:
     call.leave64(ra, as<VehicleShadowUpdateFrame>(call.sp())->savedRa);

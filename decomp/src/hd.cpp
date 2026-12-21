@@ -4035,7 +4035,9 @@ TMB_ROUTINE(0x1c68b8, "hdPop__FP8_hdstackPP9_hierhead", leaf, none)
         if (wide(nodeCount2) == 0)
         {
             call.leave(a3, call.reg(a3) - 0x1);
-            goto storeIndex;
+            sdata->hdStackIdx_4fbe68 = call.reg(a3);
+            call.move(v0, a3);
+            return;
         }
         {
             const uint32_t nodes2 = as<HdStack>(call.reg(a2))->nodes;
@@ -4046,7 +4048,6 @@ TMB_ROUTINE(0x1c68b8, "hdPop__FP8_hdstackPP9_hierhead", leaf, none)
         return;
     }
     call.leave(a3, 0xffffffff);
-storeIndex:
     sdata->hdStackIdx_4fbe68 = call.reg(a3);
     call.move(v0, a3);
     return;
@@ -7869,11 +7870,10 @@ ownRadius:
     f[0] = std::bit_cast<uint32_t>(as<hierlod>(call.reg(a1))->radius);
     call.leave(at, 0x41200000); // 10.0f
     {
-        const uint32_t c10 = 0x41200000u;
         const uint32_t sum = bozo::fadd(ctx, f[0], f[12]);
-        const uint32_t sum2 = bozo::fadd(ctx, sum, c10);
+        const uint32_t sum2 = bozo::fadd(ctx, sum, 0x41200000u);
         f[0] = sum;
-        f[1] = c10;
+        f[1] = 0x41200000u;
         f[3] = sum2;
     }
     goto compareRadius;

@@ -327,12 +327,11 @@ afterAnimationIsRunning1:
             fallTime = as<Vehicle>(vehicleSaved)->tires[1].fallTime;
             call.leave(at, 0x41a00000); // 20.0f
             {
-                const uint32_t c20 = 0x41a00000u;
                 const uint32_t bottomZ = as<Vehicle>(vehicleSaved)->bottomZ;
-                bozo::fcompare(ctx, bozo::ps2f::lt(c20, fallTime));
+                bozo::fcompare(ctx, bozo::ps2f::lt(0x41a00000u, fallTime));
                 const uint32_t sum = bozo::fadd(ctx, f[0], bottomZ);
                 f[1] = sum;
-                f[2] = c20;
+                f[2] = 0x41a00000u;
                 f[3] = bottomZ;
             }
             if (!bozo::fcond(ctx))
@@ -930,14 +929,12 @@ TMB_ROUTINE(0x10e280, "axleUpdate__7Vehicle", calls, none)
             }
             {
                 {
-                    const uint32_t one = 0x3f800000u;
-                    const uint32_t half = 0x3f000000u;
-                    const uint32_t sum = bozo::fadd(ctx, f[13], one);
+                    const uint32_t sum = bozo::fadd(ctx, f[13], 0x3f800000u);
                     c0_98 = call.read<uint32_t>(0x4f73d0); // 0.98f
-                    const uint32_t product = bozo::fmul(ctx, sum, half);
-                    const uint32_t difference = bozo::fsub(ctx, one, product);
-                    f[0] = half;
-                    f[1] = one;
+                    const uint32_t product = bozo::fmul(ctx, sum, 0x3f000000u);
+                    const uint32_t difference = bozo::fsub(ctx, 0x3f800000u, product);
+                    f[0] = 0x3f000000u;
+                    f[1] = 0x3f800000u;
                     f[2] = c0_98;
                     f[13] = difference;
                 }

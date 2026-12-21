@@ -420,13 +420,12 @@ afterSmoothEasyIn:
 ground:
     call.leave(at, 0x40e00000); // 7.0f
     {
-        const uint32_t c7 = 0x40e00000u;
         const uint32_t absSpeed = as<Vehicle>(vehicleSaved)->absSpeed;
         const uint32_t c0_244444 = call.read<uint32_t>(0x4f93c8); // 0.244444f
-        const uint32_t product = bozo::fmul(ctx, f[3], c7);
+        const uint32_t product = bozo::fmul(ctx, f[3], 0x40e00000u);
         bozo::fcompare(ctx, bozo::ps2f::lt(absSpeed, c0_244444));
         f[0] = c0_244444;
-        f[1] = c7;
+        f[1] = 0x40e00000u;
         f[2] = absSpeed;
         f[20] = product;
         f[21] = product;

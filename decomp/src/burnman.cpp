@@ -949,7 +949,6 @@ afterHdHatTest:
         }
         call.leave(at, 0x45610000); // 3600.0f
         {
-            const uint32_t c3600 = 0x45610000u;
             const uint32_t sum3 = bozo::fadd(ctx, fallTime2, asFloat2);
             const uint32_t positionZ = as<HierCsPool>(wordSaved)->positionZ;
             const uint32_t sum4 = bozo::fadd(ctx, fallTime2, asFloat3);
@@ -960,13 +959,12 @@ afterHdHatTest:
             const uint32_t product3 = bozo::fmul(ctx, sum5, cminus16_1);
             const uint32_t f0Value = call.reg(s1);
             const uint32_t asFloat4 = bozo::ps2f::fromInt(f0Value);
-            const uint32_t quotient = bozo::fdiv(ctx, product2, c3600);
+            const uint32_t quotient = bozo::fdiv(ctx, product2, 0x45610000u);
             const uint32_t product4 = bozo::fmul(ctx, product3, sum6);
             const uint32_t sum7 = bozo::fadd(ctx, fallTime2, asFloat4);
-            const uint32_t zero2 = 0;
-            const uint32_t quotient2 = bozo::fdiv(ctx, product4, c3600);
-            const uint32_t product5 = bozo::fmul(ctx, sum7, zero2);
-            const uint32_t product6 = bozo::fmul(ctx, fallTime2, zero2);
+            const uint32_t quotient2 = bozo::fdiv(ctx, product4, 0x45610000u);
+            const uint32_t product5 = bozo::fmul(ctx, sum7, 0u);
+            const uint32_t product6 = bozo::fmul(ctx, fallTime2, 0u);
             const uint32_t sum8 = bozo::fadd(ctx, product6, quotient);
             const uint32_t sum9 = bozo::fadd(ctx, product5, quotient2);
             const uint32_t difference = bozo::fsub(ctx, sum9, sum8);
@@ -975,10 +973,10 @@ afterHdHatTest:
             f[0] = difference;
             f[1] = quotient2;
             f[2] = sum8;
-            f[3] = zero2;
+            f[3] = 0u;
             f[4] = quotient;
             f[5] = sum10;
-            f[7] = c3600;
+            f[7] = 0x45610000u;
         }
     }
     {
@@ -1295,11 +1293,10 @@ angleBounded:
     if (!bozo::fcond(ctx))
         goto apply;
     {
-        const uint32_t zero3 = 0;
         const uint32_t product = bozo::fmul(ctx, f[3], f[2]);
-        bozo::fcompare(ctx, bozo::ps2f::lt(zero3, product));
+        bozo::fcompare(ctx, bozo::ps2f::lt(0u, product));
         f[0] = product;
-        f[1] = zero3;
+        f[1] = 0u;
     }
 checkSign:
     if (!bozo::fcond(ctx))

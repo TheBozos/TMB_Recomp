@@ -2025,9 +2025,8 @@ TMB_ROUTINE(0x1be508, "animationSetDirection__FR11_animHandleb", calls, none)
         const uint32_t f1Value = std::bit_cast<uint32_t>(as<animControlNode>(anim)->baseTime);
         const uint32_t product = bozo::fmul(ctx, f[0], f2Value);
         const uint32_t sum2 = bozo::fadd(ctx, product, f1Value);
-        const uint32_t zero2 = 0;
-        bozo::fcompare(ctx, call.reg64(s1) != 0 ? bozo::ps2f::lt(f2Value, zero2) : bozo::ps2f::lt(zero2, f2Value));
-        f[0] = zero2;
+        bozo::fcompare(ctx, call.reg64(s1) != 0 ? bozo::ps2f::lt(f2Value, 0u) : bozo::ps2f::lt(0u, f2Value));
+        f[0] = 0u;
         f[1] = sum2;
         f[2] = f2Value;
     }
@@ -2540,11 +2539,10 @@ timed:
     // type: s0 AnimTransitionNode
     {
         {
-            const uint32_t c576 = 0x44100000u;
             const uint32_t f1Value = call.reg(v0);
             const uint32_t asFloat = bozo::ps2f::fromInt(f1Value);
             as<AnimTransitionNode>(animTransitionNode)->flag1d = 0;
-            const uint32_t product = bozo::fmul(ctx, f[21], c576);
+            const uint32_t product = bozo::fmul(ctx, f[21], 0x44100000u);
             as<AnimTransitionNode>(animTransitionNode)->blending = 1u;
             as<AnimTransitionNode>(animTransitionNode)->startTics = std::bit_cast<float>(static_cast<uint32_t>(asFloat));
             as<animCharInstance>(instance)->activeTree = animTransitionNode;

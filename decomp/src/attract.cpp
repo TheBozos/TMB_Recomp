@@ -1156,16 +1156,16 @@ group:
             {
                 const uint32_t f2Value = std::bit_cast<uint32_t>(as<FVector>(fvector)->y);
                 const uint32_t difference = bozo::fsub(ctx, f[1], x);
-                const uint32_t f3Value = std::bit_cast<uint32_t>(as<FVector>(fvector)->z);
+                const uint32_t vecZ = std::bit_cast<uint32_t>(as<FVector>(fvector)->z);
                 as<AttractorPointsAttractGetGroupTestPointIsInFrame>(call.sp())->vecX = difference;
                 const uint32_t y = as<AttractGroup>(groups)->y;
-                as<AttractorPointsAttractGetGroupTestPointIsInFrame>(call.sp())->vecZ = f3Value;
+                as<AttractorPointsAttractGetGroupTestPointIsInFrame>(call.sp())->vecZ = vecZ;
                 const uint32_t difference2 = bozo::fsub(ctx, f2Value, y);
                 as<AttractorPointsAttractGetGroupTestPointIsInFrame>(call.sp())->vecY = difference2;
                 f[0] = y;
                 f[1] = difference;
                 f[2] = difference2;
-                f[3] = f3Value;
+                f[3] = vecZ;
             }
             call.leave(v0, groups);
             call.leave64(a0, a0Value2);

@@ -806,13 +806,11 @@ clip:
 setClip:
     {
         {
-            const uint32_t c0_0078125 = 0x3c000000u;
-            const uint32_t c8192 = 0x46000000u;
-            const uint32_t product11 = bozo::fmul(ctx, f[2], c0_0078125);
-            const uint32_t sum5 = bozo::fadd(ctx, product11, c8192);
+            const uint32_t product11 = bozo::fmul(ctx, f[2], 0x3c000000u);
+            const uint32_t sum5 = bozo::fadd(ctx, product11, 0x46000000u);
             as<QwData>(call.reg(a0))->word2 = sum5;
             f[0] = sum5;
-            f[1] = c8192;
+            f[1] = 0x46000000u;
         }
         call.leave(at, 0x46000000);
     }

@@ -157,17 +157,16 @@ TMB_ROUTINE(0x12a310, "GetHeading__7EnvHeliP8_fvectorT1", calls, none)
         {
              // type: to FVector
              // type: from FVector
-            const uint32_t zero2 = 0;
             f1Value = call.read<uint32_t>(to);
             const uint32_t f0Value = std::bit_cast<uint32_t>(as<FVector>(from)->y);
             const uint32_t f2Value = call.read<uint32_t>(to + 4);
             const uint32_t difference = bozo::fsub(ctx, f2Value, f0Value);
             f0Value2 = std::bit_cast<uint32_t>(as<FVector>(from)->x);
-            bozo::fcompare(ctx, bozo::ps2f::eq(difference, zero2));
+            bozo::fcompare(ctx, bozo::ps2f::eq(difference, 0u));
             f[0] = f0Value2;
             f[1] = f1Value;
             f[2] = f2Value;
-            f[3] = zero2;
+            f[3] = 0u;
             f[13] = difference;
         }
         const bool zero = bozo::fcond(ctx);

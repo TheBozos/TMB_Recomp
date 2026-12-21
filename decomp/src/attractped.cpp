@@ -3702,13 +3702,12 @@ notNear:
         speed = as<Vehicle>(vehicle)->speed;
         call.leave(at, 0x45c80000); // 6400.0f
         {
-            const uint32_t c6400 = 0x45c80000u;
             const uint32_t c1225 = call.read<uint32_t>(0x4f731c); // 1225.0f
-            const uint32_t product = bozo::fmul(ctx, speed, c6400);
+            const uint32_t product = bozo::fmul(ctx, speed, 0x45c80000u);
             const uint32_t sum = bozo::fadd(ctx, product, c1225);
             bozo::fcompare(ctx, bozo::ps2f::lt(closestDistance2, sum));
             f[0] = sum;
-            f[1] = c6400;
+            f[1] = 0x45c80000u;
             f[3] = c1225;
         }
         call.move(a2, s3);
@@ -4521,13 +4520,12 @@ notNear:
     f[0] = call.read<uint32_t>(vehicle + 0x2c4);
     call.leave(at, 0x45c80000); // 6400.0f
     {
-        const uint32_t c6400 = 0x45c80000u;
         const uint32_t c1225 = call.read<uint32_t>(0x4f7364); // 1225.0f
-        const uint32_t product = bozo::fmul(ctx, f[0], c6400);
+        const uint32_t product = bozo::fmul(ctx, f[0], 0x45c80000u);
         const uint32_t sum = bozo::fadd(ctx, product, c1225);
         bozo::fcompare(ctx, bozo::ps2f::lt(f[2], sum));
         f[0] = sum;
-        f[1] = c6400;
+        f[1] = 0x45c80000u;
         f[3] = c1225;
     }
     call.move(a0, s0);
@@ -5208,13 +5206,12 @@ closest:
     f[0] = call.read<uint32_t>(vehicle + 0x2c4);
     call.leave(at, 0x45c80000); // 6400.0f
     {
-        const uint32_t c6400 = 0x45c80000u;
         const uint32_t c1225 = call.read<uint32_t>(0x4f739c); // 1225.0f
-        const uint32_t product = bozo::fmul(ctx, f[0], c6400);
+        const uint32_t product = bozo::fmul(ctx, f[0], 0x45c80000u);
         const uint32_t sum = bozo::fadd(ctx, product, c1225);
         bozo::fcompare(ctx, bozo::ps2f::lt(f[2], sum));
         f[0] = sum;
-        f[1] = c6400;
+        f[1] = 0x45c80000u;
         f[3] = c1225;
     }
     call.move(a0, s1);

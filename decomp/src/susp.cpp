@@ -1332,8 +1332,7 @@ halveBounce:
     }
     call.leave(at, 0x3f000000); // 0.5f
     {
-        const uint32_t half = 0x3f000000u;
-        const uint32_t product5 = bozo::fmul(ctx, f[1], half);
+        const uint32_t product5 = bozo::fmul(ctx, f[1], 0x3f000000u);
         const uint32_t f1Value = product5 & 0x7FFFFFFFu;
         bozo::fcompare(ctx, bozo::ps2f::lt(f1Value, f[21]));
         as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].bounce = product5;
@@ -2123,9 +2122,9 @@ L1886a0:
             {
                 as<VehicleSuspCheckTireRotationFrame>(call.sp())->turretHeading = 0;
                 const uint32_t difference2 = bozo::fsub(ctx, bodyRoll, product7);
-                const uint32_t f0Value2 = difference2 ^ 0x80000000;
-                as<VehicleSuspCheckTireRotationFrame>(call.sp())->turretRoll = f0Value2;
-                f[0] = f0Value2;
+                const uint32_t turretRoll = difference2 ^ 0x80000000;
+                as<VehicleSuspCheckTireRotationFrame>(call.sp())->turretRoll = turretRoll;
+                f[0] = turretRoll;
             }
             call.leave(at, 0x3f000000);
             call.leave(a0, angles2);
@@ -2251,12 +2250,11 @@ frontDiff:
 angles:
     call.leave(at, 0x3f000000); // 0.5f
     {
-        const uint32_t half = 0x3f000000u;
         const uint32_t difference = bozo::fsub(ctx, f[2], f[3]);
         const uint32_t cornerLength = as<Vehicle>(self)->cornerLength;
         const uint32_t product = bozo::fmul(ctx, cornerLength, cornerLength);
         const uint32_t sum = bozo::fadd(ctx, difference, f[1]);
-        const uint32_t product2 = bozo::fmul(ctx, sum, half);
+        const uint32_t product2 = bozo::fmul(ctx, sum, 0x3f000000u);
         const uint32_t product3 = bozo::fmul(ctx, product2, product2);
         const uint32_t difference2 = bozo::fsub(ctx, product, product3);
         const uint32_t root = bozo::fsqrt(ctx, difference2);
@@ -2266,7 +2264,7 @@ angles:
         f[2] = sum;
         f[12] = difference2;
         f[20] = product2;
-        f[22] = half;
+        f[22] = 0x3f000000u;
     }
     if (!bozo::fcond(ctx))
     {
@@ -2397,6 +2395,7 @@ TMB_ROUTINE(0x188920, "suspSetBump__7Vehiclefi", calls, none)
     {
         kInputSetActuator = 0x1d80b8, kSmallMotor = 0x188a00, kAllTires = 0x188960
     };
+    uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     [[maybe_unused]] uint8_t *const rdram = call.ram;
@@ -2415,7 +2414,8 @@ TMB_ROUTINE(0x188920, "suspSetBump__7Vehiclefi", calls, none)
     }
     call.open64(0x30, {{s1, 0x10}, {ra, 0x20}, {s0, 0}});
     call.move(s1, a0);
-    suspTravelMax = as<Vehicle>(call.reg(s1))->suspTravelMax;
+    self = call.reg(s1);
+    suspTravelMax = as<Vehicle>(self)->suspTravelMax;
     f[0] = suspTravelMax;
     bozo::fcompare(ctx, bozo::ps2f::lt(suspTravelMax, f[12]));
     if (bozo::fcond(ctx))
@@ -2429,9 +2429,9 @@ TMB_ROUTINE(0x188920, "suspSetBump__7Vehiclefi", calls, none)
         if (c)
             goto oneTire;
     }
-    call.leave(a0, as<Vehicle>(call.reg(s1))->state);
+    call.leave(a0, as<Vehicle>(self)->state);
     call.leave(v1, 3);
-    call.leave(v0, call.reg(s1) + 0x1dd8);
+    call.leave(v0, self + 0x1dd8);
     while (true)
     {
 allTires:
@@ -2442,14 +2442,14 @@ allTires:
             break;
         if (call.checkpoint(32, kAllTires)) return;
     }
-    call.leave(a1, call.reg(s1) + 0x1d60);
+    call.leave(a1, self + 0x1d60);
     goto setPhase;
 oneTire:
-    call.leave(a0, as<Vehicle>(call.reg(s1))->state);
+    call.leave(a0, as<Vehicle>(self)->state);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(v0)));
     {
         const uint32_t v0Value = call.reg(v0) + 0x1a90;
-        const uint32_t vehicle = call.reg(s1) + v0Value;
+        const uint32_t vehicle = self + v0Value;
         as<Vehicle>(vehicle - 0x1a90)->tires[0].bumpAmplitude = f[12];
         call.leave(a1, vehicle);
     }
@@ -2463,7 +2463,7 @@ setPhase:
     }
     if (call.reg64(a0) == 1ull)
     {
-        controller = as<Vehicle>(call.reg(s1))->controller;
+        controller = as<Vehicle>(self)->controller;
         call.leave(a0, controller);
         call.leave64(ra, as<VehicleSuspSetBumpFrame>(call.sp())->savedRa);
         if (wide(controller) == 0)
@@ -2479,8 +2479,7 @@ setPhase:
         }
         {
             {
-                const uint32_t c200 = 0x43480000u;
-                const uint32_t product = bozo::fmul(ctx, f[12], c200);
+                const uint32_t product = bozo::fmul(ctx, f[12], 0x43480000u);
                 asInt = bozo::ps2f::toInt(product);
                 f[0] = product;
                 f[1] = asInt;
@@ -2504,7 +2503,7 @@ setPhase:
         if (call.callGuest(8, kInputSetActuator, kSmallMotor)) return;
     smallMotor:
         call.leave(v0, 0xf);
-        call.leave(v1, as<Vehicle>(call.reg(s1))->controller);
+        call.leave(v1, as<Vehicle>(self)->controller);
         bozo::div(ctx->hi, ctx->lo, call.reg(s0), 0xfu);
         if (0xfull == 0)
         {
@@ -2651,8 +2650,7 @@ TMB_ROUTINE(0x188a50, "suspCheckRandomBump__7VehicleiP8_tireDat", calls, none)
         }
         call.leave(at, 0x3f800000); // 1.0f
         {
-            const uint32_t one = 0x3f800000u;
-            const uint32_t sum2 = bozo::fadd(ctx, f[1], one);
+            const uint32_t sum2 = bozo::fadd(ctx, f[1], 0x3f800000u);
             as<Vehicle>(vehicleSaved - 0x1a90)->tires[0].randomBumpTimer = sum2;
             f[0] = sum2;
             f[1] = sum2;

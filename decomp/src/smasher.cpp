@@ -235,6 +235,7 @@ TMB_ROUTINE(0x169f18, "smasherCheckForEscapedCars__8Smashers", calls, none)
     {
         kReattachCamera = 0x115b28, kInitTakeHitInfo = 0x133dc0, kDispatchHit = 0x142d98, kMathfDist2 = 0x1db9d8, kMathfSetFVector = 0x1dc008, kAfterMathfSetFVector = 0x169f80, kAfterMathfDist2 = 0x169f8c, kAfterInitTakeHitInfo = 0x169fb8, kAfterDispatchHit = 0x169fd8, kAfterReattachCamera = 0x169ff0, kNextCar = 0x169f50
     };
+    uint32_t positionAtSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t slot = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t count = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t vehicleSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
@@ -288,6 +289,7 @@ nextCar:
         call.leave(s0, vehicle);
         vehicleSaved = call.reg(s0);
         call.leave(s2, positionAt);
+        positionAtSaved = call.reg(s2);
         call.leave(s4, s4Value);
         count = call.reg(s4);
     }
@@ -321,7 +323,7 @@ nextCar:
         call.leave(a3, as<Smashers>(self)->hitId);
         call.leave(a2, 2);
         call.leave(t0, as<Vehicle>(vehicleSaved)->ownerId);
-        as<TakeHitDat>(call.reg(v0))->point = call.reg(s2);
+        as<TakeHitDat>(call.reg(v0))->point = positionAtSaved;
         as<TakeHitDat>(call.reg(v0))->special = 0;
         if (call.callGuest(8, kDispatchHit, kAfterDispatchHit)) return;
     afterDispatchHit:

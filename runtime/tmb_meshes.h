@@ -53,7 +53,5 @@ namespace tmb::meshes
     void flushUnsent();
     // A published frame's end.
     void endFrame();
-    // hier__Fi's view (its argument), at its start: the views its objects and hier2p's after it belong to.
-    void hierView(uint32_t view);
     void install(tmb::Registry &runtime);
 }

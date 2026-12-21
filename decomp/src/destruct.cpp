@@ -85,27 +85,27 @@ TMB_ROUTINE(0x1253e0, "AddVehicleDestruct__13DestructiblesP9_hierhead", leaf, v0
 {
     const uint32_t destructibles = call.arg(0);
     // type: a0 Destructibles
-    const int32_t value = std::bit_cast<int32_t>(as<Destructibles>(destructibles)->count);
-    const bool isLess = static_cast<int64_t>(static_cast<int32_t>(value)) < 1500;
+    const int32_t oldCount = std::bit_cast<int32_t>(as<Destructibles>(destructibles)->count);
+    const bool isLess = static_cast<int64_t>(static_cast<int32_t>(oldCount)) < 1500;
     if (static_cast<int32_t>(static_cast<uint32_t>(isLess)) == 0)
     {
         call.ret(0u);
 
         // The registers the original leaves.
-        call.leave(3, value); // v1
+        call.leave(3, oldCount); // v1
         call.leave(6, (call.arg(0) + 0x18000u)); // a2
     }
     else
     {
-        call.write<int32_t>((call.arg(0) + (value << 6)) + 0x18u, 0);
-        call.write<int32_t>((call.arg(0) + (value << 6)) + 0x10u, static_cast<int32_t>(call.arg(1)));
+        call.write<int32_t>((call.arg(0) + (oldCount << 6)) + 0x18u, 0);
+        call.write<int32_t>((call.arg(0) + (oldCount << 6)) + 0x10u, static_cast<int32_t>(call.arg(1)));
         // type: a0 Destructibles
-        const int32_t value2 = std::bit_cast<int32_t>(as<Destructibles>(call.arg(0))->count);
-        as<Destructibles>(call.arg(0))->count = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value2 + 0x1u)));
-        call.ret((call.arg(0) + (value2 + 0x1u << 6) - 0x40u));
+        const int32_t oldCount2 = std::bit_cast<int32_t>(as<Destructibles>(call.arg(0))->count);
+        as<Destructibles>(call.arg(0))->count = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(oldCount2 + 0x1u)));
+        call.ret((call.arg(0) + (oldCount2 + 0x1u << 6) - 0x40u));
 
         // The registers the original leaves.
-        call.leave(3, value2 + 0x1u); // v1
+        call.leave(3, oldCount2 + 0x1u); // v1
         call.leave(6, (call.arg(0) + 0x18000u)); // a2
     }
 }
@@ -477,8 +477,8 @@ TMB_ROUTINE(0x121bd0, "TakeHit__12DestructibleP8_fvectorii", calls, none)
         {
             const uint32_t hierhead2 = as<hierswitch>(call.reg(t1))->children[2];
             // type: hierhead2 hierhead
-            const uint32_t word2 = as<hierhead>(hierhead2)->word;
-            effectNodeTag = wide(word2) & 0xfffffffffffc0000ull;
+            const uint32_t effectNodeWord = as<hierhead>(hierhead2)->word;
+            effectNodeTag = wide(effectNodeWord) & 0xfffffffffffc0000ull;
             call.leave(v0, 0xfffc0000u);
             call.leave64(v1, effectNodeTag);
             call.leave(a0, 0x68280000);
@@ -569,8 +569,8 @@ effect:
         const uint64_t hitByArg = hitSource.full();
         const uint64_t node3 = effectNode.full();
         // type: node2 hierhead
-        const uint32_t word3 = as<hierhead>(node2)->word;
-        const uint32_t effectId = word3 >> 18;
+        const uint32_t effectWord = as<hierhead>(node2)->word;
+        const uint32_t effectId = effectWord >> 18;
         call.leave(v0, health2);
         call.leave(v1, node2);
         if (call.callGuest(8, kDoEffect, kAfterDoEffect1, {argIn64(a0, selfArg), argIn64(a1, hitAtArg), argIn64(a2, damage), argIn64(a3, hitByArg), argIn64(t0, node3), argIn(t1, effectId), argIn(t2, 1)})) return;
@@ -586,10 +586,10 @@ plainEffect:
         const uint64_t hitAtArg2 = hitPosition.full();
         const uint64_t damage2 = hitDamage.full();
         // type: t1 hierhead
-        const uint32_t word4 = as<hierhead>(call.reg(t1))->word;
+        const uint32_t effectWord2 = as<hierhead>(call.reg(t1))->word;
         const uint64_t hitByArg2 = hitSource.full();
         const uint64_t node4 = effectNode.full();
-        const uint32_t effectId2 = word4 >> 18;
+        const uint32_t effectId2 = effectWord2 >> 18;
         if (call.callGuest(8, kDoEffect, kAfterDoEffect2, {argIn64(a0, selfArg2), argIn64(a1, hitAtArg2), argIn64(a2, damage2), argIn64(a3, hitByArg2), argIn64(t0, node4), argIn(t1, effectId2), argIn(t2, 1)})) return;
     }
 afterDoEffect2:
@@ -1052,8 +1052,8 @@ afterAnimationStart:
     else
     {
         {
-            const uint32_t word2 = as<hierhead>(call.reg(t0))->word;
-            effectNodeTag = wide(word2) & 0xfffffffffffc0000ull;
+            const uint32_t effectNodeWord = as<hierhead>(call.reg(t0))->word;
+            effectNodeTag = wide(effectNodeWord) & 0xfffffffffffc0000ull;
             call.leave64(v0, effectNodeTag);
             call.leave(v1, 0x68280000);
         }
@@ -1117,8 +1117,8 @@ partDone:
     {
         {
             const uint64_t destructNode2 = wide(nextPart2);
-            const uint32_t word3 = as<DestructNode>(static_cast<uint32_t>(destructNode2))->word;
-            const uint64_t partOpcode = wide(word3) & 0x3full;
+            const uint32_t partWord = as<DestructNode>(static_cast<uint32_t>(destructNode2))->word;
+            const uint64_t partOpcode = wide(partWord) & 0x3full;
             notOpcode31 = partOpcode ^ 0x1full;
             call.leave64(v0, notOpcode31);
             stagedNode.setFull(destructNode2);
@@ -1532,15 +1532,15 @@ TMB_ROUTINE(0x1212d0, "AddDestruct__13DestructiblesiP9_hierheadP8_fvectorPA3_f",
 afterInteractivesAdd:
     {
         const uint64_t countOffset = countBlockOffset.full() | 0x8000ull;
-        const uint32_t word2 = as<hierhead>(nodeSavedSaved)->word;
+        const uint32_t oldNodeWord = as<hierhead>(nodeSavedSaved)->word;
         const uint64_t interactiveIndex = addedInteractive.full() & 0x7ffull;
-        const uint64_t wordCleared = wide(word2) & 0xfffffffffffc007full;
+        const uint64_t wordCleared = wide(oldNodeWord) & 0xfffffffffffc007full;
         const uint32_t indexBits = static_cast<uint32_t>(interactiveIndex) << 7;
-        const uint64_t word12 = wordCleared | wide(indexBits);
+        const uint64_t taggedNodeWord = wordCleared | wide(indexBits);
         const uint64_t src = call.reg64(s5);
-        as<hierhead>(nodeSavedSaved)->word = static_cast<uint32_t>(word12);
+        as<hierhead>(nodeSavedSaved)->word = static_cast<uint32_t>(taggedNodeWord);
         const uint64_t dest = call.reg64(sp);
-        const uint32_t wordShifted = static_cast<uint32_t>(word12) >> 7;
+        const uint32_t wordShifted = static_cast<uint32_t>(taggedNodeWord) >> 7;
         const uint32_t shellDestructibles2 = element<&GameData::shellDestructibles>(call.reg(s1) + 0x3d54);
         const uint64_t shellDestructibles8 = wide(wordShifted) & 0x7ffull;
         shellDestructibles10 = std::bit_cast<uint32_t>(as<FVector>(fvector)->x);
@@ -2228,9 +2228,9 @@ slot2974:
     goto setHealth;
 slot2978:
     {
-        const uint32_t word3 = as<DestructNode>(nodeSavedSaved)->word;
+        const uint32_t partWord = as<DestructNode>(nodeSavedSaved)->word;
         const uint32_t game2 = sdata->game;
-        const uint32_t wordShifted3 = word3 >> 7;
+        const uint32_t wordShifted3 = partWord >> 7;
         const uint32_t levelBlock3 = game2 + 0x1a8000u;
         const uint64_t interactiveIndex3 = wide(wordShifted3) & 0x7ffull;
         fieldAt<&TheGame::levelNodeId2978>(levelBlock3 + 0x2978) = static_cast<uint32_t>(interactiveIndex3);
@@ -2242,9 +2242,9 @@ slot2978:
     goto setHealth;
 slot297c:
     {
-        const uint32_t word4 = as<DestructNode>(nodeSavedSaved)->word;
+        const uint32_t partWord2 = as<DestructNode>(nodeSavedSaved)->word;
         const uint32_t game3 = sdata->game;
-        const uint32_t wordShifted4 = word4 >> 7;
+        const uint32_t wordShifted4 = partWord2 >> 7;
         const uint32_t levelBlock4 = game3 + 0x1a8000u;
         const uint64_t interactiveIndex4 = wide(wordShifted4) & 0x7ffull;
         fieldAt<&TheGame::levelNodeId297c>(levelBlock4 + 0x297c) = static_cast<uint32_t>(interactiveIndex4);
@@ -2256,9 +2256,9 @@ slot297c:
     goto setHealth;
 slot2980:
     {
-        const uint32_t word5 = as<DestructNode>(nodeSavedSaved)->word;
+        const uint32_t partWord3 = as<DestructNode>(nodeSavedSaved)->word;
         const uint32_t game4 = sdata->game;
-        const uint32_t wordShifted5 = word5 >> 7;
+        const uint32_t wordShifted5 = partWord3 >> 7;
         const uint32_t levelBlock5 = game4 + 0x1a8000u;
         const uint64_t interactiveIndex5 = wide(wordShifted5) & 0x7ffull;
         fieldAt<&TheGame::levelNodeId2980>(levelBlock5 + 0x2980) = static_cast<uint32_t>(interactiveIndex5);
@@ -2270,9 +2270,9 @@ slot2980:
     goto setHealth;
 slot2984:
     {
-        const uint32_t word6 = as<DestructNode>(nodeSavedSaved)->word;
+        const uint32_t partWord4 = as<DestructNode>(nodeSavedSaved)->word;
         const uint32_t game5 = sdata->game;
-        const uint32_t wordShifted6 = word6 >> 7;
+        const uint32_t wordShifted6 = partWord4 >> 7;
         const uint32_t levelBlock6 = game5 + 0x1a8000u;
         const uint64_t interactiveIndex6 = wide(wordShifted6) & 0x7ffull;
         fieldAt<&TheGame::levelNodeId2984>(levelBlock6 + 0x2984) = static_cast<uint32_t>(interactiveIndex6);
@@ -2287,9 +2287,9 @@ health25:
     goto setHealth;
 slot2ac8:
     {
-        const uint32_t word7 = as<DestructNode>(nodeSavedSaved)->word;
+        const uint32_t partWord5 = as<DestructNode>(nodeSavedSaved)->word;
         const uint32_t game6 = sdata->game;
-        const uint32_t wordShifted7 = word7 >> 7;
+        const uint32_t wordShifted7 = partWord5 >> 7;
         const uint32_t levelBlock7 = game6 + 0x1a8000u;
         const uint64_t interactiveIndex7 = wide(wordShifted7) & 0x7ffull;
         fieldAt<&DriveIn::legId0>(levelBlock7 + 0x2ac8) = static_cast<uint32_t>(interactiveIndex7);
@@ -2301,9 +2301,9 @@ slot2ac8:
     goto setHealth;
 slot2acc:
     {
-        const uint32_t word8 = as<DestructNode>(nodeSavedSaved)->word;
+        const uint32_t partWord6 = as<DestructNode>(nodeSavedSaved)->word;
         const uint32_t game7 = sdata->game;
-        const uint32_t wordShifted8 = word8 >> 7;
+        const uint32_t wordShifted8 = partWord6 >> 7;
         const uint32_t levelBlock8 = game7 + 0x1a8000u;
         const uint64_t interactiveIndex8 = wide(wordShifted8) & 0x7ffull;
         fieldAt<&DriveIn::legId1>(levelBlock8 + 0x2acc) = static_cast<uint32_t>(interactiveIndex8);
@@ -2315,9 +2315,9 @@ slot2acc:
     goto setHealth;
 slot2ad0:
     {
-        const uint32_t word9 = as<DestructNode>(nodeSavedSaved)->word;
+        const uint32_t partWord7 = as<DestructNode>(nodeSavedSaved)->word;
         const uint32_t game8 = sdata->game;
-        const uint32_t wordShifted9 = word9 >> 7;
+        const uint32_t wordShifted9 = partWord7 >> 7;
         const uint32_t levelBlock9 = game8 + 0x1a8000u;
         const uint64_t interactiveIndex9 = wide(wordShifted9) & 0x7ffull;
         fieldAt<&DriveIn::legId2>(levelBlock9 + 0x2ad0) = static_cast<uint32_t>(interactiveIndex9);
@@ -2329,9 +2329,9 @@ slot2ad0:
     goto setHealth;
 slot2ad4:
     {
-        const uint32_t word10 = as<DestructNode>(nodeSavedSaved)->word;
+        const uint32_t partWord8 = as<DestructNode>(nodeSavedSaved)->word;
         const uint32_t game9 = sdata->game;
-        const uint32_t wordShifted10 = word10 >> 7;
+        const uint32_t wordShifted10 = partWord8 >> 7;
         const uint32_t levelBlock10 = game9 + 0x1a8000u;
         const uint64_t interactiveIndex10 = wide(wordShifted10) & 0x7ffull;
         fieldAt<&DriveIn::baseId>(levelBlock10 + 0x2ad4) = static_cast<uint32_t>(interactiveIndex10);
@@ -2473,8 +2473,8 @@ storeHealth:
         const uint32_t entryOffset5 = shellDestructibles6 << 6;
         const uint32_t entryAt5 = self + entryOffset5;
         element<&GameData::shellDestructibles>(entryAt5 + 0x8) = call.reg(s1);
-        const uint32_t word11 = as<hierhead>(nodeSavedSaved)->word;
-        nodeOpcode2 = wide(word11) & 0x3full;
+        const uint32_t finalNodeWord = as<hierhead>(nodeSavedSaved)->word;
+        nodeOpcode2 = wide(finalNodeWord) & 0x3full;
         call.leave64(v0, nodeOpcode2);
         call.leave(v1, entryAt5);
         call.leave(a0, 0x1f);
@@ -2549,7 +2549,7 @@ TMB_ROUTINE(0x121dc0, "DoEffect__12DestructibleP8_fvectoriiP9_hierheadii", calls
     uint32_t c0_2;
     uint32_t c0_22;
     uint32_t c0_23;
-    uint32_t sum8;
+    uint32_t jitteredPointY;
     uint32_t c0_24;
     uint32_t c0_07526;
     uint32_t c0_07527;
@@ -3372,9 +3372,9 @@ afterIsInteractiveAVehicle1:
                 const uint32_t driveAnglesWord4 = as<Vehicle>(hitCar)->driveAnglesWord4;
                 as<DestructibleDoEffectFrame>(call.sp())->pushY = driveAnglesWord4;
                 const uint32_t driveAnglesWord8 = as<Vehicle>(hitCar)->driveAnglesWord8;
-                const uint32_t sum = bozo::fadd(ctx, driveAnglesWord8, c3_14159);
-                as<DestructibleDoEffectFrame>(call.sp())->pushZ = sum;
-                f[0] = sum;
+                const uint32_t reversedHeading = bozo::fadd(ctx, driveAnglesWord8, c3_14159);
+                as<DestructibleDoEffectFrame>(call.sp())->pushZ = reversedHeading;
+                f[0] = reversedHeading;
                 f[1] = driveAnglesWord4;
                 f[2] = c3_14159;
                 hitSpeed = f21Value;
@@ -5263,8 +5263,8 @@ afterPlayDestructibleSound37:
     goto repeat122ea0;
 effectPart97:
     {
-        const uint32_t word2 = as<hierhead>(hierarchyNode)->word;
-        nodeOpcode2 = wide(word2) & 0x3full;
+        const uint32_t effectNodeWord = as<hierhead>(hierarchyNode)->word;
+        nodeOpcode2 = wide(effectNodeWord) & 0x3full;
         call.leave64(v0, nodeOpcode2);
         call.leave(v1, 6);
     }
@@ -5855,10 +5855,10 @@ afterBlowDebris22:
     {
         {
             const uint32_t positionZ = as<Destructible>(self)->positionZ;
-            const uint32_t difference = bozo::fsub(ctx, positionZ, 0x40800000u);
-            as<Destructible>(self)->positionZ = difference;
+            const uint32_t loweredZ = bozo::fsub(ctx, positionZ, 0x40800000u);
+            as<Destructible>(self)->positionZ = loweredZ;
             first = as<DestructibleDoEffectFrame>(call.sp())->first;
-            f[0] = difference;
+            f[0] = loweredZ;
             f[1] = 0x40800000u;
         }
         const uint64_t effectPosArg3 = call.reg64(s0);
@@ -6488,9 +6488,9 @@ repeat123ed8:
             const uint32_t baseX = as<DestructibleDoEffectFrame>(call.sp())->baseX;
             const uint32_t f12Value = f[21];
             const uint32_t f13Value = f[20];
-            const uint32_t sum2 = bozo::fadd(ctx, baseX, jitterX);
-            as<DestructibleDoEffectFrame>(call.sp())->fxVecX = sum2;
-            f[1] = sum2;
+            const uint32_t jitteredFxX = bozo::fadd(ctx, baseX, jitterX);
+            as<DestructibleDoEffectFrame>(call.sp())->fxVecX = jitteredFxX;
+            f[1] = jitteredFxX;
             f[12] = f12Value;
             f[13] = f13Value;
         }
@@ -6500,10 +6500,10 @@ repeat123ed8:
             {
                 const uint32_t baseY = as<DestructibleDoEffectFrame>(call.sp())->baseY;
                 const uint32_t baseZ = as<DestructibleDoEffectFrame>(call.sp())->baseZ;
-                const uint32_t sum3 = bozo::fadd(ctx, baseY, jitterY);
+                const uint32_t jitteredFxY = bozo::fadd(ctx, baseY, jitterY);
                 as<DestructibleDoEffectFrame>(call.sp())->fxVecZ = baseZ;
-                as<DestructibleDoEffectFrame>(call.sp())->fxVecY = sum3;
-                f[1] = sum3;
+                as<DestructibleDoEffectFrame>(call.sp())->fxVecY = jitteredFxY;
+                f[1] = jitteredFxY;
                 f[2] = baseZ;
                 f[12] = 0x41700000u;
                 f[13] = 0x41f00000u;
@@ -6893,9 +6893,9 @@ effectPart151:
             {
                 {
                     const uint32_t f1Value = std::bit_cast<uint32_t>(as<FVector>(fVector)->x);
-                    const uint32_t sum4 = bozo::fadd(ctx, f1Value, jitterX);
-                    as<FVector>(fVector)->x = std::bit_cast<float>(static_cast<uint32_t>(sum4));
-                    f[1] = sum4;
+                    const uint32_t jitteredPointX = bozo::fadd(ctx, f1Value, jitterX);
+                    as<FVector>(fVector)->x = std::bit_cast<float>(static_cast<uint32_t>(jitteredPointX));
+                    f[1] = jitteredPointX;
                     f[12] = 0xc2480000u;
                     f[13] = 0x42480000u;
                 }
@@ -6906,11 +6906,11 @@ effectPart151:
             pointY = std::bit_cast<uint32_t>(as<FVector>(fVector)->y);
             f[13] = f[21];
             as<FVector>(fVector)->z = std::bit_cast<float>(static_cast<uint32_t>(f[22]));
-            sum8 = bozo::fadd(ctx, pointY, jitterY);
-            f[1] = sum8;
+            jitteredPointY = bozo::fadd(ctx, pointY, jitterY);
+            f[1] = jitteredPointY;
             call.leave(at, 0x41700000); // 15.0f
             f[12] = 0x41700000u;
-            as<FVector>(fVector)->y = std::bit_cast<float>(static_cast<uint32_t>(sum8));
+            as<FVector>(fVector)->y = std::bit_cast<float>(static_cast<uint32_t>(jitteredPointY));
             if (call.callGuest(8, kMathfRandf, kAfterMathfRandf6)) return;
         afterMathfRandf6:
             call.move(a0, s0);
@@ -7052,9 +7052,9 @@ repeat124468:
         {
             {
                 const uint32_t cminus2717 = 0xc529d000u; // -2717.0f
-                const uint32_t sum5 = bozo::fadd(ctx, jitterX, cminus2717);
-                as<DestructibleDoEffectFrame>(call.sp())->baseX = sum5;
-                f[0] = sum5;
+                const uint32_t offsetBaseX = bozo::fadd(ctx, jitterX, cminus2717);
+                as<DestructibleDoEffectFrame>(call.sp())->baseX = offsetBaseX;
+                f[0] = offsetBaseX;
                 f[1] = cminus2717;
                 f[12] = 0xc1200000u;
                 f[13] = 0x41200000u;
@@ -7066,9 +7066,9 @@ repeat124468:
         {
             {
                 const uint32_t c511 = 0x43ff8000u; // 511.0f
-                const uint32_t sum6 = bozo::fadd(ctx, jitterY, c511);
-                as<DestructibleDoEffectFrame>(call.sp())->baseY = sum6;
-                f[0] = sum6;
+                const uint32_t offsetBaseY = bozo::fadd(ctx, jitterY, c511);
+                as<DestructibleDoEffectFrame>(call.sp())->baseY = offsetBaseY;
+                f[0] = offsetBaseY;
                 f[1] = c511;
                 f[12] = 0xc2340000u;
                 f[13] = 0x42340000u;
@@ -7081,9 +7081,9 @@ repeat124468:
         {
             const uint32_t f12Value2 = f[24];
             const uint32_t f13Value2 = f[23];
-            const uint32_t sum7 = bozo::fadd(ctx, jitterZ, 0x42700000u);
-            as<DestructibleDoEffectFrame>(call.sp())->baseZ = sum7;
-            f[0] = sum7;
+            const uint32_t raisedBaseZ = bozo::fadd(ctx, jitterZ, 0x42700000u);
+            as<DestructibleDoEffectFrame>(call.sp())->baseZ = raisedBaseZ;
+            f[0] = raisedBaseZ;
             f[1] = 0x42700000u;
             f[12] = f12Value2;
             f[13] = f13Value2;

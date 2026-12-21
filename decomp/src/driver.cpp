@@ -45,43 +45,43 @@ TMB_ROUTINE(0x1282d0, "driverSetPlayerToHunt__6DriverP7Vehicle", leaf, v0)
 {
     const uint32_t driver = call.arg(0);
     const uint32_t vehicle = call.arg(1);
-    const int32_t value = std::bit_cast<int32_t>(as<Vehicle>(vehicle)->cs);
+    const int32_t vehicleCs = std::bit_cast<int32_t>(as<Vehicle>(vehicle)->cs);
     as<Driver>(driver)->targetLeadPos = static_cast<int32_t>(vehicle + 0x1f20u);
     as<Driver>(driver)->targetVehicle = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(vehicle)));
-    as<Driver>(driver)->targetPos = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value + 0x10u)));
-    as<Driver>(driver)->targetCs = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value)));
+    as<Driver>(driver)->targetPos = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(vehicleCs + 0x10u)));
+    as<Driver>(driver)->targetCs = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(vehicleCs)));
     call.ret(call.arg(1) + 0x1f20u);
 
     // The registers the original leaves.
-    call.leave(3, value + 0x10u); // v1
-    call.leave(6, value); // a2
+    call.leave(3, vehicleCs + 0x10u); // v1
+    call.leave(6, vehicleCs); // a2
 }
 
 // int Driver::driverInitTurn(void)
 TMB_ROUTINE(0x1282f0, "driverInitTurn__6Driver", leaf, v0)
 {
     const uint32_t driver = call.arg(0);
-    const int32_t value = std::bit_cast<int32_t>(as<Driver>(driver)->vehicle);
+    const int32_t driverVehicle = std::bit_cast<int32_t>(as<Driver>(driver)->vehicle);
     // type: value Vehicle
     as<Driver>(driver)->steerStrength = std::bit_cast<uint32_t>(static_cast<int32_t>(100));
     as<Driver>(driver)->turnInitPending = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
     as<Driver>(driver)->nextPointChosen = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
     as<Driver>(driver)->turnedAngle = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
     as<Driver>(driver)->turnFrames = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
-    if (static_cast<int32_t>(value) == 0)
+    if (static_cast<int32_t>(driverVehicle) == 0)
     {
         call.ret(0x64u);
 
         // The registers the original leaves.
-        call.leave(3, value); // v1
+        call.leave(3, driverVehicle); // v1
     }
     else
     {
-        as<Vehicle>(value)->reactedToCollision = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+        as<Vehicle>(driverVehicle)->reactedToCollision = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
         call.ret(0x64u);
 
         // The registers the original leaves.
-        call.leave(3, value); // v1
+        call.leave(3, driverVehicle); // v1
     }
 }
 
@@ -89,10 +89,10 @@ TMB_ROUTINE(0x1282f0, "driverInitTurn__6Driver", leaf, v0)
 TMB_ROUTINE(0x1289c0, "driverSetLineDriving__6Driverb", leaf, v0)
 {
     const uint32_t driver = call.arg(0);
-    const int32_t value = std::bit_cast<int32_t>(as<Driver>(driver)->lineDriving);
-    if (call.arg64(1) == static_cast<int32_t>(value))
+    const int32_t oldLineDriving = std::bit_cast<int32_t>(as<Driver>(driver)->lineDriving);
+    if (call.arg64(1) == static_cast<int32_t>(oldLineDriving))
     {
-        call.ret(value);
+        call.ret(oldLineDriving);
     }
     else
     {
@@ -111,7 +111,7 @@ TMB_ROUTINE(0x1289c0, "driverSetLineDriving__6Driverb", leaf, v0)
             as<Driver>(call.arg(0))->performing = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
             as<Driver>(call.arg(0))->turning = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
             as<Driver>(call.arg(0))->movingBetweenPoints = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
-            call.ret(value);
+            call.ret(oldLineDriving);
         }
     }
 }
@@ -120,22 +120,22 @@ TMB_ROUTINE(0x1289c0, "driverSetLineDriving__6Driverb", leaf, v0)
 TMB_ROUTINE(0x128a00, "driverMustSnipe__6Driver", leaf, v0)
 {
     const uint32_t driver = call.arg(0);
-    const int32_t value = std::bit_cast<int32_t>(as<Driver>(driver)->targetVehicle);
+    const int32_t snipeTarget = std::bit_cast<int32_t>(as<Driver>(driver)->targetVehicle);
     // type: value Vehicle
     const int32_t game = std::bit_cast<int32_t>(sdata->game);
-    const int32_t value2 = std::bit_cast<int32_t>(as<Vehicle>(value)->playerIndex);
-    const int32_t value3 = std::bit_cast<int32_t>(as<Driver>(driver)->currentGroup);
-    const int32_t value4 = std::bit_cast<int32_t>(as<Driver>(driver)->attractorPoints);
-    const int32_t value5 = call.read<int32_t>(((game + 0x1b3fe0u) + (value2 << 2)));
-    const int32_t value6 = call.read<int32_t>((value4 + (value3 << 2)) + 0x8u);
+    const int32_t targetPlayer = std::bit_cast<int32_t>(as<Vehicle>(snipeTarget)->playerIndex);
+    const int32_t groupIndex = std::bit_cast<int32_t>(as<Driver>(driver)->currentGroup);
+    const int32_t pointsTable = std::bit_cast<int32_t>(as<Driver>(driver)->attractorPoints);
+    const int32_t value5 = call.read<int32_t>(((game + 0x1b3fe0u) + (targetPlayer << 2)));
+    const int32_t value6 = call.read<int32_t>((pointsTable + (groupIndex << 2)) + 0x8u);
     const uint8_t value7 = call.read<uint8_t>((value6 + value5) + 0x140u);
     call.ret((static_cast<uint32_t>(value7) >> 7));
 
     // The registers the original leaves.
     call.leave(3, (value6 + value5)); // v1
-    call.leave(5, (value4 + (value3 << 2))); // a1
-    call.leave(6, ((game + 0x1b3fe0u) + (value2 << 2))); // a2
-    call.leave(7, (value3 << 2)); // a3
+    call.leave(5, (pointsTable + (groupIndex << 2))); // a1
+    call.leave(6, ((game + 0x1b3fe0u) + (targetPlayer << 2))); // a2
+    call.leave(7, (groupIndex << 2)); // a3
 }
 
 // void Driver::driverUpdatePointInfo(void): the way to the driver's target point (this + 0x174, its position +0x10)
@@ -260,13 +260,13 @@ TMB_ROUTINE(0x128420, "driverSmoothlyTurn__6Driverf", calls, none)
             {
                 const uint32_t angularStepWord8 = as<Vehicle>(vehicle2)->angularStepWord8;
                 const uint32_t yaw = as<HierCsPool>(vehicleCs)->yaw;
-                const uint32_t product = bozo::fmul(ctx, angularStepWord8, f[2]);
-                const uint32_t sum = bozo::fadd(ctx, yaw, product);
-                const uint32_t difference = bozo::fsub(ctx, heading, sum);
-                as<DriverDriverSmoothlyTurnFrame>(call.sp())->angleOff = difference;
-                f[0] = product;
-                f[1] = sum;
-                f[12] = difference;
+                const uint32_t yawStep = bozo::fmul(ctx, angularStepWord8, f[2]);
+                const uint32_t nextYaw = bozo::fadd(ctx, yaw, yawStep);
+                const uint32_t angleOffset = bozo::fsub(ctx, heading, nextYaw);
+                as<DriverDriverSmoothlyTurnFrame>(call.sp())->angleOff = angleOffset;
+                f[0] = yawStep;
+                f[1] = nextYaw;
+                f[12] = angleOffset;
             }
             call.leave(v0, vehicleCs);
             call.leave(v1, vehicle2);
@@ -291,9 +291,9 @@ TMB_ROUTINE(0x128420, "driverSmoothlyTurn__6Driverf", calls, none)
          // type: vehicle Vehicle
         deadZone = kDeadZone;
         const uint32_t absAngularStepWord8 = as<Vehicle>(vehicle)->angularStepWord8 & 0x7fffffffu;
-        const uint32_t sum2 = bozo::fadd(ctx, absAngularStepWord8, absAngularStepWord8);
-        bozo::fcompare(ctx, bozo::ps2f::lt(sum2, deadZone));
-        f[0] = sum2;
+        const uint32_t doubledTurnStep = bozo::fadd(ctx, absAngularStepWord8, absAngularStepWord8);
+        bozo::fcompare(ctx, bozo::ps2f::lt(doubledTurnStep, deadZone));
+        f[0] = doubledTurnStep;
         f[1] = deadZone;
     }
     if (bozo::fcond(ctx))
@@ -619,22 +619,22 @@ TMB_ROUTINE(0x127ca0, "driverCalcDistFromLine__6DriverP8_fvectorT1T1", calls, f0
             const uint32_t f2Value = call.read<uint32_t>(p);
             const uint32_t f3Value = std::bit_cast<uint32_t>(as<FVector>(a)->y);
             const uint32_t f4Value = call.read<uint32_t>(b + 4);
-            const uint32_t difference = bozo::fsub(ctx, f2Value, lineStartX); // p.x - a.x
+            const uint32_t pointDx = bozo::fsub(ctx, f2Value, lineStartX); // p.x - a.x
             const uint32_t f0Value = call.read<uint32_t>(p + 4);
             const uint32_t f1Value = call.read<uint32_t>(b);
-            const uint32_t difference2 = bozo::fsub(ctx, f4Value, f3Value); // b.y - a.y
-            const uint32_t difference3 = bozo::fsub(ctx, f0Value, f3Value); // p.y - a.y
-            const uint32_t difference4 = bozo::fsub(ctx, f1Value, lineStartX); // b.x - a.x
+            const uint32_t segmentDy = bozo::fsub(ctx, f4Value, f3Value); // b.y - a.y
+            const uint32_t pointDy = bozo::fsub(ctx, f0Value, f3Value); // p.y - a.y
+            const uint32_t segmentDx = bozo::fsub(ctx, f1Value, lineStartX); // b.x - a.x
             zero2 = 0;
-            const uint32_t product2 = bozo::fmul(ctx, difference, difference2);
-            const uint32_t product3 = bozo::fmul(ctx, difference3, difference4);
-            bozo::fcompare(ctx, bozo::ps2f::eq(difference4, zero2));
-            const uint32_t difference5 = bozo::fsub(ctx, product3, product2); // the cross product
-            f[0] = product3;
-            f[1] = difference4;
-            f[2] = difference5;
+            const uint32_t crossTermA = bozo::fmul(ctx, pointDx, segmentDy);
+            const uint32_t crossTermB = bozo::fmul(ctx, pointDy, segmentDx);
+            bozo::fcompare(ctx, bozo::ps2f::eq(segmentDx, zero2));
+            const uint32_t crossProduct = bozo::fsub(ctx, crossTermB, crossTermA); // the cross product
+            f[0] = crossTermB;
+            f[1] = segmentDx;
+            f[2] = crossProduct;
             f[3] = f3Value;
-            lineDy = difference2;
+            lineDy = segmentDy;
             f[12] = zero2;
         }
         bool degenerate = false;
@@ -647,17 +647,17 @@ TMB_ROUTINE(0x127ca0, "driverCalcDistFromLine__6DriverP8_fvectorT1T1", calls, f0
         if (!degenerate)
         {
             {
-                const uint32_t product4 = bozo::fmul(ctx, f[1], f[1]);
-                const uint32_t product5 = bozo::fmul(ctx, lineDy, lineDy);
-                const uint32_t product6 = bozo::fmul(ctx, f[2], f[2]);
-                const uint32_t sum = bozo::fadd(ctx, product4, product5);
-                const uint32_t quotient = bozo::fdiv(ctx, product6, sum);
-                const uint32_t root = bozo::fsqrt(ctx, quotient);
+                const uint32_t segmentDxSquared = bozo::fmul(ctx, f[1], f[1]);
+                const uint32_t segmentDySquared = bozo::fmul(ctx, lineDy, lineDy);
+                const uint32_t crossSquared = bozo::fmul(ctx, f[2], f[2]);
+                const uint32_t segmentLengthSquared = bozo::fadd(ctx, segmentDxSquared, segmentDySquared);
+                const uint32_t distanceSquared = bozo::fdiv(ctx, crossSquared, segmentLengthSquared);
+                const uint32_t root = bozo::fsqrt(ctx, distanceSquared);
                 bozo::fcompare(ctx, bozo::ps2f::eq(root, root));
                 f[0] = root;
-                f[1] = product5;
-                f[2] = product6;
-                distance = quotient;
+                f[1] = segmentDySquared;
+                f[2] = crossSquared;
+                distance = distanceSquared;
             }
             if (bozo::fcond(ctx))
                 distance = f[0];
@@ -688,9 +688,9 @@ TMB_ROUTINE(0x127ca0, "driverCalcDistFromLine__6DriverP8_fvectorT1T1", calls, f0
         call.leave(a0, call.sp());
         {
             const uint32_t legHeading = as<Driver>(driver)->legHeading;
-            const uint32_t difference6 = bozo::fsub(ctx, legHeading, headingToTarget);
-            as<DriverDriverCalcDistFromLineFrame>(call.sp())->headingDiff = difference6;
-            f[0] = difference6;
+            const uint32_t headingDifference = bozo::fsub(ctx, legHeading, headingToTarget);
+            as<DriverDriverCalcDistFromLineFrame>(call.sp())->headingDiff = headingDifference;
+            f[0] = headingDifference;
         }
         if (call.callGuest(8, kBoundFAngle, kBounded))
             return;

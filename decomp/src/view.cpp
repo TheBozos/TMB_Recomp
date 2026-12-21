@@ -95,26 +95,26 @@ TMB_ROUTINE(0x1fd238, "viewGetViewCs__Fi", leaf, v0)
 // float *viewGetWeTrans(int view): the translation part of the view's world context.
 TMB_ROUTINE(0x1fd2e8, "viewGetWeTrans__Fi", leaf, v0)
 {
-    const int64_t product = static_cast<int64_t>(static_cast<int32_t>(call.arg(0))) * 0xf0;
-    call.ret(static_cast<uint32_t>(product) + g::worldCtx + 0x20);
+    const int64_t ctxOffset = static_cast<int64_t>(static_cast<int32_t>(call.arg(0))) * 0xf0;
+    call.ret(static_cast<uint32_t>(ctxOffset) + g::worldCtx + 0x20);
 
     // mult leaves HI/LO; v1 held the stride, a0 the offset.
-    call.ctx->lo = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(product)));
-    call.ctx->hi = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(product >> 32)));
+    call.ctx->lo = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(ctxOffset)));
+    call.ctx->hi = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(ctxOffset >> 32)));
     call.leave(3, 0xf0);
-    call.leave(4, static_cast<uint32_t>(product));
+    call.leave(4, static_cast<uint32_t>(ctxOffset));
 }
 
 // ViewDb *viewGetDb(int view)
 TMB_ROUTINE(0x1fdb68, "viewGetDb__Fi", leaf, v0)
 {
-    const int64_t product = static_cast<int64_t>(static_cast<int32_t>(call.arg(0))) * 0x360;
-    call.ret(static_cast<uint32_t>(product) + g::viewDb);
+    const int64_t dbOffset = static_cast<int64_t>(static_cast<int32_t>(call.arg(0))) * 0x360;
+    call.ret(static_cast<uint32_t>(dbOffset) + g::viewDb);
 
-    call.ctx->lo = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(product)));
-    call.ctx->hi = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(product >> 32)));
+    call.ctx->lo = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(dbOffset)));
+    call.ctx->hi = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(dbOffset >> 32)));
     call.leave(3, 0x360);
-    call.leave(4, static_cast<uint32_t>(product));
+    call.leave(4, static_cast<uint32_t>(dbOffset));
 }
 
 // int viewGetNumViews(void)
@@ -205,8 +205,8 @@ TMB_ROUTINE(0x1fe560, "viewGetDef__Fi", leaf, v0)
 TMB_ROUTINE(0x1fd170, "viewGetRot__Fi", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
-    const int32_t value = std::bit_cast<int32_t>(element<&GameData::viewInfo>(((call.arg(0) << 4) + sym::viewInfo.address)));
-    call.ret(value + 0x60u);
+    const int32_t viewCs = std::bit_cast<int32_t>(element<&GameData::viewInfo>(((call.arg(0) << 4) + sym::viewInfo.address)));
+    call.ret(viewCs + 0x60u);
 
     // The registers the original leaves.
     call.leave(4, ((arg0 << 4) + sym::viewInfo.address)); // a0
@@ -216,8 +216,8 @@ TMB_ROUTINE(0x1fd170, "viewGetRot__Fi", leaf, v0)
 TMB_ROUTINE(0x1fd190, "viewGetMat__Fi", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
-    const int32_t value = std::bit_cast<int32_t>(element<&GameData::viewInfo>(((call.arg(0) << 4) + sym::viewInfo.address)));
-    call.ret(value + 0x20u);
+    const int32_t viewCs = std::bit_cast<int32_t>(element<&GameData::viewInfo>(((call.arg(0) << 4) + sym::viewInfo.address)));
+    call.ret(viewCs + 0x20u);
 
     // The registers the original leaves.
     call.leave(4, ((arg0 << 4) + sym::viewInfo.address)); // a0
@@ -227,8 +227,8 @@ TMB_ROUTINE(0x1fd190, "viewGetMat__Fi", leaf, v0)
 TMB_ROUTINE(0x1fd1b0, "viewGetTrans__Fi", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
-    const int32_t value = std::bit_cast<int32_t>(element<&GameData::viewInfo>(((call.arg(0) << 4) + sym::viewInfo.address)));
-    call.ret(value + 0x10u);
+    const int32_t viewCs = std::bit_cast<int32_t>(element<&GameData::viewInfo>(((call.arg(0) << 4) + sym::viewInfo.address)));
+    call.ret(viewCs + 0x10u);
 
     // The registers the original leaves.
     call.leave(4, ((arg0 << 4) + sym::viewInfo.address)); // a0
@@ -239,21 +239,21 @@ TMB_ROUTINE(0x1fd1d0, "viewSetRot__FP8_fvectori", leaf, v0)
 {
     const uint32_t fvector = call.arg(0);
     const uint32_t arg1 = call.arg(1);
-    const float value = as<FVector>(fvector)->x;
-    const int32_t value2 = std::bit_cast<int32_t>(element<&GameData::viewInfo>(((call.arg(1) << 4) + sym::viewInfo.address)));
+    const float rotX = as<FVector>(fvector)->x;
+    const int32_t viewCs = std::bit_cast<int32_t>(element<&GameData::viewInfo>(((call.arg(1) << 4) + sym::viewInfo.address)));
     // type: value2 HierCsPool
-    as<HierCsPool>(value2)->pitch = std::bit_cast<uint32_t>(static_cast<float>(value));
-    const float value3 = as<FVector>(fvector)->y;
-    as<HierCsPool>(value2)->roll = std::bit_cast<uint32_t>(static_cast<float>(value3));
-    const float value4 = as<FVector>(fvector)->z;
-    as<HierCsPool>(value2)->yaw = std::bit_cast<uint32_t>(static_cast<float>(value4));
-    call.ret(value2);
-    call.retFloat(value3);
+    as<HierCsPool>(viewCs)->pitch = std::bit_cast<uint32_t>(static_cast<float>(rotX));
+    const float rotY = as<FVector>(fvector)->y;
+    as<HierCsPool>(viewCs)->roll = std::bit_cast<uint32_t>(static_cast<float>(rotY));
+    const float rotZ = as<FVector>(fvector)->z;
+    as<HierCsPool>(viewCs)->yaw = std::bit_cast<uint32_t>(static_cast<float>(rotZ));
+    call.ret(viewCs);
+    call.retFloat(rotY);
 
     // The registers the original leaves.
     call.leave(5, ((arg1 << 4) + sym::viewInfo.address)); // a1
-    call.leaveF(0, value3);
-    call.leaveF(1, value4);
+    call.leaveF(0, rotY);
+    call.leaveF(1, rotZ);
 }
 
 // viewSetTrans(_fvector *, int)
@@ -261,21 +261,21 @@ TMB_ROUTINE(0x1fd200, "viewSetTrans__FP8_fvectori", leaf, v0)
 {
     const uint32_t fvector = call.arg(0);
     const uint32_t arg1 = call.arg(1);
-    const float value = as<FVector>(fvector)->x;
-    const int32_t value2 = std::bit_cast<int32_t>(element<&GameData::viewInfo>(((call.arg(1) << 4) + sym::viewInfo.address)));
+    const float posX = as<FVector>(fvector)->x;
+    const int32_t viewCs = std::bit_cast<int32_t>(element<&GameData::viewInfo>(((call.arg(1) << 4) + sym::viewInfo.address)));
     // type: value2 HierCsPool
-    as<HierCsPool>(value2)->positionX = std::bit_cast<uint32_t>(static_cast<float>(value));
-    const float value3 = as<FVector>(fvector)->y;
-    as<HierCsPool>(value2)->positionY = std::bit_cast<uint32_t>(static_cast<float>(value3));
-    const float value4 = as<FVector>(fvector)->z;
-    as<HierCsPool>(value2)->positionZ = std::bit_cast<uint32_t>(static_cast<float>(value4));
-    call.ret(value2);
-    call.retFloat(value3);
+    as<HierCsPool>(viewCs)->positionX = std::bit_cast<uint32_t>(static_cast<float>(posX));
+    const float posY = as<FVector>(fvector)->y;
+    as<HierCsPool>(viewCs)->positionY = std::bit_cast<uint32_t>(static_cast<float>(posY));
+    const float posZ = as<FVector>(fvector)->z;
+    as<HierCsPool>(viewCs)->positionZ = std::bit_cast<uint32_t>(static_cast<float>(posZ));
+    call.ret(viewCs);
+    call.retFloat(posY);
 
     // The registers the original leaves.
     call.leave(5, ((arg1 << 4) + sym::viewInfo.address)); // a1
-    call.leaveF(0, value3);
-    call.leaveF(1, value4);
+    call.leaveF(0, posY);
+    call.leaveF(1, posZ);
 }
 
 // int viewGetWorldToScreenMat(int viewIndex)
@@ -333,17 +333,17 @@ TMB_ROUTINE(0x1fdb38, "viewGetBgColor__FRiT0T0T0", leaf, v0)
 TMB_ROUTINE(0x1fde00, "viewGetZBuffParams__FiPfT1", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
-    const float value = std::bit_cast<float>(element<&GameData::viewScreenMats>(((call.arg(0) << 6) + sym::viewScreenMats.address) + 0x28u));
-    as<FloatCell>(call.arg(1))->value = std::bit_cast<uint32_t>(static_cast<float>(value));
-    const float value2 = std::bit_cast<float>(element<&GameData::viewScreenMats>(((call.arg(0) << 6) + sym::viewScreenMats.address) + 0x2cu));
-    as<FloatCell>(call.arg(2))->value = std::bit_cast<uint32_t>(static_cast<float>(value2));
+    const float zNear = std::bit_cast<float>(element<&GameData::viewScreenMats>(((call.arg(0) << 6) + sym::viewScreenMats.address) + 0x28u));
+    as<FloatCell>(call.arg(1))->value = std::bit_cast<uint32_t>(static_cast<float>(zNear));
+    const float zFar = std::bit_cast<float>(element<&GameData::viewScreenMats>(((call.arg(0) << 6) + sym::viewScreenMats.address) + 0x2cu));
+    as<FloatCell>(call.arg(2))->value = std::bit_cast<uint32_t>(static_cast<float>(zFar));
     call.ret(sym::viewScreenMats.address);
-    call.retFloat(value);
+    call.retFloat(zNear);
 
     // The registers the original leaves.
     call.leave(4, ((arg0 << 6) + sym::viewScreenMats.address)); // a0
-    call.leaveF(0, value);
-    call.leaveF(1, value2);
+    call.leaveF(0, zNear);
+    call.leaveF(1, zFar);
 }
 
 // float viewGetAmbient(float *red, float *green, float *blue)
@@ -364,35 +364,35 @@ TMB_ROUTINE(0x1fdf60, "viewGetAmbient__FPfT0T0", leaf, f0)
 // viewGetWorldCtx(int)
 TMB_ROUTINE(0x1fd250, "viewGetWorldCtx__Fi", leaf, v0)
 {
-    const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, call.arg(0), 0xf0u));
-    call.ret((product + sym::worldCtx.address));
+    const uint32_t ctxOffset = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, call.arg(0), 0xf0u));
+    call.ret((ctxOffset + sym::worldCtx.address));
 
     // The registers the original leaves.
     call.leave(3, 0xf0u); // v1
-    call.leave(4, product); // a0
+    call.leave(4, ctxOffset); // a0
 }
 
 // viewGetWeMat(int)
 TMB_ROUTINE(0x1fd300, "viewGetWeMat__Fi", leaf, v0)
 {
-    const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, call.arg(0), 0xf0u));
-    call.ret((product + 0x4a1250u));
+    const uint32_t ctxOffset = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, call.arg(0), 0xf0u));
+    call.ret((ctxOffset + 0x4a1250u));
 
     // The registers the original leaves.
     call.leave(3, 0xf0u); // v1
-    call.leave(4, product); // a0
+    call.leave(4, ctxOffset); // a0
 }
 
 // viewGetSky(int)
 TMB_ROUTINE(0x1fd408, "viewGetSky__Fi", leaf, v0)
 {
-    const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, call.arg(0), 0xf0u));
-    const int32_t value = std::bit_cast<int32_t>(element<&GameData::worldCtx>((product + sym::worldCtx.address) + 0x4u));
-    call.ret(value);
+    const uint32_t ctxOffset = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, call.arg(0), 0xf0u));
+    const int32_t sky = std::bit_cast<int32_t>(element<&GameData::worldCtx>((ctxOffset + sym::worldCtx.address) + 0x4u));
+    call.ret(sky);
 
     // The registers the original leaves.
     call.leave(3, 0xf0u); // v1
-    call.leave(4, (product + sym::worldCtx.address)); // a0
+    call.leave(4, (ctxOffset + sym::worldCtx.address)); // a0
 }
 
 // int viewSetAmbient(float red, float green, float blue)
@@ -461,22 +461,22 @@ TMB_ROUTINE(0x1fdef8, "viewSetAmbient__Ffff", leaf, v0)
 TMB_ROUTINE(0x1fdf88, "viewGetFov__FiPfT1", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
-    const int32_t value = std::bit_cast<int32_t>(element<&GameData::viewInfo>((sym::viewInfo.address + (call.arg(0) << 4)) + 0x4u));
+    const int32_t viewport = std::bit_cast<int32_t>(element<&GameData::viewInfo>((sym::viewInfo.address + (call.arg(0) << 4)) + 0x4u));
     // type: value ViewportDef
-    const float value2 = std::bit_cast<float>(as<ViewportDef>(value)->fovBase);
-    as<FloatCell>(call.arg(1))->value = std::bit_cast<uint32_t>(static_cast<float>(value2));
-    const float value3 = std::bit_cast<float>(element<&GameData::viewScreenMats>(((call.arg(0) << 6) + sym::viewScreenMats.address) + 0x14u));
-    const float f0 = ps2::div(value3, value2);
+    const float baseFov = std::bit_cast<float>(as<ViewportDef>(viewport)->fovBase);
+    as<FloatCell>(call.arg(1))->value = std::bit_cast<uint32_t>(static_cast<float>(baseFov));
+    const float screenScale = std::bit_cast<float>(element<&GameData::viewScreenMats>(((call.arg(0) << 6) + sym::viewScreenMats.address) + 0x14u));
+    const float f0 = ps2::div(screenScale, baseFov);
     as<FloatCell>(call.arg(2))->value = std::bit_cast<uint32_t>(static_cast<float>(f0));
     call.ret((sym::viewInfo.address + (call.arg(0) << 4)));
     call.retFloat(f0);
 
     // The registers the original leaves.
-    call.leave(3, value); // v1
+    call.leave(3, viewport); // v1
     call.leave(4, ((arg0 << 6) + sym::viewScreenMats.address)); // a0
     call.leave(7, sym::viewScreenMats.address); // a3
     call.leaveF(0, f0);
-    call.leaveF(1, value2);
+    call.leaveF(1, baseFov);
 }
 
 // bool viewGameIsInRearViewMode(void): a view in either rear-view mode (a1 the next view, a2 the count).
@@ -586,170 +586,170 @@ TMB_ROUTINE(0x1fd638, "viewSetVUPacketMat__FPA3_fT0T0", leaf, v0)
     // type: a2 Matrix4
     // type: a1 Matrix4
     // type: a0 Matrix4
-    const int32_t value = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m00);
-    call.write<int32_t>(0x233648u, static_cast<int32_t>(value));
-    const int32_t value2 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m10);
-    call.write<int32_t>(0x23364cu, static_cast<int32_t>(value2));
-    const int32_t value3 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m20);
-    call.write<int32_t>(0x233650u, static_cast<int32_t>(value3));
-    const int32_t value4 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m30);
-    call.write<int32_t>(0x233654u, static_cast<int32_t>(value4));
-    const int32_t value5 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m01);
-    call.write<int32_t>(0x233658u, static_cast<int32_t>(value5));
-    const int32_t value6 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m11);
-    call.write<int32_t>(0x23365cu, static_cast<int32_t>(value6));
-    const int32_t value7 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m21);
-    call.write<int32_t>(0x233660u, static_cast<int32_t>(value7));
-    const int32_t value8 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m31);
-    call.write<int32_t>(0x233664u, static_cast<int32_t>(value8));
-    const int32_t value9 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m02);
-    call.write<int32_t>(0x233668u, static_cast<int32_t>(value9));
-    const int32_t value10 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m12);
-    call.write<int32_t>(0x23366cu, static_cast<int32_t>(value10));
-    const int32_t value11 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m22);
-    call.write<int32_t>(0x233670u, static_cast<int32_t>(value11));
-    const int32_t value12 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m32);
-    call.write<int32_t>(0x233674u, static_cast<int32_t>(value12));
-    const int32_t value13 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m03);
-    call.write<int32_t>(0x233678u, static_cast<int32_t>(value13));
-    const int32_t value14 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m13);
-    call.write<int32_t>(0x23367cu, static_cast<int32_t>(value14));
-    const int32_t value15 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m23);
-    call.write<int32_t>(0x233680u, static_cast<int32_t>(value15));
-    const int32_t value16 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m33);
-    call.write<int32_t>(0x233684u, static_cast<int32_t>(value16));
-    const int32_t value17 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m00);
-    call.write<int32_t>(0x233690u, static_cast<int32_t>(value17));
-    const int32_t value18 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m10);
-    call.write<int32_t>(0x233694u, static_cast<int32_t>(value18));
-    const int32_t value19 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m20);
-    call.write<int32_t>(0x233698u, static_cast<int32_t>(value19));
-    const int32_t value20 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m30);
-    call.write<int32_t>(0x23369cu, static_cast<int32_t>(value20));
-    const int32_t value21 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m01);
-    call.write<int32_t>(0x2336a0u, static_cast<int32_t>(value21));
-    const int32_t value22 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m11);
-    call.write<int32_t>(0x2336a4u, static_cast<int32_t>(value22));
-    const int32_t value23 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m21);
-    call.write<int32_t>(0x2336a8u, static_cast<int32_t>(value23));
-    const int32_t value24 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m31);
-    call.write<int32_t>(0x2336acu, static_cast<int32_t>(value24));
-    const int32_t value25 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m02);
-    call.write<int32_t>(0x2336b0u, static_cast<int32_t>(value25));
-    const int32_t value26 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m12);
-    call.write<int32_t>(0x2336b4u, static_cast<int32_t>(value26));
-    const int32_t value27 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m22);
-    call.write<int32_t>(0x2336b8u, static_cast<int32_t>(value27));
-    const int32_t value28 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m32);
-    call.write<int32_t>(0x2336bcu, static_cast<int32_t>(value28));
-    const int32_t value29 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m03);
-    call.write<int32_t>(0x2336c0u, static_cast<int32_t>(value29));
-    const int32_t value30 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m13);
-    call.write<int32_t>(0x2336c4u, static_cast<int32_t>(value30));
-    const int32_t value31 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m23);
-    call.write<int32_t>(0x2336c8u, static_cast<int32_t>(value31));
-    const int32_t value32 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m33);
-    call.write<int32_t>(0x2336ccu, static_cast<int32_t>(value32));
-    const int32_t value33 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(2))->m00);
-    call.write<int32_t>(0x233738u, static_cast<int32_t>(value33));
-    const int32_t value34 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(2))->m10);
-    call.write<int32_t>(0x23373cu, static_cast<int32_t>(value34));
-    const int32_t value35 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(2))->m20);
-    call.write<int32_t>(0x233740u, static_cast<int32_t>(value35));
-    const int32_t value36 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(2))->m30);
-    call.write<int32_t>(0x233744u, static_cast<int32_t>(value36));
-    const int32_t value37 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(2))->m01);
-    call.write<int32_t>(0x233748u, static_cast<int32_t>(value37));
-    const int32_t value38 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(2))->m11);
-    call.write<int32_t>(0x23374cu, static_cast<int32_t>(value38));
-    const int32_t value39 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(2))->m21);
-    call.write<int32_t>(0x233750u, static_cast<int32_t>(value39));
-    const int32_t value40 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(2))->m31);
-    call.write<int32_t>(0x233754u, static_cast<int32_t>(value40));
-    const int32_t value41 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(2))->m02);
-    call.write<int32_t>(0x233758u, static_cast<int32_t>(value41));
-    const int32_t value42 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(2))->m12);
-    call.write<int32_t>(0x23375cu, static_cast<int32_t>(value42));
-    const int32_t value43 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(2))->m22);
-    call.write<int32_t>(0x233760u, static_cast<int32_t>(value43));
-    const int32_t value44 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(2))->m32);
-    call.write<int32_t>(0x233764u, static_cast<int32_t>(value44));
-    const int32_t value45 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(2))->m03);
-    call.write<int32_t>(0x233768u, static_cast<int32_t>(value45));
-    const int32_t value46 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(2))->m13);
-    call.write<int32_t>(0x23376cu, static_cast<int32_t>(value46));
-    const int32_t value47 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(2))->m23);
-    call.write<int32_t>(0x233770u, static_cast<int32_t>(value47));
-    const int32_t value48 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(2))->m33);
-    call.write<int32_t>(0x233774u, static_cast<int32_t>(value48));
-    const int32_t value49 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m00);
-    call.write<int32_t>(0x233f68u, static_cast<int32_t>(value49));
-    const int32_t value50 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m10);
-    call.write<int32_t>(0x233f6cu, static_cast<int32_t>(value50));
-    const int32_t value51 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m20);
-    call.write<int32_t>(0x233f70u, static_cast<int32_t>(value51));
-    const int32_t value52 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m30);
-    call.write<int32_t>(0x233f74u, static_cast<int32_t>(value52));
-    const int32_t value53 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m01);
-    call.write<int32_t>(0x233f78u, static_cast<int32_t>(value53));
-    const int32_t value54 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m11);
-    call.write<int32_t>(0x233f7cu, static_cast<int32_t>(value54));
-    const int32_t value55 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m21);
-    call.write<int32_t>(0x233f80u, static_cast<int32_t>(value55));
-    const int32_t value56 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m31);
-    call.write<int32_t>(0x233f84u, static_cast<int32_t>(value56));
-    const int32_t value57 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m02);
-    call.write<int32_t>(0x233f88u, static_cast<int32_t>(value57));
-    const int32_t value58 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m12);
-    call.write<int32_t>(0x233f8cu, static_cast<int32_t>(value58));
-    const int32_t value59 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m22);
-    call.write<int32_t>(0x233f90u, static_cast<int32_t>(value59));
-    const int32_t value60 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m32);
-    call.write<int32_t>(0x233f94u, static_cast<int32_t>(value60));
-    const int32_t value61 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m03);
-    call.write<int32_t>(0x233f98u, static_cast<int32_t>(value61));
-    const int32_t value62 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m13);
-    call.write<int32_t>(0x233f9cu, static_cast<int32_t>(value62));
-    const int32_t value63 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m23);
-    call.write<int32_t>(0x233fa0u, static_cast<int32_t>(value63));
-    const int32_t value64 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m33);
-    call.write<int32_t>(0x233fa4u, static_cast<int32_t>(value64));
-    const int32_t value65 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m00);
-    call.write<int32_t>(0x233fb0u, static_cast<int32_t>(value65));
-    const int32_t value66 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m10);
-    call.write<int32_t>(0x233fb4u, static_cast<int32_t>(value66));
-    const int32_t value67 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m20);
-    call.write<int32_t>(0x233fb8u, static_cast<int32_t>(value67));
-    const int32_t value68 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m30);
-    call.write<int32_t>(0x233fbcu, static_cast<int32_t>(value68));
-    const int32_t value69 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m01);
-    call.write<int32_t>(0x233fc0u, static_cast<int32_t>(value69));
-    const int32_t value70 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m11);
-    call.write<int32_t>(0x233fc4u, static_cast<int32_t>(value70));
-    const int32_t value71 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m21);
-    call.write<int32_t>(0x233fc8u, static_cast<int32_t>(value71));
-    const int32_t value72 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m31);
-    call.write<int32_t>(0x233fccu, static_cast<int32_t>(value72));
-    const int32_t value73 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m02);
-    call.write<int32_t>(0x233fd0u, static_cast<int32_t>(value73));
-    const int32_t value74 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m12);
-    call.write<int32_t>(0x233fd4u, static_cast<int32_t>(value74));
-    const int32_t value75 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m22);
-    call.write<int32_t>(0x233fd8u, static_cast<int32_t>(value75));
-    const int32_t value76 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m32);
-    call.write<int32_t>(0x233fdcu, static_cast<int32_t>(value76));
-    const int32_t value77 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m03);
-    call.write<int32_t>(0x233fe0u, static_cast<int32_t>(value77));
-    const int32_t value78 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m13);
-    call.write<int32_t>(0x233fe4u, static_cast<int32_t>(value78));
-    const int32_t value79 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m23);
-    call.write<int32_t>(0x233fe8u, static_cast<int32_t>(value79));
-    const int32_t value80 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m33);
-    call.write<int32_t>(0x233fecu, static_cast<int32_t>(value80));
-    call.ret(value79);
+    const int32_t firstM00 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m00);
+    call.write<int32_t>(0x233648u, static_cast<int32_t>(firstM00));
+    const int32_t firstM10 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m10);
+    call.write<int32_t>(0x23364cu, static_cast<int32_t>(firstM10));
+    const int32_t firstM20 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m20);
+    call.write<int32_t>(0x233650u, static_cast<int32_t>(firstM20));
+    const int32_t firstM30 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m30);
+    call.write<int32_t>(0x233654u, static_cast<int32_t>(firstM30));
+    const int32_t firstM01 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m01);
+    call.write<int32_t>(0x233658u, static_cast<int32_t>(firstM01));
+    const int32_t firstM11 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m11);
+    call.write<int32_t>(0x23365cu, static_cast<int32_t>(firstM11));
+    const int32_t firstM21 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m21);
+    call.write<int32_t>(0x233660u, static_cast<int32_t>(firstM21));
+    const int32_t firstM31 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m31);
+    call.write<int32_t>(0x233664u, static_cast<int32_t>(firstM31));
+    const int32_t firstM02 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m02);
+    call.write<int32_t>(0x233668u, static_cast<int32_t>(firstM02));
+    const int32_t firstM12 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m12);
+    call.write<int32_t>(0x23366cu, static_cast<int32_t>(firstM12));
+    const int32_t firstM22 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m22);
+    call.write<int32_t>(0x233670u, static_cast<int32_t>(firstM22));
+    const int32_t firstM32 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m32);
+    call.write<int32_t>(0x233674u, static_cast<int32_t>(firstM32));
+    const int32_t firstM03 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m03);
+    call.write<int32_t>(0x233678u, static_cast<int32_t>(firstM03));
+    const int32_t firstM13 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m13);
+    call.write<int32_t>(0x23367cu, static_cast<int32_t>(firstM13));
+    const int32_t firstM23 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m23);
+    call.write<int32_t>(0x233680u, static_cast<int32_t>(firstM23));
+    const int32_t firstM33 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m33);
+    call.write<int32_t>(0x233684u, static_cast<int32_t>(firstM33));
+    const int32_t secondM00 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m00);
+    call.write<int32_t>(0x233690u, static_cast<int32_t>(secondM00));
+    const int32_t secondM10 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m10);
+    call.write<int32_t>(0x233694u, static_cast<int32_t>(secondM10));
+    const int32_t secondM20 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m20);
+    call.write<int32_t>(0x233698u, static_cast<int32_t>(secondM20));
+    const int32_t secondM30 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m30);
+    call.write<int32_t>(0x23369cu, static_cast<int32_t>(secondM30));
+    const int32_t secondM01 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m01);
+    call.write<int32_t>(0x2336a0u, static_cast<int32_t>(secondM01));
+    const int32_t secondM11 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m11);
+    call.write<int32_t>(0x2336a4u, static_cast<int32_t>(secondM11));
+    const int32_t secondM21 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m21);
+    call.write<int32_t>(0x2336a8u, static_cast<int32_t>(secondM21));
+    const int32_t secondM31 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m31);
+    call.write<int32_t>(0x2336acu, static_cast<int32_t>(secondM31));
+    const int32_t secondM02 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m02);
+    call.write<int32_t>(0x2336b0u, static_cast<int32_t>(secondM02));
+    const int32_t secondM12 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m12);
+    call.write<int32_t>(0x2336b4u, static_cast<int32_t>(secondM12));
+    const int32_t secondM22 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m22);
+    call.write<int32_t>(0x2336b8u, static_cast<int32_t>(secondM22));
+    const int32_t secondM32 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m32);
+    call.write<int32_t>(0x2336bcu, static_cast<int32_t>(secondM32));
+    const int32_t secondM03 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m03);
+    call.write<int32_t>(0x2336c0u, static_cast<int32_t>(secondM03));
+    const int32_t secondM13 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m13);
+    call.write<int32_t>(0x2336c4u, static_cast<int32_t>(secondM13));
+    const int32_t secondM23 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m23);
+    call.write<int32_t>(0x2336c8u, static_cast<int32_t>(secondM23));
+    const int32_t secondM33 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m33);
+    call.write<int32_t>(0x2336ccu, static_cast<int32_t>(secondM33));
+    const int32_t thirdM00 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(2))->m00);
+    call.write<int32_t>(0x233738u, static_cast<int32_t>(thirdM00));
+    const int32_t thirdM10 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(2))->m10);
+    call.write<int32_t>(0x23373cu, static_cast<int32_t>(thirdM10));
+    const int32_t thirdM20 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(2))->m20);
+    call.write<int32_t>(0x233740u, static_cast<int32_t>(thirdM20));
+    const int32_t thirdM30 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(2))->m30);
+    call.write<int32_t>(0x233744u, static_cast<int32_t>(thirdM30));
+    const int32_t thirdM01 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(2))->m01);
+    call.write<int32_t>(0x233748u, static_cast<int32_t>(thirdM01));
+    const int32_t thirdM11 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(2))->m11);
+    call.write<int32_t>(0x23374cu, static_cast<int32_t>(thirdM11));
+    const int32_t thirdM21 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(2))->m21);
+    call.write<int32_t>(0x233750u, static_cast<int32_t>(thirdM21));
+    const int32_t thirdM31 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(2))->m31);
+    call.write<int32_t>(0x233754u, static_cast<int32_t>(thirdM31));
+    const int32_t thirdM02 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(2))->m02);
+    call.write<int32_t>(0x233758u, static_cast<int32_t>(thirdM02));
+    const int32_t thirdM12 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(2))->m12);
+    call.write<int32_t>(0x23375cu, static_cast<int32_t>(thirdM12));
+    const int32_t thirdM22 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(2))->m22);
+    call.write<int32_t>(0x233760u, static_cast<int32_t>(thirdM22));
+    const int32_t thirdM32 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(2))->m32);
+    call.write<int32_t>(0x233764u, static_cast<int32_t>(thirdM32));
+    const int32_t thirdM03 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(2))->m03);
+    call.write<int32_t>(0x233768u, static_cast<int32_t>(thirdM03));
+    const int32_t thirdM13 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(2))->m13);
+    call.write<int32_t>(0x23376cu, static_cast<int32_t>(thirdM13));
+    const int32_t thirdM23 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(2))->m23);
+    call.write<int32_t>(0x233770u, static_cast<int32_t>(thirdM23));
+    const int32_t thirdM33 = std::bit_cast<int32_t>(as<Matrix4>(call.arg(2))->m33);
+    call.write<int32_t>(0x233774u, static_cast<int32_t>(thirdM33));
+    const int32_t firstM00Copy = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m00);
+    call.write<int32_t>(0x233f68u, static_cast<int32_t>(firstM00Copy));
+    const int32_t firstM10Copy = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m10);
+    call.write<int32_t>(0x233f6cu, static_cast<int32_t>(firstM10Copy));
+    const int32_t firstM20Copy = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m20);
+    call.write<int32_t>(0x233f70u, static_cast<int32_t>(firstM20Copy));
+    const int32_t firstM30Copy = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m30);
+    call.write<int32_t>(0x233f74u, static_cast<int32_t>(firstM30Copy));
+    const int32_t firstM01Copy = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m01);
+    call.write<int32_t>(0x233f78u, static_cast<int32_t>(firstM01Copy));
+    const int32_t firstM11Copy = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m11);
+    call.write<int32_t>(0x233f7cu, static_cast<int32_t>(firstM11Copy));
+    const int32_t firstM21Copy = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m21);
+    call.write<int32_t>(0x233f80u, static_cast<int32_t>(firstM21Copy));
+    const int32_t firstM31Copy = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m31);
+    call.write<int32_t>(0x233f84u, static_cast<int32_t>(firstM31Copy));
+    const int32_t firstM02Copy = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m02);
+    call.write<int32_t>(0x233f88u, static_cast<int32_t>(firstM02Copy));
+    const int32_t firstM12Copy = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m12);
+    call.write<int32_t>(0x233f8cu, static_cast<int32_t>(firstM12Copy));
+    const int32_t firstM22Copy = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m22);
+    call.write<int32_t>(0x233f90u, static_cast<int32_t>(firstM22Copy));
+    const int32_t firstM32Copy = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m32);
+    call.write<int32_t>(0x233f94u, static_cast<int32_t>(firstM32Copy));
+    const int32_t firstM03Copy = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m03);
+    call.write<int32_t>(0x233f98u, static_cast<int32_t>(firstM03Copy));
+    const int32_t firstM13Copy = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m13);
+    call.write<int32_t>(0x233f9cu, static_cast<int32_t>(firstM13Copy));
+    const int32_t firstM23Copy = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m23);
+    call.write<int32_t>(0x233fa0u, static_cast<int32_t>(firstM23Copy));
+    const int32_t firstM33Copy = std::bit_cast<int32_t>(as<Matrix4>(call.arg(0))->m33);
+    call.write<int32_t>(0x233fa4u, static_cast<int32_t>(firstM33Copy));
+    const int32_t secondM00Copy = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m00);
+    call.write<int32_t>(0x233fb0u, static_cast<int32_t>(secondM00Copy));
+    const int32_t secondM10Copy = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m10);
+    call.write<int32_t>(0x233fb4u, static_cast<int32_t>(secondM10Copy));
+    const int32_t secondM20Copy = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m20);
+    call.write<int32_t>(0x233fb8u, static_cast<int32_t>(secondM20Copy));
+    const int32_t secondM30Copy = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m30);
+    call.write<int32_t>(0x233fbcu, static_cast<int32_t>(secondM30Copy));
+    const int32_t secondM01Copy = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m01);
+    call.write<int32_t>(0x233fc0u, static_cast<int32_t>(secondM01Copy));
+    const int32_t secondM11Copy = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m11);
+    call.write<int32_t>(0x233fc4u, static_cast<int32_t>(secondM11Copy));
+    const int32_t secondM21Copy = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m21);
+    call.write<int32_t>(0x233fc8u, static_cast<int32_t>(secondM21Copy));
+    const int32_t secondM31Copy = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m31);
+    call.write<int32_t>(0x233fccu, static_cast<int32_t>(secondM31Copy));
+    const int32_t secondM02Copy = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m02);
+    call.write<int32_t>(0x233fd0u, static_cast<int32_t>(secondM02Copy));
+    const int32_t secondM12Copy = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m12);
+    call.write<int32_t>(0x233fd4u, static_cast<int32_t>(secondM12Copy));
+    const int32_t secondM22Copy = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m22);
+    call.write<int32_t>(0x233fd8u, static_cast<int32_t>(secondM22Copy));
+    const int32_t secondM32Copy = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m32);
+    call.write<int32_t>(0x233fdcu, static_cast<int32_t>(secondM32Copy));
+    const int32_t secondM03Copy = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m03);
+    call.write<int32_t>(0x233fe0u, static_cast<int32_t>(secondM03Copy));
+    const int32_t secondM13Copy = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m13);
+    call.write<int32_t>(0x233fe4u, static_cast<int32_t>(secondM13Copy));
+    const int32_t secondM23Copy = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m23);
+    call.write<int32_t>(0x233fe8u, static_cast<int32_t>(secondM23Copy));
+    const int32_t secondM33Copy = std::bit_cast<int32_t>(as<Matrix4>(call.arg(1))->m33);
+    call.write<int32_t>(0x233fecu, static_cast<int32_t>(secondM33Copy));
+    call.ret(secondM23Copy);
 
     // The registers the original leaves.
-    call.leave(3, value80); // v1
+    call.leave(3, secondM33Copy); // v1
     call.leave(7, 0x233648u); // a3
     call.leave(8, 0x233690u); // t0
     call.leave(9, 0x233738u); // t1
@@ -1517,7 +1517,7 @@ TMB_WAITS(0x1fca00);
 TMB_ROUTINE(0x1fccb8, "viewUpdate__Fi", calls, none)
 {
     uint32_t c0_0349066;
-    uint32_t sum14;
+    uint32_t rearPitchRaw;
     uint32_t c3_14159;
     uint32_t positionZ;
     uint32_t positionY;
@@ -1534,7 +1534,7 @@ TMB_ROUTINE(0x1fccb8, "viewUpdate__Fi", calls, none)
     uint32_t positionY3;
     uint32_t positionX10;
     uint32_t s_viewAmbientVolBlend;
-    uint32_t difference5;
+    uint32_t oneMinusBlend;
     uint32_t s_viewAmbientVolRed;
     uint32_t s_viewAmbientVolGreen;
     uint32_t s_viewAmbientVolBlend2;
@@ -1660,17 +1660,17 @@ TMB_ROUTINE(0x1fccb8, "viewUpdate__Fi", calls, none)
             const uint32_t matrixRow0At = viewInfo3 + offsetof(HierCsPool, matrixRow0);
             as<HierCsPool>(viewInfo3)->roll = 0;
             // rearViewRot;
-            sum14 = bozo::fadd(ctx, f[1], c0_0349066);
+            rearPitchRaw = bozo::fadd(ctx, f[1], c0_0349066);
             c3_14159 = 0x40490fdbu; // 3.14159f
             f[2] = c3_14159;
             const uint32_t rotationAt = viewInfo3 + offsetof(HierCsPool, rotation);
             {
-                const uint32_t pitch = sum14 ^ 0x80000000;
+                const uint32_t pitch = rearPitchRaw ^ 0x80000000;
                 as<HierCsPool>(viewInfo3)->pitch = pitch;
                 const uint32_t rearViewRot2 = element<&GameData::rearViewRot>(sym::rearViewRot.address + 0x8);
-                const uint32_t sum = bozo::fadd(ctx, rearViewRot2, c3_14159);
-                as<HierCsPool>(viewInfo3)->yaw = sum;
-                f[0] = sum;
+                const uint32_t rearYaw = bozo::fadd(ctx, rearViewRot2, c3_14159);
+                as<HierCsPool>(viewInfo3)->yaw = rearYaw;
+                f[0] = rearYaw;
                 f[1] = pitch;
             }
             call.leave(v0, sym::rearViewRot.address);
@@ -1690,9 +1690,9 @@ TMB_ROUTINE(0x1fccb8, "viewUpdate__Fi", calls, none)
                 const uint32_t rearViewPos2 = element<&GameData::rearViewPos>(sym::rearViewPos.address + 0x4);
                 as<HierCsPool>(cs)->positionY = rearViewPos2;
                 const uint32_t rearViewPos3 = element<&GameData::rearViewPos>(sym::rearViewPos.address + 0x8);
-                const uint32_t sum2 = bozo::fadd(ctx, rearViewPos3, 0x40800000u);
-                as<HierCsPool>(cs)->positionZ = sum2;
-                f[0] = sum2;
+                const uint32_t rearPosZ = bozo::fadd(ctx, rearViewPos3, 0x40800000u);
+                as<HierCsPool>(cs)->positionZ = rearPosZ;
+                f[0] = rearPosZ;
                 f[1] = rearViewPos2;
                 f[2] = 0x40800000u;
             }
@@ -1816,73 +1816,73 @@ haveTrans:
     call.move(a2, s1);
     {
         const uint32_t positionX = as<HierCsPool>(vuConstants)->positionX;
-        const uint32_t product = bozo::fmul(ctx, positionX10, positionX9);
+        const uint32_t transXTerm1 = bozo::fmul(ctx, positionX10, positionX9);
         const uint32_t positionZ10 = as<HierCsPool>(viewTrans - 0x10)->positionZ;
-        const uint32_t product2 = bozo::fmul(ctx, positionX, positionY3);
+        const uint32_t transXTerm2 = bozo::fmul(ctx, positionX, positionY3);
         const uint32_t positionY5 = as<HierCsPool>(vuConstants + 0xc)->positionY;
         const uint32_t positionX2 = as<HierCsPool>(vuConstants + 0x20)->positionX;
-        const uint32_t product3 = bozo::fmul(ctx, positionY5, positionZ10);
+        const uint32_t transXTerm3 = bozo::fmul(ctx, positionY5, positionZ10);
         const uint32_t positionZ11 = as<HierCsPool>(vuConstants - 0x14)->positionZ;
-        const uint32_t sum3 = bozo::fadd(ctx, product, product2);
+        const uint32_t transXPartial = bozo::fadd(ctx, transXTerm1, transXTerm2);
         const uint32_t positionY6 = as<HierCsPool>(vuConstants)->positionY;
         const uint32_t positionX3 = as<HierCsPool>(vuConstants + 0x14)->positionX;
         const uint32_t positionY7 = as<HierCsPool>(vuConstants + 0x20)->positionY;
-        const uint32_t sum4 = bozo::fadd(ctx, sum3, product3);
+        const uint32_t transXDot = bozo::fadd(ctx, transXPartial, transXTerm3);
         const uint32_t positionZ12 = as<HierCsPool>(vuConstants - 0x10)->positionZ;
         const uint32_t positionX4 = as<HierCsPool>(vuConstants + 0x8)->positionX;
         const uint32_t f10Value = call.read<uint32_t>(vuConstants + 0x28);
-        const uint32_t difference = bozo::fsub(ctx, positionX2, sum4);
+        const uint32_t transRowX = bozo::fsub(ctx, positionX2, transXDot);
         const uint32_t f11Value = call.read<uint32_t>(vuConstants + 0x38);
         const uint32_t f4Value = call.read<uint32_t>(vuConstants + 0xc);
         const uint32_t f14Value = call.read<uint32_t>(vuConstants + 0x1c);
-        call.write<uint32_t>(vuConstants + 0x30, difference);
+        call.write<uint32_t>(vuConstants + 0x30, transRowX);
         const uint32_t f13Value = call.read<uint32_t>(vuConstants + 0x2c);
         const uint32_t positionX5 = as<HierCsPool>(viewTrans - 0x10)->positionX;
         const uint32_t positionY8 = as<HierCsPool>(viewTrans - 0x10)->positionY;
-        const uint32_t product4 = bozo::fmul(ctx, positionZ11, positionX5);
+        const uint32_t transYTerm1 = bozo::fmul(ctx, positionZ11, positionX5);
         const uint32_t positionZ13 = as<HierCsPool>(viewTrans - 0x10)->positionZ;
-        const uint32_t product5 = bozo::fmul(ctx, positionY6, positionY8);
+        const uint32_t transYTerm2 = bozo::fmul(ctx, positionY6, positionY8);
         const uint32_t f12Value = call.read<uint32_t>(vuConstants + 0x3c);
-        const uint32_t product6 = bozo::fmul(ctx, positionX3, positionZ13);
-        const uint32_t sum5 = bozo::fadd(ctx, product4, product5);
-        const uint32_t sum6 = bozo::fadd(ctx, sum5, product6);
-        const uint32_t difference2 = bozo::fsub(ctx, positionY7, sum6);
-        call.write<uint32_t>(vuConstants + 0x34, difference2);
+        const uint32_t transYTerm3 = bozo::fmul(ctx, positionX3, positionZ13);
+        const uint32_t transYPartial = bozo::fadd(ctx, transYTerm1, transYTerm2);
+        const uint32_t transYDot = bozo::fadd(ctx, transYPartial, transYTerm3);
+        const uint32_t transRowY = bozo::fsub(ctx, positionY7, transYDot);
+        call.write<uint32_t>(vuConstants + 0x34, transRowY);
         const uint32_t positionX6 = as<HierCsPool>(viewTrans - 0x10)->positionX;
         const uint32_t positionY9 = as<HierCsPool>(viewTrans - 0x10)->positionY;
-        const uint32_t product7 = bozo::fmul(ctx, positionZ12, positionX6);
+        const uint32_t transZTerm1 = bozo::fmul(ctx, positionZ12, positionX6);
         const uint32_t positionZ14 = as<HierCsPool>(viewTrans - 0x10)->positionZ;
-        const uint32_t product8 = bozo::fmul(ctx, positionX4, positionY9);
-        const uint32_t product9 = bozo::fmul(ctx, f10Value, positionZ14);
-        const uint32_t sum7 = bozo::fadd(ctx, product7, product8);
-        const uint32_t sum8 = bozo::fadd(ctx, sum7, product9);
-        const uint32_t difference3 = bozo::fsub(ctx, f11Value, sum8);
-        call.write<uint32_t>(vuConstants + 0x38, difference3);
+        const uint32_t transZTerm2 = bozo::fmul(ctx, positionX4, positionY9);
+        const uint32_t transZTerm3 = bozo::fmul(ctx, f10Value, positionZ14);
+        const uint32_t transZPartial = bozo::fadd(ctx, transZTerm1, transZTerm2);
+        const uint32_t transZDot = bozo::fadd(ctx, transZPartial, transZTerm3);
+        const uint32_t transRowZ = bozo::fsub(ctx, f11Value, transZDot);
+        call.write<uint32_t>(vuConstants + 0x38, transRowZ);
         const uint32_t positionX7 = as<HierCsPool>(viewTrans - 0x10)->positionX;
         const uint32_t positionY10 = as<HierCsPool>(viewTrans - 0x10)->positionY;
-        const uint32_t product10 = bozo::fmul(ctx, f4Value, positionX7);
+        const uint32_t transWTerm1 = bozo::fmul(ctx, f4Value, positionX7);
         const uint32_t positionZ15 = as<HierCsPool>(viewTrans - 0x10)->positionZ;
-        const uint32_t product11 = bozo::fmul(ctx, f14Value, positionY10);
-        const uint32_t product12 = bozo::fmul(ctx, f13Value, positionZ15);
-        const uint32_t sum9 = bozo::fadd(ctx, product10, product11);
-        const uint32_t sum10 = bozo::fadd(ctx, sum9, product12);
-        const uint32_t difference4 = bozo::fsub(ctx, f12Value, sum10);
-        call.write<uint32_t>(vuConstants + 0x3c, difference4);
+        const uint32_t transWTerm2 = bozo::fmul(ctx, f14Value, positionY10);
+        const uint32_t transWTerm3 = bozo::fmul(ctx, f13Value, positionZ15);
+        const uint32_t transWPartial = bozo::fadd(ctx, transWTerm1, transWTerm2);
+        const uint32_t transWDot = bozo::fadd(ctx, transWPartial, transWTerm3);
+        const uint32_t transRowW = bozo::fsub(ctx, f12Value, transWDot);
+        call.write<uint32_t>(vuConstants + 0x3c, transRowW);
         f[0] = positionX7;
         f[1] = positionZ15;
         f[2] = positionY10;
-        f[3] = sum8;
-        f[4] = sum10;
+        f[3] = transZDot;
+        f[4] = transWDot;
         f[5] = positionZ13;
-        f[6] = product5;
-        f[7] = product6;
-        f[8] = difference2;
-        f[9] = product8;
-        f[10] = product9;
-        f[11] = difference3;
-        f[12] = difference4;
-        f[13] = product12;
-        f[14] = product11;
+        f[6] = transYTerm2;
+        f[7] = transYTerm3;
+        f[8] = transRowY;
+        f[9] = transZTerm2;
+        f[10] = transZTerm3;
+        f[11] = transRowZ;
+        f[12] = transRowW;
+        f[13] = transWTerm3;
+        f[14] = transWTerm2;
     }
     if (call.callGuest(8, kViewSetVUPacketMat, kPacketSet)) return;
 packetSet:
@@ -1893,8 +1893,8 @@ packetSet:
         s_viewAmbientVolBlend = element<&GameData::s_viewAmbientVolBlend>(volBlendAt);
         // s_viewAmbientVolRed;
         // s_viewAmbientVolGreen;
-        difference5 = bozo::fsub(ctx, 0x3f800000u, s_viewAmbientVolBlend);
-        keepShare = difference5;
+        oneMinusBlend = bozo::fsub(ctx, 0x3f800000u, s_viewAmbientVolBlend);
+        keepShare = oneMinusBlend;
         const uint32_t volRedAt = viewWordOffset + sym::s_viewAmbientVolRed.address;
         // s_viewAmbientVolBlue;
         const uint32_t volGreenAt = viewWordOffset + sym::s_viewAmbientVolGreen.address;
@@ -1903,39 +1903,39 @@ packetSet:
         const uint32_t volBlueAt = viewWordOffset + sym::s_viewAmbientVolBlue.address;
         {
             const uint32_t f9Value = std::bit_cast<uint32_t>(sdata->viewAmbientRed);
-            const uint32_t product13 = bozo::fmul(ctx, s_viewAmbientVolBlend, s_viewAmbientVolRed);
+            const uint32_t volRedShare = bozo::fmul(ctx, s_viewAmbientVolBlend, s_viewAmbientVolRed);
             const uint32_t f10Value2 = std::bit_cast<uint32_t>(sdata->viewAmbientGreen);
-            const uint32_t product14 = bozo::fmul(ctx, s_viewAmbientVolBlend, s_viewAmbientVolGreen);
+            const uint32_t volGreenShare = bozo::fmul(ctx, s_viewAmbientVolBlend, s_viewAmbientVolGreen);
             const uint32_t s_viewAmbientVolBlue2 = element<&GameData::s_viewAmbientVolBlue>(volBlueAt);
-            const uint32_t product15 = bozo::fmul(ctx, f9Value, difference5);
+            const uint32_t keptRed = bozo::fmul(ctx, f9Value, oneMinusBlend);
             const uint32_t viewAmbientBlue = sdata->viewAmbientBlue;
-            const uint32_t product16 = bozo::fmul(ctx, f10Value2, difference5);
-            const uint32_t product17 = bozo::fmul(ctx, s_viewAmbientVolBlend, s_viewAmbientVolBlue2);
+            const uint32_t keptGreen = bozo::fmul(ctx, f10Value2, oneMinusBlend);
+            const uint32_t volBlueShare = bozo::fmul(ctx, s_viewAmbientVolBlend, s_viewAmbientVolBlue2);
             const uint32_t c0_3 = 0x3e99999au; // 0.3f
-            const uint32_t product18 = bozo::fmul(ctx, viewAmbientBlue, difference5);
+            const uint32_t keptBlue = bozo::fmul(ctx, viewAmbientBlue, oneMinusBlend);
             const uint32_t viewAmbientBlue2 = sdata->viewAmbientBlue;
-            const uint32_t sum11 = bozo::fadd(ctx, product15, product13);
-            const uint32_t sum12 = bozo::fadd(ctx, product16, product14);
+            const uint32_t mixedRed = bozo::fadd(ctx, keptRed, volRedShare);
+            const uint32_t mixedGreen = bozo::fadd(ctx, keptGreen, volGreenShare);
              // type: vu1Constants Vu1Constants 0x36d8
-            const uint32_t sum13 = bozo::fadd(ctx, product18, product17);
+            const uint32_t mixedBlue = bozo::fadd(ctx, keptBlue, volBlueShare);
              // type: vu1Constants2 Vu1Constants
-            const uint32_t product19 = bozo::fmul(ctx, f9Value, c0_3);
-            as<Vu1Constants>(0x2336d8u - 0x36d8)->ambientRed = sum11;
-            const uint32_t product20 = bozo::fmul(ctx, viewAmbientBlue2, c0_3);
-            as<Vu1Constants>(0x2336d8u - 0x36d8)->ambientGreen = sum12;
-            const uint32_t product21 = bozo::fmul(ctx, f10Value2, c0_3);
-            as<Vu1Constants>(0x2336d8u - 0x36d8)->ambientBlue = sum13;
-            f[0] = product13;
-            f[1] = product14;
-            f[2] = sum13;
+            const uint32_t dimRed = bozo::fmul(ctx, f9Value, c0_3);
+            as<Vu1Constants>(0x2336d8u - 0x36d8)->ambientRed = mixedRed;
+            const uint32_t dimBlue = bozo::fmul(ctx, viewAmbientBlue2, c0_3);
+            as<Vu1Constants>(0x2336d8u - 0x36d8)->ambientGreen = mixedGreen;
+            const uint32_t dimGreen = bozo::fmul(ctx, f10Value2, c0_3);
+            as<Vu1Constants>(0x2336d8u - 0x36d8)->ambientBlue = mixedBlue;
+            f[0] = volRedShare;
+            f[1] = volGreenShare;
+            f[2] = mixedBlue;
             f[3] = c0_3;
-            f[4] = product20;
+            f[4] = dimBlue;
             f[5] = s_viewAmbientVolBlue2;
-            f[6] = sum11;
-            f[7] = sum12;
-            f[8] = product17;
-            f[9] = product19;
-            f[10] = product21;
+            f[6] = mixedRed;
+            f[7] = mixedGreen;
+            f[8] = volBlueShare;
+            f[9] = dimRed;
+            f[10] = dimGreen;
         }
         call.write<uint32_t>(0x230000u + 0x50, f[9]);
         call.write<uint32_t>(0x230050u + 8, f[4]);
@@ -1977,22 +1977,22 @@ haveTodAmbient:
         const uint32_t s_viewAmbientVolRed2 = element<&GameData::s_viewAmbientVolRed>(redVolAt);
         const uint32_t s_viewAmbientVolBlue3 = element<&GameData::s_viewAmbientVolBlue>(blueVolAt);
         const uint32_t s_viewAmbientVolGreen2 = element<&GameData::s_viewAmbientVolGreen>(worldContext);
-        const uint32_t product22 = bozo::fmul(ctx, s_viewAmbientVolBlend2, s_viewAmbientVolRed2);
+        const uint32_t volRedShare2 = bozo::fmul(ctx, s_viewAmbientVolBlend2, s_viewAmbientVolRed2);
         const uint32_t viewTODAmbientRed = sdata->viewTODAmbientRed;
-        const uint32_t product23 = bozo::fmul(ctx, s_viewAmbientVolBlend2, s_viewAmbientVolBlue3);
+        const uint32_t volBlueShare2 = bozo::fmul(ctx, s_viewAmbientVolBlend2, s_viewAmbientVolBlue3);
         const uint32_t viewTODAmbientGreen = sdata->viewTODAmbientGreen;
-        const uint32_t product24 = bozo::fmul(ctx, s_viewAmbientVolBlend2, s_viewAmbientVolGreen2);
+        const uint32_t volGreenShare2 = bozo::fmul(ctx, s_viewAmbientVolBlend2, s_viewAmbientVolGreen2);
         const uint32_t viewTODAmbientBlue = sdata->viewTODAmbientBlue;
-        const uint32_t product25 = bozo::fmul(ctx, viewTODAmbientRed, keepShare);
-        const uint32_t product26 = bozo::fmul(ctx, viewTODAmbientGreen, keepShare);
+        const uint32_t keptTodRed = bozo::fmul(ctx, viewTODAmbientRed, keepShare);
+        const uint32_t keptTodGreen = bozo::fmul(ctx, viewTODAmbientGreen, keepShare);
         element<&GameData::s_viewAmbientVolBlend>(cs) = 0;
-        const uint32_t product27 = bozo::fmul(ctx, viewTODAmbientBlue, keepShare);
-        f[0] = product27;
-        f[1] = product24;
-        f[2] = product25;
-        f[3] = product26;
-        f[4] = product23;
-        f[5] = product22;
+        const uint32_t keptTodBlue = bozo::fmul(ctx, viewTODAmbientBlue, keepShare);
+        f[0] = keptTodBlue;
+        f[1] = volGreenShare2;
+        f[2] = keptTodRed;
+        f[3] = keptTodGreen;
+        f[4] = volBlueShare2;
+        f[5] = volRedShare2;
         f[6] = s_viewAmbientVolGreen2;
     }
     call.leave64(ra, as<ViewUpdateFrame>(call.sp())->savedRa);
@@ -2144,8 +2144,8 @@ TMB_ROUTINE(0x1fd318, "viewSetSkyEntry__FP9_hierheadi", calls, none)
         const uint32_t worldCtx4 = element<&GameData::worldCtx>(context + 0x8);
         as<HierCsPool>(worldCtx3)->epNode = skySaved;
         as<HierCsPool>(worldCtx4)->epNode = 0;
-        const uint32_t word = as<hierhead>(skySaved)->word;
-        const uint64_t skyType2 = wide(word) & typeMask;
+        const uint32_t skyHeadWord = as<hierhead>(skySaved)->word;
+        const uint64_t skyType2 = wide(skyHeadWord) & typeMask;
         call.leave64(v1, skyType2);
     }
     call.leave(v0, 0x200);
@@ -2460,14 +2460,14 @@ cleared:
     {
         {
             {
-                const uint32_t difference = bozo::fsub(ctx, 0u, rearDistance);
+                const uint32_t negDistance = bozo::fsub(ctx, 0u, rearDistance);
                 as<ViewSetRearViewPosFrame>(call.sp())->offsetZ = 0x40000000u;
-                const uint32_t product = bozo::fmul(ctx, difference, 0x40800000u);
-                as<ViewSetRearViewPosFrame>(call.sp())->offsetY = product;
+                const uint32_t rearOffsetY = bozo::fmul(ctx, negDistance, 0x40800000u);
+                as<ViewSetRearViewPosFrame>(call.sp())->offsetY = rearOffsetY;
                 f[0] = 0x40000000u;
-                f[1] = product;
+                f[1] = rearOffsetY;
                 f[2] = 0u;
-                rearDistance = difference;
+                rearDistance = negDistance;
             }
             call.leave(at, 0x40000000);
         }
@@ -2495,17 +2495,17 @@ turned:
             const uint32_t turnedX2 = as<ViewSetRearViewPosFrame>(call.sp())->turnedX;
              // rearViewPos;
             const uint32_t turnedY = as<ViewSetRearViewPosFrame>(call.sp())->turnedY;
-            const uint32_t sum = bozo::fadd(ctx, positionX, turnedX2);
+            const uint32_t rearPosX = bozo::fadd(ctx, positionX, turnedX2);
             const uint32_t turnedZ = as<ViewSetRearViewPosFrame>(call.sp())->turnedZ;
              // rearViewRot;
-            call.write<uint32_t>(0x4e0000u - 0x2f0, sum);
+            call.write<uint32_t>(0x4e0000u - 0x2f0, rearPosX);
              // rearViewPos;
             const uint32_t positionY = as<HierCsPool>(hierCsPool)->positionY;
-            const uint32_t sum2 = bozo::fadd(ctx, positionY, turnedY);
-            element<&GameData::rearViewPos>(sym::rearViewPos.address + 0x4) = sum2;
+            const uint32_t rearPosY = bozo::fadd(ctx, positionY, turnedY);
+            element<&GameData::rearViewPos>(sym::rearViewPos.address + 0x4) = rearPosY;
             const uint32_t positionZ = as<HierCsPool>(hierCsPool)->positionZ;
-            const uint32_t sum3 = bozo::fadd(ctx, positionZ, turnedZ);
-            element<&GameData::rearViewPos>(sym::rearViewPos.address + 0x8) = sum3;
+            const uint32_t rearPosZ = bozo::fadd(ctx, positionZ, turnedZ);
+            element<&GameData::rearViewPos>(sym::rearViewPos.address + 0x8) = rearPosZ;
             const uint32_t pitch = as<HierCsPool>(hierCsPool)->pitch;
             call.write<uint32_t>(0x4e0000u - 0x2e0, pitch);
              // rearViewRot;
@@ -2549,8 +2549,8 @@ TMB_ROUTINE(0x1fdfc8, "viewSetFov__Fiff", calls, none)
     uint32_t pointAX;
     uint32_t pointBZ;
     uint32_t viewDegrees;
-    uint32_t asFloat2;
-    uint32_t asFloat3;
+    uint32_t heightF;
+    uint32_t negHalfWidthF2;
     uint32_t c3_14159;
     enum
     {
@@ -2669,10 +2669,10 @@ rightPlane:
         const uint32_t eyePointAt2 = call.sp() + offsetof(ViewSetFovFrame, eyePoint);
         {
             const uint32_t f0Value3 = negHalfWidth;
-            const uint32_t asFloat = bozo::ps2f::fromInt(f0Value3);
+            const uint32_t negHalfWidthF = bozo::ps2f::fromInt(f0Value3);
             as<ViewSetFovFrame>(call.sp())->pointBZ = 0;
-            as<ViewSetFovFrame>(call.sp())->pointBX = asFloat;
-            f[0] = asFloat;
+            as<ViewSetFovFrame>(call.sp())->pointBX = negHalfWidthF;
+            f[0] = negHalfWidthF;
         }
         call.leave(v0, negHalfWidth);
         if (call.callGuest(8, kViewComputeNormal, kLeftPlane, {argIn(a0, out2), argIn(a1, eyePointAt2), argIn64(a2, pointBSaved), argIn64(a3, pointASaved)})) return;
@@ -2688,19 +2688,19 @@ leftPlane:
         const uint32_t negHalfWidth2 = 0 - halfWidth3;
         {
             const uint32_t f0Value4 = highHalf;
-            asFloat2 = bozo::ps2f::fromInt(f0Value4);
+            heightF = bozo::ps2f::fromInt(f0Value4);
             const uint32_t f1Value = negHalfWidth2;
-            asFloat3 = bozo::ps2f::fromInt(f1Value);
+            negHalfWidthF2 = bozo::ps2f::fromInt(f1Value);
             as<ViewSetFovFrame>(call.sp())->pointBY = fovH;
-            f[0] = asFloat2;
-            f[1] = asFloat3;
+            f[0] = heightF;
+            f[1] = negHalfWidthF2;
         }
         const uint32_t eyePointAt3 = call.sp() + offsetof(ViewSetFovFrame, eyePoint);
         as<ViewSetFovFrame>(call.sp())->pointAY = 0;
         as<ViewSetFovFrame>(call.sp())->pointAZ = 0;
         as<ViewSetFovFrame>(call.sp())->pointBX = 0;
-        as<ViewSetFovFrame>(call.sp())->pointBZ = asFloat2;
-        as<ViewSetFovFrame>(call.sp())->pointAX = asFloat3;
+        as<ViewSetFovFrame>(call.sp())->pointBZ = heightF;
+        as<ViewSetFovFrame>(call.sp())->pointAX = negHalfWidthF2;
         call.leave(v0, negHalfWidth2);
         call.leave(v1, highHalf);
         if (call.callGuest(8, kViewComputeNormal, kTopPlane, {argIn64(a0, out4), argIn(a1, eyePointAt3), argIn64(a2, pointASaved2), argIn64(a3, pointBSaved2)})) return;
@@ -2738,12 +2738,12 @@ bottomPlane:
         {
             as<ViewDefRec>(definition + 0x90)->word = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
             const uint32_t f12Value = halfWidth5;
-            const uint32_t asFloat4 = bozo::ps2f::fromInt(f12Value);
+            const uint32_t halfWidthF = bozo::ps2f::fromInt(f12Value);
             as<ViewDefRec>(definition + 0x98)->word = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
             as<ViewDefRec>(definition + 0x9c)->word = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
             as<ViewDefRec>(definition + 0x94)->word = std::bit_cast<int32_t>(static_cast<uint32_t>(0xbf800000u));
-            const uint32_t quotient = bozo::fdiv(ctx, asFloat4, fovH);
-            f[12] = quotient;
+            const uint32_t halfWidthOverFov = bozo::fdiv(ctx, halfWidthF, fovH);
+            f[12] = halfWidthOverFov;
         }
         call.leave(at, 0xbf800000u);
         call.leave(v0, halfWidth5);
@@ -2753,9 +2753,9 @@ halfAngle:
     {
         {
             as<ViewSetFovFrame>(call.sp())->screenScale = 0x46800000u;
-            const uint32_t product = bozo::fmul(ctx, atanHalf, 0x43340000u);
+            const uint32_t halfAngleScaled = bozo::fmul(ctx, atanHalf, 0x43340000u);
             c3_14159 = 0x40490fdbu; // 3.14159f
-            f[0] = product;
+            f[0] = halfAngleScaled;
             f[2] = 0x43340000u;
             f[3] = c3_14159;
         }
@@ -2765,16 +2765,16 @@ halfAngle:
         // viewScreenMats;
         const uint32_t halfWidth6 = width6 >> 1;
         {
-            const uint32_t quotient2 = bozo::fdiv(ctx, f[0], c3_14159);
+            const uint32_t halfAngleDeg = bozo::fdiv(ctx, f[0], c3_14159);
             const uint32_t f1Value3 = halfWidth6;
-            const uint32_t asFloat5 = bozo::ps2f::fromInt(f1Value3);
+            const uint32_t halfWidthF2 = bozo::ps2f::fromInt(f1Value3);
              // viewClipMats;
              // viewFovMats;
             const uint32_t c0_1 = 0x3dcccccdu; // 0.1f
             const uint32_t c1_67772e07 = 0x4b7ffffau; // 1.67772e+07f
             const uint32_t f14Value = f[22];
-            as<ViewSetFovFrame>(call.sp())->screenHalfWidth = asFloat5;
-            f[0] = quotient2;
+            as<ViewSetFovFrame>(call.sp())->screenHalfWidth = halfWidthF2;
+            f[0] = halfAngleDeg;
             f[14] = f14Value;
             f[17] = c0_1;
             f[18] = c1_67772e07;
@@ -2790,13 +2790,13 @@ halfAngle:
         const uint32_t highHalf3Plus16 = highHalf3 + 0x10;
         {
             const uint32_t f1Value4 = highHalf3Plus16;
-            const uint32_t asFloat6 = bozo::ps2f::fromInt(f1Value4);
+            const uint32_t centerYF = bozo::ps2f::fromInt(f1Value4);
             sdata->viewDegrees = viewDegrees;
-            as<ViewSetFovFrame>(call.sp())->screenCenterY = asFloat6;
+            as<ViewSetFovFrame>(call.sp())->screenCenterY = centerYF;
             const uint32_t f15Value = std::bit_cast<uint32_t>(as<ViewDefRec>(definition + 0x10)->word);
             const uint32_t f16Value = std::bit_cast<uint32_t>(as<ViewDefRec>(definition + 0x14)->word);
             const uint32_t f12Value2 = std::bit_cast<uint32_t>(as<ViewDefRec>(definition)->word);
-            f[1] = asFloat6;
+            f[1] = centerYF;
             f[12] = f12Value2;
             f[15] = f15Value;
             f[16] = f16Value;

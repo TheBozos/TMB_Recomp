@@ -84,8 +84,8 @@ TMB_ROUTINE(0x1f8448, "todGetAmbient__FPfT0T0", leaf, f0)
 TMB_ROUTINE(0x1f87c0, "GetNumEntries__12CTODLinkList", leaf, v0)
 {
     const uint32_t cTODLinkList = call.arg(0);
-    const int32_t value = as<CTODLinkList>(cTODLinkList)->count;
-    call.ret(value);
+    const int32_t entryCount = as<CTODLinkList>(cTODLinkList)->count;
+    call.ret(entryCount);
 }
 
 // FindNodeByTime__12CTODLinkListf
@@ -441,16 +441,16 @@ TMB_ROUTINE(0x1f6bf8, "todCalculateValue__Fiff", calls, f0)
         {
             const uint32_t one = kOne;
             as<TodCalculateValueFrame>(call.sp())->savedF21 = f[21];
-            const uint32_t quotient = bozo::fdiv(ctx, stepValue, f[1]);
+            const uint32_t stepFraction = bozo::fdiv(ctx, stepValue, f[1]);
             const uint32_t f21Value = startValue;
             const uint32_t f12Value = call.read<uint32_t>(drw_kTodHalfPi);
             as<TodCalculateValueFrame>(call.sp())->savedF20 = f[20];
             const uint32_t f20Value = endValue;
-            const uint32_t difference = bozo::fsub(ctx, quotient, one);
-            const uint32_t product = bozo::fmul(ctx, difference, f12Value);
-            f[0] = difference;
+            const uint32_t stepOffset = bozo::fsub(ctx, stepFraction, one);
+            const uint32_t cosArgument = bozo::fmul(ctx, stepOffset, f12Value);
+            f[0] = stepOffset;
             f[2] = one;
-            f[12] = product;
+            f[12] = cosArgument;
             f[20] = f20Value;
             fromValue = f21Value;
         }
@@ -460,12 +460,12 @@ TMB_ROUTINE(0x1f6bf8, "todCalculateValue__Fiff", calls, f0)
     else if (call.from != kCos)
         return;
     {
-        const uint32_t difference2 = bozo::fsub(ctx, f[20], fromValue);
-        const uint32_t product2 = bozo::fmul(ctx, cosine, difference2);
+        const uint32_t valueRange = bozo::fsub(ctx, f[20], fromValue);
+        const uint32_t valueOffset = bozo::fmul(ctx, cosine, valueRange);
         const uint32_t savedF20 = as<TodCalculateValueFrame>(call.sp())->savedF20;
-        const uint32_t sum = bozo::fadd(ctx, fromValue, product2);
+        const uint32_t blendedValue = bozo::fadd(ctx, fromValue, valueOffset);
         const uint32_t savedF21 = as<TodCalculateValueFrame>(call.sp())->savedF21;
-        f[0] = sum;
+        f[0] = blendedValue;
         f[20] = savedF20;
         f[21] = savedF21;
     }
@@ -477,9 +477,9 @@ TMB_RESUMES(0x1f6bf8, 0x1f6c40u);
 // step stored), then 360 added while it is at most -180 (stored once at the end).
 TMB_ROUTINE(0x1f6b58, "todBoundAngle__FPf", calls, none)
 {
-    uint32_t value2;
-    uint32_t value3;
-    uint32_t sum;
+    uint32_t startAngle;
+    uint32_t reducedAngle;
+    uint32_t raisedAngle;
     enum
     {
         at = 1, a0 = 4
@@ -499,12 +499,12 @@ TMB_ROUTINE(0x1f6b58, "todBoundAngle__FPf", calls, none)
     switch (call.from)
     {
     case 0:
-        value2 = as<FloatCell>(angleCell)->value;
-        angle = value2;
+        startAngle = as<FloatCell>(angleCell)->value;
+        angle = startAngle;
         call.leave(at, kHalf);
         bound = kHalf;
-        bozo::fcompare(ctx, bozo::ps2f::le(bound, value2));
-        f[1] = value2;
+        bozo::fcompare(ctx, bozo::ps2f::le(bound, startAngle));
+        f[1] = startAngle;
         if (bozo::fcond(ctx))
         {
             call.leave(at, kTurn);
@@ -525,11 +525,11 @@ TMB_ROUTINE(0x1f6b58, "todBoundAngle__FPf", calls, none)
     {
         while (down)
         {
-            value3 = bozo::fsub(ctx, f[1], fullTurn);
-            angle = value3;
-            bozo::fcompare(ctx, bozo::ps2f::le(bound, value3));
-            as<FloatCell>(angleCell)->value = value3;
-            f[1] = value3;
+            reducedAngle = bozo::fsub(ctx, f[1], fullTurn);
+            angle = reducedAngle;
+            bozo::fcompare(ctx, bozo::ps2f::le(bound, reducedAngle));
+            as<FloatCell>(angleCell)->value = reducedAngle;
+            f[1] = reducedAngle;
             if (!bozo::fcond(ctx))
                 break;
             if (call.checkpoint(32, kDown))
@@ -546,10 +546,10 @@ TMB_ROUTINE(0x1f6b58, "todBoundAngle__FPf", calls, none)
     }
     for (;;)
     {
-        sum = bozo::fadd(ctx, f[1], fullTurn);
-        angle = sum;
-        bozo::fcompare(ctx, bozo::ps2f::le(sum, bound));
-        f[1] = sum;
+        raisedAngle = bozo::fadd(ctx, f[1], fullTurn);
+        angle = raisedAngle;
+        bozo::fcompare(ctx, bozo::ps2f::le(raisedAngle, bound));
+        f[1] = raisedAngle;
         if (!bozo::fcond(ctx))
             break;
         if (call.checkpoint(32, kUp))
@@ -639,20 +639,20 @@ TMB_ROUTINE(0x1f85a0, "todSetSkyObjects__Fiffffff", calls, none)
                 const uint32_t slot = slotAt;
                 {
                      // type: slot TodSkyChildSlot
-                    const uint32_t sum = bozo::fadd(ctx, as<TodSkyChildSlot>(slot)->shade, f[14]);
-                    as<hierobject>(child)->shade = std::bit_cast<float>(static_cast<uint32_t>(sum));
-                    const uint32_t sum2 = bozo::fadd(ctx, as<TodSkyChildSlot>(slot)->param, f[13]);
-                    as<hierobject>(child)->vu1Param = sum2;
-                    const uint32_t product = bozo::fmul(ctx, as<TodSkyChildSlot>(slot)->colorR, f[15]);
-                    as<hierobject>(child)->colorR = std::bit_cast<float>(static_cast<uint32_t>(product));
-                    const uint32_t product2 = bozo::fmul(ctx, as<TodSkyChildSlot>(slot)->colorG, f[16]);
-                    as<hierobject>(child)->colorG = std::bit_cast<float>(static_cast<uint32_t>(product2));
-                    const uint32_t product3 = bozo::fmul(ctx, as<TodSkyChildSlot>(slot)->colorB, f[17]);
-                    as<hierobject>(child)->colorB = std::bit_cast<float>(static_cast<uint32_t>(product3));
-                    const uint32_t product4 = bozo::fmul(ctx, as<TodSkyChildSlot>(slot)->colorA, f[12]);
-                    as<hierobject>(child)->colorScale = std::bit_cast<float>(static_cast<uint32_t>(product4));
-                    f[0] = product3;
-                    f[1] = product4;
+                    const uint32_t childShade = bozo::fadd(ctx, as<TodSkyChildSlot>(slot)->shade, f[14]);
+                    as<hierobject>(child)->shade = std::bit_cast<float>(static_cast<uint32_t>(childShade));
+                    const uint32_t childParam = bozo::fadd(ctx, as<TodSkyChildSlot>(slot)->param, f[13]);
+                    as<hierobject>(child)->vu1Param = childParam;
+                    const uint32_t childColorR = bozo::fmul(ctx, as<TodSkyChildSlot>(slot)->colorR, f[15]);
+                    as<hierobject>(child)->colorR = std::bit_cast<float>(static_cast<uint32_t>(childColorR));
+                    const uint32_t childColorG = bozo::fmul(ctx, as<TodSkyChildSlot>(slot)->colorG, f[16]);
+                    as<hierobject>(child)->colorG = std::bit_cast<float>(static_cast<uint32_t>(childColorG));
+                    const uint32_t childColorB = bozo::fmul(ctx, as<TodSkyChildSlot>(slot)->colorB, f[17]);
+                    as<hierobject>(child)->colorB = std::bit_cast<float>(static_cast<uint32_t>(childColorB));
+                    const uint32_t childColorScale = bozo::fmul(ctx, as<TodSkyChildSlot>(slot)->colorA, f[12]);
+                    as<hierobject>(child)->colorScale = std::bit_cast<float>(static_cast<uint32_t>(childColorScale));
+                    f[0] = childColorB;
+                    f[1] = childColorScale;
                 }
                 call.leave(v1, slotAt);
                 call.leave(a0, slotsBase);
@@ -748,10 +748,10 @@ TMB_ROUTINE(0x1f8468, "todSetSkyEntry__FP9_hierhead", calls, none)
             return checkFound();
         const uint32_t sky = call.reg(a0);
         {
-            const uint32_t word = as<hierhead>(sky)->word;
-            hierKind = word & 0x3f;
+            const uint32_t skyHeadWord = as<hierhead>(sky)->word;
+            hierKind = skyHeadWord & 0x3f;
             call.leave(v0, hierKind);
-            call.leave(a1, word);
+            call.leave(a1, skyHeadWord);
         }
         if (wide(hierKind) != call.reg64(v1))
             return checkFound();
@@ -2124,10 +2124,10 @@ TMB_ROUTINE(0x1f7088, "todUpdate__Fi", calls, none)
 {
     uint32_t hour2;
     uint32_t hour3;
-    uint32_t difference32;
-    uint32_t difference33;
+    uint32_t hoursIntoSlot;
+    uint32_t slotLength;
     uint32_t ambientRed;
-    uint32_t quotient6;
+    uint32_t slotBlend;
     uint32_t ambientGreen;
     uint32_t ambientBlue2;
     uint32_t ambientRed2;
@@ -2137,7 +2137,7 @@ TMB_ROUTINE(0x1f7088, "todUpdate__Fi", calls, none)
     uint32_t angleDelta2;
     uint32_t angleDelta3;
     uint32_t angleFrom5;
-    uint32_t product46;
+    uint32_t headingStep;
     uint32_t dirPitch2;
     uint32_t angleTo3;
     uint32_t angleDelta4;
@@ -2149,34 +2149,34 @@ TMB_ROUTINE(0x1f7088, "todUpdate__Fi", calls, none)
     uint32_t backDirZ2;
     uint32_t backIntensity;
     uint32_t backIntensity2;
-    uint32_t difference34;
+    uint32_t backIntensityDelta;
     uint32_t backIntensity3;
     uint32_t backIntensity4;
     uint32_t backIntensity5;
-    uint32_t quotient7;
+    uint32_t fromIntensityScale;
     uint32_t dirGreen4;
     uint32_t dirRed3;
     uint32_t backIntensity6;
-    uint32_t quotient8;
+    uint32_t toIntensityScale;
     uint32_t dirRed4;
     uint32_t dirBlue4;
     uint32_t fogRed;
     uint32_t fogRed2;
     uint32_t fogGreen;
     uint32_t fogGreen2;
-    uint32_t difference35;
-    uint32_t difference36;
-    uint32_t product47;
+    uint32_t fogRedDelta;
+    uint32_t fogGreenDelta;
+    uint32_t fogRedStep;
     uint32_t fogBlue;
     uint32_t fogBlue2;
-    uint32_t product48;
-    uint32_t sum37;
+    uint32_t fogGreenStep;
+    uint32_t blendedFogRed;
     uint32_t fogFarClip;
     uint32_t fogFarClip2;
-    uint32_t difference37;
-    uint32_t asInt6;
-    uint32_t asInt7;
-    uint32_t asInt2;
+    uint32_t fogBlueDelta;
+    uint32_t fogGreenInt;
+    uint32_t fogBlueInt;
+    uint32_t fogRedInt;
     uint32_t c24;
     uint32_t fogMax;
     uint32_t fogMin;
@@ -2392,13 +2392,13 @@ advance:
         {
             const uint32_t todTimeOfDayMinutesPerSecond = sdata->todTimeOfDayMinutesPerSecond;
             const uint32_t hour = sdata->hour;
-            const uint32_t quotient = bozo::fdiv(ctx, todTimeOfDayMinutesPerSecond, 0x42700000u);
+            const uint32_t hoursPerSecond = bozo::fdiv(ctx, todTimeOfDayMinutesPerSecond, 0x42700000u);
             c24 = 0x41c00000u;
-            const uint32_t quotient2 = bozo::fdiv(ctx, quotient, 0x42700000u);
-            const uint32_t sum = bozo::fadd(ctx, hour, quotient2);
-            f[0] = quotient2;
+            const uint32_t hourStep = bozo::fdiv(ctx, hoursPerSecond, 0x42700000u);
+            const uint32_t advancedHour = bozo::fadd(ctx, hour, hourStep);
+            f[0] = hourStep;
             f[1] = 0x42700000u;
-            rawHour = sum;
+            rawHour = advancedHour;
             f[3] = c24;
         }
         call.leave(at, 0x41c00000);
@@ -2413,11 +2413,11 @@ advance:
     }
     {
         {
-            const uint32_t product = bozo::fmul(ctx, timeOfDay, 0x3f000000u);
-            const uint32_t asInt = bozo::ps2f::toInt(product);
-            slotIndex = asInt;
-            f[0] = product;
-            f[1] = asInt;
+            const uint32_t halfTimeOfDay = bozo::fmul(ctx, timeOfDay, 0x3f000000u);
+            const uint32_t twoHourSlot = bozo::ps2f::toInt(halfTimeOfDay);
+            slotIndex = twoHourSlot;
+            f[0] = halfTimeOfDay;
+            f[1] = twoHourSlot;
         }
         const uint32_t nextSlotIndex = slotIndex + 1;
         nextSlotInRange = static_cast<int64_t>(wide(nextSlotIndex)) < 12;
@@ -2459,10 +2459,10 @@ advance:
         const uint32_t ambientBlueBase = todInfoBase + 0xc;
         const uint32_t todInfo1418 = toSlotOffset + ambientRedBase;
         // type: todInfo1418 TodInfo14 0x4
-        difference32 = bozo::fsub(ctx, timeOfDay, hour3);
+        hoursIntoSlot = bozo::fsub(ctx, timeOfDay, hour3);
         const uint32_t todInfo1425 = toSlotOffset + ambientGreenBase;
         // type: todInfo1425 TodInfo14 0x8
-        difference33 = bozo::fsub(ctx, entryHour, hour3);
+        slotLength = bozo::fsub(ctx, entryHour, hour3);
         const uint32_t todInfo1437 = toSlotOffset + ambientBlueBase;
         // type: todInfo1437 TodInfo14 0xc
         const uint32_t todInfo1468 = slotOffset + ambientRedBase;
@@ -2472,8 +2472,8 @@ advance:
         const uint32_t todInfo1412 = slotOffset + ambientBlueBase;
         // type: todInfo1412 TodInfo14 0xc
         ambientRed = as<TodInfo14>(todInfo1468 - 0x4)->ambientRed;
-        quotient6 = bozo::fdiv(ctx, difference32, difference33);
-        blend = quotient6;
+        slotBlend = bozo::fdiv(ctx, hoursIntoSlot, slotLength);
+        blend = slotBlend;
         ambientGreen = as<TodInfo14>(todInfo148 - 0x8)->ambientGreen;
         ambientBlue2 = as<TodInfo14>(todInfo1412 - 0xc)->ambientBlue;
         const uint32_t dirHeadingBase = todInfoBase + 0x38;
@@ -2485,37 +2485,37 @@ advance:
         {
              // type: todInfo1457 TodInfo14 0x38
             const uint32_t ambientBlue = as<TodInfo14>(todInfo1437 - 0xc)->ambientBlue;
-            const uint32_t difference = bozo::fsub(ctx, ambientRed2, ambientRed);
-            const uint32_t difference2 = bozo::fsub(ctx, ambientGreen2, ambientGreen);
+            const uint32_t ambientRedDelta = bozo::fsub(ctx, ambientRed2, ambientRed);
+            const uint32_t ambientGreenDelta = bozo::fsub(ctx, ambientGreen2, ambientGreen);
             const uint32_t dirHeading = as<TodInfo14>(todInfo1457 - 0x38)->dirHeading;
-            const uint32_t difference3 = bozo::fsub(ctx, ambientBlue, ambientBlue2);
+            const uint32_t ambientBlueDelta = bozo::fsub(ctx, ambientBlue, ambientBlue2);
             const uint32_t dirHeading2 = as<TodInfo14>(todInfo1469 - 0x38)->dirHeading;
-            const uint32_t product2 = bozo::fmul(ctx, quotient6, difference);
+            const uint32_t ambientRedStep = bozo::fmul(ctx, slotBlend, ambientRedDelta);
             as<TodUpdateFrame>(call.sp())->angleFrom = dirHeading;
-            const uint32_t product3 = bozo::fmul(ctx, quotient6, difference2);
+            const uint32_t ambientGreenStep = bozo::fmul(ctx, slotBlend, ambientGreenDelta);
             as<TodUpdateFrame>(call.sp())->angleTo = dirHeading2;
-            const uint32_t product4 = bozo::fmul(ctx, quotient6, difference3);
-            f[0] = product4;
-            f[1] = product2;
-            f[2] = product3;
+            const uint32_t ambientBlueStep = bozo::fmul(ctx, slotBlend, ambientBlueDelta);
+            f[0] = ambientBlueStep;
+            f[1] = ambientRedStep;
+            f[2] = ambientGreenStep;
             f[3] = dirHeading;
             f[4] = dirHeading2;
         }
         const uint32_t angle = call.sp() + offsetof(TodUpdateFrame, angleFrom);
         {
-            const uint32_t sum2 = bozo::fadd(ctx, ambientRed, f[1]);
-            const uint32_t sum3 = bozo::fadd(ctx, ambientGreen, f[2]);
-            const uint32_t sum4 = bozo::fadd(ctx, ambientBlue2, f[0]);
+            const uint32_t blendedAmbientRed = bozo::fadd(ctx, ambientRed, f[1]);
+            const uint32_t blendedAmbientGreen = bozo::fadd(ctx, ambientGreen, f[2]);
+            const uint32_t blendedAmbientBlue = bozo::fadd(ctx, ambientBlue2, f[0]);
              // type: s1 Vu1Constants 0x36d8
-            as<Vu1Constants>(ambientAt - 0x36d8)->ambientRed = sum2;
-            as<Vu1Constants>(ambientAt - 0x36d8)->ambientGreen = sum3;
-            as<Vu1Constants>(ambientAt - 0x36d8)->ambientBlue = sum4;
-            sdata->todAmbientRed = sum2;
-            sdata->todAmbientGreen = sum3;
-            sdata->todAmbientBlue = sum4;
-            f[5] = sum4;
-            f[6] = sum2;
-            f[7] = sum3;
+            as<Vu1Constants>(ambientAt - 0x36d8)->ambientRed = blendedAmbientRed;
+            as<Vu1Constants>(ambientAt - 0x36d8)->ambientGreen = blendedAmbientGreen;
+            as<Vu1Constants>(ambientAt - 0x36d8)->ambientBlue = blendedAmbientBlue;
+            sdata->todAmbientRed = blendedAmbientRed;
+            sdata->todAmbientGreen = blendedAmbientGreen;
+            sdata->todAmbientBlue = blendedAmbientBlue;
+            f[5] = blendedAmbientBlue;
+            f[6] = blendedAmbientRed;
+            f[7] = blendedAmbientGreen;
             f[20] = 0xbf800000u;
         }
         call.leave(at, 0xbf800000u);
@@ -2554,8 +2554,8 @@ afterTodBoundAngle3:
         angleFrom5 = as<TodUpdateFrame>(call.sp())->angleFrom;
         const uint32_t todInfo1470 = toSlotOffset + dirPitchBase;
         // type: todInfo1470 TodInfo14 0x3c
-        product46 = bozo::fmul(ctx, blend, angleDelta3);
-        f[0] = product46;
+        headingStep = bozo::fmul(ctx, blend, angleDelta3);
+        f[0] = headingStep;
         const uint32_t todInfo1458 = slotOffsetSaved + dirPitchBase;
         // type: todInfo1458 TodInfo14 0x3c
         dirPitch2 = as<TodInfo14>(todInfo1458 - 0x3c)->dirPitch;
@@ -2563,11 +2563,11 @@ afterTodBoundAngle3:
         const uint64_t angle2 = angleFromAt.full();
         {
             const uint32_t dirPitch = as<TodInfo14>(todInfo1470 - 0x3c)->dirPitch;
-            const uint32_t sum5 = bozo::fadd(ctx, angleFrom5, product46);
+            const uint32_t blendedHeading = bozo::fadd(ctx, angleFrom5, headingStep);
             as<TodUpdateFrame>(call.sp())->angleFrom = dirPitch2;
             as<TodUpdateFrame>(call.sp())->angleTo = dirPitch;
-            sdata->todDirHeading = sum5;
-            f[1] = sum5;
+            sdata->todDirHeading = blendedHeading;
+            f[1] = blendedHeading;
             f[2] = dirPitch;
         }
         call.leave(v0, todInfo1458);
@@ -2581,9 +2581,9 @@ afterTodBoundAngle5:
     call.move(a0, s1);
     {
         const uint32_t angleFrom2 = as<TodUpdateFrame>(call.sp())->angleFrom;
-        const uint32_t difference4 = bozo::fsub(ctx, angleTo3, angleFrom2);
-        as<TodUpdateFrame>(call.sp())->angleDelta = difference4;
-        f[0] = difference4;
+        const uint32_t pitchDelta = bozo::fsub(ctx, angleTo3, angleFrom2);
+        as<TodUpdateFrame>(call.sp())->angleDelta = pitchDelta;
+        f[0] = pitchDelta;
         f[1] = angleFrom2;
     }
     if (call.callGuest(8, kTodBoundAngle, kAfterTodBoundAngle6)) return;
@@ -2592,14 +2592,14 @@ afterTodBoundAngle6:
     call.move(a0, sp);
     {
         const uint32_t angleFrom3 = as<TodUpdateFrame>(call.sp())->angleFrom;
-        const uint32_t product5 = bozo::fmul(ctx, blend, angleDelta4);
+        const uint32_t pitchStep = bozo::fmul(ctx, blend, angleDelta4);
         const uint32_t todDirHeading = sdata->todDirHeading;
-        const uint32_t sum6 = bozo::fadd(ctx, angleFrom3, product5);
-        sdata->todDirPitch = sum6;
-        f[0] = sum6;
-        f[1] = product5;
+        const uint32_t blendedPitch = bozo::fadd(ctx, angleFrom3, pitchStep);
+        sdata->todDirPitch = blendedPitch;
+        f[0] = blendedPitch;
+        f[1] = pitchStep;
         f[12] = todDirHeading;
-        f[13] = sum6;
+        f[13] = blendedPitch;
     }
     if (call.callGuest(8, kMathfHPtoVector, kAfterMathfHPtoVector)) return;
 afterMathfHPtoVector:
@@ -2634,7 +2634,7 @@ afterMathfRotationFromVector:
         // type: todInfo1413 TodInfo14 0x40
         const uint32_t todInfo1419 = toSlotOffset + dirGreenBase;
         // type: todInfo1419 TodInfo14 0x44
-        difference34 = bozo::fsub(ctx, backIntensity, backIntensity2);
+        backIntensityDelta = bozo::fsub(ctx, backIntensity, backIntensity2);
         const uint32_t todInfo1426 = toSlotOffset + dirBlueBase;
         // type: todInfo1426 TodInfo14 0x48
         const uint32_t todInfo1459 = slotOffsetSaved + dirRedBase;
@@ -2645,53 +2645,53 @@ afterMathfRotationFromVector:
         {
              // type: todInfo1471 TodInfo14 0x48
             const uint32_t dirRed = as<TodInfo14>(todInfo1459 - 0x40)->dirRed;
-            const uint32_t product6 = bozo::fmul(ctx, blend, difference34);
+            const uint32_t backIntensityStep = bozo::fmul(ctx, blend, backIntensityDelta);
             const uint32_t dirGreen = as<TodInfo14>(todInfo1431 - 0x44)->dirGreen;
             const uint32_t dirBlue = as<TodInfo14>(todInfo1471 - 0x48)->dirBlue;
             const uint32_t dirRed2 = as<TodInfo14>(todInfo1413 - 0x40)->dirRed;
-            const uint32_t sum7 = bozo::fadd(ctx, backIntensity2, product6);
+            const uint32_t blendedBackIntensity = bozo::fadd(ctx, backIntensity2, backIntensityStep);
             const uint32_t dirGreen2 = as<TodInfo14>(todInfo1419 - 0x44)->dirGreen;
             const uint32_t dirBlue2 = as<TodInfo14>(todInfo1426 - 0x48)->dirBlue;
-            const uint32_t difference5 = bozo::fsub(ctx, dirRed2, dirRed);
-            const uint32_t difference6 = bozo::fsub(ctx, dirGreen2, dirGreen);
+            const uint32_t dirRedDelta = bozo::fsub(ctx, dirRed2, dirRed);
+            const uint32_t dirGreenDelta = bozo::fsub(ctx, dirGreen2, dirGreen);
             const uint32_t backHeadingRad = as<TodUpdateFrame>(call.sp())->backHeadingRad;
-            const uint32_t difference7 = bozo::fsub(ctx, dirBlue2, dirBlue);
+            const uint32_t dirBlueDelta = bozo::fsub(ctx, dirBlue2, dirBlue);
             const uint32_t backPitchRad2 = as<TodUpdateFrame>(call.sp())->backPitchRad;
-            const uint32_t product7 = bozo::fmul(ctx, blend, difference5);
-            const uint32_t product8 = bozo::fmul(ctx, backHeadingRad, 0x43340000u);
+            const uint32_t dirRedStep = bozo::fmul(ctx, blend, dirRedDelta);
+            const uint32_t backHeadingTimes180 = bozo::fmul(ctx, backHeadingRad, 0x43340000u);
             const uint32_t c3_14159 = 0x40490fdbu; // 3.14159f
-            const uint32_t product9 = bozo::fmul(ctx, backPitchRad2, 0x43340000u);
-            const uint32_t product10 = bozo::fmul(ctx, blend, difference6);
+            const uint32_t backPitchTimes180 = bozo::fmul(ctx, backPitchRad2, 0x43340000u);
+            const uint32_t dirGreenStep = bozo::fmul(ctx, blend, dirGreenDelta);
             const uint32_t todDirHeading2 = sdata->todDirHeading;
-            const uint32_t quotient3 = bozo::fdiv(ctx, sum7, 0x42c80000u);
+            const uint32_t backIntensityScale = bozo::fdiv(ctx, blendedBackIntensity, 0x42c80000u);
             const uint32_t todDirPitch = sdata->todDirPitch;
-            const uint32_t quotient4 = bozo::fdiv(ctx, product9, c3_14159);
-            const uint32_t quotient5 = bozo::fdiv(ctx, product8, c3_14159);
-            const uint32_t product11 = bozo::fmul(ctx, blend, difference7);
-            const uint32_t sum8 = bozo::fadd(ctx, dirRed, product7);
-            const uint32_t sum9 = bozo::fadd(ctx, dirGreen, product10);
-            const uint32_t sum10 = bozo::fadd(ctx, dirBlue, product11);
-            sdata->todBackIntensity = quotient3;
-            sdata->todBackPitch = quotient4;
-            sdata->todBackHeading = quotient5;
-            sdata->todDirRed = sum8;
-            sdata->todDirGreen = sum9;
-            sdata->todDirBlue = sum10;
-            f[0] = quotient4;
+            const uint32_t backPitchDegrees = bozo::fdiv(ctx, backPitchTimes180, c3_14159);
+            const uint32_t backHeadingDegrees = bozo::fdiv(ctx, backHeadingTimes180, c3_14159);
+            const uint32_t dirBlueStep = bozo::fmul(ctx, blend, dirBlueDelta);
+            const uint32_t blendedDirRed = bozo::fadd(ctx, dirRed, dirRedStep);
+            const uint32_t blendedDirGreen = bozo::fadd(ctx, dirGreen, dirGreenStep);
+            const uint32_t blendedDirBlue = bozo::fadd(ctx, dirBlue, dirBlueStep);
+            sdata->todBackIntensity = backIntensityScale;
+            sdata->todBackPitch = backPitchDegrees;
+            sdata->todBackHeading = backHeadingDegrees;
+            sdata->todDirRed = blendedDirRed;
+            sdata->todDirGreen = blendedDirGreen;
+            sdata->todDirBlue = blendedDirBlue;
+            f[0] = backPitchDegrees;
             f[1] = 0x42c80000u;
-            f[2] = product11;
-            f[3] = product7;
-            f[4] = product10;
-            f[5] = quotient5;
+            f[2] = dirBlueStep;
+            f[3] = dirRedStep;
+            f[4] = dirGreenStep;
+            f[5] = backHeadingDegrees;
             f[6] = 0x43340000u;
             f[7] = c3_14159;
-            f[8] = sum9;
-            f[9] = sum10;
-            f[10] = quotient3;
-            f[11] = sum8;
-            f[12] = sum8;
-            f[13] = sum9;
-            f[14] = sum10;
+            f[8] = blendedDirGreen;
+            f[9] = blendedDirBlue;
+            f[10] = backIntensityScale;
+            f[11] = blendedDirRed;
+            f[12] = blendedDirRed;
+            f[13] = blendedDirGreen;
+            f[14] = blendedDirBlue;
             f[15] = todDirHeading2;
             f[16] = todDirPitch;
         }
@@ -2723,15 +2723,15 @@ afterPlightSetTODParaLight1:
             const uint32_t todDirRed = sdata->todDirRed;
             const uint32_t todDirGreen = sdata->todDirGreen;
             const uint32_t todDirBlue = sdata->todDirBlue;
-            const uint32_t product12 = bozo::fmul(ctx, todDirRed, f[0]);
-            const uint32_t product13 = bozo::fmul(ctx, todDirGreen, f[0]);
-            const uint32_t product14 = bozo::fmul(ctx, todDirBlue, f[0]);
-            sdata->todBackRed = product12;
-            sdata->todBackGreen = product13;
-            sdata->todBackBlue = product14;
-            f[1] = product12;
-            f[2] = product13;
-            f[3] = product14;
+            const uint32_t scaledBackRed = bozo::fmul(ctx, todDirRed, f[0]);
+            const uint32_t scaledBackGreen = bozo::fmul(ctx, todDirGreen, f[0]);
+            const uint32_t scaledBackBlue = bozo::fmul(ctx, todDirBlue, f[0]);
+            sdata->todBackRed = scaledBackRed;
+            sdata->todBackGreen = scaledBackGreen;
+            sdata->todBackBlue = scaledBackBlue;
+            f[1] = scaledBackRed;
+            f[2] = scaledBackGreen;
+            f[3] = scaledBackBlue;
         }
         goto setLights;
     }
@@ -2767,8 +2767,8 @@ checkIntensity:
                 // type: todInfo1461 TodInfo14
                 const uint64_t todInfo1449 = slotInfo.full();
                 // type: todInfo1449 TodInfo14
-                quotient7 = bozo::fdiv(ctx, f[1], 0x42c80000u);
-                f[4] = quotient7;
+                fromIntensityScale = bozo::fdiv(ctx, f[1], 0x42c80000u);
+                f[4] = fromIntensityScale;
                 dirGreen4 = as<TodInfo14>(static_cast<uint32_t>(todInfo1461))->dirGreen;
                 dirRed3 = as<TodInfo14>(slotInfo)->dirRed;
                 const uint32_t todInfo143 = call.reg(a2) + toSlotOffset;
@@ -2780,30 +2780,30 @@ checkIntensity:
                     const uint32_t backRed = as<TodInfo14>(todInfo143)->backRed;
                     const uint32_t backGreen = as<TodInfo14>(todInfo143)->backGreen;
                     const uint32_t backBlue = as<TodInfo14>(todInfo143)->backBlue;
-                    const uint32_t product15 = bozo::fmul(ctx, dirBlue3, quotient7);
-                    const uint32_t product16 = bozo::fmul(ctx, dirRed3, quotient7);
-                    const uint32_t product17 = bozo::fmul(ctx, dirGreen4, quotient7);
-                    const uint32_t difference8 = bozo::fsub(ctx, backBlue, product15);
-                    sdata->todDirBlue = product15;
-                    const uint32_t difference9 = bozo::fsub(ctx, backRed, product16);
-                    sdata->todDirRed = product16;
-                    const uint32_t difference10 = bozo::fsub(ctx, backGreen, product17);
-                    sdata->todDirGreen = product17;
-                    const uint32_t product18 = bozo::fmul(ctx, blend, difference8);
-                    const uint32_t product19 = bozo::fmul(ctx, blend, difference9);
-                    const uint32_t product20 = bozo::fmul(ctx, blend, difference10);
-                    const uint32_t sum11 = bozo::fadd(ctx, product15, product18);
-                    const uint32_t sum12 = bozo::fadd(ctx, product16, product19);
-                    const uint32_t sum13 = bozo::fadd(ctx, product17, product20);
-                    sdata->todBackBlue = sum11;
-                    sdata->todBackRed = sum12;
-                    sdata->todBackGreen = sum13;
-                    f[0] = sum11;
-                    f[1] = sum12;
-                    f[2] = sum13;
-                    f[3] = product18;
-                    f[5] = product19;
-                    f[6] = product20;
+                    const uint32_t fromLitBlue = bozo::fmul(ctx, dirBlue3, fromIntensityScale);
+                    const uint32_t fromLitRed = bozo::fmul(ctx, dirRed3, fromIntensityScale);
+                    const uint32_t fromLitGreen = bozo::fmul(ctx, dirGreen4, fromIntensityScale);
+                    const uint32_t fromBackBlueGap = bozo::fsub(ctx, backBlue, fromLitBlue);
+                    sdata->todDirBlue = fromLitBlue;
+                    const uint32_t fromBackRedGap = bozo::fsub(ctx, backRed, fromLitRed);
+                    sdata->todDirRed = fromLitRed;
+                    const uint32_t fromBackGreenGap = bozo::fsub(ctx, backGreen, fromLitGreen);
+                    sdata->todDirGreen = fromLitGreen;
+                    const uint32_t fromBackBlueStep = bozo::fmul(ctx, blend, fromBackBlueGap);
+                    const uint32_t fromBackRedStep = bozo::fmul(ctx, blend, fromBackRedGap);
+                    const uint32_t fromBackGreenStep = bozo::fmul(ctx, blend, fromBackGreenGap);
+                    const uint32_t fromMixBackBlue = bozo::fadd(ctx, fromLitBlue, fromBackBlueStep);
+                    const uint32_t fromMixBackRed = bozo::fadd(ctx, fromLitRed, fromBackRedStep);
+                    const uint32_t fromMixBackGreen = bozo::fadd(ctx, fromLitGreen, fromBackGreenStep);
+                    sdata->todBackBlue = fromMixBackBlue;
+                    sdata->todBackRed = fromMixBackRed;
+                    sdata->todBackGreen = fromMixBackGreen;
+                    f[0] = fromMixBackBlue;
+                    f[1] = fromMixBackRed;
+                    f[2] = fromMixBackGreen;
+                    f[3] = fromBackBlueStep;
+                    f[5] = fromBackRedStep;
+                    f[6] = fromBackGreenStep;
                 }
                 call.leave(at, 0x42c80000);
                 call.leave(v0, todInfo143);
@@ -2839,7 +2839,7 @@ checkIntensity:
         {
             const uint32_t todInfo144 = todInfoAt + toSlotOffset;
             // type: todInfo144 TodInfo14
-            quotient8 = bozo::fdiv(ctx, f[0], 0x42c80000u);
+            toIntensityScale = bozo::fdiv(ctx, f[0], 0x42c80000u);
             dirRed4 = as<TodInfo14>(todInfo144)->dirRed;
             dirBlue4 = as<TodInfo14>(todInfo144)->dirBlue;
             const uint32_t todInfo145 = todInfoAt + slotOffsetSaved;
@@ -2849,32 +2849,32 @@ checkIntensity:
                 const uint32_t backBlue2 = as<TodInfo14>(todInfo145)->backBlue;
                 const uint32_t backRed2 = as<TodInfo14>(todInfo145)->backRed;
                 const uint32_t backGreen2 = as<TodInfo14>(todInfo145)->backGreen;
-                const uint32_t product21 = bozo::fmul(ctx, dirBlue4, quotient8);
-                const uint32_t product22 = bozo::fmul(ctx, dirGreen3, quotient8);
-                const uint32_t product23 = bozo::fmul(ctx, dirRed4, quotient8);
-                const uint32_t difference11 = bozo::fsub(ctx, product21, backBlue2);
-                sdata->todDirBlue = product21;
-                const uint32_t difference12 = bozo::fsub(ctx, product22, backGreen2);
-                sdata->todDirGreen = product22;
-                const uint32_t difference13 = bozo::fsub(ctx, product23, backRed2);
-                sdata->todDirRed = product23;
-                const uint32_t product24 = bozo::fmul(ctx, blend, difference11);
-                const uint32_t product25 = bozo::fmul(ctx, blend, difference12);
-                const uint32_t product26 = bozo::fmul(ctx, blend, difference13);
-                const uint32_t sum14 = bozo::fadd(ctx, backBlue2, product24);
-                const uint32_t sum15 = bozo::fadd(ctx, backGreen2, product25);
-                const uint32_t sum16 = bozo::fadd(ctx, backRed2, product26);
-                sdata->todBackBlue = sum14;
-                sdata->todBackGreen = sum15;
-                sdata->todBackRed = sum16;
-                f[0] = product25;
-                f[1] = product26;
-                f[2] = product24;
-                f[3] = product23;
-                f[4] = product22;
-                f[5] = sum14;
-                f[6] = sum16;
-                f[7] = sum15;
+                const uint32_t toLitBlue = bozo::fmul(ctx, dirBlue4, toIntensityScale);
+                const uint32_t toLitGreen = bozo::fmul(ctx, dirGreen3, toIntensityScale);
+                const uint32_t toLitRed = bozo::fmul(ctx, dirRed4, toIntensityScale);
+                const uint32_t toBackBlueGap = bozo::fsub(ctx, toLitBlue, backBlue2);
+                sdata->todDirBlue = toLitBlue;
+                const uint32_t toBackGreenGap = bozo::fsub(ctx, toLitGreen, backGreen2);
+                sdata->todDirGreen = toLitGreen;
+                const uint32_t toBackRedGap = bozo::fsub(ctx, toLitRed, backRed2);
+                sdata->todDirRed = toLitRed;
+                const uint32_t toBackBlueStep = bozo::fmul(ctx, blend, toBackBlueGap);
+                const uint32_t toBackGreenStep = bozo::fmul(ctx, blend, toBackGreenGap);
+                const uint32_t toBackRedStep = bozo::fmul(ctx, blend, toBackRedGap);
+                const uint32_t toMixBackBlue = bozo::fadd(ctx, backBlue2, toBackBlueStep);
+                const uint32_t toMixBackGreen = bozo::fadd(ctx, backGreen2, toBackGreenStep);
+                const uint32_t toMixBackRed = bozo::fadd(ctx, backRed2, toBackRedStep);
+                sdata->todBackBlue = toMixBackBlue;
+                sdata->todBackGreen = toMixBackGreen;
+                sdata->todBackRed = toMixBackRed;
+                f[0] = toBackGreenStep;
+                f[1] = toBackRedStep;
+                f[2] = toBackBlueStep;
+                f[3] = toLitRed;
+                f[4] = toLitGreen;
+                f[5] = toMixBackBlue;
+                f[6] = toMixBackRed;
+                f[7] = toMixBackGreen;
             }
             call.leave(at, 0x42c80000);
             call.leave(v0, todInfo145);
@@ -2909,24 +2909,24 @@ blendBackColours:
             const uint32_t backRed4 = as<TodInfo14>(todInfo1414 - 0x50)->backRed;
             const uint32_t backGreen4 = as<TodInfo14>(todInfo1420 - 0x54)->backGreen;
             const uint32_t backBlue4 = as<TodInfo14>(todInfo1427 - 0x58)->backBlue;
-            const uint32_t difference14 = bozo::fsub(ctx, backRed4, backRed3);
-            const uint32_t difference15 = bozo::fsub(ctx, backGreen4, backGreen3);
-            const uint32_t difference16 = bozo::fsub(ctx, backBlue4, backBlue3);
-            const uint32_t product27 = bozo::fmul(ctx, blend, difference14);
-            const uint32_t product28 = bozo::fmul(ctx, blend, difference15);
-            const uint32_t product29 = bozo::fmul(ctx, blend, difference16);
-            const uint32_t sum17 = bozo::fadd(ctx, backRed3, product27);
-            const uint32_t sum18 = bozo::fadd(ctx, backGreen3, product28);
-            const uint32_t sum19 = bozo::fadd(ctx, backBlue3, product29);
-            sdata->todBackRed = sum17;
-            sdata->todBackGreen = sum18;
-            sdata->todBackBlue = sum19;
-            f[0] = product27;
-            f[1] = product28;
-            f[2] = product29;
-            f[3] = sum17;
-            f[4] = sum18;
-            f[5] = sum19;
+            const uint32_t backRedDelta = bozo::fsub(ctx, backRed4, backRed3);
+            const uint32_t backGreenDelta = bozo::fsub(ctx, backGreen4, backGreen3);
+            const uint32_t backBlueDelta = bozo::fsub(ctx, backBlue4, backBlue3);
+            const uint32_t backRedStep = bozo::fmul(ctx, blend, backRedDelta);
+            const uint32_t backGreenStep = bozo::fmul(ctx, blend, backGreenDelta);
+            const uint32_t backBlueStep = bozo::fmul(ctx, blend, backBlueDelta);
+            const uint32_t blendedBackRed = bozo::fadd(ctx, backRed3, backRedStep);
+            const uint32_t blendedBackGreen = bozo::fadd(ctx, backGreen3, backGreenStep);
+            const uint32_t blendedBackBlue = bozo::fadd(ctx, backBlue3, backBlueStep);
+            sdata->todBackRed = blendedBackRed;
+            sdata->todBackGreen = blendedBackGreen;
+            sdata->todBackBlue = blendedBackBlue;
+            f[0] = backRedStep;
+            f[1] = backGreenStep;
+            f[2] = backBlueStep;
+            f[3] = blendedBackRed;
+            f[4] = blendedBackGreen;
+            f[5] = blendedBackBlue;
         }
         call.leave(v0, todInfo1451);
         call.leave(v1, todInfo1462);
@@ -2987,23 +2987,23 @@ afterPlightUpdateParaLights2:
         fogGreen = as<TodInfo14>(todInfo1463 - 0x24)->fogGreen;
         const uint32_t fogBlueBase = todInfoBase2 + 0x28;
         fogGreen2 = as<TodInfo14>(todInfo1421 - 0x24)->fogGreen;
-        difference35 = bozo::fsub(ctx, fogRed, fogRed2);
+        fogRedDelta = bozo::fsub(ctx, fogRed, fogRed2);
         const uint32_t todInfo1428 = toSlotOffset + fogBlueBase;
         // type: todInfo1428 TodInfo14 0x28
         const uint32_t fogFarClipBase = todInfoBase2 + 0x1c;
-        difference36 = bozo::fsub(ctx, fogGreen2, fogGreen);
+        fogGreenDelta = bozo::fsub(ctx, fogGreen2, fogGreen);
         const uint32_t todInfo1410 = fromSlotOffset + fogBlueBase;
         // type: todInfo1410 TodInfo14 0x28
-        product47 = bozo::fmul(ctx, blend, difference35);
+        fogRedStep = bozo::fmul(ctx, blend, fogRedDelta);
         fogBlue = as<TodInfo14>(todInfo1410 - 0x28)->fogBlue;
         const uint32_t todInfo1441 = toSlotOffset + fogFarClipBase;
         // type: todInfo1441 TodInfo14 0x1c
         fogBlue2 = as<TodInfo14>(todInfo1428 - 0x28)->fogBlue;
-        product48 = bozo::fmul(ctx, blend, difference36);
+        fogGreenStep = bozo::fmul(ctx, blend, fogGreenDelta);
         const uint32_t todInfo1416 = fromSlotOffset + fogFarClipBase;
         // type: todInfo1416 TodInfo14 0x1c
-        sum37 = bozo::fadd(ctx, fogRed2, product47);
-        f[9] = sum37;
+        blendedFogRed = bozo::fadd(ctx, fogRed2, fogRedStep);
+        f[9] = blendedFogRed;
         const uint32_t fogMinBase = todInfoBase2 + 0x10;
         const uint32_t fogMaxBase = todInfoBase2 + 0x14;
         const uint32_t fogMostBase = todInfoBase2 + 0x18;
@@ -3019,61 +3019,61 @@ afterPlightUpdateParaLights2:
         // type: todInfo1453 TodInfo14 0x10
         const uint32_t todInfo146 = fromSlotOffset + fogMostBase;
         // type: todInfo146 TodInfo14 0x18
-        difference37 = bozo::fsub(ctx, fogBlue2, fogBlue);
+        fogBlueDelta = bozo::fsub(ctx, fogBlue2, fogBlue);
         const uint32_t todInfo1464 = fromSlotOffset + fogMaxBase;
         {
              // type: todInfo1464 TodInfo14 0x14
-            const uint32_t sum20 = bozo::fadd(ctx, fogGreen, product48);
+            const uint32_t blendedFogGreen = bozo::fadd(ctx, fogGreen, fogGreenStep);
             fogMin = as<TodInfo14>(todInfo1453 - 0x10)->fogMin;
-            const uint32_t difference17 = bozo::fsub(ctx, fogFarClip2, fogFarClip);
+            const uint32_t fogFarClipDelta = bozo::fsub(ctx, fogFarClip2, fogFarClip);
             fogMost = as<TodInfo14>(todInfo146 - 0x18)->fogMost;
-            const uint32_t product30 = bozo::fmul(ctx, blend, difference37);
+            const uint32_t fogBlueStep = bozo::fmul(ctx, blend, fogBlueDelta);
             fogMax = as<TodInfo14>(todInfo1464 - 0x14)->fogMax;
             const uint32_t fogMin2 = as<TodInfo14>(todInfo1422 - 0x10)->fogMin;
-            const uint32_t product31 = bozo::fmul(ctx, blend, difference17);
+            const uint32_t fogFarClipStep = bozo::fmul(ctx, blend, fogFarClipDelta);
             const uint32_t fogMax2 = as<TodInfo14>(todInfo1429 - 0x14)->fogMax;
-            const uint32_t sum21 = bozo::fadd(ctx, fogBlue, product30);
+            const uint32_t blendedFogBlue = bozo::fadd(ctx, fogBlue, fogBlueStep);
             const uint32_t fogMost2 = as<TodInfo14>(todInfo1438 - 0x18)->fogMost;
-            const uint32_t difference18 = bozo::fsub(ctx, fogMin2, fogMin);
-            const uint32_t difference19 = bozo::fsub(ctx, fogMax2, fogMax);
-            const uint32_t difference20 = bozo::fsub(ctx, fogMost2, fogMost);
-            const uint32_t product32 = bozo::fmul(ctx, blend, difference18);
-            const uint32_t product33 = bozo::fmul(ctx, blend, difference19);
-            const uint32_t product34 = bozo::fmul(ctx, blend, difference20);
-            const uint32_t sum22 = bozo::fadd(ctx, fogFarClip, product31);
-            asInt2 = bozo::ps2f::toInt(sum37);
-            f[1] = product34;
-            f[2] = product33;
-            f[3] = product32;
-            f[4] = product30;
-            f[5] = sum22;
-            f[10] = sum20;
-            f[11] = sum21;
+            const uint32_t fogMinDelta = bozo::fsub(ctx, fogMin2, fogMin);
+            const uint32_t fogMaxDelta = bozo::fsub(ctx, fogMax2, fogMax);
+            const uint32_t fogMostDelta = bozo::fsub(ctx, fogMost2, fogMost);
+            const uint32_t fogMinStep = bozo::fmul(ctx, blend, fogMinDelta);
+            const uint32_t fogMaxStep = bozo::fmul(ctx, blend, fogMaxDelta);
+            const uint32_t fogMostStep = bozo::fmul(ctx, blend, fogMostDelta);
+            const uint32_t blendedFogFarClip = bozo::fadd(ctx, fogFarClip, fogFarClipStep);
+            fogRedInt = bozo::ps2f::toInt(blendedFogRed);
+            f[1] = fogMostStep;
+            f[2] = fogMaxStep;
+            f[3] = fogMinStep;
+            f[4] = fogBlueStep;
+            f[5] = blendedFogFarClip;
+            f[10] = blendedFogGreen;
+            f[11] = blendedFogBlue;
         }
-        const uint32_t todFogRed = asInt2;
-        asInt6 = bozo::ps2f::toInt(f[10]);
-        const uint32_t todFogGreen = asInt6;
-        asInt7 = bozo::ps2f::toInt(f[11]);
-        f[0] = asInt7;
-        const uint32_t todFogBlue = asInt7;
+        const uint32_t todFogRed = fogRedInt;
+        fogGreenInt = bozo::ps2f::toInt(f[10]);
+        const uint32_t todFogGreen = fogGreenInt;
+        fogBlueInt = bozo::ps2f::toInt(f[11]);
+        f[0] = fogBlueInt;
+        const uint32_t todFogBlue = fogBlueInt;
         {
             const uint32_t f15Value = f[5];
-            const uint32_t sum23 = bozo::fadd(ctx, fogMin, f[3]);
-            const uint32_t sum24 = bozo::fadd(ctx, fogMax, f[2]);
-            const uint32_t sum25 = bozo::fadd(ctx, fogMost, f[1]);
-            sdata->todFogMinRange = sum23;
-            sdata->todFogMaxRange = sum24;
-            sdata->todFogMaxVal = sum25;
+            const uint32_t blendedFogMin = bozo::fadd(ctx, fogMin, f[3]);
+            const uint32_t blendedFogMax = bozo::fadd(ctx, fogMax, f[2]);
+            const uint32_t blendedFogMost = bozo::fadd(ctx, fogMost, f[1]);
+            sdata->todFogMinRange = blendedFogMin;
+            sdata->todFogMaxRange = blendedFogMax;
+            sdata->todFogMaxVal = blendedFogMost;
             sdata->todFogFarClip = f[5];
             sdata->todFogRed = todFogRed;
             sdata->todFogGreen = todFogGreen;
             sdata->todFogBlue = todFogBlue;
-            f[6] = sum23;
-            f[7] = sum24;
-            f[8] = sum25;
-            f[12] = sum23;
-            f[13] = sum24;
-            f[14] = sum25;
+            f[6] = blendedFogMin;
+            f[7] = blendedFogMax;
+            f[8] = blendedFogMost;
+            f[12] = blendedFogMin;
+            f[13] = blendedFogMax;
+            f[14] = blendedFogMost;
             f[15] = f15Value;
         }
         call.leave(v0, todFogBlue);
@@ -3111,27 +3111,27 @@ afterFogSetTODFogParms:
             const uint32_t bgRed2 = as<TodInfo14>(todInfo1423 - 0x2c)->bgRed;
             const uint32_t bgBlue2 = as<TodInfo14>(todInfo147 - 0x34)->bgBlue;
             const uint32_t bgGreen2 = as<TodInfo14>(todInfo1439 - 0x30)->bgGreen;
-            const uint32_t difference21 = bozo::fsub(ctx, bgRed2, bgRed);
-            const uint32_t difference22 = bozo::fsub(ctx, bgBlue2, bgBlue);
-            const uint32_t difference23 = bozo::fsub(ctx, bgGreen2, bgGreen);
-            const uint32_t product35 = bozo::fmul(ctx, blend, difference21);
-            const uint32_t product36 = bozo::fmul(ctx, blend, difference22);
-            const uint32_t product37 = bozo::fmul(ctx, blend, difference23);
-            const uint32_t sum26 = bozo::fadd(ctx, bgRed, product35);
-            const uint32_t sum27 = bozo::fadd(ctx, bgBlue, product36);
-            const uint32_t sum28 = bozo::fadd(ctx, bgGreen, product37);
-            const uint32_t asInt3 = bozo::ps2f::toInt(sum26);
-            sdata->todBackgroundRed = asInt3;
-            const uint32_t asInt4 = bozo::ps2f::toInt(sum27);
-            sdata->todBackgroundBlue = asInt4;
-            const uint32_t asInt5 = bozo::ps2f::toInt(sum28);
-            sdata->todBackgroundGreen = asInt5;
-            f[0] = asInt5;
-            f[1] = product37;
-            f[2] = product36;
-            f[3] = sum27;
-            f[4] = sum26;
-            f[5] = sum28;
+            const uint32_t bgRedDelta = bozo::fsub(ctx, bgRed2, bgRed);
+            const uint32_t bgBlueDelta = bozo::fsub(ctx, bgBlue2, bgBlue);
+            const uint32_t bgGreenDelta = bozo::fsub(ctx, bgGreen2, bgGreen);
+            const uint32_t bgRedStep = bozo::fmul(ctx, blend, bgRedDelta);
+            const uint32_t bgBlueStep = bozo::fmul(ctx, blend, bgBlueDelta);
+            const uint32_t bgGreenStep = bozo::fmul(ctx, blend, bgGreenDelta);
+            const uint32_t blendedBgRed = bozo::fadd(ctx, bgRed, bgRedStep);
+            const uint32_t blendedBgBlue = bozo::fadd(ctx, bgBlue, bgBlueStep);
+            const uint32_t blendedBgGreen = bozo::fadd(ctx, bgGreen, bgGreenStep);
+            const uint32_t bgRedInt = bozo::ps2f::toInt(blendedBgRed);
+            sdata->todBackgroundRed = bgRedInt;
+            const uint32_t bgBlueInt = bozo::ps2f::toInt(blendedBgBlue);
+            sdata->todBackgroundBlue = bgBlueInt;
+            const uint32_t bgGreenInt = bozo::ps2f::toInt(blendedBgGreen);
+            sdata->todBackgroundGreen = bgGreenInt;
+            f[0] = bgGreenInt;
+            f[1] = bgGreenStep;
+            f[2] = bgBlueStep;
+            f[3] = blendedBgBlue;
+            f[4] = blendedBgRed;
+            f[5] = blendedBgGreen;
         }
         const uint32_t todBackgroundRed = sdata->todBackgroundRed;
         const uint32_t todBackgroundBlue = sdata->todBackgroundBlue;
@@ -3202,65 +3202,65 @@ afterViewSetTODBgColor:
             const uint32_t skyMod52 = as<TodInfo14>(todInfo1432 - 0x74)->skyMod5;
             const uint32_t skyMod12 = as<TodInfo14>(todInfo1444 - 0x64)->skyMod1;
             const uint32_t skyMod22 = as<TodInfo14>(todInfo1445 - 0x68)->skyMod2;
-            const uint32_t difference24 = bozo::fsub(ctx, skyMod52, skyMod5);
+            const uint32_t cloudGreenModDelta = bozo::fsub(ctx, skyMod52, skyMod5);
             const uint32_t skyMod32 = as<TodInfo14>(todInfo1446 - 0x6c)->skyMod3;
-            const uint32_t difference25 = bozo::fsub(ctx, skyMod12, skyMod1);
+            const uint32_t skyRedModDelta = bozo::fsub(ctx, skyMod12, skyMod1);
             const uint32_t skyMod02 = as<TodInfo14>(todInfo1447 - 0x60)->skyMod0;
-            const uint32_t difference26 = bozo::fsub(ctx, skyMod22, skyMod2);
+            const uint32_t skyGreenModDelta = bozo::fsub(ctx, skyMod22, skyMod2);
             const uint32_t skyMod42 = as<TodInfo14>(todInfo1448 - 0x70)->skyMod4;
-            const uint32_t difference27 = bozo::fsub(ctx, skyMod32, skyMod3);
+            const uint32_t skyBlueModDelta = bozo::fsub(ctx, skyMod32, skyMod3);
             const uint32_t skyMod62 = as<TodInfo14>(todInfo1434 - 0x78)->skyMod6;
-            const uint32_t difference28 = bozo::fsub(ctx, skyMod02, skyMod0);
+            const uint32_t fogBurnThruDelta = bozo::fsub(ctx, skyMod02, skyMod0);
             const uint32_t skyMod72 = as<TodInfo14>(todInfo1436 - 0x7c)->skyMod7;
-            const uint32_t difference29 = bozo::fsub(ctx, skyMod42, skyMod4);
-            const uint32_t difference30 = bozo::fsub(ctx, skyMod62, skyMod6);
-            const uint32_t difference31 = bozo::fsub(ctx, skyMod72, skyMod7);
-            const uint32_t product38 = bozo::fmul(ctx, blend, difference25);
-            const uint32_t product39 = bozo::fmul(ctx, blend, difference26);
-            const uint32_t product40 = bozo::fmul(ctx, blend, difference27);
-            const uint32_t product41 = bozo::fmul(ctx, blend, difference28);
-            const uint32_t product42 = bozo::fmul(ctx, blend, difference29);
-            const uint32_t product43 = bozo::fmul(ctx, blend, difference24);
-            const uint32_t product44 = bozo::fmul(ctx, blend, difference30);
-            const uint32_t product45 = bozo::fmul(ctx, blend, difference31);
-            const uint32_t sum29 = bozo::fadd(ctx, skyMod4, product42);
-            const uint32_t sum30 = bozo::fadd(ctx, skyMod5, product43);
-            const uint32_t sum31 = bozo::fadd(ctx, skyMod6, product44);
-            const uint32_t sum32 = bozo::fadd(ctx, skyMod7, product45);
-            const uint32_t sum33 = bozo::fadd(ctx, skyMod1, product38);
-            const uint32_t sum34 = bozo::fadd(ctx, skyMod2, product39);
-            const uint32_t sum35 = bozo::fadd(ctx, skyMod3, product40);
-            const uint32_t sum36 = bozo::fadd(ctx, skyMod0, product41);
-            sdata->todSkyRedMod = sum33;
-            sdata->todSkyGreenMod = sum34;
-            sdata->todSkyBlueMod = sum35;
-            sdata->todSkyFogBurnThru = sum36;
-            sdata->todCloudRedMod = sum29;
-            sdata->todCloudGreenMod = sum30;
-            sdata->todCloudBlueMod = sum31;
-            sdata->todCloudAlphaMod = sum32;
-            f[0] = product45;
-            f[1] = product44;
-            f[2] = product43;
-            f[3] = product42;
-            f[4] = product38;
-            f[5] = product39;
-            f[6] = product40;
-            f[7] = product41;
-            f[8] = sum29;
-            f[9] = sum30;
-            f[10] = sum31;
-            f[11] = sum32;
-            f[12] = sum32;
+            const uint32_t cloudRedModDelta = bozo::fsub(ctx, skyMod42, skyMod4);
+            const uint32_t cloudBlueModDelta = bozo::fsub(ctx, skyMod62, skyMod6);
+            const uint32_t cloudAlphaModDelta = bozo::fsub(ctx, skyMod72, skyMod7);
+            const uint32_t skyRedModStep = bozo::fmul(ctx, blend, skyRedModDelta);
+            const uint32_t skyGreenModStep = bozo::fmul(ctx, blend, skyGreenModDelta);
+            const uint32_t skyBlueModStep = bozo::fmul(ctx, blend, skyBlueModDelta);
+            const uint32_t fogBurnThruStep = bozo::fmul(ctx, blend, fogBurnThruDelta);
+            const uint32_t cloudRedModStep = bozo::fmul(ctx, blend, cloudRedModDelta);
+            const uint32_t cloudGreenModStep = bozo::fmul(ctx, blend, cloudGreenModDelta);
+            const uint32_t cloudBlueModStep = bozo::fmul(ctx, blend, cloudBlueModDelta);
+            const uint32_t cloudAlphaModStep = bozo::fmul(ctx, blend, cloudAlphaModDelta);
+            const uint32_t blendedCloudRedMod = bozo::fadd(ctx, skyMod4, cloudRedModStep);
+            const uint32_t blendedCloudGreenMod = bozo::fadd(ctx, skyMod5, cloudGreenModStep);
+            const uint32_t blendedCloudBlueMod = bozo::fadd(ctx, skyMod6, cloudBlueModStep);
+            const uint32_t blendedCloudAlphaMod = bozo::fadd(ctx, skyMod7, cloudAlphaModStep);
+            const uint32_t blendedSkyRedMod = bozo::fadd(ctx, skyMod1, skyRedModStep);
+            const uint32_t blendedSkyGreenMod = bozo::fadd(ctx, skyMod2, skyGreenModStep);
+            const uint32_t blendedSkyBlueMod = bozo::fadd(ctx, skyMod3, skyBlueModStep);
+            const uint32_t blendedFogBurnThru = bozo::fadd(ctx, skyMod0, fogBurnThruStep);
+            sdata->todSkyRedMod = blendedSkyRedMod;
+            sdata->todSkyGreenMod = blendedSkyGreenMod;
+            sdata->todSkyBlueMod = blendedSkyBlueMod;
+            sdata->todSkyFogBurnThru = blendedFogBurnThru;
+            sdata->todCloudRedMod = blendedCloudRedMod;
+            sdata->todCloudGreenMod = blendedCloudGreenMod;
+            sdata->todCloudBlueMod = blendedCloudBlueMod;
+            sdata->todCloudAlphaMod = blendedCloudAlphaMod;
+            f[0] = cloudAlphaModStep;
+            f[1] = cloudBlueModStep;
+            f[2] = cloudGreenModStep;
+            f[3] = cloudRedModStep;
+            f[4] = skyRedModStep;
+            f[5] = skyGreenModStep;
+            f[6] = skyBlueModStep;
+            f[7] = fogBurnThruStep;
+            f[8] = blendedCloudRedMod;
+            f[9] = blendedCloudGreenMod;
+            f[10] = blendedCloudBlueMod;
+            f[11] = blendedCloudAlphaMod;
+            f[12] = blendedCloudAlphaMod;
             f[13] = f13Value;
             f[14] = 0x3f800000u;
-            f[15] = sum29;
-            f[16] = sum30;
-            f[17] = sum31;
-            f[18] = sum35;
-            f[19] = sum36;
-            f[20] = sum34;
-            f[21] = sum33;
+            f[15] = blendedCloudRedMod;
+            f[16] = blendedCloudGreenMod;
+            f[17] = blendedCloudBlueMod;
+            f[18] = blendedSkyBlueMod;
+            f[19] = blendedFogBurnThru;
+            f[20] = blendedSkyGreenMod;
+            f[21] = blendedSkyRedMod;
             one = 0x3f800000u;
         }
         call.leave(at, 0x3f800000);

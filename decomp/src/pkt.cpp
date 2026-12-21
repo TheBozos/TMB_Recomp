@@ -78,15 +78,15 @@ TMB_ROUTINE(0x1ea710, "pktInitReverseAlphaOT__FP9Vu1DmaPktP6QwDataPP6QwData", ca
         {
             const uint32_t tag = otTagAt;
             // type: tag QwData
-            const uint32_t word1 = tag - 16;
+            const uint32_t prevTagAddr = tag - 16;
             as<QwData>(tag)->word0 = nextTagWord;
-            as<QwData>(tag)->word1 = word1;
+            as<QwData>(tag)->word1 = prevTagAddr;
             slotsLeft = slotsRemaining - 1;
             call.write<uint32_t>(headSlotAt, tag);
             const uint32_t prevSlotAt = headSlotAt - 4;
-            call.leave(v0, word1);
+            call.leave(v0, prevTagAddr);
             call.leave(v1, slotsLeft);
-            call.leave(a1, word1);
+            call.leave(a1, prevTagAddr);
             call.leave(a2, prevSlotAt);
         }
         if (static_cast<int32_t>(slotsLeft) < 0)
@@ -129,9 +129,9 @@ TMB_ROUTINE(0x1ea628, "pktFlushVu1Objs__FP9Vu1DmaPkt", leaf, none)
 // result.
 TMB_ROUTINE(0x1e9af0, "pktClipUVScroll__FPfT0", leaf, none)
 {
-    uint32_t value2;
-    uint32_t difference;
-    uint32_t sum;
+    uint32_t uScroll;
+    uint32_t vWrappedDown;
+    uint32_t vWrappedUp;
     enum
     {
         at = 1
@@ -148,9 +148,9 @@ TMB_ROUTINE(0x1e9af0, "pktClipUVScroll__FPfT0", leaf, none)
     };
     // u
     constant(kHalf);
-    value2 = as<FloatCell>(u)->value;
-    scrollValue = value2;
-    bozo::fcompare(ctx, bozo::ps2f::le(f[0], value2));
+    uScroll = as<FloatCell>(u)->value;
+    scrollValue = uScroll;
+    bozo::fcompare(ctx, bozo::ps2f::le(f[0], uScroll));
     bool wrap = true;
     if (bozo::fcond(ctx))
     {
@@ -178,9 +178,9 @@ TMB_ROUTINE(0x1e9af0, "pktClipUVScroll__FPfT0", leaf, none)
     if (bozo::fcond(ctx))
     {
         constant(kOne);
-        difference = bozo::fsub(ctx, scrollValue, f[0]);
-        f[0] = difference;
-        call.write<uint32_t>(v, difference);
+        vWrappedDown = bozo::fsub(ctx, scrollValue, f[0]);
+        f[0] = vWrappedDown;
+        call.write<uint32_t>(v, vWrappedDown);
         return;
     }
     constant(kMinusHalf);
@@ -188,9 +188,9 @@ TMB_ROUTINE(0x1e9af0, "pktClipUVScroll__FPfT0", leaf, none)
     if (bozo::fcond(ctx))
     {
         constant(kOne);
-        sum = bozo::fadd(ctx, scrollValue, f[0]);
-        f[0] = sum;
-        call.write<uint32_t>(v, sum);
+        vWrappedUp = bozo::fadd(ctx, scrollValue, f[0]);
+        f[0] = vWrappedUp;
+        call.write<uint32_t>(v, vWrappedUp);
     }
 }
 // void pktAttachAlphaOT(Vu1DmaPkt *pkt, Vu1DmaPkt *to): copies the quadword at the end of pkt's alpha ordering table
@@ -239,10 +239,10 @@ TMB_ROUTINE(0x1ea5c8, "pktAddVu1Tex__FP9Vu1DmaPktPUi", leaf, none)
     tmb::decomp::lifted::st128(call, tagAt, &call.ctx->r[v1]);
     {
         const uint64_t addrMask = call.reg64(v0) | 0xffffull;
-        const uint64_t word1 = tex.full() & addrMask;
+        const uint64_t texAddr = tex.full() & addrMask;
         const uint32_t qwData = as<Vu1DmaPkt>(dmaPacket)->cursor;
         // type: qwData QwData
-        as<QwData>(qwData)->word1 = static_cast<uint32_t>(word1);
+        as<QwData>(qwData)->word1 = static_cast<uint32_t>(texAddr);
         const uint32_t qwData2 = as<Vu1DmaPkt>(dmaPacket)->cursor;
         // type: qwData2 QwData
         as<QwData>(qwData2)->word2 = call.reg(a3);
@@ -615,8 +615,8 @@ lights:
             const uint32_t lightCountX2 = lightCount << 1;
             const uint32_t lightCountX3 = lightCountX2 + lightCount;
             const uint32_t lightQwShifted = lightCountX3 << 16;
-            const uint64_t word3 = wide(lightQwShifted) | lightTagBits;
-            as<QwData>(qwData6)->word3 = static_cast<uint32_t>(word3);
+            const uint64_t lightUnpack = wide(lightQwShifted) | lightTagBits;
+            as<QwData>(qwData6)->word3 = static_cast<uint32_t>(lightUnpack);
             const uint32_t cursor7 = as<Vu1DmaPkt>(dmaPacket)->cursor;
             lightCount2 = std::bit_cast<uint16_t>(as<hierobject>(hierObject)->lightCount);
             const uint32_t cursor46 = cursor7 + 0x10;
@@ -743,11 +743,11 @@ texture:
     f[1] = 0;
     tmb::decomp::lifted::st128(call, call.reg(v0), &call.ctx->r[a0]);
     {
-        const uint64_t word38 = call.reg64(v1) | 0x4ull;
+        const uint64_t uvUnpack = call.reg64(v1) | 0x4ull;
         fadeScale = 0x3f800000u;
         const uint32_t qwData7 = as<Vu1DmaPkt>(dmaPacket)->cursor;
         // type: qwData7 QwData
-        as<QwData>(qwData7)->word3 = static_cast<uint32_t>(word38);
+        as<QwData>(qwData7)->word3 = static_cast<uint32_t>(uvUnpack);
         const uint32_t qwData8 = as<Vu1DmaPkt>(dmaPacket)->cursor;
         // type: qwData8 QwData
         scrollU = as<PktAddVu1ObjFrame>(call.sp())->uvScrollU;
@@ -882,9 +882,9 @@ color:
                     {
                          // type: animChannelArray6 AnimChannelArray
                         const uint32_t f0Value3 = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray6)->value);
-                        const uint32_t product = bozo::fmul(ctx, fadeScale, f0Value3);
-                        as<QwData>(qwData18)->word3 = product;
-                        f[0] = product;
+                        const uint32_t fadedChannel = bozo::fmul(ctx, fadeScale, f0Value3);
+                        as<QwData>(qwData18)->word3 = fadedChannel;
+                        f[0] = fadedChannel;
                     }
                     call.leave(v0, animChannelArray6);
                     call.leave(v1, channelValues6);
@@ -921,34 +921,34 @@ tint:
             {
                 {
                     const uint32_t colorScaleX = as<HierExtraBlock>(colorExtra)->colorScaleX;
-                    const uint32_t word04 = as<QwData>(packetCursor)->word0;
-                    const uint32_t product2 = bozo::fmul(ctx, word04, colorScaleX);
-                    as<QwData>(packetCursor)->word0 = product2;
+                    const uint32_t colorX = as<QwData>(packetCursor)->word0;
+                    const uint32_t scaledColorX = bozo::fmul(ctx, colorX, colorScaleX);
+                    as<QwData>(packetCursor)->word0 = scaledColorX;
                 }
                 const uint32_t qwData19 = as<Vu1DmaPkt>(dmaPacket)->cursor;
                 {
                      // type: qwData19 QwData
                     const uint32_t colorScaleY = as<HierExtraBlock>(colorExtra)->colorScaleY;
-                    const uint32_t word12 = as<QwData>(qwData19)->word1;
-                    const uint32_t product3 = bozo::fmul(ctx, word12, colorScaleY);
-                    as<QwData>(qwData19)->word1 = product3;
+                    const uint32_t colorY = as<QwData>(qwData19)->word1;
+                    const uint32_t scaledColorY = bozo::fmul(ctx, colorY, colorScaleY);
+                    as<QwData>(qwData19)->word1 = scaledColorY;
                 }
                 const uint32_t qwData20 = as<Vu1DmaPkt>(dmaPacket)->cursor;
                 {
                      // type: qwData20 QwData
                     const uint32_t colorScaleZ = as<HierExtraBlock>(colorExtra)->colorScaleZ;
-                    const uint32_t word2 = as<QwData>(qwData20)->word2;
-                    const uint32_t product4 = bozo::fmul(ctx, word2, colorScaleZ);
-                    as<QwData>(qwData20)->word2 = product4;
+                    const uint32_t colorZ = as<QwData>(qwData20)->word2;
+                    const uint32_t scaledColorZ = bozo::fmul(ctx, colorZ, colorScaleZ);
+                    as<QwData>(qwData20)->word2 = scaledColorZ;
                 }
                 const uint32_t qwData21 = as<Vu1DmaPkt>(dmaPacket)->cursor;
                 {
                      // type: qwData21 QwData
                     const uint32_t colorScaleW = as<HierExtraBlock>(colorExtra)->colorScaleW;
-                    const uint32_t word32 = as<QwData>(qwData21)->word3;
-                    const uint32_t product5 = bozo::fmul(ctx, word32, colorScaleW);
-                    as<QwData>(qwData21)->word3 = product5;
-                    f[0] = product5;
+                    const uint32_t colorW = as<QwData>(qwData21)->word3;
+                    const uint32_t scaledColorW = bozo::fmul(ctx, colorW, colorScaleW);
+                    as<QwData>(qwData21)->word3 = scaledColorW;
+                    f[0] = scaledColorW;
                     f[1] = colorScaleW;
                 }
                 const uint32_t cursor12 = as<Vu1DmaPkt>(dmaPacket)->cursor;
@@ -982,10 +982,10 @@ gotTodActive:
     }
     tmb::decomp::lifted::st128(call, call.reg(a0), &call.ctx->r[v0]);
     {
-        const uint64_t word35 = call.reg64(v1) | 0x14ull;
+        const uint64_t scrollUnpack = call.reg64(v1) | 0x14ull;
         const uint32_t qwData22 = as<Vu1DmaPkt>(dmaPacket)->cursor;
         // type: qwData22 QwData
-        as<QwData>(qwData22)->word3 = static_cast<uint32_t>(word35);
+        as<QwData>(qwData22)->word3 = static_cast<uint32_t>(scrollUnpack);
         const uint32_t cursor14 = as<Vu1DmaPkt>(dmaPacket)->cursor;
         const uint32_t cursor43 = cursor14 + 0x10;
         as<Vu1DmaPkt>(dmaPacket)->cursor = cursor43;
@@ -1244,16 +1244,16 @@ gotPointLights:
         call.leave(v1, 0x6c0b0000);
         tmb::decomp::lifted::st128(call, call.reg(a0), &call.ctx->r[v0]);
         {
-            const uint64_t word36 = call.reg64(v1) | 0xa5ull;
+            const uint64_t pointLightUnpack = call.reg64(v1) | 0xa5ull;
             const uint32_t qwCountPlus12 = qwCount + 0xc;
             const uint32_t qwData33 = as<Vu1DmaPkt>(dmaPacket)->cursor;
             // type: qwData33 QwData
-            as<QwData>(qwData33)->word3 = static_cast<uint32_t>(word36);
+            as<QwData>(qwData33)->word3 = static_cast<uint32_t>(pointLightUnpack);
             const uint32_t cursor23 = as<Vu1DmaPkt>(dmaPacket)->cursor;
             const uint32_t cursor40 = cursor23 + 0x10;
             as<Vu1DmaPkt>(dmaPacket)->cursor = cursor40;
             call.leave(v0, cursor40);
-            call.leave64(v1, word36);
+            call.leave64(v1, pointLightUnpack);
             call.leave(a0, qwData33);
             call.leave(a2, 0xa);
             call.leave(a3, qwCountPlus12);
@@ -1299,12 +1299,12 @@ program:
             const uint32_t programQwAddr = programAddr >> 3;
             const uint32_t qwData34 = as<Vu1DmaPkt>(dmaPacket)->cursor;
             // type: qwData34 QwData
-            const uint64_t word33 = wide(programQwAddr) | call.reg64(a1);
-            const uint64_t word03 = qwCount.full() | 0x50000000ull;
-            as<QwData>(qwData34)->word3 = static_cast<uint32_t>(word33);
-            as<QwData>(tagAt)->word0 = static_cast<uint32_t>(word03);
-            call.leave64(v0, word33);
-            call.leave64(v1, word03);
+            const uint64_t mscalCode = wide(programQwAddr) | call.reg64(a1);
+            const uint64_t programCallTag = qwCount.full() | 0x50000000ull;
+            as<QwData>(qwData34)->word3 = static_cast<uint32_t>(mscalCode);
+            as<QwData>(tagAt)->word0 = static_cast<uint32_t>(programCallTag);
+            call.leave64(v0, mscalCode);
+            call.leave64(v1, programCallTag);
             call.leave(a0, qwData34);
         }
         goto end;
@@ -1313,8 +1313,8 @@ objectProgram:
     {
         // type: hierScratchpad HierScratchpad
         const uint32_t renderMode = as<HierScratchpad>(0x70000000u)->renderMode;
-        const uint64_t word02 = qwCount.full() | 0x50000000ull;
-        as<QwData>(tagAt)->word0 = static_cast<uint32_t>(word02);
+        const uint64_t objectCallTag = qwCount.full() | 0x50000000ull;
+        as<QwData>(tagAt)->word0 = static_cast<uint32_t>(objectCallTag);
         const uint32_t qwData35 = as<Vu1DmaPkt>(dmaPacket)->cursor;
         // type: qwData35 QwData
         as<QwData>(qwData35)->word0 = 0;
@@ -1386,8 +1386,8 @@ matrixedDefault:
     goto mscal;
 plainProgram:
     {
-        const uint64_t word = as<hierobject>(hierObject)->word;
-        wordLow6 = word & 0x3full;
+        const uint64_t objectWord = as<hierobject>(hierObject)->word;
+        wordLow6 = objectWord & 0x3full;
         call.leave64(v0, wordLow6);
     }
     if (wordLow6 != 0)
@@ -1534,9 +1534,9 @@ plainProgram:
 mscal:
     {
         const uint32_t mscalQwAddr = call.reg(v0) >> 3;
-        const uint64_t word34 = wide(mscalQwAddr) | 0x15000000ull;
+        const uint64_t mscalWord = wide(mscalQwAddr) | 0x15000000ull;
         // type: a0 QwData
-        as<QwData>(call.reg(a0))->word3 = static_cast<uint32_t>(word34);
+        as<QwData>(call.reg(a0))->word3 = static_cast<uint32_t>(mscalWord);
         call.leave(v1, 0x15000000);
     }
 end:
@@ -1622,7 +1622,7 @@ TMB_ROUTINE(0x1ea608, "pktAddPlaceHolderTex__FP9Vu1DmaPkt", leaf, none)
 // clamps, 0.125 scales (each through at, as the original loads them).
 TMB_ROUTINE(0x1ea658, "pktLinkAlphaObj__FP9Vu1DmaPktP6QwDataf", leaf, none)
 {
-    uint32_t asInt;
+    uint32_t bucketInt;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, obj = 7, pkt = 8
@@ -1673,12 +1673,12 @@ TMB_ROUTINE(0x1ea658, "pktLinkAlphaObj__FP9Vu1DmaPktP6QwDataf", leaf, none)
     scale:
         {
             {
-                const uint32_t product = bozo::fmul(ctx, depth, 0x3e000000u);
-                asInt = bozo::ps2f::toInt(product);
-                f[0] = product;
-                f[1] = asInt;
+                const uint32_t scaledDepth = bozo::fmul(ctx, depth, 0x3e000000u);
+                bucketInt = bozo::ps2f::toInt(scaledDepth);
+                f[0] = scaledDepth;
+                f[1] = bucketInt;
             }
-            const uint32_t depthBucket = asInt;
+            const uint32_t depthBucket = bucketInt;
             const uint32_t bucketPlusOne = depthBucket + 1;
             call.leave(at, 0x3e000000);
             alphaBucket = bucketPlusOne;
@@ -1699,10 +1699,10 @@ link:
     {
         const uint32_t qwData = bucketOffset + bucketTable;
         // type: qwData QwData
-        const uint32_t word1 = as<QwData>(qwData)->word1;
-        const uint64_t word12 = wide(word1) & addrMask.full();
-        as<QwData>(newTag)->word1 = static_cast<uint32_t>(word12);
-        call.leave64(v0, word12);
+        const uint32_t oldHead = as<QwData>(qwData)->word1;
+        const uint64_t oldHeadMasked = wide(oldHead) & addrMask.full();
+        as<QwData>(newTag)->word1 = static_cast<uint32_t>(oldHeadMasked);
+        call.leave64(v0, oldHeadMasked);
         call.leave(v1, qwData);
     }
     bucketTable = call.read<uint32_t>(dmaPacket + 0x10);

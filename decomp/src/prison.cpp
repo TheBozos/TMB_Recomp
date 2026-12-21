@@ -65,23 +65,23 @@ TMB_ROUTINE(0x1592c8, "startShocking__17ElectrocutionPeds", leaf, v0)
 {
     const uint32_t electrocutionPeds = call.arg(0);
     // type: a0 ElectrocutionPeds
-    const int32_t value = std::bit_cast<int32_t>(as<ElectrocutionPeds>(electrocutionPeds)->state);
-    if (static_cast<int32_t>(value) == 0)
+    const int32_t shockState = std::bit_cast<int32_t>(as<ElectrocutionPeds>(electrocutionPeds)->state);
+    if (static_cast<int32_t>(shockState) == 0)
     {
         as<ElectrocutionPeds>(electrocutionPeds)->timer = std::bit_cast<uint32_t>(static_cast<int32_t>(610));
         call.ret(0x262u);
 
         // The registers the original leaves.
-        call.leave(3, value); // v1
+        call.leave(3, shockState); // v1
     }
     else
     {
-        if (static_cast<int32_t>(value) != 3)
+        if (static_cast<int32_t>(shockState) != 3)
         {
             call.ret(3u);
 
             // The registers the original leaves.
-            call.leave(3, value); // v1
+            call.leave(3, shockState); // v1
         }
         else
         {
@@ -90,7 +90,7 @@ TMB_ROUTINE(0x1592c8, "startShocking__17ElectrocutionPeds", leaf, v0)
             call.ret(0x262u);
 
             // The registers the original leaves.
-            call.leave(3, value); // v1
+            call.leave(3, shockState); // v1
         }
     }
 }
@@ -632,7 +632,7 @@ TMB_WAITS(0x157b00);
 // else t * 9.765625e-5 + 0.25. Constants at gp 0x4f8d6c..0x4f8d7c.
 TMB_ROUTINE(0x157fc0, "prisonUpdateBowWaves__Fv", leaf, none)
 {
-    uint32_t asFloat;
+    uint32_t waveTime;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5
@@ -651,38 +651,38 @@ TMB_ROUTINE(0x157fc0, "prisonUpdateBowWaves__Fv", leaf, none)
     // (~count & 0x1ff) << 2 is never negative: the original's other branch (t doubled) is never taken.
     const uint32_t step = (~count & 0x1ffu) << 2;
     {
-        asFloat = bozo::ps2f::fromInt(step);
-        const uint32_t product = bozo::fmul(ctx, asFloat, asFloat);
+        waveTime = bozo::ps2f::fromInt(step);
+        const uint32_t timeSquared = bozo::fmul(ctx, waveTime, waveTime);
         const uint32_t f0Value = 0x3e19999au; // 0.15
         const uint32_t f1Value = 0x3888509cu; // 6.5e-5
-        const uint32_t product2 = bozo::fmul(ctx, asFloat, f0Value);
+        const uint32_t depthTerm = bozo::fmul(ctx, waveTime, f0Value);
         const uint32_t cminus270 = 0xc3870000u; // -270
-        const uint32_t product3 = bozo::fmul(ctx, product, f1Value);
+        const uint32_t dropTerm = bozo::fmul(ctx, timeSquared, f1Value);
         const uint32_t c446 = 0x43df0000u; // 446
         const uint32_t f1Value2 = 0xc4fa5000u; // -2002.5
-        const uint32_t sum = bozo::fadd(ctx, product2, cminus270);
+        const uint32_t waveZ = bozo::fadd(ctx, depthTerm, cminus270);
         const uint32_t f4Value = 0x44f9b000u; // 1997.5
-        const uint32_t sum2 = bozo::fadd(ctx, asFloat, c446);
-        const uint32_t sum3 = bozo::fadd(ctx, asFloat, f1Value2);
+        const uint32_t riseY = bozo::fadd(ctx, waveTime, c446);
+        const uint32_t portX = bozo::fadd(ctx, waveTime, f1Value2);
          // type: starb FVector
          // type: port FVector
-        as<FVector>(sym::starbWave_24cb40.address)->z = std::bit_cast<float>(static_cast<uint32_t>(sum));
-        const uint32_t difference = bozo::fsub(ctx, f4Value, asFloat);
-        const uint32_t difference2 = bozo::fsub(ctx, sum2, product3);
+        as<FVector>(sym::starbWave_24cb40.address)->z = std::bit_cast<float>(static_cast<uint32_t>(waveZ));
+        const uint32_t starboardX = bozo::fsub(ctx, f4Value, waveTime);
+        const uint32_t waveY = bozo::fsub(ctx, riseY, dropTerm);
         const uint32_t c700 = 0x442f0000u; // 702
-        as<FVector>(sym::portWave_24cb30.address)->x = std::bit_cast<float>(static_cast<uint32_t>(sum3));
-        as<FVector>(sym::portWave_24cb30.address)->z = std::bit_cast<float>(static_cast<uint32_t>(sum));
-        bozo::fcompare(ctx, bozo::ps2f::lt(c700, difference));
-        as<FVector>(sym::starbWave_24cb40.address)->x = std::bit_cast<float>(static_cast<uint32_t>(difference));
-        as<FVector>(sym::starbWave_24cb40.address)->y = std::bit_cast<float>(static_cast<uint32_t>(difference2));
-        as<FVector>(sym::portWave_24cb30.address)->y = std::bit_cast<float>(static_cast<uint32_t>(difference2));
-        f[1] = sum3;
+        as<FVector>(sym::portWave_24cb30.address)->x = std::bit_cast<float>(static_cast<uint32_t>(portX));
+        as<FVector>(sym::portWave_24cb30.address)->z = std::bit_cast<float>(static_cast<uint32_t>(waveZ));
+        bozo::fcompare(ctx, bozo::ps2f::lt(c700, starboardX));
+        as<FVector>(sym::starbWave_24cb40.address)->x = std::bit_cast<float>(static_cast<uint32_t>(starboardX));
+        as<FVector>(sym::starbWave_24cb40.address)->y = std::bit_cast<float>(static_cast<uint32_t>(waveY));
+        as<FVector>(sym::portWave_24cb30.address)->y = std::bit_cast<float>(static_cast<uint32_t>(waveY));
+        f[1] = portX;
         f[2] = cminus270;
-        f[3] = product3;
-        f[4] = difference;
-        f[5] = difference2;
+        f[3] = dropTerm;
+        f[4] = starboardX;
+        f[5] = waveY;
         f[6] = c700;
-        f[7] = asFloat;
+        f[7] = waveTime;
     }
     const uint32_t starbPartic = call.read<uint32_t>(sym::starbPartic_4fbdf8);
     const uint32_t portPartic = sdata->portPartic_4fbdf4;
@@ -696,9 +696,9 @@ TMB_ROUTINE(0x157fc0, "prisonUpdateBowWaves__Fv", leaf, none)
             const uint32_t f0Value2 = 0x38cccccdu; // 9.765625e-5
             emitAddend = 0x3e800000u; // 0.25
             const uint32_t f1Value3 = emitAddend;
-            const uint32_t product4 = bozo::fmul(ctx, asFloat, f0Value2);
-            const uint32_t sum4 = bozo::fadd(ctx, product4, f1Value3);
-            emission = sum4;
+            const uint32_t sizeSlope = bozo::fmul(ctx, waveTime, f0Value2);
+            const uint32_t particleSize = bozo::fadd(ctx, sizeSlope, f1Value3);
+            emission = particleSize;
             f[1] = f1Value3;
         }
     }
@@ -816,7 +816,7 @@ TMB_WAITS(0x157e80);
 TMB_ROUTINE(0x158578, "prisonUpdateIslandTrans__6Prison", calls, none)
 {
     uint32_t islandSpeed;
-    uint32_t difference;
+    uint32_t sunkHeight;
     enum
     {
         at = 1, v0 = 2, a0 = 4, s0 = 16, s1 = 17, ra = 31
@@ -930,9 +930,9 @@ eased:
     islandHeight = call.read<uint32_t>(island + 0x14);
 sink:
     // type: v0 hiertranslate
-    difference = bozo::fsub(ctx, islandHeight, speed);
-    f[0] = difference;
-    as<hiertranslate>(call.reg(v0))->y = std::bit_cast<float>(static_cast<uint32_t>(difference));
+    sunkHeight = bozo::fsub(ctx, islandHeight, speed);
+    f[0] = sunkHeight;
+    as<hiertranslate>(call.reg(v0))->y = std::bit_cast<float>(static_cast<uint32_t>(sunkHeight));
 done:
     f[20] = as<PrisonPrisonUpdateIslandTransFrame>(call.sp())->savedF20;
     call.close64(0x40, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
@@ -1419,7 +1419,7 @@ TMB_WAITS(0x1597b8);
 // island's height as an int, s2 portPartic, s3 this + 0x11c, s4 this, s5 this + 0xd4.
 TMB_ROUTINE(0x1580b8, "prisonUpdate__6Prison", calls, none)
 {
-    uint32_t asInt;
+    uint32_t heightInt;
     uint32_t healthStandCount;
     enum
     {
@@ -1517,9 +1517,9 @@ TMB_ROUTINE(0x1580b8, "prisonUpdate__6Prison", calls, none)
             const uint32_t portPartic_4fbdf4 = sdata->portPartic_4fbdf4;
             fx = portPartic_4fbdf4;
             islandHeight = std::bit_cast<uint32_t>(as<hiertranslate>(island)->y);
-            asInt = bozo::ps2f::toInt(islandHeight);
-            f[1] = asInt;
-            const uint32_t islandHeightInt = asInt;
+            heightInt = bozo::ps2f::toInt(islandHeight);
+            f[1] = heightInt;
+            const uint32_t islandHeightInt = heightInt;
             const uint32_t portHandleValid = handle != 0xffffffffu ? 1 : 0;
             call.leave(v0, island);
             call.leave(s0, portHandleValid);
@@ -3541,9 +3541,9 @@ chair:
     boltRoll:
         {
             const uint32_t s_boltPercent = sdata->s_boltPercent;
-            const uint32_t quotient = bozo::fdiv(ctx, s_boltPercent, chairCount);
-            bozo::fcompare(ctx, bozo::ps2f::lt(boltChance, quotient));
-            f[1] = quotient;
+            const uint32_t boltThreshold = bozo::fdiv(ctx, s_boltPercent, chairCount);
+            bozo::fcompare(ctx, bozo::ps2f::lt(boltChance, boltThreshold));
+            f[1] = boltThreshold;
         }
         call.leave(a0, 0);
         if (bozo::fcond(ctx))
@@ -3583,15 +3583,15 @@ chair:
                 {
                     const uint32_t s_chairShockPoints2 = element<&GameData::s_chairShockPoints>(pointAt);
                     const uint32_t s_chairShockPoints3 = element<&GameData::s_chairShockPoints>(firstPointAt);
-                    const uint32_t sum = bozo::fadd(ctx, s_chairShockPoints2, s_chairShockOffsets);
+                    const uint32_t raisedPointX = bozo::fadd(ctx, s_chairShockPoints2, s_chairShockOffsets);
                     s_chairShockPoints4 = element<&GameData::s_chairShockPoints>(firstPointAt + 0x8);
-                    const uint32_t sum2 = bozo::fadd(ctx, s_chairShockPoints3, s_chairShockOffsets);
+                    const uint32_t raisedFirstX = bozo::fadd(ctx, s_chairShockPoints3, s_chairShockOffsets);
                     s_chairShockPoints5 = element<&GameData::s_chairShockPoints>(pointAt + 0x8);
                     s_chairShockPoints6 = element<&GameData::s_chairShockPoints>(firstPointAt + 0x4);
                     s_chairShockPoints7 = element<&GameData::s_chairShockPoints>(pointAt + 0x4);
                     f[0] = s_chairShockPoints6;
-                    f[1] = sum2;
-                    f[2] = sum;
+                    f[1] = raisedFirstX;
+                    f[2] = raisedPointX;
                     f[3] = s_chairShockPoints7;
                     f[4] = s_chairShockPoints4;
                     f[5] = s_chairShockPoints5;
@@ -3659,9 +3659,9 @@ chair:
     sparkRoll:
         {
             const uint32_t s_sparkPercent = sdata->s_sparkPercent;
-            const uint32_t quotient2 = bozo::fdiv(ctx, s_sparkPercent, chairCount);
-            bozo::fcompare(ctx, bozo::ps2f::lt(sparkChance, quotient2));
-            f[1] = quotient2;
+            const uint32_t sparkThreshold = bozo::fdiv(ctx, s_sparkPercent, chairCount);
+            bozo::fcompare(ctx, bozo::ps2f::lt(sparkChance, sparkThreshold));
+            f[1] = sparkThreshold;
         }
         call.leave(a0, call.sp() + offsetof(ElectrocutionPedsUpdateFrame, pointX));
         if (bozo::fcond(ctx))
@@ -3736,13 +3736,13 @@ chair:
     }
     {
         const uint32_t f1Value = call.reg(v1);
-        const uint32_t asFloat = bozo::ps2f::fromInt(f1Value);
+        const uint32_t sparkLevelFloat = bozo::ps2f::fromInt(f1Value);
         const uint32_t s_plightIntensity_843 = sdata->s_plightIntensity_843;
-        const uint32_t sum3 = bozo::fadd(ctx, s_plightIntensity_843, asFloat);
-        bozo::fcompare(ctx, bozo::ps2f::lt(sum3, 0u));
-        sdata->s_plightIntensity_843 = sum3;
-        newIntensity = sum3;
-        f[1] = asFloat;
+        const uint32_t raisedIntensity = bozo::fadd(ctx, s_plightIntensity_843, sparkLevelFloat);
+        bozo::fcompare(ctx, bozo::ps2f::lt(raisedIntensity, 0u));
+        sdata->s_plightIntensity_843 = raisedIntensity;
+        newIntensity = raisedIntensity;
+        f[1] = sparkLevelFloat;
         f[12] = 0u;
     }
     if (!bozo::fcond(ctx))
@@ -3787,12 +3787,12 @@ ended:
     f[0] = s_plightIntensity_8432;
     call.leave(at, 0x41100000); // 9.0f
     {
-        const uint32_t difference = bozo::fsub(ctx, s_plightIntensity_8432, 0x41100000u);
-        bozo::fcompare(ctx, bozo::ps2f::le(difference, 0u));
-        sdata->s_plightIntensity_843 = difference;
+        const uint32_t fadedIntensity = bozo::fsub(ctx, s_plightIntensity_8432, 0x41100000u);
+        bozo::fcompare(ctx, bozo::ps2f::le(fadedIntensity, 0u));
+        sdata->s_plightIntensity_843 = fadedIntensity;
         f[1] = 0x41100000u;
         f[2] = 0u;
-        f[12] = difference;
+        f[12] = fadedIntensity;
     }
     if (bozo::fcond(ctx))
     {

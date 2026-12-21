@@ -46,26 +46,26 @@ TMB_ROUTINE(0x18ace0, "tireInitializeFreeFall__7VehicleP8_tireDat", leaf, v0)
     const uint32_t vehicle = call.arg(0);
     const uint32_t tireDat = call.arg(1);
     const uint64_t arg64_0 = call.arg64(0);
-    const int32_t value = std::bit_cast<int32_t>(as<TireDat>(tireDat)->inAir);
-    const float value2 = call.read<float>(0x4f944cu);
-    const int32_t value3 = std::bit_cast<int32_t>(as<Vehicle>(vehicle)->framesSinceWallReact);
-    as<TireDat>(tireDat)->wasInAir = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value)));
+    const int32_t inAirNow = std::bit_cast<int32_t>(as<TireDat>(tireDat)->inAir);
+    const float fallDropInit = call.read<float>(0x4f944cu);
+    const int32_t wallReactFrames = std::bit_cast<int32_t>(as<Vehicle>(vehicle)->framesSinceWallReact);
+    as<TireDat>(tireDat)->wasInAir = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(inAirNow)));
     as<TireDat>(tireDat)->inAir = std::bit_cast<uint32_t>(static_cast<int32_t>(1));
-    const bool isLess = static_cast<int64_t>(static_cast<int32_t>(value3)) < 7;
-    as<TireDat>(tireDat)->fallDrop = std::bit_cast<uint32_t>(static_cast<float>(value2));
+    const bool isLess = static_cast<int64_t>(static_cast<int32_t>(wallReactFrames)) < 7;
+    as<TireDat>(tireDat)->fallDrop = std::bit_cast<uint32_t>(static_cast<float>(fallDropInit));
     as<TireDat>(tireDat)->fallTime = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
     if (static_cast<int32_t>(static_cast<uint32_t>(isLess)) != 0)
     {
         as<TireDat>(tireDat)->deltaZ = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
         as<TireDat>(tireDat)->groundedTime = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
         call.ret(static_cast<uint32_t>(isLess));
-        call.retFloat(value2);
+        call.retFloat(fallDropInit);
 
         // The registers the original leaves.
-        call.leave(3, value); // v1
+        call.leave(3, inAirNow); // v1
         call.leave(4, 1u); // a0
         call.leave64(6, arg64_0); // a2
-        call.leaveF(0, value2);
+        call.leaveF(0, fallDropInit);
     }
     else
     {
@@ -85,7 +85,7 @@ TMB_ROUTINE(0x18ace0, "tireInitializeFreeFall__7VehicleP8_tireDat", leaf, v0)
                 call.retFloat(value6);
 
                 // The registers the original leaves.
-                call.leave(3, value); // v1
+                call.leave(3, inAirNow); // v1
                 call.leave(4, 1u); // a0
                 call.leave64(6, arg64_0); // a2
                 call.leaveF(0, value6);
@@ -101,7 +101,7 @@ TMB_ROUTINE(0x18ace0, "tireInitializeFreeFall__7VehicleP8_tireDat", leaf, v0)
                 call.retFloat(value6);
 
                 // The registers the original leaves.
-                call.leave(3, value); // v1
+                call.leave(3, inAirNow); // v1
                 call.leave(4, 1u); // a0
                 call.leave64(6, arg64_0); // a2
                 call.leaveF(0, value6);
@@ -117,39 +117,39 @@ TMB_ROUTINE(0x18ace0, "tireInitializeFreeFall__7VehicleP8_tireDat", leaf, v0)
             const bool isSet = ps2::less(value5, value6);
             if (!isSet)
             {
-                const float value7 = std::bit_cast<float>(as<Vehicle>(call.arg(0))->velocityZ);
-                const float value8 = std::bit_cast<float>(as<Vehicle>(call.arg(0))->smoothVelZ);
-                const bool isSet2 = ps2::less(value7, value8);
+                const float vehicleVelZ = std::bit_cast<float>(as<Vehicle>(call.arg(0))->velocityZ);
+                const float smoothedVelZ = std::bit_cast<float>(as<Vehicle>(call.arg(0))->smoothVelZ);
+                const bool isSet2 = ps2::less(vehicleVelZ, smoothedVelZ);
                 if (!isSet2)
                 {
                     // type: a1 TireDat
-                    as<TireDat>(call.arg(1))->deltaZ = std::bit_cast<uint32_t>(static_cast<float>(value8));
+                    as<TireDat>(call.arg(1))->deltaZ = std::bit_cast<uint32_t>(static_cast<float>(smoothedVelZ));
                     as<TireDat>(call.arg(1))->groundedTime = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
                     call.ret(static_cast<uint32_t>(static_cast<int32_t>(value4)));
-                    call.retFloat(value8);
+                    call.retFloat(smoothedVelZ);
 
                     // The registers the original leaves.
-                    call.leave(3, value); // v1
+                    call.leave(3, inAirNow); // v1
                     call.leave(4, 1u); // a0
                     call.leave64(6, arg64_0); // a2
-                    call.leaveF(0, value8);
-                    call.leaveF(1, value7);
+                    call.leaveF(0, smoothedVelZ);
+                    call.leaveF(1, vehicleVelZ);
                     call.leaveCondition(isSet2);
                 }
                 else
                 {
                     // type: a1 TireDat
-                    as<TireDat>(call.arg(1))->deltaZ = std::bit_cast<uint32_t>(static_cast<float>(value7));
+                    as<TireDat>(call.arg(1))->deltaZ = std::bit_cast<uint32_t>(static_cast<float>(vehicleVelZ));
                     as<TireDat>(call.arg(1))->groundedTime = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
                     call.ret(static_cast<uint32_t>(static_cast<int32_t>(value4)));
-                    call.retFloat(value8);
+                    call.retFloat(smoothedVelZ);
 
                     // The registers the original leaves.
-                    call.leave(3, value); // v1
+                    call.leave(3, inAirNow); // v1
                     call.leave(4, 1u); // a0
                     call.leave64(6, arg64_0); // a2
-                    call.leaveF(0, value8);
-                    call.leaveF(1, value7);
+                    call.leaveF(0, smoothedVelZ);
+                    call.leaveF(1, vehicleVelZ);
                     call.leaveCondition(isSet2);
                 }
             }
@@ -162,7 +162,7 @@ TMB_ROUTINE(0x18ace0, "tireInitializeFreeFall__7VehicleP8_tireDat", leaf, v0)
                 call.retFloat(value6);
 
                 // The registers the original leaves.
-                call.leave(3, value); // v1
+                call.leave(3, inAirNow); // v1
                 call.leave(4, 1u); // a0
                 call.leave64(6, arg64_0); // a2
                 call.leaveF(0, value6);
@@ -378,7 +378,7 @@ TMB_RESUMES(0x18b788, 0x18b7bcu, 0x18b7ccu, 0x18b7f0u);
 // raised to the other's when lower. s0 this tire's record, s1 the other's (mult1 makes the other's offset).
 TMB_ROUTINE(0x18b960, "tireCheckFallTimeAndDeltaZ__7Vehicleii", calls, none)
 {
-    uint32_t difference2;
+    uint32_t newFallTime;
     uint32_t deltaZ2;
     uint32_t deltaZ3;
     enum
@@ -438,21 +438,21 @@ TMB_ROUTINE(0x18b960, "tireCheckFallTimeAndDeltaZ__7Vehicleii", calls, none)
         randMax = kOneAndHalf;
         f[0] &= 0x7fffffffu;
         {
-            const uint32_t product = bozo::fmul(ctx, randMin, f[0]);
-            const uint32_t difference = bozo::fsub(ctx, randMin, product);
-            const uint32_t product2 = bozo::fmul(ctx, difference, randMax);
-            f[0] = product;
-            randMin = difference;
-            randMax = product2;
+            const uint32_t randSpread = bozo::fmul(ctx, randMin, f[0]);
+            const uint32_t randLow = bozo::fsub(ctx, randMin, randSpread);
+            const uint32_t randHigh = bozo::fmul(ctx, randLow, randMax);
+            f[0] = randSpread;
+            randMin = randLow;
+            randMax = randHigh;
         }
         if (call.callGuest(8, kRandf, kRandom))
             return;
     }
     else if (call.from != kRandom)
         return;
-    difference2 = bozo::fsub(ctx, element<&Vehicle::tires>(otherTireSaved).fallTime, randomValue);
-    f[1] = difference2;
-    element<&Vehicle::tires>(thisTireSaved).fallTime = difference2;
+    newFallTime = bozo::fsub(ctx, element<&Vehicle::tires>(otherTireSaved).fallTime, randomValue);
+    f[1] = newFallTime;
+    element<&Vehicle::tires>(thisTireSaved).fallTime = newFallTime;
 deltaZ:
     deltaZ2 = element<&Vehicle::tires>(otherTireSaved).deltaZ;
     f[1] = deltaZ2;
@@ -726,9 +726,9 @@ rotationMade:
     call.move(a0, s0);
     {
         const uint32_t c1_5708 = 0x3fc90fdbu; // 1.5708f
-        const uint32_t difference = bozo::fsub(ctx, f[0], c1_5708);
-        as<FVector>(fvector)->x = std::bit_cast<float>(static_cast<uint32_t>(difference));
-        f[0] = difference;
+        const uint32_t tiltedX = bozo::fsub(ctx, f[0], c1_5708);
+        as<FVector>(fvector)->x = std::bit_cast<float>(static_cast<uint32_t>(tiltedX));
+        f[0] = tiltedX;
         f[1] = c1_5708;
     }
     if (call.callGuest(8, kBoundFAngle, kXBounded)) return;
@@ -740,9 +740,9 @@ xBounded:
         {
             const uint32_t f1Value = std::bit_cast<uint32_t>(as<FVector>(fvector)->z);
             const uint32_t yaw = as<HierCsPool>(hierCsPool)->yaw;
-            const uint32_t difference2 = bozo::fsub(ctx, yaw, f1Value);
-            as<VehicleTirePlaneNormRotationFrame>(call.sp())->angle = difference2;
-            f[0] = difference2;
+            const uint32_t yawDelta = bozo::fsub(ctx, yaw, f1Value);
+            as<VehicleTirePlaneNormRotationFrame>(call.sp())->angle = yawDelta;
+            f[0] = yawDelta;
             f[1] = f1Value;
         }
         call.leave(v0, hierCsPool);
@@ -755,9 +755,9 @@ cosine:
     {
         const uint32_t f1Value2 = std::bit_cast<uint32_t>(as<FVector>(fvector)->x);
         const uint32_t angle2 = as<VehicleTirePlaneNormRotationFrame>(call.sp())->angle;
-        const uint32_t product = bozo::fmul(ctx, f1Value2, cosAngle);
-        as<FVector>(fvector)->x = std::bit_cast<float>(static_cast<uint32_t>(product));
-        f[1] = product;
+        const uint32_t rotX = bozo::fmul(ctx, f1Value2, cosAngle);
+        as<FVector>(fvector)->x = std::bit_cast<float>(static_cast<uint32_t>(rotX));
+        f[1] = rotX;
         f[12] = angle2;
     }
     if (call.callGuest(8, kSinf, kSine)) return;
@@ -767,12 +767,12 @@ sine:
     call.leave(v0, cs);
     {
          // type: v0 HierCsPool
-        const uint32_t product2 = bozo::fmul(ctx, f[1], sinAngle);
-        as<FVector>(fvector)->y = std::bit_cast<float>(static_cast<uint32_t>(product2));
+        const uint32_t rotY = bozo::fmul(ctx, f[1], sinAngle);
+        as<FVector>(fvector)->y = std::bit_cast<float>(static_cast<uint32_t>(rotY));
         const uint32_t yaw2 = as<HierCsPool>(cs)->yaw;
         as<FVector>(fvector)->z = std::bit_cast<float>(static_cast<uint32_t>(yaw2));
         f[0] = yaw2;
-        f[1] = product2;
+        f[1] = rotY;
     }
     return finish();
 }
@@ -785,7 +785,7 @@ TMB_RESUMES(0x18ba10, 0x18ba34u, 0x18ba4cu, 0x18ba68u, 0x18ba70u, 0x18ba84u);
 // s1/s0 the converted x/y, f3 lo, f4 hi, v1/a0 the tire, a1 the count.
 TMB_ROUTINE(0x18bab0, "tireCheckInitialDeltaZ__7Vehicle", calls, none)
 {
-    uint32_t difference3;
+    uint32_t deltaZRange;
     uint32_t c0_4;
     uint32_t c0_6;
     uint32_t deltaZ;
@@ -894,22 +894,22 @@ rangeTire:
             break;
         if (call.checkpoint(32, kRangeTire)) return;
     }
-    difference3 = bozo::fsub(ctx, highDeltaZ, lowDeltaZ);
+    deltaZRange = bozo::fsub(ctx, highDeltaZ, lowDeltaZ);
     c0_4 = 0x3ecccccdu; // 0.4f
     c0_6 = 0x3f19999au; // 0.6f
     f[2] = c0_6;
     clampCursor = self + 0x1a90;
     tiresLeft = 3;
     {
-        const uint32_t product = bozo::fmul(ctx, difference3, c0_4);
-        const uint32_t sum = bozo::fadd(ctx, lowDeltaZ, product);
-        const uint32_t difference = bozo::fsub(ctx, highDeltaZ, sum);
-        const uint32_t product2 = bozo::fmul(ctx, difference, c0_6);
-        const uint32_t difference2 = bozo::fsub(ctx, highDeltaZ, product2);
-        f[0] = product2;
-        f[1] = product;
-        lowDeltaZ = sum;
-        highDeltaZ = difference2;
+        const uint32_t lowRaise = bozo::fmul(ctx, deltaZRange, c0_4);
+        const uint32_t raisedLow = bozo::fadd(ctx, lowDeltaZ, lowRaise);
+        const uint32_t narrowedRange = bozo::fsub(ctx, highDeltaZ, raisedLow);
+        const uint32_t highDrop = bozo::fmul(ctx, narrowedRange, c0_6);
+        const uint32_t loweredHigh = bozo::fsub(ctx, highDeltaZ, highDrop);
+        f[0] = highDrop;
+        f[1] = lowRaise;
+        lowDeltaZ = raisedLow;
+        highDeltaZ = loweredHigh;
     }
     while (true)
     {
@@ -1302,10 +1302,10 @@ firstCross:
         const uint32_t f2Value2 = f2Value & 0x7FFFFFFFu;
         const uint32_t c0_96 = 0x3f75c28fu; // 0.96f
         const uint32_t f1Value2 = f1Value & 0x7FFFFFFFu;
-        const uint32_t sum = bozo::fadd(ctx, f0Value2, f2Value2);
-        const uint32_t sum2 = bozo::fadd(ctx, sum, f1Value2);
-        bozo::fcompare(ctx, bozo::ps2f::lt(sum2, c0_96));
-        f[0] = sum2;
+        const uint32_t absXYSum = bozo::fadd(ctx, f0Value2, f2Value2);
+        const uint32_t row0AbsSum = bozo::fadd(ctx, absXYSum, f1Value2);
+        bozo::fcompare(ctx, bozo::ps2f::lt(row0AbsSum, c0_96));
+        f[0] = row0AbsSum;
         f[1] = f1Value2;
         f[2] = f2Value2;
         f[3] = c0_96;
@@ -1315,9 +1315,9 @@ firstCross:
     {
         {
             const uint32_t cs = as<Vehicle>(self)->cs;
-            const uint64_t result = matrixRow1.full();
+            const uint64_t crossDest = matrixRow1.full();
             const uint32_t csPlus64 = cs + 0x40;
-            if (call.callGuest(8, kMathfCrossProduct, kUpCross, {argIn64(a0, result), argIn(a1, csPlus64)})) return;
+            if (call.callGuest(8, kMathfCrossProduct, kUpCross, {argIn64(a0, crossDest), argIn(a1, csPlus64)})) return;
         }
     upCross:
         if (call.callGuest(8, kMathfNormalize, kUpNormalized, {argIn64(a0, matrixRow1.full()), argIn64(a1, matrixRow1.full())})) return;
@@ -1400,8 +1400,8 @@ TMB_ROUTINE(0x18adb8, "tireUpdateCarRotation__7Vehicle", calls, none)
     uint32_t fixedPitch3;
     uint32_t orientationRightWord82;
     uint32_t c6_28319;
-    uint32_t product8;
-    uint32_t asInt;
+    uint32_t rollFeedback;
+    uint32_t rollFeedbackInt;
     uint32_t diagonalZ;
     uint32_t orientationRightWord8;
     uint64_t rolledOver;
@@ -1628,10 +1628,10 @@ tiltState:
     }
     {
         const uint32_t rollCounter = as<Vehicle>(vehicleSaved)->rollCounter;
-        const uint32_t asFloat = bozo::ps2f::fromInt(rollCounter);
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[2], asFloat));
+        const uint32_t rollCounterFloat = bozo::ps2f::fromInt(rollCounter);
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[2], rollCounterFloat));
         keepLastRot2 = as<VehicleTireUpdateCarRotationFrame>(call.sp())->keepLastRot;
-        f[0] = asFloat;
+        f[0] = rollCounterFloat;
     }
     call.leave(v0, keepLastRot2);
     if (bozo::fcond(ctx))
@@ -1706,15 +1706,15 @@ rowsSet:
             {
                 {
                     const uint32_t fallTime = element<&Vehicle::tires>(tireCursor).fallTime;
-                    const uint32_t sum = bozo::fadd(ctx, tireCount, f[5]);
+                    const uint32_t nextTireCount = bozo::fadd(ctx, tireCount, f[5]);
                     const uint32_t deltaZ = element<&Vehicle::tires>(tireCursor).deltaZ;
-                    const uint32_t sum2 = bozo::fadd(ctx, fallTimeSum, fallTime);
-                    const uint32_t sum3 = bozo::fadd(ctx, deltaZSum, deltaZ);
+                    const uint32_t nextFallTimeSum = bozo::fadd(ctx, fallTimeSum, fallTime);
+                    const uint32_t nextDeltaZSum = bozo::fadd(ctx, deltaZSum, deltaZ);
                     f[0] = deltaZ;
                     f[1] = fallTime;
-                    tireCount = sum;
-                    deltaZSum = sum3;
-                    fallTimeSum = sum2;
+                    tireCount = nextTireCount;
+                    deltaZSum = nextDeltaZSum;
+                    fallTimeSum = nextFallTimeSum;
                 }
             }
             call.leave(v1, tireCursor + 0xf0);
@@ -1778,29 +1778,29 @@ secondDiagonal:
         const uint32_t orientationRightWord = as<Vehicle>(fVector - 0xd0)->orientationRightWord;
         const uint32_t orientationRightWord4 = as<Vehicle>(fVector - 0xd0)->orientationRightWord4;
         orientationRightWord8 = as<Vehicle>(fVector - 0xd0)->orientationRightWord8;
-        const uint32_t sum4 = bozo::fadd(ctx, orientationRightWord, diagonalX2);
-        const uint32_t sum5 = bozo::fadd(ctx, orientationRightWord4, diagonalY);
-        f[1] = sum4;
-        f[2] = sum5;
+        const uint32_t rightSumX = bozo::fadd(ctx, orientationRightWord, diagonalX2);
+        const uint32_t rightSumY = bozo::fadd(ctx, orientationRightWord4, diagonalY);
+        f[1] = rightSumX;
+        f[2] = rightSumY;
         f[4] = diagonalY;
         f[5] = diagonalZ;
     }
     call.leave(at, 0x3f000000); // 0.5f
     {
-        const uint32_t sum6 = bozo::fadd(ctx, orientationRightWord8, diagonalZ);
-        const uint32_t product = bozo::fmul(ctx, f[1], 0x3f000000u);
-        const uint32_t product2 = bozo::fmul(ctx, f[2], 0x3f000000u);
-        const uint32_t product3 = bozo::fmul(ctx, sum6, 0x3f000000u);
-        as<Vehicle>(fVector - 0xd0)->orientationRightWord = product;
-        as<Vehicle>(fVector - 0xd0)->orientationRightWord4 = product2;
-        as<Vehicle>(fVector - 0xd0)->orientationRightWord8 = product3;
+        const uint32_t rightSumZ = bozo::fadd(ctx, orientationRightWord8, diagonalZ);
+        const uint32_t rightAvgX = bozo::fmul(ctx, f[1], 0x3f000000u);
+        const uint32_t rightAvgY = bozo::fmul(ctx, f[2], 0x3f000000u);
+        const uint32_t rightAvgZ = bozo::fmul(ctx, rightSumZ, 0x3f000000u);
+        as<Vehicle>(fVector - 0xd0)->orientationRightWord = rightAvgX;
+        as<Vehicle>(fVector - 0xd0)->orientationRightWord4 = rightAvgY;
+        as<Vehicle>(fVector - 0xd0)->orientationRightWord8 = rightAvgZ;
         const uint32_t grip = as<Vehicle>(vehicleSaved)->grip;
         bozo::fcompare(ctx, bozo::ps2f::eq(grip, 0u));
         f[0] = grip;
-        f[1] = product;
-        f[2] = product2;
-        f[3] = sum6;
-        f[12] = product3;
+        f[1] = rightAvgX;
+        f[2] = rightAvgY;
+        f[3] = rightSumZ;
+        f[12] = rightAvgZ;
         f[13] = 0u;
     }
     call.move(a0, s3);
@@ -1929,19 +1929,19 @@ sideSecond:
             const uint32_t orientationForwardWord = as<Vehicle>(forwardAtSaved - 0xe0)->orientationForwardWord;
             const uint32_t orientationForwardWord4 = as<Vehicle>(forwardAtSaved - 0xe0)->orientationForwardWord4;
             const uint32_t orientationForwardWord8 = as<Vehicle>(forwardAtSaved - 0xe0)->orientationForwardWord8;
-            const uint32_t sum7 = bozo::fadd(ctx, orientationForwardWord, diagonalX3);
-            const uint32_t sum8 = bozo::fadd(ctx, orientationForwardWord4, diagonalY2);
-            const uint32_t sum9 = bozo::fadd(ctx, orientationForwardWord8, diagonalZ2);
-            const uint32_t product4 = bozo::fmul(ctx, sum7, 0x3f000000u);
-            const uint32_t product5 = bozo::fmul(ctx, sum8, 0x3f000000u);
-            const uint32_t product6 = bozo::fmul(ctx, sum9, 0x3f000000u);
-            as<Vehicle>(forwardAtSaved - 0xe0)->orientationForwardWord = product4;
-            as<Vehicle>(forwardAtSaved - 0xe0)->orientationForwardWord4 = product5;
-            as<Vehicle>(forwardAtSaved - 0xe0)->orientationForwardWord8 = product6;
+            const uint32_t forwardSumX = bozo::fadd(ctx, orientationForwardWord, diagonalX3);
+            const uint32_t forwardSumY = bozo::fadd(ctx, orientationForwardWord4, diagonalY2);
+            const uint32_t forwardSumZ = bozo::fadd(ctx, orientationForwardWord8, diagonalZ2);
+            const uint32_t forwardAvgX = bozo::fmul(ctx, forwardSumX, 0x3f000000u);
+            const uint32_t forwardAvgY = bozo::fmul(ctx, forwardSumY, 0x3f000000u);
+            const uint32_t forwardAvgZ = bozo::fmul(ctx, forwardSumZ, 0x3f000000u);
+            as<Vehicle>(forwardAtSaved - 0xe0)->orientationForwardWord = forwardAvgX;
+            as<Vehicle>(forwardAtSaved - 0xe0)->orientationForwardWord4 = forwardAvgY;
+            as<Vehicle>(forwardAtSaved - 0xe0)->orientationForwardWord8 = forwardAvgZ;
             f[0] = 0x3f000000u;
-            f[1] = product6;
-            f[2] = product5;
-            f[3] = product4;
+            f[1] = forwardAvgZ;
+            f[2] = forwardAvgY;
+            f[3] = forwardAvgX;
             f[5] = diagonalZ2;
         }
         call.leave(at, 0x3f000000);
@@ -2102,9 +2102,9 @@ checkPlayer:
         f[0] = orientationRightWord82;
         call.leave(at, 0xc3340000); // -180.0f
         {
-            const uint32_t product7 = bozo::fmul(ctx, orientationRightWord82, 0xc3340000u);
-            bozo::fcompare(ctx, bozo::ps2f::lt(product7, 0u));
-            f[1] = product7;
+            const uint32_t rollAngleScaled = bozo::fmul(ctx, orientationRightWord82, 0xc3340000u);
+            bozo::fcompare(ctx, bozo::ps2f::lt(rollAngleScaled, 0u));
+            f[1] = rollAngleScaled;
             f[2] = 0u;
         }
         if (!bozo::fcond(ctx))
@@ -2117,11 +2117,11 @@ checkPlayer:
             f[1] = bozo::fadd(ctx, f[1], c6_28319);
             f[0] = as<Vehicle>(vehicleSaved)->speedRatio;
         }
-        product8 = bozo::fmul(ctx, f[1], f[0]);
-        f[1] = product8;
-        asInt = bozo::ps2f::toInt(product8);
-        f[0] = asInt;
-        call.leave(a1, asInt);
+        rollFeedback = bozo::fmul(ctx, f[1], f[0]);
+        f[1] = rollFeedback;
+        rollFeedbackInt = bozo::ps2f::toInt(rollFeedback);
+        f[0] = rollFeedbackInt;
+        call.leave(a1, rollFeedbackInt);
          if (call.callGuest(8, kPadRollFeedback, kFeedbackSent)) return;
     feedbackSent:
         call.leave64(ra, as<VehicleTireUpdateCarRotationFrame>(call.sp())->savedRa);
@@ -2163,10 +2163,10 @@ TMB_RESUMES(0x18adb8, 0x18ae08u, 0x18ae1cu, 0x18aef4u, 0x18af48u, 0x18af98u, 0x1
 // the state changed, tireCalcLastRotChange(this, 1). Floats f20..f28 saved at sp+0x100..0x140; s3 this, s7 1.
 TMB_ROUTINE(0x189c90, "tireUpdateTires__7Vehicle", calls, none)
 {
-    uint32_t sum23;
+    uint32_t raisedTestZ;
     uint32_t defaultGroundHeight;
     uint32_t positionWord8;
-    uint32_t difference9;
+    uint32_t hitHeightDiff;
     uint32_t fallDrop2;
     uint32_t c0_12;
     uint32_t vectorX;
@@ -2174,22 +2174,22 @@ TMB_ROUTINE(0x189c90, "tireUpdateTires__7Vehicle", calls, none)
     uint32_t positionZ7;
     uint32_t fallTime5;
     uint32_t deltaZ;
-    uint32_t product24;
-    uint32_t product25;
+    uint32_t scaledFallDrop;
+    uint32_t scaledDeltaZ;
     uint32_t deltaZ2;
     uint32_t groundedTime;
     uint32_t driveAnglesWord;
     uint32_t frameTime2;
-    uint32_t asFloat8;
+    uint32_t jumpFrameTime;
     uint32_t fallTime6;
     uint32_t grip;
     uint32_t frameTime3;
-    uint32_t asFloat9;
+    uint32_t fallFrameTime;
     uint32_t fallTime7;
     uint32_t grip2;
     uint32_t grip3;
     uint32_t groundZ2;
-    uint32_t difference10;
+    uint32_t clampedGroundZ;
     uint32_t positionZ8;
     uint32_t positionZ9;
     uint32_t positionZ10;
@@ -2203,11 +2203,11 @@ TMB_ROUTINE(0x189c90, "tireUpdateTires__7Vehicle", calls, none)
     uint32_t speedRatio4;
     uint32_t speedRatio5;
     uint32_t frameTime7;
-    uint32_t asFloat10;
+    uint32_t airFrameTime;
     uint32_t speedRatio6;
     uint32_t frameTime8;
-    uint32_t asFloat11;
-    uint32_t sum24;
+    uint32_t plainFrameTime;
+    uint32_t plainFallTime;
     uint32_t maxTireFallTime;
     uint32_t absSpeed2;
     uint32_t c0_0733333;
@@ -2487,9 +2487,9 @@ tire:
             f[0] = std::bit_cast<uint32_t>(as<FVector>(tireRecordAt + 0x30)->z);
             call.move(a1, sp);
             call.leave(a2, 0);
-            sum23 = bozo::fadd(ctx, f[0], oneFloat);
-            f[0] = sum23;
-            as<FVector>(tireRecordAt + 0x30)->z = std::bit_cast<float>(static_cast<uint32_t>(sum23));
+            raisedTestZ = bozo::fadd(ctx, f[0], oneFloat);
+            f[0] = raisedTestZ;
+            as<FVector>(tireRecordAt + 0x30)->z = std::bit_cast<float>(static_cast<uint32_t>(raisedTestZ));
             if (call.callGuest(8, kHdHatTest, kHatTested)) return;
         hatTested:
             {
@@ -2547,9 +2547,9 @@ tire:
              // type: s0 Tire
             const uint32_t placedZ = as<Tire>(call.reg(s0))->placedZ;
             as<Vehicle>(vehicleSaved)->tireFrameFlag = call.reg(s7);
-            const uint32_t sum = bozo::fadd(ctx, placedZ, oneFloat);
-            as<Tire>(call.reg(s0))->positionZ = sum;
-            f[0] = sum;
+            const uint32_t raisedPlacedZ = bozo::fadd(ctx, placedZ, oneFloat);
+            as<Tire>(call.reg(s0))->positionZ = raisedPlacedZ;
+            f[0] = raisedPlacedZ;
         }
         goto L18a50c;
     }
@@ -2595,9 +2595,9 @@ L189e88:
         if (hit == 0)
             goto L18a254;
         {
-            const uint64_t word470 = call.read<uint64_t>(vehicleSaved + 0x470);
+            const uint64_t carFlagBits = call.read<uint64_t>(vehicleSaved + 0x470);
             const uint64_t highBitsMask = 0xffffull << 40;
-            hasHighBits = word470 & highBitsMask;
+            hasHighBits = carFlagBits & highBitsMask;
             call.leave64(v0, hasHighBits);
             call.leave64(v1, highBitsMask);
         }
@@ -2625,9 +2625,9 @@ L189e88:
         positionWord8 = as<Vehicle>(vehicleSaved)->positionWord8;
         call.leave(at, 0x41700000); // 15.0f
         {
-            const uint32_t sum2 = bozo::fadd(ctx, positionWord8, 0x41700000u);
-            as<Vehicle>(vehicleSaved)->positionWord8 = sum2;
-            f[0] = sum2;
+            const uint32_t startPointZ = bozo::fadd(ctx, positionWord8, 0x41700000u);
+            as<Vehicle>(vehicleSaved)->positionWord8 = startPointZ;
+            f[0] = startPointZ;
             f[1] = 0x41700000u;
         }
         goto changeNoted;
@@ -2702,23 +2702,23 @@ L189fd4:
         {
             const uint32_t placedZ2 = as<Vehicle>(call.reg(s0) - 0x1d60)->tires[3].placedZ;
             const uint32_t positionZ = as<Vehicle>(call.reg(s0) - 0x1d60)->tires[3].positionZ;
-            const uint32_t sum3 = bozo::fadd(ctx, placedZ2, maxHeightDiff);
-            const uint32_t sum4 = bozo::fadd(ctx, positionZ, maxHeightDiff);
-            as<Vehicle>(call.reg(s0) - 0x1d60)->tires[3].placedZ = sum3;
-            as<Vehicle>(call.reg(s0) - 0x1d60)->tires[3].positionZ = sum4;
+            const uint32_t shiftedPlacedZ = bozo::fadd(ctx, placedZ2, maxHeightDiff);
+            const uint32_t shiftedPositionZ = bozo::fadd(ctx, positionZ, maxHeightDiff);
+            as<Vehicle>(call.reg(s0) - 0x1d60)->tires[3].placedZ = shiftedPlacedZ;
+            as<Vehicle>(call.reg(s0) - 0x1d60)->tires[3].positionZ = shiftedPositionZ;
             const uint32_t placedZ3 = as<Vehicle>(call.reg(s0) - 0x1d60)->tires[3].placedZ;
-            f[0] = sum3;
-            f[1] = sum4;
+            f[0] = shiftedPlacedZ;
+            f[1] = shiftedPositionZ;
             f[4] = placedZ3;
         }
     }
 L18a010:
     {
         const uint32_t f2Value = call.read<uint32_t>(hitCursor - 0x8);
-        const uint32_t difference = bozo::fsub(ctx, f[4], f2Value);
-        bozo::fcompare(ctx, bozo::ps2f::lt(zeroFloat, difference));
+        const uint32_t heightAboveHit = bozo::fsub(ctx, f[4], f2Value);
+        bozo::fcompare(ctx, bozo::ps2f::lt(zeroFloat, heightAboveHit));
         f[2] = f2Value;
-        f[3] = difference;
+        f[3] = heightAboveHit;
     }
     if (!bozo::fcond(ctx))
     {
@@ -2768,12 +2768,12 @@ L18a05c:
     {
         const uint32_t positionZ2 = as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].positionZ;
         const uint32_t c0_1 = 0x3dcccccdu; // 0.1f
-        const uint32_t difference2 = bozo::fsub(ctx, positionZ2, c0_1);
-        as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].positionZ = difference2;
+        const uint32_t loweredZ = bozo::fsub(ctx, positionZ2, c0_1);
+        as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].positionZ = loweredZ;
         f0Value = call.read<uint32_t>(hitCursor - 0x8);
-        bozo::fcompare(ctx, bozo::ps2f::lt(difference2, f0Value));
+        bozo::fcompare(ctx, bozo::ps2f::lt(loweredZ, f0Value));
         f[0] = f0Value;
-        f[1] = difference2;
+        f[1] = loweredZ;
     }
     if (bozo::fcond(ctx))
     {
@@ -2789,9 +2789,9 @@ L18a0a0:
             const uint32_t absSpeed = as<Vehicle>(vehicleSaved)->absSpeed;
             const uint32_t groundStepTolerance = as<Vehicle>(vehicleSaved)->groundStepTolerance;
             const uint32_t f0Value2 = absSpeed ^ 0x80000000;
-            const uint32_t difference3 = bozo::fsub(ctx, f0Value2, groundStepTolerance);
-            bozo::fcompare(ctx, bozo::ps2f::lt(f[3], difference3));
-            f[0] = difference3;
+            const uint32_t stepLimit = bozo::fsub(ctx, f0Value2, groundStepTolerance);
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[3], stepLimit));
+            f[0] = stepLimit;
             f[1] = groundStepTolerance;
         }
         if (!bozo::fcond(ctx))
@@ -2817,12 +2817,12 @@ L18a0e8:
     }
     else
     {
-        difference9 = bozo::fsub(ctx, f[2], f[4]);
-        f[0] = difference9;
-        bozo::fcompare(ctx, bozo::ps2f::lt(maxHeightDiff, difference9));
+        hitHeightDiff = bozo::fsub(ctx, f[2], f[4]);
+        f[0] = hitHeightDiff;
+        bozo::fcompare(ctx, bozo::ps2f::lt(maxHeightDiff, hitHeightDiff));
         if (bozo::fcond(ctx))
         {
-            maxHeightDiff = difference9;
+            maxHeightDiff = hitHeightDiff;
         }
         tireInAir = as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].inAir;
     }
@@ -2927,9 +2927,9 @@ L18a1b0:
     {
         const uint32_t f0Value3 = call.read<uint32_t>(hitCursor - 0x8);
         const uint32_t positionZ3 = as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].positionZ;
-        const uint32_t sum5 = bozo::fadd(ctx, f0Value3, epsilon);
-        bozo::fcompare(ctx, bozo::ps2f::lt(positionZ3, sum5));
-        f[0] = sum5;
+        const uint32_t hitPlusEpsilon = bozo::fadd(ctx, f0Value3, epsilon);
+        bozo::fcompare(ctx, bozo::ps2f::lt(positionZ3, hitPlusEpsilon));
+        f[0] = hitPlusEpsilon;
         f[1] = positionZ3;
     }
     if (!bozo::fcond(ctx))
@@ -2971,12 +2971,12 @@ L18a254:
             goto L18a2e0;
         }
         {
-            const uint32_t sum6 = bozo::fadd(ctx, f[0], f[0]);
+            const uint32_t doubleDrop = bozo::fadd(ctx, f[0], f[0]);
             const uint32_t positionZ4 = as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].positionZ;
             const uint32_t groundZ = as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].groundZ;
-            const uint32_t sum7 = bozo::fadd(ctx, positionZ4, sum6);
-            bozo::fcompare(ctx, bozo::ps2f::lt(sum7, groundZ));
-            f[0] = sum7;
+            const uint32_t projectedZ = bozo::fadd(ctx, positionZ4, doubleDrop);
+            bozo::fcompare(ctx, bozo::ps2f::lt(projectedZ, groundZ));
+            f[0] = projectedZ;
             f[1] = positionZ4;
             f[2] = groundZ;
         }
@@ -2992,9 +2992,9 @@ L18a254:
         positionZ7 = as<TireDat>(call.reg(s0))->positionZ;
         call.leave(at, 0x41200000); // 10.0f
         {
-            const uint32_t difference4 = bozo::fsub(ctx, positionZ7, 0x41200000u);
-            as<TireDat>(call.reg(s0))->groundZ = difference4;
-            f[0] = difference4;
+            const uint32_t groundBelowZ = bozo::fsub(ctx, positionZ7, 0x41200000u);
+            as<TireDat>(call.reg(s0))->groundZ = groundBelowZ;
+            f[0] = groundBelowZ;
             f[1] = 0x41200000u;
         }
     }
@@ -3035,11 +3035,11 @@ L18a2e0:
         }
         {
             const uint32_t frameTime = as<Vehicle>(vehicleSaved)->frameTime;
-            const uint32_t asFloat = bozo::ps2f::fromInt(frameTime);
-            const uint32_t difference5 = bozo::fsub(ctx, f[1], asFloat);
-            as<Vehicle>(call.reg(s0) - 0x1b80)->tires[1].fallTime = difference5;
+            const uint32_t frameTimeFloat = bozo::ps2f::fromInt(frameTime);
+            const uint32_t reducedFallTime = bozo::fsub(ctx, f[1], frameTimeFloat);
+            as<Vehicle>(call.reg(s0) - 0x1b80)->tires[1].fallTime = reducedFallTime;
             const uint32_t speedRatio = as<Vehicle>(vehicleSaved)->speedRatio;
-            f[0] = difference5;
+            f[0] = reducedFallTime;
             f[2] = speedRatio;
         }
     }
@@ -3052,13 +3052,13 @@ L18a334:
         f[2] = 0x3f800000u;
     }
     deltaZ = as<Vehicle>(call.reg(s0) - 0x1b80)->tires[1].deltaZ;
-    product24 = bozo::fmul(ctx, f[0], f[2]);
-    f[0] = product24;
+    scaledFallDrop = bozo::fmul(ctx, f[0], f[2]);
+    f[0] = scaledFallDrop;
     call.leave(v1, as<Vehicle>(call.reg(s0) - 0x1b80)->tires[1].jumping);
-    product25 = bozo::fmul(ctx, deltaZ, f[2]);
-    f[1] = product25;
-    as<Vehicle>(call.reg(s0) - 0x1b80)->tires[1].fallDrop = product24;
-    as<Vehicle>(call.reg(s0) - 0x1b80)->tires[1].deltaZ = product25;
+    scaledDeltaZ = bozo::fmul(ctx, deltaZ, f[2]);
+    f[1] = scaledDeltaZ;
+    as<Vehicle>(call.reg(s0) - 0x1b80)->tires[1].fallDrop = scaledFallDrop;
+    as<Vehicle>(call.reg(s0) - 0x1b80)->tires[1].deltaZ = scaledDeltaZ;
     goto L18a42c;
 L18a368:
     deltaZ2 = as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].deltaZ;
@@ -3079,65 +3079,65 @@ L18a368:
                 goto L18a3d4;
         }
         frameTime2 = as<Vehicle>(vehicleSaved)->frameTime;
-        asFloat8 = bozo::ps2f::fromInt(frameTime2);
+        jumpFrameTime = bozo::ps2f::fromInt(frameTime2);
         fallTime6 = as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].fallTime;
         grip = as<Vehicle>(vehicleSaved)->grip;
         f[0] = grip;
         call.leave(v0, as<Vehicle>(vehicleSaved)->simpleTireTest);
         {
-            const uint32_t sum8 = bozo::fadd(ctx, fallTime6, asFloat8);
-            const uint32_t product = bozo::fmul(ctx, fallTime6, grip);
-            const uint32_t product2 = bozo::fmul(ctx, sum8, grip);
-            const uint32_t sum9 = bozo::fadd(ctx, product, product);
-            const uint32_t product3 = bozo::fmul(ctx, f[6], product);
-            const uint32_t sum10 = bozo::fadd(ctx, product2, product2);
-            const uint32_t product4 = bozo::fmul(ctx, sum9, gravity);
-            const uint32_t product5 = bozo::fmul(ctx, f[6], product2);
-            f[1] = product5;
-            f[2] = product4;
-            f[3] = product3;
-            f[4] = sum10;
-            f[5] = sum9;
+            const uint32_t nextJumpTime = bozo::fadd(ctx, fallTime6, jumpFrameTime);
+            const uint32_t jumpGripTime = bozo::fmul(ctx, fallTime6, grip);
+            const uint32_t nextJumpGripTime = bozo::fmul(ctx, nextJumpTime, grip);
+            const uint32_t jumpGripTime2x = bozo::fadd(ctx, jumpGripTime, jumpGripTime);
+            const uint32_t jumpRiseNow = bozo::fmul(ctx, f[6], jumpGripTime);
+            const uint32_t nextJumpGripTime2x = bozo::fadd(ctx, nextJumpGripTime, nextJumpGripTime);
+            const uint32_t jumpGravityNow = bozo::fmul(ctx, jumpGripTime2x, gravity);
+            const uint32_t jumpRiseNext = bozo::fmul(ctx, f[6], nextJumpGripTime);
+            f[1] = jumpRiseNext;
+            f[2] = jumpGravityNow;
+            f[3] = jumpRiseNow;
+            f[4] = nextJumpGripTime2x;
+            f[5] = jumpGripTime2x;
         }
         goto L18a408;
     }
 L18a3d4:
     frameTime3 = as<Vehicle>(vehicleSaved)->frameTime;
-    asFloat9 = bozo::ps2f::fromInt(frameTime3);
+    fallFrameTime = bozo::ps2f::fromInt(frameTime3);
     fallTime7 = as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].fallTime;
     grip2 = as<Vehicle>(vehicleSaved)->grip;
     f[0] = grip2;
     call.leave(v0, as<Vehicle>(vehicleSaved)->simpleTireTest);
     {
-        const uint32_t sum11 = bozo::fadd(ctx, fallTime7, asFloat9);
-        const uint32_t product6 = bozo::fmul(ctx, fallTime7, grip2);
-        const uint32_t product7 = bozo::fmul(ctx, sum11, grip2);
-        const uint32_t sum12 = bozo::fadd(ctx, product6, product6);
-        const uint32_t product8 = bozo::fmul(ctx, product6, zeroFloat);
-        const uint32_t sum13 = bozo::fadd(ctx, product7, product7);
-        const uint32_t product9 = bozo::fmul(ctx, sum12, gravity);
-        const uint32_t product10 = bozo::fmul(ctx, product7, zeroFloat);
-        f[1] = product10;
-        f[2] = product9;
-        f[3] = product8;
-        f[4] = sum13;
-        f[5] = sum12;
+        const uint32_t nextFallTime = bozo::fadd(ctx, fallTime7, fallFrameTime);
+        const uint32_t fallGripTime = bozo::fmul(ctx, fallTime7, grip2);
+        const uint32_t nextFallGripTime = bozo::fmul(ctx, nextFallTime, grip2);
+        const uint32_t fallGripTime2x = bozo::fadd(ctx, fallGripTime, fallGripTime);
+        const uint32_t fallRiseNow = bozo::fmul(ctx, fallGripTime, zeroFloat);
+        const uint32_t nextFallGripTime2x = bozo::fadd(ctx, nextFallGripTime, nextFallGripTime);
+        const uint32_t fallGravityNow = bozo::fmul(ctx, fallGripTime2x, gravity);
+        const uint32_t fallRiseNext = bozo::fmul(ctx, nextFallGripTime, zeroFloat);
+        f[1] = fallRiseNext;
+        f[2] = fallGravityNow;
+        f[3] = fallRiseNow;
+        f[4] = nextFallGripTime2x;
+        f[5] = fallGripTime2x;
     }
 L18a408:
     {
-        const uint32_t product11 = bozo::fmul(ctx, f[4], gravity);
-        const uint32_t product12 = bozo::fmul(ctx, f[2], f[5]);
-        const uint32_t product13 = bozo::fmul(ctx, product11, f[4]);
-        const uint32_t quotient = bozo::fdiv(ctx, product12, sixtySquared);
-        const uint32_t quotient2 = bozo::fdiv(ctx, product13, sixtySquared);
-        const uint32_t sum14 = bozo::fadd(ctx, f[3], quotient);
-        const uint32_t sum15 = bozo::fadd(ctx, f[1], quotient2);
-        const uint32_t difference6 = bozo::fsub(ctx, sum15, sum14);
-        as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].fallDrop = difference6;
-        f[0] = quotient2;
-        f[1] = difference6;
-        f[2] = quotient;
-        f[3] = sum14;
+        const uint32_t gravityNext = bozo::fmul(ctx, f[4], gravity);
+        const uint32_t dropNowScaled = bozo::fmul(ctx, f[2], f[5]);
+        const uint32_t dropNextScaled = bozo::fmul(ctx, gravityNext, f[4]);
+        const uint32_t dropNow = bozo::fdiv(ctx, dropNowScaled, sixtySquared);
+        const uint32_t dropNext = bozo::fdiv(ctx, dropNextScaled, sixtySquared);
+        const uint32_t heightNow = bozo::fadd(ctx, f[3], dropNow);
+        const uint32_t heightNext = bozo::fadd(ctx, f[1], dropNext);
+        const uint32_t frameFallDrop = bozo::fsub(ctx, heightNext, heightNow);
+        as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].fallDrop = frameFallDrop;
+        f[0] = dropNext;
+        f[1] = frameFallDrop;
+        f[2] = dropNow;
+        f[3] = heightNow;
     }
 L18a42c:
     grip3 = as<Vehicle>(vehicleSaved)->grip;
@@ -3149,8 +3149,8 @@ L18a42c:
             goto L18a458;
         {
             const uint32_t fallDrop = as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].fallDrop;
-            const uint32_t sum16 = bozo::fadd(ctx, f[0], fallDrop);
-            as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].positionZ = sum16;
+            const uint32_t droppedZ = bozo::fadd(ctx, f[0], fallDrop);
+            as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].positionZ = droppedZ;
             const uint32_t positionZ5 = as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].positionZ;
             f[0] = positionZ5;
             f[1] = fallDrop;
@@ -3162,9 +3162,9 @@ L18a458:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], groundZ2));
     if (bozo::fcond(ctx))
     {
-        difference10 = bozo::fsub(ctx, groundZ2, epsilon);
-        f[0] = difference10;
-        as<Vehicle>(call.reg(s0) - 0x1c70)->tires[2].positionZ = difference10;
+        clampedGroundZ = bozo::fsub(ctx, groundZ2, epsilon);
+        f[0] = clampedGroundZ;
+        as<Vehicle>(call.reg(s0) - 0x1c70)->tires[2].positionZ = clampedGroundZ;
     }
     if (call.reg64(v1) != 0)
     {
@@ -3175,17 +3175,17 @@ L18a458:
 L18a484:
     {
         const uint32_t frameTime4 = as<Vehicle>(vehicleSaved)->frameTime;
-        const uint32_t asFloat2 = bozo::ps2f::fromInt(frameTime4);
+        const uint32_t landFrameTime = bozo::ps2f::fromInt(frameTime4);
         as<Vehicle>(vehicleSaved)->airborne = 0;
         as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].jumping = 0;
-        const uint32_t sum17 = bozo::fadd(ctx, f[1], asFloat2);
+        const uint32_t newGroundedTime = bozo::fadd(ctx, f[1], landFrameTime);
         const uint32_t cminus0_01 = 0xbc23d70au; // -0.01f
         as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].fallTime = 0;
         as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].fallDrop = cminus0_01;
-        as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].groundedTime = sum17;
+        as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].groundedTime = newGroundedTime;
         f[0] = cminus0_01;
-        f[1] = sum17;
-        f[2] = asFloat2;
+        f[1] = newGroundedTime;
+        f[2] = landFrameTime;
     }
     call.leave(v0, as<Vehicle>(vehicleSaved)->simpleTireTest);
 L18a4ac:
@@ -3379,11 +3379,11 @@ countTire:
 L18a674:
     {
         const uint32_t frameTime5 = as<Vehicle>(vehicleSaved)->frameTime;
-        const uint32_t asFloat3 = bozo::ps2f::fromInt(frameTime5);
+        const uint32_t stepFrameTime = bozo::ps2f::fromInt(frameTime5);
         const uint32_t c0_15 = 0x3e19999au; // 0.15f
         const uint32_t fallTime = element<&Vehicle::tires>(countedTire).fallTime;
-        const uint32_t product14 = bozo::fmul(ctx, asFloat3, c0_15);
-        f[0] = product14;
+        const uint32_t fallTimeStep = bozo::fmul(ctx, stepFrameTime, c0_15);
+        f[0] = fallTimeStep;
         f[1] = fallTime;
         f[2] = c0_15;
     }
@@ -3434,19 +3434,19 @@ L18a68c:
 L18a704:
     {
         const uint32_t frameTime6 = as<Vehicle>(vehicleSaved)->frameTime;
-        const uint32_t asFloat4 = bozo::ps2f::fromInt(frameTime6);
+        const uint32_t rateFrameTime = bozo::ps2f::fromInt(frameTime6);
         const uint32_t fallTime2 = element<&Vehicle::tires>(countedTire).fallTime;
-        const uint32_t product15 = bozo::fmul(ctx, asFloat4, f[5]);
-        f[0] = product15;
+        const uint32_t rateFallStep = bozo::fmul(ctx, rateFrameTime, f[5]);
+        f[0] = rateFallStep;
         f[1] = fallTime2;
     }
 L18a714:
     {
-        const uint32_t sum18 = bozo::fadd(ctx, f[0], f[3]);
-        const uint32_t sum19 = bozo::fadd(ctx, f[1], sum18);
-        element<&Vehicle::tires>(countedTire).fallTime = sum19;
-        f[0] = sum18;
-        f[1] = sum19;
+        const uint32_t fallTimeDelta = bozo::fadd(ctx, f[0], f[3]);
+        const uint32_t advancedFallTime = bozo::fadd(ctx, f[1], fallTimeDelta);
+        element<&Vehicle::tires>(countedTire).fallTime = advancedFallTime;
+        f[0] = fallTimeDelta;
+        f[1] = advancedFallTime;
     }
     goto L18a780;
 L18a724:
@@ -3464,32 +3464,32 @@ L18a724:
             goto L18a784;
         }
         frameTime7 = as<Vehicle>(vehicleSaved)->frameTime;
-        asFloat10 = bozo::ps2f::fromInt(frameTime7);
+        airFrameTime = bozo::ps2f::fromInt(frameTime7);
         speedRatio6 = as<Vehicle>(vehicleSaved)->speedRatio;
         f[4] = speedRatio6;
         call.leave(at, 0x3f000000); // 0.5f
         {
             const uint32_t fallTime3 = element<&Vehicle::tires>(countedTire).fallTime;
-            const uint32_t product16 = bozo::fmul(ctx, asFloat10, f[5]);
-            const uint32_t product17 = bozo::fmul(ctx, asFloat10, 0x3f000000u);
-            const uint32_t product18 = bozo::fmul(ctx, product16, speedRatio6);
-            const uint32_t difference7 = bozo::fsub(ctx, product17, product18);
-            const uint32_t sum20 = bozo::fadd(ctx, fallTime3, difference7);
-            element<&Vehicle::tires>(countedTire).fallTime = sum20;
-            f[0] = product18;
-            f[1] = difference7;
-            f[2] = sum20;
+            const uint32_t airRateStep = bozo::fmul(ctx, airFrameTime, f[5]);
+            const uint32_t halfFrameStep = bozo::fmul(ctx, airFrameTime, 0x3f000000u);
+            const uint32_t speedFallStep = bozo::fmul(ctx, airRateStep, speedRatio6);
+            const uint32_t fallTimeAdjust = bozo::fsub(ctx, halfFrameStep, speedFallStep);
+            const uint32_t adjustedFallTime = bozo::fadd(ctx, fallTime3, fallTimeAdjust);
+            element<&Vehicle::tires>(countedTire).fallTime = adjustedFallTime;
+            f[0] = speedFallStep;
+            f[1] = fallTimeAdjust;
+            f[2] = adjustedFallTime;
             f[3] = 0x3f000000u;
         }
         goto L18a780;
     }
     frameTime8 = as<Vehicle>(vehicleSaved)->frameTime;
-    asFloat11 = bozo::ps2f::fromInt(frameTime8);
-    f[1] = asFloat11;
+    plainFrameTime = bozo::ps2f::fromInt(frameTime8);
+    f[1] = plainFrameTime;
     call.leave(v0, element<&Vehicle::tires>(countedTire).inAir);
-    sum24 = bozo::fadd(ctx, f[0], asFloat11);
-    f[0] = sum24;
-    element<&Vehicle::tires>(countedTire).fallTime = sum24;
+    plainFallTime = bozo::fadd(ctx, f[0], plainFrameTime);
+    f[0] = plainFallTime;
+    element<&Vehicle::tires>(countedTire).fallTime = plainFallTime;
 L18a780:
     f[0] = as<Vehicle>(vehicleSaved)->grip;
 L18a784:
@@ -3616,9 +3616,9 @@ L18a844:
         call.leave(a0, call.sp() + offsetof(VehicleTireUpdateTiresFrame, tiltAngle));
         {
             const uint32_t tiltZ = as<VehicleTireUpdateTiresFrame>(call.sp())->tiltZ;
-            const uint32_t difference8 = bozo::fsub(ctx, driveAnglesWord8, tiltZ);
-            as<VehicleTireUpdateTiresFrame>(call.sp())->tiltAngle = difference8;
-            f[0] = difference8;
+            const uint32_t tiltAngleDelta = bozo::fsub(ctx, driveAnglesWord8, tiltZ);
+            as<VehicleTireUpdateTiresFrame>(call.sp())->tiltAngle = tiltAngleDelta;
+            f[0] = tiltAngleDelta;
             f[1] = tiltZ;
         }
         if (call.callGuest(8, kBoundFAngle, kTiltBounded)) return;
@@ -3668,27 +3668,27 @@ flatTire:
         tiresGrounded = 4u - call.reg(a3);
         {
             const uint32_t f0Value4 = tiresGrounded;
-            const uint32_t asFloat5 = bozo::ps2f::fromInt(f0Value4);
-            const uint32_t quotient3 = bozo::fdiv(ctx, f[3], asFloat5);
-            f[0] = asFloat5;
-            f[3] = quotient3;
+            const uint32_t groundedTiresFloat = bozo::ps2f::fromInt(f0Value4);
+            const uint32_t avgPlanePitch = bozo::fdiv(ctx, f[3], groundedTiresFloat);
+            f[0] = groundedTiresFloat;
+            f[3] = avgPlanePitch;
         }
     }
     {
         const uint32_t fourMinusCount = 4u - call.reg(a3);
         {
             const uint32_t f0Value5 = call.reg(a3);
-            const uint32_t asFloat6 = bozo::ps2f::fromInt(f0Value5);
+            const uint32_t airCountFloat = bozo::ps2f::fromInt(f0Value5);
             const uint32_t f1Value = fourMinusCount;
-            const uint32_t asFloat7 = bozo::ps2f::fromInt(f1Value);
-            const uint32_t product19 = bozo::fmul(ctx, f[4], asFloat6);
-            const uint32_t product20 = bozo::fmul(ctx, f[3], asFloat7);
-            const uint32_t product21 = bozo::fmul(ctx, product19, 0x3e800000u);
-            const uint32_t product22 = bozo::fmul(ctx, product20, 0x3e800000u);
-            const uint32_t sum21 = bozo::fadd(ctx, product21, product22);
-            as<Vehicle>(vehicleSaved)->driveAnglesWord = sum21;
-            f[0] = sum21;
-            f[1] = product22;
+            const uint32_t groundCountFloat = bozo::ps2f::fromInt(f1Value);
+            const uint32_t airTiltWeighted = bozo::fmul(ctx, f[4], airCountFloat);
+            const uint32_t groundPitchWeighted = bozo::fmul(ctx, f[3], groundCountFloat);
+            const uint32_t airTiltQuarter = bozo::fmul(ctx, airTiltWeighted, 0x3e800000u);
+            const uint32_t groundPitchQuarter = bozo::fmul(ctx, groundPitchWeighted, 0x3e800000u);
+            const uint32_t blendedPitch = bozo::fadd(ctx, airTiltQuarter, groundPitchQuarter);
+            as<Vehicle>(vehicleSaved)->driveAnglesWord = blendedPitch;
+            f[0] = blendedPitch;
+            f[1] = groundPitchQuarter;
             f[2] = 0x3e800000u;
         }
         call.leave(at, 0x3e800000);
@@ -3735,13 +3735,13 @@ L18a970:
                 {
                     const uint32_t fallTime4 = element<&Vehicle::tires>(tireCursor).fallTime;
                     const uint32_t positionZ6 = element<&Vehicle::tires>(tireCursor).positionZ;
-                    const uint32_t product23 = bozo::fmul(ctx, fallTime4, f[2]);
+                    const uint32_t scaledFallTime = bozo::fmul(ctx, fallTime4, f[2]);
                     element<&Vehicle::tires>(tireCursor).deltaZ = 0;
-                    const uint32_t sum22 = bozo::fadd(ctx, positionZ6, maxHeightDiff);
-                    element<&Vehicle::tires>(tireCursor).fallTime = product23;
-                    element<&Vehicle::tires>(tireCursor).positionZ = sum22;
-                    f[0] = product23;
-                    f[1] = sum22;
+                    const uint32_t raisedPositionZ = bozo::fadd(ctx, positionZ6, maxHeightDiff);
+                    element<&Vehicle::tires>(tireCursor).fallTime = scaledFallTime;
+                    element<&Vehicle::tires>(tireCursor).positionZ = raisedPositionZ;
+                    f[0] = scaledFallTime;
+                    f[1] = raisedPositionZ;
                 }
             }
             call.leave(v1, tireCursor + 0xf0);

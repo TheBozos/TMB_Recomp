@@ -55,9 +55,9 @@ TMB_ROUTINE(0x201750, "skeletonPop__FPP14_skeletonStackPP9_hierhead", leaf, v0)
     {
         const int32_t value = call.read<int32_t>(((curStackIndex << 3) + sym::skelNodeStack.address));
         as<PtrCell>(call.arg(0))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(((curStackIndex << 3) + sym::skelNodeStack.address))));
-        const int32_t value2 = call.read<int32_t>(value);
+        const int32_t poppedHier = call.read<int32_t>(value);
         const uint16_t value3 = element<&GameData::skelNodeStack>(((curStackIndex << 3) + sym::skelNodeStack.address) + 0x6u);
-        as<PtrCell>(call.arg(1))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value2)));
+        as<PtrCell>(call.arg(1))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(poppedHier)));
         const int16_t value4 = std::bit_cast<int16_t>(element<&GameData::skelNodeStack>(((curStackIndex << 3) + sym::skelNodeStack.address) + 0x6u));
         const bool isLess = static_cast<int64_t>(static_cast<int32_t>(static_cast<uint32_t>(static_cast<int32_t>(value4)))) < 2;
         if (static_cast<int32_t>(static_cast<uint32_t>(isLess)) != 0)
@@ -66,7 +66,7 @@ TMB_ROUTINE(0x201750, "skeletonPop__FPP14_skeletonStackPP9_hierhead", leaf, v0)
             call.ret(1u);
 
             // The registers the original leaves.
-            call.leave(3, value2); // v1
+            call.leave(3, poppedHier); // v1
             call.leave(6, ((curStackIndex << 3) + sym::skelNodeStack.address)); // a2
             call.leave(7, curStackIndex); // a3
             call.leave(8, value); // t0
@@ -537,12 +537,12 @@ afterMathfAddVector1:
         const uint64_t lhs6 = nodeMatrix.full();
         const uint64_t skelNodeStack = static_cast<uint64_t>(static_cast<int16_t>(element<&GameData::skelNodeStack>(poppedEntry2 + 0x4)));
         // animMatStack;
-        const uint64_t product5 = jointScratch.full();
+        const uint64_t jointDest = jointScratch.full();
         const uint32_t stackMatOffset = static_cast<uint32_t>(skelNodeStack) << 6;
         const uint32_t rhs = stackMatOffset + sym::animMatStack.address;
         call.leave(v0, poppedEntry2);
         call.leave(v1, sym::animMatStack.address);
-        call.leave64(a0, product5);
+        call.leave64(a0, jointDest);
         call.leave64(a1, lhs6);
         call.leave(a2, rhs);
         call.leave64(s0, skelNodeStack);
@@ -570,10 +570,10 @@ afterMathfMulMatrix5:
                 // type: skinMatrixSlot SkinMatrixSlot
                 const uint32_t matrices2 = as<SkinMatrixSlot>(skinMatrixSlot)->matrices;
                 const uint32_t lhs = bindMatrices + skinOffset;
-                const uint32_t product = matrices2 + skinOffset;
+                const uint32_t skinMatrix = matrices2 + skinOffset;
                 call.leave(v0, matrices2);
                 call.leave(v1, setOffset);
-                if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix6, {argIn(a0, product), argIn(a1, lhs), argIn64(a2, rhs4)})) return;
+                if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix6, {argIn(a0, skinMatrix), argIn(a1, lhs), argIn64(a2, rhs4)})) return;
             }
         }
     }
@@ -626,10 +626,10 @@ afterMathfCopyMatrix3:
                 // type: skinMatrixSlot2 SkinMatrixSlot
                 const uint32_t matrices3 = as<SkinMatrixSlot>(skinMatrixSlot2)->matrices;
                 const uint32_t lhs2 = bindMatrices2 + skinOffset;
-                const uint32_t product2 = matrices3 + skinOffset;
+                const uint32_t skinMatrix2 = matrices3 + skinOffset;
                 call.leave(v0, matrices3);
                 call.leave(v1, setOffset2);
-                if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix7, {argIn(a0, product2), argIn(a1, lhs2), argIn64(a2, rhs5)})) return;
+                if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix7, {argIn(a0, skinMatrix2), argIn(a1, lhs2), argIn64(a2, rhs5)})) return;
             }
         }
     }
@@ -664,9 +664,9 @@ afterMathfAddVector2:
         // animMatStack;
         const uint64_t lhs3 = call.reg64(sp);
         const uint32_t rhs2 = stackMatOffset3 + sym::animMatStack.address;
-        const uint64_t product6 = jointScratch.full();
+        const uint64_t jointDest2 = jointScratch.full();
         call.leave(v0, stackMatOffset3);
-        if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix8, {argIn64(a0, product6), argIn64(a1, lhs3), argIn(a2, rhs2)})) return;
+        if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix8, {argIn64(a0, jointDest2), argIn64(a1, lhs3), argIn(a2, rhs2)})) return;
     }
 afterMathfMulMatrix8:
     {
@@ -690,10 +690,10 @@ afterMathfMulMatrix8:
                 // type: skinMatrixSlot3 SkinMatrixSlot
                 const uint32_t matrices4 = as<SkinMatrixSlot>(skinMatrixSlot3)->matrices;
                 const uint32_t lhs4 = bindMatrices3 + skinOffset;
-                const uint32_t product3 = matrices4 + skinOffset;
+                const uint32_t skinMatrix3 = matrices4 + skinOffset;
                 call.leave(v0, matrices4);
                 call.leave(v1, setOffset3);
-                if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix9, {argIn(a0, product3), argIn(a1, lhs4), argIn64(a2, rhs6)})) return;
+                if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix9, {argIn(a0, skinMatrix3), argIn(a1, lhs4), argIn64(a2, rhs6)})) return;
             }
         }
     }
@@ -713,12 +713,12 @@ multiplyNode:
         // animMatStack;
         const uint32_t nodePlus16 = node + 0x10;
         const uint64_t skelNodeStack4 = static_cast<uint64_t>(static_cast<int16_t>(element<&GameData::skelNodeStack>(poppedEntry5 + 0x4)));
-        const uint64_t product7 = jointScratch.full();
+        const uint64_t jointDest3 = jointScratch.full();
         const uint32_t stackMatOffset4 = static_cast<uint32_t>(skelNodeStack4) << 6;
         const uint32_t rhs3 = stackMatOffset4 + sym::animMatStack.address;
         call.leave(v0, poppedEntry5);
         call.leave(v1, sym::animMatStack.address);
-        call.leave64(a0, product7);
+        call.leave64(a0, jointDest3);
         call.leave(a1, nodePlus16);
         call.leave(a2, rhs3);
         call.leave64(s0, skelNodeStack4);
@@ -746,10 +746,10 @@ afterMathfMulMatrix10:
                 // type: skinMatrixSlot4 SkinMatrixSlot
                 const uint32_t matrices5 = as<SkinMatrixSlot>(skinMatrixSlot4)->matrices;
                 const uint32_t lhs5 = bindMatrices4 + skinOffset;
-                const uint32_t product4 = matrices5 + skinOffset;
+                const uint32_t skinMatrix4 = matrices5 + skinOffset;
                 call.leave(v0, matrices5);
                 call.leave(v1, setOffset4);
-                if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix11, {argIn(a0, product4), argIn(a1, lhs5), argIn64(a2, rhs7)})) return;
+                if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix11, {argIn(a0, skinMatrix4), argIn(a1, lhs5), argIn64(a2, rhs7)})) return;
             }
         }
     }

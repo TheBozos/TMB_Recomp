@@ -97,34 +97,34 @@ TMB_ROUTINE(0x1f6530, "terrainUpdateEarthQuake__Fi", leaf, none)
 // int terrainUndulate(float radius, float height, int waveIndex)
 TMB_ROUTINE(0x1f5c38, "terrainUndulate__Fffi", leaf, v0)
 {
-    const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, call.arg(0), 0x3b0u));
-    const float value = call.read<float>(0x4fa814u);
-    const float value2 = call.read<float>(0x4fa818u);
-    const float value3 = call.read<float>(0x4fa81cu);
-    as<TerrainWave>(product + sym::twave.address)->speed = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
-    as<TerrainWave>(product + sym::twave.address)->radius = std::bit_cast<uint32_t>(static_cast<float>(call.farg(0)));
-    const float value4 = std::bit_cast<float>(as<TerrainWave>(product + sym::twave.address)->speed);
-    as<TerrainWave>(product + sym::twave.address)->period = std::bit_cast<uint32_t>(static_cast<float>(value2));
-    as<TerrainWave>(product + sym::twave.address)->phaseRate = std::bit_cast<uint32_t>(static_cast<float>(value));
-    as<TerrainWave>(product + sym::twave.address)->height = std::bit_cast<uint32_t>(static_cast<float>(call.farg(1)));
-    as<TerrainWave>(product + sym::twave.address)->shockConst48 = std::bit_cast<uint32_t>(static_cast<float>(value4));
-    as<TerrainWave>(product + sym::twave.address)->cellStep = std::bit_cast<uint32_t>(static_cast<float>(value3));
-    as<TerrainWave>(product + sym::twave.address)->shockOn = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
-    as<TerrainWave>(product + sym::twave.address)->phaseStart = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
-    as<TerrainWave>(product + sym::twave.address)->shockConst34 = std::bit_cast<uint32_t>(static_cast<float>(value));
-    as<TerrainWave>(product + sym::twave.address)->phase = std::bit_cast<uint32_t>(static_cast<float>(value4));
-    as<TerrainWave>(product + sym::twave.address)->prevPhase = std::bit_cast<uint32_t>(static_cast<float>(value4));
-    as<TerrainWave>(product + sym::twave.address)->shock44 = std::bit_cast<uint32_t>(static_cast<float>(value4));
+    const uint32_t waveOffset = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, call.arg(0), 0x3b0u));
+    const float phaseRateInit = call.read<float>(0x4fa814u);
+    const float periodInit = call.read<float>(0x4fa818u);
+    const float cellStepInit = call.read<float>(0x4fa81cu);
+    as<TerrainWave>(waveOffset + sym::twave.address)->speed = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<TerrainWave>(waveOffset + sym::twave.address)->radius = std::bit_cast<uint32_t>(static_cast<float>(call.farg(0)));
+    const float zeroFloat = std::bit_cast<float>(as<TerrainWave>(waveOffset + sym::twave.address)->speed);
+    as<TerrainWave>(waveOffset + sym::twave.address)->period = std::bit_cast<uint32_t>(static_cast<float>(periodInit));
+    as<TerrainWave>(waveOffset + sym::twave.address)->phaseRate = std::bit_cast<uint32_t>(static_cast<float>(phaseRateInit));
+    as<TerrainWave>(waveOffset + sym::twave.address)->height = std::bit_cast<uint32_t>(static_cast<float>(call.farg(1)));
+    as<TerrainWave>(waveOffset + sym::twave.address)->shockConst48 = std::bit_cast<uint32_t>(static_cast<float>(zeroFloat));
+    as<TerrainWave>(waveOffset + sym::twave.address)->cellStep = std::bit_cast<uint32_t>(static_cast<float>(cellStepInit));
+    as<TerrainWave>(waveOffset + sym::twave.address)->shockOn = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<TerrainWave>(waveOffset + sym::twave.address)->phaseStart = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<TerrainWave>(waveOffset + sym::twave.address)->shockConst34 = std::bit_cast<uint32_t>(static_cast<float>(phaseRateInit));
+    as<TerrainWave>(waveOffset + sym::twave.address)->phase = std::bit_cast<uint32_t>(static_cast<float>(zeroFloat));
+    as<TerrainWave>(waveOffset + sym::twave.address)->prevPhase = std::bit_cast<uint32_t>(static_cast<float>(zeroFloat));
+    as<TerrainWave>(waveOffset + sym::twave.address)->shock44 = std::bit_cast<uint32_t>(static_cast<float>(zeroFloat));
     call.ret(sym::twave.address);
-    call.retFloat(value4);
+    call.retFloat(zeroFloat);
 
     // The registers the original leaves.
     call.leave(3, 0x3b0u); // v1
-    call.leave(4, (product + sym::twave.address)); // a0
-    call.leaveF(0, value4);
-    call.leaveF(1, value2);
-    call.leaveF(2, value3);
-    call.leaveF(3, value);
+    call.leave(4, (waveOffset + sym::twave.address)); // a0
+    call.leaveF(0, zeroFloat);
+    call.leaveF(1, periodInit);
+    call.leaveF(2, cellStepInit);
+    call.leaveF(3, phaseRateInit);
 }
 
 // bool terrainIsPointInBox(_fvector *p, _fvector *min, _fvector *max, int dimensions): p within [min, max] on x and
@@ -219,12 +219,12 @@ TMB_ROUTINE(0x1f4340, "terrainLineToBoxIntersect__FP8_fvectorT0T0T0", calls, v0)
         if (parallel && less(maxCoord, originCoord))
             return false;
         {
-            const uint32_t difference = bozo::fsub(ctx, maxCoord, originCoord);
-            const uint32_t difference2 = bozo::fsub(ctx, minCoord, originCoord);
-            const uint32_t quotient = bozo::fdiv(ctx, difference, dirComponent);
-            const uint32_t quotient2 = bozo::fdiv(ctx, difference2, dirComponent);
-            f[0] = quotient;
-            f[1] = quotient2;
+            const uint32_t toMax = bozo::fsub(ctx, maxCoord, originCoord);
+            const uint32_t toMin = bozo::fsub(ctx, minCoord, originCoord);
+            const uint32_t maxPlaneT = bozo::fdiv(ctx, toMax, dirComponent);
+            const uint32_t minPlaneT = bozo::fdiv(ctx, toMin, dirComponent);
+            f[0] = maxPlaneT;
+            f[1] = minPlaneT;
         }
         const bool swap = less(f[0], f[1]);
         f[2] = f[1];
@@ -273,8 +273,8 @@ TMB_ROUTINE(0x1f08f0, "terrainGetHATflat__Fv", calls, f0)
 {
     uint32_t xOffs;
     uint32_t yOffs;
-    uint32_t product3;
-    uint32_t product5;
+    uint32_t scaledHeight3;
+    uint32_t scaledHeight5;
     uint32_t one;
     uint32_t noTerrain;
     enum
@@ -375,10 +375,10 @@ TMB_ROUTINE(0x1f08f0, "terrainGetHATflat__Fv", calls, f0)
                 f[1] = bozo::fmul(ctx, dzY, pointYOffs);
                 slopes(dzX, dzY);
                 {
-                    const uint32_t sum = bozo::fadd(ctx, bozo::fadd(ctx, hereHeight, xRise), f[1]);
-                    const uint32_t product = bozo::fmul(ctx, sum, zScale);
-                    const uint32_t difference = bozo::fsub(ctx, gridBaseZ, product);
-                    f[0] = difference;
+                    const uint32_t interpHeight = bozo::fadd(ctx, bozo::fadd(ctx, hereHeight, xRise), f[1]);
+                    const uint32_t scaledHeight = bozo::fmul(ctx, interpHeight, zScale);
+                    const uint32_t heightAbove = bozo::fsub(ctx, gridBaseZ, scaledHeight);
+                    f[0] = heightAbove;
                 }
                 return;
             }
@@ -404,10 +404,10 @@ TMB_ROUTINE(0x1f08f0, "terrainGetHATflat__Fv", calls, f0)
             f[1] = bozo::fmul(ctx, f[3], pointYOffs);
             slopes(f[2], f[3]);
             {
-                const uint32_t sum2 = bozo::fadd(ctx, bozo::fadd(ctx, f[0], xRise), f[1]);
-                const uint32_t product2 = bozo::fmul(ctx, sum2, f[6]);
-                const uint32_t difference2 = bozo::fsub(ctx, f[5], product2);
-                f[0] = difference2;
+                const uint32_t interpHeight2 = bozo::fadd(ctx, bozo::fadd(ctx, f[0], xRise), f[1]);
+                const uint32_t scaledHeight2 = bozo::fmul(ctx, interpHeight2, f[6]);
+                const uint32_t heightAbove2 = bozo::fsub(ctx, f[5], scaledHeight2);
+                f[0] = heightAbove2;
             }
             return;
         }
@@ -415,9 +415,9 @@ TMB_ROUTINE(0x1f08f0, "terrainGetHATflat__Fv", calls, f0)
         call.leave(at, 0x3f800000);
         {
             one = 0x3f800000;
-            const uint32_t sum3 = bozo::fadd(ctx, f[1], pointYOffs);
-            bozo::fcompare(ctx, bozo::ps2f::lt(one, sum3));
-            f[0] = sum3;
+            const uint32_t offsSum = bozo::fadd(ctx, f[1], pointYOffs);
+            bozo::fcompare(ctx, bozo::ps2f::lt(one, offsSum));
+            f[0] = offsSum;
             f[3] = one;
         }
         const bool upper = bozo::fcond(ctx);
@@ -452,8 +452,8 @@ TMB_ROUTINE(0x1f08f0, "terrainGetHATflat__Fv", calls, f0)
             f[0] = bozo::fsub(ctx, bozo::fsub(ctx, f[0], f[4]), f[3]);
             if (call.checkpoint(32, kScale))
                 return;
-            product3 = bozo::fmul(ctx, f[0], f[6]);
-            f[0] = bozo::fsub(ctx, f[5], product3);
+            scaledHeight3 = bozo::fmul(ctx, f[0], f[6]);
+            f[0] = bozo::fsub(ctx, f[5], scaledHeight3);
             return;
         }
         gridDy = call.read<uint32_t>(sym::dy);
@@ -475,16 +475,16 @@ TMB_ROUTINE(0x1f08f0, "terrainGetHATflat__Fv", calls, f0)
         f[1] = bozo::fmul(ctx, dzY, pointYOffs);
         slopes(dzX, dzY);
         {
-            const uint32_t sum4 = bozo::fadd(ctx, bozo::fadd(ctx, hereHeight, xRise), f[1]);
-            const uint32_t product4 = bozo::fmul(ctx, sum4, f[5]);
-            const uint32_t difference3 = bozo::fsub(ctx, f[6], product4);
-            f[0] = difference3;
+            const uint32_t interpHeight3 = bozo::fadd(ctx, bozo::fadd(ctx, hereHeight, xRise), f[1]);
+            const uint32_t scaledHeight4 = bozo::fmul(ctx, interpHeight3, f[5]);
+            const uint32_t heightAbove3 = bozo::fsub(ctx, f[6], scaledHeight4);
+            f[0] = heightAbove3;
         }
         return;
     }
 scale:
-    product5 = bozo::fmul(ctx, f[0], f[6]);
-    f[0] = bozo::fsub(ctx, f[5], product5);
+    scaledHeight5 = bozo::fmul(ctx, f[0], f[6]);
+    f[0] = bozo::fsub(ctx, f[5], scaledHeight5);
 }
 TMB_RESUMES(0x1f08f0, 0x1f08fcu, 0x1f0a24u);
 
@@ -496,8 +496,8 @@ TMB_RESUMES(0x1f08f0, 0x1f08fcu, 0x1f0a24u);
 TMB_ROUTINE(0x1f02b8, "terrainGetQuickHAT__FP8_fvector", calls, f0)
 {
     uint32_t lowerZ;
-    uint32_t sum3;
-    uint32_t sum4;
+    uint32_t flatHeight;
+    uint32_t flatHeight2;
     uint64_t hitFlag;
     uint64_t hitPointZW;
     uint32_t noTerrain;
@@ -557,14 +557,14 @@ TMB_ROUTINE(0x1f02b8, "terrainGetQuickHAT__FP8_fvector", calls, f0)
             as<TerrainGetQuickHATFrame>(sp)->upperZW = zw;
             const uint32_t below = kBelow;
             const uint32_t upperZ = as<TerrainGetQuickHATFrame>(sp)->upperZ;
-            const uint32_t sum = bozo::fadd(ctx, lowerZ, below);
+            const uint32_t lineLowerZ = bozo::fadd(ctx, lowerZ, below);
             call.write<uint32_t>(sp + kHeight, above);
-            const uint32_t sum2 = bozo::fadd(ctx, upperZ, above);
-            as<TerrainGetQuickHATFrame>(sp)->lowerZ = sum;
-            as<TerrainGetQuickHATFrame>(sp)->upperZ = sum2;
-            f[0] = sum2;
+            const uint32_t lineUpperZ = bozo::fadd(ctx, upperZ, above);
+            as<TerrainGetQuickHATFrame>(sp)->lowerZ = lineLowerZ;
+            as<TerrainGetQuickHATFrame>(sp)->upperZ = lineUpperZ;
+            f[0] = lineUpperZ;
             f[1] = below;
-            f[2] = sum;
+            f[2] = lineLowerZ;
             topOffset = above;
         }
         if (call.callGuest(8, kGetMaterial, kMaterial))
@@ -585,9 +585,9 @@ TMB_ROUTINE(0x1f02b8, "terrainGetQuickHAT__FP8_fvector", calls, f0)
             call.write<uint8_t>(sp + kKind, 1);
             if (call.callGuest(8, kGetHATflat, kFlat))
                 return;
-            sum3 = bozo::fadd(ctx, hatHeight, topOffset);
-            f[0] = sum3;
-            call.write<uint32_t>(sp + kHeight, sum3);
+            flatHeight = bozo::fadd(ctx, hatHeight, topOffset);
+            f[0] = flatHeight;
+            call.write<uint32_t>(sp + kHeight, flatHeight);
             break;
         }
         hitFlag = static_cast<uint64_t>(static_cast<int64_t>(as<TerrainGetQuickHATFrame>(sp)->hitFlag));
@@ -603,10 +603,10 @@ TMB_ROUTINE(0x1f02b8, "terrainGetQuickHAT__FP8_fvector", calls, f0)
             {
                 const uint32_t hitCopyZ = as<TerrainGetQuickHATFrame>(sp)->hitCopyZ;
                 call.write<uint8_t>(sp + kKind, 2);
-                const uint32_t difference = bozo::fsub(ctx, pointZ, hitCopyZ);
+                const uint32_t hitHeight = bozo::fsub(ctx, pointZ, hitCopyZ);
                 as<TerrainGetQuickHATFrame>(sp)->hitCopyXY = hitPointXY2;
-                call.write<uint32_t>(sp + kHeight, difference);
-                f[0] = difference;
+                call.write<uint32_t>(sp + kHeight, hitHeight);
+                f[0] = hitHeight;
                 f[1] = hitCopyZ;
             }
             call.leave64(v1, hitPointXY2);
@@ -615,9 +615,9 @@ TMB_ROUTINE(0x1f02b8, "terrainGetQuickHAT__FP8_fvector", calls, f0)
         break;
     }
     case kFlat:
-        sum4 = bozo::fadd(ctx, f[0], topOffset);
-        f[0] = sum4;
-        call.write<uint32_t>(call.sp() + kHeight, sum4);
+        flatHeight2 = bozo::fadd(ctx, f[0], topOffset);
+        f[0] = flatHeight2;
+        call.write<uint32_t>(call.sp() + kHeight, flatHeight2);
         break;
     default:
         break;
@@ -752,11 +752,11 @@ TMB_RESUMES(0x1f4570, 0x1f45acu);
 TMB_ROUTINE(0x1f5bb0, "terrainShockWave__Fffi", leaf, none)
 {
     uint32_t speed;
-    uint32_t quotient;
+    uint32_t travelTime;
     uint32_t period;
     uint32_t shockConst48;
     uint32_t phaseRate;
-    uint32_t asInt2;
+    uint32_t travelTicsInt;
     uint32_t phaseStart;
     enum
     {
@@ -772,7 +772,7 @@ TMB_ROUTINE(0x1f5bb0, "terrainShockWave__Fffi", leaf, none)
     call.leave(v1, kWaveSize);
     waveOffset.setFull(bozo::mult(ctx->hi, ctx->lo, waveArg, call.reg(v1)));
     {
-        quotient = bozo::fdiv(ctx, f[12], speed);
+        travelTime = bozo::fdiv(ctx, f[12], speed);
         const uint32_t twaveBase = sym::twave;
         period = k28;
         shockConst48 = k48;
@@ -783,9 +783,9 @@ TMB_ROUTINE(0x1f5bb0, "terrainShockWave__Fffi", leaf, none)
         // type: wave TerrainWave
         as<TerrainWave>(wave)->phaseStart = 0;
         as<TerrainWave>(wave)->period = period;
-        asInt2 = bozo::ps2f::toInt(quotient);
-        f[5] = asInt2;
-        const uint32_t travelTics = asInt2;
+        travelTicsInt = bozo::ps2f::toInt(travelTime);
+        f[5] = travelTicsInt;
+        const uint32_t travelTics = travelTicsInt;
         as<TerrainWave>(wave)->shockConst48 = shockConst48;
         phaseStart = as<TerrainWave>(wave)->phaseStart;
         f[0] = phaseStart;
@@ -793,19 +793,19 @@ TMB_ROUTINE(0x1f5bb0, "terrainShockWave__Fffi", leaf, none)
         const uint32_t lifeTics = travelTics + 1000;
         {
             as<TerrainWave>(wave)->height = f[13];
-            const uint32_t asFloat = bozo::ps2f::fromInt(lifeTics);
+            const uint32_t lifeTicsFloat = bozo::ps2f::fromInt(lifeTics);
             as<TerrainWave>(wave)->cellStep = phaseStart;
             as<TerrainWave>(wave)->shockOn = 1u;
             as<TerrainWave>(wave)->radius = f[12];
-            const uint32_t asInt = bozo::ps2f::toInt(asFloat);
-            as<TerrainWave>(wave)->endTics = std::bit_cast<int32_t>(static_cast<uint32_t>(asInt));
+            const uint32_t endTicsInt = bozo::ps2f::toInt(lifeTicsFloat);
+            as<TerrainWave>(wave)->endTics = std::bit_cast<int32_t>(static_cast<uint32_t>(endTicsInt));
             as<TerrainWave>(wave)->speed = speed;
             as<TerrainWave>(wave)->shockConst34 = phaseRate;
             as<TerrainWave>(wave)->phase = phaseStart;
             as<TerrainWave>(wave)->prevPhase = phaseStart;
             as<TerrainWave>(wave)->shock44 = phaseStart;
-            f[1] = asFloat;
-            f[2] = asInt;
+            f[1] = lifeTicsFloat;
+            f[2] = endTicsInt;
         }
         call.leave(v0, lifeTics);
         call.leave(v1, 1);
@@ -821,11 +821,11 @@ TMB_ROUTINE(0x1f5bb0, "terrainShockWave__Fffi", leaf, none)
 // return).
 TMB_ROUTINE(0x1f0b50, "terrainGetHATsmoothBilinear__Fv", calls, none)
 {
-    uint32_t asFloat2;
-    uint32_t asFloat3;
-    uint32_t asFloat4;
+    uint32_t riseYFirstColumnFloat;
+    uint32_t riseYNextColumnFloat;
+    uint32_t riseXNextRowFloat;
     uint32_t yOffs;
-    uint32_t product5;
+    uint32_t riseXAtPoint;
     uint32_t noTerrain;
     enum
     {
@@ -882,37 +882,37 @@ TMB_ROUTINE(0x1f0b50, "terrainGetHATsmoothBilinear__Fv", calls, none)
     call.leave(a0, height(cell));
     {
         const uint32_t riseYNextColumn = farCornerHeight - nextColumnHeight;
-        asFloat2 = bozo::ps2f::fromInt(riseYFirstColumn); // along y on the first column
-        f[6] = asFloat2;
-        asFloat3 = bozo::ps2f::fromInt(riseYNextColumn); // along y on the next column
+        riseYFirstColumnFloat = bozo::ps2f::fromInt(riseYFirstColumn); // along y on the first column
+        f[6] = riseYFirstColumnFloat;
+        riseYNextColumnFloat = bozo::ps2f::fromInt(riseYNextColumn); // along y on the next column
         const uint32_t riseXNextRow = farCornerHeight - nextRowHeight;
-        asFloat4 = bozo::ps2f::fromInt(riseXNextRow); // along x on the next row
+        riseXNextRowFloat = bozo::ps2f::fromInt(riseXNextRow); // along x on the next row
         yOffs = sdata->yOffs;
-        product5 = bozo::fmul(ctx, riseXFirstRow, pointXOffs);
-        f[5] = product5;
+        riseXAtPoint = bozo::fmul(ctx, riseXFirstRow, pointXOffs);
+        f[5] = riseXAtPoint;
         const uint32_t collisionContext = sdata->collisionContext;
         {
-            const uint32_t difference = bozo::fsub(ctx, asFloat3, asFloat2);
+            const uint32_t riseYChange = bozo::fsub(ctx, riseYNextColumnFloat, riseYFirstColumnFloat);
             const uint32_t gridPos = element<&GameData::gridPos>(sym::gridPos + 0x8);
-            const uint32_t difference2 = bozo::fsub(ctx, asFloat4, riseXFirstRow);
+            const uint32_t riseXChange = bozo::fsub(ctx, riseXNextRowFloat, riseXFirstRow);
             const uint32_t f7Value = std::bit_cast<uint32_t>(as<terraincontext>(collisionContext)->scaleZ);
-            const uint32_t asFloat = bozo::ps2f::fromInt(call.reg(a0));
+            const uint32_t cornerHeightFloat = bozo::ps2f::fromInt(call.reg(a0));
             sdata->isChaikin = 0;
-            const uint32_t product = bozo::fmul(ctx, difference, pointXOffs);
-            const uint32_t product2 = bozo::fmul(ctx, difference2, yOffs);
-            const uint32_t sum = bozo::fadd(ctx, asFloat, product5);
-            const uint32_t sum2 = bozo::fadd(ctx, product, asFloat2);
-            const uint32_t sum3 = bozo::fadd(ctx, product2, riseXFirstRow);
-            const uint32_t product3 = bozo::fmul(ctx, sum2, yOffs);
-            sdata->normDZy = sum2;
-            sdata->normDZx = sum3;
-            const uint32_t sum4 = bozo::fadd(ctx, sum, product3);
-            const uint32_t product4 = bozo::fmul(ctx, sum4, f7Value);
-            const uint32_t difference3 = bozo::fsub(ctx, gridPos, product4);
-            hatHeight = difference3;
-            f[1] = sum3;
-            f[2] = sum2;
-            f[3] = product3;
+            const uint32_t riseYChangeAtX = bozo::fmul(ctx, riseYChange, pointXOffs);
+            const uint32_t riseXChangeAtY = bozo::fmul(ctx, riseXChange, yOffs);
+            const uint32_t heightAlongX = bozo::fadd(ctx, cornerHeightFloat, riseXAtPoint);
+            const uint32_t slopeYAtX = bozo::fadd(ctx, riseYChangeAtX, riseYFirstColumnFloat);
+            const uint32_t slopeXAtY = bozo::fadd(ctx, riseXChangeAtY, riseXFirstRow);
+            const uint32_t riseYAtPoint = bozo::fmul(ctx, slopeYAtX, yOffs);
+            sdata->normDZy = slopeYAtX;
+            sdata->normDZx = slopeXAtY;
+            const uint32_t cellHeight = bozo::fadd(ctx, heightAlongX, riseYAtPoint);
+            const uint32_t scaledHeight = bozo::fmul(ctx, cellHeight, f7Value);
+            const uint32_t terrainHeight = bozo::fsub(ctx, gridPos, scaledHeight);
+            hatHeight = terrainHeight;
+            f[1] = slopeXAtY;
+            f[2] = slopeYAtX;
+            f[3] = riseYAtPoint;
             f[7] = f7Value;
             f[9] = gridPos;
         }
@@ -1219,14 +1219,14 @@ TMB_ROUTINE(0x1f5678, "terrainModify__FP8_fvector", calls, none)
         {
             const uint64_t out = point.full();
             const uint32_t collisionContext2 = element<&GameData::limits>(sym::limits).nodes[1].context;
-            const uint64_t result = call.reg64(sp);
+            const uint64_t gridPointOut = call.reg64(sp);
             const uint32_t collisionContext2Plus64 = collisionContext2 + 0x40;
             sdata->collisionContext = collisionContext2;
             call.leave(v0, 0x4d0000);
             call.leave(v1, collisionContext2);
             call.leave(a0, collisionContext2Plus64);
             call.leave64(a1, out);
-            call.leave64(a2, result);
+            call.leave64(a2, gridPointOut);
         }
         if (call.callGuest(8, kMulVec, kPlaced))
             return;
@@ -1241,22 +1241,22 @@ TMB_ROUTINE(0x1f5678, "terrainModify__FP8_fvector", calls, none)
                 const uint32_t gridX = as<TerrainModifyFrame>(sp0)->gridX;
                 const uint32_t f0Value = std::bit_cast<uint32_t>(as<terraincontext>(context)->invTransX);
                 rowStride = as<terraincontext>(context)->rowStride;
-                const uint32_t sum = bozo::fadd(ctx, gridX, f0Value);
+                const uint32_t movedGridX = bozo::fadd(ctx, gridX, f0Value);
                 cells = as<terraincontext>(context)->cells;
                 const uint32_t gridY = as<TerrainModifyFrame>(sp0)->gridY;
                 gridZ = as<TerrainModifyFrame>(sp0)->gridZ;
-                as<TerrainModifyFrame>(sp0)->gridX = sum;
-                const uint32_t asInt = bozo::ps2f::toInt(sum);
-                gridColumn = asInt; // x
+                as<TerrainModifyFrame>(sp0)->gridX = movedGridX;
+                const uint32_t columnIndex = bozo::ps2f::toInt(movedGridX);
+                gridColumn = columnIndex; // x
                 const uint32_t f0Value2 = std::bit_cast<uint32_t>(as<terraincontext>(context)->invTransY);
-                const uint32_t sum2 = bozo::fadd(ctx, gridY, f0Value2);
-                const uint32_t asInt2 = bozo::ps2f::toInt(sum2);
-                gridRow = asInt2; // y
-                as<TerrainModifyFrame>(sp0)->gridY = sum2;
+                const uint32_t movedGridY = bozo::fadd(ctx, gridY, f0Value2);
+                const uint32_t rowIndex = bozo::ps2f::toInt(movedGridY);
+                gridRow = rowIndex; // y
+                as<TerrainModifyFrame>(sp0)->gridY = movedGridY;
                 f0Value3 = std::bit_cast<uint32_t>(as<terraincontext>(context)->invTransZ);
                 f[0] = f0Value3;
-                f[1] = sum;
-                f[2] = sum2;
+                f[1] = movedGridX;
+                f[2] = movedGridY;
             }
             call.leave(v0, collisionContext);
             call.leave(v1, gridRow);
@@ -1431,10 +1431,10 @@ TMB_ROUTINE(0x1f54b8, "terrainDrawGridSpaceGSLine__FP8_fvectorT0T0T0P15_terrainc
         terraincontext = static_cast<uint32_t>(vector);
         const uint64_t out = fromPoint.full();
         const uint64_t toColour = call.reg64(a3);
-        const uint64_t result = call.reg64(sp);
+        const uint64_t turnedFromOut = call.reg64(sp);
         call.leave64(a0, vector);
         call.leave64(a1, out);
-        call.leave64(a2, result);
+        call.leave64(a2, turnedFromOut);
         gridContext.setFull(vector);
         call.leave64(s1, toArg);
         call.leave64(s3, fromColour);
@@ -1452,17 +1452,17 @@ fromTurned:
             const uint32_t fromX = as<TerrainDrawGridSpaceGSLineFrame>(stack)->fromX;
             const uint32_t fromY = as<TerrainDrawGridSpaceGSLineFrame>(stack)->fromY;
             const uint32_t fromZ = as<TerrainDrawGridSpaceGSLineFrame>(stack)->fromZ;
-            const uint32_t sum = bozo::fadd(ctx, fromX, f5Value);
-            const uint32_t sum2 = bozo::fadd(ctx, fromY, f2Value);
-            const uint32_t sum3 = bozo::fadd(ctx, fromZ, f3Value);
-            as<TerrainDrawGridSpaceGSLineFrame>(stack)->fromX = sum;
-            as<TerrainDrawGridSpaceGSLineFrame>(stack)->fromY = sum2;
-            as<TerrainDrawGridSpaceGSLineFrame>(stack)->fromZ = sum3;
-            f[0] = sum3;
-            f[1] = sum2;
+            const uint32_t worldFromX = bozo::fadd(ctx, fromX, f5Value);
+            const uint32_t worldFromY = bozo::fadd(ctx, fromY, f2Value);
+            const uint32_t worldFromZ = bozo::fadd(ctx, fromZ, f3Value);
+            as<TerrainDrawGridSpaceGSLineFrame>(stack)->fromX = worldFromX;
+            as<TerrainDrawGridSpaceGSLineFrame>(stack)->fromY = worldFromY;
+            as<TerrainDrawGridSpaceGSLineFrame>(stack)->fromZ = worldFromZ;
+            f[0] = worldFromZ;
+            f[1] = worldFromY;
             f[2] = f2Value;
             f[3] = f3Value;
-            f[4] = sum;
+            f[4] = worldFromX;
             f[5] = f5Value;
         }
         turnedTo = stack + offsetof(TerrainDrawGridSpaceGSLineFrame, toX);
@@ -1479,15 +1479,15 @@ toTurned:
             const uint32_t toX2 = as<TerrainDrawGridSpaceGSLineFrame>(stack)->toX;
             const uint32_t toY = as<TerrainDrawGridSpaceGSLineFrame>(stack)->toY;
             const uint32_t toZ = as<TerrainDrawGridSpaceGSLineFrame>(stack)->toZ;
-            const uint32_t sum4 = bozo::fadd(ctx, toX2, f3Value2);
-            const uint32_t sum5 = bozo::fadd(ctx, toY, f4Value);
-            const uint32_t sum6 = bozo::fadd(ctx, toZ, f5Value2);
-            as<TerrainDrawGridSpaceGSLineFrame>(stack)->toX = sum4;
-            as<TerrainDrawGridSpaceGSLineFrame>(stack)->toY = sum5;
-            as<TerrainDrawGridSpaceGSLineFrame>(stack)->toZ = sum6;
-            f[0] = sum6;
-            f[1] = sum5;
-            f[2] = sum4;
+            const uint32_t worldToX = bozo::fadd(ctx, toX2, f3Value2);
+            const uint32_t worldToY = bozo::fadd(ctx, toY, f4Value);
+            const uint32_t worldToZ = bozo::fadd(ctx, toZ, f5Value2);
+            as<TerrainDrawGridSpaceGSLineFrame>(stack)->toX = worldToX;
+            as<TerrainDrawGridSpaceGSLineFrame>(stack)->toY = worldToY;
+            as<TerrainDrawGridSpaceGSLineFrame>(stack)->toZ = worldToZ;
+            f[0] = worldToZ;
+            f[1] = worldToY;
+            f[2] = worldToX;
             f[3] = f3Value2;
             f[4] = f4Value;
             f[5] = f5Value2;
@@ -1507,9 +1507,9 @@ TMB_WAITS(0x1f54b8);
 // saved at +0x64 + i * 0x28 + j * 2. t1 the row, a3 the column, t0 the wave, t4 its offset in twave, t6 twave + 0x64.
 TMB_ROUTINE(0x1f5798, "terrainRestoreGrid__Fi", calls, none)
 {
-    uint32_t asFloat;
+    uint32_t firstColumnPos;
     uint32_t radius2;
-    uint32_t asFloat2;
+    uint32_t rowPos;
     uint32_t rowStride;
     uint32_t firstRowPlusRow;
     enum
@@ -1557,15 +1557,15 @@ TMB_ROUTINE(0x1f5798, "terrainRestoreGrid__Fi", calls, none)
         waveOffset.setFull(bozo::mult(ctx->hi, ctx->lo, call.arg(0), kWave));
         {
             const uint32_t twaveBase = sym::twave;
-            asFloat = bozo::ps2f::fromInt(0);
-            columnPos = asFloat;
+            firstColumnPos = bozo::ps2f::fromInt(0);
+            columnPos = firstColumnPos;
             const uint32_t terrainWave = waveOffset + sym::twave;
             {
                  // type: terrainWave TerrainWave
                 const uint32_t radius = as<TerrainWave>(terrainWave)->radius;
-                const uint32_t sum = bozo::fadd(ctx, radius, radius);
-                const uint32_t f3Value = asFloat;
-                f[0] = sum;
+                const uint32_t waveDiameter = bozo::fadd(ctx, radius, radius);
+                const uint32_t f3Value = firstColumnPos;
+                f[0] = waveDiameter;
                 f[3] = f3Value;
             }
             call.leave(v0, terrainWave);
@@ -1635,8 +1635,8 @@ cell:
     }
     call.move(t1, t2);
 next:
-    asFloat2 = bozo::ps2f::fromInt(gridRow);
-    f[0] = asFloat2;
+    rowPos = bozo::ps2f::fromInt(gridRow);
+    f[0] = rowPos;
     if (less(f[0], waveSide))
     {
         if (call.checkpoint(32, kRow))
@@ -1736,27 +1736,27 @@ randZ:
             const uint32_t offsetX = as<TerrainDrawCollisionLinesFrame>(stack)->offsetX;
             const uint32_t f3Value = call.read<uint32_t>(at + 4);
             const uint32_t f1Value = call.read<uint32_t>(at + 8);
-            const uint32_t difference = bozo::fsub(ctx, f2Value, offsetX);
+            const uint32_t oppositeX = bozo::fsub(ctx, f2Value, offsetX);
             const uint32_t offsetY = as<TerrainDrawCollisionLinesFrame>(stack)->offsetY;
-            const uint32_t sum = bozo::fadd(ctx, f2Value, offsetX);
-            const uint32_t difference2 = bozo::fsub(ctx, f1Value, randomOffset);
+            const uint32_t nearX = bozo::fadd(ctx, f2Value, offsetX);
+            const uint32_t oppositeZ = bozo::fsub(ctx, f1Value, randomOffset);
             as<TerrainDrawCollisionLinesFrame>(stack)->offsetZ = randomOffset;
-            const uint32_t difference3 = bozo::fsub(ctx, f3Value, offsetY);
-            as<TerrainDrawCollisionLinesFrame>(stack)->oppositeEnd[0] = difference;
-            const uint32_t sum2 = bozo::fadd(ctx, f3Value, offsetY);
-            as<TerrainDrawCollisionLinesFrame>(stack)->nearEndX = sum;
-            const uint32_t sum3 = bozo::fadd(ctx, f1Value, randomOffset);
-            as<TerrainDrawCollisionLinesFrame>(stack)->oppositeEnd[2] = difference2;
-            as<TerrainDrawCollisionLinesFrame>(stack)->oppositeEnd[1] = difference3;
-            as<TerrainDrawCollisionLinesFrame>(stack)->nearEndY = sum2;
-            as<TerrainDrawCollisionLinesFrame>(stack)->nearEndZ = sum3;
-            f[1] = sum3;
-            f[2] = sum;
-            f[3] = sum2;
-            f[4] = difference2;
+            const uint32_t oppositeY = bozo::fsub(ctx, f3Value, offsetY);
+            as<TerrainDrawCollisionLinesFrame>(stack)->oppositeEnd[0] = oppositeX;
+            const uint32_t nearY = bozo::fadd(ctx, f3Value, offsetY);
+            as<TerrainDrawCollisionLinesFrame>(stack)->nearEndX = nearX;
+            const uint32_t nearZ = bozo::fadd(ctx, f1Value, randomOffset);
+            as<TerrainDrawCollisionLinesFrame>(stack)->oppositeEnd[2] = oppositeZ;
+            as<TerrainDrawCollisionLinesFrame>(stack)->oppositeEnd[1] = oppositeY;
+            as<TerrainDrawCollisionLinesFrame>(stack)->nearEndY = nearY;
+            as<TerrainDrawCollisionLinesFrame>(stack)->nearEndZ = nearZ;
+            f[1] = nearZ;
+            f[2] = nearX;
+            f[3] = nearY;
+            f[4] = oppositeZ;
             f[5] = offsetY;
-            f[6] = difference;
-            f[7] = difference3;
+            f[6] = oppositeX;
+            f[7] = oppositeY;
         }
         if (call.callGuest(8, kDrawGSLine, kFirstLine, {argIn64(a0, crossCentre.full()), argIn64(a1, call.reg64(sp)), argIn64(a2, startColour.full()), argIn64(a3, endColourCopy.full())}))
             return;
@@ -1878,27 +1878,27 @@ randZ:
             const uint32_t offsetX = as<TerrainDrawCollisionLines2Frame>(stack)->offsetX;
             const uint32_t f3Value = call.read<uint32_t>(at + 4);
             const uint32_t f1Value = call.read<uint32_t>(at + 8);
-            const uint32_t difference = bozo::fsub(ctx, f2Value, offsetX);
+            const uint32_t oppositeX = bozo::fsub(ctx, f2Value, offsetX);
             const uint32_t offsetY = as<TerrainDrawCollisionLines2Frame>(stack)->offsetY;
-            const uint32_t sum = bozo::fadd(ctx, f2Value, offsetX);
-            const uint32_t difference2 = bozo::fsub(ctx, f1Value, randomOffset);
+            const uint32_t nearX = bozo::fadd(ctx, f2Value, offsetX);
+            const uint32_t oppositeZ = bozo::fsub(ctx, f1Value, randomOffset);
             as<TerrainDrawCollisionLines2Frame>(stack)->offsetZ = randomOffset;
-            const uint32_t difference3 = bozo::fsub(ctx, f3Value, offsetY);
-            as<TerrainDrawCollisionLines2Frame>(stack)->oppositeEnd[0] = difference;
-            const uint32_t sum2 = bozo::fadd(ctx, f3Value, offsetY);
-            as<TerrainDrawCollisionLines2Frame>(stack)->nearEndX = sum;
-            const uint32_t sum3 = bozo::fadd(ctx, f1Value, randomOffset);
-            as<TerrainDrawCollisionLines2Frame>(stack)->oppositeEnd[2] = difference2;
-            as<TerrainDrawCollisionLines2Frame>(stack)->oppositeEnd[1] = difference3;
-            as<TerrainDrawCollisionLines2Frame>(stack)->nearEndY = sum2;
-            as<TerrainDrawCollisionLines2Frame>(stack)->nearEndZ = sum3;
-            f[1] = sum3;
-            f[2] = sum;
-            f[3] = sum2;
-            f[4] = difference2;
+            const uint32_t oppositeY = bozo::fsub(ctx, f3Value, offsetY);
+            as<TerrainDrawCollisionLines2Frame>(stack)->oppositeEnd[0] = oppositeX;
+            const uint32_t nearY = bozo::fadd(ctx, f3Value, offsetY);
+            as<TerrainDrawCollisionLines2Frame>(stack)->nearEndX = nearX;
+            const uint32_t nearZ = bozo::fadd(ctx, f1Value, randomOffset);
+            as<TerrainDrawCollisionLines2Frame>(stack)->oppositeEnd[2] = oppositeZ;
+            as<TerrainDrawCollisionLines2Frame>(stack)->oppositeEnd[1] = oppositeY;
+            as<TerrainDrawCollisionLines2Frame>(stack)->nearEndY = nearY;
+            as<TerrainDrawCollisionLines2Frame>(stack)->nearEndZ = nearZ;
+            f[1] = nearZ;
+            f[2] = nearX;
+            f[3] = nearY;
+            f[4] = oppositeZ;
             f[5] = offsetY;
-            f[6] = difference;
-            f[7] = difference3;
+            f[6] = oppositeX;
+            f[7] = oppositeY;
         }
         if (call.callGuest(8, kDrawGSLine, kFirstLine, {argIn64(a0, crossCentre.full()), argIn64(a1, call.reg64(sp)), argIn64(a2, startColour.full()), argIn64(a3, endColourCopy.full())}))
             return;
@@ -1927,13 +1927,13 @@ TMB_WAITS(0x1f52a0);
 // as ints.
 TMB_ROUTINE(0x1f03a8, "interpTerrainColor__Fv", leaf, none)
 {
-    uint32_t difference;
-    uint32_t asInt2;
-    uint32_t sum4;
-    uint32_t sum5;
-    uint32_t sum6;
-    uint32_t asInt3;
-    uint32_t asInt;
+    uint32_t channelSpan4;
+    uint32_t channel4Int;
+    uint32_t channel6;
+    uint32_t bottomChannel5;
+    uint32_t topChannel5;
+    uint32_t channel6Int;
+    uint32_t channel5Int;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10
@@ -1974,20 +1974,20 @@ TMB_ROUTINE(0x1f03a8, "interpTerrainColor__Fv", leaf, none)
     bottomDelta4 = fromInt(byte(rowNext + 4) - byte(row + 4));
     topBase6 = fromInt(byte(there + 6));
     {
-        const uint32_t product = bozo::fmul(ctx, topDelta4, x);
-        const uint32_t product2 = bozo::fmul(ctx, bottomDelta4, x);
-        const uint32_t sum = bozo::fadd(ctx, topBase4, product);
-        const uint32_t sum2 = bozo::fadd(ctx, bottomBase4, product2);
+        const uint32_t topStep4 = bozo::fmul(ctx, topDelta4, x);
+        const uint32_t bottomStep4 = bozo::fmul(ctx, bottomDelta4, x);
+        const uint32_t topChannel4 = bozo::fadd(ctx, topBase4, topStep4);
+        const uint32_t bottomChannel4 = bozo::fadd(ctx, bottomBase4, bottomStep4);
          // Channel +6.
-        topChannel = sum;
-        bottomChannel = sum2;
+        topChannel = topChannel4;
+        bottomChannel = bottomChannel4;
     }
     topDelta6 = fromInt(byte(there + 0xe) - byte(there + 6));
     bottomDelta6 = fromInt(byte(rowNext + 6) - byte(row + 6));
-    difference = bozo::fsub(ctx, bottomChannel, topChannel);
+    channelSpan4 = bozo::fsub(ctx, bottomChannel, topChannel);
     topStep6 = bozo::fmul(ctx, topDelta6, x);
     bottomStep6 = bozo::fmul(ctx, bottomDelta6, x);
-    channelOffset4 = bozo::fmul(ctx, difference, y);
+    channelOffset4 = bozo::fmul(ctx, channelSpan4, y);
     bottomBase6 = fromInt(byte(row + 6));
     topDelta5 = fromInt(byte(there + 0xd) - byte(there + 5));
     channel4 = bozo::fadd(ctx, topChannel, channelOffset4); // channel +4
@@ -2001,25 +2001,25 @@ TMB_ROUTINE(0x1f03a8, "interpTerrainColor__Fv", leaf, none)
     topBase5 = fromInt(byte(there + 5));
     channelOffset6 = bozo::fmul(ctx, channelSpan6, y);
     bottomBase5 = fromInt(byte(row + 5));
-    asInt2 = bozo::ps2f::toInt(channel4);
-    f[6] = asInt2;
-    const uint32_t first = asInt2 & 0xff;
-    sum4 = bozo::fadd(ctx, topChannel, channelOffset6); // channel +6
-    sum5 = bozo::fadd(ctx, bottomBase5, bottomStep5);
-    bottomChannel = sum5;
-    sum6 = bozo::fadd(ctx, topBase5, topStep5);
-    topChannel = sum6;
-    asInt3 = bozo::ps2f::toInt(sum4);
-    const uint32_t second = asInt3 & 0xff;
+    channel4Int = bozo::ps2f::toInt(channel4);
+    f[6] = channel4Int;
+    const uint32_t first = channel4Int & 0xff;
+    channel6 = bozo::fadd(ctx, topChannel, channelOffset6); // channel +6
+    bottomChannel5 = bozo::fadd(ctx, bottomBase5, bottomStep5);
+    bottomChannel = bottomChannel5;
+    topChannel5 = bozo::fadd(ctx, topBase5, topStep5);
+    topChannel = topChannel5;
+    channel6Int = bozo::ps2f::toInt(channel6);
+    const uint32_t second = channel6Int & 0xff;
     {
-        const uint32_t difference2 = bozo::fsub(ctx, sum5, sum6);
-        const uint32_t product3 = bozo::fmul(ctx, difference2, y);
-        const uint32_t sum3 = bozo::fadd(ctx, sum6, product3); // channel +5
-        asInt = bozo::ps2f::toInt(sum3);
-        f[0] = sum3;
-        f[1] = asInt;
+        const uint32_t channelSpan5 = bozo::fsub(ctx, bottomChannel5, topChannel5);
+        const uint32_t channelOffset5 = bozo::fmul(ctx, channelSpan5, y);
+        const uint32_t channel5 = bozo::fadd(ctx, topChannel5, channelOffset5); // channel +5
+        channel5Int = bozo::ps2f::toInt(channel5);
+        f[0] = channel5;
+        f[1] = channel5Int;
     }
-    const uint32_t third = asInt & 0xff;
+    const uint32_t third = channel5Int & 0xff;
     f[7] = y;
     const uint64_t colour = (call.reg64(t2) & ~0xffffffull) | first | (second << 8);
     call.leave64(t2, colour);
@@ -2179,7 +2179,7 @@ TMB_RESUMES(0x1f6648, 0x1f6664u, 0x1f6674u, 0x1f6694u, 0x1f66a0u, 0x1f66e0u, 0x1
 TMB_ROUTINE(0x1efa38, "terrainGetHAT__FP8_fvectorfP9_hdResultP14ColorUnionType", calls, none)
 {
     uint32_t reach;
-    uint32_t sum3;
+    uint32_t flatHeightRaised;
     uint32_t noTerrain;
     enum
     {
@@ -2224,11 +2224,11 @@ TMB_ROUTINE(0x1efa38, "terrainGetHAT__FP8_fvectorfP9_hdResultP14ColorUnionType",
         noTerrain = sdata->noTerrain;
         const uint64_t positionArg = call.reg64(a0);
         fvector = static_cast<uint32_t>(positionArg);
-        const uint64_t result2 = hitResult.full();
-        hdResult = static_cast<uint32_t>(result2);
+        const uint64_t resultArg = hitResult.full();
+        hdResult = static_cast<uint32_t>(resultArg);
         as<TerrainGetHATFrame>(call.sp())->savedF20 = f[20];
         call.leave(v0, noTerrain);
-        call.leave64(s0, result2);
+        call.leave64(s0, resultArg);
         call.leave64(s1, positionArg);
     }
     if (wide(noTerrain) != 0)
@@ -2254,17 +2254,17 @@ TMB_ROUTINE(0x1efa38, "terrainGetHAT__FP8_fvectorfP9_hdResultP14ColorUnionType",
             f[20] = reach;
             const uint64_t lowerZW = as<TerrainGetHATFrame>(stack)->lowerZW;
             {
-                const uint32_t sum = bozo::fadd(ctx, above, reach);
+                const uint32_t upperRaise = bozo::fadd(ctx, above, reach);
                 const uint32_t lowerZ = as<TerrainGetHATFrame>(stack)->lowerZ;
                 as<TerrainGetHATFrame>(stack)->upperZW = lowerZW;
-                const uint32_t difference = bozo::fsub(ctx, lowerZ, reach);
+                const uint32_t lowerEndZ = bozo::fsub(ctx, lowerZ, reach);
                 const uint32_t upperZ = as<TerrainGetHATFrame>(stack)->upperZ;
-                const uint32_t sum2 = bozo::fadd(ctx, upperZ, sum);
-                as<TerrainGetHATFrame>(stack)->lowerZ = difference;
-                as<TerrainGetHATFrame>(stack)->upperZ = sum2;
-                f[0] = sum2;
-                f[1] = difference;
-                f[2] = sum;
+                const uint32_t upperEndZ = bozo::fadd(ctx, upperZ, upperRaise);
+                as<TerrainGetHATFrame>(stack)->lowerZ = lowerEndZ;
+                as<TerrainGetHATFrame>(stack)->upperZ = upperEndZ;
+                f[0] = upperEndZ;
+                f[1] = lowerEndZ;
+                f[2] = upperRaise;
             }
             call.leave64(v0, lowerZW);
             call.leave64(v1, startXY);
@@ -2289,7 +2289,7 @@ material:
     element<&Vehicle::hitResults>(hdResult).csHit = 0;
     if (bspHit.full() == call.reg64(v0))
     {
-        const uint32_t stack = call.sp(), result = hdResult;
+        const uint32_t stack = call.sp(), resultRecord = hdResult;
         {
             const uint32_t hitKind = as<TerrainGetHATFrame>(stack)->hitKind;
             const uint64_t hitPointXY2 = as<TerrainGetHATFrame>(stack)->hitPointXY;
@@ -2297,17 +2297,17 @@ material:
             const uint64_t hitNormalXY = as<TerrainGetHATFrame>(stack)->hitNormalXY;
             const uint64_t hitNormalZW = as<TerrainGetHATFrame>(stack)->hitNormalZW;
             {
-                call.write<uint64_t>(result + 8, hitPointZW);
-                call.write<uint8_t>(result + 0x32, 2);
-                call.write<uint8_t>(result + 0x33, static_cast<uint8_t>(hitKind));
-                call.write<uint64_t>(result, hitPointXY2);
-                call.write<uint64_t>(result + 0x10, hitNormalXY);
-                call.write<uint64_t>(result + 0x18, hitNormalZW);
-                const uint32_t f1Value = call.read<uint32_t>(result + 8);
+                call.write<uint64_t>(resultRecord + 8, hitPointZW);
+                call.write<uint8_t>(resultRecord + 0x32, 2);
+                call.write<uint8_t>(resultRecord + 0x33, static_cast<uint8_t>(hitKind));
+                call.write<uint64_t>(resultRecord, hitPointXY2);
+                call.write<uint64_t>(resultRecord + 0x10, hitNormalXY);
+                call.write<uint64_t>(resultRecord + 0x18, hitNormalZW);
+                const uint32_t f1Value = call.read<uint32_t>(resultRecord + 8);
                 const uint32_t f0Value = std::bit_cast<uint32_t>(as<FVector>(fvector)->z);
-                const uint32_t difference2 = bozo::fsub(ctx, f0Value, f1Value);
-                call.write<uint32_t>(result + 0x24, difference2);
-                f[0] = difference2;
+                const uint32_t heightAboveHit = bozo::fsub(ctx, f0Value, f1Value);
+                call.write<uint32_t>(resultRecord + 0x24, heightAboveHit);
+                f[0] = heightAboveHit;
                 f[1] = f1Value;
             }
             call.leave64(v0, hitPointZW);
@@ -2327,21 +2327,21 @@ material:
             return;
     flat:
         {
-            const uint32_t result = hdResult, at = fvector;
+            const uint32_t resultRecord = hdResult, at = fvector;
             {
-                sum3 = bozo::fadd(ctx, flatHeight, f[20]);
-                f[0] = sum3;
-                const uint32_t normal2 = result + 0x10;
-                call.write<uint32_t>(result + 0x24, sum3);
+                flatHeightRaised = bozo::fadd(ctx, flatHeight, f[20]);
+                f[0] = flatHeightRaised;
+                const uint32_t normal2 = resultRecord + 0x10;
+                call.write<uint32_t>(resultRecord + 0x24, flatHeightRaised);
                 const uint64_t pointXY = call.read<uint64_t>(at);
-                call.write<uint64_t>(result, pointXY);
+                call.write<uint64_t>(resultRecord, pointXY);
                 const uint64_t pointZW = call.read<uint64_t>(at + 8);
                 {
-                    call.write<uint64_t>(result + 8, pointZW);
-                    const uint32_t f1Value2 = call.read<uint32_t>(result + 8);
-                    const uint32_t difference3 = bozo::fsub(ctx, f1Value2, sum3);
-                    call.write<uint32_t>(result + 8, difference3);
-                    f[1] = difference3;
+                    call.write<uint64_t>(resultRecord + 8, pointZW);
+                    const uint32_t f1Value2 = call.read<uint32_t>(resultRecord + 8);
+                    const uint32_t hitPointZ = bozo::fsub(ctx, f1Value2, flatHeightRaised);
+                    call.write<uint32_t>(resultRecord + 8, hitPointZ);
+                    f[1] = hitPointZ;
                 }
                 call.leave64(v0, pointXY);
                 call.leave64(v1, pointZW);
@@ -2353,12 +2353,12 @@ material:
     }
 normal:
     {
-        const uint32_t result = hdResult;
-        heightAbove = call.read<uint32_t>(result + 0x24);
+        const uint32_t resultRecord = hdResult;
+        heightAbove = call.read<uint32_t>(resultRecord + 0x24);
         f[0] = 0;
         bozo::fcompare(ctx, bozo::ps2f::lt(heightAbove, 0u));
         {
-            call.write<uint8_t>(result + 0x30, bozo::fcond(ctx) ? 1 : 0);
+            call.write<uint8_t>(resultRecord + 0x30, bozo::fcond(ctx) ? 1 : 0);
             const uint64_t hitSaved = bspHit.full();
             call.leave64(v0, hitSaved);
         }
@@ -2520,10 +2520,10 @@ TMB_WAITS(0x1f4f48);
 // f14 b1 = x1 - x2, f15 c1 = x2 y1 - x1 y2, f10 a2 = y4 - y3, f7 b2 = x3 - x4, f6 c2 = x4 y3 - x3 y4.
 TMB_ROUTINE(0x1f3ec8, "terrainLineSegIntersect__FP8_fvectorT0T0T0PfT4i", calls, none)
 {
-    uint32_t sum3;
-    uint32_t sum7;
-    uint32_t sum8;
-    uint32_t quotient;
+    uint32_t sumA1X4B1Y4;
+    uint32_t sideP4Value;
+    uint32_t sideP2Value;
+    uint32_t crossCoord;
     enum
     {
         at = 1, v0 = 2, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10
@@ -2575,24 +2575,24 @@ TMB_ROUTINE(0x1f3ec8, "terrainLineSegIntersect__FP8_fvectorT0T0T0PfT4i", calls, 
             const uint32_t f13Value = call.read<uint32_t>(p2);
             const uint32_t f12Value = call.read<uint32_t>(p2 + 4);
             const uint32_t f9Value = std::bit_cast<uint32_t>(as<FVector>(p1)->y);
-            const uint32_t difference = bozo::fsub(ctx, f11Value, f13Value);
+            const uint32_t coefB1 = bozo::fsub(ctx, f11Value, f13Value);
             const uint32_t f8Value = call.read<uint32_t>(p3 + 4);
-            const uint32_t product = bozo::fmul(ctx, f11Value, f12Value);
-            const uint32_t difference2 = bozo::fsub(ctx, f12Value, f9Value);
+            const uint32_t prodX1Y2 = bozo::fmul(ctx, f11Value, f12Value);
+            const uint32_t coefA1 = bozo::fsub(ctx, f12Value, f9Value);
             const uint32_t f6Value = call.read<uint32_t>(p3);
-            const uint32_t product2 = bozo::fmul(ctx, f13Value, f9Value);
+            const uint32_t prodX2Y1 = bozo::fmul(ctx, f13Value, f9Value);
             const uint32_t f5Value = call.read<uint32_t>(p4 + 4);
-            const uint32_t product3 = bozo::fmul(ctx, difference, f8Value);
+            const uint32_t prodB1Y3 = bozo::fmul(ctx, coefB1, f8Value);
             const uint32_t f4Value = call.read<uint32_t>(p4);
-            const uint32_t product4 = bozo::fmul(ctx, difference2, f6Value);
-            const uint32_t difference3 = bozo::fsub(ctx, product2, product);
-            const uint32_t product5 = bozo::fmul(ctx, difference2, f4Value);
-            const uint32_t sum = bozo::fadd(ctx, product4, product3);
-            const uint32_t product6 = bozo::fmul(ctx, difference, f5Value);
-            const uint32_t sum2 = bozo::fadd(ctx, sum, difference3); // r3: p3 against line 1
-            f[0] = product5;
-            sideP3 = sum2;
-            f[2] = product6;
+            const uint32_t prodA1X3 = bozo::fmul(ctx, coefA1, f6Value);
+            const uint32_t coefC1 = bozo::fsub(ctx, prodX2Y1, prodX1Y2);
+            const uint32_t prodA1X4 = bozo::fmul(ctx, coefA1, f4Value);
+            const uint32_t sumA1X3B1Y3 = bozo::fadd(ctx, prodA1X3, prodB1Y3);
+            const uint32_t prodB1Y4 = bozo::fmul(ctx, coefB1, f5Value);
+            const uint32_t sideP3Value = bozo::fadd(ctx, sumA1X3B1Y3, coefC1); // r3: p3 against line 1
+            f[0] = prodA1X4;
+            sideP3 = sideP3Value;
+            f[2] = prodB1Y4;
             f[3] = 0u;
             f[4] = f4Value;
             f[5] = f5Value;
@@ -2602,16 +2602,16 @@ TMB_ROUTINE(0x1f3ec8, "terrainLineSegIntersect__FP8_fvectorT0T0T0PfT4i", calls, 
             f[11] = f11Value;
             f[12] = f12Value;
             f[13] = f13Value;
-            lineB1 = difference;
-            lineC1 = difference3;
-            lineA1 = difference2;
+            lineB1 = coefB1;
+            lineC1 = coefC1;
+            lineA1 = coefA1;
         }
     }
     {
         const bool r3Zero = eq(sideP3, f[3]);
-        sum3 = bozo::fadd(ctx, f[0], f[2]);
-        sum7 = bozo::fadd(ctx, sum3, lineC1); // r4
-        sideP4 = sum7;
+        sumA1X4B1Y4 = bozo::fadd(ctx, f[0], f[2]);
+        sideP4Value = bozo::fadd(ctx, sumA1X4B1Y4, lineC1); // r4
+        sideP4 = sideP4Value;
         if (!r3Zero && !eq(sideP4, f[3]))
         {
             if (lt(f[3], sideP3) && lt(f[3], sideP4))
@@ -2621,31 +2621,31 @@ TMB_ROUTINE(0x1f3ec8, "terrainLineSegIntersect__FP8_fvectorT0T0T0PfT4i", calls, 
         }
     }
     {
-        const uint32_t difference4 = bozo::fsub(ctx, f[6], f[4]);
-        const uint32_t difference5 = bozo::fsub(ctx, f[5], start2Y);
-        const uint32_t product7 = bozo::fmul(ctx, f[6], f[5]);
-        const uint32_t product8 = bozo::fmul(ctx, difference4, f[9]);
-        const uint32_t product9 = bozo::fmul(ctx, f[4], start2Y);
-        const uint32_t product10 = bozo::fmul(ctx, difference5, f[11]);
-        const uint32_t product11 = bozo::fmul(ctx, difference5, f[13]);
-        const uint32_t difference6 = bozo::fsub(ctx, product9, product7);
-        const uint32_t sum4 = bozo::fadd(ctx, product10, product8);
-        const uint32_t product12 = bozo::fmul(ctx, difference4, f[12]);
-        const uint32_t sum5 = bozo::fadd(ctx, sum4, difference6); // r1: p1 against line 2
-        const uint32_t sum6 = bozo::fadd(ctx, product11, product12);
-        f[1] = sum6;
-        f[2] = product12;
-        sideP1 = sum5;
-        f[4] = product9;
+        const uint32_t coefB2 = bozo::fsub(ctx, f[6], f[4]);
+        const uint32_t coefA2 = bozo::fsub(ctx, f[5], start2Y);
+        const uint32_t prodX3Y4 = bozo::fmul(ctx, f[6], f[5]);
+        const uint32_t prodB2Y1 = bozo::fmul(ctx, coefB2, f[9]);
+        const uint32_t prodX4Y3 = bozo::fmul(ctx, f[4], start2Y);
+        const uint32_t prodA2X1 = bozo::fmul(ctx, coefA2, f[11]);
+        const uint32_t prodA2X2 = bozo::fmul(ctx, coefA2, f[13]);
+        const uint32_t coefC2 = bozo::fsub(ctx, prodX4Y3, prodX3Y4);
+        const uint32_t sumA2X1B2Y1 = bozo::fadd(ctx, prodA2X1, prodB2Y1);
+        const uint32_t prodB2Y2 = bozo::fmul(ctx, coefB2, f[12]);
+        const uint32_t sideP1Value = bozo::fadd(ctx, sumA2X1B2Y1, coefC2); // r1: p1 against line 2
+        const uint32_t sumA2X2B2Y2 = bozo::fadd(ctx, prodA2X2, prodB2Y2);
+        f[1] = sumA2X2B2Y2;
+        f[2] = prodB2Y2;
+        sideP1 = sideP1Value;
+        f[4] = prodX4Y3;
         f[5] = 0u;
-        lineC2 = difference6;
-        lineB2 = difference4;
-        lineA2 = difference5;
+        lineC2 = coefC2;
+        lineB2 = coefB2;
+        lineA2 = coefA2;
     }
     {
         const bool r1Zero = eq(sideP1, f[5]);
-        sum8 = bozo::fadd(ctx, f[1], lineC2); // r2
-        sideP2 = sum8;
+        sideP2Value = bozo::fadd(ctx, f[1], lineC2); // r2
+        sideP2 = sideP2Value;
         if (!r1Zero && !eq(sideP2, f[5]))
         {
             if (lt(f[5], sideP1) && lt(f[5], sideP2))
@@ -2655,13 +2655,13 @@ TMB_ROUTINE(0x1f3ec8, "terrainLineSegIntersect__FP8_fvectorT0T0T0PfT4i", calls, 
         }
     }
     {
-        const uint32_t product13 = bozo::fmul(ctx, lineA1, lineB2);
-        const uint32_t product14 = bozo::fmul(ctx, lineA2, lineB1);
-        const uint32_t difference7 = bozo::fsub(ctx, product13, product14); // the denominator
-        f[0] = product14;
-        f[1] = product13;
+        const uint32_t prodA1B2 = bozo::fmul(ctx, lineA1, lineB2);
+        const uint32_t prodA2B1 = bozo::fmul(ctx, lineA2, lineB1);
+        const uint32_t denominatorValue = bozo::fsub(ctx, prodA1B2, prodA2B1); // the denominator
+        f[0] = prodA2B1;
+        f[1] = prodA1B2;
         f[2] = 0u;
-        crossDenominator = difference7;
+        crossDenominator = denominatorValue;
     }
     if (eq(crossDenominator, f[2]))
         return apart();
@@ -2678,20 +2678,20 @@ TMB_ROUTINE(0x1f3ec8, "terrainLineSegIntersect__FP8_fvectorT0T0T0PfT4i", calls, 
         // Each coordinate: the numerator, moved by the half denominator away from zero, over the denominator.
         const auto coordinate = [&](int a, int b, int c, int d, uint32_t to) {
             {
-                const uint32_t product15 = bozo::fmul(ctx, f[a], f[b]);
-                const uint32_t product16 = bozo::fmul(ctx, f[c], f[d]);
-                const uint32_t difference8 = bozo::fsub(ctx, product15, product16);
-                crossNumerator = difference8;
-                f[1] = product16;
+                const uint32_t numeratorLeft = bozo::fmul(ctx, f[a], f[b]);
+                const uint32_t numeratorRight = bozo::fmul(ctx, f[c], f[d]);
+                const uint32_t numeratorValue = bozo::fsub(ctx, numeratorLeft, numeratorRight);
+                crossNumerator = numeratorValue;
+                f[1] = numeratorRight;
                 f[2] = 0u;
             }
             if (lt(crossNumerator, f[2]))
                 roundedNumerator = bozo::fsub(ctx, crossNumerator, halfDenominator);
             else
                 roundedNumerator = bozo::fadd(ctx, roundedNumerator, halfDenominator);
-            quotient = bozo::fdiv(ctx, roundedNumerator, crossDenominator);
-            f[0] = quotient;
-            call.write<uint32_t>(to, quotient);
+            crossCoord = bozo::fdiv(ctx, roundedNumerator, crossDenominator);
+            f[0] = crossCoord;
+            call.write<uint32_t>(to, crossCoord);
         };
         coordinate(14, 6, 7, 15, call.reg(t0));  // b1 c2 - b2 c1
         coordinate(10, 15, 16, 6, call.reg(t1)); // a2 c1 - a1 c2
@@ -2709,9 +2709,9 @@ TMB_ROUTINE(0x1f40d8, "terrainLineSegIntersect2__FP8_fvectorT0T0T0PfT4i", leaf, 
 {
     uint32_t bX;
     uint32_t bY;
-    uint32_t difference8;
+    uint32_t alphaNumerator;
     uint32_t cX;
-    uint32_t difference9;
+    uint32_t betaNumerator;
     enum
     {
         v0 = 2, a0 = 4, a1 = 5, a2 = 6, a3 = 7, sp = 29
@@ -2742,12 +2742,12 @@ TMB_ROUTINE(0x1f40d8, "terrainLineSegIntersect2__FP8_fvectorT0T0T0PfT4i", leaf, 
         const uint32_t f3Value = call.read<uint32_t>(p2);
         const uint32_t f9Value = std::bit_cast<uint32_t>(as<FVector>(p1)->x);
         const uint32_t f8Value = call.read<uint32_t>(p3);
-        const uint32_t difference = bozo::fsub(ctx, f3Value, f9Value);
+        const uint32_t aXDiff = bozo::fsub(ctx, f3Value, f9Value);
         const uint32_t f4Value = call.read<uint32_t>(p4);
-        const uint32_t difference2 = bozo::fsub(ctx, f8Value, f4Value);
-        f[0] = difference;
+        const uint32_t bXDiff = bozo::fsub(ctx, f8Value, f4Value);
+        f[0] = aXDiff;
         f[1] = 0u;
-        f[2] = difference2;
+        f[2] = bXDiff;
         f[3] = f3Value;
         f[4] = f4Value;
         f[8] = f8Value;
@@ -2789,11 +2789,11 @@ TMB_ROUTINE(0x1f40d8, "terrainLineSegIntersect2__FP8_fvectorT0T0T0PfT4i", leaf, 
         const uint32_t f7Value = std::bit_cast<uint32_t>(as<FVector>(p1)->y);
         const uint32_t f6Value = call.read<uint32_t>(p3 + 4);
         const uint32_t f4Value2 = call.read<uint32_t>(p4 + 4);
-        const uint32_t difference3 = bozo::fsub(ctx, f3Value2, f7Value);
-        const uint32_t difference4 = bozo::fsub(ctx, f6Value, f4Value2);
-        f[0] = difference3;
+        const uint32_t aYDiff = bozo::fsub(ctx, f3Value2, f7Value);
+        const uint32_t bYDiff = bozo::fsub(ctx, f6Value, f4Value2);
+        f[0] = aYDiff;
         f[1] = 0u;
-        f[2] = difference4;
+        f[2] = bYDiff;
         f[3] = f3Value2;
         f[4] = f4Value2;
         start2Y = f6Value;
@@ -2830,30 +2830,30 @@ TMB_ROUTINE(0x1f40d8, "terrainLineSegIntersect2__FP8_fvectorT0T0T0PfT4i", leaf, 
         }
     }
     {
-        const uint32_t difference5 = bozo::fsub(ctx, start1X, f[8]); // C.x
+        const uint32_t cXDiff = bozo::fsub(ctx, start1X, f[8]); // C.x
         const uint32_t aY = as<TerrainLineSegIntersect2Frame>(stack)->aY;
         const uint32_t aX = as<TerrainLineSegIntersect2Frame>(stack)->aX;
-        const uint32_t difference6 = bozo::fsub(ctx, start1Y, start2Y); // C.y
-        const uint32_t product = bozo::fmul(ctx, aY, vecBX);
-        const uint32_t product2 = bozo::fmul(ctx, aX, vecBY);
-        as<TerrainLineSegIntersect2Frame>(stack)->cX = difference5;
-        as<TerrainLineSegIntersect2Frame>(stack)->cY = difference6;
-        const uint32_t product3 = bozo::fmul(ctx, vecBY, difference5);
-        const uint32_t difference7 = bozo::fsub(ctx, product, product2); // the denominator
-        const uint32_t product4 = bozo::fmul(ctx, vecBX, difference6);
+        const uint32_t cYDiff = bozo::fsub(ctx, start1Y, start2Y); // C.y
+        const uint32_t aYbX = bozo::fmul(ctx, aY, vecBX);
+        const uint32_t aXbY = bozo::fmul(ctx, aX, vecBY);
+        as<TerrainLineSegIntersect2Frame>(stack)->cX = cXDiff;
+        as<TerrainLineSegIntersect2Frame>(stack)->cY = cYDiff;
+        const uint32_t bYcX = bozo::fmul(ctx, vecBY, cXDiff);
+        const uint32_t denominatorValue = bozo::fsub(ctx, aYbX, aXbY); // the denominator
+        const uint32_t bXcY = bozo::fmul(ctx, vecBX, cYDiff);
          // Each numerator in f0 must lie within [0, denominator] (or [denominator, 0]).
-        f[0] = product4;
-        f[1] = product3;
-        f[2] = product2;
-        crossDenominator = difference7;
+        f[0] = bXcY;
+        f[1] = bYcX;
+        f[2] = aXbY;
+        crossDenominator = denominatorValue;
         f[4] = 0u;
         f[8] = aX;
         f[11] = aY;
     }
     {
         const bool positive = lt(f[4], crossDenominator);
-        difference8 = bozo::fsub(ctx, f[1], f[0]);
-        crossNumerator = difference8;
+        alphaNumerator = bozo::fsub(ctx, f[1], f[0]);
+        crossNumerator = alphaNumerator;
         if (positive)
         {
             const bool under = lt(crossNumerator, f[4]);
@@ -2889,8 +2889,8 @@ TMB_ROUTINE(0x1f40d8, "terrainLineSegIntersect2__FP8_fvectorT0T0T0PfT4i", leaf, 
     f[0] = bozo::fmul(ctx, f[11], cX);
     {
         const bool positive = lt(f[4], crossDenominator);
-        difference9 = bozo::fsub(ctx, f[1], f[0]);
-        crossNumerator = difference9;
+        betaNumerator = bozo::fsub(ctx, f[1], f[0]);
+        crossNumerator = betaNumerator;
         if (positive)
         {
             const bool under = lt(crossNumerator, f[4]);
@@ -2928,11 +2928,11 @@ TMB_ROUTINE(0x1f40d8, "terrainLineSegIntersect2__FP8_fvectorT0T0T0PfT4i", leaf, 
 TMB_ROUTINE(0x1f5ea0, "terrainUpdateLinearWave__Fi", calls, none)
 {
     uint32_t period;
-    uint32_t asFloat;
+    uint32_t elapsedFloat;
     uint32_t phase;
     uint32_t height2;
-    uint32_t product2;
-    uint32_t asInt;
+    uint32_t sineScaled;
+    uint32_t sineHeightInt;
     uint32_t firstRow;
     uint32_t rowStride;
     uint32_t active;
@@ -3034,10 +3034,10 @@ timed:
             f[3] = period;
             const uint32_t startTics = nowTics - as<TerrainWave>(wave)->startTics;
             phaseSpeed = as<TerrainWave>(wave)->phaseRate;
-            asFloat = bozo::ps2f::fromInt(startTics);
+            elapsedFloat = bozo::ps2f::fromInt(startTics);
             startPhase = as<TerrainWave>(wave)->phaseStart;
             const uint32_t firstColumn = std::bit_cast<uint32_t>(as<TerrainWave>(wave)->firstColumn);
-            phaseTime = bozo::fdiv(ctx, asFloat, period);
+            phaseTime = bozo::fdiv(ctx, elapsedFloat, period);
             as<TerrainWave>(wave)->elapsedTics = startTics;
             const uint32_t columns = firstColumn + std::bit_cast<uint32_t>(as<TerrainWave>(wave)->columns);
             call.leave(v0, startTics);
@@ -3047,11 +3047,11 @@ timed:
         }
         hasColumns = less(s4, v1);
         {
-            const uint32_t product = bozo::fmul(ctx, phaseSpeed, phaseTime);
-            const uint32_t sum = bozo::fadd(ctx, startPhase, product);
-            as<TerrainWave>(wave)->phase = sum;
-            f[1] = sum;
-            f[2] = product;
+            const uint32_t phaseAdvance = bozo::fmul(ctx, phaseSpeed, phaseTime);
+            const uint32_t wavePhase = bozo::fadd(ctx, startPhase, phaseAdvance);
+            as<TerrainWave>(wave)->phase = wavePhase;
+            f[1] = wavePhase;
+            f[2] = phaseAdvance;
         }
         if (hasColumns.full() == 0)
             return finish();
@@ -3112,13 +3112,13 @@ sine:
             const uint32_t wave = currentWave;
             height2 = as<TerrainWave>(wave)->height;
             const uint32_t rows = std::bit_cast<uint32_t>(as<TerrainWave>(wave)->rows);
-            product2 = bozo::fmul(ctx, sineValue, height2);
-            f[0] = product2;
+            sineScaled = bozo::fmul(ctx, sineValue, height2);
+            f[0] = sineScaled;
             phaseStep = as<TerrainWave>(wave)->cellStep;
             const uint32_t firstRowPlusRows = std::bit_cast<uint32_t>(as<TerrainWave>(wave)->firstRow) + rows;
-            asInt = bozo::ps2f::toInt(product2);
-            f[2] = asInt;
-            const uint32_t sineHeight = asInt;
+            sineHeightInt = bozo::ps2f::toInt(sineScaled);
+            f[2] = sineHeightInt;
+            const uint32_t sineHeight = sineHeightInt;
             call.leave(v0, firstRowPlusRows);
             call.leave(v1, rows);
             call.leave(a0, sineHeight);
@@ -3170,10 +3170,10 @@ TMB_ROUTINE(0x1ef848, "terrainInitialize__Fv", calls, none)
 {
     uint32_t minX2;
     uint32_t maxX2;
-    uint32_t asInt2;
-    uint32_t asInt3;
-    uint32_t asInt4;
-    uint32_t asInt;
+    uint32_t maxColumnInt;
+    uint32_t minRowInt;
+    uint32_t minColumnInt;
+    uint32_t maxRowInt;
     uint32_t maxColumn;
     uint32_t maxRowBelow17;
     uint32_t firstSlotNode;
@@ -3269,14 +3269,14 @@ clear:
         f[0] = bozo::fsub(ctx, maxX2, minX2);
         draa_terrainFloat(call, 2, kSixteen);
         {
-            const uint32_t difference = bozo::fsub(ctx, f[1], boundsMinY);
-            const uint32_t quotient = bozo::fdiv(ctx, f[2], f[0]);
-            const uint32_t quotient2 = bozo::fdiv(ctx, f[2], difference);
-            as<Limits>(limits)->nodes[0].maxX = quotient;
-            as<Limits>(limits)->nodes[0].maxY = quotient2;
-            f[1] = difference;
-            scaleY = quotient2;
-            scaleX = quotient;
+            const uint32_t boundsSpanY = bozo::fsub(ctx, f[1], boundsMinY);
+            const uint32_t cellScaleX = bozo::fdiv(ctx, f[2], f[0]);
+            const uint32_t cellScaleY = bozo::fdiv(ctx, f[2], boundsSpanY);
+            as<Limits>(limits)->nodes[0].maxX = cellScaleX;
+            as<Limits>(limits)->nodes[0].maxY = cellScaleY;
+            f[1] = boundsSpanY;
+            scaleY = cellScaleY;
+            scaleX = cellScaleX;
         }
         if (static_cast<int64_t>(call.reg64(a0)) <= 0)
             return finish();
@@ -3298,29 +3298,29 @@ node:
                  // type: bounds TerrainNodeLimits
                 const uint32_t maxY = as<TerrainNodeLimits>(bounds)->maxY;
                 const uint32_t maxX = as<TerrainNodeLimits>(bounds)->maxX;
-                const uint32_t difference2 = bozo::fsub(ctx, maxY, boundsMinY);
+                const uint32_t maxYOffset = bozo::fsub(ctx, maxY, boundsMinY);
                 const uint32_t minY = as<TerrainNodeLimits>(bounds)->minY;
-                const uint32_t difference3 = bozo::fsub(ctx, maxX, boundsMinX);
+                const uint32_t maxXOffset = bozo::fsub(ctx, maxX, boundsMinX);
                 const uint32_t minX = as<TerrainNodeLimits>(bounds)->minX;
-                const uint32_t difference4 = bozo::fsub(ctx, minY, boundsMinY);
-                const uint32_t product = bozo::fmul(ctx, difference2, scaleY);
-                const uint32_t product2 = bozo::fmul(ctx, difference3, scaleX);
-                const uint32_t difference5 = bozo::fsub(ctx, minX, boundsMinX);
-                const uint32_t sum = bozo::fadd(ctx, product, roundUp);
-                const uint32_t sum2 = bozo::fadd(ctx, product2, roundUp);
-                const uint32_t product3 = bozo::fmul(ctx, difference4, scaleY);
-                asInt = bozo::ps2f::toInt(sum);
-                f[1] = sum2;
-                f[2] = product3;
-                f[3] = difference5;
-                f[9] = asInt;
+                const uint32_t minYOffset = bozo::fsub(ctx, minY, boundsMinY);
+                const uint32_t maxRowPos = bozo::fmul(ctx, maxYOffset, scaleY);
+                const uint32_t maxColumnPos = bozo::fmul(ctx, maxXOffset, scaleX);
+                const uint32_t minXOffset = bozo::fsub(ctx, minX, boundsMinX);
+                const uint32_t maxRowRounded = bozo::fadd(ctx, maxRowPos, roundUp);
+                const uint32_t maxColumnRounded = bozo::fadd(ctx, maxColumnPos, roundUp);
+                const uint32_t minRowPos = bozo::fmul(ctx, minYOffset, scaleY);
+                maxRowInt = bozo::ps2f::toInt(maxRowRounded);
+                f[1] = maxColumnRounded;
+                f[2] = minRowPos;
+                f[3] = minXOffset;
+                f[9] = maxRowInt;
             }
-            const uint32_t maxRow = asInt;
-            asInt2 = bozo::ps2f::toInt(f[1]);
-            maxColumn = asInt2;
-            asInt3 = bozo::ps2f::toInt(f[2]);
-            f[0] = asInt3;
-            const uint32_t minRow = asInt3;
+            const uint32_t maxRow = maxRowInt;
+            maxColumnInt = bozo::ps2f::toInt(f[1]);
+            maxColumn = maxColumnInt;
+            minRowInt = bozo::ps2f::toInt(f[2]);
+            f[0] = minRowInt;
+            const uint32_t minRow = minRowInt;
             f[3] = bozo::fmul(ctx, f[3], scaleX);
             maxRowBelow17 = static_cast<int64_t>(wide(maxRow)) < 17;
             call.leave(v0, maxRowBelow17);
@@ -3331,9 +3331,9 @@ node:
         if (wide(maxRowBelow17) == 0)
             call.move(t2, t7);
         maxColumnBelow17 = static_cast<int64_t>(wide(maxColumn)) < 17;
-        asInt4 = bozo::ps2f::toInt(f[3]);
-        f[0] = asInt4;
-        call.leave(t6, asInt4);
+        minColumnInt = bozo::ps2f::toInt(f[3]);
+        f[0] = minColumnInt;
+        call.leave(t6, minColumnInt);
         hasRows = less(a0, t2);
         if (maxColumnBelow17.full() == 0)
             call.move(t1, t7);
@@ -3432,9 +3432,9 @@ TMB_RESUMES(0x1ef848, 0x1ef878u, 0x1ef8f0u, 0x1ef970u, 0x1ef980u, 0x1ef9a0u);
 TMB_ROUTINE(0x1f5c98, "terrainUpdateSimpleSine__Fi", calls, none)
 {
     uint32_t period;
-    uint32_t asFloat;
-    uint32_t product2;
-    uint32_t asInt;
+    uint32_t elapsedFloat;
+    uint32_t sineScaled;
+    uint32_t sineHeightInt;
     uint32_t rowStride;
     uint32_t active;
     enum
@@ -3545,10 +3545,10 @@ timed:
             columnStartOffset = 0u;
             const uint32_t startTics = nowTics - as<TerrainWave>(wave)->startTics;
             phaseSpeed = as<TerrainWave>(wave)->phaseRate;
-            asFloat = bozo::ps2f::fromInt(startTics);
+            elapsedFloat = bozo::ps2f::fromInt(startTics);
             startPhase = as<TerrainWave>(wave)->phaseStart;
             const uint32_t firstColumn = std::bit_cast<uint32_t>(as<TerrainWave>(wave)->firstColumn);
-            phaseTime = bozo::fdiv(ctx, asFloat, period);
+            phaseTime = bozo::fdiv(ctx, elapsedFloat, period);
             as<TerrainWave>(wave)->elapsedTics = startTics;
             const uint32_t columns = firstColumn + std::bit_cast<uint32_t>(as<TerrainWave>(wave)->columns);
             call.leave(v0, startTics);
@@ -3558,11 +3558,11 @@ timed:
         }
         hasColumns = less(s5, v1);
         {
-            const uint32_t product = bozo::fmul(ctx, phaseSpeed, phaseTime);
-            const uint32_t sum = bozo::fadd(ctx, startPhase, product);
-            as<TerrainWave>(wave)->phase = sum;
-            f[1] = sum;
-            f[2] = product;
+            const uint32_t phaseAdvance = bozo::fmul(ctx, phaseSpeed, phaseTime);
+            const uint32_t wavePhase = bozo::fadd(ctx, startPhase, phaseAdvance);
+            as<TerrainWave>(wave)->phase = wavePhase;
+            f[1] = wavePhase;
+            f[2] = phaseAdvance;
         }
         if (hasColumns.full() == 0)
             return finish();
@@ -3632,11 +3632,11 @@ sine:
         const bool wasZero = equal(phaseOffset, zeroOffset);
         {
             phaseOffset = 0;
-            product2 = bozo::fmul(ctx, sineValue, waveHeight);
-            f[0] = product2;
-            asInt = bozo::ps2f::toInt(product2);
-            f[1] = asInt;
-            const uint32_t sineHeight = asInt;
+            sineScaled = bozo::fmul(ctx, sineValue, waveHeight);
+            f[0] = sineScaled;
+            sineHeightInt = bozo::ps2f::toInt(sineScaled);
+            f[1] = sineHeightInt;
+            const uint32_t sineHeight = sineHeightInt;
             const uint32_t height = baseHeight + sineHeight;
             // type: s1 TerrainCell
             as<TerrainCell>(terrainCell)->height = static_cast<uint16_t>(height);
@@ -3705,13 +3705,13 @@ TMB_RESUMES(0x1f5c98, 0x1f5d00u, 0x1f5d60u, 0x1f5d80u, 0x1f5ddcu);
 // its height, f20 the first sine.
 TMB_ROUTINE(0x1f6060, "terrainUpdateLinearAdaptiveWave__Fi", calls, none)
 {
-    uint32_t asFloat;
+    uint32_t elapsedFloat;
     uint32_t phase;
     uint32_t prevPhase;
     uint32_t height3;
     uint32_t cellStep;
-    uint32_t difference;
-    uint32_t asInt;
+    uint32_t sineDelta;
+    uint32_t heightDeltaInt;
     uint32_t phase2;
     uint32_t firstRow;
     uint32_t active;
@@ -3828,11 +3828,11 @@ timed:
             as<TerrainWave>(wave)->elapsedTics = 0;
         }
         {
-            asFloat = bozo::ps2f::fromInt(as<TerrainWave>(wave)->elapsedTics);
+            elapsedFloat = bozo::ps2f::fromInt(as<TerrainWave>(wave)->elapsedTics);
             phaseSpeed = as<TerrainWave>(wave)->phaseRate;
             startPhase = as<TerrainWave>(wave)->phaseStart;
             const uint32_t firstColumn = std::bit_cast<uint32_t>(as<TerrainWave>(wave)->firstColumn);
-            phaseTime = bozo::fdiv(ctx, asFloat, wavePeriod);
+            phaseTime = bozo::fdiv(ctx, elapsedFloat, wavePeriod);
             phaseOffset = 0;
             const uint32_t columns = firstColumn + std::bit_cast<uint32_t>(as<TerrainWave>(wave)->columns);
             call.leave(v0, columns);
@@ -3841,11 +3841,11 @@ timed:
         }
         hasColumns = less(s4, v0);
         {
-            const uint32_t product = bozo::fmul(ctx, phaseSpeed, phaseTime);
-            const uint32_t sum = bozo::fadd(ctx, startPhase, product);
-            as<TerrainWave>(wave)->phase = sum;
-            f[1] = product;
-            f[2] = sum;
+            const uint32_t phaseAdvance = bozo::fmul(ctx, phaseSpeed, phaseTime);
+            const uint32_t wavePhase = bozo::fadd(ctx, startPhase, phaseAdvance);
+            as<TerrainWave>(wave)->phase = wavePhase;
+            f[1] = phaseAdvance;
+            f[2] = wavePhase;
         }
         if (hasColumns.full() == 0)
             goto done;
@@ -3917,11 +3917,11 @@ oldSine:
         }
         moreRows = less(s3, v1);
         {
-            difference = bozo::fsub(ctx, sineTerm, previousOffset);
-            sineTerm = difference;
-            asInt = bozo::ps2f::toInt(difference);
-            f[0] = asInt;
-            const uint32_t heightDelta = asInt;
+            sineDelta = bozo::fsub(ctx, sineTerm, previousOffset);
+            sineTerm = sineDelta;
+            heightDeltaInt = bozo::ps2f::toInt(sineDelta);
+            f[0] = heightDeltaInt;
+            const uint32_t heightDelta = heightDeltaInt;
             const uint32_t height2 = cellHeight + heightDelta;
             // type: s1 TerrainCell
             as<TerrainCell>(terrainCellSaved)->height = static_cast<uint16_t>(height2);
@@ -4138,10 +4138,10 @@ TMB_WAITS(0x1f6540);
 TMB_ROUTINE(0x1f0c30, "terrainGetHATsmoothChaikin__Fv", calls, none)
 {
     uint32_t xOffs;
-    uint32_t difference14;
-    uint32_t difference15;
-    uint32_t difference16;
-    uint32_t product17;
+    uint32_t rowCurveTerm;
+    uint32_t rowCurvature;
+    uint32_t yCurvature;
+    uint32_t farSlope;
     uint32_t half;
     uint32_t rowCut1;
     uint32_t rowCut2;
@@ -4241,25 +4241,25 @@ TMB_ROUTINE(0x1f0c30, "terrainGetHATsmoothChaikin__Fv", calls, none)
         call.leave(a0, call.reg(a0) - call.reg(a1));
         f[0] = toFloat(call.reg(v1));
         f[7] = toFloat(call.reg(a0));
-        difference14 = bozo::fsub(ctx, f[0], f[5]);
-        f[0] = difference14;
+        rowCurveTerm = bozo::fsub(ctx, f[0], f[5]);
+        f[0] = rowCurveTerm;
         const bool left = bozo::fcond(ctx);
-        difference15 = bozo::fsub(ctx, difference14, f[7]);
-        f[6] = difference15;
+        rowCurvature = bozo::fsub(ctx, rowCurveTerm, f[7]);
+        f[6] = rowCurvature;
         if (left)
         {
             f[5] = bozo::fmul(ctx, f[5], f[4]);
-            f[6] = bozo::fmul(ctx, difference15, f[8]);
+            f[6] = bozo::fmul(ctx, rowCurvature, f[8]);
             f[1] = toFloat(call.reg(a1));
             {
-                const uint32_t difference = bozo::fsub(ctx, f[6], f[5]);
-                const uint32_t product = bozo::fmul(ctx, difference, f[3]);
-                const uint32_t sum = bozo::fadd(ctx, product, f[5]);
-                const uint32_t product2 = bozo::fmul(ctx, f[3], sum);
-                const uint32_t sum2 = bozo::fadd(ctx, f[1], product2);
-                call.write<uint32_t>(cutSlot, sum2);
-                f[0] = product2;
-                f[1] = sum2;
+                const uint32_t leftSlopeChange = bozo::fsub(ctx, f[6], f[5]);
+                const uint32_t leftSlopeChangeAtX = bozo::fmul(ctx, leftSlopeChange, f[3]);
+                const uint32_t leftSlopeAtX = bozo::fadd(ctx, leftSlopeChangeAtX, f[5]);
+                const uint32_t leftRise = bozo::fmul(ctx, f[3], leftSlopeAtX);
+                const uint32_t leftCutHeight = bozo::fadd(ctx, f[1], leftRise);
+                call.write<uint32_t>(cutSlot, leftCutHeight);
+                f[0] = leftRise;
+                f[1] = leftCutHeight;
             }
         }
         else
@@ -4269,15 +4269,15 @@ TMB_ROUTINE(0x1f0c30, "terrainGetHATsmoothChaikin__Fv", calls, none)
             f[0] = bozo::fsub(ctx, f[11], f[3]);
             f[2] = toFloat(thirdHeight);
             {
-                const uint32_t difference2 = bozo::fsub(ctx, f[6], f[7]);
-                const uint32_t product3 = bozo::fmul(ctx, difference2, f[0]);
-                const uint32_t sum3 = bozo::fadd(ctx, product3, f[7]);
-                const uint32_t product4 = bozo::fmul(ctx, f[0], sum3);
-                const uint32_t difference3 = bozo::fsub(ctx, f[2], product4);
-                call.write<uint32_t>(cutSlot, difference3);
-                f[0] = product4;
-                f[1] = sum3;
-                f[2] = difference3;
+                const uint32_t rightSlopeChange = bozo::fsub(ctx, f[6], f[7]);
+                const uint32_t rightSlopeChangeAtX = bozo::fmul(ctx, rightSlopeChange, f[0]);
+                const uint32_t rightSlopeAtX = bozo::fadd(ctx, rightSlopeChangeAtX, f[7]);
+                const uint32_t rightFall = bozo::fmul(ctx, f[0], rightSlopeAtX);
+                const uint32_t rightCutHeight = bozo::fsub(ctx, f[2], rightFall);
+                call.write<uint32_t>(cutSlot, rightCutHeight);
+                f[0] = rightFall;
+                f[1] = rightSlopeAtX;
+                f[2] = rightCutHeight;
             }
         }
         call.leave(a3, row + rowStep);
@@ -4294,28 +4294,28 @@ TMB_ROUTINE(0x1f0c30, "terrainGetHATsmoothChaikin__Fv", calls, none)
         rowCut2 = as<TerrainGetHATsmoothChaikinFrame>(s)->rowCut2;
         rowCut1 = as<TerrainGetHATsmoothChaikinFrame>(s)->rowCut1;
         const uint32_t rowCut0 = as<TerrainGetHATsmoothChaikinFrame>(s)->rowCut0;
-        const uint32_t difference4 = bozo::fsub(ctx, rowCut2, rowCut1);
+        const uint32_t cut21 = bozo::fsub(ctx, rowCut2, rowCut1);
         const uint32_t eight = kEight;
-        const uint32_t difference5 = bozo::fsub(ctx, rowCut2, rowCut0);
+        const uint32_t cut20 = bozo::fsub(ctx, rowCut2, rowCut0);
         const uint32_t rowCut3 = as<TerrainGetHATsmoothChaikinFrame>(s)->rowCut3;
         half = kHalf;
-        const uint32_t product5 = bozo::fmul(ctx, difference4, eight);
-        const uint32_t difference6 = bozo::fsub(ctx, rowCut3, rowCut1);
+        const uint32_t cut21Times8 = bozo::fmul(ctx, cut21, eight);
+        const uint32_t cut31 = bozo::fsub(ctx, rowCut3, rowCut1);
         bozo::fcompare(ctx, bozo::ps2f::le(pointYOffs, half));
-        const uint32_t difference7 = bozo::fsub(ctx, product5, difference5);
-        f[0] = difference7;
+        const uint32_t yCurveTerm = bozo::fsub(ctx, cut21Times8, cut20);
+        f[0] = yCurveTerm;
         f[1] = rowCut0;
         f[2] = rowCut3;
         f[3] = eight;
         f[4] = half;
-        f[5] = difference5;
-        f[7] = difference6;
+        f[5] = cut20;
+        f[7] = cut31;
         f[8] = rowCut1;
         f[9] = rowCut2;
     }
     const bool near = bozo::fcond(ctx);
-    difference16 = bozo::fsub(ctx, f[0], f[7]);
-    f[6] = difference16;
+    yCurvature = bozo::fsub(ctx, f[0], f[7]);
+    f[6] = yCurvature;
     const uint32_t context = gridContext;
     // type: context terraincontext
     call.leave(v0, sym::gridPos);
@@ -4324,60 +4324,60 @@ TMB_ROUTINE(0x1f0c30, "terrainGetHATsmoothChaikin__Fv", calls, none)
         call.leave(at, kQuarter);
         {
             const uint32_t quarter = kQuarter;
-            const uint32_t product6 = bozo::fmul(ctx, f[5], half);
-            const uint32_t sum4 = bozo::fadd(ctx, pointYOffs, pointYOffs);
+            const uint32_t nearSlope = bozo::fmul(ctx, f[5], half);
+            const uint32_t doubleYOffs = bozo::fadd(ctx, pointYOffs, pointYOffs);
             const uint32_t f4Value = std::bit_cast<uint32_t>(as<terraincontext>(context)->scaleZ);
-            const uint32_t product7 = bozo::fmul(ctx, difference16, quarter);
+            const uint32_t quarterCurvature = bozo::fmul(ctx, yCurvature, quarter);
             const uint32_t gridPos = element<&GameData::gridPos>(sym::gridPos + 0x8);
-            const uint32_t difference8 = bozo::fsub(ctx, product7, product6);
-            const uint32_t product8 = bozo::fmul(ctx, difference8, pointYOffs);
-            const uint32_t product9 = bozo::fmul(ctx, difference8, sum4);
-            const uint32_t sum5 = bozo::fadd(ctx, product8, product6);
-            const uint32_t sum6 = bozo::fadd(ctx, product9, product6);
-            const uint32_t product10 = bozo::fmul(ctx, pointYOffs, sum5);
-            sdata->normDZy = sum6;
-            const uint32_t sum7 = bozo::fadd(ctx, rowCut1, product10);
-            const uint32_t product11 = bozo::fmul(ctx, sum7, f4Value);
-            const uint32_t difference9 = bozo::fsub(ctx, gridPos, product11);
-            f[0] = difference9;
-            f[1] = sum6;
-            f[2] = sum4;
+            const uint32_t nearSlopeChange = bozo::fsub(ctx, quarterCurvature, nearSlope);
+            const uint32_t nearSlopeChangeAtY = bozo::fmul(ctx, nearSlopeChange, pointYOffs);
+            const uint32_t nearSlopeChangeAt2Y = bozo::fmul(ctx, nearSlopeChange, doubleYOffs);
+            const uint32_t nearSlopeAtY = bozo::fadd(ctx, nearSlopeChangeAtY, nearSlope);
+            const uint32_t nearSlopeY = bozo::fadd(ctx, nearSlopeChangeAt2Y, nearSlope);
+            const uint32_t nearRise = bozo::fmul(ctx, pointYOffs, nearSlopeAtY);
+            sdata->normDZy = nearSlopeY;
+            const uint32_t nearHeight = bozo::fadd(ctx, rowCut1, nearRise);
+            const uint32_t nearScaledHeight = bozo::fmul(ctx, nearHeight, f4Value);
+            const uint32_t nearTerrainHeight = bozo::fsub(ctx, gridPos, nearScaledHeight);
+            f[0] = nearTerrainHeight;
+            f[1] = nearSlopeY;
+            f[2] = doubleYOffs;
             f[3] = gridPos;
             f[4] = f4Value;
-            f[5] = product6;
-            f[6] = product7;
+            f[5] = nearSlope;
+            f[6] = quarterCurvature;
         }
     }
     else
     {
         f[1] = kQuarter;
-        product17 = bozo::fmul(ctx, f[7], f[4]);
-        f[7] = product17;
+        farSlope = bozo::fmul(ctx, f[7], f[4]);
+        f[7] = farSlope;
         call.leave(at, kOne);
         {
             const uint32_t one = kOne;
-            const uint32_t product12 = bozo::fmul(ctx, f[6], f[1]);
+            const uint32_t farQuarterCurvature = bozo::fmul(ctx, f[6], f[1]);
             const uint32_t f5Value = std::bit_cast<uint32_t>(as<terraincontext>(context)->scaleZ);
-            const uint32_t difference10 = bozo::fsub(ctx, one, pointYOffs);
+            const uint32_t oneMinusYOffs = bozo::fsub(ctx, one, pointYOffs);
             const uint32_t gridPos2 = element<&GameData::gridPos>(sym::gridPos + 0x8);
-            const uint32_t difference11 = bozo::fsub(ctx, product12, product17);
-            const uint32_t sum8 = bozo::fadd(ctx, difference10, difference10);
-            const uint32_t product13 = bozo::fmul(ctx, difference11, difference10);
-            const uint32_t product14 = bozo::fmul(ctx, difference11, sum8);
-            const uint32_t sum9 = bozo::fadd(ctx, product13, product17);
-            const uint32_t sum10 = bozo::fadd(ctx, product14, product17);
-            const uint32_t product15 = bozo::fmul(ctx, difference10, sum9);
-            sdata->normDZy = sum10;
-            const uint32_t difference12 = bozo::fsub(ctx, rowCut2, product15);
-            const uint32_t product16 = bozo::fmul(ctx, difference12, f5Value);
-            const uint32_t difference13 = bozo::fsub(ctx, gridPos2, product16);
-            f[0] = difference13;
-            f[1] = sum10;
-            f[2] = sum9;
-            f[3] = sum8;
+            const uint32_t farSlopeChange = bozo::fsub(ctx, farQuarterCurvature, farSlope);
+            const uint32_t doubleOneMinusY = bozo::fadd(ctx, oneMinusYOffs, oneMinusYOffs);
+            const uint32_t farSlopeChangeAtY = bozo::fmul(ctx, farSlopeChange, oneMinusYOffs);
+            const uint32_t farSlopeChangeAt2Y = bozo::fmul(ctx, farSlopeChange, doubleOneMinusY);
+            const uint32_t farSlopeAtY = bozo::fadd(ctx, farSlopeChangeAtY, farSlope);
+            const uint32_t farSlopeY = bozo::fadd(ctx, farSlopeChangeAt2Y, farSlope);
+            const uint32_t farFall = bozo::fmul(ctx, oneMinusYOffs, farSlopeAtY);
+            sdata->normDZy = farSlopeY;
+            const uint32_t farHeight = bozo::fsub(ctx, rowCut2, farFall);
+            const uint32_t farScaledHeight = bozo::fmul(ctx, farHeight, f5Value);
+            const uint32_t farTerrainHeight = bozo::fsub(ctx, gridPos2, farScaledHeight);
+            f[0] = farTerrainHeight;
+            f[1] = farSlopeY;
+            f[2] = farSlopeAtY;
+            f[3] = doubleOneMinusY;
             f[4] = gridPos2;
             f[5] = f5Value;
-            f[6] = product12;
+            f[6] = farQuarterCurvature;
         }
     }
     call.leave(sp, s + 0x10);
@@ -4392,16 +4392,16 @@ TMB_RESUMES(0x1f0c30, 0x1f0cb0u);
 TMB_ROUTINE(0x1f0e60, "terrainGetNormal__FP8_fvector", calls, none)
 {
     uint32_t yOffs;
-    uint32_t difference7;
-    uint32_t difference8;
+    uint32_t columnCurveTerm;
+    uint32_t columnCurvature;
     uint32_t columnCut2;
     uint32_t columnCut1;
-    uint32_t difference9;
+    uint32_t cut21;
     uint32_t columnCut0;
     uint32_t columnCut3;
-    uint32_t difference10;
-    uint32_t difference11;
-    uint32_t product12;
+    uint32_t xCurveTerm;
+    uint32_t xCurvature;
+    uint32_t farSlopeX;
     uint32_t normDZy;
     uint32_t there;
     enum
@@ -4527,17 +4527,17 @@ TMB_ROUTINE(0x1f0e60, "terrainGetNormal__FP8_fvector", calls, none)
             bozo::fcompare(ctx, bozo::ps2f::le(f[10], half));
             farRise = farRowHeight - columnHeight;
             f[3] = toFloat(farRise);
-            difference7 = bozo::fsub(ctx, f[0], f[6]);
-            f[0] = difference7;
+            columnCurveTerm = bozo::fsub(ctx, f[0], f[6]);
+            f[0] = columnCurveTerm;
             const bool near = bozo::fcond(ctx);
-            difference8 = bozo::fsub(ctx, difference7, f[3]);
-            f[4] = difference8;
+            columnCurvature = bozo::fsub(ctx, columnCurveTerm, f[3]);
+            f[4] = columnCurvature;
             if (near)
             {
                 {
                     f[6] = bozo::fmul(ctx, f[6], half);
                     const uint32_t nextColumn = column + 1;
-                    f[4] = bozo::fmul(ctx, difference8, oneQuarter);
+                    f[4] = bozo::fmul(ctx, columnCurvature, oneQuarter);
                     const uint32_t cutOffset = nextColumn << 2;
                     call.leave(v0, cutOffset);
                     call.leave(a0, nextColumn);
@@ -4545,14 +4545,14 @@ TMB_ROUTINE(0x1f0e60, "terrainGetNormal__FP8_fvector", calls, none)
                 f[1] = toFloat(columnHeight);
                 cutSlot = call.sp() + call.reg(v0);
                 {
-                    const uint32_t difference = bozo::fsub(ctx, f[4], f[6]);
-                    const uint32_t product = bozo::fmul(ctx, difference, f[5]);
-                    const uint32_t sum = bozo::fadd(ctx, product, f[6]);
-                    const uint32_t product2 = bozo::fmul(ctx, f[5], sum);
-                    const uint32_t sum2 = bozo::fadd(ctx, f[1], product2);
-                    call.write<uint32_t>(cutSlot, sum2);
-                    f[0] = product2;
-                    f[1] = sum2;
+                    const uint32_t nearSlopeChange = bozo::fsub(ctx, f[4], f[6]);
+                    const uint32_t nearSlopeChangeAtY = bozo::fmul(ctx, nearSlopeChange, f[5]);
+                    const uint32_t nearSlopeAtY = bozo::fadd(ctx, nearSlopeChangeAtY, f[6]);
+                    const uint32_t nearRise = bozo::fmul(ctx, f[5], nearSlopeAtY);
+                    const uint32_t nearCutHeight = bozo::fadd(ctx, f[1], nearRise);
+                    call.write<uint32_t>(cutSlot, nearCutHeight);
+                    f[0] = nearRise;
+                    f[1] = nearCutHeight;
                 }
             }
             else
@@ -4570,15 +4570,15 @@ TMB_ROUTINE(0x1f0e60, "terrainGetNormal__FP8_fvector", calls, none)
                 }
                 f[2] = toFloat(nextRowHeight);
                 {
-                    const uint32_t difference2 = bozo::fsub(ctx, f[4], f[3]);
-                    const uint32_t product3 = bozo::fmul(ctx, difference2, f[1]);
-                    const uint32_t sum3 = bozo::fadd(ctx, product3, f[3]);
-                    const uint32_t product4 = bozo::fmul(ctx, f[1], sum3);
-                    const uint32_t difference3 = bozo::fsub(ctx, f[2], product4);
-                    call.write<uint32_t>(cutSlot, difference3);
-                    f[0] = sum3;
-                    f[1] = product4;
-                    f[2] = difference3;
+                    const uint32_t farSlopeChange = bozo::fsub(ctx, f[4], f[3]);
+                    const uint32_t farSlopeChangeAtY = bozo::fmul(ctx, farSlopeChange, f[1]);
+                    const uint32_t farSlopeAtY = bozo::fadd(ctx, farSlopeChangeAtY, f[3]);
+                    const uint32_t farFall = bozo::fmul(ctx, f[1], farSlopeAtY);
+                    const uint32_t farCutHeight = bozo::fsub(ctx, f[2], farFall);
+                    call.write<uint32_t>(cutSlot, farCutHeight);
+                    f[0] = farSlopeAtY;
+                    f[1] = farFall;
+                    f[2] = farCutHeight;
                 }
             }
             columnIndex.setFull(call.reg64(a0));
@@ -4597,7 +4597,7 @@ TMB_ROUTINE(0x1f0e60, "terrainGetNormal__FP8_fvector", calls, none)
             f[5] = columnCut1;
             const uint32_t eightBits = kEight;
             f[4] = kEight;
-            difference9 = bozo::fsub(ctx, columnCut2, columnCut1);
+            cut21 = bozo::fsub(ctx, columnCut2, columnCut1);
             columnCut0 = as<TerrainGetNormalFrame>(s)->columnCut0;
             f[1] = columnCut0;
             columnCut3 = as<TerrainGetNormalFrame>(s)->columnCut3;
@@ -4605,51 +4605,51 @@ TMB_ROUTINE(0x1f0e60, "terrainGetNormal__FP8_fvector", calls, none)
             f[6] = bozo::fsub(ctx, columnCut2, columnCut0);
             const uint32_t halfBits = kHalf;
             half = kHalf;
-            f[0] = bozo::fmul(ctx, difference9, f[4]);
+            f[0] = bozo::fmul(ctx, cut21, f[4]);
             f[3] = bozo::fsub(ctx, columnCut3, columnCut1);
             call.leave(at, halfBits);
         }
         bozo::fcompare(ctx, bozo::ps2f::le(pointXOffs, half));
-        difference10 = bozo::fsub(ctx, f[0], f[6]);
-        f[0] = difference10;
+        xCurveTerm = bozo::fsub(ctx, f[0], f[6]);
+        f[0] = xCurveTerm;
         const bool near = bozo::fcond(ctx);
-        difference11 = bozo::fsub(ctx, difference10, f[3]);
-        f[4] = difference11;
+        xCurvature = bozo::fsub(ctx, xCurveTerm, f[3]);
+        f[4] = xCurvature;
         call.leave(at, kQuarter);
         if (near)
         {
             {
                 const uint32_t quarter = kQuarter;
-                const uint32_t product5 = bozo::fmul(ctx, f[6], half);
-                const uint32_t sum4 = bozo::fadd(ctx, pointXOffs, pointXOffs);
-                const uint32_t product6 = bozo::fmul(ctx, difference11, quarter);
-                const uint32_t difference4 = bozo::fsub(ctx, product6, product5);
-                const uint32_t product7 = bozo::fmul(ctx, difference4, sum4);
-                const uint32_t sum5 = bozo::fadd(ctx, product7, product5);
-                f[0] = sum5;
-                f[1] = product7;
-                f[2] = sum4;
-                f[4] = product6;
-                f[6] = product5;
+                const uint32_t nearSlopeX = bozo::fmul(ctx, f[6], half);
+                const uint32_t doubleXOffs = bozo::fadd(ctx, pointXOffs, pointXOffs);
+                const uint32_t quarterCurvatureX = bozo::fmul(ctx, xCurvature, quarter);
+                const uint32_t nearSlopeChangeX = bozo::fsub(ctx, quarterCurvatureX, nearSlopeX);
+                const uint32_t nearSlopeChangeAt2X = bozo::fmul(ctx, nearSlopeChangeX, doubleXOffs);
+                const uint32_t nearDzX = bozo::fadd(ctx, nearSlopeChangeAt2X, nearSlopeX);
+                f[0] = nearDzX;
+                f[1] = nearSlopeChangeAt2X;
+                f[2] = doubleXOffs;
+                f[4] = quarterCurvatureX;
+                f[6] = nearSlopeX;
             }
         }
         else
         {
             f[0] = kQuarter;
-            product12 = bozo::fmul(ctx, f[3], half);
-            f[3] = product12;
+            farSlopeX = bozo::fmul(ctx, f[3], half);
+            f[3] = farSlopeX;
             call.leave(at, kOne);
             {
                 const uint32_t one = kOne;
-                const uint32_t product8 = bozo::fmul(ctx, f[4], f[0]);
-                const uint32_t difference5 = bozo::fsub(ctx, one, pointXOffs);
-                const uint32_t difference6 = bozo::fsub(ctx, product8, product12);
-                const uint32_t sum6 = bozo::fadd(ctx, difference5, difference5);
-                const uint32_t product9 = bozo::fmul(ctx, difference6, sum6);
-                const uint32_t sum7 = bozo::fadd(ctx, product9, product12);
-                dzX = sum7;
-                f[1] = sum6;
-                f[4] = product8;
+                const uint32_t farQuarterCurvatureX = bozo::fmul(ctx, f[4], f[0]);
+                const uint32_t oneMinusXOffs = bozo::fsub(ctx, one, pointXOffs);
+                const uint32_t farSlopeChangeX = bozo::fsub(ctx, farQuarterCurvatureX, farSlopeX);
+                const uint32_t doubleOneMinusX = bozo::fadd(ctx, oneMinusXOffs, oneMinusXOffs);
+                const uint32_t farSlopeChangeAt2X = bozo::fmul(ctx, farSlopeChangeX, doubleOneMinusX);
+                const uint32_t farDzX = bozo::fadd(ctx, farSlopeChangeAt2X, farSlopeX);
+                dzX = farDzX;
+                f[1] = doubleOneMinusX;
+                f[4] = farQuarterCurvatureX;
             }
         }
         sdata->normDZx = dzX;
@@ -4662,14 +4662,14 @@ TMB_ROUTINE(0x1f0e60, "terrainGetNormal__FP8_fvector", calls, none)
     call.move(a1, a0);
     f[1] ^= 0x80000000u;
     {
-        const uint32_t product10 = bozo::fmul(ctx, f[1], dzX);
-        call.write<uint32_t>(normal, product10);
+        const uint32_t normalX = bozo::fmul(ctx, f[1], dzX);
+        call.write<uint32_t>(normal, normalX);
         const uint32_t f0Value = std::bit_cast<uint32_t>(as<terraincontext>(context)->scaleZ) ^ 0x80000000u;
-        const uint32_t product11 = bozo::fmul(ctx, f0Value, normDZy);
-        call.write<uint32_t>(normal + 4, product11);
+        const uint32_t normalY = bozo::fmul(ctx, f0Value, normDZy);
+        call.write<uint32_t>(normal + 4, normalY);
         const uint32_t f1Value = std::bit_cast<uint32_t>(as<terraincontext>(context)->m00);
         call.write<uint32_t>(normal + 8, f1Value);
-        f[0] = product11;
+        f[0] = normalY;
         f[1] = f1Value;
     }
     if (call.callGuest(8, kNormalize, kNormalized))
@@ -4741,9 +4741,9 @@ TMB_ROUTINE(0x1f2140, "terrainCollision__FP8_fvectorT0P9_hdResult", calls, v0)
         {
             const uint64_t from2 = fromPoint.full();
             const uint64_t segmentEnd = call.reg64(a1);
-            const uint64_t result2 = hitResult.full();
-            hdResult = static_cast<uint32_t>(result2);
-            call.leave64(s1, result2);
+            const uint64_t resultArg = hitResult.full();
+            hdResult = static_cast<uint32_t>(resultArg);
+            call.leave64(s1, resultArg);
             call.leave64(s7, segmentEnd);
             call.leave64(fp, from2);
         }
@@ -4973,9 +4973,9 @@ TMB_ROUTINE(0x1efb98, "terrainGetHAT2__FP8_fvectorfP9_hdResultP14ColorUnionType"
     uint32_t lowerZ2;
     uint32_t gridLowerX3;
     uint32_t gridUpperX2;
-    uint32_t asInt2;
+    uint32_t cellY;
     uint32_t depth;
-    uint32_t asInt;
+    uint32_t cellX;
     uint32_t gridUpperY;
     uint32_t gridUpperZ;
     uint32_t numParsedNodes2;
@@ -5070,7 +5070,7 @@ TMB_ROUTINE(0x1efb98, "terrainGetHAT2__FP8_fvectorfP9_hdResultP14ColorUnionType"
                 as<TerrainGetHAT2Frame>(s)->upperZW = zw2;
                 const uint64_t out = upperEnd.full();
                 as<TerrainGetHAT2Frame>(s)->upperXY = pointXY.full();
-                const uint64_t result2 = call.reg64(s4);
+                const uint64_t gridLowerOut = call.reg64(s4);
                 upperZ = as<TerrainGetHAT2Frame>(s)->upperZ;
                 const uint32_t terrainNodeLimits = nodeOffset + sym::limits;
                 // type: terrainNodeLimits TerrainNodeLimits
@@ -5092,7 +5092,7 @@ TMB_ROUTINE(0x1efb98, "terrainGetHAT2__FP8_fvectorfP9_hdResultP14ColorUnionType"
                 call.leave(v1, terrainNodeLimits);
                 call.leave(a0, context2Plus64);
                 call.leave64(a1, out);
-                call.leave64(a2, result2);
+                call.leave64(a2, gridLowerOut);
                 call.leave(a3, limitsAt);
             }
             if (call.callGuest(8, kToGrid, kLowered))
@@ -5110,19 +5110,19 @@ TMB_ROUTINE(0x1efb98, "terrainGetHAT2__FP8_fvectorfP9_hdResultP14ColorUnionType"
             call.leave(a0, context + 0x40);
             {
                 const uint32_t gridLowerY = as<TerrainGetHAT2Frame>(s)->gridLowerY;
-                const uint32_t sum = bozo::fadd(ctx, gridLowerX3, gridOffsetX);
+                const uint32_t movedLowerX = bozo::fadd(ctx, gridLowerX3, gridOffsetX);
                 const uint32_t gridLowerZ = as<TerrainGetHAT2Frame>(s)->gridLowerZ;
-                as<TerrainGetHAT2Frame>(s)->gridLowerX = sum;
+                as<TerrainGetHAT2Frame>(s)->gridLowerX = movedLowerX;
                 const uint32_t f0Value = std::bit_cast<uint32_t>(as<terraincontext>(context)->invTransY);
-                const uint32_t sum2 = bozo::fadd(ctx, gridLowerY, f0Value);
-                as<TerrainGetHAT2Frame>(s)->gridLowerY = sum2;
+                const uint32_t movedLowerY = bozo::fadd(ctx, gridLowerY, f0Value);
+                as<TerrainGetHAT2Frame>(s)->gridLowerY = movedLowerY;
                 const uint32_t f0Value2 = std::bit_cast<uint32_t>(as<terraincontext>(context)->invTransZ);
-                const uint32_t sum3 = bozo::fadd(ctx, gridLowerZ, f0Value2);
-                as<TerrainGetHAT2Frame>(s)->gridLowerZ = sum3;
+                const uint32_t movedLowerZ = bozo::fadd(ctx, gridLowerZ, f0Value2);
+                as<TerrainGetHAT2Frame>(s)->gridLowerZ = movedLowerZ;
                 f[0] = f0Value2;
-                f[1] = sum2;
-                f[2] = sum;
-                f[3] = sum3;
+                f[1] = movedLowerY;
+                f[2] = movedLowerX;
+                f[3] = movedLowerZ;
             }
             if (call.callGuest(8, kToGrid, kRaised))
                 return;
@@ -5140,53 +5140,53 @@ TMB_ROUTINE(0x1efb98, "terrainGetHAT2__FP8_fvectorfP9_hdResultP14ColorUnionType"
             f[1] = as<TerrainGetHAT2Frame>(s)->gridLowerY;
             call.move(a2, s0);
             {
-                const uint32_t sum4 = bozo::fadd(ctx, gridUpperX2, gridOffsetX);
+                const uint32_t movedUpperX = bozo::fadd(ctx, gridUpperX2, gridOffsetX);
                 gridUpperY = as<TerrainGetHAT2Frame>(s)->gridUpperY;
                 const uint32_t gridLowerX2 = as<TerrainGetHAT2Frame>(s)->gridLowerX;
                 gridUpperZ = as<TerrainGetHAT2Frame>(s)->gridUpperZ;
-                as<TerrainGetHAT2Frame>(s)->gridUpperX = sum4;
-                asInt = bozo::ps2f::toInt(gridLowerX2);
-                f[2] = asInt;
+                as<TerrainGetHAT2Frame>(s)->gridUpperX = movedUpperX;
+                cellX = bozo::ps2f::toInt(gridLowerX2);
+                f[2] = cellX;
             }
-            call.leave(t0, asInt);
-            asInt2 = bozo::ps2f::toInt(f[1]);
-            call.leave(t1, asInt2);
+            call.leave(t0, cellX);
+            cellY = bozo::ps2f::toInt(f[1]);
+            call.leave(t1, cellY);
             {
                 const uint32_t f0Value3 = std::bit_cast<uint32_t>(as<terraincontext>(context)->invTransY);
-                const uint32_t sum5 = bozo::fadd(ctx, gridUpperY, f0Value3);
-                as<TerrainGetHAT2Frame>(s)->gridUpperY = sum5;
+                const uint32_t movedUpperY = bozo::fadd(ctx, gridUpperY, f0Value3);
+                as<TerrainGetHAT2Frame>(s)->gridUpperY = movedUpperY;
                 const uint32_t f0Value4 = std::bit_cast<uint32_t>(as<terraincontext>(context)->invTransZ);
-                const uint32_t sum6 = bozo::fadd(ctx, gridUpperZ, f0Value4);
-                as<TerrainGetHAT2Frame>(s)->gridUpperZ = sum6;
+                const uint32_t movedUpperZ = bozo::fadd(ctx, gridUpperZ, f0Value4);
+                as<TerrainGetHAT2Frame>(s)->gridUpperZ = movedUpperZ;
                 f[0] = f0Value4;
-                f[3] = sum5;
-                f[4] = sum6;
+                f[3] = movedUpperY;
+                f[4] = movedUpperZ;
             }
             if (call.callGuest(8, kTestCell, kTested))
                 return;
             from = kTested;
         }
         // The result: its height over the ground and whether it is below.
-        const uint32_t result = hdResult;
+        const uint32_t resultRecord = hdResult;
         bspHit.setFull(cellHit.full());
         if (bspHit.full() != 0)
         {
             {
                  // type: s2 FVector
                 const uint32_t f0Value5 = std::bit_cast<uint32_t>(as<FVector>(fVector)->z);
-                const uint32_t pointZ = as<HdResult>(result)->pointZ;
-                const uint32_t difference = bozo::fsub(ctx, f0Value5, pointZ);
-                as<HdResult>(result)->depth = difference;
-                f[0] = difference;
+                const uint32_t pointZ = as<HdResult>(resultRecord)->pointZ;
+                const uint32_t heightAboveHit = bozo::fsub(ctx, f0Value5, pointZ);
+                as<HdResult>(resultRecord)->depth = heightAboveHit;
+                f[0] = heightAboveHit;
                 f[1] = pointZ;
             }
         }
-        depth = as<HdResult>(result)->depth;
+        depth = as<HdResult>(resultRecord)->depth;
         f[1] = depth;
         f[0] = 0;
         bozo::fcompare(ctx, bozo::ps2f::lt(depth, 0u));
         {
-            as<HdResult>(result)->hit = bozo::fcond(ctx) ? 1 : 0;
+            as<HdResult>(resultRecord)->hit = bozo::fcond(ctx) ? 1 : 0;
             const uint32_t numParsedNodes = sdata->numParsedNodes;
             const uint32_t nextNode = nodeIndex + 1;
             pastLastNode = static_cast<int64_t>(wide(numParsedNodes)) < static_cast<int64_t>(wide(nextNode));
@@ -5287,21 +5287,21 @@ TMB_ROUTINE(0x1f6248, "terrainUpdateShockWave__Fi", calls, none)
 {
     uint32_t period;
     uint32_t phaseRate;
-    uint32_t asFloat;
+    uint32_t elapsedFloat;
     uint32_t phaseStart;
-    uint32_t quotient5;
+    uint32_t phaseTime;
     uint32_t centerX;
     uint32_t centerY;
-    uint32_t difference3;
-    uint32_t sum2;
+    uint32_t offsetX;
+    uint32_t distanceSquared;
     uint32_t radius;
-    uint32_t difference4;
+    uint32_t timeSinceArrival;
     uint32_t period2;
     uint32_t phaseStart2;
-    uint32_t product5;
-    uint32_t product6;
-    uint32_t asInt;
-    uint32_t asFloat2;
+    uint32_t cellPhaseAdvance;
+    uint32_t sineScaled;
+    uint32_t sineHeightInt;
+    uint32_t endTicsFloat;
     uint32_t active;
     uint32_t cells;
     uint32_t firstRow2;
@@ -5410,26 +5410,26 @@ TMB_ROUTINE(0x1f6248, "terrainUpdateShockWave__Fi", calls, none)
             period = as<TerrainWave>(wave)->period;
             const uint32_t elapsedTics = curTics - startTics;
             phaseRate = as<TerrainWave>(wave)->phaseRate;
-            asFloat = bozo::ps2f::fromInt(elapsedTics);
-            f[4] = asFloat;
+            elapsedFloat = bozo::ps2f::fromInt(elapsedTics);
+            f[4] = elapsedFloat;
             phaseStart = as<TerrainWave>(wave)->phaseStart;
             const uint32_t firstColumn = std::bit_cast<uint32_t>(as<TerrainWave>(wave)->firstColumn);
             const uint32_t columns = std::bit_cast<uint32_t>(as<TerrainWave>(wave)->columns);
-            quotient5 = bozo::fdiv(ctx, asFloat, period);
-            f[3] = quotient5;
+            phaseTime = bozo::fdiv(ctx, elapsedFloat, period);
+            f[3] = phaseTime;
             const uint32_t fieldsBits = kFields;
             f[2] = kFields;
             const uint32_t firstColumnPlusColumns = firstColumn + columns;
             {
                 as<TerrainWave>(wave)->elapsedTics = elapsedTics;
-                const uint32_t quotient = bozo::fdiv(ctx, asFloat, f[2]);
+                const uint32_t elapsedFields = bozo::fdiv(ctx, elapsedFloat, f[2]);
                 hasColumns = static_cast<int32_t>(firstColumn) < static_cast<int32_t>(firstColumnPlusColumns);
-                const uint32_t product = bozo::fmul(ctx, phaseRate, quotient5);
-                const uint32_t sum = bozo::fadd(ctx, phaseStart, product);
-                as<TerrainWave>(wave)->phase = sum;
-                f[0] = sum;
-                f[1] = product;
-                waveTime = quotient;
+                const uint32_t wavePhaseAdvance = bozo::fmul(ctx, phaseRate, phaseTime);
+                const uint32_t wavePhase = bozo::fadd(ctx, phaseStart, wavePhaseAdvance);
+                as<TerrainWave>(wave)->phase = wavePhase;
+                f[0] = wavePhase;
+                f[1] = wavePhaseAdvance;
+                waveTime = elapsedFields;
             }
             call.leave(at, fieldsBits);
             call.leave(v0, elapsedTics);
@@ -5497,19 +5497,19 @@ TMB_ROUTINE(0x1f6248, "terrainUpdateShockWave__Fi", calls, none)
                 // type: wave TerrainWave
                 centerX = as<TerrainWave>(wave)->centerX;
                 centerY = as<TerrainWave>(wave)->centerY;
-                difference3 = bozo::fsub(ctx, centerX, f[22]);
-                f[0] = difference3;
+                offsetX = bozo::fsub(ctx, centerX, f[22]);
+                f[0] = offsetX;
                 const uint32_t terraincontext2 = as<TerrainWave>(wave)->map;
                 {
-                    const uint32_t difference = bozo::fsub(ctx, centerY, rowPos);
+                    const uint32_t offsetY = bozo::fsub(ctx, centerY, rowPos);
                      // type: terraincontext2 terraincontext
                     rowStride = as<terraincontext>(terraincontext2)->rowStride;
-                    const uint32_t product2 = bozo::fmul(ctx, difference3, difference3);
+                    const uint32_t offsetXSquared = bozo::fmul(ctx, offsetX, offsetX);
                     cells = as<terraincontext>(terraincontext2)->cells;
-                    const uint32_t product3 = bozo::fmul(ctx, difference, difference);
-                    f[1] = difference;
-                    f[2] = product3;
-                    f[3] = product2;
+                    const uint32_t offsetYSquared = bozo::fmul(ctx, offsetY, offsetY);
+                    f[1] = offsetY;
+                    f[2] = offsetYSquared;
+                    f[3] = offsetXSquared;
                 }
                 call.leave(v0, rowStride);
                 call.leave(v1, terraincontext2);
@@ -5517,13 +5517,13 @@ TMB_ROUTINE(0x1f6248, "terrainUpdateShockWave__Fi", calls, none)
             }
             rowStart.setFull(bozo::mult(ctx->hi, ctx->lo, waveRow, rowStride));
             {
-                as<TerrainUpdateShockWaveFrame>(call.sp())->deltaX = difference3;
+                as<TerrainUpdateShockWaveFrame>(call.sp())->deltaX = offsetX;
                 as<TerrainUpdateShockWaveFrame>(call.sp())->deltaY = f[1];
-                sum2 = bozo::fadd(ctx, f[3], f[2]);
-                f[12] = sum2;
+                distanceSquared = bozo::fadd(ctx, f[3], f[2]);
+                f[12] = distanceSquared;
                 const uint32_t cellIndex = rowStart + column;
                 cellOffset = cellIndex << 3;
-                rawDistance = bozo::fsqrt(ctx, sum2);
+                rawDistance = bozo::fsqrt(ctx, distanceSquared);
                 call.leave(v0, cellOffset);
             }
             bozo::fcompare(ctx, bozo::ps2f::eq(rawDistance, rawDistance));
@@ -5560,14 +5560,14 @@ TMB_ROUTINE(0x1f6248, "terrainUpdateShockWave__Fi", calls, none)
             else
             {
                 {
-                    const uint32_t difference2 = bozo::fsub(ctx, radius, centerDistance);
+                    const uint32_t radiusLeft = bozo::fsub(ctx, radius, centerDistance);
                      // type: s0 TerrainWave
                     const uint32_t height3 = as<TerrainWave>(thisWave)->height;
-                    const uint32_t quotient2 = bozo::fdiv(ctx, difference2, radius);
-                    const uint32_t product4 = bozo::fmul(ctx, height3, quotient2);
-                    f[0] = quotient2;
+                    const uint32_t falloff = bozo::fdiv(ctx, radiusLeft, radius);
+                    const uint32_t cellAmplitude = bozo::fmul(ctx, height3, falloff);
+                    f[0] = falloff;
                     f[1] = height3;
-                    amplitude = product4;
+                    amplitude = cellAmplitude;
                 }
             }
             waveListBase = sym::twave;
@@ -5577,10 +5577,10 @@ TMB_ROUTINE(0x1f6248, "terrainUpdateShockWave__Fi", calls, none)
             {
                  // type: wave TerrainWave
                 const uint32_t speed = as<TerrainWave>(wave)->speed;
-                const uint32_t quotient3 = bozo::fdiv(ctx, centerDistance, speed);
-                bozo::fcompare(ctx, bozo::ps2f::le(quotient3, waveTime));
+                const uint32_t arrivalTime = bozo::fdiv(ctx, centerDistance, speed);
+                bozo::fcompare(ctx, bozo::ps2f::le(arrivalTime, waveTime));
                 label = kNextCell;
-                f[0] = quotient3;
+                f[0] = arrivalTime;
             }
             if (!bozo::fcond(ctx))
             {
@@ -5588,22 +5588,22 @@ TMB_ROUTINE(0x1f6248, "terrainUpdateShockWave__Fi", calls, none)
             }
             else
             {
-                difference4 = bozo::fsub(ctx, waveTime, f[0]);
-                f[2] = difference4;
+                timeSinceArrival = bozo::fsub(ctx, waveTime, f[0]);
+                f[2] = timeSinceArrival;
                 period2 = as<TerrainWave>(wave)->period;
                 f[1] = period2;
                 call.leave(at, kFields);
                 {
                     const uint32_t fields = kFields;
-                    const uint32_t quotient4 = bozo::fdiv(ctx, period2, fields);
-                    bozo::fcompare(ctx, bozo::ps2f::lt(difference4, quotient4));
-                    f[0] = quotient4;
+                    const uint32_t ringDuration = bozo::fdiv(ctx, period2, fields);
+                    bozo::fcompare(ctx, bozo::ps2f::lt(timeSinceArrival, ringDuration));
+                    f[0] = ringDuration;
                 }
                 call.leave(a0, 0x28);
                 if (bozo::fcond(ctx))
                 {
                     {
-                        f[1] = bozo::fdiv(ctx, difference4, f[0]);
+                        f[1] = bozo::fdiv(ctx, timeSinceArrival, f[0]);
                         const uint32_t firstColumn2 = std::bit_cast<uint32_t>(as<TerrainWave>(wave)->firstColumn);
                         firstRow2 = std::bit_cast<uint32_t>(as<TerrainWave>(wave)->firstRow);
                         columnInWave = column - firstColumn2;
@@ -5617,10 +5617,10 @@ TMB_ROUTINE(0x1f6248, "terrainUpdateShockWave__Fi", calls, none)
                         const uint32_t rowHalfOffset = rowInWave << 1;
                         phaseStart2 = as<TerrainWave>(wave)->phaseStart;
                         f[0] = phaseStart2;
-                        product5 = bozo::fmul(ctx, phaseSpeed, f[1]);
+                        cellPhaseAdvance = bozo::fmul(ctx, phaseSpeed, f[1]);
                         const uint32_t columnRowOffset = rowHalfOffset + call.reg(v1);
                         const uint32_t savedOffset = columnRowOffset + call.reg(a2);
-                        f[12] = bozo::fadd(ctx, phaseStart2, product5);
+                        f[12] = bozo::fadd(ctx, phaseStart2, cellPhaseAdvance);
                         // type: a3 TerrainWave
                         const uint32_t savedHeightBase = waveListBase + savedOffset;
                         const uint32_t savedHeights = element<&TerrainWave::savedHeights>(savedHeightBase + 0x64);
@@ -5640,11 +5640,11 @@ TMB_ROUTINE(0x1f6248, "terrainUpdateShockWave__Fi", calls, none)
         if (label == kSine)
         {
             {
-                product6 = bozo::fmul(ctx, sine, amplitude);
-                f[0] = product6;
-                asInt = bozo::ps2f::toInt(product6);
-                f[1] = asInt;
-                const uint32_t sineHeight = asInt;
+                sineScaled = bozo::fmul(ctx, sine, amplitude);
+                f[0] = sineScaled;
+                sineHeightInt = bozo::ps2f::toInt(sineScaled);
+                f[1] = sineHeightInt;
+                const uint32_t sineHeight = sineHeightInt;
                 const uint32_t height2 = baseHeight + sineHeight;
                 // type: s3 TerrainCell
                 as<TerrainCell>(terrainCell)->height = static_cast<uint16_t>(height2);
@@ -5708,9 +5708,9 @@ TMB_ROUTINE(0x1f6248, "terrainUpdateShockWave__Fi", calls, none)
     waveBytes.setFull(bozo::mult(ctx->hi, ctx->lo, waveIndex, kWave));
     waveRecord = waveBytes + waveTable;
     // type: v0 TerrainWave
-    asFloat2 = bozo::ps2f::fromInt(std::bit_cast<uint32_t>(as<TerrainWave>(waveRecord)->endTics));
-    f[0] = asFloat2;
-    bozo::fcompare(ctx, bozo::ps2f::lt(asFloat2, waveTime));
+    endTicsFloat = bozo::ps2f::fromInt(std::bit_cast<uint32_t>(as<TerrainWave>(waveRecord)->endTics));
+    f[0] = endTicsFloat;
+    bozo::fcompare(ctx, bozo::ps2f::lt(endTicsFloat, waveTime));
     if (bozo::fcond(ctx))
         as<TerrainWave>(waveRecord)->active = 0;
     finish();
@@ -5971,10 +5971,10 @@ TMB_WAITS(0x1f46e8);
 // + 0x64, t6 0x28.
 TMB_ROUTINE(0x1f5898, "terrainCreateWave__FP8_fvectoriffi", calls, none)
 {
-    uint32_t sum6;
-    uint32_t asInt5;
-    uint32_t asFloat;
-    uint32_t asFloat2;
+    uint32_t sizeTimesTwo;
+    uint32_t sizeCellsInt;
+    uint32_t leftTruncatedFloat;
+    uint32_t topTruncatedFloat;
     uint32_t terrainWave;
     uint32_t terrainWave2;
     uint32_t savedHeightAt;
@@ -6060,7 +6060,7 @@ TMB_ROUTINE(0x1f5898, "terrainCreateWave__FP8_fvectoriffi", calls, none)
         const uint32_t terrainWave5 = waveBytes + sym::twave.address;
         as<TerrainCreateWaveFrame>(call.sp())->savedF20 = f[20];
         const uint64_t out = call.reg64(a0);
-        const uint32_t result = waveBytes + (sym::twave.address + 0x10);
+        const uint32_t centerOut = waveBytes + (sym::twave.address + 0x10);
         waveSize = sizeParam;
         waveHeight = heightParam;
         const uint32_t map2Plus64 = map2 + 0x40;
@@ -6071,7 +6071,7 @@ TMB_ROUTINE(0x1f5898, "terrainCreateWave__FP8_fvectoriffi", calls, none)
         call.leave(v1, map2);
         call.leave(a0, map2Plus64);
         call.leave64(a1, out);
-        call.leave(a2, result);
+        call.leave(a2, centerOut);
         wavePtr = terrainWave5;
         waveRecord = wavePtr;
         waveType.setFull(type2);
@@ -6088,19 +6088,19 @@ placed:
              // type: map terraincontext
             const uint32_t f0Value = std::bit_cast<uint32_t>(as<terraincontext>(map)->invTransX);
             const uint32_t centerY = as<TerrainWave>(waveRecord)->centerY;
-            const uint32_t sum = bozo::fadd(ctx, centerX, f0Value);
+            const uint32_t gridCenterX = bozo::fadd(ctx, centerX, f0Value);
             const uint32_t centerZ = as<TerrainWave>(waveRecord)->centerZ;
-            as<TerrainWave>(waveRecord)->centerX = sum;
+            as<TerrainWave>(waveRecord)->centerX = gridCenterX;
             const uint32_t f0Value2 = std::bit_cast<uint32_t>(as<terraincontext>(map)->invTransY);
-            const uint32_t sum2 = bozo::fadd(ctx, centerY, f0Value2);
-            as<TerrainWave>(waveRecord)->centerY = sum2;
+            const uint32_t gridCenterY = bozo::fadd(ctx, centerY, f0Value2);
+            as<TerrainWave>(waveRecord)->centerY = gridCenterY;
             const uint32_t f0Value3 = std::bit_cast<uint32_t>(as<terraincontext>(map)->invTransZ);
-            const uint32_t sum3 = bozo::fadd(ctx, centerZ, f0Value3);
-            as<TerrainWave>(waveRecord)->centerZ = sum3;
+            const uint32_t gridCenterZ = bozo::fadd(ctx, centerZ, f0Value3);
+            as<TerrainWave>(waveRecord)->centerZ = gridCenterZ;
             f[0] = f0Value3;
-            f[1] = sum;
-            f[2] = sum2;
-            f[3] = sum3;
+            f[1] = gridCenterX;
+            f[2] = gridCenterY;
+            f[3] = gridCenterZ;
         }
         call.leave(v0, map);
         call.leave(v1, typeBelow6);
@@ -6145,18 +6145,18 @@ gridBounds:
         {
              // type: terrainWave TerrainWave
             const uint32_t centerX2 = as<TerrainWave>(terrainWave)->centerX;
-            const uint32_t difference = bozo::fsub(ctx, centerX2, waveSize);
-            const uint32_t asInt = bozo::ps2f::toInt(difference);
-            leftTruncated = asInt;
+            const uint32_t leftEdge = bozo::fsub(ctx, centerX2, waveSize);
+            const uint32_t leftEdgeInt = bozo::ps2f::toInt(leftEdge);
+            leftTruncated = leftEdgeInt;
             const uint32_t f1Value = leftTruncated;
-            asFloat = bozo::ps2f::fromInt(f1Value);
-            f[0] = difference;
-            f[1] = asFloat;
+            leftTruncatedFloat = bozo::ps2f::fromInt(f1Value);
+            f[0] = leftEdge;
+            f[1] = leftTruncatedFloat;
         }
         call.leave(v0, leftTruncated);
         call.leave(v1, terrainWave);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(asFloat, f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(leftTruncatedFloat, f[0]));
     if (bozo::fcond(ctx))
     {
         call.leave(v0, leftTruncated + 1);
@@ -6172,22 +6172,22 @@ gridBounds:
              // type: terrainWave2 TerrainWave
             const uint32_t centerY2 = as<TerrainWave>(terrainWave2)->centerY;
             const uint32_t centerX3 = as<TerrainWave>(terrainWave2)->centerX;
-            const uint32_t difference2 = bozo::fsub(ctx, centerY2, waveSize);
-            const uint32_t sum4 = bozo::fadd(ctx, centerX3, waveSize);
-            const uint32_t asInt2 = bozo::ps2f::toInt(difference2);
-            topTruncated = asInt2;
-            const uint32_t asInt3 = bozo::ps2f::toInt(sum4);
-            as<TerrainWave>(terrainWave2)->right = std::bit_cast<int32_t>(static_cast<uint32_t>(asInt3));
+            const uint32_t topEdge = bozo::fsub(ctx, centerY2, waveSize);
+            const uint32_t rightEdge = bozo::fadd(ctx, centerX3, waveSize);
+            const uint32_t topEdgeInt = bozo::ps2f::toInt(topEdge);
+            topTruncated = topEdgeInt;
+            const uint32_t rightEdgeInt = bozo::ps2f::toInt(rightEdge);
+            as<TerrainWave>(terrainWave2)->right = std::bit_cast<int32_t>(static_cast<uint32_t>(rightEdgeInt));
             const uint32_t f1Value2 = topTruncated;
-            asFloat2 = bozo::ps2f::fromInt(f1Value2);
-            f[0] = sum4;
-            f[1] = asFloat2;
-            f[2] = difference2;
+            topTruncatedFloat = bozo::ps2f::fromInt(f1Value2);
+            f[0] = rightEdge;
+            f[1] = topTruncatedFloat;
+            f[2] = topEdge;
         }
         call.leave(v0, topTruncated);
         call.leave(v1, terrainWave2);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(asFloat2, f[2]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(topTruncatedFloat, f[2]));
     if (bozo::fcond(ctx))
     {
         call.leave(v0, topTruncated + 1);
@@ -6195,24 +6195,24 @@ gridBounds:
     // type: v1 TerrainWave
     as<TerrainWave>(terrainWave2)->top = std::bit_cast<int32_t>(static_cast<uint32_t>(call.reg(v0)));
     call.leave(v0, 0x3b0);
-    sum6 = bozo::fadd(ctx, waveSize, waveSize);
-    waveDiameter = sum6;
+    sizeTimesTwo = bozo::fadd(ctx, waveSize, waveSize);
+    waveDiameter = sizeTimesTwo;
     waveByteOffset.setFull(bozo::mult(ctx->hi, ctx->lo, waveIndex, 0x3b0u));
     {
         const uint32_t twaveBase = dataHigh - 0x1770;
-        asInt5 = bozo::ps2f::toInt(sum6);
-        const uint32_t sizeCells = asInt5;
+        sizeCellsInt = bozo::ps2f::toInt(sizeTimesTwo);
+        const uint32_t sizeCells = sizeCellsInt;
         const uint32_t terrainWave3 = waveByteOffset + twaveBase;
         {
              // type: terrainWave3 TerrainWave
             const uint32_t centerY3 = as<TerrainWave>(terrainWave3)->centerY;
             as<TerrainWave>(terrainWave3)->rows = std::bit_cast<int32_t>(static_cast<uint32_t>(sizeCells));
-            const uint32_t sum5 = bozo::fadd(ctx, centerY3, waveSize);
+            const uint32_t bottomEdge = bozo::fadd(ctx, centerY3, waveSize);
             as<TerrainWave>(terrainWave3)->columns = std::bit_cast<int32_t>(static_cast<uint32_t>(sizeCells));
-            const uint32_t asInt4 = bozo::ps2f::toInt(sum5);
-            as<TerrainWave>(terrainWave3)->bottom = std::bit_cast<int32_t>(static_cast<uint32_t>(asInt4));
-            f[0] = sum5;
-            f[1] = asInt4;
+            const uint32_t bottomEdgeInt = bozo::ps2f::toInt(bottomEdge);
+            as<TerrainWave>(terrainWave3)->bottom = std::bit_cast<int32_t>(static_cast<uint32_t>(bottomEdgeInt));
+            f[0] = bottomEdge;
+            f[1] = bottomEdgeInt;
         }
         call.leave(v0, sizeCells);
         wavePtr = terrainWave3;
@@ -6248,9 +6248,9 @@ timed:
         goto restore;
     copyRow = 0;
     {
-        const uint32_t asFloat3 = bozo::ps2f::fromInt(0u);
-        bozo::fcompare(ctx, bozo::ps2f::lt(asFloat3, waveDiameter));
-        f[0] = asFloat3;
+        const uint32_t firstRowPos = bozo::ps2f::fromInt(0u);
+        bozo::fcompare(ctx, bozo::ps2f::lt(firstRowPos, waveDiameter));
+        f[0] = firstRowPos;
     }
     call.leave(v0, 0x3b0);
     if (!bozo::fcond(ctx))
@@ -6320,9 +6320,9 @@ row:
     }
     {
         const uint32_t f0Value5 = copyRow;
-        const uint32_t asFloat4 = bozo::ps2f::fromInt(f0Value5);
-        bozo::fcompare(ctx, bozo::ps2f::lt(asFloat4, f[1]));
-        f[0] = asFloat4;
+        const uint32_t copyRowPos = bozo::ps2f::fromInt(f0Value5);
+        bozo::fcompare(ctx, bozo::ps2f::lt(copyRowPos, f[1]));
+        f[0] = copyRowPos;
     }
     call.leave(v0, 0x3b0);
     if (bozo::fcond(ctx))
@@ -6370,14 +6370,14 @@ TMB_RESUMES(0x1f5898, 0x1f5904u, 0x1f596cu, 0x1f5980u, 0x1f5994u, 0x1f5a64u, 0x1
 // fp - 0x5c70), s4 gridPos, s2 the context, s1 / s0 the cell column / row, f20 gridPos.x.
 TMB_ROUTINE(0x1f0550, "terrainGetMaterial__FP8_fvectorT0P10_bspresultP14ColorUnionType", calls, none)
 {
-    uint32_t product2;
-    uint32_t asInt2;
+    uint32_t coarseRowPos;
+    uint32_t coarseRowInt;
     uint32_t minX;
     uint32_t maxX;
     uint32_t minY2;
     uint32_t maxY4;
-    uint32_t asInt3;
-    uint32_t asInt4;
+    uint32_t gridRowInt;
+    uint32_t gridColumnInt;
     uint32_t xOffs;
     uint32_t yOffs;
     uint32_t rayStartZ;
@@ -6386,9 +6386,9 @@ TMB_ROUTINE(0x1f0550, "terrainGetMaterial__FP8_fvectorT0P10_bspresultP14ColorUni
     uint32_t rayStartY;
     uint32_t rayEndX;
     uint32_t rayEndY;
-    uint32_t asFloat;
-    uint32_t asFloat2;
-    uint32_t asInt;
+    uint32_t columnFloor;
+    uint32_t rowFloor;
+    uint32_t coarseColumnInt;
     uint32_t gridPos2;
     uint32_t maxY3;
     uint32_t noTerrain;
@@ -6479,25 +6479,25 @@ TMB_ROUTINE(0x1f0550, "terrainGetMaterial__FP8_fvectorT0P10_bspresultP14ColorUni
              // limits;
              // limits;
             const uint32_t maxY = as<Limits>(sym::limits.address - 0x8)->nodes[0].maxY;
-            const uint32_t difference = bozo::fsub(ctx, f1Value, f2Value);
+            const uint32_t offsetFromMinX = bozo::fsub(ctx, f1Value, f2Value);
             const uint32_t maxY2 = as<Limits>(fvector - 0x8)->nodes[0].maxY;
             const uint32_t minY = element<&GameData::limits>(sym::limits.address).nodes[0].minY;
             maxY3 = element<&GameData::limits>(sym::limits.address).nodes[0].maxY;
-            const uint32_t product = bozo::fmul(ctx, difference, maxY);
-            const uint32_t difference2 = bozo::fsub(ctx, maxY2, minY);
-            asInt = bozo::ps2f::toInt(product);
-            f[0] = difference2;
-            f[2] = asInt;
+            const uint32_t coarseColumnPos = bozo::fmul(ctx, offsetFromMinX, maxY);
+            const uint32_t offsetFromMinY = bozo::fsub(ctx, maxY2, minY);
+            coarseColumnInt = bozo::ps2f::toInt(coarseColumnPos);
+            f[0] = offsetFromMinY;
+            f[2] = coarseColumnInt;
             f[3] = maxY3;
             f[4] = maxY;
         }
-        const uint32_t mapColumn = asInt;
-        product2 = bozo::fmul(ctx, f[0], maxY3);
-        f[0] = product2;
+        const uint32_t mapColumn = coarseColumnInt;
+        coarseRowPos = bozo::fmul(ctx, f[0], maxY3);
+        f[0] = coarseRowPos;
         mapColumnBelow16 = wide(mapColumn) < 0x10ull;
-        asInt2 = bozo::ps2f::toInt(product2);
-        f[1] = asInt2;
-        const uint32_t mapRow = asInt2;
+        coarseRowInt = bozo::ps2f::toInt(coarseRowPos);
+        f[1] = coarseRowInt;
+        const uint32_t mapRow = coarseRowInt;
         call.leave(a0, sym::limits.address);
         coarseRow = mapRow;
         coarseColumn = mapColumn;
@@ -6584,14 +6584,14 @@ map:
         const uint32_t terraincontext2 = as<TerrainNodeLimits>(nodeLimits)->context;
         // type: terraincontext2 terraincontext
         const uint64_t out = rayStart.full();
-        const uint64_t result = gridPosAt.full();
+        const uint64_t gridPosOut = gridPosAt.full();
         const uint32_t rowStride = as<terraincontext>(terraincontext2)->rowStride;
         const uint32_t terraincontext2Plus64 = terraincontext2 + 0x40;
         sdata->collisionContext = terraincontext2;
         sdata->dy = wide(rowStride);
         call.leave(v0, terraincontext2);
         call.leave(v1, rowStride);
-        if (call.callGuest(8, kMulVec, kTurned, {argIn(a0, terraincontext2Plus64), argIn64(a1, out), argIn64(a2, result)})) return;
+        if (call.callGuest(8, kMulVec, kTurned, {argIn(a0, terraincontext2Plus64), argIn64(a1, out), argIn64(a2, gridPosOut)})) return;
     }
 turned:
     collisionContext2 = sdata->collisionContext;
@@ -6601,21 +6601,21 @@ turned:
         const uint32_t f0Value = call.read<uint32_t>(dataHigh - 0x5c70);
         const uint32_t f1Value2 = std::bit_cast<uint32_t>(as<terraincontext>(collisionContext)->invTransX);
         const uint32_t gridPos = element<&GameData::gridPos>(gridPosAddr + 0x4);
-        const uint32_t sum = bozo::fadd(ctx, f0Value, f1Value2);
-        call.write<uint32_t>(dataHigh - 0x5c70, sum);
-        bozo::fcompare(ctx, bozo::ps2f::lt(sum, 0u));
+        const uint32_t turnedX = bozo::fadd(ctx, f0Value, f1Value2);
+        call.write<uint32_t>(dataHigh - 0x5c70, turnedX);
+        bozo::fcompare(ctx, bozo::ps2f::lt(turnedX, 0u));
         const uint32_t f0Value2 = std::bit_cast<uint32_t>(as<terraincontext>(collisionContext)->invTransY);
-        const uint32_t sum2 = bozo::fadd(ctx, gridPos, f0Value2);
-        element<&GameData::gridPos>(gridPosAddr + 0x4) = sum2;
+        const uint32_t turnedY = bozo::fadd(ctx, gridPos, f0Value2);
+        element<&GameData::gridPos>(gridPosAddr + 0x4) = turnedY;
         const uint32_t f0Value3 = std::bit_cast<uint32_t>(as<FVector>(fvector)->z);
         const uint32_t f1Value3 = std::bit_cast<uint32_t>(as<terraincontext>(collisionContext)->transZ);
-        const uint32_t difference3 = bozo::fsub(ctx, f0Value3, f1Value3);
-        element<&GameData::gridPos>(gridPosAddr + 0x8) = difference3;
-        f[0] = difference3;
+        const uint32_t turnedZ = bozo::fsub(ctx, f0Value3, f1Value3);
+        element<&GameData::gridPos>(gridPosAddr + 0x8) = turnedZ;
+        f[0] = turnedZ;
         f[1] = f1Value3;
-        f[2] = sum2;
+        f[2] = turnedY;
         f[3] = 0u;
-        gridX = sum;
+        gridX = turnedX;
     }
     if (bozo::fcond(ctx))
         goto outsideMap;
@@ -6652,12 +6652,12 @@ turned:
         mapIndex = mapNumber;
         goto nextMap;
     }
-    asInt3 = bozo::ps2f::toInt(f[2]);
-    gridRow = asInt3;
+    gridRowInt = bozo::ps2f::toInt(f[2]);
+    gridRow = gridRowInt;
     call.leave64(a1, sdata->dy);
-    asInt4 = bozo::ps2f::toInt(gridX);
-    f[0] = asInt4;
-    gridColumn = asInt4;
+    gridColumnInt = bozo::ps2f::toInt(gridX);
+    f[0] = gridColumnInt;
+    gridColumn = gridColumnInt;
     column = gridColumn;
     if (call.callGuest(8, kMuldi3, kCellOffset, {argIn64(a0, gridRow.full())})) return;
 cellOffset:
@@ -6666,19 +6666,19 @@ cellOffset:
         const uint64_t rowStart = static_cast<uint64_t>(static_cast<int64_t>(rowProductHigh) >> 32);
         {
             const uint32_t f1Value4 = column;
-            asFloat = bozo::ps2f::fromInt(f1Value4);
+            columnFloor = bozo::ps2f::fromInt(f1Value4);
             const uint32_t f2Value2 = gridRow;
-            asFloat2 = bozo::ps2f::fromInt(f2Value2);
+            rowFloor = bozo::ps2f::fromInt(f2Value2);
             gridPos2 = element<&GameData::gridPos>(gridPosAddr + 0x4);
-            f[2] = asFloat2;
+            f[2] = rowFloor;
         }
         const uint32_t cells = as<terraincontext>(collisionContext)->cells;
         const uint32_t cellIndex = static_cast<uint32_t>(rowStart) + column;
         const uint32_t cellByteOffset = cellIndex << 3;
-        xOffs = bozo::fsub(ctx, gridX, asFloat);
+        xOffs = bozo::fsub(ctx, gridX, columnFloor);
         f[1] = xOffs;
         terrainCell = cells + cellByteOffset;
-        yOffs = bozo::fsub(ctx, gridPos2, asFloat2);
+        yOffs = bozo::fsub(ctx, gridPos2, rowFloor);
         f[0] = yOffs;
         // type: terrainCell TerrainCell
         const uint32_t cellKind = call.read<uint16_t>((terrainCell + 6));
@@ -6914,27 +6914,27 @@ delta:
     {
         f7Value = std::bit_cast<uint32_t>(as<FVector>(fvector)->x);
         zero2 = 0;
-        const uint32_t difference = bozo::fsub(ctx, f7Value, f[4]);
+        const uint32_t startFromLoX = bozo::fsub(ctx, f7Value, f[4]);
         const uint32_t deltaX = as<TerrainClipLineToBoxFrame>(call.sp())->deltaX;
         const uint32_t deltaY = as<TerrainClipLineToBoxFrame>(call.sp())->deltaY;
         const uint32_t f8Value = std::bit_cast<uint32_t>(as<FVector>(endBSaved)->x);
         const uint32_t deltaZ = as<TerrainClipLineToBoxFrame>(call.sp())->deltaZ;
-        bozo::fcompare(ctx, bozo::ps2f::lt(zero2, difference));
-        const uint32_t quotient = bozo::fdiv(ctx, deltaX, deltaY);
-        const uint32_t quotient2 = bozo::fdiv(ctx, deltaY, deltaX);
-        const uint32_t quotient3 = bozo::fdiv(ctx, deltaZ, deltaX);
-        const uint32_t difference2 = bozo::fsub(ctx, f8Value, f[4]);
+        bozo::fcompare(ctx, bozo::ps2f::lt(zero2, startFromLoX));
+        const uint32_t dxOverDy = bozo::fdiv(ctx, deltaX, deltaY);
+        const uint32_t dyOverDx = bozo::fdiv(ctx, deltaY, deltaX);
+        const uint32_t dzOverDx = bozo::fdiv(ctx, deltaZ, deltaX);
+        const uint32_t endFromLoX = bozo::fsub(ctx, f8Value, f[4]);
         f[0] = deltaX;
-        f[1] = difference2;
-        slopeZX = quotient3;
-        f[3] = difference;
+        f[1] = endFromLoX;
+        slopeZX = dzOverDx;
+        f[3] = startFromLoX;
         f[5] = zero2;
         f[6] = f7Value;
         f[7] = f7Value;
         f[8] = f8Value;
         f[9] = f8Value;
-        slopeYX = quotient2;
-        slopeXY = quotient;
+        slopeYX = dyOverDx;
+        slopeXY = dxOverDy;
     }
     if (bozo::fcond(ctx))
     {
@@ -6962,13 +6962,13 @@ loXCross:
     {
         const uint32_t f5Value = std::bit_cast<uint32_t>(as<FVector>(fvector)->y);
         const uint32_t f1Value = std::bit_cast<uint32_t>(as<FVector>(fVector)->y);
-        const uint32_t product = bozo::fmul(ctx, slopeYX, f[6]);
-        const uint32_t sum = bozo::fadd(ctx, f5Value, product);
-        bozo::fcompare(ctx, bozo::ps2f::lt(f1Value, sum));
+        const uint32_t loXRise = bozo::fmul(ctx, slopeYX, f[6]);
+        const uint32_t loXCrossY = bozo::fadd(ctx, f5Value, loXRise);
+        bozo::fcompare(ctx, bozo::ps2f::lt(f1Value, loXCrossY));
         const uint32_t f4Value = std::bit_cast<uint32_t>(as<FVector>(maxSaved)->y);
-        f[0] = product;
+        f[0] = loXRise;
         f[1] = f1Value;
-        f[3] = sum;
+        f[3] = loXCrossY;
         f[4] = f4Value;
         f[5] = f5Value;
     }
@@ -6985,17 +6985,17 @@ loXCross:
     if (bozo::fcond(ctx))
     {
         {
-            const uint32_t product2 = bozo::fmul(ctx, slopeZX, f[6]);
+            const uint32_t loXStartZRise = bozo::fmul(ctx, slopeZX, f[6]);
             const uint32_t f1Value2 = std::bit_cast<uint32_t>(as<FVector>(fvector)->z);
             const uint32_t f5Value2 = f[3];
-            const uint32_t sum2 = bozo::fadd(ctx, f1Value2, product2);
-            as<FVector>(fvector)->z = std::bit_cast<float>(static_cast<uint32_t>(sum2));
+            const uint32_t loXStartZ = bozo::fadd(ctx, f1Value2, loXStartZRise);
+            as<FVector>(fvector)->z = std::bit_cast<float>(static_cast<uint32_t>(loXStartZ));
             const uint32_t f0Value = std::bit_cast<uint32_t>(as<FVector>(fVector)->x);
             as<FVector>(fvector)->y = std::bit_cast<float>(static_cast<uint32_t>(f[3]));
             as<FVector>(fvector)->x = std::bit_cast<float>(static_cast<uint32_t>(f0Value));
             const uint32_t f8Value2 = std::bit_cast<uint32_t>(as<FVector>(endBSaved)->x);
             f[0] = f0Value;
-            f[1] = sum2;
+            f[1] = loXStartZ;
             f[5] = f5Value2;
             f[7] = f0Value;
             f[8] = f8Value2;
@@ -7004,17 +7004,17 @@ loXCross:
     else
     {
         {
-            const uint32_t product3 = bozo::fmul(ctx, slopeZX, f[6]);
+            const uint32_t loXEndZRise = bozo::fmul(ctx, slopeZX, f[6]);
             const uint32_t f1Value3 = std::bit_cast<uint32_t>(as<FVector>(fvector)->z);
-            const uint32_t sum3 = bozo::fadd(ctx, f1Value3, product3);
-            as<FVector>(endBSaved)->z = std::bit_cast<float>(static_cast<uint32_t>(sum3));
+            const uint32_t loXEndZ = bozo::fadd(ctx, f1Value3, loXEndZRise);
+            as<FVector>(endBSaved)->z = std::bit_cast<float>(static_cast<uint32_t>(loXEndZ));
             const uint32_t f0Value2 = std::bit_cast<uint32_t>(as<FVector>(fVector)->x);
             as<FVector>(endBSaved)->y = std::bit_cast<float>(static_cast<uint32_t>(f[3]));
             as<FVector>(endBSaved)->x = std::bit_cast<float>(static_cast<uint32_t>(f0Value2));
             const uint32_t f7Value2 = std::bit_cast<uint32_t>(as<FVector>(fvector)->x);
             const uint32_t f5Value3 = std::bit_cast<uint32_t>(as<FVector>(fvector)->y);
             f[0] = f0Value2;
-            f[1] = sum3;
+            f[1] = loXEndZ;
             f[5] = f5Value3;
             f[7] = f7Value2;
             f[8] = f0Value2;
@@ -7027,11 +7027,11 @@ hiXReadHiX:
 hiX:
     {
         zero3 = 0;
-        const uint32_t difference3 = bozo::fsub(ctx, f[7], f[0]);
-        bozo::fcompare(ctx, bozo::ps2f::lt(zero3, difference3));
-        const uint32_t difference4 = bozo::fsub(ctx, f[8], f[0]);
-        f[1] = difference4;
-        f[3] = difference3;
+        const uint32_t startFromHiX = bozo::fsub(ctx, f[7], f[0]);
+        bozo::fcompare(ctx, bozo::ps2f::lt(zero3, startFromHiX));
+        const uint32_t endFromHiX = bozo::fsub(ctx, f[8], f[0]);
+        f[1] = endFromHiX;
+        f[3] = startFromHiX;
         f[6] = zero3;
     }
     if (bozo::fcond(ctx))
@@ -7059,12 +7059,12 @@ hiX:
 hiXCross:
     {
         const uint32_t f1Value4 = std::bit_cast<uint32_t>(as<FVector>(fVector)->y);
-        const uint32_t product4 = bozo::fmul(ctx, slopeYX, f[6]);
-        const uint32_t sum4 = bozo::fadd(ctx, f[5], product4);
-        bozo::fcompare(ctx, bozo::ps2f::lt(f1Value4, sum4));
-        f[0] = product4;
+        const uint32_t hiXRise = bozo::fmul(ctx, slopeYX, f[6]);
+        const uint32_t hiXCrossY = bozo::fadd(ctx, f[5], hiXRise);
+        bozo::fcompare(ctx, bozo::ps2f::lt(f1Value4, hiXCrossY));
+        f[0] = hiXRise;
         f[1] = f1Value4;
-        f[3] = sum4;
+        f[3] = hiXCrossY;
     }
     if (!bozo::fcond(ctx))
     {
@@ -7083,32 +7083,32 @@ hiXCross:
         if (bozo::fcond(ctx))
         {
             {
-                const uint32_t product5 = bozo::fmul(ctx, slopeZX, f[6]);
+                const uint32_t hiXStartZRise = bozo::fmul(ctx, slopeZX, f[6]);
                 const uint32_t f1Value5 = std::bit_cast<uint32_t>(as<FVector>(fvector)->z);
                 const uint32_t f5Value4 = f[3];
-                const uint32_t sum5 = bozo::fadd(ctx, f1Value5, product5);
-                as<FVector>(fvector)->z = std::bit_cast<float>(static_cast<uint32_t>(sum5));
+                const uint32_t hiXStartZ = bozo::fadd(ctx, f1Value5, hiXStartZRise);
+                as<FVector>(fvector)->z = std::bit_cast<float>(static_cast<uint32_t>(hiXStartZ));
                 const uint32_t f0Value3 = std::bit_cast<uint32_t>(as<FVector>(maxSaved)->x);
                 as<FVector>(fvector)->y = std::bit_cast<float>(static_cast<uint32_t>(f[3]));
                 as<FVector>(fvector)->x = std::bit_cast<float>(static_cast<uint32_t>(f0Value3));
                 f[0] = f0Value3;
-                f[1] = sum5;
+                f[1] = hiXStartZ;
                 f[5] = f5Value4;
             }
         }
         else
         {
             {
-                const uint32_t product6 = bozo::fmul(ctx, slopeZX, f[6]);
+                const uint32_t hiXEndZRise = bozo::fmul(ctx, slopeZX, f[6]);
                 const uint32_t f1Value6 = std::bit_cast<uint32_t>(as<FVector>(fvector)->z);
-                const uint32_t sum6 = bozo::fadd(ctx, f1Value6, product6);
-                as<FVector>(endBSaved)->z = std::bit_cast<float>(static_cast<uint32_t>(sum6));
+                const uint32_t hiXEndZ = bozo::fadd(ctx, f1Value6, hiXEndZRise);
+                as<FVector>(endBSaved)->z = std::bit_cast<float>(static_cast<uint32_t>(hiXEndZ));
                 const uint32_t f0Value4 = std::bit_cast<uint32_t>(as<FVector>(maxSaved)->x);
                 as<FVector>(endBSaved)->y = std::bit_cast<float>(static_cast<uint32_t>(f[3]));
                 as<FVector>(endBSaved)->x = std::bit_cast<float>(static_cast<uint32_t>(f0Value4));
                 const uint32_t f5Value5 = std::bit_cast<uint32_t>(as<FVector>(fvector)->y);
                 f[0] = f0Value4;
-                f[1] = sum6;
+                f[1] = hiXEndZ;
                 f[5] = f5Value5;
             }
         }
@@ -7120,9 +7120,9 @@ hiY:
         const uint32_t f6Value = std::bit_cast<uint32_t>(as<FVector>(endBSaved)->y);
         zero4 = 0;
         bozo::fcompare(ctx, bozo::ps2f::lt(zero4, f[3]));
-        const uint32_t difference5 = bozo::fsub(ctx, f6Value, f[4]);
+        const uint32_t endFromHiY = bozo::fsub(ctx, f6Value, f[4]);
         f[0] = zero4;
-        f[1] = difference5;
+        f[1] = endFromHiY;
         f[6] = f6Value;
         f[7] = f6Value;
     }
@@ -7152,12 +7152,12 @@ hiYCross:
     {
         const uint32_t f1Value7 = std::bit_cast<uint32_t>(as<FVector>(fVector)->x);
         const uint32_t f4Value2 = std::bit_cast<uint32_t>(as<FVector>(fvector)->x);
-        const uint32_t product7 = bozo::fmul(ctx, slopeXY, f[0]);
-        const uint32_t sum7 = bozo::fadd(ctx, f4Value2, product7);
-        bozo::fcompare(ctx, bozo::ps2f::lt(f1Value7, sum7));
-        f[0] = product7;
+        const uint32_t hiYRun = bozo::fmul(ctx, slopeXY, f[0]);
+        const uint32_t hiYCrossX = bozo::fadd(ctx, f4Value2, hiYRun);
+        bozo::fcompare(ctx, bozo::ps2f::lt(f1Value7, hiYCrossX));
+        f[0] = hiYRun;
         f[1] = f1Value7;
-        f[3] = sum7;
+        f[3] = hiYCrossX;
         f[4] = f4Value2;
     }
     if (!bozo::fcond(ctx))
@@ -7178,17 +7178,17 @@ hiYCross:
         if (bozo::fcond(ctx))
         {
             {
-                const uint32_t difference6 = bozo::fsub(ctx, f[3], f[4]);
+                const uint32_t hiYStartDx = bozo::fsub(ctx, f[3], f[4]);
                 const uint32_t f1Value8 = std::bit_cast<uint32_t>(as<FVector>(fvector)->z);
                 as<FVector>(fvector)->x = std::bit_cast<float>(static_cast<uint32_t>(f[3]));
-                const uint32_t product8 = bozo::fmul(ctx, slopeZX, difference6);
-                const uint32_t sum8 = bozo::fadd(ctx, f1Value8, product8);
-                as<FVector>(fvector)->z = std::bit_cast<float>(static_cast<uint32_t>(sum8));
+                const uint32_t hiYStartZRise = bozo::fmul(ctx, slopeZX, hiYStartDx);
+                const uint32_t hiYStartZ = bozo::fadd(ctx, f1Value8, hiYStartZRise);
+                as<FVector>(fvector)->z = std::bit_cast<float>(static_cast<uint32_t>(hiYStartZ));
                 const uint32_t f0Value5 = std::bit_cast<uint32_t>(as<FVector>(maxSaved)->y);
                 as<FVector>(fvector)->y = std::bit_cast<float>(static_cast<uint32_t>(f0Value5));
                 const uint32_t f6Value2 = std::bit_cast<uint32_t>(as<FVector>(endBSaved)->y);
                 f[0] = f0Value5;
-                f[1] = sum8;
+                f[1] = hiYStartZ;
                 f[5] = f0Value5;
                 f[6] = f6Value2;
             }
@@ -7196,17 +7196,17 @@ hiYCross:
         else
         {
             {
-                const uint32_t difference7 = bozo::fsub(ctx, f[3], f[4]);
+                const uint32_t hiYEndDx = bozo::fsub(ctx, f[3], f[4]);
                 const uint32_t f1Value9 = std::bit_cast<uint32_t>(as<FVector>(fvector)->z);
                 as<FVector>(endBSaved)->x = std::bit_cast<float>(static_cast<uint32_t>(f[3]));
-                const uint32_t product9 = bozo::fmul(ctx, slopeZX, difference7);
-                const uint32_t sum9 = bozo::fadd(ctx, f1Value9, product9);
-                as<FVector>(endBSaved)->z = std::bit_cast<float>(static_cast<uint32_t>(sum9));
+                const uint32_t hiYEndZRise = bozo::fmul(ctx, slopeZX, hiYEndDx);
+                const uint32_t hiYEndZ = bozo::fadd(ctx, f1Value9, hiYEndZRise);
+                as<FVector>(endBSaved)->z = std::bit_cast<float>(static_cast<uint32_t>(hiYEndZ));
                 const uint32_t f0Value6 = std::bit_cast<uint32_t>(as<FVector>(maxSaved)->y);
                 as<FVector>(endBSaved)->y = std::bit_cast<float>(static_cast<uint32_t>(f0Value6));
                 const uint32_t f5Value6 = std::bit_cast<uint32_t>(as<FVector>(fvector)->y);
                 f[0] = f0Value6;
-                f[1] = sum9;
+                f[1] = hiYEndZ;
                 f[5] = f5Value6;
                 f[6] = f0Value6;
             }
@@ -7216,11 +7216,11 @@ hiYCross:
 loY:
     {
         zero5 = 0;
-        const uint32_t difference8 = bozo::fsub(ctx, f[5], f[0]);
-        bozo::fcompare(ctx, bozo::ps2f::lt(zero5, difference8));
-        const uint32_t difference9 = bozo::fsub(ctx, f[6], f[0]);
-        f[1] = difference9;
-        f[3] = difference8;
+        const uint32_t startFromLoY = bozo::fsub(ctx, f[5], f[0]);
+        bozo::fcompare(ctx, bozo::ps2f::lt(zero5, startFromLoY));
+        const uint32_t endFromLoY = bozo::fsub(ctx, f[6], f[0]);
+        f[1] = endFromLoY;
+        f[3] = startFromLoY;
         f[4] = zero5;
     }
     if (bozo::fcond(ctx))
@@ -7250,12 +7250,12 @@ loYCross:
         const uint32_t f4Value3 = std::bit_cast<uint32_t>(as<FVector>(fvector)->x);
          // type: s3 FVector
         const uint32_t f1Value10 = std::bit_cast<uint32_t>(as<FVector>(fVector)->x);
-        const uint32_t product10 = bozo::fmul(ctx, slopeXY, f[0]);
-        const uint32_t sum10 = bozo::fadd(ctx, f4Value3, product10);
-        bozo::fcompare(ctx, bozo::ps2f::lt(f1Value10, sum10));
-        f[0] = product10;
+        const uint32_t loYRun = bozo::fmul(ctx, slopeXY, f[0]);
+        const uint32_t loYCrossX = bozo::fadd(ctx, f4Value3, loYRun);
+        bozo::fcompare(ctx, bozo::ps2f::lt(f1Value10, loYCrossX));
+        f[0] = loYRun;
         f[1] = f1Value10;
-        f[3] = sum10;
+        f[3] = loYCrossX;
         f[4] = f4Value3;
     }
     call.leave64(ra, as<TerrainClipLineToBoxFrame>(call.sp())->savedRa);
@@ -7275,32 +7275,32 @@ loYCross:
     if (bozo::fcond(ctx))
     {
         {
-            const uint32_t difference10 = bozo::fsub(ctx, f[3], f[4]);
+            const uint32_t loYStartDx = bozo::fsub(ctx, f[3], f[4]);
             const uint32_t f1Value11 = std::bit_cast<uint32_t>(as<FVector>(fvector)->z);
             as<FVector>(fvector)->x = std::bit_cast<float>(static_cast<uint32_t>(f[3]));
-            const uint32_t product11 = bozo::fmul(ctx, slopeZX, difference10);
-            const uint32_t sum11 = bozo::fadd(ctx, f1Value11, product11);
-            as<FVector>(fvector)->z = std::bit_cast<float>(static_cast<uint32_t>(sum11));
+            const uint32_t loYStartZRise = bozo::fmul(ctx, slopeZX, loYStartDx);
+            const uint32_t loYStartZ = bozo::fadd(ctx, f1Value11, loYStartZRise);
+            as<FVector>(fvector)->z = std::bit_cast<float>(static_cast<uint32_t>(loYStartZ));
              // type: s3 FVector
             const uint32_t f0Value7 = std::bit_cast<uint32_t>(as<FVector>(fVector)->y);
             as<FVector>(fvector)->y = std::bit_cast<float>(static_cast<uint32_t>(f0Value7));
             f[0] = f0Value7;
-            f[1] = sum11;
+            f[1] = loYStartZ;
         }
         goto restoreS3;
     }
     {
-        const uint32_t difference11 = bozo::fsub(ctx, f[3], f[4]);
+        const uint32_t loYEndDx = bozo::fsub(ctx, f[3], f[4]);
         const uint32_t f1Value12 = std::bit_cast<uint32_t>(as<FVector>(fvector)->z);
         as<FVector>(endBSaved)->x = std::bit_cast<float>(static_cast<uint32_t>(f[3]));
-        const uint32_t product12 = bozo::fmul(ctx, slopeZX, difference11);
-        const uint32_t sum12 = bozo::fadd(ctx, f1Value12, product12);
-        as<FVector>(endBSaved)->z = std::bit_cast<float>(static_cast<uint32_t>(sum12));
+        const uint32_t loYEndZRise = bozo::fmul(ctx, slopeZX, loYEndDx);
+        const uint32_t loYEndZ = bozo::fadd(ctx, f1Value12, loYEndZRise);
+        as<FVector>(endBSaved)->z = std::bit_cast<float>(static_cast<uint32_t>(loYEndZ));
          // type: s3 FVector
         const uint32_t f0Value8 = std::bit_cast<uint32_t>(as<FVector>(fVector)->y);
         as<FVector>(endBSaved)->y = std::bit_cast<float>(static_cast<uint32_t>(f0Value8));
         f[0] = f0Value8;
-        f[1] = sum12;
+        f[1] = loYEndZ;
     }
 restoreRa:
     call.leave64(ra, as<TerrainClipLineToBoxFrame>(call.sp())->savedRa);
@@ -7337,19 +7337,19 @@ TMB_ROUTINE(0x1efe10, "terrainGetQuickHAT2__FP8_fvector", calls, none)
     uint32_t maxX;
     uint32_t minY;
     uint32_t maxY;
-    uint32_t asInt;
-    uint32_t asInt2;
+    uint32_t gridRowInt;
+    uint32_t gridColumnInt;
     uint32_t c10000;
     uint32_t rayEndX;
-    uint32_t asFloat9;
-    uint32_t asFloat10;
-    uint32_t difference8;
-    uint32_t difference9;
+    uint32_t cornerRiseXFloat;
+    uint32_t cornerHeightFloat;
+    uint32_t oneMinusXOffs;
+    uint32_t oneMinusYOffs;
     uint32_t normDZx;
-    uint32_t product5;
-    uint32_t asFloat11;
-    uint32_t asFloat;
-    uint32_t asFloat2;
+    uint32_t scaledHeight;
+    uint32_t nearRiseXFloat;
+    uint32_t columnFloor;
+    uint32_t rowFloor;
     uint32_t gridPos2;
     uint32_t noTerrain;
     uint32_t numParsedNodes;
@@ -7473,7 +7473,7 @@ node:
     {
         const uint32_t terraincontext2 = as<TerrainNodeLimits>(nodeLimits)->context;
         // type: terraincontext2 terraincontext
-        const uint32_t result = bspResult - 0x5c70;
+        const uint32_t gridPosOut = bspResult - 0x5c70;
         const uint64_t out = position.full();
         const uint32_t rowStride = as<terraincontext>(terraincontext2)->rowStride;
         const uint32_t terraincontext2Plus64 = terraincontext2 + 0x40;
@@ -7483,8 +7483,8 @@ node:
         call.leave(v1, rowStride);
         call.leave(a0, terraincontext2Plus64);
         call.leave64(a1, out);
-        call.leave(a2, result);
-        gridPosPtr = result;
+        call.leave(a2, gridPosOut);
+        gridPosPtr = gridPosOut;
         gridPosAddr = gridPosPtr;
     }
     if (call.callGuest(8, kMulVec, kTurned)) return;
@@ -7497,20 +7497,20 @@ turned:
         const uint32_t f1Value = call.read<uint32_t>(bspResult - 0x5c70);
         const uint32_t f0Value = std::bit_cast<uint32_t>(as<terraincontext>(context)->invTransX);
         const uint32_t gridPos = element<&GameData::gridPos>(gridPosAddr + 0x4);
-        const uint32_t sum = bozo::fadd(ctx, f1Value, f0Value);
-        call.write<uint32_t>(bspResult - 0x5c70, sum);
-        bozo::fcompare(ctx, bozo::ps2f::lt(sum, 0u));
+        const uint32_t turnedX = bozo::fadd(ctx, f1Value, f0Value);
+        call.write<uint32_t>(bspResult - 0x5c70, turnedX);
+        bozo::fcompare(ctx, bozo::ps2f::lt(turnedX, 0u));
         const uint32_t f0Value2 = std::bit_cast<uint32_t>(as<terraincontext>(context)->invTransY);
-        const uint32_t sum2 = bozo::fadd(ctx, gridPos, f0Value2);
-        element<&GameData::gridPos>(gridPosAddr + 0x4) = sum2;
+        const uint32_t turnedY = bozo::fadd(ctx, gridPos, f0Value2);
+        element<&GameData::gridPos>(gridPosAddr + 0x4) = turnedY;
         const uint32_t f0Value3 = std::bit_cast<uint32_t>(as<FVector>(fVector)->z);
         const uint32_t f1Value2 = std::bit_cast<uint32_t>(as<terraincontext>(context)->transZ);
-        const uint32_t difference = bozo::fsub(ctx, f0Value3, f1Value2);
-        element<&GameData::gridPos>(gridPosAddr + 0x8) = difference;
-        f[0] = difference;
+        const uint32_t turnedZ = bozo::fsub(ctx, f0Value3, f1Value2);
+        element<&GameData::gridPos>(gridPosAddr + 0x8) = turnedZ;
+        f[0] = turnedZ;
         f[1] = f1Value2;
-        f[2] = sum2;
-        f[20] = sum;
+        f[2] = turnedY;
+        f[20] = turnedX;
     }
     if (bozo::fcond(ctx))
         goto readCount;
@@ -7539,12 +7539,12 @@ turned:
     if (bozo::fcond(ctx))
         goto loopTest;
     {
-        asInt = bozo::ps2f::toInt(f[2]);
-        const uint32_t gridRow = asInt;
+        gridRowInt = bozo::ps2f::toInt(f[2]);
+        const uint32_t gridRow = gridRowInt;
         const uint64_t dy = sdata->dy;
-        asInt2 = bozo::ps2f::toInt(f[20]);
-        f[0] = asInt2;
-        const uint32_t gridColumn = asInt2;
+        gridColumnInt = bozo::ps2f::toInt(f[20]);
+        f[0] = gridColumnInt;
+        const uint32_t gridColumn = gridColumnInt;
         bspResult = gridColumn;
         call.leave(a0, gridRow);
         call.leave64(a1, dy);
@@ -7573,23 +7573,23 @@ cellOffset:
     {
         {
             const uint32_t f0Value6 = bspResult;
-            asFloat = bozo::ps2f::fromInt(f0Value6);
+            columnFloor = bozo::ps2f::fromInt(f0Value6);
             gridPos2 = element<&GameData::gridPos>(gridPosAddr + 0x4);
             const uint32_t f1Value3 = call.reg(s2);
-            asFloat2 = bozo::ps2f::fromInt(f1Value3);
-            f[0] = asFloat;
-            f[1] = asFloat2;
+            rowFloor = bozo::ps2f::fromInt(f1Value3);
+            f[0] = columnFloor;
+            f[1] = rowFloor;
             f[2] = gridPos2;
         }
         const uint32_t cellKind = call.read<uint16_t>((gridCell + 6));
         {
-            const uint32_t difference2 = bozo::fsub(ctx, f[20], asFloat);
+            const uint32_t cellXOffs = bozo::fsub(ctx, f[20], columnFloor);
             isBspCell = wide(cellKind) & 0x100ull;
-            const uint32_t difference3 = bozo::fsub(ctx, gridPos2, asFloat2);
-            sdata->xOffs = difference2;
-            sdata->yOffs = difference3;
-            pointXOffs = difference2;
-            pointYOffs = difference3;
+            const uint32_t cellYOffs = bozo::fsub(ctx, gridPos2, rowFloor);
+            sdata->xOffs = cellXOffs;
+            sdata->yOffs = cellYOffs;
+            pointXOffs = cellXOffs;
+            pointYOffs = cellYOffs;
         }
         call.leave64(v0, isBspCell);
     }
@@ -7605,18 +7605,18 @@ cellOffset:
                 f[3] = rayEndX;
                 const uint64_t rayAt = call.reg64(sp);
                 {
-                    const uint32_t difference4 = bozo::fsub(ctx, testZ, c10000);
+                    const uint32_t rayLowZ = bozo::fsub(ctx, testZ, c10000);
                     const uint32_t rayEndY = std::bit_cast<uint32_t>(as<FVector>(fVector)->y);
-                    const uint32_t sum3 = bozo::fadd(ctx, testZ, c10000);
+                    const uint32_t rayHighZ = bozo::fadd(ctx, testZ, c10000);
                     as<TerrainGetQuickHAT2Frame>(call.sp())->rayEndX = rayEndX;
                     as<TerrainGetQuickHAT2Frame>(call.sp())->rayEndY = rayEndY;
-                    as<TerrainGetQuickHAT2Frame>(call.sp())->rayEndZ = difference4;
-                    as<TerrainGetQuickHAT2Frame>(call.sp())->rayStartZ = sum3;
+                    as<TerrainGetQuickHAT2Frame>(call.sp())->rayEndZ = rayLowZ;
+                    as<TerrainGetQuickHAT2Frame>(call.sp())->rayStartZ = rayHighZ;
                     as<TerrainGetQuickHAT2Frame>(call.sp())->rayStartX = rayEndX;
                     as<TerrainGetQuickHAT2Frame>(call.sp())->rayStartY = rayEndY;
-                    f[0] = sum3;
+                    f[0] = rayHighZ;
                     f[1] = rayEndY;
-                    f[2] = difference4;
+                    f[2] = rayLowZ;
                 }
                 const uint32_t flags2 = as<TerrainCell>(gridCell)->flags;
                 const uint32_t bspList = as<terraincontext>(context)->bspList;
@@ -7671,12 +7671,12 @@ cellOffset:
                 const uint32_t riseX = rightHeight - height;
                 f[5] = std::bit_cast<uint32_t>(as<terraincontext>(context)->scaleZ);
                 const uint32_t nextRowOffset = call.reg(v0) << 3;
-                asFloat9 = bozo::ps2f::fromInt(riseX);
-                f[0] = asFloat9;
+                cornerRiseXFloat = bozo::ps2f::fromInt(riseX);
+                f[0] = cornerRiseXFloat;
                 const uint32_t nextRowCell = nextRowOffset + gridCell;
                 f[4] = element<&GameData::gridPos>(gridPosAddr + 0x8);
                 const uint32_t diagonalHeight = call.read<uint16_t>((nextRowCell + 8));
-                f[3] = bozo::fmul(ctx, asFloat9, pointXOffs);
+                f[3] = bozo::fmul(ctx, cornerRiseXFloat, pointXOffs);
                 const uint32_t riseY = diagonalHeight - rightHeight;
                 call.leave(v0, height);
                 call.leave(v1, riseY);
@@ -7701,27 +7701,27 @@ cellOffset:
             const uint32_t terrainCell2 = nextRowOffset2 + gridCell;
             // type: terrainCell2 TerrainCell
             const uint32_t height3 = as<TerrainCell>(terrainCell2)->height;
-            asFloat10 = bozo::ps2f::fromInt(height2);
+            cornerHeightFloat = bozo::ps2f::fromInt(height2);
             const uint32_t diagonalHeight2 = call.read<uint16_t>((terrainCell2 + 8));
             f[5] = element<&GameData::gridPos>(gridPosAddr + 0x8);
             const uint32_t riseX2 = diagonalHeight2 - height3;
             const uint32_t height3MinusHeight2 = height3 - height2;
             {
                 const uint32_t f1Value5 = riseX2;
-                const uint32_t asFloat3 = bozo::ps2f::fromInt(f1Value5);
+                const uint32_t riseXNextRowFloat = bozo::ps2f::fromInt(f1Value5);
                 const uint32_t f2Value = height3MinusHeight2;
-                const uint32_t asFloat4 = bozo::ps2f::fromInt(f2Value);
-                const uint32_t product = bozo::fmul(ctx, asFloat3, pointXOffs);
-                sdata->normDZx = asFloat3;
-                const uint32_t product2 = bozo::fmul(ctx, asFloat4, pointYOffs);
-                sdata->normDZy = asFloat4;
-                const uint32_t sum4 = bozo::fadd(ctx, asFloat10, product);
-                const uint32_t sum5 = bozo::fadd(ctx, sum4, product2);
-                f[0] = sum5;
-                f[1] = asFloat3;
-                f[2] = asFloat4;
-                f[3] = product2;
-                f[4] = product;
+                const uint32_t riseYFirstColumnFloat = bozo::ps2f::fromInt(f2Value);
+                const uint32_t riseXAtPoint = bozo::fmul(ctx, riseXNextRowFloat, pointXOffs);
+                sdata->normDZx = riseXNextRowFloat;
+                const uint32_t riseYAtPoint = bozo::fmul(ctx, riseYFirstColumnFloat, pointYOffs);
+                sdata->normDZy = riseYFirstColumnFloat;
+                const uint32_t heightAlongX = bozo::fadd(ctx, cornerHeightFloat, riseXAtPoint);
+                const uint32_t cellHeight = bozo::fadd(ctx, heightAlongX, riseYAtPoint);
+                f[0] = cellHeight;
+                f[1] = riseXNextRowFloat;
+                f[2] = riseYFirstColumnFloat;
+                f[3] = riseYAtPoint;
+                f[4] = riseXAtPoint;
             }
             call.leave(v0, terrainCell2);
             call.leave(v1, height3MinusHeight2);
@@ -7744,10 +7744,10 @@ cellOffset:
             goto none;
     }
     {
-        difference8 = bozo::fsub(ctx, f[3], pointXOffs);
+        oneMinusXOffs = bozo::fsub(ctx, f[3], pointXOffs);
         // type: t0 TerrainCell
         const uint32_t rightHeight2 = call.read<uint16_t>((gridCell + 8));
-        difference9 = bozo::fsub(ctx, f[3], pointYOffs);
+        oneMinusYOffs = bozo::fsub(ctx, f[3], pointYOffs);
         const uint32_t nextRowOffset3 = call.reg(v0) << 3;
         f[6] = std::bit_cast<uint32_t>(as<terraincontext>(context)->scaleZ);
         const uint32_t terrainCell3 = nextRowOffset3 + gridCell;
@@ -7761,19 +7761,19 @@ cellOffset:
         const uint32_t riseY3 = diagonalHeight3 - rightHeight2;
         {
             const uint32_t f2Value2 = riseY3;
-            const uint32_t asFloat5 = bozo::ps2f::fromInt(f2Value2);
+            const uint32_t riseYNextColumnFloat = bozo::ps2f::fromInt(f2Value2);
             const uint32_t f0Value9 = diagonalHeight3;
-            const uint32_t asFloat6 = bozo::ps2f::fromInt(f0Value9);
-            const uint32_t product3 = bozo::fmul(ctx, normDZx, difference8);
+            const uint32_t diagonalHeightFloat = bozo::ps2f::fromInt(f0Value9);
+            const uint32_t fallXFromDiagonal = bozo::fmul(ctx, normDZx, oneMinusXOffs);
             sdata->normDZx = normDZx;
-            const uint32_t product4 = bozo::fmul(ctx, asFloat5, difference9);
-            sdata->normDZy = asFloat5;
-            const uint32_t difference5 = bozo::fsub(ctx, asFloat6, product3);
-            const uint32_t difference6 = bozo::fsub(ctx, difference5, product4);
-            f[0] = difference6;
-            f[2] = asFloat5;
-            f[3] = product4;
-            f[4] = product3;
+            const uint32_t fallYFromDiagonal = bozo::fmul(ctx, riseYNextColumnFloat, oneMinusYOffs);
+            sdata->normDZy = riseYNextColumnFloat;
+            const uint32_t diagonalLessX = bozo::fsub(ctx, diagonalHeightFloat, fallXFromDiagonal);
+            const uint32_t diagonalCellHeight = bozo::fsub(ctx, diagonalLessX, fallYFromDiagonal);
+            f[0] = diagonalCellHeight;
+            f[2] = riseYNextColumnFloat;
+            f[3] = fallYFromDiagonal;
+            f[4] = fallXFromDiagonal;
         }
         call.leave(v0, terrainCell3);
         call.leave(v1, riseX3);
@@ -7783,8 +7783,8 @@ cellOffset:
         call.leave(a3, rightHeight2);
     }
 fromFarCorner:
-    product5 = bozo::fmul(ctx, f[0], f[6]);
-    f[0] = bozo::fsub(ctx, f[5], product5);
+    scaledHeight = bozo::fmul(ctx, f[0], f[6]);
+    f[0] = bozo::fsub(ctx, f[5], scaledHeight);
     goto done;
 nearTriangle:
     call.leave64(v0, call.reg64(v1) & 0x1full);
@@ -7802,13 +7802,13 @@ nearTriangle:
         f[5] = std::bit_cast<uint32_t>(as<terraincontext>(context)->scaleZ);
         const uint32_t riseX4 = rightHeight3 - height5;
         const uint32_t terrainCell4 = nextRowOffset4 + gridCell;
-        asFloat11 = bozo::ps2f::fromInt(riseX4);
-        f[0] = asFloat11;
+        nearRiseXFloat = bozo::ps2f::fromInt(riseX4);
+        f[0] = nearRiseXFloat;
         // type: terrainCell4 TerrainCell
         const uint32_t height6 = as<TerrainCell>(terrainCell4)->height;
         f[4] = element<&GameData::gridPos>(gridPosAddr + 0x8);
         const uint32_t height6MinusHeight5 = height6 - height5;
-        f[3] = bozo::fmul(ctx, asFloat11, pointXOffs);
+        f[3] = bozo::fmul(ctx, nearRiseXFloat, pointXOffs);
         call.leave(v0, height5);
         call.leave(v1, height6MinusHeight5);
         call.leave(a0, riseX4);
@@ -7819,18 +7819,18 @@ fromNearCorner:
     {
         sdata->normDZx = f[0];
         const uint32_t f2Value3 = call.reg(v1);
-        const uint32_t asFloat7 = bozo::ps2f::fromInt(f2Value3);
+        const uint32_t nearRiseYFloat = bozo::ps2f::fromInt(f2Value3);
         const uint32_t f0Value11 = call.reg(v0);
-        const uint32_t asFloat8 = bozo::ps2f::fromInt(f0Value11);
-        const uint32_t product6 = bozo::fmul(ctx, asFloat7, pointYOffs);
-        sdata->normDZy = asFloat7;
-        const uint32_t sum6 = bozo::fadd(ctx, asFloat8, f[3]);
-        const uint32_t sum7 = bozo::fadd(ctx, sum6, product6);
-        const uint32_t product7 = bozo::fmul(ctx, sum7, f[5]);
-        const uint32_t difference7 = bozo::fsub(ctx, f[4], product7);
-        f[0] = difference7;
-        f[1] = product6;
-        f[2] = asFloat7;
+        const uint32_t nearCornerHeightFloat = bozo::ps2f::fromInt(f0Value11);
+        const uint32_t nearRiseYAtPoint = bozo::fmul(ctx, nearRiseYFloat, pointYOffs);
+        sdata->normDZy = nearRiseYFloat;
+        const uint32_t nearHeightAlongX = bozo::fadd(ctx, nearCornerHeightFloat, f[3]);
+        const uint32_t nearCellHeight = bozo::fadd(ctx, nearHeightAlongX, nearRiseYAtPoint);
+        const uint32_t nearScaledHeight = bozo::fmul(ctx, nearCellHeight, f[5]);
+        const uint32_t nearTerrainHeight = bozo::fsub(ctx, f[4], nearScaledHeight);
+        f[0] = nearTerrainHeight;
+        f[1] = nearRiseYAtPoint;
+        f[2] = nearRiseYFloat;
     }
     goto done;
 readCount:
@@ -7911,8 +7911,8 @@ TMB_ROUTINE(0x1ef3c0, "terrainAddTerrainNode__FP12_terrainnode", calls, none)
     uint32_t maxY;
     uint32_t minZ;
     uint32_t maxZ;
-    uint32_t asFloat4;
-    uint32_t asFloat5;
+    uint32_t highestColumnPos;
+    uint32_t highestRowPos;
     uint32_t numParsedNodes3;
     uint32_t height;
     uint32_t isNewLowest;
@@ -7990,7 +7990,7 @@ TMB_ROUTINE(0x1ef3c0, "terrainAddTerrainNode__FP12_terrainnode", calls, none)
         const uint32_t numParsedNodes = sdata->numParsedNodes;
         const uint32_t numParsedNodes2 = numParsedNodes + 1;
         const uint32_t out = call.sp() + offsetof(TerrainAddTerrainNodeFrame, gridX);
-        const uint32_t result = call.sp() + offsetof(TerrainAddTerrainNodeFrame, turnedGridPoint);
+        const uint32_t turnedPointAt = call.sp() + offsetof(TerrainAddTerrainNodeFrame, turnedGridPoint);
         as<TerrainAddTerrainNodeFrame>(call.sp())->savedF23 = f[23];
         const uint64_t terrainnode2 = call.reg64(a0);
         as<TerrainAddTerrainNodeFrame>(call.sp())->savedF22 = f[22];
@@ -8014,10 +8014,10 @@ TMB_ROUTINE(0x1ef3c0, "terrainAddTerrainNode__FP12_terrainnode", calls, none)
         call.leave(v0, numParsedNodes2);
         call.leave(a0, terrainnode2Plus16);
         call.leave(a1, out);
-        call.leave(a2, result);
+        call.leave(a2, turnedPointAt);
         terrainNode.setFull(terrainnode2);
         terrainnode2Saved = terrainNode;
-        turnedPoint = result;
+        turnedPoint = turnedPointAt;
         nodeMatrix = terrainnode2Plus16;
         terrainnode2Plus = nodeMatrix;
         gridPoint = out;
@@ -8032,16 +8032,16 @@ corner0:
         const uint32_t gridWidth = as<terrainnode>(terrainnode2Saved)->gridWidth;
         const uint64_t vector = nodeMatrix.full();
         const uint64_t out2 = gridPoint.full();
-        const uint64_t result2 = turnedPoint.full();
+        const uint64_t corner1Out = turnedPoint.full();
         const uint32_t gridWidthMinus1 = gridWidth - 0x1;
         {
             const uint32_t f0Value = gridWidthMinus1;
-            const uint32_t asFloat = bozo::ps2f::fromInt(f0Value);
-            as<TerrainAddTerrainNodeFrame>(call.sp())->gridX = asFloat;
-            f[0] = asFloat;
+            const uint32_t corner1Column = bozo::ps2f::fromInt(f0Value);
+            as<TerrainAddTerrainNodeFrame>(call.sp())->gridX = corner1Column;
+            f[0] = corner1Column;
         }
         call.leave(v0, gridWidthMinus1);
-        if (call.callGuest(8, kMulVec, kCorner1Turned, {argIn64(a0, vector), argIn64(a1, out2), argIn64(a2, result2)})) return;
+        if (call.callGuest(8, kMulVec, kCorner1Turned, {argIn64(a0, vector), argIn64(a1, out2), argIn64(a2, corner1Out)})) return;
     }
 corner1Turned:
     if (call.callGuest(8, kMathfAddVector, kCorner1, {argIn(a0, call.sp() + offsetof(TerrainAddTerrainNodeFrame, corner1)), argIn64(a1, turnedPoint.full()), argIn64(a2, call.reg64(sp))})) return;
@@ -8052,15 +8052,15 @@ corner1:
         as<TerrainAddTerrainNodeFrame>(call.sp())->gridX = 0;
         const uint64_t out3 = gridPoint.full();
         const uint32_t gridHeightMinus1 = gridHeight - 0x1;
-        const uint64_t result3 = turnedPoint.full();
+        const uint64_t corner2Out = turnedPoint.full();
         {
             const uint32_t f0Value2 = gridHeightMinus1;
-            const uint32_t asFloat2 = bozo::ps2f::fromInt(f0Value2);
-            as<TerrainAddTerrainNodeFrame>(call.sp())->gridY = asFloat2;
-            f[0] = asFloat2;
+            const uint32_t corner2Row = bozo::ps2f::fromInt(f0Value2);
+            as<TerrainAddTerrainNodeFrame>(call.sp())->gridY = corner2Row;
+            f[0] = corner2Row;
         }
         call.leave(v0, gridHeightMinus1);
-        if (call.callGuest(8, kMulVec, kCorner2Turned, {argIn64(a0, vector2), argIn64(a1, out3), argIn64(a2, result3)})) return;
+        if (call.callGuest(8, kMulVec, kCorner2Turned, {argIn64(a0, vector2), argIn64(a1, out3), argIn64(a2, corner2Out)})) return;
     }
 corner2Turned:
     corner2Point = call.sp() + offsetof(TerrainAddTerrainNodeFrame, corner2);
@@ -8070,16 +8070,16 @@ corner2:
         const uint32_t gridWidth2 = as<terrainnode>(terrainnode2Saved)->gridWidth;
         const uint64_t vector3 = nodeMatrix.full();
         const uint64_t out4 = gridPoint.full();
-        const uint64_t result4 = turnedPoint.full();
+        const uint64_t corner3Out = turnedPoint.full();
         const uint32_t gridWidth2Minus1 = gridWidth2 - 0x1;
         {
             const uint32_t f0Value3 = gridWidth2Minus1;
-            const uint32_t asFloat3 = bozo::ps2f::fromInt(f0Value3);
-            as<TerrainAddTerrainNodeFrame>(call.sp())->gridX = asFloat3;
-            f[0] = asFloat3;
+            const uint32_t corner3Column = bozo::ps2f::fromInt(f0Value3);
+            as<TerrainAddTerrainNodeFrame>(call.sp())->gridX = corner3Column;
+            f[0] = corner3Column;
         }
         call.leave(v0, gridWidth2Minus1);
-        if (call.callGuest(8, kMulVec, kCorner3Turned, {argIn64(a0, vector3), argIn64(a1, out4), argIn64(a2, result4)})) return;
+        if (call.callGuest(8, kMulVec, kCorner3Turned, {argIn64(a0, vector3), argIn64(a1, out4), argIn64(a2, corner3Out)})) return;
     }
 corner3Turned:
     corner3Point = call.sp() + offsetof(TerrainAddTerrainNodeFrame, corner3);
@@ -8232,12 +8232,12 @@ lowestTurned:
 lowest:
     {
         const uint32_t highestColumn = as<TerrainAddTerrainNodeFrame>(call.sp())->highestColumn;
-        asFloat4 = bozo::ps2f::fromInt(highestColumn);
+        highestColumnPos = bozo::ps2f::fromInt(highestColumn);
         const uint32_t lowestZ = as<TerrainAddTerrainNodeFrame>(call.sp())->lowestZ;
         const uint32_t highestRow = as<TerrainAddTerrainNodeFrame>(call.sp())->highestRow;
-        asFloat5 = bozo::ps2f::fromInt(highestRow);
-        f[0] = asFloat4;
-        f[2] = asFloat5;
+        highestRowPos = bozo::ps2f::fromInt(highestRow);
+        f[0] = highestColumnPos;
+        f[2] = highestRowPos;
         nodeMinZ = lowestZ;
     }
     call.move(a1, s3);
@@ -8245,9 +8245,9 @@ lowest:
     gridZ2 = bozo::ps2f::fromInt(highestHeight2);
     f[1] = gridZ2;
     call.move(a0, s2);
-    as<TerrainAddTerrainNodeFrame>(call.sp())->gridX = asFloat4;
+    as<TerrainAddTerrainNodeFrame>(call.sp())->gridX = highestColumnPos;
     call.move(a2, s1);
-    as<TerrainAddTerrainNodeFrame>(call.sp())->gridY = asFloat5;
+    as<TerrainAddTerrainNodeFrame>(call.sp())->gridY = highestRowPos;
     as<TerrainAddTerrainNodeFrame>(call.sp())->gridZ = gridZ2;
     if (call.callGuest(8, kMulVec, kHighestTurned)) return;
 highestTurned:
@@ -8433,48 +8433,48 @@ TMB_ROUTINE(0x1f2370, "terrainTestCell__FP8_fvectorT0P9_hdResultP15_terrainconte
     uint32_t corner01Z;
     uint32_t corner00Y;
     uint32_t corner00X;
-    uint32_t asInt5;
-    uint32_t asInt6;
-    uint32_t asInt7;
+    uint32_t corner00RowInt;
+    uint32_t corner00ColumnInt;
+    uint32_t height10Int;
     uint32_t corner01Z2;
-    uint32_t asInt8;
+    uint32_t height11Int;
     uint32_t corner00Z2;
-    uint32_t asInt9;
-    uint32_t asInt10;
+    uint32_t height01Int;
+    uint32_t height00Int;
     uint32_t corner11Z2;
     uint32_t corner01Z3;
-    uint32_t asInt11;
+    uint32_t height11bInt;
     uint32_t corner00Z3;
-    uint32_t asInt12;
-    uint32_t asInt13;
-    uint32_t asInt14;
+    uint32_t height01bInt;
+    uint32_t height00bInt;
+    uint32_t height10bInt;
     uint32_t corner11Z3;
-    uint32_t asInt15;
-    uint32_t asInt16;
-    uint32_t difference5;
-    uint32_t asInt17;
+    uint32_t height00cInt;
+    uint32_t height11cInt;
+    uint32_t fracXB;
+    uint32_t height11dInt;
     uint32_t corner00Z4;
-    uint32_t asInt18;
+    uint32_t height10dInt;
     uint32_t corner01Z4;
-    uint32_t asInt19;
-    uint32_t asInt20;
+    uint32_t height00dInt;
+    uint32_t height01dInt;
     uint32_t corner10Z2;
     uint32_t corner00Z5;
-    uint32_t asInt21;
+    uint32_t height10eInt;
     uint32_t corner01Z5;
-    uint32_t asInt22;
-    uint32_t asInt23;
-    uint32_t asInt24;
+    uint32_t height00eInt;
+    uint32_t height01eInt;
+    uint32_t height11eInt;
     uint32_t corner10Z3;
-    uint32_t asInt25;
-    uint32_t asInt26;
+    uint32_t height01fInt;
+    uint32_t height10fInt;
     uint32_t firstNormalZ;
     uint32_t secondNormalZ;
     uint32_t boxMaxZ2;
-    uint32_t asFloat;
-    uint32_t asFloat2;
-    uint32_t asFloat3;
-    uint32_t asInt4;
+    uint32_t cellLeftX;
+    uint32_t cellRightX;
+    uint32_t cellNextRowY;
+    uint32_t nextRowInt;
     uint32_t boxMinZ;
     uint32_t f5Value;
     uint32_t worldFromZ;
@@ -8769,10 +8769,10 @@ TMB_ROUTINE(0x1f2370, "terrainTestCell__FP8_fvectorT0P9_hdResultP15_terrainconte
             const uint32_t worldFromX2 = as<TerrainTestCellFrame>(call.sp())->worldFromX;
             const uint32_t worldFromY = as<TerrainTestCellFrame>(call.sp())->worldFromY;
             worldFromZ = as<TerrainTestCellFrame>(call.sp())->worldFromZ;
-            const uint32_t sum = bozo::fadd(ctx, worldFromX2, gridTransX);
-            const uint32_t sum2 = bozo::fadd(ctx, worldFromY, gridTransY);
-            f[1] = sum2;
-            f[2] = sum;
+            const uint32_t translatedFromX = bozo::fadd(ctx, worldFromX2, gridTransX);
+            const uint32_t translatedFromY = bozo::fadd(ctx, worldFromY, gridTransY);
+            f[1] = translatedFromY;
+            f[2] = translatedFromX;
             f[5] = f5Value;
         }
         call.leave(a1, as<TerrainTestCellFrame>(call.sp())->to);
@@ -8785,7 +8785,7 @@ TMB_ROUTINE(0x1f2370, "terrainTestCell__FP8_fvectorT0P9_hdResultP15_terrainconte
     toTurned:
         {
             f[0] = std::bit_cast<uint32_t>(as<terraincontext>(terrainContext)->transX);
-            const uint32_t result = call.sp() + offsetof(TerrainTestCellFrame, bspResult);
+            const uint32_t bspResultBuf = call.sp() + offsetof(TerrainTestCellFrame, bspResult);
             f[1] = std::bit_cast<uint32_t>(as<terraincontext>(terrainContext)->transY);
             const uint32_t segment = call.sp() + offsetof(TerrainTestCellFrame, bspRayStartX);
             {
@@ -8793,27 +8793,27 @@ TMB_ROUTINE(0x1f2370, "terrainTestCell__FP8_fvectorT0P9_hdResultP15_terrainconte
                 const uint32_t worldToX2 = as<TerrainTestCellFrame>(call.sp())->worldToX;
                 const uint32_t worldToY = as<TerrainTestCellFrame>(call.sp())->worldToY;
                 const uint32_t worldToZ = as<TerrainTestCellFrame>(call.sp())->worldToZ;
-                const uint32_t sum3 = bozo::fadd(ctx, worldToX2, f[0]);
-                const uint32_t sum4 = bozo::fadd(ctx, worldToY, f[1]);
+                const uint32_t translatedToX = bozo::fadd(ctx, worldToX2, f[0]);
+                const uint32_t translatedToY = bozo::fadd(ctx, worldToY, f[1]);
                 const uint32_t worldFromX3 = as<TerrainTestCellFrame>(call.sp())->worldFromX;
-                const uint32_t sum5 = bozo::fadd(ctx, worldToZ, f5Value2);
+                const uint32_t translatedToZ = bozo::fadd(ctx, worldToZ, f5Value2);
                 const uint32_t worldFromY2 = as<TerrainTestCellFrame>(call.sp())->worldFromY;
                 const uint32_t worldFromZ2 = as<TerrainTestCellFrame>(call.sp())->worldFromZ;
-                as<TerrainTestCellFrame>(call.sp())->bspRayEndX = sum3;
-                as<TerrainTestCellFrame>(call.sp())->bspRayEndY = sum4;
-                as<TerrainTestCellFrame>(call.sp())->bspRayEndZ = sum5;
+                as<TerrainTestCellFrame>(call.sp())->bspRayEndX = translatedToX;
+                as<TerrainTestCellFrame>(call.sp())->bspRayEndY = translatedToY;
+                as<TerrainTestCellFrame>(call.sp())->bspRayEndZ = translatedToZ;
                 as<TerrainTestCellFrame>(call.sp())->bspRayStartX = worldFromX3;
                 as<TerrainTestCellFrame>(call.sp())->bspRayStartY = worldFromY2;
                 as<TerrainTestCellFrame>(call.sp())->bspRayStartZ = worldFromZ2;
-                as<TerrainTestCellFrame>(call.sp())->worldToX = sum3;
-                as<TerrainTestCellFrame>(call.sp())->worldToY = sum4;
-                as<TerrainTestCellFrame>(call.sp())->worldToZ = sum5;
+                as<TerrainTestCellFrame>(call.sp())->worldToX = translatedToX;
+                as<TerrainTestCellFrame>(call.sp())->worldToY = translatedToY;
+                as<TerrainTestCellFrame>(call.sp())->worldToZ = translatedToZ;
                  // type: s5 TerrainCell
                 f[0] = worldFromY2;
                 f[1] = worldFromZ2;
-                f[2] = sum5;
-                f[3] = sum3;
-                f[4] = sum4;
+                f[2] = translatedToZ;
+                f[3] = translatedToX;
+                f[4] = translatedToY;
                 f[5] = f5Value2;
                 f[6] = worldFromX3;
             }
@@ -8827,8 +8827,8 @@ TMB_ROUTINE(0x1f2370, "terrainTestCell__FP8_fvectorT0P9_hdResultP15_terrainconte
             call.leave(v1, bspList);
             call.leave(a0, bsp);
             call.leave(a1, segment);
-            call.leave(a2, result);
-            bspResultAt = result;
+            call.leave(a2, bspResultBuf);
+            bspResultAt = bspResultBuf;
         }
         if (call.callGuest(8, kBspVecTest, kBspTested)) return;
     bspTested:
@@ -8905,21 +8905,21 @@ TMB_ROUTINE(0x1f2370, "terrainTestCell__FP8_fvectorT0P9_hdResultP15_terrainconte
         const uint32_t nextColumn = call.reg(t0) + 1;
         {
             const uint32_t f20Value = call.reg(t0);
-            asFloat = bozo::ps2f::fromInt(f20Value);
+            cellLeftX = bozo::ps2f::fromInt(f20Value);
             const uint32_t f4Value = nextColumn;
-            asFloat2 = bozo::ps2f::fromInt(f4Value);
+            cellRightX = bozo::ps2f::fromInt(f4Value);
             rowStride = as<terraincontext>(terrainContext)->rowStride;
-            const uint32_t asInt = bozo::ps2f::toInt(boxMinY);
-            cellRow = asInt;
+            const uint32_t cellRowInt = bozo::ps2f::toInt(boxMinY);
+            cellRow = cellRowInt;
             as<TerrainTestCellFrame>(call.sp())->boxMinY = boxMinY;
-            const uint32_t asInt2 = bozo::ps2f::toInt(asFloat);
-            cellColumn = asInt2;
-            as<TerrainTestCellFrame>(call.sp())->boxMinX = asFloat;
-            const uint32_t asInt3 = bozo::ps2f::toInt(asFloat2);
-            rightColumn = asInt3;
-            as<TerrainTestCellFrame>(call.sp())->corner00X = asFloat;
-            f[4] = asFloat2;
-            f[20] = asFloat;
+            const uint32_t cellColumnInt = bozo::ps2f::toInt(cellLeftX);
+            cellColumn = cellColumnInt;
+            as<TerrainTestCellFrame>(call.sp())->boxMinX = cellLeftX;
+            const uint32_t rightColumnInt = bozo::ps2f::toInt(cellRightX);
+            rightColumn = rightColumnInt;
+            as<TerrainTestCellFrame>(call.sp())->corner00X = cellLeftX;
+            f[4] = cellRightX;
+            f[20] = cellLeftX;
         }
         call.leave(v0, nextColumn);
         call.leave(v1, cellRow);
@@ -8931,7 +8931,7 @@ TMB_ROUTINE(0x1f2370, "terrainTestCell__FP8_fvectorT0P9_hdResultP15_terrainconte
     as<TerrainTestCellFrame>(call.sp())->corner00Y = boxMinY;
     rowStart.setFull(bozo::mult(ctx->hi1, ctx->lo1, cellRow, rowStride));
     {
-        as<TerrainTestCellFrame>(call.sp())->corner10X = asFloat2;
+        as<TerrainTestCellFrame>(call.sp())->corner10X = cellRightX;
         as<TerrainTestCellFrame>(call.sp())->corner10Y = boxMinY;
         const uint32_t corner00Index = cellRowStart + cellColumn;
         const uint32_t corner00Offset = corner00Index << 3;
@@ -8971,19 +8971,19 @@ TMB_ROUTINE(0x1f2370, "terrainTestCell__FP8_fvectorT0P9_hdResultP15_terrainconte
         f[2] = corner10Z;
     }
     {
-        as<TerrainTestCellFrame>(call.sp())->corner11X = asFloat2;
+        as<TerrainTestCellFrame>(call.sp())->corner11X = cellRightX;
         const uint32_t f1Value2 = call.reg(v0);
-        asFloat3 = bozo::ps2f::fromInt(f1Value2);
-        as<TerrainTestCellFrame>(call.sp())->boxMaxX = asFloat2;
+        cellNextRowY = bozo::ps2f::fromInt(f1Value2);
+        as<TerrainTestCellFrame>(call.sp())->boxMaxX = cellRightX;
         boxMinZ = as<TerrainTestCellFrame>(call.sp())->boxMinZ;
-        asInt4 = bozo::ps2f::toInt(asFloat3);
-        f[1] = asFloat3;
+        nextRowInt = bozo::ps2f::toInt(cellNextRowY);
+        f[1] = cellNextRowY;
         f[3] = boxMinZ;
     }
-    call.leave(v0, asInt4);
-    as<TerrainTestCellFrame>(call.sp())->boxMaxY = asFloat3;
-    as<TerrainTestCellFrame>(call.sp())->corner11Y = asFloat3;
-    nextRowStart.setFull(bozo::mult(ctx->hi, ctx->lo, asInt4, rowStride));
+    call.leave(v0, nextRowInt);
+    as<TerrainTestCellFrame>(call.sp())->boxMaxY = cellNextRowY;
+    as<TerrainTestCellFrame>(call.sp())->corner11Y = cellNextRowY;
+    nextRowStart.setFull(bozo::mult(ctx->hi, ctx->lo, nextRowInt, rowStride));
     {
         const uint32_t corner11Index = nextRowStart + rightColumn;
         const uint32_t corner11Offset = corner11Index << 3;
@@ -9012,9 +9012,9 @@ TMB_ROUTINE(0x1f2370, "terrainTestCell__FP8_fvectorT0P9_hdResultP15_terrainconte
         f[2] = corner11Z;
     }
     {
-        as<TerrainTestCellFrame>(call.sp())->corner01Y = asFloat3;
+        as<TerrainTestCellFrame>(call.sp())->corner01Y = cellNextRowY;
         const uint32_t corner01Offset = call.reg(v0) << 3;
-        as<TerrainTestCellFrame>(call.sp())->corner01X = asFloat;
+        as<TerrainTestCellFrame>(call.sp())->corner01X = cellLeftX;
         const uint32_t terrainCell5 = call.reg(t2) + corner01Offset;
         const uint32_t height4 = as<TerrainCell>(terrainCell5)->height;
         corner01Height = bozo::ps2f::fromInt(height4);
@@ -9041,18 +9041,18 @@ TMB_ROUTINE(0x1f2370, "terrainTestCell__FP8_fvectorT0P9_hdResultP15_terrainconte
     corner00X = as<TerrainTestCellFrame>(call.sp())->corner00X;
     f[1] = corner00X;
     call.move(a0, s0);
-    asInt5 = bozo::ps2f::toInt(corner00Y);
-    f[2] = asInt5;
-    call.leave(v1, asInt5);
+    corner00RowInt = bozo::ps2f::toInt(corner00Y);
+    f[2] = corner00RowInt;
+    call.leave(v1, corner00RowInt);
     call.leave(a1, as<TerrainTestCellFrame>(call.sp())->to);
-    asInt6 = bozo::ps2f::toInt(corner00X);
-    f[0] = asInt6;
-    call.leave(a3, asInt6);
+    corner00ColumnInt = bozo::ps2f::toInt(corner00X);
+    f[0] = corner00ColumnInt;
+    call.leave(a3, corner00ColumnInt);
     call.move(a2, s6);
     hitMask = 0;
-    rowStart.setFull(bozo::mult(ctx->hi, ctx->lo, asInt5, rowStride));
+    rowStart.setFull(bozo::mult(ctx->hi, ctx->lo, corner00RowInt, rowStride));
     {
-        const uint32_t cellIndex2 = rowStart + asInt6;
+        const uint32_t cellIndex2 = rowStart + corner00ColumnInt;
         const uint32_t cellOffset2 = cellIndex2 << 3;
         const uint32_t cellAt = call.reg(t2) + cellOffset2;
         call.leave(v0, cellOffset2);
@@ -9123,12 +9123,12 @@ boxDrawn:
         {
             const uint32_t f0Value4 = std::bit_cast<uint32_t>(as<FVector>(fvector)->x);
             const uint32_t f1Value3 = std::bit_cast<uint32_t>(as<FVector>(fvector)->y);
-            const uint32_t difference = bozo::fsub(ctx, f0Value4, f[20]);
-            const uint32_t difference2 = bozo::fsub(ctx, f1Value3, f[21]);
-            bozo::fcompare(ctx, bozo::ps2f::lt(difference2, difference));
-            f[0] = difference2;
+            const uint32_t fracXA = bozo::fsub(ctx, f0Value4, f[20]);
+            const uint32_t fracYA = bozo::fsub(ctx, f1Value3, f[21]);
+            bozo::fcompare(ctx, bozo::ps2f::lt(fracYA, fracXA));
+            f[0] = fracYA;
             f[1] = f1Value3;
-            f[3] = difference;
+            f[3] = fracXA;
         }
         call.move(t0, s2);
         if (bozo::fcond(ctx))
@@ -9140,9 +9140,9 @@ boxDrawn:
                 goto choose;
             {
                 f[0] = as<TerrainTestCellFrame>(call.sp())->corner00Z;
-                asInt7 = bozo::ps2f::toInt(f[2]);
-                f[3] = asInt7;
-                const uint32_t height10 = asInt7;
+                height10Int = bozo::ps2f::toInt(f[2]);
+                f[3] = height10Int;
+                const uint32_t height10 = height10Int;
                 as<TerrainTestCellFrame>(call.sp())->hitFlag = 1u;
                 call.leave(v1, 1);
                 call.leave(a1, height10);
@@ -9157,20 +9157,20 @@ boxDrawn:
             goto choose;
         {
             corner01Z2 = as<TerrainTestCellFrame>(call.sp())->corner01Z;
-            asInt8 = bozo::ps2f::toInt(f[2]);
-            f[3] = asInt8;
-            const uint32_t height11 = asInt8;
+            height11Int = bozo::ps2f::toInt(f[2]);
+            f[3] = height11Int;
+            const uint32_t height11 = height11Int;
             as<TerrainTestCellFrame>(call.sp())->hitFlag = 1u;
             corner00Z2 = as<TerrainTestCellFrame>(call.sp())->corner00Z;
             f[1] = corner00Z2;
-            asInt9 = bozo::ps2f::toInt(corner01Z2);
-            f[2] = asInt9;
-            const uint32_t height01 = asInt9;
+            height01Int = bozo::ps2f::toInt(corner01Z2);
+            f[2] = height01Int;
+            const uint32_t height01 = height01Int;
             // type: s5 TerrainCell
             const uint32_t flags4 = as<TerrainCell>(cell)->flags;
-            asInt10 = bozo::ps2f::toInt(corner00Z2);
-            f[0] = asInt10;
-            const uint32_t height00 = asInt10;
+            height00Int = bozo::ps2f::toInt(corner00Z2);
+            f[0] = height00Int;
+            const uint32_t height00 = height00Int;
             const uint32_t rise11Minus01 = height11 - height01;
             const uint64_t firstMaterialBits = wide(flags4) & 0x1full;
             call.leave(v0, height01);
@@ -9188,20 +9188,20 @@ firstA:
     if (polyHit.full() != 0)
     {
         corner01Z3 = as<TerrainTestCellFrame>(call.sp())->corner01Z;
-        asInt11 = bozo::ps2f::toInt(corner11Z2);
-        f[3] = asInt11;
-        const uint32_t height11b = asInt11;
+        height11bInt = bozo::ps2f::toInt(corner11Z2);
+        f[3] = height11bInt;
+        const uint32_t height11b = height11bInt;
         as<TerrainTestCellFrame>(call.sp())->hitFlag = 1u;
         corner00Z3 = as<TerrainTestCellFrame>(call.sp())->corner00Z;
         f[1] = corner00Z3;
-        asInt12 = bozo::ps2f::toInt(corner01Z3);
-        f[2] = asInt12;
-        const uint32_t height01b = asInt12;
+        height01bInt = bozo::ps2f::toInt(corner01Z3);
+        f[2] = height01bInt;
+        const uint32_t height01b = height01bInt;
         // type: s5 TerrainCell
         const uint32_t flags5 = as<TerrainCell>(cell)->flags;
-        asInt13 = bozo::ps2f::toInt(corner00Z3);
-        f[0] = asInt13;
-        const uint32_t height00b = asInt13;
+        height00bInt = bozo::ps2f::toInt(corner00Z3);
+        f[0] = height00bInt;
+        const uint32_t height00b = height00bInt;
         const uint32_t rise11Minus01b = height11b - height01b;
         const uint64_t firstMaterial = wide(flags5) & 0x1full;
         tri1RiseX = bozo::ps2f::fromInt(rise11Minus01b);
@@ -9220,9 +9220,9 @@ secondA:
     {
         f[0] = as<TerrainTestCellFrame>(call.sp())->corner00Z;
         const uint64_t hitMaskSecond = hitMask.full() | 0x2ull;
-        asInt14 = bozo::ps2f::toInt(f[2]);
-        f[3] = asInt14;
-        const uint32_t height10b = asInt14;
+        height10bInt = bozo::ps2f::toInt(f[2]);
+        f[3] = height10bInt;
+        const uint32_t height10b = height10bInt;
         as<TerrainTestCellFrame>(call.sp())->hitFlag = 1u;
         call.leave(a1, height10b);
         hitMask.setFull(hitMaskSecond);
@@ -9231,14 +9231,14 @@ hitA2:
     {
         corner11Z3 = as<TerrainTestCellFrame>(call.sp())->corner11Z;
         f[1] = corner11Z3;
-        asInt15 = bozo::ps2f::toInt(f[0]);
-        f[2] = asInt15;
-        const uint32_t height00c = asInt15;
+        height00cInt = bozo::ps2f::toInt(f[0]);
+        f[2] = height00cInt;
+        const uint32_t height00c = height00cInt;
         // type: s5 TerrainCell
         const uint32_t flags6 = as<TerrainCell>(cell)->flags;
-        asInt16 = bozo::ps2f::toInt(corner11Z3);
-        f[0] = asInt16;
-        const uint32_t height11c = asInt16;
+        height11cInt = bozo::ps2f::toInt(corner11Z3);
+        f[0] = height11cInt;
+        const uint32_t height11c = height11cInt;
         const uint32_t flagsHigh = flags6 >> 5;
         const uint32_t rise10Minus00 = call.reg(a1) - height00c;
         const uint64_t secondMaterial = wide(flagsHigh) & 0x1full;
@@ -9284,14 +9284,14 @@ splitB:
         goto bothB;
     startX = std::bit_cast<uint32_t>(as<FVector>(fvector)->x);
     fromY = std::bit_cast<uint32_t>(as<FVector>(fvector)->y);
-    difference5 = bozo::fsub(ctx, startX, f[20]);
-    f[3] = difference5;
+    fracXB = bozo::fsub(ctx, startX, f[20]);
+    f[3] = fracXB;
     call.leave(at, 0x3f800000); // 1.0f
     {
-        const uint32_t difference3 = bozo::fsub(ctx, fromY, f[21]);
-        const uint32_t sum6 = bozo::fadd(ctx, difference5, difference3);
-        bozo::fcompare(ctx, bozo::ps2f::lt(0x3f800000u, sum6));
-        f[0] = sum6;
+        const uint32_t fracYB = bozo::fsub(ctx, fromY, f[21]);
+        const uint32_t fracSumB = bozo::fadd(ctx, fracXB, fracYB);
+        bozo::fcompare(ctx, bozo::ps2f::lt(0x3f800000u, fracSumB));
+        f[0] = fracSumB;
         f[2] = 0x3f800000u;
     }
     call.move(a2, s3);
@@ -9304,9 +9304,9 @@ splitB:
             goto choose;
         {
             f[0] = as<TerrainTestCellFrame>(call.sp())->corner01Z;
-            asInt17 = bozo::ps2f::toInt(f[2]);
-            f[3] = asInt17;
-            const uint32_t height11d = asInt17;
+            height11dInt = bozo::ps2f::toInt(f[2]);
+            f[3] = height11dInt;
+            const uint32_t height11d = height11dInt;
             as<TerrainTestCellFrame>(call.sp())->hitFlag = 1u;
             call.leave(v1, 1);
             call.leave(a0, height11d);
@@ -9322,19 +9322,19 @@ verticalB2:
     {
         corner00Z4 = as<TerrainTestCellFrame>(call.sp())->corner00Z;
         as<TerrainTestCellFrame>(call.sp())->hitFlag = 1u;
-        asInt18 = bozo::ps2f::toInt(f[2]);
-        f[3] = asInt18;
-        const uint32_t height10d = asInt18;
+        height10dInt = bozo::ps2f::toInt(f[2]);
+        f[3] = height10dInt;
+        const uint32_t height10d = height10dInt;
         corner01Z4 = as<TerrainTestCellFrame>(call.sp())->corner01Z;
         f[1] = corner01Z4;
-        asInt19 = bozo::ps2f::toInt(corner00Z4);
-        f[2] = asInt19;
-        const uint32_t height00d = asInt19;
+        height00dInt = bozo::ps2f::toInt(corner00Z4);
+        f[2] = height00dInt;
+        const uint32_t height00d = height00dInt;
         // type: s5 TerrainCell
         const uint32_t flags7 = as<TerrainCell>(cell)->flags;
-        asInt20 = bozo::ps2f::toInt(corner01Z4);
-        f[0] = asInt20;
-        const uint32_t height01d = asInt20;
+        height01dInt = bozo::ps2f::toInt(corner01Z4);
+        f[0] = height01dInt;
+        const uint32_t height01d = height01dInt;
         const uint64_t firstMaterialBits2 = wide(flags7) & 0x1full;
         const uint32_t rise10Minus00b = height10d - height00d;
         call.leave(v0, height01d);
@@ -9360,19 +9360,19 @@ firstB:
     {
         corner00Z5 = as<TerrainTestCellFrame>(call.sp())->corner00Z;
         as<TerrainTestCellFrame>(call.sp())->hitFlag = 1u;
-        asInt21 = bozo::ps2f::toInt(corner10Z2);
-        f[3] = asInt21;
-        const uint32_t height10e = asInt21;
+        height10eInt = bozo::ps2f::toInt(corner10Z2);
+        f[3] = height10eInt;
+        const uint32_t height10e = height10eInt;
         corner01Z5 = as<TerrainTestCellFrame>(call.sp())->corner01Z;
         f[1] = corner01Z5;
-        asInt22 = bozo::ps2f::toInt(corner00Z5);
-        f[2] = asInt22;
-        const uint32_t height00e = asInt22;
+        height00eInt = bozo::ps2f::toInt(corner00Z5);
+        f[2] = height00eInt;
+        const uint32_t height00e = height00eInt;
         // type: s5 TerrainCell
         const uint32_t flags8 = as<TerrainCell>(cell)->flags;
-        asInt23 = bozo::ps2f::toInt(corner01Z5);
-        f[0] = asInt23;
-        const uint32_t height01e = asInt23;
+        height01eInt = bozo::ps2f::toInt(corner01Z5);
+        f[0] = height01eInt;
+        const uint32_t height01e = height01eInt;
         const uint32_t rise10Minus00c = height10e - height00e;
         const uint64_t firstMaterial2 = wide(flags8) & 0x1full;
         tri1RiseX = bozo::ps2f::fromInt(rise10Minus00c);
@@ -9391,9 +9391,9 @@ secondB:
     {
         f[0] = as<TerrainTestCellFrame>(call.sp())->corner01Z;
         const uint64_t hitMaskSecond2 = hitMask.full() | 0x2ull;
-        asInt24 = bozo::ps2f::toInt(f[2]);
-        f[3] = asInt24;
-        const uint32_t height11e = asInt24;
+        height11eInt = bozo::ps2f::toInt(f[2]);
+        f[3] = height11eInt;
+        const uint32_t height11e = height11eInt;
         as<TerrainTestCellFrame>(call.sp())->hitFlag = 1u;
         call.leave(a0, height11e);
         hitMask.setFull(hitMaskSecond2);
@@ -9402,14 +9402,14 @@ hitB2:
     {
         corner10Z3 = as<TerrainTestCellFrame>(call.sp())->corner10Z;
         f[1] = corner10Z3;
-        asInt25 = bozo::ps2f::toInt(f[0]);
-        f[2] = asInt25;
-        const uint32_t height01f = asInt25;
+        height01fInt = bozo::ps2f::toInt(f[0]);
+        f[2] = height01fInt;
+        const uint32_t height01f = height01fInt;
         // type: s5 TerrainCell
         const uint32_t flags9 = as<TerrainCell>(cell)->flags;
-        asInt26 = bozo::ps2f::toInt(corner10Z3);
-        f[0] = asInt26;
-        const uint32_t height10f = asInt26;
+        height10fInt = bozo::ps2f::toInt(corner10Z3);
+        f[0] = height10fInt;
+        const uint32_t height10f = height10fInt;
         const uint32_t rise11Minus01c = call.reg(a0) - height01f;
         const uint32_t flagsHigh2 = flags9 >> 5;
         const uint64_t secondMaterial2 = wide(flagsHigh2) & 0x1full;
@@ -9441,27 +9441,27 @@ choose:
             const uint32_t firstHitDeltaX2 = as<TerrainTestCellFrame>(call.sp())->firstHitDeltaX;
             const uint32_t firstHitDeltaY = as<TerrainTestCellFrame>(call.sp())->firstHitDeltaY;
             const uint32_t secondHitDeltaX2 = as<TerrainTestCellFrame>(call.sp())->secondHitDeltaX;
-            const uint32_t product = bozo::fmul(ctx, firstHitDeltaX2, firstHitDeltaX2);
+            const uint32_t firstDxSq = bozo::fmul(ctx, firstHitDeltaX2, firstHitDeltaX2);
             const uint32_t secondHitDeltaY = as<TerrainTestCellFrame>(call.sp())->secondHitDeltaY;
-            const uint32_t product2 = bozo::fmul(ctx, firstHitDeltaY, firstHitDeltaY);
-            const uint32_t product3 = bozo::fmul(ctx, secondHitDeltaX2, secondHitDeltaX2);
+            const uint32_t firstDySq = bozo::fmul(ctx, firstHitDeltaY, firstHitDeltaY);
+            const uint32_t secondDxSq = bozo::fmul(ctx, secondHitDeltaX2, secondHitDeltaX2);
             const uint32_t firstHitDeltaZ = as<TerrainTestCellFrame>(call.sp())->firstHitDeltaZ;
-            const uint32_t product4 = bozo::fmul(ctx, secondHitDeltaY, secondHitDeltaY);
+            const uint32_t secondDySq = bozo::fmul(ctx, secondHitDeltaY, secondHitDeltaY);
             const uint32_t secondHitDeltaZ = as<TerrainTestCellFrame>(call.sp())->secondHitDeltaZ;
-            const uint32_t sum7 = bozo::fadd(ctx, product, product2);
-            const uint32_t product5 = bozo::fmul(ctx, firstHitDeltaZ, firstHitDeltaZ);
-            const uint32_t sum8 = bozo::fadd(ctx, product3, product4);
-            const uint32_t product6 = bozo::fmul(ctx, secondHitDeltaZ, secondHitDeltaZ);
-            const uint32_t sum9 = bozo::fadd(ctx, sum7, product5);
-            const uint32_t sum10 = bozo::fadd(ctx, sum8, product6);
-            f[0] = product6;
-            f[1] = product5;
-            f[2] = product4;
-            f[3] = product2;
-            f[4] = sum8;
-            f[5] = sum7;
-            secondDistSq = sum10;
-            firstDistSq = sum9;
+            const uint32_t firstDxySq = bozo::fadd(ctx, firstDxSq, firstDySq);
+            const uint32_t firstDzSq = bozo::fmul(ctx, firstHitDeltaZ, firstHitDeltaZ);
+            const uint32_t secondDxySq = bozo::fadd(ctx, secondDxSq, secondDySq);
+            const uint32_t secondDzSq = bozo::fmul(ctx, secondHitDeltaZ, secondHitDeltaZ);
+            const uint32_t firstDistSqValue = bozo::fadd(ctx, firstDxySq, firstDzSq);
+            const uint32_t secondDistSqValue = bozo::fadd(ctx, secondDxySq, secondDzSq);
+            f[0] = secondDzSq;
+            f[1] = firstDzSq;
+            f[2] = secondDySq;
+            f[3] = firstDySq;
+            f[4] = secondDxySq;
+            f[5] = firstDxySq;
+            secondDistSq = secondDistSqValue;
+            firstDistSq = firstDistSqValue;
         }
         goto nearer;
     }
@@ -9476,20 +9476,20 @@ onlySecond:
     {
         const uint32_t secondHitDeltaX3 = as<TerrainTestCellFrame>(call.sp())->secondHitDeltaX;
         const uint32_t secondHitDeltaY2 = as<TerrainTestCellFrame>(call.sp())->secondHitDeltaY;
-        const uint32_t product7 = bozo::fmul(ctx, secondHitDeltaX3, secondHitDeltaX3);
+        const uint32_t onlySecondDxSq = bozo::fmul(ctx, secondHitDeltaX3, secondHitDeltaX3);
         const uint32_t secondHitDeltaZ2 = as<TerrainTestCellFrame>(call.sp())->secondHitDeltaZ;
-        const uint32_t product8 = bozo::fmul(ctx, secondHitDeltaY2, secondHitDeltaY2);
+        const uint32_t onlySecondDySq = bozo::fmul(ctx, secondHitDeltaY2, secondHitDeltaY2);
         const uint32_t c1e06 = 0x49742400u; // 1e+06f
-        const uint32_t product9 = bozo::fmul(ctx, secondHitDeltaZ2, secondHitDeltaZ2);
-        const uint32_t sum11 = bozo::fadd(ctx, product7, product8);
-        const uint32_t sum12 = bozo::fadd(ctx, sum11, product9);
-        const uint32_t sum13 = bozo::fadd(ctx, sum12, c1e06);
-        f[0] = product9;
-        f[1] = sum11;
-        f[2] = product8;
+        const uint32_t onlySecondDzSq = bozo::fmul(ctx, secondHitDeltaZ2, secondHitDeltaZ2);
+        const uint32_t onlySecondDxySq = bozo::fadd(ctx, onlySecondDxSq, onlySecondDySq);
+        const uint32_t onlySecondDistSq = bozo::fadd(ctx, onlySecondDxySq, onlySecondDzSq);
+        const uint32_t farFirstDistSq = bozo::fadd(ctx, onlySecondDistSq, c1e06);
+        f[0] = onlySecondDzSq;
+        f[1] = onlySecondDxySq;
+        f[2] = onlySecondDySq;
         f[3] = c1e06;
-        secondDistSq = sum12;
-        firstDistSq = sum13;
+        secondDistSq = onlySecondDistSq;
+        firstDistSq = farFirstDistSq;
     }
     goto nearer;
 firstOnly:
@@ -9501,20 +9501,20 @@ firstOnly:
         {
             const uint32_t firstHitDeltaX3 = as<TerrainTestCellFrame>(call.sp())->firstHitDeltaX;
             const uint32_t firstHitDeltaY2 = as<TerrainTestCellFrame>(call.sp())->firstHitDeltaY;
-            const uint32_t product10 = bozo::fmul(ctx, firstHitDeltaX3, firstHitDeltaX3);
+            const uint32_t onlyFirstDxSq = bozo::fmul(ctx, firstHitDeltaX3, firstHitDeltaX3);
             const uint32_t firstHitDeltaZ2 = as<TerrainTestCellFrame>(call.sp())->firstHitDeltaZ;
-            const uint32_t product11 = bozo::fmul(ctx, firstHitDeltaY2, firstHitDeltaY2);
+            const uint32_t onlyFirstDySq = bozo::fmul(ctx, firstHitDeltaY2, firstHitDeltaY2);
             const uint32_t c1e062 = 0x49742400u; // 1e+06f
-            const uint32_t product12 = bozo::fmul(ctx, firstHitDeltaZ2, firstHitDeltaZ2);
-            const uint32_t sum14 = bozo::fadd(ctx, product10, product11);
-            const uint32_t sum15 = bozo::fadd(ctx, sum14, product12);
-            const uint32_t sum16 = bozo::fadd(ctx, sum15, c1e062);
-            f[0] = product12;
-            f[1] = sum14;
-            f[2] = product11;
+            const uint32_t onlyFirstDzSq = bozo::fmul(ctx, firstHitDeltaZ2, firstHitDeltaZ2);
+            const uint32_t onlyFirstDxySq = bozo::fadd(ctx, onlyFirstDxSq, onlyFirstDySq);
+            const uint32_t onlyFirstDistSq = bozo::fadd(ctx, onlyFirstDxySq, onlyFirstDzSq);
+            const uint32_t farSecondDistSq = bozo::fadd(ctx, onlyFirstDistSq, c1e062);
+            f[0] = onlyFirstDzSq;
+            f[1] = onlyFirstDxySq;
+            f[2] = onlyFirstDySq;
             f[3] = c1e062;
-            secondDistSq = sum16;
-            firstDistSq = sum15;
+            secondDistSq = farSecondDistSq;
+            firstDistSq = onlyFirstDistSq;
         }
     }
 nearer:
@@ -9539,15 +9539,15 @@ nearer:
             const uint32_t worldFromX4 = as<TerrainTestCellFrame>(call.sp())->worldFromX;
             const uint32_t worldFromY3 = as<TerrainTestCellFrame>(call.sp())->worldFromY;
             const uint32_t worldFromZ3 = as<TerrainTestCellFrame>(call.sp())->worldFromZ;
-            const uint32_t sum17 = bozo::fadd(ctx, worldFromX4, gridTransX);
-            const uint32_t sum18 = bozo::fadd(ctx, worldFromY3, gridTransY);
-            const uint32_t sum19 = bozo::fadd(ctx, worldFromZ3, f5Value3);
-            as<TerrainTestCellFrame>(call.sp())->worldFromX = sum17;
-            as<TerrainTestCellFrame>(call.sp())->worldFromY = sum18;
-            as<TerrainTestCellFrame>(call.sp())->worldFromZ = sum19;
-            f[0] = sum19;
-            f[1] = sum18;
-            f[2] = sum17;
+            const uint32_t firstHitWorldX = bozo::fadd(ctx, worldFromX4, gridTransX);
+            const uint32_t firstHitWorldY = bozo::fadd(ctx, worldFromY3, gridTransY);
+            const uint32_t firstHitWorldZ = bozo::fadd(ctx, worldFromZ3, f5Value3);
+            as<TerrainTestCellFrame>(call.sp())->worldFromX = firstHitWorldX;
+            as<TerrainTestCellFrame>(call.sp())->worldFromY = firstHitWorldY;
+            as<TerrainTestCellFrame>(call.sp())->worldFromZ = firstHitWorldZ;
+            f[0] = firstHitWorldZ;
+            f[1] = firstHitWorldY;
+            f[2] = firstHitWorldX;
             f[5] = f5Value3;
         }
         if (call.callGuest(8, kMathfCopyVector, kFirstPoint)) return;
@@ -9561,12 +9561,12 @@ nearer:
         call.move(a1, s0);
         {
             as<TerrainTestCellFrame>(call.sp())->firstNormalZ = firstNormalZ;
-            const uint32_t product13 = bozo::fmul(ctx, negZScale, tri1RiseY);
-            const uint32_t product14 = bozo::fmul(ctx, negZScale, tri1RiseX);
-            as<TerrainTestCellFrame>(call.sp())->firstNormalY = product13;
-            as<TerrainTestCellFrame>(call.sp())->firstNormalX = product14;
-            f[0] = product14;
-            f[1] = product13;
+            const uint32_t firstNormalYValue = bozo::fmul(ctx, negZScale, tri1RiseY);
+            const uint32_t firstNormalXValue = bozo::fmul(ctx, negZScale, tri1RiseX);
+            as<TerrainTestCellFrame>(call.sp())->firstNormalY = firstNormalYValue;
+            as<TerrainTestCellFrame>(call.sp())->firstNormalX = firstNormalXValue;
+            f[0] = firstNormalXValue;
+            f[1] = firstNormalYValue;
         }
         if (call.callGuest(8, kMathfNormalize, kFirstNormalized)) return;
     firstNormalized:
@@ -9597,15 +9597,15 @@ secondTurned:
         const uint32_t worldFromX5 = as<TerrainTestCellFrame>(call.sp())->worldFromX;
         const uint32_t worldFromY4 = as<TerrainTestCellFrame>(call.sp())->worldFromY;
         const uint32_t worldFromZ4 = as<TerrainTestCellFrame>(call.sp())->worldFromZ;
-        const uint32_t sum20 = bozo::fadd(ctx, worldFromX5, gridTransX);
-        const uint32_t sum21 = bozo::fadd(ctx, worldFromY4, gridTransY);
-        const uint32_t sum22 = bozo::fadd(ctx, worldFromZ4, f5Value4);
-        as<TerrainTestCellFrame>(call.sp())->worldFromX = sum20;
-        as<TerrainTestCellFrame>(call.sp())->worldFromY = sum21;
-        as<TerrainTestCellFrame>(call.sp())->worldFromZ = sum22;
-        f[0] = sum22;
-        f[1] = sum21;
-        f[2] = sum20;
+        const uint32_t secondHitWorldX = bozo::fadd(ctx, worldFromX5, gridTransX);
+        const uint32_t secondHitWorldY = bozo::fadd(ctx, worldFromY4, gridTransY);
+        const uint32_t secondHitWorldZ = bozo::fadd(ctx, worldFromZ4, f5Value4);
+        as<TerrainTestCellFrame>(call.sp())->worldFromX = secondHitWorldX;
+        as<TerrainTestCellFrame>(call.sp())->worldFromY = secondHitWorldY;
+        as<TerrainTestCellFrame>(call.sp())->worldFromZ = secondHitWorldZ;
+        f[0] = secondHitWorldZ;
+        f[1] = secondHitWorldY;
+        f[2] = secondHitWorldX;
         f[5] = f5Value4;
     }
     if (call.callGuest(8, kMathfCopyVector, kSecondPoint)) return;
@@ -9619,12 +9619,12 @@ secondPoint:
     call.move(a1, s0);
     {
         as<TerrainTestCellFrame>(call.sp())->secondNormalZ = secondNormalZ;
-        const uint32_t product15 = bozo::fmul(ctx, negZScale, tri2RiseY);
-        const uint32_t product16 = bozo::fmul(ctx, negZScale, tri2RiseX);
-        as<TerrainTestCellFrame>(call.sp())->secondNormalY = product15;
-        as<TerrainTestCellFrame>(call.sp())->secondNormalX = product16;
-        f[0] = product16;
-        f[1] = product15;
+        const uint32_t secondNormalYValue = bozo::fmul(ctx, negZScale, tri2RiseY);
+        const uint32_t secondNormalXValue = bozo::fmul(ctx, negZScale, tri2RiseX);
+        as<TerrainTestCellFrame>(call.sp())->secondNormalY = secondNormalYValue;
+        as<TerrainTestCellFrame>(call.sp())->secondNormalX = secondNormalXValue;
+        f[0] = secondNormalXValue;
+        f[1] = secondNormalYValue;
     }
     if (call.callGuest(8, kMathfNormalize, kSecondNormalized)) return;
 secondNormalized:
@@ -9693,14 +9693,14 @@ drawIntersects:
             boxMaxZ2 = as<TerrainTestCellFrame>(call.sp())->boxMaxZ;
             const uint64_t zw2 = as<FVector>(fVector)->zw;
             {
-                const uint32_t difference4 = bozo::fsub(ctx, boxMaxZ2, 0x43fa0000u);
+                const uint32_t loweredBoxMaxZ = bozo::fsub(ctx, boxMaxZ2, 0x43fa0000u);
                 as<TerrainTestCellFrame>(call.sp())->outlineStartZW = zw2;
                 const uint32_t boxMinZ2 = as<TerrainTestCellFrame>(call.sp())->boxMinZ;
-                as<TerrainTestCellFrame>(call.sp())->boxMaxZ = difference4;
-                const uint32_t sum23 = bozo::fadd(ctx, boxMinZ2, 0x43fa0000u);
-                as<TerrainTestCellFrame>(call.sp())->boxMinZ = sum23;
-                f[0] = sum23;
-                f[1] = difference4;
+                as<TerrainTestCellFrame>(call.sp())->boxMaxZ = loweredBoxMaxZ;
+                const uint32_t raisedBoxMinZ = bozo::fadd(ctx, boxMinZ2, 0x43fa0000u);
+                as<TerrainTestCellFrame>(call.sp())->boxMinZ = raisedBoxMinZ;
+                f[0] = raisedBoxMinZ;
+                f[1] = loweredBoxMaxZ;
             }
             call.leave(at, 0x43fa0000);
             call.leave64(v0, zw2);
@@ -9756,72 +9756,72 @@ TMB_ROUTINE(0x1f30a0, "terrainRayTest__FP8_fvectorT0P9_hdResultP15_terraincontex
     uint32_t gridToX2;
     uint32_t gridToY;
     uint32_t gridToY2;
-    uint32_t asInt;
+    uint32_t endRowInt;
     uint32_t gridFromX26;
     uint32_t gridToX3;
-    uint32_t asInt2;
+    uint32_t endColumnInt;
     uint32_t deltaX3;
     uint32_t deltaY2;
-    uint32_t asInt3;
-    uint32_t asInt4;
-    uint32_t difference29;
+    uint32_t startColumnInt;
+    uint32_t startRowInt;
+    uint32_t rayDeltaY;
     uint32_t gridFromZ3;
     uint32_t deltaX4;
     uint32_t deltaY3;
     uint32_t gridToX4;
     uint32_t gridToY3;
-    uint32_t quotient;
+    uint32_t rowEdgeYScaledA;
     uint32_t gridFromY10;
     uint32_t gridFromX27;
-    uint32_t quotient2;
+    uint32_t fromYScaledA;
     uint32_t gridToX5;
     uint32_t gridToY4;
-    uint32_t quotient3;
+    uint32_t rowEdgeYScaledB;
     uint32_t gridFromY11;
     uint32_t gridFromX28;
-    uint32_t quotient4;
+    uint32_t fromYScaledB;
     uint32_t gridToY5;
-    uint32_t quotient5;
+    uint32_t rowEdgeYScaledC;
     uint32_t gridFromY12;
     uint32_t gridFromX29;
-    uint32_t quotient6;
+    uint32_t fromYScaledC;
     uint32_t gridToY6;
-    uint32_t quotient7;
+    uint32_t rowEdgeYScaledD;
     uint32_t gridFromY13;
     uint32_t gridFromX30;
-    uint32_t quotient8;
+    uint32_t fromYScaledD;
     uint32_t gridToX6;
     uint32_t gridToY7;
     uint32_t gridToZ2;
     uint32_t gridFromX31;
     uint32_t gridFromY14;
-    uint32_t difference30;
+    uint32_t columnEdgeRunE;
     uint32_t gridToX7;
     uint32_t gridToY8;
     uint32_t gridToZ3;
     uint32_t gridFromX32;
     uint32_t gridFromY15;
-    uint32_t difference31;
+    uint32_t columnEdgeRunF;
     uint32_t gridToY9;
     uint32_t gridToZ4;
     uint32_t gridFromX33;
     uint32_t gridFromY16;
-    uint32_t difference32;
+    uint32_t columnEdgeRunG;
     uint32_t gridToY10;
     uint32_t gridToZ5;
     uint32_t gridFromX34;
     uint32_t gridFromY17;
-    uint32_t difference33;
+    uint32_t columnEdgeRunH;
     uint32_t markerEndZ;
     uint32_t markerEndZ2;
-    uint32_t asFloat10;
-    uint32_t asFloat12;
-    uint32_t asFloat14;
-    uint32_t asFloat16;
-    uint32_t asFloat2;
-    uint32_t asFloat4;
-    uint32_t asFloat6;
-    uint32_t asFloat8;
+    uint32_t columnEdgeXE;
+    uint32_t columnEdgeXF;
+    uint32_t columnEdgeXG;
+    uint32_t columnEdgeXH;
+    uint32_t rowEdgeYA;
+    uint32_t rowEdgeYB;
+    uint32_t rowEdgeYC;
+    uint32_t rowEdgeYD;
     uint32_t f3Value;
     uint32_t gridFromZ;
     uint32_t noTerrain;
@@ -9968,20 +9968,20 @@ fromTurned:
     {
         gridFromX25 = as<TerrainRayTestFrame>(call.sp())->gridFromX;
         as<TerrainRayTestFrame>(call.sp())->stepX = 0xffffffffu;
-        const uint32_t result = call.sp() + offsetof(TerrainRayTestFrame, gridToX);
+        const uint32_t gridToOut = call.sp() + offsetof(TerrainRayTestFrame, gridToX);
         gridFromY9 = as<TerrainRayTestFrame>(call.sp())->gridFromY;
         const uint64_t vector = contextMatrix.full();
         {
             const uint32_t f5Value = std::bit_cast<uint32_t>(as<terraincontext>(terrainContext)->invTransX);
             const uint32_t f2Value = std::bit_cast<uint32_t>(as<terraincontext>(terrainContext)->invTransY);
             f3Value = std::bit_cast<uint32_t>(as<terraincontext>(terrainContext)->invTransZ);
-            const uint32_t sum = bozo::fadd(ctx, gridFromX25, f5Value);
+            const uint32_t movedFromX = bozo::fadd(ctx, gridFromX25, f5Value);
             gridFromZ = as<TerrainRayTestFrame>(call.sp())->gridFromZ;
-            const uint32_t sum2 = bozo::fadd(ctx, gridFromY9, f2Value);
-            f[1] = sum2;
+            const uint32_t movedFromY = bozo::fadd(ctx, gridFromY9, f2Value);
+            f[1] = movedFromY;
             f[2] = f2Value;
             f[3] = f3Value;
-            f[4] = sum;
+            f[4] = movedFromX;
             f[5] = f5Value;
         }
         const uint32_t to = as<TerrainRayTestFrame>(call.sp())->to;
@@ -9993,8 +9993,8 @@ fromTurned:
         call.leave(v0, 0xffffffffu);
         call.leave64(a0, vector);
         call.leave(a1, to);
-        call.leave(a2, result);
-        call.leave(s1, result);
+        call.leave(a2, gridToOut);
+        call.leave(s1, gridToOut);
         cell = call.reg(s1);
     }
     if (call.callGuest(8, kMulVec, kToTurned)) return;
@@ -10010,16 +10010,16 @@ toTurned:
         {
             const uint32_t f3Value2 = std::bit_cast<uint32_t>(as<terraincontext>(terrainContext)->invTransY);
             const uint32_t f4Value = std::bit_cast<uint32_t>(as<terraincontext>(terrainContext)->invTransZ);
-            const uint32_t sum3 = bozo::fadd(ctx, gridToX2, gridOffsetX);
+            const uint32_t movedToX = bozo::fadd(ctx, gridToX2, gridOffsetX);
             const uint32_t gridToZ = as<TerrainRayTestFrame>(call.sp())->gridToZ;
-            const uint32_t sum4 = bozo::fadd(ctx, gridToY, f3Value2);
-            const uint32_t sum5 = bozo::fadd(ctx, gridToZ, f4Value);
-            as<TerrainRayTestFrame>(call.sp())->gridToX = sum3;
-            as<TerrainRayTestFrame>(call.sp())->gridToY = sum4;
-            as<TerrainRayTestFrame>(call.sp())->gridToZ = sum5;
-            f[0] = sum5;
-            f[1] = sum3;
-            f[2] = sum4;
+            const uint32_t movedToY = bozo::fadd(ctx, gridToY, f3Value2);
+            const uint32_t movedToZ = bozo::fadd(ctx, gridToZ, f4Value);
+            as<TerrainRayTestFrame>(call.sp())->gridToX = movedToX;
+            as<TerrainRayTestFrame>(call.sp())->gridToY = movedToY;
+            as<TerrainRayTestFrame>(call.sp())->gridToZ = movedToZ;
+            f[0] = movedToZ;
+            f[1] = movedToX;
+            f[2] = movedToY;
             f[3] = f3Value2;
             f[4] = f4Value;
         }
@@ -10032,22 +10032,22 @@ delta:
         f[7] = gridToY2;
         const uint32_t pointPtr2 = call.sp() + offsetof(TerrainRayTestFrame, markerEndXY);
         as<TerrainRayTestFrame>(call.sp())->pointPtr = pointPtr2;
-        asInt = bozo::ps2f::toInt(gridToY2);
-        const uint32_t endRow = asInt;
+        endRowInt = bozo::ps2f::toInt(gridToY2);
+        const uint32_t endRow = endRowInt;
         gridFromX26 = as<TerrainRayTestFrame>(call.sp())->gridFromX;
         f[6] = gridFromX26;
         gridToX3 = as<TerrainRayTestFrame>(call.sp())->gridToX;
         const uint32_t prevPointAt = call.sp() + offsetof(TerrainRayTestFrame, markerStartXY);
         f[4] = 0;
-        asInt2 = bozo::ps2f::toInt(gridToX3);
-        const uint32_t endColumn = asInt2;
+        endColumnInt = bozo::ps2f::toInt(gridToX3);
+        const uint32_t endColumn = endColumnInt;
         deltaX3 = as<TerrainRayTestFrame>(call.sp())->deltaX;
         f[2] = deltaX3;
         rayDeltaX = bozo::fsub(ctx, gridToX3, gridFromX26);
         deltaY2 = as<TerrainRayTestFrame>(call.sp())->deltaY;
         f[3] = deltaY2;
-        asInt3 = bozo::ps2f::toInt(gridFromX26);
-        const uint32_t startColumn = asInt3;
+        startColumnInt = bozo::ps2f::toInt(gridFromX26);
+        const uint32_t startColumn = startColumnInt;
         rayFromY = as<TerrainRayTestFrame>(call.sp())->gridFromY;
         rayDeltaZ = as<TerrainRayTestFrame>(call.sp())->deltaZ;
         slopeXY = bozo::fdiv(ctx, deltaX3, deltaY2);
@@ -10064,9 +10064,9 @@ delta:
     bozo::fcompare(ctx, bozo::ps2f::le(0u, rayDeltaX));
     as<TerrainRayTestFrame>(call.sp())->prevPointPtr = call.reg(a0);
     slopeZX = bozo::fdiv(ctx, rayDeltaZ, deltaX3);
-    asInt4 = bozo::ps2f::toInt(rayFromY);
-    f[0] = asInt4;
-    cellRow = asInt4;
+    startRowInt = bozo::ps2f::toInt(rayFromY);
+    f[0] = startRowInt;
+    cellRow = startRowInt;
     cell = cellRow;
     slopeYX = bozo::fdiv(ctx, deltaY2, deltaX3);
     if (bozo::fcond(ctx))
@@ -10074,10 +10074,10 @@ delta:
         call.leave(v0, 1);
         as<TerrainRayTestFrame>(call.sp())->stepX = 1u;
     }
-    difference29 = bozo::fsub(ctx, gridToY2, rayFromY);
-    f[0] = difference29;
+    rayDeltaY = bozo::fsub(ctx, gridToY2, rayFromY);
+    f[0] = rayDeltaY;
     call.leave(v1, 0xffffffff);
-    bozo::fcompare(ctx, bozo::ps2f::le(0u, difference29));
+    bozo::fcompare(ctx, bozo::ps2f::le(0u, rayDeltaY));
     as<TerrainRayTestFrame>(call.sp())->stepY = 0xffffffffu;
     if (bozo::fcond(ctx))
     {
@@ -10141,61 +10141,61 @@ crossingA:
     call.leave(v0, column + call.reg(a0));
     {
         const uint32_t f2Value2 = call.reg(v0);
-        const uint32_t asFloat = bozo::ps2f::fromInt(f2Value2);
-        as<FVector>(fVector)->x = std::bit_cast<float>(static_cast<uint32_t>(asFloat));
+        const uint32_t columnEdgeXA = bozo::ps2f::fromInt(f2Value2);
+        as<FVector>(fVector)->x = std::bit_cast<float>(static_cast<uint32_t>(columnEdgeXA));
         const uint32_t gridFromX = as<TerrainRayTestFrame>(call.sp())->gridFromX;
         const uint32_t gridFromY = as<TerrainRayTestFrame>(call.sp())->gridFromY;
-        const uint32_t difference = bozo::fsub(ctx, asFloat, gridFromX);
-        const uint32_t product = bozo::fmul(ctx, slopeYX, difference);
-        const uint32_t sum6 = bozo::fadd(ctx, gridFromY, product);
-        as<FVector>(fVector)->y = std::bit_cast<float>(static_cast<uint32_t>(sum6));
+        const uint32_t columnEdgeRunA = bozo::fsub(ctx, columnEdgeXA, gridFromX);
+        const uint32_t columnEdgeRiseYA = bozo::fmul(ctx, slopeYX, columnEdgeRunA);
+        const uint32_t columnEdgeYA = bozo::fadd(ctx, gridFromY, columnEdgeRiseYA);
+        as<FVector>(fVector)->y = std::bit_cast<float>(static_cast<uint32_t>(columnEdgeYA));
         const uint32_t gridFromX2 = as<TerrainRayTestFrame>(call.sp())->gridFromX;
         const uint32_t gridFromZ5 = as<TerrainRayTestFrame>(call.sp())->gridFromZ;
-        const uint32_t difference2 = bozo::fsub(ctx, asFloat, gridFromX2);
-        const uint32_t product2 = bozo::fmul(ctx, slopeZX, difference2);
-        const uint32_t sum7 = bozo::fadd(ctx, gridFromZ5, product2);
-        f[0] = sum7;
-        f[1] = sum6;
-        f[2] = product2;
+        const uint32_t columnEdgeRunZA = bozo::fsub(ctx, columnEdgeXA, gridFromX2);
+        const uint32_t columnEdgeRiseZA = bozo::fmul(ctx, slopeZX, columnEdgeRunZA);
+        const uint32_t columnEdgeZA = bozo::fadd(ctx, gridFromZ5, columnEdgeRiseZA);
+        f[0] = columnEdgeZA;
+        f[1] = columnEdgeYA;
+        f[2] = columnEdgeRiseZA;
         f[3] = gridFromX2;
     }
 storeZA:
     {
         as<FVector>(fVector)->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         const uint32_t f1Value = hit;
-        asFloat2 = bozo::ps2f::fromInt(f1Value);
+        rowEdgeYA = bozo::ps2f::fromInt(f1Value);
         const uint32_t f0Value = std::bit_cast<uint32_t>(as<FVector>(fVector)->y);
-        bozo::fcompare(ctx, bozo::ps2f::lt(asFloat2, f0Value));
+        bozo::fcompare(ctx, bozo::ps2f::lt(rowEdgeYA, f0Value));
         f[0] = f0Value;
-        f[1] = asFloat2;
+        f[1] = rowEdgeYA;
     }
     call.move(t1, s1);
     if (bozo::fcond(ctx))
     {
-        as<FVector>(fVector)->y = std::bit_cast<float>(static_cast<uint32_t>(asFloat2));
-        quotient = bozo::fdiv(ctx, asFloat2, slopeYX);
+        as<FVector>(fVector)->y = std::bit_cast<float>(static_cast<uint32_t>(rowEdgeYA));
+        rowEdgeYScaledA = bozo::fdiv(ctx, rowEdgeYA, slopeYX);
         call.move(a0, s6);
         gridFromY10 = as<TerrainRayTestFrame>(call.sp())->gridFromY;
         call.move(a1, s0);
         gridFromX27 = as<TerrainRayTestFrame>(call.sp())->gridFromX;
         call.move(a2, fp);
-        quotient2 = bozo::fdiv(ctx, gridFromY10, slopeYX);
+        fromYScaledA = bozo::fdiv(ctx, gridFromY10, slopeYX);
         call.move(a3, s7);
         call.move(t0, s2);
         cellRow.setFull(call.reg64(s3));
         {
             cell = cellRow;
-            const uint32_t sum8 = bozo::fadd(ctx, quotient, gridFromX27);
-            const uint32_t difference3 = bozo::fsub(ctx, sum8, quotient2);
-            as<FVector>(fVector)->x = std::bit_cast<float>(static_cast<uint32_t>(difference3));
+            const uint32_t rowEdgeXRawA = bozo::fadd(ctx, rowEdgeYScaledA, gridFromX27);
+            const uint32_t rowEdgeXA = bozo::fsub(ctx, rowEdgeXRawA, fromYScaledA);
+            as<FVector>(fVector)->x = std::bit_cast<float>(static_cast<uint32_t>(rowEdgeXA));
             const uint32_t gridFromX3 = as<TerrainRayTestFrame>(call.sp())->gridFromX;
             const uint32_t gridFromZ6 = as<TerrainRayTestFrame>(call.sp())->gridFromZ;
-            const uint32_t difference4 = bozo::fsub(ctx, difference3, gridFromX3);
-            const uint32_t product3 = bozo::fmul(ctx, slopeZX, difference4);
-            const uint32_t sum9 = bozo::fadd(ctx, gridFromZ6, product3);
-            as<FVector>(fVector)->z = std::bit_cast<float>(static_cast<uint32_t>(sum9));
-            f[0] = sum9;
-            f[1] = product3;
+            const uint32_t rowEdgeRunA = bozo::fsub(ctx, rowEdgeXA, gridFromX3);
+            const uint32_t rowEdgeRiseZA = bozo::fmul(ctx, slopeZX, rowEdgeRunA);
+            const uint32_t rowEdgeZA = bozo::fadd(ctx, gridFromZ6, rowEdgeRiseZA);
+            as<FVector>(fVector)->z = std::bit_cast<float>(static_cast<uint32_t>(rowEdgeZA));
+            f[0] = rowEdgeZA;
+            f[1] = rowEdgeRiseZA;
             f[2] = gridFromX3;
         }
         if (call.callGuest(8, kTerrainTestCell, kCrossA)) return;
@@ -10272,62 +10272,62 @@ stepXPosYNeg:
 crossingB:
     {
         const uint32_t f2Value3 = call.reg(v0);
-        const uint32_t asFloat3 = bozo::ps2f::fromInt(f2Value3);
-        as<FVector>(fVector)->x = std::bit_cast<float>(static_cast<uint32_t>(asFloat3));
+        const uint32_t columnEdgeXB = bozo::ps2f::fromInt(f2Value3);
+        as<FVector>(fVector)->x = std::bit_cast<float>(static_cast<uint32_t>(columnEdgeXB));
         const uint32_t gridFromX4 = as<TerrainRayTestFrame>(call.sp())->gridFromX;
         const uint32_t gridFromY2 = as<TerrainRayTestFrame>(call.sp())->gridFromY;
-        const uint32_t difference5 = bozo::fsub(ctx, asFloat3, gridFromX4);
-        const uint32_t product4 = bozo::fmul(ctx, slopeYX, difference5);
-        const uint32_t sum10 = bozo::fadd(ctx, gridFromY2, product4);
-        as<FVector>(fVector)->y = std::bit_cast<float>(static_cast<uint32_t>(sum10));
+        const uint32_t columnEdgeRunB = bozo::fsub(ctx, columnEdgeXB, gridFromX4);
+        const uint32_t columnEdgeRiseYB = bozo::fmul(ctx, slopeYX, columnEdgeRunB);
+        const uint32_t columnEdgeYB = bozo::fadd(ctx, gridFromY2, columnEdgeRiseYB);
+        as<FVector>(fVector)->y = std::bit_cast<float>(static_cast<uint32_t>(columnEdgeYB));
         const uint32_t gridFromX5 = as<TerrainRayTestFrame>(call.sp())->gridFromX;
         const uint32_t gridFromZ7 = as<TerrainRayTestFrame>(call.sp())->gridFromZ;
-        const uint32_t difference6 = bozo::fsub(ctx, asFloat3, gridFromX5);
-        const uint32_t product5 = bozo::fmul(ctx, slopeZX, difference6);
-        const uint32_t sum11 = bozo::fadd(ctx, gridFromZ7, product5);
-        f[0] = sum11;
-        f[1] = sum10;
-        f[2] = product5;
+        const uint32_t columnEdgeRunZB = bozo::fsub(ctx, columnEdgeXB, gridFromX5);
+        const uint32_t columnEdgeRiseZB = bozo::fmul(ctx, slopeZX, columnEdgeRunZB);
+        const uint32_t columnEdgeZB = bozo::fadd(ctx, gridFromZ7, columnEdgeRiseZB);
+        f[0] = columnEdgeZB;
+        f[1] = columnEdgeYB;
+        f[2] = columnEdgeRiseZB;
         f[3] = gridFromX5;
     }
 storeZB:
     {
         as<FVector>(fVector)->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         const uint32_t f1Value2 = cell;
-        asFloat4 = bozo::ps2f::fromInt(f1Value2);
+        rowEdgeYB = bozo::ps2f::fromInt(f1Value2);
         const uint32_t f0Value2 = std::bit_cast<uint32_t>(as<FVector>(fVector)->y);
-        bozo::fcompare(ctx, bozo::ps2f::lt(f0Value2, asFloat4));
+        bozo::fcompare(ctx, bozo::ps2f::lt(f0Value2, rowEdgeYB));
         f[0] = f0Value2;
-        f[1] = asFloat4;
+        f[1] = rowEdgeYB;
     }
     call.move(t1, s1);
     if (bozo::fcond(ctx))
     {
         {
-            as<FVector>(fVector)->y = std::bit_cast<float>(static_cast<uint32_t>(asFloat4));
-            quotient3 = bozo::fdiv(ctx, asFloat4, slopeYX);
+            as<FVector>(fVector)->y = std::bit_cast<float>(static_cast<uint32_t>(rowEdgeYB));
+            rowEdgeYScaledB = bozo::fdiv(ctx, rowEdgeYB, slopeYX);
             const uint64_t from = prevPoint.full();
             gridFromY11 = as<TerrainRayTestFrame>(call.sp())->gridFromY;
             const uint64_t exitPoint = leavePoint.full();
             gridFromX28 = as<TerrainRayTestFrame>(call.sp())->gridFromX;
             const uint64_t res = rayResult.full();
-            quotient4 = bozo::fdiv(ctx, gridFromY11, slopeYX);
+            fromYScaledB = bozo::fdiv(ctx, gridFromY11, slopeYX);
             const uint32_t stepY2 = as<TerrainRayTestFrame>(call.sp())->stepY;
             const uint64_t contextArg = rayContext.full();
             const uint64_t cellColumnArg = cellColumn.full();
             const uint32_t cellPlusStepY2 = cell + stepY2;
             {
-                const uint32_t sum12 = bozo::fadd(ctx, quotient3, gridFromX28);
-                const uint32_t difference7 = bozo::fsub(ctx, sum12, quotient4);
-                as<FVector>(fVector)->x = std::bit_cast<float>(static_cast<uint32_t>(difference7));
+                const uint32_t rowEdgeXRawB = bozo::fadd(ctx, rowEdgeYScaledB, gridFromX28);
+                const uint32_t rowEdgeXB = bozo::fsub(ctx, rowEdgeXRawB, fromYScaledB);
+                as<FVector>(fVector)->x = std::bit_cast<float>(static_cast<uint32_t>(rowEdgeXB));
                 const uint32_t gridFromX6 = as<TerrainRayTestFrame>(call.sp())->gridFromX;
                 const uint32_t gridFromZ8 = as<TerrainRayTestFrame>(call.sp())->gridFromZ;
-                const uint32_t difference8 = bozo::fsub(ctx, difference7, gridFromX6);
-                const uint32_t product6 = bozo::fmul(ctx, slopeZX, difference8);
-                const uint32_t sum13 = bozo::fadd(ctx, gridFromZ8, product6);
-                as<FVector>(fVector)->z = std::bit_cast<float>(static_cast<uint32_t>(sum13));
-                f[0] = sum13;
-                f[1] = product6;
+                const uint32_t rowEdgeRunB = bozo::fsub(ctx, rowEdgeXB, gridFromX6);
+                const uint32_t rowEdgeRiseZB = bozo::fmul(ctx, slopeZX, rowEdgeRunB);
+                const uint32_t rowEdgeZB = bozo::fadd(ctx, gridFromZ8, rowEdgeRiseZB);
+                as<FVector>(fVector)->z = std::bit_cast<float>(static_cast<uint32_t>(rowEdgeZB));
+                f[0] = rowEdgeZB;
+                f[1] = rowEdgeRiseZB;
                 f[2] = gridFromX6;
             }
             call.leave(v0, stepY2);
@@ -10415,61 +10415,61 @@ stepXNegYPos:
 innerC:
     {
         const uint32_t f2Value4 = column;
-        const uint32_t asFloat5 = bozo::ps2f::fromInt(f2Value4);
-        as<FVector>(fVector)->x = std::bit_cast<float>(static_cast<uint32_t>(asFloat5));
+        const uint32_t columnEdgeXC = bozo::ps2f::fromInt(f2Value4);
+        as<FVector>(fVector)->x = std::bit_cast<float>(static_cast<uint32_t>(columnEdgeXC));
         const uint32_t gridFromX7 = as<TerrainRayTestFrame>(call.sp())->gridFromX;
         const uint32_t gridFromY3 = as<TerrainRayTestFrame>(call.sp())->gridFromY;
-        const uint32_t difference9 = bozo::fsub(ctx, asFloat5, gridFromX7);
-        const uint32_t product7 = bozo::fmul(ctx, slopeYX, difference9);
-        const uint32_t sum14 = bozo::fadd(ctx, gridFromY3, product7);
-        as<FVector>(fVector)->y = std::bit_cast<float>(static_cast<uint32_t>(sum14));
+        const uint32_t columnEdgeRunC = bozo::fsub(ctx, columnEdgeXC, gridFromX7);
+        const uint32_t columnEdgeRiseYC = bozo::fmul(ctx, slopeYX, columnEdgeRunC);
+        const uint32_t columnEdgeYC = bozo::fadd(ctx, gridFromY3, columnEdgeRiseYC);
+        as<FVector>(fVector)->y = std::bit_cast<float>(static_cast<uint32_t>(columnEdgeYC));
         const uint32_t gridFromX8 = as<TerrainRayTestFrame>(call.sp())->gridFromX;
         const uint32_t gridFromZ9 = as<TerrainRayTestFrame>(call.sp())->gridFromZ;
-        const uint32_t difference10 = bozo::fsub(ctx, asFloat5, gridFromX8);
-        const uint32_t product8 = bozo::fmul(ctx, slopeZX, difference10);
-        const uint32_t sum15 = bozo::fadd(ctx, gridFromZ9, product8);
-        f[0] = sum15;
-        f[1] = sum14;
-        f[2] = product8;
+        const uint32_t columnEdgeRunZC = bozo::fsub(ctx, columnEdgeXC, gridFromX8);
+        const uint32_t columnEdgeRiseZC = bozo::fmul(ctx, slopeZX, columnEdgeRunZC);
+        const uint32_t columnEdgeZC = bozo::fadd(ctx, gridFromZ9, columnEdgeRiseZC);
+        f[0] = columnEdgeZC;
+        f[1] = columnEdgeYC;
+        f[2] = columnEdgeRiseZC;
         f[3] = gridFromX8;
     }
 storeZC:
     {
         as<FVector>(fVector)->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         const uint32_t f1Value3 = hit;
-        asFloat6 = bozo::ps2f::fromInt(f1Value3);
+        rowEdgeYC = bozo::ps2f::fromInt(f1Value3);
         const uint32_t f0Value3 = std::bit_cast<uint32_t>(as<FVector>(fVector)->y);
-        bozo::fcompare(ctx, bozo::ps2f::lt(asFloat6, f0Value3));
+        bozo::fcompare(ctx, bozo::ps2f::lt(rowEdgeYC, f0Value3));
         f[0] = f0Value3;
-        f[1] = asFloat6;
+        f[1] = rowEdgeYC;
     }
     call.move(t1, s1);
     if (bozo::fcond(ctx))
     {
-        as<FVector>(fVector)->y = std::bit_cast<float>(static_cast<uint32_t>(asFloat6));
-        quotient5 = bozo::fdiv(ctx, asFloat6, slopeYX);
+        as<FVector>(fVector)->y = std::bit_cast<float>(static_cast<uint32_t>(rowEdgeYC));
+        rowEdgeYScaledC = bozo::fdiv(ctx, rowEdgeYC, slopeYX);
         call.move(a0, s6);
         gridFromY12 = as<TerrainRayTestFrame>(call.sp())->gridFromY;
         call.move(a1, s0);
         gridFromX29 = as<TerrainRayTestFrame>(call.sp())->gridFromX;
         call.move(a2, fp);
-        quotient6 = bozo::fdiv(ctx, gridFromY12, slopeYX);
+        fromYScaledC = bozo::fdiv(ctx, gridFromY12, slopeYX);
         call.move(a3, s7);
         call.move(t0, s2);
         cellRow.setFull(call.reg64(s3));
         {
             cell = cellRow;
-            const uint32_t sum16 = bozo::fadd(ctx, quotient5, gridFromX29);
-            const uint32_t difference11 = bozo::fsub(ctx, sum16, quotient6);
-            as<FVector>(fVector)->x = std::bit_cast<float>(static_cast<uint32_t>(difference11));
+            const uint32_t rowEdgeXRawC = bozo::fadd(ctx, rowEdgeYScaledC, gridFromX29);
+            const uint32_t rowEdgeXC = bozo::fsub(ctx, rowEdgeXRawC, fromYScaledC);
+            as<FVector>(fVector)->x = std::bit_cast<float>(static_cast<uint32_t>(rowEdgeXC));
             const uint32_t gridFromX9 = as<TerrainRayTestFrame>(call.sp())->gridFromX;
             const uint32_t gridFromZ10 = as<TerrainRayTestFrame>(call.sp())->gridFromZ;
-            const uint32_t difference12 = bozo::fsub(ctx, difference11, gridFromX9);
-            const uint32_t product9 = bozo::fmul(ctx, slopeZX, difference12);
-            const uint32_t sum17 = bozo::fadd(ctx, gridFromZ10, product9);
-            as<FVector>(fVector)->z = std::bit_cast<float>(static_cast<uint32_t>(sum17));
-            f[0] = sum17;
-            f[1] = product9;
+            const uint32_t rowEdgeRunC = bozo::fsub(ctx, rowEdgeXC, gridFromX9);
+            const uint32_t rowEdgeRiseZC = bozo::fmul(ctx, slopeZX, rowEdgeRunC);
+            const uint32_t rowEdgeZC = bozo::fadd(ctx, gridFromZ10, rowEdgeRiseZC);
+            as<FVector>(fVector)->z = std::bit_cast<float>(static_cast<uint32_t>(rowEdgeZC));
+            f[0] = rowEdgeZC;
+            f[1] = rowEdgeRiseZC;
             f[2] = gridFromX9;
         }
         if (call.callGuest(8, kTerrainTestCell, kCrossC)) return;
@@ -10542,62 +10542,62 @@ stepXNegYNeg:
 innerD:
     {
         const uint32_t f2Value5 = column;
-        const uint32_t asFloat7 = bozo::ps2f::fromInt(f2Value5);
-        as<FVector>(fVector)->x = std::bit_cast<float>(static_cast<uint32_t>(asFloat7));
+        const uint32_t columnEdgeXD = bozo::ps2f::fromInt(f2Value5);
+        as<FVector>(fVector)->x = std::bit_cast<float>(static_cast<uint32_t>(columnEdgeXD));
         const uint32_t gridFromX10 = as<TerrainRayTestFrame>(call.sp())->gridFromX;
         const uint32_t gridFromY4 = as<TerrainRayTestFrame>(call.sp())->gridFromY;
-        const uint32_t difference13 = bozo::fsub(ctx, asFloat7, gridFromX10);
-        const uint32_t product10 = bozo::fmul(ctx, slopeYX, difference13);
-        const uint32_t sum18 = bozo::fadd(ctx, gridFromY4, product10);
-        as<FVector>(fVector)->y = std::bit_cast<float>(static_cast<uint32_t>(sum18));
+        const uint32_t columnEdgeRunD = bozo::fsub(ctx, columnEdgeXD, gridFromX10);
+        const uint32_t columnEdgeRiseYD = bozo::fmul(ctx, slopeYX, columnEdgeRunD);
+        const uint32_t columnEdgeYD = bozo::fadd(ctx, gridFromY4, columnEdgeRiseYD);
+        as<FVector>(fVector)->y = std::bit_cast<float>(static_cast<uint32_t>(columnEdgeYD));
         const uint32_t gridFromX11 = as<TerrainRayTestFrame>(call.sp())->gridFromX;
         const uint32_t gridFromZ11 = as<TerrainRayTestFrame>(call.sp())->gridFromZ;
-        const uint32_t difference14 = bozo::fsub(ctx, asFloat7, gridFromX11);
-        const uint32_t product11 = bozo::fmul(ctx, slopeZX, difference14);
-        const uint32_t sum19 = bozo::fadd(ctx, gridFromZ11, product11);
-        f[0] = sum19;
-        f[1] = sum18;
-        f[2] = product11;
+        const uint32_t columnEdgeRunZD = bozo::fsub(ctx, columnEdgeXD, gridFromX11);
+        const uint32_t columnEdgeRiseZD = bozo::fmul(ctx, slopeZX, columnEdgeRunZD);
+        const uint32_t columnEdgeZD = bozo::fadd(ctx, gridFromZ11, columnEdgeRiseZD);
+        f[0] = columnEdgeZD;
+        f[1] = columnEdgeYD;
+        f[2] = columnEdgeRiseZD;
         f[3] = gridFromX11;
     }
 storeZD:
     {
         as<FVector>(fVector)->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         const uint32_t f1Value4 = cell;
-        asFloat8 = bozo::ps2f::fromInt(f1Value4);
+        rowEdgeYD = bozo::ps2f::fromInt(f1Value4);
         const uint32_t f0Value4 = std::bit_cast<uint32_t>(as<FVector>(fVector)->y);
-        bozo::fcompare(ctx, bozo::ps2f::lt(f0Value4, asFloat8));
+        bozo::fcompare(ctx, bozo::ps2f::lt(f0Value4, rowEdgeYD));
         f[0] = f0Value4;
-        f[1] = asFloat8;
+        f[1] = rowEdgeYD;
     }
     call.move(t1, s1);
     if (bozo::fcond(ctx))
     {
         {
-            as<FVector>(fVector)->y = std::bit_cast<float>(static_cast<uint32_t>(asFloat8));
-            quotient7 = bozo::fdiv(ctx, asFloat8, slopeYX);
+            as<FVector>(fVector)->y = std::bit_cast<float>(static_cast<uint32_t>(rowEdgeYD));
+            rowEdgeYScaledD = bozo::fdiv(ctx, rowEdgeYD, slopeYX);
             const uint64_t from2 = prevPoint.full();
             gridFromY13 = as<TerrainRayTestFrame>(call.sp())->gridFromY;
             const uint64_t exitPoint2 = leavePoint.full();
             gridFromX30 = as<TerrainRayTestFrame>(call.sp())->gridFromX;
             const uint64_t res2 = rayResult.full();
-            quotient8 = bozo::fdiv(ctx, gridFromY13, slopeYX);
+            fromYScaledD = bozo::fdiv(ctx, gridFromY13, slopeYX);
             const uint32_t stepY3 = as<TerrainRayTestFrame>(call.sp())->stepY;
             const uint64_t contextArg2 = rayContext.full();
             const uint64_t cellColumnArg2 = cellColumn.full();
             const uint32_t cellPlusStepY3 = cell + stepY3;
             {
-                const uint32_t sum20 = bozo::fadd(ctx, quotient7, gridFromX30);
-                const uint32_t difference15 = bozo::fsub(ctx, sum20, quotient8);
-                as<FVector>(fVector)->x = std::bit_cast<float>(static_cast<uint32_t>(difference15));
+                const uint32_t rowEdgeXRawD = bozo::fadd(ctx, rowEdgeYScaledD, gridFromX30);
+                const uint32_t rowEdgeXD = bozo::fsub(ctx, rowEdgeXRawD, fromYScaledD);
+                as<FVector>(fVector)->x = std::bit_cast<float>(static_cast<uint32_t>(rowEdgeXD));
                 const uint32_t gridFromX12 = as<TerrainRayTestFrame>(call.sp())->gridFromX;
                 const uint32_t gridFromZ12 = as<TerrainRayTestFrame>(call.sp())->gridFromZ;
-                const uint32_t difference16 = bozo::fsub(ctx, difference15, gridFromX12);
-                const uint32_t product12 = bozo::fmul(ctx, slopeZX, difference16);
-                const uint32_t sum21 = bozo::fadd(ctx, gridFromZ12, product12);
-                as<FVector>(fVector)->z = std::bit_cast<float>(static_cast<uint32_t>(sum21));
-                f[0] = sum21;
-                f[1] = product12;
+                const uint32_t rowEdgeRunD = bozo::fsub(ctx, rowEdgeXD, gridFromX12);
+                const uint32_t rowEdgeRiseZD = bozo::fmul(ctx, slopeZX, rowEdgeRunD);
+                const uint32_t rowEdgeZD = bozo::fadd(ctx, gridFromZ12, rowEdgeRiseZD);
+                as<FVector>(fVector)->z = std::bit_cast<float>(static_cast<uint32_t>(rowEdgeZD));
+                f[0] = rowEdgeZD;
+                f[1] = rowEdgeRiseZD;
                 f[2] = gridFromX12;
             }
             call.leave(v0, stepY3);
@@ -10693,59 +10693,59 @@ crossingE:
     call.leave(v0, cell + call.reg(v1));
     {
         const uint32_t f1Value5 = call.reg(v0);
-        const uint32_t asFloat9 = bozo::ps2f::fromInt(f1Value5);
-        as<FVector>(fVector)->y = std::bit_cast<float>(static_cast<uint32_t>(asFloat9));
+        const uint32_t rowEdgeYE = bozo::ps2f::fromInt(f1Value5);
+        as<FVector>(fVector)->y = std::bit_cast<float>(static_cast<uint32_t>(rowEdgeYE));
         const uint32_t gridFromY5 = as<TerrainRayTestFrame>(call.sp())->gridFromY;
         const uint32_t gridFromX13 = as<TerrainRayTestFrame>(call.sp())->gridFromX;
-        const uint32_t difference17 = bozo::fsub(ctx, asFloat9, gridFromY5);
-        const uint32_t product13 = bozo::fmul(ctx, slopeXY, difference17);
-        const uint32_t sum22 = bozo::fadd(ctx, gridFromX13, product13);
-        as<FVector>(fVector)->x = std::bit_cast<float>(static_cast<uint32_t>(sum22));
+        const uint32_t rowEdgeRunE = bozo::fsub(ctx, rowEdgeYE, gridFromY5);
+        const uint32_t rowEdgeRunXE = bozo::fmul(ctx, slopeXY, rowEdgeRunE);
+        const uint32_t rowEdgeXE = bozo::fadd(ctx, gridFromX13, rowEdgeRunXE);
+        as<FVector>(fVector)->x = std::bit_cast<float>(static_cast<uint32_t>(rowEdgeXE));
         const uint32_t gridFromX14 = as<TerrainRayTestFrame>(call.sp())->gridFromX;
         const uint32_t gridFromZ13 = as<TerrainRayTestFrame>(call.sp())->gridFromZ;
-        const uint32_t difference18 = bozo::fsub(ctx, sum22, gridFromX14);
-        const uint32_t product14 = bozo::fmul(ctx, slopeZX, difference18);
-        const uint32_t sum23 = bozo::fadd(ctx, gridFromZ13, product14);
-        as<FVector>(fVector)->z = std::bit_cast<float>(static_cast<uint32_t>(sum23));
-        f[0] = product14;
-        f[1] = sum23;
+        const uint32_t rowEdgeDxE = bozo::fsub(ctx, rowEdgeXE, gridFromX14);
+        const uint32_t rowEdgeRiseZE = bozo::fmul(ctx, slopeZX, rowEdgeDxE);
+        const uint32_t rowEdgeZE = bozo::fadd(ctx, gridFromZ13, rowEdgeRiseZE);
+        as<FVector>(fVector)->z = std::bit_cast<float>(static_cast<uint32_t>(rowEdgeZE));
+        f[0] = rowEdgeRiseZE;
+        f[1] = rowEdgeZE;
         f[2] = gridFromX14;
     }
 storeZE:
     {
         const uint32_t f2Value6 = hit;
-        asFloat10 = bozo::ps2f::fromInt(f2Value6);
+        columnEdgeXE = bozo::ps2f::fromInt(f2Value6);
         const uint32_t f0Value5 = std::bit_cast<uint32_t>(as<FVector>(fVector)->x);
-        bozo::fcompare(ctx, bozo::ps2f::lt(asFloat10, f0Value5));
+        bozo::fcompare(ctx, bozo::ps2f::lt(columnEdgeXE, f0Value5));
         f[0] = f0Value5;
-        f[2] = asFloat10;
+        f[2] = columnEdgeXE;
     }
     call.move(t0, s2);
     if (bozo::fcond(ctx))
     {
-        as<FVector>(fVector)->x = std::bit_cast<float>(static_cast<uint32_t>(asFloat10));
+        as<FVector>(fVector)->x = std::bit_cast<float>(static_cast<uint32_t>(columnEdgeXE));
         call.move(a0, s6);
         call.move(a1, s0);
         gridFromX31 = as<TerrainRayTestFrame>(call.sp())->gridFromX;
         call.move(a2, fp);
         gridFromY14 = as<TerrainRayTestFrame>(call.sp())->gridFromY;
         call.move(a3, s7);
-        difference30 = bozo::fsub(ctx, asFloat10, gridFromX31);
+        columnEdgeRunE = bozo::fsub(ctx, columnEdgeXE, gridFromX31);
         call.move(t1, s1);
         call.move(s2, s3);
         column = cellColumn;
         {
-            const uint32_t product15 = bozo::fmul(ctx, slopeYX, difference30);
-            const uint32_t sum24 = bozo::fadd(ctx, gridFromY14, product15);
-            as<FVector>(fVector)->y = std::bit_cast<float>(static_cast<uint32_t>(sum24));
+            const uint32_t columnEdgeRiseYE = bozo::fmul(ctx, slopeYX, columnEdgeRunE);
+            const uint32_t columnEdgeYE = bozo::fadd(ctx, gridFromY14, columnEdgeRiseYE);
+            as<FVector>(fVector)->y = std::bit_cast<float>(static_cast<uint32_t>(columnEdgeYE));
             const uint32_t gridFromX15 = as<TerrainRayTestFrame>(call.sp())->gridFromX;
             const uint32_t gridFromZ14 = as<TerrainRayTestFrame>(call.sp())->gridFromZ;
-            const uint32_t difference19 = bozo::fsub(ctx, asFloat10, gridFromX15);
-            const uint32_t product16 = bozo::fmul(ctx, slopeZX, difference19);
-            const uint32_t sum25 = bozo::fadd(ctx, gridFromZ14, product16);
-            as<FVector>(fVector)->z = std::bit_cast<float>(static_cast<uint32_t>(sum25));
-            f[0] = product16;
-            f[1] = sum25;
+            const uint32_t columnEdgeRunZE = bozo::fsub(ctx, columnEdgeXE, gridFromX15);
+            const uint32_t columnEdgeRiseZE = bozo::fmul(ctx, slopeZX, columnEdgeRunZE);
+            const uint32_t columnEdgeZE = bozo::fadd(ctx, gridFromZ14, columnEdgeRiseZE);
+            as<FVector>(fVector)->z = std::bit_cast<float>(static_cast<uint32_t>(columnEdgeZE));
+            f[0] = columnEdgeRiseZE;
+            f[1] = columnEdgeZE;
         }
         if (call.callGuest(8, kTerrainTestCell, kCrossE)) return;
     crossE:
@@ -10824,60 +10824,60 @@ stepYPosXNeg:
 crossingF:
     {
         const uint32_t f1Value6 = call.reg(v0);
-        const uint32_t asFloat11 = bozo::ps2f::fromInt(f1Value6);
-        as<FVector>(fVector)->y = std::bit_cast<float>(static_cast<uint32_t>(asFloat11));
+        const uint32_t rowEdgeYF = bozo::ps2f::fromInt(f1Value6);
+        as<FVector>(fVector)->y = std::bit_cast<float>(static_cast<uint32_t>(rowEdgeYF));
         const uint32_t gridFromY6 = as<TerrainRayTestFrame>(call.sp())->gridFromY;
         const uint32_t gridFromX16 = as<TerrainRayTestFrame>(call.sp())->gridFromX;
-        const uint32_t difference20 = bozo::fsub(ctx, asFloat11, gridFromY6);
-        const uint32_t product17 = bozo::fmul(ctx, slopeXY, difference20);
-        const uint32_t sum26 = bozo::fadd(ctx, gridFromX16, product17);
-        as<FVector>(fVector)->x = std::bit_cast<float>(static_cast<uint32_t>(sum26));
+        const uint32_t rowEdgeRunF = bozo::fsub(ctx, rowEdgeYF, gridFromY6);
+        const uint32_t rowEdgeRunXF = bozo::fmul(ctx, slopeXY, rowEdgeRunF);
+        const uint32_t rowEdgeXF = bozo::fadd(ctx, gridFromX16, rowEdgeRunXF);
+        as<FVector>(fVector)->x = std::bit_cast<float>(static_cast<uint32_t>(rowEdgeXF));
         const uint32_t gridFromX17 = as<TerrainRayTestFrame>(call.sp())->gridFromX;
         const uint32_t gridFromZ15 = as<TerrainRayTestFrame>(call.sp())->gridFromZ;
-        const uint32_t difference21 = bozo::fsub(ctx, sum26, gridFromX17);
-        const uint32_t product18 = bozo::fmul(ctx, slopeZX, difference21);
-        const uint32_t sum27 = bozo::fadd(ctx, gridFromZ15, product18);
-        as<FVector>(fVector)->z = std::bit_cast<float>(static_cast<uint32_t>(sum27));
-        f[0] = product18;
-        f[1] = sum27;
+        const uint32_t rowEdgeDxF = bozo::fsub(ctx, rowEdgeXF, gridFromX17);
+        const uint32_t rowEdgeRiseZF = bozo::fmul(ctx, slopeZX, rowEdgeDxF);
+        const uint32_t rowEdgeZF = bozo::fadd(ctx, gridFromZ15, rowEdgeRiseZF);
+        as<FVector>(fVector)->z = std::bit_cast<float>(static_cast<uint32_t>(rowEdgeZF));
+        f[0] = rowEdgeRiseZF;
+        f[1] = rowEdgeZF;
         f[2] = gridFromX17;
     }
 storeZF:
     {
         const uint32_t f2Value7 = column;
-        asFloat12 = bozo::ps2f::fromInt(f2Value7);
+        columnEdgeXF = bozo::ps2f::fromInt(f2Value7);
         const uint32_t f0Value6 = std::bit_cast<uint32_t>(as<FVector>(fVector)->x);
-        bozo::fcompare(ctx, bozo::ps2f::lt(f0Value6, asFloat12));
+        bozo::fcompare(ctx, bozo::ps2f::lt(f0Value6, columnEdgeXF));
         f[0] = f0Value6;
-        f[2] = asFloat12;
+        f[2] = columnEdgeXF;
     }
     call.move(t0, s2);
     if (bozo::fcond(ctx))
     {
         {
-            as<FVector>(fVector)->x = std::bit_cast<float>(static_cast<uint32_t>(asFloat12));
+            as<FVector>(fVector)->x = std::bit_cast<float>(static_cast<uint32_t>(columnEdgeXF));
             const uint64_t from3 = prevPoint.full();
             const uint64_t exitPoint3 = leavePoint.full();
             gridFromX32 = as<TerrainRayTestFrame>(call.sp())->gridFromX;
             const uint64_t res3 = rayResult.full();
             gridFromY15 = as<TerrainRayTestFrame>(call.sp())->gridFromY;
             const uint64_t contextArg3 = rayContext.full();
-            difference31 = bozo::fsub(ctx, asFloat12, gridFromX32);
+            columnEdgeRunF = bozo::fsub(ctx, columnEdgeXF, gridFromX32);
             const uint32_t stepX5 = as<TerrainRayTestFrame>(call.sp())->stepX;
             const uint64_t cellRowArg = cellRow.full();
             const uint32_t nextColumn5 = column + stepX5;
             {
-                const uint32_t product19 = bozo::fmul(ctx, slopeYX, difference31);
-                const uint32_t sum28 = bozo::fadd(ctx, gridFromY15, product19);
-                as<FVector>(fVector)->y = std::bit_cast<float>(static_cast<uint32_t>(sum28));
+                const uint32_t columnEdgeRiseYF = bozo::fmul(ctx, slopeYX, columnEdgeRunF);
+                const uint32_t columnEdgeYF = bozo::fadd(ctx, gridFromY15, columnEdgeRiseYF);
+                as<FVector>(fVector)->y = std::bit_cast<float>(static_cast<uint32_t>(columnEdgeYF));
                 const uint32_t gridFromX18 = as<TerrainRayTestFrame>(call.sp())->gridFromX;
                 const uint32_t gridFromZ16 = as<TerrainRayTestFrame>(call.sp())->gridFromZ;
-                const uint32_t difference22 = bozo::fsub(ctx, asFloat12, gridFromX18);
-                const uint32_t product20 = bozo::fmul(ctx, slopeZX, difference22);
-                const uint32_t sum29 = bozo::fadd(ctx, gridFromZ16, product20);
-                as<FVector>(fVector)->z = std::bit_cast<float>(static_cast<uint32_t>(sum29));
-                f[0] = product20;
-                f[1] = sum29;
+                const uint32_t columnEdgeRunZF = bozo::fsub(ctx, columnEdgeXF, gridFromX18);
+                const uint32_t columnEdgeRiseZF = bozo::fmul(ctx, slopeZX, columnEdgeRunZF);
+                const uint32_t columnEdgeZF = bozo::fadd(ctx, gridFromZ16, columnEdgeRiseZF);
+                as<FVector>(fVector)->z = std::bit_cast<float>(static_cast<uint32_t>(columnEdgeZF));
+                f[0] = columnEdgeRiseZF;
+                f[1] = columnEdgeZF;
             }
             call.leave(v0, stepX5);
             call.leave64(a0, from3);
@@ -10966,59 +10966,59 @@ stepYNegXPos:
 innerG:
     {
         const uint32_t f1Value7 = cell;
-        const uint32_t asFloat13 = bozo::ps2f::fromInt(f1Value7);
-        as<FVector>(fVector)->y = std::bit_cast<float>(static_cast<uint32_t>(asFloat13));
+        const uint32_t rowEdgeYG = bozo::ps2f::fromInt(f1Value7);
+        as<FVector>(fVector)->y = std::bit_cast<float>(static_cast<uint32_t>(rowEdgeYG));
         const uint32_t gridFromY7 = as<TerrainRayTestFrame>(call.sp())->gridFromY;
         const uint32_t gridFromX19 = as<TerrainRayTestFrame>(call.sp())->gridFromX;
-        const uint32_t difference23 = bozo::fsub(ctx, asFloat13, gridFromY7);
-        const uint32_t product21 = bozo::fmul(ctx, slopeXY, difference23);
-        const uint32_t sum30 = bozo::fadd(ctx, gridFromX19, product21);
-        as<FVector>(fVector)->x = std::bit_cast<float>(static_cast<uint32_t>(sum30));
+        const uint32_t rowEdgeRunG = bozo::fsub(ctx, rowEdgeYG, gridFromY7);
+        const uint32_t rowEdgeRunXG = bozo::fmul(ctx, slopeXY, rowEdgeRunG);
+        const uint32_t rowEdgeXG = bozo::fadd(ctx, gridFromX19, rowEdgeRunXG);
+        as<FVector>(fVector)->x = std::bit_cast<float>(static_cast<uint32_t>(rowEdgeXG));
         const uint32_t gridFromX20 = as<TerrainRayTestFrame>(call.sp())->gridFromX;
         const uint32_t gridFromZ17 = as<TerrainRayTestFrame>(call.sp())->gridFromZ;
-        const uint32_t difference24 = bozo::fsub(ctx, sum30, gridFromX20);
-        const uint32_t product22 = bozo::fmul(ctx, slopeZX, difference24);
-        const uint32_t sum31 = bozo::fadd(ctx, gridFromZ17, product22);
-        as<FVector>(fVector)->z = std::bit_cast<float>(static_cast<uint32_t>(sum31));
-        f[0] = product22;
-        f[1] = sum31;
+        const uint32_t rowEdgeDxG = bozo::fsub(ctx, rowEdgeXG, gridFromX20);
+        const uint32_t rowEdgeRiseZG = bozo::fmul(ctx, slopeZX, rowEdgeDxG);
+        const uint32_t rowEdgeZG = bozo::fadd(ctx, gridFromZ17, rowEdgeRiseZG);
+        as<FVector>(fVector)->z = std::bit_cast<float>(static_cast<uint32_t>(rowEdgeZG));
+        f[0] = rowEdgeRiseZG;
+        f[1] = rowEdgeZG;
         f[2] = gridFromX20;
     }
 storeZG:
     {
         const uint32_t f2Value8 = hit;
-        asFloat14 = bozo::ps2f::fromInt(f2Value8);
+        columnEdgeXG = bozo::ps2f::fromInt(f2Value8);
         const uint32_t f0Value7 = std::bit_cast<uint32_t>(as<FVector>(fVector)->x);
-        bozo::fcompare(ctx, bozo::ps2f::lt(asFloat14, f0Value7));
+        bozo::fcompare(ctx, bozo::ps2f::lt(columnEdgeXG, f0Value7));
         f[0] = f0Value7;
-        f[2] = asFloat14;
+        f[2] = columnEdgeXG;
     }
     call.move(t0, s2);
     if (bozo::fcond(ctx))
     {
-        as<FVector>(fVector)->x = std::bit_cast<float>(static_cast<uint32_t>(asFloat14));
+        as<FVector>(fVector)->x = std::bit_cast<float>(static_cast<uint32_t>(columnEdgeXG));
         call.move(a0, s6);
         call.move(a1, s0);
         gridFromX33 = as<TerrainRayTestFrame>(call.sp())->gridFromX;
         call.move(a2, fp);
         gridFromY16 = as<TerrainRayTestFrame>(call.sp())->gridFromY;
         call.move(a3, s7);
-        difference32 = bozo::fsub(ctx, asFloat14, gridFromX33);
+        columnEdgeRunG = bozo::fsub(ctx, columnEdgeXG, gridFromX33);
         call.move(t1, s1);
         call.move(s2, s3);
         column = cellColumn;
         {
-            const uint32_t product23 = bozo::fmul(ctx, slopeYX, difference32);
-            const uint32_t sum32 = bozo::fadd(ctx, gridFromY16, product23);
-            as<FVector>(fVector)->y = std::bit_cast<float>(static_cast<uint32_t>(sum32));
+            const uint32_t columnEdgeRiseYG = bozo::fmul(ctx, slopeYX, columnEdgeRunG);
+            const uint32_t columnEdgeYG = bozo::fadd(ctx, gridFromY16, columnEdgeRiseYG);
+            as<FVector>(fVector)->y = std::bit_cast<float>(static_cast<uint32_t>(columnEdgeYG));
             const uint32_t gridFromX21 = as<TerrainRayTestFrame>(call.sp())->gridFromX;
             const uint32_t gridFromZ18 = as<TerrainRayTestFrame>(call.sp())->gridFromZ;
-            const uint32_t difference25 = bozo::fsub(ctx, asFloat14, gridFromX21);
-            const uint32_t product24 = bozo::fmul(ctx, slopeZX, difference25);
-            const uint32_t sum33 = bozo::fadd(ctx, gridFromZ18, product24);
-            as<FVector>(fVector)->z = std::bit_cast<float>(static_cast<uint32_t>(sum33));
-            f[0] = product24;
-            f[1] = sum33;
+            const uint32_t columnEdgeRunZG = bozo::fsub(ctx, columnEdgeXG, gridFromX21);
+            const uint32_t columnEdgeRiseZG = bozo::fmul(ctx, slopeZX, columnEdgeRunZG);
+            const uint32_t columnEdgeZG = bozo::fadd(ctx, gridFromZ18, columnEdgeRiseZG);
+            as<FVector>(fVector)->z = std::bit_cast<float>(static_cast<uint32_t>(columnEdgeZG));
+            f[0] = columnEdgeRiseZG;
+            f[1] = columnEdgeZG;
         }
         if (call.callGuest(8, kTerrainTestCell, kCrossG)) return;
     crossG:
@@ -11092,60 +11092,60 @@ stepYNegXNeg:
 innerH:
     {
         const uint32_t f1Value8 = cell;
-        const uint32_t asFloat15 = bozo::ps2f::fromInt(f1Value8);
-        as<FVector>(fVector)->y = std::bit_cast<float>(static_cast<uint32_t>(asFloat15));
+        const uint32_t rowEdgeYH = bozo::ps2f::fromInt(f1Value8);
+        as<FVector>(fVector)->y = std::bit_cast<float>(static_cast<uint32_t>(rowEdgeYH));
         const uint32_t gridFromY8 = as<TerrainRayTestFrame>(call.sp())->gridFromY;
         const uint32_t gridFromX22 = as<TerrainRayTestFrame>(call.sp())->gridFromX;
-        const uint32_t difference26 = bozo::fsub(ctx, asFloat15, gridFromY8);
-        const uint32_t product25 = bozo::fmul(ctx, slopeXY, difference26);
-        const uint32_t sum34 = bozo::fadd(ctx, gridFromX22, product25);
-        as<FVector>(fVector)->x = std::bit_cast<float>(static_cast<uint32_t>(sum34));
+        const uint32_t rowEdgeRunH = bozo::fsub(ctx, rowEdgeYH, gridFromY8);
+        const uint32_t rowEdgeRunXH = bozo::fmul(ctx, slopeXY, rowEdgeRunH);
+        const uint32_t rowEdgeXH = bozo::fadd(ctx, gridFromX22, rowEdgeRunXH);
+        as<FVector>(fVector)->x = std::bit_cast<float>(static_cast<uint32_t>(rowEdgeXH));
         const uint32_t gridFromX23 = as<TerrainRayTestFrame>(call.sp())->gridFromX;
         const uint32_t gridFromZ19 = as<TerrainRayTestFrame>(call.sp())->gridFromZ;
-        const uint32_t difference27 = bozo::fsub(ctx, sum34, gridFromX23);
-        const uint32_t product26 = bozo::fmul(ctx, slopeZX, difference27);
-        const uint32_t sum35 = bozo::fadd(ctx, gridFromZ19, product26);
-        as<FVector>(fVector)->z = std::bit_cast<float>(static_cast<uint32_t>(sum35));
-        f[0] = product26;
-        f[1] = sum35;
+        const uint32_t rowEdgeDxH = bozo::fsub(ctx, rowEdgeXH, gridFromX23);
+        const uint32_t rowEdgeRiseZH = bozo::fmul(ctx, slopeZX, rowEdgeDxH);
+        const uint32_t rowEdgeZH = bozo::fadd(ctx, gridFromZ19, rowEdgeRiseZH);
+        as<FVector>(fVector)->z = std::bit_cast<float>(static_cast<uint32_t>(rowEdgeZH));
+        f[0] = rowEdgeRiseZH;
+        f[1] = rowEdgeZH;
         f[2] = gridFromX23;
     }
 storeZH:
     {
         const uint32_t f2Value9 = column;
-        asFloat16 = bozo::ps2f::fromInt(f2Value9);
+        columnEdgeXH = bozo::ps2f::fromInt(f2Value9);
         const uint32_t f0Value8 = std::bit_cast<uint32_t>(as<FVector>(fVector)->x);
-        bozo::fcompare(ctx, bozo::ps2f::lt(f0Value8, asFloat16));
+        bozo::fcompare(ctx, bozo::ps2f::lt(f0Value8, columnEdgeXH));
         f[0] = f0Value8;
-        f[2] = asFloat16;
+        f[2] = columnEdgeXH;
     }
     call.move(t0, s2);
     if (bozo::fcond(ctx))
     {
         {
-            as<FVector>(fVector)->x = std::bit_cast<float>(static_cast<uint32_t>(asFloat16));
+            as<FVector>(fVector)->x = std::bit_cast<float>(static_cast<uint32_t>(columnEdgeXH));
             const uint64_t from4 = prevPoint.full();
             const uint64_t exitPoint4 = leavePoint.full();
             gridFromX34 = as<TerrainRayTestFrame>(call.sp())->gridFromX;
             const uint64_t res4 = rayResult.full();
             gridFromY17 = as<TerrainRayTestFrame>(call.sp())->gridFromY;
             const uint64_t contextArg4 = rayContext.full();
-            difference33 = bozo::fsub(ctx, asFloat16, gridFromX34);
+            columnEdgeRunH = bozo::fsub(ctx, columnEdgeXH, gridFromX34);
             const uint32_t stepX6 = as<TerrainRayTestFrame>(call.sp())->stepX;
             const uint64_t cellRowArg2 = cellRow.full();
             const uint32_t nextColumn6 = column + stepX6;
             {
-                const uint32_t product27 = bozo::fmul(ctx, slopeYX, difference33);
-                const uint32_t sum36 = bozo::fadd(ctx, gridFromY17, product27);
-                as<FVector>(fVector)->y = std::bit_cast<float>(static_cast<uint32_t>(sum36));
+                const uint32_t columnEdgeRiseYH = bozo::fmul(ctx, slopeYX, columnEdgeRunH);
+                const uint32_t columnEdgeYH = bozo::fadd(ctx, gridFromY17, columnEdgeRiseYH);
+                as<FVector>(fVector)->y = std::bit_cast<float>(static_cast<uint32_t>(columnEdgeYH));
                 const uint32_t gridFromX24 = as<TerrainRayTestFrame>(call.sp())->gridFromX;
                 const uint32_t gridFromZ20 = as<TerrainRayTestFrame>(call.sp())->gridFromZ;
-                const uint32_t difference28 = bozo::fsub(ctx, asFloat16, gridFromX24);
-                const uint32_t product28 = bozo::fmul(ctx, slopeZX, difference28);
-                const uint32_t sum37 = bozo::fadd(ctx, gridFromZ20, product28);
-                as<FVector>(fVector)->z = std::bit_cast<float>(static_cast<uint32_t>(sum37));
-                f[0] = product28;
-                f[1] = sum37;
+                const uint32_t columnEdgeRunZH = bozo::fsub(ctx, columnEdgeXH, gridFromX24);
+                const uint32_t columnEdgeRiseZH = bozo::fmul(ctx, slopeZX, columnEdgeRunZH);
+                const uint32_t columnEdgeZH = bozo::fadd(ctx, gridFromZ20, columnEdgeRiseZH);
+                as<FVector>(fVector)->z = std::bit_cast<float>(static_cast<uint32_t>(columnEdgeZH));
+                f[0] = columnEdgeRiseZH;
+                f[1] = columnEdgeZH;
             }
             call.leave(v0, stepX6);
             call.leave64(a0, from4);
@@ -11221,10 +11221,10 @@ drawEnds:
             const uint32_t prevPointPtr = as<TerrainRayTestFrame>(call.sp())->prevPointPtr;
             {
                 const uint32_t markerStartZ = as<TerrainRayTestFrame>(call.sp())->markerStartZ;
-                const uint32_t sum38 = bozo::fadd(ctx, markerStartZ, 0x41a00000u);
+                const uint32_t raisedMarkerZ = bozo::fadd(ctx, markerStartZ, 0x41a00000u);
                 as<TerrainRayTestFrame>(call.sp())->markerEndZ = markerEndZ2;
-                as<TerrainRayTestFrame>(call.sp())->markerStartZ = sum38;
-                f[0] = sum38;
+                as<TerrainRayTestFrame>(call.sp())->markerStartZ = raisedMarkerZ;
+                f[0] = raisedMarkerZ;
             }
             call.leave(at, 0x41a00000);
             call.leave64(v0, zw2);
@@ -11268,18 +11268,18 @@ checkHit:
         {
             const uint32_t deltaX2 = as<TerrainRayTestFrame>(call.sp())->deltaX;
             const uint32_t deltaY = as<TerrainRayTestFrame>(call.sp())->deltaY;
-            const uint32_t product29 = bozo::fmul(ctx, deltaX2, deltaX2);
+            const uint32_t hitDxSq = bozo::fmul(ctx, deltaX2, deltaX2);
             const uint32_t deltaZ = as<TerrainRayTestFrame>(call.sp())->deltaZ;
-            const uint32_t product30 = bozo::fmul(ctx, deltaY, deltaY);
-            const uint32_t product31 = bozo::fmul(ctx, deltaZ, deltaZ);
-            const uint32_t sum39 = bozo::fadd(ctx, product29, product30);
-            const uint32_t sum40 = bozo::fadd(ctx, sum39, product31);
-            const uint32_t root = bozo::fsqrt(ctx, sum40);
+            const uint32_t hitDySq = bozo::fmul(ctx, deltaY, deltaY);
+            const uint32_t hitDzSq = bozo::fmul(ctx, deltaZ, deltaZ);
+            const uint32_t hitDxySq = bozo::fadd(ctx, hitDxSq, hitDySq);
+            const uint32_t hitLengthSq = bozo::fadd(ctx, hitDxySq, hitDzSq);
+            const uint32_t root = bozo::fsqrt(ctx, hitLengthSq);
             bozo::fcompare(ctx, bozo::ps2f::eq(root, root));
             f[0] = root;
-            f[1] = product31;
-            f[2] = product30;
-            f[12] = sum40;
+            f[1] = hitDzSq;
+            f[2] = hitDySq;
+            f[12] = hitLengthSq;
         }
         if (bozo::fcond(ctx))
         {
@@ -11342,16 +11342,16 @@ TMB_ROUTINE(0x1f10c0, "terrainGetLOS__FP8_fvectorT0P9_hdResult", calls, none)
     uint32_t gridFromY2;
     uint32_t cellX6;
     uint32_t cellY5;
-    uint32_t asInt4;
+    uint32_t rightColumnInt;
     uint32_t corner00Z;
     uint32_t corner10Z;
     uint32_t boxMaxZ;
     uint32_t corner11Z;
     uint32_t corner01Z;
     uint32_t corner00Y;
-    uint32_t asInt5;
+    uint32_t corner00RowInt;
     uint32_t corner00X2;
-    uint32_t asInt6;
+    uint32_t corner00ColumnInt;
     uint32_t bspRayEndX;
     uint32_t bspRayEndY;
     uint32_t bspRayEndZ;
@@ -11361,38 +11361,38 @@ TMB_ROUTINE(0x1f10c0, "terrainGetLOS__FP8_fvectorT0P9_hdResult", calls, none)
     uint32_t bspDistance;
     uint32_t corner11Z2;
     uint32_t corner01Z2;
-    uint32_t asInt7;
+    uint32_t height11Int;
     uint32_t corner00Z2;
-    uint32_t asInt8;
-    uint32_t asInt9;
+    uint32_t height01Int;
+    uint32_t height00Int;
     uint32_t corner00Z3;
-    uint32_t asInt10;
-    uint32_t asInt11;
+    uint32_t height10Int;
+    uint32_t height00bInt;
     uint32_t corner11Z3;
-    uint32_t asInt12;
+    uint32_t height11bInt;
     uint32_t corner10Z2;
     uint32_t corner00Z4;
-    uint32_t asInt13;
+    uint32_t height10bInt;
     uint32_t corner01Z3;
-    uint32_t asInt14;
-    uint32_t asInt15;
+    uint32_t height00cInt;
+    uint32_t height01bInt;
     uint32_t corner01Z4;
-    uint32_t asInt16;
+    uint32_t height11cInt;
     uint32_t corner10Z3;
-    uint32_t asInt17;
-    uint32_t asInt18;
-    uint32_t asInt19;
+    uint32_t height01cInt;
+    uint32_t height10cInt;
+    uint32_t toColumnInt;
     uint32_t gridToY2;
-    uint32_t asInt20;
+    uint32_t endRowInt;
     uint32_t deltaY;
     uint32_t deltaX2;
     uint32_t deltaX3;
     uint32_t deltaX4;
     uint32_t markerStartZ;
-    uint32_t asFloat;
-    uint32_t asFloat2;
-    uint32_t asFloat3;
-    uint32_t asFloat4;
+    uint32_t cellTopY;
+    uint32_t cellLeftX;
+    uint32_t cellRightX;
+    uint32_t cellNextRowY;
     uint32_t bspRayStartY;
     uint32_t bspRayStartY2;
     uint32_t bspRayStartZ;
@@ -11675,7 +11675,7 @@ node:
         const uint32_t res = as<TerrainGetLOSFrame>(call.sp())->res;
         const uint32_t nextNode2 = nodeNumber + 1;
         as<TerrainGetLOSFrame>(call.sp())->nextNode = nextNode2;
-        const uint64_t result2 = call.reg64(sp);
+        const uint64_t gridFromOut = call.reg64(sp);
         const uint32_t resNormalPtr3 = res + 0x10;
         as<TerrainGetLOSFrame>(call.sp())->walkDone = 0;
         as<TerrainGetLOSFrame>(call.sp())->resNormalPtr = resNormalPtr3;
@@ -11690,7 +11690,7 @@ node:
         call.leave(v0, terrainNodeLimits);
         call.leave(a0, contextPlus64);
         call.leave(a1, from);
-        call.leave64(a2, result2);
+        call.leave64(a2, gridFromOut);
         call.leave(a3, context);
         nodeNumber = nextNode2;
     }
@@ -11710,14 +11710,14 @@ fromTurned:
         {
             as<TerrainGetLOSFrame>(call.sp())->gridFromX = gridFromX2;
             const uint32_t f0Value = std::bit_cast<uint32_t>(as<terraincontext>(collisionContext)->invTransY);
-            const uint32_t sum = bozo::fadd(ctx, gridFromY, f0Value);
-            as<TerrainGetLOSFrame>(call.sp())->gridFromY = sum;
+            const uint32_t movedFromY = bozo::fadd(ctx, gridFromY, f0Value);
+            as<TerrainGetLOSFrame>(call.sp())->gridFromY = movedFromY;
             const uint32_t f0Value2 = std::bit_cast<uint32_t>(as<terraincontext>(collisionContext)->invTransZ);
-            const uint32_t sum2 = bozo::fadd(ctx, gridFromZ, f0Value2);
-            as<TerrainGetLOSFrame>(call.sp())->gridFromZ = sum2;
+            const uint32_t movedFromZ = bozo::fadd(ctx, gridFromZ, f0Value2);
+            as<TerrainGetLOSFrame>(call.sp())->gridFromZ = movedFromZ;
             f[0] = f0Value2;
-            f[1] = sum;
-            f[3] = sum2;
+            f[1] = movedFromY;
+            f[3] = movedFromZ;
         }
         call.leave(v0, collisionContext);
         if (call.callGuest(8, kMulVec, kToTurned, {argIn(a0, collisionContextPlus64), argIn(a1, to), argIn(a2, gridToPtr)})) return;
@@ -11730,23 +11730,23 @@ toTurned:
             const uint32_t gridToX2 = as<TerrainGetLOSFrame>(call.sp())->gridToX;
             const uint32_t f0Value3 = std::bit_cast<uint32_t>(as<terraincontext>(collisionContext2)->invTransX);
             gridToY = as<TerrainGetLOSFrame>(call.sp())->gridToY;
-            const uint32_t sum3 = bozo::fadd(ctx, gridToX2, f0Value3);
+            const uint32_t movedToX = bozo::fadd(ctx, gridToX2, f0Value3);
             gridToZ = as<TerrainGetLOSFrame>(call.sp())->gridToZ;
-            f[2] = sum3;
+            f[2] = movedToX;
         }
         const uint32_t deltaPtr = as<TerrainGetLOSFrame>(call.sp())->deltaPtr;
         const uint32_t gridToPtr2 = as<TerrainGetLOSFrame>(call.sp())->gridToPtr;
         {
             as<TerrainGetLOSFrame>(call.sp())->gridToX = f[2];
             const uint32_t f0Value4 = std::bit_cast<uint32_t>(as<terraincontext>(collisionContext2)->invTransY);
-            const uint32_t sum4 = bozo::fadd(ctx, gridToY, f0Value4);
-            as<TerrainGetLOSFrame>(call.sp())->gridToY = sum4;
+            const uint32_t movedToY = bozo::fadd(ctx, gridToY, f0Value4);
+            as<TerrainGetLOSFrame>(call.sp())->gridToY = movedToY;
             const uint32_t f0Value5 = std::bit_cast<uint32_t>(as<terraincontext>(collisionContext2)->invTransZ);
-            const uint32_t sum5 = bozo::fadd(ctx, gridToZ, f0Value5);
-            as<TerrainGetLOSFrame>(call.sp())->gridToZ = sum5;
+            const uint32_t movedToZ = bozo::fadd(ctx, gridToZ, f0Value5);
+            as<TerrainGetLOSFrame>(call.sp())->gridToZ = movedToZ;
             f[0] = f0Value5;
-            f[1] = sum4;
-            f[3] = sum5;
+            f[1] = movedToY;
+            f[3] = movedToZ;
         }
         call.leave(v0, collisionContext2);
         if (call.callGuest(8, kMathfSubVector, kDelta, {argIn(a0, deltaPtr), argIn(a1, gridToPtr2), argIn64(a2, rhs)})) return;
@@ -11790,25 +11790,25 @@ cell:
     {
         {
             const uint32_t cellY4 = as<TerrainGetLOSFrame>(call.sp())->cellY;
-            asFloat = bozo::ps2f::fromInt(cellY4);
+            cellTopY = bozo::ps2f::fromInt(cellY4);
             collisionContext3 = sdata->collisionContext;
             const uint32_t cellX5 = as<TerrainGetLOSFrame>(call.sp())->cellX;
-            asFloat2 = bozo::ps2f::fromInt(cellX5);
-            f[5] = asFloat2;
+            cellLeftX = bozo::ps2f::fromInt(cellX5);
+            f[5] = cellLeftX;
         }
         const uint32_t cellXPlus1 = call.reg(v0) + 1;
         {
             as<TerrainGetLOSFrame>(call.sp())->cellXPlus1 = cellXPlus1;
-            const uint32_t asInt = bozo::ps2f::toInt(asFloat);
-            cellRow = asInt;
+            const uint32_t cellRowInt = bozo::ps2f::toInt(cellTopY);
+            cellRow = cellRowInt;
             rowStride = as<terraincontext>(collisionContext3)->rowStride;
-            const uint32_t asInt2 = bozo::ps2f::toInt(asFloat2);
-            cellColumn = asInt2;
+            const uint32_t cellColumnInt = bozo::ps2f::toInt(cellLeftX);
+            cellColumn = cellColumnInt;
             const uint32_t cellXPlus14 = as<TerrainGetLOSFrame>(call.sp())->cellXPlus1;
-            asFloat3 = bozo::ps2f::fromInt(cellXPlus14);
+            cellRightX = bozo::ps2f::fromInt(cellXPlus14);
             cells = as<terraincontext>(collisionContext3)->cells;
-            as<TerrainGetLOSFrame>(call.sp())->corner10Y = asFloat;
-            f[4] = asFloat3;
+            as<TerrainGetLOSFrame>(call.sp())->corner10Y = cellTopY;
+            f[4] = cellRightX;
         }
         call.leave(v0, rowStride);
         call.leave(v1, cellRow);
@@ -11818,17 +11818,17 @@ cell:
         call.leave(t1, cellColumn);
     }
     rowStart.setFull(bozo::mult(ctx->hi, ctx->lo, cellRow, rowStride));
-    as<TerrainGetLOSFrame>(call.sp())->boxMinY = asFloat;
+    as<TerrainGetLOSFrame>(call.sp())->boxMinY = cellTopY;
     cellRowBase.setFull(bozo::mult(ctx->hi1, ctx->lo1, cellRow, rowStride));
     {
-        asInt4 = bozo::ps2f::toInt(asFloat3);
-        rightColumn = asInt4;
-        as<TerrainGetLOSFrame>(call.sp())->corner00Y = asFloat;
-        as<TerrainGetLOSFrame>(call.sp())->boxMinX = asFloat2;
+        rightColumnInt = bozo::ps2f::toInt(cellRightX);
+        rightColumn = rightColumnInt;
+        as<TerrainGetLOSFrame>(call.sp())->corner00Y = cellTopY;
+        as<TerrainGetLOSFrame>(call.sp())->boxMinX = cellLeftX;
         const uint32_t corner00Index = rowStart + cellColumn;
-        as<TerrainGetLOSFrame>(call.sp())->corner00X = asFloat2;
+        as<TerrainGetLOSFrame>(call.sp())->corner00X = cellLeftX;
         const uint32_t corner00Offset = corner00Index << 3;
-        as<TerrainGetLOSFrame>(call.sp())->corner10X = asFloat3;
+        as<TerrainGetLOSFrame>(call.sp())->corner10X = cellRightX;
         const uint32_t terrainCell = cells + corner00Offset;
         const uint32_t corner10Index = cellRowBase + rightColumn;
         // type: terrainCell TerrainCell
@@ -11873,15 +11873,15 @@ cell:
         const uint32_t cellYPlus1 = call.reg(v0) + 1;
         {
             const uint32_t f2Value = cellYPlus1;
-            asFloat4 = bozo::ps2f::fromInt(f2Value);
+            cellNextRowY = bozo::ps2f::fromInt(f2Value);
             as<TerrainGetLOSFrame>(call.sp())->cellYPlus1 = cellYPlus1;
             rowStride2 = as<terraincontext>(collisionContext3)->rowStride;
-            const uint32_t asInt3 = bozo::ps2f::toInt(asFloat4);
-            nextRow = asInt3;
+            const uint32_t nextRowInt = bozo::ps2f::toInt(cellNextRowY);
+            nextRow = nextRowInt;
             cells2 = as<terraincontext>(collisionContext3)->cells;
-            as<TerrainGetLOSFrame>(call.sp())->corner11X = asFloat3;
-            as<TerrainGetLOSFrame>(call.sp())->boxMaxX = asFloat3;
-            f[2] = asFloat4;
+            as<TerrainGetLOSFrame>(call.sp())->corner11X = cellRightX;
+            as<TerrainGetLOSFrame>(call.sp())->boxMaxX = cellRightX;
+            f[2] = cellNextRowY;
         }
         call.leave(v0, cellYPlus1);
         call.leave(v1, rowStride2);
@@ -11890,8 +11890,8 @@ cell:
     }
     nextRowStart.setFull(bozo::mult(ctx->hi, ctx->lo, nextRow, rowStride2));
     {
-        as<TerrainGetLOSFrame>(call.sp())->boxMaxY = asFloat4;
-        as<TerrainGetLOSFrame>(call.sp())->corner11Y = asFloat4;
+        as<TerrainGetLOSFrame>(call.sp())->boxMaxY = cellNextRowY;
+        as<TerrainGetLOSFrame>(call.sp())->corner11Y = cellNextRowY;
         const uint32_t corner11Index = nextRowStart + rightColumn;
         const uint32_t corner11Offset = corner11Index << 3;
         const uint32_t terrainCell2 = cells2 + corner11Offset;
@@ -11927,8 +11927,8 @@ cell:
     call.leave(a0, cells3);
     nextRowBase.setFull(bozo::mult(ctx->hi, ctx->lo, nextRow, call.reg(v0)));
     {
-        as<TerrainGetLOSFrame>(call.sp())->corner01X = asFloat2;
-        as<TerrainGetLOSFrame>(call.sp())->corner01Y = asFloat4;
+        as<TerrainGetLOSFrame>(call.sp())->corner01X = cellLeftX;
+        as<TerrainGetLOSFrame>(call.sp())->corner01Y = cellNextRowY;
         const uint32_t corner01Index = nextRowBase + cellColumn;
         const uint32_t corner01Offset = corner01Index << 3;
         const uint32_t terrainCell3 = cells3 + corner01Offset;
@@ -11956,17 +11956,17 @@ cell:
     corner00Y = as<TerrainGetLOSFrame>(call.sp())->corner00Y;
     rowStride3 = as<terraincontext>(collisionContext3)->rowStride;
     call.leave(v1, rowStride3);
-    asInt5 = bozo::ps2f::toInt(corner00Y);
-    call.leave(v0, asInt5);
+    corner00RowInt = bozo::ps2f::toInt(corner00Y);
+    call.leave(v0, corner00RowInt);
     cells4 = as<terraincontext>(collisionContext3)->cells;
     call.leave(a1, cells4);
     corner00X2 = as<TerrainGetLOSFrame>(call.sp())->corner00X;
     f[1] = corner00X2;
-    rowStart.setFull(bozo::mult(ctx->hi, ctx->lo, asInt5, rowStride3));
+    rowStart.setFull(bozo::mult(ctx->hi, ctx->lo, corner00RowInt, rowStride3));
     {
-        asInt6 = bozo::ps2f::toInt(corner00X2);
-        f[0] = asInt6;
-        const uint32_t cellColumn2 = asInt6;
+        corner00ColumnInt = bozo::ps2f::toInt(corner00X2);
+        f[0] = corner00ColumnInt;
+        const uint32_t cellColumn2 = corner00ColumnInt;
         const uint32_t cellIndex = rowStart + cellColumn2;
         const uint32_t cellOffset = cellIndex << 3;
         const uint32_t terrainCell4 = cells4 + cellOffset;
@@ -11986,7 +11986,7 @@ cell:
             goto heightCell;
     }
     {
-        const uint32_t result = call.sp() + offsetof(TerrainGetLOSFrame, bspResult);
+        const uint32_t bspResultBuf = call.sp() + offsetof(TerrainGetLOSFrame, bspResult);
         const uint32_t fVector = as<TerrainGetLOSFrame>(call.sp())->from;
         // type: fVector FVector
         const uint32_t segment = call.sp() + offsetof(TerrainGetLOSFrame, bspRayStartX);
@@ -12018,8 +12018,8 @@ cell:
         call.leave(v1, bspList);
         call.leave(a0, bsp);
         call.leave(a1, segment);
-        call.leave(a2, result);
-        bspResultAt = result;
+        call.leave(a2, bspResultBuf);
+        bspResultAt = bspResultBuf;
     }
     if (call.callGuest(8, kBspVecTest, kBspTested)) return;
 bspTested:
@@ -12070,9 +12070,9 @@ bspTested:
             const uint32_t hdResult2 = as<TerrainGetLOSFrame>(call.sp())->res;
             {
                  // type: hdResult2 HdResult
-                const uint32_t difference = bozo::fsub(ctx, facingDot, bspDistance);
+                const uint32_t negDepth = bozo::fsub(ctx, facingDot, bspDistance);
                 terrainDrawBoxes = sdata->terrainDrawBoxes;
-                const uint32_t depth = difference ^ 0x80000000;
+                const uint32_t depth = negDepth ^ 0x80000000;
                 as<HdResult>(hdResult2)->depth = depth;
                 f[0] = depth;
             }
@@ -12238,20 +12238,20 @@ firstA:
     {
         as<TerrainGetLOSFrame>(call.sp())->walkDone = 1u;
         corner01Z2 = as<TerrainGetLOSFrame>(call.sp())->corner01Z;
-        asInt7 = bozo::ps2f::toInt(corner11Z2);
-        f[3] = asInt7;
-        const uint32_t height11 = asInt7;
+        height11Int = bozo::ps2f::toInt(corner11Z2);
+        f[3] = height11Int;
+        const uint32_t height11 = height11Int;
         as<TerrainGetLOSFrame>(call.sp())->hitFlag = 1u;
         corner00Z2 = as<TerrainGetLOSFrame>(call.sp())->corner00Z;
         f[1] = corner00Z2;
-        asInt8 = bozo::ps2f::toInt(corner01Z2);
-        f[2] = asInt8;
-        const uint32_t height01 = asInt8;
+        height01Int = bozo::ps2f::toInt(corner01Z2);
+        f[2] = height01Int;
+        const uint32_t height01 = height01Int;
         // type: s4 TerrainCell
         const uint32_t flags3 = as<TerrainCell>(currentCell)->flags;
-        asInt9 = bozo::ps2f::toInt(corner00Z2);
-        f[0] = asInt9;
-        const uint32_t height00 = asInt9;
+        height00Int = bozo::ps2f::toInt(corner00Z2);
+        f[0] = height00Int;
+        const uint32_t height00 = height00Int;
         const uint32_t trianglesHit = as<TerrainGetLOSFrame>(call.sp())->trianglesHit;
         const uint32_t rise11Minus01 = height11 - height01;
         const uint64_t firstMaterial = wide(flags3) & 0x1full;
@@ -12274,21 +12274,21 @@ secondA:
         goto choose;
     {
         corner00Z3 = as<TerrainGetLOSFrame>(call.sp())->corner00Z;
-        asInt10 = bozo::ps2f::toInt(f[2]);
-        f[3] = asInt10;
-        const uint32_t height10 = asInt10;
+        height10Int = bozo::ps2f::toInt(f[2]);
+        f[3] = height10Int;
+        const uint32_t height10 = height10Int;
         as<TerrainGetLOSFrame>(call.sp())->walkDone = 1u;
         as<TerrainGetLOSFrame>(call.sp())->hitFlag = 1u;
-        asInt11 = bozo::ps2f::toInt(corner00Z3);
-        f[2] = asInt11;
-        const uint32_t height00b = asInt11;
+        height00bInt = bozo::ps2f::toInt(corner00Z3);
+        f[2] = height00bInt;
+        const uint32_t height00b = height00bInt;
         corner11Z3 = as<TerrainGetLOSFrame>(call.sp())->corner11Z;
         f[1] = corner11Z3;
         // type: s4 TerrainCell
         const uint32_t flags4 = as<TerrainCell>(currentCell)->flags;
-        asInt12 = bozo::ps2f::toInt(corner11Z3);
-        f[0] = asInt12;
-        const uint32_t height11b = asInt12;
+        height11bInt = bozo::ps2f::toInt(corner11Z3);
+        f[0] = height11bInt;
+        const uint32_t height11b = height11bInt;
         const uint32_t rise10Minus00 = height10 - height00b;
         const uint32_t trianglesHit2 = as<TerrainGetLOSFrame>(call.sp())->trianglesHit;
         const uint32_t flagsHigh = flags4 >> 5;
@@ -12390,19 +12390,19 @@ firstB:
         corner00Z4 = as<TerrainGetLOSFrame>(call.sp())->corner00Z;
         as<TerrainGetLOSFrame>(call.sp())->hitFlag = 1u;
         as<TerrainGetLOSFrame>(call.sp())->walkDone = 1u;
-        asInt13 = bozo::ps2f::toInt(corner10Z2);
-        f[3] = asInt13;
-        const uint32_t height10b = asInt13;
+        height10bInt = bozo::ps2f::toInt(corner10Z2);
+        f[3] = height10bInt;
+        const uint32_t height10b = height10bInt;
         corner01Z3 = as<TerrainGetLOSFrame>(call.sp())->corner01Z;
         f[1] = corner01Z3;
-        asInt14 = bozo::ps2f::toInt(corner00Z4);
-        f[2] = asInt14;
-        const uint32_t height00c = asInt14;
+        height00cInt = bozo::ps2f::toInt(corner00Z4);
+        f[2] = height00cInt;
+        const uint32_t height00c = height00cInt;
         // type: s4 TerrainCell
         const uint32_t flags5 = as<TerrainCell>(currentCell)->flags;
-        asInt15 = bozo::ps2f::toInt(corner01Z3);
-        f[0] = asInt15;
-        const uint32_t height01b = asInt15;
+        height01bInt = bozo::ps2f::toInt(corner01Z3);
+        f[0] = height01bInt;
+        const uint32_t height01b = height01bInt;
         const uint32_t trianglesHit3 = as<TerrainGetLOSFrame>(call.sp())->trianglesHit;
         const uint32_t rise10Minus00b = height10b - height00c;
         const uint64_t firstMaterial2 = wide(flags5) & 0x1full;
@@ -12426,20 +12426,20 @@ secondB:
     {
         corner01Z4 = as<TerrainGetLOSFrame>(call.sp())->corner01Z;
         as<TerrainGetLOSFrame>(call.sp())->hitFlag = 1u;
-        asInt16 = bozo::ps2f::toInt(f[2]);
-        f[3] = asInt16;
-        const uint32_t height11c = asInt16;
+        height11cInt = bozo::ps2f::toInt(f[2]);
+        f[3] = height11cInt;
+        const uint32_t height11c = height11cInt;
         as<TerrainGetLOSFrame>(call.sp())->walkDone = 1u;
         corner10Z3 = as<TerrainGetLOSFrame>(call.sp())->corner10Z;
         f[1] = corner10Z3;
-        asInt17 = bozo::ps2f::toInt(corner01Z4);
-        f[2] = asInt17;
-        const uint32_t height01c = asInt17;
+        height01cInt = bozo::ps2f::toInt(corner01Z4);
+        f[2] = height01cInt;
+        const uint32_t height01c = height01cInt;
         // type: s4 TerrainCell
         const uint32_t flags6 = as<TerrainCell>(currentCell)->flags;
-        asInt18 = bozo::ps2f::toInt(corner10Z3);
-        f[0] = asInt18;
-        const uint32_t height10c = asInt18;
+        height10cInt = bozo::ps2f::toInt(corner10Z3);
+        f[0] = height10cInt;
+        const uint32_t height10c = height10cInt;
         const uint32_t trianglesHit4 = as<TerrainGetLOSFrame>(call.sp())->trianglesHit;
         const uint32_t rise11Minus01b = height11c - height01c;
         const uint32_t flagsHigh2 = flags6 >> 5;
@@ -12487,27 +12487,27 @@ choose:
             const uint32_t firstHitDeltaX2 = as<TerrainGetLOSFrame>(call.sp())->firstHitDeltaX;
             const uint32_t firstHitDeltaY = as<TerrainGetLOSFrame>(call.sp())->firstHitDeltaY;
             const uint32_t secondHitDeltaX2 = as<TerrainGetLOSFrame>(call.sp())->secondHitDeltaX;
-            const uint32_t product = bozo::fmul(ctx, firstHitDeltaX2, firstHitDeltaX2);
+            const uint32_t firstDxSq = bozo::fmul(ctx, firstHitDeltaX2, firstHitDeltaX2);
             const uint32_t secondHitDeltaY = as<TerrainGetLOSFrame>(call.sp())->secondHitDeltaY;
-            const uint32_t product2 = bozo::fmul(ctx, firstHitDeltaY, firstHitDeltaY);
-            const uint32_t product3 = bozo::fmul(ctx, secondHitDeltaX2, secondHitDeltaX2);
+            const uint32_t firstDySq = bozo::fmul(ctx, firstHitDeltaY, firstHitDeltaY);
+            const uint32_t secondDxSq = bozo::fmul(ctx, secondHitDeltaX2, secondHitDeltaX2);
             const uint32_t firstHitDeltaZ = as<TerrainGetLOSFrame>(call.sp())->firstHitDeltaZ;
-            const uint32_t product4 = bozo::fmul(ctx, secondHitDeltaY, secondHitDeltaY);
+            const uint32_t secondDySq = bozo::fmul(ctx, secondHitDeltaY, secondHitDeltaY);
             const uint32_t secondHitDeltaZ = as<TerrainGetLOSFrame>(call.sp())->secondHitDeltaZ;
-            const uint32_t sum6 = bozo::fadd(ctx, product, product2);
-            const uint32_t product5 = bozo::fmul(ctx, firstHitDeltaZ, firstHitDeltaZ);
-            const uint32_t sum7 = bozo::fadd(ctx, product3, product4);
-            const uint32_t product6 = bozo::fmul(ctx, secondHitDeltaZ, secondHitDeltaZ);
-            const uint32_t sum8 = bozo::fadd(ctx, sum6, product5);
-            const uint32_t sum9 = bozo::fadd(ctx, sum7, product6);
-            f[0] = product6;
-            f[1] = sum7;
-            f[2] = product5;
-            f[3] = sum6;
-            f[4] = product4;
-            f[5] = product2;
-            tri2DistSq = sum9;
-            tri1DistSq = sum8;
+            const uint32_t firstDxySq = bozo::fadd(ctx, firstDxSq, firstDySq);
+            const uint32_t firstDzSq = bozo::fmul(ctx, firstHitDeltaZ, firstHitDeltaZ);
+            const uint32_t secondDxySq = bozo::fadd(ctx, secondDxSq, secondDySq);
+            const uint32_t secondDzSq = bozo::fmul(ctx, secondHitDeltaZ, secondHitDeltaZ);
+            const uint32_t firstDistSqValue = bozo::fadd(ctx, firstDxySq, firstDzSq);
+            const uint32_t secondDistSqValue = bozo::fadd(ctx, secondDxySq, secondDzSq);
+            f[0] = secondDzSq;
+            f[1] = secondDxySq;
+            f[2] = firstDzSq;
+            f[3] = firstDxySq;
+            f[4] = secondDySq;
+            f[5] = firstDySq;
+            tri2DistSq = secondDistSqValue;
+            tri1DistSq = firstDistSqValue;
         }
     }
     else
@@ -12523,23 +12523,23 @@ choose:
             {
                 const uint32_t secondHitDeltaX3 = as<TerrainGetLOSFrame>(call.sp())->secondHitDeltaX;
                 const uint32_t secondHitDeltaY2 = as<TerrainGetLOSFrame>(call.sp())->secondHitDeltaY;
-                const uint32_t product7 = bozo::fmul(ctx, secondHitDeltaX3, secondHitDeltaX3);
+                const uint32_t onlySecondDxSq = bozo::fmul(ctx, secondHitDeltaX3, secondHitDeltaX3);
                 secondHitDeltaZ2 = as<TerrainGetLOSFrame>(call.sp())->secondHitDeltaZ;
-                const uint32_t product8 = bozo::fmul(ctx, secondHitDeltaY2, secondHitDeltaY2);
-                f[0] = product7;
-                f[2] = product8;
+                const uint32_t onlySecondDySq = bozo::fmul(ctx, secondHitDeltaY2, secondHitDeltaY2);
+                f[0] = onlySecondDxSq;
+                f[2] = onlySecondDySq;
             }
             call.leave(at, 0x3f800000); // 1.0f
             {
-                const uint32_t product9 = bozo::fmul(ctx, secondHitDeltaZ2, secondHitDeltaZ2);
-                const uint32_t sum10 = bozo::fadd(ctx, f[0], f[2]);
-                const uint32_t sum11 = bozo::fadd(ctx, sum10, product9);
-                const uint32_t sum12 = bozo::fadd(ctx, sum11, 0x3f800000u);
-                f[0] = sum10;
-                f[1] = product9;
+                const uint32_t onlySecondDzSq = bozo::fmul(ctx, secondHitDeltaZ2, secondHitDeltaZ2);
+                const uint32_t onlySecondDxySq = bozo::fadd(ctx, f[0], f[2]);
+                const uint32_t onlySecondDistSq = bozo::fadd(ctx, onlySecondDxySq, onlySecondDzSq);
+                const uint32_t farFirstDistSq = bozo::fadd(ctx, onlySecondDistSq, 0x3f800000u);
+                f[0] = onlySecondDxySq;
+                f[1] = onlySecondDzSq;
                 f[3] = 0x3f800000u;
-                tri2DistSq = sum11;
-                tri1DistSq = sum12;
+                tri2DistSq = onlySecondDistSq;
+                tri1DistSq = farFirstDistSq;
             }
             goto nearer;
         }
@@ -12552,23 +12552,23 @@ choose:
             {
                 const uint32_t firstHitDeltaX3 = as<TerrainGetLOSFrame>(call.sp())->firstHitDeltaX;
                 const uint32_t firstHitDeltaY2 = as<TerrainGetLOSFrame>(call.sp())->firstHitDeltaY;
-                const uint32_t product10 = bozo::fmul(ctx, firstHitDeltaX3, firstHitDeltaX3);
+                const uint32_t onlyFirstDxSq = bozo::fmul(ctx, firstHitDeltaX3, firstHitDeltaX3);
                 firstHitDeltaZ2 = as<TerrainGetLOSFrame>(call.sp())->firstHitDeltaZ;
-                const uint32_t product11 = bozo::fmul(ctx, firstHitDeltaY2, firstHitDeltaY2);
-                f[0] = product10;
-                f[2] = product11;
+                const uint32_t onlyFirstDySq = bozo::fmul(ctx, firstHitDeltaY2, firstHitDeltaY2);
+                f[0] = onlyFirstDxSq;
+                f[2] = onlyFirstDySq;
             }
             call.leave(at, 0x3f800000); // 1.0f
             {
-                const uint32_t product12 = bozo::fmul(ctx, firstHitDeltaZ2, firstHitDeltaZ2);
-                const uint32_t sum13 = bozo::fadd(ctx, f[0], f[2]);
-                const uint32_t sum14 = bozo::fadd(ctx, sum13, product12);
-                const uint32_t sum15 = bozo::fadd(ctx, sum14, 0x3f800000u);
-                f[0] = sum13;
-                f[1] = product12;
+                const uint32_t onlyFirstDzSq = bozo::fmul(ctx, firstHitDeltaZ2, firstHitDeltaZ2);
+                const uint32_t onlyFirstDxySq = bozo::fadd(ctx, f[0], f[2]);
+                const uint32_t onlyFirstDistSq = bozo::fadd(ctx, onlyFirstDxySq, onlyFirstDzSq);
+                const uint32_t farSecondDistSq = bozo::fadd(ctx, onlyFirstDistSq, 0x3f800000u);
+                f[0] = onlyFirstDxySq;
+                f[1] = onlyFirstDzSq;
                 f[3] = 0x3f800000u;
-                tri2DistSq = sum15;
-                tri1DistSq = sum14;
+                tri2DistSq = farSecondDistSq;
+                tri1DistSq = onlyFirstDistSq;
             }
         }
     }
@@ -12599,23 +12599,23 @@ nearer:
                 const uint32_t bspRayStartX2 = as<TerrainGetLOSFrame>(call.sp())->bspRayStartX;
                 const uint32_t f0Value10 = std::bit_cast<uint32_t>(as<terraincontext>(collisionContext15)->transX);
                 bspRayStartY = as<TerrainGetLOSFrame>(call.sp())->bspRayStartY;
-                const uint32_t sum16 = bozo::fadd(ctx, bspRayStartX2, f0Value10);
+                const uint32_t firstHitWorldX = bozo::fadd(ctx, bspRayStartX2, f0Value10);
                 bspRayStartZ = as<TerrainGetLOSFrame>(call.sp())->bspRayStartZ;
-                f[1] = sum16;
+                f[1] = firstHitWorldX;
             }
             const uint32_t res3 = as<TerrainGetLOSFrame>(call.sp())->res;
             const uint32_t bspRayStartPtr2 = as<TerrainGetLOSFrame>(call.sp())->bspRayStartPtr;
             {
                 as<TerrainGetLOSFrame>(call.sp())->bspRayStartX = f[1];
                 const uint32_t f0Value11 = std::bit_cast<uint32_t>(as<terraincontext>(collisionContext15)->transY);
-                const uint32_t sum17 = bozo::fadd(ctx, bspRayStartY, f0Value11);
-                as<TerrainGetLOSFrame>(call.sp())->bspRayStartY = sum17;
+                const uint32_t firstHitWorldY = bozo::fadd(ctx, bspRayStartY, f0Value11);
+                as<TerrainGetLOSFrame>(call.sp())->bspRayStartY = firstHitWorldY;
                 const uint32_t f0Value12 = std::bit_cast<uint32_t>(as<terraincontext>(collisionContext15)->transZ);
-                const uint32_t sum18 = bozo::fadd(ctx, bspRayStartZ, f0Value12);
-                as<TerrainGetLOSFrame>(call.sp())->bspRayStartZ = sum18;
+                const uint32_t firstHitWorldZ = bozo::fadd(ctx, bspRayStartZ, f0Value12);
+                as<TerrainGetLOSFrame>(call.sp())->bspRayStartZ = firstHitWorldZ;
                 f[0] = f0Value12;
-                f[2] = sum17;
-                f[3] = sum18;
+                f[2] = firstHitWorldY;
+                f[3] = firstHitWorldZ;
             }
             call.leave(v0, collisionContext15);
             if (call.callGuest(8, kMathfCopyVector, kFirstPoint, {argIn(a0, res3), argIn(a1, bspRayStartPtr2)})) return;
@@ -12628,16 +12628,16 @@ nearer:
             {
                 const uint32_t f0Value13 = std::bit_cast<uint32_t>(as<terraincontext>(collisionContext16)->scaleZ);
                 const uint32_t f0Value14 = f0Value13 ^ 0x80000000;
-                const uint32_t product13 = bozo::fmul(ctx, f0Value14, tri1RiseX);
-                as<TerrainGetLOSFrame>(call.sp())->firstNormalX = product13;
+                const uint32_t firstNormalXValue = bozo::fmul(ctx, f0Value14, tri1RiseX);
+                as<TerrainGetLOSFrame>(call.sp())->firstNormalX = firstNormalXValue;
                 const uint32_t f1Value2 = std::bit_cast<uint32_t>(as<terraincontext>(collisionContext16)->scaleZ);
                 const uint32_t f1Value3 = f1Value2 ^ 0x80000000;
-                const uint32_t product14 = bozo::fmul(ctx, f1Value3, tri1RiseY);
-                as<TerrainGetLOSFrame>(call.sp())->firstNormalY = product14;
+                const uint32_t firstNormalYValue = bozo::fmul(ctx, f1Value3, tri1RiseY);
+                as<TerrainGetLOSFrame>(call.sp())->firstNormalY = firstNormalYValue;
                 const uint32_t firstNormalZ = std::bit_cast<uint32_t>(as<terraincontext>(collisionContext16)->m00);
                 as<TerrainGetLOSFrame>(call.sp())->firstNormalZ = firstNormalZ;
                 f[0] = firstNormalZ;
-                f[1] = product14;
+                f[1] = firstNormalYValue;
             }
             call.leave(v0, collisionContext16);
             if (call.callGuest(8, kMathfNormalize, kFirstNormalized, {argIn64(a0, out), argIn64(a1, firstNormalArg)})) return;
@@ -12676,23 +12676,23 @@ nearer:
                 const uint32_t bspRayStartX3 = as<TerrainGetLOSFrame>(call.sp())->bspRayStartX;
                 const uint32_t f0Value16 = std::bit_cast<uint32_t>(as<terraincontext>(collisionContext18)->transX);
                 bspRayStartY2 = as<TerrainGetLOSFrame>(call.sp())->bspRayStartY;
-                const uint32_t sum19 = bozo::fadd(ctx, bspRayStartX3, f0Value16);
+                const uint32_t secondHitWorldX = bozo::fadd(ctx, bspRayStartX3, f0Value16);
                 bspRayStartZ2 = as<TerrainGetLOSFrame>(call.sp())->bspRayStartZ;
-                f[1] = sum19;
+                f[1] = secondHitWorldX;
             }
             const uint32_t res4 = as<TerrainGetLOSFrame>(call.sp())->res;
             const uint32_t bspRayStartPtr4 = as<TerrainGetLOSFrame>(call.sp())->bspRayStartPtr;
             {
                 as<TerrainGetLOSFrame>(call.sp())->bspRayStartX = f[1];
                 const uint32_t f0Value17 = std::bit_cast<uint32_t>(as<terraincontext>(collisionContext18)->transY);
-                const uint32_t sum20 = bozo::fadd(ctx, bspRayStartY2, f0Value17);
-                as<TerrainGetLOSFrame>(call.sp())->bspRayStartY = sum20;
+                const uint32_t secondHitWorldY = bozo::fadd(ctx, bspRayStartY2, f0Value17);
+                as<TerrainGetLOSFrame>(call.sp())->bspRayStartY = secondHitWorldY;
                 const uint32_t f0Value18 = std::bit_cast<uint32_t>(as<terraincontext>(collisionContext18)->transZ);
-                const uint32_t sum21 = bozo::fadd(ctx, bspRayStartZ2, f0Value18);
-                as<TerrainGetLOSFrame>(call.sp())->bspRayStartZ = sum21;
+                const uint32_t secondHitWorldZ = bozo::fadd(ctx, bspRayStartZ2, f0Value18);
+                as<TerrainGetLOSFrame>(call.sp())->bspRayStartZ = secondHitWorldZ;
                 f[0] = f0Value18;
-                f[2] = sum20;
-                f[3] = sum21;
+                f[2] = secondHitWorldY;
+                f[3] = secondHitWorldZ;
             }
             call.leave(v0, collisionContext18);
             if (call.callGuest(8, kMathfCopyVector, kSecondPoint, {argIn(a0, res4), argIn(a1, bspRayStartPtr4)})) return;
@@ -12705,16 +12705,16 @@ nearer:
             {
                 const uint32_t f0Value19 = std::bit_cast<uint32_t>(as<terraincontext>(collisionContext19)->scaleZ);
                 const uint32_t f0Value20 = f0Value19 ^ 0x80000000;
-                const uint32_t product15 = bozo::fmul(ctx, f0Value20, tri2RiseX);
-                as<TerrainGetLOSFrame>(call.sp())->secondNormalX = product15;
+                const uint32_t secondNormalXValue = bozo::fmul(ctx, f0Value20, tri2RiseX);
+                as<TerrainGetLOSFrame>(call.sp())->secondNormalX = secondNormalXValue;
                 const uint32_t f1Value4 = std::bit_cast<uint32_t>(as<terraincontext>(collisionContext19)->scaleZ);
                 const uint32_t f1Value5 = f1Value4 ^ 0x80000000;
-                const uint32_t product16 = bozo::fmul(ctx, f1Value5, tri2RiseY);
-                as<TerrainGetLOSFrame>(call.sp())->secondNormalY = product16;
+                const uint32_t secondNormalYValue = bozo::fmul(ctx, f1Value5, tri2RiseY);
+                as<TerrainGetLOSFrame>(call.sp())->secondNormalY = secondNormalYValue;
                 const uint32_t secondNormalZ = std::bit_cast<uint32_t>(as<terraincontext>(collisionContext19)->m00);
                 as<TerrainGetLOSFrame>(call.sp())->secondNormalZ = secondNormalZ;
                 f[0] = secondNormalZ;
-                f[1] = product16;
+                f[1] = secondNormalYValue;
             }
             call.leave(v0, collisionContext19);
             if (call.callGuest(8, kMathfNormalize, kSecondNormalized, {argIn64(a0, out4), argIn64(a1, secondNormalArg)})) return;
@@ -12768,19 +12768,19 @@ missBoxDrawn:
 checkEnd:
     cellX2 = as<TerrainGetLOSFrame>(call.sp())->cellX;
     call.leave(v1, cellX2);
-    asInt19 = bozo::ps2f::toInt(f[0]);
-    f[1] = asInt19;
-    call.leave(v0, asInt19);
+    toColumnInt = bozo::ps2f::toInt(f[0]);
+    f[1] = toColumnInt;
+    call.leave(v0, toColumnInt);
     call.leave(a2, as<TerrainGetLOSFrame>(call.sp())->walkDone);
-    if (wide(cellX2) == wide(asInt19))
+    if (wide(cellX2) == wide(toColumnInt))
     {
         {
             gridToY2 = as<TerrainGetLOSFrame>(call.sp())->gridToY;
             f[0] = gridToY2;
             const uint32_t walkDone = as<TerrainGetLOSFrame>(call.sp())->walkDone;
-            asInt20 = bozo::ps2f::toInt(gridToY2);
-            f[1] = asInt20;
-            const uint32_t endRow = asInt20;
+            endRowInt = bozo::ps2f::toInt(gridToY2);
+            f[1] = endRowInt;
+            const uint32_t endRow = endRowInt;
             const uint32_t cellY = as<TerrainGetLOSFrame>(call.sp())->cellY;
             rowDiffers = wide(cellY) ^ wide(endRow);
             call.leave64(v0, rowDiffers);
@@ -13024,14 +13024,14 @@ drawEnd:
             markerStartZ = as<TerrainGetLOSFrame>(call.sp())->markerStartZ;
             const uint64_t zw2 = as<FVector>(fVector2)->zw;
             {
-                const uint32_t difference2 = bozo::fsub(ctx, markerStartZ, 0x41a00000u);
+                const uint32_t loweredMarkerZ = bozo::fsub(ctx, markerStartZ, 0x41a00000u);
                 as<TerrainGetLOSFrame>(call.sp())->markerEndZW = zw2;
                 const uint32_t markerEndZ = as<TerrainGetLOSFrame>(call.sp())->markerEndZ;
-                as<TerrainGetLOSFrame>(call.sp())->markerStartZ = difference2;
-                const uint32_t sum22 = bozo::fadd(ctx, markerEndZ, 0x41a00000u);
-                as<TerrainGetLOSFrame>(call.sp())->markerEndZ = sum22;
-                f[0] = sum22;
-                f[1] = difference2;
+                as<TerrainGetLOSFrame>(call.sp())->markerStartZ = loweredMarkerZ;
+                const uint32_t raisedMarkerZ = bozo::fadd(ctx, markerEndZ, 0x41a00000u);
+                as<TerrainGetLOSFrame>(call.sp())->markerEndZ = raisedMarkerZ;
+                f[0] = raisedMarkerZ;
+                f[1] = loweredMarkerZ;
             }
             call.leave(at, 0x41a00000);
             call.leave64(v0, zw2);

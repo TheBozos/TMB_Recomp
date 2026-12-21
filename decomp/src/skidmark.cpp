@@ -1443,10 +1443,10 @@ loadChecked:
 tireTurned:
     {
         const uint32_t cs2 = as<Vehicle>(vehicleSaved)->cs;
-        const uint64_t sum5 = tirePosition.full();
+        const uint64_t tirePositionOut = tirePosition.full();
         const uint64_t rhs9 = tirePosition.full();
         const uint32_t cs2Plus16 = cs2 + 0x10;
-        if (call.callGuest(8, kMathfAddVector, kTirePlaced, {argIn64(a0, sum5), argIn(a1, cs2Plus16), argIn64(a2, rhs9)})) return;
+        if (call.callGuest(8, kMathfAddVector, kTirePlaced, {argIn64(a0, tirePositionOut), argIn(a1, cs2Plus16), argIn64(a2, rhs9)})) return;
     }
 tirePlaced:
     skidMark = element<&Vehicle::tires>(tire).skidMark;
@@ -1608,9 +1608,9 @@ sideTurned:
             const uint64_t lhs5 = tirePosition.full();
             const uint32_t quadOffset = quadIndexOffset + 0x163570u;
             const uint64_t rhs = sideVectorAt.full();
-            const uint32_t difference4 = game3 + quadOffset;
+            const uint32_t quadPoint0At = game3 + quadOffset;
             call.leave64(v0, 0x163570ull);
-            call.leave(a0, difference4);
+            call.leave(a0, quadPoint0At);
             call.leave64(a1, lhs5);
             call.leave64(a2, rhs);
             markQuadOffset = quadOffset;
@@ -1622,8 +1622,8 @@ sideTurned:
             const uint64_t lhs6 = tirePosition.full();
             const uint64_t rhs2 = sideVectorAt.full();
             const uint32_t quadAt = game4 + markQuadOffset;
-            const uint32_t sum4 = quadAt + 0x10;
-            if (call.callGuest(8, kMathfAddVector, kForward1, {argIn(a0, sum4), argIn64(a1, lhs6), argIn64(a2, rhs2)})) return;
+            const uint32_t quadPoint1At = quadAt + 0x10;
+            if (call.callGuest(8, kMathfAddVector, kForward1, {argIn(a0, quadPoint1At), argIn64(a1, lhs6), argIn64(a2, rhs2)})) return;
         }
     forward1:
         {
@@ -1631,8 +1631,8 @@ sideTurned:
             const uint64_t lhs = prevPosition.full();
             const uint64_t rhs3 = sideVectorAt.full();
             const uint32_t quadAt2 = game5 + markQuadOffset;
-            const uint32_t difference = quadAt2 + 0x20;
-            if (call.callGuest(8, kMathfSubVector, kForward2, {argIn(a0, difference), argIn64(a1, lhs), argIn64(a2, rhs3)})) return;
+            const uint32_t quadPoint2At = quadAt2 + 0x20;
+            if (call.callGuest(8, kMathfSubVector, kForward2, {argIn(a0, quadPoint2At), argIn64(a1, lhs), argIn64(a2, rhs3)})) return;
         }
     forward2:
         {
@@ -1640,8 +1640,8 @@ sideTurned:
             const uint64_t lhs2 = prevPosition.full();
             const uint64_t rhs4 = sideVectorAt.full();
             const uint32_t quadAt3 = game6 + markQuadOffset;
-            const uint32_t sum = quadAt3 + 0x30;
-            if (call.callGuest(8, kMathfAddVector, kForward3, {argIn(a0, sum), argIn64(a1, lhs2), argIn64(a2, rhs4)})) return;
+            const uint32_t quadPoint3At = quadAt3 + 0x30;
+            if (call.callGuest(8, kMathfAddVector, kForward3, {argIn(a0, quadPoint3At), argIn64(a1, lhs2), argIn64(a2, rhs4)})) return;
         }
     forward3:
         {
@@ -1662,9 +1662,9 @@ sideTurned:
             const uint64_t lhs3 = prevPosition.full();
             const uint32_t quadOffset2 = quadIndexOffset2 + 0x163570u;
             const uint64_t rhs5 = sideVectorAt.full();
-            const uint32_t difference2 = call.reg(a0) + quadOffset2;
+            const uint32_t backQuadPoint0At = call.reg(a0) + quadOffset2;
             call.leave64(v0, 0x163570ull);
-            call.leave(a0, difference2);
+            call.leave(a0, backQuadPoint0At);
             call.leave64(a1, lhs3);
             call.leave64(a2, rhs5);
             markQuadOffset = quadOffset2;
@@ -1676,8 +1676,8 @@ sideTurned:
             const uint64_t lhs4 = prevPosition.full();
             const uint64_t rhs6 = sideVectorAt.full();
             const uint32_t quadAt4 = game8 + markQuadOffset;
-            const uint32_t sum2 = quadAt4 + 0x10;
-            if (call.callGuest(8, kMathfAddVector, kBack1, {argIn(a0, sum2), argIn64(a1, lhs4), argIn64(a2, rhs6)})) return;
+            const uint32_t backQuadPoint1At = quadAt4 + 0x10;
+            if (call.callGuest(8, kMathfAddVector, kBack1, {argIn(a0, backQuadPoint1At), argIn64(a1, lhs4), argIn64(a2, rhs6)})) return;
         }
     back1:
         {
@@ -1685,8 +1685,8 @@ sideTurned:
             const uint64_t lhs7 = tirePosition.full();
             const uint64_t rhs7 = sideVectorAt.full();
             const uint32_t quadAt5 = game9 + markQuadOffset;
-            const uint32_t difference3 = quadAt5 + 0x20;
-            if (call.callGuest(8, kMathfSubVector, kBack2, {argIn(a0, difference3), argIn64(a1, lhs7), argIn64(a2, rhs7)})) return;
+            const uint32_t backQuadPoint2At = quadAt5 + 0x20;
+            if (call.callGuest(8, kMathfSubVector, kBack2, {argIn(a0, backQuadPoint2At), argIn64(a1, lhs7), argIn64(a2, rhs7)})) return;
         }
     back2:
         {
@@ -1694,8 +1694,8 @@ sideTurned:
             const uint64_t lhs8 = tirePosition.full();
             const uint64_t rhs8 = sideVectorAt.full();
             const uint32_t quadAt6 = game10 + markQuadOffset;
-            const uint32_t sum3 = quadAt6 + 0x30;
-            if (call.callGuest(8, kMathfAddVector, kBack3, {argIn(a0, sum3), argIn64(a1, lhs8), argIn64(a2, rhs8)})) return;
+            const uint32_t backQuadPoint3At = quadAt6 + 0x30;
+            if (call.callGuest(8, kMathfAddVector, kBack3, {argIn(a0, backQuadPoint3At), argIn64(a1, lhs8), argIn64(a2, rhs8)})) return;
         }
     back3:
         {
@@ -1928,16 +1928,16 @@ TMB_ROUTINE(0x168ef0, "skidmarkStretchOldSkidMark__7VehicleP8_tireDat", calls, n
         {
             {
                 const uint32_t quadIndexOffset = call.reg(a1) << 6;
-                const uint32_t difference7 = call.sp() + offsetof(VehicleSkidmarkStretchOldSkidMarkFrame, fromEnd);
+                const uint32_t fromEndAt = call.sp() + offsetof(VehicleSkidmarkStretchOldSkidMarkFrame, fromEnd);
                 const uint32_t quadOffset = quadIndexOffset + 0x163570u;
                 const uint32_t quadAt = call.reg(t0) + quadOffset;
                 const uint32_t tireDatPlus48 = tireDat + 0x30;
                 const uint32_t lhs3 = quadAt + 0x30;
                 call.leave64(v0, 0x163570ull);
-                call.leave(a0, difference7);
+                call.leave(a0, fromEndAt);
                 call.leave(a1, lhs3);
                 call.leave(a2, tireDatPlus48);
-                call.leave(s0, difference7);
+                call.leave(s0, fromEndAt);
             }
             if (call.callGuest(8, kMathfSubVector, kFromFront)) return;
         fromFront:
@@ -1948,16 +1948,16 @@ TMB_ROUTINE(0x168ef0, "skidmarkStretchOldSkidMark__7VehicleP8_tireDat", calls, n
             {
                 const uint32_t quadIndexOffset2 = call.reg(a1) << 6;
                 const uint64_t quadBaseOffset = call.reg64(v0) | 0x3570ull;
-                const uint32_t difference8 = call.sp() + offsetof(VehicleSkidmarkStretchOldSkidMarkFrame, fromEnd);
+                const uint32_t fromEndAt2 = call.sp() + offsetof(VehicleSkidmarkStretchOldSkidMarkFrame, fromEnd);
                 const uint32_t quadOffset2 = quadIndexOffset2 + static_cast<uint32_t>(quadBaseOffset);
                 const uint32_t quadAt2 = call.reg(t0) + quadOffset2;
                 const uint32_t tireDatPlus482 = tireDat + 0x30;
                 const uint32_t lhs4 = quadAt2 + 0x10;
                 call.leave64(v0, quadBaseOffset);
-                call.leave(a0, difference8);
+                call.leave(a0, fromEndAt2);
                 call.leave(a1, lhs4);
                 call.leave(a2, tireDatPlus482);
-                call.leave(s0, difference8);
+                call.leave(s0, fromEndAt2);
             }
             if (call.callGuest(8, kMathfSubVector, kFromBack)) return;
         fromBack:
@@ -1992,12 +1992,12 @@ TMB_ROUTINE(0x168ef0, "skidmarkStretchOldSkidMark__7VehicleP8_tireDat", calls, n
                 const uint32_t skidMarkHeading = element<&TheGame::skidMarkHeading>(headingWordAt + 0x3918);
                 hierCsPool = headingTurnBase + markWordOffset2;
                 const uint32_t pitch = as<HierCsPool>(hierCsPool - 0x60)->pitch;
-                const uint32_t difference = bozo::fsub(ctx, yaw, skidMarkHeading);
+                const uint32_t headingDelta = bozo::fsub(ctx, yaw, skidMarkHeading);
                 c0_10472 = 0x3dd67750u; // 0.10472f
-                const uint32_t f0Value = difference & 0x7FFFFFFFu;
-                const uint32_t sum = bozo::fadd(ctx, pitch, f0Value);
+                const uint32_t f0Value = headingDelta & 0x7FFFFFFFu;
+                const uint32_t newHeadingTurn = bozo::fadd(ctx, pitch, f0Value);
                 f[0] = f0Value;
-                headingTurn = sum;
+                headingTurn = newHeadingTurn;
                 f[2] = skidMarkHeading;
                 f[3] = c0_10472;
             }
@@ -2019,11 +2019,11 @@ TMB_ROUTINE(0x168ef0, "skidmarkStretchOldSkidMark__7VehicleP8_tireDat", calls, n
             const uint32_t pitchTurnBase = call.reg(a1) + 0x7f68;
             {
                 pitchTurnAt = pitchTurnBase + call.reg(a0);
-                const uint32_t difference2 = bozo::fsub(ctx, pitch2, skidMarkPitch);
+                const uint32_t pitchDelta = bozo::fsub(ctx, pitch2, skidMarkPitch);
                 const uint32_t skidMarkPitchTurn = element<&TheGame::skidMarkPitchTurn>(pitchTurnAt);
-                const uint32_t f1Value = difference2 & 0x7FFFFFFFu;
-                const uint32_t sum2 = bozo::fadd(ctx, skidMarkPitchTurn, f1Value);
-                pitchTurn = sum2;
+                const uint32_t f1Value = pitchDelta & 0x7FFFFFFFu;
+                const uint32_t newPitchTurn = bozo::fadd(ctx, skidMarkPitchTurn, f1Value);
+                pitchTurn = newPitchTurn;
                 f[1] = f1Value;
             }
             call.leave(v0, pitchTurnAt);
@@ -2075,16 +2075,16 @@ TMB_ROUTINE(0x168ef0, "skidmarkStretchOldSkidMark__7VehicleP8_tireDat", calls, n
     {
         const uint32_t quadIndexOffset3 = call.reg(a1) << 6;
         const uint64_t quadBaseOffset2 = call.reg64(v0) | 0x3570ull;
-        const uint32_t difference9 = call.sp() + offsetof(VehicleSkidmarkStretchOldSkidMarkFrame, fromEnd);
+        const uint32_t fromEndAt3 = call.sp() + offsetof(VehicleSkidmarkStretchOldSkidMarkFrame, fromEnd);
         const uint32_t quadOffset3 = quadIndexOffset3 + static_cast<uint32_t>(quadBaseOffset2);
         const uint32_t tireDatPlus483 = tireDat + 0x30;
         const uint32_t quadAt3 = call.reg(a2) + quadOffset3;
         const uint32_t lhs = quadAt3 + 0x30;
         call.leave64(v0, quadBaseOffset2);
-        call.leave(a0, difference9);
+        call.leave(a0, fromEndAt3);
         call.leave(a1, lhs);
         call.leave(a2, tireDatPlus483);
-        call.leave(s0, difference9);
+        call.leave(s0, fromEndAt3);
         call.leave(s1, tireDatPlus483);
     }
     if (call.callGuest(8, kMathfSubVector, kStoppedFromFront)) return;
@@ -2095,16 +2095,16 @@ measureStoppedBack:
     {
         const uint32_t quadIndexOffset4 = call.reg(a1) << 6;
         const uint64_t quadBaseOffset3 = call.reg64(v0) | 0x3570ull;
-        const uint32_t difference10 = call.sp() + offsetof(VehicleSkidmarkStretchOldSkidMarkFrame, fromEnd);
+        const uint32_t fromEndAt4 = call.sp() + offsetof(VehicleSkidmarkStretchOldSkidMarkFrame, fromEnd);
         const uint32_t quadOffset4 = quadIndexOffset4 + static_cast<uint32_t>(quadBaseOffset3);
         const uint32_t tireDatPlus484 = tireDat + 0x30;
         const uint32_t quadAt4 = call.reg(a2) + quadOffset4;
         const uint32_t lhs2 = quadAt4 + 0x10;
         call.leave64(v0, quadBaseOffset3);
-        call.leave(a0, difference10);
+        call.leave(a0, fromEndAt4);
         call.leave(a1, lhs2);
         call.leave(a2, tireDatPlus484);
-        call.leave(s0, difference10);
+        call.leave(s0, fromEndAt4);
         tirePosition = tireDatPlus484;
     }
     if (call.callGuest(8, kMathfSubVector, kStoppedFromBack)) return;
@@ -2175,8 +2175,8 @@ stretchBack:
             const uint64_t lhs6 = tirePosition.full();
             const uint32_t quadOffset5 = quadIndexOffset5 + 0x163570u;
             const uint64_t rhs2 = turnedVectorAt.full();
-            const uint32_t difference6 = game3 + quadOffset5;
-            call.leave(a0, difference6);
+            const uint32_t backLowerAt = game3 + quadOffset5;
+            call.leave(a0, backLowerAt);
             call.leave64(a1, lhs6);
             call.leave64(a2, rhs2);
             quadBase.setFull(0x163570ull);
@@ -2233,8 +2233,8 @@ stretchFrontLoaded:
         const uint32_t quadOffset7 = quadIndexOffset7 + static_cast<uint32_t>(quadBaseOffset4);
         const uint64_t rhs3 = turnedVectorAt.full();
         const uint32_t quadAt6 = call.reg(a3) + quadOffset7;
-        const uint32_t difference3 = quadAt6 + 0x20;
-        call.leave(a0, difference3);
+        const uint32_t frontLowerAt = quadAt6 + 0x20;
+        call.leave(a0, frontLowerAt);
         call.leave64(a1, lhs7);
         call.leave64(a2, rhs3);
         quadBase.setFull(quadBaseOffset4);
@@ -2326,10 +2326,10 @@ checkStretch:
                 const uint32_t quadIndexOffset9 = curMark3 << 6;
                 const uint32_t tireDatPlus485 = tireDat + 0x30;
                 const uint32_t quadOffset9 = quadIndexOffset9 + 0x163570u;
-                const uint32_t difference4 = game6 + quadOffset9;
+                const uint32_t forwardLeftAt = game6 + quadOffset9;
                 const uint64_t rhs4 = turnedVectorAt.full();
                 call.leave(v0, game6);
-                call.leave(a0, difference4);
+                call.leave(a0, forwardLeftAt);
                 call.leave(a1, tireDatPlus485);
                 call.leave64(a2, rhs4);
                 quadBase.setFull(0x163570ull);
@@ -2345,9 +2345,9 @@ checkStretch:
                 const uint32_t quadIndexOffset10 = curMark4 << 6;
                 const uint32_t quadOffset10 = quadIndexOffset10 + quadBase;
                 const uint32_t quadAt8 = game7 + quadOffset10;
-                const uint32_t sum3 = quadAt8 + 0x10;
+                const uint32_t forwardRightAt = quadAt8 + 0x10;
                 call.leave(v0, quadOffset10);
-                if (call.callGuest(8, kMathfAddVector, kForwardRight, {argIn(a0, sum3), argIn64(a1, lhs8), argIn64(a2, rhs)})) return;
+                if (call.callGuest(8, kMathfAddVector, kForwardRight, {argIn(a0, forwardRightAt), argIn64(a1, lhs8), argIn64(a2, rhs)})) return;
             }
         forwardRight:
             call.leave(a2, as<Vehicle>(vehicleSaved)->cs);
@@ -2363,9 +2363,9 @@ checkStretch:
                 const uint32_t quadOffset11 = quadIndexOffset11 + static_cast<uint32_t>(quadBaseOffset5);
                 const uint32_t quadAt9 = game8 + quadOffset11;
                 const uint64_t rhs5 = turnedVectorAt.full();
-                const uint32_t difference5 = quadAt9 + 0x20;
+                const uint32_t backLeftAt = quadAt9 + 0x20;
                 call.leave(v0, quadOffset11);
-                call.leave(a0, difference5);
+                call.leave(a0, backLeftAt);
                 call.leave(a1, tireDatPlus486);
                 call.leave64(a2, rhs5);
                 quadBase.setFull(quadBaseOffset5);
@@ -2381,9 +2381,9 @@ checkStretch:
                 const uint32_t quadIndexOffset12 = skidMark6 << 6;
                 const uint32_t quadOffset12 = quadIndexOffset12 + quadBase;
                 const uint32_t quadAt10 = game9 + quadOffset12;
-                const uint32_t sum4 = quadAt10 + 0x30;
+                const uint32_t backRightPointAt = quadAt10 + 0x30;
                 call.leave(v0, quadOffset12);
-                if (call.callGuest(8, kMathfAddVector, kBackRight, {argIn(a0, sum4), argIn64(a1, lhs5), argIn64(a2, rhs6)})) return;
+                if (call.callGuest(8, kMathfAddVector, kBackRight, {argIn(a0, backRightPointAt), argIn64(a1, lhs5), argIn64(a2, rhs6)})) return;
             }
         backRight:
             vehicleCs = as<Vehicle>(vehicleSaved)->cs;

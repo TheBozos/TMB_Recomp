@@ -71,24 +71,24 @@ TMB_ROUTINE(0x1f7c08, "todSetTimeActive__Fv", leaf, v0)
 // int timerSetFieldsLastFrame(int fields)
 TMB_ROUTINE(0x1f6a58, "timerSetFieldsLastFrame__Fi", leaf, v0)
 {
-    const int32_t value = call.read<int32_t>(0x4fbf84u);
+    const int32_t fieldsLastFrame = call.read<int32_t>(0x4fbf84u);
     call.write<int32_t>(0x4fbf78u, static_cast<int32_t>(call.arg(0)));
-    call.write<int32_t>(0x4fbf80u, static_cast<int32_t>(value));
-    call.ret(value);
+    call.write<int32_t>(0x4fbf80u, static_cast<int32_t>(fieldsLastFrame));
+    call.ret(fieldsLastFrame);
 }
 
 // timerGetFrameStart()
 TMB_ROUTINE(0x1f6b30, "timerGetFrameStart__Fv", leaf, v0)
 {
-    const int32_t value = call.read<int32_t>(0x4fbf90u);
-    call.ret(value);
+    const int32_t frameStart = call.read<int32_t>(0x4fbf90u);
+    call.ret(frameStart);
 }
 
 // timerGetMinUpdateRate()
 TMB_ROUTINE(0x1f6b28, "timerGetMinUpdateRate__Fv", leaf, v0)
 {
-    const int32_t value = call.read<int32_t>(0x4fbf9cu);
-    call.ret(value);
+    const int32_t minUpdateRate = call.read<int32_t>(0x4fbf9cu);
+    call.ret(minUpdateRate);
 }
 
 namespace sym = tmb::decomp::symbols;
@@ -238,13 +238,13 @@ gotTics:
             lastFrameTics = endTics - begFrameTics;
             overloadScaleValue = sdata->overloadScaleValue;
             const uint32_t f0Value = lastFrameTics;
-            const uint32_t asFloat = bozo::ps2f::fromInt(f0Value);
+            const uint32_t frameTicsFloat = bozo::ps2f::fromInt(f0Value);
             sdata->endFrameTics = endTics;
-            const uint32_t quotient = bozo::fdiv(ctx, asFloat, c9601_92);
-            f[0] = asFloat;
+            const uint32_t loadRatio = bozo::fdiv(ctx, frameTicsFloat, c9601_92);
+            f[0] = frameTicsFloat;
             f[1] = c9601_92;
             f[12] = overloadScaleValue;
-            frameLoad = quotient;
+            frameLoad = loadRatio;
         }
         call.leave(v1, lastFrameTics);
     }

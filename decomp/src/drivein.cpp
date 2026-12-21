@@ -509,10 +509,10 @@ afterMathfRotMatrixRPH:
     {
         {
             const uint32_t c0_15 = 0x3e19999au; // 0.15f
-            const uint32_t difference = bozo::fsub(ctx, tiltPitch, c0_15);
-            as<HierCsPool>(hierCsPool)->positionZ = difference;
+            const uint32_t loweredZ = bozo::fsub(ctx, tiltPitch, c0_15);
+            as<HierCsPool>(hierCsPool)->positionZ = loweredZ;
             const uint32_t pitch = as<HierCsPool>(hierCsPool)->pitch;
-            f[0] = difference;
+            f[0] = loweredZ;
             f[1] = pitch;
         }
     }
@@ -540,9 +540,9 @@ afterMathfRotMatrixRPH:
         {
             {
                 const uint32_t f13Value = f[20];
-                const uint32_t sum = bozo::fadd(ctx, dustOffsetX, 0x42f00000u);
-                as<DriveInUpdateFallingFrame>(call.sp())->pointX = sum;
-                f[0] = sum;
+                const uint32_t dustPointX = bozo::fadd(ctx, dustOffsetX, 0x42f00000u);
+                as<DriveInUpdateFallingFrame>(call.sp())->pointX = dustPointX;
+                f[0] = dustPointX;
                 f[1] = 0x42f00000u;
                 f[12] = 0xc2480000u;
                 f[13] = f13Value;
@@ -553,10 +553,10 @@ afterMathfRotMatrixRPH:
     afterMathfRandf2:
         {
             {
-                const uint32_t sum2 = bozo::fadd(ctx, dustOffsetY, 0x44320000u);
+                const uint32_t dustPointY = bozo::fadd(ctx, dustOffsetY, 0x44320000u);
                 as<DriveInUpdateFallingFrame>(call.sp())->pointZ = f[20];
-                as<DriveInUpdateFallingFrame>(call.sp())->pointY = sum2;
-                f[0] = sum2;
+                as<DriveInUpdateFallingFrame>(call.sp())->pointY = dustPointY;
+                f[0] = dustPointY;
                 f[1] = 0x44320000u;
                 f[12] = 0x41700000u;
                 f[13] = 0x41f00000u;

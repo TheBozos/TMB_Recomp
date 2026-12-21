@@ -761,12 +761,12 @@ TMB_ROUTINE(0x1156c0, "ClapperHit__8ClappersP9_hdResultP7Vehicle", calls, none)
         const uint32_t side1X = as<Clappers>(clappersSaved)->side1X;
         const uint32_t normalY = as<HdResult>(hitResult)->normalY;
         const uint32_t side1Y = as<Clappers>(clappersSaved)->side1Y;
-        const uint32_t difference = bozo::fsub(ctx, hitX, side1X);
-        const uint32_t difference2 = bozo::fsub(ctx, normalY, side1Y);
+        const uint32_t side1DeltaX = bozo::fsub(ctx, hitX, side1X);
+        const uint32_t side1DeltaY = bozo::fsub(ctx, normalY, side1Y);
         f[0] = side1Y;
         f[1] = normalY;
-        f[12] = difference;
-        sideDeltaY = difference2;
+        f[12] = side1DeltaX;
+        sideDeltaY = side1DeltaY;
     }
     if (call.callGuest(8, kFptodp, kAfterFptodp1)) return;
 afterFptodp1:
@@ -840,12 +840,12 @@ otherSide:
         const uint32_t side2X = as<Clappers>(clappersSaved)->side2X;
         const uint32_t normalY2 = as<HdResult>(call.reg(a1))->normalY;
         const uint32_t side2Y = as<Clappers>(clappersSaved)->side2Y;
-        const uint32_t difference3 = bozo::fsub(ctx, hitX, side2X);
-        const uint32_t difference4 = bozo::fsub(ctx, normalY2, side2Y);
+        const uint32_t side2DeltaX = bozo::fsub(ctx, hitX, side2X);
+        const uint32_t side2DeltaY = bozo::fsub(ctx, normalY2, side2Y);
         f[0] = side2Y;
         f[1] = normalY2;
-        f[12] = difference3;
-        sideDeltaY = difference4;
+        f[12] = side2DeltaX;
+        sideDeltaY = side2DeltaY;
     }
     if (call.callGuest(8, kFptodp, kAfterFptodp3)) return;
 afterFptodp3:

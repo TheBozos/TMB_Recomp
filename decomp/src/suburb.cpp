@@ -131,10 +131,10 @@ TMB_ROUTINE(0x1870a0, "SuburbInit__FP9_hierheadP8_fvector", calls, none)
         const uint64_t hierhead2 = call.reg64(a0);
         f[13] = 0xc3946979u; // -296.824f
         // s_subCarUnlock;
-        const uint32_t word = as<hierhead>(static_cast<uint32_t>(hierhead2))->word;
+        const uint32_t idWord = as<hierhead>(static_cast<uint32_t>(hierhead2))->word;
         f[14] = 0x42c22e98u; // 97.091f
-        const uint32_t nodeId = word >> 18;
-        call.leave(v0, word);
+        const uint32_t nodeId = idWord >> 18;
+        call.leave(v0, idWord);
         call.leave(a0, sym::s_subCarUnlock.address);
         call.leave(a1, 0x12c);
         call.leave(a2, 0x136);
@@ -456,9 +456,9 @@ afterCarUnlockUpdate:
             const uint32_t f1Value = std::bit_cast<uint32_t>(as<FVector>(blastPoint)->x);
             const uint32_t f12Value = minSpread;
             const uint32_t f13Value = maxSpread;
-            const uint32_t sum = bozo::fadd(ctx, f1Value, randomOffset);
-            as<SuburbUpdateFrame>(call.sp())->effectX = sum;
-            f[1] = sum;
+            const uint32_t spreadX = bozo::fadd(ctx, f1Value, randomOffset);
+            as<SuburbUpdateFrame>(call.sp())->effectX = spreadX;
+            f[1] = spreadX;
             f[12] = f12Value;
             f[13] = f13Value;
         }
@@ -468,12 +468,12 @@ afterCarUnlockUpdate:
             const uint32_t f1Value2 = std::bit_cast<uint32_t>(as<FVector>(blastPoint)->y);
             const uint32_t f12Value2 = minFxSize;
             const uint32_t f13Value2 = maxFxSize;
-            const uint32_t sum2 = bozo::fadd(ctx, f1Value2, randomOffset);
-            as<SuburbUpdateFrame>(call.sp())->effectY = sum2;
+            const uint32_t spreadY = bozo::fadd(ctx, f1Value2, randomOffset);
+            as<SuburbUpdateFrame>(call.sp())->effectY = spreadY;
             const uint32_t effectZ2 = std::bit_cast<uint32_t>(as<FVector>(blastPoint)->z);
             as<SuburbUpdateFrame>(call.sp())->effectZ = effectZ2;
             f[0] = effectZ2;
-            f[1] = sum2;
+            f[1] = spreadY;
             f[12] = f12Value2;
             f[13] = f13Value2;
         }
@@ -494,9 +494,9 @@ afterCarUnlockUpdate:
             const uint32_t f1Value3 = std::bit_cast<uint32_t>(as<FVector>(blastPoint)->x);
             const uint32_t f12Value3 = minSpread;
             const uint32_t f13Value3 = maxSpread;
-            const uint32_t sum3 = bozo::fadd(ctx, f1Value3, randomOffset);
-            as<SuburbUpdateFrame>(call.sp())->effectX = sum3;
-            f[1] = sum3;
+            const uint32_t spreadX2 = bozo::fadd(ctx, f1Value3, randomOffset);
+            as<SuburbUpdateFrame>(call.sp())->effectX = spreadX2;
+            f[1] = spreadX2;
             f[12] = f12Value3;
             f[13] = f13Value3;
         }
@@ -506,12 +506,12 @@ afterCarUnlockUpdate:
             const uint32_t f1Value4 = std::bit_cast<uint32_t>(as<FVector>(blastPoint)->y);
             const uint32_t f12Value4 = minFxSize;
             const uint32_t f13Value4 = maxFxSize;
-            const uint32_t sum4 = bozo::fadd(ctx, f1Value4, randomOffset);
-            as<SuburbUpdateFrame>(call.sp())->effectY = sum4;
+            const uint32_t spreadY2 = bozo::fadd(ctx, f1Value4, randomOffset);
+            as<SuburbUpdateFrame>(call.sp())->effectY = spreadY2;
             const uint32_t effectZ3 = std::bit_cast<uint32_t>(as<FVector>(blastPoint)->z);
             as<SuburbUpdateFrame>(call.sp())->effectZ = effectZ3;
             f[0] = effectZ3;
-            f[1] = sum4;
+            f[1] = spreadY2;
             f[12] = f12Value4;
             f[13] = f13Value4;
         }
@@ -532,9 +532,9 @@ afterCarUnlockUpdate:
             const uint32_t f1Value5 = std::bit_cast<uint32_t>(as<FVector>(blastPoint)->x);
             const uint32_t f12Value5 = minSpread;
             const uint32_t f13Value5 = maxSpread;
-            const uint32_t sum5 = bozo::fadd(ctx, f1Value5, randomOffset);
-            as<SuburbUpdateFrame>(call.sp())->effectX = sum5;
-            f[1] = sum5;
+            const uint32_t spreadX3 = bozo::fadd(ctx, f1Value5, randomOffset);
+            as<SuburbUpdateFrame>(call.sp())->effectX = spreadX3;
+            f[1] = spreadX3;
             f[12] = f12Value5;
             f[13] = f13Value5;
         }
@@ -544,12 +544,12 @@ afterCarUnlockUpdate:
             const uint32_t f1Value6 = std::bit_cast<uint32_t>(as<FVector>(blastPoint)->y);
             const uint32_t f12Value6 = minFxSize;
             const uint32_t f13Value6 = maxFxSize;
-            const uint32_t sum6 = bozo::fadd(ctx, f1Value6, randomOffset);
-            as<SuburbUpdateFrame>(call.sp())->effectY = sum6;
+            const uint32_t spreadY3 = bozo::fadd(ctx, f1Value6, randomOffset);
+            as<SuburbUpdateFrame>(call.sp())->effectY = spreadY3;
             const uint32_t effectZ4 = std::bit_cast<uint32_t>(as<FVector>(blastPoint)->z);
             as<SuburbUpdateFrame>(call.sp())->effectZ = effectZ4;
             f[0] = effectZ4;
-            f[1] = sum6;
+            f[1] = spreadY3;
             f[12] = f12Value6;
             f[13] = f13Value6;
         }

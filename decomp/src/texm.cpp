@@ -49,21 +49,21 @@ using tmb::decomp::records::QwData;
 TMB_ROUTINE(0x1fa820, "texmRestoreCache__FP6QwData", leaf, v0)
 {
     const uint32_t qwData = call.arg(0);
-    const int32_t value = call.read<int32_t>(qwData + 0x44u);
-    sdata->texLastUsedCnt = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value)));
-    call.ret(value);
+    const int32_t lastUsedCount = call.read<int32_t>(qwData + 0x44u);
+    sdata->texLastUsedCnt = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(lastUsedCount)));
+    call.ret(lastUsedCount);
 }
 
 // int texmGetTextureDMATagAddress(int textureIndex, unsigned int **dmaTag)
 TMB_ROUTINE(0x1f9090, "texmGetTextureDMATagAddress__FiPPUi", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
-    const int32_t value = std::bit_cast<int32_t>(as<TexInfo>(((call.arg(0) << 4) + sym::texInfo.address))->uploadPacket);
-    as<PtrCell>(call.arg(1))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value + 0x10u)));
+    const int32_t packetAddress = std::bit_cast<int32_t>(as<TexInfo>(((call.arg(0) << 4) + sym::texInfo.address))->uploadPacket);
+    as<PtrCell>(call.arg(1))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(packetAddress + 0x10u)));
     call.ret(sym::texInfo.address);
 
     // The registers the original leaves.
-    call.leave(3, value + 0x10u); // v1
+    call.leave(3, packetAddress + 0x10u); // v1
     call.leave(4, ((arg0 << 4) + sym::texInfo.address)); // a0
 }
 
@@ -108,17 +108,17 @@ TMB_ROUTINE(0x1f9898, "texmUpdateLastUsed__Fi", leaf, none)
 TMB_ROUTINE(0x1f91d0, "texmPrepTexInfoZero__FP11tGS_DISPFB2", leaf, v0)
 {
     const uint32_t tGS_DISPFB2 = call.arg(0);
-    const int32_t value = call.read<int32_t>(tGS_DISPFB2);
-    sdata->displayBuffer = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(((value & 0x1ffu) << 5))));
-    call.ret(((value & 0x1ffu) << 5));
+    const int32_t dispFbWord = call.read<int32_t>(tGS_DISPFB2);
+    sdata->displayBuffer = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(((dispFbWord & 0x1ffu) << 5))));
+    call.ret(((dispFbWord & 0x1ffu) << 5));
 }
 
 // int texmGetMipLevels(int textureIndex)
 TMB_ROUTINE(0x1f9a10, "texmGetMipLevels__Fi", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
-    const int32_t value = std::bit_cast<int32_t>(as<TexInfo>((call.arg(0) << 4) + sym::texInfo.address)->vramWord);
-    call.ret(((static_cast<uint32_t>(value) >> 25) & 0x7u));
+    const int32_t texVramWord = std::bit_cast<int32_t>(as<TexInfo>((call.arg(0) << 4) + sym::texInfo.address)->vramWord);
+    call.ret(((static_cast<uint32_t>(texVramWord) >> 25) & 0x7u));
 
     // The registers the original leaves.
     call.leave(4, ((arg0 << 4) + sym::texInfo.address)); // a0
@@ -549,12 +549,12 @@ TMB_ROUTINE(0x1f91e8, "texmParticleTexture__FiP6QwDataT1", calls, v0)
     call.leave(v0, 0x4d0000);
     if (static_cast<int64_t>(call.reg64(a3)) <= 0)
     {
-        const uint32_t word = sdata->displayBuffer | 0x28128000u;
+        const uint32_t displayTex0Word = sdata->displayBuffer | 0x28128000u;
         call.leave(a0, 2);
         as<QwData>(tex0ArgSaved)->word1 = 2;
         call.leave(v0, 0);
-        call.leave(v1, word);
-        as<QwData>(tex0ArgSaved)->word0 = word;
+        call.leave(v1, displayTex0Word);
+        as<QwData>(tex0ArgSaved)->word0 = displayTex0Word;
         return finish();
     }
     {
@@ -2969,9 +2969,9 @@ vramTop:
         const uint64_t freeHalfRounded = call.reg64(v0) | wide(freeHalf);
         {
             const uint32_t f1Value2 = static_cast<uint32_t>(freeHalfRounded);
-            const uint32_t asFloat = bozo::ps2f::fromInt(f1Value2);
-            const uint32_t sum = bozo::fadd(ctx, asFloat, asFloat);
-            f[1] = sum;
+            const uint32_t freeHalfFloat = bozo::ps2f::fromInt(f1Value2);
+            const uint32_t freeBytesFloat = bozo::fadd(ctx, freeHalfFloat, freeHalfFloat);
+            f[1] = freeBytesFloat;
         }
         call.leave64(v0, freeHalfRounded);
     }
@@ -2981,10 +2981,10 @@ scaleWanted:
     {
         {
             const uint32_t f0Value = call.reg(t0);
-            const uint32_t asFloat2 = bozo::ps2f::fromInt(f0Value);
-            const uint32_t quotient = bozo::fdiv(ctx, f[1], asFloat2);
-            f[0] = asFloat2;
-            binScale = quotient;
+            const uint32_t wantedFloat = bozo::ps2f::fromInt(f0Value);
+            const uint32_t freeOverWanted = bozo::fdiv(ctx, f[1], wantedFloat);
+            f[0] = wantedFloat;
+            binScale = freeOverWanted;
         }
     }
     else
@@ -2993,11 +2993,11 @@ scaleWanted:
         const uint64_t wantedHalfRounded = wantedLowBit | wantedHalf.full();
         {
             const uint32_t f0Value2 = static_cast<uint32_t>(wantedHalfRounded);
-            const uint32_t asFloat3 = bozo::ps2f::fromInt(f0Value2);
-            const uint32_t sum2 = bozo::fadd(ctx, asFloat3, asFloat3);
-            const uint32_t quotient2 = bozo::fdiv(ctx, f[1], sum2);
-            f[0] = sum2;
-            binScale = quotient2;
+            const uint32_t wantedHalfFloat = bozo::ps2f::fromInt(f0Value2);
+            const uint32_t wantedBytesFloat = bozo::fadd(ctx, wantedHalfFloat, wantedHalfFloat);
+            const uint32_t freeOverWantedBig = bozo::fdiv(ctx, f[1], wantedBytesFloat);
+            f[0] = wantedBytesFloat;
+            binScale = freeOverWantedBig;
         }
         call.leave64(v0, wantedHalfRounded);
     }
@@ -3030,9 +3030,9 @@ shareBins:
         const uint64_t binCountHalfRounded = binCountLowBit | call.reg64(v1);
         {
             const uint32_t f12Value2 = static_cast<uint32_t>(binCountHalfRounded);
-            const uint32_t asFloat4 = bozo::ps2f::fromInt(f12Value2);
-            const uint32_t sum3 = bozo::fadd(ctx, asFloat4, asFloat4);
-            scaledCount = sum3;
+            const uint32_t binCountHalfFloat = bozo::ps2f::fromInt(f12Value2);
+            const uint32_t binCountFloat = bozo::fadd(ctx, binCountHalfFloat, binCountHalfFloat);
+            scaledCount = binCountFloat;
         }
         call.leave64(v0, binCountHalfRounded);
     }
@@ -3065,9 +3065,9 @@ afterFptoui1:
         const uint64_t countHalfRounded = countLowBit | wide(countHalf);
         {
             const uint32_t f12Value4 = static_cast<uint32_t>(countHalfRounded);
-            const uint32_t asFloat5 = bozo::ps2f::fromInt(f12Value4);
-            const uint32_t sum4 = bozo::fadd(ctx, asFloat5, asFloat5);
-            scaledCount = sum4;
+            const uint32_t countHalfFloat = bozo::ps2f::fromInt(f12Value4);
+            const uint32_t countFloat = bozo::fadd(ctx, countHalfFloat, countHalfFloat);
+            scaledCount = countFloat;
         }
         call.leave64(v0, countHalfRounded);
         call.leave(v1, countHalf);

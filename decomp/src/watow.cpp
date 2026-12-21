@@ -531,9 +531,9 @@ afterMathfRotMatrixRPH:
             const uint32_t positionZ = as<HierCsPool>(hierCsPool)->positionZ;
              // type: hierCsPool HierCsPool
             tipSide = as<WaterTower>(self)->tipSide;
-            const uint32_t difference = bozo::fsub(ctx, positionZ, c0_15);
-            as<HierCsPool>(hierCsPool)->positionZ = difference;
-            f[0] = difference;
+            const uint32_t sunkZ = bozo::fsub(ctx, positionZ, c0_15);
+            as<HierCsPool>(hierCsPool)->positionZ = sunkZ;
+            f[0] = sunkZ;
             f[1] = c0_15;
         }
         call.leave(v0, tipSide);

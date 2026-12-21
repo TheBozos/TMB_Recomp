@@ -47,8 +47,8 @@ TMB_ROUTINE(0x162d68, "GetLevelName__5Shell", leaf, v0)
 {
     const uint32_t shell = call.arg(0);
     const uint32_t arg0 = shell;
-    const int32_t value = call.read<int32_t>((shell + 0x18000u) + 0x2354u);
-    call.ret(((value << 4) + sym::levelName.address));
+    const int32_t levelIndex = call.read<int32_t>((shell + 0x18000u) + 0x2354u);
+    call.ret(((levelIndex << 4) + sym::levelName.address));
 
     // The registers the original leaves.
     call.leave(3, sym::levelName.address); // v1
@@ -136,11 +136,11 @@ TMB_ROUTINE(0x160fe0, "ResetMultiPlayerGameStats__5Shell", calls, none)
     }
     for (;;)
     {
-        const uint32_t word = call.reg(v0);
-        call.write<uint32_t>(word - 0x10, 0);
+        const uint32_t statAddr = call.reg(v0);
+        call.write<uint32_t>(statAddr - 0x10, 0);
         call.leave(v1, call.reg(v1) - 1);
-        call.write<uint32_t>(word, 0);
-        call.leave(v0, word + 4);
+        call.write<uint32_t>(statAddr, 0);
+        call.leave(v0, statAddr + 4);
         if (static_cast<int32_t>(call.reg(v1)) < 0)
             break;
         if (call.checkpoint(32, kClear))
@@ -1873,22 +1873,22 @@ TMB_ROUTINE(0x162978, "formatFilename__5ShellPcPCcT2Q25Shell11_shFileType", call
         {
     copy:
             {
-                const uint64_t word0 = call.read<uint64_t>(call.reg(v1)); // block copy
-                const uint64_t word1 = call.read<uint64_t>(call.reg(v1) + 8); // block copy
-                const uint64_t word2 = call.read<uint64_t>(call.reg(v1) + 0x10); // block copy
-                const uint64_t word3 = call.read<uint64_t>(call.reg(v1) + 0x18); // block copy
-                call.write<uint64_t>(call.reg(a0), word0); // block copy
-                call.write<uint64_t>(call.reg(a0) + 8, word1); // block copy
-                call.write<uint64_t>(call.reg(a0) + 0x10, word2); // block copy
-                call.write<uint64_t>(call.reg(a0) + 0x18, word3); // block copy
+                const uint64_t formatQuad0 = call.read<uint64_t>(call.reg(v1)); // block copy
+                const uint64_t formatQuad1 = call.read<uint64_t>(call.reg(v1) + 8); // block copy
+                const uint64_t formatQuad2 = call.read<uint64_t>(call.reg(v1) + 0x10); // block copy
+                const uint64_t formatQuad3 = call.read<uint64_t>(call.reg(v1) + 0x18); // block copy
+                call.write<uint64_t>(call.reg(a0), formatQuad0); // block copy
+                call.write<uint64_t>(call.reg(a0) + 8, formatQuad1); // block copy
+                call.write<uint64_t>(call.reg(a0) + 0x10, formatQuad2); // block copy
+                call.write<uint64_t>(call.reg(a0) + 0x18, formatQuad3); // block copy
                 nextSource = call.reg(v1) + 0x20;
                 const uint32_t nextDest = call.reg(a0) + 0x20;
                 call.leave(v1, nextSource);
                 call.leave(a0, nextDest);
-                call.leave64(a2, word0);
-                call.leave64(a3, word1);
-                call.leave64(t1, word2);
-                call.leave64(t2, word3);
+                call.leave64(a2, formatQuad0);
+                call.leave64(a3, formatQuad1);
+                call.leave64(t1, formatQuad2);
+                call.leave64(t2, formatQuad3);
             }
             if (wide(nextSource) == call.reg64(v0))
                 break;

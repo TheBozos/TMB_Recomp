@@ -358,7 +358,7 @@ TMB_RESUMES(0x1ec790, 0x1ec7e8u, 0x1ec80cu, 0x1ec848u, 0x1ec878u, 0x1ec894u, 0x1
 // = %d\n", version, creator (doubles by fptodp), keys + 0x14) as a tail call.
 TMB_ROUTINE(0x1ec920, "write__8resetcomPc", calls, none)
 {
-    uint32_t asFloat;
+    uint32_t creatorFloat;
     uint64_t resetCom;
     uint64_t writeKeysDelta;
     uint32_t writeKeysFn;
@@ -398,15 +398,15 @@ TMB_ROUTINE(0x1ec920, "write__8resetcomPc", calls, none)
             resetCom = call.reg64(a0);
             const uint32_t c1_2631e09 = 0x4e9692a5u; // 1.2631e+09f
             const uint32_t creator = as<ResetCom>(static_cast<uint32_t>(resetCom))->creator;
-            asFloat = bozo::ps2f::fromInt(creator);
+            creatorFloat = bozo::ps2f::fromInt(creator);
             as<ResetObj>(static_cast<uint32_t>(resetObj))->fileVersion = 0x40000000u;
             as<ResetObj>(static_cast<uint32_t>(resetObj))->magic = c1_2631e09;
             f[0] = c1_2631e09;
-            f[2] = asFloat;
+            f[2] = creatorFloat;
         }
         const uint32_t vt_reset = as<ResetCom>(static_cast<uint32_t>(resetCom))->vtable;
         // type: vt_reset Vt_reset
-        as<ResetObj>(static_cast<uint32_t>(resetObj))->fileCreator = asFloat;
+        as<ResetObj>(static_cast<uint32_t>(resetObj))->fileCreator = creatorFloat;
         as<ResetCom>(static_cast<uint32_t>(resetCom))->version = 0x40000000u;
         writeKeysFn = as<Vt_reset>(vt_reset)->writeKeysFn;
         writeKeysDelta = static_cast<uint64_t>(static_cast<int16_t>(as<Vt_reset>(vt_reset)->writeKeysDelta));

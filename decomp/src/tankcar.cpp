@@ -451,24 +451,24 @@ ground:
     {
         const uint32_t absSpeed = as<Vehicle>(vehicleSaved)->absSpeed;
         const uint32_t c0_244444 = 0x3e7a4fa5u; // 0.244444f
-        const uint32_t product = bozo::fmul(ctx, f[3], 0x40e00000u);
+        const uint32_t groundTrackSpeed = bozo::fmul(ctx, f[3], 0x40e00000u);
         bozo::fcompare(ctx, bozo::ps2f::lt(absSpeed, c0_244444));
         f[0] = c0_244444;
         f[1] = 0x40e00000u;
         f[2] = absSpeed;
-        rightSpeed = product;
-        leftSpeed = product;
+        rightSpeed = groundTrackSpeed;
+        leftSpeed = groundTrackSpeed;
     }
     if (bozo::fcond(ctx))
     {
         {
             const uint32_t steerRatio = as<Vehicle>(vehicleSaved)->steerRatio;
-            const uint32_t sum = bozo::fadd(ctx, steerRatio, steerRatio);
-            const uint32_t sum2 = bozo::fadd(ctx, rightSpeed, sum);
-            const uint32_t difference = bozo::fsub(ctx, rightSpeed, sum);
-            f[0] = sum;
-            rightSpeed = difference;
-            leftSpeed = sum2;
+            const uint32_t steerDiff = bozo::fadd(ctx, steerRatio, steerRatio);
+            const uint32_t fasterLeft = bozo::fadd(ctx, rightSpeed, steerDiff);
+            const uint32_t slowerRight = bozo::fsub(ctx, rightSpeed, steerDiff);
+            f[0] = steerDiff;
+            rightSpeed = slowerRight;
+            leftSpeed = fasterLeft;
         }
     }
     {

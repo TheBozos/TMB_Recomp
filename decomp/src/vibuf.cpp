@@ -497,8 +497,8 @@ TMB_WAITS(0x2025f8);
 TMB_ROUTINE(0x202740, "viBufBeginPut__FP5ViBufPPUcPiT1T2", calls, none)
 {
     uint64_t hi;
-    uint32_t value2;
-    uint32_t value6;
+    uint32_t spaceToEnd;
+    uint32_t freeBytes;
     uint32_t buffSize;
     uint32_t wrapsAround;
     enum
@@ -584,32 +584,32 @@ divided:
     {
         const uint32_t freeBlocks = ringBlocks - call.reg(a2);
         const uint32_t freeBlockBytes = freeBlocks << 11;
-        value6 = freeBlockBytes - call.reg(a1);
+        freeBytes = freeBlockBytes - call.reg(a1);
         call.leave(v1, freeBlockBytes);
-        call.leave(a1, value6);
+        call.leave(a1, freeBytes);
     }
     hi = ctx->hi;
     writeOffset.setFull(hi);
     {
-        value2 = ringBytes - static_cast<uint32_t>(hi);
-        wrapsAround = static_cast<int64_t>(wide(value2)) < static_cast<int64_t>(wide(value6));
+        spaceToEnd = ringBytes - static_cast<uint32_t>(hi);
+        wrapsAround = static_cast<int64_t>(wide(spaceToEnd)) < static_cast<int64_t>(wide(freeBytes));
         call.leave(v0, wrapsAround);
-        call.leave(a0, value2);
+        call.leave(a0, spaceToEnd);
     }
     if (wide(wrapsAround) != 0)
     {
-        as<IntCell>(len0Out)->value = value2;
+        as<IntCell>(len0Out)->value = spaceToEnd;
     }
     else
     {
         {
             const uint32_t data = as<ViBuf>(videoBuf)->data;
-            as<IntCell>(len0Out)->value = value6;
-            const uint32_t value4 = data + static_cast<uint32_t>(hi);
+            as<IntCell>(len0Out)->value = freeBytes;
+            const uint32_t putPtr = data + static_cast<uint32_t>(hi);
             as<IntCell>(len1Out)->value = 0;
-            as<PtrCell>(ptr0Out)->value = value4;
+            as<PtrCell>(ptr0Out)->value = putPtr;
             as<PtrCell>(ptr1Out)->value = 0;
-            call.leave(v0, value4);
+            call.leave(v0, putPtr);
         }
         goto release;
     }
@@ -617,14 +617,14 @@ wraps:
     {
         const uint32_t bufData = as<VideoDec>(videoBuf - 0x48)->bufData;
         const uint32_t buffSize2 = as<VideoDec>(videoBuf - 0x48)->buffSize;
-        const uint32_t value3 = bufData + writeOffset;
+        const uint32_t wrapPutPtr = bufData + writeOffset;
         const uint32_t bytesToEnd = buffSize2 - writeOffset;
-        as<PtrCell>(ptr0Out)->value = value3;
-        const uint32_t value5 = call.reg(a1) - bytesToEnd;
+        as<PtrCell>(ptr0Out)->value = wrapPutPtr;
+        const uint32_t wrapLen = call.reg(a1) - bytesToEnd;
         as<PtrCell>(ptr1Out)->value = bufData;
-        as<IntCell>(len1Out)->value = value5;
+        as<IntCell>(len1Out)->value = wrapLen;
         call.leave(v0, bufData);
-        call.leave(v1, value5);
+        call.leave(v1, wrapLen);
     }
 release:
     call.leave(a0, as<VideoDec>(videoBuf - 0x48)->sema);

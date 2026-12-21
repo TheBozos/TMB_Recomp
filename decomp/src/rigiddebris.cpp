@@ -389,12 +389,12 @@ TMB_ROUTINE(0x15af60, "sphereCollis__11RigidDebris", calls, none)
         call.leave(a0, debris + 0x170);
         call.leave(a1, debris + 0x120);
         {
-            const uint32_t difference = bozo::fsub(ctx, as<HierCsPool>(cs)->positionZ, radius);
-            as<HierCsPool>(cs)->positionZ = difference;
-            const uint32_t difference2 = bozo::fsub(ctx, call.read<uint32_t>(debris + 0x128), radius);
-            call.write<uint32_t>(debris + 0x128, difference2);
-            f[0] = difference;
-            f[1] = difference2;
+            const uint32_t loweredCsY = bozo::fsub(ctx, as<HierCsPool>(cs)->positionZ, radius);
+            as<HierCsPool>(cs)->positionZ = loweredCsY;
+            const uint32_t loweredDebrisY = bozo::fsub(ctx, call.read<uint32_t>(debris + 0x128), radius);
+            call.write<uint32_t>(debris + 0x128, loweredDebrisY);
+            f[0] = loweredCsY;
+            f[1] = loweredDebrisY;
         }
         if (call.callGuest(8, drr_kHdCsTest, kTested))
             return;
@@ -410,13 +410,13 @@ TMB_ROUTINE(0x15af60, "sphereCollis__11RigidDebris", calls, none)
     f[12] = kDamping;
     call.move(a1, a0);
     {
-        const uint32_t sum = bozo::fadd(ctx, as<HierCsPool>(cs)->positionZ, radius);
-        as<HierCsPool>(cs)->positionZ = sum;
-        const uint32_t sum2 = bozo::fadd(ctx, call.read<uint32_t>(debris + 0x128), radius);
+        const uint32_t raisedCsY = bozo::fadd(ctx, as<HierCsPool>(cs)->positionZ, radius);
+        as<HierCsPool>(cs)->positionZ = raisedCsY;
+        const uint32_t raisedDebrisY = bozo::fadd(ctx, call.read<uint32_t>(debris + 0x128), radius);
         const uint32_t savedF20 = as<RigidDebrisSphereCollisFrame>(call.sp())->savedF20;
-        call.write<uint32_t>(debris + 0x128, sum2);
-        f[0] = sum2;
-        f[1] = sum;
+        call.write<uint32_t>(debris + 0x128, raisedDebrisY);
+        f[0] = raisedDebrisY;
+        f[1] = raisedCsY;
         f[20] = savedF20;
     }
     call.close64(0x30, {{ra, 0x10}, {s0, 0}});
@@ -619,8 +619,8 @@ TMB_ROUTINE(0x15ad58, "configPointCloud__11RigidDebrisiffff", calls, none)
             const uint32_t massScale = kMassScale;
             const uint32_t f0Value = mass;
             const uint32_t massScale2 = kMassScale2;
-            const uint32_t product = bozo::fmul(ctx, f0Value, massScale);
-            massTerm = product;
+            const uint32_t weightTerm = bozo::fmul(ctx, f0Value, massScale);
+            massTerm = weightTerm;
             f[1] = massScale;
             f[2] = massScale2;
         }
@@ -730,8 +730,8 @@ TMB_ROUTINE(0x15a8a0, "configPyramid__11RigidDebrisfff", calls, none)
             const uint32_t f0Value = f[14];
             const uint32_t massScale = kMassScale;
             const uint32_t massScale2 = kMassScale2;
-            const uint32_t product = bozo::fmul(ctx, f0Value, massScale);
-            f[0] = product;
+            const uint32_t weightTerm = bozo::fmul(ctx, f0Value, massScale);
+            f[0] = weightTerm;
             f[1] = massScale;
             f[2] = massScale2;
             f[15] = f0Value;
@@ -769,14 +769,14 @@ TMB_ROUTINE(0x15a8a0, "configPyramid__11RigidDebrisfff", calls, none)
         call.leave(v0, 5);
         call.write<uint32_t>(debris() + 0x174, 5);
         {
-            const uint32_t product2 = bozo::fmul(ctx, baseSize, f[0]);
-            const uint32_t product3 = bozo::fmul(ctx, heightSize, f[0]);
-            const uint32_t f21Value = product2 ^ drr_kSign;
-            const uint32_t f22Value = product3 ^ drr_kSign;
-            baseSize = product2;
+            const uint32_t halfBase = bozo::fmul(ctx, baseSize, f[0]);
+            const uint32_t halfHeight = bozo::fmul(ctx, heightSize, f[0]);
+            const uint32_t f21Value = halfBase ^ drr_kSign;
+            const uint32_t f22Value = halfHeight ^ drr_kSign;
+            baseSize = halfBase;
             f[21] = f21Value;
             f[22] = f22Value;
-            heightSize = product3;
+            heightSize = halfHeight;
         }
         if (point(debris() + 0x1e0, 21, 21, 22, kP0))
             return;
@@ -831,7 +831,7 @@ TMB_RESUMES(0x15a8a0, 0x15a908u, 0x15a914u, 0x15a948u, 0x15a95cu, 0x15a974u, 0x1
 TMB_ROUTINE(0x15aa20, "configPole__11RigidDebrisffff", calls, none)
 {
     uint32_t massScale2;
-    uint32_t product;
+    uint32_t massScaled;
     using namespace drr_r;
     enum : uint32_t
     {
@@ -859,12 +859,12 @@ TMB_ROUTINE(0x15aa20, "configPole__11RigidDebrisffff", calls, none)
         massScale2 = kMassScale2;
         f[1] = massScale2;
         call.leave(a1, 2);
-        product = bozo::fmul(ctx, mass, f[0]);
+        massScaled = bozo::fmul(ctx, mass, f[0]);
         as<RigidDebrisConfigPoleFrame>(sp)->savedF22 = f[22];
         as<RigidDebrisConfigPoleFrame>(sp)->savedF21 = f[21];
         top = f[14];
         bottom = f[13];
-        massTerm = bozo::fmul(ctx, product, massScale2);
+        massTerm = bozo::fmul(ctx, massScaled, massScale2);
         thisDebris.setFull(call.reg64(a0));
         self = thisDebris;
         call.leave(s2, 2);
@@ -977,7 +977,7 @@ TMB_ROUTINE(0x15a4c8, "configBox__11RigidDebrisfffffff", calls, none)
         const uint32_t sp = call.sp();
         {
             const uint32_t massScale2 = kMassScale2;
-            const uint32_t product = bozo::fmul(ctx, mass, f[0]);
+            const uint32_t massScaled = bozo::fmul(ctx, mass, f[0]);
             as<RigidDebrisConfigBoxFrame>(sp)->savedF25 = f[25];
             as<RigidDebrisConfigBoxFrame>(sp)->savedF24 = f[24];
             f25Value = maxZ;
@@ -990,8 +990,8 @@ TMB_ROUTINE(0x15a4c8, "configBox__11RigidDebrisfffffff", calls, none)
             as<RigidDebrisConfigBoxFrame>(sp)->savedF20 = f[20];
             f21Value = minY;
             f20Value = minZ;
-            const uint32_t product2 = bozo::fmul(ctx, product, massScale2);
-            f[0] = product2;
+            const uint32_t weightTerm = bozo::fmul(ctx, massScaled, massScale2);
+            f[0] = weightTerm;
             f[1] = massScale2;
             f[20] = f20Value;
             f[21] = f21Value;
@@ -1168,12 +1168,12 @@ impulse:
     {
         const uint32_t f1Value = std::bit_cast<uint32_t>(as<FVector>(hitter)->z);
         const uint32_t lift = kLift;
-        const uint32_t difference = bozo::fsub(ctx, f1Value, f[0]);
-        as<FVector>(hitter)->z = std::bit_cast<float>(static_cast<uint32_t>(difference));
-        const uint32_t sum = bozo::fadd(ctx, as<RigidDebrisTakeHit2Frame>(call.sp())->dirZ, lift);
-        as<RigidDebrisTakeHit2Frame>(call.sp())->dirZ = sum;
-        f[0] = sum;
-        f[1] = difference;
+        const uint32_t loweredZ = bozo::fsub(ctx, f1Value, f[0]);
+        as<FVector>(hitter)->z = std::bit_cast<float>(static_cast<uint32_t>(loweredZ));
+        const uint32_t liftedDirZ = bozo::fadd(ctx, as<RigidDebrisTakeHit2Frame>(call.sp())->dirZ, lift);
+        as<RigidDebrisTakeHit2Frame>(call.sp())->dirZ = liftedDirZ;
+        f[0] = liftedDirZ;
+        f[1] = loweredZ;
         f[2] = lift;
     }
     if (call.callGuest(8, kNormalize, kNormalised))
@@ -1392,9 +1392,9 @@ TMB_ROUTINE(0x15a0a0, "initFromCS__11RigidDebrisP3_cs", calls, none)
     {
         const uint32_t node = as<HierCsPool>(hierCsPool)->epNode;
         // type: node hierhead
-        const uint32_t word = as<hierhead>(node)->word;
-        call.leave(v1, word);
-        const uint32_t type = word >> 18;
+        const uint32_t nodeWord = as<hierhead>(node)->word;
+        call.leave(v1, nodeWord);
+        const uint32_t type = nodeWord >> 18;
         call.leave(a1, type);
         const bool box = type - 3000u < 999u;
         call.leave(v0, box);
@@ -1499,8 +1499,8 @@ TMB_ROUTINE(0x15a6a0, "configTent__11RigidDebrisfffif", calls, none)
             const uint32_t massScale = kMassScale;
             const uint32_t f0Value = f[15];
             const uint32_t massScale2 = kMassScale2;
-            const uint32_t product = bozo::fmul(ctx, f0Value, massScale);
-            f[0] = product;
+            const uint32_t weightTerm = bozo::fmul(ctx, f0Value, massScale);
+            f[0] = weightTerm;
             f[1] = massScale;
             f[2] = massScale2;
         }
@@ -1620,7 +1620,7 @@ TMB_RESUMES(0x15a6a0, 0x15a718u, 0x15a72cu, 0x15a748u, 0x15a75cu, 0x15a774u, 0x1
 // other constants. s1 d, s0 d + 0x20, f21 damage, f20 0.
 TMB_ROUTINE(0x15a198, "debrisDestructible__11RigidDebrisP12DestructiblefP8_fvector", calls, none)
 {
-    uint32_t difference;
+    uint32_t loweredZ;
     uint32_t rand;
     using namespace drr_r;
     enum : uint32_t
@@ -1693,7 +1693,7 @@ TMB_ROUTINE(0x15a198, "debrisDestructible__11RigidDebrisP12DestructiblefP8_fvect
         call.leave(a1, hier);
         const uint32_t type = as<hierswitch>(node)->word >> 18;
         {
-            const uint32_t word = as<hierswitch>(node)->word;
+            const uint32_t typeWord = as<hierswitch>(node)->word;
             const uint32_t typeBelowLimit = type < 0x1a90;
             call.leave(v0, typeBelowLimit);
             call.leave(v1, 0x1a90);
@@ -1727,10 +1727,10 @@ TMB_ROUTINE(0x15a198, "debrisDestructible__11RigidDebrisP12DestructiblefP8_fvect
         call.leave(at, kOne);
         f[12] = kOne;
         call.leave(a2, 0);
-        difference = bozo::fsub(ctx, nodeZ, f[1]);
-        f[0] = difference;
+        loweredZ = bozo::fsub(ctx, nodeZ, f[1]);
+        f[0] = loweredZ;
         f[13] = 0;
-        as<FVector>(d + 0x20)->z = std::bit_cast<float>(static_cast<uint32_t>(difference));
+        as<FVector>(d + 0x20)->z = std::bit_cast<float>(static_cast<uint32_t>(loweredZ));
         if (call.callGuest(8, kParticleFx, kSparked))
             return;
     }
@@ -1818,21 +1818,21 @@ TMB_ROUTINE(0x159e90, "initFromDestructible__11RigidDebrisP12Destructible", call
             as<hierswitch>(hierswitch2)->selected = 1u;
             const uint32_t children = as<hierswitch>(hierswitch2)->children[0];
             const uint32_t position = static_cast<uint32_t>(destructible2) + 0x20;
-            const uint32_t word = as<hierswitch>(hierswitch2)->word;
-            const uint32_t word2 = as<hierhead>(children)->word;
-            const uint32_t wordType = word >> 18;
-            const uint64_t lowBits = wide(word2) & 0x3ffffull;
+            const uint32_t switchWord = as<hierswitch>(hierswitch2)->word;
+            const uint32_t childWord = as<hierhead>(children)->word;
+            const uint32_t wordType = switchWord >> 18;
+            const uint64_t lowBits = wide(childWord) & 0x3ffffull;
             const uint32_t typeBits = wordType << 18;
-            const uint64_t word5 = lowBits | wide(typeBits);
-            as<hierhead>(children)->word = static_cast<uint32_t>(word5);
-            const uint64_t idCleared = word5 & 0xfffffffffffc007full;
-            const uint32_t word3 = as<hierswitch>(hierswitch2)->word;
+            const uint64_t typedWord = lowBits | wide(typeBits);
+            as<hierhead>(children)->word = static_cast<uint32_t>(typedWord);
+            const uint64_t idCleared = typedWord & 0xfffffffffffc007full;
+            const uint32_t switchIdWord = as<hierswitch>(hierswitch2)->word;
             const uint32_t rph = static_cast<uint32_t>(destructible2) + 0x30;
-            const uint64_t idBits = wide(word3) & 0x3ff80ull;
-            const uint64_t word6 = idCleared | idBits;
-            as<hierhead>(children)->word = static_cast<uint32_t>(word6);
+            const uint64_t idBits = wide(switchIdWord) & 0x3ff80ull;
+            const uint64_t mergedWord = idCleared | idBits;
+            as<hierhead>(children)->word = static_cast<uint32_t>(mergedWord);
             const uint64_t idBitsCopy = idBits;
-            const uint64_t newWord = word6;
+            const uint64_t newWord = mergedWord;
             const uint64_t selfArg = rigidDebris;
             const uint64_t destructibleCopy = destructible2;
             destructible = static_cast<uint32_t>(destructibleCopy);
@@ -1855,8 +1855,8 @@ afterInitCS:
     {
         const uint32_t hierhead2 = as<Destructible>(destructible)->node;
         // type: hierhead2 hierhead
-        const uint32_t word4 = as<hierhead>(hierhead2)->word;
-        nodeType = word4 >> 18;
+        const uint32_t headWord = as<hierhead>(hierhead2)->word;
+        nodeType = headWord >> 18;
         const uint32_t typeBelowLimit = wide(nodeType) < 0x1a92ull;
         call.leave(v0, typeBelowLimit);
         call.leave(v1, 0x1a91);
@@ -2002,7 +2002,7 @@ TMB_ROUTINE(0x15ab30, "configCylinder__11RigidDebrisfffP8_fvector", calls, none)
 {
     uint32_t cminus32_17;
     uint32_t c1_9;
-    uint32_t product;
+    uint32_t massGravity;
     uint32_t gravity;
     uint32_t pointCount2;
     uint32_t nextPoint;
@@ -2081,13 +2081,13 @@ TMB_ROUTINE(0x15ab30, "configCylinder__11RigidDebrisfffP8_fvector", calls, none)
     {
         c1_9 = 0x3ff33333u; // 1.9f
         f[1] = c1_9;
-        product = bozo::fmul(ctx, mass, cminus32_17);
+        massGravity = bozo::fmul(ctx, mass, cminus32_17);
         as<RigidDebrisConfigCylinderFrame>(call.sp())->savedS2 = call.reg64(s2);
         const uint64_t rigidDebris = call.reg64(a0);
         as<RigidDebrisConfigCylinderFrame>(call.sp())->savedS3 = call.reg64(s3);
         as<RigidDebrisConfigCylinderFrame>(call.sp())->savedS0 = call.reg64(s0);
         const uint64_t offset = call.reg64(a1);
-        gravity = bozo::fmul(ctx, product, c1_9);
+        gravity = bozo::fmul(ctx, massGravity, c1_9);
         f[0] = gravity;
         as<RigidDebrisConfigCylinderFrame>(call.sp())->savedF25 = f[25];
         as<RigidDebrisConfigCylinderFrame>(call.sp())->savedF23 = f[23];
@@ -2286,7 +2286,7 @@ TMB_RESUMES(0x15ab30, 0x15aba8u, 0x15abb4u, 0x15abd8u, 0x15abecu, 0x15abf4u, 0x1
 // cs copies the body (+0x110 +0x10 / +0x20), is reparented and the forces cleared. f20 saved at sp+0xd0.
 TMB_ROUTINE(0x15afe8, "update__11RigidDebris", calls, none)
 {
-    uint32_t asFloat;
+    uint32_t rateFloat;
     uint32_t depth;
     uint32_t c0_001;
     uint32_t scaledNormalX2;
@@ -2296,9 +2296,9 @@ TMB_ROUTINE(0x15afe8, "update__11RigidDebris", calls, none)
     uint32_t scaledNormalZ;
     uint32_t pushZ;
     uint32_t depth2;
-    uint32_t product3;
-    uint32_t sum;
-    uint32_t sum2;
+    uint32_t velZSquared;
+    uint32_t velXYSquared;
+    uint32_t speedSquared;
     uint32_t c1_64;
     uint32_t velocityZ;
     uint32_t pointCount;
@@ -2432,10 +2432,10 @@ afterApplyWorldForce:
 afterTimerGetUpdateRate:
     {
         f[0] = updateRate;
-        asFloat = bozo::ps2f::fromInt(f[0]);
-        f[0] = asFloat;
+        rateFloat = bozo::ps2f::fromInt(f[0]);
+        f[0] = rateFloat;
         const uint64_t bodyArg = debrisBody.full();
-        f[12] = bozo::fdiv(ctx, 0x3f800000u, asFloat);
+        f[12] = bozo::fdiv(ctx, 0x3f800000u, rateFloat);
         call.leave(at, 0x3f800000);
         if (call.callGuest(8, kResolveForces, kAfterResolveForces, {argIn64(a0, bodyArg)})) return;
     }
@@ -2696,26 +2696,26 @@ bounceSound:
         const uint64_t selfArg = thisDebris.full();
         {
             const uint32_t velocityY = as<RigidDebris>(call.reg(s5) - 0xd0)->body[0].velocityY;
-            const uint32_t product = bozo::fmul(ctx, velX, velX);
+            const uint32_t velXSquared = bozo::fmul(ctx, velX, velX);
             velocityZ = as<RigidDebris>(call.reg(s5) - 0xd0)->body[0].velocityZ;
-            const uint32_t product2 = bozo::fmul(ctx, velocityY, velocityY);
-            f[0] = product2;
-            velXSq = product;
+            const uint32_t velYSquared = bozo::fmul(ctx, velocityY, velocityY);
+            f[0] = velYSquared;
+            velXSq = velXSquared;
         }
         const uint32_t destructible = as<RigidDebris>(self)->destructible;
-        product3 = bozo::fmul(ctx, velocityZ, velocityZ);
-        f[1] = product3;
+        velZSquared = bozo::fmul(ctx, velocityZ, velocityZ);
+        f[1] = velZSquared;
         const uint32_t cs3 = as<RigidDebris>(self)->cs;
         // type: destructible Destructible
         const uint32_t node = as<Destructible>(destructible)->node;
-        sum = bozo::fadd(ctx, velXSq, f[0]);
+        velXYSquared = bozo::fadd(ctx, velXSq, f[0]);
         const uint32_t where = cs3 + 0x10;
         // type: node hierhead
-        const uint32_t word = as<hierhead>(node)->word;
-        sum2 = bozo::fadd(ctx, sum, product3);
-        speedSq = sum2;
-        const uint32_t kind2 = word >> 18;
-        f[12] = sum2;
+        const uint32_t nodeWord = as<hierhead>(node)->word;
+        speedSquared = bozo::fadd(ctx, velXYSquared, velZSquared);
+        speedSq = speedSquared;
+        const uint32_t kind2 = nodeWord >> 18;
+        f[12] = speedSquared;
         call.leave(v0, destructible);
         call.leave(v1, node);
         if (call.callGuest(8, kPlayRigidDebrisSoundBounce, kAfterPlayRigidDebrisSoundBounce, {argIn64(a0, selfArg), argIn(a1, where), argIn(a2, kind2)})) return;

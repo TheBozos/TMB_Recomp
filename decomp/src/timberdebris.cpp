@@ -41,23 +41,23 @@ using tmb::decomp::records::Destructible;
 TMB_ROUTINE(0x189788, "skipInstanceProxy__FP9_hierhead", leaf, v0)
 {
     const uint64_t arg64_0 = call.arg64(0);
-    const int32_t value = std::bit_cast<int32_t>(as<hierhead>(call.arg(0))->word);
-    if (static_cast<int32_t>((value & 0xfffc0000u)) != 1747451904)
+    const int32_t nodeWord = std::bit_cast<int32_t>(as<hierhead>(call.arg(0))->word);
+    if (static_cast<int32_t>((nodeWord & 0xfffc0000u)) != 1747451904)
     {
         call.ret(call.arg(0));
 
         // The registers the original leaves.
-        call.leave(3, (value & 0xfffc0000u)); // v1
+        call.leave(3, (nodeWord & 0xfffc0000u)); // v1
         call.leave(4, 0x68280000u); // a0
         call.leave64(5, arg64_0); // a1
     }
     else
     {
-        const int32_t value2 = call.read<int32_t>(call.arg(0) + 0x20u);
-        call.ret(value2);
+        const int32_t proxyTarget = call.read<int32_t>(call.arg(0) + 0x20u);
+        call.ret(proxyTarget);
 
         // The registers the original leaves.
-        call.leave(3, (value & 0xfffc0000u)); // v1
+        call.leave(3, (nodeWord & 0xfffc0000u)); // v1
         call.leave(4, 0x68280000u); // a0
         call.leave64(5, arg64_0); // a1
     }
@@ -661,7 +661,7 @@ TMB_WAITS(0x189650);
 // +0xc cleared). f20/f21 saved at sp+0xb0/sp+0xb8.
 TMB_ROUTINE(0x189948, "Update__12TimberDebris", calls, none)
 {
-    uint32_t asFloat;
+    uint32_t updateRateFloat;
     uint32_t c0_02;
     uint32_t stateBelow20;
     uint64_t materialId;
@@ -774,10 +774,10 @@ afterApplyWorldForce:
 afterTimerGetUpdateRate:
     {
         f[0] = updateRate;
-        asFloat = bozo::ps2f::fromInt(f[0]);
-        f[0] = asFloat;
+        updateRateFloat = bozo::ps2f::fromInt(f[0]);
+        f[0] = updateRateFloat;
         const uint64_t bodySaved = debrisBody.full();
-        f[12] = bozo::fdiv(ctx, 0x3f800000u, asFloat);
+        f[12] = bozo::fdiv(ctx, 0x3f800000u, updateRateFloat);
         call.leave(at, 0x3f800000);
         if (call.callGuest(8, kResolveForces, kAfterResolveForces, {argIn64(a0, bodySaved)})) return;
     }
@@ -847,10 +847,10 @@ afterResolveCollision1:
 afterMathfScaleVector2:
     {
         const uint32_t cs6 = as<TimberDebris>(timberDebrisSaved)->cs;
-        const uint64_t sum3 = testPoint.full();
+        const uint64_t abovePointOut = testPoint.full();
         const uint64_t lhs = testPoint.full();
         const uint32_t cs6Plus16 = cs6 + 0x10;
-        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector, {argIn64(a0, sum3), argIn64(a1, lhs), argIn(a2, cs6Plus16)})) return;
+        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector, {argIn64(a0, abovePointOut), argIn64(a1, lhs), argIn(a2, cs6Plus16)})) return;
     }
 afterMathfAddVector:
     if (call.callGuest(8, kTestHAT, kAfterTestHAT2, {argIn64(a0, thisDebris.full()), argIn64(a1, testPoint.full()), argIn64(a2, groundNormalAt.full())})) return;
@@ -863,8 +863,8 @@ afterTestHAT2:
             // type: hierswitch2 hierswitch
             const uint32_t hierhead2 = as<hierswitch>(hierswitch2)->children[1];
             // type: hierhead2 hierhead
-            const uint32_t word = as<hierhead>(hierhead2)->word;
-            materialId = wide(word) & 0x3full;
+            const uint32_t hierWord = as<hierhead>(hierhead2)->word;
+            materialId = wide(hierWord) & 0x3full;
             call.leave64(v0, materialId);
             call.leave(v1, hierhead2);
             call.leave(a0, hierswitch2);
@@ -901,19 +901,19 @@ afterTestHAT2:
         {
             const uint32_t velocityX = as<TimberDebris>(timberDebrisSaved)->body[0].velocityX;
             const uint32_t velocityY = as<TimberDebris>(bodyAt - 0xc0)->body[0].velocityY;
-            const uint32_t product = bozo::fmul(ctx, velocityX, velocityX);
+            const uint32_t velXSquared = bozo::fmul(ctx, velocityX, velocityX);
             const uint32_t velocityZ = as<TimberDebris>(bodyAt - 0xc0)->body[0].velocityZ;
-            const uint32_t product2 = bozo::fmul(ctx, velocityY, velocityY);
+            const uint32_t velYSquared = bozo::fmul(ctx, velocityY, velocityY);
             const uint32_t c0_8 = 0x3f4ccccdu; // 0.8f
-            const uint32_t product3 = bozo::fmul(ctx, velocityZ, velocityZ);
-            const uint32_t sum = bozo::fadd(ctx, product, product2);
-            const uint32_t sum2 = bozo::fadd(ctx, sum, product3);
-            bozo::fcompare(ctx, bozo::ps2f::lt(sum2, c0_8));
-            f[0] = product3;
-            f[1] = sum;
-            f[2] = product2;
+            const uint32_t velZSquared = bozo::fmul(ctx, velocityZ, velocityZ);
+            const uint32_t speedSqXY = bozo::fadd(ctx, velXSquared, velYSquared);
+            const uint32_t speedSquared = bozo::fadd(ctx, speedSqXY, velZSquared);
+            bozo::fcompare(ctx, bozo::ps2f::lt(speedSquared, c0_8));
+            f[0] = velZSquared;
+            f[1] = speedSqXY;
+            f[2] = velYSquared;
             f[3] = c0_8;
-            f[12] = sum2;
+            f[12] = speedSquared;
         }
         if (!bozo::fcond(ctx))
         {

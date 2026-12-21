@@ -68,16 +68,16 @@ TMB_WAITS(0x1fbd08);
 // totalWeight sums portionWeight; the macro and micro sections restart at 0 and gOkToDrawProgressBar = 1.
 TMB_ROUTINE(0x1fc530, "initProgressBar__Fiiib", calls, none)
 {
-    uint32_t asFloat3;
-    uint32_t quotient2;
-    uint32_t asFloat4;
+    uint32_t section0DivisorFloat;
+    uint32_t section0FirstWeight;
+    uint32_t section0DivisorFloat2;
     uint32_t partWeight;
-    uint32_t product;
+    uint32_t section3Divisor;
     uint32_t partWeight2;
-    uint32_t asFloat5;
+    uint32_t section4PartsFloat;
     uint32_t partWeight3;
-    uint32_t asFloat;
-    uint32_t asFloat2;
+    uint32_t kilobytesFloat;
+    uint32_t section2DivisorFloat;
     uint64_t lo;
     uint64_t lo1;
     uint64_t lo2;
@@ -243,15 +243,15 @@ afterF204a68:
         const uint32_t partsTimes15 = partsTimes - partsSaved;
         const uint32_t section0Divisor = partsTimes15 + 0x190;
         const uint32_t twiceSection0Parts = section0PartsSaved << 1;
-        asFloat3 = bozo::ps2f::fromInt(section0Divisor);
-        f[1] = asFloat3;
+        section0DivisorFloat = bozo::ps2f::fromInt(section0Divisor);
+        f[1] = section0DivisorFloat;
         const uint32_t section0Weight = twiceSection0Parts + section0PartsSaved;
         call.write<uint32_t>(portionWeightPage - 0x7820, section0Weight);
         call.write<uint32_t>(0x750000u - 0x7678, section0PartsSaved);
         // numSections;
-        quotient2 = bozo::fdiv(ctx, 0x43c80000u, asFloat3);
-        f[0] = quotient2;
-        call.write<uint32_t>(partWeightPage - 0x7808, quotient2);
+        section0FirstWeight = bozo::fdiv(ctx, 0x43c80000u, section0DivisorFloat);
+        f[0] = section0FirstWeight;
+        call.write<uint32_t>(partWeightPage - 0x7808, section0FirstWeight);
         call.leave(at, 0x43c80000);
         call.leave(v0, section0Weight);
         call.leave(v1, section0Divisor);
@@ -267,13 +267,13 @@ afterF204a68:
                 const uint32_t partsTimes15b = partsTimes - partsSaved;
                 const uint32_t section0Divisor2 = partsTimes15b + 0x190;
                 const uint32_t partIndexNext = call.reg(t4) + 1;
-                asFloat4 = bozo::ps2f::fromInt(section0Divisor2);
-                f[1] = asFloat4;
+                section0DivisorFloat2 = bozo::ps2f::fromInt(section0Divisor2);
+                f[1] = section0DivisorFloat2;
                 const uint32_t partWeightBase2 = partWeightPage - 0x7808;
                 const uint32_t partOffset = partIndexNext << 2;
                 const uint32_t partWeightAt = partOffset + partWeightBase2;
                 moreSection0 = static_cast<int64_t>(wide(partIndexNext)) < static_cast<int64_t>(partCount.full());
-                partWeight = bozo::fdiv(ctx, 0x41700000u, asFloat4);
+                partWeight = bozo::fdiv(ctx, 0x41700000u, section0DivisorFloat2);
                 f[0] = partWeight;
                 element<&GameBss::partWeight>(partWeightAt) = partWeight;
                 call.leave(at, 0x41700000);
@@ -316,7 +316,7 @@ afterF204a68:
             kilobytes = static_cast<uint32_t>(static_cast<int32_t>(call.reg(s3)) >> 10);
             element<&GameBss::partWeight>(partWeightBase + 0x50) = c0_95;
             const uint32_t f0Value = kilobytes;
-            asFloat = bozo::ps2f::fromInt(f0Value);
+            kilobytesFloat = bozo::ps2f::fromInt(f0Value);
             const uint32_t c0_05 = 0x3d4ccccdu; // 0.05f
             portionWeightBase = portionWeightPage - 0x7820;
             element<&GameBss::partWeight>(partWeightBase + 0x54) = c0_05;
@@ -347,11 +347,11 @@ afterF204a68:
         const uint32_t section2Divisor = call.reg(v0) + kilobytes;
         {
             const uint32_t f1Value3 = section2Divisor;
-            asFloat2 = bozo::ps2f::fromInt(f1Value3);
-            const uint32_t quotient = bozo::fdiv(ctx, asFloat, asFloat2);
-            element<&GameBss::partWeight>(partWeightBase + 0xa0) = quotient;
-            f[0] = quotient;
-            f[1] = asFloat2;
+            section2DivisorFloat = bozo::ps2f::fromInt(f1Value3);
+            const uint32_t section2FirstWeight = bozo::fdiv(ctx, kilobytesFloat, section2DivisorFloat);
+            element<&GameBss::partWeight>(partWeightBase + 0xa0) = section2FirstWeight;
+            f[0] = section2FirstWeight;
+            f[1] = section2DivisorFloat;
         }
         call.leave(a2, section2Divisor);
         call.leave(a3, portionWeight3);
@@ -360,7 +360,7 @@ afterF204a68:
     {
         {
             const uint32_t section2At = partWeightBase + 0xa4;
-            f[0] = bozo::fdiv(ctx, 0x43480000u, asFloat2);
+            f[0] = bozo::fdiv(ctx, 0x43480000u, section2DivisorFloat);
             call.leave(at, 0x43480000);
             section2Cursor = section2At;
         }
@@ -424,10 +424,10 @@ fillSection3:
     }
 storeSection3:
     {
-        product = bozo::fmul(ctx, f[2], f[1]);
-        f[1] = product;
+        section3Divisor = bozo::fmul(ctx, f[2], f[1]);
+        f[1] = section3Divisor;
         const uint32_t section3At = call.reg(v0) + call.reg(v1);
-        partWeight2 = bozo::fdiv(ctx, f[0], product);
+        partWeight2 = bozo::fdiv(ctx, f[0], section3Divisor);
         f[0] = partWeight2;
         element<&GameBss::partWeight>(section3At + 0xf0) = partWeight2;
         partIndexNext3 = call.reg(t4) + 1;
@@ -471,10 +471,10 @@ section4:
     fillSection4:
             {
                 f[0] = call.reg(a1);
-                asFloat5 = bozo::ps2f::fromInt(f[0]);
+                section4PartsFloat = bozo::ps2f::fromInt(f[0]);
                 const uint32_t partIndexNext4 = call.reg(t4) + 1;
                 moreSection4 = static_cast<int64_t>(wide(partIndexNext4)) < static_cast<int64_t>(call.reg64(a1));
-                partWeight3 = bozo::fdiv(ctx, f[1], asFloat5);
+                partWeight3 = bozo::fdiv(ctx, f[1], section4PartsFloat);
                 f[0] = partWeight3;
                 element<&GameBss::partWeight>(section4Cursor) = partWeight3;
                 const uint32_t nextPartAt2 = section4Cursor + 4;
@@ -530,8 +530,8 @@ TMB_ROUTINE(0x1fc8d0, "informProgressBar__Ff", calls, none)
 {
     uint32_t partWeight;
     uint32_t portionWeight;
-    uint32_t asFloat;
-    uint32_t asInt;
+    uint32_t portionWeightFloat;
+    uint32_t partProgressInt;
     uint32_t gOkToDrawProgressBar;
     uint32_t morePortions;
     uint32_t scaledProgress;
@@ -671,19 +671,19 @@ divided:
         const uint32_t macroPortionAt = macroOffset + portionWeightBase2;
         const uint32_t partOffset = call.reg(v1) + call.reg(a1);
         portionWeight = element<&GameBss::portionWeight>(macroPortionAt);
-        asFloat = bozo::ps2f::fromInt(portionWeight);
+        portionWeightFloat = bozo::ps2f::fromInt(portionWeight);
         const uint32_t currentPartAt = partOffset + call.reg(a2);
         {
             const uint32_t partWeight2 = element<&GameBss::partWeight>(currentPartAt);
-            const uint32_t product = bozo::fmul(ctx, fraction, partWeight2);
-            const uint32_t sum = bozo::fadd(ctx, partSum, product);
-            const uint32_t product2 = bozo::fmul(ctx, sum, asFloat);
-            asInt = bozo::ps2f::toInt(product2);
-            f[0] = asInt;
-            f[1] = product2;
-            partSum = sum;
+            const uint32_t currentPartShare = bozo::fmul(ctx, fraction, partWeight2);
+            const uint32_t partSumTotal = bozo::fadd(ctx, partSum, currentPartShare);
+            const uint32_t scaledPartSum = bozo::fmul(ctx, partSumTotal, portionWeightFloat);
+            partProgressInt = bozo::ps2f::toInt(scaledPartSum);
+            f[0] = partProgressInt;
+            f[1] = scaledPartSum;
+            partSum = partSumTotal;
         }
-        const uint32_t partProgress = asInt;
+        const uint32_t partProgress = partProgressInt;
         const uint32_t progressWeight = call.reg(t2) + partProgress;
         scaledProgress = progressWeight << 10;
         call.leave(v0, partProgress);

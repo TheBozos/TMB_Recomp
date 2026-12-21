@@ -76,24 +76,24 @@ TMB_ROUTINE(0x1eeed8, "tdSphereTest__FP8_fvectorffT0", leaf, v0)
     const uint32_t a = fvector, b = call.arg(1), local = call.sp() - 0x10;
     {
         const uint32_t f4Value = std::bit_cast<uint32_t>(as<FVector>(a)->y);
-        const uint32_t difference = bozo::fsub(ctx, call.read<uint32_t>(b + 4), f4Value);
+        const uint32_t deltaY = bozo::fsub(ctx, call.read<uint32_t>(b + 4), f4Value);
         const uint32_t f1Value = std::bit_cast<uint32_t>(as<FVector>(a)->x);
-        const uint32_t difference2 = bozo::fsub(ctx, call.read<uint32_t>(b), f1Value);
+        const uint32_t deltaX = bozo::fsub(ctx, call.read<uint32_t>(b), f1Value);
         const uint32_t f5Value = std::bit_cast<uint32_t>(as<FVector>(a)->z);
-        const uint32_t difference3 = bozo::fsub(ctx, call.read<uint32_t>(b + 8), f5Value);
-        call.write<uint32_t>(local + 4, difference);
-        call.write<uint32_t>(local, difference2);
-        call.write<uint32_t>(local + 8, difference3);
-        const uint32_t product = bozo::fmul(ctx, difference, difference);
-        const uint32_t product2 = bozo::fmul(ctx, difference2, difference2);
-        const uint32_t product3 = bozo::fmul(ctx, difference3, difference3);
-        const uint32_t sum = bozo::fadd(ctx, bozo::fadd(ctx, product2, product), product3);
-        bozo::fcompare(ctx, bozo::ps2f::lt(sum, f[13]));
-        f[0] = difference3;
-        f[1] = sum;
-        f[2] = product3;
-        f[3] = difference;
-        f[4] = product;
+        const uint32_t deltaZ = bozo::fsub(ctx, call.read<uint32_t>(b + 8), f5Value);
+        call.write<uint32_t>(local + 4, deltaY);
+        call.write<uint32_t>(local, deltaX);
+        call.write<uint32_t>(local + 8, deltaZ);
+        const uint32_t deltaYSq = bozo::fmul(ctx, deltaY, deltaY);
+        const uint32_t deltaXSq = bozo::fmul(ctx, deltaX, deltaX);
+        const uint32_t deltaZSq = bozo::fmul(ctx, deltaZ, deltaZ);
+        const uint32_t distanceSq = bozo::fadd(ctx, bozo::fadd(ctx, deltaXSq, deltaYSq), deltaZSq);
+        bozo::fcompare(ctx, bozo::ps2f::lt(distanceSq, f[13]));
+        f[0] = deltaZ;
+        f[1] = distanceSq;
+        f[2] = deltaZSq;
+        f[3] = deltaY;
+        f[4] = deltaYSq;
         f[5] = f5Value;
     }
     call.ret(bozo::fcond(ctx) ? 1 : 0);
@@ -103,7 +103,7 @@ TMB_ROUTINE(0x1eeed8, "tdSphereTest__FP8_fvectorffT0", leaf, v0)
 TMB_ROUTINE(0x1eeba0, "tdPop__FP8_tdstackPP9_hierhead", leaf, v0)
 {
     const int32_t tdStackIdx = sdata->tdStackIdx;
-    const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, tdStackIdx, 0x30u));
+    const uint32_t topOffset = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, tdStackIdx, 0x30u));
     // product + 0x746870 = tdStack[tdStackIdx - 1], the top entry (0x746870 is tdStack - 0x30).
     // type: product TdCurStack -0x746870
     if (static_cast<int32_t>(tdStackIdx) <= 0)
@@ -112,58 +112,58 @@ TMB_ROUTINE(0x1eeba0, "tdPop__FP8_tdstackPP9_hierhead", leaf, v0)
         call.ret(tdStackIdx - 0x1u);
 
         // The registers the original leaves.
-        call.leave(3, product); // v1
+        call.leave(3, topOffset); // v1
         call.leave(6, tdStackIdx - 0x1u); // a2
-        call.leave(7, (product + 0x746870u)); // a3
+        call.leave(7, (topOffset + 0x746870u)); // a3
     }
     else
     {
         // type: a0 TdCurStack
-        const float value = as<TdCurStack>(product + 0x746870)->pointX;
-        const int32_t value2 = std::bit_cast<int32_t>(as<TdCurStack>(product + 0x746870)->childCursor);
-        as<TdCurStack>(call.arg(0))->pointX = value;
+        const float topPointX = as<TdCurStack>(topOffset + 0x746870)->pointX;
+        const int32_t topCursor = std::bit_cast<int32_t>(as<TdCurStack>(topOffset + 0x746870)->childCursor);
+        as<TdCurStack>(call.arg(0))->pointX = topPointX;
         // type: value2 HierHeadRef
-        const int32_t value3 = std::bit_cast<int32_t>(as<HierHeadRef>(value2)->head);
-        const float value4 = as<TdCurStack>(product + 0x746870)->pointY;
-        const uint16_t value5 = std::bit_cast<uint16_t>(as<TdCurStack>(product + 0x746870)->triggerId);
-        as<TdCurStack>(call.arg(0))->pointY = value4;
+        const int32_t topHead = std::bit_cast<int32_t>(as<HierHeadRef>(topCursor)->head);
+        const float topPointY = as<TdCurStack>(topOffset + 0x746870)->pointY;
+        const uint16_t value5 = std::bit_cast<uint16_t>(as<TdCurStack>(topOffset + 0x746870)->triggerId);
+        as<TdCurStack>(call.arg(0))->pointY = topPointY;
         // type: a1 HierHeadRef
-        as<HierHeadRef>(call.arg(1))->head = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value3)));
-        const float value6 = as<TdCurStack>(product + 0x746870)->pointZ;
+        as<HierHeadRef>(call.arg(1))->head = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(topHead)));
+        const float topPointZ = as<TdCurStack>(topOffset + 0x746870)->pointZ;
         as<TdCurStack>(call.arg(0))->triggerId = static_cast<int16_t>(static_cast<uint32_t>(value5));
-        as<TdCurStack>(call.arg(0))->pointZ = value6;
-        const uint8_t value7 = std::bit_cast<uint8_t>(as<TdCurStack>(product + 0x746870)->triggerKind);
+        as<TdCurStack>(call.arg(0))->pointZ = topPointZ;
+        const uint8_t value7 = std::bit_cast<uint8_t>(as<TdCurStack>(topOffset + 0x746870)->triggerKind);
         as<TdCurStack>(call.arg(0))->triggerKind = static_cast<int8_t>(static_cast<uint32_t>(value7));
-        const int32_t value8 = as<TdCurStack>(product + 0x746870)->childrenLeft;
-        const int32_t value9 = as<TdCurStack>(product + 0x746870)->animInst;
-        as<TdCurStack>(call.arg(0))->animInst = static_cast<int32_t>(value9);
-        as<TdCurStack>(product + 0x746870)->childrenLeft = static_cast<int32_t>(value8 - 0x1u);
-        if (static_cast<int32_t>(value8 - 0x1u) != 0)
+        const int32_t topChildrenLeft = as<TdCurStack>(topOffset + 0x746870)->childrenLeft;
+        const int32_t topAnimInst = as<TdCurStack>(topOffset + 0x746870)->animInst;
+        as<TdCurStack>(call.arg(0))->animInst = static_cast<int32_t>(topAnimInst);
+        as<TdCurStack>(topOffset + 0x746870)->childrenLeft = static_cast<int32_t>(topChildrenLeft - 0x1u);
+        if (static_cast<int32_t>(topChildrenLeft - 0x1u) != 0)
         {
-            const int32_t value10 = std::bit_cast<int32_t>(as<TdCurStack>(product + 0x746870)->childCursor);
+            const int32_t topCursor2 = std::bit_cast<int32_t>(as<TdCurStack>(topOffset + 0x746870)->childCursor);
             const int32_t tdStackIdx2 = sdata->tdStackIdx;
-            as<TdCurStack>(product + 0x746870)->childCursor = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value10 + 0x4u)));
+            as<TdCurStack>(topOffset + 0x746870)->childCursor = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(topCursor2 + 0x4u)));
             call.ret(tdStackIdx2);
-            call.retFloat(value6);
+            call.retFloat(topPointZ);
 
             // The registers the original leaves.
-            call.leave(3, value8 - 0x1u); // v1
+            call.leave(3, topChildrenLeft - 0x1u); // v1
             call.leave(6, tdStackIdx2); // a2
-            call.leave(7, (product + 0x746870u)); // a3
-            call.leaveF(0, value6);
+            call.leave(7, (topOffset + 0x746870u)); // a3
+            call.leaveF(0, topPointZ);
         }
         else
         {
             const int32_t tdStackIdx2 = sdata->tdStackIdx;
             sdata->tdStackIdx = static_cast<int32_t>(tdStackIdx2 - 0x1u);
             call.ret(tdStackIdx2 - 0x1u);
-            call.retFloat(value6);
+            call.retFloat(topPointZ);
 
             // The registers the original leaves.
-            call.leave(3, value8 - 0x1u); // v1
+            call.leave(3, topChildrenLeft - 0x1u); // v1
             call.leave(6, tdStackIdx2 - 0x1u); // a2
-            call.leave(7, (product + 0x746870u)); // a3
-            call.leaveF(0, value6);
+            call.leave(7, (topOffset + 0x746870u)); // a3
+            call.leaveF(0, topPointZ);
         }
     }
 }
@@ -174,31 +174,31 @@ TMB_ROUTINE(0x1eec38, "tdPush__FPP9_hierheadP8_fvectorUiP17_animCharInstance", l
     const uint32_t fvector = call.arg(1);
     const uint32_t animCharInstance = call.arg(3);
     const int32_t tdStackIdx = sdata->tdStackIdx;
-    const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, tdStackIdx, 0x30u));
-    const float value = as<FVector>(fvector)->x;
+    const uint32_t entryOffset = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, tdStackIdx, 0x30u));
+    const float posX = as<FVector>(fvector)->x;
     const uint8_t tdCurStack_1e = std::bit_cast<uint8_t>(element<&GameBss::tdCurStack>(sym::tdCurStack).triggerKind);
     const uint16_t tdCurStack_1a = std::bit_cast<uint16_t>(element<&GameBss::tdCurStack>(sym::tdCurStack).triggerId);
-    as<TdCurStack>((product + sym::tdStack.address))->pointX = value;
-    as<TdCurStack>(product + sym::tdStack.address)->childrenLeft = static_cast<int32_t>(call.arg(2));
-    const float value2 = as<FVector>(fvector)->y;
-    as<TdCurStack>(product + sym::tdStack.address)->childCursor = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(0))));
-    as<TdCurStack>(product + sym::tdStack.address)->pointY = value2;
-    as<TdCurStack>(product + sym::tdStack.address)->animInst = static_cast<int32_t>(animCharInstance);
-    const float value3 = as<FVector>(fvector)->z;
-    as<TdCurStack>(product + sym::tdStack.address)->triggerKind = static_cast<int8_t>(static_cast<uint32_t>(tdCurStack_1e));
-    as<TdCurStack>(product + sym::tdStack.address)->pointZ = value3;
-    as<TdCurStack>(product + sym::tdStack.address)->triggerId = static_cast<int16_t>(static_cast<uint32_t>(tdCurStack_1a));
+    as<TdCurStack>((entryOffset + sym::tdStack.address))->pointX = posX;
+    as<TdCurStack>(entryOffset + sym::tdStack.address)->childrenLeft = static_cast<int32_t>(call.arg(2));
+    const float posY = as<FVector>(fvector)->y;
+    as<TdCurStack>(entryOffset + sym::tdStack.address)->childCursor = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(0))));
+    as<TdCurStack>(entryOffset + sym::tdStack.address)->pointY = posY;
+    as<TdCurStack>(entryOffset + sym::tdStack.address)->animInst = static_cast<int32_t>(animCharInstance);
+    const float posZ = as<FVector>(fvector)->z;
+    as<TdCurStack>(entryOffset + sym::tdStack.address)->triggerKind = static_cast<int8_t>(static_cast<uint32_t>(tdCurStack_1e));
+    as<TdCurStack>(entryOffset + sym::tdStack.address)->pointZ = posZ;
+    as<TdCurStack>(entryOffset + sym::tdStack.address)->triggerId = static_cast<int16_t>(static_cast<uint32_t>(tdCurStack_1a));
     sdata->tdStackIdx = static_cast<int32_t>(tdStackIdx + 0x1u);
     call.ret(sym::tdCurStack.address);
-    call.retFloat(value3);
+    call.retFloat(posZ);
 
     // The registers the original leaves.
-    call.leave(3, (product + sym::tdStack.address)); // v1
+    call.leave(3, (entryOffset + sym::tdStack.address)); // v1
     call.leave(8, sym::tdStack.address); // t0
     call.leave(9, tdStackIdx + 0x1u); // t1
     call.leave(10, static_cast<uint32_t>(tdCurStack_1e)); // t2
     call.leave(11, static_cast<uint32_t>(tdCurStack_1a)); // t3
-    call.leaveF(0, value3);
+    call.leaveF(0, posZ);
 }
 
 // void tdColTriggerNode(_hiercollisiontrigger *trigger, _fvector *point, _tdResult *results): when the point is inside
@@ -248,11 +248,11 @@ TMB_ROUTINE(0x1eeff0, "tdColTriggerNode__FP21_hiercollisiontriggerP8_fvectorP9_t
         call.leave(a2, entry);
         // type: entry TdResult
         as<TdResult>(entry)->trigger = trigger;
-        const uint32_t word = as<hiercollisiontrigger>(trigger)->word;
-        call.leave(v1, word >> 18);
-        if ((word & 0xfffc0000u) != 0)
+        const uint32_t triggerWord = as<hiercollisiontrigger>(trigger)->word;
+        call.leave(v1, triggerWord >> 18);
+        if ((triggerWord & 0xfffc0000u) != 0)
         {
-            as<TdResult>(entry)->id = static_cast<uint16_t>(word >> 18);
+            as<TdResult>(entry)->id = static_cast<uint16_t>(triggerWord >> 18);
             const uint32_t kind = (as<hiercollisiontrigger>(trigger)->word >> 7) & 0x7ff;
             as<TdResult>(entry)->kind = static_cast<uint16_t>(kind);
         }
@@ -383,20 +383,20 @@ TMB_ROUTINE(0x1eef40, "tdLodNode__FP8_hierlodPP9_hierhead", calls, none)
     call.leave(t0, levelCount);
     {
         const uint32_t f4Value = std::bit_cast<uint32_t>(as<hierlod>(static_cast<uint32_t>(hierlod2))->centerZ);
-        const uint32_t product = bozo::fmul(ctx, offsetY, offsetY);
+        const uint32_t offsetYSq = bozo::fmul(ctx, offsetY, offsetY);
         as<TdLodNodeFrame>(call.sp())->offsetY = offsetY;
-        const uint32_t product2 = bozo::fmul(ctx, offsetX, offsetX);
+        const uint32_t offsetXSq = bozo::fmul(ctx, offsetX, offsetX);
         as<TdLodNodeFrame>(call.sp())->offsetX = offsetX;
-        const uint32_t difference = bozo::fsub(ctx, stackZ, f4Value);
-        const uint32_t sum = bozo::fadd(ctx, product2, product);
-        const uint32_t product3 = bozo::fmul(ctx, difference, difference);
-        as<TdLodNodeFrame>(call.sp())->offsetZ = difference;
-        const uint32_t sum2 = bozo::fadd(ctx, sum, product3);
-        f[0] = difference;
-        f[2] = product3;
-        f[3] = sum2;
+        const uint32_t deltaZ = bozo::fsub(ctx, stackZ, f4Value);
+        const uint32_t planarDistSq = bozo::fadd(ctx, offsetXSq, offsetYSq);
+        const uint32_t deltaZSq = bozo::fmul(ctx, deltaZ, deltaZ);
+        as<TdLodNodeFrame>(call.sp())->offsetZ = deltaZ;
+        const uint32_t distanceSq = bozo::fadd(ctx, planarDistSq, deltaZSq);
+        f[0] = deltaZ;
+        f[2] = deltaZSq;
+        f[3] = distanceSq;
         f[4] = f4Value;
-        f[5] = product;
+        f[5] = offsetYSq;
     }
     if (wide(levelCount) != 0)
     {
@@ -776,19 +776,19 @@ afterAnimationClearDirty:
     call.move(a1, s0);
     {
         const uint32_t f2Value = std::bit_cast<uint32_t>(as<FVector>(stackEntry)->y);
-        const uint32_t difference = bozo::fsub(ctx, stackX, matrixX);
+        const uint32_t movedX = bozo::fsub(ctx, stackX, matrixX);
         const uint32_t f3Value = std::bit_cast<uint32_t>(as<FVector>(stackEntry)->z);
-        call.write<uint32_t>(tdStackHigh - 0x7b40, difference);
+        call.write<uint32_t>(tdStackHigh - 0x7b40, movedX);
         const uint32_t f0Value = std::bit_cast<uint32_t>(as<Matrix4>(matrix4)->m31);
-        const uint32_t difference2 = bozo::fsub(ctx, f2Value, f0Value);
-        as<FVector>(stackEntry)->y = std::bit_cast<float>(static_cast<uint32_t>(difference2));
+        const uint32_t movedY = bozo::fsub(ctx, f2Value, f0Value);
+        as<FVector>(stackEntry)->y = std::bit_cast<float>(static_cast<uint32_t>(movedY));
         const uint32_t f0Value2 = std::bit_cast<uint32_t>(as<Matrix4>(matrix4)->m32);
-        const uint32_t difference3 = bozo::fsub(ctx, f3Value, f0Value2);
-        as<FVector>(stackEntry)->z = std::bit_cast<float>(static_cast<uint32_t>(difference3));
+        const uint32_t movedZ = bozo::fsub(ctx, f3Value, f0Value2);
+        as<FVector>(stackEntry)->z = std::bit_cast<float>(static_cast<uint32_t>(movedZ));
         f[0] = f0Value2;
-        f[1] = difference;
-        f[2] = difference2;
-        f[3] = difference3;
+        f[1] = movedX;
+        f[2] = movedY;
+        f[3] = movedZ;
     }
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector)) return;
 afterMathfCopyVector:
@@ -874,7 +874,7 @@ TMB_ROUTINE(0x1eec98, "tdTraverse__FP8_fvectorP9_tdResult", calls, none)
     uint64_t triggerIdBits2;
     uint64_t triggerIdBits3;
     uint32_t opcodeInRange;
-    uint32_t word6;
+    uint32_t switchWord;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, sp = 29, ra = 31
@@ -951,8 +951,8 @@ nextFromSp:
     node = currentNode;
 nextNode:
     {
-        const uint32_t word = as<hierhead>(node)->word;
-        const uint64_t opcode = wide(word) & 0x3full;
+        const uint32_t opcodeWord = as<hierhead>(node)->word;
+        const uint64_t opcode = wide(opcodeWord) & 0x3full;
         const uint32_t opcodeIndex = static_cast<uint32_t>(opcode) - 0x1;
         opcodeInRange = wide(opcodeIndex) < 0x19ull;
         const uint64_t s0Value = currentNode.full();
@@ -997,17 +997,17 @@ afterTdSphereTest:
     if (insideSphere.full() == 0)
         goto pop;
     {
-        const uint32_t word2 = as<hiergroup>(node)->word;
-        triggerIdBits = wide(word2) & 0xfffffffffffc0000ull;
-        triggerId1 = word2 >> 18;
+        const uint32_t groupWord = as<hiergroup>(node)->word;
+        triggerIdBits = wide(groupWord) & 0xfffffffffffc0000ull;
+        triggerId1 = groupWord >> 18;
         call.leave64(v0, triggerIdBits);
         call.leave(v1, triggerId1);
     }
     if (triggerIdBits != 0)
     {
         as<TdCurStack>(curStack)->triggerId = std::bit_cast<int16_t>(static_cast<uint16_t>(triggerId1));
-        const uint32_t word3 = as<hiergroup>(node)->word;
-        const uint32_t triggerKind1 = word3 >> 7;
+        const uint32_t groupWord2 = as<hiergroup>(node)->word;
+        const uint32_t triggerKind1 = groupWord2 >> 7;
         as<TdCurStack>(curStack)->triggerKind = std::bit_cast<int8_t>(static_cast<uint8_t>(triggerKind1));
     }
     {
@@ -1062,31 +1062,31 @@ translateGroup:
             const uint32_t f0Value = std::bit_cast<uint32_t>(as<hiertranslate>(node)->x);
             const uint32_t f1Value = call.read<uint32_t>(tdStackHigh - 0x7b40);
             const uint32_t f2Value = std::bit_cast<uint32_t>(as<FVector>(call.reg(a1))->y);
-            const uint32_t difference = bozo::fsub(ctx, f1Value, f0Value);
+            const uint32_t movedX = bozo::fsub(ctx, f1Value, f0Value);
             const uint32_t f3Value = std::bit_cast<uint32_t>(as<FVector>(call.reg(a1))->z);
-            call.write<uint32_t>(tdStackHigh - 0x7b40, difference);
+            call.write<uint32_t>(tdStackHigh - 0x7b40, movedX);
             const uint32_t f0Value2 = std::bit_cast<uint32_t>(as<hiertranslate>(node)->y);
-            const uint32_t difference2 = bozo::fsub(ctx, f2Value, f0Value2);
-            as<FVector>(call.reg(a1))->y = std::bit_cast<float>(static_cast<uint32_t>(difference2));
+            const uint32_t movedY = bozo::fsub(ctx, f2Value, f0Value2);
+            as<FVector>(call.reg(a1))->y = std::bit_cast<float>(static_cast<uint32_t>(movedY));
             const uint32_t f0Value3 = std::bit_cast<uint32_t>(as<hiertranslate>(node)->z);
-            const uint32_t difference3 = bozo::fsub(ctx, f3Value, f0Value3);
-            as<FVector>(call.reg(a1))->z = std::bit_cast<float>(static_cast<uint32_t>(difference3));
+            const uint32_t movedZ = bozo::fsub(ctx, f3Value, f0Value3);
+            as<FVector>(call.reg(a1))->z = std::bit_cast<float>(static_cast<uint32_t>(movedZ));
             f[0] = f0Value3;
-            f[1] = difference;
-            f[2] = difference2;
-            f[3] = difference3;
+            f[1] = movedX;
+            f[2] = movedY;
+            f[3] = movedZ;
         }
-        const uint32_t word4 = as<hiertranslate>(node)->word;
-        triggerIdBits2 = wide(word4) & 0xfffffffffffc0000ull;
-        triggerId2 = word4 >> 18;
+        const uint32_t translateWord = as<hiertranslate>(node)->word;
+        triggerIdBits2 = wide(translateWord) & 0xfffffffffffc0000ull;
+        triggerId2 = translateWord >> 18;
         call.leave64(v0, triggerIdBits2);
         call.leave(v1, triggerId2);
     }
     if (triggerIdBits2 != 0)
     {
         call.write<uint16_t>(call.reg(a1) + 0x1a, triggerId2);
-        const uint32_t word5 = as<hiertranslate>(node)->word;
-        const uint32_t triggerKind2 = word5 >> 7;
+        const uint32_t translateWord2 = as<hiertranslate>(node)->word;
+        const uint32_t triggerKind2 = translateWord2 >> 7;
         call.write<uint8_t>(call.reg(a1) + 0x1e, triggerKind2);
     }
     // type: s0 hiertranslate
@@ -1115,19 +1115,19 @@ switchNode:
     // type: s0 hierswitch
     // type: a2 hierswitch
     {
-        word6 = as<hierswitch>(call.reg(a2))->word;
-        triggerIdBits3 = wide(word6) & 0xfffffffffffc0000ull;
-        call.leave(a0, word6);
+        switchWord = as<hierswitch>(call.reg(a2))->word;
+        triggerIdBits3 = wide(switchWord) & 0xfffffffffffc0000ull;
+        call.leave(a0, switchWord);
     }
     {
         const bool c = triggerIdBits3 == 0;
-        call.leave(v0, word6 >> 18);
+        call.leave(v0, switchWord >> 18);
         if (!c)
         {
             const uint32_t curStackEntry = tdStackHigh - 0x7b40;
             call.write<uint16_t>(curStackEntry + 0x1a, call.reg(v0));
-            const uint32_t word7 = as<hierswitch>(node)->word;
-            const uint32_t triggerKind3 = word7 >> 7;
+            const uint32_t switchWord2 = as<hierswitch>(node)->word;
+            const uint32_t triggerKind3 = switchWord2 >> 7;
             call.write<uint8_t>(curStackEntry + 0x1e, triggerKind3);
             call.leave(a0, curStackEntry);
         }

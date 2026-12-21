@@ -37,8 +37,8 @@ TMB_ROUTINE(0x1fede0, "voBufDelete__FP5VoBuf", leaf, none)
 TMB_ROUTINE(0x1feee0, "voBufIsEmpty__FP5VoBuf", leaf, v0)
 {
     const uint32_t voBuf = call.arg(0);
-    const int32_t value = std::bit_cast<int32_t>(as<VoBuf>(voBuf)->count);
-    const bool isLess = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(value))) < 0x1ull;
+    const int32_t bufCount = std::bit_cast<int32_t>(as<VoBuf>(voBuf)->count);
+    const bool isLess = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(bufCount))) < 0x1ull;
     call.ret(static_cast<uint32_t>(isLess));
 }
 
@@ -46,17 +46,17 @@ TMB_ROUTINE(0x1feee0, "voBufIsEmpty__FP5VoBuf", leaf, v0)
 TMB_ROUTINE(0x1fef58, "voBufDecCount__FP5VoBuf", leaf, v0)
 {
     const uint32_t voBuf = call.arg(0);
-    const int32_t value = std::bit_cast<int32_t>(as<VoBuf>(voBuf)->count);
-    if (static_cast<int32_t>(value) <= 0)
+    const int32_t bufCount = std::bit_cast<int32_t>(as<VoBuf>(voBuf)->count);
+    if (static_cast<int32_t>(bufCount) <= 0)
     {
-        call.ret(value);
+        call.ret(bufCount);
     }
     else
     {
         // type: a0 VoBuf
-        const int32_t value2 = std::bit_cast<int32_t>(as<VoBuf>(call.arg(0))->count);
-        as<VoBuf>(call.arg(0))->count = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value2 - 0x1u)));
-        call.ret(value2 - 0x1u);
+        const int32_t oldCount = std::bit_cast<int32_t>(as<VoBuf>(call.arg(0))->count);
+        as<VoBuf>(call.arg(0))->count = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(oldCount - 0x1u)));
+        call.ret(oldCount - 0x1u);
     }
 }
 

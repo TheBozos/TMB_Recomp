@@ -146,7 +146,7 @@ TMB_ROUTINE(0x1202c0, "InitAfter__11DebrisStuff", calls, none)
     const RegVar pieceWords{call, s3}; // s3, role 1
     const RegVar pieceWordAt{call, s0}; // s0
     uint32_t piecesAtSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
-    uint32_t word = pieceWordAt; // what s0 holds (a resume re-enters here)
+    uint32_t pieceSlot = pieceWordAt; // what s0 holds (a resume re-enters here)
     uint32_t kRecordSizeSaved = call.reg(s4); // what s4 holds (a resume re-enters here)
     R5900Context *ctx = call.ctx;
     switch (call.from)
@@ -179,21 +179,21 @@ record:
     call.leave(s2, call.reg(v1) + 1);
     pieceCount = 0x3f;
     pieceWordAt = call.reg(v0) + piecesAtSaved;
-    word = pieceWordAt;
+    pieceSlot = pieceWordAt;
 piece:
     pieceCount = pieceCount - 1;
     if (call.callGuest(8, kCsCreate, kCreated))
         return;
 created:
     // type: s0 Debris 0x920
-    element<&Debris::pieces>(word) = newCs;
+    element<&Debris::pieces>(pieceSlot) = newCs;
     if (call.callGuest(8, kHierCsAddToCsList, kAdded, {argIn64(a0, newCs.full())}))
         return;
 added:
     {
         const bool more = static_cast<int64_t>(pieceCount.full()) >= 0;
-        pieceWordAt = word + 4;
-        word = pieceWordAt;
+        pieceWordAt = pieceSlot + 4;
+        pieceSlot = pieceWordAt;
         if (more)
         {
             if (call.checkpoint(32, kPiece))
@@ -402,7 +402,7 @@ TMB_WAITS(0x1203f0);
 TMB_ROUTINE(0x120e20, "Update__6Debris", calls, none)
 {
     uint32_t velocities8;
-    uint32_t sum7;
+    uint32_t raisedTestZ;
     uint32_t c0_4;
     uint32_t positionZ5;
     uint32_t pitch2;
@@ -606,35 +606,35 @@ move:
     {
         const uint32_t positionX = as<HierCsPool>(pieceCs)->positionX;
         const uint32_t positionY = as<HierCsPool>(pieceCs)->positionY;
-        const uint32_t sum = bozo::fadd(ctx, positionX, velocities8);
+        const uint32_t movedX = bozo::fadd(ctx, positionX, velocities8);
         const uint32_t positionZ = as<HierCsPool>(pieceCs)->positionZ;
-        as<HierCsPool>(pieceCs)->positionX = sum;
+        as<HierCsPool>(pieceCs)->positionX = movedX;
         const uint32_t velocities = as<Debris>(self)->velocities[1];
-        const uint32_t sum2 = bozo::fadd(ctx, positionY, velocities);
-        as<HierCsPool>(pieceCs)->positionY = sum2;
+        const uint32_t movedY = bozo::fadd(ctx, positionY, velocities);
+        as<HierCsPool>(pieceCs)->positionY = movedY;
         const uint32_t velocities2 = as<Debris>(self)->velocities[2];
-        const uint32_t sum3 = bozo::fadd(ctx, positionZ, velocities2);
-        as<HierCsPool>(pieceCs)->positionZ = sum3;
+        const uint32_t movedZ = bozo::fadd(ctx, positionZ, velocities2);
+        as<HierCsPool>(pieceCs)->positionZ = movedZ;
         const uint32_t roll = as<HierCsPool>(debris + 0xac)->roll;
         const uint32_t velocities3 = as<Debris>(self)->velocities[2];
         const uint32_t yaw = as<HierCsPool>(self + 0x4b8)->yaw;
-        const uint32_t difference = bozo::fsub(ctx, velocities3, roll);
-        as<Debris>(self)->velocities[2] = difference;
+        const uint32_t newVelocityZ = bozo::fsub(ctx, velocities3, roll);
+        as<Debris>(self)->velocities[2] = newVelocityZ;
         const uint32_t pitch = as<HierCsPool>(pieceCs)->pitch;
         const uint32_t roll2 = as<HierCsPool>(pieceCs)->roll;
-        const uint32_t sum4 = bozo::fadd(ctx, pitch, yaw);
+        const uint32_t newPitch = bozo::fadd(ctx, pitch, yaw);
         const uint32_t yaw2 = as<HierCsPool>(pieceCs)->yaw;
-        as<HierCsPool>(pieceCs)->pitch = sum4;
+        as<HierCsPool>(pieceCs)->pitch = newPitch;
         const uint32_t spins = as<Debris>(self)->spins[1];
-        const uint32_t sum5 = bozo::fadd(ctx, roll2, spins);
-        as<HierCsPool>(pieceCs)->roll = sum5;
+        const uint32_t newRoll = bozo::fadd(ctx, roll2, spins);
+        as<HierCsPool>(pieceCs)->roll = newRoll;
         const uint32_t spins2 = as<Debris>(self)->spins[2];
-        const uint32_t sum6 = bozo::fadd(ctx, yaw2, spins2);
-        as<HierCsPool>(pieceCs)->yaw = sum6;
+        const uint32_t newYaw = bozo::fadd(ctx, yaw2, spins2);
+        as<HierCsPool>(pieceCs)->yaw = newYaw;
         f[0] = spins2;
-        f[1] = sum4;
-        f[2] = sum5;
-        f[3] = sum6;
+        f[1] = newPitch;
+        f[2] = newRoll;
+        f[3] = newYaw;
         f[4] = yaw;
     }
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle1)) return;
@@ -696,10 +696,10 @@ floor:
          // type: v0 HierCsPool
         const uint32_t floorZ = as<Debris>(debris)->floorZ;
         const uint32_t positionZ2 = as<HierCsPool>(pieces15)->positionZ;
-        const uint32_t difference2 = bozo::fsub(ctx, positionZ2, floorZ);
+        const uint32_t heightAboveFloor = bozo::fsub(ctx, positionZ2, floorZ);
         f[0] = positionZ2;
         f[1] = floorZ;
-        f[3] = difference2;
+        f[3] = heightAboveFloor;
     }
     goto checkGround;
 noGround:
@@ -711,9 +711,9 @@ hatTest:
     call.leave(a2, 0);
     testPointZ = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0) + 0x10)->z);
     call.leave(a0, call.reg(v0) + 0x10);
-    sum7 = bozo::fadd(ctx, testPointZ, hatRaise);
-    f[0] = sum7;
-    as<FVector>(call.reg(v0) + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(sum7));
+    raisedTestZ = bozo::fadd(ctx, testPointZ, hatRaise);
+    f[0] = raisedTestZ;
+    as<FVector>(call.reg(v0) + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(raisedTestZ));
     if (call.callGuest(8, kHdHatTest, kAfterHdHatTest)) return;
 afterHdHatTest:
     pieces16 = element<&Debris::pieces>(pieceSlot);
@@ -722,12 +722,12 @@ afterHdHatTest:
          // type: v0 HierCsPool
         const uint32_t c5_2 = 0x40a66666u; // 5.2f
         const uint32_t positionZ3 = as<HierCsPool>(pieces16)->positionZ;
-        const uint32_t difference3 = bozo::fsub(ctx, hatHeight, c5_2);
-        const uint32_t difference4 = bozo::fsub(ctx, positionZ3, hatRaise);
-        as<HierCsPool>(pieces16)->positionZ = difference4;
-        f[1] = difference4;
+        const uint32_t loweredHatHeight = bozo::fsub(ctx, hatHeight, c5_2);
+        const uint32_t loweredZ = bozo::fsub(ctx, positionZ3, hatRaise);
+        as<HierCsPool>(pieces16)->positionZ = loweredZ;
+        f[1] = loweredZ;
         f[2] = c5_2;
-        f[3] = difference3;
+        f[3] = loweredHatHeight;
     }
 checkGround:
     zero = 0;
@@ -756,13 +756,13 @@ checkGround:
         {
             const uint32_t velocities4 = as<Debris>(self)->velocities[1];
             velocities5 = as<Debris>(self)->velocities[2];
-            const uint32_t product = bozo::fmul(ctx, velocityX, bounceDamp);
-            const uint32_t product2 = bozo::fmul(ctx, velocities4, bounceDamp);
+            const uint32_t dampedVelocityX = bozo::fmul(ctx, velocityX, bounceDamp);
+            const uint32_t dampedVelocityY = bozo::fmul(ctx, velocities4, bounceDamp);
             bozo::fcompare(ctx, bozo::ps2f::lt(velocities5, zero));
-            as<Debris>(self)->velocities[0] = product;
-            as<Debris>(self)->velocities[1] = product2;
-            f[0] = product;
-            f[1] = product2;
+            as<Debris>(self)->velocities[0] = dampedVelocityX;
+            as<Debris>(self)->velocities[1] = dampedVelocityY;
+            f[0] = dampedVelocityX;
+            f[1] = dampedVelocityY;
             f[2] = velocities5;
         }
         if (bozo::fcond(ctx))
@@ -774,14 +774,14 @@ checkGround:
             const uint32_t bounces2 = bounces + 1;
             const uint32_t pieces6 = element<&Debris::pieces>(pieceAt3);
             {
-                const uint32_t product3 = bozo::fmul(ctx, negFallSpeed, c0_4);
+                const uint32_t bounceVelocityZ = bozo::fmul(ctx, negFallSpeed, c0_4);
                 element<&Debris::bounces>(bouncesAt) = bounces2;
-                as<Debris>(self)->velocities[2] = product3;
+                as<Debris>(self)->velocities[2] = bounceVelocityZ;
                 const uint32_t positionZ4 = as<HierCsPool>(pieces6)->positionZ;
-                const uint32_t difference5 = bozo::fsub(ctx, positionZ4, f[3]);
-                as<HierCsPool>(pieces6)->positionZ = difference5;
-                f[0] = difference5;
-                f[1] = product3;
+                const uint32_t pushedDownZ = bozo::fsub(ctx, positionZ4, f[3]);
+                as<HierCsPool>(pieces6)->positionZ = pushedDownZ;
+                f[0] = pushedDownZ;
+                f[1] = bounceVelocityZ;
             }
             call.leave(v0, pieceAt3);
             call.leave(v1, bounces2);
@@ -790,26 +790,26 @@ checkGround:
         {
             const uint32_t spins3 = as<Debris>(self)->spins[0];
             const uint32_t spins4 = as<Debris>(self)->spins[1];
-            const uint32_t product4 = bozo::fmul(ctx, spins3, half);
+            const uint32_t halvedSpin0 = bozo::fmul(ctx, spins3, half);
             as<Debris>(self)->spins[2] = zero;
-            const uint32_t product5 = bozo::fmul(ctx, spins4, half);
-            as<Debris>(self)->spins[0] = product4;
-            as<Debris>(self)->spins[1] = product5;
-            f[0] = product4;
-            f[1] = product5;
+            const uint32_t halvedSpin1 = bozo::fmul(ctx, spins4, half);
+            as<Debris>(self)->spins[0] = halvedSpin0;
+            as<Debris>(self)->spins[1] = halvedSpin1;
+            f[0] = halvedSpin0;
+            f[1] = halvedSpin1;
         }
         goto afterMathfRotMatrixRPH2;
     }
     {
         const uint32_t velocities6 = as<Debris>(self)->velocities[1];
         const uint32_t velocities7 = as<Debris>(self)->velocities[2];
-        const uint32_t product6 = bozo::fmul(ctx, f[0], half);
-        const uint32_t product7 = bozo::fmul(ctx, velocities6, half);
+        const uint32_t halvedVelocityX = bozo::fmul(ctx, f[0], half);
+        const uint32_t halvedVelocityY = bozo::fmul(ctx, velocities6, half);
         bozo::fcompare(ctx, bozo::ps2f::lt(velocities7, zero));
-        as<Debris>(self)->velocities[0] = product6;
-        as<Debris>(self)->velocities[1] = product7;
-        f[0] = product6;
-        f[1] = product7;
+        as<Debris>(self)->velocities[0] = halvedVelocityX;
+        as<Debris>(self)->velocities[1] = halvedVelocityY;
+        f[0] = halvedVelocityX;
+        f[1] = halvedVelocityY;
         f[2] = velocities7;
     }
     if (bozo::fcond(ctx))
@@ -1015,17 +1015,17 @@ TMB_ROUTINE(0x120480, "BlowDebris__11DebrisStuffP9_hierheadP8_fvectorT2fT2ffif",
     uint32_t shellDestructibles3;
     uint32_t positionX;
     uint32_t c0_124;
-    uint32_t sum27;
+    uint32_t baseLiftZ;
     uint32_t vectorX3;
     uint32_t vectorY3;
     uint32_t vectorZ3;
     uint32_t vectorX4;
     uint32_t positionX2;
     uint32_t c0_125;
-    uint32_t sum28;
+    uint32_t baseLiftZ2;
     uint32_t anglesX;
     uint32_t c3_14159;
-    uint32_t product;
+    uint32_t randomTurnPi;
     uint32_t anglesZ;
     uint32_t positionX3;
     uint32_t positionY;
@@ -1376,8 +1376,8 @@ afterTimerGetFrameTime:
         call.leave(a1, hier);
         slotOffset.setFull(bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0xb20u));
         {
-            const uint32_t word2 = as<hiergroup>(hier)->word;
-            const uint32_t wordShifted2 = word2 >> 7;
+            const uint32_t groupWord = as<hiergroup>(hier)->word;
+            const uint32_t wordShifted2 = groupWord >> 7;
             const uint32_t debris = slotOffset + self;
             const uint64_t groundMode3 = wide(wordShifted2) & 0x7ffull;
             // type: debris Debris
@@ -1431,13 +1431,13 @@ nextNode:
     if (wide(firstChild) == 0)
         goto nodeDone;
     {
-        const uint32_t word3 = as<hierhead>(firstChildSaved)->word;
-        const uint32_t nodeType = word3 >> 18;
+        const uint32_t childWord = as<hierhead>(firstChildSaved)->word;
+        const uint32_t nodeType = childWord >> 18;
         const uint32_t typeOffset = nodeType - 0x1c20;
         typeInRange = wide(typeOffset) < 0xc8ull;
         call.leave(v0, 0x30000);
         call.leave(v1, typeInRange);
-        nodeWord = word3;
+        nodeWord = childWord;
         fxTypeId = typeOffset;
     }
     if (wide(typeInRange) == 0)
@@ -1468,9 +1468,9 @@ nextNode:
         const uint64_t roundedBits = call.reg64(v0) | wide(halved);
         {
             const uint32_t f12Value2 = static_cast<uint32_t>(roundedBits);
-            const uint32_t asFloat = bozo::ps2f::fromInt(f12Value2);
-            const uint32_t sum = bozo::fadd(ctx, asFloat, asFloat);
-            f[12] = sum;
+            const uint32_t modeScaleFloat = bozo::ps2f::fromInt(f12Value2);
+            const uint32_t doubledModeScale = bozo::fadd(ctx, modeScaleFloat, modeScaleFloat);
+            f[12] = doubledModeScale;
         }
         call.leave64(v0, roundedBits);
         call.leave(v1, halved);
@@ -1556,14 +1556,14 @@ afterTransform1:
         {
             const uint32_t vectorY = as<DebrisStuffBlowDebrisFrame>(call.sp())->vectorY;
             const uint32_t shellDestructibles = element<&GameData::shellDestructibles>(pos3 + 0x4);
-            const uint32_t sum2 = bozo::fadd(ctx, shellDestructibles, vectorY);
-            as<HierCsPool>(pieces4)->positionY = sum2;
+            const uint32_t shellPositionY = bozo::fadd(ctx, shellDestructibles, vectorY);
+            as<HierCsPool>(pieces4)->positionY = shellPositionY;
             const uint32_t shellDestructibles2 = element<&GameData::shellDestructibles>(pos3 + 0x8);
             const uint32_t vectorZ = as<DebrisStuffBlowDebrisFrame>(call.sp())->vectorZ;
-            const uint32_t sum3 = bozo::fadd(ctx, shellDestructibles2, vectorZ);
-            as<HierCsPool>(pieces4)->positionZ = sum3;
+            const uint32_t shellPositionZ = bozo::fadd(ctx, shellDestructibles2, vectorZ);
+            as<HierCsPool>(pieces4)->positionZ = shellPositionZ;
             f[0] = vectorZ;
-            f[1] = sum3;
+            f[1] = shellPositionZ;
         }
         call.leave(v0, pieces4);
         call.leave(v1, pos3);
@@ -1581,11 +1581,11 @@ afterMathfRandf1:
         const uint32_t c0_1 = 0x3dcccccdu; // 0.1f
         const uint32_t f12Value3 = f[21];
         const uint32_t f13Value = f[20];
-        const uint32_t sum4 = bozo::fadd(ctx, lift, c0_1);
-        const uint32_t sum5 = bozo::fadd(ctx, sum4, upSpeed);
-        const uint32_t sum6 = bozo::fadd(ctx, sum5, randomLift);
-        as<DebrisStuffBlowDebrisFrame>(call.sp())->vectorY = sum6;
-        f[1] = sum6;
+        const uint32_t baseLiftY = bozo::fadd(ctx, lift, c0_1);
+        const uint32_t upLiftY = bozo::fadd(ctx, baseLiftY, upSpeed);
+        const uint32_t launchY = bozo::fadd(ctx, upLiftY, randomLift);
+        as<DebrisStuffBlowDebrisFrame>(call.sp())->vectorY = launchY;
+        f[1] = launchY;
         f[12] = f12Value3;
         f[13] = f13Value;
     }
@@ -1596,14 +1596,14 @@ afterMathfRandf2:
         const uint32_t recordAt = self + call.reg(s1);
         const uint32_t velocityOffset = pieceVecOffset + 0x120;
         const uint64_t matrix2 = call.reg64(s6);
-        sum27 = bozo::fadd(ctx, lift, c0_124);
+        baseLiftZ = bozo::fadd(ctx, lift, c0_124);
         const uint32_t out = recordAt + velocityOffset;
         const uint64_t vector = vectorAt.full();
         {
-            const uint32_t sum7 = bozo::fadd(ctx, sum27, upSpeed);
-            const uint32_t sum8 = bozo::fadd(ctx, sum7, randomLift);
-            as<DebrisStuffBlowDebrisFrame>(call.sp())->vectorZ = sum8;
-            f[1] = sum8;
+            const uint32_t upLiftZ = bozo::fadd(ctx, baseLiftZ, upSpeed);
+            const uint32_t launchZ = bozo::fadd(ctx, upLiftZ, randomLift);
+            as<DebrisStuffBlowDebrisFrame>(call.sp())->vectorZ = launchZ;
+            f[1] = launchZ;
         }
         call.leave64(a0, matrix2);
         call.leave64(a1, vector);
@@ -1692,14 +1692,14 @@ checkOpcode4:
                 const uint32_t vectorY2 = as<DebrisStuffBlowDebrisFrame>(call.sp())->vectorY;
                  // type: fVector FVector
                 const uint32_t f0Value3 = std::bit_cast<uint32_t>(as<FVector>(fVector)->y);
-                const uint32_t sum9 = bozo::fadd(ctx, f0Value3, vectorY2);
-                as<HierCsPool>(pieces8)->positionY = sum9;
+                const uint32_t piecePositionY = bozo::fadd(ctx, f0Value3, vectorY2);
+                as<HierCsPool>(pieces8)->positionY = piecePositionY;
                 const uint32_t f1Value = std::bit_cast<uint32_t>(as<FVector>(fVector)->z);
                 const uint32_t vectorZ2 = as<DebrisStuffBlowDebrisFrame>(call.sp())->vectorZ;
-                const uint32_t sum10 = bozo::fadd(ctx, f1Value, vectorZ2);
-                as<HierCsPool>(pieces8)->positionZ = sum10;
+                const uint32_t piecePositionZ = bozo::fadd(ctx, f1Value, vectorZ2);
+                as<HierCsPool>(pieces8)->positionZ = piecePositionZ;
                 f[0] = vectorZ2;
-                f[1] = sum10;
+                f[1] = piecePositionZ;
             }
             call.leave(v0, pieces8);
             call.leave(v1, fVector);
@@ -1720,11 +1720,11 @@ checkOpcode4:
             const uint32_t c0_12 = 0x3dcccccdu; // 0.1f
             const uint32_t f12Value4 = f[20];
             const uint32_t f13Value2 = f[21];
-            const uint32_t sum11 = bozo::fadd(ctx, lift, c0_12);
-            const uint32_t sum12 = bozo::fadd(ctx, sum11, upSpeed);
-            const uint32_t sum13 = bozo::fadd(ctx, sum12, randomLift);
-            as<DebrisStuffBlowDebrisFrame>(call.sp())->vectorY = sum13;
-            f[1] = sum13;
+            const uint32_t baseLiftY2 = bozo::fadd(ctx, lift, c0_12);
+            const uint32_t upLiftY2 = bozo::fadd(ctx, baseLiftY2, upSpeed);
+            const uint32_t launchY2 = bozo::fadd(ctx, upLiftY2, randomLift);
+            as<DebrisStuffBlowDebrisFrame>(call.sp())->vectorY = launchY2;
+            f[1] = launchY2;
             f[12] = f12Value4;
             f[13] = f13Value2;
         }
@@ -1735,14 +1735,14 @@ checkOpcode4:
             const uint32_t recordAt2 = self + call.reg(s2);
             const uint32_t velocityOffset2 = pieceVecOffset + 0x120;
             const uint64_t matrix3 = call.reg64(s6);
-            sum28 = bozo::fadd(ctx, lift, c0_125);
+            baseLiftZ2 = bozo::fadd(ctx, lift, c0_125);
             const uint32_t out2 = recordAt2 + velocityOffset2;
             const uint64_t vector2 = vectorAt.full();
             {
-                const uint32_t sum14 = bozo::fadd(ctx, sum28, upSpeed);
-                const uint32_t sum15 = bozo::fadd(ctx, sum14, randomLift);
-                as<DebrisStuffBlowDebrisFrame>(call.sp())->vectorZ = sum15;
-                f[1] = sum15;
+                const uint32_t upLiftZ2 = bozo::fadd(ctx, baseLiftZ2, upSpeed);
+                const uint32_t launchZ2 = bozo::fadd(ctx, upLiftZ2, randomLift);
+                as<DebrisStuffBlowDebrisFrame>(call.sp())->vectorZ = launchZ2;
+                f[1] = launchZ2;
             }
             call.leave64(a0, matrix3);
             call.leave64(a1, vector2);
@@ -1804,9 +1804,9 @@ afterMathfRandf5:
         f[1] = c3_14159;
         const uint32_t angles6 = call.sp() + offsetof(DebrisStuffBlowDebrisFrame, turnMatrix);
         f[2] = 0x43340000u;
-        product = bozo::fmul(ctx, randomTurn, c3_14159);
+        randomTurnPi = bozo::fmul(ctx, randomTurn, c3_14159);
         const uint64_t angles7 = call.reg64(sp);
-        anglesZ = bozo::fdiv(ctx, product, 0x43340000u);
+        anglesZ = bozo::fdiv(ctx, randomTurnPi, 0x43340000u);
         f[0] = anglesZ;
         as<DebrisStuffBlowDebrisFrame>(call.sp())->anglesZ = anglesZ;
         call.leave(at, 0x43340000);
@@ -1844,11 +1844,11 @@ afterMathfRandf6:
         {
              // type: debris3 Debris
             groundMode2 = as<Debris>(debris3)->groundMode;
-            const uint32_t sum16 = bozo::fadd(ctx, lift, c0_13);
-            const uint32_t sum17 = bozo::fadd(ctx, sum16, upSpeed);
-            const uint32_t sum18 = bozo::fadd(ctx, sum17, randomLift);
-            as<DebrisStuffBlowDebrisFrame>(call.sp())->vectorY = sum18;
-            f[1] = sum18;
+            const uint32_t baseLiftY3 = bozo::fadd(ctx, lift, c0_13);
+            const uint32_t upLiftY3 = bozo::fadd(ctx, baseLiftY3, upSpeed);
+            const uint32_t launchY3 = bozo::fadd(ctx, upLiftY3, randomLift);
+            as<DebrisStuffBlowDebrisFrame>(call.sp())->vectorY = launchY3;
+            f[1] = launchY3;
         }
         call.leave(v0, 2);
         call.leave(v1, groundMode2);
@@ -1866,9 +1866,9 @@ afterMathfRandf6:
         afterMathfRandf7:
             {
                 const uint32_t c0_122 = 0x3df5c28fu; // 0.12f
-                const uint32_t sum19 = bozo::fadd(ctx, lift, c0_122);
-                const uint32_t sum20 = bozo::fadd(ctx, sum19, upSpeed);
-                f[1] = sum20;
+                const uint32_t sideBaseLift = bozo::fadd(ctx, lift, c0_122);
+                const uint32_t sideUpLift = bozo::fadd(ctx, sideBaseLift, upSpeed);
+                f[1] = sideUpLift;
             }
             goto sidePush;
         }
@@ -1877,10 +1877,10 @@ afterMathfRandf6:
     afterMathfRandf8:
         {
             const uint32_t c0_123 = 0x3df5c28fu; // 0.12f
-            const uint32_t sum21 = bozo::fadd(ctx, lift, c0_123);
-            const uint32_t sum22 = bozo::fadd(ctx, sum21, upSpeed);
-            const uint32_t sum23 = bozo::fadd(ctx, sum22, sideRoll);
-            const uint32_t f1Value6 = sum23 ^ 0x80000000;
+            const uint32_t sideBaseLift2 = bozo::fadd(ctx, lift, c0_123);
+            const uint32_t sideUpLift2 = bozo::fadd(ctx, sideBaseLift2, upSpeed);
+            const uint32_t rolledSideLift = bozo::fadd(ctx, sideUpLift2, sideRoll);
+            const uint32_t f1Value6 = rolledSideLift ^ 0x80000000;
             f[1] = f1Value6;
         }
         goto storeSide;
@@ -1984,11 +1984,11 @@ createFx:
             {
                 as<Fx>(fxPtr)->life = fxLife;
                 const uint32_t f1Value7 = fxLifeMinus1;
-                const uint32_t asFloat2 = bozo::ps2f::fromInt(f1Value7);
-                const uint32_t quotient = bozo::fdiv(ctx, 0x3f800000u, asFloat2);
-                as<Fx>(fxPtr)->fadeStep = quotient;
-                f[0] = quotient;
-                f[1] = asFloat2;
+                const uint32_t fadeFramesFloat = bozo::ps2f::fromInt(f1Value7);
+                const uint32_t invFadeFrames = bozo::fdiv(ctx, 0x3f800000u, fadeFramesFloat);
+                as<Fx>(fxPtr)->fadeStep = invFadeFrames;
+                f[0] = invFadeFrames;
+                f[1] = fadeFramesFloat;
             }
         }
         {
@@ -1998,9 +1998,9 @@ createFx:
             {
                  // type: debris4 Debris
                 const uint32_t velocities = as<Debris>(debris4)->velocities[2];
-                const uint32_t sum24 = bozo::fadd(ctx, velocities, 0x3f000000u);
-                as<Debris>(debris4)->velocities[2] = sum24;
-                f[0] = sum24;
+                const uint32_t raisedVelocityZ = bozo::fadd(ctx, velocities, 0x3f000000u);
+                as<Debris>(debris4)->velocities[2] = raisedVelocityZ;
+                f[0] = raisedVelocityZ;
             }
             call.leave(at, 0x3f000000);
             call.leave(v0, debris4);
@@ -2046,12 +2046,12 @@ createFx:
                  // type: debris6 Debris
                 const uint32_t velocities2 = as<Debris>(debris6)->velocities[0];
                 const uint32_t velocities3 = as<Debris>(debris6)->velocities[1];
-                const uint32_t sum25 = bozo::fadd(ctx, velocities2, turnedPushX2);
-                const uint32_t sum26 = bozo::fadd(ctx, velocities3, turnedPushY);
-                as<Debris>(debris6)->velocities[0] = sum25;
-                as<Debris>(debris6)->velocities[1] = sum26;
-                f[0] = sum25;
-                f[1] = sum26;
+                const uint32_t pushedVelocityX = bozo::fadd(ctx, velocities2, turnedPushX2);
+                const uint32_t pushedVelocityY = bozo::fadd(ctx, velocities3, turnedPushY);
+                as<Debris>(debris6)->velocities[0] = pushedVelocityX;
+                as<Debris>(debris6)->velocities[1] = pushedVelocityY;
+                f[0] = pushedVelocityX;
+                f[1] = pushedVelocityY;
             }
             call.leave(v0, debris6);
         }

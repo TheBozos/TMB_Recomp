@@ -373,9 +373,9 @@ afterHierGetBigBufAddr:
             sdata->zipFileBuf = hierObjPkt;
             const uint32_t compressedMidBytes = compressedByte2Shifted + compressedByte1Shifted;
             const uint32_t compressedOuterBytes = zipCompressedSize0 + compressedByte3Shifted;
-            const uint32_t value2 = compressedOuterBytes + compressedMidBytes;
+            const uint32_t compressedSize = compressedOuterBytes + compressedMidBytes;
             const uint32_t zipFileBuf = headerPlusName + 0x1e;
-            as<IntCell>(intCell)->value = value2;
+            as<IntCell>(intCell)->value = compressedSize;
             const uint32_t zipSize1 = as<HierObjPkt>(hierObjPkt - 0x16)->zipSize1;
             const uint32_t zipSize3 = as<HierObjPkt>(hierObjPkt - 0x16)->zipSize3;
             const uint32_t zipSize2 = as<HierObjPkt>(hierObjPkt - 0x16)->zipSize2;
@@ -1171,9 +1171,9 @@ TMB_ROUTINE(0x1ff768, "zipBuildHuffmanTable__FPCUiUiUiPCUsT3PP4huftPi", calls, n
 {
     uint64_t codeLengthsArg;
     uint32_t levelBits4;
-    uint64_t value4;
+    uint64_t maxCodeLen;
     uint32_t bitsBelowMax;
-    uint32_t value2;
+    uint32_t firstTable;
     uint32_t countForLength;
     uint32_t subEntries;
     uint32_t minusOne;
@@ -1536,9 +1536,9 @@ loop1ff8d0:
     }
 resume1ff8e4:
     {
-        value4 = call.reg64(s5);
-        maxBelowBits = value4 < call.reg64(a3);
-        maxLength.setFull(value4);
+        maxCodeLen = call.reg64(s5);
+        maxBelowBits = maxCodeLen < call.reg64(a3);
+        maxLength.setFull(maxCodeLen);
     }
     {
         const bool c = wide(maxBelowBits) == 0;
@@ -1546,7 +1546,7 @@ resume1ff8e4:
         // type: v0 IntCell
         if (!c)
         {
-            as<IntCell>(bitsOutPtr)->value = static_cast<uint32_t>(value4);
+            as<IntCell>(bitsOutPtr)->value = static_cast<uint32_t>(maxCodeLen);
         }
     }
 resume1ff8f8:
@@ -1949,18 +1949,18 @@ resume1ffc54:
     {
         const uint32_t ptrCell2 = as<ZipBuildHuffmanTableFrame>(call.sp())->tableOut;
         // type: ptrCell2 PtrCell
-        value2 = call.reg(t0) + 8;
+        firstTable = call.reg(t0) + 8;
         const uint32_t tableStackAt = call.sp() + offsetof(ZipBuildHuffmanTableFrame, tableStack0);
-        as<PtrCell>(ptrCell2)->value = value2;
+        as<PtrCell>(ptrCell2)->value = firstTable;
         as<huft>(call.reg(t0))->v = 0;
         const uint32_t tableSlotAt = tableStackAt + call.reg(s1);
         const uint32_t tableOut = call.reg(t0) + 4;
         as<ZipBuildHuffmanTableFrame>(call.sp())->tableOut = tableOut;
-        call.write<uint32_t>(tableSlotAt, value2);
-        call.leave(v0, value2);
+        call.write<uint32_t>(tableSlotAt, firstTable);
+        call.leave(v0, firstTable);
         call.leave(v1, tableSlotAt);
         call.leave(a2, tableStackAt);
-        call.leave(t0, value2);
+        call.leave(t0, firstTable);
     }
     if (tableLevel.full() != 0)
     {
@@ -1977,7 +1977,7 @@ resume1ffc54:
             const uint32_t prevTableSlotAt = call.reg(a2) + prevLevelOffset;
             as<ZipBuildHuffmanTableFrame>(call.sp())->entryBits = entryBits;
             const uint64_t codeMasked = call.reg64(s5) & wide(levelMask);
-            as<ZipBuildHuffmanTableFrame>(call.sp())->entryLink = value2;
+            as<ZipBuildHuffmanTableFrame>(call.sp())->entryLink = firstTable;
             const uint32_t prevLevelBits = call.read<uint32_t>(levelBitsCursor - 0x4);
             const uint32_t prevTable = call.read<uint32_t>(prevTableSlotAt);
             const uint32_t prevBitsBase = bitsBeforeTable - prevLevelBits;
@@ -2225,9 +2225,9 @@ resume1ffea0:
         const uint32_t levelBits5 = as<ZipBuildHuffmanTableFrame>(call.sp())->levelBits;
         const uint32_t intCell5 = as<ZipBuildHuffmanTableFrame>(call.sp())->bitsOut;
         // type: intCell5 IntCell
-        const uint32_t value3 = call.read<uint32_t>(levelBits5);
-        as<IntCell>(intCell5)->value = value3;
-        call.leave(v0, value3);
+        const uint32_t lookupBits = call.read<uint32_t>(levelBits5);
+        as<IntCell>(intCell5)->value = lookupBits;
+        call.leave(v0, lookupBits);
         call.leave(v1, 0);
         call.leave(a0, intCell5);
     }
@@ -3723,9 +3723,9 @@ takeLastBit:
         const uint32_t bitCount2 = bitCount - 0x1;
         const uint64_t bitBucket2 = bitBuffer.full() >> 1;
         needTypeBits = wide(bitCount2) < 0x2ull;
-        const uint64_t value2 = bucketSigned & wide(mask_bits2);
-        as<IntCell>(intCell)->value = static_cast<uint32_t>(value2);
-        call.leave64(v0, value2);
+        const uint64_t lastBlockBit = bucketSigned & wide(mask_bits2);
+        as<IntCell>(intCell)->value = static_cast<uint32_t>(lastBlockBit);
+        call.leave64(v0, lastBlockBit);
         call.leave(v1, needTypeBits);
         call.leave(a0, mask_bits2);
         bufferedBits = bitCount2;
@@ -3819,7 +3819,7 @@ TMB_WAITS(0x2008f0);
 // Returns the uncompressed size.
 TMB_ROUTINE(0x200a20, "zipInflateAll__FPcPv", calls, none)
 {
-    uint32_t asFloat2;
+    uint32_t blockTotalF;
     uint64_t lo;
     uint32_t lastBlock2;
     enum
@@ -3966,15 +3966,15 @@ nextBlock:
             goto blockFailed;
         }
         blocksDone = blocksInflated;
-        asFloat2 = bozo::ps2f::fromInt(blocksDone);
-        blocksDone = asFloat2;
+        blockTotalF = bozo::ps2f::fromInt(blocksDone);
+        blocksDone = blockTotalF;
         blockCount = blockCount + 1;
         {
             const uint32_t f12Value = blockCount;
-            const uint32_t asFloat = bozo::ps2f::fromInt(f12Value);
+            const uint32_t blockCountF = bozo::ps2f::fromInt(f12Value);
             sdata->howManyBlocks = blockCount;
-            const uint32_t quotient = bozo::fdiv(ctx, asFloat, asFloat2);
-            f[12] = quotient;
+            const uint32_t progress = bozo::fdiv(ctx, blockCountF, blockTotalF);
+            f[12] = progress;
         }
         if (call.callGuest(8, kInformProgressBar, kAfterInformProgressBar)) return;
     afterInformProgressBar:

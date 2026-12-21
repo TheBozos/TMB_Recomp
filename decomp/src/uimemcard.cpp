@@ -3834,8 +3834,8 @@ inputHandled:
         }
     reset2:
         {
-            const uint32_t result = element<&ShellInfo::memCardUi>(self).result;
-            const uint32_t resultPositive = 0 < wide(result);
+            const uint32_t cardResult = element<&ShellInfo::memCardUi>(self).result;
+            const uint32_t resultPositive = 0 < wide(cardResult);
             call.leave(v0, resultPositive);
         }
     }
@@ -3853,23 +3853,23 @@ TMB_WAITS(0x19e490);
 // 0x16), size * 1.35f * 16 at 0xd8. s0 0.5, s1 this, s2 n, s3 the size, s4 lines, s5 small, s6 title, f20 1.35f.
 TMB_ROUTINE(0x19f118, "textSize__9UiMemCardbbb", calls, none)
 {
-    uint32_t asFloat;
-    uint32_t sum;
-    uint32_t product;
-    uint32_t asInt;
-    uint32_t asFloat2;
-    uint32_t product2;
-    uint32_t product3;
-    uint32_t asInt2;
-    uint32_t asFloat3;
+    uint32_t smallSizeFloat;
+    uint32_t smallSizeDoubled;
+    uint32_t smallWidthSub;
+    uint32_t smallWidthInt;
+    uint32_t titleLinesSizeFloat;
+    uint32_t titleLinesSize;
+    uint32_t titleLinesWidthSub;
+    uint32_t titleLinesWidthInt;
+    uint32_t titleSizeFloat;
     uint32_t c1_6;
-    uint32_t product4;
-    uint32_t product5;
-    uint32_t asInt3;
-    uint32_t asFloat4;
-    uint32_t product6;
-    uint32_t product7;
-    uint32_t asInt4;
+    uint32_t titleSize;
+    uint32_t titleWidthSub;
+    uint32_t titleWidthInt;
+    uint32_t plainSizeFloat;
+    uint32_t plainSize;
+    uint32_t plainWidthSub;
+    uint32_t plainWidthInt;
     uint32_t lineHeight2;
     uint64_t lo;
     enum
@@ -4034,21 +4034,21 @@ size:
     smallColour:
         {
             f[0] = charSize;
-            asFloat = bozo::ps2f::fromInt(f[0]);
+            smallSizeFloat = bozo::ps2f::fromInt(f[0]);
             const uint64_t savedRa = as<UiMemCardTextSizeFrame>(call.sp())->savedRa;
             const uint64_t savedS6 = as<UiMemCardTextSizeFrame>(call.sp())->savedS6;
-            sum = bozo::fadd(ctx, asFloat, asFloat);
+            smallSizeDoubled = bozo::fadd(ctx, smallSizeFloat, smallSizeFloat);
             const uint64_t savedS5 = as<UiMemCardTextSizeFrame>(call.sp())->savedS5;
             const uint64_t savedS4 = as<UiMemCardTextSizeFrame>(call.sp())->savedS4;
             const uint64_t savedS3 = as<UiMemCardTextSizeFrame>(call.sp())->savedS3;
-            product = bozo::fmul(ctx, sum, 0x41800000u);
-            f[0] = product;
+            smallWidthSub = bozo::fmul(ctx, smallSizeDoubled, 0x41800000u);
+            f[0] = smallWidthSub;
             const uint64_t savedS2 = as<UiMemCardTextSizeFrame>(call.sp())->savedS2;
             const uint64_t savedS1 = as<UiMemCardTextSizeFrame>(call.sp())->savedS1;
             const uint64_t savedS0 = as<UiMemCardTextSizeFrame>(call.sp())->savedS0;
-            asInt = bozo::ps2f::toInt(product);
-            scaledWidth = asInt;
-            const uint32_t smallCharWidth = asInt;
+            smallWidthInt = bozo::ps2f::toInt(smallWidthSub);
+            scaledWidth = smallWidthInt;
+            const uint32_t smallCharWidth = smallWidthInt;
             f[20] = as<UiMemCardTextSizeFrame>(call.sp())->savedF20;
             call.leave(at, 0x41800000);
             call.leave(a0, 0);
@@ -4082,21 +4082,21 @@ size:
         titleLinesColour:
             {
                 f[0] = charSize;
-                asFloat2 = bozo::ps2f::fromInt(f[0]);
+                titleLinesSizeFloat = bozo::ps2f::fromInt(f[0]);
                 const uint64_t savedRa2 = as<UiMemCardTextSizeFrame>(call.sp())->savedRa;
                 const uint64_t savedS62 = as<UiMemCardTextSizeFrame>(call.sp())->savedS6;
-                product2 = bozo::fmul(ctx, asFloat2, titleScale);
+                titleLinesSize = bozo::fmul(ctx, titleLinesSizeFloat, titleScale);
                 const uint64_t savedS52 = as<UiMemCardTextSizeFrame>(call.sp())->savedS5;
                 const uint64_t savedS42 = as<UiMemCardTextSizeFrame>(call.sp())->savedS4;
                 const uint64_t savedS32 = as<UiMemCardTextSizeFrame>(call.sp())->savedS3;
-                product3 = bozo::fmul(ctx, product2, 0x41800000u);
-                f[0] = product3;
+                titleLinesWidthSub = bozo::fmul(ctx, titleLinesSize, 0x41800000u);
+                f[0] = titleLinesWidthSub;
                 const uint64_t savedS22 = as<UiMemCardTextSizeFrame>(call.sp())->savedS2;
                 const uint64_t savedS12 = as<UiMemCardTextSizeFrame>(call.sp())->savedS1;
                 const uint64_t savedS02 = as<UiMemCardTextSizeFrame>(call.sp())->savedS0;
-                asInt2 = bozo::ps2f::toInt(product3);
-                scaledWidth = asInt2;
-                const uint32_t titleLinesCharWidth = asInt2;
+                titleLinesWidthInt = bozo::ps2f::toInt(titleLinesWidthSub);
+                scaledWidth = titleLinesWidthInt;
+                const uint32_t titleLinesCharWidth = titleLinesWidthInt;
                 f[20] = as<UiMemCardTextSizeFrame>(call.sp())->savedF20;
                 call.leave(at, 0x41800000);
                 call.leave(a0, 0);
@@ -4124,22 +4124,22 @@ size:
     titleColour:
         {
             f[0] = charSize;
-            asFloat3 = bozo::ps2f::fromInt(f[0]);
+            titleSizeFloat = bozo::ps2f::fromInt(f[0]);
             c1_6 = 0x3fcccccdu; // 1.6f
             f[2] = 0x41800000u;
             const uint64_t savedRa3 = as<UiMemCardTextSizeFrame>(call.sp())->savedRa;
-            product4 = bozo::fmul(ctx, asFloat3, c1_6);
+            titleSize = bozo::fmul(ctx, titleSizeFloat, c1_6);
             const uint64_t savedS63 = as<UiMemCardTextSizeFrame>(call.sp())->savedS6;
             const uint64_t savedS53 = as<UiMemCardTextSizeFrame>(call.sp())->savedS5;
             const uint64_t savedS43 = as<UiMemCardTextSizeFrame>(call.sp())->savedS4;
-            product5 = bozo::fmul(ctx, product4, 0x41800000u);
-            f[0] = product5;
+            titleWidthSub = bozo::fmul(ctx, titleSize, 0x41800000u);
+            f[0] = titleWidthSub;
             const uint64_t savedS33 = as<UiMemCardTextSizeFrame>(call.sp())->savedS3;
             const uint64_t savedS23 = as<UiMemCardTextSizeFrame>(call.sp())->savedS2;
             const uint64_t savedS13 = as<UiMemCardTextSizeFrame>(call.sp())->savedS1;
-            asInt3 = bozo::ps2f::toInt(product5);
-            scaledWidth = asInt3;
-            const uint32_t titleCharWidth = asInt3;
+            titleWidthInt = bozo::ps2f::toInt(titleWidthSub);
+            scaledWidth = titleWidthInt;
+            const uint32_t titleCharWidth = titleWidthInt;
             const uint64_t savedS03 = as<UiMemCardTextSizeFrame>(call.sp())->savedS0;
             f[20] = as<UiMemCardTextSizeFrame>(call.sp())->savedF20;
             call.leave(at, 0x41800000);
@@ -4168,21 +4168,21 @@ size:
 plainColour:
     {
         f[0] = charSize;
-        asFloat4 = bozo::ps2f::fromInt(f[0]);
+        plainSizeFloat = bozo::ps2f::fromInt(f[0]);
         const uint64_t savedRa4 = as<UiMemCardTextSizeFrame>(call.sp())->savedRa;
         const uint64_t savedS64 = as<UiMemCardTextSizeFrame>(call.sp())->savedS6;
-        product6 = bozo::fmul(ctx, asFloat4, titleScale);
+        plainSize = bozo::fmul(ctx, plainSizeFloat, titleScale);
         const uint64_t savedS54 = as<UiMemCardTextSizeFrame>(call.sp())->savedS5;
         const uint64_t savedS44 = as<UiMemCardTextSizeFrame>(call.sp())->savedS4;
         const uint64_t savedS34 = as<UiMemCardTextSizeFrame>(call.sp())->savedS3;
-        product7 = bozo::fmul(ctx, product6, 0x41800000u);
-        f[0] = product7;
+        plainWidthSub = bozo::fmul(ctx, plainSize, 0x41800000u);
+        f[0] = plainWidthSub;
         const uint64_t savedS24 = as<UiMemCardTextSizeFrame>(call.sp())->savedS2;
         const uint64_t savedS14 = as<UiMemCardTextSizeFrame>(call.sp())->savedS1;
         const uint64_t savedS04 = as<UiMemCardTextSizeFrame>(call.sp())->savedS0;
-        asInt4 = bozo::ps2f::toInt(product7);
-        scaledWidth = asInt4;
-        const uint32_t plainCharWidth = asInt4;
+        plainWidthInt = bozo::ps2f::toInt(plainWidthSub);
+        scaledWidth = plainWidthInt;
+        const uint32_t plainCharWidth = plainWidthInt;
         f[20] = as<UiMemCardTextSizeFrame>(call.sp())->savedF20;
         call.leave(at, 0x41800000);
         call.leave(a0, 0);
@@ -4705,10 +4705,10 @@ listed:
             const uint32_t tmSpMemCardData = call.reg(a0) + spSaves;
             // type: tmSpMemCardData TmSpMemCardData
             gameLowPart = game + 0x1a8000u;
-            const uint32_t word0 = as<TmSpMemCardData>(tmSpMemCardData)->word0;
+            const uint32_t spCarWord = as<TmSpMemCardData>(tmSpMemCardData)->word0;
             gameHighPart = game + 0x1b0000u;
             const uint32_t spBytesBase = spSaves + 8;
-            const uint64_t carCode = wide(word0) & 0x7ffull;
+            const uint64_t carCode = wide(spCarWord) & 0x7ffull;
             ammoWordsOffset = 0x1b28f4ull;
             const uint32_t playerCar2 = static_cast<uint32_t>(carCode) << 5;
             element<&ShellInfo::playerCar>(shellPart + 0x1da4) = playerCar2;
@@ -4729,9 +4729,9 @@ listed:
         {
             const uint32_t tmSpMemCardData2 = call.reg(v1) + spSaves;
             // type: tmSpMemCardData2 TmSpMemCardData
-            const uint32_t word02 = as<TmSpMemCardData>(tmSpMemCardData2)->word0;
+            const uint32_t spLevelWord = as<TmSpMemCardData>(tmSpMemCardData2)->word0;
             fieldAt<&ShellInfo::numPlayers>(shellPart + 0x2360) = 1u;
-            const uint32_t levelBits = word02 >> 11;
+            const uint32_t levelBits = spLevelWord >> 11;
             fieldAt<&ShellInfo::gameMode>(shellPart + 0x235c) = 1u;
             selectionValue2 = as<UiMemCard>(self)->selectionValue;
             const uint64_t savedLevel = wide(levelBits) & 0x1full;
@@ -4880,9 +4880,9 @@ listed:
         coopGameHighPart = game8 + 0x1b0000u;
         const uint32_t tmCoopMemCardData = call.reg(v1) + coopSaves;
         // type: tmCoopMemCardData TmCoopMemCardData
-        const uint32_t word1 = as<TmCoopMemCardData>(tmCoopMemCardData)->word1;
+        const uint32_t coopCarWord = as<TmCoopMemCardData>(tmCoopMemCardData)->word1;
         gameLowOffset = 0x1a8000ull;
-        const uint64_t carCode1 = wide(word1) & 0x1full;
+        const uint64_t carCode1 = wide(coopCarWord) & 0x1full;
         const uint32_t playerCar3 = static_cast<uint32_t>(carCode1) << 5;
         element<&ShellInfo::playerCar>(coopShellPart + 0x1da4) = playerCar3;
         selectionValue8 = as<UiMemCard>(self)->selectionValue;
@@ -5001,8 +5001,8 @@ listed:
         // type: coopShellPart2 ShellInfo 0x18000
         const uint32_t tmCoopMemCardData8 = call.reg(v0) + coopSaves;
         // type: tmCoopMemCardData8 TmCoopMemCardData
-        const uint32_t word12 = as<TmCoopMemCardData>(tmCoopMemCardData8)->word1;
-        const uint32_t car2Bits = word12 >> 9;
+        const uint32_t coopCar2Word = as<TmCoopMemCardData>(tmCoopMemCardData8)->word1;
+        const uint32_t car2Bits = coopCar2Word >> 9;
         const uint64_t playerCar = wide(car2Bits) & 0x3e0ull;
         element<&ShellInfo::playerCar>(coopShellPart2 + 0x1da8) = static_cast<uint32_t>(playerCar);
         selectionValue15 = as<UiMemCard>(self)->selectionValue;
@@ -5117,11 +5117,11 @@ listed:
     {
         const uint32_t tmCoopMemCardData15 = call.reg(v0) + coopSaves;
         // type: tmCoopMemCardData15 TmCoopMemCardData
-        const uint32_t word03 = as<TmCoopMemCardData>(tmCoopMemCardData15)->word0;
-        const uint64_t coopLevel = wide(word03) & 0x1full;
+        const uint32_t coopLevelWord = as<TmCoopMemCardData>(tmCoopMemCardData15)->word0;
+        const uint64_t coopLevel = wide(coopLevelWord) & 0x1full;
         fieldAt<&ShellInfo::level>(coopShellPart3 + 0x2354) = static_cast<uint32_t>(coopLevel);
-        const uint32_t word04 = as<TmCoopMemCardData>(tmCoopMemCardData15)->word0;
-        const uint32_t difficultyBits = word04 >> 5;
+        const uint32_t coopDifficultyWord = as<TmCoopMemCardData>(tmCoopMemCardData15)->word0;
+        const uint32_t difficultyBits = coopDifficultyWord >> 5;
         const uint64_t coopDifficulty = wide(difficultyBits) & 0x3ull;
         fieldAt<&TheGame::difficulty>(coopGameLowPart + 0x6654) = static_cast<uint32_t>(coopDifficulty);
         call.leave64(v0, coopLevel);
@@ -5503,8 +5503,8 @@ row:
             const uint64_t out = levelNamesBuffer.full();
             const uint32_t tmCoopMemCardData = coopRowBytes + coopList;
             // type: tmCoopMemCardData TmCoopMemCardData
-            const uint32_t word0 = as<TmCoopMemCardData>(tmCoopMemCardData)->word0;
-            const uint64_t level = wide(word0) & 0x1full;
+            const uint32_t coopLevelWord = as<TmCoopMemCardData>(tmCoopMemCardData)->word0;
+            const uint64_t level = wide(coopLevelWord) & 0x1full;
             call.leave(v0, tmCoopMemCardData);
             if (call.callGuest(8, kGetLevelNames, kCoopNamed, {argIn64(a0, selfArg2), argIn64(a1, level), argIn64(a2, out)})) return;
         }
@@ -5524,8 +5524,8 @@ row:
         const uint64_t out2 = levelNamesBuffer.full();
         const uint32_t tmSpMemCardData = spRowBytes + spList;
         // type: tmSpMemCardData TmSpMemCardData
-        const uint32_t word02 = as<TmSpMemCardData>(tmSpMemCardData)->word0;
-        const uint32_t levelBits = word02 >> 11;
+        const uint32_t spLevelWord = as<TmSpMemCardData>(tmSpMemCardData)->word0;
+        const uint32_t levelBits = spLevelWord >> 11;
         const uint64_t level2 = wide(levelBits) & 0x1full;
         call.leave(v0, tmSpMemCardData);
         if (call.callGuest(8, kGetLevelNames, kSpNamed, {argIn64(a0, selfArg3), argIn64(a1, level2), argIn64(a2, out2)})) return;
@@ -5582,9 +5582,9 @@ entry:
         const uint64_t roundedHalf = lowBit | wide(halfRow);
         {
             const uint32_t f12Value2 = static_cast<uint32_t>(roundedHalf);
-            const uint32_t asFloat = bozo::ps2f::fromInt(f12Value2);
-            const uint32_t sum = bozo::fadd(ctx, asFloat, asFloat);
-            f[12] = sum;
+            const uint32_t halfRowFloat = bozo::ps2f::fromInt(f12Value2);
+            const uint32_t rowFloat = bozo::fadd(ctx, halfRowFloat, halfRowFloat);
+            f[12] = rowFloat;
         }
         call.leave64(v0, roundedHalf);
         call.leave(v1, halfRow);
@@ -5600,9 +5600,9 @@ spNumbered:
         const uint64_t levelNamesArg = levelNamesBuffer.full();
         const uint32_t tmSpMemCardData2 = spEntryOffset + spList;
         // type: tmSpMemCardData2 TmSpMemCardData
-        const uint32_t word03 = as<TmSpMemCardData>(tmSpMemCardData2)->word0;
+        const uint32_t spCarWord = as<TmSpMemCardData>(tmSpMemCardData2)->word0;
         const uint64_t buffer2 = call.reg64(sp);
-        const uint64_t carIndex = wide(word03) & 0x7ffull;
+        const uint64_t carIndex = wide(spCarWord) & 0x7ffull;
         const uint32_t carOffset = static_cast<uint32_t>(carIndex) << 2;
         const uint32_t carNameAt = carOffset + carNameTable;
         const uint32_t carNames = element<&GameData::carNames>(carNameAt);
@@ -5628,9 +5628,9 @@ coopEntry:
         const uint64_t roundedHalf2 = lowBit2 | wide(halfRow2);
         {
             const uint32_t f12Value4 = static_cast<uint32_t>(roundedHalf2);
-            const uint32_t asFloat2 = bozo::ps2f::fromInt(f12Value4);
-            const uint32_t sum2 = bozo::fadd(ctx, asFloat2, asFloat2);
-            f[12] = sum2;
+            const uint32_t halfRowFloat2 = bozo::ps2f::fromInt(f12Value4);
+            const uint32_t rowFloat2 = bozo::fadd(ctx, halfRowFloat2, halfRowFloat2);
+            f[12] = rowFloat2;
         }
         call.leave64(v0, roundedHalf2);
         call.leave(v1, halfRow2);
@@ -5646,10 +5646,10 @@ coopNumbered:
         const uint64_t levelNamesArg2 = levelNamesBuffer.full();
         const uint32_t tmCoopMemCardData2 = coopEntryOffset + coopList;
         // type: tmCoopMemCardData2 TmCoopMemCardData
-        const uint32_t word1 = as<TmCoopMemCardData>(tmCoopMemCardData2)->word1;
+        const uint32_t coopCarsWord = as<TmCoopMemCardData>(tmCoopMemCardData2)->word1;
         const uint64_t buffer3 = call.reg64(sp);
-        const uint32_t partnerBits = word1 >> 12;
-        const uint64_t carIndex2 = wide(word1) & 0x1full;
+        const uint32_t partnerBits = coopCarsWord >> 12;
+        const uint64_t carIndex2 = wide(coopCarsWord) & 0x1full;
         const uint64_t partnerOffset = wide(partnerBits) & 0x7cull;
         const uint32_t carOffset2 = static_cast<uint32_t>(carIndex2) << 2;
         const uint32_t partnerNameAt = static_cast<uint32_t>(partnerOffset) + carNameTable;

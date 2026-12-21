@@ -79,14 +79,14 @@ TMB_ROUTINE(0x152ec8, "init__14CorpseStrategyP10Pedestrian", leaf, v0)
 TMB_ROUTINE(0x10e0b8, "getDbId__10Pedestrian", leaf, v0)
 {
     const uint32_t pedestrian = call.arg(0);
-    const int32_t value = std::bit_cast<int32_t>(as<Pedestrian>(pedestrian)->cs);
+    const int32_t pedCs = std::bit_cast<int32_t>(as<Pedestrian>(pedestrian)->cs);
     // type: value HierCsPool
-    const int32_t value2 = std::bit_cast<int32_t>(as<HierCsPool>(value)->epNode);
-    const int32_t value3 = std::bit_cast<int32_t>(as<hierhead>(value2)->word);
-    call.ret((static_cast<uint32_t>(value3) >> 18));
+    const int32_t epNodeAddr = std::bit_cast<int32_t>(as<HierCsPool>(pedCs)->epNode);
+    const int32_t headWord = std::bit_cast<int32_t>(as<hierhead>(epNodeAddr)->word);
+    call.ret((static_cast<uint32_t>(headWord) >> 18));
 
     // The registers the original leaves.
-    call.leave(3, value2); // v1
+    call.leave(3, epNodeAddr); // v1
 }
 
 // static Pedestrian *PedPimp::allocPedType(int pedType)
@@ -95,29 +95,29 @@ TMB_ROUTINE(0x153568, "allocPedType__7PedPimpi", leaf, v0)
 {
     const uint32_t pedPimp = call.arg(0);
     const uint32_t arg0 = pedPimp;
-    const uint8_t value = element<&GameData::pedPimp_s_numFreePedsByType>((pedPimp + sym::PedPimp_s_numFreePedsByType.address));
-    if (static_cast<int32_t>(static_cast<uint32_t>(value)) == 0)
+    const uint8_t freeCount = element<&GameData::pedPimp_s_numFreePedsByType>((pedPimp + sym::PedPimp_s_numFreePedsByType.address));
+    if (static_cast<int32_t>(static_cast<uint32_t>(freeCount)) == 0)
     {
         call.ret(0u);
 
         // The registers the original leaves.
         call.leave(5, 0xau); // a1
-        call.leave(6, static_cast<uint32_t>(value)); // a2
+        call.leave(6, static_cast<uint32_t>(freeCount)); // a2
         call.leave(8, (call.arg(0) + sym::PedPimp_s_numFreePedsByType.address)); // t0
     }
     else
     {
-        const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, call.arg(0), 0xau));
-        element<&GameData::pedPimp_s_numFreePedsByType>((call.arg(0) + sym::PedPimp_s_numFreePedsByType.address)) = std::bit_cast<uint8_t>(static_cast<int8_t>(static_cast<int8_t>(static_cast<uint32_t>(value) - 0x1u)));
-        const uint8_t value2 = element<&GameData::pedPimp_s_freePedsByType>((((static_cast<uint32_t>(value) - 0x1u & 0xffu) + product) + sym::PedPimp_s_freePedsByType.address));
-        const uint32_t product2 = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, static_cast<uint32_t>(value2), 0x8cu));
-        call.ret((product2 + sym::PedPimp_s_ped.address));
+        const uint32_t typeSlotBase = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, call.arg(0), 0xau));
+        element<&GameData::pedPimp_s_numFreePedsByType>((call.arg(0) + sym::PedPimp_s_numFreePedsByType.address)) = std::bit_cast<uint8_t>(static_cast<int8_t>(static_cast<int8_t>(static_cast<uint32_t>(freeCount) - 0x1u)));
+        const uint8_t pedSlot = element<&GameData::pedPimp_s_freePedsByType>((((static_cast<uint32_t>(freeCount) - 0x1u & 0xffu) + typeSlotBase) + sym::PedPimp_s_freePedsByType.address));
+        const uint32_t pedOffset = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, static_cast<uint32_t>(pedSlot), 0x8cu));
+        call.ret((pedOffset + sym::PedPimp_s_ped.address));
 
         // The registers the original leaves.
-        call.leave(3, (((static_cast<uint32_t>(value) - 0x1u & 0xffu) + product) + sym::PedPimp_s_freePedsByType.address)); // v1
+        call.leave(3, (((static_cast<uint32_t>(freeCount) - 0x1u & 0xffu) + typeSlotBase) + sym::PedPimp_s_freePedsByType.address)); // v1
         call.leave(4, sym::PedPimp_s_ped.address); // a0
-        call.leave(5, product); // a1
-        call.leave(6, static_cast<uint32_t>(value) - 0x1u); // a2
+        call.leave(5, typeSlotBase); // a1
+        call.leave(6, static_cast<uint32_t>(freeCount) - 0x1u); // a2
         call.leave(7, 0x8cu); // a3
         call.leave(8, (arg0 + sym::PedPimp_s_numFreePedsByType.address)); // t0
     }
@@ -141,11 +141,11 @@ TMB_ROUTINE(0x153650, "getPedIndex__7PedPimpP10Pedestrian", leaf, v0)
 TMB_ROUTINE(0x153678, "getPedPointer__7PedPimpUc", leaf, v0)
 {
     const uint32_t pedPimp = call.arg(0);
-    const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, (pedPimp & 0xffu), 0x8cu));
-    call.ret((product + sym::PedPimp_s_ped.address));
+    const uint32_t pedOffset = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, (pedPimp & 0xffu), 0x8cu));
+    call.ret((pedOffset + sym::PedPimp_s_ped.address));
 
     // The registers the original leaves.
-    call.leave(4, product); // a0
+    call.leave(4, pedOffset); // a0
 }
 
 // freeAccessory__14CorpseStrategyPQ214CorpseStrategy9Accessory
@@ -153,9 +153,9 @@ TMB_ROUTINE(0x153808, "freeAccessory__14CorpseStrategyPQ214CorpseStrategy9Access
 {
     const uint32_t corpseStrategy = call.arg(0);
     const uint32_t arg0 = corpseStrategy;
-    const int32_t value = std::bit_cast<int32_t>(as<CorpseStrategy>(corpseStrategy)->vtable);
+    const int32_t accessoryCs = std::bit_cast<int32_t>(as<CorpseStrategy>(corpseStrategy)->vtable);
     // type: value HierCsPool
-    as<HierCsPool>(value)->drawMe = std::bit_cast<uint8_t>(static_cast<int8_t>(0));
+    as<HierCsPool>(accessoryCs)->drawMe = std::bit_cast<uint8_t>(static_cast<int8_t>(0));
     const uint8_t corpseStrategy_s_accessoryPool_1e1e = element<&GameData::corpseStrategy_s_accessoryPool>(sym::CorpseStrategy_s_accessoryPool).usedCount;
     element<&GameData::corpseStrategy_s_accessoryPool>(sym::CorpseStrategy_s_accessoryPool).usedCount = std::bit_cast<uint8_t>(static_cast<int8_t>(static_cast<int8_t>(static_cast<uint32_t>(corpseStrategy_s_accessoryPool_1e1e) - 0x1u)));
     element<&CorpseStrategy_s_accessoryPool::slotList>((sym::CorpseStrategy_s_accessoryPool.address + (static_cast<uint32_t>(corpseStrategy_s_accessoryPool_1e1e) - 0x1u & 0xffu)) + 0x1e00u) = std::bit_cast<uint8_t>(static_cast<int8_t>(static_cast<int8_t>(static_cast<uint32_t>(static_cast<int32_t>((corpseStrategy - sym::CorpseStrategy_s_accessoryPool.address)) >> 8))));
@@ -228,13 +228,13 @@ TMB_ROUTINE(0x1538c0, "grabCorpse__14CorpseStrategy", leaf, v0)
     else
     {
         element<&GameData::corpseStrategy_s_corpsePool>(sym::CorpseStrategy_s_corpsePool).usedCount = std::bit_cast<uint8_t>(static_cast<int8_t>(static_cast<int8_t>(static_cast<uint32_t>(corpseStrategy_s_corpsePool_925e) + 0x1u)));
-        const uint8_t value = element<&CorpseStrategy_s_corpsePool::slotList>((0x245e30u + (static_cast<uint32_t>(corpseStrategy_s_corpsePool_925e) & 0xffu)) + 0x1240u);
-        const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, static_cast<uint32_t>(value), 0x4e0u));
-        call.ret((product + sym::CorpseStrategy_s_corpsePool.address));
+        const uint8_t corpseSlot = element<&CorpseStrategy_s_corpsePool::slotList>((0x245e30u + (static_cast<uint32_t>(corpseStrategy_s_corpsePool_925e) & 0xffu)) + 0x1240u);
+        const uint32_t corpseOffset = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, static_cast<uint32_t>(corpseSlot), 0x4e0u));
+        call.ret((corpseOffset + sym::CorpseStrategy_s_corpsePool.address));
 
         // The registers the original leaves.
         call.leave(3, 0x4e0u); // v1
-        call.leave(4, product); // a0
+        call.leave(4, corpseOffset); // a0
         call.leave(5, 0x245e30u); // a1
         call.leave(6, sym::CorpseStrategy_s_corpsePool.address); // a2
     }
@@ -244,8 +244,8 @@ TMB_ROUTINE(0x1538c0, "grabCorpse__14CorpseStrategy", leaf, v0)
 TMB_ROUTINE(0x153968, "isActive__14CorpseStrategy", leaf, v0)
 {
     const uint32_t corpseStrategy = call.arg(0);
-    const int32_t value = std::bit_cast<int32_t>(as<CorpseStrategy>(corpseStrategy)->corpse);
-    const bool isLess = static_cast<uint64_t>(0ll) < static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(value)));
+    const int32_t corpseAddr = std::bit_cast<int32_t>(as<CorpseStrategy>(corpseStrategy)->corpse);
+    const bool isLess = static_cast<uint64_t>(0ll) < static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(corpseAddr)));
     call.ret(static_cast<uint32_t>(isLess));
 }
 
@@ -369,9 +369,9 @@ TMB_ROUTINE(0x1524e0, "snapToGround__10Pedestrian", calls, none)
     call.leave(v0, cs);
     {
         const uint32_t positionZ = as<HierCsPool>(cs)->positionZ;
-        const uint32_t difference = bozo::fsub(ctx, positionZ, groundHeight);
-        as<HierCsPool>(cs)->positionZ = difference;
-        f[1] = difference;
+        const uint32_t groundedZ = bozo::fsub(ctx, positionZ, groundHeight);
+        as<HierCsPool>(cs)->positionZ = groundedZ;
+        f[1] = groundedZ;
     }
     call.close64(0x30, {{ra, 0x20}, {s0, 0x10}});
 }
@@ -478,7 +478,7 @@ TMB_RESUMES(0x152d28, 0x152d60u, 0x152d80u);
 // 0x4e7400 (0, -305.615, 0, copied to sp), its forces resolved over 1 / timerGetUpdateRate(), then cleared.
 TMB_ROUTINE(0x152d98, "update__Q214CorpseStrategy9Accessory", calls, none)
 {
-    uint32_t asFloat;
+    uint32_t rateFloat;
     uint32_t updateRate;
     enum
     {
@@ -517,12 +517,12 @@ TMB_ROUTINE(0x152d98, "update__Q214CorpseStrategy9Accessory", calls, none)
         [[fallthrough]];
     case kRated:
         updateRate = call.reg(v0);
-        asFloat = bozo::ps2f::fromInt(updateRate);
-        f[0] = asFloat;
+        rateFloat = bozo::ps2f::fromInt(updateRate);
+        f[0] = rateFloat;
         call.leave(at, kOne);
         timeStep = kOne;
         call.move(a0, s0);
-        timeStep = bozo::fdiv(ctx, timeStep, asFloat);
+        timeStep = bozo::fdiv(ctx, timeStep, rateFloat);
         if (call.callGuest(8, kResolveForces, kResolved))
             return;
         [[fallthrough]];
@@ -1148,13 +1148,13 @@ TMB_ROUTINE(0x1523c0, "init__10PedestrianP9_hierhead", calls, none)
         {
             if (from == kLoop)
             {
-                const uint32_t word = as<hierhead>(nodeCopySaved)->word;
+                const uint32_t nodeWord = as<hierhead>(nodeCopySaved)->word;
                 call.move(a0, s0);
                 call.move(a3, s2);
-                call.leave(a2, (word >> 7) & 0x7ff);
+                call.leave(a2, (nodeWord >> 7) & 0x7ff);
                 handleIndex = index + 1;
                 index = handleIndex;
-                if (call.callGuest(8, kGetHandle, kHandleGot, {argIn(a1, word >> 18)}))
+                if (call.callGuest(8, kGetHandle, kHandleGot, {argIn(a1, nodeWord >> 18)}))
                     return;
                 from = kHandleGot;
             }
@@ -1179,12 +1179,12 @@ TMB_ROUTINE(0x1523c0, "init__10PedestrianP9_hierhead", calls, none)
     {
         const uint32_t node = nodeCopySaved;
         const uint32_t csIndex = interactiveHandle & 0x7ff;
-        const uint32_t word = (as<hierhead>(node)->word & 0xfffc007fu) | (csIndex << 7);
+        const uint32_t nodeWord = (as<hierhead>(node)->word & 0xfffc007fu) | (csIndex << 7);
         const uint32_t csIndexField = csIndex << 7;
-        as<hierhead>(node)->word = word;
+        as<hierhead>(node)->word = nodeWord;
         call.leave(v0, csIndexField);
         call.leave(v1, 0xfffc007fu);
-        call.leave(a0, word);
+        call.leave(a0, nodeWord);
     }
     call.close64(0x50, {{ra, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
 }
@@ -1326,9 +1326,9 @@ TMB_ROUTINE(0x153470, "addPedEpNode__7PedPimpP9_hierhead", calls, none)
     {
         call.open64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
         call.move(a2, a0);
-        const uint32_t word = as<hierhead>(call.reg(a2))->word;
-        call.leave(t0, word);
-        call.leave(v0, (word >> 18) & 7);
+        const uint32_t nodeWord = as<hierhead>(call.reg(a2))->word;
+        call.leave(t0, nodeWord);
+        call.leave(v0, (nodeWord >> 18) & 7);
         call.leave(v1, kPedSize);
         if (call.reg64(v0) != 0)
         {
@@ -1349,7 +1349,7 @@ TMB_ROUTINE(0x153470, "addPedEpNode__7PedPimpP9_hierhead", calls, none)
             call.leave(v0, as<hierhead>(pedNode)->word >> 18);
             if (call.reg64(v0) == 0xbc8)
             {
-                call.leave(v0, word & 0xfffc0000u);
+                call.leave(v0, nodeWord & 0xfffc0000u);
                 call.leave(v1, 0x2f280000);
                 if (call.reg64(v0) == 0x2f280000ull)
                     return finish();
@@ -1409,7 +1409,7 @@ TMB_WAITS(0x153470);
 // cs, s1 this, s2 the next point; f20 h (then h - d), f21 0.5 (then d), f22 y0, f23 0, f24 length, f25 y1.
 TMB_ROUTINE(0x152538, "init__Q214CorpseStrategy6CorpseP3_csff", calls, none)
 {
-    uint32_t difference;
+    uint32_t lengthMinusInset;
     uint32_t nextIndex;
     enum
     {
@@ -1562,8 +1562,8 @@ TMB_ROUTINE(0x152538, "init__Q214CorpseStrategy6CorpseP3_csff", calls, none)
     case kPoint4:
         pointCursor = corpseSlot + 0x200;
         nextPoint = pointCursor;
-        difference = bozo::fsub(ctx, length, inset);
-        f[14] = difference;
+        lengthMinusInset = bozo::fsub(ctx, length, inset);
+        f[14] = lengthMinusInset;
         if (setVector(nextPoint, zero, lowerY, f[14], kPoint5))
             return;
         [[fallthrough]];
@@ -1666,10 +1666,10 @@ TMB_ROUTINE(0x152268, "loadAnimConfig__10Pedestrian", calls, none)
         return;
 read:
     {
-        const uint32_t result = call.reg(v0);
+        const uint32_t readResult = call.reg(v0);
         call.leave(v1, 0xfffffffeu);
         call.leave(v0, 0x10250000);
-        if (result == 0xfffffffeu)
+        if (readResult == 0xfffffffeu)
         {
             if (call.callGuest(8, kPrintf, kReadReported, {argIn(a0, kReadError)}))
                 return;
@@ -1787,7 +1787,7 @@ TMB_WAITS(0x152268);
 // s4 the corpse + 0xc0, f20 0 in the loop then 0.85.
 TMB_ROUTINE(0x152758, "update__Q214CorpseStrategy6Corpse", calls, none)
 {
-    uint32_t asFloat;
+    uint32_t rateFloat;
     uint32_t hitPushX2;
     uint32_t pushX2;
     uint32_t hitPushY;
@@ -1931,10 +1931,10 @@ gravityApplied:
 rate:
     {
         f[0] = updateRate;
-        asFloat = bozo::ps2f::fromInt(f[0]);
-        f[0] = asFloat;
+        rateFloat = bozo::ps2f::fromInt(f[0]);
+        f[0] = rateFloat;
         const uint64_t selfArg = corpse.full();
-        f[12] = bozo::fdiv(ctx, 0x3f800000u, asFloat);
+        f[12] = bozo::fdiv(ctx, 0x3f800000u, rateFloat);
         call.leave(at, 0x3f800000);
         if (call.callGuest(8, kResolveForces, kResolved, {argIn64(a0, selfArg)})) return;
     }
@@ -2061,20 +2061,20 @@ fieldsCompared:
     {
         const uint32_t velocityX = element<&CorpseStrategy_s_corpsePool::corpses>(corpseSlotSaved).velocityX;
         const uint32_t velocityY = as<CorpseStrategy_s_corpsePool>(call.reg(v0) - 0x590)->corpses[1].velocityY;
-        const uint32_t product = bozo::fmul(ctx, velocityX, velocityX);
+        const uint32_t velXSq = bozo::fmul(ctx, velocityX, velocityX);
         velocityZ = as<CorpseStrategy_s_corpsePool>(call.reg(v0) - 0x590)->corpses[1].velocityZ;
-        const uint32_t product2 = bozo::fmul(ctx, velocityY, velocityY);
-        f[0] = product;
-        f[2] = product2;
+        const uint32_t velYSq = bozo::fmul(ctx, velocityY, velocityY);
+        f[0] = velXSq;
+        f[2] = velYSq;
     }
     call.leave(at, 0x41c00000); // 24.0f
     {
-        const uint32_t product3 = bozo::fmul(ctx, velocityZ, velocityZ);
-        const uint32_t sum = bozo::fadd(ctx, f[0], f[2]);
-        const uint32_t sum2 = bozo::fadd(ctx, sum, product3);
-        bozo::fcompare(ctx, bozo::ps2f::lt(0x41c00000u, sum2));
-        f[0] = sum2;
-        f[1] = product3;
+        const uint32_t velZSq = bozo::fmul(ctx, velocityZ, velocityZ);
+        const uint32_t velXYSq = bozo::fadd(ctx, f[0], f[2]);
+        const uint32_t speedSq = bozo::fadd(ctx, velXYSq, velZSq);
+        bozo::fcompare(ctx, bozo::ps2f::lt(0x41c00000u, speedSq));
+        f[0] = speedSq;
+        f[1] = velZSq;
         f[3] = 0x41c00000u;
     }
     if (!bozo::fcond(ctx))
@@ -2109,20 +2109,20 @@ noHits:
 spin:
     {
         const uint32_t f2Value = std::bit_cast<uint32_t>(as<FVector>(fVector)->y);
-        const uint32_t product4 = bozo::fmul(ctx, f[0], f[0]);
+        const uint32_t spinXSq = bozo::fmul(ctx, f[0], f[0]);
         f1Value = std::bit_cast<uint32_t>(as<FVector>(fVector)->z);
-        const uint32_t product5 = bozo::fmul(ctx, f2Value, f2Value);
-        f[0] = product4;
-        f[2] = product5;
+        const uint32_t spinYSq = bozo::fmul(ctx, f2Value, f2Value);
+        f[0] = spinXSq;
+        f[2] = spinYSq;
     }
     call.leave(at, 0x42800000); // 64.0f
     {
-        const uint32_t product6 = bozo::fmul(ctx, f1Value, f1Value);
-        const uint32_t sum3 = bozo::fadd(ctx, f[0], f[2]);
-        const uint32_t sum4 = bozo::fadd(ctx, sum3, product6);
-        bozo::fcompare(ctx, bozo::ps2f::lt(0x42800000u, sum4));
-        f[0] = sum4;
-        f[1] = product6;
+        const uint32_t spinZSq = bozo::fmul(ctx, f1Value, f1Value);
+        const uint32_t spinXYSq = bozo::fadd(ctx, f[0], f[2]);
+        const uint32_t spinSq = bozo::fadd(ctx, spinXYSq, spinZSq);
+        bozo::fcompare(ctx, bozo::ps2f::lt(0x42800000u, spinSq));
+        f[0] = spinSq;
+        f[1] = spinZSq;
         f[3] = 0x42800000u;
     }
     call.move(a0, s4);
@@ -2152,17 +2152,17 @@ afterSpin:
         {
             const uint32_t velocityX2 = as<CorpseSlot>(corpseSlotSaved)->velocityX;
             const uint32_t velocityY2 = as<CorpseSlot>(call.reg(v0) - 0xb0)->velocityY;
-            const uint32_t product7 = bozo::fmul(ctx, velocityX2, velocityX2);
+            const uint32_t dampedXSq = bozo::fmul(ctx, velocityX2, velocityX2);
             const uint32_t velocityZ2 = as<CorpseSlot>(call.reg(v0) - 0xb0)->velocityZ;
-            const uint32_t product8 = bozo::fmul(ctx, velocityY2, velocityY2);
+            const uint32_t dampedYSq = bozo::fmul(ctx, velocityY2, velocityY2);
             const uint32_t c1_7 = 0x3fd9999au; // 1.7f
-            const uint32_t product9 = bozo::fmul(ctx, velocityZ2, velocityZ2);
-            const uint32_t sum5 = bozo::fadd(ctx, product7, product8);
-            const uint32_t sum6 = bozo::fadd(ctx, sum5, product9);
-            bozo::fcompare(ctx, bozo::ps2f::lt(sum6, c1_7));
-            f[0] = sum6;
-            f[1] = product9;
-            f[2] = product8;
+            const uint32_t dampedZSq = bozo::fmul(ctx, velocityZ2, velocityZ2);
+            const uint32_t dampedXYSq = bozo::fadd(ctx, dampedXSq, dampedYSq);
+            const uint32_t dampedSpeedSq = bozo::fadd(ctx, dampedXYSq, dampedZSq);
+            bozo::fcompare(ctx, bozo::ps2f::lt(dampedSpeedSq, c1_7));
+            f[0] = dampedSpeedSq;
+            f[1] = dampedZSq;
+            f[2] = dampedYSq;
             f[3] = c1_7;
         }
         if (!bozo::fcond(ctx))
@@ -2223,8 +2223,8 @@ positionCopied:
 matrixCopied:
     {
         const uint32_t epNode = as<HierCsPool>(frameSaved)->epNode;
-        const uint32_t word = as<hierhead>(epNode)->word;
-        nodeType = wide(word) & 0xfffffffffffc0000ull;
+        const uint32_t nodeWord = as<hierhead>(epNode)->word;
+        nodeType = wide(nodeWord) & 0xfffffffffffc0000ull;
         call.leave64(v0, nodeType);
         call.leave(v1, epNode);
         call.leave(a0, 0xfffc0000u);
@@ -2381,7 +2381,7 @@ TMB_ROUTINE(0x152ee8, "takeHit__14CorpseStrategyP8_fvectorii", calls, none)
     uint32_t corpseFree;
     uint32_t fewPlayers;
     uint32_t fewMercyHits;
-    uint32_t word3;
+    uint32_t pedSwitch;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, sp = 29, ra = 31
@@ -2472,7 +2472,7 @@ TMB_ROUTINE(0x152ee8, "takeHit__14CorpseStrategyP8_fvectorii", calls, none)
         as<CorpseStrategyTakeHitFrame>(call.sp())->savedF20 = f[20];
         const uint32_t ped = as<CorpseStrategy>(static_cast<uint32_t>(corpseStrategy))->ped;
         hitInfoByWeapon = fieldAt<&TheGame::hitInfoByWeapon>(gameHigh + 0x8);
-        const uint32_t word = as<PedPimp_s_ped>(ped + 0x4)->word;
+        const uint32_t pedModel = as<PedPimp_s_ped>(ped + 0x4)->word;
         call.leave(v0, gameHigh);
         call.leave(v1, ped);
         call.leave(a0, hitInfoByWeapon);
@@ -2481,7 +2481,7 @@ TMB_ROUTINE(0x152ee8, "takeHit__14CorpseStrategyP8_fvectorii", calls, none)
         hitDir.setFull(dir);
         strategy.setFull(corpseStrategy);
         corpseStrategySaved = strategy;
-        hitModel = word;
+        hitModel = pedModel;
         wordSaved = hitModel;
     }
     if (wide(hitInfoByWeapon) != 0)
@@ -2541,8 +2541,8 @@ raised:
         positionZ3 = bozo::fadd(ctx, positionZ2, raise);
         f[1] = positionZ3;
         as<CorpseStrategyTakeHitFrame>(call.sp())->positionZ = positionZ3;
-        const uint32_t word2 = as<hierhead>(epNode)->word;
-        nodeType = wide(word2) & 0xfffffffffffc0000ull;
+        const uint32_t nodeWord = as<hierhead>(epNode)->word;
+        nodeType = wide(nodeWord) & 0xfffffffffffc0000ull;
         call.leave64(v0, nodeType);
         call.leave(v1, epNode);
         call.leave(a0, 0x2f200000);
@@ -2623,9 +2623,9 @@ noCarPosition:
 noCarRaised:
     {
         const uint32_t positionZ = as<CorpseStrategyTakeHitFrame>(call.sp())->positionZ;
-        const uint32_t sum = bozo::fadd(ctx, positionZ, raise);
-        as<CorpseStrategyTakeHitFrame>(call.sp())->positionZ = sum;
-        f[1] = sum;
+        const uint32_t raisedZ = bozo::fadd(ctx, positionZ, raise);
+        as<CorpseStrategyTakeHitFrame>(call.sp())->positionZ = raisedZ;
+        f[1] = raisedZ;
     }
 noMercy:
     f[0] = as<CorpseStrategyTakeHitFrame>(call.sp())->pushZ;
@@ -2642,13 +2642,13 @@ pushNormalized:
     {
         as<HierCsPool>(wordSaved)->collideMe = 0;
         const uint32_t ped2 = as<CorpseStrategy>(corpseStrategySaved)->ped;
-        word3 = as<PedPimp_s_ped>(ped2 + 0x8)->word;
-        call.leave(v0, word3);
+        pedSwitch = as<PedPimp_s_ped>(ped2 + 0x8)->word;
+        call.leave(v0, pedSwitch);
         call.leave(a0, ped2);
     }
-    if (wide(word3) != 0)
+    if (wide(pedSwitch) != 0)
     {
-        as<hierswitch>(word3)->selected = 0;
+        as<hierswitch>(pedSwitch)->selected = 0;
         corpsePed = as<CorpseStrategy>(corpseStrategySaved)->ped;
     }
     {
@@ -2792,9 +2792,9 @@ accessoryPoint:
         {
             const uint32_t accessoryPointZ = as<CorpseStrategyTakeHitFrame>(call.sp())->accessoryPointZ;
             const uint32_t c0_1 = 0x3dcccccdu; // 0.1f
-            const uint32_t sum2 = bozo::fadd(ctx, accessoryPointZ, c0_1);
-            as<CorpseStrategyTakeHitFrame>(call.sp())->accessoryPointZ = sum2;
-            f[0] = sum2;
+            const uint32_t raisedAccessoryZ = bozo::fadd(ctx, accessoryPointZ, c0_1);
+            as<CorpseStrategyTakeHitFrame>(call.sp())->accessoryPointZ = raisedAccessoryZ;
+            f[0] = raisedAccessoryZ;
             f[1] = c0_1;
             f[12] = 0x3f400000u;
             f[13] = 0x3fc00000u;

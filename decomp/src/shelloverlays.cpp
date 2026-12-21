@@ -391,7 +391,7 @@ TMB_WAITS(0x167720);
 // 0x18000, s1 1.
 TMB_ROUTINE(0x1668c8, "saveOnQuitOverlay__Fv", calls, none)
 {
-    uint32_t result;
+    uint32_t saveAnswer;
     uint32_t unlockPending;
     enum
     {
@@ -461,10 +461,10 @@ TMB_ROUTINE(0x1668c8, "saveOnQuitOverlay__Fv", calls, none)
     {
         const uint32_t resultShellHigh = shellRecord + call.reg(s0);
         // type: resultShellHigh ShellInfo 0x18000
-        result = element<&ShellInfo::memCardUi>(resultShellHigh + 0x1ec0).result;
+        saveAnswer = element<&ShellInfo::memCardUi>(resultShellHigh + 0x1ec0).result;
         call.leave(v0, resultShellHigh);
     }
-    const bool stay = wide(result) == call.reg64(s1);
+    const bool stay = wide(saveAnswer) == call.reg64(s1);
     call.leave(v1, 0x10000);
     if (!stay)
         return quit();
@@ -707,7 +707,7 @@ TMB_ROUTINE(0x167278, "wonLevelOverlay__Fv", calls, none)
     uint32_t shellHigh;
     uint32_t storyShellHigh;
     uint32_t level2;
-    uint32_t result;
+    uint32_t saveAnswer;
     uint32_t shell2;
     uint32_t storyMovie2State;
     uint32_t unlockPending;
@@ -880,11 +880,11 @@ TMB_ROUTINE(0x167278, "wonLevelOverlay__Fv", calls, none)
         {
             {
                 const uint32_t uiMemCard = shell5 + 0x18000;
-                result = as<UiMemCard>(uiMemCard + 0x1ec0)->result;
-                call.leave(v1, result);
+                saveAnswer = as<UiMemCard>(uiMemCard + 0x1ec0)->result;
+                call.leave(v1, saveAnswer);
                 call.leave(a0, 1);
             }
-            const bool stay = wide(result) == 1ull;
+            const bool stay = wide(saveAnswer) == 1ull;
             call.leave(v0, 0);
             if (stay)
                 return finish();
@@ -1748,7 +1748,7 @@ TMB_ROUTINE(0x166590, "lostLevelOverlay__Fv", calls, none)
     uint64_t saveGame;
     uint32_t gameMode;
     uint32_t level;
-    uint32_t result;
+    uint32_t saveAnswer;
     uint32_t unlockPending;
     enum
     {
@@ -1818,10 +1818,10 @@ TMB_ROUTINE(0x166590, "lostLevelOverlay__Fv", calls, none)
             {
                 const uint32_t resultShellHigh = shell + shellPartOffset;
                 // type: resultShellHigh ShellInfo 0x18000
-                result = element<&ShellInfo::memCardUi>(resultShellHigh + 0x1ec0).result;
-                call.leave(v1, result);
+                saveAnswer = element<&ShellInfo::memCardUi>(resultShellHigh + 0x1ec0).result;
+                call.leave(v1, saveAnswer);
             }
-            const bool again = wide(result) != call.reg64(s1);
+            const bool again = wide(saveAnswer) != call.reg64(s1);
             call.leave(v0, 0x10000);
             if (!again)
             {
@@ -2291,7 +2291,7 @@ TMB_ROUTINE(0x166ea8, "lostEnduranceOverlay__Fv", calls, none)
     uint64_t saveEndurance;
     uint32_t shellHigh;
     uint32_t enduranceKills3;
-    uint32_t result;
+    uint32_t saveAnswer;
     uint32_t unlockPending;
     uint32_t unlockPending2;
     uint32_t killsBeatBest;
@@ -2372,12 +2372,12 @@ TMB_ROUTINE(0x166ea8, "lostEnduranceOverlay__Fv", calls, none)
             {
                 const uint32_t resultShellHigh = shell4 + shellPartOffset;
                 // type: resultShellHigh ShellInfo 0x18000
-                result = element<&ShellInfo::memCardUi>(resultShellHigh + 0x1ec0).result;
+                saveAnswer = element<&ShellInfo::memCardUi>(resultShellHigh + 0x1ec0).result;
                 call.leave(v0, 1);
                 call.leave(v1, resultShellHigh);
-                call.leave(a0, result);
+                call.leave(a0, saveAnswer);
             }
-            if (wide(result) == 1ull)
+            if (wide(saveAnswer) == 1ull)
             {
                 call.leave(v0, 0);
                 goto done;
@@ -2495,9 +2495,9 @@ TMB_ROUTINE(0x166ea8, "lostEnduranceOverlay__Fv", calls, none)
             const uint32_t memCardOffset = kMemCard;
             const uint32_t replayShellHigh = shell3 + replayShellPart;
             // type: replayShellHigh ShellInfo 0x18000
-            const uint32_t result2 = element<&ShellInfo::memCardUi>(replayShellHigh + 0x1ec0).result;
+            const uint32_t replayAnswer = element<&ShellInfo::memCardUi>(replayShellHigh + 0x1ec0).result;
             const uint32_t memCardAt = shell3 + memCardOffset;
-            const uint32_t hadResult = 0 < wide(result2) ? 1 : 0;
+            const uint32_t hadResult = 0 < wide(replayAnswer) ? 1 : 0;
             call.leave(v0, replayShellHigh);
             call.leave(a0, memCardAt);
             call.leave(a1, 1);
@@ -2751,10 +2751,10 @@ score:
             const uint32_t damageDealt2 = as<Vehicle>(vehicle3)->damageDealt;
             {
                 const uint32_t f0Value = damageDealt2;
-                const uint32_t asFloat = bozo::ps2f::fromInt(f0Value);
-                const uint32_t quotient = bozo::fdiv(ctx, asFloat, damageSum);
-                f[0] = asFloat;
-                damageTerm = quotient;
+                const uint32_t damageFloat = bozo::ps2f::fromInt(f0Value);
+                const uint32_t damageShare = bozo::fdiv(ctx, damageFloat, damageSum);
+                f[0] = damageFloat;
+                damageTerm = damageShare;
             }
             call.leave(v0, vehicle3);
             call.leave(v1, damageDealt2);
@@ -2784,10 +2784,10 @@ score:
         const uint32_t kills3 = as<Vehicle>(vehicle4)->kills;
         {
             const uint32_t f0Value2 = kills3;
-            const uint32_t asFloat2 = bozo::ps2f::fromInt(f0Value2);
-            const uint32_t quotient2 = bozo::fdiv(ctx, asFloat2, killSum);
-            f[0] = asFloat2;
-            killTerm = quotient2;
+            const uint32_t killsFloat = bozo::ps2f::fromInt(f0Value2);
+            const uint32_t killShare = bozo::fdiv(ctx, killsFloat, killSum);
+            f[0] = killsFloat;
+            killTerm = killShare;
         }
         call.leave(v0, vehicle4);
         call.leave(v1, kills3);
@@ -2820,14 +2820,14 @@ deathShare:
             const uint32_t deaths2 = as<Vehicle>(vehicle5)->deaths;
             {
                 const uint32_t f0Value3 = deaths2;
-                const uint32_t asFloat3 = bozo::ps2f::fromInt(f0Value3);
-                const uint32_t quotient3 = bozo::fdiv(ctx, asFloat3, deathTotal);
-                const uint32_t difference = bozo::fsub(ctx, 0x3f800000u, quotient3);
-                const uint32_t product = bozo::fmul(ctx, difference, 0x41200000u);
-                const uint32_t sum = bozo::fadd(ctx, damageTerm, killTerm);
-                f[0] = sum;
-                f[1] = difference;
-                f[2] = product;
+                const uint32_t deathsFloat = bozo::ps2f::fromInt(f0Value3);
+                const uint32_t deathFraction = bozo::fdiv(ctx, deathsFloat, deathTotal);
+                const uint32_t survivalShare = bozo::fsub(ctx, 0x3f800000u, deathFraction);
+                const uint32_t survivalTerm = bozo::fmul(ctx, survivalShare, 0x41200000u);
+                const uint32_t damageKillSum = bozo::fadd(ctx, damageTerm, killTerm);
+                f[0] = damageKillSum;
+                f[1] = survivalShare;
+                f[2] = survivalTerm;
             }
         }
     }
@@ -2837,10 +2837,10 @@ deathShare:
         const uint32_t nextScoreIndex = call.reg(t1) + 1;
         {
             moreScores = static_cast<int64_t>(wide(nextScoreIndex)) < static_cast<int64_t>(playerTotal.full());
-            const uint32_t sum2 = bozo::fadd(ctx, f[0], f[2]);
-            const uint32_t quotient4 = bozo::fdiv(ctx, sum2, 0x40400000u);
-            call.write<uint32_t>(scoreAt, quotient4);
-            f[0] = quotient4;
+            const uint32_t scoreSum = bozo::fadd(ctx, f[0], f[2]);
+            const uint32_t finalScore = bozo::fdiv(ctx, scoreSum, 0x40400000u);
+            call.write<uint32_t>(scoreAt, finalScore);
+            f[0] = finalScore;
         }
         call.leave(at, 0x40400000);
         call.leave(v0, moreScores);

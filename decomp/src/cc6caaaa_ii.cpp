@@ -290,11 +290,11 @@ percent:
     {
         const uint32_t barGrowth = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 6);
         const uint32_t lastWord0 = as<UpdateBarVSyncCallbackFrame>(callbackFrame)->lastWord0;
-        const uint32_t word02 = lastWord0 + barGrowth;
-        as<QwData>(qwData3)->word0 = word02;
+        const uint32_t barEndX = lastWord0 + barGrowth;
+        as<QwData>(qwData3)->word0 = barEndX;
         call.leave(v0, 0);
         call.leave(v1, lastWord0);
-        call.leave(a0, word02);
+        call.leave(a0, barEndX);
     }
 done:
     call.move(sp, fp);

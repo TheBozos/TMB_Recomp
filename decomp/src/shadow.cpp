@@ -223,8 +223,8 @@ nextQuad:
     {
         const uint32_t shadowCs = as<Vehicle>(thisVehicle)->shadowCs;
         const uint32_t epNode = as<HierCsPool>(shadowCs)->epNode;
-        const uint32_t word = as<hierhead>(epNode)->word;
-        recordOpcode = wide(word) & 0x3full;
+        const uint32_t nodeWord = as<hierhead>(epNode)->word;
+        recordOpcode = wide(nodeWord) & 0x3full;
         call.leave(v0, shadowCs);
         call.leave64(v1, recordOpcode);
         call.leave(a1, epNode);
@@ -302,8 +302,8 @@ TMB_ROUTINE(0x15e388, "shadowRockLoader2nd__7VehicleP9_hierhead", calls, none)
     call.open64(0x40, {{s2, 0x20}, {s1, 0x10}, {ra, 0x30}, {s0, 0}});
     {
         const uint64_t hierhead2 = call.reg64(a1);
-        const uint32_t word = as<hierhead>(static_cast<uint32_t>(hierhead2))->word;
-        opcode = wide(word) & 0x3full;
+        const uint32_t nodeWord = as<hierhead>(static_cast<uint32_t>(hierhead2))->word;
+        opcode = wide(nodeWord) & 0x3full;
         const uint64_t vehicleArg = call.reg64(a0);
         call.leave64(v0, opcode);
         call.leave(v1, 1);
@@ -321,8 +321,8 @@ TMB_ROUTINE(0x15e388, "shadowRockLoader2nd__7VehicleP9_hierhead", calls, none)
             slotOffset = carId << 2;
             const uint32_t csSlotAt = slotOffset + sym::shadowRocky.address;
             element<&GameData::shadowRocky>(csSlotAt) = call.reg(v0);
-            const uint32_t word2 = as<hierhead>(firstChild)->word;
-            childOpcode = wide(word2) & 0x3full;
+            const uint32_t childWord = as<hierhead>(firstChild)->word;
+            childOpcode = wide(childWord) & 0x3full;
             call.leave64(v0, childOpcode);
             call.leave(v1, csSlotAt);
             call.leave(a1, carId);
@@ -441,8 +441,8 @@ TMB_ROUTINE(0x15e490, "shadowMinion2nd__7VehicleP9_hierhead", calls, none)
     call.open64(0x40, {{s2, 0x20}, {s1, 0x10}, {ra, 0x30}, {s0, 0}});
     {
         const uint64_t hierhead3 = call.reg64(a1);
-        const uint32_t word = as<hierhead>(static_cast<uint32_t>(hierhead3))->word;
-        opcode = wide(word) & 0x3full;
+        const uint32_t nodeWord = as<hierhead>(static_cast<uint32_t>(hierhead3))->word;
+        opcode = wide(nodeWord) & 0x3full;
         const uint64_t vehicleArg = call.reg64(a0);
         call.leave64(v0, opcode);
         call.leave(v1, 1);
@@ -461,8 +461,8 @@ TMB_ROUTINE(0x15e490, "shadowMinion2nd__7VehicleP9_hierhead", calls, none)
             slotOffset = carId << 2;
             const uint32_t csSlotAt = slotOffset + sym::shadowMinion.address;
             element<&GameData::shadowMinion>(csSlotAt) = call.reg(v0);
-            const uint32_t word2 = as<hierhead>(hierhead2)->word;
-            childOpcode = wide(word2) & 0x3full;
+            const uint32_t childWord = as<hierhead>(hierhead2)->word;
+            childOpcode = wide(childWord) & 0x3full;
             call.leave64(v0, childOpcode);
             call.leave(v1, csSlotAt);
             call.leave(a1, carId);
@@ -563,7 +563,7 @@ TMB_ROUTINE(0x15df38, "shadowUpdate__7Vehiclei", calls, none)
     uint32_t vertexOutZ3;
     uint32_t prevPitch;
     uint32_t cminus0_2;
-    uint32_t difference4;
+    uint32_t heightLessOne;
     uint32_t vertexOutX3;
     uint32_t positionWord2;
     uint32_t positionWord42;
@@ -902,11 +902,11 @@ vertices:
                 const uint32_t vertexOutX2 = as<VehicleShadowUpdateFrame>(call.sp())->vertexOutX;
                 const uint32_t vertexOutY = as<VehicleShadowUpdateFrame>(call.sp())->vertexOutY;
                 vertexOutZ = as<VehicleShadowUpdateFrame>(call.sp())->vertexOutZ;
-                const uint32_t sum = bozo::fadd(ctx, vertexOutX2, positionWord);
-                const uint32_t sum2 = bozo::fadd(ctx, vertexOutY, positionWord4);
+                const uint32_t shadowX = bozo::fadd(ctx, vertexOutX2, positionWord);
+                const uint32_t shadowY = bozo::fadd(ctx, vertexOutY, positionWord4);
                 measurePerVertex = as<VehicleShadowUpdateFrame>(call.sp())->measurePerVertex;
-                f[0] = sum;
-                f[1] = sum2;
+                f[0] = shadowX;
+                f[1] = shadowY;
                 f[3] = positionWord;
                 f[4] = positionWord4;
                 f[5] = positionWord8;
@@ -928,13 +928,13 @@ vertices:
                 call.leave(at, 0x3f800000); // 1.0f
                 f[3] = 0x3f800000u;
                 bozo::fcompare(ctx, bozo::ps2f::lt(prevPitch, cminus0_2));
-                difference4 = bozo::fsub(ctx, groundHeight, 0x3f800000u);
-                drop = difference4;
+                heightLessOne = bozo::fsub(ctx, groundHeight, 0x3f800000u);
+                drop = heightLessOne;
                 if (bozo::fcond(ctx))
                 {
                     call.leave(at, 0x3f000000); // 0.5f
                     f[0] = 0x3f000000u;
-                    drop = bozo::fadd(ctx, difference4, 0x3f000000u);
+                    drop = bozo::fadd(ctx, heightLessOne, 0x3f000000u);
                 }
             }
             bozo::fcompare(ctx, bozo::ps2f::lt(drop, 0u));
@@ -949,9 +949,9 @@ vertices:
                 vertexOutX3 = as<VehicleShadowUpdateFrame>(call.sp())->vertexOutX;
                 const uint32_t nextVpVertexAt = vpCopyCursor + 0xc;
                 {
-                    const uint32_t difference = bozo::fsub(ctx, vertexZ, drop);
+                    const uint32_t droppedZ = bozo::fsub(ctx, vertexZ, drop);
                     moreVertices = wide(nextCount) < vertexTotal.full();
-                    as<VehicleShadowUpdateFrame>(call.sp())->vertexOutZ = difference;
+                    as<VehicleShadowUpdateFrame>(call.sp())->vertexOutZ = droppedZ;
                     as<PackedVec3>(call.reg(s1))->x = std::bit_cast<float>(static_cast<uint32_t>(vertexOutX3));
                     const uint32_t vertexOutY2 = as<VehicleShadowUpdateFrame>(call.sp())->vertexOutY;
                     as<PackedVec3>(call.reg(s1))->y = std::bit_cast<float>(static_cast<uint32_t>(vertexOutY2));
@@ -999,11 +999,11 @@ afterHdHatTest3:
     call.leave(at, 0x3f000000); // 0.5f
     {
         const uint32_t positionZ = as<HierCsPool>(call.reg(s1))->positionZ;
-        const uint32_t difference2 = bozo::fsub(ctx, groundHeight, 0x3f000000u);
-        const uint32_t difference3 = bozo::fsub(ctx, positionZ, difference2);
-        as<HierCsPool>(call.reg(s1))->positionZ = difference3;
-        f[0] = difference2;
-        f[1] = difference3;
+        const uint32_t groundLessHalf = bozo::fsub(ctx, groundHeight, 0x3f000000u);
+        const uint32_t settledZ = bozo::fsub(ctx, positionZ, groundLessHalf);
+        as<HierCsPool>(call.reg(s1))->positionZ = settledZ;
+        f[0] = groundLessHalf;
+        f[1] = settledZ;
         f[2] = 0x3f000000u;
     }
 done:

@@ -129,13 +129,13 @@ link:
         const uint32_t qwData = alphaTable + bucketOffset;
         // type: qwData QwData
         const uint32_t cursor = writeCursor + 0x10;
-        const uint32_t word1 = as<QwData>(qwData)->word1;
+        const uint32_t oldHead = as<QwData>(qwData)->word1;
         as<QwData>(qwData)->word1 = linkedObj;
-        as<QwData>(writeCursor)->word1 = word1;
+        as<QwData>(writeCursor)->word1 = oldHead;
         as<Vu1DmaPkt>(packetState)->cursor = cursor;
         call.leave(v0, cursor);
         call.leave(v1, qwData);
-        call.leave(t6, word1);
+        call.leave(t6, oldHead);
     }
     return;
 }

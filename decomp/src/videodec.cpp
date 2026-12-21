@@ -37,17 +37,17 @@ TMB_ROUTINE(0x1fe6c8, "videoDecReset__FP8VideoDec", leaf, v0)
 TMB_ROUTINE(0x1fe720, "videoDecGetState__FP8VideoDec", leaf, v0)
 {
     const uint32_t videoDec = call.arg(0);
-    const int32_t value = as<VideoDec>(videoDec)->state;
-    call.ret(value);
+    const int32_t curState = as<VideoDec>(videoDec)->state;
+    call.ret(curState);
 }
 
 // int videoDecSetState(VideoDec *videoDec, unsigned int state)
 TMB_ROUTINE(0x1fe728, "videoDecSetState__FP8VideoDecUi", leaf, v0)
 {
     const uint32_t videoDec = call.arg(0);
-    const int32_t value = as<VideoDec>(videoDec)->state;
+    const int32_t oldState = as<VideoDec>(videoDec)->state;
     as<VideoDec>(videoDec)->state = static_cast<int32_t>(call.arg(1));
-    call.ret(value);
+    call.ret(oldState);
 }
 // int videoDecCreate(VideoDec *vd, u_char *mpegWork, int mpegWorkSize, u_long128 *data, u_long128 *tag, int tagSize,
 // TimeStamp *ts, int tsSize): sceMpegCreate(vd, mpegWork, mpegWorkSize) (the sceMpeg is the VideoDec's head); the

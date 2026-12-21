@@ -230,8 +230,8 @@ nextNode:
         const uint32_t nodeRefAt = ngpFile + nodeRefOffset;
         as<DbInitDbFrame>(call.sp())->traverseZ = 0;
         const uint32_t traverseParam = procPage - 0x598;
-        const uint32_t word2 = as<hierhead>(head2)->word;
-        nodeOpcode2 = wide(word2) & 0x3full;
+        const uint32_t headWord2 = as<hierhead>(head2)->word;
+        nodeOpcode2 = wide(headWord2) & 0x3full;
         const uint64_t traverseAt = call.reg64(sp);
         call.leave64(v0, nodeOpcode2);
         call.leave(v1, 7);
@@ -863,8 +863,8 @@ checkFlagged:
         const uint32_t game3 = sdata->game;
         const uint32_t skidMarksPage = game3 + 0x180000u;
         fieldAt<&TheGame::skidMarksNode>(skidMarksPage + 0x3910) = hierhead2Saved;
-        const uint32_t word2 = as<hierhead>(hierhead2Saved)->word;
-        call.leave(v0, word2);
+        const uint32_t headWord = as<hierhead>(hierhead2Saved)->word;
+        call.leave(v0, headWord);
         call.leave(v1, skidMarksPage);
         call.leave(a0, 0xffffffc0u);
     }

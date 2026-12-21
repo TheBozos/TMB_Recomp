@@ -562,8 +562,8 @@ TMB_ROUTINE(0x18d958, "getRangeFromStart__15HighwayDirectorP8_fvector", calls, f
                 {
                     const uint32_t startZ = as<HighwayDirector>(static_cast<uint32_t>(highwayDirector))->startZ;
                     const uint32_t f1Value = std::bit_cast<uint32_t>(as<FVector>(call.arg(1))->z);
-                    const uint32_t difference = bozo::fsub(ctx, startZ, f1Value);
-                    f[0] = difference;
+                    const uint32_t startZDelta = bozo::fsub(ctx, startZ, f1Value);
+                    f[0] = startZDelta;
                     f[1] = f1Value;
                 }
                 f[0] &= 0x7fffffffu;
@@ -876,7 +876,7 @@ TMB_WAITS(0x18e378);
 // waypoints left, s2 the sum; f20 the count as a float.
 TMB_ROUTINE(0x18e410, "getSegmentDensity__15HighwayDirectori", calls, f0)
 {
-    uint32_t asFloat;
+    uint32_t occupantSumFloat;
     using namespace drr_r;
     constexpr uint32_t kGetNumOccupants = 0x139778, kLoop = 0x18e460, kCounted = 0x18e46c;
     const RegVar occupantCount{call, v0}; // v0, role 2
@@ -920,8 +920,8 @@ TMB_ROUTINE(0x18e410, "getSegmentDensity__15HighwayDirectori", calls, f0)
                 return;
         }
     }
-    asFloat = bozo::ps2f::fromInt(occupantSum);
-    f[0] = bozo::fdiv(ctx, asFloat, waypointCount);
+    occupantSumFloat = bozo::ps2f::fromInt(occupantSum);
+    f[0] = bozo::fdiv(ctx, occupantSumFloat, waypointCount);
     f[20] = as<HighwayDirectorGetSegmentDensityFrame>(call.sp())->savedF20;
     call.close64(0x50, {{ra, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
 }
@@ -1237,8 +1237,8 @@ TMB_WAITS(0x18d550);
 // s4 this, s5 highway, s7 vehicles, s6 count, s3 segments, s2 this + 0x1c0, s1 this + 0x1d0; f20 density.
 TMB_ROUTINE(0x18d3e0, "init__15HighwayDirectorP7HighwayP7Vehicleiif", calls, none)
 {
-    uint32_t asFloat;
-    uint32_t quotient;
+    uint32_t rowCountFloat;
+    uint32_t rowsPerLength;
     uint64_t lo;
     uint64_t lo2;
     using namespace drr_r;
@@ -1356,9 +1356,9 @@ TMB_ROUTINE(0x18d3e0, "init__15HighwayDirectorP7HighwayP7Vehicleiif", calls, non
         }
         lo2 = ctx->lo;
         call.leave64(v0, lo2);
-        asFloat = bozo::ps2f::fromInt(static_cast<uint32_t>(lo2));
-        quotient = bozo::fdiv(ctx, asFloat, directionLength);
-        f[1] = quotient;
+        rowCountFloat = bozo::ps2f::fromInt(static_cast<uint32_t>(lo2));
+        rowsPerLength = bozo::fdiv(ctx, rowCountFloat, directionLength);
+        f[1] = rowsPerLength;
         call.write<uint32_t>(director() + 0x1e0, f[1]);
         if (call.callGuest(8, kSetNumSegments, kSegmented))
             return;
@@ -1425,8 +1425,8 @@ TMB_WAITS(0x18d3e0);
 // s2 the rows left, f20 the threshold.
 TMB_ROUTINE(0x18e4b8, "getSegmentDensityMask__15HighwayDirectorif", calls, none)
 {
-    uint32_t asFloat2;
-    uint32_t asFloat3;
+    uint32_t rowsPerSegFloat;
+    uint32_t meanOccupancy;
     uint32_t lanes3;
     uint32_t lanes4;
     uint64_t lo1;
@@ -1577,7 +1577,7 @@ TMB_ROUTINE(0x18e4b8, "getSegmentDensityMask__15HighwayDirectorif", calls, none)
     // The mask: lane n's bit when its count / rows is over the threshold; v1 the total.
     if (from == kMask)
     {
-        asFloat2 = bozo::ps2f::fromInt(rowsPerSeg);
+        rowsPerSegFloat = bozo::ps2f::fromInt(rowsPerSeg);
         call.leave(at, 0x3f800000);
         f[0] = 0x3f800000; // 1.0f
         // type: a1 Highway
@@ -1587,7 +1587,7 @@ TMB_ROUTINE(0x18e4b8, "getSegmentDensityMask__15HighwayDirectorif", calls, none)
         bitIndex = 0;
         laneMask = 0;
         const bool none = static_cast<int64_t>(wide(lanes4)) <= 0;
-        invRows = bozo::fdiv(ctx, 0x3f800000u, asFloat2); // 1 / rows
+        invRows = bozo::fdiv(ctx, 0x3f800000u, rowsPerSegFloat); // 1 / rows
         if (!none)
         {
             laneTotal.setFull(call.reg64(v0));
@@ -1603,10 +1603,10 @@ TMB_ROUTINE(0x18e4b8, "getSegmentDensityMask__15HighwayDirectorif", calls, none)
             const uint32_t count = call.read<uint32_t>(counterCursor);
             call.leave(v0, count);
             {
-                const uint32_t asFloat = bozo::ps2f::fromInt(count);
-                const uint32_t product = bozo::fmul(ctx, asFloat, invRows);
-                bozo::fcompare(ctx, bozo::ps2f::lt(densityThreshold, product));
-                f[0] = product;
+                const uint32_t laneOccupantsFloat = bozo::ps2f::fromInt(count);
+                const uint32_t laneDensity = bozo::fmul(ctx, laneOccupantsFloat, invRows);
+                bozo::fcompare(ctx, bozo::ps2f::lt(densityThreshold, laneDensity));
+                f[0] = laneDensity;
             }
             occupantTotal = occupantTotal + count;
             if (bozo::fcond(ctx))
@@ -1644,9 +1644,9 @@ TMB_ROUTINE(0x18e4b8, "getSegmentDensityMask__15HighwayDirectorif", calls, none)
     }
     lo1 = ctx->lo1;
     call.leave64(v1, lo1);
-    asFloat3 = bozo::ps2f::fromInt(static_cast<uint32_t>(lo1));
-    f[0] = asFloat3;
-    bozo::fcompare(ctx, bozo::ps2f::lt(densityThreshold, asFloat3));
+    meanOccupancy = bozo::ps2f::fromInt(static_cast<uint32_t>(lo1));
+    f[0] = meanOccupancy;
+    bozo::fcompare(ctx, bozo::ps2f::lt(densityThreshold, meanOccupancy));
     if (bozo::fcond(ctx))
         call.leave(a3, 0xffffffffu);
     call.move(v0, a3);
@@ -1662,7 +1662,7 @@ TMB_RESUMES(0x18e4b8, 0x18e4f0u, 0x18e518u, 0x18e528u, 0x18e530u, 0x18e5b0u);
 // mask, f21 the accumulator, f22 and f20 1.0.
 TMB_ROUTINE(0x18e648, "populateSegment__15HighwayDirectorii", calls, none)
 {
-    uint32_t sum;
+    uint32_t raisedAccumulator;
     uint32_t lanes;
     uint32_t lanes2;
     uint32_t occupants;
@@ -1785,11 +1785,11 @@ TMB_ROUTINE(0x18e648, "populateSegment__15HighwayDirectorii", calls, none)
                 f[0] = step;
                 occupants = as<Waypoint>(waypointCursor)->occupants;
                 call.leave(v0, occupants);
-                sum = bozo::fadd(ctx, accumulator, step);
-                accumulator = sum;
+                raisedAccumulator = bozo::fadd(ctx, accumulator, step);
+                accumulator = raisedAccumulator;
                 if (wide(occupants) != 0) // occupied
                 {
-                    accumulator = bozo::fsub(ctx, sum, f[22]);
+                    accumulator = bozo::fsub(ctx, raisedAccumulator, f[22]);
                     if (call.checkpoint(32, kCountedNext))
                         return;
                     from = kCountedNext;
@@ -1842,8 +1842,8 @@ TMB_WAITS(0x18e648);
 // the squared distance.
 TMB_ROUTINE(0x18e1d0, "notifyOfOncoming__15HighwayDirectorP7Vehicle", calls, none)
 {
-    uint32_t product3;
-    uint32_t asInt;
+    uint32_t rangeRowsFloat;
+    uint32_t rangeRowCount;
     uint64_t lo;
     uint32_t occupants;
     uint32_t nextAtPoint;
@@ -1912,11 +1912,11 @@ TMB_ROUTINE(0x18e1d0, "notifyOfOncoming__15HighwayDirectorP7Vehicle", calls, non
         if (lanes == 0)
             trap(0x18e214u);
         bozo::div(ctx->hi, ctx->lo, waypointTotal, lanes);
-        product3 = bozo::fmul(ctx, f[0], f[1]);
-        f[0] = product3;
-        asInt = bozo::ps2f::toInt(product3);
-        f[1] = asInt;
-        const uint32_t range = asInt;
+        rangeRowsFloat = bozo::fmul(ctx, f[0], f[1]);
+        f[0] = rangeRowsFloat;
+        rangeRowCount = bozo::ps2f::toInt(rangeRowsFloat);
+        f[1] = rangeRowCount;
+        const uint32_t range = rangeRowCount;
         const uint32_t section = call.reg(v0);
         rangeEnd = section + range;
         rangeStart = section - range;
@@ -1974,14 +1974,14 @@ TMB_ROUTINE(0x18e1d0, "notifyOfOncoming__15HighwayDirectorP7Vehicle", calls, non
                     const uint32_t positionY = as<HierCsPool>(cs)->positionY;
                     const uint32_t positionX = as<HierCsPool>(cs)->positionX;
                     const uint32_t y = as<Waypoint>(call.reg(v1))->y;
-                    const uint32_t difference = bozo::fsub(ctx, x, positionX);
-                    const uint32_t difference2 = bozo::fsub(ctx, y, positionY);
-                    const uint32_t product = bozo::fmul(ctx, difference, difference);
-                    const uint32_t product2 = bozo::fmul(ctx, difference2, difference2);
-                    const uint32_t sum = bozo::fadd(ctx, product, product2);
-                    bozo::fcompare(ctx, bozo::ps2f::lt(sum, f[20]));
-                    f[0] = product2;
-                    f[1] = sum;
+                    const uint32_t deltaX = bozo::fsub(ctx, x, positionX);
+                    const uint32_t deltaY = bozo::fsub(ctx, y, positionY);
+                    const uint32_t deltaXSq = bozo::fmul(ctx, deltaX, deltaX);
+                    const uint32_t deltaYSq = bozo::fmul(ctx, deltaY, deltaY);
+                    const uint32_t planeDistSq = bozo::fadd(ctx, deltaXSq, deltaYSq);
+                    bozo::fcompare(ctx, bozo::ps2f::lt(planeDistSq, f[20]));
+                    f[0] = deltaYSq;
+                    f[1] = planeDistSq;
                     f[2] = positionX;
                     f[3] = positionY;
                 }
@@ -2042,8 +2042,8 @@ TMB_WAITS(0x18e1d0);
 TMB_ROUTINE(0x18d770, "getVehicleSection__15HighwayDirectorP7Vehicle", calls, none)
 {
     uint32_t rowsPerUnit;
-    uint32_t product;
-    uint32_t asInt;
+    uint32_t rowGuessFloat;
+    uint32_t rowGuessInt;
     uint32_t cs;
     uint32_t waypointCount;
     uint64_t lo;
@@ -2092,11 +2092,11 @@ TMB_ROUTINE(0x18d770, "getVehicleSection__15HighwayDirectorP7Vehicle", calls, no
                 const uint64_t vehicle = call.reg64(a1);
                 const uint64_t offsetVectorAt = call.reg64(29);
                 const uint32_t lhs = as<Vehicle>(static_cast<uint32_t>(vehicle))->cs + 0x10;
-                const uint64_t difference = offsetVectorAt;
+                const uint64_t offsetOut = offsetVectorAt;
                 const uint64_t vehicleArg = vehicle;
                 const uint64_t directorArg = highwayDirector;
                 self = static_cast<uint32_t>(directorArg);
-                call.leave64(a0, difference);
+                call.leave64(a0, offsetOut);
                 call.leave(a1, lhs);
                 call.leave(a2, rhs);
                 call.leave64(s0, vehicleArg);
@@ -2118,15 +2118,15 @@ TMB_ROUTINE(0x18d770, "getVehicleSection__15HighwayDirectorP7Vehicle", calls, no
     {
         rowsPerUnit = as<HighwayDirector>(self)->rowsPerUnit;
         cs = as<Vehicle>(waypoint)->cs;
-        product = bozo::fmul(ctx, projection, rowsPerUnit);
-        f[0] = product;
+        rowGuessFloat = bozo::fmul(ctx, projection, rowsPerUnit);
+        f[0] = rowGuessFloat;
         const uint32_t highway = as<HighwayDirector>(self)->highway;
         {
             const uint32_t csPlus16 = cs + 0x10;
             lanes2 = as<Highway>(highway)->lanes;
-            asInt = bozo::ps2f::toInt(product);
-            f[1] = asInt;
-            guessedRow = asInt;
+            rowGuessInt = bozo::ps2f::toInt(rowGuessFloat);
+            f[1] = rowGuessInt;
+            guessedRow = rowGuessInt;
             middleLane = static_cast<int32_t>(lanes2) >> 1;
             call.leave(v0, lanes2);
             call.leave(v1, middleLane);
@@ -2761,7 +2761,7 @@ TMB_ROUTINE(0x18d9c8, "update__15HighwayDirectorP7Vehicle", calls, none)
 {
     uint32_t spawnCredit;
     uint32_t density;
-    uint32_t sum2;
+    uint32_t newSpawnCredit;
     uint32_t segment2;
     uint32_t rowsPerSegment;
     uint32_t highway;
@@ -3099,12 +3099,12 @@ lane:
     f[1] = density;
     occupants = as<Waypoint>(waypoint)->occupants;
     call.leave(v0, occupants);
-    sum2 = bozo::fadd(ctx, spawnCredit, density);
-    f[0] = sum2;
-    as<HighwayDirector>(self)->carSpawns[0].spawnCredit = sum2;
+    newSpawnCredit = bozo::fadd(ctx, spawnCredit, density);
+    f[0] = newSpawnCredit;
+    as<HighwayDirector>(self)->carSpawns[0].spawnCredit = newSpawnCredit;
     if (wide(occupants) != 0)
     {
-        credit = bozo::fsub(ctx, sum2, f[21]);
+        credit = bozo::fsub(ctx, newSpawnCredit, f[21]);
         if (call.checkpoint(32, kCreditKept)) return;
         goto creditKept;
     }
@@ -3131,9 +3131,9 @@ clockReset:
 tick:
     call.leave(at, 0x3f800000); // 1.0f
     {
-        const uint32_t sum = bozo::fadd(ctx, f[1], 0x3f800000u);
-        as<HighwayDirector>(self)->carSpawns[0].spawnClock = sum;
-        f[0] = sum;
+        const uint32_t newSpawnClock = bozo::fadd(ctx, f[1], 0x3f800000u);
+        as<HighwayDirector>(self)->carSpawns[0].spawnClock = newSpawnClock;
+        f[0] = newSpawnClock;
     }
 done:
     call.leave64(ra, as<HighwayDirectorUpdateFrame>(call.sp())->savedRa);
@@ -3791,9 +3791,9 @@ spawnCheck:
                 {
                      // type: s0 HighwayCarSpawn 0x8
                     const uint32_t spawnCredit = as<HighwayCarSpawn>(carRecord - 0x8)->spawnCredit;
-                    const uint32_t sum = bozo::fadd(ctx, spawnCredit, density2);
-                    as<HighwayCarSpawn>(carRecord - 0x8)->spawnCredit = sum;
-                    credit = sum;
+                    const uint32_t newSpawnCredit = bozo::fadd(ctx, spawnCredit, density2);
+                    as<HighwayCarSpawn>(carRecord - 0x8)->spawnCredit = newSpawnCredit;
+                    credit = newSpawnCredit;
                     f[1] = spawnCredit;
                 }
                 if (wide(occupants) != 0)
@@ -3858,9 +3858,9 @@ tick:
     {
          // type: v0 HighwayCarSpawn 0x4
         const uint32_t spawnClock = as<HighwayCarSpawn>(spawnAt - 0x4)->spawnClock;
-        const uint32_t sum2 = bozo::fadd(ctx, spawnClock, one);
-        as<HighwayCarSpawn>(spawnAt - 0x4)->spawnClock = sum2;
-        f[0] = sum2;
+        const uint32_t newSpawnClock = bozo::fadd(ctx, spawnClock, one);
+        as<HighwayCarSpawn>(spawnAt - 0x4)->spawnClock = newSpawnClock;
+        f[0] = newSpawnClock;
     }
 nextCar:
     carNumber.setFull(call.reg64(s4));

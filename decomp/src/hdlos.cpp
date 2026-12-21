@@ -1600,7 +1600,7 @@ case1d0d4c:
             const uint32_t hdCurStack = call.reg(s7) + 0x1e40;
             // type: hdCurStack HdCurStack
             pointY = as<HdCurStack>(hdCurStack - 0x10)->pointY;
-            const uint32_t s0Value = call.sp() + offsetof(HdColGrid3Frame, localPoint);
+            const uint32_t destination = call.sp() + offsetof(HdColGrid3Frame, localPoint);
             f[0] = std::bit_cast<uint32_t>(as<hierrotate>(nodes7)->translationX);
             fromZ = as<HdCurStack>(hdCurStack)->fromZ;
             fromX2 = bozo::fsub(ctx, fromX, f[0]);
@@ -1637,9 +1637,9 @@ case1d0d4c:
                 f[6] = difference6;
             }
             call.leave(v0, hierNodeList2);
-            call.leave(a0, s0Value);
+            call.leave(a0, destination);
             call.leave(a1, hdCurStack);
-            call.leave(s0, s0Value);
+            call.leave(s0, destination);
             call.leave(s1, pointAt);
             call.leave(s2, nodes7);
             call.leave(s3, hdCurStack);
@@ -2632,13 +2632,13 @@ case1d1610:
         {
             const uint32_t hdCurStack3 = call.reg(s5) + 0x1e40;
             // type: hdCurStack3 HdCurStack
-            const uint32_t s0Value = call.reg(s1) + 0x10;
+            const uint32_t rhs = call.reg(s1) + 0x10;
             const uint32_t pointAt = hdCurStack3 + offsetof(HdCurStack, point);
-            hdCurStack = s0Value;
+            hdCurStack = rhs;
             call.leave(a0, hdCurStack3);
             call.leave(a1, hdCurStack3);
-            call.leave(a2, s0Value);
-            call.leave(s0, s0Value);
+            call.leave(a2, rhs);
+            call.leave(s0, rhs);
             call.leave(s2, hdCurStack3);
             call.leave(s4, pointAt);
         }
@@ -2757,9 +2757,9 @@ case1d16e4:
                 f[4] = difference4;
                 f[5] = difference5;
             }
-            const uint64_t a0Value43 = a0Value19;
+            const uint64_t destination = a0Value19;
             hdCurStack = hdCurStack4;
-            call.leave64(a0, a0Value43);
+            call.leave64(a0, destination);
             call.leave(a1, hdCurStack4);
             call.leave(s0, hdCurStack4);
             call.leave(s2, s2Value);

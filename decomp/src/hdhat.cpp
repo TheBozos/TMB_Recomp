@@ -364,16 +364,16 @@ TMB_ROUTINE(0x1cfa60, "hdLodNode__FP8_hierlodPP9_hierhead", calls, none)
             {
                 const uint64_t a1Value = call.reg64(a1);
                 const uint64_t a0Value = call.reg64(a0);
-                const uint32_t a2Value = static_cast<uint32_t>(a0Value) + 0x10;
-                const uint32_t a1Value2 = sym::hdCurStack_53cc30 + 0x10;
+                const uint32_t rhs = static_cast<uint32_t>(a0Value) + 0x10;
+                const uint32_t lhs = sym::hdCurStack_53cc30 + 0x10;
                 const uint64_t a0Value2 = call.reg64(sp);
-                const uint64_t a0Value3 = a0Value2;
+                const uint64_t difference = a0Value2;
                 const uint64_t s1Value = a0Value;
                 const uint64_t s2Value = a1Value;
                 hierHeadRef = static_cast<uint32_t>(s2Value);
-                call.leave64(a0, a0Value3);
-                call.leave(a1, a1Value2);
-                call.leave(a2, a2Value);
+                call.leave64(a0, difference);
+                call.leave(a1, lhs);
+                call.leave(a2, rhs);
                 call.leave(s0, 0);
                 call.leave64(s1, s1Value);
                 call.leave64(s2, s2Value);
@@ -627,11 +627,11 @@ TMB_ROUTINE(0x1cec90, "hdHatTest__FP8_fvectorT0P14ColorUnionType", calls, none)
         as<HdHatTestFrame>(call.sp())->savedF23 = f[23];
         const uint64_t a2Value = call.reg64(a2);
         as<HdHatTestFrame>(call.sp())->savedF22 = f[22];
-        const uint64_t a0Value2 = call.reg64(sp);
+        const uint64_t destination = call.reg64(sp);
         as<HdHatTestFrame>(call.sp())->savedF21 = f[21];
         as<HdHatTestFrame>(call.sp())->savedF20 = f[20];
         sdata->hdStartPt_4fbeb4 = static_cast<uint32_t>(hdStartPt_4fbeb4);
-        call.leave64(a0, a0Value2);
+        call.leave64(a0, destination);
         call.leave64(a1, hdStartPt_4fbeb4);
         call.leave64(s0, a2Value);
         call.leave64(s1, a1Value);
@@ -770,11 +770,11 @@ useDefault:
     {
         {
             f[12] = 0;
-            const uint64_t s1Value = call.reg64(s1);
+            const uint64_t vector = call.reg64(s1);
             f[14] = 0x3f800000u;
             f[13] = 0u;
             call.leave(at, 0x3f800000);
-            if (call.callGuest(8, kMathfSetFVector, kDefaultNormal, {argIn64(a0, s1Value)})) return;
+            if (call.callGuest(8, kMathfSetFVector, kDefaultNormal, {argIn64(a0, vector)})) return;
         }
     }
 defaultNormal:
@@ -1165,10 +1165,10 @@ case1cf0cc:
         {
             const uint32_t s0Value10 = call.reg(s7) - 0x33d0;
             hdCurStack = s0Value10;
-            const uint64_t s1Value3 = wide(nodes4Plus16);
+            const uint64_t rhs = wide(nodes4Plus16);
             call.leave(a0, s0Value10);
             call.leave(a1, s0Value10);
-            call.leave64(a2, s1Value3);
+            call.leave64(a2, rhs);
             call.leave(s0, s0Value10);
         }
         if (call.callGuest(8, kMathfSubVector, kStartMoved)) return;
@@ -1176,10 +1176,10 @@ case1cf0cc:
         {
             const uint32_t hdCurStackPlus162 = hdCurStack + 0x10;
             hdCurStack = hdCurStackPlus162;
-            const uint64_t s1Value4 = call.reg64(s1);
+            const uint64_t rhs2 = call.reg64(s1);
             call.leave(a0, hdCurStackPlus162);
             call.leave(a1, hdCurStackPlus162);
-            call.leave64(a2, s1Value4);
+            call.leave64(a2, rhs2);
             call.leave(s0, hdCurStackPlus162);
         }
         if (call.callGuest(8, kMathfSubVector, kEndMoved)) return;
@@ -1236,10 +1236,10 @@ case1cf11c:
                 f[5] = difference6;
                 f[6] = difference7;
             }
-            const uint64_t a0Value19 = a0Value6;
+            const uint64_t destination = a0Value6;
             hdCurStack = hdCurStack4;
             call.leave(v0, hierNodeList4);
-            call.leave64(a0, a0Value19);
+            call.leave64(a0, destination);
             call.leave(a1, hdCurStack4);
             call.leave(s0, hdCurStack4);
             call.leave(s1, pointAt);
@@ -2005,11 +2005,11 @@ groupNode:
         const uint32_t word4 = as<hierhead>(call.reg(s0))->word4;
         // type: hdCurStack2 HdCurStack
         const uint32_t animInst2 = as<HdCurStack>(hdCurStack2)->animInst;
-        const uint32_t a0Value7 = call.reg(s0) + 8;
+        const uint32_t head2 = call.reg(s0) + 8;
         const uint32_t pointAt2 = hdCurStack2 + offsetof(HdCurStack, point);
         as<HdHatTraverseFrame>(call.sp())->node = word4;
         call.leave(v0, word4);
-        if (call.callGuest(8, kHdPush, kGroupPushed, {argIn(a0, a0Value7), argIn(a1, hdCurStack2), argIn(a2, pointAt2), argIn(a3, 1), argIn(t0, animInst2)})) return;
+        if (call.callGuest(8, kHdPush, kGroupPushed, {argIn(a0, head2), argIn(a1, hdCurStack2), argIn(a2, pointAt2), argIn(a3, 1), argIn(t0, animInst2)})) return;
     }
 groupPushed:
     call.leave(s1, as<HdHatTraverseFrame>(call.sp())->node);
@@ -2407,12 +2407,12 @@ place:
     {
         const uint32_t hdCurStack2 = call.reg(s6) - 0x33d0; // hdCurStack
         fromZ = as<HdCurStack>(hdCurStack2)->fromZ;
-        const uint32_t s1Value3 = call.sp() + offsetof(HdColNode3Frame, hitOffset);
+        const uint32_t difference5 = call.sp() + offsetof(HdColNode3Frame, hitOffset);
         fromY = as<HdCurStack>(hdCurStack2)->fromY;
         f[2] = fromY;
         hitX2 = call.read<uint32_t>(call.reg(s6) - 0x33d0);
         f[1] = hitX2;
-        const uint32_t a1Value = call.sp() + offsetof(HdColNode3Frame, hitX);
+        const uint32_t lhs = call.sp() + offsetof(HdColNode3Frame, hitX);
         {
             as<HdColNode3Frame>(call.sp())->hitY = fromY;
             as<HdColNode3Frame>(call.sp())->hitX = hitX2;
@@ -2422,11 +2422,11 @@ place:
             f[0] = difference3;
             f[3] = f3Value3;
         }
-        call.leave(a0, s1Value3);
-        call.leave(a1, a1Value);
+        call.leave(a0, difference5);
+        call.leave(a1, lhs);
         call.leave(a2, hdCurStack2);
         call.leave(s0, hdCurStack2);
-        call.leave(s1, s1Value3);
+        call.leave(s1, difference5);
         endCopy = call.reg(s1);
     }
     if (call.callGuest(8, kMathfSubVector, kOffsetFound)) return;

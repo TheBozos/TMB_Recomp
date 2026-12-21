@@ -3732,7 +3732,7 @@ haveLockOn:
     {
         const uint32_t game2 = sdata->game;
         const uint32_t playerIndex = as<Hud>(call.reg(s2))->playerIndex;
-        const uint32_t s0Value = call.sp() + offsetof(HudBuildReticleStuffFrame, aimX);
+        const uint32_t difference = call.sp() + offsetof(HudBuildReticleStuffFrame, aimX);
         const uint32_t v1Value2 = game2 + 0x150000u;
         // type: a1 Vehicle
         const uint32_t cs = as<Vehicle>(call.reg(a1))->cs;
@@ -3743,19 +3743,19 @@ haveLockOn:
         const uint32_t cs2Plus16 = cs2 + 0x10;
         call.leave(v0, v0Value3);
         call.leave(v1, v1Value3);
-        call.leave(a0, s0Value);
+        call.leave(a0, difference);
         call.leave(a1, csPlus16);
         call.leave(a2, cs2Plus16);
-        call.leave(s0, s0Value);
+        call.leave(s0, difference);
         call.leave(s1, 0x150000);
     }
     if (call.callGuest(8, kMathfSubVector, kToTarget)) return;
 toTarget:
     {
         const uint32_t playerIndex2 = as<Hud>(call.reg(s2))->playerIndex;
-        const uint64_t s0Value2 = call.reg64(s0);
+        const uint64_t sum = call.reg64(s0);
         const uint32_t game3 = sdata->game;
-        const uint64_t s0Value3 = call.reg64(s0);
+        const uint64_t rhs = call.reg64(s0);
         c0_1 = 0x3dcccccdu; // 0.1f
         f[0] = c0_1;
         const uint32_t v0Value4 = playerIndex2 << 2;
@@ -3777,7 +3777,7 @@ toTarget:
         as<HudBuildReticleStuffFrame>(call.sp())->aimZ = aimZ2;
         call.leave(v0, v0Value4);
         call.leave(v1, v1Value5);
-        if (call.callGuest(8, kMathfAddVector, kAimPoint, {argIn64(a0, s0Value2), argIn(a1, cs3Plus16), argIn64(a2, s0Value3)})) return;
+        if (call.callGuest(8, kMathfAddVector, kAimPoint, {argIn64(a0, sum), argIn(a1, cs3Plus16), argIn64(a2, rhs)})) return;
     }
 aimPoint:
     if (call.callGuest(8, kMathfTransform3dTo2d, kProjected, {argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(sp))})) return;
@@ -3841,13 +3841,13 @@ projected:
     {
         {
             const uint32_t skillInsideTime = as<Vehicle>(vehicle3)->skillInsideTime;
-            const uint64_t s0Value5 = call.reg64(s0);
+            const uint64_t animHandle5 = call.reg64(s0);
             const uint32_t skillInsideTime8 = skillInsideTime + 1;
             as<Vehicle>(vehicle3)->skillInsideTime = skillInsideTime8;
             const uint32_t playerIndex3 = as<Hud>(call.reg(s2))->playerIndex;
             const uint32_t kind3 = playerIndex3 + 0xfce;
             call.leave(v0, skillInsideTime8);
-            if (call.callGuest(8, kAnimationGetHandle, kGrowHandle, {argIn64(a0, s0Value5), argIn(a1, kind3), argIn(a2, 0), argIn(a3, 0)})) return;
+            if (call.callGuest(8, kAnimationGetHandle, kGrowHandle, {argIn64(a0, animHandle5), argIn(a1, kind3), argIn(a2, 0), argIn(a3, 0)})) return;
         }
     growHandle:
         {
@@ -3881,9 +3881,9 @@ projected:
     {
         {
             const uint32_t playerIndex4 = as<Hud>(call.reg(s2))->playerIndex;
-            const uint64_t s0Value8 = call.reg64(s0);
+            const uint64_t animHandle6 = call.reg64(s0);
             const uint32_t kind4 = playerIndex4 + 0xfce;
-            if (call.callGuest(8, kAnimationGetHandle, kRestHandle, {argIn64(a0, s0Value8), argIn(a1, kind4), argIn(a2, 0), argIn(a3, 0)})) return;
+            if (call.callGuest(8, kAnimationGetHandle, kRestHandle, {argIn64(a0, animHandle6), argIn(a1, kind4), argIn(a2, 0), argIn(a3, 0)})) return;
         }
     restHandle:
         f[12] = 0;
@@ -3905,10 +3905,10 @@ checkHold:
         goto readWeapon;
     {
         as<Vehicle>(call.reg(a0))->skillInsideTime = call.reg(v1);
-        const uint64_t s0Value9 = call.reg64(s0);
+        const uint64_t animHandle7 = call.reg64(s0);
         const uint32_t playerIndex5 = as<Hud>(call.reg(s2))->playerIndex;
         const uint32_t kind5 = playerIndex5 + 0xfce;
-        if (call.callGuest(8, kAnimationGetHandle, kHoldHandle, {argIn64(a0, s0Value9), argIn(a1, kind5), argIn(a3, 1)})) return;
+        if (call.callGuest(8, kAnimationGetHandle, kHoldHandle, {argIn64(a0, animHandle7), argIn(a1, kind5), argIn(a3, 1)})) return;
     }
 holdHandle:
     if (call.callGuest(8, kAnimationStart, kHoldStarted, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)})) return;
@@ -3940,13 +3940,13 @@ outsideBox:
     }
     {
         const uint32_t playerIndex6 = as<Hud>(call.reg(s2))->playerIndex;
-        const uint32_t s0Value10 = call.sp() + offsetof(HudBuildReticleStuffFrame, reticleAnim);
+        const uint32_t animHandle = call.sp() + offsetof(HudBuildReticleStuffFrame, reticleAnim);
         const uint32_t kind6 = playerIndex6 + 0xfce;
-        call.leave(a0, s0Value10);
+        call.leave(a0, animHandle);
         call.leave(a1, kind6);
         call.leave(a2, 0);
         call.leave(a3, 0);
-        call.leave(s0, s0Value10);
+        call.leave(s0, animHandle);
     }
     if (call.callGuest(8, kAnimationGetHandle, kShrinkHandle)) return;
 shrinkHandle:
@@ -3961,9 +3961,9 @@ shrinkSpeed:
 shrinkStarted:
     {
         const uint32_t playerIndex7 = as<Hud>(call.reg(s2))->playerIndex;
-        const uint64_t s0Value12 = call.reg64(s0);
+        const uint64_t animHandle2 = call.reg64(s0);
         const uint32_t kind7 = playerIndex7 + 0xfce;
-        if (call.callGuest(8, kAnimationGetHandle, kShrinkHoldHandle, {argIn64(a0, s0Value12), argIn(a1, kind7), argIn(a2, 0), argIn(a3, 1)})) return;
+        if (call.callGuest(8, kAnimationGetHandle, kShrinkHoldHandle, {argIn64(a0, animHandle2), argIn(a1, kind7), argIn(a2, 0), argIn(a3, 1)})) return;
     }
 shrinkHoldHandle:
     if (call.callGuest(8, kAnimationPause, kShrinkHoldPaused, {argIn64(a0, call.reg64(s0))})) return;
@@ -3997,13 +3997,13 @@ noTarget:
         }
         {
             const uint32_t playerIndex8 = as<Hud>(call.reg(s2))->playerIndex;
-            const uint32_t s0Value13 = call.sp() + offsetof(HudBuildReticleStuffFrame, reticleAnim);
+            const uint32_t animHandle3 = call.sp() + offsetof(HudBuildReticleStuffFrame, reticleAnim);
             const uint32_t kind = playerIndex8 + 0xfce;
-            call.leave(a0, s0Value13);
+            call.leave(a0, animHandle3);
             call.leave(a1, kind);
             call.leave(a2, 0);
             call.leave(a3, 0);
-            call.leave(s0, s0Value13);
+            call.leave(s0, animHandle3);
         }
         if (call.callGuest(8, kAnimationGetHandle, kLostHandle)) return;
     lostHandle:
@@ -4018,9 +4018,9 @@ noTarget:
     lostStarted:
         {
             const uint32_t playerIndex9 = as<Hud>(call.reg(s2))->playerIndex;
-            const uint64_t s0Value15 = call.reg64(s0);
+            const uint64_t animHandle4 = call.reg64(s0);
             const uint32_t kind2 = playerIndex9 + 0xfce;
-            if (call.callGuest(8, kAnimationGetHandle, kLostHoldHandle, {argIn64(a0, s0Value15), argIn(a1, kind2), argIn(a2, 0), argIn(a3, 1)})) return;
+            if (call.callGuest(8, kAnimationGetHandle, kLostHoldHandle, {argIn64(a0, animHandle4), argIn(a1, kind2), argIn(a2, 0), argIn(a3, 1)})) return;
         }
     lostHoldHandle:
         if (call.callGuest(8, kAnimationPause, kLostHoldPaused, {argIn64(a0, call.reg64(s0))})) return;
@@ -7743,13 +7743,13 @@ gotView:
     offsetTurned:
         {
             const uint32_t vehicle2 = as<Hud>(call.reg(s4))->vehicle;
-            const uint32_t s1Value = call.sp() + offsetof(HudBuildLaserStuffFrame, laserStart);
-            const uint64_t s2Value3 = call.reg64(s2);
-            const uint32_t a1Value2 = vehicle2 + 0x1d0;
-            call.leave(a0, s1Value);
-            call.leave(a1, a1Value2);
-            call.leave64(a2, s2Value3);
-            call.leave(s1, s1Value);
+            const uint32_t sum4 = call.sp() + offsetof(HudBuildLaserStuffFrame, laserStart);
+            const uint64_t rhs = call.reg64(s2);
+            const uint32_t lhs = vehicle2 + 0x1d0;
+            call.leave(a0, sum4);
+            call.leave(a1, lhs);
+            call.leave64(a2, rhs);
+            call.leave(s1, sum4);
         }
         if (call.callGuest(8, kMathfAddVector, kStartSet)) return;
     startSet:
@@ -10681,12 +10681,12 @@ afterUpdateWeaponDisplay:
     afterAimMatrix:
         {
             f[12] = 0;
-            const uint32_t s4Value = call.sp() + offsetof(HudUpdateHUDPositionFrame, aimOffset);
+            const uint32_t vector2 = call.sp() + offsetof(HudUpdateHUDPositionFrame, aimOffset);
             f[13] = 0x41200000u;
             f[14] = 0u;
             call.leave(at, 0x41200000);
-            call.leave(a0, s4Value);
-            call.leave(s4, s4Value);
+            call.leave(a0, vector2);
+            call.leave(s4, vector2);
         }
         if (call.callGuest(8, kMathfSetFVector, kAfterAimOffset)) return;
     afterAimOffset:
@@ -10714,12 +10714,12 @@ afterUpdateWeaponDisplay:
         {
             const uint32_t v0Value24 = call.reg(v0) << 2;
             const uint32_t v1Value5 = call.reg(v1) + v0Value24;
-            const uint32_t a0Value3 = call.reg(a0) + 0x10;
+            const uint32_t sum6 = call.reg(a0) + 0x10;
             const uint32_t cs2 = element<&Camera::cs>(v1Value5 + 0x370);
             const uint32_t cs2Plus16 = cs2 + 0x10;
             call.leave(v0, v0Value24);
             call.leave(v1, v1Value5);
-            if (call.callGuest(8, kMathfAddVector, kAfterAimPlace, {argIn(a0, a0Value3), argIn(a1, cs2Plus16)})) return;
+            if (call.callGuest(8, kMathfAddVector, kAfterAimPlace, {argIn(a0, sum6), argIn(a1, cs2Plus16)})) return;
         }
     afterAimPlace:
         call.leave(v1, sdata->game);
@@ -10777,11 +10777,11 @@ afterMarkerOffset:
 markerLow:
     {
         f[12] = 0;
-        const uint64_t s4Value4 = call.reg64(s4);
+        const uint64_t vector3 = call.reg64(s4);
         f[13] = 0x41200000u;
         f[14] = 0u;
         call.leave(at, 0x41200000);
-        if (call.callGuest(8, kMathfSetFVector, kAfterMarkerLow, {argIn64(a0, s4Value4)})) return;
+        if (call.callGuest(8, kMathfSetFVector, kAfterMarkerLow, {argIn64(a0, vector3)})) return;
     }
 afterMarkerLow:
     call.leave(v1, sdata->game);
@@ -10894,12 +10894,12 @@ afterSpectreAngles:
 afterSpectreMatrix:
     {
         f[12] = 0;
-        const uint32_t s0Value4 = call.sp() + offsetof(HudUpdateHUDPositionFrame, aimOffset);
+        const uint32_t vector = call.sp() + offsetof(HudUpdateHUDPositionFrame, aimOffset);
         f[13] = 0x40f00000u;
         f[14] = 0u;
         call.leave(at, 0x40f00000);
-        call.leave(a0, s0Value4);
-        call.leave(s0, s0Value4);
+        call.leave(a0, vector);
+        call.leave(s0, vector);
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterSpectreOffset)) return;
 afterSpectreOffset:
@@ -10927,12 +10927,12 @@ afterSpectreOffset:
     {
         const uint32_t v0Value32 = call.reg(v0) << 2;
         const uint32_t v1Value12 = call.reg(v1) + v0Value32;
-        const uint32_t a0Value6 = call.reg(a0) + 0x10;
+        const uint32_t sum7 = call.reg(a0) + 0x10;
         const uint32_t cs6 = element<&Camera::cs>(v1Value12 + 0x370);
         const uint32_t cs6Plus16 = cs6 + 0x10;
         call.leave(v0, v0Value32);
         call.leave(v1, v1Value12);
-        if (call.callGuest(8, kMathfAddVector, kAfterSpectrePlace, {argIn(a0, a0Value6), argIn(a1, cs6Plus16)})) return;
+        if (call.callGuest(8, kMathfAddVector, kAfterSpectrePlace, {argIn(a0, sum7), argIn(a1, cs6Plus16)})) return;
     }
 afterSpectrePlace:
     call.leave(v1, sdata->game);
@@ -13796,10 +13796,10 @@ afterGetIdColor2:
             const uint32_t v0Value137 = game7 + call.reg(s2);
             // type: v0Value137 TheGame 0x1a8000
             const uint32_t cs2 = fieldAt<&FinalBoss::cs>(v0Value137 + 0x3500);
-            const uint64_t s7Value = call.reg64(s7);
+            const uint64_t destination = call.reg64(s7);
             const uint32_t cs2Plus16 = cs2 + 0x10;
             call.leave(v0, v0Value137);
-            if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector3, {argIn64(a0, s7Value), argIn(a1, cs2Plus16)})) return;
+            if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector3, {argIn64(a0, destination), argIn(a1, cs2Plus16)})) return;
         }
     afterMathfCopyVector3:
         call.leave(v1, as<Vehicle>(call.reg(s0))->vehicleKind);

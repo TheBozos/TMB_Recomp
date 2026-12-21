@@ -462,18 +462,18 @@ TMB_ROUTINE(0x1295d8, "InitAfter__7EnvHeli", calls, none)
         {
             f[12] = 0x42c80000u;
             const uint64_t a0Value = call.reg64(a0);
-            const uint32_t s3Value = static_cast<uint32_t>(a0Value) + 0xa0;
+            const uint32_t vector = static_cast<uint32_t>(a0Value) + 0xa0;
             f[13] = 0x43e28000u; // 453.0f
             f[14] = sdata->HELI_HEIGHT;
             self = 4u;
             const uint64_t s4Value2 = a0Value;
             envHeli = static_cast<uint32_t>(s4Value2);
             call.leave(at, 0x42c80000);
-            call.leave(a0, s3Value);
+            call.leave(a0, vector);
             call.leave(s0, 3);
             call.leave(s1, 4);
             call.leave(s2, 2);
-            call.leave(s3, s3Value);
+            call.leave(s3, vector);
             attractPoint = call.reg(s3);
             call.leave64(s4, s4Value2);
             call.leave(s5, 1);
@@ -499,13 +499,13 @@ afterMathfSetFVector2:
         as<EnvHeli>(attractPoint - 0xd0)->attractPoints[1].neighbourCount = call.reg(s0);
         as<EnvHeli>(attractPoint - 0xd0)->attractPoints[1].neighbours[0] = call.reg(s2);
         as<EnvHeli>(attractPoint - 0xd0)->attractPoints[1].neighbours[1] = call.reg(s0);
-        const uint32_t s3Value2 = envHeli + 0x100;
+        const uint32_t vector2 = envHeli + 0x100;
         f[12] = 0xc4970000u;
         f[13] = 0x448ee000u; // 1143.0f
         f[14] = sdata->HELI_HEIGHT;
         call.leave(at, 0xc4970000u);
-        call.leave(a0, s3Value2);
-        call.leave(s3, s3Value2);
+        call.leave(a0, vector2);
+        call.leave(s3, vector2);
         attractPoint = call.reg(s3);
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3)) return;
@@ -527,13 +527,13 @@ afterMathfSetFVector4:
         as<EnvHeli>(attractPoint - 0x130)->attractPoints[3].neighbourCount = call.reg(s0);
         as<EnvHeli>(attractPoint - 0x130)->attractPoints[3].neighbours[0] = call.reg(s5);
         as<EnvHeli>(attractPoint - 0x130)->attractPoints[3].neighbours[1] = call.reg(s2);
-        const uint32_t s3Value3 = envHeli + 0x160;
+        const uint32_t vector3 = envHeli + 0x160;
         f[12] = 0x44998000u; // 1228.0f
         f[13] = 0xc3520000u;
         f[14] = sdata->HELI_HEIGHT;
         call.leave(at, 0xc3520000u);
-        call.leave(a0, s3Value3);
-        call.leave(s3, s3Value3);
+        call.leave(a0, vector3);
+        call.leave(s3, vector3);
         attractPoint = call.reg(s3);
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector5)) return;
@@ -810,10 +810,10 @@ afterSmoothEasyInAngleTC1:
         const uint32_t hierCsPool2 = as<EnvHeli>(envHeliSaved)->cs;
         // type: hierCsPool2 HierCsPool
         f[12] = f[20];
-        const uint64_t s1Value = call.reg64(s1);
+        const uint64_t envHeli2 = call.reg64(s1);
         as<HierCsPool>(hierCsPool2)->yaw = f[0];
         call.leave(v0, hierCsPool2);
-        if (call.callGuest(8, kUpdateRot, kAfterUpdateRot1, {argIn64(a0, s1Value)})) return;
+        if (call.callGuest(8, kUpdateRot, kAfterUpdateRot1, {argIn64(a0, envHeli2)})) return;
     }
 afterUpdateRot1:
     if (call.callGuest(8, kUpdateTrans, kAfterUpdateTrans1, {argIn64(a0, call.reg64(s1))})) return;
@@ -1056,11 +1056,11 @@ afterSmoothEasyInAngleTC3:
     {
         const uint32_t hierCsPool4 = as<EnvHeli>(envHeliSaved)->cs;
         // type: hierCsPool4 HierCsPool
-        const uint64_t s1Value2 = call.reg64(s1);
+        const uint64_t envHeli3 = call.reg64(s1);
         as<HierCsPool>(hierCsPool4)->pitch = f[0];
         f[12] = as<EnvHeliUpdateEnvHeliFrame>(call.sp())->chaseYaw;
         call.leave(v0, hierCsPool4);
-        if (call.callGuest(8, kUpdateRot, kAfterUpdateRot2, {argIn64(a0, s1Value2)})) return;
+        if (call.callGuest(8, kUpdateRot, kAfterUpdateRot2, {argIn64(a0, envHeli3)})) return;
     }
 afterUpdateRot2:
     {
@@ -1164,10 +1164,10 @@ afterSmoothEasyInTC8:
         afterMulTransVec:
             {
                 const uint32_t cs4 = as<EnvHeli>(envHeliSaved)->cs;
-                const uint64_t s0Value8 = call.reg64(s0);
-                const uint64_t s0Value9 = call.reg64(s0);
+                const uint64_t sum = call.reg64(s0);
+                const uint64_t rhs = call.reg64(s0);
                 const uint32_t cs4Plus16 = cs4 + 0x10;
-                if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector, {argIn64(a0, s0Value8), argIn(a1, cs4Plus16), argIn64(a2, s0Value9)})) return;
+                if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector, {argIn64(a0, sum), argIn(a1, cs4Plus16), argIn64(a2, rhs)})) return;
             }
         afterMathfAddVector:
             {
@@ -1729,9 +1729,9 @@ TMB_ROUTINE(0x12a0f0, "UpdateDeath__7EnvHeli", calls, none)
     afterMulTransVec:
         {
             const uint32_t cs = as<EnvHeli>(envHeliSaved)->cs;
-            const uint64_t a2Value = call.reg64(sp);
+            const uint64_t rhs = call.reg64(sp);
             const uint32_t csPlus16 = cs + 0x10;
-            if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector, {argIn(a0, csPlus16), argIn(a1, csPlus16), argIn64(a2, a2Value)})) return;
+            if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector, {argIn(a0, csPlus16), argIn(a1, csPlus16), argIn64(a2, rhs)})) return;
         }
     afterMathfAddVector:
         call.leave64(ra, as<EnvHeliUpdateDeathFrame>(call.sp())->savedRa);
@@ -1825,7 +1825,7 @@ TMB_ROUTINE(0x12a228, "Regen__7EnvHeli", calls, none)
     {
         as<EnvHeliRegenFrame>(call.sp())->savedF20 = f[20];
         const uint64_t envHeli = call.reg64(a0);
-        const uint32_t a1Value = static_cast<uint32_t>(envHeli) + 0x160;
+        const uint32_t source = static_cast<uint32_t>(envHeli) + 0x160;
         as<EnvHeli>(static_cast<uint32_t>(envHeli))->alive = 1u;
         const uint32_t cs = as<EnvHeli>(static_cast<uint32_t>(envHeli))->cs;
         as<EnvHeli>(static_cast<uint32_t>(envHeli))->dying = 0;
@@ -1839,7 +1839,7 @@ TMB_ROUTINE(0x12a228, "Regen__7EnvHeli", calls, none)
         call.leave(v0, 0xffffffffu);
         call.leave(v1, 3);
         call.leave(a0, csPlus16);
-        call.leave(a1, a1Value);
+        call.leave(a1, source);
         call.leave64(s0, envHeli);
         self = call.reg(s0);
         call.leave(s1, 1);
@@ -1850,7 +1850,7 @@ afterMathfCopyVector:
         f[20] = 0;
         const uint32_t hierCsPool = as<EnvHeli>(self)->cs;
         // type: hierCsPool HierCsPool
-        const uint32_t a0Value3 = self + 0x30;
+        const uint32_t vector = self + 0x30;
         f[0] = 0x43960000u;
         f[12] = 0u;
         f[13] = 0u;
@@ -1858,7 +1858,7 @@ afterMathfCopyVector:
         as<HierCsPool>(hierCsPool)->positionZ = 0x43960000u;
         call.leave(at, 0x43960000);
         call.leave(v0, hierCsPool);
-        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1, {argIn(a0, a0Value3)})) return;
+        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1, {argIn(a0, vector)})) return;
     }
 afterMathfSetFVector1:
     {
@@ -1866,8 +1866,8 @@ afterMathfSetFVector1:
         f[12] = f[20];
         f[13] = f[20];
         f[14] = f[20];
-        const uint32_t a0Value4 = cs2 + 0x60;
-        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2, {argIn(a0, a0Value4)})) return;
+        const uint32_t vector2 = cs2 + 0x60;
+        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2, {argIn(a0, vector2)})) return;
     }
 afterMathfSetFVector2:
     f[12] = f[20];

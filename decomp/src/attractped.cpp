@@ -979,15 +979,15 @@ TMB_ROUTINE(0x10ca00, "changePts__10AttractPedP15PedAttractPointT1", calls, none
         as<AttractPed>(static_cast<uint32_t>(attractPed))->nextPoint = static_cast<uint32_t>(nextPoint);
         const uint64_t a1Value = call.reg64(a1);
         const uint32_t currentPoint = as<AttractPed>(static_cast<uint32_t>(attractPed))->currentPoint;
-        const uint32_t s1Value = static_cast<uint32_t>(attractPed) + 0x50;
+        const uint32_t difference = static_cast<uint32_t>(attractPed) + 0x50;
         call.leave64(v0, nextPoint);
-        call.leave(a0, s1Value);
+        call.leave(a0, difference);
         call.leave(a3, currentPoint);
         call.leave64(t0, a1Value);
         call.leave(t1, 0xfffffff8u);
         call.leave64(s0, attractPed);
         self = call.reg(s0);
-        call.leave(s1, s1Value);
+        call.leave(s1, difference);
     }
     attractped_stepPointCount(call, call.reg(a3), -1);
     as<AttractPed>(self)->currentPoint = call.reg(t0);
@@ -1307,12 +1307,12 @@ inited:
     {
         f[12] = 0;
         as<AttractPed>(self)->deathTimer = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
-        const uint32_t a0Value = self + 0x40;
+        const uint32_t vector = self + 0x40;
         as<AttractPed>(self)->down = 1u;
         f[13] = 0u;
         f[14] = 0u;
         call.leave(v0, 1);
-        call.leave(a0, a0Value);
+        call.leave(a0, vector);
     }
     if (call.callGuest(8, kSetFVector, kZeroed))
         return;
@@ -5665,13 +5665,13 @@ burning:
 toHit:
     {
         f[20] = 0;
-        const uint64_t a0Value2 = call.reg64(sp);
+        const uint64_t vector = call.reg64(sp);
         f[14] = 0x40a00000u;
         f[12] = 0u;
         f[13] = 0u;
         f[15] = 0u;
         call.leave(at, 0x40a00000);
-        if (call.callGuest(8, kMathfSetFVector, kPush, {argIn64(a0, a0Value2)})) return;
+        if (call.callGuest(8, kMathfSetFVector, kPush, {argIn64(a0, vector)})) return;
     }
 push:
     if (call.callGuest(8, kCorpseTakeHit, kHit, {argIn64(a1, call.reg64(s3)), argIn64(a2, call.reg64(s4)), argIn64(a3, call.reg64(s2)), argIn64(a0, call.reg64(s0))})) return;
@@ -6026,7 +6026,7 @@ regen:
     {
         as<AttractPed>(attractPedSaved)->currentPoint = point;
         f[20] = 0;
-        const uint32_t a0Value5 = attractPedSaved + 0x50;
+        const uint32_t vector = attractPedSaved + 0x50;
         const uint32_t v1Value6 = call.read<uint32_t>(point + 0x10);
         const uint64_t a1Value2 = call.read<uint64_t>(point + 0x10);
         f[12] = 0u;
@@ -6043,7 +6043,7 @@ regen:
         call.leave(at, 0x3f800000);
         call.leave(v0, 0xfffffff8u);
         call.leave64(v1, v1Value9);
-        if (call.callGuest(8, kSetVectorW, kUp, {argIn(a0, a0Value5), argIn64(a1, a1Value4)})) return;
+        if (call.callGuest(8, kSetVectorW, kUp, {argIn(a0, vector), argIn64(a1, a1Value4)})) return;
     }
 up:
     {

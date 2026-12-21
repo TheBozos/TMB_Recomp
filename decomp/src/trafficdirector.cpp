@@ -1945,18 +1945,18 @@ TMB_ROUTINE(0x18d770, "getVehicleSection__15HighwayDirectorP7Vehicle", calls, no
         {
             {
                 const uint64_t highwayDirector = call.reg64(a0);
-                const uint32_t a2Value = static_cast<uint32_t>(highwayDirector) + 0x1c0;
+                const uint32_t rhs = static_cast<uint32_t>(highwayDirector) + 0x1c0;
                 as<HighwayDirectorGetVehicleSectionFrame>(call.sp())->savedF20 = f[20];
                 const uint64_t vehicle = call.reg64(a1);
                 const uint64_t a0Value2 = call.reg64(29);
-                const uint32_t a1Value2 = as<Vehicle>(static_cast<uint32_t>(vehicle))->cs + 0x10;
-                const uint64_t a0Value = a0Value2;
+                const uint32_t lhs = as<Vehicle>(static_cast<uint32_t>(vehicle))->cs + 0x10;
+                const uint64_t difference = a0Value2;
                 const uint64_t s0Value6 = vehicle;
                 const uint64_t s3Value = highwayDirector;
                 self = static_cast<uint32_t>(s3Value);
-                call.leave64(a0, a0Value);
-                call.leave(a1, a1Value2);
-                call.leave(a2, a2Value);
+                call.leave64(a0, difference);
+                call.leave(a1, lhs);
+                call.leave(a2, rhs);
                 call.leave64(s0, s0Value6);
                 waypoint = call.reg(s0);
                 call.leave64(s3, s3Value);
@@ -2330,9 +2330,9 @@ rangeFirst:
     {
         const uint32_t cs = as<Vehicle>(vehicle)->cs;
         f[20] = f[0];
-        const uint64_t s2Value3 = call.reg64(s2);
+        const uint64_t highwayDirector2 = call.reg64(s2);
         const uint32_t csPlus16 = cs + 0x10;
-        if (call.callGuest(8, kGetRangeFromStart, kRangeSecond, {argIn64(a0, s2Value3), argIn(a1, csPlus16)})) return;
+        if (call.callGuest(8, kGetRangeFromStart, kRangeSecond, {argIn64(a0, highwayDirector2), argIn(a1, csPlus16)})) return;
     }
 rangeSecond:
     {
@@ -2346,9 +2346,9 @@ rangeSecond:
         // type: s3 Vehicle
         {
             const uint32_t cs2 = as<Vehicle>(second)->cs;
-            const uint64_t s0Value2 = call.reg64(s0);
+            const uint64_t highwayDirector = call.reg64(s0);
             const uint32_t cs2Plus16 = cs2 + 0x10;
-            if (call.callGuest(8, kGetRangeFromStart, kRangeFirstCar2, {argIn64(a0, s0Value2), argIn(a1, cs2Plus16)})) return;
+            if (call.callGuest(8, kGetRangeFromStart, kRangeFirstCar2, {argIn64(a0, highwayDirector), argIn(a1, cs2Plus16)})) return;
         }
     rangeFirstCar2:
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
@@ -2359,9 +2359,9 @@ rangeSecond:
         // type: s3 Vehicle
         {
             const uint32_t cs3 = as<Vehicle>(second)->cs;
-            const uint64_t s2Value4 = call.reg64(s2);
+            const uint64_t highwayDirector3 = call.reg64(s2);
             const uint32_t cs3Plus16 = cs3 + 0x10;
-            if (call.callGuest(8, kGetRangeFromStart, kRangeSecondCar2, {argIn64(a0, s2Value4), argIn(a1, cs3Plus16)})) return;
+            if (call.callGuest(8, kGetRangeFromStart, kRangeSecondCar2, {argIn64(a0, highwayDirector3), argIn(a1, cs3Plus16)})) return;
         }
     rangeSecondCar2:
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[21]));

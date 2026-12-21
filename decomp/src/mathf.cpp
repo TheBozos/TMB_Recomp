@@ -38,7 +38,7 @@ namespace
     void step(const Call &call, int r, uint32_t by) { call.leave(r, call.reg(r) + by); }
 }
 
-// mathfCopyVector(P8_fvectorT0)
+// void mathfCopyVector(_fvector *destination, _fvector *source): x, y, z copied.
 TMB_ROUTINE(0x1daf88, "mathfCopyVector__FP8_fvectorT0", leaf, f0)
 {
     const uint32_t fvector = call.arg(1);
@@ -90,7 +90,7 @@ TMB_ROUTINE(0x1da6a8, "mathfCrossProduct__FP8_fvectorT0T0", leaf, f0)
     call.leaveF(3, value10);
 }
 
-// mathfAddVector(P8_fvectorT0T0)
+// void mathfAddVector(_fvector *sum, _fvector *lhs, _fvector *rhs): sum = lhs + rhs (x, y, z).
 TMB_ROUTINE(0x1daef0, "mathfAddVector__FP8_fvectorT0T0", leaf, f0)
 {
     const uint32_t fvector = call.arg(2);
@@ -112,7 +112,7 @@ TMB_ROUTINE(0x1daef0, "mathfAddVector__FP8_fvectorT0T0", leaf, f0)
     call.leaveF(1, f12);
 }
 
-// mathfSubVector(P8_fvectorT0T0)
+// void mathfSubVector(_fvector *difference, _fvector *lhs, _fvector *rhs): difference = lhs - rhs (x, y, z).
 TMB_ROUTINE(0x1daf28, "mathfSubVector__FP8_fvectorT0T0", leaf, f0)
 {
     const uint32_t fvector = call.arg(2);
@@ -161,7 +161,7 @@ TMB_ROUTINE(0x1dbae8, "mathfDist3Squared__FP8_fvectorT0", leaf, f0)
     call.leaveF(4, value4);
 }
 
-// mathfSetFVector(_fvector *, float, float, float, float)
+// void mathfSetFVector(_fvector *vector, float x, float y, float z, float w)
 TMB_ROUTINE(0x1dc018, "mathfSetFVector__FP8_fvectorffff", leaf, none)
 {
     const uint32_t fvector = call.arg(0);
@@ -895,9 +895,9 @@ namespace
     }
 }
 
-// void mathfRotMatrixRPH(float m[4][4], _fvector *angles): the rotation for roll (angles z), pitch (x) and heading (y)
-// into m's 3x3 (from f22 sin roll, f24 cos roll, f21 sin pitch, f23 cos pitch, f20 sin heading, f0 cos heading); its
-// fourth row and column cleared and m[3][3] = 1.
+// void mathfRotMatrixRPH(float matrix[4][4], _fvector *angles): the rotation for roll (angles z), pitch (x) and heading (y)
+// into matrix's 3x3 (from f22 sin roll, f24 cos roll, f21 sin pitch, f23 cos pitch, f20 sin heading, f0 cos heading); its
+// fourth row and column cleared and matrix[3][3] = 1.
 TMB_ROUTINE(0x1db230, "mathfRotMatrixRPH__FPA3_fP8_fvector", calls, none)
 {
     uint32_t product13;
@@ -4336,18 +4336,18 @@ TMB_ROUTINE(0x1dc488, "mathfMatrixFromCsAndPlane__FPA3_fP3_csP8_fvector", calls,
         {
             const uint64_t a0Value = call.reg64(a0);
             const uint64_t a1Value = call.reg64(a1);
-            const uint32_t s2Value = static_cast<uint32_t>(a0Value) + 0x20;
+            const uint32_t destination = static_cast<uint32_t>(a0Value) + 0x20;
             const uint64_t a2Value = call.reg64(a2);
             const uint32_t s1Value = static_cast<uint32_t>(a0Value) + 0x10;
-            const uint64_t a1Value2 = a2Value;
+            const uint64_t source = a2Value;
             const uint64_t s0Value = a0Value;
             matrix4 = static_cast<uint32_t>(s0Value);
             const uint64_t s3Value = a1Value;
-            call.leave(a0, s2Value);
-            call.leave64(a1, a1Value2);
+            call.leave(a0, destination);
+            call.leave64(a1, source);
             call.leave64(s0, s0Value);
             call.leave(s1, s1Value);
-            call.leave(s2, s2Value);
+            call.leave(s2, destination);
             call.leave64(s3, s3Value);
         }
     }

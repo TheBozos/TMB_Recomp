@@ -198,7 +198,7 @@ level1:
         f[20] = 0x42480000u;
         f[12] = 0xc3e00000u;
         f[13] = 0xc4408000u; // -770.0f
-        const uint64_t s0Value = call.reg64(s0);
+        const uint64_t vector3 = call.reg64(s0);
         fieldAt<&Clappers::hitId1>(self + 0x70) = 0x2719u;
         f[14] = 0x42480000u;
         fieldAt<&Clappers::hitId2>(self + 0x74) = 0x271au;
@@ -206,7 +206,7 @@ level1:
         call.leave(at, 0xc3e00000u);
         call.leave(v0, 0x2719);
         call.leave(v1, 0x271a);
-        call.leave64(a0, s0Value);
+        call.leave64(a0, vector3);
         call.leave(s1, s1Value);
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
@@ -215,9 +215,9 @@ afterMathfSetFVector1:
         f[12] = 0xc2de0000u;
         f[14] = f[20];
         f[13] = 0xc3d80000u;
-        const uint32_t a0Value2 = self + 0x10;
+        const uint32_t vector = self + 0x10;
         call.leave(at, 0xc3d80000u);
-        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2, {argIn(a0, a0Value2)})) return;
+        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2, {argIn(a0, vector)})) return;
     }
 afterMathfSetFVector2:
     side2Y = 0x3f34fdf4u; // 0.707f
@@ -243,7 +243,7 @@ level7:
         f[20] = 0;
         f[21] = 0x42200000u;
         f[12] = 0xc3390000u;
-        const uint64_t s0Value2 = call.reg64(s0);
+        const uint64_t vector4 = call.reg64(s0);
         as<Clappers>(self)->hitId1 = 0x2776u;
         f[13] = 0u;
         as<Clappers>(self)->hitId2 = 0x2775u;
@@ -251,31 +251,31 @@ level7:
         call.leave(at, 0xc3390000u);
         call.leave(v0, 0x2776);
         call.leave(v1, 0x2775);
-        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3, {argIn64(a0, s0Value2)})) return;
+        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3, {argIn64(a0, vector4)})) return;
     }
 afterMathfSetFVector3:
     {
         const uint32_t s1Value2 = self + 0x4c;
         f[12] = 0x43430000u;
         f[14] = f[21];
-        const uint32_t a0Value3 = self + 0x10;
+        const uint32_t vector2 = self + 0x10;
         f[13] = f[20];
         call.leave(at, 0x43430000);
-        call.leave(a0, a0Value3);
+        call.leave(a0, vector2);
         call.leave(s1, s1Value2);
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4)) return;
 afterMathfSetFVector4:
     {
         f[1] = 0xbf800000u;
-        const uint32_t a0Value4 = self + 0x40;
+        const uint32_t animHandle = self + 0x40;
         f[0] = 0x3f800000u;
         as<Clappers>(self)->side2X = f[20];
         as<Clappers>(self)->side1X = f[20];
         as<Clappers>(self)->side1Y = 0xbf800000u;
         as<Clappers>(self)->side2Y = 0x3f800000u;
         call.leave(at, 0x3f800000);
-        if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle3, {argIn(a0, a0Value4), argIn(a1, 0x13ed), argIn(a2, 0), argIn(a3, 0xa)})) return;
+        if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle3, {argIn(a0, animHandle), argIn(a1, 0x13ed), argIn(a2, 0), argIn(a3, 0xa)})) return;
     }
 afterAnimationGetHandle3:
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle4, {argIn64(a0, call.reg64(s1)), argIn(a1, 0x13ed), argIn(a2, 0), argIn(a3, 0xb)})) return;

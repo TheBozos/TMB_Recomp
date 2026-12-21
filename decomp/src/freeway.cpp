@@ -268,8 +268,8 @@ TMB_ROUTINE(0x12d8b0, "freewayInitAfter__7Freeway", calls, none)
         call.open64(0x30, {{s0, 0x10}, {ra, 0x20}});
         {
             const uint64_t a0Value = call.reg64(a0);
-            const uint32_t a0Value2 = static_cast<uint32_t>(a0Value) + 0x60;
-            call.leave(a0, a0Value2);
+            const uint32_t freewayTrain = static_cast<uint32_t>(a0Value) + 0x60;
+            call.leave(a0, freewayTrain);
             call.leave64(s0, a0Value);
         }
         if (call.callGuest(8, kTrainInitAfter, kFirstTrain))

@@ -460,10 +460,10 @@ TMB_ROUTINE(0x139998, "updateCheapDriving__13HighwayDriver", calls, none)
         {
             const uint32_t vehicle2 = as<HighwayDriver>(driver)->vehicle;
             // type: vehicle2 Vehicle
-            const uint64_t s0Value = call.reg64(s0);
+            const uint64_t difference2 = call.reg64(s0);
             const uint32_t csPlus16 = as<Vehicle>(vehicle2)->cs + 0x10;
             call.leave(v0, vehicle2);
-            call.leave64(a0, s0Value);
+            call.leave64(a0, difference2);
             call.leave(a2, csPlus16);
         }
         if (call.callGuest(8, kSubVector, kSubtracted))
@@ -902,17 +902,17 @@ eased:
     scaled:
         {
             const uint32_t cs = as<HighwayDriver>(highwayDriverSaved)->cs;
-            const uint64_t a2Value = call.reg64(sp);
+            const uint64_t rhs = call.reg64(sp);
             const uint32_t csPlus16 = cs + 0x10;
-            if (call.callGuest(8, kMathfAddVector, kMoved, {argIn(a0, csPlus16), argIn(a1, csPlus16), argIn64(a2, a2Value)})) return;
+            if (call.callGuest(8, kMathfAddVector, kMoved, {argIn(a0, csPlus16), argIn(a1, csPlus16), argIn64(a2, rhs)})) return;
         }
     moved:
         {
             const uint32_t vehicle2 = as<HighwayDriver>(highwayDriverSaved)->vehicle;
             const uint32_t cs2 = as<HighwayDriver>(highwayDriverSaved)->cs;
-            const uint32_t a0Value5 = vehicle2 + 0x1d0;
+            const uint32_t destination = vehicle2 + 0x1d0;
             const uint32_t cs2Plus16 = cs2 + 0x10;
-            if (call.callGuest(8, kMathfCopyVector, kCopied, {argIn(a0, a0Value5), argIn(a1, cs2Plus16)})) return;
+            if (call.callGuest(8, kMathfCopyVector, kCopied, {argIn(a0, destination), argIn(a1, cs2Plus16)})) return;
         }
     copied:
         if (call.callGuest(8, kHdReparentCsGrid, kReparented, {argIn(a0, as<HighwayDriver>(highwayDriverSaved)->cs)})) return;
@@ -1306,7 +1306,7 @@ following:
     {
         const uint64_t s1Value2 = call.reg64(s1);
         f[2] = 0x45c80000u;
-        const uint64_t a1Value2 = call.reg64(sp) | 0x8ull;
+        const uint64_t distance2 = call.reg64(sp) | 0x8ull;
         {
             const uint32_t speed2 = as<Vehicle>(call.reg(v0))->speed;
             const uint32_t c20252 = 0x44fd2000u; // 2025.0f
@@ -1318,7 +1318,7 @@ following:
             f[20] = sum2;
         }
         call.leave(at, 0x45c80000);
-        if (call.callGuest(8, kGetClosestVehicleInLane, kClosestFollowing, {argIn64(a0, s1Value2), argIn64(a1, a1Value2)})) return;
+        if (call.callGuest(8, kGetClosestVehicleInLane, kClosestFollowing, {argIn64(a0, s1Value2), argIn64(a1, distance2)})) return;
     }
 closestFollowing:
     f[0] = as<HighwayDriverUpdateSteeringFrame>(call.sp())->followingDistance;

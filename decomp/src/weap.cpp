@@ -774,7 +774,7 @@ TMB_ROUTINE(0x1ba6c8, "CreateFire__7WeaponsP8_fvectorfiT1f", calls, none)
             // type: slot WeaponsFireSlot -0x3040
             as<WeaponsFireSlot>(slot + 0x3040)->time = f[12];
             const uint32_t a0Value3 = self + a0Value2;
-            const uint32_t a0Value4 = a0Value3 + 0x20;
+            const uint32_t vector = a0Value3 + 0x20;
             as<WeaponsFireSlot>(slot + 0x3040)->inUse = 1u;
             const uint32_t pos = fvectorSaved;
             f[13] = std::bit_cast<uint32_t>(as<FVector>(pos)->y);
@@ -784,7 +784,7 @@ TMB_ROUTINE(0x1ba6c8, "CreateFire__7WeaponsP8_fvectorfiT1f", calls, none)
             as<WeaponsFireSlot>(slot + 0x3040)->age = 0;
             call.leave(v0, v0Value3);
             call.leave(v1, 0xb040);
-            call.leave(a0, a0Value4);
+            call.leave(a0, vector);
             call.leave(a2, 1);
         }
         if (call.callGuest(8, kSetFVector, kSet))
@@ -828,20 +828,20 @@ TMB_ROUTINE(0x1b7200, "ComputeReflection__7WeaponsP6WeaponP8_fvectorT2", calls, 
         call.open64(0x50, {{s1, 0x30}, {s0, 0x20}, {ra, 0x40}});
         {
             {
-                const uint32_t a0Value = call.sp();
+                const uint32_t difference = call.sp();
                 const uint64_t a3Value = call.reg64(a3);
                 const uint64_t a2Value = call.reg64(a2);
                 const uint32_t weapon = call.reg(a1);
-                const uint32_t a2Value2 = weapon + 0x80;
+                const uint32_t rhs = weapon + 0x80;
                 const uint32_t model = as<Weapon>(weapon)->model;
                 const uint32_t modelPlus16 = model + 0x10;
                 const uint64_t s0Value = a2Value;
                 fvector = static_cast<uint32_t>(s0Value);
                 const uint64_t s1Value = a3Value;
                 call.leave(v0, model);
-                call.leave(a0, a0Value);
+                call.leave(a0, difference);
                 call.leave(a1, modelPlus16);
-                call.leave(a2, a2Value2);
+                call.leave(a2, rhs);
                 call.leave64(s0, s0Value);
                 call.leave64(s1, s1Value);
             }
@@ -1251,7 +1251,7 @@ TMB_ROUTINE(0x1b0f30, "InitWeaponsAfter__7Weapons", calls, none)
     case kListed3:
         {
             const uint32_t wreckingBallReticles = element<&Weapons::wreckingBallReticles>(call.reg(s0));
-            const uint64_t s2Value = call.reg64(s2);
+            const uint64_t animHandle = call.reg64(s2);
             const uint32_t reticleShape3Node = fieldAt<&TheGame::reticleShape3Node>(call.reg(s3) + 0x300c);
             const uint64_t sub = call.reg64(s1);
             // type: wreckingBallReticles HierCsPool
@@ -1259,7 +1259,7 @@ TMB_ROUTINE(0x1b0f30, "InitWeaponsAfter__7Weapons", calls, none)
             const uint32_t s1Value3 = call.reg(s1) + 1;
             call.leave(v0, reticleShape3Node);
             call.leave(v1, wreckingBallReticles);
-            call.leave64(a0, s2Value);
+            call.leave64(a0, animHandle);
             call.leave(a1, 0xfb0);
             call.leave64(a2, sub);
             call.leave64(a3, 0ull);
@@ -1802,17 +1802,17 @@ TMB_ROUTINE(0x1b6840, "CopHD__6Weapon", calls, none)
             const uint32_t self = weapon, info = call.reg(v0);
             // type: self Weapon
             const uint32_t kind2 = as<Weapon>(self)->kind;
-            const uint64_t s2Value2 = call.reg64(s2);
+            const uint64_t rhs = call.reg64(s2);
             const uint32_t model2 = as<Weapon>(self)->model;
             call.write<uint32_t>(info + 0x10, kind2);
             const uint32_t model2Plus16 = model2 + 0x10;
             call.write<uint32_t>(info + 8, call.reg(s0));
             call.write<uint32_t>(info, model2Plus16);
-            const uint32_t a0Value3 = call.sp();
+            const uint32_t difference = call.sp();
             call.leave(v1, model2Plus16);
-            call.leave(a0, a0Value3);
+            call.leave(a0, difference);
             call.leave(a1, model2Plus16);
-            call.leave64(a2, s2Value2);
+            call.leave64(a2, rhs);
         }
         if (call.callGuest(8, kSubVector, kTravel))
             return;
@@ -2246,18 +2246,18 @@ afterCheckIgnoreHit:
     afterInitTakeHitInfo:
         {
             const uint32_t kind = as<Weapon>(self)->kind;
-            const uint64_t s2Value2 = call.reg64(s2);
+            const uint64_t rhs = call.reg64(s2);
             const uint32_t model2 = as<Weapon>(self)->model;
             // type: v0 TakeHitDat
             as<TakeHitDat>(call.reg(v0))->weaponKind = kind;
             const uint32_t point = model2 + 0x10;
             as<TakeHitDat>(call.reg(v0))->special = call.reg(s3);
             as<TakeHitDat>(call.reg(v0))->point = point;
-            const uint64_t a0Value3 = call.reg64(sp);
+            const uint64_t difference = call.reg64(sp);
             call.leave(v1, point);
-            call.leave64(a0, a0Value3);
+            call.leave64(a0, difference);
             call.leave(a1, point);
-            call.leave64(a2, s2Value2);
+            call.leave64(a2, rhs);
         }
         if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector))
             return;
@@ -2593,17 +2593,17 @@ afterInitTakeHitInfo:
     {
         const uint32_t kind = as<Weapon>(self)->kind;
         const uint32_t model = as<Weapon>(self)->model;
-        const uint32_t a2Value = self + 0x80;
+        const uint32_t rhs = self + 0x80;
         // type: v0 TakeHitDat
         as<TakeHitDat>(call.reg(v0))->special = 1u;
         const uint32_t point2 = model + 0x10;
         as<TakeHitDat>(call.reg(v0))->weaponKind = kind;
         as<TakeHitDat>(call.reg(v0))->point = point2;
-        const uint64_t a0Value2 = call.reg64(sp);
+        const uint64_t difference = call.reg64(sp);
         call.leave(v1, point2);
-        call.leave64(a0, a0Value2);
+        call.leave64(a0, difference);
         call.leave(a1, point2);
-        call.leave(a2, a2Value);
+        call.leave(a2, rhs);
     }
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector))
         return;
@@ -2642,19 +2642,19 @@ afterInitTakeHitInfo2:
             const uint32_t model2 = as<Weapon>(self)->model;
             // type: takeHitDat2 TakeHitDat
             as<TakeHitDat>(static_cast<uint32_t>(takeHitDat2))->weaponKind = kind2;
-            const uint32_t a2Value2 = self + 0x80;
+            const uint32_t rhs2 = self + 0x80;
             const uint32_t point = model2 + 0x10;
             as<TakeHitDat>(static_cast<uint32_t>(takeHitDat2))->special = 1u;
             as<TakeHitDat>(static_cast<uint32_t>(takeHitDat2))->point = point;
             const uint64_t a0Value3 = call.reg64(sp);
-            const uint64_t a0Value4 = a0Value3;
+            const uint64_t difference2 = a0Value3;
             const uint64_t s1Value = takeHitDat2;
             takeHitDat = static_cast<uint32_t>(s1Value);
             call.leave(v0, point);
             call.leave(v1, 1);
-            call.leave64(a0, a0Value4);
+            call.leave64(a0, difference2);
             call.leave(a1, point);
-            call.leave(a2, a2Value2);
+            call.leave(a2, rhs2);
             call.leave64(s1, s1Value);
         }
     }
@@ -2848,12 +2848,12 @@ afterInitTakeHitInfo:
         as<TakeHitDat>(call.reg(v0))->special = 1u;
         const uint32_t point = model2 + 0x10;
         as<TakeHitDat>(call.reg(v0))->weaponKind = kind;
-        const uint64_t s2Value = call.reg64(s2);
+        const uint64_t lhs = call.reg64(s2);
         as<TakeHitDat>(call.reg(v0))->point = point;
-        const uint64_t a0Value2 = call.reg64(sp);
+        const uint64_t difference2 = call.reg64(sp);
         call.leave(v1, point);
-        call.leave64(a0, a0Value2);
-        call.leave64(a1, s2Value);
+        call.leave64(a0, difference2);
+        call.leave64(a1, lhs);
         call.leave(a2, point);
     }
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector))
@@ -3451,18 +3451,18 @@ afterCheckIgnoreHit:
 afterInitTakeHitInfo:
     {
         const uint32_t kind = as<Weapon>(self)->kind;
-        const uint64_t s2Value2 = call.reg64(s2);
+        const uint64_t rhs = call.reg64(s2);
         const uint32_t model2 = as<Weapon>(self)->model;
         // type: v0 TakeHitDat
         as<TakeHitDat>(call.reg(v0))->weaponKind = kind;
         const uint32_t point = model2 + 0x10;
         as<TakeHitDat>(call.reg(v0))->special = call.reg(s3);
         as<TakeHitDat>(call.reg(v0))->point = point;
-        const uint64_t a0Value4 = call.reg64(sp);
+        const uint64_t difference = call.reg64(sp);
         call.leave(v1, point);
-        call.leave64(a0, a0Value4);
+        call.leave64(a0, difference);
         call.leave(a1, point);
-        call.leave64(a2, s2Value2);
+        call.leave64(a2, rhs);
     }
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector))
         return;
@@ -3965,16 +3965,16 @@ afterCheckIgnoreHit:
         {
             const uint32_t kind = as<Weapon>(self)->kind;
             const uint32_t model2 = as<Weapon>(self)->model;
-            const uint64_t s0Value2 = call.reg64(s0);
+            const uint64_t rhs = call.reg64(s0);
             fieldAt<&TheGame::hitInfoWeaponKind>(call.reg(v0) + 0x10) = kind;
-            const uint64_t a0Value3 = call.reg64(sp);
+            const uint64_t difference = call.reg64(sp);
             fieldAt<&TheGame::hitInfoByWeapon>(call.reg(v0) + 0x8) = 1u;
             const uint32_t model2Plus16 = model2 + 0x10;
             fieldAt<&TheGame::hitInfoFrom>(call.reg(v0)) = resultSaved;
             call.leave(v1, 1);
-            call.leave64(a0, a0Value3);
+            call.leave64(a0, difference);
             call.leave(a1, model2Plus16);
-            call.leave64(a2, s0Value2);
+            call.leave64(a2, rhs);
         }
         if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector))
             return;
@@ -4051,13 +4051,13 @@ afterParticleGetParticle:
     {
         {
             const uint32_t model4 = as<Weapon>(self)->model;
-            const uint64_t s0Value3 = call.reg64(s0);
-            const uint64_t s2Value = call.reg64(s2);
+            const uint64_t rhs2 = call.reg64(s0);
+            const uint64_t difference2 = call.reg64(s2);
             const uint32_t model4Plus16 = model4 + 0x10;
             const uint32_t s4Value = call.reg(s5) + 0x2d10;
-            call.leave64(a0, s2Value);
+            call.leave64(a0, difference2);
             call.leave(a1, model4Plus16);
-            call.leave64(a2, s0Value3);
+            call.leave64(a2, rhs2);
             call.leave(s4, s4Value);
         }
         if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector2))
@@ -4333,15 +4333,15 @@ afterInitTakeHitInfo:
             fieldAt<&TheGame::hitInfoWeaponKind>(static_cast<uint32_t>(v0Value2) + 0x10) = kind;
             fieldAt<&TheGame::hitInfoFrom>(static_cast<uint32_t>(v0Value2)) = model3Plus16;
             const uint64_t a0Value5 = call.reg64(sp);
-            const uint64_t a0Value7 = a0Value5;
-            const uint64_t a2Value = s2Value2;
+            const uint64_t difference = a0Value5;
+            const uint64_t rhs = s2Value2;
             const uint64_t s0Value2 = v0Value2;
             takeHitDat = static_cast<uint32_t>(s0Value2);
             call.leave(v0, kind);
             call.leave(v1, model3Plus16);
-            call.leave64(a0, a0Value7);
+            call.leave64(a0, difference);
             call.leave(a1, model3Plus16);
-            call.leave64(a2, a2Value);
+            call.leave64(a2, rhs);
             call.leave64(s0, s0Value2);
         }
     }
@@ -4374,13 +4374,13 @@ afterDispatchHit:
 afterCreateWeaponFx2:
     {
         const uint32_t owner3 = as<Weapon>(self)->owner;
-        const uint64_t s1Value3 = call.reg64(s1);
+        const uint64_t weapon5 = call.reg64(s1);
         const uint32_t salvoHits2 = as<Vehicle>(owner3)->salvoHits;
         const uint32_t salvoHits3 = salvoHits2 + 0x1;
         as<Vehicle>(owner3)->salvoHits = salvoHits3;
         call.leave(v0, salvoHits3);
         call.leave(v1, owner3);
-        call.leave64(a0, s1Value3);
+        call.leave64(a0, weapon5);
     }
     if (call.callGuest(8, kKillWeapon, kAfterKillWeapon2))
         return;
@@ -4403,15 +4403,15 @@ afterInitTakeHitInfo2:
             as<TakeHitDat>(static_cast<uint32_t>(takeHitDat2))->weaponKind = kind2;
             as<TakeHitDat>(static_cast<uint32_t>(takeHitDat2))->point = point;
             const uint64_t a0Value6 = call.reg64(sp);
-            const uint64_t a0Value8 = a0Value6;
-            const uint64_t a2Value2 = s2Value3;
+            const uint64_t difference2 = a0Value6;
+            const uint64_t rhs2 = s2Value3;
             const uint64_t s0Value3 = takeHitDat2;
             takeHitDat = static_cast<uint32_t>(s0Value3);
             call.leave(v0, kind2);
             call.leave(v1, point);
-            call.leave64(a0, a0Value8);
+            call.leave64(a0, difference2);
             call.leave(a1, point);
-            call.leave64(a2, a2Value2);
+            call.leave64(a2, rhs2);
             call.leave64(s0, s0Value3);
         }
     }
@@ -4979,25 +4979,25 @@ afterIsInteractiveAVehicle:
             // type: owner Vehicle
             as<Vehicle>(owner)->specialTimer = 0x64u;
             f[14] = 0u;
-            const uint32_t a0Value3 = self + 0x90;
+            const uint32_t vector = self + 0x90;
             call.leave(v0, 1);
             call.leave(v1, 0x64);
-            call.leave(a0, a0Value3);
+            call.leave(a0, vector);
         }
         if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector))
             return;
     afterMathfSetFVector:
         {
             const uint32_t owner2 = as<Weapon>(self)->owner;
-            const uint32_t s0Value2 = call.sp() + offsetof(WeaponHalHDFrame, animHandle);
+            const uint32_t animHandle2 = call.sp() + offsetof(WeaponHalHDFrame, animHandle);
             // type: owner2 Vehicle
             const uint32_t carId = as<Vehicle>(owner2)->carId;
             call.leave(v0, owner2);
-            call.leave(a0, s0Value2);
+            call.leave(a0, animHandle2);
             call.leave(a1, 0xfab);
             call.leave(a2, carId);
             call.leave(a3, 0);
-            call.leave(s0, s0Value2);
+            call.leave(s0, animHandle2);
         }
         if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle))
             return;
@@ -5007,11 +5007,11 @@ afterIsInteractiveAVehicle:
     afterAnimationPause:
         {
             const uint32_t owner3 = as<Weapon>(self)->owner;
-            const uint64_t s0Value3 = call.reg64(s0);
+            const uint64_t animHandle3 = call.reg64(s0);
             // type: owner3 Vehicle
             const uint32_t carId2 = as<Vehicle>(owner3)->carId;
             call.leave(v0, owner3);
-            call.leave64(a0, s0Value3);
+            call.leave64(a0, animHandle3);
             call.leave(a1, 0xfab);
             call.leave(a2, carId2);
             call.leave(a3, 1);
@@ -5052,16 +5052,16 @@ afterInitTakeHitInfo:
         const uint32_t model2 = as<Weapon>(self)->model;
         // type: takeHitDat TakeHitDat
         as<TakeHitDat>(static_cast<uint32_t>(takeHitDat))->weaponKind = kind;
-        const uint64_t s2Value2 = call.reg64(s2);
+        const uint64_t rhs = call.reg64(s2);
         const uint32_t point = model2 + 0x10;
         as<TakeHitDat>(static_cast<uint32_t>(takeHitDat))->special = 1u;
         as<TakeHitDat>(static_cast<uint32_t>(takeHitDat))->point = point;
-        const uint64_t a0Value4 = call.reg64(sp);
+        const uint64_t difference3 = call.reg64(sp);
         call.leave(v0, 1);
         call.leave(v1, point);
-        call.leave64(a0, a0Value4);
+        call.leave64(a0, difference3);
         call.leave(a1, point);
-        call.leave64(a2, s2Value2);
+        call.leave64(a2, rhs);
         call.leave64(a3, takeHitDat);
     }
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector))
@@ -5878,9 +5878,9 @@ TMB_ROUTINE(0x1b2c40, "UpdateGasCanTrans__6Weapon", calls, none)
     turned:
         {
             const uint32_t model = as<Weapon>(weaponSaved)->model;
-            const uint64_t a2Value = call.reg64(sp);
+            const uint64_t rhs = call.reg64(sp);
             const uint32_t modelPlus16 = model + 0x10;
-            if (call.callGuest(8, kMathfAddVector, kMoved, {argIn(a0, modelPlus16), argIn(a1, modelPlus16), argIn64(a2, a2Value)})) return;
+            if (call.callGuest(8, kMathfAddVector, kMoved, {argIn(a0, modelPlus16), argIn(a1, modelPlus16), argIn64(a2, rhs)})) return;
         }
     moved:
         call.leave(a1, as<Weapon>(weaponSaved)->dropped);
@@ -6211,16 +6211,16 @@ setDamage:
 hitInfo:
     {
         const uint32_t kind = as<Weapon>(weaponSaved)->kind;
-        const uint64_t s3Value2 = call.reg64(s3);
+        const uint64_t rhs = call.reg64(s3);
         const uint32_t model2 = as<Weapon>(weaponSaved)->model;
         // type: v0 TakeHitDat
         as<TakeHitDat>(call.reg(v0))->weaponKind = kind;
         const uint32_t point = model2 + 0x10;
         as<TakeHitDat>(call.reg(v0))->special = call.reg(s4);
         as<TakeHitDat>(call.reg(v0))->point = point;
-        const uint64_t a0Value3 = call.reg64(sp);
+        const uint64_t difference2 = call.reg64(sp);
         call.leave(v1, point);
-        if (call.callGuest(8, kMathfSubVector, kOffset, {argIn64(a0, a0Value3), argIn(a1, point), argIn64(a2, s3Value2)})) return;
+        if (call.callGuest(8, kMathfSubVector, kOffset, {argIn64(a0, difference2), argIn(a1, point), argIn64(a2, rhs)})) return;
     }
 offset:
     {
@@ -6537,9 +6537,9 @@ header:
     {
         as<Weapon>(call.reg(s0))->homingMode = 0;
         as<Weapon>(call.reg(s0))->kind = kind;
-        const uint32_t a0Value = call.reg(s0) + 0x120;
+        const uint32_t destination = call.reg(s0) + 0x120;
         as<Weapon>(call.reg(s0))->erraticity = 0;
-        const uint32_t a1Value2 = vehicle + 0x2810;
+        const uint32_t source = vehicle + 0x2810;
         const uint32_t weaponVariant = as<Launcher>(call.reg(a2) - 0x154)->weaponVariant[23];
         as<Weapon>(call.reg(s0))->erraticInterval = 0xfu;
         as<Weapon>(call.reg(s0))->variant = weaponVariant;
@@ -6559,14 +6559,14 @@ header:
         as<Weapon>(call.reg(s0))->warningShot = warningShots;
         call.leave(v0, warningShots);
         call.leave(v1, 0xf);
-        if (call.callGuest(8, kMathfCopyVector, kPositioned, {argIn(a0, a0Value), argIn(a1, a1Value2)})) return;
+        if (call.callGuest(8, kMathfCopyVector, kPositioned, {argIn(a0, destination), argIn(a1, source)})) return;
     }
 positioned:
     {
         const uint32_t model = as<Weapon>(call.reg(s0))->model;
-        const uint64_t s2Value2 = call.reg64(s2);
+        const uint64_t source3 = call.reg64(s2);
         const uint32_t modelPlus16 = model + 0x10;
-        if (call.callGuest(8, kMathfCopyVector, kModelPlaced, {argIn(a0, modelPlus16), argIn64(a1, s2Value2)})) return;
+        if (call.callGuest(8, kMathfCopyVector, kModelPlaced, {argIn(a0, modelPlus16), argIn64(a1, source3)})) return;
     }
 modelPlaced:
     if (call.callGuest(8, kMathfCopyVector, kStartKept, {argIn64(a1, call.reg64(s2)), argIn(a0, call.reg(s0) + 0x80)})) return;
@@ -6609,9 +6609,9 @@ startKept:
     }
     {
         const uint32_t cs = as<Vehicle>(vehicle)->cs;
-        const uint32_t a0Value4 = call.reg(a0) + 0x60;
-        const uint32_t a1Value3 = cs + 0x60;
-        if (call.callGuest(8, kMathfCopyVector, kAngles, {argIn(a0, a0Value4), argIn(a1, a1Value3)})) return;
+        const uint32_t destination2 = call.reg(a0) + 0x60;
+        const uint32_t source2 = cs + 0x60;
+        if (call.callGuest(8, kMathfCopyVector, kAngles, {argIn(a0, destination2), argIn(a1, source2)})) return;
     }
 angles:
     call.leave(a0, as<Weapon>(call.reg(s0))->model);
@@ -6620,14 +6620,14 @@ rotate:
 matrix:
     {
         const uint32_t model3 = as<Weapon>(call.reg(s0))->model;
-        const uint32_t a0Value5 = call.reg(s0) + 0x90;
+        const uint32_t vector = call.reg(s0) + 0x90;
         f[12] = f[20];
         f[13] = f[20];
         // type: model3 HierCsPool
         as<HierCsPool>(model3)->drawMe = call.reg(s5);
         f[14] = f[20];
         call.leave(v0, model3);
-        if (call.callGuest(8, kMathfSetFVector, kCleared90, {argIn(a0, a0Value5)})) return;
+        if (call.callGuest(8, kMathfSetFVector, kCleared90, {argIn(a0, vector)})) return;
     }
 cleared90:
     call.leave(a0, call.reg(s0) + 0xa0);
@@ -7219,10 +7219,10 @@ pointSet:
 pointTurned:
     {
         const uint32_t model2 = as<Weapon>(weaponSaved)->model;
-        const uint64_t a0Value3 = call.reg64(sp);
-        const uint64_t a2Value = call.reg64(sp);
+        const uint64_t sum3 = call.reg64(sp);
+        const uint64_t rhs = call.reg64(sp);
         const uint32_t model2Plus16 = model2 + 0x10;
-        if (call.callGuest(8, kMathfAddVector, kPointPlaced, {argIn64(a0, a0Value3), argIn(a1, model2Plus16), argIn64(a2, a2Value)})) return;
+        if (call.callGuest(8, kMathfAddVector, kPointPlaced, {argIn64(a0, sum3), argIn(a1, model2Plus16), argIn64(a2, rhs)})) return;
     }
 pointPlaced:
     call.leave(s1, call.sp() + offsetof(WeaponRockHDFrame, hitResult));
@@ -7233,12 +7233,12 @@ testedPoint:
 free:
     {
         f[12] = 0;
-        const uint64_t a0Value4 = call.reg64(sp);
+        const uint64_t vector = call.reg64(sp);
         f[13] = 0x40f00000u;
         f[14] = 0xc0000000u;
         const uint32_t s2Value3 = weaponSaved + 0x80;
         call.leave(at, 0xc0000000u);
-        call.leave64(a0, a0Value4);
+        call.leave64(a0, vector);
         call.leave(s2, s2Value3);
     }
     if (call.callGuest(8, kMathfSetFVector, kFreePointSet)) return;
@@ -7247,10 +7247,10 @@ freePointSet:
 freePointTurned:
     {
         const uint32_t model3 = as<Weapon>(weaponSaved)->model;
-        const uint64_t a0Value5 = call.reg64(sp);
-        const uint64_t a2Value2 = call.reg64(sp);
+        const uint64_t sum4 = call.reg64(sp);
+        const uint64_t rhs2 = call.reg64(sp);
         const uint32_t model3Plus16 = model3 + 0x10;
-        if (call.callGuest(8, kMathfAddVector, kFreePointPlaced, {argIn64(a0, a0Value5), argIn(a1, model3Plus16), argIn64(a2, a2Value2)})) return;
+        if (call.callGuest(8, kMathfAddVector, kFreePointPlaced, {argIn64(a0, sum4), argIn(a1, model3Plus16), argIn64(a2, rhs2)})) return;
     }
 freePointPlaced:
     call.leave(s1, call.sp() + offsetof(WeaponRockHDFrame, hitResult));
@@ -7334,14 +7334,14 @@ filtered:
         {
             const uint32_t kind = as<Weapon>(weaponSaved)->kind;
             const uint32_t model4 = as<Weapon>(weaponSaved)->model;
-            const uint64_t s2Value4 = call.reg64(s2);
+            const uint64_t rhs3 = call.reg64(s2);
             fieldAt<&TheGame::hitInfoByWeapon>(call.reg(v0) + 0x8) = 1u;
             const uint32_t model4Plus16 = model4 + 0x10;
             fieldAt<&TheGame::hitInfoWeaponKind>(call.reg(v0) + 0x10) = kind;
             fieldAt<&TheGame::hitInfoFrom>(call.reg(v0)) = model4Plus16;
-            const uint64_t a0Value6 = call.reg64(sp);
+            const uint64_t difference2 = call.reg64(sp);
             call.leave(v1, model4Plus16);
-            if (call.callGuest(8, kMathfSubVector, kOffset, {argIn64(a0, a0Value6), argIn(a1, model4Plus16), argIn64(a2, s2Value4)})) return;
+            if (call.callGuest(8, kMathfSubVector, kOffset, {argIn64(a0, difference2), argIn(a1, model4Plus16), argIn64(a2, rhs3)})) return;
         }
     offset:
         {
@@ -7530,9 +7530,9 @@ fieldsZ:
 turned:
     {
         const uint32_t model = as<Weapon>(weaponSaved)->model;
-        const uint64_t a2Value = call.reg64(sp);
+        const uint64_t rhs = call.reg64(sp);
         const uint32_t modelPlus16 = model + 0x10;
-        if (call.callGuest(8, kMathfAddVector, kMoved, {argIn(a0, modelPlus16), argIn(a1, modelPlus16), argIn64(a2, a2Value)})) return;
+        if (call.callGuest(8, kMathfAddVector, kMoved, {argIn(a0, modelPlus16), argIn(a1, modelPlus16), argIn64(a2, rhs)})) return;
     }
 moved:
     {
@@ -7909,15 +7909,15 @@ takeHit:
 hitInfo:
     {
         const uint32_t kind = as<Weapon>(self)->kind;
-        const uint64_t s3Value2 = call.reg64(s3);
+        const uint64_t rhs = call.reg64(s3);
         const uint32_t model3 = as<Weapon>(self)->model;
         fieldAt<&TheGame::hitInfoWeaponKind>(call.reg(v0) + 0x10) = kind;
         const uint32_t model3Plus16 = model3 + 0x10;
         fieldAt<&TheGame::hitInfoByWeapon>(call.reg(v0) + 0x8) = call.reg(s4);
         fieldAt<&TheGame::hitInfoFrom>(call.reg(v0)) = model3Plus16;
-        const uint64_t a0Value4 = call.reg64(sp);
+        const uint64_t difference = call.reg64(sp);
         call.leave(v1, model3Plus16);
-        if (call.callGuest(8, kMathfSubVector, kOffset, {argIn64(a0, a0Value4), argIn(a1, model3Plus16), argIn64(a2, s3Value2)})) return;
+        if (call.callGuest(8, kMathfSubVector, kOffset, {argIn64(a0, difference), argIn(a1, model3Plus16), argIn64(a2, rhs)})) return;
     }
 offset:
     owner = as<Weapon>(self)->owner;
@@ -8397,10 +8397,10 @@ killed:
                 const uint64_t pos = call.reg64(s4);
                 const uint32_t s0Value2 = call.reg(s0) + 1;
                 const uint32_t a0Value3 = call.reg(a0) + 0x1abe50u;
-                const uint32_t a0Value4 = game3Saved + a0Value3;
+                const uint32_t hud = game3Saved + a0Value3;
                 call.leave(at, 0x3f800000);
                 call.leave64(v0, 0x1abe50ull);
-                call.leave(a0, a0Value4);
+                call.leave(a0, hud);
                 call.leave(a1, 0);
                 call.leave64(a2, pos);
                 call.leave(a3, 1);
@@ -8755,9 +8755,9 @@ fieldsZ:
 turned:
     {
         const uint32_t model2 = as<Weapon>(weapon)->model;
-        const uint64_t a2Value2 = call.reg64(sp);
+        const uint64_t rhs = call.reg64(sp);
         const uint32_t model2Plus16 = model2 + 0x10;
-        if (call.callGuest(8, kMathfAddVector, kMoved, {argIn(a0, model2Plus16), argIn(a1, model2Plus16), argIn64(a2, a2Value2)})) return;
+        if (call.callGuest(8, kMathfAddVector, kMoved, {argIn(a0, model2Plus16), argIn(a1, model2Plus16), argIn64(a2, rhs)})) return;
     }
 moved:
     call.leave(s1, call.sp() + offsetof(WeaponUpdateShadowTransFrame, probeOffset));
@@ -8781,13 +8781,13 @@ frontSet:
 frontTurned:
     {
         const uint32_t model4 = as<Weapon>(weapon)->model;
-        const uint32_t s5Value = call.sp() + offsetof(WeaponUpdateShadowTransFrame, frontProbe);
-        const uint64_t s2Value2 = call.reg64(s2);
+        const uint32_t sum12 = call.sp() + offsetof(WeaponUpdateShadowTransFrame, frontProbe);
+        const uint64_t rhs2 = call.reg64(s2);
         const uint32_t model4Plus16 = model4 + 0x10;
-        call.leave(a0, s5Value);
+        call.leave(a0, sum12);
         call.leave(a1, model4Plus16);
-        call.leave64(a2, s2Value2);
-        call.leave(s5, s5Value);
+        call.leave64(a2, rhs2);
+        call.leave(s5, sum12);
     }
     if (call.callGuest(8, kMathfAddVector, kFrontPlaced)) return;
 frontPlaced:
@@ -8816,7 +8816,7 @@ frontGround:
     }
     {
         frontZ = as<WeaponUpdateShadowTransFrame>(call.sp())->frontZ;
-        const uint64_t s1Value2 = call.reg64(s1);
+        const uint64_t vector = call.reg64(s1);
         {
             const uint32_t f12Value = f[26];
             const uint32_t difference2 = bozo::fsub(ctx, frontZ, f[23]);
@@ -8831,7 +8831,7 @@ frontGround:
             f[24] = 0x3f800000u;
         }
         call.leave(at, 0xc1200000u);
-        if (call.callGuest(8, kMathfSetFVector, kBackSet, {argIn64(a0, s1Value2)})) return;
+        if (call.callGuest(8, kMathfSetFVector, kBackSet, {argIn64(a0, vector)})) return;
     }
 backSet:
     {
@@ -8844,13 +8844,13 @@ backSet:
 backTurned:
     {
         const uint32_t model6 = as<Weapon>(weapon)->model;
-        const uint32_t s4Value = call.sp() + offsetof(WeaponUpdateShadowTransFrame, backProbe);
-        const uint64_t s2Value4 = call.reg64(s2);
+        const uint32_t sum11 = call.sp() + offsetof(WeaponUpdateShadowTransFrame, backProbe);
+        const uint64_t rhs3 = call.reg64(s2);
         const uint32_t model6Plus16 = model6 + 0x10;
-        call.leave(a0, s4Value);
+        call.leave(a0, sum11);
         call.leave(a1, model6Plus16);
-        call.leave64(a2, s2Value4);
-        call.leave(s4, s4Value);
+        call.leave64(a2, rhs3);
+        call.leave(s4, sum11);
     }
     if (call.callGuest(8, kMathfAddVector, kBackPlaced)) return;
 backPlaced:
@@ -8902,13 +8902,13 @@ leftSet:
 leftTurned:
     {
         const uint32_t model8 = as<Weapon>(weapon)->model;
-        const uint32_t s3Value = call.sp() + offsetof(WeaponUpdateShadowTransFrame, leftProbe);
-        const uint64_t s2Value6 = call.reg64(s2);
+        const uint32_t sum10 = call.sp() + offsetof(WeaponUpdateShadowTransFrame, leftProbe);
+        const uint64_t rhs4 = call.reg64(s2);
         const uint32_t model8Plus16 = model8 + 0x10;
-        call.leave(a0, s3Value);
+        call.leave(a0, sum10);
         call.leave(a1, model8Plus16);
-        call.leave64(a2, s2Value6);
-        call.leave(s3, s3Value);
+        call.leave64(a2, rhs4);
+        call.leave(s3, sum10);
     }
     if (call.callGuest(8, kMathfAddVector, kLeftPlaced)) return;
 leftPlaced:
@@ -8961,13 +8961,13 @@ rightSet:
 rightTurned:
     {
         const uint32_t model10 = as<Weapon>(weapon)->model;
-        const uint32_t s1Value6 = call.sp() + offsetof(WeaponUpdateShadowTransFrame, rightProbe);
-        const uint64_t s2Value8 = call.reg64(s2);
+        const uint32_t sum9 = call.sp() + offsetof(WeaponUpdateShadowTransFrame, rightProbe);
+        const uint64_t rhs5 = call.reg64(s2);
         const uint32_t model10Plus16 = model10 + 0x10;
-        call.leave(a0, s1Value6);
+        call.leave(a0, sum9);
         call.leave(a1, model10Plus16);
-        call.leave64(a2, s2Value8);
-        call.leave(s1, s1Value6);
+        call.leave64(a2, rhs5);
+        call.leave(s1, sum9);
     }
     if (call.callGuest(8, kMathfAddVector, kRightPlaced)) return;
 rightPlaced:
@@ -9344,15 +9344,15 @@ interactive:
 hitInfo:
     {
         const uint32_t kind2 = as<Weapon>(weaponSaved)->kind;
-        const uint64_t s2Value2 = call.reg64(s2);
+        const uint64_t rhs = call.reg64(s2);
         const uint32_t model3 = as<Weapon>(weaponSaved)->model;
         fieldAt<&TheGame::hitInfoWeaponKind>(call.reg(v0) + 0x10) = kind2;
         const uint32_t model3Plus16 = model3 + 0x10;
         fieldAt<&TheGame::hitInfoByWeapon>(call.reg(v0) + 0x8) = call.reg(s4);
         fieldAt<&TheGame::hitInfoFrom>(call.reg(v0)) = model3Plus16;
-        const uint64_t a0Value5 = call.reg64(sp);
+        const uint64_t difference = call.reg64(sp);
         call.leave(v1, model3Plus16);
-        if (call.callGuest(8, kMathfSubVector, kOffset, {argIn64(a0, a0Value5), argIn(a1, model3Plus16), argIn64(a2, s2Value2)})) return;
+        if (call.callGuest(8, kMathfSubVector, kOffset, {argIn64(a0, difference), argIn(a1, model3Plus16), argIn64(a2, rhs)})) return;
     }
 offset:
     owner = as<Weapon>(weaponSaved)->owner;
@@ -9638,9 +9638,9 @@ TMB_ROUTINE(0x1b3350, "UpdateSkillSatTrans__6Weapon", calls, none)
     riseTurned:
         {
             const uint32_t model = as<Weapon>(weaponSaved)->model;
-            const uint64_t a2Value = call.reg64(sp);
+            const uint64_t rhs = call.reg64(sp);
             const uint32_t modelPlus16 = model + 0x10;
-            if (call.callGuest(8, kMathfAddVector, kRisen, {argIn(a0, modelPlus16), argIn(a1, modelPlus16), argIn64(a2, a2Value)})) return;
+            if (call.callGuest(8, kMathfAddVector, kRisen, {argIn(a0, modelPlus16), argIn(a1, modelPlus16), argIn64(a2, rhs)})) return;
         }
     risen:
         model7 = as<Weapon>(weaponSaved)->model;
@@ -9671,12 +9671,12 @@ TMB_ROUTINE(0x1b3350, "UpdateSkillSatTrans__6Weapon", calls, none)
         {
             f[0] = 0x43af0000u;
             f[13] = as<Weapon>(weaponSaved)->velocityY;
-            const uint64_t s1Value = call.reg64(s1);
+            const uint64_t vector = call.reg64(s1);
             as<Weapon>(weaponSaved)->kindState = call.reg(v0);
             f[14] = f[12];
             as<Weapon>(weaponSaved)->mph = 0x43af0000u;
             call.leave(at, 0x43af0000);
-            if (call.callGuest(8, kMathfSetFVector, kSpeedSet, {argIn64(a0, s1Value)})) return;
+            if (call.callGuest(8, kMathfSetFVector, kSpeedSet, {argIn64(a0, vector)})) return;
         }
     speedSet:
         {
@@ -9889,9 +9889,9 @@ fieldsZ:
 turned:
     {
         const uint32_t model4 = as<Weapon>(weaponSaved)->model;
-        const uint64_t a2Value3 = call.reg64(sp);
+        const uint64_t rhs2 = call.reg64(sp);
         const uint32_t model4Plus16 = model4 + 0x10;
-        if (call.callGuest(8, kMathfAddVector, kMoved, {argIn(a0, model4Plus16), argIn(a1, model4Plus16), argIn64(a2, a2Value3)})) return;
+        if (call.callGuest(8, kMathfAddVector, kMoved, {argIn(a0, model4Plus16), argIn(a1, model4Plus16), argIn64(a2, rhs2)})) return;
     }
 moved:
     call.leave(v0, sdata->game);
@@ -9979,9 +9979,9 @@ fieldsZ3:
 turned3:
     {
         const uint32_t model6 = as<Weapon>(weaponSaved)->model;
-        const uint64_t a2Value5 = call.reg64(sp);
+        const uint64_t rhs3 = call.reg64(sp);
         const uint32_t model6Plus16 = model6 + 0x10;
-        if (call.callGuest(8, kMathfAddVector, kMoved3, {argIn(a0, model6Plus16), argIn(a1, model6Plus16), argIn64(a2, a2Value5)})) return;
+        if (call.callGuest(8, kMathfAddVector, kMoved3, {argIn(a0, model6Plus16), argIn(a1, model6Plus16), argIn64(a2, rhs3)})) return;
     }
 moved3:
     call.leave(v0, sdata->game);
@@ -10763,27 +10763,27 @@ aiDistance:
     aiHitInfo:
         {
             const uint32_t kind = as<Weapon>(weaponSaved)->kind;
-            const uint64_t a0Value2 = call.reg64(sp);
+            const uint64_t destination = call.reg64(sp);
             // type: v0 TakeHitDat
             as<TakeHitDat>(call.reg(v0))->point = centre;
-            const uint64_t s4Value3 = call.reg64(s4);
+            const uint64_t source = call.reg64(s4);
             as<TakeHitDat>(call.reg(v0))->weaponKind = kind;
             as<TakeHitDat>(call.reg(v0))->special = call.reg(s7);
             call.leave(v1, kind);
-            if (call.callGuest(8, kMathfCopyVector, kAiCentre, {argIn64(a0, a0Value2), argIn64(a1, s4Value3)})) return;
+            if (call.callGuest(8, kMathfCopyVector, kAiCentre, {argIn64(a0, destination), argIn64(a1, source)})) return;
         }
     aiCentre:
         {
             centreZ = as<WeaponsDetonateAtReticleFrame>(call.sp())->centreZ;
-            const uint64_t s2Value = call.reg64(s2);
+            const uint64_t lhs = call.reg64(s2);
             f[1] = 0x41a00000u;
-            const uint64_t a0Value3 = call.reg64(sp);
-            const uint64_t a2Value = call.reg64(sp);
+            const uint64_t difference = call.reg64(sp);
+            const uint64_t rhs = call.reg64(sp);
             centreZ2 = bozo::fsub(ctx, centreZ, 0x41a00000u);
             f[0] = centreZ2;
             as<WeaponsDetonateAtReticleFrame>(call.sp())->centreZ = centreZ2;
             call.leave(at, 0x41a00000);
-            if (call.callGuest(8, kMathfSubVector, kAiOffset, {argIn64(a0, a0Value3), argIn64(a1, s2Value), argIn64(a2, a2Value)})) return;
+            if (call.callGuest(8, kMathfSubVector, kAiOffset, {argIn64(a0, difference), argIn64(a1, lhs), argIn64(a2, rhs)})) return;
         }
     aiOffset:
         {
@@ -10900,27 +10900,27 @@ playerCar:
     playerHitInfo:
         {
             const uint32_t kind2 = as<Weapon>(weaponSaved)->kind;
-            const uint64_t a0Value5 = call.reg64(sp);
+            const uint64_t destination2 = call.reg64(sp);
             // type: v0 TakeHitDat
             as<TakeHitDat>(call.reg(v0))->point = centre;
-            const uint64_t s4Value4 = call.reg64(s4);
+            const uint64_t source2 = call.reg64(s4);
             as<TakeHitDat>(call.reg(v0))->weaponKind = kind2;
             as<TakeHitDat>(call.reg(v0))->special = call.reg(s7);
             call.leave(v1, kind2);
-            if (call.callGuest(8, kMathfCopyVector, kPlayerCentre, {argIn64(a0, a0Value5), argIn64(a1, s4Value4)})) return;
+            if (call.callGuest(8, kMathfCopyVector, kPlayerCentre, {argIn64(a0, destination2), argIn64(a1, source2)})) return;
         }
     playerCentre:
         {
             centreZ3 = as<WeaponsDetonateAtReticleFrame>(call.sp())->centreZ;
-            const uint64_t s2Value2 = call.reg64(s2);
+            const uint64_t lhs2 = call.reg64(s2);
             f[1] = 0x41a00000u;
-            const uint64_t a0Value6 = call.reg64(sp);
-            const uint64_t a2Value2 = call.reg64(sp);
+            const uint64_t difference2 = call.reg64(sp);
+            const uint64_t rhs2 = call.reg64(sp);
             centreZ4 = bozo::fsub(ctx, centreZ3, 0x41a00000u);
             f[0] = centreZ4;
             as<WeaponsDetonateAtReticleFrame>(call.sp())->centreZ = centreZ4;
             call.leave(at, 0x41a00000);
-            if (call.callGuest(8, kMathfSubVector, kPlayerOffset, {argIn64(a0, a0Value6), argIn64(a1, s2Value2), argIn64(a2, a2Value2)})) return;
+            if (call.callGuest(8, kMathfSubVector, kPlayerOffset, {argIn64(a0, difference2), argIn64(a1, lhs2), argIn64(a2, rhs2)})) return;
         }
     playerOffset:
         {
@@ -11185,9 +11185,9 @@ fieldsZ:
 turned:
     {
         const uint32_t model = as<Weapon>(weaponSaved)->model;
-        const uint64_t a2Value = call.reg64(sp);
+        const uint64_t rhs = call.reg64(sp);
         const uint32_t modelPlus16 = model + 0x10;
-        if (call.callGuest(8, kMathfAddVector, kMoved, {argIn(a0, modelPlus16), argIn(a1, modelPlus16), argIn64(a2, a2Value)})) return;
+        if (call.callGuest(8, kMathfAddVector, kMoved, {argIn(a0, modelPlus16), argIn(a1, modelPlus16), argIn64(a2, rhs)})) return;
     }
 moved:
     {
@@ -11307,9 +11307,9 @@ steepCheck:
     bounceTurned:
         {
             const uint32_t model4 = as<Weapon>(weaponSaved)->model;
-            const uint64_t a2Value3 = call.reg64(sp);
+            const uint64_t rhs2 = call.reg64(sp);
             const uint32_t model4Plus16 = model4 + 0x10;
-            if (call.callGuest(8, kMathfAddVector, kBounced, {argIn(a0, model4Plus16), argIn(a1, model4Plus16), argIn64(a2, a2Value3)})) return;
+            if (call.callGuest(8, kMathfAddVector, kBounced, {argIn(a0, model4Plus16), argIn(a1, model4Plus16), argIn64(a2, rhs2)})) return;
         }
     bounced:
         {
@@ -11643,13 +11643,13 @@ TMB_ROUTINE(0x1b16a8, "UpdateLockOnVehicle__6Weapon", calls, none)
     offsetTurned:
         {
             const uint32_t targetVehicle2 = as<Weapon>(weaponSaved)->targetVehicle;
-            const uint32_t s3Value = call.sp() + offsetof(WeaponUpdateLockOnVehicleFrame, aimPoint);
-            const uint64_t a2Value = call.reg64(sp);
-            const uint32_t a1Value = targetVehicle2 + 0x1d0;
-            call.leave(a0, s3Value);
-            call.leave(a1, a1Value);
-            call.leave64(a2, a2Value);
-            call.leave(s3, s3Value);
+            const uint32_t sum4 = call.sp() + offsetof(WeaponUpdateLockOnVehicleFrame, aimPoint);
+            const uint64_t rhs = call.reg64(sp);
+            const uint32_t lhs = targetVehicle2 + 0x1d0;
+            call.leave(a0, sum4);
+            call.leave(a1, lhs);
+            call.leave64(a2, rhs);
+            call.leave(s3, sum4);
         }
         if (call.callGuest(8, kMathfAddVector, kAimOffset)) return;
     aimOffset:
@@ -12166,15 +12166,15 @@ hitInfo:
     {
         const uint32_t kind = as<Weapon>(weaponSaved)->kind;
         const uint32_t model2 = as<Weapon>(weaponSaved)->model;
-        const uint64_t s1Value2 = call.reg64(s1);
+        const uint64_t rhs = call.reg64(s1);
         // type: v0 TakeHitDat
         as<TakeHitDat>(call.reg(v0))->special = 1u;
         const uint32_t point = model2 + 0x10;
         as<TakeHitDat>(call.reg(v0))->weaponKind = kind;
         as<TakeHitDat>(call.reg(v0))->point = point;
-        const uint64_t a0Value3 = call.reg64(sp);
+        const uint64_t difference = call.reg64(sp);
         call.leave(v1, point);
-        if (call.callGuest(8, kMathfSubVector, kOffset, {argIn64(a0, a0Value3), argIn(a1, point), argIn64(a2, s1Value2)})) return;
+        if (call.callGuest(8, kMathfSubVector, kOffset, {argIn64(a0, difference), argIn(a1, point), argIn64(a2, rhs)})) return;
     }
 offset:
     owner = as<Weapon>(weaponSaved)->owner;
@@ -12235,8 +12235,8 @@ isVehicle:
             const uint32_t model3 = as<Weapon>(weaponSaved)->model;
             const uint32_t a1Value = as<Vehicle>(call.reg(s0) + 0x2c)->camFullPovs[3].camLayout1PovOtherHeight;
             const uint32_t model3Plus16 = model3 + 0x10;
-            const uint32_t a1Value2 = a1Value + 0x10;
-            if (call.callGuest(8, kMathfCopyVector, kOnCar, {argIn(a0, model3Plus16), argIn(a1, a1Value2)})) return;
+            const uint32_t source = a1Value + 0x10;
+            if (call.callGuest(8, kMathfCopyVector, kOnCar, {argIn(a0, model3Plus16), argIn(a1, source)})) return;
         }
     onCar:
         call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s0) + 0x483))));
@@ -12323,14 +12323,14 @@ isVehicle:
 bodySwitched:
     {
         const uint32_t a1Value3 = call.read<uint32_t>(call.reg(s0) + 0x20a8);
-        const uint32_t s1Value3 = call.sp() + offsetof(WeaponFreezeHDFrame, animHandle);
+        const uint32_t animHandle2 = call.sp() + offsetof(WeaponFreezeHDFrame, animHandle);
         const uint32_t sub = call.read<uint32_t>(call.reg(s0) + 0x20a4);
         const uint32_t kind2 = a1Value3 + 0xe;
-        call.leave(a0, s1Value3);
+        call.leave(a0, animHandle2);
         call.leave(a1, kind2);
         call.leave(a2, sub);
         call.leave(a3, 0);
-        call.leave(s1, s1Value3);
+        call.leave(s1, animHandle2);
     }
     if (call.callGuest(8, kAnimationGetHandle, kBodyHandle)) return;
 bodyHandle:
@@ -12348,10 +12348,10 @@ bodyFrozen:
     secondSwitched:
         {
             const uint32_t a1Value5 = call.read<uint32_t>(call.reg(s0) + 0x20a8);
-            const uint64_t s1Value4 = call.reg64(s1);
+            const uint64_t animHandle3 = call.reg64(s1);
             const uint32_t age = as<Weapon>(call.reg(s0) + 0x20a0)->age;
             const uint32_t kind3 = a1Value5 + 0xe;
-            if (call.callGuest(8, kAnimationGetHandle, kSecondHandle, {argIn64(a0, s1Value4), argIn(a1, kind3), argIn(a2, age), argIn(a3, 1)})) return;
+            if (call.callGuest(8, kAnimationGetHandle, kSecondHandle, {argIn64(a0, animHandle3), argIn(a1, kind3), argIn(a2, age), argIn(a3, 1)})) return;
         }
     secondHandle:
         if (call.callGuest(8, kAnimationStart, kSecondFrozen, {argIn64(a0, call.reg64(s1)), argIn(a1, 1)})) return;
@@ -12405,10 +12405,10 @@ frozen:
     otherSwitched:
         {
             const uint32_t model4 = as<Weapon>(call.reg(s0) + 0x1f78)->model;
-            const uint64_t s1Value5 = call.reg64(s1);
+            const uint64_t animHandle4 = call.reg64(s1);
             const uint32_t sub2 = call.read<uint32_t>(call.reg(s0) + 0x20a4);
             const uint32_t kind4 = model4 + 0xe;
-            if (call.callGuest(8, kAnimationGetHandle, kOtherHandle, {argIn64(a0, s1Value5), argIn(a1, kind4), argIn(a2, sub2), argIn(a3, 1)})) return;
+            if (call.callGuest(8, kAnimationGetHandle, kOtherHandle, {argIn64(a0, animHandle4), argIn(a1, kind4), argIn(a2, sub2), argIn(a3, 1)})) return;
         }
     otherHandle:
         if (call.callGuest(8, kAnimationStart, kOtherFrozen, {argIn64(a0, call.reg64(s1)), argIn(a1, 1)})) return;
@@ -13242,9 +13242,9 @@ TMB_ROUTINE(0x1b25b8, "UpdateTranslation__6Weapon", calls, none)
     {
         {
             const uint32_t model = as<Weapon>(static_cast<uint32_t>(weapon))->model;
-            const uint32_t a0Value2 = static_cast<uint32_t>(weapon) + 0x80;
+            const uint32_t destination = static_cast<uint32_t>(weapon) + 0x80;
             const uint32_t modelPlus16 = model + 0x10;
-            if (call.callGuest(8, kMathfCopyVector, kCentreCopied, {argIn(a0, a0Value2), argIn(a1, modelPlus16)})) return;
+            if (call.callGuest(8, kMathfCopyVector, kCentreCopied, {argIn(a0, destination), argIn(a1, modelPlus16)})) return;
         }
     }
 centreCopied:
@@ -14165,9 +14165,9 @@ saveF20:
     speedTurned:
         {
             const uint32_t model = as<Weapon>(self)->model;
-            const uint64_t a2Value = call.reg64(sp);
+            const uint64_t rhs = call.reg64(sp);
             const uint32_t modelPlus16 = model + 0x10;
-            if (call.callGuest(8, kMathfAddVector, kFlown, {argIn(a0, modelPlus16), argIn(a1, modelPlus16), argIn64(a2, a2Value)})) return;
+            if (call.callGuest(8, kMathfAddVector, kFlown, {argIn(a0, modelPlus16), argIn(a1, modelPlus16), argIn64(a2, rhs)})) return;
         }
     flown:
         call.leave64(ra, as<WeaponUpdateHalTransFrame>(call.sp())->savedRa);
@@ -14233,15 +14233,15 @@ hitInfo:
     {
         const uint32_t kind = as<Weapon>(self)->kind;
         const uint32_t model2 = as<Weapon>(self)->model;
-        const uint32_t a2Value2 = self + 0x80;
+        const uint32_t rhs2 = self + 0x80;
         // type: v0 TakeHitDat
         as<TakeHitDat>(call.reg(v0))->special = 1u;
         const uint32_t point = model2 + 0x10;
         as<TakeHitDat>(call.reg(v0))->weaponKind = kind;
         as<TakeHitDat>(call.reg(v0))->point = point;
-        const uint64_t a0Value3 = call.reg64(sp);
+        const uint64_t difference4 = call.reg64(sp);
         call.leave(v1, point);
-        if (call.callGuest(8, kMathfSubVector, kHitOffset, {argIn64(a0, a0Value3), argIn(a1, point), argIn(a2, a2Value2)})) return;
+        if (call.callGuest(8, kMathfSubVector, kHitOffset, {argIn64(a0, difference4), argIn(a1, point), argIn(a2, rhs2)})) return;
     }
 hitOffset:
     {
@@ -14304,12 +14304,12 @@ ride:
         {
             f[22] = 0x3a83126fu; // 0.001f
             const uint32_t targetVehicle2 = as<Weapon>(self)->targetVehicle;
-            const uint64_t a0Value4 = call.reg64(sp);
-            const uint64_t a2Value3 = call.reg64(sp);
+            const uint64_t sum2 = call.reg64(sp);
+            const uint64_t rhs3 = call.reg64(sp);
             f[20] = 0x3da3d70au; // 0.08f
             f[21] = 0x38d1b717u; // 0.0001f
-            const uint32_t a1Value2 = targetVehicle2 + 0x1d0;
-            if (call.callGuest(8, kMathfAddVector, kRolledPointPlaced, {argIn64(a0, a0Value4), argIn(a1, a1Value2), argIn64(a2, a2Value3)})) return;
+            const uint32_t lhs = targetVehicle2 + 0x1d0;
+            if (call.callGuest(8, kMathfAddVector, kRolledPointPlaced, {argIn64(a0, sum2), argIn(a1, lhs), argIn64(a2, rhs3)})) return;
         }
     rolledPointPlaced:
         model12 = as<Weapon>(self)->model;
@@ -14449,10 +14449,10 @@ pointTurned:
     {
         f[21] = 0x38d1b717u; // 0.0001f
         const uint32_t targetVehicle5 = as<Weapon>(self)->targetVehicle;
-        const uint64_t a0Value5 = call.reg64(sp);
-        const uint64_t a2Value4 = call.reg64(sp);
-        const uint32_t a1Value3 = targetVehicle5 + 0x1d0;
-        if (call.callGuest(8, kMathfAddVector, kPointPlaced, {argIn64(a0, a0Value5), argIn(a1, a1Value3), argIn64(a2, a2Value4)})) return;
+        const uint64_t sum3 = call.reg64(sp);
+        const uint64_t rhs4 = call.reg64(sp);
+        const uint32_t lhs2 = targetVehicle5 + 0x1d0;
+        if (call.callGuest(8, kMathfAddVector, kPointPlaced, {argIn64(a0, sum3), argIn(a1, lhs2), argIn64(a2, rhs4)})) return;
     }
 pointPlaced:
     model14 = as<Weapon>(self)->model;
@@ -14583,9 +14583,9 @@ notHolding:
         goto restore;
     {
         const uint32_t model11 = as<Weapon>(self)->model;
-        const uint32_t a2Value5 = self + 0x90;
+        const uint32_t rhs5 = self + 0x90;
         const uint32_t model11Plus16 = model11 + 0x10;
-        if (call.callGuest(8, kMathfAddVector, kDropped, {argIn(a0, model11Plus16), argIn(a1, model11Plus16), argIn(a2, a2Value5)})) return;
+        if (call.callGuest(8, kMathfAddVector, kDropped, {argIn(a0, model11Plus16), argIn(a1, model11Plus16), argIn(a2, rhs5)})) return;
     }
 dropped:
     {
@@ -14888,16 +14888,16 @@ targetHitInfo:
         const uint64_t takeHitDat = call.reg64(v0);
         const uint32_t model4 = as<Weapon>(call.reg(s1))->model;
         const uint32_t kind = as<Weapon>(call.reg(s1))->kind;
-        const uint64_t s2Value = call.reg64(s2);
+        const uint64_t rhs = call.reg64(s2);
         const uint32_t point = model4 + 0x10;
         // type: takeHitDat TakeHitDat
         as<TakeHitDat>(static_cast<uint32_t>(takeHitDat))->special = call.reg(s4);
         as<TakeHitDat>(static_cast<uint32_t>(takeHitDat))->weaponKind = kind;
         as<TakeHitDat>(static_cast<uint32_t>(takeHitDat))->point = point;
-        const uint64_t a0Value2 = call.reg64(sp);
+        const uint64_t difference2 = call.reg64(sp);
         call.leave(v0, kind);
         call.leave(v1, point);
-        if (call.callGuest(8, kMathfSubVector, kTargetOffset, {argIn64(a0, a0Value2), argIn(a1, point), argIn64(a2, s2Value)})) return;
+        if (call.callGuest(8, kMathfSubVector, kTargetOffset, {argIn64(a0, difference2), argIn(a1, point), argIn64(a2, rhs)})) return;
     }
 targetOffset:
     {
@@ -15030,16 +15030,16 @@ hitInfo:
         const uint64_t takeHitDat2 = call.reg64(v0);
         const uint32_t model5 = as<Weapon>(call.reg(s1))->model;
         const uint32_t kind2 = as<Weapon>(call.reg(s1))->kind;
-        const uint64_t s2Value2 = call.reg64(s2);
+        const uint64_t rhs2 = call.reg64(s2);
         const uint32_t point2 = model5 + 0x10;
         // type: takeHitDat2 TakeHitDat
         as<TakeHitDat>(static_cast<uint32_t>(takeHitDat2))->special = call.reg(s4);
         as<TakeHitDat>(static_cast<uint32_t>(takeHitDat2))->weaponKind = kind2;
         as<TakeHitDat>(static_cast<uint32_t>(takeHitDat2))->point = point2;
-        const uint64_t a0Value5 = call.reg64(sp);
+        const uint64_t difference3 = call.reg64(sp);
         call.leave(v0, kind2);
         call.leave(v1, point2);
-        if (call.callGuest(8, kMathfSubVector, kOffset, {argIn64(a0, a0Value5), argIn(a1, point2), argIn64(a2, s2Value2)})) return;
+        if (call.callGuest(8, kMathfSubVector, kOffset, {argIn64(a0, difference3), argIn(a1, point2), argIn64(a2, rhs2)})) return;
     }
 offset:
     {
@@ -15450,7 +15450,7 @@ TMB_ROUTINE(0x1b50f0, "RicoHD__6Weapon", calls, none)
     call.open64(0x160, {{s2, 0xe0}, {s1, 0xd0}, {s6, 0x120}, {s7, 0x130}, {s5, 0x110}, {ra, 0x140}, {s4, 0x100}, {s3, 0xf0}, {s0, 0xc0}});
     {
         f[12] = 0;
-        const uint32_t s2Value = call.sp() + offsetof(WeaponRicoHDFrame, probe);
+        const uint32_t vector = call.sp() + offsetof(WeaponRicoHDFrame, probe);
         const uint32_t game = sdata->game;
         const uint64_t a0Value = call.reg64(a0);
         f[13] = 0x40a00000u;
@@ -15462,13 +15462,13 @@ TMB_ROUTINE(0x1b50f0, "RicoHD__6Weapon", calls, none)
         call.leave(at, 0x40a00000);
         call.leave64(v0, 0x190c20ull);
         call.leave(v1, game);
-        call.leave(a0, s2Value);
+        call.leave(a0, vector);
         call.leave64(s1, a0Value);
         self = call.reg(s1);
-        call.leave(s2, s2Value);
+        call.leave(s2, vector);
         call.leave(s5, s5Value);
         call.leave(s6, s6Value);
-        call.leave(s7, s2Value);
+        call.leave(s7, vector);
     }
     if (call.callGuest(8, kMathfSetFVector, kProbeSet)) return;
 probeSet:
@@ -15476,10 +15476,10 @@ probeSet:
 probeTurned:
     {
         const uint32_t model = as<Weapon>(self)->model;
-        const uint64_t s2Value2 = call.reg64(s2);
-        const uint64_t s2Value3 = call.reg64(s2);
+        const uint64_t sum = call.reg64(s2);
+        const uint64_t rhs2 = call.reg64(s2);
         const uint32_t modelPlus16 = model + 0x10;
-        if (call.callGuest(8, kMathfAddVector, kProbePlaced, {argIn64(a0, s2Value2), argIn(a1, modelPlus16), argIn64(a2, s2Value3)})) return;
+        if (call.callGuest(8, kMathfAddVector, kProbePlaced, {argIn64(a0, sum), argIn(a1, modelPlus16), argIn64(a2, rhs2)})) return;
     }
 probePlaced:
     {
@@ -15624,9 +15624,9 @@ bounceMatrix:
 bounceSpeedTurned:
     {
         const uint32_t model3 = as<Weapon>(self)->model;
-        const uint64_t s2Value5 = call.reg64(s2);
+        const uint64_t rhs3 = call.reg64(s2);
         const uint32_t model3Plus16 = model3 + 0x10;
-        if (call.callGuest(8, kMathfAddVector, kBounceMoved, {argIn(a0, model3Plus16), argIn(a1, model3Plus16), argIn64(a2, s2Value5)})) return;
+        if (call.callGuest(8, kMathfAddVector, kBounceMoved, {argIn(a0, model3Plus16), argIn(a1, model3Plus16), argIn64(a2, rhs3)})) return;
     }
 bounceMoved:
     {
@@ -15718,15 +15718,15 @@ hitInteractive:
 hitInfo:
     {
         const uint32_t kind = as<Weapon>(self)->kind;
-        const uint64_t s2Value6 = call.reg64(s2);
+        const uint64_t difference = call.reg64(s2);
         const uint32_t model6 = as<Weapon>(self)->model;
-        const uint64_t s4Value2 = call.reg64(s4);
+        const uint64_t rhs5 = call.reg64(s4);
         fieldAt<&TheGame::hitInfoWeaponKind>(call.reg(v0) + 0x10) = kind;
         const uint32_t model6Plus16 = model6 + 0x10;
         fieldAt<&TheGame::hitInfoByWeapon>(call.reg(v0) + 0x8) = call.reg(s0);
         fieldAt<&TheGame::hitInfoFrom>(call.reg(v0)) = model6Plus16;
         call.leave(v1, model6Plus16);
-        if (call.callGuest(8, kMathfSubVector, kHitOffset, {argIn64(a0, s2Value6), argIn(a1, model6Plus16), argIn64(a2, s4Value2)})) return;
+        if (call.callGuest(8, kMathfSubVector, kHitOffset, {argIn64(a0, difference), argIn(a1, model6Plus16), argIn64(a2, rhs5)})) return;
     }
 hitOffset:
     kindState2 = as<Weapon>(self)->kindState;
@@ -15833,21 +15833,21 @@ fxCreated:
 secondProbe:
     {
         f[12] = 0;
-        const uint64_t s2Value7 = call.reg64(s2);
+        const uint64_t vector2 = call.reg64(s2);
         f[13] = 0x40a00000u;
         f[14] = 0u;
         call.leave(at, 0x40a00000);
-        if (call.callGuest(8, kMathfSetFVector, kProbe2Set, {argIn64(a0, s2Value7)})) return;
+        if (call.callGuest(8, kMathfSetFVector, kProbe2Set, {argIn64(a0, vector2)})) return;
     }
 probe2Set:
     if (call.callGuest(8, kTransformVector, kProbe2Turned, {argIn64(a0, call.reg64(s5)), argIn64(a1, call.reg64(s2)), argIn64(a2, call.reg64(s2))})) return;
 probe2Turned:
     {
         const uint32_t model8 = as<Weapon>(self)->model;
-        const uint64_t s2Value8 = call.reg64(s2);
-        const uint64_t s2Value9 = call.reg64(s2);
+        const uint64_t sum2 = call.reg64(s2);
+        const uint64_t rhs4 = call.reg64(s2);
         const uint32_t model8Plus16 = model8 + 0x10;
-        if (call.callGuest(8, kMathfAddVector, kProbe2Placed, {argIn64(a0, s2Value8), argIn(a1, model8Plus16), argIn64(a2, s2Value9)})) return;
+        if (call.callGuest(8, kMathfAddVector, kProbe2Placed, {argIn64(a0, sum2), argIn(a1, model8Plus16), argIn64(a2, rhs4)})) return;
     }
 probe2Placed:
     {
@@ -15965,10 +15965,10 @@ steerMatrix:
 steerSpeedTurned:
     {
         const uint32_t model10 = as<Weapon>(self)->model;
-        const uint64_t s4Value4 = call.reg64(s4);
-        const uint64_t s2Value11 = call.reg64(s2);
+        const uint64_t lhs = call.reg64(s4);
+        const uint64_t rhs = call.reg64(s2);
         const uint32_t model10Plus16 = model10 + 0x10;
-        if (call.callGuest(8, kMathfAddVector, kSteered, {argIn(a0, model10Plus16), argIn64(a1, s4Value4), argIn64(a2, s2Value11)})) return;
+        if (call.callGuest(8, kMathfAddVector, kSteered, {argIn(a0, model10Plus16), argIn64(a1, lhs), argIn64(a2, rhs)})) return;
     }
 steered:
     call.leave64(ra, as<WeaponRicoHDFrame>(call.sp())->savedRa);
@@ -16335,15 +16335,15 @@ distance:
     offsetFrom:
         {
             f[0] = std::bit_cast<uint32_t>(as<FVector>(fVector)->z);
-            const uint64_t s1Value2 = call.reg64(s1);
+            const uint64_t lhs = call.reg64(s1);
             f[1] = 0x41a00000u;
-            const uint64_t s2Value = call.reg64(s2);
-            const uint64_t s2Value2 = call.reg64(s2);
+            const uint64_t difference2 = call.reg64(s2);
+            const uint64_t rhs = call.reg64(s2);
             difference = bozo::fsub(ctx, f[0], 0x41a00000u);
             f[0] = difference;
             as<FVector>(fVector)->z = std::bit_cast<float>(static_cast<uint32_t>(difference));
             call.leave(at, 0x41a00000);
-            if (call.callGuest(8, kMathfSubVector, kOffset, {argIn64(a0, s2Value), argIn64(a1, s1Value2), argIn64(a2, s2Value2)})) return;
+            if (call.callGuest(8, kMathfSubVector, kOffset, {argIn64(a0, difference2), argIn64(a1, lhs), argIn64(a2, rhs)})) return;
         }
     offset:
         createCleared28 = as<Weapon>(weapon)->createCleared28;
@@ -17779,9 +17779,9 @@ gunPoint:
 gunPlace:
     {
         const uint32_t model5 = as<Weapon>(weaponSaved)->model;
-        const uint64_t a2Value = call.reg64(sp);
+        const uint64_t rhs = call.reg64(sp);
         const uint32_t model5Plus16 = model5 + 0x10;
-        if (call.callGuest(8, kMathfAddVector, kGunPlaced, {argIn(a0, model5Plus16), argIn(a1, model5Plus16), argIn64(a2, a2Value)})) return;
+        if (call.callGuest(8, kMathfAddVector, kGunPlaced, {argIn(a0, model5Plus16), argIn(a1, model5Plus16), argIn64(a2, rhs)})) return;
     }
 gunPlaced:
     call.leave(a1, as<Weapon>(weaponSaved)->owner);
@@ -18186,12 +18186,12 @@ gasCanReticle:
 gasCanSpinArgs:
     {
         f[20] = 0;
-        const uint32_t a0Value11 = weaponSaved + 0xa0;
+        const uint32_t vector = weaponSaved + 0xa0;
         f[12] = 0x3e800000u;
         f[13] = 0u;
         f[14] = 0u;
         call.leave(at, 0x3e800000);
-        if (call.callGuest(8, kMathfSetFVector, kGasCanSpin, {argIn(a0, a0Value11)})) return;
+        if (call.callGuest(8, kMathfSetFVector, kGasCanSpin, {argIn(a0, vector)})) return;
     }
 gasCanSpin:
     {
@@ -18275,7 +18275,7 @@ ricoLifeSet:
         as<Weapon>(weaponSaved)->life = call.reg(v0);
         rICOCHET_BOMB_TRANS_FACTOR = sdata->RICOCHET_BOMB_TRANS_FACTOR;
         f[2] = rICOCHET_BOMB_TRANS_FACTOR;
-        const uint32_t s0Value = weaponSaved + 0xc0;
+        const uint32_t vector3 = weaponSaved + 0xc0;
         rICOCHET_BOMB_MPH = sdata->RICOCHET_BOMB_MPH;
         f[1] = rICOCHET_BOMB_MPH;
         spinHeading = 0xbeb2b8c3u; // -0.349066f
@@ -18294,8 +18294,8 @@ ricoLifeSet:
         as<Weapon>(weaponSaved)->ownAngles = 1u;
         call.leave(v0, hierCsPool);
         call.leave(v1, 1);
-        call.leave(a0, s0Value);
-        call.leave(s0, s0Value);
+        call.leave(a0, vector3);
+        call.leave(s0, vector3);
     }
     if (call.callGuest(8, kMathfSetFVector, kRicoAngles)) return;
 ricoAngles:
@@ -18689,7 +18689,7 @@ satellite:
     {
         as<Weapon>(weaponSaved)->kind = 0xcu;
         const uint32_t owner7 = as<Weapon>(weaponSaved)->owner;
-        const uint64_t a0Value14 = call.reg64(sp);
+        const uint64_t vector2 = call.reg64(sp);
         {
             as<Weapon>(weaponSaved)->damage = call.reg(a1);
             const uint32_t c0_1 = 0x3dcccccdu; // 0.1f
@@ -18737,7 +18737,7 @@ satellite:
         }
         call.leave(at, 0x40e00000);
         call.leave(v0, model15);
-        if (call.callGuest(8, kMathfSetFVector, kSatAngles, {argIn64(a0, a0Value14)})) return;
+        if (call.callGuest(8, kMathfSetFVector, kSatAngles, {argIn64(a0, vector2)})) return;
     }
 satAngles:
     if (call.callGuest(8, kMathfRotMatrixPH, kSatMatrix, {argIn(a0, weaponSaved + 0xd0), argIn64(a1, call.reg64(sp))})) return;
@@ -19417,7 +19417,7 @@ hal:
         f[0] = hAL_MPH;
         hAL_MAX_HOMING_CHANGE_OR = sdata->HAL_MAX_HOMING_CHANGE_OR;
         f[1] = hAL_MAX_HOMING_CHANGE_OR;
-        const uint64_t s2Value = call.reg64(s2);
+        const uint64_t destination = call.reg64(s2);
         hAL_MAX_HOMING_CHANGE_IR = sdata->HAL_MAX_HOMING_CHANGE_IR;
         f[2] = hAL_MAX_HOMING_CHANGE_IR;
         hAL_HOMING_RADIUS = sdata->HAL_HOMING_RADIUS;
@@ -19426,7 +19426,7 @@ hal:
         const uint32_t model25 = as<Weapon>(weaponSaved)->model;
         as<Weapon>(weaponSaved)->damage = hAL_DAMAGE;
         as<Weapon>(weaponSaved)->life = call.reg(v1);
-        const uint32_t a1Value15 = model25 + 0x60;
+        const uint32_t source = model25 + 0x60;
         as<Weapon>(weaponSaved)->transFactor = hAL_TRANS_FACTOR;
         as<Weapon>(weaponSaved)->homingFactor = hAL_HOMING_FACTOR;
         as<Weapon>(weaponSaved)->mph = hAL_MPH;
@@ -19436,10 +19436,10 @@ hal:
         as<Weapon>(weaponSaved)->homingRadius = hAL_HOMING_RADIUS;
         as<Weapon>(weaponSaved)->ownAngles = 1u;
         call.leave(v0, hAL_DAMAGE);
-        call.leave64(a0, s2Value);
-        call.leave(a1, a1Value15);
+        call.leave64(a0, destination);
+        call.leave(a1, source);
         call.leave(a2, 1);
-        call.leave64(s0, s2Value);
+        call.leave64(s0, destination);
     }
     if (call.callGuest(8, kMathfCopyVector, kHalAngles)) return;
 halAngles:
@@ -19598,7 +19598,7 @@ scythe:
     {
         velocityY2 = 0x401c71c7u; // 2.44444f
         f[0] = velocityY2;
-        const uint32_t s0Value3 = weaponSaved + 0xc0;
+        const uint32_t vector4 = weaponSaved + 0xc0;
         as<Weapon>(weaponSaved)->homingFactor = 0;
         as<Weapon>(weaponSaved)->transFactor = sCYTHE_TRANS_FACTOR;
         as<Weapon>(weaponSaved)->velocityY = velocityY2;
@@ -19615,8 +19615,8 @@ scythe:
         as<Weapon>(weaponSaved)->ownAngles = 1u;
         call.leave(v0, hierCsPool9);
         call.leave(v1, sCYTHE_DAMAGE);
-        call.leave(a0, s0Value3);
-        call.leave(s0, s0Value3);
+        call.leave(a0, vector4);
+        call.leave(s0, vector4);
     }
     if (call.callGuest(8, kMathfSetFVector, kScytheAngles)) return;
 scytheAngles:
@@ -19833,7 +19833,7 @@ rockValues:
     rockSpeedFloat:
         {
             const uint32_t variant3 = as<Weapon>(weaponSaved)->variant;
-            const uint64_t s2Value3 = call.reg64(s2);
+            const uint64_t vector6 = call.reg64(s2);
             as<Weapon>(weaponSaved)->mph = f[0];
             const uint32_t model31 = as<Weapon>(weaponSaved)->model;
             const uint32_t v0Value24 = variant3 << 2;
@@ -19851,7 +19851,7 @@ rockValues:
             }
             call.leave(v0, v0Value24);
             call.leave(v1, v1Value12);
-            if (call.callGuest(8, kMathfSetFVector, kRockThrowAngles, {argIn64(a0, s2Value3), argIn(a1, model31)})) return;
+            if (call.callGuest(8, kMathfSetFVector, kRockThrowAngles, {argIn64(a0, vector6), argIn(a1, model31)})) return;
         }
     rockThrowAngles:
          goto rockAngles;
@@ -19875,7 +19875,7 @@ rockDrop:
 rockSpeed:
     {
         rOCK_MPH = sdata->ROCK_MPH;
-        const uint64_t s2Value4 = call.reg64(s2);
+        const uint64_t vector7 = call.reg64(s2);
         const uint32_t variant4 = as<Weapon>(weaponSaved)->variant;
         mph4 = bozo::fadd(ctx, rOCK_MPH, f[0]);
         f[1] = mph4;
@@ -19896,7 +19896,7 @@ rockSpeed:
         }
         call.leave(v0, v0Value25);
         call.leave(v1, v1Value13);
-        if (call.callGuest(8, kMathfSetFVector, kRockAngles, {argIn64(a0, s2Value4), argIn(a1, model32)})) return;
+        if (call.callGuest(8, kMathfSetFVector, kRockAngles, {argIn64(a0, vector7), argIn(a1, model32)})) return;
     }
 rockAngles:
     {
@@ -20384,7 +20384,7 @@ bossRicoDamage:
         spinHeading2 = 0xbeb2b8c3u; // -0.349066f
         f[0] = spinHeading2;
         as<Weapon>(weaponSaved)->homingFactor = 0;
-        const uint64_t s0Value4 = call.reg64(s0);
+        const uint64_t vector5 = call.reg64(s0);
         as<Weapon>(weaponSaved)->transFactor = bOSS_RICOCHET_BOMB_TRANS_FACTOR;
         as<Weapon>(weaponSaved)->mph = bOSS_RICOCHET_BOMB_MPH;
         as<Weapon>(weaponSaved)->spinHeading = spinHeading2;
@@ -20398,7 +20398,7 @@ bossRicoDamage:
         as<Weapon>(weaponSaved)->life = call.reg(v1);
         as<Weapon>(weaponSaved)->ownAngles = 1u;
         call.leave(v0, hierCsPool15);
-        if (call.callGuest(8, kMathfSetFVector, kBossRicoAngles, {argIn64(a0, s0Value4), argIn(a1, 1)})) return;
+        if (call.callGuest(8, kMathfSetFVector, kBossRicoAngles, {argIn64(a0, vector5), argIn(a1, 1)})) return;
     }
 bossRicoAngles:
     {

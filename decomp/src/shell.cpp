@@ -2958,7 +2958,7 @@ player:
     {
         const uint32_t v1Value6 = call.reg(s0) + playerOffset;
         const uint32_t v0Value9 = call.reg(s0) + call.reg(v0);
-        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t theGame = call.reg64(a1);
         const uint32_t aiCar2 = element<&ShellInfo::aiCar>(v0Value9 + 0x1db4);
         const uint64_t model2 = call.reg64(s2);
         const uint64_t subKind2 = call.reg64(s2);
@@ -2966,7 +2966,7 @@ player:
         element<&ShellInfo::playerCar>(v1Value6 + 0x1da4) = aiCar2;
         call.leave(v0, v0Value9);
         call.leave(v1, v1Value6);
-        if (call.callGuest(8, kSetPlayerCar, kRespawned, {argIn64(a0, a1Value), argIn64(a1, model2), argIn(a2, aiCar2), argIn64(a3, subKind2), argIn64(t0, camera2)})) return;
+        if (call.callGuest(8, kSetPlayerCar, kRespawned, {argIn64(a0, theGame), argIn64(a1, model2), argIn(a2, aiCar2), argIn64(a3, subKind2), argIn64(t0, camera2)})) return;
     }
 respawned:
     {
@@ -8242,9 +8242,9 @@ carsDbLoaded:
 step4:
     {
         const uint32_t shell = sdata->shell;
-        const uint32_t a0Value3 = shell + 0x1a0b0u;
+        const uint32_t soundManager = shell + 0x1a0b0u;
         call.leave(v0, shell);
-        if (call.callGuest(8, kLoadRTSoundBanks, kSoundBanksLoaded, {argIn(a0, a0Value3)})) return;
+        if (call.callGuest(8, kLoadRTSoundBanks, kSoundBanksLoaded, {argIn(a0, soundManager)})) return;
     }
 soundBanksLoaded:
     {

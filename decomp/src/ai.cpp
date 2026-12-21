@@ -670,13 +670,13 @@ TMB_ROUTINE(0x107888, "aiGetFleeSpot__7Vehiclei", calls, none)
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         {
             const uint64_t anyZone = call.reg64(a1);
-            const uint64_t a0Value = call.reg64(a0);
-            vehicle = static_cast<uint32_t>(a0Value);
+            const uint64_t vehicle2 = call.reg64(a0);
+            vehicle = static_cast<uint32_t>(vehicle2);
             const uint32_t game = sdata->game;
             call.leave(a0, game);
-            call.leave64(a1, a0Value);
+            call.leave64(a1, vehicle2);
             call.leave64(a2, anyZone);
-            call.leave64(s0, a0Value);
+            call.leave64(s0, vehicle2);
         }
         if (call.callGuest(8, kPickCruiseZone, kPicked))
             return;
@@ -2606,9 +2606,9 @@ TMB_ROUTINE(0x100268, "aiSetToStartPoint__7Vehicleb", calls, none)
     {
         {
             const uint32_t cs = as<Vehicle>(self)->cs;
-            const uint64_t s1Value5 = call.reg64(s1);
+            const uint64_t destination = call.reg64(s1);
             const uint32_t csPlus16 = cs + 0x10;
-            call.leave64(a0, s1Value5);
+            call.leave64(a0, destination);
             call.leave(a1, csPlus16);
         }
         if (call.callGuest(8, kCopyVector, kCopied))
@@ -5560,19 +5560,19 @@ TMB_ROUTINE(0x103dd0, "aiCheckForPickup__7Vehicle", calls, none)
         goto answer;
     {
         const uint32_t driver = as<Vehicle>(self)->driver;
-        const uint64_t a0Value2 = call.reg64(sp);
-        const uint64_t s1Value = call.reg64(s1);
+        const uint64_t difference2 = call.reg64(sp);
+        const uint64_t rhs = call.reg64(s1);
         const uint32_t driverPlus16 = driver + 0x10;
-        if (call.callGuest(8, kMathfSubVector, kHalfway, {argIn64(a0, a0Value2), argIn(a1, driverPlus16), argIn64(a2, s1Value)})) return;
+        if (call.callGuest(8, kMathfSubVector, kHalfway, {argIn64(a0, difference2), argIn(a1, driverPlus16), argIn64(a2, rhs)})) return;
     }
 halfway:
     {
         f[1] = 0x3f000000u;
-        const uint64_t a0Value3 = call.reg64(sp);
+        const uint64_t sum = call.reg64(sp);
         pointX = as<VehicleAiCheckForPickupFrame>(call.sp())->pointX;
-        const uint64_t a1Value2 = call.reg64(sp);
+        const uint64_t lhs = call.reg64(sp);
         pointY = as<VehicleAiCheckForPickupFrame>(call.sp())->pointY;
-        const uint64_t s1Value2 = call.reg64(s1);
+        const uint64_t rhs2 = call.reg64(s1);
         {
             const uint32_t pointZ = as<VehicleAiCheckForPickupFrame>(call.sp())->pointZ;
             const uint32_t product = bozo::fmul(ctx, pointX, 0x3f000000u);
@@ -5586,7 +5586,7 @@ halfway:
             f[3] = product;
         }
         call.leave(at, 0x3f000000);
-        if (call.callGuest(8, kMathfAddVector, kMidpoint, {argIn64(a0, a0Value3), argIn64(a1, a1Value2), argIn64(a2, s1Value2)})) return;
+        if (call.callGuest(8, kMathfAddVector, kMidpoint, {argIn64(a0, sum), argIn64(a1, lhs), argIn64(a2, rhs2)})) return;
     }
 midpoint:
     {
@@ -5620,11 +5620,11 @@ needed:
     {
         {
             const uint32_t ai3 = as<Vehicle>(self)->ai;
-            const uint64_t a0Value6 = call.reg64(sp);
+            const uint64_t difference3 = call.reg64(sp);
             const uint32_t pickupTarget = as<AiRecord>(ai3)->pickupTarget;
             const uint32_t pickupTargetPlus16 = pickupTarget + 0x10;
             call.leave(v0, ai3);
-            if (call.callGuest(8, kMathfSubVector, kOffset, {argIn64(a0, a0Value6), argIn(a1, pickupTargetPlus16)})) return;
+            if (call.callGuest(8, kMathfSubVector, kOffset, {argIn64(a0, difference3), argIn(a1, pickupTargetPlus16)})) return;
         }
     offset:
         if (call.callGuest(8, kMathfManhatDist, kMeasured, {argIn64(a0, call.reg64(sp)), argIn(a1, 0)})) return;
@@ -6179,10 +6179,10 @@ approachRead:
                 const uint32_t targetVehicle2 = as<Driver>(driver3)->targetVehicle;
                 as<Driver>(driver3)->performing = call.reg(s0);
                 as<AiRecord>(ai)->recentDamage = f[20];
-                const uint32_t a1Value2 = targetVehicle2 + 0x1d0;
+                const uint32_t source = targetVehicle2 + 0x1d0;
                 call.leave(v0, driver3);
                 call.leave(v1, ai);
-                if (call.callGuest(8, kMathfCopyVector, kTargetCopied, {argIn(a0, ai), argIn(a1, a1Value2)})) return;
+                if (call.callGuest(8, kMathfCopyVector, kTargetCopied, {argIn(a0, ai), argIn(a1, source)})) return;
             }
         targetCopied:
             call.leave(a2, as<Vehicle>(self)->driver);
@@ -8844,11 +8844,11 @@ TMB_ROUTINE(0x1069f8, "aiUpdateBaitModeOld__7Vehicle", calls, none)
     }
     {
         f[12] = 0;
-        const uint64_t a0Value2 = call.reg64(sp);
+        const uint64_t vector = call.reg64(sp);
         f[13] = 0x43020000u;
         f[14] = 0u;
         call.leave(at, 0x43020000);
-        if (call.callGuest(8, kMathfSetFVector, kOffsetSet, {argIn64(a0, a0Value2)})) return;
+        if (call.callGuest(8, kMathfSetFVector, kOffsetSet, {argIn64(a0, vector)})) return;
     }
 offsetSet:
     {
@@ -8869,12 +8869,12 @@ offsetTurned:
     {
         const uint32_t driver3 = as<Vehicle>(vehicle2Saved)->driver;
         // type: driver3 Driver
-        const uint64_t s0Value2 = call.reg64(s0);
-        const uint64_t s0Value3 = call.reg64(s0);
+        const uint64_t sum = call.reg64(s0);
+        const uint64_t lhs = call.reg64(s0);
         const uint32_t targetVehicle2 = as<Driver>(driver3)->targetVehicle;
-        const uint32_t a2Value = targetVehicle2 + 0x1d0;
+        const uint32_t rhs = targetVehicle2 + 0x1d0;
         call.leave(v0, driver3);
-        if (call.callGuest(8, kMathfAddVector, kPointMade, {argIn64(a0, s0Value2), argIn64(a1, s0Value3), argIn(a2, a2Value)})) return;
+        if (call.callGuest(8, kMathfAddVector, kPointMade, {argIn64(a0, sum), argIn64(a1, lhs), argIn(a2, rhs)})) return;
     }
 pointMade:
     {
@@ -10415,9 +10415,9 @@ checkTwoStage:
 checkSpeed:
     {
         f[12] = 0x447a0000u;
-        const uint64_t s0Value = call.reg64(s0);
+        const uint64_t vehicle2 = call.reg64(s0);
         call.leave(at, 0x447a0000);
-        if (call.callGuest(8, kAiCheckSpeed, kSpeedChecked, {argIn64(a0, s0Value)})) return;
+        if (call.callGuest(8, kAiCheckSpeed, kSpeedChecked, {argIn64(a0, vehicle2)})) return;
     }
 speedChecked:
     call.leave64(ra, as<VehicleAiHuntUsingLOSFrame>(call.sp())->savedRa);
@@ -10730,11 +10730,11 @@ offsetTurned:
     {
         const uint32_t driver3 = as<Vehicle>(self)->driver;
         // type: driver3 Driver
-        const uint64_t s0Value2 = call.reg64(s0);
-        const uint64_t s0Value3 = call.reg64(s0);
+        const uint64_t sum = call.reg64(s0);
+        const uint64_t rhs = call.reg64(s0);
         const uint32_t targetPos = as<Driver>(driver3)->targetPos;
         call.leave(v0, driver3);
-        if (call.callGuest(8, kMathfAddVector, kPointAdded, {argIn64(a0, s0Value2), argIn(a1, targetPos), argIn64(a2, s0Value3)})) return;
+        if (call.callGuest(8, kMathfAddVector, kPointAdded, {argIn64(a0, sum), argIn(a1, targetPos), argIn64(a2, rhs)})) return;
     }
 pointAdded:
     call.move(a0, s0);
@@ -10773,9 +10773,9 @@ headingFound:
             goto driveToRange;
         {
             f[12] = 0x447a0000u;
-            const uint64_t s1Value = call.reg64(s1);
+            const uint64_t vehicle3 = call.reg64(s1);
             call.leave(at, 0x447a0000);
-            if (call.callGuest(8, kAiCheckSpeed, kSpeedChecked, {argIn64(a0, s1Value)})) return;
+            if (call.callGuest(8, kAiCheckSpeed, kSpeedChecked, {argIn64(a0, vehicle3)})) return;
         }
     speedChecked:
         call.leave(a0, as<Vehicle>(self)->driver);
@@ -14516,11 +14516,11 @@ checkGoingForPickup:
     {
         {
             const uint32_t targetVehicle = as<Driver>(call.reg(a3))->targetVehicle;
-            const uint32_t s0Value2 = call.sp() + offsetof(VehicleAiMoveBetweenPointsFrame, vectorX);
-            const uint32_t a1Value3 = targetVehicle + 0x1d0;
-            call.leave(a0, s0Value2);
-            call.leave(a1, a1Value3);
-            call.leave(s0, s0Value2);
+            const uint32_t difference8 = call.sp() + offsetof(VehicleAiMoveBetweenPointsFrame, vectorX);
+            const uint32_t lhs = targetVehicle + 0x1d0;
+            call.leave(a0, difference8);
+            call.leave(a1, lhs);
+            call.leave(s0, difference8);
         }
         if (call.callGuest(8, kMathfSubVector, kTargetVector)) return;
     targetVector:
@@ -14538,9 +14538,9 @@ checkGoingForPickup:
             const uint32_t driver4 = as<Vehicle>(vehicleSaved)->driver;
             const uint32_t ai3 = as<Vehicle>(vehicleSaved)->ai;
             const uint32_t targetVehicle2 = as<Driver>(driver4)->targetVehicle;
-            const uint32_t a1Value4 = targetVehicle2 + 0x1d0;
+            const uint32_t source = targetVehicle2 + 0x1d0;
             call.leave(v0, driver4);
-            if (call.callGuest(8, kMathfCopyVector, kTargetCopied, {argIn(a0, ai3), argIn(a1, a1Value4)})) return;
+            if (call.callGuest(8, kMathfCopyVector, kTargetCopied, {argIn(a0, ai3), argIn(a1, source)})) return;
         }
     targetCopied:
         if (call.callGuest(8, kAiGetBestPointToBeDrivingNow, kBestPointFound, {argIn64(a0, call.reg64(s2))})) return;
@@ -14665,11 +14665,11 @@ checkShortcut:
         if (!bozo::fcond(ctx))
             goto shortcutFar;
         {
-            const uint32_t a1Value7 = vehicleSaved + 0x1d0;
+            const uint32_t source2 = vehicleSaved + 0x1d0;
             f[20] = 0x40a00000u;
-            const uint64_t s1Value = call.reg64(s1);
+            const uint64_t destination = call.reg64(s1);
             call.leave(at, 0x40a00000);
-            if (call.callGuest(8, kMathfCopyVector, kLosFromSet, {argIn64(a0, s1Value), argIn(a1, a1Value7)})) return;
+            if (call.callGuest(8, kMathfCopyVector, kLosFromSet, {argIn64(a0, destination), argIn(a1, source2)})) return;
         }
     losFromSet:
         losFromZ = as<VehicleAiMoveBetweenPointsFrame>(call.sp())->losFromZ;
@@ -15174,10 +15174,10 @@ checkStopped:
                 const uint32_t targetVehicle3 = as<Driver>(driver11)->targetVehicle;
                 as<Driver>(driver11)->performing = 1u;
                 as<AiRecord>(ai8 - 0x1e4)->weapon4MinRange = f[21];
-                const uint32_t a1Value9 = targetVehicle3 + 0x1d0;
+                const uint32_t source3 = targetVehicle3 + 0x1d0;
                 call.leave(v0, driver11);
                 call.leave(v1, ai8);
-                if (call.callGuest(8, kMathfCopyVector, kStopTargetCopied, {argIn(a0, ai8), argIn(a1, a1Value9)})) return;
+                if (call.callGuest(8, kMathfCopyVector, kStopTargetCopied, {argIn(a0, ai8), argIn(a1, source3)})) return;
             }
         }
     stopTargetCopied:

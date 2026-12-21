@@ -1360,10 +1360,10 @@ loadChecked:
 tireTurned:
     {
         const uint32_t cs2 = as<Vehicle>(vehicleSaved)->cs;
-        const uint64_t s7Value2 = call.reg64(s7);
-        const uint64_t s7Value3 = call.reg64(s7);
+        const uint64_t sum5 = call.reg64(s7);
+        const uint64_t rhs9 = call.reg64(s7);
         const uint32_t cs2Plus16 = cs2 + 0x10;
-        if (call.callGuest(8, kMathfAddVector, kTirePlaced, {argIn64(a0, s7Value2), argIn(a1, cs2Plus16), argIn64(a2, s7Value3)})) return;
+        if (call.callGuest(8, kMathfAddVector, kTirePlaced, {argIn64(a0, sum5), argIn(a1, cs2Plus16), argIn64(a2, rhs9)})) return;
     }
 tirePlaced:
     skidMark = as<Vehicle>(tire - 0x1a90)->tires[0].skidMark;
@@ -1521,43 +1521,43 @@ sideTurned:
     {
         {
             const uint32_t s0Value = mark << 6;
-            const uint64_t s7Value4 = call.reg64(s7);
+            const uint64_t lhs5 = call.reg64(s7);
             const uint32_t s0Value2 = s0Value + 0x163570u;
-            const uint64_t s2Value2 = call.reg64(s2);
-            const uint32_t a0Value7 = game3 + s0Value2;
+            const uint64_t rhs = call.reg64(s2);
+            const uint32_t difference4 = game3 + s0Value2;
             call.leave64(v0, 0x163570ull);
-            call.leave(a0, a0Value7);
-            call.leave64(a1, s7Value4);
-            call.leave64(a2, s2Value2);
+            call.leave(a0, difference4);
+            call.leave64(a1, lhs5);
+            call.leave64(a2, rhs);
             call.leave(s0, s0Value2);
         }
         if (call.callGuest(8, kMathfSubVector, kForward0)) return;
     forward0:
         {
             const uint32_t game4 = sdata->game;
-            const uint64_t s7Value5 = call.reg64(s7);
-            const uint64_t s2Value3 = call.reg64(s2);
+            const uint64_t lhs6 = call.reg64(s7);
+            const uint64_t rhs2 = call.reg64(s2);
             const uint32_t a0Value8 = game4 + call.reg(s0);
-            const uint32_t a0Value9 = a0Value8 + 0x10;
-            if (call.callGuest(8, kMathfAddVector, kForward1, {argIn(a0, a0Value9), argIn64(a1, s7Value5), argIn64(a2, s2Value3)})) return;
+            const uint32_t sum4 = a0Value8 + 0x10;
+            if (call.callGuest(8, kMathfAddVector, kForward1, {argIn(a0, sum4), argIn64(a1, lhs6), argIn64(a2, rhs2)})) return;
         }
     forward1:
         {
             const uint32_t game5 = sdata->game;
-            const uint64_t s5Value2 = call.reg64(s5);
-            const uint64_t s2Value4 = call.reg64(s2);
+            const uint64_t lhs = call.reg64(s5);
+            const uint64_t rhs3 = call.reg64(s2);
             const uint32_t a0Value10 = game5 + call.reg(s0);
-            const uint32_t a0Value11 = a0Value10 + 0x20;
-            if (call.callGuest(8, kMathfSubVector, kForward2, {argIn(a0, a0Value11), argIn64(a1, s5Value2), argIn64(a2, s2Value4)})) return;
+            const uint32_t difference = a0Value10 + 0x20;
+            if (call.callGuest(8, kMathfSubVector, kForward2, {argIn(a0, difference), argIn64(a1, lhs), argIn64(a2, rhs3)})) return;
         }
     forward2:
         {
             const uint32_t game6 = sdata->game;
-            const uint64_t s5Value3 = call.reg64(s5);
-            const uint64_t s2Value5 = call.reg64(s2);
+            const uint64_t lhs2 = call.reg64(s5);
+            const uint64_t rhs4 = call.reg64(s2);
             const uint32_t a0Value12 = game6 + call.reg(s0);
-            const uint32_t a0Value13 = a0Value12 + 0x30;
-            if (call.callGuest(8, kMathfAddVector, kForward3, {argIn(a0, a0Value13), argIn64(a1, s5Value3), argIn64(a2, s2Value5)})) return;
+            const uint32_t sum = a0Value12 + 0x30;
+            if (call.callGuest(8, kMathfAddVector, kForward3, {argIn(a0, sum), argIn64(a1, lhs2), argIn64(a2, rhs4)})) return;
         }
     forward3:
         {
@@ -1575,43 +1575,43 @@ sideTurned:
     {
         {
             const uint32_t s0Value3 = mark << 6;
-            const uint64_t s5Value4 = call.reg64(s5);
+            const uint64_t lhs3 = call.reg64(s5);
             const uint32_t s0Value4 = s0Value3 + 0x163570u;
-            const uint64_t s2Value6 = call.reg64(s2);
-            const uint32_t a0Value14 = call.reg(a0) + s0Value4;
+            const uint64_t rhs5 = call.reg64(s2);
+            const uint32_t difference2 = call.reg(a0) + s0Value4;
             call.leave64(v0, 0x163570ull);
-            call.leave(a0, a0Value14);
-            call.leave64(a1, s5Value4);
-            call.leave64(a2, s2Value6);
+            call.leave(a0, difference2);
+            call.leave64(a1, lhs3);
+            call.leave64(a2, rhs5);
             call.leave(s0, s0Value4);
         }
         if (call.callGuest(8, kMathfSubVector, kBack0)) return;
     back0:
         {
             const uint32_t game8 = sdata->game;
-            const uint64_t s5Value5 = call.reg64(s5);
-            const uint64_t s2Value7 = call.reg64(s2);
+            const uint64_t lhs4 = call.reg64(s5);
+            const uint64_t rhs6 = call.reg64(s2);
             const uint32_t a0Value15 = game8 + call.reg(s0);
-            const uint32_t a0Value16 = a0Value15 + 0x10;
-            if (call.callGuest(8, kMathfAddVector, kBack1, {argIn(a0, a0Value16), argIn64(a1, s5Value5), argIn64(a2, s2Value7)})) return;
+            const uint32_t sum2 = a0Value15 + 0x10;
+            if (call.callGuest(8, kMathfAddVector, kBack1, {argIn(a0, sum2), argIn64(a1, lhs4), argIn64(a2, rhs6)})) return;
         }
     back1:
         {
             const uint32_t game9 = sdata->game;
-            const uint64_t s7Value6 = call.reg64(s7);
-            const uint64_t s2Value8 = call.reg64(s2);
+            const uint64_t lhs7 = call.reg64(s7);
+            const uint64_t rhs7 = call.reg64(s2);
             const uint32_t a0Value17 = game9 + call.reg(s0);
-            const uint32_t a0Value18 = a0Value17 + 0x20;
-            if (call.callGuest(8, kMathfSubVector, kBack2, {argIn(a0, a0Value18), argIn64(a1, s7Value6), argIn64(a2, s2Value8)})) return;
+            const uint32_t difference3 = a0Value17 + 0x20;
+            if (call.callGuest(8, kMathfSubVector, kBack2, {argIn(a0, difference3), argIn64(a1, lhs7), argIn64(a2, rhs7)})) return;
         }
     back2:
         {
             const uint32_t game10 = sdata->game;
-            const uint64_t s7Value7 = call.reg64(s7);
-            const uint64_t s2Value9 = call.reg64(s2);
+            const uint64_t lhs8 = call.reg64(s7);
+            const uint64_t rhs8 = call.reg64(s2);
             const uint32_t a0Value19 = game10 + call.reg(s0);
-            const uint32_t a0Value20 = a0Value19 + 0x30;
-            if (call.callGuest(8, kMathfAddVector, kBack3, {argIn(a0, a0Value20), argIn64(a1, s7Value7), argIn64(a2, s2Value9)})) return;
+            const uint32_t sum3 = a0Value19 + 0x30;
+            if (call.callGuest(8, kMathfAddVector, kBack3, {argIn(a0, sum3), argIn64(a1, lhs8), argIn64(a2, rhs8)})) return;
         }
     back3:
         {
@@ -1828,16 +1828,16 @@ TMB_ROUTINE(0x168ef0, "skidmarkStretchOldSkidMark__7VehicleP8_tireDat", calls, n
         {
             {
                 const uint32_t a1Value2 = call.reg(a1) << 6;
-                const uint32_t s0Value = call.sp() + offsetof(VehicleSkidmarkStretchOldSkidMarkFrame, fromEnd);
+                const uint32_t difference7 = call.sp() + offsetof(VehicleSkidmarkStretchOldSkidMarkFrame, fromEnd);
                 const uint32_t a1Value3 = a1Value2 + 0x163570u;
                 const uint32_t a1Value4 = call.reg(t0) + a1Value3;
                 const uint32_t tireDatPlus48 = tireDat + 0x30;
-                const uint32_t a1Value5 = a1Value4 + 0x30;
+                const uint32_t lhs3 = a1Value4 + 0x30;
                 call.leave64(v0, 0x163570ull);
-                call.leave(a0, s0Value);
-                call.leave(a1, a1Value5);
+                call.leave(a0, difference7);
+                call.leave(a1, lhs3);
                 call.leave(a2, tireDatPlus48);
-                call.leave(s0, s0Value);
+                call.leave(s0, difference7);
             }
             if (call.callGuest(8, kMathfSubVector, kFromFront)) return;
         fromFront:
@@ -1848,16 +1848,16 @@ TMB_ROUTINE(0x168ef0, "skidmarkStretchOldSkidMark__7VehicleP8_tireDat", calls, n
             {
                 const uint32_t a1Value6 = call.reg(a1) << 6;
                 const uint64_t v0Value4 = call.reg64(v0) | 0x3570ull;
-                const uint32_t s0Value2 = call.sp() + offsetof(VehicleSkidmarkStretchOldSkidMarkFrame, fromEnd);
+                const uint32_t difference8 = call.sp() + offsetof(VehicleSkidmarkStretchOldSkidMarkFrame, fromEnd);
                 const uint32_t a1Value7 = a1Value6 + static_cast<uint32_t>(v0Value4);
                 const uint32_t a1Value8 = call.reg(t0) + a1Value7;
                 const uint32_t tireDatPlus482 = tireDat + 0x30;
-                const uint32_t a1Value9 = a1Value8 + 0x10;
+                const uint32_t lhs4 = a1Value8 + 0x10;
                 call.leave64(v0, v0Value4);
-                call.leave(a0, s0Value2);
-                call.leave(a1, a1Value9);
+                call.leave(a0, difference8);
+                call.leave(a1, lhs4);
                 call.leave(a2, tireDatPlus482);
-                call.leave(s0, s0Value2);
+                call.leave(s0, difference8);
             }
             if (call.callGuest(8, kMathfSubVector, kFromBack)) return;
         fromBack:
@@ -1975,16 +1975,16 @@ TMB_ROUTINE(0x168ef0, "skidmarkStretchOldSkidMark__7VehicleP8_tireDat", calls, n
     {
         const uint32_t a1Value12 = call.reg(a1) << 6;
         const uint64_t v0Value12 = call.reg64(v0) | 0x3570ull;
-        const uint32_t s0Value3 = call.sp() + offsetof(VehicleSkidmarkStretchOldSkidMarkFrame, fromEnd);
+        const uint32_t difference9 = call.sp() + offsetof(VehicleSkidmarkStretchOldSkidMarkFrame, fromEnd);
         const uint32_t a1Value13 = a1Value12 + static_cast<uint32_t>(v0Value12);
         const uint32_t tireDatPlus483 = tireDat + 0x30;
         const uint32_t a1Value14 = call.reg(a2) + a1Value13;
-        const uint32_t a1Value15 = a1Value14 + 0x30;
+        const uint32_t lhs = a1Value14 + 0x30;
         call.leave64(v0, v0Value12);
-        call.leave(a0, s0Value3);
-        call.leave(a1, a1Value15);
+        call.leave(a0, difference9);
+        call.leave(a1, lhs);
         call.leave(a2, tireDatPlus483);
-        call.leave(s0, s0Value3);
+        call.leave(s0, difference9);
         call.leave(s1, tireDatPlus483);
     }
     if (call.callGuest(8, kMathfSubVector, kStoppedFromFront)) return;
@@ -1995,16 +1995,16 @@ measureStoppedBack:
     {
         const uint32_t a1Value16 = call.reg(a1) << 6;
         const uint64_t v0Value13 = call.reg64(v0) | 0x3570ull;
-        const uint32_t s0Value4 = call.sp() + offsetof(VehicleSkidmarkStretchOldSkidMarkFrame, fromEnd);
+        const uint32_t difference10 = call.sp() + offsetof(VehicleSkidmarkStretchOldSkidMarkFrame, fromEnd);
         const uint32_t a1Value17 = a1Value16 + static_cast<uint32_t>(v0Value13);
         const uint32_t tireDatPlus484 = tireDat + 0x30;
         const uint32_t a1Value18 = call.reg(a2) + a1Value17;
-        const uint32_t a1Value19 = a1Value18 + 0x10;
+        const uint32_t lhs2 = a1Value18 + 0x10;
         call.leave64(v0, v0Value13);
-        call.leave(a0, s0Value4);
-        call.leave(a1, a1Value19);
+        call.leave(a0, difference10);
+        call.leave(a1, lhs2);
         call.leave(a2, tireDatPlus484);
-        call.leave(s0, s0Value4);
+        call.leave(s0, difference10);
         call.leave(s1, tireDatPlus484);
     }
     if (call.callGuest(8, kMathfSubVector, kStoppedFromBack)) return;
@@ -2072,13 +2072,13 @@ stretchBack:
     {
         {
             const uint32_t a0Value5 = skidMark << 6;
-            const uint64_t s1Value3 = call.reg64(s1);
+            const uint64_t lhs6 = call.reg64(s1);
             const uint32_t a0Value6 = a0Value5 + 0x163570u;
-            const uint64_t s3Value2 = call.reg64(s3);
-            const uint32_t a0Value7 = game3 + a0Value6;
-            call.leave(a0, a0Value7);
-            call.leave64(a1, s1Value3);
-            call.leave64(a2, s3Value2);
+            const uint64_t rhs2 = call.reg64(s3);
+            const uint32_t difference6 = game3 + a0Value6;
+            call.leave(a0, difference6);
+            call.leave64(a1, lhs6);
+            call.leave64(a2, rhs2);
             call.leave64(s0, 0x163570ull);
         }
         if (call.callGuest(8, kMathfSubVector, kBackLower)) return;
@@ -2129,14 +2129,14 @@ stretchFrontLoaded:
     {
         const uint32_t a0Value10 = call.reg(a0) << 6;
         const uint64_t s0Value6 = call.reg64(s0) | 0x3570ull;
-        const uint64_t s1Value5 = call.reg64(s1);
+        const uint64_t lhs7 = call.reg64(s1);
         const uint32_t a0Value11 = a0Value10 + static_cast<uint32_t>(s0Value6);
-        const uint64_t s3Value4 = call.reg64(s3);
+        const uint64_t rhs3 = call.reg64(s3);
         const uint32_t a0Value12 = call.reg(a3) + a0Value11;
-        const uint32_t a0Value13 = a0Value12 + 0x20;
-        call.leave(a0, a0Value13);
-        call.leave64(a1, s1Value5);
-        call.leave64(a2, s3Value4);
+        const uint32_t difference3 = a0Value12 + 0x20;
+        call.leave(a0, difference3);
+        call.leave64(a1, lhs7);
+        call.leave64(a2, rhs3);
         call.leave64(s0, s0Value6);
     }
     if (call.callGuest(8, kMathfSubVector, kFrontLower)) return;
@@ -2226,12 +2226,12 @@ checkStretch:
                 const uint32_t a0Value17 = a0Value16 << 6;
                 const uint32_t tireDatPlus485 = tireDat + 0x30;
                 const uint32_t a0Value18 = a0Value17 + 0x163570u;
-                const uint32_t a0Value19 = game6 + a0Value18;
-                const uint64_t s3Value6 = call.reg64(s3);
+                const uint32_t difference4 = game6 + a0Value18;
+                const uint64_t rhs4 = call.reg64(s3);
                 call.leave(v0, game6);
-                call.leave(a0, a0Value19);
+                call.leave(a0, difference4);
                 call.leave(a1, tireDatPlus485);
-                call.leave64(a2, s3Value6);
+                call.leave64(a2, rhs4);
                 call.leave64(s0, 0x163570ull);
                 call.leave(s1, tireDatPlus485);
             }
@@ -2239,15 +2239,15 @@ checkStretch:
         forwardLeft:
             {
                 const uint32_t v0Value28 = as<Vehicle>(tireDat - 0x1a90)->tires[0].skidMark;
-                const uint64_t s3Value7 = call.reg64(s3);
+                const uint64_t lhs8 = call.reg64(s3);
                 const uint32_t game7 = sdata->game;
-                const uint64_t s1Value8 = call.reg64(s1);
+                const uint64_t rhs = call.reg64(s1);
                 const uint32_t v0Value29 = v0Value28 << 6;
                 const uint32_t v0Value30 = v0Value29 + call.reg(s0);
                 const uint32_t a0Value20 = game7 + v0Value30;
-                const uint32_t a0Value21 = a0Value20 + 0x10;
+                const uint32_t sum3 = a0Value20 + 0x10;
                 call.leave(v0, v0Value30);
-                if (call.callGuest(8, kMathfAddVector, kForwardRight, {argIn(a0, a0Value21), argIn64(a1, s3Value7), argIn64(a2, s1Value8)})) return;
+                if (call.callGuest(8, kMathfAddVector, kForwardRight, {argIn(a0, sum3), argIn64(a1, lhs8), argIn64(a2, rhs)})) return;
             }
         forwardRight:
             call.leave(a2, as<Vehicle>(vehicleSaved)->cs);
@@ -2262,12 +2262,12 @@ checkStretch:
                 const uint32_t tireDatPlus486 = tireDat + 0x30;
                 const uint32_t v0Value32 = v0Value31 + static_cast<uint32_t>(s0Value8);
                 const uint32_t a0Value22 = game8 + v0Value32;
-                const uint64_t s3Value8 = call.reg64(s3);
-                const uint32_t a0Value23 = a0Value22 + 0x20;
+                const uint64_t rhs5 = call.reg64(s3);
+                const uint32_t difference5 = a0Value22 + 0x20;
                 call.leave(v0, v0Value32);
-                call.leave(a0, a0Value23);
+                call.leave(a0, difference5);
                 call.leave(a1, tireDatPlus486);
-                call.leave64(a2, s3Value8);
+                call.leave64(a2, rhs5);
                 call.leave64(s0, s0Value8);
                 call.leave(s1, tireDatPlus486);
             }
@@ -2275,15 +2275,15 @@ checkStretch:
         backLeft:
             {
                 const uint32_t skidMark6 = as<TireDat>(tireDat)->skidMark;
-                const uint64_t s1Value10 = call.reg64(s1);
+                const uint64_t lhs5 = call.reg64(s1);
                 const uint32_t game9 = sdata->game;
-                const uint64_t s3Value9 = call.reg64(s3);
+                const uint64_t rhs6 = call.reg64(s3);
                 const uint32_t v0Value33 = skidMark6 << 6;
                 const uint32_t v0Value34 = v0Value33 + call.reg(s0);
                 const uint32_t a0Value24 = game9 + v0Value34;
-                const uint32_t a0Value25 = a0Value24 + 0x30;
+                const uint32_t sum4 = a0Value24 + 0x30;
                 call.leave(v0, v0Value34);
-                if (call.callGuest(8, kMathfAddVector, kBackRight, {argIn(a0, a0Value25), argIn64(a1, s1Value10), argIn64(a2, s3Value9)})) return;
+                if (call.callGuest(8, kMathfAddVector, kBackRight, {argIn(a0, sum4), argIn64(a1, lhs5), argIn64(a2, rhs6)})) return;
             }
         backRight:
             call.leave(a2, as<Vehicle>(vehicleSaved)->cs);

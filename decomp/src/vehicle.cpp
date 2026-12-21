@@ -844,10 +844,10 @@ TMB_ROUTINE(0x1a89a0, "vehicleUpdateShields__7Vehicle", calls, none)
             const uint32_t sweetToothArmed = as<Vehicle>(vehicle)->sweetToothArmed;
             const uint32_t shieldSwitch = as<Vehicle>(vehicle)->shieldSwitch;
             level = wide(sweetToothArmed) != 0 ? 2 : 1;
-            const uint32_t a1Value = level;
+            const uint32_t child = level;
             call.leave(v0, sweetToothArmed);
             call.leave(a0, shieldSwitch);
-            call.leave(a1, a1Value);
+            call.leave(a1, child);
         }
         if (call.callGuest(8, kSetSwitch, level == 2 ? kOnFirst : kOffFirst))
             return;
@@ -1007,14 +1007,14 @@ TMB_ROUTINE(0x1a88a0, "vehicleCheckSpawnedCar__7Vehicle", calls, none)
         {
             const uint32_t a2Value = call.reg(a2) << 5;
             const uint32_t v1Value2 = call.reg(v1) + 0x155290u;
-            const uint64_t a0Value2 = call.reg64(sp);
+            const uint64_t destination = call.reg64(sp);
             const uint32_t attractPoints = fieldAt<&TheGame::attractPoints>(v1Value2);
-            const uint32_t a1Value = vehicle + 0x1d0;
+            const uint32_t source = vehicle + 0x1d0;
             const uint32_t s0Value = attractPoints + a2Value;
             call.leave(v0, 0x155290);
             call.leave(v1, v1Value2);
-            call.leave64(a0, a0Value2);
-            call.leave(a1, a1Value);
+            call.leave64(a0, destination);
+            call.leave(a1, source);
             call.leave(a2, a2Value);
             call.leave(s0, s0Value);
         }
@@ -3824,11 +3824,11 @@ TMB_ROUTINE(0x1a8018, "vehicleCleanUp__7Vehicle", calls, none)
     {
         {
             const uint32_t vehicleKind = as<Vehicle>(self)->vehicleKind;
-            const uint64_t a0Value2 = call.reg64(sp);
+            const uint64_t animHandle = call.reg64(sp);
             const uint32_t carId = as<Vehicle>(self)->carId;
             f[20] = 0;
             const uint32_t kind = vehicleKind + 0xe;
-            if (call.callGuest(8, kAnimationGetHandle, kFirstHandle, {argIn64(a0, a0Value2), argIn(a1, kind), argIn(a2, carId)})) return;
+            if (call.callGuest(8, kAnimationGetHandle, kFirstHandle, {argIn64(a0, animHandle), argIn(a1, kind), argIn(a2, carId)})) return;
         }
     firstHandle:
         call.move(a0, sp);
@@ -3850,10 +3850,10 @@ TMB_ROUTINE(0x1a8018, "vehicleCleanUp__7Vehicle", calls, none)
         secondOff:
             {
                 const uint32_t vehicleKind2 = as<Vehicle>(self)->vehicleKind;
-                const uint64_t a0Value3 = call.reg64(sp);
+                const uint64_t animHandle2 = call.reg64(sp);
                 const uint32_t carId2 = as<Vehicle>(self)->carId;
                 const uint32_t kind2 = vehicleKind2 + 0xe;
-                if (call.callGuest(8, kAnimationGetHandle, kSecondHandle, {argIn64(a0, a0Value3), argIn(a1, kind2), argIn(a2, carId2), argIn(a3, 1)})) return;
+                if (call.callGuest(8, kAnimationGetHandle, kSecondHandle, {argIn64(a0, animHandle2), argIn(a1, kind2), argIn(a2, carId2), argIn(a3, 1)})) return;
             }
         secondHandle:
             f[12] = f[20];
@@ -3964,10 +3964,10 @@ handle30:
 frame30:
     {
         const uint32_t vehicleKind4 = as<Vehicle>(self)->vehicleKind;
-        const uint64_t a0Value5 = call.reg64(sp);
+        const uint64_t animHandle3 = call.reg64(sp);
         const uint32_t carId3 = as<Vehicle>(self)->carId;
         const uint32_t kind3 = vehicleKind4 + 6;
-        if (call.callGuest(8, kAnimationGetHandle, kHandle31, {argIn64(a0, a0Value5), argIn(a1, kind3), argIn(a2, carId3), argIn(a3, 0x1f)})) return;
+        if (call.callGuest(8, kAnimationGetHandle, kHandle31, {argIn64(a0, animHandle3), argIn(a1, kind3), argIn(a2, carId3), argIn(a3, 0x1f)})) return;
     }
 handle31:
     f[12] = f[20];
@@ -5602,8 +5602,8 @@ positionSet:
         f[14] = f[20];
         const uint32_t cs2 = as<Vehicle>(vehicleSaved)->cs;
         f[13] = 0u;
-        const uint32_t a0Value3 = cs2 + 0x60;
-        if (call.callGuest(8, kMathfSetFVector, kAnglesSet, {argIn(a0, a0Value3)})) return;
+        const uint32_t vector = cs2 + 0x60;
+        if (call.callGuest(8, kMathfSetFVector, kAnglesSet, {argIn(a0, vector)})) return;
     }
 anglesSet:
     {
@@ -5703,9 +5703,9 @@ tiresTurned:
 reparented:
     {
         const uint32_t cs4 = as<Vehicle>(vehicleSaved)->cs;
-        const uint64_t s1Value2 = call.reg64(s1);
+        const uint64_t destination = call.reg64(s1);
         const uint32_t cs4Plus16 = cs4 + 0x10;
-        if (call.callGuest(8, kMathfCopyVector, kCopied1d0, {argIn64(a0, s1Value2), argIn(a1, cs4Plus16)})) return;
+        if (call.callGuest(8, kMathfCopyVector, kCopied1d0, {argIn64(a0, destination), argIn(a1, cs4Plus16)})) return;
     }
 copied1d0:
     {
@@ -5719,9 +5719,9 @@ copiedD0:
 copied250:
     {
         const uint32_t cs6 = as<Vehicle>(vehicleSaved)->cs;
-        const uint64_t s6Value2 = call.reg64(s6);
+        const uint64_t destination2 = call.reg64(s6);
         const uint32_t cs6Plus16 = cs6 + 0x10;
-        if (call.callGuest(8, kMathfCopyVector, kCopied260, {argIn64(a0, s6Value2), argIn(a1, cs6Plus16)})) return;
+        if (call.callGuest(8, kMathfCopyVector, kCopied260, {argIn64(a0, destination2), argIn(a1, cs6Plus16)})) return;
     }
 copied260:
     {
@@ -5733,13 +5733,13 @@ copied260:
 copied50:
     {
         const uint32_t frameTime = as<Vehicle>(vehicleSaved)->frameTime;
-        const uint64_t fpValue2 = call.reg64(fp);
+        const uint64_t vector2 = call.reg64(fp);
         f[12] = f[20];
         f[13] = f[20];
         as<Vehicle>(vehicleSaved)->prevFrameTime = frameTime;
         f[14] = f[20];
         call.leave(v0, frameTime);
-        if (call.callGuest(8, kMathfSetFVector, kZeroed1e0, {argIn64(a0, fpValue2)})) return;
+        if (call.callGuest(8, kMathfSetFVector, kZeroed1e0, {argIn64(a0, vector2)})) return;
     }
 zeroed1e0:
     as<Vehicle>(vehicleSaved)->smoothVelZ = f[20];
@@ -6032,13 +6032,13 @@ smallFire:
 fireAt3:
     {
         f[20] = 0;
-        const uint64_t a0Value4 = call.reg64(sp);
+        const uint64_t vector2 = call.reg64(sp);
         f[14] = 0x40400000u;
         f[12] = 0u;
         f[13] = 0u;
         f[15] = 0u;
         call.leave(at, 0x40400000);
-        if (call.callGuest(8, kMathfSetFVector, kOffset3, {argIn64(a0, a0Value4)})) return;
+        if (call.callGuest(8, kMathfSetFVector, kOffset3, {argIn64(a0, vector2)})) return;
     }
 offset3:
     {
@@ -6057,13 +6057,13 @@ offset3:
 fireAt6:
     {
         f[20] = 0;
-        const uint64_t a0Value6 = call.reg64(sp);
+        const uint64_t vector3 = call.reg64(sp);
         f[14] = 0x40c00000u;
         f[12] = 0u;
         f[13] = 0u;
         f[15] = 0u;
         call.leave(at, 0x40c00000);
-        if (call.callGuest(8, kMathfSetFVector, kOffset6, {argIn64(a0, a0Value6)})) return;
+        if (call.callGuest(8, kMathfSetFVector, kOffset6, {argIn64(a0, vector3)})) return;
     }
 offset6:
     {
@@ -6080,13 +6080,13 @@ offset6:
 fireAt9:
     {
         f[20] = 0;
-        const uint64_t a0Value8 = call.reg64(sp);
+        const uint64_t vector4 = call.reg64(sp);
         f[13] = 0xc0a00000u;
         f[14] = 0x41100000u;
         f[12] = 0u;
         f[15] = 0u;
         call.leave(at, 0x41100000);
-        if (call.callGuest(8, kMathfSetFVector, kOffset9, {argIn64(a0, a0Value8)})) return;
+        if (call.callGuest(8, kMathfSetFVector, kOffset9, {argIn64(a0, vector4)})) return;
     }
 offset9:
     {
@@ -6127,13 +6127,13 @@ kind1e0:
     }
     {
         f[20] = 0;
-        const uint64_t a0Value10 = call.reg64(sp);
+        const uint64_t vector = call.reg64(sp);
         f[13] = 0xc0a00000u;
         f[14] = 0x41100000u;
         f[12] = 0u;
         f[15] = 0u;
         call.leave(at, 0x41100000);
-        if (call.callGuest(8, kMathfSetFVector, kOffset9Kind1e0, {argIn64(a0, a0Value10)})) return;
+        if (call.callGuest(8, kMathfSetFVector, kOffset9Kind1e0, {argIn64(a0, vector)})) return;
     }
 offset9Kind1e0:
     {
@@ -6842,7 +6842,7 @@ cleared474:
     {
         as<Vehicle>(self)->nextAtPoint = 0;
         as<Vehicle>(self)->flags488Byte6 = 0;
-        const uint64_t s0Value = call.reg64(s0);
+        const uint64_t vehicle = call.reg64(s0);
         as<Vehicle>(self)->cheapDriving = 0;
         as<Vehicle>(self)->turretAngle = 0;
         as<Vehicle>(self)->speedCapScale = f[21];
@@ -6863,7 +6863,7 @@ cleared474:
         as<Vehicle>(self)->tires[2].sprayFx = 0xffffffffu;
         call.leave(v0, 1);
         call.leave(v1, 0xffffffffu);
-        if (call.callGuest(8, kVehicleInitDynamics, kDynamicsInit, {argIn64(a0, s0Value), argIn(a1, 1), argIn(a2, 0x708), argIn(a3, 0x69)})) return;
+        if (call.callGuest(8, kVehicleInitDynamics, kDynamicsInit, {argIn64(a0, vehicle), argIn(a1, 1), argIn(a2, 0x708), argIn(a3, 0x69)})) return;
     }
 dynamicsInit:
     as<Vehicle>(self)->speed = 0;
@@ -7364,13 +7364,13 @@ cheapModeChecked:
     }
 checkSmc:
     {
-        const uint64_t s0Value = call.reg64(s0);
+        const uint64_t vehicle2 = call.reg64(s0);
         const uint32_t frameTime2 = as<Vehicle>(vehicleSaved)->frameTime;
         const uint32_t framesSinceHit_444 = call.reg(v0) + frameTime2;
         as<Vehicle>(vehicleSaved)->framesSinceHit_444 = framesSinceHit_444;
         call.leave(v0, framesSinceHit_444);
         call.leave(v1, frameTime2);
-        if (call.callGuest(8, kVehicleCheckSMC, kSmcChecked, {argIn64(a0, s0Value)})) return;
+        if (call.callGuest(8, kVehicleCheckSMC, kSmcChecked, {argIn64(a0, vehicle2)})) return;
     }
 smcChecked:
     dead2 = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(vehicleSaved)->dead));
@@ -7510,10 +7510,10 @@ checkRoll:
         {
             as<Vehicle>(vehicleSaved)->rollOverTime = 0;
             as<Vehicle>(vehicleSaved)->rollCounter = 0;
-            const uint64_t s0Value3 = call.reg64(s0);
+            const uint64_t vehicle3 = call.reg64(s0);
             as<Vehicle>(vehicleSaved)->rolledOver = 1u;
             call.leave(v0, 1);
-            if (call.callGuest(8, kVehicleUpdateRollingCar, kRollStarted, {argIn64(a0, s0Value3)})) return;
+            if (call.callGuest(8, kVehicleUpdateRollingCar, kRollStarted, {argIn64(a0, vehicle3)})) return;
         }
     rollStarted:
          goto moved;
@@ -10066,10 +10066,10 @@ fieldHit:
 shield1Turned:
     {
         const uint32_t cs2 = as<Vehicle>(self)->cs;
-        const uint64_t a0Value3 = call.reg64(sp);
-        const uint64_t a2Value2 = call.reg64(sp);
+        const uint64_t sum2 = call.reg64(sp);
+        const uint64_t rhs2 = call.reg64(sp);
         const uint32_t cs2Plus16 = cs2 + 0x10;
-        if (call.callGuest(8, kMathfAddVector, kShield1Placed, {argIn64(a0, a0Value3), argIn(a1, cs2Plus16), argIn64(a2, a2Value2)})) return;
+        if (call.callGuest(8, kMathfAddVector, kShield1Placed, {argIn64(a0, sum2), argIn(a1, cs2Plus16), argIn64(a2, rhs2)})) return;
     }
 shield1Placed:
     // type: s2 TakeHitDat
@@ -10151,10 +10151,10 @@ shield2Turned:
 shield2TurnedAgain:
     {
         const uint32_t cs4 = as<Vehicle>(self)->cs;
-        const uint64_t a0Value6 = call.reg64(sp);
-        const uint64_t a2Value5 = call.reg64(sp);
+        const uint64_t sum3 = call.reg64(sp);
+        const uint64_t rhs3 = call.reg64(sp);
         const uint32_t cs4Plus16 = cs4 + 0x10;
-        if (call.callGuest(8, kMathfAddVector, kShield2Placed, {argIn64(a0, a0Value6), argIn(a1, cs4Plus16), argIn64(a2, a2Value5)})) return;
+        if (call.callGuest(8, kMathfAddVector, kShield2Placed, {argIn64(a0, sum3), argIn(a1, cs4Plus16), argIn64(a2, rhs3)})) return;
     }
 shield2Placed:
     // type: s2 TakeHitDat
@@ -10236,10 +10236,10 @@ shield3Turned:
 shield3TurnedAgain:
     {
         const uint32_t cs6 = as<Vehicle>(self)->cs;
-        const uint64_t a0Value9 = call.reg64(sp);
-        const uint64_t a2Value8 = call.reg64(sp);
+        const uint64_t sum4 = call.reg64(sp);
+        const uint64_t rhs4 = call.reg64(sp);
         const uint32_t cs6Plus16 = cs6 + 0x10;
-        if (call.callGuest(8, kMathfAddVector, kShield3Placed, {argIn64(a0, a0Value9), argIn(a1, cs6Plus16), argIn64(a2, a2Value8)})) return;
+        if (call.callGuest(8, kMathfAddVector, kShield3Placed, {argIn64(a0, sum4), argIn(a1, cs6Plus16), argIn64(a2, rhs4)})) return;
     }
 shield3Placed:
     // type: s2 TakeHitDat
@@ -10321,10 +10321,10 @@ shield4Turned:
 shield4TurnedAgain:
     {
         const uint32_t cs8 = as<Vehicle>(self)->cs;
-        const uint64_t a0Value12 = call.reg64(sp);
-        const uint64_t a2Value11 = call.reg64(sp);
+        const uint64_t sum = call.reg64(sp);
+        const uint64_t rhs = call.reg64(sp);
         const uint32_t cs8Plus16 = cs8 + 0x10;
-        if (call.callGuest(8, kMathfAddVector, kShield4Placed, {argIn64(a0, a0Value12), argIn(a1, cs8Plus16), argIn64(a2, a2Value11)})) return;
+        if (call.callGuest(8, kMathfAddVector, kShield4Placed, {argIn64(a0, sum), argIn(a1, cs8Plus16), argIn64(a2, rhs)})) return;
     }
 shield4Placed:
     // type: s2 TakeHitDat
@@ -11934,12 +11934,12 @@ forwardTurned:
             goto keepDrift;
         {
             as<Vehicle>(vehicleSaved)->drifting = 0;
-            const uint32_t s3Value2 = vehicleSaved + 0x280;
+            const uint32_t vector = vehicleSaved + 0x280;
             f[13] = 0x3f800000u;
             f[14] = f[12];
             call.leave(at, 0x3f800000);
-            call.leave(a0, s3Value2);
-            call.leave(s3, s3Value2);
+            call.leave(a0, vector);
+            call.leave(s3, vector);
         }
         if (call.callGuest(8, kMathfSetFVector, kDriftUp)) return;
     driftUp:
@@ -14853,9 +14853,9 @@ freezeLocked:
         f[12] = 0;
         f[13] = 0x41000000u;
         f[14] = 0x40000000u;
-        const uint64_t a0Value3 = call.reg64(sp);
+        const uint64_t vector = call.reg64(sp);
         call.leave(at, 0x40000000);
-        if (call.callGuest(8, kMathfSetFVector, kFreezePoint, {argIn64(a0, a0Value3)})) return;
+        if (call.callGuest(8, kMathfSetFVector, kFreezePoint, {argIn64(a0, vector)})) return;
     }
 freezePoint:
     {
@@ -14898,9 +14898,9 @@ minionLocked:
         f[12] = 0;
         f[13] = 0x41400000u;
         f[14] = 0x40a00000u;
-        const uint64_t a0Value6 = call.reg64(sp);
+        const uint64_t vector2 = call.reg64(sp);
         call.leave(at, 0x40a00000);
-        if (call.callGuest(8, kMathfSetFVector, kMinionPoint, {argIn64(a0, a0Value6)})) return;
+        if (call.callGuest(8, kMathfSetFVector, kMinionPoint, {argIn64(a0, vector2)})) return;
     }
 minionPoint:
     {
@@ -15793,11 +15793,11 @@ checkSweettooth:
         {
             const uint32_t vehicleKind = as<Vehicle>(self)->vehicleKind;
             const uint32_t carId = as<Vehicle>(self)->carId;
-            const uint64_t s0Value2 = call.reg64(s0);
+            const uint64_t animHandle = call.reg64(s0);
             f[20] = 0x40000000u;
             const uint32_t kind = vehicleKind + 6;
             call.leave(at, 0x40000000);
-            if (call.callGuest(8, kAnimationGetHandle, kFold1Handle, {argIn64(a0, s0Value2), argIn(a1, kind), argIn(a2, carId), argIn(a3, 0x14)})) return;
+            if (call.callGuest(8, kAnimationGetHandle, kFold1Handle, {argIn64(a0, animHandle), argIn(a1, kind), argIn(a2, carId), argIn(a3, 0x14)})) return;
         }
     fold1Handle:
         call.move(a0, s0);
@@ -15808,10 +15808,10 @@ checkSweettooth:
     fold1Started:
         {
             const uint32_t vehicleKind2 = as<Vehicle>(self)->vehicleKind;
-            const uint64_t s0Value3 = call.reg64(s0);
+            const uint64_t animHandle2 = call.reg64(s0);
             const uint32_t carId2 = as<Vehicle>(self)->carId;
             const uint32_t kind2 = vehicleKind2 + 6;
-            if (call.callGuest(8, kAnimationGetHandle, kFold2Handle, {argIn64(a0, s0Value3), argIn(a1, kind2), argIn(a2, carId2), argIn(a3, 0x16)})) return;
+            if (call.callGuest(8, kAnimationGetHandle, kFold2Handle, {argIn64(a0, animHandle2), argIn(a1, kind2), argIn(a2, carId2), argIn(a3, 0x16)})) return;
         }
     fold2Handle:
         call.move(a0, s0);
@@ -15822,10 +15822,10 @@ checkSweettooth:
     fold2Started:
         {
             const uint32_t vehicleKind3 = as<Vehicle>(self)->vehicleKind;
-            const uint64_t s0Value4 = call.reg64(s0);
+            const uint64_t animHandle3 = call.reg64(s0);
             const uint32_t carId3 = as<Vehicle>(self)->carId;
             const uint32_t kind3 = vehicleKind3 + 6;
-            if (call.callGuest(8, kAnimationGetHandle, kFold3Handle, {argIn64(a0, s0Value4), argIn(a1, kind3), argIn(a2, carId3), argIn(a3, 0x17)})) return;
+            if (call.callGuest(8, kAnimationGetHandle, kFold3Handle, {argIn64(a0, animHandle3), argIn(a1, kind3), argIn(a2, carId3), argIn(a3, 0x17)})) return;
         }
     fold3Handle:
         f[12] = f[20];
@@ -20960,12 +20960,12 @@ lights:
             goto reparent;
         {
             f[12] = 0;
-            const uint64_t s0Value = call.reg64(s0);
+            const uint64_t vector = call.reg64(s0);
             f[13] = sdata->carLightOffY;
             f[14] = sdata->carLightOffZ;
             as<PointLight>(call.reg(v1))->positional = 1u;
             call.leave(v0, 1);
-            if (call.callGuest(8, kMathfSetFVector, kAfterLightOffset, {argIn64(a0, s0Value)})) return;
+            if (call.callGuest(8, kMathfSetFVector, kAfterLightOffset, {argIn64(a0, vector)})) return;
         }
     afterLightOffset:
         call.leave(v0, call.sp() + offsetof(VehicleVehicleUpdatePositionFrame, lightOffsetTurned));

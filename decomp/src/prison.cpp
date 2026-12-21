@@ -1012,10 +1012,10 @@ TMB_ROUTINE(0x159010, "prisonTriggerCraneDestruct__6Prisonb", calls, v0)
         {
             {
                 const uint32_t craneFlags = call.reg(a0) | 1u;
-                const uint32_t a0Value3 = call.sp();
+                const uint32_t animHandle = call.sp();
                 as<Prison>(self)->craneFlags = craneFlags;
                 call.leave(v0, craneFlags);
-                call.leave(a0, a0Value3);
+                call.leave(a0, animHandle);
                 call.leave(a1, 10209);
                 call.leave(a2, 0);
                 call.leave(a3, 2);
@@ -1032,11 +1032,11 @@ TMB_ROUTINE(0x159010, "prisonTriggerCraneDestruct__6Prisonb", calls, v0)
         {
             {
                 const uint32_t craneFlags2 = call.reg(a0) | 2u;
-                const uint32_t a0Value4 = call.sp();
+                const uint32_t animHandle2 = call.sp();
                 // type: s0 Prison
                 as<Prison>(self)->craneFlags = craneFlags2;
                 call.leave(v0, craneFlags2);
-                call.leave(a0, a0Value4);
+                call.leave(a0, animHandle2);
                 call.leave(a1, 10209);
                 call.leave(a2, 0);
                 call.leave(a3, 1);

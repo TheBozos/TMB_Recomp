@@ -1422,12 +1422,12 @@ TMB_ROUTINE(0x152538, "init__Q214CorpseStrategy6CorpseP3_csff", calls, none)
                 as<InitFrame>(sp)->savedF21 = f[21];
                 const uint64_t a0Value = call.reg64(a0);
                 const uint32_t self = static_cast<uint32_t>(a0Value);
-                const uint32_t a0Value2 = self + 0xf0;
+                const uint32_t destination = self + 0xf0;
                 const uint32_t s2Value = self + 0x1c0;
                 as<InitFrame>(sp)->savedF25 = f[25];
                 const uint64_t a1Value = call.reg64(a1);
                 as<InitFrame>(sp)->savedF24 = f[24];
-                const uint32_t a1Value2 = static_cast<uint32_t>(a1Value) + 0x10;
+                const uint32_t source = static_cast<uint32_t>(a1Value) + 0x10;
                 as<InitFrame>(sp)->savedF23 = f[23];
                 f[24] = f[12];
                 as<InitFrame>(sp)->savedF22 = f[22];
@@ -1442,8 +1442,8 @@ TMB_ROUTINE(0x152538, "init__Q214CorpseStrategy6CorpseP3_csff", calls, none)
                 const uint64_t s1Value = a0Value;
                 corpseSlot = static_cast<uint32_t>(s1Value);
                 call.leave(at, atValue);
-                call.leave(a0, a0Value2);
-                call.leave(a1, a1Value2);
+                call.leave(a0, destination);
+                call.leave(a1, source);
                 call.leave64(s0, s0Value);
                 call.leave64(s1, s1Value);
                 call.leave(s2, s2Value);
@@ -2572,9 +2572,9 @@ pushNormalized:
     }
     {
         f[12] = 0x43000000u;
-        const uint32_t a0Value3 = call.reg(a0) + 0x4c;
+        const uint32_t animHandle = call.reg(a0) + 0x4c;
         call.leave(at, 0x43000000);
-        if (call.callGuest(8, kAnimationTransitionInto, kAnimated, {argIn(a0, a0Value3), argIn(a1, 1)})) return;
+        if (call.callGuest(8, kAnimationTransitionInto, kAnimated, {argIn(a0, animHandle), argIn(a1, 1)})) return;
     }
 animated:
     {

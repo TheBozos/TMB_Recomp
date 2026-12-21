@@ -812,10 +812,10 @@ afterResolveCollision1:
 afterMathfScaleVector2:
     {
         const uint32_t cs6 = as<TimberDebris>(timberDebrisSaved)->cs;
-        const uint64_t s0Value3 = call.reg64(s0);
-        const uint64_t s0Value4 = call.reg64(s0);
+        const uint64_t sum3 = call.reg64(s0);
+        const uint64_t lhs = call.reg64(s0);
         const uint32_t cs6Plus16 = cs6 + 0x10;
-        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector, {argIn64(a0, s0Value3), argIn64(a1, s0Value4), argIn(a2, cs6Plus16)})) return;
+        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector, {argIn64(a0, sum3), argIn64(a1, lhs), argIn(a2, cs6Plus16)})) return;
     }
 afterMathfAddVector:
     if (call.callGuest(8, kTestHAT, kAfterTestHAT2, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(s2))})) return;

@@ -1840,15 +1840,15 @@ cylinder:
         const uint32_t v1Value5 = call.reg(v0) + 0x7860;
         const uint64_t rigidDebrisCylinderVector = element<&GameConst::rigidDebrisCylinderVector>(call.reg(v0) + 0x7860);
         const uint64_t rigidDebrisCylinderVector2 = element<&GameConst::rigidDebrisCylinderVector>(v1Value5 + 0x8);
-        const uint64_t s1Value = call.reg64(s1);
+        const uint64_t rigidDebris2 = call.reg64(s1);
         f[13] = 0x4097ae14u; // 4.74f
-        const uint64_t a1Value3 = call.reg64(sp);
+        const uint64_t offset = call.reg64(sp);
         f[14] = 0x41000000u;
         as<RigidDebrisInitFromDestructibleFrame>(call.sp())->cylinderAxis = rigidDebrisCylinderVector;
         as<RigidDebrisInitFromDestructibleFrame>(call.sp())->cylinderAxisHigh = rigidDebrisCylinderVector2;
         call.leave(at, 0x41000000);
         call.leave(v1, v1Value5);
-        if (call.callGuest(8, kConfigCylinder, kAfterConfigCylinder, {argIn64(a0, s1Value), argIn64(a1, a1Value3), argIn64(a2, rigidDebrisCylinderVector), argIn64(a3, rigidDebrisCylinderVector2)})) return;
+        if (call.callGuest(8, kConfigCylinder, kAfterConfigCylinder, {argIn64(a0, rigidDebris2), argIn64(a1, offset), argIn64(a2, rigidDebrisCylinderVector), argIn64(a3, rigidDebrisCylinderVector2)})) return;
     }
 afterConfigCylinder:
     f[12] = 0x3f4ccccdu; // 0.8f
@@ -2313,10 +2313,10 @@ TMB_ROUTINE(0x15afe8, "update__11RigidDebris", calls, none)
             f[14] = as<RigidDebris>(static_cast<uint32_t>(rigidDebris))->gravity;
             f[12] = 0u;
             f[13] = 0u;
-            const uint64_t a0Value3 = a0Value2;
+            const uint64_t vector = a0Value2;
             hdResult = s1Value;
             const uint64_t s2Value2 = rigidDebris;
-            call.leave64(a0, a0Value3);
+            call.leave64(a0, vector);
             call.leave(s1, s1Value);
             call.leave64(s2, s2Value2);
             self = call.reg(s2);
@@ -2468,10 +2468,10 @@ afterDeltaTrans:
             const uint32_t cs = as<RigidDebris>(self)->cs;
             const uint64_t s0Value = call.reg64(s0);
             const uint32_t csPlus16 = cs + 0x10;
-            const uint64_t a0Value4 = s0Value;
+            const uint64_t destination = s0Value;
             const uint64_t s1Value4 = fpValue;
             hdResult = static_cast<uint32_t>(s1Value4);
-            call.leave64(a0, a0Value4);
+            call.leave64(a0, destination);
             call.leave(a1, csPlus16);
             call.leave64(s1, s1Value4);
             call.leave(s4, 0);

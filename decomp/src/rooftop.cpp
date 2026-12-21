@@ -79,14 +79,14 @@ afterAnimationGetHandle1:
 afterAnimationSetToFrame1:
     {
         const uint32_t game = sdata->game;
-        const uint64_t a0Value = call.reg64(sp);
+        const uint64_t animHandle = call.reg64(sp);
         const uint32_t v0Value = game + call.reg(s0);
         // type: v0Value TheGame 0x1a8000
         fieldAt<&TheGame::rooftop0Fields>(v0Value + 0x29dc) = 0;
         fieldAt<&TheGame::rooftop0State>(v0Value + 0x29d8) = 0;
         fieldAt<&TheGame::rooftop0Active>(v0Value + 0x29d4) = 0;
         call.leave(v0, v0Value);
-        if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle2, {argIn64(a0, a0Value), argIn(a1, 0x2911), argIn(a2, 0), argIn(a3, 1)})) return;
+        if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle2, {argIn64(a0, animHandle), argIn(a1, 0x2911), argIn(a2, 0), argIn(a3, 1)})) return;
     }
 afterAnimationGetHandle2:
     f[12] = f[20];
@@ -94,14 +94,14 @@ afterAnimationGetHandle2:
 afterAnimationSetToFrame2:
     {
         const uint32_t game2 = sdata->game;
-        const uint64_t a0Value2 = call.reg64(sp);
+        const uint64_t animHandle2 = call.reg64(sp);
         const uint32_t v0Value2 = game2 + call.reg(s0);
         // type: v0Value2 TheGame 0x1a8000
         fieldAt<&TheGame::rooftop1Fields>(v0Value2 + 0x29e8) = 0;
         fieldAt<&TheGame::rooftop1State>(v0Value2 + 0x29e4) = 0;
         fieldAt<&TheGame::rooftop1Active>(v0Value2 + 0x29e0) = 0;
         call.leave(v0, v0Value2);
-        if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle3, {argIn64(a0, a0Value2), argIn(a1, 0x2912), argIn(a2, 0), argIn(a3, 1)})) return;
+        if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle3, {argIn64(a0, animHandle2), argIn(a1, 0x2912), argIn(a2, 0), argIn(a3, 1)})) return;
     }
 afterAnimationGetHandle3:
     f[12] = f[20];

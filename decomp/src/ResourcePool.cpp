@@ -536,8 +536,8 @@ nextRecord:
         if (call.checkpoint(32, kNextRecord)) return;
     }
     {
-        const uint32_t a0Value3 = self + 0x163470u;
-        if (call.callGuest(8, kRigidBodyCtor, kAfterGameBody, {argIn(a0, a0Value3)})) return;
+        const uint32_t rigidBody = self + 0x163470u;
+        if (call.callGuest(8, kRigidBodyCtor, kAfterGameBody, {argIn(a0, rigidBody)})) return;
     }
 afterGameBody:
     {
@@ -663,8 +663,8 @@ nextBody:
     }
 afterAmbientSoundManager:
     {
-        const uint32_t a0Value8 = self + 0x1b3950u;
-        if (call.callGuest(8, kPhoneSoundCtor, kAfterPhoneSound, {argIn(a0, a0Value8)})) return;
+        const uint32_t phoneSound = self + 0x1b3950u;
+        if (call.callGuest(8, kPhoneSoundCtor, kAfterPhoneSound, {argIn(a0, phoneSound)})) return;
     }
     goto afterPhoneSound;
     call.leave(a0, self + call.reg(a0));

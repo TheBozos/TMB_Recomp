@@ -1541,9 +1541,9 @@ eased:
     scaled:
         {
             const uint32_t cs2 = as<FodderDriver>(fodderDriverSaved)->cs;
-            const uint64_t a2Value = call.reg64(sp);
+            const uint64_t rhs = call.reg64(sp);
             const uint32_t cs2Plus16 = cs2 + 0x10;
-            if (call.callGuest(8, kMathfAddVector, kMoved, {argIn(a0, cs2Plus16), argIn(a1, cs2Plus16), argIn64(a2, a2Value)})) return;
+            if (call.callGuest(8, kMathfAddVector, kMoved, {argIn(a0, cs2Plus16), argIn(a1, cs2Plus16), argIn64(a2, rhs)})) return;
         }
     moved:
         {
@@ -1556,7 +1556,7 @@ eased:
         {
             laneDirZ = as<FodderDriver>(fodderDriverSaved)->laneDirZ;
             f[2] = laneDirZ;
-            const uint32_t a0Value6 = call.reg(s0) + 0x1c0;
+            const uint32_t destination = call.reg(s0) + 0x1c0;
             laneStartZ = as<FodderDriver>(fodderDriverSaved)->laneStartZ;
             product2 = bozo::fmul(ctx, f[0], laneDirZ);
             f[0] = product2;
@@ -1569,7 +1569,7 @@ eased:
             f[1] = difference;
             as<FVector>(cs4 + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(difference));
             call.leave(v0, cs4);
-            if (call.callGuest(8, kMathfCopyVector, kCopied, {argIn(a0, a0Value6), argIn(a1, cs4Plus16)})) return;
+            if (call.callGuest(8, kMathfCopyVector, kCopied, {argIn(a0, destination), argIn(a1, cs4Plus16)})) return;
         }
     copied:
         if (call.callGuest(8, kHdReparentCsGrid, kReparented, {argIn(a0, as<FodderDriver>(fodderDriverSaved)->cs)})) return;
@@ -1723,10 +1723,10 @@ scaled:
 ahead:
     {
         const uint32_t cs2 = as<FodderDriver>(fodderDriverSaved)->cs;
-        const uint64_t a0Value2 = call.reg64(sp);
-        const uint64_t a1Value2 = call.reg64(sp);
+        const uint64_t difference3 = call.reg64(sp);
+        const uint64_t lhs = call.reg64(sp);
         const uint32_t cs2Plus16 = cs2 + 0x10;
-        if (call.callGuest(8, kMathfSubVector, kAimed, {argIn64(a0, a0Value2), argIn64(a1, a1Value2), argIn(a2, cs2Plus16)})) return;
+        if (call.callGuest(8, kMathfSubVector, kAimed, {argIn64(a0, difference3), argIn64(a1, lhs), argIn(a2, cs2Plus16)})) return;
     }
 aimed:
     if (call.callGuest(8, kMathfNormalize, kNormalized, {argIn64(a0, call.reg64(sp)), argIn64(a1, call.reg64(sp))})) return;
@@ -2205,13 +2205,13 @@ car:
     {
         const uint32_t vehicle = as<FodderDriver>(fodderDriver2Saved)->vehicle;
         // type: vehicle Vehicle
-        const uint64_t a0Value3 = call.reg64(sp);
+        const uint64_t difference = call.reg64(sp);
         const uint32_t cs = as<Vehicle>(call.reg(s0))->cs;
         const uint32_t cs2 = as<Vehicle>(vehicle)->cs;
         const uint32_t csPlus16 = cs + 0x10;
         const uint32_t cs2Plus16 = cs2 + 0x10;
         call.leave(v0, vehicle);
-        if (call.callGuest(8, kMathfSubVector, kOffset, {argIn64(a0, a0Value3), argIn(a1, csPlus16), argIn(a2, cs2Plus16)})) return;
+        if (call.callGuest(8, kMathfSubVector, kOffset, {argIn64(a0, difference), argIn(a1, csPlus16), argIn(a2, cs2Plus16)})) return;
     }
 offset:
     {

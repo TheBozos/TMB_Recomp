@@ -627,9 +627,9 @@ TMB_ROUTINE(0x10e0d0, "axleInit__7Vehicle", calls, none)
         const uint32_t v0Value2 = carId2 << 2;
         const uint32_t v0Value3 = v0Value2 + call.reg(a3);
         element<&GameBss::axleFallTime>(v0Value3) = 0;
-        const uint32_t a0Value2 = call.reg(a0) + table;
+        const uint32_t animHandle3 = call.reg(a0) + table;
         call.leave(v0, v0Value3);
-        if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle1, {argIn(a0, a0Value2), argIn(a3, 0x1a)})) return;
+        if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle1, {argIn(a0, animHandle3), argIn(a3, 0x1a)})) return;
     }
 afterAnimationGetHandle1:
     carId3 = as<Vehicle>(vehicleSaved)->carId;
@@ -667,9 +667,9 @@ afterAnimationGetHandle1:
     }
     {
         // axleAirborne;
-        const uint32_t a0Value4 = call.reg(a0) + sym::axleAirborne.address;
+        const uint32_t animHandle4 = call.reg(a0) + sym::axleAirborne.address;
         call.leave(v0, 0x500000);
-        call.leave(a0, a0Value4);
+        call.leave(a0, animHandle4);
         call.leave(a1, 0x166);
         call.leave(a3, 0x1b);
         address2 = sym::axleAirborne.address;
@@ -708,9 +708,9 @@ afterAnimationGetHandle2:
     }
     {
         // axleLanding;
-        const uint32_t a0Value6 = call.reg(a0) + sym::axleLanding.address;
+        const uint32_t animHandle5 = call.reg(a0) + sym::axleLanding.address;
         call.leave(v0, 0x500000);
-        call.leave(a0, a0Value6);
+        call.leave(a0, animHandle5);
         call.leave(a1, 0x166);
         call.leave(a3, 0x1c);
         address3 = sym::axleLanding.address;

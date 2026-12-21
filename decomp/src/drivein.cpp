@@ -282,9 +282,9 @@ afterMathfSetFVector2:
         f[12] = 0x42c00000u;
         f[13] = 0x444382a0u; // 782.041f
         f[14] = 0x417da5e3u; // 15.853f
-        const uint32_t a0Value3 = call.reg(a0) + 0x10;
+        const uint32_t vector = call.reg(a0) + 0x10;
         call.leave(at, 0x42c00000);
-        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3, {argIn(a0, a0Value3)})) return;
+        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3, {argIn(a0, vector)})) return;
     }
 afterMathfSetFVector3:
     {
@@ -292,8 +292,8 @@ afterMathfSetFVector3:
         f[12] = f[20];
         f[13] = f[12];
         f[14] = f[12];
-        const uint32_t a0Value4 = cs + 0x60;
-        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4, {argIn(a0, a0Value4)})) return;
+        const uint32_t vector2 = cs + 0x60;
+        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4, {argIn(a0, vector2)})) return;
     }
 afterMathfSetFVector4:
     {
@@ -442,10 +442,10 @@ afterSmoothEasyIn1:
 afterSmoothEasyIn2:
     {
         const uint32_t cs = as<DriveIn>(self)->cs;
-        const uint64_t s1Value2 = call.reg64(s1);
+        const uint64_t rhs = call.reg64(s1);
         as<FVector>(self + 0x30)->y = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         const uint32_t a0Value3 = cs + 0x60;
-        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector, {argIn(a0, a0Value3), argIn(a1, a0Value3), argIn64(a2, s1Value2)})) return;
+        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector, {argIn(a0, a0Value3), argIn(a1, a0Value3), argIn64(a2, rhs)})) return;
     }
 afterMathfAddVector:
     {

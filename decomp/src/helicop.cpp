@@ -817,13 +817,13 @@ TMB_ROUTINE(0x137c58, "Update__5CableP10Helicopter", calls, none)
         {
             const uint32_t pickupSlot2 = as<Helicopter>(self - 0xe8)->cablePickupRecord;
             // type: pickupSlot2 PickupSlot
-            const uint32_t a2Value2 = call.sp();
+            const uint32_t rhs = call.sp();
             const uint32_t modelPlus16 = as<Helicopter>(helicopter2Saved)->model + 0x10;
             const uint32_t csPlus16 = as<PickupSlot>(pickupSlot2)->cs + 0x10;
             call.leave(v0, pickupSlot2);
             call.leave(a0, csPlus16);
             call.leave(a1, modelPlus16);
-            call.leave(a2, a2Value2);
+            call.leave(a2, rhs);
         }
         if (call.callGuest(8, kAddVector, kPlaced))
             return;
@@ -1317,9 +1317,9 @@ TMB_ROUTINE(0x139390, "Regen__10Helicopter", calls, none)
         {
             const uint32_t points = as<Helicopter>(self)->points;
             f[20] = 0;
-            const uint32_t a1Value = points + call.reg(a1);
+            const uint32_t source = points + call.reg(a1);
             call.leave(v0, points);
-            call.leave(a1, a1Value);
+            call.leave(a1, source);
         }
         if (call.callGuest(8, kCopyVector, kPlaced))
             return;
@@ -2775,14 +2775,14 @@ rated:
     {
         previousPoint = as<Helicopter>(self)->previousPoint;
         const uint32_t model = as<Helicopter>(self)->model;
-        const uint32_t s2Value = call.sp() + offsetof(HelicopterUpdateTransFrame, pointOffset);
+        const uint32_t difference6 = call.sp() + offsetof(HelicopterUpdateTransFrame, pointOffset);
         points = as<Helicopter>(self)->points;
         const uint32_t modelPlus16 = model + 0x10;
         call.leave(v0, points);
-        call.leave(a0, s2Value);
+        call.leave(a0, difference6);
         call.leave(a1, modelPlus16);
         call.leave(a2, previousPoint);
-        call.leave(s2, s2Value);
+        call.leave(s2, difference6);
     }
     lo = ctx->lo;
     call.leave64(v1, lo);
@@ -2844,11 +2844,11 @@ progress:
 aheadScaled:
     {
         const uint32_t model3 = as<Helicopter>(self)->model;
-        const uint64_t a0Value2 = call.reg64(sp);
+        const uint64_t sum13 = call.reg64(sp);
         as<HelicopterUpdateTransFrame>(call.sp())->aheadZ = 0;
-        const uint64_t a1Value3 = call.reg64(sp);
+        const uint64_t lhs = call.reg64(sp);
         const uint32_t model3Plus16 = model3 + 0x10;
-        if (call.callGuest(8, kMathfAddVector, kAhead, {argIn64(a0, a0Value2), argIn64(a1, a1Value3), argIn(a2, model3Plus16)})) return;
+        if (call.callGuest(8, kMathfAddVector, kAhead, {argIn64(a0, sum13), argIn64(a1, lhs), argIn(a2, model3Plus16)})) return;
     }
 ahead:
     if (call.callGuest(8, kHdHatTest, kGround, {argIn64(a0, call.reg64(sp)), argIn(a1, call.sp() + offsetof(HelicopterUpdateTransFrame, groundNormal)), argIn(a2, 0)})) return;
@@ -3107,9 +3107,9 @@ velocity:
 velocityScaled:
     {
         const uint32_t model4 = as<Helicopter>(self)->model;
-        const uint64_t a2Value2 = call.reg64(sp);
+        const uint64_t rhs = call.reg64(sp);
         const uint32_t model4Plus16 = model4 + 0x10;
-        if (call.callGuest(8, kMathfAddVector, kMoved, {argIn(a0, model4Plus16), argIn(a1, model4Plus16), argIn64(a2, a2Value2)})) return;
+        if (call.callGuest(8, kMathfAddVector, kMoved, {argIn(a0, model4Plus16), argIn(a1, model4Plus16), argIn64(a2, rhs)})) return;
     }
 moved:
     if (call.callGuest(8, kHdReparentCsGrid, kReparented, {argIn(a0, as<Helicopter>(self)->model)})) return;
@@ -3123,9 +3123,9 @@ reparented:
     {
         const uint32_t points2 = as<Helicopter>(self)->points;
         const uint32_t model12Plus16 = model12 + 0x10;
-        const uint32_t a2Value3 = points2 + call.reg(a2);
+        const uint32_t rhs2 = points2 + call.reg(a2);
         call.leave(v0, points2);
-        if (call.callGuest(8, kMathfSubVector, kOffset2, {argIn(a1, model12Plus16), argIn(a2, a2Value3)})) return;
+        if (call.callGuest(8, kMathfSubVector, kOffset2, {argIn(a1, model12Plus16), argIn(a2, rhs2)})) return;
     }
 offset2:
     if (call.callGuest(8, kMathfDotProduct, kProgress2, {argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(s2))})) return;

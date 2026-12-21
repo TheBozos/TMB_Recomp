@@ -151,36 +151,36 @@ afterMathfSetFVector2:
         f[12] = 0xc52ea000u; // -2794.0f
         f[13] = 0x44058000u; // 534.0f
         f[14] = 0x42f20000u;
-        const uint32_t a0Value3 = ferrisWheelSaved + 0x50;
+        const uint32_t vector = ferrisWheelSaved + 0x50;
         call.leave(at, 0x42f20000);
-        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3, {argIn(a0, a0Value3)})) return;
+        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3, {argIn(a0, vector)})) return;
     }
 afterMathfSetFVector3:
     {
         f[12] = 0xc5014000u; // -2068.0f
         f[13] = 0x43220000u;
         f[14] = 0x42b20000u;
-        const uint32_t a0Value4 = ferrisWheelSaved + 0x60;
+        const uint32_t vector2 = ferrisWheelSaved + 0x60;
         call.leave(at, 0x42b20000);
-        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4, {argIn(a0, a0Value4)})) return;
+        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4, {argIn(a0, vector2)})) return;
     }
 afterMathfSetFVector4:
     {
         f[12] = 0xc4d84000u; // -1730.0f
         f[13] = 0xc44d0000u;
         f[14] = 0x42ae0000u;
-        const uint32_t a0Value5 = ferrisWheelSaved + 0x70;
+        const uint32_t vector3 = ferrisWheelSaved + 0x70;
         call.leave(at, 0x42ae0000);
-        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector5, {argIn(a0, a0Value5)})) return;
+        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector5, {argIn(a0, vector3)})) return;
     }
 afterMathfSetFVector5:
     {
         f[12] = 0xc4c9e000u; // -1615.0f
         f[13] = 0xc4bd0000u;
         f[14] = 0x42a40000u;
-        const uint32_t a0Value6 = ferrisWheelSaved + 0x80;
+        const uint32_t vector4 = ferrisWheelSaved + 0x80;
         call.leave(at, 0x42a40000);
-        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector6, {argIn(a0, a0Value6)})) return;
+        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector6, {argIn(a0, vector4)})) return;
     }
 afterMathfSetFVector6:
     cs5 = as<FerrisWheel>(ferrisWheelSaved)->cs;
@@ -208,8 +208,8 @@ afterMathfSetFVector7:
         f[12] = f[20];
         f[14] = 0x4019161au; // 2.39197f
         f[13] = f[12];
-        const uint32_t a0Value7 = cs + 0x60;
-        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector8, {argIn(a0, a0Value7)})) return;
+        const uint32_t vector5 = cs + 0x60;
+        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector8, {argIn(a0, vector5)})) return;
     }
 afterMathfSetFVector8:
     {
@@ -338,9 +338,9 @@ TMB_ROUTINE(0x12aa98, "UpdateFalling__11FerrisWheel", calls, none)
 afterTransform:
     {
         const uint32_t cs2 = as<FerrisWheel>(ferrisWheelSaved)->cs;
-        const uint64_t a2Value2 = call.reg64(sp);
+        const uint64_t rhs = call.reg64(sp);
         const uint32_t cs2Plus16 = cs2 + 0x10;
-        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector, {argIn(a0, cs2Plus16), argIn(a1, cs2Plus16), argIn64(a2, a2Value2)})) return;
+        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector, {argIn(a0, cs2Plus16), argIn(a1, cs2Plus16), argIn64(a2, rhs)})) return;
     }
 afterMathfAddVector:
     {
@@ -760,9 +760,9 @@ afterSmoothEasyInAngle:
 afterMathfRotMatrixRPH:
     {
         const uint32_t cs4 = as<FerrisWheel>(self)->cs;
-        const uint64_t s2Value = call.reg64(s2);
+        const uint64_t destination = call.reg64(s2);
         const uint32_t cs4Plus16 = cs4 + 0x10;
-        if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector, {argIn64(a0, s2Value), argIn(a1, cs4Plus16)})) return;
+        if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector, {argIn64(a0, destination), argIn(a1, cs4Plus16)})) return;
     }
 afterMathfCopyVector:
     {
@@ -775,9 +775,9 @@ afterMathfCopyVector:
 afterTransform1:
     {
         const uint32_t cs6 = as<FerrisWheel>(self)->cs;
-        const uint64_t a2Value2 = call.reg64(sp);
+        const uint64_t rhs = call.reg64(sp);
         const uint32_t cs6Plus16 = cs6 + 0x10;
-        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1, {argIn(a0, cs6Plus16), argIn(a1, cs6Plus16), argIn64(a2, a2Value2)})) return;
+        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1, {argIn(a0, cs6Plus16), argIn(a1, cs6Plus16), argIn64(a2, rhs)})) return;
     }
 afterMathfAddVector1:
     {
@@ -987,10 +987,10 @@ afterMathfRandf2:
 afterTransform2:
     {
         const uint32_t cs11 = as<FerrisWheel>(self)->cs;
-        const uint64_t a0Value10 = call.reg64(sp);
-        const uint64_t a2Value4 = call.reg64(sp);
+        const uint64_t sum2 = call.reg64(sp);
+        const uint64_t rhs2 = call.reg64(sp);
         const uint32_t cs11Plus16 = cs11 + 0x10;
-        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2, {argIn64(a0, a0Value10), argIn(a1, cs11Plus16), argIn64(a2, a2Value4)})) return;
+        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2, {argIn64(a0, sum2), argIn(a1, cs11Plus16), argIn64(a2, rhs2)})) return;
     }
 afterMathfAddVector2:
     call.leave(s1, call.sp() + offsetof(FerrisWheelUpdateFerrisWheelFrame, hitResult));
@@ -1013,13 +1013,13 @@ afterInitTakeHitInfo2:
     // type: v0 TakeHitDat
     {
         const uint32_t cs12 = as<FerrisWheel>(self)->cs;
-        const uint64_t a0Value11 = call.reg64(sp);
+        const uint64_t difference5 = call.reg64(sp);
         as<TakeHitDat>(call.reg(v0))->special = 0;
-        const uint64_t s2Value2 = call.reg64(s2);
+        const uint64_t rhs4 = call.reg64(s2);
         const uint32_t point = cs12 + 0x10;
         as<TakeHitDat>(call.reg(v0))->point = point;
         call.leave(v1, point);
-        if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector1, {argIn64(a0, a0Value11), argIn(a1, point), argIn64(a2, s2Value2)})) return;
+        if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector1, {argIn64(a0, difference5), argIn(a1, point), argIn64(a2, rhs4)})) return;
     }
 afterMathfSubVector1:
     if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle1, {argIn(a0, sdata->game), argIn(a2, call.sp() + offsetof(FerrisWheelUpdateFerrisWheelFrame, firstVehicleIndex)), argIn(a1, as<FerrisWheelUpdateFerrisWheelFrame>(call.sp())->hitInteractive)})) return;
@@ -1046,10 +1046,10 @@ secondPoint:
     afterTransform3:
         {
             const uint32_t cs14 = as<FerrisWheel>(self)->cs;
-            const uint64_t a0Value13 = call.reg64(sp);
-            const uint64_t a2Value6 = call.reg64(sp);
+            const uint64_t sum3 = call.reg64(sp);
+            const uint64_t rhs3 = call.reg64(sp);
             const uint32_t cs14Plus16 = cs14 + 0x10;
-            if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector3, {argIn64(a0, a0Value13), argIn(a1, cs14Plus16), argIn64(a2, a2Value6)})) return;
+            if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector3, {argIn64(a0, sum3), argIn(a1, cs14Plus16), argIn64(a2, rhs3)})) return;
         }
     afterMathfAddVector3:
         if (call.callGuest(8, kHdPntSphereTest, kAfterHdPntSphereTest2, {argIn64(a2, call.reg64(s1)), argIn64(a0, call.reg64(sp)), argIn64(a1, call.reg64(s2)), argIn(a3, 0)})) return;
@@ -1069,13 +1069,13 @@ secondPoint:
         // type: v0 TakeHitDat
         {
             const uint32_t cs15 = as<FerrisWheel>(self)->cs;
-            const uint64_t s2Value3 = call.reg64(s2);
+            const uint64_t rhs5 = call.reg64(s2);
             as<TakeHitDat>(call.reg(v0))->special = 0;
-            const uint64_t a0Value14 = call.reg64(sp);
+            const uint64_t difference6 = call.reg64(sp);
             const uint32_t point2 = cs15 + 0x10;
             as<TakeHitDat>(call.reg(v0))->point = point2;
             call.leave(v1, point2);
-            if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector2, {argIn64(a0, a0Value14), argIn(a1, point2), argIn64(a2, s2Value3)})) return;
+            if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector2, {argIn64(a0, difference6), argIn(a1, point2), argIn64(a2, rhs5)})) return;
         }
     afterMathfSubVector2:
         if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle2, {argIn(a0, sdata->game), argIn(a2, call.sp() + offsetof(FerrisWheelUpdateFerrisWheelFrame, secondVehicleIndex)), argIn(a1, as<FerrisWheelUpdateFerrisWheelFrame>(call.sp())->hitInteractive)})) return;

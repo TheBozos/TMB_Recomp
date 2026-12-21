@@ -382,14 +382,14 @@ found:
             const uint32_t hoserBookmark3 = call.reg(a0) + hoserInfo;
             // type: hoserBookmark3 HoserBookmark -0x80
             as<HoserBookmark>(hoserBookmark3 + 0x80)->next = index;
-            const uint32_t a0Value = s0Value2 + 0x50;
+            const uint32_t destination = s0Value2 + 0x50;
             const uint32_t currentBookmark = as<HoserInfo>(hoserInfo)->currentBookmark;
             as<HoserBookmark>(hoserBookmark2 + 0x80)->used = 1u;
             as<HoserBookmark>(hoserBookmark2 + 0x80)->prev = currentBookmark;
             as<HoserBookmark>(hoserBookmark2 + 0x80)->next = nextBookmark;
             call.leave(v0, hoserBookmark2);
             call.leave(v1, currentBookmark);
-            call.leave(a0, a0Value);
+            call.leave(a0, destination);
             call.leave(a2, 1);
             call.leave(s0, s0Value2);
         }

@@ -491,11 +491,11 @@ TMB_ROUTINE(0x113050, "SetCameraToFollowVehicle__6CameraiP7VehicleP3_cs", calls,
             as<Vehicle>(vehicle)->viewIndex = cam;
             const uint32_t s0Value = self + call.reg(s1) + 0x20;
             element<&Camera::csFollowed>(v0Value + 0x42b0) = call.reg(a3);
-            const uint32_t a0Value = s0Value + 0x70;
+            const uint32_t vector = s0Value + 0x70;
             element<&Camera::vehicle>(v1Value) = vehicle;
             call.leave(at, atValue);
             call.leave(v0, v0Value);
-            call.leave(a0, a0Value);
+            call.leave(a0, vector);
             call.leave(s0, s0Value);
             cameraBlock = call.reg(s0);
             call.leave(s2, 1);
@@ -697,7 +697,7 @@ povSet:
         const uint32_t a0Value6 = a0Value5 + 0x4260;
         f[14] = f[20];
         const uint32_t transSmootherArray = as<CameraInitFrame>(call.sp())->transSmootherArray;
-        const uint32_t a0Value7 = self + a0Value6;
+        const uint32_t vector = self + a0Value6;
         const uint32_t v0Value5 = transSmootherArray + call.reg(s0);
         const uint32_t collisionBArray = as<CameraInitFrame>(call.sp())->collisionBArray;
         element<&Camera::transSmoother>(v0Value5) = transSmoother;
@@ -711,7 +711,7 @@ povSet:
         element<&Camera::reset>(v1Value6) = 0;
         call.leave(v0, v0Value6);
         call.leave(v1, v1Value6);
-        if (call.callGuest(8, kMathfSetFVector, kVectorCleared, {argIn(a0, a0Value7), argIn(a1, resetArray)})) return;
+        if (call.callGuest(8, kMathfSetFVector, kVectorCleared, {argIn(a0, vector), argIn(a1, resetArray)})) return;
     }
 vectorCleared:
     {
@@ -1051,10 +1051,10 @@ setTarget:
         const uint32_t v0Value3 = self + call.reg(s5);
         const uint32_t a0Value2 = call.reg(s3) + 0x4220;
         element<&Camera::lookEaseRate>(v0Value3 + 0x4320) = lookEaseRate;
-        const uint32_t a0Value3 = self + a0Value2;
-        const uint32_t a1Value2 = call.reg(s0) + 0x1d0;
+        const uint32_t destination = self + a0Value2;
+        const uint32_t source = call.reg(s0) + 0x1d0;
         call.leave(v0, v0Value3);
-        if (call.callGuest(8, kMathfCopyVector, kTargetCopied, {argIn(a0, a0Value3), argIn(a1, a1Value2)})) return;
+        if (call.callGuest(8, kMathfCopyVector, kTargetCopied, {argIn(a0, destination), argIn(a1, source)})) return;
     }
 targetCopied:
      goto applyPair;
@@ -1124,11 +1124,11 @@ clearVector:
     {
         f[20] = 0;
         const uint32_t a0Value4 = call.reg(s3) + 0x4260;
-        const uint32_t a0Value5 = self + a0Value4;
+        const uint32_t vector = self + a0Value4;
         f[12] = 0u;
         f[13] = 0u;
         f[14] = 0u;
-        if (call.callGuest(8, kMathfSetFVector, kVectorCleared, {argIn(a0, a0Value5)})) return;
+        if (call.callGuest(8, kMathfSetFVector, kVectorCleared, {argIn(a0, vector)})) return;
     }
 vectorCleared:
     call.leave(v0, self + call.reg(s5));
@@ -1990,9 +1990,9 @@ alphaDown:
             f[12] = f[20];
             const uint32_t a0Value3 = a0Value2 + 0x4260;
             f[13] = f[20];
-            const uint32_t a0Value4 = self + a0Value3;
+            const uint32_t vector = self + a0Value3;
             f[14] = f[20];
-            if (call.callGuest(8, kMathfSetFVector, kVectorCleared, {argIn(a0, a0Value4)})) return;
+            if (call.callGuest(8, kMathfSetFVector, kVectorCleared, {argIn(a0, vector)})) return;
         }
     vectorCleared:
         if (call.callGuest(8, kSetEnable, kBlurOff, {argIn64(a1, call.reg64(s2)), argIn(a0, 0)})) return;
@@ -2210,12 +2210,12 @@ TMB_ROUTINE(0x1135d0, "Update__6Camera", calls, none)
     uint32_t viewOffset168;
     uint32_t a0Value6;
     uint32_t a0Value8;
-    uint32_t a1Value10;
+    uint32_t source;
     uint32_t a1Value2;
     uint32_t a1Value3;
     uint32_t a1Value5;
-    uint32_t a1Value7;
-    uint32_t a1Value8;
+    uint32_t source2;
+    uint32_t lhs;
     uint32_t a2Value4;
     uint32_t chaseRangeArray;
     uint32_t cs;
@@ -2666,13 +2666,13 @@ afterUpdateDeathPullBack:
             goto notOrbit;
     }
     {
-        const uint32_t s2Value = call.sp() + offsetof(CameraUpdateFrame, workX);
+        const uint32_t destination = call.sp() + offsetof(CameraUpdateFrame, workX);
         const uint32_t vehiclePosition = call.reg(v0) + 0x1d0;
         as<CameraUpdateFrame>(call.sp())->vehiclePosition = vehiclePosition;
         call.leave(v0, vehiclePosition);
-        call.leave(a0, s2Value);
+        call.leave(a0, destination);
         call.leave(a1, vehiclePosition);
-        call.leave(s2, s2Value);
+        call.leave(s2, destination);
     }
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector1)) return;
 afterMathfCopyVector1:
@@ -2980,7 +2980,7 @@ chaseModes:
             goto noReset;
     }
     {
-        const uint32_t s0Value2 = call.sp() + offsetof(CameraUpdateFrame, workX);
+        const uint32_t vector2 = call.sp() + offsetof(CameraUpdateFrame, workX);
         f[20] = 0;
         const uint32_t csMatrix4 = call.reg(s7) + 0x20;
         const uint32_t cs3 = as<Vehicle>(call.reg(v1))->cs;
@@ -2990,9 +2990,9 @@ chaseModes:
         const uint32_t s7Value2 = call.reg(s7) + 0x10;
         as<CameraUpdateFrame>(call.sp())->csMatrix = csMatrix4;
         call.leave(v0, cs3);
-        call.leave(a0, s0Value2);
+        call.leave(a0, vector2);
         call.leave(a1, csMatrix4);
-        call.leave(s0, s0Value2);
+        call.leave(s0, vector2);
         hdResult = call.reg(s0);
         call.leave(s7, s7Value2);
     }
@@ -3024,10 +3024,10 @@ afterMathfRotMatrixRPH2:
             f[14] = element<&Camera::wantedOffsetZ>(s3Value3);
             const uint32_t s5Value = vehicle5 + 0x1d0;
             as<CameraUpdateFrame>(call.sp())->csPosition = call.reg(s7);
-            const uint64_t a0Value9 = s0Value4;
+            const uint64_t vector = s0Value4;
             camera = s4Value;
             call.leave(v1, vehicle5);
-            call.leave64(a0, a0Value9);
+            call.leave64(a0, vector);
             call.leave(s3, s3Value3);
             call.leave(s4, s4Value);
             call.leave(s5, s5Value);
@@ -3122,17 +3122,17 @@ noReset:
             f[20] = 0x3a83126fu; // 0.001f
             const uint32_t vehicle7 = as<CameraUpdateFrame>(call.sp())->vehicle;
             const uint32_t csPosition5 = call.reg(s7) + 0x10;
-            const uint64_t s1Value5 = call.reg64(s1);
-            const uint64_t s1Value6 = call.reg64(s1);
-            const uint32_t s2Value5 = vehicle7 + 0x1d0;
+            const uint64_t sum21 = call.reg64(s1);
+            const uint64_t rhs = call.reg64(s1);
+            const uint32_t lhs2 = vehicle7 + 0x1d0;
             as<CameraUpdateFrame>(call.sp())->csPosition = csPosition5;
             f[21] = 0x3e19999au; // 0.15f
             call.leave(v0, csPosition5);
             call.leave(v1, vehicle7);
-            call.leave64(a0, s1Value5);
-            call.leave(a1, s2Value5);
-            call.leave64(a2, s1Value6);
-            call.leave(s2, s2Value5);
+            call.leave64(a0, sum21);
+            call.leave(a1, lhs2);
+            call.leave64(a2, rhs);
+            call.leave(s2, lhs2);
         }
         if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector3)) return;
     afterMathfAddVector3:
@@ -3193,12 +3193,12 @@ noReset:
             // type: a1 Vehicle
             topHeightMid3 = as<Vehicle>(vehicle21)->topHeightMid;
             f[0] = topHeightMid3;
-            const uint64_t s4Value3 = call.reg64(s4);
+            const uint64_t vector3 = call.reg64(s4);
             // type: v0 Camera
             f[13] = element<&Camera::wantedOffsetY>(call.reg(v0) + 0x42d0);
             f[14] = bozo::fadd(ctx, topHeightMid3, 0x40a00000u);
             call.leave(at, 0x40a00000);
-            if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3, {argIn64(a0, s4Value3)})) return;
+            if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3, {argIn64(a0, vector3)})) return;
         }
     afterMathfSetFVector3:
         if (call.callGuest(8, kMathfMulTransVec, kAfterF1da2985, {argIn(a0, as<CameraUpdateFrame>(call.sp())->csMatrix), argIn64(a1, call.reg64(s4)), argIn64(a2, call.reg64(s1))})) return;
@@ -3757,14 +3757,14 @@ afterSmoothEasyIn12:
     if (wide(collisionA) == 0)
         goto noLosTests;
     {
-        const uint32_t s2Value6 = call.sp() + offsetof(CameraUpdateFrame, offsetXY);
+        const uint32_t destination2 = call.sp() + offsetof(CameraUpdateFrame, offsetXY);
         const uint32_t vehiclePositionChase2 = as<CameraUpdateFrame>(call.sp())->vehiclePositionChase;
         const uint32_t v0Value19 = call.reg(v1) + call.reg(s5);
         f[21] = element<&Camera::chaseRange>(v0Value19);
         call.leave(v0, v0Value19);
-        call.leave(a0, s2Value6);
+        call.leave(a0, destination2);
         call.leave(a1, vehiclePositionChase2);
-        call.leave(s2, s2Value6);
+        call.leave(s2, destination2);
     }
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector9)) return;
 afterMathfCopyVector9:
@@ -4102,12 +4102,12 @@ pullCamera:
         {
             const uint32_t csPosition6 = call.reg(s7) + 0x10;
             as<CameraUpdateFrame>(call.sp())->csPosition = csPosition6;
-            a1Value7 = viewOffset1610 + 0x41a0;
+            source2 = viewOffset1610 + 0x41a0;
             call.leave(v0, csPosition6);
             call.leave(a0, csPosition6);
-            call.leave(a1, a1Value7);
+            call.leave(a1, source2);
         }
-        if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector10, {argIn(a1, call.reg(self) + a1Value7)})) return;
+        if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector10, {argIn(a1, call.reg(self) + source2)})) return;
     afterMathfCopyVector10:
         call.leave(v0, call.reg(self) + call.reg(fp));
         goto groundFlags;
@@ -4115,14 +4115,14 @@ pullCamera:
 pullAlongLook:
     {
         const uint32_t viewOffset166 = as<CameraUpdateFrame>(call.sp())->viewOffset16;
-        const uint64_t s2Value9 = call.reg64(s2);
-        a1Value8 = viewOffset166 + 0x41a0;
+        const uint64_t rhs2 = call.reg64(s2);
+        lhs = viewOffset166 + 0x41a0;
         const uint32_t angleVector3 = as<CameraUpdateFrame>(call.sp())->angleVector;
         call.leave(a0, angleVector3);
-        call.leave(a1, a1Value8);
-        call.leave64(a2, s2Value9);
+        call.leave(a1, lhs);
+        call.leave64(a2, rhs2);
     }
-    if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector4, {argIn(a1, call.reg(self) + a1Value8)})) return;
+    if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector4, {argIn(a1, call.reg(self) + lhs)})) return;
 afterMathfSubVector4:
     {
         const uint32_t csPosition3 = call.reg(s7) + 0x10;
@@ -4202,12 +4202,12 @@ lift:
 noLosTests:
     {
         const uint32_t csPosition7 = call.reg(s7) + 0x10;
-        a1Value10 = camera + 0x41a0;
+        source = camera + 0x41a0;
         as<CameraUpdateFrame>(call.sp())->csPosition = csPosition7;
         call.leave(v0, csPosition7);
-        call.leave(a1, a1Value10);
+        call.leave(a1, source);
     }
-    if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector11, {argIn(a1, call.reg(self) + a1Value10), argIn64(a0, call.reg64(v0))})) return;
+    if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector11, {argIn(a1, call.reg(self) + source), argIn64(a0, call.reg64(v0))})) return;
 afterMathfCopyVector11:
     call.leave(v1, call.reg(self) + 0x42f0);
     as<CameraUpdateFrame>(call.sp())->clippedChaseRangeArray = call.reg(v1);

@@ -482,10 +482,10 @@ TMB_ROUTINE(0x19de38, "blankSliders__Fi", calls, none)
             const uint64_t a0Value = call.reg64(a0);
             const uint32_t atValue = kAway;
             f[20] = kAway;
-            const uint32_t a0Value2 = element<&ShellInfo::switches>(shell2 + 0x320).item[2];
+            const uint32_t switchNode = element<&ShellInfo::switches>(shell2 + 0x320).item[2];
             call.leave(at, atValue);
             call.leave(v0, shell2);
-            call.leave(a0, a0Value2);
+            call.leave(a0, switchNode);
             call.leave(a1, 0);
             call.leave64(s0, a0Value);
         }
@@ -495,9 +495,9 @@ TMB_ROUTINE(0x19de38, "blankSliders__Fi", calls, none)
     case kFirst:
         {
             const uint32_t shell3 = sdata->shell;
-            const uint32_t a0Value3 = element<&ShellInfo::switches>(shell3 + 0x320).item[3];
+            const uint32_t switchNode2 = element<&ShellInfo::switches>(shell3 + 0x320).item[3];
             call.leave(v0, shell3);
-            call.leave(a0, a0Value3);
+            call.leave(a0, switchNode2);
             call.leave(a1, 0);
         }
         if (call.callGuest(8, kSetSwitch, kSecond))
@@ -3471,23 +3471,23 @@ upShown:
 moveSounded:
     {
         const uint32_t shell2 = sdata->shell;
-        const uint32_t a0Value4 = element<&ShellInfo::switches>(shell2 + 0x50).item[2];
+        const uint32_t switchNode2 = element<&ShellInfo::switches>(shell2 + 0x50).item[2];
         call.leave(v0, shell2);
-        if (call.callGuest(8, kHierSetSwitch, kDownCleared, {argIn(a0, a0Value4), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kDownCleared, {argIn(a0, switchNode2), argIn(a1, 0)})) return;
     }
 downCleared:
     {
         const uint32_t shell3 = sdata->shell;
-        const uint32_t a0Value5 = element<&ShellInfo::switches>(shell3 + 0x50).item[3];
+        const uint32_t switchNode3 = element<&ShellInfo::switches>(shell3 + 0x50).item[3];
         call.leave(v0, shell3);
-        if (call.callGuest(8, kHierSetSwitch, kLeftCleared, {argIn(a0, a0Value5), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kLeftCleared, {argIn(a0, switchNode3), argIn(a1, 0)})) return;
     }
 leftCleared:
     {
         const uint32_t shell4 = sdata->shell;
-        const uint32_t a0Value6 = element<&ShellInfo::switches>(shell4 + 0x50).item[4];
+        const uint32_t switchNode4 = element<&ShellInfo::switches>(shell4 + 0x50).item[4];
         call.leave(v0, shell4);
-        if (call.callGuest(8, kHierSetSwitch, kRightCleared, {argIn(a0, a0Value6), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kRightCleared, {argIn(a0, switchNode4), argIn(a1, 0)})) return;
     }
 rightCleared:
     {
@@ -3675,9 +3675,9 @@ selectSounded:
     choice4Switch:
         {
             const uint32_t shell8 = sdata->shell;
-            const uint32_t a0Value10 = element<&ShellInfo::switches>(shell8 + 0x230).item[6];
+            const uint32_t switchNode = element<&ShellInfo::switches>(shell8 + 0x230).item[6];
             call.leave(v0, shell8);
-            if (call.callGuest(8, kHierSetSwitch, kChoice4Movie, {argIn(a0, a0Value10), argIn(a1, 0xb)})) return;
+            if (call.callGuest(8, kHierSetSwitch, kChoice4Movie, {argIn(a0, switchNode), argIn(a1, 0xb)})) return;
         }
     choice4Movie:
         sdata->nextMovie = call.reg(s1);
@@ -3806,10 +3806,10 @@ TMB_ROUTINE(0x19a710, "uiFilmClutter__FP8_fvectorT0", calls, none)
 framePicked:
     {
         const uint32_t shell2 = sdata->shell;
-        const uint64_t v0Value2 = call.reg64(v0);
-        const uint32_t a0Value = element<&ShellInfo::switches>(shell2).item[1];
+        const uint64_t child = call.reg64(v0);
+        const uint32_t switchNode = element<&ShellInfo::switches>(shell2).item[1];
         call.leave(v1, shell2);
-        if (call.callGuest(8, kHierSetSwitch, kFrameShown, {argIn(a0, a0Value), argIn64(a1, v0Value2)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kFrameShown, {argIn(a0, switchNode), argIn64(a1, child)})) return;
     }
 frameShown:
     {
@@ -4891,14 +4891,14 @@ screen:
         sdata->carInfo = 0;
         sdata->CItoCS = 0;
         const uint32_t v1Value8 = call.reg(t2) + 0x18000u;
-        const uint32_t a0Value = element<&ShellInfo::switches>(call.reg(t2)).item[2];
+        const uint32_t switchNode = element<&ShellInfo::switches>(call.reg(t2)).item[2];
         element<&ShellInfo::menuChoice>(v1Value8 + 0x1bf0) = 3u;
         element<&ShellInfo::menuChoice>(v1Value8 + 0x1bec) = 2u;
         element<&ShellInfo::menuChoice>(v1Value8 + 0x1be4) = 2u;
         element<&ShellInfo::menuChoice>(v1Value8 + 0x1be8) = 2u;
         call.leave(v0, 3);
         call.leave(v1, v1Value8);
-        call.leave(a0, a0Value);
+        call.leave(a0, switchNode);
         call.leave(a1, 1);
         call.leave(a2, 2);
         call.leave64(s0, 0x18000ull);
@@ -4907,16 +4907,16 @@ screen:
 switch08Set:
     {
         const uint32_t shell3 = sdata->shell;
-        const uint32_t a0Value2 = element<&ShellInfo::switches>(shell3).item[7];
+        const uint32_t switchNode12 = element<&ShellInfo::switches>(shell3).item[7];
         call.leave(v0, shell3);
-        if (call.callGuest(8, kHierSetSwitch, kSwitch1cSet, {argIn(a0, a0Value2), argIn(a1, 1)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kSwitch1cSet, {argIn(a0, switchNode12), argIn(a1, 1)})) return;
     }
 switch1cSet:
     {
         const uint32_t shell4 = sdata->shell;
-        const uint32_t a0Value3 = element<&ShellInfo::switches>(shell4 + 0x50).item[1];
+        const uint32_t switchNode23 = element<&ShellInfo::switches>(shell4 + 0x50).item[1];
         call.leave(v0, shell4);
-        if (call.callGuest(8, kHierSetSwitch, kSwitch54Set, {argIn(a0, a0Value3), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kSwitch54Set, {argIn(a0, switchNode23), argIn(a1, 0)})) return;
     }
 switch54Set:
     {
@@ -4925,17 +4925,17 @@ switch54Set:
         const uint32_t menuChoice = element<&ShellInfo::menuChoice>(v1Value9 + 0x1be8);
         const uint32_t v0Value12 = menuChoice << 2;
         const uint32_t a2Value3 = shell5 + v0Value12;
-        const uint32_t a0Value4 = element<&ShellInfo::switches>(a2Value3 + 0x48).item[2];
+        const uint32_t switchNode33 = element<&ShellInfo::switches>(a2Value3 + 0x48).item[2];
         call.leave(v0, v0Value12);
         call.leave(v1, v1Value9);
-        if (call.callGuest(8, kHierSetSwitch, kScreen1ChoiceSet, {argIn(a0, a0Value4), argIn(a1, 1), argIn(a2, a2Value3)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kScreen1ChoiceSet, {argIn(a0, switchNode33), argIn(a1, 1), argIn(a2, a2Value3)})) return;
     }
 screen1ChoiceSet:
     {
         const uint32_t shell6 = sdata->shell;
-        const uint32_t a0Value5 = element<&ShellInfo::switches>(shell6 + 0xa0).item[1];
+        const uint32_t switchNode44 = element<&ShellInfo::switches>(shell6 + 0xa0).item[1];
         call.leave(v0, shell6);
-        if (call.callGuest(8, kHierSetSwitch, kSwitchA4Set, {argIn(a0, a0Value5), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kSwitchA4Set, {argIn(a0, switchNode44), argIn(a1, 0)})) return;
     }
 switchA4Set:
     {
@@ -4944,10 +4944,10 @@ switchA4Set:
         const uint32_t menuChoice2 = element<&ShellInfo::menuChoice>(v1Value10 + 0x1bec);
         const uint32_t v0Value13 = menuChoice2 << 2;
         const uint32_t a2Value4 = shell7 + v0Value13;
-        const uint32_t a0Value6 = element<&ShellInfo::switches>(a2Value4 + 0x98).item[2];
+        const uint32_t switchNode49 = element<&ShellInfo::switches>(a2Value4 + 0x98).item[2];
         call.leave(v0, v0Value13);
         call.leave(v1, v1Value10);
-        if (call.callGuest(8, kHierSetSwitch, kScreen2ChoiceSet, {argIn(a0, a0Value6), argIn(a1, 1), argIn(a2, a2Value4)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kScreen2ChoiceSet, {argIn(a0, switchNode49), argIn(a1, 1), argIn(a2, a2Value4)})) return;
     }
 screen2ChoiceSet:
     {
@@ -4956,101 +4956,101 @@ screen2ChoiceSet:
         const uint32_t menuChoice3 = element<&ShellInfo::menuChoice>(v1Value11 + 0x1be8);
         const uint32_t v0Value14 = menuChoice3 << 2;
         const uint32_t a2Value5 = shell8 + v0Value14;
-        const uint32_t a0Value7 = element<&ShellInfo::switches>(a2Value5 + 0x318).item[2];
+        const uint32_t switchNode50 = element<&ShellInfo::switches>(a2Value5 + 0x318).item[2];
         call.leave(v0, v0Value14);
         call.leave(v1, v1Value11);
-        if (call.callGuest(8, kHierSetSwitch, kScreen10ChoiceSet, {argIn(a0, a0Value7), argIn(a1, 0), argIn(a2, a2Value5)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kScreen10ChoiceSet, {argIn(a0, switchNode50), argIn(a1, 0), argIn(a2, a2Value5)})) return;
     }
 screen10ChoiceSet:
     {
         const uint32_t shell9 = sdata->shell;
-        const uint32_t a0Value8 = element<&ShellInfo::switches>(shell9 + 0x320).item[1];
+        const uint32_t switchNode51 = element<&ShellInfo::switches>(shell9 + 0x320).item[1];
         call.leave(v0, shell9);
-        if (call.callGuest(8, kHierSetSwitch, kSwitch324Set, {argIn(a0, a0Value8), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kSwitch324Set, {argIn(a0, switchNode51), argIn(a1, 0)})) return;
     }
 switch324Set:
     {
         const uint32_t shell10 = sdata->shell;
-        const uint32_t a0Value9 = element<&ShellInfo::switches>(shell10 + 0x320).item[3];
+        const uint32_t switchNode52 = element<&ShellInfo::switches>(shell10 + 0x320).item[3];
         call.leave(v0, shell10);
-        if (call.callGuest(8, kHierSetSwitch, kSwitch32cSet, {argIn(a0, a0Value9), argIn(a1, 1)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kSwitch32cSet, {argIn(a0, switchNode52), argIn(a1, 1)})) return;
     }
 switch32cSet:
     {
         const uint32_t shell11 = sdata->shell;
-        const uint32_t a0Value10 = element<&ShellInfo::switches>(shell11 + 0x320).item[4];
+        const uint32_t switchNode2 = element<&ShellInfo::switches>(shell11 + 0x320).item[4];
         call.leave(v0, shell11);
-        if (call.callGuest(8, kHierSetSwitch, kSwitch330Set, {argIn(a0, a0Value10), argIn(a1, 1)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kSwitch330Set, {argIn(a0, switchNode2), argIn(a1, 1)})) return;
     }
 switch330Set:
     {
         const uint32_t shell12 = sdata->shell;
-        const uint32_t a0Value11 = element<&ShellInfo::switches>(shell12 + 0x320).item[5];
+        const uint32_t switchNode3 = element<&ShellInfo::switches>(shell12 + 0x320).item[5];
         call.leave(v0, shell12);
-        if (call.callGuest(8, kHierSetSwitch, kSwitch334Set, {argIn(a0, a0Value11), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kSwitch334Set, {argIn(a0, switchNode3), argIn(a1, 0)})) return;
     }
 switch334Set:
     {
         const uint32_t shell13 = sdata->shell;
-        const uint32_t a0Value12 = element<&ShellInfo::switches>(shell13 + 0x320).item[6];
+        const uint32_t switchNode4 = element<&ShellInfo::switches>(shell13 + 0x320).item[6];
         call.leave(v0, shell13);
-        if (call.callGuest(8, kHierSetSwitch, kSwitch338Set, {argIn(a0, a0Value12), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kSwitch338Set, {argIn(a0, switchNode4), argIn(a1, 0)})) return;
     }
 switch338Set:
     {
         const uint32_t shell14 = sdata->shell;
-        const uint32_t a0Value13 = element<&ShellInfo::switches>(shell14 + 0x320).item[7];
+        const uint32_t switchNode5 = element<&ShellInfo::switches>(shell14 + 0x320).item[7];
         call.leave(v0, shell14);
-        if (call.callGuest(8, kHierSetSwitch, kSwitch33cSet, {argIn(a0, a0Value13), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kSwitch33cSet, {argIn(a0, switchNode5), argIn(a1, 0)})) return;
     }
 switch33cSet:
     {
         const uint32_t shell15 = sdata->shell;
-        const uint32_t a0Value14 = element<&ShellInfo::switches>(shell15 + 0x6e0).item[1];
+        const uint32_t switchNode6 = element<&ShellInfo::switches>(shell15 + 0x6e0).item[1];
         call.leave(v0, shell15);
-        if (call.callGuest(8, kHierSetSwitch, kSwitch6e4Set, {argIn(a0, a0Value14), argIn(a1, 1)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kSwitch6e4Set, {argIn(a0, switchNode6), argIn(a1, 1)})) return;
     }
 switch6e4Set:
     {
         const uint32_t shell16 = sdata->shell;
-        const uint32_t a0Value15 = element<&ShellInfo::switches>(shell16 + 0x6e0).item[2];
+        const uint32_t switchNode7 = element<&ShellInfo::switches>(shell16 + 0x6e0).item[2];
         call.leave(v0, shell16);
-        if (call.callGuest(8, kHierSetSwitch, kSwitch6e8Set, {argIn(a0, a0Value15), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kSwitch6e8Set, {argIn(a0, switchNode7), argIn(a1, 0)})) return;
     }
 switch6e8Set:
     {
         const uint32_t shell17 = sdata->shell;
-        const uint32_t a0Value16 = element<&ShellInfo::switches>(shell17 + 0x6e0).item[3];
+        const uint32_t switchNode8 = element<&ShellInfo::switches>(shell17 + 0x6e0).item[3];
         call.leave(v0, shell17);
-        if (call.callGuest(8, kHierSetSwitch, kSwitch6ecSet, {argIn(a0, a0Value16), argIn(a1, 3)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kSwitch6ecSet, {argIn(a0, switchNode8), argIn(a1, 3)})) return;
     }
 switch6ecSet:
     {
         const uint32_t shell18 = sdata->shell;
-        const uint32_t a0Value17 = element<&ShellInfo::switches>(shell18 + 0x6e0).item[4];
+        const uint32_t switchNode9 = element<&ShellInfo::switches>(shell18 + 0x6e0).item[4];
         call.leave(v0, shell18);
-        if (call.callGuest(8, kHierSetSwitch, kSwitch6f0Set, {argIn(a0, a0Value17), argIn(a1, 3)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kSwitch6f0Set, {argIn(a0, switchNode9), argIn(a1, 3)})) return;
     }
 switch6f0Set:
     {
         const uint32_t shell19 = sdata->shell;
-        const uint32_t a0Value18 = element<&ShellInfo::switches>(shell19 + 0x6e0).item[5];
+        const uint32_t switchNode10 = element<&ShellInfo::switches>(shell19 + 0x6e0).item[5];
         call.leave(v0, shell19);
-        if (call.callGuest(8, kHierSetSwitch, kSwitch6f4Set, {argIn(a0, a0Value18), argIn(a1, 3)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kSwitch6f4Set, {argIn(a0, switchNode10), argIn(a1, 3)})) return;
     }
 switch6f4Set:
     {
         const uint32_t shell20 = sdata->shell;
-        const uint32_t a0Value19 = element<&ShellInfo::switches>(shell20 + 0x6e0).item[6];
+        const uint32_t switchNode11 = element<&ShellInfo::switches>(shell20 + 0x6e0).item[6];
         call.leave(v0, shell20);
-        if (call.callGuest(8, kHierSetSwitch, kSwitch6f8Set, {argIn(a0, a0Value19), argIn(a1, 3)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kSwitch6f8Set, {argIn(a0, switchNode11), argIn(a1, 3)})) return;
     }
 switch6f8Set:
     {
         const uint32_t shell21 = sdata->shell;
-        const uint32_t a0Value20 = element<&ShellInfo::switches>(shell21 + 0x6e0).item[7];
+        const uint32_t switchNode13 = element<&ShellInfo::switches>(shell21 + 0x6e0).item[7];
         call.leave(v0, shell21);
-        if (call.callGuest(8, kHierSetSwitch, kSwitch6fcSet, {argIn(a0, a0Value20), argIn(a1, 3)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kSwitch6fcSet, {argIn(a0, switchNode13), argIn(a1, 3)})) return;
     }
 switch6fcSet:
     {
@@ -5060,84 +5060,84 @@ switch6fcSet:
         const uint32_t menuChoice4 = element<&ShellInfo::menuChoice>(v1Value12 + 0x1bf0);
         const uint32_t v0Value15 = menuChoice4 << 2;
         const uint32_t a2Value6 = shell22 + v0Value15;
-        const uint32_t a0Value21 = element<&ShellInfo::switches>(a2Value6 + 0xe4).item[3];
+        const uint32_t switchNode14 = element<&ShellInfo::switches>(a2Value6 + 0xe4).item[3];
         call.leave(v0, v0Value15);
         call.leave(v1, v1Value12);
-        if (call.callGuest(8, kHierSetSwitch, kScreen3CarSet, {argIn(a0, a0Value21), argIn(a1, currentCar), argIn(a2, a2Value6)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kScreen3CarSet, {argIn(a0, switchNode14), argIn(a1, currentCar), argIn(a2, a2Value6)})) return;
     }
 screen3CarSet:
     {
         const uint32_t shell23 = sdata->shell;
-        const uint32_t a0Value22 = element<&ShellInfo::switches>(shell23 + 0xf0).item[7];
+        const uint32_t switchNode15 = element<&ShellInfo::switches>(shell23 + 0xf0).item[7];
         call.leave(v0, shell23);
-        if (call.callGuest(8, kHierSetSwitch, kSwitch10cSet, {argIn(a0, a0Value22), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kSwitch10cSet, {argIn(a0, switchNode15), argIn(a1, 0)})) return;
     }
 switch10cSet:
     {
         const uint32_t shell24 = sdata->shell;
-        const uint32_t a0Value23 = element<&ShellInfo::switches>(shell24 + 0xf0).item[6];
+        const uint32_t switchNode16 = element<&ShellInfo::switches>(shell24 + 0xf0).item[6];
         call.leave(v0, shell24);
-        if (call.callGuest(8, kHierSetSwitch, kSwitch108Set, {argIn(a0, a0Value23), argIn(a1, 0x10)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kSwitch108Set, {argIn(a0, switchNode16), argIn(a1, 0x10)})) return;
     }
 switch108Set:
     {
         const uint32_t shell25 = sdata->shell;
-        const uint32_t a0Value24 = element<&ShellInfo::switches>(shell25 + 0xf0).item[4];
+        const uint32_t switchNode17 = element<&ShellInfo::switches>(shell25 + 0xf0).item[4];
         call.leave(v0, shell25);
-        if (call.callGuest(8, kHierSetSwitch, kSwitch100Set, {argIn(a0, a0Value24), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kSwitch100Set, {argIn(a0, switchNode17), argIn(a1, 0)})) return;
     }
 switch100Set:
     {
         const uint32_t shell26 = sdata->shell;
-        const uint32_t a0Value25 = element<&ShellInfo::switches>(shell26 + 0x230).item[4];
+        const uint32_t switchNode18 = element<&ShellInfo::switches>(shell26 + 0x230).item[4];
         call.leave(v0, shell26);
-        if (call.callGuest(8, kHierSetSwitch, kSwitch240Set, {argIn(a0, a0Value25), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kSwitch240Set, {argIn(a0, switchNode18), argIn(a1, 0)})) return;
     }
 switch240Set:
     {
         const uint32_t shell27 = sdata->shell;
-        const uint32_t a0Value26 = element<&ShellInfo::switches>(shell27 + 0x190).item[3];
+        const uint32_t switchNode19 = element<&ShellInfo::switches>(shell27 + 0x190).item[3];
         call.leave(v0, shell27);
-        if (call.callGuest(8, kHierSetSwitch, kSwitch19cSet, {argIn(a0, a0Value26), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kSwitch19cSet, {argIn(a0, switchNode19), argIn(a1, 0)})) return;
     }
 switch19cSet:
     {
         const uint32_t shell28 = sdata->shell;
         const uint32_t currentPoster = sdata->currentPoster;
         const uint32_t v1Value13 = shell28 + call.reg(s0);
-        const uint32_t a0Value27 = element<&ShellInfo::switches>(shell28 + 0x960).item[1];
+        const uint32_t switchNode20 = element<&ShellInfo::switches>(shell28 + 0x960).item[1];
         const uint32_t v0Value16 = currentPoster << 2;
         const uint32_t v1Value14 = v1Value13 + v0Value16;
         const uint32_t storyMovie1State = element<&ShellInfo::storyMovie1State>(v1Value14 + 0x2220);
         call.leave(v0, v0Value16);
         call.leave(v1, v1Value14);
-        if (call.callGuest(8, kHierSetSwitch, kPoster964Set, {argIn(a0, a0Value27), argIn(a1, storyMovie1State)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kPoster964Set, {argIn(a0, switchNode20), argIn(a1, storyMovie1State)})) return;
     }
 poster964Set:
     {
         const uint32_t shell29 = sdata->shell;
         const uint32_t currentPoster2 = sdata->currentPoster;
         const uint32_t v1Value15 = shell29 + call.reg(s0);
-        const uint32_t a0Value28 = element<&ShellInfo::switches>(shell29 + 0x960).item[2];
+        const uint32_t switchNode21 = element<&ShellInfo::switches>(shell29 + 0x960).item[2];
         const uint32_t v0Value17 = currentPoster2 << 2;
         const uint32_t v1Value16 = v1Value15 + v0Value17;
         const uint32_t storyMovie2State = element<&ShellInfo::storyMovie2State>(v1Value16 + 0x2258);
         call.leave(v0, v0Value17);
         call.leave(v1, v1Value16);
-        if (call.callGuest(8, kHierSetSwitch, kPoster968Set, {argIn(a0, a0Value28), argIn(a1, storyMovie2State)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kPoster968Set, {argIn(a0, switchNode21), argIn(a1, storyMovie2State)})) return;
     }
 poster968Set:
     {
         const uint32_t shell30 = sdata->shell;
         const uint32_t currentPoster3 = sdata->currentPoster;
         const uint32_t v1Value17 = shell30 + call.reg(s0);
-        const uint32_t a0Value29 = element<&ShellInfo::switches>(shell30 + 0x960).item[3];
+        const uint32_t switchNode22 = element<&ShellInfo::switches>(shell30 + 0x960).item[3];
         const uint32_t v0Value18 = currentPoster3 << 2;
         const uint32_t v1Value18 = v1Value17 + v0Value18;
         const uint32_t storyMovie3State = element<&ShellInfo::storyMovie3State>(v1Value18 + 0x2290);
         call.leave(v0, v0Value18);
         call.leave(v1, v1Value18);
-        if (call.callGuest(8, kHierSetSwitch, kPoster96cSet, {argIn(a0, a0Value29), argIn(a1, storyMovie3State)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kPoster96cSet, {argIn(a0, switchNode22), argIn(a1, storyMovie3State)})) return;
     }
 poster96cSet:
     {
@@ -5172,44 +5172,44 @@ checkPoster968:
 poster968Forced:
     {
         const uint32_t shell31 = sdata->shell;
-        const uint32_t a0Value30 = element<&ShellInfo::switches>(shell31 + 0x140).item[1];
+        const uint32_t switchNode24 = element<&ShellInfo::switches>(shell31 + 0x140).item[1];
         call.leave(v0, shell31);
-        if (call.callGuest(8, kHierSetSwitch, kSwitch144Set, {argIn(a0, a0Value30), argIn(a1, 0xb)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kSwitch144Set, {argIn(a0, switchNode24), argIn(a1, 0xb)})) return;
     }
 switch144Set:
     {
         const uint32_t shell32 = sdata->shell;
-        const uint32_t a0Value31 = element<&ShellInfo::switches>(shell32 + 0x140).item[2];
+        const uint32_t switchNode25 = element<&ShellInfo::switches>(shell32 + 0x140).item[2];
         call.leave(v0, shell32);
-        if (call.callGuest(8, kHierSetSwitch, kSwitch148Set, {argIn(a0, a0Value31), argIn(a1, 0xb)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kSwitch148Set, {argIn(a0, switchNode25), argIn(a1, 0xb)})) return;
     }
 switch148Set:
     {
         const uint32_t shell33 = sdata->shell;
-        const uint32_t a0Value32 = element<&ShellInfo::switches>(shell33 + 0x140).item[3];
+        const uint32_t switchNode26 = element<&ShellInfo::switches>(shell33 + 0x140).item[3];
         call.leave(v0, shell33);
-        if (call.callGuest(8, kHierSetSwitch, kSwitch14cSet, {argIn(a0, a0Value32), argIn(a1, 0xb)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kSwitch14cSet, {argIn(a0, switchNode26), argIn(a1, 0xb)})) return;
     }
 switch14cSet:
     {
         const uint32_t shell34 = sdata->shell;
-        const uint32_t a0Value33 = element<&ShellInfo::switches>(shell34 + 0x140).item[4];
+        const uint32_t switchNode27 = element<&ShellInfo::switches>(shell34 + 0x140).item[4];
         call.leave(v0, shell34);
-        if (call.callGuest(8, kHierSetSwitch, kSwitch150Set, {argIn(a0, a0Value33), argIn(a1, 0xb)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kSwitch150Set, {argIn(a0, switchNode27), argIn(a1, 0xb)})) return;
     }
 switch150Set:
     {
         const uint32_t shell35 = sdata->shell;
-        const uint32_t a0Value34 = element<&ShellInfo::switches>(shell35 + 0x190).item[1];
+        const uint32_t switchNode28 = element<&ShellInfo::switches>(shell35 + 0x190).item[1];
         call.leave(v0, shell35);
-        if (call.callGuest(8, kHierSetSwitch, kSwitch194Set, {argIn(a0, a0Value34), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kSwitch194Set, {argIn(a0, switchNode28), argIn(a1, 0)})) return;
     }
 switch194Set:
     {
         const uint32_t shell36 = sdata->shell;
-        const uint32_t a0Value35 = element<&ShellInfo::switches>(shell36 + 0x190).item[4];
+        const uint32_t switchNode29 = element<&ShellInfo::switches>(shell36 + 0x190).item[4];
         call.leave(v0, shell36);
-        if (call.callGuest(8, kHierSetSwitch, kSwitch1a0Set, {argIn(a0, a0Value35), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kSwitch1a0Set, {argIn(a0, switchNode29), argIn(a1, 0)})) return;
     }
 switch1a0Set:
     {
@@ -5238,121 +5238,121 @@ switch1a0Set:
 switch234Set:
     {
         const uint32_t shell38 = sdata->shell;
-        const uint32_t a0Value37 = element<&ShellInfo::switches>(shell38 + 0x230).item[6];
+        const uint32_t switchNode30 = element<&ShellInfo::switches>(shell38 + 0x230).item[6];
         call.leave(v0, shell38);
-        if (call.callGuest(8, kHierSetSwitch, kSwitch248Set, {argIn(a0, a0Value37), argIn(a1, 0xb)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kSwitch248Set, {argIn(a0, switchNode30), argIn(a1, 0xb)})) return;
     }
 switch248Set:
     {
         const uint32_t shell39 = sdata->shell;
-        const uint32_t a0Value38 = element<&ShellInfo::switches>(shell39 + 0x230).item[8];
+        const uint32_t switchNode31 = element<&ShellInfo::switches>(shell39 + 0x230).item[8];
         call.leave(v0, shell39);
-        if (call.callGuest(8, kHierSetSwitch, kSwitch250Set, {argIn(a0, a0Value38), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kSwitch250Set, {argIn(a0, switchNode31), argIn(a1, 0)})) return;
     }
 switch250Set:
     {
         const uint32_t shell40 = sdata->shell;
-        const uint32_t a0Value39 = element<&ShellInfo::switches>(shell40 + 0x230).item[9];
+        const uint32_t switchNode32 = element<&ShellInfo::switches>(shell40 + 0x230).item[9];
         call.leave(v0, shell40);
-        if (call.callGuest(8, kHierSetSwitch, kSwitch254Set, {argIn(a0, a0Value39), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kSwitch254Set, {argIn(a0, switchNode32), argIn(a1, 0)})) return;
     }
 switch254Set:
     {
         const uint32_t shell41 = sdata->shell;
-        const uint32_t a0Value40 = element<&ShellInfo::switches>(shell41 + 0x230).item[10];
+        const uint32_t switchNode34 = element<&ShellInfo::switches>(shell41 + 0x230).item[10];
         call.leave(v0, shell41);
-        if (call.callGuest(8, kHierSetSwitch, kSwitch258Set, {argIn(a0, a0Value40), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kSwitch258Set, {argIn(a0, switchNode34), argIn(a1, 0)})) return;
     }
 switch258Set:
     {
         const uint32_t shell42 = sdata->shell;
-        const uint32_t a0Value41 = element<&ShellInfo::switches>(shell42 + 0x230).item[11];
+        const uint32_t switchNode35 = element<&ShellInfo::switches>(shell42 + 0x230).item[11];
         call.leave(v0, shell42);
-        if (call.callGuest(8, kHierSetSwitch, kSwitch25cSet, {argIn(a0, a0Value41), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kSwitch25cSet, {argIn(a0, switchNode35), argIn(a1, 0)})) return;
     }
 switch25cSet:
     {
         const uint32_t shell43 = sdata->shell;
-        const uint32_t a0Value42 = element<&ShellInfo::switches>(shell43 + 0x230).item[12];
+        const uint32_t switchNode36 = element<&ShellInfo::switches>(shell43 + 0x230).item[12];
         call.leave(v0, shell43);
-        if (call.callGuest(8, kHierSetSwitch, kSwitch260Set, {argIn(a0, a0Value42), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kSwitch260Set, {argIn(a0, switchNode36), argIn(a1, 0)})) return;
     }
 switch260Set:
     {
         const uint32_t shell44 = sdata->shell;
-        const uint32_t a0Value43 = element<&ShellInfo::switches>(shell44 + 0x230).item[13];
+        const uint32_t switchNode37 = element<&ShellInfo::switches>(shell44 + 0x230).item[13];
         call.leave(v0, shell44);
-        if (call.callGuest(8, kHierSetSwitch, kSwitch264Set, {argIn(a0, a0Value43), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kSwitch264Set, {argIn(a0, switchNode37), argIn(a1, 0)})) return;
     }
 switch264Set:
     {
         const uint32_t shell45 = sdata->shell;
-        const uint32_t a0Value44 = element<&ShellInfo::switches>(shell45 + 0x230).item[14];
+        const uint32_t switchNode38 = element<&ShellInfo::switches>(shell45 + 0x230).item[14];
         call.leave(v0, shell45);
-        if (call.callGuest(8, kHierSetSwitch, kSwitch268Set, {argIn(a0, a0Value44), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kSwitch268Set, {argIn(a0, switchNode38), argIn(a1, 0)})) return;
     }
 switch268Set:
     {
         const uint32_t shell46 = sdata->shell;
-        const uint32_t a0Value45 = element<&ShellInfo::switches>(shell46 + 0x230).item[15];
+        const uint32_t switchNode39 = element<&ShellInfo::switches>(shell46 + 0x230).item[15];
         call.leave(v0, shell46);
-        if (call.callGuest(8, kHierSetSwitch, kSwitch26cSet, {argIn(a0, a0Value45), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kSwitch26cSet, {argIn(a0, switchNode39), argIn(a1, 0)})) return;
     }
 switch26cSet:
     {
         const uint32_t shell47 = sdata->shell;
-        const uint32_t a0Value46 = element<&ShellInfo::switches>(shell47 + 0x230).item[16];
+        const uint32_t switchNode40 = element<&ShellInfo::switches>(shell47 + 0x230).item[16];
         call.leave(v0, shell47);
-        if (call.callGuest(8, kHierSetSwitch, kSwitch270Set, {argIn(a0, a0Value46), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kSwitch270Set, {argIn(a0, switchNode40), argIn(a1, 0)})) return;
     }
 switch270Set:
     {
         const uint32_t shell48 = sdata->shell;
-        const uint32_t a0Value47 = element<&ShellInfo::switches>(shell48 + 0x230).item[17];
+        const uint32_t switchNode41 = element<&ShellInfo::switches>(shell48 + 0x230).item[17];
         call.leave(v0, shell48);
-        if (call.callGuest(8, kHierSetSwitch, kSwitch274Set, {argIn(a0, a0Value47), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kSwitch274Set, {argIn(a0, switchNode41), argIn(a1, 0)})) return;
     }
 switch274Set:
     {
         const uint32_t shell49 = sdata->shell;
-        const uint32_t a0Value48 = element<&ShellInfo::switches>(shell49 + 0x1e0).item[1];
+        const uint32_t switchNode42 = element<&ShellInfo::switches>(shell49 + 0x1e0).item[1];
         call.leave(v0, shell49);
-        if (call.callGuest(8, kHierSetSwitch, kSwitch1e4Set, {argIn(a0, a0Value48), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kSwitch1e4Set, {argIn(a0, switchNode42), argIn(a1, 0)})) return;
     }
 switch1e4Set:
     {
         const uint32_t shell50 = sdata->shell;
-        const uint32_t a0Value49 = element<&ShellInfo::switches>(shell50 + 0x1e0).item[2];
+        const uint32_t switchNode43 = element<&ShellInfo::switches>(shell50 + 0x1e0).item[2];
         call.leave(v0, shell50);
-        if (call.callGuest(8, kHierSetSwitch, kSwitch1e8Set, {argIn(a0, a0Value49), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kSwitch1e8Set, {argIn(a0, switchNode43), argIn(a1, 0)})) return;
     }
 switch1e8Set:
     {
         const uint32_t shell51 = sdata->shell;
-        const uint32_t a0Value50 = element<&ShellInfo::switches>(shell51 + 0x1e0).item[3];
+        const uint32_t switchNode45 = element<&ShellInfo::switches>(shell51 + 0x1e0).item[3];
         call.leave(v0, shell51);
-        if (call.callGuest(8, kHierSetSwitch, kSwitch1ecSet, {argIn(a0, a0Value50), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kSwitch1ecSet, {argIn(a0, switchNode45), argIn(a1, 0)})) return;
     }
 switch1ecSet:
     {
         const uint32_t shell52 = sdata->shell;
-        const uint32_t a0Value51 = element<&ShellInfo::switches>(shell52 + 0x1e0).item[4];
+        const uint32_t switchNode46 = element<&ShellInfo::switches>(shell52 + 0x1e0).item[4];
         call.leave(v0, shell52);
-        if (call.callGuest(8, kHierSetSwitch, kSwitch1f0Set, {argIn(a0, a0Value51), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kSwitch1f0Set, {argIn(a0, switchNode46), argIn(a1, 0)})) return;
     }
 switch1f0Set:
     {
         const uint32_t shell53 = sdata->shell;
-        const uint32_t a0Value52 = element<&ShellInfo::switches>(shell53 + 0x1e0).item[5];
+        const uint32_t switchNode47 = element<&ShellInfo::switches>(shell53 + 0x1e0).item[5];
         call.leave(v0, shell53);
-        if (call.callGuest(8, kHierSetSwitch, kSwitch1f4Set, {argIn(a0, a0Value52), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kSwitch1f4Set, {argIn(a0, switchNode47), argIn(a1, 0)})) return;
     }
 switch1f4Set:
     {
         const uint32_t shell54 = sdata->shell;
-        const uint32_t a0Value53 = element<&ShellInfo::switches>(shell54 + 0x1e0).item[6];
+        const uint32_t switchNode48 = element<&ShellInfo::switches>(shell54 + 0x1e0).item[6];
         call.leave(v0, shell54);
-        if (call.callGuest(8, kHierSetSwitch, kSwitch1f8Set, {argIn(a0, a0Value53), argIn(a1, 2)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kSwitch1f8Set, {argIn(a0, switchNode48), argIn(a1, 2)})) return;
     }
 switch1f8Set:
     f[12] = 0;
@@ -7164,10 +7164,10 @@ inputRead:
         const uint32_t shell2 = sdata->shell;
         const uint32_t v0Value14 = shell2 + call.reg(s0);
         // type: v0Value14 ShellInfo 0x18000
-        const uint32_t a0Value4 = shell2 + call.reg(s1);
+        const uint32_t uiMemCard = shell2 + call.reg(s1);
         element<&ShellInfo::memCardUi>(v0Value14 + 0x1ec0).unlockPrompt = call.reg(s2);
         call.leave(v0, v0Value14);
-        if (call.callGuest(8, kSaveGame, kSaved, {argIn(a0, a0Value4), argIn(a1, 0x54)})) return;
+        if (call.callGuest(8, kSaveGame, kSaved, {argIn(a0, uiMemCard), argIn(a1, 0x54)})) return;
     }
 saved:
     shell5 = sdata->shell;
@@ -7280,10 +7280,10 @@ mode4InputRead:
         const uint32_t shell3 = sdata->shell;
         const uint32_t v0Value18 = shell3 + call.reg(s1);
         // type: v0Value18 ShellInfo 0x18000
-        const uint32_t a0Value6 = shell3 + call.reg(s2);
+        const uint32_t uiMemCard2 = shell3 + call.reg(s2);
         element<&ShellInfo::memCardUi>(v0Value18 + 0x1ec0).unlockPrompt = call.reg(s0);
         call.leave(v0, v0Value18);
-        if (call.callGuest(8, kSaveGame, kMode4Saved, {argIn(a0, a0Value6), argIn(a1, 0x54)})) return;
+        if (call.callGuest(8, kSaveGame, kMode4Saved, {argIn(a0, uiMemCard2), argIn(a1, 0x54)})) return;
     }
 mode4Saved:
     shell6 = sdata->shell;
@@ -7593,37 +7593,37 @@ TMB_ROUTINE(0x1944b0, "LoadingBarBackground__Fv", calls, none)
 old0:
     {
         const uint32_t shell2 = sdata->shell;
-        const uint32_t a0Value2 = element<&ShellInfo::switches>(shell2).item[2];
+        const uint32_t switchNode11 = element<&ShellInfo::switches>(shell2).item[2];
         call.leave(v0, shell2);
-        if (call.callGuest(8, kHierSetSwitch, kOld0Switch1, {argIn(a0, a0Value2), argIn(a1, 2)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kOld0Switch1, {argIn(a0, switchNode11), argIn(a1, 2)})) return;
     }
 old0Switch1:
     {
         const uint32_t shell3 = sdata->shell;
-        const uint32_t a0Value3 = element<&ShellInfo::switches>(shell3).item[3];
+        const uint32_t switchNode22 = element<&ShellInfo::switches>(shell3).item[3];
         call.leave(v0, shell3);
-        if (call.callGuest(8, kHierSetSwitch, kOld0Switch2, {argIn(a0, a0Value3), argIn(a1, 2)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kOld0Switch2, {argIn(a0, switchNode22), argIn(a1, 2)})) return;
     }
 old0Switch2:
     {
         const uint32_t shell4 = sdata->shell;
-        const uint32_t a0Value4 = element<&ShellInfo::switches>(shell4).item[4];
+        const uint32_t switchNode33 = element<&ShellInfo::switches>(shell4).item[4];
         call.leave(v0, shell4);
-        if (call.callGuest(8, kHierSetSwitch, kOld0Switch3, {argIn(a0, a0Value4), argIn(a1, 2)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kOld0Switch3, {argIn(a0, switchNode33), argIn(a1, 2)})) return;
     }
 old0Switch3:
     {
         const uint32_t shell5 = sdata->shell;
-        const uint32_t a0Value5 = element<&ShellInfo::switches>(shell5).item[5];
+        const uint32_t switchNode42 = element<&ShellInfo::switches>(shell5).item[5];
         call.leave(v0, shell5);
-        if (call.callGuest(8, kHierSetSwitch, kOld0Switch4, {argIn(a0, a0Value5), argIn(a1, 2)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kOld0Switch4, {argIn(a0, switchNode42), argIn(a1, 2)})) return;
     }
 old0Switch4:
     {
         const uint32_t shell6 = sdata->shell;
-        const uint32_t a0Value6 = element<&ShellInfo::switches>(shell6).item[9];
+        const uint32_t switchNode51 = element<&ShellInfo::switches>(shell6).item[9];
         call.leave(v0, shell6);
-        if (call.callGuest(8, kHierSetSwitch, kOld0Switch5, {argIn(a0, a0Value6), argIn(a1, 2)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kOld0Switch5, {argIn(a0, switchNode51), argIn(a1, 2)})) return;
     }
 old0Switch5:
     call.leave(v0, sdata->shell);
@@ -7631,51 +7631,51 @@ old0Switch5:
 old10:
     {
         const uint32_t shell7 = sdata->shell;
-        const uint32_t a0Value7 = element<&ShellInfo::switches>(shell7 + 0x320).item[1];
+        const uint32_t switchNode56 = element<&ShellInfo::switches>(shell7 + 0x320).item[1];
         call.leave(v0, shell7);
-        if (call.callGuest(8, kHierSetSwitch, kOld10Switch1, {argIn(a0, a0Value7), argIn(a1, 3)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kOld10Switch1, {argIn(a0, switchNode56), argIn(a1, 3)})) return;
     }
 old10Switch1:
     {
         const uint32_t shell8 = sdata->shell;
-        const uint32_t a0Value8 = element<&ShellInfo::switches>(shell8 + 0x320).item[2];
+        const uint32_t switchNode57 = element<&ShellInfo::switches>(shell8 + 0x320).item[2];
         call.leave(v0, shell8);
-        if (call.callGuest(8, kHierSetSwitch, kOld10Switch2, {argIn(a0, a0Value8), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kOld10Switch2, {argIn(a0, switchNode57), argIn(a1, 0)})) return;
     }
 old10Switch2:
     {
         const uint32_t shell9 = sdata->shell;
-        const uint32_t a0Value9 = element<&ShellInfo::switches>(shell9 + 0x320).item[3];
+        const uint32_t switchNode58 = element<&ShellInfo::switches>(shell9 + 0x320).item[3];
         call.leave(v0, shell9);
-        if (call.callGuest(8, kHierSetSwitch, kOld10Switch3, {argIn(a0, a0Value9), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kOld10Switch3, {argIn(a0, switchNode58), argIn(a1, 0)})) return;
     }
 old10Switch3:
     {
         const uint32_t shell10 = sdata->shell;
-        const uint32_t a0Value10 = element<&ShellInfo::switches>(shell10 + 0x320).item[4];
+        const uint32_t switchNode = element<&ShellInfo::switches>(shell10 + 0x320).item[4];
         call.leave(v0, shell10);
-        if (call.callGuest(8, kHierSetSwitch, kOld10Switch4, {argIn(a0, a0Value10), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kOld10Switch4, {argIn(a0, switchNode), argIn(a1, 0)})) return;
     }
 old10Switch4:
     {
         const uint32_t shell11 = sdata->shell;
-        const uint32_t a0Value11 = element<&ShellInfo::switches>(shell11 + 0x320).item[5];
+        const uint32_t switchNode2 = element<&ShellInfo::switches>(shell11 + 0x320).item[5];
         call.leave(v0, shell11);
-        if (call.callGuest(8, kHierSetSwitch, kOld10Switch5, {argIn(a0, a0Value11), argIn(a1, 1)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kOld10Switch5, {argIn(a0, switchNode2), argIn(a1, 1)})) return;
     }
 old10Switch5:
     {
         const uint32_t shell12 = sdata->shell;
-        const uint32_t a0Value12 = element<&ShellInfo::switches>(shell12 + 0x320).item[6];
+        const uint32_t switchNode3 = element<&ShellInfo::switches>(shell12 + 0x320).item[6];
         call.leave(v0, shell12);
-        if (call.callGuest(8, kHierSetSwitch, kOld10Switch6, {argIn(a0, a0Value12), argIn(a1, 1)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kOld10Switch6, {argIn(a0, switchNode3), argIn(a1, 1)})) return;
     }
 old10Switch6:
     {
         const uint32_t shell13 = sdata->shell;
-        const uint32_t a0Value13 = element<&ShellInfo::switches>(shell13 + 0x320).item[7];
+        const uint32_t switchNode4 = element<&ShellInfo::switches>(shell13 + 0x320).item[7];
         call.leave(v0, shell13);
-        if (call.callGuest(8, kHierSetSwitch, kOld10Switch7, {argIn(a0, a0Value13), argIn(a1, 1)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kOld10Switch7, {argIn(a0, switchNode4), argIn(a1, 1)})) return;
     }
 old10Switch7:
     call.leave(v0, sdata->shell);
@@ -7683,30 +7683,30 @@ old10Switch7:
 old11:
     {
         const uint32_t shell14 = sdata->shell;
-        const uint32_t a0Value14 = element<&ShellInfo::switches>(shell14 + 0x960).item[1];
+        const uint32_t switchNode5 = element<&ShellInfo::switches>(shell14 + 0x960).item[1];
         call.leave(v0, shell14);
-        if (call.callGuest(8, kHierSetSwitch, kOld11Switch1, {argIn(a0, a0Value14), argIn(a1, 2)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kOld11Switch1, {argIn(a0, switchNode5), argIn(a1, 2)})) return;
     }
 old11Switch1:
     {
         const uint32_t shell15 = sdata->shell;
-        const uint32_t a0Value15 = element<&ShellInfo::switches>(shell15 + 0x960).item[2];
+        const uint32_t switchNode6 = element<&ShellInfo::switches>(shell15 + 0x960).item[2];
         call.leave(v0, shell15);
-        if (call.callGuest(8, kHierSetSwitch, kOld11Switch2, {argIn(a0, a0Value15), argIn(a1, 2)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kOld11Switch2, {argIn(a0, switchNode6), argIn(a1, 2)})) return;
     }
 old11Switch2:
     {
         const uint32_t shell16 = sdata->shell;
-        const uint32_t a0Value16 = element<&ShellInfo::switches>(shell16 + 0x960).item[3];
+        const uint32_t switchNode7 = element<&ShellInfo::switches>(shell16 + 0x960).item[3];
         call.leave(v0, shell16);
-        if (call.callGuest(8, kHierSetSwitch, kOld11Switch3, {argIn(a0, a0Value16), argIn(a1, 2)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kOld11Switch3, {argIn(a0, switchNode7), argIn(a1, 2)})) return;
     }
 old11Switch3:
     {
         const uint32_t shell17 = sdata->shell;
-        const uint32_t a0Value17 = element<&ShellInfo::switches>(shell17 + 0x960).item[4];
+        const uint32_t switchNode8 = element<&ShellInfo::switches>(shell17 + 0x960).item[4];
         call.leave(v0, shell17);
-        if (call.callGuest(8, kHierSetSwitch, kOld11Switch4, {argIn(a0, a0Value17), argIn(a1, 1)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kOld11Switch4, {argIn(a0, switchNode8), argIn(a1, 1)})) return;
     }
 old11Switch4:
     call.leave(v0, sdata->shell);
@@ -7714,9 +7714,9 @@ old11Switch4:
 old9:
     {
         const uint32_t shell18 = sdata->shell;
-        const uint32_t a0Value18 = element<&ShellInfo::switches>(shell18).item[7];
+        const uint32_t switchNode9 = element<&ShellInfo::switches>(shell18).item[7];
         call.leave(v0, shell18);
-        if (call.callGuest(8, kHierSetSwitch, kOld9Switch, {argIn(a0, a0Value18), argIn(a1, 1)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kOld9Switch, {argIn(a0, switchNode9), argIn(a1, 1)})) return;
     }
 old9Switch:
     call.leave(v0, sdata->shell);
@@ -7724,9 +7724,9 @@ old9Switch:
 old1:
     {
         const uint32_t shell19 = sdata->shell;
-        const uint32_t a0Value19 = element<&ShellInfo::switches>(shell19 + 0x50).item[1];
+        const uint32_t switchNode10 = element<&ShellInfo::switches>(shell19 + 0x50).item[1];
         call.leave(v0, shell19);
-        if (call.callGuest(8, kHierSetSwitch, kOld1Switch, {argIn(a0, a0Value19), argIn(a1, 1)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kOld1Switch, {argIn(a0, switchNode10), argIn(a1, 1)})) return;
     }
 old1Switch:
     call.leave(v0, sdata->shell);
@@ -7734,9 +7734,9 @@ old1Switch:
 old2:
     {
         const uint32_t shell20 = sdata->shell;
-        const uint32_t a0Value20 = element<&ShellInfo::switches>(shell20 + 0xa0).item[1];
+        const uint32_t switchNode12 = element<&ShellInfo::switches>(shell20 + 0xa0).item[1];
         call.leave(v0, shell20);
-        if (call.callGuest(8, kHierSetSwitch, kOld2Switch, {argIn(a0, a0Value20), argIn(a1, 1)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kOld2Switch, {argIn(a0, switchNode12), argIn(a1, 1)})) return;
     }
 old2Switch:
     call.leave(v0, sdata->shell);
@@ -7744,51 +7744,51 @@ old2Switch:
 old22:
     {
         const uint32_t shell21 = sdata->shell;
-        const uint32_t a0Value21 = element<&ShellInfo::switches>(shell21 + 0x6e0).item[1];
+        const uint32_t switchNode13 = element<&ShellInfo::switches>(shell21 + 0x6e0).item[1];
         call.leave(v0, shell21);
-        if (call.callGuest(8, kHierSetSwitch, kOld22Switch1, {argIn(a0, a0Value21), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kOld22Switch1, {argIn(a0, switchNode13), argIn(a1, 0)})) return;
     }
 old22Switch1:
     {
         const uint32_t shell22 = sdata->shell;
-        const uint32_t a0Value22 = element<&ShellInfo::switches>(shell22 + 0x6e0).item[2];
+        const uint32_t switchNode14 = element<&ShellInfo::switches>(shell22 + 0x6e0).item[2];
         call.leave(v0, shell22);
-        if (call.callGuest(8, kHierSetSwitch, kOld22Switch2, {argIn(a0, a0Value22), argIn(a1, 6)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kOld22Switch2, {argIn(a0, switchNode14), argIn(a1, 6)})) return;
     }
 old22Switch2:
     {
         const uint32_t shell23 = sdata->shell;
-        const uint32_t a0Value23 = element<&ShellInfo::switches>(shell23 + 0x6e0).item[3];
+        const uint32_t switchNode15 = element<&ShellInfo::switches>(shell23 + 0x6e0).item[3];
         call.leave(v0, shell23);
-        if (call.callGuest(8, kHierSetSwitch, kOld22Switch3, {argIn(a0, a0Value23), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kOld22Switch3, {argIn(a0, switchNode15), argIn(a1, 0)})) return;
     }
 old22Switch3:
     {
         const uint32_t shell24 = sdata->shell;
-        const uint32_t a0Value24 = element<&ShellInfo::switches>(shell24 + 0x6e0).item[4];
+        const uint32_t switchNode16 = element<&ShellInfo::switches>(shell24 + 0x6e0).item[4];
         call.leave(v0, shell24);
-        if (call.callGuest(8, kHierSetSwitch, kOld22Switch4, {argIn(a0, a0Value24), argIn(a1, 0x10)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kOld22Switch4, {argIn(a0, switchNode16), argIn(a1, 0x10)})) return;
     }
 old22Switch4:
     {
         const uint32_t shell25 = sdata->shell;
-        const uint32_t a0Value25 = element<&ShellInfo::switches>(shell25 + 0x6e0).item[5];
+        const uint32_t switchNode17 = element<&ShellInfo::switches>(shell25 + 0x6e0).item[5];
         call.leave(v0, shell25);
-        if (call.callGuest(8, kHierSetSwitch, kOld22Switch5, {argIn(a0, a0Value25), argIn(a1, 0x10)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kOld22Switch5, {argIn(a0, switchNode17), argIn(a1, 0x10)})) return;
     }
 old22Switch5:
     {
         const uint32_t shell26 = sdata->shell;
-        const uint32_t a0Value26 = element<&ShellInfo::switches>(shell26 + 0x6e0).item[6];
+        const uint32_t switchNode18 = element<&ShellInfo::switches>(shell26 + 0x6e0).item[6];
         call.leave(v0, shell26);
-        if (call.callGuest(8, kHierSetSwitch, kOld22Switch6, {argIn(a0, a0Value26), argIn(a1, 0x10)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kOld22Switch6, {argIn(a0, switchNode18), argIn(a1, 0x10)})) return;
     }
 old22Switch6:
     {
         const uint32_t shell27 = sdata->shell;
-        const uint32_t a0Value27 = element<&ShellInfo::switches>(shell27 + 0x6e0).item[7];
+        const uint32_t switchNode19 = element<&ShellInfo::switches>(shell27 + 0x6e0).item[7];
         call.leave(v0, shell27);
-        if (call.callGuest(8, kHierSetSwitch, kOld22Switch7, {argIn(a0, a0Value27), argIn(a1, 0x10)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kOld22Switch7, {argIn(a0, switchNode19), argIn(a1, 0x10)})) return;
     }
 old22Switch7:
     call.leave(v0, sdata->shell);
@@ -7796,65 +7796,65 @@ old22Switch7:
 old18:
     {
         const uint32_t shell28 = sdata->shell;
-        const uint32_t a0Value28 = element<&ShellInfo::switches>(shell28 + 0x5a0).item[1];
+        const uint32_t switchNode20 = element<&ShellInfo::switches>(shell28 + 0x5a0).item[1];
         call.leave(v0, shell28);
-        if (call.callGuest(8, kHierSetSwitch, kOld18Switch1, {argIn(a0, a0Value28), argIn(a1, 2)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kOld18Switch1, {argIn(a0, switchNode20), argIn(a1, 2)})) return;
     }
 old18Switch1:
     {
         const uint32_t shell29 = sdata->shell;
-        const uint32_t a0Value29 = element<&ShellInfo::switches>(shell29 + 0x5a0).item[2];
+        const uint32_t switchNode21 = element<&ShellInfo::switches>(shell29 + 0x5a0).item[2];
         call.leave(v0, shell29);
-        if (call.callGuest(8, kHierSetSwitch, kOld18Switch2, {argIn(a0, a0Value29), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kOld18Switch2, {argIn(a0, switchNode21), argIn(a1, 0)})) return;
     }
 old18Switch2:
     {
         const uint32_t shell30 = sdata->shell;
-        const uint32_t a0Value30 = element<&ShellInfo::switches>(shell30 + 0x5a0).item[3];
+        const uint32_t switchNode23 = element<&ShellInfo::switches>(shell30 + 0x5a0).item[3];
         call.leave(v0, shell30);
-        if (call.callGuest(8, kHierSetSwitch, kOld18Switch3, {argIn(a0, a0Value30), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kOld18Switch3, {argIn(a0, switchNode23), argIn(a1, 0)})) return;
     }
 old18Switch3:
     {
         const uint32_t shell31 = sdata->shell;
-        const uint32_t a0Value31 = element<&ShellInfo::switches>(shell31 + 0x5a0).item[4];
+        const uint32_t switchNode24 = element<&ShellInfo::switches>(shell31 + 0x5a0).item[4];
         call.leave(v0, shell31);
-        if (call.callGuest(8, kHierSetSwitch, kOld18Switch4, {argIn(a0, a0Value31), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kOld18Switch4, {argIn(a0, switchNode24), argIn(a1, 0)})) return;
     }
 old18Switch4:
     {
         const uint32_t shell32 = sdata->shell;
-        const uint32_t a0Value32 = element<&ShellInfo::switches>(shell32 + 0x5a0).item[5];
+        const uint32_t switchNode25 = element<&ShellInfo::switches>(shell32 + 0x5a0).item[5];
         call.leave(v0, shell32);
-        if (call.callGuest(8, kHierSetSwitch, kOld18Switch5, {argIn(a0, a0Value32), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kOld18Switch5, {argIn(a0, switchNode25), argIn(a1, 0)})) return;
     }
 old18Switch5:
     {
         const uint32_t shell33 = sdata->shell;
-        const uint32_t a0Value33 = element<&ShellInfo::switches>(shell33 + 0x5a0).item[6];
+        const uint32_t switchNode26 = element<&ShellInfo::switches>(shell33 + 0x5a0).item[6];
         call.leave(v0, shell33);
-        if (call.callGuest(8, kHierSetSwitch, kOld18Switch6, {argIn(a0, a0Value33), argIn(a1, 2)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kOld18Switch6, {argIn(a0, switchNode26), argIn(a1, 2)})) return;
     }
 old18Switch6:
     {
         const uint32_t shell34 = sdata->shell;
-        const uint32_t a0Value34 = element<&ShellInfo::switches>(shell34 + 0x5a0).item[7];
+        const uint32_t switchNode27 = element<&ShellInfo::switches>(shell34 + 0x5a0).item[7];
         call.leave(v0, shell34);
-        if (call.callGuest(8, kHierSetSwitch, kOld18Switch7, {argIn(a0, a0Value34), argIn(a1, 2)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kOld18Switch7, {argIn(a0, switchNode27), argIn(a1, 2)})) return;
     }
 old18Switch7:
     {
         const uint32_t shell35 = sdata->shell;
-        const uint32_t a0Value35 = element<&ShellInfo::switches>(shell35 + 0x5a0).item[8];
+        const uint32_t switchNode28 = element<&ShellInfo::switches>(shell35 + 0x5a0).item[8];
         call.leave(v0, shell35);
-        if (call.callGuest(8, kHierSetSwitch, kOld18Switch8, {argIn(a0, a0Value35), argIn(a1, 2)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kOld18Switch8, {argIn(a0, switchNode28), argIn(a1, 2)})) return;
     }
 old18Switch8:
     {
         const uint32_t shell36 = sdata->shell;
-        const uint32_t a0Value36 = element<&ShellInfo::switches>(shell36 + 0x5a0).item[9];
+        const uint32_t switchNode29 = element<&ShellInfo::switches>(shell36 + 0x5a0).item[9];
         call.leave(v0, shell36);
-        if (call.callGuest(8, kHierSetSwitch, kOld18Switch9, {argIn(a0, a0Value36), argIn(a1, 2)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kOld18Switch9, {argIn(a0, switchNode29), argIn(a1, 2)})) return;
     }
 old18Switch9:
     call.leave(v0, sdata->shell);
@@ -7862,23 +7862,23 @@ old18Switch9:
 old7:
     {
         const uint32_t shell37 = sdata->shell;
-        const uint32_t a0Value37 = element<&ShellInfo::switches>(shell37 + 0x230).item[1];
+        const uint32_t switchNode30 = element<&ShellInfo::switches>(shell37 + 0x230).item[1];
         call.leave(v0, shell37);
-        if (call.callGuest(8, kHierSetSwitch, kOld7Switch1, {argIn(a0, a0Value37), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kOld7Switch1, {argIn(a0, switchNode30), argIn(a1, 0)})) return;
     }
 old7Switch1:
     {
         const uint32_t shell38 = sdata->shell;
-        const uint32_t a0Value38 = element<&ShellInfo::switches>(shell38 + 0x230).item[6];
+        const uint32_t switchNode31 = element<&ShellInfo::switches>(shell38 + 0x230).item[6];
         call.leave(v0, shell38);
-        if (call.callGuest(8, kHierSetSwitch, kOld7Switch2, {argIn(a0, a0Value38), argIn(a1, 0xb)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kOld7Switch2, {argIn(a0, switchNode31), argIn(a1, 0xb)})) return;
     }
 old7Switch2:
     {
         const uint32_t shell39 = sdata->shell;
-        const uint32_t a0Value39 = element<&ShellInfo::switches>(shell39 + 0x230).item[3];
+        const uint32_t switchNode32 = element<&ShellInfo::switches>(shell39 + 0x230).item[3];
         call.leave(v0, shell39);
-        if (call.callGuest(8, kHierSetSwitch, kOld7Switch3, {argIn(a0, a0Value39), argIn(a1, 0x12)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kOld7Switch3, {argIn(a0, switchNode32), argIn(a1, 0x12)})) return;
     }
 old7Switch3:
     {
@@ -7892,23 +7892,23 @@ old7Switch3:
 old3:
     {
         const uint32_t shell41 = sdata->shell;
-        const uint32_t a0Value41 = element<&ShellInfo::switches>(shell41 + 0xf0).item[1];
+        const uint32_t switchNode34 = element<&ShellInfo::switches>(shell41 + 0xf0).item[1];
         call.leave(v0, shell41);
-        if (call.callGuest(8, kHierSetSwitch, kOld3Switch1, {argIn(a0, a0Value41), argIn(a1, 4)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kOld3Switch1, {argIn(a0, switchNode34), argIn(a1, 4)})) return;
     }
 old3Switch1:
     {
         const uint32_t shell42 = sdata->shell;
-        const uint32_t a0Value42 = element<&ShellInfo::switches>(shell42 + 0xf0).item[6];
+        const uint32_t switchNode35 = element<&ShellInfo::switches>(shell42 + 0xf0).item[6];
         call.leave(v0, shell42);
-        if (call.callGuest(8, kHierSetSwitch, kOld3Switch2, {argIn(a0, a0Value42), argIn(a1, 0x10)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kOld3Switch2, {argIn(a0, switchNode35), argIn(a1, 0x10)})) return;
     }
 old3Switch2:
     {
         const uint32_t shell43 = sdata->shell;
-        const uint32_t a0Value43 = element<&ShellInfo::switches>(shell43 + 0xf0).item[3];
+        const uint32_t switchNode36 = element<&ShellInfo::switches>(shell43 + 0xf0).item[3];
         call.leave(v0, shell43);
-        if (call.callGuest(8, kHierSetSwitch, kOld3Switch3, {argIn(a0, a0Value43), argIn(a1, 0x12)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kOld3Switch3, {argIn(a0, switchNode36), argIn(a1, 0x12)})) return;
     }
 old3Switch3:
     {
@@ -7923,37 +7923,37 @@ oldMenu:
 oldMenuSwitch1:
     {
         const uint32_t shell45 = sdata->shell;
-        const uint32_t a0Value45 = element<&ShellInfo::switches>(shell45 + 0xf0).item[7];
+        const uint32_t switchNode37 = element<&ShellInfo::switches>(shell45 + 0xf0).item[7];
         call.leave(v0, shell45);
-        if (call.callGuest(8, kHierSetSwitch, kOldMenuSwitch2, {argIn(a0, a0Value45), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kOldMenuSwitch2, {argIn(a0, switchNode37), argIn(a1, 0)})) return;
     }
 oldMenuSwitch2:
     {
         const uint32_t shell46 = sdata->shell;
-        const uint32_t a0Value46 = element<&ShellInfo::switches>(shell46 + 0x140).item[1];
+        const uint32_t switchNode38 = element<&ShellInfo::switches>(shell46 + 0x140).item[1];
         call.leave(v0, shell46);
-        if (call.callGuest(8, kHierSetSwitch, kOldMenuSwitch3, {argIn(a0, a0Value46), argIn(a1, 0xb)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kOldMenuSwitch3, {argIn(a0, switchNode38), argIn(a1, 0xb)})) return;
     }
 oldMenuSwitch3:
     {
         const uint32_t shell47 = sdata->shell;
-        const uint32_t a0Value47 = element<&ShellInfo::switches>(shell47 + 0x140).item[2];
+        const uint32_t switchNode39 = element<&ShellInfo::switches>(shell47 + 0x140).item[2];
         call.leave(v0, shell47);
-        if (call.callGuest(8, kHierSetSwitch, kOldMenuSwitch4, {argIn(a0, a0Value47), argIn(a1, 0xb)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kOldMenuSwitch4, {argIn(a0, switchNode39), argIn(a1, 0xb)})) return;
     }
 oldMenuSwitch4:
     {
         const uint32_t shell48 = sdata->shell;
-        const uint32_t a0Value48 = element<&ShellInfo::switches>(shell48 + 0x140).item[3];
+        const uint32_t switchNode40 = element<&ShellInfo::switches>(shell48 + 0x140).item[3];
         call.leave(v0, shell48);
-        if (call.callGuest(8, kHierSetSwitch, kOldMenuSwitch5, {argIn(a0, a0Value48), argIn(a1, 0xb)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kOldMenuSwitch5, {argIn(a0, switchNode40), argIn(a1, 0xb)})) return;
     }
 oldMenuSwitch5:
     {
         const uint32_t shell49 = sdata->shell;
-        const uint32_t a0Value49 = element<&ShellInfo::switches>(shell49 + 0x140).item[4];
+        const uint32_t switchNode41 = element<&ShellInfo::switches>(shell49 + 0x140).item[4];
         call.leave(v0, shell49);
-        if (call.callGuest(8, kHierSetSwitch, kOldMenuSwitch6, {argIn(a0, a0Value49), argIn(a1, 0xb)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kOldMenuSwitch6, {argIn(a0, switchNode41), argIn(a1, 0xb)})) return;
     }
 oldMenuSwitch6:
     call.leave(v0, sdata->shell);
@@ -7961,23 +7961,23 @@ oldMenuSwitch6:
 old5:
     {
         const uint32_t shell50 = sdata->shell;
-        const uint32_t a0Value50 = element<&ShellInfo::switches>(shell50 + 0x190).item[1];
+        const uint32_t switchNode43 = element<&ShellInfo::switches>(shell50 + 0x190).item[1];
         call.leave(v0, shell50);
-        if (call.callGuest(8, kHierSetSwitch, kOld5Switch1, {argIn(a0, a0Value50), argIn(a1, 2)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kOld5Switch1, {argIn(a0, switchNode43), argIn(a1, 2)})) return;
     }
 old5Switch1:
     {
         const uint32_t shell51 = sdata->shell;
-        const uint32_t a0Value51 = element<&ShellInfo::switches>(shell51 + 0x190).item[2];
+        const uint32_t switchNode44 = element<&ShellInfo::switches>(shell51 + 0x190).item[2];
         call.leave(v0, shell51);
-        if (call.callGuest(8, kHierSetSwitch, kOld5Switch2, {argIn(a0, a0Value51), argIn(a1, 0x15)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kOld5Switch2, {argIn(a0, switchNode44), argIn(a1, 0x15)})) return;
     }
 old5Switch2:
     {
         const uint32_t shell52 = sdata->shell;
-        const uint32_t a0Value52 = element<&ShellInfo::switches>(shell52 + 0x190).item[3];
+        const uint32_t switchNode45 = element<&ShellInfo::switches>(shell52 + 0x190).item[3];
         call.leave(v0, shell52);
-        if (call.callGuest(8, kHierSetSwitch, kOldScreenCleared, {argIn(a0, a0Value52), argIn(a1, 7)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kOldScreenCleared, {argIn(a0, switchNode45), argIn(a1, 7)})) return;
     }
 oldScreenCleared:
     call.leave(v0, sdata->shell);
@@ -7986,37 +7986,37 @@ barSwitches:
 barSwitch1:
     {
         const uint32_t shell53 = sdata->shell;
-        const uint32_t a0Value53 = element<&ShellInfo::switches>(shell53 + 0x1e0).item[2];
+        const uint32_t switchNode46 = element<&ShellInfo::switches>(shell53 + 0x1e0).item[2];
         call.leave(v0, shell53);
-        if (call.callGuest(8, kHierSetSwitch, kBarSwitch2, {argIn(a0, a0Value53), argIn(a1, 2)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kBarSwitch2, {argIn(a0, switchNode46), argIn(a1, 2)})) return;
     }
 barSwitch2:
     {
         const uint32_t shell54 = sdata->shell;
-        const uint32_t a0Value54 = element<&ShellInfo::switches>(shell54 + 0x1e0).item[3];
+        const uint32_t switchNode47 = element<&ShellInfo::switches>(shell54 + 0x1e0).item[3];
         call.leave(v0, shell54);
-        if (call.callGuest(8, kHierSetSwitch, kBarSwitch3, {argIn(a0, a0Value54), argIn(a1, 2)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kBarSwitch3, {argIn(a0, switchNode47), argIn(a1, 2)})) return;
     }
 barSwitch3:
     {
         const uint32_t shell55 = sdata->shell;
-        const uint32_t a0Value55 = element<&ShellInfo::switches>(shell55 + 0x1e0).item[4];
+        const uint32_t switchNode48 = element<&ShellInfo::switches>(shell55 + 0x1e0).item[4];
         call.leave(v0, shell55);
-        if (call.callGuest(8, kHierSetSwitch, kBarSwitch4, {argIn(a0, a0Value55), argIn(a1, 2)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kBarSwitch4, {argIn(a0, switchNode48), argIn(a1, 2)})) return;
     }
 barSwitch4:
     {
         const uint32_t shell56 = sdata->shell;
-        const uint32_t a0Value56 = element<&ShellInfo::switches>(shell56 + 0x1e0).item[5];
+        const uint32_t switchNode49 = element<&ShellInfo::switches>(shell56 + 0x1e0).item[5];
         call.leave(v0, shell56);
-        if (call.callGuest(8, kHierSetSwitch, kBarSwitch5, {argIn(a0, a0Value56), argIn(a1, 2)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kBarSwitch5, {argIn(a0, switchNode49), argIn(a1, 2)})) return;
     }
 barSwitch5:
     {
         const uint32_t shell57 = sdata->shell;
-        const uint32_t a0Value57 = element<&ShellInfo::switches>(shell57 + 0x1e0).item[6];
+        const uint32_t switchNode50 = element<&ShellInfo::switches>(shell57 + 0x1e0).item[6];
         call.leave(v0, shell57);
-        if (call.callGuest(8, kHierSetSwitch, kBarSwitch6, {argIn(a0, a0Value57), argIn(a1, 2)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kBarSwitch6, {argIn(a0, switchNode50), argIn(a1, 2)})) return;
     }
 barSwitch6:
     {
@@ -8134,30 +8134,30 @@ slideSwitches:
 slideSwitch1:
     {
         const uint32_t shell59 = sdata->shell;
-        const uint32_t a0Value61 = element<&ShellInfo::switches>(shell59 + 0x1e0).item[2];
+        const uint32_t switchNode52 = element<&ShellInfo::switches>(shell59 + 0x1e0).item[2];
         call.leave(v0, shell59);
-        if (call.callGuest(8, kHierSetSwitch, kSlideSwitch2, {argIn(a0, a0Value61), argIn(a1, 2)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kSlideSwitch2, {argIn(a0, switchNode52), argIn(a1, 2)})) return;
     }
 slideSwitch2:
     {
         const uint32_t shell60 = sdata->shell;
-        const uint32_t a0Value62 = element<&ShellInfo::switches>(shell60 + 0x1e0).item[3];
+        const uint32_t switchNode53 = element<&ShellInfo::switches>(shell60 + 0x1e0).item[3];
         call.leave(v0, shell60);
-        if (call.callGuest(8, kHierSetSwitch, kSlideSwitch3, {argIn(a0, a0Value62), argIn(a1, 2)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kSlideSwitch3, {argIn(a0, switchNode53), argIn(a1, 2)})) return;
     }
 slideSwitch3:
     {
         const uint32_t shell61 = sdata->shell;
-        const uint32_t a0Value63 = element<&ShellInfo::switches>(shell61 + 0x1e0).item[4];
+        const uint32_t switchNode54 = element<&ShellInfo::switches>(shell61 + 0x1e0).item[4];
         call.leave(v0, shell61);
-        if (call.callGuest(8, kHierSetSwitch, kSlideSwitch4, {argIn(a0, a0Value63), argIn(a1, 2)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kSlideSwitch4, {argIn(a0, switchNode54), argIn(a1, 2)})) return;
     }
 slideSwitch4:
     {
         const uint32_t shell62 = sdata->shell;
-        const uint32_t a0Value64 = element<&ShellInfo::switches>(shell62 + 0x1e0).item[5];
+        const uint32_t switchNode55 = element<&ShellInfo::switches>(shell62 + 0x1e0).item[5];
         call.leave(v0, shell62);
-        if (call.callGuest(8, kHierSetSwitch, kSlideSwitch5, {argIn(a0, a0Value64), argIn(a1, 2)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kSlideSwitch5, {argIn(a0, switchNode55), argIn(a1, 2)})) return;
     }
 slideSwitch5:
     {
@@ -8472,9 +8472,9 @@ moveSounded:
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, screen6, call.reg(s0)));
     {
         const uint32_t v0Value6 = shell14 + call.reg(v1);
-        const uint32_t a0Value5 = element<&ShellInfo::switches>(v0Value6).item[2];
+        const uint32_t switchNode11 = element<&ShellInfo::switches>(v0Value6).item[2];
         call.leave(v0, v0Value6);
-        if (call.callGuest(8, kHierSetSwitch, kSwitchCleared1, {argIn(a0, a0Value5)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kSwitchCleared1, {argIn(a0, switchNode11)})) return;
     }
 switchCleared1:
     screen7 = sdata->screen;
@@ -8485,9 +8485,9 @@ switchCleared1:
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, screen7, call.reg(s0)));
     {
         const uint32_t v0Value7 = shell15 + call.reg(v1);
-        const uint32_t a0Value6 = element<&ShellInfo::switches>(v0Value7).item[3];
+        const uint32_t switchNode12 = element<&ShellInfo::switches>(v0Value7).item[3];
         call.leave(v0, v0Value7);
-        if (call.callGuest(8, kHierSetSwitch, kSwitchCleared2, {argIn(a0, a0Value6)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kSwitchCleared2, {argIn(a0, switchNode12)})) return;
     }
 switchCleared2:
     screen8 = sdata->screen;
@@ -8498,9 +8498,9 @@ switchCleared2:
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, screen8, call.reg(s0)));
     {
         const uint32_t v0Value8 = shell16 + call.reg(v1);
-        const uint32_t a0Value7 = element<&ShellInfo::switches>(v0Value8).item[4];
+        const uint32_t switchNode13 = element<&ShellInfo::switches>(v0Value8).item[4];
         call.leave(v0, v0Value8);
-        if (call.callGuest(8, kHierSetSwitch, kSwitchCleared3, {argIn(a0, a0Value7)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kSwitchCleared3, {argIn(a0, switchNode13)})) return;
     }
 switchCleared3:
     screen9 = sdata->screen;
@@ -8511,9 +8511,9 @@ switchCleared3:
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, screen9, call.reg(s0)));
     {
         const uint32_t v0Value9 = shell17 + call.reg(v1);
-        const uint32_t a0Value8 = element<&ShellInfo::switches>(v0Value9).item[5];
+        const uint32_t switchNode14 = element<&ShellInfo::switches>(v0Value9).item[5];
         call.leave(v0, v0Value9);
-        if (call.callGuest(8, kHierSetSwitch, kSwitchCleared4, {argIn(a0, a0Value8)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kSwitchCleared4, {argIn(a0, switchNode14)})) return;
     }
 switchCleared4:
     screen10 = sdata->screen;
@@ -8524,9 +8524,9 @@ switchCleared4:
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, screen10, call.reg(s0)));
     {
         const uint32_t v0Value10 = shell18 + call.reg(v1);
-        const uint32_t a0Value9 = element<&ShellInfo::switches>(v0Value10).item[9];
+        const uint32_t switchNode15 = element<&ShellInfo::switches>(v0Value10).item[9];
         call.leave(v0, v0Value10);
-        if (call.callGuest(8, kHierSetSwitch, kSwitchCleared5, {argIn(a0, a0Value9)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kSwitchCleared5, {argIn(a0, switchNode15)})) return;
     }
 switchCleared5:
     {
@@ -8679,23 +8679,23 @@ notMove:
             const uint32_t menuChoice7 = element<&ShellInfo::menuChoice>(call.reg(v0));
             const uint32_t v0Value25 = menuChoice7 << 2;
             const uint32_t v0Value26 = call.reg(a3) + v0Value25;
-            const uint32_t a0Value12 = element<&ShellInfo::switches>(v0Value26 + 0x48).item[2];
+            const uint32_t switchNode = element<&ShellInfo::switches>(v0Value26 + 0x48).item[2];
             call.leave(v0, v0Value26);
-            if (call.callGuest(8, kHierSetSwitch, kChoice2Switch, {argIn(a0, a0Value12), argIn(a1, 1)})) return;
+            if (call.callGuest(8, kHierSetSwitch, kChoice2Switch, {argIn(a0, switchNode), argIn(a1, 1)})) return;
         }
     choice2Switch:
         {
             const uint32_t shell3 = sdata->shell;
-            const uint32_t a0Value13 = element<&ShellInfo::switches>(shell3 + 0x50).item[3];
+            const uint32_t switchNode2 = element<&ShellInfo::switches>(shell3 + 0x50).item[3];
             call.leave(v0, shell3);
-            if (call.callGuest(8, kHierSetSwitch, kChoice2Cleared1, {argIn(a0, a0Value13), argIn(a1, 0)})) return;
+            if (call.callGuest(8, kHierSetSwitch, kChoice2Cleared1, {argIn(a0, switchNode2), argIn(a1, 0)})) return;
         }
     choice2Cleared1:
         {
             const uint32_t shell4 = sdata->shell;
-            const uint32_t a0Value14 = element<&ShellInfo::switches>(shell4 + 0x50).item[4];
+            const uint32_t switchNode3 = element<&ShellInfo::switches>(shell4 + 0x50).item[4];
             call.leave(v0, shell4);
-            if (call.callGuest(8, kHierSetSwitch, kChoice2Cleared2, {argIn(a0, a0Value14), argIn(a1, 0)})) return;
+            if (call.callGuest(8, kHierSetSwitch, kChoice2Cleared2, {argIn(a0, switchNode3), argIn(a1, 0)})) return;
         }
     choice2Cleared2:
         {
@@ -8741,24 +8741,24 @@ choice3Pad1Checked:
             const uint32_t menuChoice8 = element<&ShellInfo::menuChoice>(a0Value18 + 0x1be4);
             const uint32_t v0Value27 = menuChoice8 << 2;
             const uint32_t a2Value2 = shell6 + v0Value27;
-            const uint32_t a0Value19 = element<&ShellInfo::switches>(a2Value2 + 0x94).item[3];
+            const uint32_t switchNode4 = element<&ShellInfo::switches>(a2Value2 + 0x94).item[3];
             call.leave(v0, v0Value27);
             call.leave(v1, v1Value10);
-            if (call.callGuest(8, kHierSetSwitch, kChoice3Switch, {argIn(a0, a0Value19), argIn(a1, 1), argIn(a2, a2Value2), argIn(a3, 4)})) return;
+            if (call.callGuest(8, kHierSetSwitch, kChoice3Switch, {argIn(a0, switchNode4), argIn(a1, 1), argIn(a2, a2Value2), argIn(a3, 4)})) return;
         }
     choice3Switch:
         {
             const uint32_t shell7 = sdata->shell;
-            const uint32_t a0Value20 = element<&ShellInfo::switches>(shell7 + 0xa0).item[3];
+            const uint32_t switchNode5 = element<&ShellInfo::switches>(shell7 + 0xa0).item[3];
             call.leave(v0, shell7);
-            if (call.callGuest(8, kHierSetSwitch, kChoice3Cleared1, {argIn(a0, a0Value20), argIn(a1, 0)})) return;
+            if (call.callGuest(8, kHierSetSwitch, kChoice3Cleared1, {argIn(a0, switchNode5), argIn(a1, 0)})) return;
         }
     choice3Cleared1:
         {
             const uint32_t shell8 = sdata->shell;
-            const uint32_t a0Value21 = element<&ShellInfo::switches>(shell8 + 0xa0).item[4];
+            const uint32_t switchNode6 = element<&ShellInfo::switches>(shell8 + 0xa0).item[4];
             call.leave(v0, shell8);
-            if (call.callGuest(8, kHierSetSwitch, kChoice3Cleared2, {argIn(a0, a0Value21), argIn(a1, 0)})) return;
+            if (call.callGuest(8, kHierSetSwitch, kChoice3Cleared2, {argIn(a0, switchNode6), argIn(a1, 0)})) return;
         }
     choice3Cleared2:
         {
@@ -8796,14 +8796,14 @@ notChoice3:
         const uint32_t currentPoster = sdata->currentPoster;
         sdata->nextMovie = 0x74u;
         const uint32_t v0Value28 = currentPoster << 2;
-        const uint32_t a0Value26 = element<&ShellInfo::switches>(call.reg(a3) + 0x960).item[1];
+        const uint32_t switchNode7 = element<&ShellInfo::switches>(call.reg(a3) + 0x960).item[1];
         const uint32_t v0Value29 = call.reg(a2) + v0Value28;
         sdata->nextScreen = 0xbu;
         const uint32_t storyMovie1State = element<&ShellInfo::storyMovie1State>(v0Value29 + 0x2220);
         sdata->transitioning = call.reg(s2);
         call.leave(v0, v0Value29);
         call.leave(v1, 0xb);
-        if (call.callGuest(8, kHierSetSwitch, kPosterSwitch1, {argIn(a0, a0Value26), argIn(a1, storyMovie1State)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kPosterSwitch1, {argIn(a0, switchNode7), argIn(a1, storyMovie1State)})) return;
     }
 posterSwitch1:
     {
@@ -8811,13 +8811,13 @@ posterSwitch1:
         const uint32_t currentPoster2 = sdata->currentPoster;
         const uint32_t v1Value11 = shell10 + call.reg(s0);
         // type: v1Value11 ShellInfo 0x18000
-        const uint32_t a0Value27 = element<&ShellInfo::switches>(shell10 + 0x960).item[2];
+        const uint32_t switchNode8 = element<&ShellInfo::switches>(shell10 + 0x960).item[2];
         const uint32_t v0Value30 = currentPoster2 << 2;
         const uint32_t v1Value12 = v1Value11 + v0Value30;
         const uint32_t storyMovie2State = element<&ShellInfo::storyMovie2State>(v1Value12 + 0x2258);
         call.leave(v0, v0Value30);
         call.leave(v1, v1Value12);
-        if (call.callGuest(8, kHierSetSwitch, kPosterSwitch2, {argIn(a0, a0Value27), argIn(a1, storyMovie2State)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kPosterSwitch2, {argIn(a0, switchNode8), argIn(a1, storyMovie2State)})) return;
     }
 posterSwitch2:
     {
@@ -8825,13 +8825,13 @@ posterSwitch2:
         const uint32_t currentPoster3 = sdata->currentPoster;
         const uint32_t v1Value13 = shell11 + call.reg(s0);
         // type: v1Value13 ShellInfo 0x18000
-        const uint32_t a0Value28 = element<&ShellInfo::switches>(shell11 + 0x960).item[3];
+        const uint32_t switchNode9 = element<&ShellInfo::switches>(shell11 + 0x960).item[3];
         const uint32_t v0Value31 = currentPoster3 << 2;
         const uint32_t v1Value14 = v1Value13 + v0Value31;
         const uint32_t storyMovie3State = element<&ShellInfo::storyMovie3State>(v1Value14 + 0x2290);
         call.leave(v0, v0Value31);
         call.leave(v1, v1Value14);
-        if (call.callGuest(8, kHierSetSwitch, kPosterSwitch3, {argIn(a0, a0Value28), argIn(a1, storyMovie3State)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kPosterSwitch3, {argIn(a0, switchNode9), argIn(a1, storyMovie3State)})) return;
     }
 posterSwitch3:
     {
@@ -8860,9 +8860,9 @@ checkPoster9:
     {
         {
             const uint32_t shell12 = sdata->shell;
-            const uint32_t a0Value29 = element<&ShellInfo::switches>(shell12 + 0x960).item[2];
+            const uint32_t switchNode10 = element<&ShellInfo::switches>(shell12 + 0x960).item[2];
             call.leave(v0, shell12);
-            if (call.callGuest(8, kHierSetSwitch, kPoster9Set, {argIn(a0, a0Value29)})) return;
+            if (call.callGuest(8, kHierSetSwitch, kPoster9Set, {argIn(a0, switchNode10)})) return;
         }
     }
 poster9Set:
@@ -9120,12 +9120,12 @@ carSelNumGot:
         const uint32_t shell3 = sdata->shell;
         const uint32_t levelLoadCounter5 = levelLoadCounter + 1;
         const uint32_t characterNum = sdata->characterNum;
-        const uint32_t a0Value3 = element<&ShellInfo::switches>(shell3 + 0x1c20).item[4];
+        const uint32_t switchNode = element<&ShellInfo::switches>(shell3 + 0x1c20).item[4];
         sdata->characterMovieNum = characterMovieNum;
         sdata->levelLoadCounter = levelLoadCounter5;
         call.leave(v0, characterMovieNum);
         call.leave(v1, levelLoadCounter);
-        if (call.callGuest(8, kHierSetSwitch, kCharacterShown, {argIn(a0, a0Value3), argIn(a1, characterNum), argIn(a2, shell3), argIn(a3, levelLoadCounter5)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kCharacterShown, {argIn(a0, switchNode), argIn(a1, characterNum), argIn(a2, shell3), argIn(a3, levelLoadCounter5)})) return;
     }
 characterShown:
     sdata->uiCheckPads = 0;
@@ -9728,9 +9728,9 @@ upArrowShown:
     {
         const uint32_t shell = sdata->shell;
         const uint32_t whichDeathMatchmodeFocus = sdata->whichDeathMatchmodeFocus;
-        const uint32_t a0Value = element<&ShellInfo::switches>(shell + 0x6e0).item[2];
+        const uint32_t switchNode = element<&ShellInfo::switches>(shell + 0x6e0).item[2];
         call.leave(v0, shell);
-        if (call.callGuest(8, kHierSetSwitch, kFocusShown, {argIn(a0, a0Value), argIn(a1, whichDeathMatchmodeFocus)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kFocusShown, {argIn(a0, switchNode), argIn(a1, whichDeathMatchmodeFocus)})) return;
     }
 focusShown:
     whichDeathMatchmodeFocus9 = sdata->whichDeathMatchmodeFocus;
@@ -9742,9 +9742,9 @@ focusShown:
     }
     {
         const uint32_t twoP_BestOf_Number = sdata->twoP_BestOf_Number;
-        const uint32_t a0Value2 = element<&ShellInfo::switches>(call.reg(v0) + 0x6e0).item[3];
-        const uint32_t a1Value = twoP_BestOf_Number + 8;
-        if (call.callGuest(8, kHierSetSwitch, kBestOfFocusedShown, {argIn(a0, a0Value2), argIn(a1, a1Value)})) return;
+        const uint32_t switchNode2 = element<&ShellInfo::switches>(call.reg(v0) + 0x6e0).item[3];
+        const uint32_t child = twoP_BestOf_Number + 8;
+        if (call.callGuest(8, kHierSetSwitch, kBestOfFocusedShown, {argIn(a0, switchNode2), argIn(a1, child)})) return;
     }
 bestOfFocusedShown:
     call.leave(v1, sdata->whichDeathMatchmodeFocus);
@@ -9762,9 +9762,9 @@ kills3P:
     }
     {
         const uint32_t killsToCompleteNum_3P = sdata->killsToCompleteNum_3P;
-        const uint32_t a0Value3 = element<&ShellInfo::switches>(call.reg(v0) + 0x6e0).item[4];
-        const uint32_t a1Value2 = killsToCompleteNum_3P + 8;
-        if (call.callGuest(8, kHierSetSwitch, kKills3PFocusedShown, {argIn(a0, a0Value3), argIn(a1, a1Value2)})) return;
+        const uint32_t switchNode3 = element<&ShellInfo::switches>(call.reg(v0) + 0x6e0).item[4];
+        const uint32_t child2 = killsToCompleteNum_3P + 8;
+        if (call.callGuest(8, kHierSetSwitch, kKills3PFocusedShown, {argIn(a0, switchNode3), argIn(a1, child2)})) return;
     }
 kills3PFocusedShown:
     call.leave(v1, sdata->whichDeathMatchmodeFocus);
@@ -9782,9 +9782,9 @@ lives3P:
     }
     {
         const uint32_t livesPerTeamNum_3P = sdata->livesPerTeamNum_3P;
-        const uint32_t a0Value4 = element<&ShellInfo::switches>(call.reg(v0) + 0x6e0).item[5];
-        const uint32_t a1Value3 = livesPerTeamNum_3P + 8;
-        if (call.callGuest(8, kHierSetSwitch, kLives3PFocusedShown, {argIn(a0, a0Value4), argIn(a1, a1Value3)})) return;
+        const uint32_t switchNode4 = element<&ShellInfo::switches>(call.reg(v0) + 0x6e0).item[5];
+        const uint32_t child3 = livesPerTeamNum_3P + 8;
+        if (call.callGuest(8, kHierSetSwitch, kLives3PFocusedShown, {argIn(a0, switchNode4), argIn(a1, child3)})) return;
     }
 lives3PFocusedShown:
     call.leave(v1, sdata->whichDeathMatchmodeFocus);
@@ -9802,9 +9802,9 @@ kills4P:
     }
     {
         const uint32_t killsToCompleteNum_4P = sdata->killsToCompleteNum_4P;
-        const uint32_t a0Value5 = element<&ShellInfo::switches>(call.reg(v0) + 0x6e0).item[6];
-        const uint32_t a1Value4 = killsToCompleteNum_4P + 8;
-        if (call.callGuest(8, kHierSetSwitch, kKills4PFocusedShown, {argIn(a0, a0Value5), argIn(a1, a1Value4)})) return;
+        const uint32_t switchNode5 = element<&ShellInfo::switches>(call.reg(v0) + 0x6e0).item[6];
+        const uint32_t child4 = killsToCompleteNum_4P + 8;
+        if (call.callGuest(8, kHierSetSwitch, kKills4PFocusedShown, {argIn(a0, switchNode5), argIn(a1, child4)})) return;
     }
 kills4PFocusedShown:
     call.leave(v1, sdata->whichDeathMatchmodeFocus);
@@ -9822,9 +9822,9 @@ lives4P:
     }
     {
         const uint32_t livesPerTeamNum_4P = sdata->livesPerTeamNum_4P;
-        const uint32_t a0Value6 = element<&ShellInfo::switches>(call.reg(v0) + 0x6e0).item[7];
-        const uint32_t a1Value5 = livesPerTeamNum_4P + 8;
-        if (call.callGuest(8, kHierSetSwitch, kLives4PFocusedShown, {argIn(a0, a0Value6), argIn(a1, a1Value5)})) return;
+        const uint32_t switchNode6 = element<&ShellInfo::switches>(call.reg(v0) + 0x6e0).item[7];
+        const uint32_t child5 = livesPerTeamNum_4P + 8;
+        if (call.callGuest(8, kHierSetSwitch, kLives4PFocusedShown, {argIn(a0, switchNode6), argIn(a1, child5)})) return;
     }
 lives4PFocusedShown:
     call.leave(a1, sdata->up_btn);
@@ -10720,26 +10720,26 @@ showCars:
 car1Shown:
     {
         const uint32_t shell4 = sdata->shell;
-        const uint64_t s3Value = call.reg64(s3);
-        const uint32_t a0Value2 = element<&ShellInfo::switches>(shell4 + 0x5a0).item[3];
+        const uint64_t child3 = call.reg64(s3);
+        const uint32_t switchNode4 = element<&ShellInfo::switches>(shell4 + 0x5a0).item[3];
         call.leave(v0, shell4);
-        if (call.callGuest(8, kHierSetSwitch, kCar2Shown, {argIn(a0, a0Value2), argIn64(a1, s3Value)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kCar2Shown, {argIn(a0, switchNode4), argIn64(a1, child3)})) return;
     }
 car2Shown:
     {
         const uint32_t shell5 = sdata->shell;
-        const uint64_t s1Value = call.reg64(s1);
-        const uint32_t a0Value3 = element<&ShellInfo::switches>(shell5 + 0x5a0).item[4];
+        const uint64_t child2 = call.reg64(s1);
+        const uint32_t switchNode5 = element<&ShellInfo::switches>(shell5 + 0x5a0).item[4];
         call.leave(v0, shell5);
-        if (call.callGuest(8, kHierSetSwitch, kCar3Shown, {argIn(a0, a0Value3), argIn64(a1, s1Value)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kCar3Shown, {argIn(a0, switchNode5), argIn64(a1, child2)})) return;
     }
 car3Shown:
     {
         const uint32_t shell6 = sdata->shell;
-        const uint64_t s0Value2 = call.reg64(s0);
-        const uint32_t a0Value4 = element<&ShellInfo::switches>(shell6 + 0x5a0).item[5];
+        const uint64_t child = call.reg64(s0);
+        const uint32_t switchNode6 = element<&ShellInfo::switches>(shell6 + 0x5a0).item[5];
         call.leave(v0, shell6);
-        if (call.callGuest(8, kHierSetSwitch, kCar4Shown, {argIn(a0, a0Value4), argIn64(a1, s0Value2)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kCar4Shown, {argIn(a0, switchNode6), argIn64(a1, child)})) return;
     }
 car4Shown:
     sdata->uiCheckPads = 0;
@@ -11088,25 +11088,25 @@ team0Shown:
     {
         const uint32_t shell11 = sdata->shell;
         const uint32_t teamName1 = sdata->teamName1;
-        const uint32_t a0Value13 = element<&ShellInfo::switches>(shell11 + 0x5a0).item[7];
+        const uint32_t switchNode = element<&ShellInfo::switches>(shell11 + 0x5a0).item[7];
         call.leave(v0, shell11);
-        if (call.callGuest(8, kHierSetSwitch, kTeam1Shown, {argIn(a0, a0Value13), argIn(a1, teamName1)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kTeam1Shown, {argIn(a0, switchNode), argIn(a1, teamName1)})) return;
     }
 team1Shown:
     {
         const uint32_t shell12 = sdata->shell;
         const uint32_t teamName2 = sdata->teamName2;
-        const uint32_t a0Value14 = element<&ShellInfo::switches>(shell12 + 0x5a0).item[8];
+        const uint32_t switchNode2 = element<&ShellInfo::switches>(shell12 + 0x5a0).item[8];
         call.leave(v0, shell12);
-        if (call.callGuest(8, kHierSetSwitch, kTeam2Shown, {argIn(a0, a0Value14), argIn(a1, teamName2)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kTeam2Shown, {argIn(a0, switchNode2), argIn(a1, teamName2)})) return;
     }
 team2Shown:
     {
         const uint32_t shell13 = sdata->shell;
         const uint32_t teamName3 = sdata->teamName3;
-        const uint32_t a0Value15 = element<&ShellInfo::switches>(shell13 + 0x5a0).item[9];
+        const uint32_t switchNode3 = element<&ShellInfo::switches>(shell13 + 0x5a0).item[9];
         call.leave(v0, shell13);
-        if (call.callGuest(8, kHierSetSwitch, kTeam3Shown, {argIn(a0, a0Value15), argIn(a1, teamName3)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kTeam3Shown, {argIn(a0, switchNode3), argIn(a1, teamName3)})) return;
     }
 team3Shown:
     {
@@ -11400,9 +11400,9 @@ fieldsCounted:
         goto restore;
     {
         const uint32_t shell = sdata->shell;
-        const uint32_t a0Value = element<&ShellInfo::switches>(shell + 0xf0).item[7];
+        const uint32_t switchNode = element<&ShellInfo::switches>(shell + 0xf0).item[7];
         call.leave(v0, shell);
-        if (call.callGuest(8, kHierSetSwitch, kStatsShown, {argIn(a0, a0Value), argIn(a1, 1)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kStatsShown, {argIn(a0, switchNode), argIn(a1, 1)})) return;
     }
 statsShown:
     {
@@ -11476,9 +11476,9 @@ checkCarInfo:
         car0FlagSwitch1F4:
             {
                 const uint32_t shell3 = sdata->shell;
-                const uint32_t a0Value5 = element<&ShellInfo::switches>(shell3 + 0x1e0).item[6];
+                const uint32_t switchNode5 = element<&ShellInfo::switches>(shell3 + 0x1e0).item[6];
                 call.leave(v0, shell3);
-                if (call.callGuest(8, kHierSetSwitch, kCar0FlagSwitch1F8, {argIn(a0, a0Value5), argIn(a1, 2)})) return;
+                if (call.callGuest(8, kHierSetSwitch, kCar0FlagSwitch1F8, {argIn(a0, switchNode5), argIn(a1, 2)})) return;
             }
         car0FlagSwitch1F8:
             call.leave(v0, sdata->shell);
@@ -11489,9 +11489,9 @@ checkCarInfo:
         car0Switch1F4:
             {
                 const uint32_t shell4 = sdata->shell;
-                const uint32_t a0Value6 = element<&ShellInfo::switches>(shell4 + 0x1e0).item[6];
+                const uint32_t switchNode6 = element<&ShellInfo::switches>(shell4 + 0x1e0).item[6];
                 call.leave(v0, shell4);
-                if (call.callGuest(8, kHierSetSwitch, kCar0Switch1F8, {argIn(a0, a0Value6), argIn(a1, 2)})) return;
+                if (call.callGuest(8, kHierSetSwitch, kCar0Switch1F8, {argIn(a0, switchNode6), argIn(a1, 2)})) return;
             }
         car0Switch1F8:
             call.leave(v0, sdata->shell);
@@ -11528,9 +11528,9 @@ checkCarInfo:
 car1FlagSwitch1F4:
     {
         const uint32_t shell5 = sdata->shell;
-        const uint32_t a0Value7 = element<&ShellInfo::switches>(shell5 + 0x1e0).item[6];
+        const uint32_t switchNode7 = element<&ShellInfo::switches>(shell5 + 0x1e0).item[6];
         call.leave(v0, shell5);
-        if (call.callGuest(8, kHierSetSwitch, kCar1FlagSwitch1F8, {argIn(a0, a0Value7), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kCar1FlagSwitch1F8, {argIn(a0, switchNode7), argIn(a1, 0)})) return;
     }
 car1FlagSwitch1F8:
     call.leave(v0, sdata->shell);
@@ -11541,9 +11541,9 @@ car1NotFlagged:
 car1Switch1F4:
     {
         const uint32_t shell6 = sdata->shell;
-        const uint32_t a0Value8 = element<&ShellInfo::switches>(shell6 + 0x1e0).item[6];
+        const uint32_t switchNode8 = element<&ShellInfo::switches>(shell6 + 0x1e0).item[6];
         call.leave(v0, shell6);
-        if (call.callGuest(8, kHierSetSwitch, kCar1Switch1F8, {argIn(a0, a0Value8), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kCar1Switch1F8, {argIn(a0, switchNode8), argIn(a1, 0)})) return;
     }
 car1Switch1F8:
     call.leave(v0, sdata->shell);
@@ -11714,10 +11714,10 @@ bar0Shown:
     {
         const uint32_t shell7 = sdata->shell;
         const uint32_t currentBarCnt4 = element<&GameData::currentBarCnt>(fourBarNodes + 0x4);
-        const uint32_t a0Value10 = element<&ShellInfo::switches>(shell7 + 0x140).item[2];
+        const uint32_t switchNode2 = element<&ShellInfo::switches>(shell7 + 0x140).item[2];
         const uint32_t s2Value = shell7 + 0x2ef0;
         call.leave(v0, shell7);
-        call.leave(a0, a0Value10);
+        call.leave(a0, switchNode2);
         call.leave(a1, currentBarCnt4);
         call.leave(s2, s2Value);
     }
@@ -11726,10 +11726,10 @@ bar1Shown:
     {
         const uint32_t shell8 = sdata->shell;
         const uint32_t currentBarCnt5 = element<&GameData::currentBarCnt>(fourBarNodes + 0x8);
-        const uint32_t a0Value11 = element<&ShellInfo::switches>(shell8 + 0x140).item[3];
+        const uint32_t switchNode3 = element<&ShellInfo::switches>(shell8 + 0x140).item[3];
         const uint32_t s1Value = shell8 + 0x2f20;
         call.leave(v0, shell8);
-        call.leave(a0, a0Value11);
+        call.leave(a0, switchNode3);
         call.leave(a1, currentBarCnt5);
         call.leave(s1, s1Value);
     }
@@ -11738,10 +11738,10 @@ bar2Shown:
     {
         const uint32_t shell9 = sdata->shell;
         const uint32_t currentBarCnt6 = element<&GameData::currentBarCnt>(fourBarNodes + 0xc);
-        const uint32_t a0Value12 = element<&ShellInfo::switches>(shell9 + 0x140).item[4];
+        const uint32_t switchNode4 = element<&ShellInfo::switches>(shell9 + 0x140).item[4];
         const uint32_t s0Value = shell9 + 0x2f50;
         call.leave(v0, shell9);
-        call.leave(a0, a0Value12);
+        call.leave(a0, switchNode4);
         call.leave(a1, currentBarCnt6);
         call.leave(s0, s0Value);
         fourBarNodes = call.reg(s0);
@@ -18710,13 +18710,13 @@ afterPlayMpegMovieWithDB4:
         const uint32_t currentPoster8 = sdata->currentPoster;
         const uint32_t v1Value8 = shell6 + call.reg(s0);
         // type: v1Value8 ShellInfo 0x18000
-        const uint32_t a0Value18 = element<&ShellInfo::switches>(shell6 + 0x960).item[1];
+        const uint32_t switchNode = element<&ShellInfo::switches>(shell6 + 0x960).item[1];
         const uint32_t v0Value13 = currentPoster8 << 2;
         const uint32_t v1Value9 = v1Value8 + v0Value13;
         const uint32_t storyMovie1State = element<&ShellInfo::storyMovie1State>(v1Value9 + 0x2220);
         call.leave(v0, v0Value13);
         call.leave(v1, v1Value9);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch1, {argIn(a0, a0Value18), argIn(a1, storyMovie1State)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch1, {argIn(a0, switchNode), argIn(a1, storyMovie1State)})) return;
     }
 afterHierSetSwitch1:
     {
@@ -18724,13 +18724,13 @@ afterHierSetSwitch1:
         const uint32_t currentPoster9 = sdata->currentPoster;
         const uint32_t v1Value10 = shell7 + call.reg(s0);
         // type: v1Value10 ShellInfo 0x18000
-        const uint32_t a0Value19 = element<&ShellInfo::switches>(shell7 + 0x960).item[2];
+        const uint32_t switchNode2 = element<&ShellInfo::switches>(shell7 + 0x960).item[2];
         const uint32_t v0Value14 = currentPoster9 << 2;
         const uint32_t v1Value11 = v1Value10 + v0Value14;
         const uint32_t storyMovie2State2 = element<&ShellInfo::storyMovie2State>(v1Value11 + 0x2258);
         call.leave(v0, v0Value14);
         call.leave(v1, v1Value11);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch2, {argIn(a0, a0Value19), argIn(a1, storyMovie2State2)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch2, {argIn(a0, switchNode2), argIn(a1, storyMovie2State2)})) return;
     }
 afterHierSetSwitch2:
     {
@@ -18738,13 +18738,13 @@ afterHierSetSwitch2:
         const uint32_t currentPoster10 = sdata->currentPoster;
         const uint32_t s0Value12 = shell8 + call.reg(s0);
         // type: s0Value12 ShellInfo 0x18000
-        const uint32_t a0Value20 = element<&ShellInfo::switches>(shell8 + 0x960).item[3];
+        const uint32_t switchNode3 = element<&ShellInfo::switches>(shell8 + 0x960).item[3];
         const uint32_t v0Value15 = currentPoster10 << 2;
         const uint32_t s0Value13 = s0Value12 + v0Value15;
         const uint32_t storyMovie3State2 = element<&ShellInfo::storyMovie3State>(s0Value13 + 0x2290);
         call.leave(v0, v0Value15);
         call.leave(v1, shell8);
-        call.leave(a0, a0Value20);
+        call.leave(a0, switchNode3);
         call.leave(a1, storyMovie3State2);
         call.leave(s0, s0Value13);
     }
@@ -18806,9 +18806,9 @@ afterHierSetSwitch5:
         goto restoreRa;
     {
         const uint32_t shell9 = sdata->shell;
-        const uint32_t a0Value21 = element<&ShellInfo::switches>(shell9 + 0x960).item[3];
+        const uint32_t switchNode4 = element<&ShellInfo::switches>(shell9 + 0x960).item[3];
         call.leave(v0, shell9);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch6, {argIn(a0, a0Value21), argIn(a1, 2)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch6, {argIn(a0, switchNode4), argIn(a1, 2)})) return;
     }
 afterHierSetSwitch6:
     call.leave64(ra, as<UiMoviesFrame>(call.sp())->savedRa);
@@ -19321,8 +19321,8 @@ TMB_ROUTINE(0x1963b0, "uiCarSel__Fv", calls, none)
     }
     {
         const uint32_t carSelectId = element<&ShellInfo::carSelectId>(call.reg(v0) + 0x22c8);
-        const uint32_t a0Value2 = call.reg(a2) + 0x1a144u;
-        call.leave(a0, a0Value2);
+        const uint32_t shellSound2 = call.reg(a2) + 0x1a144u;
+        call.leave(a0, shellSound2);
         call.leave(a1, carSelectId);
         call.leave(s3, 1);
     }
@@ -19360,9 +19360,9 @@ readShell:
     {
         {
             const uint32_t shell3 = sdata->shell;
-            const uint32_t a0Value4 = element<&ShellInfo::switches>(shell3 + 0xf0).item[1];
+            const uint32_t switchNode9 = element<&ShellInfo::switches>(shell3 + 0xf0).item[1];
             call.leave(v0, shell3);
-            if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch3, {argIn(a0, a0Value4), argIn(a1, 0)})) return;
+            if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch3, {argIn(a0, switchNode9), argIn(a1, 0)})) return;
         }
     afterHierSetSwitch3:
         sdata->uiCheckPads = 0;
@@ -19394,9 +19394,9 @@ readShell2:
     }
     {
         const uint32_t shell4 = sdata->shell;
-        const uint32_t a0Value5 = element<&ShellInfo::switches>(shell4 + 0xf0).item[1];
+        const uint32_t switchNode10 = element<&ShellInfo::switches>(shell4 + 0xf0).item[1];
         call.leave(v0, shell4);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch4, {argIn(a0, a0Value5), argIn(a1, 1)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch4, {argIn(a0, switchNode10), argIn(a1, 1)})) return;
     }
 afterHierSetSwitch4:
     sdata->uiCheckPads = call.reg(s0);
@@ -19427,9 +19427,9 @@ readShell3:
     }
     {
         const uint32_t shell5 = sdata->shell;
-        const uint32_t a0Value6 = element<&ShellInfo::switches>(shell5 + 0xf0).item[1];
+        const uint32_t switchNode11 = element<&ShellInfo::switches>(shell5 + 0xf0).item[1];
         call.leave(v0, shell5);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch5, {argIn(a0, a0Value6), argIn(a1, 2)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch5, {argIn(a0, switchNode11), argIn(a1, 2)})) return;
     }
 afterHierSetSwitch5:
     if (call.callGuest(8, kInputGetPlayerPad, kAfterInputGetPlayerPad3, {argIn(a0, 2)})) return;
@@ -19532,9 +19532,9 @@ afterTimerGetFieldCount5:
         {
             const uint32_t shell6 = sdata->shell;
             const uint32_t currentCar2 = sdata->currentCar;
-            const uint32_t a0Value7 = element<&ShellInfo::switches>(shell6 + 0xf0).item[3];
+            const uint32_t switchNode12 = element<&ShellInfo::switches>(shell6 + 0xf0).item[3];
             call.leave(v0, shell6);
-            if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch7, {argIn(a0, a0Value7), argIn(a1, currentCar2)})) return;
+            if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch7, {argIn(a0, switchNode12), argIn(a1, currentCar2)})) return;
         }
     afterHierSetSwitch7:
         {
@@ -19568,9 +19568,9 @@ afterHierSetSwitch9:
     {
         const uint32_t shell8 = sdata->shell;
         const uint32_t arrowFlashState = sdata->arrowFlashState;
-        const uint32_t a0Value9 = element<&ShellInfo::switches>(shell8 + 0xf0).item[4];
+        const uint32_t switchNode13 = element<&ShellInfo::switches>(shell8 + 0xf0).item[4];
         call.leave(v0, shell8);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch10, {argIn(a0, a0Value9), argIn(a1, arrowFlashState)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch10, {argIn(a0, switchNode13), argIn(a1, arrowFlashState)})) return;
     }
 afterHierSetSwitch10:
     rightArrowFlashEnable = sdata->rightArrowFlashEnable;
@@ -19638,9 +19638,9 @@ arrowsToHierSetSwitch3:
 afterHierSetSwitch12:
     {
         const uint32_t shell10 = sdata->shell;
-        const uint32_t a0Value10 = element<&ShellInfo::switches>(shell10 + 0xf0).item[3];
+        const uint32_t switchNode = element<&ShellInfo::switches>(shell10 + 0xf0).item[3];
         call.leave(v0, shell10);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch13, {argIn(a0, a0Value10), argIn(a1, 0x12)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch13, {argIn(a0, switchNode), argIn(a1, 0x12)})) return;
     }
 afterHierSetSwitch13:
      goto afterHierSetSwitch14;
@@ -20165,9 +20165,9 @@ afterTimerGetFieldCount6:
     {
         const uint32_t shell14 = sdata->shell;
         const uint32_t currentCar5 = sdata->currentCar;
-        const uint32_t a0Value15 = element<&ShellInfo::switches>(shell14 + 0xf0).item[3];
+        const uint32_t switchNode2 = element<&ShellInfo::switches>(shell14 + 0xf0).item[3];
         call.leave(v0, shell14);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch16, {argIn(a0, a0Value15), argIn(a1, currentCar5)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch16, {argIn(a0, switchNode2), argIn(a1, currentCar5)})) return;
     }
 afterHierSetSwitch16:
     {
@@ -20256,8 +20256,8 @@ pick:
 afterPlayShellSFXSound1:
     {
         const uint32_t shell18 = sdata->shell;
-        const uint32_t a0Value18 = shell18 + call.reg(s0);
-        if (call.callGuest(8, kTerminateShellCarsEngineSound, kAfterTerminateShellCarsEngineSound1, {argIn(a0, a0Value18)})) return;
+        const uint32_t shellSound = shell18 + call.reg(s0);
+        if (call.callGuest(8, kTerminateShellCarsEngineSound, kAfterTerminateShellCarsEngineSound1, {argIn(a0, shellSound)})) return;
     }
 afterTerminateShellCarsEngineSound1:
     {
@@ -20433,9 +20433,9 @@ levelReadCurrentLevel:
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x50u));
     {
         const uint32_t v0Value47 = call.reg(a0) + call.reg(t0);
-        const uint32_t a0Value20 = element<&ShellInfo::switches>(v0Value47).item[2];
+        const uint32_t switchNode3 = element<&ShellInfo::switches>(v0Value47).item[2];
         call.leave(v0, v0Value47);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch18, {argIn(a0, a0Value20)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch18, {argIn(a0, switchNode3)})) return;
     }
 afterHierSetSwitch18:
     call.leave(v0, 1);
@@ -20468,9 +20468,9 @@ levelReadScreen2:
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, screen2, 0x50u));
     {
         const uint32_t v0Value48 = call.reg(v1) + call.reg(a3);
-        const uint32_t a0Value21 = element<&ShellInfo::switches>(v0Value48).item[2];
+        const uint32_t switchNode4 = element<&ShellInfo::switches>(v0Value48).item[2];
         call.leave(v0, v0Value48);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch19, {argIn(a0, a0Value21)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch19, {argIn(a0, switchNode4)})) return;
     }
 afterHierSetSwitch19:
     {
@@ -20515,9 +20515,9 @@ levelReadScreen3:
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, screen3, call.reg(s1)));
     {
         const uint32_t v0Value50 = call.reg(v1) + call.reg(a0);
-        const uint32_t a0Value22 = element<&ShellInfo::switches>(v0Value50).item[2];
+        const uint32_t switchNode5 = element<&ShellInfo::switches>(v0Value50).item[2];
         call.leave(v0, v0Value50);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch21, {argIn(a0, a0Value22)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch21, {argIn(a0, switchNode5)})) return;
     }
 afterHierSetSwitch21:
     call.leave(v0, 5);
@@ -20697,7 +20697,7 @@ carInfoReadShell2:
         const uint32_t shell24 = sdata->shell;
         const uint32_t nextMovie = call.reg(v0) + 5;
         sdata->buttonToFlash = 6u;
-        const uint32_t a0Value27 = element<&ShellInfo::switches>(shell24 + 0xf0).item[6];
+        const uint32_t switchNode6 = element<&ShellInfo::switches>(shell24 + 0xf0).item[6];
         sdata->nextMovie = nextMovie;
         sdata->movieEnable = call.reg(s1);
         sdata->flashEnable = call.reg(s1);
@@ -20705,7 +20705,7 @@ carInfoReadShell2:
         sdata->CItoCS = call.reg(s1);
         call.leave(v0, nextMovie);
         call.leave(v1, 6);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch22, {argIn(a0, a0Value27), argIn(a1, 0x10), argIn(a2, shell24)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch22, {argIn(a0, switchNode6), argIn(a1, 0x10), argIn(a2, shell24)})) return;
     }
 afterHierSetSwitch22:
     {
@@ -20724,11 +20724,11 @@ carInfoReadShell3:
     {
         const uint32_t shell26 = sdata->shell;
         sdata->flashEnable = call.reg(s0);
-        const uint32_t a0Value30 = element<&ShellInfo::switches>(shell26 + 0x1e0).item[5];
+        const uint32_t switchNode7 = element<&ShellInfo::switches>(shell26 + 0x1e0).item[5];
         sdata->buttonToFlash = 2u;
         sdata->carInfo = 0;
         call.leave(v0, shell26);
-        call.leave(a0, a0Value30);
+        call.leave(a0, switchNode7);
         call.leave(a1, 0);
         call.leave(s1, 2);
     }
@@ -20736,9 +20736,9 @@ carInfoReadShell3:
 afterHierSetSwitch23:
     {
         const uint32_t shell27 = sdata->shell;
-        const uint32_t a0Value31 = element<&ShellInfo::switches>(shell27 + 0x1e0).item[6];
+        const uint32_t switchNode8 = element<&ShellInfo::switches>(shell27 + 0x1e0).item[6];
         call.leave(v0, shell27);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch24, {argIn(a0, a0Value31), argIn(a1, 2)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch24, {argIn(a0, switchNode8), argIn(a1, 2)})) return;
     }
 afterHierSetSwitch24:
     {
@@ -20785,8 +20785,8 @@ backWriteNextMovie2:
 afterPlayShellSFXSound4:
     {
         const uint32_t shell29 = sdata->shell;
-        const uint32_t a0Value33 = shell29 + call.reg(s0);
-        if (call.callGuest(8, kTerminateShellCarsEngineSound, kAfterTerminateShellCarsEngineSound2, {argIn(a0, a0Value33)})) return;
+        const uint32_t shellSound3 = shell29 + call.reg(s0);
+        if (call.callGuest(8, kTerminateShellCarsEngineSound, kAfterTerminateShellCarsEngineSound2, {argIn(a0, shellSound3)})) return;
     }
 afterTerminateShellCarsEngineSound2:
     call.leave(v0, 0x480000);
@@ -20908,8 +20908,8 @@ backToPlayShellSFXSound2:
 afterPlayShellSFXSound5:
     {
         const uint32_t shell30 = sdata->shell;
-        const uint32_t a0Value35 = shell30 + call.reg(s0);
-        if (call.callGuest(8, kTerminateShellCarsEngineSound, kAfterTerminateShellCarsEngineSound3, {argIn(a0, a0Value35)})) return;
+        const uint32_t shellSound4 = shell30 + call.reg(s0);
+        if (call.callGuest(8, kTerminateShellCarsEngineSound, kAfterTerminateShellCarsEngineSound3, {argIn(a0, shellSound4)})) return;
     }
 afterTerminateShellCarsEngineSound3:
     call.leave(v0, 0x480000);
@@ -21625,16 +21625,16 @@ afterTimerGetFieldCount4:
     {
         const uint32_t shell2 = sdata->shell;
         const uint32_t currentLevel2 = sdata->currentLevel;
-        const uint32_t a0Value3 = element<&ShellInfo::switches>(shell2 + 0x190).item[2];
+        const uint32_t switchNode2 = element<&ShellInfo::switches>(shell2 + 0x190).item[2];
         call.leave(v0, shell2);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch1, {argIn(a0, a0Value3), argIn(a1, currentLevel2)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch1, {argIn(a0, switchNode2), argIn(a1, currentLevel2)})) return;
     }
 afterHierSetSwitch1:
     {
         const uint32_t shell3 = sdata->shell;
-        const uint32_t a0Value4 = element<&ShellInfo::switches>(shell3 + 0x190).item[4];
+        const uint32_t switchNode3 = element<&ShellInfo::switches>(shell3 + 0x190).item[4];
         call.leave(v0, shell3);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch2, {argIn(a0, a0Value4), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch2, {argIn(a0, switchNode3), argIn(a1, 0)})) return;
     }
 afterHierSetSwitch2:
     {
@@ -21782,9 +21782,9 @@ arrowsToHierSetSwitch:
 afterHierSetSwitch5:
     {
         const uint32_t shell6 = sdata->shell;
-        const uint32_t a0Value6 = element<&ShellInfo::switches>(shell6 + 0x190).item[2];
+        const uint32_t switchNode4 = element<&ShellInfo::switches>(shell6 + 0x190).item[2];
         call.leave(v0, shell6);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch6, {argIn(a0, a0Value6), argIn(a1, 0x15)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch6, {argIn(a0, switchNode4), argIn(a1, 0x15)})) return;
     }
 afterHierSetSwitch6:
     call.leave(v1, sdata->left_btn);
@@ -22805,9 +22805,9 @@ afterTimerGetFieldCount7:
     {
         const uint32_t shell9 = sdata->shell;
         const uint32_t currentLevel5 = sdata->currentLevel;
-        const uint32_t a0Value20 = element<&ShellInfo::switches>(shell9 + 0x190).item[2];
+        const uint32_t switchNode = element<&ShellInfo::switches>(shell9 + 0x190).item[2];
         call.leave(v0, shell9);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch8, {argIn(a0, a0Value20), argIn(a1, currentLevel5)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch8, {argIn(a0, switchNode), argIn(a1, currentLevel5)})) return;
     }
 afterHierSetSwitch8:
     call.leave64(ra, as<UiLvlSelFrame>(call.sp())->savedRa);
@@ -23720,7 +23720,7 @@ TMB_ROUTINE(0x1986a8, "uiAiSel__Fv", calls, none)
         const uint32_t shell = sdata->shell;
         const uint32_t v1Value = shell + 0x18000u;
         // type: v1Value ShellInfo 0x18000
-        const uint32_t a0Value2 = shell + 0x1a144u;
+        const uint32_t shellSound = shell + 0x1a144u;
         const uint32_t currentCar = sdata->currentCar;
         const uint32_t level = fieldAt<&ShellInfo::level>(v1Value + 0x2354);
         const uint32_t a2Value = currentCar << 2;
@@ -23730,7 +23730,7 @@ TMB_ROUTINE(0x1986a8, "uiAiSel__Fv", calls, none)
         const uint32_t aiCountByLevel = element<&ShellInfo::aiCountByLevel>(v1Value2 + 0x1ddc);
         call.leave(v0, v0Value);
         call.leave(v1, v1Value2);
-        call.leave(a0, a0Value2);
+        call.leave(a0, shellSound);
         call.leave(a2, a2Value2);
         call.leave(a3, 0x4f0000);
         call.leave(t0, 0x4eb648u);
@@ -23773,18 +23773,18 @@ afterPlayShellCarsEngineSound:
 afterHierSetSwitch1:
     {
         const uint32_t shell3 = sdata->shell;
-        const uint64_t s3Value = call.reg64(s3);
-        const uint32_t a0Value3 = element<&ShellInfo::switches>(shell3 + 0x230).item[6];
+        const uint64_t child = call.reg64(s3);
+        const uint32_t switchNode16 = element<&ShellInfo::switches>(shell3 + 0x230).item[6];
         call.leave(v0, shell3);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch2, {argIn(a0, a0Value3), argIn64(a1, s3Value)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch2, {argIn(a0, switchNode16), argIn64(a1, child)})) return;
     }
 afterHierSetSwitch2:
     {
         const uint32_t shell4 = sdata->shell;
-        const uint64_t s3Value2 = call.reg64(s3);
-        const uint32_t a0Value4 = element<&ShellInfo::switches>(shell4 + 0x230).item[7];
+        const uint64_t child2 = call.reg64(s3);
+        const uint32_t switchNode17 = element<&ShellInfo::switches>(shell4 + 0x230).item[7];
         call.leave(v0, shell4);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch3, {argIn(a0, a0Value4), argIn64(a1, s3Value2)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch3, {argIn(a0, switchNode17), argIn64(a1, child2)})) return;
     }
 afterHierSetSwitch3:
     sdata->uiCheckPads = 0;
@@ -23805,16 +23805,16 @@ padsWriteAItoChoose:
 afterHierSetSwitch4:
     {
         const uint32_t shell5 = sdata->shell;
-        const uint32_t a0Value5 = element<&ShellInfo::switches>(shell5 + 0x230).item[6];
+        const uint32_t switchNode19 = element<&ShellInfo::switches>(shell5 + 0x230).item[6];
         call.leave(v0, shell5);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch5, {argIn(a0, a0Value5), argIn(a1, 0xb)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch5, {argIn(a0, switchNode19), argIn(a1, 0xb)})) return;
     }
 afterHierSetSwitch5:
     {
         const uint32_t shell6 = sdata->shell;
-        const uint32_t a0Value6 = element<&ShellInfo::switches>(shell6 + 0x230).item[7];
+        const uint32_t switchNode24 = element<&ShellInfo::switches>(shell6 + 0x230).item[7];
         call.leave(v0, shell6);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch6, {argIn(a0, a0Value6), argIn(a1, 8)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch6, {argIn(a0, switchNode24), argIn(a1, 8)})) return;
     }
 afterHierSetSwitch6:
     call.leave(v0, sdata->goLoadLevel);
@@ -23834,16 +23834,16 @@ padsReadGoLoadLevel:
 afterHierSetSwitch7:
     {
         const uint32_t shell7 = sdata->shell;
-        const uint32_t a0Value7 = element<&ShellInfo::switches>(shell7 + 0x230).item[6];
+        const uint32_t switchNode33 = element<&ShellInfo::switches>(shell7 + 0x230).item[6];
         call.leave(v0, shell7);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch8, {argIn(a0, a0Value7), argIn(a1, 4)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch8, {argIn(a0, switchNode33), argIn(a1, 4)})) return;
     }
 afterHierSetSwitch8:
     {
         const uint32_t shell8 = sdata->shell;
-        const uint32_t a0Value8 = element<&ShellInfo::switches>(shell8 + 0x230).item[7];
+        const uint32_t switchNode34 = element<&ShellInfo::switches>(shell8 + 0x230).item[7];
         call.leave(v0, shell8);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch9, {argIn(a0, a0Value8), argIn(a1, 4)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch9, {argIn(a0, switchNode34), argIn(a1, 4)})) return;
     }
 afterHierSetSwitch9:
     lastManStanding_whoseChoice = sdata->lastManStanding_whoseChoice;
@@ -23941,23 +23941,23 @@ loadReadShell:
 afterHierSetSwitch10:
     {
         const uint32_t shell9 = sdata->shell;
-        const uint32_t a0Value9 = element<&ShellInfo::switches>(shell9 + 0x1e0).item[2];
+        const uint32_t switchNode35 = element<&ShellInfo::switches>(shell9 + 0x1e0).item[2];
         call.leave(v0, shell9);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch11, {argIn(a0, a0Value9), argIn(a1, 2)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch11, {argIn(a0, switchNode35), argIn(a1, 2)})) return;
     }
 afterHierSetSwitch11:
     {
         const uint32_t shell10 = sdata->shell;
-        const uint32_t a0Value10 = element<&ShellInfo::switches>(shell10 + 0x1e0).item[3];
+        const uint32_t switchNode = element<&ShellInfo::switches>(shell10 + 0x1e0).item[3];
         call.leave(v0, shell10);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch12, {argIn(a0, a0Value10), argIn(a1, 2)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch12, {argIn(a0, switchNode), argIn(a1, 2)})) return;
     }
 afterHierSetSwitch12:
     {
         const uint32_t shell11 = sdata->shell;
-        const uint32_t a0Value11 = element<&ShellInfo::switches>(shell11 + 0x1e0).item[4];
+        const uint32_t switchNode2 = element<&ShellInfo::switches>(shell11 + 0x1e0).item[4];
         call.leave(v0, shell11);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch13, {argIn(a0, a0Value11), argIn(a1, 2)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch13, {argIn(a0, switchNode2), argIn(a1, 2)})) return;
     }
 afterHierSetSwitch13:
      if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount2)) return;
@@ -24132,8 +24132,8 @@ arrows:
     }
     {
         const uint32_t chosenAI3 = element<&GameData::chosenAI>(sym::chosenAI);
-        const uint32_t a0Value14 = element<&ShellInfo::switches>(call.reg(v0) + 0x230).item[8];
-        call.leave(a0, a0Value14);
+        const uint32_t switchNode3 = element<&ShellInfo::switches>(call.reg(v0) + 0x230).item[8];
+        call.leave(a0, switchNode3);
         call.leave(a1, chosenAI3);
         call.leave(s0, sym::chosenAI.address);
     }
@@ -24143,73 +24143,73 @@ afterHierSetSwitch15:
     {
         const uint32_t shell13 = sdata->shell;
         const uint32_t chosenAI4 = element<&GameData::chosenAI>(call.reg(s0) + 0x4);
-        const uint32_t a0Value15 = element<&ShellInfo::switches>(shell13 + 0x230).item[9];
+        const uint32_t switchNode4 = element<&ShellInfo::switches>(shell13 + 0x230).item[9];
         call.leave(v0, shell13);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch16, {argIn(a0, a0Value15), argIn(a1, chosenAI4)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch16, {argIn(a0, switchNode4), argIn(a1, chosenAI4)})) return;
     }
 afterHierSetSwitch16:
     {
         const uint32_t shell14 = sdata->shell;
         const uint32_t chosenAI5 = element<&GameData::chosenAI>(call.reg(s0) + 0x8);
-        const uint32_t a0Value16 = element<&ShellInfo::switches>(shell14 + 0x230).item[10];
+        const uint32_t switchNode5 = element<&ShellInfo::switches>(shell14 + 0x230).item[10];
         call.leave(v0, shell14);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch17, {argIn(a0, a0Value16), argIn(a1, chosenAI5)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch17, {argIn(a0, switchNode5), argIn(a1, chosenAI5)})) return;
     }
 afterHierSetSwitch17:
     {
         const uint32_t shell15 = sdata->shell;
         const uint32_t chosenAI6 = element<&GameData::chosenAI>(call.reg(s0) + 0xc);
-        const uint32_t a0Value17 = element<&ShellInfo::switches>(shell15 + 0x230).item[11];
+        const uint32_t switchNode6 = element<&ShellInfo::switches>(shell15 + 0x230).item[11];
         call.leave(v0, shell15);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch18, {argIn(a0, a0Value17), argIn(a1, chosenAI6)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch18, {argIn(a0, switchNode6), argIn(a1, chosenAI6)})) return;
     }
 afterHierSetSwitch18:
     {
         const uint32_t shell16 = sdata->shell;
         const uint32_t chosenAI7 = element<&GameData::chosenAI>(call.reg(s0) + 0x10);
-        const uint32_t a0Value18 = element<&ShellInfo::switches>(shell16 + 0x230).item[12];
+        const uint32_t switchNode7 = element<&ShellInfo::switches>(shell16 + 0x230).item[12];
         call.leave(v0, shell16);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch19, {argIn(a0, a0Value18), argIn(a1, chosenAI7)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch19, {argIn(a0, switchNode7), argIn(a1, chosenAI7)})) return;
     }
 afterHierSetSwitch19:
     {
         const uint32_t shell17 = sdata->shell;
         const uint32_t chosenAI8 = element<&GameData::chosenAI>(call.reg(s0) + 0x14);
-        const uint32_t a0Value19 = element<&ShellInfo::switches>(shell17 + 0x230).item[13];
+        const uint32_t switchNode8 = element<&ShellInfo::switches>(shell17 + 0x230).item[13];
         call.leave(v0, shell17);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch20, {argIn(a0, a0Value19), argIn(a1, chosenAI8)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch20, {argIn(a0, switchNode8), argIn(a1, chosenAI8)})) return;
     }
 afterHierSetSwitch20:
     {
         const uint32_t shell18 = sdata->shell;
         const uint32_t chosenAI9 = element<&GameData::chosenAI>(call.reg(s0) + 0x18);
-        const uint32_t a0Value20 = element<&ShellInfo::switches>(shell18 + 0x230).item[14];
+        const uint32_t switchNode9 = element<&ShellInfo::switches>(shell18 + 0x230).item[14];
         call.leave(v0, shell18);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch21, {argIn(a0, a0Value20), argIn(a1, chosenAI9)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch21, {argIn(a0, switchNode9), argIn(a1, chosenAI9)})) return;
     }
 afterHierSetSwitch21:
     {
         const uint32_t shell19 = sdata->shell;
         const uint32_t chosenAI10 = element<&GameData::chosenAI>(call.reg(s0) + 0x1c);
-        const uint32_t a0Value21 = element<&ShellInfo::switches>(shell19 + 0x230).item[15];
+        const uint32_t switchNode10 = element<&ShellInfo::switches>(shell19 + 0x230).item[15];
         call.leave(v0, shell19);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch22, {argIn(a0, a0Value21), argIn(a1, chosenAI10)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch22, {argIn(a0, switchNode10), argIn(a1, chosenAI10)})) return;
     }
 afterHierSetSwitch22:
     {
         const uint32_t shell20 = sdata->shell;
         const uint32_t chosenAI11 = element<&GameData::chosenAI>(call.reg(s0) + 0x20);
-        const uint32_t a0Value22 = element<&ShellInfo::switches>(shell20 + 0x230).item[16];
+        const uint32_t switchNode11 = element<&ShellInfo::switches>(shell20 + 0x230).item[16];
         call.leave(v0, shell20);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch23, {argIn(a0, a0Value22), argIn(a1, chosenAI11)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch23, {argIn(a0, switchNode11), argIn(a1, chosenAI11)})) return;
     }
 afterHierSetSwitch23:
     {
         const uint32_t shell21 = sdata->shell;
         const uint32_t chosenAI12 = element<&GameData::chosenAI>(call.reg(s0) + 0x24);
-        const uint32_t a0Value23 = element<&ShellInfo::switches>(shell21 + 0x230).item[17];
+        const uint32_t switchNode12 = element<&ShellInfo::switches>(shell21 + 0x230).item[17];
         call.leave(v0, shell21);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch24, {argIn(a0, a0Value23), argIn(a1, chosenAI12)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch24, {argIn(a0, switchNode12), argIn(a1, chosenAI12)})) return;
     }
 afterHierSetSwitch24:
      if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount6)) return;
@@ -24239,9 +24239,9 @@ afterTimerGetFieldCount6:
     {
         const uint32_t currentCar2 = sdata->currentCar;
         const uint32_t v0Value13 = shell47 + call.reg(v1);
-        const uint32_t a0Value24 = element<&ShellInfo::switches>(v0Value13).item[3];
+        const uint32_t switchNode13 = element<&ShellInfo::switches>(v0Value13).item[3];
         call.leave(v0, v0Value13);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch25, {argIn(a0, a0Value24), argIn(a1, currentCar2)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch25, {argIn(a0, switchNode13), argIn(a1, currentCar2)})) return;
     }
 afterHierSetSwitch25:
     {
@@ -24380,9 +24380,9 @@ arrowsToHierSetSwitch2:
 afterHierSetSwitch29:
     {
         const uint32_t shell24 = sdata->shell;
-        const uint32_t a0Value26 = element<&ShellInfo::switches>(shell24 + 0x230).item[3];
+        const uint32_t switchNode14 = element<&ShellInfo::switches>(shell24 + 0x230).item[3];
         call.leave(v0, shell24);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch30, {argIn(a0, a0Value26), argIn(a1, 0x12)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch30, {argIn(a0, switchNode14), argIn(a1, 0x12)})) return;
     }
 afterHierSetSwitch30:
      goto afterHierSetSwitch31;
@@ -24687,9 +24687,9 @@ afterTimerGetFieldCount7:
     {
         const uint32_t shell25 = sdata->shell;
         const uint32_t currentCar5 = sdata->currentCar;
-        const uint32_t a0Value29 = element<&ShellInfo::switches>(shell25 + 0x230).item[3];
+        const uint32_t switchNode15 = element<&ShellInfo::switches>(shell25 + 0x230).item[3];
         call.leave(v0, shell25);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch32, {argIn(a0, a0Value29), argIn(a1, currentCar5)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch32, {argIn(a0, switchNode15), argIn(a1, currentCar5)})) return;
     }
 afterHierSetSwitch32:
     {
@@ -24763,8 +24763,8 @@ pickWriteFlashEnable:
     {
         sdata->flashEnable = call.reg(s2);
         sdata->buttonToFlash = call.reg(s2);
-        const uint32_t a0Value34 = call.reg(t0) + 0x1a144u;
-        if (call.callGuest(8, kTerminateShellCarsEngineSound, kAfterTerminateShellCarsEngineSound1, {argIn(a0, a0Value34)})) return;
+        const uint32_t shellSound2 = call.reg(t0) + 0x1a144u;
+        if (call.callGuest(8, kTerminateShellCarsEngineSound, kAfterTerminateShellCarsEngineSound1, {argIn(a0, shellSound2)})) return;
     }
 afterTerminateShellCarsEngineSound1:
     {
@@ -25236,11 +25236,11 @@ afterTimerGetFieldCount11:
         sdata->goTime = call.reg(v0);
         const uint32_t v0Value54 = shell30 + static_cast<uint32_t>(s0Value4);
         // type: v0Value54 ShellInfo 0x18000
-        const uint32_t a0Value43 = element<&ShellInfo::switches>(shell30 + 0x230).item[7];
+        const uint32_t switchNode18 = element<&ShellInfo::switches>(shell30 + 0x230).item[7];
         fieldAt<&ShellInfo::lastManStandingRounds>(v0Value54 + 0x238c) = aItoChoose7;
         call.leave(v0, v0Value54);
         call.leave(v1, shell30);
-        call.leave(a0, a0Value43);
+        call.leave(a0, switchNode18);
         call.leave(a1, aItoChoose7);
         call.leave(a2, aItoChoose7);
         call.leave64(s0, s0Value4);
@@ -25545,23 +25545,23 @@ randomToHierSetSwitch:
 afterHierSetSwitch36:
     {
         const uint32_t shell33 = sdata->shell;
-        const uint32_t a0Value54 = element<&ShellInfo::switches>(shell33 + 0x1e0).item[2];
+        const uint32_t switchNode20 = element<&ShellInfo::switches>(shell33 + 0x1e0).item[2];
         call.leave(v0, shell33);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch37, {argIn(a0, a0Value54), argIn(a1, 2)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch37, {argIn(a0, switchNode20), argIn(a1, 2)})) return;
     }
 afterHierSetSwitch37:
     {
         const uint32_t shell34 = sdata->shell;
-        const uint32_t a0Value55 = element<&ShellInfo::switches>(shell34 + 0x1e0).item[3];
+        const uint32_t switchNode21 = element<&ShellInfo::switches>(shell34 + 0x1e0).item[3];
         call.leave(v0, shell34);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch38, {argIn(a0, a0Value55), argIn(a1, 2)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch38, {argIn(a0, switchNode21), argIn(a1, 2)})) return;
     }
 afterHierSetSwitch38:
     {
         const uint32_t shell35 = sdata->shell;
-        const uint32_t a0Value56 = element<&ShellInfo::switches>(shell35 + 0x1e0).item[4];
+        const uint32_t switchNode22 = element<&ShellInfo::switches>(shell35 + 0x1e0).item[4];
         call.leave(v0, shell35);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch39, {argIn(a0, a0Value56), argIn(a1, 2)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch39, {argIn(a0, switchNode22), argIn(a1, 2)})) return;
     }
 afterHierSetSwitch39:
     call.leave(v0, 1);
@@ -25586,8 +25586,8 @@ back:
 afterPlayShellSFXSound5:
     {
         const uint32_t shell36 = sdata->shell;
-        const uint32_t a0Value58 = shell36 + call.reg(s0);
-        if (call.callGuest(8, kTerminateShellCarsEngineSound, kAfterTerminateShellCarsEngineSound2, {argIn(a0, a0Value58)})) return;
+        const uint32_t shellSound3 = shell36 + call.reg(s0);
+        if (call.callGuest(8, kTerminateShellCarsEngineSound, kAfterTerminateShellCarsEngineSound2, {argIn(a0, shellSound3)})) return;
     }
 afterTerminateShellCarsEngineSound2:
     {
@@ -25630,65 +25630,65 @@ backWriteAItoChoose:
 afterHierSetSwitch40:
     {
         const uint32_t shell38 = sdata->shell;
-        const uint32_t a0Value59 = element<&ShellInfo::switches>(shell38 + 0x230).item[9];
+        const uint32_t switchNode23 = element<&ShellInfo::switches>(shell38 + 0x230).item[9];
         call.leave(v0, shell38);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch41, {argIn(a0, a0Value59), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch41, {argIn(a0, switchNode23), argIn(a1, 0)})) return;
     }
 afterHierSetSwitch41:
     {
         const uint32_t shell39 = sdata->shell;
-        const uint32_t a0Value60 = element<&ShellInfo::switches>(shell39 + 0x230).item[10];
+        const uint32_t switchNode25 = element<&ShellInfo::switches>(shell39 + 0x230).item[10];
         call.leave(v0, shell39);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch42, {argIn(a0, a0Value60), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch42, {argIn(a0, switchNode25), argIn(a1, 0)})) return;
     }
 afterHierSetSwitch42:
     {
         const uint32_t shell40 = sdata->shell;
-        const uint32_t a0Value61 = element<&ShellInfo::switches>(shell40 + 0x230).item[11];
+        const uint32_t switchNode26 = element<&ShellInfo::switches>(shell40 + 0x230).item[11];
         call.leave(v0, shell40);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch43, {argIn(a0, a0Value61), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch43, {argIn(a0, switchNode26), argIn(a1, 0)})) return;
     }
 afterHierSetSwitch43:
     {
         const uint32_t shell41 = sdata->shell;
-        const uint32_t a0Value62 = element<&ShellInfo::switches>(shell41 + 0x230).item[12];
+        const uint32_t switchNode27 = element<&ShellInfo::switches>(shell41 + 0x230).item[12];
         call.leave(v0, shell41);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch44, {argIn(a0, a0Value62), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch44, {argIn(a0, switchNode27), argIn(a1, 0)})) return;
     }
 afterHierSetSwitch44:
     {
         const uint32_t shell42 = sdata->shell;
-        const uint32_t a0Value63 = element<&ShellInfo::switches>(shell42 + 0x230).item[13];
+        const uint32_t switchNode28 = element<&ShellInfo::switches>(shell42 + 0x230).item[13];
         call.leave(v0, shell42);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch45, {argIn(a0, a0Value63), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch45, {argIn(a0, switchNode28), argIn(a1, 0)})) return;
     }
 afterHierSetSwitch45:
     {
         const uint32_t shell43 = sdata->shell;
-        const uint32_t a0Value64 = element<&ShellInfo::switches>(shell43 + 0x230).item[14];
+        const uint32_t switchNode29 = element<&ShellInfo::switches>(shell43 + 0x230).item[14];
         call.leave(v0, shell43);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch46, {argIn(a0, a0Value64), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch46, {argIn(a0, switchNode29), argIn(a1, 0)})) return;
     }
 afterHierSetSwitch46:
     {
         const uint32_t shell44 = sdata->shell;
-        const uint32_t a0Value65 = element<&ShellInfo::switches>(shell44 + 0x230).item[15];
+        const uint32_t switchNode30 = element<&ShellInfo::switches>(shell44 + 0x230).item[15];
         call.leave(v0, shell44);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch47, {argIn(a0, a0Value65), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch47, {argIn(a0, switchNode30), argIn(a1, 0)})) return;
     }
 afterHierSetSwitch47:
     {
         const uint32_t shell45 = sdata->shell;
-        const uint32_t a0Value66 = element<&ShellInfo::switches>(shell45 + 0x230).item[16];
+        const uint32_t switchNode31 = element<&ShellInfo::switches>(shell45 + 0x230).item[16];
         call.leave(v0, shell45);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch48, {argIn(a0, a0Value66), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch48, {argIn(a0, switchNode31), argIn(a1, 0)})) return;
     }
 afterHierSetSwitch48:
     {
         const uint32_t shell46 = sdata->shell;
-        const uint32_t a0Value67 = element<&ShellInfo::switches>(shell46 + 0x230).item[17];
+        const uint32_t switchNode32 = element<&ShellInfo::switches>(shell46 + 0x230).item[17];
         call.leave(v0, shell46);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch49, {argIn(a0, a0Value67), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch49, {argIn(a0, switchNode32), argIn(a1, 0)})) return;
     }
 afterHierSetSwitch49:
     {
@@ -26929,16 +26929,16 @@ afterFontSetCursorAtSubPixel1:
     {
         {
             const uint32_t shell2 = sdata->shell;
-            const uint32_t a0Value3 = element<&ShellInfo::switches>(shell2 + 0x320).item[6];
+            const uint32_t switchNode11 = element<&ShellInfo::switches>(shell2 + 0x320).item[6];
             call.leave(v0, shell2);
-            if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch1, {argIn(a0, a0Value3), argIn(a1, 0)})) return;
+            if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch1, {argIn(a0, switchNode11), argIn(a1, 0)})) return;
         }
     afterHierSetSwitch1:
         {
             const uint32_t shell3 = sdata->shell;
-            const uint32_t a0Value4 = element<&ShellInfo::switches>(shell3 + 0x320).item[7];
+            const uint32_t switchNode18 = element<&ShellInfo::switches>(shell3 + 0x320).item[7];
             call.leave(v0, shell3);
-            if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch2, {argIn(a0, a0Value4), argIn(a1, 0)})) return;
+            if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch2, {argIn(a0, switchNode18), argIn(a1, 0)})) return;
         }
     afterHierSetSwitch2:
         {
@@ -27049,16 +27049,16 @@ textToHierSetSwitch:
 afterHierSetSwitch3:
     {
         const uint32_t shell6 = sdata->shell;
-        const uint32_t a0Value9 = element<&ShellInfo::switches>(shell6 + 0x320).item[3];
+        const uint32_t switchNode25 = element<&ShellInfo::switches>(shell6 + 0x320).item[3];
         call.leave(v0, shell6);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch4, {argIn(a0, a0Value9), argIn(a1, 1)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch4, {argIn(a0, switchNode25), argIn(a1, 1)})) return;
     }
 afterHierSetSwitch4:
     {
         const uint32_t shell7 = sdata->shell;
-        const uint32_t a0Value10 = element<&ShellInfo::switches>(shell7 + 0x320).item[4];
+        const uint32_t switchNode = element<&ShellInfo::switches>(shell7 + 0x320).item[4];
         call.leave(v0, shell7);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch5, {argIn(a0, a0Value10), argIn(a1, 1)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch5, {argIn(a0, switchNode), argIn(a1, 1)})) return;
     }
 afterHierSetSwitch5:
     options_main_line3 = sdata->options_main_line;
@@ -27071,9 +27071,9 @@ afterHierSetSwitch5:
     }
     {
         const uint32_t shell8 = sdata->shell;
-        const uint32_t a0Value11 = element<&ShellInfo::switches>(shell8 + 0x320).item[2];
+        const uint32_t switchNode2 = element<&ShellInfo::switches>(shell8 + 0x320).item[2];
         call.leave(v0, shell8);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch6, {argIn(a0, a0Value11), argIn(a1, 2)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch6, {argIn(a0, switchNode2), argIn(a1, 2)})) return;
     }
 afterHierSetSwitch6:
      goto afterHierSetSwitch8;
@@ -27086,9 +27086,9 @@ textReadShell2:
     }
     {
         const uint32_t shell9 = sdata->shell;
-        const uint32_t a0Value12 = element<&ShellInfo::switches>(shell9 + 0x320).item[3];
+        const uint32_t switchNode3 = element<&ShellInfo::switches>(shell9 + 0x320).item[3];
         call.leave(v0, shell9);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch7, {argIn(a0, a0Value12), argIn(a1, 2)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch7, {argIn(a0, switchNode3), argIn(a1, 2)})) return;
     }
 afterHierSetSwitch7:
      goto afterHierSetSwitch8;
@@ -27580,11 +27580,11 @@ mainLinesReadRightBtn:
             // type: v0Value4 GameData 0x251e60
             const uint32_t v1Value2 = whichControlConfigLine << 2;
             const uint32_t v1Value3 = v1Value2 + sym::uiControls.address;
-            const uint32_t a0Value17 = element<&ShellInfo::switches>(shell13 + 0x320).item[1];
+            const uint32_t switchNode4 = element<&ShellInfo::switches>(shell13 + 0x320).item[1];
             const uint32_t uiControls2 = element<&GameData::uiControls>(v1Value3);
             call.leave(v0, sym::uiControls.address);
             call.leave(v1, v1Value3);
-            if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch9, {argIn(a0, a0Value17), argIn(a1, uiControls2)})) return;
+            if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch9, {argIn(a0, switchNode4), argIn(a1, uiControls2)})) return;
         }
     afterHierSetSwitch9:
         call.leave(v1, sdata->options_main_line);
@@ -27643,10 +27643,10 @@ mainInputReadShell2:
     }
     {
         const uint32_t shell15 = sdata->shell;
-        const uint32_t a0Value20 = element<&ShellInfo::switches>(shell15 + 0x320).item[2];
+        const uint32_t switchNode5 = element<&ShellInfo::switches>(shell15 + 0x320).item[2];
         const uint32_t s0Value2 = shell15 + 0x4570;
         call.leave(v0, shell15);
-        call.leave(a0, a0Value20);
+        call.leave(a0, switchNode5);
         call.leave(a1, 2);
         call.leave(s0, s0Value2);
     }
@@ -27803,10 +27803,10 @@ mainInputReadShell3:
     }
     {
         const uint32_t shell16 = sdata->shell;
-        const uint32_t a0Value21 = element<&ShellInfo::switches>(shell16 + 0x320).item[3];
+        const uint32_t switchNode6 = element<&ShellInfo::switches>(shell16 + 0x320).item[3];
         const uint32_t s0Value3 = shell16 + 0x45a0;
         call.leave(v0, shell16);
-        call.leave(a0, a0Value21);
+        call.leave(a0, switchNode6);
         call.leave(a1, 2);
         call.leave(s0, s0Value3);
     }
@@ -28008,40 +28008,40 @@ afterPlayShellSFXSound7:
     {
         const uint32_t shell17 = sdata->shell;
         sdata->nextScreen = 0x13u;
-        const uint32_t a0Value26 = element<&ShellInfo::switches>(shell17 + 0x320).item[2];
+        const uint32_t switchNode7 = element<&ShellInfo::switches>(shell17 + 0x320).item[2];
         sdata->transitioning = call.reg(s0);
         sdata->uiLoadSettings = call.reg(s0);
         call.leave(v0, 0x13);
         call.leave(v1, shell17);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch12, {argIn(a0, a0Value26), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch12, {argIn(a0, switchNode7), argIn(a1, 0)})) return;
     }
 afterHierSetSwitch12:
     {
         const uint32_t shell18 = sdata->shell;
-        const uint32_t a0Value27 = element<&ShellInfo::switches>(shell18 + 0x320).item[3];
+        const uint32_t switchNode8 = element<&ShellInfo::switches>(shell18 + 0x320).item[3];
         call.leave(v0, shell18);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch13, {argIn(a0, a0Value27), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch13, {argIn(a0, switchNode8), argIn(a1, 0)})) return;
     }
 afterHierSetSwitch13:
     {
         const uint32_t shell19 = sdata->shell;
-        const uint32_t a0Value28 = element<&ShellInfo::switches>(shell19 + 0x320).item[4];
+        const uint32_t switchNode9 = element<&ShellInfo::switches>(shell19 + 0x320).item[4];
         call.leave(v0, shell19);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch14, {argIn(a0, a0Value28), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch14, {argIn(a0, switchNode9), argIn(a1, 0)})) return;
     }
 afterHierSetSwitch14:
     {
         const uint32_t shell20 = sdata->shell;
-        const uint32_t a0Value29 = element<&ShellInfo::switches>(shell20 + 0x320).item[6];
+        const uint32_t switchNode10 = element<&ShellInfo::switches>(shell20 + 0x320).item[6];
         call.leave(v0, shell20);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch15, {argIn(a0, a0Value29), argIn(a1, 1)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch15, {argIn(a0, switchNode10), argIn(a1, 1)})) return;
     }
 afterHierSetSwitch15:
     {
         const uint32_t shell21 = sdata->shell;
-        const uint32_t a0Value30 = element<&ShellInfo::switches>(shell21 + 0x320).item[7];
+        const uint32_t switchNode12 = element<&ShellInfo::switches>(shell21 + 0x320).item[7];
         call.leave(v0, shell21);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch16, {argIn(a0, a0Value30), argIn(a1, 1)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch16, {argIn(a0, switchNode12), argIn(a1, 1)})) return;
     }
 afterHierSetSwitch16:
     call.leave(v1, sdata->options_main_line);
@@ -28073,40 +28073,40 @@ afterPlayShellSFXSound8:
     {
         const uint32_t shell22 = sdata->shell;
         sdata->nextScreen = 0x14u;
-        const uint32_t a0Value33 = element<&ShellInfo::switches>(shell22 + 0x320).item[2];
+        const uint32_t switchNode13 = element<&ShellInfo::switches>(shell22 + 0x320).item[2];
         sdata->transitioning = call.reg(s0);
         sdata->uiSaveSettings = call.reg(s0);
         call.leave(v0, 0x14);
         call.leave(v1, shell22);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch17, {argIn(a0, a0Value33), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch17, {argIn(a0, switchNode13), argIn(a1, 0)})) return;
     }
 afterHierSetSwitch17:
     {
         const uint32_t shell23 = sdata->shell;
-        const uint32_t a0Value34 = element<&ShellInfo::switches>(shell23 + 0x320).item[3];
+        const uint32_t switchNode14 = element<&ShellInfo::switches>(shell23 + 0x320).item[3];
         call.leave(v0, shell23);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch18, {argIn(a0, a0Value34), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch18, {argIn(a0, switchNode14), argIn(a1, 0)})) return;
     }
 afterHierSetSwitch18:
     {
         const uint32_t shell24 = sdata->shell;
-        const uint32_t a0Value35 = element<&ShellInfo::switches>(shell24 + 0x320).item[4];
+        const uint32_t switchNode15 = element<&ShellInfo::switches>(shell24 + 0x320).item[4];
         call.leave(v0, shell24);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch19, {argIn(a0, a0Value35), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch19, {argIn(a0, switchNode15), argIn(a1, 0)})) return;
     }
 afterHierSetSwitch19:
     {
         const uint32_t shell25 = sdata->shell;
-        const uint32_t a0Value36 = element<&ShellInfo::switches>(shell25 + 0x320).item[6];
+        const uint32_t switchNode16 = element<&ShellInfo::switches>(shell25 + 0x320).item[6];
         call.leave(v0, shell25);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch20, {argIn(a0, a0Value36), argIn(a1, 1)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch20, {argIn(a0, switchNode16), argIn(a1, 1)})) return;
     }
 afterHierSetSwitch20:
     {
         const uint32_t shell26 = sdata->shell;
-        const uint32_t a0Value37 = element<&ShellInfo::switches>(shell26 + 0x320).item[7];
+        const uint32_t switchNode17 = element<&ShellInfo::switches>(shell26 + 0x320).item[7];
         call.leave(v0, shell26);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch21, {argIn(a0, a0Value37), argIn(a1, 1)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch21, {argIn(a0, switchNode17), argIn(a1, 1)})) return;
     }
 afterHierSetSwitch21:
     {
@@ -28855,11 +28855,11 @@ afterPlayShellSFXSound11:
         const uint32_t shell30 = sdata->shell;
         const uint32_t v0Value11 = whichControlConfigLine3 << 2;
         const uint32_t v0Value12 = v0Value11 + v1Value7;
-        const uint32_t a0Value45 = element<&ShellInfo::switches>(shell30 + 0x320).item[1];
+        const uint32_t switchNode19 = element<&ShellInfo::switches>(shell30 + 0x320).item[1];
         const uint32_t uiControls4 = element<&GameData::uiControls>(v0Value12);
         call.leave(v0, v0Value12);
         call.leave(v1, v1Value7);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch22, {argIn(a0, a0Value45), argIn(a1, uiControls4)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch22, {argIn(a0, switchNode19), argIn(a1, uiControls4)})) return;
     }
 afterHierSetSwitch22:
     call.leave64(ra, as<UiOptionsFrame>(call.sp())->savedRa);
@@ -28938,10 +28938,10 @@ controlsReadShell6:
         const uint32_t shell31 = sdata->shell;
         const uint32_t v0Value17 = v0Value16 + v1Value10;
         const uint32_t uiControls7 = element<&GameData::uiControls>(v0Value17);
-        const uint32_t a0Value48 = element<&ShellInfo::switches>(shell31 + 0x320).item[1];
+        const uint32_t switchNode20 = element<&ShellInfo::switches>(shell31 + 0x320).item[1];
         call.leave(v0, v0Value17);
         call.leave(v1, v1Value10);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch23, {argIn(a0, a0Value48), argIn(a1, uiControls7), argIn(a2, shell31)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch23, {argIn(a0, switchNode20), argIn(a1, uiControls7), argIn(a2, shell31)})) return;
     }
 afterHierSetSwitch23:
     {
@@ -29078,7 +29078,7 @@ controlsReadTriangleBtn:
             const uint32_t uiVibrator_restore7 = element<&GameData::uiVibrator_restore>(sym::uiVibrator_restore.address + 0xc);
             const uint32_t uiVibrator_restore8 = element<&GameData::uiVibrator_restore>(sym::uiVibrator_restore.address + 0x4);
             const uint32_t uiVibrator_restore9 = element<&GameData::uiVibrator_restore>(sym::uiVibrator_restore.address + 0x8);
-            const uint32_t a0Value56 = element<&ShellInfo::switches>(shell34 + 0x320).item[1];
+            const uint32_t switchNode21 = element<&ShellInfo::switches>(shell34 + 0x320).item[1];
             element<&GameData::uiVibrator>(call.reg(s6) + 0x6b70) = uiVibrator_restore6;
             const uint32_t uiControls12 = element<&GameData::uiControls>(a2Value9);
             element<&GameData::uiVibrator>(v1Value14 + 0xc) = uiVibrator_restore7;
@@ -29086,7 +29086,7 @@ controlsReadTriangleBtn:
             element<&GameData::uiVibrator>(v1Value14 + 0x8) = uiVibrator_restore9;
             call.leave(v0, sym::uiVibrator_restore.address);
             call.leave(v1, v1Value14);
-            call.leave(a0, a0Value56);
+            call.leave(a0, switchNode21);
             call.leave(a1, uiControls12);
             call.leave(a2, a2Value9);
             call.leave(a3, uiVibrator_restore6);
@@ -29195,11 +29195,11 @@ controlsReadTriangleBtn:
             const uint32_t shell36 = sdata->shell;
             const uint32_t v0Value23 = whichControlConfigLine6 << 2;
             const uint32_t v0Value24 = v0Value23 + call.reg(s0);
-            const uint32_t a0Value61 = element<&ShellInfo::switches>(shell36 + 0x320).item[1];
+            const uint32_t switchNode22 = element<&ShellInfo::switches>(shell36 + 0x320).item[1];
             const uint32_t uiControls14 = element<&GameData::uiControls>(v0Value24);
             call.leave(v0, v0Value24);
             call.leave(v1, shell36);
-            if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch25, {argIn(a0, a0Value61), argIn(a1, uiControls14)})) return;
+            if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch25, {argIn(a0, switchNode22), argIn(a1, uiControls14)})) return;
         }
     afterHierSetSwitch25:
         call.leave(v0, 3);
@@ -29411,19 +29411,19 @@ brightnessReadUiAmbient:
         const uint32_t hierCsPool5 = element<&ShellInfo::entries>(s5Value2 - 0xf0).item[5].cs;
         // type: hierCsPool5 HierCsPool
         f[3] = 0x447a0000u;
-        const uint32_t a0Value62 = element<&ShellInfo::switches>(shell37 + 0x320).item[5];
+        const uint32_t switchNode23 = element<&ShellInfo::switches>(shell37 + 0x320).item[5];
         as<HierCsPool>(hierCsPool5)->positionX = 0x447a0000u;
         product132 = bozo::fmul(ctx, uiBrightnessFactor, 0x41000000u);
         f[1] = product132;
         sdata->uiBrightnessFactor = uiBrightnessFactor;
         asInt85 = bozo::ps2f::toInt(product132);
         f[0] = asInt85;
-        const uint32_t a1Value14 = asInt85;
+        const uint32_t child = asInt85;
         call.leave(at, 0x447a0000);
         call.leave(v0, hierCsPool5);
         call.leave(v1, shell37);
-        call.leave(a0, a0Value62);
-        call.leave(a1, a1Value14);
+        call.leave(a0, switchNode23);
+        call.leave(a1, child);
         call.leave(s0, 0x4f0000);
         call.leave(s5, s5Value2);
     }
@@ -29735,11 +29735,11 @@ afterSetSliderPositions7:
         // type: v0Value29 GameData 0x251e60
         const uint32_t v1Value19 = whichControlConfigLine7 << 2;
         const uint32_t v1Value20 = v1Value19 + sym::uiControls.address;
-        const uint32_t a0Value67 = element<&ShellInfo::switches>(shell40 + 0x320).item[1];
+        const uint32_t switchNode24 = element<&ShellInfo::switches>(shell40 + 0x320).item[1];
         const uint32_t uiControls16 = element<&GameData::uiControls>(v1Value20);
         call.leave(v0, sym::uiControls.address);
         call.leave(v1, v1Value20);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch27, {argIn(a0, a0Value67), argIn(a1, uiControls16)})) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch27, {argIn(a0, switchNode24), argIn(a1, uiControls16)})) return;
     }
 afterHierSetSwitch27:
     call.leave(v0, 1);

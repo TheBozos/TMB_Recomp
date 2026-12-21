@@ -203,8 +203,8 @@ TMB_ROUTINE(0x18b6b8, "tireIsDrivableSlope__7VehicleP8_fvector", calls, v0)
             const uint64_t a1Value = call.reg64(a1);
             const uint64_t a0Value = call.reg64(a0);
             self = static_cast<uint32_t>(a0Value);
-            const uint32_t a0Value2 = call.sp();
-            call.leave(a0, a0Value2);
+            const uint32_t destination = call.sp();
+            call.leave(a0, destination);
             call.leave64(s0, a0Value);
             call.leave(s1, 1);
             call.leave64(s2, a1Value);
@@ -1130,9 +1130,9 @@ addedTire:
 positionSet:
     {
         const uint32_t cs = as<Vehicle>(self)->cs;
-        const uint64_t s2Value2 = call.reg64(s2);
+        const uint64_t source = call.reg64(s2);
         const uint32_t csPlus16 = cs + 0x10;
-        if (call.callGuest(8, kMathfCopyVector, kHierarchyMoved, {argIn(a0, csPlus16), argIn64(a1, s2Value2)})) return;
+        if (call.callGuest(8, kMathfCopyVector, kHierarchyMoved, {argIn(a0, csPlus16), argIn64(a1, source)})) return;
     }
 hierarchyMoved:
     velocityZ = as<Vehicle>(self)->velocityZ;
@@ -1225,10 +1225,10 @@ TMB_ROUTINE(0x18b570, "tireUpdateRotationFromPlane__7VehiclePA3_fP8_fvector", ca
         // type: matrix4 Matrix4
         const uint64_t a0Value = call.reg64(a0);
         const uint32_t matrix4Plus32 = static_cast<uint32_t>(matrix4) + 0x20;
-        const uint64_t a2Value = call.reg64(a2);
+        const uint64_t source = call.reg64(a2);
         const uint32_t matrix4Plus16 = static_cast<uint32_t>(matrix4) + 0x10;
         call.leave(a0, matrix4Plus32);
-        call.leave64(a1, a2Value);
+        call.leave64(a1, source);
         call.leave64(s0, matrix4);
         matrix = call.reg(s0);
         call.leave(s1, matrix4Plus16);

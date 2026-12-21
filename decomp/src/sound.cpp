@@ -37771,9 +37771,9 @@ speedAdjusted:
     {
         f[13] = f[21];
         f[12] = 0x3f800000u;
-        const uint64_t s3Value = call.reg64(s3);
+        const uint64_t vehicleSound2 = call.reg64(s3);
         call.leave(at, 0x3f800000);
-        if (call.callGuest(8, kUpdateVehicleEngine, kPlayerEngine, {argIn64(a0, s3Value)})) return;
+        if (call.callGuest(8, kUpdateVehicleEngine, kPlayerEngine, {argIn64(a0, vehicleSound2)})) return;
     }
 playerEngine:
     if (call.callGuest(8, kUpdateGeneralVehicleSounds, kPlayerGeneral, {argIn(a2, as<VehicleSoundUpdateVehicleSoundFrame>(call.sp())->pan), argIn64(a0, call.reg64(s3)), argIn(a1, as<VehicleSoundUpdateVehicleSoundFrame>(call.sp())->volume)})) return;
@@ -37798,10 +37798,10 @@ aIMixed:
             asFloat3 = bozo::ps2f::fromInt(volume3);
             f[0] = asFloat3;
             f[13] = f[21];
-            const uint64_t s3Value2 = call.reg64(s3);
+            const uint64_t vehicleSound3 = call.reg64(s3);
             f[12] = bozo::fmul(ctx, asFloat3, 0x3a800000u);
             call.leave(at, 0x3a800000);
-            if (call.callGuest(8, kUpdateAIVehicleEngine, kAIEngine, {argIn64(a0, s3Value2)})) return;
+            if (call.callGuest(8, kUpdateAIVehicleEngine, kAIEngine, {argIn64(a0, vehicleSound3)})) return;
         }
     aIEngine:
         if (call.callGuest(8, kUpdateGeneralVehicleSounds, kAIGeneral, {argIn(a2, as<VehicleSoundUpdateVehicleSoundFrame>(call.sp())->pan), argIn64(a0, call.reg64(s3)), argIn(a1, as<VehicleSoundUpdateVehicleSoundFrame>(call.sp())->volume)})) return;

@@ -140,7 +140,7 @@ TMB_ROUTINE(0x143108, "InitJetAfter__7JunkJet", calls, none)
         f[0] = 0x3f000000u;
         const uint64_t a0Value = call.reg64(a0);
         as<JunkJetInitJetAfterFrame>(call.sp())->savedF20 = f[20];
-        const uint32_t a0Value2 = static_cast<uint32_t>(a0Value) + 0x20;
+        const uint32_t vector2 = static_cast<uint32_t>(a0Value) + 0x20;
         as<JunkJetInitJetAfterFrame>(call.sp())->savedF21 = f[21];
         fieldAt<&JunkJet::jetRollSpeed>(static_cast<uint32_t>(a0Value) + 0x10) = 0;
         fieldAt<&JunkJet::crashing>(static_cast<uint32_t>(a0Value) + 0x4) = 0;
@@ -154,7 +154,7 @@ TMB_ROUTINE(0x143108, "InitJetAfter__7JunkJet", calls, none)
         f[13] = 0x408ccccdu; // 4.4f
         fieldAt<&JunkJet::jetHalf14>(static_cast<uint32_t>(a0Value) + 0x14) = 0x3f000000u;
         call.leave(at, 0x3f000000);
-        call.leave(a0, a0Value2);
+        call.leave(a0, vector2);
         call.leave64(s0, a0Value);
         self = call.reg(s0);
         call.leave(s1, 1);
@@ -164,38 +164,38 @@ afterMathfSetFVector1:
     {
         f[20] = 0x43480000u;
         f[12] = 0xc5638000u; // -3640.0f
-        const uint32_t a0Value3 = self + 0x80;
+        const uint32_t vector3 = self + 0x80;
         f[13] = 0xc55be000u; // -3518.0f
         f[14] = 0x43480000u;
         call.leave(at, 0x43480000);
-        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2, {argIn(a0, a0Value3)})) return;
+        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2, {argIn(a0, vector3)})) return;
     }
 afterMathfSetFVector2:
     {
         f[12] = 0xc2fc0000u;
-        const uint32_t a0Value4 = self + 0x90;
+        const uint32_t vector4 = self + 0x90;
         f[13] = 0x44d34000u; // 1690.0f
         f[14] = f[20];
         call.leave(at, 0xc2fc0000u);
-        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3, {argIn(a0, a0Value4)})) return;
+        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3, {argIn(a0, vector4)})) return;
     }
 afterMathfSetFVector3:
     {
         f[12] = 0x4517d000u; // 2429.0f
-        const uint32_t a0Value5 = self + 0xa0;
+        const uint32_t vector5 = self + 0xa0;
         f[13] = 0x41980000u;
         f[14] = f[20];
         call.leave(at, 0x41980000);
-        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4, {argIn(a0, a0Value5)})) return;
+        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4, {argIn(a0, vector5)})) return;
     }
 afterMathfSetFVector4:
     {
         f[12] = 0x40000000u;
-        const uint32_t a0Value6 = self + 0xb0;
+        const uint32_t vector6 = self + 0xb0;
         f[13] = 0xc4efa000u; // -1917.0f
         f[14] = f[20];
         call.leave(at, 0x40000000);
-        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector5, {argIn(a0, a0Value6)})) return;
+        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector5, {argIn(a0, vector6)})) return;
     }
 afterMathfSetFVector5:
     f[12] = 0xc523c000u; // -2620.0f
@@ -208,18 +208,18 @@ afterMathfSetFVector6:
         f[12] = 0xc5476000u; // -3190.0f
         f[13] = 0xc3000000u;
         f[14] = 0x44160000u;
-        const uint32_t a0Value7 = self + 0xd0;
+        const uint32_t vector7 = self + 0xd0;
         call.leave(at, 0x44160000);
-        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector7, {argIn(a0, a0Value7)})) return;
+        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector7, {argIn(a0, vector7)})) return;
     }
 afterMathfSetFVector7:
     {
         f[12] = 0xc4538000u; // -846.0f
         f[13] = 0x43a00000u;
         f[14] = 0xc2700000u;
-        const uint32_t a0Value8 = self + 0xe0;
+        const uint32_t vector8 = self + 0xe0;
         call.leave(at, 0xc2700000u);
-        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector8, {argIn(a0, a0Value8)})) return;
+        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector8, {argIn(a0, vector8)})) return;
     }
 afterMathfSetFVector8:
      if (call.callGuest(8, kCsCreate, kAfterCsCreate)) return;
@@ -244,8 +244,8 @@ afterCsCreate:
             f[12] = f[21];
             f[14] = 0x3f074ad7u; // 0.528486f
             f[13] = f[12];
-            const uint32_t a0Value10 = cs2 + 0x60;
-            if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector10, {argIn(a0, a0Value10)})) return;
+            const uint32_t vector = cs2 + 0x60;
+            if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector10, {argIn(a0, vector)})) return;
         }
     afterMathfSetFVector10:
         {
@@ -515,9 +515,9 @@ afterSmoothEasyIn2:
 afterMulTransVec:
     {
         const uint32_t cs5 = fieldAt<&JunkJet::cs>(self + 0x70);
-        const uint64_t a2Value2 = call.reg64(sp);
+        const uint64_t rhs = call.reg64(sp);
         const uint32_t cs5Plus16 = cs5 + 0x10;
-        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector, {argIn(a0, cs5Plus16), argIn(a1, cs5Plus16), argIn64(a2, a2Value2)})) return;
+        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector, {argIn(a0, cs5Plus16), argIn(a1, cs5Plus16), argIn64(a2, rhs)})) return;
     }
 afterMathfAddVector:
     {
@@ -556,9 +556,9 @@ afterMathfManhatDist:
     {
         const uint32_t cs7 = as<JunkJet>(self)->cs;
         as<JunkJet>(self)->waypoint = call.reg(v0);
-        const uint32_t a1Value6 = self + 0xd0;
+        const uint32_t source = self + 0xd0;
         const uint32_t cs7Plus16 = cs7 + 0x10;
-        if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector1, {argIn(a0, cs7Plus16), argIn(a1, a1Value6)})) return;
+        if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector1, {argIn(a0, cs7Plus16), argIn(a1, source)})) return;
     }
 afterMathfCopyVector1:
     {
@@ -566,8 +566,8 @@ afterMathfCopyVector1:
         const uint32_t cs8 = as<JunkJet>(self)->cs;
         f[14] = 0x3fc90fdbu; // 1.5708f
         f[13] = 0u;
-        const uint32_t a0Value8 = cs8 + 0x60;
-        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1, {argIn(a0, a0Value8)})) return;
+        const uint32_t vector2 = cs8 + 0x60;
+        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1, {argIn(a0, vector2)})) return;
     }
 afterMathfSetFVector1:
     call.leave(v0, 1);
@@ -578,10 +578,10 @@ restartLoop:
     {
         const uint32_t cs9 = fieldAt<&JunkJet::cs>(self + 0x70);
         fieldAt<&JunkJet::waypoint>(self + 0x74) = 1u;
-        const uint32_t a1Value7 = self + 0x80;
+        const uint32_t source2 = self + 0x80;
         const uint32_t cs9Plus16 = cs9 + 0x10;
         call.leave(v0, 1);
-        if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector2, {argIn(a0, cs9Plus16), argIn(a1, a1Value7)})) return;
+        if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector2, {argIn(a0, cs9Plus16), argIn(a1, source2)})) return;
     }
 afterMathfCopyVector2:
     {
@@ -590,8 +590,8 @@ afterMathfCopyVector2:
         const uint32_t cs10 = fieldAt<&JunkJet::cs>(self + 0x70);
         f[14] = 0x3f074ad7u; // 0.528486f
         f[13] = 0u;
-        const uint32_t a0Value10 = cs10 + 0x60;
-        call.leave(a0, a0Value10);
+        const uint32_t vector = cs10 + 0x60;
+        call.leave(a0, vector);
         call.leave(s1, s1Value);
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
@@ -1063,9 +1063,9 @@ afterMathfRotMatrixRPH:
 afterMulTransVec1:
     {
         const uint32_t cs4 = as<JunkJet>(junkJetSaved)->cs;
-        const uint64_t a2Value2 = call.reg64(sp);
+        const uint64_t rhs3 = call.reg64(sp);
         const uint32_t cs4Plus16 = cs4 + 0x10;
-        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1, {argIn(a0, cs4Plus16), argIn(a1, cs4Plus16), argIn64(a2, a2Value2)})) return;
+        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1, {argIn(a0, cs4Plus16), argIn(a1, cs4Plus16), argIn64(a2, rhs3)})) return;
     }
 afterMathfAddVector1:
     {
@@ -1135,10 +1135,10 @@ afterMathfRandf2:
 afterMulTransVec2:
     {
         const uint32_t cs7 = as<JunkJet>(junkJetSaved)->cs;
-        const uint64_t a0Value7 = call.reg64(sp);
-        const uint64_t a2Value4 = call.reg64(sp);
+        const uint64_t sum5 = call.reg64(sp);
+        const uint64_t rhs4 = call.reg64(sp);
         const uint32_t cs7Plus16 = cs7 + 0x10;
-        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2, {argIn64(a0, a0Value7), argIn(a1, cs7Plus16), argIn64(a2, a2Value4)})) return;
+        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2, {argIn64(a0, sum5), argIn(a1, cs7Plus16), argIn64(a2, rhs4)})) return;
     }
 afterMathfAddVector2:
     {
@@ -1173,11 +1173,11 @@ afterMulTransVec3:
     {
         f[20] = 0x41400000u;
         const uint32_t cs8 = as<JunkJet>(junkJetSaved)->cs;
-        const uint64_t a0Value9 = call.reg64(sp);
-        const uint64_t a2Value6 = call.reg64(sp);
+        const uint64_t sum6 = call.reg64(sp);
+        const uint64_t rhs5 = call.reg64(sp);
         const uint32_t cs8Plus16 = cs8 + 0x10;
         call.leave(at, 0x41400000);
-        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector3, {argIn64(a0, a0Value9), argIn(a1, cs8Plus16), argIn64(a2, a2Value6)})) return;
+        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector3, {argIn64(a0, sum6), argIn(a1, cs8Plus16), argIn64(a2, rhs5)})) return;
     }
 afterMathfAddVector3:
     call.move(a0, sp);
@@ -1202,10 +1202,10 @@ afterParticleCreateFx1:
 afterMulTransVec4:
     {
         const uint32_t cs10 = as<JunkJet>(junkJetSaved)->cs;
-        const uint64_t a0Value11 = call.reg64(sp);
-        const uint64_t a2Value8 = call.reg64(sp);
+        const uint64_t sum2 = call.reg64(sp);
+        const uint64_t rhs6 = call.reg64(sp);
         const uint32_t cs10Plus16 = cs10 + 0x10;
-        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector4, {argIn64(a0, a0Value11), argIn(a1, cs10Plus16), argIn64(a2, a2Value8)})) return;
+        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector4, {argIn64(a0, sum2), argIn(a1, cs10Plus16), argIn64(a2, rhs6)})) return;
     }
 afterMathfAddVector4:
     call.move(a0, sp);
@@ -1233,12 +1233,12 @@ crashed:
 afterBlowCarsInJetCrash:
     {
         f[20] = 0x41400000u;
-        const uint64_t s1Value2 = call.reg64(s1);
+        const uint64_t vector = call.reg64(s1);
         f[12] = f[21];
         f[13] = f[21];
         f[14] = f[21];
         call.leave(at, 0x41400000);
-        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector, {argIn64(a0, s1Value2)})) return;
+        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector, {argIn64(a0, vector)})) return;
     }
 afterMathfSetFVector:
     {
@@ -1282,10 +1282,10 @@ afterBlowDebris:
 afterMulTransVec5:
     {
         const uint32_t cs15 = as<JunkJet>(junkJetSaved)->cs;
-        const uint64_t a0Value14 = call.reg64(sp);
-        const uint64_t a2Value11 = call.reg64(sp);
+        const uint64_t sum3 = call.reg64(sp);
+        const uint64_t rhs = call.reg64(sp);
         const uint32_t cs15Plus16 = cs15 + 0x10;
-        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector5, {argIn64(a0, a0Value14), argIn(a1, cs15Plus16), argIn64(a2, a2Value11)})) return;
+        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector5, {argIn64(a0, sum3), argIn(a1, cs15Plus16), argIn64(a2, rhs)})) return;
     }
 afterMathfAddVector5:
     call.move(a0, sp);
@@ -1310,10 +1310,10 @@ afterParticleCreateFx4:
 afterMulTransVec6:
     {
         const uint32_t cs17 = as<JunkJet>(junkJetSaved)->cs;
-        const uint64_t a0Value16 = call.reg64(sp);
-        const uint64_t a2Value13 = call.reg64(sp);
+        const uint64_t sum4 = call.reg64(sp);
+        const uint64_t rhs2 = call.reg64(sp);
         const uint32_t cs17Plus16 = cs17 + 0x10;
-        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector6, {argIn64(a0, a0Value16), argIn(a1, cs17Plus16), argIn64(a2, a2Value13)})) return;
+        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector6, {argIn64(a0, sum4), argIn(a1, cs17Plus16), argIn64(a2, rhs2)})) return;
     }
 afterMathfAddVector6:
     call.move(a0, sp);

@@ -312,10 +312,10 @@ afterAllocPedDbId:
             const uint32_t attractPoints = fieldAt<&TheGame::attractPoints>(call.reg(s0));
             const uint32_t a1Value5 = call.reg(v0) << 5;
             fieldAt<&BurnMan::attractPoint>(self + 0x4c) = call.reg(v0);
-            const uint64_t s3Value2 = call.reg64(s3);
-            const uint32_t a1Value6 = attractPoints + a1Value5;
+            const uint64_t destination = call.reg64(s3);
+            const uint32_t source = attractPoints + a1Value5;
             call.leave(v1, attractPoints);
-            if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector, {argIn64(a0, s3Value2), argIn(a1, a1Value6)})) return;
+            if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector, {argIn64(a0, destination), argIn(a1, source)})) return;
         }
     afterMathfCopyVector:
         {
@@ -356,12 +356,12 @@ afterAllocPedDbId:
     offsetRotated:
         {
             const uint32_t vehicle5 = fieldAt<&BurnMan::vehicle>(self + 0x34);
-            const uint64_t s2Value3 = call.reg64(s2);
-            const uint64_t s2Value4 = call.reg64(s2);
+            const uint64_t sum = call.reg64(s2);
+            const uint64_t lhs = call.reg64(s2);
             const uint32_t cs3 = as<Vehicle>(vehicle5)->cs;
             const uint32_t cs3Plus16 = cs3 + 0x10;
             call.leave(v0, vehicle5);
-            if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector, {argIn64(a0, s2Value3), argIn64(a1, s2Value4), argIn(a2, cs3Plus16)})) return;
+            if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector, {argIn64(a0, sum), argIn64(a1, lhs), argIn(a2, cs3Plus16)})) return;
         }
     afterMathfAddVector:
         if (call.callGuest(8, kHdReparentCsGrid, kAfterHdReparentCsGrid, {argIn64(a0, call.reg64(s6))})) return;
@@ -548,10 +548,10 @@ afterAllocPedDbId:
             const uint32_t points = as<AttractorPoints>(attractorPoints)->points;
             const uint32_t a1Value = call.reg(v0) << 5;
             as<BurnMan>(burnManSaved)->attractPoint = call.reg(v0);
-            const uint64_t s1Value = call.reg64(s1);
-            const uint32_t a1Value2 = points + a1Value;
+            const uint64_t destination = call.reg64(s1);
+            const uint32_t source = points + a1Value;
             call.leave(v1, points);
-            if (call.callGuest(8, kMathfCopyVector, kTargetCopied, {argIn64(a0, s1Value), argIn(a1, a1Value2)})) return;
+            if (call.callGuest(8, kMathfCopyVector, kTargetCopied, {argIn64(a0, destination), argIn(a1, source)})) return;
         }
     targetCopied:
         if (call.callGuest(8, kMathfRotationFromPointToPoint, kAfterMathfRotationFromPointToPoint, {argIn64(a2, call.reg64(s1)), argIn64(a0, call.reg64(sp)), argIn64(a1, call.reg64(s4))})) return;
@@ -837,11 +837,11 @@ TMB_ROUTINE(0x112870, "Move__7BurnMan", calls, none)
     if (wide(word) == 0)
         goto done;
     {
-        const uint64_t a0Value2 = call.reg64(sp);
+        const uint64_t destination = call.reg64(sp);
         f[20] = 0x40a00000u;
-        const uint64_t s5Value2 = call.reg64(s5);
+        const uint64_t source = call.reg64(s5);
         call.leave(at, 0x40a00000);
-        if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector, {argIn64(a0, a0Value2), argIn64(a1, s5Value2)})) return;
+        if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector, {argIn64(a0, destination), argIn64(a1, source)})) return;
     }
 afterMathfCopyVector:
     savedF0 = as<BurnManMoveFrame>(call.sp())->savedF0;
@@ -1108,15 +1108,15 @@ TMB_ROUTINE(0x112ad8, "UpdateHeading__7BurnMan", calls, none)
     if (wide(word) == 0)
         goto done;
     {
-        const uint32_t s1Value = self + 0x20;
+        const uint32_t lhs = self + 0x20;
         const uint32_t wordSavedPlus16 = wordSaved + 0x10;
         const uint32_t s4Value = call.reg(v0) + 0x155290u;
-        const uint64_t a0Value2 = call.reg64(sp);
+        const uint64_t difference4 = call.reg64(sp);
         call.leave64(v1, 0x155290ull);
-        call.leave64(a0, a0Value2);
-        call.leave(a1, s1Value);
+        call.leave64(a0, difference4);
+        call.leave(a1, lhs);
         call.leave(a2, wordSavedPlus16);
-        call.leave(s1, s1Value);
+        call.leave(s1, lhs);
         call.leave(s3, wordSavedPlus16);
         call.leave(s4, s4Value);
     }
@@ -1139,10 +1139,10 @@ measured:
             const uint32_t attractPoints = fieldAt<&TheGame::attractPoints>(call.reg(s4));
             const uint32_t a1Value = call.reg(v0) << 5;
             fieldAt<&BurnMan::attractPoint>(self + 0x4c) = call.reg(v0);
-            const uint64_t s1Value2 = call.reg64(s1);
-            const uint32_t a1Value2 = attractPoints + a1Value;
+            const uint64_t destination = call.reg64(s1);
+            const uint32_t source = attractPoints + a1Value;
             call.leave(v1, attractPoints);
-            if (call.callGuest(8, kMathfCopyVector, kTargetCopied, {argIn64(a0, s1Value2), argIn(a1, a1Value2)})) return;
+            if (call.callGuest(8, kMathfCopyVector, kTargetCopied, {argIn64(a0, destination), argIn(a1, source)})) return;
         }
     targetCopied:
         {

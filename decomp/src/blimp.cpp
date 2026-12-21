@@ -274,11 +274,11 @@ afterMathfSetFVector3:
     {
         f[20] = 0x44c16000u; // 1547.0f
         f[12] = 0xc4ac0000u;
-        const uint32_t a0Value4 = blimpSaved + 0x50;
+        const uint32_t vector = blimpSaved + 0x50;
         f[13] = f[21];
         f[14] = f[23];
         call.leave(at, 0xc4ac0000u);
-        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4, {argIn(a0, a0Value4)})) return;
+        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4, {argIn(a0, vector)})) return;
     }
 afterMathfSetFVector4:
     f[12] = 0xc4b7c000u; // -1470.0f
@@ -323,8 +323,8 @@ afterMathfSetFVector8:
         f[12] = f[22];
         f[13] = f[12];
         f[14] = f[12];
-        const uint32_t a0Value5 = cs + 0x60;
-        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector9, {argIn(a0, a0Value5)})) return;
+        const uint32_t vector2 = cs + 0x60;
+        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector9, {argIn(a0, vector2)})) return;
     }
 afterMathfSetFVector9:
     {
@@ -645,9 +645,9 @@ afterMathfRotMatrixRPH:
 afterTransform:
     {
         const uint32_t a0Value7 = call.read<uint32_t>(self + 0x30);
-        const uint64_t a2Value2 = call.reg64(sp);
+        const uint64_t rhs = call.reg64(sp);
         const uint32_t a0Value8 = a0Value7 + 0x10;
-        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector, {argIn(a0, a0Value8), argIn(a1, a0Value8), argIn64(a2, a2Value2)})) return;
+        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector, {argIn(a0, a0Value8), argIn(a1, a0Value8), argIn64(a2, rhs)})) return;
     }
 afterMathfAddVector:
     {
@@ -857,9 +857,9 @@ afterHdHatTest:
     afterTransform1:
         {
             const uint32_t cs3 = as<Blimp>(blimpSaved)->cs;
-            const uint64_t s0Value2 = call.reg64(s0);
+            const uint64_t rhs = call.reg64(s0);
             const uint32_t cs3Plus16 = cs3 + 0x10;
-            if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1, {argIn(a0, cs3Plus16), argIn(a1, cs3Plus16), argIn64(a2, s0Value2)})) return;
+            if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1, {argIn(a0, cs3Plus16), argIn(a1, cs3Plus16), argIn64(a2, rhs)})) return;
         }
     afterMathfAddVector1:
         {
@@ -927,10 +927,10 @@ afterHdHatTest:
         afterTransform2:
             {
                 const uint32_t cs6 = as<Blimp>(blimpSaved)->cs;
-                const uint64_t s0Value6 = call.reg64(s0);
-                const uint64_t s0Value7 = call.reg64(s0);
+                const uint64_t sum2 = call.reg64(s0);
+                const uint64_t rhs2 = call.reg64(s0);
                 const uint32_t cs6Plus16 = cs6 + 0x10;
-                if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2, {argIn64(a0, s0Value6), argIn(a1, cs6Plus16), argIn64(a2, s0Value7)})) return;
+                if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2, {argIn64(a0, sum2), argIn(a1, cs6Plus16), argIn64(a2, rhs2)})) return;
             }
         afterMathfAddVector2:
             {
@@ -1107,8 +1107,8 @@ afterMathfSetFVector2:
         f[12] = f[20];
         f[13] = f[12];
         f[14] = f[12];
-        const uint32_t a0Value14 = cs10 + 0x60;
-        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3, {argIn(a0, a0Value14)})) return;
+        const uint32_t vector = cs10 + 0x60;
+        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3, {argIn(a0, vector)})) return;
     }
 afterMathfSetFVector3:
     {

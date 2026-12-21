@@ -711,9 +711,9 @@ checkWeapon:
     }
     {
         const uint64_t a2Value3 = call.reg64(a2);
-        const uint32_t a0Value6 = call.reg(v0) + 0x190c20u;
+        const uint32_t weapons = call.reg(v0) + 0x190c20u;
         const uint64_t node = call.reg64(s0);
-        if (call.callGuest(8, kAddWeaponEpNode, kAfterAddWeaponEpNode, {argIn(a0, a0Value6), argIn64(a1, a2Value3), argIn64(a2, node)})) return;
+        if (call.callGuest(8, kAddWeaponEpNode, kAfterAddWeaponEpNode, {argIn(a0, weapons), argIn64(a1, a2Value3), argIn64(a2, node)})) return;
     }
 afterAddWeaponEpNode:
     call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);

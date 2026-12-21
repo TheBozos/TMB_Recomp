@@ -1125,13 +1125,13 @@ group:
             f[0] = c3_14159;
             f[1] = 0x43340000u;
             f[20] = 0;
-            const uint64_t s0Value = call.reg64(s0);
+            const uint64_t vector = call.reg64(s0);
             product = bozo::fmul(ctx, asFloat, c3_14159);
             f[12] = 0u;
             f[13] = 0u;
             f[14] = bozo::fdiv(ctx, product, 0x43340000u);
             call.leave(at, 0x43340000);
-            if (call.callGuest(8, kMathfSetFVector, kAngleSet, {argIn64(a0, s0Value)})) return;
+            if (call.callGuest(8, kMathfSetFVector, kAngleSet, {argIn64(a0, vector)})) return;
         }
     angleSet:
         if (call.callGuest(8, kMathfRotMatrixRPH, kRotated, {argIn64(a0, call.reg64(sp)), argIn64(a1, call.reg64(s0))})) return;
@@ -2305,14 +2305,14 @@ depthDrawn:
             c3_14159 = 0x40490fdbu; // 3.14159f
             f[0] = c3_14159;
             f[1] = 0x43340000u;
-            const uint32_t s0Value = call.sp() + offsetof(AttractorPointsAttractGetRandomPositionInGroupFrame, offsetX);
+            const uint32_t vector = call.sp() + offsetof(AttractorPointsAttractGetRandomPositionInGroupFrame, offsetX);
             f[12] = f[20];
             product = bozo::fmul(ctx, asFloat, c3_14159);
             f[13] = f[20];
             f[14] = bozo::fdiv(ctx, product, 0x43340000u);
             call.leave(at, 0x43340000);
-            call.leave(a0, s0Value);
-            call.leave(s0, s0Value);
+            call.leave(a0, vector);
+            call.leave(s0, vector);
         }
         if (call.callGuest(8, kMathfSetFVector, kAngleSet)) return;
     angleSet:

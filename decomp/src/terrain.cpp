@@ -8264,11 +8264,11 @@ TMB_ROUTINE(0x1f2370, "terrainTestCell__FP8_fvectorT0P9_hdResultP15_terrainconte
         if (bspHit == 0)
             goto missBoxDrawn;
         {
-            const uint64_t s3Value2 = call.reg64(s3);
-            const uint64_t s2Value = call.reg64(s2);
+            const uint64_t source = call.reg64(s3);
+            const uint64_t destination = call.reg64(s2);
             as<TerrainTestCellFrame>(call.sp())->hitFlag = 1u;
             call.leave(v1, 1);
-            if (call.callGuest(8, kMathfCopyVector, kBspPoint, {argIn64(a0, s2Value), argIn64(a1, s3Value2)})) return;
+            if (call.callGuest(8, kMathfCopyVector, kBspPoint, {argIn64(a0, destination), argIn64(a1, source)})) return;
         }
     bspPoint:
         call.leave(s1, call.sp() + offsetof(TerrainTestCellFrame, firstNormalX));
@@ -8278,14 +8278,14 @@ TMB_ROUTINE(0x1f2370, "terrainTestCell__FP8_fvectorT0P9_hdResultP15_terrainconte
         {
             const uint32_t hitFlag = as<TerrainTestCellFrame>(call.sp())->hitFlag;
             const uint32_t bspMaterial = as<TerrainTestCellFrame>(call.sp())->bspMaterial;
-            const uint64_t s3Value3 = call.reg64(s3);
+            const uint64_t source2 = call.reg64(s3);
             as<HdResult>(hdResult)->hit = hitFlag;
             as<Limits>(hdResult - 0x81)->nodes[1].result[0].volumeKind = 2u;
-            const uint64_t s7Value = call.reg64(s7);
+            const uint64_t destination2 = call.reg64(s7);
             as<HdResult>(hdResult)->volumeKind = bspMaterial;
             call.leave(v0, 2);
             call.leave(v1, bspMaterial);
-            if (call.callGuest(8, kMathfCopyVector, kResPoint, {argIn64(a0, s7Value), argIn64(a1, s3Value3)})) return;
+            if (call.callGuest(8, kMathfCopyVector, kResPoint, {argIn64(a0, destination2), argIn64(a1, source2)})) return;
         }
     resPoint:
         if (call.callGuest(8, kMathfCopyVector, kResNormal, {argIn64(a1, call.reg64(s0)), argIn(a0, hdResult + 0x10)})) return;
@@ -9407,10 +9407,10 @@ toTurned:
         const uint32_t deltaPtr = call.sp() + offsetof(TerrainRayTestFrame, deltaX);
         gridToX2 = as<TerrainRayTestFrame>(call.sp())->gridToX;
         as<TerrainRayTestFrame>(call.sp())->deltaPtr = deltaPtr;
-        const uint64_t s1Value2 = call.reg64(s1);
+        const uint64_t lhs = call.reg64(s1);
         gridToY = as<TerrainRayTestFrame>(call.sp())->gridToY;
         f[5] = std::bit_cast<uint32_t>(as<terraincontext>(call.reg(s7))->invTransX);
-        const uint64_t a2Value = call.reg64(sp);
+        const uint64_t rhs = call.reg64(sp);
         {
             const uint32_t f3Value2 = std::bit_cast<uint32_t>(as<terraincontext>(call.reg(s7))->invTransY);
             const uint32_t f4Value = std::bit_cast<uint32_t>(as<terraincontext>(call.reg(s7))->invTransZ);
@@ -9428,7 +9428,7 @@ toTurned:
             f[4] = f4Value;
         }
         call.leave(v1, deltaPtr);
-        if (call.callGuest(8, kMathfSubVector, kDelta, {argIn(a0, deltaPtr), argIn64(a1, s1Value2), argIn64(a2, a2Value)})) return;
+        if (call.callGuest(8, kMathfSubVector, kDelta, {argIn(a0, deltaPtr), argIn64(a1, lhs), argIn64(a2, rhs)})) return;
     }
 delta:
     {
@@ -11079,7 +11079,7 @@ fromTurned:
 toTurned:
     {
         const uint32_t collisionContext2 = sdata->collisionContext;
-        const uint64_t a2Value2 = call.reg64(sp);
+        const uint64_t rhs = call.reg64(sp);
         {
             const uint32_t gridToX2 = as<TerrainGetLOSFrame>(call.sp())->gridToX;
             const uint32_t f0Value3 = std::bit_cast<uint32_t>(as<terraincontext>(collisionContext2)->invTransX);
@@ -11103,7 +11103,7 @@ toTurned:
             f[3] = sum5;
         }
         call.leave(v0, collisionContext2);
-        if (call.callGuest(8, kMathfSubVector, kDelta, {argIn(a0, deltaPtr), argIn(a1, gridToPtr2), argIn64(a2, a2Value2)})) return;
+        if (call.callGuest(8, kMathfSubVector, kDelta, {argIn(a0, deltaPtr), argIn(a1, gridToPtr2), argIn64(a2, rhs)})) return;
     }
 delta:
     {
@@ -11385,13 +11385,13 @@ bspTested:
         if (call.callGuest(8, kMathfCopyVector, kBspPoint)) return;
     bspPoint:
         {
-            const uint32_t s0Value2 = call.sp() + offsetof(TerrainGetLOSFrame, firstNormalX);
+            const uint32_t destination = call.sp() + offsetof(TerrainGetLOSFrame, firstNormalX);
             const uint32_t bspNormalPtr = as<TerrainGetLOSFrame>(call.sp())->bspNormalPtr;
             as<TerrainGetLOSFrame>(call.sp())->walkDone = 1u;
             call.leave(v0, 1);
-            call.leave(a0, s0Value2);
+            call.leave(a0, destination);
             call.leave(a1, bspNormalPtr);
-            call.leave(s0, s0Value2);
+            call.leave(s0, destination);
         }
         if (call.callGuest(8, kMathfCopyVector, kBspNormal)) return;
     bspNormal:
@@ -11402,12 +11402,12 @@ bspTested:
             const uint32_t bspMaterial = as<TerrainGetLOSFrame>(call.sp())->bspMaterial;
             as<HdResult>(hdResult)->hit = hitFlag;
             as<HdResult>(hdResult)->terrainHit = 2u;
-            const uint64_t s1Value2 = call.reg64(s1);
+            const uint64_t source = call.reg64(s1);
             const uint32_t res2 = as<TerrainGetLOSFrame>(call.sp())->res;
             as<HdResult>(res2)->volumeKind = bspMaterial;
             call.leave(v0, 2);
             call.leave(v1, bspMaterial);
-            if (call.callGuest(8, kMathfCopyVector, kResPoint, {argIn(a0, res2), argIn64(a1, s1Value2)})) return;
+            if (call.callGuest(8, kMathfCopyVector, kResPoint, {argIn(a0, res2), argIn64(a1, source)})) return;
         }
     resPoint:
         if (call.callGuest(8, kMathfCopyVector, kResNormal, {argIn(a0, as<TerrainGetLOSFrame>(call.sp())->resNormalPtr), argIn(a1, as<TerrainGetLOSFrame>(call.sp())->bspNormalPtr)})) return;

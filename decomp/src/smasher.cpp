@@ -131,13 +131,13 @@ TMB_ROUTINE(0x1699c0, "Init__8Smashers", calls, none)
     {
         {
             const uint64_t a0Value = call.reg64(a0);
-            const uint32_t a0Value2 = static_cast<uint32_t>(a0Value) + 0x20;
+            const uint32_t animHandle = static_cast<uint32_t>(a0Value) + 0x20;
             fieldAt<&TheGame::smasherHitId>(static_cast<uint32_t>(a0Value) + 0x40) = 0x271bu;
             const uint32_t s1Value = static_cast<uint32_t>(a0Value) + 0x2c;
             const uint64_t s0Value = a0Value;
             self = static_cast<uint32_t>(s0Value);
             call.leave(v0, 0x271b);
-            call.leave(a0, a0Value2);
+            call.leave(a0, animHandle);
             call.leave(a1, 0x13ec);
             call.leave(a2, 0);
             call.leave(a3, 4);

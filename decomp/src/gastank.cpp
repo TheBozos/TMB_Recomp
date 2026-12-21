@@ -168,8 +168,8 @@ afterMathfSetFVector2:
             f[12] = f[20];
             f[14] = 0x4016cbe4u; // 2.35619f
             f[13] = f[12];
-            const uint32_t a0Value4 = cs2 + 0x60;
-            if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4, {argIn(a0, a0Value4)})) return;
+            const uint32_t vector = cs2 + 0x60;
+            if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4, {argIn(a0, vector)})) return;
         }
     afterMathfSetFVector4:
         call.leave(v1, as<GasTank>(gasTankSaved)->cs);
@@ -186,8 +186,8 @@ afterMathfSetFVector2:
             f[12] = f[20];
             f[14] = 0x40148ffcu; // 2.32129f
             f[13] = f[12];
-            const uint32_t a0Value5 = cs3 + 0x60;
-            if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector6, {argIn(a0, a0Value5)})) return;
+            const uint32_t vector2 = cs3 + 0x60;
+            if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector6, {argIn(a0, vector2)})) return;
         }
     afterMathfSetFVector6:
         call.leave(v1, as<GasTank>(gasTankSaved)->cs);
@@ -271,10 +271,10 @@ TMB_ROUTINE(0x135b88, "InitForReplay__7GasTanki", calls, none)
         const uint32_t v0Value = call.reg(v0) + 0x1aabc0u;
         as<GasTankInitForReplayFrame>(call.sp())->savedRa = call.reg64(ra);
         f[20] = 0;
-        const uint32_t a0Value2 = game + v0Value;
+        const uint32_t gasTank = game + v0Value;
         call.leave(v0, v0Value);
         call.leave64(v1, 0x1aabc0ull);
-        call.leave(a0, a0Value2);
+        call.leave(a0, gasTank);
         call.leave(a2, game);
         call.leave64(s0, a0Value);
         self = call.reg(s0);
@@ -479,9 +479,9 @@ TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
     afterMulTransVec:
         {
             const uint32_t cs = as<GasTank>(gasTankSaved)->cs;
-            const uint64_t s2Value = call.reg64(s2);
+            const uint64_t rhs = call.reg64(s2);
             const uint32_t csPlus16 = cs + 0x10;
-            if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1, {argIn(a0, csPlus16), argIn(a1, csPlus16), argIn64(a2, s2Value)})) return;
+            if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1, {argIn(a0, csPlus16), argIn(a1, csPlus16), argIn64(a2, rhs)})) return;
         }
     afterMathfAddVector1:
         {
@@ -514,10 +514,10 @@ TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
                 f[0] = 0x3f400000u;
                 const uint32_t cs8Plus16 = cs8 + 0x10;
                 as<FVector>(cs8 + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(c56_8395));
-                const uint64_t s2Value2 = call.reg64(s2);
+                const uint64_t destination = call.reg64(s2);
                 as<GasTank>(gasTankSaved)->verticalSpeed = 0x3f400000u;
                 call.leave(at, 0x3f400000);
-                if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector, {argIn64(a0, s2Value2), argIn(a1, cs8Plus16)})) return;
+                if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector, {argIn64(a0, destination), argIn(a1, cs8Plus16)})) return;
             }
         afterMathfCopyVector:
             {
@@ -597,11 +597,11 @@ TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
         {
             f[21] = 0x41700000u;
             f[12] = 0x3fc90fdbu; // 1.5708f
-            const uint64_t s2Value4 = call.reg64(s2);
+            const uint64_t vector = call.reg64(s2);
             f[13] = f[20];
             f[14] = f[20];
             call.leave(at, 0x41700000);
-            if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector, {argIn64(a0, s2Value4)})) return;
+            if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector, {argIn64(a0, vector)})) return;
         }
     afterMathfSetFVector:
         {
@@ -1002,22 +1002,22 @@ afterAnimationGetCurrentPercent:
         afterMathfRotMatrixH1:
             {
                 f[13] = 0x430c0000u;
-                const uint64_t s2Value2 = call.reg64(s2);
+                const uint64_t vector = call.reg64(s2);
                 f[12] = f[20];
                 f[14] = f[20];
                 call.leave(at, 0x430c0000);
-                if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1, {argIn64(a0, s2Value2)})) return;
+                if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1, {argIn64(a0, vector)})) return;
             }
         afterMathfSetFVector1:
             if (call.callGuest(8, kMulTransVec, kAfterMulTransVec1, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s2)), argIn64(a2, call.reg64(s2))})) return;
         afterMulTransVec1:
             {
                 const uint32_t which5 = as<GasTank>(self)->which;
-                const uint64_t s2Value3 = call.reg64(s2);
-                const uint64_t s2Value4 = call.reg64(s2);
+                const uint64_t sum6 = call.reg64(s2);
+                const uint64_t rhs = call.reg64(s2);
                 const uint32_t a1Value = which5 << 4;
-                const uint32_t a1Value2 = call.sp() + a1Value;
-                if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1, {argIn64(a0, s2Value3), argIn(a1, a1Value2), argIn64(a2, s2Value4)})) return;
+                const uint32_t lhs = call.sp() + a1Value;
+                if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1, {argIn64(a0, sum6), argIn(a1, lhs), argIn64(a2, rhs)})) return;
             }
         afterMathfAddVector1:
             call.leave(at, 0x43480000); // 200.0f
@@ -1077,22 +1077,22 @@ afterAnimationGetCurrentPercent:
     afterMathfRotMatrixH2:
         {
             f[13] = 0x43160000u;
-            const uint64_t s2Value5 = call.reg64(s2);
+            const uint64_t vector2 = call.reg64(s2);
             f[12] = f[20];
             f[14] = f[20];
             call.leave(at, 0x43160000);
-            if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2, {argIn64(a0, s2Value5)})) return;
+            if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2, {argIn64(a0, vector2)})) return;
         }
     afterMathfSetFVector2:
         if (call.callGuest(8, kMulTransVec, kAfterMulTransVec2, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s2)), argIn64(a2, call.reg64(s2))})) return;
     afterMulTransVec2:
         {
             const uint32_t which7 = as<GasTank>(self)->which;
-            const uint64_t s2Value6 = call.reg64(s2);
-            const uint64_t s2Value7 = call.reg64(s2);
+            const uint64_t sum7 = call.reg64(s2);
+            const uint64_t rhs2 = call.reg64(s2);
             const uint32_t a1Value3 = which7 << 4;
-            const uint32_t a1Value4 = call.sp() + a1Value3;
-            if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2, {argIn64(a0, s2Value6), argIn(a1, a1Value4), argIn64(a2, s2Value7)})) return;
+            const uint32_t lhs2 = call.sp() + a1Value3;
+            if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2, {argIn64(a0, sum7), argIn(a1, lhs2), argIn64(a2, rhs2)})) return;
         }
     afterMathfAddVector2:
         call.leave(at, 0xc1200000); // -10.0f

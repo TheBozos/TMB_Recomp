@@ -547,7 +547,7 @@ afterCarUnlockUpdate:
     afterParticleCreateFx4:
         {
             const uint32_t game3 = sdata->game;
-            const uint64_t s1Value2 = call.reg64(s1);
+            const uint64_t vector = call.reg64(s1);
             f[12] = 0xbfc90fdbu; // -1.5708f
             f[13] = f[21];
             const uint32_t v1Value3 = game3 + call.reg(s2);
@@ -555,7 +555,7 @@ afterCarUnlockUpdate:
             // type: v1Value3 TheGame 0x1a8000
             fieldAt<&TheGame::levelAnimOn29c0>(v1Value3 + 0x29c0) = 0;
             call.leave(v1, v1Value3);
-            if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector, {argIn64(a0, s1Value2)})) return;
+            if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector, {argIn64(a0, vector)})) return;
         }
     afterMathfSetFVector:
         {

@@ -597,7 +597,7 @@ TMB_ROUTINE(0x12e968, "initAfter__15FreewayTrainCar", calls, none)
     }
     // type: a1 HierCsPool
     {
-        const uint32_t a0Value2 = self + 0x10;
+        const uint32_t vector = self + 0x10;
         f[12] = 0;
         const uint32_t cs = call.read<uint32_t>(call.reg(v1) + 0xcc);
         f[13] = 0u;
@@ -611,7 +611,7 @@ TMB_ROUTINE(0x12e968, "initAfter__15FreewayTrainCar", calls, none)
         as<HierCsPool>(hierCsPool)->collideMe = 0;
         call.leave(v0, hierCsPool);
         call.leave(v1, epNode);
-        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector, {argIn(a0, a0Value2)})) return;
+        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector, {argIn(a0, vector)})) return;
     }
 afterMathfSetFVector:
     {
@@ -674,7 +674,7 @@ TMB_ROUTINE(0x12e788, "finishExplosion__15FreewayTrainCarP8_fvectorb", calls, no
     {
         const uint64_t a1Value = call.reg64(a1);
         const uint64_t freewayTrainCar = call.reg64(a0);
-        const uint64_t a0Value2 = call.reg64(sp);
+        const uint64_t vector = call.reg64(sp);
         as<FreewayTrainCarFinishExplosionFrame>(call.sp())->savedF20 = f[20];
         const uint64_t a2Value = call.reg64(a2);
         f[20] = 0;
@@ -687,7 +687,7 @@ TMB_ROUTINE(0x12e788, "finishExplosion__15FreewayTrainCarP8_fvectorb", calls, no
         f[14] = 0u;
         call.leave(v0, hierCsPool);
         call.leave(v1, 2);
-        call.leave64(a0, a0Value2);
+        call.leave64(a0, vector);
         call.leave64(s0, a2Value);
         call.leave64(s2, freewayTrainCar);
         freewayTrainCarSaved = call.reg(s2);
@@ -875,9 +875,9 @@ TMB_ROUTINE(0x12e408, "update__15FreewayTrainCar", calls, none)
     afterMathfSubVector:
         {
             const uint32_t node2 = as<FreewayTrainCar>(freewayTrainCarSaved)->node;
-            const uint64_t s0Value2 = call.reg64(s0);
+            const uint64_t destination = call.reg64(s0);
             const uint32_t node2Plus48 = node2 + 0x30;
-            if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector1, {argIn64(a0, s0Value2), argIn(a1, node2Plus48)})) return;
+            if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector1, {argIn64(a0, destination), argIn(a1, node2Plus48)})) return;
         }
     afterMathfCopyVector1:
         call.leave64(ra, as<FreewayTrainCarUpdateFrame>(call.sp())->savedRa);
@@ -902,17 +902,17 @@ TMB_ROUTINE(0x12e408, "update__15FreewayTrainCar", calls, none)
 afterMathfScaleVector:
     {
         const uint32_t hier = as<FreewayTrainCar>(freewayTrainCarSaved)->hier;
-        const uint64_t s0Value4 = call.reg64(s0);
-        const uint64_t s3Value2 = call.reg64(s3);
+        const uint64_t lhs = call.reg64(s0);
+        const uint64_t sum5 = call.reg64(s3);
         const uint32_t hierPlus16 = hier + 0x10;
-        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1, {argIn64(a0, s3Value2), argIn64(a1, s0Value4), argIn(a2, hierPlus16)})) return;
+        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1, {argIn64(a0, sum5), argIn64(a1, lhs), argIn(a2, hierPlus16)})) return;
     }
 afterMathfAddVector1:
     {
         const uint32_t hier2 = as<FreewayTrainCar>(freewayTrainCarSaved)->hier;
-        const uint64_t s1Value2 = call.reg64(s1);
+        const uint64_t rhs = call.reg64(s1);
         const uint32_t hier2Plus16 = hier2 + 0x10;
-        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2, {argIn(a0, hier2Plus16), argIn(a1, hier2Plus16), argIn64(a2, s1Value2)})) return;
+        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2, {argIn(a0, hier2Plus16), argIn(a1, hier2Plus16), argIn64(a2, rhs)})) return;
     }
 afterMathfAddVector2:
     {
@@ -971,11 +971,11 @@ afterMathfMulMatrix1:
 afterMathfMulMatrix2:
     {
         const uint32_t hier6 = as<FreewayTrainCar>(freewayTrainCarSaved)->hier;
-        const uint32_t s0Value5 = call.sp() + offsetof(FreewayTrainCarUpdateFrame, explodePosition);
+        const uint32_t destination2 = call.sp() + offsetof(FreewayTrainCarUpdateFrame, explodePosition);
         const uint32_t hier6Plus16 = hier6 + 0x10;
-        call.leave(a0, s0Value5);
+        call.leave(a0, destination2);
         call.leave(a1, hier6Plus16);
-        call.leave(s0, s0Value5);
+        call.leave(s0, destination2);
     }
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector2)) return;
 afterMathfCopyVector2:
@@ -1048,10 +1048,10 @@ afterMathfRandf1:
             f[1] = velocityY2;
             const uint32_t freewayTrainCarSavedPlus64 = freewayTrainCarSaved + 0x40;
             const uint32_t a1Value7 = carIndex3 << 4;
-            const uint32_t a1Value8 = a1Value7 + sym::g_carDestRotates.address;
+            const uint32_t source = a1Value7 + sym::g_carDestRotates.address;
             as<FreewayTrainCar>(freewayTrainCarSaved)->velocityY = velocityY2;
             call.leave(v0, sym::g_carDestRotates.address);
-            if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector3, {argIn(a0, freewayTrainCarSavedPlus64), argIn(a1, a1Value8)})) return;
+            if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector3, {argIn(a0, freewayTrainCarSavedPlus64), argIn(a1, source)})) return;
         }
     afterMathfCopyVector3:
         {

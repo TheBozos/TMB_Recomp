@@ -6495,8 +6495,8 @@ cardsDone:
     goto answer;
 noCard:
     {
-        const uint64_t s3Value2 = call.reg64(s3);
-        call.leave64(a0, s3Value2);
+        const uint64_t uiMemCard2 = call.reg64(s3);
+        call.leave64(a0, uiMemCard2);
         call.leave(a1, 0x4f0e00u);
         call.leave(s0, 0);
     }

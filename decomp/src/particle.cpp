@@ -3139,16 +3139,16 @@ TMB_ROUTINE(0x1e6610, "particleCreateFx__FP8_fvectorifPA3_ff", calls, v0)
     {
         {
             const uint32_t v1Value = call.reg(s3) << 6;
-            const uint32_t s0Value = fx + 0x2cf0;
+            const uint32_t sum = fx + 0x2cf0;
             const uint32_t v0Value = sym::EmitterInfo + v1Value;
             const uint32_t emitterInfo = element<&GameData::emitterInfo>(v0Value + 0x10);
-            const uint64_t s5Value = call.reg64(s5);
+            const uint64_t lhs = call.reg64(s5);
             call.leave(v0, v0Value);
             call.leave(v1, v1Value);
-            call.leave(a0, s0Value);
-            call.leave64(a1, s5Value);
+            call.leave(a0, sum);
+            call.leave64(a1, lhs);
             call.leave(a2, emitterInfo);
-            call.leave(s0, s0Value);
+            call.leave(s0, sum);
         }
         if (call.callGuest(8, kAddVector, kPlaced))
             return;
@@ -3950,17 +3950,17 @@ TMB_ROUTINE(0x1e7f70, "particleElectricArcAddPair__FiP8_fvectorT1i", calls, none
             const uint32_t v0Value4 = call.read<uint32_t>(record + 0x2e70);
             product7 = bozo::fmul(ctx, f[3], f[20]);
             f[0] = product7;
-            const uint64_t s1Value = call.reg64(s1);
+            const uint64_t source = call.reg64(s1);
             const uint32_t s0Value = v0Value4 << 5;
-            const uint32_t s1Value2 = call.reg(s4) + s0Value;
+            const uint32_t destination2 = call.reg(s4) + s0Value;
             const uint32_t v0Value5 = v0Value4 + 1;
             call.write<uint32_t>(record + 0x2e70, v0Value5);
             call.write<uint32_t>(record + 0x2c8c, product7);
             call.leave(v0, v0Value5);
-            call.leave(a0, s1Value2);
-            call.leave64(a1, s1Value);
+            call.leave(a0, destination2);
+            call.leave64(a1, source);
             call.leave(s0, s0Value);
-            call.leave(s1, s1Value2);
+            call.leave(s1, destination2);
             fVector = call.reg(s1);
         }
         if (call.callGuest(8, kCopyVector, kFromCopied))
@@ -3971,10 +3971,10 @@ TMB_ROUTINE(0x1e7f70, "particleElectricArcAddPair__FiP8_fvectorT1i", calls, none
     {
         {
             const uint32_t s0Value2 = call.reg(s0) + 0x10;
-            const uint64_t s3Value = call.reg64(s3);
-            const uint32_t a0Value = call.reg(s4) + s0Value2;
-            call.leave(a0, a0Value);
-            call.leave64(a1, s3Value);
+            const uint64_t source2 = call.reg64(s3);
+            const uint32_t destination = call.reg(s4) + s0Value2;
+            call.leave(a0, destination);
+            call.leave64(a1, source2);
             call.leave(s0, s0Value2);
         }
         if (call.callGuest(8, kCopyVector, kToCopied))
@@ -4104,7 +4104,7 @@ TMB_ROUTINE(0x1e8e88, "particleCreateFadingFlame__FP8_fvectoriT0f", calls, none)
             const uint32_t v1Value3 = v1Value2 + v0Value3;
             f[14] = 0u;
             f[0] = bozo::ps2f::fromInt(v1Value3);
-            const uint32_t a0Value = call.reg(s0) + 0x2d00;
+            const uint32_t vector = call.reg(s0) + 0x2d00;
             f[12] = 0u;
             f[13] = 0u;
             f[0] = bozo::fdiv(ctx, 0x3f800000u, f[0]);
@@ -4112,7 +4112,7 @@ TMB_ROUTINE(0x1e8e88, "particleCreateFadingFlame__FP8_fvectoriT0f", calls, none)
             call.leave(at, 0x3f800000);
             call.leave(v0, v0Value3);
             call.leave(v1, v1Value3);
-            if (call.callGuest(8, kMathfSetFVector, kVelocityZeroed, {argIn(a0, a0Value)})) return;
+            if (call.callGuest(8, kMathfSetFVector, kVelocityZeroed, {argIn(a0, vector)})) return;
         }
     velocityZeroed:
         // type: s0 Fx
@@ -5326,11 +5326,11 @@ TMB_ROUTINE(0x1e74c0, "particleElectricArc__FP8_fvectorT0UiUiffffiUiUi", calls, 
             const uint32_t fx3 = call.reg(a0) + sym::fx.address;
             as<Fx>(fx3)->kind = 6u;
             as<Fx>(fx3)->texture = 0xcu;
-            const uint64_t a0Value2 = call.reg64(sp);
+            const uint64_t difference4 = call.reg64(sp);
             as<Fx>(fx3)->alpha = 0x48u;
-            const uint64_t s0Value = a1Value;
+            const uint64_t lhs = a1Value;
             as<Fx>(fx3)->lifetime = call.reg(t2);
-            const uint64_t s6Value = a0Value;
+            const uint64_t rhs = a0Value;
             as<Fx>(fx3)->sizeMin = f[13];
             as<Fx>(fx3)->zScale = f[15];
             as<Fx>(fx3)->colorCount = 2u;
@@ -5344,9 +5344,9 @@ TMB_ROUTINE(0x1e74c0, "particleElectricArc__FP8_fvectorT0UiUiffffiUiUi", calls, 
             as<Fx>(fx3)->lightFlags = 0;
             call.leave(v0, pairCount);
             call.leave(v1, effectSlot2);
-            call.leave64(a0, a0Value2);
-            call.leave64(a1, s0Value);
-            call.leave64(a2, s6Value);
+            call.leave64(a0, difference4);
+            call.leave64(a1, lhs);
+            call.leave64(a2, rhs);
             call.leave(a3, 0x48);
             call.leave(s3, fx3);
             particle = call.reg(s3);
@@ -6027,14 +6027,14 @@ checkE58:
     }
     {
         const uint32_t attachMatrix = hierParticleEmitterSaved + 0x60;
-        const uint32_t s3Value = particle + 0x2cf0;
+        const uint32_t destination = particle + 0x2cf0;
         as<Fx>(particle)->attachAt = call.reg(v0);
         as<Fx>(particle)->attachMatrix = attachMatrix;
-        const uint32_t a1Value3 = hierParticleEmitterSaved + 0x10;
+        const uint32_t source = hierParticleEmitterSaved + 0x10;
         call.leave(v1, attachMatrix);
-        call.leave(a0, s3Value);
-        call.leave(a1, a1Value3);
-        call.leave(s3, s3Value);
+        call.leave(a0, destination);
+        call.leave(a1, source);
+        call.leave(s3, destination);
     }
     if (call.callGuest(8, kMathfCopyVector, kStartFromEmitter)) return;
 startFromEmitter:
@@ -6317,7 +6317,7 @@ notFlame:
             as<Fx>(call.reg(s0))->wind = wind;
             sum10 = bozo::fadd(ctx, f[3], c0_1);
             f[3] = sum10;
-            const uint32_t a0Value2 = call.reg(s0) + 0x2cf0;
+            const uint32_t destination = call.reg(s0) + 0x2cf0;
             const uint32_t offset = as<Fx>(parent)->offset;
             {
                 const uint32_t product4 = bozo::fmul(ctx, emitterInfo, sum9);
@@ -6340,7 +6340,7 @@ notFlame:
             }
             call.leave(v0, wind);
             call.leave(v1, sym::EmitterInfo.address);
-            if (call.callGuest(8, kMathfCopyVector, kSmokeStart, {argIn(a0, a0Value2), argIn(a1, offset), argIn(a2, parent), argIn(a3, 0x4c0000), argIn(t0, 0x4c0000), argIn(t1, sym::smokeWind.address)})) return;
+            if (call.callGuest(8, kMathfCopyVector, kSmokeStart, {argIn(a0, destination), argIn(a1, offset), argIn(a2, parent), argIn(a3, 0x4c0000), argIn(t0, 0x4c0000), argIn(t1, sym::smokeWind.address)})) return;
         }
     smokeStart:
         {
@@ -6509,11 +6509,11 @@ moved:
         goto restore;
     {
         // FireOffset;
-        const uint64_t s0Value = call.reg64(s0);
+        const uint64_t difference7 = call.reg64(s0);
         f[20] = 0x40a00000u;
-        const uint32_t a1Value = fxSaved + 0x60;
+        const uint32_t lhs = fxSaved + 0x60;
         call.leave(at, 0x40a00000);
-        if (call.callGuest(8, kMathfSubVector, kProbe, {argIn64(a0, s0Value), argIn(a1, a1Value), argIn(a2, sym::FireOffset.address)})) return;
+        if (call.callGuest(8, kMathfSubVector, kProbe, {argIn64(a0, difference7), argIn(a1, lhs), argIn(a2, sym::FireOffset.address)})) return;
     }
 probe:
     probeZ = as<EmitterMoveFrame>(call.sp())->probeZ;
@@ -7021,9 +7021,9 @@ rainPoint:
     {
         rainHandle = sdata->RainHandle;
         // fx+0x2c80;
-        const uint64_t s0Value5 = call.reg64(s0);
+        const uint64_t source = call.reg64(s0);
         call.leave(a0, rainHandle);
-        call.leave64(a1, s0Value5);
+        call.leave64(a1, source);
         call.leave(s1, (sym::fx.address + 0x2c80));
     }
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, rainHandle, call.reg(s2)));
@@ -8301,12 +8301,12 @@ fields:
     }
 move:
     {
-        const uint32_t s3Value5 = fx + 0x2c90;
-        fVector = s3Value5;
-        const uint64_t s4Value4 = call.reg64(s4);
-        call.leave64(a0, s4Value4);
-        call.leave(a1, s3Value5);
-        call.leave(s3, s3Value5);
+        const uint32_t source = fx + 0x2c90;
+        fVector = source;
+        const uint64_t destination = call.reg64(s4);
+        call.leave64(a0, destination);
+        call.leave(a1, source);
+        call.leave(s3, source);
     }
     if (call.callGuest(8, kMathfCopyVector, kOldPosition)) return;
 oldPosition:

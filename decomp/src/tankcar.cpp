@@ -115,9 +115,9 @@ afterAnimationGetHandle1:
     }
     {
         // rightTrackHandle;
-        const uint32_t a0Value2 = call.reg(a0) + sym::rightTrackHandle.address;
+        const uint32_t animHandle = call.reg(a0) + sym::rightTrackHandle.address;
         call.leave(v0, 0x500000);
-        call.leave(a0, a0Value2);
+        call.leave(a0, animHandle);
         call.leave(a1, 0x180);
         call.leave(a2, 0);
         call.leave(a3, 0x1b);

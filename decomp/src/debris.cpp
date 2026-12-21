@@ -1497,8 +1497,8 @@ afterTransform2:
     {
         const uint32_t pieces5 = element<&Debris::pieces>(call.reg(s0));
         const uint32_t rot2 = as<DebrisStuffBlowDebrisFrame>(call.sp())->rot;
-        const uint32_t a0Value4 = pieces5 + 0x60;
-        if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector1, {argIn(a0, a0Value4), argIn(a1, rot2)})) return;
+        const uint32_t destination = pieces5 + 0x60;
+        if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector1, {argIn(a0, destination), argIn(a1, rot2)})) return;
     }
 afterMathfCopyVector1:
     call.leave(v1, as<DebrisStuffBlowDebrisFrame>(call.sp())->fxId);
@@ -1804,9 +1804,9 @@ afterTransform5:
         const uint32_t s0Value8 = call.reg(s2) + s0Value7;
         // type: s0Value8 Debris 0x920
         const uint32_t pieces11 = element<&Debris::pieces>(s0Value8);
-        const uint32_t a0Value7 = pieces11 + 0x60;
+        const uint32_t destination2 = pieces11 + 0x60;
         call.leave(v0, pieceOffset2);
-        call.leave(a0, a0Value7);
+        call.leave(a0, destination2);
         call.leave(a1, rot4);
         call.leave(s0, s0Value8);
     }

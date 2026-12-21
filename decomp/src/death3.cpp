@@ -164,14 +164,14 @@ TMB_ROUTINE(0x120078, "Death3Update__Fv", calls, none)
         {
             const uint32_t s0Value4 = call.reg(v0) << 4;
             // conductorPos;
-            const uint64_t a0Value = call.reg64(sp);
-            const uint32_t s0Value5 = s0Value4 + sym::conductorPos.address;
-            const uint64_t a2Value = call.reg64(sp);
+            const uint64_t sum = call.reg64(sp);
+            const uint32_t lhs = s0Value4 + sym::conductorPos.address;
+            const uint64_t rhs = call.reg64(sp);
             call.leave(v1, sym::conductorPos.address);
-            call.leave64(a0, a0Value);
-            call.leave(a1, s0Value5);
-            call.leave64(a2, a2Value);
-            call.leave(s0, s0Value5);
+            call.leave64(a0, sum);
+            call.leave(a1, lhs);
+            call.leave64(a2, rhs);
+            call.leave(s0, lhs);
         }
         if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector)) return;
     afterMathfAddVector:

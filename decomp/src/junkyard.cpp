@@ -460,9 +460,9 @@ afterMathfSetFVector1:
         f[13] = 0;
         const uint32_t junkyardCs4 = fieldAt<&TheGame::junkyardCs>(v0Value7 + 0x2a3c);
         f[14] = 0x40490fdbu; // 3.14159f
-        const uint32_t a0Value7 = junkyardCs4 + 0x60;
+        const uint32_t vector = junkyardCs4 + 0x60;
         call.leave(v0, v0Value7);
-        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2, {argIn(a0, a0Value7)})) return;
+        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2, {argIn(a0, vector)})) return;
     }
 afterMathfSetFVector2:
     {
@@ -1459,9 +1459,9 @@ afterParticleCreateFx7:
         f[12] = 0x44518000u; // 838.0f
         f[13] = 0x44144000u; // 593.0f
         f[14] = 0x43480000u;
-        const uint64_t a0Value6 = call.reg64(sp);
+        const uint64_t vector = call.reg64(sp);
         call.leave(at, 0x43480000);
-        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1, {argIn64(a0, a0Value6)})) return;
+        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1, {argIn64(a0, vector)})) return;
     }
 afterMathfSetFVector1:
     f[12] = f[22];
@@ -1478,13 +1478,13 @@ afterParticleCreateFx8:
     {
         const uint32_t node = as<Destructible>(destructible)->node;
         f[12] = 0x3fc90fdbu; // 1.5708f
-        const uint64_t a0Value7 = call.reg64(sp);
+        const uint64_t vector2 = call.reg64(sp);
         call.write<uint8_t>(node + 8, 1u);
         f[13] = f[20];
         f[14] = f[20];
         call.leave(v0, 1);
         call.leave(v1, node);
-        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2, {argIn64(a0, a0Value7)})) return;
+        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2, {argIn64(a0, vector2)})) return;
     }
 afterMathfSetFVector2:
     {
@@ -1735,16 +1735,16 @@ TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
                 const uint32_t v1Value2 = index << 2;
                 const uint32_t v0Value = call.reg(a3) + call.reg(s3);
                 // type: v0Value TheGame 0x1b0000
-                const uint64_t s2Value = call.reg64(s2);
+                const uint64_t difference = call.reg64(s2);
                 const uint32_t v0Value2 = v0Value + v1Value2;
-                const uint64_t a1Value = call.reg64(sp);
+                const uint64_t lhs = call.reg64(sp);
                 const uint32_t playerVehicles = element<&TheGame::playerVehicles>(v0Value2 + 0x28b0);
-                const uint32_t a2Value = playerVehicles + 0x1d0;
+                const uint32_t rhs = playerVehicles + 0x1d0;
                 call.leave(v0, v0Value2);
                 call.leave(v1, v1Value2);
-                call.leave64(a0, s2Value);
-                call.leave64(a1, a1Value);
-                call.leave(a2, a2Value);
+                call.leave64(a0, difference);
+                call.leave64(a1, lhs);
+                call.leave(a2, rhs);
                 call.leave(s0, playerVehicles);
             }
             if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector1)) return;
@@ -1808,16 +1808,16 @@ TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
                 const uint32_t v1Value4 = index << 2;
                 const uint32_t v0Value5 = call.reg(a3) + call.reg(s3);
                 // type: v0Value5 TheGame 0x1b0000
-                const uint64_t s2Value2 = call.reg64(s2);
+                const uint64_t difference2 = call.reg64(s2);
                 const uint32_t v0Value6 = v0Value5 + v1Value4;
-                const uint64_t a1Value2 = call.reg64(sp);
+                const uint64_t lhs2 = call.reg64(sp);
                 const uint32_t aiVehicles = element<&TheGame::aiVehicles>(v0Value6 + 0x28c0);
-                const uint32_t a2Value2 = aiVehicles + 0x1d0;
+                const uint32_t rhs2 = aiVehicles + 0x1d0;
                 call.leave(v0, v0Value6);
                 call.leave(v1, v1Value4);
-                call.leave64(a0, s2Value2);
-                call.leave64(a1, a1Value2);
-                call.leave(a2, a2Value2);
+                call.leave64(a0, difference2);
+                call.leave64(a1, lhs2);
+                call.leave(a2, rhs2);
                 call.leave(s0, aiVehicles);
             }
             if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector2)) return;

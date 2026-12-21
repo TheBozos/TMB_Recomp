@@ -2010,13 +2010,13 @@ afterHierRegisterLocator:
     {
         const uint64_t flags3 = as<HierModeledFx>(call.reg(s2))->flags;
         const uint64_t v1Value25 = 0x8000ull << 21;
-        const uint64_t s0Value3 = call.reg64(s0);
-        const uint64_t fpValue2 = call.reg64(fp);
+        const uint64_t destination = call.reg64(s0);
+        const uint64_t source = call.reg64(fp);
         const uint64_t flags4 = flags3 | v1Value25;
         as<HierModeledFx>(call.reg(s2))->flags = flags4;
         call.leave64(v0, flags4);
         call.leave64(v1, v1Value25);
-        if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector, {argIn64(a0, s0Value3), argIn64(a1, fpValue2)})) return;
+        if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector, {argIn64(a0, destination), argIn64(a1, source)})) return;
     }
 afterMathfCopyVector:
     call.leave(a1, as<DbsTraverseFrame>(call.sp())->nodeOut);

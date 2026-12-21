@@ -140,8 +140,8 @@ TMB_ROUTINE(0x1d5028, "hierSetCameraVehiclePos__FP8_fvectori", leaf, v0)
     call.leaveF(1, value3);
 }
 
-// void hierSetSwitch(_hierswitch *sw, int n): a switch node (type 6 in the low 6 bits of its first word) shows its
-// child n (+8), when it has more than n (+0xb).
+// void hierSetSwitch(_hierswitch *switchNode, int child): a switch node (type 6 in the low 6 bits of its first word) shows
+// its child `child` (+8), when it has more than that many (+0xb).
 TMB_ROUTINE(0x1d4ff8, "hierSetSwitch__FP11_hierswitchi", leaf, none)
 {
     const uint32_t sw = call.arg(0);

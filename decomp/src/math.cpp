@@ -84,7 +84,7 @@ TMB_ROUTINE(0x1dbac0, "mathfDist2Squared__FP8_fvectorT0", leaf, f0)
     call.leaveF(3, a.y);
 }
 
-// void mathfSetFVector(_fvector *v, float x, float y, float z)
+// void mathfSetFVector(_fvector *vector, float x, float y, float z)
 TMB_ROUTINE(0x1dc008, "mathfSetFVector__FP8_fvectorfff", leaf, none)
 {
     const uint32_t fvector = call.arg(0);

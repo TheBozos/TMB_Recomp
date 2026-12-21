@@ -441,8 +441,8 @@ TMB_ROUTINE(0x1668c8, "saveOnQuitOverlay__Fv", calls, none)
             return quit();
         }
         {
-            const uint32_t a0Value = call.reg(a2) + 0x19ec0u;
-            call.leave(a0, a0Value);
+            const uint32_t uiMemCard = call.reg(a2) + 0x19ec0u;
+            call.leave(a0, uiMemCard);
             call.leave(a1, 0x54);
         }
         if (call.callGuest(8, kSaveGame, kSaved))
@@ -847,9 +847,9 @@ TMB_ROUTINE(0x167278, "wonLevelOverlay__Fv", calls, none)
         }
         {
             const uint32_t shell3 = sdata->shell;
-            const uint32_t a0Value5 = shell3 + 0x19ec0;
+            const uint32_t uiMemCard2 = shell3 + 0x19ec0;
             call.leave(v0, shell3);
-            call.leave(a0, a0Value5);
+            call.leave(a0, uiMemCard2);
             call.leave(a1, 0x54);
         }
         if (call.callGuest(8, kSaveGame, kSaved))

@@ -288,12 +288,12 @@ afterTimerGetFieldsLastFrame:
         if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector)) return;
     afterMathfCopyVector:
         {
-            const uint64_t s0Value = call.reg64(s0);
+            const uint64_t lhs = call.reg64(s0);
             // lightningStart_805;
-            const uint32_t a2Value = call.reg(s5) + 0x2cf0;
+            const uint32_t rhs = call.reg(s5) + 0x2cf0;
             call.leave(a0, sym::lightningStart_805.address);
-            call.leave64(a1, s0Value);
-            call.leave(a2, a2Value);
+            call.leave64(a1, lhs);
+            call.leave(a2, rhs);
             call.leave(s1, sym::lightningStart_805.address);
         }
         if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1)) return;
@@ -348,11 +348,11 @@ afterTimerGetFieldsLastFrame:
             const uint32_t v0Value7 = static_cast<uint32_t>(v0Value6) << 2;
             const uint32_t v0Value8 = v0Value7 + call.reg(s0);
             const uint32_t hue_804 = element<&GameData::hue_804>(v0Value8);
-            const uint32_t a0Value2 = game + 0x1b3804u;
+            const uint32_t cloudSound = game + 0x1b3804u;
             sdata->LightningStrikeColor = hue_804;
             call.leave(v0, v0Value8);
             call.leave(v1, hue_804);
-            if (call.callGuest(8, kTerminateCloudSound, kAfterTerminateCloudSound, {argIn(a0, a0Value2), argIn(a1, game)})) return;
+            if (call.callGuest(8, kTerminateCloudSound, kAfterTerminateCloudSound, {argIn(a0, cloudSound), argIn(a1, game)})) return;
         }
     }
 afterTerminateCloudSound:
